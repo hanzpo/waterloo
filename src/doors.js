@@ -1,3 +1,4 @@
+import { echDoor } from "./ech-door.js";
 import { ev1Vestibule } from "./ev1.js";
 import { ev3Entrance } from "./environment-three-doors.js";
 import { engineeringRoomDoor } from "./engineering-room-doors";
@@ -42,6 +43,10 @@ export function installDoors(world) {
     pivot.rotation.y = d.angle;
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "ECH") {
+      frames.push({ pivot, leaves: echDoor(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "PHY") {

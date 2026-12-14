@@ -1,3 +1,4 @@
+import { echLevel } from "./ech-floor.js";
 import { societyLevel } from "./society-floor.js";
 import { iconLevel } from "./icon-floor.js";
 import { wcriLevel } from "./wcri-floor.js";
@@ -740,6 +741,8 @@ export function groundY(x, z, height = 0) {
   if (tatham !== undefined) return tatham;
   const south = schLevel(x, z, height);
   if (south !== undefined) return south;
+  const ech = echLevel(x, z, height);
+  if (ech !== undefined) return ech;
   const nrb = nrbLevel(x, z, height) ?? nrbGrade(x,z);
   if (nrb !== undefined) return nrb;
   const grad = gradLevel(x, z, height) ?? gradGrade(x, z);

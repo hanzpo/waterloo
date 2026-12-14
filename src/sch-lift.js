@@ -167,7 +167,7 @@ export function installTathamLift(world) {
 // SCH opens east with a deep jamb to the south. The TC doors open
 // north and telescope to the west. Reflect the cabin and landing
 // leaves together and keep the floor indicator legible on both.
-function installLift(world, { title, label, x, z, levels, names, north, south, angle=0, indicators = codes }) {
+export function installLift(world, { title, label, x, z, levels, names, north, south, angle=0, indicators = codes }) {
   const b = new Build(Infinity);
   const slides = levels.map((y, i) => {
     b.panel(
