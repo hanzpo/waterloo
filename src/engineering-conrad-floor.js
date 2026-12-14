@@ -63,7 +63,10 @@ for (const [x, a, b, c, d] of [
 opening("2324", -3.296, -1.4055, pi / 2, 1, 1, 1.093);
 opening("2328", -3.296, 16.9555, pi / 2, -1, 1, 1.093);
 for (const x of [3.385, 4.945, 6.505, 8.065, 9.625, 11.185]) {
-  lecture.table(x, 3.055, 3.602, 0.593, true, 6, [1], 1, "silver");
+  // Leave room to turn through the recessed 2317 door. Its closest
+  // table can stay, but a chair at the aisle end blocks the approach.
+  const omit = x === 9.625 ? [1] : undefined;
+  lecture.table(x, 3.055, 3.602, 0.593, true, 6, [1], 1, "silver", omit);
   // Keep the rear corner clear alongside the second door.
   const count = x === 11.185 ? 4 : 5;
   lecture.table(

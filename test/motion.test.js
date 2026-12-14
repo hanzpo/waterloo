@@ -1,3 +1,4 @@
+import { levels, station } from "../src/engineering-axes.js";
 import { groundPlan } from "../src/footprints.js";
 import { cityExtent } from "../src/city-extent.js";
 import test from "node:test";
@@ -470,4 +471,19 @@ test("A jetpack climbs while held, steers over low walls, stops at tall ones and
   }
   assert.ok(!p.air && Math.abs(p.y - ground) < 0.05, `landed at ${p.y}`);
   assert.ok(fastest < 3 + 2.5 * (top - ground));
+});
+
+test("E7 landings follow the bridges, RoboHub and atrium openings", () => {
+  const p = new Player();
+  for (const [u, v, start, end] of [
+    [570, 260, 7, 1],
+    [615, 510, 2, 1],
+    [820, 621, 2, 1],
+    [520, 165, 7, 6],
+    [557, 782, 7, 2],
+    [570, 647, 7, 7],
+  ]) {
+    p.place(...station(u, v), 0, levels[start - 1]);
+    assert.equal(p.y, levels[end - 1], `station ${u}, ${v} from ${start}`);
+  }
 });

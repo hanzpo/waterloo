@@ -367,34 +367,66 @@ export function e7Walls(walls) {
       0.054,
     );
 }
+// The west side of E7 is an atrium. Levels 3–6 cross it on three
+// separate bridges. On 7 only the short red stair landing remains.
+function hasSlab(u, v, n) {
+  if (n === 0)
+    return u < 601
+      ? v >= 102 && v <= 1007
+      : u <= 947 || v <= 555 || v >= 685;
+  if (n === 1) {
+    if (u < 601 && (v < 44 || v > 1045)) return false;
+    // The double-height RoboHub extends east of the atrium. The other
+    // opening is the light well next to the Conrad School.
+    if (v > 185 && v < 553 && u > 460 && (u < 601 || (u < 743 && v > 401)))
+      return false;
+    if (u > 778 && u < 868 && v > 597 && v < 642) return false;
+  } else if (u < 601) {
+    if (v >= 611 && v <= 686) return n < 6 || u >= 540;
+    if (n === 6) return false;
+    if (n === 2 && u >= 473 && u <= 497 && v >= 553 && v < 611) return true;
+    return (v >= 153 && v <= 185) || (v >= 969 && v <= 1003);
+  }
+  // The recessed east elevation meets the E6 bridge on 3. That link
+  // has its own outline and is checked before either building.
+  return n >= 5 || u <= 969 || v <= 553 || v >= 685;
+}
+
 export function e7Y(u, v, x, z, h) {
   if (u < 436 || u > 1008 || v < 6 || v > 1254) return;
-  if (u < 601 && (v < 44 || v > 1045)) return;
-  if (u < 601 && h < ground + 1.781 && (v < 102 || v > 1007)) return;
-  if (u > 947 && v > 555 && v < 685 && h < ground + 1.781) return;
+  // Pick the highest surface underfoot. A jump into a light well or a
+  // jetpack descent can start several storeys above the next real floor.
+  const top = h + 0.145;
+  let support;
   if (u > 472 && u < 592 && v > 392 && v < 767) {
     for (const f of redFlights) {
-      const value = f.sample(x, z, h);
-      if (value !== undefined) return value;
+      const y = f.tread(x, z);
+      if (y <= top && (support === undefined || y > support)) support = y;
     }
     for (const { l, r, mid, turn, end } of redStairs)
       if (
         u >= l &&
         u <= r &&
         (v - turn) * (v - end) <= 0.0001 &&
-        Math.abs(h - mid) < 0.16
+        mid <= top &&
+        (support === undefined || mid > support)
       )
-        return mid;
+        support = mid;
   }
-  const n = Math.max(0, Math.min(6, Math.round((h - ground) / 4.33)));
-  if (n === 2) return theatreSurface(u, v) ?? levels[n];
-  if (n === 3 || n === 4) return upperSurface(u, v, n + 1) ?? levels[n];
-  return levels[n];
+  for (let n = levels.length - 1; n >= 0; n--) {
+    if ((n && levels[n] > top) || !hasSlab(u, v, n)) continue;
+    let y = levels[n];
+    if (n === 2) y = theatreSurface(u, v) ?? y;
+    if (n === 3 || n === 4) y = upperSurface(u, v, n + 1) ?? y;
+    return support === undefined ? y : Math.max(y, support);
+  }
+  return support;
 }
 export function e7Location(x, z, h) {
   if (x < 393 || x > 441 || z < -79 || z > 17) return "";
   const [u, v] = drawing(x, z);
-  if (e7Y(u, v, x, z, h) === undefined) return "";
+  const surface = e7Y(u, v, x, z, h);
+  if (surface === undefined || h > surface + 1.18) return "";
   const n = Math.max(1, Math.min(7, Math.round((h - ground) / 4.33) + 1));
   if (n === 3) {
     const room = theatreLabel(u, v);
