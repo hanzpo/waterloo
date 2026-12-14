@@ -1,5 +1,7 @@
 import { seagramName, seagramHeight } from "./seagram-east.js";
 import { parkTable } from "./park-rail.js";
+import { classifyParkTrails } from "./park-trails.js";
+import { barnshellLevel } from "./park-barnshell.js";
 import land from "./park-land.json" with { type: "json" };
 import { southParkStations } from "./south-grade.js";
 
@@ -39,7 +41,7 @@ function contains(loop, x, z) {
 }
 export function parkArea(x, z) {
   return (
-    z >= 550 &&
+    z >= 525 &&
     x >= -127 &&
     x <= 1181 &&
     z <= 1350 &&
@@ -159,15 +161,20 @@ export function parkTerrain() {
         }
     }
   }
+  classifyParkTrails(points, faces);
   return (terrain = { points, cells, faces });
 }
 // One triangulation for all pavement, water and fields. Use the exact
 // same planes for walkers, wheels, posts and the streamed city margins.
 export function parkGrade(x, z) {
-  if (z < 550 || x < -127 || x > 1181 || z > 1350) return;
-  const { cells, points } = parkTerrain();
-  const row = cells.get(key(x, z));
+  if (z < 525 || x < -127 || x > 1181 || z > 1350) return;
+  return faceGrade(parkTerrain().cells.get(key(x, z)), x, z);
+}
+
+// Restrict the same plane test to a material for paint and survey checks.
+export function faceGrade(row, x, z) {
   if (!row) return;
+  const { points } = parkTerrain();
   for (let j = 0; j < row.length; j += 3) {
     const [a, b, h] = points[row[j]],
       [u, v, y] = points[row[j + 1]],
@@ -220,6 +227,8 @@ const eastPlayWalk = [
   [944.17, 960.743, 939.62, 959.575, -6.445, -6.488],
 ];
 export function parkLevel(x, z) {
+  const stage = barnshellLevel(x, z);
+  if (stage !== undefined) return stage;
   const drive = seagramHeight(x, z);
   if (drive !== undefined) return drive;
   if (x > 875 && x < 1052 && z > 535 && z < 643) {
@@ -235,7 +244,7 @@ export function parkLevel(x, z) {
     if (Math.abs(u) < 72.2 && v > -37.77 && v < 38.91) return 0.039;
     if (Math.abs(u) < 78.5 && Math.abs(v) < 42) return 0.013;
   }
-  if (z < 550 || x < -127 || x > 1181 || z > 1350) return;
+  if (z < 525 || x < -127 || x > 1181 || z > 1350) return;
   // The east playground ramp has a landing and a shallow return.
   if (x > 938 && x < 953 && z > 958 && z < 967) {
     for (const [a, b, c, d, left, right] of eastPlayWalk) {

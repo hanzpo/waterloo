@@ -11,8 +11,10 @@ import {
 } from "./building-cache.js";
 import { fixedBounds } from "./static-bounds";
 import { visiblePages } from "./visible-pages.js";
+import { animateSwings } from "./park-swings.js";
 import { baseOf, models } from "./model-list.js";
 import { loadModels } from "./models";
+import { perimeterShell } from "./perimeter-finish.js";
 import { textures } from "./build";
 
 const depth = new T.MeshBasicMaterial();
@@ -68,7 +70,7 @@ async function distant(code) {
     mesh.raycast = () => {};
     parent.add(mesh);
   }
-  add(solid, matte);
+  add(solid, code === "Perimeter" ? perimeterShell(matte, textures) : matte);
   add(panes, glass);
   // Shadow geometry shares the exact same vertex buffer but must never
   // vanish with camera occlusion or when a new model finishes loading.
@@ -79,8 +81,9 @@ async function distant(code) {
   for (const part of [group, caster]) {
     part.updateMatrixWorld(true);
     for (const o of part.children) {
+      if (code === "Victorian") animateSwings(o, part === caster);
       fixedBounds(o);
-      visiblePages(o, true);
+      if (!o.geometry.attributes.swing) visiblePages(o, true);
     }
   }
   return {

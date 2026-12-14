@@ -30,8 +30,10 @@ import { finishE2 } from "./e2-finish.js";
 import { finishKing } from "./king-finish.js";
 import { finishCaroline } from "./caroline-finish.js";
 import { finishIon } from "./ion-uptown-finish.js";
-import { finishPark } from "./park-finish.js";
+import { bauerSkate, finishPark } from "./park-finish.js";
+import { animateSwings } from "./park-swings.js";
 import { finishUptown } from "./uptown-finish.js";
+import { finishPerimeter } from "./perimeter-finish.js";
 import { finishSouthRing } from "./south-finish.js";
 import { finishTatham } from "./tatham.js";
 import { finishSouthHall } from "./sch-finish.js";
@@ -919,6 +921,13 @@ export async function loadModels(
         if (name.startsWith("CIF • ")) finishCif(o, name, textures);
         if (name.startsWith("OPT • ")) finishOpt(o, name, textures);
         if (name.startsWith("BRH • ")) finishBrh(o, name, textures);
+        if (code === "Bauer") bauerSkate(o, name, textures);
+        if (
+          code === "Victorian" &&
+          (name === "Park • oil black" || name === "Park • charcoal rubber")
+        )
+          animateSwings(o);
+        if (code === "Perimeter") finishPerimeter(o.material, name, textures);
         if (
           code === "Plaza" ||
           code === "MarketRow" ||
@@ -963,7 +972,8 @@ export async function loadModels(
         if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") o.castShadow = false;
         o.receiveShadow = true;
         fixedBounds(o);
-        if (hasDistant) visiblePages(o);
+        // Static page bounds do not include the travel of the chains.
+        if (hasDistant && !o.geometry.attributes.swing) visiblePages(o);
       });
       if (colours) prepareSkyline(scene, colours);
       scene.userData.range = 300;
