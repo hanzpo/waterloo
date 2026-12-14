@@ -103,7 +103,15 @@ export default {
     const key = url.searchParams.get("room") || "";
     if (!roomKey.test(key) && !publicKey.test(key))
       return new Response(null, { status: 400 });
-    return ctx.exports.CampusRoom.getByName(key).fetch(request);
+    const headers = new Headers(request.headers);
+    headers.delete("x-admin");
+    const user = await getUser(request, env.DEV_EMAIL);
+    const admins = (env.ADMIN_EMAILS ?? "").toLowerCase().split(/[\s,]+/);
+    if (user?.email && admins.includes(user.email.toLowerCase()))
+      headers.set("x-admin", "1");
+    return ctx.exports.CampusRoom.getByName(key).fetch(
+      new Request(request, { headers }),
+    );
   },
 };
 export class CampusRoom extends DurableObject {
@@ -115,9 +123,9 @@ export class CampusRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     for (const ws of ctx.getWebSockets()) {
-      const { id, state, key, name } = ws.deserializeAttachment();
+      const { id, state, key, name, admin } = ws.deserializeAttachment();
       this.key = key;
-      this.clients.set(ws, client(id, state, name));
+      this.clients.set(ws, client(id, state, name, admin));
     }
     // After a wake, assume each client still shows everyone in sight. The
     // next relay sends them fresh states and drops the extras.
@@ -192,9 +200,10 @@ export class CampusRoom extends DurableObject {
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
     const name = cleanName(url.searchParams.get("name")) || playerName(id);
+    const admin = request.headers.get("x-admin") === "1";
     this.ctx.acceptWebSocket(ws);
-    ws.serializeAttachment({ id, state: null, key: this.key, name });
-    this.clients.set(ws, client(id, null, name));
+    ws.serializeAttachment({ id, state: null, key: this.key, name, admin });
+    this.clients.set(ws, client(id, null, name, admin));
     ws.send(JSON.stringify(["hello", id, Date.now(), name]));
     const parked = [];
     for (const [key, packet] of await this.ctx.storage.list({
@@ -231,6 +240,7 @@ export class CampusRoom extends DurableObject {
         state: peer.state,
         key: this.key,
         name: peer.name,
+        admin: peer.admin,
       });
     }
     const crowd = publicKey.test(this.key);
@@ -295,6 +305,11 @@ export class CampusRoom extends DurableObject {
       return;
     }
     if (validChat(state)) {
+      peer.active = now;
+      if (peer.admin && state[1].trim().startsWith("/")) {
+        this.command(ws, cleanChat(state[1]), now);
+        return;
+      }
       peer.words = Math.min(5, peer.words + (now - peer.spoke) / 2000);
       peer.spoke = now;
       if (peer.words < 1) return;
@@ -326,12 +341,64 @@ export class CampusRoom extends DurableObject {
     }
     const car = carOf(peer.state);
     if (car >= 0 && carOf(state) !== car) this.park(peer.state);
+    if (
+      !peer.state ||
+      peer.state[0] !== state[0] ||
+      Math.hypot(peer.state[1] - state[1], peer.state[2] - state[2]) > 0.05 ||
+      peer.state[3] !== state[3]
+    )
+      peer.active = now;
     peer.state = state;
     peer.version++;
     peer.packed = "";
     peer.dirty = true;
     this.schedule();
     this.roster(now);
+  }
+  // Replies reach only the admin who typed the command.
+  command(ws, text, now) {
+    const reply = (line) => this.post(ws, ["chat", [-1, "Admin", line]]);
+    const [verb, ...rest] = text.slice(1).split(" ");
+    const arg = rest.join(" ").trim();
+    const others = Array.from(this.clients).filter(([target]) => target !== ws);
+    const idle = (peer) => Math.floor((now - peer.active) / 60000);
+    const kick = (list) => {
+      for (const [target] of list) {
+        target.close(1008, "Kicked");
+        this.webSocketClose(target);
+      }
+      reply(
+        list.length
+          ? "Kicked " + list.map(([, p]) => p.name).join(", ")
+          : "Nobody to kick",
+      );
+    };
+    if (verb === "players") {
+      reply(
+        others.length
+          ? others
+              .map(([, p]) => `#${p.id} ${p.name} (idle ${idle(p)} min)`)
+              .join(", ")
+          : "Nobody else is here",
+      );
+    } else if (verb === "kick" && arg) {
+      const id = /^#?\d+$/.test(arg) ? Number(arg.replace("#", "")) : null;
+      const found = others.filter(([, p]) =>
+        id === null ? p.name.toLowerCase() === arg.toLowerCase() : p.id === id,
+      );
+      if (found.length > 1)
+        reply(
+          "More than one match: " +
+            found.map(([, p]) => `#${p.id} ${p.name}`).join(", ") +
+            ". Kick by number.",
+        );
+      else kick(found);
+    } else if (verb === "kickidle") {
+      const minutes = Number(arg || 5);
+      if (!(minutes >= 0)) return reply("Use /kickidle 5");
+      kick(others.filter(([, p]) => !p.admin && idle(p) >= minutes));
+    } else
+      reply("Commands: /players, /kick name or #number, /kickidle minutes");
   }
   webSocketClose(ws) {
     const peer = this.clients.get(ws);
@@ -351,11 +418,13 @@ export class CampusRoom extends DurableObject {
     this.webSocketClose(ws);
   }
 }
-function client(id, state, name) {
+function client(id, state, name, admin = false) {
   return {
     id,
     state,
     name,
+    admin,
+    active: Date.now(),
     known: new Map(),
     version: 0,
     packed: "",
