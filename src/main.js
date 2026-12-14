@@ -1,3 +1,4 @@
+import { installPoster } from "./dc-poster.js";
 import { echLocation } from "./ech-floor.js";
 import { playClaw } from "./claw-machine.js";
 import { wcriLocation } from "./wcri-floor.js";
@@ -1830,6 +1831,7 @@ async function init() {
   studentHall = installStudent(world);
   athletics = installPAC(world);
   doors = installDoors(world);
+  installPoster(world, asset("/art/dc-poster.webp"));
   const { buildings } = campus;
   uploads = campus.uploads;
   if (uploads) scene.add(uploads.group);
