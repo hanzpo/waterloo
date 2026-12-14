@@ -45,6 +45,7 @@ import {
   eventTables,
 } from "./engineering-ideas-floor.js";
 import {
+  atriumBenches,
   outreachWalls,
   outreachDoors,
   outreachLabel,
@@ -60,7 +61,7 @@ const [ground, second] = levels;
 const north = Math.PI,
   east = Math.PI / 2,
   south = 0;
-// The tall court banks retain a glazed light over the 2.12 m doors.
+// The 2.12 m doors swing below the fixed upper lites of the curtain wall.
 // The door closer and operating rail belong to each individual leaf.
 function courtPair(name, u, v, angle, internal = false, span = 26) {
   const [x, z] = station(u, v);
@@ -214,6 +215,7 @@ const groundPlan = [
   [1008, 184.617, 1008, 555, 947, 555],
   [436, 153, 507, 153],
   [533, 153, 539, 153],
+  [583, 102, 583, 153],
   [565, 153, 1008, 153],
   [887, 685, 607.4, 685, 607.4, 812],
   [887, 555, 947, 555],
@@ -239,6 +241,15 @@ export function e7Walls(walls) {
   line(full, [435, -255, 435, 102]);
   line(full, [435, -255, 415, -255]);
   for (const u of [507, 565]) full.add(station(u, 94), station(u, 94), 0.081);
+  for (const [u, v] of [
+    [940, 596],
+    [894, 596],
+    [956, 561],
+  ]) {
+    const p = station(u, v);
+    full.add(p, p, 0.096);
+  }
+  line(full, [608.5, -10.25, 616.5, -10.25], true, 0.086);
   full.add(station(997, 667), station(997, 667), 0.447);
   for (const u of [474, 536, 598, 660, 722, 784, 846, 908])
     for (const v of [-251, -216]) full.add(station(u, v), station(u, v), 0.098);
@@ -263,11 +274,10 @@ export function e7Walls(walls) {
     [498, 515, 908, 950],
     [551, 561, 926, 960],
     [536, 541, 936, 939],
-    [556, 577, 249, 287],
-    [556, 577, 353, 391],
-    [546, 565, 457, 492],
   ])
     obstacle(full, ...a);
+  for (const [u, v] of atriumBenches)
+    obstacle(full, u - 8.5, u + 8.5, v - 18.3, v + 18.3);
   for (const [u, v] of [
     [493, 110],
     [493, 174],
@@ -447,7 +457,7 @@ export function e7Location(x, z, h) {
         ? "E7 · South lobby · 1851"
         : "E7 · South lobby · 1853";
     if (v <= 153 && u < 605) return "E7 · North lobby";
-    if (u < 605 && v > 401 && v < 553) return "E7 · RoboHub";
+    if (u > 574 && u < 743 && v > 401 && v < 553) return "E7 · RoboHub";
     if (u > 887 && v > 555 && v < 685) return "E7 · East lobby";
     return "Pearl Sullivan Engineering · Atrium";
   }

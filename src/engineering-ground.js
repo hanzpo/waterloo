@@ -92,33 +92,50 @@ function steelLegs() {
 }
 const pan = chairShell(),
   legs = steelLegs();
-let plum, veneer, outlet;
-function chairMaterial() {
-  if (!plum) {
-    const map = canvas(96, 128, (c, w, h) => {
-      c.fillStyle = "#57354c";
-      c.fillRect(0, 0, w, h);
-      for (const v of [50, 56, 62, 68, 74]) {
-        c.fillStyle = "#361e31";
-        c.fillRect(6, v, 84, 2);
-        c.fillStyle = "#724863";
-        c.fillRect(6, v + 2, 84, 1);
-      }
-      c.fillStyle = "#6e4a60";
-      c.fillRect(0, 0, w, 2);
-    });
-    plum = new T.MeshStandardMaterial({
-      map,
-      roughness: 0.42,
-      side: T.DoubleSide,
-    });
-  }
-  return plum;
+let plum, vermilion, veneer, outlet;
+function chairMaterial(cafe) {
+  const map = canvas(96, 128, (c, w, h) => {
+    c.fillStyle = cafe ? "#c22c34" : "#57354c";
+    c.fillRect(0, 0, w, h);
+    for (const v of [50, 56, 62, 68, 74]) {
+      c.fillStyle = cafe ? "#871a1e" : "#361e31";
+      c.fillRect(6, v, 84, 2);
+      c.fillStyle = cafe ? "#eb5254" : "#724863";
+      c.fillRect(6, v + 2, 84, 1);
+    }
+    c.fillStyle = cafe ? "#eb6365" : "#6e4a60";
+    c.fillRect(0, 0, w, 2);
+  });
+  return new T.MeshStandardMaterial({
+    map,
+    roughness: 0.42,
+    side: T.DoubleSide,
+  });
 }
-function chair(b, { x, z, yaw }) {
-  b.shape(pan, x, 0.008, z, 1, 1, 1, 0xffffff, yaw, 0, 0, chairMaterial());
+function chair(b, { x, z, yaw }, cafe = false) {
+  const shell = cafe
+    ? (vermilion ??= chairMaterial(true))
+    : (plum ??= chairMaterial(false));
+  b.shape(pan, x, 0.008, z, 1, 1, 1, 0xffffff, yaw, 0, 0, shell);
   b.shape(legs, x, 0, z, 1, 1, 1, aluminium, yaw, 0, 0, t.zinc);
   b.box(x, 0.43, z, 0.373, 0.029, 0.342, carbon);
+  if (cafe) {
+    b.box(x, 0.118, z, 0.392, 0.019, 0.021, aluminium, yaw, 0, 0, t.zinc);
+    for (const side of [-1, 1])
+      b.box(
+        x + side * 0.196,
+        0.118,
+        z,
+        0.021,
+        0.018,
+        0.431,
+        aluminium,
+        yaw,
+        0,
+        0,
+        t.zinc,
+      );
+  }
   b.contact(x, z, 0.704, 0.79, 0.014);
 }
 export { chair as studioChair, maple, wheels, powerPoint };

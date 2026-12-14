@@ -12,78 +12,7 @@ import { engineeringDatum } from "./east-grade.js";
 import * as T from "three";
 import { station, rotation, levels } from "./engineering-floor";
 import { outlets } from "./directory";
-import { canvas, textures } from "./build";
-
-// Different shades of the same tile set out the Waterloo wordmark.
-// Keep the inlay in a single lit surface under the stair. A transparent
-// sign here would draw on top of the glass guard from the upper links.
-function inlay(b) {
-  const [x, z] = station(532, 359);
-  const width = 10.96,
-    depth = 28.212;
-  const map = canvas(768, 1976, (g, w, h) => {
-    g.fillStyle = "#a7a8a9";
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = "#c4c2bc";
-    for (const [u, v, a, c] of [
-      [0, 0, 3, 6],
-      [3, 6, 2, 2],
-      [3, 8, 4, 6],
-      [7, 0, 5, 10],
-      [18, 0, 6, 7],
-      [28, 7, 8, 1],
-      [5, 17, 7, 4],
-      [1, 14, 3, 10],
-      [15, 14, 7, 6],
-      [27, 13, 10, 16],
-      [9, 19, 3, 10],
-      [0, 24, 12, 4],
-      [15, 28, 5, 9],
-      [0, 35, 6, 7],
-      [22, 38, 13, 5],
-      [7, 44, 10, 12],
-      [2, 56, 9, 14],
-      [13, 52, 7, 7],
-      [25, 54, 5, 3],
-      [28, 50, 9, 6],
-      [29, 61, 6, 14],
-      [0, 73, 3, 8],
-      [29, 81, 7, 14],
-      [13, 77, 3, 16],
-      [3, 87, 9, 3],
-      [22, 89, 7, 5],
-    ])
-      g.fillRect(u * 21, v * 21, a * 21, c * 21);
-    g.fillStyle = "#b7b6b1";
-    g.fillRect(105, 168, 273, 1575);
-    g.save();
-    g.translate(268, 962);
-    g.rotate(-Math.PI / 2);
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.font = "900 206px Arial";
-    g.fillStyle = "#d5d3cd";
-    for (const [i, c] of Array.from("WATERLOO").entries())
-      g.fillText(c, (i - 3.5) * 192, 0, 180);
-    g.restore();
-    for (const j of [5, 17, 29, 41, 53, 65, 77, 89])
-      for (const i of [3, 17, 31]) {
-        g.fillStyle = "#e0dfd7";
-        g.fillRect(i * 21, j * 21, 21, 21);
-      }
-    g.fillStyle = "#716c683b";
-    for (let y = 0; y < h; y += 21) g.fillRect(0, y, w, 1);
-    for (let x = 0; x < w; x += 21) g.fillRect(x, 0, 1, h);
-  });
-  const floor = new T.Mesh(
-    new T.PlaneGeometry(width, depth),
-    new T.MeshStandardMaterial({ map, roughness: 0.372 }),
-  );
-  floor.rotation.set(-Math.PI / 2, rotation, 0, "YXZ");
-  floor.position.set(x, levels[0] + 0.005, z);
-  floor.receiveShadow = true;
-  b.group.add(floor);
-}
+import { textures } from "./build";
 
 export function pearlSullivan(b, data) {
   engineeringCourts(b.raised(engineeringDatum), data);
@@ -108,7 +37,6 @@ export function pearlSullivan(b, data) {
     const [x, z] = station(u, v);
     b.actions.push({ x, z, y, building: "PSE", name });
   }
-  inlay(b);
   engineeringGround(b);
   engineeringOutreach(b);
   engineeringFaculty(b);
@@ -122,56 +50,6 @@ export function pearlSullivan(b, data) {
     mesh.material.side = T.FrontSide;
     return mesh;
   }
-  // Pale, interrupted lettering across the two outreach rooms.
-  panel(
-    607.419,
-    248.2,
-    engineeringDatum + 1.947,
-    -Math.PI / 2,
-    8.442,
-    1.32,
-    (g, w, h) => {
-      g.font = "300 144px Arial";
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.fillStyle = "#b3aaa397";
-      g.fillText("O U T     R E A C H", w * 0.49, h * 0.51, w * 0.981);
-      g.clearRect(0, h * 0.417, w, h * 0.194);
-      g.fillStyle = "#b3aaa3a2";
-      g.font = "9px Arial";
-      for (let i = 0; i < 4; i++)
-        g.fillText(
-          "WATERLOO ENGINEERING OUTREACH   ".repeat(9),
-          w * 0.5,
-          h * 0.42 + i * 9,
-          w,
-        );
-    },
-    1152,
-  );
-  panel(
-    605.774,
-    475,
-    engineeringDatum + 1.383,
-    -Math.PI / 2,
-    9.123,
-    0.917,
-    (g, w, h) => {
-      g.font = "bold 77px Arial";
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.fillStyle = "#dddace96";
-      g.fillText("R O B O H U B", w * 0.5, h * 0.52, w * 0.912);
-      g.globalCompositeOperation = "destination-out";
-      for (let x = 2; x < w; x += 6)
-        for (let y = 0; y < h; y += 6) {
-          g.beginPath();
-          g.arc(x, y, 1.63, 0, Math.PI * 2);
-          g.fill();
-        }
-    },
-    960,
-  );
   panel(530, 965.39, engineeringDatum + 2.897, 0, 2.548, 0.334, (g, w, h) => {
     g.fillStyle = "#412354";
     g.fillRect(0, 0, w, h);
@@ -291,10 +169,10 @@ function engineeringCourts(b, data) {
       else b.line(a, d, 0.102, 0.183, 0.203, 0xc4bbaa);
   }
   for (const [u, v, k, s, a] of [
-    [634, -49, 2, 0.483, 0.431],
+    [654, -50, 0, 0.289, 0.431],
     [731, -50, 0, 0.391, 1.44],
     [818, -52, 0, 0.527, -0.781],
-    [913, -49, 2, 0.442, 0.452],
+    [913, -49, 0, 0.343, 0.452],
     [307, 1204, 0, 0.537, -0.451],
     [349, 1207, 2, 0.606, 2.042],
     [154, 1472, 2, 0.555, -0.317],

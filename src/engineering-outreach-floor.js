@@ -117,6 +117,31 @@ export const craftColumns = [
   [15.788, 15.238],
   [26.672, 15.238],
 ];
+// These double benches follow the long side of the atrium. The rolled
+// backs face both the Outreach glass and the first red stair.
+export const atriumBenches = [
+  [566, 268],
+  [566, 372],
+  [556, 474],
+];
+export const atriumSeats = [];
+for (const [u, v] of atriumBenches) {
+  const [x, z] = outreach.local(u, v);
+  for (const d of [-0.841, 0, 0.841])
+    for (const side of [-1, 1]) {
+      place(
+        outreach,
+        atriumSeats,
+        "E7/1829/" + v + "/" + side + "/" + d,
+        x + d,
+        z + side * 0.368,
+        side > 0 ? 0 : Math.PI,
+        [x + d, z + side * 1.102],
+        0.453,
+      );
+    }
+}
+
 // C&D is to the right in the atrium. The two sofas face across the
 // room. The freestanding café chairs can be approached from the side.
 export const sofas = [26.707, 29.333];

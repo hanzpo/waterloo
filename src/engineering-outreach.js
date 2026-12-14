@@ -261,14 +261,39 @@ export function engineeringOutreach(world) {
 }
 
 const pillow = new RoundedBoxGeometry(1, 1, 1, 1, 0.14);
-const mapleRed = 0x99232a;
+// The low backs next to the café window use a red geometric weave.
+let weave;
+function upholstery() {
+  return (weave ??= new T.MeshStandardMaterial({
+    map: canvas(384, 64, (g, w, h) => {
+      g.fillStyle = "#9d302f";
+      g.fillRect(0, 0, w, h);
+      for (let y = -8; y < h + 12; y += 10)
+        for (let x = 0; x < w + 12; x += 12) {
+          const c = x + (y % 20 === 2 ? 6 : 0);
+          g.strokeStyle = "#521f22";
+          g.lineWidth = 2.7;
+          g.beginPath();
+          g.moveTo(c - 5, y);
+          g.lineTo(c, y - 4);
+          g.lineTo(c + 5, y);
+          g.lineTo(c, y + 4);
+          g.closePath();
+          g.stroke();
+          g.fillStyle = "#d6a388";
+          g.fillRect(c - 1, y - 1, 2, 2);
+        }
+    }),
+    roughness: 0.811,
+  }));
+}
 const oakCafe = new T.CylinderGeometry(0.488, 0.488, 0.041, 24);
 function cafe(b) {
   // The two broad lounge seats turn away from the café glass. The
   // dark steel base is tucked well in under the upholstered bench.
   for (const z of sofas) {
-    b.box(40.339, 0.162, z, 0.636, 0.164, 2.139, 0x3c3938);
-    b.shape(pillow, 40.298, 0.337, z, 0.803, 0.198, 2.343, 0x4c4947);
+    b.box(40.339, 0.234, z, 0.636, 0.068, 2.139, 0x3c3938);
+    b.shape(pillow, 40.298, 0.337, z, 0.803, 0.198, 2.343, 0x685c58);
     b.shape(
       pillow,
       40.634,
@@ -277,13 +302,28 @@ function cafe(b) {
       0.178,
       0.339,
       2.294,
-      0x7a2930,
+      0xffffff,
       0,
       0,
       -0.164,
+      upholstery(),
     );
     for (const dz of [-0.984, 0.984]) {
-      b.box(40.281, 0.049, z + dz, 0.501, 0.092, 0.041, steel);
+      b.box(40.281, 0.025, z + dz, 0.501, 0.031, 0.039, steel, 0, 0, 0, t.zinc);
+      for (const side of [-1, 1])
+        b.box(
+          40.281 + side * 0.225,
+          0.124,
+          z + dz,
+          0.034,
+          0.198,
+          0.039,
+          steel,
+          0,
+          0,
+          0,
+          t.zinc,
+        );
       b.box(40.654, 0.428, z + dz, 0.043, 0.537, 0.048, steel);
     }
     b.contact(40.269, z, 1.587, 3.077, 0.014);
@@ -294,7 +334,9 @@ function cafe(b) {
   b.box(39.914, 1.513, 28.021, 0.011, 0.067, 0.259, 0x924337);
   for (const { x, z, chairs } of cafeTables) {
     b.shape(oakCafe, x, 0.755, z, 1, 1, 1, 0xedebe3);
-    b.pole(x, 0.373, z, 0.083, 0.729, steel, 0, 0, 0, t.zinc);
+    b.pole(x, 0.407, z, 0.051, 0.666, steel, 0, 0, 0, t.zinc);
+    b.pole(x, 0.718, z, 0.147, 0.038, steel, 0, 0, 0, t.zinc);
+    b.pole(x, 0.089, z, 0.064, 0.069, steel, 0, 0, 0, t.zinc);
     b.box(x, 0.067, z, 0.933, 0.056, 0.041, steel, 0.228);
     for (const s of [-1, 1])
       b.box(
@@ -308,40 +350,7 @@ function cafe(b) {
         0.228 + half,
       );
     b.contact(x, z, 1.762, 1.771, 0.013);
-    for (const { x, z, yaw } of chairs) {
-      const f = Math.cos(yaw);
-      b.shape(pillow, x, 0.431, z, 0.467, 0.058, 0.48, mapleRed, 0, -0.028 * f);
-      b.shape(
-        pillow,
-        x,
-        0.656,
-        z - f * 0.222,
-        0.451,
-        0.363,
-        0.044,
-        mapleRed,
-        0,
-        -0.136 * f,
-      );
-      for (const s of [-1, 1]) {
-        const u = x + s * 0.202;
-        b.box(u, 0.021, z, 0.026, 0.027, 0.465, steel);
-        b.box(u, 0.401, z, 0.023, 0.024, 0.447, steel);
-        b.box(u, 0.214, z + f * 0.196, 0.025, 0.384, 0.025, steel);
-        b.box(
-          u,
-          0.542,
-          z - f * 0.207,
-          0.024,
-          0.311,
-          0.024,
-          steel,
-          0,
-          -0.122 * f,
-        );
-      }
-      b.contact(x, z, 0.721, 0.896, 0.014);
-    }
+    for (const c of chairs) studioChair(b, c, true);
   }
   // Four sorting streams recessed against the return at the clinic.
   for (const [i, c] of [0xdfbe38, 0x2b3332, 0x3375aa, 0x48423b].entries()) {

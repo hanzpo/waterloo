@@ -89,7 +89,7 @@ function studyDoor(pivot, d) {
 }
 
 // Anodized pairs under glass transoms in the ground-floor spaces.
-// A single large light fills each leaf, unlike the classroom vision slit.
+// The courtyard doors have a full light and a narrow rail behind the push bar.
 function glazedPair(pivot, d) {
   const frame = new Build(Infinity),
     jamb = (d.width - d.clear) / 2;
@@ -107,21 +107,6 @@ function glazedPair(pivot, d) {
   }
   rail(frame, 0, 2.154, 0, d.width, 0.064, 0.163, zinc);
   frame.box(0, 0.007, 0, d.clear - 0.012, 0.009, 0.161, zinc, 0, 0, 0, t.zinc);
-  if (d.transom) {
-    for (const s of [-1, 1])
-      rail(
-        frame,
-        (s * (d.width - jamb)) / 2,
-        2.373,
-        0,
-        jamb,
-        0.374,
-        0.164,
-        zinc,
-      );
-    pane(frame, 0, 2.368, 0, d.clear, 0.372, t.insideGlass);
-    rail(frame, 0, 2.548, 0, d.clear, 0.026, 0.157, zinc);
-  }
   pivot.add(frame.finish());
   return hingedLeaves(pivot, d, d, (s, w) => {
     const b = new Build(Infinity),
@@ -149,8 +134,22 @@ function glazedPair(pivot, d) {
     }
     rail(b, mid, 0.109, 0, w - 0.142, 0.196, 0.055, zinc);
     rail(b, mid, 2.062, 0, w - 0.142, 0.1, 0.055, zinc);
-    rail(b, mid, 0.989, 0, w - 0.142, 0.097, 0.055, zinc);
-    pane(b, mid, 1.11, 0, w - 0.15, 1.807, t.insideGlass);
+    const railHeight = d.transom ? 0.06 : 0.097;
+    rail(b, mid, 0.989, 0, w - 0.142, railHeight, 0.055, zinc);
+    for (const [bottom, top] of [
+      [0.207, 0.989 - railHeight * 0.5],
+      [0.989 + railHeight * 0.5, 2.012],
+    ]) {
+      pane(
+        b,
+        mid,
+        (top + bottom) * 0.5,
+        0,
+        w - 0.154,
+        top - bottom,
+        t.insideGlass,
+      );
+    }
     pull(b, -s * (w - 0.114), 1.097, d.swing, zinc, 0.382);
     exitBar(b, mid, 0.99, w, s, -d.swing);
     hinges(b, s, d.swing, 0.015, 2.107, zinc);

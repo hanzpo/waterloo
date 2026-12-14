@@ -16,6 +16,7 @@ import { finishSouthRing } from "./south-finish.js";
 import { finishTatham } from "./tatham.js";
 import { finishSouthHall } from "./sch-finish.js";
 import { waterSurface } from "./water-surface.js";
+import { finishEngineering } from "./engineering-finish.js";
 import { printedGlass } from "./engineering-glass";
 import { snackDisplay } from "./snack-display";
 import { apartmentFinish } from "./apartment-finish.js";
@@ -854,6 +855,7 @@ export async function loadModels(
         }
         if (code === "HH") finishHagey(o, name, textures);
         if (code === "MC") finishMath(o, name, textures);
+        if (code === "PSE") finishEngineering(o, name);
         if (code === "E2") finishE2(o, name, textures);
         if (code === "TC") finishTatham(o, name, textures);
         if (code === "SCH") finishSouthHall(o, name, textures);
