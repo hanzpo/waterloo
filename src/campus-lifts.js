@@ -1,3 +1,4 @@
+import { installEngineeringLift } from "./engineering-lift.js";
 import { installPacLift } from "./pac-lift.js";
 import { installDavisLift } from "./davis-lift.js";
 import { installEc5Lift } from "./ec5-lift.js";
@@ -22,6 +23,7 @@ import {
 export function installCampusLifts(world, library) {
   const cars = {
     davisLift: installDavisLift(world),
+    engineeringLift: installEngineeringLift(world),
     pacLift: installPacLift(world),
     southLift: installSouthLift(world),
     tathamLift: installTathamLift(world),

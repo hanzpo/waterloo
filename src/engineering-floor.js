@@ -404,6 +404,8 @@ function hasSlab(u, v, n) {
 
 export function e7Y(u, v, x, z, h) {
   if (u < 436 || u > 1008 || v < 6 || v > 1254) return;
+  // The west lift well cuts through every slab behind the landing doors.
+  if (u > 714.18 && u < 738.67 && v > 689.15 && v < 715.68) return;
   // Pick the highest surface underfoot. A jump into a light well or a
   // jetpack descent can start several storeys above the next real floor.
   const top = h + 0.145;
@@ -447,6 +449,8 @@ export function e7Location(x, z, h) {
     if (hall) return hall;
   }
   if (Math.abs(h - levels[n - 1]) > 0.088) return "E7 · Red stair";
+  if (u > 703 && u < 866 && v > 645 && v < 685)
+    return "E7 · Elevator lobby · " + n + "822";
   if (n === 1) {
     const room = labLabel(u, v) ?? outreachLabel(u, v);
     if (room) return room;
