@@ -153,6 +153,96 @@ function veteranHomes(m, road, path) {
   hedge(m, row, 39.28, 42.39, 0.72, 0.89, 0.71);
 }
 
+function veteransGreen(m, path) {
+  path.polygon([[1398.011, 144.658], [1400.189, 144.342], [1401.53, 145.77],
+    [1402.27, 147.41], [1402.19, 149.04], [1401.48, 150.7], [1400.3, 151.72],
+    [1399.3, 153.68], [1395.88, 153.24], [1394.12, 151.96], [1393.59, 150.56],
+    [1393.28, 148.47], [1393.55, 146.79], [1394.65, 145.39], [1396.12, 144.74]], 0.019);
+  const x = 1397.8, z = 148.41;
+  const bed = Array.from({ length: 20 }, (_, j) => {
+    const t = j * Math.PI / 10;
+    return [x + 2.14 * Math.cos(t), z + 1.69 * Math.sin(t)];
+  });
+  m.cap(bed, 0.043, "mulch");
+  const plinth = (r, s) => [[x - r, z - s + 0.34], [x - r, z + s - 0.34],
+    [x - r + 0.34, z + s], [x + r - 0.34, z + s], [x + r, z + s - 0.34],
+    [x + r, z - s + 0.34], [x + r - 0.34, z - s], [x - r + 0.34, z - s]];
+  box(m, plinth(1.68, 1.02), 0.037, 0.21, "footing");
+  box(m, plinth(1.59, 0.96), 0.21, 0.99, "granite");
+  box(m, plinth(1.72, 1.07), 0.99, 1.135, "granite", "grey");
+  const front = m.face([x - 1.59, z - 0.62], [x - 1.59, z + 0.62]);
+  front.panel(0.066, 1.174, 0.303, 0.878, "plaque", 0.028);
+  for (const i of [1, 7]) {
+    const ring = plinth(1.59, 0.96);
+    m.face(ring[i], ring[(i + 1) % 8]).panel(0.023, 0.454, 0.38, 0.811, "poppy", 0.027);
+  }
+  m.collision([x - 0.88, z], [x + 0.9, z], 1.1, -0.1, 3.81);
+
+  // The bronze group narrows and rises away from the inscription.
+  const relief = [
+    [-1.35, 0.34, 1.135, 1.41], [-0.87, 0.62, 1.135, 1.54],
+    [-0.51, 0.61, 1.135, 1.89], [-0.13, 0.61, 1.135, 2.39],
+    [0.44, 0.57, 1.135, 2.69], [0.93, 0.51, 1.135, 2.92],
+    [1.24, 0.44, 1.54, 2.95], [1.43, 0.39, 1.96, 3.08],
+    [2.16, 0.29, 2.47, 3.21], [3.02, 0.13, 3.03, 3.42], [3.66, 0.026, 3.52, 3.59],
+  ];
+  for (let i = 1; i < relief.length; i++) {
+    const [a, w, l, t] = relief[i - 1], [b, d, h, u] = relief[i];
+    const nw = [x + a, z - w], sw = [x + a, z + w];
+    const ne = [x + b, z - d], se = [x + b, z + d];
+    m.wall(sw, se, [l, h], [u, t], "bronze");
+    m.wall(ne, nw, [h, l], [t, u], "bronze");
+    m.quad(nw, sw, se, ne, t, u, "patina");
+    if (h > 1.135) m.quad(sw, nw, ne, se, l, h, "patina");
+    if (i === 1) m.wall(nw, sw, l, t, "patina");
+    if (i === relief.length - 1) m.wall(se, ne, h, u, "patina");
+  }
+  function casting(cx, cz, sections) {
+    let last, base;
+    for (const [y, r, s, offset] of sections) {
+      const rim = Array.from({ length: 6 }, (_, j) => {
+        const t = -j * Math.PI / 3;
+        return [x + cx + offset + Math.cos(t) * r, z + cz + Math.sin(t) * s];
+      });
+      if (last) for (let i = 0; i < 6; i++) {
+        const j = (i + 1) % 6;
+        m.quad(last[i], last[j], rim[j], rim[i], base, y, "patina");
+      }
+      last = rim;
+      base = y;
+    }
+    m.cap(last, base, "patina");
+  }
+  for (const [dx, dz, y, scale] of [[-1.13, -0.13, 2.2, 1.03], [-0.74, 0.36, 2.51, 1],
+    [-0.51, -0.38, 2.61, 0.95], [-0.23, 0.01, 2.79, 0.92], [0.12, 0.34, 2.91, 0.86],
+    [0.51, -0.28, 3.06, 0.82], [1.09, 0.22, 3.13, 0.71], [1.63, -0.12, 3.29, 0.65]]) {
+    const s = scale;
+    casting(dx, dz, [[y - 1.04 * s, 0.33 * s, 0.29 * s, -0.11 * s],
+      [y - 0.39 * s, 0.25 * s, 0.36 * s, 0], [y - 0.25 * s, 0.13 * s, 0.14 * s, -0.06],
+      [y - 0.08 * s, 0.17 * s, 0.153 * s, -0.1], [y, 0.08 * s, 0.09 * s, -0.083]]);
+    if (dx > -1) casting(dx, dz, [[y - 0.11 * s, 0.21 * s, 0.215 * s, -0.09],
+      [y - 0.04 * s, 0.157 * s, 0.144 * s, -0.09], [y + 0.032, 0.075 * s, 0.07 * s, -0.08]]);
+  }
+  for (const side of [-1, 1]) {
+    casting(-1.4, side * 0.16 - 0.13, [[1.135, 0.2, 0.18, 0], [1.52, 0.16, 0.17, 0.02],
+      [1.65, 0.25, 0.16, 0.14], [1.73, 0.19, 0.12, 0.24]]);
+    casting(-1.09, side * 0.31 - 0.13, [[1.6, 0.12, 0.13, -0.38],
+      [1.74, 0.17, 0.14, -0.14], [1.95, 0.14, 0.13, 0.03]]);
+  }
+  const marker = m.face([1393.46, 145.82], [1393.46, 146.6]);
+  marker.box(0, 0.78, -0.03, 1.19, -0.48, 0, "marker", "granite", true);
+  marker.stop(0.15, 0.64, -0.24, 0.235, -0.13, 1.19);
+  for (const [a, b] of [[[1393.51, 152.28], [1392.77, 150.42]],
+    [[1403.01, 149.31], [1403.06, 147.31]]]) {
+    const f = m.face(a, b), l = f.length;
+    f.box(0, l, 0.404, 0.47, -0.24, 0.25, 0x333638, 0x302f30, true);
+    f.box(0, l, 0.48, 0.88, -0.27, -0.194, "vents", 0x343432, true);
+    for (const u of [0.18, l - 0.18]) f.box(u - 0.046, u + 0.046, -0.034, 0.41, -0.21, 0.17, slate, slate, true);
+    f.stop(0.13, l - 0.13, -0.025, 0.264, -0.12, 0.87);
+  }
+  hedge(m, m.face([1401.34, 143.85], [1399.84, 141.28]), 0, 2.56, 0.38, 0.69, 0.98);
+}
+
 function hazel245(m, road, path) {
   const a = [1323.61, 143.88], b = [1323.89, 153.54], c = [1334.43, 153.27], d = [1334.14, 143.61];
   shell(m, [a, b, c, d], 5.69, (f, i, w) => {
@@ -207,6 +297,7 @@ export function universityHazelFronts(key, data, group, edges, details, road, pa
   const m = frontageMesh(group, edges, { images, material });
   hazel245(m, road, path);
   veteranHomes(m, road, path);
+  veteransGreen(m, path);
   m.finish("University at Hazel");
   return { ...data, b };
 }
