@@ -59,7 +59,24 @@ export const shelterGroups = {
   "-8_1": [["Erbsville Court path bench", [stop(3691, -2896.554, 757.402, -1.809)]]],
 };
 
-const northernStops = [
+const streetStops = [
+  ["University at Regina", [
+    stop(2786, 1778.5, 190.39, -0.018, null, null, [0, 0]),
+    stop(2671, 1791.44, 167.33, -0.015, null, null, [0, 0]),
+  ]],
+  ["University at Weber", [
+    stop(2787, 2030.58, 190.57, Math.PI - 0.011, long, null, [2.918, 0.678]),
+    stop(2787, 2026.1, 190.54, Math.PI + 0.37),
+    stop(2670, 2031, 164.51, 0.34),
+    stop(2670, 2025.85, 164.47, -0.01, long, null, [-8.518, 2.215]),
+  ]],
+  ["University at Conestoga College", [
+    stop(2832, 2331.44, 166.7, -0.01,
+      { bays: 10, half: 3.78, wide: true }, [0, -0.356], [-6.373, 3.724]),
+  ]],
+  ["University at Conestoga College eastbound", [
+    stop(2788, 2426.52, 184.33, 0.114, null, null, [0, 0]),
+  ]],
   ["Hagey at Wes Graham", [
     stop(3629, 1.06, -1018.5, Math.PI / 2 - 0.032,
       { bays: 6, half: 3.16, wide: true, tint: 0xc0ffed }, [0, -0.356], [-1.106, 3.907]),
@@ -113,16 +130,20 @@ function tile(x, z) {
   return Math.floor(x / 400) + "_" + Math.floor(z / 400);
 }
 
-for (const group of northernStops) {
+for (const group of streetStops) {
   const { x, z } = group[1][0];
   (shelterGroups[tile(x, z)] ??= []).push(group);
 }
 
+const seatTiles = {};
+for (const [key, groups] of Object.entries(shelterGroups)) {
+  const [x, z] = key.split("_");
+  (seatTiles[x] ??= {})[z] = groups;
+}
+
 export function boardwalkShelterSeatNear(x, z, y) {
-  if (x > -1720 && (x < 0 || x > 32 || z < -1022 || z > -979)) return;
-  if (x < -3340 || z < -1850 || z > 2810 || Math.abs(y - 0.019) > 0.13) return;
-  if (z > -400 && x > -2650) return;
-  const groups = shelterGroups[tile(x, z)];
+  if (Math.abs(y - 0.019) > 0.13) return;
+  const groups = seatTiles[Math.floor(x / 400)]?.[Math.floor(z / 400)];
   if (!groups) return;
   for (const [, stops] of groups) {
     for (const stop of stops) {
