@@ -10,7 +10,10 @@ const images = {
 };
 let aluminium, glass;
 
-const highBacks = new Set([1100, 1111, 1115, 3662, 3663, 3890, 3905, 4026, 4076, 4082]);
+const highBacks = new Set([
+  1100, 1106, 1111, 1115, 3392, 3453, 3454, 3456, 3662, 3663, 3890,
+  3905, 4026, 4076, 4082, 4086, 4087,
+]);
 
 function bench(mesh, { id, bench: { point } }) {
   const highBack = highBacks.has(id);

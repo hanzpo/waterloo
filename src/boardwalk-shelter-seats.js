@@ -59,7 +59,7 @@ export const shelterGroups = {
   "-8_1": [["Erbsville Court path bench", [stop(3691, -2896.554, 757.402, -1.809)]]],
 };
 
-const laurelwood = [
+const northernStops = [
   ["Columbia at Fischer-Hallman", [
     stop(4026, -1731.38, -484.17, -0.026, { bays: 3, half: 1.8 }, null),
     stop(4026, -1725.686, -483.112, 0.34),
@@ -77,20 +77,38 @@ const laurelwood = [
   ["Fischer-Hallman at Laurelwood", [stop(4254, -1873.134, -1371.298, 1.2808, short)]],
   ["Beaver Creek bench", [stop(1111, -2462.45, -1405.864, 3.432)]],
   ["Birchmount bench", [stop(4082, -3257.34, -1846.12, 0.335)]],
+  ["White Elm shelters", [
+    stop(3392, -3271.311, -1123.329, -1.1135, { bays: 3, half: 1.67, wide: true }, null),
+    stop(3392, -3268.682, -1118.099, -0.7626),
+    stop(4086, -3270.94, -1066.769, 1.9414, { bays: 5, half: 2.56, wide: true }, null),
+    stop(4086, -3272.382, -1070.834, 2.4149),
+  ]],
+  ["Columbia Forest bench", [stop(3454, -3216.859, -861.986, 2.0439)]],
+  ["Willow Wood shelter", [
+    stop(1106, -3194.917, -871.605, -1.3576, short, null),
+    stop(1106, -3195.336, -868.107, -1.0226),
+  ]],
+  ["Erbsville at Columbia", [
+    stop(3453, -3121.777, -511.847, -1.3698, { bays: 2, half: 1.344, dark: true }, null),
+    stop(3453, -3121.781, -508.662, -1.005),
+  ]],
+  ["Cornridge bench", [stop(4087, -3061.914, -125.879, 2.153)]],
+  ["Leighland bench", [stop(3456, -3014.787, 103.59, 2.157)]],
+  ["Keats Way shelter", [stop(3692, -2872.804, 456.885, Math.PI - 0.015, wide, [0, -0.356])]],
 ];
 
 function tile(x, z) {
   return Math.floor(x / 400) + "_" + Math.floor(z / 400);
 }
 
-for (const group of laurelwood) {
+for (const group of northernStops) {
   const { x, z } = group[1][0];
   (shelterGroups[tile(x, z)] ??= []).push(group);
 }
 
 export function boardwalkShelterSeatNear(x, z, y) {
-  if (x < -3263 || x > -1720 || z < -1850 || z > 2810 || Math.abs(y - 0.019) > 0.13) return;
-  if (z > -400 && (z < 752 || x > -2650)) return;
+  if (x < -3276 || x > -1720 || z < -1850 || z > 2810 || Math.abs(y - 0.019) > 0.13) return;
+  if (z > -400 && x > -2650) return;
   const groups = shelterGroups[tile(x, z)];
   if (!groups) return;
   for (const [, stops] of groups) {
