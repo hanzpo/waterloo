@@ -6,7 +6,7 @@ export function kingTile(key, data) {
   if (key === "2_4")
     return trimTile(key, data, {
       buildings: [
-        [1212.2, 1697.5], // 150 King
+        [1212.2, 1697.5], // 136 King
         [1099.7, 1725], // First United and the parish hall
         [1079.2, 1761.4], // 20 William
       ],
@@ -24,7 +24,7 @@ export function kingTile(key, data) {
   if (key === "3_4")
     return trimTile(key, data, {
       areas: [
-        [1211.1, 1695.1], // parking behind 150
+        [1211.1, 1695.1], // parking behind 136
         [1372.7, 1600], // City Hall gardens and William verge
         [1357.8, 1600],
         [1366.1, 1605.9],
