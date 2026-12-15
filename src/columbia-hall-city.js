@@ -31,3 +31,14 @@ export function columbiaHallLot(x, z) {
   if (v <= 2.6) return u < 37;
   return (u > -22.4 && u < 8.6) || (u > 21.9 && u < 25.1);
 }
+
+export function columbiaHallPlanting(spots, limit) {
+  for (const [u, v, size] of [
+    [-49.6, -12.51, 1.06], [-43.02, -17.65, 0.89], [-45.84, -6.31, 1.13],
+    [-54.24, -16.42, 0.92], [-51.39, -4.81, 0.78], [17.63, 4.39, 0.84],
+    [27.19, 4.73, 0.74], [33.81, 4.04, 0.63],
+  ]) {
+    if (spots.length >= limit) break;
+    spots.push([...hallSite.point(u, v), size, true]);
+  }
+}

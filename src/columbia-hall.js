@@ -5,6 +5,7 @@ import { frontageMesh } from "./king-student-mesh.js";
 import { hallSite } from "./columbia-hall-city.js";
 import { eaves, valleys } from "./columbia-hall-roof.js";
 import { hallTiles } from "./columbia-hall-tiles.js";
+import { hallGrounds } from "./columbia-hall-grounds.js";
 
 const images = {
   bay: [0, 0, 10, 9], entry: [10, 0, 8, 9], pier: [18, 0, 3, 9],
@@ -110,7 +111,7 @@ function walls(m) {
   });
   for (const [a, b, c, d, l, r, top, end] of valleys) {
     const left = Math.min(l, top), right = Math.min(r, end);
-    m.wall(point(a, b), point(c, d), [left, right], [Math.max(end, r), Math.max(l, top)], "trim");
+    m.wall(point(a, b), point(c, d), [left - 0.012, right - 0.012], [Math.max(end, r), Math.max(l, top)], "trim");
   }
 }
 
@@ -123,6 +124,7 @@ export function columbiaHall(key, data, group, edges, details, road, path) {
   const m = frontageMesh(group, edges, { images, material });
   hallTiles(group, m);
   walls(m);
+  hallGrounds(m, path);
   m.finish("Columbia fire hall");
   return { ...data, b: data.b.filter((b) => wayID(b) !== 254413795) };
 }
