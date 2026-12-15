@@ -19,7 +19,7 @@ export function wesGrahamLot(x, z) {
 export function wesGrahamPlanting(spots, limit) {
   for (const [u, v, size] of [
     [-31.9, 1.79, 0.81], [-23.75, 1.77, 1.03], [-15.9, 2.25, 0.72],
-    [17.56, 2.48, 0.55], [27.87, 1.24, 0.94], [41.18, -5.18, 0.52],
+    [17.56, 2.48, 0.55], [27.87, 1.24, 0.94], [41.18, -7.42, 0.52],
     [-5.21, -46.23, 0.64], [10.76, -46.25, 0.62],
   ]) {
     if (spots.length >= limit) return;

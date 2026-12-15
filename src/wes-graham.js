@@ -3,6 +3,7 @@ import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { wesSite } from "./wes-graham-city.js";
+import { wesGrounds } from "./wes-graham-grounds.js";
 
 const images = {
   glass: [0, 0, 24, 14], concrete: [24, 0, 8, 8], sap: [24, 8, 8, 4], canopy: [24, 12, 8, 2],
@@ -224,6 +225,7 @@ export function wesGraham(key, data, group, edges, details, road, path) {
   face(m);
   wings(m);
   mechanical(m);
+  wesGrounds(m, road, path);
   m.finish("445 Wes Graham Way");
   return { ...data, b: data.b.filter((row) => wayID(row) !== 1142742699) };
 }
