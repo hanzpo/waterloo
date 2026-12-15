@@ -29,6 +29,7 @@ const images = {
 };
 const { point } = axes(1532.01, 494.28, -0.3118);
 const shops = new Set([171172473, 198725497, 3090432919]);
+const residences = new Set([1686459565, 1173354299, 195748487, 1165629519]);
 const tones = [0xffffff, 0xf7f8fc, 0xfcfbf7, 0xf3f2ef, 0xf7f7f7];
 const fascia = 0x424044, trim = 0xd2d1c8, sill = 0xa7a8a5;
 let material;
@@ -143,9 +144,225 @@ function universityShops(m, road, path) {
     [21.9, -261.6], [21.9, -278.43], [18.45, -278.43], [18.45, -293.18]]), 0.019);
 }
 
+function outside(m, corners, height, panel) {
+  for (let i = 0; i < corners.length; i++) {
+    const f = facade(m, corners[i], corners[(i + 1) % corners.length], height);
+    panel(f, i, f.length);
+  }
+}
+
+function hedge(m, f, l, r, d, width, h) {
+  const p = f.point;
+  const count = Math.ceil((r - l) / 1.32);
+  const a = d - width / 2, b = d + width / 2;
+  let left = l, y = h * 0.76;
+  m.wall(p(l, a), p(l, b), -0.04, y, "hedge");
+  for (let i = 1; i <= count; i++) {
+    const right = l + (r - l) * i / count;
+    const top = h * [0.89, 1, 0.93, 0.96, 0.87][i % 5];
+    m.wall(p(left, b), p(right, b), -0.04, [top, y], "hedge");
+    m.wall(p(right, a), p(left, a), -0.04, [y, top], "hedge");
+    m.quad(p(left, a), p(left, b), p(right, b), p(right, a), y, top, "weed");
+    left = right;
+    y = top;
+  }
+  m.wall(p(r, b), p(r, a), -0.04, y, "hedge");
+  f.stop(l + 0.18, r - 0.18, d, width * 0.49, -0.2, h);
+}
+
+function residence188(m, path) {
+  const plan = ring([[13.93, -27.15], [13.93, 4.24], [20.07, 4.24], [20.07, 2.56],
+    [23.48, 2.56], [23.48, 0.9], [36.02, 0.9], [36.02, -18.01], [37.02, -18.01],
+    [37.02, -24.26], [36.02, -24.26], [36.02, -30.52], [23.38, -30.52], [23.38, -27.15]]);
+  const base = 3.42, roof = 21.12;
+  outside(m, plan, roof, (f, i, w) => {
+    if (i === 0) {
+      f.bays(0, 7.96, -0.1, 3.08, 2, 1, "darkStone");
+      f.bays(7.96, 16.39, -0.1, 3.08, 2, 1, "dark");
+      f.panel(10.85, 13.17, 0.022, 2.65, "entry", 0.045);
+      for (const u of [9.45, 13.44]) f.panel(u, u + 1.17, 0.48, 2.65, "glassCase", 0.032);
+      f.panel(14.78, 15.73, 0.024, 2.64, "farahDoor", 0.04);
+      f.bays(16.39, w, -0.1, 3.08, 4, 1, "darkStone");
+      f.box(0, w, 3.08, base, 0, 0.49, "steel", sill);
+      f.box(7.95, 16.4, 2.96, 3.57, 0.47, 2.02, "steel", trim);
+      for (const u of [8.24, 16.1]) post(m, f, u, 1.56, -0.04, 3.01, 0.39, "panel");
+      f.bays(0, 7.96, base, roof, 2, 6, "hrsBrick", 0, tones);
+      f.bays(16.39, 28.18, base, roof, 4, 6, "hrsWhite", 0, tones);
+      f.bays(28.18, w, base, roof, 1, 6, "hrsCorner", 0, tones);
+      const p = f.point;
+      m.wall(p(7.96), p(7.96, 0.78), 3.57, 23.8, "red");
+      m.wall(p(16.39, 0.78), p(16.39), 3.57, 23.8, "red");
+      f.bays(7.96, 11.58, 3.57, roof, 1, 6, "hrsStair", 0.78, tones);
+      f.bays(11.58, 15.72, 3.57, roof, 2, 6, "hrsTall", 0.78, tones);
+      f.bays(15.72, 16.39, 3.57, roof, 1, 6, "red", 0.78);
+      f.bays(7.96, 16.39, roof, 23.8, 3, 1, "red", 0.78);
+      f.deck(7.96, 16.39, 0, 0.78, 23.8, trim);
+      m.wall(p(7.96, -4.21), p(7.96), roof, 23.8, "red");
+      m.wall(p(16.39), p(16.39, -4.21), roof, 23.8, "red");
+      f.panel(16.39, 7.96, roof, 23.8, "red", -4.21);
+      f.deck(7.96, 16.39, -4.21, 0, 23.8, "roof");
+      for (const [l, r] of [[1.06, 6.97], [17.79, 26.39], [27.43, 30.28]]) {
+        f.deck(l - 0.15, r + 0.15, 0.08, 1.27, 0.023, "garden");
+        hedge(m, f, l, r, 0.8, 0.67, 0.69);
+      }
+      return;
+    }
+    const count = Math.max(1, Math.round(w / 3.18));
+    const side = i <= 6 ? "hrsWhite" : "hrsBrick";
+    f.bays(0, w, -0.09, base, count, 1, w > 4 ? "darkStone" : "dark");
+    f.bays(0, w, base, roof, count, 6, w < 2 ? "steel" : side, 0, tones);
+    if (i === 6) f.panel(9.16, 10.74, 0.036, 2.4, "service", 0.033);
+  });
+  m.cap(plan, roof);
+  unit(m, 22.84, -21.2, 5.45, 6.82, roof, 26.24, "red");
+  unit(m, 30.86, -26.55, 2.81, 4.11, roof, 23.11);
+  unit(m, 24.92, -9.73, 4.22, 2.71, roof, 22.73);
+  path.polygon(ring([[12.034, -19.73], [12.034, -10.25], [13.93, -10.25], [13.93, -19.73]]), 0.019);
+}
+
+function hip(m, x, z, width, length, y, ridge) {
+  const f = m.face(point(x, z), point(x, z + length));
+  const p = f.point, half = length / 2, cut = Math.min(half * 0.84, width * 0.39);
+  const corners = [p(0), p(length), p(length, -width), p(0, -width)];
+  const line = [p(half - 0.015, -cut), p(half + 0.015, -cut),
+    p(half + 0.015, cut - width), p(half - 0.015, cut - width)];
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    m.wall(corners[i], corners[j], y - 0.17, y, fascia);
+    m.quad(corners[i], corners[j], line[j], line[i], y, ridge, "shingle");
+  }
+  m.cap(line, ridge, fascia);
+  f.deck(0, length, 0, -width, y - 0.17, trim);
+}
+
+function portico(m, f, center, width, depth, y, name) {
+  const l = center - width / 2, r = center + width / 2;
+  gable(m, f, l, r, 0.035, depth, y, y + 0.84, "siding");
+  f.box(l - 0.02, r + 0.02, y - 0.155, y + 0.008, 0, depth + 0.02, trim, trim);
+  if (name) f.panel(center - 0.23, center + 0.23, y + 0.19, y + 0.42, name, depth + 0.025);
+  for (const u of [l + 0.39, r - 0.39]) post(m, f, u, depth - 0.31, -0.03, y - 0.14, 0.123, sill);
+}
+
+function house180(m, path) {
+  const west = 13.49, middle = 16.42, wing = 26.53;
+  const upper = ring([[west, 9.65], [west, middle], [wing, middle], [wing, 9.65]]);
+  outside(m, upper, 5.77, (f, i, w) => {
+    if (i === 0) {
+      f.bays(0, w, -0.09, 2.81, 2, 1, "orange", 0, 0xffdfac);
+      f.panel(0.12, 4.37, 2.81, 5.72, "wide");
+      f.panel(4.37, w, 2.81, 5.72, "casing");
+      f.box(0.18, 4.13, 0.12, 2.61, 0, 0.38, "bay", trim);
+      f.stop(0.18, 4.13, 0.37, 0.04, -0.15, 2.61);
+      f.panel(4.43, 5.62, 0.024, 2.38, "farahDoor", 0.042);
+      portico(m, f, 2.18, 4.58, 1.28, 2.76, "house");
+      return;
+    }
+    if (i === 3) f.bays(0, w, -0.09, 2.81, 4, 1, "gold");
+    f.bays(0, w, 2.81, 5.72, i === 2 ? 2 : 3, 1, "wall");
+  });
+  hip(m, 13.23, 9.39, 13.58, 7.21, 5.84, 7.96);
+  const low = ring([[west, middle], [west, 23.08], [24.08, 23.08], [24.08, 20.61],
+    [wing, 20.61], [wing, middle]]);
+  outside(m, low, 3.06, (f, i, w) => {
+    if (i === 0) {
+      f.panel(0, w, -0.08, 3.07, "bow");
+      hedge(m, f, 0.68, 2.05, 0.63, 0.69, 1.06);
+    } else if (i < 5) f.bays(0, w, -0.08, 3.07, Math.max(1, Math.round(w / 3)), 1, "gold");
+  });
+  hip(m, 13.18, 16.28, 11.13, 7.07, 3.22, 5.51);
+  const rear = ring([[wing, 9], [wing, middle], [39.4, middle], [39.4, 9]]);
+  outside(m, rear, 2.79, (f, i, w) => {
+    if (i === 0) f.panel(0, 0.65, -0.09, 2.79, "orange");
+    else f.bays(0, w, -0.08, 2.79, i === 2 ? 2 : 4, 1, "gold");
+    if (i === 1) f.panel(3.61, 4.62, 0.024, 2.19, "service", 0.04);
+  });
+  m.cap(rear, 2.79);
+  m.cap(ring([[24.3, 16.42], [24.3, 20.61], [wing, 20.61], [wing, 16.42]]), 3.07);
+  path.polygon(ring([[11.885, 14], [11.839, 16.16], [west, 16.16], [west, 14]]), 0.019);
+  const stones = m.face(point(12.12, 16.94), point(12.12, 23.32));
+  stones.box(0, stones.length, -0.07, 0.39, -0.26, 0, "lime", "lime", true);
+  stones.stop(0, stones.length, -0.13, 0.13, -0.12, 0.39);
+}
+
+function walkUp176(m, road, path) {
+  const corners = ring([[12.89, 29.76], [12.89, 40.92], [25.03, 40.92],
+    [25.03, 27.73], [19.84, 27.73], [19.84, 28.77], [16.11, 28.77], [16.11, 29.76]]);
+  outside(m, corners, 9.19, (f, i, w) => {
+    if (i === 0) {
+      for (const [l, r] of [[0, 3.83], [7.33, w]]) {
+        f.panel(l, r, -0.09, 1.12, "basement");
+        f.bays(l, r, 1.12, 9.1, 1, 3, "walkUp", 0, tones);
+      }
+      f.panel(3.83, 7.33, -0.09, 3.72, "red");
+      f.bays(3.83, 7.33, 3.72, 9.1, 1, 2, "walkUp");
+      f.panel(4.81, 6.32, 0.025, 2.28, "pairDoor", 0.042);
+      f.panel(6.58, 7.02, 1.22, 1.47, "mail", 0.051);
+      f.panel(7.92, 8.69, 1.39, 1.64, "unit", 0.047);
+      portico(m, f, 5.57, 3.52, 1.53, 2.85);
+    } else {
+      const n = Math.max(1, Math.round(w / 3.2));
+      f.bays(0, w, -0.1, 6.45, n, 2, i === 2 ? "walkUp" : "orange");
+      f.bays(0, w, 6.45, 9.1, n, 1, w > 3 ? "flat" : "siding");
+    }
+  });
+  hip(m, 12.64, 27.57, 12.62, 13.62, 9.22, 11.53);
+  path.polygon(ring([[11.327, 34.16], [11.26, 36.55], [12.89, 36.55], [12.89, 34.16]]), 0.019);
+  road.polygon(ring([[11.111, 41.77], [11.084, 42.7], [11.093, 44.44],
+    [28.35, 44.44], [28.35, 41.77]]), 0.022);
+}
+
+function house174(m, path) {
+  const corners = ring([[14.63, 46.08], [14.63, 51.16], [16.33, 51.16], [16.33, 57.88],
+    [30.12, 57.88], [30.12, 55.13], [32.42, 55.13], [32.42, 45.27], [26.9, 45.27], [26.9, 46.08]]);
+  outside(m, corners, 6.24, (f, i, w) => {
+    if (i === 2) {
+      f.panel(0, 1.82, -0.1, 3.09, "siding");
+      f.panel(0.37, 1.59, 0.035, 2.49, "arch", 0.047);
+      f.panel(1.82, w, -0.1, 3.09, "whitePair");
+      f.bays(0, w, 3.09, 6.25, 2, 1, "whitePair");
+      f.box(0.01, 3.39, 2.88, 3.19, 0, 2.21, "brown", fascia);
+      for (const u of [0.21, 3.14]) {
+        post(m, f, u, 1.98, -0.03, 2.89, 0.204, trim);
+        f.box(u - 0.18, u + 0.18, 2.61, 2.85, 1.8, 2.16, "siding", trim, true);
+      }
+      f.box(0.02, 3.34, 3.18, 4.01, 2, 2.19, "siding", trim, true);
+      m.wall(f.point(3.34, 2), f.point(3.34), 3.18, 4.01, "siding");
+      m.wall(f.point(3.35), f.point(3.35, 2), 3.18, 4.01, "siding");
+    } else if (i === 3) {
+      f.bays(0, 6.18, -0.09, 6.25, 1, 2, "whitePair");
+      f.bays(6.18, w, -0.1, 3.02, 3, 1, "sash");
+      f.bays(6.18, w, 3.02, 6.25, 2, 1, "dormerEnd");
+      f.box(6.26, w, 3.01, 3.17, 0, 0.24, trim, fascia);
+      gable(m, f, -0.21, 6.43, -6.8, 0.29, 6.25, 9.06, "siding");
+    } else {
+      const n = Math.max(1, Math.round(w / 3.53));
+      f.bays(0, w, -0.09, 6.25, n, 2, w < 2 ? "siding" : "sash", 0, tones);
+    }
+  });
+  m.cap(corners, 6.19);
+  hip(m, 14.34, 45.81, 12.82, 5.34, 6.43, 8.72);
+  hip(m, 22.61, 51.18, 7.78, 6.93, 6.45, 7.99);
+  path.polygon(ring([[11.125, 51.21], [11.135, 53.17], [16.33, 53.17], [16.33, 51.21]]), 0.019);
+  const garden = m.face(point(11.59, 45.74), point(11.59, 58.14));
+  for (const [l, r] of [[0, 5.23], [7.78, 12.4]]) {
+    garden.box(l, r, -0.08, 0.21, -0.36, 0, "stoneWhite", "stoneWhite", true);
+    garden.stop(l, r, -0.18, 0.18, -0.18, 0.21);
+  }
+  const fence = m.face(point(13.83, 54.1), point(13.83, 57.89));
+  for (let i = 0; i <= 15; i++) {
+    const u = i * 0.24;
+    fence.panel(u - 0.015, u + 0.015, -0.06, 0.86, fascia, 0.013);
+    fence.panel(u + 0.015, u - 0.015, -0.06, 0.86, fascia, -0.013);
+  }
+  fence.box(0, 3.6, 0.79, 0.84, -0.023, 0.023, fascia, fascia, true);
+  fence.stop(0, 3.6, 0, 0.03, -0.1, 0.87);
+  hedge(m, garden, 8.93, 11.46, -3.07, 0.86, 0.86);
+}
+
 export function kingBricker(key, data, group, edges, details, road, path) {
-  if (key !== "4_0") return data;
-  const b = data.b.filter(row => !shops.has(wayID(row)));
+  const ids = key === "4_0" ? shops : key === "3_1" ? residences : null;
+  if (!ids) return data;
+  const b = data.b.filter(row => !ids.has(wayID(row)));
   if (b.length === data.b.length) return data;
   if (!material) {
     const map = texture("art/KingBricker");
@@ -153,7 +370,15 @@ export function kingBricker(key, data, group, edges, details, road, path) {
     material = new MeshStandardMaterial({ map, roughness: 0.72, vertexColors: true });
   }
   const m = frontageMesh(group, edges, { images, material });
-  universityShops(m, road, path);
-  m.finish("University Pharmacy and King shops");
+  if (ids === shops) {
+    universityShops(m, road, path);
+    m.finish("University Pharmacy and King shops");
+  } else {
+    residence188(m, path);
+    house180(m, path);
+    walkUp176(m, road, path);
+    house174(m, path);
+    m.finish("King Street at Bricker");
+  }
   return { ...data, b };
 }
