@@ -3,6 +3,7 @@ import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { innoTech } from "./hagey-300-city.js";
+import { visitorCourt } from "./hagey-300-court.js";
 
 const images = {
   north: [0, 0, 16, 10], south: [16, 0, 16, 10], fins: [0, 10, 12, 10],
@@ -187,6 +188,7 @@ export function hagey300(key, data, group, edges, details, road, path) {
   glazing(m);
   exterior(m);
   rooftop(m);
+  visitorCourt(m, road, path);
   m.finish("300 Hagey Boulevard");
   return { ...data, b: data.b.filter((row) => wayID(row) !== 2850212949) };
 }

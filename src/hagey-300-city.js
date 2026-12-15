@@ -16,3 +16,16 @@ export function hagey300Tile(key, data) {
 export function hagey300Lot(x, z) {
   return x > 32.8 && x < 127.6 && z > -852.4 && z < -789.8;
 }
+
+export const visitorBay = (i) => 15.1 + i * 2.72;
+
+export function hagey300Parking(colors) {
+  const groups = [0, 1].map((type) => ({ type, poses: [] }));
+  for (const [i, bay] of [-4, -1, 2, 7].entries()) {
+    const u = visitorBay(Math.abs(bay) + 0.5) * Math.sign(bay);
+    const [x, z] = innoTech.point(u, -28.26);
+    const angle = innoTech.angle + (i === 0 || i === 3 ? Math.PI : 0);
+    groups[i % 2].poses.push([Math.fround(x), Math.fround(z), angle, 1, colors[(5 * i + 2) % colors.length]]);
+  }
+  return groups;
+}
