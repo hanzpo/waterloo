@@ -3,6 +3,7 @@ import { texture } from "./build.js";
 import { king } from "./king-student-grade.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { kingLots } from "./king-lots.js";
+import { kingConstruction } from "./king-hickory-fronts-site.js";
 import { doors, stepRun, stepRise } from "./king-hickory-fronts-grade.js";
 
 const images = {
@@ -435,6 +436,7 @@ function atHickory(g, detail, n, path) {
 let material;
 export function kingHickoryFronts(key, data, group, edges, details, road, path) {
   if (!sites[key]) return data;
+  kingConstruction(group, edges);
   if (!material) {
     const map = texture("art/KingHickory");
     map.flipY = false;
