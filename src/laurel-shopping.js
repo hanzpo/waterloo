@@ -3,6 +3,7 @@ import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { shoppingSite } from "./laurel-shopping-city.js";
+import { shoppingPads } from "./laurel-shopping-pads.js";
 
 const images = {
   sobeys: [0, 0, 19, 5], bank: [19, 0, 6, 6], liquor: [25, 0, 7, 6],
@@ -250,6 +251,7 @@ export function laurelShopping(key, data, group, edges, details, road, path) {
   lcbo(m);
   corner(m);
   row(m);
+  shoppingPads(m);
   m.finish("Laurelwood Shopping Centre");
-  return { ...data, b: data.b.filter((b) => wayID(b) !== 2865942499) };
+  return { ...data, b: data.b.filter((b) => ![2865942499, 2159717395, 878004359].includes(wayID(b))) };
 }

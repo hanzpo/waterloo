@@ -25,3 +25,12 @@ export function laurelShoppingTile(key, data) {
   }
   return { ...data, r };
 }
+
+export function laurelShoppingLot(x, z) {
+  if (x < -1995 || x > -1793 || z < -733 || z > -480) return false;
+  const [u, v] = shoppingSite.local(x, z);
+  if (u < -107 || u > 63.8 || v < -99) return false;
+  if (v < 0) return u > 49 && (v < -84 || v > -10);
+  if (u > 54.4) return v < 13 || (v > 78 && v < 97);
+  return v < 122 || (u < -55 && u > -78 && v < 134) || (u > -15 && v < 141);
+}
