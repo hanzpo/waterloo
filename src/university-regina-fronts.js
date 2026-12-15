@@ -2,6 +2,7 @@ import { MeshStandardMaterial } from "three";
 import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
+import { twentyUniversity } from "./university-regina-fronts-twenty.js";
 import { autoCare, frankGies, buddies, strip, williams } from "./university-regina-fronts-shops.js";
 
 import {
@@ -54,6 +55,11 @@ export function universityReginaFronts(key, data, group, edges, details, road, p
     m.boundLot(first);
     return false;
   });
+  if (key === "4_0") {
+    const first = edges.length;
+    twentyUniversity(m, trim, path, road);
+    m.boundLot(first);
+  }
   m.finish("University East");
   const close = trim.finish("University East trim");
   if (close) {
