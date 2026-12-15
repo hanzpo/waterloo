@@ -58,7 +58,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 ## Economy
 
 - Money changes only in `updateAccount` in `src/account.js`. The `Profile` Durable Object runs it for accounts, and the browser runs it for guests.
-- The browser sends what the player did, never a price or a balance. Prices are in the menus in `src/directory.js`. Pay and limits are in `src/economy.js`.
+- The browser sends what the player did, never a price or a balance. Prices are in the menus in `src/directory.js` and `src/housing.js`. Pay and limits are in `src/economy.js`.
 - To add something to earn or buy, add an action to `actions` in `src/account.js`. `Profile` writes it to the `payments` table by itself.
 
 ## Live game

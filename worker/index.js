@@ -22,6 +22,8 @@ import {
   states,
 } from "../src/session.js";
 import { updateAccount } from "../src/account.js";
+import { suiteOf } from "../src/housing.js";
+import { censor } from "../src/moderation.js";
 import { cents } from "../src/economy.js";
 import { mendTime } from "../src/fence-lines.js";
 import { getUser, handleAuth } from "./hanzpo-auth.js";
@@ -85,7 +87,7 @@ async function telemetry(request) {
 
 const requestId = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
-// One per account, and the only writer of its balance.
+// One per account, and the only writer of its money and property.
 export class Profile extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -260,9 +262,11 @@ export default {
     if (!roomKey.test(key) && !publicKey.test(key))
       return new Response(null, { status: 400 });
     const headers = new Headers(request.headers);
+    const user = await getUser(request, env.DEV_EMAIL);
     headers.delete("x-admin");
-    if (isAdmin(await getUser(request, env.DEV_EMAIL)))
-      headers.set("x-admin", "1");
+    headers.delete("x-owner");
+    if (isAdmin(user)) headers.set("x-admin", "1");
+    if (user) headers.set("x-owner", encodeURIComponent(user.sub));
     return ctx.exports.CampusRoom.getByName(key).fetch(
       new Request(request, { headers }),
     );
@@ -270,6 +274,7 @@ export default {
 };
 export class CampusRoom extends DurableObject {
   clients = new Map();
+  recipients = new Map();
   key = "";
   listed = 0;
   waiting = false;
@@ -277,15 +282,24 @@ export class CampusRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     for (const ws of ctx.getWebSockets()) {
-      const { id, state, key, name, admin } = ws.deserializeAttachment();
+      const { id, state, key, name, admin, invites } =
+        ws.deserializeAttachment();
       this.key = key;
-      this.clients.set(ws, client(id, state, name, admin));
+      this.register(ws, client(id, state, name, admin), invites);
     }
     // After a wake, assume each client still shows everyone in sight. The
     // next relay sends them fresh states and drops the extras.
     for (const a of this.clients.values())
       for (const b of this.clients.values())
         if (a !== b && b.state && this.near(a, b)) a.known.set(b.id, -1);
+  }
+  register(ws, peer, invites = { token: crypto.randomUUID() }) {
+    peer.invites = invites;
+    this.clients.set(ws, peer);
+    this.recipients.set(invites.token, ws);
+  }
+  save(ws, { id, state, name, admin, invites }) {
+    ws.serializeAttachment({ id, state, key: this.key, name, admin, invites });
   }
   near(a, b) {
     return !publicKey.test(this.key) || inSight(a.state, b.state);
@@ -305,9 +319,83 @@ export class CampusRoom extends DurableObject {
     for (const target of this.clients.keys()) this.post(target, message);
   }
   announce(source, kind, peer) {
-    const message = JSON.stringify([kind, [peer.id, peer.name]]);
+    const message = JSON.stringify([kind, member(peer)]);
     for (const target of this.clients.keys())
       if (target !== source) this.post(target, message);
+  }
+  space() {
+    return this.clients.size < roomCapacity(this.key);
+  }
+  async invite(ws, peer, packet, now) {
+    const [, token, tower, suite, room] = packet;
+    const home = { tower, suite, room };
+    if (
+      packet.length !== 5 ||
+      typeof room !== "string" ||
+      !roomKey.test(room) ||
+      !suiteOf(home) ||
+      room === this.key
+    )
+      return;
+    const reply = (result) => this.post(ws, ["invited", result]);
+    const target = this.recipients.get(token);
+    if (!target || target === ws) return reply("gone");
+    const sender = peer.invites;
+    if (now < sender.next) return reply("wait");
+    sender.next = now + 5000;
+    this.save(ws, peer);
+    if (sender.owner) {
+      let saved;
+      try {
+        saved = (await this.ctx.exports.Profile.getByName(sender.owner).load())
+          ?.home;
+      } catch {
+        return reply("offline");
+      }
+      if (!this.clients.has(ws)) return;
+      if (
+        saved?.room !== room ||
+        saved.tower !== tower ||
+        saved.suite !== suite
+      )
+        return reply("changed");
+    }
+    const other = this.clients.get(target);
+    if (!other || target.readyState !== 1) return reply("gone");
+    const inbox = other.invites;
+    if (now < inbox.quiet || now < inbox.offer?.until) return reply("busy");
+    // The offer follows the recipient so the host can go home immediately.
+    const id = crypto.randomUUID(),
+      until = Date.now() + 60000;
+    inbox.offer = { id, room, until };
+    inbox.quiet = now + 15000;
+    this.save(target, other);
+    this.post(target, ["offer", [id, censor(peer.name), tower, suite, until]]);
+    reply("sent");
+  }
+  async answer(ws, peer, packet, now) {
+    const [, id, accept] = packet;
+    if (
+      packet.length !== 3 ||
+      typeof accept !== "boolean" ||
+      typeof id !== "string"
+    )
+      return;
+    const { offer } = peer.invites;
+    if (offer?.id !== id) return;
+    delete peer.invites.offer;
+    this.save(ws, peer);
+    if (!accept) return;
+    const reply = (value) => this.post(ws, ["visit", [id, value]]);
+    if (now >= offer.until) return reply("expired");
+    try {
+      const available = await this.ctx.exports.CampusRoom.getByName(
+        offer.room,
+      ).space();
+      if (this.clients.has(ws)) reply(available ? offer.room : "full");
+    } catch {
+      reply("offline");
+    }
   }
   // Public rooms only relay nearby players. Everyone still gets a coarse
   // list of where the rest are, for the map.
@@ -373,9 +461,11 @@ export class CampusRoom extends DurableObject {
       console.log(
         JSON.stringify({
           rejected: reason,
-          room: this.key,
+          room: publicKey.test(this.key) ? this.key : "private",
           player: peer.id,
-          message: String(message).slice(0, 300),
+          message: String(message)
+            .slice(0, 300)
+            .replace(/[a-f0-9]{32}/gi, "[private]"),
         }),
       );
   }
@@ -411,12 +501,15 @@ export class CampusRoom extends DurableObject {
     }
     const name = cleanName(url.searchParams.get("name")) || playerName(id);
     const admin = request.headers.get("x-admin") === "1";
+    const owner = decodeURIComponent(request.headers.get("x-owner") || "");
+    const roster = Array.from(this.clients.values(), member);
     this.ctx.acceptWebSocket(ws);
-    ws.serializeAttachment({ id, state: null, key: this.key, name, admin });
-    this.clients.set(ws, client(id, null, name, admin));
+    const peer = client(id, null, name, admin);
+    this.register(ws, peer, { token: crypto.randomUUID(), owner });
+    this.save(ws, peer);
     this.note("join", { id, name });
-    this.announce(ws, "joined", { id, name });
-    ws.send(JSON.stringify(["hello", id, Date.now(), name]));
+    this.announce(ws, "joined", peer);
+    ws.send(JSON.stringify(["hello", id, Date.now(), name, roster]));
     const parked = [];
     for (const [key, packet] of await this.ctx.storage.list({
       prefix: "car:",
@@ -456,13 +549,7 @@ export class CampusRoom extends DurableObject {
       live.push(peer);
       if (!peer.dirty) continue;
       peer.dirty = false;
-      ws.serializeAttachment({
-        id: peer.id,
-        state: peer.state,
-        key: this.key,
-        name: peer.name,
-        admin: peer.admin,
-      });
+      this.save(ws, peer);
     }
     const crowd = publicKey.test(this.key);
     for (const [target, me] of this.clients) {
@@ -515,6 +602,10 @@ export class CampusRoom extends DurableObject {
     try {
       state = JSON.parse(message);
     } catch {}
+    if (Array.isArray(state)) {
+      if (state[0] === "invite") return this.invite(ws, peer, state, now);
+      if (state[0] === "answer") return this.answer(ws, peer, state, now);
+    }
     if (validGesture(state, peer.state)) {
       const hand = state[1];
       const key = Math.abs(hand) === 2 ? "reaction" : "swing";
@@ -656,6 +747,7 @@ export class CampusRoom extends DurableObject {
       this.post(target, message);
     }
     this.clients.delete(ws);
+    this.recipients.delete(peer.invites.token);
     this.announce(ws, "left", peer);
     if (carOf(peer.state) >= 0) this.park(peer.state);
     if (!this.clients.size) this.ctx.storage.deleteAll();
@@ -665,6 +757,9 @@ export class CampusRoom extends DurableObject {
   webSocketError(ws) {
     this.webSocketClose(ws);
   }
+}
+function member(peer) {
+  return [peer.id, peer.name, peer.invites.token];
 }
 function client(id, state, name, admin = false) {
   return {

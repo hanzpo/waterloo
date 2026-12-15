@@ -132,7 +132,7 @@ The outdoor stalls at St. Jacobs use cropped, colour-adjusted photographs combin
 
 ## ICON at 330 Phillip Street
 
-The [South entrance](https://en.uhomes.com/ca/waterloo/detail-apartments-1621949), [South reception photograph](https://shared-s3.property.ca/public/images/listings/optimized/x5054586/mls/x5054586_1.jpg?v=2), [walkthrough](https://www.youtube.com/watch?v=hFOoVUeZdMw&t=8s), [North lobby view](https://shared-s3.property.ca/public/images/listings/optimized/x4944841/mls/x4944841_1.jpg?v=2) and [ICON gallery](https://www.iconstudents.com/gallery/) informed the two foyers, stair flights and mezzanine glazing. The elevator hall dimensions are approximate.
+The [South entrance](https://en.uhomes.com/ca/waterloo/detail-apartments-1621949), [South reception photograph](https://shared-s3.property.ca/public/images/listings/optimized/x5054586/mls/x5054586_1.jpg?v=2), [walkthrough](https://www.youtube.com/watch?v=hFOoVUeZdMw&t=8s), [North lobby view](https://shared-s3.property.ca/public/images/listings/optimized/x4944841/mls/x4944841_1.jpg?v=2) and [ICON gallery](https://www.iconstudents.com/gallery/) informed the two foyers, stair flights and mezzanine glazing. The elevator hall dimensions are approximate. The furnished suites use [public model layouts](https://www.iconstudents.com/floorplans/). Homes, prices and access are fictional.
 
 ## Visual reference study
 

@@ -3,7 +3,7 @@ import { conestogaName } from "./conestoga-floor.js";
 import { scooterGrid } from "./vehicle-grid.js";
 import { amenitiesAt } from "./icon-amenity-floor.js";
 import { lobbyAt, galleryHeight } from "./icon-floor.js";
-import { iconActions } from "./icon-actions.js";
+import { residence } from "./icon-housing.js";
 import { laurierName } from "./laurier.js";
 import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
 import { uwpCourtRoom } from "./uwp-court-floor.js";
@@ -182,7 +182,7 @@ let network,
   libraryHall,
   elevators,
   coffee,
-  interactAtIcon,
+  housing,
   studentHall,
   athletics,
   recreationStaff,
@@ -240,7 +240,9 @@ function saveProgress() {
   const why = document.createElement("p");
   why.textContent = signedIn
     ? "You are signed out. Sign in again to save what you earn."
-    : "You are playing as a guest. You lose your money when you close the game. Sign in to keep it.";
+    : funds.home
+      ? "You are playing as a guest. Your money and suite are saved on this device only. Sign in to keep them on your account."
+      : "You are playing as a guest. You lose your money when you close the game. Sign in to keep it.";
   panel.append(why);
   button("Sign in with Google", () => (location.href = signInLink()), true);
   button(signedIn ? "Keep playing" : "Keep playing as a guest", close);
@@ -320,7 +322,9 @@ function planLocation({ x, z, y }) {
   );
 }
 function setScene(inside) {
-  const next = inside && (cache.get(inside.id) ?? room(inside, data));
+  const key = inside?.cacheKey ?? inside?.id;
+  const next = inside &&
+    (cache.get(key) ?? (inside.makeRoom ? inside.makeRoom() : room(inside, data)));
   if (p.board) {
     p.board.x = p.x;
     p.board.z = p.z;
@@ -340,10 +344,11 @@ function setScene(inside) {
   movingLift()?.cancel();
   clearPads();
   if (active !== world) active.group.visible = false;
+  network.home(inside?.home);
   interior = inside;
   p.indoor = !!inside;
   if (inside) wearJetpack(false);
-  if (inside && !cache.has(inside.id)) {
+  if (inside && !cache.has(key)) {
     if (cache.size >= (mobileGraphics ? 2 : 5)) {
       const oldest = cache.keys().next().value;
       const { group } = cache.get(oldest);
@@ -369,11 +374,11 @@ function setScene(inside) {
         }
       });
     }
-    cache.set(inside.id, next);
+    cache.set(key, next);
     scene.add(next.group);
   }
   active = next || world;
-  if (inside)
+  if (inside && !inside.tower)
     active.group.traverse((o) => {
       if (o.isMesh && o.geometry?.type === "BoxGeometry") o.castShadow = false;
     });
@@ -475,6 +480,8 @@ function pause() {
         }
       },
     );
+  if (funds.home && funds.home.room !== interior?.home?.room)
+    button("Go home", () => housing.visitHome(funds.home));
   if (interior)
     button("Return outside", () => {
       travel(interior, true);
@@ -844,6 +851,8 @@ function proximity() {
   ) {
     if (bay.bent) offer("Squeeze through", () => startSqueeze(bay));
     else offer("Bend bars", () => startBend(bay));
+  } else if (interior?.tower) {
+    housing.nearby(interior, active);
   } else if (interior) {
     if (Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) < 2.14)
       offer("Go outside", () => travel(interior, true));
@@ -873,7 +882,7 @@ function proximity() {
     );
     if (place && distance(place, p) < (place.store ? 2.44 : 3.6))
       offer("Enter " + place.interior, () => enter(place));
-    if (!action) interactAtIcon();
+    if (!action) housing.nearby();
     if (!action) {
       let closest = Infinity;
       for (const zone of world.actions) {
@@ -1511,6 +1520,8 @@ function playerView(dt, now) {
     ),
     fz + cos * cp * r,
   );
+  if (active.eyeCeiling)
+    camera.position.y = Math.min(camera.position.y, active.eyeCeiling);
   if (
     !interior &&
     (shopAt(p.x, p.z) || shopAt(camera.position.x, camera.position.z) ||
@@ -2026,6 +2037,10 @@ function frame(now) {
         active.walls,
         !!interior,
       );
+      if (active.eyeCeiling && p.y > active.eyeCeiling - 1.68) {
+        p.y = active.eyeCeiling - 1.68;
+        p.vy = Math.min(0, p.vy);
+      }
       if (!interior) world.track.cross(p, x, z, notify);
     }
     const kind = p.action;
@@ -2394,8 +2409,8 @@ async function init() {
   });
   cast.preload();
   campus.bind?.(wash.register);
-  interactAtIcon = iconActions({
-    p, open, close, button, enter, lobbies: world.icon, study, offer,
+  housing = residence({
+    p, funds, signedIn, panel, open, close, button, enter, lobbies: world.icon, study, notify, offer,
   });
   map = maps(
     data,
@@ -2492,7 +2507,15 @@ async function init() {
           new Promise((done) => setTimeout(done, 2500)),
         ]).then(() => {
           choosing = null;
-          network.join(name);
+          network.join(
+            name,
+            housing.visitHome,
+            () => {
+              travel(interior, true);
+              close();
+            },
+            () => funds.home,
+          );
           talk.hint();
           help("walk");
         });

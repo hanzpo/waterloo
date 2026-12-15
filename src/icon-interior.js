@@ -1,5 +1,7 @@
 import {
+  ClampToEdgeWrapping,
   CylinderGeometry,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   SphereGeometry,
 } from "three";
@@ -16,6 +18,7 @@ const cushion = new RoundedBoxGeometry(1, 1, 1, 1, 0.157);
 const orb = new SphereGeometry(0.5, 12, 8);
 const lamp = new CylinderGeometry(0.296, 0.5, 1, 18, 1, true);
 const finishes = {};
+const views = new Map();
 
 export function finish() {
   if (!finishes.oak) {
@@ -87,6 +90,13 @@ export class Interior extends Build {
     this.pole(x, h - 0.009, z, 0.131, 0.018, nickel, 0, 0, 0, t.zinc);
     this.pole(x, h - 0.02, z, 0.097, 0.006, 0xfff2dd, 0, 0, 0, t.lit);
   }
+  fixture(x, z) {
+    const h = this.h;
+    this.pole(x, h - 0.054, z, 0.376, 0.108, 0xbfb7a7, 0, 0, 0, t.painted);
+    this.pole(x, h - 0.106, z, 0.381, 0.012, 0x756c61, 0, 0, 0, t.zinc);
+    this.pole(x, h - 0.114, z, 0.356, 0.004, plaster, 0, 0, 0, t.lit);
+    this.pole(x, h - 0.121, z, 0.027, 0.011, nickel, 0, 0, 0, t.zinc);
+  }
   frame(x, z, angle = 0) {
     const { point } = axes(x, z, angle);
     const xyz = (u, y, v) => {
@@ -129,5 +139,118 @@ export class Interior extends Build {
       decal: (u, y, v, w, h, draw, px) =>
         this.panel(...xyz(u, y, v), w, h, angle, draw, px),
     };
+  }
+  // A local panoramic bake of the game's Phillip Street and campus meshes
+  // keeps the outdoor scene asleep while the player looks out of a window.
+  outlook(view, angle = 0) {
+    if (!views.has(view)) {
+      const map = texture("art/ICON-" + view);
+      map.wrapS = map.wrapT = ClampToEdgeWrapping;
+      views.set(
+        view,
+        new MeshBasicMaterial({
+          map,
+          toneMapped: false,
+        }),
+      );
+    }
+    this.view = views.get(view);
+    const radius = 118;
+    const position = (u, v) => {
+      const lon = angle + ((u - 0.5) * 7 * PI) / 6,
+        lat = (v - 0.5) * PI;
+      const d = radius * Math.cos(lat);
+      return [
+        Math.sin(lon) * d,
+        Math.sin(lat) * radius * this.scale + 1.6,
+        -Math.cos(lon) * d,
+      ];
+    };
+    for (let i = 0; i < 42; i++) {
+      for (let j = 0; j < 36; j++) {
+        const a = i / 42,
+          b = (i + 1) / 42,
+          l = j / 36,
+          r = (j + 1) / 36;
+        const uv = [
+          [a, l],
+          [b, l],
+          [b, r],
+          [a, r],
+        ];
+        this.face(
+          uv.map((p) => position(...p)),
+          views.get(view),
+          uv,
+        );
+      }
+    }
+  }
+  postcard(f, u, y, s, t) {
+    f.box(u, y, 0.014, 0.392, 0.261, 0.028, graphite);
+    f.box(u, y, 0.031, 0.372, 0.241, 0.006, plaster);
+    const uv = [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ];
+    this.face(
+      uv.map(([a, b]) => {
+        const [x, z] = f.point(u + (a - 0.5) * 0.342, 0.035);
+        return [x, y + (b - 0.5) * 0.212, z];
+      }),
+      this.view,
+      uv.map(([a, b]) => [s + a * 0.107, t + b * 0.077]),
+    );
+  }
+  room(start, entrance, liftStart) {
+    const { walls, actions, seats, layout, w, d, h, scale } = this;
+    const group = this.finish();
+    group.scale.set(scale, 1, scale);
+    const place = (p) => p?.map((v) => v * scale);
+    for (const mesh of group.children) mesh.castShadow = false;
+    return {
+      group,
+      walls,
+      actions: actions.map((a) => ({ ...a, x: a.x * scale, z: a.z * scale })),
+      seats,
+      layout,
+      w: w * scale,
+      d: d * scale,
+      start: place(start),
+      entrance: place(entrance),
+      liftStart: place(liftStart),
+      eyeCeiling: Math.min(2.7, h - 0.32),
+    };
+  }
+}
+
+export function glazing(frame, x, w, h, divisions, door = false) {
+  const { box, glass } = frame;
+  const head = door ? 2.315 : h - 0.114;
+  const sill = door ? 0.041 : 0.121;
+  box(x, (head + h) / 2, 0, w, h - head, 0.124, plaster);
+  box(x, sill / 2, 0, w, sill, 0.123, 0x6b6560);
+  glass(x, (head + sill) / 2, 0, w, head - sill);
+  for (let i = 0; i <= divisions; i++) {
+    const split = divisions === 3 ? [0, 0.184, 0.816, 1][i] : i / divisions;
+    const u = x + (split - 0.5) * (w - 0.046);
+    box(u, (sill + head) / 2, 0, 0.046, head - sill, 0.092, graphite);
+    box(
+      u - 0.013,
+      (sill + head) / 2,
+      0.049,
+      0.009,
+      head - sill,
+      0.006,
+      0x646268,
+    );
+  }
+  for (const y of [sill + 0.025, head - 0.024, ...(door ? [] : [0.691])])
+    box(x, y, 0, w - 0.045, 0.048, 0.086, graphite);
+  if (!door) {
+    box(x, head - 0.099, 0.067, w - 0.052, 0.189, 0.021, 0xdad5ca);
+    box(x, head - 0.204, 0.069, w - 0.046, 0.021, 0.028, 0x9c958a);
   }
 }

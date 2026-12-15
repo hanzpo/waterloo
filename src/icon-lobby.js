@@ -110,6 +110,14 @@ function reception(b, x) {
   }
   f.contact(0, 0, 6.41, 1.076);
   magazine(f, 1.77, 1.082, 0.01, 0x615143);
+  for (const dx of [-1.42, 0, 1.42])
+    b.actions.push({
+      kind: "desk",
+      name: "Ask at the front desk",
+      x: x + dx,
+      z: 3.55,
+      reach: 1.325,
+    });
 }
 
 const side = 6.27;

@@ -1,6 +1,7 @@
 import { research } from "./ion-research.js";
 import { conestogaDoors, conestogaSlab } from "./conestoga-floor.js";
 import { iconEntries } from "./icon-floor.js";
+import { suites } from "./housing.js";
 import { scooterGrid } from "./vehicle-grid.js";
 import { cityScooters } from "./city-population.js";
 import { osmows } from "./osmows.js";
@@ -274,7 +275,7 @@ places.push(depotPlace);
 export const iconTowers = iconEntries.map((door) => ({
   ...door,
   name: door.tower === "north" ? "ICON North Tower" : "ICON South Tower",
-  aliases: "330 Phillip Street residence lobby study lounge amenities",
+  aliases: "330 Phillip Street student housing apartments residence lobby Bond Rubix Quad",
 }));
 places.push(
   marketPlace(0, "Walmart Supercentre", "Bridgeport Plaza 70 Bridgeport Road East groceries"),
@@ -283,7 +284,8 @@ places.push(
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 for (const tower of iconTowers) {
   byId[tower.id] = tower;
-  byId[tower.id + "-amenities"] = tower;
+  for (const key of ["amenities", ...suites.map((suite) => suite.id)])
+    byId[tower.id + "-" + key] = tower;
 }
 Object.assign(byId.LZ, lazeez);
 for (const place of [byId.CM, byId.CMG, byId.CMM]) {
