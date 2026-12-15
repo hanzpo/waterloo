@@ -29,7 +29,7 @@ const images = {
 };
 const { point } = axes(1532.01, 494.28, -0.3118);
 const shops = new Set([171172473, 198725497, 3090432919]);
-const residences = new Set([1686459565, 1173354299, 195748487, 1165629519]);
+const residences = new Set([1686459565, 1173354299, 195748487, 1165629519, 1292189105, 264745545]);
 const tones = [0xffffff, 0xf7f8fc, 0xfcfbf7, 0xf3f2ef, 0xf7f7f7];
 const fascia = 0x424044, trim = 0xd2d1c8, sill = 0xa7a8a5;
 let material;
@@ -137,11 +137,13 @@ function universityShops(m, road, path) {
   pole.panel(2.84, 0, 2.1, 5.64, "pylon", -0.135);
 
   // The concrete walk and south driveway are already in the street tiles.
-  road.polygon(ring([[13.3, -297.53], [28.25, -299.04], [32.05, -299.85], [32.6, -295],
-    [20.26, -295], [18.45, -293.18], [13.3, -293.18]]), 0.022);
-  path.polygon(ring([[13.3, -293.18], [13.3, -292.916], [12.478, -292.65], [12.513, -285.994],
-    [13.54, -282.032], [13.66, -267.93], [19.616, -268.022], [19.68, -261.6],
-    [21.9, -261.6], [21.9, -278.43], [18.45, -278.43], [18.45, -293.18]]), 0.019);
+  road.polygon(ring([[13.269, -297.534], [28.253, -299.046], [32.059, -299.858],
+    [32.629, -295.119], [33.63, -259.25], [19.68, -259.25], [19.677, -261.632],
+    [21.9, -261.6], [33, -261.6], [33, -270.25], [32.88, -278.43], [32.61, -295],
+    [20.26, -295], [18.45, -293.18], [13.297, -293.18]]), 0.022);
+  path.polygon(ring([[13.297, -293.18], [13.299, -292.918], [12.477, -292.653],
+    [12.511, -285.994], [13.538, -282.032], [13.658, -267.926], [19.615, -268.02],
+    [19.677, -261.632], [21.9, -261.6], [21.9, -278.43], [18.45, -278.43], [18.45, -293.18]]), 0.019);
 }
 
 function outside(m, corners, height, panel) {
@@ -217,7 +219,8 @@ function residence188(m, path) {
   unit(m, 22.84, -21.2, 5.45, 6.82, roof, 26.24, "red");
   unit(m, 30.86, -26.55, 2.81, 4.11, roof, 23.11);
   unit(m, 24.92, -9.73, 4.22, 2.71, roof, 22.73);
-  path.polygon(ring([[12.034, -19.73], [12.034, -10.25], [13.93, -10.25], [13.93, -19.73]]), 0.019);
+  path.polygon(ring([[12.033, -19.73], [12.032, -11.338], [12.026, -10.25],
+    [13.93, -10.25], [13.93, -19.73]]), 0.019);
 }
 
 function hip(m, x, z, width, length, y, ridge) {
@@ -278,7 +281,7 @@ function house180(m, path) {
   });
   m.cap(rear, 2.79);
   m.cap(ring([[24.3, 16.42], [24.3, 20.61], [wing, 20.61], [wing, 16.42]]), 3.07);
-  path.polygon(ring([[11.885, 14], [11.839, 16.16], [west, 16.16], [west, 14]]), 0.019);
+  path.polygon(ring([[11.885, 14], [11.881, 14.662], [11.838, 16.16], [west, 16.16], [west, 14]]), 0.019);
   const stones = m.face(point(12.12, 16.94), point(12.12, 23.32));
   stones.box(0, stones.length, -0.07, 0.39, -0.26, 0, "lime", "lime", true);
   stones.stop(0, stones.length, -0.13, 0.13, -0.12, 0.39);
@@ -306,8 +309,8 @@ function walkUp176(m, road, path) {
     }
   });
   hip(m, 12.64, 27.57, 12.62, 13.62, 9.22, 11.53);
-  path.polygon(ring([[11.327, 34.16], [11.26, 36.55], [12.89, 36.55], [12.89, 34.16]]), 0.019);
-  road.polygon(ring([[11.111, 41.77], [11.084, 42.7], [11.093, 44.44],
+  path.polygon(ring([[11.326, 34.16], [11.258, 36.55], [12.89, 36.55], [12.89, 34.16]]), 0.019);
+  road.polygon(ring([[11.11, 41.77], [11.083, 42.7], [11.092, 44.44],
     [28.35, 44.44], [28.35, 41.77]]), 0.022);
 }
 
@@ -359,6 +362,183 @@ function house174(m, path) {
   hedge(m, garden, 8.93, 11.46, -3.07, 0.86, 0.86);
 }
 
+function maison185(m, path) {
+  const west = [[1479.8, 506.23], [1478.91, 535.1], [1485.14, 535.28],
+    [1485.14, 519.55], [1494.77, 519.55], [1494.77, 506.55]];
+  const east = [west[5], west[4], west[3], [1485.14, 535.85], [1494.28, 535.83],
+    [1494.28, 535.29], [1501.42, 535.44], [1501.42, 533.77], [1503.1, 533.77],
+    [1504, 529], [1502.3, 528.3], [1505.4, 520.3], [1506.7, 520.8],
+    [1510.1, 511.1], [1507.6, 507.1]];
+  const base = 6.59, high = 38.65, low = 35.21;
+  function elevation(f, w, top, h, n, bay = false, blank = false) {
+    const rows = top === high ? 11 : 10;
+    f.bays(0, w, h, base, n, h > 0 ? 1 : 2, w > 3 && !blank ? "stone" : "ashlar");
+    if (!bay) {
+      f.bays(0, w, base, top - 0.35, n, rows, w > 3 ? "bricks" : "red", 0, tones);
+      f.panel(0, w, top - 0.35, top, fascia);
+      return;
+    }
+    const l = w * 0.091, r = w - l;
+    f.bays(0, l, base, top, 1, rows, "red");
+    f.bays(r, w, base, top, 1, rows, "red");
+    f.bays(l, r, base, top - 0.45, n, rows, "silver", 0.54, tones);
+    f.deck(l, r, 0.54, 0, base, fascia);
+    m.wall(f.point(l), f.point(l, 0.54), base, top, sill);
+    m.wall(f.point(r, 0.54), f.point(r), base, top, sill);
+    f.panel(l, r, top - 0.45, top, fascia, 0.54);
+    f.deck(l, r, 0, 0.54, top, fascia);
+  }
+
+  // The west wing bridges the existing service lane.
+  for (const i of [0, 1, 5]) {
+    const f = m.face(west[i], west[(i + 1) % west.length]);
+    elevation(f, f.length, low, 3.81, [9, 2, 0, 0, 0, 4][i]);
+    if (!i) for (const u of [0.46, 9.41, 18.25, 28.46]) post(m, f, u, 0, -0.08, 3.83, 0.44, "block");
+  }
+  for (const [a, b] of [[[1485.14, 506.35], west[3]], [west[5], [1485.14, 506.35]]]) {
+    const f = facade(m, a, b, low);
+    f.bays(0, f.length, -0.1, 3.81, 3, 1, "block");
+    if (a === west[5]) f.panel(2.11, 4.16, 0.024, 2.41, "glassDoor", 0.035);
+    else f.panel(1.61, 2.83, 0.024, 2.32, "service", 0.034);
+  }
+  m.quad(west[0], [1485.14, 506.35], west[2], west[1], 3.81, 3.81, "block");
+  m.cap(west, low);
+
+  for (let i = 0; i < east.length; i++) {
+    const a = east[i], b = east[(i + 1) % east.length];
+    if (i < 2) {
+      m.wall(a, b, low, high, "red");
+      continue;
+    }
+    if (i === 2) {
+      m.wall(a, west[2], low, high, "red");
+      const apron = facade(m, a, west[2], high);
+      apron.bays(0, apron.length, -0.09, 3.81, 4, 1, "block");
+      m.wall(west[2], b, -0.09, high, "red");
+      continue;
+    }
+    const f = facade(m, a, b, high), w = f.length;
+    if (i === 10) {
+      f.bays(0, w, -0.08, base, 2, 2, "ashlar");
+      f.panel(2.85, 5.41, 0.023, 2.66, "maison", 0.038);
+      for (const u of [1.64, 5.53]) f.panel(u, u + 1.06, 0.44, 2.66, "glassCase", 0.036);
+      f.box(0.37, w - 0.39, 3.09, 3.37, 0, 2.77, "panel", sill);
+      f.bays(0, 3.65, base, high, 1, 11, "squares");
+      f.bays(3.65, w, base, high, 1, 11, "bricks");
+    } else {
+      const n = Math.max(1, Math.round(w / 3.08));
+      elevation(f, w, high, -0.1, n, i === 12 || i === 8, i === 5 || i === 12);
+      if (i === 12) f.bays(0.54, w - 0.55, 0.22, 3.3, 2, 1, "king", 0.042);
+      if (i === 5) f.panel(2.61, 4.98, 0.023, 2.59, "service", 0.036);
+    }
+  }
+  m.cap(east, high);
+  block(m, [[1485.63, 519.98], [1485.63, 528.95], [1495.05, 528.95], [1495.05, 519.98]],
+    high, 43.88, "brown");
+  block(m, [[1498.73, 515.34], [1498.73, 517.47], [1501.45, 517.47], [1501.45, 515.34]],
+    high, 40.21, "grille", sill);
+  path.polygon([east[10], [1508.32, 528.3], [1511.114, 520.3], east[11]], 0.019);
+}
+
+function universityView173(m, path) {
+  const roof = 17.11, base = -0.07;
+  const west = [[1441.83, 532.27], [1441.83, 580.5], [1455.72, 580.5], [1455.72, 532.27]];
+  const east = [[1466.15, 557.25], [1466.15, 571.68], [1482.11, 571.68], [1482.11, 557.25]];
+  const lobby = [[1458.51, 559.6], [1458.51, 566.65], [1464, 566.65], [1464, 559.6]];
+  function bay(f, l, r, y = base) {
+    f.bays(l, r, y, roof, 1, y === base ? 6 : 5, "marqBay", 0.59, tones);
+    m.wall(f.point(l), f.point(l, 0.59), y, roof, "brown");
+    m.wall(f.point(r, 0.59), f.point(r), y, roof, "brown");
+    f.deck(l, r, 0, 0.59, roof, fascia);
+    if (y > 0) f.deck(l, r, 0.59, 0, y, fascia);
+    else f.stop(l, r, 0.57, 0.053, -0.2, roof);
+  }
+  function units(a, b, n) {
+    const f = facade(m, a, b, roof);
+    for (let i = 0; i < n; i++) {
+      const l = i * f.length / n, r = (i + 1) * f.length / n;
+      if (i % 4 === 2) bay(f, l, r);
+      else f.bays(l, r, base, roof, 1, 6, "marq", 0, tones);
+    }
+  }
+  units(west[0], west[1], 13);
+  units(west[2], [1455.72, 565.5], 4);
+  units([1455.72, 561.4], west[3], 8);
+  for (const i of [1, 3]) {
+    const f = facade(m, west[i], west[(i + 1) % 4], roof);
+    f.bays(0, f.length, base, roof, 3, 6, "brown");
+    if (i === 1) {
+      f.panel(5.72, 7.92, 0.021, 2.32, "glassDoor", 0.04);
+      f.box(5.24, 8.4, 2.44, 2.6, 0, 1.39, fascia, sill);
+    }
+  }
+  units(east[1], east[2], 4);
+  units(east[3], east[0], 4);
+  const king = facade(m, east[2], east[3], roof);
+  king.bays(0, 5.31, base, roof, 2, 6, "marq", 0, tones);
+  king.bays(9.08, king.length, base, roof, 2, 6, "marq", 0, tones);
+  king.panel(5.31, 9.08, base, 2.85, "brown");
+  king.panel(6.37, 8.39, 0.025, 2.46, "glassDoor", 0.048);
+  bay(king, 5.31, 9.08, 2.85);
+  king.box(5.51, 8.91, 2.58, 2.77, 0, 1.24, "bronze", fascia);
+  units(east[0], [1466.15, 561.4], 1);
+  units([1466.15, 565.5], east[1], 2);
+
+  for (const [x, u] of [[1455.72, 1458.51], [1464, 1466.15]]) {
+    const a = [x, 561.4], b = [x, 565.5], c = [u, 565.5], d = [u, 561.4];
+    units(b, c, 1);
+    units(d, a, 1);
+    m.cap([a, b, c, d], roof);
+  }
+  for (const [i, j] of [[0, 1], [2, 3]]) {
+    const a = lobby[i], b = lobby[j], f = m.face(a, b);
+    const l = i ? 1.15 : 1.8, r = l + 4.1;
+    f.panel(0, l, base, 22.44, "brown");
+    f.panel(l, r, roof, 22.44, "brown");
+    f.panel(r, f.length, base, 22.44, "brown");
+    f.stop(0, l, 0, 0.04, -0.1, roof);
+    f.stop(r, f.length, 0, 0.04, -0.1, roof);
+  }
+  const entrance = facade(m, lobby[1], lobby[2], 22.44);
+  entrance.panel(0, entrance.length, base, 3.28, "brown");
+  entrance.panel(1.59, 3.9, 0.024, 2.67, "court", 0.041);
+  entrance.bays(0, entrance.length, 3.28, 20.33, 2, 6, "core");
+  entrance.panel(0, entrance.length, 20.33, 22.44, "brown");
+  entrance.box(-0.04, 5.51, 2.98, 3.27, 0, 2.5, "bronze", fascia);
+  for (const u of [0.29, 5.17]) post(m, entrance, u, 2.21, -0.07, 3, 0.17, "brown");
+  const back = facade(m, lobby[3], lobby[0], 22.44);
+  back.bays(0, back.length, base, 22.44, 2, 7, "core");
+  m.cap(lobby, 22.44);
+  m.cap(west, roof);
+  m.cap(east, roof);
+  for (const x of [1447, 1470.72])
+    block(m, [[x, 558.9], [x, 561.77], [x + 2.43, 561.77], [x + 2.43, 558.9]],
+      roof, 18.71, "grille", sill);
+  path.polygon([lobby[1], [1458.51, 585.977], [1461.488, 585.894],
+    [1461.489, 585.9], [1464, 585.827], lobby[2]], 0.019);
+  path.polygon([[1447.16, 580.5], [1447.16, 586.292], [1450.14, 586.21], [1450.14, 580.5]], 0.019);
+  path.polygon([[1482.11, 563.12], [1482.11, 565.32], [1483.953, 565.399], [1484.047, 563.201]], 0.019);
+}
+
+export function brickerPlanting(spots, limit) {
+  // Clear the south return of 185, preserving the seeded tree on its lawn.
+  for (const tree of spots) {
+    if (tree[0] > 1485 && tree[0] < 1494.5 && tree[1] > 534 && tree[1] < 536.3) tree[1] = 540.72;
+  }
+  for (const [x, z, size] of [
+    [...point(12.67, 21.12), 0.84],
+    [...point(13.72, 45.14), 0.91],
+    [...point(12.62, 49.64), 1.13],
+    [1486.23, 548.16, 1.18],
+    [1477.48, 545.44, 0.97],
+    [1468.16, 542.39, 1.11],
+    [1488.68, 578.18, 0.91],
+  ]) {
+    if (spots.length >= limit) break;
+    if (!spots.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 16)) spots.push([x, z, size]);
+  }
+}
+
 export function kingBricker(key, data, group, edges, details, road, path) {
   const ids = key === "4_0" ? shops : key === "3_1" ? residences : null;
   if (!ids) return data;
@@ -378,6 +558,8 @@ export function kingBricker(key, data, group, edges, details, road, path) {
     house180(m, path);
     walkUp176(m, road, path);
     house174(m, path);
+    maison185(m, path);
+    universityView173(m, path);
     m.finish("King Street at Bricker");
   }
   return { ...data, b };
