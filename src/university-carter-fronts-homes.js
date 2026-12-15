@@ -40,8 +40,8 @@ export function fourplex({ block, pitch }) {
   windows(front, [3.01], [2.25], 2.66, 1.54, "paired0", 0.717);
   windows(west, [3.8], [0.41, 2.51], 1.61, 1.17);
   windows(east, [1.83, 7.62], [0.41, 2.51], 1.61, 1.17);
-  const [, a, rear, b] = block(0.34, 9.69, 11.86, 20.19, -0.08, 6.73, "brick", 0xcfc0ad, null, true);
-  pitch(0.34, 9.69, 11.86, 20.19, 6.73, 8.93, 0.94, 0xbebdb4);
+  const [, a, rear, b] = block(0.34, 9.51, 11.86, 20.19, -0.08, 6.73, "brick", 0xcfc0ad, null, true);
+  pitch(0.34, 9.51, 11.86, 20.19, 6.73, 8.93, 0.94, 0xbebdb4);
   for (const f of [a, rear, b]) windows(f, [2.15, 8.56], [0.22, 2.65, 5.06], 1.81, 1.11);
   entrance(rear, 5.71, 0, "door1");
 }
