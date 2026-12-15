@@ -141,6 +141,7 @@ import {
   firstArrival,
 } from "./places";
 import { geese } from "./geese";
+import { gestureTiming } from "./gesture-timing.js";
 import { maps } from "./map";
 import { room } from "./inside";
 
@@ -946,6 +947,14 @@ function hitByPedestrian(side, from) {
   p.knock(from.x, from.z, 1.7);
   struck(p.hurt(15));
 }
+function hitByGoose(side, from) {
+  if (interior || p.ion || p.bus || p.seated || p.board || p.car || p.tap || p.down) return;
+  if (startGesture(p, "react", side)) network?.gesture(2 * side);
+  p.knock(from.x, from.z, 1.2);
+  const knocked = p.hurt(8);
+  struck(knocked);
+  if (!knocked) notify("Goosed");
+}
 let shownHealth = -1;
 function health() {
   const value = Math.ceil(p.health);
@@ -980,6 +989,10 @@ function punch() {
     ),
   ]);
   if (target) closeIn(p, target);
+  else if (!interior)
+    setTimeout(() => {
+      if (flock.hit(p) === "down") notify("Goose down");
+    }, gestureTiming.punch.contact * 1000);
   network?.gesture(nextHand);
   nextHand *= -1;
 }
@@ -2042,7 +2055,12 @@ async function init() {
   ])
     .then(([models, ...herbs]) => plantBanks(world, [...herbs, models[3]]))
     .catch(console.error);
-  flock = geese(world, tone);
+  flock = geese(world, tone, {
+    // Only someone on foot, outdoors and standing can be chased.
+    exposed: (p) =>
+      !interior && !p.down && !p.car && !p.ion && !p.bus && !p.seated && !p.tap,
+    bite: hitByGoose,
+  });
   const cast = actorLibrary(
     rig.model,
     rig.id,

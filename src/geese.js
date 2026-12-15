@@ -38,10 +38,6 @@ function goose() {
     [0x866f56, 0, 0.042, 0.02, 0.159, 0.124, 0.296],
     [0xb29e82, 0, 0.051, 0.176, 0.126, 0.133, 0.154],
     [0x332d2a, 0, 0.045, -0.283, 0.098, 0.047, 0.16, 0.2],
-    ...[-1, 1].flatMap((s) => [
-      [0x544b41, s * 0.1, 0.058, -0.077, 0.078, 0.104, 0.267, -0.12],
-      [0x6b5948, s * 0.116, 0.08, -0.047, 0.07, 0.09, 0.202, -0.08],
-    ]),
   ]);
   body.position.y = 0.297;
   const neck = pieces([
@@ -56,6 +52,15 @@ function goose() {
   ]);
   neck.position.set(0, 0.12, 0.2);
   body.add(neck);
+  // Each wing hinges at the shoulder so an angry goose can spread it.
+  for (const s of [-1, 1]) {
+    const wing = pieces([
+      [0x544b41, s * 0.01, -0.022, -0.127, 0.078, 0.104, 0.267, -0.12],
+      [0x6b5948, s * 0.026, 0, -0.097, 0.07, 0.09, 0.202, -0.08],
+    ]);
+    wing.position.set(s * 0.09, 0.08, 0.05);
+    body.add(wing);
+  }
   bird.add(body);
   for (let side of [1, -1]) {
     const foot = pieces([
@@ -73,7 +78,107 @@ function loaf() {
     [0xf1dcb0, 0.012, 0.034, 0.004, 0.036, 0.016, 0.03],
   ]);
 }
-export function geese(world, sound) {
+// A small bar that floats over a goose once it is angry or hurt. Both
+// sprites face the camera, and the fill keeps its left edge on the
+// track by moving its centre as it shrinks.
+const BAR = 0.46;
+function healthBar() {
+  const bar = new T.Group(),
+    look = (color) =>
+      new T.SpriteMaterial({
+        color,
+        depthTest: false,
+        depthWrite: false,
+        fog: false,
+        toneMapped: false,
+      }),
+    track = new T.Sprite(look(0x111111)),
+    fill = new T.Sprite(look(0x5fd068));
+  track.scale.set(BAR + 0.04, 0.085, 1);
+  fill.scale.set(BAR, 0.05, 1);
+  track.renderOrder = 10;
+  fill.renderOrder = 11;
+  bar.add(track, fill);
+  bar.position.y = 0.95;
+  bar.visible = false;
+  bar.show = (health) => {
+    fill.visible = health > 0;
+    if (!fill.visible) return;
+    fill.scale.x = BAR * health;
+    fill.center.x = 0.5 / health;
+    fill.material.color.setHex(
+      health > 0.6 ? 0x5fd068 : health > 0.3 ? 0xf2b33d : 0xe0483e,
+    );
+  };
+  return bar;
+}
+
+// How far from its patch a goose defends, and how fast it charges. A
+// walking player gets caught; a running one can just about escape.
+const TERRITORY = 9,
+  CHARGE = 4.4;
+
+export function geese(world, sound, options = {}) {
+  const honk = () => {
+    const f = 330 + rand() * 50;
+    sound(f, 0.13, 0.045, "square");
+    setTimeout(() => sound(f * 0.9, 0.16, 0.04, "square"), 150);
+  };
+  // Anger builds while someone lingers near the patch, faster when they
+  // run past or wave, and fades once they leave. Past a threshold the
+  // goose warns, then charges and brings its neighbours with it.
+  const temper = (bird, p, d, dt, busy) => {
+    bird.moodTime -= dt;
+    bird.sinceHit += dt;
+    if (bird.mood === "down" && bird.moodTime <= 0) {
+      // Back on its feet, and off home to recover.
+      bird.mood = "flee";
+      bird.moodTime = 2.5;
+    } else if (
+      bird.moodTime <= 0 &&
+      (bird.mood === "gloat" || bird.mood === "flee")
+    )
+      bird.mood = "calm";
+    if (bird.mood === "calm" && bird.sinceHit > 8)
+      bird.health = Math.min(1, bird.health + dt * 0.04);
+    const exposed = !busy && options.exposed?.(p) !== false && !bird.cool,
+      patch = Math.hypot(p.x - bird.x, p.z - bird.z);
+    if (bird.mood === "charge") {
+      if (!exposed || patch > TERRITORY + 7 || bird.moodTime <= 0) {
+        bird.mood = "calm";
+        bird.anger = 0.2;
+        bird.cool = 4;
+      }
+      return;
+    }
+    if (bird.mood === "gloat" || bird.mood === "flee" || bird.mood === "down")
+      return;
+    if (exposed && patch < TERRITORY)
+      bird.anger +=
+        dt *
+        ((d < 3 ? 0.55 : d < 6 ? 0.22 : 0.06) +
+          (p.speed > 3 && d < 6 ? 0.45 : 0) +
+          (p.waving > 0 && d < 8 ? 0.7 : 0));
+    else bird.anger = Math.max(0, bird.anger - dt * 0.35);
+    if (exposed && bird.anger > 1.2) {
+      bird.mood = "charge";
+      bird.moodTime = 5;
+      bird.wait = 0;
+      // The rest of the gaggle joins in.
+      for (const other of birds)
+        if (
+          other !== bird &&
+          !other.cool &&
+          !other.fed &&
+          other.mood !== "charge" &&
+          Math.hypot(
+            other.o.position.x - bird.o.position.x,
+            other.o.position.z - bird.o.position.z,
+          ) < 7
+        )
+          other.anger = Math.max(other.anger, 1.2 - rand() * 0.3);
+    } else bird.mood = bird.anger > 0.4 ? "warn" : "calm";
+  };
   const template = goose(),
     bread = loaf(),
     crumbs = [],
@@ -108,7 +213,16 @@ export function geese(world, sound) {
       wait: 0,
       fed: 0,
       eat: 0,
+      mood: "calm",
+      moodTime: 0,
+      anger: 0,
+      cool: 0,
+      spread: 0,
+      health: 1,
+      sinceHit: 99,
+      bar: healthBar(),
     });
+    o.add(birds.at(-1).bar);
   }
   const drop = (crumb) => {
     crumb.gone = true;
@@ -142,9 +256,10 @@ export function geese(world, sound) {
       o.visible = d < 58;
       if (!o.visible) continue;
       const [body, left, right] = o.children,
-        neck = body.children[0];
+        [neck, leftWing, rightWing] = body.children;
       const t = (bird.phase += dt);
       bird.wait -= dt;
+      bird.cool = Math.max(0, bird.cool - dt);
       bird.fed = Math.max(0, bird.fed - dt);
       if (bird.crumb?.gone || (bird.crumb?.taken && bird.crumb.taken !== bird))
         bird.crumb = null;
@@ -158,21 +273,55 @@ export function geese(world, sound) {
           }
         }
       }
-      const alarm =
-        !bird.fed && !bird.crumb && (d < 2.6 || (p.waving > 0 && d < 6));
-      if (alarm && bird.wait <= 0) {
-        bird.wait = 4 + rand() * 2;
-        sound(285 + rand() * 40, 0.24, 0.025, "sawtooth");
-      }
+      const busy = bird.fed || bird.crumb || bird.eat;
+      temper(bird, p, d, dt, busy);
       const toHome = Math.hypot(o.position.x - x, o.position.z - z);
-      let facing = alarm
-          ? Math.atan2(dx, dz)
-          : toHome > 1.7
+      const at = Math.atan2(dx, dz);
+      let facing =
+          toHome > 1.7
             ? Math.atan2(x - o.position.x, z - o.position.z)
             : t * 0.58,
-        v = alarm ? 1.39 : Math.sin(t * 0.83) > 0.14 ? 0.37 : 0,
+        v = Math.sin(t * 0.83) > 0.14 ? 0.37 : 0,
+        turn = 4,
         peck = null;
-      if (bird.eat > 0) {
+      if (bird.mood === "warn") {
+        // Stand ground, head low, wings out, and edge closer.
+        facing = at + Math.PI;
+        v = d > 2.2 ? 0.45 : 0;
+        if (bird.wait <= 0) {
+          bird.wait = 1.1 + rand() * 0.6;
+          sound(150 + rand() * 40, 0.55, 0.022, "sawtooth");
+        }
+      } else if (bird.mood === "charge") {
+        facing = at + Math.PI;
+        v = CHARGE;
+        turn = 9;
+        if (bird.wait <= 0) {
+          bird.wait = 0.45 + rand() * 0.25;
+          honk();
+        }
+        if (d < 0.65) {
+          bird.mood = "gloat";
+          bird.moodTime = 1.6;
+          bird.anger = 0;
+          bird.cool = 10 + rand() * 6;
+          options.bite?.(
+            Math.sign(dx * Math.cos(p.angle) - dz * Math.sin(p.angle)) || 1,
+            o.position,
+          );
+          honk();
+        }
+      } else if (bird.mood === "gloat") {
+        facing = at + Math.PI;
+        v = 0;
+      } else if (bird.mood === "down") {
+        facing = o.rotation.y;
+        v = 0;
+      } else if (bird.mood === "flee") {
+        facing = at;
+        v = 3.4;
+        turn = 9;
+      } else if (bird.eat > 0) {
         facing = o.rotation.y;
         v = 0;
         peck = 1.85 + Math.sin(t * 17) * 0.3;
@@ -181,6 +330,7 @@ export function geese(world, sound) {
           if (bird.crumb) drop(bird.crumb);
           bird.crumb = null;
           bird.fed = 30;
+          bird.anger = 0;
           sound(300 + rand() * 30, 0.16, 0.03, "square");
         }
       } else if (bird.crumb) {
@@ -202,26 +352,64 @@ export function geese(world, sound) {
           sound(320 + rand() * 30, 0.12, 0.02, "square");
         }
       }
-      o.rotation.y += delta(o.rotation.y, facing) * (1 - Math.exp(-dt * 4));
+      o.rotation.y += delta(o.rotation.y, facing) * (1 - Math.exp(-dt * turn));
       o.position.x += Math.sin(o.rotation.y) * v * dt;
       o.position.z += Math.cos(o.rotation.y) * v * dt;
       world.walls.resolve(o.position, 0.2);
       o.position.y = groundY(o.position.x, o.position.z, o.position.y + 0.3);
-      bird.step += v * dt * 13;
+      bird.step += Math.min(v, 2.2) * dt * 13;
       left.rotation.x = Math.sin(bird.step) * Math.min(0.69, v);
       right.rotation.x = -left.rotation.x;
-      body.rotation.z = left.rotation.x * 0.14;
+      // A beaten goose tips onto its side until it recovers.
+      body.rotation.z = damp(
+        body.rotation.z,
+        bird.mood === "down" ? 1.35 : left.rotation.x * 0.14,
+        bird.mood === "down" ? 10 : 30,
+        dt,
+      );
+      body.position.y = damp(
+        body.position.y,
+        bird.mood === "down" ? 0.16 : 0.297,
+        10,
+        dt,
+      );
+      const angry =
+        bird.mood === "warn" || bird.mood === "charge" || bird.mood === "gloat";
+      // Half open when warning, beating while charging, held high to gloat.
+      const spread =
+        bird.mood === "charge"
+          ? 0.75 + Math.sin(t * 24) * 0.45
+          : bird.mood === "gloat"
+            ? 1.25
+            : bird.mood === "warn"
+              ? 0.85
+              : bird.mood === "flee"
+                ? 0.5 + Math.sin(t * 20) * 0.3
+                : 0;
+      bird.spread = damp(bird.spread, spread, 14, dt);
+      leftWing.rotation.z = -bird.spread;
+      rightWing.rotation.z = bird.spread;
       neck.rotation.x = damp(
         neck.rotation.x,
         peck ??
-          (alarm
-            ? -0.21
-            : !bird.fed && Math.sin(t * 0.83) < -0.43
-              ? 1.98
-              : 0.2 + Math.cos(bird.step) * 0.08),
+          (bird.mood === "gloat"
+            ? -0.35
+            : angry
+              ? 0.9 + Math.sin(t * 9) * 0.06
+              : !bird.fed && Math.sin(t * 0.83) < -0.43
+                ? 1.98
+                : 0.2 + Math.cos(bird.step) * 0.08),
         peck ? 12 : 6,
         dt,
       );
+      const hurt = bird.health < 0.999;
+      bird.bar.visible =
+        d < 22 &&
+        (hurt ||
+          bird.mood === "warn" ||
+          bird.mood === "charge" ||
+          bird.mood === "gloat");
+      if (bird.bar.visible) bird.bar.show(bird.health);
     }
   };
   update.near = (p) =>
@@ -251,5 +439,42 @@ export function geese(world, sound) {
     });
   };
   update.fed = () => birds.filter((b) => b.fed > 0).length;
+  // A punch hurts the goose in front of you. A hurt goose staggers
+  // back and comes straight at you again; a third hit knocks it over.
+  update.hit = (p) => {
+    let best = null,
+      near = 2.4;
+    for (const bird of birds) {
+      if (bird.mood === "down") continue;
+      const dx = bird.o.position.x - p.x,
+        dz = bird.o.position.z - p.z,
+        d = Math.hypot(dx, dz);
+      if (
+        d < near &&
+        (dx * Math.sin(p.angle) + dz * Math.cos(p.angle)) / d > 0.3
+      ) {
+        near = d;
+        best = bird;
+      }
+    }
+    if (!best) return null;
+    best.health = Math.max(0, best.health - 0.34);
+    best.sinceHit = 0;
+    if (best.health <= 0) {
+      best.mood = "down";
+      best.moodTime = 4;
+      best.anger = 0;
+      best.cool = 20;
+      sound(180, 0.5, 0.05, "square");
+      return "down";
+    }
+    best.mood = "flee";
+    best.moodTime = 0.6;
+    best.anger = 1.3;
+    best.cool = 0;
+    sound(420 + rand() * 40, 0.1, 0.04, "square");
+    return "hit";
+  };
+  update.angry = () => birds.some((b) => b.mood === "charge");
   return update;
 }
