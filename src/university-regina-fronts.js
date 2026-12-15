@@ -4,6 +4,10 @@ import { wayID } from "./city-plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { autoCare, frankGies, buddies, strip, williams } from "./university-regina-fronts-shops.js";
 
+import {
+  offCampus, universityPlace, collegeResidence, brickFlats, clapboardHouse,
+} from "./university-regina-fronts-flats.js";
+
 const images = {
   paan: [0, 0, 8, 5], vape: [8, 0, 8, 5], egg: [16, 0, 8, 5], cafe: [24, 0, 8, 5],
   buddies: [0, 5, 9, 5], mural: [9, 5, 10, 5], bay: [19, 5, 5, 5],
@@ -25,12 +29,14 @@ const images = {
 
 const sites = new Map([
   [2240395467, autoCare], [3930211571, buddies], [735624049, frankGies],
-  [1036707341, strip], [1836625273, williams],
+  [1036707341, strip], [1836625273, williams], [2650106903, offCampus],
+  [1075984549, universityPlace], [1084135213, collegeResidence],
+  [1177794691, brickFlats], [2715478303, clapboardHouse],
 ]);
 let material;
 
 export function universityReginaFronts(key, data, group, edges, details, road, path) {
-  if (key !== "4_0") return data;
+  if (key !== "4_0" && key !== "5_0") return data;
   if (!material) {
     const map = texture("art/UniversityRegina");
     map.flipY = false;

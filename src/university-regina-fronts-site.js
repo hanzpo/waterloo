@@ -4,7 +4,7 @@ export function universityReginaLot(x, z) {
   if (z >= 165) return false;
   return (x > 1696 + (158 - z) * 0.32 && x < 1736 + (158 - z) * 0.32) ||
     (x > 1759 && x < 1818 && z > 134) || (x > 1830 && x < 1852 && z > 146) ||
-    (x > 1975 && z > 134 && z < 159);
+    (x > 1972 && z > 131 && z < 165);
 }
 
 export function block(m, a, b, depth) {
