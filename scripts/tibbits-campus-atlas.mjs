@@ -8,7 +8,7 @@ GlobalFonts.registerFromPath("public/fonts/jost.woff2", "Jost");
 const atlas = createCanvas(2048, 2048);
 const page = atlas.getContext("2d");
 const source = {};
-for (const name of ["Evolv1", "WesGraham", "Accelerator", "Kci", "KingStudent"])
+for (const name of ["Evolv1", "WesGraham", "Accelerator", "Kci", "KingStudent", "brown_mud_leaves_01-Diffuse", "granular_concrete-Diffuse"])
   source[name] = await loadImage("public/art/" + name + ".webp");
 
 let seed = 108, ctx;
@@ -65,11 +65,11 @@ for (const [id, name, ...area] of [
   ["rack", "Evolv1", 12, 15, 12, 7], ["curtain", "Evolv1", 10, 0, 9, 7],
   ["soffit", "Accelerator", 12, 13, 5, 2], ["fan", "Accelerator", 17, 10, 1.5, 1.5],
   ["exit", "Accelerator", 22, 5.9, 4, 4.1], ["window", "Accelerator", 24, 0.2, 8, 4.3],
-  ["door", "Evolv1", 30, 0, 2, 7], ["grille", "WesGraham", 21, 14, 6, 4],
+  ["grille", "WesGraham", 21, 14, 6, 4],
   ["steel", "WesGraham", 27, 14, 5, 4], ["loading", "WesGraham", 2.9, 27.6, 8.1, 4.4],
   ["pair", "WesGraham", 8.33, 16.65, 4.2, 5.35], ["roof", "Kci", 16, 19, 5, 4],
   ["brick", "Kci", 3, 0, 5, 5], ["slab", "Kci", 12, 0, 5, 5],
-  ["screen", "WesGraham", 24, 27, 8, 5], ["white", "KingStudent", 0, 0, 1, 1],
+  ["white", "KingStudent", 0, 0, 1, 1],
 ]) cell(id, () => sample(name, area));
 
 function cladding(n) {
@@ -213,10 +213,57 @@ cell("dining", () => {
   }
   mullions(4, [77, 494], "#d8dcdd");
 }, 11);
-cell("service", () => {
-  sample("WesGraham", [0, 27, 3, 5]);
-  rect("#1c222039", 0, 0, 512, 512);
+cell("mulch", () => {
+  sample("brown_mud_leaves_01-Diffuse", [0, 0, 32, 32]);
+  rect("#24141265", 0, 0, 512, 512);
+  for (const x of [84, 268, 425]) {
+    for (const y of [90, 265, 414]) {
+      const r = random() * 18 + 38;
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const t = i * Math.PI / 20, d = r * (0.84 + 0.36 * random());
+        ctx.lineTo(x + d * Math.cos(t), y + d * Math.sin(t));
+      }
+      ctx.closePath();
+      ctx.clip();
+      sample("Evolv1", [0, 28, 5.8, 4], x - r * 1.2, y - r * 1.2, 2.4 * r, 2.4 * r);
+      rect("#14260977", x - r * 1.2, y - r * 1.2, 2.4 * r, 2.4 * r);
+      ctx.restore();
+    }
+  }
 });
+for (const id of ["retaining", "paving"]) {
+  cell(id, () => {
+    rect("#dad8cf", 0, 0, 512, 512);
+    sample("granular_concrete-Diffuse", [0, 0, 32, 32], 0, 0, 512, 512, 0.16);
+    rect("#938e842c", 0, 0, 512, 9);
+    rect("#67656276", 0, 0, 2, 512);
+    rect("#f3f1ec9d", 2, 0, 3, 512);
+    if (id === "paving") {
+      rect("#6f706d76", 0, 0, 512, 3);
+      rect("#fafafa96", 0, 3, 512, 4);
+    } else {
+      for (const x of [50, 260, 462]) {
+        for (const y of [79, 356]) {
+          ctx.fillStyle = "#736f68";
+          ctx.beginPath();
+          ctx.ellipse(x, y, 3.8, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }, 8);
+}
+cell("warning", () => {
+  rect("#ecae29", 0, 0, 512, 512);
+  for (let x = 32; x < 512; x += 64) {
+    for (let y = 10; y < 512; y += 22) {
+      rect("#99722a", x, y, 19, 7);
+      rect("#fee7a3", x, y, 19, 3);
+    }
+  }
+}, 6);
 
 writeFileSync("public/art/TibbitsCampus.webp", atlas.toBuffer("image/webp", 90));
 const mobile = createCanvas(1024, 1024);

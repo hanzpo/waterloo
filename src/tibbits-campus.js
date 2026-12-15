@@ -3,6 +3,7 @@ import { campusMesh, glass, whites } from "./tibbits-campus-mesh.js";
 import { perimeter, courtyard, threshold } from "./tibbits-campus-plan.js";
 import { canopy, plant } from "./tibbits-campus-roof.js";
 import { trainingCentres } from "./tibbits-campus-trades.js";
+import { tibbitsEntrance } from "./tibbits-campus-entrance.js";
 
 const base = -0.18;
 const parapet = 10.32;
@@ -142,7 +143,8 @@ function library(m, walls) {
     south.panel(x + 1.85, x + 22 / 6, threshold, parapet, "siding");
   }
   east.bays(0, east.length, threshold, parapet, 3, 1, "lobby");
-  m.rect(116.1, -23.3, 148.8, -2.9, parapet, "slab");
+  m.rect(116.1, -23.3, 148.8, -15.35, parapet, "slab");
+  m.rect(116.1, -15.35, 148.8, -2.9, parapet, "slab");
   m.shell(116.35, -35.5, 148.6, -23.85, parapet, 17.85, "siding", "roof");
 }
 
@@ -204,6 +206,7 @@ function mainBuilding(group, edges, details) {
   library(m, walls);
   learningCentre(m, trim, walls);
   canopy(m, trim);
+  tibbitsEntrance(m, trim);
   plant(m);
   m.finish("Conestoga College, John W. Tibbits Campus");
   const close = trim.finish("Tibbits Campus sunshades and solar canopy lattice");
