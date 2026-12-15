@@ -1,4 +1,4 @@
-import { towerSteps } from "./king-dupont-west-grade.js";
+import { bistro, towerSteps, westFronts } from "./king-dupont-west-grade.js";
 
 function planter(g, f, x, d, width, style) {
   const half = width / 2, top = style === "juniper" ? 0.38 : 0.745;
@@ -170,9 +170,59 @@ function curtain(f, x, y, w, h, n, depth) {
   f.box(x, x + w, y + 0.643, y + 0.738, depth, depth + 0.04, "iron");
 }
 
+function frameBar(g, f, x, d, v, low, high, width) {
+  const r = width / 2, p = f.point;
+  const bottom = [p(x - r, d + r), p(x + r, d + r), p(x + r, d - r), p(x - r, d - r)];
+  const top = [p(x - r, v + r), p(x + r, v + r), p(x + r, v - r), p(x - r, v - r)];
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    g.quad(bottom[i], bottom[j], top[j], top[i], low, high, 0x27272b);
+  }
+}
+
+function bistroSets(g) {
+  const base = 0.019, { chair, height } = bistro;
+  for (const [i, [r, s]] of bistro.tables.entries()) {
+    const f = g.face(westFronts.point(r - 0.5, s), westFronts.point(r + 0.5, s));
+    const top = i ? "wood" : "graphite";
+    const rim = [];
+    for (let j = 0; j < 12; j++) {
+      const angle = Math.PI / 6 * j;
+      rim.push(f.point(0.5 + 0.334 * Math.sin(angle), 0.334 * Math.cos(angle)));
+    }
+    g.cap(rim, 0.764, top);
+    for (let j = 0; j < rim.length; j++) g.wall(rim[j], rim[(j + 1) % rim.length], 0.73, 0.764, "iron");
+    f.stop(0.46, 0.54, 0, 0.302, -0.1, 0.77);
+    for (const side of [-1, 1]) {
+      frameBar(g, f, 0.5 + side * 0.148, -0.228, 0.16, base, 0.73, 0.022);
+      frameBar(g, f, 0.5 + side * 0.177, 0.228, -0.16, base, 0.73, 0.022);
+      const row = side * chair, back = row + side * 0.245;
+      for (const dx of [-1, 1]) {
+        frameBar(g, f, 0.5 + dx * 0.157, row + side * 0.18, row - side * 0.17, base, height - 0.03, 0.023);
+        frameBar(g, f, 0.5 + dx * 0.19, row - side * 0.18, row + side * 0.17, base, height - 0.03, 0.023);
+        frameBar(g, f, 0.5 + dx * 0.19, row + side * 0.17, back, height - 0.03, 0.883, 0.021);
+      }
+      f.box(0.285, 0.715, height - 0.036, height, row - 0.196, row + 0.196, top, top, true);
+      if (i) {
+        for (const y of [0.688, 0.798]) {
+          const d = back - side * (0.856 - y) * 0.18;
+          f.box(0.287, 0.713, y, y + 0.086, d - 0.013, d + 0.013, "wood", "wood", true);
+        }
+      } else {
+        f.box(0.288, 0.712, 0.861, 0.898, back - 0.018, back + 0.018, "graphite", "iron", true);
+        const rail = row + side * 0.208;
+        f.box(0.288, 0.712, 0.632, 0.667, rail - 0.018, rail + 0.018, "graphite", "iron", true);
+        for (const dx of [-0.12, -0.04, 0.04, 0.12]) frameBar(g, f, 0.5 + dx, rail, back, 0.667, 0.861, 0.026);
+      }
+      f.stop(0.428, 0.572, row, 0.208, -0.1, 0.91);
+    }
+  }
+}
+
 function addition(g, f, h) {
+  bistroSets(g);
   const w = f.length, p = f.point, depth = 1.53;
-  planter(g, f, 3.684, 1.754, 0.88, "flower");
+  planter(g, f, 3.89, 1.481, 0.88, "flower");
   f.panel(0, 3.82, 0, 4.11, "fire");
   f.panel(3.82, w, 0, 4.11, "poppy");
   f.box(0.018, 0.36, 0, 4.09, 0, 0.14, "lime");

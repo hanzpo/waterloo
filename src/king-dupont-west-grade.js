@@ -19,3 +19,23 @@ export function kingDupontWestLevel(x, z) {
   if (Math.abs(s - 879.755) < towerSteps.width / 2) return steps(towerSteps.king, r + 14.91);
   if (Math.abs(r + 17.23) < towerSteps.width / 2) return steps(towerSteps.dupont, s - 882.17);
 }
+
+export const bistro = {
+  tables: [[-15.61, 860.1], [-15.56, 852.71]],
+  chair: 0.714, height: 0.479,
+};
+
+export function kingDupontWestSeatNear(x, z, y) {
+  if (x < 1295 || x > 1300 || z < 1230 || z > 1241 || Math.abs(y) > 0.14) return;
+  const [r, s] = westFronts.local(x, z);
+  for (const [i, [a, b]] of bistro.tables.entries()) {
+    const side = s < b ? -1 : 1, row = b + side * bistro.chair;
+    if ((r - a - 0.953) ** 2 + (s - row) ** 2 > 0.326 ** 2) continue;
+    const [sx, sz] = westFronts.point(a, row);
+    return {
+      id: "PostOffice/" + i + "/" + side,
+      x: sx, z: sz, y: bistro.height, approach: [x, z, y],
+      angle: westFronts.angle + (side === 1 ? Math.PI : 0),
+    };
+  }
+}
