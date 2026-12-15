@@ -35,7 +35,7 @@ function bench(mesh, { id, bench: { point } }) {
   f.stop(-0.75, 0.75, 0, 0.222, -0.04, height);
 }
 
-function canopy(mesh, f, { bays, half, wide, dark, narrow }, eave, post) {
+function canopy(mesh, f, { bays, half, wide, dark, narrow, tint }, eave, post) {
   const depth = wide ? 1.059 : narrow ? 0.612 : 0.82;
   const rise = wide ? 0.295 : dark ? 0.244 : 0.136;
   const skin = dark ? "dark" : "arch";
@@ -58,9 +58,9 @@ function canopy(mesh, f, { bays, half, wide, dark, narrow }, eave, post) {
     for (let j = 1; j < ribs.length; j++) {
       const u = ribs[j - 1], v = ribs[j];
       mesh.quad(f.point(u, a), f.point(u, b), f.point(v, b), f.point(v, a),
-        [y, h], [h, y], narrow && j === 1 ? "dark" : j % 2 ? skin : "steel");
+        [y, h], [h, y], narrow && j === 1 ? "dark" : j % 2 ? skin : "steel", j % 2 ? tint : undefined);
     }
-    mesh.quad(r, p, q, l, [y - 0.035, h - 0.035], [h - 0.035, y - 0.035], skin);
+    mesh.quad(r, p, q, l, [y - 0.035, h - 0.035], [h - 0.035, y - 0.035], skin, tint);
     mesh.wall(l, q, [y - 0.035, h - 0.035], [h, y], "alu");
     mesh.wall(p, r, [h - 0.035, y - 0.035], [y, h], "alu");
   }

@@ -60,6 +60,12 @@ export const shelterGroups = {
 };
 
 const northernStops = [
+  ["Hagey at Wes Graham", [
+    stop(3629, 1.06, -1018.5, Math.PI / 2 - 0.032,
+      { bays: 6, half: 3.16, wide: true, tint: 0xc0ffed }, [0, -0.356], [-1.106, 3.907]),
+    stop(3630, 30.5, -982.1, 0.026 - Math.PI / 2,
+      { bays: 5, half: 2.41, wide: true, tint: 0xfff3de }, [0, -0.356], [-2.991, 0.763]),
+  ]],
   ["Columbia at Fischer-Hallman", [
     stop(4026, -1731.38, -484.17, -0.026, { bays: 3, half: 1.8 }, null),
     stop(4026, -1725.686, -483.112, 0.34),
@@ -113,7 +119,8 @@ for (const group of northernStops) {
 }
 
 export function boardwalkShelterSeatNear(x, z, y) {
-  if (x < -3340 || x > -1720 || z < -1850 || z > 2810 || Math.abs(y - 0.019) > 0.13) return;
+  if (x > -1720 && (x < 0 || x > 32 || z < -1022 || z > -979)) return;
+  if (x < -3340 || z < -1850 || z > 2810 || Math.abs(y - 0.019) > 0.13) return;
   if (z > -400 && x > -2650) return;
   const groups = shelterGroups[tile(x, z)];
   if (!groups) return;
