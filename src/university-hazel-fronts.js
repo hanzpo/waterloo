@@ -25,6 +25,7 @@ const images = {
   white: [31, 31, 1, 1],
 };
 
+const albert = new Set([4165832149]);
 const hazel = new Set([
   553019003, 3175826427, 1859811271,
   3888297607, 1888912707, 282126947, 915015647, 2679783059, 1455567271,
@@ -270,6 +271,96 @@ function hazel245(m, road, path) {
   road.polygon([[1329.72, 154.03], [1329.72, 157.97], [1347.44, 157.93], [1347.33, 153.94]], 0.022);
 }
 
+function stMichael(m, road, path) {
+  // The flared roof widens towards University. These sections span both
+  // pitches, with the ridge moving east by about a metre along the nave.
+  const profile = [[-1, 3.65], [-0.8, 4.54], [-0.62, 5.69], [-0.46, 7.01],
+    [-0.32, 8.59], [-0.2, 10.53], [-0.1, 12.68], [-0.044, 14.54], [0, 16.28]];
+  for (let i = profile.length - 2; i >= 0; i--) profile.push([-profile[i][0], profile[i][1]]);
+  function section(t, s) {
+    const x = 1156.94 - 1.01 * t + (13.52 - 4.75 * t) * s;
+    const z = 149.76 - t * 45.39 - Math.abs(s) * (3.15 - 4.06 * t);
+    return [x, z];
+  }
+  const height = (h, t) => h + (h - 3.65) * t * 0.087;
+  for (let i = 1; i < profile.length; i++) {
+    const [a, h] = profile[i - 1], [b, k] = profile[i];
+    for (let j = 0; j < 5; j++) {
+      const t = j / 5, u = (j + 1) / 5;
+      m.quad(section(t, a), section(t, b), section(u, b), section(u, a),
+        [height(h, t), height(k, t)], [height(k, u), height(h, u)], "darkRoof");
+    }
+    const l = section(0.014, a), r = section(0.014, b);
+    m.wall(section(0, a), section(0, b), [h - 0.18, k - 0.18], [k, h], ivory);
+    m.quad(l, r, section(0, b), section(0, a), [h - 0.18, k - 0.18], [k - 0.18, h - 0.18], bronze);
+    m.wall(l, r, 3.19, [k - 0.18, h - 0.18], "diagonal");
+    m.wall(section(1, b), section(1, a), 3.62, [height(h, 1), height(k, 1)], "diagonal");
+  }
+  const crown = m.face([1154.4, 149.23], [1159.48, 149.23]);
+  crown.panel(0, 5.08, 3.63, 10.51, "light");
+  m.quad(crown.point(0), crown.point(5.08), crown.point(2.63), crown.point(2.45),
+    10.51, 15.57, "lancet");
+  for (const [u, top] of [[0, 10.53], [1.24, 13.02], [2.54, 15.65], [3.84, 13.02], [5.08, 10.53]])
+    crown.box(u - 0.054, u + 0.054, 3.61, top, -0.71, 0.09, steel, steel);
+  const front = m.face([1149.76, 147.19], [1164.12, 147.19]);
+  front.bays(0, 14.36, -0.1, 3.19, 5, 1, "timber");
+  front.stop(0, 14.36, 0, 0.05, -0.1, 16.28);
+  for (const u of [2.67, 6.17, 9.67]) {
+    front.panel(u, u + 2.03, 0.023, 2.63, "oak", 0.045);
+    front.panel(u - 0.11, u + 2.14, 2.68, 2.97, "lancet", 0.037);
+  }
+  for (const u of [0.38, 4.99, 9.36, 13.95]) post(m, front, u, 3.42, 2.95, 0.235, "stone");
+  front.box(-0.17, 14.53, 2.87, 3.06, -0.28, 4.01, bronze, bronze);
+  const p = front.point;
+  const eaves = [p(-0.23, -0.36), p(-0.23, 4.08), p(14.59, 4.08), p(14.59, -0.36)];
+  const top = [p(0.09, -0.24), p(0.09, 3.71), p(14.27, 3.71), p(14.27, -0.24)];
+  for (let j = 0; j < 4; j++) {
+    const k = (j + 1) % 4;
+    m.quad(eaves[j], eaves[k], top[k], top[j], 3.02, 3.72, "copper");
+  }
+  m.cap(top, 3.72, "roof");
+  for (const sign of [-1, 1]) {
+    const a = section(0.014, sign), b = section(0.733, sign);
+    const f = sign < 0 ? m.face(b, a) : m.face(a, b);
+    f.bays(0, f.length, -0.11, 3.65, 9, 1, "stoneBay", 0, tones);
+    f.stop(0, f.length, 0, 0.052, -0.1, 3.65);
+    const near = sign < 0 ? m.face(a, p(0)) : m.face(p(14.36), a);
+    near.bays(0, near.length, -0.09, 3.22, 2, 1, "stone");
+    near.stop(0, near.length, 0, 0.045, -0.1, 3.41);
+  }
+  const hall = [[1142.03, 112], [1141.53, 117.84], section(0.733, -1), section(0.733, 1),
+    [1171.36, 116.97], [1170.64, 113.51], [1172.82, 113.08], [1172.21, 109.63],
+    [1169.99, 110.02], [1169.07, 103.98], [1161.48, 105.22], [1151.9, 105.93],
+    [1151.76, 98.32], [1146.23, 98.48], [1146.31, 102.56], [1143.1, 102.72]];
+  for (let i = 0; i < hall.length; i++) {
+    if (i === 2 || i === 12) continue;
+    const f = m.face(hall[i], hall[(i + 1) % hall.length]), w = f.length;
+    f.stop(0, w, 0, 0.042, -0.13, 3.9);
+    f.bays(0, w, -0.09, 3.91, Math.max(1, Math.round(w / 3.52)), 1,
+      w > 4 && i !== 0 ? "stoneBay" : "stone");
+    if (i === 0 || i === 6) f.panel(0.21, 2.06, 0.025, 2.56, "sideDoor", 0.041);
+  }
+  m.cap(hall, 3.91);
+  const annex = [[1142.34, 82.79], [1142.79, 98.58], [1156.35, 98.19], [1155.89, 82.43]];
+  const rear = [[1144.06, 68.08], [1144.48, 82.73], [1156.65, 82.39], [1156.28, 67.69]];
+  shell(m, annex, 3.57, (f, i, w) => {
+    f.bays(0, w, -0.08, 3.56, 4, 1, i === 1 ? "brick" : "annex", 0, tones);
+    if (i === 0) f.panel(9.93, 11.72, 0.024, 2.51, "sideDoor", 0.044);
+  });
+  shell(m, rear, 5.12, (f, i, w) => {
+    f.bays(0, w, -0.08, 5.12, 4, 2, i === 1 ? "brick" : "annex", 0, tones);
+  });
+  ridged(m, m.face(annex[1], annex[2]), 15.77, 3.56, 5.2, "shingle", "brick");
+  ridged(m, m.face(rear[1], rear[2]), 14.68, 5.12, 6.69, "shingle", "brick");
+  path.polygon([[1148.98, 147.5], [1149.02, 149.7], [1149.54, 149.7], [1149.54, 151.1],
+    [1164.3, 151.1], [1164.3, 147.19], [1149.76, 147.19], [1149.1, 147.5]], 0.019);
+  path.polygon([[1164.3, 148.4], [1173.65, 148.23], [1173.02, 113.12],
+    [1171.26, 113.49], [1171.94, 146.45], [1164.3, 146.65]], 0.019);
+  front.panel(5.29, 9.08, 2.99, 3.69, "church", 4.11);
+  hedge(m, front, 14.87, 17.84, 4.08, 0.84, 0.76);
+  hedge(m, front, 18.33, 20.84, 4.69, 1.31, 1.19);
+}
+
 export function universityHazelPlanting(spots, limit, tileX) {
   const trees = tileX === 800 ? [
     [1135.4, 143.37, 1.04], [1144.63, 154.76, 0.86], [1172.23, 155.26, 0.91],
@@ -286,8 +377,9 @@ export function universityHazelPlanting(spots, limit, tileX) {
 }
 
 export function universityHazelFronts(key, data, group, edges, details, road, path) {
-  if (key !== "3_0") return data;
-  const b = data.b.filter(row => !hazel.has(wayID(row)));
+  const ids = key === "3_0" ? hazel : key === "2_0" ? albert : null;
+  if (!ids) return data;
+  const b = data.b.filter(row => !ids.has(wayID(row)));
   if (b.length === data.b.length) return data;
   if (!material) {
     const map = texture("art/UniversityHazel");
@@ -295,9 +387,14 @@ export function universityHazelFronts(key, data, group, edges, details, road, pa
     material = new MeshStandardMaterial({ map, roughness: 0.72, vertexColors: true });
   }
   const m = frontageMesh(group, edges, { images, material });
-  hazel245(m, road, path);
-  veteranHomes(m, road, path);
-  veteransGreen(m, path);
-  m.finish("University at Hazel");
+  if (ids === hazel) {
+    hazel245(m, road, path);
+    veteranHomes(m, road, path);
+    veteransGreen(m, path);
+    m.finish("University at Hazel");
+  } else {
+    stMichael(m, road, path);
+    m.finish("University at Albert");
+  }
   return { ...data, b };
 }
