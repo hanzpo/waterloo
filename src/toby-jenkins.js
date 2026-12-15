@@ -3,11 +3,12 @@ import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { tobySite } from "./toby-jenkins-city.js";
+import { tobyCourt } from "./toby-jenkins-court.js";
 
 const images = {
   glass: [0, 0, 16, 10], ribbon: [16, 0, 16, 10], entry: [0, 10, 11, 10],
-  name: [11, 10, 10, 5], cafe: [11, 15, 10, 5], door: [21, 10, 4, 5],
-  curved: [25, 10, 4, 5], service: [29, 10, 3, 5], casing: [21, 15, 5, 5],
+  name: [11, 10, 10, 5], cafe: [11, 15, 10, 5], grass: [21, 10, 4, 5],
+  curved: [25, 10, 4, 5], service: [29, 10, 3, 5], shade: [21, 15, 5, 5],
   blank: [26, 15, 6, 5], roof: [0, 20, 6, 5], canopy: [6, 20, 6, 5],
   grille: [12, 20, 4, 5], fan: [16, 20, 5, 5], steel: [21, 20, 4, 5],
   paving: [25, 20, 7, 5], play: [0, 25, 5, 5], mulch: [5, 25, 5, 5],
@@ -74,7 +75,7 @@ function entrance(m, f, top) {
     m.quad(r0, r1, l1, l0, [y - 0.12, z - 0.12], [z - 0.12, y - 0.12], "soffit");
     m.wall(l0, l1, [y - 0.25, z - 0.25], [z, y], chalk);
     m.wall(r1, r0, [z - 0.25, y - 0.25], [y, z], chalk);
-    if (i % 2) f.box(l + 0.02, r - 0.02, z - 0.33, z - 0.09, b - 0.08, b + 0.08, chalk, chalk, true);
+    if (i < 8) f.box(l + 0.02, r - 0.02, z - 0.33, z - 0.09, b - 0.05, b + 0.05, chalk, chalk, true);
   }
   f.panel(l, r, rise(reach) - 0.25, rise(reach), chalk, reach);
   for (const u of [1.22, 7.73]) {
@@ -107,7 +108,9 @@ function walls(m) {
   roofLine(m, [...low, ring[3]], 4.74, wing);
   for (let i = 0; i + 1 < low.length; i++) {
     const f = m.face(low[i], low[i + 1]);
-    f.panel(0, f.length, 0, wing - 0.16, "cafe");
+    const pier = i === 2 ? 2.03 : 0;
+    f.panel(0, f.length - pier, 0, wing - 0.16, "cafe");
+    if (pier) f.panel(f.length - pier, f.length, 0, wing - 0.16, "blank");
     f.panel(0, f.length, wing - 0.16, wing, "trim");
     f.stop(0, f.length);
   }
@@ -136,7 +139,8 @@ function walls(m) {
       f.panel(w - 8.04, w, 0, top, "glass");
       service(f, w - 14.72, 0.52);
     } else if (i === 6) {
-      f.bays(0, w, 0, top, 2, 2, "blank");
+      f.bays(0, 2.09, 0, top, 1, 2, "blank");
+      f.panel(2.09, w, 0, top, "glass");
     } else {
       f.bays(0, w, 0, top, Math.ceil(w / 12.8), 1, "glass");
     }
@@ -160,7 +164,7 @@ function plant(m) {
     m.wall(skin[0][1], skin[0][0], roof, 10.04, "trim");
     for (let i = 1; i < skin.length; i++) {
       const [a, b] = skin[i - 1], [c, d] = skin[i];
-      m.wall(a, c, roof, 10.04, "grille");
+      m.wall(a, c, roof, 10.04, "vent");
       m.wall(d, b, roof, 10.04, "trim");
       m.quad(b, a, c, d, 10.04, 10.04, silver);
     }
@@ -186,11 +190,12 @@ export function tobyJenkins(key, data, group, edges, details, road, path) {
   if (!material) {
     const map = texture("art/TobyJenkins");
     map.flipY = false;
-    material = new MeshStandardMaterial({ map, vertexColors: true, roughness: 0.45 });
+    material = new MeshStandardMaterial({ map, vertexColors: true, roughness: 0.51, alphaTest: 0.38 });
   }
   const m = frontageMesh(group, edges, { images, material });
   walls(m);
   plant(m);
+  tobyCourt(m, road, path);
   m.finish("Toby Jenkins");
   return { ...data, b: data.b.filter((row) => wayID(row) !== 888687535) };
 }

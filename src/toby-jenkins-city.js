@@ -10,7 +10,7 @@ export function tobyJenkinsLot(x, z) {
 export function tobyJenkinsPlanting(spots, limit) {
   for (const [u, v, size] of [
     [-48.43, -19.52, 0.52], [-48.89, -11.88, 0.47], [-48.81, -3.92, 0.38],
-    [-49.26, 4.54, 0.48], [27, 19.7, 0.38], [32.1, 18.74, 0.31], [36.2, 17.81, 0.42],
+    [-49.26, 4.54, 0.48], [26.28, 18.32, 0.38], [32.1, 18.74, 0.31], [36.2, 17.81, 0.42],
   ]) {
     if (spots.length >= limit) return;
     spots.push([...tobySite.point(u, v), size]);
