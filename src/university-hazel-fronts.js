@@ -25,7 +25,7 @@ const images = {
   white: [31, 31, 1, 1],
 };
 
-const albert = new Set([4165832149]);
+const albert = new Set([4165832149, 862934321, 1986379541]);
 const hazel = new Set([
   553019003, 3175826427, 1859811271,
   3888297607, 1888912707, 282126947, 915015647, 2679783059, 1455567271,
@@ -265,10 +265,13 @@ function hazel245(m, road, path) {
       }
     }
   });
-  path.polygon([[1328.54, 157], [1328.51, 161.94], [1329.7, 161.945], [1329.72, 157]], 0.019);
-  road.polygon([[1311.51, 144], [1311.6, 157.95], [1328.535, 157.95], [1328.54, 154.05],
+  path.polygon([[1328.54, 157], [1328.51, 161.941], [1329.7, 161.9446], [1329.72, 157]], 0.019);
+  path.polygon([[1336.08, 147.3], [1336.24, 152.15], [1336.29, 153.9965],
+    [1337.65, 153.9895], [1337.47, 147.3]], 0.019);
+  road.polygon([[1311.51, 144], [1311.6, 157.95], [1328.534, 157.95], [1328.54, 157], [1328.556, 154.05],
     [1322.94, 154.05], [1322.6, 143.9]], 0.022);
-  road.polygon([[1329.72, 154.03], [1329.72, 157.97], [1347.44, 157.93], [1347.33, 153.94]], 0.022);
+  road.polygon([[1329.7364, 154.03], [1329.72, 157], [1329.7161, 157.97],
+    [1347.435, 157.93], [1347.332, 153.94]], 0.022);
 }
 
 function stMichael(m, road, path) {
@@ -354,11 +357,128 @@ function stMichael(m, road, path) {
   ridged(m, m.face(rear[1], rear[2]), 14.68, 5.12, 6.69, "shingle", "brick");
   path.polygon([[1148.98, 147.5], [1149.02, 149.7], [1149.54, 149.7], [1149.54, 151.1],
     [1164.3, 151.1], [1164.3, 147.19], [1149.76, 147.19], [1149.1, 147.5]], 0.019);
-  path.polygon([[1164.3, 148.4], [1173.65, 148.23], [1173.02, 113.12],
+  path.polygon([[1164.3, 148.4], [1173.65, 148.23], [1173.13, 116.45], [1174.43, 113.12],
+    [1175.1388, 113.12], [1175.1, 111.6], [1174.9758, 110.8], [1172.42, 110.8], hall[6],
     [1171.26, 113.49], [1171.94, 146.45], [1164.3, 146.65]], 0.019);
   front.panel(5.29, 9.08, 2.99, 3.69, "church", 4.11);
   hedge(m, front, 14.87, 17.84, 4.08, 0.84, 0.76);
   hedge(m, front, 18.33, 20.84, 4.69, 1.31, 1.19);
+}
+
+function university86(m, road, path) {
+  const plan = [[1082.42, 135.64], [1082.96, 151.96], [1097.64, 151.76],
+    [1097.7, 152.71], [1105.76, 152.38], [1109.03, 149.02], [1108.83, 142.68],
+    [1108.72, 133.94], [1099.12, 134.08], [1099.19, 135.63]];
+  const roof = 17.86, high = 20.61, base = 3.21;
+  shell(m, plan, high, (f, i, w) => {
+    const n = Math.max(1, Math.round(w / 3.2));
+    if (i === 4) {
+      f.panel(0, w, -0.08, base, "grey");
+      f.panel(1.02, w - 1.02, 0.025, 2.77, "eightySix", 0.042);
+      f.box(0.29, w - 0.29, 2.91, 3.12, 0, 1.61, "timber", bronze);
+      f.bays(0, w, base, high - 0.34, 1, 6, "corner", 0, tones);
+      f.panel(0, w, high - 0.34, high, "red");
+      return;
+    }
+    const rising = i >= 2 && i <= 5;
+    const top = rising ? high : roof;
+    f.bays(0, w, -0.08, base, n, 1, w > 2.8 ? "southBay" : "red");
+    if (i === 1) f.panel(6.23, 8.47, 0.024, 2.62, "sideDoor", 0.044);
+    f.bays(0, w, base, top - 0.31, n, rising ? 6 : 5, w > 2.8 ? "hemlock" : "red", 0, tones);
+    f.panel(0, w, top - 0.31, top, "timber", 0, 0x734934);
+    if (i === 1 || i === 5) {
+      for (let j = 1; j < n; j++)
+        f.box(w * j / n - 0.104, w * j / n + 0.104, base, top - 0.32, 0, 0.16, "red", bronze);
+    }
+  });
+  m.cap(plan, roof);
+  const tower = [plan[2], plan[3], plan[4], plan[5], plan[6],
+    [1103.14, 142.79], [1103.17, 147.23], [1097.5, 147.36]];
+  for (let i = 4; i < tower.length; i++)
+    m.wall(tower[i], tower[(i + 1) % tower.length], roof, high, "red");
+  m.cap(tower, high);
+  box(m, [[1099.52, 144.41], [1099.52, 146.59], [1102.23, 146.59], [1102.23, 144.41]],
+    roof, 19.42, "vent", steel);
+  box(m, [[1098.42, 147.91], [1098.42, 149.97], [1100.18, 149.97], [1100.18, 147.91]],
+    high, 21.35, "vent", steel);
+  path.polygon([plan[4], [1112.22, 159.18], [1115.58, 159.26], [1115.53, 156.14],
+    plan[5]], 0.019);
+  path.polygon([[1087.4, 151.91], [1087.4, 158.5852], [1092.28, 158.702], [1092.28, 151.84]], 0.019);
+  road.polygon([[1077.16, 137.91], [1077.36, 158.3447], [1082.34, 158.464],
+    [1082.17, 137.78]], 0.022);
+  const lawn = m.face([1093, 153.05], [1106.86, 152.68]);
+  hedge(m, lawn, 0.12, 4, 0.65, 0.84, 0.8);
+  hedge(m, lawn, 6.34, 11.1, 0.89, 1.08, 0.79);
+}
+
+function albert222(m, path) {
+  const podium = [[1038.79, 124.25], [1039.91, 149.92], [1041.5, 150.01],
+    [1041.51, 151.58], [1044.36, 151.6], [1044.42, 154.69], [1064.4, 154.22], [1063.72, 123.78]];
+  const base = 10.78, rooms = 38.26, lid = 39.62;
+  shell(m, podium, base, (f, i, w) => {
+    if (i === 0) {
+      f.bays(0, w, -0.08, 3.99, 5, 1, "timber");
+      f.panel(1.47, 8.18, 0.48, 3.11, "glass", 0.036);
+      f.panel(17.33, 20.92, 0.17, 3.26, "cafe", 0.048);
+      f.panel(21.45, 23.69, 0.021, 3.28, "albertDoor", 0.051);
+      f.bays(0, w, 3.99, base - 0.31, 5, 2, "suite", 0, tones);
+      f.box(0.07, w, base - 0.32, base + 0.04, 0, 0.42, ivory, steel);
+    } else if (i === 5) {
+      f.bays(0, w, -0.09, 4.16, 4, 1, "burgerWindow", 0, tones);
+      f.bays(0, w, 4.16, base - 0.29, 4, 2, "glass", 0, tones);
+      f.panel(0.86, 3.19, 0.024, 2.97, "shopDoor", 0.054);
+      f.panel(16.96, 19.19, 0.024, 2.97, "shopDoor", 0.052);
+      f.box(3.26, 12.48, 3.18, 4.51, 0, 0.215, "burger", slate);
+      f.box(0, w, base - 0.29, base + 0.04, 0, 0.52, ivory, slate);
+      for (let j = 1; j < 4; j++)
+        f.box(w * j / 4 - 0.084, w * j / 4 + 0.084, 4.56, base - 0.29, 0, 0.194, steel);
+    } else if (i === 6 || i === 7) {
+      f.bays(0, w, -0.08, base, i === 6 ? 6 : 5, 3, "wing", 0, tones);
+      if (i === 6) f.panel(9.22, 11.47, 0.023, 2.56, "sideDoor", 0.041);
+    } else {
+      f.bays(0, w, -0.08, base, 1, 2, i === 3 ? "reflect" : "timber");
+    }
+  });
+  m.cap(podium, base);
+  const tower = [[1042.72, 125.93], [1043.26, 149.93], [1060.04, 149.57], [1059.62, 125.48]];
+  for (let i = 0; i < 4; i++) {
+    const f = m.face(tower[i], tower[(i + 1) % 4]);
+    if (i === 1 || i === 3) {
+      f.bays(0, f.length, base, rooms, 6, 9, i === 1 ? "suite" : "stair", 0, tones);
+      f.box(0, f.length, rooms - 0.39, rooms + 0.04, 0, 0.29, ivory, slate);
+      continue;
+    }
+
+    // The triangular bays face south on both sides of the tower.
+    const depth = 1.27, width = f.length / 6, pitch = (rooms - base) / 9;
+    for (let j = 0; j < 6; j++) {
+      const l = j * width, r = l + width;
+      const a = f.point(l, i ? 0 : depth), b = f.point(r, i ? depth : 0);
+      const bay = m.face(a, b);
+      bay.bays(0, bay.length, base, rooms, 1, 9, i ? "wing" : "albert", 0, tones);
+      if (i) m.wall(b, f.point(r), base, rooms, "timber");
+      else m.wall(f.point(l), a, base, rooms, "metal");
+      m.cap([a, b, f.point(i ? r : l)], rooms, "roof");
+      for (let k = j % 2; k < 9; k += 2) {
+        const y = base + k * pitch;
+        const left = i ? 0.18 : bay.length - 1.99;
+        bay.box(left, left + 1.81, y + 0.027, y + 0.174, 0, 0.81, steel, slate);
+        bay.panel(left, left + 1.81, y + 0.174, y + 1.23, "screen", 0.807);
+        bay.panel(left + 1.81, left, y + 0.174, y + 1.23, "screen", 0.78);
+      }
+    }
+  }
+  const canopy = [[1040.68, 124.54], [1041.13, 151.41], [1062.26, 150.88], [1061.68, 124.13]];
+  box(m, canopy, lid - 0.4, lid, "metal", "roof");
+  m.quad(canopy[0], canopy[3], canopy[2], canopy[1], lid - 0.4, lid - 0.4, "vent");
+  for (const i of [0, 1, 2, 3]) m.wall(tower[i], tower[(i + 1) % 4], rooms, lid - 0.4, "vents");
+  box(m, [[1045.7, 128.36], [1045.7, 132.25], [1048.08, 132.25], [1048.08, 128.36]],
+    lid, 41.03, "vent", slate);
+  box(m, [[1050.07, 136.66], [1050.07, 140.66], [1052.83, 140.66], [1052.83, 136.66]],
+    lid, 41.21, "vent", steel);
+  path.polygon([[1035.9, 126.76], [1037.3, 141.94], [1039.08, 149.8],
+    [1040.26, 153.3], [1042.92, 157.52], [1065, 158.049], [1065, 154.21],
+    ...podium.slice(1, 7).reverse(), [1038.9, 126.7]], 0.019);
 }
 
 export function universityHazelPlanting(spots, limit, tileX) {
@@ -394,6 +514,8 @@ export function universityHazelFronts(key, data, group, edges, details, road, pa
     m.finish("University at Hazel");
   } else {
     stMichael(m, road, path);
+    university86(m, road, path);
+    albert222(m, path);
     m.finish("University at Albert");
   }
   return { ...data, b };
