@@ -9,7 +9,7 @@ export function hagey300Tile(key, data) {
   const i = r.findIndex((row) => wayID(row) === 3324878495);
   if (i < 0) return data;
   r[i] = [7, 1695, 3569, 1270, 3561.45];
-  r.push([7, 851.3, 3435.9, 853, 2829]);
+  r.push([7, 856.716, 3435.646, 853, 2829]);
   return { ...data, r };
 }
 
