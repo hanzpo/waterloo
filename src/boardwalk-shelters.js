@@ -11,8 +11,8 @@ const images = {
 let aluminium, glass;
 
 const highBacks = new Set([
-  1100, 1106, 1111, 1115, 3392, 3453, 3454, 3456, 3662, 3663, 3890,
-  3905, 4026, 4076, 4082, 4086, 4087,
+  1100, 1102, 1106, 1111, 1115, 3392, 3453, 3454, 3456, 3662, 3663, 3890,
+  3905, 4017, 4026, 4076, 4082, 4086, 4087, "Cavendish",
 ]);
 
 function bench(mesh, { id, bench: { point } }) {
@@ -35,8 +35,8 @@ function bench(mesh, { id, bench: { point } }) {
   f.stop(-0.75, 0.75, 0, 0.222, -0.04, height);
 }
 
-function canopy(mesh, f, { bays, half, wide, dark }, eave, post) {
-  const depth = wide ? 1.059 : 0.82;
+function canopy(mesh, f, { bays, half, wide, dark, narrow }, eave, post) {
+  const depth = wide ? 1.059 : narrow ? 0.612 : 0.82;
   const rise = wide ? 0.295 : dark ? 0.244 : 0.136;
   const skin = dark ? "dark" : "arch";
   const rim = eave - 0.034;
@@ -58,7 +58,7 @@ function canopy(mesh, f, { bays, half, wide, dark }, eave, post) {
     for (let j = 1; j < ribs.length; j++) {
       const u = ribs[j - 1], v = ribs[j];
       mesh.quad(f.point(u, a), f.point(u, b), f.point(v, b), f.point(v, a),
-        [y, h], [h, y], j % 2 ? skin : "steel");
+        [y, h], [h, y], narrow && j === 1 ? "dark" : j % 2 ? skin : "steel");
     }
     mesh.quad(r, p, q, l, [y - 0.035, h - 0.035], [h - 0.035, y - 0.035], skin);
     mesh.wall(l, q, [y - 0.035, h - 0.035], [h, y], "alu");
@@ -72,7 +72,7 @@ function shelter(mesh, panels, stop) {
   const { point, roof } = stop;
   const { bays, half, wide } = roof;
   const f = mesh.face(point(0, 0), point(1, 0));
-  const end = half - 0.131, d = wide ? 0.705 : 0.624;
+  const end = half - 0.131, d = wide ? 0.705 : roof.narrow ? 0.48 : 0.624;
   const eave = wide ? 2.249 : 2.235;
   const top = eave - 0.107;
   for (const u of [-end, end]) {

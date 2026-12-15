@@ -95,6 +95,12 @@ const northernStops = [
   ["Cornridge bench", [stop(4087, -3061.914, -125.879, 2.153)]],
   ["Leighland bench", [stop(3456, -3014.787, 103.59, 2.157)]],
   ["Keats Way shelter", [stop(3692, -2872.804, 456.885, Math.PI - 0.015, wide, [0, -0.356])]],
+  ["Chancery bench", [stop(1102, -2433.3, -488.25, 0.59)]],
+  ["Columbia west of Cavendish", [stop("Cavendish", -2767.47, -496.17, 0.36)]],
+  ["Salzburg bench", [stop(4017, -3335.516, -358.613, 1.254)]],
+  ["Sundew shelter", [
+    stop(4023, -4435.764, 487.113, -1.0608, { bays: 2, half: 1.727, narrow: true }, null),
+  ]],
 ];
 
 function tile(x, z) {
@@ -107,7 +113,7 @@ for (const group of northernStops) {
 }
 
 export function boardwalkShelterSeatNear(x, z, y) {
-  if (x < -3276 || x > -1720 || z < -1850 || z > 2810 || Math.abs(y - 0.019) > 0.13) return;
+  if (x < -3340 || x > -1720 || z < -1850 || z > 2810 || Math.abs(y - 0.019) > 0.13) return;
   if (z > -400 && x > -2650) return;
   const groups = shelterGroups[tile(x, z)];
   if (!groups) return;
