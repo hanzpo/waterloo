@@ -114,12 +114,14 @@ def matched_edges(area, x, z, minimum=.005):
 
 
 def apply(result, encode):
-    # The King survey ended 60 m short of the next OSM endpoint at Bridge.
-    near = np.array([2019.7, -3858])
-    end = near - [2013.7, -3883.6]
-    half = 4.5 * normal(end) / np.linalg.norm(end)
-    link = geo.Polygon([(2037.98, -3799.34), (2029.22, -3797.28), near + half, near - half])
-    result["5_-10"]["surfaces"][0].extend(matched_edges(link, 2000, -4000))
+    # Close the surveyed ribbon at the two skewed joins on the King overpass.
+    overpass = result["4_-11"]
+    collar = geo.union_all([geo.Point(x, z).buffer(4.5, quad_segs=2) for x, z in
+                            [(1956.4, -4031), (1944.56, -4021.86)]])
+    road = decode(overpass["surfaces"][0], 1600, -4400)
+    patch = collar.difference(base_ribbons("4_-11", overpass)[0]).difference(road)
+    overpass["surfaces"][0].extend(matched_edges(patch, 1600, -4400))
+
     pads = [geo.Polygon(p) for route in (19, 21) for p in boarding_areas(route)]
 
     def trim(area, x, z):
