@@ -59,9 +59,39 @@ export const shelterGroups = {
   "-8_1": [["Erbsville Court path bench", [stop(3691, -2896.554, 757.402, -1.809)]]],
 };
 
+const laurelwood = [
+  ["Columbia at Fischer-Hallman", [
+    stop(4026, -1731.38, -484.17, -0.026, { bays: 3, half: 1.8 }, null),
+    stop(4026, -1725.686, -483.112, 0.34),
+    stop(3890, -1745.88, -415.64, -1.4583, { bays: 5, half: 2.57, wide: true }, null),
+    stop(3890, -1745.012, -408.311, -1.35),
+    stop(3445, -1783.62, -419.52, 1.7197, { bays: 6, half: 2.89, wide: true }, null),
+  ]],
+  ["Columbia westbound shelter", [
+    stop(1100, -1947.8, -485.38, -0.0125, short, null),
+    stop(1100, -1941.682, -485.184, 0.45),
+  ]],
+  ["Fischer-Hallman southbound bench", [stop(1115, -1809.705, -663.12, 2.155)]],
+  ["Gatestone bench", [stop(4076, -1807.836, -871.849, -0.699)]],
+  ["Laurel Gate shelter", [stop(4077, -1856.7, -1111.54, -1.3908, short)]],
+  ["Fischer-Hallman at Laurelwood", [stop(4254, -1873.134, -1371.298, 1.2808, short)]],
+  ["Beaver Creek bench", [stop(1111, -2462.45, -1405.864, 3.432)]],
+  ["Birchmount bench", [stop(4082, -3257.34, -1846.12, 0.335)]],
+];
+
+function tile(x, z) {
+  return Math.floor(x / 400) + "_" + Math.floor(z / 400);
+}
+
+for (const group of laurelwood) {
+  const { x, z } = group[1][0];
+  (shelterGroups[tile(x, z)] ??= []).push(group);
+}
+
 export function boardwalkShelterSeatNear(x, z, y) {
-  if (x < -3230 || x > -2650 || z < 752 || z > 2810 || Math.abs(y - 0.019) > 0.13) return;
-  const groups = shelterGroups[Math.floor(x / 400) + "_" + Math.floor(z / 400)];
+  if (x < -3263 || x > -1720 || z < -1850 || z > 2810 || Math.abs(y - 0.019) > 0.13) return;
+  if (z > -400 && (z < 752 || x > -2650)) return;
+  const groups = shelterGroups[tile(x, z)];
   if (!groups) return;
   for (const [, stops] of groups) {
     for (const stop of stops) {

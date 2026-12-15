@@ -10,8 +10,10 @@ const images = {
 };
 let aluminium, glass;
 
+const highBacks = new Set([1100, 1111, 1115, 3662, 3663, 3890, 3905, 4026, 4076, 4082]);
+
 function bench(mesh, { id, bench: { point } }) {
-  const highBack = id === 3662 || id === 3663 || id === 3905;
+  const highBack = highBacks.has(id);
   const f = mesh.face(point(0, 0), point(1, 0));
   const box = (l, r, y, top, back, front, skin) =>
     f.box(l, r, y, top, back, front, skin, skin, true);
