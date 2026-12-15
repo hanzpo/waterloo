@@ -3,6 +3,7 @@ import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { marslandSite } from "./marsland-campus-city.js";
+import { marslandCourt } from "./marsland-campus-court.js";
 
 const images = {
   stucco: [0, 0, 12, 7], ashlar: [12, 0, 12, 7], landing: [24, 0, 8, 7],
@@ -13,7 +14,7 @@ const images = {
   office: [0, 25, 10, 6], porch: [10, 25, 7, 6], hedge: [17, 25, 4, 4],
   blank: [21, 25, 5, 5], gravel: [26, 25, 3, 4], deck: [29, 25, 3, 4],
   mulch: [17, 29, 4, 3], steel: [21, 30, 5, 2], louvre: [26, 29, 6, 3],
-  cream: [0, 31, 5, 1], coping: [5, 31, 8, 1], dark: [13, 31, 4, 1],
+  cream: [0, 31, 5, 1], coping: [5, 31, 5, 1], dark: [10, 31, 4, 1], number: [14, 31, 3, 1],
 };
 
 const { point } = marslandSite;
@@ -188,8 +189,8 @@ function annex(m) {
       f.panel(7.31, w, 0, 3.71, "office");
       f.box(3.12, 7.31, 3.18, 4.77, 0, 1.52, "dark", "dark");
       for (const x of [3.21, 7.22]) {
-        f.box(x - 0.069, x + 0.069, 0, 3.26, 1.23, 1.37, "dark", "dark", true);
-        f.stop(x, x, 1.3, 0.094);
+        f.box(x - 0.069, x + 0.069, 0, 3.26, 1.13, 1.27, "dark", "dark", true);
+        f.stop(x, x, 1.2, 0.094);
       }
     } else {
       const window = i === 1 || i === 2 || i === 4;
@@ -215,6 +216,7 @@ export function marslandCampus(key, data, group, edges, details, road, path) {
   const m = frontageMesh(group, edges, { images, material });
   mainBlock(m);
   annex(m);
+  marslandCourt(m, road, path);
   m.finish("Marsland Campus");
   return { ...data, b: data.b.filter((row) => wayID(row) !== 1121598959 && wayID(row) !== 4271150005) };
 }
