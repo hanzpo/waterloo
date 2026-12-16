@@ -2,174 +2,40 @@ import type { lazeez } from "./directory.ts";
 import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 
+type Side =
+  "rail" | "pair" | "four" | "cooler" | "shelf" | "waiting" | "booth" | "grill";
 // Counter centre, width, left and right fixtures, floor finish and upholstery.
 // The lease lines aren't the same as the usable width behind the counter.
 const plans: Record<
   string,
-  [number, number, number, string, string, string, number]
+  [
+    x: number,
+    z: number,
+    width: number,
+    left: Side,
+    right: Side,
+    floor: "tile" | "wood" | "stone",
+    seat: number,
+  ]
 > = {
-  MB: [0.72, -3.31, 6.87, "rail", "pair", "tile", 0xad533c] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  PX: [-0.15, -3.48, 8.14, "rail", "waiting", "wood", 0x314537] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  BG: [-0.58, -3.43, 7.22, "four", "cooler", "tile", 0x76332b] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  UCV: [-0.42, -3.05, 7.37, "cooler", "shelf", "tile", 0x344875] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  FB: [0.33, -3.42, 7.77, "rail", "booth", "stone", 0x719449] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  SB: [-0.6, -3.17, 7.16, "pair", "rail", "wood", 0xd59320] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  DSN: [0.58, -3.88, 7.33, "booth", "four", "stone", 0x9d512a] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  YR: [0.62, -3.54, 7.02, "pair", "grill", "wood", 0x7b4134] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  YB: [0.32, -3.16, 7.69, "pair", "cooler", "tile", 0xdca424] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  FV: [0.57, -3.72, 7.34, "shelf", "rail", "stone", 0x304452] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  FW: [-0.26, -3.71, 7.91, "grill", "pair", "tile", 0xb63229] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  MI: [-0.13, -4.01, 8.12, "booth", "rail", "wood", 0x295045] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  AK: [0.64, -3.83, 7.06, "four", "booth", "stone", 0x8b2b23] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  SP: [-0.37, -3.42, 7.77, "pair", "four", "wood", 0x754532] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  RF: [0.08, -3.41, 8.31, "booth", "cooler", "stone", 0xb8301c] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  TZ: [-0.49, -3.59, 7.28, "four", "pair", "wood", 0x783e2d] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  UV: [0.84, -3.62, 6.61, "waiting", "shelf", "wood", 0x284457] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
-  PPS: [0, -3.29, 8.51, "shelf", "shelf", "stone", 0x393533] as [
-    number,
-    number,
-    number,
-    string,
-    string,
-    string,
-    number,
-  ],
+  MB: [0.72, -3.31, 6.87, "rail", "pair", "tile", 0xad533c],
+  PX: [-0.15, -3.48, 8.14, "rail", "waiting", "wood", 0x314537],
+  BG: [-0.58, -3.43, 7.22, "four", "cooler", "tile", 0x76332b],
+  UCV: [-0.42, -3.05, 7.37, "cooler", "shelf", "tile", 0x344875],
+  FB: [0.33, -3.42, 7.77, "rail", "booth", "stone", 0x719449],
+  SB: [-0.6, -3.17, 7.16, "pair", "rail", "wood", 0xd59320],
+  DSN: [0.58, -3.88, 7.33, "booth", "four", "stone", 0x9d512a],
+  YR: [0.62, -3.54, 7.02, "pair", "grill", "wood", 0x7b4134],
+  YB: [0.32, -3.16, 7.69, "pair", "cooler", "tile", 0xdca424],
+  FV: [0.57, -3.72, 7.34, "shelf", "rail", "stone", 0x304452],
+  FW: [-0.26, -3.71, 7.91, "grill", "pair", "tile", 0xb63229],
+  MI: [-0.13, -4.01, 8.12, "booth", "rail", "wood", 0x295045],
+  AK: [0.64, -3.83, 7.06, "four", "booth", "stone", 0x8b2b23],
+  SP: [-0.37, -3.42, 7.77, "pair", "four", "wood", 0x754532],
+  RF: [0.08, -3.41, 8.31, "booth", "cooler", "stone", 0xb8301c],
+  TZ: [-0.49, -3.59, 7.28, "four", "pair", "wood", 0x783e2d],
+  UV: [0.84, -3.62, 6.61, "waiting", "shelf", "wood", 0x284457],
+  PPS: [0, -3.29, 8.51, "shelf", "shelf", "stone", 0x393533],
 };
 export function shopFloor(id: string) {
   return t[plans[id][5]];
@@ -263,43 +129,23 @@ export function furnish(
       [x, 6.76],
       0,
       3.66,
-      id === "MI" || id === "CP"
-        ? t.brick
-        : finish === "stone"
-          ? t.wood
-          : t.stone,
+      id === "MI" ? t.brick : finish === "stone" ? t.wood : t.stone,
     );
-    b.box(
-      x - side * 0.061,
-      0.505,
-      0.97,
-      0.105,
-      1.01,
-      11.38,
-      mode === "sub" ? white : seat,
-    );
+    b.box(x - side * 0.061, 0.505, 0.97, 0.105, 1.01, 11.38, seat);
     b.box(x - side * 0.129, 1.026, 0.97, 0.12, 0.046, 11.41, timber);
-    if (mode === "sub" || mode === "grill") {
+    if (mode === "grill") {
       for (let j = 0; j < 18; j++)
-        b.box(
-          side * 4.144,
-          1.12 + j * 0.139,
-          2.19,
-          0.087,
-          0.135,
-          8.94,
-          mode === "grill" ? timber : 0xe4ceac,
-        );
+        b.box(side * 4.144, 1.12 + j * 0.139, 2.19, 0.087, 0.135, 8.94, timber);
     }
     if (mode === "shelf" || mode === "cooler") {
       const cold = mode === "cooler";
-      const depth = id === "SUB" ? 2.6 : cold ? 3.6 : 6.2;
-      const h = id === "SUB" ? 1.2 : 2;
+      const depth = cold ? 3.6 : 6.2;
+      const h = 2;
       const u = side * 3.61;
       const product = [
         0x366695, 0x88332a, 0x8ba344, 0xca5d30, 0xf1c246, 0xf6e4bf,
       ];
-      reserve(u, 2.33, 1.04, depth, h > 1.7);
+      reserve(u, 2.33, 1.04, depth, true);
       b.box(u, h / 2, 2.33, 0.84, h, depth, cold ? black : timber);
       for (let i = 0; i < depth / 0.23 - 1; i++) {
         const z = 2.46 - depth / 2 + i * 0.23;
@@ -386,20 +232,12 @@ export function furnish(
       reserve(side * 3.51, 2.33, 0.84, 5.6);
       continue;
     }
-    const booth = mode === "booth" || mode === "sub";
+    const booth = mode === "booth";
     if (booth) {
       b.box(side * 3.74, 0.244, 2.21, 0.71, 0.488, 7.23, black);
       b.box(side * 3.98, 0.792, 2.21, 0.179, 0.62, 7.23, seat);
       for (let j = 0; j < 6; j++)
-        b.box(
-          side * 3.69,
-          0.501,
-          -0.79 + j * 1.2,
-          0.628,
-          0.093,
-          1.183,
-          mode === "sub" ? 0x453a34 : seat,
-        );
+        b.box(side * 3.69, 0.501, -0.79 + j * 1.2, 0.628, 0.093, 1.183, seat);
       reserve(side * 3.74, 2.21, 0.73, 7.23);
     }
     const large = mode === "four" || mode === "grill";
@@ -430,16 +268,9 @@ export function furnish(
           large ? 1.63 : 0.958,
           0.092,
           large ? 1.38 : 0.91,
-          mode === "sub" ? white : timber,
+          timber,
         );
-      if (booth)
-        stool(
-          u - side * 0.71,
-          z,
-          0.461,
-          mode === "sub" ? white : seat,
-          mode === "sub" ? 0xf0b51f : black,
-        );
+      if (booth) stool(u - side * 0.71, z, 0.461, seat, black);
       else
         for (let k of [-1, 1])
           for (let a of large ? [-0.396, 0.396] : [0])
@@ -462,20 +293,7 @@ export function furnish(
         b.box(u + 0.14, 0.984, z - 0.21, 0.14, 0.061, 0.013, white);
       }
     }
-    if (mode === "sub") {
-      for (let j = 0; j < 3; j++) {
-        b.box(
-          -4.061,
-          2.18,
-          1.17 + j * 1.11,
-          0.068,
-          1.44,
-          0.806,
-          [0xf05b21, 0x16835a, 0xebaf24][j],
-        );
-        b.pole(-4.02, 2.18, 1.17 + j * 1.11, 0.305, 0.055, white, 0, 0, PI / 2);
-      }
-    } else if (mode === "grill") {
+    if (mode === "grill") {
       for (let j = 0; j < 22; j++)
         b.box(side * 4.045, 2.26, 1 + j * 0.148, 0.082, 2.39, 0.073, black);
       b.sign(
@@ -502,10 +320,10 @@ export function furnish(
         store!.ink,
       );
   }
-  if (id === "SUB" || id === "MI") {
+  if (id === "MI") {
     for (let j = 0; j < 9; j++) {
       const z = -2.8 + j * 1.11;
-      b.box(0, 3.457, z, 8.48, 0.177, 0.138, id === "MI" ? 0x4f3525 : 0xdbc191);
+      b.box(0, 3.457, z, 8.48, 0.177, 0.138, 0x4f3525);
       if (j % 2 === 0)
         b.box(0, 3.351, z, 4.19, 0.036, 0.051, white, 0, 0, 0, t.lit);
     }

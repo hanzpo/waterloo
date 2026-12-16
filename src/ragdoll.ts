@@ -1526,7 +1526,12 @@ function vehicleShape(kind: string, length: number, height?: number) {
   return made;
 }
 
-const poses = new WeakMap<Vehicle, { x: number; z: number; angle: number }>();
+// Where each near vehicle was, and in which round of steps that was seen.
+const poses = new WeakMap<
+  Vehicle,
+  { x: number; z: number; angle: number; round: number }
+>();
+let round = 0;
 const moving: Moving[] = [];
 // Advance every limp body in the active zone. `vehicles` yields anything
 // with a pose and a length, and `people` are solid to the bodies.
@@ -1546,6 +1551,7 @@ export function stepBodies(
     mine: Car;
   },
 ) {
+  round++;
   if (!bodies.size || !dt) return;
   const awake = [];
   for (const body of bodies) {
@@ -1566,7 +1572,8 @@ export function stepBodies(
       continue;
     }
     const v = car.velocity ?? car.v ?? 0;
-    const fresh = old && Math.hypot(car.x - old.x, car.z - old.z) < 3;
+    const fresh =
+      old?.round === round - 1 && Math.hypot(car.x - old.x, car.z - old.z) < 3;
     const dx = fresh ? car.x - old.x : Math.sin(car.angle) * v * dt,
       dz = fresh ? car.z - old.z : Math.cos(car.angle) * v * dt;
     const { shape, top } = vehicleShape(
@@ -1597,7 +1604,12 @@ export function stepBodies(
       car: car === mine ? car : null,
       moved: Math.hypot(dx, dz) > 1e-4,
     });
-    poses.set(car, { x: car.x, z: car.z, angle: car.angle });
+    if (old) {
+      old.x = car.x;
+      old.z = car.z;
+      old.angle = car.angle;
+      old.round = round;
+    } else poses.set(car, { x: car.x, z: car.z, angle: car.angle, round });
   }
   for (const body of awake) {
     body.age += dt;

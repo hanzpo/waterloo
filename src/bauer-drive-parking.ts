@@ -1,6 +1,4 @@
-import type { Matrix4 } from "three";
-import { axlePlane } from "./parking-grade.ts";
-import { parkGrade } from "./park-grade.ts";
+import { parkCars } from "./bauer-bays.ts";
 
 const bays = [
   [0, 485.679, 1008.105, -0.316, 0x3d464f],
@@ -21,14 +19,4 @@ const bays = [
   [1, 468.918, 1189.477, -3.038, 0xc4cbce],
 ];
 
-export function memorialBays() {
-  const parking = [
-    [],
-    [] as [number, number, number, number, number, number, Matrix4][],
-  ];
-  for (const [m, x, z, a, paint] of bays) {
-    const { slope, height } = axlePlane(x, z, a, parkGrade);
-    parking[m].push([x, z, a, 0.968, paint, height + 0.032, slope]);
-  }
-  return parking;
-}
+export const memorialBays = () => parkCars(bays);

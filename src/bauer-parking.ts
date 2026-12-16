@@ -1,6 +1,4 @@
-import type { Matrix4 } from "three";
-import { axlePlane } from "./parking-grade.ts";
-import { parkGrade } from "./park-grade.ts";
+import { parkCars } from "./bauer-bays.ts";
 
 // Bauer lot on the 2024 spring flight. The footway and four accessible
 // stalls are clear between the two west rows. Heights follow the tyres.
@@ -26,14 +24,4 @@ const bays = [
   [0, 570.956, 977.6, 1.627, 0xe8e7e7],
 ];
 
-export function bauerBays() {
-  const parking = [
-    [] as [number, number, number, number, number, number, Matrix4][],
-    [],
-  ];
-  for (const [m, x, z, a, paint] of bays) {
-    const { slope, height } = axlePlane(x, z, a, parkGrade);
-    parking[m].push([x, z, a, 0.968, paint, height + 0.032, slope]);
-  }
-  return parking;
-}
+export const bauerBays = () => parkCars(bays);
