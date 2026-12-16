@@ -1,14 +1,16 @@
 import { busGuide } from "./bus-guide.js";
-import { decide, joinQueue, settle, steer, watchRoad } from "./driver.js";
+import { decide, joinQueue, keepClear, locked, settle, steer, watchRoad } from "./driver.js";
 import { busLine } from "./bus-line.js";
 import { lfs } from "./bus-model.js";
 import { busCode, carCode } from "./ride-code.js";
+import { torontoTime } from "./class-change.js";
 
 const size = 208;
 const cell = (x, z) => (x + 128) * 256 + z;
 // Farther away than any bus is drawn.
 const hidden = 155;
 const mod = (x, n) => ((x % n) + n) % n;
+const rise = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
 
 // The cars of the town. They look alike from a distance, so the pool of
 // models is small, and each car keeps one look.
@@ -26,7 +28,9 @@ export function roadService(data, { active, make, release, signal, share, walls,
   const guide = busGuide();
   const due = { delay: 0 };
   let now = 0,
-    seen = null;
+    seen = null,
+    busy = 1,
+    counted;
   // A late bus put back on its timetable here would appear further along.
   function returns(bus, clock, focus) {
     if (!bus.delay || share?.follow(bus.code, clock) !== undefined)
@@ -201,6 +205,11 @@ export function roadService(data, { active, make, release, signal, share, walls,
     if (share) arrivals(clock, focus);
     const jumped = !seen || away(seen, focus) > 60;
     seen = { x: focus.x, z: focus.z };
+    if (!(Math.abs(clock - counted) < 30)) {
+      counted = clock;
+      const hour = torontoTime(clock).minutes / 60;
+      busy = 0.3 + 0.7 * rise(hour, 5.5, 8) * (1 - rise(hour, 18.5, 23.5));
+    }
     let cars = 0;
     for (const bus of active) if (bus.line && bus.kind === "car") cars++;
     const cx = Math.floor(focus.x / size),
@@ -216,7 +225,11 @@ export function roadService(data, { active, make, release, signal, share, walls,
           for (let i = Math.floor((t - to) / step) + 1; i <= last; i++) {
             const bus = duty[mod(i, duty.length)];
             if (bus.active || share?.records.has(bus.code)) continue;
-            if (bus.kind === "car" && (cars >= most || gone(bus, clock))) continue;
+            if (
+              bus.kind === "car" &&
+              (cars >= most || (bus.code * 0.618034) % 1 > busy || gone(bus, clock))
+            )
+              continue;
             bus.delay = 0;
             bus.line.sample(bus, clock);
             // A car comes in from the edge, never out of the air.
@@ -249,6 +262,7 @@ export function roadService(data, { active, make, release, signal, share, walls,
     for (const bus of active) {
       if (!bus.line) continue;
       stopGaps(bus);
+      if (!bus.told) keepClear(bus);
       if (!bus.told) decide(bus, active, objects, walls, clock);
       if (bus.halt > clock) {
         const slower = Math.max(0, bus.v - 8 * bus.step);
@@ -306,6 +320,16 @@ export function roadService(data, { active, make, release, signal, share, walls,
       if (bus.told) bus.plan = null;
       steer(bus, ds, bus.told?.side);
       settle(bus);
+      if (
+        bus.kind === "car" &&
+        bus.idle > 25 &&
+        away(bus, focus) > (bus.idle > 50 ? 35 : 80) &&
+        locked(bus)
+      ) {
+        stolen.set(bus.code, clock + 240);
+        retire(bus);
+        continue;
+      }
       const margin = bus.delay > 0 ? 40 : 5;
       if (
         bus !== rider &&

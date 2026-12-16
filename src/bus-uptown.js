@@ -141,8 +141,10 @@ export function uptownBusSpeed(bus, clock, trips) {
   if (!list) return Infinity;
   let gap = Infinity,
     stop;
+  bus.stripe = Infinity;
   for (const bar of list) {
     const d = bar.at - bus.travel;
+    if (d >= -0.1 && d < bus.stripe) bus.stripe = d;
     if (d < -0.1 || d > 68 || d >= gap) continue;
     const aspect = light(bar, clock, trips);
     if (aspect === 2) continue;

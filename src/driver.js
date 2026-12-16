@@ -260,6 +260,7 @@ function conflict(a, b, clock) {
         : d / Math.max(3, v.v) + (v.v < 2.5 && !(v.idle > 14) ? 2.2 : 0);
   const wait = (v, o, gap, lead) => {
     const speed = brake(v, gap, lead);
+    if (following && o.v < 2 && gap < v.queue) v.queue = gap;
     if (speed < 1 && (!v.ahead || gap < v.ahead.gap)) v.ahead = { v: o, gap };
   };
   if (da === 0 && db === 0) {
@@ -295,12 +296,14 @@ export function watchRoad(active, objects, clock) {
     preview(v);
     v.blocked = Infinity;
     v.need = 0;
+    v.queue = Infinity;
     v.ahead = null;
     v.block = null;
     if (!v.stop) look(v, objects, clock);
     if (v.told) {
       v.told.plan = null;
       v.told.need = 0;
+      v.told.queue = Infinity;
       preview(v.told);
     }
   }
@@ -315,6 +318,24 @@ export function watchRoad(active, objects, clock) {
       else conflict(b.told ?? b, a.told ?? a, clock);
     }
   }
+}
+
+// Wait at the stop line while the road past the junction is full.
+export function keepClear(v) {
+  const { stripe, queue } = v;
+  if (stripe < 40 && queue > stripe && queue - stripe < 23 + v.length)
+    v.cap = Math.min(v.cap, Math.sqrt(3.4 * Math.max(0, stripe)));
+}
+
+// Whether a vehicle waits for one that, in the end, waits for it.
+export function locked(v) {
+  let o = v;
+  for (let i = 0; i < 12; i++) {
+    o = o.ahead?.v;
+    if (!o || o.stop || o.idle < 8) return false;
+    if (o.code === v.code) return true;
+  }
+  return false;
 }
 
 // Nothing solid and no kerb under a vehicle that leaves its lane.

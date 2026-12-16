@@ -12,7 +12,7 @@ export function unpack(list, scale = 10) {
 }
 
 // Seconds between two cars of one tour. Many tours share the main roads.
-const apart = 95;
+const apart = 120;
 const size = 400;
 
 // The tours of the cars. A tour becomes a line only when a player first
