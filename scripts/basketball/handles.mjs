@@ -52,7 +52,6 @@ function steadyHead(body, spin = false) {
 }
 
 export function balanceTurn(body, take, ready) {
-  take.meta.spin = true;
   const { chest, spine, head, neck } = body.bones;
   const bind = body.bind.get(chest).clone().invert();
   body.write(ready[0]);

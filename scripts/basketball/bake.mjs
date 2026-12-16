@@ -62,12 +62,12 @@ for (const take of takes) {
       takes.find((t) => t.meta.id === "pullup"),
     );
   const { meta, poses } = take;
+  if (meta.id === "102_11" || meta.id === "102_15") meta.spin = true;
   if (meta.landing && !meta.defend) recover(rig, take, ready.poses);
   cleanCapture(rig, take);
   plant(rig, take);
   for (const pose of poses) lower.separate(pose);
-  if (meta.id === "102_11" || meta.id === "102_15")
-    balanceTurn(rig, take, receive);
+  if (meta.spin) balanceTurn(rig, take, receive);
   solveBall(rig, take);
   clearArms(rig, take, relaxed);
   for (const time of meta.sections ?? [])

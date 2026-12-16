@@ -176,6 +176,62 @@ function gather(body, feet, poses, [side, start, end]) {
   }
 }
 
+// Fit alternating support intervals to the two recorded shoe paths. A plant
+// that straddles the end of a shuffle belongs to the next stride.
+function shuffle(body, feet, meta) {
+  const n = feet[0].path.length - 1;
+  const travel = (n * meta.speed) / meta.fps;
+  const support = clamp(0.84 - 0.23 * meta.speed, 0.26, 0.5);
+  let best = Infinity,
+    cycle;
+  for (let start = 0; start < n; start++) {
+    let error = 0;
+    const candidate = feet.map(({ path }, side) => {
+      const spot = new Vector3();
+      const samples = path.map((p, i) => {
+        const t = (i - start) / n - 0.5 * side;
+        const phase = t - Math.floor(t);
+        const swing = smoothstep(phase, support, 1);
+        const z = (Math.floor(t) + swing) * travel;
+        const offset = p.ankle.clone();
+        offset.z -= z;
+        spot.add(offset);
+        return { offset, z, swing };
+      });
+      spot.divideScalar(n + 1);
+      for (const { offset } of samples) error += offset.distanceToSquared(spot);
+      return { spot, samples };
+    });
+    if (error < best) {
+      best = error;
+      cycle = candidate;
+    }
+  }
+  feet.forEach(({ path, foot }, side) => {
+    const { spot, samples } = cycle[side];
+    const clearance = clamp(Math.max(...path.map((p) => p.low)), 0.045, 0.105);
+    const height = body.place.get(foot).y;
+    const bind = body.bind.get(foot);
+    const heading = new Vector3();
+    for (const p of path)
+      heading.add(
+        front
+          .clone()
+          .applyQuaternion(p.rotation.clone().multiply(bind.clone().invert())),
+      );
+    const flat = yaw(Math.atan2(heading.x, heading.z)).multiply(bind);
+    path.forEach((p, i) => {
+      const { z, swing } = samples[i];
+      const lift = 4 * swing * (1 - swing);
+      p.plant = spot.clone().setY(height + clearance * lift);
+      p.plant.z += z;
+      p.plant.lerp(p.ankle, 0.22 * lift);
+      p.pin = 1;
+      p.rotation.slerp(flat, 1 - 0.75 * lift);
+    });
+  });
+}
+
 export function plant(body, { poses, meta, stride, step, plants }) {
   if (meta.loop) closeLoop(poses);
   const landing = meta.landing ? Math.round(meta.landing * meta.fps) : Infinity;
@@ -195,6 +251,7 @@ export function plant(body, { poses, meta, stride, step, plants }) {
     const pins = anchors(path, meta.loop);
     return { foot, toe, path, pins };
   });
+  if (meta.facing != null && meta.speed) shuffle(body, feet, meta);
   if (meta.landing) settle(body, feet, poses, landing);
   for (const mark of plants ?? []) gather(body, feet, poses, mark);
   if (meta.receive || meta.sections || meta.held || meta.planted || stride)
@@ -212,6 +269,19 @@ export function plant(body, { poses, meta, stride, step, plants }) {
     f.path.map((p, i) => {
       const target = p.ankle.clone().add(f.pins[i]).sub(p.toe);
       target.y = p.ankle.y - p.low * (p.low < 0 ? 1 : p.pin);
+      if (meta.spin) {
+        const a = Math.max(i - 2, 0),
+          b = Math.min(i + 2, f.path.length - 1);
+        const speed =
+          (f.path[b].toe.clone().sub(f.path[a].toe).setY(0).length() *
+            meta.fps) /
+          (b - a);
+        const lift = 0.052 * smoothstep(speed, 1.2, 4.5);
+        if (lift > 0 && lift > p.low) {
+          target.y = p.ankle.y + lift - p.low;
+          p.pin = 1;
+        }
+      }
       const pole = front
         .clone()
         .applyQuaternion(
