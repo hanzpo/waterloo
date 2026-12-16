@@ -30,8 +30,11 @@ export function steps({ bones, point }) {
     shin = new Quaternion(),
     foot = new Quaternion(),
     turn = new Quaternion();
+  const across = new Vector3(),
+    ahead = new Vector3(),
+    gap = new Vector3();
 
-  function place(pose, leg) {
+  function place(pose, leg, side = 0) {
     const q = pose.joints;
     point(hip, pose, leg.hip);
     point(knee, pose, leg.knee);
@@ -41,13 +44,41 @@ export function steps({ bones, point }) {
     const a = upper.length(),
       b = lower.length();
     axis.subVectors(leg.goal, hip);
-    const d = Math.min(a + b - 0.0002, axis.length());
+    const d = MathUtils.clamp(
+      axis.length(),
+      Math.abs(a - b) + 0.0002,
+      a + b - 0.0002,
+    );
     axis.normalize();
     const along = (a * a - b * b + d * d) / (2 * d);
     pole.copy(upper).addScaledVector(axis, -upper.dot(axis));
-    if (pole.lengthSq() < 0.0004) {
-      pole.set(0, 0, 1).applyQuaternion(q[0]).projectOnPlane(axis);
+    if (side) {
+      const bend = Math.sqrt(Math.max(0, a * a - along * along));
+      const centre = hip.dot(across) + along * axis.dot(across);
+      const required = Math.max(
+        -0.92,
+        (0.5 * leg.space - side * (centre - pose.root.dot(across))) /
+          Math.max(bend, 0.001),
+      );
+      target.copy(across).projectOnPlane(axis).multiplyScalar(side).normalize();
+      pole.normalize();
+      if (pole.dot(target) < required || pole.dot(ahead) < -0.12) {
+        const lateral = MathUtils.clamp(
+          Math.max(pole.dot(target), required),
+          -0.9,
+          0.92,
+        );
+        pole
+          .copy(ahead)
+          .projectOnPlane(axis)
+          .projectOnPlane(target)
+          .normalize()
+          .multiplyScalar(Math.sqrt(1 - lateral * lateral))
+          .addScaledVector(target, lateral);
+      }
     }
+    if (pole.lengthSq() < 0.0004)
+      pole.set(0, 0, 1).applyQuaternion(q[0]).projectOnPlane(axis);
     target
       .copy(axis)
       .multiplyScalar(along)
@@ -68,7 +99,44 @@ export function steps({ bones, point }) {
     q[leg.foot].copy(shin).invert().multiply(foot);
   }
 
-  return (pose, previous, weight) => {
+  // Measure across the pelvis, not the court. A long stride can overlap
+  // in projection, but the knees and shoes must still pass on opposite sides.
+  function separate(pose) {
+    const [l, r] = legs;
+    across
+      .subVectors(point(hip, pose, l.hip), point(knee, pose, r.hip))
+      .setY(0)
+      .normalize();
+    ahead.set(-across.z, 0, across.x);
+    for (const leg of legs) {
+      point(leg.goal, pose, leg.ankle);
+      point(leg.from, pose, leg.knee);
+      point(leg.to, pose, leg.tip);
+    }
+    const separation = (a, b, minimum, extra) => {
+      gap.subVectors(a, b);
+      return (
+        minimum +
+        extra * (1 - MathUtils.smoothstep(Math.abs(gap.dot(ahead)), 0.05, 0.31))
+      );
+    };
+    const ankleRoom =
+      separation(l.goal, r.goal, 0.072, 0.106) - gap.dot(across);
+    const toeRoom = separation(l.to, r.to, 0.038, 0.112) - gap.dot(across);
+    const knees = separation(l.from, r.from, 0.115, 0.067);
+    const kneeRoom = knees - gap.dot(across);
+    const shift = Math.max(0, ankleRoom, toeRoom, kneeRoom * 0.56);
+    if (shift < 0.0005 && kneeRoom <= 0) return;
+    const left =
+      0.5 + 0.47 * MathUtils.clamp((l.goal.y - r.goal.y) / 0.085, -1, 1);
+    l.goal.addScaledVector(across, left * shift);
+    r.goal.addScaledVector(across, -(1 - left) * shift);
+    l.space = r.space = knees;
+    place(pose, l, 1);
+    place(pose, r, -1);
+  }
+
+  function blend(pose, previous, weight) {
     if (weight <= 0 || weight >= 1) return blendPose(pose, previous, weight);
     for (const leg of legs) {
       point(leg.from, previous, leg.tip);
@@ -112,5 +180,7 @@ export function steps({ bones, point }) {
     }
     pose.root.y -= Math.min(0.08, sink);
     for (const leg of legs) place(pose, leg);
-  };
+  }
+  blend.separate = separate;
+  return blend;
 }

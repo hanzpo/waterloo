@@ -1,4 +1,6 @@
 import { writeFileSync } from "node:fs";
+import { posePoints } from "../../src/basketball-motion.js";
+import { steps } from "../../src/basketball-steps.js";
 import { student } from "./rig.mjs";
 import { runs, film } from "./takes.mjs";
 import { capture } from "./library.mjs";
@@ -47,6 +49,10 @@ for (const name of [
   }
   metadata.markers[name] = path;
 }
+const lower = steps({
+  bones: metadata.bones,
+  point: posePoints(metadata.markers),
+});
 const samples = [];
 for (const take of takes) {
   if (take.meta.id === "jumper")
@@ -58,6 +64,7 @@ for (const take of takes) {
   if (meta.landing) recover(rig, take, ready.poses, pivot.poses);
   cleanCapture(rig, take);
   plant(rig, take);
+  for (const pose of poses) lower.separate(pose);
   if (meta.id === "102_11" || meta.id === "102_15")
     balanceTurn(rig, take, receive);
   solveBall(rig, take);

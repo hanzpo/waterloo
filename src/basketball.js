@@ -615,6 +615,8 @@ export class Basketball {
         this.plant ? this.step : blendPose,
       );
       if (this.showPartner) blendPose(b, this.previous[1 - this.owner], amount);
+      this.step.separate(a);
     }
+    if (this.showPartner) this.step.separate(b);
   }
 }

@@ -236,6 +236,11 @@ function dancer(lib, rig) {
         }
       }
       if (state.step != null) stride(state, held);
+      if (
+        (blend > 0 && elapsed <= blend + dt) ||
+        (state.step != null && state.speed < 2.1)
+      )
+        plant.separate(pose);
       if (held) protect(state, players, dt);
       else pressure = 0;
       last = state;

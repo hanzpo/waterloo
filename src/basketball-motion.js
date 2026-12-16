@@ -15,6 +15,18 @@ export function blendPose(pose, from, weight) {
     pose.joints[i].slerp(from.joints[i], weight);
 }
 
+export function posePoints(markers) {
+  const offset = new Vector3();
+  return (out, pose, name) => {
+    out.set(0, 0, 0);
+    for (const marker of markers[name])
+      out
+        .add(offset.fromArray(marker, 1))
+        .applyQuaternion(pose.joints[marker[0]]);
+    return out.add(pose.root);
+  };
+}
+
 export function basketballLibrary(buffer) {
   const offset = new DataView(buffer).getUint32(0, true);
   const { bones, moves, markers } = JSON.parse(
@@ -102,13 +114,7 @@ export function basketballLibrary(buffer) {
         order[i].quaternion.copy(pose.joints[i]);
     };
   }
-  function point(out, pose, name) {
-    out.set(0, 0, 0);
-    for (const marker of markers[name]) {
-      out.add(a.fromArray(marker, 1)).applyQuaternion(pose.joints[marker[0]]);
-    }
-    return out.add(pose.root);
-  }
+  const point = posePoints(markers);
   return { clips, bones, makePose, sample, bind, point };
 }
 
