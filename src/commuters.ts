@@ -3,7 +3,9 @@ import type {
   Building,
   Lane,
   Person,
+  RiderState,
   WaitingSpot,
+  WalkerKind,
   WalkerSlot,
 } from "./types.ts";
 import type { Player } from "./motion.ts";
@@ -24,6 +26,7 @@ import {
   canBoard,
   carFloor,
   doorStations,
+  doorsWarn,
   gatherLast,
   gatherLead,
   inside,
@@ -273,7 +276,7 @@ export function commuters({
   const free = () => slots.find((s) => !s.on);
   const count = (kind: string) =>
     slots.filter((s) => s.on && s.kind === kind).length;
-  function start(slot: WalkerSlot, kind: string, lane: Lane) {
+  function start(slot: WalkerSlot, kind: WalkerKind, lane: Lane) {
     slot.opened = false;
     slot.on = true;
     slot.kind = kind;
@@ -464,13 +467,22 @@ export function commuters({
         floor: carFloor,
       }),
     );
+    slot.side = side;
     slot.state = "leaving";
     return true;
+  }
+
+  function turn(slot: WalkerSlot, state: RiderState, lane: Lane) {
+    slot.state = state;
+    slot.lane = lane;
+    slot.n.reset!(lane);
   }
 
   function board(slot: WalkerSlot, side: Side) {
     const n = slot.n;
     const s = slot.spot!.door;
+    slot.spot!.taken = null;
+    slot.spot = null;
     const lane = journey(
       [
         [n.x, n.z],
@@ -480,11 +492,33 @@ export function commuters({
       1.3 * n.stature!,
       { rest: true, floor: carFloor },
     );
-    if (slot.spot) slot.spot.taken = null;
-    slot.spot = null;
-    slot.state = "boarding";
-    slot.lane = lane;
-    n.reset!(lane);
+    turn(slot, "boarding", lane);
+  }
+
+  // The doors shut while someone was held up on the way through them. Past
+  // the door they ride with the train. On the deck they wait for the next one.
+  function missTrain(slot: WalkerSlot, side: Side) {
+    const { n, state } = slot;
+    const [s, r] = location(n.x, n.z);
+    if (s > 0 && s < islandLength && Math.abs(r) > 2.1 && Math.abs(r) < 3.5)
+      return release(slot);
+    if (state !== "boarding" || !n.free!() || n.down) return;
+    const spot = pick(side.spots.filter((s) => !s.taken));
+    if (!spot) return release(slot);
+    spot.taken = slot;
+    slot.spot = spot;
+    turn(
+      slot,
+      "coming",
+      journey(
+        [
+          [n.x, n.z],
+          [spot.x, spot.z],
+        ],
+        1.3 * n.stature!,
+        { keep: keepOnDeck, rest: true, stop: true },
+      ),
+    );
   }
 
   function riders(dt: number, player: Person) {
@@ -494,6 +528,10 @@ export function commuters({
       if (!service) continue;
       const { trip, arriving, dwell } = service;
       const mine = slots.filter((s) => s.on && s.side === side);
+      if (dwell === null || (dwell > doorsWarn && !trip.accepting))
+        for (const slot of mine)
+          if (slot.state === "boarding" || slot.state === "leaving")
+            missTrain(slot, side);
       if (
         near &&
         dwell === null &&
@@ -504,7 +542,9 @@ export function commuters({
         const want = phone
           ? 2 + Math.round(level.level)
           : 3 + Math.round(4 * level.level);
-        const waiting = mine.filter((s) => s.state !== "boarding").length;
+        const waiting = mine.filter(
+          (s) => s.state === "coming" || s.state === "waiting",
+        ).length;
         if (side.gather <= 0 && waiting < want && count("rider") < ridersMax) {
           const slot = free();
           if (slot && spawnWaiter(slot, side, player, arriving))
@@ -550,7 +590,13 @@ export function commuters({
     }
   }
 
-  const tea = teaLine({ phone, free, start, release, openDoor });
+  const tea = teaLine({
+    phone,
+    free,
+    start: (slot, _, lane) => start(slot, "tea", lane),
+    release,
+    openDoor,
+  });
   // Borrow from the same bounded pool as the outdoor foot traffic. A
   // distant walker hidden outside DC can yield its place at class change.
   function counterSlot(player: Person) {
@@ -566,7 +612,12 @@ export function commuters({
     if (slot?.on) release(slot);
     return slot;
   }
-  const counter = davisLine({ phone, free: counterSlot, start, release });
+  const counter = davisLine({
+    phone,
+    free: counterSlot,
+    start: (slot, _, lane) => start(slot, "coffee", lane),
+    release,
+  });
   // The city shares the same pedestrian pool, outfits and interactions.
   // Only query new routes after moving, including instant fast travel.
   let lastX = Infinity,
@@ -616,15 +667,8 @@ export function commuters({
       const n = slot.n,
         range = Math.hypot(n.x - player.x, n.z - player.z);
       if (slot.state === "coming" && slot.lane!.done && n.free!() && !n.down) {
-        slot.state = "waiting";
-        const lane = stand(
-          n.x,
-          n.z,
-          n.angle,
-          slot.side!.face + (rand() - 0.5) * 0.7,
-        );
-        slot.lane = lane;
-        n.reset!(lane);
+        const face = slot.side!.face + (rand() - 0.5) * 0.7;
+        turn(slot, "waiting", stand(n.x, n.z, n.angle, face));
         n.phoneOut = slot.phoneChance;
         continue;
       }

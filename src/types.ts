@@ -464,13 +464,19 @@ export interface Lane {
   quad?: boolean;
 }
 
+export type WalkerKind = "walker" | "rider" | "city" | "tea" | "coffee";
+
+// A train rider comes to a spot, waits there and boards. One who is late for
+// the doors comes back. One who got off the train is leaving.
+export type RiderState = "coming" | "waiting" | "boarding" | "leaving";
+
 // A pedestrian from the shared pool and what it does now.
 export interface WalkerSlot {
   n: Player;
   on: boolean;
-  kind: string | null;
+  kind: WalkerKind | null;
   lane?: Lane;
-  state?: string | null;
+  state?: RiderState | null;
   side?: { direction: number; face: number } | null;
   spot?: WaitingSpot | null;
   route?: object | null;
