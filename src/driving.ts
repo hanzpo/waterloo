@@ -317,8 +317,7 @@ export function engineSpeed(car: Car) {
   const turn = speed / gears[n];
   return clamp(Math.max(turn, 0.16 + 0.3 * (car.burn ?? 0)), 0.16, 1.05);
 }
-function engine(car: Car, speed: number, throttle: number, dt: number) {
-  if (throttle < 0) return 3.8 * (1 - (speed / 7.5) ** 2);
+export function changeGear(car: Car, speed: number, dt: number) {
   car.cog ??= 1;
   car.shifting = Math.max(0, (car.shifting ?? 0) - dt);
   if (!car.shifting) {
@@ -327,6 +326,10 @@ function engine(car: Car, speed: number, throttle: number, dt: number) {
       car.shifting = shiftTime;
     } else while (car.cog > 1 && speed < gears[car.cog - 1] * 0.82) car.cog--;
   }
+}
+function engine(car: Car, speed: number, throttle: number, dt: number) {
+  if (throttle < 0) return 3.8 * (1 - (speed / 7.5) ** 2);
+  changeGear(car, speed, dt);
   const pull = Math.min(6.9, 105 / Math.max(speed, 1)) - drag * speed * speed;
   return pull * (car.shifting ? 0.45 : 1) * (car.power ?? 1);
 }

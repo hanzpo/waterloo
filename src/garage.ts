@@ -19,6 +19,7 @@ import { maxSteer, seatLayout } from "./car-layout.ts";
 import {
   accessDistance,
   alight,
+  changeGear,
   drive,
   meet,
   parkCollider,
@@ -815,6 +816,7 @@ export function garage(
         (car.slide ?? 0) + (clamp(slide, -20, 20) - (car.slide ?? 0)) * rate;
     }
     car.slip = Math.abs(car.slide ?? 0);
+    changeGear(car, Math.abs(car.velocity), gap);
     car.x = p.x;
     car.y = p.y;
     car.z = p.z;
