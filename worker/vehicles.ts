@@ -1,4 +1,4 @@
-import type { Client } from "./index.ts";
+import type { Client } from "./room.ts";
 import type { Parked, PlayerState, ShuntRequest } from "../src/protocol.ts";
 import type { SyncKvStorage } from "@cloudflare/workers-types";
 import { carReturn, carSight, rideOf, vehicleOf } from "../src/session.ts";
