@@ -141,9 +141,9 @@ export function programGate(
   scene: Scene,
   lights: DirectionalLight[] = [],
 ) {
-  const gl = renderer.getContext();
+  const gl = renderer.getContext() as WebGL2RenderingContext;
   const parallel = renderer.extensions.has("KHR_parallel_shader_compile");
-  const { properties } = renderer;
+  let { properties } = renderer;
   const known = new WeakMap<Material, Set<number>>(),
     strikes = new WeakMap<Object3D, { frame: number; seen: Set<Material> }>(),
     verified = new WeakMap<Material, number>(),
@@ -196,14 +196,9 @@ export function programGate(
   // Sync status is cached between tasks, so this never waits.
   function settle() {
     if (!fence) return true;
-    if (
-      (gl as WebGL2RenderingContext).getSyncParameter(
-        fence,
-        (gl as WebGL2RenderingContext).SYNC_STATUS,
-      ) !== (gl as WebGL2RenderingContext).SIGNALED
-    )
+    if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED)
       return false;
-    (gl as WebGL2RenderingContext).deleteSync(fence);
+    gl.deleteSync(fence);
     fence = null;
     return true;
   }
@@ -456,16 +451,20 @@ export function programGate(
           batch.children.length = 0;
         }
         renderer.setRenderTarget(previous);
-        if (!fence)
-          fence = (gl as WebGL2RenderingContext).fenceSync(
-            (gl as WebGL2RenderingContext).SYNC_GPU_COMMANDS_COMPLETE,
-            0,
-          );
+        if (!fence) fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
         setTimeout(step, 20);
       };
       step();
     });
   };
+  // A lost context takes its fences and programs with it. Forget them, or the
+  // gate waits for them for ever.
+  renderer.domElement.addEventListener("webglcontextrestored", () => {
+    ({ properties } = renderer);
+    fence = null;
+    pending.clear();
+    for (const { done } of compiles.splice(0)) done();
+  });
   // Keep admitting while the game scene is not drawn, as on the start screen.
   setInterval(() => {
     if ((pending.size || compiles.length) && performance.now() - lastAdmit > 60)
@@ -537,11 +536,7 @@ export function programGate(
       });
       build(shadowQueue, bare, camera);
     }
-    if (!fence)
-      fence = (gl as WebGL2RenderingContext).fenceSync(
-        (gl as WebGL2RenderingContext).SYNC_GPU_COMMANDS_COMPLETE,
-        0,
-      );
+    if (!fence) fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
   }
   const render = renderer.render;
   renderer.render = function (target, camera) {
