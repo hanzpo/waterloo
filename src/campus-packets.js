@@ -8,6 +8,7 @@ import {
   Mesh,
   Sphere,
 } from "three";
+import { prepareSurface } from "./surface-uv.js";
 import { pageBounds, rememberPages } from "./visible-pages.js";
 
 // Keep batches aligned with complete faces. Relabel vertex indices within
@@ -93,6 +94,7 @@ export function packBuilding(scene, origin) {
       o.isInstancedMesh
     )
       throw new Error("Building needs the original glTF loader");
+    prepareSurface(o);
     const parts = packets(
       o.geometry,
       new Matrix4().multiplyMatrices(site, o.matrixWorld),
@@ -130,6 +132,7 @@ export function unpackBuilding(surfaces) {
     finish.emissive.fromArray(emission);
     for (const { fields, index, lo, hi, pages } of parts) {
       const geo = new BufferGeometry();
+      geo.userData.mapped = true;
       for (const [key, f] of Object.entries(fields))
         geo.setAttribute(
           key,

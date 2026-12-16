@@ -61,6 +61,8 @@ import { finishLakeVillage } from "./clv-finish.js";
 import { finishRenison } from "./ren-finish.js";
 import { kingStreetAtlas, texture, textures } from "./build";
 
+import { prepareSurface } from "./surface-uv.js";
+import { grain } from "./masonry-grain.js";
 import { models, baseOf } from "./model-list.js";
 export { models } from "./model-list.js";
 
@@ -141,7 +143,9 @@ export async function loadModels(
       let envelope;
       scene.traverse((o) => {
         if (!o.isMesh) return;
-        const name = o.material.name;
+        prepareSurface(o);
+        const original = o.material;
+        const name = original.name;
         if (code.startsWith("Columbia")) columbiaFinish(o, name, code);
         if (code === "OldPost" || code === "LionsGate" || code === "LionsCourt")
           finishHouses(o, name, textures);
@@ -1029,6 +1033,7 @@ export async function loadModels(
         if (southRoad && (name.startsWith("Gateway • ") || name==="Shelter vision")) o.castShadow=false;
         if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") o.castShadow = false;
         if (code === "CM") finishConestoga(o, name, textures, texture);
+        grain(o, original, textures);
         o.receiveShadow = true;
         fixedBounds(o);
         if (hasDistant) visiblePages(o);
