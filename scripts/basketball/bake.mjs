@@ -1,0 +1,94 @@
+import { writeFileSync } from "node:fs";
+import { student } from "./rig.mjs";
+import { runs, film } from "./takes.mjs";
+import { capture } from "./library.mjs";
+import { videoTakes, recover, setShot } from "./film.mjs";
+import { plant, cleanCapture } from "./plant.mjs";
+import { clearArms } from "./arms.mjs";
+import { handles, balanceTurn } from "./handles.mjs";
+import { locomotion } from "./locomotion.mjs";
+import { solveBall } from "./ball.mjs";
+
+const rig = await student();
+const mocap = runs.map((run) => capture(rig, run));
+const ready = mocap.find((t) => t.meta.id === "102_22");
+const pivot = mocap.find((t) => t.meta.id === "102_29");
+const step = mocap.find((t) => t.meta.id === "102_30");
+const takes = [...videoTakes(rig, film, step.poses), ...mocap];
+const receive = takes.find((t) => t.meta.receive).poses;
+const idle = takes.findIndex((t) => t.meta.id === "idle");
+takes.splice(idle, 1, ...handles(rig, takes[idle], mocap, receive));
+takes.push(...locomotion(rig, mocap, receive));
+const metadata = {
+  bones: rig.parts.map((p) => p.name),
+  moves: [],
+  markers: {},
+};
+for (const name of [
+  "head",
+  "chest",
+  "middle_01_L",
+  "middle_01_R",
+  "toe_L",
+  "toe_R",
+  "thigh_L",
+  "thigh_R",
+  "calf_L",
+  "calf_R",
+  "foot_L",
+  "foot_R",
+]) {
+  let bone = rig.bones[name];
+  const path = [];
+  while (bone !== rig.bones.hips) {
+    path.push([rig.parts.indexOf(bone.parent), ...bone.position]);
+    bone = bone.parent;
+  }
+  metadata.markers[name] = path;
+}
+const samples = [];
+for (const take of takes) {
+  if (take.meta.id === "jumper")
+    setShot(
+      take,
+      takes.find((t) => t.meta.id === "pullup"),
+    );
+  const { meta, poses } = take;
+  if (meta.landing) recover(rig, take, ready.poses, pivot.poses);
+  cleanCapture(rig, take);
+  plant(rig, take);
+  if (meta.id === "102_11" || meta.id === "102_15")
+    balanceTurn(rig, take, receive);
+  solveBall(rig, take);
+  clearArms(rig, take);
+  for (const time of meta.sections ?? [])
+    poses[Math.round(time * meta.fps)] = poses[0];
+  metadata.moves.push({ ...meta, count: poses.length });
+  for (const p of poses) {
+    const v = [...p.root, ...(p.ball ?? [0, 0, 0])].map((x) =>
+      Math.round(x * 1000),
+    );
+    for (const q of p.joints)
+      for (const x of q.normalize()) v.push(Math.round(x * 32767));
+    if (v.some((x) => !Number.isFinite(x) || Math.abs(x) > 32767))
+      throw Error(meta.id + " invalid bone transform");
+    samples.push(...v);
+  }
+}
+const json = Buffer.from(JSON.stringify(metadata));
+const head = Buffer.alloc(4 + Math.ceil(json.length / 4) * 4, 32);
+head.writeUInt32LE(head.length);
+head.set(json, 4);
+const data = Buffer.alloc(samples.length * 2);
+samples.forEach((s, i) => data.writeInt16LE(s, i * 2));
+writeFileSync(
+  new URL("../../src/basketball.motion", import.meta.url),
+  Buffer.concat([head, data]),
+);
+console.log(
+  takes.length,
+  "moves,",
+  Math.round((head.length + data.length) / 1024),
+  "KiB",
+);
+await import("./tracks.mjs");

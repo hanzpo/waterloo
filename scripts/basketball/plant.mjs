@@ -1,0 +1,265 @@
+import { MathUtils, Quaternion, Vector3 } from "three";
+import { point, rotation, unit, front, yaw } from "./rig.mjs";
+
+const { clamp, smoothstep } = MathUtils;
+export const sides = ["L", "R"];
+export function orient(b, world, weight = 1) {
+  b.quaternion.slerp(rotation(b.parent).invert().multiply(world), weight);
+}
+
+function aim(bone, child, target) {
+  const start = point(bone);
+  const delta = new Quaternion().setFromUnitVectors(
+    unit(point(child), start),
+    unit(target, start),
+  );
+  orient(bone, delta.multiply(rotation(bone)));
+}
+
+// Preserve the plane of the measured elbow or knee while enforcing bone lengths.
+export function reach(end, target, pole, weight = 1, align = 0) {
+  const joint = end.parent,
+    top = joint.parent;
+  const a = point(top),
+    b = point(joint),
+    c = point(end);
+  const axis = c.clone().lerp(target, weight).sub(a);
+  const upper = a.distanceTo(b),
+    lower = b.distanceTo(c);
+  const d = clamp(
+    axis.length(),
+    Math.abs(upper - lower) + 0.002,
+    upper + lower - 0.0005,
+  );
+  axis.normalize();
+  const along = (upper * upper - lower * lower + d * d) / (2 * d);
+  const bend = b.sub(a);
+  bend.addScaledVector(axis, -bend.dot(axis));
+  const bias = pole.clone().addScaledVector(axis, -pole.dot(axis)).normalize();
+  if (align) bend.lerp(bias.clone().multiplyScalar(0.12), align);
+  if (bend.dot(bias) < 0) bend.lerp(bias.multiplyScalar(0.07), 0.86);
+  else bend.addScaledVector(bias, Math.max(0, 0.065 - bend.length()));
+  const hinge = a
+    .clone()
+    .addScaledVector(axis, along)
+    .addScaledVector(
+      bend.normalize(),
+      Math.sqrt(Math.max(0, upper * upper - along * along)),
+    );
+  aim(top, joint, hinge);
+  aim(joint, end, a.addScaledVector(axis, d));
+}
+
+function closeLoop(poses) {
+  const first = poses[0],
+    last = poses.at(-1),
+    offset = last.root.clone().sub(first.root);
+  const seam = first.joints.map((q, i) => q.clone().slerp(last.joints[i], 0.5));
+  const y = (first.root.y + last.root.y) / 2;
+  poses.forEach((p, i) => {
+    const weight = 1 - smoothstep(Math.min(i, poses.length - i - 1), 0, 7);
+    p.root.addScaledVector(offset.clone().setY(0), -i / (poses.length - 1));
+    p.root.y += (y - p.root.y) * weight;
+    p.joints.forEach((q, j) => q.slerp(seam[j], weight));
+  });
+}
+
+function anchors(path, stationary) {
+  const n = path.length;
+  const pins = path.map((p) => p.toe.clone());
+  const stuck = path.map(({ toe, low }, i) => {
+    const d = path[Math.max(0, i - 2)].toe
+      .clone()
+      .sub(path[Math.min(n - 1, i + 2)].toe)
+      .setY(0);
+    return stationary || (low < 0.05 && d.length() < 0.057);
+  });
+  let start = 0;
+  while (start < n) {
+    if (!stuck[start]) {
+      start++;
+      continue;
+    }
+    let end = start;
+    while (end + 1 < n && stuck[end + 1]) end++;
+    if (end - start >= 3) {
+      const mean = new Vector3();
+      for (let i = start; i <= end; i++) mean.add(path[i].toe);
+      mean.divideScalar(end - start + 1);
+      for (let i = Math.max(0, start - 4); i <= Math.min(n - 1, end + 4); i++) {
+        const weight = 1 - smoothstep(Math.max(start - i, i - end), 0, 5);
+        pins[i].lerp(mean, weight);
+        path[i].pin = Math.max(path[i].pin, weight);
+      }
+    }
+    start = end + 1;
+  }
+  return pins;
+}
+
+// Single-camera depth can place both ankles behind the hips. Centre the
+// measured stance under the landing and keep the soles planted through recovery.
+function settle(body, feet, poses, landing, takeoff = Infinity) {
+  const stance = feet.map((f) => f.path[landing + 3].ankle);
+  const mid = stance[0].clone().lerp(stance[1], 0.5);
+  for (const [i, f] of feet.entries()) {
+    const target = stance[i].clone().sub(mid).add(poses[landing].root);
+    target.y = body.place.get(f.foot).y;
+    const bind = body.bind.get(f.foot);
+    const direction = front
+      .clone()
+      .applyQuaternion(
+        f.path[landing + 3].rotation.clone().multiply(bind.clone().invert()),
+      );
+    const flat = yaw(Math.atan2(direction.x, direction.z)).multiply(bind);
+    for (
+      let k = Math.max(0, landing - 11);
+      k < Math.min(poses.length, takeoff + 9);
+      k++
+    ) {
+      const p = f.path[k];
+      p.pin =
+        smoothstep(k, landing - 12, landing) *
+        (1 - smoothstep(k, takeoff, takeoff + 9));
+      p.plant = target.clone();
+      if (k < landing)
+        p.plant.y += Math.max(0, poses[k].root.y - poses[landing].root.y);
+      if (k > takeoff) p.plant.y += poses[k].root.y - poses[takeoff].root.y;
+      p.rotation.slerp(flat, p.pin);
+    }
+  }
+}
+
+export function plant(body, { poses, meta, stride, step }) {
+  if (meta.loop) closeLoop(poses);
+  const landing = meta.landing ? Math.round(meta.landing * meta.fps) : Infinity;
+  const feet = sides.map((side) => {
+    const foot = body.bones["foot_" + side],
+      toe = body.bones["toe_" + side];
+    const path = poses.map((p) => {
+      body.write(p);
+      const ankle = point(foot),
+        tip = point(toe);
+      const low = Math.min(
+        ankle.y - body.place.get(foot).y,
+        tip.y - body.place.get(toe).y,
+      );
+      return { ankle, toe: tip, low, pin: 0, rotation: rotation(foot) };
+    });
+    const pins = anchors(path, meta.loop);
+    return { foot, toe, path, pins };
+  });
+  if (meta.landing) settle(body, feet, poses, landing);
+  if (meta.receive || meta.sections || meta.held || meta.planted || stride)
+    settle(body, feet, poses, 0);
+  if (step) step.forEach((delta, i) => feet[1].path[i].plant.add(delta));
+  if (stride) {
+    feet[0].path.forEach(({ plant }, i) => {
+      plant.z += stride[i].forward;
+      plant.y += stride[i].up;
+    });
+  }
+  if (meta.id === "jumper")
+    settle(body, feet, poses, 0, Math.round(meta.takeoff * meta.fps));
+  const contact = feet.map((f) =>
+    f.path.map((p, i) => {
+      const target = p.ankle.clone().add(f.pins[i]).sub(p.toe);
+      target.y = p.ankle.y - p.low * (p.low < 0 ? 1 : p.pin);
+      const pole = front
+        .clone()
+        .applyQuaternion(
+          p.rotation.clone().multiply(body.bind.get(f.foot).clone().invert()),
+        );
+      pole.y = 0;
+      return { target: p.plant ?? target, pole: pole.normalize() };
+    }),
+  );
+  poses.forEach((p, i) => {
+    const low = Math.min(...feet.map((f) => f.path[i].low));
+    const lower = feet[0].path[i].plant
+      ? 0
+      : low * (1 - smoothstep(low, 0.021, 0.074));
+    p.root.y -= lower;
+    body.write(p);
+    // Flex before impact instead of locking a straight knee at touchdown.
+    const compression = 0.023 * (1 - smoothstep(Math.abs(i - landing), 0, 6));
+    let sink = 0;
+    feet.forEach(({ foot }, j) => {
+      const { target } = contact[j][i];
+      const sample = feet[j].path[i];
+      const end = sample.plant
+        ? sample.ankle.clone().lerp(target, sample.pin)
+        : target;
+      const gap =
+        point(foot.parent.parent).distanceTo(end) -
+        body.leg +
+        0.001 +
+        compression;
+      sink = Math.max(sink, gap);
+    });
+    if (sink > 0) {
+      p.root.y -= Math.min(sink, 0.075);
+      body.write(p);
+    }
+    feet.forEach(({ foot, path }, j) => {
+      const { target, pole } = contact[j][i];
+      const w = path[i].pin;
+      if (w > 0) {
+        reach(foot, target, pole, w, path[i].plant ? w : 0);
+        orient(foot, path[i].rotation);
+      }
+    });
+    const { bones, place } = body;
+    let gap = Infinity;
+    for (const name of ["foot_L", "foot_R", "toe_L", "toe_R"])
+      gap = Math.min(gap, point(bones[name]).y - place.get(bones[name]).y);
+    bones.hips.position.y -= Math.min(0, gap);
+    poses[i] = body.read();
+  });
+}
+
+// Repair isolated marker inversions before pinning a foot or reaching for the ball.
+export function cleanCapture(body, { poses }) {
+  body.parts.forEach((bone, j) => {
+    const samples = poses.map((p) => p.joints[j]);
+    const detail = /^(toe|hand|forearm)/.test(bone.name);
+    for (let i = 1; i < samples.length; i++) {
+      const before = samples[i - 1];
+      if (before.angleTo(samples[i]) < 0.91) continue;
+      let end = i + 1;
+      while (
+        end < samples.length &&
+        end <= i + 6 &&
+        before.angleTo(samples[end]) > 0.86
+      )
+        end++;
+      if (end < samples.length && end <= i + 6) {
+        for (let k = i; k < end; k++)
+          samples[k].slerpQuaternions(
+            before,
+            samples[end],
+            (k - i + 1) / (end - i + 1),
+          );
+        i = end;
+      } else {
+        samples[i].rotateTowards(
+          before,
+          Math.max(0, before.angleTo(samples[i]) - 0.42),
+        );
+      }
+    }
+    const radius = detail ? 3 : 1;
+    const raw = samples.map((q) => q.clone());
+    for (let i = 1; i < samples.length - 1; i++) {
+      let weight = radius + 1;
+      for (let k = 1; k <= radius; k++) {
+        const next = radius + 1 - k;
+        const a = raw[Math.max(i - k, 0)],
+          b = raw[Math.min(i + k, samples.length - 1)];
+        samples[i]
+          .slerp(a, next / (weight += next))
+          .slerp(b, next / (weight += next));
+      }
+    }
+  });
+}

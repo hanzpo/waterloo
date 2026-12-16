@@ -10,7 +10,7 @@ import { boardLimit, limeCode, rideLimit, trainCode } from "./ride-code.js";
 export const roomKey = /^[0-9a-f]{32}$/;
 export const publicKey = /^public-([0-9]|[1-5][0-9]|6[0-3])$/;
 export const publicRoom = (shard) => "public-" + shard;
-export const roomCapacity = (key) => (publicKey.test(key) ? 100 : 8);
+export const roomCapacity = (key) => (publicKey.test(key) ? 100 : 10);
 export const sightRange = 90;
 export const crowdLimit = 24;
 export const relayTick = 50;

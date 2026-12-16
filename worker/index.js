@@ -28,6 +28,7 @@ import {
   relayTick,
   states,
 } from "../src/session.js";
+import { PickupRooms } from "./pickup.js";
 import { Buses } from "./buses.js";
 import { Vehicles } from "./vehicles.js";
 import { updateAccount } from "../src/account.js";
@@ -295,6 +296,7 @@ export default {
 };
 export class CampusRoom extends DurableObject {
   clients = new Map();
+  pickup = new PickupRooms(this);
   key = "";
   listed = 0;
   waiting = false;
@@ -538,6 +540,7 @@ export class CampusRoom extends DurableObject {
       ["buses", this.buses.list(now)],
     ]);
     this.census();
+    this.pickup.refresh();
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
   watchers(source, peer) {
@@ -566,6 +569,9 @@ export class CampusRoom extends DurableObject {
       const shown = crowd
         ? nearest(me, live)
         : live.filter((other) => other !== me);
+      if (crowd && me.pickup?.game)
+        for (const p of me.pickup.members)
+          if (p !== me && !shown.includes(p)) shown.push(p);
       const parts = [],
         keep = new Set();
       for (const other of shown) {
@@ -615,6 +621,16 @@ export class CampusRoom extends DurableObject {
     try {
       state = JSON.parse(message);
     } catch {}
+    if (Array.isArray(state) && state[0] === "hoops" && state.length <= 5) {
+      peer.hoops = Math.min(25, (peer.hoops ?? 25) + (now - (peer.played ?? now)) * 0.025) - 1;
+      peer.played = now;
+      if (peer.hoops >= 0 || state[1] === "leave") {
+        peer.active = now;
+        this.pickup.message(ws, peer, state, now);
+      }
+      return;
+    }
+    if (peer.pickup && !validChat(state)) return;
     if (validBuses(state, peer.state)) {
       const [, clock, list] = state;
       const riding = (id, code) => {
@@ -840,6 +856,8 @@ export class CampusRoom extends DurableObject {
       this.post(target, message);
     }
     this.clients.delete(ws);
+    this.pickup.leave(ws, peer);
+    this.pickup.refresh();
     this.announce(ws, "left", peer);
     if (vehicleOf(peer.state) >= 0) this.park(peer.state);
     this.shareBuses([peer.id, Date.now() / 1000, this.buses.leave(peer.id)]);

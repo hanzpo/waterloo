@@ -108,6 +108,7 @@ export function human(scene, gltf, p, parked = scooters, camera) {
   update(0);
   update.root = root;
   update.avatar = body;
+  update.bounds = gltf.updateBounds;
   return update;
 }
 

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#151616" />
+    <title>Basketball at PAC</title>
+    <link rel="icon" href="/mark.svg" />
+    <link
+      rel="preload"
+      href="/fonts/jost.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+        <g
+          transform="rotate(-28 20 20)"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+        >
+          <circle cx="20" cy="20" r="17.5" />
+          <path d="M2.5 20h35M20 2.5v35M7 8q19 12 0 24M33 8Q14 20 33 32" />
+        </g>
+      </svg>
+      <h1>Basketball</h1>
+      <span id="venue">Carl Totzke Court</span>
+      <button type="button" id="sound" aria-pressed="false">Sound off</button>
+      <button type="button" id="look">New look</button>
+    </header>
+    <main>
+      <div id="stage">
+        <canvas aria-label="Basketball practice at PAC"></canvas>
+        <div id="loading" role="status">Loading the court</div>
+        <div id="info" hidden>
+          <div id="tag"></div>
+          <strong id="title"></strong>
+          <div id="outcome" hidden></div>
+        </div>
+        <div id="aim" hidden>
+          <div id="sweet"></div>
+          <div id="needle"></div>
+        </div>
+        <button id="camera" type="button">Reset view</button>
+      </div>
+      <footer>
+        <button id="toggle" type="button" aria-label="Pause">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M4 2h4v16H4zm8 0h4v16h-4z" />
+          </svg>
+        </button>
+        <button id="restart" type="button">Reset</button>
+        <div id="track">
+          <div id="marks" aria-hidden="true"></div>
+          <input
+            id="seek"
+            type="range"
+            aria-label="Move time"
+            min="0"
+            max="1"
+            value="0"
+            step="0.001"
+          />
+        </div>
+        <output id="time" for="seek">0.00 s</output>
+        <select id="speed" aria-label="Playback speed">
+          <option value=".25">0.25×</option>
+          <option value=".5">0.5×</option>
+          <option value=".75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+      </footer>
+    </main>
+    <aside>
+      <nav aria-label="Mode">
+        <button type="button" id="play" aria-pressed="true">Practice</button>
+        <button type="button" id="review" aria-pressed="false">
+          Moves <span id="total"></span>
+        </button>
+      </nav>
+      <section id="practice" aria-label="Practice controls">
+        <p>
+          Press J to dribble after a catch. Hold Space and release at the gold
+          mark to shoot.
+        </p>
+        <div id="actions"></div>
+      </section>
+      <section id="library" aria-label="Move library" hidden>
+        <div class="filters">
+          <input
+            type="search"
+            id="search"
+            placeholder="Find a move"
+            aria-label="Find a move"
+          />
+          <div class="options">
+            <label><input type="checkbox" id="mirror" />Mirror</label>
+            <label><input type="checkbox" id="repeat" checked />Repeat</label>
+          </div>
+        </div>
+        <div id="list"></div>
+      </section>
+    </aside>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

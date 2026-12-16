@@ -29,7 +29,7 @@ test("public shards are numbered and hold more players than private rooms", () =
   for (const s of ["public", "public-64", "public-01", "public-x"])
     assert.ok(!publicKey.test(s));
   assert.equal(roomCapacity(publicRoom(4)), 100);
-  assert.equal(roomCapacity("a".repeat(32)), 8);
+  assert.equal(roomCapacity("a".repeat(32)), 10);
   const names = new Set(Array.from({ length: 100 }, (_, i) => playerName(i)));
   assert.equal(names.size, 100);
   assert.equal(playerName(0), "Maple");

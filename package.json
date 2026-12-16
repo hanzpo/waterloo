@@ -13,6 +13,7 @@
     "ground": "node scripts/ground-check.mjs",
     "deploy": "cf deploy",
     "play": "node scripts/play.mjs",
+    "basketball": "vite --config scripts/basketball/vite.config.js",
     "mobile": "node scripts/mobile.mjs",
     "stream": "node scripts/stream.mjs",
     "verify": "node scripts/verify.mjs",
