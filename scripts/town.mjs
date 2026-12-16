@@ -369,7 +369,7 @@ const clear = (points) => {
   for (let i = 1; i < points.length; i++) {
     const [a, b] = [points[i - 1], points[i]];
     const n = Math.max(2, Math.ceil(dist(a, b) / 2));
-    for (const q of blocked) {
+    for (const q of blocked.paths) {
       const t = Math.min(1, Math.max(0, ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / (dist(a, b) ** 2 || 1)));
       if (dist(q, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) < 3) return false;
     }
@@ -462,6 +462,7 @@ function place(kind, name, door, angle, weight = 1) {
   const out = (d) => [door[0] + Math.sin(angle) * d, door[1] + Math.cos(angle) * d];
   const front = angle === undefined ? door : out(name === byId.LIB.name ? 7.05 : 4.6);
   if (angle !== undefined) door = out(0.5);
+  if (blocked.doors.some((q) => dist(q, door) < 0.5)) return false;
   const node = join(front);
   if (node === undefined || !near(door)) return false;
   if (places.some((p) => p.kind === kind && dist(p.door, door) < 2)) return false;
