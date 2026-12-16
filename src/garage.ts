@@ -784,10 +784,12 @@ export function garage(
     const car = cars[id];
     if (p.car && p.car !== car) release(p);
     if (!car || (car.driver && car.driver !== p)) return false;
-    if (!car.driver) {
-      take(car, p);
-      if (flags & 4) begin(car, "in", { remote: true });
-    }
+    // A driver who got out and drove off again may never be seen on foot.
+    const back = car.entry?.mode === "out" && !(flags & 8);
+    if (back) car.entry = null;
+    const fresh = !car.driver;
+    if (fresh) take(car, p);
+    if ((fresh || back) && flags & 4) begin(car, "in", { remote: true });
     if (flags & 8 && car.entry?.mode !== "out")
       begin(car, "out", { remote: true });
     const now = performance.now();
