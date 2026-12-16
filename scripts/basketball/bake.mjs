@@ -14,14 +14,13 @@ import { solveBall } from "./ball.mjs";
 
 const rig = await student();
 const mocap = runs.map((run) => capture(rig, run));
-const ready = mocap.find((t) => t.meta.id === "102_22");
-const pivot = mocap.find((t) => t.meta.id === "102_29");
 const step = mocap.find((t) => t.meta.id === "102_30");
 const takes = [...videoTakes(rig, film, step.poses), ...mocap];
 const receive = takes.find((t) => t.meta.receive).poses;
 const idle = takes.findIndex((t) => t.meta.id === "idle");
 takes.splice(idle, 1, ...handles(rig, takes[idle], mocap, receive));
 takes.push(...locomotion(rig, mocap, receive));
+const ready = takes.find((t) => t.meta.id === "ready");
 takes.push(...defense(rig, takes));
 const relaxed = motion(rig, "idle")(0);
 const metadata = {
@@ -63,8 +62,7 @@ for (const take of takes) {
       takes.find((t) => t.meta.id === "pullup"),
     );
   const { meta, poses } = take;
-  if (meta.landing && !meta.defend)
-    recover(rig, take, ready.poses, pivot.poses);
+  if (meta.landing && !meta.defend) recover(rig, take, ready.poses);
   cleanCapture(rig, take);
   plant(rig, take);
   for (const pose of poses) lower.separate(pose);

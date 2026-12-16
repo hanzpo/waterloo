@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { Matrix4, Quaternion, Vector3, MathUtils } from "three";
 import { mid, unit, point, rotation, yaw, front, right } from "./rig.mjs";
+import { orient, reach } from "./plant.mjs";
 
 const { clamp, degToRad, smoothstep, lerp } = MathUtils;
 function basis(left, rise) {
@@ -300,7 +301,7 @@ function shootingPlane(body, p, weight) {
   p.joints = body.read().joints;
 }
 
-export function recover(body, { meta, poses }, ready, pivot) {
+export function recover(body, { meta, poses }, ready) {
   const { id, fps, release } = meta;
   const end = poses.length - 1;
   if (id === "jumper" || id === "pullup" || meta.finish === "pullup") {
@@ -331,7 +332,7 @@ export function recover(body, { meta, poses }, ready, pivot) {
       shootingPlane(body, p, smoothstep(i / fps, release - 0.18, release)),
     );
   }
-  // Carry the landing into the measured weight shift before a closeout.
+  // Carry the landing into the measured off-ball stance.
   const overlap = Math.round((id === "jumper" ? 0.075 : 0.16) * fps);
   const start = end - overlap;
   const landing = Math.round(meta.landing * fps);
@@ -373,8 +374,8 @@ export function recover(body, { meta, poses }, ready, pivot) {
     };
   }
 
-  // Use the guard from the pivot as each arm comes down. Leave the
-  // shooting wrist alone until the follow-through is finished.
+  // Let the guide arm drop ahead of the shooting wrist. Settle the arm
+  // when the ball is gone without pulling it behind the body.
   for (const side of ["L", "R"]) {
     const wrist = body.bones["hand_" + side];
     const arm = body.parts.map(
@@ -382,20 +383,37 @@ export function recover(body, { meta, poses }, ready, pivot) {
         bone.name.endsWith("_" + side) &&
         /^(shoulder|upperarm|forearm|hand)/.test(bone.name),
     );
+    const shot = id === "jumper" || (meta.finish ?? id) === "pullup";
+    const lead = shot ? (side === "L" ? -0.19 : 0.11) : -0.045;
     let weight = 0;
-    for (let i = landing; i < poses.length; i++) {
+    for (let i = Math.ceil((release + 0.1) * fps); i < poses.length; i++) {
       const pose = poses[i];
       body.write(pose);
-      const height = point(wrist).y - pose.root.y;
-      const down = 1 - smoothstep(height, 0.04, 0.62);
-      weight = Math.max(weight, down * smoothstep(i - landing, 0, 12));
-      const guard =
-        pivot[30 + Math.round((19 * (i - landing)) / (poses.length - landing))];
+      const down = 1 - smoothstep(point(wrist).y - pose.root.y, 0.05, 0.6);
+      const t = (i - landing) / fps - lead;
+      weight = Math.max(
+        weight,
+        down * smoothstep(t, 0, 0.29),
+        smoothstep(t, 0, 0.55),
+      );
+      const target = ready[12 + Math.round(Math.max(0, t) * 30)];
       pose.joints.forEach((q, j) => {
         if (!arm[j]) return;
-        const tuck = /^(forearm|hand)/.test(body.parts[j].name);
-        q.slerp(guard.joints[j], (tuck ? 0.88 : 0.53) * weight);
+        q.slerp(target.joints[j], weight);
       });
+      if (shot && weight > 0 && weight < 1) {
+        body.write(pose);
+        const hand = rotation(wrist);
+        const bend = 4 * weight * (1 - weight);
+        const toward = point(wrist).lerp(
+          point(wrist.parent.parent),
+          0.17 * bend,
+        );
+        const pole = new Vector3(side === "L" ? 0.48 : -0.48, -1, 0);
+        reach(wrist, toward, pole, 1, bend);
+        orient(wrist, hand);
+        pose.joints = body.read().joints;
+      }
     }
   }
 }

@@ -111,12 +111,13 @@ export function clearArms(body, { poses, meta, contacts = [], hold }, idle) {
       const time = i / meta.fps;
       let free =
         meta.held || meta.rebound || meta.receive || time < (hold ?? 0) ? 0 : 1;
-      if (meta.release)
-        free = MathUtils.smoothstep(
-          time,
-          meta.landing ?? meta.release + 0.12,
-          (meta.landing ?? meta.release + 0.12) + 0.35,
-        );
+      if (meta.release) {
+        const follow =
+          side === "R" && ["jumper", "pullup"].includes(meta.finish ?? meta.id);
+        const down =
+          (meta.landing ?? meta.release + 0.12) + (follow ? 0.14 : 0);
+        free = MathUtils.smoothstep(time, down, down + 0.35);
+      }
       for (const [t, hand] of contacts) {
         if (side !== hand) continue;
         const d = Math.abs(time - t);

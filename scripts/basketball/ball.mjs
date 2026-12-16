@@ -270,7 +270,11 @@ function secure(meta, frame, time, hands) {
         .addScaledVector(arm, -Math.sin(flex));
       const follow =
         1 -
-        smoothstep(t, meta.landing - release, meta.landing - release + 0.42);
+        smoothstep(
+          t,
+          meta.landing - release + 0.11,
+          meta.landing - release + 0.52,
+        );
       const target = basis(reach, normal).slerp(
         basis(fingers, palm),
         smoothstep(t, 0, 0.085),
