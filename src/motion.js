@@ -285,7 +285,7 @@ export class Player {
     const gait = Player.gait(speed);
     if (gait < 1) return (1.47 + 0.17 * gait) * clamp(speed / 1.1, 0.2, 1);
     if (gait < 2) return 1.64 + 0.52 * (gait - 1);
-    return 2.16 + 0.66 * (gait - 2);
+    return 2.16 + 0.66 * (gait - 2) + 0.2 * clamp((speed - 4.6) / 2.6, 0, 1);
   }
   x = 0;
   y = 0;
@@ -770,7 +770,7 @@ export class Player {
         : inside
           ? 2.4
           : run
-            ? 5.1 + (this.boost ? 1.1 : 0)
+            ? 7.2 + (this.boost ? 1.1 : 0)
             : 1.88;
       const desired = moving
         ? pace * Math.min(mag, 1) * Math.max(0, Math.cos(diff))
@@ -780,7 +780,7 @@ export class Player {
       const current = Math.hypot(this.vx, this.vz);
       const drive =
         run && !inside && current >= 1.84
-          ? 3.1 + clamp((current - 2.6) / 1.1, 0, 1) * 1.15
+          ? 4.4 + clamp((current - 2.6) / 1.1, 0, 1) * 1.6
           : 9.2;
       const speed = Math.min(desired, current + drive * dt);
       const dx = Math.sin(target) * speed - this.vx;
@@ -865,9 +865,10 @@ export class Player {
         this.x = a;
         this.z = b;
         this.bounce(px, pz, Player.lime.bounce);
-      } else if (rise > -3 && rise <= up)
-        this.y += clamp(rise, -4.8 * dt, 4.8 * dt);
-      else this.y = floor;
+      } else if (rise > -3 && rise <= up) {
+        const climb = this.board ? 4.8 : Math.max(4.8, 0.94 * this.speed);
+        this.y += clamp(rise, -climb * dt, climb * dt);
+      } else this.y = floor;
     }
     const speed = Math.hypot(this.x - a, this.z - b) / dt;
     if (this.board) {

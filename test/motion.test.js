@@ -84,7 +84,7 @@ test("walking, running, and stopping are distance-driven with no residual drift"
   assert.ok(Math.abs(measured - p.stride) < 1e-6);
   const fullSpeed = p.stride;
   advance(1, { y: 1, run: true });
-  assert.ok(Math.abs(p.stride - fullSpeed - 5.1 / 2.82) < 1e-5);
+  assert.ok(Math.abs(p.stride - fullSpeed - 7.2 / 3.02) < 1e-5);
   advance(1);
   assert.equal(p.state, "idle");
   const pos = p.z;
