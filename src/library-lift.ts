@@ -1,6 +1,5 @@
-import type { Peer } from "./multiplayer.ts";
 import type { CanvasTexture, Group, MeshBasicMaterial } from "three";
-import type { Tone } from "./lift-trip.ts";
+import type { LiftMenu, LiftRide } from "./lift-trip.ts";
 import type { Player } from "./motion.ts";
 import type { World } from "./world.ts";
 import { Build, textures as t, PI } from "./build.ts";
@@ -12,7 +11,13 @@ import {
   publicFloors,
   directory,
 } from "./library-floor.ts";
-import { canRide, followRiders, trip, walkPassenger } from "./lift-trip.ts";
+import {
+  canRide,
+  followRiders,
+  liftRide,
+  trip,
+  walkPassenger,
+} from "./lift-trip.ts";
 const steel = 0xb1aca6,
   jamb = 0x756d64;
 function car() {
@@ -92,40 +97,6 @@ export function libraryLift(world: World) {
   const cabin = car(),
     doors: ((d: number) => void)[][] = [];
   world.group.add(cabin.mesh);
-  let tripState:
-    | {
-        slot: number;
-        from: number;
-        to: number;
-        z: number;
-        time: number;
-        path: {
-          duration: number;
-          stop: number;
-          at: (time: number) => {
-            u: number;
-            v: number;
-            y: number;
-            origin: number;
-            destination: number;
-            door: number;
-            heading: number;
-            inside: number;
-          };
-        };
-        tone?: Tone;
-        camera?: {
-          u: number;
-          v: number;
-          y: number;
-          origin: number;
-          destination: number;
-          door: number;
-          heading: number;
-          inside: number;
-        };
-      }
-    | undefined;
   function landing(b: Build, n: number, height: number) {
     const faces: ((d: number) => void)[] = [];
     doors[n] = faces;
@@ -188,68 +159,25 @@ export function libraryLift(world: World) {
       b.pole(56.495, y, 190.837, 0.047, 0.016, 0xffde81, 0, 0, PI / 2, t.lit);
     }
   }
-  function call(
-    p: Player,
-    open: (a: string) => void,
-    button?: (
-      label: string,
-      fn: (() => void) | undefined,
-      gold?: boolean,
-    ) => void,
-    close?: () => void,
-    tone?: Tone,
-  ) {
+  function call(p: Player, ...[open, button, close, tone]: LiftMenu) {
     const from = closestFloor(p.y);
     open("Dana Porter elevator");
     for (const n of publicFloors.slice().reverse()) {
       if (n === from) continue;
-      button!("<b>" + n + "</b> &nbsp; " + directory[n], () => {
-        close!();
+      button("<b>" + n + "</b> &nbsp; " + directory[n], () => {
+        close();
         if (!at(p) || closestFloor(p.y) !== from) return;
         const slot = p.z < 190.835 ? 0 : 1;
         const z = liftSlots[slot];
-        tripState = {
-          slot,
-          from,
-          to: n,
-          z,
-          time: 0,
-          path: trip(p.x - liftX, p.z - z, levels[from]!, levels[n]!),
-          tone,
-        };
-        p.speed = p.vx = p.vz = p.lean = p.waving = 0;
-        p.change("idle");
-        tone!(692, 0.13);
+        const path = trip(p.x - liftX, p.z - z, levels[from]!, levels[n]!);
+        lift.start(p, { slot, from, to: n, path, tone }, 692, 0.13);
       });
     }
-    button!("Cancel", close);
-  }
-  function cancel() {
-    if (!tripState) return;
-    const { slot, from, to } = tripState;
-    doors[from][slot](0);
-    doors[to][slot](0);
-    tripState = undefined;
-    cabin.mesh.visible = false;
-  }
-  function advance(p: Player, dt: number) {
-    if (p.down) return cancel();
-    const s = tripState;
-    const before = s!.time;
-    s!.time += dt;
-    const { path, z, slot, from, to } = s!;
-    const a = path.at(s!.time);
-    if (before < path.stop && s!.time >= path.stop) s!.tone!(867, 0.246);
-    doors[from][slot](a.origin);
-    doors[to][slot](a.destination);
-    cabin.move(a.y, z, a.door, closestFloor(a.y));
-    walkPassenger(p, dt, liftX + a.u, z + a.v, a);
-    s!.camera = a;
-    if (s!.time >= path.duration) cancel();
+    button("Cancel", close);
   }
   function at(p: Player) {
     return (
-      !tripState &&
+      !lift.ride &&
       canRide(p) &&
       p.x > 56.34 &&
       p.x < 58.493 &&
@@ -270,23 +198,37 @@ export function libraryLift(world: World) {
       },
     ),
   );
+  const lift = liftRide<LiftRide & { slot: number }>(
+    [867, 0.246],
+    ({ from, to, slot }, a, p, dt) => {
+      const z = liftSlots[slot];
+      doors[from][slot](a.origin);
+      doors[to][slot](a.destination);
+      cabin.move(a.y, z, a.door, closestFloor(a.y));
+      walkPassenger(p, dt, liftX + a.u, z + a.v, a);
+    },
+    ({ from, to, slot }) => {
+      doors[from][slot](0);
+      doors[to][slot](0);
+      cabin.mesh.visible = false;
+    },
+    shafts,
+  );
   return {
     landing,
     call,
-    cancel,
     at,
-    advance,
-    watch(peers: Peer[], dt: number) {
-      for (const shaft of shafts) shaft(peers, dt);
-    },
+    advance: lift.advance,
+    cancel: lift.cancel,
+    watch: lift.watch,
     get moving() {
-      return !!tripState;
+      return !!lift.ride;
     },
     get camera() {
-      return tripState?.camera;
+      return lift.camera;
     },
     get destination() {
-      return tripState?.to;
+      return lift.ride?.to;
     },
   };
 }
