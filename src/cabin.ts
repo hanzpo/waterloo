@@ -133,9 +133,16 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
     if (!p.board) p.lean = 0;
   }
 
+  // Every way out of the vehicle ends here. A board that was parked aboard
+  // goes with the rider who is getting on it.
+  function exit(p: Player) {
+    if (p[key]?.mounting && p.board) p.board.aboard = null;
+    p[key] = null;
+  }
+
   function leave(p: Player) {
     if (!p[key]) return;
-    p[key] = null;
+    exit(p);
     p.seated = null;
     p.seatBlend = 0;
     halt(p);
@@ -159,7 +166,7 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
     const c = Math.cos(yaw),
       s = Math.sin(yaw);
     at.copy(it.put(r, r.x, it.floor(r.z), r.z));
-    p[key] = null;
+    exit(p);
     settle(p, at.x, at.y, at.z);
     p.vx = r.vx * c + r.vz * s;
     p.vz = r.vz * c - r.vx * s;
@@ -206,7 +213,7 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
       r.x = end.u;
       r.z = end.v;
       r.walk = null;
-      sit(p, walk.target!);
+      if (!taken(walk.target!, r, others)) sit(p, walk.target!);
       return;
     }
     // Short acceleration ramps leave a constant gait along the aisle.
@@ -310,6 +317,22 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
     [r.x, r.z] = it.clamp(r, r.x, r.z, p);
   }
 
+  // What a rider does aboard. One thing at a time, in this order.
+  type Doing =
+    | "sitting"
+    | "mounting"
+    | "dismounting"
+    | "to a seat"
+    | "rolling"
+    | "on foot";
+  function doing(p: Player, r: R): Doing {
+    if (p.seated) return "sitting";
+    if (p.board && p.state === "mount") return "mounting";
+    if (p.board && p.state === "dismount") return "dismounting";
+    if (r.walk) return "to a seat";
+    return p.board ? "rolling" : "on foot";
+  }
+
   function step(p: Player, dt: number, input: Stick, yaw: number) {
     const r = p[key] as R;
     if (dt <= 0 || !r) return;
@@ -322,20 +345,21 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
     // still at the kerb, not at the new position of the vehicle.
     if (r.sill && (it.side(r) !== r.side || !it.passable(r, r.z))) {
       const { x, y, z } = r.sill;
-      p[key] = null;
+      exit(p);
       settle(p, x, y, z);
       halt(p);
       return;
     }
     const { x, z } = r;
-    const sitting = !!p.seated;
-    if (sitting) seating(p, dt, input);
+    const now = doing(p, r);
+    if (now !== "mounting") r.mounting = false;
+    if (now === "sitting") seating(p, dt, input);
     else {
-      if (p.state === "mount" && p.board) mounting(p, r, dt);
-      else if (p.state === "dismount" && p.board) dismounting(p, r);
-      else if (r.walk) transfer(p, dt);
+      if (now === "mounting") mounting(p, r, dt);
+      else if (now === "dismounting") dismounting(p, r);
+      else if (now === "to a seat") transfer(p, dt);
       else {
-        if (p.board) roll(p, r, input, dt);
+        if (now === "rolling") roll(p, r, input, dt);
         else stroll(r, input, yaw, dt);
         move(p, r, dt);
       }
@@ -344,7 +368,7 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
     }
     place(p);
     p.time += dt;
-    const moving = sitting ? 0 : Math.hypot(r.x - x, r.z - z);
+    const moving = now === "sitting" ? 0 : Math.hypot(r.x - x, r.z - z);
     if (p.board) p.speed = Math.hypot(r.vx, r.vz);
     else if (p.state !== "dismount") {
       p.speed = Math.min(2.78, moving / dt);
@@ -355,6 +379,8 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
     if (r.sill && r.side * r.x >= sill && r.vx * r.side > 0) land(p, r);
   }
 
+  // The people aboard, as the last prompt saw them.
+  let others: Map<number, Peer> | undefined;
   const taken = (seat: CabinSeat, r: R, peers?: Map<number, Peer>) => {
     for (const o of peers?.values?.() ?? []) {
       if (!o.aboard?.seat || o.aboard.code !== it.code(r)) continue;
@@ -385,6 +411,7 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
 
   function prompt(p: Player, peers?: Map<number, Peer>): Prompt | undefined {
     const r = p[key] as R;
+    others = peers;
     if (!r || p.board || r.walk || p.seated?.leaving) return;
     if (p.seated)
       return {
@@ -400,7 +427,8 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
         label: "Sit down",
         gap: Math.hypot(target.approach[0] - r.x, target.approach[1] - r.z),
         use() {
-          if (p[key] !== r || r.walk || p.seated) return;
+          if (p[key] !== r || r.walk || p.seated || taken(target, r, others))
+            return;
           r.vx = r.vz = 0;
           const walk = walkTo(r, [
             [0, r.z],
