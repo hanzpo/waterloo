@@ -365,7 +365,7 @@ function poleSigns(b: Build) {
           ctx.font = "bold 165px 'Barlow Condensed',sans-serif";
           ctx.fillText(id, 39, y);
           ctx.fillStyle = "#f7f5ef";
-          ctx.font = "33px 'Manrope Variable',sans-serif";
+          ctx.font = "33px Jost,sans-serif";
           ctx.fillText(label, 41, y + 63, 424);
         }
         for (let y = 1082; y < 1791; y += 16) {

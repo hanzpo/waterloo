@@ -305,6 +305,12 @@ export interface Cutting {
   time: number;
   face: number;
 }
+// A pull on two bars of a steel fence, from 0 to 1.
+export interface Pull {
+  bay: FenceBay;
+  pull: number;
+  bars?: Bars;
+}
 
 export class Player {
   declare stance?: number;
@@ -366,15 +372,10 @@ export class Player {
     seen?: boolean,
   ) => void;
   declare remote?: boolean;
-  declare sawing?: Cutting | null;
-  declare bending?: {
-    bay: FenceBay;
-    goal: number[];
-    face: number;
-    time: number;
-    pull: number;
-    bars?: Bars;
-  } | null;
+  // Another player's cut has no details here, only that it happens.
+  declare sawing?: Cutting | "remote" | null;
+  declare bending?:
+    (Pull & { goal: number[]; face: number; time: number }) | null;
   declare squeezing?: { bay: FenceBay; goals: number[][]; time: number } | null;
   declare ionPass?: boolean;
   declare car: Car | null;

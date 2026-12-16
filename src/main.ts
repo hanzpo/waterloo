@@ -919,7 +919,7 @@ function pull(dt: number) {
         if (bend.pull === 1) {
           p.bending = p.bars = null;
           bendDone(bay);
-          network.cut(bay.id, 0);
+          network.bend(bay.id);
           tone(150, 0.3, 0.04, "triangle");
         }
       }
@@ -938,7 +938,7 @@ function pull(dt: number) {
 }
 function saw(dt: number) {
   const cut = p.sawing;
-  if (cut) {
+  if (cut && cut !== "remote") {
     if (!holding(p) || p.down || p.air || interior || cut.bay.cut)
       p.sawing = null;
     else {
@@ -1366,7 +1366,7 @@ function refused(id: number) {
   clearPads();
   return true;
 }
-function stolen(id: number) {
+function yours(id: number) {
   asked = -1;
   if (interior || !world.fleet.snatch(p, world.fleet.cars[id])) return false;
   takeWheel();
@@ -2927,47 +2927,46 @@ async function init() {
     shunt: (car: Car) => network.shunt(car),
     hit: (...args: Parameters<typeof network.hit>) => network.hit(...args),
   });
-  network = multiplayer(
+  network = multiplayer({
     scene,
     cast,
-    p,
-    () => interior?.id || "world",
-    () => document.hidden || !!choosing,
-    notify,
-    doors.use,
-    () => active.walls,
-    world.fleet,
-    struck,
-    (name: string, text: string, mine: boolean) => talk.add(name, text, mine),
-    (name: string, id) => {
-      if (p.car?.id !== id) return;
-      world.fleet.leave(p, true);
-      clearPads();
-      notify(censor(name) + " stole your car");
-    },
-    (text: string) => talk.event(text),
-    (id, side, age, late, mode) => {
-      if (age >= mendTime) return;
-      if (mode === "bend") bendDone(fenceById(id)!, !late, mendTime - age);
-      else cutFence(fenceById(id), true, side, !late, mendTime - age);
-    },
-    (peer, ride) =>
+    player: p,
+    fleet: world.fleet,
+    boards,
+    buses: traffic.share,
+    zone: () => interior?.id || "world",
+    walls: () => active.walls,
+    paused: () => document.hidden || !!choosing,
+    carry: (peer, ride) =>
       (ride.code < trainCode ? traffic : world.track).carry(peer, ride),
-    {
-      boards,
-      refused,
-      yours: stolen,
-      traffic: (i: number) => {
-        const car = traffic.plan.vehicles[i];
-        if (car?.kind === "car" && car.mesh && !car.gone) traffic.take(car);
-      },
-      joined: () => {
+    on: {
+      joined() {
         stopFence();
         mendAll();
       },
-      buses: traffic.share,
+      door: doors.use,
+      struck,
+      chat: (name, text, mine) => talk.add(name, text, mine),
+      notice: (text) => talk.event(text),
+      fence(id, side, age, late, mode) {
+        if (age >= mendTime) return;
+        if (mode === "bend") bendDone(fenceById(id)!, !late, mendTime - age);
+        else cutFence(fenceById(id), true, side, !late, mendTime - age);
+      },
+      traffic(i) {
+        const car = traffic.plan.vehicles[i];
+        if (car?.kind === "car" && car.mesh && !car.gone) traffic.take(car);
+      },
+      refused,
+      yours,
+      stolen(name, id) {
+        if (p.car?.id !== id) return;
+        world.fleet.leave(p, true);
+        clearPads();
+        notify(censor(name) + " stole your car");
+      },
     },
-  );
+  });
   talk = chatBox({
     say: network.say,
     notify,

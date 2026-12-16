@@ -1,6 +1,6 @@
 import type { FenceBay } from "./types.ts";
 import type { Build } from "./build.ts";
-import type { Player } from "./motion.ts";
+import type { Player, Pull } from "./motion.ts";
 import * as T from "three";
 import { canvas, textures as t } from "./build.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -593,11 +593,7 @@ export function bendFence(bay: FenceBay, amount: number) {
 // One step of a pull. Bends the bay and keeps p.bars on the middle two bars,
 // right hand first, in the frame of the avatar.
 const grips = new T.Vector3();
-export function pullBars(
-  p: Player,
-  bend: NonNullable<Player["bending"]>,
-  dt: number,
-) {
+export function pullBars(p: Player, bend: Pull, dt: number) {
   const bay = bend.bay;
   bend.pull = Math.min(1, bend.pull + dt / 1.6);
   const amount = bend.pull * bend.pull * (3 - 2 * bend.pull);
