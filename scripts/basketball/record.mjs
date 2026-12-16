@@ -225,6 +225,19 @@ const plays = [
       [3.68, "release", 2],
     ],
   },
+  {
+    name: "Change hands into an A S D spin",
+    end: 5.3,
+    angle: Math.PI,
+    keys: [
+      [0.5, "go"],
+      [1.53, "left"],
+      [1.61, "back"],
+      [1.69, "right"],
+      [1.78, "go"],
+      [4.3, "stop"],
+    ],
+  },
 ];
 const goals = {
   back: [0, -1],
