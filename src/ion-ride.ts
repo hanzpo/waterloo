@@ -330,7 +330,7 @@ export function passengerActions(trips: Run[], walls: Walls) {
         if (Math.abs(n.y - at.car.position.y) > 1.6) continue;
         pushOut(n, box(trip, at), 0, (from, closing, side) =>
           closing > 4.5
-            ? n.react?.(side, 100, from)
+            ? n.react?.(side, 100, from, closing)
             : n.stumble?.(side, from, 2 + closing * 0.4, false),
         );
       }
