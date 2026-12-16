@@ -162,7 +162,16 @@ export function garage(
     waiting.clear();
   }
   const busy = (p: Player) =>
-    p.board || p.seated || p.action || p.speed > 3 || p.air || p.hop || p.down;
+    p.board ||
+    p.ion ||
+    p.bus ||
+    p.tap ||
+    p.seated ||
+    p.action ||
+    p.speed > 3 ||
+    p.air ||
+    p.hop ||
+    p.down;
   function nearest(p: Player) {
     if (busy(p) || !contacts) return;
     let selected: Car | undefined,
