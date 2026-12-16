@@ -1,3 +1,4 @@
+import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 import { crumple, dentsOf, glassState } from "./car-damage.ts";
 import { engineBay, engineMaterial } from "./car-engine.ts";
@@ -5,14 +6,24 @@ import { engineBay, engineMaterial } from "./car-engine.ts";
 // Bends the meshes of one car by its dents. The undamaged geometry stays
 // shared by every car, and only a damaged car gets its own copy.
 const fine = 0.14;
-const bases = new WeakMap<
-  T.BufferGeometry,
-  { parts: Record<string, any>; index: number[] }
->();
+interface Part {
+  data: Float32Array;
+  size: number;
+}
+interface Split {
+  parts: Record<string, Part>;
+  index: number[];
+  inverse?: T.Matrix4;
+}
+const bases = new WeakMap<T.BufferGeometry, Split>();
 const normal = new T.Vector3(),
   point = new T.Vector3();
 
-export function read(attribute: any, matrix: T.Matrix4, kind: string) {
+export function read(
+  attribute: T.BufferAttribute | T.InterleavedBufferAttribute,
+  matrix: T.Matrix4,
+  kind: string,
+) {
   const n = attribute.itemSize,
     out = new Float32Array(attribute.count * n);
   const turn = kind === "normal" && new T.Matrix3().getNormalMatrix(matrix);
@@ -30,22 +41,8 @@ export function read(attribute: any, matrix: T.Matrix4, kind: string) {
 
 // Large flat panels have few points, and a fold needs more. Each long edge is
 // split at its middle in both faces that share it, so no gap can open.
-interface Split {
-  parts:
-    Record<string, any> | Record<string, { size: any; data: Float32Array }>;
-  index: number[];
-  inverse?: T.Matrix4;
-}
-
 export function split(
-  {
-    parts,
-    index,
-  }: {
-    parts:
-      Record<string, { size: any; data: Float32Array }> | Record<string, any>;
-    index: number[];
-  },
+  { parts, index }: Split,
   {
     passes = 4,
     fine: longest = fine,
@@ -53,8 +50,8 @@ export function split(
   }: {
     passes?: number;
     fine?: number;
-    wanted: (value0: any, a: any, b: any) => any;
-  } = {} as any,
+    wanted?: (parts: Record<string, Part>, a: number, b: number) => boolean;
+  } = {},
 ) {
   for (let pass = 0; pass < passes; pass++) {
     const { data } = parts.position;
@@ -77,7 +74,7 @@ export function split(
       let ab = half(a, b),
         bc = half(b, c),
         ca = half(c, a);
-      const n = ((ab >= 0) as any) + ((bc >= 0) as any) + (ca >= 0);
+      const n = +(ab >= 0) + +(bc >= 0) + +(ca >= 0);
       if (!n) next.push(a, b, c);
       else if (n === 3) next.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
       else {
@@ -88,7 +85,7 @@ export function split(
       }
     }
     if (!middles.size) break;
-    for (const [name, { data: old, size }] of Object.entries<any>(parts)) {
+    for (const [name, { data: old, size }] of Object.entries(parts)) {
       const grown = new Float32Array(old.length + middles.size * size);
       grown.set(old);
       for (const [at, a, b] of middles.values())
@@ -103,7 +100,7 @@ export function split(
 
 function baseOf(geometry: T.BufferGeometry, matrix: T.Matrix4, dense: boolean) {
   if (bases.has(geometry)) return bases.get(geometry);
-  const parts: Record<string, { size: any; data: Float32Array }> = {};
+  const parts: Record<string, { size: number; data: Float32Array }> = {};
   for (const [name, a] of Object.entries(geometry.attributes))
     parts[name] = {
       size: a.itemSize,
@@ -122,25 +119,24 @@ function baseOf(geometry: T.BufferGeometry, matrix: T.Matrix4, dense: boolean) {
   return base;
 }
 
-const here: any[] = [],
-  right: any[] = [],
-  over: any[] = [],
-  front: any[] = [];
-export function bend(
-  base: {
-    parts:
-      Record<string, any> | Record<string, { size: any; data: Float32Array }>;
-  },
-  dents: {
-    x: number;
-    y: number;
-    z: number;
-    nx: number;
-    nz: number;
-    deep: number;
-  }[],
+const here: number[] = [],
+  right: number[] = [],
+  over: number[] = [],
+  front: number[] = [];
+// Moves one point by the dents and returns how worn it is.
+type Press<D> = (
+  dents: D[],
+  x: number,
+  y: number,
+  z: number,
+  out: number[],
   seed: number,
-  press: any = crumple,
+) => number;
+export function bend<D>(
+  base: { parts: Record<string, Part> },
+  dents: D[],
+  seed: number,
+  press: Press<D> = crumple as Press<D>,
   only?: number[],
 ) {
   const { position, normal: facing } = base.parts;
@@ -354,7 +350,7 @@ const scratch = (x: number, y: number, z: number) =>
   0.5 + 0.5 * Math.sin(x * 31 + y * 57 + Math.sin(z * 23 + x * 9) * 2.4);
 
 function shape(
-  base: any,
+  base: Split,
   name: string,
   dents: {
     x: number;
@@ -375,14 +371,14 @@ function shape(
   if (name === "glass") {
     const keep: number[] = [];
     const faces = {
-      front: [] as any[],
-      rear: [] as any[],
-      left: [] as any[],
-      right: [] as any[],
+      front: [] as number[][],
+      rear: [] as number[][],
+      left: [] as number[][],
+      right: [] as number[][],
     };
     for (let i = 0; i < index.length; i += 3) {
       const t = [index[i], index[i + 1], index[i + 2]];
-      const sum = (data: any[], k: number) =>
+      const sum = (data: Float32Array, k: number) =>
         (data[t[0] * 3 + k] + data[t[1] * 3 + k] + data[t[2] * 3 + k]) / 3;
       const { data } = parts.position,
         facing = parts.normal.data;
@@ -433,13 +429,13 @@ function shape(
       const at = i - (i % 3);
       return worn[base.index[at]] < 0.3;
     });
-  for (const [key, { data, size }] of Object.entries<any>(parts)) {
+  for (const [key, { data, size }] of Object.entries(parts)) {
     if (key === "position") {
       for (let i = 0; i < places.length; i += 3)
-        point.fromArray(places, i).applyMatrix4(inverse).toArray(places, i);
+        point.fromArray(places, i).applyMatrix4(inverse!).toArray(places, i);
       geometry.setAttribute(key, new T.BufferAttribute(places, 3));
     } else if (key === "normal") {
-      const turn = new T.Matrix3().getNormalMatrix(inverse);
+      const turn = new T.Matrix3().getNormalMatrix(inverse!);
       for (let i = 0; i < turned.length; i += 3)
         point
           .fromArray(turned, i)
@@ -472,11 +468,11 @@ function shape(
 const engines = new Map<
   string,
   {
-    geometry: any;
-    bent: any;
+    geometry: T.BufferGeometry;
+    bent: number;
     parts: {
-      position: { data: any; size: number };
-      normal: { data: any; size: number };
+      position: Part;
+      normal: Part;
     };
   }
 >();
@@ -495,7 +491,10 @@ function engine(
   if (!engines.has(layout)) {
     const { geometry, bent } = engineBay(layout)!;
     const part = (name: string) => ({
-      data: geometry.attributes[name].array.subarray(0, bent * 3),
+      data: (geometry.attributes[name].array as Float32Array).subarray(
+        0,
+        bent * 3,
+      ),
       size: 3,
     });
     engines.set(layout, {
@@ -533,22 +532,29 @@ function engine(
   return mesh;
 }
 
+interface Whole {
+  mesh: SceneMesh;
+  whole: T.BufferGeometry;
+  matrix: T.Matrix4;
+  name: string;
+}
+
 // One level of detail of one car. `root` is the car, whose scale turns the
 // model's own units into metres.
-export function crushable(root: T.Group, hulls: any[], layout?: string) {
+export function crushable(root: T.Group, hulls: T.Object3D[], layout?: string) {
   const dense = !!layout;
   const own: T.BufferGeometry[] = [],
     extra: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>[] = [];
   const local = new T.Matrix4(),
     toCar = new T.Matrix4();
-  let meshes: any, frame: T.Matrix4;
+  let meshes: Whole[], frame: T.Matrix4;
   function collect() {
     meshes = [];
     root.updateWorldMatrix(true, true);
     const { x: scale } = root.scale;
     toCar.copy(root.matrixWorld).invert();
     toCar.premultiply(local.makeScale(scale, scale, scale));
-    const visit = (o: any) => {
+    const visit = (o: SceneMesh) => {
       if (/^axle_/.test(o.name) || o.name === "handwheel") return;
       if (o.isMesh && o.material.name !== "handgrip")
         meshes.push({
@@ -557,9 +563,9 @@ export function crushable(root: T.Group, hulls: any[], layout?: string) {
           matrix: new T.Matrix4().multiplyMatrices(toCar, o.matrixWorld),
           name: o.material.name,
         });
-      for (const child of o.children) visit(child);
+      for (const child of o.children) visit(child as SceneMesh);
     };
-    for (const hull of hulls) visit(hull);
+    for (const hull of hulls) visit(hull as SceneMesh);
     frame = toCar.clone().multiply(hulls[0].matrixWorld).invert();
   }
   function clear() {
@@ -588,7 +594,7 @@ export function crushable(root: T.Group, hulls: any[], layout?: string) {
         mesh.geometry = geometry;
         own.push(geometry);
         for (const crack of broken) {
-          crack.geometry.applyMatrix4((base as any).inverse);
+          crack.geometry.applyMatrix4(base.inverse!);
           mesh.add(crack);
           extra.push(crack);
         }

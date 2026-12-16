@@ -121,13 +121,18 @@ export const nrbCuts = strips.map((r) =>
 
 // The campus and residence surveys cross the boundary at different stations.
 // Share those edge vertices before conversion to float32 opens hairline seams.
+interface Mark {
+  edge: Entry;
+  t: number;
+}
+
 interface Entry {
   x: number;
   z: number;
   dx: number;
   dz: number;
-  stations: Map<any, any>;
-  order?: any;
+  stations: Map<number, number[]>;
+  order?: number[];
 }
 
 export function joinResidenceGrass(b: Build, grass: MeshStandardMaterial) {
@@ -139,12 +144,12 @@ export function joinResidenceGrass(b: Build, grass: MeshStandardMaterial) {
   );
   const batches: {
     batch: { m: Material; pos: number[]; uv: number[]; idx: number[] };
-    marks: Map<any, any>;
+    marks: Map<number, Mark[]>;
   }[] = [];
   for (const batch of b.faces.values()) {
     if (batch.m !== grass) continue;
     const { pos } = batch,
-      marks = new Map<number, any>();
+      marks = new Map<number, Mark[]>();
     for (let i = 0; i < pos.length; i += 3) {
       const x = pos[i],
         z = pos[i + 2];
@@ -177,18 +182,18 @@ export function joinResidenceGrass(b: Build, grass: MeshStandardMaterial) {
         const a = idx[i + j],
           c = idx[i + ((j + 1) % 3)];
         if (!marks.has(a) || !marks.has(c)) continue;
-        for (const { edge, t } of marks.get(a)) {
-          const end = marks.get(c).find((m: any) => m.edge === edge);
+        for (const { edge, t } of marks.get(a)!) {
+          const end = marks.get(c)!.find((m) => m.edge === edge);
           if (!end) continue;
           const step = Math.sign(end.t - t);
-          let k = edge.order.indexOf(t) + step;
-          if (!step || edge.order[k] === end.t) continue;
+          let k = edge.order!.indexOf(t) + step;
+          if (!step || edge.order![k] === end.t) continue;
           let last = a;
           const third = idx[i + ((j + 2) % 3)];
-          for (; edge.order[k] !== end.t; k += step) {
-            const p = edge.order[k],
+          for (; edge.order![k] !== end.t; k += step) {
+            const p = edge.order![k],
               f = (p - t) / (end.t - t);
-            const [x, z] = edge.stations.get(p);
+            const [x, z] = edge.stations.get(p)!;
             const v = pos.length / 3;
             pos.push(x, (1 - f) * pos[3 * a + 1] + f * pos[3 * c + 1], z);
             for (let l = 0; l < 2; l++)
@@ -245,7 +250,7 @@ const street = surveySurface(
   [west, 0],
   [...zs, ...westJoints]
     .sort((a, b) => a - b)
-    .map((z) => [z, outer(west, z), bank.height(0, z)]),
+    .map((z) => [z, outer(west, z), bank.height(0, z)!]),
 );
 const across = [west, ...xs, ...northJoints].sort((a, b) => a - b);
 const corner = surveySurface(
@@ -295,7 +300,7 @@ export function nrbGround(
   };
   function draw(
     edge: number[][],
-    m: MeshStandardMaterial | number | number[][][][],
+    m: Material,
     holes: number[][][],
     lift: number,
   ) {
@@ -331,10 +336,9 @@ export function nrbGround(
     [bands, t.tile, 0.028],
     [turf, t.grass, 0.014],
     [swale, t.grass, 0.021],
-  ];
+  ] as [number[][][][], MeshStandardMaterial, number][];
   for (const [rings, m, lift] of hardscape) {
-    for (const [edge, ...holes] of rings as any)
-      draw(edge, m, holes, lift as number);
+    for (const [edge, ...holes] of rings) draw(edge, m, holes, lift);
   }
   const { angle } = nrbFrame;
   data.trees = data.trees.filter(([x, z]) => nrbGrade(x, z) === undefined);

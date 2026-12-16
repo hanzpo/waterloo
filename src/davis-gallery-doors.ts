@@ -151,10 +151,10 @@ function stairPair(pivot: Group, d: Door) {
 function annexLobby(pivot: Group, d: Door) {
   const b = new Build(Infinity);
   b.box(
-    (d.width + d.returnWidth) / 2,
+    (d.width + d.returnWidth!) / 2,
     1.918,
     0,
-    d.returnWidth,
+    d.returnWidth!,
     3.836,
     0.129,
     ivory,

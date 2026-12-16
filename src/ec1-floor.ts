@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { ec1Point, ec1Local, ec1Frame } from "./ec1-frame.ts";
 import {
@@ -22,7 +21,7 @@ const [first, second] = levels;
 const nearby = (x: number, z: number) =>
   x >= 470 && x <= 566 && z >= -422 && z <= -326;
 const stairs = climbs.map(([a, b, w, n]) =>
-  flight(a as any, b as any, w as any, n as any),
+  flight(a as number[], b as number[], w as number, n as number),
 );
 export const ec1Doors = entries.map(([key, u, v, y, angle, width, finish]) => {
   const [x, z] = ec1Point(u, v);
@@ -55,19 +54,22 @@ export const ec1Doors = entries.map(([key, u, v, y, angle, width, finish]) => {
   };
 });
 
-function floor(u: number, v: number, h: any) {
+function floor(u: number, v: number, h: number) {
   if (!onPlan(u, v, shape)) return;
   const step = stairHeight(stairs, [], u, v, h, 0.72);
   if (step !== undefined) return step;
   for (const [polygon, y] of landings)
-    if (Math.abs((y as number) - h) < 0.72 && onPlan(u, v, polygon as any))
-      return y;
+    if (
+      Math.abs((y as number) - h) < 0.72 &&
+      onPlan(u, v, polygon as number[][])
+    )
+      return y as number;
   return h > (first + second) / 2 && !holes.some((p) => onPlan(u, v, p))
     ? second
     : first;
 }
 
-export function ec1Level(x: number, z: number, h: number | Matrix4 = 0) {
+export function ec1Level(x: number, z: number, h: number = 0) {
   if (!nearby(x, z)) return;
   const [u, v] = ec1Local(x, z);
   if (onPlan(u, v, frontPad)) return first;

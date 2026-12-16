@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import { cigiLevel, cigiName } from "./cigi-floor.ts";
 import { galleryLevel, galleryName } from "./clay-glass-floor.ts";
 import { floorSurvey } from "./uptown-survey.ts";
@@ -86,11 +85,7 @@ function northLevel(x: number, z: number) {
 
 const terrace = floorSurvey(vertices, triangles);
 
-export function uptownLevel(
-  x: number,
-  z: number,
-  height: number | Matrix4 = 0,
-) {
+export function uptownLevel(x: number, z: number, height: number = 0) {
   const campus = cigiLevel(x, z);
   if (campus !== undefined) return campus;
   if (z < 1353) {

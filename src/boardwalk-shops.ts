@@ -1,3 +1,4 @@
+import type { Color } from "three";
 import type { Build } from "./build.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import { textures as t } from "./build.ts";
@@ -18,9 +19,24 @@ const face = (m: FrontageMesh, a: number[], b: number[]) =>
 export interface Options {
   m: FrontageMesh;
   signs: FrontageMesh;
-  box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void;
-  pole: (u: any, v: any, y: any, d: any, h: any, c: any) => void;
-  wall: (a: any, q: any, r: any, lo: any, hi: any) => number;
+  box: (
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+  ) => void;
+  pole: (
+    u: number,
+    v: number,
+    y: number,
+    d: number,
+    h: number,
+    c: number,
+  ) => void;
+  wall: (a: number[], q: number[], r: number, lo: number, hi: number) => number;
 }
 
 function shop(
@@ -230,8 +246,16 @@ function canopy({ b, box, pole, tube }: OptionsParts) {
 export interface OptionsParts2 {
   m: FrontageMesh;
   b: Build;
-  box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void;
-  wall: (a: any, q: any, r: any, lo: any, hi: any) => number;
+  box: (
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+  ) => void;
+  wall: (a: number[], q: number[], r: number, lo: number, hi: number) => number;
   signs: FrontageMesh;
 }
 
@@ -311,10 +335,30 @@ export interface Kit {
   b: Build;
   m: FrontageMesh;
   signs: FrontageMesh;
-  wall: (a: any, q: any, r: any, lo: any, hi: any) => number;
-  pole: (u: any, v: any, y: any, d: any, h: any, c: any) => void;
-  box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void;
-  tube: (a: any, q: any, d: any, c: any) => void;
+  wall: (a: number[], q: number[], r: number, lo: number, hi: number) => number;
+  pole: (
+    u: number,
+    v: number,
+    y: number,
+    d: number,
+    h: number,
+    c: string | number | Color,
+  ) => void;
+  box: (
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    d: number,
+    c: string | number | Color,
+  ) => void;
+  tube: (
+    a: number[],
+    q: number[],
+    d: number,
+    c: string | number | Color,
+  ) => void;
 }
 
 export function boardwalkShops(kit: Kit) {

@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { qLabDoors, labEdges, labLocation } from "./quantum-lab-floor.ts";
 import { flight, levelAt, stairEdges } from "./levels.ts";
@@ -130,8 +129,8 @@ interface IqcDoor {
   name: string;
   hinge: number;
   y: number;
-  clear?: any;
-  swing?: any;
+  clear?: number;
+  swing?: number;
 }
 
 const iqcDoors = (
@@ -204,7 +203,7 @@ export const qDoors = [
 function atQNC(x: number, z: number) {
   return x >= -54.061 && x < 41.199 && z >= -58.411 && z < 11.845;
 }
-export function qHeight(x: number, z: number, y: number | Matrix4 = 0) {
+export function qHeight(x: number, z: number, y: number = 0) {
   if (z < -54.356 && x < -4.16) {
     const walk = northGrade(x, z);
     if (walk !== undefined) return walk;
@@ -215,25 +214,25 @@ export function qHeight(x: number, z: number, y: number | Matrix4 = 0) {
     x < -2.163 &&
     z <= -44.504 &&
     z > -46.4 &&
-    (y as number) > 1.763 &&
-    (y as number) < 2.332
+    y > 1.763 &&
+    y < 2.332
   )
     return half;
   if (x < -41.902 && z >= -54.19 && z < -38.385 && x > -53.986) {
     return retractable.surface(x + 48.849);
   }
-  const hall = qHalls[Number((y as number) > g + 2.38)];
+  const hall = qHalls[Number(y > g + 2.38)];
   if (
     x > hall.left &&
     x < hall.right &&
     z > hall.front - 0.62 &&
     z < hall.rear &&
-    (y as number) > g - 0.35
+    y > g - 0.35
   ) {
     return hall.y + hallRise(hall, x, z);
   }
-  if (((y as number) > 1.8 && onPlan(x, z, qUpperPlan)) || onPlan(x, z, qPlan))
-    return levelAt(x, z, y as number, qLevels, qStairs);
+  if ((y > 1.8 && onPlan(x, z, qUpperPlan)) || onPlan(x, z, qPlan))
+    return levelAt(x, z, y, qLevels, qStairs);
 }
 export function qLocation(x: number, z: number, y: number) {
   if (!atQNC(x, z)) return "";

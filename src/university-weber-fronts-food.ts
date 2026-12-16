@@ -1,5 +1,5 @@
-import type { Point } from "./types.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Lot } from "./king-south-kit.ts";
+import type { Frontage } from "./king-student-mesh.ts";
 const plum = 0x62374d;
 const sandstone = 0xddd2b9;
 const navy = 0x1b4374;
@@ -7,7 +7,7 @@ const silver = 0xb9b4a9;
 const gray = 0x3b4041;
 
 function stalls(
-  face: any,
+  face: Frontage,
   start: number,
   widths: [number, string][],
   accents: number,
@@ -22,23 +22,7 @@ function stalls(
   }
 }
 
-export interface Options {
-  p: (a: number, b: number) => any;
-  mesh: FrontageMesh;
-  block: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: number,
-    h: null,
-    v8: null,
-  ) => void;
-}
-
-function dairySign({ p, mesh, block }: Options) {
+function dairySign({ p, mesh, block }: Lot) {
   block(-17.89, -8.82, -17.6, -8.56, -0.04, 4.34, 0x544e4a, null, null);
   const a = p(-18.57, -7.78),
     b = p(-16.93, -9.6);
@@ -49,24 +33,8 @@ function dairySign({ p, mesh, block }: Options) {
   mesh.collision(post, post, 0.2, -0.05, 6.24);
 }
 
-export interface Lot {
-  p: (a: number, b: number) => any;
-  mesh: FrontageMesh;
-  block: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: any,
-    h: number | null,
-    v8: string | null,
-  ) => void;
-}
-
 export function weberShops(lot: Lot) {
-  const { mesh, p, sides, block } = lot as any;
+  const { mesh, p, sides, block } = lot;
   const plan = [
     p(10.71, 0.68),
     p(0.68, 0.68),
@@ -141,7 +109,7 @@ export function weberShops(lot: Lot) {
   for (const [f, a, b] of [
     [shops, 7.86, 18.48],
     [west, 0, 8.11],
-  ]) {
+  ] as [Frontage, number, number][]) {
     f.box(
       a,
       b,
@@ -178,7 +146,7 @@ export function weberShops(lot: Lot) {
     0xf6ebdb,
   );
   rear.panel(5.98, 7.23, 0.1, 2.45, "door0", 0.045);
-  (block as any)(
+  block(
     10.71,
     11.18,
     13.08,
@@ -202,36 +170,7 @@ export function weberShops(lot: Lot) {
   dairySign(lot);
 }
 
-export interface OptionsParts {
-  mesh: FrontageMesh;
-  p: (u: number, v: number) => Point;
-  block: (
-    l: number,
-    t: number,
-    r: any,
-    b: any,
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: number | null | undefined,
-    roof: any,
-    solid?: boolean,
-    open?: number,
-  ) => any;
-  sides: (
-    ring: Point[],
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: any,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => any;
-  rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point];
-}
-
-export function popeyes({ mesh, p, block, sides, rect }: OptionsParts) {
+export function popeyes({ mesh, p, block, sides, rect }: Lot) {
   const orange = 0xd3571d;
   const face = block(
     0.06,
@@ -288,27 +227,7 @@ export function popeyes({ mesh, p, block, sides, rect }: OptionsParts) {
   block(4.19, 11.64, 6.12, 13.37, 3.97, 5.14, "vent", null, "metal");
 }
 
-export interface OptionsParts2 {
-  p: (a: number, b: number) => any;
-  mesh: FrontageMesh;
-  rect: (a: number, b: number, c: number, d: number) => any;
-  block: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: string | number,
-    h: number | null,
-    v8: string | null,
-    v9?: boolean,
-    v10?: number,
-  ) => any;
-  sides: (eaves: any, b: number, c: number, d: number) => void;
-}
-
-export function istanbul({ p, mesh, rect, block, sides }: OptionsParts2) {
+export function istanbul({ p, mesh, rect, block, sides }: Lot) {
   const [front, west, back, east] = block(
     0.42,
     0.23,

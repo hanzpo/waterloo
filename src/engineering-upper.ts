@@ -1,3 +1,4 @@
+import type { Auditorium } from "./engineering-upper-floor.ts";
 import type { World } from "./world.ts";
 import * as T from "three";
 import { Build, textures as t } from "./build.ts";
@@ -44,14 +45,14 @@ const black = 0x272528,
   steel = 0x474744;
 const carpet = 0.009;
 const pi = Math.PI;
-function rowCurve(h: any, row: number) {
+function rowCurve(h: (typeof upperHalls)[number], row: number) {
   const span = h.offset ? 7.047 : 7.447;
   return [0, ...samples(h.cx - span, h.cx + span, 20), h.w].map((x) => [
     x,
     rowZ(h, row, x),
   ]);
 }
-function tiers(b: Build, h: any, backLine: number[][]) {
+function tiers(b: Build, h: (typeof upperHalls)[number], backLine: number[][]) {
   const {
     cx,
     w,
@@ -97,8 +98,8 @@ function tiers(b: Build, h: any, backLine: number[][]) {
 // Miter the bends as one sweep. Shared rings keep the elbows smooth
 // without stacking the caps of seven independent cylinders per rail.
 const iron = new T.MeshStandardMaterial({ color: steel, roughness: 0.48 });
-function rail(b: Build, points: any, radius: number, caps: boolean) {
-  const path = points.map((p: any) => new T.Vector3(...p));
+function rail(b: Build, points: number[][], radius: number, caps: boolean) {
+  const path = points.map((p: number[]) => new T.Vector3(...p));
   const pos: [number, number, number][] = [],
     uv: number[][] = [],
     idx: number[] = [];
@@ -147,7 +148,7 @@ function rail(b: Build, points: any, radius: number, caps: boolean) {
   b.face(pos, iron, uv, idx);
 }
 
-function rear(b: Build, h: any) {
+function rear(b: Build, h: Auditorium) {
   // One cut line is shared by the back of the last tier, the angled
   // maple partitions and the four independent runs of stair treads.
   const breaks = new Set([0, h.w]);
@@ -165,8 +166,8 @@ function rear(b: Build, h: any) {
       y = sparse[i];
     xs.push(...samples(x, y, Math.ceil((y - x) / 0.834)).slice(1));
   }
-  const line = xs.map((x) => [x, rearZ(h, x)]);
-  tiers(b, h, line);
+  const line = xs.map((x) => [x, rearZ(h!, x)]);
+  tiers(b, h!, line);
   const [pierX, pierZ, pierW, pierD] = h.pier;
   if (h.reverse) b.box(pierX, 1.784, pierZ, pierW, 3.568, pierD, 0xb2aca1);
   const level = carpet + topLevel;
@@ -177,10 +178,8 @@ function rear(b: Build, h: any) {
     const mid = (x1 + x2) * 0.5;
     const a = line[i - 1],
       c = line[i];
-    const vestibule = h.back.find(
-      ([, l, r]: [any, number, number]) => mid > l && mid < r,
-    );
-    const opening = h.back.find(([x]: number[]) => Math.abs(mid - x) < 1.026);
+    const vestibule = h.back.find(([, l, r]) => mid > l && mid < r);
+    const opening = h.back.find(([x]) => Math.abs(mid - x) < 1.026);
     const d = [x1, opening ? roomDepth : returnZ(h, x1)],
       e = [x2, opening ? roomDepth : returnZ(h, x2)];
     let y = level;
@@ -244,7 +243,7 @@ function rear(b: Build, h: any) {
       for (const front of [true, false]) {
         const pt = (d: number, y: number) => {
           const x = start + d * dir;
-          const z = front ? rearZ(h, x) + 0.142 : returnZ(h, x) - 0.093;
+          const z = front ? rearZ(h!, x) + 0.142 : returnZ(h, x) - 0.093;
           return [x, y, z];
         };
         const a = pt(-0.127, 1.577),
@@ -275,7 +274,7 @@ function rear(b: Build, h: any) {
   }
   wallClock(b, h.cx + 0.437, 2.838, 15.202, pi);
 }
-function rows(b: Build, h: any) {
+function rows(b: Build, h: (typeof upperHalls)[number]) {
   for (const { row, y, a, b: end, seats, open, side } of h.banks) {
     const height = carpet + y;
     const z = (x: number) => rowZ(h, row, x) - (open ? 0.417 : 0);
@@ -299,7 +298,7 @@ function rows(b: Build, h: any) {
     for (const seat of seats) chair(b, seat.px, height, seat.pz, seat.yaw);
   }
 }
-function classroomCeiling(b: Build, h: any) {
+function classroomCeiling(b: Build, h: (typeof upperHalls)[number]) {
   ceiling(b, 0, 0, h.w, roomDepth, 3.642);
   const mid = h.w * 0.5;
   for (const z of [1.837, 4.876, 7.923, 10.966, 14.016])
@@ -318,7 +317,7 @@ function screen(b: Build, x: number, z: number, w: number) {
   b.box(x, 2.019, z + 0.081, w, 2.046, 0.019, 0xeeeae4);
   b.box(x, 0.947, z + 0.076, w + 0.131, 0.034, 0.052, 0x302f32);
 }
-function front(b: Build, h: any) {
+function front(b: Build, h: (typeof upperHalls)[number]) {
   const [l, r] = h.board,
     x = (l + r) * 0.5;
   const width = r - l - 0.486;
@@ -428,7 +427,7 @@ function taskSpace(b: Build) {
           leg(b, x, carpet, pos + sign * 0.438, pi / 2);
       }
     }
-    for (const { px, pz, yaw } of room.seats)
+    for (const { px, pz, yaw } of room.seats!)
       chair(b, px, carpet, pz, yaw, true);
     wallClock(b, 0.15, 2.741, z - 0.389, pi / 2);
   }

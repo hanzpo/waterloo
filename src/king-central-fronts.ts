@@ -1,3 +1,4 @@
+import type { LotRow } from "./king-lots.ts";
 import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import type { Object3D } from "three";
 import type { FrontageMesh } from "./king-student-mesh.ts";
@@ -49,13 +50,13 @@ const images = {
   n109:[27,24,1,1], n114:[28,24,1,1], n103:[26,27,1,1],
 };
 
-const sites: Record<
-  string,
-  (
-    | number
-    | ((g: FrontageMesh, t: any, road: GroundSheet, path: GroundSheet) => void)
-  )[][]
-> = {
+type Draw = (
+  main: FrontageMesh,
+  near: FrontageMesh,
+  road: GroundSheet,
+  path: GroundSheet,
+) => void;
+const sites: Record<string, LotRow<Draw>[]> = {
   "3_2": [
     [1453.6, 845.1, elginApartments],
     [1448.2, 855.4, dentistry],
@@ -95,25 +96,12 @@ export function kingCentralFronts(
   const main = batch(),
     north = batch(),
     south = batch();
-  const result = kingLots(
-    key,
-    data,
-    sites,
-    (
-      draw: (
-        main: FrontageMesh,
-        near: FrontageMesh,
-        road: any,
-        path: any,
-      ) => void,
-      ring: number[][],
-    ) => {
-      const first = edges.length;
-      const near = ring[0][1] < 917 ? north : south;
-      draw(main, near, road, path);
-      main.boundLot(first);
-    },
-  );
+  const result = kingLots(key, data, sites, (draw, ring) => {
+    const first = edges.length;
+    const near = ring[0][1] < 917 ? north : south;
+    draw(main, near, road, path);
+    main.boundLot(first);
+  });
   main.finish("King North at Central and Spring");
   for (const [batch, street] of [
     [north, "Central"],

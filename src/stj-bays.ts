@@ -12,7 +12,10 @@ const { point, angle } = college.frame;
 // Coordinates follow the back line of each painted row. Numbered spaces are
 // occupied. Leave both accessible spaces and the pedestrian clearways open.
 export function stjBays() {
-  const parking = [[] as any[], [] as any[]];
+  const parking = [
+    [] as [number, number, number, number, number, number, Matrix4][],
+    [],
+  ];
   let i = 0;
   function row(
     x1: number,

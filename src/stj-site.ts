@@ -11,11 +11,8 @@ const walks = new Set([
   -157.49, -150.79, -147.25, -146.48, -139.93,
 ]);
 const lots = new Set([-298, -191.37, -251.48, -274.24, -267.55]);
-export function stjPath(
-  type: string,
-  path: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-) {
-  const [x, z] = path[0] as any;
+export function stjPath(type: string, path: number[][]) {
+  const [x, z] = path[0];
   if (z < -4 || z > 166) return false;
   return (
     (type === "service" && drives.has(x)) ||

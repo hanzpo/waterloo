@@ -1,4 +1,3 @@
-import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 
 // Ask the GPU if any pixel of a slightly expanded building-sized box
@@ -8,10 +7,10 @@ import * as T from "three";
 export function trackOcclusion(
   renderer: T.WebGLRenderer,
   camera: T.PerspectiveCamera,
-  buildings: any,
+  buildings: T.Object3D[],
 ) {
   const gl = renderer.getContext();
-  if (!(gl as any).createQuery)
+  if (!(gl as WebGL2RenderingContext).createQuery)
     return (mobile: boolean, focus = camera.position) => {
       for (const root of buildings) root.userData.detail?.(focus, mobile);
     };
@@ -21,15 +20,19 @@ export function trackOcclusion(
     depthWrite: false,
     side: T.DoubleSide,
   });
-  const target = (gl as any).ANY_SAMPLES_PASSED_CONSERVATIVE;
+  const target = (gl as WebGL2RenderingContext).ANY_SAMPLES_PASSED_CONSERVATIVE;
   const view = new T.Frustum(),
     matrix = new T.Matrix4();
-  const records: any = [];
+  interface Record {
+    (frame: number, mobile: boolean, focus: T.Vector3): void;
+    reset(): void;
+  }
+  const records: Record[] = [];
   const lastPosition = new T.Vector3(),
     lastRotation = new T.Quaternion();
   let active = false,
     issued = 0;
-  function watch(root: SceneMesh) {
+  function watch(root: T.Object3D) {
     const i = records.length;
     const bounds = new T.Box3().setFromObject(root).expandByScalar(1.3);
     const at = new T.Vector3(),
@@ -49,22 +52,22 @@ export function trackOcclusion(
       next = i % 9,
       aspect: number,
       fov: number,
-      query: any;
+      query: WebGLQuery | null;
     probe.onBeforeRender = () => {
-      query ??= (gl as any).createQuery();
+      query ??= (gl as WebGL2RenderingContext).createQuery();
       if (!query) return;
       at.copy(camera.position);
       angle.copy(camera.quaternion);
       fov = camera.fov;
       aspect = camera.aspect;
-      (gl as any).beginQuery(target, query);
+      (gl as WebGL2RenderingContext).beginQuery(target, query);
     };
     probe.onAfterRender = () => {
       if (!query) return;
-      (gl as any).endQuery(target);
+      (gl as WebGL2RenderingContext).endQuery(target);
       pending = true;
     };
-    const update = (frame: number, mobile: boolean, focus: any) => {
+    const update = (frame: number, mobile: boolean, focus: T.Vector3) => {
       probe.visible = false;
       if (!root.visible) {
         misses = 0;
@@ -87,11 +90,17 @@ export function trackOcclusion(
       if (
         eligible &&
         pending &&
-        (gl as any).getQueryParameter(query, (gl as any).QUERY_RESULT_AVAILABLE)
+        (gl as WebGL2RenderingContext).getQueryParameter(
+          query!,
+          (gl as WebGL2RenderingContext).QUERY_RESULT_AVAILABLE,
+        )
       ) {
         misses =
           relevant &&
-          !(gl as any).getQueryParameter(query, (gl as any).QUERY_RESULT)
+          !(gl as WebGL2RenderingContext).getQueryParameter(
+            query!,
+            (gl as WebGL2RenderingContext).QUERY_RESULT,
+          )
             ? Math.min(2, misses + 1)
             : 0;
         pending = false;
@@ -140,3 +149,7 @@ export function trackOcclusion(
   sight.watch = watch;
   return sight;
 }
+export type Sight = Extract<
+  ReturnType<typeof trackOcclusion>,
+  { watch: unknown }
+>;

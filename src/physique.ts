@@ -19,7 +19,7 @@ const proportions = [
 function easeFit(amount: number) {
   return amount / Math.sqrt(1 + 9 * amount * amount);
 }
-export function fitBody(g: BufferGeometry, t: any) {
+export function fitBody(g: BufferGeometry, t: Record<string, number>) {
   const { position, _cloth } = g.attributes;
   const output = new Float32Array(position.count * 3);
   const [fit, upper, lower] = proportions[t.build];
@@ -153,14 +153,23 @@ export function fitBody(g: BufferGeometry, t: any) {
     output.set([x, y, z], i * 3);
   }
   const fitted = new BufferAttribute(output, 3);
-  if (_cloth) protectFolds(g.index!.array, position, fitted);
+  if (_cloth)
+    protectFolds(
+      g.index!.array as Uint16Array,
+      position as BufferAttribute,
+      fitted,
+    );
   g.setAttribute("position", fitted);
 }
 
 // A few narrow triangles span long folds, especially on the distant
 // jacket. Keep a positive area when projected onto the original face.
 // Distribute the smallest correction along each vertex's area gradient.
-function protectFolds(index: any, source: any, fitted: BufferAttribute) {
+function protectFolds(
+  index: Uint16Array,
+  source: BufferAttribute,
+  fitted: BufferAttribute,
+) {
   const point = new Vector3(),
     u = new Vector3(),
     v = new Vector3(),
@@ -176,7 +185,7 @@ function protectFolds(index: any, source: any, fitted: BufferAttribute) {
     [source.getX(i), source.getY(i), source.getZ(i)].join(",");
   // A second pass accounts for the shared edge between adjacent folds.
   for (let pass = 0; pass < 2; pass++) {
-    const moved = new Map<string, any>();
+    const moved = new Map<string, number>();
     for (let i = 0; i < index.length; i += 3) {
       edges(source, i);
       normal.crossVectors(u, v);

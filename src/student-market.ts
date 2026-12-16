@@ -804,8 +804,8 @@ export function marketplace(b: Build, walls: Walls) {
     [nestDeck, nestLevel],
     [studyDeck, studyLevel],
   ]) {
-    const points = (plate as any).map((p: any) =>
-      union.local(...(p as [any, any])),
+    const points = (plate as number[][]).map((p: number[]) =>
+      union.local(...(p as [number, number])),
     );
     b.floor(points, height as number, t.broadloom);
     b.floor(points, (height as number) - 0.351, t.path, [], true);
@@ -917,7 +917,13 @@ export function marketplace(b: Build, walls: Walls) {
     [secondDeck, [upperEye, stairOpening, ...meetingWells], balcony],
     [unionThird, [stairOpening], lounge],
   ]) {
-    b.floor(loop as any, (y as number) - 0.352, soffit, holes as any, true);
+    b.floor(
+      loop as number[][],
+      (y as number) - 0.352,
+      soffit,
+      holes as number[][][],
+      true,
+    );
   }
   for (const [height, width] of [
     [mainLevel, 1.081],

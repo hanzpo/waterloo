@@ -3,7 +3,7 @@ import { tileSize, wayID } from "./city-plan.ts";
 import { weberEnds, weberPoint } from "./weber-bridge.ts";
 
 const [west, east] = weberEnds;
-const cuts = new Map([
+const cuts = new Map<number, [end: number[], keep: number]>([
   [2144754135, [west[0], 7]],
   [3194785763, [west[1], 3]],
   [1641538575, [west[2], 9]],
@@ -30,7 +30,7 @@ export function weberTile(key: string, data: CityTile) {
     const join = [(x - ox) * 10, (z - oz) * 10];
     r.push(
       keep
-        ? [...row.slice(0, keep as any), ...join]
+        ? [...row.slice(0, keep), ...join]
         : [row[0], ...join, ...row.slice(3)],
     );
   }

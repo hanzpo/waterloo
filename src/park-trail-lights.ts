@@ -68,7 +68,7 @@ export function trailLights(
       | number[],
     twin: boolean,
   ) {
-    const y = parkGrade(x, z),
+    const y = parkGrade(x, z)!,
       c = Math.cos(a),
       s = Math.sin(a);
     function box(
@@ -88,7 +88,7 @@ export function trailLights(
       halfWidth: number,
       halfHeight: number,
       depth: number,
-      uv: (u: number, v: number, face: number) => any,
+      uv: (u: number, v: number, face: number) => [number, number],
     ) {
       b.face(
         corners.map(([r, h, face]) => {

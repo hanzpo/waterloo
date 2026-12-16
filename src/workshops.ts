@@ -51,7 +51,7 @@ export function workshops(b: Build) {
     [300.472, 6.193],
     [302.311, 6.642],
   ]) {
-    const y = eastGrade(x, z) + 0.048;
+    const y = eastGrade(x, z)! + 0.048;
     b.pole(x, y, z, 0.556, 0.019, 0x4e4337);
     b.pole(x, y + 0.011, z, 0.476, 0.016, 0x705f4b);
     for (let k = -2; k < 3; k++)
@@ -195,8 +195,8 @@ function shopApron(b: Build) {
     const [x, z] = kerb[i - 1],
       [u, v] = kerb[i];
     b.tube(
-      [x, eastGrade(x, z) + 0.055, z],
-      [u, eastGrade(u, v) + 0.055, v],
+      [x, eastGrade(x, z)! + 0.055, z],
+      [u, eastGrade(u, v)! + 0.055, v],
       0.095,
       0x96918a,
     );
@@ -211,7 +211,7 @@ function shopApron(b: Build) {
     [332.457, 81.282, 0.89],
     [332.374, 82.041, 0.336],
   ]) {
-    const y = eastGrade(x, z) + 0.021;
+    const y = eastGrade(x, z)! + 0.021;
     b.pole(x, y + 0.472, z, 0.144, 0.956, 0x2d3130);
     b.pole(x, y + 0.948 - cap / 2, z, 0.152, cap, 0xe5b22b);
     b.pole(x, y + 0.953, z, 0.161, 0.033, 0xc89e32);
@@ -225,7 +225,7 @@ function shopApron(b: Build) {
     [321.792, 64.126],
     [325.728, 67.737],
   ]) {
-    const y = eastGrade(x, z) + 0.031;
+    const y = eastGrade(x, z)! + 0.031;
     b.pole(x, y + 0.469, z, 0.119, 0.941, 0x929492);
     low.add([x, z], [x, z], 0.068, false);
   }
@@ -336,7 +336,7 @@ function paintClock(g: CanvasRenderingContext2D, w: number, h: number) {
   for (let i = 1; i <= 12; i++) {
     const angle = (i * PI) / 6;
     g.fillText(
-      i as any,
+      String(i),
       w * 0.35 * Math.sin(angle),
       -h * 0.35 * Math.cos(angle),
     );

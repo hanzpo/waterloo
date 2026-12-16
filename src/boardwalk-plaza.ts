@@ -1,5 +1,5 @@
+import type { PlazaKit } from "./boardwalk-plaza-water.ts";
 import type { Point, Detail, Edge } from "./types.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
 import * as T from "three";
 import { Build, texture, textures as t } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
@@ -81,15 +81,7 @@ const beds = [
   ],
 ];
 
-function landscape({
-  b,
-  m,
-  stop,
-}: {
-  b: Build;
-  m: FrontageMesh;
-  stop: (value0: any, value1: any, r: any, top: any) => void;
-}) {
+function landscape({ b, m, stop }: Pick<PlazaKit, "b" | "m" | "stop">) {
   const pad = circle(...(splash as [number, number]), 64);
   const fields = lawns.map((l) => circle(...(l as [number, number]), 48));
   const line = m.face(at(-39.76, -15.18), at(-35.3, -14.1));
@@ -184,24 +176,7 @@ function landscape({
   }
 }
 
-export interface Options {
-  b: Build;
-  m: FrontageMesh;
-  shade: FrontageMesh;
-  box: (
-    u: any,
-    v: any,
-    lo: any,
-    w: any,
-    hi: any,
-    d: any,
-    color: any,
-    a?: number,
-  ) => void;
-  stop: (value0: any, value1: any, r: any, top: any) => void;
-}
-
-function canopies({ b, m, shade, box, stop }: Options) {
+function canopies({ b, m, shade, box, stop }: PlazaKit) {
   for (let i = 0; i < 4; i++) {
     const double = i % 2;
     const span = i === 0 ? 0.951 : 0.758;
@@ -278,7 +253,7 @@ function canopies({ b, m, shade, box, stop }: Options) {
   }
 }
 
-function pavilions({ m }: { m: FrontageMesh }) {
+function pavilions({ m }: Pick<PlazaKit, "m">) {
   for (const s of [-1, 1]) {
     const a = Math.PI - s * 0.479;
     const front = radial(a, 17.33);
@@ -337,23 +312,7 @@ function pavilions({ m }: { m: FrontageMesh }) {
   }
 }
 
-export interface OptionsParts {
-  tube: (path: any, radius: any, tint: any, sides?: number) => void;
-  orb: (
-    u: any,
-    v: any,
-    y: any,
-    r: any,
-    height: any,
-    tint: any,
-    segments?: number,
-    tilt?: number,
-  ) => void;
-  pole: (u: any, v: any, lo: any, hi: any, diameter: any, color: any) => void;
-  stop: (value0: any, value1: any, r: any, top: any) => void;
-}
-
-function lamps({ tube, orb, pole, stop }: OptionsParts) {
+function lamps({ tube, orb, pole, stop }: PlazaKit) {
   for (const [u, v, a] of [
     [-49.74, -22.03, 0],
     [-34.2, -22.06, 0],

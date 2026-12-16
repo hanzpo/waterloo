@@ -3,9 +3,18 @@ import { phillipApron } from "./phillip-profile.ts";
 import { textures as t } from "./build.ts";
 import { zebra } from "./tutte-junction.ts";
 
+type Row = (
+  x: number,
+  z: number,
+  angle: number,
+  divisions: number[],
+  lo: number,
+  hi: number,
+) => void;
+
 export interface Paint {
-  across: (x: any, z: any, a: any, divisions: any, lo: any, hi: any) => void;
-  along: (x: any, z: any, a: any, divisions: any, lo: any, hi: any) => void;
+  across: Row;
+  along: Row;
 }
 
 export function terminalCourts(p: ReturnType<typeof ringPaving>, paint: Paint) {
@@ -16,29 +25,7 @@ export function terminalCourts(p: ReturnType<typeof ringPaving>, paint: Paint) {
 
 // EC2 fills the centre of a loop. North of it the stalls turn through
 // 45 degrees on either side of two short curved driveways.
-export interface Options {
-  along: (
-    a: number,
-    b: number,
-    c: number,
-    d: number[],
-    e: number,
-    f: number,
-  ) => void;
-  across: (
-    a: number,
-    b: number,
-    c: number,
-    d: number[],
-    e: number,
-    f: number,
-  ) => void;
-}
-
-function westCourt(
-  p: ReturnType<typeof ringPaving>,
-  { along, across }: Options,
-) {
+function westCourt(p: ReturnType<typeof ringPaving>, { along, across }: Paint) {
   const { slab, curb, line, decal, white } = p;
   const west = [325.427, -194.79],
     canopy = [329.09, -195.05],
@@ -109,7 +96,7 @@ function westCourt(
   slab([rail, ...n1, n2[0], ...n3.slice(7), ...n4, w1]);
   slab([n2[0], ...n2.slice(1), ...n3.slice(0, 8)]);
   curb(n1, 1);
-  curb([n1.at(-1), ...n2.slice(0, 9)], 1);
+  curb([n1.at(-1)!, ...n2.slice(0, 9)], 1);
   curb(n4, 1);
 
   // Kerbs follow the loading recess at the west service doors and
@@ -239,7 +226,7 @@ function westCourt(
     [393.289, -205.959],
     [392.114, -205.974],
   ];
-  const drain = [gutter[0], gutter.at(-1)];
+  const drain = [gutter[0], gutter.at(-1)!];
   slab([
     point,
     ...fingers.slice(0, 5),
@@ -439,15 +426,12 @@ function westCourt(
         0.03,
       );
   }
-  return { approach, walk, turn: n3[0], north: n2.at(-1) };
+  return { approach, walk, turn: n3[0], north: n2.at(-1)! };
 }
 
 // EC4 has an entrance on each long elevation. The eastern service bay
 // is offset and interrupts the double row opposite the end doors.
-function eastCourt(
-  p: ReturnType<typeof ringPaving>,
-  { along, across }: Options,
-) {
+function eastCourt(p: ReturnType<typeof ringPaving>, { along, across }: Paint) {
   const { slab, curb, line, decal } = p;
   const sw = [438.01, -196.184],
     k = [456.239, -198.011],
@@ -529,7 +513,7 @@ function eastCourt(
     [473.871, -205.482],
     [473.522, -205.878],
     [473.397, -209.348],
-    left.at(-1),
+    left.at(-1)!,
   ];
   const stop = [
     [534.592, -249.096],
@@ -576,14 +560,14 @@ function eastCourt(
       left[1],
       northWalk[2],
       ...northWalk.slice(3),
-      left.at(-1),
+      left.at(-1)!,
       ...left.slice(2, 4).reverse(),
     ],
     t.path,
     0.038,
   );
   slab(
-    [right[9], [473.372, -212.681], northWalk.at(-1), left.at(-1)],
+    [right[9], [473.372, -212.681], northWalk.at(-1)!, left.at(-1)!],
     t.path,
     0.035,
   );
@@ -595,7 +579,7 @@ function eastCourt(
     [534.287, -212.408],
     [541.597, -212.312],
   ];
-  slab([...lower, ...right.slice(1, 5)]);
+  slab([...lower, ...right.slice(1, 5)]!);
   const door = [
     [535.437, -236.28],
     [542.246, -236.157],
@@ -697,7 +681,7 @@ function eastCourt(
   curb(corner, -1);
   curb(yard, 1);
   curb([island[6], ...island.slice(7), ...island.slice(0, 7)], -1);
-  curb([...left.slice(1), ...right.slice(5, 10).reverse()], -1);
+  curb([...left.slice(1), ...right.slice(5, 10).reverse()]!, -1);
   curb([right[0], right[1], right[2]], -1);
   // Measured stall ends. A herringbone of diagonal paint separates
   // the accessible spaces at the north lobby and side path.
@@ -837,7 +821,7 @@ function centralDrive(
     [447.866, -268.341],
     [451.819, -268.625],
     [483.067, -268.282],
-    n1.at(-1),
+    n1.at(-1)!,
   ];
   // Western lawn inside the curve. The original map continued the
   // road across the transfer aisle. The new curb returns above it.
@@ -904,11 +888,11 @@ function centralDrive(
     corner[0],
     ...corner.slice(1, 4),
     swing,
-    n2.at(-1),
+    n2.at(-1)!,
   ];
   slab([
     median[2],
-    road.at(-1),
+    road.at(-1)!,
     ...outlets.slice(0, 5),
     outlets[7],
     ...outlets.slice(8),
@@ -916,7 +900,7 @@ function centralDrive(
     apex,
     ...median.slice(3).reverse(),
   ]);
-  slab([outlets.at(-1), ...east.slice(0, 15), n2.at(-1), n2[0]]);
+  slab([outlets.at(-1)!, ...east.slice(0, 15), n2.at(-1)!, n2[0]]);
   phillipApron(p, east.slice(14), lower.toReversed());
   // The connector ends at the existing north lot. Its last strip
   // follows the edge of that slab as far as the EC5 loading entrance.
@@ -924,12 +908,12 @@ function centralDrive(
   curb([...edge.slice(1, 12), [429.526, -283.81, 0.048], approach[1]], -1);
   curb([north, turn, [415.273, -300.876], approach[0]], -1);
   curb(road, 1);
-  curb(median, 1);
+  curb(median!, 1);
   curb(outlets.slice(0, 5), 1);
   curb(outlets.slice(7), 1);
   curb(east.slice(10, 19), 1);
   curb(east.slice(19), 1);
-  curb(lower.slice(0, 5), 1);
+  curb(lower.slice(0, 5)!, 1);
   // This crossing is nearly perpendicular to the curve. Its stripes
   // and stop bar follow the actual tangents on the two curb lines.
   zebra(

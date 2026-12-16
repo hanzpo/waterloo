@@ -1,3 +1,4 @@
+import type { WeberMesh } from "./king-weber.ts";
 import type { Point } from "./types.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { lobby, slopes, kingWeberLevel, lots } from "./king-weber-grade.ts";
@@ -341,7 +342,7 @@ function entrance(main: FrontageMesh, detail: FrontageMesh) {
   }
 }
 
-export function columbiaPlace(main: any, detail: FrontageMesh) {
+export function columbiaPlace(main: WeberMesh, detail: FrontageMesh) {
   for (const [a, b, c, d, skin] of slopes)
     main.quad(
       a,
@@ -415,7 +416,7 @@ export function columbiaPlace(main: any, detail: FrontageMesh) {
   tower(main, detail);
 }
 
-export function bianca(main: any, detail: FrontageMesh) {
+export function bianca(main: WeberMesh, detail: FrontageMesh) {
   const front = [
     [1797.4, -470],
     [1805.6, -494.45],

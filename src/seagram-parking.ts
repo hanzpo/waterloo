@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { hPoint } from "./h-grade.ts";
 import { southGrade } from "./south-grade.ts";
 import { axlePlane } from "./parking-grade.ts";
@@ -11,7 +12,7 @@ const carPaint = [
   0, 0xe2e1db, 0x262729, 0x637186, 0xa6302c, 0xb7bdc2, 0x213445, 0x827e74,
 ];
 export function seagramBays() {
-  const sets = [[] as any[], [] as any[]];
+  const sets = [[] as number[][], []];
   function row(
     u: number,
     v: number,
@@ -116,7 +117,7 @@ export function seagramBays() {
 }
 
 export function fieldHouseBays() {
-  const sets = [[] as any[], [] as any[]];
+  const sets = [[] as number[][], []];
   for (const [u, v, a, m, paint] of [
     [888.122, 503.61, 0.222, 0, 2],
     [893.567, 502.47, 3.32, 0, 1],
@@ -141,7 +142,10 @@ export function fieldHouseBays() {
 // is concentrated near University, with much lighter use by the creek.
 // The central cross aisles, new residence and work trailers stay clear.
 export function campusLotBays() {
-  const rows = [[] as any[], [] as any[]];
+  const rows = [
+    [],
+    [] as [number, number, number, number, number, number, Matrix4][],
+  ];
   function bank(
     u: number,
     v: number,

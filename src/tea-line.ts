@@ -1,6 +1,4 @@
-import type { Player } from "./motion.ts";
-
-import type { Car } from "./types.ts";
+import type { Person, Lane, WalkerSlot } from "./types.ts";
 import { elora } from "./elora-floor.ts";
 import { delta } from "./motion.ts";
 
@@ -66,16 +64,19 @@ for (const next of [
   waiting.push(stops[i - 1] + f * (stops[i] - stops[i - 1]));
 }
 
-interface Lane {
-  h: number;
-  pace: number;
+// `y` is the floor under the customer.
+interface TeaLane extends Lane {
   distance: number;
-  done: boolean;
   target: number;
-  at: () => { x: number; z: number; speed: number; angle: number };
-  step: (dt: number) => void;
-  keep: (p: Car, x: number, z: number) => void;
-  y?: any;
+  done: boolean;
+  y?: number;
+}
+interface Customer {
+  slot: WalkerSlot;
+  lane: TeaLane;
+  screen: boolean;
+  time: number;
+  leaving?: boolean;
 }
 
 function customer(
@@ -83,7 +84,7 @@ function customer(
   pace: number,
   side: number,
   look: number,
-  openDoor: (a: { x: number; z: number; y: any }) => void,
+  openDoor: Options["openDoor"],
 ) {
   let i = 1,
     speed = 0,
@@ -118,7 +119,7 @@ function customer(
     pos.speed = speed;
   };
   sample(true, 0);
-  const lane: Lane = {
+  const lane: TeaLane = {
     h: 0,
     pace,
     get distance() {
@@ -145,7 +146,7 @@ function customer(
         called = true;
       }
     },
-    keep(p: Car, x: number, z: number) {
+    keep(p: { x: number; z: number }, x: number, z: number) {
       // Don't dodge through a planter, counter or door jamb. The pedestrian
       // controller still handles giving way, looking at a player and reacting.
       const limit = s > -1.2 && s < exit ? 0.114 : 0.539;
@@ -158,55 +159,17 @@ function customer(
 
 export interface Options {
   phone: boolean;
-  free: () => { n: Player; on: boolean; kind: null } | undefined;
-  start: (slot: any, kind: string, lane: any) => any;
-  release: (slot: {
-    n: Player;
-    on: boolean;
-    kind: null;
-    spot?: any;
-    route?: any;
-    side?: any;
-    state?: any;
-  }) => void;
-  openDoor: (n: any) => any;
+  free: () => WalkerSlot | undefined;
+  start: (slot: WalkerSlot, kind: string, lane: Lane) => void;
+  release: (slot: WalkerSlot) => void;
+  openDoor: (n: { x: number; y?: number; z: number }) => unknown;
 }
 
 export function teaLine({ phone, free, start, release, openDoor }: Options) {
   const capacity = phone ? 15 : 30;
-  const customers: {
-    slot: any;
-    lane: {
-      h: number;
-      pace: number;
-      distance: number;
-      done: boolean;
-      target: number;
-      at: () => { x: number; z: number; speed: number; angle: number };
-      step: (dt: any) => void;
-      keep: (p: any, x: any, z: any) => void;
-    };
-    screen: boolean;
-    time: number;
-  }[] = [];
+  const customers: Customer[] = [];
   let nextArrival = 0,
-    serving:
-      | {
-          slot: any;
-          lane: {
-            h: number;
-            pace: number;
-            distance: number;
-            done: boolean;
-            target: number;
-            at: () => { x: number; z: number; speed: number; angle: number };
-            step: (dt: any) => void;
-            keep: (p: any, x: any, z: any) => void;
-          };
-          screen: boolean;
-          time: number;
-        }
-      | undefined,
+    serving: Customer | undefined,
     seed = true;
   function arrive(distance: number) {
     const slot = free();
@@ -226,7 +189,7 @@ export function teaLine({ phone, free, start, release, openDoor }: Options) {
       time: 6.5 + Math.random() * 6,
     });
   }
-  return (dt: number, player: Car) => {
+  return (dt: number, player: Person) => {
     const distance = Math.hypot(player.x - focusX, player.z - focusZ);
     if (distance > 77 && !customers.length) {
       seed = true;
@@ -273,19 +236,19 @@ export function teaLine({ phone, free, start, release, openDoor }: Options) {
         lane,
         slot: { n },
       } = person;
-      (lane as any).y = n.y;
+      lane.y = n.y;
       if (
         person === serving &&
         lane.distance === order &&
-        n.free() &&
+        n.free!() &&
         !n.down
       ) {
         person.time -= dt;
-        if (person.time <= 0) (person as any).leaving = true;
+        if (person.time <= 0) person.leaving = true;
       }
       if (person === serving && lane.distance >= exit + 0.27)
         serving = undefined;
-      const queueing = !(person === serving || (person as any).leaving);
+      const queueing = !(person === serving || person.leaving);
       if (
         queueing &&
         !rank &&
@@ -294,7 +257,7 @@ export function teaLine({ phone, free, start, release, openDoor }: Options) {
         lane.distance >= -0.01
       )
         serving = person;
-      const target = (person as any).leaving
+      const target = person.leaving
         ? stops.at(-1)
         : person === serving
           ? order
@@ -303,8 +266,7 @@ export function teaLine({ phone, free, start, release, openDoor }: Options) {
             ];
       lane.target = Math.min(target!, ahead - 0.923);
       ahead = lane.distance;
-      n.phoneOut =
-        person.screen && person !== serving && !(person as any).leaving;
+      n.phoneOut = person.screen && person !== serving && !person.leaving;
     }
   };
 }

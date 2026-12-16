@@ -1,9 +1,10 @@
+import type { AddParcel, StreetMesh } from "./king-dupont-west.ts";
 import type { Point } from "./types.ts";
-import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage } from "./king-student-mesh.ts";
 import { bistro, towerSteps, westFronts } from "./king-dupont-west-grade.ts";
 
 function planter(
-  g: FrontageMesh,
+  g: StreetMesh,
   f: Frontage,
   x: number,
   d: number,
@@ -59,7 +60,7 @@ function planter(
 }
 
 function gable(
-  g: FrontageMesh,
+  g: StreetMesh,
   f: Frontage,
   x: number,
   w: number,
@@ -94,7 +95,7 @@ function gable(
 }
 
 function attic(
-  g: FrontageMesh,
+  g: StreetMesh,
   f: Frontage,
   x: number,
   h: number,
@@ -120,7 +121,7 @@ function attic(
 }
 
 function mansard(
-  g: FrontageMesh,
+  g: StreetMesh,
   f: Frontage,
   h: number | number[],
   width: number,
@@ -149,7 +150,7 @@ function cornice(f: Frontage, h: number) {
   f.box(0.014, w - 0.014, h - 0.176, h, 0, 0.272, "brown");
 }
 
-function postFront(g: FrontageMesh, f: Frontage, h: number) {
+function postFront(g: StreetMesh, f: Frontage, h: number) {
   const w = f.length,
     b = w - 4.15;
   for (const u of [0.57, b + 0.12]) planter(g, f, u, 0.708, 0.67, "juniper");
@@ -176,14 +177,14 @@ function postFront(g: FrontageMesh, f: Frontage, h: number) {
   attic(g, f, (b + w) / 2, 9.57, 4.22, true);
 }
 
-function postSide(g: FrontageMesh, f: Frontage, h: number) {
+function postSide(g: StreetMesh, f: Frontage, h: number) {
   f.bays(0, f.length, 0, 5.04, 3, 1, "postArch");
   f.bays(0, f.length, 5.04, h, 3, 1, "postSash");
   cornice(f, h);
   attic(g, f, f.length * 0.45, h, 3.97, true);
 }
 
-function postRear(g: any, f: Frontage, h: number) {
+function postRear(g: StreetMesh, f: Frontage, h: number) {
   const n = Math.max(2, Math.round(f.length / 3.6));
   f.bays(0, f.length, 0, 4.96, n, 1, "postArch");
   f.bays(0, f.length, 4.96, h, n, 1, "red");
@@ -192,7 +193,7 @@ function postRear(g: any, f: Frontage, h: number) {
 }
 
 function stair(
-  g: any,
+  g: StreetMesh,
   f: Frontage,
   x: number,
   run: { count: number; tread: number; landing: number },
@@ -260,7 +261,7 @@ function stair(
   }
 }
 
-function towerBase(g: any, f: Frontage, h: number | number[], side: boolean) {
+function towerBase(g: StreetMesh, f: Frontage, h: number, side?: boolean) {
   const run = side ? towerSteps.dupont : towerSteps.king;
   const w = f.length,
     x = w / 2,
@@ -277,7 +278,7 @@ function towerBase(g: any, f: Frontage, h: number | number[], side: boolean) {
 }
 
 function tower(
-  g: FrontageMesh,
+  g: StreetMesh,
   f: Frontage,
   h: number | number[],
   depth: number,
@@ -334,7 +335,7 @@ function curtain(
 }
 
 function frameBar(
-  g: FrontageMesh,
+  g: StreetMesh,
   f: Frontage,
   x: number,
   d: number,
@@ -363,7 +364,7 @@ function frameBar(
   }
 }
 
-function bistroSets(g: FrontageMesh) {
+function bistroSets(g: StreetMesh) {
   const base = 0.019,
     { chair, height } = bistro;
   for (const [i, [r, s]] of bistro.tables.entries()) {
@@ -476,7 +477,7 @@ function bistroSets(g: FrontageMesh) {
   }
 }
 
-function addition(g: FrontageMesh, f: Frontage, h: number) {
+function addition(g: StreetMesh, f: Frontage, h: number) {
   bistroSets(g);
   const w = f.length,
     p = f.point,
@@ -505,7 +506,7 @@ function addition(g: FrontageMesh, f: Frontage, h: number) {
   f.panel(2.318, 0.984, 2.564, 3.898, "seal", 0.846);
 }
 
-function link(g: any, f: Frontage, h: number) {
+function link(g: StreetMesh, f: Frontage, h: number) {
   f.bays(
     0,
     f.length,
@@ -519,7 +520,7 @@ function link(g: any, f: Frontage, h: number) {
     f.box(0.01, f.length - 0.01, y, y + 0.23, 0, 0.076, "iron");
 }
 
-function glassNorth(g: FrontageMesh, f: Frontage, h: number) {
+function glassNorth(g: StreetMesh, f: Frontage, h: number) {
   const n = 7,
     width = f.length / n;
   f.bays(0, f.length, 0, h, n, 3, "zinc");
@@ -545,23 +546,12 @@ function glassNorth(g: FrontageMesh, f: Frontage, h: number) {
 }
 
 export function postOffice(
-  add: (
-    way: number,
-    front: number,
-    back: number,
-    north: number,
-    south: number,
-    height: number,
-    skin: string,
-    faces?: any,
-    roof?: any,
-    bevel?: number,
-  ) => void,
+  add: AddParcel,
   plant: (
-    g: FrontageMesh,
-    x: any,
-    z: any,
-    y: any,
+    g: StreetMesh,
+    x: number,
+    z: number,
+    y: number,
     w: number,
     d: number,
     h: number,
@@ -578,13 +568,13 @@ export function postOffice(
     13.62,
     "zinc",
     { front: addition, north: glassNorth },
-    (g: FrontageMesh, f: Frontage, h: number | number[], width: number) => {
+    (g: StreetMesh, f: Frontage, h: number, width: number) => {
       f.deck(0, f.length, -width, 0, h, "roof");
       for (const x of [-24, -29.9, -38.1, -44.6])
         plant(g, x, 854.4, h, 2.18, 2.16, 1.14);
     },
   );
-  (add as any)(infill, -44.28, -50.43, 861.25, 868.37, 13.62, "zinc", {
+  add(infill, -44.28, -50.43, 861.25, 868.37, 13.62, "zinc", {
     front: link,
   });
   add(
@@ -596,7 +586,7 @@ export function postOffice(
     9.91,
     "zinc",
     { front: link },
-    (g: any, f: Frontage, h: number | number[], width: number) => {
+    (g: StreetMesh, f: Frontage, h: number, width: number) => {
       f.deck(0, f.length, -width, 0, h, "spandrel");
     },
   );
@@ -622,7 +612,7 @@ export function postOffice(
     { back: postSide },
     mansard,
   );
-  (add as any)(office, -28.26, -42.2, 873.43, 881.91, 5.67, "red", {
+  add(office, -28.26, -42.2, 873.43, 881.91, 5.67, "red", {
     south: postRear,
     back: postRear,
   });
@@ -647,8 +637,7 @@ export function postOffice(
     "red",
     {
       front: towerBase,
-      south: (g: any, f: Frontage, h: number | number[]) =>
-        towerBase(g, f, h, true),
+      south: (g, f, h) => towerBase(g, f, h, true),
     },
     tower,
   );

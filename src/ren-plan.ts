@@ -1,3 +1,4 @@
+import type { HallPlan } from "./plan.ts";
 // Public routes in local metres. Each floor uses the outline of its visible slab.
 // Inclines run low to high. A step count of zero marks a ramp.
 // prettier-ignore
@@ -60,7 +61,7 @@ export const plan = {
     [87.79,121.236,0,2.082,5.758,0],
     [120.685,87.745,1.5708,2.188,2.668,0],
     [112.197,84.282,0,2.059,2.668,1],
-  ] as [number, number, number, number, number, number, string?][],
+  ] as HallPlan["doors"],
   climbs: [
     [[51.639,1.3328,23.235],[47.543,1.645,23.235],4.359,0],
     [[42.838,1.645,25.724],[42.838,3.046,28.366],3.681,8],
@@ -111,7 +112,7 @@ export const plan = {
     [[39.4786,5.779,169.7657],[44.2446,5.958,176.191],6,0],
     [[44.2446,5.958,176.191],[47.8191,6.136,181.01],6,0],
     [[47.8191,6.136,181.01],[51.3936,6.393,185.8291],6,0],
-  ],
+  ] as HallPlan["climbs"],
   signs: [
     [35.22,3.727,24.711,3.234,1.294,0,"RENISON|UNIVERSITY COLLEGE","#e0dbce","#a09685"],
     [28.48,2.782,34.782,0.835,1.659,1.5708,"RENISON|UNIVERSITY|COLLEGE| |WELCOME|BIENVENUE","#39694f","#f6f4e8"],
@@ -154,5 +155,5 @@ export const plan = {
     [75.0976,6.4309,114.2773,2.75,0.787,0.39,"←  Great Hall    •    Chapel|The Link    •    Library|Founders  →","#e9e7dd","#295a45"],
     [49.3438,5.5744,102.2847,1.92,0.19,0.371,"RENISON UNIVERSITY COLLEGE","#225541","#f6f4e8"],
     [49.3438,5.0574,102.2847,1.92,0.787,0.371,"Chapel  ←|The Link  →","#e9e7dd","#295a45"],
-  ] as [number, number, number, number, number, number, string, string, string][],
+  ] as HallPlan["signs"],
 };

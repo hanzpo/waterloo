@@ -40,10 +40,8 @@ export function societyLevel(x: number, z: number) {
 }
 export const societySite = (name: string, p: number[][]) =>
   name === "Society 145" && p[0]?.[0] > 670;
-export const societyWalks = (
-  t: string,
-  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-) => t === "service" && p[0]?.[0] === 682.17 && p[0][1] === -446.97;
+export const societyWalks = (t: string, p: number[][]) =>
+  t === "service" && p[0]?.[0] === 682.17 && p[0][1] === -446.97;
 
 export const vergeBeds = [
   [-9.327, 1.463, 1.028, 2.763],
@@ -92,15 +90,15 @@ export const courtPiers = [
   98.602,
 ];
 export function societyWalls(walls: Walls) {
-  const under = (top: any) => floorWalls(walls.below(top), societyFrame);
+  const under = (top: number) => floorWalls(walls.below(top), societyFrame);
   const line = (a: number[], b: number[], top: number | number[][] = 66.63) =>
-    under(top).add([a[0], -a[1]], [b[0], -b[1]], 0.046);
+    under(top as number).add([a[0], -a[1]], [b[0], -b[1]], 0.046);
   for (const [run, top] of [
     [wingCorners, 66.63],
     [southWing, 75.58],
   ])
-    for (let i = 1; i < (run as any).length; i++)
-      line((run as any)[i - 1], (run as any)[i], top);
+    for (let i = 1; i < (run as number[][]).length; i++)
+      line((run as [number, number][])[i - 1], (run as number[][])[i], top);
   const [l, r, d] = cafeBoundary,
     w = societyDoors[0].width * 0.5;
   line([l, 0], [cafePortal - w, 0]);

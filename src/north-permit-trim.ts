@@ -79,7 +79,7 @@ function sign(
   x: number,
   z: number,
   a: number,
-  draw: (g: any, w: any, h: any) => void,
+  draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
 ) {
   const y = height(x, z) ?? 0,
     at = frame(x, z, a);

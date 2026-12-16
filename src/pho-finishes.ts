@@ -117,7 +117,7 @@ const triangles = `
 export function finishPho(
   o: SceneMesh,
   name: string,
-  finish: (m: any, detail: string) => void,
+  finish: (m: MeshStandardMaterial, detail: string) => void,
   textures: Record<string, MeshStandardMaterial>,
 ) {
   if (name === "Cherry sprays") {

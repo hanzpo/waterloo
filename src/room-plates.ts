@@ -1,14 +1,25 @@
+import type { Material } from "three";
 import type { Build } from "./build.ts";
 import { BufferGeometry, Float32BufferAttribute, FrontSide } from "three";
 
 // One texture and draw for all room numbers in a wing. Each openable door
 // uses the same coordinates for its hinges and its two transom plates.
+interface PlateDoor {
+  x: number;
+  y: number;
+  z: number;
+  angle: number;
+  room?: string | number;
+  plateOffset?: number;
+  plateHeight?: number;
+}
+
 export function roomPlates(
   b: Build,
   x: number,
   y: number,
   z: number,
-  doors: any[],
+  doors: PlateDoor[],
   width = 0.562,
   height = 0.208,
 ) {
@@ -66,7 +77,7 @@ export function roomPlates(
         g.fillStyle = "#ffcf22";
         g.fillRect(x + w * 0.042, y + h * 0.103, w * 0.072, h * 0.794);
         g.fillStyle = "#fffefa";
-        g.fillText(room, x + w * 0.546, y + h * 0.541, w * 0.795);
+        g.fillText(String(room), x + w * 0.546, y + h * 0.541, w * 0.795);
       });
     },
     cols * 128,
@@ -77,6 +88,6 @@ export function roomPlates(
   g.setIndex(faces);
   atlas.geometry.dispose();
   atlas.geometry = g;
-  (atlas.material as any).side = FrontSide;
+  (atlas.material as Material).side = FrontSide;
   atlas.userData.range = 74;
 }

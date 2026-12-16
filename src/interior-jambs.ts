@@ -123,24 +123,25 @@ export function handle(
 // Leave a real clear gap of width × height in the surrounding wall.
 // Doors providing passage use hingedLeaves and their own collision.
 export interface Opts {
-  width: number;
+  width?: number;
   hand?: number;
-  paint: number;
-  frame: number;
+  paint?: number;
+  frame?: number;
   inset?: number;
   kick?: boolean;
   height?: number;
   exit?: boolean;
   metal?: number;
   finish?: T.MeshStandardMaterial;
+  room?: string;
 }
 
 export function roomFront(
   b: Build,
-  x: any,
-  z: any,
-  angle: any,
-  opts: Opts = {} as any,
+  x: number,
+  z: number,
+  angle: number,
+  opts: Opts = {},
 ) {
   const {
     width = 1.013,
@@ -154,7 +155,7 @@ export function roomFront(
     exit = false,
     room,
     finish = t.painted,
-  } = opts as any;
+  } = opts;
   const left = Math.cos(angle),
     front = Math.sin(angle);
   const at = (u: number, d: number): [number, number] => [

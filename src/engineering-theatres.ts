@@ -1,3 +1,4 @@
+import type { Fan } from "./engineering-theatres-floor.ts";
 import type { World } from "./world.ts";
 import * as T from "three";
 import { Build, textures as t } from "./build.ts";
@@ -175,7 +176,7 @@ function tiers(b: Build, fan: (typeof fans)[number]) {
   }
 }
 
-function banks(b: Build, fan: any) {
+function banks(b: Build, fan: Fan) {
   for (const { a, b: end, radius, y, seats, openTable } of fan.banks) {
     const n = Math.max(4, Math.ceil((end - a) / 4));
     worktop(

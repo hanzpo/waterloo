@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { onPlan } from "./plan.ts";
@@ -19,14 +18,7 @@ import { layers } from "./dwe-walls.ts";
 export const dweLevels = outline.slice(0, 3).map(([level]) => level);
 const [low, main, high] = dweLevels;
 const stairs = climbs.map((args) =>
-  (flight as any)(
-    ...(args as [
-      number | number[],
-      number | number[],
-      number | number[],
-      number | number[],
-    ] as any),
-  ),
+  flight(...(args as [number[], number[], number, number])),
 );
 const seats = roomSeats("DWE", rooms, aisleSeats);
 const inRange = (x: number, z: number) =>
@@ -60,27 +52,21 @@ export const dweDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
   width,
 }));
 
-function passage(x: number, z: number, h: any) {
+function passage(x: number, z: number, h: number) {
   if (h >= -0.64 || z >= 235.243 || z < 218.09) return;
   const f = Math.max(0, z - 233.59) / 1.653;
   if (x < 191.81 + 0.485 * f || x > 195.71 + 0.282 * f) return;
   return -2.6 + 0.92 * Math.min(1, (z - 218.09) / 15.5);
 }
 
-export function dweLevel(x: number, z: number, h: number | Matrix4 = 0) {
+export function dweLevel(x: number, z: number, h: number = 0) {
   if (!inRange(x, z)) return;
   const below = passage(x, z, h);
   if (below !== undefined) return below;
-  const tread = stairHeight(stairs, landings, x, z, h as number, 0.85);
+  const tread = stairHeight(stairs, landings, x, z, h, 0.85);
   if (tread !== undefined) return tread;
   const i =
-    (h as number) < (low + main) / 2
-      ? 0
-      : (h as number) < (main + high) / 2
-        ? 1
-        : x < 292
-          ? 2
-          : 3;
+    h < (low + main) / 2 ? 0 : h < (main + high) / 2 ? 1 : x < 292 ? 2 : 3;
   const [level, boundary] = outline[i];
   if (onPlan(x, z, boundary)) return level;
 }

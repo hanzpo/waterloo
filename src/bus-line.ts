@@ -1,24 +1,60 @@
+import type { LineBus } from "./road-types.ts";
 import { ease } from "./scalar.ts";
 const cruise = 13.2,
   acceleration = 1.1,
   braking = 1.55;
 const mod = (x: number, n: number) => x - n * Math.floor(x / n);
 
+// One call of a route: the point on the line, the stop, and at a terminal
+// the new route number, its destination and the running time.
+type Call = [
+  index: number,
+  id: number,
+  route?: number,
+  destination?: string,
+  duration?: number,
+];
+
+interface Stop {
+  index: number;
+  id: number;
+  route: number;
+  destination: string;
+  name: string;
+  duration?: number;
+  hold: number;
+  // The path and the timetable fill in the rest.
+  sample: number;
+  arrival: number;
+  x: number;
+  z: number;
+  angle: number;
+}
+
+interface Knot {
+  x: number;
+  z: number;
+  here: Stop | null;
+  count: number;
+  t: number;
+  tx: number;
+  tz: number;
+}
+
+// Where a bus is at one moment of its timetable.
+export type BusPose = Pick<LineBus, "phase" | "delay"> & Partial<LineBus>;
+
+export interface BusRoute {
+  points: number[];
+  calls: Call[];
+  interval: number;
+  offset: number;
+}
+
 // Bake a centripetal Catmull-Rom path into short chords once. Every stop is
 // a knot so the stationary bus retains the exact door clearance at the kerb.
-function path(
-  points: number[],
-  stops: {
-    index: any;
-    id: any;
-    route: any;
-    destination: any;
-    name: any;
-    duration: any;
-    hold: number;
-  }[],
-) {
-  const knots: any[] = [];
+function path(points: number[], stops: Stop[]) {
+  const knots: Knot[] = [];
   let stop = 0;
   for (let i = 0; i < points.length; i += 2) {
     const x = points[i] / 100,
@@ -29,15 +65,16 @@ function path(
     const pieces = Math.ceil(Math.hypot(dx, dz) / 24);
     for (let j = 0; j < pieces; j++) {
       const here = !j && i === 2 * stops[stop]?.index ? stops[stop++] : null;
-      knots.push({ x: x + (dx * j) / pieces, z: z + (dz * j) / pieces, here });
+      knots.push({
+        x: x + (dx * j) / pieces,
+        z: z + (dz * j) / pieces,
+        here,
+      } as Knot);
     }
   }
   const n = knots.length;
   let size = 0;
-  const distance = (
-    a: { x: number; z: number; here: any },
-    b: { x: number; z: number; here: any },
-  ) => Math.hypot(a.x - b.x, a.z - b.z);
+  const distance = (a: Knot, b: Knot) => Math.hypot(a.x - b.x, a.z - b.z);
   function tangent(a: number, b: number, c: number, u: number, v: number) {
     return (b - a) / u - (c - a) / (u + v) + (c - b) / v;
   }
@@ -85,20 +122,15 @@ function path(
 }
 
 export function busLine(
-  {
-    points,
-    calls,
-    interval,
-    offset,
-  }: { points: number[]; calls: number[][]; interval: number; offset: number },
-  names: any[],
+  { points, calls, interval, offset }: BusRoute,
+  names: Record<string, string>,
 ) {
-  const stops: any = [];
-  let route!: number, destination!: number;
+  const stops: Stop[] = [];
+  let route!: number, destination!: string;
   for (const [index, id, number, to, duration] of calls) {
     if (number) {
       route = number;
-      destination = to;
+      destination = to!;
     }
     stops.push({
       index,
@@ -108,7 +140,7 @@ export function busLine(
       name: names[id],
       duration,
       hold: number ? 19 : 13,
-    });
+    } as Stop);
   }
   const { x, z, angle } = path(points, stops);
   const n = x.length;
@@ -162,13 +194,13 @@ export function busLine(
   }
   // The vehicle changes destination at rest. Match the running times
   // between terminals while preserving each door position at the kerb.
-  const legs = stops.filter((s: any) => s.duration);
+  const legs = stops.filter((s) => s.duration);
   let clock = 0;
   for (let i = 0; i < legs.length; i++) {
     const start = legs[i],
       end = legs[i + 1];
     const origin = time[start.sample];
-    const rate = ((end ? time[end.sample] : lap) - origin) / start.duration;
+    const rate = ((end ? time[end.sample] : lap) - origin) / start.duration!;
     for (let j = start.sample; j < (end?.sample ?? n); j++) {
       time[j] = clock + (time[j] - origin) / rate;
       speed[j] *= rate;
@@ -182,7 +214,7 @@ export function busLine(
         stop.angle = angle[j];
       }
     }
-    clock += start.duration;
+    clock += start.duration!;
   }
   lap = clock;
   const count = lap / interval;
@@ -198,7 +230,7 @@ export function busLine(
     return lo;
   }
 
-  function sample(car: any, clock: number) {
+  function sample(car: BusPose, clock: number) {
     const t = mod(clock - car.phase - car.delay, lap);
     const i = at(t),
       j = (i + 1) % n;

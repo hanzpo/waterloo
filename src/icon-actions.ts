@@ -1,3 +1,5 @@
+import type { Place } from "./types.ts";
+import type { World } from "./world.ts";
 import type { Player } from "./motion.ts";
 import { iconTowers } from "./places.ts";
 import { lobbyAt, galleryHeight } from "./icon-floor.ts";
@@ -13,11 +15,11 @@ export interface Options {
   p: Player;
   open: (title?: string) => void;
   close: () => void;
-  button: (label: string, fn: any, gold?: boolean) => void;
-  enter: (place: any, counter?: any) => void;
-  lobbies: Record<string, any>;
-  study: (id: any) => Promise<void>;
-  offer: (name: any, fn: any) => void;
+  button: (label: string, fn: () => void, gold?: boolean) => void;
+  enter: (place: Place, counter?: number) => void;
+  lobbies: World["icon"];
+  study: (id: string) => Promise<void>;
+  offer: (name: string, fn: () => unknown) => void;
 }
 
 export function iconActions({
@@ -59,18 +61,18 @@ export function iconActions({
     const lobby = lobbyAt(p.x, p.z, p.y);
     if (!lobby && !amenitiesAt(p.x, p.z, p.y)) return;
     const active = lobby ? lobbies[lobby.tower] : lobbies.amenities;
-    let nearest: any,
+    let nearest: (typeof active.actions)[number] | undefined,
       best = Infinity;
     for (const point of active.actions) {
       if (Math.abs((point.y ?? 0) - p.y) > 0.61) continue;
       const d = Math.hypot(p.x - point.x, p.z - point.z);
-      if (d < point.reach && d < best) {
+      if (d < point.reach! && d < best) {
         nearest = point;
         best = d;
       }
     }
     if (p.speed <= 2.8) {
-      let seat: any;
+      let seat: (typeof active.seats)[number] | undefined;
       best = Math.min(best, 0.87);
       for (const chair of active.seats) {
         if (Math.abs(chair.approach[2] - p.y) > 0.24) continue;

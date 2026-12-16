@@ -18,7 +18,7 @@ export function loadTexture(url: string) {
       return response.blob();
     })
     .then((blob) =>
-      createImageBitmap(blob as any, {
+      createImageBitmap(blob, {
         imageOrientation: texture.flipY ? "flipY" : "from-image",
         premultiplyAlpha: texture.premultiplyAlpha ? "premultiply" : "none",
         colorSpaceConversion: "none",

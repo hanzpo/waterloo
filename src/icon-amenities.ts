@@ -1,5 +1,13 @@
+import type { IconSeat } from "./icon-interior.ts";
+import type {
+  BufferGeometry,
+  Color,
+  Material,
+  MeshStandardMaterial,
+} from "three";
+import type { Action } from "./types.ts";
+import type { McSeat } from "./mc-room.ts";
 import type { Walls } from "./motion.ts";
-import type { Color, Material, MeshStandardMaterial } from "three";
 import type { Frame } from "./plan.ts";
 import { CylinderGeometry, SphereGeometry, Vector3 } from "three";
 import { Build, textures as t } from "./build.ts";
@@ -25,7 +33,7 @@ const high = 6.55,
 const spindle = new CylinderGeometry(0.5, 0.5, 1, 7);
 const ball = new SphereGeometry(0.5, 9, 6);
 
-class Deck extends Build {
+export class Deck extends Build {
   declare rails: {
     add: (
       a: number[],
@@ -70,12 +78,12 @@ class Deck extends Build {
   tile = Interior.prototype.tile;
   downlight = Interior.prototype.downlight;
   partition = Interior.prototype.partition;
-  seats = [];
-  actions = [];
+  seats: IconSeat[] = [];
+  actions: Action[] = [];
   constructor(walls: Walls, frame: Frame) {
     super(Infinity);
     this.datum = 0.008;
-    this.walls = floorWalls(walls.between(23.18, 26.646), frame) as any;
+    this.walls = floorWalls(walls.between(23.18, 26.646), frame) as Walls;
     this.rails = floorWalls(walls.between(23.18, 30.05), frame);
     this.above = floorWalls(walls.between(26.646, 30.05), frame);
   }
@@ -83,7 +91,7 @@ class Deck extends Build {
     this.walls.rect(x, z, w, d, high);
   }
   shape(
-    g: any,
+    g: BufferGeometry,
     x: number,
     y: number,
     z: number,
@@ -100,7 +108,7 @@ class Deck extends Build {
     if (
       g.type === "CylinderGeometry" &&
       w < 0.2 &&
-      g.parameters.radialSegments === 12
+      (g as CylinderGeometry).parameters.radialSegments === 12
     )
       g = spindle;
     super.shape(g, x, y, z, w, h, d, color, ry, rx, rz, mat);
@@ -264,15 +272,15 @@ export function installAmenities(build: Build) {
   };
   for (const mesh of group.children) mesh.castShadow = false;
   build.group.add(group);
-  for (const p of [...b.seats, ...b.actions]) {
-    [(p as any).x, (p as any).z] = frame.point((p as any).x, (p as any).z);
-    (p as any).y = amenityLevel + ((p as any).y ?? 0);
-    if (!(p as any).approach) continue;
-    (p as any).angle += frame.angle;
-    (p as any).id = "ICON/8/" + (p as any).id.slice(5);
-    (p as any).approach = [
-      ...frame.point(...((p as any).approach as [any])),
-      amenityLevel + (p as any).approach[2],
+  for (const p of [...b.seats, ...b.actions] as (Action & Partial<McSeat>)[]) {
+    [p.x, p.z] = frame.point(p.x, p.z);
+    p.y = amenityLevel + (p.y ?? 0);
+    if (!p.approach) continue;
+    p.angle! += frame.angle;
+    p.id = "ICON/8/" + p.id!.slice(5);
+    p.approach = [
+      ...frame.point(...(p.approach as [number, number])),
+      amenityLevel + p.approach[2],
     ];
   }
   return { group, actions: b.actions, seats: b.seats };

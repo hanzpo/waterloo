@@ -1,3 +1,4 @@
+import type { CampusSitting, SeatTarget } from "./types.ts";
 import type { Player } from "./motion.ts";
 import { kingDupontWestSeatNear } from "./king-dupont-west-grade.ts";
 import { kingWilliamSeatNear } from "./king-william-fronts-seats.ts";
@@ -178,7 +179,10 @@ export function seatNear(p: Player) {
 
 // Rotate in the aisle first, then lower the hips onto the cushion. Reverse
 // from the current phase on a second press, even partway through sitting.
-export function takeSeat(p: Player, target = seatNear(p)) {
+export function takeSeat(
+  p: Player,
+  target: SeatTarget | undefined = seatNear(p),
+) {
   if (!target) return;
   p.seated = {
     kind: "campus",
@@ -211,11 +215,11 @@ export function advanceSeat(
     y: number;
     run?: number | boolean;
     crouch?: number | boolean;
-    brake?: any;
+    brake?: number | boolean;
     up?: number | boolean;
   },
 ) {
-  const seat = p.seated;
+  const seat = p.seated as CampusSitting;
   if (seat.t === 1 && Math.hypot(input.x, input.y) > 0.34) leaveSeat(p);
   const { target, origin, leaving } = seat;
   const phase = (seat.t = Math.min(

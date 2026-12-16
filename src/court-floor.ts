@@ -122,7 +122,7 @@ export function courtSurface(x: number, z: number) {
     const fromBottom = x < s.foot;
     const d = fromBottom ? s.foot - x : x - s.end;
     const level = fromBottom ? s.low : s.high;
-    return level + ((eastGrade(x, z) - level) * d) / 0.36;
+    return level + ((eastGrade(x, z)! - level) * d) / 0.36;
   }
   if (x < 479 || x > 579.77 || z < 78 || z > 111) return;
   if (
@@ -141,7 +141,8 @@ export function courtSurface(x: number, z: number) {
   // for a single stride. The south service walk climbs to the bike rail.
   const apron = (l: number, r: number, a: number, b: number, h: number) => {
     const d = Math.hypot(Math.max(l - x, 0, x - r), Math.max(a - z, 0, z - b));
-    if (d < 0.464) return d === 0 ? h : h + ((eastGrade(x, z) - h) * d) / 0.464;
+    if (d < 0.464)
+      return d === 0 ? h : h + ((eastGrade(x, z)! - h) * d) / 0.464;
   };
   if (x <= 559.99) {
     if (x <= 488.538 && z >= S && x >= 480.142 && z <= 109.468) return L;
@@ -323,7 +324,7 @@ export function courtWalls(walls: Walls) {
     a: number,
     b: number,
     angle: number,
-    point: (cursor: number) => any,
+    point: (cursor: number) => number[],
   ) {
     let cursor = a;
     for (const d of courtDoors.filter((d) => d.angle === angle)) {

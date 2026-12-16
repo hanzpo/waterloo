@@ -8,11 +8,11 @@ function lamp(b: Build, x: number, z: number, h: number) {
   const y = eastGrade(x, z);
   const tall = h > 8;
   const end = tall ? 2.932 : 2.245;
-  b.pole(x, y + 0.16, z, 0.257, 0.371, 0x8f8b7f);
-  b.pole(x, y + h * 0.482, z, 0.151, h * 0.992, steel);
+  b.pole(x, y! + 0.16, z, 0.257, 0.371, 0x8f8b7f);
+  b.pole(x, y! + h * 0.482, z, 0.151, h * 0.992, steel);
   const tip = (d: number, v: number): [number, number, number] => [
     x - d,
-    y + h - v,
+    y! + h - v,
     z + 0.035 * d,
   ];
   b.tube(tip(0, 0.821), tip(0.859, 0.211), 0.072, steel);
@@ -20,7 +20,7 @@ function lamp(b: Build, x: number, z: number, h: number) {
   b.tube(tip(0, 0.284), tip(1.114, 0.184), 0.055, steel);
   b.box(
     x - end,
-    y + h - 0.018,
+    y! + h - 0.018,
     z + 0.035 * end,
     0.717,
     0.119,
@@ -30,7 +30,7 @@ function lamp(b: Build, x: number, z: number, h: number) {
   );
   b.box(
     x - end,
-    y + h - 0.092,
+    y! + h - 0.092,
     z + 0.035 * end,
     0.539,
     0.047,
@@ -38,7 +38,7 @@ function lamp(b: Build, x: number, z: number, h: number) {
     0xdfdfd5,
     0.035,
   );
-  b.walls.between(y - 0.17, y + h).add([x, z], [x, z], 0.135, false);
+  b.walls.between(y! - 0.17, y! + h).add([x, z], [x, z], 0.135, false);
 }
 
 function hydrant(b: Build, x: number, z: number, red = false) {
@@ -46,13 +46,13 @@ function hydrant(b: Build, x: number, z: number, red = false) {
   const body = red ? 0xc43b2d : 0xd99116;
   const cap = red ? 0xb62f29 : 0x2a678a;
   const nozzle = red ? 0x9b2821 : 0x397398;
-  b.pole(x, y + 0.358, z, 0.218, 0.768, body);
-  b.pole(x, y + 0.126, z, 0.309, 0.088, red ? 0x9f251f : 0xb27e24);
-  b.pole(x, y + 0.687, z, 0.312, 0.094, cap);
-  b.pole(x, y + 0.765, z, 0.268, 0.114, cap);
-  b.pole(x, y + 0.858, z, 0.081, 0.116, cap);
-  b.pole(x, y + 0.479, z, 0.165, 0.465, nozzle, 0, Math.PI / 2);
-  b.pole(x + 0.131, y + 0.479, z, 0.172, 0.221, nozzle, 0, 0, Math.PI / 2);
+  b.pole(x, y! + 0.358, z, 0.218, 0.768, body);
+  b.pole(x, y! + 0.126, z, 0.309, 0.088, red ? 0x9f251f : 0xb27e24);
+  b.pole(x, y! + 0.687, z, 0.312, 0.094, cap);
+  b.pole(x, y! + 0.765, z, 0.268, 0.114, cap);
+  b.pole(x, y! + 0.858, z, 0.081, 0.116, cap);
+  b.pole(x, y! + 0.479, z, 0.165, 0.465, nozzle, 0, Math.PI / 2);
+  b.pole(x + 0.131, y! + 0.479, z, 0.172, 0.221, nozzle, 0, 0, Math.PI / 2);
 }
 
 // Clear the road corners and group the saplings on the storefront side.
@@ -109,7 +109,7 @@ export const northLesterTrees=[
 
 export function lesterFittings(
   b: Build,
-  point: (k: number, z: any, offset?: number) => any,
+  point: (k: number, z: number, offset?: number) => [number, number],
 ) {
   for (const [x, z, h] of [
     [804.322, -372.619, 6.883],
@@ -126,16 +126,16 @@ export function lesterFittings(
   ])
     lamp(b, x, z, h);
   for (const z of [-343.143, -251.917, -101.867, -82.185, 53.157]) {
-    if (z !== -101.867) hydrant(b, ...(point(3, z, -1.281) as [any, any]));
+    if (z !== -101.867) hydrant(b, ...point(3, z, -1.281));
     // Paired regulatory panels mark each end of the no-parking zone.
     for (const sign of [-1, 1]) {
       const [x, v] = point(3, z + sign * 2.689, -0.744);
       const y = eastGrade(x, v);
-      b.box(x, y + 1.19, v, 0.052, 2.455, 0.055, 0x858c8a);
+      b.box(x, y! + 1.19, v, 0.052, 2.455, 0.055, 0x858c8a);
       // Paint the two stacked curb signs on a single metal face.
       b.panel(
         x + 0.04,
-        y + 2.107,
+        y! + 2.107,
         v,
         0.374,
         0.772,
@@ -187,7 +187,7 @@ export function lesterFittings(
   ]) {
     hydrant(b, x, z, true);
     const y = eastGrade(x, z);
-    b.walls.between(y - 0.06, y + 0.86).add([x, z], [x, z], 0.16, false);
+    b.walls.between(y! - 0.06, y! + 0.86).add([x, z], [x, z], 0.16, false);
   }
   hydrant(b, 797.715, -13.926);
   // Catch basins sit just inside the lip of the concrete gutter.
@@ -210,14 +210,14 @@ export function lesterFittings(
     const x = point(k, z, d * 0.368)[0];
     const y = eastGrade(x, z);
     const slope = Math.atan2(
-      eastGrade(x, z - 0.38) - eastGrade(x, z + 0.38),
+      eastGrade(x, z - 0.38)! - eastGrade(x, z + 0.38)!,
       0.76,
     );
-    b.box(x, y + 0.033, z, 0.452, 0.029, 0.621, 0x3a3c38, 0.035, slope);
+    b.box(x, y! + 0.033, z, 0.452, 0.029, 0.621, 0x3a3c38, 0.035, slope);
     for (const i of [-2, -1, 0, 1, 2])
       b.box(
         x + 0.003 * i,
-        y + 0.051 + 0.103 * i * Math.sin(-slope),
+        y! + 0.051 + 0.103 * i * Math.sin(-slope),
         z + 0.103 * i,
         0.44,
         0.012,

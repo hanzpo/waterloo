@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { lionsX, lionsRows } from "./lions-survey.ts";
 import * as campus from "./college-survey.ts";
@@ -65,18 +66,18 @@ function gridHeight(
   );
 }
 
-export function collegeGround(b: any, grass: MeshStandardMaterial) {
+export function collegeGround(b: Build, grass: MeshStandardMaterial) {
   drawGrid(b, grass, collegeX, collegeRows, collegeSite);
   drawGrid(b, grass, resurrectionX, resurrectionRows);
   drawGrid(b, grass, lionsX, lionsRows);
 }
 
 function drawGrid(
-  b: any,
+  b: Build,
   grass: MeshStandardMaterial,
   stations: number[],
   rows: number[][],
-  inside?: (x: any, z: any) => boolean,
+  inside?: (x: number, z: number) => boolean,
 ) {
   for (let j = 0; j + 1 < rows.length; j++) {
     const a = rows[j],

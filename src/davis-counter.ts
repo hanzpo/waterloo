@@ -1,3 +1,4 @@
+import type { Store } from "./types.ts";
 import type { Build } from "./build.ts";
 import * as T from "three";
 import { textures as t, canvas, PI } from "./build.ts";
@@ -10,7 +11,7 @@ export const barDetail = {
   z: -106.02,
   radius: 31,
   minY: 0,
-  install(scene: T.Group, fitUniform?: (cap: any) => void) {
+  install(scene: T.Group, fitUniform?: (cap: T.Object3D) => void) {
     const cap = scene.getObjectByName("CoffeeCap");
     if (cap) {
       cap.removeFromParent();
@@ -29,7 +30,7 @@ export const barDetail = {
 
 // The four suspended monitors in Waterloo's Food on Campus film are close
 // together, on one rail. All four menus share a single lazily printed image.
-function menus(store: any) {
+function menus(store: Store) {
   return (g: CanvasRenderingContext2D, w: number, h: number) => {
     const W = w / 4;
     g.fillStyle = "#181719";
@@ -127,7 +128,7 @@ function menus(store: any) {
 // DC 01, looking from the clock. Counter right is grid west (-X).
 // Counter heights include 46 mm for the hall floor. The stainless cups
 // are held in tilted wells BEHIND the screen, clear of the pickup shelf.
-export function davisCounter(b: Build, store: any) {
+export function davisCounter(b: Build, store: Store) {
   const metal = 0x403c3b,
     stone = 0xd6d6ec,
     cream = 0xeee9de,
@@ -277,7 +278,7 @@ export function davisCounter(b: Build, store: any) {
   ]) {
     const [geometry, material] = cupMaterials(canvas, true, h)!;
     b.shape(
-      geometry as any,
+      geometry as T.BufferGeometry,
       x,
       y,
       -105.837,
@@ -288,7 +289,7 @@ export function davisCounter(b: Build, store: any) {
       0,
       -0.583,
       0.646,
-      material as any,
+      material as T.Material,
     );
   }
   const guard = new T.PlaneGeometry();

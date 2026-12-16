@@ -31,11 +31,11 @@ export function wcriCasements(
     for (const [k, [bars, shades, transom, edge]] of panes.entries()) {
       g.save();
       g.translate((k % 4) * 128, Math.floor(k / 4) * 128);
-      g.fillStyle = edge as any;
+      g.fillStyle = edge as string | CanvasGradient | CanvasPattern;
       g.fillRect(0, 0, 128, 128);
       const patio = k > 3 && k < 8;
       let last = 6;
-      for (const [index, stop] of [...(bars as any), 122].entries()) {
+      for (const [index, stop] of [...(bars as number[]), 122].entries()) {
         const x = last,
           d = stop - last;
         const field = g.createLinearGradient(x, 6, x + 9, 123);
@@ -45,7 +45,7 @@ export function wcriCasements(
         field.addColorStop(1, "#363834");
         g.fillStyle = field;
         g.fillRect(x, 6, d, 116);
-        const length = (shades as any)[index];
+        const length = (shades as number[])[index];
         if (k === 8 || (k === 9 && index === 0)) {
           // Lounge windows have narrow vanes drawn towards either jamb.
           const extent = k === 9 ? d : [d - 2, 0, 11][index];
@@ -90,10 +90,10 @@ export function wcriCasements(
         }
         last = stop;
       }
-      for (const x of bars as any) {
+      for (const x of bars as number[]) {
         g.fillStyle = "#252727";
         g.fillRect(x - 3, 4, 5.5, 119);
-        g.fillStyle = edge as any;
+        g.fillStyle = edge as string | CanvasGradient | CanvasPattern;
         g.fillRect(x - 1.7, 5, 3.8, 117);
         if (patio) {
           g.fillStyle = "#a5a098";
@@ -102,8 +102,8 @@ export function wcriCasements(
       }
       if (transom) {
         g.fillStyle = "#3d4445";
-        g.fillRect(4, transom as any, 120, 7);
-        g.fillStyle = edge as any;
+        g.fillRect(4, transom as number, 120, 7);
+        g.fillStyle = edge as string | CanvasGradient | CanvasPattern;
         g.fillRect(5, (transom as number) + 1, 118, 4);
       }
       g.fillStyle = "#181c1b";

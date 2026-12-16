@@ -225,7 +225,7 @@ export function couttsGround(
     couttsCut[2],
     ...lawns[0].slice(0, 5).reverse(),
   ];
-  apron.draw(b, plaza, tx.path, [
+  apron.draw(b, plaza! as number[][], tx.path, [
     shell,
     ...lawns.slice(1),
     strip(...(south as [number, number, number, number])),

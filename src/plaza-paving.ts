@@ -9,7 +9,7 @@ import { alleyCut, sections, plazaStair } from "./plaza-grade.ts";
 
 export function plazaFace(
   b: Build,
-  p: [number, number, number][] | number[][],
+  p: number[][],
   h: number,
   m: MeshStandardMaterial,
 ) {
@@ -31,7 +31,7 @@ export function plazaFace(
 
 export function plazaSlab(
   b: Build,
-  ring: [number[], number[], number[], number[]] | [number, number][],
+  ring: number[][],
   h: number,
   m: MeshStandardMaterial,
 ) {
@@ -58,9 +58,9 @@ export function plazaSlab(
     c: [number, number, number],
     d: [number, number, number],
   ) {
-    let p = [a, c, d];
+    let p: number[][] = [a, c, d];
     for (const edge of edges) {
-      [p as any] = halves(p, edge);
+      [p] = halves(p, edge);
       if (p.length < 3) return;
     }
     plazaFace(b, p, h, m);

@@ -192,7 +192,7 @@ export function pacer({
   rescale,
   relevel,
 }: {
-  rescale: () => any;
+  rescale: () => void;
   relevel: () => void;
 }) {
   const gaps: number[] = [],

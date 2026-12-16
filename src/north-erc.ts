@@ -20,15 +20,7 @@ const services = new Set([
   "90.92,-318.36",
   "106.87,-316.57",
 ]);
-export function permitsPath(
-  type: string,
-  p:
-    | number[][]
-    | string
-    | (number[] | undefined)[]
-    | (string | number[] | undefined)[],
-  i: number,
-) {
+export function permitsPath(type: string, p: number[][], i: number) {
   const [x, z] = p[0] as number[];
   if (type === "unclassified")
     return x === 24.11 && z === -373.84 && p[1]![0] === 39.69 && i <= 23;
@@ -198,8 +190,7 @@ function road(p: ReturnType<typeof ringPaving>) {
 }
 
 function promenade(p: ReturnType<typeof ringPaving>) {
-  const walk = (pts: (number[] | undefined)[] | number[][]) =>
-    p.slab(pts, t.court, 0.031);
+  const walk = (pts: number[][]) => p.slab(pts!, t.court, 0.031);
   const a = [
     [68.241702, -367.017812],
     [70.572, -367.423],
@@ -214,13 +205,13 @@ function promenade(p: ReturnType<typeof ringPaving>) {
   ];
   p.band(a, b, t.court, 0.031);
   walk([
-    a.at(-1),
+    a.at(-1)!,
     ...sw.slice(3, 10),
     sw[10],
     sw[11],
     [83.54, -366.933],
     [79.606, -366.958],
-    b.at(-1),
+    b.at(-1)!,
   ]);
   walk([
     s1[1],
@@ -268,7 +259,11 @@ function promenade(p: ReturnType<typeof ringPaving>) {
   ]);
   walk([n1[7], n1[8], [118.716, -384.568], [116.134, -384.583]]);
 }
-export function permitApproach(b: Build, p: any, data: Campus) {
+export function permitApproach(
+  b: Build,
+  p: ReturnType<typeof ringPaving>,
+  data: Campus,
+) {
   const q = northernTrim(b, p, true);
   road(p);
   promenade(p);

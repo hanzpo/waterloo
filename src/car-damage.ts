@@ -1,3 +1,4 @@
+import type { Knock } from "./types.ts";
 import { clamp, ease } from "./scalar.ts";
 
 // What crashes have done to a car, as a short list of dents in its own frame:
@@ -9,7 +10,7 @@ import { clamp, ease } from "./scalar.ts";
 const dentLimit = 8;
 const deepest = 60;
 
-export function validDents(list: number) {
+export function validDents(list: unknown): list is number[] {
   return (
     Array.isArray(list) &&
     list.length > 0 &&
@@ -58,7 +59,7 @@ export function dentsOf(list: number[] = []) {
 
 // Adds a knock to a list and returns the new list, or the same one if the
 // knock was too soft to leave a mark.
-export function dent(list: number[] = [], knock: any) {
+export function dent(list: number[] = [], knock: Knock) {
   const size = Math.hypot(knock.nx, knock.nz);
   if (size < 0.5) return list;
   const force = knock.speed + Math.min(knock.along * 0.12, 1.6);
@@ -146,7 +147,7 @@ export function crumple(
   x: number,
   y: number,
   z: number,
-  out: any[],
+  out: number[],
   seed = 0,
 ) {
   let X = x,

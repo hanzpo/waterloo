@@ -116,51 +116,24 @@ const avenue = [
   [0, 1],
 ];
 
+type Junction = [
+  offset: number,
+  period: number,
+  phase: (t: number) => number,
+  aspects: number[][],
+  first?: number[] | null,
+  second?: number[] | null,
+];
+
 // Cycle offset and length, phase at each second, aspects in that phase and
 // the two pedestrian clearances.
-const junctions: any = {
-  columbiaHagey: [0, 110, hagey, region, [33.8, 57.8], [86, 100]] as [
-    number,
-    number,
-    (t: number) => number,
-    number[][],
-    number[],
-    number[],
-  ],
-  columbiaPhillip: [84, 100, phillip, region, [37, 50], [81, 94]] as [
-    number,
-    number,
-    (t: number) => number,
-    number[][],
-    number[],
-    number[],
-  ],
-  westmountLongfellow: [0, 95, longfellow, region, null, [73, 92]] as [
-    number,
-    number,
-    (t: number) => number,
-    number[][],
-    null,
-    number[],
-  ],
-  universitySeagram: [0, 80, university, avenue] as [
-    number,
-    number,
-    (t: number) => number,
-    number[][],
-  ],
-  universityPhillip: [17, 80, university, avenue] as [
-    number,
-    number,
-    (t: number) => number,
-    number[][],
-  ],
-  universityLester: [35, 80, university, avenue] as [
-    number,
-    number,
-    (t: number) => number,
-    number[][],
-  ],
+const junctions: Record<string, Junction> = {
+  columbiaHagey: [0, 110, hagey, region, [33.8, 57.8], [86, 100]],
+  columbiaPhillip: [84, 100, phillip, region, [37, 50], [81, 94]],
+  westmountLongfellow: [0, 95, longfellow, region, null, [73, 92]],
+  universitySeagram: [0, 80, university, avenue],
+  universityPhillip: [17, 80, university, avenue],
+  universityLester: [35, 80, university, avenue],
 };
 
 // Junction, column, stop line, inward normal and distance to clear.
@@ -189,17 +162,7 @@ export const campusBars: [
   ["universityLester", 0, 809, 182, 0.93, -0.36, 42],
 ];
 
-function into(
-  junction: [
-    number,
-    number,
-    (t: number) => number,
-    number[][],
-    (number[] | null | undefined)?,
-    (number[] | undefined)?,
-  ],
-  clock: number,
-) {
+function into(junction: Junction, clock: number) {
   const [offset, period] = junction;
   const time = clock + offset;
   return time - period * Math.floor(time / period);
@@ -217,7 +180,7 @@ export function campusAspect(key: string, clock: number) {
 
 // Seconds left on one of the two pedestrian countdowns.
 export function campusCount(key: string, side: number, clock = junctionTime()) {
-  const span = junctions[key][4 + side];
+  const span = junctions[key][4 + side] as number[] | null | undefined;
   if (!span) return 0;
   const t = into(junctions[key], clock);
   return t >= span[0] && t < span[1] ? Math.ceil(span[1] - t) : 0;

@@ -1,14 +1,20 @@
-import type { Material } from "three";
 import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { halves } from "./paving.ts";
 
-const grids = new WeakMap<
-  Map<string, { m: Material; pos: number[]; uv: number[]; idx: number[] }>,
-  any
->();
+interface Panel {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  quads: number[][][];
+  index: number[];
+  seen: Panel | null;
+}
 
-function triangle(p: any, index: number[], i: number) {
+const grids = new WeakMap<Build["faces"], Map<number, Panel[]>>();
+
+function triangle(p: number[][], index: number[], i: number) {
   const a = p[index[i]],
     b = p[index[i + 1]],
     c = p[index[i + 2]];
@@ -38,16 +44,16 @@ function area(a: number[], b: number[], c: number[], axis: number) {
 // Subtract only the common surface. Where grades cross, retain both slopes
 // outside a quarter millimetre of the first face. UVs follow the cut vertices.
 function clip(
-  poly: any,
+  poly: number[][],
   {
     points,
     normal: n,
     axis,
-  }: { points: any[]; normal: number[]; axis: number },
+  }: { points: number[][]; normal: number[]; axis: number },
 ) {
   let inside = poly;
   const outside: number[][][] = [];
-  function split(distance: (p: any) => number) {
+  function split(distance: (p: number[]) => number) {
     const [a, b] = halves(inside, distance);
     if (a.length < 3) return false;
     inside = a;
@@ -77,11 +83,11 @@ function clip(
 function trim(
   b: Build,
   p: number[][],
-  uv: any,
+  uv: number[][],
   index: number[],
-  others: ({ points: any; normal: number[]; axis: number } | null)[],
+  others: ReturnType<typeof triangle>[],
 ) {
-  const parts: any[] = [];
+  const parts: [number[][], number][] = [];
   let changed = false;
   for (let i = 0; i < 6; i += 3) {
     const tri = triangle(p, index, i);
@@ -109,9 +115,9 @@ function trim(
         indices.push(0, j - 1, j);
     if (indices.length)
       b.face(
-        piece.map((q: any) => q.slice(0, 3)),
+        piece.map((q: number[]) => q.slice(0, 3)),
         t.stone,
-        piece.map((q: any[]) => [q[3], q[4]]),
+        piece.map((q: number[]) => [q[3], q[4]]),
         indices,
       );
   }
@@ -127,23 +133,15 @@ export function curbRun(b: Build, forward: boolean) {
     grids.set(b.faces, grid);
     b.beforeFinish.push(() => grids.delete(b.faces));
   }
-  let previous: {
-    left: number;
-    right: number;
-    top: number;
-    bottom: number;
-    quads: any;
-    index: number[];
-    seen: null;
-  };
+  let previous: Panel;
   return (faces: number[][][][]) => {
     let left = Infinity,
       right = -Infinity,
       top = Infinity,
       bottom = -Infinity;
-    const quads: number[] = [];
+    const quads: number[][][] = [];
     for (const [points] of faces) {
-      quads.push(points as any);
+      quads.push(points);
       for (const p of points) {
         left = Math.min(left, p[0]);
         right = Math.max(right, p[0]);
@@ -151,8 +149,16 @@ export function curbRun(b: Build, forward: boolean) {
         bottom = Math.max(bottom, p[2]);
       }
     }
-    const panel = { left, right, top, bottom, quads, index, seen: null };
-    let others: any;
+    const panel: Panel = {
+      left,
+      right,
+      top,
+      bottom,
+      quads,
+      index,
+      seen: null,
+    };
+    let others: ReturnType<typeof triangle>[] | undefined;
     for (let x = Math.floor(left / 5); x <= Math.floor(right / 5); x++)
       for (let z = Math.floor(top / 5); z <= Math.floor(bottom / 5); z++) {
         const key = 2048 * x + z;

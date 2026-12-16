@@ -21,12 +21,12 @@ export function campusMesh(group: Object3D, edges: Edge[]) {
     });
   }
   const mesh = frontageMesh(group, edges, { images, material });
-  const face = (a: number[] | Point, b: number[] | Point) =>
+  const face = (a: number[], b: number[]) =>
     mesh.face(point(...(a as [number])), point(...(b as [number])));
   const side = (x: number, z: number, u: number, v: number) =>
     face([x, z], [u, v]);
   const cap = (
-    ring: number[][] | Point[],
+    ring: number[][],
     h: number,
     skin: number | string,
     tint?: number,
@@ -127,10 +127,10 @@ export function campusMesh(group: Object3D, edges: Edge[]) {
       const [p, q, y] = corners[i],
         [s, t, dy] = corners[(i + 1) % 3];
       mesh.quad(
-        p as any,
-        s as any,
-        t as any,
-        q as any,
+        p as number[],
+        s as number[],
+        t as number[],
+        q as number[],
         [a[1] + (y as number), a[1] + (dy as number)],
         [b[1] + (dy as number), b[1] + (y as number)],
         skin,

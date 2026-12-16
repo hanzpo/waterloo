@@ -1,4 +1,4 @@
-import type { CityTile, Detail, GroundSheet, Edge, Point } from "./types.ts";
+import type { CityTile, Detail, GroundSheet, Edge } from "./types.ts";
 import type { Object3D } from "three";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
@@ -71,7 +71,7 @@ function glazing(f: Frontage, l: number, r: number, count: number) {
 
 function pillar(
   mesh: FrontageMesh,
-  center: number[] | Point,
+  center: number[],
   radius: number,
   low: number,
   high: number,
@@ -274,21 +274,7 @@ function wings(mesh: FrontageMesh, front: Frontage) {
 
 function roof(
   mesh: FrontageMesh,
-  ring:
-    | [
-        Point,
-        Point,
-        Point,
-        number[],
-        number[],
-        number[],
-        number[],
-        number[],
-        number[],
-        number[],
-        number[],
-      ]
-    | number[][],
+  ring: number[][],
   y: number,
   high: number,
   thickness: number,

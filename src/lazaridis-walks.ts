@@ -3,7 +3,7 @@ import { laz, lazDoors } from "./laurier.ts";
 import { coffeeAngle } from "./lazaridis-cafe.ts";
 
 export function lazaridisWalks(
-  doors: Set<any>,
+  doors: Set<number[]>,
 ): [
   { drink: boolean; counter: number; points: Point[] },
   { points: number[][] },

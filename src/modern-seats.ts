@@ -1,5 +1,8 @@
+import type { AisleSeat } from "./types.ts";
 import { theatreChairs, first, second, third } from "./modern-theatre-floor.ts";
-const modernSeats = theatreChairs.filter((k) => k.approach && k.usable);
+const modernSeats = theatreChairs.filter(
+  (k) => k.approach && k.usable,
+) as AisleSeat[];
 export const mlChairs: {
     x: number;
     z: number;
@@ -40,7 +43,7 @@ function sit(
   z: number,
   angle: number,
   style: string,
-  standing: number[],
+  standing: number[] | undefined,
 ) {
   const floor = room >= 300 ? third : room >= 200 ? second : first;
   const seat = {
@@ -54,7 +57,11 @@ function sit(
     style,
   };
   mlChairs.push(seat);
-  if (standing) modernSeats.push({ ...seat, approach: [...standing, floor] });
+  if (standing)
+    modernSeats.push({
+      ...seat,
+      approach: [...standing, floor],
+    });
 }
 function row(
   room: number,
@@ -149,7 +156,7 @@ for (const z of [266.151, 269.463]) {
 }
 export function modernSeatNear(x: number, z: number, y: number) {
   if (x < -57 || x > 3.86 || z < 214 || z > 274.011) return;
-  let seat: any,
+  let seat: AisleSeat | undefined,
     best = 0.526 ** 2;
   for (const s of modernSeats) {
     const [u, v, h] = s.approach;

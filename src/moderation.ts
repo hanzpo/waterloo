@@ -92,8 +92,8 @@ function flagged(text: string) {
   const stream: string[] = [],
     at: number[] = [],
     owner: number[] = [],
-    words: { text: string; at: any }[] = [];
-  let word: { text: string; at: any } | null = null;
+    words: { text: string; at: number[] }[] = [];
+  let word: { text: string; at: number[] } | null = null;
   chars.forEach((c, i) => {
     if (/\s/.test(c)) {
       word = null;
@@ -122,7 +122,7 @@ function flagged(text: string) {
 
 export function segments(text: string) {
   const { chars, hidden } = flagged(text);
-  const out: { text: string; hidden: any }[] = [];
+  const out: { text: string; hidden: boolean }[] = [];
   chars.forEach((c, i) => {
     const last = out[out.length - 1];
     if (last && last.hidden === hidden[i]) last.text += c;

@@ -1,5 +1,5 @@
 import { clamp } from "./scalar.ts";
-import type { Car } from "./types.ts";
+import type { Car, Knock } from "./types.ts";
 import * as T from "three";
 import { carPoint } from "./driving.ts";
 import { stepY } from "./stair-steps.ts";
@@ -10,6 +10,37 @@ const axle = 1.39,
   track = 0.79,
   tread = 0.1;
 const random = (a: number, b: number) => a + Math.random() * (b - a);
+
+// One end of a tyre mark. `edge` has the two sides of the tyre.
+interface Skid {
+  x: number;
+  y: number;
+  z: number;
+  dark: number;
+  edge?: number[];
+}
+interface Moving {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  life: number;
+  size: number;
+}
+interface Puff extends Moving {
+  color: number[];
+  alpha: number;
+  grow?: number;
+  drag?: number;
+  fall?: number;
+  spark?: boolean;
+}
+interface Piece extends Moving {
+  floor: number;
+  color: T.Color;
+}
 
 function skidMarks(group: T.Group, count: number) {
   const places = new Float32Array(count * 12),
@@ -48,11 +79,7 @@ function skidMarks(group: T.Group, count: number) {
   group.add(mesh);
   let next = 0,
     used = 0;
-  return (
-    a: any,
-    b: { x: number; y: number; z: number; edge?: any },
-    dark: any,
-  ) => {
+  return (a: Skid, b: Skid, dark: number) => {
     const dx = b.x - a.x,
       dz = b.z - a.z,
       d = Math.hypot(dx, dz);
@@ -135,8 +162,13 @@ void main(){
     high.value = renderer.getCurrentViewport(view).w;
   };
   group.add(points);
-  const live: any[] = [];
-  function add(puff: any) {
+  const live: (Puff & {
+    t: number;
+    seed: number;
+    drag: number;
+    fall: number;
+  })[] = [];
+  function add(puff: Puff) {
     if (live.length >= count) live.shift();
     live.push({ t: 0, seed: Math.random(), drag: 1.2, fall: 0, ...puff });
   }
@@ -161,7 +193,7 @@ void main(){
       place.setXYZ(n, q.x, q.y, q.z);
       tint.setXYZW(
         n,
-        ...(q.color as [any, any, any]),
+        ...(q.color as [number, number, number]),
         q.alpha * Math.min(1, k * 8) * (1 - k) * (2 - k) * 0.5,
       );
       shape.setXY(n, q.size + (q.grow ?? 0) * k, q.spark ? -1 : q.seed);
@@ -203,14 +235,20 @@ function shards(group: T.Group, count: number) {
   mesh.count = 0;
   mesh.visible = false;
   group.add(mesh);
-  const live: any[] = [],
+  const live: (Piece & {
+      t: number;
+      rx: number;
+      ry: number;
+      spin: number;
+      down?: boolean;
+    })[] = [],
     stamp = new T.Matrix4(),
     place = new T.Vector3(),
     size = new T.Vector3(),
     turn = new T.Quaternion(),
     angle = new T.Euler();
   let quiet = true;
-  function add(piece: any) {
+  function add(piece: Piece) {
     if (live.length >= count) live.shift();
     live.push({
       t: 0,
@@ -279,7 +317,7 @@ export function carEffects(group: T.Scene, mobile = false) {
   const mark = skidMarks(root, mobile ? 400 : 1200),
     smoke = puffs(root, mobile ? 70 : 220),
     pieces = shards(root, mobile ? 30 : 90);
-  const trails = new WeakMap<Car, { wheels: any; puff: number }>();
+  const trails = new WeakMap<Car, { wheels: (Skid | null)[]; puff: number }>();
   const glass = new T.Color(0xc9dad9),
     plastic = new T.Color(0x16181a),
     lamp = new T.Color(0xe9ecec);
@@ -310,8 +348,12 @@ export function carEffects(group: T.Scene, mobile = false) {
         state.wheels[i] = null;
         continue;
       }
-      const at = carPoint(car, i % 2 ? -track : track, i < 2 ? -axle : axle);
-      const d = last && Math.hypot(at.x - last.x, at.z - last.z);
+      const at = carPoint(
+        car,
+        i % 2 ? -track : track,
+        i < 2 ? -axle : axle,
+      ) as Skid;
+      const d = last! && Math.hypot(at.x - last.x, at.z - last.z);
       if (last && d < 0.22) continue;
       at.y = stepY(at.x, at.z, car.y) + 0.012;
       at.dark = last ? 0.62 * dark : 0;
@@ -364,7 +406,11 @@ export function carEffects(group: T.Scene, mobile = false) {
       });
     }
   }
-  function update(dt: number, cars: any, eye: Car) {
+  function update(
+    dt: number,
+    cars: Iterable<Car>,
+    eye: { x: number; z: number },
+  ) {
     for (const car of cars) {
       const d = Math.hypot(car.x - eye.x, car.z - eye.z);
       if (d > 90) continue;
@@ -376,7 +422,11 @@ export function carEffects(group: T.Scene, mobile = false) {
   }
   // The pieces that come off in a crash fly on with part of the car's speed.
   const paint = new T.Color();
-  function crash(car: Car, hit: any, marks: any) {
+  function crash(
+    car: Car,
+    hit: Pick<Knock, "y" | "z" | "at" | "speed" | "along">,
+    marks: boolean,
+  ) {
     const [x, z, nx, nz] = hit.at;
     const [vx, vz] = motion(car);
     const y = car.y + hit.y;

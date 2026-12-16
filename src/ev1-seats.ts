@@ -31,7 +31,7 @@ export function ev1Layout([one, two, three]: number[]) {
       z: number;
       y: number;
       angle: number;
-      approach: any;
+      approach: number[];
     }[] = [];
   function chair(
     room: number,
@@ -53,7 +53,7 @@ export function ev1Layout([one, two, three]: number[]) {
         z,
         y,
         angle,
-        approach: [...(exit as any), floor],
+        approach: [...(exit as number[]), floor],
       });
   }
   function table(
@@ -261,7 +261,7 @@ export function ev1Layout([one, two, three]: number[]) {
         z: number;
         y: number;
         angle: number;
-        approach: any;
+        approach: number[];
       },
       dist = 0.623 ** 2;
     for (const item of ev1Seats) {

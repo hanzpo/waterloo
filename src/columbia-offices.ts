@@ -73,7 +73,7 @@ function stoop(
   const edge = (v: number, height?: number, half = r) =>
     [x - half, x + half].map((u) => [
       u,
-      height ?? eastGrade(u, z + v) + 0.053,
+      height ?? eastGrade(u, z + v)! + 0.053,
       z + v,
     ]);
   const face = (
@@ -81,16 +81,16 @@ function stoop(
     material: MeshStandardMaterial,
     uv = points.map(([a, , c]) => [a, c]),
   ) => b.face(points, material, uv, [0, 2, 1, 0, 3, 2]);
-  function panel(a: any[], c: any[]) {
+  function panel(a: number[][], c: number[][]) {
     face([a[0], a[1], c[1], c[0]], t.path);
     for (const side of [0, 1]) {
       const i = a[side],
         j = c[side];
-      const low = ([u, , v]: [number, any, number]): [
-        number,
-        number,
-        number,
-      ] => [u, eastGrade(u, v) - 0.086, v];
+      const low = ([u, , v]: number[]): [number, number, number] => [
+        u,
+        eastGrade(u, v)! - 0.086,
+        v,
+      ];
       const sideWall = [i, j, low(j), low(i)];
       if (!side) sideWall.reverse();
       face(
@@ -104,9 +104,9 @@ function stoop(
   const lip = edge(run, top, landing);
   panel(edge(0, y, landing), lip);
   if (landing > r) {
-    const base = ([u, , v]: any): [number, number, number] => [
+    const base = ([u, , v]: number[]): [number, number, number] => [
       u,
-      eastGrade(u, v) - 0.086,
+      eastGrade(u, v)! - 0.086,
       v,
     ];
     for (const [a, c] of [

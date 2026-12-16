@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { axlePlane } from "./parking-grade.ts";
 import { hAngle, hPoint } from "./h-grade.ts";
 import { southGrade } from "./south-grade.ts";
@@ -105,7 +106,7 @@ const serviceCars = [
 ];
 
 function vehicle(
-  parking: any[],
+  parking: [number, number, number, number, number, number, Matrix4][][],
   m: number,
   x: number,
   z: number,

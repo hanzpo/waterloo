@@ -199,17 +199,9 @@ function tower(mesh: FrontageMesh, kit: ReturnType<typeof site>) {
   }
   mesh.cap(plan, 44.04);
   const terrace = rect(-53.12, 61.94, -31.3, 70.61);
-  (mesh.face as any)(...terrace).bays(
-    0,
-    21.82,
-    11.79,
-    14.7,
-    4,
-    1,
-    "loftOffice",
-    0,
-    panes,
-  );
+  mesh
+    .face(terrace[0], terrace[1])
+    .bays(0, 21.82, 11.79, 14.7, 4, 1, "loftOffice", 0, panes);
   mesh.cap(terrace, 14.7, "base");
   const upper = [
     p(-13.39, 70.87),

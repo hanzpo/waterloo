@@ -202,7 +202,7 @@ function inBridge(x: number, z: number, h: number) {
     onPlan(x, z, bridge)
   );
 }
-export function e6Y(x: number, z: number, h: any) {
+export function e6Y(x: number, z: number, h: number) {
   if (x < 435.59 || x > 504 || z < -36 || z > -20) return;
   if (inBridge(x, z, h)) return deck;
   if (x < 462) return;

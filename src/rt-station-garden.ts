@@ -130,7 +130,7 @@ function smoothStones({
 }) {
   const p = new T.Vector3(),
     n = new T.Vector3();
-  const byPoint = new Map<string, any>();
+  const byPoint = new Map<string, number[]>();
   const centers = stones.map((f) => f.point(0, 0));
   for (let i = 0; i < position.count; i++) {
     p.fromBufferAttribute(position, i);
@@ -139,7 +139,7 @@ function smoothStones({
       continue;
     const key = p.x + "/" + p.y + "/" + p.z;
     if (!byPoint.has(key)) byPoint.set(key, []);
-    byPoint.get(key).push(i);
+    byPoint.get(key)!.push!(i)!;
   }
   for (const points of byPoint.values()) {
     p.setScalar(0);
@@ -254,13 +254,13 @@ function rack(mesh: FrontageMesh, p: (u: number, v: number) => Point) {
     [0, 0.083],
     ...half.reverse().map(([u, h]) => [-u, h]),
   ];
-  let prev!: any[];
+  let prev!: [number[], number][];
   for (let i = 0; i < line.length; i++) {
     const [x, y] = line[i];
     const [a, b] = line[i - 1] ?? line[i],
       [c, d] = line[i + 1] ?? line[i];
     const length = Math.hypot(c - a, d - b);
-    const tube: any[] = [];
+    const tube: [number[], number][] = [];
     for (const t of [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2]) {
       const r = (0.024 * Math.cos(t)) / length;
       tube.push([p(x + (d - b) * r, Math.sin(t) * 0.024), y - (c - a) * r]);

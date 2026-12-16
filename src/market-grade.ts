@@ -1,3 +1,4 @@
+import type { Transect } from "./types.ts";
 import {
   alleyGrade,
   engineeringDatum as lab,
@@ -50,7 +51,7 @@ const survey=new Map([
  [52.36,[west,west,west,4.084,4.349,4.353,4.362,4.371,5.141,5.128,5.16,5.193,5.17,5.297]],
  [64.76,[west,west,west,4.084,4.186,4.181,4.168,4.207,4.817,4.858,4.901,4.957,5.057,5.171]],
 ]);
-export function marketSurvey(row: { z: number; points: number[][] }) {
+export function marketSurvey(row: Transect) {
   const { z, points } = row;
   const section = survey.get(z);
   if (section) {
@@ -58,7 +59,7 @@ export function marketSurvey(row: { z: number; points: number[][] }) {
     // the patio. Sections are ordered from west to east.
     const start = 25 - section.length;
     for (const [i, p] of section.entries())
-      points[start + i] = (Array.isArray(p) ? p : [drive[i], p]) as any;
+      points[start + i] = (Array.isArray(p) ? p : [drive[i], p]) as number[];
   }
   // Keep the lot against Williams flat right through the west service bays.
   if (z === 45.38) points[12] = [480.937, west];

@@ -1,13 +1,14 @@
+import type { MarketMesh } from "./farmers-market-finish.ts";
 import type { Object3D } from "three";
 import type { Detail, Edge, Point } from "./types.ts";
-import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage } from "./king-student-mesh.ts";
 import { canopy, marketBatch, post, sides } from "./farmers-market-finish.ts";
 import { marketPoint } from "./farmers-market-seats.ts";
 
 const enamel = 0x8d382c;
 const galvanized = 0xc4c6bd;
 
-function stalls(mesh: any, l: number, r: number, north: boolean) {
+function stalls(mesh: MarketMesh, l: number, r: number, north: boolean) {
   const front = north ? -36.43 : -69.08;
   const f = mesh.at(front, r, 3);
   const width = r - l,
@@ -107,7 +108,7 @@ function stalls(mesh: any, l: number, r: number, north: boolean) {
   );
 }
 
-export function marketSheds(mesh: FrontageMesh) {
+export function marketSheds(mesh: MarketMesh) {
   stalls(mesh, -93.78, -64.53, true);
   stalls(mesh, -47.56, -21.56, false);
 }
@@ -124,7 +125,7 @@ const stock = [
 ];
 
 function display(
-  goods: FrontageMesh,
+  goods: MarketMesh,
   f: Frontage,
   l: number,
   r: number,
@@ -169,8 +170,8 @@ function display(
 }
 
 function table(
-  mesh: FrontageMesh,
-  goods: FrontageMesh,
+  mesh: MarketMesh,
+  goods: MarketMesh,
   f: Frontage,
   half: number,
   d: number,
@@ -214,8 +215,8 @@ function table(
 }
 
 function marquee(
-  mesh: any,
-  goods: FrontageMesh,
+  mesh: MarketMesh,
+  goods: MarketMesh,
   u: number,
   v: number,
   turn: number,
@@ -246,9 +247,18 @@ function marquee(
   ];
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4,
-      a = p(...outer[i]),
-      b = p(...outer[j]);
-    mesh.quad(a, b, p(...peak[j]), p(...peak[i]), eave, top, "fabric", color);
+      a = p(...(outer[i] as [number, number])),
+      b = p(...(outer[j] as [number, number]));
+    mesh.quad(
+      a,
+      b,
+      p(...(peak[j] as [number, number])),
+      p(...(peak[i] as [number, number])),
+      eave,
+      top,
+      "fabric",
+      color,
+    );
     mesh.wall(
       a,
       b,
@@ -286,8 +296,8 @@ function marquee(
 
 // Pairs of metal kiosks with sliding awnings flank the west doors.
 function kiosk(
-  mesh: any,
-  goods: FrontageMesh,
+  mesh: MarketMesh,
+  goods: MarketMesh,
   u: number,
   v: number,
   turn: number,
@@ -361,7 +371,7 @@ function kiosk(
   } else table(mesh, goods, f, w, front - 0.096, kind);
 }
 
-function redRow(mesh: any, goods: FrontageMesh) {
+function redRow(mesh: MarketMesh, goods: MarketMesh) {
   const f = mesh.at(-52.57, -11.47),
     front = 6.242;
   const red = 0xbd3132,
@@ -407,7 +417,7 @@ function redRow(mesh: any, goods: FrontageMesh) {
 }
 
 function stacks(
-  mesh: any,
+  mesh: MarketMesh,
   u: number,
   v: number,
   turn: number,
@@ -434,7 +444,7 @@ function stacks(
 }
 
 // Short tandem-axle vendor trailers sit behind the selling pitches.
-function trailer(mesh: any, u: number, v: number, turn: number) {
+function trailer(mesh: MarketMesh, u: number, v: number, turn: number) {
   const f = mesh.at(u, v, turn);
   const half = 1.145,
     end = 2.847,
@@ -499,7 +509,7 @@ function trailer(mesh: any, u: number, v: number, turn: number) {
   }
 }
 
-function yardLight(mesh: any, x: number, z: number, h: number) {
+function yardLight(mesh: MarketMesh, x: number, z: number, h: number) {
   const f = mesh.at(x, z);
   post(mesh, f, 0, 0, 0.109, 0.029, h, "wood", 0xa4a398);
   f.stop(-0.047, 0.047, 0, 0.094, -0.08, h);
@@ -521,7 +531,7 @@ function yardLight(mesh: any, x: number, z: number, h: number) {
 }
 
 export function marketDay(
-  mesh: FrontageMesh,
+  mesh: MarketMesh,
   group: Object3D,
   edges: Edge[],
   details: Detail[],
@@ -604,7 +614,7 @@ export function marketDay(
     [-96.81, -46.76, 3, 6, plum, 3.76],
     [-99.14, -53.31, 2, 7, linen, 3.79],
     [-103.1, -53.32, 2, 4, linen, 3.91],
-  ] as [number, number, number, number, number | undefined, number?, number?][])
+  ] as number[][])
     marquee(mesh, south, u, v, turn, kind, color, span, depth);
 
   for (const [u, v, turn, kind, color, span, depth] of [
@@ -624,7 +634,7 @@ export function marketDay(
     [-48.95, -78.59, 1, 3, undefined, 4.01],
     [-50.33, -67.46, 0, 2, plum, 3.24],
     [-46.99, -67.44, 0, 4, undefined, 3.28],
-  ] as [number, number, number, number, number | undefined, number, number?][])
+  ] as number[][])
     marquee(mesh, north, u, v, turn, kind, color, span, depth);
 
   for (const [u, v, kind, count] of [
@@ -650,7 +660,7 @@ export function marketDay(
   for (const [batch, v] of [
     [south, 1],
     [north, -79],
-  ] as [FrontageMesh, number][]) {
+  ] as [MarketMesh, number][]) {
     const displays = batch.finish("St. Jacobs market goods")!;
     const [x, z] = marketPoint(-70, v);
     details.push((p, phone) => {

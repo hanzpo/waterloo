@@ -10,9 +10,9 @@ import { ceiling } from "./engineering-furniture.ts";
 
 function wayfinding(b: Build) {
   const markers: {
-    room: any;
-    x: any;
-    z: any;
+    room: string;
+    x: number;
+    z: number;
     y: number;
     angle: number;
     plateHeight: number;
@@ -20,7 +20,7 @@ function wayfinding(b: Build) {
   }[] = [];
   for (const { across, y, at, gaps, thickness, surface } of physicsWalls) {
     if (surface === "skin" || surface === "glass") continue;
-    for (const { centre, name } of gaps as any) {
+    for (const { centre, name } of gaps) {
       if (!/^\d/.test(name)) continue;
       markers.push({
         room: name.split(" ")[0],

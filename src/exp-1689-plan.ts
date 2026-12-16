@@ -31,7 +31,20 @@ export function theatreHeight(x: number, z: number, h: number) {
 // Fixed tables and swivel chairs follow the actual bank angles. The fifth
 // row has a chair-free end in each wing. The last south table ends with
 // a pair of wider stations. Those four desks remain free of floor fittings.
-export const desks1689: any[] = [],
+export interface Desks1689 {
+  i: number;
+  wing: number;
+  length: number;
+  step: number;
+  count: number;
+  angle: number;
+  chairs: [number, number][];
+  y: number;
+  spaces: number;
+  at: (u: number, v: number) => [number, number];
+  sign: number;
+}
+export const desks1689: Desks1689[] = [],
   aisleSeats1689: {
     id: string;
     x: number;

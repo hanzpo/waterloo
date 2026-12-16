@@ -2,7 +2,7 @@
 // Heights along the curved walk, both faces of the limestone bank,
 // the waiting area at 2515, the gutter and the bus bay.
 // prettier-ignore
-export const stopStations = [
+export const stopStations: [xs: number[], rows: number[][]][] = [
   [[29.562,34.153,37.194,40.541,43.652,46.612,48.795,49.449,52.16,55.748,56.309,59.627,62.639,65.879,68.979], [
     [-17.341,-1.06,-1.09,-1.192,-1.352,-1.492,-1.573,-1.705,-1.711,-1.73,-1.79,-1.802,-1.912,-2.026,-2.112,-2.276],
     [-15.184,-1.082,-1.167,-1.25,-1.404,-1.515,-1.657,-1.741,-1.755,-1.837,-1.942,-1.957,-2.069,-2.161,-2.305,-2.443],

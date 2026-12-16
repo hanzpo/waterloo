@@ -8,7 +8,7 @@ export function axlePlane(
   x: number,
   z: number,
   a: number,
-  sample: any = eastGrade,
+  sample: (x: number, z: number, y: number) => number | undefined = eastGrade,
   halfBase = 1.35,
   y = 0,
 ) {
@@ -20,7 +20,7 @@ export function axlePlane(
       x + c * i * halfTrack + s * j * halfBase,
       z - s * i * halfTrack + c * j * halfBase,
       y,
-    );
+    )!;
   const lf = foot(-1, 1),
     rf = foot(1, 1),
     lr = foot(-1, -1),
@@ -45,7 +45,7 @@ export function axlePlane(
   };
 }
 export function parkOnSlope(
-  parking: any[],
+  parking: (number | Matrix4)[][][],
   m: number,
   x: number,
   z: number,

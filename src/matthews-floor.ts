@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Flight } from "./levels.ts";
 import type { Point } from "./types.ts";
 import { axes, onPlan } from "./plan.ts";
@@ -39,27 +38,11 @@ const straight = (
     number | string | { assist?: boolean; internal?: boolean; hinge?: number }
   )[]
 ) =>
-  (door as any)(
+  door(
     name,
-    ...inM(u, v),
+    ...(inM(u, v) as [number, number]),
     a - turn,
-    ...(rest as [
-      (
-        | string
-        | number
-        | { assist?: boolean; internal?: boolean; hinge?: number }
-      ),
-      (
-        | string
-        | number
-        | { assist?: boolean; internal?: boolean; hinge?: number }
-      ),
-      (
-        | string
-        | number
-        | { assist?: boolean; internal?: boolean; hinge?: number }
-      ),
-    ] as any),
+    ...(rest as [number, number]),
   );
 function globalDoor(d: ReturnType<typeof healthDoor>) {
   const [x, z] = mFrame.point(d.x, d.z);
@@ -263,7 +246,7 @@ export const atrium1502 = [
 const direct = (u: number, v: number): [number, number] => [u, v];
 function well(
   name: string,
-  point: (...args: any[]) => any,
+  point: (u: number, v: number) => Point,
   a: number[],
   b: number[],
   c: number[],
@@ -274,7 +257,7 @@ function well(
   width = 1.16,
 ) {
   const runs: { mid: number; out: Flight; back: Flight }[] = [];
-  const stair = (p: any[], y: number, r: any[], h: number) =>
+  const stair = (p: number[], y: number, r: number[], h: number) =>
     flight([p[0], y, p[1]], [r[0], h, r[1]], width, steps);
   for (let i = 0; i < count; i++) {
     const y = hallmanLevels[i],
@@ -282,8 +265,8 @@ function well(
       m = (h + y) / 2;
     runs.push({
       mid: m,
-      out: stair(point(...a), y, point(...b), m),
-      back: stair(point(...c), m, point(...d), h),
+      out: stair(point(...(a as Point)), y, point(...(b as Point)), m),
+      back: stair(point(...(c as Point)), m, point(...(d as Point)), h),
     });
   }
   // Reduce to a single hole per well, reaching the outside
@@ -299,10 +282,10 @@ function well(
   };
   const first = side(out, 0, back.at(back.run, 0)),
     second = side(back, back.run, out.at(0, 0));
-  const hole = [
+  const hole: number[][] = [
     first,
     side(out, out.run, back.at(0, 0)),
-    ...outline.map((p) => point(...p)),
+    ...outline.map((p) => point(...(p as Point))),
     side(back, 0, out.at(out.run, 0)),
     second,
   ];
@@ -382,7 +365,7 @@ const J = well(
 export const matthewsStairs = [F, H, G, J];
 const closest = (y: number, levels: number[]) =>
   levels.reduce((a, v) => (Math.abs(y - v) < Math.abs(y - a) ? v : a));
-export function matthewsLevel(x: number, z: number, y: number | Matrix4 = one) {
+export function matthewsLevel(x: number, z: number, y: number = one) {
   if (x < -16 || x > 75 || z < -355 || z > -292.01) return;
   const [p, q] = mFrame.local(x, z);
   for (const well of matthewsStairs) {
@@ -390,15 +373,12 @@ export function matthewsLevel(x: number, z: number, y: number | Matrix4 = one) {
     let candidate!: number;
     for (const { mid, out, back } of well.runs) {
       const h = out.tread(p, q) ?? back.tread(p, q) ?? mid;
-      if (
-        candidate === undefined ||
-        Math.abs(h - (y as number)) < Math.abs(candidate - (y as number))
-      )
+      if (candidate === undefined || Math.abs(h - y) < Math.abs(candidate - y))
         candidate = h;
     }
     return candidate;
   }
-  const i = hallmanLevels.indexOf(closest(y as number, hallmanLevels));
+  const i = hallmanLevels.indexOf(closest(y, hallmanLevels));
   if (i > 0 && onPlan(p, q, atrium1502)) return one;
   if (onPlan(p, q, matthewsSlabs[i])) {
     if (i === 0 && p > 37.394 && p < 44.61 && q > 13.846 && q < 17.47)

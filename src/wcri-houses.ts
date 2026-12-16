@@ -209,7 +209,7 @@ function walks(b: Build) {
       number[]?,
       [number, number]?,
     ],
-  ) => drape(b, p, 0.011, t.path);
+  ) => drape(b, p! as number[][], 0.011, t.path);
   // Phillip Street. Two separate paths converge on the lawn, one
   // crosses the green and reaches the green hood below A2.
   walk([

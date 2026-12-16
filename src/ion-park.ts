@@ -64,11 +64,7 @@ export function fitParkTrack(p: Vector3, west: boolean) {
 }
 
 // Seagram's two old sidewalk traces crossed the rails at ground level.
-export function parkReplaces(
-  type: string,
-  path: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-  i: number,
-) {
+export function parkReplaces(type: string, path: number[][], i: number) {
   return (
     (type === "cycleway" &&
       path[0]![0] === 338.41 &&

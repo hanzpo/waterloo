@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 // Distances across Northfield are measured from the two-track centreline.
 // The spring 2024 orthophoto supplies the lane lines and ramp radii. The
 // 2018 CanElevation survey puts the deck at 344.45 m and Highway 85 at 337.55.
@@ -83,13 +82,23 @@ export const roads: {
   }[] = [],
   banks: number[][][][] = [],
   ramps: number[][][][] = [];
-const terrain: any[] = [];
+interface Facet {
+  type: string;
+  a: number[];
+  p: number[];
+  q: number[];
+  dx: number;
+  dz: number;
+  ex: number;
+  ez: number;
+  det: number;
+  min: number;
+  max: number;
+}
+
+const terrain: Facet[] = [];
 const base = -0.018;
-function strip(
-  type: string,
-  rows: [number[][], [number[], number[]]] | number[][][],
-  target = terrain,
-) {
+function strip(type: string, rows: number[][][], target = terrain) {
   for (let i = 1; i < rows.length; i++) {
     const [a, b] = rows[i - 1],
       [c, d] = rows[i];
@@ -305,7 +314,7 @@ export const northfieldCut = [
 ].map(worldPoint);
 export const highwayFaces = terrain;
 
-export const deckFaces: any[] = [],
+export const deckFaces = [],
   walks: number[][][][] = [];
 for (const side of [-1, 1]) {
   const north = side < 0;
@@ -362,7 +371,7 @@ const bands = Array.from({ length: 24 }, (_, i) => {
   return terrain.filter((f) => f.max >= start && f.min < start + 16);
 });
 
-function level(faces: any, x: number, d: number) {
+function level(faces: Facet[], x: number, d: number) {
   for (const f of faces) {
     if (d < f.min || d > f.max) continue;
     const dx = x - f.a[0],
@@ -375,14 +384,10 @@ function level(faces: any, x: number, d: number) {
   }
 }
 
-export function northfieldLevel(
-  x: number,
-  z: number,
-  height: number | Matrix4 = 0,
-) {
+export function northfieldLevel(x: number, z: number, height: number = 0) {
   if (x < 1500 || x > 1780 || z < -2844 || z > -2479) return;
   const d = z - northfieldZ(x);
-  if ((height as number) > -2.6 && x > 1569 && x < 1714 && Math.abs(d) < 21) {
+  if (height > -2.6 && x > 1569 && x < 1714 && Math.abs(d) < 21) {
     if (x >= 1580 && x <= 1695 && Math.abs(d) >= 4.4 && Math.abs(d) <= 4.64)
       return 0.173;
     const y = level(deckFaces, x, d);

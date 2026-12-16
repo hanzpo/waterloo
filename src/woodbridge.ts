@@ -1,3 +1,4 @@
+import type { Material, MeshBasicMaterial } from "three";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
 import { ringPaving } from "./ring-paving.ts";
@@ -120,9 +121,9 @@ function display(b: Build, list: number[]) {
     },
     2048,
   );
-  const print = (group.material as any).map;
-  const preparePrint = (group.material as any).onBeforeRender;
-  (group.material as any).dispose();
+  const print = (group.material as MeshBasicMaterial).map;
+  const preparePrint = (group.material as Material).onBeforeRender;
+  (group.material as Material).dispose();
   group.material = new MeshStandardMaterial({
     map: print,
     side: FrontSide,
@@ -311,10 +312,7 @@ function forecourt(b: Build, data: Campus) {
       [-0.302, 0.055],
       [-0.199, -0.029],
     ]) {
-      (fig as any)(
-        ...(prev as [number, number, number]),
-        ...(pos as [number, number, number]),
-      );
+      fig(...(prev as [number]), ...(pos as [number, number, number]));
       prev = pos;
     }
   };

@@ -1,3 +1,4 @@
+import type { Material } from "three";
 import type { Build } from "./build.ts";
 import {
   BufferGeometry,
@@ -36,17 +37,17 @@ export interface Kit {
     d: number,
     colour: number,
     rx: number | undefined,
-    m: any,
+    m: Material,
   ) => void;
   shape: (
-    g: any,
+    g: BufferGeometry,
     u: number,
     y: number,
     v: number,
     w: number,
     h: number,
     d: number,
-    colour: any,
+    colour: number | Color,
     rx: number | undefined,
     m: MeshStandardMaterial,
   ) => void;
@@ -148,8 +149,8 @@ const beanBag = (() => {
       .fromBufferAttribute(normal, j)
       .add(new Vector3().fromBufferAttribute(normal, k))
       .normalize();
-    (normal.setXYZ as any)(j, ...(n as any));
-    (normal.setXYZ as any)(k, ...(n as any));
+    normal.setXYZ(j, n.x, n.y, n.z);
+    normal.setXYZ(k, n.x, n.y, n.z);
   }
   return g;
 })();

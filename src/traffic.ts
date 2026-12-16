@@ -1,8 +1,17 @@
+import type { Car, CarModel, Spot } from "./types.ts";
+import type { Peer } from "./multiplayer.ts";
+import type { BusData } from "./bus-service.ts";
+import type {
+  Bus,
+  LoopBus,
+  LoopCar,
+  LoopVehicle,
+  Obstacle,
+} from "./road-types.ts";
 import { clamp } from "./scalar.ts";
 import type { GLTFLoader, GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Player, Walls } from "./motion.ts";
 
-import type { Car } from "./types.ts";
 import type { World } from "./world.ts";
 
 import type { actorLibrary } from "./actor-library.ts";
@@ -100,7 +109,7 @@ export function ringRoad(points = centre, spacing = 1) {
     k[i] = Math.abs(tx[a] * tz[b] - tz[a] * tx[b]) / (2 * ds);
   }
   const cell = 8,
-    grid = new Map<number, any>();
+    grid = new Map<number, number[]>();
   const key = (i: number, j: number) => i * 100003 + j;
   for (let i = 0; i < n; i++)
     for (let a = Math.floor((x[i] - 10) / cell); a <= (x[i] + 10) / cell; a++)
@@ -111,7 +120,7 @@ export function ringRoad(points = centre, spacing = 1) {
       ) {
         const id = key(a, b);
         if (!grid.has(id)) grid.set(id, []);
-        grid.get(id).push(i);
+        grid.get(id)!.push!(i)!;
       }
   function point(s: number) {
     const f = mod(s, total) / ds,
@@ -176,10 +185,10 @@ interface Lane {
     offset?: number,
   ) => { x: number; z: number; fx: number; fz: number };
   bay?: (u: number) => number;
-  crossings?: ({ u: number; half: number } | null)[];
+  crossings: { u: number; half: number }[];
 }
 
-function lane(road: ReturnType<typeof ringRoad>, dir: number) {
+export function lane(road: ReturnType<typeof ringRoad>, dir: number) {
   const { length: L } = road;
   const station = (u: number) => (dir > 0 ? mod(u, L) : mod(-u, L));
   return {
@@ -213,10 +222,10 @@ export interface Options {
     end: number;
   }[];
   dwell?: number;
-  bay?: (u: any) => number;
+  bay?: (u: number) => number;
 }
 
-function timetable(
+export function timetable(
   track: ReturnType<typeof lane>,
   { cruise, accel, stops = [], dwell = 0, bay }: Options,
 ) {
@@ -320,10 +329,25 @@ const kinds: Record<
   },
 };
 
+interface Seen extends Obstacle {
+  s: number;
+  lat: number;
+  vlat: number;
+  vs: number;
+  face: number;
+}
+
+export interface RoadEvent {
+  car: LoopVehicle;
+  type: string;
+  stop?: number;
+  for?: Seen;
+}
+
 interface TrafficPlan {
   road: ReturnType<typeof ringRoad>;
   lanes: ReturnType<typeof lane>[];
-  vehicles: any;
+  vehicles: LoopVehicle[];
   stopU: number;
   stops: {
     id: number;
@@ -338,31 +362,24 @@ interface TrafficPlan {
   step: (
     dt: number,
     clock: number,
-    obstacles?:
-      | {
-          x: number;
-          z: number;
-          vx: number;
-          vz: number;
-          angle: number;
-          r: number;
-        }[]
-      | { x: any; z: any; r: number; still: boolean; player: boolean }[]
-      | { x: any; z: any; r: number; player: boolean }[]
-      | { x: any; z: any; r: number }[]
-      | { x: any; z: any; r: number; car: boolean }[],
-    near?: any,
-    far?: any,
-    unseen?: any,
-  ) => { car: any; type: string; stop?: number; for?: any }[];
-  pose: (car: any) => { x: number; z: number; angle: number; steer: number };
-  settle: (car: any, clock: number) => void;
+    obstacles?: Obstacle[],
+    near?: (car: LoopVehicle) => boolean,
+    far?: (car: LoopVehicle, u: number) => boolean | "snap",
+    unseen?: (car: LoopVehicle, u: number) => boolean,
+  ) => RoadEvent[];
+  pose: (car: LoopVehicle) => {
+    x: number;
+    z: number;
+    angle: number;
+    steer: number;
+  };
+  settle: (car: LoopVehicle, clock: number) => void;
   tables: {
     car: ReturnType<typeof timetable>;
     back: ReturnType<typeof timetable>;
     bus: ReturnType<typeof timetable>;
   };
-  lane?: (car: any) => any;
+  lane: (car: LoopVehicle) => ReturnType<ReturnType<typeof lane>["at"]>;
 }
 
 export function trafficPlan({
@@ -440,8 +457,8 @@ export function trafficPlan({
         const at = road.locate(x, z);
         return at && { u: track.param(at.s), half };
       })
-      .filter(Boolean);
-  const vehicles: any[] = [];
+      .filter(Boolean) as { u: number; half: number }[];
+  const vehicles: LoopVehicle[] = [];
   const add = (
     kind: string,
     track: ReturnType<typeof lane>,
@@ -469,7 +486,7 @@ export function trafficPlan({
       brake: false,
       hard: false,
       started: false,
-    });
+    } as unknown as LoopVehicle);
   for (let i = 0; i < cars; i++)
     add(
       "car",
@@ -489,7 +506,7 @@ export function trafficPlan({
   for (let i = 0; i < buses; i++)
     add("bus", ahead, busTable, (i / buses) * busTable.lap);
 
-  function settle(car: any, clock: number) {
+  function settle(car: LoopVehicle, clock: number) {
     const s = car.table.sample(clock + car.phase);
     car.u = mod(s.u, L);
     car.v = s.v;
@@ -513,7 +530,7 @@ export function trafficPlan({
     for (const lane of lanes) {
       const queue = vehicles
         .filter((car) => car.lane === lane)
-        .sort((a: any, b: any) => a.u - b.u || a.id - b.id);
+        .sort((a, b) => a.u - b.u || a.id - b.id);
       const count = queue.length;
       if (count < 2) continue;
       let first = count - 1;
@@ -558,7 +575,7 @@ export function trafficPlan({
   }
   // Where a body stands: front and rear axles follow the lane, and the
   // centre sits between them, so a long bus cuts inside a bend.
-  function pose(car: any) {
+  function pose(car: LoopVehicle) {
     const { lane: track } = car;
     const off = (u: number) => (car.kind === "bus" ? (track.bay?.(u) ?? 0) : 0);
     const f = track.at(car.u + car.front, off(car.u + car.front)),
@@ -579,27 +596,13 @@ export function trafficPlan({
       steer: Math.atan2(Math.sin(turn - angle), Math.cos(turn - angle)),
     };
   }
-  function survey(
-    list:
-      | {
-          x: number;
-          z: number;
-          vx: number;
-          vz: number;
-          angle: number;
-          r: number;
-        }[]
-      | { x: any; z: any; r: number; still: boolean; player: boolean }[]
-      | { x: any; z: any; r: number; player: boolean }[]
-      | { x: any; z: any; r: number }[]
-      | { x: any; z: any; r: number; car: boolean }[],
-  ) {
-    const found: any[] = [];
+  function survey(list: Obstacle[]) {
+    const found: Seen[] = [];
     for (const o of list) {
       const at = road.locate(o.x, o.z);
       if (!at) continue;
-      const vx = (o as any).vx ?? 0,
-        vz = (o as any).vz ?? 0;
+      const vx = o.vx ?? 0,
+        vz = o.vz ?? 0;
       found.push({
         ...o,
         s: at.s,
@@ -607,28 +610,31 @@ export function trafficPlan({
         vlat: vx * -at.tz + vz * at.tx,
         vs: vx * at.tx + vz * at.tz,
         face:
-          (o as any).angle === undefined
+          o.angle === undefined
             ? 0
-            : Math.sin((o as any).angle) * -at.tz +
-              Math.cos((o as any).angle) * at.tx,
+            : Math.sin(o.angle) * -at.tz + Math.cos(o.angle) * at.tx,
       });
     }
     return found;
   }
-  function limit(car: any, free: number, lead = 0) {
+  function limit(car: LoopVehicle, free: number, lead = 0) {
     return Math.sqrt(
       Math.max(0, 2 * comfort * free + lead * lead * (comfort / 3.5)),
     );
   }
-  function watch(car: any, others: any, seen: any) {
+  function watch(car: LoopVehicle, others: LoopVehicle[], seen: Seen[]) {
     const { lane: track } = car,
       dir = track.dir;
     let safe = Infinity,
-      blocker: any = null,
+      blocker: LoopVehicle | Seen | null = null,
       urgent = false;
     const look = Math.max(20, (car.v * car.v) / (2 * comfort) + 16);
     const centreLat = laneOffset + car.offset;
-    const take = (v: number, who: any, sudden: boolean) => {
+    const take = (
+      v: number,
+      who: LoopVehicle | Seen | null,
+      sudden: boolean,
+    ) => {
       if (v < safe) {
         safe = v;
         blocker = who;
@@ -703,7 +709,7 @@ export function trafficPlan({
     }
     return { safe, blocker, urgent };
   }
-  function clearBehind(bus: any) {
+  function clearBehind(bus: LoopVehicle) {
     for (const o of vehicles) {
       if (o === bus || o.gone || o.lane !== bus.lane || o.offset > 1.5)
         continue;
@@ -715,30 +721,18 @@ export function trafficPlan({
   function step(
     dt: number,
     clock: number,
-    obstacles:
-      | {
-          x: number;
-          z: number;
-          vx: number;
-          vz: number;
-          angle: number;
-          r: number;
-        }[]
-      | { x: any; z: any; r: number; still: boolean; player: boolean }[]
-      | { x: any; z: any; r: number; player: boolean }[]
-      | { x: any; z: any; r: number }[]
-      | { x: any; z: any; r: number; car: boolean }[] = [],
-    near = () => true,
-    far = () => false,
-    unseen = () => true,
+    obstacles: Obstacle[] = [],
+    near: (car: LoopVehicle) => boolean = () => true,
+    far: (car: LoopVehicle, u: number) => boolean | "snap" = () => false,
+    unseen: (car: LoopVehicle, u: number) => boolean = () => true,
   ) {
     const seen = survey(obstacles);
-    const events: { car: any; type: string; stop?: number; for?: any }[] = [];
+    const events: RoadEvent[] = [];
     if (vehicles.length && !vehicles[0].started) startFleet(clock);
     const plans = vehicles.map((car) => {
       const s = car.table.sample(clock + car.phase);
       if (car.gone) {
-        if ((unseen as any)(car, s.u)) {
+        if (unseen(car, s.u)) {
           settle(car, clock);
           car.gone = false;
           car.stuck = 0;
@@ -746,15 +740,15 @@ export function trafficPlan({
         return null;
       }
       let e = signed(s.u - car.u, L);
-      const remote = (far as any)(car, s.u);
-      if ((remote as any) === "snap" && Math.abs(e) > 40) {
+      const remote = far(car, s.u);
+      if (remote === "snap" && Math.abs(e) > 40) {
         settle(car, clock);
         e = 0;
       }
       const here = car.table.speed(car.u);
       const top = remote ? 1.7 * here + 1 : Math.min(13, 1.2 * here + 0.6);
       const goal = clamp(s.v + 0.3 * e, 0.6 * here, top);
-      const view = watch(car, vehicles, (near as any)(car) ? seen : []);
+      const view = watch(car, vehicles, near(car) ? seen : []);
       return { goal, waiting: s.waiting, ...view };
     });
     for (let i = 0; i < vehicles.length; i++) {
@@ -808,11 +802,11 @@ export function trafficPlan({
             car.served = false;
         }
       }
-      if (blocker?.player && car.v < 0.4) {
+      if ((blocker as Seen | null)?.player && car.v < 0.4) {
         car.wait += dt;
         if (car.wait > 1.7) {
           car.wait = -1.3;
-          events.push({ car, type: "horn", for: blocker });
+          events.push({ car, type: "horn", for: blocker as unknown as Seen });
         }
       } else car.wait = 0;
       car.stuck = car.v < 0.3 && !car.dwell ? car.stuck + dt : 0;
@@ -854,33 +848,36 @@ const roadLevel = (x: number, z: number, h: number) =>
 export interface OptionsParts {
   mobile?: boolean;
   tone: (f: number, d: number, g?: number, wave?: string) => void;
-  hit: (from: any, speed: any, side: any) => void;
-  alarm: (x: any, z: any) => any;
+  hit: (from: { x: number; z: number }, speed: number, side: number) => void;
+  alarm: (x: number, z: number) => void;
 }
+
+// Runs when the car that a player drives hits a car of the game.
+type Struck = { struck?: (car: LoopCar) => unknown };
 
 export function roadTraffic(
   world: World,
-  { mobile = false, tone, hit, alarm }: OptionsParts = {} as any,
+  { mobile = false, tone, hit, alarm }: OptionsParts = {} as OptionsParts,
 ) {
   const plan = trafficPlan();
   const { vehicles } = plan;
   const show = mobile ? (level === "low" ? 75 : 95) : 150,
     sense = 130,
     solid = 70;
-  const nearby = vehicles.filter((car: any) => car.kind === "bus");
+  const nearby: Bus[] = vehicles.filter((car) => car.kind === "bus");
   const share = busShare();
-  let buses: Promise<void>, service: any;
-  function release(car: any) {
+  let buses: Promise<void>, service: ReturnType<typeof busService> | undefined;
+  function release(car: Bus) {
     if (car.edge) {
       world.walls.remove(car.edge);
       car.edge = null;
     }
     car.shell?.clear();
-    car.mesh.root.visible = false;
+    car.mesh!.root.visible = false;
     car.push = car.jolt = car.dents = car.halt = car.honk = undefined;
   }
   update.loadBuses = (
-    loader: GLTFLoader | { loadAsync: (path: any) => Promise<GLTF> },
+    loader: GLTFLoader | { loadAsync: (path: string) => Promise<GLTF> },
     cast?: ReturnType<typeof actorLibrary>,
   ) =>
     (buses ??= Promise.all([
@@ -888,7 +885,7 @@ export function roadTraffic(
       fetch(asset("/grt.json"))
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
-    ]).then(([{ scene }, data]: any[]) => {
+    ]).then(([{ scene }, data]: [GLTF, BusData | null]) => {
       let serial = 0;
       const make = () => {
         const model = createBus(scene, serial++ % 2, cast);
@@ -919,32 +916,20 @@ export function roadTraffic(
           share,
         );
         if (
-          data.lines.some((line: any) =>
-            line.calls.some((call: any[]) => call[2] === 30),
-          )
+          data.lines.some((line) => line.calls.some((call) => call[2] === 30))
         ) {
           // The city block continues off Ring Road through the terminal.
           // The short loop remains available when the street feed is missing.
-          for (const car of nearby) vehicles.splice(vehicles.indexOf(car), 1);
+          for (const car of nearby)
+            vehicles.splice(vehicles.indexOf(car as LoopBus), 1);
           nearby.length = 0;
         }
       }
       for (const car of nearby) car.mesh = make();
     }));
-  const struck = new WeakMap<Player, any>();
-  const people: {
-    x: any;
-    z: any;
-    r: number;
-    vx: any;
-    vz: any;
-    angle?: any;
-    still?: boolean;
-    player?: boolean;
-    car?: boolean;
-    y?: any;
-  }[] = [];
-  function sound(car: any, d: number) {
+  const struck = new WeakMap<Player, number>();
+  const people: Obstacle[] = [];
+  function sound(car: LoopVehicle | Bus, d: number) {
     const g = clamp(1 - d / 75, 0, 1);
     if (!tone || g < 0.04) return;
     const [a, b] = car.kind === "bus" ? [311, 370] : [415, 494];
@@ -952,8 +937,8 @@ export function roadTraffic(
     tone(b, 0.42, 0.04 * g, "sawtooth");
   }
   function touch(
-    car: { width: number; length: number; y: number; v: number },
-    pose: Car,
+    car: { width: number; length: number; y?: number; v: number },
+    pose: Spot,
     target: Player,
     local: boolean,
   ) {
@@ -984,11 +969,16 @@ export function roadTraffic(
     else target.stumble?.(side, from, 2 + closing * 0.4, false);
     alarm?.(target.x, target.z);
   }
-  function update(dt: number, p: Player, clock: number, peers: any) {
+  function update(
+    dt: number,
+    p: Player,
+    clock: number,
+    peers?: Map<number, Peer>,
+  ) {
     clock ??= Date.now() / 1000;
     const pedestrians = world.group.pedestrians ?? [];
     people.length = 0;
-    const close = (o: Car, r = sense + 20) =>
+    const close = (o: { x: number; z: number }, r = sense + 20) =>
       Math.abs(o.x - p.x) < r && Math.abs(o.z - p.z) < r;
     if (!p.ion && !p.bus && !p.car && !p.indoor && !onOverpass(p))
       people.push({
@@ -1082,21 +1072,21 @@ export function roadTraffic(
           });
       }
     }
-    const range = (car: any) => {
-      const at = plan.lane!(car);
+    const range = (car: LoopVehicle) => {
+      const at = plan.lane(car);
       return Math.hypot(at.x - p.x, at.z - p.z);
     };
     const events = plan.step(
       dt,
       clock,
       people,
-      (car: any) => range(car) < sense,
-      (car: any, u: number) => {
+      (car: LoopVehicle) => range(car) < sense,
+      (car: LoopVehicle, u: number) => {
         if (range(car) < show + 20) return false;
         const at = car.lane.at(u);
         return Math.hypot(at.x - p.x, at.z - p.z) > show + 20 ? "snap" : true;
       },
-      (car: any, u: number) => {
+      (car: LoopVehicle, u: number) => {
         const at = car.lane.at(u);
         return Math.hypot(at.x - p.x, at.z - p.z) > show + 20;
       },
@@ -1117,9 +1107,9 @@ export function roadTraffic(
       }
       if (!seen || d >= solid) car.shell?.clear();
       if (!seen) continue;
-      if (car.kind === "bus" && car.mesh.dents !== car.dents) {
-        car.mesh.dents = car.dents;
-        car.mesh.crush(car.dents, car.code ?? 0);
+      if (car.kind === "bus" && car.mesh!.dents !== car.dents) {
+        car.mesh!.dents = car.dents;
+        car.mesh!.crush(car.dents, car.code ?? 0);
       }
       // The front overhang is shorter than the engine overhang. Sample the
       // actual axle midpoint, then bring the datum back to the body centre.
@@ -1140,17 +1130,17 @@ export function roadTraffic(
         slope: ground.slope,
       });
       if (car.kind === "bus") ride.rock(car, dt);
-      if (car.honk < clock) {
+      if (car.honk! < clock) {
         car.honk = undefined;
         sound(car, d);
       }
-      car.mesh.detail?.(d, mobile);
-      car.mesh.update({
+      car.mesh!.detail?.(d, mobile);
+      car.mesh!.update({
         x: pose.x,
         y: car.y,
         z: pose.z,
         angle: pose.angle,
-        slope: car.slope,
+        slope: car.slope!,
         steer: pose.steer,
         travel: car.travel,
         brake: car.brake,
@@ -1173,7 +1163,7 @@ export function roadTraffic(
           car.edge.vehicle = true;
           car.edge.owner = car;
           car.yield ??= (closing: number) =>
-            closing > 2.5 ? (update as any).struck?.(car) : undefined;
+            closing > 2.5 ? (update as Struck).struck?.(car) : undefined;
         }
         if (car.v > 1.3) {
           if (!p.ion && !p.bus && !p.car && !p.down && !p.indoor)
@@ -1209,12 +1199,12 @@ export function roadTraffic(
       if (car.mesh?.root.visible && !car.gone) yield car;
     for (const car of nearby) if (car.line && car.mesh?.root.visible) yield car;
   };
-  plan.lane = (car: any) => car.lane.at(car.u, car.offset);
+  plan.lane = (car: LoopVehicle) => car.lane.at(car.u, car.offset);
   update.parked = (
-    p: Player | { x: number; y: number; z: number },
+    p: { x: number; y: number; z: number; angle: number },
     walls: Walls,
   ) => {
-    let best: any = null,
+    let best: LoopCar | null = null,
       distance = Infinity;
     for (const car of vehicles) {
       if (car.kind !== "car" || car.gone || !car.mesh?.root.visible) continue;
@@ -1227,23 +1217,24 @@ export function roadTraffic(
     }
     return best;
   };
-  update.take = (car: any) => {
+  update.take = (car: LoopVehicle) => {
     car.gone = true;
     car.v = 0;
     car.stuck = 0;
-    car.mesh.root.visible = false;
+    car.mesh!.root.visible = false;
     if (car.edge) world.walls.remove(car.edge);
     car.edge = null;
   };
   update.plan = plan;
   update.share = share;
-  update.report = (p: any, clock: number) =>
+  update.report = (p: Player, clock: number) =>
     share.report(nearby, clock, p.bus?.car);
   const ride = busActions(plan, nearby, world.walls);
   Object.assign(update, ride);
   update.routes = () => service?.routes;
-  update.label = (player: any) => ride.label(player) ?? service?.label(player);
-  update.models = (sedan: any, suv: any) => {
+  update.label = (player: Player) =>
+    ride.label(player) ?? service?.label(player);
+  update.models = (sedan: CarModel, suv: CarModel) => {
     let i = 0;
     for (const car of vehicles) {
       if (car.kind !== "car") continue;
@@ -1259,5 +1250,9 @@ export function roadTraffic(
       i++;
     }
   };
-  return update;
+  return update as typeof update &
+    ReturnType<typeof busActions> & {
+      // The main file sets this. It gives the player's crash to the traffic.
+      struck?: (car: LoopVehicle) => Car | null | undefined;
+    };
 }

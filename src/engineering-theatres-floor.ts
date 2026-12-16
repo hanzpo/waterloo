@@ -74,18 +74,28 @@ const rows = [
 const degree = Math.PI / 180;
 const sx = 0.9846,
   sz = 1.0154;
+interface Bank {
+  a: number;
+  b: number;
+  radius: number;
+  y: number;
+  seats: { px: number; pz: number; yaw: number; theta: number }[];
+  openTable: boolean;
+  branch: number;
+}
+
 export interface Fan {
   id: string;
   x: number;
   z: number;
   side: number;
-  banks?: any;
+  banks: Bank[];
 }
 
 export const fans = [
-  { id: "3343", x: 1.844, z: 1.856, side: 1 } as Fan,
+  { id: "3343", x: 1.844, z: 1.856, side: 1 },
   { id: "3353", x: 31.087, z: 1.856, side: -1 },
-];
+] as Fan[];
 export const edges = [7.182, 8.417, 9.652, 10.887, 12.122];
 const fronts = [4.403, 5.945, ...edges];
 export function fanPoint(
@@ -179,7 +189,8 @@ for (const fan of fans) {
           ? 93.6
           : 36.4
         : bearings.at(-1)! + endAllowance;
-      const seats: { px: any; pz: any; yaw: number; theta: number }[] = [];
+      const seats: { px: number; pz: number; yaw: number; theta: number }[] =
+        [];
       for (const [i, theta] of bearings.entries()) {
         const seatRadius = radius + 0.701;
         const [px, pz] = fanPoint(fan, seatRadius, theta);

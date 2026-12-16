@@ -9,7 +9,7 @@ const walkable = new Set([
   "service",
 ]);
 
-function inside(x: number, z: number, p: any) {
+function inside(x: number, z: number, p: number[][]) {
   let c = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
     const [xi, zi] = p[i],
@@ -22,14 +22,14 @@ function inside(x: number, z: number, p: any) {
 
 function footprints(buildings: number[][] | Building[]) {
   return buildings
-    .map((b) => b[4])
-    .filter((p) => (p as any)?.length > 2)
+    .map((b) => b[4] as number[][])
+    .filter((p) => p?.length > 2)
     .map((p) => {
       let x0 = Infinity,
         z0 = Infinity,
         x1 = -Infinity,
         z1 = -Infinity;
-      for (const [x, z] of p as any) {
+      for (const [x, z] of p) {
         x0 = Math.min(x0, x);
         x1 = Math.max(x1, x);
         z0 = Math.min(z0, z);
@@ -39,19 +39,7 @@ function footprints(buildings: number[][] | Building[]) {
     });
 }
 
-function covered(
-  shapes:
-    | { p: number[][]; x0: number; z0: number; x1: number; z1: number }[]
-    | {
-        p: number | number[][];
-        x0: number;
-        z0: number;
-        x1: number;
-        z1: number;
-      }[],
-  x: number,
-  z: number,
-) {
+function covered(shapes: ReturnType<typeof footprints>, x: number, z: number) {
   for (const s of shapes)
     if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && inside(x, z, s.p))
       return true;
@@ -63,13 +51,13 @@ function covered(
 export function footwayGraph(
   paths: [string, number[][]][],
   buildings: number[][] | Building[] = [],
-  exclude: any = () => false,
+  exclude: (() => boolean) | ((x: number, z: number) => boolean) = () => false,
 ) {
   const shapes = footprints(buildings);
-  const index = new Map<string, any>(),
+  const index = new Map<string, number>(),
     xs: number[] = [],
     zs: number[] = [],
-    links: any[] = [];
+    links: number[][] = [];
   const node = (x: number, z: number) => {
     const key = x + "," + z;
     let i = index.get(key);
@@ -106,13 +94,13 @@ export function footwayGraph(
     }
   }
   // Close the small survey gaps where a walk stops short of another one.
-  const cells = new Map<string, any>(),
+  const cells = new Map<string, number[]>(),
     cell = (x: number, z: number) =>
       Math.floor(x / 4) + "," + Math.floor(z / 4);
   for (let i = 0; i < xs.length; i++) {
     const key = cell(xs[i], zs[i]);
     if (!cells.has(key)) cells.set(key, []);
-    cells.get(key).push(i);
+    cells.get(key)!.push(i);
   }
   for (let i = 0; i < xs.length; i++) {
     if (links[i].length !== 2) continue;
@@ -216,7 +204,7 @@ export function footwayGraph(
   };
 }
 
-function push(heap: number[][], item: any) {
+function push(heap: number[][], item: number[]) {
   heap.push(item);
   let i = heap.length - 1;
   while (i > 0) {

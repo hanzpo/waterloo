@@ -1,3 +1,5 @@
+import type { Action } from "./types.ts";
+import type { McSeat } from "./mc-room.ts";
 import type { BufferGeometry } from "three";
 import { CylinderGeometry, MeshStandardMaterial, SphereGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -43,14 +45,36 @@ export function finish() {
   return finishes;
 }
 
+// Tools for a fitting at one place in a room, from Interior.frame.
+export type Fitting = ReturnType<Interior["frame"]>;
+type Shape = [
+  u: number,
+  y: number,
+  v: number,
+  w: number,
+  h: number,
+  d: number,
+  c: number,
+  m?: MeshStandardMaterial,
+  rx?: number,
+  rz?: number,
+];
+
+export type IconSeat = McSeat & { approach: number[] };
+
+// A room or the open deck above it.
+export interface Room extends Omit<Interior, "w" | "d" | "raised"> {
+  raised(y: number): Room;
+}
+
 export class Interior extends Build {
   declare w: number;
   declare d: number;
   declare h: number;
   declare scale: number;
-  layout: any[] = [];
-  seats: any[] = [];
-  actions: any[] = [];
+  layout: number[][] = [];
+  seats: IconSeat[] = [];
+  actions: Action[] = [];
   constructor(
     w: number,
     d: number,
@@ -88,7 +112,7 @@ export class Interior extends Build {
   }
   block(x: number, z: number, w: number, d: number, high = false) {
     const rect = [x, z, w, d].map((v) => v * this.scale);
-    this.layout.push(rect as any);
+    this.layout.push(rect as number[]);
     this.walls.rect(...(rect as [number, number, number, number]), high);
   }
   partition(
@@ -130,24 +154,22 @@ export class Interior extends Build {
       g: BufferGeometry,
       u: number,
       y: number,
-      v: number | MeshStandardMaterial,
+      v: number,
       w: number,
       h: number,
       d: number,
       c: number,
-      m: any,
+      m?: MeshStandardMaterial,
       rx = 0,
       rz = 0,
-    ) => this.shape(g, ...xyz(u, y, v as number), w, h, d, c, angle, rx, rz, m);
+    ) => this.shape(g, ...xyz(u, y, v), w, h, d, c, angle, rx, rz, m);
     return {
       point,
       box,
       shape,
-      pad: (...args: (number | MeshStandardMaterial)[]) =>
-        (shape as any)(cushion, ...args),
-      oval: (...args: (number | MeshStandardMaterial)[]) =>
-        (shape as any)(orb, ...args),
-      shade: (...args: any[]) => (shape as any)(lamp, ...args),
+      pad: (...args: Shape) => shape(cushion, ...args),
+      oval: (...args: Shape) => shape(orb, ...args),
+      shade: (...args: Shape) => shape(lamp, ...args),
       pole: (
         u: number,
         y: number,
@@ -155,7 +177,7 @@ export class Interior extends Build {
         dia: number,
         h: number,
         c: number,
-        m: MeshStandardMaterial,
+        m?: MeshStandardMaterial,
         rx = 0,
         rz = 0,
       ) => this.pole(...xyz(u, y, v), dia, h, c, angle, rx, rz, m),
@@ -190,7 +212,7 @@ export class Interior extends Build {
           angle,
           id: "ICON/" + this.seats.length,
           approach: [...point(u, stand).map((v) => v * this.scale), this.datum],
-        } as any);
+        });
       },
       decal: (
         u: number,
@@ -198,7 +220,7 @@ export class Interior extends Build {
         v: number,
         w: number,
         h: number,
-        draw: (g: any, w: any, h: any) => void,
+        draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
         px: number,
       ) => this.panel(...xyz(u, y, v), w, h, angle, draw, px),
     };

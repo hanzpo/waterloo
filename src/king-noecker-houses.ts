@@ -144,12 +144,12 @@ export function marshall(
     const face = wing(k, rect, 5.85, "siding", "sash", 1)[1];
     front(face, 170, 5.85, "siding", "sash", 2.02);
     k.pitch(
-      ...(rect as [number, number]),
+      ...(rect as [number, number, number, number]),
       5.85,
       7.25,
       3.56,
       grey,
-      false as any,
+      false,
       0.21,
     );
     k.block(

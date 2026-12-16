@@ -1,3 +1,5 @@
+import type { Order } from "./coffee-order.ts";
+import type { Reader } from "./types.ts";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { World } from "./world.ts";
 import type { actorLibrary } from "./actor-library.ts";
@@ -124,22 +126,22 @@ export function serving(pack: string) {
 }
 
 function cashier(
-  group: any,
+  group: T.Group,
   cast: ReturnType<typeof actorLibrary>,
-  wardrobe: Record<string, T.Scene>,
+  wardrobe: Record<string, T.Object3D>,
 ) {
   const clerk = new Player();
   const actor = cast.make(appearance(2, 3, 3), false);
   const root = new T.Group();
   root.name = "Tim Hortons · counter service";
   root.add(actor.scene);
-  wardrobe.hook = actor.scene.getObjectByName("head") as any;
+  wardrobe.hook = actor.scene.getObjectByName("head") as T.Scene;
   if (wardrobe.cap) wardrobe.hook.add(wardrobe.cap);
   group.add(root);
   clerk.place(206.976, -104.93, Math.PI);
   const pose = studentPose(actor, clerk, () => 0.046);
   let last = 0;
-  return (range: number, order: any, dt: number) => {
+  return (range: number, order: Order | null, dt: number) => {
     root.visible = range < 22;
     if (!root.visible) return;
     last += dt;
@@ -182,17 +184,17 @@ export interface Options {
   p: Player;
   open: (title?: string) => void;
   panel: HTMLElement;
-  button: (label: string, fn: any, gold?: boolean) => void;
+  button: (label: string, fn: () => Promise<void>, gold?: boolean) => void;
   close: () => void;
   tone: (f: number, d: number, g?: number, wave?: string) => void;
-  notify: (msg: any, time?: number) => void;
-  balance: () => any;
+  notify: (msg: string, time?: number) => void;
+  balance: () => number;
   trouble: () => string | undefined;
-  lacks: (cost: any) => Promise<string | undefined>;
-  pay: (item: any) => Promise<boolean>;
-  waiting: () => any;
+  lacks: (cost: number) => Promise<string | undefined>;
+  pay: (item: string) => Promise<boolean>;
+  waiting: () => null | string;
   collect: () => Promise<boolean>;
-  light: (root: any) => void;
+  light: (root: T.Object3D) => void;
 }
 
 export function counterService({
@@ -216,13 +218,13 @@ export function counterService({
 }: Options) {
   const store = coffeeCounter,
     till = coffeeTill(store);
-  const orders = new Map<any, T.Group>();
-  const wardrobe: Record<string, T.Scene> = {};
-  let clerk: (range: any, order: any, dt: any) => void;
+  const orders = new Map<string, T.Group>();
+  const wardrobe: Record<string, T.Object3D> = {};
+  let clerk: ReturnType<typeof cashier> | undefined;
   furnishRoom(world, loader, {
     ...barDetail,
     install(scene: T.Group) {
-      const room = barDetail.install(scene, (cap: T.Scene) => {
+      const room = barDetail.install(scene, (cap) => {
         wardrobe.cap = cap;
         light(cap);
         wardrobe.hook?.add(cap);
@@ -232,7 +234,7 @@ export function counterService({
     },
   });
   function menu() {
-    if (trouble()) return notify(trouble());
+    if (trouble()) return notify(trouble()!);
     open(store.name);
     panel.insertAdjacentHTML(
       "beforeend",
@@ -260,21 +262,13 @@ export function counterService({
     }
     till.collect(p);
   }
-  async function contact(pad: {
-    machine: boolean;
-    x: any;
-    z: any;
-    y: number;
-    nx: number;
-    nz: number;
-    item?: any;
-  }) {
+  async function contact(pad: Reader) {
     const result = till.contact(p, pad, balance());
     if (result === "paid") {
       const order = till.order!;
       const delay = order.left;
       order.left = Infinity;
-      if (!(await pay(pad.item.title))) return till.cancel(order);
+      if (!(await pay(pad.item!.title))) return till.cancel(order);
       order.left = delay;
       tone(846, 0.17);
       notify("Paid for order #" + till.order!.number);
@@ -283,7 +277,7 @@ export function counterService({
       if (!(await collect())) return;
       p.boost = Math.max(p.boost, 60);
       tone(613, 0.156);
-      notify(pad.item.title + ". You run faster for 60 seconds.");
+      notify(pad.item!.title + ". You run faster for 60 seconds.");
     }
   }
   function update(dt: number) {
@@ -305,17 +299,17 @@ export function counterService({
     if (range > 24) return;
     const hand = p.tap?.reader.collect && tapPhase(p.tap) >= contactTime;
     if (!hand && (!order || order.left > 0.42)) return;
-    const item = hand ? p.tap.reader.item : order!.item;
-    if (!orders.has(item.pack)) {
-      const pack = serving(item.pack);
+    const item = hand ? p.tap!.reader.item : order!.item;
+    if (!orders.has(item!.pack!)) {
+      const pack = serving(item!.pack!);
       light(pack);
       world.group.add(pack);
-      orders.set(item.pack, pack);
+      orders.set(item!.pack!, pack);
     }
-    const pack = orders.get(item.pack)!;
+    const pack = orders.get(item!.pack!)!;
     pack.visible = true;
     if (hand) {
-      const h = holdOrder(tapPhase(p.tap), p.tap.reader);
+      const h = holdOrder(tapPhase(p.tap!), p.tap!.reader);
       const cs = Math.cos(p.angle),
         sn = Math.sin(p.angle);
       const size = 1 - smoothstep((h.stow - 0.42) / 0.57);

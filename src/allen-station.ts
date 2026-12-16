@@ -27,7 +27,7 @@ const iron = 0x626467,
   trim = 0x45474a;
 const posts = [48.91, 52.31, 55.71, 59.11, 63.76, 67.41, 71.92, 76.12];
 
-function anchor({ frame: f, glass: g }: { frame: any; glass: any }) {
+function anchor({ frame: f, glass: g }: ReturnType<typeof allenBatches>) {
   const a = 51.545,
     b = 56.395,
     l = -0.585,
@@ -71,7 +71,11 @@ function anchor({ frame: f, glass: g }: { frame: any; glass: any }) {
   g.panel(left + 0.063, -0.26, right - 0.063, -0.26, 0.212, 2.041, "reflector");
 }
 
-function canopy({ frame: f, detail: d, glass: g }: any) {
+function canopy({
+  frame: f,
+  detail: d,
+  glass: g,
+}: ReturnType<typeof allenBatches>) {
   const begin = 48.68,
     end = 76.38;
   const roof = (r: number) => deck + 3.035 + Math.abs(r) * 0.116;
@@ -181,7 +185,7 @@ function canopy({ frame: f, detail: d, glass: g }: any) {
   }
 }
 
-function fares({ frame: f }: { frame: any }) {
+function fares({ frame: f }: ReturnType<typeof allenBatches>) {
   farePosts(f, at, deck, validators);
   fareMachines(f, machines);
   f.box(
@@ -200,13 +204,13 @@ function fares({ frame: f }: { frame: any }) {
   f.box(52.232, 52.388, 0.323, 0.471, 0.91, 1.484, iron, "service", 0x094581);
 }
 
-function southernEnd({ frame: f, detail: d }: any) {
+function southernEnd({ frame: f, detail: d }: ReturnType<typeof allenBatches>) {
   stationBins(f, [57.96, 96.051]);
   stationCabinet(f, 78.615);
   stationMap(f, d, 85.8225);
 }
 
-function lighting({ frame: f, detail: d }: any) {
+function lighting({ frame: f, detail: d }: ReturnType<typeof allenBatches>) {
   for (const s of [34.592, 83.872, 91.62, 101.24, 125.58]) {
     const approach = s < 40 || s > 114;
     const y = approach ? 0.16 - deck : 0;

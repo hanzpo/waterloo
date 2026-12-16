@@ -1,10 +1,10 @@
 declare const __GAME_REVISIONS__: Record<string, string>;
 
-declare var debugGame: any;
+declare var debugGame: import("./debug-game.ts").DebugGame;
 
 interface Window {
-  debugGame?: any;
-  stats?: any;
+  debugGame: import("./debug-game.ts").DebugGame;
+  stats?: import("./debug-game.ts").FrameStats;
   contextLosses: number;
 }
 
@@ -21,5 +21,5 @@ interface Performance {
 }
 
 declare module "three/addons/libs/meshopt_simplifier.module.js" {
-  export const MeshoptSimplifier: any;
+  export { MeshoptSimplifier } from "meshoptimizer";
 }

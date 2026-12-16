@@ -49,7 +49,7 @@ function barriers(walls: Walls) {
     [s.x + s.dx, s.z + s.dz],
   ]);
   for (const [, , , , chains] of parkWalls)
-    for (const chain of chains as any)
+    for (const chain of chains as number[][])
       for (let i = 2; i < chain.length; i += 2)
         list.push([
           [chain[i - 2], chain[i - 1]],
@@ -68,7 +68,7 @@ export function railFenceRuns(
     ...universitySites,
     ...lakeCrossings,
     ...parkCrossings,
-  ].map((site) => ({ site, local: crossingFrame(site).local }));
+  ].map((site) => ({ site, local: crossingFrame(site as number[]).local }));
   const fixed = barriers(walls);
   const ends = fixed.flat();
   const runs: number[][][] = [];
@@ -111,8 +111,8 @@ export function railFenceRuns(
         from: number[];
         open: boolean;
       }[];
-      inside: (value0: any) => boolean;
-      near: any;
+      inside: (value0: number[][]) => boolean;
+      near: number[][][];
     }[] = [];
     for (let i = 0; i < samples.length; i += 32) {
       const part = samples.slice(i, i + 33);

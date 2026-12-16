@@ -72,7 +72,7 @@ const busApproach = new Set([
   "590.55,-187.03",
   "433.77,-212.43",
 ]);
-export function onRingRoad(type: string, p: any, i: number) {
+export function onRingRoad(type: string, p: number[][], i: number) {
   if (southTrailReplaces(type, p, i)) return true;
   const [x, z] = p[i - 1];
   if (x > 316 && z < -36 && inTerminalLot(type, p, i)) return true;
@@ -266,15 +266,15 @@ export function ringRoad(b: Build) {
     -1,
   );
   slab([
-    west.at(-1),
-    east.at(-1),
+    west.at(-1)!,
+    east.at(-1)!,
     ...simple(eastCorner),
     outer[0],
     ...simple(southReturn).reverse(),
     ...simple(northReturn).reverse(),
   ]);
   band(inner, outer);
-  slab([inner.at(-1), outer.at(-1), [335.7, 61.238], [329.14, 63.682]]);
+  slab([inner.at(-1)!, outer.at(-1)!, [335.7, 61.238], [329.14, 63.682]]);
   // Flush road joint at the service lane. Its centre paint stops at the
   // west bar, outside the area reserved for pedestrians.
   line([293.001, -22.022], [294.67, -22.006], 0.099, yellow);
@@ -312,8 +312,7 @@ export function ringRoad(b: Build) {
 }
 
 function davisWalk({ slab, band }: ReturnType<typeof ringPaving>) {
-  const pave = (p: number[][] | (number[] | undefined)[]) =>
-    slab(p, t.court, 0.036);
+  const pave = (p: number[][]) => slab(p!, t.court, 0.036);
   // Under the barrel vault the bicycle racks and the entrance apron
   // share a continuous field of pavers. The opening faces the curb.
   pave([
@@ -372,9 +371,9 @@ function davisWalk({ slab, band }: ReturnType<typeof ringPaving>) {
     [289.792, -35.766],
     [293.001, -35.766],
     ...simple(northReturn).reverse(),
-    west.at(-1),
-    walk.at(-1),
-    walk.at(-2),
+    west.at(-1)!,
+    walk.at(-1)!,
+    walk.at(-2)!,
     atZ(walk, -42.968),
     [286.823, -40.74],
   ]);

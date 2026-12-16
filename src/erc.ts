@@ -48,7 +48,7 @@ function ercDirectory(b: Build) {
         g.fillStyle = "#565956";
         g.fillRect(w * 0.063, y - h * 0.137, w * 0.885, 1);
         g.fillStyle = "#f7c434";
-        g.fillText((i + 1) as any, w * 0.077, y);
+        g.fillText(String(i + 1), w * 0.077, y);
         g.fillStyle = "#fcfaf3";
         g.fillText(line, w * 0.171, y, w * 0.772);
       });

@@ -18,7 +18,7 @@ function b64urlDecode(s: string) {
 const decodeJson = (s: string) =>
   JSON.parse(new TextDecoder().decode(b64urlDecode(s)));
 
-function readCookie(header: any, name: string) {
+function readCookie(header: string | null, name: string) {
   for (const part of (header ?? "").split(";")) {
     const [k, ...v] = part.trim().split("=");
     if (k === name) return v.join("=");
@@ -27,13 +27,13 @@ function readCookie(header: any, name: string) {
 
 async function verifyToken(
   token: string,
-  getKey: (kid: any) => Promise<any>,
+  getKey: (kid: string) => Promise<CryptoKey | undefined>,
   audience: string,
   now = Date.now() / 1000,
 ) {
   const [h, p, s] = token.split(".");
   if (!h || !p || !s) return null;
-  let head: any;
+  let head: { alg?: string; kid?: string } | null;
   try {
     head = decodeJson(h);
   } catch {
@@ -71,14 +71,14 @@ async function verifyToken(
   }
 }
 
-let jwks: { keys: Map<any, any>; fetched: number };
-async function remoteKey(kid: any) {
+let jwks: { keys: Map<string, CryptoKey>; fetched: number };
+async function remoteKey(kid: string) {
   const now = Date.now();
   if (!jwks || (!jwks.keys.has(kid) && now - jwks.fetched > 60_000)) {
     const res = await fetch(`${AUTH_ORIGIN}/.well-known/jwks.json`);
     if (!res.ok) throw new Error("Sign-in keys unavailable: " + res.status);
     const { keys } = await res.json();
-    const map = new Map<any, CryptoKey>();
+    const map = new Map<string, CryptoKey>();
     for (const k of keys)
       map.set(
         k.kid,
@@ -92,14 +92,14 @@ async function remoteKey(kid: any) {
 const isLocal = (host: string) => host === "localhost" || host === "127.0.0.1";
 
 // Throws when the sign-in keys cannot be fetched.
-export async function findUser(req: any, devEmail: string) {
+export async function findUser(req: Request, devEmail?: string) {
   const host = new URL(req.url).hostname;
   if (devEmail && isLocal(host)) return { sub: "dev", email: devEmail };
   const token = readCookie(req.headers.get("cookie"), COOKIE);
   return token ? verifyToken(token, remoteKey, host) : null;
 }
 
-export const getUser = (req: any, devEmail: string) =>
+export const getUser = (req: Request, devEmail?: string) =>
   findUser(req, devEmail).catch(() => null);
 
 function redirect(location: string, cookie: string) {
@@ -109,7 +109,7 @@ function redirect(location: string, cookie: string) {
   });
 }
 
-export async function handleAuth(req: any) {
+export async function handleAuth(req: Request) {
   const url = new URL(req.url);
   if (url.pathname === CALLBACK_PATH && req.method === "POST") {
     const form = await req.formData();

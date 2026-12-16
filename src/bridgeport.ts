@@ -1,3 +1,4 @@
+import type { Action } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { outlets } from "./directory.ts";
 import { floorWalls } from "./plan.ts";
@@ -12,7 +13,7 @@ import {
 } from "./bridgeport-lot.ts";
 import { marketFloor, marketFurniture, markets } from "./bridgeport-floor.ts";
 
-export function bridgeportPlaza(walls: Walls, actions: any) {
+export function bridgeportPlaza(walls: Walls, actions: Action[]) {
   const under = (top: number) => floorWalls(walls.below(top), bridgeport);
   function loop(ring: number[][], top: number, gaps: number[] = []) {
     const { add } = under(top);
@@ -84,7 +85,7 @@ export function bridgeportPlaza(walls: Walls, actions: any) {
       actions.push({
         building,
         store,
-        name: "Shop at " + store.name,
+        name: "Shop at " + store!.name,
         x,
         z,
         y: marketFloor,

@@ -1,3 +1,4 @@
+import type { AisleSeat } from "./types.ts";
 // 037DC floor 01. Two separate short passages flank washrooms 1569 and
 // 1570. The pair by the stair opens into a shallow recess, 1568D.
 export const meetingDoors = [
@@ -95,14 +96,7 @@ export function meetingSeatNear(x: number, z: number, y: number) {
     Math.abs(y - 0.046) > 0.19
   )
     return;
-  let seat!: {
-      id: string;
-      x: number;
-      z: number;
-      angle: number;
-      y: number;
-      approach: number[] | undefined;
-    },
+  let seat!: AisleSeat,
     nearest = 0.447 ** 2;
   for (const chair of meetingSeats) {
     if (!chair.approach) continue;
@@ -110,7 +104,7 @@ export function meetingSeatNear(x: number, z: number, y: number) {
       d = (x - px) ** 2 + (z - pz) ** 2;
     if (d < nearest) {
       nearest = d;
-      seat = chair;
+      seat = chair as AisleSeat;
     }
   }
   return seat;

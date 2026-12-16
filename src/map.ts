@@ -1,5 +1,11 @@
-import type { Vector3, Group } from "three";
-import type { Car, Campus } from "./types.ts";
+import type { NorthLine } from "./ion-north-route.ts";
+import type { city } from "./city.ts";
+import type { Atlas, MapPlace } from "./large-map.ts";
+import type { BusRoute } from "./bus-guide.ts";
+import type { Friend } from "./multiplayer.ts";
+import type { Room } from "./inside.ts";
+import type { World } from "./world.ts";
+import type { Action, Campus, Destination, Place } from "./types.ts";
 import type { Player } from "./motion.ts";
 import { scooterGrid } from "./vehicle-grid.ts";
 import "./atlas.css";
@@ -20,28 +26,22 @@ import { outlets } from "./directory.ts";
 import { byId, places, iconTowers, distance, counterAction } from "./places.ts";
 import { width } from "./grounds.ts";
 import { tileSize } from "./city-plan.ts";
-export interface City {
-  root: Group;
-  update: (x: number, z: number) => void;
-  tiles: Map<any, any>;
-  chartAt: (key: any) => Promise<any>;
-  detail: (pos: Vector3, phone: boolean) => void;
-}
+export type City = ReturnType<typeof city>;
 
 export function maps(
   data: Campus,
   player: Player,
-  go: (place: any, exit?: boolean) => void,
+  go: (place: Destination, exit?: boolean) => void,
   close: () => void,
-  notify: (msg: any, time?: number) => void,
-  peers: { values: () => Generator<any, void, any> },
-  actions: any,
-  preview: (p: any) => void,
-  tracks: any[],
+  notify: (msg: string, time?: number) => void,
+  peers: { values(): Iterable<Friend> },
+  actions: Action[],
+  preview: ((p: MapPlace) => void) | undefined,
+  tracks: Parameters<typeof parkChart>[1],
   city: City,
-  busRoutes: () => any,
+  busRoutes: () => BusRoute[] | undefined,
 ) {
-  const directory = [
+  const directory: MapPlace[] = [
     ...places,
     ...iconTowers,
     ...parkStops,
@@ -52,7 +52,7 @@ export function maps(
         return {
           ...host,
           ...(zone && { x: zone.x, y: zone.y, z: zone.z }),
-          name: store.name,
+          name: store!.name,
           host,
           counter,
         };
@@ -101,10 +101,10 @@ export function maps(
       platforms.moveTo(...conestoga.point(0, r));
       platforms.lineTo(...conestoga.point(conestoga.length, r));
     }
-    for (const rail of [tracks[0], tracks[1].west]) {
-      const end = rail.sample(rail.start);
+    for (const rail of [tracks[0], (tracks[1] as NorthLine).west]) {
+      const end = rail.sample(rail.start!);
       northRails.moveTo(end.x, end.z);
-      for (let s = rail.start + 5; s < 0; s += 5) {
+      for (let s = rail.start! + 5; s < 0; s += 5) {
         const { x, z } = rail.sample(s);
         northRails.lineTo(x, z);
       }
@@ -113,15 +113,15 @@ export function maps(
     }
   }
   for (const rail of tracks) {
-    const path: any[] = [];
-    for (let s = 0; s < rail.junction; s += 5) {
+    const path: number[][] = [];
+    for (let s = 0; s < rail.junction!; s += 5) {
       const { x, z } = rail.sample(s);
       path.push([x, z]);
     }
     line(path, "#75c6df", 2);
-    const start = rail.sample(rail.junction);
+    const start = rail.sample(rail.junction!);
     streetRails.moveTo(start.x, start.z);
-    for (let s = rail.junction + 3; s < rail.length; s += 3) {
+    for (let s = rail.junction! + 3; s < rail.length; s += 3) {
       const { x, z } = rail.sample(s);
       streetRails.lineTo(x, z);
     }
@@ -137,8 +137,8 @@ export function maps(
   const radar = document
     .querySelector<HTMLCanvasElement>("#radar")!
     .getContext("2d")!;
-  let target: any = null,
-    selected: any;
+  let target: MapPlace | null = null,
+    selected: MapPlace | undefined;
   function draw(
     g: CanvasRenderingContext2D,
     x: number,
@@ -146,8 +146,8 @@ export function maps(
     scale: number,
     angle: number,
     mini: boolean,
-    interior?: any,
-    atlas?: any,
+    interior?: Place | null,
+    atlas?: Atlas,
   ) {
     const { width: w, height: h } = g.canvas;
     g.clearRect(0, 0, w, h);
@@ -162,7 +162,7 @@ export function maps(
         if (tile.chart)
           g.drawImage(
             tile.chart,
-            ...(tile.origin as [any, any, any, any, any, any]),
+            ...(tile.origin as [number, number]),
             tileSize,
             tileSize,
           );
@@ -192,7 +192,12 @@ export function maps(
       return;
     }
     const radius = Math.hypot(w, h) / (2 * scale) + 25;
-    function marker(p: Car, label: string, color: string, size: number) {
+    function marker(
+      p: { x: number; z: number },
+      label: string,
+      color: string,
+      size: number,
+    ) {
       if (Math.abs(p.x - x) > radius || Math.abs(p.z - z) > radius) return;
       g.save();
       g.translate(p.x, p.z);
@@ -220,7 +225,7 @@ export function maps(
       if (s !== player.board) marker(s, "●", "#a6ed45", mini ? 22 : 16);
     if (target?.pin) marker(target, "◆", "#ffd137", 24);
     for (const friend of peers.values()) {
-      const point = friend.zone === "world" ? friend : byId[friend.zone];
+      const point = friend.zone === "world" ? friend : byId[friend.zone!];
       if (point)
         marker(
           point,
@@ -248,9 +253,9 @@ export function maps(
   }
   function indoor(
     g: CanvasRenderingContext2D,
-    room: any,
+    room: Room,
     yaw: number,
-    zone: any,
+    zone: string,
   ) {
     const size = g.canvas.width,
       scale = (size - 42) / Math.hypot(room.w, room.d);
@@ -278,7 +283,7 @@ export function maps(
     for (const a of room.actions) dot(a.x, a.z, "#ffd137");
     for (const friend of peers.values())
       if (friend.zone === zone) dot(friend.x, friend.z, "#57ede2");
-    dot(...(room.entrance as [any, any]), "#93ebae");
+    dot(...(room.entrance as [number, number]), "#93ebae");
     g.translate(player.x, player.z);
     g.rotate(-player.angle);
     g.scale(1 / scale, 1 / scale);
@@ -292,49 +297,49 @@ export function maps(
     g.fill();
     g.restore();
   }
-  function tick(yaw: number, interior: any, room: any) {
-    if (interior) indoor(radar, room, yaw, interior.id);
+  function tick(yaw: number, interior: Place | null, room: World | Room) {
+    if (interior) indoor(radar, room as Room, yaw, interior.id);
     if (!interior) draw(radar, player.x, player.z, 1.44, yaw, true);
     const el = document.querySelector<HTMLElement>("#target")!;
     el.hidden = !target || !!interior;
     if (!el.hidden) {
       const angle =
-        Math.atan2(target.x - player.x, -(target.z - player.z)) + yaw;
-      const rise = (target.y ?? player.y) - player.y;
+        Math.atan2(target!.x - player.x, -(target!.z - player.z)) + yaw;
+      const rise = (target!.y ?? player.y) - player.y;
       el.textContent =
         "↑↗→↘↓↙←↖"[(Math.round((angle * 4) / Math.PI) + 8000) % 8] +
         "   " +
-        (target.id.length > 7 ? target.name : target.id) +
+        (target!.id.length > 7 ? target!.name : target!.id) +
         "   " +
-        Math.round(distance(target, player)) +
+        Math.round(distance(target!, player)) +
         " m" +
         (rise > 1.85 ? ", upstairs" : rise < -1.85 ? ", downstairs" : "");
-      if (distance(target, player) < 5 && Math.abs(rise) <= 1.85) {
-        notify("Reached " + target.name);
+      if (distance(target!, player) < 5 && Math.abs(rise) <= 1.85) {
+        notify("Reached " + target!.name);
         target = null;
       }
     }
   }
-  function open(panel: any, interior: any) {
+  function open(panel: HTMLDialogElement, interior: Place | null) {
     openAtlas(panel, {
       draw,
-      directory: directory as any,
+      directory,
       player,
       interior,
       target,
       city,
       routes: busRoutes?.(),
-      select(p: any, request: any) {
+      select(p, request) {
         selected = p;
-        if (request) preview?.(p);
+        if (request) preview?.(p!);
       },
-      pin(p: any) {
+      pin(p) {
         target = target === p ? null : p;
         close();
       },
-      travel(p: any) {
+      travel(p) {
         target = null;
-        go(p);
+        go(p as Destination);
         close();
       },
     });

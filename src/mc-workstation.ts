@@ -1,3 +1,4 @@
+import type { McSeat } from "./mc-room.ts";
 // A computer in desk coordinates. The screen faces +Z. The keyboard slopes
 // towards the sitter, with separate key and number pads. The iMac tapers
 // from its glass rim to its rear housing above a bent aluminium foot.
@@ -88,11 +89,7 @@ function parts() {
     faces: number[] = [],
     colours: number[] = [],
     uv: number[] = [];
-  const part = (
-    tone: number,
-    pts: [number, number, number][] | number[][],
-    keys?: number[],
-  ) => {
+  const part = (tone: number, pts: number[][], keys?: number[]) => {
     const base = vertices.length / 3,
       c = new Color(tone);
     for (const p of pts) {
@@ -106,11 +103,7 @@ function parts() {
     for (let i = 1; i < pts.length - 1; i++)
       faces.push(base, base + i, base + i + 1);
   };
-  const join = (
-    tone: number,
-    a: [number, number, number][] | number[][],
-    b: [number, number, number][] | number[][],
-  ) => {
+  const join = (tone: number, a: number[][], b: number[][]) => {
     for (let i = 0; i < a.length; i++) {
       const j = (i + 1) % a.length;
       part(tone, [a[i], b[i], b[j], a[j]]);
@@ -367,17 +360,17 @@ export function chair(
 }
 export function computer(
   b: Build,
-  seat: any,
+  seat: McSeat,
   mac: boolean,
   dual = false,
   colour: number,
 ) {
-  const a = seat.side > 0 ? 0 : Math.PI;
+  const a = seat.side! > 0 ? 0 : Math.PI;
   b.shape(
     mac ? aluminium : lcd,
-    seat.u - (dual ? 0.28 * seat.side : 0),
+    seat.u! - (dual ? 0.28 * seat.side! : 0),
     0.745,
-    seat.desk,
+    seat.desk!,
     1,
     1,
     1,
@@ -390,9 +383,9 @@ export function computer(
   if (dual)
     b.shape(
       auxiliary,
-      seat.u + 0.28 * seat.side,
+      seat.u! + 0.28 * seat.side!,
       0.745,
-      seat.desk,
+      seat.desk!,
       1,
       1,
       1,
@@ -402,5 +395,5 @@ export function computer(
       0,
       finish,
     );
-  chair(b, seat.u, seat.v, a, colour);
+  chair(b, seat.u!, seat.v!, a, colour);
 }

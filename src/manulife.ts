@@ -49,8 +49,8 @@ export function trainingEdges(walls: Walls) {
     ...conditioning,
     ...strengthTraining,
   ]) {
-    const c = Math.cos(a as any),
-      s = Math.sin(a as any);
+    const c = Math.cos(a as number),
+      s = Math.sin(a as number);
     const p = (x: number, z: number): [number, number] => [
       (u as number) + c * x + s * z,
       (v as number) - s * x + c * z,

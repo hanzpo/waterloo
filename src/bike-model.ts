@@ -1,12 +1,13 @@
+import type { Board, SceneMesh } from "./types.ts";
+import type { Player } from "./motion.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import type { Car, SceneMesh } from "./types.ts";
 import * as T from "three";
 import { bodyPaint } from "./car-model.ts";
 import { bikeLayout } from "./bike-layout.ts";
 
 export { bikeLayout };
 
-let source: any = null,
+let source: GLTF | null = null,
   frame: T.Matrix4 | null = null;
 const vector = new T.Vector3(),
   turn = new T.Quaternion(),
@@ -14,13 +15,18 @@ const vector = new T.Vector3(),
   axisX = new T.Vector3(1, 0, 0),
   axisY = new T.Vector3(0, 1, 0);
 
-function vertices(mesh: SceneMesh, into: T.Matrix4, each: (v: any) => void) {
+function vertices(
+  mesh: SceneMesh,
+  into: T.Matrix4,
+  each: (v: T.Vector3) => void,
+) {
   const a = mesh.geometry.attributes.position;
   for (let i = 0; i < a.count; i++)
     each(vector.fromBufferAttribute(a, i).applyMatrix4(into));
 }
 const under = (o: SceneMesh, name: string) => {
-  for (let a = o; a; a = a.parent as any) if (a.name === name) return true;
+  for (let a = o; a; a = a.parent as SceneMesh)
+    if (a.name === name) return true;
   return false;
 };
 
@@ -43,7 +49,7 @@ export function setBikeModel(gltf: GLTF, length: number) {
   const at = (name: string) =>
     node(name)!
       .getWorldPosition(new T.Vector3())
-      .applyMatrix4(frame as any)
+      .applyMatrix4(frame!)
       .toArray();
   const bar = node("handlebar");
   bikeLayout.pivot = at("handlebar");
@@ -57,7 +63,7 @@ export function setBikeModel(gltf: GLTF, length: number) {
   bikeLayout.pedals = [-1, 1].map((side) => {
     const p = at(side > 0 ? "pedal_L_mesh" : "pedal_R_mesh");
     return [p[0], p[1] - crank[1], p[2] - crank[2]];
-  }) as any;
+  });
   bikeLayout.front = at("wheel_F")[1];
   bikeLayout.rear = at("wheel_R")[1];
   const grips = [
@@ -72,56 +78,40 @@ export function setBikeModel(gltf: GLTF, length: number) {
   );
   const place = new T.Matrix4();
   for (const mesh of bars)
-    vertices(
-      mesh,
-      place.multiplyMatrices(frame, mesh.matrixWorld),
-      (v: any) => {
-        edge[0] = Math.min(edge[0], v.x);
-        edge[1] = Math.max(edge[1], v.x);
-      },
-    );
+    vertices(mesh, place.multiplyMatrices(frame, mesh.matrixWorld), (v) => {
+      edge[0] = Math.min(edge[0], v.x);
+      edge[1] = Math.max(edge[1], v.x);
+    });
   for (const mesh of bars)
-    vertices(
-      mesh,
-      place.multiplyMatrices(frame, mesh.matrixWorld),
-      (v: Car) => {
-        const k = v.x > 0 ? 1 : 0;
-        if (Math.abs(v.x - edge[k]) > 0.06) return;
-        grips[k][0] += v.x - (k ? 0.035 : -0.035);
-        grips[k][1] += v.y;
-        grips[k][2] += v.z;
-        grips[k][3]++;
-      },
-    );
-  bikeLayout.grips = grips.map(([x, y, z, n]) => [x / n, y / n, z / n]) as any;
+    vertices(mesh, place.multiplyMatrices(frame, mesh.matrixWorld), (v) => {
+      const k = v.x > 0 ? 1 : 0;
+      if (Math.abs(v.x - edge[k]) > 0.06) return;
+      grips[k][0] += v.x - (k ? 0.035 : -0.035);
+      grips[k][1] += v.y;
+      grips[k][2] += v.z;
+      grips[k][3]++;
+    });
+  bikeLayout.grips = grips.map(([x, y, z, n]) => [x / n, y / n, z / n]);
   let top = -Infinity,
     seat = [0, 0, 0];
   const moving = ["handlebar", "cranks", "kickstand", "wheel_R", "wheel_F"];
   const frameParts = meshes.filter((o) => !moving.some((n) => under(o, n)));
   const span = [crank[2] - 0.4, crank[2] + 0.05];
   for (const mesh of frameParts)
-    vertices(
-      mesh,
-      place.multiplyMatrices(frame, mesh.matrixWorld),
-      (v: Car) => {
-        if (v.z > span[0] && v.z < span[1] && Math.abs(v.x) < 0.12)
-          top = Math.max(top, v.y);
-      },
-    );
+    vertices(mesh, place.multiplyMatrices(frame, mesh.matrixWorld), (v) => {
+      if (v.z > span[0] && v.z < span[1] && Math.abs(v.x) < 0.12)
+        top = Math.max(top, v.y);
+    });
   let n = 0;
   for (const mesh of frameParts)
-    vertices(
-      mesh,
-      place.multiplyMatrices(frame, mesh.matrixWorld),
-      (v: Car) => {
-        if (v.z > span[0] && v.z < span[1] && v.y > top - 0.02) {
-          seat[0] += v.x;
-          seat[1] += v.y;
-          seat[2] += v.z;
-          n++;
-        }
-      },
-    );
+    vertices(mesh, place.multiplyMatrices(frame, mesh.matrixWorld), (v) => {
+      if (v.z > span[0] && v.z < span[1] && v.y > top - 0.02) {
+        seat[0] += v.x;
+        seat[1] += v.y;
+        seat[2] += v.z;
+        n++;
+      }
+    });
   bikeLayout.saddle = [0, top, seat[2] / n];
   bikeLayout.ready = true;
 }
@@ -150,7 +140,7 @@ export function createBike(paint = 0x294150) {
   const root = new T.Group();
   const rig = source.scene.clone();
   rig.matrixAutoUpdate = false;
-  rig.matrix.copy(frame);
+  rig.matrix.copy(frame!);
   root.add(rig);
   const tint = new T.Color(paint);
   rig.traverse((o: SceneMesh) => {
@@ -162,7 +152,7 @@ export function createBike(paint = 0x294150) {
     }
   });
   const part = (name: string) => {
-    const o = rig.getObjectByName(name);
+    const o = rig.getObjectByName(name)!;
     return { o, base: o.quaternion.clone() };
   };
   const bar = part("handlebar"),
@@ -204,9 +194,9 @@ export function createBike(paint = 0x294150) {
 }
 
 // Bikes ridden away from a rack stay where their rider left them.
-export function parkedBikes(scene: T.Scene, bikes: any) {
-  const shown = new Map<any, any>();
-  return (p: any, eye: Car, range = 80) => {
+export function parkedBikes(scene: T.Scene, bikes: Board[]) {
+  const shown = new Map<Board, ReturnType<typeof createBike>>();
+  return (p: Player, eye: { x: number; z: number }, range = 80) => {
     for (const bike of bikes) {
       const keep =
         bike.moved &&
@@ -227,7 +217,7 @@ export function parkedBikes(scene: T.Scene, bikes: any) {
         scene.add(rig.root);
       }
       rig.root.visible = true;
-      rig.root.position.set(bike.x, bike.y, bike.z);
+      rig.root.position.set(bike.x, bike.y!, bike.z);
       rig.root.rotation.set(0, bike.angle, 0);
     }
   };

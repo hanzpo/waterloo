@@ -1,5 +1,5 @@
+import type { PlazaKit } from "./boardwalk-plaza-water.ts";
 import type { Point } from "./types.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
 import { atBoardwalk as at } from "./boardwalk-plan.ts";
 import { lawns, parasols, radial } from "./boardwalk-plaza-plan.ts";
 
@@ -8,7 +8,7 @@ const zinc = 0xadb5ba,
   rope = 0x9a937d,
   cyan = 0x267c9e;
 const turn = 2 * Math.PI;
-const arc = (n: number, point: (a: number) => any) =>
+const arc = (n: number, point: (a: number) => number[]) =>
   Array.from({ length: n + 1 }, (_, i) => point(i / n));
 function cable(
   tube: (a: number[][], width: number, color: number, d: number) => void,
@@ -23,17 +23,7 @@ function cable(
   tube([a, mid, b], width, color, 4);
 }
 
-function dome({
-  tube,
-  orb,
-  stop,
-  m,
-}: {
-  tube: (a: any, b: any, zinc: number, d: number) => void;
-  orb: (...args: any) => any;
-  stop: (...args: any) => any;
-  m: FrontageMesh;
-}) {
+function dome({ tube, orb, stop, m }: PlazaKit) {
   const center = lawns[0];
   const rib = (i: number, t: number): [number, number, number] => {
     const a = 0.796 + (i * turn) / 6;
@@ -42,7 +32,7 @@ function dome({
       0.016 + 3.663 * Math.sin((t * Math.PI) / 2),
     ];
   };
-  orb(...center.slice(0, 2), 3.683, 0.187, 0.094, zinc, 10);
+  orb(...(center.slice(0, 2) as Point), 3.683, 0.187, 0.094, zinc, 10);
   for (let i = 0; i < 6; i++) {
     const p = rib(i, 0);
     const q = rib(i, 0.35);
@@ -85,7 +75,7 @@ function dome({
   }
   const a = rib(5, 0.37);
   const e = radial(0.796 + (5 * turn) / 6, 4.14, center);
-  const ladder = m.face((at as any)(...a), at(...e));
+  const ladder = m.face(at(a[0], a[1]), at(...e));
   for (const side of [-1, 1]) {
     const p = radial(0.796 + (5 * turn) / 6 + Math.PI / 2, 0.217 * side, e);
     tube([[...p, 0.027], [...p, 0.53], a], 0.045, cyan, 5);
@@ -107,7 +97,7 @@ function dome({
   stop(a, e, 0.204, 2.14);
 }
 
-function climber({ tube, pole, stop, m, orb }: any) {
+function climber({ tube, pole, stop, m, orb }: PlazaKit) {
   const a = [-40.63, 21.95],
     b = [-44.71, 23.78];
   const run = m.face(at(...(a as [number])), at(...(b as [number])));
@@ -159,7 +149,7 @@ function climber({ tube, pole, stop, m, orb }: any) {
   );
   for (const [i, p] of deck.entries()) {
     const q = deck[(i + 1) % deck.length];
-    pole(...p, 0.021, 2.46, 0.112, i < 2 ? charcoal : zinc);
+    pole(...(p as Point), 0.021, 2.46, 0.112, i < 2 ? charcoal : zinc);
     stop(p, p, 0.095, 2.49);
     if (i) {
       cable(tube, [...p, 2.38], [...q, 2.38], 0.08, charcoal, 0.032);
@@ -205,7 +195,7 @@ function climber({ tube, pole, stop, m, orb }: any) {
     [-44.28, 17.58],
   ]) {
     const ends = [-1, 1].map((s) => [u + 0.275 * s, v - 0.61 * s]);
-    for (const p of ends) pole(...p, 0.026, 0.847, 0.089, charcoal);
+    for (const p of ends) pole(...(p as Point), 0.026, 0.847, 0.089, charcoal);
     const pt = (s: number, d: number): [number, number] => [
       u + 0.275 * s + 0.91 * d,
       v - 0.61 * s + 0.41 * d,
@@ -223,11 +213,11 @@ function climber({ tube, pole, stop, m, orb }: any) {
         shade,
       );
     }
-    stop(...ends, 0.135, 0.86);
+    stop(...(ends as [Point, Point]), 0.135, 0.86);
   }
   const center = [-39.53, 18.37];
-  pole(...center, 0.025, 0.281, 0.278, charcoal);
-  orb(...center, 0.39, 0.764, 0.181, 0xc8c0af, 14);
+  pole(...(center as Point), 0.025, 0.281, 0.278, charcoal);
+  orb(...(center as Point), 0.39, 0.764, 0.181, 0xc8c0af, 14);
   for (let j = 0; j < 4; j++) {
     const a = (j * Math.PI) / 2;
     tube(
@@ -243,7 +233,7 @@ function climber({ tube, pole, stop, m, orb }: any) {
   stop(center, center, 0.75, 0.917);
 }
 
-function tables({ m, stop, pole, box }: any) {
+function tables({ m, stop, pole, box }: PlazaKit) {
   for (const [i, [u, v, a]] of parasols.entries()) {
     const origin = [u, v];
     const circle = (j: number, r: number) =>
@@ -282,12 +272,7 @@ function tables({ m, stop, pole, box }: any) {
   }
 }
 
-export function playGardens(kit: {
-  tube: (a: any, b: any, zinc: number, d: number) => void;
-  orb: (...args: any) => any;
-  stop: (...args: any) => any;
-  m: FrontageMesh;
-}) {
+export function playGardens(kit: PlazaKit) {
   dome(kit);
   climber(kit);
   tables(kit);

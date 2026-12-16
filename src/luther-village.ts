@@ -47,7 +47,7 @@ const images = {
   band: [24, 30, 8, 2],
 };
 
-const ground = ([x, z]: Point | number[]) => parkGrade(x, z) ?? 0;
+const ground = ([x, z]: number[]) => parkGrade(x, z) ?? 0;
 const middle = (a: number[], b: number[]): [number, number] => [
   (a[0] + b[0]) / 2,
   (a[1] + b[1]) / 2,
@@ -579,8 +579,8 @@ function landings(m: FrontageMesh, p: number[][]) {
   function apron(
     a: Point,
     b: Point,
-    c: number[] | Point,
-    d: number[] | Point,
+    c: number[],
+    d: number[],
     nx: number,
     nz: number,
   ) {

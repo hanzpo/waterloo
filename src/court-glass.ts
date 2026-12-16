@@ -1,3 +1,4 @@
+import type { repeatPanel } from "./repeat-panel.ts";
 // Original window illustrations for 160 University. Dimensions stop just
 // short of the aluminium stops on the glazing, including the two returns.
 import { arcadeLevel as L, upperWalk as H } from "./court-floor.ts";
@@ -146,17 +147,17 @@ function windowPrint(g: CanvasRenderingContext2D, i: number) {
 }
 export function glazing(
   panel: (
-    u: any,
-    y: any,
-    v: any,
-    w: any,
-    h: any,
-    a: any,
-    dw: any,
-    dh: any,
-    draw: any,
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    a: number,
+    dw: number,
+    dh: number,
+    draw: (g: CanvasRenderingContext2D) => void,
     res?: number,
-  ) => any,
+  ) => ReturnType<typeof repeatPanel>,
 ) {
   for (const [x, z, a, h, w] of [
     [488.088, 99.817, 0, L, 0.565],

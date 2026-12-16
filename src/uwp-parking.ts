@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { seagramPoint } from "./seagram-east.ts";
 import { eastGrade } from "./east-grade.ts";
 import { axlePlane, parkOnSlope } from "./parking-grade.ts";
@@ -162,7 +163,10 @@ export const courtRows: Record<string, [number, number, number, number, number, 
 // Keep the broad lot northeast of Woolwich empty. The busiest rows are
 // the service side of the Commons, the west walk and the row at Beck.
 export function courtBays() {
-  const cars = [[] as any[], [] as any[]];
+  const cars = [
+    [],
+    [] as [number, number, number, number, number, number, Matrix4][],
+  ];
   // The University grade ends at z355 on the level Seagram apron.
   const grade = (x: number, z: number) => eastGrade(x, z) ?? 0;
   const add = (name: string, indexes: number[][]) => {

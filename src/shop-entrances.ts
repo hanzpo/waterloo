@@ -100,7 +100,9 @@ export function shopEntrance(
 ) {
   if (d.building === "wcri-office") return officeLeaf(pivot, d, glass);
   const frame = new Build(Infinity);
-  const colour = d.finish ?? (d.building === "WF" ? 0x504943 : 0x292825);
+  const colour =
+    (d.finish as number | undefined) ??
+    (d.building === "WF" ? 0x504943 : 0x292825);
   const head = d.head ?? 2.461;
   // The pavilion's left mullion projects 111 mm into the cutout.
   const left = d.building === "PH" ? 0.119 : 0.035;

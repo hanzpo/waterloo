@@ -1,5 +1,6 @@
+import type { BusDent } from "./road-types.ts";
 import { clamp, ease } from "./scalar.ts";
-import type { Car, SceneMesh } from "./types.ts";
+import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 import { bend, cracks, read, split } from "./car-crush.ts";
 
@@ -8,18 +9,16 @@ const panel = 1.2949;
 
 // Adds a hit to the dents of a bus and returns the new list. The point and
 // the way in are in the bus's own frame.
-interface Entry {
-  x: number;
-  y: number;
-  z: number;
-  nx: number;
-  nz: number;
-  speed: number;
-  deep?: number;
-}
+
+// How far a dent moves a point of the bus, and nothing when it has none.
+export type Shift =
+  | ((x: number, y: number, z: number) => [number, number])
+  | 0
+  | undefined
+  | null;
 
 export function busDent(
-  dents: any[] = [],
+  dents: BusDent[] = [],
   {
     x,
     z,
@@ -31,14 +30,14 @@ export function busDent(
 ) {
   if (speed < 3) return dents;
   const side = Math.abs(nx) > Math.abs(nz);
-  const d: Entry = {
+  const d = {
     x: side ? -Math.sign(nx) * body : clamp(x, -body, body),
     y: 0.8,
     z: side ? clamp(z, -end, end) : -Math.sign(nz) * end,
     nx: side ? Math.sign(nx) : 0,
     nz: side ? 0 : Math.sign(nz),
     speed,
-  };
+  } as BusDent;
   const next = dents.slice();
   const old = next.findIndex(
     (o) => o.nx === d.nx && Math.hypot(o.x - d.x, o.z - d.z) < 0.7,
@@ -53,11 +52,11 @@ export function busDent(
 }
 
 function press(
-  dents: any,
+  dents: BusDent[],
   x: number,
   y: number,
   z: number,
-  out: any[],
+  out: number[],
   seed: number,
 ) {
   let X = x,
@@ -97,23 +96,25 @@ function press(
   return worn;
 }
 
-const bases = new WeakMap<
-  T.BufferGeometry,
-  {
-    parts: Record<string, any>;
-    index: number[];
-    spans: Float32Array;
-    inverse: T.Matrix4;
-  }
->();
-function baseOf(mesh: any) {
+type Parts = Record<string, { size: number; data: Float32Array }>;
+
+interface Base {
+  parts: Parts;
+  index: number[];
+  spans: Float32Array;
+  inverse: T.Matrix4;
+  panes?: T.Box3[];
+}
+
+const bases = new WeakMap<T.BufferGeometry, Base>();
+function baseOf(mesh: SceneMesh) {
   const { geometry } = mesh;
   if (bases.has(geometry)) return bases.get(geometry);
   mesh.updateMatrix();
-  const parts: Record<string, { size: any; data: Float32Array }> = {};
+  const parts: Parts = {};
   for (const [name, a] of Object.entries(geometry.attributes))
     parts[name] = {
-      size: (a as any).itemSize,
+      size: a.itemSize,
       data: read(
         a,
         mesh.matrix,
@@ -121,7 +122,7 @@ function baseOf(mesh: any) {
       ),
     };
   const { data } = parts.position,
-    index = Array.from(geometry.index.array);
+    index = Array.from(geometry.index!.array);
   // The shader of the route sign needs the corners of its panels, so these
   // faces stay whole.
   if (parts.uv) {
@@ -141,7 +142,7 @@ function baseOf(mesh: any) {
   for (let i = 0; i < index.length; i += 3)
     for (let k = 0; k < 3; k++) {
       const [a, b, c] = [0, 1, 2].map(
-        (n) => data[(index[i + n] as any) * 3 + k],
+        (n) => data[(index[i + n] as number) * 3 + k],
       );
       spans[i * 2 + k * 2] = Math.min(a, b, c);
       spans[i * 2 + k * 2 + 1] = Math.max(a, b, c);
@@ -152,18 +153,12 @@ function baseOf(mesh: any) {
     spans,
     inverse: mesh.matrix.clone().invert(),
   };
-  bases.set(geometry, base as any);
+  bases.set(geometry, base as Base);
   return base;
 }
 
 // The separate windows: a group number for each triangle, and their boxes.
-function panesOf(base: {
-  parts: Record<string, any>;
-  index: number[];
-  spans: Float32Array;
-  inverse: T.Matrix4;
-  panes?: any;
-}) {
+function panesOf(base: Base) {
   if (base.panes) return base.panes;
   const { data } = base.parts.position;
   const ids = new Map<string, number>(),
@@ -182,7 +177,7 @@ function panesOf(base: {
     up[root(spots[i]!)] = root(spots[i + 1]!);
     up[root(spots[i + 1]!)] = root(spots[i + 2]!);
   }
-  const boxes = new Map<any, T.Box3>();
+  const boxes = new Map<number, T.Box3>();
   spots.forEach((spot, i) => {
     const r = root(spot!);
     if (!boxes.has(r)) boxes.set(r, new T.Box3());
@@ -198,9 +193,9 @@ function panesOf(base: {
 // A side window cracks first and then falls out. The windscreen is laminated,
 // so it only cracks.
 const from = new T.Vector3();
-function paneState(box: any, dents: any) {
+function paneState(box: T.Box3, dents: BusDent[]) {
   let worst = 0,
-    hit: any;
+    hit: BusDent | undefined;
   for (const d of dents) {
     const force =
       d.speed * (1 - box.distanceToPoint(from.set(d.x, d.y, d.z)) / 3);
@@ -211,14 +206,10 @@ function paneState(box: any, dents: any) {
 }
 
 const reach = 1.7;
-function nearDent(dents: any) {
-  return (
-    { position: { data }, sign }: { position: any; sign: number },
-    a: number,
-    b: number,
-  ) =>
-    !((sign as any)?.data[a] > 0.5 && (sign as any).data[b] > 0.5) &&
-    dents.some((d: Car) => {
+function nearDent(dents: BusDent[]) {
+  return ({ position: { data }, sign }: Parts, a: number, b: number) =>
+    !(sign?.data[a] > 0.5 && sign.data[b] > 0.5) &&
+    dents.some((d) => {
       const x = data[a * 3],
         y = data[a * 3 + 1],
         z = data[a * 3 + 2];
@@ -241,13 +232,13 @@ function nearDent(dents: any) {
 }
 
 // The faces that a dent can reach, and the rest.
-function around({ index, spans }: any, dents: any) {
-  const close: any[] = [],
-    rest: any[] = [];
+function around({ index, spans }: Base, dents: BusDent[]) {
+  const close: number[] = [],
+    rest: number[] = [];
   for (let i = 0; i < index.length; i += 3) {
     const at = i * 2;
     const hit = dents.some(
-      (d: Car) =>
+      (d) =>
         spans[at] < d.x + reach &&
         spans[at + 1] > d.x - reach &&
         spans[at + 2] < d.y + reach &&
@@ -263,36 +254,36 @@ function around({ index, spans }: any, dents: any) {
 // Bends the fixed meshes of one bus, one mesh for each call of `step`, so a
 // crash does not hold up a frame. `moved` places the doors and the seats.
 export function busCrush(
-  meshes: any[],
+  meshes: SceneMesh[],
   glass?: T.Object3D,
   near?: T.Group,
-  moved?: (shift: any) => void,
+  moved?: (shift: Shift) => void,
 ) {
   const own = new Map<SceneMesh, T.BufferGeometry>(),
-    extra: any[] = [];
+    extra: T.Mesh[] = [];
   const [skin, lining] = meshes;
   const whole = new Map(meshes.map((mesh) => [mesh, mesh.geometry]));
-  let queue: (number | undefined)[] = [],
-    dents: any,
+  let queue: SceneMesh[] = [],
+    dents: BusDent[] | undefined,
     seed: number;
-  function wear(mesh: any, geometry?: T.BufferGeometry) {
+  function wear(mesh: SceneMesh, geometry?: T.BufferGeometry) {
     own.get(mesh)?.dispose();
     if (geometry) own.set(mesh, geometry);
     else own.delete(mesh);
-    mesh.geometry = geometry ?? whole.get(mesh);
+    mesh.geometry = geometry ?? whole.get(mesh)!;
     if (mesh !== glass) return;
     for (const mark of extra.splice(0)) {
       mark.removeFromParent();
       mark.geometry.dispose();
     }
   }
-  function set(list?: any, code = 0) {
+  function set(list?: BusDent[], code = 0) {
     [dents, seed] = [list, code];
-    const point: any[] = [];
+    const point: number[] = [];
     moved?.(
       dents?.length &&
         ((x: number, y: number, z: number): [number, number] => {
-          press(dents, x, y, z, point, seed);
+          press(dents!, x, y, z, point, seed);
           return [point[0] - x, point[2] - z];
         }),
     );
@@ -301,21 +292,21 @@ export function busCrush(
   }
   // The windows that are left, and the cracks in them.
   function windows(
-    base: any,
-    parts: Record<string, any>,
+    base: Base,
+    parts: Parts,
     places: Float32Array,
     all: number[],
   ) {
-    const panes = panesOf(base).map((box: any) => ({
+    const panes = panesOf(base).map((box: T.Box3) => ({
       box,
-      faces: [],
-      ...paneState(box, dents),
+      faces: [] as number[][],
+      ...paneState(box, dents!),
     }));
     const faces: number[] = [];
     const { data } = parts.position;
     for (let i = 0; i < all.length; i += 3) {
       const face = [all[i], all[i + 1], all[i + 2]];
-      const pane = panes.find(({ box }: { box: any }) =>
+      const pane = panes.find(({ box }) =>
         face.every((v) => box.containsPoint(from.fromArray(data, v * 3))),
       );
       if (pane?.level === 2) continue;
@@ -323,35 +314,35 @@ export function busCrush(
       if (pane?.level === 1) pane.faces.push(face);
     }
     const marks = panes.map(
-      ({ hit, faces: list }: { hit: Car; faces: number[][] }, i: number) =>
+      ({ hit, faces: list }, i) =>
         list.length &&
-        cracks(places, list, from.set(hit.x, hit.y, hit.z), seed + i, 1.5),
+        cracks(places, list, from.set(hit!.x, hit!.y, hit!.z), seed + i, 1.5),
     );
-    return { faces, marks: marks.filter(Boolean) };
+    return { faces, marks: marks.filter(Boolean) as T.Mesh[] };
   }
   function step() {
     const mesh = queue.shift();
     if (!mesh) return false;
     wear(mesh);
     const base = baseOf(mesh)!;
-    const { close, rest } = around(base, dents);
+    const { close, rest } = around(base, dents!);
     const { parts, index } = split(
       { parts: { ...base.parts }, index: close },
-      { passes: 6, fine: mesh === skin ? 0.17 : 0.3, wanted: nearDent(dents) },
+      { passes: 6, fine: mesh === skin ? 0.17 : 0.3, wanted: nearDent(dents!) },
     );
     // The lining has fewer points than the skin. Keep it clear of the folds.
     const deeper =
       mesh === lining
-        ? dents.map((d: any) => ({ ...d, deep: d.deep * 1.1 + 0.03 }))
+        ? dents!.map((d) => ({ ...d, deep: d.deep * 1.1 + 0.03 }))
         : dents;
-    const { places, turned } = bend({ parts }, deeper, seed, press, [
+    const { places, turned } = bend({ parts }, deeper!, seed, press, [
       ...new Set(index),
     ]);
     const all = index.concat(rest);
     const { faces, marks } =
-      (mesh as any) === glass
+      mesh === glass
         ? windows(base, parts, places, all)
-        : { faces: all, marks: [] };
+        : { faces: all, marks: [] as T.Mesh[] };
     const geometry = new T.BufferGeometry();
     for (const [name, { data, size }] of Object.entries(parts))
       if (name !== "sign")

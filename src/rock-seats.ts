@@ -20,7 +20,7 @@ const gardenSeats: {
   z: number;
   y: number;
   angle: number;
-  approach: (number | undefined)[];
+  approach: number[];
 }[] = [];
 for (const [i, { point, angle, length, places }] of courtBenches.entries()) {
   for (const side of [-1, 1]) {
@@ -36,7 +36,7 @@ for (const [i, { point, angle, length, places }] of courtBenches.entries()) {
           z,
           y: breakPool.deck + 0.452,
           angle: facing === 1 ? angle : angle + Math.PI,
-          approach: [a, b, gardenGrade(a, b)],
+          approach: [a, b, gardenGrade(a, b)!],
         });
       }
     }
@@ -56,7 +56,7 @@ export function gardenSeatNear(x: number, z: number, y: number) {
     z: number;
     y: number;
     angle: number;
-    approach: (number | undefined)[];
+    approach: number[];
   };
   let range = 0.481 ** 2;
   for (const seat of gardenSeats) {

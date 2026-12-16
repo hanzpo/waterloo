@@ -28,7 +28,7 @@ export function stand(p: Player, floor: number, dt: number) {
 
 // Where a point is inside the car that this player drives. The other cars
 // have edges in the walls.
-function inCar(car: Car, x: number, z: number, y: number, room = 0.25) {
+function inCar(car: Car | null, x: number, z: number, y: number, room = 0.25) {
   if (!car || Math.abs(car.y - y) > 1.6) return null;
   const dx = x - car.x,
     dz = z - car.z,
@@ -43,18 +43,18 @@ function inCar(car: Car, x: number, z: number, y: number, room = 0.25) {
 }
 
 // A car that touches a walker moves them to its nearest side.
-export function pushedBy(car: Car, p: Player) {
+export function pushedBy(car: Car | null, p: Player) {
   const at = inCar(car, p.x, p.z, p.y);
   if (!at) return false;
   const spot =
     at.wide < at.long
       ? carPoint(
-          car,
+          car!,
           at.across + (Math.sign(at.across) || 1) * at.wide,
           at.along,
         )
       : carPoint(
-          car,
+          car!,
           at.across,
           at.along + (Math.sign(at.along) || 1) * at.long,
         );
@@ -65,7 +65,7 @@ export function pushedBy(car: Car, p: Player) {
 
 export function byVehicle(
   walls: Walls,
-  car: Car,
+  car: Car | null,
   x: number,
   z: number,
   y: number,
@@ -108,7 +108,7 @@ export function open(
 // The heading nearest to the wanted one that has room ahead. The side that
 // was free before is tried first, so a walker follows a wall one way.
 export function wayRound(
-  p: any,
+  p: Player,
   heading: number,
   walls: Walls,
   car: Car,

@@ -1,3 +1,4 @@
+import type { LotRow } from "./king-lots.ts";
 import type { CityTile, Detail, Edge } from "./types.ts";
 import type { Object3D } from "three";
 import type { FrontageMesh } from "./king-student-mesh.ts";
@@ -10,17 +11,14 @@ import { huether } from "./king-uptown-huether.ts";
 import { danceStudio } from "./king-uptown-bridgeport.ts";
 import { waterlooGarage } from "./king-uptown-garage.ts";
 
-const sites = {
+type Draw = (block: FrontageMesh, trim: FrontageMesh, ring: number[][]) => void;
+const sites: Record<string, LotRow<Draw>[]> = {
   "3_2": [
     [1333.7, 1106.2, danceStudio],
     [1293.6, 1139.4, huether],
     [1379.7, 1168.5, waterlooGarage],
   ],
-  "3_3": [[1363.8, 1219.7, princessTwin]] as [
-    number,
-    number,
-    (g: FrontageMesh, trim: FrontageMesh) => void,
-  ][],
+  "3_3": [[1363.8, 1219.7, princessTwin]],
 };
 
 const images: Record<string, number[]> = {
@@ -120,7 +118,7 @@ export function kingUptown(
   edges: Edge[],
   details: Detail[],
 ) {
-  if (!sites[key as keyof typeof sites]) return data;
+  if (!sites[key]) return data;
   if (!material) {
     const map = texture("art/KingPrincess");
     map.flipY = false;
@@ -132,12 +130,8 @@ export function kingUptown(
   }
   const block = frontageMesh(group, edges, { images, material });
   const trim = frontageMesh(group, edges, { images, material });
-  const result = kingLots(
-    key,
-    data,
-    sites,
-    (draw: (block: FrontageMesh, trim: FrontageMesh, ring: any) => any, ring) =>
-      draw(block, trim, ring),
+  const result = kingLots(key, data, sites, (draw, ring) =>
+    draw(block, trim, ring),
   );
   block.finish("King North at Princess " + key);
   const detail = trim.finish("Princess storefront trim " + key);

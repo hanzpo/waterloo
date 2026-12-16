@@ -1,5 +1,4 @@
 import type { CityTile, Detail, Edge, GroundSheet, Point } from "./types.ts";
-import type { Build } from "./build.ts";
 import type { Object3D } from "three";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
@@ -108,7 +107,7 @@ function ring(list: number[][]) {
 
 function block(
   m: FrontageMesh,
-  corners: number[][] | Point[],
+  corners: number[][],
   y: number,
   top: number,
   skin: string,
@@ -146,7 +145,7 @@ function unit(
 
 function post(
   m: FrontageMesh,
-  face: any,
+  face: Frontage,
   u: number,
   d: number,
   y: number,
@@ -167,7 +166,7 @@ function facade(m: FrontageMesh, a: number[], b: number[], height: number) {
 
 function gable(
   m: FrontageMesh,
-  f: any,
+  f: Frontage,
   l: number,
   r: number,
   back: number,
@@ -355,7 +354,7 @@ function outside(
   m: FrontageMesh,
   corners: Point[],
   height: number,
-  panel: (f: any, i: any, w: any) => void,
+  panel: (f: Frontage, i: number, w: number) => void,
 ) {
   for (let i = 0; i < corners.length; i++) {
     const f = facade(m, corners[i], corners[(i + 1) % corners.length], height);
@@ -502,7 +501,7 @@ function hip(
 
 function portico(
   m: FrontageMesh,
-  f: Build | Frontage,
+  f: Frontage,
   center: number,
   width: number,
   depth: number,
@@ -519,7 +518,7 @@ function portico(
       center + 0.23,
       y + 0.19,
       y + 0.42,
-      name as any,
+      name,
       depth + 0.025,
     );
   for (const u of [l + 0.39, r - 0.39])

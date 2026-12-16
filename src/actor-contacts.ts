@@ -1,5 +1,5 @@
+import type { Reader, SceneMesh } from "./types.ts";
 import type { Group, Object3D } from "three";
-import type { SceneMesh } from "./types.ts";
 import type { Player } from "./motion.ts";
 import { holdOrder } from "./coffee-order.ts";
 import { tapPhase, tapWeight } from "./ion-fare.ts";
@@ -37,7 +37,7 @@ const squeeze = [0.28, -0.11, 0.295, 0.39, 0.015, 0.335];
 
 function contactLimb(bones: Record<string, SceneMesh>, side: number) {
   const limb = (n: string) => bones[n + (side > 0 ? "_L" : "_R")];
-  const fingers: { bone: any; base: any; bend: number }[] = [];
+  const fingers: { bone: SceneMesh; base: Quaternion; bend: number }[] = [];
   for (const [f, name] of ["index", "middle", "ring", "pinky"].entries()) {
     for (let i = 0; i < 3; ++i) {
       const bone = limb(name + "_0" + (i + 1));
@@ -104,11 +104,16 @@ export interface Layout {
 }
 
 export interface Options {
-  aim: (bone: any, tip: any, direction: Vector3, weight: number) => void;
+  aim: (
+    bone: SceneMesh,
+    tip: SceneMesh,
+    direction: Vector3,
+    weight: number,
+  ) => void;
   reach: (
-    a: any,
-    b: any,
-    c: any,
+    a: SceneMesh,
+    b: SceneMesh,
+    c: SceneMesh,
     target: Vector3,
     pole: Vector3,
     t: number,
@@ -118,7 +123,7 @@ export interface Options {
 export function actorContacts(
   bones: Record<string, SceneMesh>,
   { aim, reach }: Options,
-  rotate: (bone: any, x: number, y: number, z: number) => void,
+  rotate: (bone: SceneMesh, x: number, y: number, z: number) => void,
 ) {
   const limbs = [contactLimb(bones, -1), contactLimb(bones, 1)];
   const target = new Vector3(),
@@ -167,7 +172,7 @@ export function actorContacts(
     closeHand(arm, 0.3 * w);
   }
 
-  function pickup(time: number, item: any) {
+  function pickup(time: number, item: Reader) {
     const h = holdOrder(time, item);
     if (!h.weight) return;
     const reachOut = h.weight * (1 - h.lift),
@@ -189,12 +194,12 @@ export function actorContacts(
   // Card long edge follows the fingers. At contact its broad face is
   // parallel to the metal reader or upright vending-machine display.
   function tap(p: Player) {
-    const phase = tapPhase(p.tap);
-    if (p.tap.reader.collect) return pickup(phase, p.tap.reader);
+    const phase = tapPhase(p.tap!);
+    if (p.tap!.reader.collect) return pickup(phase, p.tap!.reader);
     const w = tapWeight(phase);
     if (!w) return;
     const arm = limbs[0];
-    const r = p.tap.reader;
+    const r = p.tap!.reader;
     const sx = Math.cos(p.angle),
       sz = Math.sin(p.angle);
     const dx = r.x - p.x,
@@ -308,7 +313,7 @@ export function actorContacts(
   function rideBike(
     body: Group | Object3D,
     p: Player,
-    drive: { steer: any; brake: any; crank?: number },
+    drive: { steer: number; brake: number; crank?: number },
   ) {
     const t = p.ride;
     const approach =
@@ -333,7 +338,7 @@ export function actorContacts(
     if (leaving) body.position.x = 0.58 * (1 - t);
     const [, seat, back] = bikeLayout.saddle;
     const [, cy, cz] = bikeLayout.crank,
-      [, py, pz] = bikeLayout.pedals[0] as any;
+      [, py, pz] = bikeLayout.pedals[0];
     const low = cy - Math.hypot(py, pz) + 0.075,
       reachable = Math.sqrt(
         Math.max(0, (legLength * 0.97) ** 2 - (back + 0.04 - cz) ** 2),
@@ -371,7 +376,7 @@ export function actorContacts(
   function ride(
     body: Group | Object3D,
     p: Player,
-    drive: { steer: any; brake: any; crank?: number },
+    drive: { steer: number; brake: number; crank?: number },
   ) {
     if (p.board?.kind === "bike") return rideBike(body, p, drive);
     const t = p.ride;
@@ -506,7 +511,7 @@ export function actorContacts(
     point: Vector3,
     w: number,
     closure = 0,
-    prop: string,
+    prop?: string | null,
   ) {
     if (w < 0.001) return;
     const arm = limbs[side > 0 ? 1 : 0];
@@ -564,7 +569,12 @@ export function actorContacts(
     level = new Quaternion();
   // The saw hangs from the chest, so it carries the walk and both hands
   // stay on their handles. bite leans it into the fence.
-  function saw(frame: SceneMesh, bite: number, time: number, limp: boolean) {
+  function saw(
+    frame: Pick<Object3D, "position" | "quaternion">,
+    bite: number,
+    time: number,
+    limp: boolean,
+  ) {
     rotate(bones.spine, 0.1 * bite, -0.08 - 0.1 * bite, 0);
     rotate(bones.chest, 0.06 * bite, -0.08 - 0.08 * bite, 0);
     rotate(bones.neck, 0.1 * bite, 0.12 + 0.16 * bite, 0);
@@ -597,7 +607,7 @@ export function actorContacts(
   }
 
   // Right and left points on two upright bars, in the avatar frame.
-  function bars(points: any[], w: number, effort: number) {
+  function bars(points: Vector3[], w: number, effort: number) {
     rotate(bones.spine, 0.1 * w - 0.12 * effort, 0, 0);
     rotate(bones.neck, 0.06 * w, 0, 0);
     for (let i = 0; i < 2; i++) {

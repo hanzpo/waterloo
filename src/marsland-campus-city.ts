@@ -80,7 +80,7 @@ export function marslandCampusLot(x: number, z: number) {
 }
 
 export function marslandCampusParking(colors: number[]) {
-  const groups = [0, 1].map((type) => ({ type, poses: [] as any[] }));
+  const groups = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
   for (const [i, [lane, bay]] of [
     [0, 4],
     [0, 8],

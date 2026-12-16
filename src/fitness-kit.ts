@@ -6,8 +6,8 @@ import { middle, weights, cardio } from "./fitness-floor.ts";
 const east = Math.PI / 2,
   west = -east,
   back = Math.PI;
-export const strength: any[] = [],
-  aerobic: any[] = [];
+export const strength = [],
+  aerobic = [];
 interface Gear {
   part: string | number;
   u: number;
@@ -37,7 +37,7 @@ interface Gear {
 }
 
 function place(
-  list: any,
+  list: Gear[],
   part: string | number,
   u: number,
   y: number,
@@ -94,8 +94,8 @@ const platforms: {
   y: number;
   v: number;
   angle: number;
-  width: any;
-  depth: any;
+  width: number;
+  depth: number;
 }[] = [];
 for (const [u, v, a, bar, bench] of stands) {
   const at = groupAt(u, weights, v, a);
@@ -110,8 +110,8 @@ const bridges: {
   y: number;
   v: number;
   angle: number;
-  width: any;
-  depth: any;
+  width: number;
+  depth: number;
 }[] = [];
 // The lat and seated row towers share a weight stack. The bridge spans
 // the open aisle and the short presses face out from the assembly.

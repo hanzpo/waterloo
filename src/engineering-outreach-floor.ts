@@ -1,3 +1,4 @@
+import type { mbet } from "./engineering-conrad-floor.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import {
@@ -9,7 +10,7 @@ import {
 // 067E7 / 01. The column at the corner of 1302 sits above station 908
 // and a little south of 185. Read across the plan towards the east lobby.
 export const outreach = roomFrame(908, 185, "PSE", 1),
-  outreachSeats: any[] = [];
+  outreachSeats = [];
 const half = Math.PI / 2;
 const glazed = { shopfront: true };
 const single = { single: true };
@@ -44,38 +45,18 @@ export const junior = studyGroup(outreach, outreachSeats, "E7/1327"),
 for (const [group, z, end] of [
   [junior, 11.753, -1],
   [senior, 18.934, 1],
-]) {
-  (group as any).table(
-    3.594,
-    z,
-    4.394,
-    1.226,
-    true,
-    6,
-    [-1, 1],
-    [-1, 1],
-    "studio",
-  );
-  (group as any).table(
-    7.062,
-    z,
-    4.394,
-    1.226,
-    true,
-    6,
-    [-1, 1],
-    [-1, 1],
-    "studio",
-  );
+] as [(typeof mbet)[number], number, number][]) {
+  group.table(3.594, z, 4.394, 1.226, true, 6, [-1, 1], [-1, 1], "studio");
+  group.table(7.062, z, 4.394, 1.226, true, 6, [-1, 1], [-1, 1], "studio");
   for (const s of [-1, 1]) {
     const x = 3.594 + s * 0.331,
       a = (z as number) + 2.493 * (end as number);
     const approach = [x + s * 0.712, a];
-    (group as any).tables[0].chairs.push(
+    (group as (typeof mbet)[number]).tables[0].chairs.push(
       place(
         outreach,
         outreachSeats,
-        (group as any).name + "/end/" + s,
+        (group as typeof junior).name + "/end/" + s,
         x,
         a,
         (end as number) > 0 ? Math.PI : 0,
@@ -94,7 +75,7 @@ export const carrels: {
   depth: number;
   s: number;
   screen: boolean;
-  c: { x: number; z: any; yaw: number };
+  c: { x: number; z: number; yaw: number };
 }[] = [];
 function desk(
   x: number,
@@ -160,7 +141,7 @@ export const atriumBenches = [
   [566, 372],
   [556, 474],
 ];
-export const atriumSeats: any[] = [];
+export const atriumSeats = [];
 for (const [u, v] of atriumBenches) {
   const [x, z] = outreach.local(u, v);
   for (const d of [-0.841, 0, 0.841])
@@ -196,14 +177,14 @@ for (const z of sofas)
 export const cafeTables: {
   x: number;
   z: number;
-  chairs: { x: number; z: any; yaw: number }[];
+  chairs: { x: number; z: number; yaw: number }[];
 }[] = [];
 for (const [x, z] of [
   [32.338, 33.457],
   [35.587, 33.412],
   [38.637, 33.497],
 ]) {
-  const chairs: { x: number; z: any; yaw: number }[] = [];
+  const chairs: { x: number; z: number; yaw: number }[] = [];
   for (const s of [-1, 1])
     chairs.push(
       place(

@@ -26,11 +26,21 @@ function porch(
   t: FrontageMesh,
   p: typeof springSteps | typeof youngSteps,
   finish: string,
-  trim: any,
+  trim: number | string,
 ) {
   const { wall, lip, left: n, right: s, start, end, run, rise, steps } = p;
   const top = 0.031 + steps * rise;
-  plinth(g, wall + 0.006, lip, n, s, -0.04, top, finish, trim);
+  plinth(
+    g,
+    wall + 0.006,
+    lip,
+    n,
+    s,
+    -0.04,
+    top,
+    finish,
+    trim as string | undefined,
+  );
   for (let j = 1; j < steps; j++) {
     const edge = lip + j * run;
     const f = g.face(point(edge, end), point(edge, start));

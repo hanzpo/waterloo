@@ -45,7 +45,7 @@ export const lectureCuts = theatres
       [0, 1],
     ].map(([u, side]) => ft(h, u, side * (wing(u) - 0.048))),
   )
-  .concat(rotundaCuts as any);
+  .concat(rotundaCuts as [number, number][][]);
 
 // Counted at 9:22 of the faculty tour. The film establishes the total,
 // 250. The exact allocation among the more distant rows is estimated.

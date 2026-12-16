@@ -21,7 +21,7 @@ const walk = [110.50,113.18,115.98,118.7,121.43,124.2,126.96,129.59,132.37,135.2
 // Keep the paint and both sets of wheel contacts on the same axes.
 function row(
   stations: number[],
-  at: (u: number, b: number) => any,
+  at: (u: number, b: number) => Point,
   angle: number,
   depth: number,
 ) {
@@ -175,7 +175,7 @@ export function plazaBays() {
 // Clusters in the mulched pockets. The two gaps midway down the row are
 // the public walks. Reuse the clipped shrubs already on Molly's patio.
 export function plazaShrubs() {
-  const plants: any[] = [];
+  const plants = [];
   // prettier-ignore
   const hedges = [
     [470.96,78.37,472.68,79.86,3,.64],
@@ -206,7 +206,7 @@ export function plazaShrubs() {
         1.926 * i,
         s * (1 - 0.067 * (i % 3)),
         null,
-        eastGrade(a, c) + 0.032,
+        eastGrade(a, c)! + 0.032,
       ]);
     }
   return plants;

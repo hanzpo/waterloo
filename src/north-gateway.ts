@@ -20,15 +20,7 @@ const walks = new Set([
   "50.99,-360.52",
   "62.43,-397.28",
 ]);
-export function gatewayPath(
-  type: string,
-  p:
-    | number[][]
-    | string
-    | (number[] | undefined)[]
-    | (string | number[] | undefined)[],
-  i: number,
-) {
+export function gatewayPath(type: string, p: number[][], i: number) {
   const [x, z] = p[0]!;
   if (((z as number) < -436 || x === 394.81) && columbiaPath(type, p, i))
     return true;
@@ -107,7 +99,7 @@ const exit = [
   [63.37257, -370.740559, 0.047],
 ];
 const south = [
-  mouth.at(-1),
+  mouth.at(-1)!,
   [-7.538, -367.017, 0.061],
   [1.48, -366.952],
   [12.679, -366.883],
@@ -116,8 +108,7 @@ const south = [
   [40.34, -366.738, 0.046],
   exit[0],
 ];
-const plain = (a: number[][] | (number[] | undefined)[]) =>
-  a.map(([x, z]: any) => [x, z]);
+const plain = (a: number[][]) => a.map(([x, z]: number[]) => [x, z]);
 
 function busPocket(
   p: ReturnType<typeof ringPaving>,
@@ -126,14 +117,14 @@ function busPocket(
     c,
     r,
   }: {
-    l: (number[] | undefined)[];
+    l: number[][];
     c: number[][];
-    r: (number[] | undefined)[];
+    r: number[][];
   },
 ) {
   const { band, slab, curb, line } = p;
   const north = [
-    l.at(-1),
+    l.at(-1)!,
     [-13.809, -379.517],
     [-11.724, -379.511, 0.048],
     westWalk,
@@ -145,8 +136,8 @@ function busPocket(
     [56.05, -379.046],
     [63.24743, -377.739441, 0.046],
   ];
-  const lower = [r.at(-1), [-16.79, -370.703], [-14.487, -370.614], ...mouth];
-  const start = c.at(-1),
+  const lower = [r.at(-1)!, [-16.79, -370.703], [-14.487, -370.614], ...mouth];
+  const start = c.at(-1)!,
     end = [63.31, -374.24];
   const mid = [
     start,
@@ -174,13 +165,13 @@ function busPocket(
     ...nose.slice().reverse(),
     ...plain(westReturn).slice(1).reverse(),
   ]);
-  slab([...north.slice(5), ...mid.slice(5).reverse()]);
+  slab([...north.slice(5), ...mid.slice(5).reverse()]!);
   slab([mid[5], mid[6], south[6], south[5]]);
   slab([mid[6], mid[7], exit[0], south[6]]);
   slab([mid[7], mid[8], ...exit.slice().reverse()]);
-  curb([...north.slice(0, 4), ...westReturn], 1);
-  curb([...eastReturn, ...north.slice(6)], 1);
-  curb([...lower.slice(0, -1), ...south, ...exit.slice(1)], -1);
+  curb([...north.slice(0, 4), ...westReturn]!, 1);
+  curb([...eastReturn, ...north.slice(6)]!, 1);
+  curb([...lower.slice(0, -1), ...south, ...exit.slice(1)]!, -1);
   slab(
     [
       lower[0],
@@ -324,7 +315,7 @@ const west = [
   [1.152, -427.032],
   [1.155, -422.5],
   [1.066, -404.1],
-  westReturn.at(-1),
+  westReturn.at(-1)!,
 ];
 const westIsland = [
   [8.965, -435.217],
@@ -354,7 +345,7 @@ const eastIsland = [
   [18.368, -435.132],
   [18.123, -422.5],
   [18.035, -404.1],
-  nose.at(-1),
+  nose.at(-1)!,
 ];
 const head = [
   westIsland[0],
@@ -376,19 +367,15 @@ function hagey(p: ReturnType<typeof ringPaving>) {
   const { slab, curb, band } = p;
   const left = atZ(west, westIsland[0][1]),
     right = atZ(east, eastIsland[0]![1]);
-  slab([
-    ...west.slice(0, 3),
-    left,
-    ...head,
-    right,
-    ...east.slice(0, 3).reverse(),
-  ]);
+  slab(
+    [...west.slice(0, 3), left, ...head, right, ...east.slice(0, 3).reverse()]!,
+  );
   slab([left, ...west.slice(3, 7), ...westIsland.slice(0, 3).reverse()]);
   slab([west[6], west[7], ...westIsland.slice(2, 10).reverse()]);
   slab([west[7], west[8], ...westIsland.slice(9).reverse()]);
   slab([right, ...east.slice(3, 7), eastIsland[1], eastIsland[0]]);
   band(east.slice(6), eastIsland.slice(1));
-  curb(west.slice().reverse(), 1);
+  curb(west.slice().reverse()!, 1);
   curb(east, 1);
   const island = [
     ...westIsland.slice().reverse(),
@@ -396,7 +383,7 @@ function hagey(p: ReturnType<typeof ringPaving>) {
     ...eastIsland,
     ...nose.slice(0, -1).reverse(),
   ];
-  curb(island, -1);
+  curb(island!, -1);
   // West and east walks have different alignments, taper and paving.
   // The path from R terminates in the west ramp at a shallow angle.
   band(
@@ -517,11 +504,11 @@ function paint(p: ReturnType<typeof ringPaving>) {
 export function gateway(
   b: Build,
   data: Campus,
-  p: any,
+  p: ReturnType<typeof ringPaving>,
   ends: {
-    l: (number[] | undefined)[];
+    l: number[][];
     c: number[][];
-    r: (number[] | undefined)[];
+    r: number[][];
   },
 ) {
   const back = busPocket(p, ends);

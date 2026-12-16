@@ -20,13 +20,13 @@ const graphite = 0x313233,
   ochre = 0xdcb747,
   blue = 0x1d7688;
 function booth(
-  world: any,
+  world: Build,
   name: number | string,
   x: number,
   y: number,
   z: number,
   r: number,
-  draw: (b: any) => void,
+  draw: (b: Build) => void,
 ) {
   const p = new Build(Infinity);
   p.key = () => "";
@@ -618,7 +618,7 @@ function halls(b: Build) {
 export function teachingLabs(world: World | Build) {
   for (const r of rooms) {
     booth(
-      world,
+      world as Build,
       r.number,
       (r.l + r.r) / 2,
       two,
@@ -628,7 +628,7 @@ export function teachingLabs(world: World | Build) {
     );
   }
   booth(
-    world,
+    world as Build,
     "2853 · Laboratory entrances",
     17.669,
     two,
@@ -637,7 +637,7 @@ export function teachingLabs(world: World | Build) {
     laboratorySigns,
   );
   booth(
-    world,
+    world as Build,
     "1866 · Vending and the teaching corridor",
     20.771,
     one,

@@ -1,3 +1,4 @@
+import type { repeatPanel } from "./repeat-panel.ts";
 import type { Build } from "./build.ts";
 import { universityArcade } from "./university-arcade.ts";
 import { word, tile, circle, relief, shopPanels, meal } from "./shop-panel.ts";
@@ -165,17 +166,17 @@ function shopFace(g: CanvasRenderingContext2D, id: string, dw: number) {
 }
 function tower(
   sign: (
-    u: any,
-    y: any,
-    v: any,
-    w: any,
-    h: any,
-    a: any,
-    dw: any,
-    dh: any,
-    draw: any,
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    a: number,
+    dw: number,
+    dh: number,
+    draw: (g: CanvasRenderingContext2D) => void,
     res?: number,
-  ) => any,
+  ) => ReturnType<typeof repeatPanel>,
   x: number,
   z: number,
   y: number,
@@ -291,26 +292,26 @@ export function campusCourt(b: Build) {
       580,
       102,
       (g: CanvasRenderingContext2D) => {
-        tile(g, 580, 102, store.paint);
-        const list = store.menu;
+        tile(g, 580, 102, store!.paint);
+        const list = store!.menu;
         if (!list.length) {
-          word(g, store.name, 290, 51, 66, 500, store.ink);
+          word(g, store!.name, 290, 51, 66, 500, store!.ink);
           return;
         }
         const step = 580 / list.length;
         for (const [i, item] of list.entries()) {
           const u = (i + 0.5) * step;
-          word(g, item.title, u, 24, 24, step - 20, store.ink);
-          if (store.kind === "kitchen")
+          word(g, item.title, u, 24, 24, step - 20, store!.ink);
+          if (store!.kind === "kitchen")
             meal(g, u - 26, 66, 33, id === "gols" || id === "ipho" ? 1 : 0);
           word(
             g,
             "$" + item.cost,
-            u + (store.kind === "kitchen" ? 33 : 0),
+            u + (store!.kind === "kitchen" ? 33 : 0),
             68,
             27,
             65,
-            store.ink,
+            store!.ink,
           );
         }
       },

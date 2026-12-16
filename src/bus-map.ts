@@ -1,16 +1,17 @@
-import type { Player } from "./motion.ts";
-import type { Car } from "./types.ts";
+import type { BusRoute } from "./bus-guide.ts";
+import type { MapView } from "./map-view.ts";
 import { distance } from "./places.ts";
 
-export function busDestinations(routes: any, here: Player) {
+export function busDestinations(
+  routes: BusRoute[],
+  here: { x: number; z: number },
+) {
   return routes
-    .map((route: any) => {
+    .map((route) => {
       const { number, points, name } = route;
       const nearest = points
         .slice(0, -1)
-        .reduce((a: Player, b: Player) =>
-          distance(here, a) <= distance(here, b) ? a : b,
-        );
+        .reduce((a, b) => (distance(here, a) <= distance(here, b) ? a : b));
       return {
         route,
         nearest,
@@ -18,20 +19,20 @@ export function busDestinations(routes: any, here: Player) {
         id: String(number),
         aliases: [
           "GRT bus route",
-          ...points.map((p: any) => p.stop + " " + p.name),
+          ...points.map((p) => p.stop + " " + p.name),
         ].join(" "),
       };
     })
     .sort(
-      (a: any, b: any) =>
+      (a, b) =>
         distance(a.nearest, here) - distance(b.nearest, here) ||
         a.id.localeCompare(b.id, "en", { numeric: true }),
     );
 }
 
 export function frameBusRoute(
-  view: any,
-  { line, points }: { line: Car; points: any },
+  view: Pick<MapView, "fit">,
+  { line, points }: BusRoute,
 ) {
   let left = Infinity,
     top = Infinity,
@@ -51,20 +52,24 @@ export function frameBusRoute(
   );
 }
 
-function trace(line: Car, points: any[], visit: (x: any, z: any) => void) {
+function trace(
+  line: BusRoute["line"],
+  points: BusRoute["points"],
+  visit: (x: number, z: number) => void,
+) {
   const start = points[0].sample;
-  const end = points.at(-1).sample;
+  const end = points.at(-1)!.sample;
   let i = start;
   do {
-    visit((line.x as any)[i], (line.z as any)[i]);
-    i = (i + 1) % (line.x as any).length;
+    visit(line.x[i], line.z[i]);
+    i = (i + 1) % line.x.length;
   } while (i !== end);
-  visit((line.x as any)[i], (line.z as any)[i]);
+  visit(line.x[i], line.z[i]);
 }
 
 export function drawBusRoute(
   g: CanvasRenderingContext2D,
-  route: any,
+  route: BusRoute,
   scale: number,
 ) {
   g.save();

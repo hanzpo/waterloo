@@ -1,18 +1,20 @@
+import type { MapView } from "./map-view.ts";
+import type { City } from "./map.ts";
 import { asset } from "./asset.ts";
 import { cityExtent } from "./city-extent.ts";
 import { tileSize } from "./city-plan.ts";
 
 // Only the open map needs the city overview and map-only detail. Keep a
 // bounded cache as the user pans, without holding tiles from the 3D scene.
-export function atlasTiles(city: any, refresh: () => void) {
+export function atlasTiles(city: City, refresh: () => void) {
   const overview = new Image();
   overview.onload = refresh;
   overview.src = asset("/city/overview.webp");
-  const detail = new Map<string, null>();
+  const detail = new Map<string, HTMLCanvasElement | null | undefined>();
   const [l, n, r, s] = cityExtent;
   const tile = (x: number) => Math.floor(x / tileSize);
   let waiting = 0;
-  return (g: CanvasRenderingContext2D, view: any) => {
+  return (g: CanvasRenderingContext2D, view: MapView) => {
     if (overview.naturalWidth) g.drawImage(overview, l, n, r - l, s - n);
     if (!city) return;
     const first = view.at(0, 0);
@@ -33,7 +35,7 @@ export function atlasTiles(city: any, refresh: () => void) {
           detail.set(key, null);
           city
             .chartAt(key)
-            .then((result: any) => detail.set(key, result))
+            .then((result) => detail.set(key, result))
             .catch(() => {})
             .finally(() => {
               waiting--;

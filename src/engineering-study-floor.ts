@@ -1,4 +1,3 @@
-import type { Car } from "./types.ts";
 import type { roomFrame } from "./engineering-axes.ts";
 import { roomRotation } from "./engineering-axes.ts";
 
@@ -16,7 +15,7 @@ interface Target {
 
 export function place(
   frame: ReturnType<typeof roomFrame>,
-  inventory: any,
+  inventory: Target[],
   id: string,
   x: number,
   z: number,
@@ -41,20 +40,23 @@ export function place(
   return { x, z, yaw };
 }
 
+// One study table and the chairs around it.
+export interface StudyTable {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  turned: boolean;
+  chairs: { x: number; z: number; yaw: number }[];
+  finish: string;
+}
+
 export function studyGroup(
   frame: ReturnType<typeof roomFrame>,
-  inventory: any,
+  inventory: Target[],
   name: string,
 ) {
-  const tables: {
-    x: number;
-    z: number;
-    w: number;
-    d: number;
-    turned: boolean;
-    chairs: { x: number; z: any; yaw: number }[];
-    finish: string;
-  }[] = [];
+  const tables: StudyTable[] = [];
   function table(
     x: number,
     z: number,
@@ -67,7 +69,7 @@ export function studyGroup(
     finish = "walnut",
     omit?: number[],
   ) {
-    const chairs: { x: number; z: any; yaw: number }[] = [];
+    const chairs: { x: number; z: number; yaw: number }[] = [];
     const id = name + "/" + tables.length;
     for (const side of sides) {
       const r = side * (d / 2 + 0.293);
@@ -99,8 +101,8 @@ export function studyGroup(
   return { name, tables, table };
 }
 export function furnitureWalls(
-  wall: (a: any, b: any, gap: number, d: boolean) => void,
-  groups: any,
+  wall: (a: number[], b: number[], gap: number, d: boolean) => void,
+  groups: { tables: Omit<StudyTable, "finish">[] }[],
 ) {
   for (const group of groups) {
     for (const { x, z, w, d, turned, chairs } of group.tables) {
@@ -111,10 +113,10 @@ export function furnitureWalls(
       wall(p(-width, -d / 2 + gap), p(width, -d / 2 + gap), gap, false);
       if (d / 2 > gap + 0.032)
         wall(p(-width, d / 2 - gap), p(width, d / 2 - gap), gap, false);
-      const seat = (s: Car) => (turned ? s.x : s.z);
+      const seat = (s: { x: number; z: number }) => (turned ? s.x : s.z);
       const rows = new Set(chairs.map(seat));
       for (const r of rows) {
-        const row = chairs.filter((c: Car) => seat(c) === r);
+        const row = chairs.filter((c) => seat(c) === r);
         let k = 0;
         for (let j = 1; j <= row.length; j++) {
           const a = row[j - 1],

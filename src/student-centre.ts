@@ -1,5 +1,5 @@
+import type { Player, Walls } from "./motion.ts";
 import type { World } from "./world.ts";
-import type { Player } from "./motion.ts";
 import type { Group, Object3D } from "three";
 import { Build } from "./build.ts";
 import { floorWalls } from "./plan.ts";
@@ -37,7 +37,7 @@ export function installStudent(world: World) {
   ) => {
     const b = new Build(Infinity);
     const layer = walls.between(lo, hi);
-    b.walls = (local ? floorWalls(layer, union) : layer) as any;
+    b.walls = (local ? floorWalls(layer, union) : layer) as Walls;
     build(b, world);
     const group = b.finish();
     group.name = "SLC " + name;
@@ -92,7 +92,7 @@ export function installStudent(world: World) {
       group.visible = visibility[i];
       if (group.visible)
         for (const [mesh, x, z] of labels)
-          (mesh as any).visible =
+          (mesh as Object3D).visible =
             ((x as number) - p.x) ** 2 + ((z as number) - p.z) ** 2 < 27 ** 2;
     });
   };

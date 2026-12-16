@@ -340,7 +340,7 @@ function roof(mesh: FrontageMesh) {
     x: number[],
     v: number[],
     h: number,
-    skin: (l: number, t: number) => any,
+    skin: (l: number, t: number) => string | undefined,
   ) {
     for (let i = 1; i < x.length; i++)
       for (let j = 1; j < v.length; j++) {

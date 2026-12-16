@@ -1,3 +1,4 @@
+import type { Target } from "./pac-pool-floor.ts";
 import type { Build } from "./build.ts";
 import type { Walls } from "./motion.ts";
 import type { MeshStandardMaterial } from "three";
@@ -137,7 +138,7 @@ export function stairTower(b: Build, walls: Walls) {
   // The two lower doors do not stack exactly. 1519 swings out toward
   // the entrance. On 02 the closet bounds the inward swing of 2508.
   function wall(
-    layer: any,
+    layer: Target | null,
     a: number[],
     d: number[],
     lo: number,
@@ -226,42 +227,49 @@ export function stairTower(b: Build, walls: Walls) {
   for (const [layer, z, u, lo, hi, name] of [
     [ground, -31.262, -18.124, mainLevel, balcony, "1519"],
     [upper, -31.221, -17.713, balcony, lounge, "2508"],
-  ]) {
+  ] as [
+    ReturnType<typeof floorWalls>,
+    number,
+    number,
+    number,
+    number,
+    string,
+  ][]) {
     const left = (u as number) - 0.4945,
       right = (u as number) + 0.4945;
     wall(
       layer,
-      [back, z as any],
-      [left, z as any],
-      lo as any,
-      hi as any,
+      [back, z as number],
+      [left, z as number],
+      lo as number,
+      hi as number,
       0.282,
       0xffffff,
       block,
     );
     wall(
       layer,
-      [right, z as any],
-      [-15.796, z as any],
-      lo as any,
-      hi as any,
+      [right, z as number],
+      [-15.796, z as number],
+      lo as number,
+      hi as number,
       0.282,
       0xffffff,
       block,
     );
     wall(
       null,
-      [left, z as any],
-      [right, z as any],
+      [left, z as number],
+      [right, z as number],
       (lo as number) + 2.206,
-      hi as any,
+      hi as number,
       0.282,
       0xffffff,
       block,
     );
     b.line(
-      [u as any, (z as number) - 0.092],
-      [u as any, (z as number) + 0.09],
+      [u as number, (z as number) - 0.092],
+      [u as number, (z as number) + 0.09],
       (lo as number) + 0.009,
       0.888,
       0.018,

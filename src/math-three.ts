@@ -1,3 +1,5 @@
+import type { Point } from "./types.ts";
+import type { Flight } from "./levels.ts";
 import { rect } from "./plan.ts";
 import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
@@ -32,8 +34,10 @@ import { m3Teaching } from "./math-three-rooms.ts";
 const white = 0xe5e5df,
   slate = 0x505e65,
   warm = 0xece2d5;
-const loop = (q: number[][], fn: (a: any, b: any, i: any) => any) =>
-  q.forEach((a, i) => fn(a, q[(i + 1) % q.length], i));
+const loop = (
+  q: number[][],
+  fn: (a: number[], b: number[], i: number) => void,
+) => q.forEach((a, i) => fn(a, q[(i + 1) % q.length], i));
 function story(b: Build, q: number[][], y: number, holes: number[][][] = []) {
   b.floor(q, y, t.terrazzo, holes);
   b.floor(q, y - 0.257, t.painted, holes, true);
@@ -93,7 +97,7 @@ function stairs(b: Build) {
     const y = m3Levels[i],
       v = well[i]!,
       pads = bridges[i];
-    function guard(p: [number, number], q: [number, number]) {
+    function guard(p: number[], q: number[]) {
       stepGuard(b, p, q, y, y, true);
       b.walls.between(y - 0.308, y + 1.022).add(p, q, 0.044);
     }
@@ -102,7 +106,7 @@ function stairs(b: Build) {
       guard(a[0], a[3]);
       guard(a[1], a[2]);
     }
-    loop(v, (p: [number, number], q: [number, number]) => {
+    loop(v, (p, q) => {
       const edge = p[1];
       const a = pads.find((d) => d[0][1] === edge || d[2][1] === edge);
       if (a && q[1] === edge) {
@@ -112,10 +116,20 @@ function stairs(b: Build) {
     });
   }
   for (const [pad, f] of approaches) {
-    if (pad) plate(b, pad, G, [], G + 0.048, t.painted);
-    if ((f! as any).steps === 1) ramp(b, f!);
-    else staircase(b, f);
-    stairEdges(b.walls, f as any, false);
+    if (pad) plate(b, pad as number[][], G, [], G + 0.048, t.painted);
+    if ((f! as Flight).steps === 1) ramp(b, f as Flight);
+    else staircase(b, f as Flight);
+    stairEdges(
+      b.walls,
+      f as {
+        at: (u: number, v: number) => Point;
+        width: number;
+        steps: number;
+        run: number;
+        surface: (u: number) => number;
+      },
+      false,
+    );
   }
   for (const x of [87.471, 96.489]) {
     const a = [x, -198.388],
@@ -318,11 +332,11 @@ function perimeter(
   for (const [ids, z, a] of [
     [north, -238.926, S],
     [south, -201.224, N],
-  ])
+  ] as [number[][], number, number][])
     for (let j = 0; j < 2; j++) {
       const r = j ? 117.835 : 96.943,
         l = j ? 99.238 : 87.218;
-      const rooms = (ids as any)[j],
+      const rooms = (ids as number[][])[j],
         d = (r - l) / rooms.length;
       p.z(z, l, r, rooms.length === 1 ? "glass" : white);
       for (let k = 0; k <= rooms.length; k++) {
@@ -331,12 +345,12 @@ function perimeter(
         p.x(
           X,
           Math.min(
-            z as any,
-            (z as number) - (outside ? 2.665 : 3.96) * Math.cos(a as any),
+            z as number,
+            (z as number) - (outside ? 2.665 : 3.96) * Math.cos(a as number),
           ),
           Math.max(
-            z as any,
-            (z as number) - (outside ? 2.665 : 3.96) * Math.cos(a as any),
+            z as number,
+            (z as number) - (outside ? 2.665 : 3.96) * Math.cos(a as number),
           ),
           white,
           0.108,
@@ -346,7 +360,7 @@ function perimeter(
             b,
             X + (k % 2 ? 0.82 : d - 0.843),
             y,
-            (z as number) + 0.087 * Math.cos(a as any),
+            (z as number) + 0.087 * Math.cos(a as number),
             a,
             rooms[k],
           );
@@ -377,24 +391,30 @@ function perimeter(
           ]
         : null,
     ],
-  ]) {
-    const open = (rooms! as any).indexOf(2008);
-    for (let k = 0; k <= (rooms! as any).length; k++) {
+  ] as [number[], number, number, number[] | null][]) {
+    const open = (rooms! as number[]).indexOf(2008);
+    for (let k = 0; k <= (rooms! as number[]).length; k++) {
       const Z = breaks
-        ? (breaks as any)[k]
-        : -236.914 + (k * 33.816) / (rooms! as any).length;
+        ? (breaks as number[])[k]
+        : -236.914 + (k * 33.816) / (rooms! as number[]).length;
       const side =
         a === W ? 123.399 : Z >= -221.33 && Z <= -211.82 ? 80.299 : 81.463;
-      p.z(Z, Math.min(X as any, side), Math.max(X as any, side), white, 0.118);
-      if (k === (rooms! as any).length || k === open) continue;
-      const r = (rooms! as any)[k],
+      p.z(
+        Z,
+        Math.min(X as number, side),
+        Math.max(X as number, side),
+        white,
+        0.118,
+      );
+      if (k === (rooms! as number[]).length || k === open) continue;
+      const r = (rooms! as number[])[k],
         end = breaks
-          ? (breaks as any)[k + 1]
-          : -236.914 + ((k + 1) * 33.816) / (rooms! as any).length;
+          ? (breaks as number[])[k + 1]
+          : -236.914 + ((k + 1) * 33.816) / (rooms! as number[]).length;
       p.x(X!, Z, end);
       office(
         b,
-        (X! as number) + 0.084 * Math.sin(a as any),
+        (X! as number) + 0.084 * Math.sin(a as number),
         y,
         k % 2 ? Z + 0.813 : end - 0.83,
         a!,
@@ -509,7 +529,7 @@ export function mathematicsThree(b: Build) {
       );
       story(b, q, y);
     } else {
-      story(b, footprint, y, [well[i], ...m3Turns.map((q) => q.q)]);
+      story(b, footprint, y, [well[i]!, ...m3Turns.map((q) => q.q)]);
     }
     loop(footprint, (a: number[], c: number[]) => p.line(a, c, null, 0.276));
     core(b, p, i, y);

@@ -17,9 +17,9 @@ export function strip(
 
 export function shell(
   ctx: { mesh: FrontageMesh; trim: FrontageMesh },
-  outline: any,
+  outline: number[][],
   top: number,
-  draw: (f: any, i: any, y: any, top: any) => void,
+  draw: (f: Frontage, i: number, y: number, top: number) => void,
   base = -0.04,
   roof = "roof",
 ) {

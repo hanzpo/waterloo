@@ -1,25 +1,36 @@
 import { pasLevels, N, A } from "./pas-plan.ts";
+export interface PasSeat {
+  approach: number[];
+  room: number;
+  x: number;
+  z: number;
+  angle: number;
+  floor: number;
+  y: number;
+  style: string;
+  id: string;
+}
 export const pasChairs: {
     room: number;
-    x: any;
-    z: any;
-    angle: any;
+    x: number;
+    z: number;
+    angle: number;
     floor: number;
     y: number;
-    style: any;
+    style: string;
     id: string;
   }[] = [],
   pasTables: {
     room: number;
-    x: any;
-    z: any;
-    angle: any;
-    width: any;
-    depth: any;
-    style: any;
+    x: number;
+    z: number;
+    angle: number;
+    width: number;
+    depth: number;
+    style: string;
     floor: number;
   }[] = [],
-  pasSeats: any[] = [];
+  pasSeats: PasSeat[] = [];
 const at = (
   x: number,
   z: number,
@@ -37,7 +48,7 @@ function chair(
   z: number,
   angle: number,
   style: string,
-  standing?: any,
+  standing?: number[] | undefined,
 ) {
   const floor = y(room);
   const seat = {
@@ -184,7 +195,7 @@ meeting(4032, -79.499, 462.683, -A * 0.5, 22, 6.688);
 export function pasSeatNear(x: number, z: number, h: number) {
   if (x < -94 || x > -34 || z < 365 || z > 481) return;
   let best = 0.501 ** 2,
-    chair: any;
+    chair: PasSeat | undefined;
   for (const s of pasSeats) {
     const [u, v, y] = s.approach;
     if (Math.abs(h - y) > 0.231) continue;

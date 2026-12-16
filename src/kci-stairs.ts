@@ -232,11 +232,11 @@ function garden(mesh: FrontageMesh, fine: FrontageMesh, side: number) {
     2.1,
     "grass",
   );
-  const segments = [band.at(-1), ...outer];
+  const segments = [band.at(-1)!, ...outer];
   if (side > 0) segments.push([edge, -26.1]);
   for (let i = 0; i < segments.length - 1; ++i) {
-    const a = point(...(segments[i] as [any])),
-      b = point(...(segments[i + 1] as [any]));
+    const a = point(...(segments[i] as Point)),
+      b = point(...(segments[i + 1] as Point));
     const f = mesh.face(side > 0 ? a : b, side > 0 ? b : a);
     const n = Math.ceil(f.length / 3.6);
     f.bays(0, f.length, -0.08, 2.31, n, 1, "stoneWall");

@@ -1,5 +1,6 @@
+import type { waterSurface } from "./water-surface.ts";
+import type { Action, Painter } from "./types.ts";
 import type { World } from "./world.ts";
-import type { Painter } from "./types.ts";
 import { loadTexture } from "./image-texture.ts";
 import { iconWindows } from "./icon-material.ts";
 import { wcriCasements } from "./wcri-material.ts";
@@ -29,7 +30,10 @@ class PrintedPanel extends T.Mesh {
   intersectsFrustum(view: T.Frustum | T.FrustumArray) {
     return (
       super.intersectsFrustum(view) &&
-      signs.request((this.material as any).map, this.matrixWorld)
+      signs.request(
+        (this.material as T.MeshBasicMaterial).map!,
+        this.matrixWorld,
+      )
     );
   }
 }
@@ -155,7 +159,7 @@ export function prepare() {
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
-  }) as any;
+  }) as unknown as ReturnType<typeof waterSurface>;
   textures.ballast.color.set(0x858c95);
   textures.terrazzo.normalScale.setScalar(0.084);
   textures.terrazzo.color.setRGB(1.91, 2.635, 3.586);
@@ -327,8 +331,8 @@ export class Build {
   declare edges?: Walls;
   declare size: number;
   declare faceSize?: number;
-  declare actions: any[];
-  declare layout: any[];
+  declare actions: Action[];
+  declare layout: number[][];
   declare icon: World["icon"];
   group = new T.Group();
   walls = new Walls();
@@ -352,9 +356,9 @@ export class Build {
   // Preserve spatial batches, including signs and colliders on upper floors.
   datum = 0;
   raised(y: number) {
-    const view = Object.create(this);
+    const view: this = Object.create(this);
     view.datum = this.datum + y;
-    const walls = Object.create(this.walls);
+    const walls: typeof this.walls = Object.create(this.walls);
     walls.between = (lo: number, hi: number) =>
       this.walls.between(lo + y, hi + y);
     view.walls = walls;
@@ -381,7 +385,7 @@ export class Build {
     const key = this.key(x, z) + "/" + g.id + "/" + m.id;
     if (!this.instances.has(key)) this.instances.set(key, { g, m, list: [] });
     temp.position.set(x, y + this.datum, z);
-    temp.rotation.set(rx, ry as any, rz, "YXZ");
+    temp.rotation.set(rx, ry as number, rz, "YXZ");
     if (slope)
       temp.quaternion.premultiply(surfaceRotation.setFromRotationMatrix(slope));
     temp.scale.set(w, h, d);
@@ -591,7 +595,8 @@ export class Build {
       const [width, rows] = panelSize(px, height, mobileGraphics);
       signs.register(map, create, width * rows);
       // Keep the non-culling path available for offline art inspection.
-      (mesh.material as any).onBeforeRender = () => signs.use(map, create);
+      (mesh.material as T.Material).onBeforeRender = () =>
+        signs.use(map, create);
     }
     mesh.rotation.y = rot!;
     mesh.position.set(x, y + this.datum, z);
@@ -656,7 +661,7 @@ export class Build {
         textures.insideGlass,
         textures.road,
         textures.water,
-      ].includes(m as any);
+      ].includes(m as unknown as ReturnType<typeof waterSurface>);
       mesh.receiveShadow = true;
       this.group.add(mesh);
     }

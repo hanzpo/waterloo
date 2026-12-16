@@ -1,13 +1,34 @@
 // Combine static building surfaces for the sun and the far side of campus.
 // Work exclusively from the final packed triangles. No inferred floor plates,
 // filled windows or alternative building footprints.
-export function silhouette(parts: any, phone = false, shadowOnly = false) {
+export interface ShadowSource {
+  vertices: ArrayLike<number>;
+  stride: number;
+  offset: number;
+  indices: ArrayLike<number>;
+  transform: number[];
+  color?: number[];
+  cast: boolean;
+}
+export interface Silhouette {
+  chunks: Float32Array;
+  points: Float32Array;
+  rgb: Uint8Array;
+  lit: Uint16Array | Uint32Array;
+  shade: Uint16Array | Uint32Array;
+}
+
+export function silhouette(
+  parts: ShadowSource[],
+  phone = false,
+  shadowOnly = false,
+): Silhouette {
   // Phone shadows have a 62.5 mm texel. Fine bevels which cannot
   // fill even a third of one are still present in the camera pass.
   const areaLimit = (phone ? 0.007 : 0.003) ** 2;
   const heightLimit = (phone ? 0.018 : 0.009) ** 2;
-  const positions: any[] = [],
-    colours: any[] = [],
+  const positions: number[] = [],
+    colours: number[] = [],
     lit: number[] = [],
     shade: number[] = [];
   for (const {
@@ -32,7 +53,7 @@ export function silhouette(parts: any, phone = false, shadowOnly = false) {
         m[1] * x + m[5] * y + m[9] * z + m[13],
         m[2] * x + m[6] * y + m[10] * z + m[14],
       );
-      if (!shadowOnly) colours.push(...color);
+      if (!shadowOnly) colours.push(...color!);
       return (ids[i] = k);
     }
     // The exported mesh is uniformly quantized. Measure the altitude of
@@ -86,9 +107,9 @@ export function silhouette(parts: any, phone = false, shadowOnly = false) {
 // A building often grazes just the edge of the shadow map. Partition
 // the indices, preserving the vertices exactly. Use the union of all
 // three corners, even where a long slab spans more than one cell.
-function splitShadows(shade: number[], xyz: any[]) {
+function splitShadows(shade: number[], xyz: number[]) {
   if (shade.length < 30000) return new Float32Array(0);
-  const cells = new Map<number, any>();
+  const cells = new Map<number, { indices: number[]; box: number[] }>();
   for (let i = 0; i < shade.length; i += 3) {
     const a = shade[i] * 3,
       b = shade[i + 1] * 3,
@@ -126,8 +147,8 @@ function splitShadows(shade: number[], xyz: any[]) {
 // Depth passes can share exact positions split by baked UVs and hard
 // normals. Leave the bin boundaries and triangle order untouched.
 export function compactShadow(
-  mesh: ReturnType<typeof silhouette>,
-  representative: any[],
+  mesh: Silhouette,
+  representative: ArrayLike<number>,
 ) {
   const { points, shade } = mesh;
   const remap = new Int32Array(representative.length).fill(-1);

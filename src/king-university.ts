@@ -18,8 +18,11 @@ export function kingUniversityLevel(x: number, z: number) {
 
 // Match only the centre lines replaced by the new road. Side streets,
 // pedestrian links, vehicle paths and the map still use the original tile.
-const arterial = (row: any[]) => row[0] === 2;
-const roads: Record<string, (number | ((row: any) => boolean))[][]> = {
+const arterial = (row: number[]) => row[0] === 2;
+const roads: Record<
+  string,
+  NonNullable<Parameters<typeof trimTile>[2]["roads"]>
+> = {
   "3_0": [
     [1500, 174.2, arterial],
     [1565.4, 175.6, arterial],
@@ -41,5 +44,5 @@ const roads: Record<string, (number | ((row: any) => boolean))[][]> = {
 };
 
 export function kingUniversityTile(key: string, data: CityTile) {
-  return roads[key] ? trimTile(key, data, { roads: roads[key] as any }) : data;
+  return roads[key] ? trimTile(key, data, { roads: roads[key] }) : data;
 }

@@ -1,8 +1,10 @@
+import type { DoorLeaf } from "./door-motion.ts";
+import type { Door } from "./types.ts";
 import type { Group } from "three";
 import { Build, textures as t } from "./build.ts";
 import { pane, rail, cautionLabel } from "./door-joinery.ts";
 
-export function windLobby(pivot: Group, door: any) {
+export function windLobby(pivot: Group, door: Door): DoorLeaf[] {
   const width = door.width / 2 - 0.003;
   return [-1, 1].map((side) => {
     const b = new Build(Infinity);

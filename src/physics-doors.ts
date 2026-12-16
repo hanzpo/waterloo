@@ -45,10 +45,10 @@ export function physicsDoor(pivot: Group, d: Door) {
     for (let i = 1; i < d.banks; i++)
       rail(
         frame,
-        (d.clear + d.post) * (i / d.banks - 0.5),
+        (d.clear + d.post!) * (i / d.banks - 0.5),
         height / 2,
         0,
-        d.post,
+        d.post!,
         height,
         0.126,
         finish,

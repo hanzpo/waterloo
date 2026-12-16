@@ -156,14 +156,10 @@ function sculpture(mesh: ReturnType<typeof harperMesh>) {
     [[lip, wing, tail], 0xc3b887, true],
     [[back, lip, tail], 0xb8a977, true],
     [[d, breast, wing], 0xd6c994, false],
-  ]) {
+  ] as [number[][], number, boolean][]) {
     mesh.sheet(p, 0, skin, up);
     mesh.sheet(
-      (p as any).map(([x, z, y]: number[]): [number, number, number] => [
-        x,
-        z,
-        y - 0.018,
-      ]),
+      p.map(([x, z, y]) => [x, z, y - 0.018]),
       0,
       skin,
       !up,

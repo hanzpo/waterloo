@@ -1,3 +1,4 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { SceneMesh } from "./types.ts";
 import { Group, InstancedMesh, Matrix4, Color } from "three";
 
@@ -27,7 +28,7 @@ export const seats = [
 
 // The close-up and the back of the room use the same two instanced
 // surfaces. Keep the export transform, including glTF quantization.
-export function loungeChairs(asset: any) {
+export function loungeChairs(asset: GLTF) {
   const group = new Group();
   group.name = "MC 3001 · Comfy";
   asset.scene.updateMatrixWorld(true);

@@ -14,22 +14,16 @@ const grade = (x: number, z: number) =>
 // draping them. Preserve the centre stripe across both grids.
 function bendTools(b: Build, p: ReturnType<typeof ringPaving>) {
   const road = ringPaving(b, grade);
-  function slab(
-    poly:
-      | (number[] | [number, number, number | undefined])[]
-      | [number, number, number | undefined][]
-      | (number[] | [number, number, number | undefined] | undefined)[]
-      | (number[] | undefined)[]
-      | number[][],
-    m?: MeshStandardMaterial,
-    h?: number,
-  ) {
-    if (!poly.some(([x]: any) => x < X) || !poly.some(([x]: any) => x > X))
-      return p.slab(poly, m, h);
+  function slab(poly: number[][], m?: MeshStandardMaterial, h?: number) {
+    if (
+      !poly.some(([x]: number[]) => x < X) ||
+      !poly.some(([x]: number[]) => x > X)
+    )
+      return p.slab(poly!, m, h);
     const west: number[][] = [],
       east: number[][] = [];
     let [u, v] = poly.at(-1)!;
-    for (const [x, z] of poly as any[]) {
+    for (const [x, z] of poly as number[][]) {
       if ((u - X) * (x - X) < 0) {
         const seam = [X, v + ((z - v) * (X - u)) / (x - u)];
         west.push(seam);
@@ -44,34 +38,25 @@ function bendTools(b: Build, p: ReturnType<typeof ringPaving>) {
     p.slab(east, m, h);
   }
   function band(
-    l: number[][] | (number[] | [number, number, number | undefined])[],
-    r: (number[] | [number, number, number | undefined])[] | number[][],
+    l: number[][],
+    r: number[][],
     m?: MeshStandardMaterial,
     h?: number,
   ) {
     for (let i = 1; i < l.length; i++)
       slab([l[i - 1], l[i], r[i], r[i - 1]], m, h);
   }
-  function stripe(
-    path: (number[] | [number, number, number | undefined])[] | number[][],
-    width = 0.097,
-    m = p.yellow,
-    h = 0.022,
-  ) {
+  function stripe(path: number[][], width = 0.097, m = p.yellow, h = 0.022) {
     band(offsetLine(path, -width / 2), offsetLine(path, width / 2), m, h);
   }
   return { ...road, slab, band, stripe };
 }
 const du = 0.77975,
   dz = 0.6261;
-const cross = (
-  u: number,
-  v: number,
-  h?: number,
-): [number, number, number | undefined] => [
+const cross = (u: number, v: number, h?: number): number[] => [
   249.696 + du * u - dz * v,
   -358.09 + dz * u + du * v,
-  h,
+  h!,
 ];
 const a = cross(-2.108, -4.465, 0.044),
   c = cross(2.108, -4.465, 0.044);
@@ -182,18 +167,18 @@ function approach(
   ];
   band(left, line);
   band(line, right);
-  curb(left, 1);
-  curb([a, ...outer], 1, 0.723);
+  curb(left!, 1);
+  curb([a!, ...outer!], 1, 0.723);
   stripe(line.slice(0, -1));
   // White border bars and the short ladder on the north half. No
   // continuous yellow stripe through the pedestrian-priority table.
   slab([a, c, g, e]);
   for (const k of [-1, 1]) {
     const q = 2.021 * k;
-    p.line(cross(q, -4.331), cross(q, 4.295), 0.164);
+    p.line(cross(q, -4.331)!, cross(q, 4.295), 0.164);
   }
   for (const k of [-3.077, -1.458])
-    p.line(cross(-1.915, k), cross(1.915, k), 0.177);
+    p.line(cross(-1.915, k)!, cross(1.915, k), 0.177);
   for (const sign of [-1, 1]) {
     for (const d of [0.779, 2.396, 3.78]) {
       const x = -7.646 * sign;
@@ -237,7 +222,7 @@ function approach(
   band(edge, back, t.court, 0.031);
   slab(
     [
-      edge.at(-1),
+      edge.at(-1)!,
       [239.928, -356.006],
       [241.025, -355.714],
       [242.339, -355.968],
@@ -248,7 +233,7 @@ function approach(
       ramp[0],
       lawn[0],
       [241.953, -350.873],
-      back.at(-1),
+      back.at(-1)!,
     ],
     t.path,
     0.038,
@@ -272,7 +257,7 @@ function approach(
     0.019,
   );
   band(ramp, lawn, t.court, 0.033);
-  curb([...right, g, [248.605, -353.397], ...inner.slice(1)], -1);
+  curb([...right, g, [248.605, -353.397], ...inner.slice(1)]!, -1);
   return line;
 }
 function trail(p: ReturnType<typeof bendTools>) {
@@ -343,13 +328,13 @@ function commissary(p: ReturnType<typeof bendTools>) {
   // Carriageway through both service doors. The solid island between
   // the loading bays is grass, with a separate inset apron to the east.
   const nw = [
-    inner.at(-1),
+    inner.at(-1)!,
     [270.827, -312.456],
     [270.54, -311.658],
     [270.097, -311.046, 0.048],
     [269.174, -310.065, 0.047],
-    ramp.at(-1),
-    lawn.at(-1),
+    ramp.at(-1)!,
+    lawn.at(-1)!,
     [243.805, -309.259],
     [209.944, -309.069],
     [207.421, -308.556],
@@ -411,11 +396,11 @@ function commissary(p: ReturnType<typeof bendTools>) {
     ...east,
     [261.766, -248.671],
     [273.331, -248.788],
-    centre.at(-1),
+    centre.at(-1)!,
     ...centre.slice(9, 14).reverse(),
   ]);
   slab([
-    sw.at(-1),
+    sw.at(-1)!,
     se[0],
     [227.157, -290.456],
     [232.563, -290.452],
@@ -450,7 +435,7 @@ function commissary(p: ReturnType<typeof bendTools>) {
     ...arc,
     [260.361, -246.131],
     [261.766, -248.671],
-    east.at(-1),
+    east.at(-1)!,
     [235.318, -251.204],
   ]);
   slab([arc[0], [218.482, -258.549], [235.353, -258.425], [235.318, -251.204]]);
@@ -472,7 +457,7 @@ function commissary(p: ReturnType<typeof bendTools>) {
       [229.065 + i * 1.131, -258.151],
       0.083,
     );
-  curb(nw, 1);
+  curb(nw!, 1);
   curb(sw, -1);
   curb(
     [

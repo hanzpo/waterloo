@@ -1,7 +1,23 @@
+import type {
+  Aboard,
+  Bars,
+  Board,
+  BusRide,
+  Car,
+  CarStep,
+  FenceBay,
+  Lane,
+  Sitting,
+  Tap,
+  TrainRide,
+} from "./types.ts";
+import type { actorLibrary } from "./actor-library.ts";
+import type { davisCrowd } from "./davis-crowd.ts";
+import type { LoopVehicle } from "./road-types.ts";
 import { clamp } from "./scalar.ts";
 import type { Matrix4, Quaternion, Group, Vector3 } from "three";
 import type { Ragdoll } from "./ragdoll.ts";
-import type { Car } from "./types.ts";
+import type { Look } from "./appearance.ts";
 import { westStopLevel } from "./grt-west-pads.ts";
 import { boardwalkLevel } from "./boardwalk-plan.ts";
 import { boardwalkPlazaLevel } from "./boardwalk-plaza-plan.ts";
@@ -114,7 +130,7 @@ function eachCell(
   u: number,
   v: number,
   margin: number,
-  visit: (key: any) => void,
+  visit: (key: number) => void,
 ) {
   const i1 = Math.floor((Math.max(x, u) + margin) / 10),
     j0 = Math.floor((Math.min(z, v) - margin) / 10),
@@ -122,6 +138,9 @@ function eachCell(
   for (let i = Math.floor((Math.min(x, u) - margin) / 10); i <= i1; i++)
     for (let j = j0; j <= j1; j++) visit(i * 10000 + j);
 }
+// What a wall edge belongs to when it moves.
+export type Struck = Car | LoopVehicle;
+
 export interface WallEdge {
   x: number;
   z: number;
@@ -132,26 +151,24 @@ export interface WallEdge {
   lowY: number;
   highY: number;
   top?: number;
-  vehicle?: any;
-}
-interface EdgeState {
-  x: number;
-  z: any;
-  dx: number;
-  dz: number;
-  r: number;
-  high: boolean;
-  lowY: number;
-  highY: number;
-  top?: number;
   vehicle?: boolean;
-  owner?: Car;
-  contact?: any;
+  owner?: Struck;
   water?: boolean;
+  contact?: (p: Body, reach: number) => boolean | void;
+}
+
+// Anything that the walls can stop.
+export interface Body {
+  x: number;
+  z: number;
+  y?: number;
+  vault?: boolean;
+  lift?: number;
+  overCars?: boolean;
 }
 
 export class Walls {
-  cells = new Map<string | number, WallEdge[]>();
+  cells = new Map<number, WallEdge[]>();
   lowY = -Infinity;
   highY = Infinity;
   // A view for registering a floor of a multi-level building. All storeys
@@ -166,11 +183,17 @@ export class Walls {
   }
   // Index the entire travel of a moving panel once. All touched cells
   // reference the same segment so the camera and feet see the same edge.
-  add(a: any, b: any, r = 0, high = true, travel = 0) {
+  add(
+    a: readonly number[],
+    b: readonly number[],
+    r = 0,
+    high = true,
+    travel = 0,
+  ) {
     const [x, z] = a,
       [u, v] = b;
     const margin = 1 + r + travel;
-    const edge: EdgeState = {
+    const edge: WallEdge = {
       x,
       z,
       dx: u - x,
@@ -180,7 +203,7 @@ export class Walls {
       lowY: this.lowY,
       highY: this.highY,
     };
-    eachCell(x, z, u, v, margin, (key: string | number) => {
+    eachCell(x, z, u, v, margin, (key) => {
       if (!this.cells.has(key)) this.cells.set(key, []);
       this.cells.get(key)!.push(edge);
     });
@@ -190,7 +213,7 @@ export class Walls {
   // from every original cell before handing its pose to a moving driver.
   remove(edge: WallEdge) {
     const { x, z, dx, dz, r } = edge;
-    eachCell(x, z, x + dx, z + dz, 1 + r, (key: string | number) => {
+    eachCell(x, z, x + dx, z + dz, 1 + r, (key) => {
       const edges = this.cells.get(key);
       const at = edges?.indexOf(edge) ?? -1;
       if (at < 0) return;
@@ -242,33 +265,16 @@ export class Walls {
   }
   // Probe the complete collision map without moving the caller or
   // requesting any door contacts. A query may ignore its own parked car.
-  blocked(
-    p:
-      | Vector3
-      | Player
-      | {
-          x: number;
-          y?: any;
-          z: number;
-          swing?: number;
-          swingLimit?: number;
-          nx?: number;
-          nz?: number;
-          width?: number;
-        },
-    r: number,
-    skip?: WallEdge,
-  ) {
+  blocked(p: Body, r: number, skip?: WallEdge) {
     return this.resolve(p, r, false, true, skip);
   }
-  resolve(p: any, r: number, camera = false, query = false, skip?: WallEdge) {
+  resolve(p: Body, r: number, camera = false, query = false, skip?: WallEdge) {
     let hit = false;
     for (const s of this.near(p.x, p.z)) {
       if (
         s === skip ||
-        (camera &&
-          (!s.high || (s as any).water || (p.overCars && s.vehicle))) ||
-        (p.vault && !s.high && !s.vehicle && p.lift + 0.55 > (s.top ?? 1))
+        (camera && (!s.high || s.water || (p.overCars && s.vehicle))) ||
+        (p.vault && !s.high && !s.vehicle && p.lift! + 0.55 > (s.top ?? 1))
       )
         continue;
       const foot = p.y ?? 0;
@@ -285,7 +291,7 @@ export class Walls {
       if (d < r + s.r) {
         if (camera || query) return true;
         hit = true;
-        if ((s as any).contact?.(p, r + s.r)) continue;
+        if (s.contact?.(p, r + s.r)) continue;
         p.x += dx * ((s.r + r) / Math.max(d, 0.00001) - 1);
         p.z += dz * ((s.r + r) / Math.max(d, 0.00001) - 1);
       }
@@ -293,17 +299,24 @@ export class Walls {
     return hit;
   }
 }
+export interface Cutting {
+  bay: FenceBay;
+  side: number;
+  time: number;
+  face: number;
+}
+
 export class Player {
   declare stance?: number;
   declare turned?: number;
   declare actionSide?: number;
-  declare bread?: any;
+  declare bread?: number;
   declare seatFrame: Matrix4 | null;
   declare saw?: { position: Vector3; quaternion: Quaternion };
   declare range?: number;
   declare seen?: boolean;
   declare seatBlend: number;
-  declare gaitSpeed: number;
+  declare gaitSpeed?: number;
   declare steer: number;
   declare carLayout?: string;
   declare waving: number;
@@ -315,15 +328,20 @@ export class Player {
   declare brave?: boolean;
   declare stature?: number;
   declare phoneOut?: boolean;
-  declare reset?: (next: any) => Player;
+  declare reset?: (next: Lane) => Player;
   declare inLine?: boolean;
   declare provoked?: boolean;
   declare fighting?: boolean;
-  declare move?: (dt: any, player?: any, walls?: any, hit?: any) => void;
+  declare move?: (
+    dt: number,
+    player?: Player,
+    walls?: Walls,
+    hit?: (side: number, from: Player) => void,
+  ) => void;
   declare react?: (
-    side: number | undefined,
-    damage: number | undefined,
-    from: any,
+    side?: number,
+    damage?: number,
+    from?: { x: number; z: number } | null,
     force?: number,
   ) => boolean;
   declare provoke?: () => void;
@@ -332,48 +350,55 @@ export class Player {
   declare greet?: () => boolean;
   declare free?: () => boolean;
   declare stumble?: (
-    side: any,
-    from: any,
-    strength: any,
-    deliberate: any,
+    side: number,
+    from: { x: number; z: number },
+    strength: number,
+    deliberate: boolean,
   ) => boolean;
   declare object?: Group;
   declare render?: (
-    world: any,
-    library: any,
-    dt: any,
-    range: any,
-    close: any,
-    batch: any,
+    world: Group,
+    library: ReturnType<typeof actorLibrary>,
+    dt: number,
+    range: number,
+    close: boolean,
+    batch: ReturnType<typeof davisCrowd>,
     seen?: boolean,
   ) => void;
   declare remote?: boolean;
-  declare sawing?: {
-    bay: any;
-    side: number;
-    time: number;
-    face: number;
-  } | null;
+  declare sawing?: Cutting | null;
   declare bending?: {
-    bay: any;
-    goal: any;
+    bay: FenceBay;
+    goal: number[];
     face: number;
     time: number;
     pull: number;
+    bars?: Bars;
   } | null;
-  declare squeezing?: { bay: any; goals: any; time: number } | null;
+  declare squeezing?: { bay: FenceBay; goals: number[][]; time: number } | null;
   declare ionPass?: boolean;
   declare car: Car | null;
-  declare ion: any;
-  declare bus: any;
-  declare tap: any;
-  declare seated: any;
-  declare bars: any;
-  declare steps: any;
-  declare reach?: { side: number; point: Vector3; w: number } | null;
-  declare appearance?: string | number;
+  declare ion: TrainRide | null;
+  declare bus: BusRide | null;
+  declare tap: Tap | null;
+  declare seated: Sitting | null;
+  declare bars: Bars | null;
+  declare steps: {
+    lock: number;
+    turn: number;
+    seat: Vector3;
+    near: CarStep;
+    last: CarStep;
+  } | null;
+  declare reach?: {
+    side: number;
+    point: Vector3;
+    w: number;
+    prop?: string | null;
+  } | null;
+  declare appearance?: Look;
   declare name?: string;
-  declare item?: string;
+  declare item?: string | null;
   declare indoor?: boolean;
   declare action: string | null;
   static downTime = 4.6;
@@ -437,7 +462,7 @@ export class Player {
   state = "idle";
   time = 0;
   ride = 0;
-  board: any = null;
+  board: Board | null = null;
   stride = 0.26;
   turn = 0;
   lean = 0;
@@ -451,7 +476,22 @@ export class Player {
   down = 0;
   calm = 0;
   leap = false;
-  hop: any = null;
+  hop: {
+    time: number;
+    duration: number;
+    x0: number;
+    z0: number;
+    y0: number;
+    x1: number;
+    z1: number;
+    y1: number;
+    top: number;
+    fence: number;
+    length: number;
+    climb: boolean;
+    speed: number;
+  } | null = null;
+  declare aboard?: Aboard | null;
   limp: Ragdoll | null = null;
   pushX = 0;
   pushZ = 0;
@@ -574,7 +614,7 @@ export class Player {
     return true;
   }
   climbing(dt: number) {
-    const h = this.hop;
+    const h = this.hop!;
     h.time += dt;
     const u = Math.min(1, h.time / h.duration);
     const s = h.climb ? smoothstep(u) : u * (0.85 + 0.15 * u * (3 - 2 * u));
@@ -639,7 +679,7 @@ export class Player {
     this.calm += dt;
     if (this.calm > 5) this.health = Math.min(100, this.health + 10 * dt);
   }
-  mount(board: { x: number; z: number; angle: number }) {
+  mount(board: Board) {
     if (this.board || this.speed > 3) return;
     if (this.air || this.leap || this.hop || this.down) return;
     this.board = board;
@@ -684,7 +724,7 @@ export class Player {
     dt: number,
     steer: number,
     throttle: number,
-    brake: any,
+    brake: boolean | number | undefined,
     inside: boolean,
   ) {
     const lime = this.board?.kind === "bike" ? Player.bike : Player.lime;
@@ -788,15 +828,15 @@ export class Player {
     else this.stepOff(walls);
     this.y = inside ? 0 : groundY(this.x, this.z, this.y);
   }
-  stepOn(dt: number, walls: { resolve: () => void } | Walls) {
+  stepOn(dt: number, walls: { resolve(p: Body, r: number): unknown }) {
     const { time, mountWalk: walk, mountStart: start, board } = this;
     this.ride = smoothstep((time - walk!) / 0.5);
     const k = smoothstep(time / walk!);
-    this.x = start!.x * (1 - k) + board.x * k;
-    this.z = start!.z * (1 - k) + board.z * k;
+    this.x = start!.x * (1 - k) + board!.x * k;
+    this.z = start!.z * (1 - k) + board!.z * k;
     this.angle =
       start!.angle +
-      delta(start!.angle, board.angle) * smoothstep(time / (walk! + 0.15));
+      delta(start!.angle, board!.angle) * smoothstep(time / (walk! + 0.15));
     walls.resolve(this, 0.44);
     const gait =
       time < walk! ? 1.45 * Math.sqrt(Math.sin((Math.PI * time) / walk!)) : 0;
@@ -805,16 +845,16 @@ export class Player {
       this.stride = (this.stride + (dt * gait) / Player.strideLength(gait)) % 1;
     if (time < walk! + 0.5) return;
     this.change("coast");
-    this.gaitSpeed = undefined as any;
+    this.gaitSpeed = undefined;
   }
   dropBoard() {
-    Object.assign(this.board, {
+    Object.assign(this.board!, {
       x: this.x,
       z: this.z,
       angle: this.angle,
       y: this.y,
     });
-    if (scooterGrid.has(this.board)) scooterGrid.add(this.board);
+    if (scooterGrid.has(this.board!)) scooterGrid.add(this.board!);
     this.board = null;
   }
   // Thrown from a scooter or bike. One not yet mounted stays where it stood.
@@ -822,10 +862,10 @@ export class Player {
     if (this.state === "mount") this.board = null;
     else this.dropBoard();
     this.ride = this.lean = 0;
-    this.gaitSpeed = undefined as any;
+    this.gaitSpeed = undefined;
     this.change("idle");
   }
-  stepOff(walls: { resolve: () => void } | Walls) {
+  stepOff(walls: { resolve(p: Body, r: number): unknown }) {
     this.ride = 1 - smoothstep(this.time / 0.7);
     if (this.time < 0.7) return;
     this.dropBoard();
@@ -833,7 +873,7 @@ export class Player {
     this.z -= 0.58 * Math.sin(this.angle);
     walls.resolve(this, 0.31);
     this.change("idle");
-    this.gaitSpeed = undefined as any;
+    this.gaitSpeed = undefined;
   }
   step(
     dt: number,
@@ -842,7 +882,7 @@ export class Player {
       y: number;
       run?: number | boolean;
       crouch?: number | boolean;
-      brake?: any;
+      brake?: boolean | number;
       up?: number | boolean;
     },
     cam: number,
@@ -1046,7 +1086,7 @@ export class Player {
   }
 }
 
-export function groundY(x: number, z: number, height: any = 0) {
+export function groundY(x: number, z: number, height = 0) {
   if (z < -2479) {
     const northfield = northfieldBridgeLevel(x, z, height);
     if (northfield !== undefined) return northfield;

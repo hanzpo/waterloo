@@ -33,7 +33,7 @@ export function brhWalls(walls: Walls) {
   planWalls(walls, layers, point);
 }
 
-export function brhLevel(x: number, z: number, height: any) {
+export function brhLevel(x: number, z: number, height: number) {
   if (x < -426 || x > -345 || z < -779 || z > -722) return;
   const [u, v] = local(x, z);
   const steps = porch.tread(u, v) ?? veranda.tread(u, v);

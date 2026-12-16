@@ -1,3 +1,4 @@
+import type { studyGroup } from "./engineering-study-floor.ts";
 import type { World } from "./world.ts";
 import { robohub } from "./engineering-robohub.ts";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -40,7 +41,7 @@ function outlet(b: Build, x: number, y: number, z: number, a: number) {
 }
 export interface Group {
   name: string;
-  tables: any;
+  tables: ReturnType<typeof studyGroup>["tables"];
   table: (
     x: number,
     z: number,
@@ -55,7 +56,7 @@ export interface Group {
   ) => void;
 }
 
-function classroom(b: Build, group: Group) {
+function classroom(b: Build, group: ReturnType<typeof studyGroup>) {
   const right = group === senior;
   const s = right ? 1 : -1;
   const z = right ? 19.038 : 11.515;

@@ -10,9 +10,35 @@ import { maple, panelSection } from "./door-panels.ts";
 import { handle } from "./interior-jambs.ts";
 import { pane } from "./door-joinery.ts";
 
+interface Office {
+  b: Build;
+  x: number;
+  y: number;
+  z: number;
+  angle: number;
+  label: string | number | null;
+  width: number;
+  paint: number;
+}
+// One straight partition, from its start in the direction u, v.
+interface Run {
+  x: number;
+  z: number;
+  length: number;
+  thickness: number;
+  draw: (a: number, c: number, lintel?: number) => void;
+  cuts: { door: Office; d: number }[];
+  u: number;
+  v: number;
+}
+interface Floor {
+  runs: Run[];
+  doors: Office[];
+}
+
 // A room schedule may be drawn before or after the corridor. Keep the two
 // together only until Build.finish(), including views with a local datum.
-const schedules = new WeakMap<(() => void)[], Map<any, any>>();
+const schedules = new WeakMap<(() => void)[], Map<number, Floor>>();
 
 function schedule(b: Build, y: number) {
   const key = b.beforeFinish;
@@ -26,7 +52,7 @@ function schedule(b: Build, y: number) {
   }
   const level = Math.round((y + b.datum) * 1000);
   if (!levels.has(level)) levels.set(level, { runs: [], doors: [] });
-  return levels.get(level);
+  return levels.get(level)!;
 }
 
 export function partitionRun(
@@ -35,7 +61,7 @@ export function partitionRun(
   B: number[],
   y: number,
   thickness: number,
-  draw: (a: any, c: any, lintel: any) => void,
+  draw: Run["draw"],
 ) {
   const dx = B[0] - A[0],
     dz = B[1] - A[1];
@@ -54,10 +80,10 @@ export function partitionRun(
 
 export function office(
   b: Build,
-  x: number | string,
+  x: number,
   y: number,
-  z: number | string,
-  angle: number | number[][] | number[],
+  z: number,
+  angle: number,
   label: string | number | null,
   width = 1.036,
   paint = 0xd3b28c,
@@ -70,11 +96,11 @@ const head = 2.234,
 
 // Older survey marks are on the corridor face, some are on the axis.
 // Project them onto an unbroken run, never across a passable doorway.
-function locate(runs: any, door: any) {
+function locate(runs: Run[], door: Office) {
   const { x, z, angle, width } = door;
   const c = Math.cos(angle),
     s = Math.sin(angle);
-  let best!: { run: any; d: number },
+  let best!: { run: Run; d: number },
     error = Infinity;
   for (const run of runs) {
     if (Math.abs(run.u * s + run.v * c) > 0.003) continue;
@@ -90,7 +116,7 @@ function locate(runs: any, door: any) {
   return best;
 }
 
-function drawFloor({ runs, doors }: { runs: any; doors: any }) {
+function drawFloor({ runs, doors }: Floor) {
   for (const door of doors) {
     const match = locate(runs, door);
     if (!match) {
@@ -102,7 +128,7 @@ function drawFloor({ runs, doors }: { runs: any; doors: any }) {
   }
   for (const run of runs) {
     let start = 0;
-    for (const { door, d } of run.cuts.sort((a: any, b: any) => a.d - b.d)) {
+    for (const { door, d } of run.cuts.sort((a, b) => a.d - b.d)) {
       const left = d - door.width / 2,
         right = d + door.width / 2;
       if (left < start - 0.001) {
@@ -189,21 +215,7 @@ function privacyGlass() {
 }
 
 function setDoor(
-  {
-    b,
-    y,
-    angle,
-    width,
-    label,
-    paint,
-  }: {
-    b: Build;
-    y: number;
-    angle: number;
-    width: number;
-    label: string;
-    paint: any;
-  },
+  { b, y, angle, width, label, paint }: Office,
   x: number,
   z: number,
   depth: number,
@@ -285,7 +297,7 @@ function setDoor(
     const paneAt = at(u + side * leaf * (lite.u - 0.5), top * lite.v, offset);
     pane(
       b,
-      ...(paneAt as [any, any, any]),
+      ...paneAt,
       leaf * lite.width,
       top * lite.height,
       privacyGlass(),
@@ -294,17 +306,13 @@ function setDoor(
     );
     handle(
       b,
-      ...(at(u - side * leaf * 0.397, 1.002, offset + 0.0215) as [
-        any,
-        any,
-        any,
-      ]),
+      ...at(u - side * leaf * 0.397, 1.002, offset + 0.0215),
       angle,
       side,
     );
     pane(
       b,
-      ...(at(u, 0.124, offset + 0.023) as [any, any, any]),
+      ...at(u, 0.124, offset + 0.023),
       leaf - 0.017,
       0.195,
       t.zinc,
@@ -320,7 +328,7 @@ function setDoor(
       Math.min(leaf * 0.51, 0.372),
       0.154,
       angle,
-      label,
+      String(label),
       "#26343b",
       "#f5f4ea",
     );

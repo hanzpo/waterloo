@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { axlePlane } from "./parking-grade.ts";
 import { collegeGrade } from "./college-grade.ts";
 
@@ -38,7 +39,10 @@ const bays = [
 ];
 
 export function resurrectionBays() {
-  const lots = [[] as any[], [] as any[]];
+  const lots = [
+    [],
+    [] as [number, number, number, number, number, number, Matrix4][],
+  ];
   for (const [model, x, z, angle, paint] of bays) {
     const { slope, height } = axlePlane(x, z, angle, collegeGrade);
     lots[model].push([x, z, angle, 0.968, paint, height + 0.032, slope]);
@@ -89,7 +93,10 @@ const drives = [
 ];
 
 export function lionsBays() {
-  const lots = [[] as any[], [] as any[]];
+  const lots = [
+    [] as [number, number, number, number, number, number, Matrix4][],
+    [],
+  ];
   const lawn = (x: number, z: number) => collegeGrade(x, z) ?? 0;
   for (const [model, x, z, angle, paint] of drives) {
     const { slope, height } = axlePlane(x, z, angle, lawn);

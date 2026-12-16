@@ -1,4 +1,4 @@
-import type { BufferGeometry } from "three";
+import type { BufferGeometry, Object3D } from "three";
 import type { SceneMesh } from "./types.ts";
 import { Group, Mesh } from "three";
 
@@ -12,14 +12,14 @@ function bytes(geometry: BufferGeometry) {
 // zero-index draw uploads the actual buffers and prepares the material once,
 // with the same lights and target as the game, without writing a pixel.
 // Keep the entire close model hidden until the last packet is resident.
-function primer({ geometry, material }: any) {
+function primer({ geometry, material }: Pick<Mesh, "geometry" | "material">) {
   const o = new Mesh(geometry, material);
   o.name = "Campus buffer upload";
   o.layers.set(2);
   o.frustumCulled = false;
   o.receiveShadow = true;
   o.matrixAutoUpdate = false;
-  let count: any;
+  let count: number;
   o.onBeforeRender = () => {
     count = geometry.drawRange.count;
     geometry.drawRange.count = 0;
@@ -30,6 +30,19 @@ function primer({ geometry, material }: any) {
   };
   return o;
 }
+type Distance = (p: { x: number; z: number }) => number;
+
+// One building whose buffers go to the GPU in small packets.
+interface Job {
+  root: Object3D;
+  distance: Distance;
+  parts: { mesh: SceneMesh; cost: number }[];
+  index: number;
+  ticket: { ready: boolean };
+  compiling?: boolean;
+  compiled?: boolean;
+}
+
 export function campusUploads({
   mobile = false,
   maxBytes = (mobile ? 640 : 1280) * 1024,
@@ -37,16 +50,10 @@ export function campusUploads({
 }: { mobile?: boolean; maxBytes?: number; maxParts?: number } = {}) {
   const group = new Group();
   group.name = "Campus uploads";
-  const jobs = new Set<{
-      root: any;
-      distance: any;
-      parts: any;
-      index: number;
-      ticket: { ready: boolean };
-    }>(),
-    compiling = new WeakMap<object, Promise<any>>();
-  let current: any;
-  function stage(root: SceneMesh, distance: number) {
+  const jobs = new Set<Job>(),
+    compiling = new WeakMap<object, Promise<unknown>>();
+  let current: Job | null = null;
+  function stage(root: Object3D, distance: Distance) {
     const parts: { mesh: SceneMesh; cost: number }[] = [];
     root.traverse((o) => {
       if (o.isMesh) parts.push({ mesh: o, cost: bytes(o.geometry) });
@@ -62,14 +69,17 @@ export function campusUploads({
       code: string;
       group: Group;
       caster: Group;
-      distance: (value0: any) => number;
+      distance: Distance;
     }[],
   ) {
     for (const { group: shell, caster } of entries)
       for (const m of [...shell.children, ...caster.children])
-        group.add(primer(m));
+        group.add(primer(m as Mesh));
   }
-  function begin(p: any, prepare: (a: any) => any) {
+  function begin(
+    p: { x: number; z: number },
+    prepare?: (root: Object3D) => Promise<unknown>,
+  ) {
     let best = Infinity;
     for (const job of jobs) {
       if (job.root.userData.retired) {
@@ -92,9 +102,7 @@ export function campusUploads({
         // a missing extension or failed precompile blocking geometry.
         const pending = Promise.resolve()
           .then(() => (next.root.userData.retired ? null : prepare(next.root)))
-          .catch((e: number) =>
-            console.warn("Using lazy shader compilation", e),
-          )
+          .catch((e) => console.warn("Using lazy shader compilation", e))
           .finally(() => {
             compiling.delete(next.root);
             next.compiled = true;
@@ -131,7 +139,7 @@ export function campusUploads({
   // A map jump can evict a building while KHR_parallel_shader_compile
   // is still polling its programs. Hide it immediately, but keep the
   // materials alive until the renderer has released its last reference.
-  function retire(root: SceneMesh, dispose: (model: any) => void) {
+  function retire(root: Group, dispose: (model: Group) => void) {
     if (root.userData.retired) return;
     root.userData.retired = true;
     root.removeFromParent();

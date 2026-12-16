@@ -12,7 +12,13 @@ export function newResidence(b: Build) {
     for (const [room, u, v, h, a] of offices)
       if (h === y) {
         const [x, z] = point(u, v);
-        plates.push({ room, x, z, y, angle: a + angle } as any);
+        plates.push({
+          room,
+          x,
+          z,
+          y,
+          angle: a + angle,
+        } as (typeof nrbDoors)[number]);
       }
     roomPlates(b, 433, y, 321, plates, 0.577, 0.163);
   }

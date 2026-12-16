@@ -1,4 +1,4 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, StreetTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 import { asset } from "./asset.ts";
 import { onPlan } from "./plan.ts";
@@ -68,7 +68,12 @@ export function conestogaTile(key: string, data: CityTile) {
   };
 }
 
-export async function conestogaPaving(key: string, street: Promise<any>) {
+type MallTile = Pick<StreetTile, "surfaces" | "mallTrees">;
+
+export async function conestogaPaving(
+  key: string,
+  street: Promise<StreetTile>,
+) {
   if (!/^[56]_-[56]$/.test(key) && key !== "7_-5") return street;
   const [roads, lot] = await Promise.all([
     street,
@@ -79,11 +84,11 @@ export async function conestogaPaving(key: string, street: Promise<any>) {
   return mergeMallPaving(roads, lot);
 }
 
-export function mergeMallPaving(roads: any, lot: any) {
+export function mergeMallPaving(roads: StreetTile, lot: MallTile | null) {
   if (!lot) return roads;
   if (!roads) return { ...lot, ways: [] };
-  const surfaces = roads.surfaces.slice();
-  lot.surfaces.forEach((layer: any, i: number) => {
+  const surfaces = roads.surfaces!.slice();
+  lot.surfaces!.forEach((layer, i) => {
     if (layer.length) surfaces[i] = (surfaces[i] ?? []).concat(layer);
   });
   return { ...roads, surfaces, mallTrees: lot.mallTrees };

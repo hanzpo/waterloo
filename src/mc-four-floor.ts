@@ -1,5 +1,7 @@
+import type { LabRoom, McRoom, RunRoom } from "./mc-room.ts";
 // MC 04. Dimensions in the orientation of the Facilities drawing. In
 // each teaching room z runs from the chalkboard towards the rear wall.
+import type { Landing } from "./mc-grid.ts";
 import type { Frame } from "./plan.ts";
 import { fourth, mcGrid, mcRoom, westLandings } from "./mc-grid.ts";
 const { PI } = Math;
@@ -70,33 +72,7 @@ const runs45 = [
   [13.726, 0.99, 3.59, 4],
 ];
 
-export interface SteppedFourth2 {
-  number: string;
-  y: number;
-  frame: Frame;
-  width: number;
-  depth: number;
-  runs: number[][];
-  lights: number[][];
-  annex?: any;
-  ends?: any;
-}
-
-export interface SteppedFourth {
-  number: string;
-  y: number;
-  frame: Frame;
-  width: number;
-  depth: number;
-  runs: number[][];
-  breaks: number[];
-  rise: number;
-  lights: number[][];
-  annex?: any;
-  ends?: any;
-}
-
-export const steppedFourth = [
+export const steppedFourth: RunRoom[] = [
   {
     number: "4021",
     y: fourth,
@@ -110,7 +86,7 @@ export const steppedFourth = [
       [-4.296, -1.432, 1.432, 4.296],
       [1.37, 3.948, 6.527, 9.105, 11.683, 14.262, 16.84],
     ],
-  } as SteppedFourth,
+  },
   {
     number: "4020",
     y: fourth,
@@ -165,25 +141,12 @@ export const steppedFourth = [
       [-4.263, -1.421, 1.421, 4.263],
       [1.421, 3.89, 6.359, 8.828, 11.297, 13.766],
     ],
-  } as SteppedFourth2,
+  },
 ];
 
 // Loose tables on the two sides of 4125 and the smaller rooms opening
 // off 4129. The sheet shows the permanent furniture only. These are
 // capacity layouts with an unobstructed writing end and perimeter aisles.
-interface Mobile {
-  number: string;
-  y: number;
-  frame: Frame;
-  width: number;
-  depth: number;
-  loose: boolean;
-  lights: number[][];
-  runs: number[][];
-  annex?: any;
-  ends?: any;
-}
-
 function mobile(
   number: string,
   frame: Frame,
@@ -192,7 +155,7 @@ function mobile(
   rows: number[],
   banks: number[][],
   lights: number[][],
-) {
+): RunRoom {
   return {
     number,
     y: fourth,
@@ -202,7 +165,7 @@ function mobile(
     loose: true,
     lights,
     runs: rows.flatMap((z) => banks.map((run) => [z, ...run])),
-  } as Mobile;
+  };
 }
 const centralAisles = [
   [-2.851, -0.549, 4],
@@ -385,6 +348,16 @@ const thresholds: [
   ["4063", "rear", -0.84, -18.28, left, 1.058, 1, 1],
   ["4064", "entry", -5.251, -18.28, right, 1.058, -1, 1],
 ];
+// A classroom door as seen from the corridor.
+export interface DoorHead {
+  classroom: string;
+  storey: string;
+  y: number;
+  x: number;
+  z: number;
+  angle: number;
+  width: number;
+}
 export const fourthHeads = thresholds.map(
   ([room, side, x, z, angle, width, hinge, swing, rise = 0]) => ({
     classroom: room,
@@ -403,14 +376,12 @@ export const fourthHeads = thresholds.map(
     swing,
   }),
 );
-export const fourthDoors = fourthHeads.map((d) => {
+export const fourthDoors: Landing[] = fourthHeads.map((d) => {
   const [x, z] = mcGrid.point(d.x, d.z);
   return { ...d, x, z, angle: d.angle + mcGrid.angle };
 });
-export const treadHeight = (room: any, z: number) =>
-  room.breaks
-    ? room.breaks.filter((v: number) => v <= z).length * room.rise
-    : 0;
+export const treadHeight = (room: McRoom, z: number) =>
+  room.breaks ? room.breaks.filter((v) => v <= z).length * room.rise! : 0;
 export function fourthGrade(x: number, z: number) {
   const [u, v] = mcGrid.local(x, z);
   // Three treads lead up from 4126. Three more rise from 4129 to the
@@ -422,33 +393,21 @@ export function fourthGrade(x: number, z: number) {
   if (u >= -28.7 && u <= -26.551 && v >= -18.98 && v <= -17.558)
     return fourth + 0.504 * Math.min(1, (u + 28.7) / 0.798);
   for (const room of steppedFourth) {
-    if (!(room as any).breaks) continue;
+    if (!room.breaks) continue;
     const [i, j] = room.frame.local(x, z);
     if (Math.abs(i) > room.width / 2 || j < 0 || j > room.depth) continue;
     let y = fourth;
-    for (const at of (room as any).breaks)
-      y +=
-        (room as any).rise * Math.max(0, Math.min(1, (j - at) / 0.231 + 0.5));
+    for (const at of room.breaks)
+      y += room.rise! * Math.max(0, Math.min(1, (j - at) / 0.231 + 0.5));
     return y;
   }
   return fourth;
 }
-fourthDoors.push(westLandings[0] as any);
+fourthDoors.push(westLandings[0]);
 
 // The CS Consulting Centre is a drop-in teaching space, separate from
 // the staff room behind the neighbouring door on 4134.
-export interface Consulting {
-  number: string;
-  frame: Frame;
-  y: number;
-  width: number;
-  depth: number;
-  desks: number[][];
-  annex?: any;
-  ends?: any;
-}
-
-export const consulting: Consulting = {
+export const consulting: LabRoom = {
   number: "4065",
   frame: mcRoom(38.555, -19.924),
   y: fourth,

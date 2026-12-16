@@ -1,3 +1,4 @@
+import type { ShopPanel } from "./shop-panel.ts";
 import { pen, word, circle, tile } from "./shop-panel.ts";
 import { arcadeLevel as L, upperWalk as H } from "./court-floor.ts";
 const side = Math.PI / 2;
@@ -196,7 +197,7 @@ function festival(g: CanvasRenderingContext2D) {
     serif,
   );
 }
-export function takeawayArt(panel: (...args: any) => any) {
+export function takeawayArt(panel: ShopPanel) {
   panel(488.147, L + 2.495, 96.026, 4.163, 1.023, 0, 827, 217, pizzaMenu, 864);
   panel(
     488.037,

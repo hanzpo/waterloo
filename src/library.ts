@@ -1,4 +1,3 @@
-import type { Car } from "./types.ts";
 import type { Walls, Player } from "./motion.ts";
 import type { World } from "./world.ts";
 import type { Group, Object3D } from "three";
@@ -13,16 +12,18 @@ import { libraryLift } from "./library-lift.ts";
 import { levels, wells } from "./library-floor.ts";
 import { plate, cores, returns, registerStaircase } from "./library-core.ts";
 
+type Near = (p: { x: number; y: number; z: number }, d: number) => boolean;
+
 export function installLibrary(world: World) {
-  const groups: { group: Group; labels: Object3D[]; near: any }[] = [];
+  const groups: { group: Group; labels: Object3D[]; near: Near }[] = [];
   const { walls } = world;
   const lift = libraryLift(world);
   function make(
     name: string,
     y: number,
     layer: Walls,
-    near: any,
-    build: (b: any) => void,
+    near: Near,
+    build: (b: Build) => void,
   ) {
     const b = new Build(Infinity);
     b.walls = layer;
@@ -39,15 +40,14 @@ export function installLibrary(world: World) {
     "Arts Quad",
     0,
     walls.between(-1.61, 1.316),
-    (p: Car, d: number) =>
-      (p.x - 74) ** 2 + (p.z - 232) ** 2 < 133 ** 2 && p.y < 17,
+    (p) => (p.x - 74) ** 2 + (p.z - 232) ** 2 < 133 ** 2 && p.y < 17,
     artsQuad,
   );
   make(
     "Patio",
     0,
     walls.between(-4.37, 3.69),
-    (p: any, d: number) => d < 118 ** 2 && p.y < 10,
+    (p, d) => d < 118 ** 2 && p.y < 10,
     peristyle,
   );
   for (const w of wells) registerStaircase(walls, w);
@@ -63,7 +63,7 @@ export function installLibrary(world: World) {
       "Plate " + n,
       y,
       layer,
-      (p: any, d: number) =>
+      (p, d) =>
         d < 119 ** 2 &&
         (Math.abs(p.y - y) < 8.67 || (p.y < 6.66 && [2, 3].includes(n))),
       (b: Build) => {
@@ -76,7 +76,7 @@ export function installLibrary(world: World) {
         "Lower",
         y,
         layer,
-        (p: any, d: number) => d < 54 ** 2 && p.y < y + 2.249,
+        (p, d) => d < 54 ** 2 && p.y < y + 2.249,
         (b: Build) => lower(b, world, h),
       );
     if (n === 2)
@@ -84,7 +84,7 @@ export function installLibrary(world: World) {
         "Foyer",
         y,
         layer,
-        (p: any, d: number) => d < 71 ** 2 && p.y > y - 2.58 && p.y < y + 3.58,
+        (p, d) => d < 71 ** 2 && p.y > y - 2.58 && p.y < y + 3.58,
         (b: Build) => foyer(b, world, h),
       );
     if (n === 3)
@@ -92,7 +92,7 @@ export function installLibrary(world: World) {
         "Journals",
         y,
         layer,
-        (p: any, d: number) => d < 54 ** 2 && p.y > y - 1.91 && p.y < y + 2.15,
+        (p, d) => d < 54 ** 2 && p.y > y - 1.91 && p.y < y + 2.15,
         (b: Build) => third(b, world, h),
       );
     if (n >= 6)
@@ -100,8 +100,7 @@ export function installLibrary(world: World) {
         "Stacks " + n,
         y,
         layer,
-        (p: any, d: number) =>
-          d < 58 ** 2 && p.y > y - 1.974 && p.y < y + 2.046,
+        (p, d) => d < 58 ** 2 && p.y > y - 1.974 && p.y < y + 2.046,
         (b: Build) => tower(b, world, n, h),
       );
     if (n !== 10)
@@ -109,8 +108,7 @@ export function installLibrary(world: World) {
         "Stairs " + n,
         0,
         walls,
-        (p: any, d: number) =>
-          d < 54 ** 2 && p.y > y - 1.94 && p.y < next + 1.442,
+        (p, d) => d < 54 ** 2 && p.y > y - 1.94 && p.y < next + 1.442,
         (b: Build) => {
           wells.forEach((w, k) => returns(b, w, k, n));
         },

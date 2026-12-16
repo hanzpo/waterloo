@@ -1,3 +1,4 @@
+import type { outreachDoors } from "./engineering-outreach-floor.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame, roomRotation } from "./engineering-axes.ts";
 
@@ -50,14 +51,14 @@ const southern = {
   lectern: [3.223, 2.561],
   offset: 0.11,
 };
-interface Auditorium {
+export interface Auditorium {
   id: string;
   n: number;
   frame: ReturnType<typeof roomFrame>;
   banks: {
     row: number;
     y: number;
-    seats: any;
+    seats: { px: number; pz: number; yaw: number }[];
     side: number;
     a: number;
     b: number;
@@ -71,8 +72,8 @@ interface Auditorium {
   back: number[][];
   pier: number[];
   lectern: number[];
-  reverse?: any;
-  offset?: any;
+  reverse?: boolean;
+  offset?: number;
 }
 
 function auditorium(
@@ -88,7 +89,7 @@ function auditorium(
     banks: [] as {
       row: number;
       y: number;
-      seats: any;
+      seats: { px: number; pz: number; yaw: number }[];
       side: number;
       a: number;
       b: number;
@@ -112,7 +113,7 @@ export interface Workshop {
   frontZ: number;
   rearZ: number;
   lectern: number[];
-  seats?: any;
+  seats?: ReturnType<typeof addSeat>[];
 }
 
 export const workshops = [
@@ -133,11 +134,11 @@ export const workshops = [
     lectern: [10.837, 9.716],
   },
 ];
-export const upperDoors: any[] = [];
+export const upperDoors: (typeof outreachDoors)[number][] = [];
 export const upperSeats = [[], []];
 const curves = [0.0271, 0.0261, 0.0252, 0.0233, 0.0223, 0.0213, 0.0203];
 const rowDepth = [4.801, 6.107, 7.397, 8.698, 9.995, 11.295, 12.583];
-export function rowZ(hall: any, row: number, x: number) {
+export function rowZ(hall: Auditorium, row: number, x: number) {
   return (
     rowDepth[row] +
     (hall.offset || 0) -
@@ -145,14 +146,14 @@ export function rowZ(hall: any, row: number, x: number) {
       Math.min(Math.abs(x - hall.cx), hall.offset ? 7.047 : 7.447) ** 2
   );
 }
-export function rearZ(hall: any, x: number) {
+export function rearZ(hall: Auditorium, x: number) {
   return 14.096 + (hall.offset || 0) - 0.018 * (x - hall.cx) ** 2;
 }
-export function returnZ(hall: any, x: number) {
+export function returnZ(hall: Auditorium, x: number) {
   return Math.min(15.305, rearZ(hall, x) + 1.196);
 }
 export const turnSteps = [0.058, 0.343, 0.628, 0.913];
-function yAt(hall: any, x: number, z: number) {
+function yAt(hall: Auditorium, x: number, z: number) {
   // Each rear pair opens at corridor level. Behind the maple screens
   // four short flights meet the top of the rake, two per vestibule.
   if (z >= rearZ(hall, x)) {
@@ -220,7 +221,14 @@ interface Target {
 
 function addSeat(
   frame: ReturnType<typeof roomFrame>,
-  bank: any,
+  bank: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach?: number[];
+  }[],
   id: string,
   px: number,
   pz: number,

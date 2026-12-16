@@ -1,3 +1,4 @@
+import type { DoorHead } from "./mc-four-floor.ts";
 // A single directory texture per storey provides the numberplates and
 // the repeated exit face. The paint backing sits on the room's actual
 // head, including the raised doors behind the last row of desks.
@@ -7,15 +8,12 @@ import { PI, canvas, textures as t } from "./build.ts";
 
 export function classroomLintels(
   b: Build,
-  heads: any,
+  heads: DoorHead[],
   base: number,
   top: number,
   paint: number,
 ) {
-  const names = [
-    "EXIT",
-    ...new Set(heads.map((d: any) => "MC  " + d.classroom)),
-  ];
+  const names = ["EXIT", ...new Set(heads.map((d) => "MC  " + d.classroom))];
   const cols = 4,
     rows = Math.ceil(names.length / cols);
   const map = canvas(cols * 192, rows * 80, (g, w, h) => {
@@ -32,7 +30,7 @@ export function classroomLintels(
       }
       g.fillStyle = i ? "#fbf8f1" : "#fff1d8";
       g.font = i ? "bold 35px Arial" : "bold 49px Arial";
-      g.fillText(name as any, x + 96, y + 42, 164);
+      g.fillText(name as string, x + 96, y + 42, 164);
     }
   });
   const signs = new MeshStandardMaterial({
@@ -85,9 +83,15 @@ export function classroomLintels(
       z + Math.cos(a) * back,
     ];
     const cap = top - 2.266 - rise;
-    b.box(...(at(2.266 + cap / 2, 0) as [any]), w, cap, 0.138, paint, a);
-    b.box(...(at(2.406, -0.105) as [any]), 0.422, 0.215, 0.091, 0x4a4845, a);
-    plaque(0, ...(at(2.406, -0.158) as [any, any, any]), 0.401, 0.184, a + PI);
+    b.box(...(at(2.266 + cap / 2, 0) as [number]), w, cap, 0.138, paint, a);
+    b.box(...(at(2.406, -0.105) as [number]), 0.422, 0.215, 0.091, 0x4a4845, a);
+    plaque(
+      0,
+      ...(at(2.406, -0.158) as [number, number, number]),
+      0.401,
+      0.184,
+      a + PI,
+    );
     if (d.classroom === "5501") {
       // Faculty film, 309.3 s. The steel tag is left of the pair,
       // at eye level on the room side of the deep reveals.
@@ -117,7 +121,7 @@ export function classroomLintels(
       continue;
     }
     b.box(
-      ...(at(2.415, 0.086) as [any, any, any]),
+      ...(at(2.415, 0.086) as [number, number, number]),
       0.546,
       0.214,
       0.044,
@@ -129,7 +133,7 @@ export function classroomLintels(
     );
     plaque(
       names.indexOf("MC  " + d.classroom),
-      ...(at(2.415, 0.116) as [any, any, any]),
+      ...(at(2.415, 0.116) as [number, number, number]),
       0.522,
       0.193,
       a,

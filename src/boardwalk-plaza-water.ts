@@ -1,3 +1,5 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Build } from "./build.ts";
 import * as T from "three";
 import { drawJets } from "./park-finish.ts";
 import { atBoardwalk as at } from "./boardwalk-plan.ts";
@@ -26,7 +28,12 @@ export function fittings(group: T.Group) {
       index.push(a, b, b + count, a, b + count, a + count);
     }
   }
-  function tube(path: number[][], radius: any[], tint: number, sides = 5) {
+  function tube(
+    path: number[][],
+    radius: number | number[],
+    tint: number,
+    sides = 5,
+  ) {
     tone.setHex(tint);
     const points = path.map(([u, v, y]) => {
       const [x, z] = at(u, v);
@@ -125,24 +132,34 @@ export function fittings(group: T.Group) {
   return { tube, orb, finish };
 }
 
-export interface Options {
-  tube: (path: any, radius: any, tint: any, sides?: number) => void;
-  orb: (
-    u: any,
-    v: any,
-    y: any,
-    r: any,
-    height: any,
-    tint: any,
-    segments?: number,
-    tilt?: number,
+// The tools that build each part of the plaza.
+export interface PlazaKit extends Omit<ReturnType<typeof fittings>, "finish"> {
+  b: Build;
+  m: FrontageMesh;
+  shade: FrontageMesh;
+  stop: (a: number[], b: number[], r: number, top: number) => void;
+  pole: (
+    u: number,
+    v: number,
+    lo: number,
+    hi: number,
+    diameter: number,
+    color: number,
   ) => void;
-  stop: (value0: any, value1: any, r: any, top: any) => void;
-  pole: (u: any, v: any, lo: any, hi: any, diameter: any, color: any) => void;
+  box: (
+    u: number,
+    v: number,
+    lo: number,
+    w: number,
+    hi: number,
+    d: number,
+    color: string | number | T.Color,
+    a?: number,
+  ) => void;
 }
 
 export function sprayCircle(
-  { tube, orb, stop, pole }: Options,
+  { tube, orb, stop, pole }: Omit<PlazaKit, "b" | "m" | "shade" | "box">,
   group: T.Group,
 ) {
   const drops: number[] = [],
@@ -228,7 +245,7 @@ export function sprayCircle(
       }
     }
     tube(path, 0.049, i % 2 ? 0x657036 : 0x757e42, 7);
-    stop(path[0], path.at(-1), 0.13, 2.41);
+    stop(path[0], path.at(-1)!, 0.13, 2.41);
     for (let j = 0; j < 4; j++) {
       const p = path[5 + j * 2];
       stream(
@@ -253,7 +270,7 @@ export function sprayCircle(
       ]);
     }
     tube(path, 0.048, 0x653955, 8);
-    stop(path[0], path.at(-1), 0.059, 1.51);
+    stop(path[0], path.at(-1)!, 0.059, 1.51);
     for (let j = -1; j <= 1; j++)
       stream(
         ...(path[8 + j * 2] as [number, number, number]),

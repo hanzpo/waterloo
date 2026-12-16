@@ -55,7 +55,7 @@ export const deckRows = banks.map(([r], i) => ({
     1.796, 1.746, 1.728, 1.717, 1.653, 1.598, 1.556, 1.52, 1.481, 1.451, 1.421,
   ][i],
 }));
-export const theatreChairs: any[] = [];
+export const theatreChairs: Seat[] = [];
 interface Seat {
   id: string;
   room: number;

@@ -227,7 +227,10 @@ export function courtDrives(
 
 // Asymmetric black parking heads at the south walk and the parking
 // islands. Their small concrete plinths sit on the same ground as cars.
-export function courtFixtures(b: Build, ground: (x: any, z: any) => any) {
+export function courtFixtures(
+  b: Build,
+  ground: (x: number, z: number) => number | undefined,
+) {
   const graphite = 0x25272a,
     angle = 0.20718;
   const post = (u: number, v: number) => {

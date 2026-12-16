@@ -1,3 +1,4 @@
+import type { StationMesh } from "./ion-island-finish.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import type { Group } from "three";
 import type { Detail, Edge } from "./types.ts";
@@ -118,7 +119,11 @@ const startWall = 67.145,
   west = -0.725,
   east = -0.075;
 
-function nameWall({ frame: f, glass: g, detail: d }: any) {
+function nameWall({
+  frame: f,
+  glass: g,
+  detail: d,
+}: ReturnType<typeof batches>) {
   const left = startWall + 0.97,
     right = endWall - 1.94;
   f.box(startWall, endWall, west - 0.01, east + 0.01, -0.003, 0.154, "plinth");
@@ -170,7 +175,7 @@ function nameWall({ frame: f, glass: g, detail: d }: any) {
   }
 }
 
-function canopy(all: any) {
+function canopy(all: ReturnType<typeof batches>) {
   const { frame: f, glass: g, detail: d } = all;
   const start = 46.47,
     end = 74.89;
@@ -263,7 +268,7 @@ function canopy(all: any) {
   }
 }
 
-function gritBin(f: any, d: any, s: number) {
+function gritBin(f: StationMesh, d: StationMesh, s: number) {
   const blue = 0x2458b2;
   f.box(s - 0.476, s + 0.476, -0.327, 0.327, -0.002, 0.516, blue);
   const a = at(s - 0.544, -0.392),
@@ -284,7 +289,7 @@ function gritBin(f: any, d: any, s: number) {
   f.block(s - 0.29, s + 0.29, 0, 0.399, 0.83);
 }
 
-function fixtures(all: any) {
+function fixtures(all: ReturnType<typeof batches>) {
   const { frame: f, detail: d } = all;
   windbreak(all, at, deck, 60.01, 63.884, 0.009);
   farePosts(f, at, deck, validators);

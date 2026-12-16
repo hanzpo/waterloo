@@ -38,7 +38,7 @@ function covers(x: number, z: number) {
 // Use the occupied outlines, including the recessed wall of the Commons.
 function towerRoom(u: number, v: number) {
   for (const [name, points] of rooms)
-    if (onPlan(u, v, points as any)) return name;
+    if (onPlan(u, v, points as number[][])) return name;
 }
 
 export function towerLevel(x: number, z: number) {

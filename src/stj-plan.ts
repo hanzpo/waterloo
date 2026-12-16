@@ -1,3 +1,4 @@
+import type { HallPlan } from "./plan.ts";
 // Public routes in local metres. Each floor uses the outline of its visible slab.
 // Inclines run low to high. A step count of zero marks a ramp.
 // prettier-ignore
@@ -80,7 +81,7 @@ export const plan = {
     [82.982,94.282,3.1416,2.293,-3.278,0],
     [82.98,99.688,0,2.238,-3.278,1],
     [99.211,105.48,1.5708,2.238,-3.278,1],
-  ],
+  ] as HallPlan["doors"],
   climbs: [
     [[-15.496,-0.8105,31.3935],[-18.513,-0.468,31.3935],6.253,0],
     [[-20.42,-0.7761,25.434],[-20.42,-0.468,28.267],3.814,0],
@@ -109,7 +110,7 @@ export const plan = {
     [[74.6425,0.204,78.636],[74.6425,3.637,85.233],2.371,20],
     [[82.982,-3.5,90.808],[82.982,-3.278,94.282],3.789,0],
     [[111.778,-3.278,105.467],[112.954,-2.825,105.467],6.975,0],
-  ],
+  ] as HallPlan["climbs"],
   signs: [
     [62.721,-0.411,-29.681,0.553,0.349,1.5708,"1004  |Vanstone","#414342","#fcf8f2"],
     [62.721,-0.411,-12.677,0.553,0.349,1.5708,"1002","#414342","#fcf8f2"],
@@ -131,5 +132,5 @@ export const plan = {
     [57.977,-1.1537,24.405,1.128,0.317,0,"Choate Common","#e6ddc9","#333332"],
     [67.9792,-1.1351,-55.6819,2.461,0.447,1.275,"ST. JEROME’S|U N I V E R S I T Y","#eee4d5","#175044"],
     [94.2186,-2.5002,68.2532,1.128,0.317,-0.314,"St. Jerome’s University","#e6ddc9","#333332"],
-  ] as [number, number, number, number, number, number, string, string, string][],
+  ] as HallPlan["signs"],
 };

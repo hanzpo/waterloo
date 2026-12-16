@@ -1,3 +1,5 @@
+import type { Lot } from "./king-south-kit.ts";
+import type { LotRow } from "./king-lots.ts";
 import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import type { Object3D } from "three";
 import { MeshStandardMaterial } from "three";
@@ -74,7 +76,7 @@ const images = {
   white: [8, 5, 1, 1],
 };
 
-const sites: Record<string, number[][]> = {
+const sites: Record<string, LotRow<number>[]> = {
   "5_0": [
     [2150.5, 220.2, 0],
     [2190.1, 198, 1],
@@ -88,7 +90,12 @@ const sites: Record<string, number[][]> = {
   ],
 };
 
-const buildings = [
+const buildings: [
+  x: number,
+  z: number,
+  angle: number,
+  draw: (lot: Lot) => void,
+][] = [
   [2150.8, 201.3, -0.017, weberShops],
   [2180.6, 201.1, 0.327, popeyes],
   [2210.4, 204, 0.369, istanbul],
@@ -122,8 +129,8 @@ export function universityWeberFronts(
   const rest = kingLots(key, data, sites, (id: number) => {
     const first = edges.length;
     const [x, z, angle, draw] = buildings[id];
-    const kit = site(mesh, axes(x as number, z as number, angle as number));
-    (draw as any)({ mesh, ...kit });
+    const kit = site(mesh, axes(x, z, angle));
+    (draw as (lot: Lot) => void)({ mesh, ...kit });
     forecourts(id, mesh, kit, path, road);
     mesh.boundLot(first);
   });

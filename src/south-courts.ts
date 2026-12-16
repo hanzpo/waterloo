@@ -20,7 +20,7 @@ const woolwich = (u: number, v: number): [number, number] => [
 export function southCourts(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, layers);
   const walk = (
-    frame: (u: any, v: any) => [number, number],
+    frame: (u: number, v: number) => [number, number],
     points: number[][],
     width: number,
     y: number,

@@ -146,7 +146,7 @@ function defaultMaterial() {
   return studentMaterial;
 }
 
-type Skin = string | number;
+export type Skin = string | number;
 type Height = number | number[];
 
 export interface Frontage {
@@ -374,7 +374,15 @@ export function frontageMesh(
     foot = -0.2,
     ceiling = unbounded,
   ) {
-    edges.push([...a, ...b, r, foot, ceiling] as any);
+    edges.push([...a, ...b, r, foot, ceiling] as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+    ]);
   }
 
   // Read each elevation left to right from the street. A positive

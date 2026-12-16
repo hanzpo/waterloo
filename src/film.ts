@@ -142,12 +142,19 @@ export function installGrade() {
 }`,
   );
 }
+// Draws the scene. Where the driver can compile in parallel, `prepare`
+// compiles the shaders of a group before it is shown.
+interface Render {
+  (scene: T.Object3D): void;
+  prepare?: (group: T.Object3D, scene: T.Scene) => Promise<unknown>;
+}
+
 export function film(
   renderer: T.WebGLRenderer,
   camera: T.PerspectiveCamera,
   mobile: boolean,
 ) {
-  function withPrecompile(render: any, target?: T.WebGLRenderTarget) {
+  function withPrecompile(render: Render, target?: T.WebGLRenderTarget) {
     if (renderer.extensions.has("KHR_parallel_shader_compile")) {
       render.prepare = (group: T.Object3D, scene: T.Scene) => {
         const previous = renderer.getRenderTarget();
@@ -223,7 +230,7 @@ export function film(
   );
   const pass = (
     fragmentShader: string,
-    defines: any = {},
+    defines: Record<string, number | string> = {},
     blending: T.Blending = T.NoBlending,
   ) =>
     new FullScreenQuad(
@@ -240,7 +247,7 @@ export function film(
   const first = pass(down, { FIRST: "" }),
     shrink = pass(down),
     grow = pass(up, {}, T.AdditiveBlending);
-  const uniforms = (composite.material as any).uniforms;
+  const uniforms = (composite.material as T.ShaderMaterial).uniforms;
   uniforms.glow = { value: chain[0].texture };
   uniforms.bloom = { value: 0.055 };
   uniforms.time = { value: 0 };
@@ -249,8 +256,8 @@ export function film(
     source: T.WebGLRenderTarget,
     target: T.WebGLRenderTarget,
   ) {
-    (quad.material as any).uniforms.src.value = source.texture;
-    (quad.material as any).uniforms.texel.value.set(
+    (quad.material as T.ShaderMaterial).uniforms.src.value = source.texture;
+    (quad.material as T.ShaderMaterial).uniforms.texel.value.set(
       1 / source.width,
       1 / source.height,
     );

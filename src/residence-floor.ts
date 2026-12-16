@@ -77,7 +77,7 @@ export function residenceSite(name: string, p: number[][]) {
 function onSquare([x, z]: number[]) {
   return x >= 607 && x <= 761 && z >= -42.18 && z <= 76.25;
 }
-export function residenceWalks(t: string, p: any) {
+export function residenceWalks(t: string, p: number[][]) {
   return (
     (t === "footway" || t === "service" || t === "steps") &&
     p.some(([x]: number[]) => x > 615) &&

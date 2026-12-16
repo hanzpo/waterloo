@@ -1,10 +1,10 @@
 import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 
-const lots: any = {
+const lots: Record<string, Parameters<typeof trimTile>[2]> = {
   "3_-7": {
     roads: [
-      [1351.2, -2647.6, (row: any[]) => row[0] === 7 && row.length === 5],
+      [1351.2, -2647.6, (row: number[]) => row[0] === 7 && row.length === 5],
       [1381.4, -2647.2],
       [1368.2, -2617.4],
       [1376, -2647.6],

@@ -1,5 +1,4 @@
-import type { Build } from "./build.ts";
-import type { Point } from "./types.ts";
+import type { Lot } from "./king-south-kit.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { balcony } from "./king-south-kit.ts";
 
@@ -7,7 +6,7 @@ const shades = [0xe5e7e8, 0xf5f4ef, 0xcbd5db, 0xffffff, 0xdde0dd];
 const trim = 0x302f32;
 
 export function windows(
-  face: any,
+  face: Frontage,
   centers: number[],
   levels: number[],
   width: number,
@@ -33,7 +32,7 @@ export function windows(
 }
 
 export function entrance(
-  f: Build,
+  f: Frontage,
   u: number,
   number: number,
   door = "door0",
@@ -46,52 +45,12 @@ export function entrance(
       u + w / 2 + 0.46,
       1.48,
       1.67,
-      ("n" + number) as any,
+      "n" + number,
       0.042,
     );
 }
 
-export interface Options {
-  mesh: FrontageMesh;
-  sides: (
-    ring: Point[],
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: any,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => any;
-  rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point];
-  pitch: (
-    l: number,
-    t: number,
-    r: number,
-    b: number,
-    y: number,
-    top: number,
-    run: number,
-    color: number,
-    gable: number,
-    eave?: number,
-  ) => void;
-  block: (
-    l: number,
-    t: number,
-    r: any,
-    b: any,
-    y: any,
-    top: any,
-    skin: string | number,
-    tint?: number | null,
-    roof?: string,
-    solid?: boolean,
-    open?: number,
-  ) => any;
-}
-
-export function macgregor({ mesh, sides, rect, pitch, block }: Options) {
+export function macgregor({ mesh, sides, rect, pitch, block }: Lot) {
   const ring = rect(0, 0, 27.97, 14.46);
   sides(ring, -0.1, 0.58, "stone", 0x948b7c, true);
   const faces = sides(ring, 0.58, 9.84, "brick", 0xb6a096, false, 5.2);
@@ -135,35 +94,7 @@ function darkBalcony(mesh: FrontageMesh, f: Frontage, u: number, y: number) {
   mesh.wall(f.point(b, 1.231), f.point(b), y, y + 1.03, "balustrade");
 }
 
-export interface OptionsParts {
-  mesh: FrontageMesh;
-  rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point];
-  block: (
-    l: number,
-    t: number,
-    r: any,
-    b: any,
-    y: any,
-    top: any,
-    skin: string | number,
-    tint?: number | null,
-    roof?: string,
-    solid?: boolean,
-    open?: number,
-  ) => any;
-  sides: (
-    ring: Point[],
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: any,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => any;
-}
-
-export function walkup({ mesh, rect, block, sides }: OptionsParts, id: number) {
+export function walkup({ mesh, rect, block, sides }: Lot, id: number) {
   const w = id === 1 ? 26.32 : 26.69,
     b = id === 1 ? 11.6 : 11.8;
   const ring = rect(0, 0, w, b),
@@ -228,37 +159,7 @@ export function walkup({ mesh, rect, block, sides }: OptionsParts, id: number) {
   block(13.48, 7.44, 14.76, 8.88, 7.31, 7.64, "vent", 0xa9a9a3, "metal");
 }
 
-export interface OptionsParts2 {
-  mesh: FrontageMesh;
-  rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point];
-  sides: (
-    ring: Point[],
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: any,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => any;
-  pitch: (
-    l: number,
-    t: number,
-    r: number,
-    b: number,
-    y: number,
-    top: number,
-    run: number,
-    color: number,
-    gable: any,
-    eave?: number,
-  ) => void;
-}
-
-export function mayfield(
-  { mesh, rect, sides, pitch }: OptionsParts2,
-  id: number,
-) {
+export function mayfield({ mesh, rect, sides, pitch }: Lot, id: number) {
   const west = id === 3;
   const w = west ? 33.65 : 19.84,
     b = west ? 9.8 : 9.89;
@@ -283,7 +184,7 @@ export function mayfield(
     west ? 7.38 : 7.03,
     west ? 17.09 : 5.16,
     west ? 0x929ba6 : 0xc7c5bb,
-    west && 0xc4b8ad,
+    west ? 0xc4b8ad : 0,
   );
   for (const i of [1, 3]) {
     const f = fs[i];

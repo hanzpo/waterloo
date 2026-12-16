@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import type { Flight } from "./levels.ts";
 import { flight, stairEdges } from "./levels.ts";
@@ -141,7 +140,7 @@ export function wellAt(x: number, z: number) {
       (back - z) * s >= 0,
   );
 }
-function stairY(w: any, x: number, z: number, y: any) {
+function stairY(w: (typeof wells)[number], x: number, z: number, y: number) {
   for (const f of w.flights) {
     const value = f.sample(x, z, y);
     if (value !== undefined) return value;
@@ -254,7 +253,7 @@ function boundaries(level: number) {
 }
 const corridors = halls.map((_, i) => boundaries(i));
 
-export function inTunnel(x: number, z: number, y: any) {
+export function inTunnel(x: number, z: number, y: number) {
   if (x < 82.097 || x > 110.52 || z < -87.79 || z > -83.591) return false;
   if (x < 89.817) return y < -0.865;
   return y < -4.142;
@@ -262,12 +261,12 @@ export function inTunnel(x: number, z: number, y: any) {
 function within(x: number, z: number, rect: number[]) {
   return x >= rect[0] && x <= rect[1] && z >= rect[2] && z <= rect[3];
 }
-function floorIndex(y: any) {
+function floorIndex(y: number) {
   if (y < -4.464) return 0;
   if (y < -0.566 || y === 0) return 1;
   return y < 3.581 ? 2 : 3;
 }
-export function chemistryY(x: number, z: number, y: number | Matrix4 = 0) {
+export function chemistryY(x: number, z: number, y: number = 0) {
   if (x < 82.097 || x > 183.081 || z < -129.046 || z > -25.529) return;
   if (x > lectureCorner[0] && z < lectureCorner[1]) return;
   if (inTunnel(x, z, y)) return tunnelDown.surface(x - 82.614);
@@ -282,7 +281,7 @@ export function chemistryY(x: number, z: number, y: number | Matrix4 = 0) {
     if ((w && n >= w.from) || halls[n].some((rect) => within(x, z, rect)))
       return chemistryLevels[n];
   }
-  if (x >= 155.902 && z >= -84.446 && z <= -82.064 && (y as number) > 2.563)
+  if (x >= 155.902 && z >= -84.446 && z <= -82.064 && y > 2.563)
     return x < 155.99 ? third : undefined;
   // Tie the high landing at the road to the low entrance court.
   if (x >= 163.93 && x <= 167.83 && z >= -58.729 && z <= -55.884)

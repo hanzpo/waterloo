@@ -1,3 +1,4 @@
+import type { healthDoor } from "./health-levels.ts";
 // Facilities 030 PAS, a separate registration for each sheet. The
 // newer north wing joins the concrete blocks at the C and D stairs.
 export const pasLevels = [-1.816, 2.4, 6.261, 10.108];
@@ -254,7 +255,7 @@ export const room4032 = [
 ];
 
 const outside = { internal: false, swing: 1, assist: true };
-export const pasDoors: any[] = [];
+export const pasDoors: ReturnType<typeof healthDoor>[] = [];
 function door(
   name: string | number,
   x: number,
@@ -263,7 +264,11 @@ function door(
   width: number,
   y: number,
   kind = "lecture",
-  opts: { internal?: boolean; swing?: number; assist: boolean } = {} as any,
+  opts: { internal?: boolean; swing?: number; assist: boolean } = {} as {
+    internal?: boolean;
+    swing?: number;
+    assist: boolean;
+  },
 ) {
   const single = width < 1.408;
   pasDoors.push({

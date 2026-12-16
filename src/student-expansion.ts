@@ -114,7 +114,7 @@ function pod(
   z: number,
   angle: number,
   color: number,
-  stool: any = false,
+  stool: number | false = false,
 ) {
   const { point } = axes(x, z, angle);
   const [u, v] = point(0, -0.018);
@@ -179,7 +179,13 @@ function lightBand(inset: number) {
   return g;
 }
 const ring = lightBand(0);
-function fixture(b: Build, u: number, v: any, a: number, red = false) {
+function fixture(
+  b: Build,
+  u: number,
+  v: number,
+  a: number,
+  red: boolean | number = false,
+) {
   const y = red ? 2.784 : 3.055;
   b.shape(ring, u, y, v, 1, 0.106, 1, red ? 0xa5382e : 0x714d40, a);
   b.shape(ring, u, y - 0.063, v, 1, 0.024, 1, white, a, 0, 0, t.lit);
@@ -245,7 +251,7 @@ function corridor(b: Build, world: World) {
   study.walls = floorWalls(
     world.walls.between(studyLevel - 0.414, studyLevel + 1.451),
     union,
-  ) as any;
+  ) as Walls;
   northStudyRooms(study);
   const cluster = study.finish();
   cluster.position.y = studyLevel - lounge;
@@ -357,7 +363,7 @@ export function loungeOnThree(b: Build, world: World) {
     [42.752, 1],
     [44.085, 0],
   ])
-    fixture(b, ...alongArc(i, 22.873), red as any);
+    fixture(b, ...alongArc(i, 22.873), red);
   const [x, z] = union.point(-7.903, -47.557);
   world.actions.push({
     building: "SLC",

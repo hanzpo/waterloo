@@ -1,3 +1,5 @@
+import type { placeCopies } from "./set-dressing.ts";
+import type { Group } from "three";
 import type { Edge } from "./types.ts";
 import {
   BufferGeometry,
@@ -28,7 +30,7 @@ function batch() {
   const positions: number[] = [],
     colors: number[] = [],
     uv: number[] = [],
-    index: any[] = [];
+    index: number[] = [];
   function vertex([x, z, y]: number[], color: Color, u: number, v: number) {
     const [a, b] = harper.point(x, z);
     positions.push(a, y, b);
@@ -36,7 +38,11 @@ function batch() {
     uv.push(u, v);
     return positions.length / 3 - 1;
   }
-  function finish(group: any, name: string, material: MeshStandardMaterial) {
+  function finish(
+    group: ReturnType<typeof placeCopies>,
+    name: string,
+    material: MeshStandardMaterial,
+  ) {
     const g = new BufferGeometry();
     g.setAttribute("position", new Float32BufferAttribute(positions, 3));
     g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
@@ -132,12 +138,12 @@ function fixtures(body: ReturnType<typeof batch>, edges: Edge[]) {
     block(-0.983, 0.983, -0.406, -0.337, 0.927, 0.965);
     function obstacle(a: number, b: number, r: number, height: number) {
       edges.push([
-        ...(harper.point as any)(...local(a, 0, 0)),
-        ...(harper.point as any)(...local(b, 0, 0)),
+        ...harper.point(...(local(a, 0, 0) as unknown as [number, number])),
+        ...harper.point(...(local(b, 0, 0) as unknown as [number, number])),
         r,
         y - 0.12,
         y + height,
-      ] as any);
+      ] as unknown as Edge);
     }
     obstacle(-0.82, 0.82, 0.31, 0.94);
     if (!bin) return;
@@ -155,7 +161,7 @@ function fixtures(body: ReturnType<typeof batch>, edges: Edge[]) {
   seat(46.04, 20.28, 0.022, Math.PI / 2, false);
 }
 
-export function harperSkate(group: any, edges: Edge[]) {
+export function harperSkate(group: Group, edges: Edge[]) {
   concrete ??= new MeshStandardMaterial({
     map: texture("art/HarperSkate"),
     vertexColors: true,
@@ -165,7 +171,8 @@ export function harperSkate(group: any, edges: Edge[]) {
   const { faces } = harperSkateSurface();
   const body = batch(),
     grass = batch(),
-    cache: Record<string, { ids: Map<any, any>; color: Color | null }> = {},
+    cache: Record<string, { ids: Map<number[], number>; color: Color | null }> =
+      {},
     scale = textures.grass.userData.scale;
   for (const [a, b, c, kind] of faces) {
     const turf = kind === "turf",
@@ -179,7 +186,7 @@ export function harperSkate(group: any, edges: Edge[]) {
         let u = ((p[0] - 7) * 23 - 64) / 896,
           v = 1 - ((p[1] - 3) * 23 - 96) / 716.8;
         if (turf) {
-          const [x, z] = harper.point(...(p as [any]));
+          const [x, z] = harper.point(...(p as [number, number]));
           u = x / scale;
           v = z / scale;
         } else if (kind === "steel") {
@@ -188,7 +195,7 @@ export function harperSkate(group: any, edges: Edge[]) {
         }
         ids.set(p, part.vertex(p, color!, u, v));
       }
-      part.index.push(ids.get(p));
+      part.index.push(ids.get(p)!);
     }
   }
   fixtures(body, edges);

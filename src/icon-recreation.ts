@@ -1,3 +1,5 @@
+import type { Deck } from "./icon-amenities.ts";
+import type { Fitting } from "./icon-interior.ts";
 import {
   CylinderGeometry,
   DoubleSide,
@@ -76,7 +78,7 @@ function surface() {
   return basketball;
 }
 
-export function court(b: any) {
+export function court(b: Deck) {
   b.face(
     [
       [-courtWidth / 2, 0, -8.818],
@@ -130,7 +132,7 @@ export function court(b: any) {
   f.shape(web, 0, 2.852, 1.741, 1, 1, 1, plaster, net());
 }
 
-function treadmill(f: any) {
+function treadmill(f: Fitting) {
   f.block(0, 0, 0.896, 2.011);
   f.contact(0, 0, 1.554, 2.86);
   f.box(0, 0.118, 0.022, 0.846, 0.172, 1.914, graphite);
@@ -149,7 +151,7 @@ function treadmill(f: any) {
   f.box(0, 1.137, -0.315, 0.071, 0.043, 0.023, 0xc7432a);
 }
 
-export function cycle(f: any) {
+export function cycle(f: Fitting) {
   f.block(0, 0, 0.57, 1.196);
   f.contact(0, 0, 1.003, 1.866);
   for (const s of [-1, 1]) {
@@ -177,7 +179,7 @@ export function cycle(f: any) {
   }
 }
 
-function bench(f: any) {
+function bench(f: Fitting) {
   f.block(0, 0, 1.782, 1.506);
   f.contact(0, 0, 2.25, 2.23);
   for (const s of [-1, 1]) {
@@ -191,7 +193,7 @@ function bench(f: any) {
   f.pad(0, 0.479, -0.039, 0.429, 0.112, 1.378, graphite, finish().leather);
 }
 
-function weights(f: any) {
+function weights(f: Fitting) {
   const { oak } = finish();
   f.block(0, 0, 3.809, 0.58);
   for (const s of [-1, 1]) {
@@ -221,7 +223,7 @@ function weights(f: any) {
   }
 }
 
-export function gym(b: any) {
+export function gym(b: Deck) {
   for (const x of [-16.211, -14.476, -12.741, -11.006, -9.271, -7.536]) {
     const f = b.frame(x, -7.128);
     treadmill(f);

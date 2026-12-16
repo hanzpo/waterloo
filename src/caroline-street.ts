@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { axlePlane } from "./parking-grade.ts";
 import { streetHeight } from "./ion-uptown-city.ts";
 
@@ -103,7 +104,10 @@ const bays = [
 ];
 
 export function carolineBays() {
-  const rows = [[] as any[], [] as any[]];
+  const rows = [
+    [],
+    [] as [number, number, number, number, number, number, Matrix4][],
+  ];
   for (const [u, v, heading, type, paint] of bays) {
     const [x, z] = point(u, v);
     const yaw = a + (heading * Math.PI) / 180;

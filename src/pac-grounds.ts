@@ -51,11 +51,7 @@ export const pacCut = [
 
 // These map centrelines have been replaced by fitted walks, landings
 // and steps. A second flat strip would hover above the sunken paving.
-export function pacPath(
-  type: string,
-  path: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-  i: number,
-) {
+export function pacPath(type: string, path: number[][], i: number) {
   const [x, z] = path[i]!,
     [a, c] = path[i - 1]!;
   if (
@@ -89,10 +85,22 @@ export function pacLot(points: number[][]) {
 // Its landing is at campus +0.692, 3.527 m above the low parking stalls.
 const parking = -2.835;
 const outside = -parking;
+interface Slope {
+  u: number;
+  v: number;
+  y: number;
+  det: number;
+  x1: number;
+  z1: number;
+  x2: number;
+  z2: number;
+  h1: number;
+  h2: number;
+}
 const panels: (
     string | number | (number[] | [string | number, number, number])[]
   )[][] = [],
-  cells = new Map<number, any>();
+  cells = new Map<number, Slope[]>();
 const bin = (x: number) => Math.floor(x / 8);
 const address = (u: number, v: number) => bin(u) * 64 + bin(v);
 
@@ -102,16 +110,16 @@ function triangle(
   c: number[],
   material: string | number | null,
 ) {
-  const [u, v, y] = a;
-  const x1 = b[0] - (u as number),
+  const [u, v, y] = a as number[];
+  const x1 = b[0] - u,
     z1 = b[1] - v,
-    x2 = c[0] - (u as number),
+    x2 = c[0] - u,
     z2 = c[1] - v;
   const det = x1 * z2 - x2 * z1;
   const surface = { u, v, y, det, x1, z1, x2, z2, h1: b[2] - y, h2: c[2] - y };
   for (
-    let i = bin(Math.min(u as any, b[0], c[0]));
-    i <= bin(Math.max(u as any, b[0], c[0]));
+    let i = bin(Math.min(u, b[0], c[0]));
+    i <= bin(Math.max(u, b[0], c[0]));
     i++
   ) {
     for (
@@ -121,7 +129,7 @@ function triangle(
     ) {
       const key = i * 64 + j;
       if (!cells.has(key)) cells.set(key, []);
-      cells.get(key).push(surface);
+      cells.get(key)!.push!(surface)!;
     }
   }
   if (material) panels.push([material, det > 0 ? [a, c, b] : [a, b, c]]);
@@ -137,7 +145,7 @@ function quad(
   triangle(c, d, a, m);
 }
 function patch(
-  l: any,
+  l: number,
   r: number,
   t: number,
   b: number,
@@ -615,14 +623,18 @@ export const pacVerges = panels
   .filter(
     ([m, tri]) =>
       (m === turf &&
-        (tri as any).some(([u, v]: number[]) => u < -44 || v <= -73.08)) ||
+        (tri as number[][]).some(
+          ([u, v]: number[]) => u < -44 || v <= -73.08,
+        )) ||
       ((m === road || m === concrete) &&
-        (tri as any).some(([u, v]: number[]) => u < -38 && v <= -73.08)) ||
+        (tri as number[][]).some(
+          ([u, v]: number[]) => u < -38 && v <= -73.08,
+        )) ||
       ((m === turf || m === paving) &&
-        (tri as any).every(([, v]: [any, number]) => v >= 52.148)),
+        (tri as number[][]).every(([, v]) => v >= 52.148)),
   )
   .map(([, tri]) =>
-    (tri as any).map(([u, v, y]: number[]): [number, number, number] => [
+    (tri as number[][]).map(([u, v, y]: number[]): [number, number, number] => [
       ...point(u, v),
       y + parking,
     ]),
@@ -729,7 +741,7 @@ function retainingWall(
 function northBench(b: Build, data: Campus) {
   const u = -29.34,
     v = -47.947;
-  const base = pacGrade(...point(u, v)) - parking;
+  const base = pacGrade(...point(u, v))! - parking;
   const part = (
     du: number,
     dv: number,
@@ -792,9 +804,12 @@ export function pacGrounds(
   northBench(b, data);
   for (const [material, points] of panels) {
     b.face(
-      (points as any).map((q: any) => p3(...(q as [any, any, any]))),
-      tx[material as any],
-      points as any,
+      (points as (number[] | [string | number, number, number])[]).map(
+        (q: number[] | [string | number, number, number]) =>
+          p3(...(q as [number, number, number])),
+      ),
+      tx[material as string],
+      points as number[][],
       [0, 1, 2],
     );
   }
@@ -808,7 +823,7 @@ export function pacGrounds(
       const [x, z] = point(u, v);
       b.box(
         x,
-        pacGrade(x, z) - parking + 0.013,
+        pacGrade(x, z)! - parking + 0.013,
         z,
         w,
         0.008,
@@ -1009,8 +1024,8 @@ export function pacGrounds(
     const u = -34.793 + j * 2.611;
     const a = point(u - 1.364, -47.001),
       c = point(u + 3.468, -41.628);
-    const low = pacGrade(...a) - parking,
-      high = pacGrade(...c) - parking;
+    const low = pacGrade(...a)! - parking,
+      high = pacGrade(...c)! - parking;
     const x = (a[0] + c[0]) / 2,
       z = (a[1] + c[1]) / 2;
     const run = Math.hypot(a[0] - c[0], a[1] - c[1]);

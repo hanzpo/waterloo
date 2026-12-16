@@ -1,5 +1,4 @@
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import type { Player } from "./motion.ts";
 import type { SceneMesh } from "./types.ts";
 import { campusDecoder } from "./campus-decoder.ts";
 import { campusUploads } from "./campus-uploads.ts";
@@ -123,7 +122,7 @@ async function distant(code: string) {
     part.updateMatrixWorld(true);
     for (const o of part.children) {
       fixedBounds(o);
-      visiblePages(o, true);
+      visiblePages(o as SceneMesh, true);
     }
   }
   return {
@@ -138,18 +137,18 @@ async function distant(code: string) {
     ),
   };
 }
-function host(
-  entry: {
-    code: string;
-    group: T.Group;
-    caster: T.Group;
-    distance: (value0: any) => number;
-    root?: any;
-    model?: any;
-    upload?: any;
-  },
-  player: any,
-) {
+// A building with its small distant mesh, and the close mesh while it is loaded.
+interface CampusEntry {
+  code: string;
+  group: T.Group;
+  caster: T.Group;
+  distance: (p: { x: number; z: number }) => number;
+  root?: T.Group;
+  model?: T.Group | null;
+  upload?: { ready: boolean } | null;
+}
+
+function host(entry: CampusEntry, player: { x: number; z: number }) {
   const { code, group: shell, distance } = entry;
   const root = (entry.root = new T.Group());
   root.add(shell, entry.caster);
@@ -158,13 +157,17 @@ function host(
   root.userData.range = 300;
   if (code === "CM") root.userData.rangeDistance = distance;
   root.userData.center = new T.Vector3(x, baseOf(code), z);
-  let near = false;
-  root.userData.detail = (_camera: any, mobile: boolean, hidden = false) => {
+  let near: boolean | undefined = false;
+  root.userData.detail = (
+    _camera: unknown,
+    mobile: boolean,
+    hidden = false,
+  ) => {
     const model = entry.model;
     const limit = mobile ? detailRadii : desktopRadii;
     near =
       !!model &&
-      entry.upload?.ready &&
+      !!entry.upload?.ready &&
       distance(player) < (near ? limit.hide : limit.show);
     // Keep the selected level independent of an occlusion query. A map
     // jump can bring it back into sight before a full mesh is available.
@@ -179,11 +182,14 @@ export async function loadCampus(
   loader: GLTFLoader,
   spawn: { x: number; z: number; yaw: number },
   mobile: boolean,
-  player: { x: number; z: number; yaw: number } | Player = spawn,
+  player: { x: number; z: number } = spawn,
 ) {
   const decode = campusDecoder(loader);
   const uploads = campusUploads({ mobile });
-  async function load({ code, group }: { code: string; group?: any }) {
+  async function load({
+    code,
+    group,
+  }: Pick<CampusEntry, "code"> & { group?: T.Group }) {
     const [x, z] = models[code];
     const [mesh] = await loadModels(
       group ? decode([x, baseOf(code), z]) : loader,
@@ -192,22 +198,12 @@ export async function loadCampus(
     );
     return mesh;
   }
-  const entries: {
-    code: string;
-    group: T.Group;
-    caster: T.Group;
-    distance: (value0: any) => number;
-  }[] = [];
+  const entries: CampusEntry[] = [];
   // Resolve only the compact campus before play. Fetch close meshes by
   // distance on both device classes, independent of the camera heading.
   const buildings = await Promise.all(
     Object.keys(models).map(async (code) => {
-      let entry: {
-        code: string;
-        group: T.Group;
-        caster: T.Group;
-        distance: (value0: { x: number; z: number }) => number;
-      };
+      let entry: CampusEntry;
       try {
         entry = await distant(code);
       } catch (e) {
@@ -222,12 +218,12 @@ export async function loadCampus(
   uploads.seed(entries);
   const shared = new Set(Object.values(textures));
   const sharedImages = new Set([...shared].map((m) => m.map?.source));
-  let register: any;
-  function dispose(model: SceneMesh) {
+  let register: ((root: T.Object3D) => void) | undefined;
+  function dispose(model: T.Group) {
     // Images are shared by building materials. Release this instance's
     // vertex buffers and programs, leaving the shared maps available.
     const materials = new Set<T.MeshStandardMaterial>(),
-      images = new Set<any>();
+      images = new Set<T.Texture["source"]>();
     model.traverse((o) => {
       if (!o.isMesh) return;
       o.geometry.dispose();
@@ -242,7 +238,7 @@ export async function loadCampus(
       // The pavilion blossoms, lamp weave and engineering snack labels
       // are painted for a particular mesh when its GLB is opened.
       if (
-        (map! as any)?.isCanvasTexture &&
+        (map as T.CanvasTexture | null)?.isCanvasTexture &&
         map!.image &&
         !map!.userData.sharedCampus &&
         !sharedImages.has(map!.source) &&
@@ -250,7 +246,9 @@ export async function loadCampus(
       ) {
         images.add(map!.source);
         map!.dispose();
-        (map!.image as any).width = (map!.image as any).height = 0;
+        (map!.image as HTMLCanvasElement).width = (
+          map!.image as HTMLCanvasElement
+        ).height = 0;
         map!.image = null;
       }
       o.material.dispose();
@@ -260,14 +258,14 @@ export async function loadCampus(
     load,
     parallel: mobile ? 1 : 2,
     radii: mobile ? detailRadii : desktopRadii,
-    attach(entry: any, model: SceneMesh) {
+    attach(entry, model) {
       model.visible = false;
-      entry.root.add(model);
+      entry.root!.add(model);
       model.updateMatrixWorld(true);
       register?.(model);
       entry.upload = uploads.stage(model, entry.distance);
     },
-    release(model: SceneMesh) {
+    release(model: T.Group) {
       uploads.retire(model, dispose);
     },
   });
@@ -276,8 +274,11 @@ export async function loadCampus(
     buildings,
     cache,
     uploads,
-    bind: (fn: any) => {
+    bind: (fn: (root: T.Object3D) => void) => {
       register = fn;
     },
   };
 }
+
+// Without the streaming loader there are only the buildings.
+export type LoadedCampus = Awaited<ReturnType<typeof loadCampus>>;

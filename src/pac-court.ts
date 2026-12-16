@@ -1,4 +1,4 @@
-import type { SceneMesh } from "./types.ts";
+import type { Group } from "three";
 import * as T from "three";
 import { canvas, textures } from "./build.ts";
 import { fitnessFlooring, fitnessTiles } from "./fitness-room.ts";
@@ -89,7 +89,7 @@ export const arenaDetail = {
   z: -206,
   radius: 66,
   minY: -3.48,
-  install(scene: SceneMesh) {
+  install(scene: Group) {
     scene.name = "PAC · Carl Totzke Court";
     scene.position.set(arenaDetail.x, 0, arenaDetail.z);
     scene.traverse((o) => {

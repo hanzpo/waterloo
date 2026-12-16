@@ -1,3 +1,5 @@
+import type { repeatPanel } from "./repeat-panel.ts";
+import type { Matrix4 } from "three";
 import type { Build } from "./build.ts";
 import { strip, teaRow } from "./west-plaza-floor.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -22,7 +24,9 @@ const stalls = [
   [0, 70.542, 5.702, 3.139, 0xbcbec7],
   [0, 73.216, 5.604, 3.111, 0xc9c7c4],
 ];
-export function parkWest(parking: any) {
+export function parkWest(
+  parking: [number, number, number, number, number, number, Matrix4][][],
+) {
   for (const [m, u, v, a, paint] of stalls)
     parkOnSlope(parking, m, ...strip.point(u, v), strip.angle + a, paint);
 }
@@ -38,17 +42,17 @@ function access(g: CanvasRenderingContext2D, ink: string) {
 export function westPark(
   b: Build,
   panel: (
-    u: any,
-    y: any,
-    v: any,
-    w: any,
-    h: any,
-    a: any,
-    dw: any,
-    dh: any,
-    draw: any,
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    a: number,
+    dw: number,
+    dh: number,
+    draw: (g: CanvasRenderingContext2D) => void,
     res?: number,
-  ) => any,
+  ) => ReturnType<typeof repeatPanel>,
 ) {
   const pt = strip.point;
   for (let i = 0; i <= 28; i++) {
@@ -79,7 +83,7 @@ export function westPark(
       y = eastGrade(x, z);
     const sign = panel(
       u,
-      y + 0.05,
+      y! + 0.05,
       6.671,
       1.466,
       1.457,
@@ -94,8 +98,8 @@ export function westPark(
       192,
     );
     sign.rotateX(-Math.PI * 0.5);
-    const dx = eastGrade(x - 0.5, z) - eastGrade(x + 0.5, z),
-      dz = eastGrade(x, z - 0.5) - eastGrade(x, z + 0.5);
+    const dx = eastGrade(x - 0.5, z)! - eastGrade(x + 0.5, z)!,
+      dz = eastGrade(x, z - 0.5)! - eastGrade(x, z + 0.5)!;
     sign.quaternion.premultiply(
       sign.quaternion
         .clone()

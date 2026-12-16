@@ -36,15 +36,15 @@ const greenSeats: {
   x: number;
   z: number;
   y: number;
-  angle: string | number;
-  approach: (number | undefined)[];
+  angle: number;
+  approach: number[];
 }[] = [];
 function place(
   frame: Frame,
   u: number,
   v: number,
   base: number,
-  angle: number | string,
+  angle: number,
   step: number,
   id: string,
 ) {
@@ -56,7 +56,7 @@ function place(
     z,
     y: base + 0.454,
     angle,
-    approach: [a, c, grade(a, c)],
+    approach: [a, c, grade(a, c)!],
   });
 }
 for (const [i, [x, z, a, length]] of timberCircle.entries()) {
@@ -108,8 +108,8 @@ export function environmentSeatNear(x: number, z: number, y: number) {
       x: number;
       z: number;
       y: number;
-      angle: string | number;
-      approach: (number | undefined)[];
+      angle: number;
+      approach: number[];
     },
     r = 0.423 ** 2;
   for (const chair of greenSeats) {

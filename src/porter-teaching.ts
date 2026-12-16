@@ -185,7 +185,7 @@ function clock(b: Build) {
       g.font = "bold 12px Arial";
       for (let j = 1; j <= 12; j++) {
         const a = (2 * PI * j) / 12;
-        g.fillText(j as any, 47 * Math.sin(a), 5 - 47 * Math.cos(a));
+        g.fillText(String(j), 47 * Math.sin(a), 5 - 47 * Math.cos(a));
       }
       g.rotate(0.13);
       g.fillRect(-1, -39, 2, 43);

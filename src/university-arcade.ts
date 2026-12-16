@@ -1,3 +1,4 @@
+import type { repeatPanel } from "./repeat-panel.ts";
 import type { Build } from "./build.ts";
 import { circle, meal, relief, shopPanels, tile, word } from "./shop-panel.ts";
 import { drawPrize } from "./claw-machine.ts";
@@ -15,17 +16,17 @@ const milk = "#fff8e9",
   pine = "#145342";
 function machineRow(
   sign: (
-    u: any,
-    y: any,
-    v: any,
-    w: any,
-    h: any,
-    a: any,
-    dw: any,
-    dh: any,
-    draw: any,
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    a: number,
+    dw: number,
+    dh: number,
+    draw: (g: CanvasRenderingContext2D) => void,
     res?: number,
-  ) => any,
+  ) => ReturnType<typeof repeatPanel>,
   bank: number[],
   i: number,
 ) {
@@ -39,7 +40,7 @@ function machineRow(
     y: number,
     h: number,
     height: number,
-    paint: (g: any, j: number) => void,
+    paint: (g: CanvasRenderingContext2D, j: number) => void,
   ) => {
     sign(
       x + Math.sin(a) * depth,
@@ -313,23 +314,21 @@ export function universityArcade(b: Build) {
   ] as [string, number, number, number, number, number][]) {
     const { store } = byId[id];
     sign(x, y, z, w, h, 0, 622, 152, (g: CanvasRenderingContext2D) => {
-      tile(g, 622, 152, store.paint);
-      const step = 622 / store.menu.length;
-      store.menu.forEach(
-        ({ title, cost }: { title: string; cost: any }, i: number) => {
-          const u = step * (i + 0.5);
-          word(g, title, u, 27, 25, step - 13, store.ink);
-          if (id === "bbq" && i < 2) meal(g, u - 38, 94, 49);
-          else {
-            g.fillStyle = id === "bbq" ? "#bb6c2b" : i ? "#e593a1" : "#bb8752";
-            g.fillRect(u - 65, 60, 48, 68);
-            g.fillStyle = milk;
-            g.fillRect(u - 68, 54, 54, 9);
-            g.fillRect(u - 65, 92, 48, 13);
-          }
-          word(g, "$" + cost, u + 39, 94, 32, 85, store.ink);
-        },
-      );
+      tile(g, 622, 152, store!.paint);
+      const step = 622 / store!.menu.length;
+      store!.menu.forEach(({ title, cost }, i) => {
+        const u = step * (i + 0.5);
+        word(g, title, u, 27, 25, step - 13, store!.ink);
+        if (id === "bbq" && i < 2) meal(g, u - 38, 94, 49);
+        else {
+          g.fillStyle = id === "bbq" ? "#bb6c2b" : i ? "#e593a1" : "#bb8752";
+          g.fillRect(u - 65, 60, 48, 68);
+          g.fillStyle = milk;
+          g.fillRect(u - 68, 54, 54, 9);
+          g.fillRect(u - 65, 92, 48, 13);
+        }
+        word(g, "$" + cost, u + 39, 94, 32, 85, store!.ink);
+      });
     });
   }
   sign(

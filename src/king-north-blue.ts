@@ -220,11 +220,11 @@ export function residence(
   for (const [outline, high, rows] of [
     [steps.residence1, 10.41, 1],
     [steps.residence2, 13.61, 2],
-  ])
+  ] as [number[][], number, number][])
     shell(
       ctx,
       outline,
-      high as number,
+      high,
       (f: Frontage, i: number, y: number, top: number) =>
         strip(f, y, top, "suites", 7.45, 0xf4eee3, rows),
       6.07,
@@ -260,11 +260,11 @@ export function manulife(
   for (const [p, h] of [
     [steps.manulife1, 21.4],
     [steps.manulife2, 22.16],
-  ]) {
+  ] as [number[][], number][]) {
     shell(
       ctx,
       p,
-      h as number,
+      h,
       (f: Frontage, i: number, y: number, top: number) => {
         strip(f, y, y + 1.15, "clad", 6, 0x9ea7aa);
         strip(f, y + 1.15, top - 0.47, "louvres", 5);

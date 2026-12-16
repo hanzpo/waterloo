@@ -65,7 +65,7 @@ function lakeTile(key: string, raw: CityTile) {
     ],
     roads: [
       [-1323.1, -617.6],
-      [-1321.7, -470.5, (row: any[]) => row[0] === 4],
+      [-1321.7, -470.5, (row: number[]) => row[0] === 4],
       [-1422.9, -642.1],
       [-1367.3, -619.5],
       [-1337.2, -633.5],
@@ -118,7 +118,7 @@ export function cityLayout(key: string, raw: CityTile) {
       areas: [[1066.1, 261.2]],
       // Only replace the six-point switchback. The campus walk starts here too.
       roads: [
-        [1137.8, 319.8, (row: any[]) => row[0] === 7 && row.length === 13],
+        [1137.8, 319.8, (row: number[]) => row[0] === 7 && row.length === 13],
       ],
     });
   if (key === "3_0") {
@@ -148,13 +148,13 @@ export function cityLayout(key: string, raw: CityTile) {
       // approach. The southern campus crossing stays at street level.
       roads: [
         // Conrad Hall includes the courtyard drive and entrance walk.
-        [1457.3, 241.6, (row: any[]) => row[0] === 5],
-        [1457.3, 250.8, (row: any[]) => row[0] === 5],
-        [1392.6, 221, (row: any[]) => row[0] === 7],
-        [1569.3, 388, (row: any[]) => row[0] === 5],
-        [1272.4, 265, (row: any[]) => row[0] === 7],
-        [1302.2, 294.7, (row: any[]) => row[0] === 7],
-        [1290.1, 256.1, (row: any[]) => row[0] === 7],
+        [1457.3, 241.6, (row: number[]) => row[0] === 5],
+        [1457.3, 250.8, (row: number[]) => row[0] === 5],
+        [1392.6, 221, (row: number[]) => row[0] === 7],
+        [1569.3, 388, (row: number[]) => row[0] === 5],
+        [1272.4, 265, (row: number[]) => row[0] === 7],
+        [1302.2, 294.7, (row: number[]) => row[0] === 7],
+        [1290.1, 256.1, (row: number[]) => row[0] === 7],
       ],
     });
     // Alumni Field supplies the route around the new bleachers and scoreboard.

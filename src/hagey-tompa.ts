@@ -1,6 +1,8 @@
+import type { Sheet as CitySheet } from "./city.ts";
+import type { Campus } from "./types.ts";
 import { optGrade } from "./opt-site.ts";
 
-export function tompaSheet(Sheet: any) {
+export function tompaSheet(Sheet: typeof CitySheet) {
   return class extends Sheet {
     point(x: number, y: number, z: number) {
       if (x > 32 && x < 57 && z > -769 && z < -749 && y >= 0.019)
@@ -13,13 +15,13 @@ export function tompaSheet(Sheet: any) {
 // Keep the campus ribbons up to the two square cuts of the Hagey survey.
 // grounds.ts extends an unmarked walk by .11 of its width at a free end.
 export function tompaApproaches(paths: [string, number[][]][]) {
-  const kept: (string | (number[] | undefined)[])[][] = [];
+  const kept: Campus["paths"] = [];
   for (const row of paths) {
     const [type, p] = row;
     const [x, z] = p[0];
-    let points!: (number[] | undefined)[] | number[][];
+    let points!: number[][];
     if (type === "tertiary" && x === 6.62 && z === -767.06)
-      points = [[9.32, -667], [9.32, -659], p.at(-1)];
+      points = [[9.32, -667], [9.32, -659], p.at(-1)!];
     else if (type === "tertiary" && x === 23.62 && z === -462.38)
       points = [...p.slice(0, 4), [21.12, -659], [21.12, -667]];
     else if (type === "cycleway" && x === 31 && z === -616.1)

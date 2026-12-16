@@ -21,7 +21,25 @@ import {
 export { pasDoors } from "./pas-plan.ts";
 // Door landings lie just outside each turn. The same stations cut
 // through the slab and define the side rails on both flights.
-export const pasTurns: any[] = [];
+interface Turn {
+  name: string;
+  q: number[][];
+  pad: number[][];
+  p: (u: number, v: number) => [number, number];
+  runs: Run[];
+  levels: number[];
+  width: number;
+  length: number;
+  depth: number;
+  mid: number;
+}
+interface Run {
+  l: number;
+  h: number;
+  m: number;
+  flights: Flight[];
+}
+export const pasTurns: Turn[] = [];
 function turn(
   name: string,
   x: number,
@@ -31,7 +49,7 @@ function turn(
   width: number,
   length: number,
   depth: number,
-  levels: any,
+  levels: number[],
 ) {
   const p = (u: number, v: number): [number, number] => [
     x + c * u - s * v,
@@ -53,7 +71,7 @@ function turn(
   const mid = (width + 0.033) * 0.5;
   const q = quad(0, length + depth),
     pad = quad(length, length + depth);
-  const runs: { l: any; h: any; m: number; flights: Flight[] }[] = [];
+  const runs: Run[] = [];
   for (let i = 1; i < levels.length; i++) {
     const l = levels[i - 1],
       h = levels[i],
@@ -136,7 +154,7 @@ export const outsideStair = flight(
   12,
 );
 export const activeTurns = (y: number) =>
-  pasTurns.filter((q) => q.runs.some((r: any) => r.h === y));
+  pasTurns.filter((q) => q.runs.some((r) => r.h === y));
 const gardenDeck = [
   rect(-84.119, -78.154, 414.19, 418.978),
   rect(-54.533, -38.179, 387.237, 403.193),
@@ -186,9 +204,7 @@ export function pasLevel(x: number, z: number, h: number = 0) {
     if (i === 3 && onPlan(x, z, openCourt)) return;
     if (
       i > 0 &&
-      pasTurns.some(
-        (q) => q.runs.some((r: any) => r.h === y) && onPlan(x, z, q.q),
-      )
+      pasTurns.some((q) => q.runs.some((r) => r.h === y) && onPlan(x, z, q.q))
     )
       return;
     return y;

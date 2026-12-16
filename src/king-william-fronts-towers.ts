@@ -1,3 +1,4 @@
+import type { Lot } from "./king-south-kit.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { Point } from "./types.ts";
 import { yncuBench } from "./king-william-fronts-seats.ts";
@@ -35,8 +36,20 @@ function rail(
 
 function bankFurniture(
   mesh: FrontageMesh,
-  p: (u: number, b: number) => any,
-  block: any,
+  p: (u: number, b: number) => Point,
+  block: (
+    l: number,
+    t: number,
+    r: number,
+    b: number,
+    y: number,
+    top: number,
+    skin: string | number,
+    tint?: undefined | null | number,
+    roof?: null | string | number,
+    solid?: boolean,
+    open?: number,
+  ) => Frontage[],
 ) {
   const { u, v, height } = yncuBench;
   const bench = mesh.face(p(u, v - 0.94), p(u, v + 0.94));
@@ -90,36 +103,7 @@ function bankFurniture(
   }
 }
 
-export interface Options {
-  p: (u: number, v: number) => Point;
-  mesh: FrontageMesh;
-  rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point];
-  sides: (
-    ring: Point[],
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: any,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => any;
-  block: (
-    l: number,
-    t: number,
-    r: any,
-    b: any,
-    y: any,
-    top: any,
-    skin: string | number,
-    tint?: number | null,
-    roof?: string,
-    solid?: boolean,
-    open?: number,
-  ) => any;
-}
-
-export function uptown({ p, mesh, rect, sides, block }: Options) {
+export function uptown({ p, mesh, rect, sides, block }: Lot) {
   bankFurniture(mesh, p, block);
   block(
     32.17,
@@ -225,23 +209,7 @@ export function uptown({ p, mesh, rect, sides, block }: Options) {
   block(26.89, -146.06, 39.15, -138.25, 27.11, 28.53, "metal", 0x696561);
 }
 
-function brewery({
-  block,
-}: {
-  block: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: string,
-    h: number,
-    v8: string,
-    v9: boolean,
-    v10: number,
-  ) => any;
-}) {
+function brewery({ block }: Lot) {
   const [north, , south, hotel] = block(
     -21.54,
     -73.08,
@@ -268,47 +236,6 @@ function brewery({
     }
     f.panel(0, w, 10.25, 10.63, "dentil", 0.033);
   }
-}
-
-export interface Lot {
-  p: (u: number, v: number) => Point;
-  rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point];
-  sides: (
-    ring: Point[],
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: any,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => any;
-  block: (
-    l: number,
-    t: number,
-    r: any,
-    b: any,
-    y: any,
-    top: any,
-    skin: string | number,
-    tint?: number | null,
-    roof?: any,
-    solid?: boolean,
-    open?: number,
-  ) => any;
-  pitch: (
-    l: number,
-    t: number,
-    r: number,
-    b: number,
-    y: number,
-    top: number,
-    run: number,
-    color: number,
-    gable: number,
-    eave?: number,
-  ) => void;
-  mesh: FrontageMesh;
 }
 
 export function circa(lot: Lot) {
@@ -385,15 +312,7 @@ export function circa(lot: Lot) {
   // The large recessed glass field faces the pool deck, towards William.
   const top = 57.82,
     h = 3.01;
-  const tower = (block as any)(
-    -84.72,
-    -82.58,
-    -24.3,
-    -62.4,
-    15.68,
-    top,
-    basalt,
-  );
+  const tower = block(-84.72, -82.58, -24.3, -62.4, 15.68, top, basalt);
   tower.forEach((f: Frontage, i: number) => {
     const w = f.length;
     if (i === 0) {
@@ -429,17 +348,8 @@ export function circa(lot: Lot) {
         for (const a of [0, 15.02]) rail(mesh, f, a, a + 5.15, y, 1.27, true);
     }
   });
-  (block as any)(-83.3, -81.01, -25.78, -63.82, top, 59.46, "vent", 0x696566);
-  (block as any)(
-    -65.18,
-    -78.63,
-    -49.45,
-    -68.31,
-    59.46,
-    60.4,
-    "metal",
-    0x909399,
-  );
+  block(-83.3, -81.01, -25.78, -63.82, top, 59.46, "vent", 0x696566);
+  block(-65.18, -78.63, -49.45, -68.31, 59.46, 60.4, "metal", 0x909399);
   mesh.cap(rect(-85.77, -89.02, -76.63, -84.88), 15.73, "water");
   for (const x of [-74.56, -68.05]) {
     for (const v of [-89.04, -85.05])

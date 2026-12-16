@@ -1,3 +1,4 @@
+import type { outreachDoors } from "./engineering-outreach-floor.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import { place } from "./engineering-study-floor.ts";
@@ -60,7 +61,7 @@ const facultyRuns = [
 ];
 // In the PSE sheet x points south. The hinge signs follow the plan
 // direction, including the opposite hands on both meeting rooms.
-export const facultyDoors: any[] = [];
+export const facultyDoors: (typeof outreachDoors)[number][] = [];
 function entry(
   id: number,
   x: number,
@@ -99,13 +100,13 @@ entry(7853, 59.3775, 0.166, 0, 1.141, 1, -1, true);
 entry(7853, 58.373, 14.571, 0, 1.172, -1, 1, true);
 entry(7834, 32.4785, 22.922, 0, 1.941, 0, -1, true);
 
-export const facultySeats: any[] = [];
+export const facultySeats = [];
 export const hallSections: {
   id: number;
   desks: {
     x: number;
     z: number;
-    chairs: { x: number; z: any; yaw: number }[];
+    chairs: { x: number; z: number; yaw: number }[];
   }[];
 }[] = [];
 // 62 wheeled desks and 118 black chairs per the current booking guide.
@@ -118,7 +119,7 @@ for (const [id, edge, sign] of [
   const desks: {
     x: number;
     z: number;
-    chairs: { x: number; z: any; yaw: number }[];
+    chairs: { x: number; z: number; yaw: number }[];
   }[] = [];
   for (const [row, x] of [
     17.778, 18.985, 20.192, 21.399, 22.606, 23.813, 25.02, 26.227,
@@ -126,7 +127,7 @@ for (const [id, edge, sign] of [
     const count = row === 7 ? 3 : 4;
     for (let j = 0; j < count; j++) {
       const z = edge + sign * (j * 1.38 + 0.685);
-      const chairs: { x: number; z: any; yaw: number }[] = [];
+      const chairs: { x: number; z: number; yaw: number }[] = [];
       for (const k of [-1, 1]) {
         if (row === 7 && k === 1) continue;
         const pos = z + sign * (row === 7 && j === 2 ? 0.237 : k * 0.345);
@@ -165,7 +166,7 @@ export const roundtables: {
   len: number;
   width: number;
   turned: boolean;
-  chairs: any;
+  chairs: (typeof spares)[number][];
 }[] = [];
 // The Boardroom table tapers into three seats at each end. Two smaller
 // tables have rounded corners and splayed ends. Seats face the table.
@@ -179,7 +180,7 @@ function suite(
   places: number[],
   ends: number,
 ) {
-  const chairs: { x: number; z: any; yaw: number }[] = [],
+  const chairs: { x: number; z: number; yaw: number }[] = [],
     along = (u: number, v: number): [number, number] =>
       turned ? [x + v, z + u] : [x + u, z + v];
   const base = "E7/" + id + "/";

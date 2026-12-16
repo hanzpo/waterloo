@@ -1,4 +1,4 @@
-import type { GLTFLoader, GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 
 import { bindKingUniversitySignals } from "./king-university-fixtures.ts";
 import { finishConestoga } from "./conestoga-finish.ts";
@@ -137,7 +137,7 @@ function physicsSiding() {
 }
 
 export async function loadModels(
-  loader: GLTFLoader | { loadAsync: (path: string) => Promise<GLTF> },
+  loader: { loadAsync: (path: string) => Promise<Pick<GLTF, "scene">> },
   catalog = models,
   { hasDistant = false }: { hasDistant?: boolean } = {},
 ) {
@@ -1162,7 +1162,7 @@ export async function loadModels(
         fixedBounds(o);
         if (hasDistant) visiblePages(o);
       });
-      if (colours) prepareSkyline(scene as any, colours);
+      if (colours) prepareSkyline(scene, colours);
       scene.userData.range = 300;
       scene.userData.center = scene.position;
       if (code === "CM" && !hasDistant) {

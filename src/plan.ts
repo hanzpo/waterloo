@@ -17,6 +17,36 @@ export interface Frame {
   ): PlanDoor;
 }
 
+// One affiliated college, in the coordinates of its own drawing.
+export interface HallPlan {
+  datum: number[];
+  climbs: [from: number[], to: number[], width: number, steps: number][];
+  doors: [
+    u: number,
+    v: number,
+    angle: number,
+    width: number,
+    y: number,
+    internal: number,
+    title?: string,
+    kind?: string,
+  ][];
+  floors: [name: string, y: number, outline: number[][]][];
+  signs: [
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    angle: number,
+    text: string,
+    bg: string,
+    fg: string,
+  ][];
+  chairs?: (number | boolean)[][];
+  seating?: (string | number)[][];
+}
+
 export interface PlanDoor {
   building: string;
   x: number;

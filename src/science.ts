@@ -1,7 +1,7 @@
+import type { MeshStandardMaterial, PlaneGeometry } from "three";
 import type { Walls } from "./motion.ts";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
-import type { MeshStandardMaterial } from "three";
 import { clubs } from "./stc-clubs.ts";
 import { clubPanels } from "./club-posters.ts";
 import { biologyClassrooms } from "./biology-classrooms.ts";
@@ -165,16 +165,7 @@ function scienceCoffee(b: Build, floor: Walls) {
     h: number,
     d: number,
     ...more: (number | MeshStandardMaterial)[]
-  ) =>
-    work.box(
-      0.871 * u,
-      y,
-      v,
-      0.871 * w,
-      h,
-      d,
-      ...(more as [number | MeshStandardMaterial]),
-    );
+  ) => work.box(0.871 * u, y, v, 0.871 * w, h, d, ...(more as [number]));
   const pole = (u: number, y: number, v: number, ...more: number[]) =>
     work.pole(0.871 * u, y, v, ...(more as [number, number, number]));
   const dark = 0x251e1d,
@@ -262,7 +253,12 @@ function scienceCoffee(b: Build, floor: Walls) {
     },
     1536,
   );
-  const geo = new (label.geometry.constructor as any)(5.019, 0.412, 32, 1);
+  const geo = new (label.geometry.constructor as typeof PlaneGeometry)(
+    5.019,
+    0.412,
+    32,
+    1,
+  );
   label.geometry.dispose();
   label.geometry = geo;
   const loc = geo.getAttribute("position");

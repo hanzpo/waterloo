@@ -40,7 +40,7 @@ export function optWalls(walls: Walls) {
 }
 
 const flights = slopes.map(([a, b, w, n, name]) => ({
-  ...flight(a as any, b as any, w as any, n as any),
+  ...flight(a as number[], b as number[], w as number, n as number),
   name,
 }));
 
@@ -59,6 +59,24 @@ function theatre(x: number, z: number) {
   if (x < 77.73 || x > 92.19 || z < -509.525 || z > -493.103) return;
   return lobby + ((middle - lobby) * (x - 77.73)) / 14.46;
 }
+function roomAt(
+  x: number,
+  z: number,
+  h: number,
+  label: true,
+): string | undefined;
+function roomAt(
+  x: number,
+  z: number,
+  h: number,
+  label?: false,
+): number | undefined;
+function roomAt(
+  x: number,
+  z: number,
+  h: number,
+  label?: boolean,
+): string | number | undefined;
 function roomAt(x: number, z: number, h: number, label = false) {
   if (x < 38 || x > 187.67 || z < -534.42 || z > -478.12) return;
   for (const f of flights) {
@@ -82,7 +100,7 @@ function roomAt(x: number, z: number, h: number, label = false) {
           z < (p[1] as number) ||
           x > (p[2] as number) ||
           z > (p[3] as number)
-        : !onPlan(x, z, p as any)
+        : !onPlan(x, z, p as number[][])
     )
       continue;
     difference = gap;
@@ -91,7 +109,7 @@ function roomAt(x: number, z: number, h: number, label = false) {
   return result;
 }
 
-export function optLevel(x: number, z: number, h: any) {
+export function optLevel(x: number, z: number, h: number) {
   if (optSite(x, z)) return roomAt(x, z, h) ?? optGrade(x, z);
 }
 

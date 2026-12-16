@@ -1,3 +1,4 @@
+import type { ShopEntry } from "./columbia-hub-rooms.ts";
 import {
   crossingEntries,
   crossingInterior,
@@ -62,7 +63,7 @@ export const columbiaSteps = [
 // outside skin. The apron and the walking surface start at that skin.
 const north = Math.PI;
 const east = north / 2;
-export const columbiaEntries = [
+const entries: ShopEntry[] = [
   ...hubEntries,
   ...albertEntries,
   ...crossingEntries,
@@ -80,17 +81,20 @@ export const columbiaEntries = [
   [dentist, 639.319, -518.317, -east, 4.845, 1.183, 1.671, 4.252],
   [office, 698.654, -465.836, 0, 5.427, 1.314, 0, 0],
   [office, 703.429, -465.836, 0, 5.427, 1.314, 0, 0],
-].map(([name, x, z, angle, y, width, r, length]) => {
-  const frame = axes(x, z, angle);
-  const door = {
-    ...frame.door(name, 0, -0.116, 0, width, y),
-    kind: "shop",
-    head: 2.18,
-    finish: 0x828789,
-    single: width < 1.5,
-  };
-  return { door, apron: axes(x, z, angle + Math.PI), r, length };
-});
+];
+export const columbiaEntries = entries.map(
+  ([name, x, z, angle, y, width, r, length]) => {
+    const frame = axes(x, z, angle);
+    const door = {
+      ...frame.door(name, 0, -0.116, 0, width, y),
+      kind: "shop",
+      head: 2.18,
+      finish: 0x828789,
+      single: width < 1.5,
+    };
+    return { door, apron: axes(x, z, angle + Math.PI), r, length };
+  },
+);
 
 // Doors and the two ends of the covered passage share the same apron.
 export const columbiaAprons = [
@@ -100,6 +104,21 @@ export const columbiaAprons = [
     .map(({ door: { y }, apron, r, length }) => ({ y, apron, r, length })),
 ];
 
+export function columbiaInterior(
+  x: number,
+  z: number,
+  level: true,
+): number | undefined;
+export function columbiaInterior(
+  x: number,
+  z: number,
+  level?: false,
+): string | undefined;
+export function columbiaInterior(
+  x: number,
+  z: number,
+  level?: boolean,
+): number | string | undefined;
 export function columbiaInterior(x: number, z: number, level = false) {
   if (x < 471 || z < -539 || z > -408) return;
   if (x > 776) {
@@ -152,14 +171,14 @@ export function columbiaInterior(x: number, z: number, level = false) {
     const foot = top - 3 * rise;
     return (
       foot +
-      ((eastGrade(x, stair.z + length) + 0.053 - foot) * (v - end)) /
+      ((eastGrade(x, stair.z + length)! + 0.053 - foot) * (v - end)) /
         (length - end)
     );
   }
   for (const { y, apron, r, length } of columbiaAprons) {
     const [u, v] = apron.local(x, z);
     if (Math.abs(u) > r || v > 0 || v < -length) continue;
-    const toe = eastGrade(...apron.point(u, -length)) + 0.053;
+    const toe = eastGrade(...apron.point(u, -length))! + 0.053;
     return y + ((y - toe) * v) / length;
   }
 }

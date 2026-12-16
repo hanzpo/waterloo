@@ -1,3 +1,4 @@
+import type { Board } from "./types.ts";
 import { clamp } from "./scalar.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { PerspectiveCamera, Group, Scene, Vector3 } from "three";
@@ -12,24 +13,28 @@ import { damp, delta, groundY } from "./motion.ts";
 
 const wheelbase = limeLayout.frontAxle[2] - limeLayout.rearAxle[2];
 
+type Rider = Pick<
+  Player,
+  "state" | "turn" | "ride" | "speed" | "x" | "z" | "angle"
+> &
+  Partial<Pick<Player, "ion" | "bus" | "aboard">>;
+
 // Pose the hands and the front assembly from the same sample. Remote riders
 // have positions and headings but no local velocity or controller inputs.
-export function limeMotion(
-  last: any,
-  p:
-    | Player
-    | {
-        state: string;
-        turn: number;
-        ride: number;
-        speed: number;
-        x: number;
-        z: number;
-        angle: number;
-      },
-  dt: number,
-) {
-  const s = last ?? { steer: 0, brake: 0, travel: 0, crank: 0 };
+// How the wheels and the bars of a ridden scooter or bike stand now.
+interface Roll {
+  steer: number;
+  brake: number;
+  travel: number;
+  crank: number;
+  angle: number;
+  x: number;
+  z: number;
+  rolling: boolean;
+  ride: number;
+}
+export function limeMotion(last: Roll | null, p: Rider, dt: number): Roll {
+  const s = last ?? ({ steer: 0, brake: 0, travel: 0, crank: 0 } as Roll);
   const rolling = p.state !== "mount" && p.state !== "dismount";
   // Aboard a bus or a train only the roll along its floor turns the wheels.
   const inner = localFrame(p);
@@ -83,16 +88,22 @@ function align(
   root.rotation.set(pitch, yaw, lean, "YXZ");
 }
 
+type Parked = ReturnType<typeof createLime> & { spot?: string | null };
+
+interface Near {
+  near(eye: { x: number; z: number }): Iterable<Board>;
+}
+
 // The local player owns the parked set. Peer slots request just one moving
 // rig, lazily, when the first scooter actually enters that slot.
 export function limeRigs(
   scene: Scene,
   root: Group,
-  { lime, phone }: { lime: GLTF; phone?: boolean },
-  parked: any,
+  { lime, phone }: { lime?: GLTF; phone?: boolean },
+  parked: Board[] | Near,
   camera?: PerspectiveCamera | { position: Vector3 },
 ) {
-  if (!lime) return () => {};
+  if (!lime) return (_p: Player, _drive: Roll | null) => {};
   let ridden: ReturnType<typeof createLime>,
     cycle: {
       root: Group;
@@ -103,12 +114,12 @@ export function limeRigs(
         ride?: number;
       }) => void;
     } | null,
-    cyclePaint: any,
+    cyclePaint: number | undefined,
     inverse: Matrix4;
-  const active = new Map<any, any>();
-  const spare: any[] = [];
+  const active = new Map<Board, Parked>();
+  const spare: Parked[] = [];
   const range2 = parkedRange(phone!) ** 2;
-  return (p: any, drive: any) => {
+  return (p: Player, drive: Roll | null) => {
     const eye = camera?.position ?? p;
     // The same few parked rigs can serve the whole map. Release before
     // assigning so fast travel can reuse every rig from the previous area.
@@ -129,7 +140,7 @@ export function limeRigs(
       spare.push(model);
     }
     if (!p.indoor)
-      for (const s of parked.near?.(eye) ?? parked) {
+      for (const s of (parked as Near).near?.(eye) ?? (parked as Board[])) {
         const { x, z, angle } = s;
         const d2 = (x - eye.x) ** 2 + (z - eye.z) ** 2;
         if (s === p.board || d2 >= range2) continue;
@@ -143,7 +154,7 @@ export function limeRigs(
           if (!s.aboard) align(model.root, x, z, angle, groundY(x, z), 0);
         }
         if (s.aboard) {
-          model.root.position.set(x, s.y, z);
+          model.root.position.set(x, s.y!, z);
           model.root.rotation.set(0, angle, 0);
         }
         const d = camera
@@ -152,16 +163,16 @@ export function limeRigs(
         model.detail(d, phone);
       }
     const pedal = p.board?.kind === "bike";
-    if (cycle && (!drive || !pedal || cyclePaint !== p.board.paint)) {
+    if (cycle && (!drive || !pedal || cyclePaint !== p.board!.paint)) {
       cycle.root.removeFromParent();
       cycle = null;
     }
     if (ridden && (!drive || pedal)) ridden.root.visible = false;
     if (!drive) return;
     if (pedal && !cycle) {
-      cycle = createBike(p.board.paint);
+      cycle = createBike(p.board!.paint);
       if (!cycle) return;
-      cyclePaint = p.board.paint;
+      cyclePaint = p.board!.paint;
       root.add(cycle.root);
     }
     if (!pedal && !ridden) {
@@ -175,7 +186,7 @@ export function limeRigs(
     if (p.state === "mount") {
       // Until the rider reaches it, leave the scooter on its original patch
       // of pavement. Only the avatar turns and advances during the approach.
-      const { x, z, angle } = p.board;
+      const { x, z, angle } = p.board!;
       if (localFrame(p)) {
         bike.position.set(x, p.y, z);
         bike.rotation.set(0, angle, 0);

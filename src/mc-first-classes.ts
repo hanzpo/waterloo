@@ -1,3 +1,4 @@
+import type { DoorHead } from "./mc-four-floor.ts";
 // Wall returns around the two distinct central islands on MC 01.
 import type { Walls } from "./motion.ts";
 import type { Build } from "./build.ts";
@@ -107,7 +108,7 @@ export function firstClasses(b: Build, walls: Walls) {
 
 export function classroomHeads(
   room: Build,
-  doors: any[],
+  doors: DoorHead[],
   top: number,
   paint: number,
 ) {
@@ -115,39 +116,23 @@ export function classroomHeads(
     const cap = top - 2.266;
     const a = d.angle,
       s = Math.cos(a);
-    room.box(
-      d.x as number,
-      2.266 + cap / 2,
-      d.z as number,
-      d.width,
-      cap,
-      0.138,
-      paint,
-    );
-    room.box(
-      d.x as number,
-      2.436,
-      (d.z as number) - 0.106 * s,
-      0.422,
-      0.217,
-      0.091,
-      0x494744,
-    );
+    room.box(d.x, 2.266 + cap / 2, d.z, d.width, cap, 0.138, paint);
+    room.box(d.x, 2.436, d.z - 0.106 * s, 0.422, 0.217, 0.091, 0x494744);
     room.sign(
-      d.x as number,
+      d.x,
       2.436,
-      (d.z as number) - 0.158 * s,
+      d.z - 0.158 * s,
       0.401,
       0.185,
-      (a as number) + PI,
+      a + PI,
       "EXIT",
       "#8b2023",
       "#fff2dd",
     );
     room.box(
-      d.x as number,
+      d.x,
       2.466,
-      (d.z as number) + 0.086 * s,
+      d.z + 0.086 * s,
       0.546,
       0.214,
       0.044,
@@ -158,12 +143,12 @@ export function classroomHeads(
       t.zinc,
     );
     room.sign(
-      d.x as number,
+      d.x,
       2.466,
-      (d.z as number) + 0.113 * s,
+      d.z + 0.113 * s,
       0.522,
       0.193,
-      a as number,
+      a,
       "MC  " + d.classroom,
       "#292a29",
     );

@@ -1,3 +1,4 @@
+import type { Action } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const perimeterFrame = axes(833, 1133.54, -0.4522);
@@ -45,7 +46,7 @@ export function perimeterLocation(x: number, z: number, y: number) {
 }
 
 export function perimeterActions(
-  actions: any,
+  actions: Action[],
   store: {
     name: string;
     kind: string;

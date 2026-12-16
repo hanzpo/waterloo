@@ -1,4 +1,3 @@
-import type { Car } from "./types.ts";
 import type { World } from "./world.ts";
 import {
   BufferGeometry,
@@ -22,30 +21,32 @@ function optics({
   angle = 0,
 }: {
   name: string;
-  signals: any;
-  pedestrians: any;
-  point?: (x: any, z: any) => any;
+  signals: number[][];
+  pedestrians: number[][];
+  point?: (x: number, z: number) => number[];
   angle?: number;
 }) {
   const points: number[] = [],
     rgb: number[] = [],
-    indices: any[] = [],
+    indices: number[] = [],
     phases: number[][] = [];
   const color = new Color();
   // Group by approach and lamp. University is the longer green.
-  const directions = [0, 1].map(() => ({
-    red: [],
-    amber: [],
-    green: [],
-    walk: [],
-    hand: [],
-  }));
+  const directions = [0, 1].map(
+    (): Record<"red" | "amber" | "green" | "walk" | "hand", number[]> => ({
+      red: [],
+      amber: [],
+      green: [],
+      walk: [],
+      hand: [],
+    }),
+  );
   function face([u, v, y, d]: number[], depth: number) {
     const [x, z] = point(u, v);
     const a = angle + d * Math.PI * 0.5;
     const c = Math.cos(a),
       s = Math.sin(a);
-    return (target: any, tint: number, shape: number[][]) => {
+    return (target: number[], tint: number, shape: number[][]) => {
       color.setHex(tint);
       const start = points.length / 3;
       for (const [dx, dy] of shape) {
@@ -72,7 +73,7 @@ function optics({
     const paint = face(box, 0.127),
       { walk, hand } = directions[box[3] % 2];
     function stroke(
-      to: any,
+      to: number[],
       tint: number,
       x: number,
       y: number,
@@ -158,22 +159,15 @@ function optics({
   return { lens, phases };
 }
 
-function installSignalHeads(
-  world: World,
-  layout: {
-    name: any;
-    signals: any;
-    pedestrians: any;
-    point?: (x: any, z: any) => any;
-    angle?: number;
-    key?: any;
-  },
-) {
+// One set of signals and where its heads stand.
+export type Avenue = Parameters<typeof optics>[0] & { key: string };
+
+function installSignalHeads(world: World, layout: Avenue) {
   const { lens, phases } = optics(layout);
   world.group.add(lens);
   let current = -1;
   const { center } = lens.geometry.boundingSphere!;
-  return (p: Car, clock: number) => {
+  return (p: { x: number; z: number }, clock: number) => {
     lens.visible =
       Math.abs(p.x - center.x) < 255 && Math.abs(p.z - center.z) < 255;
     if (!lens.visible) return;
@@ -198,7 +192,7 @@ export function installSeagram(world: World) {
   const updates = [seagram, ...(world.avenueSignals ?? [])].map((layout) =>
     installSignalHeads(world, layout),
   );
-  return (p: Car, clock: number) => {
+  return (p: { x: number; z: number }, clock: number) => {
     for (const update of updates) update(p, clock);
   };
 }

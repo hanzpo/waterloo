@@ -1,4 +1,4 @@
-import type { SceneMesh } from "./types.ts";
+import type { Painter, SceneMesh } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { CanvasTexture } from "three";
 import { groundY } from "./motion.ts";
@@ -17,7 +17,7 @@ function sample(
   key: string,
   w: number,
   h: number,
-  paint: (g: any, w: any, h: any) => void,
+  paint: (g: CanvasRenderingContext2D, w: number, h: number) => void,
 ) {
   if (!samples.has(key)) {
     const map = canvas(w, h, paint);
@@ -135,12 +135,12 @@ function letters(
   y: number,
   h: number,
   w: number,
-  align = "center",
+  align: CanvasTextAlign = "center",
   colour = ink,
   font = "bold Arial",
 ) {
   g.textBaseline = "middle";
-  g.textAlign = align as any;
+  g.textAlign = align;
   g.fillStyle = colour;
   g.font = font.replace(" ", " " + h + "px ");
   g.fillText(s, x, y, w);
@@ -231,7 +231,7 @@ function generalServices(
   g: CanvasRenderingContext2D,
   w: number,
   h: number,
-  front: boolean,
+  front?: boolean,
 ) {
   g.fillStyle = paper;
   g.fillRect(0, 0, w, h);
@@ -315,7 +315,7 @@ function postSign(
   h: number,
   rise: number,
   angle: number,
-  paint: any,
+  paint: Painter,
   third: boolean,
 ) {
   const a = Math.cos(angle),

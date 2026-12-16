@@ -1,3 +1,4 @@
+import type { DoorLeaf } from "./door-motion.ts";
 import type { Painter, Door } from "./types.ts";
 import type { Build } from "./build.ts";
 import * as T from "three";
@@ -241,13 +242,13 @@ export function exitBar(
 export function hingedLeaves(
   pivot: T.Group,
   d: Door,
-  profile: any,
-  make: (side: any, width: number, bank: number) => any,
+  profile: { clear: number; post?: number; meeting?: number; depth?: number },
+  make: (side: number, width: number, bank: number) => T.Group,
 ) {
   const single = d.single || d.parallel;
   const count = d.banks ?? 1;
   const span = (profile.clear - (count - 1) * (profile.post ?? 0)) / count;
-  const leaves: any[] = [];
+  const leaves: DoorLeaf[] = [];
   for (let bank = 0; bank < count; bank++) {
     const centre = (span + (profile.post ?? 0)) * (bank + 0.5 - count / 2);
     const half = span / 2 - 0.004;

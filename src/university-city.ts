@@ -1,3 +1,4 @@
+import type { Allen } from "./ion-allen-route.ts";
 import type { CityTile } from "./types.ts";
 import { columbiaTile } from "./columbia-city.ts";
 import { lesterTile } from "./lester-sites.ts";
@@ -17,7 +18,7 @@ const roads = [
   [825.2,165.1],[815.9,125.2],[816.4,140.6],[814,62.7],[813.3,39.9],[764.6,135.1],
   // Plaza walk, Lester corner and both cycle lanes.
   [788.3,165.6],[782.3,165.6],[736.4,163.9],[623.2,183.8],[802.2,158.8],
-  [809.2,165.2],[812.2,184.9,(row: any)=>row.length===5],[817.1,187.5],
+  [809.2,165.2],[812.2,184.9,(row: Allen)=>row.length===5],[817.1,187.5],
   [830.2,187.7],[915.2,165.7],[823,165.6],[811.8,183.8],[830.3,169],
   [884.9,163.9],[899.7,165.9],
   // Back lanes and both entrances into the two Lester parking lots.
@@ -91,7 +92,11 @@ export function universityTile(key: string, data: CityTile) {
   if (key !== "1_0" && key !== "2_0") return data;
   const west = key === "1_0" ? 4000 : 8000;
   const tile = trimTile(key, data, {
-    roads: roads as any,
+    roads: roads as [
+      number,
+      number,
+      (((row: number[]) => boolean) | undefined)?,
+    ][],
     buildings: [
       [666.8, 344.8], // Beck Hall now shares the Grand Commons gallery.
       [756.2, 98.3], // 140 University, replaced by the measured supermarket.

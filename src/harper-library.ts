@@ -1,3 +1,4 @@
+import type { Group } from "three";
 import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { harper } from "./harper-site.ts";
@@ -124,7 +125,7 @@ function front(mesh: ReturnType<typeof harperMesh>) {
   exterior(mesh, [0, 0], tip, height, folded, false);
   exterior(mesh, [0, 10.6], [0, 0], height, folded, false);
 
-  const glazing = [
+  const glazing: [number[], number[], number, string | string[]][] = [
     [[0, 10.6], [-0.83, 9.31], 1, "silver"],
     [[-0.83, 9.31], [-0.83, 1.12], 1, "stacks"],
     [[-0.83, 1.12], [-26.69, -11.49], 4, ["reading", "stacks"]],
@@ -281,7 +282,7 @@ function south(mesh: ReturnType<typeof harperMesh>) {
     [[-35.5, 73], [-35.5, 70.3], "hall"],
     [[-35.5, 70.3], [-28.94, 70.3], "parking"],
     [[-28.94, 70.3], [-28.94, 73], "hall"],
-  ]) {
+  ] as [number[], number[], string][]) {
     mesh.wall(a, b, -0.025, 3.17, skin);
     mesh.edge(a, b);
   }
@@ -539,7 +540,7 @@ function plant(mesh: ReturnType<typeof harperMesh>) {
 export function harperLibrary(
   key: string,
   data: CityTile,
-  group: any,
+  group: Group,
   edges: Edge[],
   details: Detail[],
   road: GroundSheet,

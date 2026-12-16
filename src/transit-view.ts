@@ -1,3 +1,5 @@
+import type { Bus } from "./road-types.ts";
+import type { BusRide, TrainRide } from "./types.ts";
 import { clamp } from "./scalar.ts";
 import type { Walls, Player } from "./motion.ts";
 import type { PerspectiveCamera } from "three";
@@ -11,7 +13,10 @@ import { weberDeck, weberPoint } from "./weber-bridge.ts";
 
 // Leave enough distance to line up with the road or tracks before the
 // vehicle goes under a low span, even with a long side view in portrait.
-function approach(point: (value0: any) => [number, number], allowance: number) {
+function approach(
+  point: (value0: number[]) => [number, number],
+  allowance: number,
+) {
   const [x, z] = point([0, 0]);
   const [u, v] = point([0, 1]);
   const dx = u - x,
@@ -25,7 +30,7 @@ function approach(point: (value0: any) => [number, number], allowance: number) {
 const weberApproach = approach(weberPoint, 51);
 const highwayApproach = approach(highwayPoint, 48);
 
-function approachGap({ x, z }: { x: number; z: number }, bus: any) {
+function approachGap({ x, z }: { x: number; z: number }, bus: Bus | undefined) {
   if (z < -1400) return bus ? highwayApproach(x, z) : weberApproach(x, z);
   if (x < 210 || x > 480 || z < -110 || z > 406) return Infinity;
   return bus
@@ -35,7 +40,7 @@ function approachGap({ x, z }: { x: number; z: number }, bus: any) {
 
 function ceiling(origin: Vector3, sin: number, cos: number, reach: number) {
   const { x, y, z } = origin;
-  let deck: any;
+  let deck: (x: number, z: number, h: number) => number | undefined;
   if (z < -1820 && x > 965 && x < 1515) deck = weberDeck;
   else if (z < -1400 && x > 1900 && x < 2530) deck = highwayLevel;
   else if (z > -105 && z < 390 && x > 185 && x < 510)
@@ -44,9 +49,9 @@ function ceiling(origin: Vector3, sin: number, cos: number, reach: number) {
   let maximum = Infinity;
   for (let d = -14; d < reach + 14; d += 0.5) {
     const level = deck(x + sin * d, z + cos * d, 10);
-    if (level > y + 1.6) {
+    if (level! > y + 1.6) {
       const gap = Math.max(0, -d, d - reach);
-      maximum = Math.min(maximum, level - y - 1.4 + 0.031 * gap * gap);
+      maximum = Math.min(maximum, level! - y - 1.4 + 0.031 * gap * gap);
     }
   }
   return maximum;
@@ -69,7 +74,7 @@ function clearReach(
     for (const wall of walls.near(x, z)) {
       if (
         !wall.high ||
-        (wall as any).water ||
+        wall.water ||
         wall.vehicle ||
         y < wall.lowY ||
         y > wall.highY
@@ -99,7 +104,7 @@ export function transitView() {
   const eye = { x: 0, y: 0, z: 0, overCars: true };
   const aim = new Vector3(),
     offset = new Vector3();
-  let ride: any,
+  let ride: BusRide | TrainRide | null,
     yaw: number | undefined,
     pitch: number,
     zoom: number,
@@ -173,7 +178,7 @@ export function transitView() {
   function steer(
     walls: Walls,
     dt: number,
-    bus: any,
+    bus: Bus | undefined,
     count: number,
     horizontal: number,
     vertical: number,
@@ -223,7 +228,7 @@ export function transitView() {
         highwayLevel(eye.x, eye.z, 10) ??
         bridgeLevel(eye.x, eye.z, 10) ??
         skyY(eye.x, eye.z, 10);
-      if (roof > focus.y + 1.6 && eye.y > roof - 1.38) return;
+      if (roof! > focus.y + 1.6 && eye.y > roof! - 1.38) return;
       if (
         near &&
         distance * up < roofOver(count, eye.x - focus.x, eye.z - focus.z)
@@ -289,17 +294,17 @@ export function transitView() {
       return false;
     }
     const bus = p.bus?.car;
-    const cars = p.ion?.trip.model.cars;
+    const cars = p.ion?.trip.model!.cars!;
     let heading: number;
     if (bus) {
-      focus.copy(bus.mesh.root.position);
+      focus.copy(bus.mesh!.root.position);
       focus.y += 1.7;
       heading = bus.angle;
     } else {
       const a = cars[0].position,
         b = cars[4].position;
       heading = Math.atan2(a.x - b.x, a.z - b.z);
-      if (p.ion.trip.direction < 0) heading += Math.PI;
+      if (p.ion!.trip.direction < 0) heading += Math.PI;
       focus.set(0, 0, 0);
       for (const car of cars) focus.add(car.position);
       focus.divideScalar(cars.length);
@@ -323,7 +328,7 @@ export function transitView() {
     let elevation = bus ? 0.33 : 0.245;
     if (swing && follow) {
       const arc = Math.sin(Math.min(Math.abs(swing) * 1.65, Math.PI / 2));
-      const rise = p.ion.trip.stop === "conestoga" ? 0.15 : 1.1;
+      const rise = p.ion!.trip.stop === "conestoga" ? 0.15 : 1.1;
       elevation += arc * clamp(2.6 - camera.aspect * 1.33, 0, rise);
     }
     if (yaw === undefined || (follow && p.ion?.trip.fade === 1)) {
@@ -343,7 +348,7 @@ export function transitView() {
     let n = 0;
     // Project each section separately. The cabs swing out on the King bend.
     for (let i = 0; i < (bus ? 1 : cars.length); i++) {
-      const body = bus ? bus.mesh.root : cars[i];
+      const body = bus ? bus.mesh!.root : cars[i];
       const end = (bus ? bus.length : ionLengths[i]) / 2;
       const side = bus ? bus.width / 2 : 1.335;
       const roof = bus?.height ?? 3.86;

@@ -1,3 +1,5 @@
+import type { fullLight } from "./door-panels.ts";
+import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { stairHoles } from "./grad-paths.ts";
 import { bendBanks } from "./south-bend-grade.ts";
@@ -22,7 +24,7 @@ const southBank = surveySurface(
 // bridge used to return to zero, losing two metres of traffic clearance.
 const shoulder = surveySurface(
   [396, 408, 417, 424],
-  overpassRows.map(([z, a, b]) => [z, southBank.height(396, z), a, b, 0]),
+  overpassRows.map(([z, a, b]) => [z, southBank.height(396, z)!, a, b, 0]),
 );
 const lotH = surveySurface(
   xStations.slice(0, joint + 1),
@@ -131,10 +133,10 @@ export const gatewayCuts = [
 // South of Hagey the outside edge follows University Avenue. A straight
 // east/west cut would slice through both carriageways and the H lot bays.
 export const avenueCut = [
-  ([x]: any) => x - westRingX,
-  ([x]: any) => 260.47 - x,
-  ([, z]: any) => z - 400.36,
-  ([, z]: any) => 592 - z,
+  ([x]: number[]) => x - westRingX,
+  ([x]: number[]) => 260.47 - x,
+  ([, z]: number[]) => z - 400.36,
+  ([, z]: number[]) => 592 - z,
   ([x, z]: number[]) => 656 - 0.925 * x - z,
 ];
 export function atGateway(x: number, z: number) {
@@ -150,34 +152,25 @@ export function atGateway(x: number, z: number) {
 // DWE crosses the north edge twice. The short recess between its two
 // wings leaves a separate paved court at the 1401 entrance.
 function wrightCut(
-  bank: {
-    height: (x: any, z: any) => number | undefined;
-    cut: any;
-    draw: (
-      b: any,
-      outline: any,
-      material: any,
-      holes?: any,
-      lift?: number,
-    ) => void;
-  },
-  ring: any,
-  b: any,
+  bank: ReturnType<typeof surveySurface>,
+  ring: number[][],
+  b: ReturnType<typeof fullLight>,
   t: Record<string, MeshStandardMaterial>,
 ) {
   const north = bank.cut[0][1];
   const floor = wrightFloors[0][1];
   for (let i = 1; i < floor.length; i++) {
-    if (floor[i][1] <= north || floor[i - 1][1] > north) continue;
+    if (floor[i][1] <= north! || floor[i - 1][1] > north!) continue;
     const edge = [[floor[i][0], north]];
-    while (floor[i][1] > north) edge.push(floor[i++]);
+    while (floor[i][1] > north!) edge.push(floor[i++]);
     edge.push([floor[i][0], north]);
-    if (edge[0][0] > edge.at(-1)![0]) bank.draw(b, edge, t.path);
-    else ring.splice(1, 0, ...edge);
+    if (edge[0][0]! > edge.at(-1)![0]!)
+      bank.draw(b, edge! as number[][], t.path);
+    else ring.splice(1, 0, ...edge!);
   }
 }
 
-export function southGround(b: any, t: Record<string, MeshStandardMaterial>) {
+export function southGround(b: Build, t: Record<string, MeshStandardMaterial>) {
   // Leave turf above the TC basement's buried rooms. The stair openings
   // are all within the outline of the ground floor.
   const tatham = tathamFloors[1][1].slice(0, -1);
@@ -235,9 +228,9 @@ export function southGround(b: any, t: Record<string, MeshStandardMaterial>) {
     const outline =
       bank !== southBank && bank !== lotH
         ? bank.cut
-        : besideH(bank.cut, bank === lotH);
+        : besideH(bank.cut! as number[][], bank === lotH);
     if (bank === southBank) {
-      wrightCut(bank, outline, b, t);
+      wrightCut(bank, outline! as number[][], b, t);
       // Northern edge joins the Graduate House terrain at the old farm walk.
       outline.splice(
         1,
@@ -273,7 +266,7 @@ export function southGround(b: any, t: Record<string, MeshStandardMaterial>) {
         : bank === lotH
           ? westStairs.cuts
           : [];
-    bank.draw(b, outline, t.grass, holes, -0.018);
+    bank.draw(b, outline! as number[][], t.grass, holes, -0.018);
   }
   hGround(b, t.grass);
 }

@@ -1,5 +1,4 @@
 import type { Build } from "./build.ts";
-import type { Point } from "./types.ts";
 import type { MeshStandardMaterial } from "three";
 import { eastGrade } from "./east-grade.ts";
 import { ec1Frame, ec1Point } from "./ec1-frame.ts";
@@ -8,9 +7,13 @@ import { levels, entries } from "./ec1-plan.ts";
 // The ends on both sides of the atrium pick up the existing parking
 // walks. Sample the crossfall at both corners of each tie-in.
 const [first] = levels;
-const sections: { p: any; rail: boolean; treads: number }[] = [];
+const sections: {
+  p: [number, number, number][];
+  rail: boolean;
+  treads: number;
+}[] = [];
 function section(
-  centre: number[] | Point,
+  centre: number[],
   angle: number,
   width: number,
   height?: number,
@@ -19,11 +22,20 @@ function section(
   return [-width / 2, width / 2].map((d) => {
     const u = x + d * Math.cos(angle),
       v = z - d * Math.sin(angle);
-    return [u, height ?? eastGrade(u, v) + 0.023, v];
+    return [u, height ?? eastGrade(u, v)! + 0.023, v];
   });
 }
-function connect(a: any[], b: any[], rail = false, treads = 0) {
-  sections.push({ p: [a[0], a[1], b[1], b[0]], rail, treads });
+function connect(a: number[][], b: number[][], rail = false, treads = 0) {
+  sections.push({
+    p: [
+      a[0] as [number, number, number],
+      a[1] as [number, number, number],
+      b[1] as [number, number, number],
+      b[0] as [number, number, number],
+    ],
+    rail,
+    treads,
+  });
 }
 function plaza(u: number, v: number, w: number, y: number) {
   return section(ec1Point(u, v), ec1Frame.angle, w, y);
@@ -99,11 +111,11 @@ export function ec1Approaches(
   b: Build,
   t: Record<string, MeshStandardMaterial>,
   drape: (
-    b: any,
-    points: any,
-    h: any,
-    m: any,
-    cut?: any,
+    b: Build,
+    points: number[][],
+    h: number,
+    m: MeshStandardMaterial,
+    cut?: number[][],
     clipped?: boolean,
     offVerge?: boolean,
   ) => void,
@@ -116,7 +128,7 @@ export function ec1Approaches(
     0.023,
     t.path,
   );
-  const mix = (a: any, c: number[], f: number) =>
+  const mix = (a: number[], c: number[], f: number) =>
     a.map((x: number, i: number) => x + f * (c[i] - x));
   const iron = 0x474337;
   const wall = b.walls.between(1.43, first + 1.035);

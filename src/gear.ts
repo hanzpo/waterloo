@@ -30,10 +30,10 @@ export function detailGeometry(points: number[], indices: number[]) {
 function shell(
   segments: number,
   rows: number,
-  point: (j: number, b: number) => any,
+  point: (j: number, b: number) => number[],
   loop = false,
 ) {
-  const xyz: any[] = [],
+  const xyz = [],
     indices: number[] = [],
     rings: number[][] = [];
   for (let j = 0; j < rows; j++) {
@@ -144,7 +144,7 @@ export function jewellery(
   head: BufferGeometry,
   { earrings, piercing }: { earrings?: number; piercing?: number },
   low: boolean | number,
-  add: (g: BufferGeometry, b: number) => any,
+  add: (g: BufferGeometry, b: number) => number | void,
 ) {
   const jewel = (g: BufferGeometry) => add(g, 7);
   for (const s of [-1, 1]) {
@@ -224,7 +224,7 @@ function band({ sex, hat }: { sex?: number; hat?: number }) {
     slope: 0.013,
   };
 }
-export function fitHair(g: BufferGeometry, t: any) {
+export function fitHair(g: BufferGeometry, t: Record<string, number>) {
   const p = g.attributes.position;
   const { x: rx, z: rz, center, height, slope } = band(t);
   for (let i = 0; i < p.count; i++) {
@@ -340,7 +340,7 @@ function headphones(
   { sex }: { sex?: number },
   low: boolean,
   add: (arch: BufferGeometry, b: number) => void,
-  hair: any,
+  hair: BufferGeometry | undefined,
 ) {
   const n = low ? 12 : 28;
   const width = sex ? 0.106 : 0.111;
@@ -348,8 +348,8 @@ function headphones(
   let crown = sex ? 0.846 : 0.857;
   const points = hair?.attributes.position;
   for (let i = 0; i < (points?.count ?? 0); i++)
-    if (Math.abs(points.getZ(i)) < 0.022)
-      crown = Math.max(crown, points.getY(i));
+    if (Math.abs(points!.getZ(i)) < 0.022)
+      crown = Math.max(crown, points!.getY(i));
   const rise = crown - h - 0.012;
   // The padded arch narrows into the outer cups.
   const arch = shell(low ? 6 : 12, n + 3, (j, a): [number, number, number] => {
@@ -429,10 +429,10 @@ export function headwear(
       },
   low: boolean | number,
   add: (hat: BufferGeometry, b: number) => void,
-  hair?: BufferGeometry | string | null,
+  hair?: BufferGeometry | null,
 ) {
   if (!t.hat) return;
-  if (t.hat === 5) return headphones(t, low as boolean, add, hair);
+  if (t.hat === 5) return headphones(t, low as boolean, add, hair!);
   const b = band(t);
   const knit = t.hat === 3,
     bucket = t.hat === 4;

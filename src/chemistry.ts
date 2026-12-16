@@ -353,14 +353,21 @@ function furnishings(b: Build, data: Campus) {
     [[167.819, -55.854], [165.045, -55.854], -0.624],
   ]) {
     b.line(
-      a as any,
-      q as any,
+      a as number[],
+      q as number[],
       ((c as number) - 2.983) * 0.5,
       0.21,
       (c as number) + 2.983,
       curb,
     );
-    b.line(a as any, q as any, (c as number) + 0.027, 0.224, 0.054, granite);
+    b.line(
+      a as number[],
+      q as number[],
+      (c as number) + 0.027,
+      0.224,
+      0.054,
+      granite,
+    );
   }
   for (const [a, q, c] of [
     [[165.015, -55.904], [165.02, -52.441], -0.72],
@@ -370,17 +377,24 @@ function furnishings(b: Build, data: Campus) {
   ]) {
     let j = 0;
     for (let y = -2.581; y < (c as number); y += 0.21) {
-      const next = Math.min(c as any, y + 0.21);
+      const next = Math.min(c as number, y + 0.21);
       b.line(
-        a as any,
-        q as any,
+        a as number[],
+        q as number[],
         (next + y) * 0.5,
         0.331 + 0.009 * (j++ % 2),
         next - y - 0.007,
         granite,
       );
     }
-    b.line(a as any, q as any, (c as number) + 0.051, 0.395, 0.102, curb);
+    b.line(
+      a as number[],
+      q as number[],
+      (c as number) + 0.051,
+      0.395,
+      0.102,
+      curb,
+    );
   }
   rail(b, 151.92, -2.533, -92.964, 155.866, -1.141, -92.964, steel, 2);
   w.add([151.931, -92.964], [155.859, -92.964], 0.034, false);

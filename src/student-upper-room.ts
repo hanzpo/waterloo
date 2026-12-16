@@ -1,6 +1,5 @@
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
-import type { Point } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { maple } from "./door-panels.ts";
 import { axes } from "./plan.ts";
@@ -82,7 +81,7 @@ export function fixedRoom(
 
 export function glassBay(
   b: Build,
-  from: number[] | Point,
+  from: number[],
   to: number[],
   lights: number,
   low = 0.943,

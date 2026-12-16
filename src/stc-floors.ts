@@ -144,33 +144,18 @@ const well = [
   [1.376, 45.958],
 ];
 export const plates: {
-  y: any;
-  outline:
-    | number[][]
-    | [[number, number], [number, number], [number, number], [number, number]];
-  holes: [
-    (
-      | number[][]
-      | [[number, number], [number, number], [number, number], [number, number]]
-    ),
-    [[number, number], [number, number], [number, number], [number, number]],
-    [[number, number], [number, number], [number, number], [number, number]],
-    (
-      | [[number, number], [number, number], [number, number], [number, number]]
-      | undefined
-    )?,
-  ];
+  y: number;
+  outline: number[][];
+  holes: number[][][];
   finish: string;
   depth: number;
 }[] = [];
 export const scienceStairs: Flight[] = [];
-export const rails: (number | number[])[][] = [];
+export const rails: [a: number[], b: number[], y: number][] = [];
 function slab(
   y: number,
-  outline:
-    | number[][]
-    | [[number, number], [number, number], [number, number], [number, number]],
-  holes: any = [],
+  outline: number[][],
+  holes: number[][][] = [],
   finish = "tile",
   depth = 0.208,
 ) {
@@ -412,22 +397,7 @@ export function hallAt(x: number, z: number, h: number) {
   if (x > 16.87 && h < y - 1.031) return;
   return auditorium;
 }
-function plate(
-  y: number,
-  outline: number[][],
-  holes: [
-    (
-      | number[][]
-      | [[number, number], [number, number], [number, number], [number, number]]
-    ),
-    [[number, number], [number, number], [number, number], [number, number]],
-    [[number, number], [number, number], [number, number], [number, number]],
-    (
-      | [[number, number], [number, number], [number, number], [number, number]]
-      | undefined
-    )?,
-  ],
-) {
+function plate(y: number, outline: number[][], holes: number[][][]) {
   const x = outline.map((p) => p[0]),
     z = outline.map((p) => p[1]);
   return {
@@ -448,7 +418,7 @@ export function teachingY(x: number, z: number, h: number) {
   let floor!: number;
   for (const { y, l, r, n, s, outline, holes } of thresholds) {
     if (y > limit || x < l || x >= r || z < n || z >= s) continue;
-    if (onPlan(x, z, outline) && !holes.some((hole) => onPlan(x, z, hole!))) {
+    if (onPlan(x, z, outline) && !holes.some((hole) => onPlan(x, z, hole))) {
       floor = y;
       break;
     }

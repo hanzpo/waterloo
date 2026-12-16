@@ -166,7 +166,8 @@ function office(
   kit: ReturnType<typeof site>,
   id: number,
 ) {
-  const [l, t, r, b, eave, peak, run, color, roof] = (offices as any)[id];
+  const [l, t, r, b, eave, peak, run, color, roof] =
+    offices[id as keyof typeof offices];
   const { rect, sides, block, pitch } = kit;
   const plan = rect(l, t, r, b);
   const brick = id === 242 || id === 244 ? "clinker" : "brick";

@@ -1,3 +1,4 @@
+import type { reflectionDoor } from "./library-floor.ts";
 import type { Build } from "./build.ts";
 import * as T from "three";
 import { PI, canvas, textures as t } from "./build.ts";
@@ -314,7 +315,7 @@ function board(b: Build, x: number, z: number, w: number) {
   b.box(x, 1.067, z + 0.16, w - 0.046, 0.024, 0.111, 0x666664);
 }
 
-function bay(b: Build, d: any, h: number) {
+function bay(b: Build, d: typeof reflectionDoor, h: number) {
   const post = d.width / 2;
   const nx = Math.sin(d.angle),
     nz = Math.cos(d.angle);
@@ -339,7 +340,7 @@ function bay(b: Build, d: any, h: number) {
 function screen(
   b: Build,
   axis: boolean,
-  fixed: number | string,
+  fixed: number,
   posts: number[],
   h: number,
 ) {
@@ -420,16 +421,16 @@ export function upperStudies(b: Build, n: number, h: number) {
     devitt(b, h);
     return;
   }
-  const wall = (x: number, z: number, u: any, v: any) =>
+  const wall = (x: number, z: number, u: number, v: number) =>
     partition(b, [x, z], [u, v], h);
   const [a, c] = towerStudyDoors.filter((d) => d.storey === n);
   const [, right] = bay(b, a, h);
   wall(56.902, 182.15, 56.902, 184.106);
   wall(61.107, 182.15, 61.107, 184.106);
   if (n === 10) {
-    const half = ((a.width as number) * Math.SQRT1_2) / 2;
-    wall(56.902, 184.106, (a.x as number) - half, (a.z as number) - half);
-    wall((a.x as number) + half, (a.z as number) + half, 57.891, 185.211);
+    const half = (a.width * Math.SQRT1_2) / 2;
+    wall(56.902, 184.106, a.x - half, a.z - half);
+    wall(a.x + half, a.z + half, 57.891, 185.211);
     b.box(58.07, h / 2, 185.504, 0.708, h, 0.707, 0xada79d);
     b.walls.rect(58.07, 185.504, 0.708, 0.707);
     screen(b, false, 185.211, [58.407, 59.082, 60.135], h);
@@ -443,14 +444,14 @@ export function upperStudies(b: Build, n: number, h: number) {
     screen(
       b,
       true,
-      c.x,
+      c.x as number,
       [185.211, (c.z as number) - (c.width as number) / 2],
       h,
     );
     wall(
       c.x as number,
       (c.z as number) + (c.width as number) / 2,
-      c.x,
+      c.x as number,
       187.035,
     );
     screen(

@@ -1,4 +1,4 @@
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { MemorialKit } from "./memorial-complex.ts";
 import { entranceSteps, entranceSpan } from "./memorial-complex-grade.ts";
 
 const ink = 0x353d43;
@@ -22,7 +22,7 @@ const wing = [
   [86.52, 67.09],
 ];
 
-function facade(g: any) {
+function facade(g: MemorialKit) {
   for (let i = 1; i < wall.length; i++) {
     const a = wall[i],
       b = wall[i - 1];
@@ -75,7 +75,7 @@ function facade(g: any) {
   g.cap(ring, 10.11, 0x73878b);
 }
 
-function poles(g: any) {
+function poles(g: MemorialKit) {
   for (let [v, skin, drift] of [
     [35, "ontario", 0.31],
     [42.3, "canada", 0.78],
@@ -118,7 +118,7 @@ function poles(g: any) {
   }
 }
 
-function stairs(g: any) {
+function stairs(g: MemorialKit) {
   const [front, back] = entranceSpan;
   for (const [x, end, height] of entranceSteps) {
     const a = [x, back],
@@ -138,7 +138,7 @@ function stairs(g: any) {
   }
 }
 
-export function mainEntrance(g: FrontageMesh) {
+export function mainEntrance(g: MemorialKit) {
   facade(g);
   const inner = [...wall.slice(1), [75.362, 51.23]];
   const outer = inner.map(([x, z], i) => [

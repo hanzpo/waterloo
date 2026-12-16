@@ -1,3 +1,7 @@
+import type { IconSeat } from "./icon-interior.ts";
+import type { Action } from "./types.ts";
+import type { seat370 } from "./biology-classroom-floor.ts";
+import type { Walls } from "./motion.ts";
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import type { World } from "./world.ts";
@@ -331,7 +335,7 @@ function lifts(b: Interior, s: number, label: string) {
       z,
       y: b.datum,
       reach: 1.526,
-    } as any);
+    });
   }
   callPanel(b, liftWall + 0.008 * s, -6.725, s * quarter);
 }
@@ -477,7 +481,11 @@ function gallery(b: Interior, s: number) {
     for (const d of [-1, 1]) {
       const chair = b.frame(x + d * 0.744, 2.075, -d * quarter);
       chair.seat(0, 0.463, 0, 0);
-      (b.seats.at(-1) as any).approach = [x + d * 0.744, 1.254, mezz];
+      (b.seats.at(-1) as ReturnType<typeof seat370>).approach = [
+        x + d * 0.744,
+        1.254,
+        mezz,
+      ];
     }
     b.actions.push({
       kind: "study",
@@ -486,7 +494,7 @@ function gallery(b: Interior, s: number) {
       z: 1.207,
       y: mezz,
       reach: 0.632,
-    } as any);
+    });
   }
   b.partition(
     -side,
@@ -510,7 +518,10 @@ function gallery(b: Interior, s: number) {
   for (const z of [-1.436, -3.411, -5.613, -7.837]) b.downlight(-3.245 * s, z);
 }
 
-function installLobby(world: Pick<World, "walls" | "group">, tower: any) {
+function installLobby(
+  world: Pick<World, "walls" | "group">,
+  tower: (typeof iconEntries)[number],
+) {
   const { frame, side: s } = tower;
   const south = s > 0;
   const b = new Interior(side * 2, front * 2, 6.716);
@@ -522,7 +533,7 @@ function installLobby(world: Pick<World, "walls" | "group">, tower: any) {
   shell.add([-side, -front], [side, -front]);
   shell.add([-4.558 * s, 9.161], [-4.558 * s, 3.391], 0.039);
   shell.add([-6.052 * s, 9.161], [-6.052 * s, 3.391], 0.039);
-  b.walls = layer(iconFloor - 0.7, galleryHeight - 0.39) as any;
+  b.walls = layer(iconFloor - 0.7, galleryHeight - 0.39) as Walls;
   b.walls.add([-side * s, 3.651], [-4.558 * s, 3.651], 0.023);
   const counter = south ? 0.729 : -0.338;
   stoneFloor(b, s);
@@ -537,7 +548,7 @@ function installLobby(world: Pick<World, "walls" | "group">, tower: any) {
   lobbySeat(b, wait + 1.51, z, -quarter);
   table(b, wait, z, quarter, 1.091, 0.688);
   const upper = b.raised(mezz);
-  upper.walls = layer(galleryHeight - 0.38, iconFloor + 6.72);
+  upper.walls = layer(galleryHeight - 0.38, iconFloor + 6.72) as Walls;
   upper.h = 3.187;
   gallery(upper, s);
   const group = b.finish();
@@ -549,17 +560,15 @@ function installLobby(world: Pick<World, "walls" | "group">, tower: any) {
   group.userData.center = group.position;
   for (const mesh of group.children) mesh.castShadow = false;
   world.group.add(group);
-  for (const point of [...b.actions, ...b.seats]) {
-    [(point as any).x, (point as any).z] = frame.point(
-      (point as any).x,
-      (point as any).z,
-    );
-    (point as any).y = iconFloor + ((point as any).y ?? 0);
-    if ((point as any).approach) {
-      const [x, z, y] = (point as any).approach;
-      (point as any).approach = [...frame.point(x, z), iconFloor + y];
-      (point as any).angle += frame.angle;
-      (point as any).id = tower.id + "/" + (point as any).id;
+  for (const point of [...b.actions, ...b.seats] as (Action &
+    Partial<IconSeat>)[]) {
+    [point.x, point.z] = frame.point(point.x, point.z);
+    point.y = iconFloor + (point.y ?? 0);
+    if (point.approach) {
+      const [x, z, y] = point.approach;
+      point.approach = [...frame.point(x, z), iconFloor + y];
+      point.angle! += frame.angle;
+      point.id = tower.id + "/" + point.id;
     }
   }
   return { actions: b.actions, seats: b.seats };

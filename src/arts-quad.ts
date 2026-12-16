@@ -1,5 +1,5 @@
 import type { Build } from "./build.ts";
-import type { Campus, Point } from "./types.ts";
+import type { Campus } from "./types.ts";
 import * as T from "three";
 import { PI, textures as t, canvas } from "./build.ts";
 import { rise } from "./arts-grade.ts";
@@ -82,7 +82,11 @@ export function libraryGarden(data: Campus) {
     [80.591, 257.076, 0, 0.366, -1.74],
   );
 }
-function heightFace(b: Build, pts: any[], material: T.MeshStandardMaterial) {
+function heightFace(
+  b: Build,
+  pts: number[][],
+  material: T.MeshStandardMaterial,
+) {
   b.face(
     pts,
     material,
@@ -128,7 +132,7 @@ function banks(b: Build) {
     ];
     heightFace(
       b,
-      corners.map(([x, z]) => [x, quadY(x, z), z]),
+      corners.map(([x, z]) => [x, quadY(x, z)!, z]),
       m,
     );
   };
@@ -293,17 +297,17 @@ function terrace(b: Build) {
 const [[west, seam], [join]] = rise.cut;
 const [east] = southBanks;
 const apron = surveySurface(
-  [46.313, west],
+  [46.313, west!],
   [
-    [seam, lip, lip],
+    [seam!, lip, lip],
     [264.618, lip, lip],
     [270.63, 1.639, 1.639],
   ],
 );
-const base = (x: number) => (x <= west ? lip : (rise.height(x, seam) ?? 0));
+const base = (x: number) => (x <= west! ? lip : (rise.height(x, seam!) ?? 0));
 function lift(x: number, z: number) {
-  if (z <= seam || x < 46.313) return 0;
-  const bank = x < west ? apron : x < join ? rise : east;
+  if (z <= seam! || x < 46.313) return 0;
+  const bank = x < west! ? apron : x < join! ? rise : east;
   return (bank.height(x, z) ?? 0) - base(x);
 }
 
@@ -311,19 +315,19 @@ function lift(x: number, z: number) {
 // UVs are evaluated in the original drawing frame, including on the cut.
 function quadFinish(
   b: Build,
-  ring: Point[] | [number, number][] | number[][],
+  ring: number[][],
   h: number,
   material: T.MeshStandardMaterial,
-  uv?: (x: any, z: any) => any,
-  trim?: (value0: any) => number,
+  uv?: (x: number, z: number) => [number, number],
+  trim?: (value0: number[]) => number,
 ) {
-  const [south, north] = halves(ring, ([, z]: [any, number]) => z - seam);
+  const [south, north] = halves(ring, ([, z]: number[]) => z - seam!);
   const view = Object.create(b);
   view.face = (
     p: number[][],
     m: T.Material,
     coords: number[][],
-    index: number[],
+    index?: number[],
   ) => b.face(p, m, uv ? coords.map(([x, z]) => uv(x, z)) : coords, index);
   if (north.length >= 3) view.floor(north, h, material);
   if (south.length < 3) return;
@@ -337,7 +341,7 @@ function quadFinish(
       continue;
     survey.draw(
       {
-        face(p: number[][], m: any, coords: any, index: number) {
+        face(p, m, coords, index) {
           view.face(
             p.map(([x, y, z]) => [x, y - base(x), z]),
             m,
@@ -425,7 +429,7 @@ function circuits(b: Build) {
   const via = new T.MeshStandardMaterial({ color: 0x655e58, roughness: 0.88 });
   function trace(points: number[][], y = 0.059, through = true) {
     function pad([x, z]: number[], inside: number) {
-      if (x < 46 || z + 0.281 <= seam) {
+      if (x < 46 || z + 0.281 <= seam!) {
         b.pole(x, y, z, 0.56, 0.009, yellow);
         b.pole(x, y + 0.005, z, 0.261, 0.006, inside);
         return;
@@ -449,7 +453,7 @@ function circuits(b: Build) {
     for (let j = 1; j < points.length; j++) {
       const a = points[j - 1],
         c = points[j];
-      if (Math.max(a[0], c[0]) < 46 || Math.max(a[1], c[1]) <= seam)
+      if (Math.max(a[0], c[0]) < 46 || Math.max(a[1], c[1]) <= seam!)
         b.line(a, c, y, 0.097, 0.008, yellow);
       else {
         const dx = c[0] - a[0],
@@ -898,7 +902,7 @@ function welcome(b: Build) {
     0.044,
     t.slateTile,
     undefined,
-    ([x, z]: number[]) => (x - 98.23905) * 11.412 - (z - seam) * 20.213,
+    ([x, z]: number[]) => (x - 98.23905) * 11.412 - (z - seam!) * 20.213,
   );
   function edging(
     a: number[],
@@ -914,10 +918,10 @@ function welcome(b: Build) {
       r = lift(u, v),
       len = Math.hypot(u - x, v - z);
     const mid = [(x + u) / 2, (z + v) / 2];
-    if ((z - seam) * (v - seam) < 0) {
-      const join = [x + ((u - x) * (seam - z)) / (v - z), seam];
-      edging(a, join, y, w, h, color);
-      edging(join, c, y, w, h, color);
+    if ((z - seam!) * (v - seam!) < 0) {
+      const join = [x + ((u - x) * (seam! - z)) / (v - z), seam];
+      edging(a, join! as number[], y, w, h, color);
+      edging(join! as number[], c, y, w, h, color);
     } else if (
       len > 0.18 &&
       Math.abs(lift(...(mid as [number, number])) - (l + r) / 2) > 0.002
@@ -979,7 +983,7 @@ function welcome(b: Build) {
     // Build the coloured caps inside the concrete rims. The slope runs
     // across the south tray as well as along its sides.
     const rim = (d: number) =>
-      offsetLine([points.at(-1), ...points, points[0]], d).slice(1, -1);
+      offsetLine([points.at(-1)!, ...points, points[0]], d).slice(1, -1);
     const inner = rim(-0.124),
       outer = rim(0.124);
     quadFinish(b, inner, 0.431, t.line);
@@ -1075,9 +1079,9 @@ export function quadSurface(b: Build) {
   b.floor(
     [
       // SouthRing owns the rest of the fork to Graduate House.
-      [98.23905, seam],
+      [98.23905, seam!],
       [94.562, 239.904],
-      [90.4981, seam],
+      [90.4981, seam!],
     ],
     0.028,
     t.path,
@@ -1120,9 +1124,9 @@ export function quadSurface(b: Build) {
   east.draw(
     b,
     [
-      [join, seam],
-      [81.0796, seam],
-      [join, 252.2996],
+      [join!, seam!],
+      [81.0796, seam!],
+      [join!, 252.2996],
     ],
     t.path,
     [],
@@ -1150,8 +1154,8 @@ export function quadSurface(b: Build) {
     // The two long brick paths meet the measured widths of the GLB
     // along the same cross section. Keep the brick courses in metres.
     if (join) {
-      p[1] = [join[0], seam];
-      p[2] = [join[1], seam];
+      p[1] = [join[0], seam!];
+      p[2] = [join[1], seam!];
     }
     b.face(
       p.map(([X, Z]) => [X, y, Z]),

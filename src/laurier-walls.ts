@@ -41,7 +41,10 @@ function teachingWalls(): [
   return [
     [-0.1, 1.81, 0.518, 0, banks],
     [-0.1, 1.03, 0.38, 0, consoles],
-  ] as any;
+  ] as [
+    [number, number, number, number, number[][]],
+    [number, number, number, number, number[][]],
+  ];
 }
 
 const galleryRails = [1, 2, 3].map((level) => {
@@ -247,7 +250,7 @@ function theatreWalls(): [
     [-0.1, 2.24, 0.57, 0, banks],
     [-0.1, 2.6, 0.079, 1, perimeter],
     [-0.1, 1.46, 0.33, 0, [[-39.06, 7.86, -39.06, 8.44]]],
-  ] as any;
+  ];
 }
 
 // Local wall runs from the Lazaridis Hall model, in metres.

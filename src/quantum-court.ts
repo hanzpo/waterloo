@@ -1,4 +1,5 @@
-import type { Group } from "three";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { Group, Matrix4 } from "three";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
 import type { World } from "./world.ts";
@@ -19,7 +20,7 @@ const northPaving = (b: Build) => {
       if (j === 3 || (i === 5 && j < 3)) material = t.herring;
       if ((i === 5 && j > 3) || (i >= 2 && i <= 4 && j >= 5)) material = t.path;
       b.face(
-        p.map(([x, z]) => [x, northGrade(x, z), z]) as any,
+        p.map(([x, z]) => [x, northGrade(x, z), z]) as number[][],
         material,
         p,
         [0, 2, 1, 0, 3, 2],
@@ -407,16 +408,21 @@ export function quantumCourt(b: Build, data: Campus) {
 }
 export function courtTransport(
   world: World,
-  models: any[],
+  models: GLTF[],
   place: (
     world: World,
-    model: any,
-    poses: any,
+    model: GLTF,
+    poses: number[][],
     length: number,
     axis?: string,
     heightScale?: number,
   ) => Group,
-  vehicles: (world: World, model: any, poses: any, length: number) => void,
+  vehicles: (
+    world: World,
+    model: GLTF,
+    poses: number[][] | (number | Matrix4)[][],
+    length: number,
+  ) => void,
 ) {
   vehicles(world, models[1], [lot[0], lot[2], lot[4]], 4.618);
   vehicles(world, models[2], [lot[1], lot[3]], 4.784);
@@ -454,18 +460,18 @@ export function courtTransport(
 }
 export function courtPlants(
   world: World,
-  [grass, berry, shrub]: any[],
+  [grass, berry, shrub]: GLTF[],
   place: (
     world: World,
-    model: any,
-    poses: any,
+    model: GLTF,
+    poses: (number | null)[][],
     length: number,
     axis?: string,
     heightScale?: number,
   ) => Group,
 ) {
   const ground = (x: number, z: number) => northGrade(x, z) ?? 0.038;
-  function bed(asset: any, width: number, points: number[][], scale: number) {
+  function bed(asset: GLTF, width: number, points: number[][], scale: number) {
     const batch = place(
       world,
       asset,

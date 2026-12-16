@@ -1,4 +1,10 @@
-import type { Material, MeshStandardMaterial } from "three";
+import type {
+  BufferGeometry,
+  Color,
+  Material,
+  MeshStandardMaterial,
+  Object3D,
+} from "three";
 import type { World } from "./world.ts";
 import { ExtrudeGeometry, Shape, SphereGeometry } from "three";
 import { Build, PI, textures as t } from "./build.ts";
@@ -59,14 +65,14 @@ function frame(b: Build, x: number, z: number, angle: number) {
       b.box(px, floor + y, pz, w, h, d, colour, angle, rx, 0, m);
     },
     shape(
-      g: SphereGeometry,
+      g: BufferGeometry,
       u: number,
       y: number,
       v: number,
       w: number,
       h: number,
       d: number,
-      colour: number,
+      colour: number | Color,
       rx = 0,
       m: MeshStandardMaterial,
     ) {
@@ -292,7 +298,7 @@ function coinDoor(g: CanvasRenderingContext2D, w: number, h: number) {
 function cabinet(b: Build, x: number, z: number, angle: number, kind: number) {
   const game = games[kind];
   const f = frame(b, x, z, angle);
-  const tilt = (mesh: any, rx: number) => {
+  const tilt = (mesh: Object3D, rx: number) => {
     mesh.rotation.order = "YXZ";
     mesh.rotation.x = rx;
     return mesh;
@@ -303,7 +309,7 @@ function cabinet(b: Build, x: number, z: number, angle: number, kind: number) {
     v: number,
     w: number,
     h: number,
-    draw: (g: any, w: any, h: any) => void,
+    draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
     px: number,
     turn = 0,
     rx = 0,

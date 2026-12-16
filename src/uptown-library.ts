@@ -14,7 +14,7 @@ const lobby = 0.16;
 const landing = 3.82;
 const collection = 4.544;
 
-let pavement: (s: number, d: number) => any;
+let pavement: ReturnType<typeof floorSurvey>;
 function precinct(x: number, z: number) {
   if (x < 997 || x > 1296 || z < 1140 || z > 1353) return;
   pavement ??= floorSurvey(
@@ -34,7 +34,7 @@ function precinct(x: number, z: number) {
   );
 }
 
-export function libraryLevel(x: number, z: number, height: any) {
+export function libraryLevel(x: number, z: number, height: number) {
   if (x >= 1110 && x <= 1185 && z >= 1184 && z <= 1229) {
     const [u, v] = library.local(x, z);
     // A short flight from Albert Street is already above the lower lobby.

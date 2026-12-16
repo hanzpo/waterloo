@@ -81,7 +81,7 @@ const staves = grid(653.4, 1188.8, -3);
 
 function sides(
   m: FrontageMesh,
-  p: (u: any, v: any) => [number, number],
+  p: (u: number, v: number) => [number, number],
   [l, t, r, b]: number[],
 ) {
   const ring = [p(r, t), p(l, t), p(l, b), p(r, b)];
@@ -90,7 +90,7 @@ function sides(
 
 function block(
   m: FrontageMesh,
-  p: (u: any, v: any) => [number, number],
+  p: (u: number, v: number) => [number, number],
   bounds: number[],
   base: number,
   top: number,
@@ -108,7 +108,7 @@ function block(
 
 function roofUnit(
   m: FrontageMesh,
-  p: (u: any, v: any) => [number, number],
+  p: (u: number, v: number) => [number, number],
   x: number,
   z: number,
   y: number,
@@ -316,7 +316,7 @@ function baseWall(
 
 function podium(
   m: FrontageMesh,
-  p: (u: any, v: any) => [number, number],
+  p: (u: number, v: number) => [number, number],
   bounds: number[],
   y: number,
   kind: string,
@@ -790,7 +790,9 @@ export function barrelYards(
   if (!plots) return data;
   const m = frontageMesh(group, edges, { images, material: material() });
   const b = data.b.filter((row) => {
-    const build = (plots as any)[wayID(row)];
+    const build = (plots as Record<string, (m: FrontageMesh) => void>)[
+      wayID(row)
+    ];
     if (!build) return true;
     build(m);
     return false;

@@ -1,5 +1,5 @@
+import type { SceneMesh } from "./types.ts";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import type { Car } from "./types.ts";
 
 import type { World } from "./world.ts";
 
@@ -43,7 +43,7 @@ export const pacMillwork = {
 };
 
 function attendant(
-  group: any,
+  group: Group,
   cast: ReturnType<typeof actorLibrary>,
   u: number,
   v: number,
@@ -65,7 +65,7 @@ function attendant(
   staff.time = phase;
   const pose = studentPose(actor, staff, () => y);
   let elapsed = 0;
-  return (p: Car, dt: number) => {
+  return (p: { x: number; y: number; z: number }, dt: number) => {
     const dx = p.x - x,
       dz = p.z - z;
     const r = Math.hypot(dx, dz);
@@ -95,12 +95,12 @@ export function recreation(
   world: World,
   loader: GLTFLoader,
   cast: ReturnType<typeof actorLibrary>,
-  light: (root: any) => void,
+  light: (root: SceneMesh | Group) => void,
 ) {
   for (const item of [pacMillwork, arenaDetail, poolDetail, ...exerciseKits])
     furnishRoom(world, loader, {
       ...item,
-      install(scene: any) {
+      install(scene: Group) {
         const root = item.install(scene);
         // Separate the floors at the solid lobby slab. Lower lockers
         // and the upstairs tills share a download and a light volume.
@@ -117,8 +117,8 @@ export function recreation(
         return root;
       },
     });
-  let staff: ((p: any, dt: any) => void)[];
-  return (p: Car, dt: number) => {
+  let staff: ((p: { x: number; y: number; z: number }, dt: number) => void)[];
+  return (p: { x: number; y: number; z: number }, dt: number) => {
     if (!staff && (p.x - x) ** 2 + (p.z - z) ** 2 < 20 ** 2 && p.y < 5) {
       staff = [
         attendant(

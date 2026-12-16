@@ -34,15 +34,7 @@ const links = new Set([
   "-60.47,148.04",
   "-69.31,162.4",
 ]);
-export function quadPath(
-  type: string,
-  p:
-    | number[][]
-    | string
-    | (number[] | undefined)[]
-    | (string | number[] | undefined)[],
-  i: number,
-) {
+export function quadPath(type: string, p: number[][], i: number) {
   const [x, z] = p[0]!;
   if (x === 11.18 && z === 522.76 && type === "unclassified") return i >= 32;
   if (x === -98.42 && z === -56.55) return i >= 2 && i <= 17;
@@ -122,11 +114,11 @@ function quantum(b: Build, p: ReturnType<typeof ringPaving>) {
   }
   curb(e.slice(0, -1), 1);
   const entrance = [
-    e.at(-2),
+    e.at(-2)!,
     [-50.41, 6.33, 0.065],
     [-50.45, 7.48, 0.047],
     [-50.6, 9.56, 0.051],
-    e.at(-1),
+    e.at(-1)!,
   ];
   // Last skew face of the loading driveway is level with the QNC apron.
   const south = [
@@ -147,15 +139,15 @@ function quantum(b: Build, p: ReturnType<typeof ringPaving>) {
   // The threshold has a different finish from Ring and stays clear of
   // the gate bar leading to the reserved parking along the west facade.
   const lane = [
-    e.at(-1),
+    e.at(-1)!,
     [-14.768, 11.283],
     [-14.818, 15.221],
     plazaOutline[1],
     plazaOutline[0],
   ];
-  slab(lane, t.road);
+  slab(lane!, t.road);
   const west = [
-    w.at(-1),
+    w.at(-1)!,
     [-58.83, 12.82],
     [-59.43, 20.35],
     [-61.68, 39.91],
@@ -175,8 +167,8 @@ function quantum(b: Build, p: ReturnType<typeof ringPaving>) {
     [-56.91, 67.69, 0.051],
     [-57.61, 70.97],
   ];
-  slab([...west, ...rev(lower), ...rev(south), e.at(-1)]);
-  curb(entrance, 1);
+  slab([...west, ...rev(lower), ...rev(south), e.at(-1)!]);
+  curb(entrance!, 1);
   curb(south, 1);
   // Continue both paver walks on the two sides of the D parking ramp.
   const gate = rampFrame.point(-16, 16.84);
@@ -198,7 +190,7 @@ function quantum(b: Build, p: ReturnType<typeof ringPaving>) {
     0.037,
   );
   stripe([
-    m.at(-1),
+    m.at(-1)!,
     [-54.56, 11.52],
     [-55.46, 20.88],
     [-57.22, 36.03],
@@ -212,8 +204,7 @@ function quantum(b: Build, p: ReturnType<typeof ringPaving>) {
   }
   // Outer multi-use path peels away from the road by the bridge. Keep
   // the two short stubs to the curb either side of the planted strip.
-  const path = (q: number[][] | (number[] | undefined)[]) =>
-    slab(q, t.path, 0.034);
+  const path = (q: number[][]) => slab(q!, t.path, 0.034);
   const verge = [
     [-71.750091, -32.755548],
     [-67.26, -26.54],
@@ -244,7 +235,7 @@ function quantum(b: Build, p: ReturnType<typeof ringPaving>) {
   path([w[0], w[1], w[2], w[3], w[4], verge[1], verge[0]]);
   path([verge[7], [-58.42, 8.73], [-58.68, 11.27], verge[8]]);
   const start = [...w, ...west.slice(1)];
-  curb(start, -1);
+  curb(start!, -1);
   // Three zebras leave a clear central box. The side crossing links the
   // bike line on the north to the narrow sidewalk on the south.
   crossing(p, [-62.31, 45.18], [-53.29, 46.481], 6);
@@ -276,9 +267,9 @@ function quantum(b: Build, p: ReturnType<typeof ringPaving>) {
     [-66.35, 48.16],
     west[5],
     west[4],
-    verge.at(-1),
+    verge.at(-1)!,
   ]);
-  return { w: west.at(-1), e: lower.at(-1), u, v };
+  return { w: west.at(-1)!, e: lower.at(-1)!, u, v };
 }
 function crossing(
   p: ReturnType<typeof ringPaving>,
@@ -301,7 +292,7 @@ function crossing(
 
 function needlesApproach(
   p: ReturnType<typeof ringPaving>,
-  { w, e, u, v }: any,
+  { w, e, u, v }: ReturnType<typeof quantum>,
 ) {
   const { slab, band, curb, stripe, line, yellow, decal } = p;
   // Between the two NH entrances Ring acquires parallel parking on the
@@ -354,8 +345,8 @@ function needlesApproach(
   ])
     set(east, z);
   for (const z of [195.07, 197.83]) set(west, z);
-  E.at(-1)[2] = 0.039;
-  W.at(-1)[2] = 0.039;
+  E.at(-1)![2] = 0.039;
+  W.at(-1)![2] = 0.039;
   curb(W, -1);
   curb(E, 1);
   const walk = (q: number[][]) => slab(q, t.herring, 0.031);

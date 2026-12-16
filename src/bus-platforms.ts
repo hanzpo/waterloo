@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { textures as t, PI } from "./build.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -18,7 +19,7 @@ const roofs: [number, number, number, number, number[], number[], number[]][]=[
  [459.041,-172.941,40.363,6,[2.314,10.443,26.531,34.582],[18.565],[6.27,30.505]],
  [501.012,-173.942,40.199,6,[3.752,11.798,27.857,35.921],[19.827],[7.814,31.807]],
 ];
-export function busPlatforms(b: any) {
+export function busPlatforms(b: Build) {
   flags(b);
   // The tall standards at the end of each roof cantilever over the
   // concrete pad. Keep the lamps outside the clear pedestrian route.
@@ -33,12 +34,12 @@ export function busPlatforms(b: any) {
     [543.191, -177.078, -1],
   ]) {
     const h = eastGrade(x, z);
-    b.box(x, h + 3.275, z, 0.102, 6.525, 0.106, 0x8b9495);
-    b.box(x, h + 0.155, z, 0.287, 0.271, 0.282, 0x99958c);
-    b.box(x, h + 5.938, z + side * 1.191, 0.063, 0.061, 2.418, 0x7b8386);
+    b.box(x, h! + 3.275, z, 0.102, 6.525, 0.106, 0x8b9495);
+    b.box(x, h! + 0.155, z, 0.287, 0.271, 0.282, 0x99958c);
+    b.box(x, h! + 5.938, z + side * 1.191, 0.063, 0.061, 2.418, 0x7b8386);
     b.box(
       x,
-      h + 6.155,
+      h! + 6.155,
       z + side * 0.712,
       0.034,
       0.038,
@@ -47,8 +48,8 @@ export function busPlatforms(b: any) {
       0,
       0.292 * side,
     );
-    b.box(x, h + 5.915, z + side * 2.487, 0.349, 0.133, 0.798, 0x434e55);
-    b.walls.below(h + 6.1).add([x, z], [x, z], 0.086, false);
+    b.box(x, h! + 5.915, z + side * 2.487, 0.349, 0.133, 0.798, 0x434e55);
+    b.walls.below(h! + 6.1).add([x, z], [x, z], 0.086, false);
   }
   const paint = (c: number) => {
     const m = t.painted.clone();
@@ -72,7 +73,7 @@ export function busPlatforms(b: any) {
     const h = (u: number) => eastGrade(...at(u, 0));
     const vtx = (u: number, y: number, v: number) => {
       const [X, Z] = at(u, v);
-      return [X, y + h(u), Z];
+      return [X, y + h(u)!, Z];
     };
     const part = (
       u: number,
@@ -90,7 +91,7 @@ export function busPlatforms(b: any) {
     };
     const block = (u: number, v: number, U: number, V: number, r: number) =>
       b.walls
-        .between(h(u) - 0.36, h(u) + 2.61)
+        .between(h(u)! - 0.36, h(u)! + 2.61)
         .add(at(u, v), at(U, V), r, false);
     // The aluminium front pitches back above a narrow grey drip. The
     // yellow liner covers the entire underside including behind the piers.
@@ -182,7 +183,7 @@ export function busPlatforms(b: any) {
         z: number,
         mat: MeshStandardMaterial,
         H: number,
-      ) => b.wall(at(u + l, z), at(u + r, z), h(u) + y, H, mat);
+      ) => b.wall(at(u + l, z), at(u + r, z), h(u)! + y, H, mat);
       rail(-2.396, 2.396, 0.132, rear, t.atrium, 2.32);
       part(u, 0.092, rear, 4.792, 0.101, 0.12, alu);
       for (const k of [-1.21, 0, 1.21])
@@ -192,7 +193,7 @@ export function busPlatforms(b: any) {
         b.wall(
           at(u + k, rear),
           at(u + k, front),
-          h(u) + 0.137,
+          h(u)! + 0.137,
           2.314,
           t.atrium,
         );
@@ -262,7 +263,7 @@ export function busPlatforms(b: any) {
 // GRT uses four platform numbers and five separate boarding stops.
 // GO uses a second flag at the east end of platform 6. The dark bands
 // below the blue flag are kept clear of the shelter labels.
-function flags(b: any) {
+function flags(b: Build) {
   for (const [x, z, id, routes, side] of [
     [330.357, -189.003, "1260", "31   201", 1],
     [371.013, -189.882, "1262", "13", 1],
@@ -273,13 +274,13 @@ function flags(b: any) {
   ] as [number, number, string, string, number][]) {
     const h = eastGrade(x, z);
     const a = angle + (side * PI) / 2;
-    b.box(x, h + 1.565, z, 0.058, 3.087, 0.061, 0x999e9c, a);
-    b.box(x, h + 0.131, z, 0.161, 0.184, 0.161, 0xa19c93, a);
-    b.box(x, h + 2.604, z, 0.519, 1.027, 0.038, 0x969c99, a);
+    b.box(x, h! + 1.565, z, 0.058, 3.087, 0.061, 0x999e9c, a);
+    b.box(x, h! + 0.131, z, 0.161, 0.184, 0.161, 0xa19c93, a);
+    b.box(x, h! + 2.604, z, 0.519, 1.027, 0.038, 0x969c99, a);
     const f = id === "102800";
     b.panel(
       x + Math.sin(a) * 0.025,
-      h + 2.604,
+      h! + 2.604,
       z + Math.cos(a) * 0.025,
       0.505,
       1.015,
@@ -306,6 +307,6 @@ function flags(b: any) {
       },
       96,
     );
-    b.walls.below(h + 3.11).add([x, z], [x, z], 0.063, false);
+    b.walls.below(h! + 3.11).add([x, z], [x, z], 0.063, false);
   }
 }

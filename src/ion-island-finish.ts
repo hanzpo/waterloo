@@ -44,16 +44,24 @@ const cells = {
   white: [31, 30, 1, 2],
 };
 
+export type StationKit = ReturnType<ReturnType<typeof islandBatches>>;
+export type StationMesh = StationKit["frame"];
+
 export function islandBatches(
   asset: string,
-  at: (a: any, l: any) => any,
+  at: (a: number, l: number) => [number, number],
   deck: number,
   extras: {
     blue: number[];
     paving: number[];
     domes: number[];
     kerb: number[];
-  } = {} as any,
+  } = {} as {
+    blue: number[];
+    paving: number[];
+    domes: number[];
+    kerb: number[];
+  },
 ) {
   const images = { ...cells, ...extras };
   let frame: MeshStandardMaterial, glazing: MeshStandardMaterial;
@@ -80,8 +88,8 @@ export function islandBatches(
       const mesh = frontageMesh(group, edges, { images, material });
       // Faces are ordered west, east, north, south. Heights start at deck level.
       function box(
-        a: any,
-        b: any,
+        a: number,
+        b: number,
         l: number,
         r: number,
         y: number,
@@ -106,9 +114,9 @@ export function islandBatches(
         if (y > 0) mesh.quad(nw, ne, se, sw, low, low, top);
       }
       function panel(
-        a: any,
+        a: number,
         l: number,
-        b: any,
+        b: number,
         r: number,
         y: number,
         h: number,
@@ -125,7 +133,7 @@ export function islandBatches(
         skin: string | number,
         sides = 8,
       ) {
-        const ring: any[] = [];
+        const ring = [];
         for (let i = 0; i < sides; i++) {
           const t = (i * Math.PI * 2) / sides;
           ring.push(at(s + Math.sin(t) * radius, r + Math.cos(t) * radius));
@@ -145,7 +153,14 @@ export function islandBatches(
               skin,
             );
       }
-      function block(a: any, b: any, r: number, half: number, h = 2.7, y = 0) {
+      function block(
+        a: number,
+        b: number,
+        r: number,
+        half: number,
+        h = 2.7,
+        y = 0,
+      ) {
         mesh.collision(at(a, r), at(b, r), half, deck + y - 0.04, deck + h);
       }
       return { ...mesh, box, panel, post, block };

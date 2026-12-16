@@ -43,7 +43,7 @@ export function gradHouse(b: Build) {
     for (const [room, u, v, h, a] of offices)
       if (h === y) {
         const [x, z] = point(u, v);
-        plates.push({ room, x, z, y, angle: a + angle } as any);
+        plates.push({ room, x, z, y, angle: a + angle } as Plate);
       }
     for (const p of plates) {
       if (y === 3.982) {

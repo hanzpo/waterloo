@@ -1,3 +1,4 @@
+import type { Seminar } from "./environment-three-seating.ts";
 import { Vector3, MeshStandardMaterial } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import { ev3Floors } from "./environment-three-plan.ts";
@@ -75,7 +76,7 @@ const deskBand = new MeshStandardMaterial({
   color: 0x645d54,
   roughness: 0.715,
 });
-function tabletop(b: any, i: number, y: number, n: number) {
+function tabletop(b: Build, i: number, y: number, n: number) {
   // The front and rear edges of a table are continuous arcs. Keep the
   // joints coincident as the tangent turns through the seat brackets.
   const point = (j: number, d: number, h: number): [number, number, number] => {
@@ -93,7 +94,7 @@ function tabletop(b: any, i: number, y: number, n: number) {
     d: [number, number, number],
     c: [number, number, number],
     r: [number, number, number],
-    m: [number, number, number] | MeshStandardMaterial,
+    m: MeshStandardMaterial,
   ) => b.face([a, d, c, r], m, uv);
   let prev!: [number, number, number][];
   for (let j = 0; j <= n; j++) {
@@ -243,7 +244,7 @@ function lecture(b: Build) {
   });
   b.group.add(room);
 }
-function seminar(b: Build, r: any) {
+function seminar(b: Build, r: Seminar) {
   const { frame, id, y, depth } = r;
   const w = floorWalls(b.walls.between(y - 0.154, y + 1.423), frame);
   const room = new Build(Infinity);

@@ -1,3 +1,4 @@
+import type { LotRow } from "./king-lots.ts";
 import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import * as T from "three";
@@ -56,7 +57,10 @@ const images = {
   door:[17,6,2,2], id375:[30,0,2,2], louver:[23,3,3,1],
 };
 
-const sites = {
+// Fills a parking lot in the road sheet, or on the mesh without one.
+export type WeberMesh = FrontageMesh & { lot(ring: number[][]): void };
+type Draw = (main: WeberMesh, detail: FrontageMesh, ring: number[][]) => void;
+const sites: Record<string, LotRow<Draw>[]> = {
   "4_-2": [
     [1773.8, -482.4, columbiaEight],
     [1785.9, -579.1, highNine],
@@ -96,7 +100,7 @@ export function kingWeber(
   details: Detail[],
   road: GroundSheet,
 ) {
-  if (!sites[key as keyof typeof sites]) return data;
+  if (!sites[key]) return data;
   if (!material) {
     const map = texture("art/KingWeber");
     map.flipY = false;
@@ -107,20 +111,14 @@ export function kingWeber(
     });
   }
   const batch = () => frontageMesh(group, edges, { images, material });
-  const main = batch(),
+  const main = batch() as WeberMesh,
     detail = batch();
-  (main as any).lot = (ring: number[][]) => {
+  main.lot = (ring: number[][]) => {
     if (road) road.polygon(ring, asphalt);
     else main.cap(ring, asphalt, "asphalt");
   };
-  const result = kingLots(
-    key,
-    data,
-    sites,
-    (
-      build: (main: FrontageMesh, detail: FrontageMesh, ring: any) => any,
-      ring,
-    ) => build(main, detail, ring),
+  const result = kingLots(key, data, sites, (build, ring) =>
+    build(main, detail, ring),
   );
   main.finish("King and Weber");
   const trim = detail.finish("King and Weber trim");

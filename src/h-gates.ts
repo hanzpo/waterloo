@@ -1,4 +1,5 @@
-import type { Car } from "./types.ts";
+import type { Player } from "./motion.ts";
+import type { Peer } from "./multiplayer.ts";
 import type { World } from "./world.ts";
 import {
   BufferGeometry,
@@ -95,7 +96,7 @@ function approaching(
     open: number;
     hold: number;
   },
-  p: any,
+  p: Pick<Player, "x" | "z" | "speed"> & { car?: unknown; state?: string },
 ) {
   const x = p.x - gate.x,
     z = p.z - gate.z;
@@ -139,7 +140,7 @@ export function installHGates(world: World) {
   mesh.computeBoundingSphere();
   mesh.boundingSphere!.radius += 4;
   world.group.add(mesh);
-  return (p: Car, dt: number, peers: any) => {
+  return (p: Player, dt: number, peers?: Map<number, Peer>) => {
     let dirty = false;
     mesh.visible = p.z > 247 && p.z < 714 && p.x > -177 && p.x < 330;
     if (!mesh.visible) return;

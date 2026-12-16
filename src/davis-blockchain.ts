@@ -1,3 +1,4 @@
+import type { Material } from "three";
 import type { World } from "./world.ts";
 import { Build, PI, canvas } from "./build.ts";
 import { MeshStandardMaterial, PlaneGeometry, RepeatWrapping } from "three";
@@ -231,8 +232,8 @@ export function blockchain(world: Pick<World, "group">) {
     },
     160,
   );
-  (screen.material as any).depthWrite = false;
-  (screen.material as any).alphaTest = 0.03;
+  (screen.material as Material).depthWrite = false;
+  (screen.material as Material).alphaTest = 0.03;
   const room = b.finish();
   room.name = "DC 2531 · Waterloo Blockchain";
   room.userData.center = room.position.clone().set(239.9, 5.8, -45.46);

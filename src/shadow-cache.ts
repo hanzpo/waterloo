@@ -1,13 +1,17 @@
 import type {
-  Object3D,
+  BufferAttribute,
+  BufferGeometry,
   Camera,
+  DirectionalLight,
   Frustum,
   Layers,
+  Material,
+  Object3D,
   RenderTarget,
   Scene,
-  DirectionalLight,
   WebGLRenderer,
 } from "three";
+import type { SceneMesh } from "./types.ts";
 import {
   WebGLRenderTarget,
   DepthTexture,
@@ -19,27 +23,52 @@ import {
 // start each frame's shadow map from a copy of it and add only what moves.
 // The result is the same map, so nothing in the lighting shader changes.
 const settle = 20,
-  none: any[] = [];
+  none: Object3D[] = [];
+
+// What three.js and this file keep on an object, outside the public types.
+type Caster = SceneMesh & {
+  isLine?: boolean;
+  isPoints?: boolean;
+  isBatchedMesh?: boolean;
+  intersectsFrustum(frustum: Frustum): boolean;
+  _worldVersion: number;
+  _caster?: {
+    world: number;
+    geometry: BufferGeometry | null;
+    material: Material | null;
+    matrices: number;
+    count: number;
+    points: number;
+    solid: boolean;
+    since: number;
+    edition: number;
+  };
+};
+type Uploaded = { __webglFramebuffer: WebGLFramebuffer };
 
 export function cacheShadows(
   renderer: WebGLRenderer,
   sun: DirectionalLight,
-  gate: { paused: any; held: number; twin: (surface: any, other: any) => void },
+  gate?: {
+    paused: boolean;
+    readonly held: number;
+    twin(surface: WebGLRenderTarget, other: WebGLRenderTarget): void;
+  },
 ) {
   const gl = renderer.getContext(),
     { shadowMap, properties } = renderer,
     { shadow } = sun,
     draw = shadowMap.render;
   const view = new Float64Array(16),
-    still: any[] = [],
-    moving: Scene[] = [],
+    still: Caster[] = [],
+    moving: Caster[] = [],
     parents: Object3D[][] = [];
   const list = {
     visible: true,
     layers: { test: () => false },
     children: none,
   };
-  let saved: any = null,
+  let saved: WebGLRenderTarget | null = null,
     frame = 0,
     edition = 0,
     size = 0,
@@ -48,12 +77,12 @@ export function cacheShadows(
     retry = Infinity,
     kept = 0;
 
-  function track(o: any) {
+  function track(o: Caster) {
     const g = o.geometry,
       m = o.material,
-      matrices = o.isInstancedMesh ? o.instanceMatrix.version : 0,
+      matrices = o.isInstancedMesh ? o.instanceMatrix!.version : 0,
       count = o.isInstancedMesh ? o.count : 0,
-      points = g.attributes.position?.version ?? 0,
+      points = (g.attributes.position as BufferAttribute)?.version ?? 0,
       solid = m.visible !== false;
     let c = o._caster;
     if (c === undefined)
@@ -100,7 +129,7 @@ export function cacheShadows(
     if (c.edition === edition) kept++;
   }
 
-  function collect(o: any, layers: Layers, frustum: Frustum) {
+  function collect(o: Caster, layers: Layers, frustum: Frustum) {
     if (o.visible === false) return;
     if (
       o.castShadow &&
@@ -111,11 +140,11 @@ export function cacheShadows(
       track(o);
     const { children } = o;
     for (let i = 0, l = children.length; i < l; i++)
-      collect(children[i], layers, frustum);
+      collect(children[i] as Caster, layers, frustum);
   }
 
   function pass(
-    casters: Scene[],
+    casters: Caster[],
     camera: Camera,
     map: WebGLRenderTarget | RenderTarget,
   ) {
@@ -127,7 +156,7 @@ export function cacheShadows(
     const own = shadow.map;
     shadow.map = map;
     try {
-      draw.call(shadowMap, [sun], list as any, camera);
+      draw.call(shadowMap, [sun], list as unknown as Scene, camera);
     } finally {
       shadow.map = own;
       list.children = none;
@@ -137,11 +166,11 @@ export function cacheShadows(
   }
 
   function copySaved() {
-    const { width, height } = saved,
-      from = (properties.get(saved) as any).__webglFramebuffer,
-      to = (properties.get(shadow.map) as any).__webglFramebuffer;
-    gl.bindFramebuffer((gl as any).READ_FRAMEBUFFER, from);
-    (gl as any).blitFramebuffer(
+    const { width, height } = saved!,
+      from = (properties.get(saved!) as Uploaded).__webglFramebuffer,
+      to = (properties.get(shadow.map) as Uploaded).__webglFramebuffer;
+    gl.bindFramebuffer((gl as WebGL2RenderingContext).READ_FRAMEBUFFER, from);
+    (gl as WebGL2RenderingContext).blitFramebuffer(
       0,
       0,
       width,
@@ -153,7 +182,7 @@ export function cacheShadows(
       gl.DEPTH_BUFFER_BIT,
       gl.NEAREST,
     );
-    gl.bindFramebuffer((gl as any).READ_FRAMEBUFFER, to);
+    gl.bindFramebuffer((gl as WebGL2RenderingContext).READ_FRAMEBUFFER, to);
   }
 
   shadowMap.render = function (lights, scene, camera) {
@@ -161,7 +190,7 @@ export function cacheShadows(
     const ready =
       shadowMap.enabled &&
       shadow.map?.depthTexture &&
-      (properties.get(shadow.map) as any).__webglFramebuffer;
+      (properties.get(shadow.map) as Uploaded).__webglFramebuffer;
     if (!ready) {
       valid = false;
       return draw.call(this, lights, scene, camera);
@@ -175,7 +204,7 @@ export function cacheShadows(
       );
     const { width, height } = shadow.map!;
     if (saved?.width !== width || saved.height !== height) {
-      saved?.depthTexture.dispose();
+      saved?.depthTexture!.dispose();
       saved?.dispose();
       saved = new WebGLRenderTarget(width, height);
       const depth = (saved.depthTexture = new DepthTexture(
@@ -188,14 +217,18 @@ export function cacheShadows(
       depth.compareFunction = own.compareFunction;
       depth.minFilter = own.minFilter;
       depth.magFilter = own.magFilter;
-      gate?.twin(shadow.map, saved);
+      gate?.twin(shadow.map as WebGLRenderTarget, saved);
       valid = false;
     }
     frame++;
     still.length = moving.length = kept = 0;
-    (shadow.camera as any)._reversedDepth =
+    (shadow.camera as { _reversedDepth?: boolean })._reversedDepth =
       renderer.state.buffers.depth.getReversed();
-    (shadow.updateMatrices as any)(sun, camera);
+    (
+      shadow as unknown as {
+        updateMatrices(light: DirectionalLight, camera: Camera): void;
+      }
+    ).updateMatrices(sun, camera);
     const { elements } = shadow.matrix;
     for (let i = 0; i < 16; i++)
       if (view[i] !== elements[i]) {
@@ -204,9 +237,9 @@ export function cacheShadows(
       }
     const { layers } = shadow.camera;
     collect(
-      scene,
+      scene as unknown as Caster,
       layers.mask & ~1 ? layers : camera.layers,
-      (shadow.getFrustum as any)(0),
+      (shadow.getFrustum as (index: number) => Frustum)(0),
     );
     if (kept !== size) valid = false;
     const extra = still.length - kept;
@@ -218,14 +251,14 @@ export function cacheShadows(
       edition++;
       const held = gate?.held ?? 0;
       pass(still, camera, saved);
-      for (const o of still) o._caster.edition = edition;
+      for (const o of still) o._caster!.edition = edition;
       size = still.length;
       drawn = frame;
       valid = true;
       // The gate skips a caster until its pipeline is ready. Try it again.
       retry = (gate?.held ?? 0) === held ? Infinity : frame + 15;
     } else if (extra > 0)
-      for (const o of still) if (o._caster.edition !== edition) moving.push(o);
+      for (const o of still) if (o._caster!.edition !== edition) moving.push(o);
     const { clear } = renderer;
     renderer.clear = copySaved;
     try {

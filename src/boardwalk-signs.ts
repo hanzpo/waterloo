@@ -62,7 +62,7 @@ function paint(g: CanvasRenderingContext2D) {
     g.fillRect(x, y, w, h);
   }
   function label(
-    text: any,
+    text: string | number,
     x: number,
     y: number,
     size: number,
@@ -71,10 +71,10 @@ function paint(g: CanvasRenderingContext2D) {
     weight = 600,
   ) {
     g.font = weight + " " + size + "px Jost";
-    g.fillStyle = c as any;
+    g.fillStyle = c as string | CanvasGradient | CanvasPattern;
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillText(text, x, y, w);
+    g.fillText(String(text), x, y, w);
   }
   const white = "#fafaf4",
     blue = "#1c426e",
@@ -198,10 +198,25 @@ export function boardwalkSigns(group: Group, edges: Edge[]) {
 }
 
 export interface Options {
-  pole: (u: any, v: any, y: any, d: any, h: any, c: any) => void;
-  box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void;
+  pole: (
+    u: number,
+    v: number,
+    y: number,
+    d: number,
+    h: number,
+    c: number,
+  ) => void;
+  box: (
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+  ) => void;
   signs: FrontageMesh;
-  wall: (a: any, q: any, r: any, lo: any, hi: any) => number;
+  wall: (a: number[], q: number[], r: number, lo: number, hi: number) => number;
 }
 
 export function boardwalkFlags({ pole, box, signs, wall }: Options) {

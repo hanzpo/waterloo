@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { echPoint, echLocal, echFrame, echScale } from "./ech-frame.ts";
 import {
@@ -53,7 +52,7 @@ export const echDoors = entries.map(([key, u, v, y, vertical, w, finish]) => {
   };
 });
 
-function floorAt(u: number, v: number, h: any) {
+function floorAt(u: number, v: number, h: number) {
   const stair = stairHeight(stairs, landings, u, v, h, 0.78);
   if (stair !== undefined) return stair;
   let best!: number;
@@ -97,26 +96,26 @@ export const northToe = -99.8,
 export function porchGrade(x: number, z: number) {
   const q = Math.max(northLip, Math.min(z, southLip));
   const outer = Math.max(0, x - apronX) / (581 - apronX);
-  const y = east + outer * (eastGrade(581, q) + 0.028 - east);
+  const y = east + outer * (eastGrade(581, q)! + 0.028 - east);
   if (q === z) return y;
   const toe = z < northLip ? northToe : southToe;
   const u = (x - sideX) / (581 - sideX);
   const bank =
-    eastGrade(sideX, toe) * (1 - u) + eastGrade(581, toe) * u + 0.029;
+    eastGrade(sideX, toe)! * (1 - u) + eastGrade(581, toe)! * u + 0.029;
   return y + ((bank - y) * (z - q)) / (toe - q);
 }
 // The dispatch door at the loading dock is just above the old lane.
 export function dispatchGrade(u: number, v: number) {
   return (
-    first + ((210 - v) / 24) * (eastGrade(...echPoint(u, 186)) + 0.03 - first)
+    first + ((210 - v) / 24) * (eastGrade(...echPoint(u, 186))! + 0.03 - first)
   );
 }
 export const stairGrade = (z: number) => 3.39 + (z + 120.47) * 0.112;
-export function echLevel(x: number, z: number, h: number | Matrix4 = 0) {
+export function echLevel(x: number, z: number, h: number = 0) {
   if (x < 453 || x > 581 || z < -126 || z > -42) return;
   if (x >= 578.24 && x <= 580.1 && z >= -120.94 && z <= -117.65) {
     const f = Math.min(1, (z + 120.94) / 0.47, (-117.65 - z) / 0.48);
-    return (1 - f) * eastGrade(x, z) + f * stairGrade(z);
+    return (1 - f) * eastGrade(x, z)! + f * stairGrade(z);
   }
   if (
     (x >= sideX && z >= northToe && z <= southToe) ||

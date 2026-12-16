@@ -141,7 +141,7 @@ export function clampIon(
 // The outer rubber folds, inner lining and flexible floor of all four gangways
 // share one skin. The lips move rigidly with the neighbouring shells. Between
 // them the folds compress on the inside of a bend and spread on the outside.
-function connectGangways(part: any, cars: Bone[]) {
+function connectGangways(part: SceneMesh, cars: Bone[]) {
   const source = part.geometry,
     { position, normal, uv } = source.attributes;
   const n = position.count;
@@ -164,8 +164,8 @@ function connectGangways(part: any, cars: Bone[]) {
       normals.push(v.x, v.y, v.z);
       coords.push(uv.getX(k), uv.getY(k));
     }
-    for (let k = 0; k < source.index.count; k++)
-      index.push(i * n + source.index.getX(k));
+    for (let k = 0; k < source.index!.count; k++)
+      index.push(i * n + source.index!.getX(k));
   }
   const geometry = new BufferGeometry();
   const attr = (
@@ -202,7 +202,14 @@ export function ionModel(scene: Pick<SceneMesh, "getObjectByName">) {
     group.add(car);
     return car;
   });
-  const sets = new Map<string, { name: string; part: any; items: any }>();
+  const sets = new Map<
+    string,
+    {
+      name: string;
+      part: SceneMesh;
+      items: { car: number; local: Matrix4; slide: number; side: number }[];
+    }
+  >();
   function put(
     name: string,
     car: number,
@@ -212,14 +219,13 @@ export function ionModel(scene: Pick<SceneMesh, "getObjectByName">) {
     slide = 0,
     rise = 0,
   ) {
-    const part = scene.getObjectByName(name);
-    if (!(part! as any)?.isMesh)
-      throw new Error("Missing ION component " + name);
+    const part = scene.getObjectByName(name) as SceneMesh | undefined;
+    if (!part?.isMesh) throw new Error("Missing ION component " + name);
     if (!sets.has(name)) sets.set(name, { name, part, items: [] });
     const local = new Matrix4()
       .makeRotationY(yaw)
       .setPosition(x, rise, z)
-      .multiply(part!.matrix);
+      .multiply(part.matrix);
     sets.get(name)!.items.push({ car, local, slide, side: Math.sign(x) });
   }
   for (const car of [0, 4]) {
@@ -271,7 +277,10 @@ export function ionModel(scene: Pick<SceneMesh, "getObjectByName">) {
         }
       }
     }
-  const gangways = connectGangways(scene.getObjectByName("Gangway")!, cars);
+  const gangways = connectGangways(
+    scene.getObjectByName("Gangway")! as SceneMesh,
+    cars,
+  );
   group.add(gangways);
   const bounds = new Sphere(new Vector3(), 17);
   gangways.boundingSphere = bounds;

@@ -1,4 +1,4 @@
-import type { Campus } from "./types.ts";
+import type { Campus, Destination } from "./types.ts";
 import { shopFloor } from "./furnishings.ts";
 import { fitOut } from "./retail.ts";
 import { outlets } from "./directory.ts";
@@ -7,10 +7,9 @@ const plaster = 0xd9d5c8,
   blue = 0x25616d,
   metal = 0x343c40,
   wood = 0xba8051;
-export function room(
-  place: { id: string; store?: any; name?: any },
-  data: Campus,
-) {
+export type Room = ReturnType<typeof room>;
+
+export function room(place: Destination, data: Campus) {
   const { id } = place;
   const b = new Build(),
     actions: { name: string; x: number; z: number }[] = [];

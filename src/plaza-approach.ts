@@ -30,12 +30,7 @@ const steel = 0x8d9392,
   concrete = 0xb5ab99,
   ochre = 0xc9a95a;
 const { start, toe, crest, end, depth, low, high, treads } = plazaStair;
-function deck(
-  b: Build,
-  p: [number, number, number][] | [number[], number[], number[], number[]],
-  m: MeshStandardMaterial,
-  y = 0.017,
-) {
+function deck(b: Build, p: number[][], m: MeshStandardMaterial, y = 0.017) {
   b.face(
     p.map(([x, h, z]) => [x, h + y, z]),
     m,

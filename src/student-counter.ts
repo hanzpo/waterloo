@@ -1,4 +1,5 @@
-import type { Painter, Point } from "./types.ts";
+import type { lazeez } from "./directory.ts";
+import type { Painter, Point, Store } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { PI, textures as t, canvas } from "./build.ts";
@@ -112,7 +113,12 @@ function food(
   }
   g.restore();
 }
-function menu(g: CanvasRenderingContext2D, w: number, h: number, s: any) {
+function menu(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  s: typeof lazeez,
+) {
   const ice = s.name === "Smarty Pants",
     wrap = s.name === "Chaska",
     tim = s.kind === "tim";
@@ -158,7 +164,12 @@ function menu(g: CanvasRenderingContext2D, w: number, h: number, s: any) {
   }
 }
 
-function frontage(g: CanvasRenderingContext2D, w: number, h: number, s: any) {
+function frontage(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  s: typeof lazeez,
+) {
   const { name, paint, ink } = s;
   const ice = name === "Smarty Pants",
     wrap = name === "Chaska";
@@ -257,7 +268,7 @@ function streetPanels(g: CanvasRenderingContext2D, w: number, h: number) {
 // fixtures below replace the universal shop box behind the old SLC bays.
 export function studentCounter(
   b: Build,
-  s: any,
+  s: Store,
   x: number,
   z: number,
   w: number,

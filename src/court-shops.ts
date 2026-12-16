@@ -181,19 +181,10 @@ function xiang(g: CanvasRenderingContext2D) {
 }
 const lettering: Record<
   string,
-  | (number | ((g: any) => void))[]
-  | [number, number, (g: CanvasRenderingContext2D) => void, number?]
+  [number, number, (g: CanvasRenderingContext2D) => void, number?]
 > = {
-  CC: [460, 141, riceDog] as [
-    number,
-    number,
-    (g: CanvasRenderingContext2D) => void,
-  ],
-  CP: [463, 144, campusPizza] as [
-    number,
-    number,
-    (g: CanvasRenderingContext2D) => void,
-  ],
+  CC: [460, 141, riceDog],
+  CP: [463, 144, campusPizza],
   SW: [652, 104, shinwa],
   SUB: [882, 135, sandwich, 896],
   NV: [738, 125, nuri, 704] as [
@@ -263,8 +254,8 @@ const lettering: Record<
 export function courtShops(b: Build, data: Campus) {
   courtWalls(b.walls);
   const panel = shopPanels(b, court, courtRegisters, 0);
-  const inside = (...args: any[]) => {
-    const mesh = (panel as any)(...args);
+  const inside: typeof panel = (...args) => {
+    const mesh = panel(...args);
     mesh.userData.range = 22.5;
     return mesh;
   };
@@ -282,7 +273,7 @@ export function courtShops(b: Build, data: Campus) {
       w - 0.013,
       h - 0.013,
       angle,
-      ...(lettering[id] as [any, any, any]),
+      ...lettering[id],
     );
   }
   panel(541.573, 7.726, 105.426, 5.685, 0.978, -side, 512, 99, xiang);

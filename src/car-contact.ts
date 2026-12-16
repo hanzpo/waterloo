@@ -1,5 +1,5 @@
 import { clamp } from "./scalar.ts";
-import type { Car } from "./types.ts";
+import type { Car, CarBody } from "./types.ts";
 import { Matrix4, Quaternion, Vector3 } from "three";
 
 // How a car body stands on the ground. Its height, its rise per metre
@@ -33,24 +33,24 @@ const floor = [
 ];
 const arc = [-0.92, -0.75, -0.5, -0.25, 0.25, 0.5, 0.75, 0.92];
 
-const tyre = (car: any) => car.mesh?.radius ?? 0.34;
-const at = (
-  body:
-    | ReturnType<typeof touch>
-    | {
-        h: number;
-        p: number;
-        q: number;
-        vh: number;
-        vp: number;
-        vq: number;
-        calm: boolean;
-        air: boolean;
-      }
-    | Next,
-  a: number,
-  l: number,
-) => body.h + body.p * l + body.q * a;
+// Any car that can stand on the ground.
+interface Standing {
+  x: number;
+  y: number;
+  z: number;
+  angle: number;
+  length: number;
+  clearance: number;
+  wheelbase: number;
+  mesh?: { radius: number } | null;
+}
+export type Sample = (x: number, z: number, height: number) => number;
+type Touch = ReturnType<typeof touch>;
+type Plane = Pick<CarBody, "h" | "p" | "q">;
+
+const tyre = (car: Standing) => car.mesh?.radius ?? 0.34;
+const at = (body: Plane, a: number, l: number) =>
+  body.h + body.p * l + body.q * a;
 
 function tilt(angle: number, p: number, q: number) {
   const s = Math.sin(angle),
@@ -64,20 +64,10 @@ function tilt(angle: number, p: number, q: number) {
 // What lies under a car at a pose: the height each tyre would roll at, the
 // steepest step at the front of a tyre, and the ground under the floor.
 export function touch(
-  car:
-    | Car
-    | {
-        x: number;
-        y: number;
-        z: number;
-        angle: number;
-        length: number;
-        clearance: number;
-        wheelbase: number;
-      },
+  car: Standing,
   { x, z, angle }: { x: number; z: number; angle: number },
   dir: number,
-  sample: (x: any, z: any, height: any) => any,
+  sample: Sample,
 ) {
   const s = Math.sin(angle),
     c = Math.cos(angle);
@@ -86,7 +76,7 @@ export function touch(
   const ground = (a: number, l: number) =>
     sample(x + c * a + s * l, z - s * a + c * l, car.y);
   let step = 0;
-  const raw: any[] = [];
+  const raw: number[] = [];
   const wheels = corners.map(([i, j]) => {
     const a = i * track,
       l = j * half;
@@ -122,7 +112,10 @@ const grade = (on: ReturnType<typeof touch>) => Math.hypot(on.p, on.q);
 
 // The body as it was left, or freshly set on its tyres after the car was
 // placed somewhere else.
-export function stance(car: Car, sample: (x: any, z: any, height: any) => any) {
+export function stance(
+  car: Standing & { body: CarBody | null; slope: Matrix4 },
+  sample: Sample,
+): CarBody {
   const { body } = car;
   if (
     body &&
@@ -157,32 +150,13 @@ export function stance(car: Car, sample: (x: any, z: any, height: any) => any) {
     : { ...set, h, p, q, calm: false };
 }
 
-const sinks = (
-  car:
-    | Car
-    | {
-        x: number;
-        y: number;
-        z: number;
-        angle: number;
-        length: number;
-        clearance: number;
-        wheelbase: number;
-      },
-  body: ReturnType<typeof touch>,
-  on: ReturnType<typeof touch>,
-  slack: number,
-) => {
+const sinks = (car: Standing, body: Plane, on: Touch, slack: number) => {
   const lift = 0.5 * tyre(car) - slack;
   return floor.some(
     ([a, l], i) => on.under[i] > at(body, a, l * car.length) + lift,
   );
 };
-const even = (
-  body: ReturnType<typeof touch>,
-  on: ReturnType<typeof touch>,
-  slack: number,
-) =>
+const even = (body: Plane, on: Touch, slack: number) =>
   corners.every(
     ([i, j], k) =>
       Math.abs(on.wheels[k] - at(body, i * track, j * on.half)) < slack,
@@ -190,12 +164,7 @@ const even = (
 
 // How far the ground at a pose is past what the car can climb, coming from
 // where its body is now. The car can be there when this is zero.
-export function excess(
-  car: Car,
-  body: any,
-  on: ReturnType<typeof touch>,
-  roll: number,
-) {
+export function excess(car: Car, body: CarBody, on: Touch, roll: number) {
   const r = tyre(car);
   const reach = 0.75 * r + 0.04;
   let most = on.step - reach;
@@ -220,40 +189,11 @@ export function excess(
 }
 
 // Where the body is after dt at a pose it can be at.
-export interface Next {
-  h: any;
-  p: number;
-  q: number;
-  vh?: number;
-  vp?: number;
-  vq?: number;
-  calm?: boolean;
-  air?: boolean;
-}
-
 export function settle(
-  car:
-    | Car
-    | {
-        x: number;
-        y: number;
-        z: number;
-        angle: number;
-        length: number;
-        clearance: number;
-        wheelbase: number;
-      },
-  body: any,
-  pose: {
-    x: number;
-    z: number;
-    angle: number;
-    blocked?: boolean;
-    length?: number;
-    on?: ReturnType<typeof touch>;
-    roll?: number;
-  },
-  on: ReturnType<typeof touch>,
+  car: Standing,
+  body: CarBody,
+  pose: { x: number; z: number; angle: number },
+  on: Touch,
   roll: number,
   dt: number,
   speed = 0,
@@ -262,18 +202,7 @@ export function settle(
   const r = tyre(car);
   const slack = 0.02 + 0.6 * roll;
   const keep = (
-    next:
-      | {
-          h: number;
-          p: number;
-          q: number;
-          vh: number;
-          vp: number;
-          vq: number;
-          calm: boolean;
-          air: boolean;
-        }
-      | Next,
+    next: Pick<CarBody, "h" | "p" | "q" | "vh" | "vp" | "vq" | "calm" | "air">,
   ) => {
     const y = next.h + car.clearance;
     return {
@@ -302,12 +231,12 @@ export function settle(
   if (even(body, on, slack) && even(on, on, 0.12) && !sinks(car, on, on, 0.06))
     return keep({ h, p, q, vh: 0, vp: 0, vq: 0, calm: true, air: false });
 
-  const next: Next = { h: body.h, p: body.p, q: body.q };
+  const next = { h: body.h, p: body.p, q: body.q } as CarBody;
   const vh = body.vh - gravity * dt;
   next.h += vh * dt;
   next.p += body.vp * dt;
   next.q += body.vq * dt;
-  const contacts: any[] = [];
+  const contacts: number[][] = [];
   const hold = (a: number, l: number, height: number, soft: number) => {
     const gap = height - at(next, a, l);
     if (gap <= 0) return;
@@ -347,31 +276,11 @@ export function settle(
 }
 
 // How a car that nobody drives comes to stand at a place.
-export function rest(
-  car:
-    | Car
-    | {
-        x: number;
-        y: number;
-        z: number;
-        angle: number;
-        length: number;
-        clearance: number;
-        wheelbase: number;
-      },
-  sample: (x: any, z: any, height: any) => any,
-) {
-  let state = stance({ ...car, body: null, slope: null! } as any, sample);
+export function rest(car: Standing, sample: Sample) {
+  let state = stance({ ...car, body: null, slope: null! }, sample);
   const on = touch(car, car, 1, sample);
   const pose = { x: car.x, z: car.z, angle: car.angle };
-  let out!: {
-    x: number;
-    y: any;
-    z: number;
-    angle: number;
-    slope: Matrix4;
-    body: any;
-  };
+  let out!: ReturnType<typeof settle>;
   for (let i = 0; i < 90; i++) {
     out = settle(car, state, pose, on, 0, 1 / 45);
     state = out.body;

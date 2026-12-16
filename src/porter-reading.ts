@@ -23,21 +23,32 @@ const side = [
   194.433, 196.547, 198.692, 200.835, 202.978,
 ];
 
+interface Seat {
+  id: string;
+  n: number;
+  form: string;
+  x: number;
+  z: number;
+  angle: number;
+  colour: number;
+  y: number;
+  approach: number[];
+}
 function readingFloor(n: number) {
   const desks: {
       x: number;
       z: number;
       a: number;
       type: string;
-      chairs: any;
+      chairs: Seat[];
     }[] = [],
-    seats: any[] = [];
+    seats: Seat[] = [];
   const at = (
     kind: string,
     x: number,
     z: number,
     angle: number,
-    colour: any,
+    colour: number,
     approach: Point,
   ) => {
     const seat = {
@@ -49,7 +60,7 @@ function readingFloor(n: number) {
       angle,
       colour,
       y: levels[n]! + (kind === "lounge" ? 0.453 : 0.448),
-      approach: approach && [...approach, levels[n]],
+      approach: approach && [...approach, levels[n]!],
     };
     seats.push(seat);
     return seat;
@@ -66,7 +77,7 @@ function readingFloor(n: number) {
     const pos = point(0, -0.656);
     const standing =
       approach ?? (aisle ? point(aisle * 0.887, -0.671) : undefined);
-    const chair = at("purple", ...pos, a, violet, standing as any);
+    const chair = at("purple", ...pos, a, violet, standing as Point);
     desks.push({ x, z, a, type: "carrel", chairs: [chair] });
   }
 
@@ -79,7 +90,7 @@ function readingFloor(n: number) {
     half = false,
   ) {
     const { point } = axes(x, z, a),
-      chairs: any[] = [];
+      chairs = [];
     for (const s of half ? [-1] : [-1, 1])
       for (const r of [-1, 1]) {
         chairs.push(
@@ -189,7 +200,7 @@ export function readingSeatNear(x: number, z: number, y: number) {
   const index = Math.round((y - levels[6]!) / 3.556);
   if (!windowAisles[index] || Math.abs(y - levels[index + 6]!) > 0.4) return;
   if (x > 50 && x < 74 && z > 177 && z < 203) return;
-  let hit: any,
+  let hit: Seat | undefined,
     nearest = 0.474 ** 2;
   for (const s of windowAisles[index]) {
     const [a, b] = s.approach;

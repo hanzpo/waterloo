@@ -1,5 +1,6 @@
+import type { MarketKit } from "./westside-market.ts";
 const black = 0x27292b;
-function bench(g: any, x: number, z: number) {
+function bench(g: MarketKit, x: number, z: number) {
   const a = [x, z + 0.94],
     b = [x, z - 0.94],
     f = g.face(a, b);
@@ -12,12 +13,12 @@ function bench(g: any, x: number, z: number) {
   }
   g.stop(a, b, 0.82, 0.22);
 }
-function waste(g: any, x: number, z: number) {
+function waste(g: MarketKit, x: number, z: number) {
   const f = g.face([x, z + 0.47], [x, z - 0.47]);
   f.box(0, 0.94, 0.02, 1, -0.26, 0.26, "trash", 0x202428, true);
   g.stop([x, z - 0.22], [x, z + 0.22], 1, 0.26);
 }
-function merchandise(g: any) {
+function merchandise(g: MarketKit) {
   for (const [l, n, tint] of [
     [1, 2, 0x7798ae],
     [6.16, 4, 0xc78177],
@@ -41,7 +42,7 @@ function merchandise(g: any) {
   waste(g, -3.78, 82.68);
 }
 function screen(
-  g: any,
+  g: MarketKit,
   a: number[],
   b: number[],
   n: number,
@@ -102,7 +103,7 @@ function screen(
     );
   g.stop(a, b, 1.5, 0.053);
 }
-function parasol(g: any, x: number, z: number, closed: number | boolean) {
+function parasol(g: MarketKit, x: number, z: number, closed: number | boolean) {
   g.block(
     x - 0.034,
     z - 0.034,
@@ -138,7 +139,7 @@ function parasol(g: any, x: number, z: number, closed: number | boolean) {
   }
   g.cap(top, h, black);
 }
-function patio(g: any) {
+function patio(g: MarketKit) {
   screen(g, [-30.67, 135.28], [-30.67, 138.5], 2);
   screen(g, [-30.67, 138.5], [-27.41, 140.52], 2);
   screen(g, [-27.41, 140.52], [-25.79, 140.52], 1, 0, true);
@@ -192,7 +193,7 @@ function patio(g: any) {
     g.stop([x, z - 0.6], [x, z + 0.6], 2.81, 0.46);
   }
 }
-function parkingLights(g: any) {
+function parkingLights(g: MarketKit) {
   for (const [x, z] of [
     [14.88, 34.52],
     [14.74, 83.01],
@@ -220,7 +221,7 @@ function parkingLights(g: any) {
     g.stop([x, z], [x, z], 12.6, 0.22);
   }
 }
-export function furniture(g: any) {
+export function furniture(g: MarketKit) {
   merchandise(g);
   patio(g);
   parkingLights(g);

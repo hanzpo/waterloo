@@ -16,8 +16,8 @@ export interface Options {
     c?: number,
     height?: number,
   ) => void;
-  table: (...p: any) => void;
-  zone: (name: any, x: any, z: any) => number;
+  table: (x: number, z: number) => void;
+  zone: (name: string, x: number, z: number) => number;
 }
 
 export function thirdFloor(b: Build, { wall, table, zone }: Options) {

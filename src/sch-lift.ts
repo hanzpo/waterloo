@@ -1,3 +1,4 @@
+import type { Tone } from "./lift-trip.ts";
 import type { Car } from "./types.ts";
 import type { Group } from "three";
 import type { World } from "./world.ts";
@@ -33,7 +34,7 @@ function doors(group: Group, offset: number, y: number) {
   };
 }
 
-function cabin(levels: number[] | (number | number[][])[], through: number) {
+function cabin(levels: number[], through: number) {
   const b = new Build(Infinity);
   // A second entrance replaces the back wall in Hagey Hall. Keep the
   // same jamb, panel and car clearances at either end of the shaft.
@@ -236,7 +237,7 @@ export interface Options {
   label: string;
   x: number;
   z: number;
-  levels: number[] | (number | number[][])[];
+  levels: number[];
   names: string[];
   north?: boolean;
   south?: boolean;
@@ -312,27 +313,14 @@ export function installLift(
     | {
         from: number;
         to: number;
-        path: {
-          duration: number;
-          stop: number;
-          at: (time: any) => {
-            u: number;
-            v: number;
-            y: number;
-            origin: number;
-            destination: number;
-            door: number;
-            heading: number;
-            inside: number;
-          };
-        };
+        path: ReturnType<typeof trip>;
         time: number;
-        tone: any;
-        camera?: any;
+        tone: Tone;
+        camera?: ReturnType<ReturnType<typeof trip>["at"]>;
       }
     | undefined;
   function floor(p: Player) {
-    return levels.findIndex((h) => Math.abs(p.y - (h as number)) < 0.095);
+    return levels.findIndex((h) => Math.abs(p.y - h) < 0.095);
   }
   // The Lot A shaft follows University Avenue. Keep the passenger,
   // camera and call-button bounds in the same frame as the car.
@@ -342,7 +330,7 @@ export function installLift(
   const along = (p: Pick<Car, "x" | "z">) => (p.x - x) * c - (p.z - z) * sine;
   const across = (p: Pick<Car, "x" | "z">) =>
     mirror * ((p.x - x) * sine + (p.z - z) * c);
-  function distance(p: Player | Car, i: number) {
+  function distance(p: Pick<Car, "x" | "z">, i: number) {
     return back(i) ? -through - along(p) : along(p);
   }
   function at(p: Player) {
@@ -362,14 +350,14 @@ export function installLift(
   }
   function call(
     p: Player,
-    open: () => void,
-    button: (label: any, press: any) => void,
+    open: (title: string) => void,
+    button: (label: string, press: () => void) => void,
     close: () => void,
-    tone: () => void,
+    tone: Tone,
   ) {
     if (!at(p)) return;
     const from = floor(p);
-    (open as any)(title + " · Elevator");
+    open(title + " · Elevator");
     for (let to = levels.length - 1; to >= 0; to--) {
       if (to === from) continue;
       button(names[to], () => {
@@ -379,14 +367,14 @@ export function installLift(
         const path = trip(
           distance(p, from),
           across(p),
-          levels[from] as number,
-          levels[to] as number,
+          levels[from],
+          levels[to],
           0.866,
         );
         ride = { from, to, path, time: 0, tone };
         p.speed = p.vx = p.vz = p.lean = p.waving = 0;
         p.change("idle");
-        (tone as any)(695, 0.139);
+        tone(695, 0.139);
       });
     }
     button("Cancel", close);
@@ -413,8 +401,7 @@ export function installLift(
       // Align and board from the chosen landing. Shift to the opposite
       // doorway while the car is moving and both sets of leaves are shut.
       const fraction =
-        (a.y - (levels[s!.from] as number)) /
-        ((levels[s!.to] as number) - (levels[s!.from] as number));
+        (a.y - levels[s!.from]) / (levels[s!.to] - levels[s!.from]);
       const rear = back(s!.from) ? 1 - fraction : fraction;
       a.u -= rear * (through + 2 * a.u);
       a.heading = ((back(s!.from) ? 1 : -1) * Math.PI) / 2;
@@ -439,12 +426,12 @@ export function installLift(
   }
   const watch = followRiders(
     levels,
-    (p: Car, i: number): [number, number] => [
+    (p, i): [number, number] => [
       i < 0 ? Math.max(along(p), -1) : distance(p, i),
       across(p),
     ],
     (i, amount) => slides[i](amount),
-    (y: number, amount, i) => {
+    (y, amount, i) => {
       car.mesh.visible = y !== null;
       if (y !== null) car.mesh.position.y = y;
       car.slide(back(i) ? 0 : amount);

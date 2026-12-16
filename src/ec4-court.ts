@@ -52,8 +52,8 @@ function entranceSign(b: Build) {
 function chargingBays(
   b: Build,
   decal: (
-    x: any,
-    z: any,
+    x: number,
+    z: number,
     angle: number,
     w: number,
     l: number,
@@ -105,7 +105,7 @@ function chargingBays(
   ]) {
     decal(x, z, 0, 1.369, 1.362, 2, 0.04, ev);
     const v = z - 5.034;
-    const y = eastGrade(x, v) + 0.03;
+    const y = eastGrade(x, v)! + 0.03;
     b.box(x, y + 0.063, v, 0.464, 0.198, 0.471, 0x968e7f);
     b.box(x, y + 0.967, v, 0.237, 1.662, 0.212, 0x292e30);
     b.box(x, y + 1.452, v, 0.307, 0.609, 0.266, 0x56838b);
@@ -160,15 +160,15 @@ export function ec4Court(b: Build, data: Campus) {
   for (const x of [18.963, 27.812, 49.781, 58.71]) {
     const [u, v] = point(x, 1.711),
       y = eastGrade(u, v);
-    b.box(u, y + 0.102, v, 2.986, 0.285, 2.33, 0xa49788, angle);
-    b.box(u, y + 0.26, v, 2.735, 0.047, 2.11, 0x564435, angle);
+    b.box(u, y! + 0.102, v, 2.986, 0.285, 2.33, 0xa49788, angle);
+    b.box(u, y! + 0.26, v, 2.735, 0.047, 2.11, 0x564435, angle);
     data.trees.push([
       u,
       v,
       x < 30 ? 0 : 1,
       x === 49.781 ? 0.43 : 0.391,
       x % 6.28,
-      y + 0.237,
+      y! + 0.237,
     ]);
   }
   for (const [u, v, type, scale] of [
@@ -184,13 +184,13 @@ export function ec4Court(b: Build, data: Campus) {
   // Standby cabinet in the screened pad at the southwest corner.
   const [x, z] = point(12.833, 35.431);
   const y = eastGrade(x, z);
-  b.box(x, y + 0.037, z, 4.184, 0.334, 3.54, 0x817d76, angle);
-  b.box(x, y + 0.864, z, 3.036, 1.368, 1.438, 0xd1c5a7, angle);
-  b.box(x, y + 1.583, z, 3.109, 0.082, 1.504, 0xebe0bf, angle);
+  b.box(x, y! + 0.037, z, 4.184, 0.334, 3.54, 0x817d76, angle);
+  b.box(x, y! + 0.864, z, 3.036, 1.368, 1.438, 0xd1c5a7, angle);
+  b.box(x, y! + 1.583, z, 3.109, 0.082, 1.504, 0xebe0bf, angle);
   for (let i = 0; i < 7; i++)
     b.box(
       x - 0.844,
-      y + 0.496 + 0.13 * i,
+      y! + 0.496 + 0.13 * i,
       z + 0.734,
       0.896,
       0.078,
@@ -198,7 +198,7 @@ export function ec4Court(b: Build, data: Campus) {
       0x4d473e,
     );
   b.walls
-    .between(y - 0.624, y + 1.535)
+    .between(y! - 0.624, y! + 1.535)
     .add(point(11.679, 35.43), point(13.968, 35.43), 0.796);
   entranceSign(b);
   chargingBays(b, decal);

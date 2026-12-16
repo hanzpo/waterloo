@@ -89,7 +89,7 @@ export function courtSheet() {
       h: number,
       col: string | number | CanvasGradient,
     ) => {
-      g.fillStyle = col as any;
+      g.fillStyle = col as string | CanvasGradient | CanvasPattern;
       g.fillRect(x, y, w, h);
     };
     for (let i = 0; i < 32; i++) {

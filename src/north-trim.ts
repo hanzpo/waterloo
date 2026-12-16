@@ -1,3 +1,4 @@
+import type { ringPaving } from "./ring-paving.ts";
 import type { Build } from "./build.ts";
 
 import { curbRun } from "./curb-joins.ts";
@@ -15,7 +16,7 @@ const column = northRows.map(([z]) => z);
 // Stalls are often only 70 mm wide. Clipping both triangles of each
 // line on every terrain diagonal creates long slivers. Walk the line
 // instead, keeping only the breaks where the surface actually bends.
-function stations(a: any, c: any, epsilon: number) {
+function stations(a: number[], c: number[], epsilon: number) {
   const [x, z] = a,
     dx = c[0] - x,
     dz = c[1] - z;
@@ -64,7 +65,9 @@ function stations(a: any, c: any, epsilon: number) {
   return keep;
 }
 
-export function northernTrim(b: Build, p: any, parking = false) {
+export type Pen = ReturnType<typeof ringPaving>;
+
+export function northernTrim(b: Build, p: Pen, parking = false) {
   function line(a: number[], c: number[], w: number, m = p.white, h = 0.025) {
     const cuts = stations(a, c, 0.0028);
     const left = offsetLine([a, c], -w / 2),
@@ -86,12 +89,12 @@ export function northernTrim(b: Build, p: any, parking = false) {
       r = top;
     }
   }
-  function curb(edge: any[], side: number, back = 0.182) {
-    const closed = edge[0] === edge.at(-1);
+  function curb(edge: number[][], side: number, back = 0.182) {
+    const closed = edge[0] === edge.at(-1)!;
     function outline(d: number) {
       if (!closed) return offsetLine(edge, d * side);
-      const extended = [edge.at(-2), ...edge, edge[1]];
-      return offsetLine(extended, d * side).slice(1, -1);
+      const extended = [edge.at(-2)!, ...edge, edge[1]];
+      return offsetLine(extended!, d * side).slice(1, -1);
     }
     // The parking courses have a flush asphalt joint. Only the main
     // roadway needs the wide sloping concrete gutter in front of the lip.

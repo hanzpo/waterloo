@@ -108,7 +108,7 @@ function fixedDoor(
 function corridors(b: Build, walls: Walls) {
   const low = layer(walls, -4.126, -1.123);
   const high = layer(walls, -1.123, 2.346);
-  const wall = (v: number, d: any) => {
+  const wall = (v: number, d: (typeof hallDoors)[number]) => {
     const [u] = pacFrame.local(d.x, d.z);
     const start = u - d.width / 2,
       end = u + d.width / 2;
@@ -357,7 +357,12 @@ interface Low {
   rect: (x: number, z: number, w: number, d: number, high?: boolean) => void;
 }
 
-function viewingRoom(b: Build, c: any, low: Low, finish: MeshStandardMaterial) {
+function viewingRoom(
+  b: Build,
+  c: (typeof squash)[number],
+  low: Low,
+  finish: MeshStandardMaterial,
+) {
   const { y, back, start, end, v, width } = c;
   const wall = start - 1.173;
   const passage = back - 1.927;
@@ -473,7 +478,7 @@ export interface LowParts {
 function playingCourt(
   b: Build,
   low: LowParts,
-  c: any,
+  c: (typeof squash)[number],
   maple: MeshStandardMaterial,
   finish: MeshStandardMaterial,
 ) {

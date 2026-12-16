@@ -1,6 +1,5 @@
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
-import type { Edge, Point } from "./types.ts";
-import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
 import { king, entry315, entry333, entry345 } from "./king-student-grade.ts";
 
 const white = 0xd7d5d0,
@@ -42,10 +41,10 @@ function storeys(
 
 function shell(
   g: FrontageMesh,
-  ring: any[],
+  ring: number[][],
   h: number,
   reveal: number,
-  draw: (i: any, f: any, w: any) => void,
+  draw: (i: number, f: Frontage, w: number) => void,
 ) {
   g.cap(ring, h);
   for (const [i, b] of ring.entries()) {
@@ -170,7 +169,7 @@ function service(f: Frontage, width: number, h: number) {
 }
 
 function portal(
-  f: Pick<Build, "panel" | "box"> | Frontage,
+  f: Frontage,
   x: number,
   ground: number,
   top: number,
@@ -178,14 +177,18 @@ function portal(
   size: number,
   shade = concrete,
 ) {
-  f.panel(x - size / 2, x + size / 2, ground, top, skin as any, 0.043);
+  f.panel(x - size / 2, x + size / 2, ground, top, skin, 0.043);
   for (const d of [-1, 1]) {
     const u = x + d * (size / 2 + 0.14);
     f.box(u - 0.14, u + 0.14, 0, top, 0.01, 0.35, shade, 0x8d8a86);
   }
 }
 
-export function prestonHouse(g: FrontageMesh, trim: FrontageMesh, ring: Edge) {
+export function prestonHouse(
+  g: FrontageMesh,
+  trim: FrontageMesh,
+  ring: number[][],
+) {
   const h = 53.7;
   shell(g, ring, h, 0x756e65, (i: number, f: Frontage, w: number) => {
     const end = i === 5 || i === 11;
@@ -253,7 +256,7 @@ export function prestonHouse(g: FrontageMesh, trim: FrontageMesh, ring: Edge) {
   });
 }
 
-export function luxeOne(g: FrontageMesh, trim: FrontageMesh, ring: Edge) {
+export function luxeOne(g: FrontageMesh, trim: FrontageMesh, ring: number[][]) {
   const h = 53.7;
   shell(g, ring, h, 0xbdb6a5, (i: number, f: Frontage, w: number) => {
     const end = i === 9 || i === 19;
@@ -325,7 +328,7 @@ export function luxeOne(g: FrontageMesh, trim: FrontageMesh, ring: Edge) {
   });
 }
 
-export function kingsLanding(g: FrontageMesh, _: number, ring: Edge) {
+export function kingsLanding(g: FrontageMesh, _: unknown, ring: number[][]) {
   const h = 32;
   shell(g, ring, h, 0xcfc6b7, (i: number, f: Frontage, w: number) => {
     const m = w / 2;
@@ -405,7 +408,7 @@ function balconies(
   }
 }
 
-export function luxeTwo(g: FrontageMesh, trim: FrontageMesh, ring: Edge) {
+export function luxeTwo(g: FrontageMesh, trim: FrontageMesh, ring: number[][]) {
   const h = 69.2,
     level = 7.01;
   shell(g, ring, h, 0xaca299, (i: number, f: Frontage, w: number) => {
@@ -527,7 +530,7 @@ export function luxeTwo(g: FrontageMesh, trim: FrontageMesh, ring: Edge) {
   });
 }
 
-export function kingsCourt(g: FrontageMesh, _: number, ring: Edge) {
+export function kingsCourt(g: FrontageMesh, _: unknown, ring: number[][]) {
   const h = 47.5;
   shell(g, ring, h, 0xb9b7ae, (i: number, f: Frontage, w: number) => {
     const m = w * 0.5;

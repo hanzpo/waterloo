@@ -29,7 +29,7 @@ export function bindStick(
       ny * travel * fraction +
       "px,0)";
   }
-  function reset(e?: any) {
+  function reset(e?: PointerEvent) {
     if (e && e.pointerId !== owner) return;
     const previous = owner;
     owner = null;

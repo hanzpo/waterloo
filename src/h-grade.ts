@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { surveySurface } from "./survey-surface.ts";
 import { hStations } from "./h-stations.ts";
@@ -54,17 +55,17 @@ export const stopCut = [
   hPoint(lo, top),
   hPoint(hi, top),
   hPoint(hi, bottom),
-  hPoint(lo, bottom),
+  hPoint(lo!, bottom!),
 ];
 const [[left, north], [right]] = strips[1].cut;
 const south = strips[2].cut[2][1];
 export function hGrade(x: number, z: number) {
   const u = (x - 123.82) * cos - (z - 413.4) * sin;
-  if (u < left || u > right) return;
+  if (u < left! || u > right!) return;
   const v = (x - 123.82) * sin + (z - 413.4) * cos;
-  if (v > south) return;
-  if (v < north && (v < top || v > bottom || u < lo || u > hi)) return;
-  for (const strip of v < north ? terrace : strips) {
+  if (v > south!) return;
+  if (v < north! && (v < top! || v > bottom! || u < lo! || u > hi!)) return;
+  for (const strip of v < north! ? terrace : strips) {
     const y = strip.height(u, v);
     if (y !== undefined) return y;
   }
@@ -72,17 +73,17 @@ export function hGrade(x: number, z: number) {
 
 // Split the original banks at their shared station. The extra strips
 // end on both the old survey rows and their diagonal face boundaries.
-export function besideH([nw, ne, se, sw]: any[], west: boolean) {
+export function besideH([nw, ne, se, sw]: number[][], west: boolean) {
   const seam = (v: number) =>
     hPoint(((west ? ne : nw)[0] - 123.82 - v * sin) / cos, v);
   return west
     ? [
         nw,
         ne,
-        seam(north),
-        hPoint(left, north),
-        hPoint(left, south),
-        seam(south),
+        seam(north!),
+        hPoint(left!, north!),
+        hPoint(left!, south!),
+        seam(south!),
         se,
         sw,
       ]
@@ -91,20 +92,20 @@ export function besideH([nw, ne, se, sw]: any[], west: boolean) {
         ne,
         se,
         sw,
-        seam(south),
-        hPoint(right, south),
-        hPoint(right, north),
-        seam(north),
+        seam(south!),
+        hPoint(right!, south!),
+        hPoint(right!, north!),
+        seam(north!),
       ];
 }
 
-export function hGround(b: any, grass: MeshStandardMaterial) {
+export function hGround(b: Build, grass: MeshStandardMaterial) {
   for (const [stations, rows] of [...hStations, ...stopStations]) {
     const points: number[][] = [],
       uv: number[][] = [],
       faces: number[] = [];
     const n = stations.length;
-    for (const [v, ...ys] of rows as any[]) {
+    for (const [v, ...ys] of rows as number[][]) {
       for (let i = 0; i < n; i++) {
         const [x, z] = hPoint(stations[i] as number, v);
         const j = points.length;

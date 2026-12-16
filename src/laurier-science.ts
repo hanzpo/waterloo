@@ -18,7 +18,7 @@ function surface(u: number, v: number) {
     if (u < row[1] || v < row[2] || u > row[3] || v > row[4]) continue;
     if (!onPlan(u, v, row[5])) continue;
     for (let i = 6; i < row.length; i++) {
-      if (onPlan(u, v, row[i] as any)) continue scan;
+      if (onPlan(u, v, row[i] as number[][])) continue scan;
     }
     return row[0];
   }

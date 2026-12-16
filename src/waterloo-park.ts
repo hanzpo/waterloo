@@ -1,3 +1,4 @@
+import type { railLine } from "./rail.ts";
 import type { Walls } from "./motion.ts";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
@@ -51,10 +52,18 @@ const surfaces: Record<string, [string, number, number, number]> = {
   marsh: ["humus", 1.1, 1.13, 0.81] as [string, number, number, number],
   water: ["water", 0.72, 1.35, 2.42] as [string, number, number, number],
 };
+interface Sheet {
+  p: number[];
+  uv: number[];
+  colour: number[];
+  indices: number[];
+  seen: Map<string, number>;
+  material: T.MeshStandardMaterial;
+}
 function drawTerrain(b: Build, t: Record<string, T.MeshStandardMaterial>) {
   const { points, faces } = parkTerrain();
-  const sheets = new Map<string, any>(),
-    materials = new Map<string, any>();
+  const sheets = new Map<string, Sheet>(),
+    materials = new Map<string, T.MeshStandardMaterial>();
   for (const [kind, row] of Object.entries(faces)) {
     const [type, r, g, blue] = surfaces[kind];
     let material = materials.get(type);
@@ -147,7 +156,7 @@ function banks(walls: Walls) {
     let start = 0;
     for (let k = 0; k < n; k++) {
       const [a, c] = at(k + 0.5);
-      if (parkLevel(a, c) > parkGrade(a, c) + 0.39) {
+      if (parkLevel(a, c)! > parkGrade(a, c)! + 0.39) {
         if (start < k) bank.add(at(start), at(k), 0.1, false).top = Infinity;
         start = k + 1;
       }
@@ -173,7 +182,10 @@ export function waterlooPark(
   trailApproaches(b, t);
   banks(b.walls);
   perimeterActions(b.actions, outlets.PI[0]);
-  planWalls(b.walls, parkWalls as any);
+  planWalls(
+    b.walls,
+    parkWalls as [number, number, number, number, number[][]][],
+  );
   schoolhouse(b);
   potteryWorkshop(b);
   silverFountains(b.group);
@@ -199,7 +211,10 @@ const tones = {
   court: "#51616b",
   clay: "#5d534a",
 };
-export function parkChart(mobile: boolean, tracks: any) {
+export function parkChart(
+  mobile: boolean,
+  tracks: ReturnType<typeof railLine>[],
+) {
   const x = -128,
     z = 548,
     w = 1310,
@@ -240,15 +255,15 @@ export function parkChart(mobile: boolean, tracks: any) {
     g.fill();
   }
   for (const [a, b, w] of parkBridges)
-    path([a as any, b as any], "#978b73", w as any);
+    path([a as number[], b as number[]], "#978b73", w as number);
   for (const walk of boardwalks) path(walk, "#978b73", boardwalkWidth);
   for (const track of tracks) {
-    const line: any[] = [];
-    for (let d = track.park + 84; d < track.junction; d += 4) {
+    const line: number[][] = [];
+    for (let d = track.park + 84; d < track.junction!; d += 4) {
       const { x, z } = track.sample(d);
       line.push([x, z]);
     }
-    const end = track.sample(track.junction);
+    const end = track.sample(track.junction!);
     line.push([end.x, end.z]);
     path(line, "#75c6df", 2);
   }

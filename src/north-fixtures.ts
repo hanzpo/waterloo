@@ -73,7 +73,7 @@ export function board(
   a: number,
   w: number,
   h: number,
-  draw: (g: any, w: any, h: any) => void,
+  draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
   res = 256,
 ) {
   const y = ground(x, z),
@@ -308,7 +308,7 @@ function stone(
         [-0.183, 0.409, 0.83],
         [-0.466, 0.264, 0.77],
       ];
-  const ring = (scale: number, dy: (k: number) => any) =>
+  const ring = (scale: number, dy: (k: number) => number) =>
     outline.map(([u, v, k]) => {
       const [X, Z] = at(w * u * scale, d * v * scale);
       return [X, ground(x, z) + dy(k), Z];
@@ -364,7 +364,10 @@ function gateHouse(
     [-77.925, -394.573, 1.677, 1.353, 0.957, 0.466, 1],
     [-77.849, -397.14, -1.445, 1.62, 0.867, 0.371, 0],
   ])
-    (stone as any)(b, ...spec);
+    stone(
+      b,
+      ...(spec as [number, number, number, number, number, number, number]),
+    );
 
   // No ticket simulation. The two striped arms stand in the raised
   // position, on opposite corners of the island, clear of both cars.

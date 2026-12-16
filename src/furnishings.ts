@@ -1,3 +1,4 @@
+import type { lazeez } from "./directory.ts";
 import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 
@@ -179,13 +180,19 @@ const black = 0x302b29,
   steel = 0xa5a19a;
 export function furnish(
   b: Build,
-  { id, store }: { id: string; store?: any },
-  install: (s: any, x: number, z: number, w?: number, face?: number) => void,
+  { id, store }: { id: string; store?: typeof lazeez },
+  install: (
+    s: typeof lazeez,
+    x: number,
+    z: number,
+    w?: number,
+    face?: number,
+  ) => void,
   layout: number[][],
 ) {
   const [cx, cz, w, left, right, finish, seat] = plans[id];
   const timber = finish === "wood" ? 0x845132 : 0xb58055;
-  install(store, cx, cz, w);
+  install(store!, cx, cz, w);
   const reserve = (
     x: number,
     z: number,
@@ -478,9 +485,9 @@ export function furnish(
         2.65,
         0.58,
         (-side * PI) / 2,
-        store.subtitle,
-        store.paint,
-        store.ink,
+        store!.subtitle,
+        store!.paint,
+        store!.ink,
       );
     } else
       b.sign(
@@ -490,9 +497,9 @@ export function furnish(
         2.35,
         0.66,
         (-side * PI) / 2,
-        store.subtitle,
-        store.paint,
-        store.ink,
+        store!.subtitle,
+        store!.paint,
+        store!.ink,
       );
   }
   if (id === "SUB" || id === "MI") {

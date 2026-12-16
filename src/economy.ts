@@ -33,10 +33,10 @@ export const studySites = new Set([
   "WDH",
 ]);
 
-const goods = new Map<string, any>();
+const goods = new Map<string, { cost: number; bread?: number }>();
 for (const { name, menu } of [
   lazeez,
-  ...storefronts.map((place) => place.store),
+  ...storefronts.map((place) => place.store!),
   ...Object.values(outlets).flat(),
 ])
   for (const entry of menu) goods.set(name + "/" + entry.title, entry);

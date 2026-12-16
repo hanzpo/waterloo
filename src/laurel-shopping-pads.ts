@@ -1,9 +1,10 @@
-import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { ShoppingKit } from "./laurel-shopping.ts";
+import type { Frontage } from "./king-student-mesh.ts";
 import { shoppingSite } from "./laurel-shopping-city.ts";
 
 const { point } = shoppingSite;
 
-function gable(m: FrontageMesh, f: Frontage, mid: number, depth: number) {
+function gable(m: ShoppingKit, f: Frontage, mid: number, depth: number) {
   const l = mid - 2.27,
     r = mid + 2.27,
     y = 4.28,
@@ -52,7 +53,7 @@ function gable(m: FrontageMesh, f: Frontage, mid: number, depth: number) {
   }
 }
 
-function bank(m: any) {
+function bank(m: ShoppingKit) {
   const ring = [
     [-93.69, 93.65],
     [-93.69, 104.1],
@@ -63,7 +64,10 @@ function bank(m: any) {
   ];
   for (let i = 0; i < ring.length; i++) {
     if (i === 3) continue;
-    const f = m.face(...(ring[i] as [number]), ...ring[(i + 1) % ring.length]);
+    const f = m.face(
+      ...(ring[i] as [number, number]),
+      ...(ring[(i + 1) % ring.length] as [number, number]),
+    );
     f.bays(0, f.length, 0, 4.32, Math.ceil(f.length / 6.1), 1, "brick");
     f.stop(0, f.length);
     f.panel(0, f.length, 4.32, 4.54, "stone");
@@ -121,7 +125,7 @@ function bank(m: any) {
   m.front.stop(-84, -82.29, 107.87);
 }
 
-function serviceStation(m: any) {
+function serviceStation(m: ShoppingKit) {
   const f = m.front,
     east = m.east;
   const wall = 17.22;
@@ -159,7 +163,10 @@ function serviceStation(m: any) {
     [39.75, 102.93],
   ];
   for (let i = 0; i < 4; i++) {
-    const e = m.face(...(canopy[i] as [number]), ...canopy[(i + 1) % 4]);
+    const e = m.face(
+      ...(canopy[i] as [number, number]),
+      ...(canopy[(i + 1) % 4] as [number, number]),
+    );
     e.panel(0, e.length, 4.39, 4.57, 0xc41e20);
     e.panel(0, e.length, 4.57, 5.19, "white");
     e.panel(0, e.length, 5.19, 5.43, 0xcd2526);
@@ -200,7 +207,7 @@ function serviceStation(m: any) {
   }
 }
 
-export function shoppingPads(m: any) {
+export function shoppingPads(m: ShoppingKit) {
   bank(m);
   serviceStation(m);
 }

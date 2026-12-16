@@ -1,3 +1,4 @@
+import type { HallPlan } from "./plan.ts";
 // Public routes in local metres. Each floor uses the outline of its visible slab.
 // Inclines run low to high. A step count of zero marks a ramp.
 // prettier-ignore
@@ -41,7 +42,7 @@ export const plan = {
     [38.062,34.211,0,2.3,5.914,1,"Alumni Hall 201","lecture"],
     [18.616,41.716,0,2.415,5.914,0,"Main entrance","aluminium"],
     [18.616,38.771,0,2.415,5.914,1,"Reception","aluminium"],
-  ] as [number, number, number, number, number, number, string, string][],
+  ] as HallPlan["doors"],
   climbs: [
     [[9.318,5.8154,-3.9343],[9.3858,5.914,-0.2229],2.968,0],
     [[50.9067,1.8106,3.5386],[47.4704,2.009,2.276],3.663,0],
@@ -52,7 +53,7 @@ export const plan = {
     [[43.791,3.9615,35.014],[43.791,5.914,30.817],2.331,12],
     [[37.225,3.7564,49.213],[37.225,3.89,46.473],3.754,0],
     [[46.951,1.886,-4.761],[44.203,3.499,-6.481],2.45,10],
-  ],
+  ] as HallPlan["climbs"],
   signs: [
     [9.3315,8.805,-2.9724,2.219,0.244,3.1599,"West Wing","#273535","#fcf8f2"],
     [5.9386,11.636,75.2797,4.359,1.024,0.0183,"UNITED COLLEGE","#e3e2d9","#283c44"],
@@ -97,7 +98,7 @@ export const plan = {
     [21.2359,5.9324,49.4768,0.693,0.172,0.067,"←   MAIN ENTRANCE","#263537","#fcf8f2"],
     [13.1209,6.4632,68.4448,0.696,0.631,0.067,"UNITED|COLLEGE","#2b3537","#fcf8f2"],
     [13.1209,5.8822,68.4448,0.693,0.172,0.067,"←   MAIN ENTRANCE","#263537","#fcf8f2"],
-  ] as [number, number, number, number, number, number, string, string, string][],
+  ] as HallPlan["signs"],
   seating: [
     ["105 · Row 1",34.623,-8.04,2.2,35.743,9.386],
     ["105 · Row 2",33.503,-8.04,2.391,34.623,9.386],

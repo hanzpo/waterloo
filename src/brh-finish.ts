@@ -80,7 +80,7 @@ function rubble(g: CanvasRenderingContext2D, w: number, h: number) {
         s = v;
       }
       g.closePath();
-      g.fillStyle = color as any;
+      g.fillStyle = color as string | CanvasGradient | CanvasPattern;
       g.fill();
       g.lineWidth = 1.81;
       g.strokeStyle = "#4b3c3373";

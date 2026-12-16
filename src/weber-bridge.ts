@@ -1,9 +1,8 @@
-import type { Matrix4 } from "three";
 // Metres along Weber towards the east, then across to the south. The rail
 // axis below is skew to the expansion joints by about 4.6 degrees.
 const c = 0.8063206637366127,
   s = 0.5914786447804758;
-export const weberPoint = ([d, t]: any): [number, number] => [
+export const weberPoint = ([d, t]: number[]): [number, number] => [
   1250.4 + d * c - t * s,
   -2042.15 + d * s + t * c,
 ];
@@ -101,9 +100,26 @@ export const weberSections = profile.map(
   },
 );
 
-export const weberPanels: { kind: string; a: any; b: any; c: any; d: any }[] =
-  [];
-const bins = Array.from({ length: 49 }, () => [] as any[]);
+export const weberPanels: {
+  kind: string;
+  a: number[];
+  b: number[];
+  c: number[];
+  d: number[];
+}[] = [];
+interface Facet {
+  a: number[];
+  dx: number;
+  dz: number;
+  ex: number;
+  ez: number;
+  det: number;
+  dy: number;
+  ey: number;
+  deck: boolean;
+  street: boolean;
+}
+const bins = Array.from({ length: 49 }, () => [] as Facet[]);
 function panel(
   kind: string,
   a: number[],
@@ -197,7 +213,7 @@ for (const section of weberSections) {
   abutments.push(edges);
 }
 
-function level(x: number, z: number, height: any, street: boolean) {
+function level(x: number, z: number, height: number, street: boolean) {
   if (x < 1070 || x > 1410 || z < -2175 || z > -1915) return;
   const d = (x - 1250.4) * c + (z + 2042.15) * s;
   const t = (z + 2042.15) * c - (x - 1250.4) * s;
@@ -215,7 +231,7 @@ function level(x: number, z: number, height: any, street: boolean) {
     return Math.max(0, f.a[2] + a * f.dy + b * f.ey);
   }
 }
-export function weberLevel(x: number, z: number, height: number | Matrix4 = 0) {
+export function weberLevel(x: number, z: number, height: number = 0) {
   return level(x, z, height, false);
 }
 export function weberDeck(x: number, z: number) {

@@ -1,19 +1,20 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { parkGrade } from "./park-grade.ts";
 
 // Reuse the photographed campus ground cover on the lake. The rill pots
 // rise with the three stairs, so roots there use the cedar rim height.
 export function lakeBeds(
   set: (
-    model: any,
+    model: GLTF,
     width: number,
     points: number[][],
     range: number,
     tint?: number[],
   ) => void,
-  reed: any,
-  sedge: any,
-  flowers: any,
-  brush: any,
+  reed: GLTF,
+  sedge: GLTF,
+  flowers: GLTF,
+  brush: GLTF,
 ) {
   // The Seagram entrance has three clipped beds between the sign
   // and the field house. The shrubs sit behind the low granite kerb.
@@ -52,7 +53,7 @@ export function lakeBeds(
     [979.93,488.46,.82,1.02],[981.18,488.35,.14,.97],
     [982.52,488.33,.61,1.11],[983.8,488.28,-.97,.96],
   ], 68);
-  const grass: any[] = [],
+  const grass: number[][] = [],
     beds: number[][] = [];
   const t = Math.atan2(4.75, 36.8),
     c = Math.cos(t),
@@ -91,7 +92,7 @@ export function lakeBeds(
     [834.07, 921.33],
     [828.41, 922.14],
   ]) {
-    const y = parkGrade(x, z) + 0.228;
+    const y = parkGrade(x, z)! + 0.228;
     grass.push([x - 0.28, z + 0.06, 0.88, 0.87, y]);
     beds.push([x + 0.22, z - 0.079, -0.14, 0.91, y]);
   }
@@ -108,12 +109,12 @@ export function lakeBeds(
     [829.08, 901.05, -0.24, 0.87],
     [829.11, 901.48, 1.33, 0.97],
   ])
-    beds.push([x, z, a, scale, parkGrade(x, z) - 0.07]);
+    beds.push([x, z, a, scale, parkGrade(x, z)! - 0.07]);
   set(sedge, 0.87, grass, 69);
   set(flowers, 1.01, beds, 74, [1.57, 1.14, 0.98]);
 
   const roots = (list: number[][], drop: number) =>
-    list.map(([x, z, a, w]) => [x, z, a, w, parkGrade(x, z) - drop]);
+    list.map(([x, z, a, w]) => [x, z, a, w, parkGrade(x, z)! - drop]);
   // Victorian Gardens. The four rectangular inner hedges run across
   // the axis. The drifts of perennials stop at the limestone walks.
   // prettier-ignore

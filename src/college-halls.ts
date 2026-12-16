@@ -1,4 +1,4 @@
-import type { Matrix4 } from "three";
+import type { HallPlan } from "./plan.ts";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
 import { stjTrees } from "./stj-site.ts";
@@ -35,48 +35,41 @@ interface Entry {
   y: number;
   internal: boolean;
   name?: string;
+  kind?: string;
+  head?: number;
+  clear?: number;
+  finish?: number;
+  vestibule?: number;
 }
 
 function hall(
   code: string,
-  plan: any,
+  plan: HallPlan,
   layers: [number, number, number, number, number[][]][],
   bounds: number[],
   hardware: number,
 ) {
-  const frame = axes(...(plan.datum as [any, any, any]));
+  const frame = axes(...(plan.datum as [number, number, number]));
   const { point, door } = frame;
   const xyz = ([u, y, v]: number[]): [number, number, number] => {
     const [x, z] = point(u, v);
     return [x, y, z];
   };
-  const slopes = plan.climbs.map(
-    ([a, b, w, n]: [number[], number[], number, number]) =>
-      flight(xyz(a), xyz(b), w, n),
+  const slopes = plan.climbs.map(([a, b, w, n]) =>
+    flight(xyz(a), xyz(b), w, n),
   );
-  const doors = plan.doors.map(
-    ([u, v, a, w, y, internal, title, kind]: [
-      number,
-      number,
-      number,
-      number,
-      number,
-      any,
-      string,
-      string,
-    ]) => {
-      const d: Entry = { ...door(code, u, v, a, w, y, !!internal), hardware };
-      if (code !== "UTD") return { ...d, kind: title };
-      if (title) d.name = code + " · " + title;
-      if (kind === "aluminium")
-        Object.assign(d, { kind, head: 2.569, clear: w - 0.132 });
-      if (kind === "lecture")
-        Object.assign(d, { kind, hardware: 0x36383a, finish: 0x895833 });
-      return d;
-    },
-  );
+  const doors = plan.doors.map(([u, v, a, w, y, internal, title, kind]) => {
+    const d: Entry = { ...door(code, u, v, a, w, y, !!internal), hardware };
+    if (code !== "UTD") return { ...d, kind: title };
+    if (title) d.name = code + " · " + title;
+    if (kind === "aluminium")
+      Object.assign(d, { kind, head: 2.569, clear: w - 0.132 });
+    if (kind === "lecture")
+      Object.assign(d, { kind, hardware: 0x36383a, finish: 0x895833 });
+    return d;
+  });
   const [w, n, e, s] = bounds;
-  function at(x: number, z: number, h: any, label: boolean) {
+  function at(x: number, z: number, h: number, label: boolean) {
     if (x < w || z < n || x > e || z > s) return;
     for (const slope of slopes) {
       const y = slope.tread(x, z);
@@ -88,7 +81,7 @@ function hall(
     const [u, v] = frame.local(x, z);
     // The gallery passes above the campus entrance at Grebel.
     let best = Infinity,
-      value: any;
+      value: string | number | undefined;
     for (const [name, y, polygon] of plan.floors) {
       const d = Math.abs(h - y);
       if (d >= best || !onPlan(u, v, polygon)) continue;
@@ -131,7 +124,7 @@ function hall(
       );
     }
   }
-  const seat = plan.chairs && roomSeats(code, plan.seating, plan.chairs);
+  const seat = plan.chairs && roomSeats(code, plan.seating!, plan.chairs);
   function seatNear(x: number, z: number, h: number) {
     if (!seat || x < w || z < n || x > e || z > s) return;
     const spot = seat(...frame.local(x, z), h);
@@ -234,9 +227,15 @@ export function collegeHalls(b: Build, data: Campus) {
 export function collegeLevel(
   x: number,
   z: number,
-  h: number | Matrix4 = 0,
-  label = false,
-) {
+  h: number,
+  label: true,
+): string | undefined;
+export function collegeLevel(
+  x: number,
+  z: number,
+  h?: number,
+): number | undefined;
+export function collegeLevel(x: number, z: number, h = 0, label = false) {
   if (x > -120 || x < -658 || z < -65 || z > 489) return;
   for (const hall of sites) {
     const val = hall.at(x, z, h, label);

@@ -1,6 +1,5 @@
 // The library uses the lower-floor numbering on the public floor maps.
 // Levels 4 and 5 have landings on the two stairs, but no public exits.
-import type { Matrix4 } from "three";
 import type { Flight } from "./levels.ts";
 import { flight } from "./levels.ts";
 export const ground = 1.227;
@@ -178,11 +177,22 @@ export const stairEntries = [
 ];
 // The doors are in the plan orientation. 10A crosses a diagonal return,
 // 10B opens through the west leg of the corner window wall.
-export const towerStudyDoors = [
-  ...[7, 8, 9].map((n) => [n + "A", n, 57.489, 184.106, 0, 1.016, -1]),
-  ["10A", 10, 57.373, 184.703, -Math.PI / 4, 0.94, 1],
-  ["10B", 10, 60.135, 186.419, -Math.PI / 2, 1.016, 1],
-].map(([name, storey, x, z, angle, width, hinge]) => ({
+type StudyRow = [
+  name: string,
+  storey: number,
+  x: number,
+  z: number,
+  angle: number,
+  width: number,
+  hinge: number,
+];
+export const towerStudyDoors = (
+  [
+    ...[7, 8, 9].map((n) => [n + "A", n, 57.489, 184.106, 0, 1.016, -1]),
+    ["10A", 10, 57.373, 184.703, -Math.PI / 4, 0.94, 1],
+    ["10B", 10, 60.135, 186.419, -Math.PI / 2, 1.016, 1],
+  ] as StudyRow[]
+).map(([name, storey, x, z, angle, width, hinge]) => ({
   building: "LIB",
   kind: "study",
   internal: true,
@@ -192,9 +202,9 @@ export const towerStudyDoors = [
   x,
   z,
   angle,
-  y: (levels as any)[storey],
+  y: levels[storey],
   width,
-  clear: (width as number) - 0.11,
+  clear: width - 0.11,
   swing: -1,
   hinge,
 }));
@@ -296,7 +306,7 @@ export const stairRuns = wells.map((w) => {
 });
 export const liftX = 56.285;
 export const liftSlots = [189.359, 192.314];
-export function closestFloor(y: any) {
+export function closestFloor(y: number) {
   let floor = 1;
   for (let i = 2; i <= 10; i++)
     if (Math.abs(levels[i]! - y) < Math.abs(levels[floor]! - y)) floor = i;
@@ -308,7 +318,7 @@ export function inWell(x: number, z: number) {
       Math.abs(x - w.x) < 2.095 && z >= w.front - 0.08 && z < w.end + 0.093,
   );
 }
-export function levelAtLibrary(x: number, z: number, y: number | Matrix4 = 0) {
+export function levelAtLibrary(x: number, z: number, y: number = 0) {
   if (x < 21.74 || x > 92.92 || z < 163.52 || z > 225.68) return;
   // Exterior surfaces are single-level. Allow a spawn directly on a ramp.
   for (const f of approaches) {
@@ -334,7 +344,7 @@ export function levelAtLibrary(x: number, z: number, y: number | Matrix4 = 0) {
   const index = inWell(x, z);
   if (index >= 0) {
     const w = wells[index];
-    if (z > w.start && (y as number) < levels[w.top]! + 0.63) {
+    if (z > w.start && y < levels[w.top]! + 0.63) {
       const turns = stairRuns[index];
       let best = Infinity;
       for (const turn of turns) {
@@ -344,13 +354,12 @@ export function levelAtLibrary(x: number, z: number, y: number | Matrix4 = 0) {
             : x < w.x
               ? turn.up.surface(z - w.start)
               : turn.back.surface(w.turn - z);
-        if (Math.abs(value - (y as number)) < Math.abs(best - (y as number)))
-          best = value;
+        if (Math.abs(value - y) < Math.abs(best - y)) best = value;
       }
       return best;
     }
   }
-  return levels[closestFloor(y)];
+  return levels[closestFloor(y)]!;
 }
 export function libraryLocation(x: number, z: number, y: number) {
   if (x < 36.06 || x > 88.26 || z < 163.52 || z > 215.72) return;

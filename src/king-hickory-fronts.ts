@@ -1,3 +1,4 @@
+import type { LotRow } from "./king-lots.ts";
 import type { Point, CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { Object3D } from "three";
@@ -64,7 +65,7 @@ const images = {
 };
 
 // The former 351 King house had already been removed in the 2024 orthophoto.
-const sites: Record<string, number[][]> = {
+const sites: Record<string, LotRow<number>[]> = {
   "4_-1": [
     [1795.7, -372.5, 351],
     [1823.8, -303, 342],

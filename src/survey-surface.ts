@@ -1,14 +1,17 @@
+import type { Material } from "three";
 import type { Build } from "./build.ts";
 
 import { ShapeUtils, Vector2 } from "three";
 
 // Grid rows are [z, height at each x station]. Split along the NW/SE diagonal.
 // The ground sampler, paving, lawns and stair abutments share the same planes.
-export function surveySurface(xs: any[], rows: any[]) {
+export type SurveyTarget = Pick<Build, "face">;
+
+export function surveySurface(xs: number[], rows: number[][]) {
   const west = xs[0],
-    east = xs.at(-1);
+    east = xs.at(-1)!;
   const north = rows[0][0],
-    south = rows.at(-1)[0];
+    south = rows.at(-1)![0];
   const cut = [
     [west, north],
     [east, north],
@@ -16,16 +19,14 @@ export function surveySurface(xs: any[], rows: any[]) {
     [west, south],
   ];
   function height(x: number, z: number) {
-    if (x < (west as number) || x > (east as number) || z < north || z > south)
-      return;
+    if (x < west || x > east || z < north || z > south) return;
     let i = 1,
       j = 1;
-    while ((xs[i] as number) < x) i++;
+    while (xs[i] < x) i++;
     while (rows[j][0] < z) j++;
     const l = rows[j - 1],
       r = rows[j];
-    const u =
-      (x - (xs[i - 1] as number)) / ((xs[i] as number) - (xs[i - 1] as number));
+    const u = (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
     const v = (z - l[0]) / (r[0] - l[0]);
     return (
       (1 - Math.max(u, v)) * l[i] +
@@ -34,18 +35,19 @@ export function surveySurface(xs: any[], rows: any[]) {
     );
   }
   function draw(
-    b: Build | { face: any },
-    outline: any,
-    material: any,
+    b: SurveyTarget,
+    outline: number[][],
+    material: Material,
     holes: number[][][] = [],
     lift = 0,
   ) {
-    const vector = (ring: any) => ring.map((p: any) => new Vector2(...p));
+    const vector = (ring: number[][]) =>
+      ring.map((p) => new Vector2(...(p as [number, number])));
     const boundary = vector(outline),
       inner = holes.map(vector);
     const faces = ShapeUtils.triangulateShape(boundary, inner);
     const pts = [...boundary, ...inner.flat()].map((v) => v.toArray());
-    function patch(ring: any[]) {
+    function patch(ring: number[][]) {
       if (ring.length < 3) return;
       const [x, z] = ring[0],
         idx: number[] = [];
@@ -83,21 +85,20 @@ export function surveySurface(xs: any[], rows: any[]) {
           z1 = rows[j][0];
         if (z0 >= s || z1 <= n) continue;
         const strip = clip(
-          clip(tri, ([, v]: [any, number]) => v - z0),
-          ([, v]: [any, number]) => z1 - v,
+          clip(tri, ([, v]: number[]) => v - z0),
+          ([, v]: number[]) => z1 - v,
         );
         for (let i = 1; i < xs.length; i++) {
           const x0 = xs[i - 1],
             x1 = xs[i];
-          if ((x0 as number) >= r || (x1 as number) <= l) continue;
+          if (x0 >= r || x1 <= l) continue;
           const cell = clip(
-            clip(strip, ([u]: number[]) => u - (x0 as number)),
-            ([u]: number[]) => (x1 as number) - u,
+            clip(strip, ([u]: number[]) => u - x0),
+            ([u]: number[]) => x1 - u,
           );
           if (cell.length < 3) continue;
           const diagonal = ([u, v]: number[]) =>
-            (u - (x0 as number)) * (z1 - z0) -
-            (v - z0) * ((x1 as number) - (x0 as number));
+            (u - x0) * (z1 - z0) - (v - z0) * (x1 - x0);
           patch(clip(cell, diagonal));
           patch(clip(cell, (p: number[]) => -diagonal(p)));
         }
@@ -107,16 +108,16 @@ export function surveySurface(xs: any[], rows: any[]) {
   return { height, cut, draw };
 }
 
-function clip(points: any[], distance: (a: any) => any) {
-  const ring: (number | undefined)[] = [];
+function clip(points: number[][], distance: (a: number[]) => number) {
+  const ring: number[][] = [];
   if (!points.length) return ring;
-  let a = points.at(-1),
+  let a = points.at(-1)!,
     d = distance(a);
   for (const b of points) {
     const h = distance(b);
     if (h * d < 0) {
       const f = d / (d - h);
-      ring.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f] as any);
+      ring.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
     }
     if (h >= 0) ring.push(b);
     a = b;
@@ -124,3 +125,11 @@ function clip(points: any[], distance: (a: any) => any) {
   }
   return ring;
 }
+
+export type SurveyArgs =
+  Parameters<ReturnType<typeof surveySurface>["draw"]> extends [
+    unknown,
+    ...infer Rest,
+  ]
+    ? Rest
+    : never;

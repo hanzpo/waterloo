@@ -1,5 +1,5 @@
+import type { Corner, Kit } from "./midtown-hospital.ts";
 import type { Frontage } from "./king-student-mesh.ts";
-import type { Mesh } from "three";
 const ground = -0.06;
 const flashing = 0x555657;
 const hues = [0xffffff, 0xe6e5e5, 0xebeeef, 0xf6f4f6];
@@ -43,50 +43,6 @@ function wards(count: number, rows = 7, window = "ward") {
   };
 }
 
-export interface Kit {
-  face: (a: any, b: any) => Frontage;
-  cap: (ring: any, y: any, skin: any, tint: any) => void;
-  quad: (
-    a: any,
-    b: any,
-    c: any,
-    d: any,
-    y: any,
-    top: any,
-    skin: any,
-    tint: any,
-  ) => void;
-  block: (
-    ring: any,
-    y: any,
-    top: any,
-    skin: any,
-    roof: any,
-    solid?: boolean,
-  ) => void;
-  box: (
-    r: any,
-    s: any,
-    right: any,
-    back: any,
-    y: any,
-    top: any,
-    skin: any,
-    roof: any,
-  ) => void;
-  post: (
-    r: any,
-    s: any,
-    y: any,
-    top: any,
-    radius: any,
-    skin: any,
-    solid?: boolean,
-    n?: number,
-  ) => void;
-  finish: (name: string) => Mesh | undefined;
-}
-
 function mainTower(g: Kit) {
   const h = 24.65;
   const end = (f: Frontage, y: number, top: number) => {
@@ -102,11 +58,10 @@ function mainTower(g: Kit) {
     -100.2 + 8.1 * Math.sin(a),
     94 - 8.1 * Math.cos(a),
   ];
-  const front: (number | ((f: any, y: any, top: any, i: any) => void))[][] = [];
+  const front: Corner[] = [];
   for (let i = -2.5; i < 2.5; i++)
     front.push([...arc((i * Math.PI) / 10), curve]);
-  const corner: (number | ((f: any, y: any, top: any, i: any) => void))[][] =
-    [];
+  const corner: Corner[] = [];
   for (let i = 4; i > 0; i--) {
     const a = (i * Math.PI) / 16;
     corner.push([
@@ -115,7 +70,7 @@ function mainTower(g: Kit) {
       curve,
     ]);
   }
-  (g.block as any)(
+  g.block(
     [
       [-107.25, 68.97, wards(4)],
       [-129.96, 91, end],
@@ -174,51 +129,7 @@ function mainTower(g: Kit) {
   }
 }
 
-export interface KitParts {
-  face: (a: any, b: any) => Frontage;
-  cap: (ring: any, y: any, skin: any, tint: any) => void;
-  quad: (
-    a: any,
-    b: any,
-    c: any,
-    d: any,
-    y: any,
-    top: any,
-    skin: any,
-    tint: any,
-  ) => void;
-  block: (
-    ring: any,
-    y: any,
-    top: any,
-    skin: any,
-    roof?: string,
-    solid?: boolean,
-  ) => void;
-  box: (
-    r: any,
-    s: any,
-    right: any,
-    back: any,
-    y: any,
-    top: any,
-    skin: any,
-    roof?: any,
-  ) => void;
-  post: (
-    r: any,
-    s: any,
-    y: any,
-    top: any,
-    radius: any,
-    skin: any,
-    solid?: boolean,
-    n?: number,
-  ) => void;
-  finish: (name: string) => Mesh | undefined;
-}
-
-function northWings(g: KitParts) {
+function northWings(g: Kit) {
   const high = wards(0, 6),
     vertical = wards(0, 5, "pier");
   g.block(
@@ -341,51 +252,7 @@ function northWings(g: KitParts) {
   g.box(-91.13, 32.21, -41.11, 51.2, ground, 6.87, "erBlue");
 }
 
-export interface KitParts2 {
-  face: (a: any, b: any) => Frontage;
-  cap: (ring: any, y: any, skin: any, tint: any) => void;
-  quad: (
-    a: any,
-    b: any,
-    c: any,
-    d: any,
-    y: any,
-    top: any,
-    skin: any,
-    tint?: any,
-  ) => void;
-  block: (
-    ring: any,
-    y: any,
-    top: any,
-    skin: any,
-    roof?: string,
-    solid?: boolean,
-  ) => void;
-  box: (
-    r: any,
-    s: any,
-    right: any,
-    back: any,
-    y: any,
-    top: any,
-    skin: any,
-    roof?: any,
-  ) => void;
-  post: (
-    r: any,
-    s: any,
-    y: any,
-    top: any,
-    radius: any,
-    skin: any,
-    solid?: boolean,
-    n?: number,
-  ) => void;
-  finish: (name: string) => Mesh | undefined;
-}
-
-function emergency(g: KitParts2) {
+function emergency(g: Kit) {
   const glass = (f: Frontage, y: number, top: number, i: number) => {
     const count = Math.max(1, Math.round(f.length / 4.52));
     f.bays(0, f.length, y, 4.13, count, 1, "erBlue", 0, hues);
@@ -412,7 +279,7 @@ function emergency(g: KitParts2) {
     f.panel(x - 1.57, x + 1.57, 3.38, 4.01, "badge", 0.031);
     f.box(1.38, f.length - 0.14, top - 1.17, top - 1.04, 0, 0.51, "steel");
   };
-  const curve: (number | ((f: any, y: any, top: any, i: any) => void))[][] = [];
+  const curve: Corner[] = [];
   for (let i = 1; i <= 5; i++) {
     const a = (i * Math.PI) / 20;
     curve.push([
@@ -505,7 +372,7 @@ function emergency(g: KitParts2) {
   );
 }
 
-function cancerCentre(g: KitParts) {
+function cancerCentre(g: Kit) {
   const frame = (f: Frontage, y: number | number[], top: number) => {
     const n = Math.max(1, Math.round(f.length / 4.1));
     f.panel(0, f.length, y, 0.35, "stone");
@@ -600,102 +467,14 @@ function cancerCentre(g: KitParts) {
   }
 }
 
-export interface KitParts3 {
-  face: (a: any, b: any) => Frontage;
-  cap: (ring: any, y: any, skin: any, tint: any) => void;
-  quad: (
-    a: any,
-    b: any,
-    c: any,
-    d: any,
-    y: any,
-    top: any,
-    skin: any,
-    tint: any,
-  ) => void;
-  block: (
-    ring: any,
-    y: any,
-    top: any,
-    skin: any,
-    roof?: string,
-    solid?: boolean,
-  ) => void;
-  box: (
-    r: any,
-    s: any,
-    right: any,
-    back: any,
-    y: any,
-    top: any,
-    skin: any,
-    roof: any,
-  ) => void;
-  post: (
-    r: any,
-    s: any,
-    y: any,
-    top: any,
-    radius: any,
-    skin: any,
-    solid?: boolean,
-    n?: number,
-  ) => void;
-  finish: (name: string) => Mesh | undefined;
-}
-
-export function hospitalWings(g: KitParts3) {
+export function hospitalWings(g: Kit) {
   northWings(g);
   mainTower(g);
   emergency(g);
   cancerCentre(g);
 }
 
-export interface KitParts4 {
-  face: (a: any, b: any) => Frontage;
-  cap: (ring: any, y: any, skin: any, tint?: any) => void;
-  quad: (
-    a: any,
-    b: any,
-    c: any,
-    d: any,
-    y: any,
-    top: any,
-    skin: any,
-    tint: any,
-  ) => void;
-  block: (
-    ring: any,
-    y: any,
-    top: any,
-    skin: any,
-    roof?: string,
-    solid?: boolean,
-  ) => void;
-  box: (
-    r: any,
-    s: any,
-    right: any,
-    back: any,
-    y: any,
-    top: any,
-    skin: any,
-    roof?: any,
-  ) => void;
-  post: (
-    r: any,
-    s: any,
-    y: any,
-    top: any,
-    radius: any,
-    skin: any,
-    solid?: boolean,
-    n?: number,
-  ) => void;
-  finish: (name: string) => Mesh | undefined;
-}
-
-export function parkingDeck(g: KitParts4) {
+export function parkingDeck(g: Kit) {
   const level = 3.21;
   const deck = (f: Frontage, y: number, top: number) => {
     const n = Math.max(1, Math.round(f.length / 8.1));

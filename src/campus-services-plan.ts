@@ -38,10 +38,7 @@ export const serviceNames: Record<string, string> = {
   COM: "Commissary · Special Constable Service",
 };
 
-export function servicePath(
-  type: string,
-  path: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-) {
+export function servicePath(type: string, path: number[][]) {
   if (type !== "service") return false;
   const [x, z] = path[0]!;
   return (x === 205.57 && z === -255.91) || (x === 200.57 && z === -256.19);

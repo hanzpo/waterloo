@@ -47,7 +47,7 @@ const tiles = new Set([
 ]);
 const joins = new Map<string, number | number[]>();
 const id = (kind: number, p: number[], q: number[] | undefined) =>
-  kind + "/" + [...p, ...(q as any)].map((v) => Math.round(v * 10)).join("/");
+  kind + "/" + [...p, ...q!].map((v) => Math.round(v * 10)).join("/");
 for (const [kind, ...road] of runs) {
   for (let i = 1; i < road.length - 1; i++) {
     const a = road[i - 1]!,
@@ -67,9 +67,9 @@ export function westRoadOutline(
   if ((kind < 2 || kind > 4) && !(kind === 7 && key === "5_8")) return;
   if (!tiles.has(key) || line.length < 2) return;
   const head = joins.get(id(kind, line[0], line[1]));
-  const tail = joins.get(id(kind, line.at(-1)!, line.at(-2)));
+  const tail = joins.get(id(kind, line.at(-1)!, line.at(-2)!));
   if (!head && !tail) return;
-  const path = [head, ...line, tail].filter(Boolean);
+  const path = [head, ...line, tail].filter(Boolean) as number[][];
   const i = head ? 1 : 0;
   const edge = (d: number) => offsetLine(path, d).slice(i, i + line.length);
   return [...edge(half), ...edge(-half).reverse()];

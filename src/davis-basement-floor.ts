@@ -111,7 +111,7 @@ export function beneathLibrary(x: number, z: number) {
   return x >= 195.075 && x <= 237.405 && z >= -118.92 && z <= -77.22;
 }
 
-export function lowerSurface(x: number, z: number, y: any) {
+export function lowerSurface(x: number, z: number, y: number) {
   if (y > 0.218 || !beneathLibrary(x, z)) return;
   if (z >= -98.164 && z <= -96.796) {
     for (const stair of lowerFlights) {

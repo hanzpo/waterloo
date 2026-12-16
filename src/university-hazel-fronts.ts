@@ -100,7 +100,7 @@ function shell(
   m: FrontageMesh,
   plan: number[][],
   top: number,
-  paint: (f: any, i: any, w: any) => void,
+  paint: (f: Frontage, i: number, w: number) => void,
 ) {
   for (let i = 0; i < plan.length; i++) {
     const f = m.face(plan[i], plan[(i + 1) % plan.length]);
@@ -111,18 +111,7 @@ function shell(
 
 function box(
   m: FrontageMesh,
-  plan:
-    | number[][]
-    | [
-        [number, number],
-        [number, number],
-        [number, number],
-        [number, number],
-        [number, number],
-        [number, number],
-        [number, number],
-        [number, number],
-      ],
+  plan: number[][],
   y: number,
   top: number,
   skin: string,

@@ -78,9 +78,9 @@ societyStations.push({
   z: edge.z,
   points: [
     [...iconStations.at(-1)!.points.at(-1)!],
-    ...(edge.points.filter(([x]) => x > iconEast(edge.z) && x < 832) as any),
-    ...([766, 786, 797, 810].map((x) => [x, wcriGrade(x, edge.z)]) as any),
-    [832 as any, 0 as any],
+    ...edge.points.filter(([x]) => x > iconEast(edge.z) && x < 832),
+    ...[766, 786, 797, 810].map((x) => [x, wcriGrade(x, edge.z)!]),
+    [832, 0],
   ],
 });
 export function societyGrade(x: number, z: number) {

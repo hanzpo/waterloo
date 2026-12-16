@@ -1,9 +1,11 @@
+import type { Deck } from "./icon-amenities.ts";
+import type { Fitting } from "./icon-interior.ts";
 import { PI, textures as t } from "./build.ts";
 import { finish, graphite, nickel, quarter } from "./icon-interior.ts";
 import { chair, television } from "./icon-furniture.ts";
 import { print } from "./icon-amenity-finishes.ts";
 
-function billiards(f: any) {
+function billiards(f: Fitting) {
   f.block(0, 0, 1.58, 2.852);
   f.contact(0, 0, 2.532, 3.579);
   const { oak, fabric } = finish();
@@ -44,7 +46,7 @@ function billiards(f: any) {
   f.tube([-0.277, 0.792, -0.517], [-0.514, 0.792, 0.832], 0.023, 0xaf844c);
 }
 
-function pingPong(f: any) {
+function pingPong(f: Fitting) {
   f.block(0, 0, 2.742, 1.526);
   f.contact(0, 0, 3.5, 2.51);
   f.box(0, 0.734, 0, 2.742, 0.052, 1.526, 0x293943, t.painted);
@@ -90,7 +92,7 @@ function pingPong(f: any) {
   f.oval(1.064, 0.782, 0.382, 0.042, 0.042, 0.042, 0xf8ebcf);
 }
 
-function foosball(f: any) {
+function foosball(f: Fitting) {
   f.block(0, 0, 1.449, 1.214);
   f.contact(0, 0, 2.326, 1.606);
   f.box(0, 0.707, 0, 1.35, 0.118, 0.737, 0x365c73);
@@ -137,7 +139,7 @@ function foosball(f: any) {
   }
 }
 
-function vending(f: any) {
+function vending(f: Fitting) {
   f.block(0, 0.458, 1.036, 0.916, true);
   f.box(0, 1.01, 0.446, 1.024, 2.02, 0.892, 0xf1f0ec, t.painted);
   f.box(0, 0.034, 0.899, 0.963, 0.068, 0.014, 0x608946, t.painted);
@@ -187,7 +189,7 @@ function vending(f: any) {
   f.box(-0.118, 0.217, 0.91, 0.674, 0.162, 0.036, 0x707672, t.zinc);
 }
 
-export function games(b: any) {
+export function games(b: Deck) {
   const { oak } = finish();
   billiards(b.frame(9.62, 0.257, quarter));
   pingPong(b.frame(10.192, -5.11));

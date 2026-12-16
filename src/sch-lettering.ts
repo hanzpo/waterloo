@@ -1,3 +1,4 @@
+import type { Material } from "three";
 import type { Build } from "./build.ts";
 
 import {
@@ -193,7 +194,7 @@ function coffeeBar(b: Build) {
         script(g, w, h, coffee.name, "#ff252a");
       },
       640,
-    ).material as any
+    ).material as Material
   ).side = FrontSide;
   b.panel(
     194.363,
@@ -343,7 +344,7 @@ function jersey(
     },
     cap ? 96 : 240,
   );
-  (map.material as any).side = FrontSide;
+  (map.material as Material).side = FrontSide;
   map.geometry.dispose();
   map.geometry = new PlaneGeometry(width, height, 10, 4);
   const p = map.geometry.attributes.position;
@@ -508,7 +509,7 @@ function shopFront(b: Build) {
     b.sign(201.976, 3.566, z, 2.187, 0.302, west, title, "#19181b", "#fff9e7");
   (
     b.panel(188.696, 2.53, 311.183, 2.923, 1.681, west, storeWindow, 544)
-      .material as any
+      .material as Material
   ).side = FrontSide;
   for (const [z, word] of [
     [316.656, "ENTRANCE"],
@@ -627,7 +628,7 @@ function velocity(b: Build) {
         note(550, 263, "What did we miss?", pencil, 0.05);
       },
       672,
-    ).material as any
+    ).material as Material
   ).side = FrontSide;
 }
 
@@ -802,7 +803,7 @@ export function schLettering(b: Build) {
   coffeeBar(b);
   (
     b.panel(184.021, 6.325, 292.668, 4.852, 2.721, Math.PI, storeWindow, 896)
-      .material as any
+      .material as Material
   ).side = FrontSide;
   b.sign(
     184.027,
@@ -925,25 +926,40 @@ export function schLettering(b: Build) {
   );
 }
 
+type Print = [
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  angle: number,
+  title: string,
+  detail?: string,
+];
+
 // Each group of prints shares a texture and a draw, including the pairs
 // facing in opposite directions. Front faces only, so text cannot mirror
 // through a transom. Trim the outside texel to avoid bleeding at distance.
 function sheet(
   b: Build,
-  rows:
-    | [number, number, number, number, number, number, string, string?][]
-    | (string | number)[][],
+  rows: Print[],
   cols: number,
   pixelWidth: number,
   pixelHeight: number,
-  draw: (g: any, w: any, h: any, value3: any, i: any) => void,
+  draw: (
+    g: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    row: Print,
+    i: number,
+  ) => void,
 ) {
   const [x, y, z] = rows[0];
   const n = Math.ceil(rows.length / cols);
   const print = b.panel(
-    x as number,
-    y as number,
-    z as number,
+    x,
+    y,
+    z,
     (cols * pixelWidth) / 192,
     (n * pixelHeight) / 192,
     0,
@@ -975,11 +991,11 @@ function sheet(
       [1, 1],
       [0, 1],
     ]) {
-      const d = (w as number) * (u - 0.5);
+      const d = w * (u - 0.5);
       points.push(
-        (X as number) - (x as number) + d * Math.cos(a as any),
-        (Y as number) - (y as number) + (h as number) * (v - 0.5),
-        (Z as number) - (z as number) - d * Math.sin(a as any),
+        X - x + d * Math.cos(a),
+        Y - y + h * (v - 0.5),
+        Z - z - d * Math.sin(a),
       );
       uv.push((c + 0.004 + u * 0.992) / cols, 1 - (r + 0.992 - v * 0.984) / n);
     }
@@ -991,23 +1007,14 @@ function sheet(
   geometry.setAttribute("uv", new Float32BufferAttribute(uv, 2));
   geometry.setIndex(faces);
   print.geometry = geometry;
-  (print.material as any).side = FrontSide;
+  (print.material as Material).side = FrontSide;
   print.userData.range = 37;
 }
 
 function marketplace(b: Build) {
   const north = Math.PI,
     { menu } = outlets.SCH[2];
-  const vendors: [
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    string,
-    string,
-  ][] = [
+  const vendors: Print[] = [
     [175.083, 7.047, 310.396, 2.184, 0.605, 0, "Pizza Pizza", "#dc5816"],
     [177.901, 7.047, 310.396, 2.74, 0.605, 0, "Shawarma Hub", "#8c2820"],
     [180.369, 7.047, 319.178, 2.281, 0.605, north, "The Pasta Lab", "#384f45"],
@@ -1022,54 +1029,33 @@ function marketplace(b: Build) {
       "#20536d",
     ],
   ];
-  sheet(
-    b,
-    vendors,
-    2,
-    444,
-    116,
-    (
-      g: CanvasRenderingContext2D,
-      w: number,
-      h: number,
-      [, , , , , , name, accent]: [any, any, any, any, any, any, string, any],
-      i: number,
-    ) => {
-      const item = menu[i];
-      g.fillStyle = "#232327";
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = accent;
-      g.fillRect(0, 0, w, h * 0.567);
-      text(
-        g,
-        name,
-        w * 0.5,
-        h * 0.299,
-        h * 0.456,
-        w * [0.593, 0.698, 0.73, 0.812][i],
-        "#fff8e2",
-        i < 2 ? "Arial" : "Georgia",
-      );
-      text(
-        g,
-        item.title,
-        w * 0.323,
-        h * 0.786,
-        h * 0.237,
-        w * 0.486,
-        "#f9f1dc",
-      );
-      text(
-        g,
-        "$" + item.cost.toFixed(2),
-        w * 0.829,
-        h * 0.79,
-        h * 0.265,
-        w * 0.238,
-        "#fadc94",
-      );
-    },
-  );
+  sheet(b, vendors, 2, 444, 116, (g, w, h, [, , , , , , name, accent], i) => {
+    const item = menu[i];
+    g.fillStyle = "#232327";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = accent!;
+    g.fillRect(0, 0, w, h * 0.567);
+    text(
+      g,
+      name,
+      w * 0.5,
+      h * 0.299,
+      h * 0.456,
+      w * [0.593, 0.698, 0.73, 0.812][i],
+      "#fff8e2",
+      i < 2 ? "Arial" : "Georgia",
+    );
+    text(g, item.title, w * 0.323, h * 0.786, h * 0.237, w * 0.486, "#f9f1dc");
+    text(
+      g,
+      "$" + item.cost.toFixed(2),
+      w * 0.829,
+      h * 0.79,
+      h * 0.265,
+      w * 0.238,
+      "#fadc94",
+    );
+  });
   sheet(
     b,
     [
@@ -1109,13 +1095,7 @@ function marketplace(b: Build) {
     1,
     384,
     127,
-    (
-      g: CanvasRenderingContext2D,
-      w: number,
-      h: number,
-      [, , , , , , title, sub]: [any, any, any, any, any, any, string, string],
-      i: number,
-    ) => {
+    (g, w, h, [, , , , , , title, sub], i) => {
       const dark = i === 1 || i >= 3,
         ink = dark ? "#faf5e5" : "#502c18";
       g.fillStyle = dark ? "#222326" : "#f9f0d8";
@@ -1156,7 +1136,7 @@ function marketplace(b: Build) {
         );
         text(
           g,
-          sub,
+          sub!,
           w * 0.501,
           h * 0.732,
           h * (i === 1 ? 0.159 : 0.294),

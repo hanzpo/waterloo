@@ -65,7 +65,7 @@ export const lanes = cabinets.slice(0, -1).flatMap((v, i) => {
 });
 export const firePairs = [-31.915, -28.346];
 
-export function pacLevel(x: number, z: number, y: any) {
+export function pacLevel(x: number, z: number, y: number) {
   if (x < -155 || x > -9 || z < -277 || z > -129 || y < -4) return;
   const pool = poolHeight(x, z, y);
   if (pool !== undefined) return pool;

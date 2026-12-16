@@ -107,7 +107,7 @@ function patio(mesh: FrontageMesh, path: GroundSheet) {
 
 function surface(
   mesh: FrontageMesh,
-  point: (a: number, z: number) => any,
+  point: (a: number, z: number) => Point,
   x: number,
   z: number,
   y: number,
@@ -116,7 +116,12 @@ function surface(
   trim: number | string,
 ) {
   const ring = [point(-x, z), point(x, z), point(x, -z), point(-x, -z)];
-  mesh.quad(...(ring as [any, any, any, any]), y, y, top);
+  mesh.quad(
+    ...(ring as [number[], [number, number], [number, number], number[]]),
+    y,
+    y,
+    top,
+  );
   for (let i = 0; i < 4; i++)
     mesh.wall(ring[i], ring[(i + 1) % 4], y - h, y, trim);
 }

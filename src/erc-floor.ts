@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { onPlan } from "./plan.ts";
 import { flight, stairEdges } from "./levels.ts";
@@ -18,14 +17,7 @@ export const ercLevels = outline.map(([floor]) => floor);
 const near = (x: number, z: number) =>
   x >= 79.3 && x <= 124.1 && z >= -294.1 && z <= -257.45;
 const stairs = climbs.map((args) =>
-  (flight as any)(
-    ...(args as [
-      number | number[],
-      number | number[],
-      number | number[],
-      number | number[],
-    ] as any),
-  ),
+  flight(...(args as [number[], number[], number, number])),
 );
 const seats = roomSeats("ERC", rooms, aisleSeats);
 export const ercDoors = entries.map(([id, x, z, y, angle, width, use]) => {
@@ -56,13 +48,12 @@ export const ercDoors = entries.map(([id, x, z, y, angle, width, use]) => {
     plateOffset: 0.097,
   };
 });
-export function ercLevel(x: number, z: number, h: number | Matrix4 = 0) {
+export function ercLevel(x: number, z: number, h: number = 0) {
   if (!near(x, z)) return;
-  const level = stairHeight(stairs, landings, x, z, h as number, 0.72);
+  const level = stairHeight(stairs, landings, x, z, h, 0.72);
   if (level !== undefined) return level;
   // The one-storey Lot L vestibule ends at the upper return of the lab.
-  const [y, perimeter] =
-    outline[(h as number) > 7.22 ? 2 : (h as number) > 2.46 ? 1 : 0];
+  const [y, perimeter] = outline[h > 7.22 ? 2 : h > 2.46 ? 1 : 0];
   if (onPlan(x, z, perimeter)) return y;
 }
 const names: Record<string, string> = {

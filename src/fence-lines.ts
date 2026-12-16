@@ -22,7 +22,7 @@ export const icon = [[618.6, 679.8, 682.2, 752.05].map(iconLine)];
 const pitch = 2.44;
 export const mendTime = 600;
 
-export function bays(line: number[][] | [number, number][], step = pitch) {
+export function bays(line: number[][], step = pitch) {
   const out: number[][][] = [];
   for (let j = 1; j < line.length; j++) {
     const [a, b] = [line[j - 1], line[j]];
@@ -43,7 +43,8 @@ export function bays(line: number[][] | [number, number][], step = pitch) {
   return out;
 }
 
-let lines: Map<any, any>;
+type Bay = [a: number[], c: number[], kind: string];
+let lines: Map<string, Bay>;
 // Every bay a player can open, by id, as [a, c, kind] for the server.
 export function fenceLines() {
   if (lines) return lines;
@@ -58,22 +59,15 @@ export function fenceLines() {
 }
 
 export function bayDistance(
-  [a, c]: number[][],
-  x: number | string | undefined,
-  z: number | string | undefined,
+  [a, c]: readonly [number[], number[], string?],
+  x: number,
+  z: number,
 ) {
   const dx = c[0] - a[0],
     dz = c[1] - a[1];
   const f = Math.max(
     0,
-    Math.min(
-      1,
-      (((x! as number) - a[0]) * dx + ((z! as number) - a[1]) * dz) /
-        (dx * dx + dz * dz),
-    ),
+    Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)),
   );
-  return Math.hypot(
-    (x! as number) - a[0] - dx * f,
-    (z! as number) - a[1] - dz * f,
-  );
+  return Math.hypot(x - a[0] - dx * f, z - a[1] - dz * f);
 }

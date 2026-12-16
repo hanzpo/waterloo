@@ -1,11 +1,11 @@
-import type { Scene, WebGLRenderer } from "three";
+import type { Object3D, Scene, WebGLRenderer } from "three";
 // The campus root has thousands of children and most are hidden. One pass
 // before the draw lists the visible ones, and the renderer's own walks for
 // the camera and the shadows then read only that list.
 let drawing = false;
-const swapped: any[] = [];
+const swapped: (Object3D | Object3D[])[] = [];
 
-export function showOnly(root: any) {
+export function showOnly(root: Object3D) {
   const { children } = root;
   if (!drawing) return children;
   const shown = (root._shown ??= []);
@@ -28,7 +28,7 @@ export function listShown(renderer: WebGLRenderer, scene: Scene) {
     } finally {
       drawing = false;
       for (let i = 0; i < swapped.length; i += 2)
-        swapped[i].children = swapped[i + 1];
+        (swapped[i] as Object3D).children = swapped[i + 1] as Object3D[];
       swapped.length = 0;
     }
   };

@@ -1,3 +1,4 @@
+import type { AisleSeat } from "./types.ts";
 // Campus plan coordinates for the bookable rooms above the journals.
 import { levels } from "./library-floor.ts";
 
@@ -10,8 +11,19 @@ const rooms: [string, number, number, number, number, number, number][] = [
   ["10B", 10, 63.481, 185.625, 2.478, 3, 61.859],
 ];
 
+export interface Chair {
+  id: string;
+  number: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  form: string;
+  colour: number;
+  approach: number[] | undefined;
+}
 export const roomTables = rooms.map(([name, n, x, z, width, count, aisle]) => {
-  const chairs: any[] = [];
+  const chairs: Chair[] = [];
   for (const side of [-1, 1])
     for (let i = 0; i < count; i++)
       chairs.push({
@@ -23,16 +35,16 @@ export const roomTables = rooms.map(([name, n, x, z, width, count, aisle]) => {
         angle: side > 0 ? Math.PI : 0,
         form: "sled",
         colour: n === 6 ? 0x456371 : 0x4b3257,
-        approach: i === 0 ? [aisle, z + side * 0.486, levels[n]] : undefined,
+        approach: i === 0 ? [aisle, z + side * 0.486, levels[n]!] : undefined,
       });
   return { n, x, z, width, chairs };
 });
 
 const roomSeats = roomTables.flatMap(({ chairs }) => chairs);
-const aisleSeats = roomSeats.filter((s) => s.approach);
+const aisleSeats = roomSeats.filter((s) => s.approach) as AisleSeat[];
 export function studySeatNear(x: number, z: number, y: number) {
   if (x < 56 || x > 66 || z < 181 || z > 188 || y < levels[6]! - 0.4) return;
-  let best: any,
+  let best: AisleSeat | undefined,
     nearest = 0.49 ** 2;
   for (const seat of aisleSeats) {
     const [a, b, floor] = seat.approach;

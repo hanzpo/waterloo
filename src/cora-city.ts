@@ -1,4 +1,3 @@
-import type { Point } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const coraRows = [
@@ -18,8 +17,8 @@ export function coraLot(x: number, z: number) {
 }
 
 export function coraParking(colors: number[]) {
-  const groups = [0, 1].map((type) => ({ type, poses: [] as any[] }));
-  function add([x, z]: number[] | Point, angle: number, n: number) {
+  const groups = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
+  function add([x, z]: number[], angle: number, n: number) {
     groups[n % 2].poses.push([
       Math.fround(x),
       Math.fround(z),

@@ -1,3 +1,5 @@
+import type { Flight } from "./levels.ts";
+import type { eastDoor } from "./ech-floor.ts";
 import type { Build } from "./build.ts";
 
 import { textures as t } from "./build.ts";
@@ -7,8 +9,8 @@ const alloy = 0xb4bbbd,
   stone = 0x737477;
 export function rail(
   b: Build,
-  a: any,
-  c: any,
+  a: number[] | typeof eastDoor,
+  c: number[],
   y: number,
   end = y,
   joined = false,
@@ -48,7 +50,7 @@ export function rail(
   ])
     b.tube([a[0], y + h, a[1]], [c[0], end + h, c[1]], d, alloy);
 }
-export function staircase(b: Build, f: any, overhang = 0) {
+export function staircase(b: Build, f: Flight, overhang = 0) {
   const { steps, landing, start, angle, width, at, surface, run } = f;
   // On retained runs the stair projects just beyond the concrete cheek.
   const tread = width + 2 * overhang;

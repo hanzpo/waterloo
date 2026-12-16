@@ -1,4 +1,4 @@
-import type { WebGLProgramParametersWithUniforms } from "three";
+import type { Material, WebGLProgramParametersWithUniforms } from "three";
 import type { Build } from "./build.ts";
 import { collegeGrade } from "./college-grade.ts";
 import { PI, textures as t } from "./build.ts";
@@ -63,7 +63,7 @@ function text(
 
 function banner(
   b: Build,
-  at: (r: any, v?: number) => any,
+  at: (r: number, v?: number) => [number, number],
   angle: number,
   side: number,
   blue: boolean,
@@ -115,7 +115,7 @@ function banner(
   );
   // Both sides carry the same printing. Reverse the back's UV rather
   // than placing another sheet in exactly the same plane.
-  (flag.material as any).onBeforeCompile = (
+  (flag.material as Material).onBeforeCompile = (
     shader: WebGLProgramParametersWithUniforms,
   ) => {
     shader.fragmentShader = shader.fragmentShader.replace(

@@ -176,6 +176,6 @@ const trees = [
 export function boardwalkPlazaPlanting(spots: number[][], limit: number) {
   for (const [u, v, size] of trees) {
     if (spots.length >= limit) return;
-    spots.push([...atBoardwalk(u, v), size, false] as any);
+    spots.push([...atBoardwalk(u, v), size, false] as number[]);
   }
 }

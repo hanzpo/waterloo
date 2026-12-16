@@ -25,7 +25,18 @@ export const nhChairs: {
     angle: number;
     width: number;
   }[] = [];
-const nhSeats: any[] = [];
+interface NhSeat {
+  approach: number[];
+  room: number;
+  x: number;
+  z: number;
+  id: string;
+  y: number;
+  floor: number;
+  angle: number;
+  style: string;
+}
+const nhSeats: NhSeat[] = [];
 function row(
   room: number,
   u: number,
@@ -104,7 +115,7 @@ for (const v of [5.728, 7.849, 9.97, 12.091])
 for (const v of [15.207, 17.598]) row(1403, -6.411, v, N, 4, 1.15, "exam");
 export function needlesSeatNear(x: number, z: number, y: number) {
   if (x < -47.1 || x > -5.77 || z < 68.622 || z > 109.4) return;
-  let target: any,
+  let target: NhSeat | undefined,
     nearest = 0.593 ** 2;
   for (const chair of nhSeats) {
     const [u, v, h] = chair.approach;

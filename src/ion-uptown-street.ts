@@ -1,7 +1,7 @@
 // Parallel parking is on the west curb. Leave the southbound bus stop
 // beside the square and the northbound turn lane at Erb unobstructed.
 export function kingBays() {
-  const bays = [[] as any[], [] as any[]];
+  const bays = [[] as number[][], []];
   const a = (14 * Math.PI) / 180;
   const c = Math.cos(a),
     s = Math.sin(a);

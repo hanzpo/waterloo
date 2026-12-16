@@ -1,4 +1,3 @@
-import type { Car } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { outlets } from "./directory.ts";
@@ -47,13 +46,12 @@ export function hagey(b: Build) {
   ];
   for (const y of hageyLevels) {
     for (const [u, v, group] of [
-      [-5, 390, (d: any) => d.x < 15],
-      [53, 348, (d: Car) => d.x >= 15 && d.z < 368],
-      [29, 392, (d: Car) => d.x >= 15 && d.z >= 368],
-    ]) {
-      const level = plates.filter((d) => d.y === y && (group as any)(d));
-      if (level.length)
-        roomPlates(b, u as number, y, v as number, level, 0.421, 0.126);
+      [-5, 390, (d) => d.x < 15],
+      [53, 348, (d) => d.x >= 15 && d.z < 368],
+      [29, 392, (d) => d.x >= 15 && d.z >= 368],
+    ] as [number, number, (d: { x: number; z: number }) => boolean][]) {
+      const level = plates.filter((d) => d.y === y && group(d));
+      if (level.length) roomPlates(b, u, y, v, level, 0.421, 0.126);
     }
   }
 }

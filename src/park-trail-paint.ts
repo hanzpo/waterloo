@@ -107,7 +107,7 @@ export function trailMarkings(
     const point = ([u, v]: number[]): [number, number, number] => {
       const a = x + (c * u * width + s * v * length) * 0.5;
       const d = z + (c * v * length - s * u * width) * 0.5;
-      return [a, parkGrade(a, d) - 0.009, d];
+      return [a, parkGrade(a, d)! - 0.009, d];
     };
     const r = tile === stop ? 0.39 : 0.48;
     for (let j = 0; j < count; j++) {

@@ -1,3 +1,5 @@
+import type { RunRoom } from "./mc-room.ts";
+import type { Walls } from "./motion.ts";
 import type { Frame } from "./plan.ts";
 import type { steppedFourth } from "./mc-four-floor.ts";
 import type { World } from "./world.ts";
@@ -31,7 +33,7 @@ const plate = (
   [a, s],
 ];
 let rubber: MeshStandardMaterial;
-function tiers(b: Build, r: any) {
+function tiers(b: Build, r: RunRoom) {
   if (!r.breaks) return;
   if (!rubber) {
     rubber = t.broadloom.clone();
@@ -41,9 +43,9 @@ function tiers(b: Build, r: any) {
   let base = 0;
   for (const [i, z] of r.breaks.entries()) {
     const next = r.breaks[i + 1] ?? r.depth;
-    const top = base + r.rise;
-    b.box(0, base + r.rise / 2, z + 0.011, r.width, r.rise, 0.022, 0x736e65);
-    let outline = plate(-edge, edge, z, next);
+    const top = base + r.rise!;
+    b.box(0, base + r.rise! / 2, z + 0.011, r.width, r.rise!, 0.022, 0x736e65);
+    let outline: number[][] = plate(-edge, edge, z, next);
     if (i === r.breaks.length - 1) {
       // Both back doors are set into the last tier. The three-step
       // return belongs to 4129 and stays clear between them.
@@ -55,7 +57,7 @@ function tiers(b: Build, r: any) {
           [-4.294, next],
           [-4.294, 14.893],
           [-edge, 14.893],
-        ] as any;
+        ];
       if (r.number === "4061")
         outline = [
           [-edge, z],
@@ -64,7 +66,7 @@ function tiers(b: Build, r: any) {
           [4.294, 14.889],
           [4.294, next],
           [-edge, next],
-        ] as any;
+        ];
       if (r.number === "4021")
         outline = [
           [-edge, z],
@@ -73,7 +75,7 @@ function tiers(b: Build, r: any) {
           [4.11, 16.741],
           [4.11, next],
           [-edge, next],
-        ] as any;
+        ];
     }
     b.floor(outline, top, rubber);
     for (const side of [-1, 1]) {
@@ -87,7 +89,7 @@ function tiers(b: Build, r: any) {
     h = r.number === "4061" ? 4.294 : r.number === "4021" ? 4.11 : edge;
   b.box((l + h) / 2, base / 2, r.depth - 0.011, h - l, base, 0.022, 0x928b7f);
 }
-function seating(b: Build, r: any) {
+function seating(b: Build, r: RunRoom) {
   const banks: { l: number; r: number; front: number; back: number }[] = [];
   for (const [z, a, c, n] of r.runs) {
     const level = treadHeight(r, z),
@@ -126,7 +128,7 @@ function seating(b: Build, r: any) {
     );
   for (const s of roomSeats(r)) {
     const floor = s.y - r.y - 0.467;
-    deskChair(b.raised(floor), s.u, s.v, r.loose);
+    deskChair(b.raised(floor), s.u!, s.v!, r.loose);
   }
 }
 function chalkRail(b: Build, at: number, length: number) {
@@ -349,7 +351,7 @@ export function installFourthClasses(world: World | Build) {
     b.walls = floorWalls(
       world.walls.between(r.y - 0.345, r.y + 1.693),
       r.frame,
-    ) as any;
+    ) as Walls;
     tiers(b, r);
     seating(b, r);
     fixtures(b, r);

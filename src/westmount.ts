@@ -1,7 +1,7 @@
 import type { ringPaving } from "./ring-paving.ts";
 import { westmountSections as sections } from "./westmount-survey.ts";
 import { interpolate } from "./ring-paving.ts";
-import { strip } from "./street-joins.ts";
+import { strip, type Strip } from "./street-joins.ts";
 
 // Positive offsets point to campus. Both carriageways share one set of
 // transverse sections. The surveyed islands can taper down to a nose
@@ -14,7 +14,7 @@ function tangent([, , , a]: number[], scale = 1): [number, number] {
 }
 
 function lane(
-  ribbons: any,
+  ribbons: Strip[],
   a: number[],
   b: number[],
   low: number,
@@ -58,8 +58,8 @@ const villageWalk = [
 ];
 
 export function westmountRoads(
-  ribbons: any,
-  road: (ribbons: any, p: any, t: any) => void,
+  ribbons: Strip[],
+  road: (ribbons: Strip[], p: number[][], t: string) => void,
 ) {
   for (let i = 1; i < sections.length; i++) {
     const a = sections[i - 1],
@@ -190,6 +190,6 @@ export function westmountPaint(finish: ReturnType<typeof ringPaving>) {
     [[-369.29, 471.13], [-366.56, 477.28], 0.132],
     [[-343.87, 460.43], [-341.68, 464.14], 0.132],
     [[-341.54, 459.16], [-339.36, 463.03], 0.132],
-  ])
-    line(a, b, w as number);
+  ] as [number[], number[], number][])
+    line(a, b, w);
 }

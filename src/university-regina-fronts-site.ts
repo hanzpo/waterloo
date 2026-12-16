@@ -1,4 +1,4 @@
-import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh, Skin } from "./king-student-mesh.ts";
 import type { Point } from "./types.ts";
 export function universityReginaLot(x: number, z: number) {
   if (x < 1687 || x > 2025 || z < 75 || z > 245) return false;
@@ -25,7 +25,7 @@ export function block(
 
 export function shell(
   m: FrontageMesh,
-  ring: number[][] | Point[],
+  ring: number[][],
   height: number,
   wall:
     | [string | null, string, string, string, string?, string?, string?]
@@ -33,7 +33,7 @@ export function shell(
     | number
     | null,
   y = -0.024,
-  top: any = "roof",
+  top: Skin | false = "roof",
 ) {
   const faces: Frontage[] = [];
   for (let i = 0; i < ring.length; i++) {

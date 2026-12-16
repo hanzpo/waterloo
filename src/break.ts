@@ -1,8 +1,8 @@
 import type {
+  Group,
   MeshStandardMaterial,
   WebGLProgramParametersWithUniforms,
 } from "three";
-import type { SceneMesh } from "./types.ts";
 import {
   DataTexture,
   LinearFilter,
@@ -130,7 +130,7 @@ export function breakDetail(
     x,
     z,
     radius: 68,
-    install(scene: SceneMesh) {
+    install(scene: Group) {
       scene.name = "MC · Break";
       scene.position.set(x, y, z);
       const fibres = fibreMap();

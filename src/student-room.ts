@@ -1,6 +1,5 @@
 import type { BufferGeometry } from "three";
 import type { Build } from "./build.ts";
-import type { Point } from "./types.ts";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { PI, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
@@ -16,7 +15,7 @@ const cushion = new RoundedBoxGeometry(1, 1, 1, 2, 0.145);
 // Both ends of a partition are read in the floor plan's own axes.
 export function partition(
   b: Build,
-  a: number[] | Point,
+  a: number[],
   d: number[],
   h = 3.32,
   finish = chalk,

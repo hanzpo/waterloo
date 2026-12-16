@@ -39,14 +39,27 @@ export function keepOnDeck(p: { x: number; z: number }, x: number, z: number) {
   [p.x, p.z] = point(u, Math.sign(v) * 1.95);
 }
 
-function serviceAt(trip: any) {
+// The parts of a train run that matter to people on the platform.
+export interface Trip {
+  direction: number;
+  stop: string | null;
+  seconds: number;
+  cycle: number;
+  accepting: boolean;
+  warning?: boolean;
+  open?: number;
+  until(stop: string): number;
+}
+
+function serviceAt(trip: Trip): { arriving: number; dwell: number | null } {
   if (trip.stop === "uw")
     return { arriving: 0, dwell: campusDwell - trip.seconds };
   return { arriving: trip.until("uw"), dwell: null };
 }
 
-export function nextService(trips: any[], direction: number) {
-  let best: { arriving: any; dwell: null; trip: any } | null = null,
+export function nextService(trips: Trip[], direction: number) {
+  let best: { arriving: number; dwell: number | null; trip: Trip } | null =
+      null,
     when = Infinity;
   for (const trip of trips) {
     if (trip.direction !== direction) continue;

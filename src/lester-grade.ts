@@ -1,3 +1,4 @@
+import type { Transect } from "./types.ts";
 // CanElevation class 2 sections in centimetres. The street climbs 5.3 m
 // from Columbia, crests beside 275 and drops almost 7 m to University.
 // Keep distinct gutter, crown and boulevard heights, even on the crest.
@@ -115,15 +116,12 @@ function sample(points: number[][], x: number) {
 
 // Extend the WCRI / Society terrain rows beyond their old zero-height
 // boundary. Extra columns at the north end keep Columbia's exact section.
-export function lesterHousing(
-  { z, points }: { z?: number; points?: number[][] },
-  towers: boolean,
-) {
-  const base = points!.slice(0, towers ? -5 : -1);
-  const dx = 0.0347 * Math.max(0, z! - lesterNorth);
+export function lesterHousing({ z, points }: Transect, towers: boolean) {
+  const base = points.slice(0, towers ? -5 : -1);
+  const dx = 0.0347 * Math.max(0, z - lesterNorth);
   const xs = [766, ...northX.map((x) => x + dx), 832 + dx, 867 + dx, 975];
-  if (z! < lesterNorth) {
-    const t = Math.max(0, (z! + 445) / (lesterNorth + 445));
+  if (z < lesterNorth) {
+    const t = Math.max(0, (z + 445) / (lesterNorth + 445));
     const returnEdge = [
       ...columbiaLester.slice(-3),
       [832, 6.92],
@@ -134,14 +132,14 @@ export function lesterHousing(
       z,
       points: base.concat(
         xs.map((x) => {
-          const y = x >= 832 ? 0 : sample(points!, x);
+          const y = x >= 832 ? 0 : sample(points, x);
           return [x, x < 808 ? y : y + t * (sample(returnEdge, x) - y)];
         }),
       ),
     };
   }
-  if (z! >= -38.062) {
-    const edge = profile(Math.max(z!, -35.766));
+  if (z >= -38.062) {
+    const edge = profile(Math.max(z, -35.766));
     // Retain Phillip Square's entire building court through x787.
     edge[3] = base.at(-1)!;
     // Match the columns on either side of the WCRI survey seam. Joining
@@ -169,11 +167,11 @@ export function lesterHousing(
     return { z, points: base.concat(extra.map((x) => [x, sample(edge, x)])) };
   }
   let i = 1;
-  while (north[i][0] < z!) i++;
+  while (north[i][0] < z) i++;
   const n = north[i - 1],
     s = north[i];
   const [, rear, west, wg, wl, c, el, eg, east, yard, outer] = n.map(
-    (h, k) => h + ((s[k] - h) * (z! - n[0])) / (s[0] - n[0]),
+    (h, k) => h + ((s[k] - h) * (z - n[0])) / (s[0] - n[0]),
   );
   const ys = [rear, west, wg, wl, c, el, eg, east, yard, outer, 0];
   const breakline = [
@@ -200,8 +198,8 @@ export function lesterLot(z: number, west: number[], xs: number[]) {
 }
 
 export function lesterApproach(
-  row: any,
-  housingGrade: (x: any, z: any) => number | undefined,
+  row: ReturnType<typeof lesterHousing>,
+  housingGrade: (x: number, z: number) => number | undefined,
 ) {
   const { z, points } = row;
   if (z >= 82.316 && z <= 119.37) points.splice(-11, 11, ...profile(z));
@@ -215,27 +213,21 @@ export function lesterApproach(
 // The survey stops east of Lester. Match the two different return banks
 // there before carrying the generated north-south road over the join.
 // Preserve the measured yards and the entire first and last cross section.
-export function sunviewBank(
-  rows: { z: number | undefined; points: number[][] }[],
-) {
+export function sunviewBank(rows: Transect[]) {
   const north = rows.find((row) => row.z === -80.03)!;
   const south = rows.find((row) => row.z === -13.61)!;
   const start = north.points.at(-2)![1],
     end = sample(south.points, 879);
   return rows.map(({ z, points }) => {
-    const lower = z! >= -38.062;
-    const yard = lower ? [846, sample(points, 846)] : points.at(-3);
+    const lower = z >= -38.062;
+    const yard = lower ? [846, sample(points, 846)] : points.at(-3)!;
     const x = lower ? 879 : points.at(-2)![0];
     const y =
-      z! > north.z! && z! < south.z!
-        ? start + (end - start) * ((z! - north.z!) / (south.z! - north.z!))
+      z > north.z && z < south.z
+        ? start + (end - start) * ((z - north.z) / (south.z - north.z))
         : sample(points, x);
-    const axis = 919.3 + (z! - 3.4) * (z! < 3.4 ? 2.9 / 190.5 : 4.2 / 174);
-    const ease = Math.min(
-      1,
-      (z! - rows[0].z!) / 44,
-      (rows.at(-1)!.z! - z!) / 44,
-    );
+    const axis = 919.3 + (z - 3.4) * (z < 3.4 ? 2.9 / 190.5 : 4.2 / 174);
+    const ease = Math.min(1, (z - rows[0].z) / 44, (rows.at(-1)!.z - z) / 44);
     const slope = (y / (975 - x)) * (1 - ease) + 0.014 * ease;
     const centre = (y * (975 - axis)) / (975 - x);
     const shoulder = (d: number): [number, number] => [
@@ -250,7 +242,7 @@ export function sunviewBank(
         [x, y],
         shoulder(-6.35),
         shoulder(6.35),
-        points.at(-1),
+        points.at(-1)!,
       ],
     };
   });

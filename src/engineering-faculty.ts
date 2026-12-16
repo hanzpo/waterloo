@@ -35,7 +35,7 @@ function desk(
     x,
     z,
     chairs,
-  }: { x: number; z: number; chairs: { x: number; z: any; yaw: number }[] },
+  }: { x: number; z: number; chairs: { x: number; z: number; yaw: number }[] },
 ) {
   b.box(x, 0.742, z, 0.507, 0.036, 1.367, 0xd8d5cb);
   b.box(x, 0.718, z, 0.503, 0.014, 1.362, 0xaca797);
@@ -213,7 +213,7 @@ function table(
     len: number;
     width: number;
     turned: boolean;
-    chairs: any;
+    chairs: { x: number; z: number; yaw: number }[];
   },
 ) {
   const large = id === 7411;
@@ -483,7 +483,7 @@ function portrait(b: Build, x: number, i: number) {
         g.translate(31, 34);
         g.rotate(turn);
         const brush = (path: string, tint: string | number) => {
-          g.fillStyle = tint as any;
+          g.fillStyle = tint as string | CanvasGradient | CanvasPattern;
           g.fill(new Path2D(path));
         };
         brush(

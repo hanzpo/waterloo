@@ -135,7 +135,7 @@ const lowerRun = [
   [east, 16.45],
   [east, 15.141],
 ];
-export function workshopY(x: number, z: number, h: any) {
+export function workshopY(x: number, z: number, h: number) {
   if (x < west || x > 289.71 || z < -9.869 || z > 92) return;
   if (x < east) {
     if (z < north || z > south) return;

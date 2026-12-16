@@ -1,3 +1,4 @@
+import type { Material } from "three";
 import type { Build } from "./build.ts";
 import { BufferGeometry, Float32BufferAttribute, FrontSide } from "three";
 
@@ -6,7 +7,7 @@ import { BufferGeometry, Float32BufferAttribute, FrontSide } from "three";
 export function repeatPanel(
   b: Build,
   panels: number[][],
-  paint: (g: any, w: any, h: any) => void,
+  paint: (g: CanvasRenderingContext2D, w: number, h: number) => void,
   pixels = 512,
 ) {
   const [ox, oy, oz, , width, height] = panels[0];
@@ -36,6 +37,6 @@ export function repeatPanel(
   geo.setIndex(index);
   panel.geometry.dispose();
   panel.geometry = geo;
-  (panel.material as any).side = FrontSide;
+  (panel.material as Material).side = FrontSide;
   return panel;
 }

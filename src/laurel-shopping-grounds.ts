@@ -1,3 +1,4 @@
+import type { ShoppingKit } from "./laurel-shopping.ts";
 import type { GroundSheet } from "./types.ts";
 import type { Frontage } from "./king-student-mesh.ts";
 import {
@@ -125,7 +126,7 @@ function entrances(road: GroundSheet, path: GroundSheet) {
 
 function bays(
   f: Frontage,
-  u: any,
+  u: number,
   v: number,
   count: number,
   side: number,
@@ -190,10 +191,15 @@ function carts(f: Frontage, u: number, v: number) {
   f.box(a - 0.09, b + 0.09, 2.1, 2.36, v - 1.22, v + 1.22, green, green, true);
 }
 
-export function shoppingGrounds(m: any, road: GroundSheet, path: GroundSheet) {
+export function shoppingGrounds(
+  m: ShoppingKit,
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   entrances(road, path);
   const f = m.front;
-  for (const row of shoppingRows) (bays as any)(f, ...(row as any));
+  for (const row of shoppingRows)
+    bays(f, ...(row! as [number, number, number, number, number | boolean]));
   for (const z of [8.14, 13.89])
     f.deck(-4.65, 6.41, z, z + 0.17, paint, yellow);
   for (let x = -4.41; x < 6; x += 0.99)

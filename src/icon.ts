@@ -1,5 +1,5 @@
 import type { Build } from "./build.ts";
-import type { Campus, Point } from "./types.ts";
+import type { Campus } from "./types.ts";
 import { installAmenities } from "./icon-amenities.ts";
 import { installLobbies } from "./icon-lobby.ts";
 import { textures as t } from "./build.ts";
@@ -19,8 +19,12 @@ import { shopPanels, tile, word, circle, pen, relief } from "./shop-panel.ts";
 
 function tenants(b: Build) {
   const sign = shopPanels(b, f, iconRegisters, iconFloor);
-  const fascia = (u: number, v: number, w: number, draw: (g: any) => void) =>
-    sign(u, 3.149, v + 0.008, w, 1.082, 0, 700, 100, draw);
+  const fascia = (
+    u: number,
+    v: number,
+    w: number,
+    draw: (g: CanvasRenderingContext2D) => void,
+  ) => sign(u, 3.149, v + 0.008, w, 1.082, 0, 700, 100, draw);
   const red = "#d32a29",
     black = "#191920",
     pale = "#f0eade";
@@ -216,20 +220,7 @@ function tileAt(
   g.fillRect(x, y, w, h);
 }
 function walks(b: Build) {
-  const slab = (
-    p:
-      | [
-          number[],
-          number[] | Point,
-          number[] | Point,
-          number[] | Point,
-          (number[] | Point)?,
-          number[]?,
-        ]
-      | Point[],
-    h = 0.006,
-    m = t.path,
-  ) => drape(b, p, h, m);
+  const slab = (p: number[][], h = 0.006, m = t.path) => drape(b, p, h, m);
   slab([
     [phillipX(-387.87), -387.87],
     [612.477, -387.87],

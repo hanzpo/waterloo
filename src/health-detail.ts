@@ -1,3 +1,6 @@
+import type { eastDoor } from "./ech-floor.ts";
+import type { shortSteps } from "./earth-floor.ts";
+import type { healthDoor } from "./health-levels.ts";
 import { Build, textures as t, PI } from "./build.ts";
 import { Vector3 } from "three";
 import { partitionRun, office } from "./office-doors.ts";
@@ -18,20 +21,9 @@ export const rect = (
 ];
 export function plate(
   b: Build,
-  p: any,
-  y: any,
-  holes:
-    | [[number, number], [number, number], [number, number], [number, number]][]
-    | (
-        | number[][]
-        | [
-            [number, number],
-            [number, number],
-            [number, number],
-            [number, number],
-          ]
-      )[]
-    | number[][][] = [],
+  p: number[][],
+  y: number,
+  holes: number[][][] = [],
   depth = 0.264,
   finish = t.terrazzo,
   lip = 0,
@@ -55,11 +47,16 @@ export function plate(
 // Walls, lintels and their matching camera edges share door schedules.
 // The exterior finish is in Blender. A boundary here supplies only the
 // walking edge around the clear doorways cut in that finish.
-export function partitions(b: Build, doors: any, y: number, top: number) {
+export function partitions(
+  b: Build,
+  doors: ReturnType<typeof healthDoor>[],
+  y: number,
+  top: number,
+) {
   const layer = b.walls.between(y - 0.239, top - 0.013);
   function line(
-    a: any,
-    c: any,
+    a: number[],
+    c: number[],
     type: number | string | null = white,
     width = 0.148,
   ) {
@@ -137,13 +134,8 @@ export function partitions(b: Build, doors: any, y: number, top: number) {
       if (type === null) return;
       if (head) draw(l, r, head);
       else
-        partitionRun(
-          b,
-          at(l),
-          at(r),
-          y,
-          width,
-          (a: number, c: number, lintel: number) => draw(l + a, l + c, lintel),
+        partitionRun(b, at(l), at(r), y, width, (a, c, lintel) =>
+          draw(l + a, l + c, lintel),
         );
     };
     let start = 0;
@@ -159,13 +151,13 @@ export function partitions(b: Build, doors: any, y: number, top: number) {
     n: number,
     s: number,
     ...args: (number | string | null)[]
-  ) => line([x, n], [x, s], ...args);
+  ) => line([x as number, n], [x as number, s], ...args);
   const z = (
     z: number | number[][],
     l: number,
     r: number,
     ...args: (number | string | null)[]
-  ) => line([l, z], [r, z], ...args);
+  ) => line([l, z as number], [r, z as number], ...args);
   return { x, z, line, layer };
 }
 
@@ -214,8 +206,8 @@ export function detail(
 
 export function stepGuard(
   b: Build,
-  a: any,
-  c: any,
+  a: number[],
+  c: typeof eastDoor | number[] | [number, number],
   low: number,
   high: number | number[] = low,
   glass = false,
@@ -260,7 +252,7 @@ export function stepGuard(
   );
   if (!glass) b.tube(p(0, 0.472), p(1, 0.472), 0.036, 0xa7aaa6);
 }
-export function ramp(b: Build, f: any) {
+export function ramp(b: Build, f: (typeof shortSteps)[number]) {
   const { at, surface, run, width, angle } = f;
   const dy = surface(run) - surface(0),
     [x, z] = at(run / 2, 0);

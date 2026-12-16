@@ -45,7 +45,7 @@ const S = 0,
 const plaster = 0xe6e4df,
   stone = 0xbbbbb5;
 const [one, two, three, four] = expFloors;
-function cut(s: any) {
+function cut(s: (typeof expWells)[number]) {
   const a = Math.min(s.back, s.head),
     c = Math.max(s.back, s.head);
   return s.axis ? rect(a, c, s.lo, s.hi) : rect(s.lo, s.hi, a, c);
@@ -648,8 +648,7 @@ function wayfinding(b: Build) {
       d.kind === "passage" &&
       ["24", "28", "32"].includes(code.slice(-2))
     )
-      label =
-        "STAIR  " + ({ 24: "A", 28: "B", 32: "C" } as any)[code.slice(-2)];
+      label = "STAIR  " + { 24: "A", 28: "B", 32: "C" }[code.slice(-2)];
     else if (!d.internal) label = "Health Expansion";
     if (label)
       sign(

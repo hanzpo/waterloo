@@ -2,7 +2,6 @@ import type { Build } from "./build.ts";
 import type { Vector3 } from "three";
 import type { Player } from "./motion.ts";
 
-import type { Edge } from "./types.ts";
 import type { World } from "./world.ts";
 import {
   CircleGeometry,
@@ -14,15 +13,27 @@ import {
 import { crossingEquipment } from "./track-gates.ts";
 import { research, northfield } from "./ion-north-route.ts";
 
+type Aspect = "red" | "amber" | "green";
+
+// The state of one crossing. The schedule fills it in on each tick.
+export interface Site {
+  passes: number[][];
+  gate: boolean;
+  drop?: number;
+  flash?: number;
+  main?: Aspect;
+  side?: Aspect;
+}
+
 const disc = new CircleGeometry(1, 12);
 const lens = new MeshBasicMaterial();
 const red = new Color(6.25, 0.249, 0.057);
-const lamps: Record<string, Color> = {
+const lamps: Record<Aspect, Color> = {
   red,
   amber: new Color(5.9, 2.62, 0.04),
   green: new Color(0.04, 4.01, 1.02),
 };
-const heights: Record<string, number> = { red: 0.368, amber: 0, green: -0.368 };
+const heights: Record<Aspect, number> = { red: 0.368, amber: 0, green: -0.368 };
 const zinc = 0x868d8f,
   shade = 0x262628,
   ochre = 0xd89b35;
@@ -89,17 +100,14 @@ function island(world: World | Build, posts: number[][]) {
   };
 }
 
-function junction(
-  b: any,
-  approaches: Pick<Edge, "length" | "entries"> | number[][],
-) {
+function junction(b: Build, approaches: number[][]) {
   const lights = bulbs(b, approaches.length * 2);
-  const heads: any[] = [];
-  for (const [i, [, , dx, dz, half, x, z]] of approaches.entries() as any) {
+  const heads: [number, number, number, number, boolean][] = [];
+  for (const [i, [, , dx, dz, half, x, z]] of approaches.entries()) {
     const angle = Math.atan2(-dx, -dz);
     const c = Math.cos(angle),
       s = Math.sin(angle);
-    const point = (r: number, h: number, q = 0) => [
+    const point = (r: number, h: number, q = 0): [number, number, number] => [
       x + c * r + s * q,
       h,
       z - s * r + c * q,
@@ -122,12 +130,12 @@ function junction(
         h: number,
         d: number,
         color: number,
-      ) => b.box(...(point(u, y + v, q) as [any]), w, h, d, color, angle);
+      ) => b.box(...point(u, y + v, q), w, h, d, color, angle);
       box(0, 0, 0.435, 1.26, 0.215, ochre);
       box(0, 0.114, 0.363, 1.173, 0.026, shade);
       for (const offset of [-0.368, 0, 0.368]) {
         b.pole(
-          ...(point(u, y + offset, 0.145) as [any]),
+          ...point(u, y + offset, 0.145),
           0.298,
           0.041,
           0x191a1c,
@@ -137,7 +145,7 @@ function junction(
         box(offset + 0.154, 0.228, 0.314, 0.022, 0.246, shade);
         for (const k of [-1, 1])
           b.box(
-            ...(point(u + 0.146 * k, y + offset + 0.089, 0.199) as [any]),
+            ...point(u + 0.146 * k, y + offset + 0.089, 0.199),
             0.019,
             0.128,
             0.184,
@@ -148,21 +156,21 @@ function junction(
       heads.push([...point(u, y, 0.171), angle, i >= 2]);
     }
   }
-  let previousMain: any, previousSide: any;
-  return ({ main, side }: { main: any; side: number }) => {
+  let previousMain: Aspect | undefined, previousSide: Aspect | undefined;
+  return ({ main, side }: Pick<Site, "main" | "side">) => {
     if (main === previousMain && side === previousSide) return;
     previousMain = main;
     previousSide = side;
     lights.begin();
     for (const [x, y, z, angle, minor] of heads) {
-      const aspect = minor ? side : main;
+      const aspect = (minor ? side : main)!;
       lights.on(x, y + heights[aspect], z, angle, 0.135, lamps[aspect]);
     }
     lights.end();
   };
 }
 
-function gantry(b: any, lights: MeshBasicMaterial[]) {
+function gantry(b: Build, lights: MeshBasicMaterial[]) {
   const point = (s: number, h: number, r = 0): [number, number, number] => {
     const [x, z] = northfield.point(-26.9 - s, -14.95 + r);
     return [x, h, z];
@@ -231,7 +239,7 @@ export function northLamps(
   const level = () => 0;
   const gates = {
     bearinger: crossingEquipment(
-      world,
+      world as Build,
       [680.14, -1465.06, -0.63695, 25, 18, null!, 0.094],
       [
         [-7.02, 5.73, 5.69],
@@ -244,7 +252,7 @@ export function northLamps(
       level,
     ),
     trail: crossingEquipment(
-      world,
+      world as Build,
       [746.9, -1552.4, -0.695, 6, 24, null!, -0.81],
       [
         [-11.59, -2.71, 5.02],
@@ -253,7 +261,7 @@ export function northLamps(
       level,
     ),
     oldAlbert: crossingEquipment(
-      world,
+      world as Build,
       [926.97, -1726.3, -0.87983, 8, 14, null!, 0.88],
       [
         [-6.94, 3.57, 5.45],
@@ -262,7 +270,7 @@ export function northLamps(
       level,
     ),
     northfield: crossingEquipment(
-      world,
+      world as Build,
       [...northfield.point(-38.75), northfield.angle, 23, 28],
       [
         [-12.01, 10.06, 4.09],
@@ -273,24 +281,26 @@ export function northLamps(
       3,
     ),
   };
-  gantry(world, gates.northfield.lights);
+  gantry(world as Build, gates.northfield.lights);
   const researchNorth = island(world, [
     [-3.98, -6.95],
     [-3.98, 6.95],
   ]);
   const researchSouth = island(world, [[83.86, -6.95]]);
   const arms = Object.entries(gates);
-  const roads = ["colby", "king", "mall"].map((name) => [
-    name,
-    junction(world, bars[name as keyof typeof bars]),
-  ]);
-  return (states: any, player: Vector3 | Player | { x: number; z: number }) => {
+  const roads = (["colby", "king", "mall"] as const).map(
+    (name) => [name, junction(world as Build, bars[name])] as const,
+  );
+  return (
+    states: Record<string, Site>,
+    player: Vector3 | Player | { x: number; z: number },
+  ) => {
     for (const [key, gate] of arms) {
       const state = states[key];
-      gate.set(player, state.drop, state.flash);
+      gate.set(player, state.drop!, state.flash!);
     }
-    researchNorth(states.researchNorth.flash);
-    researchSouth(states.researchSouth.flash);
-    for (const [key, update] of roads) (update as any)(states[key as any]);
+    researchNorth(states.researchNorth.flash!);
+    researchSouth(states.researchSouth.flash!);
+    for (const [key, update] of roads) update(states[key]);
   };
 }

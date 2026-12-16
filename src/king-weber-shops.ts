@@ -1,3 +1,4 @@
+import type { WeberMesh } from "./king-weber.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { lots, walks } from "./king-weber-grade.ts";
 import {
@@ -10,9 +11,9 @@ import {
 } from "./king-weber-lots.ts";
 
 export function sleepCountry(
-  main: any,
+  main: WeberMesh,
   detail: FrontageMesh,
-  [a, b, c, d]: [any, any, any, number],
+  [a, b, c, d]: number[][],
 ) {
   const ring = [a, d, c, b];
   shell(main, ring, 4.12, "brick");
@@ -70,7 +71,7 @@ export function sleepCountry(
 }
 
 export function billiards(
-  main: any,
+  main: WeberMesh,
   detail: FrontageMesh,
   [a, b, c, d]: number[][],
 ) {
@@ -146,7 +147,7 @@ export function billiards(
   stalls(detail, [1891.6, -508.05], [1871.35, -508.17], 7, 4.72);
 }
 
-export function curex(main: any, detail: FrontageMesh, ring: any[]) {
+export function curex(main: WeberMesh, detail: FrontageMesh, ring: number[][]) {
   const [a, b, c, d, e, f, g, h, i, j] = ring;
   const k = [1901.02, -530.49];
   const courtyard = [1897.4, -531.67];
@@ -157,12 +158,9 @@ export function curex(main: any, detail: FrontageMesh, ring: any[]) {
   for (const [outline, top, skin] of [
     [low, 4.77, "panels"],
     [high, 6.43, "cladding"],
-  ]) {
-    for (let n = 0; n < (outline as any).length; n++) {
-      const line = main.face(
-        (outline as any)[n],
-        (outline as any)[(n + 1) % (outline as any).length],
-      );
+  ] as [number[][], number, string][]) {
+    for (let n = 0; n < outline.length; n++) {
+      const line = main.face(outline[n], outline[(n + 1) % outline.length]);
       const internal = n >= 2 && n <= 4 && outline === high;
       if (outline === low && n >= 3) continue;
       line.bays(
@@ -183,7 +181,7 @@ export function curex(main: any, detail: FrontageMesh, ring: any[]) {
   for (const [line, signs] of [
     [south, ["cheez", "dessert"]],
     [west, ["dessert", "cheez"]],
-  ]) {
+  ] as [Frontage, string[]][]) {
     for (let n = 0; n < 2; n++) {
       const l = (n * line.length) / 2,
         r = l + line.length / 2;

@@ -1,3 +1,4 @@
+import type { Sheet } from "./city.ts";
 import type { MeshStandardMaterial } from "three";
 import type { Edge } from "./types.ts";
 import { BufferGeometry, Float32BufferAttribute, Mesh } from "three";
@@ -32,9 +33,9 @@ const across = (p: number[], q: number[]) =>
   Math.hypot(q[0] - p[0], q[1] - p[1]);
 
 export function northfieldBridge(
-  road: any,
-  grass: any,
-  path: any,
+  road: Sheet,
+  grass: Sheet,
+  path: Sheet,
   material: MeshStandardMaterial,
   edges: Edge[],
 ) {

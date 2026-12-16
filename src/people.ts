@@ -1,5 +1,8 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { Rig } from "./pose.ts";
+import type { Building, Lane, SceneMesh } from "./types.ts";
+import type { Trip } from "./ion-riders.ts";
 import { clamp } from "./scalar.ts";
-import type { Car, SceneMesh, Building } from "./types.ts";
 
 import type { actorLibrary } from "./actor-library.ts";
 import type { Walls } from "./motion.ts";
@@ -44,7 +47,7 @@ function shadow() {
 }
 export function human(
   scene: T.Scene,
-  gltf: { lime: any; phone?: boolean; scene?: any },
+  gltf: Rig & { lime?: GLTF; phone?: boolean },
   p: Player,
   parked = scooters,
   camera?: T.PerspectiveCamera,
@@ -65,7 +68,7 @@ export function human(
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
   let card: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>,
-    pack: any,
+    pack: ReturnType<typeof jetpack>,
     saw: T.Group;
   const animate = studentPose(gltf, p);
   const update = (dt: number) => {
@@ -94,7 +97,7 @@ export function human(
       card.add(band, strip);
       body.getObjectByName("hand_R")?.add(card);
     }
-    if (card) card.visible = !!paying && tapWeight(tapPhase(p.tap)) > 0.066;
+    if (card) card.visible = !!paying && tapWeight(tapPhase(p.tap!)) > 0.066;
     if (p.jet && !pack) pack = jetpack();
     if (pack) {
       const chest = p.jet && body.getObjectByName("chest");
@@ -133,7 +136,7 @@ export function human(
 // Two tanks on a frame, hung from the chest bone. The bone's rest axes
 // match the body's, so the pack sits behind the shoulder blades.
 function jetpack() {
-  const pack = new T.Group();
+  const pack = new T.Group() as T.Group & { flames: T.Mesh[] };
   pack.name = "Jetpack";
   pack.position.set(0, -0.05, -0.2);
   const metal = new T.MeshStandardMaterial({
@@ -149,7 +152,7 @@ function jetpack() {
   const strap = new T.Mesh(new T.BoxGeometry(0.34, 0.05, 0.07), dark);
   strap.position.set(0, 0.12, 0.03);
   pack.add(strap);
-  (pack as any).flames = [];
+  pack.flames = [];
   for (const side of [-1, 1]) {
     const tank = new T.Mesh(
       new T.CylinderGeometry(0.068, 0.068, 0.4, 10),
@@ -178,10 +181,10 @@ function jetpack() {
     flame.visible = false;
     tank.add(flame);
     pack.add(tank);
-    (pack as any).flames.push(flame);
+    pack.flames.push(flame);
   }
   pack.traverse((o) => {
-    if (o.isMesh) o.castShadow = !(pack as any).flames.includes(o);
+    if (o.isMesh) o.castShadow = !pack.flames.includes(o);
   });
   return pack;
 }
@@ -189,7 +192,7 @@ function jetpack() {
 // Each walking leg accelerates from rest, travels at a steady pace and
 // decelerates to an exact stop. A pause at the end gives feet time to
 // settle before the turn. Use the same distance phase as the player.
-export function shuttle([x, z, u, v, h = 0]: number[], height: number) {
+export function shuttle([x, z, u, v, h = 0]: number[], height: number): Lane {
   const length = Math.hypot(u - x, v - z);
   const heading = Math.atan2(u - x, v - z);
   const pace = (1.217 + rand() * 0.492) * height;
@@ -247,8 +250,10 @@ interface Hold {
   prop?: string | null;
 }
 
+type Actor = ReturnType<ReturnType<typeof actorLibrary>["make"]>;
+
 function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
-  let lane: any,
+  let lane: Lane,
     wait = 0,
     dodge = 0,
     greet = 0,
@@ -271,7 +276,7 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
   p.brave = brave;
   p.stature = height;
   p.phoneOut = false;
-  p.reset = (next: any) => {
+  p.reset = (next: Lane) => {
     lane = next;
     p.inLine = !!next.coffee;
     p.stance = 0;
@@ -295,7 +300,12 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
     p.move!(0);
     return p;
   };
-  p.react = (side = 1, damage = 0, from: Car, force = 0) => {
+  p.react = (
+    side = 1,
+    damage = 0,
+    from?: { x: number; z: number } | null,
+    force = 0,
+  ) => {
     if (p.action === "react" || p.down) return false;
     if (damage) p.provoked = true;
     if (from) p.knock(from.x, from.z, damage ? 1.7 : 1);
@@ -337,7 +347,12 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
   p.free = () => !loose;
   // A shove or a shoulder sends a pedestrian back a step. A deliberate
   // shove can start a fight; a runner brushing past only gets a look.
-  p.stumble = (side: number, from: Car, strength: number, deliberate: any) => {
+  p.stumble = (
+    side: number,
+    from: { x: number; z: number },
+    strength: number,
+    deliberate: boolean,
+  ) => {
     if (bumped > 0 || p.down || p.action === "react") return false;
     bumped = 1.2;
     p.action = "stagger";
@@ -351,9 +366,9 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
   };
   p.move = (
     dt: number,
-    player: any,
-    walls: Walls,
-    hit: (a: number, p: Player) => void,
+    player?: Player,
+    walls?: Walls,
+    hit?: (a: number, p: Player) => void,
   ) => {
     p.recover(dt);
     bumped = Math.max(0, bumped - dt);
@@ -361,12 +376,12 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
       p.time += dt;
       p.speed = 0;
       loose = true;
-      if (walls) drift(dt, player, walls, 0);
+      if (walls) drift(dt, player!, walls, 0);
       return;
     }
     const contact = tickGesture(p, dt);
     if (loose) {
-      roam(dt, player, walls, hit, contact);
+      roam(dt, player!, walls!, hit!, contact);
       return;
     }
     wait = Math.max(0, wait - dt);
@@ -379,7 +394,7 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
     const fx = Math.sin(p.angle),
       fz = Math.cos(p.angle);
     const near = walls && !lane.keep && !p.inLine && p.object?.visible;
-    if (near && pushedBy(player.car, p)) {
+    if (near && pushedBy(player!.car, p)) {
       loose = true;
       return;
     }
@@ -388,7 +403,7 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
       glance = 0.12;
       const ahead =
         at.speed > 0 &&
-        byVehicle(walls, player.car, p.x + fx * 0.85, p.z + fz * 0.85, p.y);
+        byVehicle(walls, player!.car, p.x + fx * 0.85, p.z + fz * 0.85, p.y);
       halted = ahead ? halted + 0.12 : 0;
       if (ahead) wait = Math.max(wait, 0.2);
       // A car that stays on the path is walked around.
@@ -401,7 +416,7 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
           const next = lane.at();
           if (
             Math.hypot(next.x - p.x, next.z - p.z) > 1.5 &&
-            !byVehicle(walls, player.car, next.x, next.z, p.y, 0.4)
+            !byVehicle(walls, player!.car, next.x, next.z, p.y, 0.4)
           )
             break;
         }
@@ -433,12 +448,12 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
       if (greet && facing > 0.6) p.waving = Math.max(p.waving, 0.3);
     }
     const free = (side: number) =>
-      open(p, px + fz * side, pz - fx * side, walls, null) &&
+      open(p, px + fz * side, pz - fx * side, walls!, null) &&
       open(
         p,
         px + fz * side + fx * 0.6,
         pz - fx * side + fz * 0.6,
-        walls,
+        walls!,
         null,
       );
     if (walls && !p.inLine && (aside || Math.abs(dodge) > 0.05)) {
@@ -475,7 +490,7 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
   };
   // Move by the walker's own speed and any push, and stop at what a person
   // cannot walk through, climb or step off. A push can send them off a ledge.
-  const drift = (dt: number, player: any, walls: Walls, goal: number) => {
+  const drift = (dt: number, player: Player, walls: Walls, goal: number) => {
     const x = p.x,
       z = p.z,
       pushed = Math.hypot(p.pushX, p.pushZ) > 0.6;
@@ -498,7 +513,7 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
   };
   const roam = (
     dt: number,
-    player: any,
+    player: Player,
     walls: Walls,
     hit: (a: number, p: Player) => void,
     contact: boolean,
@@ -573,7 +588,7 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
         p,
         heading,
         walls,
-        player.car,
+        player.car!,
         Math.min(0.9, Math.max(0.3, mode === "fight" ? range - 0.5 : 0.9)),
       );
       veer = (way === null ? null : way - heading)!;
@@ -590,18 +605,18 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
     p.time += dt;
     p.stride += (dt * p.speed) / height / Player.strideLength(p.speed / height);
   };
-  let outfit: any,
-    animate: (dt: any) => any,
+  let outfit: Actor,
+    animate: ReturnType<typeof studentPose>,
     handset: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>,
     contact: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>,
     elapsed = 0;
   p.render = (
-    world: any,
-    library: any,
+    world: T.Group,
+    library: ReturnType<typeof actorLibrary>,
     dt: number,
     range: number,
-    close: any,
-    batch: any,
+    close: boolean,
+    batch: ReturnType<typeof davisCrowd>,
     seen = true,
   ) => {
     const visible = range < 83 && (seen || !p.object);
@@ -650,7 +665,15 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
     outfit.hold(!animateNow && !dressed && !p.inLine && !handset?.visible);
     const batched =
       p.inLine &&
-      batch.add(p, outfit, contact, handset, lane, close, animateNow);
+      batch.add(
+        p,
+        outfit,
+        contact,
+        handset,
+        lane,
+        close,
+        animateNow as boolean,
+      );
     // Keep batched rigs out of Three's second matrix traversal. Their
     // visible root is still the pedestrian contact used by the simulation.
     if (batched) o.removeFromParent();
@@ -661,23 +684,21 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
 
 export interface Campus {
   camera: T.PerspectiveCamera;
-  light: any;
+  light: (root: T.Object3D) => void;
   paths: [string, number[][]][];
   buildings: Building[];
-  trips: any;
+  trips: Trip[];
   clock: () => number;
-  openDoor: (
-    n: Player | { y: number; x: number; z: number; board?: any; zone?: string },
-  ) => any;
+  openDoor: (n: { x: number; y?: number; z: number }) => unknown;
 }
 
 export function crowd(
-  world: any,
+  world: T.Group & { pedestrians?: Player[] },
   library: ReturnType<typeof actorLibrary>,
   player: Player,
   phone: boolean,
   walls: Walls,
-  hit: (side: any, from: any) => void,
+  hit: (side: number, from: Player) => void,
   campus: Campus,
 ) {
   const pool = campus ? (phone ? (level === "low" ? 8 : 16) : 40) : 0;
@@ -721,11 +742,11 @@ export function crowd(
     reach.center.set(n.x, n.y + 0.9, n.z);
     return view.intersectsSphere(reach);
   }
-  const alarm = (x: number, z: number, radius = 14, source: Player) => {
+  const alarm = (x: number, z: number, radius = 14, source?: Player) => {
     for (const n of people)
       if (n !== source && Math.hypot(n.x - x, n.z - z) < radius) n.alarm!();
   };
-  const update = (dt: number, p: Car) => {
+  const update = (dt: number, p: Player) => {
     if (extras) {
       extras(dt, p);
       people.length = residents.length;
@@ -765,7 +786,15 @@ export function crowd(
       nearby.length = limit;
     }
     for (const n of people)
-      n.render!(world, library, dt, n.range, nearby.includes(n), batch, n.seen);
+      n.render!(
+        world,
+        library,
+        dt,
+        n.range!,
+        nearby.includes(n),
+        batch,
+        n.seen,
+      );
     if (drawing) drawing.finish();
     else batch?.hide();
   };
@@ -773,3 +802,5 @@ export function crowd(
   update.extras = extras;
   return update;
 }
+
+export type Human = ReturnType<typeof human>;

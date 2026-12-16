@@ -1,3 +1,5 @@
+import type { bridgeportDoors } from "./bridgeport-floor.ts";
+import type { Action } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { floorWalls } from "./plan.ts";
 import { storefronts } from "./directory.ts";
@@ -8,7 +10,7 @@ import {
   northlandLot as lot,
 } from "./northland-floor.ts";
 
-export function northlandShops(walls: Walls, actions: any) {
+export function northlandShops(walls: Walls, actions: Action[]) {
   const under = (top: number) => floorWalls(walls.below(top), depot);
   for (const [plan, top, openings] of [
     [lot.staples, 8.43, [5]],
@@ -16,11 +18,11 @@ export function northlandShops(walls: Walls, actions: any) {
     [lot.king622, 5.61, [2]],
     [lot.king628, 8.08, [7, 9]],
   ]) {
-    (plan as any).forEach((a: number[], i: number) => {
-      if (!(openings as any).includes(i))
+    (plan as number[][]).forEach((a: number[], i: number) => {
+      if (!(openings as number[]).includes(i))
         under(top as number).add(
           a,
-          (plan as any)[(i + 1) % (plan as any).length],
+          (plan as number[][])[(i + 1) % (plan as number[]).length],
           0.049,
           true,
         );
@@ -51,22 +53,22 @@ export function northlandShops(walls: Walls, actions: any) {
       walls.below(id === "STP" ? 8.43 : 7.34),
       world,
     );
-    const store = storefronts.find((p) => p.id === id).store;
+    const store = storefronts.find((p) => p.id === id)!.store!;
     for (const side of [-1, 1]) {
       const edge = side < 0 ? left : right;
       const jamb = (side * door.width) / 2;
       add([edge, 0], [jamb, 0], 0.044, true);
       add([edge, 0], [edge, -depth], 0.032, true);
-      if ((door as any).vestibule) {
+      if ((door as (typeof bridgeportDoors)[number]).vestibule) {
         add(
           [side * 2.95, 0],
-          [side * 2.95, -(door as any).vestibule],
+          [side * 2.95, -(door as (typeof bridgeportDoors)[number]).vestibule],
           0.042,
           true,
         );
         add(
-          [side * 2.95, -(door as any).vestibule],
-          [jamb, -(door as any).vestibule],
+          [side * 2.95, -(door as (typeof bridgeportDoors)[number]).vestibule],
+          [jamb, -(door as (typeof bridgeportDoors)[number]).vestibule],
           0.042,
           true,
         );
@@ -87,7 +89,7 @@ export function northlandShops(walls: Walls, actions: any) {
         face: world.angle,
         shop: true,
         store,
-        name: (kind === "order" ? "Order at " : "Shop at ") + store.name,
+        name: (kind === "order" ? "Order at " : "Shop at ") + store!.name,
         reach: 1.92,
       });
     });

@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import { osmowsLevel, osmowsName } from "./osmows.ts";
 import { bhimasLevel, bhimasName } from "./bhimas-warung.ts";
 import { woodsLevel, woodsName } from "./alvin-woods.ts";
@@ -29,7 +28,12 @@ import { theatreLevel as auditoriumLevel } from "./lazaridis-theatre.ts";
 import { caseLevel } from "./lazaridis-teaching.ts";
 import { axes } from "./plan.ts";
 
-const sites: any[] = [
+// Code, floor height at a point, and room name at a point.
+const sites: [
+  code: string,
+  level: (x: number, z: number, height: number) => number | undefined,
+  name: (x: number, z: number, height: number) => string | undefined,
+][] = [
   ["LAZ", lazLevel, lazName],
   ["FNCC", fnccLevel, fnccName],
   ["K210", osmowsLevel, osmowsName],
@@ -63,11 +67,7 @@ export function isLaurier(code: string) {
   return codes.has(code);
 }
 
-export function laurierLevel(
-  x: number,
-  z: number,
-  height: number | Matrix4 = 0,
-) {
+export function laurierLevel(x: number, z: number, height = 0) {
   for (const site of sites) {
     const level = site[1](x, z, height);
     if (level !== undefined) return level;

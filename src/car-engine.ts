@@ -33,9 +33,13 @@ const frames: Record<
 
 function build(layout: string) {
   const { floor, nose, top, half, well, high } = frames[layout];
-  const soft: any[] = [],
-    hard: any[] = [];
-  const finish = (geometry: T.BufferGeometry, color: number, list: any) => {
+  const soft: T.BufferGeometry[] = [],
+    hard: T.BufferGeometry[] = [];
+  const finish = (
+    geometry: T.BufferGeometry,
+    color: number,
+    list: T.BufferGeometry[],
+  ) => {
     geometry.deleteAttribute("uv");
     const g = mergeVertices(geometry, 1e-4);
     const n = g.attributes.position.count,
@@ -46,7 +50,7 @@ function build(layout: string) {
     list.push(g);
   };
   const box = (
-    list: any,
+    list: T.BufferGeometry[],
     color: number,
     [w, h, d]: number[],
     [x, y, z]: [number, number, number],
@@ -63,7 +67,7 @@ function build(layout: string) {
       list,
     );
   const block = (
-    list: any,
+    list: T.BufferGeometry[],
     color: number,
     [w, h, d]: number[],
     [x, y, z]: [number, number, number],
@@ -76,7 +80,7 @@ function build(layout: string) {
       list,
     );
   const rod = (
-    list: any,
+    list: T.BufferGeometry[],
     color: number,
     r: number,
     long: number,
@@ -90,7 +94,7 @@ function build(layout: string) {
     finish(g.translate(x, y, z), color, list);
   };
   const hose = (
-    list: any,
+    list: T.BufferGeometry[],
     color: number,
     r: number,
     points: number[][],

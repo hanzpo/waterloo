@@ -1,19 +1,20 @@
+import type { BufferGeometry, Frustum, Matrix4, Object3D, Plane } from "three";
 import type { SceneMesh } from "./types.ts";
-import type { BufferAttribute, BufferGeometry } from "three";
 import { Box3, DynamicDrawUsage, Vector3 } from "three";
 
 // gltfpack orders neighbouring faces together. Keep that order (including
 // equal-depth draws), but discard entire runs outside the camera frustum.
 // For each mesh only one index buffer is allocated on the GPU.
+type Attribute = BufferGeometry["attributes"][string];
 const page = 32 * 3;
-const prepared = new WeakMap<BufferGeometry, any>();
-export function rememberPages(g: BufferGeometry, boxes: any) {
+const prepared = new WeakMap<BufferGeometry, Float32Array | null>();
+export function rememberPages(g: BufferGeometry, boxes: Float32Array) {
   prepared.set(g, boxes);
 }
 export function pageBounds(
-  positions: BufferAttribute,
-  indices: Uint16Array,
-  matrix: any,
+  positions: Attribute,
+  indices: ArrayLike<number>,
+  matrix: Matrix4,
 ) {
   if (indices.length < page * 8) return null;
   const p = new Vector3();
@@ -48,7 +49,7 @@ function coverage(o: SceneMesh, shadow: boolean) {
   // Stagger updates for adjoining materials with the same transform.
   const fraction = 0.013 + (g.id % 11) * 0.0019;
   let margin = 0;
-  function valid(planes: any[]) {
+  function valid(planes: Plane[]) {
     if (!margin) return false;
     for (let i = 0; i < 6; i++) {
       const { normal: n, constant } = planes[i],
@@ -73,7 +74,7 @@ function coverage(o: SceneMesh, shadow: boolean) {
     }
     return true;
   }
-  return (planes: any[]) => {
+  return (planes: Plane[]) => {
     if (valid(planes)) return 0;
     for (let i = 0; i < 6; i++) {
       const plane = planes[i];
@@ -94,7 +95,7 @@ function coverage(o: SceneMesh, shadow: boolean) {
 
 // For static, independently indexed meshes on the separate building
 // layer. A shadow camera uses a different frustum and a different mesh.
-export function visiblePages(o: any, eager = false) {
+export function visiblePages(o: SceneMesh, eager = false) {
   const shadow = o.layers.mask === 2;
   const g = o.geometry,
     index = g.index;
@@ -110,7 +111,7 @@ export function visiblePages(o: any, eager = false) {
     (!shadow && o.layers.mask !== 4)
   )
     return;
-  const whole = index.array;
+  const whole = index.array as Uint16Array;
   const outer = o.intersectsFrustum;
   const check = coverage(o, shadow);
   let visible = false;
@@ -119,23 +120,23 @@ export function visiblePages(o: any, eager = false) {
   let boxes =
       prepared.get(g) ??
       (eager ? pageBounds(g.attributes.position, whole, o.matrixWorld) : null),
-    compact: any,
+    compact: Uint16Array,
     count = whole.length;
   let previous = whole,
     offset = 0,
     dirty = false;
   index.setUsage(DynamicDrawUsage);
-  o.intersectsFrustum = function (frustum: any) {
+  o.intersectsFrustum = function (frustum) {
     if (!outer.call(this, frustum)) return false;
-    const margin = check(frustum.planes);
+    const margin = check((frustum as Frustum).planes);
     if (!margin) return visible;
     boxes ??= pageBounds(g.attributes.position, whole, this.matrixWorld);
     let kept = 0,
       first = -1,
       prefix = 0;
     for (let i = 0; i < mask.length; i++) {
-      box.min.fromArray(boxes, i * 6);
-      box.max.fromArray(boxes, i * 6 + 3);
+      box.min.fromArray(boxes!, i * 6);
+      box.max.fromArray(boxes!, i * 6 + 3);
       const show = +frustum.intersectsBox(box.expandByScalar(margin));
       if (first < 0 && mask[i] !== show) {
         first = i;
@@ -153,7 +154,9 @@ export function visiblePages(o: any, eager = false) {
     if (first >= 0) {
       count = whole.length;
       if (kept < mask.length) {
-        compact ??= new whole.constructor(whole.length);
+        compact ??= new (whole.constructor as Uint16ArrayConstructor)(
+          whole.length,
+        );
         // Preserve the packed prefix on both the CPU and GPU. If only
         // the tail left the view, a shorter draw range is sufficient.
         if (!dirty && previous === compact) count = prefix;
@@ -181,25 +184,25 @@ export function visiblePages(o: any, eager = false) {
   // The renderer binds its element buffer after this hook. Restore the
   // original CPU topology immediately afterwards for floor and camera rays,
   // route verification and the offline light bake.
-  function select(this: any) {
+  function select(this: Object3D) {
     const partial = this.frustumCulled && count < whole.length;
     const selected = partial ? compact : whole;
     const size = partial ? count : whole.length;
     if (selected !== previous || (partial && dirty)) {
       const start = selected !== previous ? 0 : offset;
       if (start < size) {
-        index.clearUpdateRanges();
-        index.addUpdateRange(start, size - start);
-        index.needsUpdate = true;
+        index!.clearUpdateRanges();
+        index!.addUpdateRange(start, size - start);
+        index!.needsUpdate = true;
       }
       previous = selected;
       dirty = false;
     }
-    index.array = selected;
+    index!.array = selected;
     g.drawRange.count = size;
   }
   function restore() {
-    index.array = whole;
+    index!.array = whole;
     g.drawRange.count = Infinity;
   }
   if (shadow) {

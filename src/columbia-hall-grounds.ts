@@ -1,4 +1,4 @@
-import type { GroundSheet, Point } from "./types.ts";
+import type { GroundSheet } from "./types.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import { hallSite } from "./columbia-hall-city.ts";
 
@@ -6,31 +6,9 @@ const { point, local } = hallSite;
 const pole = 0xb7b4a9;
 
 function walks(m: FrontageMesh, path: GroundSheet) {
-  const pave = (
-    ring: [
-      number[] | Point,
-      number[],
-      number[],
-      number[],
-      number[]?,
-      number[]?,
-      number[]?,
-      number[]?,
-      number[]?,
-      number[]?,
-      number[]?,
-      number[]?,
-      (number[] | Point)?,
-      number[]?,
-      number[]?,
-      (number[] | Point)?,
-      number[]?,
-      number[]?,
-      Point?,
-    ],
-  ) =>
+  const pave = (ring: number[][]) =>
     path.polygon(
-      ring.map(([x, z]: any) => point(x, z)),
+      ring.map(([x, z]) => point(x, z)),
       0.019,
     );
   const columbia = (x: number) =>

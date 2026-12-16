@@ -21,7 +21,7 @@ import {
 
 // The crossing is not normal to the track. The saw cuts, tapers and outer
 // edges are square to the walk. Only the flangeways follow the rails.
-export function crossingFrame([x, z, a, , , , skew = 0]: any) {
+export function crossingFrame([x, z, a, , , , skew = 0]: number[]) {
   const c = Math.cos(a),
     s = Math.sin(a);
   return {
@@ -43,7 +43,7 @@ export function crossingFrame([x, z, a, , , , skew = 0]: any) {
 
 function railEdge(
   line: ReturnType<typeof railLine>,
-  local: (X: any, Z: any) => [number, number],
+  local: (X: number, Z: number) => [number, number],
   v: number,
   k: number,
 ) {
@@ -76,8 +76,8 @@ export function crossingDecks(
   red.color.set(0xb95e53);
   const iron = 0x704d34;
   for (const site of [...crossings, ...universitySites, ...lakeCrossings]) {
-    const [x, z, theta, width, span] = site;
-    const { at, local } = crossingFrame(site);
+    const [x, z, theta, width, span] = site as number[];
+    const { at, local } = crossingFrame(site as number[]);
     const base =
       lakeRailY(z as number) ?? eastGrade(x as number, z as number) ?? 0;
     const b = world.raised(base);
@@ -197,13 +197,13 @@ export function crossingDecks(
     }
     for (const line of site === rampCrossing ? [lines[0]] : lines) {
       for (const k of [-0.717, 0.717]) {
-        let last!: any[];
+        let last!: number[][];
         const n = site === university ? 11 : site === tutteCrossing ? 5 : 2;
         for (let i = 0; i <= n; i++) {
           const q = ((i / n) * 2 - 1) * v;
           const left = railEdge(line, local, q, k - 0.105),
             right = railEdge(line, local, q, k + 0.105);
-          const next: any[] = [
+          const next: number[][] = [
             [left, q, 0.141],
             [right, q, 0.141],
           ];
@@ -215,7 +215,7 @@ export function crossingDecks(
     if (
       site === e5Crossing ||
       site === plazaCrossing ||
-      lakeCrossings.includes(site as any)
+      lakeCrossings.includes(site as number[])
     ) {
       for (const s of [-1, 1]) {
         const [x, z] = at(s * (u - 0.862), 0);

@@ -10,18 +10,26 @@ const lerp = (
 const distance = ([x, z]: number[], [u, v]: number[]) =>
   Math.hypot(u - x, v - z);
 
-interface Strip {
+// Distance inside one edge. Negative is outside.
+type Plane = (p: number[]) => number;
+
+// A convex part of the ground, such as a curb cut.
+export interface Area {
+  inside: Plane[];
+  bounds: number[];
+  asphalt: boolean;
+}
+
+export interface Strip extends Area {
   p: [number, number][];
   a: number[];
   c: number[];
   da: number[];
   width: number;
   lines: boolean;
-  asphalt: boolean;
   cut: number[][] | undefined;
-  bounds: number[];
-  inside: ((value0: any) => number)[];
   paint?: boolean;
+  rank?: number;
 }
 
 export function strip(
@@ -70,12 +78,12 @@ export function strip(
 // or spans several short map segments. Splitting the asphalt only where it
 // overlaps also removes coincident faces along the old centreline joins.
 function split(
-  ring: any,
-  plane: (a: any) => any,
+  ring: number[][],
+  plane: Plane,
 ): [[number, number][], [number, number][]] {
   const left: [number, number][] = [],
     right: [number, number][] = [];
-  let a = ring.at(-1),
+  let a = ring.at(-1)!,
     d = plane(a);
   if (Math.abs(d) < eps) d = 0;
   for (const c of ring) {
@@ -86,8 +94,8 @@ function split(
       left.push(p);
       right.push(p);
     }
-    if (e >= 0) left.push(c);
-    if (e <= 0) right.push(c);
+    if (e >= 0) left.push(c as [number, number]);
+    if (e <= 0) right.push(c as [number, number]);
     a = c;
     d = e;
   }
@@ -107,17 +115,10 @@ function usable(p: number[][]) {
   return false;
 }
 
-function subtract(
-  ring: any,
-  other: { inside: any; bounds: number[]; asphalt: boolean },
-) {
-  if (
-    other.inside.some((plane: (v: any) => any) =>
-      ring.every((v: number) => plane(v) <= eps),
-    )
-  )
+function subtract(ring: number[][], other: Area) {
+  if (other.inside.some((plane) => ring.every((v) => plane(v) <= eps)))
     return [ring];
-  const result: [number, number][][] = [];
+  const result: number[][][] = [];
   for (const plane of other.inside) {
     const [inside, outside] = split(ring, plane);
     if (usable(outside)) result.push(outside);
@@ -129,7 +130,12 @@ function subtract(
 
 // Cut the *line* against the whole width of the other carriageway, including
 // near its ends. A long road can have several unrelated openings on one side.
-function intervals(a: number[], c: number[], others: any, paint: boolean) {
+function intervals(
+  a: number[],
+  c: number[],
+  others: Iterable<Strip>,
+  paint: boolean,
+) {
   const gaps: number[][] = [];
   const length = distance(a, c);
   for (const other of others) {
@@ -168,7 +174,7 @@ function intervals(a: number[], c: number[], others: any, paint: boolean) {
       gaps.push([first - margin, last + margin]);
     }
   }
-  const runs: ([number, number][] | number[][])[] = [];
+  const runs: number[][][] = [];
   let begin = 0;
   for (const [left, right] of gaps.sort((a, b) => a[0] - b[0])) {
     if ((left - begin) * length > 0.094)
@@ -179,7 +185,7 @@ function intervals(a: number[], c: number[], others: any, paint: boolean) {
   return runs;
 }
 
-function cells([x, z, u, v]: number[], visit: (key: any) => void) {
+function cells([x, z, u, v]: number[], visit: (key: number) => void) {
   for (let i = Math.floor(x / 32); i <= Math.floor(u / 32); i++)
     for (let j = Math.floor(z / 32); j <= Math.floor(v / 32); j++)
       visit(65536 * i + j);
@@ -196,8 +202,8 @@ const endKey = ([x, z]: number[]) =>
 // interrupts the curb, the ends stay separate and the crossing stays open.
 function returns(
   edges: number[][][],
-  surface: (p: any, asphalt: any, cut?: any) => void,
-  curb: (run: any) => void,
+  surface: Options["surface"],
+  curb: (run: number[][]) => void,
 ) {
   const ends = new Map<string, number[][]>(),
     arcs: [number, number][][] = [];
@@ -231,7 +237,7 @@ function returns(
   connect(edges.concat(arcs), curb);
 }
 
-function connect(edges: number[][][], draw: (run: any) => void) {
+function connect(edges: number[][][], draw: (run: number[][]) => void) {
   const starts = new Map<string, number[][]>(),
     ends = new Map<string, number[][]>();
   for (const e of edges) {
@@ -261,37 +267,36 @@ function connect(edges: number[][][], draw: (run: any) => void) {
 }
 
 export interface Options {
-  surface: (p: any, asphalt: any, cut: any) => void;
-  curb: (edge: any) => void;
-  paint: (edge: any) => void;
-  curbCuts?: { inside: any; bounds: number[]; asphalt: boolean }[];
+  surface: (p: number[][], asphalt: boolean, cut?: number[][]) => void;
+  curb: (edge: number[][]) => void;
+  paint: (edge: number[][]) => void;
+  curbCuts?: Area[];
 }
 
 export function joinStreets(
-  ribbons: any[],
+  ribbons: Strip[],
   { surface, curb, paint, curbCuts = [] }: Options,
 ) {
-  const grid = new Map<string, any>(),
+  const grid = new Map<number, Strip[]>(),
     edges: number[][][] = [],
     stripes: number[][][] = [];
   // A wide through road keeps its continuous surface. Narrower branches,
   // parking aisles and paths stop at its edge.
   ribbons.sort(
-    (a: any, b: any) =>
-      Number(b.asphalt) - Number(a.asphalt) || b.width - a.width,
+    (a, b) => Number(b.asphalt) - Number(a.asphalt) || b.width - a.width,
   );
   for (const [rank, r] of ribbons.entries()) {
     r.rank = rank;
-    cells(r.bounds, (key: string) => {
+    cells(r.bounds, (key) => {
       let cell = grid.get(key);
       if (!cell) grid.set(key, (cell = []));
       cell.push(r);
     });
   }
   for (const r of ribbons) {
-    const near = new Set<{ inside: any; bounds: number[]; asphalt: boolean }>();
-    cells(r.bounds, (key: string) => {
-      for (const q of grid.get(key)) {
+    const near = new Set<Strip>();
+    cells(r.bounds, (key) => {
+      for (const q of grid.get(key)!) {
         if (
           q === r ||
           (!q.asphalt && r.asphalt && !r.lines) ||
@@ -301,28 +306,26 @@ export function joinStreets(
         near.add(q);
       }
     });
-    let pieces = [r.p];
+    let pieces: number[][][] = [r.p];
     for (const q of near) {
-      if ((q as any).rank >= r.rank) continue;
+      if (q.rank! >= r.rank!) continue;
       pieces = pieces.flatMap((piece) => subtract(piece, q));
       if (!pieces.length) break;
     }
     for (const piece of pieces) surface(piece, r.asphalt, r.cut);
     if (!r.lines || !pieces.length) continue;
     const [a, b, c, d] = r.p;
-    const cross: { inside: any; bounds: number[]; asphalt: boolean }[] = [];
+    const cross: Strip[] = [];
     for (const q of near) {
-      if (!(q as any).lines) continue;
-      const sine = Math.abs(
-        (q as any).da[0] * r.da[1] - (q as any).da[1] * r.da[0],
-      );
-      if (sine > 0.28 || (q as any).rank < r.rank) cross.push(q);
+      if (!q.lines) continue;
+      const sine = Math.abs(q.da[0] * r.da[1] - q.da[1] * r.da[0]);
+      if (sine > 0.28 || q.rank! < r.rank!) cross.push(q);
     }
     if (r.paint !== false) stripes.push(...intervals(r.a, r.c, cross, true));
     // Surface and stripe polygons are clipped when draped. Cut the curb
     // centre lines here, before pairing their ends for the corner returns.
     for (const cut of curbCuts)
-      if (overlaps(r.bounds, cut.bounds)) near.add(cut);
+      if (overlaps(r.bounds, cut.bounds)) near.add(cut as Strip);
     edges.push(
       ...intervals(a, b, near, false),
       ...intervals(c, d, near, false),

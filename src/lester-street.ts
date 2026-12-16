@@ -1,6 +1,5 @@
 import type { Build } from "./build.ts";
 import type { ringPaving } from "./ring-paving.ts";
-import type { Point } from "./types.ts";
 import { lindenRow, walnutRow } from "./lester-parking.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
@@ -264,24 +263,7 @@ export function lesterStreet(b: Build, p: ReturnType<typeof ringPaving>) {
       (g, W, H) => lettering(g, W, H, key),
       w < 1.29 ? 160 : w > 3.9 ? 448 : 288,
     );
-  const pad = (
-    rim: [
-      number[] | Point,
-      number[] | Point,
-      number[] | Point,
-      number[] | Point,
-      (number[] | Point)?,
-      Point?,
-      (number[] | Point)?,
-      (number[] | Point)?,
-      Point?,
-      Point?,
-      Point?,
-      Point?,
-      Point?,
-    ],
-    y = 0.04,
-  ) => p.slab(rim, t.path, y);
+  const pad = (rim: number[][], y = 0.04) => p.slab(rim, t.path, y);
   const l = linden.point,
     d = chamfer.point,
     v = walnut.point,

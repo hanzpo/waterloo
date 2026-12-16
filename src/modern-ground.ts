@@ -1,4 +1,4 @@
-import type { Campus, Point } from "./types.ts";
+import type { Campus } from "./types.ts";
 import type { Build } from "./build.ts";
 import {
   drawYard,
@@ -17,13 +17,7 @@ import { staircase } from "./staircase.ts";
 import { stairEdges } from "./levels.ts";
 const [one, two] = modernLevels;
 
-function retain(
-  b: Build,
-  a: Point | number[],
-  c: Point | number[],
-  y: number,
-  h = y,
-) {
+function retain(b: Build, a: number[], c: number[], y: number, h = y) {
   b.face(
     [
       [...a.slice(0, 1), y - 0.023, a[1]],

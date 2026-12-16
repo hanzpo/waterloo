@@ -1,4 +1,5 @@
-import type { SceneMesh } from "./types.ts";
+import type { Lane, SceneMesh } from "./types.ts";
+import type { actorLibrary } from "./actor-library.ts";
 
 import type { Player } from "./motion.ts";
 import * as T from "three";
@@ -58,8 +59,15 @@ function material(source: SceneMesh, poses: T.DataTexture, curls: boolean) {
   return m;
 }
 
+// The customers that share one body shape, drawn in one call for each part.
+interface Batch {
+  poses: T.DataTexture;
+  meshes: T.InstancedMesh[];
+  body: T.InstancedMesh;
+}
+
 export function davisCrowd(
-  world: any,
+  world: T.Group,
   {
     camera,
     light,
@@ -69,10 +77,7 @@ export function davisCrowd(
   const group = new T.Group();
   group.name = "Davis Centre · coffee queue";
   world.add(group);
-  const batches = new Map<
-    any,
-    { poses: T.DataTexture; meshes: any; body: any }
-  >();
+  const batches = new Map<T.BufferGeometry, Batch>();
   const view = new T.Frustum();
   const matrix = new T.Matrix4();
   const bounds = new T.Sphere(new T.Vector3(), 1.138);
@@ -81,7 +86,10 @@ export function davisCrowd(
   const cloth = [
     0x28303a, 0x242427, 0x7d4740, 0x395777, 0x59644f, 0xa47b52,
   ].map((c) => new T.Color(c));
-  const jointsByBody = new WeakMap<object, any>();
+  const jointsByBody = new WeakMap<
+    object,
+    { chest: T.Object3D; wrist: T.Object3D }
+  >();
   const cupPin = new T.Matrix4()
     .makeRotationX(Math.PI / 2)
     .setPosition(-0.039, 0.086, -0.066);
@@ -92,7 +100,10 @@ export function davisCrowd(
     phones: T.InstancedMesh,
     packs: T.InstancedMesh,
     cups: { mesh: T.InstancedMesh; local: T.Matrix4 }[];
-  function instances(source: any, finish = source.material) {
+  function instances(
+    source: Pick<T.Mesh, "geometry" | "material" | "receiveShadow">,
+    finish = source.material,
+  ) {
     const mesh = new T.InstancedMesh(source.geometry, finish, capacity);
     mesh.count = 0;
     mesh.frustumCulled = false;
@@ -101,8 +112,8 @@ export function davisCrowd(
     group.add(mesh);
     return mesh;
   }
-  function create(surfaces: any[], look: number) {
-    const size = surfaces[0].skeleton.bones.length;
+  function create(surfaces: SceneMesh[], look: number) {
+    const size = surfaces[0].skeleton!.bones.length;
     const poses = new T.DataTexture(
       new Float32Array(size * 16 * capacity),
       size * 4,
@@ -144,18 +155,18 @@ export function davisCrowd(
     return view.intersectsSphere(bounds);
   }
   function add(
-    n: any,
-    outfit: any,
-    shadow: SceneMesh,
-    handset: SceneMesh,
-    lane: any,
-    close: any,
-    animated: any,
+    n: Player,
+    outfit: ReturnType<ReturnType<typeof actorLibrary>["make"]>,
+    shadow: T.Mesh,
+    handset: T.Mesh | null | undefined,
+    lane: Lane,
+    close: boolean,
+    animated: boolean,
   ) {
-    const root = n.object;
-    const look = n.appearance;
-    const bag = lane.bag;
-    const cup = lane.cup && n.reach?.w > 0.61;
+    const root = n.object!;
+    const look = n.appearance as number;
+    const bag = lane.bag!;
+    const cup = lane.cup && n.reach?.w! > 0.61;
     const surfaces = outfit.surfaces;
     const source = surfaces.find((mesh: SceneMesh) =>
       mesh.geometry.hasAttribute("_cloth"),
@@ -170,8 +181,8 @@ export function davisCrowd(
       let limbs = jointsByBody.get(root);
       if (!limbs) {
         limbs = {
-          chest: root.getObjectByName("chest"),
-          wrist: root.getObjectByName("hand_R"),
+          chest: root.getObjectByName("chest")!,
+          wrist: root.getObjectByName("hand_R")!,
         };
         jointsByBody.set(root, limbs);
       }
@@ -190,7 +201,7 @@ export function davisCrowd(
           const hot = serving("hot");
           hot.updateMatrixWorld();
           cups = hot.children.map((m) => {
-            const mesh = instances(m);
+            const mesh = instances(m as T.Mesh);
             light?.(mesh);
             return { mesh, local: m.matrix };
           });
@@ -208,11 +219,11 @@ export function davisCrowd(
     if (individual) return false;
     const { body, meshes, poses } =
       batches.get(source.geometry) ?? create(surfaces, look);
-    if (refresh) source.skeleton.update();
-    const data = source.skeleton.boneMatrices;
+    if (refresh) source.skeleton!.update();
+    const data = source.skeleton!.boneMatrices!;
     // If this rig previously wore a full-detail outfit, Three padded its
     // joint data to a square texture. Copy just the active bone matrices.
-    const stride = source.skeleton.bones.length * 16;
+    const stride = source.skeleton!.bones.length * 16;
     poses.image.data!.set(
       data.length === stride ? data : data.subarray(0, stride),
       body.count * stride,
@@ -234,9 +245,9 @@ export function davisCrowd(
       if (!mesh.visible) continue;
       visible = true;
       if (!(mesh as T.Mesh).geometry.hasAttribute("skinIndex"))
-        (mesh as any).instanceMatrix.needsUpdate = true;
-      if ((mesh as any).instanceColor)
-        (mesh as any).instanceColor.needsUpdate = true;
+        (mesh as T.InstancedMesh).instanceMatrix.needsUpdate = true;
+      if ((mesh as T.InstancedMesh).instanceColor)
+        (mesh as T.InstancedMesh).instanceColor!.needsUpdate = true;
     }
     for (const { body, poses } of batches.values())
       if (body.count) {

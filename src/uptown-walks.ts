@@ -1,22 +1,16 @@
-import type { Car } from "./types.ts";
+import type { Walk } from "./laurier-quad-walks.ts";
+import type { Person } from "./types.ts";
 import { cigiWalks } from "./cigi-walks.ts";
 import { galleryWalks } from "./clay-glass-walks.ts";
 import { perimeterWalks } from "./perimeter-walks.ts";
 
 const walks = [...cigiWalks, ...galleryWalks, ...perimeterWalks];
 
-export function uptownWalks(player: Car) {
+export function uptownWalks(player: Person) {
   if (player.x < 800 || player.x > 1100 || player.z < 1050 || player.z > 1550)
     return [];
   const choices: {
-    route: {
-      points: any;
-      gates: any;
-      back: any;
-      h: number;
-      drink?: boolean;
-      counter: number | undefined;
-    };
+    route: Walk;
     score: number;
   }[] = [];
   // Keep both turnarounds inside the crowd's 92 m release radius.

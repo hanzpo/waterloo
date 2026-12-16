@@ -1,3 +1,5 @@
+import type { AisleSeat } from "./types.ts";
+import type { McSeat } from "./mc-room.ts";
 // The lecture halls flank 2085. The three middle coordinates are the
 // outside face, the return through the reveal and the auditorium face.
 // Register the two sets of stairs independently. Their centrelines are
@@ -36,7 +38,7 @@ export interface Theatre {
   left: number;
   right: number;
   booth: number[];
-  ends?: any;
+  ends?: AisleSeat[];
 }
 
 export const theatres = [
@@ -102,7 +104,7 @@ export function steppedGrade(z: number) {
   }
   return 0;
 }
-export function theatreAt(x: number, z: number, y: any) {
+export function theatreAt(x: number, z: number, y: number) {
   if (
     x < 46.5 ||
     x > 80.4 ||
@@ -120,25 +122,8 @@ export function theatreAt(x: number, z: number, y: any) {
 const wingSlope = 0.488,
   yaw = Math.atan(wingSlope);
 const chairWidth = 0.545;
-interface Entry {
-  id: string;
-  start: boolean;
-  x: number;
-  z: number;
-  y: number;
-  angle: number;
-  approach?: number[];
-}
-
 export function theatreSeats(t: (typeof theatres)[number]) {
-  const list: {
-    id: string;
-    start: boolean;
-    x: any;
-    z: number;
-    y: number;
-    angle: number;
-  }[] = [];
+  const list: McSeat[] = [];
   const a = t.left + aisleWidth,
     c = t.right - aisleWidth;
   function seat(
@@ -150,7 +135,7 @@ export function theatreSeats(t: (typeof theatres)[number]) {
     angle: number,
     approach: number,
   ) {
-    const s: Entry = {
+    const s: McSeat = {
       id: "MC/" + t.number + "/" + row + "/" + bank + "/" + col,
       start: bank === 0 ? col === 2 : col === 0,
       x,

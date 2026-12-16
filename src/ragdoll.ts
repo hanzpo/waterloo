@@ -1,7 +1,8 @@
+import type { Player, Walls } from "./motion.ts";
+import type { QuaternionLike } from "three";
 import { clamp } from "./scalar.ts";
 import type { Car, SceneMesh } from "./types.ts";
 
-import type { Player } from "./motion.ts";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { groundY } from "./motion.ts";
 
@@ -39,54 +40,22 @@ const id = Object.fromEntries(parts.map(([name], i) => [name, i]));
 // line, with one limit for each sense, and twists about its own length. A
 // hinge turns one way about one axis. Drag is how fast muscle and tissue stop
 // a swing, and grip is the part of it that holds a still joint still.
-interface Entry3 {
-  on: string;
-  part: string;
-  bone: string;
-  hinge: number[];
-  turn: number[];
-  drag: number;
-  grip: number;
-  centre?: any;
-}
-
-interface Entry2 {
-  on: string;
-  part: string;
-  bone: string;
-  hinge: string;
-  turn: number[];
-  drag: number;
-  grip: number;
-  centre?: any;
-}
-
 interface Joint {
   on: string;
   part: string;
   bone: string;
-  side: string;
-  swing: number[];
-  twist: number;
   drag: number;
   grip: number;
-  hinge?: any;
-  centre?: any;
+  hinge?: number[] | string;
+  turn?: number[];
+  side?: string;
+  swing?: number[];
+  twist?: number;
+  cone?: number;
+  centre?: number[];
 }
 
-interface Entry {
-  on: string;
-  part: string;
-  bone: string;
-  centre: number[];
-  cone: number;
-  twist: number;
-  drag: number;
-  grip: number;
-  hinge?: any;
-}
-
-const joints = [
+const joints: Joint[] = [
   {
     on: "pelvis",
     part: "chest",
@@ -96,7 +65,7 @@ const joints = [
     twist: 0.45,
     drag: 16,
     grip: 14,
-  } as Joint,
+  },
   {
     on: "chest",
     part: "head",
@@ -120,7 +89,7 @@ const joints = [
         twist: 1.1,
         drag: 7,
         grip: 6,
-      } as Entry,
+      },
       {
         on: "arm" + s,
         part: "wrist" + s,
@@ -129,7 +98,7 @@ const joints = [
         turn: [-0.2, 2.1],
         drag: 7,
         grip: 5,
-      } as Entry2,
+      },
       {
         on: "pelvis",
         part: "thigh" + s,
@@ -148,7 +117,7 @@ const joints = [
         turn: [0, 2.35],
         drag: 8,
         grip: 6,
-      } as Entry3,
+      },
       {
         on: "shin" + s,
         part: "foot" + s,
@@ -164,7 +133,9 @@ const joints = [
 ];
 
 // Small balls that rest on floors, walls and vehicles.
-const balls = [
+type Ball = [part: string, at: Place, r: number];
+type Span = [part: string, from: Place, to: Place, r: number];
+const balls: Ball[] = [
   ["chest", [0, 1.13, 0], 0.125],
   ["pelvis", "thigh_L", 0.115],
   ["pelvis", "thigh_R", 0.115],
@@ -173,7 +144,7 @@ const balls = [
   ["chest", "upperarm_L", 0.07],
   ["chest", "upperarm_R", 0.07],
   ["head", [0, 1.66, 0.01], 0.105],
-  ...["L", "R"].flatMap((s) => [
+  ...["L", "R"].flatMap((s): Ball[] => [
     ["arm" + s, "forearm_" + s, 0.05],
     ["wrist" + s, "hand_" + s, 0.04],
     ["wrist" + s, "middle_02_" + s, 0.025],
@@ -186,16 +157,16 @@ const balls = [
 ];
 const count = balls.length;
 const heavy = balls.map(
-  ([part]) => parts[id[part as any]][2] > 3 && !/shin/.test(part as any),
+  ([part]) => parts[id[part]][2] > 3 && !/shin/.test(part),
 );
 
 // Rounded bars that meet other people and the person's own limbs.
-const bars = [
+const bars: Span[] = [
   ["pelvis", [-0.07, 0.94, 0], [0.07, 0.94, 0], 0.12],
   ["chest", [-0.05, 1.12, 0], [0.05, 1.12, 0], 0.115],
   ["chest", [-0.06, 1.31, -0.01], [0.06, 1.31, -0.01], 0.12],
   ["head", [0, 1.59, 0], [0, 1.68, 0.01], 0.1],
-  ...["L", "R"].flatMap((s) => [
+  ...["L", "R"].flatMap((s): Span[] => [
     ["arm" + s, ["upperarm_" + s, "forearm_" + s], "forearm_" + s, 0.05],
     ["wrist" + s, "forearm_" + s, "middle_02_" + s, 0.04],
     ["thigh" + s, ["thigh_" + s, "calf_" + s], "calf_" + s, 0.078],
@@ -205,22 +176,16 @@ const bars = [
 ];
 const joined =
   /^(arm(.)wrist\2|thigh(.)shin\3|shin(.)foot\4|pelvisthigh.|chesthead|pelvischest)$/;
-const own: (string | number | boolean)[][] = [];
+const own: [number, number, string | false][] = [];
 bars.forEach(([p], i) =>
   bars.forEach(([q], k) => {
-    if (
-      k > i &&
-      p !== q &&
-      !joined.test(((p as number) + (q as number)) as any)
-    )
+    if (k > i && p !== q && !joined.test(p + q))
       own.push([
         i,
         k,
-        /pelvis|chest/.test(p as any) && /arm|wrist/.test(q as any)
+        /pelvis|chest/.test(p) && /arm|wrist/.test(q)
           ? "front"
-          : /thighL|shinL/.test(p as any) &&
-            /thighR|shinR/.test(q as any) &&
-            "side",
+          : /thighL|shinL/.test(p) && /thighR|shinR/.test(q) && "side",
       ]);
   }),
 );
@@ -240,6 +205,9 @@ let ox = 0,
   oy = 0,
   oz = 0;
 
+// A joint by name, the middle of two joints, or a point.
+type Place = string | number[] | string[];
+
 // Call once while the skeleton stands unposed at the origin.
 export function ragdollRig(bones: Record<string, SceneMesh>) {
   const named = [...parts, ...joints.map(({ bone }) => [0, bone])];
@@ -254,14 +222,14 @@ export function ragdollRig(bones: Record<string, SceneMesh>) {
       new Quaternion(),
     );
   }
-  const spot = (v: any) =>
+  const spot = (v: Place): Vector3 =>
     typeof v === "string"
       ? rest[v as keyof typeof rest].clone()
       : typeof v[0] === "string"
         ? rest[v[0] as keyof typeof rest]
             .clone()
             .lerp(rest[v[1] as keyof typeof rest], 0.5)
-        : new Vector3(...v);
+        : new Vector3(...(v as number[]));
   const solids = parts.map(([, bone, mass, from, to, radius]) => {
     const p = spot(from),
       q = spot(to),
@@ -276,16 +244,13 @@ export function ragdollRig(bones: Record<string, SceneMesh>) {
       round: 1 / Math.max((mass * radius ** 2) / 2, across * 0.4),
     };
   });
-  const off = (
-    part: string | number | number[] | string[],
-    v: string | number | number[] | string[],
-  ) => spot(v).sub(solids[id[part as any]].middle);
+  const off = (part: string, v: Place) => spot(v).sub(solids[id[part]].middle);
   const links = joints.map((j) => {
     const line = solids[id[j.part]].line;
     const hinge =
       j.hinge === "elbow"
         ? new Vector3().crossVectors(line, new Vector3(0, 0, 1)).normalize()
-        : j.hinge && new Vector3(...j.hinge);
+        : j.hinge && new Vector3(...(j.hinge as number[]));
     return {
       ...j,
       i: id[j.on],
@@ -304,19 +269,19 @@ export function ragdollRig(bones: Record<string, SceneMesh>) {
     links,
     hips: rest.hips.clone().sub(solids[id.pelvis].middle),
     balls: balls.map(([part, v, r]) => ({
-      i: id[part as any],
+      i: id[part],
       at: off(part, v),
       r,
     })),
     bars: bars.map(([part, v, w, r]) => {
       const p = off(part, v),
         q = off(part, w);
-      return { i: id[part as any], p, q, r, half: p.distanceTo(q) * 0.55 };
+      return { i: id[part], p, q, r, half: p.distanceTo(q) * 0.55 };
     }),
   };
 }
 
-const bodies = new Set<any>();
+const bodies = new Set<Ragdoll>();
 export const limpBodies = bodies;
 
 const stand = new Float64Array(6);
@@ -352,7 +317,7 @@ export interface Options {
   i: number;
   k: number;
   line: Vector3;
-  hinge: string | Vector3;
+  hinge?: "" | Vector3;
   turn?: number[];
   centre: Vector3;
   cone?: number;
@@ -361,13 +326,66 @@ export interface Options {
   twist?: number;
 }
 
+// A wall near the body, and a vehicle that moves through this step.
+interface Side {
+  x: number;
+  z: number;
+  dx: number;
+  dz: number;
+  high?: boolean;
+  top?: number;
+  r: number;
+}
+interface Moving {
+  x: number;
+  y: number;
+  z: number;
+  angle: number;
+  dx: number;
+  dy: number;
+  dz: number;
+  spin: number;
+  length: number;
+  half: number;
+  wheels: number[];
+  speed: number;
+  shape: [number, number, number][][];
+  top: number;
+  car: Vehicle | null;
+  moved: boolean;
+  tick?: number;
+}
+interface Push {
+  push: number;
+  bump: number;
+  lean: number;
+}
+interface Vehicle {
+  x: number;
+  y?: number;
+  z: number;
+  angle: number;
+  length: number;
+  kind?: string;
+  label?: string;
+  width?: number;
+  height?: number;
+  velocity?: number;
+  v?: number;
+  nod?: number;
+  sway?: number;
+  load?: number | Push | null;
+}
+type Bar = NonNullable<ReturnType<typeof ragdollRig>>["bars"][number];
+
 export class Ragdoll {
-  declare edges?: any;
+  declare edges?: Side[][];
+  declare quick: number;
   declare owner: Player;
   declare size: number;
   declare rig: NonNullable<ReturnType<typeof ragdollRig>>;
   declare indoor: boolean;
-  declare from: Record<string, any>;
+  declare from: Record<string, QuaternionLike>;
   // Middle, turn, speed and spin of each part, and where the step began.
   at = new Float64Array(total * 3);
   q = new Float64Array(total * 4);
@@ -441,7 +459,7 @@ export class Ragdoll {
     this.quiet = 0;
   }
   // Turn a direction of part i into the world.
-  aim(i: number, { x, y, z }: any, q = this.q) {
+  aim(i: number, { x, y, z }: Vector3, q: ArrayLike<number> = this.q) {
     const j = i * 4,
       qx = q[j],
       qy = q[j + 1],
@@ -609,7 +627,9 @@ export class Ragdoll {
     let angle =
       2 *
       Math.atan2(
-        rx * (spin as any).x + ry * (spin as any).y + rz * (spin as any).z,
+        rx * (spin as Vector3).x +
+          ry * (spin as Vector3).y +
+          rz * (spin as Vector3).z,
         rw,
       );
     if (angle > Math.PI) angle -= 2 * Math.PI;
@@ -618,7 +638,7 @@ export class Ragdoll {
       angle -
       clamp(angle, hinge ? turn![0] : -twist!, (hinge ? turn![1] : twist)!);
     if (over) {
-      this.aim(k, spin);
+      this.aim(k, spin as Vector3);
       this.bend(i, k, ox, oy, oz, over);
     }
     if (hinge) return;
@@ -963,12 +983,12 @@ export class Ragdoll {
       if (heavy[n]) this.down++;
     }
   }
-  walls(edges: any[]) {
+  walls(edges: Side[][]) {
     const { x, rig } = this;
     for (let n = 0; n < count; n++) {
       const j = n * 3,
         ball = rig.balls[n],
-        r = (ball.r as number) * this.size;
+        r = ball.r * this.size;
       for (const s of edges[n]) {
         if (!s.high && x[j + 1] - this.floor[n] > (s.top ?? 1)) continue;
         const len = s.dx * s.dx + s.dz * s.dz || 1;
@@ -1004,7 +1024,7 @@ export class Ragdoll {
       }
     }
   }
-  vehicles(list: any, back: number) {
+  vehicles(list: Moving[], back: number) {
     const { x } = this,
       spots = this.rig.balls;
     for (const v of list) {
@@ -1026,7 +1046,7 @@ export class Ragdoll {
         const across = px * k - pz * s,
           along = px * s + pz * k,
           up = x[j + 1] - cy;
-        const r = (spots[i].r as number) * this.size;
+        const r = spots[i].r * this.size;
         if (
           Math.abs(across) > v.half + r ||
           Math.abs(along) > v.length / 2 + r ||
@@ -1056,8 +1076,8 @@ export class Ragdoll {
             ny /= n;
             nz /= n;
           }
-          const sx = v.dx * v.tick + v.spin * v.tick * pz,
-            sz = v.dz * v.tick - v.spin * v.tick * px;
+          const sx = v.dx * v.tick! + v.spin * v.tick! * pz,
+            sz = v.dz * v.tick! - v.spin * v.tick! * px;
           const wx = nx * k + nz * s,
             wz = -nx * s + nz * k;
           const shock = this.touch(
@@ -1068,11 +1088,11 @@ export class Ragdoll {
             best,
             0.2,
             sx,
-            v.dy * v.tick,
+            v.dy * v.tick!,
             sz,
           );
           this.wake();
-          if (v.car) v.car.load.push += nz * shock;
+          if (v.car) (v.car.load as Push).push += nz * shock;
           break;
         }
         const pace = Math.abs(v.speed);
@@ -1114,18 +1134,18 @@ export class Ragdoll {
                 0,
                 true,
               );
-              if (v.car) v.car.load.push += shock;
+              if (v.car) (v.car.load as Push).push += shock;
             }
           }
           if (v.car && heavy[i]) {
-            v.car.load.bump = wheel > 0 ? -1 : 1;
-            v.car.load.lean = across > 0 ? 1 : -1;
+            (v.car.load as Push).bump = wheel > 0 ? -1 : 1;
+            (v.car.load as Push).lean = across > 0 ? 1 : -1;
           }
         }
       }
     }
   }
-  people(list: any) {
+  people(list: Player[]) {
     const { ends, rig, size } = this;
     for (const p of list) {
       if (p.limp === this) continue;
@@ -1138,8 +1158,8 @@ export class Ragdoll {
         if (rig.solids[bar.i].mass < 3) return;
         nearest(ends, n * 6, stand, 0);
         const flat = Math.hypot(ox, oz) || 1e-6,
-          depth = 0.22 + (bar.r as number) * size - flat;
-        if (depth <= 0 || Math.abs(oy) > (bar.r as number)) return;
+          depth = 0.22 + bar.r * size - flat;
+        if (depth <= 0 || Math.abs(oy) > bar.r) return;
         const nx = ox / flat,
           nz = oz / flat;
         this.wake();
@@ -1175,10 +1195,16 @@ export class Ragdoll {
     );
   }
   // Two bars push each other apart by how easily each of them moves.
-  clash(n: number, other: any, m: number, grip: number, exit?: string) {
+  clash(
+    n: number,
+    other: Ragdoll,
+    m: number,
+    grip: number,
+    exit?: string | false,
+  ) {
     const p = this.rig.bars[n],
       q = other.rig.bars[m];
-    const reach = (p.r as number) * this.size + q.r * other.size,
+    const reach = p.r * this.size + q.r * other.size,
       e = this.ends,
       f = other.ends,
       s = n * 6,
@@ -1209,14 +1235,8 @@ export class Ragdoll {
       nz = oz * way;
     }
     const spot = (
-      body: any,
-      bar: {
-        i: any;
-        p: any;
-        q: any;
-        r: string | number | number[] | string[];
-        half: number;
-      },
+      body: Ragdoll,
+      bar: Bar,
       k: number,
       share: number,
       way: number,
@@ -1224,7 +1244,7 @@ export class Ragdoll {
       const j = k * 6,
         e = body.ends,
         c = bar.i * 3,
-        out = (bar.r as number) * body.size * way;
+        out = bar.r * body.size * way;
       return [
         e[j] + (e[j + 3] - e[j]) * share - nx * out - body.at[c],
         e[j + 1] + (e[j + 4] - e[j + 1]) * share - ny * out - body.at[c + 1],
@@ -1271,17 +1291,17 @@ export class Ragdoll {
     }
     return depth;
   }
-  meet(other: any) {
+  meet(other: Ragdoll) {
     if (this.away(other) > 2.3) return;
     for (let n = 0; n < bars.length; n++)
       for (let m = 0; m < bars.length; m++) this.clash(n, other, m, 0.5);
   }
-  away(other: any) {
+  away(other: Ragdoll) {
     const p = this.at,
       q = other.at;
     return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   }
-  survey(walls: any) {
+  survey(walls: Walls) {
     const { x, floor } = this;
     const edges = (this.edges ??= balls.map(() => []));
     for (let i = 0; i < count; i++) {
@@ -1394,9 +1414,11 @@ export class Ragdoll {
     const root = bones.hips.position.clone();
     this.shown = 1;
     this.pose(0);
-    const limp = kept.map(([bone]) => (bone as any).quaternion.clone()),
+    const limp = kept.map(([bone]) => (bone as SceneMesh).quaternion.clone()),
       low = bones.hips.position.clone();
-    kept.forEach(([bone, q]) => (bone as any).quaternion.copy(q));
+    kept.forEach(([bone, q]) =>
+      (bone as SceneMesh).quaternion.copy(q as Quaternion),
+    );
     bones.hips.position.copy(root);
     return { bones: kept.map(([bone]) => bone), limp, low, hips: bones.hips };
   }
@@ -1405,7 +1427,7 @@ export class Ragdoll {
 export function handover(
   saved: {
     bones: (SceneMesh | Quaternion)[];
-    limp: any;
+    limp: Quaternion[];
     low: Vector3;
     hips: SceneMesh;
   },
@@ -1416,7 +1438,7 @@ export function handover(
   if (w <= 0) return false;
   const k = w * w * (3 - 2 * w);
   saved.bones.forEach((bone, i) =>
-    (bone as any).quaternion.slerp(saved.limp[i], k),
+    (bone as SceneMesh).quaternion.slerp(saved.limp[i], k),
   );
   saved.hips.position.lerp(saved.low, k);
   return true;
@@ -1442,9 +1464,9 @@ function part(points: number[][]) {
 }
 const profiles = new Map<
   string,
-  { shape: [number, number, number][][]; top: any }
+  { shape: [number, number, number][][]; top: number }
 >();
-function vehicleShape(kind: string, length: number, height: number) {
+function vehicleShape(kind: string, length: number, height?: number) {
   const key = kind + length.toFixed(2);
   if (profiles.has(key)) return profiles.get(key);
   const e = length / 2;
@@ -1504,8 +1526,8 @@ function vehicleShape(kind: string, length: number, height: number) {
   return made;
 }
 
-const poses = new WeakMap<object, any>();
-const moving: any[] = [];
+const poses = new WeakMap<Vehicle, { x: number; z: number; angle: number }>();
+const moving: Moving[] = [];
 // Advance every limp body in the active zone. `vehicles` yields anything
 // with a pose and a length, and `people` are solid to the bodies.
 export function stepBodies(
@@ -1517,15 +1539,15 @@ export function stepBodies(
     people,
     mine,
   }: {
-    walls: any;
+    walls: Walls;
     indoor: boolean;
-    vehicles: any;
+    vehicles: Iterable<Vehicle>;
     people: Player[];
     mine: Car;
   },
 ) {
   if (!bodies.size || !dt) return;
-  const awake: any[] = [];
+  const awake = [];
   for (const body of bodies) {
     if (body.owner.limp !== body) bodies.delete(body);
     else if (body.indoor === !!indoor) awake.push(body);
@@ -1548,7 +1570,7 @@ export function stepBodies(
     const dx = fresh ? car.x - old.x : Math.sin(car.angle) * v * dt,
       dz = fresh ? car.z - old.z : Math.cos(car.angle) * v * dt;
     const { shape, top } = vehicleShape(
-      car.kind === "bus" ? "bus" : car.label,
+      car.kind === "bus" ? "bus" : car.label!,
       car.length,
       car.height,
     )!;
@@ -1614,7 +1636,7 @@ export function stepBodies(
   const steps = clamp(Math.ceil(dt / step - 0.1), 2, 12),
     h = dt / steps;
   for (const v of moving) {
-    v.tick = 1 / steps;
+    v.tick! = 1 / steps;
     if (v.car) v.car.load = { push: 0, bump: 0, lean: 0 };
   }
   for (const body of live) {
@@ -1637,7 +1659,7 @@ export function stepBodies(
       body.place();
       body.people(people);
       body.vehicles(moving, back);
-      body.walls(body.edges);
+      body.walls(body.edges!);
       body.ground();
       body.join();
       body.learn();
@@ -1669,19 +1691,19 @@ export function stepBodies(
     owner.vy = owner.pushX = owner.pushZ = 0;
   }
   for (const { car } of moving) {
-    const load = car?.load;
+    const load = car?.load as Push | null | undefined;
     if (!load) continue;
-    car.load = null;
+    car!.load = null;
     const loss = clamp(
       Math.abs(load.push) / h / 1450 + (load.bump ? 4 * dt : 0),
       0,
       3,
     );
-    const v = car.velocity;
-    car.velocity = Math.sign(v) * Math.max(0, Math.abs(v) - loss);
-    if (car.nod !== undefined) {
-      car.nod += Math.min(0.25, loss * 0.12) + load.bump * 8 * dt;
-      car.sway += load.lean * 5 * dt;
+    const v = car!.velocity!;
+    car!.velocity = Math.sign(v) * Math.max(0, Math.abs(v) - loss);
+    if (car!.nod !== undefined) {
+      car!.nod! += Math.min(0.25, loss * 0.12) + load.bump * 8 * dt;
+      car!.sway! += load.lean * 5 * dt;
     }
   }
 }

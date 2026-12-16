@@ -1,6 +1,6 @@
 import { clamp } from "./scalar.ts";
 import type { SceneMesh } from "./types.ts";
-import type { KeyframeTrack, AnimationAction } from "three";
+import type { AnimationAction, Bone, KeyframeTrack, Object3D } from "three";
 import {
   AnimationClip,
   AnimationMixer,
@@ -19,11 +19,14 @@ import { Ragdoll, handover, ragdollRig } from "./ragdoll.ts";
 // The mixer only writes tracks that changed since its previous sample. Restore
 // its last output before sampling, never the bind pose. Only the additive
 // layer (lean, planted feet, hands on the bar) needs to be taken off each frame.
-export function poseSampler(mixer: AnimationMixer, bones: any) {
+export function poseSampler(
+  mixer: AnimationMixer,
+  bones: Record<string, Object3D>,
+) {
   const root = bones.hips?.position.clone();
-  const saved = Object.values(bones).map((bone) => [
+  const saved = Object.values(bones).map((bone): [Object3D, Quaternion] => [
     bone,
-    (bone as any).quaternion.clone(),
+    bone.quaternion.clone(),
   ]);
   return (dt: number) => {
     for (const [bone, rotation] of saved) bone.quaternion.copy(rotation);
@@ -107,7 +110,7 @@ interface Leg {
 function footPlacement(
   bones: Record<string, SceneMesh>,
   p: Player,
-  floor: (x: any, z: any, height?: number) => any,
+  floor: (x: number, z: number, height?: number) => number,
 ) {
   const { reach } = limbSolver();
   const legs = ["L", "R"].map(
@@ -212,7 +215,7 @@ function footPlacement(
 // so a walk cycle keeps its footfalls under a crouched body.
 function crouchPose(
   bones: Record<string, SceneMesh>,
-  rotate: (bone: any, x: number, y: number, z: number) => void,
+  rotate: (bone: SceneMesh, x: number, y: number, z: number) => void,
 ) {
   const { reach } = limbSolver();
   const legs = ["L", "R"].map((side, i) => ({
@@ -316,19 +319,25 @@ function remap(keys: number[], time: number) {
   return keys[i + 1] + u * (keys[i + 3] - keys[i + 1]);
 }
 
+export interface Rig {
+  scene: Object3D;
+  animations: AnimationClip[];
+  updateBounds?(joints: Record<string, Object3D>): void;
+}
+
 // Every clip drives the same joints and stays active, including at the
 // loop boundary. All four locomotion clips share a *distance* phase, while
 // the upper body responds independently to changes in speed and heading.
 export function studentPose(
-  { scene: body, animations, updateBounds }: any,
-  p: any,
+  { scene: body, animations, updateBounds }: Rig,
+  p: Player,
   floor = groundY,
 ) {
   const mixer = new AnimationMixer(body),
     actions: Record<string, AnimationAction> = {},
     bones: Record<string, SceneMesh> = {};
-  body.traverse((o: any) => {
-    if (o.isBone) bones[o.name] = o;
+  body.traverse((o) => {
+    if ((o as Object3D as Bone).isBone) bones[o.name] = o;
   });
   for (const clip of animations) {
     const action = mixer.clipAction(clip).play();
@@ -395,7 +404,7 @@ export function studentPose(
     gait = 0,
     wave = 0,
     look = 0,
-    riding: any = null,
+    riding: ReturnType<typeof limeMotion> | null = null,
     turn = 0,
     pitch = 0,
     pivot = 0,
@@ -414,15 +423,15 @@ export function studentPose(
     crouch = 0,
     sawTime = 0,
     bite = 0,
-    bars: any = null,
+    bars: Player["bars"] | null = null,
     grip = 0,
     fallen = false,
     rising: {
       bones: (SceneMesh | Quaternion)[];
-      limp: any;
+      limp: Quaternion[];
       low: Vector3;
       hips: SceneMesh;
-      time?: any;
+      time: number;
     } | null = null;
   // Rolling over swings the limbs under the body. Rest them on the ground.
   const { reach: bend } = limbSolver();
@@ -508,7 +517,7 @@ export function studentPose(
       cue("push_upper", 0.25, thrust * 0.85);
       amount = Math.max(wind, thrust);
     } else if (make) {
-      const [name, keys] = make(p.actionSide);
+      const [name, keys] = make(p.actionSide!);
       const duration = keys[keys.length - 2],
         time = p.actionTime;
       amount = smoothstep(Math.min(time / 0.08, (duration - time) / 0.18));
@@ -644,7 +653,7 @@ export function studentPose(
       return null;
     }
     if (waking) {
-      rising = waking.rise();
+      rising = waking.rise() as typeof rising;
       rising!.time = 0;
     }
     if (rising) {

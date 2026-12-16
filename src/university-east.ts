@@ -134,15 +134,7 @@ function northDriveways(p: ReturnType<typeof ringPaving>) {
 
 // The centre lines remain available for the campus chart. Cut only the
 // segments now covered by the surveyed curb returns or raised platforms.
-export function avenueReplaces(
-  type: string,
-  path:
-    | number[][]
-    | string
-    | (number[] | undefined)[]
-    | (string | number[] | undefined)[],
-  i: number,
-) {
+export function avenueReplaces(type: string, path: number[][], i: number) {
   const [u, v] = path[0] as number[];
   const x = ((path[i - 1]![0] as number) + (path[i]![0] as number)) * 0.5;
   const z = ((path[i - 1]![1] as number) + (path[i]![1] as number)) * 0.5;

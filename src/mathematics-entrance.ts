@@ -14,16 +14,24 @@ import {
 const bronze = 0x3d3834,
   alloy = 0xb8b6ab,
   charcoal = 0x343334;
-const profiles: Record<
-  string,
-  {
-    sill: number;
-    crown: number;
-    colour?: number;
-    fire?: boolean;
-    infill?: number;
-  }
-> = {
+interface Recipe {
+  sill: number;
+  crown: number;
+  colour?: number;
+  fire?: boolean;
+  infill?: number;
+  paint?: number;
+  meeting?: number;
+}
+interface Profile extends Recipe {
+  colour: number;
+  clear: number;
+  post: number;
+  inside?: boolean;
+  direction: number;
+  high: number;
+}
+const profiles: Record<string, Recipe> = {
   "3001 porch": { sill: 0.016, crown: 3.301, colour: 0x37332f },
   "3002 porch": { sill: 0.016, crown: 3.301, colour: 0x37332f },
   2085: { sill: 0.066, crown: 4.224, colour: 0x55534e },
@@ -48,7 +56,7 @@ const profiles: Record<
 
 // The third light is fixed at 2085. It continues above the right-hand
 // sidelite. The powered header stops just after the moving pair.
-function fixedFrame(b: Build, d: Door, p: any) {
+function fixedFrame(b: Build, d: Door, p: Profile) {
   const { clear, post, crown, sill, colour, high, fire } = p;
   const glass = d.internal ? t.insideGlass : t.atrium;
   const surplus = (d.width - clear) / 2;
@@ -160,7 +168,7 @@ function fixedFrame(b: Build, d: Door, p: any) {
 
 // Dark double doors in the faculty walk-through have short narrow lights,
 // kick plates and silver closers. Form the opening through the leaf.
-function stairLeaf(b: Build, p: any, w: number, s: number) {
+function stairLeaf(b: Build, p: Profile, w: number, s: number) {
   const { sill, high, direction } = p;
   const x = (-s * w) / 2,
     top = high - 0.007,
@@ -235,7 +243,7 @@ function stairLeaf(b: Build, p: any, w: number, s: number) {
   exitBar(b, x, 1.016, w, s, -direction);
 }
 
-function screenLeaf(b: Build, p: any, w: number, s: number) {
+function screenLeaf(b: Build, p: Profile, w: number, s: number) {
   const { sill, high, colour, direction, infill, inside } = p;
   const low = sill + 0.021,
     top = high - 0.008;
@@ -296,7 +304,7 @@ function screenLeaf(b: Build, p: any, w: number, s: number) {
 // The Tutte Room has two pairs of solid, almost black leaves with
 // polished round knobs and a green return just behind the dark jamb.
 const knob = new SphereGeometry(0.5, 8, 5);
-function tutteDoor(b: Build, p: any, w: number, s: number) {
+function tutteDoor(b: Build, p: Profile, w: number, s: number) {
   const x = (-s * w) / 2,
     mid = (p.high + p.sill) / 2;
   b.box(
@@ -358,7 +366,7 @@ function tutteDoor(b: Build, p: any, w: number, s: number) {
 
 export function mathEntrance(pivot: Group, d: Door) {
   const tutte = d.classroom === "5501";
-  const recipe = tutte
+  const recipe: Recipe = tutte
     ? { sill: 0.009, crown: 2.266, fire: true, colour: 0x2c2827 }
     : d.classroom
       ? {
@@ -371,7 +379,7 @@ export function mathEntrance(pivot: Group, d: Door) {
       : d.meeting
         ? { sill: 0.012, crown: 3.307, colour: 0x312e2c, meeting: d.meeting }
         : profiles[d.name!];
-  const profile = {
+  const profile: Profile = {
     colour: bronze,
     clear: d.clear ?? d.width - 0.128,
     post: d.post ?? 0,

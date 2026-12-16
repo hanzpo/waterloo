@@ -28,7 +28,7 @@ function bankEnds() {
     z: number;
     y: number;
     angle: number;
-    approach: number[] | [number, number, number | undefined];
+    approach: number[];
   }[] = [];
   for (const f of fans) {
     for (const [i, [r, a, b, count]] of f.banks.entries()) {
@@ -84,11 +84,7 @@ function bankEnds() {
             angle:
               (h.s * Math.PI) / 2 +
               Math.atan(0.044 * side * (Math.abs(cross) - halfAisle)),
-            approach: [a, b, lectureSurface(a, b)] as [
-              number,
-              number,
-              number | undefined,
-            ],
+            approach: [a, b, lectureSurface(a, b)!],
           });
         }
       }
@@ -107,7 +103,7 @@ export function davisSeatNear(x: number, z: number, y: number) {
       z: number;
       y: number;
       angle: number;
-      approach: number[] | [number, number, number | undefined];
+      approach: number[];
     },
     distance = 0.514 ** 2;
   for (const seat of davisSeats) {

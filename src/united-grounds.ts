@@ -1,3 +1,4 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { axes } from "./plan.ts";
 import { plan } from "./utd-plan.ts";
 import { collegeGrade } from "./college-grade.ts";
@@ -23,11 +24,8 @@ const paths = new Map([
   [-269.32, 233.68],
   [-285.69, 231.42],
 ]);
-export function unitedWalk(
-  t: string,
-  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-) {
-  const [x, z] = p[0] as any;
+export function unitedWalk(t: string, p: number[][]) {
+  const [x, z] = p[0];
   return (
     (t === "footway" && paths.get(x) === z) ||
     (t === "steps" && x === -321.95 && z === 204.76)
@@ -91,14 +89,14 @@ export function unitedShrubs() {
 
 export function unitedFlowers(
   set: (
-    model: any,
+    model: GLTF,
     width: number,
     points: number[][],
     range: number,
     tint?: number[],
   ) => void,
-  sedge: any,
-  blooms: any,
+  sedge: GLTF,
+  blooms: GLTF,
 ) {
   // prettier-ignore
   const beds = [

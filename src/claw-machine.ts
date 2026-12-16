@@ -62,7 +62,7 @@ const sweep = (elapsed: number, period: number) =>
   0.5 - 0.5 * Math.cos((elapsed * Math.PI) / period);
 let wins = 0;
 export function playClaw(
-  panel: any,
+  panel: HTMLDialogElement,
   open: (title?: string) => void,
   tone: (f: number, d: number, g?: number, wave?: string) => void,
 ) {

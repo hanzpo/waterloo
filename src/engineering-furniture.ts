@@ -1,3 +1,4 @@
+import type { Object3D } from "three";
 import type { World } from "./world.ts";
 import type { Build } from "./build.ts";
 import type { roomFrame } from "./engineering-axes.ts";
@@ -29,7 +30,7 @@ export function addRoom(
   g.userData.eyeMax = frame.level + 4.27;
   g.updateMatrixWorld(true);
   g.traverse((o) => {
-    if ((o as any) !== g && o.userData.center)
+    if ((o as Object3D) !== g && o.userData.center)
       o.userData.center = o.getWorldPosition(new T.Vector3());
   });
   world.group.add(g);
@@ -345,20 +346,6 @@ export function projector(
   b.box(x, y - 0.042, z, 0.283, 0.083, 0.301, steel, a);
   b.box(x, y - 0.175, z, 0.068, 0.259, 0.085, steel, a);
   b.box(x, y - 0.314, z, 0.394, 0.064, 0.343, 0x8c8b86, a);
-  (b.box as any)(
-    x,
-    y - 0.439,
-    z,
-    0.478,
-    0.197,
-    0.523,
-    0x202124,
-    a,
-    0,
-    0,
-    0,
-    t.painted,
-  );
   const dx = Math.sin(a),
     dz = Math.cos(a);
   b.box(

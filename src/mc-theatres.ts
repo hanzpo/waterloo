@@ -382,7 +382,7 @@ function canopy(b: Build, h: (typeof theatres)[number]) {
 function platform(world: World, h: (typeof theatres)[number], group: Group) {
   const frame = axes(h.centre, -59.193, PI);
   const b = new Build(Infinity);
-  b.walls = floorWalls(world.walls.between(-0.32, 2.26), frame) as any;
+  b.walls = floorWalls(world.walls.between(-0.32, 2.26), frame) as Walls;
   const granite = t.terrazzo.clone();
   granite.color.setRGB(1.882, 2.589, 3.345);
   b.box(0, 0.046, 1.017, 9.927, 0.024, 2.023, 0xc5b9a2);

@@ -1,3 +1,6 @@
+import type { McSeat } from "./mc-room.ts";
+import type { mbet } from "./engineering-conrad-floor.ts";
+import type { labDoors } from "./engineering-ground-floor.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import {
@@ -8,8 +11,8 @@ import {
 
 const pi = Math.PI;
 export const clinic = roomFrame(908, 830, "PSE", 2);
-export const ideasSeats: any[] = [];
-export const ideasDoors: any[] = [];
+export const ideasSeats: McSeat[] = [];
+export const ideasDoors: (typeof labDoors)[number][] = [];
 const entry = (
   id: string | number,
   x: number,
@@ -63,7 +66,18 @@ for (const [i, z] of [2.736, 5.391, 7.962, 10.432, 12.841].entries()) {
     i === 4 ? [5] : undefined,
   );
 }
-export const breakout: any[] = [];
+export interface BreakoutEntry {
+  id: string;
+  l: number;
+  r: number;
+  lo: number;
+  hi: number;
+  other: null | number;
+  x: number;
+  group: (typeof mbet)[number];
+  ends: { x: number; z: number; yaw: number }[];
+}
+export const breakout: BreakoutEntry[] = [];
 for (const [id, l, r, lo, hinge, other, offset] of [
   ["2466", -10.361, -7.367, -8.668, -1, null, 0],
   ["2464", -7.367, -4.456, -5.749, -1, null, 0],
@@ -89,7 +103,7 @@ for (const [id, l, r, lo, hinge, other, offset] of [
     [-1, 1],
     -1,
   );
-  const ends: { x: number; z: any; yaw: number }[] = [];
+  const ends: { x: number; z: number; yaw: number }[] = [];
   if (large)
     for (const d of [-1, 1]) {
       ends.push(

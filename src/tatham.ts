@@ -1,4 +1,4 @@
-import type { SceneMesh } from "./types.ts";
+import type { Door, SceneMesh } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { tcDoors, tcLevels, tcWalls } from "./tatham-floor.ts";
@@ -67,13 +67,13 @@ export function tatham(b: Build) {
 // vertical vision slit and a satin lever beside it.
 export function interviewLeaf(
   leaf: Build,
-  door: any,
+  door: Pick<Door, "angle" | "room">,
   w: number,
   side: number,
   glass: MeshStandardMaterial,
 ) {
   const centre = -side * w * 0.5;
-  const red = door.angle > 0 && door.room[1] === "2";
+  const red = door.angle > 0 && door.room![1] === "2";
   const paint = red ? 0x9d2116 : 0xe7e4d9;
   const slit = -side * (w - 0.183);
   leaf.box(centre, 0.388, 0, w, 0.776, 0.074, paint);

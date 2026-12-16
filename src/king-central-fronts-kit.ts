@@ -59,7 +59,7 @@ export function deck(
   [height, points]: (number | number[][])[],
 ) {
   g.cap(
-    (points as any).map(([r, s]: number[]) => point(r, s)),
+    (points as number[][]).map(([r, s]: number[]) => point(r, s)),
     height as number,
     "lot",
   );
@@ -70,7 +70,7 @@ export function apron(
   [height, points]: (number | number[][])[],
 ) {
   sheet.polygon(
-    (points as any).map(([r, s]: number[]) => point(r, s)),
+    (points as number[][]).map(([r, s]: number[]) => point(r, s)),
     height as number,
   );
 }

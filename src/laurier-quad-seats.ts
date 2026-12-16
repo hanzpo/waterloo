@@ -34,12 +34,12 @@ function lawnBench(x: number, z: number, y: number) {
   }
 }
 
-const terrace: any[] = [],
-  concourse: any[] = [],
+const terrace: (number | boolean)[][] = [],
+  concourse: (number | boolean)[][] = [],
   middle: Point[] = [],
-  wilfs: any[] = [],
+  wilfs: (number | boolean)[][] = [],
   hall: (number | boolean)[][] = [],
-  solarium: any[] = [];
+  solarium: (number | boolean)[][] = [];
 
 function table(
   frame: Frame,
@@ -133,6 +133,7 @@ export function foodCourtChairs(walls: Walls) {
   for (const seats of [terrace, concourse, middle]) {
     const base = seats === terrace ? 0.094 : 4.177;
     const layer = walls.between(base - 0.46, base + 0.916);
-    for (const [x, z] of seats) layer.add([x, z], [x, z], 0.205, false);
+    for (const [x, z] of seats as number[][])
+      layer.add([x, z], [x, z], 0.205, false);
   }
 }

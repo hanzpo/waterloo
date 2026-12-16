@@ -43,11 +43,11 @@ export const phyBanks: { room: string; points: number[][] }[] = [];
 export const phySeats: {
   x: number;
   z: number;
-  y: any;
+  y: number;
   angle: number;
   id: string;
   room: string;
-  approach: any;
+  approach: number[];
 }[] = [];
 function chair(
   room: string,
@@ -222,9 +222,9 @@ export function physicsSeatNear(x: number, z: number, y: number) {
       id: string;
       x: number;
       z: number;
-      y: any;
+      y: number;
       angle: number;
-      approach: any;
+      approach: number[];
     };
   if (y < 0.026 && y > -0.441 && x > 129 && x < 156.09 && z > 120 && z < 133.44)
     for (const seat of lobbySeats) {

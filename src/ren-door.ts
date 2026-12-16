@@ -16,7 +16,7 @@ import {
 export function renisonDoor(pivot: Group, d: Door) {
   const jamb = (d.width - d.clear) * 0.5;
   const timber = d.kind === "chapel";
-  const finish = timber ? 0x433e36 : d.hardware;
+  const finish = timber ? 0x433e36 : d.hardware!;
   const frame = new Build(Infinity);
   for (const side of [-1, 1]) {
     const u = (side * (d.clear + jamb)) / 2;

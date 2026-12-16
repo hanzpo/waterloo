@@ -1,9 +1,10 @@
+import type { FactoryKit } from "./factory-square.ts";
 const silver = 0xb8c1c5,
   jamb = 0x46535c;
 const top = 10.82,
   crown = 9.14;
 
-function phillip({ face, wall, stop, cut, at }: any) {
+function phillip({ face, wall, stop, cut, at }: FactoryKit) {
   const front = (u: number, v: number) => face([u, v], [u + 1, v]);
   const beam = front(156.23, 124.14);
   beam.panel(0, 20.01, crown, top, "tenants");
@@ -54,7 +55,7 @@ function phillip({ face, wall, stop, cut, at }: any) {
   lane.stop(0, 20.01, 0, 0.055, -0.21, top);
 }
 
-function transit({ face, wall, stop, mesh, at, cut, brace }: any) {
+function transit({ face, wall, stop, mesh, at, cut, brace }: FactoryKit) {
   const a = [14.66, -9.88],
     b = [5.14, -3.36],
     c = [5.14, -9.88],
@@ -81,7 +82,7 @@ function transit({ face, wall, stop, mesh, at, cut, brace }: any) {
     [4.87, 6.46, "glass"],
     [6.46, 8.57, "entry"],
     [8.57, s.length, "glass"],
-  ])
+  ] as [number, number, string][])
     s.panel(
       l,
       r,
@@ -106,7 +107,7 @@ function transit({ face, wall, stop, mesh, at, cut, brace }: any) {
   for (let i = 0; i < 3; i++) {
     const p = soffit[i];
     mesh.quad(
-      at(...p),
+      at(...(p as [number, number])),
       half(p, soffit[(i + 1) % 3]),
       middle,
       half(p, soffit[(i + 2) % 3]),
@@ -145,20 +146,7 @@ function transit({ face, wall, stop, mesh, at, cut, brace }: any) {
   dock.stop(0, dock.length);
 }
 
-export interface Options {
-  face: (a: number[], b: number[]) => any;
-  stop: (a: number[], b: number[]) => void;
-  wall: (
-    a: number[],
-    b: number[],
-    c: number,
-    d: number,
-    e: string,
-    f: number,
-  ) => void;
-}
-
-function loading({ face, stop, wall }: Options) {
+function loading({ face, stop, wall }: FactoryKit) {
   const edge = face([112.39, -9.9], [94.48, -9.9]);
   edge.panel(0, 18.74, 4.42, 6.19, "panel");
   edge.panel(0, 3.78, -0.21, 4.42, "ribs");
@@ -183,20 +171,7 @@ function loading({ face, stop, wall }: Options) {
   stop([97.97, -6.26], [97.97, -9.9]);
 }
 
-export interface Kit {
-  face: (a: number[], b: number[]) => any;
-  stop: (a: number[], b: number[]) => void;
-  wall: (
-    a: number[],
-    b: number[],
-    c: number,
-    d: number,
-    e: string,
-    f: number,
-  ) => void;
-}
-
-export function factoryEntrances(kit: Kit) {
+export function factoryEntrances(kit: FactoryKit) {
   phillip(kit);
   transit(kit);
   loading(kit);

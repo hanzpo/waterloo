@@ -1,3 +1,4 @@
+import type { Run } from "./ion.ts";
 import type { Texture, Group } from "three";
 import {
   BufferGeometry,
@@ -18,15 +19,15 @@ const side = [0, 2, 0, 1],
   amberSide = [0, 1, 0, 0];
 
 function junction(
-  south: any,
-  north: any,
-  a: string | number,
-  b: string | number,
-  at: string | number,
+  south: Run,
+  north: Run,
+  a: number,
+  b: number,
+  at: "allenAt" | "hospitalAt",
 ) {
-  function pass(trip: any, v: string | number, offset: number) {
+  function pass(trip: Run, v: number, offset: number) {
     const { line } = trip;
-    return trip.phaseAt(line[at](v) + offset);
+    return trip.phaseAt(line[at]!(v) + offset)!;
   }
   const first = pass(south, a, -halfLength);
   const last = pass(south, b, halfLength);
@@ -57,7 +58,7 @@ function cycle(centre: number, width: number) {
   };
 }
 
-const crossings: [string, number, number, string?][] = [
+const crossings: [string, number, number, ("allenAt" | "hospitalAt")?][] = [
   ["kingJohn", 146, 173, "allenAt"],
   ["kingUnion", 340, 375, "allenAt"],
   ["kingMountHope", -75, -53, "hospitalAt"],
@@ -71,10 +72,10 @@ const crossings: [string, number, number, string?][] = [
 ];
 const states = Object.fromEntries(crossings.map(([key]) => [key, closed]));
 let version = 0,
-  route: any,
-  phases: ((clock: any) => number[])[],
+  route: Run[],
+  phases: ((clock: number) => number[])[],
   last: number;
-export function allenSignals(clock: number, trips: any[]) {
+export function allenSignals(clock: number, trips: Run[]) {
   if (route !== trips) {
     phases = crossings.map(([, a, b, at]) =>
       at ? junction(trips[0], trips[1], a, b, at) : cycle(a, b),
@@ -101,17 +102,17 @@ export function signalFaces(group: Group, map: Texture) {
     coords: number[] = [],
     indices: number[] = [],
     heads: {
-      crossing: any;
-      column: any;
+      crossing: string;
+      column: number;
       start: number;
       x: number;
       w: number;
     }[] = [];
   function lamp(
-    crossing: any,
+    crossing: string,
     column: number,
-    a: any[],
-    b: any[],
+    a: number[],
+    b: number[],
     y: number,
     top: number,
   ) {

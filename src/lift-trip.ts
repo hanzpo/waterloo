@@ -1,3 +1,4 @@
+import type { Peer } from "./multiplayer.ts";
 import { smoothstep } from "./ease.ts";
 import { delta, Player } from "./motion.ts";
 
@@ -84,26 +85,38 @@ export function walkPassenger(
 
 // Another player's ride runs in their own browser. Open the landing they walk
 // through and carry the cabin with them, so nobody passes a shut door here.
+export type Tone = (
+  pitch: number,
+  length: number,
+  gain?: number,
+  wave?: string,
+) => void;
+// The menu that a lift opens to ask for a floor.
+export type LiftMenu = [
+  open: (title: string) => void,
+  button: (label: string, press?: () => void, gold?: boolean) => void,
+  close: () => void,
+  tone: Tone,
+];
+
 export function followRiders(
-  levels: number[] | (number | number[][])[] | (number | null)[],
-  place: (peer: any, i: number) => any,
+  levels: (number | null)[],
+  place: (peer: Peer, i: number) => [number, number],
   open: (i: number, b: number) => void,
-  cabin: (height: any, b: number, c: number) => void,
+  cabin: (height: number | null, b: number, c: number) => void,
 ) {
   const amount = levels.map(() => 0);
-  let height: any = null;
-  return (peers: any, dt: number) => {
-    let y: any = null,
+  let height: number | null = null;
+  return (peers: Peer[], dt: number) => {
+    let y = null,
       landing = -1;
     for (const peer of peers) {
-      const i = levels.findIndex(
-        (h) => Math.abs(peer.y - (h! as number)) < 0.06,
-      );
+      const i = levels.findIndex((h) => Math.abs(peer.y - h!) < 0.06);
       const [u, v] = place(peer, i);
       if (u < -2.2 || u > 0.95 || Math.abs(v) > 0.6) continue;
       if (
-        peer.y < Math.min(...(levels as any)) - 0.1 ||
-        peer.y > Math.max(...(levels as any)) + 0.1
+        peer.y < Math.min(...(levels as number[])) - 0.1 ||
+        peer.y > Math.max(...(levels as number[])) + 0.1
       )
         continue;
       if (u > 0.25 && (Math.abs(v) > 0.15 || peer.speed < 0.4)) continue;

@@ -31,7 +31,7 @@ function signs(b: Build) {
     w: number,
     h: number,
     angle: number,
-    draw: (g: any, w: any, h: any) => void,
+    draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
   ) {
     const [x, z] = ec1Point(u, v);
     b.panel(x, y, z, w, h, angle + ec1Frame.angle, draw, 512);
@@ -150,7 +150,7 @@ function signs(b: Build) {
 }
 
 function entranceCourt(b: Build, data: Campus) {
-  const p = ringPaving(b, ([x, z]: any) => eastGrade(x, z)),
+  const p = ringPaving(b, (x, z) => eastGrade(x, z)),
     at = ec1Point;
   // Complete Lot 31 from the mapped seam to the head of the approach.
   // Leave the pedestrian strip between the two pairs of marked stalls.
@@ -174,16 +174,16 @@ function entranceCourt(b: Build, data: Campus) {
     p.decal(...at(u, 29), ec1Frame.angle, 1.484, 1.556, 2, 0.036);
     const [x, z] = at(u, -36),
       y = eastGrade(x, z);
-    b.pole(x, y + 0.947, z, 0.067, 1.912, 0x828481);
-    b.box(x, y + 1.843, z, 0.337, 0.462, 0.038, 0x30557b, ec1Frame.angle);
+    b.pole(x, y! + 0.947, z, 0.067, 1.912, 0x828481);
+    b.box(x, y! + 1.843, z, 0.337, 0.462, 0.038, 0x30557b, ec1Frame.angle);
     const [l, n] = at(u - 1.91, -35.43),
       [r, s] = at(u + 1.91, -35.43);
     b.face(
       [
-        [l, y + 1.737, n],
-        [r, y + 1.737, s],
-        [r, y + 2.048, s],
-        [l, y + 2.048, n],
+        [l, y! + 1.737, n],
+        [r, y! + 1.737, s],
+        [r, y! + 2.048, s],
+        [l, y! + 2.048, n],
       ],
       p.stencil,
       [
@@ -193,7 +193,7 @@ function entranceCourt(b: Build, data: Campus) {
         [0.012, 0.488],
       ],
     );
-    b.walls.below(y + 2.08).add([x, z], [x, z], 0.055);
+    b.walls.below(y! + 2.08).add([x, z], [x, z], 0.055);
   }
   for (const u of [699, 847]) {
     for (let v = -33; v < 28; v += 8)
@@ -204,10 +204,10 @@ function entranceCourt(b: Build, data: Campus) {
     const [x, z] = at(u, -55),
       y = eastGrade(x, z),
       h = i === 1 ? 10.35 : 9.41;
-    b.pole(x, y + h / 2, z, 0.108, h, 0xbbc1bc, 0, 0, 0, t.zinc);
-    b.pole(x, y + 0.163, z, 0.403, 0.35, 0x888479);
-    b.walls.below(y + h).add([x, z], [x, z], 0.191);
-    return [x, z, y + h];
+    b.pole(x, y! + h / 2, z, 0.108, h, 0xbbc1bc, 0, 0, 0, t.zinc);
+    b.pole(x, y! + 0.163, z, 0.403, 0.35, 0x888479);
+    b.walls.below(y! + h).add([x, z], [x, z], 0.191);
+    return [x, z, y! + h];
   });
   campusFlags(b, "EC1 • flag court", tips);
   // Bike hoops at both sides of the arcade and the low stone returns.

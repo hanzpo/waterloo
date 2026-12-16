@@ -45,43 +45,27 @@ const crest = [
 
 export const slopes = toe.map((a, i) => {
   const next = (i + 1) % toe.length;
-  return [a, toe[next], crest[next], crest[i], i === 5 ? "asphalt" : "grass"];
+  return [
+    a,
+    toe[next],
+    crest[next],
+    crest[i],
+    i === 5 ? "asphalt" : "grass",
+  ] as [...corners: [number[], number[], number[], number[]], finish: string];
 });
 
-function cross(
-  a: number[] | string,
-  b: number[] | string,
-  x: number,
-  z: number,
-) {
+function cross(a: number[], b: number[], x: number, z: number) {
   return (
     (x - (a[0] as number)) * ((b[1] as number) - (a[1] as number)) -
     (z - (a[1] as number)) * ((b[0] as number) - (a[0] as number))
   );
 }
 
-function ratio(
-  a: number[] | string,
-  b: number[] | string,
-  c: number[] | string,
-  x: number,
-  z: number,
-) {
+function ratio(a: number[], b: number[], c: number[], x: number, z: number) {
   const t = cross(a, b, x, z);
   if (t < -1e-8 || cross(b, c, x, z) < -1e-8 || cross(c, a, x, z) < -1e-8)
     return;
-  return Math.max(
-    0,
-    Math.min(
-      1,
-      t /
-        (cross as any)(
-          a,
-          b,
-          ...(c as [string | number, string | number] as any),
-        ),
-    ),
-  );
+  return Math.max(0, Math.min(1, t / cross(a, b, ...(c as [number, number]))));
 }
 
 export function kingWeberLevel(x: number, z: number) {

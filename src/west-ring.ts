@@ -18,16 +18,8 @@ const replacements = new Set([
   "-99.39,-45.19",
   "-242.86,-282.09",
 ]);
-export function westPath(
-  type: string,
-  p:
-    | number[][]
-    | string
-    | (number[] | undefined)[]
-    | (string | number[] | undefined)[],
-  i: number,
-) {
-  const [x, z] = p[0] as any;
+export function westPath(type: string, p: number[][], i: number) {
+  const [x, z] = p[0]!;
   if (type === "unclassified" && x === -54.69 && z === 10.51) return i >= 14;
   if (type === "service") {
     if (x === -95.81 && z === -269.08) return i >= 6;
@@ -58,7 +50,7 @@ const point = (s: number, v: number): [number, number] => [
   -189.38 + 0.70236 * s - 0.711822 * v,
   -158.74 + 0.711822 * s + 0.70236 * v,
 ];
-const rev = (a: number[][] | (number[] | undefined)[]) => a.slice().reverse();
+const rev = (a: number[][]) => a.slice().reverse();
 function bend(p: ReturnType<typeof ringPaving>) {
   const { curb, band, slab, line, stripe, yellow } = p;
   const walk = (a: number[][]) => slab(a, t.court, 0.034);
@@ -109,7 +101,7 @@ function bend(p: ReturnType<typeof ringPaving>) {
     [-221.91, -281.29, 0.047],
     [-222.62, -277.81],
   ];
-  slab([...north, ...back, ...south, ...rev(east)]);
+  slab([...north, ...back, ...south, ...rev(east)]!);
   curb(north, -1);
   curb(back, -1);
 
@@ -203,13 +195,13 @@ function bend(p: ReturnType<typeof ringPaving>) {
   return {
     outer: [...south, ...outer.slice(1)],
     inner: [...east, ...inner.slice(1)],
-    centre: centre.at(-1),
-    edge: edge.at(-1),
+    centre: centre.at(-1)!,
+    edge: edge.at(-1)!,
   };
 }
 
 function villageTrail(p: ReturnType<typeof ringPaving>) {
-  const trail = (a: (number[] | undefined)[]) => p.slab(a, t.path, 0.034);
+  const trail = (a: number[][]) => p.slab(a!, t.path, 0.034);
   // The crossing approach divides into two forks, with narrow trails
   // branching uphill to the residence court rather than joining the road.
   const left = [
@@ -280,10 +272,10 @@ function pacApproach(
   drive: ReturnType<typeof bend>,
 ) {
   const { centre, edge } = drive,
-    inner = drive.inner.at(-1),
-    outer = drive.outer.at(-1);
+    inner = drive.inner.at(-1)!,
+    outer = drive.outer.at(-1)!;
   const { curb, slab, line, stripe, white, yellow } = p;
-  const paving = (a: (number[] | undefined)[]) => slab(a, t.court, 0.034);
+  const paving = (a: number[][]) => slab(a!, t.court, 0.034);
   // This flared throat is the driveway to the north PAC parking area.
   // Its stop line is on one lane of the access only.
   const left = [
@@ -315,8 +307,8 @@ function pacApproach(
     [-206.72, -173.35, 0.05],
     point(-17.34, 4.44),
   ];
-  slab([...left, ...right, ...rev(trail)]);
-  curb([...drive.inner, ...left.slice(1)], 1);
+  slab([...left, ...right, ...rev(trail)]!);
+  curb([...drive.inner, ...left.slice(1)]!, 1);
   paving([...left.slice(0, 5), [-199.71, -183.84], edge]);
   slab(
     [
@@ -333,7 +325,7 @@ function pacApproach(
   line([-201.01, -181.56], [-197.96, -178.13], 0.306);
   line([-199.23, -180.03], [-192.07, -183.84], 0.086, yellow);
   const west = [
-    trail.at(-1),
+    trail.at(-1)!,
     point(-4.72, 4.11),
     [...point(-2.84, 4.09), 0.06],
     [...point(-2.05, 4.11), 0.043],
@@ -342,7 +334,7 @@ function pacApproach(
     point(16.21, 4.03),
   ];
   const east = [
-    right.at(-1),
+    right.at(-1)!,
     point(-4.72, -4.01),
     point(-2.84, -4.01),
     [...point(-2.05, -4.01), 0.043],
@@ -434,13 +426,12 @@ function pacApproach(
 function bikeCentre(
   b: Build,
   p: ReturnType<typeof ringPaving>,
-  drive: { west: (number[] | undefined)[]; east: (number[] | undefined)[] },
+  drive: { west: number[][]; east: number[][] },
 ) {
-  const a = drive.west.at(-1),
-    c = drive.east.at(-1);
+  const a = drive.west.at(-1)!,
+    c = drive.east.at(-1)!;
   const { slab, curb, line, stripe } = p;
-  const walk = (q: (number[] | undefined)[] | number[][]) =>
-    slab(q, t.court, 0.034);
+  const walk = (q: number[][]) => slab(q!, t.court, 0.034);
   // Preserve the existing incised service ramp to the Bike Centre.
   // The dark asphalt meets its mouth. The walk rejoins the other edge.
   const west = [a, point(73.81, 4.01)];
@@ -460,8 +451,8 @@ function bikeCentre(
     point(84.81, -4.24),
   ];
   const road = point(84.81, 3.98);
-  slab([...west, road, ...rev(south), ...rev(north)]);
-  curb([...drive.east, ...north.slice(1)], 1);
+  slab([...west, road, ...rev(south), ...rev(north)]!);
+  curb([...drive.east, ...north.slice(1)]!, 1);
   stripe([point(16.21, -0.05), point(73.81, -0.112), point(84.81, -0.134)]);
 
   slab(
@@ -515,10 +506,10 @@ function bikeCentre(
 }
 function lake(
   p: ReturnType<typeof ringPaving>,
-  drive: { west: (number[] | undefined)[]; east: number[][] },
+  drive: { west: number[][]; east: number[][] },
 ) {
-  const west = drive.west.at(-1),
-    east = drive.east.at(-1);
+  const west = drive.west.at(-1)!,
+    east = drive.east.at(-1)!;
   const { slab, curb, line, stripe, band, yellow } = p;
   const front = [
     east,
@@ -539,8 +530,8 @@ function lake(
     [-76.901266, -41.314645],
   ];
   band(front, bank);
-  curb([...drive.east, ...front.slice(1)], 1);
-  curb([...drive.west, ...bank.slice(1)], -1);
+  curb([...drive.east, ...front.slice(1)]!, 1);
+  curb([...drive.west, ...bank.slice(1)]!, -1);
   stripe([
     point(84.81, -0.134),
     point(111, -0.305),
@@ -558,7 +549,7 @@ function lake(
   }
   // Back of the east landing bows into the lawn at both ends,
   // enclosing separate planted islands at the SLC door.
-  const walk = (a: (number[] | undefined)[]) => slab(a, t.court, 0.034);
+  const walk = (a: number[][]) => slab(a!, t.court, 0.034);
   const inlet = point(105.2, -7.53),
     exit = point(158.7, -8.46);
   walk([

@@ -1,3 +1,4 @@
+import type { Reader } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { World } from "./world.ts";
 import type { railLine } from "./rail.ts";
@@ -69,7 +70,7 @@ export function station(
       r: number,
       w: number,
       h: number,
-      draw: (g: any, w: any, h: any) => void,
+      draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
     ) => {
       const [x, z] = point(u, r * side);
       b.panel(x, y, z, w, h, angle + (side > 0 ? PI : 0), draw, 768);
@@ -202,15 +203,15 @@ export function station(
     b.tube([x, 0.88, -81.17], [x, 0.88, -81.96], 0.054, metal);
     b.walls.below(0.91).add([x, -81.17], [x, -81.96], 0.036, false);
   }
-  approach(b, world, lines, paths);
+  approach(b, world as Build, lines, paths);
   uptownWalls(world);
-  busPlatforms(world);
+  busPlatforms(world as Build);
   return farePads(b, city ? allReaders : southReaders);
 }
 
-function farePads(b: Build, readers: any[]) {
+function farePads(b: Build, readers: Reader[]) {
   const lights = new Map<
-    { machine: boolean; x: any; z: any; y: number; nx: number; nz: number },
+    Reader,
     T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>
   >();
   for (const r of readers) {
@@ -263,14 +264,7 @@ function farePads(b: Build, readers: any[]) {
   let active: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> | null | undefined,
     seconds = 0;
   return {
-    blink(r: {
-      machine: boolean;
-      x: any;
-      z: any;
-      y: number;
-      nx: number;
-      nz: number;
-    }) {
+    blink(r: Reader) {
       if (active) active.visible = false;
       active = lights.get(r);
       if (active) active.visible = true;
@@ -286,7 +280,7 @@ function farePads(b: Build, readers: any[]) {
 }
 function approach(
   b: Build,
-  world: any,
+  world: Build,
   lines: ReturnType<typeof railLine>[],
   paths: [string, number[][]][],
 ) {
@@ -330,12 +324,7 @@ function approach(
   }
   // The fences turn on different radii to clear Laurel Trail and the bank.
   // Leave breaks for the Ring Road steps and the lower E5 approach.
-  const fence = (
-    line:
-      | [number[], number[], number[], number[]?, number[]?, number[]?]
-      | number[][],
-    brace = false,
-  ) => {
+  const fence = (line: number[][], brace = false) => {
     for (let j = 1; j < line.length; j++) {
       const a = line[j - 1]!,
         c = line[j]!,

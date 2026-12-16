@@ -1,7 +1,7 @@
+import type { Player, Walls } from "./motion.ts";
 import type { Flight } from "./levels.ts";
 import type { World } from "./world.ts";
 import type { Group } from "three";
-import type { Player } from "./motion.ts";
 import { sealedPanel } from "./pac-faced.ts";
 import { stairCorners } from "./pac-corners-floor.ts";
 import { cornerFinishes, cornerRooms } from "./pac-corners.ts";
@@ -188,7 +188,7 @@ function blade(
   h: number,
   angle: number,
   label: string,
-  align = "center",
+  align: CanvasTextAlign = "center",
 ) {
   const c = Math.cos(angle),
     s = Math.sin(angle);
@@ -206,7 +206,7 @@ function blade(
       g.font =
         "600 " + Math.round(h * (label.length > 24 ? 0.35 : 0.47)) + "px Arial";
       g.textBaseline = "middle";
-      g.textAlign = align as any;
+      g.textAlign = align;
       g.fillText(label, align === "left" ? w * 0.05 : w / 2, h / 2, w * 0.917);
     },
   );
@@ -377,7 +377,7 @@ function reception(b: Build, blackTile: MeshStandardMaterial) {
     [cabinets[2], cabinets[3]],
     [cabinets[4], cabinets[5]],
     [cabinets.at(-1), -26.529],
-  ] as [number | undefined, number][]) {
+  ] as number[][]) {
     b.walls.add([laneU, v!], [laneU, to], 0.018, false);
     pane(
       b,
@@ -461,7 +461,7 @@ function rear(b: Build, blackTile: MeshStandardMaterial) {
 }
 export function installPAC(world: World) {
   const b = new Build(Infinity);
-  b.walls = floorWalls(world.walls.between(-0.475, 2.982), pacFrame) as any;
+  b.walls = floorWalls(world.walls.between(-0.475, 2.982), pacFrame) as Walls;
   const porcelain = tile(false),
     charcoal = tile(true, true);
   approach(b, porcelain);

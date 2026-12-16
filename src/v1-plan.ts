@@ -485,7 +485,7 @@ export const landings = [
 ];
 
 // prettier-ignore
-export const runs: any[] = [
+export const runs = [
 ];
 
 // prettier-ignore

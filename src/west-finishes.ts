@@ -1,9 +1,10 @@
+import type { MeshStandardMaterial } from "three";
 import type { SceneMesh } from "./types.ts";
 // Level and colour changes are keyed to actual finishes in West.blend.
 export function finishWest(
   o: SceneMesh,
   name: string,
-  finish: (m: any, detail: string) => void,
+  finish: (m: MeshStandardMaterial, detail: string) => void,
 ) {
   if (name === "Linen lap boards") {
     finish(

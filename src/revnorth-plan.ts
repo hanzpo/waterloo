@@ -17,27 +17,27 @@ export const layers: [number, number, number, number, number[][]][] = [
 ];
 
 // prettier-ignore
-export const entries: any[] = [
+export const entries = [
 ];
 
 // prettier-ignore
-export const climbs: any[] = [
+export const climbs = [
 ];
 
 // prettier-ignore
-export const landings: any[] = [
+export const landings = [
 ];
 
 // prettier-ignore
-export const runs: any[] = [
+export const runs = [
 ];
 
 // prettier-ignore
-export const rooms: any[] = [
+export const rooms = [
 ];
 
 // prettier-ignore
-export const chairs: any[] = [
+export const chairs = [
 ];
 
 // prettier-ignore

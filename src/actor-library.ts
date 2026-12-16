@@ -1,10 +1,11 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 
 import type {
+  BufferGeometry,
+  Skeleton,
   Bone,
   MeshStandardMaterial,
   WebGLProgramParametersWithUniforms,
-  Scene,
 } from "three";
 import type { SceneMesh } from "./types.ts";
 
@@ -33,24 +34,33 @@ import { fitCollar, fitOutfit, fitPonytail } from "./wardrobe.ts";
 import { dress } from "./portrait.ts";
 import { swatches } from "./traits.ts";
 
-const finishes = new WeakMap<MeshStandardMaterial, any>();
-function finish(
+// The natural hair of one face, read by its dye.
+interface HairSource {
+  colour: string;
+  median: number;
+  ponytail?: boolean;
+  curls?: boolean;
+}
+type Loaded = Pick<GLTF, "scene">;
+type Tailor = ReturnType<typeof dress>;
+export type Avatar = ReturnType<ReturnType<typeof actorLibrary>["make"]>;
+
+const finishes = new WeakMap<
+  MeshStandardMaterial,
+  Partial<Record<string | number, MeshStandardMaterial>>
+>();
+function finish<K extends string | number>(
   material: MeshStandardMaterial,
-  index: string | number,
-  apply: (tinted: any, index: any, source: any) => void,
-  source?: {
-    colour: string;
-    median: number;
-    ponytail?: boolean;
-    curls?: boolean;
-  },
+  index: K,
+  apply: (tinted: MeshStandardMaterial, index: K, source: HairSource) => void,
+  source?: HairSource,
 ) {
   if (!index) return material;
-  if (!finishes.has(material)) finishes.set(material, []);
-  const variants = finishes.get(material);
-  if (variants[index]) return variants[index];
+  if (!finishes.has(material)) finishes.set(material, {});
+  const variants = finishes.get(material)!;
+  if (variants[index]) return variants[index]!;
   const tinted = material.clone();
-  apply(tinted, index, source);
+  apply(tinted, index, source!);
   variants[index] = tinted;
   return tinted;
 }
@@ -60,7 +70,7 @@ export const clothDye = `
       float folds=dot(vec3(.2126,.7152,.0722),diffuseColor.rgb);
       vec3 cloth=coatTone*clamp(folds*12.25,0.,2.76);
       diffuseColor.rgb=mix(diffuseColor.rgb,cloth,clamp(clothMask,0.,1.)*.936);`;
-function fabric(tinted: MeshStandardMaterial, index: number) {
+function fabric(tinted: MeshStandardMaterial, index: string | number) {
   // Staff uniform swatches are local to their station. Keep the saved
   // and networked profile palette independent of any scripted outfits.
   const dye = new Color(
@@ -103,7 +113,7 @@ export function curlNormals(shader: WebGLProgramParametersWithUniforms) {
 function hair(
   tinted: MeshStandardMaterial,
   index: number,
-  { median, curls }: { median: any; curls: any },
+  { median, curls }: HairSource,
 ) {
   const tint = new Color(hairColours[index][1]!);
   tinted.customProgramCacheKey = () => (curls ? "dyed-curls" : "dyed-hair");
@@ -138,9 +148,12 @@ function parts(scene: Object3D) {
 // Only the full models carry the complete animation set. If a saved face
 // is temporarily unavailable, borrow another rig and stream the requested
 // surfaces normally. Prefer an outfit we were going to download anyway.
-export async function loadRig(look: number, load: (a: string) => any) {
+export async function loadRig(
+  look: number,
+  load: (a: string) => Promise<GLTF>,
+) {
   const order = new Set([actorId(look), outfitId(look), ...actors.keys()]);
-  let firstError: any;
+  let firstError: unknown;
   for (const id of order) {
     try {
       return { model: await load(actors[id][0]), id };
@@ -156,24 +169,24 @@ export async function loadRig(look: number, load: (a: string) => any) {
 export function actorLibrary(
   local: GLTF,
   original: number,
-  load: (filename: string) => any,
+  load: (filename: string) => Loaded | Promise<Loaded>,
   phone = false,
   portrait?: Group | null,
   lime?: GLTF,
 ) {
   const ready = new Map<number, SceneMesh[]>(),
     pending = new Map<number, boolean>(),
-    delayed = new Map<number, any>();
+    delayed = new Map<number, number>();
   const queue: number[] = [];
   let inFlight = 0,
-    register: (root: any) => void,
-    prepare: (group: any) => any;
+    register: (root: Object3D) => void,
+    prepare: (group: Group) => Promise<unknown> | undefined;
   const originals = parts(local.scene);
-  const meshCache = new WeakMap<SceneMesh, WeakMap<any, any>>();
-  const hairSource = new WeakMap<
+  const meshCache = new WeakMap<
     SceneMesh,
-    { colour: string; median: number; ponytail?: boolean; curls?: boolean }
+    WeakMap<Skeleton, SkinnedMesh<BufferGeometry, MeshStandardMaterial>>
   >();
+  const hairSource = new WeakMap<SceneMesh, HairSource>();
   function accept(id: number, root: Object3D) {
     const skins = parts(root);
     const joints = originals[0].skeleton!.bones;
@@ -207,7 +220,7 @@ export function actorLibrary(
       Promise.resolve()
         .then(() => load(filename))
         .then(({ scene }: { scene: Object3D }) => accept(key, scene))
-        .catch((error: any) => {
+        .catch((error) => {
           console.warn(
             "Keeping current outfit until " + filename + " loads",
             error,
@@ -225,7 +238,7 @@ export function actorLibrary(
     if (
       ready.has(key) ||
       pending.has(key) ||
-      delayed.get(key) > performance.now()
+      delayed.get(key)! > performance.now()
     )
       return;
     pending.set(key, true);
@@ -234,8 +247,12 @@ export function actorLibrary(
     pump();
   }
   // Reuse a fitted pair across all colours, room slots and preview changes.
-  const fitted = new Map<number, any>();
-  function surfaces(look: number, high: boolean, tailor: any) {
+  const fitted = new Map<number, SceneMesh[]>();
+  function surfaces(
+    look: number,
+    high: boolean,
+    tailor: Tailor | false | undefined,
+  ): SceneMesh[] {
     const face = actorId(look) * 2 + Number(!high);
     const outfit = outfitId(look) * 2 + Number(!high);
     request(face);
@@ -248,11 +265,11 @@ export function actorLibrary(
     const a = fallback && ready.has(face ^ 1) ? face ^ 1 : face;
     const b = fallback && ready.has(outfit ^ 1) ? outfit ^ 1 : outfit;
     if (!ready.has(a) || !ready.has(b)) return ready.get(a) ?? originals;
-    if (tailor) return tailor(ready.get(a), ready.get(b), look, !high);
+    if (tailor) return tailor(ready.get(a)!, ready.get(b)!, look, !high);
     const key = a * actors.length * 2 + b;
     if (!fitted.has(key))
-      fitted.set(key, fitOutfit(ready.get(a), ready.get(b)!, outfitId(look)));
-    return fitted.get(key);
+      fitted.set(key, fitOutfit(ready.get(a)!, ready.get(b)!, outfitId(look)));
+    return fitted.get(key)!;
   }
   function make(look: number | string, near = false, uniform?: string) {
     const scene = clone(local.scene);
@@ -266,13 +283,7 @@ export function actorLibrary(
     const headBounds = new Sphere(new Vector3(0, 1.6, 0), 0.5);
     const bodyBounds = new Sphere(new Vector3(0, 0.93, 0), 1.32);
     const toLocal = new Matrix4();
-    function updateBounds({
-      head,
-      hips,
-    }: {
-      head: SceneMesh;
-      hips: SceneMesh;
-    }) {
+    function updateBounds({ head, hips }: { head: Object3D; hips: Object3D }) {
       head.updateWorldMatrix(true, false);
       parent.updateWorldMatrix(true, false);
       toLocal.copy(parent.matrixWorld).invert();
@@ -287,35 +298,36 @@ export function actorLibrary(
     // the uploaded joints cancel that motion out, so leave both as they are.
     let resting = false,
       uploaded = false;
-    const held = (o: Bone) => {
+    const held = (o: Object3D) => {
       const { updateMatrixWorld } = o;
-      return function (this: any, force: any) {
+      return function (this: Object3D & Partial<SceneMesh>, force?: boolean) {
         if (!resting) updateMatrixWorld.call(this, force);
         else if (this.isSkinnedMesh)
           Object3D.prototype.updateMatrixWorld.call(this, force);
       };
     };
     for (const bone of skeleton.bones)
-      if (!(bone.parent! as any)?.isBone) bone.updateMatrixWorld = held(bone);
+      if (!(bone.parent as Bone | null)?.isBone)
+        bone.updateMatrixWorld = held(bone);
     const { update } = skeleton;
     skeleton.update = function () {
       if (resting && uploaded) return;
       uploaded = true;
       update.call(this);
     };
-    function hold(value: any) {
+    function hold(value: boolean) {
       resting = value;
       if (!resting) uploaded = false;
     }
-    let current: any = null,
+    let current: SceneMesh[] | null = null,
       lastStyle: string | number,
-      wardrobe: (person: any, outfit: any, style: any, low: any) => any,
+      wardrobe: Tailor | undefined,
       high = near,
-      views: any[] = [],
-      spare: any = null;
+      views: ReturnType<typeof bindings> = [],
+      spare: SceneMesh[] | null = null;
     // Cache only the bindings for a live rig. Geometry and materials
     // remain shared even when every pedestrian has a different outfit.
-    function bindings(target: any, style: number, custom: boolean) {
+    function bindings(target: SceneMesh[], style: number, custom: boolean) {
       return target.map((source: SceneMesh) => {
         if (!meshCache.has(source)) meshCache.set(source, new WeakMap());
         const cache = meshCache.get(source)!;
@@ -336,7 +348,7 @@ export function actorLibrary(
           cache.set(skeleton, mesh);
         }
         const m = source.material;
-        if (custom && (wardrobe as any)) mesh.material = m;
+        if (custom && wardrobe) mesh.material = m;
         else if (source.geometry.hasAttribute("_cloth"))
           mesh.material = finish(
             m,
@@ -412,7 +424,10 @@ export function actorLibrary(
     available(look: number) {
       return loaded(actorId(look)) && loaded(outfitId(look));
     },
-    bind(fn: (root: Scene) => void, compile: (group: any) => any) {
+    bind(
+      fn: (root: Object3D) => void,
+      compile: (group: Group) => Promise<unknown> | undefined,
+    ) {
       register = fn;
       prepare = compile;
     },

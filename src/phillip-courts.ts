@@ -59,10 +59,10 @@ original.splice(south, 0, { z: -430, points: cross });
 // Keep Society's registration controls. Columbia owns the complete
 // northern surface up to the shared Lester and Phillip section.
 const towerRows = original.map((row) => lesterHousing(row, true));
-export const columbiaTowers = towerRows.filter((r) => r.z! < lesterNorth);
+export const columbiaTowers = towerRows.filter((r) => r.z < lesterNorth);
 export const towerGround = towerRows
-  .filter((r) => r.z! >= lesterNorth)
-  .map(joinAlbert as any);
+  .filter((r) => r.z >= lesterNorth)
+  .map(joinAlbert);
 
 // Elora faces Phillip at grade. The lobby on the other side opens onto
 // the raised courtyard, over the backs of the commercial suites. Hold
@@ -139,11 +139,11 @@ export function housingGrade(x: number, z: number) {
     hi = rows.length - 1;
   while (hi - lo > 1) {
     const k = (hi + lo) >> 1;
-    if ((rows[k] as any).z > z) hi = k;
+    if (rows[k].z > z) hi = k;
     else lo = k;
   }
-  const { z: n, points: a } = rows[lo] as any,
-    { z: s, points: b } = rows[hi] as any,
+  const { z: n, points: a } = rows[lo],
+    { z: s, points: b } = rows[hi],
     t = (z - n) / (s - n);
   const at = (i: number) => a[i][0] + t * (b[i][0] - a[i][0]);
   let j = 0;

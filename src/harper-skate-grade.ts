@@ -171,15 +171,32 @@ const grade = (p: number[]) =>
   p[2] === lower || p[2] === -0.018 ? 0 : p[2] - 0.019;
 const lawn = ([x, z, u = x, v = z]: number[]) => point(u, v, -0.018);
 export const harperSkateCuts = [
-  [...west, ...east].map((p) => (harper.point as any)(...lawn(p))),
+  [...west, ...east].map((p) =>
+    harper.point(...(lawn(p) as unknown as [number, number])),
+  ),
 ];
 
-let surface: { faces: any; bins: Map<any, any> };
+type Face = [a: number[], b: number[], c: number[], kind: string];
+// Corner, two edges, twice the area, and the height at the corner and along each edge.
+type Plane = [
+  x0: number,
+  z0: number,
+  x1: number,
+  z1: number,
+  x2: number,
+  z2: number,
+  d: number,
+  y0: number,
+  y1: number,
+  y2: number,
+];
+
+let surface: { faces: Face[]; bins: Map<number, Plane[]> };
 export function harperSkateSurface() {
   if (surface) return surface;
-  const faces: (string | number[])[][] = [],
-    bins = new Map<number, any>();
-  function add(a: any, b: number[], c: number[], kind: string) {
+  const faces: Face[] = [],
+    bins = new Map<number, Plane[]>();
+  function add(a: number[], b: number[], c: number[], kind: string) {
     const d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
     if (d === 0 && kind !== "wall" && kind !== "turf") return;
     if (d === 0 && (same(a, b) || same(b, c) || same(c, a))) return;
@@ -194,7 +211,7 @@ export function harperSkateSurface() {
     const ya = grade(a),
       yb = grade(b),
       yc = grade(c);
-    const face = [
+    const face: Plane = [
       x0,
       z0,
       x1,
@@ -214,7 +231,7 @@ export function harperSkateSurface() {
       for (let i = left; i <= right; i++) {
         const k = i + 32 * j;
         if (!bins.has(k)) bins.set(k, []);
-        bins.get(k).push(face);
+        bins.get(k)!.push(face);
       }
   }
   function cap(
@@ -233,7 +250,7 @@ export function harperSkateSurface() {
   function strip(
     a: [number, number, number][],
     b: [number, number, number][],
-    kind: any,
+    kind: string | ((i: number, j: number) => string | false),
     loop = false,
   ) {
     for (let i = 0; i < a.length - (loop ? 0 : 1); i++) {

@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { planWalls } from "./plan-walk.ts";
 import { couttsGrade } from "./coutts-grade.ts";
@@ -25,7 +24,7 @@ interface Entry {
   width: number;
   internal: boolean;
   storey: number | undefined;
-  room?: any;
+  room?: number;
 }
 
 function entry(
@@ -139,7 +138,7 @@ const aWest = -17.51;
 // The west lane climbs to the half landing. The east lane returns.
 // Select the closest pair of runs before choosing a floor. This lets
 // a player turn on either landing without snapping to another storey.
-function staircase(u: number, d: number, h: any) {
+function staircase(u: number, d: number, h: number) {
   if (u < -21.962 || u > -18.154 || d < 7.265 || d > 11.46) return;
   const f = unit((d - 7.265) / 2.671) * 0.5;
   const t = u < -20.058 ? f : 1 - f;
@@ -164,19 +163,18 @@ function roomRake(u: number, v: number, y: number) {
     return y + 0.896 * unit((u - 3.742) / 8.652);
   return y;
 }
-export function couttsLevel(x: number, z: number, h: number | Matrix4 = 0) {
+export function couttsLevel(x: number, z: number, h: number = 0) {
   const grade = couttsGrade(x, z);
   if (grade === undefined) return;
   const u = x - centre[0],
     v = z - centre[1],
     d = Math.abs(v);
-  if ((h as number) < -1.05 && tunnel(u, v)) return second;
+  if (h < -1.05 && tunnel(u, v)) return second;
   if (vestibule(u, d)) return third;
   if (!inside(u, d)) return grade;
   const stairs = staircase(u, d, h);
   if (stairs !== undefined) return stairs;
-  const y =
-    (h as number) < -4.6 ? first : (h as number) < -0.63 ? second : third;
+  const y = h < -4.6 ? first : h < -0.63 ? second : third;
   const radius = Math.hypot(u - 16.02, v);
   if (y === third && u > 20.612 && d <= u - 16.02)
     return y + 1.744 * unit((radius - 10.153) / 8.2);

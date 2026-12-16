@@ -1,6 +1,10 @@
+import type { Task } from "./detail.ts";
 import { uniqueTriangles } from "./lod-triangles.ts";
 import { silhouette, compactShadow } from "./silhouette.ts";
 import { MeshoptSimplifier as reducer } from "three/addons/libs/meshopt_simplifier.module.js";
+
+// The page's own "postMessage" type takes a target origin here.
+type Moved = Transferable[] & WindowPostMessageOptions;
 
 // Reuse the artist's vertices, UVs, normals and material groups. Only
 // connectivity changes. Work here never blocks the first playable frame.
@@ -18,7 +22,7 @@ self.onmessage = async ({
     depth,
   },
 }: {
-  data: any;
+  data: Required<Task> & { id: number };
 }) => {
   try {
     if (sources) {
@@ -29,7 +33,7 @@ self.onmessage = async ({
       }
       postMessage(
         { id, coarse },
-        Object.values(coarse).map((a) => a.buffer) as any,
+        Object.values(coarse).map((a) => a.buffer) as Moved,
       );
       return;
     }
@@ -58,7 +62,7 @@ self.onmessage = async ({
           );
     if (coarse.length >= indices.length * 0.93 || coarse.length < 3)
       postMessage({ id });
-    else postMessage({ id, coarse, error }, [coarse.buffer] as any);
+    else postMessage({ id, coarse, error }, [coarse.buffer] as Moved);
   } catch (error) {
     postMessage({ id, warning: String(error) });
   }

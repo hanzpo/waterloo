@@ -21,7 +21,7 @@ export function frontage(
     );
   }
 
-  function handrail(a: any, v: number, color: number) {
+  function handrail(a: (typeof porches)[string], v: number, color: number) {
     const { front, steps, rise, y } = a;
     const l = front - (steps - 0.5) * tread,
       r = front - 0.5 * tread;
@@ -166,7 +166,7 @@ export function frontage(
         r = x + width / 2;
       face.panel(l, r, y, top, type ?? "sash" + (i % 4), 0.043);
       if (sill)
-        (f as any).box(
+        (f as Frontage).box(
           l - 0.072,
           r + 0.072,
           y - 0.119,

@@ -245,7 +245,7 @@ export function phoShops(b: Build) {
     d: number,
     w: number,
     h: number,
-    draw: (g: any) => void,
+    draw: (g: CanvasRenderingContext2D) => void,
   ) {
     const u = b[0] - a[0],
       v = b[1] - a[1],

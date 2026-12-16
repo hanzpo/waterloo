@@ -338,13 +338,13 @@ function office(
 export function universityCommons(
   g: FrontageMesh,
   detail: FrontageMesh,
-  ring: any[],
+  ring: number[][],
 ) {
   terrace(g, detail);
-  const [a, , , , , b, d, , , e, f, h, i, j, k] = ring;
-  const cut = (a: any, b: any) => {
-    const [x, s] = king.local(...(a as [any, any])),
-      [u, t] = king.local(...(b as [any, any]));
+  const [a, , , , , b, d, , , e, f, h, i, j, k] = ring as Point[];
+  const cut = (a: Point, b: Point) => {
+    const [x, s] = king.local(...a),
+      [u, t] = king.local(...b);
     return p(x + ((u - x) * (482.4 - s)) / (t - s), 482.4);
   };
   const l = cut(k, j),

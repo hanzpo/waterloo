@@ -1,5 +1,7 @@
+import type { Human } from "./people.ts";
+import type { Look } from "./appearance.ts";
+import type { Avatar, actorLibrary } from "./actor-library.ts";
 import type { WebGLRenderer } from "three";
-import type { actorLibrary } from "./actor-library.ts";
 import { customLook, traitsOf, outerwear, saveProfile } from "./appearance.ts";
 import { choices, shuffle, standardFit, styled, swatches } from "./traits.ts";
 import { cleanName } from "./session.ts";
@@ -131,18 +133,18 @@ function panel([name, , fields]: (string | number | string[])[], i: number) {
       ${buildFields.map(field).join("")}
     </div>`
       : "";
-  return `<div class="trait-page" data-section="${(name as any).toLowerCase()}" role="tabpanel" id="page-${i}" aria-labelledby="tab-${i}" hidden>${(fields as any).map(field).join("")}${fit}</div>`;
+  return `<div class="trait-page" data-section="${(name as string).toLowerCase()}" role="tabpanel" id="page-${i}" aria-labelledby="tab-${i}" hidden>${(fields as string[]).map(field).join("")}${fit}</div>`;
 }
 
 export function startScreen(
-  { name, look, fresh }: any,
+  { name, look, fresh }: { name: string; look: Look; fresh?: boolean },
   game: {
     renderer: WebGLRenderer;
     cast: ReturnType<typeof actorLibrary>;
-    avatar: any;
-    pose: any;
+    avatar: Avatar;
+    pose: Human;
   },
-  done: (name: any, look: any) => void,
+  done: (name: string, look: string | number) => void,
   { editing, signIn }: { editing?: boolean; signIn?: () => string } = {},
 ) {
   const entryLook = look;
@@ -216,7 +218,7 @@ export function startScreen(
       });
     });
   }
-  (find(".pack button") as HTMLElement).onclick = async (e: any) => {
+  (find(".pack button") as HTMLElement).onclick = async (e: PointerEvent) => {
     const b = e.currentTarget;
     (b as HTMLInputElement).disabled = true;
     try {
@@ -233,7 +235,7 @@ export function startScreen(
     const invalid = !cleanName((input as HTMLInputElement).value);
     input.setAttribute(
       "aria-invalid",
-      (invalid && !!(input as HTMLInputElement).value) as any,
+      String(invalid && !!(input as HTMLInputElement).value),
     );
     hint.textContent =
       invalid && (input as HTMLInputElement).value
@@ -254,12 +256,12 @@ export function startScreen(
     )
       return;
     comparing = active;
-    compare.setAttribute("aria-pressed", active as any);
+    compare.setAttribute("aria-pressed", String(active));
     word.textContent = active ? "Original" : title;
     word.classList.toggle("comparing", active);
     validate();
   }
-  (compare as HTMLElement).onpointerdown = (e: any) => {
+  (compare as HTMLElement).onpointerdown = (e: PointerEvent) => {
     if (e.button !== 0 || !e.isPrimary) return;
     compare.setPointerCapture(e.pointerId);
     compareOriginal(true);
@@ -272,7 +274,7 @@ export function startScreen(
   ).onblur = endComparison;
   window.addEventListener("blur", endComparison);
   (compare as HTMLElement).onkeydown = (compare as HTMLElement).onkeyup = (
-    e: any,
+    e: KeyboardEvent,
   ) => {
     if (e.key !== " " && e.key !== "Enter") return;
     e.preventDefault();
@@ -290,12 +292,14 @@ export function startScreen(
       ? "Edited"
       : "Edit";
     for (const el of all("select"))
-      (el as HTMLElement as any).selectedIndex = current[el.id];
+      (el as HTMLSelectElement).selectedIndex = current[el.id];
     for (const el of all("[data-trait]"))
       el.setAttribute(
         "aria-pressed",
-        (Number((el as HTMLElement).dataset.index) ===
-          current[(el as HTMLElement).dataset.trait!]) as any,
+        String(
+          Number((el as HTMLElement).dataset.index) ===
+            current[(el as HTMLElement).dataset.trait!],
+        ),
       );
     const colours: Record<string, string> = {
       fabric: outerwear[current.outfit].colour,
@@ -351,10 +355,10 @@ export function startScreen(
     const change = (step: number) => {
       edited.add(select.id);
       current[select.id] =
-        ((select as HTMLElement as any).selectedIndex +
-          (select as HTMLElement as any).length +
+        ((select as HTMLSelectElement).selectedIndex +
+          (select as HTMLSelectElement).length +
           step) %
-        (select as HTMLElement as any).length;
+        (select as HTMLSelectElement).length;
       if (select.id === "build") {
         Object.assign(current, standardFit);
         zoom(0, true);
@@ -386,7 +390,7 @@ export function startScreen(
     Object.assign(current, standardFit);
     update();
   };
-  (fit as HTMLElement).onkeydown = (e: any) => {
+  (fit as HTMLElement).onkeydown = (e: KeyboardEvent) => {
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
@@ -402,7 +406,7 @@ export function startScreen(
   function show(index: number) {
     editFit(false);
     tabs.forEach((tab, i) => {
-      tab.setAttribute("aria-selected", (i === index) as any);
+      tab.setAttribute("aria-selected", String(i === index));
       (tab as HTMLElement).tabIndex = i === index ? 0 : -1;
       (panels[i] as HTMLElement).hidden = i !== index;
     });
@@ -410,17 +414,15 @@ export function startScreen(
   }
   tabs.forEach((tab, i) => {
     (tab as HTMLElement).onclick = () => show(i);
-    (tab as HTMLElement).onkeydown = (e: any) => {
+    (tab as HTMLElement).onkeydown = (e: KeyboardEvent) => {
       const visible = tabs.filter((t) => !(t as HTMLElement).hidden);
       const current = visible.indexOf(tab);
-      const target = (
-        {
-          ArrowRight: visible[(current + 1) % visible.length],
-          ArrowLeft: visible.at(current - 1),
-          Home: visible[0],
-          End: visible.at(-1),
-        } as any
-      )[e.key];
+      const target = {
+        ArrowRight: visible[(current + 1) % visible.length],
+        ArrowLeft: visible.at(current - 1),
+        Home: visible[0],
+        End: visible.at(-1),
+      }[e.key];
       if (target === undefined) return;
       e.preventDefault();
       (target as HTMLElement).click();
@@ -444,17 +446,17 @@ export function startScreen(
   (tool("wider") as HTMLElement).onclick = () => zoom(level - 1);
   (tool("closer") as HTMLElement).onclick = () => zoom(level + 1);
   let lastX: number;
-  (stage as HTMLElement).onpointerdown = (e: any) => {
+  (stage as HTMLElement).onpointerdown = (e: PointerEvent) => {
     if (e.target !== stage || !e.isPrimary) return;
     stage!.setPointerCapture(e.pointerId);
     lastX = e.clientX;
   };
-  (stage as HTMLElement).onpointermove = (e: any) => {
+  (stage as HTMLElement).onpointermove = (e: PointerEvent) => {
     if (!stage!.hasPointerCapture(e.pointerId)) return;
     preview.turn((e.clientX - lastX) * 0.014);
     lastX = e.clientX;
   };
-  (stage as HTMLElement).onwheel = (e: any) => {
+  (stage as HTMLElement).onwheel = (e: WheelEvent) => {
     e.preventDefault();
     zoom(level - Math.sign(e.deltaY));
   };
@@ -467,7 +469,7 @@ export function startScreen(
     document.body.classList.remove("choosing");
     done(chosen, chosenLook);
   }
-  form.onsubmit = (e: any) => {
+  form.onsubmit = (e: SubmitEvent) => {
     e.preventDefault();
     const chosen = cleanName((input as HTMLInputElement).value);
     if (!chosen || (play as HTMLInputElement).disabled) return;

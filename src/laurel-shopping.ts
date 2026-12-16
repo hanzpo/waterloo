@@ -87,10 +87,7 @@ function survey(m: FrontageMesh) {
     rows = 1,
     base = 0,
   ) {
-    const f = (face as any)(
-      ...(a as [number, number, number]),
-      ...(b as [number, number, number]),
-    );
+    const f = face(...(a as [number]), ...(b as [number, number, number]));
     f.bays(0, f.length, base, top, count, rows, skin);
     if (!base) f.stop(0, f.length);
   }
@@ -124,7 +121,9 @@ function survey(m: FrontageMesh) {
   return { ...m, front, east, face, panel, roof, mechanical };
 }
 
-function portal(m: ReturnType<typeof survey>) {
+export type ShoppingKit = ReturnType<typeof survey>;
+
+function portal(m: ShoppingKit) {
   const f = m.front;
   const l = -11.55,
     r = 10.8,
@@ -167,7 +166,7 @@ function portal(m: ReturnType<typeof survey>) {
   f.panel(r, l, 6.91, 9.02, "siding", -1.78);
 }
 
-function market(m: ReturnType<typeof survey>) {
+function market(m: ShoppingKit) {
   const f = m.front;
   const west = -27.48,
     east = 54.75;
@@ -197,8 +196,8 @@ function market(m: ReturnType<typeof survey>) {
     const a = ring[i],
       b = ring[i + 1];
     if (i === 2 || i === 6) {
-      const bay = (m.face as any)(
-        ...(b as [number, number, number]),
+      const bay = m.face(
+        ...(b as [number]),
         ...(a as [number, number, number]),
       );
       bay.bays(0, bay.length, 0, 4.21, i === 2 ? 3 : 2, 1, "grille");
@@ -250,7 +249,7 @@ function market(m: ReturnType<typeof survey>) {
     m.mechanical(u, v, w, d, 6.91, h);
 }
 
-function lcbo(m: ReturnType<typeof survey>) {
+function lcbo(m: ShoppingKit) {
   const f = m.front;
   const b = [
     [-48.47, -43.96],
@@ -318,7 +317,7 @@ function shop(
   f.stop(l, r, d);
 }
 
-function corner(m: ReturnType<typeof survey>) {
+function corner(m: ShoppingKit) {
   const f = m.front;
   const ring = [
     [-75.9, -28.16],
@@ -336,8 +335,8 @@ function corner(m: ReturnType<typeof survey>) {
   m.panel(ring[1], ring[0], 5.67, "block", 4);
   m.panel([-48.47, -27.68], [-48.47, -2.1], 6.13, "block", 3, 1, 5.67);
   shop(f, -54.13, -48.47, -2.1, "subway", "cafe", 5.67);
-  const food = (m.face as any)(
-    ...(ring[4] as [number, number, number]),
+  const food = m.face(
+    ...(ring[4] as [number]),
     ...(ring[3] as [number, number, number]),
   );
   shop(food, 0, food.length, 0, "shawarma", "cafe", 5.67);
@@ -358,7 +357,7 @@ function corner(m: ReturnType<typeof survey>) {
 }
 
 function arcade(
-  m: ReturnType<typeof survey>,
+  m: ShoppingKit,
   start: number,
   end: number,
   line: number,
@@ -463,7 +462,7 @@ function arcade(
   );
 }
 
-function row(m: ReturnType<typeof survey>) {
+function row(m: ShoppingKit) {
   const edge = [
     [-75.9, -28.16],
     [-93.15, -10.58],

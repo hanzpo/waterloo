@@ -68,9 +68,7 @@ function sideStairs(b: Build, y: number) {
 }
 export interface Kit {
   id: string;
-  opening:
-    | number[][]
-    | [[number, number], [number, number], [number, number], [number, number]];
+  opening: number[][];
   runs: { out: Flight; back: Flight; mid: number }[];
 }
 

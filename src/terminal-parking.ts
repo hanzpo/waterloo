@@ -58,7 +58,7 @@ const internal = new Set([
   "444.61,-301.26",
   "478.64,-273.58",
 ]);
-export function inTerminalLot(type: string, path: any[], i: number) {
+export function inTerminalLot(type: string, path: number[][], i: number) {
   const [x, z] = path[i - 1];
   // Keep the outer lengths toward Phillip Street, E5 and the north
   // end of campus. Their joints coincide with the new aprons.
@@ -98,14 +98,14 @@ function twinLights(b: Build) {
   const metal = 0x494f52;
   for (const [, , x, z] of poles) {
     const y = eastGrade(x, z);
-    b.pole(x, y + 0.259, z, 0.522, 0.552, 0xadaaa0);
-    b.box(x, y + 4.482, z, 0.144, 7.92, 0.144, metal);
-    b.box(x, y + 8.281, z, 1.076, 0.087, 0.083, metal);
+    b.pole(x, y! + 0.259, z, 0.522, 0.552, 0xadaaa0);
+    b.box(x, y! + 4.482, z, 0.144, 7.92, 0.144, metal);
+    b.box(x, y! + 8.281, z, 1.076, 0.087, 0.083, metal);
     for (const s of [-1, 1]) {
-      b.box(x + 0.686 * s, y + 8.296, z, 0.468, 0.113, 0.314, metal);
-      b.box(x + 0.686 * s, y + 8.229, z, 0.414, 0.028, 0.257, 0xe0d8ba);
+      b.box(x + 0.686 * s, y! + 8.296, z, 0.468, 0.113, 0.314, metal);
+      b.box(x + 0.686 * s, y! + 8.229, z, 0.414, 0.028, 0.257, 0xe0d8ba);
     }
-    b.walls.below(y + 8.36).add([x, z], [x, z], 0.261);
+    b.walls.below(y! + 8.36).add([x, z], [x, z], 0.261);
   }
 }
 
@@ -114,8 +114,8 @@ function twinLights(b: Build) {
 // Offsets are signed metres from the centre line, along a bay's length.
 function paintRows(p: ReturnType<typeof ringPaving>) {
   const draw = (
-    at: (k: any, lo: any) => any,
-    divisions: any[],
+    at: (k: number, lo: number) => number[],
+    divisions: number[],
     lo: number,
     hi: number,
   ) => {
@@ -123,7 +123,7 @@ function paintRows(p: ReturnType<typeof ringPaving>) {
     if (lo < 0 && hi > 0)
       p.line(
         at(divisions[0], 0),
-        at(divisions.at(-1), 0),
+        at(divisions.at(-1)!, 0),
         0.102,
         p.white,
         0.032,
@@ -134,7 +134,7 @@ function paintRows(p: ReturnType<typeof ringPaving>) {
       x: number,
       z: number,
       a: number,
-      divisions: any,
+      divisions: number[],
       lo: number,
       hi: number,
     ) {
@@ -149,7 +149,7 @@ function paintRows(p: ReturnType<typeof ringPaving>) {
       x: number,
       z: number,
       a: number,
-      divisions: any,
+      divisions: number[],
       lo: number,
       hi: number,
     ) {
@@ -253,7 +253,7 @@ function engineeringLot(
     [436.454, -131.261],
   ];
   const nose = [
-    island.at(-1),
+    island.at(-1)!,
     [436.574, -127.307],
     [436.221, -126.411],
     [435.384, -125.735],
@@ -317,7 +317,7 @@ function engineeringLot(
       [428.214, -125.322, 0.045],
       [427.341, -125.623, 0.045],
       ...nose.slice(7),
-    ],
+    ]!,
     -1,
   );
   curb(
@@ -437,7 +437,7 @@ function engineeringLot(
 function eastHall(
   p: ReturnType<typeof ringPaving>,
   { across, along }: ReturnType<typeof paintRows>,
-  west: (number[] | undefined)[],
+  west: number[][],
 ) {
   const { slab, curb, line, decal } = p;
   const top = [442.257, -159.579];
@@ -473,7 +473,7 @@ function eastHall(
     t.path,
     0.037,
   );
-  slab([...inlet, walk[2], ...outer, ...west.slice(0, 5).reverse()]);
+  slab([...inlet, walk[2], ...outer, ...west.slice(0, 5).reverse()]!);
   curb([...inlet.slice(0, -1), [447.677, -157.128, 0.052], walk[2]], 1);
 
   slab(
@@ -535,11 +535,11 @@ function eastHall(
   ];
   // The west boundary follows the two grass noses and the paver court.
   slab([
-    ...west.slice(4),
-    ...elbow,
-    ...dock.slice(0, 3).reverse(),
-    ...spur.slice(1, 6),
-    outer.at(-1),
+    ...west.slice(4)!,
+    ...elbow!,
+    ...dock.slice(0, 3).reverse()!,
+    ...spur.slice(1, 6)!,
+    outer.at(-1)!,
   ]);
   curb(spur.slice(0, 6), 1);
   curb(spur.slice(6).reverse(), -1);
@@ -558,7 +558,7 @@ function eastHall(
     [513.568, -128.166],
   ];
   const street = [
-    outer.at(-1),
+    outer.at(-1)!,
     ...mouth,
     [534.671, -128.984],
     [553.909, -131.721],
@@ -571,9 +571,9 @@ function eastHall(
     spur[6],
     spur[5],
   ];
-  slab([...street, ...crossing]);
-  curb([...outer.slice(2), ...street.slice(1, 6)], 1);
-  curb(street.slice(6), 1);
+  slab([...street, ...crossing]!);
+  curb([...outer.slice(2), ...street.slice(1, 6)]!, 1);
+  curb(street.slice(6)!, 1);
   // ECH walk ties the two gaps in the truck apron to the loading doors.
   slab(
     [

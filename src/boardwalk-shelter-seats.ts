@@ -28,6 +28,8 @@ function stop(
   return { id, x, z, ...frame, roof, bench, bin };
 }
 
+export type ShelterStop = ReturnType<typeof stop>;
+
 // Local positive depth points out of the shelter. The bench at 3905
 // stands beyond the south end of the canopy, on the same pad as the bin.
 export const shelterGroups: Record<
@@ -341,10 +343,10 @@ for (const group of streetStops) {
   (shelterGroups[tile(x, z)] ??= []).push(group);
 }
 
-const seatTiles: Record<string, any> = {};
+const seatTiles: Record<string, Record<string, [string, ShelterStop[]][]>> = {};
 for (const [key, groups] of Object.entries(shelterGroups)) {
   const [x, z] = key.split("_");
-  (seatTiles[x as keyof typeof seatTiles] ??= {})[z] = groups;
+  (seatTiles[x] ??= {})[z] = groups;
 }
 
 export function boardwalkShelterSeatNear(x: number, z: number, y: number) {

@@ -1,4 +1,6 @@
-import type { Group } from "three";
+import type { Group, Object3D } from "three";
+import type { SceneMesh } from "./types.ts";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { World } from "./world.ts";
 import { axes } from "./plan.ts";
 import { courtArrivals } from "./uwp-court-floor.ts";
@@ -10,11 +12,11 @@ const entry = (u: number, v: number) => towerFrame.point(u - 0.101, v + 0.463);
 
 export function towerShrubs(
   world: World,
-  hazel: any,
+  hazel: { scene: Object3D },
   placeCopies: (
     world: World,
-    model: any,
-    poses: any,
+    model: { scene: Object3D },
+    poses: (number | null)[][],
     length: number,
     axis?: string,
     heightScale?: number,
@@ -30,7 +32,7 @@ export function towerShrubs(
     [-7.517, -16.97, 0.198, 0.936],
   ].map(([u, v, angle, width]) => [...entry(u, v), angle, width, null, -0.116]);
   const planting = placeCopies(world, hazel, hedge, 1, "z", 1.058);
-  for (const { material } of planting.children as any[]) {
+  for (const { material } of planting.children as SceneMesh[]) {
     material.color.setRGB(1.22, 1.16, 0.932);
     material.emissiveMap = material.map;
     material.emissive.copy(material.color).multiplyScalar(0.104);
@@ -39,14 +41,14 @@ export function towerShrubs(
 
 export function towerFlowers(
   set: (
-    model: any,
+    model: GLTF,
     width: number,
     points: number[][],
     range: number,
     tint?: number[],
   ) => void,
-  sedge: any,
-  blooms: any,
+  sedge: GLTF,
+  blooms: GLTF,
 ) {
   const rooted = (poses: number[][]) =>
     poses.map(([u, v, angle, size]) => [...entry(u, v), angle, size, -0.055]);

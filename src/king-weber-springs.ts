@@ -1,3 +1,4 @@
+import type { WeberMesh } from "./king-weber.ts";
 import type { Point } from "./types.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { lots, walks } from "./king-weber-grade.ts";
@@ -24,7 +25,7 @@ function frame(
   f.stop(u - 0.17, u + 0.17, foot, 0.19);
 }
 
-export function farm(main: any, detail: FrontageMesh, ring: any[]) {
+export function farm(main: WeberMesh, detail: FrontageMesh, ring: number[][]) {
   const walls = ring.slice().reverse();
   shell(main, walls, 7.35, "coursed");
   main.cap(walls, 7.35, "roof");
@@ -91,8 +92,8 @@ export function farm(main: any, detail: FrontageMesh, ring: any[]) {
     [[1936.07, -878.32], [1939.18, -889.62], 4],
     [[1940.66, -896.1], [1943.52, -905.91], 4],
     [[1946.81, -918.81], [1953.58, -941.58], 9],
-  ])
-    stalls(detail, a, b, count as number);
+  ] as [number[], number[], number][])
+    stalls(detail, a, b, count);
 }
 
 function roundedFront(
@@ -142,7 +143,11 @@ function roundedFront(
   return [ring[0], ring[ring.length - 1]];
 }
 
-export function goodwill(main: any, detail: FrontageMesh, ring: any[]) {
+export function goodwill(
+  main: WeberMesh,
+  detail: FrontageMesh,
+  ring: number[][],
+) {
   const [nw, sw] = roundedFront(main, ring[6], ring[5]);
   const rear = [sw, ring[4], ring[3], ring[2], ring[1], ring[0], nw];
   main.cap(rear, 7.09);
@@ -217,9 +222,9 @@ function officeBay(line: Frontage, l: number, r: number, door = false) {
 }
 
 export function office(
-  main: any,
+  main: WeberMesh,
   detail: FrontageMesh,
-  [ne, se, sw, nw]: [number[], any, any, number[]],
+  [ne, se, sw, nw]: number[][],
 ) {
   const corners = [nw, sw, se, ne];
   main.lot(lots.office);
@@ -329,7 +334,11 @@ function umbrella(detail: FrontageMesh, f: Frontage, u: number, d: number) {
   f.stop(u - 0.4, u + 0.4, d, 0.38);
 }
 
-export function wildcraft(main: any, detail: FrontageMesh, ring: any[]) {
+export function wildcraft(
+  main: WeberMesh,
+  detail: FrontageMesh,
+  ring: number[][],
+) {
   const walls = ring.slice().reverse();
   shell(main, walls, 5.18, "dark", 0xa19d98);
   main.cap(walls, 5.18);

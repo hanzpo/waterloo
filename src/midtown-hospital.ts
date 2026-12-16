@@ -3,6 +3,7 @@ import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
+import type { Frontage } from "./king-student-mesh.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
 import { hospitalStreet } from "./midtown-hospital-city.ts";
 import { hospitalWings, parkingDeck } from "./midtown-hospital-wings.ts";
@@ -59,11 +60,26 @@ const point = ([r, s]: number[]) => hospitalStreet.point(r, s);
 const shades = [0xf2f0ed, 0xfffaf5, 0xf3f7ff, 0xffffff, 0xf7f3f3];
 let material: MeshStandardMaterial;
 
+// A wall face takes a picture, a colour or a painter. The third item of a
+// corner overrides the face that starts there.
+export type Painter = (
+  face: Frontage,
+  y: number,
+  top: number,
+  i: number,
+) => void;
+export type Corner = (number | string | Painter)[];
+export type Kit = ReturnType<typeof fabric>;
+
 function fabric(group: Object3D, edges: Edge[]) {
   const mesh = frontageMesh(group, edges, { images, material });
   const face = (a: number[], b: number[]) => mesh.face(point(a), point(b));
-  const cap = (ring: any, y: number, skin: string | number, tint: number) =>
-    mesh.cap(ring.map(point), y, skin, tint);
+  const cap = (
+    ring: number[][],
+    y: number,
+    skin: string | number,
+    tint?: number,
+  ) => mesh.cap(ring.map(point), y, skin, tint);
   function quad(
     a: number[],
     b: number[],
@@ -72,30 +88,30 @@ function fabric(group: Object3D, edges: Edge[]) {
     y: number | number[],
     top: number | number[],
     skin: string | number,
-    tint: number,
+    tint?: number,
   ) {
     mesh.quad(point(a), point(b), point(c), point(d), y, top, skin, tint);
   }
   function block(
-    ring: number[][],
+    ring: Corner[],
     y: number,
     top: number,
-    skin: any,
-    roof = "roof",
+    skin: string | number | Painter,
+    roof: string | number = "roof",
     solid = y <= 0,
   ) {
-    const p = ring.map(point);
+    const p = (ring as number[][]).map(point);
     let area = 0;
     for (let i = 0; i < p.length; i++) {
-      const a = ring[i],
-        b = ring[(i + 1) % p.length];
+      const a = ring[i] as number[],
+        b = ring[(i + 1) % p.length] as number[];
       area += a[0] * b[1] - a[1] * b[0];
     }
     for (let i = 0; i < p.length; i++) {
       const j = (i + 1) % p.length;
       const f = area > 0 ? mesh.face(p[j], p[i]) : mesh.face(p[i], p[j]);
       const use = ring[i][2] ?? skin;
-      if (typeof use === "function") (use as any)(f, y, top, i);
+      if (typeof use === "function") use(f, y, top, i);
       else if (use) {
         const rows = Math.max(1, Math.round((top - y) / 3.7));
         f.bays(
@@ -121,8 +137,8 @@ function fabric(group: Object3D, edges: Edge[]) {
     back: number,
     y: number,
     top: number,
-    skin: any,
-    roof: string,
+    skin: string | number | Painter,
+    roof?: string | number,
   ) {
     block(
       [

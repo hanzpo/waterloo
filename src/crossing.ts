@@ -36,7 +36,7 @@ const graphite = 0x303a40,
 export function skywalk(world: Build) {
   const b = world.raised(shopDatum);
   for (const [x, z] of columns)
-    world.contact(x, z, 4.25, 4.25, eastGrade(x, z) + 0.043);
+    world.contact(x, z, 4.25, 4.25, eastGrade(x, z)! + 0.043);
   // The long crossing runs over the E3 loading drive. The shorter
   // crossing meets its north curb return just clear of the first pier.
   const paint = 0xe1ded1,
@@ -343,8 +343,8 @@ export function engineeringWest(world: Build, data: Campus) {
       const bottom =
         Math.min(
           0,
-          eastGrade(x, z) - engineeringDatum,
-          eastGrade(u, v) - engineeringDatum,
+          eastGrade(x, z)! - engineeringDatum,
+          eastGrade(u, v)! - engineeringDatum,
         ) - 0.083;
       b.face(
         [
@@ -585,7 +585,7 @@ export function engineeringWest(world: Build, data: Campus) {
       z = -40.267 - 0.9075 * i;
     world.box(
       x,
-      eastGrade(x, z) + 0.03,
+      eastGrade(x, z)! + 0.03,
       z,
       0.643,
       0.304,

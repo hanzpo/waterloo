@@ -1,5 +1,8 @@
+import type {
+  MeshStandardMaterial,
+  WebGLProgramParametersWithUniforms,
+} from "three";
 import type { Build } from "./build.ts";
-import type { MeshStandardMaterial } from "three";
 import { textures as t } from "./build.ts";
 import {
   laneStations,
@@ -40,7 +43,7 @@ function verge() {
   // Save the lawn shader before each material gets its own probe lighting.
   const lawn = t.grass.onBeforeCompile;
   grass.onBeforeCompile = (shader) => {
-    (lawn as any)(shader);
+    (lawn as (shader: WebGLProgramParametersWithUniforms) => void)(shader);
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <map_fragment>",
       `#include <map_fragment>
@@ -62,11 +65,7 @@ export function museumLane(b: Build, interlock: MeshStandardMaterial) {
   const cast = t.path;
   // Each station has a short verge split at the toe and the back of
   // each curb. Merge the four strips where the drive branches east.
-  function strip(
-    a: [number, number, number][] | number[][],
-    c: [number, number, number][] | number[][],
-    m: MeshStandardMaterial,
-  ) {
+  function strip(a: number[][], c: number[][], m: MeshStandardMaterial) {
     const q = [a[0], a[1], c[1], c[0]];
     b.face(
       q,

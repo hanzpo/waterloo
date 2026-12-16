@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { villageGrid } from "./clv-survey.ts";
 
@@ -27,7 +28,7 @@ export function lakeGrade(x: number, z: number) {
   );
 }
 
-export function lakeGround(b: any, grass: MeshStandardMaterial) {
+export function lakeGround(b: Build, grass: MeshStandardMaterial) {
   for (let j = 0; j < villageGrid.length - 1; j++) {
     const a = villageGrid[j],
       c = villageGrid[j + 1];

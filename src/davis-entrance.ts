@@ -1,3 +1,4 @@
+import type { DoorLeaf } from "./door-motion.ts";
 import type { Group, MeshStandardMaterial } from "three";
 import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
@@ -67,15 +68,11 @@ let label: MeshStandardMaterial, access: MeshStandardMaterial;
 export function davisSliders(pivot: Group, d: Door) {
   label ??= vinyl(256, 60, automatic);
   access ??= vinyl(128, 240, notices);
-  const leaves: (
-    | number
-    | Group
-    | { width: number; bank: number; slide: number; depth: number }
-  )[][] = [];
+  const leaves: DoorLeaf[] = [];
   const width = d.width / 2 - 0.003;
   const casing = 0x474443;
   const fixed = new Build(Infinity);
-  for (const [bank, depth] of [0, -d.vestibule].entries()) {
+  for (const [bank, depth] of [0, -d.vestibule!].entries()) {
     const front = bank ? -1 : 1;
     const facing = bank ? Math.PI : 0;
     for (const side of [-1, 1]) {

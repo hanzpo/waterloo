@@ -1,3 +1,5 @@
+import type { Site } from "./ion-north-lights.ts";
+import type { Run } from "./ion.ts";
 import type { Build } from "./build.ts";
 import type { Vector3 } from "three";
 import type { Player } from "./motion.ts";
@@ -83,14 +85,14 @@ const approaches = Object.entries(bars).flatMap(([name, rows]) =>
   })),
 );
 
-function schedule(trips: any[]) {
-  const sites: Record<string, { passes: any; gate: boolean }> = {};
+function schedule(trips: Run[]) {
+  const sites: Record<string, Site> = {};
   for (const [name, edges] of Object.entries(crossings)) {
     const passes = edges.map(([a, b], i) => {
       const trip = trips[i];
       const first = trip.phaseAt(a - halfLength);
       const last = trip.phaseAt(b + halfLength);
-      return i ? [-last, -first] : [first, last];
+      return i ? [-last!, -first!] : [first!, last!];
     });
     sites[name] = {
       passes,
@@ -100,10 +102,16 @@ function schedule(trips: any[]) {
   return { sites, rows: Object.values(sites) };
 }
 
-const services = new WeakMap<object, any>();
-function aspects(clock: number, trips: any[]) {
+interface Service {
+  sites: Record<string, Site>;
+  rows: Site[];
+  clock?: number;
+  phase?: number;
+}
+const services = new WeakMap<object, Service>();
+function aspects(clock: number, trips: Run[]) {
   if (!trips?.[0]?.phaseAt || trips[0].line.northfield == null) return;
-  let service = services.get(trips);
+  let service = services.get(trips)!;
   if (!service) {
     service = schedule(trips);
     services.set(trips, service);
@@ -147,12 +155,12 @@ function aspects(clock: number, trips: any[]) {
 
 export function northRoadSignal(
   clock: number,
-  trips: any,
+  trips: Run[],
   x: number,
   z: number,
   dx: number,
   dz: number,
-  out: any,
+  out: { distance?: undefined | number },
 ) {
   if (out) out.distance = Infinity;
   if (x < 593 || x > 2479 || z > -1380 || z < -2760) return;
@@ -177,7 +185,7 @@ export function northSignals(world: World | Build) {
   const update = northLamps(world, bars);
   return (
     clock: number,
-    trips: any,
+    trips: Run[],
     player: Vector3 | Player | { x: number; z: number },
   ) => {
     const states = aspects(clock, trips);

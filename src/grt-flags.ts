@@ -215,7 +215,7 @@ const stops = [
 ];
 
 export function grtFlags(b: Build) {
-  const positions: any[] = [],
+  const positions: number[] = [],
     uv: number[] = [],
     indices: number[] = [],
     shafts: number[][] = [],
@@ -227,10 +227,10 @@ export function grtFlags(b: Build) {
       visible: boolean;
     }[] = [];
   function face(
-    a: any,
-    c: any,
-    d: any,
-    e: any,
+    a: number[],
+    c: number[],
+    d: number[],
+    e: number[],
     u: number,
     v: number,
     right: number,

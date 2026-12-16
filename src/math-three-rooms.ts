@@ -215,8 +215,9 @@ export function m3Teaching(b: Build) {
   theatre(b);
   for (const [i, y] of m3Levels.entries()) {
     const top = m3Levels[i + 1] ?? roof;
-    const here = (d: any) =>
-      d.room !== 1006 && Math.floor(parseInt(d.room, 10) / 1000) === i + 1;
+    const here = (d: { room: number | string }) =>
+      d.room !== 1006 &&
+      Math.floor(parseInt(d.room as string, 10) / 1000) === i + 1;
     detail(
       b,
       "M3 · Seminar and research rooms " + (i + 1),

@@ -19,14 +19,7 @@ import { layers } from "./ec2-walls.ts";
 export const ec2Frame = axes(370.485, -260.372, -0.0047);
 export const ec2Levels = outline.map(([y]) => y);
 const stairs = climbs.map((args) =>
-  (flight as any)(
-    ...(args as [
-      number | number[],
-      number | number[],
-      number | number[],
-      number | number[],
-    ] as any),
-  ),
+  flight(...(args as [number[], number[], number, number])),
 );
 const near = (x: number, z: number) =>
   x >= 341.3 && x <= 391.95 && z >= -282.7 && z <= -237.08;
@@ -73,7 +66,7 @@ const walks = pads.map(([[x, y, z], [a, b, c], [d, e, f]]) => {
     if (j >= -0.0003 && i + j <= 1.0003) return y + i * (b - y) + j * (e - y);
   };
 });
-function floorAt(u: number, v: any, h: number) {
+function floorAt(u: number, v: number, h: number) {
   const step = stairHeight(stairs, landings, u, v, h, 0.684);
   if (step !== undefined) return step;
   let best = 0;
@@ -129,6 +122,6 @@ export function ec2Walls(walls: Walls) {
   for (const stair of stairs)
     stairEdges(walls, {
       ...stair,
-      at: (u, v) => (ec2Frame.point as any)(...stair.at(u, v)),
+      at: (u, v) => ec2Frame.point(...(stair.at(u, v) as [number, number])),
     });
 }

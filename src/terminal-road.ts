@@ -6,12 +6,11 @@ import { atDeck, zebra } from "./tutte-junction.ts";
 // These two offset platforms and the cross at the car parks are surveyed
 // separately. The north concrete bus pad starts 20 m before the south one.
 // The two farther platforms line up, but the pads taper at different points.
-const xy = (edge: any[]) => edge.map(([x, z]) => [x, z]);
+const xy = (edge: number[][]) => edge.map(([x, z]) => [x, z]);
 export function terminalRoad(p: ReturnType<typeof ringPaving>) {
   const { slab, curb, line, white } = p;
-  const platform = (ring: number[][] | (number[] | undefined)[]) =>
-    slab(ring, t.path, 0.041);
-  const apron = (ring: (number[] | undefined)[]) => slab(ring, t.stone, 0.015);
+  const platform = (ring: number[][]) => slab(ring!, t.path, 0.041);
+  const apron = (ring: number[][]) => slab(ring!, t.stone, 0.015);
   // Two tails leave the ION table. One turns around the abutment and
   // the other goes straight along the upper bank of the pond.
   const n = [
@@ -83,7 +82,7 @@ export function terminalRoad(p: ReturnType<typeof ringPaving>) {
   // At the centre a pale raised table spans all four crossings. Its
   // textured corner aprons have a lighter path across the middle.
   const nw = [
-    n.at(-1),
+    n.at(-1)!,
     [420.406, -186.403],
     [421.505, -186.121, 0.058],
     [424.312, -186.062, 0.052],
@@ -96,7 +95,7 @@ export function terminalRoad(p: ReturnType<typeof ringPaving>) {
     [430.283, -195.991, 0.046],
   ];
   const sw = [
-    s.at(-1),
+    s.at(-1)!,
     [420.607, -178.083],
     [421.532, -178.356, 0.058],
     [424.432, -178.45, 0.052],
@@ -172,11 +171,11 @@ export function terminalRoad(p: ReturnType<typeof ringPaving>) {
     const [u, v] = inside;
     slab([...xy(i), u, bl], t.court, 0.034);
     slab([...xy(j), br, v], t.court, 0.034);
-    platform([xy(i).at(-1), u, v, xy(j)[0]]);
+    platform([xy(i).at(-1)!, u, v, xy(j)[0]]);
     platform([bl, u, v, br, ...far]);
   };
   quarter(
-    [nw.slice(0, 3) as any, nw.slice(3, 10) as any],
+    [nw.slice(0, 3), nw.slice(3, 10)],
     [
       [421.531, -192.886],
       [423.664, -192.929],
@@ -186,7 +185,7 @@ export function terminalRoad(p: ReturnType<typeof ringPaving>) {
     [430.078, -192.923],
   );
   quarter(
-    [sw.slice(0, 3) as any, sw.slice(3, 10) as any],
+    [sw.slice(0, 3), sw.slice(3, 10)],
     [
       [421.902, -171.712],
       [423.962, -171.758],
@@ -220,7 +219,7 @@ export function terminalRoad(p: ReturnType<typeof ringPaving>) {
     [sw, -1],
     [en, 1],
     [es, -1],
-  ])
+  ] as [number[][], number][])
     curb(q, side);
   platform([
     [423.663, -196.301],
@@ -295,7 +294,7 @@ export function terminalRoad(p: ReturnType<typeof ringPaving>) {
   // walk stays level with the parked cars and faces across a grass bed
   // to the curved, flared throat on Phillip Street.
   const n2 = [
-    en.at(-1),
+    en.at(-1)!,
     [541.143, -192.974],
     [543.244, -192.718],
     [552.706, -189.761],
@@ -307,7 +306,7 @@ export function terminalRoad(p: ReturnType<typeof ringPaving>) {
     [592.74, -198.742],
   ];
   const s2 = [
-    es.at(-1),
+    es.at(-1)!,
     [558.797, -178.23],
     [561.185, -178.425],
     [568.136, -180.442],
@@ -389,8 +388,8 @@ export function terminalRoad(p: ReturnType<typeof ringPaving>) {
     0.021,
   );
   p.decal(592.232, -163.239, Math.PI + 0.045, 1.312, 3.386, 3);
-  curb(n2, 1);
-  curb(s2, -1);
+  curb(n2!, 1);
+  curb(s2!, -1);
   p.stripe(
     [
       [456.613, -183.543],

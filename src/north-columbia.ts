@@ -31,16 +31,8 @@ const walks = new Set([
   "-7.62,-469.69",
   "-4.51,-473.3",
 ]);
-export function columbiaPath(
-  type: string,
-  p:
-    | number[][]
-    | string
-    | (number[] | undefined)[]
-    | (string | number[] | undefined)[],
-  i: number,
-) {
-  const [x, z] = p[0] as any;
+export function columbiaPath(type: string, p: number[][], i: number) {
+  const [x, z] = p[0]!;
   switch (type) {
     case "secondary":
       if (x === 28.85 && z === -448.57) return i <= 2;
@@ -207,7 +199,7 @@ const link = [
 function street(
   b: Build,
   p: ReturnType<typeof ringPaving>,
-  entrance: [number[] | undefined, number[]],
+  entrance: [number[], number[]],
 ) {
   const { curb, slab } = p;
   const line = [
@@ -479,7 +471,13 @@ function cycleSigns(
 function paint(
   b: Build,
   p: ReturnType<typeof ringPaving>,
-  arrow: (p: any, b: number, c: number, d: number, e: number) => void,
+  arrow: (
+    p: ReturnType<typeof ringPaving>,
+    b: number,
+    c: number,
+    d: number,
+    e: number,
+  ) => void,
 ) {
   const { line, slab } = p;
   const green = p.white.clone();
@@ -602,8 +600,14 @@ function paint(
 export function columbia(
   b: Build,
   p: ReturnType<typeof ringPaving>,
-  entrance: [number[] | undefined, number[]],
-  arrow: (p: any, x: number, z: number, a: number, turn: number) => void,
+  entrance: [number[], number[]],
+  arrow: (
+    p: ReturnType<typeof ringPaving>,
+    x: number,
+    z: number,
+    a: number,
+    turn: number,
+  ) => void,
 ) {
   street(b, p, entrance);
   walksAtCrossing(p);

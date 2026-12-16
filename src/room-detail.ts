@@ -1,3 +1,5 @@
+import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { Group, Object3D } from "three";
 import type { World } from "./world.ts";
 import { asset } from "./asset.ts";
 
@@ -7,7 +9,7 @@ import { asset } from "./asset.ts";
 // from the first frame, including after travelling directly to a counter.
 export function furnishRoom(
   world: World,
-  loader: any,
+  loader: GLTFLoader,
   {
     file,
     x,
@@ -21,10 +23,10 @@ export function furnishRoom(
     z: number;
     radius: number;
     minY?: number;
-    install: (scene: any) => any;
+    install: (scene: Group) => Object3D;
   },
 ) {
-  let room: any,
+  let room: Object3D,
     loading: boolean,
     next = 0;
   (world.details ??= []).push((eye, mobile) => {
@@ -38,7 +40,7 @@ export function furnishRoom(
     loading = true;
     loader
       .loadAsync(asset("/art/" + file + ".glb"))
-      .then(({ scene }: { scene: any }) => {
+      .then(({ scene }) => {
         room = install(scene);
         room.visible = d < range ** 2;
         world.group.add(room);

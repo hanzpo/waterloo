@@ -69,7 +69,7 @@ function refuges(b: Build, p: ReturnType<typeof ringPaving>) {
           r = rim[(i + 1) % rim.length];
         const point = ([u, v]: [number, number], h: number) => [
           u,
-          grade(u, v) + h,
+          grade(u, v)! + h,
           v,
         ];
         b.face(
@@ -80,7 +80,7 @@ function refuges(b: Build, p: ReturnType<typeof ringPaving>) {
       }
       const [u, v] = at(0, side * (tip - 0.944));
       const angle = a + (side < 0 ? Math.PI : 0);
-      const y = grade(u, v) + 0.159;
+      const y = grade(u, v)! + 0.159;
       keepRight(b, u, v, angle, y);
       const front = frame(u, v, angle);
       const [mx, mz] = front(0, 0.039);
@@ -167,7 +167,7 @@ function overhead(b: Build) {
       b,
       timber,
       x,
-      y,
+      y!,
       z,
       [
         [-0.124, 0.184],
@@ -176,13 +176,13 @@ function overhead(b: Build) {
       8,
     );
     post(b, x, z, 0.173, 12.39, y);
-    b.box(x, y + 11.804, z + 0.122, 2.347, 0.138, 0.111, 0x70604c, 0.033);
+    b.box(x, y! + 11.804, z + 0.122, 2.347, 0.138, 0.111, 0x70604c, 0.033);
     for (const d of [-0.96, 0, 0.96]) {
       turn(
         b,
         t.zinc,
         x + d,
-        y,
+        y!,
         z + 0.12 - 0.033 * d,
         [
           [11.86, 0.045],
@@ -197,9 +197,9 @@ function overhead(b: Build) {
       wire(supports[i - 1], foot, 7.93, 0, 0.016);
     }
     // Luminaire, socket and the short elbow below the crossarm.
-    const head = [x - 3.58, y + 10.33, z + 0.12];
-    const joint = [x - 2.48, y + 10.303, z + 0.081];
-    b.tube([x, y + 9.46, z], joint, 0.068, metal);
+    const head = [x - 3.58, y! + 10.33, z + 0.12];
+    const joint = [x - 2.48, y! + 10.303, z + 0.081];
+    b.tube([x, y! + 9.46, z], joint, 0.068, metal);
     b.tube(joint, head, 0.058, metal);
     b.box(
       head[0] - 0.15,
@@ -232,16 +232,16 @@ function stops(b: Build, p: ReturnType<typeof ringPaving>) {
     a = Math.PI / 2 + 0.023;
   const at = frame(x, z, a),
     y = grade(x, z);
-  const walls = b.walls.between(y - 0.18, y + 2.39);
+  const walls = b.walls.between(y! - 0.18, y! + 2.39);
   const postAt = (u: number, v: number) => {
     const [l, r] = at(u, v),
       base = grade(l, r);
     b.box(
       l,
-      (base + y + 2.16) * 0.5,
+      (base! + y! + 2.16) * 0.5,
       r,
       0.057,
-      y + 2.22 - base,
+      y! + 2.22 - base!,
       0.069,
       0x9c9e98,
       a,
@@ -250,15 +250,15 @@ function stops(b: Build, p: ReturnType<typeof ringPaving>) {
   const panel = (l1: number, v1: number, l2: number, v2: number) => {
     const l = at(l1, v1),
       r = at(l2, v2);
-    const v = ([u, z]: [number, number], h: number) => [u, y + h, z];
+    const v = ([u, z]: [number, number], h: number) => [u, y! + h, z];
     b.face([v(l, 0.16), v(r, 0.16), v(r, 2.141), v(l, 2.141)], t.insideGlass, [
       [0, 0],
       [1, 0],
       [1, 1],
       [0, 1],
     ]);
-    b.line(l, r, y + 0.145, 0.062, 0.082, 0x81857d);
-    b.line(l, r, y + 1.124, 0.034, 0.037, 0xe2bd61);
+    b.line(l, r, y! + 0.145, 0.062, 0.082, 0x81857d);
+    b.line(l, r, y! + 1.124, 0.034, 0.037, 0xe2bd61);
     walls.add(l, r, 0.035);
   };
   p.slab(
@@ -269,7 +269,7 @@ function stops(b: Build, p: ReturnType<typeof ringPaving>) {
   for (const d of [-2.669, -0.889, 0.889, 2.669]) {
     postAt(d, -0.737);
     const [l, r] = at(d, 0);
-    b.box(l, y + 2.138, r, 0.074, 0.112, 1.62, 0x838885, a);
+    b.box(l, y! + 2.138, r, 0.074, 0.112, 1.62, 0x838885, a);
   }
   for (const d of [-2.669, -0.889, 0.889]) panel(d, -0.737, d + 1.78, -0.737);
   for (const d of [-2.669, 2.669]) {
@@ -278,15 +278,15 @@ function stops(b: Build, p: ReturnType<typeof ringPaving>) {
   }
   for (const d of [-0.743, 0.743]) {
     const [l, r] = at(0, d);
-    b.box(l, y + 2.134, r, 5.45, 0.175, 0.079, 0x858a88, a);
+    b.box(l, y! + 2.134, r, 5.45, 0.175, 0.079, 0x858a88, a);
   }
-  b.box(x, y + 2.223, z, 5.52, 0.113, 1.62, 0xb4b5b0, a);
+  b.box(x, y! + 2.223, z, 5.52, 0.113, 1.62, 0xb4b5b0, a);
   for (const d of [-1.419, 0, 1.419]) {
     const [l, r] = at(d, -0.358);
-    b.box(l, y + 0.252, r, 0.068, 0.47, 0.105, 0x757b74, a);
+    b.box(l, y! + 0.252, r, 0.068, 0.47, 0.105, 0x757b74, a);
   }
   const [l, r] = at(0, -0.378);
-  b.box(l, y + 0.491, r, 3.414, 0.047, 0.455, 0x868e8a, a);
+  b.box(l, y! + 0.491, r, 3.414, 0.047, 0.455, 0x868e8a, a);
   walls.add(at(-1.71, -0.378), at(1.71, -0.378), 0.215, false);
   for (const [u, v, h, id] of [
     [582.61, -391.19, Math.PI + 0.102, "3889"],
@@ -297,7 +297,7 @@ function stops(b: Build, p: ReturnType<typeof ringPaving>) {
       b,
       t.zinc,
       u,
-      g,
+      g!,
       v,
       [
         [-0.065, 0.041],

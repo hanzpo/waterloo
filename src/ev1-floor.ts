@@ -1,6 +1,5 @@
 // The threshold at 153 is the common survey point between 010 and 034.
 // The three wing floors are independent of the paths at 270 and 271.
-import type { Matrix4 } from "three";
 import type { Flight } from "./levels.ts";
 import { ev1Layout } from "./ev1-seats.ts";
 import { flight } from "./levels.ts";
@@ -215,9 +214,7 @@ const low = rect(-59.355, 10.839, 305.976, 334.234),
 export const ev1Slabs = [low, top, top];
 function well(
   id: string,
-  opening:
-    | number[][]
-    | [[number, number], [number, number], [number, number], [number, number]],
+  opening: number[][],
   a: number,
   b: number,
   span: number,
@@ -289,10 +286,10 @@ export function porchWidth(t: number) {
 function porchStep(z: number, p: (typeof ev1Porches)[number]) {
   return Math.max(0, Math.min(1, (z - p.top) / (p.tip - p.top)));
 }
-function closest(y: any, a: number, b: number) {
+function closest(y: number, a: number, b: number) {
   return Math.abs(y - a) < Math.abs(y - b) ? a : b;
 }
-export function ev1Level(x: number, z: number, y: number | Matrix4 = 0) {
+export function ev1Level(x: number, z: number, y: number = 0) {
   if (x < -68.44 || x > 12.05 || z < 299.71 || z > 343.19) return;
   if (Math.abs(x - ev1Centre) < 3.81)
     for (const p of ev1Porches) {
@@ -324,13 +321,7 @@ export function ev1Level(x: number, z: number, y: number | Matrix4 = 0) {
     onPlan(x, z, west)
   )
     return h;
-  if (
-    x >= 4.352 &&
-    x <= 6.201 &&
-    z >= 342.93 &&
-    z <= 343.18 &&
-    (y as number) < 1.24
-  )
+  if (x >= 4.352 && x <= 6.201 && z >= 342.93 && z <= 343.18 && y < 1.24)
     return ev1Stairs[2].runs[0].mid;
   if (z >= 334.226 && onPlan(x, z, east)) return h;
   if (onPlan(x, z, h === one ? low : top)) return h;

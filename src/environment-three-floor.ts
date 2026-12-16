@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import type { Flight } from "./levels.ts";
 import { flight } from "./levels.ts";
@@ -99,7 +98,7 @@ export const posts = [
 function stairHeight(
   x: number,
   z: number,
-  y: any,
+  y: number,
   stairs: Flight[],
   decks: number[][],
 ) {
@@ -122,7 +121,7 @@ function stairHeight(
     }
   return best;
 }
-function storey(y: any) {
+function storey(y: number) {
   return y >= (f + t) * 0.5
     ? 3
     : y >= (m + t) * 0.5
@@ -131,7 +130,7 @@ function storey(y: any) {
         ? 1
         : 0;
 }
-export function ev3Level(x: number, z: number, y: number | Matrix4 = 0) {
+export function ev3Level(x: number, z: number, y: number = 0) {
   if (!turf(x, z, -113.18, 284.102, -69.387, 360.393)) return;
   if (turf(x, z, -76.997, 353.07, -73.401, 360.337)) {
     const level = stairHeight(x, z, y, escapeStairs, escapeDecks);
@@ -139,8 +138,8 @@ export function ev3Level(x: number, z: number, y: number | Matrix4 = 0) {
     return ev3Floors[storey(y)];
   }
   if (
-    (y as number) > t - 1.051 &&
-    (y as number) < t + 1.103 &&
+    y > t - 1.051 &&
+    y < t + 1.103 &&
     turf(x, z, ...(terrace as [number, number, number, number]))
   )
     return t;

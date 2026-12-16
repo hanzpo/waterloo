@@ -1,3 +1,4 @@
+import type { spares } from "./engineering-faculty-floor.ts";
 import type { World } from "./world.ts";
 import * as T from "three";
 import { Build, textures as t } from "./build.ts";
@@ -133,7 +134,7 @@ function desk(b: Build, x: number, z: number, length: number) {
 }
 function tables(b: Build, room: (typeof teachingRooms)[number]) {
   for (const { x, z, w, chairs } of room.tables) {
-    const count = (chairs as any).length;
+    const count = (chairs as (typeof spares)[number][]).length;
     // Keep the centre aisle free of joins where the two banks meet.
     const units =
       count === 10
@@ -151,7 +152,8 @@ function tables(b: Build, room: (typeof teachingRooms)[number]) {
       desk(b, x, left + length / 2, length - 0.009);
       left += length;
     }
-    for (const seat of chairs as any) stackingSeat(b, seat);
+    for (const seat of chairs as { x: number; z: number; yaw: number }[])
+      stackingSeat(b, seat);
   }
 }
 

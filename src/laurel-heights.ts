@@ -363,7 +363,7 @@ function library(f: Frontage, kind: string) {
 function shell(m: FrontageMesh) {
   const tops = new Map<string, number | (string | number)[][]>();
   for (const [y, ring] of roofs) {
-    m.cap(ring as any, y);
+    m.cap(ring as number[][], y);
     for (let i = 0; i < ring.length; ++i) {
       const [x, z] = ring[i],
         [u, v] = ring[(i + 1) % ring.length];
@@ -627,7 +627,7 @@ export function laurelHeights(
       roughness: 0.76,
     });
   }
-  const walls: any[] = [];
+  const walls: Edge[] = [];
   const school = frontageMesh(group, walls, { images, material });
   shell(school);
   canopy(school);
@@ -638,6 +638,6 @@ export function laurelHeights(
   mesh.position.set(x0, 0, z0);
   mesh.rotation.y = laurelSchool.angle;
   for (const [x, z, u, v, ...range] of walls)
-    edges.push([...world([x, z]), ...world([u, v]), ...range] as any);
+    edges.push([...world([x, z]), ...world([u, v]), ...range] as Edge);
   return { ...data, b: data.b.filter((row) => row !== block) };
 }

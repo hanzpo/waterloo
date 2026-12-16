@@ -2,7 +2,7 @@
 // barycentric test on both sides of a shared edge to avoid a dip between
 // treads and preserve the cross-slope on the outside of the curved walk.
 export function floorSurvey(vertices: number[][], triangles: number[][]) {
-  const cells = new Map<number, any>();
+  const cells = new Map<number, number[][]>();
   const cell = (v: number) => Math.floor(v / 8);
   for (const [i, j, k] of triangles) {
     const [a, b, h] = vertices[i],
@@ -24,7 +24,7 @@ export function floorSurvey(vertices: number[][], triangles: number[][]) {
       for (let v = cell(Math.min(b, d, f)); v <= cell(Math.max(b, d, f)); v++) {
         const key = u * 32 + v;
         if (!cells.has(key)) cells.set(key, []);
-        cells.get(key).push(slope);
+        cells.get(key)!.push!(slope)!;
       }
   }
 

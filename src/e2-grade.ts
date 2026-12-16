@@ -66,13 +66,13 @@ const mainX = [
   319,
   boundary,
 ];
-const grade = (x: number) => courtBase(x, 162.6);
+const grade = (x: number) => courtBase(x, 162.6)!;
 const under = mainX.slice(2, 20).map(() => base);
 const eastApron = [
   -1.76, -1.76, -1.76, -1.76, -1.82, -1.84, -1.88, -1.78, -0.68, 0,
 ];
 // prettier-ignore
-const linkRows = [
+const linkRows: number[][] = [
   [110.31, ...mainX.map(x=>loading.height(x,110.31)??0)],
   [114,0,-.34,-.4,-.42,-.44,-.45,-.37,.14,.46,.73,.81,.86,...eastApron],
   [119,0,-.35,-.32,-.23,-.14,-.16,-.08,.21,.65,.87,.9,.92,...eastApron],
@@ -89,12 +89,12 @@ const linkRows = [
   [162.6,...mainX.slice(0,13).map(grade),-1.73,-1.81,-1.91,-1.94,-1.865,-1.74,-1.86,-1.73,0],
 ];
 for (const row of linkRows) {
-  row[row.length - 1] = pollockGrade(325, row[0]!);
-  const i = physicsLine.findIndex(([z]) => z >= row[0]!);
+  row[row.length - 1] = pollockGrade(325, row[0])!;
+  const i = physicsLine.findIndex(([z]) => z >= row[0]);
   if (i > 0) {
     const [a, u] = physicsLine[i - 1],
       [b, v] = physicsLine[i];
-    row[1] = u + ((v - u) * (row[0]! - a)) / (b - a);
+    row[1] = u + ((v - u) * (row[0] - a)) / (b - a);
   }
 }
 const link = surveySurface(mainX, linkRows);
@@ -105,13 +105,13 @@ const sideX = [
 ];
 const row = (z: number, ...data: number[]) => [
   z,
-  courtBase(258, z),
+  courtBase(258, z)!,
   ...data,
-  pollockGrade(325, z),
+  pollockGrade(325, z)!,
 ];
 // prettier-ignore
 const pollock = surveySurface(sideX, [
-  [162.6,...sideX.map(x=>link.height(x,162.6))],
+  [162.6,...sideX.map(x=>link.height(x,162.6)!)],
   row(164.26,-1.68,-1.725,-1.729,-1.68,-1.89,-1.92,-1.83,-1.73,-1.62,-1.9),
   row(166.1,-1.79,-1.753,-1.726,-1.74,-1.83,-1.84,-1.77,-1.74,-1.61,-1.84),
   row(170,-1.78,-1.748,-1.74,-1.743,-1.85,-1.79,-1.68,-1.57,-1.57,-1.77),
@@ -137,7 +137,7 @@ export function e2Grade(x: number, z: number) {
 
 // This is one continuous outline with the east bank and the Coutts court.
 // No original 0 m grass faces remain below the sunken rooms and paths.
-export function joinEngineering(cut: (number | undefined)[][]) {
+export function joinEngineering(cut: number[][]) {
   return cut.flatMap((point) =>
     point === eastCut[3]
       ? [

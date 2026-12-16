@@ -1,7 +1,9 @@
+import type { World } from "./world.ts";
 // MC 04. Look from 4126 towards the M4 court. Each teaching block has
 // its own returns, bearing piers and alcoves. Positive u points towards
 // the Rock Garden, positive v towards the SLC stair.
 
+import type { Walls } from "./motion.ts";
 import { Vector3 } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
@@ -234,7 +236,7 @@ function closedFronts(
       ][],
 ) {
   for (const [u, v, , lo, hi] of faces) {
-    if (u == null) b.walls.add([lo, v], [hi, v], 0.012);
+    if (u == null) b.walls.add([lo, v!], [hi, v!], 0.012);
     else b.walls.add([u, lo], [u, hi], 0.012);
   }
   officeFronts(b, faces, 0, H);
@@ -612,12 +614,12 @@ const slab = [
   [-32.022, -29.203],
   [-34.578, -29.203],
 ];
-export function installFourth(world: any) {
+export function installFourth(world: World) {
   const b = new Build(Infinity);
   b.walls = floorWalls(
     world.walls.between(fourth - 0.474, fourth + 1.965),
     mcGrid,
-  ) as any;
+  ) as Walls;
   const terrazzo = corridorTile().clone();
   terrazzo.color.setRGB(1.443, 2.034, 2.199);
   terrazzo.roughness = 0.31;

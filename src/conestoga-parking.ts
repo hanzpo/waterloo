@@ -139,13 +139,13 @@ export function conestogaParking(colors: number[]) {
   ];
   bays.forEach(([x, z, a], i) => {
     const { poses } = cars[(i + Math.abs(a)) % 2];
-    (poses as any[]).push([
+    (poses as number[][]).push([
       Math.fround(2500 + x / 100),
       Math.fround(-2040 + z / 100),
       a / 1000,
       1,
       colors[Math.abs(3 * i + x) % colors.length],
-    ] as any);
+    ]);
   });
   return cars;
 }

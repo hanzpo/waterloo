@@ -1,3 +1,4 @@
+import type { OfficeFront, Opening } from "./mc-office-fronts.ts";
 import type { Build } from "./build.ts";
 import { PI } from "./build.ts";
 import { groundPoint, southPoint } from "./davis-south.ts";
@@ -102,21 +103,19 @@ const second: [number, number, number, number, [number, string, number][]][] = [
 
 function corridor(
   b: Build,
-  at: (u: any, v: number) => [number, number],
-  drawing:
-    | [
-        number,
-        number,
-        number,
-        number,
-        [number, string | null, number, (string | undefined)?][],
-      ][]
-    | [number, number, number, number, [number, string, number][]][],
+  at: (u: number, v: number) => [number, number],
+  drawing: [
+    u: number,
+    face: number,
+    from: number,
+    to: number,
+    doors: Opening[],
+  ][],
   level: number,
   top: number,
   finish: { paint: number; frame: number; single: number; pair?: number },
 ) {
-  const starts: any[] = [];
+  const starts: OfficeFront[] = [];
   for (const [u, face, v0, v1, doors] of drawing) {
     const [x, z] = at(u, v0),
       [, end] = at(u, v1);

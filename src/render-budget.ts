@@ -1,14 +1,27 @@
-import type { CanvasTexture, Matrix4, Texture, Vector3 } from "three";
+import type { Matrix4, Object3D, Texture, Vector3 } from "three";
 import { asset } from "./asset.ts";
 import { graphics, handheld, level } from "./graphics.ts";
 import { refresh } from "./still-matrices.ts";
 import { showOnly } from "./shown-children.ts";
 
+interface Sheet {
+  width: number;
+  height: number;
+}
+interface Entry {
+  area: number;
+  frame: number;
+}
+interface Recipe {
+  create: () => Sheet;
+  size: number;
+}
+
 // Three normally walks hidden children too. Outdoor roots have independent
 // render batches, so skip a hidden branch as a whole. Each object knows which
 // version of its parent it last used, so a branch catches up once shown.
-export function updateVisibleBranches(this: any, force: boolean) {
-  refresh(this, force);
+export function updateVisibleBranches(this: Object3D, force = false) {
+  refresh(this, force!);
   if (!this.visible) return;
   const children = showOnly(this);
   for (let i = 0, l = children.length; i < l; i++)
@@ -32,7 +45,7 @@ export function inDetailRange(
     views?: number[][];
     center?: Vector3;
     range?: number;
-    rangeDistance?: (focus: Vector3) => any;
+    rangeDistance?: (focus: Vector3) => number;
   },
   focus: Vector3,
   reach = 1,
@@ -132,31 +145,28 @@ export function panelCache(
     area = mobileGraphics ? 96000 : 360000,
   }: { perFrame?: number; area?: number } = {},
 ) {
-  const recipes = new WeakMap<CanvasTexture, { create: any; size: number }>(),
-    requests = new Map<
-      CanvasTexture,
-      { create: any; size: number; map: CanvasTexture; d: number }
-    >();
+  const recipes = new WeakMap<Texture, Recipe>(),
+    requests = new Map<Texture, Recipe & { map: Texture; d: number }>();
   let eye: Vector3 | { x: number; y: number; z: number };
-  const entries = new Map<CanvasTexture, any>();
+  const entries = new Map<Texture, Entry>();
   let pixels = 0,
     frame = 0;
   function drop({ target }: { target: Texture }) {
-    const entry = entries.get(target as any);
+    const entry = entries.get(target);
     if (!entry) return;
     pixels -= entry.area;
-    entries.delete(target as any);
+    entries.delete(target);
     target.removeEventListener("dispose", drop);
-    (target.image as any).width = (target.image as any).height = 0;
+    (target.image as Sheet).width = (target.image as Sheet).height = 0;
     target.image = null;
   }
-  function use(map: any, create: () => any) {
+  function use(map: Texture, create: () => Sheet) {
     let entry = entries.get(map);
     if (!entry) {
       const image = create();
       map.image = image;
       map.needsUpdate = true;
-      entry = { area: image.width * image.height };
+      entry = { area: image.width * image.height } as Entry;
       pixels += entry.area;
       map.addEventListener("dispose", drop);
     } else if (entry.frame === frame) return;
@@ -166,10 +176,10 @@ export function panelCache(
   }
   // A frustum pass only nominates signs. Drop requests that no longer
   // face the camera each frame, so a turn cannot leave a long backlog.
-  function register(map: any, create: any, size: number) {
+  function register(map: Texture, create: () => Sheet, size: number) {
     recipes.set(map, { create, size });
   }
-  function request(map: CanvasTexture, matrix: Matrix4) {
+  function request(map: Texture, matrix: Matrix4) {
     const recipe = recipes.get(map);
     if (!recipe || !eye) return true;
     if (entries.has(map)) {
@@ -183,7 +193,7 @@ export function panelCache(
     if (!old || d < old.d) requests.set(map, { map, d, ...recipe });
     return false;
   }
-  function finish(upload?: (map: any) => void) {
+  function finish(upload?: (map: Texture) => void) {
     let used = 0,
       built = 0;
     if (requests.size) {

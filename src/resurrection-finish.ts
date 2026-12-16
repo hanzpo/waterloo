@@ -78,7 +78,7 @@ function fieldstone() {
         g.stroke();
         const tone = g.createLinearGradient(x - 20, y - 31, x + 16, y + 28);
         tone.addColorStop(0, "#836f66");
-        tone.addColorStop(0.51, c as any);
+        tone.addColorStop(0.51, c as string);
         tone.addColorStop(1, "#b39a84");
         g.fillStyle = tone;
         g.fill();

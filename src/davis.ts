@@ -1,3 +1,4 @@
+import type { Material } from "three";
 import type { Campus } from "./types.ts";
 import { blockchain } from "./davis-blockchain.ts";
 import { seLounge } from "./davis-lounge.ts";
@@ -253,7 +254,7 @@ function directions(b: Build) {
         "#20252b",
       );
       // Draw the solid wayfinding boards before the tinted gallery glass.
-      (panel.material as any).transparent = false;
+      (panel.material as Material).transparent = false;
     }
   }
   b.sign(

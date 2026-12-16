@@ -186,7 +186,7 @@ function first(b: Build, w: ReturnType<typeof lines>) {
   sign(b, 2.806, one + 2.358, 306.196, S, "149", 0.587);
 }
 
-function second(b: any, w: any) {
+function second(b: Build, w: ReturnType<typeof lines>) {
   const { x, z, offices } = w;
   // 253 continues around the western side of the research rooms.
   z(315.211, -48.629, -35.236);
@@ -332,7 +332,7 @@ function second(b: any, w: any) {
     ["221C", 318.21],
   ]);
 }
-function third(b: any, w: any) {
+function third(b: Build, w: ReturnType<typeof lines>) {
   const { x, z, offices } = w;
   // 350 has a rear door to each cross-hall and a long AV wall to the east.
   x(-48.585, 315.159, 325.149);

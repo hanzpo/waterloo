@@ -1,15 +1,9 @@
-import type { Interior } from "./icon-interior.ts";
+import type { Fitting, Room } from "./icon-interior.ts";
 import { PI, textures as t } from "./build.ts";
 import { finish, graphite, nickel } from "./icon-interior.ts";
 import { chairShell, chairSled } from "./student-chair.ts";
 
-export function chair(
-  b: Interior,
-  x: number,
-  z: number,
-  a: number,
-  tall = false,
-) {
+export function chair(b: Room, x: number, z: number, a: number, tall = false) {
   const f = b.frame(x, z, a);
   const rise = tall ? 0.218 : 0;
   f.shape(chairShell, 0, rise, 0, 1, 1, 1, 0x302a29, t.painted);
@@ -18,7 +12,7 @@ export function chair(
   f.block(0, 0, 0.408, 0.433);
 }
 
-export function sofa(b: Interior, x: number, z: number, a: number) {
+export function sofa(b: Room, x: number, z: number, a: number) {
   const f = b.frame(x, z, a);
   const cloth = finish().fabric;
   f.block(0, 0, 2.08, 0.855);
@@ -36,7 +30,7 @@ export function sofa(b: Interior, x: number, z: number, a: number) {
   }
 }
 
-export function lobbySeat(b: Interior, x: number, z: number, a: number) {
+export function lobbySeat(b: Room, x: number, z: number, a: number) {
   const f = b.frame(x, z, a);
   const leather = finish().leather;
   f.contact(0, 0, 1.95, 1.36);
@@ -88,7 +82,7 @@ export function lobbySeat(b: Interior, x: number, z: number, a: number) {
 }
 
 export function table(
-  b: Interior,
+  b: Room,
   x: number,
   z: number,
   a: number,
@@ -118,7 +112,7 @@ export function table(
 }
 
 export function television(
-  f: any,
+  f: Fitting,
   x: number,
   y: number,
   v: number,
@@ -139,7 +133,7 @@ export function television(
 }
 
 export function elevator(
-  b: Interior,
+  b: Room,
   x: number,
   z: number,
   a: number,
@@ -171,7 +165,7 @@ export function elevator(
   );
 }
 
-export function callPanel(b: Interior, x: number, z: number, a: number) {
+export function callPanel(b: Room, x: number, z: number, a: number) {
   b.panel(
     x,
     1.216,
@@ -202,7 +196,7 @@ export function callPanel(b: Interior, x: number, z: number, a: number) {
 }
 
 export function pendant(
-  f: any,
+  f: Fitting,
   x: number,
   v: number,
   ceiling: number,
@@ -214,7 +208,7 @@ export function pendant(
 }
 
 export function magazine(
-  f: any,
+  f: Fitting,
   u: number,
   y: number,
   v: number,

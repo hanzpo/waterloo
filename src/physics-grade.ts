@@ -1,5 +1,6 @@
+import type { Material, MeshStandardMaterial } from "three";
+import type { SurveyArgs, SurveyTarget } from "./survey-surface.ts";
 import type { Build } from "./build.ts";
-import type { MeshStandardMaterial } from "three";
 import { surveySurface } from "./survey-surface.ts";
 import { e2Grade, westStations } from "./e2-grade.ts";
 import { earthGrade, earthX } from "./earth-grade.ts";
@@ -14,8 +15,8 @@ const x = [
 const inner = -0.55;
 const apron = -0.27;
 // prettier-ignore
-const stations = [
- [71.117, ...x.slice(0,-1).map(u=>earthGrade(u,71.117))],
+const stations: number[][] = [
+ [71.117, ...x.slice(0,-1).map(u=>earthGrade(u,71.117)!)],
  [76,0,-.84,-1.94,-1.72,-1.41,-1,-.76,-.56,-.47,-.38,-.39,-.42,inner,inner,-.32,-.22],
  [83.86,0,-.98,-1.59,-1.53,-1.37,-1.16,-.81,-.57,-.54,-.51,-.38,-.39,inner,apron,-.31,-.36],
  [92,0,-1.19,-1.78,-1.73,-1.6,-1,-.73,-.59,-.57,-.59,-.39,-.41,inner,-.34,-.36,-.41],
@@ -43,42 +44,42 @@ const base = surveySurface(
 // Include both sets of break points at the common edge. The two sections
 // agree between samples as well as at the ten original laser stations.
 const grid = [...new Set([...westStations, ...stations.map(([v]) => v)])].sort(
-  (a, b) => a! - b!,
+  (a, b) => a - b,
 );
 const yard = surveySurface(
   x,
   grid.map((z) => [
     z,
-    ...x.slice(0, -1).map((u) => base.height(u, z!)),
-    e2Grade(191.35, z!) ?? 0,
+    ...x.slice(0, -1).map((u) => base.height(u, z)!),
+    e2Grade(191.35, z) ?? 0,
   ]),
 );
 // The north boundary follows the EIT survey, whose grade changes fall
 // between the Physics stations. Subdivide just this one strip.
-const turn = stations[1][0]!;
+const turn = stations[1][0];
 const rim = [
   ...new Set([...x, ...earthX.filter((u) => u > 95 && u < 191.35)]),
 ].sort((a, b) => a - b);
-const top = stations[0][0]!;
+const top = stations[0][0];
 const north = surveySurface(rim, [
-  [top, ...rim.map((u) => earthGrade(u, top))],
-  [turn, ...rim.map((u) => yard.height(u, turn))],
+  [top, ...rim.map((u) => earthGrade(u, top)!)],
+  [turn, ...rim.map((u) => yard.height(u, turn)!)],
 ]);
 const south = surveySurface(
   x,
   grid
-    .filter((z) => z! >= turn)
-    .map((z) => [z, ...x.map((u) => yard.height(u, z!))]),
+    .filter((z) => z >= turn)
+    .map((z) => [z, ...x.map((u) => yard.height(u, z)!)]),
 );
 export function physicsGrade(u: number, v: number) {
   return (v < turn ? north : south).height(u, v);
 }
 // Short fixtures (benches and bicycles) straddle the north grade break.
 export function physicsFinish(
-  b: any,
+  b: Build,
   points: number[][],
   lift: number,
-  material: any,
+  material: Material,
 ) {
   north.draw(b, points, material, [], lift);
   south.draw(b, points, material, [], lift);
@@ -93,28 +94,12 @@ export function joinPhysics(cut: number[][]) {
 }
 
 export function physicsGround(
-  b: Build | { face: (p: any, m: any, u: any, I: any) => void },
+  b: SurveyTarget,
   t: Record<string, MeshStandardMaterial>,
 ) {
-  const cover = (
-    ...args: (
-      number[][] | MeshStandardMaterial | number | (number[] | undefined)[]
-    )[]
-  ) => {
-    north.draw(
-      b,
-      ...(args as [
-        number | MeshStandardMaterial | number[][] | (number[] | undefined)[],
-        number | MeshStandardMaterial | number[][] | (number[] | undefined)[],
-      ]),
-    );
-    south.draw(
-      b,
-      ...(args as [
-        number | MeshStandardMaterial | number[][] | (number[] | undefined)[],
-        number | MeshStandardMaterial | number[][] | (number[] | undefined)[],
-      ]),
-    );
+  const cover = (...args: SurveyArgs) => {
+    north.draw(b, ...args);
+    south.draw(b, ...args);
   };
   // A separate pedestrian fork crosses the lawn south of the old library.
   // The grass island left of the stoop rises in the middle. The two paths
@@ -173,7 +158,7 @@ export function physicsGround(
     [191.35, 71.117],
     [191.35, 162.6],
     ...island.slice(0, -1).reverse(),
-    island.at(-1),
+    island.at(-1)!,
     [95, 162.6],
     ...western.slice().reverse(),
   ];
@@ -197,5 +182,5 @@ export function physicsGround(
   cover([...fork.slice(0, 7).reverse(), ...lawn.slice(1)], t.grass, [], -0.019);
   cover(fork, t.path);
   for (const patch of [island, western]) cover(patch, t.grass, [], -0.019);
-  cover(way, t.path);
+  cover(way!, t.path);
 }

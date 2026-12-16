@@ -1,3 +1,4 @@
+import type { DoorLeaf } from "./door-motion.ts";
 import type { Door } from "./types.ts";
 import type { Group, MeshStandardMaterial } from "three";
 import { Build, PI, textures as t } from "./build.ts";
@@ -107,11 +108,11 @@ function welcome(b: Build) {
       size: number,
       ink = "#f4f0e5",
       weight = 700,
-      align = "left",
+      align: CanvasTextAlign = "left",
     ) => {
       g.fillStyle = ink;
       g.font = weight + " " + size * h + "px Arial";
-      g.textAlign = align as any;
+      g.textAlign = align;
       g.fillText(s, x * w, y * h, 0.856 * w);
     };
     g.fillStyle = "#f5c02d";
@@ -144,11 +145,7 @@ function welcome(b: Build) {
 
 function terrace(pivot: Group, d: Door) {
   marks();
-  const leaves: (
-      | number
-      | Group
-      | { width: number; bank: number; depth: number; slide: number }
-    )[][] = [],
+  const leaves: DoorLeaf[] = [],
     frame = new Build(Infinity),
     w = d.width / 2 - 0.003;
   const west = !d.internal && d.x < 62.16;

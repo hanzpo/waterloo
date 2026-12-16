@@ -26,7 +26,7 @@ function northWalls(b: Build, y: number, div: ReturnType<typeof partitions>) {
     v: number,
     x: number,
     z: number,
-    type?: any,
+    type?: number | string,
     w?: number,
   ) => div.line(p(u, v), p(x, z), type, w);
   const v = (u: number, a: number, c: number, m?: number, d?: number) =>
@@ -363,7 +363,7 @@ export function needlesWalls(b: Build) {
     original(b, y, div);
   }
   const vestibule = partitions(b, needlesDoors, entryY, 5.629);
-  vestibule.line(...(lowGate as [number[]]), null, 0.154);
+  vestibule.line(...(lowGate as [number[], number[]]), null, 0.154);
   vestibule.line(
     gateFrame.point(-2.016, -2.034),
     gateFrame.point(2.121, -2.034),

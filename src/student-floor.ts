@@ -1,5 +1,4 @@
 import type { Walls } from "./motion.ts";
-import type { Point } from "./types.ts";
 
 import { atriumLevel, atriumSteps, atriumRamp } from "./student-foyer-floor.ts";
 import { studioDoors, studioName } from "./student-studio-floor.ts";
@@ -125,454 +124,324 @@ export const eventFronts = [
 ];
 export interface StudentDoor {
   post?: number;
-  clear: any;
-  assist: any;
-  building: string;
-  x: number;
-  z: number;
-  width: number;
-  angle: number;
-  y: number;
-  internal?: any;
-  name?: any;
-}
-
-export interface Entry9 {
-  name: string;
   clear: number;
-  swing: number;
-  building: string;
-  x: number;
-  z: number;
-  width: number;
-  angle: number;
-  y: number;
-  internal: boolean;
-  assist?: any;
-  banks?: any;
-}
-
-export interface Entry8 {
-  name: string;
-  clear: number;
-  building: string;
-  x: number;
-  z: number;
-  width: number;
-  angle: number;
-  y: number;
-  internal: boolean;
-  assist?: any;
-  banks?: any;
-}
-
-export interface Entry7 {
-  name: string;
-  single: boolean;
-  hinge: number;
-  swing: number;
-  clear: number;
-  building: string;
-  x: number;
-  z: number;
-  width: number;
-  angle: number;
-  y: number;
-  internal: boolean;
-  assist?: any;
-  banks?: any;
-}
-
-export interface Entry6 {
-  building: string;
-  name: string;
-  x: number;
-  z: number;
-  y: number;
-  angle: number;
-  width: number;
-  banks: number;
-  clear?: any;
-  assist?: any;
-}
-
-export interface Entry5 {
-  single: boolean;
-  name: string;
-  building: string;
-  x: number;
-  z: number;
-  width: number;
-  angle: number;
-  y: number;
-  internal: boolean;
-  clear?: any;
-  assist?: any;
-  banks?: any;
-}
-
-export interface Entry4 {
-  name: string;
-  building: string;
-  x: number;
-  z: number;
-  width: number;
-  angle: number;
-  y: number;
-  internal: boolean;
-  clear?: any;
-  assist?: any;
-  banks?: any;
-}
-
-export interface Entry3 {
-  banks: number;
-  name: string;
-  building: string;
-  x: number;
-  z: number;
-  width: number;
-  angle: number;
-  y: number;
-  internal: boolean;
-  clear?: any;
-  assist?: any;
-}
-
-export interface Entry2 {
-  name: string;
   assist: boolean;
-  swing: number;
   building: string;
   x: number;
   z: number;
   width: number;
   angle: number;
   y: number;
-  internal: boolean;
-  clear?: any;
-  banks?: any;
+  internal?: boolean;
+  name?: string;
 }
 
-export interface Entry {
-  name: string;
-  swing: number;
-  building: string;
-  x: number;
-  z: number;
-  width: number;
-  angle: number;
-  y: number;
-  internal: boolean;
-  clear?: any;
-  assist?: any;
-  banks?: any;
+interface StudentEntry extends Omit<StudentDoor, "clear" | "assist" | "post"> {
+  clear?: number;
+  assist?: boolean;
+  banks?: number;
+  single?: boolean;
+  hinge?: number;
+  swing?: number;
 }
 
-export const studentDoors = [
-  pacDoor,
-  ...studioDoors(mainLevel),
-  // The paired study rooms share a folding divider. Their doors are
-  // recessed between the side entrances to 2133 and 2136.
-  {
-    ...old(8.991, -19.444, 0, 0.988, balcony, true),
-    name: "2132",
-    single: true,
-    hinge: -1,
-    swing: 1,
-  },
-  {
-    ...old(3.58, -23.57, side, 0.989, balcony, true),
-    name: "2133",
-    single: true,
-    hinge: -1,
-    swing: 1,
-  },
-  {
-    ...old(3.011, -22.358, 0, 0.988, balcony, true),
-    name: "2134",
-    single: true,
-    hinge: 1,
-    swing: 1,
-  },
-  {
-    ...old(-4.253, -22.358, 0, 0.989, balcony, true),
-    name: "2135",
-    single: true,
-    hinge: -1,
-    swing: 1,
-  },
-  {
-    ...old(-4.822, -23.57, side, 0.989, balcony, true),
-    name: "2136",
-    single: true,
-    hinge: 1,
-    swing: -1,
-  },
-  {
-    ...old(-12.382, -47.176, side, 1.878, balcony, true),
-    name: "2139",
-    swing: -1,
-  } as Entry,
-  // The Lounge on 3 has three approaches. Two pairs face 3501 while
-  // the single leaf faces the diagonal section towards 3202.
-  {
-    ...old(-10.135, -41.319, side, 1.927, lounge, true),
-    name: "3106",
-    swing: -1,
-  },
-  {
-    ...old(-9.245, -30.29, side, 1.911, lounge, true),
-    name: "3106A",
-    swing: -1,
-  },
-  {
-    ...old(-9.348, -54.137, 0.763, 0.989, lounge, true),
-    name: "3106 north",
-    single: true,
-    hinge: 1,
-    swing: -1,
-  },
-  {
-    ...old(-5.077, -59.325, -0.805, 0.989, lounge, true),
-    name: "3202",
-    single: true,
-    hinge: 1,
-    swing: 1,
-  },
-  // Opposite swing hands across the dividing wall between the two large
-  // study rooms. The individual rooms around the corner open inward.
-  {
-    ...old(-37.142, -83.229, side, 1.038, studyLevel, true),
-    name: "3221",
-    single: true,
-    hinge: -1,
-    swing: -1,
-  },
-  {
-    ...old(-37.142, -84.398, side, 1.038, studyLevel, true),
-    name: "3223",
-    single: true,
-    hinge: 1,
-    swing: -1,
-  },
-  {
-    ...old(-39.699, -93.038, 0, 1.042, studyLevel, true),
-    name: "3229",
-    single: true,
-    hinge: -1,
-    swing: 1,
-  },
-  {
-    ...old(-40.85, -93.038, 0, 1.038, studyLevel, true),
-    name: "3231",
-    single: true,
-    hinge: 1,
-    swing: 1,
-  },
-  {
-    ...old(-45.957, -93.038, 0, 1.038, studyLevel, true),
-    name: "3233",
-    single: true,
-    hinge: -1,
-    swing: 1,
-  },
-  // The landing doors are single leaves. 1519 opens into 1518. The
-  // second and third floor doors both swing into the stair enclosure.
-  {
-    ...old(-18.124, -31.262, 0, 0.989, mainLevel, true),
-    name: "1519",
-    single: true,
-    hinge: 1,
-    swing: -1,
-    clear: 0.889,
-  } as Entry7,
-  {
-    ...old(-17.713, -31.221, 0, 0.989, balcony, true),
-    name: "2508",
-    single: true,
-    hinge: 1,
-    swing: 1,
-    clear: 0.889,
-  },
-  {
-    ...old(-15.762, -30.587, side, 0.988, lounge, true),
-    name: "3505",
-    single: true,
-    hinge: 1,
-    swing: -1,
-    clear: 0.888,
-  },
-  {
-    ...old(-20.18, pacLink.v, -side, 2.064),
-    name: "1809",
-    assist: true,
-  },
-  {
-    ...old(-17.462, pacLink.v, -side, 2.026, mainLevel, true),
-    name: "1518",
-    assist: true,
-    swing: 1,
-  } as Entry2,
-  { ...old(12.858, 25.96, 0, 3.674, flock), banks: 2, name: "1501" } as Entry3,
-  { ...old(12.858, 21.781, 0, 3.674, flock, true), banks: 2, name: "1502" },
-  // 1510 is a shallow recessed vestibule. The central pair is flanked
-  // by two fixed lights, with a second pair set back from the concrete.
-  {
-    ...old(-25.648, 2.993, -side, 3.224),
-    name: "1510",
-    clear: 1.988,
-  } as Entry8,
-  {
-    ...old(-23.522, 2.993, -side, 2.184, mainLevel, true),
-    name: "1510 inner",
-  } as Entry4,
-  {
-    ...old(-19.959, 21.616, -side, 2.114, flex),
-    name: "Bike lane",
-    swing: 1,
-    assist: true,
-  },
-  {
-    ...old(-19.959, 23.66, -side, 1.225, flex),
-    single: true,
-    name: "Bike Centre",
-    hinge: 1,
-    swing: 1,
-  },
-  {
-    ...old(-14.938, 21.616, -side, 2.114, flex, true),
-    name: "Lower vestibule",
-    swing: 1,
-  },
-  // The third 0502 leaf has its own hinge, alongside the two-leaf set.
-  // All three fold towards the atrium.
-  {
-    ...old(-13.77, -22.856, Math.PI, 0.973, flex, true),
-    name: "0502 west",
-    single: true,
-    hinge: 1,
-    swing: 1,
-  },
-  {
-    ...old(-12.327, -22.856, Math.PI, 1.889, flex, true),
-    name: "0502",
-    swing: 1,
-  },
-  {
-    ...old(-8.856, -44.213, 0.887, 2.041, flex, true),
-    name: "0131",
-    swing: 1,
-  },
-  {
-    ...old(-2.251, -53.009, 0.829, 1.995, flex, true),
-    name: "0132 south",
-    swing: 1,
-  },
-  {
-    ...old(3.307, -53.91, -0.931, 2.541, flex, true),
-    name: "0132 north",
-    clear: 1.942,
-    swing: 1,
-  } as Entry9,
-  {
-    ...old(3.92, -45.202, -side + 0.082, 1.997, flex, true),
-    name: "0133",
-    swing: 1,
-  },
-  {
-    ...old(8.833, -36.23, -0.638, 1.124, flex, true),
-    name: "0134",
-    single: true,
-    hinge: -1,
-    swing: 1,
-  },
-  {
-    ...old(2.982, -13.282, -side, 1.106, flex, true),
-    name: "0108",
-    single: true,
-    hinge: -1,
-    swing: 1,
-  },
-  {
-    ...old(33.95, -14.825, side, 3.196, flock),
-    banks: 2,
-    name: "Bomber patio",
-  },
-  {
-    ...old(34.85, 20.3315, side, 1.209, flock),
-    single: true,
-    name: "1124",
-  } as Entry5,
-  ...eventFronts.flatMap(({ v, d, width, left, right }) =>
-    [left, right].map((u) =>
-      old(u, v, d < 0 ? Math.PI : 0, width, mainLevel, true),
+export const studentDoors = (
+  [
+    pacDoor,
+    ...studioDoors(mainLevel),
+    // The paired study rooms share a folding divider. Their doors are
+    // recessed between the side entrances to 2133 and 2136.
+    {
+      ...old(8.991, -19.444, 0, 0.988, balcony, true),
+      name: "2132",
+      single: true,
+      hinge: -1,
+      swing: 1,
+    },
+    {
+      ...old(3.58, -23.57, side, 0.989, balcony, true),
+      name: "2133",
+      single: true,
+      hinge: -1,
+      swing: 1,
+    },
+    {
+      ...old(3.011, -22.358, 0, 0.988, balcony, true),
+      name: "2134",
+      single: true,
+      hinge: 1,
+      swing: 1,
+    },
+    {
+      ...old(-4.253, -22.358, 0, 0.989, balcony, true),
+      name: "2135",
+      single: true,
+      hinge: -1,
+      swing: 1,
+    },
+    {
+      ...old(-4.822, -23.57, side, 0.989, balcony, true),
+      name: "2136",
+      single: true,
+      hinge: 1,
+      swing: -1,
+    },
+    {
+      ...old(-12.382, -47.176, side, 1.878, balcony, true),
+      name: "2139",
+      swing: -1,
+    },
+    // The Lounge on 3 has three approaches. Two pairs face 3501 while
+    // the single leaf faces the diagonal section towards 3202.
+    {
+      ...old(-10.135, -41.319, side, 1.927, lounge, true),
+      name: "3106",
+      swing: -1,
+    },
+    {
+      ...old(-9.245, -30.29, side, 1.911, lounge, true),
+      name: "3106A",
+      swing: -1,
+    },
+    {
+      ...old(-9.348, -54.137, 0.763, 0.989, lounge, true),
+      name: "3106 north",
+      single: true,
+      hinge: 1,
+      swing: -1,
+    },
+    {
+      ...old(-5.077, -59.325, -0.805, 0.989, lounge, true),
+      name: "3202",
+      single: true,
+      hinge: 1,
+      swing: 1,
+    },
+    // Opposite swing hands across the dividing wall between the two large
+    // study rooms. The individual rooms around the corner open inward.
+    {
+      ...old(-37.142, -83.229, side, 1.038, studyLevel, true),
+      name: "3221",
+      single: true,
+      hinge: -1,
+      swing: -1,
+    },
+    {
+      ...old(-37.142, -84.398, side, 1.038, studyLevel, true),
+      name: "3223",
+      single: true,
+      hinge: 1,
+      swing: -1,
+    },
+    {
+      ...old(-39.699, -93.038, 0, 1.042, studyLevel, true),
+      name: "3229",
+      single: true,
+      hinge: -1,
+      swing: 1,
+    },
+    {
+      ...old(-40.85, -93.038, 0, 1.038, studyLevel, true),
+      name: "3231",
+      single: true,
+      hinge: 1,
+      swing: 1,
+    },
+    {
+      ...old(-45.957, -93.038, 0, 1.038, studyLevel, true),
+      name: "3233",
+      single: true,
+      hinge: -1,
+      swing: 1,
+    },
+    // The landing doors are single leaves. 1519 opens into 1518. The
+    // second and third floor doors both swing into the stair enclosure.
+    {
+      ...old(-18.124, -31.262, 0, 0.989, mainLevel, true),
+      name: "1519",
+      single: true,
+      hinge: 1,
+      swing: -1,
+      clear: 0.889,
+    },
+    {
+      ...old(-17.713, -31.221, 0, 0.989, balcony, true),
+      name: "2508",
+      single: true,
+      hinge: 1,
+      swing: 1,
+      clear: 0.889,
+    },
+    {
+      ...old(-15.762, -30.587, side, 0.988, lounge, true),
+      name: "3505",
+      single: true,
+      hinge: 1,
+      swing: -1,
+      clear: 0.888,
+    },
+    {
+      ...old(-20.18, pacLink.v, -side, 2.064),
+      name: "1809",
+      assist: true,
+    },
+    {
+      ...old(-17.462, pacLink.v, -side, 2.026, mainLevel, true),
+      name: "1518",
+      assist: true,
+      swing: 1,
+    },
+    { ...old(12.858, 25.96, 0, 3.674, flock), banks: 2, name: "1501" },
+    { ...old(12.858, 21.781, 0, 3.674, flock, true), banks: 2, name: "1502" },
+    // 1510 is a shallow recessed vestibule. The central pair is flanked
+    // by two fixed lights, with a second pair set back from the concrete.
+    {
+      ...old(-25.648, 2.993, -side, 3.224),
+      name: "1510",
+      clear: 1.988,
+    },
+    {
+      ...old(-23.522, 2.993, -side, 2.184, mainLevel, true),
+      name: "1510 inner",
+    },
+    {
+      ...old(-19.959, 21.616, -side, 2.114, flex),
+      name: "Bike lane",
+      swing: 1,
+      assist: true,
+    },
+    {
+      ...old(-19.959, 23.66, -side, 1.225, flex),
+      single: true,
+      name: "Bike Centre",
+      hinge: 1,
+      swing: 1,
+    },
+    {
+      ...old(-14.938, 21.616, -side, 2.114, flex, true),
+      name: "Lower vestibule",
+      swing: 1,
+    },
+    // The third 0502 leaf has its own hinge, alongside the two-leaf set.
+    // All three fold towards the atrium.
+    {
+      ...old(-13.77, -22.856, Math.PI, 0.973, flex, true),
+      name: "0502 west",
+      single: true,
+      hinge: 1,
+      swing: 1,
+    },
+    {
+      ...old(-12.327, -22.856, Math.PI, 1.889, flex, true),
+      name: "0502",
+      swing: 1,
+    },
+    {
+      ...old(-8.856, -44.213, 0.887, 2.041, flex, true),
+      name: "0131",
+      swing: 1,
+    },
+    {
+      ...old(-2.251, -53.009, 0.829, 1.995, flex, true),
+      name: "0132 south",
+      swing: 1,
+    },
+    {
+      ...old(3.307, -53.91, -0.931, 2.541, flex, true),
+      name: "0132 north",
+      clear: 1.942,
+      swing: 1,
+    },
+    {
+      ...old(3.92, -45.202, -side + 0.082, 1.997, flex, true),
+      name: "0133",
+      swing: 1,
+    },
+    {
+      ...old(8.833, -36.23, -0.638, 1.124, flex, true),
+      name: "0134",
+      single: true,
+      hinge: -1,
+      swing: 1,
+    },
+    {
+      ...old(2.982, -13.282, -side, 1.106, flex, true),
+      name: "0108",
+      single: true,
+      hinge: -1,
+      swing: 1,
+    },
+    {
+      ...old(33.95, -14.825, side, 3.196, flock),
+      banks: 2,
+      name: "Bomber patio",
+    },
+    {
+      ...old(34.85, 20.3315, side, 1.209, flock),
+      single: true,
+      name: "1124",
+    },
+    ...eventFronts.flatMap(({ v, d, width, left, right }) =>
+      [left, right].map((u) =>
+        old(u, v, d < 0 ? Math.PI : 0, width, mainLevel, true),
+      ),
     ),
-  ),
-  {
-    building: "SLC",
-    name: "Garden",
-    x: -23.67,
-    z: -106.573,
-    y: mainLevel,
-    angle: 0,
-    width: 4.049,
-    banks: 2,
-  } as Entry6,
-  {
-    building: "SLC",
-    name: "Green",
-    x: -18.458,
-    z: -147.08,
-    y: mainLevel,
-    angle: side + 0.0175,
-    width: 3.812,
-    banks: 2,
-  },
-  {
-    building: "SLC",
-    name: "Path 3",
-    x: -19.049,
-    z: -175.824,
-    y: mainLevel,
-    angle: side + 0.056,
-    width: 3.89,
-    banks: 2,
-  },
-  {
-    building: "SLC",
-    name: "PAC",
-    x: -21.97,
-    z: -207.094,
-    y: mainLevel,
-    angle: side + 0.096,
-    width: 3.766,
-    banks: 2,
-  },
-  ...[2.105, 5.815, 9.523].map((d) => ({
-    ...plaza.door("SLC", d, 0, 0, 3.223, mainLevel),
-    banks: 2,
-  })),
-  { ...path3.door("SLC", 16.124, 0, 0, 3.35, mainLevel), banks: 2 },
-].map(
-  (door) =>
-    ({
-      ...door,
-      clear: (door as any).clear ?? door.width - 0.138,
-      assist:
-        (door as any).assist ||
-        [
-          "1501",
-          "1502",
-          "Garden",
-          "Green",
-          "PAC",
-          "1510",
-          "1510 inner",
-        ].includes((door as any).name),
-      ...((door as any).banks === 2 ? { post: 0.092 } : {}),
-    }) as StudentDoor,
-);
+    {
+      building: "SLC",
+      name: "Garden",
+      x: -23.67,
+      z: -106.573,
+      y: mainLevel,
+      angle: 0,
+      width: 4.049,
+      banks: 2,
+    },
+    {
+      building: "SLC",
+      name: "Green",
+      x: -18.458,
+      z: -147.08,
+      y: mainLevel,
+      angle: side + 0.0175,
+      width: 3.812,
+      banks: 2,
+    },
+    {
+      building: "SLC",
+      name: "Path 3",
+      x: -19.049,
+      z: -175.824,
+      y: mainLevel,
+      angle: side + 0.056,
+      width: 3.89,
+      banks: 2,
+    },
+    {
+      building: "SLC",
+      name: "PAC",
+      x: -21.97,
+      z: -207.094,
+      y: mainLevel,
+      angle: side + 0.096,
+      width: 3.766,
+      banks: 2,
+    },
+    ...[2.105, 5.815, 9.523].map((d) => ({
+      ...plaza.door("SLC", d, 0, 0, 3.223, mainLevel),
+      banks: 2,
+    })),
+    { ...path3.door("SLC", 16.124, 0, 0, 3.35, mainLevel), banks: 2 },
+  ] as StudentEntry[]
+).map((door): StudentDoor => ({
+  ...door,
+  clear: door.clear ?? door.width - 0.138,
+  assist:
+    door.assist ||
+    ["1501", "1502", "Garden", "Green", "PAC", "1510", "1510 inner"].includes(
+      door.name!,
+    ),
+  ...(door.banks === 2 ? { post: 0.092 } : {}),
+}));
 const l = (...xz: number[]) => union.local(...(xz as [number, number]));
 const northHalf = [
   [-20.18, -34.724],
@@ -837,7 +706,7 @@ export function driveway(v: number) {
 export function entryY(v: number) {
   return flock * Math.max(0, Math.min(1, (30.196 - v) / 3.194));
 }
-export function studentLevel(x: number, z: number, y: any) {
+export function studentLevel(x: number, z: number, y: number) {
   if (x < -141 || x > 39 || z < -236.7 || z > -59) return;
   if (onStudentBridge(x, z, y)) return bridgeLevel(x);
   if (y > 7.26 && z < -141.61 && x >= -56 && x < -17.51) {
@@ -977,7 +846,7 @@ export function studentLocation(x: number, z: number, y: number) {
 // door can share an X/Z with a solid window on a different floor.
 export function rim(
   walls: Walls,
-  points: Point[] | number[][],
+  points: number[][],
   doors: { x: number; z: number; width: number; angle: number }[],
   closed = true,
 ) {

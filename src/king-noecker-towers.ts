@@ -1,5 +1,4 @@
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
-import type { Build } from "./build.ts";
 import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
 import { site, balcony } from "./king-south-kit.ts";
@@ -12,7 +11,7 @@ const light = [0xf8f7f3, 0xf1ece5, 0xf1f4f5, 0xe2e6e7, 0xfffaf6];
 // Each upper facade panel contains four storeys. Partial panels stop
 // at the same horizontal joint as adjoining full-height runs.
 function flats(
-  f: Frontage | Build,
+  f: Frontage,
   l: number,
   r: number,
   y: number,
@@ -32,16 +31,16 @@ function flats(
         l + (i + 1) * bay,
         y + j * h,
         y + (j + run) * h,
-        skin as any,
+        skin,
         0,
-        light[(3 * j + i) % light.length] as any,
+        light[(3 * j + i) % light.length],
         run / 4,
       );
   }
 }
 
 function band(
-  f: any,
+  f: Frontage,
   l: number,
   r: number,
   y: number,
@@ -69,7 +68,7 @@ function shell(
   points: number[][],
   bottom: number,
   top: number,
-  draw: (f: any, i: any, w: any) => void,
+  draw: (f: Frontage, i: number, w: number) => void,
   roof = "roof",
 ) {
   const ring = points.map((p) => frame.point(...(p as [number])));
@@ -84,7 +83,7 @@ function shell(
 }
 
 function surround(
-  f: any,
+  f: Frontage,
   x: number,
   w: number,
   skin: string,
@@ -101,7 +100,7 @@ function surround(
 }
 
 function parapet(
-  f: Pick<Build, "box" | "panel"> | Frontage,
+  f: Frontage,
   w: number,
   base: number,
   top: number,
@@ -110,7 +109,7 @@ function parapet(
   inset = 0.02,
 ) {
   f.box(inset, w - inset, base - 0.06, top, 0, depth, skin);
-  f.panel(w - inset, inset, base, top, skin as any);
+  f.panel(w - inset, inset, base, top, skin);
 }
 
 function mechanical(
@@ -141,7 +140,7 @@ function mechanical(
 
 function pier(
   m: FrontageMesh,
-  f: any,
+  f: Frontage,
   x: number,
   d: number,
   h: number,
@@ -265,7 +264,7 @@ export function westMarq(m: FrontageMesh) {
     ring,
     -0.12,
     34.18,
-    (f: Build, i: number, w: number) => {
+    (f: Frontage, i: number, w: number) => {
       if (i === 7) {
         band(f, 0, 6.87, -0.12, 3.98, "glass");
         surround(f, 6.87, 4.92, "marq167", 3.98, "alum");
@@ -287,13 +286,13 @@ export function westMarq(m: FrontageMesh) {
         3.98,
         w < 2 ? "stone" : i === 5 ? "service" : "stonePair",
       );
-      if (w < 2) f.panel(0, w, 3.98, 34.18, "concrete" as any);
+      if (w < 2) f.panel(0, w, 3.98, 34.18, "concrete");
       else if (i === 6) {
         flats(f, 0, 22.83, 3.98, 34.18, 10, "ruby");
         flats(f, 22.83, w, 3.98, 34.18, 10, "strip");
       } else flats(f, 0, w, 3.98, 34.18, 10, i === 2 ? "silver" : "ruby");
       for (let j = 1; j < 10; j++)
-        f.panel(0, w, 3.95 + 3.02 * j, 4.09 + 3.02 * j, "cream" as any, 0.04);
+        f.panel(0, w, 3.95 + 3.02 * j, 4.09 + 3.02 * j, "cream", 0.04);
     },
   )[7];
   front.box(-0.5, 20.32, 4.1, 4.57, 0, 4.24, "alum", "concrete");
@@ -310,7 +309,7 @@ export function westMarq(m: FrontageMesh) {
     ],
     34.18,
     40.35,
-    (f: Build, i: number, w: number) => {
+    (f: Frontage, i: number, w: number) => {
       if (i === 3) {
         flats(f, 0, 15.12, 34.18, 40.35, 2, "ice");
         flats(f, 15.12, w, 34.18, 40.35, 2, "ruby");
@@ -323,7 +322,7 @@ export function westMarq(m: FrontageMesh) {
 }
 
 function diagonal(
-  f: any,
+  f: Frontage,
   low: number,
   high: number,
   floors: number,
@@ -364,7 +363,7 @@ export function kTwo(m: FrontageMesh, detail: FrontageMesh) {
     ],
     -0.14,
     9.18,
-    (f: Build, i: number, w: number) => {
+    (f: Frontage, i: number, w: number) => {
       if (i === 3) {
         band(f, 0, 4.3, -0.14, 5.13, "glass");
         surround(f, 4.3, 4.48, "tower", 5.13, "alum");
@@ -372,7 +371,7 @@ export function kTwo(m: FrontageMesh, detail: FrontageMesh) {
         f.box(1.07, w - 1.07, 5.2, 5.55, 0, 1.6, "steel");
       } else band(f, 0, w, -0.14, 5.13, i > 5 ? "service" : "glass");
       band(f, 0, w, 5.13, 8.85, i > 4 ? "dark" : "steel");
-      f.panel(0, w, 8.85, 9.18, "metal" as any);
+      f.panel(0, w, 8.85, 9.18, "metal");
     },
   );
   const outline = [
@@ -411,7 +410,7 @@ export function kTwo(m: FrontageMesh, detail: FrontageMesh) {
     [...outline.slice(0, 4), [16.46, 15.04], [41.18, 15.04]],
     42.18,
     69.66,
-    (f: Build, i: number, w: number) => {
+    (f: Frontage, i: number, w: number) => {
       if (i === 3) diagonal(f, 42.18, 69.66, 9, 3);
       else flats(f, 0, w, 42.18, 69.66, 9, i < 2 ? "kWall" : "silver");
       parapet(f, w, 69.66, 70.32, 0.15, "metal", 0.16);
@@ -449,21 +448,21 @@ export function vogue(m: FrontageMesh, detail: FrontageMesh) {
     base,
     -0.09,
     10.62,
-    (f: Build, i: number, w: number) => {
+    (f: Frontage, i: number, w: number) => {
       if (i === 5) {
         band(f, 0, 3.9, -0.09, 4.22, "store");
         band(f, 3.9, 8.95, -0.09, 4.22, "thg");
         band(f, 8.95, 12.45, -0.09, 4.22, "store");
         band(f, 12.45, 16.97, -0.09, 4.22, "cedar");
-        f.panel(16.97, 23.68, -0.09, 4.22, "vogue" as any);
+        f.panel(16.97, 23.68, -0.09, 4.22, "vogue");
         band(f, 23.68, 27.59, -0.09, 4.22, "glass");
         band(f, 27.59, 38.78, -0.09, 4.22, "meadow", 6);
         band(f, 38.78, 50.12, -0.09, 4.22, "glass");
-        f.panel(50.12, w, -0.09, 4.22, "cedar" as any);
+        f.panel(50.12, w, -0.09, 4.22, "cedar");
         f.box(16.62, 24.03, 4.12, 4.3, 0, 1.21, "awning");
       } else band(f, 0, w, -0.09, 4.22, i > 3 ? "glass" : "service", 5);
       band(f, 0, w, 4.22, 10.47, i > 3 ? "terra" : "striped", i > 3 ? 11 : 15);
-      f.panel(0, w, 10.47, 10.62, "metal" as any);
+      f.panel(0, w, 10.47, 10.62, "metal");
     },
   )[5];
 
@@ -560,14 +559,14 @@ export function one28(m: FrontageMesh, detail: FrontageMesh) {
     block,
     -0.12,
     10.58,
-    (f: Build, i: number, w: number) => {
+    (f: Frontage, i: number, w: number) => {
       if (i === 1) {
         band(f, 0, 4.61, -0.12, 4.37, "store");
-        f.panel(4.61, 9.87, -0.12, 4.37, "kwc" as any);
+        f.panel(4.61, 9.87, -0.12, 4.37, "kwc");
         band(f, 9.87, 16.33, -0.12, 4.37, "glass");
         surround(f, 16.33, 5.9, "one", 4.37, "alum", 0.58);
         band(f, 22.23, 29.68, -0.12, 4.37, "glass");
-        f.panel(29.68, 35.12, -0.12, 4.37, "mastis" as any);
+        f.panel(29.68, 35.12, -0.12, 4.37, "mastis");
         band(f, 35.12, w, -0.12, 4.37, "store");
         flats(f, 0, 10.44, 4.37, 10.58, 2, "buff");
         flats(f, 10.44, 32.16, 4.37, 10.58, 2, "basalt");

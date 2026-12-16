@@ -9,6 +9,15 @@ export const fourth = 10.16;
 export const fifth = 13.98;
 export const sixth = 17.8;
 
+export type Landing = Omit<
+  (typeof westLandings)[number],
+  "hinge" | "single"
+> & {
+  hinge?: number;
+  single?: boolean;
+  classroom?: string;
+};
+
 // Each landing has a different jamb. The uppermost level closes the
 // outgoing flight with a low parapet.
 export const westLandings = [

@@ -3,10 +3,7 @@ import type { MeshStandardMaterial } from "three";
 // The mapped south door is in the stair wall, nearly three metres west of
 // the vestibule. Replace the old stubs and their joins as one continuous
 // court, leaving the Lot L stair, M3 entrance steps and east lane intact.
-export function ercWalk(
-  type: string,
-  points: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-) {
+export function ercWalk(type: string, points: number[][]) {
   const [x, z] = points[0]!;
   if (
     (x as number) < 85 ||
@@ -49,7 +46,7 @@ export function ercWalks(b: Build, t: Record<string, MeshStandardMaterial>) {
       number[]?,
       number[]?,
     ],
-  ) => b.floor(points as any, 0.022, t.road);
+  ) => b.floor(points as number[][], 0.022, t.road);
   // Use the actual west edge of the long walk down from Lot L.
   const east = (z: number): [number, number] => [
     125.6011 + (z + 298.71112) * 0.0149813,

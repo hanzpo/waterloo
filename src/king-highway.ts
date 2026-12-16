@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 // Local d runs along Highway 85 towards Kitchener. The two decks share
 // a 6.94 m rise above King and a 0.75% grade (CanElevation, Lake Erie 2018).
 const c = 0.81649617,
@@ -52,15 +51,17 @@ const north = [
   [8.037456, 15.04, 22.037456, 0, 185.00069, 184.999546],
 ];
 
-export const roads: (
-    | { u: number; mid: number; merge: number; a: number[]; b: number[] }[]
-    | { a: number[]; b: number[] }[]
-  )[] = [],
-  banks: (
-    | { a: number[]; b: number[] }[]
-    | ({ a: number[]; b: number[] } | undefined)[]
-  )[] = [],
-  abutments: { a: number[]; b: [number, number, number] }[][] = [];
+// One cross section: both edges, the middle line and the distance along.
+export interface Rib {
+  a: number[];
+  b: number[];
+  mid?: number;
+  u?: number;
+  merge?: number;
+}
+export const roads: Rib[][] = [],
+  banks: (Rib | undefined)[][] = [],
+  abutments: Rib[][] = [];
 function direction(sign: number, rows: number[][], curve: number[][]) {
   const main = rows.map(([l, mid, r, merge, left, right], i) => {
     const u = stations[i],
@@ -134,7 +135,20 @@ for (const [side, { main, ramp, entry, span }] of [
   banks.push(main.slice(8).map(({ a }, i) => ({ a, b: opposite[6 - i].a })));
 }
 
-const faces: any[] = [];
+interface Face {
+  a: number[];
+  p: number[];
+  q: number[];
+  dx: number;
+  dz: number;
+  ex: number;
+  ez: number;
+  det: number;
+  bridge: boolean;
+  min: number;
+  max: number;
+}
+const faces: Face[] = [];
 for (const strips of [roads, banks, abutments]) {
   for (const strip of strips) {
     for (let i = 1; i < strip.length; i++) {
@@ -169,17 +183,12 @@ for (const strips of [roads, banks, abutments]) {
   }
 }
 
-export function highwayLevel(
-  x: number,
-  z: number,
-  height: number | Matrix4 = 0,
-) {
+export function highwayLevel(x: number, z: number, height: number = 0) {
   if (x < 2015 || x > 2420 || z < -1785 || z > -1510) return;
   const d = (x - 2217.95) * c + (z + 1647.15) * s;
   const t = (z + 1647.15) * c - (x - 2217.95) * s;
   for (const f of faces) {
-    if (d < f.min || d > f.max || (f.bridge && (height as number) < 5.3))
-      continue;
+    if (d < f.min || d > f.max || (f.bridge && height < 5.3)) continue;
     const dx = d - f.a[0],
       dz = t - f.a[1];
     const u = (dx * f.ez - dz * f.ex) / f.det;

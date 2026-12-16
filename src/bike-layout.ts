@@ -1,5 +1,15 @@
 // Metres in the rider's frame: ground at y = 0, +Z ahead, +X the rider's left.
-export const bikeLayout = {
+export const bikeLayout: {
+  ready: boolean;
+  axis: number[];
+  pivot: number[];
+  grips: number[][];
+  saddle: number[];
+  crank: number[];
+  pedals: number[][];
+  front: number;
+  rear: number;
+} = {
   ready: false,
   axis: [0, 1, 0],
   pivot: [0, 0, 0],

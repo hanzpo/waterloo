@@ -76,10 +76,10 @@ export function site(mesh: FrontageMesh, frame: Frame) {
     r: number,
     b: number,
     y: number,
-    top: any,
+    top: number,
     run: number,
     color: number,
-    gable?: number,
+    gable?: number | false | null,
     eave = 0.36,
   ) {
     const base = rect(l, t, r, b);
@@ -110,6 +110,10 @@ export function site(mesh: FrontageMesh, frame: Frame) {
   }
   return { p, rect, sides, block, pitch };
 }
+
+// A lot's own axes with the shapes that draw on them.
+export type Site = ReturnType<typeof site>;
+export type Lot = Site & { mesh: FrontageMesh };
 
 export function balcony(
   mesh: FrontageMesh,

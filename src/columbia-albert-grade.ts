@@ -1,3 +1,4 @@
+import type { Transect } from "./types.ts";
 import { albertEast, albertSouth, columbiaNorth } from "./columbia-ties.ts";
 
 // LiDAR medians above Davis, continuing the cross sections after the
@@ -36,7 +37,7 @@ const survey = [
 
 // The east edge tapers onto the flat city. At the south seam, sample
 // the old straight slope exactly at each new point, including its toe.
-export function joinAlbert({ z, points }: { z: number; points: number[][] }) {
+export function joinAlbert({ z, points }: Transect) {
   const start = points.slice(0, -1);
   const [last, height] = start.at(-1)!;
   const [toe] = points.at(-1)!;

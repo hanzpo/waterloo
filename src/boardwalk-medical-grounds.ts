@@ -41,7 +41,7 @@ function benches(m: FrontageMesh, front: Frontage) {
 
 // Coordinates follow the edges of the surviving 2.2 m paths. The drive
 // through each canopy remains the original two-way parking aisle.
-function first(pave: (ring: any) => any) {
+function first(pave: (ring: number[][]) => void) {
   pave([
     [-30.35135, 18.15023],
     [-30.030949, 19.726062],
@@ -92,7 +92,7 @@ function first(pave: (ring: any) => any) {
   ]);
 }
 
-function second(pave: (ring: any) => any) {
+function second(pave: (ring: number[][]) => void) {
   pave([
     [10.756951, 23.474698],
     [10.542539, 21.285158],

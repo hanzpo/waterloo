@@ -105,7 +105,14 @@ export function southDoors([base, second, third]: number[]) {
       hinge?: number;
       single?: boolean;
       kind?: string;
-    } = {} as any,
+    } = {} as {
+      internal?: boolean;
+      swing: number;
+      returnWidth?: number;
+      hinge?: number;
+      single?: boolean;
+      kind?: string;
+    },
   ) => ({
     building: "DC",
     name,
@@ -215,7 +222,7 @@ export function southWing(decks: number[]) {
   const [base, second, third] = decks;
   const pairs = annexStairs(decks),
     rises = pairs.flatMap(({ up, back }) => [up, back]);
-  function surface(x: number, z: number, y: any) {
+  function surface(x: number, z: number, y: number) {
     if (z < near || z > south || x < west || x > east) return;
     if (z < far) {
       if (y > second - 1.12 && x >= l && x <= r)

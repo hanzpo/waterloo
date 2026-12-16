@@ -53,12 +53,12 @@ export function pearlSullivan(b: Build, data: Campus) {
     ang: number,
     w: number,
     h: number,
-    draw: (g: any, w: any, h: any) => void,
+    draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
     res = 512,
   ) {
     const [x, z] = station(u, v);
     const mesh = b.panel(x, y, z, w, h, rotation + ang, draw, res);
-    (mesh.material as any).side = T.FrontSide;
+    (mesh.material as T.Material).side = T.FrontSide;
     return mesh;
   }
   panel(

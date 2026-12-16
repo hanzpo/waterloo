@@ -1,5 +1,5 @@
 import { clamp } from "./scalar.ts";
-import type { Player, Walls } from "./motion.ts";
+import type { Body, Player, WallEdge, Walls } from "./motion.ts";
 
 import type { Car } from "./types.ts";
 import { carPoint, clearRoad, halfWidth, knock } from "./driving.ts";
@@ -7,43 +7,35 @@ import { carPoint, clearRoad, halfWidth, knock } from "./driving.ts";
 // The solid shell of a bus or a train section. Everything else in the world
 // meets the rounded wall edges. The player meets the true box, which stays
 // solid when the vehicle crosses a whole body width in one slow frame.
-interface Shell {
-  edges: {
-    x: number;
-    z: number;
-    dx: number;
-    dz: number;
-    r: number;
-    high: boolean;
-    lowY: number;
-    highY: number;
-  }[];
-  set: (sections: number[][], low: number, high: number, person: any) => void;
-  clear: () => void;
-  person?: any;
+export type ShellSection = [a: number[], b: number[], r: number];
+
+// Whoever the true box stops, so the wall edges let them pass.
+type Person = Body | { x: number; z: number };
+
+export interface Shell {
+  edges: WallEdge[];
+  set(
+    sections: ShellSection[],
+    low: number,
+    high: number,
+    person: Person,
+  ): void;
+  clear(): void;
+  person?: Person;
 }
 
 export function shell(walls: Walls) {
-  const edges: {
-    x: number;
-    z: number;
-    dx: number;
-    dz: number;
-    r: number;
-    high: boolean;
-    lowY: number;
-    highY: number;
-  }[] = [];
-  let contact: ((body: any) => boolean) | null = null,
+  const edges: WallEdge[] = [];
+  let contact: ((body: Person) => boolean) | null = null,
     still = "";
   return {
     edges,
-    set(sections: number[][], low: number, high: number, person: any) {
+    set(sections, low, high, person) {
       const spot = sections.flat(2).join();
       if (spot === still && this.person === person) return;
       this.clear();
       still = spot;
-      contact ??= (body: any) => body === this.person;
+      contact ??= (body) => body === this.person;
       this.person = person;
       const layer = walls.between(low, high);
       for (const [a, b, r] of sections) {
@@ -62,13 +54,19 @@ export function shell(walls: Walls) {
 }
 
 const shallow = 0.35;
-const lastHit = new WeakMap<Player, any>();
+type Point = { x: number; z: number };
+type Hit = (from: Point, speed: number, side: number) => void;
+type Pushed = Pick<
+  Player,
+  "x" | "z" | "vx" | "vz" | "down" | "board" | "bounce"
+>;
+const lastHit = new WeakMap<Pushed, number>();
 function report(
-  body: Player,
+  body: Pushed,
   speed: number,
   side: number,
-  from: { x: any; z: number },
-  hit: (from: any, speed: number, side: number) => void,
+  from: Point,
+  hit: Hit,
 ) {
   const now = performance.now();
   if (now - (lastHit.get(body) ?? -1e9) < 1500) return;
@@ -80,7 +78,7 @@ function report(
 // half length with the body's clearance, its heading and its signed speed.
 // Returns whether the body was inside.
 export function pushOut(
-  p: Player,
+  p: Pushed,
   {
     x,
     z,
@@ -97,7 +95,7 @@ export function pushOut(
     speed: number;
   },
   dt: number,
-  hit?: (from: any, closing: any, side: any) => any,
+  hit?: Hit,
 ) {
   const across = half - Math.abs(x),
     along = end - Math.abs(z);
@@ -135,16 +133,7 @@ export function pushOut(
 // vx, vz is the world velocity of the shell. Returns the closing speed.
 export function shove(
   car: Car,
-  edges: {
-    x: number;
-    z: number;
-    dx: number;
-    dz: number;
-    r: number;
-    high: boolean;
-    lowY: number;
-    highY: number;
-  }[],
+  edges: WallEdge[],
   walls: Walls,
   vx: number,
   vz: number,

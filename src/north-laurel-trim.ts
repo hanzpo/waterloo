@@ -1,3 +1,4 @@
+import type { Pen } from "./north-trim.ts";
 import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 import { offsetLine, interpolate } from "./ring-paving.ts";
@@ -8,9 +9,9 @@ const zinc = 0x828f95;
 // its own slope. Stop before the two larger framed basket recesses.
 function rails(
   b: Build,
-  p: any,
-  edge: (number[] | [number, number, number | undefined])[],
-  grade: (...args: any[]) => any,
+  p: Pen,
+  edge: number[][],
+  grade: (...args: number[]) => number,
 ) {
   const rail = offsetLine(edge, 0.379);
   // Number of panels between surveyed joints, starting at the crosswalk.
@@ -172,14 +173,10 @@ export function crossingSign(
 }
 export function trailFurniture(
   b: Build,
-  p: any,
-  outer: (number[] | [number, number, number | undefined])[],
-  grade: (x: any, z: any) => any,
-  cross: (
-    u: number,
-    v: number,
-    h?: number,
-  ) => [number, number, number | undefined],
+  p: Pen,
+  outer: number[][],
+  grade: (x: number, z: number) => number,
+  cross: (u: number, v: number, h?: number) => number[],
 ) {
   rails(b, p, outer, grade);
   for (const k of [-1, 1]) {

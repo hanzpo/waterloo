@@ -5,7 +5,7 @@ import { studyGroup, furnitureWalls } from "./engineering-study-floor.ts";
 // 067E7 / 01. Use the same grid as 2409 above, with the origin on
 // the wall shared by 1401 and the main bay of the IDEAs Clinic.
 export const lab = roomFrame(908, 830, "PSE", 1),
-  labSeats: any[] = [];
+  labSeats = [];
 const pi = Math.PI;
 export const labDoors = [
   lab.door("E7 1427", 1.96, 22.641, 0, 2.01, { shopfront: true }),

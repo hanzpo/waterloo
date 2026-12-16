@@ -1,3 +1,4 @@
+import type { HallPlan } from "./plan.ts";
 // Public routes in local metres. Each floor uses the outline of its visible slab.
 // Inclines run low to high. A step count of zero marks a ramp.
 // prettier-ignore
@@ -14,11 +15,11 @@ export const plan = {
     [3.5695,-8.8528,1.0472,1.914,0.068,1],
     [-8.2293,-15.6648,-2.0944,1.914,0.068,0],
     [-6.4522,-14.6388,-2.0944,1.914,0.068,1],
-  ],
+  ] as HallPlan["doors"],
   climbs: [
     [[-0.493,0.068,-5.304],[-3.39,2.119,-5.304],1.731,12],
     [[-4.346,2.119,-4.377],[-4.346,4.247,-1.204],1.716,12],
-  ],
+  ] as HallPlan["climbs"],
   signs: [
   ],
 };

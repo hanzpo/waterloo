@@ -6,9 +6,17 @@ import { stationBenches } from "./boardwalk-seats.ts";
 
 export interface Options {
   b: Build;
-  box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void;
+  box: (
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+  ) => void;
   signs: FrontageMesh;
-  wall: (a: any, q: any, r: any, lo: any, hi: any) => number;
+  wall: (a: number[], q: number[], r: number, lo: number, hi: number) => number;
 }
 
 function shelter({ b, box, signs, wall }: Options, v: number, label: string) {
@@ -54,10 +62,25 @@ export interface Kit {
   b: Build;
   m: FrontageMesh;
   signs: FrontageMesh;
-  wall: (a: any, q: any, r: any, lo: any, hi: any) => number;
-  pole: (u: any, v: any, y: any, d: any, h: any, c: any) => void;
-  box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void;
-  tube: (a: any, q: any, d: any, c: any) => void;
+  wall: (a: number[], q: number[], r: number, lo: number, hi: number) => number;
+  pole: (
+    u: number,
+    v: number,
+    y: number,
+    d: number,
+    h: number,
+    c: number,
+  ) => void;
+  box: (
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+  ) => void;
+  tube: (a: number[], q: number[], d: number, c: number) => void;
 }
 
 export function boardwalkFurniture(kit: Kit) {

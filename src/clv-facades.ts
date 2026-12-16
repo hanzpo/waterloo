@@ -1,4 +1,4 @@
-import type { MeshStandardMaterial } from "three";
+import type { MeshStandardMaterial, Texture } from "three";
 import { DoubleSide, RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 
@@ -141,7 +141,7 @@ function boards(g: CanvasRenderingContext2D) {
 
 // The courts stream independently, so a sheet stays resident while one
 // model unloads and the other still uses it.
-const sheets = new Map<string, any>();
+const sheets = new Map<string, Texture>();
 export function facade(
   slot: MeshStandardMaterial,
   name: string,

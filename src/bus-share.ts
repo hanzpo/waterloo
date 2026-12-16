@@ -1,17 +1,22 @@
+import type { BusNews, BusReport } from "./protocol.ts";
+import type { Bus } from "./road-types.ts";
 // How late each bus is, as told by the one player who has it. The session
 // clock, the delay and its rate of change give the delay at any moment.
 export const busLease = 2.6;
 
 export function busShare() {
   const records = new Map<
-    any,
-    { owner: number; clock: number; delay: any; rate: any }
+    number,
+    { owner: number; clock: number; delay: number; rate: number }
   >();
-  const sent = new Map<any, { clock: number; delay: number; rate: number }>();
-  const freed = new Set<string>();
+  const sent = new Map<
+    number,
+    { clock: number; delay: number; rate: number }
+  >();
+  const freed = new Set<number>();
   let me = -1,
     next = 0;
-  const other = (code: string, clock: number) => {
+  const other = (code: number, clock: number) => {
     const rec = records.get(code);
     return rec && rec.owner !== me && Math.abs(clock - rec.clock) < busLease
       ? rec
@@ -25,29 +30,29 @@ export function busShare() {
       sent.clear();
       freed.clear();
     },
-    hear(groups: number[][]) {
+    hear(groups: BusNews[]) {
       for (const [owner, clock, list] of groups)
-        for (const [code, delay, rate] of list as any)
+        for (const [code, delay, rate] of list)
           if (delay === undefined) records.delete(code);
-          else records.set(code, { owner, clock, delay, rate });
+          else records.set(code, { owner, clock, delay, rate: rate! });
     },
     // The delay to follow, or undefined for a bus this player has.
-    follow(code: string, clock: number) {
+    follow(code: number, clock: number) {
       const rec = other(code, clock);
       return rec
         ? Math.max(0, rec.delay + rec.rate * (clock - rec.clock))
         : undefined;
     },
-    rate: (code: string) => records.get(code)?.rate ?? 0,
-    free(code: string) {
+    rate: (code: number) => records.get(code)?.rate ?? 0,
+    free(code: number) {
       if (sent.delete(code)) freed.add(code);
     },
     // What to tell the others now. A bus is repeated once a second, and at
     // once when its delay is no longer what they would work out.
-    report(active: any, clock: number, rider: any) {
+    report(active: Bus[], clock: number, rider: Bus | undefined) {
       if (Math.abs(clock - next) > 1) next = clock;
       if (clock < next) return null;
-      const list: string[][] = [];
+      const list: BusReport[] = [];
       for (const code of freed) list.push([code]);
       freed.clear();
       for (const bus of active) {
@@ -69,7 +74,7 @@ export function busShare() {
           continue;
         const delay = Math.round(Math.max(0, bus.delay) * 100) / 100,
           rate = bus.step ? Math.round((1 - bus.rate) * 100) / 100 : 0;
-        sent.set(code, { clock, delay, rate });
+        sent.set(code, { clock, delay, rate: rate! });
         list.push([code, delay, rate]);
       }
       if (!list.length) return null;

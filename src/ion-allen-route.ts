@@ -44,7 +44,7 @@ export interface Allen {
   deck: number;
   point: (s: number, r?: number) => [number, number];
   location: (u: number, v: number) => [number, number];
-  direction?: any;
+  direction?: number;
 }
 
 export const allen: Allen = {

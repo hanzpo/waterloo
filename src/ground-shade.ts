@@ -1,4 +1,4 @@
-import type { Material } from "three";
+import type { Material, MeshStandardMaterial } from "three";
 import type { Build } from "./build.ts";
 import { textures } from "./build.ts";
 import { axes } from "./plan.ts";
@@ -14,15 +14,20 @@ export function groundShade(
   width: number,
   depth: number,
   lift = 0.041,
-  draw: any = drape,
+  draw: (
+    b: Build,
+    points: number[][],
+    lift: number,
+    m: MeshStandardMaterial,
+  ) => void = drape,
   angle = 0,
 ) {
   const { point, local } = axes(x, z, angle);
-  const target = Object.create(b);
+  const target: Build = Object.create(b);
   target.face = (
     points: number[][],
     material: Material,
-    uv: any,
+    uv: number[][],
     indices: number[],
   ) => {
     b.face(

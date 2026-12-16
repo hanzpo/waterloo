@@ -1,3 +1,4 @@
+import type { StudyTable } from "./engineering-study-floor.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import { place, furnitureWalls } from "./engineering-study-floor.ts";
@@ -20,8 +21,16 @@ export const mmeDoors = [
   leaf(3052, -24.796, 1.019, 1.99),
 ];
 const turn = Math.PI / 2;
-export const mmeSeats: any[] = [];
-export const teachingRooms = [
+export const mmeSeats = [];
+export const teachingRooms: {
+  id: number;
+  facing: number;
+  front: number;
+  beam?: number;
+  podium: number[];
+  tables: Omit<StudyTable, "finish">[];
+  rows: number[][];
+}[] = [
   {
     id: 3101,
     facing: 1,
@@ -83,7 +92,7 @@ for (const room of teachingRooms) {
       const edge = aisle[side < 0 ? 0 : 1],
         w = count * pitch;
       const z = edge + (side * w) / 2,
-        chairs: { x: number; z: any; yaw: number }[] = [];
+        chairs: { x: number; z: number; yaw: number }[] = [];
       for (let j = 0; j < count; j++) {
         const sx = x - facing * 0.493,
           sz = edge + side * pitch * (j + 0.5);
@@ -106,27 +115,20 @@ for (const room of teachingRooms) {
           ),
         );
       }
-      (tables as any[]).push({
+      tables.push({
         x,
         z,
         w,
         d: 0.472,
         turned: true,
         chairs,
-      } as any);
+      });
     }
   }
 }
 
 export const studyBay = {
-  tables: [] as {
-    x: number;
-    z: number;
-    w: number;
-    d: number;
-    turned: boolean;
-    chairs: { x: number; z: any; yaw: number }[];
-  }[],
+  tables: [] as Omit<StudyTable, "finish">[],
 };
 for (const [x, start] of [
   [-8.436, 19.834],
@@ -134,7 +136,7 @@ for (const [x, start] of [
   [-3.406, 20.437],
 ]) {
   const end = 22.02,
-    chairs: { x: number; z: any; yaw: number }[] = [];
+    chairs: { x: number; z: number; yaw: number }[] = [];
   for (const side of [-1, 1]) {
     const sx = x + side * 0.853;
     for (const z of [20.856, 21.594]) {
@@ -153,7 +155,7 @@ for (const [x, start] of [
       );
     }
   }
-  (studyBay.tables as any[]).push({
+  studyBay.tables.push({
     x,
     z: (start + end) / 2,
     w: end - start,

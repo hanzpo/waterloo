@@ -1,3 +1,4 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { SceneMesh } from "./types.ts";
 import { Group, Vector3 } from "three";
 import { limeLayout, limeSteer } from "./lime-layout.ts";
@@ -10,7 +11,7 @@ export const parkedRange = (mobile: boolean) => (mobile ? 50 : 80);
 // Pass the decoded /art/lime-v1.glb once per actor or parked scooter.
 // Each instance shares the vertex, index and texture buffers.
 export function createLime(
-  gltf: any,
+  gltf: Pick<GLTF, "scene" | "scenes">,
   { parked = false }: { parked?: boolean } = {},
 ) {
   const root = new Group();
@@ -25,13 +26,13 @@ export function createLime(
   rig.traverse((o: SceneMesh) => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
-  const steerPivot = rig.getObjectByName("Steerer");
-  const front = rig.getObjectByName("RollFront");
-  const rear = rig.getObjectByName("RollRear");
-  const left = rig.getObjectByName("BrakeL");
-  const right = rig.getObjectByName("BrakeR");
-  const stand = rig.getObjectByName("Stand");
-  const lamp = rig.getObjectByName("RearLight");
+  const steerPivot = rig.getObjectByName("Steerer")!;
+  const front = rig.getObjectByName("RollFront")!;
+  const rear = rig.getObjectByName("RollRear")!;
+  const left = rig.getObjectByName("BrakeL")!;
+  const right = rig.getObjectByName("BrakeR")!;
+  const stand = rig.getObjectByName("Stand")!;
+  const lamp = rig.getObjectByName("RearLight") as SceneMesh;
   // Parked lamps all use the same unlit state.
   if (!parked) lamp.material = lamp.material.clone();
   function update({

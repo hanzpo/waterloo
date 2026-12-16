@@ -1,4 +1,4 @@
-import type { Car, CityTile } from "./types.ts";
+import type { CityTile, Point } from "./types.ts";
 import * as T from "three";
 import { wayID } from "./city-plan.ts";
 import profiles from "./city-profiles.json" with { type: "json" };
@@ -104,15 +104,32 @@ const wallColours = [
   [0xf9f6ee, 0xdbd6c9, 0xe2e3e6],
 ];
 
+interface Street {
+  kind: number;
+  u: number;
+  v: number;
+  dx: number;
+  dz: number;
+  d: number;
+}
+
+// What "city-profiles.json" can say about one building.
+interface Profile {
+  use?: string;
+  floors?: number;
+  wall?: string;
+  entry?: number[];
+  roof?: string;
+  ridge?: number;
+  eave?: number;
+  peak?: number;
+}
+
+type Profiles = Record<string, Record<string, Profile> | undefined>;
+type Grade = (x: number, z: number) => number;
+
 function frontages(rows: number[][], [x, z]: number[]) {
-  const streets: {
-    kind: any;
-    u: any;
-    v: any;
-    dx: number;
-    dz: number;
-    d: number;
-  }[] = [];
+  const streets: Street[] = [];
   rows.forEach(([kind, ...flat]) => {
     if (kind > 5) return;
     for (let j = 2; j < flat.length; j += 2) {
@@ -135,16 +152,12 @@ function frontages(rows: number[][], [x, z]: number[]) {
   return streets;
 }
 
-function nearest(
-  x: number,
-  z: number,
-  streets: { kind: any; u: any; v: any; dx: number; dz: number; d: number }[],
-) {
+function nearest(x: number, z: number, streets: Street[]) {
   let best = Infinity,
     result!: {
-      x: any;
-      z: any;
-      line: { kind: any; u: any; v: any; dx: number; dz: number; d: number };
+      x: number;
+      z: number;
+      line: Street;
     };
   for (const line of streets) {
     const { u, v, dx, dz, d, kind } = line;
@@ -165,14 +178,8 @@ function nearest(
 function entrance(
   ring: number[][],
   lengths: number[],
-  road:
-    | Car
-    | {
-        x: any;
-        z: any;
-        line: { kind: any; u: any; v: any; dx: number; dz: number; d: number };
-      },
-  hints: any,
+  road: ReturnType<typeof nearest>,
+  hints: Profile | undefined,
 ) {
   if (hints?.entry && lengths[hints.entry[0]] >= 1.55) return hints.entry;
   let side = lengths.indexOf(Math.max(...lengths)),
@@ -196,7 +203,12 @@ function entrance(
   return [side, 0.5];
 }
 
-function skinFor(hints: any, kind: string, tall: boolean, seed: number) {
+function skinFor(
+  hints: Profile | undefined,
+  kind: string,
+  tall: boolean,
+  seed: number,
+) {
   if (hints?.wall === "brick") return seed % 2 ? 0 : 3;
   if (hints?.wall === "stone" || hints?.wall === "concrete") return 4;
   if (hints?.wall === "wood") return 2;
@@ -212,7 +224,7 @@ interface PlanOf {
   ring: number[][];
   lengths: number[];
   bays: number[];
-  front: any;
+  front: number;
   door: number;
   entry: [number, number];
   datum: number;
@@ -221,23 +233,23 @@ interface PlanOf {
   eave: number;
   floors: number;
   seed: number;
-  kind: any;
+  kind: string;
   retail: boolean;
   service: boolean;
   skin: number;
-  ridge: any;
+  ridge: number;
   hip: boolean;
-  visible?: any;
-  splits?: any;
+  visible?: (number[] | undefined)[];
+  splits?: { t: number; p: number[] }[][];
 }
 
 function planOf(
   row: number[],
   origin: number[],
-  streets: { kind: any; u: any; v: any; dx: number; dz: number; d: number }[],
-  hints: any,
-  grade: () => number,
-) {
+  streets: Street[],
+  hints: Profile | undefined,
+  grade: Grade,
+): PlanOf | undefined {
   const h = row[0],
     ring: number[][] = [];
   for (let j = 1; j < row.length; j += 2) {
@@ -286,11 +298,11 @@ function planOf(
   );
   const door = clamp(Math.floor(fraction * bays[front]), 0, bays[front] - 1);
   const entry = mix(a, b, (door + 0.5) / bays[front]);
-  const ground = ring.map((p) => (grade as any)(...p));
+  const ground = ring.map((p) => grade(...(p as Point)));
   const foot = Math.min(0, ...ground) - 0.2;
-  const datum = (grade as any)(...entry) + 0.017;
+  const datum = grade(...entry) + 0.017;
   const top = Math.max(
-    (grade as any)(x, z) + (hints?.peak ?? h),
+    grade(x, z) + (hints?.peak ?? h),
     Math.max(...ground) + 2.39,
     datum + 2.56,
   );
@@ -306,7 +318,7 @@ function planOf(
       area < 460;
   const rise = pitched
     ? hints?.eave
-      ? hints.peak - hints.eave
+      ? hints.peak! - hints.eave
       : Math.min(
           3.35,
           span * 0.314,
@@ -370,17 +382,17 @@ function roofOf({
   const cross = ([x, z]: number[]) => (z - a[1]) * dx - (x - a[0]) * dz;
   const along = ([x, z]: number[]) => (x - a[0]) * dx + (z - a[1]) * dz;
   const height = new Map<[number, number], number>();
-  const cuts = new Map<number, { t: number; r: any }>();
+  const cuts = new Map<number, { t: number; r: number[] }>();
   const flat = () => {
     height.clear();
     cuts.clear();
     return { panels: [ring], cuts, level: () => top, along, cross, eave: top };
   };
   if (top - eave < 0.28) return flat();
-  for (const p of ring) height.set(p as any, eave);
+  for (const p of ring) height.set(p as [number, number], eave);
   const result = {
     cuts,
-    level: (p: number[]) => height.get(p as any),
+    level: (p: number[]) => height.get(p as [number, number]),
     along,
     cross,
     eave,
@@ -412,7 +424,7 @@ function roofOf({
           [b, c, q],
           [c, d, p, q],
           [d, a, p],
-        ] as [number[], number[], [number, number], [number, number]?][],
+        ] as number[][][],
       };
     }
   }
@@ -432,9 +444,12 @@ function roofOf({
       j = (i + 1) % n,
       u = signed[i],
       v = signed[j];
-    height.set(p as any, top - (Math.abs(u) * (top - eave) * 2) / (hi - lo));
-    if (u <= 0) left.push(p as any);
-    if (u >= 0) right.push(p as any);
+    height.set(
+      p as [number, number],
+      top - (Math.abs(u) * (top - eave) * 2) / (hi - lo),
+    );
+    if (u <= 0) left.push(p as [number, number]);
+    if (u >= 0) right.push(p as [number, number]);
     if (!u) joins++;
     if (u * v < 0) {
       const t = u / (u - v),
@@ -449,11 +464,15 @@ function roofOf({
   // Multiple disconnected lobes need separate ridges. A level cap avoids
   // drawing a roof across an open yard in those cases.
   if (joins !== 2 || left.length < 3 || right.length < 3) return flat();
-  return { ...result, panels: [left, right] as [number, number][][] };
+  return { ...result, panels: [left, right] as number[][][] };
 }
 
 // The city and street compilers need the same roof type and bay centres.
-export function* cityPlans(key: string, data: CityTile, origin: number[]) {
+export function* cityPlans(
+  key: string,
+  data: CityTile,
+  origin: number[],
+): Generator<[row: number[], plan: PlanOf]> {
   const streets = frontages(data.r, origin);
   for (const row of data.b) {
     const id = wayID(row);
@@ -461,7 +480,7 @@ export function* cityPlans(key: string, data: CityTile, origin: number[]) {
       row,
       origin,
       streets,
-      (profiles[key as keyof typeof profiles] as any)?.[id],
+      (profiles as Profiles)[key]?.[id],
       () => 0,
     );
     if (plan) yield [row, plan];
@@ -469,14 +488,10 @@ export function* cityPlans(key: string, data: CityTile, origin: number[]) {
 }
 
 export function cityEntrances(key: string, data: CityTile, origin: number[]) {
-  const entries: any[] = [];
+  const entries: number[][] = [];
   for (const [, plan] of cityPlans(key, data, origin)) {
-    if (
-      (plan as any).service ||
-      (plan as any).lengths[(plan as any).front] < 1.8
-    )
-      continue;
-    const { ring, front, lengths, entry } = plan as PlanOf;
+    if (plan.service || plan.lengths[plan.front] < 1.8) continue;
+    const { ring, front, lengths, entry } = plan;
     const a = ring[front],
       b = ring[(front + 1) % ring.length],
       w = lengths[front];
@@ -488,26 +503,17 @@ export function cityEntrances(key: string, data: CityTile, origin: number[]) {
 // Resolve both IDs after any hand-modelled replacements. Leave the original
 // facade layout and collision edges on a podium hidden behind a tower.
 function joinPlans(
-  data: {
-    b: number[][];
-    r: number[][];
-    walls?: any;
-    seams?: any;
-    joints?: any;
-  },
-  makePlan: (row: any) => NonNullable<ReturnType<typeof planOf>> | undefined,
+  data: CityTile,
+  makePlan: (row: number[]) => PlanOf | undefined,
 ) {
   const plans = new Map(
-    data.b.map(
-      (row): [number, NonNullable<ReturnType<typeof planOf>> | undefined] => [
-        wayID(row),
-        makePlan(row),
-      ],
-    ),
+    data.b.map((row): [number, PlanOf | undefined] => [
+      wayID(row),
+      makePlan(row),
+    ]),
   );
-  const flat = (plan: NonNullable<ReturnType<typeof planOf>>) =>
-    plan && plan.top === plan.eave;
-  function split(plan: any, edge: any, t: any, p: [number, number]) {
+  const flat = (plan: PlanOf) => plan && plan.top === plan.eave;
+  function split(plan: PlanOf, edge: number, t: number, p: [number, number]) {
     plan.splits ??= [];
     (plan.splits[edge] ??= []).push({ t, p });
   }
@@ -545,15 +551,9 @@ function joinPlans(
 // and trim is resolved from UVs on the wall itself.
 export function cityBlocks(
   key: string,
-  data: {
-    b: number[][];
-    r: number[][];
-    walls?: any;
-    seams?: any;
-    joints?: any;
-  },
+  data: CityTile,
   origin: number[],
-  grade: any,
+  grade: Grade,
   material: T.MeshStandardMaterial | T.MeshBasicMaterial,
 ) {
   const position: number[] = [],
@@ -584,9 +584,9 @@ export function cityBlocks(
       Math.round(tone.b * 255),
     );
   }
-  const hints = profiles[key as keyof typeof profiles];
+  const hints = (profiles as Profiles)[key];
   const makePlan = (row: number[]) =>
-    planOf(row, origin, streets, (hints as any)?.[wayID(row)], grade);
+    planOf(row, origin, streets, hints?.[wayID(row)], grade);
   const plans =
     data.walls || data.seams || data.joints ? joinPlans(data, makePlan) : null;
   for (const row of data.b) {
@@ -604,16 +604,15 @@ export function cityBlocks(
       skin,
       retail,
       service,
-    } = plan as PlanOf;
+    } = plan;
     const roof = roofOf(plan);
     if (plan.splits) {
       const panel: number[][] = [];
       ring.forEach((p, i) => {
         panel.push(p);
-        const cuts = plan.splits[i];
+        const cuts = plan.splits![i];
         if (cuts)
-          for (const cut of cuts.sort((a: any, b: any) => a.t - b.t))
-            panel.push(cut.p);
+          for (const cut of cuts.sort((a, b) => a.t - b.t)) panel.push(cut.p);
       });
       roof.panels = [panel];
     }
@@ -672,9 +671,7 @@ export function cityBlocks(
       // Triangulate the GPU coordinates. At the city limits, rounding an
       // almost straight edge after triangulation can flip a thin face.
       const faces = T.ShapeUtils.triangulateShape(
-        panel.map(
-          ([x, z]: any) => new T.Vector2(Math.fround(x), Math.fround(z)),
-        ),
+        panel.map(([x, z]) => new T.Vector2(Math.fround(x), Math.fround(z))),
         [],
       );
       const first = position.length / 3;

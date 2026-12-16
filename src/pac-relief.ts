@@ -51,15 +51,15 @@ export function warriorsRelief(b: Build) {
   // projecting edge still reads in profile from either upper flight.
   function cut(
     profile: number[][] | number | number[][][],
-    holes: any = [],
+    holes: number[][][] = [],
     x = 0,
     y = 0,
     sx = 1,
     sy = 1,
   ) {
-    const loop = (p: any) =>
+    const loop = (p: number[][]) =>
       p.map(([u, v]: number[]) => new Vector2(x + u * sx, y + v * sy));
-    const outline = loop(profile);
+    const outline = loop(profile as number[][]);
     const counters = holes.map(loop);
     const triangles = ShapeUtils.triangulateShape(outline, counters);
     const vertices = [outline, ...counters].flat();
@@ -312,7 +312,14 @@ export function warriorsRelief(b: Build) {
   const scale = 4.517 / total;
   let x = -2.2585;
   for (const [w, p, h] of word) {
-    cut(p, h, x, -0.164, scale * (w as number), 0.907);
+    cut(
+      p,
+      h as number[][][] | undefined,
+      x,
+      -0.164,
+      scale * (w as number),
+      0.907,
+    );
     x += ((w as number) + 0.247) * scale;
   }
 }

@@ -1,3 +1,5 @@
+import type { NorthLine } from "./ion-north-route.ts";
+import type { Vector3 } from "three";
 import type { World } from "./world.ts";
 import {
   BufferGeometry,
@@ -21,13 +23,18 @@ export function trackMesh(world: Pick<World, "group">) {
   });
   const groups = new Map<
     number,
-    { positions: any; colors: any; index: any; detail: boolean }
+    {
+      positions: number[];
+      colors: number[];
+      index: number[];
+      detail: boolean;
+    }
   >();
   function quad(
     a: number[],
-    b: any,
-    c: any,
-    d: any,
+    b: number[],
+    c: number[],
+    d: number[],
     tint: number,
     detail = false,
   ) {
@@ -72,18 +79,19 @@ export function trackMesh(world: Pick<World, "group">) {
   return { quad, finish };
 }
 
-interface RailSection {
+export interface RailSection {
   d: number;
-  p: any;
+  p: Vector3;
   x: number;
   z: number;
-  at: any;
-  end?: any;
-  rt?: number;
-  nf?: number;
+  at(r: number, h: number, along?: number): [number, number, number];
+  end: number;
+  // Distances from the centres of the two stations, once measured.
+  rt: number;
+  nf: number;
 }
 
-export function railSection(line: any, d: number) {
+export function railSection(line: NorthLine, d: number) {
   const p = line.sample(d);
   const delta = line.sample(d + 0.14).sub(line.sample(d === 0 ? 0 : d - 0.14));
   const span = Math.hypot(delta.x, delta.z);
@@ -103,18 +111,18 @@ export function railSection(line: any, d: number) {
 }
 
 export function nearest(
-  line: any,
+  line: NorthLine,
   x: number,
   z: number,
   lo = line.king,
   hi = 0,
 ) {
   for (let i = 0; i < 24; i++) {
-    const d = (lo + hi) / 2;
+    const d = (lo! + hi) / 2;
     const p = line.sample(d);
     const q = line.sample(d + 0.1);
     if ((q.x - p.x) * (x - p.x) + (q.z - p.z) * (z - p.z) > 0) lo = d;
     else hi = d;
   }
-  return (lo + hi) / 2;
+  return (lo! + hi) / 2;
 }

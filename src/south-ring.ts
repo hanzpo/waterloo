@@ -15,7 +15,7 @@ function panelH(
   width: number,
   h: number,
   a: number,
-  draw: (g: any) => void,
+  draw: (g: CanvasRenderingContext2D) => void,
   px = 256,
   offset = 0.044,
 ) {
@@ -23,7 +23,7 @@ function panelH(
   const angle = hAngle + a;
   b.panel(
     x + offset * Math.sin(angle),
-    southGrade(x, z) + y,
+    southGrade(x, z)! + y,
     z + offset * Math.cos(angle),
     width,
     h,
@@ -361,7 +361,7 @@ function junctionSigns(b: Build) {
       b,
       u,
       v,
-      h - southGrade(...hPoint(u, v)),
+      h - southGrade(...hPoint(u, v))!,
       1.896,
       0.45,
       (d * Math.PI) / 2,
@@ -385,7 +385,7 @@ function junctionSigns(b: Build) {
     );
   }
   for (const [u, v, y, d] of medianPlates) {
-    const dy = y - southGrade(...hPoint(u, v));
+    const dy = y - southGrade(...hPoint(u, v))!;
     panelH(
       b,
       u,
@@ -463,7 +463,7 @@ function tathamSigns(b: Build) {
       const rot = a + offset;
       b.panel(
         x + Math.sin(rot) * 0.156,
-        southGrade(x, z) + 1.345,
+        southGrade(x, z)! + 1.345,
         z + Math.cos(rot) * 0.156,
         w - 0.044,
         0.941,
@@ -492,7 +492,7 @@ function tathamSigns(b: Build) {
   for (const [i, x] of [115.236, 120.788, 125.707].entries()) {
     b.panel(
       x,
-      southGrade(x, 325.127) + 1.841,
+      southGrade(x, 325.127)! + 1.841,
       325.172,
       0.45,
       0.61,
@@ -528,7 +528,7 @@ function tathamSigns(b: Build) {
     const x = z === 396.09 ? 110.32 : z === 355.87 ? 110.37 : 110.27;
     b.panel(
       x + 0.131,
-      southGrade(x, z) + 1.631,
+      southGrade(x, z)! + 1.631,
       z,
       0.368,
       0.552,

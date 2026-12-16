@@ -41,7 +41,7 @@ function fittings(
     z,
     radius,
     minY: -3.57,
-    install(scene: SceneMesh) {
+    install(scene: Group) {
       scene.updateMatrixWorld(true);
       const room = new Group();
       room.name = file;
@@ -49,22 +49,22 @@ function fittings(
       room.rotation.y = frame.angle;
       const transform = new Matrix4();
       for (const part of new Set(kit.map((item) => item.part))) {
-        const mesh = scene.getObjectByName(part as any)!;
+        const mesh = scene.getObjectByName(part as string)!;
         const stations = kit.filter((item) => item.part === part);
         // The original geometry uses quantized local positions. Include
         // the unpacking transform exactly once on every linked copy.
         const batch = new InstancedMesh(
-          (mesh as any).geometry,
-          (mesh as any).material,
+          (mesh as SceneMesh).geometry,
+          (mesh as SceneMesh).material,
           stations.length,
         );
-        batch.name = part as any;
+        batch.name = part as string;
         batch.material.fog = false;
         batch.receiveShadow = true;
         for (const [i, station] of stations.entries()) {
           transform
-            .makeRotationY(station.angle as any)
-            .setPosition(station.u as any, station.y, station.v as any);
+            .makeRotationY(station.angle as number)
+            .setPosition(station.u as number, station.y, station.v as number);
           batch.setMatrixAt(i, transform.multiply(mesh.matrixWorld));
         }
         batch.computeBoundingBox();

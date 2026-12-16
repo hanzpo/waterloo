@@ -1,3 +1,4 @@
+import type { ShopPanel } from "./shop-panel.ts";
 import { pen, word, tile, circle, meal } from "./shop-panel.ts";
 import { arcadeLevel as L, upperWalk as H } from "./court-floor.ts";
 const side = Math.PI / 2,
@@ -45,7 +46,7 @@ function subwayArt(
     side: number,
     g: number,
     h: number,
-    v8: (g: any) => void,
+    v8: (g: CanvasRenderingContext2D) => void,
     v9: number,
   ) => void,
 ) {
@@ -191,7 +192,7 @@ function takeawayMenus(
     f: number,
     g: number,
     h: number,
-    v8: (g: any) => void,
+    v8: (g: CanvasRenderingContext2D) => void,
     v9: number,
   ) => void,
 ) {
@@ -413,7 +414,7 @@ function clinic(
     f: number,
     g: number,
     h: number,
-    v8: (g: any) => void,
+    v8: (g: CanvasRenderingContext2D) => void,
     v9: number,
   ) => void,
 ) {
@@ -457,7 +458,7 @@ function clinic(
       94,
     );
 }
-export function panelsInside(panel: (...args: any) => any) {
+export function panelsInside(panel: ShopPanel) {
   subwayArt(panel);
   takeawayMenus(panel);
   clinic(panel);
@@ -537,7 +538,7 @@ function diningRooms(
     side: number,
     g: number,
     h: number,
-    v8: (g: any) => void,
+    v8: (g: CanvasRenderingContext2D) => void,
     v9: number,
   ) => void,
 ) {

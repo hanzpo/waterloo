@@ -1,3 +1,4 @@
+import type { Sheet } from "./city.ts";
 // Region 2024 air photos, fitted to the narrower city roads at GRT stops.
 // Each section runs from the asphalt edge to the near edge of the sidewalk.
 // Keep the endpoints on the same Float32 grid as the two streamed ribbons.
@@ -75,7 +76,7 @@ function landing(sections: number[][]) {
   return { x0, z0, dx, dz, faces };
 }
 
-export function westStopPad(key: string, path: any) {
+export function westStopPad(key: string, path: Sheet) {
   const pad = pads[key];
   if (!pad) return;
   const { x0, z0, dx, dz, faces } = pad;

@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import type { Campus } from "./types.ts";
 import { columns, rows } from "./opt-survey.ts";
@@ -6,7 +7,7 @@ const west = columns[0],
   east = columns.at(-1)!;
 const north = rows[0][0],
   south = rows.at(-1)![0];
-export const optCut: [number | undefined, number][] = [
+export const optCut: number[][] = [
   [west, north],
   [east, north],
   [east, south],
@@ -35,7 +36,7 @@ export function optGrade(x: number, z: number) {
   );
 }
 
-export function optGround(b: any, grass: MeshStandardMaterial, data: Campus) {
+export function optGround(b: Build, grass: MeshStandardMaterial, data: Campus) {
   const point = (row: number[], i: number): [number, number, number] => [
     columns[i],
     row[i + 1] - 0.018,
@@ -116,10 +117,7 @@ const lanes = new Set([
   186.48, 88.82, 122.84, 113.68, 117.99, 51.79, 52.01, 225.43, 206.44, 197.44,
   202.71, 160.02, 284.84,
 ]);
-export function optPath(
-  type: string,
-  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-) {
+export function optPath(type: string, p: number[][]) {
   const [x, z] = p[0]!;
   if (
     (z as number) > -471 ||
@@ -128,8 +126,8 @@ export function optPath(
     (x as number) > 310
   )
     return false;
-  if (type === "service") return lanes.has(x as any);
-  if (type === "footway") return walks.has(x as any);
+  if (type === "service") return lanes.has(x as number);
+  if (type === "footway") return walks.has(x as number);
   if (type === "steps") return x === 43.85 || x === 100.57;
   return type === "path" && x === 52.47;
 }

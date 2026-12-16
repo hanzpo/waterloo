@@ -1,4 +1,3 @@
-import type { Edge } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { axes } from "./plan.ts";
 
@@ -53,14 +52,10 @@ export function deckHeight(x: number, z: number) {
       return bridge.y(u);
   }
 }
-export const isCreekSpan = (a: string | number[], c: string | number[]) =>
+export const isCreekSpan = (a: number[], c: number[]) =>
   crossings.some(({ local, length }) => {
-    const [u, v] = (local as any)(
-        ...(a as [string | number, string | number] as any),
-      ),
-      [w, k] = (local as any)(
-        ...(c as [string | number, string | number] as any),
-      );
+    const [u, v] = local(...(a as [number, number])),
+      [w, k] = local(...(c as [number, number]));
     return (
       Math.abs(v) < 0.03 &&
       Math.abs(k) < 0.03 &&
@@ -209,15 +204,15 @@ export const isPond = (p: number[][]) =>
 
 // Clip collision edges to the rail lines where the deck crosses the
 // bank. A single wall encircling the water would seal both bridge ends.
-export function shoreWalls(walls: Walls, ring: Edge | number[][]) {
+export function shoreWalls(walls: Walls, ring: number[][]) {
   const shore = walls.below(1);
   for (let i = 0; i < ring.length; i++) {
-    const a = ring[i]!,
-      b = ring[(i + 1) % ring.length]!;
+    const a = ring[i],
+      b = ring[(i + 1) % ring.length];
     let cut = false;
     for (const bridge of crossings) {
-      const [u, v] = bridge.local(...(a as [any, any])),
-        [w, t] = bridge.local(...(b as [any, any]));
+      const [u, v] = bridge.local(...(a as [number, number])),
+        [w, t] = bridge.local(...(b as [number, number]));
       if (Math.max(u, w) < 0 || Math.min(u, w) > bridge.length) continue;
       if (Math.min(v, t) >= bridge.half || Math.max(v, t) <= -bridge.half)
         continue;

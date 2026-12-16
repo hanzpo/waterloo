@@ -1,11 +1,12 @@
-import type { Frame } from "./plan.ts";
-import type { consulting } from "./mc-four-floor.ts";
+import type { LabRoom, McSeat } from "./mc-room.ts";
 import { mcRoom, third } from "./mc-grid.ts";
 import { axes } from "./plan.ts";
 
 // The two faces of an island share a power spine. +v faces the exit in
 // the three MC 02 labs. The rear desk in 2061 sits inside the deeper bay.
 // [left end, right end, centre of desk, seat count, occupied side]
+export type Lab = LabRoom & Required<Pick<LabRoom, "computer" | "portals">>;
+
 const twin = (
   l: number,
   r: number,
@@ -18,20 +19,7 @@ const twin = (
   [l, r, at - 0.328, n, -1],
   [l, r, at + 0.328, n, 1],
 ];
-export interface SecondLab {
-  number: string;
-  y: number;
-  frame: Frame;
-  width: number;
-  depth: number;
-  computer: string;
-  desks: number[][];
-  portals: [string, number, number, number, number, number][];
-  annex?: any;
-  ends?: any;
-}
-
-export const secondLabs = [
+export const secondLabs: Lab[] = [
   {
     number: "2063",
     y: 2.56,
@@ -47,7 +35,7 @@ export const secondLabs = [
     portals: [
       ["west", 48.7265, -80.5125, 0, 1.073, -1],
       ["east", 55.039, -80.7805, 0, 1.056, -1],
-    ] as [string, number, number, number, number, number][],
+    ],
   },
   {
     number: "2062",
@@ -65,7 +53,7 @@ export const secondLabs = [
       ["west", 57.033, -80.7805, 0, 1.056, 1],
       ["east", 62.306, -80.7805, 0, 1.074, -1],
       ["2063", 55.8485, -92.0465, Math.PI / 2, 0.923, 1],
-    ] as [string, number, number, number, number, number][],
+    ],
   },
   {
     number: "2061",
@@ -83,8 +71,8 @@ export const secondLabs = [
     portals: [
       ["west", 64.6745, -80.7805, 0, 1.073, 1],
       ["east", 69.215, -80.7805, 0, 1.056, 1],
-    ] as [string, number, number, number, number, number][],
-  } as SecondLab,
+    ],
+  },
 ];
 
 // MC 03. u increases toward the Rock Garden, v toward SLC. The same
@@ -93,7 +81,7 @@ export const secondLabs = [
 const south = 11.959,
   north = -5.199,
   back = Math.PI;
-export const centralLabs = [
+export const centralLabs: Lab[] = [
   {
     number: "3022",
     y: third,
@@ -109,7 +97,7 @@ export const centralLabs = [
     portals: [
       ["3086 A", -15.511, north, back, 1.008, 1],
       ["3086 B", -5.5355, north, back, 1.007, -1],
-    ] as [string, number, number, number, number, number][],
+    ],
   },
   {
     number: "3027",
@@ -126,7 +114,7 @@ export const centralLabs = [
     portals: [
       ["3086 A", -3.6265, north, back, 1.023, 1],
       ["3086 B", 6.349, north, back, 1.024, -1],
-    ] as [string, number, number, number, number, number][],
+    ],
   },
   {
     number: "3005",
@@ -144,7 +132,7 @@ export const centralLabs = [
       ["3085 A", -3.6265, south, 0, 1.023, -1],
       ["3085 B", 6.349, south, 0, 1.024, 1],
       ["3027", -3.5535, 3.38, back, 1.007, 1],
-    ] as [string, number, number, number, number, number][],
+    ],
   },
   {
     number: "3003",
@@ -169,7 +157,7 @@ export const centralLabs = [
       ["3086 B", 18.0875, north, back, 1.007, -1],
       ["3085 A", 8.25, south, 0, 1.024, -1],
       ["3085 B", 18.0875, south, 0, 1.007, 1],
-    ] as [string, number, number, number, number, number][],
+    ],
   },
 ];
 // The outer bays face SLC. The two small labs each occupy one bay.
@@ -183,7 +171,7 @@ const bay = [
   [-1.304, 1.304],
   [1.376, 4.032, 6.688],
 ];
-export const westLabs = [
+export const westLabs: Lab[] = [
   {
     number: "3011",
     frame: mcRoom(-25.235, 16.351),
@@ -193,14 +181,7 @@ export const westLabs = [
     lamps: bay,
     computer: "dock",
     desks: [...twin(-1.679, 1.717, 2.136, 3), ...twin(-1.679, 1.717, 5.473, 3)],
-    portals: [["3085", -27.2495, westFace, back, 1.023, 1]] as [
-      string,
-      number,
-      number,
-      number,
-      number,
-      number,
-    ][],
+    portals: [["3085", -27.2495, westFace, back, 1.023, 1]],
   },
   {
     number: "3010",
@@ -211,14 +192,7 @@ export const westLabs = [
     lamps: bay,
     computer: "thin",
     desks: [[-1.987, 1.683, 1.273, 5, 1], ...twin(-1.987, 1.939, 4.855, 5)],
-    portals: [["3085", -17.412, westFace, back, 1.008, -1]] as [
-      string,
-      number,
-      number,
-      number,
-      number,
-      number,
-    ][],
+    portals: [["3085", -17.412, westFace, back, 1.008, -1]],
   },
   {
     number: "3008",
@@ -232,7 +206,7 @@ export const westLabs = [
     portals: [
       ["3085 A", -15.511, westFace, back, 1.008, 1],
       ["3085 B", -5.5355, westFace, back, 1.007, -1],
-    ] as [string, number, number, number, number, number][],
+    ],
   },
   {
     number: "3006",
@@ -251,7 +225,7 @@ export const westLabs = [
     portals: [
       ["3085 A", -3.6265, westFace, back, 1.023, 1],
       ["3085 B", 6.349, westFace, back, 1.024, -1],
-    ] as [string, number, number, number, number, number][],
+    ],
   },
   {
     number: "3004",
@@ -270,7 +244,7 @@ export const westLabs = [
       ["3085 A", 8.25, westFace, back, 1.024, 1],
       ["3085 B", 18.0875, westFace, back, 1.007, -1],
       ["3084B", 19.476, 19.562, Math.PI / 2, 1.868, 0],
-    ] as [string, number, number, number, number, number][],
+    ],
   },
   {
     number: "3017",
@@ -284,42 +258,20 @@ export const westLabs = [
     ],
     computer: "help",
     desks: [],
-    portals: [["3086", -27.2495, -9.167, 0, 1.023, -1]] as [
-      string,
-      number,
-      number,
-      number,
-      number,
-      number,
-    ][],
+    portals: [["3086", -27.2495, -9.167, 0, 1.023, -1]],
   },
 ];
 export const thirdLabs = [...centralLabs, ...westLabs];
-export const labs: any[] = [...secondLabs, ...thirdLabs];
+export const labs: Lab[] = [...secondLabs, ...thirdLabs];
 
-interface Seat {
-  id: string;
-  x: number;
-  z: number;
-  y: number;
-  angle: number;
-  u: number;
-  v: number;
-  desk: number;
-  side: number;
-  approach?: number[];
-}
-
-export function labSeats(
-  room: (typeof secondLabs)[number] | typeof consulting,
-) {
-  const positions: any[] = [];
+export function labSeats(room: LabRoom) {
+  const positions: McSeat[] = [];
   for (const [i, [l, r, z, n, side]] of room.desks.entries()) {
     for (let j = 0; j < n; j++) {
       const u = l + ((r - l) * (j + 0.5)) / n,
         v = z + side * 0.577;
       const [x, w] = room.frame.point(u, v);
-      const seat: Seat = {
+      const seat: McSeat = {
         id: "MC/" + room.number + "/" + i + "/" + j,
         x,
         z: w,

@@ -11,7 +11,7 @@ import { westFronts } from "./king-dupont-west-grade.ts";
 const { point } = westFronts;
 
 function plant(
-  g: FrontageMesh,
+  g: StreetMesh,
   x: number,
   z: number,
   y: number,
@@ -28,7 +28,7 @@ function plant(
 }
 
 function ridge(
-  g: FrontageMesh,
+  g: StreetMesh,
   f: Frontage,
   width: number,
   eave: number,
@@ -94,7 +94,7 @@ const doorways: Record<string, [number, number, number, number, string]> = {
 };
 
 function entrance(
-  g: FrontageMesh,
+  g: StreetMesh,
   f: Frontage,
   name: string,
   h: number,
@@ -123,7 +123,7 @@ function entrance(
   }
 }
 
-function snowday(g: FrontageMesh, f: Frontage, h: number) {
+function snowday(g: StreetMesh, f: Frontage, h: number) {
   const l = f.length;
   entrance(g, f, "snow", 3.17, h);
   f.bays(0, l, 3.17, h, 4, 1, "cottage");
@@ -144,13 +144,13 @@ function snowday(g: FrontageMesh, f: Frontage, h: number) {
   ridge(g, f, 8.92, h, 8.19, "cladding");
 }
 
-function princess(g: any, f: Frontage, h: number) {
+function princess(g: StreetMesh, f: Frontage, h: number) {
   f.panel(0, f.length, 0, 3.17, "nine");
   f.bays(0, f.length, 3.17, h, 3, 1, "cottage");
   f.box(0.02, f.length - 0.02, 3.16, 3.33, 0, 0.17, "iron");
 }
 
-function daldongnae(g: FrontageMesh, f: Frontage, h: number) {
+function daldongnae(g: StreetMesh, f: Frontage, h: number) {
   const l = f.length;
   entrance(g, f, "dal", 3.98, h);
   f.bays(0, l, 3.98, h, 2, 1, "stucco");
@@ -178,7 +178,7 @@ function daldongnae(g: FrontageMesh, f: Frontage, h: number) {
   g.wall(f.point(l, 0.91), f.point(l), [3.83, 4.51], [4.62, 3.94], "iron");
 }
 
-function pubs(g: FrontageMesh, f: Frontage, h: number) {
+function pubs(g: StreetMesh, f: Frontage, h: number) {
   const l = f.length,
     a = 7.06,
     b = 9.77;
@@ -219,7 +219,7 @@ function pubs(g: FrontageMesh, f: Frontage, h: number) {
     f.panel(x + 0.02, x + 2.89, 4.77, 6.21, "storey", 0.027);
 }
 
-function kraft(g: any, f: Frontage, h: number) {
+function kraft(g: StreetMesh, f: Frontage, h: number) {
   const l = f.length;
   f.panel(0, l, 0, 3.5, "stray");
   f.bays(0, l, 3.5, h - 0.34, 2, 2, "kraft");
@@ -246,14 +246,14 @@ function kraft(g: any, f: Frontage, h: number) {
   );
 }
 
-function kraftSouth(g: any, f: Frontage, h: number) {
+function kraftSouth(g: StreetMesh, f: Frontage, h: number) {
   f.bays(0, f.length, 0, 3.32, 4, 1, "buff");
   f.bays(0, f.length, 3.32, h, 7, 2, "loft");
   f.panel(0.76, 1.85, 0, 2.31, "private", 0.028);
   f.box(f.length - 0.49, f.length - 0.02, 0.019, h, 0, 0.092, "lime");
 }
 
-function kinton(g: FrontageMesh, f: Frontage, h: number) {
+function kinton(g: StreetMesh, f: Frontage, h: number) {
   const l = f.length;
   entrance(g, f, "kinton", 3.8, h);
   f.bays(0, l, 3.8, h - 0.94, 3, 1, "galt");
@@ -265,7 +265,7 @@ function kinton(g: FrontageMesh, f: Frontage, h: number) {
   f.box(0, l, h - 0.12, h + 0.05, 0, 0.125, "iron");
 }
 
-function dupont(g: any, f: Frontage, h: number) {
+function dupont(g: StreetMesh, f: Frontage, h: number) {
   const l = f.length;
   f.bays(0, l, 0, 3.8, 3, 1, "red");
   f.bays(0, l, 3.8, h - 0.84, 5, 1, "galt");
@@ -275,7 +275,7 @@ function dupont(g: any, f: Frontage, h: number) {
   f.panel(l - 2.96, l - 1.38, 0, 2.61, "private", 0.05);
 }
 
-function cibc(g: FrontageMesh, f: Frontage, h: number) {
+function cibc(g: StreetMesh, f: Frontage, h: number) {
   const l = f.length,
     x = l * 0.5;
   f.panel(0, x - 1.59, 0, 4.5, "bankWing");
@@ -328,7 +328,7 @@ function victoria(
   bays: number,
   rows = 1,
 ) {
-  return (g: any, f: Frontage, h: number) => {
+  return (g: StreetMesh, f: Frontage, h: number) => {
     const l = f.length,
       b = rows === 1 ? 3.92 : 4.04,
       top = h - 0.57;
@@ -370,14 +370,14 @@ function victoria(
   };
 }
 
-function vinyl(g: FrontageMesh, f: Frontage, h: number) {
+function vinyl(g: StreetMesh, f: Frontage, h: number) {
   entrance(g, f, "lv", 3.89, h);
   f.bays(0, f.length, 3.89, h, 2, 1, "vintage");
   f.box(0.04, f.length - 0.04, 3.86, 4.01, 0, 0.14, "iron");
   ridge(g, f, 7.21, h, 8.04, "cladding");
 }
 
-function nine(g: any, f: Frontage, h: number) {
+function nine(g: StreetMesh, f: Frontage, h: number) {
   const l = f.length;
   f.panel(0, l, 0, 3.61, "nine");
   f.bays(0, l, 3.61, h - 1.64, 5, 1, "vision");
@@ -389,7 +389,7 @@ function nine(g: any, f: Frontage, h: number) {
   f.box(0, l, h - 0.071, h + 0.019, 0, 0.137, "iron");
 }
 
-function stag(g: any, f: Frontage, h: number) {
+function stag(g: StreetMesh, f: Frontage, h: number) {
   const l = f.length;
   f.panel(0, l, 0, 3.63, "stag");
   f.panel(0, l, 3.63, h, "graphite");
@@ -398,7 +398,7 @@ function stag(g: any, f: Frontage, h: number) {
   f.box(0.03, l - 0.03, h - 0.14, h + 0.026, 0, 0.118, "iron");
 }
 
-function salon(g: any, f: Frontage, h: number) {
+function salon(g: StreetMesh, f: Frontage, h: number) {
   const l = f.length,
     side = l > 10;
   const u = side ? 2.7 : 0,
@@ -420,7 +420,7 @@ function salon(g: any, f: Frontage, h: number) {
   f.box(0.02, l - 0.02, h - 0.15, h + 0.026, 0, 0.142, "cream");
 }
 
-function salonCorner(g: FrontageMesh, f: Frontage, h: number) {
+function salonCorner(g: StreetMesh, f: Frontage, h: number) {
   f.panel(0, f.length, 0, 3.74, "salonDoor");
   f.panel(0, f.length, 3.74, 4.96, "salonB");
   f.bays(0, f.length, 4.96, h - 0.77, 1, 2, "salonRoom");
@@ -431,7 +431,39 @@ function salonCorner(g: FrontageMesh, f: Frontage, h: number) {
 }
 
 const recesses = new Set([pubs, snowday, daldongnae, kinton, vinyl]);
-const parcels: any[] = [];
+// The fronts of one block, and the sidewalk that its steps join.
+export interface StreetMesh extends FrontageMesh {
+  path?: GroundSheet;
+}
+type Face = (g: StreetMesh, f: Frontage, h: number) => void;
+type Side = "front" | "back" | "north" | "south";
+interface Parcel {
+  way: number;
+  front: number;
+  back: number;
+  north: number;
+  south: number;
+  height: number;
+  skin: string;
+  faces: Partial<Record<Side, Face>>;
+  roof?:
+    boolean | ((g: StreetMesh, f: Frontage, h: number, width: number) => void);
+  bevel: number;
+}
+export type AddParcel = (
+  way: number,
+  front: number,
+  back: number,
+  north: number,
+  south: number,
+  height: number,
+  skin: string,
+  faces?: Parcel["faces"],
+  roof?: Parcel["roof"],
+  bevel?: number,
+) => void;
+
+const parcels: Parcel[] = [];
 function add(
   way: number,
   front: number,
@@ -440,12 +472,8 @@ function add(
   south: number,
   height: number,
   skin: string,
-  faces: {
-    front: (g: any, f: any, h: any) => void;
-    north?: (g: any, f: any, h: any) => void;
-    south?: (g: any, f: any, h: any) => void;
-  } = {} as any,
-  roof?: boolean,
+  faces: Parcel["faces"] = {},
+  roof?: Parcel["roof"],
   bevel = 0,
 ) {
   parcels.push({
@@ -538,7 +566,7 @@ add(
 );
 
 function service(
-  g: FrontageMesh,
+  g: StreetMesh,
   f: Frontage,
   y: number,
   h: number,
@@ -566,10 +594,10 @@ function service(
 
 // The party walls change depth and height independently of the lot lines.
 function elevation(
-  g: FrontageMesh,
-  p: any,
-  side: string,
-  opposite: string,
+  g: StreetMesh,
+  p: Parcel,
+  side: Side,
+  opposite: Side,
   low: number,
   high: number,
   reverse: boolean,
@@ -581,13 +609,13 @@ function elevation(
   const span = (a: number, b: number, y: number) => {
     if (b <= a || y >= p.height) return;
     const f = face(a, b);
-    if (!y && !(side === "front" && recesses.has(p.faces.front)))
+    if (!y && !(side === "front" && recesses.has(p.faces.front!)))
       f.stop(0, f.length, 0, 0.045, -0.25, p.height);
-    if (p.faces[side] && !y) p.faces[side](g, f, p.height);
+    if (p.faces[side] && !y) p.faces[side]!(g, f, p.height);
     else service(g, f, y, p.height, p.skin, side);
   };
   let start = low;
-  const neighbors: any[] = [];
+  const neighbors = [];
   for (const q of parcels) {
     if (q[opposite] !== p[side]) continue;
     const a = Math.max(low, vertical ? q.north : q.back),
@@ -604,7 +632,7 @@ function elevation(
   span(start, high, 0);
 }
 
-function build(g: FrontageMesh, p: any) {
+function build(g: StreetMesh, p: Parcel) {
   const { front, back, north, south, height, bevel } = p;
   elevation(g, p, "front", "back", north, south - bevel, true);
   elevation(g, p, "back", "front", north, south, false);
@@ -622,7 +650,13 @@ function build(g: FrontageMesh, p: any) {
       height,
       "roof",
     );
-  } else if (p.roof) p.roof(g, f, height, front - back);
+  } else if (p.roof)
+    (p.roof as Exclude<Parcel["roof"], boolean | undefined>)(
+      g,
+      f,
+      height,
+      front - back,
+    );
   else if (p.roof !== false) {
     f.deck(0, f.length, back - front, 0, height, "roof");
     if (front - back > 7 && south - north > 4) {
@@ -817,8 +851,8 @@ export function kingDupontWest(
       alphaTest: 0.29,
     });
   }
-  const g = frontageMesh(group, edges, { material, images });
-  (g as any).path = path;
+  const g = frontageMesh(group, edges, { material, images }) as StreetMesh;
+  g.path = path;
   for (const p of parcels) if (claimed.has(p.way)) build(g, p);
   if (path && road) sidewalks(key, path, road);
   g.finish("King west at Dupont " + key);

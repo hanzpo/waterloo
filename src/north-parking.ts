@@ -1,3 +1,4 @@
+import type { Pen } from "./north-trim.ts";
 import type { Build } from "./build.ts";
 import { textures as t, PI } from "./build.ts";
 import { healthGrade } from "./health-grade.ts";
@@ -6,7 +7,7 @@ import { interpolate } from "./ring-paving.ts";
 // A stall line follows the paving, including the crown down a paired
 // bank. The short runout at its foot keeps the paint off the long line.
 function row(
-  p: any,
+  p: Pen,
   a: number[],
   c: number[],
   count: number,
@@ -18,13 +19,13 @@ function row(
     p.line([x, z], [x + dx, z + dz], 0.071);
   }
 }
-function bank(p: any, a: number[], c: number[], n: number, d: number) {
+function bank(p: Pen, a: number[], c: number[], n: number, d: number) {
   p.line(a, c, 0.074);
   for (const k of [-1, 1])
     row(p, [a[0], a[1] + k * 0.048], [c[0], c[1] + k * 0.048], n, 0, k * d);
 }
 function access(
-  p: any,
+  p: Pen,
   left: number,
   right: number,
   z: number,
@@ -47,7 +48,7 @@ function access(
 
 // The employee lot has a clipped corner on each side of the long row,
 // two side-facing banks, and concrete noses either side of the reader.
-function lotR(p: any, { nw, ne }: any) {
+function lotR(p: Pen, { nw, ne }: Kit) {
   const { slab, curb, stripe } = p;
   const w = [-128.476, -391.915],
     e = [-20.881, -390.925];
@@ -106,7 +107,7 @@ function lotR(p: any, { nw, ne }: any) {
     0.153,
   );
   curb(
-    [east.at(-1), [-51.76, -386.034], [-74.251, -386.313], [-81.48, -386.399]],
+    [east.at(-1)!, [-51.76, -386.034], [-74.251, -386.313], [-81.48, -386.399]],
     1,
     0.153,
   );
@@ -132,7 +133,7 @@ function lotR(p: any, { nw, ne }: any) {
     [-77.027, -409.717],
     [-77.118, -386.339],
   ];
-  slab(wPad, t.path, 0.057);
+  slab(wPad!, t.path, 0.057);
   slab(ePad, t.path, 0.057);
   curb([wPad[2], ...wPad.slice(3), nw], -1, 0.154);
   curb([ne, ...ePad.slice(1, 8)], -1, 0.154);
@@ -182,7 +183,7 @@ function lotR(p: any, { nw, ne }: any) {
 
 const toLoop = [-157.985, -305.937],
   fromLoop = [-146.879, -295.817];
-function lotM(p: any, { sw, se }: any) {
+function lotM(p: Pen, { sw, se }: Kit) {
   const { slab, line, curb } = p;
   const nw = [
     sw,
@@ -258,7 +259,7 @@ function lotM(p: any, { sw, se }: any) {
   );
   curb([east, ...ne], -1, 0.157);
   curb([fromLoop, lower[2], lower[1]], -1, 0.157);
-  const westBays = [
+  const westBays: [number[], number[]] = [
     [-140.133, -349.083],
     [-140.178, -304.365],
   ];
@@ -347,7 +348,7 @@ function lotM(p: any, { sw, se }: any) {
   );
 }
 
-function clubLoop(b: Build, p: any) {
+function clubLoop(b: Build, p: Pen) {
   const { slab, line, curb } = p;
   const arc = [
     [-202.61, -307.674],
@@ -447,7 +448,7 @@ function clubLoop(b: Build, p: any) {
   ]);
   curb(arc, 1, 0.154);
   curb(bend, 1, 0.154);
-  curb([bend.at(-1), ...court], 1, 0.154);
+  curb([bend.at(-1)!, ...court], 1, 0.154);
   curb([...herb, herb[0]], -1, 0.146);
   row(p, [-176.883, -292.581], [-163.625, -292.701], 5, 0.023, 5.228);
   row(p, [-168.885, -275.061], [-163.193, -275.049], 2, 0.017, -5.05);
@@ -482,7 +483,7 @@ function clubLoop(b: Build, p: any) {
       [-159.32, -267.31],
       [-158.791, -269.511],
       [-163.263, -269.539],
-      bend.at(-1),
+      bend.at(-1)!,
     ],
     t.court,
     0.032,
@@ -610,16 +611,16 @@ function healthWalk(b: Build) {
   }
 }
 export interface Kit {
-  nw: number[] | undefined;
+  nw: number[];
   ne: number[];
-  sw: number[] | undefined;
+  sw: number[];
   se: number[];
-  left: number[] | undefined;
-  right: number[] | undefined;
+  left: number[];
+  right: number[];
   east: number[];
 }
 
-export function visitorLots(b: Build, p: any, j: Kit) {
+export function visitorLots(b: Build, p: Pen, j: Kit) {
   healthWalk(b);
   lotR(p, j);
   lotM(p, j);

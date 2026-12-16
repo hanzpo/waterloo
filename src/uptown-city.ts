@@ -1,3 +1,4 @@
+import type { Removal } from "./city-overlap.ts";
 import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 import { tileSize } from "./city-plan.ts";
@@ -51,7 +52,11 @@ const overlap = {
 
 export function townSquareTile(key: string, raw: CityTile) {
   if (!overlap[key as keyof typeof overlap]) return raw;
-  const data = trimTile(key, raw, overlap[key as keyof typeof overlap] as any);
+  const data = trimTile(
+    key,
+    raw,
+    overlap[key as keyof typeof overlap] as Partial<Record<string, Removal[]>>,
+  );
   const [x, z] = key.split("_").map((v) => +v * tileSize);
   const roads: number[][] = [];
   for (const row of data.r) {

@@ -1,3 +1,5 @@
+import type { groundShade } from "./ground-shade.ts";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
 import { axes, floorWalls } from "./plan.ts";
@@ -28,10 +30,7 @@ const lights = [
 
 // Leave the map and the continuation of each through path in place. The
 // clay, asphalt, gravel spurs and planting beds meet edge to edge in Blender.
-export function gatheringPath(
-  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-  i: number,
-) {
+export function gatheringPath(p: number[][], i: number) {
   const [x, z] = p[0] as number[];
   return (
     (x === 79.27 && z === -314.22 && i >= 14 && i <= 17) ||
@@ -49,24 +48,7 @@ export function gatheringPath(
 export function gatheringGrounds(
   b: Build,
   data: Campus,
-  shade: (
-    b: any,
-    x: number,
-    z: number,
-    width: number,
-    depth: number,
-    lift?: number,
-    draw?: (
-      b: any,
-      points: any,
-      h: any,
-      m: any,
-      cut: any,
-      clipped?: boolean,
-      offVerge?: boolean,
-    ) => void,
-    angle?: number,
-  ) => void,
+  shade: typeof groundShade,
 ) {
   // Register individual posts, including the taller one beside the east
   // entrance. Between each pair the path is open in both directions.
@@ -183,14 +165,14 @@ export function pavilionSeatNear(x: number, z: number, y: number) {
 // of accessible paving. These are the same two meshes as the creek bank.
 export function gatheringPlanting(
   set: (
-    model: any,
+    model: GLTF,
     width: number,
     points: number[][],
     range: number,
     tint?: number[],
   ) => void,
-  sedge: any,
-  blooms: any,
+  sedge: GLTF,
+  blooms: GLTF,
 ) {
   function placed(points: number[][]) {
     return points.map(([u, v, a, size]) => [

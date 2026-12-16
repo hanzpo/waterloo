@@ -384,7 +384,7 @@ export const combinations = Object.values(original).reduce((a, b) => a * b, 1);
 // Keep the field order stable. Only canonical, in-range digits are accepted.
 const prefix = "v2.";
 const alphabet = "0123456789abcdefghijklmnopqrstuvwxyz";
-export function validProfile(value: number | string | undefined) {
+export function validProfile(value: unknown): value is string {
   if (
     typeof value !== "string" ||
     value.length !== fields.length + prefix.length ||
@@ -401,7 +401,7 @@ export function profileIndex(value: string, key: string) {
   return alphabet.indexOf(value[prefix.length + fields.indexOf(key)]);
 }
 
-export function pack(traits: any) {
+export function pack(traits: Record<string, number>) {
   let extended = false;
   for (const key of fields) {
     const n = traits[key];
@@ -424,10 +424,13 @@ export function pack(traits: any) {
   }
   return value;
 }
-export function unpack(value: any) {
+export function unpack(value: string | number) {
   if (typeof value === "string")
     return Object.fromEntries(
-      fields.map((key, i) => [key, alphabet.indexOf(value[prefix.length + i])]),
+      fields.map((key, i) => [
+        key,
+        alphabet.indexOf((value as string)[prefix.length + i]),
+      ]),
     );
   const result: Record<string, number> = { ...initial };
   for (const key of legacy) {
@@ -481,7 +484,7 @@ const odds = {
     tips: plain,
   },
 };
-function pick(weights: any[], count: number, random: () => number) {
+function pick(weights: number[], count: number, random: () => number) {
   const w = Array.from({ length: count }, (_, i) => weights[i] ?? 0.2);
   let left = random() * w.reduce((sum, v) => sum + v, 0);
   for (let i = 0; i < count; i++) if ((left -= w[i]) < 0) return i;

@@ -1,3 +1,4 @@
+import type { Material } from "three";
 import type { Build } from "./build.ts";
 import type { Frame } from "./plan.ts";
 
@@ -134,7 +135,14 @@ export function meal(
   }
   g.restore();
 }
-export function shopPanels(b: Build, f: Frame, registers: any, y0: number) {
+export type ShopPanel = ReturnType<typeof shopPanels>;
+
+export function shopPanels(
+  b: Build,
+  f: Frame,
+  registers: Record<string, number[]>,
+  y0: number,
+) {
   for (const id of Object.keys(registers)) {
     const [u, v, dir, y = y0] = registers[id];
     const [x, z] = f.point(u, v);
@@ -148,9 +156,9 @@ export function shopPanels(b: Build, f: Frame, registers: any, y0: number) {
       name:
         id === "LZ"
           ? "Order at Lazeez"
-          : store.kind === "desk"
+          : store!.kind === "desk"
             ? name
-            : (store.kind === "retail" ? "Shop at " : "Order at ") + name,
+            : (store!.kind === "retail" ? "Shop at " : "Order at ") + name,
       store,
       face: f.angle + dir,
     });
@@ -165,7 +173,7 @@ export function shopPanels(b: Build, f: Frame, registers: any, y0: number) {
     a: number,
     dw: number,
     dh: number,
-    draw: (g: any) => void,
+    draw: (g: CanvasRenderingContext2D) => void,
     res = 512,
   ) => {
     const [x, z] = f.point(u, v);
@@ -182,8 +190,8 @@ export function shopPanels(b: Build, f: Frame, registers: any, y0: number) {
       },
       res,
     );
-    (p.material as any).side = 0;
-    (p.material as any).depthWrite = false;
+    (p.material as Material).side = 0;
+    (p.material as Material).depthWrite = false;
     p.renderOrder = 3;
     return p;
   };

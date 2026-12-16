@@ -1,3 +1,5 @@
+import type { repeatPanel } from "./repeat-panel.ts";
+import type { Matrix4 } from "three";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
 import { plazaSlab } from "./plaza-paving.ts";
@@ -42,7 +44,7 @@ const aisle = [
   [1, 557.232, 72.482, 3.096, 0x252229],
   [0, 562.486, 72.395, 0.057, 0x4c555e],
 ];
-export function parkCourt(parking: any) {
+export function parkCourt(parking: (number | Matrix4)[][][]) {
   for (const args of aisle)
     parkOnSlope(parking, ...(args as [number, number, number, number, number]));
 }
@@ -59,17 +61,17 @@ export function courtPaving(
   b: Build,
   data: Campus,
   panel: (
-    u: any,
-    y: any,
-    v: any,
-    w: any,
-    h: any,
-    a: any,
-    dw: any,
-    dh: any,
-    draw: any,
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    a: number,
+    dw: number,
+    dh: number,
+    draw: (g: CanvasRenderingContext2D) => void,
     res?: number,
-  ) => any,
+  ) => ReturnType<typeof repeatPanel>,
 ) {
   // The sidewalk turns up the slope along the south wall. Its raised lip
   // follows sideWalk in the Blender drawing. Fill right up to this lip.
@@ -241,9 +243,9 @@ export function courtPaving(
     [566.822, 74.677],
   ]) {
     const y = eastGrade(x, z);
-    b.pole(x, y + 2.115, z, 0.051, 4.23, 0x413830);
-    b.box(x, y + 4.15, z, 0.427, 0.208, 0.691, 0x463b33);
-    b.box(x, y + 4.042, z, 0.383, 0.052, 0.616, 0xddd7cf);
-    b.walls.below(y + 4.26).add([x, z], [x, z], 0.078);
+    b.pole(x, y! + 2.115, z, 0.051, 4.23, 0x413830);
+    b.box(x, y! + 4.15, z, 0.427, 0.208, 0.691, 0x463b33);
+    b.box(x, y! + 4.042, z, 0.383, 0.052, 0.616, 0xddd7cf);
+    b.walls.below(y! + 4.26).add([x, z], [x, z], 0.078);
   }
 }

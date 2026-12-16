@@ -86,7 +86,7 @@ function station(
       state === 2 ? 0xffac64 : 0x9fc16d,
     );
   }
-  if ((room as any) === "1002A" && i === 0) {
+  if ((room as string | number) === "1002A" && i === 0) {
     // ETIS' projector switch sits below the first monitor. It faces the
     // leading station beside the drop screen and lectern.
     box(0.167, 0.912, 0.729, 0.138, 0.049, 0.084, 0x636869);

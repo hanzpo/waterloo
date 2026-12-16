@@ -1,12 +1,22 @@
+import type { Group } from "three";
+import type { Surface } from "./campus-packets.ts";
 import { unpackBuilding } from "./campus-packets.ts";
 
-export function campusDecoder(fallback: any) {
+interface Reply {
+  id: number;
+  surfaces?: Surface[];
+  error?: string;
+}
+
+export function campusDecoder(fallback: {
+  loadAsync: (path: string) => Promise<{ scene: Group }>;
+}) {
   let worker: Worker | null,
     serial = 0,
     disabled = false;
   const pending = new Map<
     number,
-    { resolve: (value: any) => void; reject: (reason?: any) => void }
+    { resolve: (surfaces: Surface[]) => void; reject: (reason?: Error) => void }
   >();
   function stop() {
     worker?.terminate();
@@ -22,24 +32,26 @@ export function campusDecoder(fallback: any) {
         type: "module",
       });
       worker.onerror = worker.onmessageerror = stop;
-      worker.onmessage = ({ data: { id, surfaces, error } }: { data: any }) => {
+      worker.onmessage = ({
+        data: { id, surfaces, error },
+      }: MessageEvent<Reply>) => {
         const job = pending.get(id);
         if (!job) return;
         pending.delete(id);
         if (error) job.reject(new Error(error));
-        else job.resolve(surfaces);
+        else job.resolve(surfaces!);
       };
     } catch {
       stop();
     }
   }
   return (origin: number[]) => ({
-    async loadAsync(path: string | URL) {
+    async loadAsync(path: string) {
       if (!disabled && !worker) start();
       if (!worker) return fallback.loadAsync(path);
       const id = ++serial;
       try {
-        const surfaces = await new Promise((resolve, reject) => {
+        const surfaces = await new Promise<Surface[]>((resolve, reject) => {
           pending.set(id, { resolve, reject });
           worker!.postMessage({
             id,

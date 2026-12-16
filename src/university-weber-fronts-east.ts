@@ -1,4 +1,5 @@
-import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Lot } from "./king-south-kit.ts";
+import type { Frontage } from "./king-student-mesh.ts";
 const cream = 0xe2d9c8;
 const coal = 0x3e4243;
 const shadows = [0xaeb5bb, 0xc5c4c1, 0xcacec6, 0xb9c8c9];
@@ -24,34 +25,7 @@ function windows(
     );
 }
 
-export interface Options {
-  mesh: FrontageMesh;
-  p: (a: number, b: number) => any;
-  block: (
-    a: number,
-    start: number,
-    c: number,
-    end: number,
-    e: number,
-    f: number,
-    g: string,
-    h: number,
-    v8: string,
-    v9?: boolean,
-    v10?: number,
-  ) => any;
-  sides: (
-    shell: any,
-    b: number,
-    c: number,
-    d: string,
-    e: number,
-    f: boolean,
-    g: number,
-  ) => any;
-}
-
-export function offices({ mesh, p, block, sides }: Options) {
+export function offices({ mesh, p, block, sides }: Lot) {
   const shell = [
     p(35.72, 0),
     p(4.24, 0),
@@ -116,33 +90,7 @@ export function offices({ mesh, p, block, sides }: Options) {
     block(x, z, x + 1.61, z + 1.35, 3.92, 4.79, "vent", 0xbebcb8, "metal");
 }
 
-export interface OptionsParts {
-  mesh: FrontageMesh;
-  p: (a: number, b: number) => any;
-  block: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: string,
-    h: number | null,
-    v8: string,
-    v9?: boolean,
-  ) => any;
-  sides: (
-    shape: any,
-    b: number,
-    c: number,
-    d: string,
-    e: number,
-    f: boolean,
-    g: number,
-  ) => any;
-}
-
-export function habilitation({ mesh, p, block, sides }: OptionsParts) {
+export function habilitation({ mesh, p, block, sides }: Lot) {
   const shape = [
     p(12.78, 10.58),
     p(-20.39, 10.58),
@@ -190,25 +138,7 @@ export function habilitation({ mesh, p, block, sides }: OptionsParts) {
   block(-15.42, 26.38, -13.93, 28.15, 3.41, 4.21, "vent", null, "metal");
 }
 
-export interface OptionsParts2 {
-  mesh: FrontageMesh;
-  block: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: string,
-    h: number,
-    v8: null,
-    v9: boolean,
-  ) => any;
-  rect: (a: number, b: number, c: number, d: number) => any;
-  sides: (eaves: any, b: number, c: number, d: number) => void;
-}
-
-export function university119({ mesh, block, rect, sides }: OptionsParts2) {
+export function university119({ mesh, block, rect, sides }: Lot) {
   const [front, west, back, east] = block(
     0,
     0,
@@ -251,23 +181,7 @@ export function university119({ mesh, block, rect, sides }: OptionsParts2) {
   mesh.cap(ridge, 9.91, "metal", coal);
 }
 
-function showroom({
-  block,
-}: {
-  block: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: string,
-    h: number,
-    v8: string,
-    v9: boolean,
-    v10?: number,
-  ) => any;
-}) {
+function showroom({ block }: Lot) {
   const [, side, front] = block(
     -3.03,
     16.74,
@@ -320,7 +234,7 @@ function showroom({
     );
 }
 
-export function marsland(lot: any) {
+export function marsland(lot: Lot) {
   const { mesh, p, block, rect, sides } = lot;
   const [, aim] = block(
     -3.03,

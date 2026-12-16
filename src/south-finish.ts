@@ -41,7 +41,7 @@ function pathPavers(textures: Record<string, MeshStandardMaterial>) {
       const x = i * 32;
       for (let j = -1; j < 12; j++) {
         const y = j * 64 + (i % 2) * 32;
-        g.fillStyle = palette[(row as any)[(j + 12) % 12]];
+        g.fillStyle = palette[+row[(j + 12) % 12]];
         g.fillRect(x + 1, y + 1, 31, 63);
         g.fillStyle = "rgba(255,245,210,.31)";
         g.fillRect(x + 1, y + 1, 30, 1);

@@ -1,3 +1,4 @@
+import type { Opening } from "./mc-office-fronts.ts";
 import { rect as rectangle } from "./plan.ts";
 import type { Build } from "./build.ts";
 import type { World } from "./world.ts";
@@ -231,7 +232,7 @@ function sideOffices(h: ReturnType<typeof highHall>) {
       "5333",
       "5337",
     ]
-      .map((n, i) => [east[i], n, i % 2 ? -1 : 1])
+      .map((n, i): Opening => [east[i], n, i % 2 ? -1 : 1])
       .filter((p) => p[1]),
   );
   zFace(
@@ -255,7 +256,7 @@ function sideOffices(h: ReturnType<typeof highHall>) {
       "5432",
       "5434",
       "5337",
-    ].map((n, i) => [east[i], n, i % 2 ? -1 : 1]),
+    ].map((n, i): Opening => [east[i], n, i % 2 ? -1 : 1]),
   );
   xFace(-28.64, -23.792, -16.995, left);
   xFace(16.089, -23.792, -16.995, right);

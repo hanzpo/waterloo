@@ -51,9 +51,9 @@ export function site(b: Build, frame: Frame, roof = Infinity) {
     w: number,
     h: number,
     d: number,
-    color: any,
+    color: number,
     rotation = 0,
-    m?: any,
+    m?: MeshStandardMaterial,
   ) => {
     const [x, z] = point(u, v);
     b.box(x, y, z, w, h, d, color, angle + rotation, 0, 0, m);
@@ -79,15 +79,7 @@ export function site(b: Build, frame: Frame, roof = Infinity) {
     ...args: (string | number)[]
   ) => {
     const [x, z] = point(u, v);
-    (b.sign as any)(
-      x,
-      y,
-      z,
-      w,
-      h,
-      angle + rot,
-      ...(args as [string | number] as any),
-    );
+    b.sign(x, y, z, w, h, angle + rot, ...(args as [string]));
   };
   return { point, points, path, barrier, floor, quad, slope, box, pole, sign };
 }

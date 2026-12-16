@@ -1,3 +1,4 @@
+import type { ShopPanel } from "./shop-panel.ts";
 import { circle, pen, tile, word } from "./shop-panel.ts";
 import { arcadeLevel as L } from "./court-floor.ts";
 const east = Math.PI / 2,
@@ -254,7 +255,7 @@ function screens(g: CanvasRenderingContext2D) {
     g.restore();
   }
 }
-export function dessertArt(panel: (...args: any) => any) {
+export function dessertArt(panel: ShopPanel) {
   panel(
     537.584,
     L + 1.624,

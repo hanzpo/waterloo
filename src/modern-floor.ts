@@ -224,7 +224,7 @@ export const artsTunnel = [
 export const theatreFront = rect(-33.849, -15.561, 240.174, 249.352);
 export const galleries = rect(-33.849, -15.668, 240.174, 249.352);
 
-const onLanding = (x: number, z: number, h: any) => {
+const onLanding = (x: number, z: number, h: number) => {
   for (const l of mLanding)
     if (Math.abs(h - l.y) < 0.283 && onPlan(x, z, l.q)) return l.y;
 };

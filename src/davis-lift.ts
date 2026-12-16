@@ -1,6 +1,7 @@
+import type { Tone } from "./lift-trip.ts";
+import type { CanvasTexture, MeshBasicMaterial } from "three";
 // ELV 1819 and 0819 occupy the same shaft opposite circulation. Its
 // opening is offset toward the west. Both panels stack at the long jamb.
-import type { Car } from "./types.ts";
 import type { Player } from "./motion.ts";
 import type { World } from "./world.ts";
 import { Build, PI, textures as t } from "./build.ts";
@@ -386,8 +387,9 @@ function cabin() {
     doors.open(amount);
     if (n === floor) return;
     floor = n;
-    const m = (display.material as any).map,
-      g = m.image.getContext("2d");
+    const m = (display.material as MeshBasicMaterial)
+        .map as CanvasTexture<HTMLCanvasElement>,
+      g = m.image.getContext("2d")!;
     g.fillStyle = "#13191f";
     g.fillRect(0, 0, 128, 80);
     g.textAlign = "center";
@@ -420,12 +422,12 @@ export function installDavisLift(world: World) {
         from: number;
         to: number;
         destination: string;
-        tone: any;
+        tone: Tone;
         time: number;
         path: {
           duration: number;
           stop: number;
-          at: (time: any) => {
+          at: (time: number) => {
             u: number;
             v: number;
             y: number;
@@ -436,7 +438,16 @@ export function installDavisLift(world: World) {
             inside: number;
           };
         };
-        camera?: any;
+        camera?: {
+          u: number;
+          v: number;
+          y: number;
+          origin: number;
+          destination: number;
+          door: number;
+          heading: number;
+          inside: number;
+        };
       }
     | undefined;
   function at(p: Player) {
@@ -452,7 +463,7 @@ export function installDavisLift(world: World) {
     if (Math.abs(p.y - basement) < 0.1) return "Main floor";
     if (Math.abs(p.y - decks[0]) < 0.1) return "Basement";
   }
-  function call(p: Player, tone: (a: number, b: number) => void) {
+  function call(p: Player, tone: Tone) {
     const destination = at(p);
     if (!destination) return;
     const from = p.y < -1 ? 0 : 1,
@@ -492,9 +503,9 @@ export function installDavisLift(world: World) {
   }
   const watch = followRiders(
     floors,
-    (p: Car): [number, number] => [z - p.z, p.x - x],
+    (p): [number, number] => [z - p.z, p.x - x],
     (i, amount) => landings[i].open(amount),
-    (y: number, amount) => {
+    (y, amount) => {
       if (y === null) car.mesh.visible = false;
       else car.move(y, amount, +(y > (basement + decks[0]) / 2));
     },

@@ -1,5 +1,9 @@
-import type { Group, Vector3 } from "three";
-import type { Car, Edge } from "./types.ts";
+import type { LineBus } from "./road-types.ts";
+import type { Destination, Place } from "./types.ts";
+import type { BusRoute } from "./bus-guide.ts";
+import type { City } from "./map.ts";
+import type { MapView } from "./map-view.ts";
+import type { Friend } from "./multiplayer.ts";
 import type { Player } from "./motion.ts";
 import { busDestinations, frameBusRoute } from "./bus-map.ts";
 import { censor } from "./moderation.ts";
@@ -8,14 +12,36 @@ import { districts, mapView, mapGestures } from "./map-view.ts";
 import { distance, scooters } from "./places.ts";
 import { cityExtent } from "./city-extent.ts";
 
-const inside = (p: Car, [x, z, w, h]: number[]) =>
+const inside = (p: { x: number; z: number }, [x, z, w, h]: number[]) =>
   Math.abs(p.x - x) < w / 2 && Math.abs(p.z - z) < h / 2;
 const searchKey = (s: string) =>
   s
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f’']/g, "");
-const label = (p: any) =>
+// What the map lists and marks: a place, a bus route or a stop on it.
+export interface MapPlace extends Omit<Partial<Destination>, "stop" | "y"> {
+  id: string;
+  name: string;
+  x: number;
+  z: number;
+  y?: number | null;
+  stop?: string | number;
+  route?: BusRoute;
+  nearest?: BusRoute["points"][number];
+}
+// The box of a name on the map, in CSS pixels, and what it names.
+type MapLabel = [number, number, number, number, MapPlace];
+
+export interface Atlas {
+  view: MapView;
+  drawTiles: ReturnType<typeof atlasTiles>;
+  route: BusRoute | null | undefined;
+  ratio: number;
+  labels: MapLabel[];
+}
+
+const label = (p: MapPlace) =>
   p.store
     ? "Shop"
     : p.host
@@ -35,28 +61,22 @@ export interface Options {
     scale: number,
     angle: number,
     mini: boolean,
-    interior: any,
-    atlas: any,
+    interior: Place | null,
+    atlas: Atlas,
   ) => void;
-  directory: Edge;
+  directory: MapPlace[];
   player: Player;
-  interior: any;
-  target: any;
-  select: (p: any, request: any) => void;
-  pin: (p: any) => void;
-  travel: (p: any) => void;
-  city: {
-    root: Group;
-    update: (x: number, z: number) => void;
-    tiles: Map<any, any>;
-    chartAt: (key: any) => Promise<any>;
-    detail: (pos: Vector3, phone: boolean) => void;
-  };
-  routes: any;
+  interior: Place | null;
+  target: MapPlace | null;
+  select: (p: MapPlace | undefined, request: boolean) => void;
+  pin: (p: MapPlace) => void;
+  travel: (p: MapPlace) => void;
+  city: City;
+  routes: BusRoute[] | undefined;
 }
 
 export function openAtlas(
-  panel: any,
+  panel: HTMLDialogElement,
   {
     draw,
     directory,
@@ -96,26 +116,29 @@ export function openAtlas(
     <div class="map-caption"><strong></strong><span></span></div>
     <footer><button id="pin"></button><button id="travel" class="gold">Fast travel</button></footer>`,
   );
-  const $ = (key: string) => panel.querySelector(key);
-  const c = $("#large"),
+  const $ = <E extends HTMLElement>(key: string) =>
+    panel.querySelector<E>(key)!;
+  const c = $<HTMLCanvasElement>("#large"),
     list = $("#list"),
-    search = $("#searchMap"),
+    search = $<HTMLInputElement>("#searchMap"),
     scale = $(".map-scale");
-  const way = $("#pin"),
-    jump = $("#travel");
-  const ctx = c.getContext("2d");
+  const way = $<HTMLButtonElement>("#pin"),
+    jump = $<HTMLButtonElement>("#travel");
+  const ctx = c.getContext("2d")!;
   const here = interior || player;
   const tabs = [
-    ...panel.querySelectorAll(".map-sheet nav button:not(#busMap)"),
+    ...panel.querySelectorAll<HTMLButtonElement>(
+      ".map-sheet nav button:not(#busMap)",
+    ),
   ];
   const buses = $("#busMap");
-  let route: any,
-    rows: any,
+  let route: BusRoute | null | undefined,
+    rows: { el: HTMLButtonElement; p: MapPlace; key: string }[],
     listing = false;
-  let selected: any,
-    view: any,
+  let selected: MapPlace | undefined,
+    view!: MapView,
     frame = 0;
-  const labels: any[] = [];
+  const labels: MapLabel[] = [];
   const refresh = () => {
     if (!frame && panel.open && c.isConnected)
       frame = requestAnimationFrame(paint);
@@ -145,23 +168,23 @@ export function openAtlas(
     refresh();
   }
   function fit(name: string) {
-    view.fit(...districts[name]);
+    view.fit(...(districts[name] as [number, number, number, number]));
     for (const b of tabs)
       b.setAttribute("aria-pressed", String(b.textContent === name));
     refresh();
   }
   const empty = document.createElement("p");
   empty.textContent = "No destinations found";
-  function populate(items: any, placeholder: string) {
+  function populate(items: MapPlace[], placeholder: string) {
     list.replaceChildren();
     list.scrollTop = 0;
     search.value = "";
     search.placeholder = placeholder;
     search.setAttribute("aria-label", placeholder);
-    rows = items.map((p: any) => {
+    rows = items.map((p) => {
       const el = document.createElement("button");
       const code = document.createElement("b");
-      code.textContent = p.stop ?? label(p);
+      code.textContent = (p.stop as string | undefined) ?? label(p);
       el.append(document.createTextNode(p.name), code);
       el.onclick = () => choose(p, true);
       list.append(el);
@@ -190,30 +213,37 @@ export function openAtlas(
     populate(directory, "Find a place or street");
   }
   function showRoutes() {
-    const options = busDestinations(routes, here);
+    const options = busDestinations(routes!, here) as (MapPlace & {
+      route: BusRoute;
+    })[];
     listing = true;
     buses.setAttribute("aria-pressed", "true");
     populate(options, "Find a route or stop");
-    const on = player.bus?.car;
+    const on = player.bus?.car as LineBus | undefined;
     const match = options.find(
-      (item: any) =>
+      (item) =>
         item.route === route ||
         (!route &&
-          item.route.number === on?.route &&
+          item.route!.number === on?.route &&
           item.name === on?.destination),
     );
     choose(match || options[0], true, true);
   }
-  function stops(point: any) {
+  function stops(point: MapPlace | undefined) {
     listing = false;
-    populate(route.points, "Find a stop on the " + route.number);
+    populate(route!.points, "Find a stop on the " + route!.number);
     choose(point, false, true);
   }
   places();
   if (buses) buses.onclick = showRoutes;
-  function choose(item: any, centre = false, scroll = false, preview = true) {
+  function choose(
+    item: MapPlace | undefined,
+    centre = false,
+    scroll = false,
+    preview = true,
+  ) {
     if (listing) route = item?.route;
-    const p = item?.nearest ?? item;
+    const p: MapPlace | undefined = item?.nearest ?? item;
     selected = p;
     select(p, preview && !!p && !p.pin);
     for (const { el, p: row } of rows) {
@@ -255,7 +285,7 @@ export function openAtlas(
   }
   search.oninput = () => {
     const q = searchKey(search.value.trim()).split(/\s+/);
-    let first: any, heading: any;
+    let first: MapPlace | undefined, heading: MapPlace | undefined;
     for (const { el, p, key } of rows) {
       el.hidden = !q.every((word) => {
         if (!listing || !/^\d{1,3}[ab]?$/.test(word)) return key.includes(word);
@@ -282,7 +312,7 @@ export function openAtlas(
     if (x < l || x > r || z < n || z > s) return;
     if (route) {
       const aim = { x, z };
-      const closest = route.points.reduce((a: Player, b: Player) =>
+      const closest = route.points.reduce((a, b) =>
         distance(aim, a) <= distance(aim, b) ? a : b,
       );
       const hit = labels.find(
@@ -311,13 +341,9 @@ export function openAtlas(
         : undefined;
     let best = p ? 0 : 19;
     for (const item of directory) {
-      if (
-        (item! as any).host ||
-        view.scale <= 0.073 ||
-        ((item! as any).store && view.scale < 0.52)
-      )
+      if (item.host || view.scale <= 0.073 || (item.store && view.scale < 0.52))
         continue;
-      const d = distance(item!, at) * view.scale;
+      const d = distance(item, at) * view.scale;
       if (d < best) {
         p = item;
         best = d;
@@ -329,7 +355,8 @@ export function openAtlas(
       true,
     );
   }
-  const [plus, minus, self] = panel.querySelectorAll(".map-zoom button");
+  const [plus, minus, self] =
+    panel.querySelectorAll<HTMLButtonElement>(".map-zoom button");
   plus.onclick = () => {
     view.zoom(zoomStep);
     custom();
@@ -358,16 +385,16 @@ export function openAtlas(
       const name = b.textContent;
       fit(name);
       choose(
-        directory.find((p) => (p! as any).id === defaults[name]),
+        directory.find((p) => p.id === defaults[name]),
         false,
         true,
       );
     };
-  way.onclick = () => pin(selected);
+  way.onclick = () => pin(selected!);
   jump.onclick = () => {
     if (listing) stops(selected);
     else if (route) showRoutes();
-    else travel(selected);
+    else travel(selected!);
   };
   function size() {
     const { width: w, height: h } = c.getBoundingClientRect();
@@ -390,7 +417,7 @@ export function openAtlas(
     refresh();
   }
   size();
-  const start = target || here;
+  const start = (target || here) as MapPlace;
   const area =
     start.parkStop ||
     start.id === "LWP" ||
@@ -408,7 +435,7 @@ export function openAtlas(
   else view.fit(start.x, start.z, 880, 880);
   choose(
     target ||
-      directory.find((p) => (p! as any).id === defaults[area!]) ||
+      directory.find((p) => p.id === defaults[area!]) ||
       directory.reduce((a, b) =>
         distance(here, a) < distance(here, b) ? a : b,
       ),
@@ -430,25 +457,20 @@ export function openAtlas(
 
 export function atlasLabels(
   g: CanvasRenderingContext2D,
-  { view, ratio, labels }: { view: Car; ratio: number; labels: any },
-  directory: any,
-  selected: any,
-  target: any,
+  { view, ratio, labels }: Pick<Atlas, "view" | "ratio" | "labels">,
+  directory: MapPlace[],
+  selected: MapPlace | undefined,
+  target: MapPlace | null,
   player: Player,
-  peers: { values: () => Generator<any, void, any> },
-  byId: any,
+  peers: { values(): Iterable<Friend> },
+  byId: Record<string, Place>,
   here: { x: number; z: number; angle: number },
 ) {
   g.save();
   g.resetTransform();
   g.scale(ratio, ratio);
-  const { width: w, height: h, scale: k } = view as any;
-  const screen = (p: {
-    x: number;
-    z: number;
-    angle?: number;
-    id?: any;
-  }): [number, number] => [
+  const { width: w, height: h, scale: k } = view;
+  const screen = (p: { x: number; z: number }): [number, number] => [
     (p.x - view.x) * k + w / 2,
     (p.z - view.z) * k + h / 2,
   ];
@@ -468,7 +490,7 @@ export function atlasLabels(
     g.stroke();
   };
   function label(
-    p: { x: number; z: number; id?: any },
+    p: { x: number; z: number; id?: string },
     text: string,
     color: string,
     priority = false,
@@ -491,7 +513,7 @@ export function atlasLabels(
     )
       return;
     reserved.push(b);
-    if (p.id) labels.push([...b, p]);
+    if (p.id) labels.push([...b, p] as MapLabel);
     g.fillStyle = priority ? gold : ink;
     g.beginPath();
     g.roundRect(b[0], v - 9.5, width, 19, 4);
@@ -525,7 +547,7 @@ export function atlasLabels(
     label(s, name, gold, true);
   }
   for (const friend of peers.values()) {
-    const point = friend.zone === "world" ? friend : byId[friend.zone];
+    const point = friend.zone === "world" ? friend : byId[friend.zone!];
     if (point)
       label({ x: point.x, z: point.z }, censor(friend.name), "#76ffe5");
   }

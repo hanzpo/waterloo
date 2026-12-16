@@ -123,8 +123,12 @@ function landingWalls(b: Build, q: ReturnType<typeof partitions>, i: number) {
 function diagonal(q: ReturnType<typeof partitions>) {
   const x = (x: number, l: number, r: number, ...a: string[]) =>
     q.line(inM(x, l), inM(x, r), ...a);
-  const z = (z: number, l: number, r: number, ...a: any[]) =>
-    q.line(inM(l, z), inM(r, z), ...a);
+  const z = (
+    z: number,
+    l: number,
+    r: number,
+    ...a: (string | number | null)[]
+  ) => q.line(inM(l, z), inM(r, z), ...a);
   return { x, z };
 }
 function curvedCore(b: Build, y: number) {
@@ -160,8 +164,13 @@ function west(b: Build, q: ReturnType<typeof partitions>, i: number) {
     const [p, r] = inM(x, v);
     office(b, p, y, r, a - turn, label, 0.998);
   };
-  const wall = (x: number, v: number, p: number, r: number, ...a: any[]) =>
-    q.line(inM(x, v), inM(p, r), ...a);
+  const wall = (
+    x: number,
+    v: number,
+    p: number,
+    r: number,
+    ...a: (string | number | null)[]
+  ) => q.line(inM(x, v), inM(p, r), ...a);
   curvedCore(b, y);
   if (!i) {
     // Two glazed vestibules open to a straight passage past 1405.
@@ -285,7 +294,7 @@ export function matthews(world: World | Build) {
     name: string,
     pos: number[],
     r: number,
-    draw: (b: any) => void,
+    draw: (b: Build) => void,
     low?: number,
     high?: number,
   ) => hallmanGroup(world, "BMH · " + name, pos, r, draw, low, high, mFrame);

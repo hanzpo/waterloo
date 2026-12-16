@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import type { Build } from "./build.ts";
 import type { Point } from "./types.ts";
 import { roadLine } from "./paving.ts";
@@ -83,7 +84,9 @@ const rows = [
   [0, 475.13, 48.246, -1.56, 0x1f354f],
   [1, 475.118, 51.091, 1.581, 0x9e9d9a],
 ];
-export function parkNorth(parking: any) {
+export function parkNorth(
+  parking: [number, number, number, number, number, number, Matrix4][][],
+) {
   for (const [m, x, z, a, paint] of [
     ...stalls.map(([m, u, v, a, c]) => [m, ...north.point(u, v), a, c]),
     ...rows,
@@ -114,12 +117,8 @@ export function northLot(world: Build) {
     t.path,
   );
   // Return and terrace. A separate curb wraps the planted triangle.
-  const stripe = (
-    a: number[] | Point,
-    c: number[] | Point,
-    paint = 0xbe984c,
-    w = 0.084,
-  ) => roadLine(world, a, c, 0.041, w, 0.007, paint);
+  const stripe = (a: number[], c: number[], paint = 0xbe984c, w = 0.084) =>
+    roadLine(world, a, c, 0.041, w, 0.007, paint);
   const curb = (pts: Point[]) => {
     for (let i = 1; i < pts.length; i++)
       b.line(pts[i - 1], pts[i], 0.089, 0.148, 0.122, 0xaaa090);
@@ -191,12 +190,12 @@ export function northLot(world: Build) {
   ]) {
     const y = eastGrade(x, z),
       steel = 0x3b3534;
-    world.pole(x, y + 0.443, z, 0.553, 0.886, 0x877d6b);
-    world.pole(x, y + 0.917, z, 0.374, 0.096, steel);
-    world.box(x, y + 6.972, z, 0.192, 12.034, 0.193, steel, -angle);
+    world.pole(x, y! + 0.443, z, 0.553, 0.886, 0x877d6b);
+    world.pole(x, y! + 0.917, z, 0.374, 0.096, steel);
+    world.box(x, y! + 6.972, z, 0.192, 12.034, 0.193, steel, -angle);
     world.box(
       x + 0.229 * dir * c,
-      y + 12.875,
+      y! + 12.875,
       z + 0.229 * dir * s,
       0.427,
       0.089,
@@ -206,7 +205,7 @@ export function northLot(world: Build) {
     );
     world.box(
       x + 0.551 * dir * c,
-      y + 12.863,
+      y! + 12.863,
       z + 0.551 * dir * s,
       0.596,
       0.193,
@@ -216,7 +215,7 @@ export function northLot(world: Build) {
     );
     world.box(
       x + 0.586 * dir * c,
-      y + 12.753,
+      y! + 12.753,
       z + 0.586 * dir * s,
       0.476,
       0.036,
@@ -224,7 +223,7 @@ export function northLot(world: Build) {
       0xd6d2be,
       -angle,
     );
-    world.walls.below(y + 13).add([x, z], [x, z], 0.272);
+    world.walls.below(y! + 13).add([x, z], [x, z], 0.272);
   }
   // Five bays on the patio side. The final one is wider.
   for (let i = 0; i <= 4; i++)

@@ -1,6 +1,6 @@
 export function islandReaders(
   { deck, dx, dz }: { deck: number; dx: number; dz: number },
-  at: (a: number, r: number) => any,
+  at: (a: number, r: number) => [number, number],
   validators: number[][],
   machines: number[][],
 ) {
@@ -40,9 +40,9 @@ export function islandSeat(
     name: string;
     deck: number;
     angle: number;
-    location: (u: any, v: any) => [number, number];
+    location: (u: number, v: number) => [number, number];
   },
-  at: (a: number, offset: number) => any,
+  at: (a: number, offset: number) => [number, number],
   benches: number[][],
   x: number,
   z: number,

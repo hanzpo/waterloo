@@ -1,3 +1,4 @@
+import type { Door } from "./types.ts";
 import { conestogaDoors } from "./conestoga-floor.ts";
 import { osmowsDoors } from "./osmows.ts";
 import { bhimasDoors } from "./bhimas-warung.ts";
@@ -110,7 +111,7 @@ import { eastDoors } from "./pac-east-floor.ts";
 import { cornerDoors } from "./pac-corners-floor.ts";
 import { arenaGates } from "./pac-court-floor.ts";
 import { studentDoors } from "./student-floor.ts";
-export const openings = [
+const placed = [
   ...societyDoors,
   ...wcriDoors,
   ...iconDoors,
@@ -223,7 +224,8 @@ export const openings = [
   ...perimeterDoors,
   ...clayGlassDoors,
   ...potteryDoors,
-].map((d) => ({
+] as Omit<Door, "nx" | "nz">[];
+export const openings: Door[] = placed.map((d) => ({
   ...d,
   nx: Math.sin(d.angle),
   nz: Math.cos(d.angle),

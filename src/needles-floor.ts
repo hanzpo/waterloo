@@ -1,6 +1,6 @@
+import type { Flight } from "./levels.ts";
 // The north addition is rotated 35 degrees to the original office block.
 // Its main corridor meets the STC bridge at the centre of the pair on 03.
-import type { Matrix4 } from "three";
 import type { Point } from "./types.ts";
 import type { Frame } from "./plan.ts";
 import { axes, onPlan, rect } from "./plan.ts";
@@ -26,7 +26,11 @@ const nh = (
   width: number,
   y: number,
   kind = "glass",
-  extra: { assist?: boolean; swing: number; internal?: boolean } = {} as any,
+  extra: { assist?: boolean; swing: number; internal?: boolean } = {} as {
+    assist?: boolean;
+    swing: number;
+    internal?: boolean;
+  },
 ) => {
   const single = width < 1.425;
   return {
@@ -141,43 +145,15 @@ export const skylight = [
   [-31.83, 154.397],
 ];
 const axis = axes(0, 0, 0);
-export const nhStairs: any[] = [],
+export const nhStairs: (Flight & { outer: boolean })[] = [],
   nhLandings: {
     y: number;
-    q:
-      | number[][]
-      | Point[]
-      | [
-          number[] | Point,
-          number[] | Point,
-          number[] | Point,
-          number[] | Point,
-          (number[] | undefined)?,
-          (number[] | undefined)?,
-          (number[] | undefined)?,
-          (number[] | undefined)?,
-        ];
+    q: number[][];
     outer: boolean;
   }[] = [],
-  nhPlates: { q: number[][]; holes: any; y: number; i: number }[] = [],
-  nhGuards: (number | number[])[][] = [];
-function landing(
-  y: number,
-  q:
-    | Point[]
-    | number[][]
-    | [
-        number[] | Point,
-        number[] | Point,
-        number[] | Point,
-        number[] | Point,
-        number[]?,
-        number[]?,
-        number[]?,
-        number[]?,
-      ],
-  outer = false,
-) {
+  nhPlates: { q: number[][]; holes: Point[][]; y: number; i: number }[] = [],
+  nhGuards: [a: number[], b: number[], y: number][] = [];
+function landing(y: number, q: number[][], outer = false) {
   nhLandings.push({ y, q, outer });
 }
 function step(
@@ -433,13 +409,13 @@ for (const i of [1, 2, 3]) {
       rect(...(tower as [number, number, number, number])),
       stairA,
     );
-  if (i === 2) holes.push(atrium as any);
-  if (i === 3) holes.push(skylight as any);
+  if (i === 2) holes.push(atrium as Point[]);
+  if (i === 3) holes.push(skylight as Point[]);
   slab(i, occupied(i), holes);
 }
 
 // The short lower flight and the longer switchback both meet 1838.
-const lerpAt = (x: number, [u, v]: number[], [a, c]: number[] | Point) =>
+const lerpAt = (x: number, [u, v]: number[], [a, c]: number[]) =>
   v + ((x - u) * (c - v)) / (a - u);
 const tn = (x: number) => lerpAt(x, northLobby[0], L);
 const ts = (x: number) => lerpAt(x, lowGate[0], [-37.54, 112.54]);
@@ -564,20 +540,20 @@ const southern = rect(-3.638, 1.639, 163.443, 166.84);
 landing(one, southern, true);
 step(-2.584, one, 166.84, -2.584, 0, 170.347, 2.047, 10, true);
 
-function onLanding(x: number, z: number, y: any) {
+function onLanding(x: number, z: number, y: number) {
   let best!: number;
   for (const l of nhLandings) {
     if (!l.outer && Math.abs(y - l.y) > 1.3) continue;
     if (l.outer && l.y > 2.01 && y < l.y - 2.1 && x < 1.89) continue;
     if (
-      onPlan(x, z, l.q as any) &&
+      onPlan(x, z, l.q as number[][]) &&
       (best === undefined || Math.abs(y - l.y) < Math.abs(y - best))
     )
       best = l.y;
   }
   return best;
 }
-export function needlesLevel(x: number, z: number, h: number | Matrix4 = 0) {
+export function needlesLevel(x: number, z: number, h: number = 0) {
   if (x < -57.5 || x > 17.03 || z < 68.6 || z > 175.12) return;
   for (const f of nhStairs) {
     if (
@@ -586,7 +562,7 @@ export function needlesLevel(x: number, z: number, h: number | Matrix4 = 0) {
       z > 156.95 &&
       z < 160.08 &&
       x > -1.03 &&
-      (h as number) < 2.01
+      h < 2.01
     )
       continue;
     const r = f.outer ? f.tread(x, z) : f.sample(x, z, h);
@@ -598,16 +574,10 @@ export function needlesLevel(x: number, z: number, h: number | Matrix4 = 0) {
   if (landing !== undefined) return landing;
   let best!: number;
   for (const s of nhPlates) {
-    if (
-      Math.abs((h as number) - s.y) > (s.i === 0 ? 1.22 : 2.05) ||
-      !onPlan(x, z, s.q)
-    )
+    if (Math.abs(h - s.y) > (s.i === 0 ? 1.22 : 2.05) || !onPlan(x, z, s.q))
       continue;
     if (s.holes.some((q: number[][]) => onPlan(x, z, q))) continue;
-    if (
-      best === undefined ||
-      Math.abs((h as number) - s.y) < Math.abs((h as number) - best)
-    )
+    if (best === undefined || Math.abs(h - s.y) < Math.abs(h - best))
       best = s.y;
   }
   return best;

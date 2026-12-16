@@ -1,4 +1,5 @@
-import type { Group } from "three";
+import type { Group, Object3D } from "three";
+import type { PoseRow, SceneMesh } from "./types.ts";
 import type { World } from "./world.ts";
 import { lionsBeds } from "./lions-planting.ts";
 import { oldPostBeds } from "./old-post-planting.ts";
@@ -53,11 +54,11 @@ const beds = [
 
 export function resurrectionPlanting(
   world: World,
-  hazel: any,
+  hazel: { scene: Object3D },
   placeCopies: (
     world: World,
-    model: any,
-    poses: any,
+    model: { scene: Mesh },
+    poses: (null | number)[][] | PoseRow[],
     length: number,
     axis?: string,
     heightScale?: number,
@@ -65,21 +66,31 @@ export function resurrectionPlanting(
 ) {
   let seed = 1926;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const poses = { j: [] as any[], b: [] as any[], r: [] as any[] };
+  const poses = {
+    j: [] as (number | null)[][],
+    b: [] as (number | null)[][],
+    r: [] as (number | null)[][],
+  };
   for (const [h, w, spacing, mix, path] of beds) {
-    for (let i = 2; i < (path as any).length; i += 2) {
-      const dx = (path as any)[i] - (path as any)[i - 2],
-        dz = (path as any)[i + 1] - (path as any)[i - 1];
+    for (let i = 2; i < (path as string).length; i += 2) {
+      const dx = (path as number[])[i] - (path as number[])[i - 2],
+        dz = (path as number[])[i + 1] - (path as number[])[i - 1];
       const count = Math.max(
         1,
         Math.round(Math.hypot(dx, dz) / (spacing as number)),
       );
       for (let k = i === 2 ? 0 : 1; k <= count; k++) {
         const x =
-          (path as any)[i - 2] + (dx * k) / count + 0.363 * (random() - 0.5);
+          (path as number[])[i - 2] +
+          (dx * k) / count +
+          0.363 * (random() - 0.5);
         const z =
-          (path as any)[i - 1] + (dz * k) / count + 0.363 * (random() - 0.5);
-        const kind = (mix as any)[Math.floor(random() * (mix as any).length)];
+          (path as number[])[i - 1] +
+          (dz * k) / count +
+          0.363 * (random() - 0.5);
+        const kind = (mix as string)[
+          Math.floor(random() * (mix as string).length)
+        ];
         const width =
           (0.65 * (w as number) + 0.756 * (h as number)) *
           (0.98 + 0.15 * random());
@@ -101,11 +112,11 @@ export function resurrectionPlanting(
     ["b", 1.23, [1.44, 1.19, 1.08]],
     ["r", 1.34, [3.577, 0.384, 0.683]],
   ] as [string, number, number[]][]) {
-    const material = hazel.scene.material.clone();
-    material.color.setRGB(...rgb);
+    const material = (hazel.scene as SceneMesh).material.clone();
+    material.color.setRGB(...(rgb as [number, number, number]));
     material.emissiveMap = material.map;
     material.emissive.copy(material.color).multiplyScalar(0.093);
-    const foliage = new Mesh(hazel.scene.geometry, material);
+    const foliage = new Mesh((hazel.scene as SceneMesh).geometry, material);
     placeCopies(
       world,
       { scene: foliage },

@@ -1,3 +1,4 @@
+import type { Sheet as CitySheet } from "./city.ts";
 import type { MeshStandardMaterial } from "three";
 import { ShapeUtils, Vector2 } from "three";
 import { halves } from "./paving.ts";
@@ -28,7 +29,7 @@ function bands(
   axis: number,
   first: number,
   last: number,
-  emit: (previous: any) => void,
+  emit: (previous: number[][]) => void,
 ) {
   let rest = ring;
   const values = ring.map((p) => p[axis]);
@@ -46,7 +47,7 @@ function bands(
   if (rest.length >= 3) emit(rest);
 }
 
-export function villageSheet(Sheet: any) {
+export function villageSheet(Sheet: typeof CitySheet) {
   const ground = new WeakMap<MeshStandardMaterial, MeshStandardMaterial>();
   return class extends Sheet {
     mesh(material: MeshStandardMaterial) {
@@ -60,9 +61,9 @@ export function villageSheet(Sheet: any) {
         cover.polygonOffsetFactor = 0;
         ground.set(material, cover);
       }
-      return super.mesh(ground.get(material));
+      return super.mesh(ground.get(material)!);
     }
-    ribbon(line: any, half: number, y: number) {
+    ribbon(line: number[][], half: number, y: number) {
       const p = line.filter(
         ([x, z]: number[], i: number) =>
           !i || x !== line[i - 1][0] || z !== line[i - 1][1],

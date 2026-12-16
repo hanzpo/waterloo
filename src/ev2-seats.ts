@@ -42,7 +42,8 @@ export function ev2Layout([one, two]: number[]) {
     style: string,
     standing: number[],
   ) {
-    const floor = room < 2000 || (room as any) === "1002A" ? one : two;
+    const floor =
+      room < 2000 || (room as number | string) === "1002A" ? one : two;
     const id = "EV2/" + room + "/" + ev2Chairs.length,
       y = floor + (style === "bar" ? 0.611 : 0.457);
     ev2Chairs.push({ floor, id, room, x, y, z, angle, style });
@@ -65,7 +66,8 @@ export function ev2Layout([one, two]: number[]) {
     d: number,
     style: string,
   ) {
-    const floor = room < 2000 || (room as any) === "1002A" ? one : two;
+    const floor =
+      room < 2000 || (room as number | string) === "1002A" ? one : two;
     ev2Tables.push({ room, floor, x, z, w, d, style });
   }
   // Offset along the teaching wall followed by a row perpendicular to it.

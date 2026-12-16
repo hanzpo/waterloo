@@ -163,10 +163,10 @@ function timeAt(d: number, dwell: number) {
   return (a + c) / 2;
 }
 export function crossingTimes(
-  site: number[] | (string | number)[] | number[][],
+  site: (string | number)[],
   line: ReturnType<typeof railLine>,
 ): [number, number] {
-  const { local } = crossingFrame(site);
+  const { local } = crossingFrame(site as number[]);
   const park = site[5] === "park",
     stop = park ? line.park : line.station,
     dwell = park ? parkDwell : undefined;
@@ -202,7 +202,7 @@ function nearPass(time: number, [first, last]: number[]) {
 // mechanism is left of the E5 stairs and right of the walk to the Plaza.
 // William Tutte Way has two separate traffic lanes. There is no road
 // barrier at the short walk off the south end of the island.
-const sites = [
+const sites: [site: (string | number)[], spec: number[][]][] = [
   [
     plazaSouth,
     [
@@ -270,18 +270,18 @@ const sites = [
 ];
 
 export function crossingEquipment(
-  world: any,
-  site: number[] | (string | number)[] | number[][],
-  spec: any[],
-  baseOf: (x: any, z: any) => any,
+  world: Build,
+  site: (string | number)[],
+  spec: number[][],
+  baseOf: (x: number, z: number) => number | undefined,
   tracks = 2,
 ) {
   const [x, z, a] = site;
-  const { at, local } = crossingFrame(site);
+  const { at, local } = crossingFrame(site as number[]);
   const lights = [0, 1].map(() => new MeshBasicMaterial({ color: 0x51101a }));
   const arms: {
     mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
-    base: any;
+    base: number;
     u: number;
     dir: number;
     length: number;
@@ -303,8 +303,12 @@ export function crossingEquipment(
   assembly.name = "ION crossing";
   assembly.userData.center = assembly.position;
   assembly.userData.range = 178;
-  assembly.position.set(x as any, baseOf(x, z) ?? 0, z as any);
-  assembly.rotation.y = a as any;
+  assembly.position.set(
+    x as number,
+    baseOf(x as number, z as number) ?? 0,
+    z as number,
+  );
+  assembly.rotation.y = a as number;
   if (spec[0][2]) world.group.add(assembly);
   for (const [u, v, length, direction] of spec) {
     const side = Math.sign(u),
@@ -323,7 +327,7 @@ export function crossingEquipment(
       rx = 0,
     ) => {
       const [px, pz] = at(u + r, v + q);
-      b.box(px, y, pz, w, h, d, color, a, rx);
+      b.box(px, y, pz, w, h, d, color, a as number, rx);
     };
     const round = (
       r: number,
@@ -335,7 +339,7 @@ export function crossingEquipment(
       m?: MeshBasicMaterial,
     ) => {
       const [px, pz] = at(u + r, v + q);
-      b.pole(px, y, pz, d, w, c, a, 0, halfTurn / 2, m);
+      b.pole(px, y, pz, d, w, c, a as number, 0, halfTurn / 2, m);
     };
     b.pole(X, 1.89, Z, 0.112, 3.775, post);
     b.pole(X, 0.128, Z, 0.457, 0.263, 0x8f8e82);
@@ -486,15 +490,16 @@ export function trackGates(
   east: ReturnType<typeof railLine>,
 ) {
   const updates: ((
-    uwSouth: any,
-    player: any,
-    uwNorth: any,
-    parkSouth: any,
-    parkNorth: any,
+    uwSouth: number,
+    player: { x: number; z: number },
+    uwNorth: number,
+    parkSouth: number,
+    parkNorth: number,
   ) => void)[] = [];
   for (const [site, spec] of sites) {
     const times = crossingTimes(site, line);
-    const signal = site === university ? universitySignals(world) : null;
+    const signal =
+      site === university ? universitySignals(world as Build) : null;
     const park = site[5] === "park";
     const baseOf = park ? parkHeight : eastGrade;
     // The short ramp walk touches the west running line only. On the
@@ -506,41 +511,33 @@ export function trackGates(
             .map((t) => -t)
         : null;
     const crossing = crossingEquipment(
-      world,
+      world as Build,
       site,
       spec,
-      baseOf,
+      baseOf!,
       site === rampCrossing ? 0 : 2,
     );
-    updates.push(
-      (
-        uwSouth: number,
-        player: Car,
-        uwNorth: number,
-        parkSouth: any,
-        parkNorth: any,
-      ) => {
-        // University is very close to the wrap in the UW clock. Choose the
-        // nearest service around this crossing, including the entire tail
-        // of the previous train after the phase has jumped back a headway.
-        const elapsed = park ? parkSouth : nearPass(uwSouth, times);
-        const north = park || !reverse ? parkNorth : nearPass(uwNorth, reverse);
-        signal?.(elapsed, times, north, reverse!);
-        const active =
-          (elapsed >= times[0] - 9.3 && elapsed < times[1] + 5.4) ||
-          (reverse && north >= reverse[0] - 9.3 && north < reverse[1] + 5.4);
-        const phase = active ? Math.floor(elapsed * 2.24) & 1 : -2;
-        const drop = Math.max(
-          armTravel(elapsed, times),
-          reverse ? armTravel(north, reverse) : 0,
-        );
-        crossing.set(player, drop, phase);
-      },
-    );
+    updates.push((uwSouth, player, uwNorth, parkSouth, parkNorth) => {
+      // University is very close to the wrap in the UW clock. Choose the
+      // nearest service around this crossing, including the entire tail
+      // of the previous train after the phase has jumped back a headway.
+      const elapsed = park ? parkSouth : nearPass(uwSouth, times);
+      const north = park || !reverse ? parkNorth : nearPass(uwNorth, reverse);
+      signal?.(elapsed, times, north, reverse!);
+      const active =
+        (elapsed >= times[0] - 9.3 && elapsed < times[1] + 5.4) ||
+        (reverse && north >= reverse[0] - 9.3 && north < reverse[1] + 5.4);
+      const phase = active ? Math.floor(elapsed * 2.24) & 1 : -2;
+      const drop = Math.max(
+        armTravel(elapsed, times),
+        reverse ? armTravel(north, reverse) : 0,
+      );
+      crossing.set(player, drop, phase);
+    });
   }
   return (
     elapsed: number,
-    player: Vector3 | Player | { x: number; z: number },
+    player: { x: number; z: number },
     north = Infinity,
     parkSouth = Infinity,
     parkNorth = Infinity,

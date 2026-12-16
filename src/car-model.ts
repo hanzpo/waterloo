@@ -1,4 +1,4 @@
-import type { SceneMesh } from "./types.ts";
+import type { CarModel, SceneMesh } from "./types.ts";
 import * as T from "three";
 import { maxSteer, seatLayout, steeringRotation } from "./car-layout.ts";
 import { mountDoor } from "./car-door.ts";
@@ -17,8 +17,8 @@ export function carFinish(source: T.MeshStandardMaterial, paint = 0xffffff) {
     mat.roughness = 0.29;
     mat.metalness = 0.48;
   }
-  if ((mat as any).transmission) {
-    (mat as any).transmission = 0;
+  if ((mat as T.MeshPhysicalMaterial).transmission) {
+    (mat as T.MeshPhysicalMaterial).transmission = 0;
     mat.transparent = false;
     mat.opacity = 1;
     const lens = mat.name === "lens" || mat.name === "lens_red";
@@ -39,8 +39,8 @@ export function carFinish(source: T.MeshStandardMaterial, paint = 0xffffff) {
   return mat;
 }
 
-const sizes = new WeakMap<SceneMesh, { center: T.Vector3; size: T.Vector3 }>();
-function dimensions(scene: SceneMesh) {
+const sizes = new WeakMap<T.Object3D, { center: T.Vector3; size: T.Vector3 }>();
+function dimensions(scene: T.Object3D) {
   if (sizes.has(scene)) return sizes.get(scene);
   scene.updateMatrixWorld(true);
   const bounds = new T.Box3().setFromObject(scene, true);
@@ -55,21 +55,33 @@ function dimensions(scene: SceneMesh) {
 // Both glTFs face +Z. Their left front wheels are on +X. A positive
 // steering angle turns towards the driver's left. The two right wheels
 // already have a half turn in the source, so roll in the axle frame.
+interface Wheel {
+  object: T.Object3D;
+  code: string;
+  x: number;
+  y: number;
+  z: number;
+  pivot: T.Group;
+  rest: T.Vector3;
+  up: T.Vector3;
+  out: T.Vector3;
+  // The same wheel on the close model.
+  near?: Wheel;
+}
+
 interface Api {
   root: T.Group;
-  cabin: any;
+  cabin: T.Object3D;
   door: NonNullable<ReturnType<typeof mountDoor>> | null;
-  layout: any;
+  layout: string;
   steering: number;
   wheelbase: number;
   radius: number;
   width: number;
   detail: (distance: number, mobile?: boolean) => void;
-  update: (value0: any) => void;
+  update: (pose: Options) => void;
   crush: (list?: number[], id?: number) => void;
   dispose: () => void;
-  setMatrixAt?: any;
-  instanceMatrix?: any;
 }
 
 export interface Options {
@@ -77,20 +89,20 @@ export interface Options {
   y: number;
   z: number;
   angle: number;
-  slope: T.Matrix4;
+  slope?: T.Matrix4;
   steer?: number;
   travel?: number;
   brake?: boolean;
   reverse?: boolean;
-  rig: any;
-  body: any;
+  rig?: object | null;
+  body?: { drop?: number[] } | null;
   pitch?: number;
   roll?: number;
   heave?: number;
 }
 
 export function createCar(
-  model: any,
+  model: CarModel,
   { length, paint }: { length: number; paint: number },
 ) {
   const root = new T.Group();
@@ -114,11 +126,11 @@ export function createCar(
     >(),
     stops: T.MeshStandardMaterial[] = [],
     reverseLights: T.MeshStandardMaterial[] = [];
-  function assembly(source: any) {
+  function assembly(source: T.Object3D) {
     const hull = source.clone();
     hull.position.sub(center);
     hull.updateMatrixWorld(true);
-    const wheels: any[] = [];
+    const wheels: Wheel[] = [];
     hull.traverse((o: SceneMesh) => {
       const code = /^wheel_([FR][LR])(?:_\d+)?$/.exec(o.name)?.[1];
       if (code) {
@@ -129,7 +141,7 @@ export function createCar(
           x: pivot.x * scale,
           y: pivot.y * scale,
           z: pivot.z * scale,
-        });
+        } as unknown as Wheel);
       }
       if (!o.isMesh) return;
       o.castShadow = o.receiveShadow = true;
@@ -158,7 +170,7 @@ export function createCar(
       pivot.name = "axle_" + wheel.code;
       pivot.position.copy(object.position);
       object.position.set(0, 0, 0);
-      object.parent.add(pivot);
+      object.parent!.add(pivot);
       pivot.add(object);
       wheel.pivot = pivot;
       wheel.rest = pivot.position.clone();
@@ -208,8 +220,8 @@ export function createCar(
   }
   const front = near.wheels.find((wheel) => wheel.code === "FL");
   const rear = near.wheels.find((wheel) => wheel.code === "RL");
-  const wheelbase = front.z - rear.z;
-  const radius = front.y;
+  const wheelbase = front!.z - rear!.z;
+  const radius = front!.y;
   const orientation = new T.Matrix4(),
     body = new T.Matrix4(),
     tilt = new T.Euler(0, 0, 0, "XZY");
@@ -241,7 +253,7 @@ export function createCar(
     root.quaternion.setFromRotationMatrix(orientation);
     steer = T.MathUtils.clamp(steer, -maxSteer, maxSteer);
     steering = steeringRotation(steer);
-    if (handwheel) handwheel.quaternion.setFromAxisAngle(axis, steering);
+    if (handwheel) handwheel.quaternion.setFromAxisAngle(axis!, steering);
     const curve = Math.tan(steer) / wheelbase;
     const roll = (travel - last) / radius;
     last = travel;
@@ -263,7 +275,7 @@ export function createCar(
     // Keep the pivots in phase across both distance levels.
     if (far)
       for (const wheel of far.wheels)
-        wheel.pivot.rotation.copy(wheel.near.pivot.rotation);
+        wheel.pivot.rotation.copy(wheel.near!.pivot.rotation);
     // The body leans on its springs while the tyres stay on the road.
     for (const wheel of far ? [...near.wheels, ...far.wheels] : near.wheels)
       wheel.pivot.position
@@ -272,10 +284,8 @@ export function createCar(
           wheel.z * pitch -
             wheel.x * bank -
             heave +
-            (stands?.drop?.[
-              ((wheel.code[0] === "F" ? 0 : 2) as number) +
-                ((wheel.x > 0) as any)
-            ] ?? 0),
+            (stands?.drop?.[(wheel.code[0] === "F" ? 0 : 2) + +(wheel.x > 0)] ??
+              0),
         )
         .add(wheel.rest)
         .addScaledVector(

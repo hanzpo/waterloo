@@ -28,7 +28,7 @@ export interface Hospital {
   point: (s: number, r?: number) => [number, number];
   location: (u: number, v: number) => [number, number];
   rise: (s: number) => number;
-  direction?: any;
+  direction?: number;
 }
 
 export const hospital: Hospital = {

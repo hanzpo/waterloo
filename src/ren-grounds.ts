@@ -7,7 +7,7 @@ import { axlePlane } from "./parking-grade.ts";
 const paths = new Set([
   -424.68, -424.36, -422.11, -416.73, -414.69, -395.33, -378.57, -376.97, -347.67, -342.86, -342.26, -335.35, -322.62, -320.3, -317.4, -316.67, -313.55, -311.12, -306.29,
 ]);
-export function renisonPath(p: any[], i: number) {
+export function renisonPath(p: number[][], i: number) {
   const x = p[0][0];
   if ((x as number) < -425 || (x as number) > -306) return false;
   if (x === -354.48) return i <= 3;

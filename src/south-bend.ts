@@ -7,16 +7,8 @@ import { southGrade } from "./south-grade.ts";
 import { ringLamp } from "./north-fixtures.ts";
 import { bendStations } from "./south-bend-stations.ts";
 
-export function bendPath(
-  type: string,
-  p:
-    | number[][]
-    | string
-    | (number[] | undefined)[]
-    | (string | number[] | undefined)[],
-  i: number,
-) {
-  const [x, z] = p[0] as any;
+export function bendPath(type: string, p: number[][], i: number) {
+  const [x, z] = p[0]!;
   if (x === 11.18 && z === 522.76)
     return type === "unclassified" ? i <= 21 : type === "cycleway";
   if (x === 173.34 && z === 357.48) return i >= 23 && i <= 43;

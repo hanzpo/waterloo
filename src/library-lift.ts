@@ -1,8 +1,9 @@
+import type { Peer } from "./multiplayer.ts";
+import type { CanvasTexture, Group, MeshBasicMaterial } from "three";
+import type { Tone } from "./lift-trip.ts";
 import { clamp } from "./scalar.ts";
-import type { Car } from "./types.ts";
 import type { Player } from "./motion.ts";
 import type { World } from "./world.ts";
-import type { Group } from "three";
 import { Build, textures as t, PI } from "./build.ts";
 import {
   levels,
@@ -68,7 +69,8 @@ function car() {
   mesh.traverse((o) => {
     o.castShadow = false;
   });
-  const map = (sign.material as any).map;
+  const map = (sign.material as MeshBasicMaterial)
+    .map as CanvasTexture<HTMLCanvasElement>;
   let number: number;
   function move(y: number, z: number, gap: number, n: number) {
     mesh.position.set(liftX, y, z);
@@ -77,7 +79,7 @@ function car() {
     slides[1].position.z = 0.326 + 0.655 * gap;
     if (n === number) return;
     number = n;
-    const g = map.image.getContext("2d");
+    const g = map.image.getContext("2d")!;
     g.fillStyle = "#131621";
     g.fillRect(0, 0, 128, 48);
     g.fillStyle = "#ffb345";
@@ -90,7 +92,7 @@ function car() {
 }
 export function libraryLift(world: World) {
   const cabin = car(),
-    doors: ((d: any) => void)[][] = [];
+    doors: ((d: number) => void)[][] = [];
   world.group.add(cabin.mesh);
   let tripState:
     | {
@@ -102,7 +104,7 @@ export function libraryLift(world: World) {
         path: {
           duration: number;
           stop: number;
-          at: (time: any) => {
+          at: (time: number) => {
             u: number;
             v: number;
             y: number;
@@ -113,12 +115,21 @@ export function libraryLift(world: World) {
             inside: number;
           };
         };
-        tone: any;
-        camera?: any;
+        tone?: Tone;
+        camera?: {
+          u: number;
+          v: number;
+          y: number;
+          origin: number;
+          destination: number;
+          door: number;
+          heading: number;
+          inside: number;
+        };
       }
     | undefined;
   function landing(b: Build, n: number, height: number) {
-    const faces: ((d: any) => void)[] = [];
+    const faces: ((d: number) => void)[] = [];
     doors[n] = faces;
     b.walls.rect(55.003, 190.835, 2.69, 5.864);
     b.box(54.006, height / 2, 190.837, 0.178, height, 5.962, 0x77726c);
@@ -182,9 +193,13 @@ export function libraryLift(world: World) {
   function call(
     p: Player,
     open: (a: string) => void,
-    button?: (label: string, fn: any, gold?: boolean) => void,
+    button?: (
+      label: string,
+      fn: (() => void) | undefined,
+      gold?: boolean,
+    ) => void,
     close?: () => void,
-    tone?: (f: number, d: number, g?: number, wave?: string) => void,
+    tone?: Tone,
   ) {
     const from = closestFloor(p.y);
     const slot = p.z < 190.835 ? 0 : 1;
@@ -224,7 +239,7 @@ export function libraryLift(world: World) {
     s!.time += dt;
     const { path, z, slot, from, to } = s!;
     const a = path.at(s!.time);
-    if (before < path.stop && s!.time >= path.stop) s!.tone(867, 0.246);
+    if (before < path.stop && s!.time >= path.stop) s!.tone!(867, 0.246);
     doors[from][slot](a.origin);
     doors[to][slot](a.destination);
     cabin.move(a.y, z, a.door, closestFloor(a.y));
@@ -259,9 +274,9 @@ export function libraryLift(world: World) {
   const shafts = liftSlots.map((z, slot) =>
     followRiders(
       heights,
-      (p: Car): [number, number] => [p.x - liftX, p.z - z],
+      (p): [number, number] => [p.x - liftX, p.z - z],
       (i, amount) => doors[publicFloors[i]]?.[slot]?.(amount),
-      (y: number, amount) => {
+      (y, amount) => {
         if (y === null) cabin.mesh.visible = false;
         else cabin.move(y, z, amount, closestFloor(y));
       },
@@ -273,7 +288,7 @@ export function libraryLift(world: World) {
     cancel,
     at,
     advance,
-    watch(peers: any, dt: number) {
+    watch(peers: Peer[], dt: number) {
       for (const shaft of shafts) shaft(peers, dt);
     },
     get moving() {

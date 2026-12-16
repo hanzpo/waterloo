@@ -15,49 +15,23 @@ import {
 import { walks, driveway } from "./king-noecker-walks.ts";
 import { marshall, sophia, homes } from "./king-noecker-houses.ts";
 
-const sites = {
-  3368265381: [172, marshall] as [
-    number,
-    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
-  ],
-  2051476635: [170, marshall] as [
-    number,
-    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
-  ],
+type Lot = [
+  number: number,
+  build: (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
+];
+const sites: Record<string, Lot> = {
+  3368265381: [172, marshall],
+  2051476635: [170, marshall],
   4087328039: [168, eastMarq] as [number, (m: FrontageMesh) => void],
   3654779447: [167, westMarq] as [number, (m: FrontageMesh) => void],
-  2883724159: [158, kTwo] as [
-    number,
-    (m: FrontageMesh, detail: FrontageMesh) => void,
-  ],
-  3478179381: [155, vogue] as [
-    number,
-    (m: FrontageMesh, detail: FrontageMesh) => void,
-  ],
-  1532146743: [156, sophia] as [
-    number,
-    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
-  ],
-  2638824231: [154, sophia] as [
-    number,
-    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
-  ],
-  686072487: [150, homes] as [
-    number,
-    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
-  ],
-  2444195473: [146, homes] as [
-    number,
-    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
-  ],
-  15268649: [140, homes] as [
-    number,
-    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
-  ],
-  3940069821: [128, one28] as [
-    number,
-    (m: FrontageMesh, detail: FrontageMesh) => void,
-  ],
+  2883724159: [158, kTwo],
+  3478179381: [155, vogue],
+  1532146743: [156, sophia],
+  2638824231: [154, sophia],
+  686072487: [150, homes],
+  2444195473: [146, homes],
+  15268649: [140, homes],
+  3940069821: [128, one28],
 };
 
 // prettier-ignore
@@ -107,7 +81,7 @@ export function kingNoecker(
   const mesh = batch(),
     trim = batch();
   const b = data.b.filter((row) => {
-    const lot = (sites as any)[wayID(row)];
+    const lot = sites[wayID(row)];
     if (!lot) return true;
     const [number, build] = lot;
     const first = edges.length;

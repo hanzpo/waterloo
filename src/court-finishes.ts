@@ -1,3 +1,4 @@
+import type { MeshStandardMaterial } from "three";
 import type { SceneMesh } from "./types.ts";
 // The shallow grooves on the blockwork continue around the corner of the
 // high walk. Keep them in building space, independent of mesh pack order.
@@ -38,7 +39,7 @@ const mosaic = `
 export function finishCourt(
   o: SceneMesh,
   name: string,
-  finish: (m: any, detail: string) => void,
+  finish: (m: MeshStandardMaterial, detail: string) => void,
 ) {
   if (name === "Cabinet diffuser") {
     o.material.emissive.set(0xffcf66);

@@ -79,7 +79,7 @@ function model(veneered = false) {
   return { face, bar, polygon, finish };
 }
 
-function timber(far: any) {
+function timber(far: boolean) {
   const { face, polygon, finish } = model(true);
   const wood = 0xb77050,
     edge = 0xa86948;
@@ -192,7 +192,7 @@ function timber(far: any) {
   return finish();
 }
 
-function trestle(far: any) {
+function trestle(far: boolean) {
   const { face, bar, finish } = model();
   const charcoal = 0x37332f;
   // The leg frames continue through the perforated modesty panels into
@@ -301,7 +301,7 @@ function trestle(far: any) {
   return finish();
 }
 
-function groupTable(far: any) {
+function groupTable(far: boolean) {
   const { face, bar, finish } = model();
   for (const x of [-0.746, 0.746]) {
     bar(x - 0.036, x + 0.036, 0.031, 0.712, -0.047, 0.047, 0x2b2826, false);
@@ -325,7 +325,7 @@ function groupTable(far: any) {
   return finish();
 }
 
-function readingChair(far: any) {
+function readingChair(far: boolean) {
   const { face, finish } = model();
   const shell = 0xffffff;
   // The seat and back are bent in different axes. At the top edge the
@@ -427,7 +427,7 @@ function readingChair(far: any) {
   return finish();
 }
 
-export function pair(draw: (far: any) => BufferGeometry) {
+export function pair(draw: (far: boolean) => BufferGeometry) {
   const near = draw(false);
   near.userData.furnitureLod = draw(true);
   return near;
@@ -451,7 +451,7 @@ export function furnishWindows(b: Build, n: number) {
   const { desks, seats } = reading[n - 6];
   // Keep each side in its own small instanced furniture batch. The far
   // model can replace the opposite row without changing the nearest seat.
-  const shop = Object.create(b);
+  const shop: Build = Object.create(b);
   shop.key = (x: number, z: number) =>
     Math.abs(x - 62.16) > Math.abs(z - 189.62)
       ? x < 62.16

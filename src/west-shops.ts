@@ -1,3 +1,5 @@
+import type { Material } from "three";
+import type { repeatPanel } from "./repeat-panel.ts";
 import type { Build } from "./build.ts";
 import {
   strip,
@@ -197,17 +199,17 @@ function royal(g: CanvasRenderingContext2D) {
 }
 function topSigns(
   panel: (
-    u: any,
-    y: any,
-    v: any,
-    w: any,
-    h: any,
-    a: any,
-    dw: any,
-    dh: any,
-    draw: any,
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    a: number,
+    dw: number,
+    dh: number,
+    draw: (g: CanvasRenderingContext2D) => void,
     res?: number,
-  ) => any,
+  ) => ReturnType<typeof repeatPanel>,
 ) {
   panel(87.637, 5.788, 2.052, 5.276, 0.918, 0, 590, 103, teaAwning, 1024);
   panel(81.524, 5.828, 2.069, 5.439, 0.92, 0, 552, 94, clinic, 768);
@@ -395,11 +397,11 @@ export function westShops(b: Build) {
   westWalls(b.walls);
   const panel = shopPanels(b, strip, westRegisters, 0);
   topSigns(panel);
-  foodWindows((...args: any[][]) => {
-    const mesh = (panel as any)(...args);
+  foodWindows((...args) => {
+    const mesh = panel(...args);
     // Window paint and frost are visible in reverse from the dining room.
     // The two ATM displays are mounted to opaque cabinets.
-    if ((args[5] as any) === 0) (mesh.material as any).side = 2;
+    if (args[5] === 0) (mesh.material as Material).side = 2;
     return mesh;
   }, crane);
   panel(

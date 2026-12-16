@@ -261,7 +261,7 @@ function side(g: FrontageMesh, detail: FrontageMesh, south: boolean) {
 export function waterlooGarage(
   g: FrontageMesh,
   detail: FrontageMesh,
-  ring: any,
+  ring: number[][],
 ) {
   const f = g.face(p(0, 0), p(width, 0));
   elevation(g, detail, f);

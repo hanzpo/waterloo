@@ -59,7 +59,7 @@ export const lesterLobbies = [...entries, ...lesterRooms].map(
         [w, -d],
         [w, 0],
       ] as [number | string, number][]
-    ).map((pair) => (frame.point as any)(...(pair as any)));
+    ).map((pair) => frame.point(...(pair as [number, number])));
     return {
       frame,
       door,
@@ -79,6 +79,21 @@ export const lesterLobbies = [...entries, ...lesterRooms].map(
     };
   },
 );
+export function lesterInterior(
+  x: number,
+  z: number,
+  level: true,
+): number | undefined;
+export function lesterInterior(
+  x: number,
+  z: number,
+  level?: false,
+): string | undefined;
+export function lesterInterior(
+  x: number,
+  z: number,
+  level?: boolean,
+): number | string | undefined;
 export function lesterInterior(x: number, z: number, level = false) {
   if (x < 776 || x > 866 || z < -437 || z > 135) return;
   if (level) {
@@ -87,18 +102,18 @@ export function lesterInterior(x: number, z: number, level = false) {
       const [u, v] = p.frame.local(x, z);
       if (v < 0 || v > p.length + p.tread / 2 || Math.abs(u) > p.r) continue;
       if (!p.steps) {
-        const toe = eastGrade(...p.frame.point(u, p.length)) + 0.053;
+        const toe = eastGrade(...p.frame.point(u, p.length))! + 0.053;
         return p.y + ((toe - p.y) * v) / p.length;
       }
       // The cast treads are level across the sloping walk. Pass through
       // each tread centre, blending the first riser into the approach.
       const climbed = (p.length - v) / p.tread + 0.5;
       if (climbed >= p.steps) return p.y;
-      const toe = eastGrade(...p.frame.point(0, p.length)) + 0.055;
+      const toe = eastGrade(...p.frame.point(0, p.length))! + 0.055;
       const rise = (p.y - toe) / p.steps;
       if (climbed >= 1) return toe + climbed * rise;
       const walk = eastGrade(x, z);
-      return walk + (toe + rise - walk) * climbed;
+      return walk! + (toe + rise - walk!) * climbed;
     }
   }
   if (x < 783 || x > 839 || z < -305 || z > 103) return;
@@ -109,7 +124,7 @@ export function lesterInterior(x: number, z: number, level = false) {
     if (u < 0 || u > room.w || v < -room.d) continue;
     if (v <= 0) return level ? room.y : room.name;
     if (!level || v > room.length || Math.abs(u - room.u) > room.r) continue;
-    const toe = eastGrade(...room.frame.point(u, room.length)) + 0.053;
+    const toe = eastGrade(...room.frame.point(u, room.length))! + 0.053;
     return room.y + ((toe - room.y) * v) / room.length;
   }
 }

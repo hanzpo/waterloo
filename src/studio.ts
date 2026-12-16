@@ -1,4 +1,6 @@
 import * as T from "three";
+import type { Avatar } from "./actor-library.ts";
+import type { Human } from "./people.ts";
 
 // Borrow the player's rig and WebGL context. The world stays paused until
 // the player submits the form and the same skeleton returns to campus.
@@ -7,22 +9,22 @@ export function studio(
     renderer,
     avatar,
     pose,
-  }: { renderer: T.WebGLRenderer; avatar: any; pose: (dt: number) => void },
+  }: { renderer: T.WebGLRenderer; avatar: Avatar; pose: Human },
   stage: Element,
 ) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(31, 1, 0.035, 14);
-  const root = (pose as any).root,
-    home = root.parent;
+  const root = pose.root,
+    home = root.parent!;
   // The same relaxed stance leaves room to see the waist and sleeves on
   // every build. The pose sampler restores the rig before each new frame.
   const arms = ["upperarm_L", "upperarm_R"].map((name) =>
-    (pose as any).avatar.getObjectByName(name),
+    pose.avatar.getObjectByName(name)!,
   );
   const axis = new T.Vector3(),
     parent = new T.Quaternion(),
     turn = new T.Quaternion();
-  (pose as any).avatar.visible = true;
+  pose.avatar.visible = true;
   const sky = new T.HemisphereLight(0xf1f6ff, 0xe3cbbd, 1.1);
   const key = new T.DirectionalLight(0xfff0e3, 1.75);
   const rim = new T.DirectionalLight(0xe6f5ff, 2.15);
@@ -45,7 +47,7 @@ export function studio(
   scene.background = background;
   let target = 1,
     shown = false,
-    warming: any = null,
+    warming: Promise<boolean> | null = null,
     angle = 0.13,
     dist: number | undefined,
     height: number | undefined;
@@ -59,7 +61,7 @@ export function studio(
     root.position.set(0, 0, 0);
     root.rotation.y = 0;
     for (const [i, arm] of arms.entries()) {
-      arm.parent.getWorldQuaternion(parent).invert();
+      arm.parent!.getWorldQuaternion(parent).invert();
       axis.set(0, 0, 1).applyQuaternion(parent);
       arm.quaternion.premultiply(
         turn.setFromAxisAngle(axis, i ? -0.116 : 0.116),
@@ -74,10 +76,10 @@ export function studio(
     // Link the body's shaders in the background before it first appears,
     // so the page does not freeze while the loading screen fades.
     if (ready && !warming) {
-      (pose as any).avatar.visible = true;
+      pose.avatar.visible = true;
       warming = renderer.compileAsync(scene, camera).then(() => (shown = true));
     }
-    (pose as any).avatar.visible = ready && shown;
+    pose.avatar.visible = ready && shown;
     const aspect = rect.width / rect.height;
     const [d, h, w] = views[target];
     const distance = Math.max(d, w / aspect);
@@ -111,7 +113,7 @@ export function studio(
     },
     dispose() {
       home.add(root);
-      (pose as any).avatar.visible = true;
+      pose.avatar.visible = true;
       pose(0);
       background.dispose();
     },

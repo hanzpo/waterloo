@@ -1,3 +1,4 @@
+import type { Reader } from "./types.ts";
 import type { Player, Walls } from "./motion.ts";
 import type { Build } from "./build.ts";
 import {
@@ -145,7 +146,7 @@ export interface Gate {
   v: number;
   middle: number;
   span: number;
-  reader: any;
+  reader: Reader;
 }
 
 export function turnstiles(b: Build, walls: Walls) {
@@ -323,14 +324,14 @@ export function turnstiles(b: Build, walls: Walls) {
     moving = true;
     pose(gate);
   }
-  const byReader = (reader: any) => gates.find((g) => g.reader === reader);
-  function accept(reader: any) {
+  const byReader = (reader: Reader) => gates.find((g) => g.reader === reader);
+  function accept(reader: Reader) {
     const gate = byReader(reader);
     if (!gate) return false;
     release(gate, -1, 3.5);
     return true;
   }
-  function step(p: any, dt: number) {
+  function step(p: Player, dt: number) {
     const [u, v] = pacFrame.local(p.x, p.z);
     const distance = u - laneU;
     const nearby =
@@ -360,8 +361,8 @@ export function turnstiles(b: Build, walls: Walls) {
     const r = gateReader(p);
     if (r && !byReader(r)!.turn) return r;
   }
-  function tap(p: Player, r: number) {
-    return (reader(p) as any) === r && beginReach(p, r);
+  function tap(p: Player, r: Reader) {
+    return reader(p) === r && beginReach(p, r);
   }
   return { group, step, reader, tap, accept };
 }

@@ -1,3 +1,4 @@
+import type { Action } from "./types.ts";
 import type { Build } from "./build.ts";
 import * as T from "three";
 import { PI } from "./build.ts";
@@ -110,7 +111,7 @@ export function libraryChair(
 }
 // Long banks are separate tables with a shared, continuous passage
 // down the centre. The short tables face the perimeter shelves.
-function groupTables(b: Build, actions: any) {
+function groupTables(b: Build, actions: Action[]) {
   function bank(
     x: number,
     z: number,
@@ -185,7 +186,7 @@ function groupTables(b: Build, actions: any) {
 }
 
 function studySigns(b: Build) {
-  const plates: any[] = [];
+  const plates: T.MeshStandardMaterial[] = [];
   for (const [x, z, a, group] of [
     [201.859, -91.171, PI / 2, 1],
     [208.905, -91.461, PI, 1],
@@ -256,7 +257,7 @@ function screenGeometry() {
   return g;
 }
 
-function lounge(b: Build, actions: any) {
+function lounge(b: Build, actions: Action[]) {
   const soft = screenGeometry();
   for (const [z, colour, a] of [
     [-102.766, 0x98af62, 0.087],
@@ -349,7 +350,7 @@ function lounge(b: Build, actions: any) {
     actions.push({ building: "DC", name: "Study at DC", x, y: basement, z });
   }
 }
-export function studyAreas(b: Build, actions: any) {
+export function studyAreas(b: Build, actions: Action[]) {
   groupTables(b, actions);
   studySigns(b);
   lounge(b, actions);

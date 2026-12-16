@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import type { World } from "./world.ts";
 import { Build, textures as t, PI } from "./build.ts";
 import { floorWalls } from "./plan.ts";
@@ -51,9 +52,9 @@ export function hallmanGroup(
   const walls = world.walls;
   b.walls = {
     ...floorWalls(walls, frame),
-    between: (lo: any, hi: any) =>
-      floorWalls(walls.between(lo, hi), frame) as any,
-  } as any;
+    between: (lo: number, hi: number) =>
+      floorWalls(walls.between(lo, hi), frame),
+  } as Walls;
   draw(b);
   const group = b.finish();
   const [x, z] = frame.point(center[0], center[2]);

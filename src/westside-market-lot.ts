@@ -1,4 +1,4 @@
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { MarketKit } from "./westside-market.ts";
 import type { GroundSheet, Point } from "./types.ts";
 // The accessible strip turns west at the vacant pad between the two buildings.
 const walk = [
@@ -85,7 +85,7 @@ const apron = [
 ];
 
 const paint = 0xe2c677;
-function stalls(g: any) {
+function stalls(g: MarketKit) {
   const { deck } = g;
   const level = 0.029;
   for (let i = 0; i <= 31; i++) {
@@ -129,7 +129,7 @@ function stalls(g: any) {
     );
   }
 }
-function beds(g: FrontageMesh) {
+function beds(g: MarketKit) {
   const rim = 0xc5c2b5;
   for (const [x, z, h] of [
     [4.04, 62.2, 1.23],
@@ -178,7 +178,7 @@ function beds(g: FrontageMesh) {
   }
 }
 export function marketLot(
-  g: any,
+  g: MarketKit,
   point: (u: number, v: number) => Point,
   road: GroundSheet,
   path: GroundSheet,

@@ -38,31 +38,34 @@ export function planDistance(
 export const detailRadii = { show: 36, hide: 41, load: 48, unload: 61 };
 
 export const desktopRadii = { show: 80, hide: 86, load: 98, unload: 120 };
-export interface Kit {
-  entry: {
-    code: string;
-    group: Group;
-    caster: Group;
-    distance: (value0: any) => number;
-  };
+export interface CacheEntry {
+  code: string;
+  group?: Group;
+  caster?: Group;
+  distance: (p: { x: number; z: number }) => number;
+  model?: Group | null;
+}
+
+export interface Kit<E extends CacheEntry> {
+  entry: E;
   d: number;
   retry: number;
   ready: boolean;
   loading: boolean;
 }
 
-export interface Options {
-  load: (value0: any) => Promise<any>;
-  release: (model: any) => void;
-  attach: (entry: any, model: any) => void;
-  clock?: () => any;
-  warn?: (a: string, e: any) => void;
+export interface Options<E extends CacheEntry> {
+  load: (entry: E) => Promise<Group>;
+  release: (model: Group) => void;
+  attach: (entry: E, model: Group) => void;
+  clock?: () => number;
+  warn?: (message: string, error: unknown) => void;
   parallel?: number;
   radii?: typeof detailRadii;
 }
 
-export function buildingCache(
-  entries: any[],
+export function buildingCache<E extends CacheEntry>(
+  entries: E[],
   {
     load,
     release,
@@ -71,16 +74,11 @@ export function buildingCache(
     warn = console.warn,
     parallel = 2,
     radii = detailRadii,
-  }: Options,
+  }: Options<E>,
 ) {
   let limit = 0,
     preview: {
-      entry: {
-        code: string;
-        group: Group;
-        caster: Group;
-        distance: (value0: any) => number;
-      };
+      entry: E;
       d: number;
       retry: number;
       ready: boolean;
@@ -94,18 +92,13 @@ export function buildingCache(
     ready: !!entry.model,
     loading: false,
   }));
-  const wanted = (t: Kit) => t.d <= radii.load || preview === t;
+  const wanted = (t: Kit<E>) => t.d <= radii.load || preview === t;
   function pump() {
     const now = clock();
     while (limit < parallel) {
       let score = Infinity,
         job!: {
-          entry: {
-            code: string;
-            group: Group;
-            caster: Group;
-            distance: (value0: any) => number;
-          };
+          entry: E;
           d: number;
           retry: number;
           ready: boolean;
@@ -130,13 +123,13 @@ export function buildingCache(
       });
     }
   }
-  async function run(t: Kit) {
-    let mesh: any;
+  async function run(t: Kit<E>) {
+    let mesh: Group | undefined;
     try {
       mesh = await load(t.entry);
       if (wanted(t)) {
         attach(t.entry, mesh);
-        (t.entry as any).model = mesh;
+        t.entry.model = mesh;
         t.ready = true;
       } else release(mesh);
     } catch (e) {
@@ -148,19 +141,19 @@ export function buildingCache(
       t.loading = false;
     }
   }
-  function step(p: { x: number; z: number; yaw: number }) {
+  function step(p: { x: number; z: number }) {
     preview = null;
     for (const t of tasks) {
       t.d = t.entry.distance(p);
       if (t.ready && t.d > radii.unload) {
-        release(t.entry.model);
+        release(t.entry.model!);
         t.ready = false;
         t.entry.model = null;
       }
     }
     pump();
   }
-  function previewPlace(p: any) {
+  function previewPlace(p: { id?: string; x: number; z: number }) {
     let distance = 18;
     preview = null;
     for (const t of tasks) {
@@ -172,7 +165,7 @@ export function buildingCache(
     }
     for (const t of tasks) {
       if (t.ready && t.d > radii.unload && t !== preview) {
-        release(t.entry.model);
+        release(t.entry.model!);
         t.entry.model = null;
         t.ready = false;
       }

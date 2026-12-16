@@ -1,3 +1,4 @@
+import type { Action } from "./types.ts";
 import type { Build } from "./build.ts";
 import { seminarRoom } from "./davis-seminar.ts";
 import { studyBooths } from "./davis-booths.ts";
@@ -411,7 +412,7 @@ function readers(b: Build) {
   for (let z of [-99.325, -95.74]) desk(216.511, z, 0, 3);
 }
 
-export function readingRoom(b: Build, actions: any) {
+export function readingRoom(b: Build, actions: Action[]) {
   entry(b);
   const w = b.walls;
   for (const [l, r, n, s] of [

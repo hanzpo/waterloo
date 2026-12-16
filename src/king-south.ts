@@ -1,3 +1,4 @@
+import type { LotRow } from "./king-lots.ts";
 import type { CityTile, Detail, Edge } from "./types.ts";
 import type { Object3D } from "three";
 import type { FrontageMesh } from "./king-student-mesh.ts";
@@ -99,7 +100,7 @@ const images = {
   flag: [16, 19, 4, 2],
 };
 
-const sites: Record<string, number[][]> = {
+const sites: Record<string, LotRow<number>[]> = {
   "3_4": [[1316.1, 1956.9, 188]],
   "3_5": [
     [1260.3, 1980.8, 187],

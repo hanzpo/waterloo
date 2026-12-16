@@ -26,7 +26,7 @@ const units: [string, number, number, number, number, number, number?][] = [
   ["FV",68.34,71.4,1.137,71.367,-4.938],
   ["FW",73.49,77.94,1.241,77.968,-6.924],
 ];
-export const marketRegisters: Record<string, (string | number)[]> = {};
+export const marketRegisters: Record<string, number[]> = {};
 export const mollyRegisters = { MI: [3.102, -9.78, 0, pub] };
 const fronts = new Map<
   string | number,

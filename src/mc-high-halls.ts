@@ -1,7 +1,11 @@
+import type { OfficeFront, Opening } from "./mc-office-fronts.ts";
+import type { DoorHead } from "./mc-four-floor.ts";
+import type { World } from "./world.ts";
 // Floors 05 and 06 have two banks of offices each side of a much
 // shorter cross hall. Keep each surveyed face separate, so alcoves,
 // closed office doors and wall ends agree with the collision lines.
 
+import type { Walls } from "./motion.ts";
 import { Vector3 } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
@@ -20,9 +24,9 @@ export const left = -PI / 2,
   right = PI / 2;
 
 export function highHall(
-  world: any,
+  world: World,
   level: number,
-  heads: any,
+  heads: DoorHead[],
   slab: number[][],
   holes: [
     [number, number],
@@ -41,19 +45,14 @@ export function highHall(
   b.walls = floorWalls(
     world.walls.between(level - 0.396, level + 1.816),
     mcGrid,
-  ) as any;
+  ) as Walls;
   const tile = corridorTile().clone();
   tile.color.setRGB(1.293, 1.458, 1.658);
   tile.roughness = 0.239;
   b.floor(slab, 0, tile, holes);
   b.floor(slab, H, officeCeiling(), ceilingHoles, true);
   classroomLintels(b, heads, level, H, paint);
-  const faces: (
-    | number
-    | [number, string | null, number, (string | undefined)?][]
-    | (string | number | null)[][]
-    | null
-  )[][] = [];
+  const faces: OfficeFront[] = [];
   function block(l: number, r: number, n: number, s: number, c = paint) {
     const x = (l + r) * 0.5,
       z = (n + s) * 0.5,
@@ -72,12 +71,7 @@ export function highHall(
     a: number,
     lo: number,
     hi: number,
-    openings:
-      | [number, string, number][]
-      | [number, string, number, (string | undefined)?][]
-      | (string | number)[][]
-      | [number, string | null, number, (string | undefined)?][]
-      | (string | number | null)[][] = [],
+    openings: Opening[] = [],
   ) {
     faces.push([u, v, a, lo, hi, openings]);
     if (u == null) b.walls.add([lo, v!], [hi, v!], 0.009);
@@ -88,22 +82,19 @@ export function highHall(
     n: number,
     s: number,
     a: number,
-    openings?: [number, string, number, string?][] | [number, string, number][],
+    openings?: Opening[],
   ) => strip(x, null, a, n, s, openings);
   const zFace = (
     z: number,
     l: number,
     r: number,
     a: number,
-    openings?:
-      | [number, string | null, number, string?][]
-      | (string | number)[][]
-      | (string | number | null)[][],
+    openings?: Opening[],
   ) => strip(null, z, a, l, r, openings);
 
   // Public rooms have real wall returns on both sides of the sill.
   function partition(
-    axis: string,
+    axis: "x" | "z",
     pos: number,
     start: number,
     end: number,
@@ -115,15 +106,8 @@ export function highHall(
         ? block(pos - thick / 2, pos + thick / 2, l, r)
         : block(l, r, pos - thick / 2, pos + thick / 2);
     for (const d of heads
-      .filter(
-        (d: number[]) =>
-          (d as any)[axis] === pos &&
-          (d as any)[side] > start &&
-          (d as any)[side] < end,
-      )
-      .sort(
-        (a: number[], b: number[]) => (a as any)[side] - (b as any)[side],
-      )) {
+      .filter((d) => d[axis] === pos && d[side] > start && d[side] < end)
+      .sort((a, b) => a[side] - b[side])) {
       span(start, d[side] - d.width / 2);
       start = d[side] + d.width / 2;
     }

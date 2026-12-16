@@ -7,15 +7,14 @@ import { tileSize } from "./city-plan.ts";
 // endpoints. Filter a copy so the map still has its original footprints.
 // The anchor of a row to remove, with a test where two rows share one.
 export type Removal = [x: number, z: number, test?: (row: number[]) => boolean];
+export type Removals = Partial<
+  Record<"buildings" | "roads" | "areas", Removal[]>
+>;
 
 export function trimTile(
   key: string,
   data: CityTile,
-  {
-    buildings,
-    roads,
-    areas,
-  }: Partial<Record<"buildings" | "roads" | "areas", Removal[]>>,
+  { buildings, roads, areas }: Removals,
 ): CityTile {
   const [ox, oz] = key.split("_").map((n) => +n * tileSize * 10);
   function keep(rows: number[][], removals?: Removal[]) {

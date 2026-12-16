@@ -1,3 +1,4 @@
+import type { LotRow } from "./king-lots.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import type { Object3D } from "three";
@@ -35,19 +36,14 @@ const images = {
   white: [31,0,1,1],
 };
 
-const sites: Record<
-  string,
-  (
-    | number
-    | ((
-        g: FrontageMesh,
-        t: FrontageMesh,
-        leaves: any,
-        road: GroundSheet,
-        path: GroundSheet,
-      ) => void)
-  )[][]
-> = {
+type Draw = (
+  main: FrontageMesh,
+  close: FrontageMesh,
+  leaves: FrontageMesh,
+  road: GroundSheet,
+  path: GroundSheet,
+) => void;
+const sites: Record<string, LotRow<Draw>[]> = {
   "-1_2": [
     [-243.4, 892, westcourt],
     [-287.6, 992.3, outbuilding],
@@ -257,24 +253,11 @@ export function universityKeatsFronts(
   const main = mesh(facadeMaterial),
     close = mesh(facadeMaterial),
     leaves = mesh(shrubMaterial);
-  const result = kingLots(
-    key,
-    data,
-    sites,
-    (
-      draw: (
-        main: FrontageMesh,
-        close: FrontageMesh,
-        leaves: FrontageMesh,
-        road: any,
-        path: any,
-      ) => void,
-    ) => {
-      const first = edges.length;
-      draw(main, close, leaves, road, path);
-      main.boundLot(first);
-    },
-  );
+  const result = kingLots(key, data, sites, (draw) => {
+    const first = edges.length;
+    draw(main, close, leaves, road, path);
+    main.boundLot(first);
+  });
   main.finish("Westcourt Place at Keats Way");
   const trim = close.finish("Westcourt sills and rails");
   const plants = leaves.finish("Westcourt foundation planting");

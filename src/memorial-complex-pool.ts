@@ -1,4 +1,4 @@
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { MemorialKit } from "./memorial-complex.ts";
 const cap = 0x454d54;
 const wing = 57.84;
 const high = (u: number) => 14.33 - 0.00734 * (u - 21.7) ** 2;
@@ -7,7 +7,7 @@ const summit = (u: number) =>
   18.73 - 0.071 * (54 - u) - 0.00555 * (54 - u) ** 2;
 
 function arch(
-  g: FrontageMesh,
+  g: MemorialKit,
   l: number,
   r: number,
   t: number,
@@ -53,7 +53,7 @@ function arch(
   }
 }
 
-function north(g: any) {
+function north(g: MemorialKit) {
   const { side, run, wall, deck } = g;
   side([31.9, 0], [6.7, 0], 8.28, "base", -1.48, 4);
   wall([31.9, 0], [6.7, 0], 8.28, low(0), cap);
@@ -83,7 +83,7 @@ function north(g: any) {
   wall([55.45, 36], [wing, 36], 7.45, high(36), "skin");
 }
 
-function towers(g: any) {
+function towers(g: MemorialKit) {
   const { side, run, wall, deck, stop } = g;
   side([6.7, 2.6], [-2.87, 2.6], 5.27);
   side([-2.87, 2.6], [-2.87, 10.4], 5.27, "stone");
@@ -128,7 +128,7 @@ function towers(g: any) {
   wall([wing, 31.8], a, 7.45, 8.21, "stone");
 }
 
-function bridgeLobby(g: any) {
+function bridgeLobby(g: MemorialKit) {
   const { stop, wall, deck } = g;
   wall([6.7, 36], [1.11, 36], 5.27, 10.24, "skin");
   wall([1.11, 36], [1.11, 39.78], 5.27, 10.24, "stone");
@@ -151,7 +151,7 @@ function bridgeLobby(g: any) {
   deck(0.64, 49.2, 1.11, 51.24, 4.63, "metal");
 }
 
-function crown(g: any) {
+function crown(g: MemorialKit) {
   const { wall, run } = g;
   run([55.45, 36], [8.3, 36], high(36), summit(36), "skin", 6);
   arch(g, 8.3, 55.45, 36, 54, 8, summit, 10.24, 15.1);
@@ -163,7 +163,7 @@ function crown(g: any) {
   wall([55.45, 39.06], [55.45, 36], 10.72, 15.1, "skin");
 }
 
-export function swimplex(g: FrontageMesh) {
+export function swimplex(g: MemorialKit) {
   north(g);
   towers(g);
   bridgeLobby(g);

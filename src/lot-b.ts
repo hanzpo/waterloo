@@ -144,7 +144,7 @@ export function paintLotB(
       0.051,
     );
   const support = (x: number, z: number) =>
-    b.raised(eastGrade(x, z) - engineeringDatum);
+    b.raised(eastGrade(x, z)! - engineeringDatum);
   // Keep the flared corners of the zebra crossing and the east refuge.
   b.floor(
     [

@@ -58,13 +58,8 @@ function slim(b: Build, a: number[], c: number[], w: number, color: number) {
 export function overhead(b: Build, lines: ReturnType<typeof railLine>[]) {
   const zinc = 0x656961,
     strap = 0x3e403f;
-  const masts: { r: number; p: any }[][] = [];
-  function add(
-    x: number,
-    z: number,
-    h: number | string | boolean,
-    platform?: string,
-  ) {
+  const masts: { r: number; p: number[] }[][] = [];
+  function add(x: number, z: number, h: number, platform?: string) {
     // Measured poles are in the centre strip. Reconcile the small
     // eastward displacement of the map's southern bend with this strip.
     const centre =
@@ -122,14 +117,7 @@ export function overhead(b: Build, lines: ReturnType<typeof railLine>[]) {
     const q = west.sample(distanceAt(west, p.z));
     add((p.x + q.x) / 2, p.z, 7.31);
   }
-  for (const p of posts)
-    (add as any)(
-      ...(p as [
-        string | number | boolean,
-        string | number | boolean,
-        string | number | boolean,
-      ] as any),
-    );
+  for (const p of posts) add(...(p as [number, number, number]));
   masts.sort((a, c) => a[0].p[2] - c[0].p[2]);
 
   for (const side of [0, 1]) {

@@ -8,7 +8,7 @@ export function hageyBank(
   bank: ReturnType<typeof surveySurface>,
   west: boolean,
 ) {
-  const paths: ((x: any, z: any) => any)[] = [];
+  const paths: ((x: number, z: number) => number | undefined)[] = [];
   const cuts: number[][][] = [];
   for (const [x0, z0, s, c, w, margin, levels] of hageyStations) {
     if (x0 < 77.64 !== west) continue;

@@ -1,3 +1,4 @@
+import type { KingWestStop } from "./king-west-seats.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { Group } from "three";
 import type { Detail, Edge } from "./types.ts";
@@ -34,7 +35,7 @@ function furniture(
     skin: string,
     trim?: string,
   ) => void,
-  { bench, bin }: { bench: any; bin: any },
+  { bench, bin }: KingWestStop,
 ) {
   if (bin) {
     const [x, d] = bin;
@@ -103,7 +104,7 @@ function canopy(
     skin: string,
     trim?: string,
   ) => void,
-  stop: any,
+  stop: KingWestStop,
   bottom: number,
   post: number,
   front: number,
@@ -199,7 +200,7 @@ function canopy(
   }
 }
 
-function shelter(mesh: FrontageMesh, panes: FrontageMesh, stop: any) {
+function shelter(mesh: FrontageMesh, panes: FrontageMesh, stop: KingWestStop) {
   const { point, width, depth, height, rise, bays } = stop;
   const f = mesh.face(point(0, 0), point(1, 0));
   const box = (

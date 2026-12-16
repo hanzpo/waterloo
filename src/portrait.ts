@@ -1,3 +1,4 @@
+import type { BufferGeometry } from "three";
 import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 import {
@@ -25,22 +26,24 @@ const bases = [
 ];
 // Bake the few active MakeHuman targets once on a profile change, before
 // skinning. No per-frame morph texture or uniform limits on mobile GPUs.
-function sculpt(part: any, settings: any) {
+function sculpt(part: SceneMesh, settings: Record<string, number>) {
   const source = part.geometry,
     { position, uv } = source.attributes;
   const dest = new T.BufferGeometry(),
     points = new Float32Array(position.count * 3);
   const { sex, face } = settings;
-  const offsets: { target: any; weight: number }[] = [];
+  const offsets: {
+    target: T.BufferGeometry["attributes"][string];
+    weight: number;
+  }[] = [];
   function add(key: string, weight: number) {
     const target =
-      source.morphAttributes.position[part.morphTargetDictionary[key]];
+      source.morphAttributes.position![part.morphTargetDictionary![key]];
     if (weight && target) offsets.push({ target, weight });
   }
   bases[face].forEach((weight, i) => add("head" + (sex * 3 + i), weight));
   for (const name of ["shape", "jaw", "nose", "eyes", "lips"])
-    if (settings[name as keyof typeof settings])
-      add(name + settings[name as keyof typeof settings], 1);
+    if (settings[name]) add(name + settings[name], 1);
   for (let i = 0; i < position.count; i++) {
     for (let k = 0; k < 3; k++) {
       let v = position.getComponent(i, k);
@@ -49,9 +52,9 @@ function sculpt(part: any, settings: any) {
       points[i * 3 + k] = v;
     }
   }
-  dest.setIndex(source.index.clone());
+  dest.setIndex(source.index!.clone());
   dest.setAttribute("position", new T.BufferAttribute(points, 3));
-  dest.setAttribute("uv", deepCloneAttribute(uv));
+  dest.setAttribute("uv", deepCloneAttribute(uv as T.BufferAttribute));
   dest.computeVertexNormals();
   return dest;
 }
@@ -87,29 +90,35 @@ function attach(g: T.BufferGeometry, bones: ArrayLike<number>, part?: number) {
 }
 
 function details(
-  get: (name: string) => any,
-  t: any,
+  get: (name: string) => T.Object3D | undefined,
+  t: Record<string, number>,
   bones: ArrayLike<number>,
-  low: number,
+  low: boolean,
   head: T.BufferGeometry,
 ) {
   const items: T.BufferGeometry[] = [];
   const add = (g: T.BufferGeometry, region: number) =>
     items.push(attach(g, bones, region));
   const cut = cuts[t.hair][1];
-  const hair = cut && sculpt(get(cut), t);
+  const hair = cut && sculpt(get(cut)! as SceneMesh, t);
   if (hair) {
     fitHair(hair, t);
     add(hair, 0);
   }
-  add(sculpt(get("high-poly"), t), 1);
-  add(sculpt(get("eyebrow" + String(t.brow + 1).padStart(3, "0")), t), 2);
+  add(sculpt(get("high-poly")! as SceneMesh, t), 1);
+  add(
+    sculpt(
+      get("eyebrow" + String(t.brow + 1).padStart(3, "0"))! as SceneMesh,
+      t,
+    ),
+    2,
+  );
   if (t.glasses) {
     const [frames, lenses] = eyewear(t, low);
     add(frames, 3);
     if (lenses) add(lenses, 4);
   }
-  headwear(t, low, add, hair);
+  headwear(t, low, add, hair as BufferGeometry | null);
   jewellery(head, t, low, add);
   return mergeGeometries(items);
 }
@@ -119,33 +128,26 @@ function details(
 // much larger body, neck stitching and skinning buffers in place.
 export function dress(kit: T.Group) {
   const cache: {
-    views: any;
-    person: any;
-    outfit: any;
-    style: any;
-    traits:
-      | Record<string, number>
-      | {
-          skin: number;
-          shade: number;
-          shoulders: number;
-          chest: number;
-          arms: number;
-          waist: number;
-          hips: number;
-          legs: number;
-        };
-    tint: any;
+    views: SceneMesh[];
+    person: SceneMesh[];
+    outfit: SceneMesh[];
+    style: number;
+    traits: Record<string, number>;
+    tint: ReturnType<typeof finishes>;
   }[] = [];
-  return (person: any[], outfit: SceneMesh[], style: number, low: number) => {
+  return (
+    person: SceneMesh[],
+    outfit: SceneMesh[],
+    style: number,
+    low: boolean,
+  ) => {
     const last = cache[+low];
     const sameRig = last?.person === person && last.outfit === outfit;
     if (sameRig && last.style === style) return last.views;
 
     const t = traitsOf(style);
     const changed = (...keys: string[]) =>
-      !sameRig ||
-      keys.some((k) => (last.traits as any)[k] !== t[k as keyof typeof t]);
+      !sameRig || keys.some((k) => last.traits[k] !== t[k]);
     const bodyChanged = changed(
       "sex",
       "face",
@@ -176,26 +178,24 @@ export function dress(kit: T.Group) {
       return last.views;
     }
 
-    const source = person.find((o: SceneMesh) =>
-      o.geometry.hasAttribute("_cloth"),
-    );
+    const source = person.find((o) => o.geometry.hasAttribute("_cloth"));
     const bones = ["head", "neck", "chest"].map((name) =>
-      source.skeleton.bones.findIndex((b: any) => b.name === name),
+      source!.skeleton!.bones.findIndex((b) => b.name === name),
     );
     const get = (name: string) =>
       kit.getObjectByName((low ? "low_" : "") + name);
     let [wearer, clothes, trim] = last?.views ?? [];
     if (bodyChanged) {
-      const face = attach(sculpt(get("face"), t), bones);
+      const face = attach(sculpt(get("face")! as SceneMesh, t), bones);
       [wearer, clothes] = fitOutfit(person, outfit, t.outfit, face);
       fitBody(wearer.geometry, t);
       fitBody(clothes.geometry, t);
       clothes.geometry.computeVertexNormals();
     }
     if (trimChanged) {
-      trim = source.clone(false);
+      trim = source!.clone(false);
       trim.geometry = details(get, t, bones, low, wearer.geometry);
-      trim.material = (get("high-poly")! as T.Mesh).material;
+      trim.material = (get("high-poly")! as SceneMesh).material;
     }
     const views = [wearer, clothes, trim];
     if (last)

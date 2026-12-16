@@ -1,3 +1,5 @@
+import type { Point } from "./types.ts";
+import type { Flight } from "./levels.ts";
 import { podiumLevel } from "./wcri-podium.ts";
 import { axes } from "./plan.ts";
 import { flight } from "./levels.ts";
@@ -47,7 +49,7 @@ export function wcriSite(name: string, p: number[][]) {
 function onSite(x: number, z: number) {
   return x >= 596 && x <= 750 && z >= -251.67 && z <= -49.7;
 }
-export function wcriWalks(t: string, p: any) {
+export function wcriWalks(t: string, p: number[][]) {
   if (t !== "footway" && t !== "steps" && t !== "service") return false;
   return (
     p.some(([x]: number[]) => x > 615) &&
@@ -115,7 +117,20 @@ export const officeSteps = [-102.834, -84.212].map((z) =>
 );
 // Count the shallow steps between the individual doors and the graded
 // footways. The two central Clayfield doors share the raised gallery.
-export const entrances: any[] = [];
+export const entrances: {
+  row: (typeof rows)[number];
+  side: number;
+  n: number;
+  stair?: Flight;
+  at: (offset: number) => Point;
+  angle: number;
+  height: number;
+  x: number;
+  z: number;
+  u: number;
+  v: number;
+  number: number;
+}[] = [];
 for (const [row, counts] of [
   [
     rows[0],
@@ -138,24 +153,23 @@ for (const [row, counts] of [
       [0, 0, 0, 0],
     ],
   ],
-]) {
-  for (const [k, side] of [(row as any).court, -(row as any).court].entries()) {
-    for (const [i, [, , u, h, v]] of (row as any).bays.entries()) {
+] as [row: (typeof rows)[number], counts: number[][]][]) {
+  for (const [k, side] of [row.court, -row.court].entries()) {
+    for (const [i, [, , u, h, v]] of row.bays.entries()) {
       if (row === rows[2] && k === 1) continue;
       const height =
         row === rows[2] && h > 24
           ? 11.561
           : h - (row === rows[2] ? 12.554 : 11.584);
-      const at = (offset: number) =>
-        (row as any).frame.point(u, v + side * offset);
-      const angle = (row as any).frame.angle + (side > 0 ? 0 : Math.PI);
+      const at = (offset: number) => row.frame.point(u, v + side * offset);
+      const angle = row.frame.angle + (side > 0 ? 0 : Math.PI);
       const [x, z] = at(5.142);
-      const n = (counts as any)[k][i];
+      const n = counts[k][i];
       const start = 6.529 + n * 0.306;
       const [a, c] = at(start),
         [r, s] = at(6.529);
       const stair = n
-        ? flight([a, wcriGrade(a, c), c], [r, height, s], 2.201, n)
+        ? flight([a, wcriGrade(a, c)!, c], [r, height, s], 2.201, n)
         : undefined;
       entrances.push({
         row,

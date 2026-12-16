@@ -35,7 +35,7 @@ function paint(g: CanvasRenderingContext2D) {
     h: number,
     colour: CanvasGradient | string | number,
   ) => {
-    g.fillStyle = colour as any;
+    g.fillStyle = colour as string | CanvasGradient | CanvasPattern;
     g.fillRect(x, y, w, h);
   };
   function pane(
@@ -864,7 +864,7 @@ const brickRows: Record<string, number> = {
   "Lester brick • sandstock": 8,
   "Lester brick • mottled": 12,
 };
-const masonryMaps: any[] = [];
+const masonryMaps: CanvasTexture[] = [];
 function leafClusters() {
   const tex = canvas(128, 128, (g) => {
     const { rect } = paint(g);

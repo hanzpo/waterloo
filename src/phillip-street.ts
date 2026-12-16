@@ -355,7 +355,7 @@ function westDrives(p: ReturnType<typeof ringPaving>) {
       [l, 1],
       [r, -1],
     ]) {
-      const curb = (ramp as any)
+      const curb = (ramp as number[][])
         .slice(ramp === lotS ? 1 : 0, -1)
         .filter(([x, z]: number[]) => x < phillipAt(z)[0] - 0.28);
       if (curb.length > 1) {

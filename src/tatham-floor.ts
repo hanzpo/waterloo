@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { onPlan } from "./plan.ts";
@@ -17,14 +16,7 @@ import { layers } from "./tatham-walls.ts";
 export const tcLevels = outline.map(([level]) => level);
 const [basement, main, second, third] = tcLevels;
 const stairs = climbs.map((args) =>
-  (flight as any)(
-    ...(args as [
-      number | number[],
-      number | number[],
-      number | number[],
-      number | number[],
-    ] as any),
-  ),
+  flight(...(args as [number[], number[], number, number])),
 );
 const seats = roomSeats("TC", rooms, aisleSeats);
 const inRange = (x: number, z: number) =>
@@ -73,7 +65,7 @@ function apron(x: number, z: number) {
     return main - (0.049 * Math.max(0, 92.69 - x)) / 1.708;
 }
 
-function floorAt(x: number, z: number, h: any) {
+function floorAt(x: number, z: number, h: number) {
   const tread = stairHeight(stairs, landings, x, z, h, 0.85);
   if (tread !== undefined) return tread;
   const i =
@@ -88,7 +80,7 @@ function floorAt(x: number, z: number, h: any) {
   if (onPlan(x, z, boundary)) return level;
 }
 
-export function tcLevel(x: number, z: number, h: number | Matrix4 = 0) {
+export function tcLevel(x: number, z: number, h: number = 0) {
   if (!inRange(x, z)) return;
   return floorAt(x, z, h) ?? apron(x, z);
 }

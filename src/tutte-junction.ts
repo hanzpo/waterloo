@@ -1,4 +1,3 @@
-import type { Point } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import type { ringPaving } from "./ring-paving.ts";
@@ -30,7 +29,7 @@ export function zebra(
     p.line(interpolate(a, c, u), interpolate(d, e, u), w, p.white, 0.032);
   }
 }
-const xy = (points: any[]) => points.map(([x, z]) => [x, z]);
+const xy = (points: number[][]) => points.map(([x, z]) => [x, z]);
 
 export function tutteJunction(
   b: Build,
@@ -40,28 +39,7 @@ export function tutteJunction(
   startWalk: [number, number],
 ) {
   const { slab, curb, band, line, stripe, yellow } = p;
-  const platform = (
-    q:
-      | number[][]
-      | [number, number][]
-      | Point[]
-      | (number[] | undefined)[]
-      | [
-          number[] | Point,
-          number[] | Point,
-          number[] | Point,
-          number[] | Point,
-          (number[] | Point | undefined)?,
-          (Point | undefined)?,
-          (number[] | Point | undefined)?,
-          (number[] | Point | undefined)?,
-          (Point | undefined)?,
-          (Point | undefined)?,
-          (Point | undefined)?,
-          (Point | undefined)?,
-          (Point | undefined)?,
-        ],
-  ) => slab(q, t.path, 0.037);
+  const platform = (q: number[][]) => slab(q!, t.path, 0.037);
   const brick = (q: number[][]) => slab(q, t.court, 0.036);
   // Northern lane. The bus turning area is wider than the road beside
   // General Services, and the painted shoulder stops before the turn.
@@ -117,10 +95,10 @@ export function tutteJunction(
     [270.521, -185.873, 0.048],
     [271.369, -187.468, 0.049],
     [271.769, -189.512, 0.052],
-    w.at(-1),
+    w.at(-1)!,
   ];
   const ne = [
-    e.at(-1),
+    e.at(-1)!,
     [283.147, -190.246, 0.06],
     [283.714, -188.112, 0.049],
     [284.737, -186.527, 0.049],
@@ -157,7 +135,7 @@ export function tutteJunction(
     [ne, 1],
     [southeast, 1],
     [southwest, -1],
-  ])
+  ] as [number[][], number][])
     curb(edge, side);
   slab([...xy(nw), ...xy(ne), ...xy(southeast), ...xy(southwest).reverse()]);
   slab([[230.614, -182.919], nw[0], southwest[0], [230.614, -176.642]]);

@@ -1,3 +1,4 @@
+import type { HallPlan } from "./plan.ts";
 // Public routes in local metres. Each floor uses the outline of its visible slab.
 // Inclines run low to high. A step count of zero marks a ramp.
 // prettier-ignore
@@ -11,13 +12,13 @@ export const plan = {
   ] as [string, number, number[][]][],
   doors: [
     [5.5806,-10.6893,1.9199,2.16,3.38,0],
-  ],
+  ] as HallPlan["doors"],
   climbs: [
     [[2.6596,3.38,-6.771],[1.5977,3.84,-6.3845],6.406,3],
     [[2.8807,3.38,-10.9528],[0.2796,3.84,-10.0061],1.301,0],
     [[9.8769,2.066,-12.253],[7.3594,3.38,-11.3368],2.177,8],
     [[19.898,1.481,-18.256],[19.103,2.066,-17.189],2.46,3],
-  ],
+  ] as HallPlan["climbs"],
   signs: [
     [-7.9521,6.182,-7.6825,0.765,0.187,0.3491,"Residence","#273535","#fcf8f2"],
     [-0.6968,6.182,-10.3233,0.765,0.187,0.3491,"Office","#273535","#fcf8f2"],
@@ -29,5 +30,5 @@ export const plan = {
     [93.9593,3.5782,-31.2029,1.641,0.21,3.5606,"THE LIONS GATE","#205440","#fcf8f2"],
     [94.0029,3.8192,-31.1862,1.641,0.21,1.9898,"WESTMOUNT RD N","#205440","#fcf8f2"],
     [93.9426,3.8192,-31.1593,1.641,0.21,5.1314,"WESTMOUNT RD N","#205440","#fcf8f2"],
-  ] as [number, number, number, number, number, number, string, string, string][],
+  ] as HallPlan["signs"],
 };

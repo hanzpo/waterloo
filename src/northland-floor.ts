@@ -84,7 +84,7 @@ export function northlandGrade(x: number, z: number) {
 }
 
 export function northlandFixtures(
-  unit: any,
+  unit: (typeof northland)[number],
   add: (a: string, b: number, c: number, d: number, e: number) => void,
 ) {
   const { id, left, right, depth } = unit;

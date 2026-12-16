@@ -1,3 +1,4 @@
+import type { WeberMesh } from "./king-weber.ts";
 import type { Point } from "./types.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import { lots, walks } from "./king-weber-grade.ts";
@@ -12,7 +13,7 @@ import {
 
 function gable(
   main: FrontageMesh,
-  point: (x: number, z: number) => any,
+  point: (x: number, z: number) => Point,
   from: number,
   end: number,
   centre: number,
@@ -148,7 +149,7 @@ function sanctuary(main: FrontageMesh, detail: FrontageMesh) {
       .box(-1.27, 1.27, 4.375, 5.44, -1, 1, "louver", "cladding", true);
 }
 
-export function assembly(main: any, detail: FrontageMesh) {
+export function assembly(main: WeberMesh, detail: FrontageMesh) {
   sanctuary(main, detail);
   main.lot(lots.assembly);
   stalls(detail, [1788, -625.5], [1853.3, -625.5], 24);
@@ -285,7 +286,11 @@ function patio(
   }
 }
 
-export function ennios(main: any, detail: FrontageMesh, ring: any[]) {
+export function ennios(
+  main: WeberMesh,
+  detail: FrontageMesh,
+  ring: number[][],
+) {
   const walls = ring.slice().reverse();
   shell(main, walls, 4.32, "darkBrick");
   main.cap(walls, 4.32);
@@ -344,7 +349,7 @@ export function ennios(main: any, detail: FrontageMesh, ring: any[]) {
 export function timHortons(
   main: FrontageMesh,
   detail: FrontageMesh,
-  [a, b, c, d]: [any, any, number[], number[]],
+  [a, b, c, d]: number[][],
 ) {
   const walls = [d, c, b, a];
   shell(main, walls, 4.57, "brick");

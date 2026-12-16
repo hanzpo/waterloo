@@ -1,3 +1,4 @@
+import type { Reader, Tap } from "./types.ts";
 import type { Player } from "./motion.ts";
 import { smoothstep } from "./ease.ts";
 import { delta } from "./motion.ts";
@@ -14,7 +15,7 @@ import { northfieldReaders } from "./ion-northfield.ts";
 // machines are back to back, staggered along the length of the platform.
 function devices(
   stations: [number, number, boolean?][],
-  point: (s: any, r?: number) => [number, number],
+  point: (s: number, r?: number) => [number, number],
   heightAt: (s: number) => number,
   sin: number,
   cos: number,
@@ -89,7 +90,7 @@ export const tapDuration = 0.94,
 export const tapWeight = (t: number) =>
   smoothstep((t - 0.215) / 0.306) * smoothstep((tapDuration - t) / 0.305);
 
-export function readerAt(p: Player, stops = allReaders) {
+export function readerAt(p: Player, stops: Reader[] = allReaders) {
   if (
     p.ion ||
     p.seated ||
@@ -100,14 +101,7 @@ export function readerAt(p: Player, stops = allReaders) {
     p.speed > 3.3
   )
     return;
-  let closest!: {
-      x: any;
-      z: any;
-      y: number;
-      nx: number;
-      nz: number;
-      machine: boolean;
-    },
+  let closest: Reader | undefined,
     min = 1.44 ** 2;
   for (const r of stops) {
     const dx = p.x - r.x,
@@ -126,24 +120,14 @@ export function readerAt(p: Player, stops = allReaders) {
 // Walk the last few centimetres, face the reader and bring the right
 // hand to the pad. Validate exactly when the card reaches it. Interrupting
 // the approach by travelling away cannot grant a ride or play a chime.
-export function tapCard(
-  p: Player,
-  reader: {
-    machine: boolean;
-    x: number;
-    z: number;
-    y: number;
-    nx: number;
-    nz: number;
-  },
-) {
+export function tapCard(p: Player, reader: Reader) {
   if (!reader || readerAt(p, [reader]) !== reader) return false;
   return beginReach(p, reader);
 }
 
 // Callers with a wide accessible aisle can walk the player to a precise
 // point on a counter. Keep the platform's proximity rules in tapCard.
-export function beginReach(p: Player, reader: any) {
+export function beginReach(p: Player, reader: Reader) {
   if (p.board || p.car || p.tap || p.action || p.air || p.down || p.seated)
     return false;
   const { nx, nz } = reader;
@@ -177,8 +161,8 @@ export function beginReach(p: Player, reader: any) {
 export function advanceTap(
   p: Player,
   dt: number,
-  ground: (x: any, z: any, height?: number) => any,
-  accept: (a: any) => void,
+  ground: (x: number, z: number, height?: number) => number,
+  accept: (reader: Reader) => void,
 ) {
   const a = p.tap;
   if (!a || dt <= 0) return;
@@ -211,7 +195,7 @@ export function advanceTap(
       ? a.angle + a.da * after
       : a.angle +
         a.inward * smoothstep(a.t / 0.29) +
-        a.outward * smoothstep(1 + (a.t - a.span) / 0.326);
+        a.outward! * smoothstep(1 + (a.t - a.span) / 0.326);
   p.time += dt;
   const moved = Math.hypot(p.x - x, p.z - z);
   p.speed = moved / dt;
@@ -221,4 +205,4 @@ export function advanceTap(
   if (old < at && a.t >= at) accept(a.reader);
   if (a.t >= a.span + (a.reader.duration ?? tapDuration) - 0.222) p.tap = null;
 }
-export const tapPhase = (a: any) => a.t - a.span + 0.222;
+export const tapPhase = (a: Pick<Tap, "t" | "span">) => a.t - a.span + 0.222;

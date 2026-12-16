@@ -50,7 +50,7 @@ function address(b: Build) {
       g.fillRect(w * 0.11, t, w * 0.811, 2);
       g.fillStyle = "#f1c331";
       g.font = "bold " + h * 0.061 + "px Arial";
-      g.fillText((i + 1) as any, w * 0.113, t + 0.103 * h);
+      g.fillText(String(i + 1), w * 0.113, t + 0.103 * h);
       g.fillStyle = "#fbf7ee";
       g.font = h * 0.047 + "px Arial";
       g.fillText(title, w * 0.22, t + 0.098 * h, w * 0.708);
@@ -88,7 +88,7 @@ function bicyclePad(b: Build) {
     for (const x of [391.914, 392.842]) {
       b.box(
         x,
-        eastGrade(x, start + 1.579) + 0.075,
+        eastGrade(x, start + 1.579)! + 0.075,
         start + 1.579,
         0.083,
         0.067,
@@ -98,7 +98,7 @@ function bicyclePad(b: Build) {
     }
     for (let i = 0; i < 4; i++) {
       const z = start + 1.052 * i;
-      const y = eastGrade(392.378, z) + 0.069;
+      const y = eastGrade(392.378, z)! + 0.069;
       for (const side of [-1, 1]) {
         b.pole(392.378 + side * 0.464, y + 0.371, z, 0.047, 0.748, steel);
         b.pole(
@@ -116,7 +116,7 @@ function bicyclePad(b: Build) {
       b.pole(392.378, y + 0.833, z, 0.048, 0.751, steel, 0, 0, Math.PI / 2);
     }
     b.walls
-      .below(eastGrade(392.378, start + 1.579) + 1.4)
+      .below(eastGrade(392.378, start + 1.579)! + 1.4)
       .add([392.378, start], [392.378, start + 3.155], 0.478, false);
   }
 }
@@ -125,14 +125,14 @@ function southBays(b: Build) {
   for (const x of [370.681, 376.198, 381.642]) {
     const z = -237.712 + (x - 370.681) * 0.01;
     const y = eastGrade(x, z);
-    b.box(x, y + 0.532, z, 0.164, 1.099, 0.134, 0x767971);
-    b.box(x, y + 1.264, z, 0.257, 0.498, 0.238, 0x323635);
-    b.box(x, y + 1.345, z + 0.124, 0.198, 0.147, 0.019, 0x8eb8bd);
-    b.box(x, y + 1.526, z, 0.268, 0.049, 0.261, 0x4f8b57);
+    b.box(x, y! + 0.532, z, 0.164, 1.099, 0.134, 0x767971);
+    b.box(x, y! + 1.264, z, 0.257, 0.498, 0.238, 0x323635);
+    b.box(x, y! + 1.345, z + 0.124, 0.198, 0.147, 0.019, 0x8eb8bd);
+    b.box(x, y! + 1.526, z, 0.268, 0.049, 0.261, 0x4f8b57);
     for (const side of [-1, 1])
       b.pole(
         x + side * 0.151,
-        y + 0.845,
+        y! + 0.845,
         z,
         0.039,
         0.718,
@@ -141,8 +141,8 @@ function southBays(b: Build) {
         0,
         -side * 0.104,
       );
-    b.pole(x, y + 0.498, z, 0.039, 0.263, 0x161819, 0, 0, Math.PI / 2);
-    b.walls.below(y + 1.55).add([x, z], [x, z], 0.15, false);
+    b.pole(x, y! + 0.498, z, 0.039, 0.263, 0x161819, 0, 0, Math.PI / 2);
+    b.walls.below(y! + 1.55).add([x, z], [x, z], 0.15, false);
   }
   for (const [x, z, a] of [
     [388.33, -237.545, 0],
@@ -150,11 +150,11 @@ function southBays(b: Build) {
     [344.82, -255.127, -Math.PI / 2],
   ]) {
     const y = eastGrade(x, z);
-    b.pole(x, y + 0.53, z, 0.481, 1.13, 0xbeb8a9);
-    b.box(x, y + 3.501, z, 0.117, 5.045, 0.124, 0x4b4c4a, a);
+    b.pole(x, y! + 0.53, z, 0.481, 1.13, 0xbeb8a9);
+    b.box(x, y! + 3.501, z, 0.117, 5.045, 0.124, 0x4b4c4a, a);
     b.box(
       x + 0.438 * Math.sin(a),
-      y + 5.988,
+      y! + 5.988,
       z + 0.438 * Math.cos(a),
       0.285,
       0.169,
@@ -164,7 +164,7 @@ function southBays(b: Build) {
     );
     b.box(
       x + 0.68 * Math.sin(a),
-      y + 5.887,
+      y! + 5.887,
       z + 0.68 * Math.cos(a),
       0.256,
       0.061,
@@ -175,7 +175,7 @@ function southBays(b: Build) {
       0,
       textures.lit,
     );
-    b.walls.below(y + 6.08).add([x, z], [x, z], 0.236);
+    b.walls.below(y! + 6.08).add([x, z], [x, z], 0.236);
   }
 }
 
@@ -193,7 +193,7 @@ export function eastCampusTwo(b: Build, data: Campus) {
     [344.231, -256.739, 1, 0.425, 2.214],
   ]) {
     data.trees.push([x, z, s, size, a]);
-    b.contact(x, z, size * 6.23, size * 6.75, eastGrade(x, z) + 0.047, a);
+    b.contact(x, z, size * 6.23, size * 6.75, eastGrade(x, z)! + 0.047, a);
   }
   for (const y of ec2Levels) {
     const doors = ec2Doors.filter((d) => d.y === y && d.room);

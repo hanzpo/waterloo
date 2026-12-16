@@ -24,6 +24,8 @@ function stop(
   return { ...axis, id, x, z, width, depth, height, rise, bays, bench, bin };
 }
 
+export type KingWestStop = ReturnType<typeof stop>;
+
 export const kingWestStops: Record<string, ReturnType<typeof stop>[]> = {
   "3_6": [stop(1272, -71.1, -35, 0, 6.1, 2.22, 2.605, 0.075, 5, -1.08)],
   "4_6": [

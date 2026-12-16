@@ -42,7 +42,7 @@ const [, g, m, t, fourth, fifth] = scienceFloors;
 export function inScienceArea(x: number, z: number) {
   return x >= -28.35 && x <= 72.716 && z >= 8.042 && z < 96.24;
 }
-export function scienceY(x: number, z: number, h: any) {
+export function scienceY(x: number, z: number, h: number) {
   const older = biologyTwoY(x, z, h) ?? biologyOneY(x, z, h);
   if (older !== undefined) return older;
   if (z < 40.05 || x < -20.091 || x > 53.32) return 0;

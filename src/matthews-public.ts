@@ -448,9 +448,9 @@ export function publicRooms(
     name: string,
     pos: number[],
     r: number,
-    draw: any,
-    low?: any,
-    high?: any,
+    draw: (b: Build) => void,
+    low?: number,
+    high?: number,
   ) => void,
 ) {
   group("Signs and corridors", [36.412, 5.269, 11.091], 68, (b: Build) => {

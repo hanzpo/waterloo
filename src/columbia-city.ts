@@ -106,7 +106,7 @@ export function columbiaTile(key: string, data: CityTile) {
     roads: [
       [982.5, -461.1],
       [967.3, -493.4],
-      [963.2, -443.2, (r: any[]) => r[0] === 5],
+      [963.2, -443.2, (r: number[]) => r[0] === 5],
       [900.7, -512.8],
       [920.8, -503.3],
       [967.3, -496.1],
@@ -116,7 +116,7 @@ export function columbiaTile(key: string, data: CityTile) {
       [830.8, -469.8],
       [830.7, -482.9],
       [830.8, -463.2],
-      [830.8, -454.8, (r: any[]) => r[3] === 308],
+      [830.8, -454.8, (r: number[]) => r[3] === 308],
     ],
   });
   return {

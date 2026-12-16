@@ -1,4 +1,5 @@
-import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { MarketKit } from "./westside-market.ts";
+import type { Frontage } from "./king-student-mesh.ts";
 const front = -4.31,
   north = 74.92,
   south = 135.28;
@@ -16,7 +17,7 @@ const units: [number, number, string, boolean][] = [
   [122.64, 128.14, "cafe", true],
   [128.14, south, "marquee", false],
 ];
-function awning(g: FrontageMesh, f: Frontage, l: number, r: number) {
+function awning(g: MarketKit, f: Frontage, l: number, r: number) {
   const a = f.point(l, 1.03),
     b = f.point(r, 1.03),
     c = f.point(r),
@@ -34,7 +35,7 @@ function lamp(f: Frontage, l: number, r: number, skin: string) {
   f.panel(m + 0.21, r, 2.53, 3.24, skin);
   f.panel(l, r, 3.24, 4.36, skin);
 }
-function shops(g: any) {
+function shops(g: MarketKit) {
   const { wall, stop, face } = g;
   for (const [i, [t, b, name, canopy]] of units.entries()) {
     const f = face([front, b], [front, t]);
@@ -102,7 +103,7 @@ function shops(g: any) {
   }
   f.panel(-north, -south, roof, 6.15, "cream", -2.14);
 }
-function courtyard(g: any) {
+function courtyard(g: MarketKit) {
   const { wall, stop, face } = g;
   for (const [l, r, skin] of [
     [-32.31, -25.36, "solid"],
@@ -150,7 +151,7 @@ function courtyard(g: any) {
     0xa3978e,
   );
 }
-function rear(g: any) {
+function rear(g: MarketKit) {
   const points = [
     [front, north],
     [-25.93, north],
@@ -192,7 +193,7 @@ function rear(g: any) {
   for (const v of [103.79, 114.2, 121.55])
     g.unit(-20.88, v, roof, 1.67, 1.82, 0.92);
 }
-export function shopRow(g: FrontageMesh) {
+export function shopRow(g: MarketKit) {
   shops(g);
   courtyard(g);
   rear(g);

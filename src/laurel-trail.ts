@@ -65,8 +65,7 @@ const edge = (rows: number[][], i: number) =>
   rows.map(([z, ...xs]) => [xs[i], z]);
 const mid = (a: number[], c: number[]) => interpolate(a, c, 0.5);
 export function laurelTrail(p: ReturnType<typeof ringPaving>) {
-  const asphalt = (ring: number[][] | (number[] | undefined)[]) =>
-    p.slab(ring, t.road, 0.021);
+  const asphalt = (ring: number[][]) => p.slab(ring!, t.road, 0.021);
   const pad = (ring: number[][]) => p.slab(ring, t.path, 0.037);
   const stripe = (line: number[][]) => p.stripe(line, 0.083, p.yellow, 0.034);
   function reach(
@@ -78,7 +77,7 @@ export function laurelTrail(p: ReturnType<typeof ringPaving>) {
       e = edge(rows, 1);
     p.band(w, e, t.road, 0.021);
     if (first) asphalt([...first, e[0], w[0]]);
-    if (last) asphalt([w.at(-1), e.at(-1), last[1], last[0]]);
+    if (last) asphalt([w.at(-1)!, e.at(-1)!, last[1], last[0]]);
     stripe([
       ...(first ? [mid(...(first as [number[], number[]]))] : []),
       ...edge(rows, 2),

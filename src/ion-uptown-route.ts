@@ -45,7 +45,7 @@ export function streetLine(base: ReturnType<typeof railLine>, south: boolean) {
     distances = [base.length];
   const station = south ? willis : square;
   let length = base.length,
-    uptown: any;
+    uptown!: number;
   const add = (point: Vector3) => {
     const previous = points.at(-1)!;
     length += previous.distanceTo(point);

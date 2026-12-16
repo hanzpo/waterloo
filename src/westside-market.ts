@@ -61,10 +61,10 @@ const { point, angle } = marketFrame;
 const [x, z] = point(0, 0);
 let material: MeshStandardMaterial;
 function parts(m: FrontageMesh, edges: Edge[]) {
-  function stop(a: any, b: any, h = 8, r = 0.04) {
+  function stop(a: number[], b: number[], h = 8, r = 0.04) {
     edges.push([
-      ...point(...(a as [any])),
-      ...point(...(b as [any])),
+      ...point(...(a as [number, number])),
+      ...point(...(b as [number, number])),
       r,
       -0.2,
       h,
@@ -78,7 +78,7 @@ function parts(m: FrontageMesh, edges: Edge[]) {
     skin: string | number,
     n = 1,
     rows = 1,
-    tint: number | number[],
+    tint?: number | number[],
   ) {
     const f = m.face(a, b);
     f.bays(0, f.length, y, h, n, rows, skin, 0, tint);
@@ -89,10 +89,10 @@ function parts(m: FrontageMesh, edges: Edge[]) {
     r: number,
     b: number,
     h: number | number[],
-    skin: string,
+    skin: string | number,
     n = 1,
     rows = 1,
-    tint: number,
+    tint?: number,
   ) {
     const dx = (r - l) / n,
       dz = (b - t) / rows;
@@ -119,7 +119,7 @@ function parts(m: FrontageMesh, edges: Edge[]) {
     b: number,
     y: number | number[],
     h: number | number[],
-    skin: string,
+    skin: string | number,
     cap = skin,
     tint?: number,
   ) {
@@ -127,7 +127,7 @@ function parts(m: FrontageMesh, edges: Edge[]) {
     m.wall([l, b], [r, b], y, h, skin, tint);
     m.wall([r, b], [r, t], y, h, skin, tint);
     m.wall([r, t], [l, t], y, h, skin, tint);
-    deck(l, t, r, b, h, cap, 1, 1, tint!);
+    deck(l, t, r, b, h, cap, 1, 1, tint);
   }
   function unit(
     x: number,
@@ -150,6 +150,8 @@ function parts(m: FrontageMesh, edges: Edge[]) {
   }
   return { ...m, stop, side, deck, block, unit };
 }
+export type MarketKit = ReturnType<typeof parts>;
+
 export function westsideMarket(
   key: string,
   data: CityTile,

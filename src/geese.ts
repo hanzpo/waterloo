@@ -1,4 +1,5 @@
-import type { Car } from "./types.ts";
+import type { Player } from "./motion.ts";
+import type { Person } from "./types.ts";
 import type { World } from "./world.ts";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -75,14 +76,37 @@ function loaf() {
     [0xf1dcb0, 0.012, 0.034, 0.004, 0.036, 0.016, 0.03],
   ]);
 }
+interface Crumb {
+  o: T.Object3D;
+  x: number;
+  z: number;
+  from: number[];
+  to: number[];
+  time: number;
+  life: number;
+  gone?: boolean;
+  taken?: Bird;
+}
+interface Bird {
+  x: number;
+  z: number;
+  o: T.Object3D;
+  phase: number;
+  step: number;
+  wait: number;
+  fed: number;
+  eat: number;
+  crumb?: Crumb | null;
+}
+
 export function geese(
   world: World,
   sound: (f: number, d: number, g?: number, wave?: string) => void,
 ) {
   const template = goose(),
     bread = loaf(),
-    crumbs: any[] = [],
-    birds: any[] = [];
+    crumbs: Crumb[] = [],
+    birds: Bird[] = [];
   for (const [x, z] of [
     [261, -111.7],
     [264, -113],
@@ -115,28 +139,19 @@ export function geese(
       eat: 0,
     });
   }
-  const drop = (crumb: {
-    o: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
-    x: any;
-    z: any;
-    from: any;
-    to: any;
-    time: number;
-    life: number;
-    gone?: any;
-  }) => {
+  const drop = (crumb: Crumb) => {
     crumb.gone = true;
     world.group.remove(crumb.o);
     crumbs.splice(crumbs.indexOf(crumb), 1);
   };
-  const update = (dt: number, p: any) => {
+  const update = (dt: number, p: Player) => {
     for (let i = crumbs.length - 1; i >= 0; i--) {
       const c = crumbs[i],
         { o, from, to } = c;
       c.time += dt;
       o.visible = c.time > 0;
       if (c.time > 0.5) {
-        o.position.set(...(to as [any, any]));
+        o.position.set(...(to as [number, number, number]));
         if ((c.life -= dt) <= 0 && !c.taken) drop(c);
       } else if (c.time > 0) {
         const u = c.time / 0.5;
@@ -238,11 +253,11 @@ export function geese(
       );
     }
   };
-  update.near = (p: Car) =>
+  update.near = (p: Person) =>
     birds.some(
       (b) => Math.hypot(b.o.position.x - p.x, b.o.position.z - p.z) < 8,
     );
-  update.toss = (p: Car) => {
+  update.toss = (p: Person) => {
     const o = bread.clone(),
       a = p.angle + (rand() - 0.5) * 0.3,
       reach = 2 + rand() * 0.8,

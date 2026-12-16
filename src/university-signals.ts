@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { MeshBasicMaterial } from "three";
 import { railPoint as at, railYaw } from "./university-rail.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -13,7 +14,7 @@ function avenueAspect(t: number, [first, last]: number[]) {
 const zinc = 0x828782,
   shadow = 0x222422,
   amber = 0xe5a039;
-export function universitySignals(b: any) {
+export function universitySignals(b: Build) {
   const lights = ["red", "amber", "green", "walk", "hand"].map((name) => {
     const lamp = new MeshBasicMaterial();
     lamp.name = "University Ave " + name;

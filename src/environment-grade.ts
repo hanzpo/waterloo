@@ -1,5 +1,5 @@
-import type { Matrix4, MeshStandardMaterial } from "three";
-import type { Build } from "./build.ts";
+import type { SurveyTarget } from "./survey-surface.ts";
+import type { MeshStandardMaterial } from "three";
 
 import type { ringPaving } from "./ring-paving.ts";
 import { flight } from "./levels.ts";
@@ -147,9 +147,9 @@ const column = eastX.indexOf(3.5);
 const east = surveySurface(
   [...eastX.slice(0, column), wall, ...eastX.slice(column)],
   eastRows.map(([z, ...h]) => {
-    const row = [west.height(-67.5, z), ...h];
-    const left = row[column - 1]!,
-      right = row[column]!;
+    const row = [west.height(-67.5, z)!, ...h];
+    const left = row[column - 1],
+      right = row[column];
     const f = (wall - eastX[column - 1]) / (eastX[column] - eastX[column - 1]);
     const cover = z >= 281 && z <= 305.976 ? -0.13 : -Infinity;
     row.splice(
@@ -166,7 +166,7 @@ export const site = {
     return (x <= -67.5 ? west : east).height(x, z);
   },
   draw(
-    b: Build | { face: any },
+    b: SurveyTarget,
     p: number[][],
     m: MeshStandardMaterial,
     holes: number[][][] = [],
@@ -265,21 +265,11 @@ export const spurStairs = [
   flight([-20.762, -0.53, 346.64], [-20.762, 0, 350], 2.889, 4),
   flight([9.95, -0.395, 346.23], [14, 0, 346.23], 2.324, 3),
 ];
-export function environmentGrade(
-  x: number,
-  z: number,
-  y: number | Matrix4 = 0,
-) {
+export function environmentGrade(x: number, z: number, y: number = 0) {
   if (x < -182 || x > 20 || z < 241 || (z > 365.29 && x > -81) || z > 389)
     return;
   const { l, r, n, s } = pasRamp;
-  if (
-    x >= l &&
-    x <= r &&
-    z >= n &&
-    z <= s &&
-    (z <= 352.582 || (y as number) > 0.58)
-  )
+  if (x >= l && x <= r && z >= n && z <= s && (z <= 352.582 || y > 0.58))
     return deckY(z);
   if (!inside(x, z)) return;
   if (x > -24 && (z <= 281 || z >= 344))
@@ -294,7 +284,7 @@ export function environmentGrade(
 // Sweep each continuous remainder once so the unaltered street mitres
 // stay joined on either side of the new kerbs.
 export function environmentCurbs(
-  edge: any[],
+  edge: number[][],
   finish: ReturnType<typeof ringPaving>,
 ) {
   let run: number[][] = [];

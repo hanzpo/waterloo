@@ -11,7 +11,13 @@ import { offsetLine } from "./ring-paving.ts";
 
 // These placements refer to the matching sections of ION-Park.blend. Keep
 // the wide opening in the anchor and the staggered reader faces accessible.
-function furniture(b: any, routeDiagram: (side: number, b: number) => any) {
+function furniture(
+  b: Build,
+  routeDiagram: (
+    side: number,
+    b: number,
+  ) => (g: CanvasRenderingContext2D, w: number, h: number) => void,
+) {
   const angle = -Math.atan2(parkCos, parkSin);
   for (const side of [-1, 1]) {
     const yaw = angle + (side > 0 ? Math.PI : 0);
@@ -21,7 +27,7 @@ function furniture(b: any, routeDiagram: (side: number, b: number) => any) {
       depth: number,
       w: number,
       h: number,
-      draw: (g: any, w: any, h: any) => void,
+      draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
       px = 512,
     ) {
       const [x, z] = at(s, side * depth);
@@ -178,7 +184,7 @@ function furniture(b: any, routeDiagram: (side: number, b: number) => any) {
 }
 
 function fence(
-  b: any,
+  b: Build,
   mesh: MeshBasicMaterial,
   start: number,
   end: number,
@@ -225,21 +231,21 @@ export function parkScenery(
   routeDiagram: (
     side: number,
     index: number,
-  ) => (g: any, w: any, h: any) => void,
+  ) => (g: CanvasRenderingContext2D, w: number, h: number) => void,
 ) {
-  furniture(b, routeDiagram);
+  furniture(b as Build, routeDiagram);
   // prettier-ignore
   for (const [start,end,r] of [
     [-93.6,-24.59,6.925],[-92.3,-25.86,-6.81],
     [2.55,78.119,6.971],[1.23,77.928,-6.753],
     [87.12,121.44,-6.683],[87.03,118.14,7.037]
-  ]) fence(b,mesh,start,end,r);
-  parkPaving(b, t);
+  ]) fence(b as Build,mesh,start,end,r);
+  parkPaving(b as Build, t);
 }
 
 // Work in the island coordinates. The road crosses at a skew, with a
 // shallow S bend beside the southwest curb. The rail slots remain straight.
-function parkPaving(b: any, t: Record<string, MeshStandardMaterial>) {
+function parkPaving(b: Build, t: Record<string, MeshStandardMaterial>) {
   const weathered = (hex: number) => {
     const m = t.painted.clone();
     m.color.set(hex);

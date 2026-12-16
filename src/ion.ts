@@ -1,6 +1,8 @@
+import type { Player } from "./motion.ts";
+import type { CityLine, TrackLine } from "./rail.ts";
 import { ease } from "./scalar.ts";
-import type { GLTFLoader, GLTF } from "three/addons/loaders/GLTFLoader.js";
-import type { Bone, Group } from "three";
+import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { Group } from "three";
 
 import { Vector3 } from "three";
 import { asset } from "./asset.ts";
@@ -30,7 +32,7 @@ export const gateTime = (t: number) =>
 // The integral of a smooth speed change covers the distance at the mean
 // of the endpoint speeds. Fit the open stretches to the schedule, holding
 // the approach speeds fixed through switches, tight curves and UW gates.
-function leg(from: number, to: number, marks: any) {
+function leg(from: number, to: number, marks: number[][]) {
   let slow = 0,
     fast = 22;
   for (let j = 0; j < 40; j++) {
@@ -56,7 +58,7 @@ function leg(from: number, to: number, marks: any) {
   }
   return (phase: number) => {
     if (phase <= from) return marks[0][0];
-    if (phase >= to) return marks.at(-1)[0];
+    if (phase >= to) return marks.at(-1)![0];
     let i = 1;
     while (phase > marks[i][2] && i < marks.length - 1) i++;
     const [a, u, start] = marks[i - 1],
@@ -67,7 +69,7 @@ function leg(from: number, to: number, marks: any) {
   };
 }
 
-function northRun(line: any, south: boolean, start: number) {
+function northRun(line: CityLine, south: boolean, start: number) {
   // GRT 301 trips 168 and 299. Adjust the King leg for a 36 s cab
   // change without altering the running times either side of Research.
   const research = south ? -127.5 : -122.5;
@@ -126,8 +128,8 @@ const cabHold = 4;
 const mallSide = -1;
 
 function kingRun(
-  line: any,
-  street: { start: number; time: number; distance: (phase: any) => any },
+  line: CityLine,
+  street: { start: number; time: number; distance: (phase: number) => number },
   south: boolean,
   end: number,
 ) {
@@ -190,16 +192,16 @@ function kingRun(
   };
 }
 
-function route(base: any, south: boolean, start: number, end: number) {
+function route(base: TrackLine, south: boolean, start: number, end: number) {
   const uptown = streetLine(base, south);
   const city = base.conestoga != null;
   const line = city ? allenLine(uptown, south) : uptown;
-  const north = city ? northRun(line, south, start) : null;
+  const north = city ? northRun(line as CityLine, south, start) : null;
   const parkTime = parkArrival(line);
   const street = streetRun(uptown, south, parkTime, approach);
-  const king = city ? kingRun(line, street, south, end) : null;
+  const king = city ? kingRun(line as CityLine, street, south, end) : null;
   const terminal = south ? "willis" : "square";
-  const times = {
+  const times: Record<string, number[]> = {
     ...north?.times,
     uw: [0, campusDwell / 2],
     park: [parkTime, parkDwell / 2],
@@ -233,51 +235,48 @@ function route(base: any, south: boolean, start: number, end: number) {
   };
 }
 
+type TrainModel = ReturnType<typeof ionModel> & {
+  distance?: number;
+  line?: TrackLine;
+  open?: number;
+};
+
 export interface Run {
   direction: number;
   side: number;
   destination: string;
   phase: number;
-  parkTime: any;
-  terminal: any;
-  uptownTime: any;
+  parkTime: number;
+  terminal: string;
+  uptownTime: number;
   position: Vector3;
-  solve: any;
-  line: any;
+  solve: ReturnType<typeof articulated>;
+  line: TrackLine;
   sample: (clock: number) => void;
   nextStop: () => string | undefined;
-  phaseAt: (distance: number) => any;
+  phaseAt: (distance: number) => number | undefined;
   until: (stop: string, side?: number) => number;
-  wrapped?: boolean;
-  cycle?: number;
-  code?: number;
-  fade?: number;
-  cabTurn?: number;
-  distance?: any;
-  stop?: any;
-  open?: number;
-  seconds?: number;
-  accepting?: boolean;
-  warning?: boolean;
-  returnTrip?: ReturnType<typeof run>;
-  model?: {
-    group: Group;
-    cars: Bone[];
-    update: (
-      joints: Vector3[],
-      plusX?: number,
-      minusX?: number,
-      direction?: number,
-    ) => void;
-  };
-  wasWarning?: any;
-  speed?: number;
+  wrapped: boolean;
+  cycle: number;
+  code: number;
+  fade: number;
+  cabTurn: number;
+  distance: number;
+  stop: string | null;
+  open: number;
+  seconds: number;
+  accepting: boolean;
+  warning: boolean;
+  returnTrip: Run;
+  model?: TrainModel;
+  wasWarning?: boolean;
+  speed: number;
   visible?: boolean;
   d2?: number;
 }
 
 function run(
-  route: any,
+  route: Route,
   direction: number,
   index: number,
   start: number,
@@ -304,12 +303,11 @@ function run(
       const cycle = Math.floor((clock - offset - start) / period);
       const south = clock - offset - cycle * period;
       const phase = direction > 0 ? south : start + end - south;
-      this.wrapped = Math.abs((cycle - this.cycle!) % 2) === 1;
+      this.wrapped = Math.abs((cycle - this.cycle) % 2) === 1;
       this.cycle = cycle;
       // A train runs its return trip after each turn. Number the train, so a
       // passenger or a parked scooter keeps one code for good.
-      this.code =
-        trainCode + 2 * index + (mod(cycle, 2) ^ ((direction < 0) as any));
+      this.code = trainCode + 2 * index + (mod(cycle, 2) ^ +(direction < 0));
       this.phase = phase;
       const boundary = Math.min(phase - start, end - phase);
       this.fade = north ? 0 : 1 - ease((boundary - 0.23) / 0.89);
@@ -339,21 +337,23 @@ function run(
     phaseAt(distance: number) {
       if (!north) return;
       const { line } = route;
-      let a: number, b: number, section: any;
-      if (distance >= route.king.start) {
-        if (distance === line.allen) return times.allen[0];
-        if (distance === line.hospital) return times.hospital[0];
+      let a: number,
+        b: number,
+        section: { distance: (phase: number) => number };
+      if (distance >= route.king!.start) {
+        if (distance === line.allen) return times.allen![0];
+        if (distance === line.hospital) return times.hospital![0];
         a = approach;
         b = end;
-        section = route.king;
+        section = route.king!;
       } else {
-        if (distance < line.conestoga || distance > line.station) return;
+        if (distance < line.conestoga! || distance > line.station) return;
         if (distance === line.station) return 0;
-        for (const name of ["conestoga", "northfield", "research"])
+        for (const name of ["conestoga", "northfield", "research"] as const)
           if (distance === line[name]) return times[name][0];
         a = start;
         b = -campusDwell / 2;
-        section = route.north;
+        section = route.north!;
       }
       for (let i = 0; i < 36; i++) {
         const mid = (a + b) / 2;
@@ -372,14 +372,14 @@ function run(
   } as Run;
 }
 
-export function timetable(lines: any) {
+type Route = ReturnType<typeof route>;
+
+export function timetable(lines: TrackLine[]) {
   const city = lines[0].conestoga != null;
   const services = city ? 11 : 4;
   const end = city ? approach + 2 * headway : approach;
   const start = end - services * headway;
-  const routes = lines.map((line: any, i: number) =>
-    route(line, !i, start, end),
-  );
+  const routes = lines.map((line, i) => route(line, !i, start, end));
   const trips: ReturnType<typeof run>[] = [];
   for (let i = 0; i < services; i++) {
     const south = run(routes[0], 1, i, start, end);
@@ -391,14 +391,12 @@ export function timetable(lines: any) {
   return trips;
 }
 
-export function ionService(lines: any, group: Group) {
+export function ionService(lines: TrackLine[], group: Group) {
   const trips = timetable(lines);
-  const nearest = [null, null];
-  let loading: any,
+  const nearest: (Run | null)[] = [null, null];
+  let loading: Promise<void>,
     last = -Infinity;
-  function load(
-    loader: GLTFLoader | { loadAsync: (path: any) => Promise<GLTF> },
-  ) {
+  function load(loader: GLTFLoader | Pick<GLTFLoader, "loadAsync">) {
     // One model per track. Both share the same decoded parts and atlases.
     return (loading ??= loader
       .loadAsync(asset("/art/ION-504.glb"))
@@ -414,7 +412,7 @@ export function ionService(lines: any, group: Group) {
   }
   function tick(
     clock: number,
-    player: any,
+    player: Player | null | undefined,
     sound: (a: number, b: number, c: number) => void,
   ) {
     const ride = player?.ion;
@@ -442,36 +440,31 @@ export function ionService(lines: any, group: Group) {
       const d2 = (eye.x - position.x) ** 2 + (eye.z - position.z) ** 2;
       if (d2 > 200 ** 2) continue;
       const k = trip.direction > 0 ? 0 : 1;
-      if (nearest[k] && (nearest[k] as any).d2 <= d2) continue;
+      if (nearest[k] && nearest[k].d2! <= d2) continue;
       trip.d2 = d2;
-      nearest[k] = trip as any;
+      nearest[k] = trip;
     }
     for (const trip of nearest) {
       if (!trip) continue;
       const { model, distance, open, direction, side, line, d2 } = trip;
-      (trip as any).visible = (model as any).group.visible = true;
+      trip.visible = model!.group.visible = true;
       if (
-        (model as any).distance !== distance ||
-        (model as any).open !== open ||
-        (model as any).line !== line
+        model!.distance !== distance ||
+        model!.open !== open ||
+        model!.line !== line
       ) {
-        const joints = (trip as any).solve(distance + halfLength);
-        (model as any).update(
+        const joints = trip.solve(distance + halfLength);
+        model!.update(
           joints,
           side > 0 ? open : 0,
           side < 0 ? open : 0,
           direction,
         );
-        (model as any).distance = distance;
-        (model as any).line = line;
-        (model as any).open = open;
+        model!.distance = distance;
+        model!.line = line;
+        model!.open = open;
       }
-      if (
-        (trip as any).warning &&
-        !(trip as any).wasWarning &&
-        d2 < 81 ** 2 &&
-        sound
-      ) {
+      if (trip.warning && !trip.wasWarning && d2! < 81 ** 2 && sound) {
         sound(810, 0.84, 0.072);
         sound(1215, 0.69, 0.025);
       }

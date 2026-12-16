@@ -1,3 +1,4 @@
+import type { McSeat } from "./mc-room.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import {
@@ -26,12 +27,12 @@ export const gearDoors = [
   gear.door("E5 2814", 21.866, 5.334, 0, 2.164, { shopfront: true, swing: -1 }),
   gear.door("E5 2816", 23.292, 6.88, turn, 0.949, passage),
 ];
-export const gearSeats: any[] = [];
+export const gearSeats: McSeat[] = [];
 export const conference = studyGroup(gear, gearSeats, "E5/2103");
 conference.table(2.679, 2.786, 3.94, 1.103, false, 6, [-1, 1]);
 // In the conference room and along the workbenches you can approach
 // from behind the seats without walking through the table beside them.
-function rear(c: any, distance: number, offset = 0) {
+function rear(c: McSeat, distance: number, offset = 0) {
   c.approach = [
     c.x - distance * Math.sin(c.angle) + offset * Math.cos(c.angle),
     c.z - distance * Math.cos(c.angle) - offset * Math.sin(c.angle),
@@ -49,7 +50,7 @@ export const commons = {
     turned: boolean;
     places: number;
     laptop: boolean;
-    chairs: { x: number; z: any; yaw: number }[];
+    chairs: { x: number; z: number; yaw: number }[];
   }[],
 };
 function workbench(
@@ -63,7 +64,7 @@ function workbench(
   laptop = false,
 ) {
   const id = commons.name + "/" + commons.tables.length;
-  const chairs: { x: number; z: any; yaw: number }[] = [];
+  const chairs: { x: number; z: number; yaw: number }[] = [];
   for (const s of sides) {
     const yaw = turned ? -turn * s : s > 0 ? Math.PI : 0;
     const r = s * (d / 2 + 0.301);
@@ -79,7 +80,7 @@ function workbench(
         undefined,
         0.46,
       );
-      rear(gearSeats.at(-1), 0.607, turned ? 0 : 0.266);
+      rear(gearSeats.at(-1)!, 0.607, turned ? 0 : 0.266);
       chairs.push(c);
     }
   }

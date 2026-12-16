@@ -1,3 +1,4 @@
+import type { Flight } from "./levels.ts";
 import type { Walls } from "./motion.ts";
 
 import { flight, stairEdges } from "./levels.ts";
@@ -7,7 +8,18 @@ const [g, two, three, four] = physicsLevels;
 
 export const inBox = (x: number, z: number, [l, n, r, s]: number[]) =>
   x >= l && x <= r && z >= n && z <= s;
-export const physicsStairs: any[] = [];
+export interface PhysicsStair {
+  name: string;
+  style?: string;
+  low: number;
+  high: number;
+  hole: number[];
+  turn: number[];
+  half: number;
+  lower: Flight;
+  upper: Flight;
+}
+export const physicsStairs: PhysicsStair[] = [];
 
 // The entrance stair comes out from the west glazing, then doubles back
 // over the vending recess. Cuts are given at the inside faces of the rails.
@@ -237,7 +249,7 @@ alongZ(
   10,
 );
 
-export function physicsStairLevel(x: number, z: number, h: any) {
+export function physicsStairLevel(x: number, z: number, h: number) {
   for (const { low, high, half, turn, lower, upper } of physicsStairs) {
     if (h < low - 0.19 || h > high + 0.52) continue;
     if (inBox(x, z, turn) && Math.abs(half - h) < 0.74) return half;

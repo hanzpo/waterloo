@@ -1,5 +1,4 @@
 import type { Build } from "./build.ts";
-import type { Point } from "./types.ts";
 import { outlets } from "./directory.ts";
 import { revFrame } from "./village-floor.ts";
 import { utd } from "./college-halls.ts";
@@ -10,7 +9,7 @@ export function residenceCounters(b: Build) {
   function counter(
     building: string,
     index: number,
-    [x, z]: number[] | Point,
+    [x, z]: number[],
     y: number,
     face: number,
   ) {
@@ -22,7 +21,7 @@ export function residenceCounters(b: Build) {
       y,
       z,
       face,
-      name: "Order at " + store.name,
+      name: "Order at " + store!.name,
     });
   }
   counter("V1", 0, [-409.87, -275.105], 0.774, 0);

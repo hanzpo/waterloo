@@ -52,7 +52,7 @@ export function arcadeAt(x: number, z: number) {
 
 // Each pair of stations defines a concrete panel. The west sidewalk
 // falls to University. The fenced terrace stays level beside the drop.
-const edge = (x: number) => eastGrade(x, 160.38) + 0.035;
+const edge = (x: number) => eastGrade(x, 160.38)! + 0.035;
 const line = (xs: number[], y: number) => xs.map((x) => [x, y, edge(x)]);
 const apronBands = [
   line([742.78, 745, 750, 755, 760, 765.55], arcadeLevel).concat(

@@ -1,7 +1,8 @@
+import type { Group, Object3D } from "three";
+import type { Action } from "./types.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Walls, Player } from "./motion.ts";
 import type { World } from "./world.ts";
-import type { Group } from "three";
 import { installSixth } from "./mc-sixth.ts";
 import { installFifth } from "./mc-fifth.ts";
 import { installFourth } from "./mc-four.ts";
@@ -167,7 +168,7 @@ function hall(b: Build, walls: Walls) {
     b.box(x, 5.728, z, 2.34, 0.04, 0.29, 0xffffff, a, 0, 0, t.lit);
   }
   // 2085, between the two raked lecture theatres.
-  (firstFloor as any)(b, walls, label);
+  firstFloor(b, walls);
   b.box(63.45, head, -66.903, 4, 0.133, 14.501, enamel);
   b.box(63.45, 0.046, -61.078, 3.79, 0.018, 2.187, 0x414347);
   b.sign(66.19, 1.438, -58.493, 0.295, 0.124, 0, "MC   2085", "#383937");
@@ -324,8 +325,8 @@ function hall(b: Build, walls: Walls) {
 // floor including both shops in campus coordinates.
 function lounges(world: World) {
   const b = new Build(96),
-    actions: any[] = [],
-    layout: any[] = [];
+    actions: Action[] = [],
+    layout: number[][] = [];
   const h = 3.309;
   const wall = (
     x: number,
@@ -340,10 +341,11 @@ function lounges(world: World) {
     if (height > 2.111)
       b.box(x, 0.061, z, w + 0.031, 0.122, d + 0.031, 0x3b3937);
   };
-  const table = (...p: any[]) => studyTable(b, layout, ...(p as [any, any]));
+  const table = (...p: number[]) =>
+    studyTable(b, layout, ...(p as [number, number]));
   const zone = (name: string, x: number, z: number) =>
     actions.push({ name, x, z });
-  b.walls = floorWalls(world.walls.between(4.725, 8.772), mcGrid) as any;
+  b.walls = floorWalls(world.walls.between(4.725, 8.772), mcGrid) as Walls;
   const warm = t.terrazzo.clone();
   warm.color.setRGB(2.467, 3.171, 3.263);
   warm.roughness = 0.311;
@@ -499,7 +501,7 @@ function lounges(world: World) {
 export function installMath(
   world: World,
   loadChairs?: (() => Promise<GLTF>) | undefined,
-  register?: (chairs: any) => void,
+  register?: (chairs: Object3D) => void,
 ) {
   const b = new Build();
   b.walls = world.walls.between(1.122, 4.016);

@@ -1,4 +1,6 @@
-import type { Car } from "./types.ts";
+import type { Run } from "./ion.ts";
+import type { TrackLine } from "./rail.ts";
+import type { LineBus } from "./road-types.ts";
 import { queueUptownBus, uptownBusSpeed } from "./bus-uptown.ts";
 import { northRoadSignal } from "./ion-north-signals.ts";
 import { tutteCrossing } from "./east-grade.ts";
@@ -8,12 +10,12 @@ import { gateTime, northArrival } from "./ion.ts";
 
 function crossing(
   site: number[] | (string | number)[],
-  lines: any[],
+  lines: TrackLine[],
   span: number,
 ) {
   const [x, z, yaw] = site;
-  const s = Math.sin(yaw as any),
-    c = Math.cos(yaw as any);
+  const s = Math.sin(yaw as number),
+    c = Math.cos(yaw as number);
   const south = crossingTimes(site, lines[0]);
   const north = crossingTimes(site, lines[1])
     .reverse()
@@ -23,7 +25,7 @@ function crossing(
     const t = middle + gateTime(time - middle);
     return t >= first - 11.5 && t < last + 6.1;
   }
-  return (bus: Car, clock: number, dx: number, dz: number) => {
+  return (bus: LineBus, clock: number, dx: number, dz: number) => {
     const a = bus.x - (x as number),
       b = bus.z - (z as number);
     if (Math.abs(a) > 85 || Math.abs(b) > 58) return Infinity;
@@ -44,14 +46,14 @@ function crossing(
 }
 
 interface Bar {
-  distance?: any;
+  distance?: number;
 }
 
-export function busSignals(track: any) {
+export function busSignals(track: { lines: TrackLine[]; trips: Run[] }) {
   const station = crossing(tutteCrossing, track.lines, 10.8);
   const avenue = crossing(university, track.lines, 10);
   const bar: Bar = {};
-  const signal = (bus: any, clock: number) => {
+  const signal = (bus: LineBus, clock: number) => {
     const dx = Math.sin(bus.angle),
       dz = Math.cos(bus.angle);
     let gap = Math.min(station(bus, clock, dx, dz), avenue(bus, clock, dx, dz));
@@ -66,15 +68,15 @@ export function busSignals(track: any) {
     );
     if (
       aspect === "red" ||
-      (aspect === "amber" && bar.distance > (bus.v * bus.v) / 5.6)
+      (aspect === "amber" && bar.distance! > (bus.v * bus.v) / 5.6)
     )
-      gap = Math.min(gap, bar.distance - 1.1);
+      gap = Math.min(gap, bar.distance! - 1.1);
     return Math.min(
       Math.sqrt(Math.max(0, 3.4 * gap)),
       uptownBusSpeed(bus, clock, track.trips),
     );
   };
-  signal.enter = (bus: Car, clock: number) =>
+  signal.enter = (bus: LineBus, clock: number) =>
     queueUptownBus(bus, clock, track.trips);
   return signal;
 }

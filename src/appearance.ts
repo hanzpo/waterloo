@@ -47,34 +47,36 @@ export const dyes = fabrics.length;
 const block = actors.length * dyes,
   outfits = block * outerwear.length;
 // Preserve the original preset and v1 numeric ranges.
+// A preset has a number. A look that the player made in the creator is text.
+export type Look = number | string;
 export const presetCount = outfits * hairColours.length;
 export const lookCount = presetCount + combinations;
-export const validLook = (n: any) =>
+export const validLook = (n: unknown): n is Look =>
   (Number.isSafeInteger(n) &&
     (n as number) >= 0 &&
     (n as number) < lookCount) ||
   validProfile(n);
-export const isCustom = (look: number) =>
+export const isCustom = (look: Look) =>
   typeof look === "string" || look >= presetCount;
-export function customLook(traits: any) {
+export function customLook(traits: Record<string, number>) {
   const value = pack(traits);
   return typeof value === "string" ? value : presetCount + value;
 }
-export function actorId(look: number | string | undefined) {
+export function actorId(look: Look | undefined) {
   if (typeof look === "string") return profileIndex(look, "sex");
   if (look! < presetCount) return Math.floor((look! % block) / dyes);
   // Each sex uses one base atlas. Sculpting a new face keeps skin
   // colour consistent and requires no additional download.
   return (look! - presetCount) % 2;
 }
-export function outfitId(look: number) {
+export function outfitId(look: Look) {
   if (typeof look === "string") return profileIndex(look, "outfit");
   return look < presetCount
     ? (actorId(look) + Math.floor(look / block)) % outerwear.length
     : Math.floor((look - presetCount) / 6) % outerwear.length;
 }
 export const hairId = (look: number) => Math.floor(look / outfits);
-export function traitsOf(look: number) {
+export function traitsOf(look: Look) {
   if (typeof look === "string") return unpack(look);
   if (look >= presetCount) return unpack(look - presetCount);
   const id = actorId(look);
@@ -124,20 +126,20 @@ interface SavedProfile {
 
 export function savedProfile() {
   let name = "",
-    look: number | string | null = null;
+    look: Look | null = null;
   try {
     name = localStorage.getItem("playerName") ?? "";
     look = localStorage.getItem("playerLook");
   } catch {}
   if (look !== null && /^\d+$/.test(look)) look = Number(look);
-  const fresh = !validLook(look!);
+  const fresh = !validLook(look);
   return {
     name,
     look: fresh ? customLook(starter()) : look,
     fresh,
   } as SavedProfile;
 }
-export function saveProfile(name: string, look: string | number) {
+export function saveProfile(name: string, look: Look) {
   try {
     localStorage.setItem("playerName", name);
     localStorage.setItem("playerLook", String(look));

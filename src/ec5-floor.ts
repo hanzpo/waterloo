@@ -1,4 +1,4 @@
-import type { Matrix4 } from "three";
+import type { AisleSeat } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { onPlan } from "./plan.ts";
 import { flight, stairEdges } from "./levels.ts";
@@ -20,11 +20,16 @@ import { ec5Frame, ec5Levels } from "./ec5-frame.ts";
 const { local, point } = ec5Frame;
 const [main] = ec5Levels;
 const stairs = climbs.map(([a, b, width, count]) => {
-  const campus = ([u, y, v]: any) => {
+  const campus = ([u, y, v]: number[]) => {
     const [x, z] = point(u, v);
     return [x, y, z];
   };
-  return flight(campus(a), campus(b), width as number, count as number);
+  return flight(
+    campus(a as number[]),
+    campus(b as number[]),
+    width as number,
+    count as number,
+  );
 });
 const nearby = (x: number, z: number) =>
   x >= 438 && x <= 505 && z >= -365 && z <= -294;
@@ -50,22 +55,22 @@ function theatre(u: number, v: number) {
   return rows.at(-1)![1];
 }
 
-function storey(h: any) {
+function storey(h: number) {
   for (let i = 1; i < ec5Levels.length; i++)
     if (h < (ec5Levels[i - 1] + ec5Levels[i]) / 2) return i - 1;
   return ec5Levels.length - 1;
 }
-export function ec5Level(x: number, z: number, h: number | Matrix4 = 0) {
+export function ec5Level(x: number, z: number, h: number = 0) {
   if (!nearby(x, z)) return;
   const [u, v] = local(x, z);
   const i = storey(h);
   if (!onPlan(u, v, outline[i ? 1 : 0])) return ec5Approach(x, z);
   for (const f of stairs) {
     const y = f.tread(x, z);
-    if (y !== undefined && Math.abs((h as number) - y) < 0.82) return y;
+    if (y !== undefined && Math.abs(h - y) < 0.82) return y;
   }
   for (const [y, p] of landings)
-    if (Math.abs((h as number) - y) < 0.82 && onPlan(u, v, p)) return y;
+    if (Math.abs(h - y) < 0.82 && onPlan(u, v, p)) return y;
   return i ? ec5Levels[i] : theatre(u, v);
 }
 export function ec5Location(x: number, z: number, h = main) {
@@ -105,7 +110,7 @@ const theatreSeats = aisleSeats.slice(0, endSeats);
 export function ec5SeatNear(x: number, z: number, h: number) {
   if (!nearby(x, z)) return;
   const [u, v] = local(x, z);
-  let seat = flatSeats(u, v, h);
+  let seat: Omit<AisleSeat, "approach"> | undefined = flatSeats(u, v, h);
   if (
     !seat &&
     u >= 9.966 &&

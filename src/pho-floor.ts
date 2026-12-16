@@ -39,8 +39,8 @@ function rampY(u: number, v: number) {
   // Diagonal from the left side of the landing to the right at the toe.
   return (
     diningLevel +
-    (rampEnds[1] - diningLevel) * t +
-    Math.max(t - a, 0) * (rampEnds[0] - rampEnds[1])
+    (rampEnds[1]! - diningLevel) * t +
+    Math.max(t - a, 0) * (rampEnds[0]! - rampEnds[1]!)
   );
 }
 export function phoSurface(x: number, z: number) {

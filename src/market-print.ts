@@ -316,20 +316,18 @@ function dishes(
   if (menu) {
     const { store } = byId[key.slice(4)];
     tile(g, w, h, key === "menuMB" ? "#683824" : "#232320");
-    const step = w / store.menu.length;
-    store.menu.forEach(
-      ({ title, cost }: { title: string; cost: any }, i: number) => {
-        const x = step * (i + 0.5);
-        if (i) {
-          g.fillStyle = "#dac698";
-          g.fillRect(x - step * 0.5, 11, 0.757, 77);
-        }
-        if (key === "menuMB") bun(g, x, 33, 57);
-        else meal(g, x, 31, 30.8, i % 2);
-        word(g, title, x, 66, 14.1, step * 0.899, cream);
-        word(g, "$" + cost, x, 83, 12, step * 0.882, "#efab5f");
-      },
-    );
+    const step = w / store!.menu.length;
+    store!.menu.forEach(({ title, cost }, i) => {
+      const x = step * (i + 0.5);
+      if (i) {
+        g.fillStyle = "#dac698";
+        g.fillRect(x - step * 0.5, 11, 0.757, 77);
+      }
+      if (key === "menuMB") bun(g, x, 33, 57);
+      else meal(g, x, 31, 30.8, i % 2);
+      word(g, title, x, 66, 14.1, step * 0.899, cream);
+      word(g, "$" + cost, x, 83, 12, step * 0.882, "#efab5f");
+    });
     return;
   }
   if (key === "wokmenu") {

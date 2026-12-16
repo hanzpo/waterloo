@@ -1,3 +1,5 @@
+import type { ShopPanel } from "./shop-panel.ts";
+import type { repeatPanel } from "./repeat-panel.ts";
 import {
   lowRow as L,
   teaRow as H,
@@ -94,7 +96,7 @@ function bulb(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
 }
 function flowers(
   g: CanvasRenderingContext2D,
-  crane: (g: any, ink: string) => void,
+  crane: (g: CanvasRenderingContext2D, ink: string) => void,
 ) {
   const tone = ["#d58980", "#e6b642", "#e0ddc1", "#8dbbc1", "#b486a6"];
   for (const [i, [x, y, r]] of [
@@ -256,8 +258,8 @@ function groceryWindow(g: CanvasRenderingContext2D, i: number) {
   );
 }
 export function foodWindows(
-  panel: (...args: any) => any,
-  crane: (g: any, c: string) => void,
+  panel: ShopPanel,
+  crane: (g: CanvasRenderingContext2D, c: string) => void,
 ) {
   const frost = (a: number, b: number, s: string) => {
     panel(
@@ -539,7 +541,7 @@ export function foodWindows(
     v: number,
     w: number,
     h: number,
-    draw: (g: any) => void,
+    draw: (g: CanvasRenderingContext2D) => void,
   ) => {
     const [x, z] = cash.point(u, v);
     panel(x, y, z, w, h, cash.angle, 160, 84, draw, 186);
@@ -610,7 +612,7 @@ function grillPosters(
     f: number,
     g: number,
     h: number,
-    v8: (g: any) => void,
+    v8: (g: CanvasRenderingContext2D) => void,
     v9: number,
   ) => void,
 ) {
@@ -877,10 +879,10 @@ function teaBoards(
     E: number,
     g: number,
     h: number,
-    v8: (g: any) => void,
+    v8: (g: CanvasRenderingContext2D) => void,
     v9: number,
   ) => void,
-  stag: (g: any, b: string) => void,
+  stag: (g: CanvasRenderingContext2D, b: string) => void,
 ) {
   // The Alley. Shadow play on the mural carries onto the tree.
   panel(
@@ -1049,9 +1051,9 @@ function northMenus(
     f: number,
     g: number,
     h: number,
-    v8: (g: any) => void,
+    v8: (g: CanvasRenderingContext2D) => void,
     v9: number,
-  ) => any,
+  ) => ReturnType<typeof repeatPanel>,
 ) {
   // Harvey's overhead boards reflect the dog-leg at the topping station.
   const list = [
@@ -1288,7 +1290,7 @@ function memoryWall(g: CanvasRenderingContext2D) {
 function framed(
   g: CanvasRenderingContext2D,
   i: number,
-  crane: (g: any, c: string) => void,
+  crane: (g: CanvasRenderingContext2D, c: string) => void,
 ) {
   tile(g, 119, 164, "#ebe6db");
   const c = [ink, "#6e674e", "#523122", "#c6964c"][i];
@@ -1374,10 +1376,10 @@ function wallArt(
     W: number,
     g: number,
     h: number,
-    v8: (g: any) => void,
+    v8: (g: CanvasRenderingContext2D) => void,
     v9: number,
   ) => void,
-  crane: (g: any, c: string) => void,
+  crane: (g: CanvasRenderingContext2D, c: string) => void,
 ) {
   for (const [j, v] of [-2.019, -5.667].entries()) {
     panel(
@@ -1672,19 +1674,19 @@ function wallArt(
 }
 export function westMenus(
   panel: (
-    u: any,
-    y: any,
-    v: any,
-    w: any,
-    h: any,
-    a: any,
-    dw: any,
-    dh: any,
-    draw: any,
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    a: number,
+    dw: number,
+    dh: number,
+    draw: (g: CanvasRenderingContext2D) => void,
     res?: number,
-  ) => any,
-  stag: (g: any, c: string) => void,
-  crane: (g: any, c: string) => void,
+  ) => ReturnType<typeof repeatPanel>,
+  stag: (g: CanvasRenderingContext2D, c: string) => void,
+  crane: (g: CanvasRenderingContext2D, c: string) => void,
 ) {
   teaBoards(panel, stag);
   northMenus(panel);

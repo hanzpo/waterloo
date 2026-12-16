@@ -200,7 +200,7 @@ export function skyWalls(walls: Walls) {
       false,
     );
 }
-export function skyY(x: number, z: number, h: any) {
+export function skyY(x: number, z: number, h: number) {
   if (x < 289.71 || x > 373 || z < 3.38 || z > 40.997) return;
   if (z >= 35.137 && x < 304.53) {
     if (x <= 293.313 && Math.abs(h - shop) > 1.56) return;

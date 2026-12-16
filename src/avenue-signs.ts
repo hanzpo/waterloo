@@ -12,7 +12,7 @@ const routes = {
 };
 function lettering(
   g: CanvasRenderingContext2D,
-  label: any,
+  label: string | number,
   x: number,
   y: number,
   w: number,
@@ -23,7 +23,7 @@ function lettering(
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.font = "bold " + h + "px Arial";
-  g.fillText(label, x, y, w);
+  g.fillText(String(label), x, y, w);
 }
 function flag(id: number) {
   return (g: CanvasRenderingContext2D, w: number, h: number) => {
@@ -55,7 +55,7 @@ function flag(id: number) {
       w * 0.115,
       "#1d3453",
     );
-    for (const [i, n] of (routes as any)[id].entries()) {
+    for (const [i, n] of routes[id as keyof typeof routes].entries()) {
       const x = w * (0.099 + 0.422 * (i % 2)),
         y = h * (0.429 + 0.162 * Math.floor(i / 2));
       g.fillStyle = n === 202 ? "#17694a" : "#244e82";

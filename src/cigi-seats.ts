@@ -54,7 +54,8 @@ function auditorium(
 export function cigiSeatNear(x: number, z: number, y: number) {
   if (x < 912 || x > 980 || z < 1375 || z > 1426) return;
   const [u, v] = cigi.local(x, z);
-  let target: any;
+  // Across, along, angle, floor and number.
+  let target: number[] | undefined;
   if (u > 22.64 && u < 39.58 && v > -12.12 && v < 1.72) {
     target = auditorium(u, v, y);
   } else {
@@ -70,19 +71,17 @@ export function cigiSeatNear(x: number, z: number, y: number) {
       const across = angle === Math.PI / 2 ? dz : dx;
       if ((rear ? -front : front) < 0.464 || Math.abs(across) > 0.641) continue;
       best = d;
-      target = [a, b, angle, floor, i + 250];
+      target = [a, b, angle, floor, i + 250] as number[];
     }
   }
   if (!target) return;
-  const [sx, sz] = cigi.point(target[0] as number, target[1]);
+  const [sx, sz] = cigi.point(target[0], target[1]);
   return {
     id: "CIGI/" + target[4],
     x: sx,
     z: sz,
-    y:
-      (target[3] as number) +
-      (((target[4] as number) < 250 ? 0.451 : 0.448) as number),
-    angle: cigi.angle + (target[2] as number),
+    y: target[3] + (target[4] < 250 ? 0.451 : 0.448),
+    angle: cigi.angle + target[2],
     approach: [x, z, y],
   };
 }

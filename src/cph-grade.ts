@@ -13,7 +13,11 @@ export function pollockLimit(z: number) {
   return z < starts[1] ? limits[0] : z < starts[2] ? limits[1] : limits[2];
 }
 const west = [325, 330, 335, 342, 348];
-function row(z: number, xs: number[], sample: (x: any, z: any) => any) {
+function row(
+  z: number,
+  xs: number[],
+  sample: (x: number, z: number) => number,
+) {
   return [z, ...xs.map((x) => sample(x, z))];
 }
 const east = (x: number, z: number) => eastGrade(x, z) ?? 0;

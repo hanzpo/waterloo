@@ -3,7 +3,7 @@ import { worldPoint, joins, carriageways } from "./northfield-bridge.ts";
 
 // Retain the original far ends of every through road and walk. Filtering
 // only the rendered ribbons leaves map navigation and track data intact.
-const tails = new Map([
+const tails = new Map<number, [count: number, pair?: number[][]]>([
   [2361886803, [2, joins.westSouth]],
   [1961582455, [14, joins.westNorthWalk]],
   [3844400435, [6, joins.westSouthWalk]],
@@ -33,14 +33,12 @@ export function northfieldApproaches(key: string, rows: number[][]) {
     if (!part) return row;
     const [count, pair] = part;
     const end = pair
-      ? worldPoint(
-          (pair as any)[0].map(
-            (v: number, i: number) => (v + (pair as any)[1][i]) / 2,
-          ),
-        ).map((v, i) => (v - origin[i]) * 10)
+      ? worldPoint(pair[0].map((v, i) => (v + pair[1][i]) / 2)).map(
+          (v, i) => (v - origin[i]) * 10,
+        )
       : [];
-    return (count as number) > 0
-      ? [...row.slice(0, (count as number) + 1), ...end]
-      : [row[0], ...end, ...row.slice(count as any)];
+    return count > 0
+      ? [...row.slice(0, count + 1), ...end]
+      : [row[0], ...end, ...row.slice(count)];
   });
 }

@@ -62,7 +62,7 @@ const obsolete = new Set([
   "80.3,-180.01",
   "150.97,-244.64",
 ]);
-export function sitePath(type: string, path: any, i: number) {
+export function sitePath(type: string, path: number[][], i: number) {
   const [x, z] = path[0];
   if (type === "service")
     return (

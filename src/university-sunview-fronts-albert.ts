@@ -184,7 +184,7 @@ function podium(
     x,
     191.72 - ((x - 935.1) * 2.64) / 81.98,
   ];
-  const fromCurb = ([, z]: [any, number]): [number, number] => [
+  const fromCurb = ([, z]: [number, number]): [number, number] => [
     1022.56 + ((z - 205.72) * 5.1) / 23.9,
     z,
   ];

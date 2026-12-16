@@ -368,7 +368,7 @@ export function cores(
         const y = H * (0.942 - (i - 1) * 0.084);
         g.font = "bold 36px Arial";
         g.fillStyle = i === n ? "#ffcf2b" : "#ffffff";
-        g.fillText(i as any, 24, y);
+        g.fillText(String(i), 24, y);
         g.font = "32px Arial";
         g.fillText(directory[i], 94, y, 392);
       }

@@ -1,5 +1,7 @@
+import type { LabRoom } from "./mc-room.ts";
 // Computer rooms off 2084. The exposed 2063 pier and both duct enclosures
 // step in different directions. The 2061 rear worktop is inside the return.
+import type { Walls } from "./motion.ts";
 import type { secondLabs } from "./mc-lab-floor.ts";
 import type { World } from "./world.ts";
 import { Build, textures as t } from "./build.ts";
@@ -131,18 +133,18 @@ function islands(b: Build, r: (typeof secondLabs)[number]) {
     deskPlace(b, r, seat);
     if (r.computer === "mini") {
       b.box(
-        seat.u - 0.295 * seat.side,
+        seat.u! - 0.295 * seat.side!,
         0.763,
-        seat.desk - 0.077 * seat.side,
+        seat.desk! - 0.077 * seat.side!,
         0.196,
         0.036,
         0.196,
         0xbcbcb9,
       );
       b.box(
-        seat.u - 0.295 * seat.side,
+        seat.u! - 0.295 * seat.side!,
         0.766,
-        seat.desk - 0.176 * seat.side,
+        seat.desk! - 0.176 * seat.side!,
         0.16,
         0.023,
         0.006,
@@ -152,7 +154,7 @@ function islands(b: Build, r: (typeof secondLabs)[number]) {
   }
 }
 
-function lighting(b: Build, r: any) {
+function lighting(b: Build, r: LabRoom) {
   const edge = r.width / 2;
   b.floor(
     [
@@ -319,7 +321,7 @@ export function installLabs(world: World) {
     b.walls = floorWalls(
       world.walls.between(r.y - 0.235, r.y + 1.589),
       r.frame,
-    ) as any;
+    ) as Walls;
     islands(b, r);
     lighting(b, r);
     if (r.number.startsWith("2")) labEnd(b, r);

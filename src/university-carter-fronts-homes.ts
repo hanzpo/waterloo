@@ -1,34 +1,7 @@
-import type { Point } from "./types.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Lot } from "./king-south-kit.ts";
 import { entrance, windows } from "./university-carter-fronts-flats.ts";
 
-export interface Options {
-  block: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: string,
-    h: number,
-    v8: string | null,
-    v9?: boolean,
-  ) => any;
-  pitch: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: number,
-    h: number,
-    v8: number,
-  ) => void;
-}
-
-export function bungalow({ block, pitch }: Options) {
+export function bungalow({ block, pitch }: Lot) {
   const [front, left, rear, right] = block(
     0,
     0,
@@ -51,45 +24,7 @@ export function bungalow({ block, pitch }: Options) {
   block(8.1, 8.73, 8.85, 9.26, 3.01, 4.71, "clinker", 0xcdc5bc, "metal");
 }
 
-export interface OptionsParts {
-  block: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: string,
-    undefined: number | undefined,
-    v8: null,
-    v9: boolean,
-    v10: number,
-  ) => any;
-  pitch: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: number,
-    h: number,
-    v8?: number,
-    v9?: number,
-  ) => void;
-  sides: (
-    a: any,
-    b: number,
-    c: number,
-    d: string,
-    e: number,
-    f: boolean,
-    g: number,
-  ) => any;
-  rect: (a: number, b: number, c: number, d: number) => any;
-}
-
-export function carter({ block, pitch, sides, rect }: OptionsParts) {
+export function carter({ block, pitch, sides, rect }: Lot) {
   const [front, left, , right] = block(
     0,
     0,
@@ -141,32 +76,7 @@ export function carter({ block, pitch, sides, rect }: OptionsParts) {
   windows(rear, [2.89, 9.11], [0.36, 2.91, 5.5], 2.13, 1.38, "paired0");
 }
 
-export interface OptionsParts2 {
-  block: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: string,
-    h: number,
-    v8: null,
-    v9: boolean,
-  ) => any;
-  pitch: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: number,
-    h: number,
-  ) => void;
-}
-
-export function fourplex({ block, pitch }: OptionsParts2) {
+export function fourplex({ block, pitch }: Lot) {
   const [front, west, , east] = block(
     0.12,
     0,
@@ -205,44 +115,7 @@ export function fourplex({ block, pitch }: OptionsParts2) {
   entrance(rear, 5.71, 0, "door1");
 }
 
-export interface OptionsParts3 {
-  sides: (
-    a: any,
-    b: number,
-    c: number,
-    d: string,
-    e: number,
-    f: boolean,
-    g: number,
-  ) => any;
-  rect: (a: number, b: number, c: number, d: number) => any;
-  block: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: string,
-    undefined: undefined,
-    v8: string,
-    v9: boolean,
-    v10: number,
-  ) => void;
-  pitch: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: number,
-    h: number,
-    v8: number,
-  ) => void;
-}
-
-export function duplex({ sides, rect, block, pitch }: OptionsParts3) {
+export function duplex({ sides, rect, block, pitch }: Lot) {
   const [, west, south, east] = sides(
     rect(0, 0, 14.56, 9.06),
     -0.09,
@@ -278,35 +151,7 @@ export function duplex({ sides, rect, block, pitch }: OptionsParts3) {
 
 const end = [0xe9e2da, 0xf6f7ed, 0xd2d8df, 0xfafafa, 0xe7e9f0];
 
-export interface OptionsParts4 {
-  p: (u: number, v: number) => Point;
-  mesh: FrontageMesh;
-  sides: (
-    ring: Point[],
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: any,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => any;
-  block: (
-    l: number,
-    t: number,
-    r: any,
-    b: any,
-    y: any,
-    top: any,
-    skin: string | number,
-    tint?: number | null,
-    roof?: string,
-    solid?: boolean,
-    open?: number,
-  ) => any;
-}
-
-export function royal({ p, mesh, sides, block }: OptionsParts4) {
+export function royal({ p, mesh, sides, block }: Lot) {
   const ring = [
     [18.73, 0],
     [0, 0],
@@ -384,23 +229,7 @@ export function royal({ p, mesh, sides, block }: OptionsParts4) {
   mesh.cap(plant, 32.36);
 }
 
-export function garage({
-  block,
-}: {
-  block: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: string,
-    h: number,
-    v8: string,
-    v9: boolean,
-    v10?: number,
-  ) => any;
-}) {
+export function garage({ block }: Pick<Lot, "block">) {
   const [face] = block(
     0,
     0,

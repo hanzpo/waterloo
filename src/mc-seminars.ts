@@ -1,8 +1,8 @@
+import type { Landing } from "./mc-grid.ts";
+import type { McRoom, McSeat } from "./mc-room.ts";
 // Teaching rooms round the MC courtyard. Centre lines and jambs from
 // the December 2023 plan. The east stairs are at the top of the drawing.
 
-import type { Frame } from "./plan.ts";
-import type { Car } from "./types.ts";
 import { mcGrid, mcRoom, fifth, sixth, westLandings } from "./mc-grid.ts";
 const PI = Math.PI;
 const left = -PI / 2,
@@ -10,18 +10,7 @@ const left = -PI / 2,
 
 // Number of chairs along each edge of the rectangular table, clockwise
 // from the front. The two study tables have individual chairs drawn.
-interface Boardroom {
-  number: string;
-  frame: Frame;
-  width: number;
-  depth: number;
-  annex: number[];
-  table: number[];
-  y?: number;
-  ends?: any;
-}
-
-const boardroom: Boardroom = {
+const boardroom = {
   number: "5201",
   frame: mcRoom(27.965, 7.159),
   width: 5.459,
@@ -29,17 +18,6 @@ const boardroom: Boardroom = {
   annex: [2.729, 4.258, 5.217, 8.119],
   table: [0.087, 4.095, 1.715, 4.786, 2, 7, 2, 7],
 };
-interface PureMath {
-  number: string;
-  frame: Frame;
-  width: number;
-  depth: number;
-  table: number[];
-  y?: number;
-  annex?: any;
-  ends?: any;
-}
-
 const pureMath = [
   {
     number: "5403",
@@ -47,7 +25,7 @@ const pureMath = [
     width: 4.89,
     depth: 10.241,
     table: [0, 4.982, 1.196, 6.878, 1, 10, 1, 10],
-  } as PureMath,
+  },
   {
     number: "5413",
     frame: mcRoom(-28.527, -7.995, right),
@@ -56,19 +34,6 @@ const pureMath = [
     table: [0, 5.87, 1.084, 7.913, 1, 11, 1, 11],
   },
 ];
-interface Math {
-  number: string;
-  frame: Frame;
-  width: number;
-  depth: number;
-  annex: number[];
-  range: number;
-  runs: number[][];
-  loose: boolean;
-  y?: number;
-  ends?: any;
-}
-
 const maths = [
   {
     number: "5417",
@@ -84,7 +49,7 @@ const maths = [
       [z, 0.59, 2.802, 3],
     ]),
     loose: true,
-  } as Math,
+  },
   {
     number: "5479",
     frame: mcRoom(-8.969, 6.448),
@@ -100,20 +65,7 @@ const maths = [
   },
 ];
 
-export interface Tutte {
-  number: string;
-  frame: Frame;
-  width: number;
-  depth: number;
-  rows: number[][];
-  benches: number[];
-  y?: number;
-  annex?: any;
-  ends?: any;
-  table?: any;
-}
-
-export const tutte: Tutte = {
+export const tutte = {
   number: "5501",
   frame: mcRoom(-28.028, 0.395, right),
   width: 12.246,
@@ -129,19 +81,7 @@ export const tutte: Tutte = {
     [8.064, 3],
   ],
   benches: [2.311, 5.554, 8.807],
-};
-interface Common {
-  number: string;
-  frame: Frame;
-  width: number;
-  range: number;
-  depth: number;
-  table: number[];
-  y?: number;
-  annex?: any;
-  ends?: any;
-}
-
+} as McRoom & { rows: number[][]; benches: number[] };
 const commons = [
   {
     number: "5437",
@@ -150,7 +90,7 @@ const commons = [
     range: 33,
     depth: 3.563,
     table: [0, 1.754, 2.254, 1.031, 3, 1, 3, 1],
-  } as Common,
+  },
   {
     number: "5459",
     frame: mcRoom(20.237, 11.803),
@@ -166,33 +106,20 @@ export const fifthClasses = [
   ...maths,
   tutte,
   ...commons,
-];
+] as McRoom[];
 for (const r of fifthClasses) r.y = fifth;
 
-interface Seat {
-  id: string;
-  x: any;
-  z: any;
-  y: any;
-  u: number;
-  v: number;
-  facing: number;
-  angle: any;
-  bench: boolean;
-  approach?: any;
-}
-
-export function seminarSeats(r: any) {
-  const seats: any[] = [];
+export function seminarSeats(r: McRoom) {
+  const seats: McSeat[] = [];
   function chair(
     u: number,
     v: number,
     facing: number,
-    stand: number[],
+    stand: number[] | undefined,
     bench = false,
   ) {
     const [x, z] = r.frame.point(u, v);
-    const seat: Seat = {
+    const seat: McSeat = {
       id: "MC/" + r.number + "/" + seats.length,
       x,
       z,
@@ -207,23 +134,23 @@ export function seminarSeats(r: any) {
     seats.push(seat);
   }
   if (r === tutte) {
-    for (const [v, n] of r.rows) {
+    for (const [v, n] of r.rows as number[][]) {
       for (const side of [-1, 1])
         for (let j = 0; j < n; j++) {
           const u = side * (0.964 + j * 0.789);
-          let stand: any;
+          let stand: number[] | undefined;
           if (!j) stand = [side * 0.245, v];
           else if (j === n - 1) stand = [u + side * 0.744, v];
           chair(u, v, PI, stand);
         }
     }
-    for (const z of r.benches)
+    for (const z of r.benches!)
       for (const offset of [-0.833, -0.278, 0.278, 0.833]) {
         const v = z + offset;
         chair(-5.691, v, right, [-4.891, v], true);
       }
   } else {
-    const [cx, cz, w, d, n, e, s, a] = r.table;
+    const [cx, cz, w, d, n, e, s, a] = r.table!;
     const l = cx - w / 2,
       near = cz - d / 2,
       far = cz + d / 2;
@@ -238,7 +165,7 @@ export function seminarSeats(r: any) {
           u,
           v,
           side > 0 ? PI : 0,
-          (stand > 0.401 && stand < r.depth - 0.401 ? [u, stand] : undefined)!,
+          stand > 0.401 && stand < r.depth - 0.401 ? [u, stand] : undefined,
         );
       }
       for (let j = 0; j < along; j++) {
@@ -249,7 +176,7 @@ export function seminarSeats(r: any) {
           u,
           v,
           side > 0 ? left : right,
-          (Math.abs(stand) < r.width / 2 - 0.384 ? [stand, v] : undefined)!,
+          Math.abs(stand) < r.width / 2 - 0.384 ? [stand, v] : undefined,
         );
       }
     }
@@ -279,7 +206,7 @@ function seminarHeads(
   }));
 }
 
-function worldHead(d: Car) {
+function worldHead(d: ReturnType<typeof seminarHeads>[number]) {
   const [x, z] = mcGrid.point(d.x, d.z);
   return { ...d, x, z, angle: d.angle + mcGrid.angle };
 }
@@ -294,66 +221,12 @@ export const fifthHeads = seminarHeads(fifth, [
   ["5201", "5821", 25.156, 7.738, left, 1.018, -1, -1],
   ["5201", "5201A", 30.139, 15.359, 0, 1.064, 1, 1],
 ]);
-export const fifthDoors = fifthHeads.map(worldHead as any);
-fifthDoors.push(westLandings[1] as any);
+export const fifthDoors: Landing[] = fifthHeads.map(worldHead);
+fifthDoors.push(westLandings[1]);
 
 // MC 06, May 2023. The 6029 desks sit between two side aisles at
 // the rear doors, while 6460 has a group of three either side of
 // a central passage. 6483 faces across the short dimension.
-export interface SixthClasse4 {
-  number: string;
-  frame: Frame;
-  width: number;
-  depth: number;
-  luminaires: number[];
-  table: number[];
-  pieces: number;
-  y?: number;
-  benches?: any;
-}
-
-export interface SixthClasse3 {
-  number: string;
-  frame: Frame;
-  width: number;
-  depth: number;
-  luminaires: number[];
-  table: number[];
-  y?: number;
-  benches?: any;
-}
-
-export interface SixthClasse2 {
-  number: string;
-  frame: Frame;
-  width: number;
-  depth: number;
-  luminaires: number[];
-  runs: number[][];
-  loose: boolean;
-  y?: number;
-  annex?: any;
-  ends?: any;
-  benches?: any;
-  table?: any;
-}
-
-export interface SixthClasse {
-  number: string;
-  frame: Frame;
-  width: number;
-  depth: number;
-  luminaires: number[];
-  runs: number[][];
-  loose: boolean;
-  split: number;
-  y?: number;
-  annex?: any;
-  ends?: any;
-  benches?: any;
-  table?: any;
-}
-
 export const sixthClasses = [
   {
     number: "6029",
@@ -369,7 +242,7 @@ export const sixthClasses = [
     ]),
     loose: true,
     split: 2,
-  } as SixthClasse,
+  },
   {
     number: "6201",
     frame: mcRoom(24.229, 12.133),
@@ -377,7 +250,7 @@ export const sixthClasses = [
     depth: 6.314,
     luminaires: [1.538, 4.778],
     table: [0, 3.199, 1.416, 3.129, 1, 4, 1, 4],
-  } as SixthClasse3,
+  },
   {
     number: "6460",
     frame: mcRoom(3.368, -21.667),
@@ -389,7 +262,7 @@ export const sixthClasses = [
       [v, 0.636, 2.886, 3],
     ]),
     loose: true,
-  } as SixthClasse2,
+  },
   {
     number: "6483",
     frame: mcRoom(-19.5, -8.537, left),
@@ -410,8 +283,8 @@ export const sixthClasses = [
     // and two tables, with no AV. Keep more space on the entrance side.
     table: [0.366, 2.858, 0.768, 2.42, 0, 2, 1, 2],
     pieces: 2,
-  } as SixthClasse4,
-];
+  },
+] as McRoom[];
 for (const r of sixthClasses) r.y = sixth;
 export const sixthHeads = seminarHeads(sixth, [
   ["6029", "6835", -37.518, 7.005, left, 1.071, 1, -1],
@@ -422,5 +295,5 @@ export const sixthHeads = seminarHeads(sixth, [
   ["6483", "6824", -23.935, -11.726, PI, 1.007, 1, -1],
   ["6487", "6831", -28.525, -10.316, left, 1.696, 0, -1],
 ]);
-export const sixthDoors = sixthHeads.map(worldHead as any);
-sixthDoors.push(westLandings[2] as any);
+export const sixthDoors: Landing[] = sixthHeads.map(worldHead);
+sixthDoors.push(westLandings[2]);

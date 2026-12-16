@@ -1,3 +1,4 @@
+import type { AisleSeat } from "./types.ts";
 // Dana Porter 03. The Library's room photographs show one arrangement of
 // loose tables. Chairs, collisions and the reachable aisles share this plan.
 import { levels } from "./library-floor.ts";
@@ -40,7 +41,18 @@ const palette = [
   [0x7f8790, navy, orange, grey],
 ];
 
-const seats: any[] = [];
+interface Seat {
+  id: string;
+  number: number;
+  form: string;
+  x: number;
+  z: number;
+  angle: number;
+  colour: number;
+  y: number;
+  approach: undefined | number[];
+}
+const seats: Seat[] = [];
 function seat(
   number: number,
   form: string,
@@ -159,13 +171,13 @@ for (const [x, z, a, ax, az] of [
   seat(338, "lounge", x, z, a, 0x664433, ax ? [ax, az] : undefined);
 
 export const porterSeats = seats;
-const aisleSeats = seats.filter((s) => s.approach);
+const aisleSeats = seats.filter((s) => s.approach) as AisleSeat[];
 export function porterSeatNear(x: number, z: number, y: number) {
   if (y >= levels[6]! - 0.4)
     return studySeatNear(x, z, y) ?? readingSeatNear(x, z, y);
   if (x < 67 || x > 86.4 || z < 165 || z > 201 || Math.abs(y - floor) > 0.41)
     return;
-  let best: any,
+  let best: AisleSeat | undefined,
     nearest = 0.49 ** 2;
   for (const seat of aisleSeats) {
     const [a, b] = seat.approach,

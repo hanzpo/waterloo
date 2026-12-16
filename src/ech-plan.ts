@@ -260,7 +260,7 @@ export const rooms: [string, number, number, number, number, number, string][] =
 
 // Endpoints, width, tread count.
 // prettier-ignore
-export const climbs: any[] = [
+export const climbs: [number[], number[], number, number][] = [
   [[413.25,2.24,560],[413.25,4.215,522.5],16.5,12],
   [[430.75,4.215,522.5],[430.75,6.19,560],16.5,12],
   [[1350.25,2.24,455],[1350.25,3.575,417.5],16.5,9],

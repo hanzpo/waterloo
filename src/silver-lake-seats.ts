@@ -8,7 +8,7 @@ const benches: {
   point: (u: number, v: number) => Point;
   local: (x: number, z: number) => Point;
   angle: number;
-  base: any;
+  base: number | undefined;
   back: boolean;
 }[] = [];
 function bench(
@@ -70,7 +70,7 @@ export function lakeSeatNear(x: number, z: number, y: number) {
     const { local, point, angle, back } = seat;
     const [u, v] = local(x, z);
     if (Math.abs(u) > 0.91 || Math.abs(v) > 1.12 || (back && v < 0)) continue;
-    const base = seat.base ?? parkGrade(seat.x, seat.z);
+    const base = seat.base ?? parkGrade(seat.x, seat.z)!;
     if (Math.abs(y - base) > 0.24) continue;
     const side = u < 0 ? -1 : 1;
     const [sx, sz] = point(0.439 * side, v < 0 ? -0.042 : 0.042);

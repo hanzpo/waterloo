@@ -58,7 +58,7 @@ function run(
 ) {
   const frame = axes(u, v, direction);
   const campus = (s: number, t: number) => point(...frame.point(s, t));
-  const bottom = eastGrade(...campus(0, length)) + 0.067;
+  const bottom = eastGrade(...campus(0, length))! + 0.067;
   const at = (t: number) => level + (bottom - level) * (t / length);
   return { ...frame, campus, width, length, rises, at };
 }
@@ -79,7 +79,7 @@ export function ec4Approach(u: number, v: number) {
     if (t <= length) return at(t);
     // Ease over the paving lip to the pre-existing court grade.
     const d = (t - length) / 0.225;
-    return at(length) * (1 - d) + d * eastGrade(...point(u, v));
+    return at(length) * (1 - d) + d * eastGrade(...point(u, v))!;
   }
 }
 
@@ -123,7 +123,7 @@ export function ec4Paving(b: Build, tx: Record<string, MeshStandardMaterial>) {
         continue;
       const a = curb[i],
         c = curb[(i + 1) % curb.length];
-      const low = Math.min(eastGrade(...a), eastGrade(...c)) - 0.08;
+      const low = Math.min(eastGrade(...a)!, eastGrade(...c)!) - 0.08;
       const verts = [
         [a[0], level, a[1]],
         [c[0], level, c[1]],

@@ -1,5 +1,6 @@
+import type { Campus, PoseRow, SceneMesh } from "./types.ts";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Group } from "three";
-import type { Campus } from "./types.ts";
 import type { World } from "./world.ts";
 import { hPoint, hPosition } from "./h-grade.ts";
 import { atGateway, southGrade } from "./south-grade.ts";
@@ -313,14 +314,14 @@ const receivingBank = [
 ].map(([x, z, w, yaw]) => [...hPosition(x, z), w, yaw]);
 export function southPlanting(
   world: World,
-  model: any,
+  model: GLTF,
   place: (
     world: World,
-    model: any,
-    poses: any,
+    model: GLTF,
+    poses: PoseRow[],
     length: number,
     axis: string | undefined,
-    heightScale: any,
+    heightScale: number,
   ) => Group,
 ) {
   for (const [bed, scale] of [
@@ -328,24 +329,15 @@ export function southPlanting(
     [beds, 0.56],
     [shelterRow, 0.675],
     [receivingBank, 0.826],
-  ]) {
-    const poses = (bed as any).map(
-      ([u, v, w, yaw]: number[]): [
-        number,
-        number,
-        number,
-        number,
-        null,
-        number,
-      ] => {
-        const [x, z] = hPoint(u, v);
-        return [x, z, yaw, w, null, southGrade(x, z) - 0.087];
-      },
-    );
+  ] as [number[][], number][]) {
+    const poses = bed.map(([u, v, w, yaw]): PoseRow => {
+      const [x, z] = hPoint(u, v);
+      return [x, z, yaw, w, null, southGrade(x, z)! - 0.087];
+    });
     const batch = place(world, model, poses, 1, "x", scale);
     batch.userData.range = 102;
     if (bed === shelterRow)
-      for (const { material } of batch.children as any[])
+      for (const { material } of batch.children as SceneMesh[])
         if (material.alphaTest) material.color.setRGB(1.2, 0.15, 0.44);
   }
 }
@@ -354,19 +346,19 @@ export function southPlanting(
 // the hydrant. The taller grasses fill the wide end of the island.
 export function southFlowers(
   set: (
-    model: any,
+    model: GLTF,
     width: number,
     points: number[][],
     range: number,
     tint?: number[],
   ) => void,
-  sedge: any,
-  blooms: any,
+  sedge: GLTF,
+  blooms: GLTF,
 ) {
   const roots = (positions: number[][]) =>
     positions.map(([u, v, r, s]) => {
       const [x, z] = hPoint(u, v);
-      return [x, z, r, s, southGrade(x, z) + 0.025];
+      return [x, z, r, s, southGrade(x, z)! + 0.025];
     });
   set(
     blooms,

@@ -1,3 +1,4 @@
+import type { Transect } from "./types.ts";
 import { joinAlbert } from "./columbia-albert-grade.ts";
 import { towerGround, columbiaTowers } from "./phillip-courts.ts";
 import { northLotRows } from "./columbia-north-grade.ts";
@@ -68,8 +69,8 @@ const petro = [
   [3.87,4.09,4.73], [4.01,4.23,4.94], [4.07,4.26,4.92],
 ];
 const cap = (
-  towerGround.find((row) => (row as any).z === columbiaEnd)! as any
-).points.filter(([x]: number[], i: number) => i && x < 832);
+  towerGround.find((row) => (row as Transect).z === columbiaEnd)! as Transect
+).points.filter(([x], i) => i && x < 832);
 function section([z, ...y]: number[], i: number) {
   const heights = across[i].slice(1);
   // The two fuel courts drain independently of the higher garage.
@@ -90,7 +91,7 @@ function section([z, ...y]: number[], i: number) {
     [westX.at(-1), y.at(-1)],
     ...acrossX.map((x, k) => [x, heights[k]]),
   ];
-  const points = cap.map(([u]: number[], k: number) => {
+  const points = cap.map(([u], k) => {
     const x = old?.[k + 1][0] ?? u;
     if (z === -430 && k === 0) return [x, 3.945];
     if (z >= -434.921 && x > 640 && x < 643) return [x, heights[1] + 0.015];
@@ -101,7 +102,7 @@ function section([z, ...y]: number[], i: number) {
     return [x, h! + ((d! - h!) * (x - a!)) / (b! - a!)];
   });
   // Add the final three measured stations and return to the flat city edge.
-  return { z, points: [...edge, ...points, ...sample.slice(-5)] };
+  return { z, points: [...edge, ...points, ...sample.slice(-5)] as number[][] };
 }
 const rows = west.map(section);
 export const columbiaWestGround = [
@@ -120,7 +121,7 @@ export const columbiaWestGround = [
       [east, 0],
     ],
   },
-].map(joinAlbert as any);
+].map(joinAlbert);
 
 export function columbiaWestGrade(x: number, z: number) {
   if (x < columbiaStart || x > albertEast || z < north || z > columbiaEnd)
@@ -129,25 +130,26 @@ export function columbiaWestGrade(x: number, z: number) {
     r = columbiaWestGround.length - 1;
   while (l + 1 < r) {
     const k = (l + r) >> 1;
-    if (z < (columbiaWestGround[k] as any).z) r = k;
+    if (z < columbiaWestGround[k].z) r = k;
     else l = k;
   }
   const a = columbiaWestGround[l],
     c = columbiaWestGround[r],
-    f = (z - (a as any).z) / ((c as any).z - (a as any).z);
+    f = (z - a.z) / (c.z - a.z);
   let i = 0,
-    j = (a as any).points.length - 1;
+    j = a.points.length - 1;
   while (i + 1 < j) {
     const k = (i + j) >> 1;
-    if (x < (a as any).points[k][0] * (1 - f) + (c as any).points[k][0] * f)
-      j = k;
+    if (x < a.points[k][0] * (1 - f) + c.points[k][0] * f) j = k;
     else i = k;
   }
-  const [u, h] = (a as any).points[i],
-    [v, d] = (c as any).points[j],
-    k = u * (1 - f) + v * f;
-  const p = x > k ? (a as any).points : (c as any).points;
+  const [u, h] = a.points[i],
+    [v, d] = c.points[j],
+    k = u! * (1 - f) + v! * f;
+  const p = x > k ? a.points : c.points;
   return (
-    h * (1 - f) + d * f + ((x - k) * (p[j][1] - p[i][1])) / (p[j][0] - p[i][0])
+    h! * (1 - f) +
+    d! * f +
+    ((x - k) * (p[j][1]! - p[i][1]!)) / (p[j][0]! - p[i][0]!)
   );
 }

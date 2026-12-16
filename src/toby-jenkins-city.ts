@@ -23,7 +23,7 @@ export function tobyJenkinsPlanting(spots: number[][], limit: number) {
 }
 
 export function tobyJenkinsParking(colors: number[]) {
-  const groups = [0, 1].map((type) => ({ type, poses: [] as any[] }));
+  const groups = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
   for (const [i, bay] of [1, 2, 7, 11, 15, 18].entries()) {
     const x = tobyBay(bay + 0.5),
       z = -937.09 - (x - 75) * 0.0018;

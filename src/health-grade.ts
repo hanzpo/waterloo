@@ -143,13 +143,9 @@ export const hallmanCut = [
     .reverse()
     .map((r) => [r[0][0], r[0][1]]),
 ];
-export function healthPath(
-  type: string,
-  path: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-  i: number,
-) {
+export function healthPath(type: string, path: number[][], i: number) {
   if (type !== "footway") return false;
-  const [[x], [u, v]] = [path[i - 1], path[i]] as any;
+  const [[x], [u, v]] = [path[i - 1], path[i]];
   return (
     (x === -20.99 && u === -21.87 && v === -299.52) ||
     (x === -21.58 && v === -358.04) ||

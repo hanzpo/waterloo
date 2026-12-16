@@ -1,6 +1,9 @@
 import { clamp, ease } from "./scalar.ts";
 import type { Player, Walls } from "./motion.ts";
-import type { Car, SceneMesh } from "./types.ts";
+import type { Aboard, Carried, BusRide, Car, Knock } from "./types.ts";
+import type { PerspectiveCamera } from "three";
+import type { Bus } from "./road-types.ts";
+import type { ShellSection } from "./hull.ts";
 import type { trafficPlan } from "./traffic.ts";
 import { Matrix4, Vector3 } from "three";
 import { lfs } from "./bus-model.ts";
@@ -33,7 +36,7 @@ const aisle = [
   [-1.9, -0.2, 0.2],
   [-4.75, -0.2, 0.2],
 ];
-const passable = (car: any, z: number) =>
+const passable = (car: Bus, z: number) =>
   car.open > 0.8 && doors.some((door) => Math.abs(z - door) < 0.34);
 function floorAt(z: number) {
   if (z > -1.85) return floor;
@@ -48,7 +51,7 @@ function span(z: number): [number, number] {
   const t = clamp((a - z) / (a - b), 0, 1);
   return [lo + (low - lo) * t, hi + (high - hi) * t];
 }
-const names = {
+const names: Record<number, string> = {
   1123: "Davis Centre",
   2515: "South Campus Hall",
   2516: "Environment",
@@ -78,32 +81,32 @@ for (const [x, from] of [
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 const at = new Vector3();
 
-function world(car: any, x: number, y: number, z: number) {
-  const root = car.mesh.root;
+function world(car: Bus, x: number, y: number, z: number) {
+  const root = car.mesh!.root;
   return at.set(x, y, z).applyQuaternion(root.quaternion).add(root.position);
 }
-function local(car: Car, x: number, z: number): [number, number] {
+function local(car: Bus, x: number, z: number): [number, number] {
   const s = Math.sin(car.angle),
     c = Math.cos(car.angle);
   const dx = x - car.x,
     dz = z - car.z;
   return [dx * c - dz * s, dx * s + dz * c];
 }
-const remaining = (car: any) => car.hold - car.dwell;
+const remaining = (car: Bus) => car.hold - car.dwell;
 
-const rider = cabin({
+const rider = cabin<BusRide>({
   key: "bus",
   seats,
   body,
   sill,
-  yaw: (r: any) => r.car.angle,
-  put: (r: any, x: number, y: number, z: number) => world(r.car, x, y, z),
-  code: (r: any) => r.car.code,
+  yaw: (r) => r.car.angle,
+  put: (r, x, y, z) => world(r.car, x, y, z),
+  code: (r) => r.car.code,
   floor: floorAt,
   side: () => -1,
-  passable: (r: any, z: number) => passable(r.car, z),
-  lost: (r: any) => r.car.gone || !r.car.mesh,
-  clamp(r: any, x: number, z: number, p: any): [number, number] {
+  passable: (r, z) => passable(r.car, z),
+  lost: (r) => r.car.gone || !r.car.mesh,
+  clamp(r, x: number, z: number, p: Player): [number, number] {
     if (r.x < -0.98 && passable(r.car, r.z) && !passable(r.car, z)) z = r.z;
     z = clamp(z, p.board ? -1.5 : -4.75, 5.45);
     let [lo, hi] = span(z);
@@ -121,7 +124,7 @@ const { place } = rider;
 
 export function busActions(
   plan: ReturnType<typeof trafficPlan>,
-  buses: any,
+  buses: Bus[],
   walls: Walls,
 ) {
   const { stops } = plan;
@@ -135,7 +138,7 @@ export function busActions(
       if (!car.mesh?.root.visible || car.gone) continue;
       if ((p.x - car.x) ** 2 + (p.z - car.z) ** 2 > 60) continue;
       const [x, z] = local(car, p.x, p.z);
-      const height = p.y - car.y;
+      const height = p.y - car.y!;
       if (
         Math.abs(x) >= sill ||
         Math.abs(z) >= end + 0.3 ||
@@ -170,14 +173,14 @@ export function busActions(
   }
 
   // The flat ends need a bar across each corner that the long edge rounds off.
-  function solid(car: any, p: Player) {
+  function solid(car: Bus, p: Player) {
     car.shell ??= shell(walls);
     const at = (x: number, z: number): [number, number] => {
       const pos = world(car, x, 0, z);
       return [pos.x, pos.z];
     };
     const r = 0.25;
-    const bar = (z: number): [number[], number[], number] => [
+    const bar = (z: number): ShellSection => [
       at(-body + r, z),
       at(body - r, z),
       r,
@@ -188,8 +191,8 @@ export function busActions(
         bar(end - r),
         bar(r - end),
       ],
-      car.y - 0.38,
-      car.y + lfs.height,
+      car.y! - 0.38,
+      car.y! + lfs.height,
       p,
     );
   }
@@ -209,7 +212,7 @@ export function busActions(
   // A car has hit something at this point. If it is a bus, the bus slides,
   // turns, rocks and takes a dent, and the driver stops. Returns the bus.
   function bump(
-    { at: [x, z, nx, nz], speed }: { at: any; speed: number },
+    { at: [x, z, nx, nz], speed }: Pick<Knock, "at" | "speed">,
     clock: number,
   ) {
     if (speed < 2) return;
@@ -249,7 +252,7 @@ export function busActions(
           { x: u, z: v, nx: across, nz: along, speed },
           { body, end },
         );
-        if (!(car.halt > clock)) car.honk = clock + 0.7;
+        if (!(car.halt! > clock)) car.honk = clock + 0.7;
         car.halt = Math.max(
           car.halt ?? 0,
           clock + clamp(2 + 0.3 * speed, 3, 9),
@@ -260,7 +263,7 @@ export function busActions(
   }
 
   // How far the sides of a pushed bus are inside walls and posts.
-  function depth(car: any, x: number, z: number, angle: number) {
+  function depth(car: Bus, x: number, z: number, angle: number) {
     const s = Math.sin(angle),
       c = Math.cos(angle),
       r = 0.35;
@@ -272,7 +275,7 @@ export function busActions(
           pz = z - u * s + v * c;
         for (const e of walls.near(px, pz)) {
           if (car.shell?.edges.includes(e)) continue;
-          if (e.lowY > car.y + 1.2 || e.highY < car.y + 0.4) continue;
+          if (e.lowY > car.y! + 1.2 || e.highY < car.y! + 0.4) continue;
           const t = clamp(
             ((px - e.x) * e.dx + (pz - e.z) * e.dz) /
               (e.dx * e.dx + e.dz * e.dz || 1),
@@ -288,7 +291,7 @@ export function busActions(
 
   // Move a bus off its route after a hit. The locked wheels scrub the speed
   // off. When the bus drives on, it steers back to its lane.
-  function slide(car: any, dt: number) {
+  function slide(car: Bus, dt: number) {
     const { push } = car;
     if (!push) return;
     const { x, z, angle } = car;
@@ -339,7 +342,7 @@ export function busActions(
   // toward it. The lift keeps the wheels out of the road.
   const lean = new Matrix4(),
     axis = new Vector3();
-  function rock(car: any, dt: number) {
+  function rock(car: Bus, dt: number) {
     const { jolt } = car;
     if (!jolt) return;
     for (let left = Math.min(dt, 0.1); left > 0; left -= 1 / 90) {
@@ -363,7 +366,7 @@ export function busActions(
       z = pitch * c - roll * s;
     lean.makeRotationAxis(axis.set(z / tilt, 0, -x / tilt), tilt);
     car.slope = car.slope ? lean.clone().multiply(car.slope) : lean.clone();
-    car.y += body * Math.abs(Math.sin(roll)) + 3 * Math.abs(Math.sin(pitch));
+    car.y! += body * Math.abs(Math.sin(roll)) + 3 * Math.abs(Math.sin(pitch));
   }
 
   function sync(p: Player) {
@@ -376,7 +379,7 @@ export function busActions(
     return turn;
   }
 
-  function label(p: any) {
+  function label(p: Player) {
     const car = p.bus?.car;
     if (!car) return;
     if (car.line) {
@@ -388,18 +391,10 @@ export function busActions(
       const here = stops.find(
         (stop) => Math.abs(mod(stop.u - car.u + L / 2, L) - L / 2) < 1,
       );
-      if (here) return (names as any)[here.id];
+      if (here) return names[here.id];
     }
     let best = Infinity,
-      next!: {
-        id: number;
-        u: number;
-        depth: number;
-        enter: number;
-        level: number;
-        leave: number;
-        end: number;
-      };
+      next!: (typeof stops)[number];
     for (const stop of stops) {
       const gap = mod(stop.u - car.u + (car.served ? -0.75 : 0.75), L);
       if (gap < best) {
@@ -407,11 +402,16 @@ export function busActions(
         next = stop;
       }
     }
-    return next && "Next stop " + (names as any)[next.id];
+    return next && "Next stop " + names[next.id];
   }
 
-  function camera(p: any, camera: SceneMesh, yaw: number, pitch: number) {
-    const r = p.bus;
+  function camera(
+    p: Player,
+    camera: PerspectiveCamera,
+    yaw: number,
+    pitch: number,
+  ) {
+    const r = p.bus!;
     const rel = yaw - r.car.angle;
     const sin = Math.sin(rel),
       cos = Math.cos(rel);
@@ -446,8 +446,8 @@ export function busActions(
     return visible;
   }
 
-  function carry(o: Player, ride: any) {
-    const car = buses.find((bus: any) => bus.code === ride.code);
+  function carry(o: Carried, ride: Aboard) {
+    const car = buses.find((bus) => bus.code === ride.code);
     if (!car?.mesh?.root.visible) return false;
     place(o, { ...ride, car });
     return true;

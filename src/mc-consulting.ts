@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import type { World } from "./world.ts";
 import { Build, PI, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
@@ -63,7 +64,7 @@ export function csCentre(world: World | Build) {
   b.walls = floorWalls(
     world.walls.between(r.y - 0.271, r.y + 1.76),
     r.frame,
-  ) as any;
+  ) as Walls;
   b.floor(
     [
       [-4.53, 0.007],
@@ -98,16 +99,16 @@ export function csCentre(world: World | Build) {
     b.contact(-0.155, v, 5.04, 3.947, 0.013);
   }
   for (const s of labSeats(r)) {
-    if (s.side > 0) deskChair(b, s.u, s.v, true);
+    if (s.side! > 0) deskChair(b, s.u!, s.v!, true);
     else {
-      b.box(s.u, 0.448, s.v, 0.421, 0.053, 0.421, graphite);
-      b.box(s.u, 0.678, s.v - 0.206, 0.416, 0.424, 0.041, 0x898985, 0, 0.114);
+      b.box(s.u!, 0.448, s.v!, 0.421, 0.053, 0.421, graphite);
+      b.box(s.u!, 0.678, s.v! - 0.206, 0.416, 0.424, 0.041, 0x898985, 0, 0.114);
       for (const i of [-1, 1])
         for (const j of [-1, 1])
           b.box(
-            s.u + i * 0.177,
+            s.u! + i * 0.177,
             0.23,
-            s.v + j * 0.165,
+            s.v! + j * 0.165,
             0.027,
             0.461,
             0.031,

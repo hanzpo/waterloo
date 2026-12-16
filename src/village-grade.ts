@@ -18,7 +18,7 @@ const planes = villageCut.map(([x, z], i) => {
 
 // The few strips that cross the survey boundary end on its level border.
 // Preserve the original station indices for the Ring Road approach cuts.
-export function outsideVillage(a: any[], b: any[]) {
+export function outsideVillage(a: number[], b: number[]) {
   if (
     Math.min(a[0], b[0]) > -264 ||
     Math.max(a[0], b[0]) < -873.2 ||
@@ -26,19 +26,15 @@ export function outsideVillage(a: any[], b: any[]) {
     Math.max(a[1], b[1]) < -397.3
   )
     return [a, b];
-  const start = planes.every(
-    (d) => (d as any)(...(a as [string | number, string | number] as any)) >= 0,
-  );
-  const end = planes.every(
-    (d) => (d as any)(...(b as [string | number, string | number] as any)) >= 0,
-  );
+  const start = planes.every((d) => d(...(a as [number, number])) >= 0);
+  const end = planes.every((d) => d(...(b as [number, number])) >= 0);
   if (start && end) return;
   if (!start && !end) return [a, b];
   const [p, q] = start ? [a, b] : [b, a];
   let t = 1;
   for (const d of planes) {
-    const m = (d as any)(...(p as [string | number, string | number] as any)),
-      n = (d as any)(...(q as [string | number, string | number] as any));
+    const m = d(...(p as [number, number])),
+      n = d(...(q as [number, number]));
     if (n < 0) t = Math.min(t, m / (m - n));
   }
   const lip = p.map((v: number, i: number) => v + ((q[i] as number) - v) * t);
@@ -48,7 +44,7 @@ export function outsideVillage(a: any[], b: any[]) {
 // X, Z and height in campus metres. Shared edge vertices make each walk
 // and bending kerb part of the lawn mesh, with no overlaid paving.
 const points: number[][] = [],
-  cells = new Map<number, any>();
+  cells = new Map<number, number[][]>();
 const tile = (x: number) => Math.floor(x / 14);
 const key = (i: number, j: number) => i * 64 + j;
 for (let n = 0; n < survey.points.length; n += 3)
@@ -67,7 +63,7 @@ for (const [, indices] of surfaces) {
       for (let j = top; j <= end; j++) {
         const id = key(i, j);
         if (!cells.has(id)) cells.set(id, []);
-        cells.get(id).push(a, b, c);
+        cells.get(id)!.push!(a, b, c)!;
       }
     }
   }

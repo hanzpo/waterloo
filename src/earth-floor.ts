@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import { loadingGrade } from "./museum-lane-grade.ts";
 import { coveredLevel } from "./earth-underpass.ts";
 import { flight } from "./levels.ts";
@@ -67,7 +66,7 @@ const within = (
   n: number,
   s: number,
 ) => x >= l && x <= r && z >= n && z <= s;
-const storey = (y: any) =>
+const storey = (y: number) =>
   y < -0.57 || y === 0 ? low : y < 3.528 ? middle : high;
 
 // Switchback cores open onto the north and south cross corridors.
@@ -132,7 +131,7 @@ const bridge = flight(
   26,
 );
 
-function chemistryLanding(x: number, z: number, y: any) {
+function chemistryLanding(x: number, z: number, y: number) {
   for (const well of escWells) {
     if (
       x < well.x - 0.789 ||
@@ -150,7 +149,7 @@ function chemistryLanding(x: number, z: number, y: any) {
   }
   return storey(y);
 }
-function museumLanding(x: number, z: number, y: any) {
+function museumLanding(x: number, z: number, y: number) {
   if (within(x, z, 193.812, 197.351, 13.185, 21.786) && y > 2.907) return high;
   if (x >= 193.812 && x < 215.865 && z >= 10.421 && z <= 13.257 && y > 2.907)
     return bridge.surface(x - 195.319);
@@ -190,7 +189,7 @@ const eastLanding = flight(
   2.718,
   4,
 );
-function terrace(x: number, z: number, y: any) {
+function terrace(x: number, z: number, y: number) {
   if (within(x, z, 123.131, 127.896, -13.94, -11.222))
     return eastLanding.surface(x - 123.131);
   if (within(x, z, 140.056, 142.486, 8.788, 16.658))
@@ -217,8 +216,8 @@ function escFloor(x: number, z: number) {
   if (z < -37.811) return x > 107.194 && x < 109.855;
   return !(z >= -15.512 && z <= -9.566 && x < 96.58);
 }
-export function earthLevel(x: number, z: number, y: number | Matrix4 = 0) {
-  if ((y as number) > 0.561 && within(x, z, 72.308, 95.35, 38.072, 41.852))
+export function earthLevel(x: number, z: number, y: number = 0) {
+  if (y > 0.561 && within(x, z, 72.308, 95.35, 38.072, 41.852))
     return storey(y);
   if (x < 74.288 || x > 215.865 || z < -38.208 || z > 71.117) return;
   if (escFloor(x, z)) return chemistryLanding(x, z, y);

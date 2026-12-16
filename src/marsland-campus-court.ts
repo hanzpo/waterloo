@@ -22,25 +22,9 @@ function drives(road: GroundSheet, path: GroundSheet) {
     -19.40906 - (v - 10.383295) * 0.01146545,
     v,
   ];
-  const pave = (
-    ring: [
-      number[],
-      number[],
-      number[],
-      number[],
-      number[],
-      number[],
-      number[],
-      number[],
-      number[]?,
-      number[]?,
-      number[]?,
-      number[]?,
-      number[]?,
-    ],
-  ) =>
+  const pave = (ring: number[][]) =>
     path.polygon(
-      ring.map(([u, v]: any) => point(u, v)),
+      ring.map(([u, v]) => point(u, v)),
       0.019,
     );
   road.polygon(

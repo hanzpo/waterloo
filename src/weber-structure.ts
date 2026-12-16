@@ -19,12 +19,18 @@ const blend = (a: number[], b: number[], u: number) =>
 const soffit = (d: number) => 6.81 - 0.017 * d;
 
 export function weberStructure(
-  face: (a: any, b: any, c: any, d: any, tint: number[]) => void,
+  face: (
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    tint: number[],
+  ) => void,
   edges: Edge[],
 ) {
   function wall(
-    a: [number, number, number | undefined] | number[],
-    b: [number, number, number | undefined] | number[],
+    a: number[],
+    b: number[],
     r: number,
     bottom: number,
     top: number,
@@ -32,8 +38,8 @@ export function weberStructure(
     edges.push([...weberPoint(a), ...weberPoint(b), r, bottom, top]);
   }
   function beam(
-    a: number[] | [number, number, number | undefined],
-    b: any,
+    a: number[],
+    b: number[],
     width: number,
     height: number,
     tint: number[],
@@ -53,8 +59,10 @@ export function weberStructure(
   ) {
     const across = Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]);
     const scale = width / 2;
-    const corner = ([d, t, y]: any, s: number): [number, number, number] =>
-      across ? [d - s, t, y] : [d, t + s, y];
+    const corner = (
+      [d, t, y]: number[],
+      s: number,
+    ): [number, number, number] => (across ? [d - s, t, y] : [d, t + s, y]);
     const l = corner(a, -scale),
       r = corner(b, -scale),
       t = corner(b, scale),
@@ -109,13 +117,10 @@ export function weberStructure(
   // Two pier walls between the live tracks and the sloping abutments.
   // Open bays support the transverse caps above the painted base.
   for (const sign of [-1, 1]) {
-    const at = (
-      t: number,
-      y?: number,
-    ): [number, number, number | undefined] => [
+    const at = (t: number, y?: number): number[] => [
       railAxis(t) + sign * 5.86,
       t,
-      y,
+      y!,
     ];
     const capY = soffit(at(0)[0]) - 0.74;
     const across = (

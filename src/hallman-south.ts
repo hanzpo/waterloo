@@ -71,9 +71,13 @@ function slab(b: Build) {
     for (let j = 0; j < outline.length; j++) {
       const a = outline[j],
         c = outline[(j + 1) % outline.length];
-      if ((a as any)[0] === pier[0] && (a as any)[1] === pier[1]) continue;
+      if (
+        (a as [number, number])[0] === pier[0] &&
+        (a as [number, number])[1] === pier[1]
+      )
+        continue;
       if (bmhJoins.some(([p]) => a === p)) continue;
-      upper.line(a, c, null);
+      upper.line(a as number[], c as number[], null);
     }
   }
   upper.x(-21.769, 1.445, 25.545, null);

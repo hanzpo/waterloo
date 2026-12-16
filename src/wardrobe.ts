@@ -1,3 +1,4 @@
+import type { BufferAttribute, Mesh } from "three";
 import type { SceneMesh } from "./types.ts";
 import {
   BufferGeometry,
@@ -58,10 +59,15 @@ export function fitCollar(geometry: BufferGeometry, style: number) {
   }
 }
 
+type Vertices = Record<
+  "position" | "normal" | "uv" | "skinIndex" | "skinWeight",
+  number[]
+>;
+
 function skin(
   g: BufferGeometry,
   head: boolean,
-  vertices: any,
+  vertices: Vertices,
   triangles: number[],
 ) {
   const { position, uv, normal, skinIndex, skinWeight } = g.attributes;
@@ -78,7 +84,9 @@ function skin(
     for (const [name, attribute] of Object.entries({ position, normal, uv })) {
       for (let k = 0; k < attribute.itemSize; k++) {
         const a = attribute.getComponent(i, k);
-        vertices[name].push(a + (attribute.getComponent(j, k) - a) * t);
+        vertices[name as keyof Vertices].push(
+          a + (attribute.getComponent(j, k) - a) * t,
+        );
       }
     }
     if (i === j) {
@@ -87,7 +95,7 @@ function skin(
         vertices.skinWeight.push(skinWeight.getComponent(i, k));
       }
     } else {
-      const weights = new Map<number, any>();
+      const weights = new Map<number, number>();
       for (const [id, scale] of [
         [i, 1 - t],
         [j, t],
@@ -100,9 +108,7 @@ function skin(
           );
         }
       }
-      const top = [...weights]
-        .sort((a: number[], b: number[]) => b[1] - a[1])
-        .slice(0, 4);
+      const top = [...weights].sort((a, b) => b[1] - a[1]).slice(0, 4);
       const sum = top.reduce((s, p) => s + p[1], 0);
       for (let k = 0; k < 4; k++) {
         vertices.skinIndex.push(top[k]?.[0] ?? 0);
@@ -152,15 +158,15 @@ function skin(
 }
 
 export function fitOutfit(
-  person: any,
+  person: SceneMesh[],
   outfit: SceneMesh[],
   style: number,
   portrait?: BufferGeometry,
 ) {
-  const opaque = (mesh: any) => mesh.geometry.hasAttribute("_cloth");
+  const opaque = (mesh: Mesh) => mesh.geometry.hasAttribute("_cloth");
   const face = person.find(opaque),
     body = outfit.find(opaque)!;
-  const vertices = {
+  const vertices: Vertices = {
     position: [],
     normal: [],
     uv: [],
@@ -169,7 +175,7 @@ export function fitOutfit(
   };
   const triangles: number[] = [];
   const { ring: top } = skin(
-    portrait ?? face.geometry,
+    portrait ?? face!.geometry,
     true,
     vertices,
     triangles,
@@ -196,7 +202,7 @@ export function fitOutfit(
       low = bottom[j++].v;
     }
   }
-  const wearer = face.clone(false),
+  const wearer = face!.clone(false),
     clothes = body.clone(false);
   wearer.geometry = new BufferGeometry();
   for (const [name, values] of Object.entries(vertices)) {
@@ -204,7 +210,7 @@ export function fitOutfit(
       name === "skinIndex" ? Uint8BufferAttribute : Float32BufferAttribute;
     wearer.geometry.setAttribute(
       name,
-      new Attribute(values, face.geometry.attributes[name].itemSize),
+      new Attribute(values, face!.geometry.attributes[name].itemSize),
     );
   }
   wearer.geometry.setIndex(triangles);
@@ -215,7 +221,9 @@ export function fitOutfit(
     if (portrait && name === "normal") continue;
     clothes.geometry.setAttribute(
       name,
-      portrait && name !== "position" ? deepCloneAttribute(attr as any) : attr,
+      portrait && name !== "position"
+        ? deepCloneAttribute(attr as BufferAttribute)
+        : attr,
     );
   }
   clothes.geometry.setIndex(clothing);
@@ -248,5 +256,5 @@ export function fitOutfit(
     clothes.geometry.computeVertexNormals();
   }
   if (portrait) return [wearer, clothes];
-  return [wearer, clothes, ...person.filter((mesh: any) => !opaque(mesh))];
+  return [wearer, clothes, ...person.filter((mesh: Mesh) => !opaque(mesh))];
 }

@@ -1,3 +1,4 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
 import { axes } from "./plan.ts";
@@ -5,10 +6,7 @@ import { plan } from "./hs-plan.ts";
 
 // The service circle and forecourt are joined surfaces in the HS mesh.
 // Keep the draped ends of both approaches on the fluctuating survey grade.
-export function clinicApproach(
-  type: string,
-  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-) {
+export function clinicApproach(type: string, p: number[][]) {
   const [x, z] = p[0]!;
   if (type === "service" && x === -196.98 && z === -42.17) return p.slice(-3);
   if (type !== "footway") return p;
@@ -112,15 +110,15 @@ export function clinicShrubs() {
 // The opening under the cantilever preserves the view from the waiting area.
 export function clinicBanks(
   set: (
-    model: any,
+    model: GLTF,
     width: number,
     points: number[][],
     range: number,
     tint?: number[],
   ) => void,
-  reed: any,
-  sedge: any,
-  blooms: any,
+  reed: GLTF,
+  sedge: GLTF,
+  blooms: GLTF,
 ) {
   set(
     reed,

@@ -1,10 +1,9 @@
-import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 
 // The skin, window and mirror are authored on the hinge. The door card
 // shares that origin in the cabin scene. Reparent the cloned panels once
 // so swinging a door needs no triangle cuts or per-driver buffer uploads.
-export function mountDoor(hull: SceneMesh, cabin: SceneMesh) {
+export function mountDoor(hull: T.Object3D, cabin: T.Object3D) {
   const pivot = hull.getObjectByName("driver_door");
   const liner = cabin.getObjectByName("door_liner");
   if (!pivot || !liner) return null;

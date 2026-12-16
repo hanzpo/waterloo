@@ -53,17 +53,37 @@ export const physicsOutline = [
   [155.984, 45.27],
 ];
 
+export interface PhysicsDoor {
+  building: string;
+  name: string;
+  kind: string;
+  style: string;
+  internal: boolean;
+  storey: number;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  width: number;
+  clear: number;
+  single: boolean;
+  hinge: undefined | number;
+  swing: number;
+  banks: undefined | number;
+  post: undefined | number;
+  parallel: undefined | boolean;
+}
 export const physicsWalls: {
     across: boolean;
     y: number;
-    at: string | number | ReturnType<typeof open>[];
-    start: string | number | ReturnType<typeof open>[];
-    end: string | number | ReturnType<typeof open>[];
-    surface: string | number | ReturnType<typeof open>[];
-    gaps: string | number | ReturnType<typeof open>[];
+    at: number;
+    start: number;
+    end: number;
+    surface: string;
+    gaps: ReturnType<typeof open>[];
     thickness: number;
   }[] = [],
-  physicsDoors: any[] = [];
+  physicsDoors: PhysicsDoor[] = [];
 const open = (
   name: string,
   centre: number,
@@ -76,7 +96,13 @@ const open = (
     swing: number;
     parallel?: boolean;
     hinge?: number;
-  } = {} as any,
+  } = {} as {
+    outside?: boolean;
+    banks?: number;
+    swing: number;
+    parallel?: boolean;
+    hinge?: number;
+  },
 ) => ({ name, centre, width, kind, direction, ...properties });
 const fixed = (name: string, centre: number, width = 0.942, direction = 1) =>
   open(name, centre, width, "fixed", direction);
@@ -93,19 +119,25 @@ const lobby = (
     swing: number;
     parallel?: boolean;
     hinge?: number;
-  } = {} as any,
+  } = {} as {
+    outside?: boolean;
+    banks?: number;
+    swing: number;
+    parallel?: boolean;
+    hinge?: number;
+  },
 ) => open(name, centre, width, "lobby", direction, extra);
 function line(
   across: boolean,
   y: number,
-  at: string | number | ReturnType<typeof open>[],
-  start: string | number | ReturnType<typeof open>[],
-  end: string | number | ReturnType<typeof open>[],
-  surface: string | number | ReturnType<typeof open>[],
-  gaps: any = [],
+  at: number,
+  start: number,
+  end: number,
+  surface: string,
+  gaps: ReturnType<typeof open>[] = [],
   thickness = 0.158,
 ) {
-  gaps.sort((a: any, b: any) => a.centre - b.centre);
+  gaps.sort((a, b) => a.centre - b.centre);
   const wall = { across, y, at, start, end, surface, gaps, thickness };
   physicsWalls.push(wall);
   for (const gap of gaps) {
@@ -145,28 +177,10 @@ function line(
   }
 }
 function eastWest(...args: (ReturnType<typeof open>[] | number | string)[]) {
-  (line as any)(
-    true,
-    ...(args as [
-      string | number | ReturnType<typeof open>[],
-      string | number | ReturnType<typeof open>[],
-      string | number | ReturnType<typeof open>[],
-      string | number | ReturnType<typeof open>[],
-      string | number | ReturnType<typeof open>[],
-    ] as any),
-  );
+  line(true, ...(args as [number, number, number, number, string]));
 }
 function northSouth(...args: (number | string | ReturnType<typeof open>[])[]) {
-  (line as any)(
-    false,
-    ...(args as [
-      string | number | ReturnType<typeof open>[],
-      string | number | ReturnType<typeof open>[],
-      string | number | ReturnType<typeof open>[],
-      string | number | ReturnType<typeof open>[],
-      string | number | ReturnType<typeof open>[],
-    ] as any),
-  );
+  line(false, ...(args as [number, number, number, number, string]));
 }
 
 // The pale columns and pointed concrete heads stand in front of an

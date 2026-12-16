@@ -88,11 +88,13 @@ export function trailEntrance(b: Build, data: Campus) {
     [311.427, -19.723],
   ]) {
     const base = rad(x, z);
-    b.pole(x, base + 0.492, z, 0.164, 0.943, charcoal);
-    b.pole(x, base + 0.116, z, 0.235, 0.161, charcoal);
-    b.pole(x, base + 0.898, z, 0.168, 0.039, galvanized);
-    b.pole(x, base + 0.964, z, 0.188, 0.04, 0x343637);
-    b.walls.between(base - 0.42, base + 0.94).add([x, z], [x, z], 0.087, false);
+    b.pole(x, base! + 0.492, z, 0.164, 0.943, charcoal);
+    b.pole(x, base! + 0.116, z, 0.235, 0.161, charcoal);
+    b.pole(x, base! + 0.898, z, 0.168, 0.039, galvanized);
+    b.pole(x, base! + 0.964, z, 0.188, 0.04, 0x343637);
+    b.walls
+      .between(base! - 0.42, base! + 0.94)
+      .add([x, z], [x, z], 0.087, false);
   }
   const up = (high - low) / treads,
     dx = (crest - toe) / treads;
@@ -211,12 +213,12 @@ export function trailEntrance(b: Build, data: Campus) {
   const x = 312.288,
     z = -26.851,
     y = rad(x, z);
-  b.box(x, y + 1.89, z, 0.143, 1.738, 1.009, charcoal, 0.217);
+  b.box(x, y! + 1.89, z, 0.143, 1.738, 1.009, charcoal, 0.217);
   for (const s of [-1, 1])
-    b.pole(x + 0.1 * s, y + 0.838, z + 0.45 * s, 0.063, 1.64, charcoal);
+    b.pole(x + 0.1 * s, y! + 0.838, z + 0.45 * s, 0.063, 1.64, charcoal);
   b.panel(
     x - 0.081,
-    y + 1.903,
+    y! + 1.903,
     z + 0.018,
     0.951,
     1.614,
@@ -238,7 +240,7 @@ export function trailEntrance(b: Build, data: Campus) {
       g.fillText("←     →", w * 0.5, 695);
     },
   );
-  b.walls.below(y + 2.76).add([x, z - 0.411], [x, z + 0.411], 0.096);
+  b.walls.below(y! + 2.76).add([x, z - 0.411], [x, z + 0.411], 0.096);
   for (const [x, z, s, a, k] of [
     [345.98, -155.17, 0.699, 1.71, 2],
     [344.69, -150.27, 0.578, 2.34, 2],
@@ -322,10 +324,10 @@ function trailFurniture(b: Build) {
       tilt = 0,
     ) {
       const [X, Z] = p(u, v!);
-      b.box(X, y + h, Z, w!, t!, d!, m, a, 0, tilt, material);
+      b.box(X, y + h!, Z, w!, t!, d!, m, a, 0, tilt, material);
     }
     const wall = (u: number, v: number, m?: number, n?: number, r = 0.048) =>
-      b.walls.between(h - 0.22, h + 2.536).add(p(u, v), p(m!, n!), r);
+      b.walls.between(h! - 0.22, h! + 2.536).add(p(u, v), p(m!, n!), r);
     return [box, wall, p];
   }
   const [shelter, block, p] = fixture(283.48, -63.523, 0.293);

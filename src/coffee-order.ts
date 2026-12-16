@@ -1,3 +1,4 @@
+import type { Reader, Store } from "./types.ts";
 import type { Player } from "./motion.ts";
 import { beginReach, contactTime, tapPhase } from "./ion-fare.ts";
 import { smoothstep } from "./ease.ts";
@@ -54,7 +55,7 @@ export function coffeeTill(store: {
   menu: { title: string; cost: number }[];
   subtitle: string;
 }) {
-  let order: { item: any; number: number; left: number } | null = null;
+  let order: Order | null = null;
   let serial = 0;
   return {
     get order() {
@@ -84,7 +85,7 @@ export function coffeeTill(store: {
       serial = (serial % 99) + 1;
       order = { item, number: serial, left: 0 };
     },
-    cancel(pending: { item: any; number: number; left: number }) {
+    cancel(pending: Order | null) {
       if (order === pending) order = null;
     },
     step(dt: number) {
@@ -94,7 +95,7 @@ export function coffeeTill(store: {
     },
     collect(p: Player) {
       if (!order || order.left > 0 || !atCounter(p)) return false;
-      const drink = ["hot", "iced"].includes(order.item.pack);
+      const drink = ["hot", "iced"].includes(order.item.pack!);
       return beginReach(p, {
         ...pickup,
         drink,
@@ -103,26 +104,12 @@ export function coffeeTill(store: {
         duration: drink ? 2.04 : 1.39,
       });
     },
-    contact(
-      p: Player,
-      pad: {
-        machine: boolean;
-        x: any;
-        z: any;
-        y: number;
-        nx: number;
-        nz: number;
-        item?: any;
-        collect?: any;
-        number?: any;
-      },
-      balance: any,
-    ) {
+    contact(p: Player, pad: Reader, balance: number) {
       if (
         p.tap?.reader !== pad ||
         tapPhase(p.tap) < contactTime - 1e-6 ||
         !atCounter(p) ||
-        !store.menu.includes(pad.item) ||
+        !store.menu.includes(pad.item!) ||
         Math.hypot(p.x - pad.x, p.z - pad.z) > 0.64
       )
         return;
@@ -139,18 +126,28 @@ export function coffeeTill(store: {
       }
       if (
         order ||
-        pad.item.cost > balance ||
+        pad.item!.cost > balance ||
         pad.x !== register.x ||
         pad.z !== register.z
       )
         return;
       const time =
-        pad.item.pack === "iced" ? 4.22 : pad.item.pack === "hot" ? 3.92 : 3.62;
+        pad.item!.pack === "iced"
+          ? 4.22
+          : pad.item!.pack === "hot"
+            ? 3.92
+            : 3.62;
       serial = (serial % 99) + 1;
-      order = { item: pad.item, number: serial, left: time };
+      order = { item: pad.item!, number: serial, left: time };
       return "paid";
     },
   };
+}
+
+export interface Order {
+  item: Store["menu"][number];
+  number: number;
+  left: number;
 }
 
 // Grip point relative to the grounded player's feet. During contact the
@@ -158,13 +155,13 @@ export function coffeeTill(store: {
 // lead with the elbow, bring lid (or straw) to the lips and lower it.
 const blend = (a: number, b: number, t: number) =>
   smoothstep((t - a) / (b - a));
-export function holdOrder(time: number, target: any) {
+export function holdOrder(time: number, target: Reader) {
   const lift = blend(contactTime, 0.924, time);
   const sip = target.drink
     ? blend(0.88, 1.226, time) * (1 - blend(1.476, 1.812, time))
     : 0;
-  const hot = target.item.pack === "hot";
-  const finish = target.duration;
+  const hot = target.item!.pack === "hot";
+  const finish = target.duration!;
   const stow = blend(finish - 0.329, finish - 0.065, time);
   const curl =
     blend(0.399, 0.596, time) * (1 - blend(finish - 0.226, finish, time));

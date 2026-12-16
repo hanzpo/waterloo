@@ -89,13 +89,13 @@ export function bridgeportGrade(x: number, z: number) {
 
 export function marketFurniture(
   add: (
-    building: any,
-    kind: any,
-    i: any,
-    u: any,
-    v: any,
-    w: any,
-    d: any,
+    building: string,
+    kind: string,
+    i: number,
+    u: number,
+    v: number,
+    w: number,
+    d: number,
   ) => void,
 ) {
   function bank(

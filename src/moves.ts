@@ -16,7 +16,10 @@ function buildMoves({
   clips,
 }: {
   fps: number;
-  clips: ArrayLike<any> | Record<string, any>;
+  clips: Record<
+    string,
+    { frames: number; tracks: Record<string, number[]>; hips: number[] }
+  >;
 }) {
   const out: Record<string, AnimationClip> = {};
   for (const [name, { frames, tracks, hips }] of Object.entries(clips)) {
@@ -26,8 +29,8 @@ function buildMoves({
       list.push(
         new QuaternionKeyframeTrack(
           bone + ".quaternion",
-          (values as any).length === 4 ? [0] : times,
-          values as any,
+          values.length === 4 ? [0] : times,
+          values,
         ),
       );
     out[name] = new AnimationClip(name, (frames - 1) / fps, list);

@@ -15,7 +15,11 @@ const officeColour = 0x536163;
 function rooms(b: Build, i: number) {
   const y = ev2Levels[i];
   const walls = partitions(b, ev2Doors, y, i ? 4.948 : 0.994);
-  const doors = (angle: number, p: any, items: number[][]) => {
+  const doors = (
+    angle: number,
+    p: number,
+    items: [room: number | string, at: number, width?: number][],
+  ) => {
     const vertical = angle === E || angle === W;
     for (const [room, u, w = 1.018] of items) {
       const x = (vertical ? p : u) + Math.sin(angle) * 0.079;
@@ -137,7 +141,7 @@ function lower(b: Build, w: ReturnType<typeof rooms>) {
   z(308.558, -104.024, -102.691);
   z(315.419, -113.105, -76.449);
   doors(E, -104.024, [[1026, 312.468, 1.912]]);
-  doors(W, -100.541, [["1026A" as any, 310.279]]);
+  doors(W, -100.541, [["1026A", 310.279]]);
   doors(S, 315.419, [
     [1032, -89.626, 1.49],
     [1033, -84.04, 1.947],
@@ -167,7 +171,7 @@ function lower(b: Build, w: ReturnType<typeof rooms>) {
     [1021, 326.77, 1.902],
   ]);
   doors(E, -109.071, [[1024, 316.378]]);
-  doors(S, 317.929, [["1023A" as any, -111.627]]);
+  doors(S, 317.929, [["1023A", -111.627]]);
   // 1801, the stair off the outer vestibule and the 1036 common area.
   x(-114.989, 329.955, 337.366);
   z(337.29, -120.482, -104.825);
@@ -227,14 +231,14 @@ function lower(b: Build, w: ReturnType<typeof rooms>) {
   line([-79.718, 348.912], [-80.079, 349.249]);
   x(-80.079, 349.224, 352.36);
   doors(E, -82.456, [
-    ["1008B" as any, 342.751],
-    ["1008E" as any, 346.737],
-    ["1008D" as any, 348.037],
+    ["1008B", 342.751],
+    ["1008E", 346.737],
+    ["1008D", 348.037],
   ]);
-  doors(W, -79.24, [["1008A" as any, 342.745]]);
-  doors(N, 348.593, [["1008C" as any, -81.901]]);
+  doors(W, -79.24, [["1008A", 342.745]]);
+  doors(N, 348.593, [["1008C", -81.901]]);
 }
-function etisWindow(b: Build, { line }: any) {
+function etisWindow(b: Build, { line }: ReturnType<typeof rooms>) {
   const a = [-79.718, 348.912],
     c = [-77.192, 346.338],
     dx = c[0] - a[0],
@@ -277,7 +281,7 @@ function etisWindow(b: Build, { line }: any) {
     }
   }
 }
-function upper(b: any, w: any) {
+function upper(b: Build, w: ReturnType<typeof rooms>) {
   const { x, z, doors } = w;
   // The north-facing research rooms flank the Knowledge Integration Studio.
   z(320.164, -113.138, -104.113);

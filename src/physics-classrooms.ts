@@ -457,11 +457,11 @@ function studyChair(
   s: {
     x: number;
     z: number;
-    y: any;
+    y: number;
     angle: number;
     id: string;
     room: string;
-    approach: any;
+    approach: number[] | undefined;
   },
   base: number,
 ) {

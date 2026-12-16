@@ -1,3 +1,4 @@
+import type { Action, Place, Store } from "./types.ts";
 import type { Build } from "./build.ts";
 import { furnish } from "./furnishings.ts";
 import * as T from "three";
@@ -9,15 +10,15 @@ const metal = 0x343335,
   oak = 0xa66e41,
   ivory = 0xede6d6,
   chrome = 0x999ea2;
-const paint = (s: any) => parseInt(s.paint.slice(1), 16);
-const ink = (s: any) => parseInt(s.ink.slice(1), 16);
-const base = (s: any) =>
+const paint = (s: Store) => parseInt(s.paint.slice(1), 16);
+const ink = (s: Store) => parseInt(s.ink.slice(1), 16);
+const base = (s: Store) =>
   s.kind === "tim" || s.kind === "pub"
     ? 0x563928
     : s.kind === "coffee"
       ? 0x957658
       : paint(s);
-const coffee = (s: any) => ["tim", "tea", "coffee"].includes(s.kind);
+const coffee = (s: Store) => ["tim", "tea", "coffee"].includes(s.kind);
 
 // Keep the two former map spellings so their original footprints are
 // suppressed when the shop directory uses the photographed names.
@@ -29,7 +30,12 @@ const names = new Set([
 export function plazaShell(name: string, p: number[][]) {
   return p[0][0] > 375 && names.has(name);
 }
-function lettering(g: CanvasRenderingContext2D, w: number, h: number, s: any) {
+function lettering(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  s: Store,
+) {
   const { name, kind, subtitle, paint, ink } = s;
   g.fillStyle = paint;
   g.fillRect(0, 0, w, h);
@@ -125,7 +131,14 @@ function lettering(g: CanvasRenderingContext2D, w: number, h: number, s: any) {
   }
 }
 // Counter components use shop-local metres. All counters are approachable on +Z.
-function counter(b: Build, s: any, x: number, z: number, w: number, face = 0) {
+function counter(
+  b: Build,
+  s: Store,
+  x: number,
+  z: number,
+  w: number,
+  face = 0,
+) {
   const c = Math.cos(face),
     r = Math.sin(face);
   const at = (u: number, d: number): [number, number] => [
@@ -163,7 +176,7 @@ function counter(b: Build, s: any, x: number, z: number, w: number, face = 0) {
     d: number,
     W: number,
     H: number,
-    draw: (g: any, W: any, H: any) => void,
+    draw: (g: CanvasRenderingContext2D, W: number, H: number) => void,
     px = 512,
   ) => {
     const [X, Z] = at(u, d);
@@ -358,14 +371,14 @@ function counter(b: Build, s: any, x: number, z: number, w: number, face = 0) {
 }
 export function fitOut(
   b: Build,
-  place: any,
-  actions: { name: string; x: number; z: number }[],
+  place: Pick<Place, "id" | "store">,
+  actions: Action[],
   layout: number[][],
   table?: (x: number, z: number) => void,
   couch?: (x: number, z: number) => void,
 ) {
   const { id, store } = place;
-  const install = (s: any, x: number, z: number, w = 6, face = 0) => {
+  const install = (s: Store, x: number, z: number, w = 6, face = 0) => {
     counter(b, s, x, z, w, face);
     const sin = Math.sin(face),
       cos = Math.cos(face);
@@ -375,7 +388,7 @@ export function fitOut(
       Math.abs(cos) * w + Math.abs(sin) * 3,
       Math.abs(sin) * w + Math.abs(cos) * 3,
     ]);
-    (actions as any[]).push({
+    actions.push({
       building: id,
       name: (s.menu.length ? "Order at " : "Visit ") + s.name,
       x: x + sin * 1.31,
@@ -388,7 +401,7 @@ export function fitOut(
   const list = outlets[id as keyof typeof outlets];
   if (!list) return;
   if (id === "DC") {
-    actions.push(davisCounter(b, list[0]));
+    actions.push(davisCounter(b, list[0] as Store));
     layout.push([208.38, -104.714, 8.37, 3.16]);
     install(list[1], 178.21, -151.194, 6.21);
   } else if (id === "AHS") {

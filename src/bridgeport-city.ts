@@ -1,11 +1,11 @@
 import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 
-const service = (r: any[]) => r[0] === 5;
+const service = (r: number[]) => r[0] === 5;
 
 // Keep the original roads and building outlines on the navigation map.
 // Aisles, trolley walks and the loading court share a single paved surface.
-const cuts: any = {
+const cuts: Record<string, Parameters<typeof trimTile>[2]> = {
   "4_2": {
     buildings: [
       [1954.4, 1047.2],
@@ -30,7 +30,7 @@ const cuts: any = {
       [1935.1, 1220],
       [1932.1, 1201.7],
       [1890.3, 1202.8],
-      [1971.4, 1223, (r: any[]) => r[3] === 3708],
+      [1971.4, 1223, (r: number[]) => r[3] === 3708],
     ],
   },
   "5_2": {
@@ -103,7 +103,7 @@ const cuts: any = {
       [2051.9, 1207.7],
       [2071.7, 1208.5],
       [2031.6, 1220.1],
-      [2226.9, 1220.7, (r: any[]) => r[0] === 2 && r[3] === 2298],
+      [2226.9, 1220.7, (r: number[]) => r[0] === 2 && r[3] === 2298],
       [2219.8, 1207.8],
     ],
   },

@@ -22,7 +22,14 @@ function door(
     hinge?: number;
     passagePaint?: number;
     studioLight?: boolean;
-  } = {} as any,
+  } = {} as {
+    swing: number;
+    internal?: boolean;
+    assist?: boolean;
+    hinge?: number;
+    passagePaint?: number;
+    studioLight?: boolean;
+  },
 ) {
   const single = width < 1.425;
   return {

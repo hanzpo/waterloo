@@ -58,7 +58,7 @@ function postedPane(leaf: Build, center: number, width: number) {
 export function icefieldDoors(pivot: Group, d: Door) {
   const frame = new Build(Infinity);
   const metal = d.dark ? 0x433d37 : 0xc7c7be;
-  const width = (d.clear - d.post) / d.banks;
+  const width = (d.clear - d.post!) / d.banks!;
   for (const side of [-1, 1])
     rail(
       frame,
@@ -71,8 +71,8 @@ export function icefieldDoors(pivot: Group, d: Door) {
       metal,
     );
   if (d.post) rail(frame, 0, 1.29, 0, d.post, 2.58, 0.145, metal);
-  for (let j = 0; j < d.banks; j++) {
-    const x = (width + d.post) * (j + 0.5 - d.banks / 2);
+  for (let j = 0; j < d.banks!; j++) {
+    const x = (width + d.post!) * (j + 0.5 - d.banks! / 2);
     rail(frame, x, 2.545, 0, width, 0.07, 0.142, metal);
     pane(frame, x, 2.374, 0, width, 0.272, t.insideGlass);
     rail(frame, x, 2.196, 0, width, 0.084, 0.142, metal);

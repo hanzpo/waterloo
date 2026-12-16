@@ -85,7 +85,7 @@ function walnutFloor(x: number, z: number) {
 
 // Shared local coordinates with UniversityResidences.blend. The apartment
 // lobby and the smaller retail unit open through two separate door pairs.
-export function retailLevel(x: number, z: number, h: any) {
+export function retailLevel(x: number, z: number, h: number) {
   if (z < 135) return lesterInterior(x, z, true);
   if (x >= 785 && x <= 817 && z >= 189 && z < 215) return lindenFloor(x, z, h);
   if (x >= 842 && x < 854 && z > 236 && z < 254) return walnutFloor(x, z);

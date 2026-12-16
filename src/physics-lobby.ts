@@ -172,7 +172,7 @@ function lobbySeating(b: Build, low: Walls) {
       b.box(x, 1.274, 133.282 + dz, w - 0.05, 0.013, 0.026, cream);
   }
 }
-function wasteBin(b: any, x: number, z: number, a: number, walls: Walls) {
+function wasteBin(b: Build, x: number, z: number, a: number, walls: Walls) {
   const s = Math.sin(a),
     c = Math.cos(a);
   const box = (

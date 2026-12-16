@@ -1,6 +1,16 @@
 import { clamp, ease } from "./scalar.ts";
-import type { Car } from "./types.ts";
+import type {
+  Carried,
+  BusRide,
+  CabinSeat,
+  CabinSitting,
+  CabinWalk,
+  Ride,
+  TrainRide,
+} from "./types.ts";
+import type { Peer } from "./multiplayer.ts";
 import { Vector3 } from "three";
+import type { Walls } from "./motion.ts";
 import { delta, groundY, Player } from "./motion.ts";
 
 // Riding is a matter of place. Anyone who passes an open door at floor
@@ -9,7 +19,7 @@ import { delta, groundY, Player } from "./motion.ts";
 // cabin: where a local point is, how far the walls are and which door is open.
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const indoorTop = 2.4;
-const open = { resolve() {} };
+const open = { resolve() {} } as unknown as Walls;
 
 function halt(p: Player) {
   p.vx = p.vz = p.turn = p.lean = p.speed = p.pushX = p.pushZ = p.waving = 0;
@@ -17,23 +27,16 @@ function halt(p: Player) {
 }
 
 // A rider keeps the local position and heading whatever carries them.
-export const localFrame = (p: any) => p.ion ?? p.bus ?? p.aboard;
+export const localFrame = (
+  p: Partial<Pick<Player, "ion" | "bus" | "aboard">>,
+) => p.ion ?? p.bus ?? p.aboard;
 
 // Only sitting down uses an assisted walk along the aisle.
-interface WalkTo {
-  legs: { x: any; z: any; u: any; v: any; start: number; d: number }[];
-  t: number;
-  length: number;
-  duration: number;
-  target?: any;
-}
-
-function walkTo(r: Car, steps: number[][]) {
+function walkTo(r: Ride, steps: number[][]) {
   let x = r.x,
     z = r.z,
     length = 0;
-  const legs: { x: any; z: any; u: any; v: any; start: number; d: number }[] =
-    [];
+  const legs: CabinWalk["legs"] = [];
   for (const [u, v] of steps) {
     const d = Math.hypot(u - x, v - z);
     if (d > 0.005) {
@@ -48,51 +51,71 @@ function walkTo(r: Car, steps: number[][]) {
     t: 0,
     length,
     duration: Math.max(0.18, length / 2.16 + 0.14),
-  } as WalkTo;
+  } as CabinWalk;
 }
 
-// The cabin supplies:
-//   key             the player field that holds the ride
-//   seats           local seats with an approach point in the aisle
-//   body, sill      half width of the shell and where feet meet the kerb
-//   yaw(r, z)       world heading of the floor at z
-//   put(r, x, y, z) world position of a local point
-//   floor(z, p)     local floor height
-//   side(r)         the side whose doors are in use
-//   passable(r, z)  whether a body fits through a door at z
-//   clamp(r, x, z, p)  the nearest free place to x, z
-//   lost(r)         whether the vehicle is gone
-export function cabin(it: any) {
+interface Cabin<R extends Ride> {
+  // The player field that holds the ride.
+  key: "ion" | "bus";
+  // Local seats with an approach point in the aisle.
+  seats: CabinSeat[];
+  // Half the width of the shell, and where feet meet the kerb.
+  body: number;
+  sill: number;
+  // World heading of the floor at z.
+  yaw(r: R, z: number): number;
+  // World position of a local point.
+  put(r: R, x: number, y: number, z: number): Vector3;
+  code(r: R): number | undefined;
+  floor(z: number): number;
+  // The side whose doors are in use.
+  side(r: R): number;
+  // Whether a body fits through a door at z.
+  passable(r: R, z: number): boolean;
+  // The nearest free place to x, z.
+  clamp(r: R, x: number, z: number, p: Player): [number, number];
+  // Whether the vehicle is gone.
+  lost(r: R): boolean;
+}
+
+interface Stick {
+  x: number;
+  y: number;
+  brake?: number | boolean;
+}
+
+type Entering = "heading" | "vx" | "vz" | "sill";
+
+interface Prompt {
+  label: string;
+  gap?: number;
+  use(notify?: (msg: string) => void): void;
+}
+
+export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
   const { key, seats, body, sill } = it;
   const at = new Vector3();
 
-  function place(p: Player, r = p[key as keyof typeof p]) {
-    at.copy(it.put(r, r.x, r.y, r.z));
+  function place(
+    p: Carried,
+    r: Pick<R, Exclude<keyof R, "vx" | "vz" | "side" | "sill" | "yaw">> = (
+      p as Player
+    )[key] as R,
+  ) {
+    at.copy(it.put(r as R, r.x, r.y, r.z));
     p.x = at.x;
     p.z = at.z;
     p.y = p.base = at.y;
-    p.angle = it.yaw(r, r.z) + r.heading;
+    p.angle = it.yaw(r as R, r.z) + r.heading;
   }
 
-  function doorstep(r: any) {
+  function doorstep(r: R) {
     const { x, y, z } = it.put(r, r.side * sill, it.floor(r.z), r.z);
     return { x, y, z };
   }
 
-  function enter(
-    p: Player,
-    r: {
-      trip?: any;
-      validated?: boolean;
-      side: any;
-      x: any;
-      y: number;
-      z: any;
-      car?: any;
-      yaw?: any;
-      sill?: any;
-    },
-  ) {
+  function enter(p: Player, entry: Omit<R, Entering>) {
+    const r = entry as R;
     const yaw = it.yaw(r, r.z);
     const c = Math.cos(yaw),
       s = Math.sin(yaw);
@@ -102,7 +125,7 @@ export function cabin(it: any) {
       vz: p.vx * s + p.vz * c,
     });
     r.sill = doorstep(r);
-    (p as any)[key] = r;
+    p[key] = r as never;
     p.vx = p.vz = p.turn = p.pushX = p.pushZ = p.waving = p.vy = 0;
     p.air = p.leap = p.thrust = p.crouching = false;
     p.action = null;
@@ -111,8 +134,8 @@ export function cabin(it: any) {
   }
 
   function leave(p: Player) {
-    if (!p[key as keyof typeof p]) return;
-    (p as any)[key] = null;
+    if (!p[key]) return;
+    p[key] = null;
     p.seated = null;
     p.seatBlend = 0;
     halt(p);
@@ -131,19 +154,19 @@ export function cabin(it: any) {
     } else p.y = p.base = ground;
   }
 
-  function land(p: Player, r: any) {
+  function land(p: Player, r: R) {
     const yaw = it.yaw(r, r.z);
     const c = Math.cos(yaw),
       s = Math.sin(yaw);
     at.copy(it.put(r, r.x, it.floor(r.z), r.z));
-    (p as any)[key] = null;
+    p[key] = null;
     settle(p, at.x, at.y, at.z);
     p.vx = r.vx * c + r.vz * s;
     p.vz = r.vz * c - r.vx * s;
   }
 
-  function sit(p: Player, seat: Car) {
-    const r = p[key as keyof typeof p];
+  function sit(p: Player, seat: CabinSeat) {
+    const r = p[key] as R;
     halt(p);
     p.seatBlend = r.vx = r.vz = 0;
     p.seated = {
@@ -157,10 +180,10 @@ export function cabin(it: any) {
     };
   }
 
-  function seating(p: Player, dt: number, input: { x: number; y: number }) {
-    const s = p.seated;
+  function seating(p: Player, dt: number, input: Stick) {
+    const s = p.seated as CabinSitting;
     if (s.t === 1 && Math.hypot(input.x, input.y) > 0.34) s.leaving = true;
-    const r = p[key as keyof typeof p],
+    const r = p[key] as R,
       seat = s.local;
     s.t = clamp(s.t + dt * (s.leaving ? -1.54 : 1.16), 0, 1);
     const slide = ease((s.t - 0.123) / 0.733);
@@ -174,16 +197,16 @@ export function cabin(it: any) {
   }
 
   function transfer(p: Player, dt: number) {
-    const r = p[key as keyof typeof p],
-      walk = r.walk;
+    const r = p[key] as R,
+      walk = r.walk!;
     const { legs } = walk;
     walk.t += dt;
     if (walk.t >= walk.duration) {
-      const end = legs.at(-1);
+      const end = legs.at(-1)!;
       r.x = end.u;
       r.z = end.v;
       r.walk = null;
-      sit(p, walk.target);
+      sit(p, walk.target!);
       return;
     }
     // Short acceleration ramps leave a constant gait along the aisle.
@@ -197,7 +220,7 @@ export function cabin(it: any) {
           : f - a / 2) *
         walk.length) /
       (1 - a);
-    const leg = legs.find((l: any) => path <= l.start + l.d) || legs.at(-1);
+    const leg = legs.find((l) => path <= l.start + l.d) || legs.at(-1)!;
     const u = clamp((path - leg.start) / leg.d, 0, 1);
     r.x = mix(leg.x, leg.u, u);
     r.z = mix(leg.z, leg.v, u);
@@ -205,12 +228,7 @@ export function cabin(it: any) {
     r.heading += clamp(delta(r.heading, target), -10 * dt, 10 * dt);
   }
 
-  function stroll(
-    r: any,
-    input: { x: number; y: number },
-    yaw: number,
-    dt: number,
-  ) {
+  function stroll(r: R, input: Stick, yaw: number, dt: number) {
     const mag = Math.min(1, Math.hypot(input.x, input.y));
     const moving = mag > 0.05;
     const heading = moving
@@ -231,12 +249,7 @@ export function cabin(it: any) {
 
   // A scooter or bike steers as it does on the street, at walking pace.
   // Its own step works on the player, so lend it the local frame.
-  function roll(
-    p: Player,
-    r: any,
-    input: { x: number; y: number; brake?: any },
-    dt: number,
-  ) {
+  function roll(p: Player, r: R, input: Stick, dt: number) {
     p.angle = r.heading;
     p.vx = r.vx;
     p.vz = r.vz;
@@ -248,7 +261,7 @@ export function cabin(it: any) {
     r.vz = p.vz * k;
   }
 
-  function move(p: Player, r: any, dt: number) {
+  function move(p: Player, r: R, dt: number) {
     const x = r.x + r.vx * dt,
       z = r.z + r.vz * dt;
     [r.x, r.z] = it.clamp(r, x, z, p);
@@ -267,14 +280,14 @@ export function cabin(it: any) {
 
   // Getting on and off works as it does on the street, in the local frame.
   // A parked one stays on the floor where it was left and travels along.
-  function lend(p: Pick<Car, "x" | "z" | "angle">, r: any, run: () => any) {
+  function lend(p: Player, r: R, run: () => void) {
     [p.x, p.z, p.angle] = [r.x, r.z, r.heading];
     run();
     [r.x, r.z, r.heading] = [p.x, p.z, p.angle];
   }
-  function mounting(p: Player, r: any, dt: number) {
-    const { board } = p;
-    const spot = board.aboard;
+  function mounting(p: Player, r: R, dt: number) {
+    const board = p.board!;
+    const spot = board.aboard!;
     if (!r.mounting) {
       r.mounting = true;
       p.mountStart = { x: r.x, z: r.z, angle: r.heading };
@@ -287,23 +300,18 @@ export function cabin(it: any) {
     r.mounting = false;
     board.aboard = null;
   }
-  function dismounting(p: Player, r: any) {
+  function dismounting(p: Player, r: R) {
     r.vx = r.vz = 0;
-    const { board } = p;
+    const board = p.board!;
     const { x, z, heading } = r;
     lend(p, r, () => p.stepOff(open));
     if (p.board) return;
-    board.aboard = { code: it.code(r), x, y: it.floor(z), z, heading };
+    board.aboard = { code: it.code(r)!, x, y: it.floor(z), z, heading };
     [r.x, r.z] = it.clamp(r, r.x, r.z, p);
   }
 
-  function step(
-    p: Player,
-    dt: number,
-    input: { x: number; y: number },
-    yaw: number,
-  ) {
-    const r = p[key as keyof typeof p];
+  function step(p: Player, dt: number, input: Stick, yaw: number) {
+    const r = p[key] as R;
     if (dt <= 0 || !r) return;
     if (it.lost(r)) {
       leave(p);
@@ -314,7 +322,7 @@ export function cabin(it: any) {
     // still at the kerb, not at the new position of the vehicle.
     if (r.sill && (it.side(r) !== r.side || !it.passable(r, r.z))) {
       const { x, y, z } = r.sill;
-      (p as any)[key] = null;
+      p[key] = null;
       settle(p, x, y, z);
       halt(p);
       return;
@@ -347,7 +355,7 @@ export function cabin(it: any) {
     if (r.sill && r.side * r.x >= sill && r.vx * r.side > 0) land(p, r);
   }
 
-  const taken = (seat: Car, r: number, peers: Map<any, any>) => {
+  const taken = (seat: CabinSeat, r: R, peers?: Map<number, Peer>) => {
     for (const o of peers?.values?.() ?? []) {
       if (!o.aboard?.seat || o.aboard.code !== it.code(r)) continue;
       if (Math.hypot(o.aboard.x - seat.x, o.aboard.z - seat.z) < 0.3)
@@ -356,8 +364,8 @@ export function cabin(it: any) {
     return false;
   };
 
-  function nearestSeat(r: any, peers: Map<any, any>) {
-    let seat: any,
+  function nearestSeat(r: R, peers?: Map<number, Peer>) {
+    let seat: CabinSeat | undefined,
       best = Infinity;
     for (const target of seats) {
       const dx = target.x - r.x,
@@ -375,8 +383,8 @@ export function cabin(it: any) {
     return seat;
   }
 
-  function prompt(p: Player, peers?: Map<any, any>) {
-    const r = p[key as keyof typeof p];
+  function prompt(p: Player, peers?: Map<number, Peer>): Prompt | undefined {
+    const r = p[key] as R;
     if (!r || p.board || r.walk || p.seated?.leaving) return;
     if (p.seated)
       return {
@@ -386,13 +394,13 @@ export function cabin(it: any) {
         },
       };
     if (Math.abs(r.x) > 0.95) return;
-    const target = nearestSeat(r, peers!);
+    const target = nearestSeat(r, peers);
     if (target)
       return {
         label: "Sit down",
         gap: Math.hypot(target.approach[0] - r.x, target.approach[1] - r.z),
         use() {
-          if (p[key as keyof typeof p] !== r || r.walk || p.seated) return;
+          if (p[key] !== r || r.walk || p.seated) return;
           r.vx = r.vz = 0;
           const walk = walkTo(r, [
             [0, r.z],

@@ -74,10 +74,24 @@ export const wing = (z: number) =>
 export const hallHeight = (x: number, z = hallZ) =>
   G - Math.max(0, Math.min(1, (x - 103.106 - wing(z)) / 16.389)) * 1.62;
 export const apron = rect(87.451, 96.515, -198.388, -196.66);
-export const m3Doors: any[] = [];
+export interface M3Door {
+  building: string;
+  name: string;
+  x: number;
+  z: number;
+  angle: number;
+  width: number;
+  y: number;
+  kind: string;
+  internal: boolean;
+  single: boolean;
+  clear: number;
+  swing: number;
+}
+export const m3Doors: M3Door[] = [];
 function door(
   name: string | number,
-  x: string | number,
+  x: number,
   z: number,
   angle: number,
   width: number,

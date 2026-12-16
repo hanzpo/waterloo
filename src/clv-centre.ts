@@ -11,12 +11,12 @@ import { lakeTrees } from "./clv-grounds.ts";
 
 export const lakeFrame = axes(...(plan.datum as [number, number, number]));
 const { point, door } = lakeFrame;
-function xyz([u, y, v]: any) {
+function xyz([u, y, v]: number[]) {
   const [x, z] = point(u, v);
   return [x, y, z];
 }
 const ramps = plan.climbs.map(([start, end, w]) =>
-  flight(xyz(start), xyz(end), w as number, 0),
+  flight(xyz(start as number[]), xyz(end as number[]), w as number, 0),
 );
 
 export const lakeDoors = plan.doors.map(([u, v, a, w, y]) => ({
@@ -24,6 +24,16 @@ export const lakeDoors = plan.doors.map(([u, v, a, w, y]) => ({
   clear: w - 0.156,
 }));
 
+export function lakeLevel(
+  x: number,
+  z: number,
+  label: true,
+): string | undefined;
+export function lakeLevel(
+  x: number,
+  z: number,
+  label?: false,
+): number | undefined;
 export function lakeLevel(x: number, z: number, label = false) {
   if (!label && z < -689 && z > -977) return northTerraces.level(x, z);
   if (!label && z > -615 && z < -482) return southTerraces.level(x, z);
@@ -65,9 +75,8 @@ function lettering(lines: string[], bg: string, fg: string | number) {
         }
       }
       if (monument && i === 1) font = 0.88;
-      g.fillStyle = (
-        monument && i === lines.length - 1 ? "#f2d032" : fg
-      ) as any;
+      g.fillStyle = (monument && i === lines.length - 1 ? "#f2d032" : fg) as
+        string | CanvasGradient | CanvasPattern;
       g.font = "bold " + font * row + "px Arial";
       g.fillText(
         directions ? text.slice(1).trim() : text,

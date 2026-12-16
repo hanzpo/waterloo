@@ -1,7 +1,7 @@
+import type { Detail, Edge, Point } from "./types.ts";
 import { rectangle as rect } from "./plan.ts";
 import type { Color, Group, MeshStandardMaterial } from "three";
 import type { FrontageMesh } from "./king-student-mesh.ts";
-import type { Detail, Edge } from "./types.ts";
 import { boardwalkShops } from "./boardwalk-shops.ts";
 import { boardwalkSigns, boardwalkFlags } from "./boardwalk-signs.ts";
 import { boardwalkFurniture } from "./boardwalk-furniture.ts";
@@ -29,11 +29,8 @@ function paving(b: Build, m: FrontageMesh) {
     skin: string | number,
     tint?: number,
   ) => m.cap(points(p), y, skin, tint);
-  const slab = (
-    p: number[][] | [number, number][],
-    y: number,
-    skin: MeshStandardMaterial,
-  ) => b.floor(points(p), y, skin);
+  const slab = (p: number[][], y: number, skin: MeshStandardMaterial) =>
+    b.floor(points(p), y, skin);
   const kerb = (p: number[][], h: number, bottom = 0.016) => {
     const ring = points(p);
     const area = ring.reduce((a, [x, z], i) => {
@@ -259,8 +256,8 @@ export function boardwalkStation(
     b: near,
     m,
     signs,
-    wall: (a: any, q: any, r: number, lo: number, hi: number) =>
-      edges.push([...at(...(a as [any])), ...at(...(q as [any])), r, lo, hi]),
+    wall: (a: number[], q: number[], r: number, lo: number, hi: number) =>
+      edges.push([...at(...(a as Point)), ...at(...(q as Point)), r, lo, hi]),
     pole: (
       u: number,
       v: number,

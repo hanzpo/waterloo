@@ -48,7 +48,11 @@ export function lectureSteps(b: Build) {
     const next = slice(station as number, flat);
     for (let j = 0; j < next.length - 1; j++) {
       const strip = [edge[j], edge[j + 1], next[j + 1], next[j]];
-      b.face(strip.map(([x, z]) => [x, y, z]) as any, t.broadloom, strip);
+      b.face(
+        strip.map(([x, z]) => [x, y, z]) as number[][],
+        t.broadloom,
+        strip,
+      );
       if (!flat)
         b.wall(next[j + 1], next[j], (y as number) - rise, rise, t.broadloom);
     }

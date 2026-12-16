@@ -10,7 +10,7 @@ import {
 export function studentPack() {
   const positions: number[] = [],
     tones: number[] = [],
-    indices: any = [];
+    indices: number[] = [];
   function point(x: number, y: number, z: number, tone: number) {
     positions.push(x, y, z);
     tones.push(tone, tone, tone);

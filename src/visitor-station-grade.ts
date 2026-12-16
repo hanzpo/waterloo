@@ -62,7 +62,7 @@ const lawn = [
 
 export function visitorSurface(
   kind: string,
-  points: any,
+  points: number[][],
   row: Uint16Array | Int32Array,
 ) {
   if (kind !== "grass" && kind !== "walk") return row;

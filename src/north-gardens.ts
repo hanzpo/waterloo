@@ -1,3 +1,4 @@
+import type { Material } from "three";
 import type { ringPaving } from "./ring-paving.ts";
 import type { Build } from "./build.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
@@ -141,8 +142,8 @@ function pylon(b: Build) {
   b.box(x, y + 5.294, z, 2.284, 0.086, 0.146, finish, a, 0, -pitch);
   b.box(x, y + 0.131, z, 2.034, 0.297, 0.126, finish, a);
   const plate = b.panel(x, y + 2.907, z, 2.045, 5.248, a, screen, 224);
-  (plate.material as any).transparent = false;
-  (plate.material as any).alphaTest = 0.47;
+  (plate.material as Material).transparent = false;
+  (plate.material as Material).alphaTest = 0.47;
   plate.userData.range = 135;
   // The central band is solid. It backs the two faces, blocking the
   // mirrored impression that would show through a transparent sheet.
@@ -349,10 +350,30 @@ function groups(b: Build) {
       }
     b.face(pts, m, uv, idx);
   }
-  const flowers = (...q: number[]) => (plant as any)(...q, 1, 0),
-    gold = (...q: number[]) => (plant as any)(...q, 1, 1),
-    green = (...q: number[]) => (plant as any)(...q, 0, 0),
-    rust = (...q: number[]) => (plant as any)(...q, 0, 1);
+  const flowers = (...q: number[]) =>
+      plant(
+        ...(q as [number, number, number, number, number, number, number]),
+        1,
+        0,
+      ),
+    gold = (...q: number[]) =>
+      plant(
+        ...(q as [number, number, number, number, number, number, number]),
+        1,
+        1,
+      ),
+    green = (...q: number[]) =>
+      plant(
+        ...(q as [number, number, number, number, number, number, number]),
+        0,
+        0,
+      ),
+    rust = (...q: number[]) =>
+      plant(
+        ...(q as [number, number, number, number, number, number, number]),
+        0,
+        1,
+      );
   // The narrow opening at the side of the bus bins shows the soil.
   plant(-4.414, -366.395, 1.189, 0.642, 0.212, 0.018, 1, 0, 0.623);
   plant(5.109, -366.312, 1.173, 0.622, 0.236, PI + 0.063, 1, 0, 0.619);

@@ -1,3 +1,4 @@
+import type { Material } from "three";
 import type { Build } from "./build.ts";
 import type { ringPaving } from "./ring-paving.ts";
 import { textures as t } from "./build.ts";
@@ -34,8 +35,8 @@ export function marketCourt(b: Build, p: ReturnType<typeof ringPaving>) {
       w < 1 ? 96 : w < 2.41 ? 192 : w > 5 ? 512 : 320,
     );
     if (key === "mountain") sheet.rotation.set(Math.PI / 2, a, 0, "YXZ");
-    (sheet.material as any).side = 0;
-    (sheet.material as any).depthWrite = false;
+    (sheet.material as Material).side = 0;
+    (sheet.material as Material).depthWrite = false;
     sheet.renderOrder = 3;
   }
   // The eastbound aisle used to stop short of the restaurant windows.

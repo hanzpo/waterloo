@@ -1,5 +1,3 @@
-import type { streetLine } from "./ion-uptown-route.ts";
-
 import { eastGrade } from "./east-grade.ts";
 import { fitTrack, location, boardingCentre } from "./island.ts";
 import { CatmullRomCurve3, Vector3 } from "three";
@@ -25,14 +23,31 @@ export function parkTime(line: ReturnType<typeof railLine>) {
 interface RailLine {
   sample: (d: number, out?: Vector3) => Vector3;
   park: number;
-  length: any;
+  length: number;
   station: number;
-  start?: any;
-  king?: any;
-  northfield?: any;
 }
 
-export function railLine(ways: number[][][], offset: number) {
+// A whole running line. The parts past the campus are set when it has them.
+export interface TrackLine extends RailLine {
+  uptown?: number;
+  junction?: number;
+  allen?: number;
+  hospital?: number;
+  turnback?: number;
+  allenAt?: (s: number) => number;
+  hospitalAt?: (s: number) => number;
+  conestoga?: number;
+  northfield?: number;
+  research?: number;
+  kingTurn?: number;
+  northfieldTurn?: number;
+  start?: number;
+  king?: number;
+}
+
+export type CityLine = Required<TrackLine>;
+
+export function railLine(ways: number[][][], offset: number): TrackLine {
   const points = ways
     .flat()
     .filter(([, z]) => z > -930 && z < 900)
@@ -44,7 +59,7 @@ export function railLine(ways: number[][][], offset: number) {
   center.arcLengthDivisions = 16384;
   const n = Math.ceil(center.getLength() * 4),
     table: Vector3[] = [],
-    distance: any[] = [];
+    distance: number[] = [];
   for (let i = 0; i <= n; i++) {
     const u = i / n,
       pt = center.getPointAt(u),
@@ -71,7 +86,7 @@ export function railLine(ways: number[][][], offset: number) {
     park,
     length: distance[n],
     station,
-  } as RailLine;
+  };
 }
 // Distance is the cumulative length along the rail, in metres.
 export function trackSampler(table: Vector3[], distance: number[]) {
@@ -91,7 +106,7 @@ export function trackSampler(table: Vector3[], distance: number[]) {
   };
 }
 
-export function articulated(line: ReturnType<typeof streetLine>) {
+export function articulated(line: Pick<TrackLine, "sample">) {
   const axles = Array.from({ length: 6 }, () => new Vector3());
   return (d: number) => {
     line.sample(d, axles[0]);

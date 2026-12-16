@@ -17,7 +17,7 @@ function approach(
 ) {
   const { x, z, y, angle } = ec5Doors.find((d) => d.name === name)!;
   const { point, local } = axes(x, z, angle);
-  const strips: { v: number; cuts: number[]; verts: any }[] = [];
+  const strips: { v: number; cuts: number[]; verts: number[][] }[] = [];
   const n = Math.ceil((end - landing) / 1.32);
   const outer = width / 2 + flare;
   for (let i = -1; i <= n; i++) {
@@ -29,7 +29,7 @@ function approach(
       const [x, z] = point(u, v);
       const toe = eastGrade(...point(Math.sign(u) * outer, end));
       const height =
-        Math.abs(u) > r ? eastGrade(x, z) + 0.054 : y + t * (toe + 0.054 - y);
+        Math.abs(u) > r ? eastGrade(x, z)! + 0.054 : y + t * (toe! + 0.054 - y);
       return [x, height, z];
     });
     strips.push({ v, cuts, verts });
@@ -77,7 +77,7 @@ export function ec5Approach(x: number, z: number) {
 export function ec5Paving(b: Build, tx: Record<string, MeshStandardMaterial>) {
   const bottom = ([x, , z]: number[]): [number, number, number] => [
     x,
-    eastGrade(x, z) - 0.06,
+    eastGrade(x, z)! - 0.06,
     z,
   ];
   const indices = [0, 2, 1, 0, 3, 2];
@@ -109,7 +109,7 @@ export function ec5Paving(b: Build, tx: Record<string, MeshStandardMaterial>) {
         if (last) skirt(c[j - 1], c[j]);
       }
       skirt(a[0], c[0]);
-      skirt(c.at(-1), a.at(-1));
+      skirt(c.at(-1)!, a.at(-1)!);
       if (!rail) continue;
       for (const j of [0, 1]) {
         const [x, y, z] = a[j],

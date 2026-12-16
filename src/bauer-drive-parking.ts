@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { axlePlane } from "./parking-grade.ts";
 import { parkGrade } from "./park-grade.ts";
 
@@ -21,7 +22,10 @@ const bays = [
 ];
 
 export function memorialBays() {
-  const parking = [[] as any[], [] as any[]];
+  const parking = [
+    [],
+    [] as [number, number, number, number, number, number, Matrix4][],
+  ];
   for (const [m, x, z, a, paint] of bays) {
     const { slope, height } = axlePlane(x, z, a, parkGrade);
     parking[m].push([x, z, a, 0.968, paint, height + 0.032, slope]);

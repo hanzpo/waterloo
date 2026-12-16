@@ -1,6 +1,6 @@
+import type { Transect } from "./types.ts";
 // Common cross-sections at the south end of the Columbia survey.
 // The narrow sections are dropped crossings, cycle buffers and gutters.
-import type { Edge } from "./types.ts";
 import { lesterNorth as columbiaEnd } from "./lester-grade.ts";
 export { columbiaEnd };
 export const columbiaNorth = -648;
@@ -15,17 +15,16 @@ export const phillipTie = [
 ];
 // The north end of the Phillip profile had dropped to height zero beside
 // the last live lane. Carry the measured crest into the EC1 approach.
-export function joinPhillip({ z, points }: { z?: number; points?: Edge }) {
+export function joinPhillip({ z, points }: Transect) {
   if (z === columbiaEnd) {
-    const i = points!.findIndex(([x]: any) => x === phillipTie[0][0]);
-    points!.splice(i, phillipTie.length, ...(phillipTie as any));
+    const i = points.findIndex(([x]) => x === phillipTie[0][0]);
+    points.splice(i, phillipTie.length, ...phillipTie);
   }
   if (z === -365) {
-    for (const point of points!) {
-      const x = (point! as any)[0];
+    for (const point of points) {
+      const x = point[0];
       if (x < 500 || x > 589.46) continue;
-      (point! as any)[1] =
-        x < 530 ? 3.98 : x < 575 ? 3.66 : x < 584 ? 4.38 : 4.02;
+      point[1] = x < 530 ? 3.98 : x < 575 ? 3.66 : x < 584 ? 4.38 : 4.02;
     }
   }
   return { z, points };

@@ -1,9 +1,20 @@
 import { G, L, U, H, N, S, E, hallHeight, hallZ } from "./math-three-plan.ts";
-export const m3Seats: any[] = [],
+export interface M3Seat {
+  approach: number[];
+  room: number;
+  x: number;
+  z: number;
+  angle: number;
+  y: number;
+  floor: number;
+  style: string;
+  id: string;
+}
+export const m3Seats: M3Seat[] = [],
   m3Desks: {
     room: number;
-    x: any;
-    z: any;
+    x: number;
+    z: number;
     a: number;
     y: string | number;
     width: number;
@@ -12,11 +23,11 @@ export const m3Seats: any[] = [],
   }[] = [],
   m3Chairs: {
     room: number;
-    x: any;
-    z: any;
+    x: number;
+    z: number;
     angle: number;
-    y: any;
-    floor: string | number;
+    y: number;
+    floor: number;
     style: string;
     id: string;
   }[] = [];
@@ -37,7 +48,7 @@ function row(
   a: number,
   n: number,
   pitch: number,
-  y: number | string,
+  y: number,
   style: string,
 ) {
   const distance = style === "computer" ? 0.652 : 0.55;
@@ -62,7 +73,7 @@ function row(
         x: X,
         z: Z,
         angle: a,
-        y: (floor as number) + 0.463,
+        y: floor + 0.463,
         floor,
         style,
         id: "M3/" + room + "/" + m3Chairs.length,
@@ -72,7 +83,7 @@ function row(
       const [A, B] = offset(x, z, a, (k === 0 ? -1 : 1) * (width / 2 + 0.482));
       m3Seats.push({
         ...seat,
-        approach: [A, B, h(A, B)] as [number, number, string | number],
+        approach: [A, B, h(A, B)],
       });
     }
   }
@@ -186,7 +197,7 @@ for (const [room, x, z, y] of [
 export function m3SeatNear(x: number, z: number, h: number) {
   if (x < 80 || x > 126.64 || z < -243.3 || z > -196.645) return;
   let best = 0.491 ** 2,
-    chair: any;
+    chair: M3Seat | undefined;
   for (const s of m3Seats) {
     const [u, v, y] = s.approach;
     if (Math.abs(h - y) > 0.221) continue;

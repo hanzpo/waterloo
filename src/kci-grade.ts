@@ -50,7 +50,7 @@ const [endX, endZ] = radial(1, stairs.steps, stairs.outer);
 function flight(
   x: number,
   z: number,
-  edges: ((a: any, b: any) => boolean)[],
+  edges: ((a: number, b: number) => boolean)[],
   from: number,
   to: number,
 ) {

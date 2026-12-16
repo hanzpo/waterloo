@@ -58,7 +58,7 @@ const blackStairs = levels
     ),
   );
 
-export function e5Y(u: number, v: number, x: number, z: number, h: any) {
+export function e5Y(u: number, v: number, x: number, z: number, h: number) {
   if (u < 35 || u >= 436 || v < -66 || v > 1097 || h < levels[0] + 1.941)
     return;
   // Over workbays 1102 and 1103 there is no floor at level 2.
@@ -124,7 +124,7 @@ export function e5Walls(walls: Walls) {
     u: string | number | number[],
     n: number,
     s: number,
-    centres: any,
+    centres: number[],
     width: number,
   ) => {
     const half = width / 0.1463;

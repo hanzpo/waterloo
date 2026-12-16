@@ -216,7 +216,21 @@ export const till = {
   central: [738.29, 136.48, W],
 };
 const level = (x: number) => (x > 696 ? marketLevel : pizzaLevel);
-export const campusCourtDoors: any[] = [];
+export interface CampusCourtDoor {
+  kind: string;
+  single: boolean;
+  head: number;
+  finish: number;
+  u: undefined | number;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+}
+export const campusCourtDoors: CampusCourtDoor[] = [];
 for (const [id, a, c, , , , , ...doors] of shopWindows) {
   for (const u of doors) {
     const w = id === "central" && u === 140.47 ? 1.96 : 1.11;
@@ -430,9 +444,9 @@ export function campusCourtWalls(walls: Walls) {
       .filter((d) =>
         v ? d.x === x && d.z > z && d.z < z1 : d.z === z && d.x > x && d.x < x1,
       )
-      .sort((p: any, q: any) => p.u - q.u)) {
-      add(a(l), a(d.u - d.width / 2), 0.067);
-      l = d.u + d.width / 2;
+      .sort((p, q) => p.u! - q.u!)) {
+      add(a(l), a(d.u! - d.width / 2), 0.067);
+      l = d.u! + d.width / 2;
     }
     add(a(l), [x1, z1], 0.085);
   }

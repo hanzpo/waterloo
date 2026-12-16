@@ -1,8 +1,9 @@
+import type { Action } from "./types.ts";
 import { outlets } from "./directory.ts";
 import { fncc } from "./fred-nichols.ts";
 import { dining } from "./laurier-dining.ts";
 
-export function laurierDining(actions: any) {
+export function laurierDining(actions: Action[]) {
   function counter(
     building: string,
     index: number,
@@ -16,7 +17,7 @@ export function laurierDining(actions: any) {
     actions.push({
       building,
       store,
-      name: (store.kind === "retail" ? "Shop at " : "Order at ") + store.name,
+      name: (store!.kind === "retail" ? "Shop at " : "Order at ") + store!.name,
       x,
       y,
       z,

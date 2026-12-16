@@ -1,5 +1,9 @@
-import type { MaterialJSON } from "three";
-import type { World } from "./world.ts";
+import type {
+  InterleavedBufferAttribute,
+  MaterialJSON,
+  MeshStandardMaterial,
+  TypedArray,
+} from "three";
 import {
   Box3,
   BufferAttribute,
@@ -15,12 +19,28 @@ import { pageBounds, rememberPages } from "./visible-pages.ts";
 // Keep batches aligned with complete faces. Relabel vertex indices within
 // a packet without changing any quantized bytes, normals or face order.
 // A 32-bit source mesh becomes a sequence of small 16-bit index buffers.
+interface Field {
+  array: TypedArray;
+  size: number;
+  normalized: boolean;
+}
+interface Packet {
+  fields: Record<string, Field>;
+  index: Uint16Array;
+  lo: [number, number, number];
+  hi: [number, number, number];
+  pages: Float32Array | null;
+}
+export interface Surface {
+  name: string;
+  transform: number[];
+  material: MaterialJSON;
+  colour: number[];
+  emission: number[];
+  parts: Packet[];
+}
 const packetLimit = 384 * 1024;
-function packets(
-  g: BufferGeometry,
-  world: World | Matrix4,
-  limit = packetLimit,
-) {
+function packets(g: BufferGeometry, world: Matrix4, limit = packetLimit) {
   const fields = Object.entries(g.attributes);
   const stride = fields.reduce(
     (n, [, a]) => n + a.array.BYTES_PER_ELEMENT * a.itemSize,
@@ -32,23 +52,16 @@ function packets(
   const lookup = new Int32Array(g.attributes.position.count).fill(-1);
   const keys: number[] = [],
     ids: number[] = [],
-    parts: {
-      fields: any;
-      index: Uint16Array;
-      lo: [number, number, number];
-      hi: [number, number, number];
-      pages: Float32Array | null;
-    }[] = [];
+    parts: Packet[] = [];
   function flush() {
-    const fieldsOut: Record<
-      string,
-      { array: any; size: number; normalized: boolean }
-    > = {};
+    const fieldsOut: Record<string, Field> = {};
     for (const [name, a] of fields) {
       // Interleaved GLB positions and normals have a fourth padding lane.
-      const step = (a as any).data?.stride ?? a.itemSize,
-        start = (a as any).offset ?? 0;
-      const array = new (a.array.constructor as any)(keys.length * a.itemSize);
+      const step = (a as InterleavedBufferAttribute).data?.stride ?? a.itemSize,
+        start = (a as InterleavedBufferAttribute).offset ?? 0;
+      const array = new (
+        a.array.constructor as new (length: number) => TypedArray
+      )(keys.length * a.itemSize);
       let out = 0;
       for (let i = 0; i < keys.length; i++) {
         const base = keys[i] * step + start;
@@ -94,33 +107,11 @@ function packets(
 // Campus GLBs contain solid base materials. The renderer adds the shared
 // surface maps after decoding, so no texture or canvas crosses the worker.
 export function packBuilding(scene: Group, origin: number[]) {
-  const surfaces: {
-      name: string;
-      transform: [
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-      ];
-      material: MaterialJSON;
-      colour: number[];
-      emission: number[];
-      parts: any;
-    }[] = [],
+  const surfaces: Surface[] = [],
     transfer: (ArrayBuffer | SharedArrayBuffer)[] = [];
-  const site = new Matrix4().makeTranslation(...(origin as [any, any, any]));
+  const site = new Matrix4().makeTranslation(
+    ...(origin as [number, number, number]),
+  );
   scene.updateMatrixWorld(true);
   scene.traverse((o) => {
     if (!o.isMesh) return;
@@ -138,7 +129,7 @@ export function packBuilding(scene: Group, origin: number[]) {
     );
     for (const { fields, index, pages } of parts) {
       for (const field of Object.values(fields))
-        transfer.push((field as any).array.buffer);
+        transfer.push(field.array.buffer);
       transfer.push(index.buffer);
       if (pages) transfer.push(pages.buffer);
     }
@@ -153,7 +144,7 @@ export function packBuilding(scene: Group, origin: number[]) {
   });
   return { surfaces, transfer };
 }
-export function unpackBuilding(surfaces: any) {
+export function unpackBuilding(surfaces: Surface[]) {
   const scene = new Group(),
     loader = new MaterialLoader();
   for (const {
@@ -164,19 +155,15 @@ export function unpackBuilding(surfaces: any) {
     emission,
     parts,
   } of surfaces) {
-    const finish = loader.parse(material);
-    (finish as any).color.fromArray(colour);
-    (finish as any).emissive.fromArray(emission);
+    const finish = loader.parse(material) as MeshStandardMaterial;
+    finish.color.fromArray(colour);
+    finish.emissive.fromArray(emission);
     for (const { fields, index, lo, hi, pages } of parts) {
       const geo = new BufferGeometry();
       for (const [key, f] of Object.entries(fields))
         geo.setAttribute(
           key,
-          new BufferAttribute(
-            (f as any).array,
-            (f as any).size,
-            (f as any).normalized,
-          ),
+          new BufferAttribute(f.array, f.size, f.normalized),
         );
       geo.setIndex(new BufferAttribute(index, 1));
       geo.boundingBox = new Box3();

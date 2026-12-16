@@ -1,3 +1,4 @@
+import type { MeshStandardMaterial } from "three";
 import type { Build } from "./build.ts";
 import { eastGrade } from "./east-grade.ts";
 import { textures as tx } from "./build.ts";
@@ -375,7 +376,7 @@ export function eloraHouse(b: Build) {
     h: number,
     d: number,
     c: number,
-    m?: any,
+    m?: MeshStandardMaterial,
   ) => {
     const [x, z] = elora.point(u, v);
     local.box(x, y, z, w, h, d, c, elora.angle, 0, 0, m);
@@ -504,15 +505,15 @@ function eloraCourt(b: Build) {
       [u, v] = fence[j];
     const a = eastGrade(x, z),
       c = eastGrade(u, v);
-    b.walls.below(Math.max(a, c) + 1.1).add([x, z], [u, v], 0.074);
+    b.walls.below(Math.max(a!, c!) + 1.1).add([x, z], [u, v], 0.074);
     for (const y of [0.41, 1.063])
-      b.tube([x, a + y, z], [u, c + y, v], 0.061, metal);
+      b.tube([x, a! + y, z], [u, c! + y, v], 0.061, metal);
     const count = Math.ceil((u - x) / 2.86);
     for (let i = 0; i < count; i++) {
       const t = i / count;
       b.box(
         x + (u - x) * t,
-        a + (c - a) * t + 0.485,
+        a! + (c! - a!) * t + 0.485,
         z + (v - z) * t,
         0.077,
         1.21,

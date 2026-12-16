@@ -21,10 +21,10 @@ export function chatBox({
   resume,
   notify,
 }: {
-  say: (text: any) => string;
+  say: (text: string) => string;
   stop: () => void;
   resume: () => void;
-  notify: (msg: any, time?: number) => void;
+  notify: (msg: string, time?: number) => void;
 }) {
   const box = document.getElementById("chat")!;
   const log = box.querySelector("ol")!;
@@ -53,20 +53,20 @@ export function chatBox({
     show(true);
     resume();
   }
-  form.onsubmit = (e: any) => {
+  form.onsubmit = (e: SubmitEvent) => {
     e.preventDefault();
     const error = input.value.trim() && say(input.value);
     if (error) notify(error);
     close();
   };
-  input.onkeydown = (e: any) => {
+  input.onkeydown = (e: KeyboardEvent) => {
     e.stopPropagation();
     if (e.code === "Escape") {
       e.preventDefault();
       close();
     }
   };
-  input.onkeyup = (e: any) => e.stopPropagation();
+  input.onkeyup = (e: KeyboardEvent) => e.stopPropagation();
   input.onblur = () => {
     if (!form.hidden && !input.value.trim()) close();
   };
@@ -76,7 +76,7 @@ export function chatBox({
     show(true);
     return line;
   }
-  function add(name: string, text: string, mine?: any) {
+  function add(name: string, text: string, mine?: boolean) {
     const line = document.createElement("li");
     const who = words(name);
     who.className = mine ? "name mine" : "name";

@@ -1,4 +1,5 @@
-import type { Interior } from "./icon-interior.ts";
+import type { Deck } from "./icon-amenities.ts";
+import type { Fitting } from "./icon-interior.ts";
 import { PI, textures as t } from "./build.ts";
 import { finish, graphite, nickel, plaster, quarter } from "./icon-interior.ts";
 import {
@@ -14,7 +15,7 @@ import { print } from "./icon-amenity-finishes.ts";
 
 const low = 3.15;
 
-function screen(f: any, w: number) {
+function screen(f: Fitting, w: number) {
   const n = Math.ceil(w / 1.309);
   f.block(0, 0, w, 0.109, true);
   f.box(0, 0.053, 0, w, 0.106, 0.111, nickel, t.zinc);
@@ -33,7 +34,7 @@ function screen(f: any, w: number) {
     );
 }
 
-function hearth(b: Interior) {
+function hearth(b: Deck) {
   const f = b.frame(-31.03, -5.019, quarter),
     { stone } = finish();
   f.block(0, 0.261, 3.492, 0.522, true);
@@ -71,7 +72,7 @@ function hearth(b: Interior) {
   table(b, -28.42, -5.019, quarter, 0.953, 1.147);
 }
 
-function boardroom(b: Interior) {
+function boardroom(b: Deck) {
   screen(b.frame(-26.992, 4.141), 4.978);
   screen(b.frame(-31.297, 4.739, quarter), 1.17);
   screen(b.frame(-31.297, 8.122, quarter), 2.316);
@@ -108,7 +109,7 @@ function boardroom(b: Interior) {
       x: -27.962 + s * 2.344,
       z: 6.432,
       reach: 1.378,
-    } as any);
+    });
   }
   magazine(f, 0.463, 0.767, 0.298, 0x643929);
   magazine(f, -0.873, 0.767, -0.235, 0x435559);
@@ -128,7 +129,7 @@ function boardroom(b: Interior) {
   television(b.frame(-27.865, 9.177, PI), 0, 1.539, 0, 1.614);
 }
 
-function theatre(b: Interior) {
+function theatre(b: Deck) {
   const { leather, oak } = finish();
   const back = b.frame(9.544, 9.282, PI);
   back.box(
@@ -188,13 +189,7 @@ function theatre(b: Interior) {
   }
 }
 
-function worktop(
-  b: Interior,
-  x: number,
-  z: number,
-  count: number,
-  tall: boolean,
-) {
+function worktop(b: Deck, x: number, z: number, count: number, tall: boolean) {
   const { oak } = finish(),
     w = count * 1.071;
   const f = b.frame(x, z),
@@ -214,10 +209,10 @@ function worktop(
     x,
     z: z + 1.637,
     reach: 1.954,
-  } as any);
+  });
 }
 
-export function study(b: any) {
+export function study(b: Deck) {
   const { oak } = finish();
   hearth(b);
   worktop(b, -30.041, -8.816, 10, true);
@@ -249,7 +244,7 @@ export function study(b: any) {
   }
 }
 
-function yoga(b: Interior) {
+function yoga(b: Deck) {
   const { oak } = finish();
   screen(b.frame(-3.406, 4.342), 4.901);
   screen(b.frame(3.406, 4.342), 4.901);
@@ -266,7 +261,7 @@ function yoga(b: Interior) {
   }
 }
 
-export function leisure(b: any) {
+export function leisure(b: Deck) {
   const { oak } = finish();
   b.partition(6.0512, 2.18, 13.304, 2.34, 0x825a3f, low, oak);
   b.partition(14.704, 2.18, 15.119, 2.34, 0x493f38, low, oak);

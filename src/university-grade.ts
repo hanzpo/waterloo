@@ -1,3 +1,4 @@
+import type { iconStations } from "./icon-grade.ts";
 import { albertEast, albertSouth, columbiaNorth } from "./columbia-ties.ts";
 
 // Survey ties across University Avenue West. x runs east towards Lester.
@@ -93,7 +94,7 @@ export function universityOutside(x: number, z: number) {
 
 // Keep the two rails, ditch and east bank at their original stations.
 // Intermediate sections pass through the same points along the rails.
-export function extendUniversity(rows: any[]) {
+export function extendUniversity(rows: (typeof iconStations)[number][]) {
   const start = rows.findIndex(({ z }: { z: number }) => z === sections[0][0]);
   const northRows = rows.slice(0, start);
   const bank = rows.slice(start).map(({ z, points }) => ({

@@ -279,7 +279,7 @@ function studioTables(
     w: number;
     d: number;
     turned: boolean;
-    chairs: { x: number; z: any; yaw: number }[];
+    chairs: { x: number; z: number; yaw: number }[];
     finish: string;
   }[],
 ) {

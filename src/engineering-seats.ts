@@ -1,3 +1,4 @@
+import type { AisleSeat } from "./types.ts";
 import { gearSeats } from "./design-gear-floor.ts";
 import { mmeSeats } from "./design-teach-floor.ts";
 import { theatreSeats, third } from "./engineering-theatres-floor.ts";
@@ -16,14 +17,16 @@ const seats = [
   ...upperSeats,
   [],
   facultySeats,
-].map((a) => a.filter((c) => c.approach));
+].map(
+  (a) => (a as Partial<AisleSeat>[]).filter((c) => c.approach) as AisleSeat[],
+);
 
 export function engineeringSeatNear(x: number, z: number, y: number) {
   if (x < 363 || x > 438 || z < -83 || z > 16) return;
   const row = Math.round((y - third.level) / 4.37) + 2;
   if (!seats[row]) return;
   let nearest = 0.407 ** 2,
-    seat!: { id: string; x: number; z: number; y: number; angle: number };
+    seat!: AisleSeat;
   for (const chair of seats[row]) {
     const [u, v, h] = chair.approach;
     if (Math.abs(y - h) > 0.174) continue;

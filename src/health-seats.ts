@@ -72,7 +72,7 @@ const healthSeats = [
   ...room1686.map((r) => r.chairs[0]),
   ...room2677,
 ];
-const grid = new Map<number, any>(),
+const grid = new Map<number, (Chair & { approach: number[] })[]>(),
   cell = (x: number) => Math.floor(x / 4),
   reach = 0.493;
 for (const seat of healthSeats) {
@@ -81,14 +81,14 @@ for (const seat of healthSeats) {
     for (let j = cell(z - reach); j <= cell(z + reach); j++) {
       const key = i * 1000 + j;
       if (!grid.has(key)) grid.set(key, []);
-      grid.get(key).push(seat);
+      grid.get(key)!.push(seat as Chair & { approach: number[] });
     }
 }
 export function healthSeatNear(x: number, z: number, y: number) {
   const candidates = grid.get(cell(x) * 1000 + cell(z));
   if (!candidates) return;
   let d = reach * reach,
-    best: any;
+    best: (Chair & { approach: number[] }) | undefined;
   for (const s of candidates) {
     const [u, v, h] = s.approach;
     if (Math.abs(h - y) > 0.3) continue;

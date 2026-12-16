@@ -1,3 +1,4 @@
+import type { SurveyArgs } from "./survey-surface.ts";
 import { rect } from "./plan.ts";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { World } from "./world.ts";
@@ -277,44 +278,7 @@ function foundation(b: Build) {
 }
 
 function paths(b: Build) {
-  const draw = (
-    ...args: (
-      | [[number, number], [number, number], [number, number], [number, number]]
-      | MeshStandardMaterial
-      | number
-      | number[][][]
-      | number[][]
-    )[]
-  ) =>
-    courtSurface.draw(
-      b,
-      ...(args as [
-        (
-          | number
-          | MeshStandardMaterial
-          | number[][]
-          | number[][][]
-          | [
-              [number, number],
-              [number, number],
-              [number, number],
-              [number, number],
-            ]
-        ),
-        (
-          | number
-          | MeshStandardMaterial
-          | number[][]
-          | number[][][]
-          | [
-              [number, number],
-              [number, number],
-              [number, number],
-              [number, number],
-            ]
-        ),
-      ]),
-    );
+  const draw = (...args: SurveyArgs) => courtSurface.draw(b, ...args);
   // Through route between MC and the east return of the garden. The gravel
   // banks, walking surface, concrete along MC and pavers meet at shared
   // surveyed edges. The aperture for the red pad includes the entire pool.

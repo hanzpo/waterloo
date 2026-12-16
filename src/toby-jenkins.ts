@@ -261,7 +261,12 @@ function plant(m: FrontageMesh) {
       m.wall(d, b, roof, 10.04, "trim");
       m.quad(b, a, c, d, 10.04, 10.04, silver);
     }
-    m.wall(...(skin.at(-1)! as [any, any]), roof, 10.04, "trim");
+    m.wall(
+      ...(skin.at(-1)! as [[number, number], [number, number]]),
+      roof,
+      10.04,
+      "trim",
+    );
   }
   for (const [x, z, w, d, y] of [
     [-6.42, 0.92, 2.89, 4.69, 10.38],

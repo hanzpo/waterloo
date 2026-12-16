@@ -209,5 +209,11 @@ export function kingBridgeFronts(
       });
     }
   }
-  return trimTile(key, data, { buildings: buildings as any });
+  return trimTile(key, data, {
+    buildings: buildings as [
+      number,
+      number,
+      (((row: number[]) => boolean) | undefined)?,
+    ][],
+  });
 }

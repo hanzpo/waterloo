@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 // The two glazed pairs at the south end of the fifth-floor court are
 // closed. Reading from 5821 the student sees the coloured centre screen
 // first, then the paving and seating outside the grad lounge.
@@ -332,7 +333,7 @@ function lounge(b: Build) {
       b.box(-7.414, 2.708, v + z, 1.873, 0.231, 0.117, 0xe9be88);
   }
 }
-export function installCourt(world: any) {
+export function installCourt(world: World) {
   const b = new Build(Infinity);
   paving(b);
   sculpture(b);

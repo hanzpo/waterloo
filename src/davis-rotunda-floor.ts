@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 // 037DC 01. The two lecture fans share a centre, but neither the nosings
 // nor the two shorter walls at the presentation end mirror each other.
@@ -41,7 +40,7 @@ const eastSide = [228.175, -134.29],
   eastHinge = [227.19, -133.861];
 export const returns = [
   [outerWalls[0][0], westSide],
-  [outerWalls[6].at(-1), eastSide],
+  [outerWalls[6].at(-1)!, eastSide],
   [westHinge, [209.534, -126.108], [209.176, -127.068]],
   [eastHinge, [223.952, -132.454], [223.555, -133.311]],
   [westHinge, [206.114, -125.937]],
@@ -263,11 +262,7 @@ export const rotundaLamps = [
   ...lobbyLights.map(([u, v]) => lounge(u, v)),
 ].map(([x, z]) => [x, 3.302, z]);
 
-function contains(
-  points: number[][] | (number[] | undefined)[],
-  x: number,
-  z: number,
-) {
+function contains(points: number[][], x: number, z: number) {
   let inside = false;
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
     const [a, b] = points[i]!,
@@ -277,10 +272,10 @@ function contains(
   }
   return inside;
 }
-export function rotundaSurface(x: number, z: number, y: number | Matrix4 = 0) {
+export function rotundaSurface(x: number, z: number, y: number = 0) {
   if (
-    (y as number) > 1.8 ||
-    (y as number) < -1.75 ||
+    y > 1.8 ||
+    y < -1.75 ||
     z < -142.04 ||
     z > -125.23 ||
     x < 204.6 ||
@@ -327,9 +322,9 @@ const theatreEdges = [
 ];
 export function rotundaLabel(x: number, z: number) {
   if (x < 202.51 || x > 230.2 || z < -144.02 || z > -119.2) return;
-  if (contains(loungeEdge, x, z)) return "DC 1301 · Fishbowl";
-  if (contains(theatreEdges[0], x, z)) return "DC 1302 · Colloquium";
-  if (contains(theatreEdges[1], x, z)) return "DC 1304 · Theatre";
+  if (contains(loungeEdge!, x, z)) return "DC 1301 · Fishbowl";
+  if (contains(theatreEdges[0]!, x, z)) return "DC 1302 · Colloquium";
+  if (contains(theatreEdges[1]!, x, z)) return "DC 1304 · Theatre";
 }
 export function frontPoint(
   f: (typeof fans)[number],
@@ -345,18 +340,14 @@ export function frontPoint(
 }
 export function rotundaWalls(walls: Walls) {
   const w = walls.between(-1.45, 2.205);
-  const path = (
-    points: (number[] | undefined)[] | number[][],
-    r = 0.098,
-    high = true,
-  ) => {
+  const path = (points: number[][], r = 0.098, high = true) => {
     for (let j = 1; j < points.length; j++)
       w.add(points[j - 1]!, points[j]!, r, high);
   };
   for (const a of [...outerWalls, ...returns, ...stageWalls, counterWall])
-    path(a);
+    path(a!);
   path(spine, 0.247);
-  path([outerWalls[1].at(-1), outerWalls[2][0]]);
+  path([outerWalls[1].at(-1)!, outerWalls[2][0]]);
   for (const a of fishbowl) path(a, 0.049);
   for (const f of fans) {
     for (const [r, a, b] of f.banks) {

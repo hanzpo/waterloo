@@ -1,3 +1,4 @@
+import type { Material } from "three";
 import type { Build } from "./build.ts";
 import type { ringPaving } from "./ring-paving.ts";
 import { textures as t } from "./build.ts";
@@ -260,8 +261,8 @@ export function cornerCourt(b: Build, p: ReturnType<typeof ringPaving>) {
       (g, W, H) => paint(g, W, H, key),
       w > 4 ? 448 : w > 1.3 ? 224 : 112,
     );
-    (panel.material as any).side = 0;
-    (panel.material as any).depthWrite = false;
+    (panel.material as Material).side = 0;
+    (panel.material as Material).depthWrite = false;
     panel.renderOrder = 3;
   }
   // Lower lot and short west-facing row below the charcoal roof.

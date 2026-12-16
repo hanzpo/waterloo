@@ -1,3 +1,4 @@
+import type { Action } from "./types.ts";
 import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 import { quietRooms } from "./davis-floor.ts";
@@ -12,7 +13,7 @@ const chalk = 0xe9e7df,
 // The library confirms two places, a whiteboard and power in each.
 // Keep the numbers from the building plan until A–E are individually
 // identified. The window at the end is in 1516, above the worktop.
-export function studyBooths(b: Build, actions: any) {
+export function studyBooths(b: Build, actions: Action[]) {
   const front = quietRooms[0].z,
     rear = -92.246;
   const left = quietRooms[0].left,

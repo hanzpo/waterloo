@@ -64,7 +64,14 @@ export const garden = [
 ];
 
 export function depotFixtures(
-  add: (kind: any, i: any, u: any, v: any, w: any, d: any) => void,
+  add: (
+    kind: string,
+    i: number,
+    u: number,
+    v: number,
+    w: number,
+    d: number,
+  ) => void,
 ) {
   for (let i = 0; i < 8; i++)
     add("checkout", i, 43.6 + 4.8 * i, 8.4, 1.24, 4.17);

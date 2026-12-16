@@ -1,4 +1,4 @@
-import type { Car } from "./types.ts";
+import type { Person, Lane, LanePose, WalkerSlot } from "./types.ts";
 import { damp, delta } from "./motion.ts";
 import { front } from "./coffee-order.ts";
 
@@ -81,21 +81,12 @@ function stop(rank: number, offset: number) {
   return marks[till - rank] + (rank > 4 ? offset : 0);
 }
 
-interface Pos {
-  x: number;
-  y: number;
-  z: number;
-  angle: number;
-  speed: number;
-  stance?: number;
-}
-
 function lane(s: number, stature: number) {
   const side = (Math.random() - 0.5) * 0.309;
   const glance = (Math.random() - 0.5) * 1.245;
   const lean = (Math.random() - 0.5) * 1.5;
   const pace = (1.259 + Math.random() * 0.283) * stature;
-  const pos: Pos = { x: 0, y: front.y, z: 0, angle: 0, speed: 0 };
+  const pos: LanePose = { x: 0, y: front.y, z: 0, angle: 0, speed: 0 };
   let i = 1,
     idle = Math.random() * 23;
   function sample(dt: number) {
@@ -149,7 +140,7 @@ function lane(s: number, stature: number) {
       } else s += pos.speed * dt;
       sample(dt);
     },
-    keep(p: Car, x: number, z: number) {
+    keep(p: { x: number; z: number }, x: number, z: number) {
       // Preserve lane spacing when somebody passes with a shoulder bag.
       const limit = s >= order - 1 && s <= pickup + 1 ? 0.065 : 0.206;
       p.x = x + Math.max(-limit, Math.min(limit, p.x - x));
@@ -168,13 +159,13 @@ export function davisLine({
   release,
 }: {
   phone: boolean;
-  free: (player: Car) => any;
-  start: (slot: any, kind: string, lane: any) => any;
-  release: (slot: any) => void;
+  free: (player: Person) => WalkerSlot | undefined;
+  start: (slot: WalkerSlot, kind: string, lane: Lane) => void;
+  release: (slot: WalkerSlot) => void;
 }) {
   const customers: {
-    slot: any;
-    track: any;
+    slot: WalkerSlot;
+    track: ReturnType<typeof lane>;
     offset: number;
     across: boolean;
     leaving: boolean;
@@ -184,7 +175,7 @@ export function davisLine({
   }[] = [];
   const limit = lineCapacity(phone);
   let incoming = 0;
-  function arrive(s: number, player: Car, rank?: number) {
+  function arrive(s: number, player: Person, rank?: number) {
     const slot = free(player);
     if (!slot) return;
     const offset = (Math.random() - 0.5) * 0.31;
@@ -192,7 +183,7 @@ export function davisLine({
       const ahead = customers.at(-1)?.track.distance ?? Infinity;
       s = Math.min(ahead - 0.811, stop(rank, offset));
     }
-    const track = lane(s, slot.n.stature);
+    const track = lane(s, slot.n.stature!);
     start(slot, "coffee", track);
     // Dephase the idle and look-around cycles of a freshly loaded group.
     slot.n.time = Math.random() * 12;
@@ -207,7 +198,7 @@ export function davisLine({
       gap: 0.122 + Math.random() * 0.127,
     });
   }
-  return function update(dt: number, player: Car) {
+  return function update(dt: number, player: Person) {
     if (
       !customers.length &&
       (Math.abs(player.x - 211.2) >= 42 || Math.abs(player.z + 111.8) >= 42)
@@ -252,7 +243,7 @@ export function davisLine({
         track,
       } = customer;
       const s = track.distance;
-      if ((s === order || s === pickup) && n.free() && !n.down) {
+      if ((s === order || s === pickup) && n.free!() && !n.down) {
         customer.time -= dt;
         if (customer.time <= 0) {
           if (s === pickup) customer.leaving = true;

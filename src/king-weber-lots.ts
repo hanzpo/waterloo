@@ -1,12 +1,11 @@
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
-import type { Point } from "./types.ts";
 export const asphalt = 0.035;
 export const apron = 0.051;
 
 export function stalls(
   detail: FrontageMesh,
-  a: any,
-  b: any,
+  a: number[],
+  b: number[],
   n: number,
   depth = 5.1,
   y = asphalt,
@@ -20,8 +19,8 @@ export function stalls(
 
 export function belt(
   main: FrontageMesh,
-  ring: number[][] | Point[],
-  rim: number[][] | Point[],
+  ring: number[][],
+  rim: number[][],
   bottom: number,
   top: number,
   skin: string,

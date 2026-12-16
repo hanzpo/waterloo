@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { nrbFrame } from "./nrb-frame.ts";
 
@@ -10,9 +9,8 @@ const north = 235.06;
 const rise = Math.sin(-nrbFrame.angle) + skew * Math.cos(nrbFrame.angle);
 const end = (q: number) => (point(0, q)[1] - north) / rise;
 
-export function bridgeLevel(x: number, z: number, h: number | Matrix4 = 0) {
-  if ((h as number) < 2.9 || x < 352 || x > 400 || z < north || z > 284.5)
-    return;
+export function bridgeLevel(x: number, z: number, h: number = 0) {
+  if (h < 2.9 || x < 352 || x > 400 || z < north || z > 284.5) return;
   const [u, v] = nrbFrame.local(x, z);
   const s = -u;
   if (s < 0.356 || Math.abs(v + s * skew) > 1.4) return;

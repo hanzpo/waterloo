@@ -1,5 +1,4 @@
 import type { Walls } from "./motion.ts";
-import type { Point } from "./types.ts";
 import { eastGrade } from "./east-grade.ts";
 // University Shops Plaza, west wing. Stations increase from University
 // Avenue towards the glass corner of Sweet Dreams. The storefront, the
@@ -147,7 +146,7 @@ export function westSurface(x: number, z: number) {
     }
     if (nearest < run) {
       const h = shopWalk(u);
-      return h + ((eastGrade(x, z) - h) * nearest) / run;
+      return h + ((eastGrade(x, z)! - h) * nearest) / run;
     }
   }
 }
@@ -283,7 +282,7 @@ export function westWalls(walls: Walls) {
   const { add, rect } = floorWalls(walls.between(1.17, 6.28), strip);
   const line = (a: number[], b: number[], r = 0.079, h = true) =>
     add(a, b, r, h);
-  const path = (p: number[][] | Point[]) => {
+  const path = (p: number[][]) => {
     for (let i = 1; i < p.length; i++) line(p[i - 1], p[i]);
   };
   path(westPlan.slice(0, -1));

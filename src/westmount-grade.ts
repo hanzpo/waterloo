@@ -32,7 +32,7 @@ export function joinWestmount(campus: {
   });
   const cut = campus.collegeCut;
   const w = lionsX[0],
-    e = lionsX.at(-1);
+    e = lionsX.at(-1)!;
   const n = lionsRows[0][0],
     s = lionsRows.at(-1)![0];
   const bank: number[][] = [];

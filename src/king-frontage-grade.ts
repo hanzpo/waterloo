@@ -35,7 +35,7 @@ import { laurelHeightsLot } from "./laurel-heights-parking.ts";
 import { laurelShoppingLot } from "./laurel-shopping-city.ts";
 import { midtownHospitalLot } from "./midtown-hospital-city.ts";
 
-export function kingFrontageLevel(x: number, z: number, height: any) {
+export function kingFrontageLevel(x: number, z: number, height: number) {
   if (z > 143 && z < 164 && x > 2232 && x < 2292) return tibbitsLevel(x, z);
   if (z > -963 && z < -855 && x > -284 && x < -194)
     return openTextParkingLevel(x, z, height);

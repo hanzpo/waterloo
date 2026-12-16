@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { meetingDoors, meetingLabel } from "./davis-seminar-floor.ts";
 import {
@@ -125,7 +124,7 @@ export const dcDoors = [
 ].map((d) => ({ building: "DC", y: 0.046, ...d }));
 // 2832 rises towards Chemistry 2. Only feet already above the lane can
 // use this deck. The service path and the library sit immediately below it.
-function onOverpass(x: number, z: number, y: any) {
+function onOverpass(x: number, z: number, y: number) {
   return (
     y > 2.526 && x >= 155.987 && x <= 183.141 && z >= -84.444 && z <= -82.067
   );
@@ -233,10 +232,10 @@ function onDeck(x: number, z: number, third: boolean) {
   return false;
 }
 
-export function davisSurface(x: number, z: number, y: number | Matrix4 = 0) {
+export function davisSurface(x: number, z: number, y: number = 0) {
   if (onOverpass(x, z, y))
     return 5.53 - 1.3 * Math.min(1, Math.max(0, (x - 161.191) / 17.639));
-  if (z >= -35.927 && z < -35.78 && (y as number) > 3) {
+  if (z >= -35.927 && z < -35.78 && y > 3) {
     const link = annex.surface(x, z, y);
     if (link !== undefined) return link;
   }
@@ -248,12 +247,12 @@ export function davisSurface(x: number, z: number, y: number | Matrix4 = 0) {
   // A player descending from above can land on a tread. Someone beneath
   // the same stair must still be able to walk along the floor below it.
   let floor = decks[0];
-  if ((y as number) >= decks[2] - 0.16 && onDeck(x, z, true)) return decks[2];
-  if ((y as number) >= decks[1] - 0.16 && onDeck(x, z, false)) floor = decks[1];
+  if (y >= decks[2] - 0.16 && onDeck(x, z, true)) return decks[2];
+  if (y >= decks[1] - 0.16 && onDeck(x, z, false)) floor = decks[1];
   for (const f of openFlights) {
-    if (f.low > (y as number) + 0.15 || f.high <= floor) continue;
+    if (f.low > y + 0.15 || f.high <= floor) continue;
     const h = f.tread(x, z);
-    if (h !== undefined && h <= (y as number) + 0.15 && h > floor) floor = h;
+    if (h !== undefined && h <= y + 0.15 && h > floor) floor = h;
   }
   return floor;
 }

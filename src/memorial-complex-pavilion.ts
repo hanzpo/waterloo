@@ -1,9 +1,10 @@
+import type { MemorialKit } from "./memorial-complex.ts";
 const metal = 0xd4d7d6;
 const dark = 0x444b50;
 const top = 11.87;
 const parapet = 10.85;
 
-function south(g: any) {
+function south(g: MemorialKit) {
   const { wall, stop, block } = g;
   const face = (z: number) => g.face([0, z], [1, z]);
   const f = face(56.26);
@@ -93,7 +94,7 @@ function south(g: any) {
   wall([-42.6, 63.26], [-42.6, 56.26], 4.26, 5.04, "metal");
 }
 
-function across(g: any) {
+function across(g: MemorialKit) {
   const { deck } = g;
   const a = -23.52,
     b = 1.11;
@@ -119,7 +120,7 @@ function across(g: any) {
   deck(0.64, 49.2, b, 47.2, 4.63, "metal");
 }
 
-function envelope(g: any) {
+function envelope(g: MemorialKit) {
   const { run, wall, side, stop, deck, block } = g;
   const east = -23.52,
     west = -59.28;
@@ -183,7 +184,7 @@ function envelope(g: any) {
   }
 }
 
-export function pavilion(g: any) {
+export function pavilion(g: MemorialKit) {
   envelope(g);
   south(g);
   across(g);

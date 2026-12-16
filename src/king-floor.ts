@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import { axes, onPlan } from "./plan.ts";
 import { cityHallLevel } from "./city-hall.ts";
 
@@ -160,7 +159,7 @@ const parkade = [
 ];
 export const kingDecks = [0.16, 3.49, 6.5, 9.51, 12.52, 15.53];
 
-function deck(u: number, v: number, y: any) {
+function deck(u: number, v: number, y: number) {
   // Each ramp finishes at the next flat deck on the Regina side.
   const ramp = u > 35.1 && u < 67.1 && v > -39.42 && v < -32.8;
   const ratio = ramp ? (u - 35.1) / 32 : 0;
@@ -175,7 +174,7 @@ function deck(u: number, v: number, y: any) {
   return floor;
 }
 
-export function kingGrade(x: number, z: number, y: number | Matrix4 = 0) {
+export function kingGrade(x: number, z: number, y: number = 0) {
   if (x < 1065 || x > 1412 || z < 1341 || z > 1781) return;
   const [u, v] = king.local(x, z);
   if (u > 102) return cityHallLevel(u, v);

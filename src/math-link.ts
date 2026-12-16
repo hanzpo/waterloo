@@ -185,12 +185,12 @@ function inWestStair(x: number, z: number) {
 function inLink(x: number, z: number) {
   return x >= 33.113 && x <= 35.731 && z >= -75.28 && z <= -44.193;
 }
-export function onAcademicFloor(x: number, z: number, y: any) {
+export function onAcademicFloor(x: number, z: number, y: number) {
   if (y < fourth - 0.543 || x < 26.1 || x > 94.32 || z < -145.44 || z > -58.89)
     return false;
   return !inWestStair(x, z) && (x > 35.567 || z < -75.28);
 }
-export function mathUpperHeight(x: number, z: number, y: any) {
+export function mathUpperHeight(x: number, z: number, y: number) {
   if (z > -44.19 || x < 23 || x > 94.32 || z < -147.5) return;
   if (onAcademicFloor(x, z, y)) {
     const base = upperFloor(y);

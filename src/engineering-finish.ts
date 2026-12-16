@@ -39,7 +39,7 @@ function lettering() {
       g.font = "900 " + size + "px Arial";
       g.fillText(s, x, y, max);
     }
-    function tint(y: number, h: number, colors: any) {
+    function tint(y: number, h: number, colors: string[]) {
       const blend = g.createLinearGradient(0, y, 0, y + h);
       colors.forEach((c: string, i: number) =>
         blend.addColorStop(i / (colors.length - 1), c),

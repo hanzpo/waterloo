@@ -11,9 +11,9 @@ export function carSound(audio: AudioContext) {
   const wave = noise.getChannelData(0);
   for (let i = 0; i < wave.length; i++) wave[i] = Math.random() * 2 - 1;
 
-  const filter = (type: string, frequency: number, q = 0.7) => {
+  const filter = (type: BiquadFilterType, frequency: number, q = 0.7) => {
     const f = audio.createBiquadFilter();
-    f.type = type as any;
+    f.type = type;
     f.frequency.value = frequency;
     f.Q.value = q;
     return f;
@@ -23,9 +23,9 @@ export function carSound(audio: AudioContext) {
     g.gain.value = value;
     return g;
   };
-  const oscillator = (type: string) => {
+  const oscillator = (type: OscillatorType) => {
     const o = audio.createOscillator();
-    o.type = type as any;
+    o.type = type;
     o.start();
     return o;
   };
@@ -47,7 +47,7 @@ export function carSound(audio: AudioContext) {
     high.connect(highMix).connect(tone);
     tone.connect(gain).connect(out);
     let pull = 0;
-    return (car: Car, volume: number, dt: number) => {
+    return (car: Car | null | undefined, volume: number, dt: number) => {
       const t = audio.currentTime;
       if (!car || volume < 0.001) {
         gain.gain.setTargetAtTime(0, t, 0.07);
@@ -77,7 +77,7 @@ export function carSound(audio: AudioContext) {
   function hiss(...chain: BiquadFilterNode[]) {
     const gain = level();
     let at = loop;
-    for (const f of chain) at = at.connect(f) as any;
+    for (const f of chain) at = at.connect(f) as AudioBufferSourceNode;
     at.connect(gain).connect(out);
     return (volume: number) =>
       gain.gain.setTargetAtTime(volume, audio.currentTime, 0.05);
@@ -94,11 +94,17 @@ export function carSound(audio: AudioContext) {
 
   const fade = (d: number, near: number) =>
     clamp(near / Math.max(near, d), 0, 1) ** 1.4;
-  function update(dt: number, own: Car, cars: any, eye: Car, quiet: any) {
+  function update(
+    dt: number,
+    own: Car | null,
+    cars: Iterable<Car>,
+    eye: { x: number; z: number },
+    quiet: boolean,
+  ) {
     out.gain.setTargetAtTime(quiet ? 0 : 1, audio.currentTime, 0.04);
     if (quiet) return;
     let slip = 0;
-    const others: any[] = [];
+    const others: [number, Car][] = [];
     for (const car of cars) {
       const d = Math.hypot(car.x - eye.x, car.z - eye.z);
       if (d > 80) continue;
@@ -110,10 +116,11 @@ export function carSound(audio: AudioContext) {
         );
       if (car !== own && car.driver) others.push([d, car]);
     }
-    others.sort((a: number[], b: number[]) => a[0] - b[0]);
+    others.sort((a, b) => a[0] - b[0]);
     motors[0](own, 1, dt);
     for (const i of [1, 2]) {
-      const [d, car] = others[i - 1] ?? [];
+      const [d, car] =
+        others[i - 1] ?? ([] as unknown as [number, Car | undefined]);
       motors[i](car, car ? 0.8 * fade(d, 7) : 0, dt);
     }
     const speed = own ? Math.hypot(own.velocity ?? 0, own.slide ?? 0) : 0;
@@ -143,7 +150,7 @@ export function carSound(audio: AudioContext) {
     source.stop(at + length);
   }
   function ping(
-    type: string,
+    type: OscillatorType,
     from: number,
     to: number,
     gain: number,
@@ -152,7 +159,7 @@ export function carSound(audio: AudioContext) {
   ) {
     const o = audio.createOscillator(),
       g = level(gain);
-    o.type = type as any;
+    o.type = type;
     o.frequency.setValueAtTime(from, at);
     o.frequency.exponentialRampToValueAtTime(to, at + length);
     g.gain.setValueAtTime(gain, at);
@@ -161,7 +168,12 @@ export function carSound(audio: AudioContext) {
     o.start(at);
     o.stop(at + length);
   }
-  function crash(speed: number, along: number, broken: any, distance: number) {
+  function crash(
+    speed: number,
+    along: number,
+    broken: boolean,
+    distance: number,
+  ) {
     const near = fade(distance, 10);
     scrape = Math.max(scrape, near * Math.min(0.2, along * 0.012));
     const t = audio.currentTime;

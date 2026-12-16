@@ -36,21 +36,21 @@ function racks(b: Build, west: boolean) {
     contact(b, x, z, 5.327, 2.05, a);
   }
 }
-function lamp(b: Build, x: number, z: any, form: number) {
-  const h = grade(x, z as number)!;
-  const high = (form as any) === "ring",
-    low = (form as any) === "walk";
+function lamp(b: Build, x: number, z: number, form: "ring" | "flag" | "walk") {
+  const h = grade(x, z)!;
+  const high = form === "ring",
+    low = form === "walk";
   const l = high ? 8.231 : low ? 4.612 : 6.072;
   const k = high ? 0x969b94 : steel;
-  b.pole(x, h + 0.128, z as number, 0.339, 0.316, 0x8a8a83);
-  b.pole(x, h + l * 0.5, z as number, high ? 0.137 : 0.113, l, k);
+  b.pole(x, h + 0.128, z, 0.339, 0.316, 0x8a8a83);
+  b.pole(x, h + l * 0.5, z, high ? 0.137 : 0.113, l, k);
   if (low) {
-    b.pole(x, h + l - 0.034, z as number, 0.24, 0.162, k);
-    b.pole(x, h + l + 0.053, z as number, 0.472, 0.103, 0xeee9ce);
-    b.pole(x, h + l + 0.138, z as number, 0.648, 0.072, k);
+    b.pole(x, h + l - 0.034, z, 0.24, 0.162, k);
+    b.pole(x, h + l + 0.053, z, 0.472, 0.103, 0xeee9ce);
+    b.pole(x, h + l + 0.138, z, 0.648, 0.072, k);
   } else {
     const a = high ? 0.286 : -0.257;
-    const { point: p } = axes(x, z as number, -a);
+    const { point: p } = axes(x, z, -a);
     const at = (u: number, h1: number): [number, number, number] => {
       const [x, z] = p(u, 0);
       return [x, h + h1, z];
@@ -228,19 +228,19 @@ function roadDetail(b: Build) {
     [-145.302, 347.605],
     [-148.384, 367.099],
   ])
-    lamp(b, ...(p as [number, number]), "ring" as any);
+    lamp(b, ...(p as [number, number]), "ring");
   for (const p of [
     [-113.735, 286.712],
     [-123.685, 317.91],
     [-133.15, 349.407],
   ])
-    lamp(b, ...(p as [number, number]), "flag" as any);
+    lamp(b, ...(p as [number, number]), "flag");
   for (const p of [
     [-120.057, 357.445],
     [-97.295, 363.791],
     [-129.961, 368.18],
   ])
-    lamp(b, ...(p as [number, number]), "walk" as any);
+    lamp(b, ...(p as [number, number]), "walk");
   directory(b, -116.35, 306.434, -1.37, 2.106, "ENVIRONMENT 3", true);
   directory(b, -125.508, 340.222, 2.754, 1.952, "ENVIRONMENT 2");
   marker(b, -110.865, 285.268, -2.049);
@@ -257,7 +257,7 @@ function gardenDetail(b: Build) {
     [11.055, 342.916],
     [-40.128, 340.057],
   ])
-    lamp(b, ...(p as [number, number]), "walk" as any);
+    lamp(b, ...(p as [number, number]), "walk");
   firePlug(b, -43.08, 292.959);
   bin(b, -14.13, 296.88);
   directory(b, -36.501, 293.196, Math.PI, 1.32, "DORNEY GARDEN");
@@ -268,7 +268,7 @@ function cluster(
   z: number,
   label: string,
   range: number,
-  fill: (q: any) => void,
+  fill: (q: Build) => void,
 ) {
   const b = new Build(62);
   b.walls = world.walls;

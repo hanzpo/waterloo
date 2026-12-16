@@ -1,3 +1,4 @@
+import type { Action, Destination, Place } from "./types.ts";
 import { research } from "./ion-research.ts";
 import { conestogaDoors, conestogaSlab } from "./conestoga-floor.ts";
 import { iconEntries } from "./icon-floor.ts";
@@ -89,17 +90,6 @@ const bioNorth = biologyDoors.find((door) => door.name === "118")!;
 const mall = conestogaDoors[0];
 const movies = conestogaDoors[6];
 const cityMuseum = conestogaDoors[7];
-export interface Place {
-  id: any;
-  name: any;
-  x: any;
-  z: any;
-  angle: any;
-  interior: any;
-  walkIn?: any;
-  store?: any;
-}
-
 export const places = [
   ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
@@ -763,7 +753,9 @@ places.push(
     "Bridgeport Plaza 94 Bridgeport Road East groceries",
   ),
 );
-export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
+export const byId: Record<string, Place> = Object.fromEntries(
+  places.map((p) => [p.id, p]),
+);
 for (const tower of iconTowers) {
   byId[tower.id] = tower;
   byId[tower.id + "-amenities"] = tower;
@@ -1038,7 +1030,10 @@ byId.SLCB = {
   name: "Student Life Centre lower level",
   interior: "SLC lower level",
 };
-export const distance = (a: any, b: any) => Math.hypot(a.x - b.x, a.z - b.z);
+export const distance = (
+  a: { x: number; z: number },
+  b: { x: number; z: number },
+) => Math.hypot(a.x - b.x, a.z - b.z);
 // Positions and headings in campus coordinates. Reserve index zero for
 // the Davis Centre arrival. Each parked scooter moves independently.
 // prettier-ignore
@@ -1046,7 +1041,7 @@ export interface Entry {
   x: number;
   z: number;
   angle: number;
-  held?: any;
+  held?: boolean;
 };
 
 export const scooters = [
@@ -1156,7 +1151,7 @@ export function firstArrival(direction = Math.random(), area = Math.random()) {
 
 // Independent builders can install desks in a different order to the menu.
 // Match by host as well as shop since several buildings serve the same chain.
-export function counterAction(actions: any[], host: any, index: number) {
+export function counterAction(actions: Action[], host: Place, index: number) {
   if (index === undefined) return;
   if (!host.walkIn) return actions.filter((a) => a.store)[index];
   const store = outlets[host.id as keyof typeof outlets]?.[index];
@@ -1166,17 +1161,17 @@ export function counterAction(actions: any[], host: any, index: number) {
 
 // The normal points from the counter towards the waiting customer.
 // SLC basement desks already use their walkable side as the action point.
-export function counterArrival(zone: any) {
+export function counterArrival(zone: Action) {
   const offset = zone.building === "SLCB" ? 0 : 1.32;
   return {
-    x: zone.x + Math.sin(zone.face) * offset,
-    z: zone.z + Math.cos(zone.face) * offset,
+    x: zone.x + Math.sin(zone.face!) * offset,
+    z: zone.z + Math.cos(zone.face!) * offset,
     y: zone.y ?? 0,
-    yaw: zone.face,
+    yaw: zone.face!,
   };
 }
 
-export function arrival(place: any, exit = false) {
+export function arrival(place: Destination, exit = false) {
   if (place.tower && place.arrival) {
     const [x, z] = place.arrival;
     return {
@@ -1376,7 +1371,7 @@ export function arrival(place: any, exit = false) {
         E5: [26, -0.249],
         E6: [17.106, -0.14],
         QNC: [24.741, -0.221, -1.477],
-      } as any
+      } as Record<string, number[]>
     )[place.id] ||
     (courtRegisters[place.id] || marketFront(place.id) || cornerFront(place.id)
       ? [12.402, -0.127]

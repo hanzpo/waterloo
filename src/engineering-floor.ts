@@ -408,7 +408,7 @@ function hasSlab(u: number, v: number, n: number) {
   return n >= 5 || u <= 969 || v <= 553 || v >= 685;
 }
 
-export function e7Y(u: number, v: number, x: number, z: number, h: any) {
+export function e7Y(u: number, v: number, x: number, z: number, h: number) {
   if (u < 436 || u > 1008 || v < 6 || v > 1254) return;
   // The west lift well cuts through every slab behind the landing doors.
   if (u > 714.18 && u < 738.67 && v > 689.15 && v < 715.68) return;

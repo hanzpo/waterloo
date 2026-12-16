@@ -1,4 +1,3 @@
-import type { Car } from "./types.ts";
 import { asset } from "./asset.ts";
 import * as T from "three";
 import { volumes } from "./light-zones.ts";
@@ -55,9 +54,9 @@ const shading = `
  }
 `;
 export function bounce(scene: T.Scene) {
-  const uniforms: any = { bounceGain: { value: 1 } };
+  const uniforms: Record<string, T.IUniform> = { bounceGain: { value: 1 } };
   const slots = ["A", "B"].map((id) => {
-    const grid = { value: null },
+    const grid = { value: null as T.Texture | null },
       lo = { value: new T.Vector3() },
       size = { value: new T.Vector3() },
       weight = { value: 0 };
@@ -65,10 +64,10 @@ export function bounce(scene: T.Scene) {
     uniforms["min" + id] = lo;
     uniforms["size" + id] = size;
     uniforms["weight" + id] = weight;
-    return { grid, lo, size, weight, zone: null, fade: 0 };
+    return { grid, lo, size, weight, zone: null as Zone | null, fade: 0 };
   });
   const registered = new WeakSet<T.MeshStandardMaterial>();
-  const register = (root: T.Scene) =>
+  const register = (root: T.Object3D) =>
     root.traverse((o) => {
       const m = o.material;
       if (!m?.isMeshStandardMaterial || registered.has(m) || o.userData.tree)
@@ -95,16 +94,17 @@ export function bounce(scene: T.Scene) {
     d: 0,
     retry: 0,
   }));
+  type Zone = (typeof zones)[number];
   function load(
     slot: {
-      grid: { value: null };
+      grid: { value: T.Texture | null };
       lo: { value: T.Vector3 };
       size: { value: T.Vector3 };
       weight: { value: number };
-      zone: null;
+      zone: Zone | null;
       fade: number;
     },
-    zone: any,
+    zone: Zone,
   ) {
     slot.zone = zone;
     field(zone.name, zone.bounds)
@@ -115,7 +115,7 @@ export function bounce(scene: T.Scene) {
         }
         slot.lo.value.fromArray(zone.bounds.lo);
         slot.size.value.fromArray(zone.bounds.hi).sub(slot.lo.value);
-        slot.grid.value = grid as any;
+        slot.grid.value = grid;
       })
       .catch((e: number) => {
         if (slot.zone === zone) slot.zone = null;
@@ -123,7 +123,11 @@ export function bounce(scene: T.Scene) {
         console.warn("Using ambient light in " + zone.name, e);
       });
   }
-  const update = (p: Car, inside: any, dt: number) => {
+  const update = (
+    p: { x: number; y: number; z: number },
+    inside: unknown,
+    dt: number,
+  ) => {
     uniforms.bounceGain.value = 1 / Math.max(0.05, scene.environmentIntensity);
     if (!window.DecompressionStream) return;
     let closest: {
@@ -159,7 +163,7 @@ export function bounce(scene: T.Scene) {
           : Math.max(0, s.fade - dt * 3.85);
       s.weight.value = inside ? 0 : s.fade;
       if (!used && s.zone && !s.fade) {
-        (s.grid.value as any)?.dispose();
+        s.grid.value?.dispose();
         s.grid.value = null;
         s.zone = null;
       }

@@ -55,5 +55,11 @@ export function kingNorthShops(
         center.distanceToSquared(p) < (radius + (phone ? 58 : 115)) ** 2;
     });
   }
-  return trimTile(key, data, { buildings: buildings as any });
+  return trimTile(key, data, {
+    buildings: buildings as [
+      number,
+      number,
+      (((row: number[]) => boolean) | undefined)?,
+    ][],
+  });
 }

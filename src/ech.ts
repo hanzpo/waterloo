@@ -26,15 +26,15 @@ function frontWalk(b: Build, data: Campus) {
   const walk = (
     p: [
       number[],
-      number[] | Point,
-      number[] | Point,
-      number[] | Point,
-      (number[] | Point)?,
+      number[],
+      number[],
+      number[],
+      number[]?,
       number[]?,
       number[]?,
       number[]?,
     ],
-  ) => drape(b, p, 0.029, t.path);
+  ) => drape(b, p! as number[][], 0.029, t.path);
   // Upper storey. End the entrance landing on the Phillip crossing.
   const station = (z: number) =>
     eastDoor[0] + (z - eastDoor[1]) * Math.tan(echFrame.angle);
@@ -273,7 +273,7 @@ function signs(b: Build) {
     w: number,
     h: number,
     a: number,
-    draw: (g: any, w: any, h: any) => void,
+    draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
     width = 512,
   ) {
     const [x, z] = echPoint(u, v);

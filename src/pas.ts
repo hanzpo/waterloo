@@ -44,8 +44,10 @@ import { pasStudies } from "./pas-study.ts";
 
 const sea = 0x627c77,
   sand = 0xb5a693;
-const outlines = (q: any, fn: (p: any, b: any, j: any) => any) =>
-  q.forEach((p: any, j: number) => fn(p, q[(j + 1) % q.length], j));
+const outlines = (
+  q: number[][],
+  fn: (p: number[], b: number[], j: number) => void,
+) => q.forEach((p: number[], j: number) => fn(p, q[(j + 1) % q.length], j));
 
 function mainSlabs(b: Build) {
   for (const [i, y] of pasLevels.entries()) {
@@ -97,7 +99,7 @@ function stairwells(b: Build) {
   for (const shaft of pasTurns) {
     const { q, pad, levels, runs } = shaft;
     const y0 = levels[0],
-      top = pasHeights[pasLevels.indexOf(levels.at(-1))] - 0.283;
+      top = pasHeights[pasLevels.indexOf(levels.at(-1)!)] - 0.283;
     const walls = partitions(b, [], y0, top);
     for (let i = 0; i < 3; i++) walls.line(q[i], q[i + 1], sand, 0.119);
     for (const run of runs) {
@@ -106,18 +108,6 @@ function stairwells(b: Build) {
         staircase(b, f);
         stairEdges(b.walls, f, false);
       }
-      const [a, c] = pad;
-      (b.line as any)(
-        a,
-        c,
-        run.m + 2.67,
-        0.231,
-        0.066,
-        0xfff8d0,
-        0,
-        0,
-        t.sidelight,
-      );
     }
   }
   plate(b, stairPad, stairHalf, [], 0.186, t.stone);
@@ -441,11 +431,11 @@ function terraces(b: Build) {
   for (const [q, y, open] of [
     [patio2, bridge, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
     [patio3, court, [0, 1, 2, 3, 4, 5, 6, 7]],
-  ]) {
+  ] as [number[][], number, number[]][]) {
     plate(b, q, y, [], 0.265, t.path);
     outlines(q, (a: number[], c: number[], i: number) => {
       if (
-        !(open as any).includes(i) ||
+        !(open as number[]).includes(i) ||
         (Math.abs(a[1] - 482.279) < 0.02 && Math.abs(c[1] - 482.279) < 0.02)
       )
         return;

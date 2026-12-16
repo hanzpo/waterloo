@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { northGrade } from "./north-grade.ts";
 import { axlePlane } from "./parking-grade.ts";
 
@@ -6,7 +7,10 @@ import { axlePlane } from "./parking-grade.ts";
 // Only the Club bay sits outside the sloped surface, on flat pavement.
 const grade = (x: number, z: number) => northGrade(x, z) ?? 0;
 export function northBays() {
-  const parking = [[] as any[], [] as any[]];
+  const parking = [
+    [],
+    [] as [number, number, number, number, number, number, Matrix4][],
+  ];
   for (const [m, x, z, a, paint] of [
     // R, either side of the permit reader.
     [0, -121.862, -389.432, -0.014, 0x354052],

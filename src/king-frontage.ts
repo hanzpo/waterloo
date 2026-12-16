@@ -1,3 +1,4 @@
+import type { Sheet } from "./city.ts";
 import type { CityTile, Detail, Edge } from "./types.ts";
 import type { Group } from "three";
 import { universityCarterFronts } from "./university-carter-fronts.ts";
@@ -119,8 +120,8 @@ export function kingFrontage(
   group: Group,
   edges: Edge[],
   details: Detail[],
-  road: any,
-  path: any,
+  road: Sheet,
+  path: Sheet,
 ) {
   frederickCorners(key, road);
   if (key === "6_8") centralStop(group, edges, details, road);

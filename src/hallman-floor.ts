@@ -222,7 +222,7 @@ function closest(value: number, list: number[]) {
     Math.abs(value - y) < Math.abs(value - a) ? y : a,
   );
 }
-export function northLevel(u: number, v: any, h = 0) {
+export function northLevel(u: number, v: number, h = 0) {
   if (u < -17.17 || u > 35.191 || v < -61.91 || v > -35.149) return;
   const cur = closest(h, hallmanLevels);
   if (u < -10.956 && v >= -50.391) {

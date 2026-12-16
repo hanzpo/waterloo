@@ -12,7 +12,7 @@ import { textures as t } from "./build.ts";
 import { chairSled } from "./student-chair.ts";
 import { porterSeats } from "./porter-classes.ts";
 
-function mould(far: any) {
+function mould(far: boolean) {
   const positions: number[] = [],
     colours: number[] = [],
     indices: number[] = [];
@@ -73,7 +73,7 @@ function mould(far: any) {
   return { add, quad, pad, finish };
 }
 
-function shell(form: string, far: any) {
+function shell(form: string, far: boolean) {
   const { add, quad, pad, finish } = mould(far);
   const task = form === "task";
   const pan = [
@@ -117,7 +117,7 @@ function shell(form: string, far: any) {
       ];
   const outline = far ? [rows[0], rows.at(-1)] : rows;
   let last!: { face: number[]; rear: number[] };
-  for (const [i, [y, w, z, detail]] of (outline as any[]).entries()) {
+  for (const [i, [y, w, z, detail]] of (outline as number[][]).entries()) {
     const slot = detail === 2 ? 0.071 : 0.059;
     const profile = far ? [-w, w] : task ? [-w, 0, w] : [-w, -slot, slot, w];
     const edge = (back: boolean) =>
@@ -160,7 +160,7 @@ function shell(form: string, far: any) {
 
 // Rolling teaching chairs have a five-star base. The Sandbox tables use
 // the integrated storage tray and three casters instead.
-function chassis(bin: boolean, far: any) {
+function chassis(bin: boolean, far: boolean) {
   const { add, quad, pad, finish } = mould(far);
   pad(
     [
@@ -220,7 +220,7 @@ function chassis(bin: boolean, far: any) {
   return finish();
 }
 
-function lounge(far: any) {
+function lounge(far: boolean) {
   const { pad, finish } = mould(far);
   pad(
     [
@@ -265,17 +265,23 @@ function lounge(far: any) {
   }
   return finish();
 }
-const grey = pair((far: any) => shell("task", far)),
-  bright = pair((far: any) => shell("node", far)),
-  five = pair((far: any) => chassis(false, far)),
-  three = pair((far: any) => chassis(true, far)),
+const grey = pair((far) => shell("task", far)),
+  bright = pair((far) => shell("node", far)),
+  five = pair((far) => chassis(false, far)),
+  three = pair((far) => chassis(true, far)),
   leather = pair(lounge);
 const finish = new MeshStandardMaterial({
   vertexColors: true,
   roughness: 0.47,
 });
 
-export function seating(b: Build, seats = porterSeats) {
+export function seating(
+  b: Build,
+  seats: Pick<
+    (typeof porterSeats)[number],
+    "x" | "z" | "form" | "angle" | "colour"
+  >[] = porterSeats,
+) {
   for (const { x, z, form, angle: a, colour } of seats) {
     const unit = (g: BufferGeometry, c = 0xffffff, mat = finish) =>
       b.shape(g, x, 0, z, 1, 1, 1, c, a, 0, 0, mat);

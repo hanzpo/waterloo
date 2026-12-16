@@ -421,7 +421,7 @@ export const climbs = [
 ];
 
 // prettier-ignore
-export const landings: any[] = [
+export const landings = [
 ];
 
 // prettier-ignore
@@ -481,5 +481,5 @@ export const chairs = [
 ];
 
 // prettier-ignore
-export const labels: any[] = [
+export const labels = [
 ];

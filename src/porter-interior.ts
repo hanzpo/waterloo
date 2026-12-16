@@ -150,14 +150,7 @@ export function journalGround(
     [entry, learning, 2.855],
     [sandbox, sand, 2.866],
     [sims, reading, 2.871],
-  ] as [
-    (
-      | number[][]
-      | [[number, number], [number, number], [number, number], [number, number]]
-    ),
-    MeshStandardMaterial,
-    number,
-  ][]) {
+  ] as [number[][], MeshStandardMaterial, number][]) {
     b.floor(room, 0, finish);
     b.floor(room, height, tile, [], true);
   }
@@ -283,12 +276,14 @@ export function frontages(b: Build, h: number) {
     [journalDoors[3], "Sims Reading Room"],
   ])
     b.sign(
-      (d as any).x + Math.sin((d as any).angle) * 0.08,
+      (d as (typeof journalDoors)[number]).x +
+        Math.sin((d as (typeof journalDoors)[number]).angle) * 0.08,
       2.397,
-      (d as any).z + Math.cos((d as any).angle) * 0.08,
-      (d as any).width - 0.029,
+      (d as (typeof journalDoors)[number]).z +
+        Math.cos((d as (typeof journalDoors)[number]).angle) * 0.08,
+      (d as (typeof journalDoors)[number]).width - 0.029,
       0.184,
-      (d as any).angle,
+      (d as (typeof journalDoors)[number]).angle,
       label as string,
       "#40336c",
     );

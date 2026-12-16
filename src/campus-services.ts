@@ -6,21 +6,7 @@ import { serviceOutlines } from "./campus-services-plan.ts";
 
 export function campusServices(b: Build) {
   const wall = b.walls.between(-1.1, 7.7);
-  const line = (
-    points:
-      | [
-          number[],
-          number[],
-          number[]?,
-          number[]?,
-          number[]?,
-          number[]?,
-          number[]?,
-          number[]?,
-        ]
-      | number[][],
-    radius = 0.075,
-  ) => {
+  const line = (points: number[][], radius = 0.075) => {
     for (let i = 1; i < points.length; i++)
       wall.add(points[i - 1]!, points[i]!, radius, true);
   };

@@ -1,5 +1,10 @@
+import type {
+  CanvasTexture,
+  Material,
+  MeshBasicMaterial,
+  Texture,
+} from "three";
 import type { Build } from "./build.ts";
-import type { CanvasTexture, Texture } from "three";
 import {
   BufferGeometry,
   DoubleSide,
@@ -126,7 +131,7 @@ function gatewayScreens(b: Build) {
     [93.516, 53.486, 4.618],
   ].entries()) {
     const [x, z] = hPoint(u, v),
-      y = southGrade(x, z) + h * 0.5 + 0.127;
+      y = southGrade(x, z)! + h * 0.5 + 0.127;
     for (const side of [-1, 1]) {
       const a = hAngle + side * Math.PI * 0.5 - 0.033;
       const mesh = b.panel(
@@ -140,9 +145,9 @@ function gatewayScreens(b: Build) {
         368,
       );
       mesh.userData.range = 127;
-      (mesh.material as any).side = FrontSide;
-      (mesh.material as any).transparent = false;
-      (mesh.material as any).alphaTest = 0.37;
+      (mesh.material as Material).side = FrontSide;
+      (mesh.material as MeshBasicMaterial).transparent = false;
+      (mesh.material as MeshBasicMaterial).alphaTest = 0.37;
     }
   }
 }
@@ -300,7 +305,7 @@ export function southGateway(b: Build) {
     "SCH • flag court",
     flagpoles.map(([u, v, height]) => {
       const [x, z] = hPoint(u, v);
-      return [x, z, southGrade(x, z) + height];
+      return [x, z, southGrade(x, z)! + height];
     }),
   );
 }

@@ -92,7 +92,7 @@ export function ringRoad(b: Build) {
     ]),
   ].sort((a, b) => a - b);
   const paint = (
-    ring: number[][] | [number, number][],
+    ring: number[][],
     m: MeshStandardMaterial,
     lift = 0,
     texture = (uv: number[][]) => uv,

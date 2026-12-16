@@ -1,5 +1,5 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { GroundSheet } from "./types.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
 import {
   concrete,
   entry,
@@ -88,9 +88,19 @@ function brickBlock(
     [b, c, columns, "small"],
     [c, d, Math.ceil(length / 3.75), "brick"],
     [d, a, columns, "small"],
-  ]) {
+  ] as [number[], number[], number, string][]) {
     const w = side(g, p, q, base, "stone");
-    w.bays(0, w.length, base, top, n as number, floors, mat as any, 0, panes);
+    w.bays(
+      0,
+      w.length,
+      base,
+      top,
+      n as number,
+      floors,
+      mat as string | number,
+      0,
+      panes,
+    );
     if (p === c)
       w.panel(
         w.length * (1 - mid) - 0.51,
@@ -231,23 +241,14 @@ export function corner(
     [c, d, east, 6],
     [d, e, rear, 9],
     [e, a, west, 7],
-  ]) {
-    const t = detail.face(u as any, v as any),
-      pitch = (f as any).length / (n as number);
-    (f as any).bays(0, (f as any).length, base, roof, n, 5, "loft", 0, panes);
-    (f as any).box(
-      0,
-      (f as any).length,
-      roof - 0.21,
-      roof + 0.19,
-      0,
-      0.19,
-      0x87827a,
-    );
+  ] as [number[], number[], Frontage, number][]) {
+    const t = detail.face(u, v),
+      pitch = f.length / n;
+    f.bays(0, f.length, base, roof, n, 5, "loft", 0, panes);
+    f.box(0, f.length, roof - 0.21, roof + 0.19, 0, 0.19, 0x87827a);
     for (let i = 0; i < (n as number); i++) {
       const x = (i + 0.5) * pitch;
-      if (f !== rear)
-        (f as any).panel(x - 0.83, x + 0.83, 0.69, 2.76, "sash", 0.037);
+      if (f !== rear) f.panel(x - 0.83, x + 0.83, 0.69, 2.76, "sash", 0.037);
       if (f === rear || f === west) continue;
       t.box(x - 0.93, x + 0.93, 1.43, 1.52, -0.012, 0.102, metal);
       for (let j = 1; j < 5; j++) {
@@ -257,19 +258,11 @@ export function corner(
     }
     for (let i = 0; i < (n as number); i += 2) {
       const x = i * pitch;
-      (f as any).box(
-        x + 0.028,
-        x + 0.473,
-        0.19,
-        roof - 0.36,
-        -0.011,
-        0.221,
-        "plinth",
-      );
+      f.box(x + 0.028, x + 0.473, 0.19, roof - 0.36, -0.011, 0.221, "plinth");
     }
     t.box(
       0.011,
-      (f as any).length - 0.011,
+      f.length - 0.011,
       base - 0.267,
       base - 0.11,
       0,

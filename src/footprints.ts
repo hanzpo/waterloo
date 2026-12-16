@@ -1,4 +1,4 @@
-import type { Campus } from "./types.ts";
+import type { Building, Campus } from "./types.ts";
 import { serviceOutlines, serviceNames } from "./campus-services-plan.ts";
 import { removeLotBOverlays } from "./lot-b.ts";
 import { courtOutline } from "./court-floor.ts";
@@ -103,12 +103,12 @@ export function campusPlan(geo: Campus): Campus {
       m,
       groundPlan(code, p),
     ])
-    .filter((a) => a[4].length > 2) as any;
+    .filter((a) => (a[4] as number[][]).length > 2) as Building[];
   // Separate polygon for the detached southern wing below the service road.
   geo.buildings.push([
     "DC-S",
     "Davis Centre south wing",
-    3 as any,
+    3,
     "glass",
     [
       [215.865, -12.262],

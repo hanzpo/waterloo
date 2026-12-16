@@ -91,7 +91,7 @@ function stripes(group: Object3D) {
   }
 
   // Faded pitch outlines and the blue arrows at the hall doors.
-  const f = (paint as any).at(0, 0);
+  const f = paint.at(0, 0);
   const yellow = 0xffdf7e;
   function line(l: number, r: number, a: number, b: number) {
     f.deck(l, r, a, b, 0.046, "scuff", yellow);
@@ -139,7 +139,7 @@ function stripes(group: Object3D) {
     [-49.4, 1.64, 0],
     [-49.4, -1.14, 2],
   ]) {
-    const arrow = (paint as any).at(u, v, turn),
+    const arrow = paint.at(u, v, turn),
       p = arrow.point;
     arrow.deck(-0.84, 0.28, -0.11, 0.11, 0.047, "scuff", 0x82ccdc);
     paint.quad(

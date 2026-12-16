@@ -4,8 +4,9 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 export const sawSpot = { x: 611.3, z: -250.8, angle: 0.3, reach: 2 };
 export const sawTime = 2.3;
 
-let parts: (string | T.BufferGeometry | T.MeshStandardMaterial)[][];
-function model() {
+let parts: Part[];
+type Part = [T.BufferGeometry, T.Material, string];
+function model(): Part[] {
   if (parts) return parts;
   const box = (
     w: number,
@@ -74,11 +75,11 @@ function model() {
       box(0.06, 0.05, 0.06, 0.09, -0.13, -0.07),
       tube(0.024, 0.02, -0.083, -0.14, 0.04, "x"),
     ]),
-  ] as any);
+  ] as T.BufferGeometry[]);
   const steel = mergeGeometries([
     ...paint(0xa7abaf, [box(0.018, 0.075, 0.47, 0, -0.18, 0.39)]),
     ...paint(0x3b3c3e, [box(0.013, 0.088, 0.49, 0, -0.18, 0.392)]),
-  ] as any);
+  ] as T.BufferGeometry[]);
   parts = [
     [
       plastic,
@@ -103,8 +104,8 @@ export function chainsaw() {
   const saw = new T.Group();
   saw.name = "Chainsaw";
   for (const [geometry, material, name] of model()) {
-    const mesh = new T.Mesh(geometry as any, material as any);
-    mesh.name = name as any;
+    const mesh = new T.Mesh(geometry, material);
+    mesh.name = name;
     mesh.castShadow = true;
     saw.add(mesh);
   }
@@ -113,7 +114,7 @@ export function chainsaw() {
 
 // The saw rests on the grass behind the Phillip sidewalk, by the steel fence,
 // tipped to the slope under it.
-export function restingSaw(ground: (x: any, z: any) => any) {
+export function restingSaw(ground: (x: number, z: number) => number) {
   const saw = chainsaw(),
     { x, z, angle } = sawSpot;
   const fx = Math.sin(angle),
@@ -151,7 +152,7 @@ export function sawSound(audio: AudioContext) {
   engine.start();
   beat.start();
   return {
-    set(on: any, cutting: any) {
+    set(on: boolean, cutting: boolean) {
       const t = audio.currentTime;
       level.gain.setTargetAtTime(on ? (cutting ? 0.05 : 0.012) : 0, t, 0.08);
       engine.frequency.setTargetAtTime(cutting ? 148 : 58, t, 0.15);

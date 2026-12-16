@@ -28,7 +28,19 @@ const rooms: [string, number, number, number, number, number][] = [
   ["The Nail Lounge",894.777,891.782,897.587,facing,9.232],
 ];
 const floor = (z: number) => (z === street ? 7.038 : 9.575);
-export const hubEntries = rooms.map(([name, x, , , z, depth]) => [
+// Name, x, z, angle, floor, width, ramp half width and ramp length.
+export type ShopEntry = [
+  name: string,
+  x: number,
+  z: number,
+  angle: number,
+  floor: number,
+  width: number,
+  ramp: number,
+  length: number,
+];
+
+export const hubEntries = rooms.map(([name, x, , , z, depth]): ShopEntry => [
   name,
   x,
   z,
@@ -51,7 +63,22 @@ export const hubRamps = [
   length,
 }));
 
-export function hubInterior(x: number, z: number, level: boolean) {
+export function hubInterior(
+  x: number,
+  z: number,
+  level: true,
+): number | undefined;
+export function hubInterior(
+  x: number,
+  z: number,
+  level?: false,
+): string | undefined;
+export function hubInterior(
+  x: number,
+  z: number,
+  level?: boolean,
+): number | string | undefined;
+export function hubInterior(x: number, z: number, level?: boolean) {
   if (x < 801 || x > 899 || z > -460) return;
   for (const [name, , left, right, front, depth] of rooms) {
     if (x < left || x > right) continue;

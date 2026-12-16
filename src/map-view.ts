@@ -155,26 +155,28 @@ export function mapView(width: number, height: number) {
 
 // Pointer positions are CSS pixels. Hold the same map point under the
 // cursor on a wheel zoom, or under the midpoint on a two-finger zoom.
-export interface Canvas {
-  getBoundingClientRect: () => { left: number; top: number };
-  setPointerCapture: () => void;
-  onpointerdown?: any;
-  onpointermove?: any;
-  onpointerup?: any;
-  onpointercancel?: any;
-  onlostpointercapture?: any;
-  onwheel?: any;
-  onkeydown?: any;
-}
+export type MapView = ReturnType<typeof mapView>;
+type Canvas = Pick<
+  HTMLCanvasElement,
+  | "getBoundingClientRect"
+  | "setPointerCapture"
+  | "onpointerdown"
+  | "onpointermove"
+  | "onpointerup"
+  | "onpointercancel"
+  | "onlostpointercapture"
+  | "onwheel"
+  | "onkeydown"
+>;
 
 export function mapGestures(
   canvas: Canvas,
-  view: any,
+  view: MapView,
   refresh: () => void,
-  pick: (...args: any[]) => any,
+  pick: (u: number, v: number) => void,
 ) {
-  const fingers = new Map<any, [number, number]>();
-  const local = (e: any): [number, number] => {
+  const fingers = new Map<number, [number, number]>();
+  const local = (e: MouseEvent): [number, number] => {
     const box = canvas.getBoundingClientRect();
     return [e.clientX - box.left, e.clientY - box.top];
   };
@@ -188,20 +190,23 @@ export function mapGestures(
         ]
       : [...a, 1];
   };
-  let from: any, point: any, initial: any, drag: boolean;
+  let from: [number, number, number],
+    point: { x: number; z: number },
+    initial: number,
+    drag: boolean;
   function anchor() {
     from = span();
-    point = view.at(...from);
+    point = view.at(...(from as unknown as [number, number]));
     initial = view.scale;
   }
-  canvas.onpointerdown = (e: any) => {
+  canvas.onpointerdown = (e) => {
     if (e.button !== 0 || fingers.size >= 2) return;
-    (canvas.setPointerCapture as any)(e.pointerId);
+    canvas.setPointerCapture(e.pointerId);
     fingers.set(e.pointerId, local(e));
     drag = fingers.size > 1;
     anchor();
   };
-  canvas.onpointermove = (e: any) => {
+  canvas.onpointermove = (e) => {
     if (!fingers.has(e.pointerId)) return;
     fingers.set(e.pointerId, local(e));
     const [u, v, d] = span();
@@ -213,12 +218,12 @@ export function mapGestures(
   canvas.onpointerup =
     canvas.onpointercancel =
     canvas.onlostpointercapture =
-      (e: any) => {
+      (e: PointerEvent) => {
         if (!fingers.delete(e.pointerId)) return;
         if (fingers.size) anchor();
         else if (!drag && e.type === "pointerup") pick(...local(e));
       };
-  canvas.onwheel = (e: any) => {
+  canvas.onwheel = (e) => {
     e.preventDefault();
     const delta =
       e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? view.height : 1);
@@ -228,7 +233,7 @@ export function mapGestures(
     );
     refresh();
   };
-  canvas.onkeydown = (e: any) => {
+  canvas.onkeydown = (e) => {
     const arrows: Record<string, number[]> = {
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],

@@ -300,9 +300,9 @@ export function lectureRooms(
     name: string,
     pos: number[],
     r: number,
-    draw: any,
-    low: any,
-    high: any,
+    draw: (b: Build) => void,
+    low: number,
+    high: number,
   ) => void,
 ) {
   group(
@@ -347,7 +347,7 @@ function meetingRoom(
     d,
   }: { room: number; x: number; z: number; h: number; w: number; d: number },
 ) {
-  const [l, r, n, s] = (footprints as any)[room];
+  const [l, r, n, s] = footprints[room as keyof typeof footprints];
   const task = room === 2116 || room === 1048;
   const film = room === 1021 || room === 1023 || room >= 2216;
   b.floor(rect(l, r, n, s), h + 0.012, t.broadloom);
@@ -640,9 +640,9 @@ export function meetingRooms(
     name: string,
     pos: number[],
     r: number,
-    draw: any,
-    low: any,
-    high: any,
+    draw: (b: Build) => void,
+    low: number,
+    high: number,
   ) => void,
 ) {
   for (const r of conferenceTables) {

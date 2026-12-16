@@ -1,3 +1,4 @@
+import type { Transect } from "./types.ts";
 import type { ringPaving } from "./ring-paving.ts";
 
 // Waterloo spring 2024 orthophoto, in Davis metres. The four break lines
@@ -71,9 +72,9 @@ export function phillipAt(z: number) {
 export function phillipApron(
   p: ReturnType<typeof ringPaving>,
   north: number[][],
-  south: number[][] | (number[] | undefined)[],
+  south: number[][],
 ) {
-  function cut(ramp: number[][] | (number[] | undefined)[], k: number) {
+  function cut(ramp: number[][], k: number) {
     const gap = ([x, z]: number[]) => x - phillipAt(z)[k];
     const i = ramp.findIndex((q) => gap(q!) > 0);
     const [, z] = ramp[i - 1]!,
@@ -89,22 +90,24 @@ export function phillipApron(
   }
   const left = cut(north, 0),
     right = cut(south, 0);
-  p.slab([
-    ...north.slice(0, left.i),
-    left.point,
-    ...bends(left.point[1], right.point[1], 0),
-    right.point,
-    ...south.slice(0, right.i).reverse(),
-  ]);
+  p.slab(
+    [
+      ...north.slice(0, left.i),
+      left.point,
+      ...bends(left.point[1], right.point[1], 0),
+      right.point,
+      ...south.slice(0, right.i).reverse(),
+    ]!,
+  );
   const a = cut(north, 1),
     c = cut(south, 1);
   p.slab([
     a.point,
-    ...north.slice(a.i),
-    ...bends(north.at(-1)![1], south.at(-1)![1], 2),
-    ...south.slice(c.i).reverse(),
-    c.point,
-    ...bends(a.point[1], c.point[1], 1).reverse(),
+    ...north.slice(a.i)!,
+    ...bends(north.at(-1)![1], south.at(-1)![1], 2)!,
+    ...south.slice(c.i).reverse()!,
+    c.point!,
+    ...bends(a.point[1], c.point[1], 1).reverse()!,
   ]);
 }
 
@@ -132,7 +135,7 @@ const grade = [
 // Keep the residential side fixed from the east sidewalk onwards. The
 // mesh and collision surface share the rise to the ECH upper threshold
 // and the bank down to the bus terminal.
-export function profilePhillip(row: { z: number; points: any[] }) {
+export function profilePhillip(row: Transect) {
   const { z, points } = row;
   if (z <= -397.53 || z >= 130.11) return row;
   const [path, , west, east] = phillipAt(z);
@@ -241,13 +244,9 @@ const crosswalks = new Set([
   607.49,
   612.43, // Rez-One
 ]);
-export function phillipReplaces(
-  type: string,
-  line: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-  i: number,
-) {
+export function phillipReplaces(type: string, line: number[][], i: number) {
   const [x, z] = line[0]!;
-  if (type === "tertiary") return mainStreet.has(x as any);
+  if (type === "tertiary") return mainStreet.has(x as number);
   if (type === "path")
     return (
       x === 585.67 || x === 579.48 || x === 590.86 || (x === 363.2 && i >= 14)
@@ -264,7 +263,7 @@ export function phillipReplaces(
     return (
       ((z as number) >= -300 &&
         (z as number) <= 21 &&
-        crosswalks.has(x as any)) ||
+        crosswalks.has(x as number)) ||
       (x === 601.39 && z === 139.16)
     );
   }

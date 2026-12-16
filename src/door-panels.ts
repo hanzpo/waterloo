@@ -154,8 +154,8 @@ export function flushPanel(
 // the frame when a bay is wider than the clear pair and its two stops.
 export interface Kit {
   high: number;
-  crown: any;
-  colour: any;
+  crown: number;
+  colour: number;
   backing?: number;
   returnDepth?: number;
   glass?: T.MeshStandardMaterial;
@@ -280,7 +280,7 @@ export function insetFrame(b: Build, d: Door, p: Kit) {
           t.zinc,
         );
       for (const x of divisions)
-        b.box(x, y, 0, post, rise, 0.145, colour, 0, 0, 0, t.zinc);
+        b.box(x, y, 0, post!, rise, 0.145, colour, 0, 0, 0, t.zinc);
       pane(b, 0, y, -0.009, width - 0.121, rise, glass!);
     }
   }
@@ -333,12 +333,12 @@ export function fullLight(
   high: number,
   p: {
     glass: T.MeshStandardMaterial;
-    colour: any;
+    colour: number;
     stile: number;
     foot: number;
     top: number;
-    label?: any;
-    sill?: any;
+    label?: boolean;
+    sill?: number;
   },
 ) {
   const b = new Build(Infinity);

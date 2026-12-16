@@ -1,3 +1,5 @@
+import type { Rib } from "./king-highway.ts";
+import type { Sheet } from "./city.ts";
 import { lift } from "./plan.ts";
 import type { GroundSheet, Edge } from "./types.ts";
 import type { MeshStandardMaterial } from "three";
@@ -12,22 +14,14 @@ const aluminium = [2.87, 3.15, 3.57],
   amber = [4.2, 2.95, 0.62];
 const blend = (a: number[], b: number[], f: number) =>
   a.map((v, i) => v + f * (b[i] - v));
-function pair(
-  strip:
-    | { u: number; mid: number; merge: number; a: number[]; b: number[] }[]
-    | { a: number[]; b: number[] }[]
-    | ({ a: number[]; b: number[] } | undefined)[]
-    | { a: number[]; b: [number, number, number] }[],
-  draw: (p: any, q: any) => void,
-) {
-  for (let i = 1; i < strip.length; i++)
-    (draw as any)(strip[i - 1], strip[i], i);
+function pair(strip: (Rib | undefined)[], draw: (p: Rib, q: Rib) => void) {
+  for (let i = 1; i < strip.length; i++) draw(strip[i - 1]!, strip[i]!);
 }
 
 export function kingHighway(
-  road: any,
-  grass: any,
-  path: any,
+  road: Sheet,
+  grass: Sheet,
+  path: Sheet,
   material: MeshStandardMaterial,
   edges: Edge[],
 ) {
@@ -65,8 +59,8 @@ export function kingHighway(
     surface.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
   function strip(
-    p: { a: number[]; b: number[]; mid?: any; u?: any },
-    q: { a: number[]; b: number[]; u?: any },
+    p: Rib,
+    q: Rib,
     left: number,
     right: number,
     tint = stripe,
@@ -98,9 +92,9 @@ export function kingHighway(
       return face(i, j, d, c, tint);
     }
     if (!pitch) return face(a, b, d, c, tint);
-    for (let u = Math.floor(p.u / pitch) * pitch; u < q.u; u += pitch) {
-      const start = Math.max(0, (u - p.u) / (q.u - p.u));
-      const end = Math.min(1, (u + 3 - p.u) / (q.u - p.u));
+    for (let u = Math.floor(p.u! / pitch) * pitch; u < q.u!; u += pitch) {
+      const start = Math.max(0, (u - p.u!) / (q.u! - p.u!));
+      const end = Math.min(1, (u + 3 - p.u!) / (q.u! - p.u!));
       if (end > start)
         face(
           blend(a, c, start),
@@ -111,10 +105,7 @@ export function kingHighway(
         );
     }
   }
-  function paint(
-    p: { a: number[]; b: number[]; mid?: any; u?: any; merge?: any },
-    q: { a: number[]; b: number[]; mid?: any; merge?: any },
-  ) {
+  function paint(p: Rib, q: Rib) {
     const width = ({ a, b }: { a: number[]; b: number[] }) =>
       Math.hypot(a[0] - b[0], a[1] - b[1]);
     if (!p.mid) {
@@ -123,13 +114,13 @@ export function kingHighway(
       return;
     }
     const a = p.mid - Math.abs(p.a[1]),
-      b = q.mid - Math.abs(q.a[1]);
+      b = q.mid! - Math.abs(q.a[1]);
     strip(p, q, a - 3.7, b - 3.7, amber);
     strip(p, q, a, b, stripe, 12);
-    strip(p, q, a + 3.7, b + 3.7, stripe, p.u >= 55 ? 6 : 0);
+    strip(p, q, a + 3.7, b + 3.7, stripe, p.u! >= 55 ? 6 : 0);
     if (p.merge && q.merge)
       strip(p, q, p.merge - Math.abs(p.a[1]), q.merge - Math.abs(q.a[1]));
-    if (p.merge || p.u >= 55) strip(p, q, width(p) - 2.05, width(q) - 2.05);
+    if (p.merge || p.u! >= 55) strip(p, q, width(p) - 2.05, width(q) - 2.05);
   }
   function edge(a: number[], b: number[], span: boolean) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -182,31 +173,25 @@ export function kingHighway(
     ]);
   }
   for (const run of roads)
-    pair(
-      run,
-      (
-        p: { a: number[]; b: number[]; u?: any },
-        q: { a: number[]; b: number[]; u?: any },
-      ) => {
-        sheet(road, p, q);
-        paint(p, q);
-        if (p.u >= -55 && q.u <= 55) {
-          const span = p.u >= -44 && q.u <= 44;
-          if (span)
-            face(
-              ...([p.a, q.a, q.b, p.b].map((v) => lift(v, -1.23)) as [
-                [number, number, number],
-                [number, number, number],
-                [number, number, number],
-                [number, number, number],
-              ]),
-              shade,
-            );
-          edge(p.b, q.b, span);
-          edge(q.a, p.a, span);
-        }
-      },
-    );
+    pair(run, (p: Rib, q: Rib) => {
+      sheet(road, p, q);
+      paint(p, q);
+      if (p.u! >= -55 && q.u! <= 55) {
+        const span = p.u! >= -44 && q.u! <= 44;
+        if (span)
+          face(
+            ...([p.a, q.a, q.b, p.b].map((v) => lift(v, -1.23)) as [
+              [number, number, number],
+              [number, number, number],
+              [number, number, number],
+              [number, number, number],
+            ]),
+            shade,
+          );
+        edge(p.b, q.b, span);
+        edge(q.a, p.a, span);
+      }
+    });
   for (const run of banks)
     pair(
       run,

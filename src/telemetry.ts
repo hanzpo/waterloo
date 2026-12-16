@@ -7,11 +7,35 @@ function gpuName(gl: WebGL2RenderingContext | WebGLRenderingContext) {
   return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "";
 }
 
-function script(s: any) {
+// The long animation frame entries, which the DOM types do not have yet.
+interface ScriptTiming extends PerformanceEntry {
+  sourceFunctionName?: string;
+  sourceURL?: string;
+  sourceCharPosition?: number;
+  invoker?: string;
+  invokerType?: string;
+}
+interface FrameTiming extends PerformanceEntry {
+  renderStart?: number;
+  styleAndLayoutStart?: number;
+  blockingDuration?: number;
+  scripts: ScriptTiming[];
+}
+// The note that a live page leaves, so the next one can report a crash.
+interface Note extends Record<string, unknown> {
+  time: number;
+  hidden: boolean;
+}
+interface Post {
+  type: string;
+  [detail: string]: unknown;
+}
+
+function script(s: ScriptTiming) {
   return {
     ms: round(s.duration),
     fn: s.sourceFunctionName || "",
-    file: (s.sourceURL || "").split("/").pop().split("?")[0],
+    file: (s.sourceURL || "").split("/").pop()!.split("?")[0],
     at: s.sourceCharPosition,
     by: s.invoker || "",
     kind: s.invokerType || "",
@@ -22,7 +46,7 @@ interface EventState {
   build: string | undefined;
   graphics: string;
   scale: number;
-  zone: any;
+  zone: string;
   at: number[];
   mode: string;
   players: number;
@@ -58,7 +82,7 @@ export function hitches(
     build: string | undefined;
     graphics: string;
     scale: number;
-    zone: any;
+    zone: string;
     at: number[];
     mode: string;
     players: number;
@@ -77,7 +101,7 @@ export function hitches(
     blocking: number;
     scripts: ReturnType<typeof script>[];
   }[] = [];
-  const marks: any[] = [];
+  const marks: [string, number][] = [];
   let start = 0,
     last = 0,
     previous = 0,
@@ -89,7 +113,7 @@ export function hitches(
   const alive = "alive:";
   let worst = 0,
     lastFrame = 0;
-  function post(event: any) {
+  function post(event: Post) {
     const kind = /error|rejection/.test(event.type) ? "error" : "other";
     if (budget[kind] <= 0) return;
     budget[kind]--;
@@ -107,25 +131,23 @@ export function hitches(
   }
   if (PerformanceObserver.supportedEntryTypes?.includes("long-animation-frame"))
     new PerformanceObserver((list) => {
-      for (const e of list.getEntries()) {
+      for (const e of list.getEntries() as FrameTiming[]) {
         if (e.duration < limit) continue;
         frames.push({
           start: e.startTime,
           end: e.startTime + e.duration,
           ms: round(e.duration),
           render: round(
-            (e as any).renderStart
-              ? e.startTime + e.duration - (e as any).renderStart
-              : 0,
+            e.renderStart ? e.startTime + e.duration - e.renderStart : 0,
           ),
           style: round(
-            (e as any).styleAndLayoutStart
-              ? e.startTime + e.duration - (e as any).styleAndLayoutStart
+            e.styleAndLayoutStart
+              ? e.startTime + e.duration - e.styleAndLayoutStart
               : 0,
           ),
-          blocking: round((e as any).blockingDuration ?? 0),
-          scripts: [...(e as any).scripts]
-            .sort((a: any, b: any) => b.duration - a.duration)
+          blocking: round(e.blockingDuration ?? 0),
+          scripts: [...e.scripts]
+            .sort((a, b) => b.duration - a.duration)
             .slice(0, 4)
             .map(script),
         });
@@ -135,7 +157,7 @@ export function hitches(
   for (let i = localStorage.length; i--;) {
     const key = localStorage.key(i);
     if (!key?.startsWith(alive)) continue;
-    let note: any;
+    let note: Note | undefined;
     try {
       note = JSON.parse(localStorage.getItem(key)!);
     } catch {}
@@ -193,13 +215,17 @@ export function hitches(
   document.addEventListener("visibilitychange", leave);
   const seen = new Map<
     string,
-    { count: number; first: any; last: any; reported: number }
+    { count: number; first: number; last: number; reported: number }
   >();
   function failure(
     type: string,
     message: string,
-    error: any,
-    where: { file: string; line: number; column: number } = {} as any,
+    error: unknown,
+    where: { file: string; line: number; column: number } = {} as {
+      file: string;
+      line: number;
+      column: number;
+    },
   ) {
     const key = type + message + where.line + ":" + where.column;
     const now = performance.now();
@@ -214,7 +240,7 @@ export function hitches(
       type,
       message: message.slice(0, 300),
       ...where,
-      stack: String(error?.stack ?? "").slice(0, 1500),
+      stack: String((error as Error | undefined)?.stack ?? "").slice(0, 1500),
       uptime: round(now / 1000),
       ...context(),
     });
@@ -306,7 +332,7 @@ export function hitches(
       const since = start - gap;
       setTimeout(() => {
         event.frames = frames.filter((f) => f.end >= since && f.start <= done);
-        post(event);
+        post({ ...event });
       }, 1500);
     },
   };

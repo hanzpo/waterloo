@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import type { railLine } from "./rail.ts";
 import type { MeshBasicMaterial } from "three";
 import { parkPoint } from "./ion-park.ts";
@@ -9,7 +10,7 @@ import { parkGrade } from "./park-grade.ts";
 export { waterSpan };
 
 export function parkFences(
-  b: any,
+  b: Build,
   lines: ReturnType<typeof railLine>[],
   mesh: MeshBasicMaterial,
 ) {

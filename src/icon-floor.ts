@@ -55,12 +55,12 @@ for (const { u, id } of iconEntries) {
       kind: "shop",
       head: 2.307,
       finish: 0x26262c,
-    } as any,
+    } as unknown as (typeof iconDoors)[number],
     {
       ...iconFrame.door(id, u, 24.015, 0, 1.71, iconFloor, true),
       kind: "slide",
       vestibule: 0,
-    } as any,
+    } as unknown as (typeof iconDoors)[number],
   );
 }
 export const iconRegisters = {
@@ -95,7 +95,7 @@ export function lobbyAt(x: number, z: number, y: number) {
   if (Math.abs(u) <= 6.27 && Math.abs(v) <= lobbyDepth) return tower;
 }
 
-export function iconLevel(x: number, z: number, y: any) {
+export function iconLevel(x: number, z: number, y: number) {
   if (y > 22.4) return amenityHeight(x, z, y);
   if (iconAt(x, z)) return iconFloor;
   const tower = lobbyAt(x, z, y);
@@ -127,7 +127,7 @@ const onIcon = ([x, z]: number[]) =>
 export function iconLots(p: number[][]) {
   return p.length > 0 && p.every(onIcon);
 }
-export function iconWalks(t: string, p: any) {
+export function iconWalks(t: string, p: number[][]) {
   return (
     (t === "footway" || t === "service") &&
     p.some(([x]: number[]) => x > 612) &&

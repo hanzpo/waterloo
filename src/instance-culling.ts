@@ -1,3 +1,4 @@
+import type { Frustum } from "three";
 import {
   Box3,
   DynamicDrawUsage,
@@ -6,7 +7,7 @@ import {
   Matrix4,
 } from "three";
 
-function readPlanes(view: any, out: Float64Array) {
+function readPlanes(view: Frustum, out: Float64Array) {
   const planes = view.planes;
   let same = true;
   for (let k = 0; k < 6; k++) {
@@ -49,7 +50,7 @@ function boxInside(p: Float64Array, b: Float32Array, o: number) {
 // The camera and directional light each draw their own visible instances.
 // An instance outside the view can still cast a shadow into it.
 export function cullInstances(
-  source: any,
+  source: InstancedMesh,
 ): [InstancedMesh, InstancedMesh | null] {
   const n = source.count,
     positions = source.instanceMatrix.array;
@@ -57,7 +58,7 @@ export function cullInstances(
   if (!source.boundingSphere) source.computeBoundingSphere();
   const local = source.geometry;
   if (!local.boundingBox) local.computeBoundingBox();
-  const unit = local.boundingBox;
+  const unit = local.boundingBox!;
   const basis = new Matrix4(),
     matrix = new Matrix4();
   const box = new Box3();
@@ -94,7 +95,7 @@ export function cullInstances(
       if (!view.intersectsObject(this)) return false;
       update();
       if (!view.intersectsBox(broad)) return false;
-      if (readPlanes(view, planes) && culled === layout) {
+      if (readPlanes(view as Frustum, planes) && culled === layout) {
         this.geometry = source.geometry;
         return this.count > 0;
       }
@@ -126,7 +127,7 @@ export function cullInstances(
           for (let j = 0; j < 16; j++)
             m[count * 16 + j] = positions[i * 16 + j];
           if (c)
-            for (let j = 0; j < 3; j++) c[count * 3 + j] = colours[i * 3 + j];
+            for (let j = 0; j < 3; j++) c[count * 3 + j] = colours![i * 3 + j];
         }
         count++;
       }

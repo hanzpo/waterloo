@@ -3,11 +3,11 @@ import { northland, northlandFixtures } from "./northland-floor.ts";
 import { depotFloor } from "./northfield-floor.ts";
 import { roomSeats } from "./room-seats.ts";
 
-const dining: { world: Frame; seats: (x: any, z: any, y: any) => any }[] = [];
+const dining: { world: Frame; seats: ReturnType<typeof roomSeats> }[] = [];
 for (const unit of northland) {
   const { left, right, depth, world } = unit;
-  const tables: any[] = [],
-    patio: any[] = [];
+  const tables: [number, number, number, number, boolean][] = [],
+    patio: [number, number, number, number, boolean][] = [];
   northlandFixtures(unit, (kind, u, v) => {
     if (kind !== "table" && kind !== "patio") return;
     const outside = kind === "patio";

@@ -1,10 +1,11 @@
+import type { Removals } from "./city-overlap.ts";
 import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 
 // Remove the city shells and lanes at their original tile coordinates.
 // The two Westmount carriageways and the paths out to the trails stay live.
 // prettier-ignore
-const village: Record<string, { buildings: number[][]; areas?: number[][]; roads: number[][] }> = {
+const village: Record<string, Removals> = {
   "-4_-3": {
     buildings: [
       [-1231.9, -912.4], [-1296.5, -914.8], [-1288.9, -842.3], [-1350.4, -870.4],
@@ -60,5 +61,5 @@ const village: Record<string, { buildings: number[][]; areas?: number[][]; roads
 };
 
 export function northVillageTile(key: string, data: CityTile) {
-  return village[key] ? trimTile(key, data, village[key] as any) : data;
+  return village[key] ? trimTile(key, data, village[key]) : data;
 }

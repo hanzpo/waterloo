@@ -1,3 +1,4 @@
+import type { Run } from "./ion.ts";
 import type { SceneMesh } from "./types.ts";
 import { Vector3 } from "three";
 import { gateTime } from "./ion.ts";
@@ -70,7 +71,7 @@ function approach(x: number, z: number) {
 const aspects: Record<string, number[]> = {};
 const signs: Record<string, number> = { square: -1, willis: -1 };
 let last: number;
-export function streetSignals(clock: number, trips: any) {
+export function streetSignals(clock: number, trips: Run[]) {
   const tick = Math.floor(clock * 10);
   if (last === tick) return aspects;
   last = tick;
@@ -100,12 +101,25 @@ export function streetSignals(clock: number, trips: any) {
 // adjacent cells on the 2048 × 1024 wayfinding sheet. Index only their
 // corners once at load. Move UVs on phase changes without extra geometry,
 // canvas redraws or a material per signal.
+// The texture corners that one signal phase moves.
+interface Sign {
+  corners: {
+    i: number;
+    v?: number;
+    y?: number;
+    column?: number;
+    x?: number;
+    stride?: number;
+  }[];
+  state?: number | readonly number[];
+}
+
 export function animatedSigns(mesh: SceneMesh) {
   const { uv, position } = mesh.geometry.attributes;
-  const groups = new Map<string, any>();
+  const groups = new Map<string, Sign>();
   function group(key: string) {
     if (!groups.has(key)) groups.set(key, { corners: [] });
-    return groups.get(key).corners;
+    return groups.get(key)!.corners;
   }
   const p = new Vector3();
   for (let i = 0; i < uv.count; i++) {
@@ -136,16 +150,21 @@ export function animatedSigns(mesh: SceneMesh) {
     seen = last;
     let changed = false;
     for (const [key, group] of groups) {
-      const state = aspects[key] ?? signs[key];
+      const state: number | number[] = aspects[key] ?? signs[key];
       if (group.state === state) continue;
       group.state = state;
       changed = true;
       if (key in signs) {
         for (const { i, v, y } of group.corners)
-          uv.setY(i, ((state as any) < 0 ? v : y + (state as any) * 98) / 1024);
+          uv.setY(
+            i,
+            ((state as unknown as number) < 0
+              ? v!
+              : y! + (state as unknown as number) * 98) / 1024,
+          );
       } else {
         for (const { i, column, x, stride } of group.corners)
-          uv.setX(i, (x + stride * state[column]) / 2048);
+          uv.setX(i, (x! + stride! * (state as number[])[column!]) / 2048);
       }
     }
     if (changed) uv.needsUpdate = true;

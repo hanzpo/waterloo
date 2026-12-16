@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Flight } from "./levels.ts";
 import { flight } from "./levels.ts";
 import { onPlan } from "./plan.ts";
@@ -310,38 +309,27 @@ function expStairHeight(
   return value;
 }
 
-export function expLevel(x: number, z: number, h: number | Matrix4 = 0) {
+export function expLevel(x: number, z: number, h: number = 0) {
   if (x < -57.921 || x > -7.267 || z < -359.26 || z > -298.991) return;
   if (x >= -25.47 && x <= -18.243 && z <= -350.28) {
-    if ((h as number) > 3.18 && z > -355.554) return two;
+    if (h > 3.18 && z > -355.554) return two;
     if (z <= -352.071) return columbia;
   }
   if (x >= -18.32 && x < -12.972 && z >= -328.336 && z <= -325.974)
     return rampPoint(-12.975, -14.315, terrace, one, x);
   for (const s of expWells) {
-    const y = expStairHeight(s, x, z, h as number);
-    if (y !== undefined && (h as number) < expFloors[s.legs.length] + 2.23)
-      return y;
+    const y = expStairHeight(s, x, z, h);
+    if (y !== undefined && h < expFloors[s.legs.length] + 2.23) return y;
   }
-  if (
-    x >= -57.7 &&
-    x <= -25.354 &&
-    z >= -358.058 &&
-    z <= -319.431 &&
-    (h as number) > 7.081
-  )
-    return (h as number) < 11.608 ? three : four;
+  if (x >= -57.7 && x <= -25.354 && z >= -358.058 && z <= -319.431 && h > 7.081)
+    return h < 11.608 ? three : four;
   if (z < -319.404 && x <= -18.313 && x >= -57.726 && z >= -358.075) {
     if (z >= -348.53 && z <= -327.566 && x < -32.936)
-      return theatreHeight(x, z, h as number);
-    const upper = (h as number) > 2.926;
+      return theatreHeight(x, z, h);
+    const upper = h > 2.926;
     if (x > -20.696 && x < -18.671 && z >= -342.631 && z <= -332.179) {
       const y = promenadeFlight.tread(-19.692, z);
-      if (
-        y !== undefined &&
-        (y - one < 2.17 || (h as number) > (one + y) * 0.5)
-      )
-        return y;
+      if (y !== undefined && (y - one < 2.17 || h > (one + y) * 0.5)) return y;
     }
     if (
       x > -25.29 &&
@@ -364,10 +352,10 @@ export function expLevel(x: number, z: number, h: number | Matrix4 = 0) {
     return upper ? two : one;
   }
   if (x >= -23.878 && x <= -18.32 && z >= -319.964 && z <= -319.42)
-    return (h as number) > 2.29 ? gallery : cafe;
+    return h > 2.29 ? gallery : cafe;
   if (x >= -25.306 && x < -23.878 && z >= -319.43 && z <= -316.281)
     return foyerRamp.tread(-24.594, z);
-  if ((h as number) > 2.29 && onPlan(x, z, mezzanine)) return gallery;
+  if (h > 2.29 && onPlan(x, z, mezzanine)) return gallery;
   if (onPlan(x, z, atrium)) return cafe;
   if (onPlan(x, z, southLobby))
     return x < -25.386

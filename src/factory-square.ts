@@ -56,6 +56,11 @@ const eave = 6.19,
   top = 10.82;
 const rim = 0xd3d4cf;
 
+export type FactoryKit = ReturnType<typeof plans> & {
+  cut: FrontageMesh;
+  brace: (a: number[], b: number[], y: number, h: number) => void;
+};
+
 function plans(mesh: FrontageMesh) {
   const face = (a: number[], b: number[]) =>
     mesh.face(at(...(a as [number])), at(...(b as [number])));
@@ -64,19 +69,30 @@ function plans(mesh: FrontageMesh) {
     b: number[],
     y: number,
     h: number,
-    skin: string,
+    skin: string | number,
     tint?: number,
   ) =>
     mesh.wall(at(...(a as [number])), at(...(b as [number])), y, h, skin, tint);
-  const floor = (ring: any, y: number, skin: string | number, tint: number) =>
+  const floor = (
+    ring: number[][],
+    y: number,
+    skin: string | number,
+    tint?: number,
+  ) =>
     mesh.cap(
-      ring.map((p: any) => at(...(p as [any]))),
+      ring.map((p: number[]) => at(...(p as [number]))),
       y,
       skin,
       tint,
     );
-  function stop(a: any, b: any, height = eave, r = 0.053) {
-    mesh.collision(at(...(a as [any])), at(...(b as [any])), r, -0.21, height);
+  function stop(a: number[], b: number[], height = eave, r = 0.053) {
+    mesh.collision(
+      at(...(a as [number])),
+      at(...(b as [number])),
+      r,
+      -0.21,
+      height,
+    );
   }
   function course(
     a: number[],
@@ -227,20 +243,20 @@ function shell(kit: ReturnType<typeof plans>) {
   wall([26.09, 8.44], [26.09, 0.32], eave, top, "spandrel");
 }
 
-function court({ course, wall, stop, face }: any) {
+function court({ course, wall, stop, face }: ReturnType<typeof plans>) {
   const walls = [
     [[61.12, 42.65], [93.56, 42.65], crown, "mural"],
     [[93.56, 42.65], [93.56, 60.05], crown, "ribs"],
     [[93.56, 60.05], [93.56, 78.91], eave, "ribs"],
     [[93.56, 78.91], [61.12, 78.91], eave, "ribs"],
     [[61.12, 78.91], [61.12, 42.65], eave, "ribs"],
-  ];
+  ] as [number[], number[], number, string][];
   for (const [a, b, h, skin] of walls) {
     stop(a, b, h);
     wall(a, b, -0.21, 0.18, 0x999797);
     course(a, b, 0.18, 4.44, "sideGlass", 6.1);
-    if (skin === "mural") wall(a, b, 4.44, h as number, skin);
-    else course(a, b, 4.44, h as number, skin as string, 7);
+    if (skin === "mural") wall(a, b, 4.44, h, skin);
+    else course(a, b, 4.44, h, skin, 7);
     const f = face(a, b);
     if (f.length > 30)
       for (const x of [1.5, f.length - 3.76])
@@ -426,8 +442,9 @@ export function factorySquare(
   factoryEntrances({
     ...kit,
     cut,
-    brace: (...p: any[]) => brace(mesh, ...(p as [any, any, any, any])),
-  } as any);
+    brace: (...p: (number | number[])[]) =>
+      brace(mesh, ...(p as [number[], number[], number, number])),
+  });
   factoryGrounds(kit, cut);
   mesh.finish("Factory Square 451");
   const garden = cut.finish("Factory Square planting and address")!;

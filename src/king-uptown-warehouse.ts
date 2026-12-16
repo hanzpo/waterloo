@@ -269,7 +269,7 @@ export function warehousePatios(
   g: FrontageMesh,
   detail: FrontageMesh,
   f: Frontage,
-  ring: any[],
+  ring: number[][],
 ) {
   const a = p(0.9244, 0.48839),
     b = p(17.09654, 0.72523),

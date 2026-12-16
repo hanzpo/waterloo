@@ -1,27 +1,13 @@
-import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Lot } from "./king-south-kit.ts";
+import type { Frontage } from "./king-student-mesh.ts";
 import type { Point } from "./types.ts";
 const ivory = 0xe2e0d9;
 const pine = 0x164a38;
 const lintel = 0x49392f;
 const slate = 0x758089;
 
-export interface Options {
-  mesh: FrontageMesh;
-  rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point];
-  sides: (
-    ring: Point[],
-    y: any,
-    top: any,
-    skin: string | number,
-    tint?: any,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => any;
-}
-
 function gable(
-  { mesh, rect, sides }: Options,
+  { mesh, rect, sides }: Lot,
   l: number,
   t: number,
   r: number,
@@ -53,7 +39,7 @@ function gable(
 }
 
 function sash(
-  f: any,
+  f: Frontage,
   xs: number[],
   levels: number[],
   skin: string,
@@ -66,7 +52,7 @@ function sash(
       f.panel(x - w / 2, x + w / 2, y, y + h, skin, offset);
 }
 
-function kuntzAlley({ block, pitch }: any) {
+function kuntzAlley({ block, pitch }: Lot) {
   const [north, west, south, east] = block(
     49.74,
     -229.42,
@@ -156,7 +142,7 @@ function kuntzAlley({ block, pitch }: any) {
   );
 }
 
-function eckert({ p, mesh, sides, pitch, block }: any) {
+function eckert({ p, mesh, sides, pitch, block }: Lot) {
   const ring = [
     p(60.12, -198.68),
     p(48.39, -198.68),
@@ -244,47 +230,6 @@ function eckert({ p, mesh, sides, pitch, block }: any) {
   pitch(60.12, -196.52, 66.06, -190.5, 5.4, 6.94, 0.66, slate);
 }
 
-export interface Lot {
-  p: (u: number, v: number) => Point;
-  rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point];
-  sides: (
-    ring: Point[],
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: any,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => any;
-  block: (
-    l: number,
-    t: number,
-    r: any,
-    b: any,
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: number | null | undefined,
-    roof: any,
-    solid?: boolean,
-    open?: number,
-  ) => any;
-  pitch: (
-    l: number,
-    t: number,
-    r: number,
-    b: number,
-    y: number,
-    top: number,
-    run: number,
-    color: number,
-    gable: number,
-    eave?: number,
-  ) => void;
-  mesh: FrontageMesh;
-}
-
 function portico(lot: Lot) {
   const { rect, mesh, block } = lot;
   const [north, west, south] = block(
@@ -370,48 +315,7 @@ function portico(lot: Lot) {
   );
 }
 
-export interface LotParts {
-  p: (u: number, v: number) => Point;
-  rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point];
-  sides: (
-    ring: Point[],
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: any,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => any;
-  block: (
-    l: number,
-    t: number,
-    r: any,
-    b: any,
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: number | null | undefined,
-    roof: any,
-    solid?: boolean,
-    open?: number,
-  ) => any;
-  pitch: (
-    l: number,
-    t: number,
-    r: number,
-    b: number,
-    y: number,
-    top: number,
-    run: number,
-    color: number,
-    gable: any,
-    eave?: number,
-  ) => void;
-  mesh: FrontageMesh;
-}
-
-function kumpf(lot: LotParts) {
+function kumpf(lot: Lot) {
   const { block, pitch } = lot;
   const [north, porch] = block(
     27.24,
@@ -449,7 +353,7 @@ function kumpf(lot: LotParts) {
       for (let j = 0; j < count; j++)
         sash(f, [((j + 0.5) * f.length) / count], [0.67], "kumpf", 1.86, 2.08);
     }
-    (pitch as any)(26.98, a, r, b, 3.35, 5.5, (r - 26.98) / 2 - 2, 0x828588);
+    pitch(26.98, a, r, b, 3.35, 5.5, (r - 26.98) / 2 - 2, 0x828588);
   }
   porch.panel(1.47, 2.71, 0.11, 2.65, "kumpfDoor", 0.045);
   porch.panel(2.93, 3.42, 1.58, 1.83, "n172", 0.033);
@@ -513,101 +417,14 @@ function kumpf(lot: LotParts) {
   block(30.71, -83.98, 31.42, -83.2, 8.06, 9.89, "brick", 0xa9a7a1, "stone");
 }
 
-export interface LotParts2 {
-  p: (u: number, v?: number) => Point;
-  rect: (
-    l: number,
-    t: number,
-    r: number,
-    b: number,
-  ) => [Point, Point, Point, Point];
-  sides: (
-    ring: Point[],
-    y: number,
-    top: number,
-    skin: string | number,
-    tint?: number | null,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => Frontage[];
-  block: (
-    l: number,
-    t: number,
-    r: number,
-    b: number,
-    y: number,
-    top: number,
-    skin: string | number,
-    tint?: number | null,
-    roof?: string,
-    solid?: boolean,
-    open?: number,
-  ) => Frontage[];
-  pitch: (
-    l: number,
-    t: number,
-    r: number,
-    b: number,
-    y: number,
-    top: number,
-    run: number,
-    color: number,
-    gable?: number,
-    eave?: number,
-  ) => void;
-  mesh: FrontageMesh;
-}
-
-export function heritage(lot: LotParts2, id: number) {
+export function heritage(lot: Lot, id: number) {
   if (id === 150) kuntzAlley(lot);
   else if (id === 156) eckert(lot);
   else if (id === 160) portico(lot);
   else kumpf(lot);
 }
 
-export interface LotParts3 {
-  p: (u: number, v: number) => Point;
-  rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point];
-  sides: (
-    ring: Point[],
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: any,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => any;
-  block: (
-    l: number,
-    t: number,
-    r: any,
-    b: any,
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: number | null | undefined,
-    roof: any,
-    solid?: boolean,
-    open?: number,
-  ) => any;
-  pitch: (
-    l: number,
-    t: number,
-    r: number,
-    b: number,
-    y: number,
-    top: number,
-    run: number,
-    color: number,
-    gable?: number,
-    eave?: number,
-  ) => void;
-  mesh: FrontageMesh;
-}
-
-function labatt(lot: LotParts3) {
+function labatt(lot: Lot) {
   const { block, pitch } = lot;
   const [north, , , east] = block(
     -50.8,
@@ -661,48 +478,7 @@ function labatt(lot: LotParts3) {
     block(x, -132.94, x + 0.81, -131.92, 7.81, 11.13, "buff", null, "stone");
 }
 
-export interface LotParts4 {
-  p: (u: number, v: number) => Point;
-  rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point];
-  sides: (
-    ring: Point[],
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: any,
-    solid?: boolean,
-    step?: number,
-    open?: number,
-  ) => any;
-  block: (
-    l: number,
-    t: number,
-    r: any,
-    b: any,
-    y: any,
-    top: any,
-    skin: string | number,
-    tint: number | null | undefined,
-    roof: any,
-    solid?: boolean,
-    open?: number,
-  ) => any;
-  pitch: (
-    l: number,
-    t: number,
-    r: number,
-    b: number,
-    y: number,
-    top: number,
-    run: number,
-    color: number,
-    gable?: number,
-    eave?: number,
-  ) => void;
-  mesh: FrontageMesh;
-}
-
-export function erbGood(lot: LotParts4) {
+export function erbGood(lot: Lot) {
   const { mesh, block, rect, pitch } = lot;
   labatt(lot);
   block(

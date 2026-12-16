@@ -1,3 +1,4 @@
+import type { Action } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { floorWalls } from "./plan.ts";
 import { outlets } from "./directory.ts";
@@ -13,7 +14,7 @@ import {
 import lot from "./northfield-lot.json" with { type: "json" };
 import { northlandShops } from "./northland-shops.ts";
 
-export function northfieldShops(walls: Walls, actions: any) {
+export function northfieldShops(walls: Walls, actions: Action[]) {
   northlandShops(walls, actions);
   const under = (top: number) => floorWalls(walls.below(top), depot);
   const { add, rect } = under(8.62);

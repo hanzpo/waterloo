@@ -32,7 +32,7 @@ function jacket(
 
 function island(mesh: FrontageMesh) {
   const p = point(95.96, 45.33);
-  const y = parkGrade(...p);
+  const y = parkGrade(...p)!;
   const outer = rim(...p, 4.52, 48, -0.0719);
   const inner = rim(...p, 4.29, 48, -0.0719);
   jacket(mesh, outer, outer, y - 0.06, y + 0.1, "concrete");
@@ -66,7 +66,7 @@ function island(mesh: FrontageMesh) {
 
 function bollard(mesh: FrontageMesh, u: number, v: number, lamp: boolean) {
   const p = point(u, v),
-    y = parkGrade(...p);
+    y = parkGrade(...p)!;
   const r = lamp ? 0.113 : 0.075;
   const body = rim(...p, r, 8);
   const band = y + (lamp ? 0.82 : 0.73);
@@ -85,7 +85,7 @@ function lamp(
   cross: boolean,
 ) {
   const p = point(u, v),
-    y = parkGrade(...p),
+    y = parkGrade(...p)!,
     top = y + height;
   const base = rim(...p, 0.26, 10);
   jacket(mesh, base, base, y - 0.12, y + 0.42, "concrete");
@@ -159,7 +159,7 @@ export function bauerDrive(group: Group, edges: Edge[]) {
     );
   for (const v of [10.44, 23.88, 33.97]) {
     const p = point(84.62, v),
-      y = parkGrade(...p);
+      y = parkGrade(...p)!;
     const foot = rim(...p, 0.57, 4, Math.PI / 4 - 0.0719);
     const top = rim(...p, 0.73, 4, Math.PI / 4 - 0.0719);
     jacket(mesh, foot, top, y - 0.05, y + 0.84, 0x43403e);

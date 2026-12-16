@@ -1,4 +1,3 @@
-import type { Point } from "./types.ts";
 import * as T from "three";
 import { Build, PI } from "./build.ts";
 import { site } from "./site.ts";
@@ -38,13 +37,7 @@ function finish(
   for (const part of group.children) part.castShadow = false;
   b.group.add(group);
 }
-function seat(
-  b: Build,
-  [x, z]: number[] | Point,
-  y: number,
-  a: number,
-  c: number,
-) {
+function seat(b: Build, [x, z]: number[], y: number, a: number, c: number) {
   b.shape(chair, x, y + 0.448, z, 1, 1, 1, c, a + PI);
   b.pole(x, y + 0.221, z, 0.059, 0.407, ink);
   for (const shift of [-0.523, 1.047])

@@ -52,15 +52,7 @@ export function trailPlanting(data: Campus) {
   ])
     data.trees.push([...at(r, s), k, size, a]);
 }
-export function southTrailReplaces(
-  type: string,
-  path:
-    | number[][]
-    | string
-    | (number[] | undefined)[]
-    | (string | number[] | undefined)[],
-  i: number,
-) {
+export function southTrailReplaces(type: string, path: number[][], i: number) {
   if (avenueReplaces(type, path, i)) return true;
   const [x, z] = path[0] as number[];
   if (type === "secondary") {

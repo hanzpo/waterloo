@@ -5,7 +5,7 @@ import { trailLights } from "./park-trail-lights.ts";
 import { trailMarkings } from "./park-trail-paint.ts";
 
 function landingRail(b: Build, wood: MeshStandardMaterial, path: number[][]) {
-  const edge = path.map(([x, z]) => [x, parkGrade(x, z), z]);
+  const edge = path.map(([x, z]) => [x, parkGrade(x, z)!, z]);
   const runs = edge.slice(1).map(([x, , z], i) => {
     const [u, , w] = edge[i],
       length = Math.hypot(x - u, z - w);
@@ -15,7 +15,7 @@ function landingRail(b: Build, wood: MeshStandardMaterial, path: number[][]) {
   // Keep the full length of each board on one strip of the timber scan.
   function board(
     a: number[][],
-    c: any[],
+    c: number[][],
     length: number,
     plank: number,
     cap = false,

@@ -1,7 +1,6 @@
 import type { Build } from "./build.ts";
 import type { ringPaving } from "./ring-paving.ts";
 import type { Frame } from "./plan.ts";
-import type { Point } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { gradeFace } from "./paving.ts";
@@ -157,8 +156,8 @@ export function shopApron(
       [
         u,
         v,
-        [v[0], eastGrade(v[0], v[2]) - 0.09, v[2]],
-        [u[0], eastGrade(u[0], u[2]) - 0.09, u[2]],
+        [v[0], eastGrade(v[0], v[2])! - 0.09, v[2]],
+        [u[0], eastGrade(u[0], u[2])! - 0.09, u[2]],
       ],
       t.stone,
       [
@@ -191,22 +190,7 @@ export function universityResidences(
   const p131 = pizzaPlot.point;
   for (const [l, r] of pizzaAprons)
     shopApron(b, pizzaPlot, l, r, pizzaFloor, 3.16);
-  const pad = (
-    pts: [
-      number[] | Point,
-      number[] | Point,
-      number[] | Point,
-      number[] | Point,
-      Point?,
-      Point?,
-      Point?,
-      Point?,
-      Point?,
-      Point?,
-      Point?,
-    ],
-    h = 0.041,
-  ) => p.slab(pts, t.path, h);
+  const pad = (pts: number[][], h = 0.041) => p.slab(pts, t.path, h);
   // Scored concrete and tree pits on either side of the crossed steel sculpture.
   // prettier-ignore
   pad([[742.29,189.35],[749.42,189.42],p131(.12,-3.05),p131(.23,0),

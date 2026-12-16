@@ -1,3 +1,4 @@
+import type { Object3D } from "three";
 import type { World } from "./world.ts";
 import { roomFront } from "./interior-jambs.ts";
 import * as T from "three";
@@ -466,7 +467,7 @@ function add(
   group.userData.center = new T.Vector3(x, 0, z);
   group.updateMatrixWorld(true);
   group.traverse((o) => {
-    if ((o as any) !== group && o.userData.center)
+    if ((o as Object3D) !== group && o.userData.center)
       o.userData.center = o.getWorldPosition(new T.Vector3());
   });
   world.group.add(group);

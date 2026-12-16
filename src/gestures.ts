@@ -1,9 +1,24 @@
 import type { Player, Walls } from "./motion.ts";
+
+// People here, and players elsewhere whose state came over the network.
+export type Actor = Pick<
+  Player,
+  "seated" | "ion" | "bus" | "action" | "actionTime" | "actionSide" | "waving"
+> & { board: unknown; down?: number; air?: boolean };
+export type Target = Pick<Player, "x" | "y" | "z"> &
+  Partial<
+    Pick<
+      Player,
+      "seated" | "ion" | "bus" | "car" | "down" | "state" | "vx" | "vz"
+    >
+  > & {
+    board?: unknown;
+  };
 import { gestureTiming } from "./gesture-timing.ts";
 
 // A transient gesture has a wind-up, one contact sample and a recovery.
 // Keep it separate from locomotion so the feet stay in their current stride.
-export function startGesture(p: any, kind: string, side: number, delay = 0) {
+export function startGesture(p: Actor, kind: string, side: number, delay = 0) {
   if (
     p.seated ||
     p.board ||
@@ -20,7 +35,7 @@ export function startGesture(p: any, kind: string, side: number, delay = 0) {
   p.waving = 0;
   return true;
 }
-export function tickGesture(p: Player, dt: number) {
+export function tickGesture(p: Actor, dt: number) {
   if (!p.action) return false;
   const timing = gestureTiming[p.action];
   const time = p.actionTime;
@@ -34,7 +49,7 @@ export function tickGesture(p: Player, dt: number) {
 // the current collision layout can react. A closed moving leaf counts.
 export function inReach(
   actor: Player,
-  target: any,
+  target: Target | null | undefined,
   walls: Walls,
   reach = 1.124,
 ) {
@@ -73,29 +88,13 @@ export function inReach(
 // The nearest visible person directly ahead, other than any `skip` rejects.
 function nearestAhead(
   actor: Player,
-  people: {
-    x: number;
-    y: number;
-    z: number;
-    object: { visible: boolean };
-    action: string | null;
-    react: () => number;
-    stumble: (side: any, actor: any, strength: any) => number;
-  }[],
+  people: Iterable<Player>,
   walls: Walls,
-  skip?: (person: any) => boolean,
+  skip?: (person: Player) => boolean,
   reach?: number,
 ) {
   let d = Infinity,
-    target!: {
-      x: number;
-      y: number;
-      z: number;
-      object: { visible: boolean };
-      action: string | null;
-      react: () => number;
-      stumble: (side: any, actor: any, strength: any) => number;
-    };
+    target: Player | undefined;
   for (const person of people) {
     if (
       !person.object?.visible ||
@@ -112,51 +111,27 @@ function nearestAhead(
   return target;
 }
 export function touchNearest(
-  actor: any,
-  people: {
-    x: number;
-    y: number;
-    z: number;
-    object: { visible: boolean };
-    action: string | null;
-    react: () => number;
-    stumble: (side: any, actor: any, strength: any) => number;
-  }[],
+  actor: Player,
+  people: Iterable<Player>,
   walls: Walls,
 ) {
   const target = nearestAhead(
     actor,
     people,
     walls,
-    (person: any) => person.action === "react",
+    (person) => person.action === "react",
     1.3,
   );
-  return !!(target as any)?.react(-actor.actionSide, 25, actor);
+  return !!target?.react!(-actor.actionSide!, 25, actor);
 }
 // Like GTA's melee lock-on: the person a punch is meant for, the nearest
 // one in a forward cone, weighted toward the middle of it.
-export function lockOn(
-  actor:
-    | Player
-    | {
-        angle?: number;
-        down?: number;
-        state?: string;
-        x: number;
-        z: number;
-        y: number;
-      },
-  people: any[],
+export function lockOn<T extends Target>(
+  actor: Pick<Player, "x" | "y" | "z" | "angle">,
+  people: Iterable<T>,
   range = 2.4,
 ) {
-  let best: {
-      angle?: number;
-      down?: number;
-      state?: string;
-      x: number;
-      z: number;
-      y: number;
-    } | null = null,
+  let best: T | null = null,
     score = Infinity;
   for (const person of people) {
     if (
@@ -173,7 +148,7 @@ export function lockOn(
       dz = person.z - actor.z,
       d = Math.hypot(dx, dz);
     if (d > range || d < 0.1) continue;
-    const turn = Math.atan2(dx, dz) - actor.angle!;
+    const turn = Math.atan2(dx, dz) - actor.angle;
     const off = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
     if (off > 1.05 || d + off * 1.5 >= score) continue;
     score = d + off * 1.5;
@@ -183,17 +158,8 @@ export function lockOn(
 }
 // Turn to face the target and step in to striking distance.
 export function closeIn(
-  actor: any,
-  target: {
-    angle?: number;
-    down?: number;
-    state?: string;
-    x: number;
-    z: number;
-    y: number;
-    vx?: any;
-    vz?: any;
-  },
+  actor: Player,
+  target: Target,
   lead = gestureTiming.punch.contact,
 ) {
   const dx = target.x + (target.vx ?? 0) * lead! - actor.x,
@@ -208,25 +174,12 @@ export function closeIn(
 }
 // The person a shove or shoulder meets.
 export function shoveNearest(
-  actor: any,
-  people: {
-    x: number;
-    y: number;
-    z: number;
-    object: { visible: boolean };
-    action: string | null;
-    react: () => number;
-    stumble: (side: any, actor: any, strength: any) => number;
-  }[],
+  actor: Player,
+  people: Iterable<Player>,
   walls: Walls,
   strength: number,
   deliberate: boolean,
 ) {
   const target = nearestAhead(actor, people, walls);
-  return !!(target as any)?.stumble?.(
-    -actor.actionSide,
-    actor,
-    strength,
-    deliberate,
-  );
+  return !!target?.stumble?.(-actor.actionSide!, actor, strength, deliberate);
 }

@@ -1,6 +1,6 @@
+import type { McRoom } from "./mc-room.ts";
+import type { Walls } from "./motion.ts";
 import type { World } from "./world.ts";
-import type { sixthClasses, tutte } from "./mc-seminars.ts";
-import type { Frame } from "./plan.ts";
 import { Build, PI, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
 import { roomSeats } from "./mc-classrooms.ts";
@@ -23,8 +23,8 @@ import {
 
 const steel = 0x434444,
   warmGrey = 0xb9b2a4;
-function feltTable(b: Build, r: any) {
-  const [x, z, w, d] = r.table;
+function feltTable(b: Build, r: McRoom) {
+  const [x, z, w, d] = r.table!;
   const study = r.number === "5437" || r.number === "5459";
   const channels = !study && d > 4;
   const oak = r.number === "5201";
@@ -32,7 +32,7 @@ function feltTable(b: Build, r: any) {
 
   // The TA table has no chair on the short end near the door.
   // Keep that end flush to preserve the entrance and turning space.
-  const lead = r.table[4] ? 0.598 : 0;
+  const lead = r.table![4] ? 0.598 : 0;
   b.walls.rect(x, z + (0.598 - lead) / 2, w + 1.174, d + lead + 0.598, false);
   b.contact(x, z, w + 2.475, d + 2.475, 0.009);
   b.box(x, 0.713, z, w + 0.011, 0.045, d + 0.012, oak ? 0x634c3a : steel);
@@ -90,11 +90,11 @@ function feltTable(b: Build, r: any) {
       b.box(x, 0.039, v, w * 0.82, 0.079, 0.234, steel);
     }
   }
-  for (const s of roomSeats(r)) deskChair(b, s.u, s.v, true, s.facing - PI);
+  for (const s of roomSeats(r)) deskChair(b, s.u!, s.v!, true, s.facing! - PI);
 }
 
-function classTables(b: Build, r: any) {
-  for (const [z, l, h, n] of r.runs) {
+function classTables(b: Build, r: McRoom) {
+  for (const [z, l, h, n] of r.runs!) {
     if (r.split) {
       const seam = l + (r.split * (h - l)) / n;
       looseTable(b, (l + seam) / 2, z, seam - l, 0xc7baa6);
@@ -103,7 +103,7 @@ function classTables(b: Build, r: any) {
     b.walls.rect((l + h) / 2, z + 0.189, h - l, 0.961, false);
     b.contact((l + h) / 2, z + 0.136, h - l + 0.681, 1.48, 0.009);
   }
-  for (const s of roomSeats(r)) deskChair(b, s.u, s.v, true);
+  for (const s of roomSeats(r)) deskChair(b, s.u!, s.v!, true);
 }
 
 function wipe(
@@ -111,7 +111,7 @@ function wipe(
   w: number,
   depth = 0,
   u = 0,
-  notes?: (b: any, x: any, width: any) => void,
+  notes?: (b: Build, x: number, width: number) => void,
 ) {
   const side = depth ? -1 : 1;
   b.box(u, 1.516, depth + 0.053 * side, w, 1.284, 0.062, 0x7a7773);
@@ -145,7 +145,7 @@ function wallControls(b: Build, x: number) {
   b.box(x - 0.151, 0.446, 0.027, 0.08, 0.124, 0.043, 0xd0cdc4);
 }
 
-function lights(b: Build, r: any) {
+function lights(b: Build, r: McRoom) {
   const wide = r.width > 7.816;
   const us =
     wide || r.number === "6460"
@@ -199,7 +199,7 @@ function seminarCamera(b: Build, depth: number) {
   b.pole(x, 2.437, z - 0.104, 0.068, 0.01, 0x254158, 0, PI / 2 - 0.094);
 }
 
-function fitRoom(b: Build, r: any) {
+function fitRoom(b: Build, r: McRoom) {
   switch (r.number) {
     case "6029":
       board(b, -1.269, 2.516, flowGraph);
@@ -264,32 +264,14 @@ function fitRoom(b: Build, r: any) {
   }
   lights(b, r);
 }
-export function seminarArt(
-  world: World,
-  rooms:
-    | (typeof sixthClasses)[number][]
-    | (
-        | typeof tutte
-        | {
-            number: string;
-            frame: Frame;
-            width: number;
-            depth: number;
-            table?: number[];
-            annex?: number[];
-            range?: number;
-            runs?: number[][];
-            loose?: boolean;
-          }
-      )[],
-) {
+export function seminarArt(world: World, rooms: McRoom[]) {
   for (const r of rooms) {
-    if ((r as any).benches) continue;
+    if (r.benches) continue;
     const b = new Build(Infinity);
     b.walls = floorWalls(
-      world.walls.between((r as any).y - 0.31, (r as any).y + 1.793),
+      world.walls.between(r.y - 0.31, r.y + 1.793),
       r.frame,
-    ) as any;
+    ) as Walls;
     if (r.table) feltTable(b, r);
     else classTables(b, r);
     fitRoom(b, r);

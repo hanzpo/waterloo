@@ -1,3 +1,4 @@
+import type { Sheet } from "./city.ts";
 import type { GroundSheet, StreetTile } from "./types.ts";
 import type { MeshStandardMaterial } from "three";
 import { allenPlatform } from "./allen-platform.ts";
@@ -20,8 +21,8 @@ export async function streetTile(key: string) {
 
 export function streetWidths(rows: number[][], detail?: StreetTile) {
   if (!detail) return;
-  const byLine = new Map(detail.ways as any);
-  return rows.map((r) => ((byLine.get(wayID(r)) || 0) as any) / 100);
+  const byLine = new Map(detail.ways);
+  return rows.map((r) => (byLine.get(wayID(r)) || 0) / 100);
 }
 
 // Drop straight-through vertices on the exact survey grid first. Rounding
@@ -29,9 +30,9 @@ export function streetWidths(rows: number[][], detail?: StreetTile) {
 export function streetFaces(
   detail: StreetTile,
   [x, z]: number[],
-  draw: (layer: any, points: any, triangles: number[][]) => void,
+  draw: (layer: number, points: number[][], triangles: number[][]) => void,
 ) {
-  function ring(flat: number[] | number[][]) {
+  function ring(flat: number[]) {
     const points: Vector2[] = [];
     for (let i = 0; i < flat.length; i += 2) {
       const u = flat[i],
@@ -39,24 +40,21 @@ export function streetFaces(
       const a = i ? i - 2 : flat.length - 2;
       const b = i + 2 === flat.length ? 0 : i + 2;
       if (
-        ((u as number) - (flat[a] as number)) *
-          ((flat[b + 1] as number) - (v as number)) ===
-        ((v as number) - (flat[a + 1] as number)) *
-          ((flat[b] as number) - (u as number))
+        (u - flat[a]) * (flat[b + 1] - v) ===
+        (v - flat[a + 1]) * (flat[b] - u)
       )
         continue;
       points.push(
-        new Vector2(
-          Math.fround(x + (u as number) / 50),
-          Math.fround(z + (v as number) / 50),
-        ),
+        new Vector2(Math.fround(x + u / 50), Math.fround(z + v / 50)),
       );
     }
     return points;
   }
   for (const [layer, polys] of detail.surfaces!.entries()) {
     for (const poly of polys) {
-      const rings = Array.isArray(poly[0]) ? poly.map(ring) : [ring(poly)];
+      const rings = Array.isArray(poly[0])
+        ? (poly as number[][]).map(ring)
+        : [ring(poly as number[])];
       const triangles = ShapeUtils.triangulateShape(rings[0], rings.slice(1));
       const points = rings.flat().map((p) => [p.x, p.y]);
       draw(layer, points, triangles);
@@ -88,14 +86,14 @@ const finish = [
 ];
 
 export function layStreets(
-  detail: any,
+  detail: StreetTile,
   origin: number[],
-  Surface: any,
+  Surface: typeof Sheet,
   flat: boolean,
-  road: any,
-  path: any,
+  road: Sheet,
+  path: Sheet,
   material: MeshStandardMaterial,
-  height: (x: any, z: any) => any,
+  height: (x: number, z: number) => number,
 ) {
   const paint = new Surface(material.userData.scale);
   const colours: number[] = [];
@@ -157,7 +155,7 @@ function cycleSeparators(
   [ox, oz]: number[],
   sheet: GroundSheet,
   colours: number[],
-  height: (x: number, z: number) => any,
+  height: (x: number, z: number) => number,
 ) {
   const concrete = [2.24, 2.52, 3.01];
   const post = [4.42, 4.96, 6.03];
@@ -249,7 +247,7 @@ function cycleSeparators(
 // Clipping thin stripes to the terrain produces points closer together
 // than one Float32 step at city coordinates. Decide winding in the actual
 // GPU coordinates and drop collapsed faces before computing the normals.
-export function groundIndices(position: any, indices: number[]) {
+export function groundIndices(position: ArrayLike<number>, indices: number[]) {
   let cursor = 0;
   for (let i = 0; i < indices.length; i += 3) {
     const a = indices[i],
@@ -274,11 +272,11 @@ export function groundIndices(position: any, indices: number[]) {
 export function cyclePrints(
   stamps: number[][],
   [ox, oz]: number[],
-  Sheet: any,
-  height: (a: number, b: number) => any,
-  material: any,
+  Surface: typeof Sheet,
+  height: (a: number, b: number) => number,
+  material: MeshStandardMaterial,
 ) {
-  const batch = new Sheet();
+  const batch = new Surface();
   for (const [x, z, dx, dz, raised] of stamps) {
     const length = Math.hypot(dx, dz);
     const u = dx / length,
@@ -316,7 +314,7 @@ export function cyclePrints(
     print(-0.496, 0.496, 0.557, 1046, 955, 1557, 1340);
     print(0.842, 2.58, 0.281, 696, 956, 1024, 1836);
   }
-  const marks = batch.mesh(material);
+  const marks = batch.mesh(material)!;
   marks.name = "Cycle lane stencils";
   return marks;
 }

@@ -25,13 +25,41 @@ const pairs: [
   ["UWPCourts", south, 565, 366, 794, 484],
   ["UniversityPlace", north, 481, 193, 679, 325],
 ];
-const doors: any[] = [];
+interface CourtDoor {
+  single: boolean;
+  name: string;
+  head: number;
+  court: string;
+  kind: string;
+  veneer?: boolean;
+  swing?: number;
+  hinge: number;
+  clear: number;
+  hardware?: number;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+}
+const doors: CourtDoor[] = [];
+type Step = [
+  frame: Frame,
+  width: number,
+  landing: number,
+  treads: number,
+  run: number,
+  rise: number,
+  y: number,
+];
 const access: {
-  covers: (x: any, z: any) => boolean;
-  seat: (x: any, z: any, y: any) => any;
+  covers: (x: number, z: number) => boolean;
+  seat: ReturnType<typeof roomSeats>;
   rooms: (string | number)[][];
   aprons: number[][];
-  steps: (number | Frame)[][];
+  steps: Step[];
 }[] = [];
 for (const [building, plan, x0, z0, x1, z1] of pairs) {
   const { chairs, entries, rooms, aprons, stairs } = plan;
@@ -48,7 +76,7 @@ for (const [building, plan, x0, z0, x1, z1] of pairs) {
         : {
             kind: "aluminium",
             hardware: 0xb8b8b1,
-            hinge: (name as any).startsWith("Wilmot Court") ? 1 : -1,
+            hinge: (name as string).startsWith("Wilmot Court") ? 1 : -1,
             clear: (width as number) - 0.132,
           };
     doors.push({
@@ -63,9 +91,9 @@ for (const [building, plan, x0, z0, x1, z1] of pairs) {
       ),
       ...options,
       single: true,
-      name,
-      head,
-      court: id,
+      name: name as string,
+      head: head as number,
+      court: id as string,
     });
   }
   access.push({
@@ -73,15 +101,17 @@ for (const [building, plan, x0, z0, x1, z1] of pairs) {
     seat: roomSeats(building, rooms, chairs),
     rooms,
     aprons,
-    steps: stairs.map(([x, z, angle, width, landing, n, run, rise, y]) => [
-      axes(x, z, angle),
-      width,
-      landing,
-      n,
-      run,
-      rise,
-      y,
-    ]),
+    steps: stairs.map(
+      ([x, z, angle, width, landing, n, run, rise, y]): Step => [
+        axes(x, z, angle),
+        width,
+        landing,
+        n,
+        run,
+        rise,
+        y,
+      ],
+    ),
   });
 }
 
@@ -118,27 +148,22 @@ export function uwpCourtLevel(x: number, z: number) {
     if (!covers(x, z)) continue;
     const [u, v] = towerFrame.local(x, z);
     const room = roomAt(rooms, u, v);
-    if (room) return room[3];
+    if (room) return room[3] as number;
     for (const [l, n, r, s, a, b, across] of aprons) {
       if (u < l || v < n || u > r || v > s) continue;
       const t = across ? (u - l) / (r - l) : (v - n) / (s - n);
       return a + (b - a) * t;
     }
     for (const [frame, width, landing, n, run, rise, y] of steps) {
-      const [side, along] = (frame as any).local(x, z);
+      const [side, along] = frame.local(x, z);
       if (
-        Math.abs(side) > (width as number) * 0.5 ||
+        Math.abs(side) > width * 0.5 ||
         along > 0 ||
-        along < -landing - (n as number) * (run as number)
+        along < -landing - n * run
       )
         continue;
       return (
-        (y as number) +
-        (rise as number) *
-          Math.min(
-            n as any,
-            (n as number) + 1 + Math.floor((along + landing) / (run as number)),
-          )
+        y + rise * Math.min(n, n + 1 + Math.floor((along + landing) / run))
       );
     }
   }

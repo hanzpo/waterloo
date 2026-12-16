@@ -1,3 +1,4 @@
+import type { SceneMesh } from "./types.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { World } from "./world.ts";
 
@@ -21,7 +22,7 @@ export function plantBanks(
   chemistryBeds(world, brush, berries);
   courtPlants(world, [sedge, berries, brush], placeCopies);
   const set = (
-    model: any,
+    model: GLTF,
     width: number,
     points: number[][],
     range: number,
@@ -42,9 +43,9 @@ export function plantBanks(
             : 1,
     );
     batch.userData.range = range;
-    for (const { material, userData } of batch.children as any[]) {
+    for (const { material, userData } of batch.children as SceneMesh[]) {
       if (userData.drawOnly) continue;
-      if (tint) material.color.setRGB(...tint);
+      if (tint) material.color.setRGB(...(tint as [number, number, number]));
       if (material.alphaTest)
         material.alphaTest = Math.min(0.42, material.alphaTest);
     }
@@ -348,8 +349,13 @@ export function plantBanks(
 
 // The low cover stays beneath the sill. At each return there is a
 // taller strip of old ivy and a clipped shrub at the edge of the drive.
-function chemistryBeds(world: World, brush: any, berries: any) {
-  const bed = (model: any, size: number, scale: number, points: number[][]) => {
+function chemistryBeds(world: World, brush: GLTF, berries: GLTF) {
+  const bed = (
+    model: GLTF,
+    size: number,
+    scale: number,
+    points: number[][],
+  ) => {
     const g = placeCopies(
       world,
       model,
@@ -406,19 +412,19 @@ function chemistryBeds(world: World, brush: any, berries: any) {
 // depression to the south of them is almost entirely hidden in scrub.
 function railwayPond(
   set: (
-    model: any,
+    model: GLTF,
     width: number,
     points: number[][],
     range: number,
     tint?: number[],
   ) => void,
-  brush: any,
-  reed: any,
-  sedge: any,
-  blooms: any,
+  brush: GLTF,
+  reed: GLTF,
+  sedge: GLTF,
+  blooms: GLTF,
 ) {
   const bank = (spots: number[][], depth: number) =>
-    spots.map(([x, z, a, s]) => [x, z, a, s, eastGrade(x, z) - depth]);
+    spots.map(([x, z, a, s]) => [x, z, a, s, eastGrade(x, z)! - depth]);
   set(
     reed,
     2.597,

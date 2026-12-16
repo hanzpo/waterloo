@@ -1,3 +1,4 @@
+import type { outreachDoors } from "./engineering-outreach-floor.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import {
@@ -9,8 +10,8 @@ import {
 const pi = Math.PI;
 export const conrad = roomFrame(908, 185, "PSE", 2);
 export const pitch = roomFrame(605, 44, "PSE", 2);
-export const conradSeats: any[] = [];
-export const conradDoors: any[] = [];
+export const conradSeats = [];
+export const conradDoors: (typeof outreachDoors)[number][] = [];
 function opening(
   id: string,
   x: number,
@@ -44,22 +45,7 @@ export const teamRooms: {
   lo: number;
   hi: number;
   mid: number;
-  group: {
-    name: string;
-    tables: any;
-    table: (
-      x: number,
-      z: number,
-      w: number,
-      d: number,
-      turned: boolean,
-      places: number,
-      sides: number[],
-      approach?: number,
-      finish?: string,
-      omit?: number[],
-    ) => void;
-  };
+  group: (typeof mbet)[number];
 }[] = [];
 const northLimits = [0.107, 3.046, 5.989, 9.064, 12.341, 15.757];
 for (const [i, id] of ["2342", "2344", "2346", "2348", "2352"].entries()) {

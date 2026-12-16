@@ -99,7 +99,7 @@ export function cornerSurface(x: number, z: number) {
       // At the north return the new asphalt grade covers the lowest
       // section of the original concrete toe.
       return Math.max(
-        eastGrade(x, z),
+        eastGrade(x, z)!,
         low - 0.01 + ((toe - low + 0.01) * (v - 3.633)) / 0.839,
       );
     }

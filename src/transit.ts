@@ -1,3 +1,5 @@
+import type { World } from "./world.ts";
+import type { NorthLine } from "./ion-north-route.ts";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
 import type { Player } from "./motion.ts";
@@ -35,7 +37,7 @@ export function train(b: Build, data: Campus, city: boolean) {
   const serviceLines = city
     ? [northLine(line, true), northLine(lines[1], false)]
     : lines;
-  if (city) northTrack(b, serviceLines, t, anchors);
+  if (city) northTrack(b, serviceLines as NorthLine[], t, anchors);
   parkTrees(data.trees);
   carolineTrees(data.trees);
   // Four small crowns along the planted strip between the Erb switches.
@@ -65,7 +67,7 @@ export function train(b: Build, data: Campus, city: boolean) {
   );
   const pads = station(b.raised(stationDatum), b, lines, data.paths, city);
   const gates = trackGates(b, line, lines[1]);
-  const service = ionService(serviceLines, b.group);
+  const service = ionService(serviceLines!, b.group);
   const signals = city ? northSignals(b) : null;
   const westPark = parkTime(line),
     eastPark = parkTime(lines[1]);
@@ -86,8 +88,8 @@ export function train(b: Build, data: Campus, city: boolean) {
       gateTime(time - westPark),
       gateTime(time - northArrival + eastPark),
     );
-    service.tick(time, player!, sound!);
-    riders.solid(player!, (b.group as any).pedestrians);
+    service.tick(time, player as Player, sound!);
+    riders.solid(player!, (b.group as World["group"]).pedestrians);
     streetSignals(time, service.trips);
     setJunctionTime(time);
     if (city) allenSignals(time, service.trips);

@@ -14,6 +14,15 @@ const swings = [-2.641, -0.952, 0.952, 2.641].map((u, i) => {
   };
 });
 
+interface PicnicSeat {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach: number[];
+}
+
 // prettier-ignore
 const tables = [
   [838.53,770.77,-1.35], [841.99,771.77,-1.351],
@@ -30,7 +39,7 @@ const tables = [
   [846.54,794.082,-0.117], [854.321,795.046,-1.43],
   [854.432,809.754,0.15], [860.971,799.762,0.144],
   [973.506,987.365,-0.394],
-].map(([x, z, a], i) => ({ x, z, i, frame: axes(x, z, a), seats: [] }));
+].map(([x, z, a], i) => ({ x, z, i, frame: axes(x, z, a), seats: [] as PicnicSeat[] }));
 
 function tableSeat(x: number, z: number, y: number) {
   for (const table of tables) {
@@ -46,17 +55,16 @@ function tableSeat(x: number, z: number, y: number) {
       const position = u > 0 ? 0.568 : -0.568;
       const [a, b] = frame.point(position, 0.69 * side);
       const approach = frame.point(position, 1.283 * side);
-      (seats as any[])[slot] = {
+      seats[slot] = {
         id: "picnic/" + (table.i * 4 + slot),
         x: a,
         z: b,
-        y: parkGrade(a, b) + 0.454,
+        y: parkGrade(a, b)! + 0.454,
         angle: frame.angle + (side > 0 ? Math.PI : 0),
-        approach: [...approach, parkGrade(...approach)],
-      } as any;
+        approach: [...approach, parkGrade(...approach)!],
+      };
     }
-    if (Math.abs(y - (seats[slot] as any).approach[2]) < 0.25)
-      return seats[slot];
+    if (Math.abs(y - seats[slot].approach[2]) < 0.25) return seats[slot];
   }
 }
 

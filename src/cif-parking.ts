@@ -1,8 +1,12 @@
+import type { Matrix4 } from "three";
 import { axlePlane } from "./parking-grade.ts";
 import { cifGrade } from "./cif-grade.ts";
 
 export function cifBays() {
-  const parking = [[] as any[], [] as any[]];
+  const parking = [
+    [] as [number, number, number, number, number, number, Matrix4][],
+    [],
+  ];
   const paints = [0x34363d, 0xc1c6ca, 0x753630, 0x2e3d50, 0xedece5, 0x938778];
   let index = 0;
   // Keep the stair crossings, hatched transfer bays and middle lanes free.

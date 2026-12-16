@@ -1,10 +1,10 @@
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { MarketMesh } from "./farmers-market-finish.ts";
 import { marketSails, marketTables } from "./farmers-market-seats.ts";
 import { post } from "./farmers-market-finish.ts";
 
 const iron = 0x302e2d;
 
-function table(mesh: any, u: number, v: number, turn: number) {
+function table(mesh: MarketMesh, u: number, v: number, turn: number) {
   const f = mesh.at(u, v, turn);
   const top = v < -65 ? "counter" : "plank";
   f.box(-1.04, 1.04, 0.736, 0.794, -0.36, 0.36, top, top, true);
@@ -65,7 +65,7 @@ function table(mesh: any, u: number, v: number, turn: number) {
   }
 }
 
-function pergola(mesh: any, u: number, v: number) {
+function pergola(mesh: MarketMesh, u: number, v: number) {
   const f = mesh.at(u, v);
   for (let i = 0; i <= 4; i++) {
     const x = i * 3.86;
@@ -138,7 +138,7 @@ function pergola(mesh: any, u: number, v: number) {
   }
 }
 
-function stringLights(mesh: any, u: number) {
+function stringLights(mesh: MarketMesh, u: number) {
   const f = mesh.at(u, -67.2, 1);
   const h = 5.14;
   for (const x of [0, 26.5]) {
@@ -165,12 +165,12 @@ function stringLights(mesh: any, u: number) {
   }
 }
 
-function barrels(mesh: any, u: number, v: number) {
+function barrels(mesh: MarketMesh, u: number, v: number) {
   const f = mesh.at(u, v);
   for (const j of [0, 1]) {
     const x = 0.748 * j,
       color = j ? 0x373636 : 0x397baf;
-    const rim: any[] = [];
+    const rim = [];
     for (let k = 0; k < 10; k++) {
       const a = (Math.PI * k) / 5;
       rim.push(f.point(x + Math.cos(a) * 0.308, Math.sin(a) * 0.308));
@@ -182,7 +182,7 @@ function barrels(mesh: any, u: number, v: number) {
   f.stop(0, 0.748, 0, 0.311, -0.05, 0.954);
 }
 
-export function picnicCourts(mesh: FrontageMesh) {
+export function picnicCourts(mesh: MarketMesh) {
   for (const row of marketSails) pergola(mesh, ...(row as [number, number]));
   for (const row of marketTables)
     table(mesh, ...(row as [number, number, number]));

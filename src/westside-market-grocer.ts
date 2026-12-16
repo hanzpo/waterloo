@@ -1,5 +1,5 @@
+import type { MarketKit } from "./westside-market.ts";
 import type { Frontage } from "./king-student-mesh.ts";
-import type { Build } from "./build.ts";
 const east = 0.84,
   west = -58.38,
   back = -49.9;
@@ -30,7 +30,7 @@ function pier(
   else f.bays(l, r, high, h, 1, Math.round((h - high) / 1.35), "pier", d);
 }
 function reveal(
-  g: any,
+  g: MarketKit,
   f: Frontage,
   x: number,
   d: number,
@@ -52,7 +52,7 @@ function reveal(
     Math.max(1, Math.round((h - y) / 3.14)),
   );
 }
-function arch(g: any, f: Frontage, l: number, r: number, side = false) {
+function arch(g: MarketKit, f: Frontage, l: number, r: number, side = false) {
   const m = side ? 1.1 : 1.24,
     left = l + m,
     right = r - m;
@@ -98,24 +98,24 @@ function arch(g: any, f: Frontage, l: number, r: number, side = false) {
   ])
     reveal(g, f, x, sign, -0.09, 0, 8.405, 9.43, "brick");
 }
-function panel(f: Build, l: number, r: number) {
+function panel(f: Frontage, l: number, r: number) {
   f.panel(l, r, 4.55, 4.68, fascia);
-  f.panel(l, r, 4.68, 8.405, "stucco" as any);
+  f.panel(l, r, 4.68, 8.405, "stucco");
   f.box(l === 0 ? 0.21 : l, r, 8.405, 8.76, -0.21, 0.24, "metal", fascia, true);
   f.panel(r, l, 7.05, 8.405, 0x8f887f, -0.09);
 }
 function glazing(
-  f: any,
-  l: string | number,
-  r: string | number,
+  f: Frontage,
+  l: number,
+  r: number,
   skin: string,
-  tint?: any,
+  tint?: number,
 ) {
   if (skin !== "entry") f.panel(l, r, -0.06, 0.44, "slab", 0, 0xffe0bd);
   f.panel(l, r, skin === "entry" ? -0.06 : 0.44, 3.66, skin, 0, tint);
   f.panel(l, r, 3.66, 4.55, "metal", 0, 0xd9dee0);
 }
-function front(g: any) {
+function front(g: MarketKit) {
   const f = g.face([east, south], [east, north]);
   for (const [l, r] of [
     [0, 1.4],
@@ -178,7 +178,7 @@ function front(g: any) {
     g.stop(f.point(l, d), f.point(r, d));
   }
 }
-function parkingFace(g: any) {
+function parkingFace(g: MarketKit) {
   const f = g.face([east, north], [west, north]);
   for (const [l, r] of [
     [0, 18.6],
@@ -216,7 +216,7 @@ function parkingFace(g: any) {
   for (const a of [18.6, 38.5])
     g.stop(f.point(a, 0.34), f.point(a + 1.1, 0.34));
 }
-function service(g: any) {
+function service(g: MarketKit) {
   const { deck, stop, unit } = g;
   for (const [a, b] of [
     [
@@ -268,7 +268,7 @@ function service(g: any) {
   unit(-44.13, 9.95, 7.05, 1.81, 2.39, 0.98);
   g.block(-40.34, 35.78, -39.98, 36.14, 7.05, 13.34, shade, cap);
 }
-export function grocer(g: any) {
+export function grocer(g: MarketKit) {
   front(g);
   parkingFace(g);
   service(g);

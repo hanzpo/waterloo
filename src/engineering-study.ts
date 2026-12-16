@@ -1,3 +1,4 @@
+import type { StudyTable } from "./engineering-study-floor.ts";
 import type { Build } from "./build.ts";
 import * as T from "three";
 import { canvas } from "./build.ts";
@@ -121,7 +122,7 @@ export function studyTables(
   b: Build,
   groups: {
     name: string;
-    tables: any;
+    tables: StudyTable[];
     table: (
       x: number,
       z: number,

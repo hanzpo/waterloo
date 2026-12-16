@@ -31,9 +31,14 @@ export function factoryTrees(
 export interface Options {
   mesh: FrontageMesh;
   face: (a: number[], b: number[]) => Frontage;
-  floor: (ring: any, y: any, skin: any, tint?: any) => void;
+  floor: (
+    ring: number[][],
+    y: number,
+    skin: number | string,
+    tint?: number,
+  ) => void;
   at: (u: number, v: number) => Point;
-  stop: (a: any, b: any, height?: number, r?: number) => void;
+  stop: (a: number[], b: number[], height?: number, r?: number) => void;
 }
 
 export function factoryGrounds(

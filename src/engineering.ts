@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { ec4Location } from "./ec4-floor.ts";
 import { lakeLevel } from "./clv-centre.ts";
@@ -48,7 +47,7 @@ export const atFlight = (x: number, z: number) => x + (z + 32) * 0.0247;
 export const bikePad = [340.25, 341.225, 343.42, 343.828, 345.777, 347.02].map(
   (x) => {
     const z = -35.3 - ((x - 338.15) * 1.44) / 9.5;
-    return [x, eastGrade(x, z) - engineeringDatum, z];
+    return [x, eastGrade(x, z)! - engineeringDatum, z];
   },
 );
 export const bikeWall = -39.061;
@@ -87,11 +86,7 @@ export const bank = [
   [17.1, 360.42, returnRise, 361.25, returnRise, 363.87, 357.87],
 ];
 export const foot = (z: number) => 362.16 - 0.88 * unit((z - 17.1) / 18.16);
-export function engineeringHeight(
-  x: number,
-  z: number,
-  height: number | Matrix4 = 0,
-) {
+export function engineeringHeight(x: number, z: number, height: number = 0) {
   const link =
     workshopY(x, z, height) ?? skyY(x, z, height) ?? e6Y(x, z, height);
   if (link !== undefined) return link;

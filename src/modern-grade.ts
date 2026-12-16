@@ -32,11 +32,11 @@ const rows = [
 // (+14 mm) reaches 0.171 at z=227.524. Taper back to the Quad at x=11.99.
 const rampEdge = 10.201;
 const yard = surveySurface(
-  [...x.slice(0, -1), rampEdge, x.at(-1)],
+  [...x.slice(0, -1), rampEdge, x.at(-1)!],
   rows.map((row) => {
     const flat = row[0] === 226 || row[0] === 233;
     const ratio = (x.at(-1)! - rampEdge) / (x.at(-1)! - x.at(-2)!);
-    return [...row.slice(0, -1), row.at(-2)! * (flat ? 1 : ratio), row.at(-1)];
+    return [...row.slice(0, -1), row.at(-2)! * (flat ? 1 : ratio), row.at(-1)!];
   }),
 );
 export const modernCut = [

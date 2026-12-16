@@ -57,7 +57,7 @@ export function itemWheel(
     { id: string; name: string; icon: string; owned: () => boolean },
     { id: string; name: string; icon: string; owned: () => boolean },
   ],
-  equip: (id: any) => void,
+  equip: (id: string | null) => void,
   current: () => string | null,
 ) {
   const box = document.createElement("div");

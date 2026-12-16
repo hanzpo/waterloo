@@ -1,12 +1,12 @@
-import type { Car } from "./types.ts";
+import type { Board } from "./types.ts";
 // Broad phase for parked vehicles. Reuse one neighbourhood until the player
 // changes cells or a vehicle is picked up or parked. Callers check exact range.
 const size = 160;
-export function vehicleGrid() {
-  const cells = new Map<string, Set<any>>();
-  const membership = new WeakMap<Car, string>();
-  let cached: { i: number; j: number; r: number; items: any } | undefined;
-  function remove(item: any) {
+export function vehicleGrid<Item extends { x: number; z: number }>() {
+  const cells = new Map<string, Set<Item>>();
+  const membership = new WeakMap<Item, string>();
+  let cached: { i: number; j: number; r: number; items: Item[] } | undefined;
+  function remove(item: Item) {
     const key = membership.get(item);
     if (key === undefined) return;
     const bucket = cells.get(key)!;
@@ -15,7 +15,7 @@ export function vehicleGrid() {
     membership.delete(item);
     cached = undefined;
   }
-  function add(item: any) {
+  function add(item: Item) {
     const key = Math.floor(item.x / size) + "_" + Math.floor(item.z / size);
     if (membership.get(item) === key) return;
     remove(item);
@@ -30,7 +30,7 @@ export function vehicleGrid() {
     const r = Math.ceil(radius / size);
     if (cached && cached.i === i && cached.j === j && cached.r === r)
       return cached.items;
-    const items: any[] = [];
+    const items: Item[] = [];
     for (let a = i - r; a <= i + r; a++)
       for (let b = j - r; b <= j + r; b++) {
         const group = cells.get(a + "_" + b);
@@ -39,7 +39,7 @@ export function vehicleGrid() {
     cached = { i, j, r, items };
     return items;
   }
-  return { add, remove, near, has: (item: Car) => membership.has(item) };
+  return { add, remove, near, has: (item: Item) => membership.has(item) };
 }
 
-export const scooterGrid = vehicleGrid();
+export const scooterGrid = vehicleGrid<Board>();

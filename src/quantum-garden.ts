@@ -1,3 +1,4 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
 import { groveContact } from "./rock-planting.ts";
@@ -222,9 +223,9 @@ export function rockGarden(b: Build, data: Campus) {
 }
 
 export function pergolaVines(
-  bed: (asset: any, width: number, points: number[][], scale: number) => void,
-  berry: any,
-  shrub: any,
+  bed: (asset: GLTF, width: number, points: number[][], scale: number) => void,
+  berry: GLTF,
+  shrub: GLTF,
 ) {
   const vines: number[][] = [];
   for (const u of stations)

@@ -1,3 +1,4 @@
+import type { HallPlan } from "./plan.ts";
 // Public routes in local metres. Each floor uses the outline of its visible slab.
 // Inclines run low to high. A step count of zero marks a ramp.
 // prettier-ignore
@@ -21,18 +22,18 @@ export const plan = {
     [16.921,22.762,3.1416,2.219,3.703,0],
     [16.665,70.216,1.5708,2.397,-3.022,0],
     [-2.0978,110.1094,-0.1773,2.334,0.283,0],
-  ],
+  ] as HallPlan["doors"],
   climbs: [
     [[16.383,0.283,42.641],[16.383,3.703,36.772],2.238,19],
     [[16.921,3.5553,17.552],[16.921,3.703,22.742],3.392,0],
     [[23.163,-3.4085,70.216],[16.666,-3.022,70.216],3.286,0],
     [[13.415,-3.022,74.318],[13.415,0.283,81.228],2.184,20],
     [[-3.2822,0.0107,116.7181],[-2.0978,0.283,110.1094],4.231,0],
-  ],
+  ] as HallPlan["climbs"],
   signs: [
     [16.932,-0.318,70.19,3.981,0.42,1.5708,"Conrad Grebel University College","#294c45","#fcf8f2"],
     [14.282,-1.361,67.714,2.786,0.34,0,"Reception  •  Level 2   →","#273535","#fcf8f2"],
     [8.0406,2.426,104.4587,2.611,0.438,-2.3549,"Reception","#273535","#fcf8f2"],
     [8.632,2.48,94.39,2.404,0.317,1.5708,"←  Dining Room   •   Reception   →","#273535","#fcf8f2"],
-  ] as [number, number, number, number, number, number, string, string, string][],
+  ] as HallPlan["signs"],
 };

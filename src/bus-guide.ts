@@ -1,10 +1,18 @@
+import type { BusStop, LineBus } from "./road-types.ts";
+import type { Player } from "./motion.ts";
 import type { busLine } from "./bus-line.ts";
 import { groundY } from "./motion.ts";
+
+interface Due {
+  point: ReturnType<typeof boardingPoint>;
+  stop: BusStop;
+  cars: LineBus[];
+}
 
 const cell = (x: number, z: number) =>
   (Math.floor(x / 48) + 256) * 512 + Math.floor(z / 48);
 
-function wait(call: any, clock: number) {
+function wait(call: Due, clock: number) {
   const { stop, cars } = call;
   const { interval } = cars[0].line;
   const delta = clock - cars[0].phase - stop.arrival;
@@ -18,19 +26,7 @@ function wait(call: any, clock: number) {
   return best;
 }
 
-function boardingPoint(stop: {
-  index: any;
-  id: any;
-  route: any;
-  destination: any;
-  name: any;
-  duration: any;
-  hold: number;
-  angle?: any;
-  x?: any;
-  z?: any;
-  sample?: any;
-}) {
+function boardingPoint(stop: BusStop) {
   const s = Math.sin(stop.angle),
     c = Math.cos(stop.angle);
   const x = stop.x - c * 1.95 + s * 4.897;
@@ -47,21 +43,18 @@ function boardingPoint(stop: {
   };
 }
 
+export interface BusRoute {
+  line: ReturnType<typeof busLine>;
+  number: number;
+  name: string;
+  points: ReturnType<typeof boardingPoint>[];
+}
+
 export function busGuide() {
-  const routes: {
-      line: ReturnType<typeof busLine>;
-      number: any;
-      name: any;
-      points: ReturnType<typeof boardingPoint>[];
-    }[] = [],
-    cells = new Map<number, any>();
-  function add(line: ReturnType<typeof busLine>, cars: any) {
-    let route!: {
-      line: ReturnType<typeof busLine>;
-      number: any;
-      name: any;
-      points: ReturnType<typeof boardingPoint>[];
-    };
+  const routes: BusRoute[] = [],
+    cells = new Map<number, Due[]>();
+  function add(line: ReturnType<typeof busLine>, cars: LineBus[]) {
+    let route!: BusRoute;
     for (let i = 0; i < line.stops.length; i++) {
       const stop = line.stops[i],
         point = boardingPoint(stop);
@@ -84,14 +77,14 @@ export function busGuide() {
       if (next.duration) route.points.push(boardingPoint(next));
       const key = cell(point.x, point.z);
       if (!cells.has(key)) cells.set(key, []);
-      cells.get(key).push({ point, stop, cars });
+      cells.get(key)!.push({ point, stop, cars });
     }
   }
-  function label(player: any, clock: number) {
+  function label(player: Player, clock: number) {
     if (player.car || player.ion || player.board || player.indoor) return;
     let nearest = 6 ** 2,
       eta = Infinity,
-      chosen: any;
+      chosen: BusStop | undefined;
     for (let i = -1; i <= 1; i++)
       for (let j = -1; j <= 1; j++) {
         const group = cells.get(cell(player.x + 48 * i, player.z + 48 * j));

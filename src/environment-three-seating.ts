@@ -1,5 +1,5 @@
+import type { AisleSeat } from "./types.ts";
 import type { Frame } from "./plan.ts";
-import type { Point } from "./types.ts";
 import { ev3Floors } from "./environment-three-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -45,7 +45,7 @@ export function lectureHeight(x: number, z: number) {
       )
   );
 }
-const seats: any[] = [];
+const seats: Entry[] = [];
 interface Entry {
   id: string;
   x: number;
@@ -61,7 +61,7 @@ function seat(
   z: number,
   y: number,
   angle: number,
-  approach?: number[] | Point,
+  approach?: number[],
 ) {
   const s: Entry = { id: "EV3/" + id, x, z, angle, y: y + 0.465 };
   if (approach) s.approach = [...approach, y];
@@ -99,7 +99,12 @@ export interface Seminar {
   left: number[];
   right: number[];
   pitch: number;
-  tables?: any;
+  tables: {
+    u: number;
+    v: number;
+    w: number;
+    chairs: { u: number; v: number; chair: ReturnType<typeof seat> }[];
+  }[];
 }
 
 export const seminars = [
@@ -112,7 +117,7 @@ export const seminars = [
     left: [3, 3, 3, 3],
     right: [4, 4, 3, 3],
     pitch: 0.691,
-  } as Seminar,
+  },
   {
     id: 3408,
     y: t,
@@ -153,7 +158,7 @@ export const seminars = [
     right: [5, 5, 5, 5, 4, 4],
     pitch: 0.751,
   },
-];
+] as Seminar[];
 for (const room of seminars) {
   room.tables = [];
   for (let i = 0; i < room.rows.length; i++) {
@@ -162,11 +167,7 @@ for (const room of seminars) {
       const n = side === 1 ? room.right[i] : room.left[i];
       const edge = 0.603,
         w = n * room.pitch;
-      const chairs: {
-        u: number;
-        v: number;
-        chair: { id: string; x: number; z: number; angle: number; y: number };
-      }[] = [];
+      const chairs: Seminar["tables"][number]["chairs"] = [];
       for (let k = 0; k < n; k++) {
         const u = side * (edge + (k + 0.5) * room.pitch);
         const [x, z] = room.frame.point(u, v + 0.49);
@@ -235,7 +236,7 @@ export interface Meeting {
   y: number;
   z: number;
   ends: number[];
-  chairs?: any;
+  chairs?: Entry[];
 }
 
 export const meetings = [
@@ -262,10 +263,10 @@ for (const m of meetings) {
       );
     }
 }
-const ev3AisleSeats = seats.filter((s) => s.approach);
+const ev3AisleSeats = seats.filter((s) => s.approach) as AisleSeat[];
 export function ev3SeatNear(x: number, z: number, y: number) {
   if (x < -113.5 || x > -69 || z < 284 || z > 346.378) return;
-  let best!: { id: string; x: number; z: number; angle: number; y: number },
+  let best!: AisleSeat,
     limit = 0.56 ** 2;
   for (const s of ev3AisleSeats) {
     const [u, v, h] = s.approach;

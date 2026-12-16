@@ -137,7 +137,7 @@ const colour = `
 function surface(
   mesh: SceneMesh,
   key: string,
-  uniforms: Record<string, { value: number | Color }>,
+  uniforms: Record<string, { value: Color | number | number[] }>,
   header: string,
   code: string,
   attribute = "",
@@ -234,7 +234,7 @@ const frames = [
 const cheeks = [0, 0xff714b, 0xf33861, 0xac1f51, 0xb0431b];
 
 export function finishes([body, outfit, hair]: SceneMesh[], actor: number) {
-  const uniforms: Record<string, { value: Color | number }> = {};
+  const uniforms: Record<string, { value: Color | number | number[] }> = {};
   for (const key of [
     ...Object.keys(palette),
     "skinTint",
@@ -256,24 +256,24 @@ export function finishes([body, outfit, hair]: SceneMesh[], actor: number) {
   surface(hair, "details", uniforms, trim, colour, "_region", "region");
   const inverse = new Color(midtones[actor]);
   inverse.setRGB(1 / inverse.r, 1 / inverse.g, 1 / inverse.b);
-  return (t: any) => {
+  return (t: Record<string, number>) => {
     // Always set every uniform, including disabled treatments. Selecting
     // an earlier style must give the same result on an already fitted rig.
     for (const [key, trait] of Object.entries(palette))
-      (uniforms[key].value as any).set(swatches[trait][t[trait]][1] ?? 0);
+      (uniforms[key].value as Color).set(swatches[trait][t[trait]][1] ?? 0);
     for (const [key, trait] of Object.entries(selectors))
       uniforms[key].value = t[trait];
-    (uniforms.skinTint.value as any)
-      .copy(uniforms.skinTone.value)
+    (uniforms.skinTint.value as Color)
+      .copy(uniforms.skinTone.value as Color)
       .multiply(inverse);
-    uniforms.fabricScale.value = lightness[t.outfit] as any;
-    (uniforms.rightIris.value as any).set(
-      swatches.iris[t.otherEye ? t.otherEye - 1 : t.iris][1],
+    uniforms.fabricScale.value = lightness[t.outfit];
+    (uniforms.rightIris.value as Color).set(
+      swatches.iris[t.otherEye ? t.otherEye - 1 : t.iris][1]!,
     );
-    (uniforms.blushTint.value as any).set(cheeks[t.blush]);
+    (uniforms.blushTint.value as Color).set(cheeks[t.blush]);
     const metal = swatches.metal[t.metal][1];
-    (uniforms.frameTint.value as any).set(metal ?? frames[t.glasses]);
-    (uniforms.metalTint.value as any).set(metal ?? 0xc8cbd0);
+    (uniforms.frameTint.value as Color).set(metal ?? frames[t.glasses]);
+    (uniforms.metalTint.value as Color).set(metal ?? 0xc8cbd0);
     uniforms.hatHeight.value =
       (t.sex ? 0.764 : 0.771) + (t.hat === 4 ? 0.014 : 0);
     uniforms.lowTip.value = [5, 8, 9, 12, 13].includes(t.hair) ? 0.53 : 0.733;

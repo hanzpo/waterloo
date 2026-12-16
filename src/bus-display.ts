@@ -1,3 +1,4 @@
+import type { SceneMesh } from "./types.ts";
 import type {
   MeshStandardMaterial,
   WebGLProgramParametersWithUniforms,
@@ -16,7 +17,7 @@ const width = 560,
   height = 103;
 const fleets = new WeakMap<
   MeshStandardMaterial,
-  { buses: number; routes: Map<any, any> }
+  { buses: number; routes: Map<string, MeshStandardMaterial> }
 >();
 
 function pixels(code: string, destination: string) {
@@ -87,7 +88,11 @@ function displayMaterial(
   return material;
 }
 
-export function busDisplay(body: any, interior: any, far: any) {
+export function busDisplay(
+  body: SceneMesh,
+  interior: SceneMesh,
+  far: SceneMesh,
+) {
   const stock = body.material;
   let fleet = fleets.get(stock);
   if (!fleet) fleets.set(stock, (fleet = { buses: 0, routes: new Map() }));
@@ -102,7 +107,7 @@ export function busDisplay(body: any, interior: any, far: any) {
     let material = stock;
     if (code !== "30" || name !== "Ring Road") {
       const key = code + " " + name;
-      material = fleet!.routes.get(key);
+      material = fleet!.routes.get(key)!;
       if (!material) {
         material = displayMaterial(stock, code, name);
         fleet!.routes.set(key, material);

@@ -733,13 +733,13 @@ export function cornerRooms(
     if (Math.hypot(p![0] - q![0], p![1] - q![1]) < 0.06) continue;
     b.line(p!, q!, high - 0.095, 0.127, 0.178, concrete);
   }
-  if (site === north) (northWalls as any)(b, walls, m);
+  if (site === north) northWalls(b, walls);
   else {
     const hall = site === south ? southBay : westBay;
     b.floor(hall, main, m.tile);
     b.floor(hall, 3.42, m.ceiling, [], true);
-    if (site === south) (southWalls as any)(b, walls, m);
-    else (westWalls as any)(b, walls, m);
+    if (site === south) southWalls(b, walls);
+    else westWalls(b, walls);
   }
   landings(b, walls, site, m);
   upperPassage(b, walls, site, m);

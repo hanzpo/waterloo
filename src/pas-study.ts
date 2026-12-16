@@ -320,12 +320,12 @@ export function pasStudies(b: Build) {
     for (const [j, [x, z, r]] of zones.entries()) {
       const pick = (k: {
         room: number;
-        x: any;
-        z: any;
-        angle: any;
-        width?: any;
-        depth?: any;
-        style: any;
+        x: number;
+        z: number;
+        angle: number;
+        width?: number;
+        depth?: number;
+        style: string;
         floor: number;
         y?: number;
         id?: string;

@@ -1,3 +1,4 @@
+import type { Pen } from "./north-trim.ts";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
 import { bendPath, bendRoad } from "./south-bend.ts";
@@ -46,11 +47,7 @@ const walks = new Set([
   "-198.32,-379.28",
   "-207.81,-393.89",
 ]);
-export function northPath(
-  type: string,
-  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-  i: number,
-) {
+export function northPath(type: string, p: number[][], i: number) {
   const [x, z] = p[0] as number[];
   if ((z > 345 || x === -98.42) && bendPath(type, p, i)) return true;
   if (x < 15 && quadPath(type, p, i)) return true;
@@ -115,18 +112,18 @@ const sweep = [
  [-101.544,-379.974, -101.432,-375.647, -101.312,-371.359, -101.24,-368.413],
  [-95.736,-380.003, -95.783,-375.637, -95.832,-371.232, -95.832,-368.365],
 ];
-const xy = (pts: any[]) => pts.map(([x, z]) => [x, z]);
+const xy = (pts: number[][]) => pts.map(([x, z]) => [x, z]);
 const column = (i: number) => sweep.map((row) => row.slice(i, i + 2));
 const outer = column(0),
   centre = column(2),
   inner = column(4),
   back = column(6);
 
-function fedApproach(b: Build, p: any) {
+function fedApproach(b: Build, p: Pen) {
   const { slab, band, curb, stripe } = p;
   const walk = (
     points: [number[], number[], number[], number[], number[], number[]?],
-  ) => slab(points, t.court, 0.034);
+  ) => slab(points! as number[][], t.court, 0.034);
   const run = (points: number[][]) => slab(points, t.path, 0.032);
   function approach(a: number[][], c: number[][], m = t.road, h = 0.014) {
     for (let i = 1; i <= 2; i++) {
@@ -180,7 +177,7 @@ function fedApproach(b: Build, p: any) {
     nw2,
     [-178.072, -380.892, 0.046],
     [-177.438, -377.935, 0.055],
-    west.at(-1),
+    west.at(-1)!,
   ];
   const hedge = [
     [-187.374, -405.791],
@@ -194,7 +191,7 @@ function fedApproach(b: Build, p: any) {
     east[0],
   ];
   slab([...west.slice(0, -1), ...east.slice(1)]);
-  slab([west.at(-2), west.at(-1), east[0], east[1]]);
+  slab([west.at(-2)!, west.at(-1)!, east[0], east[1]]);
   band(border, hedge);
   curb(
     [
@@ -270,10 +267,10 @@ function fedApproach(b: Build, p: any) {
 
 // The four returns at the entrances to M and R have unequal radii.
 // A short concrete pad carries the stop sign on the east side of M.
-function lotJunction(p: any) {
+function lotJunction(p: Pen) {
   const { slab, curb, stripe, line } = p;
   const nw = [
-    outer.at(-1),
+    outer.at(-1)!,
     [-94.545, -380.041],
     [-93.064, -380.35],
     [-91.671, -381.059],
@@ -292,7 +289,7 @@ function lotJunction(p: any) {
     [-77.216, -379.912],
   ];
   const sw = [
-    inner.at(-1),
+    inner.at(-1)!,
     [-94.012, -370.959, 0.083],
     [-92.282, -370.19, 0.059],
     [-91.096, -369.126, 0.05],
@@ -316,11 +313,11 @@ function lotJunction(p: any) {
     [-76.738, -375.475],
     ...se.slice().reverse(),
     ...sw.slice().reverse(),
-    centre.at(-1),
+    centre.at(-1)!,
   ]);
   for (const edge of [nw, ne]) curb(edge, 1);
   for (const edge of [sw, se]) curb(edge, -1);
-  const west = back.at(-1),
+  const west = back.at(-1)!,
     east = [-76.28, -368.348];
   slab([west, ...xy(sw.slice(0, 4)), [-92.044, -368.342]], t.court, 0.034);
   slab(
@@ -349,16 +346,16 @@ function lotJunction(p: any) {
     0.088,
   );
   return {
-    nw: nw.at(-1),
+    nw: nw.at(-1)!,
     ne: ne[0],
-    sw: sw.at(-1),
+    sw: sw.at(-1)!,
     se: se[0],
-    left: ne.at(-1),
-    right: se.at(-1),
+    left: ne.at(-1)!,
+    right: se.at(-1)!,
     east,
   };
 }
-function towardHealth(p: any, j: ReturnType<typeof lotJunction>) {
+function towardHealth(p: Pen, j: ReturnType<typeof lotJunction>) {
   const { slab, band, curb, stripe } = p;
   const l = [
       j.left,
@@ -400,9 +397,9 @@ export function northArc(b: Build, data: Campus) {
   fedApproach(b, p);
   clubStop(b, p);
   const j = lotJunction(p);
-  gateway(b, data, p, towardHealth(p, j));
-  visitorLots(b, northernTrim(b, p, true), j);
-  (healthFrontage as any)(b, data, p);
+  gateway(b, data, p, towardHealth(p, j)!);
+  visitorLots(b, northernTrim(b, p, true), j!);
+  healthFrontage(b, data);
   permitApproach(b, p, data);
   westRoad(b);
   quadRoad(b);

@@ -37,7 +37,7 @@ export function kingNorthPavement(x: number, z: number) {
         x <= (r as number) &&
         z >= (a as number) &&
         z <= (b as number) &&
-        onPlan(x, z, ring as any),
+        onPlan(x, z, ring as number[][]),
     )
   );
 }
@@ -47,7 +47,7 @@ export function kingNorthLot(key: string) {
 }
 
 export function forecourts(
-  lot: { asphalt: number[][][]; concrete: any; rows: any },
+  lot: { asphalt: number[][][]; concrete: number[][][]; rows: number[][] },
   mesh: FrontageMesh,
   trim: FrontageMesh,
   road: GroundSheet,

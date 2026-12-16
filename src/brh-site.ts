@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import type { Campus } from "./types.ts";
 import { axes } from "./plan.ts";
@@ -36,7 +37,7 @@ export function brhSlope(u: number, v: number) {
 }
 
 export function brhGround(
-  lawn: any,
+  lawn: Build,
   grass: MeshStandardMaterial,
   data: Campus,
 ) {

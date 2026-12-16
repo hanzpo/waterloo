@@ -1,3 +1,4 @@
+import type { eastDoor } from "./ech-floor.ts";
 import type { MeshStandardMaterial } from "three";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
@@ -10,7 +11,7 @@ const steel = 0xa5adb0,
   coal = 0x232524,
   grout = 0xa39d90;
 const pointAt = (
-  { point }: { point: (u: any, v: any) => any },
+  { point }: { point: (u: number, v: number) => typeof eastDoor },
   u: number,
   h: number,
   v: number,
@@ -75,7 +76,7 @@ function banks(b: Build, shore: number[][]) {
   shoreWalls(b.walls, shore);
 }
 
-function span(b: Build, bridge: any) {
+function span(b: Build, bridge: (typeof crossings)[number]) {
   const { length: L, y, half: w, stations } = bridge;
   const { box, quad, slope, point } = site(b, bridge);
   const anchor = (u: number, h: number, v: number) =>

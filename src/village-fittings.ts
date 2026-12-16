@@ -45,7 +45,7 @@ function stripe(
   for (let i = 1; i <= steps; i++) {
     const corners = [p(i - 1, 1), p(i, 1), p(i, -1), p(i - 1, -1)];
     b.face(
-      corners.map(([x, z]) => [x, villageGrade(x, z) + 0.002, z]),
+      corners.map(([x, z]) => [x, villageGrade(x, z)! + 0.002, z]),
       mat,
       corners,
     );
@@ -70,18 +70,22 @@ function westCourt(b: Build, sign: MeshStandardMaterial) {
     ];
     const p = corners.map(([a, c]) => [x + a * 0.736, v + c * 0.736]);
     b.face(
-      p.map(([u, w]) => [u, villageGrade(u, w) + 0.008, w]),
+      p.map(([u, w]) => [u, villageGrade(u, w)! + 0.008, w]),
       sign,
       corners.map(([a, c]) => [(1 - side * a) * 0.5, (1 - side * c) * 0.5]),
       [0, 2, 1, 0, 3, 2],
     );
     const s = z - side * 0.322;
     const y = villageGrade(x, s);
-    b.pole(x, y + 0.9, s, 0.062, 1.92, post);
-    b.box(x, y + 1.7, s, 0.372, 0.54, 0.051, 0xe6e6dc);
+    b.pole(x, y! + 0.9, s, 0.062, 1.92, post);
+    b.box(x, y! + 1.7, s, 0.372, 0.54, 0.051, 0xe6e6dc);
     const u = s + 0.044 * side;
     b.face(
-      corners.map(([a, c]) => [x + side * a * 0.157, y + 1.744 + c * 0.157, u]),
+      corners.map(([a, c]) => [
+        x + side * a * 0.157,
+        y! + 1.744 + c * 0.157,
+        u,
+      ]),
       sign,
       [
         [0, 0],
@@ -90,11 +94,11 @@ function westCourt(b: Build, sign: MeshStandardMaterial) {
         [0, 1],
       ],
     );
-    b.walls.between(y - 0.46, y + 1.5).add([x, s], [x, s], 0.068);
+    b.walls.between(y! - 0.46, y! + 1.5).add([x, s], [x, s], 0.068);
     for (let i = 0; i < 6; i++) {
       const a = i === 5 ? x : -517.423 + i * 3.036;
       const c = z + side * 0.61;
-      b.box(a, villageGrade(a, c) + 0.041, c, 1.86, 0.163, 0.193, 0xafada5);
+      b.box(a, villageGrade(a, c)! + 0.041, c, 1.86, 0.163, 0.193, 0xafada5);
     }
   }
   for (let j = 0; j <= 4; j++) {
@@ -108,8 +112,8 @@ function westCourt(b: Build, sign: MeshStandardMaterial) {
     [-522.84, -295.78],
   ]) {
     const y = villageGrade(x, z);
-    b.pole(x, y + 0.39, z, 0.392, 0.807, 0x747578);
-    b.walls.between(y - 0.54, y + 0.467).add([x, z], [x, z], 0.198, false);
+    b.pole(x, y! + 0.39, z, 0.392, 0.807, 0x747578);
+    b.walls.between(y! - 0.54, y! + 0.467).add([x, z], [x, z], 0.198, false);
   }
 }
 export function villageFittings(b: Build) {

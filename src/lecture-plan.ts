@@ -331,7 +331,7 @@ export const climbs = [
 ];
 
 // prettier-ignore
-export const landings: any[] = [
+export const landings: number[][] = [
 ];
 
 // prettier-ignore

@@ -1,5 +1,4 @@
 import type { Build } from "./build.ts";
-import type { MeshStandardMaterial } from "three";
 import { keepRight } from "./north-gate-fixtures.ts";
 import { DoubleSide, MeshBasicMaterial } from "three";
 import { canvas, PI, textures as t } from "./build.ts";
@@ -120,7 +119,7 @@ function signalFaces(b: Build, location: string, key: string) {
   function sheet(
     w: number,
     h: number,
-    draw: (g: any, w: any, h: any) => void,
+    draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
     offset: () => number,
   ) {
     const map = canvas(w, h, draw);
@@ -155,7 +154,7 @@ function signalFaces(b: Build, location: string, key: string) {
     [1 / w, 1 - (y + 1) / h],
   ];
   function quad(
-    at: (a: number, offset: number) => any,
+    at: (a: number, offset: number) => [number, number],
     y: number,
     offset: number,
     w: number,
@@ -182,7 +181,7 @@ function signalFaces(b: Build, location: string, key: string) {
   return {
     shade,
     driver(
-      at: (a: number, offset: number) => any,
+      at: (a: number, offset: number) => [number, number],
       y: number,
       n: number,
       dir: number,
@@ -197,7 +196,11 @@ function signalFaces(b: Build, location: string, key: string) {
         uv(dir * pixel * 4, n * pixel),
       );
     },
-    walker(at: (a: number, offset: number) => any, y: number, dir: number) {
+    walker(
+      at: (a: number, offset: number) => [number, number],
+      y: number,
+      dir: number,
+    ) {
       quad(
         at,
         y + 0.19,
@@ -268,11 +271,7 @@ function arm(b: Build, pole: number[], end: number[], width = 0.08) {
 }
 function lantern(
   b: Build,
-  f: {
-    shade: MeshStandardMaterial;
-    driver: (at: any, y: any, n: any, dir: any) => void;
-    walker: (at: any, y: any, dir: any) => void;
-  },
+  f: ReturnType<typeof signalFaces>,
   c: number,
   x: number,
   z: number,
@@ -428,14 +427,14 @@ function lights(b: Build, poles: number[][]) {
     [northeast, -2.64, 0.017, 7.74],
     [west, 0.079, 3.088, 8.179],
     [east, 0.021, -3.299, 8.191],
-  ]) {
-    const [x, z] = foot as any,
+  ] as [number[], number, number, number][]) {
+    const [x, z] = foot,
       u = x + dx,
       v = z + dz;
     arm(b, [x, h, z], [u, h, v], 0.07);
-    const a = -Math.atan2(dz as any, dx as any);
-    b.box(u, (h as number) - 0.026, v, 0.527, 0.109, 0.285, 0x81837c, a);
-    b.box(u, (h as number) - 0.093, v, 0.419, 0.036, 0.223, 0xe8e2cb, a);
+    const a = -Math.atan2(dz, dx);
+    b.box(u, h - 0.026, v, 0.527, 0.109, 0.285, 0x81837c, a);
+    b.box(u, h - 0.093, v, 0.419, 0.036, 0.223, 0xe8e2cb, a);
   }
   // Concrete utility poles carry the overhead along the campus walk.
   // Keep the lowest bundle above both separate mast arms.

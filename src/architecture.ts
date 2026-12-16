@@ -210,7 +210,10 @@ export function architecture(b: Build, data: Campus) {
   lakeVillage(b, data);
   collegeHalls(b, data);
   campusServices(b);
-  planWalls(b.walls, townSquareWalls as any);
+  planWalls(
+    b.walls,
+    townSquareWalls as [number, number, number, number, number[][]][],
+  );
   planWalls(b.walls, galleryWalls, gallery.point);
   data.trees.push(...uptownTrees);
   cigiWalls(b.walls, data);

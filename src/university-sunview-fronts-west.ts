@@ -126,7 +126,7 @@ export function house(
     [d, e, 1],
     [e, h, 3],
     [h, a, 4],
-  ]) {
+  ] as [number[], number[], number][]) {
     if (p !== a) {
       const w = side(g, p, q, ledge, "red");
       if (w.length > 4.8) w.panel(1.32, 2.64, 5.45, 6.61, "sash", 0.031);
@@ -240,7 +240,7 @@ export function vip(g: FrontageMesh, detail: FrontageMesh, path: GroundSheet) {
     [m, n, 2],
     [n, p, 3],
     [p, a, 8],
-  ]) {
+  ] as [number[], number[], number][]) {
     const f = side(g, u, v, base, "plinth");
     if ((count as number) < 3)
       skin(f, 0, f.length, base, roof, count === 2 ? "red" : "pale");

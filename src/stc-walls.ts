@@ -1,4 +1,3 @@
-import type { Point } from "./types.ts";
 import { clubGaps, northClubs, southClubs } from "./stc-clubs.ts";
 import { scienceFloors, biologyFloors } from "./science-levels.ts";
 import { nhBridge } from "./stc-floors.ts";
@@ -7,17 +6,30 @@ const [b, g, m, t, fourth, fifth] = scienceFloors;
 const [, b2] = biologyFloors;
 const roof = fifth + 4.721,
   { PI } = Math;
-export const stcDoors: any[] = [],
+export interface StcDoor {
+  name: string;
+  x: number;
+  z: number;
+  angle: number;
+  width: number;
+  y: number;
+  internal: boolean;
+  building: string;
+  kind: string;
+  single: boolean;
+  clear: number;
+}
+export const stcDoors: StcDoor[] = [],
   partitions: {
-    a: any;
-    q: any;
-    y: any;
-    top: any;
+    a: number[];
+    q: number[];
+    y: number;
+    top: number;
     openings: {
-      l: any;
-      r: any;
-      width: any;
-      name: any;
+      l: number[];
+      r: number[];
+      width: number;
+      name: string;
       kind: string;
       station: number;
     }[];
@@ -33,73 +45,75 @@ export const stcDoors: any[] = [],
 // These are the same wall intervals removed from the Blender model.
 // Scalar stations are measured along world X or Z. On the diagonal
 // walls, the supplied point is projected onto the centre line.
+// A break in a wall: its name, its place along the wall, its width, then
+// the kind, the side it opens to and more about the door.
+export type Gap = [
+  name: string,
+  at: number | number[],
+  width: number,
+  kind?: string,
+  sign?: number,
+  details?: object,
+];
+
 function wall(
-  a: [number | boolean, number | boolean] | number[] | Point,
+  a: number[],
   q: number[],
   y: number,
   top: number,
-  gaps: any = [],
+  gaps: Gap[] = [],
   face = "ivory",
 ) {
   const [x, z] = a,
-    dx = q[0] - (x as number),
-    dz = q[1] - (z as number);
+    dx = q[0] - x,
+    dz = q[1] - z;
   const length = Math.hypot(dx, dz);
   const openings = gaps
-    .map(
-      ([name, p, width, kind = "passage", sign = 1, details = {}]: [
-        string,
-        number[],
-        number,
-        string?,
-        number?,
-        any?,
-      ]) => {
-        const k =
-          typeof p === "number"
-            ? dx
-              ? (p - (x as number)) / dx
-              : (p - (z as number)) / dz
-            : ((p[0] - (x as number)) * dx + (p[1] - (z as number)) * dz) /
-              (length * length);
-        const station = k * length;
-        const angle = Math.atan2(-dz, dx) + (sign < 0 ? PI : 0);
-        if (kind !== "gap") {
-          const single = width < 1.48;
-          stcDoors.push({
-            name,
-            x: (x as number) + dx * k,
-            z: (z as number) + dz * k,
-            angle,
-            width,
-            y,
-            internal: true,
-            building: "STC",
-            kind,
-            single,
-            clear: width - (single ? 0.108 : 0.149),
-            ...details,
-          });
-        }
-        const l = (station - width * 0.5) / length,
-          r = (station + width * 0.5) / length;
-        return {
-          l: [(x as number) + dx * l, (z as number) + dz * l],
-          r: [(x as number) + dx * r, (z as number) + dz * r],
-          width,
+    .map(([name, p, width, kind = "passage", sign = 1, details = {}]) => {
+      const k =
+        typeof p === "number"
+          ? dx
+            ? (p - x) / dx
+            : (p - z) / dz
+          : ((p[0] - x) * dx + (p[1] - z) * dz) / (length * length);
+      const station = k * length;
+      const angle = Math.atan2(-dz, dx) + (sign < 0 ? PI : 0);
+      if (kind !== "gap") {
+        const single = width < 1.48;
+        stcDoors.push({
           name,
+          x: x + dx * k,
+          z: z + dz * k,
+          angle,
+          width,
+          y,
+          internal: true,
+          building: "STC",
           kind,
-          station,
-        };
-      },
-    )
-    .sort((a: any, b: any) => a.station - b.station);
+          single,
+          clear: width - (single ? 0.108 : 0.149),
+          ...details,
+        });
+      }
+      const l = (station - width * 0.5) / length,
+        r = (station + width * 0.5) / length;
+      return {
+        l: [x + dx * l, z + dz * l],
+        r: [x + dx * r, z + dz * r],
+        width,
+        name,
+        kind,
+        station,
+      };
+    })
+    .sort((a, b) => a.station - b.station);
   partitions.push({ a, q, y, top, openings, face });
 }
-const horizontal = (z: number, l: number, r: number, ...params: any[]) =>
-  wall([l, z], [r, z], ...(params as [any, any]));
-const vertical = (x: number, n: number, s: number, ...params: any[]) =>
-  wall([x, n], [x, s], ...(params as [any, any]));
+type Span = [y: number, top: number, gaps?: Gap[], face?: string];
+const horizontal = (z: number, l: number, r: number, ...rest: Span) =>
+  wall([l, z], [r, z], ...rest);
+const vertical = (x: number, n: number, s: number, ...rest: Span) =>
+  wall([x, n], [x, s], ...rest);
 function run(y: number, top: number, points: number[][], face?: string) {
   for (let i = 1; i < points.length; i++)
     wall(points[i - 1], points[i], y, top, [], face);
@@ -107,10 +121,10 @@ function run(y: number, top: number, points: number[][], face?: string) {
 const outside = { internal: false, assist: true };
 const pair = (
   id: string,
-  p: [number, number] | number | Point,
+  p: number[] | number,
   sign = 1,
-  more: any = {},
-) => [id, p, 2.045, "lecture", sign, more];
+  more: object = {},
+): Gap => [id, p, 2.045, "lecture", sign, more];
 // 1801 follows the old B2 south wall. The two independent banks on
 // each side of the vestibule have a structural mullion between them.
 for (const [x, outer] of [
@@ -281,14 +295,14 @@ for (const [s, letter] of [
 }
 vertical(1.302, 54.813, 66.077, g, t, [], "board");
 vertical(19.981, 49.328, 71.562, g, g + 2.967, [], "concrete");
-vertical(27.214, 53.867, 67.023, m, t, [pair("1012 rear", 60.445, -1)], "oak");
+vertical(27.214, 53.867, 67.023, m, t, [pair("1012 rear", 60.445, -1)!], "oak");
 horizontal(
   53.867,
   27.214,
   29.543,
   m,
   t,
-  [pair("1012 upper N", 28.384, 1)],
+  [pair("1012 upper N", 28.384, 1)!],
   "oak",
 );
 horizontal(
@@ -297,7 +311,7 @@ horizontal(
   29.543,
   m,
   t,
-  [pair("1012 upper S", 28.384, -1)],
+  [pair("1012 upper S", 28.384, -1)!],
   "oak",
 );
 vertical(
@@ -307,9 +321,9 @@ vertical(
   m,
   t,
   [
-    pair("2012 N", 57.771, -1),
-    pair("2012", 60.445, -1),
-    pair("2012 S", 63.119, -1),
+    pair("2012 N", 57.771, -1)!,
+    pair("2012", 60.445, -1)!,
+    pair("2012 S", 63.119, -1)!,
   ],
   "walnut",
 );
@@ -363,9 +377,9 @@ horizontal(81.984, 23.493, 26.734, g, m);
 // Five rooms below the concourse. Three follow the diagonal site boundary.
 // The two end rooms are clipped against retaining walls at the corners.
 const lowerLine = (
-  a: number[] | Point,
-  q: number[] | Point,
-  ...more: string[]
+  a: number[],
+  q: number[],
+  ...more: [gaps?: Gap[], face?: string]
 ) => wall(a, q, b, g, ...more);
 for (const room of lowerHalls) {
   const {
@@ -380,7 +394,7 @@ for (const room of lowerHalls) {
       z + 7.77,
       b,
       g,
-      [pair(name, z - 6.705, 1)],
+      [pair(name, z - 6.705, 1)!],
       "board",
     );
     horizontal(z - 7.77, 28.163, 44.551, b, g, [], "acoustic");
@@ -405,12 +419,12 @@ for (const room of lowerHalls) {
     lowerLine(
       right,
       left,
-      [pair(name, p(0, 5.876 * (name === "0040" ? 1 : -1)), -1)] as any,
+      [pair(name, p(0, 5.876 * (name === "0040" ? 1 : -1)), -1)],
       "board",
     );
     if (end) {
-      lowerLine(right, [25.786, 77.181], [] as any, "acoustic");
-      lowerLine([25.786, 77.181], p(16.281, -7.77), [] as any, "acoustic");
+      lowerLine(right, [25.786, 77.181], [], "acoustic");
+      lowerLine([25.786, 77.181], p(16.281, -7.77), [], "acoustic");
       run(
         b,
         g,
@@ -421,15 +435,15 @@ for (const room of lowerHalls) {
         ],
         "ivory",
       );
-    } else lowerLine(right, p(16.281, -7.77), [] as any, "acoustic");
+    } else lowerLine(right, p(16.281, -7.77), [], "acoustic");
     if (first) {
-      lowerLine(left, [-11.45, 47.077], [] as any, "ivory");
-      lowerLine([-11.45, 47.077], [-17.833, 56.613], [] as any, "acoustic");
+      lowerLine(left, [-11.45, 47.077], [], "ivory");
+      lowerLine([-11.45, 47.077], [-17.833, 56.613], [], "acoustic");
       vertical(-17.833, 56.613, 60.428, b, g, [], "acoustic");
-      lowerLine([-17.833, 60.428], p(16.281, -7.77), [] as any, "oak");
+      lowerLine([-17.833, 60.428], p(16.281, -7.77), [], "oak");
     } else {
-      lowerLine(left, p(16.281, 7.77), [] as any, "acoustic");
-      lowerLine(p(16.281, -7.77), p(16.281, 7.77), [] as any, "oak");
+      lowerLine(left, p(16.281, 7.77), [], "acoustic");
+      lowerLine(p(16.281, -7.77), p(16.281, 7.77), [], "oak");
     }
   }
 }

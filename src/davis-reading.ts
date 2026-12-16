@@ -1,3 +1,4 @@
+import type { Action } from "./types.ts";
 import * as T from "three";
 import { Build, canvas, PI, textures as t } from "./build.ts";
 import { libraryChair } from "./davis-study-areas.ts";
@@ -162,7 +163,7 @@ export function swivel(striped = false) {
 
 // The south edge of 1533 has a mix of single- and double-sided tables.
 // Separate clearances at the column lines leave the view between them.
-function laneTables(b: Build, actions: any) {
+function laneTables(b: Build, actions: Action[]) {
   const chairBuild = b.raised(0.046);
   for (const [x, sides] of [
     [196.142, 1],
@@ -214,7 +215,7 @@ function laneTables(b: Build, actions: any) {
 
 // Individual study area 1509, between the seven bicycle-court lights
 // and rooms A–E. The island has stations at both ends.
-function quiet(b: Build, actions: any) {
+function quiet(b: Build, actions: Action[]) {
   const seat = swivel();
   const green = 0x609f98,
     white = 0xe3ded4,
@@ -320,18 +321,24 @@ function quiet(b: Build, actions: any) {
   for (const z of [-98.745, -97.147])
     b.box(240.756, 3.448, z, 0.011, 0.862, 0.011, 0x77797a);
 }
-export function readingWindows(hall: Build, actions: any) {
+export function readingWindows(hall: Build, actions: Action[]) {
   for (const [label, fit, x, z, r] of [
     ["1509", quiet, 244.76, -98.416, 46],
     ["1533", laneTables, 221.409, -37.797, 69],
-  ]) {
+  ] as [
+    string,
+    (b: Build, actions: Action[]) => void,
+    number,
+    number,
+    number,
+  ][]) {
     const b = new Build(Infinity);
     b.walls = hall.walls;
-    (fit as any)(b, actions);
+    fit(b, actions);
     const g = b.finish();
     g.name = "DC · " + label;
     g.userData.range = r;
-    g.userData.center = g.position.clone().set(x as any, 1, z as any);
+    g.userData.center = g.position.clone().set(x as number, 1, z as number);
     hall.group.add(g);
   }
 }

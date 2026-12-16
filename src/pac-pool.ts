@@ -1,4 +1,5 @@
-import type { SceneMesh } from "./types.ts";
+import type { Group } from "three";
+import type { waterSurface } from "./water-surface.ts";
 import * as T from "three";
 import { canvas, textures } from "./build.ts";
 import { pacFrame } from "./pac.ts";
@@ -53,7 +54,7 @@ export const poolDetail = {
   z,
   radius: 47,
   minY: -3.4,
-  install(scene: SceneMesh) {
+  install(scene: Group) {
     scene.name = "PAC · Pool and studios";
     scene.position.set(x, 0, z);
     scene.rotation.y = pacFrame.angle;
@@ -68,7 +69,9 @@ export const poolDetail = {
       m.color.setRGB(1.163, 0.989, 0.792);
       switch (m.name) {
         case "PAC · lane water":
-          o.material = poolWater() as any;
+          o.material = poolWater() as unknown as ReturnType<
+            typeof waterSurface
+          >;
           break;
         case "PAC · float line":
           laneFloats(m);

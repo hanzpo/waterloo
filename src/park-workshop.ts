@@ -1,3 +1,4 @@
+import type { WallLayer } from "./plan-walk.ts";
 import type { Build } from "./build.ts";
 import { axes } from "./plan.ts";
 import { planWalls } from "./plan-walk.ts";
@@ -133,9 +134,9 @@ export function potteryWorkshop(b: Build) {
     [1.412, 3.074, 0.589, 0, [[4.274,3.688, 6.47,3.688]]],
     [1.382, 2.972, 0.294, 0, wheels.map(v => [-1.197,v, -0.568,v])],
     [1.405, 2.776, 0.204, 0, stools.map(x=>[x,4.71, x,4.71])],
-    ...(tables.map(([u,v,h]) => [h-0.87,h+1.09,0.13,0,[
+    ...tables.map(([u,v,h]): WallLayer => [h-0.87,h+1.09,0.13,0,[
       [u-0.99,v-0.71, u+0.99,v-0.71, u+0.99,v+0.71, u-0.99,v+0.71, u-0.99,v-0.71],
-    ]]) as any),
+    ]]),
   ],point);
   const [x, z] = point(5.372, 2.648);
   b.actions.push({

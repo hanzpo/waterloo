@@ -17,7 +17,7 @@ interface Frame {
   deck: number;
   point: (s: number, r?: number) => [number, number];
   location: (u: number, v: number) => [number, number];
-  direction?: any;
+  direction?: number;
 }
 
 function frame(
@@ -95,7 +95,7 @@ export interface Conestoga {
   centre: number;
   point: (s: number, r?: number) => [number, number];
   location: (u: number, v: number) => [number, number];
-  direction?: any;
+  direction?: number;
 }
 
 export const conestoga: Conestoga = {
@@ -144,7 +144,7 @@ function path(first: Vector3, initial = 0) {
     {
       rise,
       origin = points.at(-1),
-    }: { rise?: (t: any) => number; origin?: Vector3 } = {},
+    }: { rise?: (t: number) => number; origin?: Vector3 } = {},
   ) {
     const curve = new CubicBezierCurve3(
       origin,
@@ -254,7 +254,7 @@ function spur(
     research: stop,
     northfield: north,
     northfieldTurn: turn,
-    king: run.distance,
+    king: run.distance!,
   };
 }
 
@@ -300,6 +300,8 @@ function king(run: ReturnType<typeof path>, south: boolean) {
   return kingTurn;
 }
 
+export type NorthLine = ReturnType<typeof northLine>;
+
 export function northLine(base: ReturnType<typeof railLine>, south: boolean) {
   const run = path(base.sample(0));
   const segment = spur(run, base, south);
@@ -334,7 +336,7 @@ export function northLine(base: ReturnType<typeof railLine>, south: boolean) {
       kingTurn,
       conestoga: centre,
       start,
-      sample(d: number, out: Vector3) {
+      sample(d: number, out?: Vector3) {
         if (d >= 0) return base.sample(d, out);
         return d < split ? approach(d, out) : sample(d, out);
       },

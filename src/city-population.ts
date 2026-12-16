@@ -37,7 +37,7 @@ export function cityScooters() {
 // Append these groups after the original fleet. Separate by neighbourhood
 // so the existing instancing and distance culling can skip distant regions.
 export function cityParking(colors: number[]) {
-  const groups = new Map<string, { type: number; poses: any }>();
+  const groups = new Map<string, { type: number; poses: number[][] }>();
   let n = 0;
   for (const [x, z, angle] of placements(2)) {
     const type = n % 2;
@@ -47,7 +47,7 @@ export function cityParking(colors: number[]) {
     groups.get(key)!.poses.push([x, z, angle, 1, color]);
     n++;
   }
-  const dealers = [0, 1].map((type) => ({ type, poses: [] as any[] }));
+  const dealers = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
   for (const [x, z, angle] of kingNorthParking) {
     const color = colors[(n * 5 + Math.round(Math.abs(x))) % colors.length];
     dealers[n++ % 2].poses.push([x, z, angle, 1, color]);
@@ -75,7 +75,13 @@ export function cityParking(colors: number[]) {
 
 const decoded = new Map<
   string,
-  { ox: number; oz: number; routes: number[][]; stops: any; bays: any }
+  {
+    ox: number;
+    oz: number;
+    routes: number[][];
+    stops: number[];
+    bays: number[];
+  }
 >();
 function* around(x: number, z: number, radius: number) {
   for (
@@ -113,16 +119,16 @@ function* around(x: number, z: number, radius: number) {
         }
         decoded.set(key, { ox, oz, routes, stops, bays });
       }
-      yield decoded.get(key);
+      yield decoded.get(key)!;
     }
   }
 }
 
 export function cityWalks({ x, z }: { x: number; z: number }) {
-  const choices: { route: any; distance: number }[] = [];
+  const choices: { route: number[]; distance: number }[] = [];
   // The owner is the first endpoint, at most 24 m from the midpoint.
   // The entire shuttle stays inside the crowd's 92 m release radius.
-  for (const { routes } of around(x, z, 93) as Iterable<any>)
+  for (const { routes } of around(x, z, 93))
     for (const route of routes) {
       const [a, b, c, d] = route;
       const distance = (x - (a + c) / 2) ** 2 + (z - (b + d) / 2) ** 2;
@@ -135,7 +141,7 @@ export function cityWalks({ x, z }: { x: number; z: number }) {
 // pull-outs. Include the neighbouring owners at tile seams.
 export function reserveCitySpace(
   [x, z]: number[],
-  mark: (x: any, z: any, r: number) => void,
+  mark: (x: number, z: number, r: number) => void,
 ) {
   const half = tileSize / 2;
   const near = (a: number, b: number, r: number) =>
@@ -144,7 +150,7 @@ export function reserveCitySpace(
     x + half,
     z + half,
     half + 55,
-  ) as Iterable<any>) {
+  )) {
     for (const [a, b, c, d] of routes) {
       if (!near(a, b, 55)) continue;
       const steps = Math.ceil(Math.hypot(c - a, d - b) / 2);

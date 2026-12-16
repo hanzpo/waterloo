@@ -1,3 +1,4 @@
+import type { ShopEntry } from "./columbia-hub-rooms.ts";
 import { axes } from "./plan.ts";
 
 // Walk-ups and bungalows on the north side of Columbia, west to east.
@@ -21,8 +22,8 @@ const lobbies=[
 export const crossingLabel = (no: number) =>
   no === 110 ? "Columbia Crossing" : no + " Columbia Street West";
 export const crossingEntries = lobbies.map(
-  ([no, u, v, width, , , , y, r, length]) => {
-    const frame = (crossingPlots as any)[no];
+  ([no, u, v, width, , , , y, r, length]): ShopEntry => {
+    const frame = crossingPlots[no as keyof typeof crossingPlots];
     return [
       crossingLabel(no),
       ...frame.point(u, v),
@@ -34,10 +35,25 @@ export const crossingEntries = lobbies.map(
     ];
   },
 );
-export function crossingInterior(x: number, z: number, level: boolean) {
+export function crossingInterior(
+  x: number,
+  z: number,
+  level: true,
+): number | undefined;
+export function crossingInterior(
+  x: number,
+  z: number,
+  level?: false,
+): string | undefined;
+export function crossingInterior(
+  x: number,
+  z: number,
+  level?: boolean,
+): number | string | undefined;
+export function crossingInterior(x: number, z: number, level?: boolean) {
   if (x < 890 || x > 986 || z < -468 || z > -460) return;
   for (const [no, , front, , l, r, back, floor] of lobbies) {
-    const [u, v] = (crossingPlots as any)[no].local(x, z);
+    const [u, v] = crossingPlots[no as keyof typeof crossingPlots].local(x, z);
     if (l <= u && u <= r && back <= v && v <= front)
       return level ? floor : crossingLabel(no);
   }

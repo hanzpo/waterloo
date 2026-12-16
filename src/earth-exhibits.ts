@@ -164,7 +164,7 @@ function greatLakes(g: CanvasRenderingContext2D, w: number, h: number) {
   );
 }
 
-function assayPanel(title: string, sub: any, index: number) {
+function assayPanel(title: string, sub: string[], index: number) {
   return (g: CanvasRenderingContext2D, w: number, h: number) => {
     g.fillStyle = "#e2dbbf";
     g.fillRect(0, 0, w, h);

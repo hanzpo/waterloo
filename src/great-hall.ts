@@ -1,3 +1,4 @@
+import type { Material } from "three";
 import type { Build } from "./build.ts";
 import type { World } from "./world.ts";
 import { meetingWells } from "./student-atrium.ts";
@@ -123,7 +124,7 @@ function arcade(b: Build) {
       const [x, z] = point(4.962 * edge, d - 0.335);
       const panel = b.panel(x, y + 3.853, z, 6.096, 1.109, angle + PI, frieze);
       // Recessed panels sit behind the projecting column heads.
-      (panel.material as any).toneMapped = false;
+      (panel.material as Material).toneMapped = false;
       for (const u of [2.269, 4.941, 7.47]) {
         const [X, Z] = point(edge * u, d - 0.37);
         b.box(X, y + 3.866, Z, 0.015, 1.156, 0.035, 0x6b6152, angle);

@@ -1,3 +1,4 @@
+import type { AisleSeat } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { axes, floorWalls } from "./plan.ts";
 
@@ -135,7 +136,7 @@ export interface Leaf {
   y: number;
   name: string;
   swing: number;
-  clear?: any;
+  clear?: number;
 }
 
 const leaf = (
@@ -270,14 +271,7 @@ interface Entry {
 }
 
 export function hallSeats(room: (typeof qHalls)[number]) {
-  const result: {
-    id: string;
-    x: number;
-    z: number;
-    angle: number;
-    y: number;
-    mount: number[];
-  }[] = [];
+  const result: Entry[] = [];
   for (const { dir, inner, i, count, at, top, outer } of arcBanks(room)) {
     for (let n = 0; n < count; n++) {
       const x = inner + dir * (n + 0.5) * 0.675,
@@ -303,15 +297,15 @@ export function hallSeats(room: (typeof qHalls)[number]) {
 
 interface Seat {
   id: string;
-  x: any;
-  z: any;
-  y: any;
-  angle: any;
-  approach?: any;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach?: number[];
 }
 
-export function seminarSeats(room: any) {
-  const out: { id: string; x: any; z: any; y: number; angle: any }[] = [],
+export function seminarSeats(room: (typeof qSeminars)[number]) {
+  const out: Seat[] = [],
     count = room.chairsPerBank ?? 3;
   for (const [i, v] of room.rows.entries())
     for (const [bank, [a, b]] of room.banks.entries()) {
@@ -343,7 +337,7 @@ export function seminarSeats(room: any) {
 
 const ends = new Map<
   (typeof qHalls)[number] | (typeof qSeminars)[number],
-  { id: string; x: any; z: any; y: number; angle: any }[]
+  AisleSeat[]
 >();
 export function quantumSeatNear(x: number, z: number, y: number) {
   if (z > -17.152 && z < 8.12 && x > 0 && x < 35 && Math.abs(y - up) < 0.232)
@@ -370,14 +364,15 @@ export function quantumSeatNear(x: number, z: number, y: number) {
   if (!ends.has(room))
     ends.set(
       room,
-      (room === hall ? hallSeats(room) : seminarSeats(room)).filter(
-        (s) => (s as any).approach,
-      ),
+      (room === hall
+        ? hallSeats(hall)
+        : seminarSeats(room as (typeof qSeminars)[number])
+      ).filter((s) => s.approach) as AisleSeat[],
     );
-  let best!: { id: string; x: any; z: any; y: number; angle: any },
+  let best!: AisleSeat,
     d = 0.55 ** 2;
   for (const seat of ends.get(room)!) {
-    const [u, v, h] = (seat as any).approach;
+    const [u, v, h] = seat.approach;
     if (Math.abs(h - y) > 0.165) continue;
     const dist = (x - u) ** 2 + (z - v) ** 2;
     if (dist < d) {

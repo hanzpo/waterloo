@@ -1,3 +1,4 @@
+import type { Pen } from "./north-trim.ts";
 import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 import { interpolate } from "./ring-paving.ts";
@@ -5,7 +6,7 @@ import { interpolate } from "./ring-paving.ts";
 // An incline across both rows changes the paint at the centre seam.
 // The edge-line endpoints deliberately stop short of that seam.
 function row(
-  p: any,
+  p: Pen,
   x: number,
   z: number,
   a: number,
@@ -20,7 +21,7 @@ function row(
   }
 }
 function pair(
-  p: any,
+  p: Pen,
   x: number,
   z: number,
   a: number,
@@ -34,7 +35,7 @@ function pair(
   row(p, x, z + 0.046, a, c + 0.046, n, e, -0.038);
 }
 function lateral(
-  p: any,
+  p: Pen,
   x: number,
   z: number,
   zz: number,
@@ -47,7 +48,7 @@ function lateral(
   }
 }
 function hatch(
-  p: any,
+  p: Pen,
   x: number,
   a: number,
   z: number,
@@ -66,7 +67,7 @@ function hatch(
   }
 }
 function access(
-  p: any,
+  p: Pen,
   points: number[],
   z: number,
   d: number,
@@ -88,7 +89,7 @@ function access(
 
 export function lotN(
   b: Build,
-  p: any,
+  p: Pen,
   west: number[],
   east: number[],
   a: number[],
@@ -119,14 +120,14 @@ export function lotN(
     [100.261, -406.428],
     [104.638, -409.933],
   ];
-  const gut = [mouth2.at(-1), [104.54, -399.528], [104.343, -384.662]];
+  const gut = [mouth2.at(-1)!, [104.54, -399.528], [104.343, -384.662]];
   const left = [51.681, -410.214],
     right = [246.121, -408.979];
   const westTop = [51.763, -424.633],
     eastTop = [246.201, -423.311],
     tip = [245.986, -383.897];
   const tip2 = [193.136, -384.273];
-  slab([left, westTop, eastTop, right, mouth2.at(-1), mouth1.at(-1)]);
+  slab([left, westTop, eastTop, right, mouth2.at(-1)!, mouth1.at(-1)!]);
   slab([left, ...gutter1]);
   slab([...mouth1, ...mouth2.toReversed()]);
   slab([...gut, tip2, a, c, tip, right]);
@@ -198,7 +199,7 @@ export function lotN(
   row(p, 164.965, -389.952, 238.193, -389.515, 28, 5.194, -0.046);
 }
 
-function paintL(p: any) {
+function paintL(p: Pen) {
   access(
     p,
     [104.349, 107.307, 109.737, 112.504],
@@ -236,7 +237,7 @@ function paintL(p: any) {
 }
 export function lotL(
   b: Build,
-  p: any,
+  p: Pen,
   west: number[],
   east: number[],
   a: number[],
@@ -301,9 +302,9 @@ export function lotL(
     [101.304, -307.733, 0.047],
     [89.10438, -308.572302, 0.046],
     [86.654387, -308.566696, 0.046],
-    w.at(-1),
+    w.at(-1)!,
   ];
-  slab([w.at(-1), e.at(-1), ...foot.slice(0, -1)]);
+  slab([w.at(-1)!, e.at(-1)!, ...foot.slice(0, -1)]);
   slab(
     [
       [80.31374, -313.524398],
@@ -320,16 +321,16 @@ export function lotL(
     ...e.slice(-1),
     westernPoint,
     northernPoint,
-    jaw.at(-2),
+    jaw.at(-2)!,
     jaw[5],
     [193.114, -320.039],
   ]);
   slab([
     [101.304, -307.733],
-    e.at(-1),
+    e.at(-1)!,
     [193.114, -320.039],
-    far.at(-2),
-    far.at(-1),
+    far.at(-2)!,
+    far.at(-1)!,
   ]);
   slab([
     ...jaw.slice(0, 6),
@@ -351,27 +352,12 @@ export function lotL(
     1,
   );
   curb(far, 1);
-  curb([far.at(-1), ...foot], 1);
+  curb([far.at(-1)!, ...foot], 1);
   paintL(p);
   walks(p, far);
 }
-function walks(p: any, far: number[][]) {
-  const path = (
-    points: [
-      number[],
-      number[] | undefined,
-      number[],
-      number[],
-      number[],
-      number[],
-      number[]?,
-      number[]?,
-      number[]?,
-      number[]?,
-      number[]?,
-      number[]?,
-    ],
-  ) => p.slab(points, t.path, 0.033);
+function walks(p: Pen, far: number[][]) {
+  const path = (points: number[][]) => p.slab(points, t.path, 0.033);
   path([
     [127.917, -307.574],
     [192.826, -307.166],
@@ -396,7 +382,7 @@ function walks(p: any, far: number[][]) {
   ]);
   path([
     [192.826, -307.166],
-    far.at(-2),
+    far.at(-2)!,
     [196.109, -313.689],
     [195.912, -307.412],
     [195.707, -301.851],

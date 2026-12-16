@@ -1,3 +1,4 @@
+import type { SurveyTarget } from "./survey-surface.ts";
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { courtBase } from "./coutts-grade.ts";
@@ -19,10 +20,10 @@ const xs = [
   ...new Set([...stations, ...xStations.filter((x) => x >= 157 && x <= 396)]),
 ].sort((a, b) => a - b);
 const north = (x: number) => e2Grade(x, 227.54) ?? eastGrade(x, 227.54) ?? 0;
-const south = (x: number) => southGrade(x, 242);
+const south = (x: number) => southGrade(x, 242)!;
 const through = (x: number) =>
   x <= 258
-    ? courtBase(x, 234.5)
+    ? courtBase(x, 234.5)!
     : x >= 345
       ? south(x)
       : x >= 316
@@ -57,10 +58,7 @@ export function dweGrade(x: number, z: number) {
 
 // One cut through all three adjacent surfaces keeps the flat default
 // turf from being visible through any part of the sunken passage.
-export function joinWright(
-  ring: number[][],
-  southCut: (number | number[] | undefined)[],
-) {
+export function joinWright(ring: number[][], southCut: number[][]) {
   return ring.flatMap(([x, z]) => {
     if (x === 258 && z === 227.54)
       return [
@@ -114,11 +112,11 @@ export function dweGround(b: Build, t: Record<string, MeshStandardMaterial>) {
   );
   // The fire stair court and bridge lawn meet the lower grass at
   // the south edge. Carry the same 18 mm recess to the shared row.
-  const verge = {
-    face(points: number[][], ...rest: any[]) {
+  const verge: SurveyTarget = {
+    face(points, ...rest) {
       b.face(
         points.map(([x, y, z]) => [x, z === 242 ? y - 0.018 : y, z]),
-        ...(rest as [any, any]),
+        ...rest,
       );
     },
   };

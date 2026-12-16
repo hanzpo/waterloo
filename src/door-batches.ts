@@ -1,3 +1,5 @@
+import type { Player } from "./motion.ts";
+import type { DoorFrame } from "./door-motion.ts";
 import type { SceneMesh } from "./types.ts";
 import type { World } from "./world.ts";
 import * as T from "three";
@@ -5,17 +7,24 @@ import * as T from "three";
 // A closed door costs one transform per rail and pane when it is built.
 // The same buffers then serve every entrance in the building, including
 // paired doors. Only moving frames rewrite a range of transforms.
-export function collectDoors(world: World, frames: any[]) {
+// All copies of one mesh in the doors of a building.
+interface Batch {
+  list: [T.Matrix4, T.Color][];
+  source: SceneMesh;
+  mesh: T.InstancedMesh;
+}
+
+export function collectDoors(world: World, frames: DoorFrame[]) {
   const groups = new Map<
     string,
-    { root: T.Group; items: Map<any, any>; bounds: T.Box3; level: any }
+    { root: T.Group; items: Map<string, Batch>; bounds: T.Box3; level?: number }
   >();
   const local = new T.Matrix4(),
     item = new T.Matrix4(),
     inverse = new T.Matrix4(),
     color = new T.Color();
   for (const frame of frames) {
-    const { pivot, d } = frame;
+    const { pivot, d } = frame as DoorFrame & { pivot: T.Group };
     const id = (d.building ?? "MC") + (d.storey ? " / " + d.storey : "");
     if (!groups.has(id)) {
       const root = new T.Group();
@@ -40,18 +49,19 @@ export function collectDoors(world: World, frames: any[]) {
         return;
       }
       const key = o.geometry.id + "-" + o.material.id;
-      if (!items.has(key)) items.set(key, { list: [], source: o });
-      const batch = items.get(key);
+      if (!items.has(key))
+        items.set(key, { list: [], source: o } as unknown as Batch);
+      const batch = items.get(key)!;
       const swing = frame.leaves.find(
-        ([group]: any[]) => group === o.parent || group === o.parent!.parent,
+        ([group]) => group === o.parent || group === o.parent!.parent,
       )?.[0];
       if (swing) inverse.copy(swing.matrixWorld).invert();
       for (let i = 0; i < o.count; i++) {
-        (o as any).getMatrixAt(i, local);
+        (o as unknown as T.InstancedMesh).getMatrixAt(i, local);
         item.multiplyMatrices(o.matrixWorld, local);
-        (o as any).getColorAt(i, color);
+        (o as unknown as T.InstancedMesh).getColorAt(i, color);
         if (swing)
-          frame.transforms.push({
+          frame.transforms!.push({
             swing,
             batch,
             at: batch.list.length,
@@ -64,11 +74,9 @@ export function collectDoors(world: World, frames: any[]) {
     // lettering stays fixed even when both leaves are open.
     frame.labels = [];
     for (const label of labels) {
-      const swing = frame.leaves.find(
-        ([leaf]: any[]) => leaf === label.parent,
-      )?.[0];
+      const swing = frame.leaves.find(([leaf]) => leaf === label.parent)?.[0];
       if (swing)
-        frame.labels.push({ label, swing, local: label.matrix.clone() });
+        frame.labels!.push({ label, swing, local: label.matrix.clone() });
       root.attach(label);
     }
   }
@@ -95,32 +103,32 @@ export function collectDoors(world: World, frames: any[]) {
       mesh.computeBoundingSphere();
       mesh.boundingSphere!.radius += 3;
       batch.mesh = mesh;
-      batch.list = null;
-      batch.source = null;
+      batch.list = null!;
+      batch.source = null!;
       root.add(mesh);
     }
   }
-  const touched = new Set<any>();
-  function update(frame: any) {
+  const touched = new Set<T.InstancedMesh>();
+  function update(frame: DoorFrame) {
     for (const [leaf] of frame.leaves) leaf.updateMatrixWorld(true);
-    for (const { label, swing, local } of frame.labels) {
+    for (const { label, swing, local } of frame.labels!) {
       label.matrix.multiplyMatrices(swing.matrixWorld, local);
       label.matrix.decompose(label.position, label.quaternion, label.scale);
       label.matrixWorldNeedsUpdate = true;
     }
-    for (const { swing, batch, at, local } of frame.transforms) {
+    for (const { swing, batch, at, local } of frame.transforms!) {
       const { mesh } = batch;
       mesh.setMatrixAt(at, item.multiplyMatrices(swing.matrixWorld, local));
       touched.add(mesh);
     }
   }
-  function flush(player: T.Vector3) {
+  function flush(player: T.Vector3 | Player) {
     for (const mesh of touched) mesh.instanceMatrix.needsUpdate = true;
     touched.clear();
     for (const { root, bounds, level } of groups.values())
       root.visible =
         (level === undefined || Math.abs(level - player.y) < 2.96) &&
-        bounds.distanceToPoint(player) < 90;
+        bounds.distanceToPoint(player as T.Vector3) < 90;
   }
   return { update, flush };
 }

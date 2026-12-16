@@ -1,3 +1,4 @@
+import type { pasTurns } from "./pas-floor.ts";
 import type { Flight } from "./levels.ts";
 import { flight } from "./levels.ts";
 import { onPlan, rect } from "./plan.ts";
@@ -16,7 +17,7 @@ import {
 } from "./math-three-plan.ts";
 // A–D turn against the four brick returns. E climbs north in three aligned runs,
 // with the open eastern gallery carrying foot traffic back to the next flight.
-export const m3Turns: any[] = [];
+export const m3Turns: (typeof pasTurns)[number][] = [];
 function turn(
   name: string,
   x: number,
@@ -113,8 +114,8 @@ export function m3Level(x: number, z: number, h: number = 0) {
   if (x < 79.74 || x > 126.654 || z < -244.57 || z > -189.9) return;
   if ((h as number) < G + 0.4)
     for (const [pad, f] of approaches) {
-      if (pad && onPlan(x, z, pad as any)) return G;
-      const u = (f! as any).tread(x, z);
+      if (pad && onPlan(x, z, pad as number[][])) return G;
+      const u = (f! as Flight).tread(x, z);
       if (u !== undefined) return u;
     }
   for (const f of grand) {

@@ -64,7 +64,7 @@ function parts(mesh: FrontageMesh, edges: Edge[]) {
     b: number[],
     y: number,
     h: number,
-    skin: string,
+    skin: string | number,
     n = 1,
     rows = 1,
     tint?: number | number[],
@@ -87,7 +87,7 @@ function parts(mesh: FrontageMesh, edges: Edge[]) {
     a: number[],
     b: number[],
     h: number,
-    skin = "base",
+    skin: string | number = "base",
     y = -1.48,
     n = 1,
   ) {
@@ -96,20 +96,20 @@ function parts(mesh: FrontageMesh, edges: Edge[]) {
   }
   function deck(
     l: number,
-    t: any,
+    t: number,
     r: number,
     b: number,
     h: number | number[],
-    skin = "roof",
+    skin: string | number = "roof",
     n = 1,
     m = 1,
   ) {
     const dx = (r - l) / n,
-      dz = (b - (t as any)) / m;
+      dz = (b - t) / m;
     for (let i = 0; i < n; i++)
       for (let j = 0; j < m; j++) {
         const u = l + i * dx,
-          v = (t as any) + j * dz;
+          v = t + j * dz;
         mesh.quad(
           [u, v + dz],
           [u + dx, v + dz],
@@ -128,8 +128,8 @@ function parts(mesh: FrontageMesh, edges: Edge[]) {
     b: number,
     y: number | number[],
     h: number | number[],
-    skin: string,
-    cap = "roof",
+    skin: string | number,
+    cap: string | number = "roof",
     closed = false,
   ) {
     const f = mesh.face([l, t], [r, t]);
@@ -178,6 +178,8 @@ function parts(mesh: FrontageMesh, edges: Edge[]) {
   }
   return { ...mesh, side, stop, run: wall, deck, block, rail };
 }
+
+export type MemorialKit = ReturnType<typeof parts>;
 
 export function memorialComplex(
   key: string,

@@ -9,11 +9,11 @@ function lettering(
   width: number,
   text: string,
   ink: string,
-  alignment = "center",
+  alignment: CanvasTextAlign = "center",
 ) {
   g.font = "bold " + size + "px Arial";
   g.textBaseline = "middle";
-  g.textAlign = alignment as any;
+  g.textAlign = alignment;
   g.fillStyle = ink;
   g.fillText(text, x, y, width);
 }

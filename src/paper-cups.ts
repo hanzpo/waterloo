@@ -1,6 +1,6 @@
+import type { CanvasTexture, Material } from "three";
 import type { Build } from "./build.ts";
 import type { Painter } from "./types.ts";
-import type { CanvasTexture } from "three";
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -128,7 +128,7 @@ export function nestedCups(
 ) {
   const [geometry, material] = cupMaterials(canvas, tim, count)!;
   b.shape(
-    geometry as any,
+    geometry as BufferGeometry,
     x,
     base,
     z,
@@ -139,6 +139,6 @@ export function nestedCups(
     angle,
     0,
     0,
-    material as any,
+    material as Material,
   );
 }

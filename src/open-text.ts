@@ -128,9 +128,12 @@ function entrance(
   f.box(-0.68, w + 0.68, 3.105, 3.39, -depth, 2.31, "beam", "soffit");
 }
 
-function atrium(mesh: FrontageMesh, front: any[]) {
+function atrium(mesh: FrontageMesh, front: number[][]) {
   const p = office.point;
-  const f = mesh.face(p(...(front[4] as [any])), p(...(front[7] as [any])));
+  const f = mesh.face(
+    p(...(front[4] as [number])),
+    p(...(front[7] as [number])),
+  );
   const w = f.length,
     d = -0.86,
     h = low - 1.57;
@@ -144,8 +147,8 @@ function atrium(mesh: FrontageMesh, front: any[]) {
     mesh.collision(l, r);
   }
   for (let i = 0; i < 3; i++) {
-    const l = p(...(front[4 + i] as [any])),
-      r = p(...(front[5 + i] as [any]));
+    const l = p(...(front[4 + i] as [number])),
+      r = p(...(front[5 + i] as [number]));
     mesh.wall(l, r, h, low - 0.1, "narrow");
     mesh.wall(l, r, low - 0.1, low, "beam");
     mesh.quad(
@@ -173,7 +176,7 @@ function arc(
   end: number,
   count: number,
   sag: number,
-  corner: (x: number, b: number) => any,
+  corner: (x: number, b: number) => number[],
 ) {
   const radius = ((end - start) ** 2 / 4 + sag * sag) / (2 * sag);
   return Array.from({ length: count + 1 }, (_, i) => {
@@ -267,8 +270,8 @@ function original(mesh: FrontageMesh) {
     const curve = (i >= 1 && i <= 11) || (i >= 16 && i < ring.length - 1);
     const f = elevation(
       mesh,
-      p(...(a as [any])),
-      p(...(b as [any])),
+      p(...(a as [number])),
+      p(...(b as [number])),
       low,
       i === 14 ? 4 : 3,
       curve ? i : 0,
@@ -349,8 +352,8 @@ function addition(mesh: FrontageMesh) {
     const curve = (i >= 2 && i <= 10) || (i >= 14 && i < ring.length - 1);
     const f = elevation(
       mesh,
-      p(...(a as [any])),
-      p(...(b as [any])),
+      p(...(a as [number])),
+      p(...(b as [number])),
       high,
       5,
       curve ? i : 0,
@@ -364,8 +367,8 @@ function addition(mesh: FrontageMesh) {
   }
   entrance(
     mesh,
-    p(...(east[4] as [any])),
-    p(...(east[5] as [any])),
+    p(...(east[4] as [number])),
+    p(...(east[5] as [number])),
     0.16 + (high - 0.26) / 5,
     0.95,
     "eastDoors",

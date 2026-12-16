@@ -12,12 +12,8 @@ import { columbiaFurniture } from "./columbia-fixtures.ts";
 
 // Disable the superseded linework by way and segment. The park walk to EC1,
 // the north service drive and the Society garage continue beyond this strip.
-export function columbiaWalks(
-  type: string,
-  line: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-  i: number,
-) {
-  const [x, z] = line[0] as any;
+export function columbiaWalks(type: string, line: number[][], i: number) {
+  const [x, z] = line[0];
   if (type === "secondary") return x === 591.25 && i <= 6;
   if (type === "tertiary") return x === 591.25;
   if (type === "residential") return x === 798.29 && i <= 3;
@@ -85,10 +81,9 @@ const le = [
 // the radius of the vehicle lane at a constant offset.
 function roads(b: Build, p: ReturnType<typeof ringPaving>) {
   const { slab, band, curb } = p;
-  const asphalt = (points: (number[] | undefined)[] | number[][]) =>
-    slab(points, t.road, 0.013);
+  const asphalt = (points: number[][]) => slab(points!, t.road, 0.013);
   const pavement = (points: number[][]) => slab(points, t.path, 0.0215);
-  const walk = (points: (number[] | undefined)[], width: number) =>
+  const walk = (points: number[][], width: number) =>
     band(points, offsetLine(points, width), t.path, 0.0215);
 
   // The west approach narrows to the existing rail crossing approach.
@@ -97,18 +92,18 @@ function roads(b: Build, p: ReturnType<typeof ringPaving>) {
   // prettier-ignore
   const south=[[454.28,-444.17],[486.37,-438.32],[504.89,-438.24],[544.31,-437.99],sw[0]];
   band(north, south, t.road, 0.013);
-  asphalt([nw[0], ne.at(-1), se.at(-1), sw[0]]);
+  asphalt([nw[0], ne.at(-1)!, se.at(-1)!, sw[0]]);
   asphalt([...nw, ...ne]);
   asphalt([...sw, ...se]);
 
   // prettier-ignore
-  const upper=[ne.at(-1),[631.82,-457.29],[651.65,-456.69],[674.27,-456.04],
+  const upper=[ne.at(-1)!,[631.82,-457.29],[651.65,-456.69],[674.27,-456.04],
     [708,-455.12],[730.24,-454.58],[758.42,-453.93],[779.23,-453.44],[792.3,-453.11],
     [802.73,-453.01],[828.79,-452.92],[844.08,-452.84],[860.7,-452.66]];
   // prettier-ignore
-  const lower=[se.at(-1),[631.82,-438.22],[651.65,-438.39],[674.27,-438.48],
+  const lower=[se.at(-1)!,[631.82,-438.22],[651.65,-438.39],[674.27,-438.48],
     [709.136,-439.034],[730.24,-438.66],[758.42,-438.42],[779.23,-438.24],
-    lw[0],le.at(-1),[828.79,-437.85],[844.08,-437.73],[860.7,-437.55]];
+    lw[0],le.at(-1)!,[828.79,-437.85],[844.08,-437.73],[860.7,-437.55]];
   // The forecourt changes direction at the dropped entrance.
   const frontage = lower.slice();
   frontage.splice(4, 0, [677.6426, -438.3437], [684.456, -438.493]);
@@ -245,7 +240,7 @@ function roads(b: Build, p: ReturnType<typeof ringPaving>) {
     t.path,
     0.0215,
   );
-  const southEdge = [se.at(-1), ...lower.slice(1, 4), [677.6426, -438.3437]];
+  const southEdge = [se.at(-1)!, ...lower.slice(1, 4), [677.6426, -438.3437]];
   walk(southEdge, -2.49);
   // Connect to the Society 145 forecourt, with a grass buffer beside the
   // coffee shop. The rolled curb follows the back of the bike lane.
@@ -524,10 +519,15 @@ function markings(p: ReturnType<typeof ringPaving>) {
     repeated(a, b, n, 2.42, 0.51);
     const parallel = (r: number) => offsetLine([a, b], r * side);
     for (const k of [-1.29, 1.29])
-      (line as any)(...(parallel(k) as any), 0.082);
+      line(...(parallel(k) as [[number, number], [number, number]]), 0.082);
     const count = Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 0.81);
     for (const k of [1.73, 5.15])
-      (repeated as any)(...(parallel(k) as any), count, 0.414, 0.49);
+      repeated(
+        ...(parallel(k) as [[number, number], [number, number]]),
+        count,
+        0.414,
+        0.49,
+      );
   }
   foot([574.36, -457.53], [575.16, -437.69], 16, 1);
   foot([608.23, -457.76], [607.68, -437.94], 16, -1);
@@ -543,7 +543,7 @@ function markings(p: ReturnType<typeof ringPaving>) {
     [lw, -1],
     [le, -1],
   ]) {
-    const arc = (edge as any).filter(
+    const arc = (edge as number[][]).filter(
       (q: number[]) => q[2] && q[2] < 0.05 && q[1] < -421,
     );
     const warning = offsetLine(arc, (side as number) * 0.646);

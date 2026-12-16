@@ -1,4 +1,4 @@
-import type { Car } from "./types.ts";
+import type { Car, CarModel } from "./types.ts";
 import * as T from "three";
 import { bodyPaint, carFinish } from "./car-model.ts";
 import { mergeParts } from "./set-dressing.ts";
@@ -10,13 +10,13 @@ const solid = /^(paint_body|trim|tire)$/;
 export function showroom(limit: number) {
   const group = new T.Group();
   group.name = "Parked car cabins";
-  const sets = new Map<any, T.InstancedMesh[]>();
+  const sets = new Map<CarModel, T.InstancedMesh[]>();
   const color = new T.Color();
-  function add(model: any) {
+  function add(model: CarModel) {
     if (sets.has(model) || !model.scenes?.[2]) return;
     const meshes: T.InstancedMesh[] = [];
     const part = (
-      geometry: any,
+      geometry: T.BufferGeometry,
       material: T.MeshStandardMaterial,
       painted: boolean,
     ) => {
@@ -53,7 +53,7 @@ export function showroom(limit: number) {
       part(geometry, material, false);
     sets.set(model, meshes);
   }
-  function show(cars: any, stand: (car: Car) => T.Matrix4) {
+  function show(cars: Car[], stand: (car: Car) => T.Matrix4) {
     for (const [model, meshes] of sets) {
       const mine = cars.filter((car: Car) => car.model === model);
       for (const mesh of meshes) {
@@ -70,5 +70,5 @@ export function showroom(limit: number) {
       }
     }
   }
-  return { group, add, show, has: (model: any) => sets.has(model) };
+  return { group, add, show, has: (model: CarModel) => sets.has(model) };
 }

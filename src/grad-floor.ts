@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { axes, onPlan } from "./plan.ts";
 import { flight, stairEdges } from "./levels.ts";
@@ -23,14 +22,7 @@ const interior = (x: number, z: number) =>
 const house = (x: number, z: number) =>
   interior(x, z) || (x > 210 && x < 226 && z > 269 && z < 277);
 const floors = climbs.map((args) =>
-  (flight as any)(
-    ...(args as [
-      number | number[],
-      number | number[],
-      number | number[],
-      number | number[],
-    ] as any),
-  ),
+  flight(...(args as [number[], number[], number, number])),
 );
 const seating = roomSeats(
   "GH",
@@ -49,13 +41,13 @@ export const gradDoors = entries.map(([name, u, v, y, a, width, use]) => ({
   storey: y === one ? 1 : 2,
 }));
 
-export function gradLevel(x: number, z: number, h: number | Matrix4 = 0) {
+export function gradLevel(x: number, z: number, h: number = 0) {
   if (!house(x, z)) return;
   const [u, v] = local(x, z);
-  const tread = stairHeight(floors, landings, u, v, h as number, 1.12);
+  const tread = stairHeight(floors, landings, u, v, h, 1.12);
   if (tread !== undefined) return tread;
   if (!interior(x, z)) return;
-  const top = (h as number) > (one + two) / 2;
+  const top = h > (one + two) / 2;
   for (const [y, shape] of outline)
     if (top === (y === two) && onPlan(u, v, shape)) return y;
 }
@@ -92,6 +84,6 @@ export function gradWalls(walls: Walls) {
   for (const step of floors)
     stairEdges(walls, {
       ...step,
-      at: (u, v) => (point as any)(...step.at(u, v)),
+      at: (u, v) => point(...(step.at(u, v) as [number, number])),
     });
 }

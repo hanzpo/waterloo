@@ -1,8 +1,10 @@
 import { clamp } from "./scalar.ts";
-import type { WallEdge, Walls } from "./motion.ts";
-import type { Car } from "./types.ts";
+import type { Struck, WallEdge, Walls } from "./motion.ts";
+import type { Car, CarBody } from "./types.ts";
 import { maxSteer } from "./car-layout.ts";
 import { damp, groundY } from "./motion.ts";
+import type { Sample } from "./car-contact.ts";
+import type { Matrix4 } from "three";
 import { excess, settle, stance, touch } from "./car-contact.ts";
 import { stepY } from "./stair-steps.ts";
 import { cityExtent } from "./city-extent.ts";
@@ -14,25 +16,42 @@ export const topSpeed = 34;
 export const reverseSpeed = 6;
 export const halfWidth = 0.908;
 
+// Where a car or a place for one is.
+interface Placed {
+  x: number;
+  y?: number;
+  z: number;
+  angle: number;
+  length: number;
+}
+type Touch = ReturnType<typeof touch>;
+
 interface CarPoint {
-  x: any;
-  y: any;
+  x: number;
+  y: number;
   z: number;
   angle?: number;
   dark?: number;
 }
 
-export function carPoint(car: any, across: number, along: number) {
+export function carPoint(
+  car: { x: number; y?: number; z: number; angle: number },
+  across: number,
+  along: number,
+) {
   const s = Math.sin(car.angle),
     c = Math.cos(car.angle);
   return {
     x: car.x + c * across + s * along,
-    y: car.y,
+    y: car.y!,
     z: car.z - s * across + c * along,
   } as CarPoint;
 }
 
-export function parkCollider(walls: Walls, car: any) {
+export function parkCollider(
+  walls: Walls,
+  car: Placed & { y: number; slope?: Matrix4 },
+) {
   const end = car.length * 0.5 - halfWidth;
   // On a slope one end is lower than the middle and the other is higher.
   const n = car.slope?.elements;
@@ -43,18 +62,14 @@ export function parkCollider(walls: Walls, car: any) {
   const a = carPoint(car, 0, -end);
   const b = carPoint(car, 0, end);
   const edge = walls
-    .between((car.y as number) - 0.38 - reach, (car.y as number) + 1.76 + reach)
+    .between(car.y - 0.38 - reach, car.y + 1.76 + reach)
     .add([a.x, a.z], [b.x, b.z], halfWidth);
   edge.vehicle = true;
-  edge.owner = car;
+  edge.owner = car as Car;
   return edge;
 }
 
-export function clearRoad(
-  car: Car | { x: number; z: number; angle: number; length: number },
-  walls: Walls,
-  skip?: any,
-) {
+export function clearRoad(car: Placed, walls: Walls, skip?: WallEdge | null) {
   const end = car.length * 0.5 - halfWidth;
   // Five overlapping discs leave under 8 cm between the test envelope
   // and the straight side of the body. Keep within the 1 m cell padding.
@@ -75,10 +90,7 @@ export function clearRoad(
 }
 
 // How far the body is inside walls, over all its discs.
-function sunk(
-  car: Car | { x: number; z: number; angle: number; length: number },
-  walls: Walls,
-) {
+function sunk(car: Placed, walls: Walls) {
   const end = car.length * 0.5 - halfWidth;
   let sum = 0;
   for (let i = -2; i <= 2; i++) {
@@ -92,17 +104,17 @@ function sunk(
 // came. `trail` has the last places it stood, about a third of a metre apart.
 function backOut(
   car: Car,
-  body: ReturnType<typeof touch>,
+  body: CarBody,
   walls: Walls,
   dt: number,
-  sample: (x: any, z: any, height: any) => any,
+  sample: Sample,
 ) {
   const to = car.trail.at(-1);
-  const dx = (to as any).x - car.x,
-    dz = (to as any).z - car.z,
+  const dx = to!.x - car.x,
+    dz = to!.z - car.z,
     turn = Math.atan2(
-      Math.sin((to as any).angle - car.angle),
-      Math.cos((to as any).angle - car.angle),
+      Math.sin(to!.angle - car.angle),
+      Math.cos(to!.angle - car.angle),
     );
   const share = Math.min(
     1,
@@ -118,19 +130,14 @@ function backOut(
   Object.assign(car, settle(car, body, pose, on, 1.4 * dt, dt, 0));
   if (car.trail.length) return;
   const spot =
-    Math.hypot(car.x - car.jam.x, car.z - car.jam.z) < 0.6 &&
+    Math.hypot(car.x - car.jam!.x, car.z - car.jam!.z) < 0.6 &&
     refuge(car, body, walls, sample);
-  if (spot) car.trail.push(spot as any);
+  if (spot) car.trail.push(spot);
   else car.jam = null;
 }
 
 // The nearest level place that the car fits in.
-function refuge(
-  car: Car,
-  body: ReturnType<typeof touch>,
-  walls: Walls,
-  sample: (x: any, z: any, height: any) => any,
-) {
+function refuge(car: Car, body: CarBody, walls: Walls, sample: Sample) {
   for (let r = 1; r <= 6; r += 0.5)
     for (let i = 0; i < 12; i++)
       for (const turn of [0, 0.4, -0.4]) {
@@ -158,11 +165,11 @@ function refuge(
 // it is wedged.
 function jammed(
   car: Car,
-  body: ReturnType<typeof touch>,
+  body: CarBody,
   throttle: number,
   walls: Walls,
   dt: number,
-  sample: (x: any, z: any, height: any) => any,
+  sample: Sample,
 ) {
   const { jam } = car;
   if (jam && Math.hypot(car.x - jam.x, car.z - jam.z) > jam.reach)
@@ -178,7 +185,7 @@ function jammed(
       car.jam = null;
       return false;
     }
-    car.trail = [spot as any];
+    car.trail = [spot];
   }
   Object.assign(car.jam, { out: true, reach: 1.6 });
   return true;
@@ -187,8 +194,8 @@ function jammed(
 function follow(car: Car) {
   const last = (car.trail ??= []).at(-1);
   const far = last
-    ? Math.hypot(car.x - (last as any).x, car.z - (last as any).z) +
-      Math.abs(car.angle - (last as any).angle)
+    ? Math.hypot(car.x - last.x, car.z - last.z) +
+      Math.abs(car.angle - last.angle)
     : 1;
   if (far < 0.3) return;
   if (far > 3) car.trail.length = 0;
@@ -199,7 +206,7 @@ function follow(car: Car) {
 // Where one disc of the body meets a wall. The body has the height it has at
 // the wall: on stairs the nose can be under a rail that the middle is over.
 function overlap(
-  car: any,
+  car: Placed & { p?: number },
   p: { x: number; y: number; z: number },
   s: WallEdge,
 ) {
@@ -217,21 +224,31 @@ function overlap(
   const depth = halfWidth + s.r - d;
   if (depth <= 0) return null;
   const y =
-    car.y +
+    car.y! +
     (car.p ?? 0) *
       ((x - car.x) * Math.sin(car.angle) + (z - car.z) * Math.cos(car.angle));
-  if (y > s.highY || Math.max(y, car.y) < s.lowY) return null;
+  if (y > s.highY || Math.max(y, car.y!) < s.lowY) return null;
   return { dx, dz, d, depth };
 }
 
-export function accessDistance(person: any, car: Car, walls: Walls) {
+export function accessDistance(
+  person: { x: number; y: number; z: number; angle: number },
+  car: {
+    x: number;
+    y?: number;
+    z: number;
+    angle: number;
+    edge?: Car["edge"];
+  },
+  walls: Walls,
+) {
   const dx = person.x - car.x,
     dz = person.z - car.z;
   if (
     Math.abs(dx) > 2.8 ||
     Math.abs(dz) > 2.8 ||
-    person.y - car.y > 0.75 ||
-    car.y - person.y > 1.3
+    person.y - car.y! > 0.75 ||
+    car.y! - person.y > 1.3
   )
     return Infinity;
   const s = Math.sin(car.angle),
@@ -368,33 +385,12 @@ function powerslide(
 
 // Integrate the rear axle, then recover the body centre. Turning in
 // reverse swings the nose around the rear wheels.
-interface Place2 {
-  blocked: boolean;
-  x: number;
-  z: number;
-  angle: number;
-  length: number;
-  on?: any;
-  roll?: any;
-}
-
-interface Place {
-  on: ReturnType<typeof touch>;
-  roll: number;
-  x: number;
-  z: number;
-  angle: number;
-  length: number;
-  blocked?: any;
-}
-
-interface PoseState {
-  x: number;
-  z: number;
-  angle: number;
-  length: number;
-  y?: any;
-  p?: any;
+// A place that a car tries. Without contacts it does not fit there.
+interface Place extends Placed {
+  p?: number;
+  blocked?: boolean;
+  on?: Touch;
+  roll?: number;
 }
 
 function place(
@@ -404,8 +400,8 @@ function place(
   yaw: number,
   t: number,
   walls: Walls,
-  sample: (x: any, z: any, height: any) => any,
-  body: any,
+  sample: Sample,
+  body: CarBody,
   loose: boolean,
   shift?: { x: number; z: number } | null,
   ease?: { deep: number; high: number },
@@ -420,7 +416,7 @@ function place(
     car.x + t * (u * s + v * c) + h * (Math.sin(angle) - Math.sin(car.angle));
   const z =
     car.z + t * (u * c - v * s) + h * (Math.cos(angle) - Math.cos(car.angle));
-  const pose: PoseState = {
+  const pose: Place = {
     x: x + (shift?.x ?? 0),
     z: z + (shift?.z ?? 0),
     angle,
@@ -443,26 +439,13 @@ function place(
     !Number.isFinite(pose.y) ||
     (ease?.deep ? sunk(pose, walls) > ease.deep : !clearRoad(pose, walls))
   )
-    return { ...pose, blocked: true } as Place2;
+    return { ...pose, blocked: true } as Place;
   return { ...pose, on, roll } as Place;
 }
 
 // The outward push from every wall the body discs overlap, and the
 // point of deepest contact on the body.
-function impact(
-  walls: Walls | { near: () => [WallEdge | null] },
-  pose:
-    | Car
-    | {
-        blocked?: boolean;
-        x: number;
-        z: number;
-        angle: number;
-        length: number;
-        on?: ReturnType<typeof touch>;
-        roll?: number;
-      },
-) {
+function impact(walls: Walls | { near: () => [WallEdge | null] }, pose: Place) {
   const end = pose.length * 0.5 - halfWidth;
   let nx = 0,
     nz = 0,
@@ -493,25 +476,27 @@ function impact(
 
 function spring(
   car: Car,
-  key: string,
-  rate: string,
+  key: "pitch" | "roll",
+  rate: "nod" | "sway",
   target: number,
   dt: number,
 ) {
-  (car as any)[rate] +=
-    (90 * (target - (car as any)[key]) - 10.5 * (car as any)[rate]) * dt;
-  (car as any)[key] = clamp(
-    (car as any)[key] + (car as any)[rate] * dt,
-    -0.07,
-    0.07,
-  );
+  car[rate] += (90 * (target - car[key]) - 10.5 * car[rate]) * dt;
+  car[key] = clamp(car[key] + car[rate] * dt, -0.07, 0.07);
+}
+
+interface Hit {
+  point: { x: number; z: number };
+  nx: number;
+  nz: number;
+  edge?: { lowY?: number; highY?: number; owner?: Struck } | null;
 }
 
 // The car's own record of a knock: where on the body, which way it pushed
 // in, how hard, and whether it was a scrape along the side.
 export function knock(
   car: Car,
-  { point, nx, nz, edge }: any,
+  { point, nx, nz, edge }: Hit,
   speed: number,
   along = 0,
 ) {
@@ -727,15 +712,7 @@ export function drive(
     const loose =
       (car.stall ?? 0) > 1 && (body.grade > 0.5 || body.warp > 0.25);
     let pose = place(car, u, v, yaw, dt, walls, sample, body, loose),
-      stuck: {
-        blocked?: boolean;
-        x: number;
-        z: number;
-        angle: number;
-        length: number;
-        on?: ReturnType<typeof touch>;
-        roll?: number;
-      } | null = null,
+      stuck: Place | null = null,
       moved = 1,
       ease!: { deep: number; high: number };
     if (pose.blocked) {
@@ -781,7 +758,7 @@ export function drive(
               (u * Math.cos(car.angle) - v * Math.sin(car.angle)) >
             0.15 * (u * u + v * v) * dt
         )
-          pose = at as any;
+          pose = at as Place;
       }
       for (let i = 0; i < 5 && (!pose || lo); i++) {
         const mid = (lo + hi) / 2;
@@ -866,7 +843,7 @@ export function drive(
 // yaw about the rear axle. Gripping rear tyres resist a sideways shove, so a
 // glancing nose hit turns the car along the wall instead of stopping it.
 function contact(
-  car: Car,
+  car: Pick<Car, "x" | "z" | "angle" | "wheelbase">,
   skid: number,
   point: Car | { x: number; z: number } | undefined,
 ) {
@@ -892,39 +869,41 @@ function contact(
 // What a wall edge stands for when another car owns it. A parked car takes
 // its share of the hit and slides. One that someone else drives only lends
 // its weight here: their own game moves it.
-const motion = (o: any) => [o.velocity ?? o.v ?? 0, o.slide ?? 0, o.yaw ?? 0];
+interface Moving {
+  velocity?: number;
+  v?: number;
+  slide?: number;
+  yaw?: number;
+}
+const motion = (o: Moving) => [
+  o.velocity ?? o.v ?? 0,
+  o.slide ?? 0,
+  o.yaw ?? 0,
+];
 
-function bounce(
-  car: Car,
-  q: number[],
-  skid: number,
-  hit: {
-    nx: number;
-    nz: number;
-    point: { x: number; z: number } | undefined;
-    depth: number;
-    edge: any;
-  },
-) {
+function bounce(car: Car, q: number[], skid: number, hit: Hit) {
   const { nx, nz, point } = hit;
-  let other = hit.edge?.owner;
+  // Parked cars, driven cars and traffic all answer to these fields.
+  let other = hit.edge?.owner as
+    (Car & { yield?: (closing: number) => unknown }) | undefined;
   const mine = contact(car, skid, point);
   const normal = mine(nx, nz);
   let closing = -normal.speed(q);
   if (other) {
     const speed = contact(
-      { wheelbase: 2.75, ...other },
+      { wheelbase: 2.75, ...(other as Partial<Car>) } as Car,
       1,
       point,
     )(nx, nz).speed(motion(other));
-    if (closing + speed > 0) other = other.yield?.(closing + speed) ?? other;
+    if (closing + speed > 0)
+      other = (other.yield?.(closing + speed) as Car | undefined) ?? other;
   }
   const theirs =
     other &&
     contact({ ...other, wheelbase: other.wheelbase ?? 2.75 }, 1, point);
   const reply = theirs?.(nx, nz);
   const o = other && motion(other);
-  if (reply) closing += reply.speed(o);
+  if (reply) closing += reply.speed(o!);
   if (closing <= 0) return null;
   const tx = -nz,
     tz = nx;
@@ -935,13 +914,13 @@ function bounce(
       (other ? 0 : 0.3 * Math.min(1, slip))) /
     k;
   normal.add(q, j);
-  if (reply) reply.add(o, -j);
+  if (reply) reply.add(o!, -j);
   const tangent = mine(tx, tz),
     drag = theirs?.(tx, tz);
-  const rub = tangent.speed(q) - (drag ? drag.speed(o) : 0);
+  const rub = tangent.speed(q) - (drag ? drag.speed(o!) : 0);
   const f = clamp(-rub / (tangent.k + (drag?.k ?? 0)), -0.3 * j, 0.3 * j);
   tangent.add(q, f);
-  if (drag) drag.add(o, -f);
+  if (drag) drag.add(o!, -f);
   q[2] = clamp(q[2], -4, 4);
   const force = closing * (other ? 0.6 : 1);
   if (other) car.met = performance.now();
@@ -954,7 +933,7 @@ function bounce(
     );
   // Leaning on a parked car does not set it rolling.
   if (other?.shunt && (other.loose || car.pushing || closing > 0.3)) {
-    [other.velocity, other.slide, other.yaw] = o;
+    [other.velocity, other.slide, other.yaw] = o!;
     other.yaw = clamp(other.yaw, -4, 4);
     if (closing > 0.6)
       knock(

@@ -1,3 +1,4 @@
+import type { DoorFrame, DoorLeaf } from "./door-motion.ts";
 import type { World } from "./world.ts";
 import type { Door } from "./types.ts";
 import { isLaurier } from "./laurier.ts";
@@ -54,7 +55,7 @@ import { windLobby } from "./icon-door.ts";
 import { shopEntrance } from "./shop-entrances.ts";
 
 export function installDoors(world: World) {
-  const frames: { pivot: T.Group; leaves: any; d: any; opening: number }[] = [];
+  const frames: (DoorFrame & { pivot: T.Group; opening: number })[] = [];
   const shopGlass = t.atrium.clone();
   shopGlass.opacity = 0.435;
   shopGlass.depthWrite = false;
@@ -238,9 +239,7 @@ export function installDoors(world: World) {
     const posts = new Build(Infinity);
     const count = d.banks ?? 1;
     const width = d.width / count;
-    const leaves: (
-      number | T.Group | { bank: number; width: number; depth: number }
-    )[][] = [];
+    const leaves: DoorLeaf[] = [];
     for (let bank = 0; bank < count; bank++) {
       const centre = width * (bank + 0.5 - count / 2);
       for (const side of [-1, 1]) {

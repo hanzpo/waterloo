@@ -83,7 +83,7 @@ function treadHeights(
     sin: number;
     cos: number;
   },
-  grade: (a: number, b: number) => any,
+  grade: (x: number, z: number) => number | undefined,
 ) {
   const levels: number[][] = [];
   for (let i = 0; i <= across; i++) {
@@ -94,7 +94,7 @@ function treadHeights(
       const v = depth * (j / steps - 0.5);
       h = Math.max(
         h,
-        grade(x + u * cos + v * sin, z - u * sin + v * cos) + 0.013,
+        grade(x + u * cos + v * sin, z - u * sin + v * cos)! + 0.013,
       );
       if (j) row.push(h);
     }
@@ -126,12 +126,12 @@ function turfHeight(loop: number[][], x: number, z: number) {
 export function bauerLevel(
   x: number,
   z: number,
-  grade: (x: any, z: any) => any,
+  grade: (x: number, z: number) => number | undefined,
 ) {
   if (z < 914) {
     if (x < 490 || x > 505 || z < 903) return;
     const rise = turfHeight(mounds[x < 500 ? 0 : 1], x, z);
-    if (rise) return grade(x, z) + rise;
+    if (rise) return grade(x, z)! + rise;
     return;
   }
   for (const set of sets) {

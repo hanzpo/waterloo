@@ -78,42 +78,56 @@ export function shop(
   for (const [l, r, glass, sill, head, depth = 0.089] of openings) {
     pier(end, l as number);
     const y = sill || 0.031;
-    f.panel(l as number, r as number, y as any, head as any, glass, -depth);
+    f.panel(
+      l as number,
+      r as number,
+      y as number | number[],
+      head as number | number[],
+      glass,
+      -depth,
+    );
     split(f, l as number, r as number, head as number, top, skin);
     g.wall(
       f.point(l as number),
       f.point(l as number, -depth),
-      y as any,
-      head as any,
+      y as number | number[],
+      head as number | number[],
       skin,
       0xb1a89f,
     );
     g.wall(
       f.point(r as number, -depth),
       f.point(r as number),
-      y as any,
-      head as any,
+      y as number | number[],
+      head as number | number[],
       skin,
       0xb1a89f,
     );
-    f.deck(l as number, r as number, 0, -depth, head as any, 0x473e35);
+    f.deck(
+      l as number,
+      r as number,
+      0,
+      -depth,
+      head as number | number[],
+      0x473e35,
+    );
     f.deck(
       l as number,
       r as number,
       -depth,
       0,
-      y as any,
+      y as number | number[],
       sill ? "steel" : "walk",
     );
     if (sill) {
-      f.panel(l as number, r as number, -0.07, y as any, skin);
+      f.panel(l as number, r as number, -0.07, y as number | number[], skin);
       f.stop(l as number, r as number);
     } else {
       f.stop(l as number, r as number, -depth);
       g.collision(f.point(l as number), f.point(l as number, -depth));
       g.collision(f.point(r as number, -depth), f.point(r as number));
     }
-    end = r as any;
+    end = r as number;
   }
   pier(end, f.length);
   return f;

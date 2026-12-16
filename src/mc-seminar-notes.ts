@@ -1,6 +1,7 @@
 // Small original examples for three talks listed against these rooms.
 // They share an opaque atlas. Each panel replaces the board's front,
 // leaving the rails, eraser and marker tray as physical geometry.
+import type { Build } from "./build.ts";
 import { MeshStandardMaterial } from "three";
 import { canvas } from "./build.ts";
 
@@ -137,7 +138,7 @@ function paint(g: CanvasRenderingContext2D, w: number, h: number) {
 
 let sheet: MeshStandardMaterial;
 function panel(l: number, r: number, n: number, s: number, chalk: boolean) {
-  return (b: any, x: number, width: number) => {
+  return (b: Build, x: number, width: number) => {
     if (!sheet)
       sheet = new MeshStandardMaterial({
         map: canvas(640, 448, paint),

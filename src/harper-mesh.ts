@@ -33,7 +33,7 @@ const images: Record<string, number[]> = {
 };
 let material: T.MeshStandardMaterial, detail: T.MeshStandardMaterial;
 
-export function harperMesh(group: any, edges: Edge[]) {
+export function harperMesh(group: T.Group, edges: Edge[]) {
   const position: number[] = [],
     uv: number[] = [],
     color: number[] = [],
@@ -46,11 +46,11 @@ export function harperMesh(group: any, edges: Edge[]) {
     vertices: number[][],
     flat: T.Vector2Like[],
     skin: string | number | boolean | number[][] | number[],
-    reverse: any,
+    reverse: number | boolean | number[][],
     holes: T.Vector2Like[][] = [],
   ) {
     const solid = typeof skin === "number";
-    const [x, y, w, h] = images[(solid ? "white" : skin) as any];
+    const [x, y, w, h] = images[solid ? "white" : (skin as string)];
     const start = position.length / 3;
     const rect = new T.Box2().setFromPoints(flat);
     const size = rect.getSize(new T.Vector2());
@@ -79,15 +79,18 @@ export function harperMesh(group: any, edges: Edge[]) {
   const xy = (pts: number[][]) => pts.map(([x, y]) => new T.Vector2(x, y));
 
   function sheet(
-    outline: any,
-    height: any,
+    outline: number[][],
+    height:
+      | number
+      | ((x: number, z: number) => number)
+      | ((_: number, z: number) => number),
     skin: string | number | boolean | number[][],
     up: boolean | number | number[][] = true,
     holes: number[][][] = [],
   ) {
     const pts = outline
       .concat(...holes)
-      .map(([x, z, h]: number[]): [number, number, number] => [
+      .map(([x, z, h]) => [
         x,
         z,
         h ?? (typeof height === "function" ? height(x, z) : height),
@@ -95,25 +98,20 @@ export function harperMesh(group: any, edges: Edge[]) {
     polygon(pts, xy(outline), skin, up, holes.map(xy));
   }
 
-  function edge(
-    a: number[] | string | number | string[],
-    b: number[] | string | number | string[],
-    radius = 0.04,
-    top = 300,
-  ) {
+  function edge(a: number[], b: number[], radius = 0.04, top = 300) {
     edges.push([
-      ...harper.point(...(a as [any])),
-      ...harper.point(...(b as [any])),
+      ...harper.point(...(a as [number, number])),
+      ...harper.point(...(b as [number, number])),
       radius,
       -0.1,
       top,
     ]);
   }
 
-  function face(a: any, b: any) {
-    const w = Math.hypot((b[0] as number) - a[0], (b[1] as number) - a[1]);
-    const c = ((b[0] as number) - a[0]) / w,
-      s = ((b[1] as number) - a[1]) / w;
+  function face(a: number[], b: number[]) {
+    const w = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const c = (b[0] - a[0]) / w,
+      s = (b[1] - a[1]) / w;
     const point = (u: number, d: number): [number, number] => [
       a[0] + c * u - s * d,
       a[1] + s * u + c * d,
@@ -129,17 +127,17 @@ export function harperMesh(group: any, edges: Edge[]) {
     function panel(
       l: number,
       r: number,
-      y: any,
-      h: any,
+      y: number | number[],
+      h: number | number[],
       skin: string | number | number[],
       d = 0,
     ) {
       cut(
         [
-          [l, y[0] ?? y],
-          [r, y[1] ?? y],
-          [r, h[1] ?? h],
-          [l, h[0] ?? h],
+          [l, (y as number[])[0] ?? y],
+          [r, (y as number[])[1] ?? y],
+          [r, (h as number[])[1] ?? h],
+          [l, (h as number[])[0] ?? h],
         ],
         skin,
         d,
@@ -147,8 +145,8 @@ export function harperMesh(group: any, edges: Edge[]) {
     }
     function bays(
       y: number[] | number,
-      h: any,
-      count: any,
+      h: number[] | number,
+      count: number,
       skins: string[] | string | number | number[],
     ) {
       const at = (v: number[] | number, i: number) =>
@@ -167,8 +165,8 @@ export function harperMesh(group: any, edges: Edge[]) {
   }
 
   function wall(
-    a: number[] | string,
-    b: number[] | string,
+    a: number[],
+    b: number[],
     y: number[] | number,
     h: number[] | number,
     skin: string | number | number[],

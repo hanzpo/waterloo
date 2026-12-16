@@ -59,7 +59,7 @@ const charcoal = 0x373937,
   maple = 0xe1c18a,
   trim = 0x8d8f90;
 const chair = swivelChair();
-function tables(b: Build, room: any, i: number) {
+function tables(b: Build, room: (typeof theatres)[number], i: number) {
   const { frame, base, rise } = room;
   const { box } = site(b, frame);
   const h = base + i * rise;
@@ -137,7 +137,7 @@ function tables(b: Build, room: any, i: number) {
     }
   }
 }
-function steps(b: Build, room: any) {
+function steps(b: Build, room: (typeof theatres)[number]) {
   const main = room === auditorium;
   const { frame, rows, front, pitch, base, rise } = room;
   const { box, quad, floor } = site(b, frame);

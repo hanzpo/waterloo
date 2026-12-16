@@ -3,7 +3,6 @@
 // as the vehicles. Only the rolled noses stand proud of the concrete.
 import type { ringPaving } from "./ring-paving.ts";
 import type { Build } from "./build.ts";
-import type { Point } from "./types.ts";
 import { canvas, textures as t } from "./build.ts";
 import { offsetLine, interpolate } from "./ring-paving.ts";
 import { curbRun } from "./curb-joins.ts";
@@ -16,13 +15,13 @@ import { plazaFixtures } from "./plaza-fixtures.ts";
 // The path tops already run to the surveyed edge. Wrap a raised concrete
 // rim over them with a vertical face on either side. A sloping gutter
 // through the deck would cut into the walkway on every grade change.
-function rim(b: Build, edge: number[][] | Point[], side = -1, closed = false) {
+function rim(b: Build, edge: number[][], side = -1, closed = false) {
   const submit = curbRun(b, side < 0);
-  const path = closed ? [edge.at(-1), ...edge, edge[0], edge[1]] : edge;
-  const backs = offsetLine(path, side * 0.159);
+  const path = closed ? [edge.at(-1)!, ...edge, edge[0], edge[1]] : edge;
+  const backs = offsetLine(path!, side * 0.159);
   const lift = (p: number[], h: number) => [
     p[0],
-    eastGrade(...(p as [number, number])) + h,
+    eastGrade(...(p as [number, number]))! + h,
     p[1],
   ];
   function panel(
@@ -39,9 +38,9 @@ function rim(b: Build, edge: number[][] | Point[], side = -1, closed = false) {
     if (
       length > 0.35 &&
       Math.abs(
-        eastGrade(...(a as [number, number])) +
-          eastGrade(...(c as [number, number])) -
-          2 * eastGrade(...mid),
+        eastGrade(...(a as [number, number]))! +
+          eastGrade(...(c as [number, number]))! -
+          2 * eastGrade(...mid)!,
       ) > 0.009
     ) {
       const back = interpolate(u, v, 0.5),
@@ -64,7 +63,7 @@ function rim(b: Build, edge: number[][] | Point[], side = -1, closed = false) {
       [0.159, length],
       [0, length],
     ];
-    const faces: any[] = [];
+    const faces = [];
     for (let k = 0; k < 3; k++)
       faces.push([[l[k], l[k + 1], r[k + 1], r[k]], uv]);
     submit(faces);

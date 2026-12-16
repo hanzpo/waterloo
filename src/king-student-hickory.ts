@@ -1,3 +1,4 @@
+import type { Frame } from "./plan.ts";
 import type { Point } from "./types.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 const roof = 20.8;
@@ -407,10 +408,10 @@ function plaza(
   g: FrontageMesh,
   detail: FrontageMesh,
   ring: number[][],
-  king: any,
+  king: Frame,
 ) {
   const { point, local } = king;
-  const north = local(...ring[5])[1],
+  const north = local(...(ring[5] as Point))[1],
     corner = point(9.3, 379);
   const fade = (s: number) => (s - north) / (379 - north);
   const f = g.face(ring[5], ring[4]);
@@ -424,7 +425,14 @@ function plaza(
     4,
   );
   paving(g, point(9.2, 363), corner, ring[4], end, 4);
-  paving(g, corner, point(local(...ring[3])[0], 379), ring[3], ring[4], 2);
+  paving(
+    g,
+    corner,
+    point(local(...(ring[3] as Point))[0], 379),
+    ring[3],
+    ring[4],
+    2,
+  );
   for (const [a, b] of [
     [0.65, 8.18],
     [9.7, 15.86],
@@ -461,7 +469,7 @@ export function hickory(
   g: FrontageMesh,
   trim: FrontageMesh,
   ring: number[][],
-  king: any,
+  king: Frame,
 ) {
   const f = westFront(g, ring);
   hickoryFront(g.face(ring[4], ring[3]));

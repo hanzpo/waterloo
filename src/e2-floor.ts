@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { planWalls } from "./plan-walk.ts";
 import { onPlan } from "./plan.ts";
@@ -62,7 +61,7 @@ e2Doors.push({
   internal: true,
   kind: "workshop",
   name: "E3 workshop passage",
-} as any);
+} as (typeof e2Doors)[number]);
 export function e2Walls(walls: Walls) {
   planWalls(walls, layers);
 }
@@ -141,7 +140,7 @@ function wing(x: number, z: number, h: number) {
   if (h > 0.641 && z > 226.58 && z <= 237.944 && between(x, 264.304, 268.267))
     return near(h, two, three);
 }
-function interior(x: number, z: number, h: any) {
+function interior(x: number, z: number, h: number) {
   if (x < 191.35 || x > 316.447 || z < 91.992 || z > 237.944) return;
   if (x < 198.901) {
     if (h > 4 && between(z, 143.89, 146.44))
@@ -184,7 +183,7 @@ function interior(x: number, z: number, h: any) {
     return four;
   return near(h, near(h, one, two), three);
 }
-export function e2Level(x: number, z: number, h: number | Matrix4 = 0) {
+export function e2Level(x: number, z: number, h: number = 0) {
   if (z < 91.992 && between(x, 259.466, 262.53)) return;
   return interior(x, z, h) ?? e2Grade(x, z);
 }

@@ -1,3 +1,4 @@
+import type { Removals } from "./city-overlap.ts";
 import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 
@@ -34,7 +35,7 @@ export function lesterSite([[x, z]]: number[][]) {
 // A second group of properties, including the three raised houses, spans
 // the streamed city tiles. Keep the source keys at their original precision.
 // prettier-ignore
-const overlap: Record<string, { buildings: number[][]; areas?: number[][]; roads?: number[][] }> = {
+const overlap: Record<string, Removals> = {
   "1_0": {
     buildings: [[798.4,36.6],[799.9,65.9],[799.3,117.7]],
     areas: [[765,68],[769.1,59.7]],
@@ -57,7 +58,7 @@ const overlap: Record<string, { buildings: number[][]; areas?: number[][]; roads
 
 export function lesterTile(key: string, data: CityTile) {
   if (!overlap[key]) return data;
-  const tile = trimTile(key, data, overlap[key] as any);
+  const tile = trimTile(key, data, overlap[key]);
   if (key !== "2_-2") return tile;
   // The city footway continues beyond the new sidewalk east of 350.
   return {

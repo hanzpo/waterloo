@@ -1,3 +1,4 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Group } from "three";
 import type { Campus } from "./types.ts";
 import type { World } from "./world.ts";
@@ -48,11 +49,7 @@ export function westName(x: number, z: number) {
   if (u > 117 && v >= 143 && v < 285.2) return "University of Waterloo · Lot A";
   if (u < 74.1 && v < 261.42) return "University of Waterloo · Lot C";
 }
-export function westPath(
-  type: string,
-  path: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-  i: number,
-) {
+export function westPath(type: string, path: number[][], i: number) {
   const x = path[0]![0];
   // Retain Laurel Trail and the two connections through the woodlot.
   if (type === "cycleway" && x === 428.8) return false;
@@ -148,11 +145,11 @@ const brush = [
 ];
 export function driveBrush(
   world: World,
-  model: any,
+  model: GLTF,
   place: (
     world: World,
-    model: any,
-    poses: any,
+    model: GLTF,
+    poses: (number | null)[][],
     length: number,
     axis?: string,
     heightScale?: number,

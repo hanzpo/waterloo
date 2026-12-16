@@ -5,7 +5,7 @@ import { roomFront } from "./interior-jambs.ts";
 
 // The steel tags live on the door below the glass line. One sheet
 // supplies the numbers of this floor without per-room text materials.
-function numberSheet(rooms: number[]) {
+function numberSheet(rooms: (string | null)[]) {
   const across = 8,
     down = Math.ceil(rooms.length / across);
   const map = canvas(128 * across, 48 * down, (g, w, h) => {
@@ -22,7 +22,7 @@ function numberSheet(rooms: number[]) {
       g.fillStyle = "#353637";
       g.fillRect(x + 4, y + 4, 120, 40);
       g.fillStyle = "#f2ecdf";
-      g.fillText(room as any, x + 64, y + 25, 110);
+      g.fillText(String(room), x + 64, y + 25, 110);
     }
   });
   const material = new T.MeshStandardMaterial({
@@ -30,7 +30,11 @@ function numberSheet(rooms: number[]) {
     roughness: 0.45,
     side: T.DoubleSide,
   });
-  return (b: any, room: number, at: (u: number, d: number) => any) => {
+  return (
+    b: Build,
+    room: string,
+    at: (u: number, d: number) => [number, number],
+  ) => {
     const i = rooms.indexOf(room),
       l = (i % across) / across,
       r = l + 1 / across,
@@ -111,40 +115,25 @@ export function corridorTile() {
 // Each run is a measured face of a room block. Markers are the
 // individual hinge locations translated to door centres on that run.
 // Draw only solid spans, with a lintel and its separate head return.
+// Centre, room number, hinge side and kind.
+export type Opening = [
+  at: number,
+  room: string | null,
+  hinge: number,
+  kind?: string,
+];
+// One straight wall. x or z is null for the axis that it runs along.
+export type OfficeFront = [
+  x: number | null,
+  z: number | null,
+  angle: number,
+  from: number,
+  to: number,
+  openings: Opening[],
+];
 export function officeFronts(
   b: Build,
-  spans:
-    | [
-        number | null,
-        number | null,
-        number,
-        number,
-        number,
-        [number, string | null, number, string?][],
-      ][]
-    | (
-        | number
-        | [number, string | null, number, (string | undefined)?][]
-        | (string | number | null)[][]
-        | null
-      )[][]
-    | [number, null, number, number, number, [number, string, number][]][]
-    | [
-        number | null,
-        number | null,
-        number,
-        number,
-        number,
-        [number, string, number][],
-      ][]
-    | [
-        number | null,
-        number | null,
-        number,
-        number,
-        number,
-        [number, string, number, (string | undefined)?][],
-      ][],
+  spans: OfficeFront[],
   level: number,
   top: number,
   style: {
@@ -152,7 +141,7 @@ export function officeFronts(
     paint: number;
     frame: number;
     pair?: number;
-  } = {} as any,
+  } = {} as { single: number; paint: number; frame: number; pair?: number },
 ) {
   const face = b.raised(level);
   const eggshell = plaster();
@@ -162,14 +151,14 @@ export function officeFronts(
   const tag = numberSheet([
     ...new Set(
       spans.flatMap(([, , , , , openings]) =>
-        (openings! as any).map(([, n]: [any, number]) => n).filter(Boolean),
+        openings.map(([, n]) => n).filter(Boolean),
       ),
     ),
   ]);
   for (const [x, z, a, lo, hi, openings] of spans) {
-    const alongX = Math.abs(Math.sin(a as any)) < 0.5;
+    const alongX = Math.abs(Math.sin(a)) < 0.5;
     const p = (u: number) => (alongX ? [u, z] : [x, u]);
-    const direction = alongX ? Math.cos(a as any) : -Math.sin(a as any);
+    const direction = alongX ? Math.cos(a) : -Math.sin(a);
     const span = (
       u: number,
       v: number,
@@ -181,10 +170,7 @@ export function officeFronts(
       if (v <= u) return;
       const edge = (at: number): [number, number] => {
         const [xx, zz] = p(at);
-        return [
-          (xx! as number) + Math.sin(a as any) * off,
-          (zz! as number) + Math.cos(a as any) * off,
-        ];
+        return [xx! + Math.sin(a) * off, zz! + Math.cos(a) * off];
       };
       face.wall(
         edge(direction > 0 ? u : v),
@@ -194,12 +180,12 @@ export function officeFronts(
         c,
       );
     };
-    const strip = (u: any, v: any) => {
+    const strip = (u: number, v: number) => {
       span(u, v, 0.109, top - level, eggshell);
       span(u, v, -0.008, 0.11, rubber, finish + 0.006);
     };
     let current = lo;
-    for (const [u, room, hinge, kind] of openings! as any) {
+    for (const [u, room, hinge, kind] of openings) {
       const double = kind === "pair";
       const width = double
         ? (style.pair ?? 1.912)
@@ -211,9 +197,14 @@ export function officeFronts(
         height = 2.159;
       strip(current, l);
       span(l, r, height, top - level, eggshell);
-      const leaf = (at: number, w: number, hand: number, id?: number) => {
+      const leaf = (
+        at: number,
+        w: number,
+        hand: number,
+        id?: string | null,
+      ) => {
         const [xx, zz] = p(at);
-        const data = roomFront(face, xx, zz, a, {
+        const data = roomFront(face, xx!, zz!, a, {
           width: w,
           hand: hand * direction,
           paint: kind === "utility" ? 0x6b655b : (style.paint ?? 0x3c3d44),
@@ -233,14 +224,7 @@ export function officeFronts(
   }
 }
 
-export const firstOffices: [
-  number | null,
-  number | null,
-  number,
-  number,
-  number,
-  [number, string, number, string?][],
-][] = [
+export const firstOffices: OfficeFront[] = [
   // 1098, from the 1096 return to the north-east landing
   [
     null,

@@ -4,7 +4,7 @@ import { axes } from "./plan.ts";
 // Preserve the GLB vertex grid at the 352 mm drop to the track.
 const { points, faces, origin, scale } = surface;
 const cell = (n: number) => Math.floor(n / 2048);
-let cells: Map<any, any>;
+let cells: Map<number, number[][]>;
 function index() {
   cells = new Map();
   for (let j = 0; j < faces.length; j += 3) {
@@ -38,7 +38,7 @@ function index() {
       for (let k = cell(z + Math.min(0, v, t)); k <= south; k++) {
         const key = i * 64 + k;
         if (!cells.has(key)) cells.set(key, []);
-        cells.get(key).push(triangle);
+        cells.get(key)!.push!(triangle)!;
       }
   }
 }

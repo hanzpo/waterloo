@@ -1,3 +1,4 @@
+import type { Sheet } from "./city.ts";
 import { lift } from "./plan.ts";
 import type { MeshStandardMaterial } from "three";
 import type { Edge } from "./types.ts";
@@ -17,7 +18,15 @@ const concrete = [2.31, 2.43, 2.68],
 const along = (a: number[], b: number[], u: number) =>
   a.map((n, i) => n + (b[i] - n) * u);
 
-function paint(face: (a: any, b: any, c: any, d: any, tint: number[]) => void) {
+function paint(
+  face: (
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    tint: number[],
+  ) => void,
+) {
   for (let i = 1; i < weberSections.length; i++) {
     const p = weberSections[i - 1],
       q = weberSections[i];
@@ -159,10 +168,10 @@ export function weberCycles() {
 }
 
 export function weberBridge(
-  road: any,
-  grass: any,
-  path: any,
-  ballast: any,
+  road: Sheet,
+  grass: Sheet,
+  path: Sheet,
+  ballast: Sheet,
   material: MeshStandardMaterial,
   edges: Edge[],
 ) {

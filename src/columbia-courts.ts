@@ -43,7 +43,7 @@ export const columbiaTrees = [
 ];
 
 export function columbiaShrubs() {
-  const shrubs: any[] = [];
+  const shrubs = [];
   for (const [x, z, x1, z1, n, scale] of [
     ...hubHedges,
     ...albertHedges,
@@ -66,7 +66,7 @@ export function columbiaShrubs() {
         1.381 * i,
         scale * (1 - 0.065 * (i % 3)),
         null,
-        eastGrade(u, v) + 0.017,
+        eastGrade(u, v)! + 0.017,
       ]);
     }
   return shrubs;
@@ -258,7 +258,7 @@ export function columbiaCourts(b: Build, p: ReturnType<typeof ringPaving>) {
     [633.324, -474.021, 5.21, 2.38],
     [642.411, -474.021, 5.21, 2.38],
   ])
-    b.contact(x, z, w, d, eastGrade(x, z) + 0.032);
+    b.contact(x, z, w, d, eastGrade(x, z)! + 0.032);
   const drain = t.painted.clone();
   drain.color.setHex(0x4a4641);
   for (const [x, z] of [

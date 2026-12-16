@@ -1,5 +1,5 @@
+import type { ParkedPose, PoseRow } from "./types.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import type { SceneMesh } from "./types.ts";
 import type { World } from "./world.ts";
 import { cityParking } from "./city-population.ts";
 import { carolineBays, carolineHedges } from "./caroline-street.ts";
@@ -91,11 +91,20 @@ import { Build, PI, rand } from "./build.ts";
 // Fit source meshes from their actual transformed bounds. Retain authored normals and UVs.
 // Vehicle sources have separate primitives for details such as individual
 // wheel rims. Bake those transforms once and submit one draw per material.
-const sources = new WeakMap<SceneMesh, any>();
+interface Surface {
+  material: T.MeshStandardMaterial;
+  geometry: T.BufferGeometry;
+}
+// A loaded model, with its distance and cabin scenes if it has them.
+interface Model {
+  scene: T.Object3D;
+  scenes?: T.Object3D[];
+}
+const sources = new WeakMap<T.Object3D, Surface[]>();
 const horizontal = new T.Matrix4();
-export function mergeParts(root: SceneMesh) {
-  if (sources.has(root)) return sources.get(root);
-  const groups = new Map<T.MeshStandardMaterial, any>();
+export function mergeParts(root: T.Object3D) {
+  if (sources.has(root)) return sources.get(root)!;
+  const groups = new Map<T.MeshStandardMaterial, T.BufferGeometry[]>();
   root.traverse((o) => {
     if (!o.isMesh) return;
     if (!groups.has(o.material)) groups.set(o.material, []);
@@ -110,7 +119,7 @@ export function mergeParts(root: SceneMesh) {
       part.setAttribute(key, new T.BufferAttribute(values, 3));
     }
     part.applyMatrix4(o.matrixWorld);
-    groups.get(o.material).push(part);
+    groups.get(o.material)!.push(part);
   });
   const parts = Array.from(groups, ([material, list]) => ({
     material,
@@ -122,17 +131,16 @@ export function mergeParts(root: SceneMesh) {
 // A clipped parking hedge is only waist high. Reuse whole sprays from
 // the hazel atlas, with a broader silhouette and no interior stem mesh.
 // Sample complete pairs of triangles to retain their UVs and tint.
-function clippedHazel(model: any) {
-  const leaves = mergeParts(model.scene).find(
-    ({ material }: { material: any }) =>
-      material.name?.includes("hazel_leaves"),
+function clippedHazel(model: Model) {
+  const leaves = mergeParts(model.scene).find(({ material }) =>
+    material.name?.includes("hazel_leaves"),
   );
   if (!leaves?.geometry.index) return model;
   const { geometry, material } = leaves;
   const { position } = geometry.attributes;
-  const source = geometry.index;
+  const source = geometry.index!;
   const small = new T.BufferGeometry();
-  const indices: any[] = [];
+  const indices: number[] = [];
   // One spray in seven is enough at this scale.
   for (let i = 0; i + 5 < source.count; i += 7 * 6)
     for (let k = 0; k < 6; k++) indices.push(source.getX(i + k));
@@ -165,8 +173,8 @@ function clippedHazel(model: any) {
 
 export function placeCopies(
   world: World,
-  model: any,
-  poses: any[],
+  model: Model,
+  poses: PoseRow[],
   length: number,
   axis = "z",
   heightScale = 1,
@@ -179,30 +187,29 @@ export function placeCopies(
   const fit = length / Math.max(size.z, size.x);
   const align = (axis === "z") === size.z > size.x ? 0 : PI / 2;
   const batch = new T.Group();
-  const matrices = poses.map(([x, z, angle, scale = 1, , y = 0.033, slope]) =>
-    new T.Matrix4()
-      .makeRotationY(align + (angle as number))
-      .premultiply(slope ?? horizontal)
-      .scale(
-        new T.Vector3().set(
-          fit * (scale as number),
-          fit * (scale as number) * heightScale,
-          fit * (scale as number),
+  const matrices = (poses as ParkedPose[]).map(
+    ([x, z, angle, scale = 1, , y = 0.033, slope]) =>
+      new T.Matrix4()
+        .makeRotationY(align + angle)
+        .premultiply(slope ?? horizontal)
+        .scale(
+          new T.Vector3().set(
+            fit * scale,
+            fit * scale * heightScale,
+            fit * scale,
+          ),
+        )
+        .setPosition(x, y, z)
+        .multiply(
+          new T.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z),
         ),
-      )
-      .setPosition(x, y, z)
-      .multiply(
-        new T.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z),
-      ),
   );
   const parts = mergeParts(root);
-  const car = parts.some((o: SceneMesh) =>
-    /^paint(_body)?$/.test(o.material.name),
-  );
+  const car = parts.some((o) => /^paint(_body)?$/.test(o.material.name));
   // The distance meshes retain the same paint, glazing and tire maps.
   // Their wheel arches and window edges are fitted together offline.
   const far = car && model.scenes?.[1];
-  const lod = new Map<any, any>();
+  const lod = new Map<string, T.BufferGeometry>();
   if (far) {
     far.updateMatrixWorld(true);
     for (const { material, geometry } of mergeParts(far))
@@ -211,7 +218,7 @@ export function placeCopies(
   for (const o of parts) {
     const painted = bodyPaint(o.material.name);
     const mat =
-      car || painted || o.material.transmission
+      car || painted || (o.material as T.MeshPhysicalMaterial).transmission
         ? carFinish(o.material)
         : o.material.clone();
     if (!car && /gap|trim|mirror|lamp|light/.test(mat.name)) {
@@ -222,7 +229,7 @@ export function placeCopies(
     if (lod.has(mat.name)) mesh.userData.parkedLOD = lod.get(mat.name);
     matrices.forEach((m, i) => {
       mesh.setMatrixAt(i, m);
-      if (painted) mesh.setColorAt(i, new T.Color(poses[i][4]));
+      if (painted) mesh.setColorAt(i, new T.Color(poses[i][4] as number));
     });
     mesh.castShadow = mesh.receiveShadow = true;
     batch.add(mesh);
@@ -233,28 +240,21 @@ export function placeCopies(
   batch.userData.range = length > 3 ? 135 : 82;
   world.group.add(batch);
   const bike = batch.children.some((mesh) =>
-    ((mesh as T.Mesh).material as any).name.includes("bicycle"),
+    ((mesh as T.Mesh).material as T.Material).name.includes("bicycle"),
   );
   distanceBatches(world, batch, bike ? "bike" : car ? "car" : "shrub");
   return batch;
 }
-function vehicles(
-  world: World,
-  model: any,
-  poses: (number | T.Matrix4)[][],
-  length: number,
-) {
+function vehicles(world: World, model: GLTF, poses: PoseRow[], length: number) {
   const batch = placeCopies(world, model, poses, length);
-  world.fleet.register(model, poses, length, batch);
+  world.fleet.register(model, poses as ParkedPose[], length, batch);
 }
 export function dress(world: World, models: GLTF[]) {
   courtTransport(world, models, placeCopies, vehicles);
   const colors = [
     0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc, 0x233b53,
   ];
-  const bikes: (
-    number[] | (number | T.Matrix4)[] | (number | T.Vector3 | T.Matrix4)[]
-  )[] = [];
+  const bikes: PoseRow[] = [];
   for (let i = 0; i < 10; i++)
     bikes.push([
       243.2 + i * 1.15,
@@ -399,12 +399,9 @@ export function dress(world: World, models: GLTF[]) {
     ...physicsBikePoses(),
     ...courtBikePoses(),
     ...environmentBikes(),
-  ]) {
+  ] as [number, number, number, number, number, number, T.Vector3][]) {
     const slope = new T.Matrix4().makeRotationFromQuaternion(
-      new T.Quaternion().setFromUnitVectors(
-        new T.Vector3(0, 1, 0),
-        normal as any,
-      ),
+      new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), normal),
     );
     bikes.push([x, z, a, scale, paint, y, slope]);
   }
@@ -442,32 +439,30 @@ export function dress(world: World, models: GLTF[]) {
   bikes.push(...kingBikes());
   bikes.push(...stjCycles());
   bikes.push(...clinicCycles());
-  const racks = new Map<string, any>();
+  const racks = new Map<string, PoseRow[]>();
   for (const pose of bikes) {
     const key =
       Math.round((pose[0] as number) / 85) +
       "," +
       Math.round((pose[1] as number) / 85);
     if (!racks.has(key)) racks.set(key, []);
-    racks.get(key).push(pose);
+    racks.get(key)!.push(pose);
   }
   setBikeModel(models[0], 1.75);
   world.bikes = [];
   for (const rack of racks.values()) {
     const batch = placeCopies(world, models[0], rack, 1.75);
-    rack.forEach(
-      (
-        [x, z, angle, , paint, y = 0.033]: [
-          number,
-          number,
-          number,
-          any,
-          any,
-          number?,
-        ],
-        index: number,
-      ) =>
-        world.bikes.push({ x, z, angle, y, paint, kind: "bike", batch, index }),
+    (rack as ParkedPose[]).forEach(([x, z, angle, , paint, y = 0.033], index) =>
+      world.bikes.push({
+        x,
+        z,
+        angle,
+        y,
+        paint: paint!,
+        kind: "bike",
+        batch,
+        index,
+      }),
     );
   }
 
@@ -536,7 +531,7 @@ export function dress(world: World, models: GLTF[]) {
     1.753,
   );
   // Lot B. The west row faces E6 and the south row backs onto the fence.
-  const lot = [[] as any[], [] as any[]];
+  const lot: PoseRow[][] = [[], []];
   for (const [m, x, z, a, paint] of lotBCars) {
     const { slope, height } = axlePlane(x, z, a);
     lot[m].push([x, z, a, 0.984, paint, height + 0.026, slope]);
@@ -584,7 +579,7 @@ export function dress(world: World, models: GLTF[]) {
     [207.213, 7.239, PI - 0.031, 0xbfc7cb],
   ].map(([x, z, a, paint]) => {
     const { slope, height } = axlePlane(x, z, a, museumLaneGrade);
-    return [x, z, a, 0.986, paint, height + 0.033, slope];
+    return [x, z, a, 0.986, paint, height + 0.033, slope] as ParkedPose;
   });
   vehicles(world, models[2], serviceBays, 4.76);
   northBays().forEach((p, i) =>
@@ -721,7 +716,7 @@ export function dress(world: World, models: GLTF[]) {
       a,
       s,
       null,
-      eastGrade(x, z) - 0.036,
+      eastGrade(x, z)! - 0.036,
     ]),
     1.598,
     "z",
@@ -885,7 +880,7 @@ export function dress(world: World, models: GLTF[]) {
     [-75.7, -68.3, 6, 0.739],
     [109, -191, 8, 0],
   ]) {
-    const beds: any[] = [];
+    const beds = [];
     for (let i = 0; i < n; i++)
       beds.push([
         x + i * Math.cos(angle),

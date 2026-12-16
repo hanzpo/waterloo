@@ -1,3 +1,4 @@
+import type { Strip } from "./environment-three-plan.ts";
 import type { World } from "./world.ts";
 import { commons } from "./environment-three-commons.ts";
 import { teaching } from "./environment-three-teaching.ts";
@@ -74,7 +75,14 @@ function plate(
     else finish.color.setRGB(1.918, 2.087, 2.249);
     finish.roughness = 0.503;
     finish.userData.scale = 2.553;
-    cuts.push(inset as any);
+    cuts.push(
+      inset as [
+        [number, number],
+        [number, number],
+        [number, number],
+        [number, number],
+      ],
+    );
     b.floor(inset, y, finish);
   }
   b.floor(ring, y, slate, cuts);
@@ -124,7 +132,7 @@ function plate(
       );
   }
 }
-function glazing(b: Build, s: any) {
+function glazing(b: Build, s: Strip) {
   const { a, b: q, y, head, n } = s;
   const [x, z] = a,
     [u, v] = q,

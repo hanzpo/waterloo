@@ -1,3 +1,5 @@
+import type { FlatRoom, McRoom } from "./mc-room.ts";
+import type { Walls } from "./motion.ts";
 import type { Group } from "three";
 import type { World } from "./world.ts";
 import { MeshStandardMaterial, Vector2, Vector3 } from "three";
@@ -56,7 +58,7 @@ export function fixedTable(
   }
 }
 
-function seating(b: Build, r: any) {
+function seating(b: Build, r: FlatRoom) {
   const pitch = r.rows[1] - r.rows[0];
   for (const [a, d, n] of r.banks) {
     const center = (a + d) / 2,
@@ -80,7 +82,7 @@ function seating(b: Build, r: any) {
     // These continuous banks are too narrow to walk between. The cross
     // aisles, spaces beside the two columns and teaching strip remain free.
     const start = r.rows[0] - (r.loose ? 0.297 : 0.219),
-      end = r.rows.at(-1) + r.chair + 0.227;
+      end = r.rows.at(-1)! + r.chair + 0.227;
     b.walls.rect(center, (end + start) / 2, w, end - start, false);
     b.contact(
       center,
@@ -90,14 +92,14 @@ function seating(b: Build, r: any) {
       0.017,
     );
   }
-  for (const { u, v } of roomSeats(r)) deskChair(b, u, v, r.loose);
+  for (const { u, v } of roomSeats(r)) deskChair(b, u!, v!, r.loose);
 }
 
 export function deskChair(
   b: Build,
   u: number,
   v: number,
-  loose: boolean,
+  loose: boolean | undefined,
   yaw = 0,
 ) {
   b.shape(
@@ -137,8 +139,8 @@ export function deskChair(
   }
 }
 
-const chalk = new Map<boolean, MeshStandardMaterial>();
-function slate(lesson: any) {
+const chalk = new Map<string | boolean, MeshStandardMaterial>();
+function slate(lesson: string | boolean) {
   if (!chalk.has(lesson)) {
     const map = canvas(768, 180, (g, w, h) => {
       g.fillStyle = "#303436";
@@ -311,7 +313,8 @@ export function board(
   b: Build,
   x: number,
   length: number,
-  live: boolean | string | ((b: any, x: number, width: number) => void) = false,
+  live:
+    boolean | string | ((b: Build, x: number, width: number) => void) = false,
 ) {
   b.box(x, 1.502, 0.051, length, 1.493, 0.089, 0xaba99f);
   if (typeof live === "function") live(b, x, length);
@@ -401,7 +404,7 @@ export function consoleDesk(b: Build, x: number, z: number, camera = true) {
   b.box(x + 0.401, 1.417, z + 0.034, 0.048, 0.048, 0.051, ink);
 }
 
-function teachingEnd(b: Build, r: any) {
+function teachingEnd(b: Build, r: FlatRoom) {
   if (r.number === "1056") {
     board(b, -2.151, 6.073, "calculus");
     board(b, 2.996, 4.211);
@@ -451,7 +454,7 @@ function teachingEnd(b: Build, r: any) {
   }
 }
 
-function ceiling(b: Build, r: any) {
+function ceiling(b: Build, r: FlatRoom) {
   const edge = r.width / 2;
   b.floor(
     [
@@ -513,10 +516,10 @@ function ceiling(b: Build, r: any) {
 
 // The flat rooms have solid floor plates. Keep the hall and the inside
 // face of each door visible from outside even while the desks are culled.
-export function registerClass(world: any, r: any, g: Group) {
+export function registerClass(world: World | Build, r: McRoom, g: Group) {
   const [x, z] = r.frame.point(0, 0);
   const [u, v] = r.frame.point(0, r.depth / 2);
-  const floor = r.y + (world.datum ?? 0);
+  const floor = r.y + ((world as Build).datum ?? 0);
   g.name = "MC " + r.number;
   g.rotation.y = r.frame.angle;
   g.position.set(x, r.y, z);
@@ -549,7 +552,7 @@ export function installClassrooms(world: World) {
     b.walls = floorWalls(
       world.walls.between(r.y - 0.23, r.y + 1.589),
       r.frame,
-    ) as any;
+    ) as Walls;
     seating(b, r);
     teachingEnd(b, r);
     ceiling(b, r);

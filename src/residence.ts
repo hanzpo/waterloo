@@ -8,12 +8,8 @@ import { residenceSigns } from "./residence-signs.ts";
 import { squareCourt } from "./residence-court.ts";
 
 const smoke = 0x34373b;
-const walk = (
-  b: Build,
-  p: number[][] | [number, number][],
-  h = 0.012,
-  m = t.path,
-) => drape(b, p, h, m);
+const walk = (b: Build, p: number[][], h = 0.012, m = t.path) =>
+  drape(b, p, h, m);
 const bed = (
   b: Build,
   x: number,

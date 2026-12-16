@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { loadingWalls } from "./museum-lane-grade.ts";
 import { underpassWalls } from "./earth-underpass.ts";
@@ -212,7 +213,12 @@ function collection(walls: Walls) {
     for (let i = 0; i < plan.length; i++) {
       const [x, z, side] = plan[i];
       if (side !== "gap")
-        layer.add([x, z], plan[(i + 1) % plan.length], 0.059, side !== "guard");
+        layer.add(
+          [x, z],
+          plan[(i + 1) % plan.length] as unknown as Point,
+          0.059,
+          side !== "guard",
+        );
     }
   }
   const room = walls.between(-3.53, -0.616);

@@ -1,3 +1,4 @@
+import type { repeatPanel } from "./repeat-panel.ts";
 // University Plaza signs and counter graphics, drawn in local elevation metres.
 import type { Build } from "./build.ts";
 import {
@@ -534,17 +535,19 @@ function menu(g: CanvasRenderingContext2D, n: number) {
 }
 function cafeGraphics(
   panel: (
-    u: any,
-    y: any,
-    v: any,
-    w: any,
-    h: any,
-    a: any,
-    dw: any,
-    dh: any,
-    draw: any,
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    a: number,
+    dw: number,
+    dh: number,
+    draw:
+      | ((g: CanvasRenderingContext2D) => void)
+      | ((g: CanvasRenderingContext2D, returnWall?: boolean) => void),
     res?: number,
-  ) => any,
+  ) => ReturnType<typeof repeatPanel>,
 ) {
   // Case screens sit on the actual front edges of the cabinets.
   for (const [i, x] of [19.542, 20.921, 22.301, 23.682].entries())

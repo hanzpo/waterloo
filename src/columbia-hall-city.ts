@@ -62,6 +62,6 @@ export function columbiaHallPlanting(spots: number[][], limit: number) {
     [33.81, 4.04, 0.63],
   ]) {
     if (spots.length >= limit) break;
-    spots.push([...hallSite.point(u, v), size, true] as any);
+    spots.push([...hallSite.point(u, v), size, true] as number[]);
   }
 }

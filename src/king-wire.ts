@@ -18,7 +18,7 @@ const hardware = new MeshStandardMaterial({
 });
 
 export function offset(
-  [x, z]: any,
+  [x, z]: number[],
   angle: number,
   r: number,
   along = 0,
@@ -120,9 +120,9 @@ function fittings(mesh: FrontageMesh) {
 // The contact wire is level while the messenger sags between supports.
 function span(
   bar: (
-    a: any,
+    a: number[],
     y: number,
-    b: any,
+    b: number[],
     top: number,
     radius: number,
     tint: number,
@@ -149,9 +149,9 @@ function span(
 
 function arm(
   bar: (
-    a: any,
+    a: number[],
     y: number,
-    b: any,
+    b: number[],
     top: number,
     radius: number,
     tint: number,
@@ -204,9 +204,9 @@ function lights(
 
 interface Options {
   bar: (
-    a: any,
+    a: string | number | number[] | number[][],
     y: number,
-    b: any,
+    b: [number, number],
     top: number,
     radius: number,
     tint: number,
@@ -214,35 +214,42 @@ interface Options {
     tip?: number,
   ) => void;
   mast: (
-    p: any,
+    p: [number, number],
     top: number,
     radius: number,
     tint: number,
     base?: number,
   ) => void;
-  box: (p: any, yaw: any, w: any, d: any, y: any, h: any, color: any) => void;
+  box: (
+    p: [number, number],
+    yaw: number,
+    w: number,
+    d: number,
+    y: number,
+    h: number,
+    color: number,
+  ) => void;
 }
+
+type Crossing = [
+  name: string,
+  origin: number[],
+  yaw: number,
+  corners: number[][],
+  north: number[],
+  south: number[],
+];
 
 function junction(
   mesh: FrontageMesh,
   { bar, mast, box }: Options,
-  faces: {
-    lamp: (
-      crossing: any,
-      column: any,
-      a: any,
-      b: any,
-      y: any,
-      top: any,
-    ) => void;
-    finish: () => void;
-  },
-  crossing: any,
+  faces: ReturnType<typeof signalFaces>,
+  crossing: string,
   origin: number[],
   yaw: number,
   corners: number[][],
-  north: string | number | number[] | number[][],
-  south: string | number | number[] | number[][],
+  north: number[],
+  south: number[],
 ) {
   function head(column: number, p: [number, number], angle: number, y: number) {
     const walk = column >= 2;
@@ -344,7 +351,7 @@ export function wireBuilder(group: Group, edges: Edge[], map: Texture) {
       kit.mast(p, top, radius, zinc, base);
     },
     carry(
-      last: number[][] | [number, number][],
+      last: number[][],
       p: number[],
       yaw: number,
       west: number,
@@ -371,20 +378,8 @@ export function wireBuilder(group: Group, edges: Edge[], map: Texture) {
     conductor(a: [number, number], b: [number, number]) {
       span(kit.bar, a, b);
     },
-    junction(...site: (number[] | string | number | number[][])[]) {
-      (junction as any)(
-        mesh,
-        kit,
-        faces,
-        ...(site as [
-          string | number | number[] | number[][],
-          string | number | number[] | number[][],
-          string | number | number[] | number[][],
-          string | number | number[] | number[][],
-          string | number | number[] | number[][],
-          string | number | number[] | number[][],
-        ] as any),
-      );
+    junction(...site: Crossing) {
+      junction(mesh, kit as Options, faces, ...site);
     },
     finish(name: string) {
       mesh.finish(name)!.castShadow = false;

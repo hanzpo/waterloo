@@ -41,14 +41,14 @@ export function artsGrade(x: number, z: number) {
   if ((z < 350 && x < 20) || (z > 400.36 && x > -9.37)) return;
   // The roof of the Arts 002 stair enclosure sits below the steps.
   if (x > 3.423 && x < 6.898 && z < 355.791) return 1.849;
-  return surface.height(x, z);
+  return surface.height(x, z)!;
 }
 
 // One continuous opening in the campus lawn. Following the edge of
 // Environment 1 prevents a shared hole edge through the basement stair.
 export function joinArts(
-  ring: (number | number[] | undefined)[],
-  environment: any,
+  ring: number[][],
+  environment: number[][],
   quad: number[][],
 ) {
   const south = quad.findIndex(([x, z]) => x === 12 && z === 270.63);
@@ -58,7 +58,7 @@ export function joinArts(
   const end = environment.findIndex(
     ([x, z]: number[]) => x === 20 && z === 277,
   );
-  return ring.flatMap(([x, z]: any) => {
+  return ring.flatMap(([x, z]) => {
     if (x === -169 && z === 389)
       return [
         [x, z],
@@ -316,7 +316,7 @@ export const rise = surveySurface(
   [...eastRows.filter((z) => z < 270.63), 264.618, 270.63]
     .sort((a, b) => a - b)
     .map((z) => {
-      const edge = southGrade(77.64, z),
+      const edge = southGrade(77.64, z)!,
         h = quadY(57.89, z)!;
       return [
         z,
@@ -359,10 +359,10 @@ const court = surveySurface(
     .map((z) => [
       z,
       ...stations.map((x) => {
-        if (z === 310.17) return surface.height(x, z);
-        if (x === 77.64) return southGrade(x, z);
+        if (z === 310.17) return surface.height(x, z)!;
+        if (x === 77.64) return southGrade(x, z)!;
         if (z === 270.63)
-          return x <= 57.89 ? lectureApron(x) : rise.height(x, z);
+          return x <= 57.89 ? lectureApron(x) : rise.height(x, z)!;
         if (x === 20) return 0;
         if (x < 25) return z < 298 ? 0.417 : 0.452;
         if (x < 30) return z < 282 ? 0.461 : 0.535;
@@ -375,8 +375,8 @@ const court = surveySurface(
     ]),
 );
 function drawLectureCourt(b: Build, t: Record<string, MeshStandardMaterial>) {
-  rise.draw(b, rise.cut, t.path);
-  court.draw(b, court.cut, t.grass, [lecture[1][1]], -0.018);
+  rise.draw(b, rise.cut! as number[][], t.path);
+  court.draw(b, court.cut! as number[][], t.grass, [lecture[1][1]], -0.018);
   function walk(x: number, z: number, u: number, v: number, finish = t.path) {
     court.draw(
       b,

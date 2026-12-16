@@ -123,7 +123,7 @@ export function lamp(
     [1.411, 8.456, 0.045],
     [2.491, 8.741, 0.044],
   ];
-  const vertices: any[] = [],
+  const vertices: number[][] = [],
     index: number[] = [];
   for (let i = 0; i < path.length; i++) {
     const [u, h, r] = path[i],
@@ -156,7 +156,7 @@ export function lamp(
 }
 
 function grate(b: Build, x: number, z: number, yaw: number) {
-  const h = ringGrade(x, z),
+  const h = ringGrade(x, z)!,
     c = Math.cos(yaw),
     s = Math.sin(yaw);
   b.box(x, h + 0.025, z, 0.479, 0.019, 0.629, 0x534d48, yaw);
@@ -236,7 +236,7 @@ export function avenueHardware(
   // parking stencil is also visible before the driver reaches the stop.
   const x = 278.323,
     z = -114.203,
-    h = ringGrade(x, z);
+    h = ringGrade(x, z)!;
   b.box(x, h + 1.231, z, 0.044, 2.456, 0.046, 0xb5b8b1, 0.157);
   b.box(x, h + 2.19, z, 0.048, 0.64, 0.436, 0xd3d6cc, 0.157);
   const sign = (u: number, v: number) => [
@@ -275,7 +275,7 @@ export function avenueHardware(
     [273.237, -122.269],
     [275.44, -106.481],
   ]) {
-    const y = ringGrade(x, z);
+    const y = ringGrade(x, z)!;
     b.box(x, y + 0.431, z, 0.918, 0.812, 0.893, 0xa79477, 0.143);
     b.box(x, y + 0.844, z, 0.785, 0.036, 0.764, 0x473d32, 0.143);
     b.walls.below(y + 0.87).add([x, z], [x, z], 0.46);

@@ -17,7 +17,7 @@ const approach = surveySurface(across, [
   [51.824, 0.837, 0.863, 0.879, 0.905, 0.914, 0.901],
   [54.187, 0.729, 0.731, 0.746, 0.812, 0.857, 0.857],
   [55.261, 0.665, 0.684, 0.71, 0.784, 0.839, 0.839],
-  [56.818, ...across.map((x) => earthGrade(x, 56.818))],
+  [56.818, ...across.map((x) => earthGrade(x, 56.818)!)],
 ]);
 
 // The two legs of the wide stair turn in plan at the west edge of 3003.
@@ -59,7 +59,7 @@ export function coveredLevel(x: number, z: number, y: number) {
 }
 
 export function passagePaving(b: Build, material: MeshStandardMaterial) {
-  approach.draw(b, approach.cut, material);
+  approach.draw(b, approach.cut! as number[][], material);
 }
 
 export function underpassWalls(walls: Walls) {

@@ -15,7 +15,7 @@ const colours: Record<string, number> = {
 };
 export function echDoor(pivot: Group, d: Door) {
   const frame = new Build(Infinity);
-  const paint = colours[d.finish];
+  const paint = colours[d.finish!];
   const metal = d.internal && d.finish !== "glass" ? 0x464849 : paint;
   for (const side of [-1, 1])
     frame.box(

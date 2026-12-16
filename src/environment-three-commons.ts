@@ -308,7 +308,7 @@ function café(b: Build, w: Walls, h: number) {
   }
   w.rect(-101.988, 295.739, 0.665, 3.021, false);
 }
-function studio(b: Build, w: CanvasRenderingContext2D, h: number) {
+function studio(b: Build, w: Walls, h: number) {
   for (const x of [
     -104.488, -100.538, -96.598, -92.658, -88.711, -84.757, -80.818, -76.873,
     -72.937,
@@ -349,7 +349,7 @@ function studio(b: Build, w: CanvasRenderingContext2D, h: number) {
       b.box(x + 0.077, 0.833, 285.371, 0.457, 0.017, 0.028, 0x9c9576);
     }
   }
-  (w.rect as any)(-89.281, 285.303, 30.996, 1.595, false);
+  w.rect(-89.281, 285.303, 30.996, 1.595);
   function drop(x: number, z: number) {
     const yellow = 0xddae24;
     b.tube([x - 0.337, h - 0.029, z], [x - 0.179, h - 0.233, z], 0.022, yellow);
@@ -402,7 +402,7 @@ function studio(b: Build, w: CanvasRenderingContext2D, h: number) {
         0.092,
       );
     }
-    (w.rect as any)(cx, z, length - 0.053, 2.261, false);
+    w.rect(cx, z, length - 0.053, 2.261);
   }
   // The sloping steel braces are visible both across the north rail
   // and through the angled corner of the western window.
@@ -528,12 +528,7 @@ function table(
       );
   w.rect(x, z, dx, dz, false);
 }
-function lounge(
-  b: Build,
-  w: Walls,
-  h: number,
-  n: string | number | ((b: any, w: Walls, h: number, n: any) => void),
-) {
+function lounge(b: Build, w: Walls, h: number, n: number) {
   const lightZ = n === 2 ? [287.515, 291.233] : [286.522];
   const lightX =
     n === 2 ? [-103.532] : [-104.058, -99.87, -95.687, -91.507, -87.339];
@@ -575,11 +570,11 @@ function lounge(
       b.box(x, 0.371, 284.957, 0.062, 0.734, 0.52, iron);
   }
   for (const room of meetings) {
-    if (room.y !== (ev3Floors as any)[n as any]) continue;
+    if (room.y !== ev3Floors[n]) continue;
     const { z, chairs } = room;
     light(b, -98.089, h, z);
     table(b, w, -97.948, z, 2.539, 0.897);
-    for (const c of chairs) sledChair(b, c.x, c.z, c.angle, ink);
+    for (const c of chairs!) sledChair(b, c.x, c.z, c.angle, ink);
     b.box(-95.724, 1.526, z, 0.049, 0.574, 0.409, iron);
     b.box(-95.796, 1.557, z, 0.089, 0.849, 1.49, ink);
     b.box(-95.851, 1.557, z, 0.024, 0.788, 1.427, 0x28343b);
@@ -647,7 +642,7 @@ function adirondack(
   for (const v of [-0.147, -0.061, 0.025, 0.111, 0.197, 0.283])
     slat(0, 0.413 + 0.159 * v, v, 0.555, 0.037, 0.075, -0.156);
 }
-function terrace(b: Build, w: CanvasRenderingContext2D, h: number) {
+function terrace(b: Build, w: Walls, h: number) {
   for (const z of [340.693, 344.339]) light(b, -103.532, h, z);
   for (const [x, z, a] of [
     [-104.615, 340.946, PI],
@@ -662,7 +657,7 @@ function terrace(b: Build, w: CanvasRenderingContext2D, h: number) {
   ]) {
     b.box(x, 0.204, z, 0.448, 0.397, 0.446, 0x9ab943, -0.083);
     b.box(x, 0.401, z, 0.442, 0.046, 0.438, 0xa7c456, -0.083);
-    (w.rect as any)(x, z, 0.431, 0.437, false);
+    w.rect(x, z, 0.431, 0.437);
   }
   // The outdoor landing is paved on a 610 mm module. A line across
   // each joint keeps its contrast below that of the exposed guard posts.
@@ -681,11 +676,11 @@ function terrace(b: Build, w: CanvasRenderingContext2D, h: number) {
         0x62c376, 0x5eafb8,
       ][i],
     );
-    (w.rect as any)(x, z, 0.629, 0.69, false);
+    w.rect(x, z, 0.629, 0.69);
   }
   table(b, w, -110.42, 337.192, 1.301, 3.021);
   refectory(b, -109.812, 344.107);
-  (w.rect as any)(-109.812, 344.107, 0.772, 0.773, false);
+  w.rect(-109.812, 344.107, 0.772, 0.773);
   for (const [x, z, yaw] of [
     [-111.879, 333.718, 0.057],
     [-107.261, 345.459, -0.087],
@@ -727,17 +722,18 @@ function terrace(b: Build, w: CanvasRenderingContext2D, h: number) {
         -tilt,
       );
     }
-    (w.rect as any)(
-      x,
-      z,
-      yaw === east ? 0.792 : 1.705,
-      yaw === east ? 1.725 : 0.834,
-      false,
-    );
+    w.rect(x, z, yaw === east ? 0.792 : 1.705, yaw === east ? 1.725 : 0.834);
   }
 }
 export function commons(world: Pick<World, "walls" | "group">) {
-  const sections = [
+  const sections: [
+    n: number,
+    name: string,
+    draw: (b: Build, w: Walls, h: number, n: number) => void,
+    x: number,
+    z: number,
+    range: number,
+  ][] = [
     [0, "1402", café, -101.86, 291.116, 26],
     [1, "2402", studio, -88.94, 290.977, 31],
     [2, "3402", lounge, -97.329, 290.471, 25],
@@ -745,18 +741,13 @@ export function commons(world: Pick<World, "walls" | "group">) {
     [2, "3229", terrace, -107.207, 340.048, 42],
   ];
   for (const [n, name, draw, x, z, range] of sections) {
-    const y = (ev3Floors as any)[n as any],
-      h = (ceiling as any)[n as any];
+    const y = ev3Floors[n],
+      h = ceiling[n];
     const q = new Build(Infinity);
-    (draw as any)(
-      q.raised(y),
-      world.walls.between(y - 0.282, y + 1.348),
-      h - y,
-      n,
-    );
+    draw(q.raised(y), world.walls.between(y - 0.282, y + 1.348), h - y, n);
     const group = q.finish();
     group.name = "EV3 " + name;
-    group.userData.center = new Vector3(x as any, y + 1.362, z as any);
+    group.userData.center = new Vector3(x, y + 1.362, z);
     group.userData.range = range;
     if (name !== "3229") {
       group.userData.eyeMin = y - 0.738;

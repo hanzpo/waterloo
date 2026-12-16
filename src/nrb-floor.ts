@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { onPlan } from "./plan.ts";
 import { nrbFrame } from "./nrb-frame.ts";
@@ -19,14 +18,7 @@ const { angle, point, local } = nrbFrame;
 export const nrbLevels = outline.map(([level]) => level);
 const near = (x: number, z: number) => x > 395 && x < 473 && z > 277 && z < 365;
 const stairs = climbs.map((row) =>
-  (flight as any)(
-    ...(row as [
-      number | number[],
-      number | number[],
-      number | number[],
-      number | number[],
-    ] as any),
-  ),
+  flight(...(row as [number[], number[], number, number])),
 );
 const seating = roomSeats("NRB", rooms, aisleSeats);
 export const nrbDoors = entries.map(([name, u, v, y, a, width, use]) => ({
@@ -40,13 +32,13 @@ export const nrbDoors = entries.map(([name, u, v, y, a, width, use]) => ({
   storey: y === nrbLevels[0] ? 1 : 2,
 }));
 
-export function nrbLevel(x: number, z: number, h: number | Matrix4 = 0) {
+export function nrbLevel(x: number, z: number, h: number = 0) {
   if (!near(x, z)) return;
   const [u, v] = local(x, z);
   if (u < -0.356 || u > 102.799 || v < -7.4 || v > 11.582) return;
-  const tread = stairHeight(stairs, landings, u, v, h as number, 0.77);
+  const tread = stairHeight(stairs, landings, u, v, h, 0.77);
   if (tread !== undefined) return tread;
-  const [floor, ring] = outline[(h as number) > 1.095 ? 1 : 0];
+  const [floor, ring] = outline[h > 1.095 ? 1 : 0];
   if (onPlan(u, v, ring)) return floor;
 }
 const names: Record<string, string> = {
@@ -96,6 +88,6 @@ export function nrbWalls(walls: Walls) {
   for (const stair of stairs)
     stairEdges(walls, {
       ...stair,
-      at: (u, v) => (point as any)(...stair.at(u, v)),
+      at: (u, v) => point(...(stair.at(u, v) as [number, number])),
     });
 }

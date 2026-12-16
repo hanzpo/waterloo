@@ -14,9 +14,9 @@ const cream = 0xe7e4dc,
   oak = 0xc5915c;
 function booth(
   b: Build,
-  x: number | string,
+  x: number,
   y: number,
-  z: number | string,
+  z: number,
   a: number,
   label: number | string,
 ) {
@@ -173,7 +173,7 @@ export function firstFloor(b: Build, q: ReturnType<typeof partitions>) {
     booth(b, 67.841, one, v, W, id);
 }
 
-export function secondFloor(b: Build, q: any) {
+export function secondFloor(b: Build, q: ReturnType<typeof partitions>) {
   // The older staff wing meets 2502 just outside the lift.
   q.z(0.121, 27.471, 47.414);
   q.z(1.493, 27.471, 47.412);
@@ -278,7 +278,7 @@ export function secondFloor(b: Build, q: any) {
     booth(b, p, two, 29.582, S, id);
 }
 
-export function thirdFloor(b: Build, q: any) {
+export function thirdFloor(b: Build, q: ReturnType<typeof partitions>) {
   q.x(50.268, 0.24, 18.169);
   q.z(0.246, 47.543, 52.083);
   q.z(5.123, 51.923, 68.523);

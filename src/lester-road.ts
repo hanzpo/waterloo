@@ -56,7 +56,7 @@ function point(k: number, z: number, offset = 0): [number, number] {
 function run(k: number, a: number, c: number, end?: number[]) {
   const line = [point(k, a)];
   for (const [z] of plan) if (z > a && z < c) line.push(point(k, z));
-  line.push((end ?? point(k, c)) as any);
+  line.push((end ?? point(k, c)) as [number, number]);
   return line;
 }
 
@@ -104,7 +104,7 @@ function approaches(
   function stretch(z1: number, z2: number) {
     for (const [z] of plan) if (z > z1 && z < z2) push(z);
   }
-  edge.push((first ?? at(start)) as any);
+  edge.push((first ?? at(start)) as number[]);
   let prev = start;
   const drop = 0.621,
     rise = 0.619;
@@ -182,7 +182,7 @@ function hickory(b: Build, p: ReturnType<typeof ringPaving>) {
   );
   b.pole(
     814.293,
-    eastGrade(814.293, -193.478) + 1.553,
+    eastGrade(814.293, -193.478)! + 1.553,
     -193.478,
     0.071,
     3.217,
@@ -190,7 +190,7 @@ function hickory(b: Build, p: ReturnType<typeof ringPaving>) {
   );
   const stop = b.panel(
     814.35,
-    eastGrade(814.293, -193.478) + 2.527,
+    eastGrade(814.293, -193.478)! + 2.527,
     -193.478,
     0.773,
     0.773,
@@ -578,10 +578,7 @@ export function lesterRoad(b: Build, p: ReturnType<typeof ringPaving>) {
 
 // Keep the campus chart intact. Only the old visual road ribbons and
 // their curbs stop at the shared Columbia approach.
-export function lesterPath(
-  type: string,
-  path: string | (number[] | undefined)[] | (string | number[] | undefined)[],
-) {
+export function lesterPath(type: string, path: number[][]) {
   const [x, z] = path[0]!;
   if (type === "residential" && x === 798.29 && z === -446.03)
     return [...path.slice(0, 3), [797.94, lesterNorth]];

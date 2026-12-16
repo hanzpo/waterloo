@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { onPlan } from "./plan.ts";
@@ -21,14 +20,7 @@ import { layers } from "./cph-walls.ts";
 export const cphLevels = [...new Set(outline.map(([y]) => y))];
 const [one, two, three, four] = cphLevels;
 const stairs = climbs.map((args) =>
-  (flight as any)(
-    ...(args as [
-      number | number[],
-      number | number[],
-      number | number[],
-      number | number[],
-    ] as any),
-  ),
+  flight(...(args as [number[], number[], number, number])),
 );
 const seats = roomSeats("CPH", rooms, aisleSeats);
 const nearby = (x: number, z: number) =>
@@ -59,7 +51,7 @@ export const cphDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
   finish: !use ? (y === four ? 0x9d3e28 : 0x885535) : undefined,
 }));
 
-function approach(x: number, z: number, h: any) {
+function approach(x: number, z: number, h: number) {
   for (const [ax, az, bx, bz, y, top, width] of ramps) {
     const u = bx - ax,
       v = bz - az;
@@ -74,22 +66,22 @@ function approach(x: number, z: number, h: any) {
     if (Math.abs(level - h) < 2.15 && onPlan(x, z, ring)) return level;
 }
 
-export function cphLevel(x: number, z: number, h: number | Matrix4 = 0) {
+export function cphLevel(x: number, z: number, h: number = 0) {
   const span = bridgeLevel(x, z, h);
   if (span !== undefined) return span;
   if (!nearby(x, z)) return;
-  const tread = stairHeight(stairs, landings, x, z, h as number, 0.85);
+  const tread = stairHeight(stairs, landings, x, z, h, 0.85);
   if (tread !== undefined) return tread;
   const apron = approach(x, z, h);
   if (apron !== undefined) return apron;
   // Below 3817 the lane to DWE remains outdoors. The fourth floor
   // projects over both sides of the narrow third-storey link.
   const index =
-    (h as number) < (one + two) / 2
+    h < (one + two) / 2
       ? 0
-      : (h as number) < (two + three) / 2
+      : h < (two + three) / 2
         ? 1
-        : (h as number) < (three + four) / 2
+        : h < (three + four) / 2
           ? 2
           : 3;
   const { level, contours, gaps } = decks[index];

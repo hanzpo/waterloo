@@ -1,3 +1,4 @@
+import type { Peer } from "./multiplayer.ts";
 import type { libraryLift } from "./library-lift.ts";
 import type { World } from "./world.ts";
 import type { Player } from "./motion.ts";
@@ -58,7 +59,7 @@ export function installCampusLifts(
       for (const car of shafts) if (car.moving) return car;
     },
     // Skips the lift this player is in, which follows their own ride.
-    watch(peers: any, dt: number) {
+    watch(peers: Peer[], dt: number) {
       for (const car of shafts) if (!car.moving) car.watch(peers, dt);
     },
     at(player: Player) {

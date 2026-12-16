@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { onPlan } from "./plan.ts";
@@ -18,14 +17,7 @@ export const lectureLevels = outline.slice(0, 3).map(([y]) => y);
 const [basement, concourse, upstairs] = lectureLevels;
 const foyer = outline[3][0];
 const stairs = climbs.map((args) =>
-  (flight as any)(
-    ...(args as [
-      number | number[],
-      number | number[],
-      number | number[],
-      number | number[],
-    ] as any),
-  ),
+  flight(...(args as [number[], number[], number, number])),
 );
 const entry = (x: number, z: number) =>
   x >= 28 && x <= 74.611 && z >= 270.942 && z <= 310.17;
@@ -73,16 +65,16 @@ function rake(id: string, x: number, z: number) {
   return basement + (foyer - basement) * unit((r - 4.282) / 5.155);
 }
 
-export function lectureLevel(x: number, z: number, h: number | Matrix4 = 0) {
+export function lectureLevel(x: number, z: number, h: number = 0) {
   if (!entry(x, z)) return;
-  if ((h as number) < -0.57 && x <= 41.284 && z >= 289.542 && z <= 291.574)
+  if (h < -0.57 && x <= 41.284 && z >= 289.542 && z <= 291.574)
     return -2.769 + 1.058 * unit((x - 29.01) / 11.401);
-  const step = stairHeight(stairs, landings, x, z, h as number, 0.724);
+  const step = stairHeight(stairs, landings, x, z, h, 0.724);
   if (step !== undefined) return step;
-  if ((h as number) > 3.02 && inside(x, z, 2)) return upstairs;
+  if (h > 3.02 && inside(x, z, 2)) return upstairs;
   const hall = theatre(x, z);
   if (hall) return rake(hall, x, z);
-  if ((h as number) < -0.37 && inside(x, z, 0)) return basement;
+  if (h < -0.37 && inside(x, z, 0)) return basement;
   if (inside(x, z, 3)) return foyer;
   if (inside(x, z, 1)) return concourse;
 }
@@ -112,7 +104,7 @@ const flatSeats = roomSeats(
 );
 const banks = new Map<
   string,
-  { row: number[][]; seat: (x: any, z: any, y: any) => any }
+  { row: number[][]; seat: ReturnType<typeof roomSeats> }
 >();
 for (const [id, w, n, , e, s] of rooms.slice(5)) {
   const row = aisleSeats.filter(

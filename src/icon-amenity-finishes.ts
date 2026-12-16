@@ -1,3 +1,4 @@
+import type { Frame } from "./plan.ts";
 import type { Interior } from "./icon-interior.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
@@ -17,7 +18,7 @@ let finish: MeshStandardMaterial;
 
 export function print(
   b: Pick<Interior, "face">,
-  f: any,
+  f: Pick<Frame, "point">,
   name: string,
   u: number,
   y: number,

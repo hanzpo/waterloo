@@ -174,7 +174,7 @@ export function catalogue() {
             g.fillRect(x + 2, y + 64, w - 5, 1);
             g.fillText("VOL", x + w * 0.5, y + 33, w - 3);
             g.font = "12px Georgia";
-            g.fillText((j + 1) as any, x + w * 0.5, y + 53, w - 4);
+            g.fillText(String(j + 1), x + w * 0.5, y + 53, w - 4);
           }
           g.save();
           g.fillStyle = print;

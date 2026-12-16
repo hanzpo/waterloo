@@ -91,7 +91,7 @@ const hagey = [
 ];
 const eastEdge = 76.52,
   eastFoot = -302.07;
-export const northRows = lotRows.map((r, i) => {
+export const northRows = lotRows.map((r, i): number[] => {
   if (i < hagey.length) return [...r, ...hagey[i], ...ridge[i]];
   if (i >= ridge.length) return r;
   const west = r.slice();

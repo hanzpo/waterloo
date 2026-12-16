@@ -1,3 +1,4 @@
+import type { Place, Store } from "./types.ts";
 import { conestogaShops } from "./conestoga-shops.ts";
 import { shopFront } from "./plaza-floor.ts";
 // Placements in metres, measured at the frontage. Angles point out of the
@@ -9,7 +10,7 @@ function shop(
   ink: string,
   menu: [string, number][],
   subtitle = "",
-) {
+): Store {
   return {
     name,
     kind,
@@ -149,11 +150,11 @@ const pub = (
     ],
     s,
   );
-const plaza: any[] = [];
+const plaza: Place[] = [];
 function shopUnit(id: string, store: ReturnType<typeof shop>) {
   plaza.push({
     id,
-    ...shopFront(id),
+    ...shopFront(id)!,
     name: store.name,
     interior: store.name,
     store,
@@ -1186,7 +1187,7 @@ const slc = [
     "Mediterranean",
   ),
   dine("Quesada", "ac2228", "f5dd90", "Burrito", "Tacos", "Burritos & tacos"),
-  plaza.find((p) => p.id === "SUB").store,
+  plaza.find((p) => p.id === "SUB")!.store!,
   dine("Masala", "ad3922", "ffd143", "Chicken curry", "Dal", "Indian kitchen"),
   oven(
     "Pizza Pizza",
@@ -1216,7 +1217,7 @@ const slc = [
 ];
 function groceries(name: string, paint: string, a: string, b: string) {
   const market = retail(name, paint, "ffffff", a, b, "Groceries");
-  (market.menu as any[]).push({
+  market.menu.push({
     title: "Bread for the geese",
     cost: 3,
     bread: 8,

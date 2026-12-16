@@ -205,7 +205,7 @@ export function marq(g: FrontageMesh, trim: FrontageMesh, ring: number[][]) {
   }
 }
 
-export function kingColumbia(g: FrontageMesh, _: number, ring: number[][]) {
+export function kingColumbia(g: FrontageMesh, _: unknown, ring: number[][]) {
   const height = 7.43;
   g.cap(ring, height);
   for (let i = 0; i < 4; i++) {
@@ -279,7 +279,7 @@ export function kingColumbia(g: FrontageMesh, _: number, ring: number[][]) {
   }
 }
 
-export function mcdonalds(g: FrontageMesh, _: number, ring: any[]) {
+export function mcdonalds(g: FrontageMesh, _: unknown, ring: number[][]) {
   const h = 5.19;
   g.cap(ring, h);
   for (const [i, b] of ring.entries()) {

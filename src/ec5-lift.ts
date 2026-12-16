@@ -1,3 +1,5 @@
+import type { Peer } from "./multiplayer.ts";
+import type { LiftMenu } from "./lift-trip.ts";
 import type { Player } from "./motion.ts";
 import type { World } from "./world.ts";
 import { installLift } from "./sch-lift.ts";
@@ -27,11 +29,11 @@ export function installEc5Lift(world: World) {
   const active = () => cars.find((car) => car.moving);
   return {
     at: (p: Player) => cars.some((car) => car.at(p)),
-    call: (p: Player, ...args: any[]) =>
-      cars.find((car) => car.at(p))?.call(p, ...(args as [any, any, any, any])),
+    call: (p: Player, ...menu: LiftMenu) =>
+      cars.find((car) => car.at(p))?.call(p, ...menu),
     advance: (p: Player, dt: number) => active()?.advance(p, dt),
     cancel: () => active()?.cancel(),
-    watch(peers: any, dt: number) {
+    watch(peers: Peer[], dt: number) {
       for (const car of cars) car.watch(peers, dt);
     },
     get moving() {

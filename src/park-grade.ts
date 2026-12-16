@@ -26,7 +26,7 @@ function unpack(
 }
 export const parkBoundary = land.boundary;
 const eastEdge = Math.max(...parkBoundary.map(([x]) => x));
-export function joinSouthPark(cut: any) {
+export function joinSouthPark(cut: number[][]) {
   // Keep a single hole in the campus lawn. Earcut cannot reliably
   // triangulate two holes sharing a 405 metre edge behind Lot A.
   const [x, z] = parkBoundary[1];
@@ -137,14 +137,14 @@ const cell = 16;
 const key = (x: number, z: number) =>
   128 * Math.floor(x / cell) + Math.floor(z / cell);
 let terrain: {
-  points: any;
-  cells: Map<any, any>;
+  points: number[][];
+  cells: Map<number, number[]>;
   faces: Record<string, Uint16Array | Int32Array>;
 };
 export function parkTerrain() {
   if (terrain) return terrain;
   const vertices = unpack(land.points, Int32Array);
-  const points = new Array(vertices.length / 3);
+  const points: number[][] = new Array(vertices.length / 3);
   for (let i = 0; i < vertices.length; i += 3) {
     const x = vertices[i] / 100,
       z = vertices[i + 1] / 100;
@@ -156,7 +156,7 @@ export function parkTerrain() {
         : galleryGround(x, z, vertices[i + 2] / 1000),
     ];
   }
-  const cells = new Map<number, any>(),
+  const cells = new Map<number, number[]>(),
     faces: Record<string, Uint16Array | Int32Array> = {};
   for (const [kind, indices] of Object.entries(land.faces)) {
     const row = visitorSurface(kind, points, unpack(indices, Uint16Array));
@@ -211,7 +211,7 @@ export const parkBridges = [
   [[735.47, 1009.42], [748.63, 1043.95], 4.53, -7.915],
   [[741.78, 1007.01], [754.94, 1041.54], 4.31, -7.915],
   [[997.29, 1170.93], [1033.98, 1172.13], 3.43, -8.101],
-];
+] as [number[], number[], number, number][];
 // prettier-ignore
 export const boardwalks = [
  [[769.25,1052.46],[782.06,1046.46],[795.23,1047.03],[807.6,1049.72],[813.12,1056.42],[818.12,1057.72],[832.51,1054.26],[837.6,1055.63],[849.92,1061.53],[858.79,1070.18],[862.79,1086.55]],
@@ -225,7 +225,13 @@ export const shoreLookouts = [
   [814.39, 976.16, -0.441, 3.35, 1.96],
   [948.33, 993.36, -0.226, 3.37, 3.26],
 ].map(([x, z, a, radius, depth]) => ({ x, radius, depth, ...axes(x, z, a) }));
-function onDeck(x: number, z: number, [a, b]: any, [u, v]: any, r: number) {
+function onDeck(
+  x: number,
+  z: number,
+  [a, b]: number[],
+  [u, v]: number[],
+  r: number,
+) {
   const dx = u - a,
     dz = v - b;
   const t = Math.max(
@@ -343,8 +349,12 @@ export function parkLevel(x: number, z: number) {
   if (x >= 257 && x <= 1040 && z > 664 && z < 1176) {
     for (const [a, b, w, y] of parkBridges) {
       if (
-        x < Math.min((a as any)[0], (b as any)[0]) - (w as number) ||
-        x > Math.max((a as any)[0], (b as any)[0]) + (w as number)
+        x <
+          Math.min((a as [number, number])[0], (b as [number, number])[0]) -
+            (w as number) ||
+        x >
+          Math.max((a as [number, number])[0], (b as [number, number])[0]) +
+            (w as number)
       )
         continue;
       if (onDeck(x, z, a, b, (w as number) / 2)) return y;

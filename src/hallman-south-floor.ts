@@ -191,7 +191,7 @@ function basement(u: number, v: number, h: number) {
   if (u < -25.391 && onPlan(u, v, lowerK)) return passage;
   if (u > -21.795 && onPlan(u, v, lowerL)) return passage;
 }
-export function southLevel(u: number, v: any, h = 0) {
+export function southLevel(u: number, v: number, h = 0) {
   if (u < -74.86 || u > 29.439 || v < -5.58 || v > 38.433) return;
   if (v > 8.985 && v < 22.485 && u > auditorium.x0 && u < auditorium.x1)
     return theatreY(u, v);

@@ -68,7 +68,16 @@ const images = {
 
 let finish: MeshStandardMaterial, paint: MeshStandardMaterial;
 
-export function marketBatch(group: Object3D, edges: Edge[], stripes = false) {
+// A batch that can also place a stall at a point of the market.
+export interface MarketMesh extends FrontageMesh {
+  at: (u: number, v: number, turn?: number) => Frontage;
+}
+
+export function marketBatch(
+  group: Object3D,
+  edges: Edge[],
+  stripes = false,
+): MarketMesh {
   if (!finish) {
     const map = texture("art/FarmersMarket");
     map.flipY = false;
@@ -85,8 +94,8 @@ export function marketBatch(group: Object3D, edges: Edge[], stripes = false) {
   const mesh = frontageMesh(group, edges, {
     images,
     material: stripes ? paint : finish,
-  });
-  (mesh as any).at = (u: number, v: number, turn = 0) =>
+  }) as MarketMesh;
+  mesh.at = (u: number, v: number, turn = 0) =>
     mesh.face(
       marketPoint(u, v),
       marketPoint(

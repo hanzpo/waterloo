@@ -32,7 +32,7 @@ export const entrance = [
 ];
 
 const flights = slopes.map(([a, b, width, steps, name]) => ({
-  ...flight(a as any, b as any, width as any, steps as any),
+  ...flight(a as number[], b as number[], width as number, steps as number),
   name,
 }));
 // Each aisle climbs the left edge of a block of seating. Carry its
@@ -40,12 +40,18 @@ const flights = slopes.map(([a, b, width, steps, name]) => ({
 const bleachers: {
   left: number;
   right: number;
-  front: any;
-  back: any;
+  front: number;
+  back: number;
   name: string;
-  surface: (v: any) => any;
+  surface: (v: number) => number;
 }[] = [];
-for (const [[x, y, z], [, high, back], width, , name] of slopes as any[]) {
+for (const [[x, y, z], [, high, back], width, , name] of slopes as [
+  number[],
+  number[],
+  number,
+  number,
+  string,
+][]) {
   const arena = name === "Arena · Gallery";
   if (!arena && name !== "Warrior Field · Grandstand") continue;
   const left = x - (width as number) / 2;
@@ -79,22 +85,24 @@ export function cifCameraFloor(cam: Vector3, player: Player) {
   return stand.surface(cam.z) + 1.169 + guard;
 }
 
+function interior(x: number, z: number, label: true): string | undefined;
+function interior(x: number, z: number): number | undefined;
 function interior(x: number, z: number, label = false) {
   if (x < -285 || x > -37 || z < -659 || z > -539) return;
   for (const f of flights) {
     const y = f.tread(x, z);
-    if (y !== undefined) return label ? f.name : y;
+    if (y !== undefined) return label ? (f.name as string) : y;
   }
   const stand = standAt(x, z);
   if (stand) return label ? stand.name : stand.surface(z);
   for (const [name, y, p] of floors) {
     if (
-      typeof (p as any)[0] === "number"
-        ? x >= (p as any)[0] &&
-          z >= (p as any)[1] &&
-          x <= (p as any)[2] &&
-          z <= (p as any)[3]
-        : onPlan(x, z, p as any)
+      typeof (p as (number | number[])[])[0] === "number"
+        ? x >= (p as number[])[0] &&
+          z >= (p as number[])[1] &&
+          x <= (p as number[])[2] &&
+          z <= (p as number[])[3]
+        : onPlan(x, z, p as number[][])
     )
       return label ? name : y;
   }

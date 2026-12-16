@@ -1,7 +1,9 @@
+import type { Run } from "./ion.ts";
 import { ease } from "./scalar.ts";
-import type { SceneMesh, Car } from "./types.ts";
+import type { Aboard, Carried, Car, TrainRide } from "./types.ts";
+import type { Shell, ShellSection } from "./hull.ts";
 import type { Walls, Player } from "./motion.ts";
-import type { PerspectiveCamera } from "three";
+import type { Bone, PerspectiveCamera } from "three";
 import { Vector3 } from "three";
 import { boardingCentre, location, point } from "./island.ts";
 import { hospital } from "./hospital-platform.ts";
@@ -23,27 +25,18 @@ import { delta } from "./motion.ts";
 import { cabin } from "./cabin.ts";
 import { pushOut, shell, shove } from "./hull.ts";
 
-interface Park {
+interface Platform {
   name: string;
   centre: number;
   point: (s: number, r?: number) => [number, number];
   location: (x: number, z: number) => [number, number];
-  length?: any;
-  direction?: any;
-  width?: any;
+  length?: number;
+  direction?: number;
+  width?: number;
+  edge?: number;
 }
 
-interface Uw {
-  name: string;
-  centre: number;
-  point: (s: number, r?: number) => [number, number];
-  location: (x: number, z: number) => [number, number];
-  length?: any;
-  direction?: any;
-  width?: any;
-}
-
-const stops = {
+const stops: Record<string, Platform> = {
   research,
   northfield,
   conestoga,
@@ -56,19 +49,19 @@ const stops = {
     centre: boardingCentre,
     point,
     location,
-  } as Uw,
+  },
   park: {
     name: "Laurier–Waterloo Park",
     centre: parkCentre,
     point: parkPoint,
     location: parkLocation,
-  } as Park,
+  },
 };
 const limit = (x: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(x, hi));
-const yawAt = (trip: any, z: number) => trip.model.cars[section(z)].rotation.y;
-const depthAt = (site: any, side: number, r: number) =>
-  site === conestoga ? -side * r - site.edge : (site.edge ?? 2.3) + side * r;
+const yawAt = (trip: Run, z: number) => trip.model!.cars[section(z)].rotation.y;
+const depthAt = (site: Platform, side: number, r: number) =>
+  site === conestoga ? -side * r - site.edge! : (site.edge ?? 2.3) + side * r;
 const body = 1.335;
 // Where feet cross between the car and the platform strip.
 const sill = 1.63;
@@ -100,7 +93,7 @@ function platform(p: Player, extended: boolean) {
     if (!site) return;
     stop = site === square ? "square" : "willis";
   }
-  const site = stops[stop as keyof typeof stops];
+  const site = stops[stop];
   const [s, r] = site.location(p.x, p.z);
   if (s < 0 || s > (site.length ?? 79.06)) return;
   const side = site.direction ?? (r < 0 ? 1 : -1);
@@ -132,9 +125,9 @@ function blend(z: number): [number, number, number] {
       : 0;
   return [car, other, w];
 }
-function put({ trip }: { trip: any }, x: number, y: number, z: number) {
+function put({ trip }: { trip: Run }, x: number, y: number, z: number) {
   const [car, other, w] = blend(z);
-  const { cars } = trip.model;
+  const { cars } = trip.model!;
   pos.set(x, y, z - ionCenters[car]).applyMatrix4(cars[car].matrix);
   if (w) {
     next.set(x, y, z - ionCenters[other]).applyMatrix4(cars[other].matrix);
@@ -142,17 +135,17 @@ function put({ trip }: { trip: any }, x: number, y: number, z: number) {
   }
   return pos;
 }
-function heading({ trip }: { trip: any }, z: number) {
+function heading({ trip }: { trip: Run }, z: number) {
   const [car, other, w] = blend(z);
-  const { cars } = trip.model;
+  const { cars } = trip.model!;
   const yaw = cars[car].rotation.y;
   return w ? yaw + ease(w) * delta(yaw, cars[other].rotation.y) : yaw;
 }
 // The section beside a world point, and the point in its frame.
-function locate(trip: any, x: number, z: number) {
-  let best!: { car: any; yaw: any; x: number; z: number },
+function locate(trip: Run, x: number, z: number) {
+  let best!: { car: Bone; yaw: number; x: number; z: number },
     least = Infinity;
-  trip.model.cars.forEach((car: SceneMesh, i: number) => {
+  trip.model!.cars.forEach((car, i) => {
     const s = Math.sin(car.rotation.y),
       c = Math.cos(car.rotation.y);
     const dx = x - car.position.x,
@@ -171,19 +164,19 @@ function locate(trip: any, x: number, z: number) {
   return best;
 }
 
-const rider = cabin({
+const rider = cabin<TrainRide>({
   key: "ion",
   seats: seatList,
   body,
   sill,
   yaw: heading,
   put,
-  code: (r: any) => r.trip.code,
+  code: (r) => r.trip.code,
   floor: () => ionFloor,
-  side: (r: any) => r.trip.side,
-  passable: (r: any, z: number) => throughDoor(z, r.trip.open),
+  side: (r) => r.trip.side,
+  passable: (r, z) => throughDoor(z, r.trip.open),
   lost: () => false,
-  clamp(r: any, x: number, z: number) {
+  clamp(r, x, z) {
     const { side, open } = r.trip;
     // Resolve against the jamb instead of snapping sideways through a seat
     // if the stick turns down the length of the train while in the doorway.
@@ -202,7 +195,7 @@ function camera(
   yaw: number,
   pitch: number,
 ) {
-  const r = p.ion;
+  const r = p.ion!;
   const rel = yaw - yawAt(r.trip, r.z);
   const sin = Math.sin(rel),
     cos = Math.cos(rel);
@@ -233,37 +226,16 @@ function camera(
   return visible;
 }
 
-export function passengerActions(trips: any[], walls: Walls) {
-  const shells = new Map<
-    any,
-    {
-      edges: {
-        x: number;
-        z: number;
-        dx: number;
-        dz: number;
-        r: number;
-        high: boolean;
-        lowY: number;
-        highY: number;
-      }[];
-      set: (
-        sections: number[][],
-        low: number,
-        high: number,
-        person: any,
-      ) => void;
-      clear: () => void;
-    }
-  >();
+export function passengerActions(trips: Run[], walls: Walls) {
+  const shells = new Map<NonNullable<Run["model"]>, Shell>();
   const extended = trips[0]?.line.conestoga != null;
   // Walls, doors and the blow of a moving train, after each step.
   function cross(
     p: Player,
     fromX: number,
     fromZ: number,
-    notify?: (msg: any, time?: number) => void,
-    hit?: (from: any, speed: any, side: any) => void,
+    notify?: (msg: string, time?: number) => void,
+    hit?: (from: { x: number; z: number }, speed: number, side: number) => void,
     dt = 1 / 60,
   ) {
     if (p.ion || p.bus || p.indoor || p.car || p.seated || p.tap) return;
@@ -312,7 +284,7 @@ export function passengerActions(trips: any[], walls: Walls) {
       return;
     }
   }
-  const box = (trip: any, at: Pick<Car, "x" | "z" | "yaw">) => ({
+  const box = (trip: Run, at: Pick<Car, "x" | "z" | "yaw">) => ({
     x: at.x,
     z: at.z,
     half: sill,
@@ -321,20 +293,23 @@ export function passengerActions(trips: any[], walls: Walls) {
     speed: trip.speed ?? 0,
   });
   // Rounded edges for everyone else: cars, other walkers and the camera.
-  function solid(p: Vector3 | Player | { x: number; z: number }, walkers: any) {
+  function solid(
+    p: Vector3 | Player | { x: number; z: number },
+    walkers?: Iterable<Player>,
+  ) {
     for (const trip of trips) {
-      let hull = shells.get(trip.model);
+      let hull = shells.get(trip.model!);
       if (!trip.model || !trip.visible) continue;
       if (!hull) shells.set(trip.model, (hull = shell(walls)));
-      const { cars } = trip.model;
+      const { cars } = trip.model!;
       const ends = (i: number, z: number): [number, number] => {
         pos.set(0, 0, z).applyMatrix4(cars[i].matrix);
         return [pos.x, pos.z];
       };
-      const low = Math.min(...cars.map((car: any) => car.position.y));
-      const high = Math.max(...cars.map((car: any) => car.position.y));
+      const low = Math.min(...cars.map((car) => car.position.y));
+      const high = Math.max(...cars.map((car) => car.position.y));
       hull.set(
-        cars.map((_: number, i: number): [number[], number[], number] => {
+        cars.map((_, i): ShellSection => {
           const half = ionLengths[i] / 2;
           return [
             ends(i, half - (i === 0 ? 1.3 : 0)),
@@ -353,14 +328,10 @@ export function passengerActions(trips: any[], walls: Walls) {
         if ((n.x - position.x) ** 2 + (n.z - position.z) ** 2 > 400) continue;
         const at = locate(trip, n.x, n.z);
         if (Math.abs(n.y - at.car.position.y) > 1.6) continue;
-        pushOut(
-          n,
-          box(trip, at),
-          0,
-          (from: any, closing: number, side: number) =>
-            closing > 4.5
-              ? n.react?.(side, 100, from)
-              : n.stumble?.(side, from, 2 + closing * 0.4, false),
+        pushOut(n, box(trip, at), 0, (from, closing, side) =>
+          closing > 4.5
+            ? n.react?.(side, 100, from)
+            : n.stumble?.(side, from, 2 + closing * 0.4, false),
         );
       }
     }
@@ -379,7 +350,7 @@ export function passengerActions(trips: any[], walls: Walls) {
         force,
         shove(
           car,
-          shells.get(trip.model)?.edges ?? [],
+          shells.get(trip.model!)?.edges ?? [],
           walls,
           v * Math.sin(yaw),
           v * Math.cos(yaw),
@@ -391,12 +362,9 @@ export function passengerActions(trips: any[], walls: Walls) {
   function label(p: Player) {
     if (p.ion) {
       const { trip: t } = p.ion;
-      if (t.stop)
-        return t.warning
-          ? "Doors closing"
-          : stops[t.stop as keyof typeof stops].name;
+      if (t.stop) return t.warning ? "Doors closing" : stops[t.stop].name;
       const next = t.nextStop();
-      if (next) return "Next stop " + stops[next as keyof typeof stops].name;
+      if (next) return "Next stop " + stops[next].name;
       if (t.direction < 0) return "Returning to campus";
       return extended
         ? "Turning back toward Conestoga"
@@ -404,9 +372,9 @@ export function passengerActions(trips: any[], walls: Walls) {
     }
     const at = platform(p, extended);
     if (!at) return;
-    if (Math.abs(at.r) < 0.6) return stops[at.stop as keyof typeof stops].name;
+    if (Math.abs(at.r) < 0.6) return stops[at.stop].name;
     let wait = Infinity,
-      name: any;
+      name!: string;
     for (const t of trips) {
       const terminal = at.stop === "conestoga";
       if (!terminal && t.direction !== at.side) continue;
@@ -422,12 +390,11 @@ export function passengerActions(trips: any[], walls: Walls) {
       }
       wait = Math.min(wait, t.until(at.stop, at.side));
     }
-    if (!Number.isFinite(wait))
-      return stops[at.stop as keyof typeof stops].name;
+    if (!Number.isFinite(wait)) return stops[at.stop].name;
     return "Train to " + name + " in " + Math.ceil(wait) + " s";
   }
-  function carry(o: Player, ride: any) {
-    const trip = trips.find((t: any) => t.visible && t.code === ride.code);
+  function carry(o: Carried, ride: Aboard) {
+    const trip = trips.find((t) => t.visible && t.code === ride.code);
     if (!trip) return false;
     place(o, { ...ride, trip });
     return true;

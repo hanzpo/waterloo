@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { planWalls, stairHeight } from "./plan-walk.ts";
 import { flight, stairEdges } from "./levels.ts";
@@ -25,14 +24,7 @@ const court = -1.68,
   annex = 4.788,
   fourth = 10.125;
 const stairs = climbs.map((args) =>
-  (flight as any)(
-    ...(args as [
-      number | number[],
-      number | number[],
-      number | number[],
-      number | number[],
-    ] as any),
-  ),
+  flight(...(args as [number[], number[], number, number])),
 );
 const within = (x: number, z: number) =>
   x >= 202.83 && x <= 334.238 && z >= -10.002 && z <= 110.35;
@@ -63,7 +55,7 @@ export const e3Doors = entries.map(([id, x, z, y, angle, width, usage]) => ({
 
 // The north addition has floors 01, 03 and 04. Door 1162 rises from
 // the taxi level to the older workshops on 02.
-function northLevel(x: number, z: number, h: any) {
+function northLevel(x: number, z: number, h: number) {
   if (x < 257.71 || x > 300.502 || (z < -6.228 && x > 294.955)) return;
   if (x > 299.367) {
     if (z >= 5.078 && z <= 6.798 && h < 2) return 0.756;
@@ -83,21 +75,15 @@ function northLevel(x: number, z: number, h: any) {
   return storey;
 }
 
-export function e3Level(x: number, z: number, h: number | Matrix4 = 0) {
+export function e3Level(x: number, z: number, h: number = 0) {
   if (!within(x, z)) return;
   if (z < 7.83) return northLevel(x, z, h);
-  if ((h as number) > 9 && z < 41.2 && x > 289) return;
-  if (
-    x >= 289.68 &&
-    x <= 293.313 &&
-    z >= 35.137 &&
-    z <= 40.997 &&
-    (h as number) < 3
-  )
+  if (h > 9 && z < 41.2 && x > 289) return;
+  if (x >= 289.68 && x <= 293.313 && z >= 35.137 && z <= 40.997 && h < 3)
     return lower;
   // The offices project over the ramps at the Davis end. The existing
   // terrazzo walk between the ramps and E5 still owns the corridor.
-  if ((h as number) > (lower + upper) * 0.5 && z < 44) {
+  if (h > (lower + upper) * 0.5 && z < 44) {
     if (onPlan(x, z, upperRun)) return;
     if (galleries.some((p) => onPlan(x, z, p))) return upper;
   }
@@ -106,13 +92,13 @@ export function e3Level(x: number, z: number, h: number | Matrix4 = 0) {
     z <= 107.218 &&
     (z < 104.03 ? x >= 286.53 && x <= 289.58 : x >= 286.325 && x <= 293.32);
   if (!weef && !onPlan(x, z, floorPlate[0])) return;
-  const step = stairHeight(stairs, landings, x, z, h as number);
+  const step = stairHeight(stairs, landings, x, z, h);
   if (step !== undefined) return step;
   if (weef || (x >= 286.53 && x <= 304.11 && z >= 84.22 && z <= 99.76)) {
-    if ((h as number) < (court + lower) * 0.5) return court;
-    return z >= 84.741 && (h as number) > (lower + annex) * 0.5 ? annex : lower;
+    if (h < (court + lower) * 0.5) return court;
+    return z >= 84.741 && h > (lower + annex) * 0.5 ? annex : lower;
   }
-  if ((h as number) > (lower + upper) * 0.5 && z >= 44) {
+  if (h > (lower + upper) * 0.5 && z >= 44) {
     if (galleries.some((p) => onPlan(x, z, p))) return upper;
   }
   return lower;

@@ -1002,13 +1002,13 @@ export function stJacobsMarket(
       roughness: 0.78,
     });
   }
-  const walls: any[] = [];
+  const walls: Edge[] = [];
   const m = frontageMesh(group, walls, { images, material });
   build(m, block);
   const mesh = m.finish("St. Jacobs " + name)!;
   mesh.rotation.y = -0.613;
   mesh.position.set(1198.65, 0, -4355.85);
   for (const [x, z, u, v, ...range] of walls)
-    edges.push([...world(x, z), ...world(u, v), ...range] as any);
+    edges.push([...world(x, z), ...world(u, v), ...range] as Edge);
   return { ...data, b: data.b.filter((row) => row !== block) };
 }

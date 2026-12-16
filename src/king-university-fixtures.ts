@@ -1,4 +1,4 @@
-import type { Group, Object3D } from "three";
+import type { BufferAttribute, Group, Object3D } from "three";
 import type { CityTile, Detail, Edge, SceneMesh, Point } from "./types.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial, Vector3 } from "three";
@@ -96,7 +96,16 @@ function tube(
   if (!run) g.cap(cap, top, skin);
 }
 
-function blend(a: any, b: any, t: number): [number, number] {
+type Boom = [
+  direction: string,
+  u: number,
+  v: number,
+  y: number,
+  blade?: string,
+  mode?: string | false,
+];
+
+function blend(a: number[], b: number[], t: number): [number, number] {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 }
 
@@ -178,7 +187,7 @@ function span(g: FrontageMesh, i: number) {
 
 function casing(
   g: FrontageMesh,
-  rows: any[],
+  rows: [number[], number[], number, number][][],
   column: number,
   f: Frontage,
   y: number,
@@ -192,12 +201,7 @@ function casing(
   f.deck(-r, r, -0.114, 0.099, y + h, color);
   f.deck(-r, r, 0.099, -0.114, y - h, color);
   f.panel(r, -r, y - h, y + h, walk ? "pedBack" : "back", -0.114);
-  (rows[column] as any[]).push([
-    f.point(-r, 0.099),
-    f.point(r, 0.099),
-    y - h,
-    y + h,
-  ]);
+  rows[column].push([f.point(-r, 0.099), f.point(r, 0.099), y - h, y + h]);
   if (walk) {
     f.box(
       -0.23,
@@ -256,7 +260,11 @@ export interface Site {
       ][][];
 }
 
-function junction(g: FrontageMesh, rows: any, site: Site) {
+function junction(
+  g: FrontageMesh,
+  rows: [number[], number[], number, number][][],
+  site: Site,
+) {
   const angles = {
     W: site.avenue,
     E: site.avenue + Math.PI,
@@ -266,24 +274,28 @@ function junction(g: FrontageMesh, rows: any, site: Site) {
   for (const [[x, z, timber], ...booms] of site.supports) {
     const p = [x, z];
     if (!timber) {
-      const top = Math.max(...(booms.map((boom) => boom![3]) as any)) + 0.83;
+      const top =
+        Math.max(...(booms.map((boom) => boom![3]) as number[])) + 0.83;
       tube(g, p, -0.02, p, 0.14, 0.211, 0x969488, 8, 0.204);
       tube(g, p, 0.119, p, 0.22, 0.178, iron, 8);
       tube(g, p, 0.2, p, top, 0.134, "metal", 8, 0.084);
-      g.collision(p as any, p as any, 0.18, -0.05, top);
+      g.collision(p as number[], p as number[], 0.18, -0.05, top);
     }
-    for (const [direction, u, v, y, blade, mode] of booms as any[]) {
+    for (const [direction, u, v, y, blade, mode] of booms as Boom[]) {
       const column = direction === "W" || direction === "E" ? 0 : 1;
       const angle = angles[direction as keyof typeof angles],
         nx = Math.cos(angle),
         nz = Math.sin(angle);
       const face = ([r, s]: (string | number)[] | Point) =>
-        g.face([r as any, s as any], [(r as number) + nz, (s as number) - nx]);
+        g.face(
+          [r as number, s as number],
+          [(r as number) + nz, (s as number) - nx],
+        );
       const head = [u, v],
         frame = face(p);
-      const side = Math.sign((u - (x as number)) * nz - (v - z) * nx);
-      const run = Math.hypot(u - (x as number), v - z);
-      const root = y - 0.063 * run;
+      const side = Math.sign((u! - (x as number)) * nz - (v! - z) * nx);
+      const run = Math.hypot(u! - (x as number), v! - z);
+      const root = y! - 0.063 * run;
       if (mode !== "walk") {
         tube(g, p, root, head, y, 0.094, steel, 6, 0.055);
         casing(g, rows, column, face(head), y);
@@ -291,12 +303,12 @@ function junction(g: FrontageMesh, rows: any, site: Site) {
       if (blade) {
         const half = blade === "avenue" ? 1.17 : 0.95;
         const t = (half + 0.44) / run;
-        const a = blend(head, p, t);
+        const a = blend(head, p as number[], t);
         const sign = g.face(a, [
-          a[0] + side * (u - (x as number)),
-          a[1] + side * (v - z),
+          a[0] + side * (u! - (x as number)),
+          a[1] + side * (v! - z),
         ]);
-        const h = y + (root - y) * t;
+        const h = y! + (root - y!) * t;
         for (const d of [-0.58, 0.58]) {
           const height = h + d * side * 0.063;
           sign.box(
@@ -350,17 +362,20 @@ function junction(g: FrontageMesh, rows: any, site: Site) {
   }
 }
 
+type Aspect = NonNullable<ReturnType<typeof junctionAspect>>;
+type Panel = [a: number[], b: number[], low: number, high: number];
+
 // Put the animated panels at the end of each mesh for a single short UV upload.
-function signals(g: FrontageMesh, groups: { key: string; rows: any }[]) {
+function signals(g: FrontageMesh, groups: { key: string; rows: Panel[][] }[]) {
   let count = 0;
   const panels = groups.map(({ key, rows }) => {
-    const sizes = rows.map((row: number[][], i: number) => {
+    const sizes = rows.map((row, i) => {
       for (const [a, b, low, high] of row)
-        g.wall(a as any, b as any, low, high, i < 2 ? "head" : "ped");
+        g.wall(a, b, low, high, i < 2 ? "head" : "ped");
       count += row.length * 4;
       return row.length * 4;
     });
-    return { key, sizes, end: count, seen: null };
+    return { key, sizes, end: count, seen: null as Aspect | null };
   });
   const mesh = g.finish(groups[0].key + "Fixtures");
   const uv = mesh!.geometry.attributes.uv,
@@ -390,11 +405,11 @@ function signals(g: FrontageMesh, groups: { key: string; rows: any }[]) {
         }
         start = end;
       }
-      group.seen = state as any;
+      group.seen = state!;
     }
     if (!dirty) return;
-    (uv as any).clearUpdateRanges();
-    (uv as any).addUpdateRange(first * 2, count * 2);
+    (uv as BufferAttribute).clearUpdateRanges();
+    (uv as BufferAttribute).addUpdateRange(first * 2, count * 2);
     uv.needsUpdate = true;
   }
   mesh!.castShadow = false;
@@ -446,7 +461,7 @@ export function bindKingUniversitySignals(scene: SceneMesh | Group) {
   const { array } = geometry.index!;
   const university = [[], [], [], []],
     crossing = [[], [], [], []];
-  const keep: any[] = [];
+  const keep: number[] = [];
   const point = (i: number) =>
     new Vector3()
       .fromBufferAttribute(position, i)
@@ -470,7 +485,12 @@ export function bindKingUniversitySignals(scene: SceneMesh | Group) {
       top = point(c);
     const rows = l.z > 0 ? crossing : university;
     const column = motor ? (u === 6 ? 1 : 0) : u === 496 ? 3 : 2;
-    (rows[column] as any[]).push([[l.x, l.z], [r.x, r.z], l.y, top.y] as any);
+    (rows[column] as [number[], number[], number, number][]).push([
+      [l.x, l.z],
+      [r.x, r.z],
+      l.y,
+      top.y,
+    ]);
   }
   if (array.length - keep.length !== 24 * 6) return;
   geometry.setIndex(keep);

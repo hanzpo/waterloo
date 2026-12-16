@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { onPlan } from "./plan.ts";
 import { physicsLevels, physicsOutline, physicsWalls } from "./physics-plan.ts";
@@ -34,17 +33,15 @@ const physicsUpper = [
 ];
 const physicsRoof = [161.934, 107.371, 170.385, 137.052];
 
-export function physicsLevel(x: number, z: number, h: number | Matrix4 = 0) {
+export function physicsLevel(x: number, z: number, h: number = 0) {
   if (x < 95 || x > 192.51 || z < 45.266 || z > 162.6) return;
   if (x >= 108.52 && z < 162.516) {
     // The Engineering 2 deck continues west through the east wall.
-    if (x >= 191.35 && z >= 143.89 && z <= 146.44 && (h as number) > 5.6)
-      return three;
+    if (x >= 191.35 && z >= 143.89 && z <= 146.44 && h > 5.6) return three;
     const stair = physicsStairLevel(x, z, h);
     if (stair !== undefined) return stair;
-    if ((h as number) > 9.46 && inBox(x, z, physicsRoof)) return four;
-    if ((h as number) > 1.69 && onPlan(x, z, physicsUpper))
-      return (h as number) > 5.57 ? three : two;
+    if (h > 9.46 && inBox(x, z, physicsRoof)) return four;
+    if (h > 1.69 && onPlan(x, z, physicsUpper)) return h > 5.57 ? three : two;
     if (onPlan(x, z, physicsOutline)) return g;
   }
   return physicsGrade(x, z);
@@ -82,15 +79,13 @@ export function physicsPerimeter(walls: Walls) {
     const side = walls.between(y - 0.57, y + 3.262);
     const point = (u: number) => (across ? [u, at] : [at, u]);
     let u = start;
-    for (const d of gaps as any) {
+    for (const d of gaps) {
       if (d.kind === "fixed") continue;
       const v = d.centre - d.width / 2;
-      if (v - (u as number) > 0.002)
-        side.add(point(u as number), point(v), thickness / 2);
+      if (v - u > 0.002) side.add(point(u), point(v), thickness / 2);
       u = d.centre + d.width / 2;
     }
-    if (end > u)
-      side.add(point(u as number), point(end as number), thickness / 2);
+    if (end > u) side.add(point(u), point(end), thickness / 2);
   }
   const wall = walls.between(-1.1, 3.19);
   wall.poly(physicsOutline.slice(2, 8));

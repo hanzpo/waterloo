@@ -1,3 +1,4 @@
+import type { Pen } from "./north-trim.ts";
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { textures as t, PI } from "./build.ts";
@@ -132,7 +133,7 @@ const eastBack = edge([
   [25.923, 12.719],
   [29.083, 13.633],
 ]);
-function paving(b: Build, p: any) {
+function paving(b: Build, p: Pen) {
   const { curb, slab } = p;
   const paving = (outline: number[][], mat = t.path) =>
     slab(outline, mat, 0.034);
@@ -160,9 +161,9 @@ function paving(b: Build, p: any) {
   for (let i = 1; i < joins.length; i++) {
     const pts = [
       [...joins[i - 1][0]!],
-      [...(joins[i - 1][1] as any)],
+      [...joins[i - 1][1]!],
       [...joins[i][1]!],
-      [...(joins[i][0] as any)],
+      [...joins[i][0]!],
     ].map(([x, z]) => [x, z]);
     const walk = i === 1 || i === 4;
     b.face(
@@ -230,7 +231,7 @@ function landingSlab(b: Build) {
   ])
     skirt(start, end, 0.111, 0.111);
 }
-function paint(p: any) {
+function paint(p: Pen) {
   const { line, yellow } = p;
   line(at(-27.29, -9.724), at(-23.305, -9.513), 0.415);
   line(at(-23.105, -9.51), at(-23.659, -12.611), 0.097, yellow);
@@ -268,7 +269,7 @@ function paint(p: any) {
   ])
     line(at(a, c), at(u, v), 0.103, yellow, 0.026);
 }
-export function clubStop(b: Build, p: any) {
+export function clubStop(b: Build, p: Pen) {
   paving(b, p);
   paint(p);
   shelter(b);
@@ -480,7 +481,7 @@ function busFlag(b: Build) {
   }
   post(b, x, z, 0.244, 1.79);
 }
-function stopDetails(b: Build, p: any) {
+function stopDetails(b: Build, p: Pen) {
   const [x, z] = at(-18.361, 11.725);
   northStop(b, x, z, theta - PI * 0.5, 0);
   const a = at(-29.811, -10.936);

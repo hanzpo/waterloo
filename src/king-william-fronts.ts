@@ -1,3 +1,4 @@
+import type { LotRow } from "./king-lots.ts";
 import type { CityTile, Detail, Edge, GroundSheet, Point } from "./types.ts";
 import type { Object3D } from "three";
 import { MeshStandardMaterial } from "three";
@@ -75,7 +76,7 @@ const images = {
   white: [23, 19, 1, 1],
 };
 
-const sites: Record<string, number[][]> = {
+const sites: Record<string, LotRow<number>[]> = {
   "2_4": [[1172, 1860.4, 171]],
   "3_4": [
     [1219.3, 1735.8, 150],

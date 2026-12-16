@@ -162,7 +162,7 @@ function bench(
     d: number;
     w: number;
     turned: boolean;
-    chairs: { x: number; z: any; yaw: number }[];
+    chairs: { x: number; z: number; yaw: number }[];
     places: number;
     laptop: boolean;
   },

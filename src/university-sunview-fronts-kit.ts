@@ -3,7 +3,7 @@ import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 
 import { eastGrade } from "./east-grade.ts";
 
-export const grade = ([x, z]: any) => eastGrade(x, z) ?? 0;
+export const grade = ([x, z]: number[]) => eastGrade(x, z) ?? 0;
 export const plane = (g: FrontageMesh) => g.face([0, 0], [1, 0]);
 export const panes = [
   0xfffdf9, 0xeaeef1, 0xefe8e2, 0xe2e4e8, 0xf8f4ec, 0xf9fcff, 0xd7dbe0,
@@ -61,8 +61,8 @@ export function skin(
 
 export function side(
   g: FrontageMesh,
-  a: any,
-  b: any,
+  a: number[],
+  b: number[],
   top: number,
   material: string,
   tint?: number | number[],
@@ -83,8 +83,8 @@ export function side(
 
 export function bays(
   g: FrontageMesh,
-  a: any,
-  b: any,
+  a: number[],
+  b: number[],
   y: number,
   top: number,
   material: string,

@@ -1,5 +1,6 @@
 // William Tutte Colloquium Room. The soffit returns behind the inner
 // wall, clear of the 06 ring round the double-height opening.
+import type { Walls } from "./motion.ts";
 import type { World } from "./world.ts";
 import { MeshStandardMaterial } from "three";
 import { Build, PI, canvas, textures as t } from "./build.ts";
@@ -277,7 +278,7 @@ export function tutteRoom(world: World) {
   b.walls = floorWalls(
     world.walls.between(r.y! - 0.27, r.y! + 1.736),
     r.frame,
-  ) as any;
+  ) as Walls;
   const wool = t.broadloom.clone();
   wool.color.setHex(0x776857);
   b.floor(rectangle(-6.123, 6.123, 0, 11.347), 0, wool);
@@ -295,6 +296,6 @@ export function tutteRoom(world: World) {
       b.walls.rect(x, v, width, 0.541, false);
       b.contact(x, v, width + 1.044, 1.123, 0.013);
     }
-  for (const s of roomSeats(r)) if (!s.bench) tutteChair(b, s.u, s.v);
+  for (const s of roomSeats(r)) if (!s.bench) tutteChair(b, s.u!, s.v!);
   registerClass(world, r, b.finish());
 }

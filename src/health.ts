@@ -22,7 +22,7 @@ export function health(b: Build, data: Campus) {
   hallmanNorth(b);
   hallmanSouth(b);
   // Keep the fitted counter collisions on the lower floor of the café.
-  const kiosk = Object.create(b);
+  const kiosk: Build = Object.create(b);
   kiosk.walls = b.walls.between(-0.036, 3.475);
   fitOut(kiosk, byId.AHS, b.actions, b.layout);
   // Hallman supplies the exterior walls and the link below 1653.

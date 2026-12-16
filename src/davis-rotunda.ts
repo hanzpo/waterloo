@@ -33,7 +33,7 @@ const whiteLid = new T.MeshStandardMaterial({
 });
 const head = 3.543;
 function spans(
-  points: number[][] | (number[] | undefined)[],
+  points: number[][],
   draw: (a: number[] | undefined, b: number[] | undefined, i: number) => void,
 ) {
   for (let i = 1; i < points.length; i++) draw(points[i - 1], points[i], i);
@@ -86,7 +86,7 @@ function corridor(b: Build) {
       panel(0.108, 0.129, length - 0.011, 0.169, 0.035, dark);
     });
   for (const [i, points] of returns.entries()) {
-    spans(points, (p, q) => {
+    spans(points!, (p, q) => {
       const baffle = i >= 7;
       const high = baffle ? 2.08 : 3.842;
       b.line(
@@ -400,20 +400,24 @@ function glazing(b: Build) {
       b.box(x, 1.066, z, w, 0.027, 0.026, 0xb9cbc3, a);
       b.box(p![0], 1.781, p![1], 0.087, 3.43, 0.192, teal, a);
       // Short yellow guards on the inner face of each glazed bay.
-      const inside = ([x, z]: any): [number, number] => [
+      const inside = ([x, z]: number[]): [number, number] => [
         x - (x - 216.359) * 0.01,
         z - (z + 130.198) * 0.01,
       ];
-      b.line(inside(p), inside(q), 0.729, 0.043, 0.043, 0xd9a91e, t.painted);
+      b.line(inside(p!), inside(q!), 0.729, 0.043, 0.043, 0xd9a91e, t.painted);
       const post = (point: number[] | undefined) => {
-        const [rx, rz] = inside(point);
+        const [rx, rz] = inside(point!);
         b.box(rx, 0.389, rz, 0.048, 0.637, 0.048, 0xd9a91e, a, 0, 0, t.painted);
       };
       if (i % 2 === 1) post(p);
       if (i === arc.length - 1) post(q);
     });
   b.floor(
-    [...fishbowl.flat(), ...returns[3], ...returns[2].slice().reverse()] as any,
+    [
+      ...fishbowl.flat(),
+      ...returns[3],
+      ...returns[2].slice().reverse(),
+    ] as number[][],
     head - 0.009,
     whiteLid,
     [],
