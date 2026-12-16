@@ -1,7 +1,7 @@
 import type { Painter, SceneMesh } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { CanvasTexture } from "three";
-import { groundY } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 import {
   BufferAttribute,
   MeshStandardMaterial,

@@ -15,7 +15,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { Texture, Vector3, Raycaster, PerspectiveCamera } from "three";
 import { offlineWorld } from "../scripts/offline-world.ts";
-import { groundY, Player } from "../src/motion.ts";
+import { Player } from "../src/motion.ts";
+import { groundY } from "../src/ground-height.ts";
 import { point, boardingCentre, location } from "../src/island.ts";
 import {
   parkPoint,

@@ -3,7 +3,7 @@ import type { LoopVehicle } from "../src/road-types.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { offlineWorld } from "../scripts/offline-world.ts";
-import { groundY } from "../src/motion.ts";
+import { groundY } from "../src/ground-height.ts";
 import {
   crossings,
   laneOffset,

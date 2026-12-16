@@ -4,7 +4,7 @@ import { clamp } from "./scalar.ts";
 import type { Car, SceneMesh } from "./types.ts";
 
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { groundY } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 
 // A limp person is thirteen solid parts joined at the real joints. Every part
 // has its own mass, and every joint has the range and the stiffness of a body.

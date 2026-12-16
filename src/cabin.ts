@@ -11,7 +11,8 @@ import type {
 import type { Peer } from "./multiplayer.ts";
 import { Vector3 } from "three";
 import type { Walls } from "./motion.ts";
-import { delta, groundY, Player } from "./motion.ts";
+import { delta, Player } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 
 // Riding is a matter of place. Anyone who passes an open door at floor
 // height moves in the vehicle's frame from then on, whether they walk, roll

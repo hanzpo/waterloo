@@ -18,7 +18,7 @@ import { arrivals } from "./multiplayer-arrivals.ts";
 import { validDents } from "./car-damage.ts";
 import { startGesture } from "./gestures.ts";
 import { censor } from "./moderation.ts";
-import { groundY } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 import { remoteParking } from "./multiplayer-parking.ts";
 import { hearState, newPeer, remotePlayers } from "./multiplayer-players.ts";
 import { roomLink } from "./multiplayer-link.ts";

@@ -38,7 +38,7 @@ import { installMath } from "./math.ts";
 import { saveProgress } from "./menus.ts";
 import { loadCampus } from "./mobile-campus.ts";
 import { loadModels } from "./models.ts";
-import { groundY } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 import { loadMoves } from "./moves.ts";
 import { multiplayer } from "./multiplayer.ts";
 import { accepted, funds, openAccount } from "./my-account.ts";

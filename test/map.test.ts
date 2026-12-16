@@ -3,7 +3,8 @@ import test from "node:test";
 import { cityExtent } from "../src/city-extent.ts";
 import { districts, mapGestures, mapView, parkStops } from "../src/map-view.ts";
 import { arrival, places } from "../src/places.ts";
-import { groundY, Player } from "../src/motion.ts";
+import { Player } from "../src/motion.ts";
+import { groundY } from "../src/ground-height.ts";
 
 test("the open map zooms around the pointer and stops at the city limits", () => {
   for (const [w, h] of [

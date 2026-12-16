@@ -3,7 +3,7 @@
 import { writeFileSync } from "node:fs";
 import { Matrix4, Vector3 } from "three";
 import { offlineWorld } from "./offline-world.ts";
-import { groundY } from "../src/motion.ts";
+import { groundY } from "../src/ground-height.ts";
 
 const [x0, z0, x1, z1] = [-700, -900, 1500, 2600];
 const { world } = await offlineWorld();

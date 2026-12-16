@@ -1,7 +1,7 @@
 import type { BusStop, LineBus } from "./road-types.ts";
 import type { Player } from "./motion.ts";
 import type { busLine } from "./bus-line.ts";
-import { groundY } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 
 interface Due {
   point: ReturnType<typeof boardingPoint>;

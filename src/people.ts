@@ -7,7 +7,7 @@ import type { Player, Walls } from "./motion.ts";
 import { level } from "./graphics.ts";
 import { scooterGrid } from "./vehicle-grid.ts";
 import { tapPhase, tapWeight } from "./ion-fare.ts";
-import { groundY } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 import { davisCrowd } from "./davis-crowd.ts";
 import { crowdLooks } from "./appearance.ts";
 import { pedestrianPaths } from "./pedestrian-paths.ts";

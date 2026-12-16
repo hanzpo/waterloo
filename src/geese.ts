@@ -3,7 +3,8 @@ import type { Person } from "./types.ts";
 import type { World } from "./world.ts";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { delta, damp, groundY } from "./motion.ts";
+import { delta, damp } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 import { gestureTiming } from "./gesture-timing.ts";
 import { rand } from "./build.ts";
 

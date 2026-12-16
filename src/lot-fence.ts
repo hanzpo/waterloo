@@ -4,7 +4,7 @@ import type { Player, Pull } from "./motion.ts";
 import * as T from "three";
 import { canvas, textures as t } from "./build.ts";
 import { eastGrade } from "./east-grade.ts";
-import { groundY } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 import {
   bays,
   bayDistance,

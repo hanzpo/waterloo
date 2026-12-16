@@ -6,7 +6,8 @@ import test from "node:test";
 import { cityLayout } from "../src/city-layout.ts";
 import { planWalls } from "../src/plan-walk.ts";
 import { paving } from "../src/king-university-walls.ts";
-import { groundY, Walls } from "../src/motion.ts";
+import { Walls } from "../src/motion.ts";
+import { groundY } from "../src/ground-height.ts";
 import { cooperative, housingGrade } from "../src/phillip-courts.ts";
 import { tileSize, roadWidths } from "../src/city-plan.ts";
 import {

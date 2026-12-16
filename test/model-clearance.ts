@@ -2,7 +2,7 @@ import type { World } from "../src/world.ts";
 import assert from "node:assert/strict";
 import { Raycaster, Vector3 } from "three";
 import { indexRoutes } from "../scripts/route-geometry.ts";
-import { groundY } from "../src/motion.ts";
+import { groundY } from "../src/ground-height.ts";
 
 // Walk the same route over the rendered meshes. Include both buildings at
 // a link so a leftover end cap or a gap between their floors fails the test.

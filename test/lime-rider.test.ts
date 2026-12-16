@@ -12,7 +12,8 @@ import { actors, appearance } from "../src/appearance.ts";
 import { limeLayout } from "../src/lime-layout.ts";
 import { createLime } from "../src/lime-model.ts";
 import { limeMotion, limeRigs } from "../src/lime-rider.ts";
-import { groundY, Player } from "../src/motion.ts";
+import { Player } from "../src/motion.ts";
+import { groundY } from "../src/ground-height.ts";
 import { studentPose } from "../src/pose.ts";
 
 async function model(name: string) {

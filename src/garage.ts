@@ -26,7 +26,8 @@ import {
 } from "./garage-entry.ts";
 import { carLooks } from "./garage-looks.ts";
 import { trace } from "./garage-remote.ts";
-import { Player, delta, groundY } from "./motion.ts";
+import { Player, delta } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 import { carReturn, states } from "./session.ts";
 import { stepY } from "./stair-steps.ts";
 import { vehicleGrid } from "./vehicle-grid.ts";

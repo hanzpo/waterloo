@@ -1,7 +1,7 @@
 import type { Build } from "./build.ts";
 import * as T from "three";
 import { texture } from "./build.ts";
-import { groundY } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 
 // Region of Waterloo stop ID, pole, approaching bus heading and route plates.
 // prettier-ignore

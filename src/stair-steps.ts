@@ -1,5 +1,5 @@
 import data from "./stair-steps.json" with { type: "json" };
-import { groundY } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 
 // The ground under most outdoor stairs is a slope through the backs of the
 // steps. Here the steps are the ones that the scene draws, for what stands

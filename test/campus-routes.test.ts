@@ -33,7 +33,8 @@ import { offlineWorld } from "../scripts/offline-world.ts";
 import { indexRoutes } from "../scripts/route-geometry.ts";
 import { walks } from "../scripts/walk-routes.ts";
 import { openings } from "../src/openings.ts";
-import { groundY, Player } from "../src/motion.ts";
+import { Player } from "../src/motion.ts";
+import { groundY } from "../src/ground-height.ts";
 import {
   arrival,
   byId,

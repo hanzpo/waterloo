@@ -1,4 +1,5 @@
-import { delta, damp, groundY } from "./motion.ts";
+import { delta, damp } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 import { limitCamera } from "./camera-limits.ts";
 import { PI } from "./build.ts";
 import { topSpeed } from "./driving.ts";

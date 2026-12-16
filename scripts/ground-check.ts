@@ -3,7 +3,7 @@ import type { WallEdge } from "../src/motion.ts";
 import { parseArgs } from "node:util";
 import { offlineWorld } from "./offline-world.ts";
 import { sceneRays } from "./overlaps.ts";
-import { groundY } from "../src/motion.ts";
+import { groundY } from "../src/ground-height.ts";
 import { streetStops, parkStops } from "../src/map-view.ts";
 import { byId, arrival } from "../src/places.ts";
 

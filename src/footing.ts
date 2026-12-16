@@ -2,7 +2,8 @@ import { clamp } from "./scalar.ts";
 import type { Car } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { carPoint, halfWidth } from "./driving.ts";
-import { delta, groundY, Player } from "./motion.ts";
+import { delta, Player } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 
 // How a walker that the game controls stands on the ground and goes round
 // what is in the way, by the same rules as a player on foot.

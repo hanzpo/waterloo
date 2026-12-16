@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { offlineWorld } from "../scripts/offline-world.ts";
 import { accessDistance, alight, halfWidth } from "../src/driving.ts";
-import { Player, groundY } from "../src/motion.ts";
+import { Player } from "../src/motion.ts";
+import { groundY } from "../src/ground-height.ts";
 import { trafficPlan } from "../src/traffic.ts";
 
 test("Stealing a traffic car puts the player in a matching car where it stood", async () => {

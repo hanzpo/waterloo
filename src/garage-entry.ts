@@ -3,7 +3,8 @@ import type { Car, Driving, SceneMesh } from "./types.ts";
 import * as T from "three";
 import { entryLength, entryPose, entrySpots } from "./car-entry.ts";
 import { maxSteer, seatLayout } from "./car-layout.ts";
-import { Player, groundY, type Walls } from "./motion.ts";
+import { Player, type Walls } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 
 interface Stand {
   x: number;

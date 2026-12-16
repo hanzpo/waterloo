@@ -9,7 +9,8 @@ import { limeLayout, limeSteer } from "./lime-layout.ts";
 import { createLime, parkedRange } from "./lime-model.ts";
 import { createBike } from "./bike-model.ts";
 import { localFrame } from "./cabin.ts";
-import { damp, delta, groundY } from "./motion.ts";
+import { damp, delta } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 
 const wheelbase = limeLayout.frontAxle[2] - limeLayout.rearAxle[2];
 

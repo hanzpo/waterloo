@@ -4,7 +4,7 @@ import type { vehicleGrid } from "./vehicle-grid.ts";
 import type { Player } from "./motion.ts";
 import { bikeCode, limeCode } from "./ride-code.ts";
 import { localFrame } from "./cabin.ts";
-import { groundY } from "./motion.ts";
+import { groundY } from "./ground-height.ts";
 
 // Every scooter and bike has one number in the whole room. A held one is
 // with a rider, so it is neither drawn nor offered where it last stood.

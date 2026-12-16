@@ -404,7 +404,7 @@ test("A car opens the Davis sliding doors, drives in and backs out", async () =>
     world: { walls },
     doors,
   } = await offlineWorld();
-  const { groundY } = await import("../src/motion.ts");
+  const { groundY } = await import("../src/ground-height.ts");
   for (const [x, z, angle, throttle] of [
     [250, -108.95, -Math.PI / 2, 0.6],
     [270, -108.95, -Math.PI / 2, 0.6],
