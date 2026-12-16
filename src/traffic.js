@@ -1119,6 +1119,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
       { model: sedan, label: "sedan" },
       { model: suv, label: "SUV" },
     ];
+    return batch.group;
   };
   return update;
 }

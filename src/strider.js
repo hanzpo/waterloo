@@ -121,7 +121,6 @@ export function rounds(row, clock, shift, stature) {
     done: false,
     left: Infinity,
     pace,
-    coffee: true,
     step() {},
     // Where the plan has this person now, for when nobody is near.
     sync() {

@@ -2678,7 +2678,8 @@ async function init() {
       dress(world, models);
       boards.bikes(world.bikes);
       precompile?.(world.fleet.cabins)?.catch?.(() => {});
-      traffic.models(models[1], models[2]);
+      const cars = traffic.models(models[1], models[2]);
+      precompile?.(cars)?.catch?.(() => {});
     })
     .catch(console.error);
   Promise.all([

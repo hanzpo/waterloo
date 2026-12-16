@@ -249,16 +249,22 @@ export function citizens(town, size = population) {
     return { seconds, date, weekday: weekday > 0 && weekday < 6 };
   }
   const found = [];
-  // Everyone who is on a walk near a point now.
-  function near(clock, { x, z }, range) {
-    found.length = 0;
-    const { seconds, date, weekday } = local(clock);
+  // Plan the day a little in each frame. True when the plan is complete.
+  function ready(clock, count = 150) {
+    const { date, weekday } = local(clock);
     if (!days.has(date)) {
       for (const old of days.keys()) if (Math.abs(old - date) > 1) days.delete(old);
       days.set(date, plan(date, weekday));
     }
     const book = days.get(date);
-    book.ready ||= book.fill(near.hurry ? size : 400);
+    return (book.ready ||= book.fill(count));
+  }
+  // Everyone who is on a walk near a point now.
+  function near(clock, { x, z }, range) {
+    found.length = 0;
+    const { seconds, date } = local(clock);
+    const book = days.get(date);
+    if (!book) return found;
     for (const leg of book.boxes.get(Math.floor(seconds / slot)) ?? []) {
       if (leg.start > seconds || leg.end <= seconds) continue;
       const { walk, back } = leg.way;
@@ -285,7 +291,7 @@ export function citizens(town, size = population) {
   }
   // How far along the walk the plan says someone is now.
   const due = (leg, clock) => (local(clock).seconds - leg.start) * leg.pace;
-  return { places, paths, walks, near, due, day, local, route };
+  return { places, paths, walks, near, ready, due, day, local, route };
 }
 
 export function seek(marks, s) {

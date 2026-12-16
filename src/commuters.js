@@ -248,9 +248,9 @@ export function commuters({
     seek = 0;
   function meet(dt, player, limit) {
     seek -= dt;
-    if (!folk || seek > 0) return;
-    seek = 0.35;
     const now = clock();
+    if (!folk?.ready(now) || seek > 0) return;
+    seek = 0.35;
     const jumped = !here || far([here.x, here.z], player) > 45;
     here = { x: player.x, z: player.z };
     const ahead = [Math.sin(player.angle), Math.cos(player.angle)];

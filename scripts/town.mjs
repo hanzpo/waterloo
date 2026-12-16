@@ -363,10 +363,16 @@ const onFoot = {
   footway: 1, pedestrian: 1, path: 1, cycleway: 1.05, steps: 1.15, service: 1.5,
   living_street: 1.3, residential: 1.45, unclassified: 2, tertiary: 2.6,
 };
+// Places that scripts/town-walk.mjs could not get through.
+const blocked = read("scripts/town-blocked.json");
 const clear = (points) => {
   for (let i = 1; i < points.length; i++) {
     const [a, b] = [points[i - 1], points[i]];
     const n = Math.max(2, Math.ceil(dist(a, b) / 2));
+    for (const q of blocked) {
+      const t = Math.min(1, Math.max(0, ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / (dist(a, b) ** 2 || 1)));
+      if (dist(q, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) < 3) return false;
+    }
     for (let k = 1; k < n; k++)
       if (inside(a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n))
         return false;
