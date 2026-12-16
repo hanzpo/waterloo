@@ -27,6 +27,12 @@ For automatic pressure, pass an array of opponents’ positions as `defenders` a
 
 The committed motion pack runs on the game's student skeleton. Source video, the CMU archive and the detector stay out of the client. The pack starts with the little-endian byte offset of the sample data and a padded JSON index. Each frame stores the hip and ball centres in millimetres and local joint quaternions as signed 16-bit components in XYZW order. Forward is +Z. Mirror playback swaps the limbs, reflects the whole path and preserves the clock.
 
+## Comparing live possessions
+
+Run `npm run basketball:record`, then `npm run basketball` and open [Motion review](http://127.0.0.1:5191/review.html). The recorder sends identical inputs through two versions of the pickup Worker and client at 60 Hz with 20 Hz snapshots. The first version defaults to `c7b14c9e`. To compare with another basketball revision, run `npm run basketball:record -- <revision>`. The second version reads the working tree. Record again after editing either engine or rebaking the pack.
+
+Drag to orbit both cameras together, scroll to zoom, press Space to pause and use the arrow keys to step one frame. The labels show the clip and court speed. **Show reference** adds the corresponding local recording if available. **Choose film** opens a file locally. The offset shifts the reference clock in seconds. The recordings and pose data in `.replays` stay out of Git and the game build.
+
 ## Rebuilding the pack
 
 Use the repository root. Keep local source files under `.refs`. See [the asset credits](../../public/credits.md) for the authors, source links and licences.

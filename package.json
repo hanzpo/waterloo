@@ -14,6 +14,7 @@
     "deploy": "cf deploy",
     "play": "node scripts/play.mjs",
     "basketball": "vite --config scripts/basketball/vite.config.js",
+    "basketball:record": "node scripts/basketball/record.mjs",
     "mobile": "node scripts/mobile.mjs",
     "stream": "node scripts/stream.mjs",
     "verify": "node scripts/verify.mjs",

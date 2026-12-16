@@ -90,7 +90,7 @@ function cameraRig(camera, canvas, floor) {
   };
 }
 
-export async function setup(canvas, lib) {
+export async function courtStage(canvas, lib, count) {
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -122,7 +122,9 @@ export async function setup(canvas, lib) {
   ]);
   const { floor, ripple } = court(scene, arena);
   const cast = actorLibrary(model.model, model.id, load, false, portrait.scene);
-  const team = [first, newLook()].map((look) => {
+  const team = Array.from({ length: count }, (_, i) =>
+    i ? newLook() : first,
+  ).map((look) => {
     const actor = cast.make(look, true),
       bones = {};
     floor.add(actor.scene);
@@ -144,7 +146,6 @@ export async function setup(canvas, lib) {
   });
   const ball = basketballMesh();
   floor.add(ball);
-  const rig = cameraRig(camera, canvas, floor);
   const key = new T.DirectionalLight(0xfff4e7, 2.22);
   key.castShadow = true;
   key.shadow.mapSize.set(1536, 1536);
@@ -161,6 +162,18 @@ export async function setup(canvas, lib) {
   const fill = new T.HemisphereLight(0xfffcf6, 0xf1caaa, 0.52);
   scene.add(key, key.target, fill);
   const direction = new T.Vector3(-3.4, 10, 3.3);
+  function draw(target) {
+    key.target.position.copy(floor.localToWorld(target));
+    key.position.copy(key.target.position).add(direction);
+    renderer.render(scene, camera);
+  }
+  return { renderer, camera, floor, ripple, team, ball, draw };
+}
+
+export async function setup(canvas, lib) {
+  const { renderer, camera, floor, ripple, team, ball, draw } =
+    await courtStage(canvas, lib, 2);
+  const rig = cameraRig(camera, canvas, floor);
   const axis = new T.Vector3();
   const orientation = new T.Quaternion();
   let lastPlay = null;
@@ -220,9 +233,7 @@ export async function setup(canvas, lib) {
     body.copy(players[engine.owner].root);
     if (engine.showPartner) body.lerp(players[1 - engine.owner].root, 0.5);
     body.setY(0.25);
-    key.target.position.copy(floor.localToWorld(body));
-    key.position.copy(key.target.position).add(direction);
-    renderer.render(scene, camera);
+    draw(body);
   }
   return {
     render,

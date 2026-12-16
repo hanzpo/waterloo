@@ -1,0 +1,214 @@
+import { MathUtils, Vector3 } from "three";
+import { loadBasketball } from "../../src/basketball-motion.js";
+import { courtStage } from "./scene.js";
+
+const $ = (selector) => document.querySelector(selector);
+const canvas = $("canvas"),
+  film = $("video"),
+  scrub = $("#position");
+const select = $("#play"),
+  status = $("#loading");
+
+async function data(name) {
+  const res = await fetch("./.replays/" + name + ".json", {
+    cache: "no-store",
+  });
+  if (!res.ok || !res.headers.get("content-type")?.includes("application/json"))
+    throw Error("Run npm run basketball:record to generate the plays.");
+  return res.json();
+}
+
+async function review() {
+  const { fps, plays } = await data("index");
+  for (const [i, p] of plays.entries()) select.add(new Option(p.name, i));
+  const lib = await loadBasketball();
+  const { renderer, camera, floor, team, ball, draw } = await courtStage(
+    canvas,
+    lib,
+    1,
+  );
+  const pose = lib.makePose(),
+    target = new Vector3(),
+    focus = new Vector3();
+  const undo = floor.quaternion.clone().invert();
+  const labels = [$("#old"), $("#new")];
+  let pair,
+    play,
+    total,
+    time = 0,
+    running = true,
+    angle = 0,
+    tilt = 0.17,
+    zoom = 1,
+    showing = false,
+    local;
+
+  function reference(enabled) {
+    showing = enabled;
+    const show = enabled && !!film.getAttribute("src");
+    $("figure").hidden = !show;
+    $("#film").disabled = !film.getAttribute("src");
+    $("#film").textContent = show ? "Hide reference" : "Show reference";
+    $("#film").setAttribute("aria-pressed", String(show));
+    if (!show) film.pause();
+  }
+  function sync() {
+    if ($("figure").hidden || !Number.isFinite(film.duration)) return;
+    const t = time + Number($("#offset").value);
+    const live = running && t >= 0 && t < film.duration;
+    const goal = MathUtils.clamp(t, 0, film.duration);
+    if (
+      Math.abs(film.currentTime - goal) > (live ? 0.078 : 0.001) &&
+      !film.seeking
+    )
+      film.currentTime = goal;
+    if (live && film.paused) film.play().catch(() => {});
+    else if (!live && !film.paused) film.pause();
+  }
+  function angleForPlay() {
+    angle =
+      $("#angle").value === "" ? (play.angle ?? 0) : Number($("#angle").value);
+    zoom = 1;
+    tilt = 0.17;
+  }
+  async function load() {
+    const id = select.value;
+    pair = null;
+    status.hidden = false;
+    status.textContent = "Loading play";
+    film.pause();
+    const recordings = await Promise.all([
+      data(id + "-before"),
+      data(id + "-after"),
+    ]);
+    if (select.value !== id) return;
+    play = plays[id];
+    pair = recordings.map((recording) => ({
+      ...recording,
+      order: lib.bones.map((b) => recording.bones.indexOf(b)),
+    }));
+    time = 0;
+    total = Math.min(...pair.map((r) => r.frames.length));
+    scrub.max = total - 1;
+    if (local) URL.revokeObjectURL(local);
+    local = null;
+    if (play.ref) film.src = "./.replays/" + play.ref + ".mp4";
+    else film.removeAttribute("src");
+    film.load();
+    film.playbackRate = Number($("#rate").value);
+    $("#offset").value = play.offset ?? 0;
+    reference(showing);
+    angleForPlay();
+    status.hidden = true;
+    history.replaceState(null, "", "#" + id);
+  }
+  function toggle(on = !running) {
+    running = on;
+    $("#toggle").textContent = on ? "Pause" : "Play";
+  }
+  function seek(n) {
+    if (!pair) return;
+    toggle(false);
+    time = MathUtils.clamp(n, 0, total - 1) / fps;
+  }
+  const step = (d) => seek(Math.floor(time * fps + 0.00001) + d);
+  $("#toggle").onclick = () => toggle();
+  $("#prev").onclick = () => step(-1);
+  $("#next").onclick = () => step(1);
+  $("#film").onclick = () => reference(!showing);
+  $("#rate").onchange = () => {
+    film.playbackRate = Number($("#rate").value);
+  };
+  $("#angle").onchange = angleForPlay;
+  scrub.oninput = () => seek(Number(scrub.value));
+  $("input[type=file]").onchange = ({ target }) => {
+    if (!target.files.length) return;
+    if (local) URL.revokeObjectURL(local);
+    film.src = local = URL.createObjectURL(target.files[0]);
+    $("#offset").value = 0;
+    reference(true);
+    target.value = "";
+  };
+  window.onkeydown = (e) => {
+    if (
+      e.target.matches("select, input[type=number]") ||
+      e.metaKey ||
+      e.ctrlKey
+    )
+      return;
+    if (e.code === "Space") toggle();
+    else if (e.code === "ArrowLeft") step(-1);
+    else if (e.code === "ArrowRight") step(1);
+    else return;
+    e.preventDefault();
+  };
+  canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
+  canvas.onpointermove = (e) => {
+    if (!canvas.hasPointerCapture(e.pointerId)) return;
+    angle -= e.movementX * 0.011;
+    tilt = MathUtils.clamp(tilt + e.movementY * 0.008, -0.08, 1.34);
+  };
+  canvas.onwheel = (e) => {
+    zoom = MathUtils.clamp(zoom * Math.exp(e.deltaY * 0.001), 0.38, 2);
+    e.preventDefault();
+  };
+  select.onchange = () => load().catch(report);
+  const requested = Number(location.hash.slice(1));
+  if (plays[requested]) select.value = requested;
+  await load();
+  let last = performance.now(),
+    width,
+    height;
+  renderer.setScissorTest(true);
+  renderer.setAnimationLoop((now) => {
+    const dt = MathUtils.clamp((now - last) / 1000, 0, 0.08);
+    last = now;
+    if (!pair) return;
+    const w = Math.floor(canvas.clientWidth / 2),
+      h = canvas.clientHeight;
+    if (!w || !h) return;
+    if (w !== width || h !== height) {
+      width = w;
+      height = h;
+      renderer.setSize(w * 2, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    if (running) time = (time + dt * Number($("#rate").value)) % (total / fps);
+    const index = Math.floor(time * fps + 0.00001) % total;
+    scrub.value = index;
+    $("output").value =
+      (index / fps).toFixed(2) + " / " + (total / fps).toFixed(2) + " s";
+    sync();
+    for (const [side, { frames, changes, order }] of pair.entries()) {
+      const row = frames[index];
+      target.fromArray(row);
+      pose.root.fromArray(row, 3).add(target);
+      for (let j = 0; j < pose.joints.length; j++)
+        pose.joints[j].fromArray(row, 6 + order[j] * 4).normalize();
+      team[0].update(pose);
+      ball.position.fromArray(row, row.length - 9);
+      ball.quaternion.fromArray(row, row.length - 6).premultiply(undo);
+      ball.visible = !!row.at(-2);
+      const [, id, title] = changes.findLast(([start]) => start <= index);
+      labels[side].textContent =
+        (title ?? id) + "  " + row.at(-1).toFixed(1) + " m/s";
+      target.y = 1.12;
+      const radius = zoom * Math.max(4.1, 2.9 / camera.aspect);
+      camera.position
+        .setFromSphericalCoords(radius, Math.PI / 2 - tilt, angle)
+        .add(target);
+      floor.localToWorld(camera.position);
+      camera.lookAt(floor.localToWorld(focus.copy(target)));
+      renderer.setViewport(w * side, 0, w, h);
+      renderer.setScissor(w * side, 0, w, h);
+      draw(target);
+    }
+  });
+}
+
+function report(error) {
+  status.hidden = false;
+  status.textContent = error.message;
+}
+review().catch(report);

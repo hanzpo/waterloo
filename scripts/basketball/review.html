@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Basketball motion review</title>
+    <link rel="stylesheet" href="./review.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Motion review</h1>
+        <select id="play" aria-label="Play"></select>
+        <a href="./">Open practice</a>
+      </header>
+      <section>
+        <div id="court">
+          <canvas></canvas>
+          <div class="label"><b>Before</b><span id="old"></span></div>
+          <div class="label"><b>Current</b><span id="new"></span></div>
+        </div>
+        <figure hidden>
+          <video muted playsinline preload="auto"></video>
+          <figcaption>Reference</figcaption>
+          <label
+            >Offset
+            <input
+              id="offset"
+              type="number"
+              value="0"
+              step="0.05"
+              min="-60"
+              max="60"
+            />
+            s</label
+          >
+        </figure>
+        <p id="loading">Loading court</p>
+      </section>
+      <div class="track">
+        <button id="toggle">Pause</button>
+        <input
+          id="position"
+          type="range"
+          min="0"
+          value="0"
+          step="1"
+          aria-label="Frame"
+        />
+        <output></output>
+      </div>
+      <footer>
+        <button id="prev" aria-label="Previous frame">← Frame</button>
+        <button id="next" aria-label="Next frame">Frame →</button>
+        <select id="rate" aria-label="Playback speed">
+          <option value=".25">0.25×</option>
+          <option value=".5">0.5×</option>
+          <option value="1" selected>1×</option>
+        </select>
+        <select id="angle" aria-label="Camera angle">
+          <option value="">Play camera</option>
+          <option value="0">Front</option>
+          <option value="1.570796">Side</option>
+          <option value="3.141593">Behind</option>
+        </select>
+        <button id="film" aria-pressed="false">Show reference</button>
+        <label class="choose"
+          >Choose film<input type="file" accept="video/*"
+        /></label>
+      </footer>
+    </main>
+    <script type="module" src="./review.js"></script>
+  </body>
+</html>
