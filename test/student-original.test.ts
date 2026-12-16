@@ -1,4 +1,3 @@
-import type { Point } from "../src/types.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Raycaster, Vector3 } from "three";

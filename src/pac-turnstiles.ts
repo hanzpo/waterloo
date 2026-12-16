@@ -1,6 +1,5 @@
-import type { Player } from "./motion.ts";
+import type { Player, Walls } from "./motion.ts";
 import type { Build } from "./build.ts";
-import type { Walls } from "./motion.ts";
 import {
   BoxGeometry,
   BufferAttribute,

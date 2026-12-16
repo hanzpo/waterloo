@@ -25,7 +25,7 @@ export const nhChairs: {
     angle: number;
     width: number;
   }[] = [];
-export const nhSeats: any[] = [];
+const nhSeats: any[] = [];
 function row(
   room: number,
   u: number,

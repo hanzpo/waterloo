@@ -8,7 +8,7 @@ const [one] = expFloors;
 const { PI } = Math;
 // Tables run north/south. Keep a continuous side passage linking both
 // classroom doors. Row-end seats have an approach in that passage.
-export interface Chair {
+interface Chair {
   id: string;
   x: number;
   z: number;
@@ -64,7 +64,7 @@ for (const end of [-1, 1]) {
   });
 }
 
-export const healthSeats = [
+const healthSeats = [
   ...matthewsSeats,
   ...aisleSeats1689,
   ...hallmanSeats,

@@ -1,18 +1,10 @@
+import { lamp } from "./modern-furniture.ts";
 import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { detail, sign, rect } from "./health-detail.ts";
 import { chairShell, chairSled } from "./student-chair.ts";
 import { pasChairs, pasTables, lectureAxis } from "./pas-seats.ts";
-import {
-  pasLevels,
-  ground,
-  bridge,
-  court,
-  upper,
-  N,
-  W,
-  A,
-} from "./pas-plan.ts";
+import { pasLevels, ground, bridge, N, A } from "./pas-plan.ts";
 const dark = 0x23282d,
   aluminium = 0x909290,
   oak = 0xbf976b,
@@ -174,22 +166,6 @@ function chair(
     dark,
     0,
     -0.086,
-  );
-}
-function lamp(b: Build, x: number, y: number, z: number, w = 1.258, d = 0.497) {
-  b.box(x, y + 0.031, z, w, 0.071, d, 0xc4c5be);
-  b.box(
-    x,
-    y - 0.022,
-    z,
-    w - 0.041,
-    0.038,
-    d - 0.051,
-    0xfff9ed,
-    0,
-    0,
-    0,
-    t.sidelight,
   );
 }
 function screen(

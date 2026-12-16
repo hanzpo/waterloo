@@ -1,6 +1,5 @@
-import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { CityTile, Detail, Edge, GroundSheet, Point } from "./types.ts";
 import type { Object3D } from "three";
-import type { Point } from "./types.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { kingLots } from "./king-lots.ts";

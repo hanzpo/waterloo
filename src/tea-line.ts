@@ -1,6 +1,6 @@
 import type { Player } from "./motion.ts";
-import type { journey } from "./commuters.ts";
-import type { quadLane } from "./laurier-quad-walks.ts";
+
+
 import type { Car } from "./types.ts";
 import { elora } from "./elora-floor.ts";
 import { delta } from "./motion.ts";
@@ -43,7 +43,7 @@ for (const next of [
   waiting.push(stops[i-1] + f * (stops[i] - stops[i-1]));
 }
 
-export interface Lane {
+interface Lane {
   h: number;
   pace: number;
   distance: number;

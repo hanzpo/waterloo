@@ -30,7 +30,7 @@ export const courtBase = apron.height;
 const portal = 193.76;
 const landing = 1.34;
 
-export const courtside = [
+const courtside = [
   // The three south runs flank a broad landing at the door. Heights
   // between each pair of stations are continuous for the character.
   {

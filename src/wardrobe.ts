@@ -1,4 +1,4 @@
-import type { Edge, SceneMesh } from "./types.ts";
+import type { SceneMesh } from "./types.ts";
 import {
   BufferGeometry,
   Float32BufferAttribute,

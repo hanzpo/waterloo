@@ -1,6 +1,5 @@
-import type { Frontage } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { GroundSheet } from "./types.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
 import { block, plant, shell } from "./university-regina-fronts-site.ts";
 
 function coping(m: FrontageMesh, ring: number[][], y: number, color: string | number = "coping") {

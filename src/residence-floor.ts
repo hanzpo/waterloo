@@ -1,4 +1,3 @@
-import type { Edge } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { axes, floorWalls } from "./plan.ts";
 

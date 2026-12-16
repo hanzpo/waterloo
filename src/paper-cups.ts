@@ -11,9 +11,9 @@ import {
 // previous one except for a rolled lip and a few millimetres of paper.
 // The print follows one *continuous* shell, even on distant counters.
 // At its small end the side rolls into the recessed, sealed base.
-export const paperHeight = 0.135;
+const paperHeight = 0.135;
 const lipPitch = 0.0086;
-export function paperStack(count = 15) {
+function paperStack(count = 15) {
   const last = (count - 1) * lipPitch;
   const profile = [
     [0.0441, 0],

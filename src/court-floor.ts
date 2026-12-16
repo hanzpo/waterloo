@@ -10,7 +10,7 @@ export const arcadeLevel = 4.457,
 const L = arcadeLevel,
   H = upperWalk,
   side = Math.PI / 2;
-export const glassLine = 99.783,
+const glassLine = 99.783,
   sideLine = 575.427;
 const S = glassLine,
   E = sideLine;
@@ -23,7 +23,7 @@ export const courtOutline = [
   [543.982, S],
   [481.245, S],
 ];
-export const leases: [string, number, number][] = [
+const leases: [string, number, number][] = [
   ["CC", 481.245, 485.846],
   ["CP", 485.846, 490.393],
   ["SW", 490.393, 499.494],
@@ -34,7 +34,7 @@ export const leases: [string, number, number][] = [
   ["AD", 531.388, 535.951],
   ["DS", 535.951, 543.982],
 ];
-export const upperLeases: [string, number, number][] = [
+const upperLeases: [string, number, number][] = [
   ["KS", 80.259, 90.173],
   ["QS", 90.173, 95.312],
   ["HP", 95.312, 108.313],
@@ -62,11 +62,11 @@ export const courtDoors = [
   door("QS", E, 92.578, 1.133, side, H),
   door("HP", E, 101.053, 1.187, side, H),
 ];
-export const arcadePiers = [
+const arcadePiers = [
   481.447, 485.846, 490.393, 494.897, 499.494, 504.013, 508.616, 513.233,
   517.705, 522.281, 526.84, 531.388, 535.951, 542.233,
 ];
-export const picnic = [
+const picnic = [
   [482.749, 104.706],
   [485.817, 104.769],
   [482.614, 107.363],
@@ -75,14 +75,14 @@ export const picnic = [
 // The front of the restaurant is down seven risers from the long table.
 // Laser returns constrain the difference in elevation. The run and
 // placement relative to the host counter were estimated from the listing.
-export const hotpotStair = {
+const hotpotStair = {
   foot: 546.401,
   top: 548.438,
   north: 101.046,
   south: 103.134,
   count: 7,
 };
-export const sideWalk = [
+const sideWalk = [
   [559.99, L],
   [562.176, 4.543],
   [568.034, 4.956],
@@ -188,7 +188,7 @@ export const courtRegisters: Record<string, number[]> = {
   QS: [567.69, 92.553, side, H],
   HP: [564.782, 100.944, side, H],
 };
-export const shinwaDining = [
+const shinwaDining = [
   [491.744, 97.909],
   [491.744, 95.811],
   [491.744, 93.699],
@@ -205,13 +205,8 @@ export const shinwaDining = [
   [498.528, 93.618],
   [498.528, 91.614],
 ];
-export const subTables = [
-  [500.201, 97.873],
-  [500.201, 95.585],
-  [500.201, 93.252],
-  [507.791, 97.62],
-];
-export const nuriDining = [
+
+const nuriDining = [
   [510.057, 97.782],
   [510.057, 95.549],
   [510.057, 93.378],
@@ -227,7 +222,7 @@ export const nuriDining = [
   [516.675, 91.213],
   [516.675, 89.066],
 ];
-export const noodleTables = [
+const noodleTables = [
   [518.662, 97.63],
   [518.662, 95.422],
   [518.662, 93.197],
@@ -241,7 +236,7 @@ export const noodleTables = [
   [525.336, 93.172],
   [525.336, 90.954],
 ];
-export const taiwanTables = [
+const taiwanTables = [
   [527.855, 97.867],
   [527.855, 95.748],
   [527.855, 93.645],
@@ -249,7 +244,7 @@ export const taiwanTables = [
   [530.682, 97.81],
   [530.682, 91.024],
 ];
-export const dessertTables = [
+const dessertTables = [
   [538.776, 98.248],
   [538.776, 97.351],
   [538.776, 96.451],
@@ -259,13 +254,13 @@ export const dessertTables = [
   [538.776, 91.675],
   [538.776, 90.759],
 ];
-export const lowerDining = [
+const lowerDining = [
   [547.359, 104.484],
   [547.359, 106.993],
   [545.062, 104.484],
   [545.062, 106.993],
 ];
-export const upperDining = [
+const upperDining = [
   [554.628, 104.71],
   [554.628, 101.973],
   [554.628, 99.233],
@@ -275,7 +270,7 @@ export const upperDining = [
   [548.404, 96.5],
   [548.404, 93.781],
 ];
-export const kismetTables = [
+const kismetTables = [
   [573.604, 88.837],
   [571.377, 88.837],
   [569.184, 88.837],
@@ -289,7 +284,7 @@ export const kismetTables = [
   [569.184, 81.597],
   [566.955, 81.597],
 ];
-export const soupTables = [
+const soupTables = [
   [573.677, 107.012],
   [571.198, 107.012],
   [568.709, 107.012],

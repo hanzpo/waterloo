@@ -1,6 +1,5 @@
 import type { GroundSheet } from "./types.ts";
-import type { Frontage } from "./king-student-mesh.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { Frame } from "./plan.ts";
 function benches(m: FrontageMesh, front: Frontage) {
   for (const x of [-8.15, 8.15]) {

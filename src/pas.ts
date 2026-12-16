@@ -1,4 +1,4 @@
-import type { Edge } from "./types.ts";
+import { rect } from "./plan.ts";
 import type { Build } from "./build.ts";
 import {
   plate,
@@ -7,7 +7,6 @@ import {
   stepGuard,
   sign,
   liftDoor,
-  detail,
 } from "./health-detail.ts";
 import { textures as t } from "./build.ts";
 import { staircase } from "./staircase.ts";
@@ -28,7 +27,6 @@ import {
   colloquium,
   room4032,
   pasDoors,
-  rect,
   A,
   W,
   N,
@@ -45,9 +43,7 @@ import {
 import { pasStudies } from "./pas-study.ts";
 
 const sea = 0x627c77,
-  sand = 0xb5a693,
-  stucco = 0xe1e0d9,
-  brick = 0x9b6650;
+  sand = 0xb5a693;
 const outlines = (q: any, fn: (p: any, b: any, j: any) => any) =>
   q.forEach((p: any, j: number) => fn(p, q[(j + 1) % q.length], j));
 
@@ -456,7 +452,7 @@ function terraces(b: Build) {
       stepGuard(b, a, c, y as number);
     });
   }
-  for (const [n, q] of lanterns.entries()) {
+  for (const [n] of lanterns.entries()) {
     const [x, z] = n ? [-66.294, 457.91] : [-77.323, 446.864];
     for (const [u, v] of [
       [-1.82, -1.671],

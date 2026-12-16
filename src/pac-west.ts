@@ -3,7 +3,7 @@ import type { Build } from "./build.ts";
 import { MeshStandardMaterial, SphereGeometry } from "three";
 import { textures as t } from "./build.ts";
 import { pane } from "./door-joinery.ts";
-import { floorWalls } from "./plan.ts";
+import { floorWalls, rect as rectangle } from "./plan.ts";
 import { pacFrame } from "./pac.ts";
 import { courtLevel, galleryLevel } from "./pac-court-floor.ts";
 import { stairs } from "./pac-stairs.ts";
@@ -30,17 +30,6 @@ const ceiling = 3.577;
 const inner = -19.05;
 const layer = (walls: Walls, lo: number, hi: number) =>
   floorWalls(walls.between(lo, hi), pacFrame);
-const rectangle = (
-  l: number,
-  r: number,
-  a: number,
-  b: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [l, a],
-  [r, a],
-  [r, b],
-  [l, b],
-];
 
 function block(
   b: Build,
@@ -348,7 +337,7 @@ function corridors(b: Build, walls: Walls) {
 // Each international court has four fixed glass plates, stiffened by
 // three perpendicular fins. The route to the white leaf runs behind
 // the side wall. The floor on the spectator side remains clear.
-export interface Low {
+interface Low {
   add: (
     a: number[],
     b: number[],
@@ -488,7 +477,7 @@ function playingCourt(
   maple: MeshStandardMaterial,
   finish: MeshStandardMaterial,
 ) {
-  const { front, back, start, end, width, v, y, sideDoor } = c;
+  const { front, back, start, end, v, y, sideDoor } = c;
   b.floor(rectangle(front, back, start, end), y, maple);
   block(b, front - 0.123, front, start, end, y, ceiling, chalk);
   block(b, front, back, end, end + 0.118, y, ceiling, chalk);
@@ -609,7 +598,7 @@ export function westInterior(b: Build, walls: Walls) {
 
 // View of the club set-up, along the line of tables. The two tops
 // meet at the net and fold onto independent caster rails.
-export interface Layer {
+interface Layer {
   add: (
     a: number[],
     b: number[],

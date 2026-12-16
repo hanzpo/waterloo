@@ -1,4 +1,3 @@
-import type { InterleavedBufferAttribute } from "three";
 import type { BufferGeometry } from "three";
 import { BufferAttribute, MathUtils, Vector3 } from "three";
 import { standardFit } from "./traits.ts";

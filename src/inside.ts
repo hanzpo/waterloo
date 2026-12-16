@@ -68,7 +68,7 @@ export function room(
     for (let z = -d / 2; z < d / 2; z += 1.2)
       b.box(0, h - 0.012, z, w, 0.02, 0.017, 0x827d73);
   }
-  const [ex, ez] = entrance;
+  const [ex] = entrance;
   b.box(ex, 1.34, d / 2 - 0.18, 3.4, 2.7, 0.14, blue, 0);
   b.sign(ex, 2.9, d / 2 - 0.27, 1.15, 0.4, PI, "EXIT", "#1d7045");
   const table = (...a: number[]) =>

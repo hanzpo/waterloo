@@ -1,7 +1,12 @@
-import type { Vector3Like } from "three";
-import type { BufferAttribute, InterleavedBufferAttribute } from "three";
-import type { BufferGeometry, Group, Object3D } from "three";
-import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type {
+  Vector3Like,
+  BufferAttribute,
+  InterleavedBufferAttribute,
+  BufferGeometry,
+  Group,
+  Object3D,
+} from "three";
+
 import type { SceneMesh } from "../src/types.ts";
 import { createHash } from "node:crypto";
 import { test } from "node:test";

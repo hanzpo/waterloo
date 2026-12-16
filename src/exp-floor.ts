@@ -175,7 +175,7 @@ export const mezzanine = [
   [-18.628, -314.038],
   [-36.702, -314.038],
 ];
-export const southLobby = [
+const southLobby = [
   [-37.023, -304.652],
   [-25.533, -304.652],
   [-25.533, -306.86],
@@ -269,7 +269,7 @@ export const expDoors = [
   door("4826", -36.811, -327.126, E, 1.822, four, "passage"),
 ];
 
-export function expStairHeight(
+function expStairHeight(
   s: ReturnType<typeof stair>,
   x: number,
   z: number,

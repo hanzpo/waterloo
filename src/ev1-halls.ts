@@ -5,7 +5,6 @@ import { detail, fountain } from "./health-detail.ts";
 import { obstacle } from "./ev1-tables.ts";
 const [one, two, three] = ev1Levels;
 const paint = 0xe1e1d9,
-  aluminum = 0xaaaaa4,
   ink = 0x28332f;
 const N = Math.PI,
   W = -N / 2,

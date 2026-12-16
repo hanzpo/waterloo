@@ -3,9 +3,7 @@ import { flock, patio, patioSteps } from "./student-floor.ts";
 import { studentLink } from "./student-link.ts";
 import { courtPoint } from "./pac.ts";
 import { PI, textures as t } from "./build.ts";
-const graphite = 0x2e383e,
-  silver = 0xbac2c3,
-  white = 0xe3e1d8;
+const graphite = 0x2e383e;
 
 export function slc(b: Build) {
   b.floor(patio, flock, t.pavers);

@@ -7,7 +7,7 @@ import { onAcademicFloor } from "./math-link.ts";
 import { chemistryGrade, lectureCorner } from "./chemistry-grade.ts";
 
 export const chemistryLevels = [-6.492, -2.546, 1.514, 5.53];
-const [basement, ground, second, third] = chemistryLevels;
+const [basement, ground, , third] = chemistryLevels;
 export const chemistryDoors = [
   // Recessed doors at grade. The service-lane entrance is a full bay
   // back from the upper storeys, beside the low concrete extension.
@@ -61,20 +61,20 @@ export const chemistryDoors = [
 
 // The stairs at MC drop before the building line. Only people on the
 // lower level can enter the connector under the walk past the loading bay.
-export const tunnelDown = flight(
+const tunnelDown = flight(
   [82.614, first, -84.657],
   [92.132, basement, -84.657],
   2.005,
   30,
   1.262,
 );
-export const tunnelNorth = [
+const tunnelNorth = [
   [82.124, -85.719],
   [92.132, -85.719],
   [103.437, -87.787],
   [110.518, -87.787],
 ];
-export const tunnelSouth = [
+const tunnelSouth = [
   [82.124, -83.595],
   [92.132, -83.595],
   [103.437, -85.663],
@@ -151,14 +151,14 @@ function stairY(w: any, x: number, z: number, y: any) {
 }
 // Measured circulation outline of C2 03. The short bay to 3006 is
 // offset from the long west corridor. The central passage is 3013.
-export const northCorridor = [103.846, 155.915, -85.079, -82.139];
-export const southCorridor = [103.846, 155.512, -58.046, -55.217];
-export const westCorridor = [103.846, 105.999, -82.139, -58.046];
-export const eastCorridor = [145.847, 148.075, -82.139, -58.046];
-export const centreCorridor = [105.999, 145.847, -70.981, -69.189];
+const northCorridor = [103.846, 155.915, -85.079, -82.139];
+const southCorridor = [103.846, 155.512, -58.046, -55.217];
+const westCorridor = [103.846, 105.999, -82.139, -58.046];
+const eastCorridor = [145.847, 148.075, -82.139, -58.046];
+const centreCorridor = [105.999, 145.847, -70.981, -69.189];
 // Hand-set outlines of the public paths, including door recesses. Keep
 // their exact outlines for both the walking surface and walls.
-export const halls = [
+const halls = [
   [
     [110.518, 112.679, -87.787, -82.113],
     [112.679, 129.736, -85.079, -82.113],
@@ -252,7 +252,7 @@ function boundaries(level: number) {
   }
   return result;
 }
-export const corridors = halls.map((_, i) => boundaries(i));
+const corridors = halls.map((_, i) => boundaries(i));
 
 export function inTunnel(x: number, z: number, y: any) {
   if (x < 82.097 || x > 110.52 || z < -87.79 || z > -83.591) return false;

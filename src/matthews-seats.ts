@@ -119,7 +119,7 @@ for (let i = 0; i < 6; i++) {
     [34.962, v],
   );
 }
-export const wheelchair1016 = [45.785, 10.388];
+
 for (let j = 0; j < 3; j++) {
   const z = 11.279 + 1.061 * j;
   row(1016, 41.017, z, one, 12, 0.591, [36.796, z], (j ? [45.242, z] : null)!);

@@ -11,7 +11,7 @@ const E = Math.PI / 2,
   W = -E,
   N = Math.PI,
   S = 0;
-export const pizzaApron = [
+const pizzaApron = [
   [628.05, 130.01],
   [640.85, 130.01],
   [640.85, 99.49],
@@ -22,7 +22,7 @@ export const pizzaApron = [
   [630.44, 158.14],
   [628.05, 155.75],
 ];
-export const marketApron = [
+const marketApron = [
   [699.52, 98.04],
   [755.81, 98.04],
   [755.81, 123.07],
@@ -38,7 +38,7 @@ export const marketApron = [
 // Shop, face, glazing station, endpoints, sill and head, door centres.
 // Most of the return glazing is set behind individual brick piers, not a
 // second layer of glass over the side of the shop.
-export const shopWindows: [string, number, number, number, number, number, number, number?, number?][] = [
+const shopWindows: [string, number, number, number, number, number, number, number?, number?][] = [
   ["nova", S, 155.71, 630.67, 635.26, 0.46, 2.52, 631.97],
   ["nova", S, 155.71, 635.98, 642.72, 0.48, 2.51],
   ["ac8", S, 155.71, 643.45, 648.22, 0.64, 2.49, 647.47],
@@ -85,7 +85,7 @@ export const shopWindows: [string, number, number, number, number, number, numbe
   ["central", S, 142.44, 734.83, 741.94, 0.62, 2.51],
 ];
 // In the west aisle the noodle house actually extends behind iPhở.
-export const courtRooms: Record<string, number[]> = {
+const courtRooms: Record<string, number[]> = {
   nova: [630.13, 142.71, 643.1, 155.71],
   ac8: [643.1, 142.71, 648.64, 155.71],
   brown: [648.64, 136.03, 659.13, 155.71],
@@ -104,14 +104,14 @@ export const courtRooms: Record<string, number[]> = {
   momoya: [721.47, 100.02, 727.09, 119.79],
   central: [727.09, 100.02, 754.06, 119.79],
 };
-export const annex: [string, number, number, number, number][] = [
+const annex: [string, number, number, number, number][] = [
   ["gols", 642.79, 119.05, 654.21, 125.86],
   ["kabob", 642.79, 136.03, 648.64, 142.71],
   ["central", 731.61, 119.79, 742.78, 142.44],
   ["central", 742.78, 119.79, 754.06, 139.75],
   ["central", 754.06, 124.77, 761.48, 139.75],
 ];
-export const shopWalls = [
+const shopWalls = [
   [630.13, 131.85, 630.13, 155.71],
   [630.13, 155.71, 686.67, 155.71],
   [686.67, 137.64, 686.67, 155.71],
@@ -147,7 +147,7 @@ export const shopWalls = [
   [754.06, 124.77, 761.48, 124.77],
   [754.06, 100.02, 754.06, 124.77],
 ];
-export const porchPosts = [
+const porchPosts = [
   [628.59, 130.47],
   [628.59, 138.45],
   [628.59, 148.41],
@@ -202,7 +202,7 @@ export const till = {
 };
 const level = (x: number) => (x > 696 ? marketLevel : pizzaLevel);
 export const campusCourtDoors: any[] = [];
-for (const [id, a, c, l, r, s, h, ...doors] of shopWindows) {
+for (const [id, a, c, , , , , ...doors] of shopWindows) {
   for (const u of doors) {
     const w = id === "central" && u === 140.47 ? 1.96 : 1.11;
     const [x, z] = Math.abs(a) === E ? [c, u] : [u, c];
@@ -272,7 +272,7 @@ export function courtSlab(x: number, z: number) {
     }
   }
 }
-export const tableRuns: [string, number, number, number, number][] = [
+const tableRuns: [string, number, number, number, number][] = [
   // Individual window, bench and twin-top positions. Centres, width, depth.
   ["nova", 632.09, 146.18, 1.82, 0.8],
   ["nova", 641.64, 151.57, 0.77, 1.89],
@@ -353,7 +353,7 @@ export const tableRuns: [string, number, number, number, number][] = [
   ["momoya", 722.67, 116.57, 1.67, 0.74],
   ["momoya", 725.91, 116.57, 1.67, 0.74],
 ];
-export const serviceReturns = [
+const serviceReturns = [
   [634.545, 145.54, 8.67, 0.124],
   [645.875, 145.62, 5.33, 0.124],
   [652.095, 141.79, 6.67, 0.124],
@@ -366,7 +366,7 @@ export const serviceReturns = [
   [749.74, 119.115, 8.42, 0.15],
   [706.128, 107.36, 3.87, 0.346],
 ];
-export const shelving = [
+const shelving = [
   [668.98, 148.01, 0.73, 5.1],
   [667.52, 148.71, 0.75, 4.42],
   [668.17, 141.31, 0.93, 2.69],

@@ -1,4 +1,3 @@
-import type { Edge } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { axes, floorWalls } from "./plan.ts";
 import { iconFrame, iconFloor } from "./icon-grade.ts";
@@ -31,7 +30,7 @@ export const iconEntries = [-59.305, 58.095].map((u, i) => {
     arrival: iconFrame.point(u, 28.617),
   };
 });
-export const units: [string, number, number, number, number, number][] = [
+const units: [string, number, number, number, number, number][] = [
   // id, left, right, storefront, back, entrance
   ["icon-ohime", -44.31, -35.13, 27.611, 18.314, -39.763],
   ["icon-citystyle", -35.13, -25.816, 27.611, 18.314, -30.322],
@@ -135,7 +134,7 @@ export function iconWalks(t: string, p: any) {
     p.every(onIcon)
   );
 }
-export const iconPiers = [
+const iconPiers = [
   [-44.137, 28.214],
   [-35.118, 28.214],
   [-25.849, 28.214],
@@ -147,9 +146,7 @@ export const iconPiers = [
   [33.809, 28.213],
   [42.917, 28.213],
 ];
-// Passage through the arched gateway. The station at either end of
-// each walk is independent of the line of the vehicle bollards.
-export const portal = -0.605;
+
 export function iconWalls(walls: Walls) {
   const f = floorWalls(walls.between(-Infinity, 22.9), iconFrame);
   const wall = (l: number, d: number, r: number, v: number) =>

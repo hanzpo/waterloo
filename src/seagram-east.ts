@@ -1,25 +1,11 @@
 import { driveWest, westName } from "./seagram-west.ts";
 
-// West cut of the station approach at x = 539. Z, Y in campus metres.
-// The crossing's local zero is about 3.52 m below the campus datum.
-// Both walks tie to the existing flat lawn at the ends of this row.
-export const seagramWest = [
-  [510, 0],
-  [514.216, 0.113],
-  [516.767, 0.104],
-  [517.091, -0.041],
-  [522.972, 0.019],
-  [528.854, -0.061],
-  [529.191, 0.079],
-  [532.791, 0.081],
-  [536, 0],
-];
 // The along-street station u starts at (600,507.92). v increases toward
 // the park. Rows give centreline offset, crown above the gutter and the
 // two walk centres. The road falls to the station's local +25 mm datum.
 // The city strip outside the grade survey still uses its flat datum.
 // prettier-ignore
-export const seagramRoad = [
+const seagramRoad = [
   [-13, .653, 0, -7.924, 8.814],
   [0, 1.41, .044, -6.972, 8.557],
   [34, 1.627, .061, -6.762, 8.761],
@@ -44,7 +30,7 @@ export const seagramRoad = [
 // Curb returns at drive aisles and side streets. Each entry records the
 // tangent limits on Seagram, followed by the radii on entering and leaving.
 // prettier-ignore
-export const seagramDrives = [
+const seagramDrives = [
   [[-5.41,6.921,.75,.78],[65.034,80.21,4.327,3.761],
    [214.781,229.196,4.114,3.634],[273.23,293.12,4.73,4.69],
    [306.002,317.193,3.128,2.868],[339.232,349.341,2.672,2.468],

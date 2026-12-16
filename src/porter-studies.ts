@@ -28,7 +28,7 @@ export const roomTables = rooms.map(([name, n, x, z, width, count, aisle]) => {
   return { n, x, z, width, chairs };
 });
 
-export const roomSeats = roomTables.flatMap(({ chairs }) => chairs);
+const roomSeats = roomTables.flatMap(({ chairs }) => chairs);
 const aisleSeats = roomSeats.filter((s) => s.approach);
 export function studySeatNear(x: number, z: number, y: number) {
   if (x < 56 || x > 66 || z < 181 || z > 188 || y < levels[6]! - 0.4) return;

@@ -19,7 +19,7 @@ const iconLine = (x: number): [number, number] =>
     ? [x, -253.54 - 0.00805 * (x - 607.41)]
     : [x, -254.14 + 0.02236 * (x - 681.98)];
 export const icon = [[618.6, 679.8, 682.2, 752.05].map(iconLine)];
-export const pitch = 2.44;
+const pitch = 2.44;
 export const mendTime = 600;
 
 export function bays(line: number[][] | [number, number][], step = pitch) {

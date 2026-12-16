@@ -1,7 +1,6 @@
 import type { Build } from "./build.ts";
 import type { Point } from "./types.ts";
-import type { Frontage } from "./king-student-mesh.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { balcony } from "./king-south-kit.ts";
 
 const shades = [0xe5e7e8, 0xf5f4ef, 0xcbd5db, 0xffffff, 0xdde0dd];

@@ -111,7 +111,7 @@ function landings(b: Build,walls: Walls,site: typeof north,m: ReturnType<typeof 
  }
 }
 function upperPassage(b: Build,walls: Walls,site: typeof north,m: ReturnType<typeof cornerFinishes>) {
- const {run,wall,head}=storey(b,walls,high,6.423,ash);
+ const {run,head}=storey(b,walls,high,6.423,ash);
  // The three single doorways occupy successively recessed jambs.
  const tag=site===north?"3807":site===west?"3806":"3809";
  const sequence=cornerDoors.filter(d=>d.portal.startsWith(tag));
@@ -153,7 +153,7 @@ function linkGuard(b: Build,walls: Walls,[left,right]: Flight[],dx: number,dz: n
  floorWalls(walls.between(high-.271,high+1.163),pacFrame).add(p,q,.075);
 }
 
-export interface Layer { add: (a: number[], b: number[], r?: number, high?: boolean, travel?: number) => { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }; rect: (x: number, z: number, w: number, d: number, high?: boolean) => void }
+interface Layer { add: (a: number[], b: number[], r?: number, high?: boolean, travel?: number) => { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }; rect: (x: number, z: number, w: number, d: number, high?: boolean) => void }
 
 function seat(b: Build,layer: Layer,u: number,v: number,length: number,a=0,paint=wood){
   const c=Math.cos(a),s=Math.sin(a);

@@ -70,7 +70,7 @@ export function westTreads(b: Build, f: Flight) {
       (j + 1) * going,
     );
   }
-  const [x, z] = at(run / 2, 0);
+  const [x] = at(run / 2, 0);
   const slope = Math.atan2(back - surface(0), run),
     length = Math.hypot(run, back - surface(0));
   const slant = (

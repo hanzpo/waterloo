@@ -1,4 +1,4 @@
-import type { FrontageMesh } from "./king-student-mesh.ts";
+
 import type { Group } from "three";
 import type { Detail, Edge } from "./types.ts";
 import { islandBatches } from "./ion-island-finish.ts";

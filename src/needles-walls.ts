@@ -15,7 +15,7 @@ const PI = Math.PI,
   W = -PI / 2,
   E = PI / 2,
   ash = 0xbda178;
-const [park, one, two, three] = needlesLevels;
+const [, one, two, three] = needlesLevels;
 const { point: p, angle: A } = needlesFrame;
 const suffix = (y: number) =>
   y === one ? 1 : y === two ? 2 : y === three ? 3 : 0;

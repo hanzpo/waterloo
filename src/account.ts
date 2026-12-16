@@ -146,7 +146,7 @@ export function updateAccount(
 }
 
 const signedOut = "You are signed out. Sign in to save your progress.";
-export const notAnswering = "Your account is not answering. Try again soon.";
+const notAnswering = "Your account is not answering. Try again soon.";
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 

@@ -1,7 +1,6 @@
-import type { Edge } from "./types.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import type { Build } from "./build.ts";
-import type { railLine } from "./rail.ts";
+
 import { research, northfield, northfieldGrade } from "./ion-north-route.ts";
 import { nearest, railSection } from "./ion-north-track-mesh.ts";
 

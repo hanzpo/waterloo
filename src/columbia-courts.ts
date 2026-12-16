@@ -1,4 +1,4 @@
-import type { MeshStandardMaterial } from "three";
+
 import type { Build } from "./build.ts";
 import type { ringPaving } from "./ring-paving.ts";
 import { bataviaGrounds, bataviaTrees, bataviaHedges } from "./columbia-batavia.ts";

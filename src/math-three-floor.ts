@@ -1,7 +1,6 @@
-import type { Matrix4 } from "three";
 import type { Flight } from "./levels.ts";
 import { flight } from "./levels.ts";
-import { onPlan } from "./plan.ts";
+import { onPlan, rect } from "./plan.ts";
 import {
   m3Levels,
   G,
@@ -13,7 +12,6 @@ import {
   well,
   hall,
   hallHeight,
-  rect,
   apron,
 } from "./math-three-plan.ts";
 // A–D turn against the four brick returns. E climbs north in three aligned runs,

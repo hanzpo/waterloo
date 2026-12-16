@@ -1,4 +1,3 @@
-import type { Painter } from "./types.ts";
 import type { SceneMesh } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { CanvasTexture } from "three";

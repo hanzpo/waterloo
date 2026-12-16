@@ -8,7 +8,7 @@ export const societyFrame = axes(695.381, -432.769, Math.PI + 0.02191);
 export const societyPoint = (u: number, d: number) => societyFrame.point(u, -d);
 export const starbucks = "society-starbucks";
 export const cafePortal = -3.394;
-export const cafeBoundary = [-9.453, 1.732, 11.887];
+const cafeBoundary = [-9.453, 1.732, 11.887];
 export const coffeeRegister = [-4.133, -5.923, 0];
 export const societyDoors = [
   {
@@ -44,7 +44,7 @@ export const societyWalks = (
   t: string,
   p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
 ) => t === "service" && p[0]?.[0] === 682.17 && p[0][1] === -446.97;
-export const societyLots = () => false;
+
 export const vergeBeds = [
   [-9.327, 1.463, 1.028, 2.763],
   [-0.133, 1.664, 5.871, 2.116],
@@ -52,7 +52,7 @@ export const vergeBeds = [
 ];
 // Ground-floor walls terminate on the two tower footprints. The
 // connecting deck shelters two rows of parking and a drive-through aisle.
-export const wingCorners = [
+const wingCorners = [
   [-9.453, 0],
   [-10.312, 0],
   [-10.312, 0.916],

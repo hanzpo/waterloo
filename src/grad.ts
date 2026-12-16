@@ -4,7 +4,7 @@ import { outlets } from "./directory.ts";
 import { offices } from "./grad-plan.ts";
 import { roomPlates } from "./room-plates.ts";
 
-export interface Plate {
+interface Plate {
   name: string;
   room: string | undefined;
   single: boolean;

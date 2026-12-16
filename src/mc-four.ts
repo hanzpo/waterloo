@@ -1,7 +1,7 @@
 // MC 04. Look from 4126 towards the M4 court. Each teaching block has
 // its own returns, bearing piers and alcoves. Positive u points towards
 // the Rock Garden, positive v towards the SLC stair.
-import type { World } from "./world.ts";
+
 import { Vector3 } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
@@ -233,7 +233,7 @@ function closedFronts(
         [number, string, number, (string | undefined)?][],
       ][],
 ) {
-  for (const [u, v, a, lo, hi] of faces) {
+  for (const [u, v, , lo, hi] of faces) {
     if (u == null) b.walls.add([lo, v], [hi, v], 0.012);
     else b.walls.add([u, lo], [u, hi], 0.012);
   }

@@ -1,4 +1,4 @@
-import type { Car, Point } from "./types.ts";
+import type { Car } from "./types.ts";
 import { cigiWalks } from "./cigi-walks.ts";
 import { galleryWalks } from "./clay-glass-walks.ts";
 import { perimeterWalks } from "./perimeter-walks.ts";

@@ -1,6 +1,4 @@
-import type { Object3D } from "three";
-import type { Camera, Frustum, Layers, RenderTarget, Scene } from "three";
-import type { DirectionalLight, WebGLRenderer } from "three";
+import type { Object3D, Camera, Frustum, Layers, RenderTarget, Scene, DirectionalLight, WebGLRenderer } from "three";
 import { WebGLRenderTarget, DepthTexture, DepthFormat, UnsignedIntType } from "three";
 
 // Most casters never move. Draw those once into a second depth map, then

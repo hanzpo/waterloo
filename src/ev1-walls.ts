@@ -1,12 +1,6 @@
 import type { Build } from "./build.ts";
 import { ev1Doors, ev1Levels } from "./ev1-floor.ts";
-import {
-  partitions,
-  liftDoor,
-  office,
-  sign,
-  fountain,
-} from "./health-detail.ts";
+import { partitions, liftDoor, office, sign } from "./health-detail.ts";
 const N = Math.PI,
   S = 0,
   W = -Math.PI / 2,

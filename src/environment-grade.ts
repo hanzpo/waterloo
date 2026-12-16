@@ -1,7 +1,6 @@
-import type { Matrix4 } from "three";
+import type { Matrix4, MeshStandardMaterial } from "three";
 import type { Build } from "./build.ts";
-import type { Point } from "./types.ts";
-import type { MeshStandardMaterial } from "three";
+
 import type { ringPaving } from "./ring-paving.ts";
 import { flight } from "./levels.ts";
 import { surveySurface } from "./survey-surface.ts";
@@ -211,7 +210,7 @@ export function ringAt(z: number, k: number) {
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 // Curb reveal falls away at the zebra crossings, sloped driveway and
 // the two grade ties. The road crown only runs between the crossings.
-export function curbRise(z: number) {
+function curbRise(z: number) {
   const crossing = Math.max(266 - z, z - 285, 0),
     drive = Math.max(366 - z, z - 385, 0);
   return (

@@ -1,4 +1,3 @@
-import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 import { crumple, dentsOf, glassState } from "./car-damage.ts";
 import { engineBay, engineMaterial } from "./car-engine.ts";
@@ -31,7 +30,7 @@ export function read(attribute: any, matrix: T.Matrix4, kind: string) {
 
 // Large flat panels have few points, and a fold needs more. Each long edge is
 // split at its middle in both faces that share it, so no gap can open.
-export interface Split {
+interface Split {
   parts:
     Record<string, any> | Record<string, { size: any; data: Float32Array }>;
   index: number[];

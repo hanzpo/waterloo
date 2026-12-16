@@ -3,7 +3,7 @@ import { CubicBezierCurve3, Vector3 } from "three";
 import { trackSampler } from "./rail.ts";
 import { streetTrack } from "./ion-uptown.ts";
 
-export interface Frame {
+interface Frame {
   name: string;
   x: number;
   z: number;

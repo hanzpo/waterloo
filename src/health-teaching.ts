@@ -5,7 +5,7 @@ import { expFloors, gallery } from "./health-levels.ts";
 import { room1686, room2677 } from "./health-seats.ts";
 import { detail, rect } from "./health-detail.ts";
 
-const [one, two, three, four] = expFloors;
+const [one] = expFloors;
 const alloy = 0x838486,
   base = 0x44474a;
 // Slotted polymer chair, from the pair of booking photos. The openings

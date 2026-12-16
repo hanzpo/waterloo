@@ -13,7 +13,7 @@ const grade = (x: number, z: number) =>
 
 // Wheel positions from the undercroft and the row facing the blank brick
 // end wall. The offsets leave a straight passage opposite both entrances.
-export const physicsCycles = [
+const physicsCycles = [
   [158.219, 164.492, -0.184, 0x374454],
   [160.679, 164.976, 2.972, 0x416647],
   [161.877, 164.433, 0.091, 0x352f2b],

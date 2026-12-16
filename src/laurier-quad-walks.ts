@@ -1,5 +1,5 @@
 import type { Car } from "./types.ts";
-import type { Point } from "./types.ts";
+
 import { smoothstep } from "./ease.ts";
 import { delta } from "./motion.ts";
 import { fnccDoors } from "./fred-nichols.ts";
@@ -26,14 +26,14 @@ const centre = sill(fnccDoors[0], -1.14),
 const terrace = sill(fnccDoors[1], -1.14);
 const doors = new Set([front, north, centre, south, terrace]);
 
-export interface Walk3 {
+interface Walk3 {
   h: number;
   points: number[][];
   gates?: number[][];
   back?: number[][];
 }
 
-export interface Walk2 {
+interface Walk2 {
   drink: boolean;
   points: number[][];
   gates?: number[][];
@@ -41,7 +41,7 @@ export interface Walk2 {
   h?: any;
 }
 
-export interface Walk {
+interface Walk {
   counter: number;
   points: number[][];
   gates?: number[][];

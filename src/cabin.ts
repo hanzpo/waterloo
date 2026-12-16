@@ -1,17 +1,17 @@
+import { clamp, ease } from "./scalar.ts";
 import type { Car } from "./types.ts";
 import { Vector3 } from "three";
-import { clamp, delta, groundY, Player } from "./motion.ts";
+import { delta, groundY, Player } from "./motion.ts";
 
 // Riding is a matter of place. Anyone who passes an open door at floor
 // height moves in the vehicle's frame from then on, whether they walk, roll
 // or fall in, and leaves it the same way. The vehicle only describes its
 // cabin: where a local point is, how far the walls are and which door is open.
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const indoorTop = 2.4;
 const open = { resolve() {} };
 
-export function halt(p: Player) {
+function halt(p: Player) {
   p.vx = p.vz = p.turn = p.lean = p.speed = p.pushX = p.pushZ = p.waving = 0;
   p.change(p.board ? "coast" : "idle");
 }
@@ -20,7 +20,7 @@ export function halt(p: Player) {
 export const localFrame = (p: any) => p.ion ?? p.bus ?? p.aboard;
 
 // Only sitting down uses an assisted walk along the aisle.
-export interface WalkTo {
+interface WalkTo {
   legs: { x: any; z: any; u: any; v: any; start: number; d: number }[];
   t: number;
   length: number;

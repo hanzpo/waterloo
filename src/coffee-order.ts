@@ -31,7 +31,7 @@ export const front = Object.freeze({
 });
 // The signs at each end used to be outside a radius measured from the
 // midpoint. Limit the transaction to the clear customer side of the main hall.
-export function atCounter(p: Player) {
+function atCounter(p: Player) {
   return (
     p.x >= 205.534 &&
     p.x < 211.968 &&

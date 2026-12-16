@@ -49,7 +49,7 @@ export const cabinets = [
   [223.2, -54.45, PI, 0],
   [224.1, -54.45, PI, 1],
 ];
-export const cabinetSize = [0.68, 0.82];
+const cabinetSize = [0.68, 0.82];
 export const workTable = [226.7, -56, 1.5, 0.8];
 export const stools = [
   [226.25, -56.68, 0.12],

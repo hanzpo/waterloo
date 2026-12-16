@@ -1,5 +1,3 @@
-import type { Build } from "./build.ts";
-import type { World } from "./world.ts";
 import { MeshBasicMaterial } from "three";
 import { railPoint as at, railYaw } from "./university-rail.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -7,7 +5,7 @@ import { eastGrade } from "./east-grade.ts";
 // The pedestrian/cycle crossing to the west is split at the median.
 // Tie both traffic approaches to the simulated rail service so a green
 // never faces a lowered gate. Times are for the game's train headway.
-export function avenueAspect(t: number, [first, last]: number[]) {
+function avenueAspect(t: number, [first, last]: number[]) {
   if (t >= first - 8.3 && t < last + 6.1) return "red";
   if (t >= first - 11.5 && t < first - 8.3) return "amber";
   return "green";

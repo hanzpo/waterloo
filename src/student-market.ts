@@ -21,7 +21,7 @@ import { PI, textures as t } from "./build.ts";
 import { rail, staircase } from "./staircase.ts";
 import { pouredFloor } from "./student-lower-room.ts";
 import { mezzanineVoid as upperEye, meetingWells } from "./student-atrium.ts";
-import { floorWalls } from "./plan.ts";
+import { floorWalls, rectangle } from "./plan.ts";
 import {
   union,
   mainLevel,
@@ -48,17 +48,6 @@ import {
 const guard = 0x292a2d,
   timber = 0xac7345,
   buff = 0xd7d2bd;
-export const rectangle = (
-  l: number,
-  n: number,
-  r: number,
-  s: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [l, n],
-  [r, n],
-  [r, s],
-  [l, s],
-];
 // WUSA's grey metal rails have horizontal strakes with a maple cap.
 // The open side of the stair stays visible from both ends of the atrium.
 function railRun(
@@ -147,7 +136,7 @@ export function solidRamp(
     for (const side of [w, -w]) rail(b, f.at(l, side), f.at(r, side), a, c);
   }
 }
-export function grade(
+function grade(
   b: Build,
   l: number,
   r: number,

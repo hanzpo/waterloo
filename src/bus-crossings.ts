@@ -43,7 +43,7 @@ function crossing(
   };
 }
 
-export interface Bar {
+interface Bar {
   distance?: any;
 }
 

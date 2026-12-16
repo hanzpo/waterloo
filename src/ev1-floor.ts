@@ -29,7 +29,7 @@ function door(name: string, x: number, z: number, angle: number, width: number, 
     ...opts,
   };
 }
-export const ev1Link = door("153", -59.355, 326.3165, W, 1.849, one, "glass", {
+const ev1Link = door("153", -59.355, 326.3165, W, 1.849, one, "glass", {
   swing: 1,
 });
 const westLanding = (name: string, y: number) =>
@@ -255,7 +255,7 @@ export const ev1Stairs = [
 export function porchWidth(t: number) {
   return 2.235 + 1.558 * t;
 }
-export function porchStep(z: number, p: (typeof ev1Porches)[number]) {
+function porchStep(z: number, p: (typeof ev1Porches)[number]) {
   return Math.max(0, Math.min(1, (z - p.top) / (p.tip - p.top)));
 }
 function closest(y: any, a: number, b: number) {

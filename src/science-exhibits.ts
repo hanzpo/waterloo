@@ -1,5 +1,5 @@
 import type { Build } from "./build.ts";
-import { PI, textures as t } from "./build.ts";
+import { PI } from "./build.ts";
 
 // Grouped by discovery date in the UW Chemistry timeline. The lettering,
 // colours and illustrations are original to the game.

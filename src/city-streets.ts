@@ -1,6 +1,5 @@
-import type { Car, GroundSheet } from "./types.ts";
+import type { GroundSheet, StreetTile } from "./types.ts";
 import type { MeshStandardMaterial } from "three";
-import type { StreetTile } from "./types.ts";
 import { allenPlatform } from "./allen-platform.ts";
 import { wayID } from "./city-plan.ts";
 import { Float32BufferAttribute, ShapeUtils, Vector2 } from "three";

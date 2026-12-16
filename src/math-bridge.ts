@@ -9,10 +9,10 @@ import {
   second,
   linkProfile,
   linkWalls,
+  lowerTurn,
 } from "./math-link.ts";
 import { first } from "./mc-floor.ts";
 import { westLandings } from "./mc-grid.ts";
-import { lowerTurn } from "./math-link.ts";
 import { halfStorey, westTreads } from "./mc-stair.ts";
 
 const handrail = 0xb3aea7,

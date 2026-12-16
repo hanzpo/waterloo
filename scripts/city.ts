@@ -1,7 +1,7 @@
 // Cut the OpenStreetMap features around campus into tiles for the city
 // beyond the modelled campus. AGENTS.md lists the osmium steps that make
 // the geojsonseq input.
-import type { Car, Edge } from "../src/types.ts";
+import type { Edge } from "../src/types.ts";
 import { createReadStream, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";

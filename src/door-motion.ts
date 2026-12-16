@@ -1,5 +1,4 @@
-import type { Car } from "./types.ts";
-import type { Door } from "./types.ts";
+import type { Car, Door } from "./types.ts";
 import type { Player, Walls } from "./motion.ts";
 import type { Group } from "three";
 // A doorway owns one or more independent controls. A double leaf shares a
@@ -89,7 +88,7 @@ function prepare(
 // Pulling a door toward us requires a step back. Resolving against the
 // rotating face normal alone can instead shove us behind the hinge on
 // re-entry. Hold our lateral position and clear the rail or its round end.
-export interface PanelParts {
+interface PanelParts {
   leaf: any;
   side: any;
   rest: any;

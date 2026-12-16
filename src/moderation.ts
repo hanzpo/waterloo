@@ -86,7 +86,7 @@ function letter(c: string) {
   return /^[a-z]$/.test(base) ? base : "";
 }
 
-export function flagged(text: string) {
+function flagged(text: string) {
   const chars = Array.from(String(text ?? ""));
   const hidden = new Array(chars.length).fill(false);
   const stream: string[] = [],

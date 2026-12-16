@@ -1,4 +1,4 @@
-import type { MeshStandardMaterial } from "three";
+
 import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { atZ, ringPaving } from "./ring-paving.ts";

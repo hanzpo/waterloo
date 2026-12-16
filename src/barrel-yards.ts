@@ -1,6 +1,5 @@
-import type { Point } from "./types.ts";
+import type { Point, CityTile, Edge } from "./types.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
-import type { CityTile, Edge } from "./types.ts";
 import type { Object3D } from "three";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";

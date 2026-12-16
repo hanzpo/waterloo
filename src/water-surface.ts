@@ -1,5 +1,7 @@
-import type { WebGLProgramParametersWithUniforms } from "three";
-import type { MeshStandardMaterial } from "three";
+import type {
+  WebGLProgramParametersWithUniforms,
+  MeshStandardMaterial,
+} from "three";
 export const creekTime = { value: 0 };
 
 // A streamed building may arrive after bounce() has wrapped the creek.

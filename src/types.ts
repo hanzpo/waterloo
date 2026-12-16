@@ -59,7 +59,7 @@ export interface StreetTile {
   allen?: boolean;
 }
 
-export interface Pose {
+interface Pose {
   x: number;
   y: number;
   z: number;

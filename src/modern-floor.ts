@@ -1,7 +1,6 @@
-import type { Matrix4 } from "three";
 import type { Flight } from "./levels.ts";
 import { flight } from "./levels.ts";
-import { onPlan } from "./plan.ts";
+import { onPlan, rect } from "./plan.ts";
 import {
   first,
   second,
@@ -17,17 +16,6 @@ const N = Math.PI,
   E = N / 2,
   W = -E,
   S = 0;
-const rect = (
-  l: number,
-  r: number,
-  n: number,
-  s: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [l, n],
-  [r, n],
-  [r, s],
-  [l, s],
-];
 const mirror = (z: number) => 489.568 - z;
 function door(
   name: string,
@@ -235,7 +223,7 @@ export const artsTunnel = [
 ];
 export const theatreFront = rect(-33.849, -15.561, 240.174, 249.352);
 export const galleries = rect(-33.849, -15.668, 240.174, 249.352);
-export const auditorium = house;
+
 const onLanding = (x: number, z: number, h: any) => {
   for (const l of mLanding)
     if (Math.abs(h - l.y) < 0.283 && onPlan(x, z, l.q)) return l.y;

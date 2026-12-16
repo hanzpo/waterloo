@@ -17,7 +17,7 @@ const [lo, mezz, top] = galleryFloors;
 // Edges on the long sides end at the two cross passages. The small
 // offsets in the north wall are the recessed entry below the C2 link.
 // prettier-ignore
-export const escSpans = [
+const escSpans = [
   [107.151,-37.813,107.151,-13.947],
   [110.097,-37.813,110.097,-13.947],
   [107.151,-9.616,107.151,38.113],
@@ -120,7 +120,7 @@ export function earthWalls(walls: Walls) {
 // the edge to the next vertex. A gap joins a flight, door or adjacent
 // floor. The diagonal between the stair and Dino Room follows EIT 1015.
 // prettier-ignore
-export const galleries = {
+const galleries = {
   entrance: [
     [164.684,-11.746,"window"],[169.772,-11.746,"window"],
     [169.772,-14.207,"window"],[170.1595,-14.207,"gap"],

@@ -1,4 +1,4 @@
-import type { Edge } from "./types.ts";
+
 import { albertEast, albertSouth, columbiaNorth } from "./columbia-ties.ts";
 
 // Survey ties across University Avenue West. x runs east towards Lester.
@@ -54,7 +54,7 @@ const driveway = new Map([
   [147.624, [449.858, 471.16]],
   [154.092, [452.315, 472.475]],
 ]);
-export const universityStations = sections.map(([z, ...h]) => ({
+const universityStations = sections.map(([z, ...h]) => ({
   z,
   points: x.map((u, i) => {
     // The loading side of 160 is about 1.5 m below the lot at 158.

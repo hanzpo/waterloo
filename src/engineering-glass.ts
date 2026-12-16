@@ -1,5 +1,7 @@
-import type { MeshStandardMaterial } from "three";
-import type { WebGLProgramParametersWithUniforms } from "three";
+import type {
+  MeshStandardMaterial,
+  WebGLProgramParametersWithUniforms,
+} from "three";
 // The frit is printed on flat insulated glass. Keep sky and grazing
 // reflections continuous between triangles of different ink density.
 export function printedGlass(material: MeshStandardMaterial) {

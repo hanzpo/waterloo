@@ -1,14 +1,14 @@
+import { clamp } from "./scalar.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import type { PerspectiveCamera } from "three";
+import type { PerspectiveCamera, Group, Scene, Vector3 } from "three";
 import type { Player } from "./motion.ts";
-import type { Group, Scene, Vector3 } from "three";
-import type { vehicleGrid } from "./vehicle-grid.ts";
+
 import { Matrix4 } from "three";
 import { limeLayout, limeSteer } from "./lime-layout.ts";
 import { createLime, parkedRange } from "./lime-model.ts";
 import { createBike } from "./bike-model.ts";
 import { localFrame } from "./cabin.ts";
-import { clamp, damp, delta, groundY } from "./motion.ts";
+import { damp, delta, groundY } from "./motion.ts";
 
 const wheelbase = limeLayout.frontAxle[2] - limeLayout.rearAxle[2];
 

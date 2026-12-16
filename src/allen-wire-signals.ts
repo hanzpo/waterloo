@@ -1,5 +1,4 @@
-import type { Texture } from "three";
-import type { Group } from "three";
+import type { Texture, Group } from "three";
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial } from "three";
 import { gateTime, headway, northArrival } from "./ion.ts";
 import { halfLength } from "./rail.ts";

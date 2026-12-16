@@ -1,4 +1,3 @@
-import type { SphereGeometry } from "three";
 import type { Build } from "./build.ts";
 import {
   BufferGeometry,
@@ -114,7 +113,7 @@ const sack = [
   [0.692, 0.05, 0.2],
   [0.697, 0, 0.2],
 ];
-export const beanBag = (() => {
+const beanBag = (() => {
   const sides = 42;
   const g = new LatheGeometry(
     sack.map(([y, r]) => new Vector2(r, y)),
@@ -226,10 +225,10 @@ const stems = [
     [-0.2, 1.08, -0.07],
   ],
 ].map((line) => new CatmullRomCurve3(line.map((p) => new Vector3(...p))));
-export const figStems = mergeGeometries(
+const figStems = mergeGeometries(
   stems.map((line) => new TubeGeometry(line, 9, 0.0125, 7)),
 );
-export const figLeaves = mergeGeometries(
+const figLeaves = mergeGeometries(
   stems.flatMap((line, k) => {
     const count = [25, 16, 13][k];
     return Array.from({ length: count }, (_, i) => {
@@ -245,7 +244,7 @@ export const figLeaves = mergeGeometries(
     });
   }),
 );
-export const planter = new LatheGeometry(
+const planter = new LatheGeometry(
   [
     [0, 0],
     [0.142, 0],

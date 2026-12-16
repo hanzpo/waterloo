@@ -19,7 +19,7 @@ const days: Record<string, number> = {
   Sat: 6,
 };
 
-export function torontoTime(seconds: number) {
+function torontoTime(seconds: number) {
   const fields: Record<string, string> = {};
   for (const { type, value } of format.formatToParts(
     new Date(Math.floor(seconds) * 1000),
@@ -39,7 +39,7 @@ const step = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-export function changeWeight(day: number, hour: number, minute: number) {
+function changeWeight(day: number, hour: number, minute: number) {
   const weekday = day >= 1 && day <= 5;
   if (!weekday) return minute === 20 && hour >= 10 && hour <= 17 ? 0.15 : 0;
   if (hour >= 18) return hour <= 21 ? 0.3 : 0;
@@ -50,11 +50,11 @@ export function changeWeight(day: number, hour: number, minute: number) {
 
 // A short rise as the doors open, the walk between buildings and a tail
 // of late students, measured in minutes from the end of the lecture.
-export function changeShape(minutes: number) {
+function changeShape(minutes: number) {
   return Math.min(step(-2, 1, minutes), 1 - step(7, 12, minutes));
 }
 
-export function surge({ day, minutes }: { day: number; minutes: number }) {
+function surge({ day, minutes }: { day: number; minutes: number }) {
   let level = 0;
   const hour = Math.floor(minutes / 60);
   for (let h = hour - 1; h <= hour; h++)
@@ -65,7 +65,7 @@ export function surge({ day, minutes }: { day: number; minutes: number }) {
   return level;
 }
 
-export function baseline({ day, minutes }: { day: number; minutes: number }) {
+function baseline({ day, minutes }: { day: number; minutes: number }) {
   const hour = minutes / 60;
   if (day === 0 || day === 6)
     return 0.03 + 0.07 * Math.min(step(8.5, 10, hour), 1 - step(19, 21, hour));

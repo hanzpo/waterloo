@@ -42,7 +42,7 @@ export const pacShaft=[37.82,-22.015];
 export const toPool=[
  [19.95,-37.474],[22.644,-37.474],[22.644,-29.856],[19.95,-29.856]
 ];
-export const diagonal=flight([25.682,courtLevel,-22.833],[27.839,eastLanding,-24.99],4.834,10);
+const diagonal=flight([25.682,courtLevel,-22.833],[27.839,eastLanding,-24.99],4.834,10);
 export const split=[
  [26.573,-27.406],[29.125,-27.406],[30.139,-26.39],[30.139,-23.817],
  diagonal.at(diagonal.run,diagonal.width/2),diagonal.at(diagonal.run,-diagonal.width/2)

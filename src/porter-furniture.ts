@@ -80,7 +80,7 @@ function model(veneered = false) {
 }
 
 function timber(far: any) {
-  const { face, bar, polygon, finish } = model(true);
+  const { face, polygon, finish } = model(true);
   const wood = 0xb77050,
     edge = 0xa86948;
   // The high shoulders turn down to meet the front corner of the top.
@@ -427,7 +427,7 @@ function readingChair(far: any) {
   return finish();
 }
 
-function pair(draw: (far: any) => BufferGeometry) {
+export function pair(draw: (far: any) => BufferGeometry) {
   const near = draw(false);
   near.userData.furnitureLod = draw(true);
   return near;

@@ -7,7 +7,6 @@ import {
   biologyOneDoors,
 } from "./biology-one-floor.ts";
 import {
-  b2Outline,
   quantumBridge,
   biologyDoors,
   biologyTwoWalls,
@@ -22,7 +21,6 @@ import {
   plates,
   basementCut,
   stcOutline,
-  well,
   nhBridge,
   rails,
   teachingY,
@@ -38,19 +36,9 @@ import {
   roomAt,
 } from "./stc-rooms.ts";
 
-export {
-  scienceFloors,
-  scienceStairs,
-  b2Outline,
-  quantumBridge,
-  basementCut,
-  stcOutline,
-  well,
-  nhBridge,
-  auditorium,
-};
+export { scienceFloors, scienceStairs, basementCut };
 export const scienceDoors = [...stcDoors, ...biologyDoors, ...biologyOneDoors];
-const [b, g, m, t, fourth, fifth] = scienceFloors;
+const [, g, m, t, fourth, fifth] = scienceFloors;
 export function inScienceArea(x: number, z: number) {
   return x >= -28.35 && x <= 72.716 && z >= 8.042 && z < 96.24;
 }
@@ -155,7 +143,7 @@ function teachingWalls(walls: Walls) {
   }
   for (const room of theatres) {
     const main = room === auditorium;
-    const { frame, front, back, base, rise, rows, pitch } = room;
+    const { frame, front, base, rise, rows, pitch } = room;
     const stage = floorWalls(walls.between(base - 0.317, base + 1.2), frame);
     stage.rect(main ? 3.074 : 1.996, main ? 0 : 2.64, 1.104, 1.938, false);
     for (let j = 0; j < rows; j++) {

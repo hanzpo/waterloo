@@ -1,7 +1,7 @@
 import type { Build } from "./build.ts";
 import type { Point } from "./types.ts";
 import * as T from "three";
-import { canvas, PI, textures as t } from "./build.ts";
+import { canvas, PI } from "./build.ts";
 import { axes } from "./plan.ts";
 // A single atlas serves all of the narrow ranges. Each row is laid out in
 // quarter-centimetre units. The third row is the bound-journals collection.

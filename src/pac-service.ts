@@ -1,6 +1,6 @@
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import type { Car, SceneMesh } from "./types.ts";
-import type { Scene } from "three";
+import type { Car } from "./types.ts";
+
 import type { World } from "./world.ts";
 
 import type { actorLibrary } from "./actor-library.ts";

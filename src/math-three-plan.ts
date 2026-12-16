@@ -1,3 +1,4 @@
+import { rect } from "./plan.ts";
 // Facilities 056. X and Z are registered independently for the four sheets.
 // Only the entrance floor extends over the full depth of the lecture theatre.
 export const m3Levels = [0.592, 5.274, 9.601, 13.835];
@@ -7,17 +8,6 @@ export const N = Math.PI,
   E = N / 2,
   W = -E,
   S = 0;
-export const rect = (
-  l: number,
-  r: number,
-  n: number,
-  s: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [l, n],
-  [r, n],
-  [r, s],
-  [l, s],
-];
 export const m3Plan = m3Levels.map((y, i) =>
   [
     [81.107, -243.277],
@@ -161,7 +151,6 @@ door("4001", 95.59, -201.224, N, 1.208, H, "glass");
 door("4206", 106.589, -236.914, N, 1.156, H);
 door("4107", 99.441, -210.932, W, 1.156, H);
 door("4209", 109.438, -235.315, W, 1.172, H);
-export const atrium = rect(87.589, 96.554, -219.767, -204.341);
 export const well = [
   null,
   [

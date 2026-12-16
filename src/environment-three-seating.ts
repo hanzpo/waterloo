@@ -29,7 +29,7 @@ export const pitches = [
   -74.865, -73.709,
 ];
 export const rise = 0.114;
-export function atDesk(row: number, column: number): [number, number] {
+function atDesk(row: number, column: number): [number, number] {
   const [dx, dz] = arc[column];
   return [pitches[row] + dx, 290.947 + dz];
 }
@@ -46,7 +46,7 @@ export function lectureHeight(x: number, z: number) {
   );
 }
 const seats: any[] = [];
-export interface Entry {
+interface Entry {
   id: string;
   x: number;
   z: number;
@@ -198,16 +198,13 @@ export const cafeTables = [
   [-106.792, 291.649],
   [-104.003, 291.69],
 ];
-export const cafeSeats = cafeTables.map(([x, z], i) =>
-  seat("1402/" + i, x - 0.683, z, g, Math.PI / 2, [x - 0.713, z + 0.838]),
-);
-export const studySeats = [
-  seat("3402/1", -105.984, 289.337, t, Math.PI / 2, [-105.984, 288.467]),
-  seat("3402/2", -103.237, 289.337, t, -Math.PI / 2, [-103.237, 288.483]),
-  seat("3229/1", -104.615, 340.946, t, Math.PI, [-103.751, 340.946]),
-  seat("3229/2", -104.613, 344.073, t, 0, [-103.749, 344.073]),
-  seat("4409/1", -100.099, 285.561, f, Math.PI, [-100.099, 286.342]),
-];
+for (const [i, [x, z]] of cafeTables.entries())
+  seat("1402/" + i, x - 0.683, z, g, Math.PI / 2, [x - 0.713, z + 0.838]);
+seat("3402/1", -105.984, 289.337, t, Math.PI / 2, [-105.984, 288.467]);
+seat("3402/2", -103.237, 289.337, t, -Math.PI / 2, [-103.237, 288.483]);
+seat("3229/1", -104.615, 340.946, t, Math.PI, [-103.751, 340.946]);
+seat("3229/2", -104.613, 344.073, t, 0, [-103.749, 344.073]);
+seat("4409/1", -100.099, 285.561, f, Math.PI, [-100.099, 286.342]);
 for (const [i, x] of [
   -89.457, -88.218, -86.908, -84.732, -83.441, -82.06, -80.734, -79.393,
 ].entries())
@@ -217,9 +214,8 @@ export const northDrafting = [
   -89.281, -87.447, -85.613, -83.779, -81.945, -80.111, -78.277, -76.443,
   -74.609,
 ];
-export const draftSeats = northDrafting.map((x, i) =>
-  seat("2402/" + i, x, 285.914, ev3Floors[1], Math.PI, [x, 286.662]),
-);
+for (const [i, x] of northDrafting.entries())
+  seat("2402/" + i, x, 285.914, ev3Floors[1], Math.PI, [x, 286.662]);
 export const roofChairs = [
   [-108.165, 334.378, Math.PI],
   [-109.054, 336.246, -Math.PI / 2],
@@ -266,7 +262,7 @@ for (const m of meetings) {
       );
     }
 }
-export const ev3AisleSeats = seats.filter((s) => s.approach);
+const ev3AisleSeats = seats.filter((s) => s.approach);
 export function ev3SeatNear(x: number, z: number, y: number) {
   if (x < -113.5 || x > -69 || z < 284 || z > 346.378) return;
   let best!: { id: string; x: number; z: number; angle: number; y: number },

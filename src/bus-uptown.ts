@@ -1,4 +1,4 @@
-import type { Car } from "./types.ts";
+
 import { campusAspect, campusBars } from "./campus-signals.ts";
 import { kingJunctionBars } from "./king-junction-sites.ts";
 import { junctionAspect, universityEastBars } from "./king-university-signals.ts";

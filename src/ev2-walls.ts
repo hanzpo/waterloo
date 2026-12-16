@@ -1,10 +1,9 @@
-import type { Walls } from "./motion.ts";
 import type { Build } from "./build.ts";
 import { ev2Levels, ev2Doors, oldGates } from "./ev2-floor.ts";
 import { partitions, office, sign } from "./health-detail.ts";
 import { pane } from "./door-joinery.ts";
 import { textures as t } from "./build.ts";
-const [ground, up] = ev2Levels,
+const [ground] = ev2Levels,
   N = Math.PI,
   E = N / 2,
   W = -E,
@@ -279,7 +278,7 @@ function etisWindow(b: Build, { line }: any) {
   }
 }
 function upper(b: any, w: any) {
-  const { x, z, line, doors } = w;
+  const { x, z, doors } = w;
   // The north-facing research rooms flank the Knowledge Integration Studio.
   z(320.164, -113.138, -104.113);
   z(320.164, -101.804, -77.901);

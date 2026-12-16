@@ -18,8 +18,7 @@ const ash = 0xd2a16c,
   iron = 0x414449,
   dark = 0x373739;
 const maroon = 0x802851,
-  teal = 0x317476,
-  brass = 0x9a7342;
+  teal = 0x317476;
 const print = [0xe4ae37, 0xf9f6e4, 0x74a09a, 0xe99376, 0xeee2c4, 0xa2345d];
 
 function notice(

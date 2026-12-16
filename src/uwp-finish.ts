@@ -1,6 +1,9 @@
 import type { SceneMesh } from "./types.ts";
-import type { WebGLProgramParametersWithUniforms } from "three";
-import type { CanvasTexture, MeshStandardMaterial } from "three";
+import type {
+  WebGLProgramParametersWithUniforms,
+  CanvasTexture,
+  MeshStandardMaterial,
+} from "three";
 import { courtFinish } from "./uwp-court-finish.ts";
 import { canvas } from "./build.ts";
 

@@ -1,8 +1,6 @@
 import type { Object3D } from "three";
-import type { Car, Detail, Edge } from "./types.ts";
-import type { Frontage } from "./king-student-mesh.ts";
-import type { Point } from "./types.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Detail, Edge, Point } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { canopy, marketBatch, post, sides } from "./farmers-market-finish.ts";
 import { marketPoint } from "./farmers-market-seats.ts";
 

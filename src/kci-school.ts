@@ -1,4 +1,4 @@
-import type { Car, CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import type { Object3D } from "three";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";

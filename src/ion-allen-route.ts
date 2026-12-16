@@ -9,11 +9,11 @@ const bearing = Math.atan2(113.4, 241.5);
 const sin = Math.sin(bearing);
 const cos = Math.cos(bearing);
 
-export function kingSouthPoint(v: number, u = 0): [number, number] {
+function kingSouthPoint(v: number, u = 0): [number, number] {
   return [1267.6 + v * sin + u * cos, 1966.6 + v * cos - u * sin];
 }
 
-export function kingSouthLocation(x: number, z: number): [number, number] {
+function kingSouthLocation(x: number, z: number): [number, number] {
   return [
     (x - 1267.6) * sin + (z - 1966.6) * cos,
     (x - 1267.6) * cos - (z - 1966.6) * sin,

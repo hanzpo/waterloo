@@ -1,6 +1,5 @@
-import type { Edge } from "./types.ts";
 import type { Build } from "./build.ts";
-import type { ringPaving } from "./ring-paving.ts";
+
 import { curbRun } from "./curb-joins.ts";
 import {
   northRows,

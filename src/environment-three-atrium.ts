@@ -1,5 +1,6 @@
+import { rectangle as rect } from "./plan.ts";
 import type { Build } from "./build.ts";
-import type { Point } from "./types.ts";
+
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { PI, textures as t, texture } from "./build.ts";
 import { staircase } from "./staircase.ts";
@@ -10,8 +11,8 @@ import {
   escapeStairs,
   escapeDecks,
 } from "./environment-three-floor.ts";
-import { ev3Floors, rect } from "./environment-three-plan.ts";
-const [g, m, T, F] = ev3Floors;
+import { ev3Floors } from "./environment-three-plan.ts";
+const [g, , T] = ev3Floors;
 const ash = 0xe3e1d9,
   graphite = 0x252d30,
   steel = 0x4e5759,

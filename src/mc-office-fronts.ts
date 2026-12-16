@@ -1,4 +1,3 @@
-import type { Edge } from "./types.ts";
 import type { Build } from "./build.ts";
 import * as T from "three";
 import { canvas, PI, textures as t } from "./build.ts";

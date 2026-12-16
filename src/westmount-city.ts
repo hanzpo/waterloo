@@ -1,4 +1,4 @@
-import type { CityTile, Edge } from "./types.ts";
+import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 
 // Keep the tile chart and surrounding residential blocks. Old Post Road,

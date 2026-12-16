@@ -70,7 +70,7 @@ function chair(
 
 // 145. Leave the two outer aisles aligned to the two rear doorways.
 // Front row has two shorter banks with clear floor at the outside ends.
-export function curve145(x: number) {
+function curve145(x: number) {
   return -0.0177 * (x - 135.956) ** 2;
 }
 function curvedRow(l: number, r: number, z: number, n: number) {

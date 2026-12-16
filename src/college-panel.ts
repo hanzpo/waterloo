@@ -1,5 +1,4 @@
-import type { MeshStandardMaterial } from "three";
-import type { CanvasTexture } from "three";
+import type { MeshStandardMaterial, CanvasTexture } from "three";
 import { DoubleSide } from "three";
 import { canvas, textures } from "./build.ts";
 

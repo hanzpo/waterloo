@@ -1,5 +1,4 @@
-import type { Frontage } from "./king-student-mesh.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { Point } from "./types.ts";
 export function universityReginaLot(x: number, z: number) {
   if (x < 1687 || x > 2025 || z < 75 || z > 245) return false;

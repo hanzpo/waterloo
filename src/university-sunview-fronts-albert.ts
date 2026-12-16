@@ -1,6 +1,6 @@
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { GroundSheet } from "./types.ts";
-import type { Point } from "./types.ts";
+
 import { axes } from "./plan.ts";
 import { balcony, bays, concrete, entry, panes, pave, plane, skin } from "./university-sunview-fronts-kit.ts";
 

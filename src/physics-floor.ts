@@ -10,7 +10,7 @@ import {
 import { physicsGrade } from "./physics-grade.ts";
 const [g, two, three, four] = physicsLevels;
 
-export const physicsUpper = [
+const physicsUpper = [
   [155.984, 45.27],
   [177.63, 45.27],
   [177.63, 144.039],
@@ -32,7 +32,7 @@ export const physicsUpper = [
   [152.436, 124.437],
   [155.984, 124.437],
 ];
-export const physicsRoof = [161.934, 107.371, 170.385, 137.052];
+const physicsRoof = [161.934, 107.371, 170.385, 137.052];
 
 export function physicsLevel(x: number, z: number, h: number | Matrix4 = 0) {
   if (x < 95 || x > 192.51 || z < 45.266 || z > 162.6) return;

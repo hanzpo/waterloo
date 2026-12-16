@@ -8,7 +8,7 @@ import { stairs, balustrade } from "./pac-stairs.ts";
 import { textures as t } from "./build.ts";
 import {
   middleWing,lowerWing,galleryLanding,liftHall,pacShaft,upperWing,upperEast,flightsEast,split,eastLanding,
-  diagonal,eastArm,northArm,eastHigh,northHigh,toPool
+  eastArm,northArm,eastHigh,northHigh,toPool
 } from "./pac-east-floor.ts";
 import { courtLevel, galleryLevel } from "./pac-court-floor.ts";
 import { changingRooms } from "./pac-changing.ts";

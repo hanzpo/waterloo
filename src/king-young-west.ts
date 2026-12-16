@@ -1,8 +1,7 @@
-import type { Frontage } from "./king-student-mesh.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { awning, cap, face, p, paving, plane, plant, shop, split, upper, wall, youngWalk } from "./king-young-kit.ts";
 
-const iron = 0x342a27, pearl = 0xccc3ae, green = 0x2b453d;
+const iron = 0x342a27, green = 0x2b453d;
 
 export function waxonomy(g: FrontageMesh, detail: FrontageMesh) {
   const a = [-17.83, 634.35], b = [-17.83, 629.06], c = [-20.51, 626.34];

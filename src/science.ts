@@ -24,8 +24,7 @@ import { outlets } from "./directory.ts";
 const [basement, g, m, h] = scienceFloors;
 const silver = 0xafb6b5,
   white = 0xe4e3d9,
-  night = 0x162235,
-  timber = 0xb68757;
+  night = 0x162235;
 
 function label(
   b: Build,

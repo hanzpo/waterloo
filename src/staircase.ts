@@ -1,6 +1,5 @@
 import type { Build } from "./build.ts";
-import type { Point } from "./types.ts";
-import type { Flight } from "./levels.ts";
+
 import { textures as t } from "./build.ts";
 
 const alloy = 0xb4bbbd,

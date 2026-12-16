@@ -50,7 +50,7 @@ export const qHalls = [
     ],
   },
 ];
-export const teachingArc = (x: number, room: (typeof qHalls)[number]) =>
+const teachingArc = (x: number, room: (typeof qHalls)[number]) =>
   Math.max(0, 0.706 - 0.01232 * (x - room.mid) ** 2);
 export const rakeZ = (x: number, room: (typeof qHalls)[number]) =>
   room.front + teachingArc(x, room);
@@ -166,7 +166,7 @@ export const qLectureDoors = [
 // The block on the first floor leaves daylight in 1854 at the west end.
 // On 02 a narrow additional passage connects both sides of the teaching wing.
 // Columns and individual wall returns stay on their own sides of the openings.
-export const qTeachingBlocks = [
+const qTeachingBlocks = [
   // [storey, west, east, north, south]
   [1, 1.919, 4.852, -29.139, -8.865],
   [1, 6.175, 16.036, -28.511, -28.311],
@@ -259,7 +259,7 @@ export function teachingWalls(walls: Walls, main: Walls, high: Walls) {
 
 // Keep the approach point on the actual side of the table. Returning
 // to the centre of a seat would leave a player trapped in the desk.
-export interface Entry {
+interface Entry {
   id: string;
   x: number;
   z: number;
@@ -301,7 +301,7 @@ export function hallSeats(room: (typeof qHalls)[number]) {
   return result;
 }
 
-export interface Seat {
+interface Seat {
   id: string;
   x: any;
   z: any;

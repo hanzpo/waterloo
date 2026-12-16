@@ -1,5 +1,3 @@
-import type { journey } from "./commuters.ts";
-import type { quadLane } from "./laurier-quad-walks.ts";
 import type { Car } from "./types.ts";
 import { damp, delta } from "./motion.ts";
 import { front } from "./coffee-order.ts";
@@ -83,7 +81,7 @@ function stop(rank: number, offset: number) {
   return marks[till - rank] + (rank > 4 ? offset : 0);
 }
 
-export interface Pos {
+interface Pos {
   x: number;
   y: number;
   z: number;

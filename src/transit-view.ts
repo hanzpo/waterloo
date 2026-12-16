@@ -1,8 +1,8 @@
-import type { Walls } from "./motion.ts";
+import { clamp } from "./scalar.ts";
+import type { Walls, Player } from "./motion.ts";
 import type { PerspectiveCamera } from "three";
-import type { Player } from "./motion.ts";
 import { Vector3 } from "three";
-import { clamp, damp, delta } from "./motion.ts";
+import { damp, delta } from "./motion.ts";
 import { ionLengths } from "./ion-model.ts";
 import { highwayLevel, highwayPoint } from "./king-highway.ts";
 import { bridgeLevel } from "./university-bridge.ts";

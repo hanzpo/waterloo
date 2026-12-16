@@ -16,7 +16,6 @@ import { plate, stepGuard } from "./health-detail.ts";
 import { staircase } from "./staircase.ts";
 import { stairEdges } from "./levels.ts";
 const [one, two] = modernLevels;
-const bronze = 0x483b31;
 
 function retain(
   b: Build,

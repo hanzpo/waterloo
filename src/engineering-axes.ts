@@ -1,4 +1,3 @@
-import type { Build } from "./build.ts";
 import { engineeringDatum } from "./east-grade.ts";
 
 // Perkins&Will plans. Stations are measured on the 2000 px drawings
@@ -11,13 +10,13 @@ export const dx = 0.0755468,
   s = 0.0228,
   scale = c * c + s * s;
 export const rotation = Math.atan2(s, c);
-export const X = (u: number) => 365.14 + dx * (u - 35.276);
-export const Z = (v: number) => -75.907 + dz * (v - 6.12);
-export const sitePoint = (x: number, z: number): [number, number] => [
+const X = (u: number) => 365.14 + dx * (u - 35.276);
+const Z = (v: number) => -75.907 + dz * (v - 6.12);
+const sitePoint = (x: number, z: number): [number, number] => [
   365.14 + c * (x - 365.14) + s * (z + 32.37),
   -32.37 + c * (z + 32.37) - s * (x - 365.14),
 ];
-export const planPoint = (x: number, z: number): [number, number] => [
+const planPoint = (x: number, z: number): [number, number] => [
   365.14 + (c * (x - 365.14) - s * (z + 32.37)) / scale,
   -32.37 + (c * (z + 32.37) + s * (x - 365.14)) / scale,
 ];
@@ -26,7 +25,7 @@ export function drawing(x: number, z: number): [number, number] {
   const [a, b] = planPoint(x, z);
   return [35.276 + (a - 365.14) / dx, 6.12 + (b + 75.907) / dz];
 }
-export const localLevels = [0.059, 4.24, 8.61, 12.98, 17.35, 21.72, 26.09];
+const localLevels = [0.059, 4.24, 8.61, 12.98, 17.35, 21.72, 26.09];
 export const levels = localLevels.map((y) => engineeringDatum + y);
 
 // A local frame looking along the university's landscape-format sheets.

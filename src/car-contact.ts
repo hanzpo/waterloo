@@ -1,6 +1,6 @@
+import { clamp } from "./scalar.ts";
 import type { Car } from "./types.ts";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { clamp } from "./motion.ts";
 
 // How a car body stands on the ground. Its height, its rise per metre
 // ahead and its rise per metre to the driver's side follow from what the
@@ -52,7 +52,7 @@ const at = (
   l: number,
 ) => body.h + body.p * l + body.q * a;
 
-export function tilt(angle: number, p: number, q: number) {
+function tilt(angle: number, p: number, q: number) {
   const s = Math.sin(angle),
     c = Math.cos(angle);
   const normal = new Vector3(-c * q - s * p, 1, s * q - c * p).normalize();

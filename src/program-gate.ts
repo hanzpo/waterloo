@@ -5,9 +5,11 @@ import type {
   Material,
   MeshStandardMaterial,
   WebGLRenderTarget,
+  Object3D,
+  Scene,
+  WebGLRenderer,
 } from "three";
 import type { SceneMesh } from "./types.ts";
-import type { Object3D, Scene, WebGLRenderer } from "three";
 import { Group } from "three";
 
 // Two costs hide behind the first draw of a new look. WebGL must link the

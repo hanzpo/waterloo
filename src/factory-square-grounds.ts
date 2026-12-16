@@ -1,6 +1,5 @@
-import type { Frontage } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { Point } from "./types.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
 // Aerial measurements follow the long parking face. Keep each grove
 // within the ordinary city-tile tree budget, including on phones.
 export function factoryTrees(spots: number[][], limit: number, at: (u: number, v: number) => Point) {

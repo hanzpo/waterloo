@@ -1,3 +1,4 @@
+import { lift } from "./plan.ts";
 import type { Edge } from "./types.ts";
 import {
   abutments,
@@ -13,11 +14,6 @@ const metal = [0.59, 0.65, 0.72],
   girder = [1.18, 1.23, 1.34],
   shade = [0.62, 0.67, 0.74],
   whitewash = [3.34, 3.57, 3.93];
-const lift = ([d, t, y]: number[], h: number): [number, number, number] => [
-  d,
-  t,
-  y + h,
-];
 const blend = (a: number[], b: number[], u: number) =>
   a.map((v, i) => v + (b[i] - v) * u);
 const soffit = (d: number) => 6.81 - 0.017 * d;

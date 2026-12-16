@@ -17,7 +17,7 @@ export const avenueJoint = {
 // Each break between runs is an actual opening. The north drive of the
 // plaza joins the lane from the pedestrian crossing on the far side of ION.
 // prettier-ignore
-export const avenueNorth = [
+const avenueNorth = [
  [at(...(avenueJoint.north as [number, number])),[459.04,197.62],[465.49,195.14],[471.01,192.87],
   [474.31,191.04],[476.15,189.12],[477.3,187.49],[478.14,185.85,.051],
   [477.89,183.66,.047],[476.75,180.26],[473.49,178.39],[472.13,177.71],
@@ -47,7 +47,7 @@ export const avenueNorth = [
 ];
 
 // prettier-ignore
-export const avenueSouth = [
+const avenueSouth = [
  [at(...(avenueJoint.south as [number, number])),[471.11,216.78],[480.51,212.11],[490.39,207.27],
   [503.15,201.68],[516.35,196.88],[528.52,193.18],[543.71,189.16],
   [557.41,187.27],[570.34,185.94],[584.07,185.19],[595.1,185.15],

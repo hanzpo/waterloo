@@ -495,7 +495,7 @@ export function columbiaWest(b: Build) {
 }
 
 function markings(p: ReturnType<typeof ringPaving>) {
-  const { slab, line, stripe, white, yellow } = p;
+  const { slab, line, stripe, white } = p;
   const green = white.clone();
   green.color.set(0x83a96a);
   const rust = white.clone();

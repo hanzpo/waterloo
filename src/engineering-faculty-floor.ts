@@ -7,7 +7,7 @@ const turn = Math.PI / 2;
 // The corridors are independently dimensioned. 7824 and 7853 do
 // not line up across the two ends. The boardroom doors are recessed
 // about a metre back from the glazing line in front of 7413.
-export const facultyRuns = [
+const facultyRuns = [
   [-8.136, -2.243, 29.537, -2.243, 29.537, -7.45],
   [29.537, -7.45, 36.744, -7.45, 36.744, -2.243, 73.778, -2.243],
   [-8.136, -2.243, -8.136, 17.711],

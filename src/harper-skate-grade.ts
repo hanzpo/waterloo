@@ -1,4 +1,4 @@
-import type { Edge } from "./types.ts";
+
 import { ShapeUtils, Vector2 } from "three";
 import { harper } from "./harper-site.ts";
 

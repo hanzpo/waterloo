@@ -48,7 +48,7 @@ function access(
 // The employee lot has a clipped corner on each side of the long row,
 // two side-facing banks, and concrete noses either side of the reader.
 function lotR(p: any, { nw, ne }: any) {
-  const { slab, line, curb, stripe } = p;
+  const { slab, curb, stripe } = p;
   const w = [-128.476, -391.915],
     e = [-20.881, -390.925];
   const top = [

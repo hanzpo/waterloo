@@ -15,7 +15,7 @@ import { seminar350 } from "./biology-two-floor.ts";
 import { biologyFloors } from "./science-levels.ts";
 
 const [g, m, h] = biologyFloors;
-export const scienceSeats = gatherings.flatMap(gatheringSeats);
+const scienceSeats = gatherings.flatMap(gatheringSeats);
 for (const row of banks370)
   for (const edge of [0, 4]) scienceSeats.push(seat370(row, edge));
 

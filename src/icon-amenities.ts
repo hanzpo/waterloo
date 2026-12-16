@@ -1,6 +1,5 @@
 import type { Walls } from "./motion.ts";
-import type { BufferGeometry, Color, Material } from "three";
-import type { MeshStandardMaterial } from "three";
+import type { Color, Material, MeshStandardMaterial } from "three";
 import type { Frame } from "./plan.ts";
 import { CylinderGeometry, SphereGeometry, Vector3 } from "three";
 import { Build, textures as t } from "./build.ts";

@@ -36,8 +36,8 @@ export const wide = room("1427"),
 // Engineering's room setup has 3/4/3 tables across the large bay
 // and three across the other. The first table nearest each doorway
 // keeps one position clear for a wheelchair.
-export const mainRows = [2.18, 4.95, 7.82, 10.74, 13.72];
-export const smallRows = [2.18, 4.95, 7.82, 10.74, 13.448];
+const mainRows = [2.18, 4.95, 7.82, 10.74, 13.72];
+const smallRows = [2.18, 4.95, 7.82, 10.74, 13.448];
 for (const [x, count] of [
   [4.93, 3],
   [11.47, 4],
@@ -67,7 +67,7 @@ for (const [x, length, n] of [
   [2.666, 3.536, 4],
 ])
   meeting.table(x, -4.117, length, 1.051, false, n, [-1, 1], [-1, 1], "maple");
-export const labColumns = [
+const labColumns = [
   [-4.454, -6.836],
   [4.303, -6.836],
   [4.303, 22.951],

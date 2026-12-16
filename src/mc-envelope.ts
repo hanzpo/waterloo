@@ -1,6 +1,9 @@
-import type { WebGLProgramParametersWithUniforms } from "three";
+import type {
+  WebGLProgramParametersWithUniforms,
+  CanvasTexture,
+  MeshStandardMaterial,
+} from "three";
 import type { SceneMesh } from "./types.ts";
-import type { CanvasTexture, MeshStandardMaterial } from "three";
 import { canvas } from "./build.ts";
 
 // Each form liner occupies a different band of U on a common 2.4 m grid.

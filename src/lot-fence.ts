@@ -1,4 +1,4 @@
-import type { Car } from "./types.ts";
+
 import type { Build } from "./build.ts";
 import type { Player } from "./motion.ts";
 import * as T from "three";
@@ -25,7 +25,7 @@ const board = { height: 1.83, clear: 0.05, post: 0.089, pitch: 2.44 };
 const steel = { height: 1.8, post: 0.064, pitch: 2.44, rods: 20 };
 const rails = [0.15, 0.87, 1.59];
 
-export const fenceBays: any[] = [];
+const fenceBays: any[] = [];
 
 let seed = 7;
 const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -338,7 +338,7 @@ function install(b: Build, mesh: T.InstancedMesh<T.BufferGeometry, T.MeshStandar
   }
 }
 
-export interface Entry2 {
+interface Entry2 {
   id: string;
   a: number[];
   c: number[];
@@ -346,7 +346,7 @@ export interface Entry2 {
   matrix?: T.Matrix4;
 }
 
-export interface Entry {
+interface Entry {
   id: string;
   a: number[];
   c: number[];
@@ -355,7 +355,7 @@ export interface Entry {
   matrix?: T.Matrix4;
 }
 
-export interface Entry3 {
+interface Entry3 {
   id: string;
   a: number[];
   c: number[];

@@ -1,8 +1,8 @@
+import { ease } from "./scalar.ts";
 const cruise = 13.2,
   acceleration = 1.1,
   braking = 1.55;
 const mod = (x: number, n: number) => x - n * Math.floor(x / n);
-const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 // Bake a centripetal Catmull-Rom path into short chords once. Every stop is
 // a knot so the stationary bus retains the exact door clearance at the kerb.

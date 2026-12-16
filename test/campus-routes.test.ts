@@ -1,4 +1,4 @@
-import type { Point } from "../src/types.ts";
+
 import { osmows } from "../src/osmows.ts";
 import { bhimas } from "../src/bhimas-warung.ts";
 import { woods } from "../src/alvin-woods.ts";

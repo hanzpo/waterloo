@@ -1,7 +1,6 @@
 import type { Car } from "./types.ts";
-import type { Walls } from "./motion.ts";
+import type { Walls, Player } from "./motion.ts";
 import type { World } from "./world.ts";
-import type { Player } from "./motion.ts";
 import type { Group, Object3D } from "three";
 import { third } from "./library-journals.ts";
 import { lower } from "./library-lower.ts";
@@ -11,7 +10,7 @@ import { Build } from "./build.ts";
 import { artsQuad, quadSurface } from "./arts-quad.ts";
 import { peristyle } from "./library-terrace.ts";
 import { libraryLift } from "./library-lift.ts";
-import { levels, ground, wells } from "./library-floor.ts";
+import { levels, wells } from "./library-floor.ts";
 import { plate, cores, returns, registerStaircase } from "./library-core.ts";
 
 export function installLibrary(world: World) {

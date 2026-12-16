@@ -1,9 +1,9 @@
-import type { Car } from "./types.ts";
-import type { Walls } from "./motion.ts";
-import type { SceneMesh } from "./types.ts";
+import { clamp } from "./scalar.ts";
+import type { Car, SceneMesh } from "./types.ts";
+
 import type { Player } from "./motion.ts";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { clamp, groundY } from "./motion.ts";
+import { groundY } from "./motion.ts";
 
 // A limp person is thirteen solid parts joined at the real joints. Every part
 // has its own mass, and every joint has the range and the stiffness of a body.
@@ -39,7 +39,7 @@ const id = Object.fromEntries(parts.map(([name], i) => [name, i]));
 // line, with one limit for each sense, and twists about its own length. A
 // hinge turns one way about one axis. Drag is how fast muscle and tissue stop
 // a swing, and grip is the part of it that holds a still joint still.
-export interface Entry3 {
+interface Entry3 {
   on: string;
   part: string;
   bone: string;
@@ -50,7 +50,7 @@ export interface Entry3 {
   centre?: any;
 }
 
-export interface Entry2 {
+interface Entry2 {
   on: string;
   part: string;
   bone: string;
@@ -61,7 +61,7 @@ export interface Entry2 {
   centre?: any;
 }
 
-export interface Joint {
+interface Joint {
   on: string;
   part: string;
   bone: string;
@@ -74,7 +74,7 @@ export interface Joint {
   centre?: any;
 }
 
-export interface Entry {
+interface Entry {
   on: string;
   part: string;
   bone: string;
@@ -1444,7 +1444,7 @@ const profiles = new Map<
   string,
   { shape: [number, number, number][][]; top: any }
 >();
-export function vehicleShape(kind: string, length: number, height: number) {
+function vehicleShape(kind: string, length: number, height: number) {
   const key = kind + length.toFixed(2);
   if (profiles.has(key)) return profiles.get(key);
   const e = length / 2;

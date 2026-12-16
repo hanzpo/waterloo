@@ -106,3 +106,27 @@ export function floorWalls(walls: Walls, frame: Pick<Frame, "point">) {
   }
   return { add, rect };
 }
+
+type Corners = [Point, Point, Point, Point];
+
+export const rect = (l: number, r: number, n: number, s: number): Corners => [
+  [l, n],
+  [r, n],
+  [r, s],
+  [l, s],
+];
+export const rectangle = (
+  l: number,
+  n: number,
+  r: number,
+  s: number,
+): Corners => [
+  [l, n],
+  [r, n],
+  [r, s],
+  [l, s],
+];
+export const lift = (
+  [d, t, y]: number[],
+  h: number,
+): [number, number, number] => [d, t, y + h];

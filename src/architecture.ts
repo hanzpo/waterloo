@@ -90,7 +90,7 @@ import { slc } from "./landmarks.ts";
 import { math } from "./math.ts";
 import { health } from "./health.ts";
 import { davis } from "./davis.ts";
-import { PI, textures as tx, bounds } from "./build.ts";
+import { textures as tx } from "./build.ts";
 const steel = 0x41494c,
   white = 0xd5d4ca,
   cream = 0xb8b1a1;

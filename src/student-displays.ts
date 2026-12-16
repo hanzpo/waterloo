@@ -1,6 +1,6 @@
 import type { Build } from "./build.ts";
 import { MeshStandardMaterial, RepeatWrapping } from "three";
-import { canvas, textures as t, PI } from "./build.ts";
+import { canvas, PI } from "./build.ts";
 import { axes } from "./plan.ts";
 import { frame } from "./student-room.ts";
 

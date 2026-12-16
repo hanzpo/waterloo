@@ -7,7 +7,7 @@ import { earthGrade } from "./earth-grade.ts";
 
 const [, low, middle, high] = chemistryLevels;
 export const galleryFloors = [low, middle, high];
-export const vestibule = -1.865,
+const vestibule = -1.865,
   pit = -3.069;
 const pi = Math.PI;
 const esc = "ESC",
@@ -176,7 +176,7 @@ function museumLanding(x: number, z: number, y: any) {
     return storey(y);
   }
 }
-export const eastLanding = flight(
+const eastLanding = flight(
   [123.131, low, -12.581],
   [127.896, -2.829, -12.581],
   2.718,

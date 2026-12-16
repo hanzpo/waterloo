@@ -1,9 +1,6 @@
-import type { Group } from "three";
-import type { Car, CityTile, Detail, Edge, SceneMesh } from "./types.ts";
-import type { Object3D } from "three";
-import type { Point } from "./types.ts";
-import type { Frontage } from "./king-student-mesh.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Group, Object3D } from "three";
+import type { CityTile, Detail, Edge, SceneMesh, Point } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial, Vector3 } from "three";
 import { texture } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";

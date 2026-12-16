@@ -1,16 +1,13 @@
-import type { Matrix4 } from "three";
 import type { Flight } from "./levels.ts";
 import { flight } from "./levels.ts";
-import { onPlan } from "./plan.ts";
+import { onPlan, rect } from "./plan.ts";
 import {
   atB,
   ground,
   bridge,
   court,
   upper,
-  crown,
   oct,
-  rect,
   pasOutlines,
   pasLevels,
   pasHeights,
@@ -82,7 +79,7 @@ turn("B", ...atB(1.565, -3.913), -D, D, 1.197, 2.776, 1.293, pasLevels);
 turn("D", -40.566, 420.016, D, -D, 1.273, 2.793, 1.229, pasLevels);
 // The central stair has four lower entrances and two higher returns
 // between the octagonal rooms. Keep the open well clear of the slab.
-export const stairCentre = [-75.574, 456.368];
+const stairCentre = [-75.574, 456.368];
 const [u, v] = stairCentre;
 export const stairPad = oct(u, v, 1.453);
 export const stairHalf = ground + 1.743;
@@ -140,7 +137,7 @@ export const outsideStair = flight(
 );
 export const activeTurns = (y: number) =>
   pasTurns.filter((q) => q.runs.some((r: any) => r.h === y));
-export const gardenDeck = [
+const gardenDeck = [
   rect(-84.119, -78.154, 414.19, 418.978),
   rect(-54.533, -38.179, 387.237, 403.193),
   rect(-54.533, -40.673, 405.944, 413.68),

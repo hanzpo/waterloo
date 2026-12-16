@@ -1,5 +1,5 @@
-import type { Point } from "./types.ts";
-import type { Build } from "./build.ts";
+
+
 import type { MeshStandardMaterial } from "three";
 import { stairHoles } from "./grad-paths.ts";
 import { bendBanks } from "./south-bend-grade.ts";
@@ -35,7 +35,7 @@ export const westRingX = xStations[0];
 // this line, including the measured breakpoints behind the creek.
 const parkRow = sections.find(([z]) => z === 635)!;
 export const southParkStations = xStations.map((x, i) => [x, parkRow[i + 1]]);
-export const westRingStations = sections
+const westRingStations = sections
   .filter(([z]) => z >= 446.34)
   .map(([z, h]) => [z, h]);
 const [pasWest, pasSouth, pasDrive] = bendBanks(westRingX, westRingStations);

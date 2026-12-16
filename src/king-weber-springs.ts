@@ -1,7 +1,7 @@
 import type { Point } from "./types.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { lots, walks } from "./king-weber-grade.ts";
-import { apron, belt, pylon, shell, stalls, storefront } from "./king-weber-lots.ts";
+import { apron, belt, pylon, shell, stalls } from "./king-weber-lots.ts";
 
 function frame(main: FrontageMesh, f: Frontage, u: number, foot: number, top: number, y: number, high: number) {
   const ends = [[u - 0.17, foot - 0.18], [u - 0.17, foot + 0.18],

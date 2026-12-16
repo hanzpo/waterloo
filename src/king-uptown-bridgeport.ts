@@ -1,6 +1,5 @@
-import type { Frontage } from "./king-student-mesh.ts";
-import type { Build } from "./build.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+
 import type { Point } from "./types.ts";
 import { hotel, patio, studio } from "./king-uptown-grade.ts";
 

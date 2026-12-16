@@ -1,3 +1,4 @@
+import { rect } from "./plan.ts";
 import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import {
@@ -15,13 +16,10 @@ import { stairEdges } from "./levels.ts";
 import {
   m3Levels,
   G,
-  L,
-  U,
   H,
   m3Doors,
   m3Plan,
   roof,
-  rect,
   well,
   E,
   W,

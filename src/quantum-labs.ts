@@ -266,7 +266,7 @@ function wallClock(b: Build, x: number, z: number) {
   );
 }
 
-export interface Data {
+interface Data {
   room: number;
   x: number;
   z: number;

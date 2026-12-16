@@ -1,7 +1,7 @@
 // Wall returns around the two distinct central islands on MC 01.
 import type { Walls } from "./motion.ts";
 import type { Build } from "./build.ts";
-import type { classDoor } from "./mc-classrooms.ts";
+
 import { first as floor, firstTeachingDoors } from "./mc-classrooms.ts";
 import { PI, textures as t } from "./build.ts";
 

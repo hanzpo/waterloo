@@ -1,5 +1,5 @@
-import type { Entry } from "./places.ts";
-import type { CarState } from "./garage.ts";
+
+
 import type { Car } from "./types.ts";
 // Broad phase for parked vehicles. Reuse one neighbourhood until the player
 // changes cells or a vehicle is picked up or parked. Callers check exact range.

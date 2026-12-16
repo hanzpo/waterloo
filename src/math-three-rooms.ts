@@ -6,12 +6,6 @@ import {
   m3Levels,
   G,
   L,
-  U,
-  H,
-  N,
-  S,
-  E,
-  W,
   wing,
   hallZ,
   hallHeight,
@@ -20,8 +14,7 @@ import {
 import { m3Chairs, m3Desks, offset } from "./math-three-seats.ts";
 const iron = 0x323133,
   oak = 0xb99a72,
-  cream = 0xe0dccf,
-  off = 0xedece6;
+  cream = 0xe0dccf;
 function theatre(b: Build) {
   // Each inclined wing has one planar face from the flat back aisle to
   // the lower teaching floor. Keep the presentation surface level.

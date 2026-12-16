@@ -1,8 +1,8 @@
 // The two glazed pairs at the south end of the fifth-floor court are
 // closed. Reading from 5821 the student sees the coloured centre screen
 // first, then the paving and seating outside the grad lounge.
-import type { World } from "./world.ts";
-import { Build, PI, textures as t } from "./build.ts";
+
+import { Build, textures as t } from "./build.ts";
 import { Vector3, MeshStandardMaterial, DoubleSide } from "three";
 import { mcGrid, fifth } from "./mc-grid.ts";
 import { visionGlass } from "./vision-glass.ts";

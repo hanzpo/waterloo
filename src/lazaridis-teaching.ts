@@ -1,5 +1,5 @@
 export const caseRooms = [5.36, 23.8, 42.24];
-export const caseFocus = -16.01;
+const caseFocus = -16.01;
 export const caseRows = [6, 6, 9, 11, 13, 14, 14].map((count, i) => {
   const r = 3.25 + i * 1.34;
   const start = Math.asin(0.94 / (r - 0.83));

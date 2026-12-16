@@ -1,5 +1,4 @@
-import type { GroundSheet } from "./types.ts";
-import type { Point } from "./types.ts";
+import type { GroundSheet, Point } from "./types.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import { school, stairs, slope, radial } from "./kci-grade.ts";
 import { kciWalk } from "./kci-walk.ts";

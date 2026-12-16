@@ -1,4 +1,4 @@
-import type { Edge } from "./types.ts";
+
 import { offsetLine } from "./ring-paving.ts";
 
 // Consecutive OSM ways on King West and the southern bus loops. The tangent beyond

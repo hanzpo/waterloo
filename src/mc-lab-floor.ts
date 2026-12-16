@@ -297,7 +297,7 @@ export const westLabs = [
 export const thirdLabs = [...centralLabs, ...westLabs];
 export const labs: any[] = [...secondLabs, ...thirdLabs];
 
-export interface Seat {
+interface Seat {
   id: string;
   x: number;
   z: number;

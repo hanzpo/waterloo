@@ -1,4 +1,4 @@
-import type { Edge } from "./types.ts";
+
 import type { FrontageMesh } from "./king-student-mesh.ts";
 // Use the upcoming curve, including both overhangs. A tangent projected
 // straight through a turn can strand the bus opposite an unobstructed lane.

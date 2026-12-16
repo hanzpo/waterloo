@@ -1,7 +1,6 @@
 // Teaching rooms round the MC courtyard. Centre lines and jambs from
 // the December 2023 plan. The east stairs are at the top of the drawing.
-import type { steppedFourth } from "./mc-four-floor.ts";
-import type { firstClasses, secondClasses } from "./mc-classrooms.ts";
+
 import type { Frame } from "./plan.ts";
 import type { Car } from "./types.ts";
 import { mcGrid, mcRoom, fifth, sixth, westLandings } from "./mc-grid.ts";
@@ -11,7 +10,7 @@ const left = -PI / 2,
 
 // Number of chairs along each edge of the rectangular table, clockwise
 // from the front. The two study tables have individual chairs drawn.
-export interface Boardroom {
+interface Boardroom {
   number: string;
   frame: Frame;
   width: number;
@@ -30,7 +29,7 @@ const boardroom: Boardroom = {
   annex: [2.729, 4.258, 5.217, 8.119],
   table: [0.087, 4.095, 1.715, 4.786, 2, 7, 2, 7],
 };
-export interface PureMath {
+interface PureMath {
   number: string;
   frame: Frame;
   width: number;
@@ -57,7 +56,7 @@ const pureMath = [
     table: [0, 5.87, 1.084, 7.913, 1, 11, 1, 11],
   },
 ];
-export interface Math {
+interface Math {
   number: string;
   frame: Frame;
   width: number;
@@ -131,7 +130,7 @@ export const tutte: Tutte = {
   ],
   benches: [2.311, 5.554, 8.807],
 };
-export interface Common {
+interface Common {
   number: string;
   frame: Frame;
   width: number;
@@ -143,7 +142,7 @@ export interface Common {
   ends?: any;
 }
 
-export const commons = [
+const commons = [
   {
     number: "5437",
     frame: mcRoom(20.237, -14.608),
@@ -170,7 +169,7 @@ export const fifthClasses = [
 ];
 for (const r of fifthClasses) r.y = fifth;
 
-export interface Seat {
+interface Seat {
   id: string;
   x: any;
   z: any;
@@ -226,7 +225,6 @@ export function seminarSeats(r: any) {
   } else {
     const [cx, cz, w, d, n, e, s, a] = r.table;
     const l = cx - w / 2,
-      h = cx + w / 2,
       near = cz - d / 2,
       far = cz + d / 2;
     for (const side of [-1, 1]) {
@@ -259,7 +257,7 @@ export function seminarSeats(r: any) {
   return seats;
 }
 
-export function seminarHeads(
+function seminarHeads(
   level: number,
   records: [string, string, number, number, number, number, number, number][],
 ) {
@@ -281,7 +279,7 @@ export function seminarHeads(
   }));
 }
 
-export function worldHead(d: Car) {
+function worldHead(d: Car) {
   const [x, z] = mcGrid.point(d.x, d.z);
   return { ...d, x, z, angle: d.angle + mcGrid.angle };
 }

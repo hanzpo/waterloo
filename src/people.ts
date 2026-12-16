@@ -1,6 +1,6 @@
-import type { Car, SceneMesh } from "./types.ts";
-import type { Building } from "./types.ts";
-import type { World } from "./world.ts";
+import { clamp } from "./scalar.ts";
+import type { Car, SceneMesh, Building } from "./types.ts";
+
 import type { actorLibrary } from "./actor-library.ts";
 import type { Walls } from "./motion.ts";
 import { level } from "./graphics.ts";
@@ -8,7 +8,7 @@ import { scooterGrid } from "./vehicle-grid.ts";
 import { stepY } from "./stair-steps.ts";
 import { byVehicle, open, pushedBy, stand, wayRound } from "./footing.ts";
 import { tapPhase, tapWeight } from "./ion-fare.ts";
-import { Player, clamp, damp, delta, groundY } from "./motion.ts";
+import { Player, damp, delta, groundY } from "./motion.ts";
 import { davisCrowd } from "./davis-crowd.ts";
 import { crowdLooks } from "./appearance.ts";
 import { pedestrianPaths } from "./pedestrian-paths.ts";
@@ -215,14 +215,14 @@ function phoneMesh() {
   return mesh;
 }
 
-export interface Hold {
+interface Hold {
   side: number;
   point: T.Vector3;
   w: number;
   prop?: string | null;
 }
 
-export function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
+function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
   let lane: any,
     wait = 0,
     dodge = 0,

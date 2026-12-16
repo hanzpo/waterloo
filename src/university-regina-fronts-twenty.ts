@@ -1,7 +1,5 @@
-import type { Frontage } from "./king-student-mesh.ts";
-import type { GroundSheet } from "./types.ts";
-import type { Point } from "./types.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { GroundSheet, Point } from "./types.ts";
 import { axes } from "./plan.ts";
 import { plant, shell } from "./university-regina-fronts-site.ts";
 
@@ -17,7 +15,7 @@ const east = (m: FrontageMesh, a: number, b: number) => m.face(p(width, a), p(wi
 const square = (u: number, d: number, w: number, l: number): [Point, Point, Point, Point] => [p(u, d), p(u + w, d), p(u + w, d + l), p(u, d + l)];
 const upper = [...south, p(width, north), p(0, north)];
 
-export const twentyOutline = [...south, p(width, 30.19), p(27.16, 30.19),
+const twentyOutline = [...south, p(width, 30.19), p(27.16, 30.19),
   p(27.16, 43.65), p(width, 43.65), p(width, ramp), p(24.21, ramp),
   p(24.21, north), p(0, north)];
 

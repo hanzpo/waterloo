@@ -1,5 +1,4 @@
-import type { Frontage } from "./king-student-mesh.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { Group } from "three";
 import type { Detail, Edge } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";

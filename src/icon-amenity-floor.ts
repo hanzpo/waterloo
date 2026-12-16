@@ -1,4 +1,4 @@
-import type { Point } from "./types.ts";
+
 import { iconFrame } from "./icon-grade.ts";
 import { axes } from "./plan.ts";
 

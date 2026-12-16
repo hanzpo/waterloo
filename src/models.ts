@@ -1,6 +1,5 @@
-import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import type { SceneMesh } from "./types.ts";
+import type { GLTFLoader, GLTF } from "three/addons/loaders/GLTFLoader.js";
+
 import { bindKingUniversitySignals } from "./king-university-fixtures.ts";
 import { finishConestoga } from "./conestoga-finish.ts";
 import { leafKind, leafKinds } from "./distant-mesh.ts";

@@ -1,7 +1,6 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import type { SceneMesh } from "./types.ts";
+import type { SceneMesh, CityTile, Detail, Edge, GroundSheet, StreetTile } from "./types.ts";
 import type { Walls } from "./motion.ts";
-import type { CityTile, Detail, Edge, GroundSheet, StreetTile } from "./types.ts";
 import { onPlan } from "./plan.ts";
 import { universityHazelPlanting } from "./university-hazel-fronts.ts";
 import { brickerPlanting } from "./king-bricker.ts";
@@ -310,7 +309,7 @@ function trees(data: CityTile, origin: number[], seed: number, limit: number, wi
     mark(414.45, -1067.99, 3);
   }
   const lines = data.r.map(([cls, ...flat], i) => [cls, unpack(flat, origin), widths?.[i] || roadWidths[cls]]);
-  for (const [cls, line, width] of lines)
+  for (const [, line, width] of lines)
     for (let i = 0; i < (line as any).length - 1; i++) {
       const [x0, z0] = (line as any)[i],
         [x1, z1] = (line as any)[i + 1];

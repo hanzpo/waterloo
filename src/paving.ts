@@ -1,8 +1,7 @@
-import type { Edge } from "./types.ts";
-import type { Material } from "three";
+
+import type { Material, MeshStandardMaterial } from "three";
 import type { Point } from "./types.ts";
 import type { Build } from "./build.ts";
-import type { MeshStandardMaterial } from "three";
 import { lionsX, lionsRows } from "./lions-survey.ts";
 import { resurrectionRows, resurrectionX } from "./resurrection-survey.ts";
 import { collegeGrade, collegeX, collegeRows } from "./college-grade.ts";
@@ -105,7 +104,7 @@ export function halves(ring: any[], offset: (p: any) => any) {
 }
 // Trim the apron at the four sides of a sunken drive *after* expanding the
 // centreline to its full width. A curved approach can leave two pieces.
-export function outsideCut(points: number[][] | [number, number][] | Point[] | (number[] | Point | undefined)[] | [number[], number[] | Point, number[] | Point, number[] | Point, (number[] | Point | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, ([number, number] | undefined)?], [[west, north], , [east, south]]: any) {
+function outsideCut(points: number[][] | [number, number][] | Point[] | (number[] | Point | undefined)[] | [number[], number[] | Point, number[] | Point, number[] | Point, (number[] | Point | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, ([number, number] | undefined)?], [[west, north], , [east, south]]: any) {
   return outside(points, [
     ([x]: number[]) => x - west,
     ([x]: number[]) => east - x,

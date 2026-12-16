@@ -15,7 +15,7 @@ export const couttsFloors = [-6.6, -2.6, 1.34];
 const [first, second, third] = couttsFloors;
 const unit = (x: number) => Math.min(1, Math.max(0, x));
 
-export interface Entry {
+interface Entry {
   building: string;
   x: number;
   z: number;

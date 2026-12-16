@@ -1,4 +1,4 @@
-import type { GroundSheet } from "./types.ts";
+import { lift } from "./plan.ts";
 import type { MeshStandardMaterial } from "three";
 import type { Edge } from "./types.ts";
 import { BufferGeometry, Float32BufferAttribute, Mesh } from "three";
@@ -14,11 +14,6 @@ const concrete = [2.31, 2.43, 2.68],
   granite = [1.89, 1.97, 2.14],
   white = [4.38, 4.96, 5.88],
   yellow = [4.49, 3.02, 0.63];
-const lift = ([d, t, y]: number[], h: number): [number, number, number] => [
-  d,
-  t,
-  y + h,
-];
 const along = (a: number[], b: number[], u: number) =>
   a.map((n, i) => n + (b[i] - n) * u);
 

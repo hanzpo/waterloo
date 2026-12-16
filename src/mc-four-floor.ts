@@ -171,7 +171,7 @@ export const steppedFourth = [
 // Loose tables on the two sides of 4125 and the smaller rooms opening
 // off 4129. The sheet shows the permanent furniture only. These are
 // capacity layouts with an unobstructed writing end and perimeter aisles.
-export interface Mobile {
+interface Mobile {
   number: string;
   y: number;
   frame: Frame;
@@ -225,7 +225,7 @@ const seminarTables = [
   [-3.412, -0.658, 4],
   [0.658, 3.412, 4],
 ];
-export const flatFourth = [
+const flatFourth = [
   mobile(
     "4040",
     mcRoom(26.4955, -4.55, PI),

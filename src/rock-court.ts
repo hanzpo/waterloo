@@ -1,3 +1,4 @@
+import { rect } from "./plan.ts";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { World } from "./world.ts";
 import type { MeshStandardMaterial } from "three";
@@ -27,17 +28,6 @@ export function installBreak(world: World, loader: GLTFLoader) {
   );
 }
 
-const rect = (
-  l: number,
-  r: number,
-  n: number,
-  s: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [l, n],
-  [r, n],
-  [r, s],
-  [l, s],
-];
 const pad = rect(pool.x - 4, pool.x + 4, pool.z - 4, pool.z + 4);
 
 function square(b: Build, cast: MeshStandardMaterial) {
@@ -118,7 +108,7 @@ function plank(
 
 // Sweep one continuous eight-sided galvanized rail over the timber, with
 // short radiused bends, both end returns and the circular anchor collars.
-export interface FrameParts {
+interface FrameParts {
   length: number;
   places: number;
   angle: number;

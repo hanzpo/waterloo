@@ -1,5 +1,4 @@
-import type { FrontageMesh } from "./king-student-mesh.ts";
-import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh, Frontage } from "./king-student-mesh.ts";
 import { frame, shell, charcoal, canopy, equipment, glazing, service, storefront } from "./king-bridge-fronts-shell.ts";
 
 function pickup(f: Frontage, x: number) {

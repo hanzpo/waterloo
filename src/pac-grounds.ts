@@ -1,4 +1,4 @@
-import type { Point } from "./types.ts";
+
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import type { Campus } from "./types.ts";

@@ -1,4 +1,3 @@
-import type { Detail } from "./types.ts";
 import type { SceneMesh } from "./types.ts";
 import type { World } from "./world.ts";
 import { cullInstances } from "./instance-culling.ts";
@@ -381,7 +380,7 @@ function transportShadow(
 
 // A car body, its glazing, wheels and seals must change together. Part
 // bounds still control frustum clipping, but never which model is selected.
-export interface Cars {
+interface Cars {
   revision: number;
   matrices: any;
   spheres: T.Sphere[];

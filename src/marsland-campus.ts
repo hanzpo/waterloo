@@ -1,8 +1,6 @@
-import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { CityTile, Detail, Edge, GroundSheet, Point } from "./types.ts";
 import type { Object3D } from "three";
-import type { Frontage } from "./king-student-mesh.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
-import type { Point } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -23,7 +21,7 @@ const images = {
 };
 
 const { point } = marslandSite;
-const trim = 0xe3d5ba, fascia = 0xb69c72, shingle = 0x494342;
+const trim = 0xe3d5ba, shingle = 0x494342;
 const floor = 3.52, soffit = 10.51, eaves = 10.84, ridge = 15.02;
 const wing = 6.27, span = 6.4, width = 2 * wing + span;
 let material: MeshStandardMaterial;

@@ -1,7 +1,7 @@
 import type { Flight } from "./levels.ts";
 import { scienceFloors, biologyFloors, mezzanine } from "./science-levels.ts";
 import { flight } from "./levels.ts";
-import { onPlan } from "./plan.ts";
+import { onPlan, rectangle as rect } from "./plan.ts";
 import { auditorium, lowerHalls } from "./teaching-plan.ts";
 
 const [b, g, m, t, fourth, fifth] = scienceFloors;
@@ -131,20 +131,9 @@ const bridgeVestibule = [
   [-4.384, 68.791],
   [-6.859, 67.105],
 ];
-const rect = (
-  x: number,
-  z: number,
-  u: number,
-  v: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [x, z],
-  [u, z],
-  [u, v],
-  [x, v],
-];
 // Keep the openings, landing elevations and visible slab perimeters in
 // one place. The two upper Biology passages have their own floor plates.
-export const well = [
+const well = [
   [1.376, 40.331],
   [26.581, 40.331],
   [26.581, 45.958],
@@ -330,7 +319,7 @@ guard(b2, [28.56, 40.05], [28.56, 46.039]);
 guard(b3, [28.908, 40.05], [28.908, 46.083]);
 // The two escape stairs reverse three times between 01 and 02. Above
 // the lecture hall each pair of flights instead returns to the same side.
-export const stairCores: {
+const stairCores: {
   name: string;
   box: number[];
   left: number;

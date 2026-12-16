@@ -1,7 +1,6 @@
 import type { GroundSheet } from "./types.ts";
-import type { Frontage } from "./king-student-mesh.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
-import type { Point } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+
 import { eastGrade } from "./east-grade.ts";
 
 export const grade = ([x, z]: any) => eastGrade(x, z) ?? 0;

@@ -97,8 +97,8 @@ export const lowerBlocks = [
   [216.062, 216.408, -86.128, -81.174],
 ];
 
-export const columnLines = [201.57, 208.9, 216.235, 223.57, 230.9];
-export const columnBays = [
+const columnLines = [201.57, 208.9, 216.235, 223.57, 230.9];
+const columnBays = [
   -81.131, -86.134, -91.179, -96.225, -101.271, -106.317, -111.276, -116.365,
 ];
 export const lowerColumns = [

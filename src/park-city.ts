@@ -1,4 +1,4 @@
-import type { CityTile, Edge } from "./types.ts";
+import type { CityTile } from "./types.ts";
 import { parkArea, parkBoundary, inWaterlooPark } from "./park-grade.ts";
 import { trimTile } from "./city-overlap.ts";
 import { tileSize } from "./city-plan.ts";

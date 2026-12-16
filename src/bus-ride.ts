@@ -1,13 +1,13 @@
-import type { Player } from "./motion.ts";
+import { clamp, ease } from "./scalar.ts";
+import type { Player, Walls } from "./motion.ts";
 import type { Car, SceneMesh } from "./types.ts";
-import type { Walls } from "./motion.ts";
 import type { trafficPlan } from "./traffic.ts";
 import { Matrix4, Vector3 } from "three";
 import { lfs } from "./bus-model.ts";
 import { busDent } from "./bus-crush.ts";
 import { cabin } from "./cabin.ts";
 import { pushOut, shell, shove } from "./hull.ts";
-import { clamp, delta } from "./motion.ts";
+import { delta } from "./motion.ts";
 
 const floor = 0.352;
 const body = lfs.width / 2;
@@ -75,7 +75,6 @@ for (const [x, from] of [
       yaw: x > 0 ? -Math.PI / 2 : Math.PI / 2,
       approach: [Math.sign(x) * 0.38, z],
     });
-const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 const at = new Vector3();
 

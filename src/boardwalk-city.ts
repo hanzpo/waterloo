@@ -1,5 +1,4 @@
-import type { CityTile } from "./types.ts";
-import type { Point } from "./types.ts";
+import type { CityTile, Point } from "./types.ts";
 import { atBoardwalk, onBoardwalk } from "./boardwalk-plan.ts";
 
 // End adjoining OSM ways at the surveyed entrances. Keep the original

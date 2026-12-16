@@ -1,7 +1,6 @@
-import type { MeshStandardMaterial } from "three";
-import type { CityTile, GroundSheet } from "./types.ts";
+
+import type { CityTile, Detail, Edge } from "./types.ts";
 import type { Group } from "three";
-import type { Detail, Edge } from "./types.ts";
 import { universityCarterFronts } from "./university-carter-fronts.ts";
 import { universityReginaFronts } from "./university-regina-fronts.ts";
 import { kingUniversityFixtures } from "./king-university-fixtures.ts";

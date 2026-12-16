@@ -1,4 +1,3 @@
-import type { Car } from "./types.ts";
 import type { vehicleGrid } from "./vehicle-grid.ts";
 import type { Player } from "./motion.ts";
 import { bikeCode, limeCode } from "./ride-code.ts";

@@ -1,7 +1,7 @@
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import type { Point } from "./types.ts";
 import { axes } from "./plan.ts";
-import { p, metal, trim, westBays } from "./university-keats-fronts-frame.ts";
+import { p, trim, westBays } from "./university-keats-fronts-frame.ts";
 
 function plant(g: FrontageMesh, point: number[] | Point, i: number, tall: boolean) {
   const k = i * 2.41,

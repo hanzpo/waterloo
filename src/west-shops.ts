@@ -3,7 +3,6 @@ import {
   strip,
   westRegisters,
   westWalls,
-  teaRow,
   cash,
   lowRow,
 } from "./west-plaza-floor.ts";
@@ -14,7 +13,7 @@ const milk = "#f7f0df",
   crimson = "#b21021",
   night = "#1b1c22";
 const serif = "bold @ Georgia,serif";
-export function crane(g: CanvasRenderingContext2D, c: string) {
+function crane(g: CanvasRenderingContext2D, c: string) {
   // Folded paper, including the long left wing and two negative folds.
   pen(
     g,
@@ -98,7 +97,7 @@ function kabob(g: CanvasRenderingContext2D) {
     circle(g, x + 5, 77, 1.1, milk);
   }
 }
-export function stag(g: CanvasRenderingContext2D, c: string) {
+function stag(g: CanvasRenderingContext2D, c: string) {
   // Antlers extend past the light box. Keep the two outside branches
   // sufficiently wide for the lettering to read across the drive aisle.
   const left =

@@ -43,8 +43,7 @@ const S = 0,
   N = PI,
   W = -E;
 const plaster = 0xe6e4df,
-  stone = 0xbbbbb5,
-  dark = 0x434747;
+  stone = 0xbbbbb5;
 const [one, two, three, four] = expFloors;
 function cut(s: any) {
   const a = Math.min(s.back, s.head),

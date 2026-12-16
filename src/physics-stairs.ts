@@ -1,20 +1,10 @@
 import type { Walls } from "./motion.ts";
-import type { Flight } from "./levels.ts";
+
 import { flight, stairEdges } from "./levels.ts";
 import { physicsLevels } from "./physics-plan.ts";
 
 const [g, two, three, four] = physicsLevels;
-export const rectangle = (
-  l: number,
-  n: number,
-  r: number,
-  s: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [l, n],
-  [r, n],
-  [r, s],
-  [l, s],
-];
+
 export const inBox = (x: number, z: number, [l, n, r, s]: number[]) =>
   x >= l && x <= r && z >= n && z <= s;
 export const physicsStairs: any[] = [];

@@ -1,4 +1,3 @@
-import type { Edge } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { textures as t } from "./build.ts";

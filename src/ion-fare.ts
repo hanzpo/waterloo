@@ -34,7 +34,7 @@ function devices(
     };
   });
 }
-export const readers = devices(
+const readers = devices(
   [
     [6.196, -1],
     [70.871, 1],
@@ -59,7 +59,7 @@ export const parkReaders = devices(
   parkSin,
   parkCos,
 );
-export const conestogaReaders = [-1, 1].flatMap((side) =>
+const conestogaReaders = [-1, 1].flatMap((side) =>
   [4.14, 23.733, 37.91].map((s) => {
     const machine = s === 23.733;
     const [x, z] = conestoga.point(s, side * (machine ? 6.621 : 6.624));

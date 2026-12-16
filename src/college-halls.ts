@@ -25,7 +25,7 @@ import { layers as grebelWalls } from "./cgr-walls.ts";
 
 // The affiliate colleges face the creek at different angles. Keep each
 // entrance, sign, stair and collision chain in its own drawing coordinates.
-export interface Entry {
+interface Entry {
   hardware: number;
   building: string;
   x: number;

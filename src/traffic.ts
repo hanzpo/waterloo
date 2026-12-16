@@ -1,5 +1,5 @@
-import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { clamp } from "./scalar.ts";
+import type { GLTFLoader, GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Player, Walls } from "./motion.ts";
 
 import type { Car } from "./types.ts";
@@ -32,11 +32,11 @@ const centre=[[276.83,-248.82],[277.379,-230.184],[277.59,-213.11],[277.58,-192.
 export const crossings=[[277.64,-187.51,2.4],[278.72,-172.45,2.4],[302.2,-31.4,3],[306.5,-16.2,2.5],[320.3,30,3.6],[382.071,177.643,1.83],[387.942,230.094,1.94],[216.73,345.21,2],[177.91,363.14,2],[106.42,430.44,2],[41.03,492.7,2],[10.22,522.16,2.5],[-120.8,477.5,2],[-141.5,366.6,2],[-118.8,281.6,2],[-114.5,269.7,2],[-89.9,199,2],[-61.3,66.8,2],[-58.4,45.8,2],[-54.7,10.5,2],[-65.4,-32.9,2],[-71,-40.1,2],[-189.38,-158.74,2.121],[-226.8,-279.9,2],[-178.8,-353.7,2],[-144.8,-370,2],[-9.6,-374,2],[39.7,-374.2,2],[63.3,-374.2,2],[109.4,-374.4,2],[117.3,-374.3,2],[249.696,-358.09,2.108]];
 // The Davis Centre stop: bus centre beside the shelter, with the bay
 // taper inside the painted BUS ONLY lane.
-export const busStop = [288.27, -68.53];
+const busStop = [288.27, -68.53];
 
 export const laneOffset = 1.85;
-export const roadHalf = 4.2;
-export const stuckLimit = 30;
+const roadHalf = 4.2;
+const stuckLimit = 30;
 const lateral = 1.4,
   slowest = 4.2,
   comfort = 2.6,
@@ -44,8 +44,6 @@ const lateral = 1.4,
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 const signed = (a: number, n: number) => mod(a + n / 2, n) - n / 2;
-const clamp = (x: number, lo: number, hi: number) =>
-  Math.min(hi, Math.max(lo, x));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 export function ringRoad(points = centre, spacing = 1) {
@@ -167,7 +165,7 @@ export function ringRoad(points = centre, spacing = 1) {
 
 // A lane is the road seen in one direction. Its parameter u grows in the
 // direction of travel and maps to the centre-line station.
-export interface Lane {
+interface Lane {
   dir: number;
   road: ReturnType<typeof ringRoad>;
   station: (u: number) => number;
@@ -322,7 +320,7 @@ const kinds: Record<
   },
 };
 
-export interface TrafficPlan {
+interface TrafficPlan {
   road: ReturnType<typeof ringRoad>;
   lanes: ReturnType<typeof lane>[];
   vehicles: any;

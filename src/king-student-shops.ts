@@ -1,6 +1,5 @@
-import type { Point } from "./types.ts";
+import type { Point, Edge } from "./types.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
-import type { Edge } from "./types.ts";
 import { gallery, king } from "./king-student-grade.ts";
 
 const black = 0x302c2c, sill = 0xb2aaa1;

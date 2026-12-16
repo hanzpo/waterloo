@@ -1,7 +1,6 @@
 import type { SceneMesh } from "./types.ts";
-import type { WebGLProgramParametersWithUniforms } from "three";
-import type { Edge } from "./types.ts";
-import type { CanvasTexture } from "three";
+import type { WebGLProgramParametersWithUniforms, CanvasTexture } from "three";
+
 import { RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 

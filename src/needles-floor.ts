@@ -3,7 +3,7 @@
 import type { Matrix4 } from "three";
 import type { Point } from "./types.ts";
 import type { Frame } from "./plan.ts";
-import { axes, onPlan } from "./plan.ts";
+import { axes, onPlan, rect } from "./plan.ts";
 import { flight } from "./levels.ts";
 import { westGrade } from "./porter-grade.ts";
 import { scienceFloors } from "./science-levels.ts";
@@ -15,17 +15,6 @@ const { point: p, angle: a } = needlesFrame;
 export const needlesLevels = [-1.933, 1.677, 5.646, scienceFloors[3]];
 export const entryY = 0.191;
 const [park, one, two, three] = needlesLevels;
-const rect = (
-  l: number,
-  r: number,
-  n: number,
-  s: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [l, n],
-  [r, n],
-  [r, s],
-  [l, s],
-];
 const rotate = (
   q: [[number, number], [number, number], [number, number], [number, number]],
 ) => q.map((v) => p(...v));
@@ -469,7 +458,7 @@ const lobbyLane = [108.583, 110.823];
 step(stairBegin, entryY, 109.703, stairEnd, one, 109.703, 2.24, 9);
 landing(entryY, [n1, n2, [stairEnd, lobbyLane[0]], [stairBegin, lobbyLane[0]]]);
 landing(entryY, [s1, s2, [stairEnd, lobbyLane[1]], [stairBegin, lobbyLane[1]]]);
-export const lowLobby = [lowGate[0], [-37.54, 112.54], L, northLobby[0]];
+const lowLobby = [lowGate[0], [-37.54, 112.54], L, northLobby[0]];
 const doorP = (u: number, d: number) => gateFrame.point(u, d);
 const entrance = (
   u: number,
@@ -574,11 +563,7 @@ for (let i = 0; i < 4; i++) {
 const southern = rect(-3.638, 1.639, 163.443, 166.84);
 landing(one, southern, true);
 step(-2.584, one, 166.84, -2.584, 0, 170.347, 2.047, 10, true);
-// Access road under the building. The bank is flush with parking 0017.
-export function annexAt(x: number, z: number) {
-  const [u, v] = needlesFrame.local(x, z);
-  return u > -22.94 && u < 10.94 && v > -1.08 && v <= 33.83;
-}
+
 function onLanding(x: number, z: number, y: any) {
   let best!: number;
   for (const l of nhLandings) {

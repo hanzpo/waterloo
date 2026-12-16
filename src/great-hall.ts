@@ -2,7 +2,7 @@ import type { Build } from "./build.ts";
 import type { World } from "./world.ts";
 import { meetingWells } from "./student-atrium.ts";
 import { PI, textures as t } from "./build.ts";
-import { axes } from "./plan.ts";
+import { axes, rectangle } from "./plan.ts";
 import {
   card,
   taskLight,
@@ -13,7 +13,6 @@ import {
   frame,
   white,
 } from "./student-room.ts";
-import { rectangle } from "./student-market.ts";
 import { eventFronts, union, mainLevel } from "./student-floor.ts";
 import {
   tiledBrick,

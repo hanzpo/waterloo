@@ -1,4 +1,3 @@
-import type { SceneMesh } from "./types.ts";
 import type { Build } from "./build.ts";
 import * as T from "three";
 import { textures as t, canvas, PI } from "./build.ts";

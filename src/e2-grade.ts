@@ -12,7 +12,7 @@ import { waterSurface } from "./water-surface.ts";
 // The toe of the ramp is the same point on both drawings.
 // Joint samples on the east face of Physics and the bike court below.
 // [northing in game Z, relative ground level]
-export const physicsLine = [
+const physicsLine = [
   [110.31, 0],
   [114, -0.28],
   [118, -0.3],

@@ -14,7 +14,6 @@ import {
   sidewalk,
   eastWalk,
   westWalk,
-  heightAt,
   driveStations,
   approach,
   plazaOutline,

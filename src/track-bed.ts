@@ -15,7 +15,7 @@ import { crossingRise } from "./east-grade.ts";
 // The car solver and both edges of the rail head use the same arc-length
 // table. An unbroken span on a tangent can be far longer than one in the
 // turn onto University Avenue. Keep its chord within a fraction of a head.
-export function trackSpans(line: ReturnType<typeof railLine>) {
+function trackSpans(line: ReturnType<typeof railLine>) {
   const cuts = [0];
   function split(d: number, end: number) {
     const a = line.sample(d),
@@ -74,7 +74,7 @@ const simple = [
 // West of the island the freight line steps away from the platform.
 // The two diverging rail heads share the same sleepers. Use station chainage
 // rather than world Z so both tapers terminate squarely on the curve.
-export function freightOffset(s: number) {
+function freightOffset(s: number) {
   if (s < -11.5 || s > 94) return 0;
   const t = Math.min(1, (s + 11.5) / 12, (94 - s) / 12);
   return -0.39 * t * (2 - t);

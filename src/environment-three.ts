@@ -4,7 +4,7 @@ import { teaching } from "./environment-three-teaching.ts";
 import { DoubleSide, MeshStandardMaterial, Vector3 } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import { roomPlates } from "./room-plates.ts";
-import { insetRun } from "./plan.ts";
+import { insetRun, rectangle as rect } from "./plan.ts";
 import { roomFront } from "./interior-jambs.ts";
 import {
   ceiling,
@@ -13,14 +13,13 @@ import {
   openings,
   partitions,
   plates,
-  rect,
   seals,
 } from "./environment-three-plan.ts";
 import { ev3Walls, posts } from "./environment-three-floor.ts";
 import { atrium } from "./environment-three-atrium.ts";
 import { outlets } from "./directory.ts";
 
-const [g, m, third, fourth] = ev3Floors;
+const [g] = ev3Floors;
 const linen = 0xe8e4db,
   steel = 0x484e51,
   aluminium = 0xa3a7a3;
@@ -126,7 +125,7 @@ function plate(
   }
 }
 function glazing(b: Build, s: any) {
-  const { a, d, b: q, y, head, n } = s;
+  const { a, b: q, y, head, n } = s;
   const [x, z] = a,
     [u, v] = q,
     top = ceiling[n];

@@ -5,22 +5,11 @@ import type { World } from "./world.ts";
 import { PI, textures as t } from "./build.ts";
 import { northGrade, northX, northZ } from "./quantum-floor.ts";
 import { rockGarden, pergolaVines } from "./quantum-garden.ts";
-import { insetRun } from "./plan.ts";
+import { insetRun, rectangle } from "./plan.ts";
 
 const steel = 0xabaeac,
   concrete = 0xc3bfb6,
   black = 0x2c343c;
-const rectangle = (
-  x: number,
-  z: number,
-  r: number,
-  s: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [x, z],
-  [r, z],
-  [r, s],
-  [x, s],
-];
 const northPaving = (b: Build) => {
   // Tie every break in the surface to the same triangles used for walking.
   for (let i = 1; i < northX.length; i++) {

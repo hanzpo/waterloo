@@ -1,6 +1,5 @@
-import type { CanvasTexture } from "three";
+import type { CanvasTexture, MeshStandardMaterial } from "three";
 import type { SceneMesh } from "./types.ts";
-import type { MeshStandardMaterial } from "three";
 import { DoubleSide, RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 import { waterSurface } from "./water-surface.ts";

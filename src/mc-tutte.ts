@@ -3,10 +3,9 @@
 import type { World } from "./world.ts";
 import { MeshStandardMaterial } from "three";
 import { Build, PI, canvas, textures as t } from "./build.ts";
-import { floorWalls } from "./plan.ts";
+import { floorWalls, rect as rectangle } from "./plan.ts";
 import { roomSeats } from "./mc-classrooms.ts";
 import { tutte as r } from "./mc-seminars.ts";
-import { rectangle } from "./mc-high-halls.ts";
 import { looseTable, registerClass } from "./mc-teaching.ts";
 import { tutteChair } from "./mc-tutte-chair.ts";
 const charcoal = 0x444340,

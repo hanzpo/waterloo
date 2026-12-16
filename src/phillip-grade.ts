@@ -6,7 +6,7 @@ export const phillipX = (z: number) => 615 + 0.019 * z;
 // [z, back of walk, road near crown]. Keep the actual cross sections through
 // the driveways, where the sidewalk falls towards the curb.
 // prettier-ignore
-export const phillipStations = [
+const phillipStations = [
   [-430, 3.96, 3.63], [-397.53, 4.13, 3.77], [-365, 4.32, 4.01],
   [-328.14, 4.34, 4.13], [-288.51, 4.34, 4.10], [-251.67, 4.06, 3.92],
   [-211.84, 4.08, 3.73], [-201.37, 4.30, 3.69], [-191.81, 4.29, 3.69],

@@ -14,7 +14,6 @@ import {
   frame,
   oak,
   chalk,
-  white,
   taskLight,
   spot,
   desk,

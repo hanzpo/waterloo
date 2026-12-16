@@ -18,7 +18,7 @@ function script(s: any) {
   };
 }
 
-export interface EventState {
+interface EventState {
   build: string | undefined;
   graphics: string;
   scale: number;

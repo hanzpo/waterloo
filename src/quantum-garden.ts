@@ -39,7 +39,7 @@ const gardenTrees = [
 // individual stones, bronze plaques, pergola timbers and cedar seating.
 // Each entry gives centre x and z, width, depth, height and yaw in radians.
 // The optional last value is the signed base height baked into both meshes.
-export const specimens = [
+const specimens = [
   // 1
   [47.823, -34.401, 1.65, 1.02, 1.12, -1.29],
   [47.94, -33.274, 1.01, 0.762, 0.65, -1.84],

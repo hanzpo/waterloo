@@ -1,4 +1,3 @@
-import type { railLine } from "./rail.ts";
 import type { World } from "./world.ts";
 import {
   BufferGeometry,
@@ -73,7 +72,7 @@ export function trackMesh(world: Pick<World, "group">) {
   return { quad, finish };
 }
 
-export interface RailSection {
+interface RailSection {
   d: number;
   p: any;
   x: number;

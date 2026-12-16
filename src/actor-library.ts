@@ -1,9 +1,7 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import type { Edge } from "./types.ts";
-import type { Bone } from "three";
-import type { MeshStandardMaterial, WebGLProgramParametersWithUniforms } from "three";
+
+import type { Bone, MeshStandardMaterial, WebGLProgramParametersWithUniforms, Scene } from "three";
 import type { SceneMesh } from "./types.ts";
-import type { Scene } from "three";
 
 import { Color, Group, Matrix4, Object3D, SkinnedMesh, Sphere, Vector3 } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";

@@ -1,5 +1,4 @@
-import type { Texture } from "three";
-import type { Group } from "three";
+import type { Texture, Group } from "three";
 import type { Edge } from "./types.ts";
 import { allenHeight } from "./allen-platform.ts";
 import { wireBuilder, offset } from "./king-wire.ts";

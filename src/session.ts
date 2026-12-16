@@ -1,6 +1,6 @@
-import type { Edge } from "./types.ts";
+import { clamp } from "./scalar.ts";
+import type { Edge, Car } from "./types.ts";
 import type { Player } from "./motion.ts";
-import type { Car } from "./types.ts";
 import { validLook } from "./appearance.ts";
 import { cityExtent } from "./city-extent.ts";
 import { carCount } from "./parking-count.ts";
@@ -14,7 +14,7 @@ export const roomKey = /^[0-9a-f]{32}$/;
 export const publicKey = /^public-([0-9]|[1-5][0-9]|6[0-3])$/;
 export const publicRoom = (shard: number) => "public-" + shard;
 export const roomCapacity = (key: string) => (publicKey.test(key) ? 100 : 8);
-export const sightRange = 90;
+const sightRange = 90;
 export const crowdLimit = 24;
 export const relayTick = 50;
 export const chatLimit = 140;
@@ -40,7 +40,7 @@ export function validChat(event: [string, string | number, string?]) {
     !!cleanChat(event[1])
   );
 }
-export const playerNames = [
+const playerNames = [
   "Maple",
   "Spruce",
   "Goose",
@@ -233,7 +233,6 @@ const validRide = (s: any[]) =>
   (s[16] as number) >= 0 &&
   (s[16] as number) <= 1;
 const validCar = (id: any) => Number.isInteger(id) && id >= 0 && id < carCount;
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 export function validSnapshot(s: any[]) {
   return (
     Array.isArray(s) &&

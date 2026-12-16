@@ -1,7 +1,5 @@
-import type { Edge } from "./types.ts";
 import type { Build } from "./build.ts";
-import type { Point } from "./types.ts";
-import type { MeshStandardMaterial } from "three";
+
 import { ShapeUtils, Vector2 } from "three";
 
 // Grid rows are [z, height at each x station]. Split along the NW/SE diagonal.

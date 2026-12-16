@@ -139,7 +139,7 @@ export const quietSpines = [
   [17.869, -5.047, -1.255],
   [17.869, 0.608, 3.763],
 ];
-export const craftColumns = [
+const craftColumns = [
   ...[0.415, 9.164, 17.911, 26.673].flatMap((x) => [
     [x, -6.836],
     [x, 0.257],

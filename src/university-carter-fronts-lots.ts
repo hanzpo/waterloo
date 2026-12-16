@@ -1,5 +1,4 @@
-import type { GroundSheet } from "./types.ts";
-import type { Point } from "./types.ts";
+import type { GroundSheet, Point } from "./types.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 // Private returns terminate at the existing, clipped OSM ribbons.
 // Coordinates use the same local axes as each building.

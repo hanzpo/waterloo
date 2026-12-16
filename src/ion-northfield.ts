@@ -3,7 +3,7 @@ import { northfield as island, northfieldGrade } from "./ion-north-route.ts";
 const { deck, dx, dz, length, point } = island;
 const toe = 0.13;
 
-export function northfieldRise(s: number) {
+function northfieldRise(s: number) {
   return (
     toe + (deck - toe) * Math.max(0, Math.min(1, s / 6.26, (length - s) / 6.58))
   );

@@ -2,18 +2,7 @@
 // newer north wing joins the concrete blocks at the C and D stairs.
 export const pasLevels = [-1.816, 2.4, 6.261, 10.108];
 export const [ground, bridge, court, upper] = pasLevels;
-export const crown = 14.052;
-export const rect = (
-  l: number,
-  r: number,
-  n: number,
-  s: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [l, n],
-  [r, n],
-  [r, s],
-  [l, s],
-];
+const crown = 14.052;
 export const oct = (x: number, z: number, r: number) =>
   Array.from({ length: 8 }, (_, i) => {
     const a = (Math.PI * (i + 0.5)) / 4;
@@ -141,7 +130,7 @@ const block = (tip: number) => [
   [-98.438, 458.576],
 ];
 
-export const secondPlate = [
+const secondPlate = [
   [-78.154, 365.29],
   [-54.532, 365.29],
   [-54.532, 403.193],
@@ -171,7 +160,7 @@ export const secondPlate = [
   [-81.362, 404.857],
   [-78.154, 404.857],
 ];
-export const thirdPlate = [
+const thirdPlate = [
   ...oldNorth,
   ...block(1.531),
   [-98.438, 423.058],
@@ -183,7 +172,7 @@ export const thirdPlate = [
   [-85.986, 424.471],
   [-81.323, 424.471],
 ];
-export const fourthPlate = [
+const fourthPlate = [
   ...oldNorth,
   ...block(0.714),
   [-98.438, 424.534],
@@ -263,8 +252,7 @@ export const room4032 = [
   [-74.816, 464.113],
   [-78.006, 467.303],
 ];
-export const labs = [1229, 1237, 1241];
-export const rampJoin = 365.29;
+
 const outside = { internal: false, swing: 1, assist: true };
 export const pasDoors: any[] = [];
 function door(

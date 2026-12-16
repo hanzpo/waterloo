@@ -1,5 +1,4 @@
-import type { MeshStandardMaterial } from "three";
-import type { CanvasTexture } from "three";
+import type { MeshStandardMaterial, CanvasTexture } from "three";
 import { canvas } from "./build.ts";
 
 // Each UV island ends inside its own frame. The two residences use the

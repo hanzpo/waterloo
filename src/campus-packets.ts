@@ -15,8 +15,8 @@ import { pageBounds, rememberPages } from "./visible-pages.ts";
 // Keep batches aligned with complete faces. Relabel vertex indices within
 // a packet without changing any quantized bytes, normals or face order.
 // A 32-bit source mesh becomes a sequence of small 16-bit index buffers.
-export const packetLimit = 384 * 1024;
-export function packets(
+const packetLimit = 384 * 1024;
+function packets(
   g: BufferGeometry,
   world: World | Matrix4,
   limit = packetLimit,

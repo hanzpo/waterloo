@@ -55,7 +55,7 @@ function dimensions(scene: SceneMesh) {
 // Both glTFs face +Z. Their left front wheels are on +X. A positive
 // steering angle turns towards the driver's left. The two right wheels
 // already have a half turn in the source, so roll in the axle frame.
-export interface Api {
+interface Api {
   root: T.Group;
   cabin: any;
   door: NonNullable<ReturnType<typeof mountDoor>> | null;

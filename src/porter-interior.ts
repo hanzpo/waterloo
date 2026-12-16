@@ -1,12 +1,12 @@
 // Third-floor finishes shared by the three bookable rooms. Split the
 // slab at the carpet edges, so no two walking surfaces share a normal.
+import { rectangle as rect } from "./plan.ts";
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { RepeatWrapping } from "three";
 import { canvas, textures as t, PI } from "./build.ts";
 import { journalDoors } from "./library-floor.ts";
 import { partition } from "./student-room.ts";
-import { rectangle as rect } from "./student-market.ts";
 import { roomFront } from "./interior-jambs.ts";
 import { pane, vinyl } from "./door-joinery.ts";
 import { serviceFront } from "./porter-fixed.ts";

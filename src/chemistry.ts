@@ -642,7 +642,7 @@ function labels(b: Build) {
         "#23272a",
       );
   };
-  const [B, F, S, T] = chemistryLevels;
+  const [B, F, , T] = chemistryLevels;
   board(110.611, B + 2.235, -86.716, -P, 1.798, "MATHEMATICS & COMPUTER");
   board(113.87, B + 2.254, -84.991, 0, 1.484, "STAIR B");
   board(155.51, T + 2.451, -83.263, -P, 1.884, "DAVIS CENTRE");

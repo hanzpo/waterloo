@@ -29,7 +29,7 @@ const mounds = [
   ],
 ];
 
-export interface SetState {
+interface SetState {
   x: number;
   z: number;
   cos: number;

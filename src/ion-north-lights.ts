@@ -1,7 +1,7 @@
 import type { Build } from "./build.ts";
 import type { Vector3 } from "three";
 import type { Player } from "./motion.ts";
-import type { Car } from "./types.ts";
+
 import type { Edge } from "./types.ts";
 import type { World } from "./world.ts";
 import {

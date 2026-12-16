@@ -1,4 +1,4 @@
-import type { Edge, SceneMesh } from "./types.ts";
+import type { SceneMesh } from "./types.ts";
 import { cifCardio, cifStrength } from "./cif-kit.ts";
 import { axes } from "./plan.ts";
 import { Group, InstancedMesh, Matrix4 } from "three";

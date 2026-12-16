@@ -2,7 +2,7 @@ import type { Player, Walls } from "./motion.ts";
 import type { World } from "./world.ts";
 import type { Group } from "three";
 import { Build, PI, textures as t } from "./build.ts";
-import { axes, floorWalls } from "./plan.ts";
+import { axes, floorWalls, rect as rectangle } from "./plan.ts";
 import {
   theatres,
   rowBreaks,
@@ -19,17 +19,6 @@ const ivory = 0xe8e0ce,
   alloy = 0x9e9d99,
   casing = 0x302e2d;
 const nose = 0.038;
-const rectangle = (
-  l: number,
-  r: number,
-  n: number,
-  s: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [l, n],
-  [r, n],
-  [r, s],
-  [l, s],
-];
 
 // Join the straight seats to the angled outer tiers across two narrow
 // flights. Each break in a seat platform lines up with every other stair.

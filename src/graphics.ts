@@ -144,7 +144,7 @@ function cpuSpeed() {
   return best;
 }
 
-export function speedTest() {
+function speedTest() {
   return { gpu: gpuSpeed(), cpu: cpuSpeed() };
 }
 
@@ -159,7 +159,7 @@ function measure() {
   return cap(level);
 }
 
-export interface Change {
+interface Change {
   measured: string;
   at: number;
   scale?: number;

@@ -1,6 +1,5 @@
-import type { Material } from "three";
+import type { Material, MeshStandardMaterial } from "three";
 import type { Build } from "./build.ts";
-import type { MeshStandardMaterial } from "three";
 import { textures as t } from "./build.ts";
 import { ringPaving, offsetLine } from "./ring-paving.ts";
 import { site, ringAt, environmentRing, asphalt } from "./environment-grade.ts";

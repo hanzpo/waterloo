@@ -1,7 +1,7 @@
 import { onPlan } from "./plan.ts";
 import { flight } from "./levels.ts";
 import { cafe, passage, healthDoor } from "./health-levels.ts";
-import { hFrame, hallmanDoor, hallmanWorld } from "./hallman-floor.ts";
+import { hallmanDoor, hallmanWorld } from "./hallman-floor.ts";
 
 // Both Hallman wings use the same drawing grid. There are two separate
 // occupied basements. Only 1653 crosses the walk between them.
@@ -177,9 +177,6 @@ export const auditorium = {
   drop: (cafe - passage) / 8,
 };
 const { west, east, back, pitch, drop } = auditorium;
-export const theatreAisles = [west, east].map((u) =>
-  flight([u, cafe, back], [u, passage, back + 8 * pitch], 1.077, 16),
-);
 export const rowLevel = (j: number) => cafe - j * drop;
 function theatreY(u: number, v: number) {
   if (v <= back) return cafe;

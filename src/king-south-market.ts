@@ -2,7 +2,7 @@ import type { Point } from "./types.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import { king, site } from "./king-south-kit.ts";
 
-const cast = 0x353534, buff = 0xf4dfac, limestone = 0xd2c2ac;
+const cast = 0x353534, limestone = 0xd2c2ac;
 const lights = [0xe8ebdf, 0xf6f3ef, 0xcad3d2, 0xe1dfd4, 0xd7dddb];
 
 function mill(mesh: FrontageMesh, fine: FrontageMesh, kit: ReturnType<typeof site>) {

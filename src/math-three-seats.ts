@@ -1,15 +1,4 @@
-import {
-  G,
-  L,
-  U,
-  H,
-  N,
-  S,
-  E,
-  W,
-  hallHeight,
-  hallZ,
-} from "./math-three-plan.ts";
+import { G, L, U, H, N, S, E, hallHeight, hallZ } from "./math-three-plan.ts";
 export const m3Seats: any[] = [],
   m3Desks: {
     room: number;

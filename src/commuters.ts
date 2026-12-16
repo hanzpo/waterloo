@@ -1,8 +1,6 @@
-import type { Edge } from "./types.ts";
+import type { Edge, Building, Car } from "./types.ts";
 import type { Player } from "./motion.ts";
-import type { Building } from "./types.ts";
 import type { shuttle } from "./people.ts";
-import type { Car } from "./types.ts";
 import { cityWalks } from "./city-population.ts";
 import { davisLine } from "./davis-line.ts";
 import { teaLine } from "./tea-line.ts";
@@ -10,7 +8,7 @@ import { quadLane, quadWalks } from "./laurier-quad-walks.ts";
 import { uptownWalks } from "./uptown-walks.ts";
 const rand = Math.random;
 import { byId } from "./places.ts";
-import { damp, delta } from "./motion.ts";
+import { delta } from "./motion.ts";
 import { location, length as islandLength } from "./island.ts";
 import { footwayGraph, routeLength } from "./footway-routes.ts";
 import { crowdLevel } from "./class-change.ts";
@@ -146,7 +144,7 @@ export function journey(points: number[][], pace: number, options: Options = ({}
   };
 }
 
-export interface Stand {
+interface Stand {
   h: number;
   pace: number;
   keep: (p: { x: number; z: number }, x: number, z: number) => void;
@@ -157,7 +155,7 @@ export interface Stand {
   left?: any;
 }
 
-export function stand(x: number, z: number, angle: number, face: number) {
+function stand(x: number, z: number, angle: number, face: number) {
   const state = { x, z, angle, speed: 0, y: undefined };
   return {
     h: 0,
@@ -171,7 +169,7 @@ export function stand(x: number, z: number, angle: number, face: number) {
   } as Stand;
 }
 
-export interface Slot {
+interface Slot {
   n: Player;
   on: boolean;
   kind: any;

@@ -1,4 +1,3 @@
-import type { Edge } from "./types.ts";
 import { boardingCentre, deck, length, location, point } from "./island.ts";
 import { ionDoors } from "./ion-model.ts";
 import { campusDwell } from "./rail.ts";
@@ -11,7 +10,7 @@ export const doorsOpen = 2.16,
   walkLane = 1.8,
   inside = 2.95;
 
-export const platformSide = (direction: number) => (direction > 0 ? -1 : 1);
+const platformSide = (direction: number) => (direction > 0 ? -1 : 1);
 export const platformPoint = (direction: number, s: number, r: number) =>
   point(s, platformSide(direction) * r);
 export const platformEnds = [
@@ -40,7 +39,7 @@ export function keepOnDeck(p: { x: number; z: number }, x: number, z: number) {
   [p.x, p.z] = point(u, Math.sign(v) * 1.95);
 }
 
-export function serviceAt(trip: any) {
+function serviceAt(trip: any) {
   if (trip.stop === "uw")
     return { arriving: 0, dwell: campusDwell - trip.seconds };
   return { arriving: trip.until("uw"), dwell: null };

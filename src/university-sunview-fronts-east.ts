@@ -1,6 +1,6 @@
 import type { GroundSheet } from "./types.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
-import { concrete, entry, grade, hip, metal, panes, pave, plane, rect, side } from "./university-sunview-fronts-kit.ts";
+import { concrete, entry, grade, hip, metal, panes, pave, plane, side } from "./university-sunview-fronts-kit.ts";
 
 const walk = (x: number): [number, number] => [x, 164.52 - ((x - 931.08) * 4.16) / 80.88];
 const verge = (z: number): [number, number] => [931.08 - ((164.52 - z) * 2.76) / 164.52, z];

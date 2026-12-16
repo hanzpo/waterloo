@@ -1,7 +1,7 @@
 import type { Build } from "./build.ts";
-import type { Point } from "./types.ts";
+
 import type { Flight } from "./levels.ts";
-import { axes } from "./plan.ts";
+import { axes, rectangle as rect } from "./plan.ts";
 import { textures as t, PI } from "./build.ts";
 import {
   entryStair,
@@ -10,7 +10,6 @@ import {
   access,
   ground,
 } from "./library-floor.ts";
-import { rectangle as rect } from "./student-market.ts";
 const alloy = 0xa7a7a0,
   grit = 0xa49d90;
 function guard(

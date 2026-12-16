@@ -1,4 +1,4 @@
-import type { Car, Edge } from "./types.ts";
+import type { Car } from "./types.ts";
 import type { createBus } from "./bus-model.ts";
 import type { busShare } from "./bus-share.ts";
 import { busGuide } from "./bus-guide.ts";
@@ -15,7 +15,7 @@ const mod = (x: number, n: number) => ((x % n) + n) % n;
 
 // Only the time ranges crossing the nine cells around a player are queried.
 // Each active duty keeps its own identity when the destination changes.
-export interface Due {
+interface Due {
   delay: number;
   phase?: any;
   x?: any;

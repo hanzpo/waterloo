@@ -1,6 +1,6 @@
+import { clamp } from "./scalar.ts";
 import type { SceneMesh } from "./types.ts";
-import type { KeyframeTrack } from "three";
-import type { AnimationAction, Bone, Group, Object3D } from "three";
+import type { KeyframeTrack, AnimationAction } from "three";
 import {
   AnimationClip,
   AnimationMixer,
@@ -11,7 +11,7 @@ import {
 import { actorContacts } from "./actor-contacts.ts";
 import { limeMotion } from "./lime-rider.ts";
 import { gestureTiming } from "./gesture-timing.ts";
-import { Player, clamp, damp, delta, groundY } from "./motion.ts";
+import { Player, damp, delta, groundY } from "./motion.ts";
 import { smoothstep } from "./ease.ts";
 import { holding } from "./session.ts";
 import { Ragdoll, handover, ragdollRig } from "./ragdoll.ts";
@@ -80,7 +80,7 @@ const contactEnd = [0.604, 0.565, 0.307, 0.253];
 // All targets are in the unrotated avatar frame. The baked clips already
 // transfer heel to toe at their measured stride lengths. Constrain the ball
 // of the shoe while the character changes heading, blends gaits or climbs.
-export interface Leg {
+interface Leg {
   hip: SceneMesh;
   knee: SceneMesh;
   ankle: SceneMesh;

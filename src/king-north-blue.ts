@@ -1,6 +1,5 @@
-import type { FrontageMesh } from "./king-student-mesh.ts";
-import type { Frontage } from "./king-student-mesh.ts";
-import type { Edge } from "./types.ts";
+import type { FrontageMesh, Frontage } from "./king-student-mesh.ts";
+
 import { steps } from "./king-north-sites.ts";
 import { board, entrance, gable, glass, monument, pier, plant, porch, shell, strip } from "./king-north-building.ts";
 

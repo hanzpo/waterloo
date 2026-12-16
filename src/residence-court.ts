@@ -5,7 +5,7 @@ import { axes, floorWalls } from "./plan.ts";
 
 // Spring orthophoto, checked against the Rez-One photos looking back
 // at both 250 and 256. The gateway is in line with the stair landings.
-export const playCourt = axes(673.827, 15.761, 0.028);
+const playCourt = axes(673.827, 15.761, 0.028);
 const floor = 8.454;
 const metal = 0x27292b;
 function surface(b: Build) {

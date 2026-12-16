@@ -1,3 +1,4 @@
+import { rect as rectangle } from "./plan.ts";
 import type { Build } from "./build.ts";
 import type { World } from "./world.ts";
 import { installCourt } from "./mc-court.ts";
@@ -8,7 +9,7 @@ import { seminarArt } from "./mc-seminar-art.ts";
 import { PI, textures as t } from "./build.ts";
 import { fifth } from "./mc-grid.ts";
 import { fifthHeads, fifthClasses } from "./mc-seminars.ts";
-import { highHall, left, right, rectangle } from "./mc-high-halls.ts";
+import { highHall, left, right } from "./mc-high-halls.ts";
 const slab = [
   [-39.2, -23.556],
   [-36.724, -23.556],

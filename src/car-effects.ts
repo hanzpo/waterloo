@@ -1,7 +1,7 @@
+import { clamp } from "./scalar.ts";
 import type { Car } from "./types.ts";
 import * as T from "three";
 import { carPoint } from "./driving.ts";
-import { clamp } from "./motion.ts";
 import { stepY } from "./stair-steps.ts";
 
 // Tyre marks, smoke, sparks and broken pieces. Each kind is one draw with a

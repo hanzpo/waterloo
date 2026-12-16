@@ -1,7 +1,7 @@
-export const AUTH_ORIGIN = "https://auth.hanzpo.com";
-export const COOKIE = "hanzpo_app";
-export const CALLBACK_PATH = "/.auth/callback";
-export const LOGOUT_PATH = "/.auth/logout";
+const AUTH_ORIGIN = "https://auth.hanzpo.com";
+const COOKIE = "hanzpo_app";
+const CALLBACK_PATH = "/.auth/callback";
+const LOGOUT_PATH = "/.auth/logout";
 const MAX_AGE = 60 * 60 * 24 * 7;
 
 const enc = new TextEncoder();
@@ -17,14 +17,14 @@ function b64urlDecode(s: string) {
 }
 const decodeJson = (s: string) => JSON.parse(new TextDecoder().decode(b64urlDecode(s)));
 
-export function readCookie(header: any, name: string) {
+function readCookie(header: any, name: string) {
   for (const part of (header ?? "").split(";")) {
     const [k, ...v] = part.trim().split("=");
     if (k === name) return v.join("=");
   }
 }
 
-export async function verifyToken(token: string, getKey: (kid: any) => Promise<any>, audience: string, now = Date.now() / 1000) {
+async function verifyToken(token: string, getKey: (kid: any) => Promise<any>, audience: string, now = Date.now() / 1000) {
   const [h, p, s] = token.split(".");
   if (!h || !p || !s) return null;
   let head: any;

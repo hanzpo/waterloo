@@ -1,7 +1,6 @@
-import type { Point } from "./types.ts";
-import type { Matrix4, Quaternion } from "three";
-import type { Group } from "three";
-import type { Vector3 } from "three";
+
+import { clamp } from "./scalar.ts";
+import type { Matrix4, Quaternion, Group, Vector3 } from "three";
 import type { Ragdoll } from "./ragdoll.ts";
 import type { Car } from "./types.ts";
 import { westStopLevel } from "./grt-west-pads.ts";
@@ -103,7 +102,6 @@ import { mathHeight } from "./mc-floor.ts";
 import { smoothstep } from "./ease.ts";
 import { limeLayout } from "./lime-layout.ts";
 import { bikeLayout } from "./bike-layout.ts";
-export const clamp = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
 export const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const delta = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const none = Object.freeze([]);
@@ -127,7 +125,7 @@ export interface WallEdge {
   top?: number;
   vehicle?: any;
 }
-export interface EdgeState {
+interface EdgeState {
   x: number;
   z: any;
   dx: number;

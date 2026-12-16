@@ -1,3 +1,4 @@
+import { rectangle as rect } from "./plan.ts";
 import type { Build } from "./build.ts";
 import type { Walls } from "./motion.ts";
 import type { Flight } from "./levels.ts";
@@ -6,7 +7,6 @@ import { journalGround } from "./porter-interior.ts";
 import { serviceFront } from "./porter-fixed.ts";
 import * as T from "three";
 import { PI, textures as t } from "./build.ts";
-import { rectangle as rect } from "./student-market.ts";
 import { taskLight } from "./student-room.ts";
 import { acousticTile } from "./acoustic.ts";
 import {
@@ -21,7 +21,7 @@ import {
 const chalk = 0xebe7d9,
   grey = 0x888881,
   base = 0x4a4341;
-export const liftHole = rect(54.064, 187.962, 56.283, 193.687);
+const liftHole = rect(54.064, 187.962, 56.283, 193.687);
 const tile = new T.MeshStandardMaterial({ color: 0xdcd9cf, roughness: 0.814 });
 tile.onBeforeCompile = acousticTile;
 let vinyl: T.MeshStandardMaterial,

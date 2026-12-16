@@ -9,7 +9,7 @@ import { roomSeats } from "./room-seats.ts";
 
 // Facilities 002E2_01FLR to 04FLR. The main entrance, the two raised
 // passage landings and the lower RCH walk all have different floor levels.
-export const floors2 = [-1.68, 2.03, 5.74, 9.45];
+const floors2 = [-1.68, 2.03, 5.74, 9.45];
 const [one, two, three, four] = floors2;
 const west = -0.204;
 const shop = 1.148;

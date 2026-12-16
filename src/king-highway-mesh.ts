@@ -1,6 +1,6 @@
-import type { GroundSheet } from "./types.ts";
+import { lift } from "./plan.ts";
+import type { GroundSheet, Edge } from "./types.ts";
 import type { MeshStandardMaterial } from "three";
-import type { Edge } from "./types.ts";
 import { BufferGeometry, Float32BufferAttribute, Mesh } from "three";
 import { roads, banks, abutments, highwayPoint } from "./king-highway.ts";
 
@@ -10,11 +10,6 @@ const concrete = [1.89, 2.02, 2.26],
 const aluminium = [2.87, 3.15, 3.57],
   stripe = [4.12, 4.56, 5.31],
   amber = [4.2, 2.95, 0.62];
-const lift = ([d, t, y]: number[], h: number): [number, number, number] => [
-  d,
-  t,
-  y + h,
-];
 const blend = (a: number[], b: number[], f: number) =>
   a.map((v, i) => v + f * (b[i] - v));
 function pair(

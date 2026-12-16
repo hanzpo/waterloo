@@ -11,7 +11,7 @@ const northY = [
   637, 637, 631, 627, 617, 614, 618, 619, 615, 618, 634, 637, 636, 653, 692,
   707.5,
 ];
-export const columbiaLester = northX.map((x, i) => [x, northY[i] / 100]);
+const columbiaLester = northX.map((x, i) => [x, northY[i] / 100]);
 
 // z, rear court, west frontage, west walk, west gutter, crown, east
 // gutter, east walk, east frontage, east court and Sunview approach.

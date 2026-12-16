@@ -1,6 +1,6 @@
-import type { Car, Edge } from "./types.ts";
+import type { Car } from "./types.ts";
 import type { Build } from "./build.ts";
-import type { railLine } from "./rail.ts";
+
 import type { MeshStandardMaterial } from "three";
 import { research, northfield, northfieldGrade } from "./ion-north-route.ts";
 import { nearest, railSection, trackMesh } from "./ion-north-track-mesh.ts";

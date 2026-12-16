@@ -1,4 +1,4 @@
-import { pen, word, circle, tile, meal } from "./shop-panel.ts";
+import { pen, word, circle, tile } from "./shop-panel.ts";
 import { arcadeLevel as L, upperWalk as H } from "./court-floor.ts";
 const side = Math.PI / 2;
 const gold = "#f6c539",

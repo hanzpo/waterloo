@@ -1,5 +1,5 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import type { Edge, SceneMesh } from "./types.ts";
+import type { SceneMesh } from "./types.ts";
 import type { World } from "./world.ts";
 import { cityParking } from "./city-population.ts";
 import { carolineBays, carolineHedges } from "./caroline-street.ts";
@@ -66,7 +66,7 @@ import { rampFrame, heightAt } from "./science-court-floor.ts";
 import { courtPoint } from "./pac.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import * as T from "three";
-import { Build, PI, rand, textures as tx } from "./build.ts";
+import { Build, PI, rand } from "./build.ts";
 // Fit source meshes from their actual transformed bounds. Retain authored normals and UVs.
 // Vehicle sources have separate primitives for details such as individual
 // wheel rims. Bake those transforms once and submit one draw per material.

@@ -5,7 +5,6 @@ import { site } from "./site.ts";
 
 const dark = 0x1f2123,
   steel = 0xb1b6b8,
-  birch = 0xd0a16a,
   cobalt = 0x254186;
 const leg = new T.MeshStandardMaterial({
   color: 0xf6f7fa,

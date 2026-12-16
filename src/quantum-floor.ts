@@ -92,27 +92,27 @@ export const upperWell = [
 ];
 // The return from the piano gallery is alongside the open-riser stair,
 // so the foot solver can distinguish the two even at the shared landing.
-export const down = flight(
+const down = flight(
   [7.236, g, -32.193],
   [15.891, conc, -32.193],
   1.914,
   24,
   1.22,
 );
-export const rise = flight(
+const rise = flight(
   [7.682, g, -34.298],
   [18.657, up, -34.298],
   1.828,
   26,
   1.508,
 );
-export const half = (up + g) / 2;
+const half = (up + g) / 2;
 export const oakFlight = [
   flight([-5.056, g, -40.48], [-5.056, half, -44.507], 1.758, 13),
   flight([-3.158, half, -44.507], [-3.158, up, -40.48], 1.758, 13),
 ];
 export const qStairs = [down, rise, ...oakFlight];
-export const westAisles = [-53.242, -48.081, -41.412];
+
 export const retractable = flight(
   [-48.849, -3.073, -48.081],
   [-42.091, g, -48.081],
@@ -122,7 +122,7 @@ export const retractable = flight(
 // Door arcs on the published QNC first-floor plan. Positive swing
 // opens towards the local front of the frame. The 1801 cross-door
 // opens south into the vestibule, opposite the north exit on that axis.
-export interface IqcDoor {
+interface IqcDoor {
   x: number;
   z: number;
   angle: number;
@@ -201,7 +201,7 @@ export const qDoors = [
     banks: 1,
   })),
 ].map((d) => ({ ...d, building: "QNC" }));
-export function atQNC(x: number, z: number) {
+function atQNC(x: number, z: number) {
   return x >= -54.061 && x < 41.199 && z >= -58.411 && z < 11.845;
 }
 export function qHeight(x: number, z: number, y: number | Matrix4 = 0) {

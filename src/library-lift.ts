@@ -1,3 +1,4 @@
+import { clamp } from "./scalar.ts";
 import type { Car } from "./types.ts";
 import type { Player } from "./motion.ts";
 import type { World } from "./world.ts";
@@ -12,7 +13,7 @@ import {
   directory,
 } from "./library-floor.ts";
 import { followRiders, trip } from "./lift-trip.ts";
-import { clamp, delta } from "./motion.ts";
+import { delta } from "./motion.ts";
 const steel = 0xb1aca6,
   jamb = 0x756d64;
 function car() {

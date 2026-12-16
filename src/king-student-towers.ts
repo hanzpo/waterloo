@@ -1,7 +1,6 @@
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
-import type { Edge } from "./types.ts";
+import type { Edge, Point } from "./types.ts";
 import type { Build } from "./build.ts";
-import type { Point } from "./types.ts";
 import { king, entry315, entry333, entry345 } from "./king-student-grade.ts";
 
 const white = 0xd7d5d0, graphite = 0x49474b, concrete = 0xb0a9a0;

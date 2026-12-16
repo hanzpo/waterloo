@@ -1,4 +1,4 @@
-import type { Edge } from "./types.ts";
+
 import { galleryGround } from "./clay-glass-floor.ts";
 import { seagramName, seagramHeight } from "./seagram-east.ts";
 import { memorialHeight } from "./memorial-complex-grade.ts";

@@ -1,5 +1,4 @@
-import type { Frontage } from "./king-student-mesh.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { balcony, king, site } from "./king-south-kit.ts";
 
 const plaster = 0xede2d6, soffit = 0xbcb5a9;
@@ -98,7 +97,7 @@ function tower(mesh: FrontageMesh, kit: ReturnType<typeof site>) {
     p(-13.39, 70.87), p(-72.04, 70.87), p(-72.04, 90.34), p(-63.47, 90.34),
     p(-63.47, 92.43), p(-21.78, 92.43), p(-21.78, 90.34), p(-13.39, 90.34),
   ];
-  for (const [i, f] of sides(upper, 44.04, 48.75, "buff").entries())
+  for (const [, f] of sides(upper, 44.04, 48.75, "buff").entries())
     f.bays(0.49, f.length - 0.49, 44.22, 48.37, Math.max(1, Math.round(f.length / 5.12)), 1, "glazed", 0.064, panes);
   mesh.cap(upper, 48.75);
   const crown = rect(-63.47, 70.93, -21.78, 92.43);

@@ -98,7 +98,7 @@ export const eastReturn = flight(
   12,
   2.588,
 );
-export const approaches = [entryStair, east, eastReturn, ...access];
+const approaches = [entryStair, east, eastReturn, ...access];
 export const wells = [
   {
     x: 51.724,

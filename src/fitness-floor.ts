@@ -7,11 +7,11 @@ import { pacFrame } from "./pac.ts";
 export const middle = courtLevel, weights = courtLevel-.608, cardio = upperEast;
 // 3007 spans the former lounge ledge. Both returns are open to the
 // gallery, so the edge of the floor follows the offset jambs at each end.
-export const warriorZone=[
+const warriorZone=[
  [23.96,-17.692],[26.177,-17.692],[26.177,-17.42],[35.444,-17.42],
  [35.444,18.46],[26.417,18.46],[26.417,17.8],[23.96,17.8]
 ];
-export const spine=36.192;
+const spine=36.192;
 export const atrium=[31.188,35.775,-4.412,12.299];
 
 // 1068 runs alongside the lower court passage. An actual recess in its

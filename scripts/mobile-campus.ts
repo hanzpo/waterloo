@@ -1,7 +1,6 @@
 // Bake the far view directly from each shipped Blender export. Keep
 // silhouettes, openings, colour groups, winding and glass separate.
-import type { MeshStandardMaterial } from "three";
-import type { Group } from "three";
+import type { MeshStandardMaterial, Group } from "three";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";

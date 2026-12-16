@@ -1,5 +1,4 @@
-import type { Frontage } from "./king-student-mesh.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { site, union } from "./king-south-kit.ts";
 
 // The restored enamel marker sits on the outer edge of the east sidewalk.

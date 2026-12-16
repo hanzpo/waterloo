@@ -8,9 +8,9 @@ export const radial = (r: number, a: number): [number, number] => [
   cx + r * Math.cos(a),
   cz + r * Math.sin(a),
 ];
-export const radius = (x: number, z: number) => Math.hypot(x - cx, z - cz);
-export const arcAngle = (x: number, z: number) => Math.atan2(z - cz, x - cx);
-export const thrust = [
+const radius = (x: number, z: number) => Math.hypot(x - cx, z - cz);
+const arcAngle = (x: number, z: number) => Math.atan2(z - cz, x - cx);
+const thrust = [
   [-56.11, 239.782],
   [-54.95, 239.782],
   [-54.95, 241.091],
@@ -44,7 +44,7 @@ export const second = 1.016,
   third = 4.667;
 export const houseBottom = first + 0.824;
 const rise = (second - houseBottom) / 10;
-export const houseY = (r: number) =>
+const houseY = (r: number) =>
   houseBottom + rise * Math.min(10, Math.max(0, (r - 5.008) / 0.92));
 export const deckRows = banks.map(([r], i) => ({
   r,
@@ -56,7 +56,7 @@ export const deckRows = banks.map(([r], i) => ({
   ][i],
 }));
 export const theatreChairs: any[] = [];
-export interface Seat {
+interface Seat {
   id: string;
   room: number;
   x: number;

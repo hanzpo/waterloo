@@ -1,3 +1,4 @@
+import { rectangle as rect } from "./plan.ts";
 import type { Campus } from "./types.ts";
 import type { Flight } from "./levels.ts";
 import type { MeshStandardMaterial } from "three";
@@ -26,19 +27,7 @@ const [conc, g, up] = qLevels;
 const white = 0xe7e8e1,
   steel = 0xb0b5b6,
   onyx = 0x17202c,
-  champagne = 0xddd2b6,
   oak = 0x925433;
-const rect = (
-  x: number,
-  z: number,
-  u: number,
-  v: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [x, z],
-  [u, z],
-  [u, v],
-  [x, v],
-];
 export function quantum(b: Build, data: Campus) {
   quantumWalls(b.walls);
   quantumCourt(b, data);
@@ -178,7 +167,7 @@ function glassStair(b: Build, f: Flight) {
 function institute(b: Build) {
   const h = (up + g) / 2;
   for (const f of oakFlight) {
-    const { at, run, angle, surface, width, steps, low, high } = f;
+    const { at, run, angle, width, steps, low, high } = f;
     const d = run / steps,
       dy = high - low,
       r = dy / steps;

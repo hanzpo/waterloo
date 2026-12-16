@@ -42,7 +42,7 @@ function apartmentFronts(b: Build) {
   for (const row of rows) {
     const w = floorWalls(b.walls.between(3, 25), row.frame);
     if (row !== rows[2]) w.rect(41.104, row.bays[3][4], 3.112, 8.104);
-    for (const [l, r, u, h, v] of row.bays) {
+    for (const [l, r, u, , v] of row.bays) {
       w.rect((l + r) / 2, v, r - l, 9.612);
       for (const dir of [-1, 1]) {
         w.rect(u, v + dir * 4.944, 3.191, 0.418);

@@ -1,7 +1,8 @@
+import { clamp } from "./scalar.ts";
 import type { Car } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { carPoint, halfWidth } from "./driving.ts";
-import { clamp, delta, groundY, Player } from "./motion.ts";
+import { delta, groundY, Player } from "./motion.ts";
 
 // How a walker that the game controls stands on the ground and goes round
 // what is in the way, by the same rules as a player on foot.
@@ -27,7 +28,7 @@ export function stand(p: Player, floor: number, dt: number) {
 
 // Where a point is inside the car that this player drives. The other cars
 // have edges in the walls.
-export function inCar(car: Car, x: number, z: number, y: number, room = 0.25) {
+function inCar(car: Car, x: number, z: number, y: number, room = 0.25) {
   if (!car || Math.abs(car.y - y) > 1.6) return null;
   const dx = x - car.x,
     dz = z - car.z,

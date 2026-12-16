@@ -1,5 +1,4 @@
-import type { Frontage } from "./king-student-mesh.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { young } from "./king-young-grade.ts";
 
 export const p = young.point;

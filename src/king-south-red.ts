@@ -1,6 +1,5 @@
-import type { Frontage } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { Point } from "./types.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
 import { balcony, king, site } from "./king-south-kit.ts";
 
 const pane = [0xc3cbce, 0xe8e8de, 0xa8b3b4, 0xd1dadd, 0xfcf8f1];

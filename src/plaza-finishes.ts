@@ -1,6 +1,8 @@
-import type { WebGLProgramParametersWithUniforms } from "three";
+import type {
+  WebGLProgramParametersWithUniforms,
+  MeshStandardMaterial,
+} from "three";
 import type { SceneMesh } from "./types.ts";
-import type { MeshStandardMaterial } from "three";
 import { Vector3 } from "three";
 import { finishCourt } from "./court-finishes.ts";
 import { finishWest } from "./west-finishes.ts";
@@ -8,7 +10,7 @@ import { finishPho } from "./pho-finishes.ts";
 // Surface details specific to the Plaza. The repeating printed patterns use
 // the actual shop axes. Derivative filtering keeps grout and laminates from
 // crawling across the screen on a phone.
-export function localFinish(
+function localFinish(
   mat: MeshStandardMaterial,
   body: string,
   [origin, turn] = row,

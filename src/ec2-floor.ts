@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import type { Walls } from "./motion.ts";
 import { axes, onPlan } from "./plan.ts";
 import { flight, stairEdges } from "./levels.ts";

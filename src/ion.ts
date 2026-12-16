@@ -1,13 +1,6 @@
-import type { Object3D } from "three";
-import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import type { Bone } from "three";
-import type { SceneMesh } from "./types.ts";
-import type { Player } from "./motion.ts";
-import type { Edge } from "./types.ts";
-
-import type { Group } from "three";
-import type { railLine } from "./rail.ts";
+import { ease } from "./scalar.ts";
+import type { GLTFLoader, GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { Bone, Group } from "three";
 
 import { Vector3 } from "three";
 import { asset } from "./asset.ts";
@@ -33,7 +26,6 @@ const approach = northArrival / 2 + 3 * headway;
 const mod = (a: number, n: number) => a - Math.floor(a / n) * n;
 export const gateTime = (t: number) =>
   mod(t + headway / 2, headway) - headway / 2;
-const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 // The integral of a smooth speed change covers the distance at the mean
 // of the endpoint speeds. Fit the open stretches to the schedule, holding

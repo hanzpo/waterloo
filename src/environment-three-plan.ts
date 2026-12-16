@@ -1,3 +1,4 @@
+import { rectangle as rect } from "./plan.ts";
 // Facilities 057EV3, clockwise in campus coordinates. Offsets are unique
 // to the four sheets. The stepped edge at 300.5 carries the open stair.
 export const ev3Floors = [-2.769, 1.246, 6.205, 11.185];
@@ -7,18 +8,6 @@ export const partitions: any[] = [];
 export const seals: any[] = [];
 export const exterior: { n: number; a: number[]; b: number[]; d: number }[] =
   [];
-const [g, m, t, f] = ev3Floors;
-export const rect = (
-  l: number,
-  n: number,
-  r: number,
-  s: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [l, n],
-  [r, n],
-  [r, s],
-  [l, s],
-];
 const north = [
   [-108.311, 284.262],
   [-69.519, 284.262],

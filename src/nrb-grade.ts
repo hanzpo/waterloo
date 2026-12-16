@@ -1,6 +1,5 @@
-import type { Material } from "three";
+import type { Material, MeshStandardMaterial } from "three";
 import type { Build } from "./build.ts";
-import type { MeshStandardMaterial } from "three";
 import type { Campus } from "./types.ts";
 import { asphalt, paving, bands, clay, turf, swale } from "./nrb-site.ts";
 import { surveySurface } from "./survey-surface.ts";
@@ -12,9 +11,9 @@ const outer = (x: number, z: number) => southGrade(...point(x, z)) ?? 0;
 // Grades in the rotated Lot A frame. Stations follow the University
 // sidewalk (u) and perpendicular crosswalks (v) in metres.
 // prettier-ignore
-export const nrbWest=[[245,-2.69],[252,-2.65],[263,-2.42],[270,-2.26],[276,-2.07],[282,-1.95],[286,-1.9],[295.65,-1.9],[302,outer(0,-13.75)]];
+const nrbWest=[[245,-2.69],[252,-2.65],[263,-2.42],[270,-2.26],[276,-2.07],[282,-1.95],[286,-1.9],[295.65,-1.9],[302,outer(0,-13.75)]];
 // prettier-ignore
-export const nrbSouth=[[97.5,-2.69],[104,-3.2],[112,-3.16],[118,-2.88],[125,-2.35],[131,-1.6],[137,-.79],[143,0]];
+const nrbSouth=[[97.5,-2.69],[104,-3.2],[112,-3.16],[118,-2.88],[125,-2.35],[131,-1.6],[137,-.79],[143,0]];
 function interpolate(rows: number[][], x: number) {
   for (let i = 1; i < rows.length; i++) {
     const [u, y] = rows[i],
@@ -120,7 +119,7 @@ export const nrbCuts = strips.map((r) => r.map((p) => point(...(p as [number])))
 
 // The campus and residence surveys cross the boundary at different stations.
 // Share those edge vertices before conversion to float32 opens hairline seams.
-export interface Entry {
+interface Entry {
   x: number;
   z: number;
   dx: number;

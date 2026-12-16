@@ -5,7 +5,7 @@ import { roomRotation } from "./engineering-axes.ts";
 // The chair, its padded back and its approach are all specified from
 // the same local layout as the desktop. Keep chair IDs stable when a
 // room uses several separate runs of tables.
-export interface Target {
+interface Target {
   id: string;
   x: number;
   z: number;

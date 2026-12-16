@@ -11,7 +11,6 @@ import { textures as t, PI } from "./build.ts";
 import { fitOut } from "./retail.ts";
 import { byId } from "./places.ts";
 const white = 0xe4e0d7,
-  oak = 0xc0975e,
   metal = 0x383938,
   steel = 0xa6a7a5;
 // The upper walkway past Hallman South is a bridge. The walk below runs

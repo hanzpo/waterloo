@@ -1,4 +1,4 @@
-import type { FrontageMesh } from "./king-student-mesh.ts";
+
 const silver = 0xb8c1c5,
   jamb = 0x46535c;
 const top = 10.82,

@@ -1,5 +1,4 @@
-import type { PerspectiveCamera } from "three";
-import type { Vector3 } from "three";
+import type { PerspectiveCamera, Vector3 } from "three";
 import "./home.css";
 import { viewDistance } from "./graphics.ts";
 

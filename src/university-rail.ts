@@ -49,7 +49,7 @@ export function universityRise(x: number, z: number) {
 // follows the lip of the drain, then splays outward beside the walk.
 // The locations at the north tips are shared with the older bend.
 const line = (...rows: number[][]) => rows.map(([r, s]) => railPoint(r, s));
-export const trailSide = [
+const trailSide = [
   [356.743, 76.747],
   ...line(
     [-6.356, -102.757],
@@ -64,7 +64,7 @@ export const trailSide = [
     [-6.351, -0.411],
   ),
 ];
-export const shopsSide = [
+const shopsSide = [
   [368.787, 74.762],
   ...line(
     [6.49, -96.145],

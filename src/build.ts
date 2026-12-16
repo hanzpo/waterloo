@@ -1,4 +1,3 @@
-import type { Edge } from "./types.ts";
 import type { World } from "./world.ts";
 import type { Painter } from "./types.ts";
 import { loadTexture } from "./image-texture.ts";
@@ -17,16 +16,7 @@ import { glazing } from "./glazing.ts";
 import * as T from "three";
 import { Walls } from "./motion.ts";
 export const PI = Math.PI;
-export const mid = (p: Edge) =>
-  p.reduce(
-    ([x, z], [u, v]: any) => [x + u / p.length, z + v / p.length],
-    [0, 0],
-  );
-export const bounds = (p: any) =>
-  [0, 1].flatMap((i) => [
-    Math.min(...p.map((v: any[]) => v[i])),
-    Math.max(...p.map((v: any[]) => v[i])),
-  ]);
+
 let seed = 19237;
 export function rand() {
   seed = (seed * 16807) % 2147483647;

@@ -244,7 +244,7 @@ function smallPorch(kit: ReturnType<typeof frontage>, id: string) {
 }
 
 function border(kit: ReturnType<typeof frontage>) {
-  const { shell, pitch, windows, block, mesh, p, paving } = kit;
+  const { shell, pitch, block, mesh, p, paving } = kit;
   const body = shell(18.64, 63.08, 30.16, 71.67, 6.06, "clinker", 0xdab79d);
   pitch(18.64, 63.08, 30.16, 71.67, 6.06, 9.19, -4.51, 0xb3886b, 0xd79777);
   sideWindows(kit, body, 3, 6.06, 1.06);

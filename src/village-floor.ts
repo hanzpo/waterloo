@@ -15,7 +15,7 @@ import { roomSeats } from "./room-seats.ts";
 // survey frame, even though their mesh origins differ for distance streaming.
 export const revFrame = axes(-776, -271, (14.6 * Math.PI) / 180);
 
-export interface Plan {
+interface Plan {
   layers: [number, number, number, number, number[][]][];
   entries: [string, number, number, number, number, number][];
   climbs: (number | number[])[][];
@@ -121,7 +121,7 @@ const eydt = centre(
   [north, south],
   [-816, -340, -734, -202],
 );
-export const kingFrame = axes(-600, -316, (-20.774 * Math.PI) / 180);
+const kingFrame = axes(-600, -316, (-20.774 * Math.PI) / 180);
 const king = centre(
   "MKV",
   "Mackenzie King Village",

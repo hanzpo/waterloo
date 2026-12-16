@@ -1,5 +1,5 @@
 import type { ringPaving } from "./ring-paving.ts";
-import type { Edge } from "./types.ts";
+
 // Waterloo spring 2024 orthophoto, in Davis metres. The four break lines
 // wander independently. In particular the trail moves away from the road
 // at the bus terminal, the three refuges and the drive beside Molly's.

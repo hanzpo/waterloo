@@ -1,7 +1,7 @@
 // Floors 05 and 06 have two banks of offices each side of a much
 // shorter cross hall. Keep each surveyed face separate, so alcoves,
 // closed office doors and wall ends agree with the collision lines.
-import type { World } from "./world.ts";
+
 import { Vector3 } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
@@ -18,17 +18,6 @@ const paint = 0xe9e6df,
   boot = 0x333231;
 export const left = -PI / 2,
   right = PI / 2;
-export const rectangle = (
-  l: number,
-  r: number,
-  n: number,
-  s: number,
-): [[number, number], [number, number], [number, number], [number, number]] => [
-  [l, n],
-  [r, n],
-  [r, s],
-  [l, s],
-];
 
 export function highHall(
   world: any,

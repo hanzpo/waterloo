@@ -1,4 +1,3 @@
-import type { MeshStandardMaterial } from "three";
 import type { Material } from "three";
 import type { Build } from "./build.ts";
 import { textures } from "./build.ts";

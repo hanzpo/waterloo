@@ -1,4 +1,4 @@
-import type { BufferGeometry, Mesh } from "three";
+import type { Mesh } from "three";
 import type { Frontage } from "./king-student-mesh.ts";
 const column = 0x494d56;
 const edge = 0xd1d3d4;

@@ -43,7 +43,7 @@ export const qLabDoors = [
 ];
 // Room runs use the same cuts for collision and the exported shell.
 // A square corner reaches the centreline of its neighbour.
-export const qLabWalls: number[][] = [];
+const qLabWalls: number[][] = [];
 function plan(y: number) {
   function wall(
     axis: string,
@@ -178,7 +178,7 @@ export function labLocation(x: number, z: number, y: number) {
 
 // The teaching labs have movable stools. Only a clear side of an
 // island or bench can offer a seat and a place to step back from it.
-export const labSeats: {
+const labSeats: {
   id: string;
   x: number;
   z: number;

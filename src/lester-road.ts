@@ -1,5 +1,5 @@
 import type { Build } from "./build.ts";
-import type { Edge } from "./types.ts";
+
 import type { ringPaving } from "./ring-paving.ts";
 import { lesterCourt } from "./lester-court.ts";
 import { lesterFittings } from "./lester-fittings.ts";

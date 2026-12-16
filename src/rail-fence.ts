@@ -1,6 +1,5 @@
-import type { WallEdge } from "./motion.ts";
+import type { WallEdge, Walls } from "./motion.ts";
 import type { railLine } from "./rail.ts";
-import type { Walls } from "./motion.ts";
 import { crossings, eastGrade } from "./east-grade.ts";
 import { universitySites } from "./university-rail.ts";
 import { lakeCrossings, lakeRailY } from "./park-rail.ts";

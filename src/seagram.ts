@@ -158,7 +158,7 @@ function optics({
   return { lens, phases };
 }
 
-export function installSignalHeads(
+function installSignalHeads(
   world: World,
   layout: {
     name: any;

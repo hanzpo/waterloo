@@ -1,10 +1,3 @@
-import type { sixthClasses } from "./mc-seminars.ts";
-import type { Frame } from "./plan.ts";
-import type { steppedFourth } from "./mc-four-floor.ts";
-import type { firstClasses, secondClasses } from "./mc-classrooms.ts";
-import type { tutte } from "./mc-seminars.ts";
-import type { secondLabs } from "./mc-lab-floor.ts";
-import type { consulting } from "./mc-four-floor.ts";
 import type { Group } from "three";
 import type { World } from "./world.ts";
 import { MeshStandardMaterial, Vector2, Vector3 } from "three";

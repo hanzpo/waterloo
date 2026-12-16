@@ -1,5 +1,4 @@
-import type { MeshStandardMaterial } from "three";
-import type { Group } from "three";
+import type { MeshStandardMaterial, Group } from "three";
 import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import { hingedLeaves, rail } from "./door-joinery.ts";

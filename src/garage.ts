@@ -1,7 +1,7 @@
-import type { Api } from "./car-model.ts";
-import type { SceneMesh } from "./types.ts";
+
+import { clamp } from "./scalar.ts";
+import type { SceneMesh, Car } from "./types.ts";
 import type { World } from "./world.ts";
-import type { Car } from "./types.ts";
 import { vehicleGrid } from "./vehicle-grid.ts";
 import { carReturn, states } from "./session.ts";
 import * as T from "three";
@@ -16,7 +16,7 @@ import {
   strike,
 } from "./driving.ts";
 import { dent, wear } from "./car-damage.ts";
-import { Player, clamp, delta, groundY } from "./motion.ts";
+import { Player, delta, groundY } from "./motion.ts";
 import { entryLength, entryPose, entrySpots } from "./car-entry.ts";
 import { stepY } from "./stair-steps.ts";
 import { rest, settle, stance, touch } from "./car-contact.ts";
@@ -25,7 +25,7 @@ import { showroom } from "./car-showroom.ts";
 // Keep parked cars in their original instanced sets even if someone
 // leaves a car on the other side of campus. Only drivers need a separate
 // scene with articulated wheels, transparent panes and furnishings.
-export interface PoseState {
+interface PoseState {
   yaw?: any;
   x?: any;
   y?: any;
@@ -36,7 +36,7 @@ export interface PoseState {
   steps?: any;
 }
 
-export interface CarState {
+interface CarState {
   x: number | T.Matrix4;
   y: number | T.Matrix4;
   z: number | T.Matrix4;

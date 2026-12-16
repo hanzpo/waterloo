@@ -125,14 +125,7 @@ function lettering(g: CanvasRenderingContext2D, w: number, h: number, s: any) {
   }
 }
 // Counter components use shop-local metres. All counters are approachable on +Z.
-export function counter(
-  b: Build,
-  s: any,
-  x: number,
-  z: number,
-  w: number,
-  face = 0,
-) {
+function counter(b: Build, s: any, x: number, z: number, w: number, face = 0) {
   const c = Math.cos(face),
     r = Math.sin(face);
   const at = (u: number, d: number): [number, number] => [

@@ -6,9 +6,9 @@ import { eastGrade } from "./east-grade.ts";
 // The four west-facing shopfronts are set back under the black canopy.
 // The upper block has a separate set of entrances on each side.
 export const lowerRow = axes(542.19, 118.69, -Math.PI / 2 + 0.005);
-export const upperRow = axes(593.53, 143.53, Math.PI - 0.0084);
+const upperRow = axes(593.53, 143.53, Math.PI - 0.0084);
 export const streetRow = axes(...upperRow.point(20.75, -9.718), -0.0084);
-export const deck = axes(...lowerRow.point(36.821, 1.893), 0.005);
+const deck = axes(...lowerRow.point(36.821, 1.893), 0.005);
 const low = 4.463,
   high = 6.361;
 export const lowerRegisters = {

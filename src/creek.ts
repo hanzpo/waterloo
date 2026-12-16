@@ -1,5 +1,3 @@
-import type { Frame } from "./plan.ts";
-import type { Edge } from "./types.ts";
 import type { MeshStandardMaterial } from "three";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";

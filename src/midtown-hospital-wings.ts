@@ -1,5 +1,5 @@
 import type { Frontage } from "./king-student-mesh.ts";
-import type { BufferGeometry, Mesh } from "three";
+import type { Mesh } from "three";
 const ground = -0.06;
 const flashing = 0x555657;
 const hues = [0xffffff, 0xe6e5e5, 0xebeeef, 0xf6f4f6];

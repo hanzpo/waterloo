@@ -110,7 +110,7 @@ function lower(b: Build) {
 }
 function upper(b: Build, i: number, y: number, h: number) {
   const top = i === 3;
-  const { x, z, line } = partitions(b, modernDoors, y, h);
+  const { x, z } = partitions(b, modernDoors, y, h);
   plate(b, mHigh, y, top ? [...mCore, mVoids] : mCore, 0.254);
   z(213.984, -15.667, 3.966, null);
   z(275.584, -15.667, 3.966, null);

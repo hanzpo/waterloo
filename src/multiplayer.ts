@@ -1,3 +1,4 @@
+import { clamp } from "./scalar.ts";
 import type { busShare } from "./bus-share.ts";
 import type { Group, Scene } from "three";
 import type { actorLibrary } from "./actor-library.ts";
@@ -9,7 +10,7 @@ import { startGesture, tickGesture, inReach } from "./gestures.ts";
 import { dyes } from "./appearance.ts";
 import { canvas } from "./build.ts";
 import { human } from "./people.ts";
-import { Player, clamp, delta, groundY } from "./motion.ts";
+import { Player, delta, groundY } from "./motion.ts";
 import { censor, segments } from "./moderation.ts";
 import { fenceBayAt, pullBars } from "./lot-fence.ts";
 import { bikeCode, limeCode } from "./ride-code.ts";

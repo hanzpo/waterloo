@@ -14,7 +14,7 @@ export const courtBenches = [
   places,
 }));
 
-export const gardenSeats: {
+const gardenSeats: {
   id: string;
   x: number;
   z: number;

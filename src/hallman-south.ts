@@ -32,7 +32,7 @@ const S = 0,
   N = PI,
   E = PI / 2,
   W = -E;
-const white = 0xe0ded1;
+
 function slab(b: Build) {
   const { x0, x1, back } = auditorium;
   plate(

@@ -2,7 +2,7 @@
 // Clip each finish to the actual lane triangles and interpolate their
 // vertices, preserving both sides of the step and the shared diagonal.
 import type { Build } from "./build.ts";
-import type { Edge } from "./types.ts";
+
 import type { MeshStandardMaterial } from "three";
 import { drape, halves } from "./paving.ts";
 import { alleyCut, sections, plazaStair } from "./plaza-grade.ts";

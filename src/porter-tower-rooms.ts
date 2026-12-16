@@ -423,7 +423,7 @@ export function upperStudies(b: Build, n: number, h: number) {
   const wall = (x: number, z: number, u: any, v: any) =>
     partition(b, [x, z], [u, v], h);
   const [a, c] = towerStudyDoors.filter((d) => d.storey === n);
-  const [left, right] = bay(b, a, h);
+  const [, right] = bay(b, a, h);
   wall(56.902, 182.15, 56.902, 184.106);
   wall(61.107, 182.15, 61.107, 184.106);
   if (n === 10) {

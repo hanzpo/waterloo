@@ -1,5 +1,4 @@
-import type { Material } from "three";
-import type { MeshStandardMaterial } from "three";
+import type { Material, MeshStandardMaterial } from "three";
 import type { World } from "./world.ts";
 import { ExtrudeGeometry, Shape, SphereGeometry } from "three";
 import { Build, PI, textures as t } from "./build.ts";

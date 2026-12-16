@@ -1,5 +1,5 @@
 import type { Run } from "../src/ion.ts";
-import type { Car } from "../src/types.ts";
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

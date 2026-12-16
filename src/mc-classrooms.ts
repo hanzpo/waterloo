@@ -1,8 +1,7 @@
 import type { Frame } from "./plan.ts";
-import type { theatres } from "./mc-raked-floor.ts";
-import type { steppedFourth } from "./mc-four-floor.ts";
+
 import type { centralLabs } from "./mc-lab-floor.ts";
-import type { tutte } from "./mc-seminars.ts";
+
 import { fifthClasses, sixthClasses, seminarSeats } from "./mc-seminars.ts";
 import { fourthClasses, consulting, treadHeight } from "./mc-four-floor.ts";
 import { mcGrid } from "./mc-grid.ts";
@@ -88,7 +87,7 @@ export const firstClasses = [
   } as FirstClasse2,
 ];
 
-export function classDoor(
+function classDoor(
   room:
     | (typeof firstClasses)[number]
     | (typeof secondClasses)[number]
@@ -309,7 +308,7 @@ export function classAt(x: number, z: number, y: number) {
   }
 }
 
-export interface Seat {
+interface Seat {
   id: string;
   x: any;
   z: any;
@@ -386,7 +385,7 @@ export function mcSeatNear(x: number, z: number, y: number) {
   return match;
 }
 
-export interface Entry {
+interface Entry {
   id: string;
   x: any;
   z: any;

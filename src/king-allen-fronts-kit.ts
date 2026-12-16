@@ -1,6 +1,5 @@
 import type { Point } from "./types.ts";
-import type { Frontage } from "./king-student-mesh.ts";
-import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { king, site, union } from "./king-south-kit.ts";
 import { porches, tread } from "./king-allen-fronts-grade.ts";
 

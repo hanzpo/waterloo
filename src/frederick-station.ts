@@ -1,6 +1,5 @@
-import type { Point } from "./types.ts";
+import type { Point, Edge } from "./types.ts";
 import type { Group } from "three";
-import type { Edge } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";

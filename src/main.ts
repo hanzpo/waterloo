@@ -1,11 +1,10 @@
-import type { Car } from "./types.ts";
+import { clamp } from "./scalar.ts";
+import type { Car, SceneMesh, Campus } from "./types.ts";
 import type { installDavisLift } from "./davis-lift.ts";
 import type { installEc5Lift } from "./ec5-lift.ts";
-import type { SceneMesh } from "./types.ts";
 import type { libraryLift } from "./library-lift.ts";
 import type { driveDoors } from "./door-motion.ts";
 import type { World } from "./world.ts";
-import type { Campus } from "./types.ts";
 import { openTextParkingCeiling } from "./open-text-parking-grade.ts";
 import { conestogaName } from "./conestoga-floor.ts";
 import { scooterGrid } from "./vehicle-grid.ts";
@@ -116,12 +115,11 @@ import { recreation } from "./pac-service.ts";
 import { arenaHeight, courtLevel } from "./pac-court-floor.ts";
 import { retailRoom } from "./university-retail.ts";
 import { universityLocation } from "./avenue-location.ts";
-import { gatheringName } from "./campus-seat.ts";
-import { seatNear, takeSeat, leaveSeat, advanceSeat } from "./campus-seat.ts";
+import { gatheringName, seatNear, takeSeat, leaveSeat, advanceSeat } from "./campus-seat.ts";
 import { installPAC } from "./pac-hall.ts";
 import { pacLocation, pacCeiling } from "./pac-entry.ts";
 import { plantBanks } from "./creek-planting.ts";
-import { creekTime } from "./build.ts";
+import { creekTime, prepare, PI, signs, textures } from "./build.ts";
 import { installBreak } from "./rock-court.ts";
 import { bounce } from "./bounce.ts";
 import { qLocation } from "./quantum-floor.ts";
@@ -149,7 +147,7 @@ import { campusPlan } from "./footprints.ts";
 import { dress } from "./set-dressing.ts";
 import "./style.css";
 import { film, installGrade } from "./film.ts";
-import { groundY } from "./motion.ts";
+import { groundY, Player, delta, damp } from "./motion.ts";
 import {
   closeIn,
   lockOn,
@@ -163,11 +161,9 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { prepare, PI, signs, textures } from "./build.ts";
 import { outdoors, forest } from "./grounds.ts";
 import { human, crowd } from "./people.ts";
 import { parkedBikes } from "./bike-model.ts";
-import { Player, delta, clamp, damp } from "./motion.ts";
 import { itemWheel } from "./item-wheel.ts";
 import { restingSaw, sawSound, sawSpot, sawTime } from "./chainsaw.ts";
 import {

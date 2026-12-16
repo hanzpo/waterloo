@@ -127,14 +127,14 @@ export function museumLaneGrade(x: number, z: number) {
 // Two service landings face one another across the drive. The upper
 // door on the E3 side is below the finished floor inside 2121G. The
 // narrow step above the landing is the metal sill of a closed door.
-export const shopLanding = {
+const shopLanding = {
   l: 204.945,
   r: 206.344,
   n: 32.1,
   s: 34.1,
   top: 0.78,
 };
-export const dockLanding = {
+const dockLanding = {
   l: 193.76,
   r: 198.013,
   n: 41.843,
@@ -142,13 +142,13 @@ export const dockLanding = {
   top: 1.447,
 };
 export const dockEnd = 61.056;
-export const shopStair = flight(
+const shopStair = flight(
   [205.627, museumLaneGrade(205.627, 36.321)!, 36.321],
   [205.627, shopLanding.top, shopLanding.s],
   1.249,
   8,
 );
-export const dockStair = flight(
+const dockStair = flight(
   [196.053, 0.113, 48.476],
   [196.053, dockLanding.top, dockLanding.s],
   1.535,
@@ -170,7 +170,7 @@ export function loadingGrade(x: number, z: number) {
   return 0.113 + t * ((museumLaneGrade(x, dockEnd) ?? -0.382) - 0.113);
 }
 
-export const laneRacks = [
+const laneRacks = [
   [195.457, 39.037, 3.176, 5],
   [195.612, 33.463, 3.899, 6],
   [195.593, 28.771, 3.787, 6],

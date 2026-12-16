@@ -1,4 +1,4 @@
-import type { Edge } from "./types.ts";
+
 import { smoothstep } from "./ease.ts";
 import { delta, Player } from "./motion.ts";
 

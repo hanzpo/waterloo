@@ -1,7 +1,5 @@
-import type { Matrix4 } from "three";
-import type { World } from "./world.ts";
 import type { SceneMesh } from "./types.ts";
-import type { BufferAttribute, BufferGeometry, Object3D } from "three";
+import type { BufferAttribute, BufferGeometry } from "three";
 import { Box3, DynamicDrawUsage, Vector3 } from "three";
 
 // gltfpack orders neighbouring faces together. Keep that order (including

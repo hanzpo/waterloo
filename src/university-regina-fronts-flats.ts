@@ -1,6 +1,5 @@
-import type { Point } from "./types.ts";
+import type { Point, GroundSheet } from "./types.ts";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
-import type { GroundSheet } from "./types.ts";
 import { block, plant, shell } from "./university-regina-fronts-site.ts";
 
 const linen = 0xe5dfd4, red = 0x9e2830, charcoal = 0x424448;

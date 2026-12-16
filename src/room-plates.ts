@@ -1,4 +1,3 @@
-import type { Car } from "./types.ts";
 import type { Build } from "./build.ts";
 import { BufferGeometry, Float32BufferAttribute, FrontSide } from "three";
 

@@ -96,7 +96,7 @@ function bankEnds() {
   }
   return places;
 }
-export const davisSeats = bankEnds();
+const davisSeats = bankEnds();
 export function davisSeatNear(x: number, z: number, y: number) {
   if (z > -48) return meetingSeatNear(x, z, y);
   if (y > 0.336 || y < -2.411 || x < 175 || x > 257 || z < -145 || z > -115)

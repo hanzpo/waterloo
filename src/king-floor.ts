@@ -10,10 +10,7 @@ export const hallFrame = axes(
   ...king.point(-36.068, 238.039),
   king.angle + (40.353 * Math.PI) / 180,
 );
-export const sanctuary = axes(
-  ...king.point(-41.569, 196.819),
-  king.angle + 0.0235,
-);
+const sanctuary = axes(...king.point(-41.569, 196.819), king.angle + 0.0235);
 export const churchDoors = [1, -1].map((side) => ({
   ...hallFrame.door(
     "FUW",

@@ -22,18 +22,13 @@ const approach = surveySurface(across, [
 
 // The two legs of the wide stair turn in plan at the west edge of 3003.
 // Keep the outer tread edges continuous through the turn.
-export const ramp2817 = flight(
+const ramp2817 = flight(
   [143.608, 1.058, 47.063],
   [142.587, lobby, 51.957],
   1.347,
   12,
 );
-export const stepFront = (x: number) =>
-  54.187 + Math.min(0, x - 148.368) * 0.21;
-export const steps2817 = [143.268, 148.368, 151.428].map((x) => [
-  x,
-  stepFront(x),
-]);
+const stepFront = (x: number) => 54.187 + Math.min(0, x - 148.368) * 0.21;
 
 export function coveredLevel(x: number, z: number, y: number) {
   if (x < 129.05 || x > 151.852 || z < 42.079 || z > 56.818) return;

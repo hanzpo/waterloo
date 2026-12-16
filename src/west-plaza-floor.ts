@@ -12,7 +12,7 @@ export const lowRow = 2.047,
   bbqLanding = 2.094;
 const L = lowRow,
   H = teaRow;
-export const frontage: [string, number, number, number, number, number][] = [
+const frontage: [string, number, number, number, number, number][] = [
   ["HN", 2.137, 10.723, 4.351, 1.214, L],
   ["IS", 10.723, 22.974, 18.936, 1.185, L],
   ["FF", 22.974, 35.441, 31.728, 2.028, L],
@@ -34,7 +34,7 @@ export const westDoors = frontage.map(([id, , , u, width, y]) => ({
   single: width < 1.8,
 }));
 
-export const westPlan = [
+const westPlan = [
   [2.137, 0],
   [2.137, -1.467],
   [-1.748, -3.193],
@@ -51,7 +51,7 @@ export const westOutline = westPlan.map((p) => strip.point(...(p as [number])));
 // Outside the Hakka dining room, the long roof shelters an open walk.
 // The glass vestibule standing at the other end has its own angle.
 export const cash = axes(-0.41, 12.638, -0.411);
-export const atmPlan = [
+const atmPlan = [
   [-5.574, 0],
   [0, 0],
   [0, -3.882],
@@ -64,7 +64,7 @@ export const atmDoor = {
   kind: "shop",
   single: true,
 };
-export const bankApron = [
+const bankApron = [
   [2.137, -1.467],
   [-1.748, -3.193],
   [-2.574, -1.481],
@@ -76,7 +76,7 @@ export const bankApron = [
   [2.137, 0],
 ];
 // Parallel joints bracket a level threshold under the smaller gable.
-export const westWalk = [
+const westWalk = [
   [2.137, L],
   [48.118, L],
   [48.744, bbqLanding],
@@ -84,7 +84,7 @@ export const westWalk = [
   [56.782, H],
   [90.737, H],
 ];
-export const bulb = [
+const bulb = [
   [85.893, 3.051],
   [86.064, 3.261],
   [86.077, 4.427],
@@ -102,12 +102,12 @@ export const bulb = [
   [90.405, 3.456],
   [90.672, 3.051],
 ];
-export const guards = [
+const guards = [
   [88.211, 4.114],
   [89.081, 5.187],
   [89.863, 4.174],
 ];
-export function shopWalk(u: number) {
+function shopWalk(u: number) {
   for (let i = 1; i < westWalk.length; i++) {
     const [r, b] = westWalk[i],
       [l, a] = westWalk[i - 1];
@@ -191,7 +191,7 @@ export const westRegisters: Record<string, number[]> = {
   WC: [81.157, -3.512, -right, H],
   SD: [87.721, -10.736, 0, H],
 };
-export const hakkaDining = [
+const hakkaDining = [
   [7.139, -1.264],
   [9.321, -1.271],
   [7.337, -5.619],
@@ -199,7 +199,7 @@ export const hakkaDining = [
   [7.337, -9.943],
   [7.337, -12.12],
 ];
-export const sweetBooths = [
+const sweetBooths = [
   [12.134, -2.326],
   [12.134, -4.98],
   [12.134, -7.639],
@@ -207,7 +207,7 @@ export const sweetBooths = [
   [15.12, -4.98],
   [15.12, -7.639],
 ];
-export const masterTables = [
+const masterTables = [
   [16.97, -2.41],
   [16.97, -4.756],
   [16.97, -7.114],
@@ -215,25 +215,25 @@ export const masterTables = [
   [21.71, -4.776],
   [21.71, -7.114],
 ];
-export const groceryRuns = [
+const groceryRuns = [
   [24.769, -7.531, 5.692],
   [26.839, -8.625, 6.688],
   [28.977, -8.625, 6.688],
   [31.068, -9.632, 4.625],
   [33.482, -8.506, 6.857],
 ];
-export const pharmacyRuns = [
+const pharmacyRuns = [
   [73.685, -4.421, 4.193],
   [76.698, -4.421, 4.193],
 ];
-export const alleyTree = [42.681, -2.764];
-export const bbqTables = [
+const alleyTree = [42.681, -2.764];
+const bbqTables = [
   [48.479, -2.176],
   [48.479, -4.468],
   [51.502, -2.076],
   [51.502, -4.821],
 ];
-export const kabobTables = [
+const kabobTables = [
   [54.134, -2.208],
   [54.134, -4.663],
   [54.134, -7.069],
@@ -243,12 +243,12 @@ export const kabobTables = [
   [56.479, -7.139],
   [56.479, -9.422],
 ];
-export const grillDining = [
+const grillDining = [
   [64.377, -2.23],
   [64.377, -5.306],
   [64.377, -7.268],
 ];
-export const sowonDining = [
+const sowonDining = [
   [70.566, -2.001],
   [70.566, -4.417],
   [70.566, -6.894],
@@ -256,13 +256,13 @@ export const sowonDining = [
   [67.336, -7.444],
   [67.336, -9.701],
 ];
-export const dreamsDining = [
+const dreamsDining = [
   [85.994, -2.336],
   [85.994, -4.194],
   [85.994, -6.076],
   [85.994, -7.912],
 ];
-export const welcome = [
+const welcome = [
   [5.781, 0],
   [10.723, 0],
   [16.686, 0],

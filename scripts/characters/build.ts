@@ -1,5 +1,5 @@
 // Run from the repository root after installing the optional art tools.
-import type { Edge } from "../../src/types.ts";
+
 import { Document, NodeIO } from "@gltf-transform/core";
 import {
   EXTMeshoptCompression,
@@ -119,7 +119,7 @@ function surface(
   if (skin) {
     for (const [label, offsets] of Object.entries(features))
       targets[label] = (i) => {
-        const [x, y, z] = sets[0][i];
+        const [, y, z] = sets[0][i];
         // Keep the skull, temples and join to the neck fixed when sculpting.
         const strength =
           smooth(0.618, 0.646, y) *

@@ -1,7 +1,7 @@
 import type { Edge } from "./types.ts";
 import type { Build } from "./build.ts";
 import * as T from "three";
-import { textures as t } from "./build.ts";
+
 import { display } from "./engineering-furniture.ts";
 import { wheels } from "./engineering-ground.ts";
 import { outreach } from "./engineering-outreach-floor.ts";

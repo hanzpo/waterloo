@@ -1,6 +1,6 @@
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { Point } from "./types.ts";
-import { awning, cap, face, p, paving, plane, plant, shop, split, upper, wall, youngWalk } from "./king-young-kit.ts";
+import { awning, cap, face, p, paving, plane, plant, shop, upper, wall, youngWalk } from "./king-young-kit.ts";
 import { caesar, porch } from "./king-young-grade.ts";
 
 const dark = 0x31292a, milk = 0xe4e0d1;

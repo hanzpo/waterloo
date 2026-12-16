@@ -1,7 +1,7 @@
 import type { Build } from "./build.ts";
 import type { secondLabs } from "./mc-lab-floor.ts";
 import { MeshBasicMaterial, PlaneGeometry } from "three";
-import { canvas, PI, textures as t } from "./build.ts";
+import { canvas, PI } from "./build.ts";
 import { chair, computer } from "./mc-workstation.ts";
 import { officeFronts } from "./mc-office-fronts.ts";
 

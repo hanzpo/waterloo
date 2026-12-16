@@ -1,5 +1,3 @@
-import type { MeshStandardMaterial } from "three";
-import type { GroundSheet } from "./types.ts";
 // Region 2024 air photos, fitted to the narrower city roads at GRT stops.
 // Each section runs from the asphalt edge to the near edge of the sidewalk.
 // Keep the endpoints on the same Float32 grid as the two streamed ribbons.

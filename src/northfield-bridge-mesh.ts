@@ -1,4 +1,4 @@
-import type { GroundSheet } from "./types.ts";
+
 import type { MeshStandardMaterial } from "three";
 import type { Edge } from "./types.ts";
 import { BufferGeometry, Float32BufferAttribute, Mesh } from "three";

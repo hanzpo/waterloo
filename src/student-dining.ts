@@ -2,9 +2,8 @@ import type { Build } from "./build.ts";
 import type { Flight } from "./levels.ts";
 import { MeshStandardMaterial } from "three";
 import { canvas, PI, textures as t } from "./build.ts";
-import { axes } from "./plan.ts";
+import { axes, rectangle } from "./plan.ts";
 import { eastPlate, mainLevel, flock, loungeSteps } from "./student-floor.ts";
-import { rectangle } from "./student-market.ts";
 import { chalk, frame, taskLight, spot, white } from "./student-room.ts";
 import { tiledBrick, noticeboard, sortingStation } from "./student-displays.ts";
 

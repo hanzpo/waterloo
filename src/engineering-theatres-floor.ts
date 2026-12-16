@@ -71,7 +71,7 @@ const rows = [
     [47.53, 50.8, 53.49, 56.77, 59.47, 62.73, 65.43],
   ],
 ];
-export const degree = Math.PI / 180;
+const degree = Math.PI / 180;
 const sx = 0.9846,
   sz = 1.0154;
 export interface Fan {
@@ -87,7 +87,7 @@ export const fans = [
   { id: "3353", x: 31.087, z: 1.856, side: -1 },
 ];
 export const edges = [7.182, 8.417, 9.652, 10.887, 12.122];
-export const fronts = [4.403, 5.945, ...edges];
+const fronts = [4.403, 5.945, ...edges];
 export function fanPoint(
   fan: (typeof fans)[number],
   r: number,
@@ -155,7 +155,7 @@ export const theatreSeats: {
   y: number;
   angle: number;
 }[] = [];
-export interface Seat {
+interface Seat {
   id: string;
   x: number;
   z: number;

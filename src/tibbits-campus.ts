@@ -1,5 +1,5 @@
 import type { Object3D } from "three";
-import type { Car, CityTile, Detail, Edge } from "./types.ts";
+import type { CityTile, Detail, Edge } from "./types.ts";
 import type { Frontage } from "./king-student-mesh.ts";
 import { tibbitsCourts } from "./tibbits-campus-court.ts";
 import { wayID } from "./city-plan.ts";

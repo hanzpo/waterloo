@@ -37,7 +37,7 @@ export const parkingRows = [
 export const stallWidth = 2.76;
 export const stallDepth = 5.42;
 
-export const shopfront = [
+const shopfront = [
   [1.3, -0.35], [42.9, -0.35], [47.9, -4.2], [52.5, -4.2],
   [56, -9.5], [62, -9.5], [65.5, -4.2], [70.1, -4.2],
   [75.1, -0.35], [94.5, -0.35], [99.65, -5.5], [106.6, -5.5],

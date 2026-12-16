@@ -1,5 +1,5 @@
 import type { Build } from "./build.ts";
-import type { Point } from "./types.ts";
+
 import * as T from "three";
 import { canvas, textures as t } from "./build.ts";
 import { pane } from "./door-joinery.ts";

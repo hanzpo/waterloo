@@ -1,4 +1,3 @@
-import type { mcDoors } from "./mc-floor.ts";
 import type { Player } from "./motion.ts";
 import type { Car } from "./types.ts";
 import { distance } from "./places.ts";

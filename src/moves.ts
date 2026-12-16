@@ -11,7 +11,7 @@ export function loadMoves(url = "/anim/moves.json") {
     .then(buildMoves);
   return pending;
 }
-export function buildMoves({
+function buildMoves({
   fps,
   clips,
 }: {

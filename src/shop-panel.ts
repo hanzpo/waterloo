@@ -1,11 +1,6 @@
-import type { Material } from "three";
 import type { Build } from "./build.ts";
 import type { Frame } from "./plan.ts";
-import type { lowerRegisters } from "./corner-floor.ts";
-import type { eloraRegisters } from "./elora-floor.ts";
-import type { iconRegisters } from "./icon-floor.ts";
-import type { courtRegisters } from "./court-floor.ts";
-import type { westRegisters } from "./west-plaza-floor.ts";
+
 import { byId } from "./places.ts";
 import { PI } from "./build.ts";
 const white = "#efebe4";

@@ -1,8 +1,8 @@
-import type { PlanDoor } from "./plan.ts";
+import { clamp } from "./scalar.ts";
 import type { Car } from "./types.ts";
 import type { Frame } from "./plan.ts";
 import type { mountDoor } from "./car-door.ts";
-import { clamp, delta } from "./motion.ts";
+import { delta } from "./motion.ts";
 import { lerp, smoothstep as ease } from "./ease.ts";
 
 // Getting in: walk to the door, pull it open by the handle, step into the
@@ -57,7 +57,7 @@ function crosses(a: Car, b: Car, [x0, z0, x1, z1]: number[]) {
 }
 // The shortest walk from the driver's start to the door that keeps clear
 // of the body, around the nearer end of the car when it is in the way.
-export function entryPath(
+function entryPath(
   from: { x: number; z: number; yaw: number },
   door: any,
   body: any,

@@ -5,14 +5,7 @@ import { glazing } from "./court-glass.ts";
 import { dessertArt } from "./dessert-art.ts";
 import { takeawayArt } from "./court-art.ts";
 import { courtPaving } from "./court-parking.ts";
-import {
-  court,
-  courtWalls,
-  courtRegisters,
-  fascias,
-  arcadeLevel as L,
-  upperWalk as H,
-} from "./court-floor.ts";
+import { court, courtWalls, courtRegisters, fascias } from "./court-floor.ts";
 import {
   shopPanels,
   circle,

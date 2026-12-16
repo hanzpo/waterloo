@@ -1,4 +1,4 @@
-import type { Interior } from "./icon-interior.ts";
+
 import { PI, textures as t } from "./build.ts";
 import { finish, graphite, nickel, quarter } from "./icon-interior.ts";
 import { chair, television } from "./icon-furniture.ts";

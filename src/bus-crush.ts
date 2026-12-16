@@ -1,15 +1,14 @@
-import type { Car, Edge, SceneMesh } from "./types.ts";
+import { clamp, ease } from "./scalar.ts";
+import type { Car, SceneMesh } from "./types.ts";
 import * as T from "three";
 import { bend, cracks, read, split } from "./car-crush.ts";
 
 const limit = 5;
 const panel = 1.2949;
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 // Adds a hit to the dents of a bus and returns the new list. The point and
 // the way in are in the bus's own frame.
-export interface Entry {
+interface Entry {
   x: number;
   y: number;
   z: number;

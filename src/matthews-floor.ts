@@ -66,16 +66,10 @@ function globalDoor(d: ReturnType<typeof healthDoor>) {
   return { ...d, x, z, angle: d.angle + mFrame.angle };
 }
 const exterior = { internal: false };
-export const lobby = straight(
-  "1430 Green",
-  31.765,
-  -3.589,
-  S,
-  1.728,
-  one,
-  "glass",
-  { ...exterior, assist: true },
-);
+const lobby = straight("1430 Green", 31.765, -3.589, S, 1.728, one, "glass", {
+  ...exterior,
+  assist: true,
+});
 export const matthewsDoors = [
   lobby,
   door("1432 EXP", -0.165, -16.603, N, 1.849, one, "glass", { swing: 1 }),
@@ -216,7 +210,7 @@ const hCorner = [
   [27.523, 25.578],
   [27.523, 23.872],
 ];
-export const green = [
+const green = [
   inM(35.857, -2.392),
   inM(35.041, -2.392),
   inM(32.655, -3.589),

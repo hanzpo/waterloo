@@ -21,7 +21,7 @@ import { crossingRise, eastGrade, engineeringDatum } from "./east-grade.ts";
 import { skyLocation, skyWalls, skyY } from "./skywalk-floor.ts";
 import { e5Location, e5Walls, e5Y } from "./design-floor.ts";
 import { e7Location, drawing, e7Walls, e7Y } from "./engineering-floor.ts";
-export { sitePoint, planPoint } from "./engineering-floor.ts";
+
 export function engineeringWalls(walls: Walls) {
   workshopWalls(walls);
   skyWalls(walls);

@@ -57,8 +57,8 @@ function defaultMaterial() {
   return studentMaterial;
 }
 
-export type Skin = string | number;
-export type Height = number | number[];
+type Skin = string | number;
+type Height = number | number[];
 
 export interface Frontage {
   point(u: number, d?: number): Point;

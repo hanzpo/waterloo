@@ -1,10 +1,9 @@
-import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+
 // Construct the real scene and collider tables in Node without a renderer.
 // Give the sign painters an empty canvas. Only its dimensions are meaningful
 // here. Never use this fixture to check lettering, pixels or visual quality.
 
-import type { SceneMesh } from "../src/types.ts";
-import { registerHooks } from "node:module";
+
 import { existsSync, readFileSync } from "node:fs";
 import { Texture, TextureLoader } from "three";
 import { campusPlan } from "../src/footprints.ts";
@@ -14,17 +13,6 @@ export async function offlineWorld({
   withCars = false,
   cityArea,
 }: { withBuildings?: boolean | string[]; withCars?: boolean; cityArea?: number[] } = {}) {
-  const source = new URL("../src/", import.meta.url).href;
-  const hook = registerHooks({
-    resolve(specifier: string, context: any, resolve: any): any {
-      if (
-        context.parentURL?.startsWith(source) &&
-        /^\.\/[\w-]+$/.test(specifier)
-      )
-        return resolve(specifier + ".ts", context);
-      return resolve(specifier, context);
-    },
-  });
   const context = new Proxy(
     { measureText: (s: any) => ({ width: s.length * 10 }) },
     { get: (target: any, prop: string) => target[prop as keyof typeof target] ?? (() => context) },
@@ -164,7 +152,6 @@ export async function offlineWorld({
     }
     return { world, doors, textures, library, elevators, ...elevators.cars };
   } finally {
-    hook.deregister();
     if (originalSelf === undefined) delete (globalThis as any).self;
     else globalThis.self = originalSelf;
     delete (globalThis as any).document;

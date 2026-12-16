@@ -31,7 +31,7 @@ export const gardenBenches: [number, number, number, string][] = [
   [-41.869, 298.485, -0.176, "slab"],
 ];
 
-export const greenSeats: {
+const greenSeats: {
   id: string;
   x: number;
   z: number;

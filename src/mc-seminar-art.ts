@@ -1,5 +1,3 @@
-import type { steppedFourth } from "./mc-four-floor.ts";
-import type { firstClasses, secondClasses } from "./mc-classrooms.ts";
 import type { World } from "./world.ts";
 import type { sixthClasses, tutte } from "./mc-seminars.ts";
 import type { Frame } from "./plan.ts";

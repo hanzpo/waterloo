@@ -5,7 +5,7 @@ import { middle, weights, cardio } from "./fitness-floor.ts";
 // point is always at floor height, not at the moving part's pivot.
 const east = Math.PI/2, west = -east, back = Math.PI;
 export const strength: any[] = [], aerobic: any[] = [];
-export interface Gear {
+interface Gear {
   part: string | number;
   u: number;
   y: number;
@@ -42,7 +42,7 @@ const stands: [number, number, number, string, string?][] = [
   [43.464,7.58,back,"WarriorBar"],
   [46.642,7.58,back,"WarriorBar","FlatBench"],
 ];
-export const platforms: { part: string | number; u: number; y: number; v: number; angle: number; width: any; depth: any }[] = [];
+const platforms: { part: string | number; u: number; y: number; v: number; angle: number; width: any; depth: any }[] = [];
 for(const [u,v,a,bar,bench] of stands) {
   const at = groupAt(u,weights,v,a);
   const gear = at("WarriorRack",0,0,0,0,2.39,2.868);
@@ -50,7 +50,7 @@ for(const [u,v,a,bar,bench] of stands) {
   if(bench) gear.bench = at(bench,0,0.076,-0.135,0);
   platforms.push(gear);
 }
-export const bridges: { part: string | number; u: number; y: number; v: number; angle: number; width: any; depth: any }[] = [];
+const bridges: { part: string | number; u: number; y: number; v: number; angle: number; width: any; depth: any }[] = [];
 // The lat and seated row towers share a weight stack. The bridge spans
 // the open aisle and the short presses face out from the assembly.
 for(const [u,v,a] of [[44.421,.353,0],[43.584,12.451,0]]) {

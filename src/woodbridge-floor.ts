@@ -2,7 +2,7 @@
 // 4110px page are relative to (170,2055). The western and eastern stairs
 // wind in opposite directions. Both reach the open gallery above 1802.
 import type { Walls } from "./motion.ts";
-import type { Point } from "./types.ts";
+
 import type { Flight } from "./levels.ts";
 import { axes, onPlan } from "./plan.ts";
 import { flight, stairEdges } from "./levels.ts";
@@ -19,7 +19,7 @@ const { x, z, angle, scale } = woodbridge;
 const frame = axes(x, z, angle);
 export const e6Point = (u: number, v: number) =>
   frame.point(u * scale, v * scale);
-export const e6Plan = (x: number, z: number) =>
+const e6Plan = (x: number, z: number) =>
   frame.local(x, z).map((m) => m / scale);
 export const e6Levels = [
   levels[0],
@@ -43,13 +43,13 @@ const entrance = (name: string, u: number, dir: number, internal = false) => ({
   name,
   assist: true,
 });
-export const cores = [
+const cores = [
   { name: "1804", reverse: false },
   { name: "1808", reverse: true },
 ];
 export const reflect6 = (u: number, reverse: boolean) =>
   reverse ? 2152 - u : u;
-export const columns6 = [421, 748, 1076, 1404, 1731];
+const columns6 = [421, 748, 1076, 1404, 1731];
 export const e6Doors = [
   entrance("1801", 117, -east),
   entrance("1803", 2035, east),
@@ -101,7 +101,7 @@ export const e6Doors = [
 
 // The two sides of the glazed link are not parallel at the bends.
 // Each has a straight first run, a skew over the crossing and a short return.
-export const e6Span = [
+const e6Span = [
   [station(969, 606), station(969, 664)],
   [station(1025, 606), station(1025, 664)],
   [
@@ -115,7 +115,7 @@ export const e6Span = [
   [e6Point(38, 126), e6Point(38, 362)],
   [e6Point(286, 126), e6Point(286, 362)],
 ];
-export const bridgePiers = [
+const bridgePiers = [
   [453.537, -32.363, 0.429],
   [461.86, -32.164, 0.425],
 ];
@@ -134,18 +134,13 @@ const pt = (
   return [x, y, z];
 };
 const stairWidth = 68;
-export const quarterTurns = [
+const quarterTurns = [
   [244, 506, 244, 616, 7],
   [211, 651, 123, 651, 6],
   [89, 616, 89, 506, 7],
   [123, 473, 211, 473, 6],
 ];
-export const pads = [
-  [211, 282, 438, 506],
-  [211, 282, 616, 686],
-  [55, 123, 616, 686],
-  [55, 123, 438, 506],
-];
+
 function stairRuns({ reverse }: { reverse: boolean }) {
   const turns: Flight[] = [];
   for (let j = 0; j < e6Levels.length - 1; j++) {
@@ -167,7 +162,7 @@ function stairRuns({ reverse }: { reverse: boolean }) {
   }
   return turns;
 }
-export const e6Stairs = cores.map(stairRuns);
+const e6Stairs = cores.map(stairRuns);
 function stairY(index: number, u: number, v: number, h: number) {
   const flights = e6Stairs[index];
   // Each core has a single walkable surface per turn. Pick the nearest

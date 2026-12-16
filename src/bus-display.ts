@@ -1,7 +1,8 @@
-import type { Object3D } from "three";
-import type { MeshStandardMaterial } from "three";
-import type { WebGLProgramParametersWithUniforms } from "three";
-import type { SceneMesh } from "./types.ts";
+import type {
+  MeshStandardMaterial,
+  WebGLProgramParametersWithUniforms,
+} from "three";
+
 import {
   DataTexture,
   LinearFilter,

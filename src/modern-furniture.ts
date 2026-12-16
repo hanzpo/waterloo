@@ -12,7 +12,6 @@ const dark = 0x23282d,
   cream = 0xe0d9c9;
 const N = Math.PI,
   E = N / 2,
-  W = -E,
   S = 0;
 function table(
   b: Build,
@@ -147,7 +146,14 @@ function chair(
     -0.086,
   );
 }
-function lamp(b: Build, x: number, y: number, z: number, w = 1.258, d = 0.497) {
+export function lamp(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  w = 1.258,
+  d = 0.497,
+) {
   b.box(x, y + 0.031, z, w, 0.071, d, 0xc4c5be);
   b.box(
     x,

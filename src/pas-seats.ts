@@ -1,4 +1,4 @@
-import { pasLevels, N, S, A, W } from "./pas-plan.ts";
+import { pasLevels, N, A } from "./pas-plan.ts";
 export const pasChairs: {
     room: number;
     x: any;

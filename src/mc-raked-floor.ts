@@ -87,7 +87,7 @@ export const rowBreaks = [
   [-63.427, -63.123],
 ];
 const noses = rowBreaks.flat();
-export const treadHeight = (i: number) => (2.52 * (16 - i)) / 16;
+const treadHeight = (i: number) => (2.52 * (16 - i)) / 16;
 export const finishHeight = (i: number) => 0.035 + (2.525 * (16 - i)) / 16;
 export function steppedGrade(z: number) {
   // Ramp across each nosing. Short intermediate treads alternate with
@@ -120,7 +120,7 @@ export function theatreAt(x: number, z: number, y: any) {
 const wingSlope = 0.488,
   yaw = Math.atan(wingSlope);
 const chairWidth = 0.545;
-export interface Entry {
+interface Entry {
   id: string;
   start: boolean;
   x: number;

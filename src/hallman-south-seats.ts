@@ -30,10 +30,7 @@ function use(
 // positions on this level flank the short row. Count the occupied
 // places separately from the two wheelchair spaces.
 const { back, pitch, west, east } = auditorium;
-export const wheelchairs = [
-  [-7.487, 10.556],
-  [-2.576, 10.556],
-];
+
 export const sunRows = Array.from({ length: 9 }, (_, j) => {
   const n = j === 0 ? 6 : j === 8 ? 10 : 11,
     y = rowLevel(j);

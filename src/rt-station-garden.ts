@@ -1,6 +1,5 @@
-import type { Car, CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { CityTile, Detail, Edge, GroundSheet, Point } from "./types.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
-import type { Point } from "./types.ts";
 import * as T from "three";
 import { texture, textures } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";

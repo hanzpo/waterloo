@@ -6,7 +6,7 @@ import { flight, stairEdges, levelAt } from "./levels.ts";
 // 2812 registered to the outside of the barrel vault, at the south end.
 // North and south parapets and the centre of the EIT crossing are
 // registered to the same 2018 LiDAR strip. Keep 2836D on this datum.
-export const southBounds = [215.865, 249.344, -12.262, 19.232];
+const southBounds = [215.865, 249.344, -12.262, 19.232];
 const [west, east, north, south] = southBounds;
 export const southPoint = (u: number, v: number): [number, number] => [
   west + ((east - west) * (u - 43)) / 732,
@@ -16,14 +16,14 @@ export const groundPoint = (u: number, v: number): [number, number] => [
   west + ((east - west) * (u - 107)) / 736,
   north + ((south - north) * (v - 129)) / 685,
 ];
-export const serviceLink = [230.505, 233.207, -35.928, north];
+const serviceLink = [230.505, 233.207, -35.928, north];
 const [l, r, near, far] = serviceLink;
-export const redBents = [-31.403, -14.939];
+const redBents = [-31.403, -14.939];
 // Circular study tables in 2820, split at stair 2828.
-export const galleryTables = [
+const galleryTables = [
   -98.84, -93.988, -88.97, -84.907, -69.066, -64.131, -59.114, -54.179,
 ];
-export const southPiers = [
+const southPiers = [
   [370, 58],
   [500, 58],
   [370, 167],
@@ -43,7 +43,7 @@ export const southPiers = [
 ];
 // Separate walls at the two T junctions. 2837 is a loop around
 // offices 2703–2717. The diagonal arrival from EIT meets 2836D.
-export const southBlocks = [
+const southBlocks = [
   [43, 361, 43, 166],
   [43, 160, 166, 541],
   [196, 361, 219, 541],
@@ -53,7 +53,7 @@ export const southBlocks = [
   [658, 775, 43, 600],
   [658, 775, 654, 725],
 ];
-export const firstBlocks = [
+const firstBlocks = [
   [107, 520, 129, 681],
   [577, 843, 194, 681],
   [701, 795, 682, 814],
@@ -67,7 +67,7 @@ const lobbySpan = 1.822;
 const [lobbyRight] = groundPoint(577, 681);
 // The two concrete cores sit on opposite sides of the annex. Walk
 // north along the turn at 1812, then south at 2812 or vice versa.
-export function annexStairs(decks: number[]) {
+function annexStairs(decks: number[]) {
   return [false, true].map((n) => {
     const z = n ? -11.446 : 18.389,
       sign = n ? 1 : -1;

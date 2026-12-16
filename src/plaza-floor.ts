@@ -18,9 +18,9 @@ import { axes, floorWalls, onPlan } from "./plan.ts";
 import { plazaDatum as P } from "./plaza-grade.ts";
 export const north = axes(421, 61.37, 0.03);
 const east = Math.PI / 2;
-export const front = -0.64;
-export const sides = [0.52, 6.98, 12.954, 18.724, 30.59, 43.386];
-export const rowPlan = [
+const front = -0.64;
+const sides = [0.52, 6.98, 12.954, 18.724, 30.59, 43.386];
+const rowPlan = [
   [3.242, front],
   [0.52, -3.362],
   [0.52, -17.92],
@@ -30,7 +30,7 @@ export const rowPlan = [
   [3.242, front],
 ];
 export const rowOutline = rowPlan.map((pt) => north.point(...(pt as [number])));
-export const rowIDs = ["RC", "SS", "IP", "LZ", "WF"];
+const rowIDs = ["RC", "SS", "IP", "LZ", "WF"];
 // Each counter has its own waiting point and view direction. The long
 // server at iPotato faces west into the narrow aisle.
 export const registers: Record<string, number[]> = {

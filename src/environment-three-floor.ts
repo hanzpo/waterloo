@@ -12,7 +12,7 @@ import {
   seals,
 } from "./environment-three-plan.ts";
 import { lectureHeight } from "./environment-three-seating.ts";
-export { ev3Floors, ev3Doors };
+export { ev3Doors };
 export { ev3SeatNear } from "./environment-three-seating.ts";
 const [g, m, t, f] = ev3Floors;
 const turf = (
@@ -81,7 +81,7 @@ export const guards = [
   [-79.674, 304.361, -78.258, 304.361, f],
   [-99.711, 306.032, -78.229, 306.032, f],
 ];
-export const terrace = [-113.117, 333.02, -105.911, 346.079];
+const terrace = [-113.117, 333.02, -105.911, 346.079];
 export const posts = [
   [-105.412, 284.682],
   [-95.596, 284.701],

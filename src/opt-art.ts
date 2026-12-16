@@ -1,3 +1,4 @@
+import { path } from "./cif-art.ts";
 import { text } from "./cif-sports.ts";
 
 const paper = "#f3f1e8",
@@ -29,11 +30,6 @@ function disk(
   g.beginPath();
   g.arc(x, y, r, 0, 2 * Math.PI);
   g.fill();
-}
-
-function path(g: CanvasRenderingContext2D, d: string, color: string) {
-  g.fillStyle = color;
-  g.fill(new Path2D(d));
 }
 
 function eye(

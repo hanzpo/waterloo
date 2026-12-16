@@ -1,6 +1,6 @@
 import type { Build } from "./build.ts";
 import * as T from "three";
-import { canvas, textures as t } from "./build.ts";
+import { canvas } from "./build.ts";
 import { chair, leg } from "./engineering-furniture.ts";
 
 let weave: T.MeshStandardMaterial;

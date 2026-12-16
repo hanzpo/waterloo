@@ -7,7 +7,7 @@ import { landing, wcriGrade } from "./wcri-grade.ts";
 
 // The two L-shaped clusters share corners. Keep the covered ground-floor
 // service wings and the projecting end bays in the collision outlines.
-export const houseBounds = [
+const houseBounds = [
   [
     [652.043, -164.659],
     [664.361, -164.659],
@@ -59,12 +59,7 @@ export const houseBounds = [
     [635.075, -219.312],
   ],
 ];
-export const houseDoors = [
-  [666.115, -147.082, 5.316, 0],
-  [634.469, -175.144, 4.918, -PI / 2],
-  [621.764, -196.131, 4.382, -PI / 2],
-  [649.382, -227.463, 5.097, PI],
-];
+
 const edge = (z: number): [number, number] => [phillipX(z), z];
 function lot(b: Build) {
   const road = (points: number[][]) => drape(b, points, 0.009, t.road);

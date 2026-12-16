@@ -19,7 +19,7 @@ interface Namespace<T> {
   getByName(name: string): Remote<T>;
 }
 
-export interface Exports {
+interface Exports {
   Admin: Namespace<Admin>;
   CampusRoom: Namespace<CampusRoom>;
   Profile: Namespace<Profile>;

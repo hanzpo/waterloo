@@ -9,7 +9,7 @@ import { westEdge, eastEdge, ringRoad } from "./environment-ring.ts";
 // The outline follows the lowest occupied storey. It includes the
 // projecting service stair, porches and solid part of the high ramp.
 // The narrow link at 1808A leaves enough pavement to swing the leaf.
-export const halls = [
+const halls = [
   [-108.311, 284.262],
   [-69.519, 284.262],
   [-69.519, 300.485],
@@ -76,7 +76,7 @@ const tower = [
   [-73.401, 360.337],
   [-76.997, 360.337],
 ];
-export const rainBed = [
+const rainBed = [
   [-123.4, 351.88],
   [-119.23, 354.381],
   [-113.837, 354.96],
@@ -95,7 +95,7 @@ export const stoneGarden = [
   [-101.024, 363.1],
   [-100.691, 364.531],
 ];
-export const walkToPas = [
+const walkToPas = [
   [-131.12, 351.326],
   [-127.647, 354.792],
   [-121.561, 361.264],
@@ -112,7 +112,7 @@ export const walkToPas = [
 function hard(b: Build, p: number[][], m = t.pavers, h = 0.002, holes: number[][][] = []) {
   site.draw(b, p, m, holes, h);
 }
-export function ribbon(b: Build, p: number[][], w: number, m: MeshStandardMaterial, h?: number) {
+function ribbon(b: Build, p: number[][], w: number, m: MeshStandardMaterial, h?: number) {
   // The original walks resume at the edge of each height field.
   const end = ([x, z]: number[]): [number, number] => {
     if (x > -81 && z > 364.65) z = 364.65;
@@ -207,7 +207,7 @@ function riverSide(b: Build) {
   );
 }
 
-export const westPlots = [
+const westPlots = [
   [
     [-113.795, 288.63],
     [-111.8, 286.76],
@@ -459,7 +459,7 @@ const drive = [
   [-101.812, 275.024],
   [-104.772, 273.811],
 ];
-export const dorney = [
+const dorney = [
   [-58.948, 304.641],
   [-59.202, 300.943],
   [-56.532, 292.639],

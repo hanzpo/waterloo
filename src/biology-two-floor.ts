@@ -159,7 +159,7 @@ export const seminar350 = [
   [-20.453, 23.105],
   [-17.107, 23.047],
 ];
-export const studyBays = [24.043, 29.971, 32.53, 35.09];
+const studyBays = [24.043, 29.971, 32.53, 35.09];
 
 function nearest(y: number) {
   return y > (m + h) * 0.5 ? h : y > (g + m) * 0.5 ? m : g;

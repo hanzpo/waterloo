@@ -7,7 +7,7 @@ export const pho = axes(398.74, 71.28, 0.795);
 export const diningLevel = 3.302,
   face = -0.675,
   partition = 16.372;
-export const pavilion = [
+const pavilion = [
   [-0.265, face],
   [-6.437, -6.527],
   [-6.437, -9.534],
@@ -23,17 +23,17 @@ export const pavilion = [
   [-0.265, face],
 ];
 export const phoOutline = pavilion.map((a) => pho.point(...(a as [number])));
-export const deck = [
+const deck = [
   [0.77, face],
   [7.47, 7.323],
   [16.56, 7.323],
   [23.129, face],
 ];
-export const ramp = { left: 13.173, right: 15.874, landing: 4.392, toe: 7.323 };
+const ramp = { left: 13.173, right: 15.874, landing: 4.392, toe: 7.323 };
 const { left, right, landing, toe } = ramp;
 const low = (u: number) => eastGrade(...pho.point(u, toe));
-export const rampEnds = [low(left), low(right)];
-export function rampY(u: number, v: number) {
+const rampEnds = [low(left), low(right)];
+function rampY(u: number, v: number) {
   const t = (v - landing) / (toe - landing),
     a = (u - left) / (right - left);
   // Diagonal from the left side of the landing to the right at the toe.
@@ -103,7 +103,7 @@ export const fourTops = [
   [7.252, -2.011],
   [9.597, -2.011],
 ];
-export const sideTables = [
+const sideTables = [
   [-4.989, -8.061],
   [-2.805, -8.061],
   [-2.684, -5.551],
@@ -114,7 +114,7 @@ export const banquette = [
   [5.417, -10.307],
   [7.73, -10.307],
 ];
-export const patioTables = [
+const patioTables = [
   [4.438, 1.279],
   [6.522, 1.286],
   [8.749, 1.374],
@@ -123,11 +123,11 @@ export const patioTables = [
   [17.345, 4.631],
   [19.607, 1.387],
 ];
-export const porch = [
+const porch = [
   [11.734, 2.879],
   [17.876, 2.879],
 ];
-export const posts = [
+const posts = [
   [1.09, -0.289],
   [3.335, 2.373],
   [5.51, 4.957],

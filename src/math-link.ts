@@ -47,7 +47,7 @@ export const linkProfile = [
   [-44.523, 4.01],
   [-44.193, 4.01],
 ];
-export function linkLevel(z: number) {
+function linkLevel(z: number) {
   for (let i = 1; i < linkProfile.length; i++) {
     const [a, u] = linkProfile[i - 1],
       [b, v] = linkProfile[i];
@@ -179,7 +179,7 @@ export const linkDoors = [
     internal: true,
   },
 ];
-export function inWestStair(x: number, z: number) {
+function inWestStair(x: number, z: number) {
   return x >= 30.345 && x <= 39.305 && z >= -80.432 && z <= -75.28;
 }
 function inLink(x: number, z: number) {

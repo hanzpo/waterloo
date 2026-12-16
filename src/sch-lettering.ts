@@ -1,5 +1,5 @@
 import type { Build } from "./build.ts";
-import type { Edge } from "./types.ts";
+
 import {
   FrontSide,
   PlaneGeometry,

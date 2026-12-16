@@ -1,4 +1,4 @@
-import type { CityTile, Edge } from "./types.ts";
+import type { CityTile } from "./types.ts";
 import { marslandCampusTile } from "./marsland-campus-city.ts";
 import { tibbitsTile } from "./tibbits-city.ts";
 import { hagey300Tile } from "./hagey-300-city.ts";

@@ -1,5 +1,6 @@
 // Three designs from the Library and IST photographs. The handhold in the
 // coloured seats is open even against a bright window. Units face +Z.
+import { pair } from "./porter-furniture.ts";
 import type { Build } from "./build.ts";
 import {
   BufferGeometry,
@@ -263,11 +264,6 @@ function lounge(far: any) {
     pad(far ? [arm[0], arm[3]] : arm, 0xe4dfd9);
   }
   return finish();
-}
-function pair(draw: (far: any) => BufferGeometry) {
-  const near = draw(false);
-  near.userData.furnitureLod = draw(true);
-  return near;
 }
 const grey = pair((far: any) => shell("task", far)),
   bright = pair((far: any) => shell("node", far)),

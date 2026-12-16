@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import { ev2Layout } from "./ev2-seats.ts";
 import { flight } from "./levels.ts";
 import { onPlan } from "./plan.ts";

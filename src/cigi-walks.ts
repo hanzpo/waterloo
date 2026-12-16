@@ -1,4 +1,3 @@
-import type { Car } from "./types.ts";
 import { cigi, cigiDoors } from "./cigi-floor.ts";
 
 function route(stops: any[], drink = false, counter?: number) {

@@ -1,6 +1,9 @@
-import type { WebGLProgramParametersWithUniforms } from "three";
+import type {
+  WebGLProgramParametersWithUniforms,
+  CanvasTexture,
+  MeshStandardMaterial,
+} from "three";
 import type { SceneMesh } from "./types.ts";
-import type { CanvasTexture, MeshStandardMaterial } from "three";
 import { DoubleSide } from "three";
 import { canvas } from "./build.ts";
 

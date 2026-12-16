@@ -1,6 +1,3 @@
-import type { SceneMesh } from "./types.ts";
-import type { BufferGeometry } from "three";
-import type { Frustum, FrustumArray } from "three";
 import {
   Box3,
   DynamicDrawUsage,

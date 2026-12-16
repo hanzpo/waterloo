@@ -15,7 +15,7 @@ renisonGrade(collegeX, collegeRows);
 
 // The grid ends in short steps around Laurel Creek, leaving the existing
 // bridge abutments, shoreline, and Westmount homes on their own surfaces.
-export function collegeSite(x: number, z: number) {
+function collegeSite(x: number, z: number) {
   if (
     x < collegeX[0] ||
     x > collegeX.at(-1)! ||

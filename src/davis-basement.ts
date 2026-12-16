@@ -19,8 +19,7 @@ import { studyAreas } from "./davis-study-areas.ts";
 const cream = 0xeee8dc,
   white = 0xeae9e2,
   navy = 0x18304c,
-  metal = 0x626c70,
-  charcoal = 0x3a4143;
+  metal = 0x626c70;
 const soffit = -0.431;
 const height = soffit - basement;
 const plane = new T.PlaneGeometry();

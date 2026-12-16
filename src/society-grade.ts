@@ -4,7 +4,7 @@ import { wcriStations, wcriGrade } from "./wcri-grade.ts";
 // Shared vertices follow the parking ramp and the north edge of WCRI.
 // The city ground survey predates Society. Keep the hall level under
 // the new podium and follow the surveyed yards beside the building.
-export const societyNorth = -445;
+const societyNorth = -445;
 export const societyFloor = 4.842;
 const offset = [
   3.762, 7.04, 12.61, 18.602, 24.234, 30.568, 34.181, 36.014, 38.132, 43.028,

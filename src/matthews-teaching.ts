@@ -13,11 +13,10 @@ import {
   workstations,
 } from "./matthews-seats.ts";
 
-const [one, two, three] = hallmanLevels;
+const [one, two] = hallmanLevels;
 const S = 0,
   N = PI,
-  E = N / 2,
-  W = -E;
+  E = N / 2;
 const dark = 0x25232a,
   alloy = 0x9a9992,
   white = 0xeee9df,

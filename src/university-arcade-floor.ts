@@ -7,9 +7,9 @@ import { eastGrade } from "./east-grade.ts";
 const west = -Math.PI / 2;
 export const arcadeLevel = 6.001,
   diningLevel = 5.755;
-export const arcadeFrontZ = 155.65;
+const arcadeFrontZ = 155.65;
 const grid = axes(0, 0, 0);
-export const arcadeRooms: Record<string, number[]> = {
+const arcadeRooms: Record<string, number[]> = {
   machi: [744.93, 750.2, arcadeLevel],
   uniclaw: [750.2, 766.69, arcadeLevel],
   bbq: [766.69, 800.18, diningLevel],
@@ -54,7 +54,7 @@ export function arcadeAt(x: number, z: number) {
 // falls to University. The fenced terrace stays level beside the drop.
 const edge = (x: number) => eastGrade(x, 160.38) + 0.035;
 const line = (xs: number[], y: number) => xs.map((x) => [x, y, edge(x)]);
-export const apronBands = [
+const apronBands = [
   line([742.78, 745, 750, 755, 760, 765.55], arcadeLevel).concat(
     line([767.83, 775], diningLevel),
     [[777.68, diningLevel, diningLevel]],
@@ -68,7 +68,7 @@ export const apronBands = [
     ...line([796.41, 798, 800.96], diningLevel),
   ],
 ];
-export const apronTop = 157.17,
+const apronTop = 157.17,
   apronEnd = 160.38;
 export function arcadeSlab(x: number, z: number) {
   if (x < 742.78 || x > 800.96 || z < 139.75 || z > apronEnd) return;
@@ -95,9 +95,9 @@ export const arcadeRegisters = {
   machi: [748.91, 151.98, west, arcadeLevel],
   bbq: [771.63, 148.79, 0, diningLevel],
 };
-export const frontPiers = [743.14, 755.26, 766.69, 778.03, 789.41, 800.56];
-export const archPiers = [768.79, 771.07, 773.65, 775.93];
-export const diningTables = [
+const frontPiers = [743.14, 755.26, 766.69, 778.03, 789.41, 800.56];
+const archPiers = [768.79, 771.07, 773.65, 775.93];
+const diningTables = [
   [746.21, 149.85],
   [746.21, 151.57],
   [748.74, 154.46],
@@ -138,7 +138,7 @@ export const clawBanks = [
   [760.57, 148.46, west, 7],
   [761.69, 148.46, east, 7],
 ];
-export const railings = [
+const railings = [
   [777.68, 155.76, 777.68, 157.56],
   [777.68, 159.01, 777.68, 160.27],
   [777.68, 160.27, 793.94, 160.27],

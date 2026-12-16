@@ -1,6 +1,5 @@
-import type { WebGLProgramParametersWithUniforms } from "three";
+import type { WebGLProgramParametersWithUniforms, CanvasTexture } from "three";
 import type { Painter } from "./types.ts";
-import type { CanvasTexture } from "three";
 import { DoubleSide, MeshStandardMaterial } from "three";
 
 // The dorm blocks use dark casements with a centre slider. The townhouses

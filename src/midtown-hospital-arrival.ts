@@ -1,5 +1,5 @@
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
-import type { BufferGeometry, Mesh } from "three";
+import type { Mesh } from "three";
 import type { GroundSheet, Point } from "./types.ts";
 import { hospitalRows } from "./midtown-hospital-city.ts";
 import {

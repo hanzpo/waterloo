@@ -8,11 +8,11 @@ import { layers } from "./south-courts-walls.ts";
 // The low brick entries and the courtyard returns have different setbacks.
 const c = Math.cos(0.20965);
 const s = Math.sin(0.20965);
-export const waterloo = (u: number, v: number): [number, number] => [
+const waterloo = (u: number, v: number): [number, number] => [
   613 + c * u + s * v,
   429 - s * u + c * v,
 ];
-export const woolwich = (u: number, v: number): [number, number] => [
+const woolwich = (u: number, v: number): [number, number] => [
   738 + c * u + s * v,
   413 - s * u + c * v,
 ];

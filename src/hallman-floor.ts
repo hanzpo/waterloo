@@ -13,7 +13,7 @@ const S = 0,
   N = Math.PI,
   E = N / 2,
   W = -E;
-export const eastEntrance = [33.754, -40.061];
+const eastEntrance = [33.754, -40.061];
 export function hallmanDoor(
   name: string,
   u: number,
@@ -139,7 +139,7 @@ export const northLink = [
   [-12.959, -47.262],
   [-17.051, -47.262],
 ];
-export const groundD = [
+const groundD = [
   [-13.04, -50.397],
   [-10.995, -50.397],
   [-10.995, -40.126],
@@ -158,7 +158,7 @@ export const linkWall = [
   [32.087, -35.241],
   [35.156, -38.675],
 ];
-export const northFloor = [
+const northFloor = [
   [31.04, -45.186],
   [32.389, -45.186],
   [32.389, -50.899],
@@ -193,7 +193,7 @@ export const northFloor = [
   [30.848, -42.942],
   [30.848, -45.186],
 ];
-export const upperNorth = (i: number) => {
+const upperNorth = (i: number) => {
   const p = northFloor.slice();
   if (i === 1) {
     p.splice(20, 3, [19.016, -40.547]);

@@ -50,13 +50,7 @@ function bankMaterial() {
   return pressed;
 }
 
-export function lockers(
-  b: Build,
-  l: number,
-  r: number,
-  v: number,
-  side: number,
-) {
+function lockers(b: Build, l: number, r: number, v: number, side: number) {
   const count = Math.round((r - l - 0.054) / 0.309),
     pitch = (r - l - 0.054) / count;
   const angle = side === 1 ? 0 : PI;

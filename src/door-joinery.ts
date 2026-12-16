@@ -1,6 +1,5 @@
-import type { Painter } from "./types.ts";
+import type { Painter, Door } from "./types.ts";
 import type { Build } from "./build.ts";
-import type { Door } from "./types.ts";
 import * as T from "three";
 import { canvas, textures as t } from "./build.ts";
 

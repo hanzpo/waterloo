@@ -57,7 +57,7 @@ export const skyDoors = [
 
 // Glazed cheeks on the east landing. Starting at each lobby, take
 // the north side up to the half landing and return on the south.
-export const towerSteps = [0, 1].map((n) => {
+const towerSteps = [0, 1].map((n) => {
   const low = towerY[n],
     high = towerY[n + 1],
     mid = (low + high) / 2;
@@ -127,7 +127,7 @@ const straight = Array.from({ length: 38 }, (_, i) =>
     return [x + ((u - x) * i) / 38, z + ((v - z) * i) / 38];
   }),
 );
-export const span = [...square, ...straight, ...endBays];
+const span = [...square, ...straight, ...endBays];
 const outline = [...span.map(([n]) => n), ...span.map(([, s]) => s).reverse()];
 export const columns = [
   [311.53, 30.395],

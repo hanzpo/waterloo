@@ -2,7 +2,7 @@ import type { Matrix4 } from "three";
 // Distances across Northfield are measured from the two-track centreline.
 // The spring 2024 orthophoto supplies the lane lines and ramp radii. The
 // 2018 CanElevation survey puts the deck at 344.45 m and Highway 85 at 337.55.
-export const northfieldZ = (x: number) => -2660.93 - (x - 1598.1) * (1.62 / 78.85);
+const northfieldZ = (x: number) => -2660.93 - (x - 1598.1) * (1.62 / 78.85);
 export const worldPoint = ([x, d]: number[]): [number, number] => [x, northfieldZ(x) + d];
 export const westEnd = 1597.2, eastEnd = 1678, northEdge = -18.1, southEdge = 14.4;
 

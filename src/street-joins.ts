@@ -1,4 +1,4 @@
-import type { Edge } from "./types.ts";
+
 // Only used for street segments left after the surveyed intersections have
 // taken their roads out of the map. Work in metres on the ground plane,
 // then drape the resulting pieces once, on the same triangles as the road.
@@ -6,7 +6,7 @@ const eps = 1e-6;
 const lerp = ([x, z]: number[], [u, v]: number[], f: number): [number, number] => [x + (u - x) * f, z + (v - z) * f];
 const distance = ([x, z]: number[], [u, v]: number[]) => Math.hypot(u - x, v - z);
 
-export interface Strip {
+interface Strip {
   p: [number, number][];
   a: number[];
   c: number[];

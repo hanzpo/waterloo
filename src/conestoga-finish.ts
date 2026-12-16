@@ -1,6 +1,5 @@
 import type { SceneMesh } from "./types.ts";
-import type { Texture } from "three";
-import type { MeshStandardMaterial } from "three";
+import type { Texture, MeshStandardMaterial } from "three";
 import { ClampToEdgeWrapping, DoubleSide, FrontSide } from "three";
 
 const finishes: Record<string, [string, number, number, number]> = {

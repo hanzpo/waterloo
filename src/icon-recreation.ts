@@ -1,4 +1,4 @@
-import type { Interior } from "./icon-interior.ts";
+
 import { CylinderGeometry, DoubleSide, MeshStandardMaterial, TorusGeometry } from "three";
 import { PI, textures as t, canvas } from "./build.ts";
 import { finish, graphite, nickel, plaster, quarter } from "./icon-interior.ts";

@@ -1,5 +1,4 @@
-import type { SceneMesh } from "./types.ts";
-import type { Campus } from "./types.ts";
+import type { SceneMesh, Campus } from "./types.ts";
 import { northLesterTrees } from "./lester-fittings.ts";
 import { Matrix4 } from "three";
 // Positions and canopy heights from the two UW Place courts. Move trunks

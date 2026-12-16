@@ -1,6 +1,6 @@
 import type { Walls } from "./motion.ts";
 import type { Point } from "./types.ts";
-import type { PlanDoor } from "./plan.ts";
+
 import { atriumLevel, atriumSteps, atriumRamp } from "./student-foyer-floor.ts";
 import { studioDoors, studioName } from "./student-studio-floor.ts";
 import {
@@ -32,15 +32,15 @@ export const pathThree = {
   north: -149.038,
   south: -144.947,
 };
-export const bents = [-9.163, 1.923, 13.009, 24.095];
-export function bridgeLevel(x: number) {
+const bents = [-9.163, 1.923, 13.009, 24.095];
+function bridgeLevel(x: number) {
   const { start, turn } = pathThree;
   return (
     balcony +
     (third - balcony) * Math.max(0, Math.min(1, (x - start) / (turn - start)))
   );
 }
-export function onStudentBridge(x: number, z: number, y: number) {
+function onStudentBridge(x: number, z: number, y: number) {
   const { start, turn, end, north, south } = pathThree;
   return (
     y > 3.73 &&
@@ -625,7 +625,7 @@ const foyerRim = [
   [-20, 30.961],
 ];
 
-export const groundPlate = [...westRim, ...eastRim, ...foyerRim];
+const groundPlate = [...westRim, ...eastRim, ...foyerRim];
 // Beyond the 0501 vestibule the old 0101 workshop extends into the
 // splayed end bay. Its covered floor continues behind the service desk.
 const bikeRear = [
@@ -770,7 +770,7 @@ export const fromCourt = flight(
   8.535,
   20,
 );
-export const dock = [
+const dock = [
   [-51.691, -0.882],
   [-39.015, -0.882],
   [-39.015, 7.653],

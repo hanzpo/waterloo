@@ -1,5 +1,3 @@
-import type { BufferGeometry, Mesh, Object3D } from "three";
-import type { SceneMesh } from "./types.ts";
 import { Box3 } from "three";
 
 // Long flat batches frequently intersect the camera or the directional

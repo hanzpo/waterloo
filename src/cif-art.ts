@@ -17,7 +17,7 @@ function rect(
   g.fillRect(x, y, width, height);
 }
 
-function path(g: CanvasRenderingContext2D, d: string, color: string) {
+export function path(g: CanvasRenderingContext2D, d: string, color: string) {
   g.fillStyle = color;
   g.fill(new Path2D(d));
 }

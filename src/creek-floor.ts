@@ -10,7 +10,7 @@ function crossing(name: string, a: number[], c: number[], half: number, camber: 
   const y = (u: number) => 0.028 + camber * (1 - ((2 * u) / length - 1) ** 2);
   return { ...frame, name, length, half, y, stations };
 }
-export const lake = crossing(
+const lake = crossing(
   "Strauss Lake",
   [-99.99, -32.57],
   [-99.39, -45.19],
@@ -18,7 +18,7 @@ export const lake = crossing(
   0.411,
   [0, 1.776, 3.583, 5.39, 7.217, 9.04, 10.842, 12.634],
 );
-export const stc = crossing(
+const stc = crossing(
   "STC",
   [-93.21, 49.97],
   [-82.5, 52.91],
@@ -26,7 +26,7 @@ export const stc = crossing(
   0.417,
   [0, 1.831, 3.687, 5.551, 7.404, 9.271, 11.106],
 );
-export const united = crossing(
+const united = crossing(
   "United College",
   [-171.65, 248.79],
   [-163.5, 254.53],

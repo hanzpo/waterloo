@@ -42,7 +42,7 @@ export const hospitalRails = [
   [390, -1.41, 2.86],
 ];
 
-export const crossover = [
+const crossover = [
   [272, 2.86],
   [276, 2.78],
   [280, 2.57],

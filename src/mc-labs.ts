@@ -6,11 +6,10 @@ import { Build, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
 import { classroomHeads } from "./mc-first-classes.ts";
 import { secondLabDoors } from "./mc-classrooms.ts";
-import { labSeats, labs } from "./mc-lab-floor.ts";
+import { labSeats, labs, westLabs } from "./mc-lab-floor.ts";
 import { officeCeiling, officeFronts } from "./mc-office-fronts.ts";
 import { registerClass } from "./mc-teaching.ts";
 import { deskPlace, westLabEnd } from "./mc-lab-west.ts";
-import { westLabs } from "./mc-lab-floor.ts";
 
 const paint = 0xe5e1d6,
   trim = 0x484746,

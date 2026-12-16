@@ -50,7 +50,7 @@ const southern = {
   lectern: [3.223, 2.561],
   offset: 0.11,
 };
-export interface Auditorium {
+interface Auditorium {
   id: string;
   n: number;
   frame: ReturnType<typeof roomFrame>;
@@ -209,7 +209,7 @@ const tenNarrow = [
 const tenWide = [
   0.996, 1.646, 2.314, 2.934, 3.588, 4.213, 4.861, 5.483, 6.137, 6.767,
 ];
-export interface Target {
+interface Target {
   id: string;
   x: number;
   z: number;

@@ -8,17 +8,7 @@ import {
   drawing,
   levels,
 } from "./engineering-axes.ts";
-export {
-  rotation,
-  X,
-  Z,
-  sitePoint,
-  planPoint,
-  station,
-  drawing,
-  localLevels,
-  levels,
-} from "./engineering-axes.ts";
+export { rotation, station, drawing, levels } from "./engineering-axes.ts";
 import {
   theatreDoors,
   theatreWalls,
@@ -57,7 +47,7 @@ import {
   facultyLabel,
 } from "./engineering-faculty-floor.ts";
 import { labWalls, labLabel, labDoors } from "./engineering-ground-floor.ts";
-export { eventTables };
+
 const [ground, second] = levels;
 const north = Math.PI,
   east = Math.PI / 2,
@@ -116,8 +106,8 @@ const point = (u: number, v: number, y: number): [number, number, number] => {
 };
 const steps = (u: number, v: number, y: number, t: number, h: number, n = 13, pad = 0) =>
   flight(point(u, v, y), point(u, t, h), dx * 24, n, pad);
-export const firstClimb = steps(485, 393, ground, 553, second, 24, 3.31);
-export const redStairs = [
+const firstClimb = steps(485, 393, ground, 553, second, 24, 3.31);
+const redStairs = [
   // lower level, ascend at, return at, bridge edge, turn, outside edge
   [2, 511, 485, 553, 503, 472],
   [3, 485, 511, 686, 742, 766],
@@ -144,14 +134,14 @@ export const redStairs = [
     back: steps(b, turn, mid, edge, high),
   };
 });
-export const redFlights = [
+const redFlights = [
   firstClimb,
   ...redStairs.flatMap((r) => [r.up, r.back]),
 ];
 
 // Segments are traced independently for each landing. The two short links
 // overlook the pitch and event rooms. They end one storey below Faculty Hall.
-export const guards = [
+const guards = [
   [],
   [
     [460, 185, 605, 185],

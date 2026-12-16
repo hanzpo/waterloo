@@ -1,5 +1,5 @@
 import type { streetLine } from "./ion-uptown-route.ts";
-import type { Flight } from "./levels.ts";
+
 import { eastGrade } from "./east-grade.ts";
 import { fitTrack, location, boardingCentre } from "./island.ts";
 import { CatmullRomCurve3, Vector3 } from "three";
@@ -22,7 +22,7 @@ export function parkTime(line: ReturnType<typeof railLine>) {
 // Build an arc-length table for each *running line*. The source ways have
 // duplicated endpoints and wildly different vertex spacing. Interpolating
 // curve parameter directly makes a short vehicle pulse at every survey point.
-export interface RailLine {
+interface RailLine {
   sample: (d: number, out?: Vector3) => Vector3;
   park: number;
   length: any;

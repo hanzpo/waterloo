@@ -10,8 +10,7 @@ const [one, , three] = ev1Levels;
 const ink = 0x252827,
   beech = 0xaa754d,
   cream = 0xefe5d0;
-const E = Math.PI / 2,
-  W = -E;
+const E = Math.PI / 2;
 function chalkMenu(b: Build) {
   b.box(-54.926, one + 1.939, 313.621, 0.064, 1.156, 2.344, beech);
   b.panel(-54.888, one + 1.941, 313.621, 2.276, 1.102, E, (g, w, h) => {

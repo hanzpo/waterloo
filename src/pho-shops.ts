@@ -8,15 +8,7 @@ import {
   fourTops,
   banquette,
 } from "./pho-floor.ts";
-import {
-  pen,
-  word,
-  tile,
-  relief,
-  circle,
-  meal,
-  shopPanels,
-} from "./shop-panel.ts";
+import { pen, word, tile, relief, meal, shopPanels } from "./shop-panel.ts";
 const white = "#fff9e7",
   red = "#c5072c";
 function marquee(g: CanvasRenderingContext2D) {

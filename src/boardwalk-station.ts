@@ -1,6 +1,6 @@
-import type { Color } from "three";
+import { rectangle as rect } from "./plan.ts";
+import type { Color, Group, MeshStandardMaterial } from "three";
 import type { FrontageMesh } from "./king-student-mesh.ts";
-import type { Group, MeshStandardMaterial } from "three";
 import type { Detail, Edge } from "./types.ts";
 import { boardwalkShops } from "./boardwalk-shops.ts";
 import { boardwalkSigns, boardwalkFlags } from "./boardwalk-signs.ts";
@@ -20,12 +20,6 @@ import {
 const ice = 0xf6f4e7,
   yellow = 0xf0ba4d;
 const points = (ring: number[][]) => ring.map(([u, v]) => at(u, v));
-const rect = (x: number, z: number, r: number, b: number): [[number, number], [number, number], [number, number], [number, number]] => [
-  [x, z],
-  [r, z],
-  [r, b],
-  [x, b],
-];
 
 function paving(b: Build, m: FrontageMesh) {
   const { outside, islands } = forecourt();

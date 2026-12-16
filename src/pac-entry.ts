@@ -16,7 +16,7 @@ export const entryBounds = [-32.921,-31.041,-29.636,-26.095];
 export const stair = flight([51.728,.052,-27.865],[50.539,playing,-27.865],3.541,4);
 export const northSteps = flight([49.721,.052,-31.981],[48.547,playing,-31.981],1.88,4);
 export const ramp = flight([52.732,.052,-30.3385],[44.902,playing,-30.3385],1.405,1);
-export const entryFlights=[northSteps,ramp,stair];
+
 // Two narrow lanes on the right, a wide centre lane opposite the ramp
 // and three more on the service desk side. The centre has separate jambs.
 export const cabinets=[-32.69,-31.933,-31.176,-30.813,-29.748,-29.385,-28.62,-27.864,-27.107];

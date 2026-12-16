@@ -1,6 +1,10 @@
-import type { WebGLProgramParametersWithUniforms } from "three";
+import type {
+  WebGLProgramParametersWithUniforms,
+  CanvasTexture,
+  MeshStandardMaterial,
+  Texture,
+} from "three";
 import type { SceneMesh } from "./types.ts";
-import type { CanvasTexture, MeshStandardMaterial, Texture } from "three";
 import { DoubleSide, ClampToEdgeWrapping, RepeatWrapping } from "three";
 import { texture, canvas } from "./build.ts";
 import { creekTime } from "./water-surface.ts";

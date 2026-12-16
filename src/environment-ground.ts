@@ -1,8 +1,8 @@
 import type { World } from "./world.ts";
 import type { Campus } from "./types.ts";
-import { Build, textures as t } from "./build.ts";
+import { Build } from "./build.ts";
 import { axes } from "./plan.ts";
-import { site, environmentGrade as grade } from "./environment-grade.ts";
+import { environmentGrade as grade } from "./environment-grade.ts";
 import { raisedWalk } from "./environment-ramp.ts";
 import { environmentWalks } from "./environment-walks.ts";
 import { seating, contact } from "./environment-greens.ts";

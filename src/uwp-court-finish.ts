@@ -1,5 +1,4 @@
-import type { MeshStandardMaterial } from "three";
-import type { CanvasTexture } from "three";
+import type { MeshStandardMaterial, CanvasTexture } from "three";
 import { canvas } from "./build.ts";
 
 // The eight address panels and closed side doors share a sheet. The same

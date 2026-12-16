@@ -1,6 +1,6 @@
+import { clamp } from "./scalar.ts";
 import type { Car } from "./types.ts";
 import { engineSpeed } from "./driving.ts";
-import { clamp } from "./motion.ts";
 
 // Engine, tyres, wind and crashes, made from oscillators and one noise loop.
 // The player's own car and the two nearest others have an engine each.

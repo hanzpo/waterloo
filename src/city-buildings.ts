@@ -1,4 +1,4 @@
-import type { Car, CityTile, Edge } from "./types.ts";
+import type { Car, CityTile } from "./types.ts";
 import * as T from "three";
 import { wayID } from "./city-plan.ts";
 import profiles from "./city-profiles.json" with { type: "json" };
@@ -178,7 +178,7 @@ function skinFor(hints: any, kind: string, tall: boolean, seed: number) {
   return [0, 2, 1, 0, 3, 2, 2, 1, 0][seed % 9];
 }
 
-export interface PlanOf {
+interface PlanOf {
   ring: number[][];
   lengths: number[];
   bays: number[];

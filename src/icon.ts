@@ -1,6 +1,5 @@
 import type { Build } from "./build.ts";
-import type { Campus } from "./types.ts";
-import type { Point } from "./types.ts";
+import type { Campus, Point } from "./types.ts";
 import { installAmenities } from "./icon-amenities.ts";
 import { installLobbies } from "./icon-lobby.ts";
 import { textures as t } from "./build.ts";

@@ -1,4 +1,3 @@
-import type { Object3D } from "three";
 import type { SceneMesh } from "./types.ts";
 import {
   BufferAttribute,

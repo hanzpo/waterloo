@@ -1,4 +1,4 @@
-import type { FrontageMesh } from "./king-student-mesh.ts";
+
 import { onPlan } from "./plan.ts";
 import paving from "./farmers-market-paving.json" with { type: "json" };
 

@@ -1,10 +1,9 @@
 // Surface tools for the Davis lay-by, the three-way crossing to E5 and
 // William Tutte Way. Coordinates and kerb drops are in the campus frame.
-import type { Material } from "three";
-import type { Edge } from "./types.ts";
+import type { Material, MeshStandardMaterial } from "three";
+
 import type { Build } from "./build.ts";
-import type { MeshStandardMaterial } from "three";
-import type { Point } from "./types.ts";
+
 import { canvas, PI, textures as t } from "./build.ts";
 import { ringGrade } from "./ring-grade.ts";
 import { drape } from "./paving.ts";

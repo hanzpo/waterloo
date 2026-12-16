@@ -1,10 +1,8 @@
-import type { Matrix4 } from "three";
-import type { CarState } from "./garage.ts";
-import type { WallEdge } from "./motion.ts";
+import { clamp } from "./scalar.ts";
+import type { WallEdge, Walls } from "./motion.ts";
 import type { Car } from "./types.ts";
-import type { Player, Walls } from "./motion.ts";
 import { maxSteer } from "./car-layout.ts";
-import { clamp, damp, groundY } from "./motion.ts";
+import { damp, groundY } from "./motion.ts";
 import { excess, settle, stance, touch } from "./car-contact.ts";
 import { stepY } from "./stair-steps.ts";
 import { cityExtent } from "./city-extent.ts";
@@ -16,7 +14,7 @@ export const topSpeed = 34;
 export const reverseSpeed = 6;
 export const halfWidth = 0.908;
 
-export interface CarPoint {
+interface CarPoint {
   x: any;
   y: any;
   z: number;
@@ -370,7 +368,7 @@ function powerslide(
 
 // Integrate the rear axle, then recover the body centre. Turning in
 // reverse swings the nose around the rear wheels.
-export interface Place2 {
+interface Place2 {
   blocked: boolean;
   x: number;
   z: number;
@@ -380,7 +378,7 @@ export interface Place2 {
   roll?: any;
 }
 
-export interface Place {
+interface Place {
   on: ReturnType<typeof touch>;
   roll: number;
   x: number;
@@ -390,7 +388,7 @@ export interface Place {
   blocked?: any;
 }
 
-export interface PoseState {
+interface PoseState {
   x: number;
   z: number;
   angle: number;
@@ -642,9 +640,6 @@ export function drive(
       ? pull
       : 0;
 
-  // Each axle carries half of the mass. Weight moves to the rear when the
-  // car pulls away and to the front when it brakes.
-  const turn = Math.tan(car.steer) / L;
   let yaw = car.yaw + car.spin;
   car.spin = 0;
   let u = start,

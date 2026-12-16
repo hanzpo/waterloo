@@ -1,5 +1,5 @@
 import type { Object3D } from "three";
-import type { Car, CityTile, Detail, Edge } from "./types.ts";
+import type { CityTile, Detail, Edge } from "./types.ts";
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, ShapeUtils, Vector2 } from "three";
 import { texture } from "./build.ts";
 import { marketBatch } from "./farmers-market-finish.ts";

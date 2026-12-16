@@ -1,5 +1,4 @@
-import type { Texture } from "three";
-import type { Group } from "three";
+import type { Texture, Group } from "three";
 import type { Edge } from "./types.ts";
 import { unionContacts } from "./allen-wire.ts";
 import { hospital, hospitalHeight } from "./hospital-platform.ts";

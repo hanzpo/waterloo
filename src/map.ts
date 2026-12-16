@@ -1,9 +1,7 @@
-import type { Edge } from "./types.ts";
-import type { Vector3 } from "three";
-import type { Car } from "./types.ts";
-import type { Campus } from "./types.ts";
+
+import type { Vector3, Group } from "three";
+import type { Car, Campus } from "./types.ts";
 import type { Player } from "./motion.ts";
-import type { Group } from "three";
 import { scooterGrid } from "./vehicle-grid.ts";
 import "./atlas.css";
 import { censor } from "./moderation.ts";

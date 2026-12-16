@@ -176,12 +176,12 @@ export function davisLocation(x: number, z: number, y = 0) {
 }
 // The plan marks 2840A/B along the Ring Road glazing and 2841A/B
 // towards Chemistry. At 02 the next flight starts beyond the landing.
-export const gallery = [
+const gallery = [
   { x: 196.974, edge: 199.085, col: 201.135 },
   { x: 235.446, edge: 233.375, col: 231.29 },
 ];
-export const landings = [-138.043, -113.143];
-export const openFlights = gallery.flatMap(({ x }) =>
+const landings = [-138.043, -113.143];
+const openFlights = gallery.flatMap(({ x }) =>
   landings.flatMap((z) => [
     flight([x, decks[0], z - 7.358], [x, decks[1], z - 0.71], 1.218, 24),
     flight([x, decks[1], z + 0.71], [x, decks[2], z + 7.358], 1.218, 24),

@@ -1,4 +1,3 @@
-import type { Car } from "./types.ts";
 import type { Player, Walls } from "./motion.ts";
 import { gestureTiming } from "./gesture-timing.ts";
 

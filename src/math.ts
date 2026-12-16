@@ -1,8 +1,7 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import type { Walls } from "./motion.ts";
+import type { Walls, Player } from "./motion.ts";
 import type { World } from "./world.ts";
 import type { Group } from "three";
-import type { Player } from "./motion.ts";
 import { installSixth } from "./mc-sixth.ts";
 import { installFifth } from "./mc-fifth.ts";
 import { installFourth } from "./mc-four.ts";

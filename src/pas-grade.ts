@@ -1,7 +1,7 @@
 import type { Matrix4 } from "three";
-import { ground as g, bridge as b, firstPlate, rect, atB } from "./pas-plan.ts";
+import { ground as g, bridge as b, firstPlate, atB } from "./pas-plan.ts";
 import { surveySurface } from "./survey-surface.ts";
-import { onPlan } from "./plan.ts";
+import { onPlan, rect } from "./plan.ts";
 
 export const pasCut = [
   [-81, 364.65],

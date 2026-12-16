@@ -1,5 +1,5 @@
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
-import type { Edge } from "./types.ts";
+
 import { king } from "./king-student-grade.ts";
 
 const silver = 0xcac8c2, graphite = 0x4b4b4e, black = 0x29292b;

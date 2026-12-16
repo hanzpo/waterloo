@@ -1,4 +1,4 @@
-import type { Car, CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { harper } from "./harper-site.ts";
 import { harperSkate } from "./harper-skate.ts";

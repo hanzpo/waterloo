@@ -5,7 +5,7 @@ import { eloraFloor } from "./phillip-grade.ts";
 // Stations run south along the bronze fascia. v=0 is the recessed line of
 // storefront glass, positive v projects out towards Phillip.
 export const elora = axes(623.5841, 0.01058, 0.028 - Math.PI / 2);
-export const eloraUnits: [string, number, number][] = [
+const eloraUnits: [string, number, number][] = [
   ["HOO", 29.02, 39.323],
   ["HEY", 39.323, 47.15],
   ["HYG", 47.15, 53.48],
@@ -53,7 +53,7 @@ export function eloraAt(x: number, z: number) {
 
 // Booths, service bars and tables, in the same order as the shop fitting
 // collections in Elora.blend. Individual chairs sit inside the dining bays.
-export const cafeFurniture = [
+const cafeFurniture = [
   [31.407,-8.341,.684,.281], // 250E return to pass
   [40.146,-6.907,1.435,.782], [39.699,-5.86,.429,1.223], // 250D gate, case
   [39.857,-3.514,.61,3.29], [46.873,-4.104,.303,3.723], // bench and teas

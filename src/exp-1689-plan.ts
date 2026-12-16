@@ -7,7 +7,7 @@ export const centre1689 = -338.024,
   wing1689 = 4.752;
 export const row1689 = (i: number) => -52.789 + 1.218 * i + (i >= 5 ? 0.61 : 0);
 export const edge1689 = (i: number) => (i < 10 ? 8.516 : 10.232);
-export const splay1689 = 0.208;
+const splay1689 = 0.208;
 export const splayX = (x: number, d: number) =>
   x - splay1689 * Math.max(0, d - wing1689);
 const station = (x: number, z: number) =>

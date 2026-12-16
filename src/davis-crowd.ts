@@ -1,5 +1,5 @@
 import type { SceneMesh } from "./types.ts";
-import type { World } from "./world.ts";
+
 import type { Player } from "./motion.ts";
 import * as T from "three";
 import { actorId, dyes, fabrics, naturalHair } from "./appearance.ts";

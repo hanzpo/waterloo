@@ -1,6 +1,5 @@
 import type { Material } from "three";
-import type { SceneMesh } from "./types.ts";
-import type { Campus } from "./types.ts";
+import type { SceneMesh, Campus } from "./types.ts";
 import type { Build } from "./build.ts";
 import {
   Matrix4,

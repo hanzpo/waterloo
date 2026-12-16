@@ -1,7 +1,5 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import type { Point } from "./types.ts";
-import type { Edge, SceneMesh } from "./types.ts";
-import type { Campus } from "./types.ts";
+import type { Point, SceneMesh, Campus } from "./types.ts";
 import type { World } from "./world.ts";
 import { level } from "./graphics.ts";
 import { conestogaCounters } from "./conestoga-actions.ts";
@@ -146,8 +144,7 @@ import { engineeringHeight } from "./engineering.ts";
 import { pondLevel } from "./station-pond.ts";
 import { eastCut, eastGrade, stationPond, transects as eastern } from "./east-grade.ts";
 import { joinUniversity, universityOutside } from "./university-grade.ts";
-import { serviceGrade } from "./service-grade.ts";
-import { laneCut } from "./service-grade.ts";
+import { serviceGrade, laneCut } from "./service-grade.ts";
 import { distanceBatches } from "./detail.ts";
 import { fixedBounds } from "./static-bounds.ts";
 import { hillCut, westGrade } from "./porter-grade.ts";
@@ -605,7 +602,7 @@ function fillet(a: { from: any; to: any; dir: number[]; len: number; exact: bool
   }
   return { start, end, points, dirs };
 }
-export function streetPlan(paths: (string | (number[] | undefined)[])[][]) {
+function streetPlan(paths: (string | (number[] | undefined)[])[][]) {
   const ribbons: any[] = [];
   for (const [t, p] of paths) road(ribbons, p as any, t as string);
   return ribbons;

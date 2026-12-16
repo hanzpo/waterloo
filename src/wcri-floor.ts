@@ -1,4 +1,3 @@
-import type { Edge } from "./types.ts";
 import { podiumLevel } from "./wcri-podium.ts";
 import { axes } from "./plan.ts";
 import { flight } from "./levels.ts";
@@ -9,7 +8,7 @@ import { wcriGrade } from "./wcri-grade.ts";
 // Only the two street-facing single doors below the office gable
 // operate. The gallery over the reception stays on its own level.
 export const officeFront = axes(724.034, -93.561, -Math.PI / 2);
-export const officeFloor = 8.764;
+const officeFloor = 8.764;
 export const wcriDoors = [-1, 1].map((hinge) => ({
   ...officeFront.door(
     "wcri-office",

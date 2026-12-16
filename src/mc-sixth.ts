@@ -1,12 +1,13 @@
 // MC 06. Orientation follows the May 2023 plan with 6809 at the
 // upper left. The C&O rooms wrap round the lantern above 5501.
 // The four corridors beside the roof court have different returns.
+import { rect as rectangle } from "./plan.ts";
 import type { World } from "./world.ts";
 import { PI } from "./build.ts";
 import { sixth } from "./mc-grid.ts";
 import { sixthHeads, sixthClasses } from "./mc-seminars.ts";
 import { seminarArt } from "./mc-seminar-art.ts";
-import { highHall, left, right, rectangle } from "./mc-high-halls.ts";
+import { highHall, left, right } from "./mc-high-halls.ts";
 
 const slab = [
   [-39.843, -23.556],

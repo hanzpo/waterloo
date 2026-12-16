@@ -1,7 +1,6 @@
-import type { Painter } from "./types.ts";
+import type { Painter, Point } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
-import type { Point } from "./types.ts";
 import { PI, textures as t, canvas } from "./build.ts";
 import { axes } from "./plan.ts";
 import { checkout } from "./student-displays.ts";

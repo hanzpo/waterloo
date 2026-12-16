@@ -1,4 +1,3 @@
-import type { Point } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
 import { needlesCut, yardFace } from "./needles-grade.ts";
@@ -48,7 +47,7 @@ function abutment(b: Build, a: number[], c: number[], y: number, h: number) {
   b.walls.between(-3.56, Math.max(y, h) - 0.18).add(a, c, 0.038);
 }
 function outside(b: Build) {
-  for (const { q, y, t: top, l, r } of nhRamps) {
+  for (const { q, y, t: top, l } of nhRamps) {
     b.face(
       q.map(([x, z]) => [x, x === l ? y : top, z]),
       t.path,

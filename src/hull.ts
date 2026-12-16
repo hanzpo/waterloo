@@ -1,14 +1,13 @@
-import type { Player } from "./motion.ts";
-import type { Edge } from "./types.ts";
-import type { Walls } from "./motion.ts";
+import { clamp } from "./scalar.ts";
+import type { Player, Walls } from "./motion.ts";
+
 import type { Car } from "./types.ts";
 import { carPoint, clearRoad, halfWidth, knock } from "./driving.ts";
-import { clamp } from "./motion.ts";
 
 // The solid shell of a bus or a train section. Everything else in the world
 // meets the rounded wall edges. The player meets the true box, which stays
 // solid when the vehicle crosses a whole body width in one slow frame.
-export interface Shell {
+interface Shell {
   edges: {
     x: number;
     z: number;

@@ -1,5 +1,5 @@
 import type { Building } from "./types.ts";
-import type { Edge } from "./types.ts";
+
 const walkable = new Set([
   "footway",
   "pedestrian",
@@ -39,7 +39,7 @@ function footprints(buildings: number[][] | Building[]) {
     });
 }
 
-export function covered(
+function covered(
   shapes:
     | { p: number[][]; x0: number; z0: number; x1: number; z1: number }[]
     | {

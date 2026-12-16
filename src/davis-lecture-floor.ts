@@ -14,7 +14,7 @@ export const ft = (h: (typeof theatres)[number], u: number, v: number): [number,
 export const wing = (u: number) => 12.192 - 0.21 * u;
 export const apron = 10.695;
 export const upperSide = 1.807;
-export const doorLines = [4.831, 6.777];
+const doorLines = [4.831, 6.777];
 export const lectureDoors = theatres.flatMap((h) =>
   [-1, 1].flatMap((side) =>
     doorLines.map((v, index) => ({
@@ -44,8 +44,8 @@ export const lectureCuts = theatres.map((h) =>
 // Counted at 9:22 of the faculty tour. The film establishes the total,
 // 250. The exact allocation among the more distant rows is estimated.
 export const seats = [11, 11, 10, 10, 10, 10, 10, 10, 10, 9, 9, 8, 7];
-export const firstStep = 1.85;
-export const pitch = 0.918;
+const firstStep = 1.85;
+const pitch = 0.918;
 export const rise = 0.166;
 export const stage = floor01 - seats.length * rise;
 export const halfAisle = 0.924;

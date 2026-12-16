@@ -1,6 +1,5 @@
 import type { FrontageMesh } from "./king-student-mesh.ts";
-import type { GroundSheet } from "./types.ts";
-import type { CityTile } from "./types.ts";
+import type { GroundSheet, CityTile } from "./types.ts";
 import { tileSize } from "./city-plan.ts";
 
 // Use the first vertex in the source tile, independent of row order.

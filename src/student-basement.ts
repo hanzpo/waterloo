@@ -1,10 +1,10 @@
+import { rectangle } from "./plan.ts";
 import type { Build } from "./build.ts";
 import type { World } from "./world.ts";
 import * as T from "three";
 import { PI, textures as t } from "./build.ts";
 import { westApproach } from "./student-floor.ts";
 import { partition, taskLight, frame, chalk, white } from "./student-room.ts";
-import { rectangle } from "./student-market.ts";
 import { service } from "./student-stalls.ts";
 import {
   spot,

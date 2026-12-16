@@ -17,7 +17,6 @@ import {
   bottom,
   tierEdge,
   degree,
-  carpet,
   lounge,
   lobbyLights,
   lobbyAngle,

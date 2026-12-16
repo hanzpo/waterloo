@@ -1,6 +1,6 @@
-import type { Point } from "./types.ts";
-import type { healthDoor } from "./health-levels.ts";
-import type { Flight } from "./levels.ts";
+
+
+
 import { Build, textures as t, PI } from "./build.ts";
 import { Vector3 } from "three";
 import { partitionRun, office } from "./office-doors.ts";

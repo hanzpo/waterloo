@@ -1,5 +1,3 @@
-import type { Build } from "./build.ts";
-import type { World } from "./world.ts";
 import type { MeshStandardMaterial } from "three";
 import { textures as t, PI } from "./build.ts";
 import { eastGrade } from "./east-grade.ts";

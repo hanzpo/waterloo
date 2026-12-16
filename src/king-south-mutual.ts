@@ -130,7 +130,7 @@ function portico(mesh: FrontageMesh, fine: FrontageMesh, kit: ReturnType<typeof 
 }
 
 function original(mesh: FrontageMesh, fine: FrontageMesh, kit: ReturnType<typeof site>) {
-  const { p, rect, block, sides } = kit;
+  const { rect, block, sides } = kit;
   const plan = rect(-56.23, -17.24, -0.52, 17.24);
   sides(plan, -0.1, 1.91, "base", 0xe2dccd, true, 3.1);
   const facade = sides(plan, 1.91, 10.78, "buff", 0xf9dda9, false, 4.1);

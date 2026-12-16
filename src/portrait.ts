@@ -1,4 +1,3 @@
-import type { Edge } from "./types.ts";
 import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 import {

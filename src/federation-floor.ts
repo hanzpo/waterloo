@@ -24,7 +24,7 @@ export const fedArc = Array.from({ length: 49 }, (_, i) => {
   const a = ((-74.46 + (174.008 * i) / 48) * PI) / 180;
   return [23.067 + Math.cos(a) * 8.166, 23.047 + Math.sin(a) * 8.166];
 });
-export const fedFootprint = [
+const fedFootprint = [
   [-0.166, 0.018],
   [21.076, 0.018],
   [21.072, -5.063],

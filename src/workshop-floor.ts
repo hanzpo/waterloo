@@ -11,7 +11,7 @@ const [lower, upper] = towerY;
 const middle = decks[1];
 // Register the roof of the split stair and both flights with the
 // adjacent Davis parapet. The east doors meet separate E3 corridors.
-export const landing = {
+const landing = {
   west: 249.344,
   east: 257.709,
   edge: 251.174,
@@ -22,12 +22,12 @@ export const landing = {
   lower: 255.529,
 };
 const { west, east, edge, north, divider, south } = landing;
-export const stairs3 = [
+const stairs3 = [
   flight([edge, middle, 12.613], [landing.upper, upper, 12.613], 1.766, 11),
   flight([edge, middle, 14.601], [landing.lower, lower, 14.601], 1.887, 17),
 ];
-export const slope3 = [-5.921, 12.867];
-export const ramp3 = (z: number) =>
+const slope3 = [-5.921, 12.867];
+const ramp3 = (z: number) =>
   taxiLevel +
   (lower - taxiLevel) *
     Math.min(1, Math.max(0, (z - slope3[0]) / (slope3[1] - slope3[0])));
@@ -107,7 +107,7 @@ export const upperRun = [
   [east, 17.511],
   [east, 15.571],
 ];
-export const lowerRun = [
+const lowerRun = [
   [east, 13.907],
   [east, 13.088],
   [259.014, 13.088],

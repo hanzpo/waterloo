@@ -1,4 +1,4 @@
-import type { Car, SceneMesh } from "./types.ts";
+import type { Car } from "./types.ts";
 import { asset } from "./asset.ts";
 import * as T from "three";
 import { volumes } from "./light-zones.ts";

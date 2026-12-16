@@ -7,7 +7,7 @@ import { flight, stairEdges } from "./levels.ts";
 // The Facilities doors at 2809 occupy three unequal bays. The
 // E7 connection has four, with a deep pier between each two pairs.
 const [, lobby] = levels;
-export const westGates = [581.43, 619.76, 667.13],
+const westGates = [581.43, 619.76, 667.13],
   insideGates = [581.281, 619.865, 667.403],
   jointGates = [568.85, 600.88, 632.91, 664.96];
 const porch: [string, number, number[], number][] = [
@@ -46,7 +46,7 @@ const point = (u: number, y: number): [number, number, number] => {
   const [x, z] = station(u, 622);
   return [x, y, z];
 };
-export const blackStairs = levels
+const blackStairs = levels
   .slice(1, 5)
   .map((y, i) =>
     flight(

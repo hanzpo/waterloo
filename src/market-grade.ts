@@ -6,13 +6,13 @@ import {
 
 // East back of the patio and the heel of the service road leading to
 // Phillip. Heights are relative to the Davis ground floor, in metres.
-export const marketEast = 590.25;
+const marketEast = 590.25;
 // prettier-ignore
-export const mollyStations = [
+const mollyStations = [
   [1.09,4.87],[15,4.95],[22.5,4.96],[29,4.99],[35,5.17],
   [42,5.23],[50,5.38],[56,5.41],[60,5.28],[68.837,5.223],
 ];
-export function marketEdge(z: number) {
+function marketEdge(z: number) {
   if (z <= mollyStations[0][0]) return mollyStations[0][1];
   for (let i = 1; i < mollyStations.length; i++) {
     const [b, h] = mollyStations[i];
@@ -22,14 +22,6 @@ export function marketEdge(z: number) {
   }
   return mollyStations.at(-1)![1];
 }
-
-// x = 595 on the service side of the small corner building. The final
-// four elevations meet the existing survey on University Avenue.
-// prettier-ignore
-export const popeyesEdge = [
-  [110.31,5.575],[119.37,5.527],[130.11,6.043],
-  [147.624,6.183],[154.092,6.164],[160.38,5.798],
-];
 
 // The alley surface fills its own opening from 26.02 to 39.64. Stop the
 // ground triangles on the same points at both margins and match x = 560

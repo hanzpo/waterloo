@@ -1,4 +1,3 @@
-import type { Matrix4 } from "three";
 import { southOpenings, southLevel, southName } from "./hallman-south-floor.ts";
 import {
   hFrame,

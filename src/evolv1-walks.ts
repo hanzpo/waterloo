@@ -1,6 +1,5 @@
-import type { GroundSheet } from "./types.ts";
+import type { GroundSheet, Point } from "./types.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
-import type { Point } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const site = axes(251.3, -1091.42, -0.0075);

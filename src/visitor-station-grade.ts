@@ -1,4 +1,4 @@
-import type { Edge } from "./types.ts";
+
 import { axes } from "./plan.ts";
 
 export const stationFrame = axes(912.35, 1265.03, -0.757);

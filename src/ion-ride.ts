@@ -1,8 +1,7 @@
-import type { SceneMesh } from "./types.ts";
-import type { Walls } from "./motion.ts";
-import type { Car } from "./types.ts";
+import { ease } from "./scalar.ts";
+import type { SceneMesh, Car } from "./types.ts";
+import type { Walls, Player } from "./motion.ts";
 import type { PerspectiveCamera } from "three";
-import type { Player } from "./motion.ts";
 import { Vector3 } from "three";
 import { boardingCentre, location, point } from "./island.ts";
 import { hospital } from "./hospital-platform.ts";
@@ -24,7 +23,7 @@ import { delta } from "./motion.ts";
 import { cabin } from "./cabin.ts";
 import { pushOut, shell, shove } from "./hull.ts";
 
-export interface Park {
+interface Park {
   name: string;
   centre: number;
   point: (s: number, r?: number) => [number, number];
@@ -34,7 +33,7 @@ export interface Park {
   width?: any;
 }
 
-export interface Uw {
+interface Uw {
   name: string;
   centre: number;
   point: (s: number, r?: number) => [number, number];
@@ -67,7 +66,6 @@ const stops = {
 };
 const limit = (x: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(x, hi));
-const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const yawAt = (trip: any, z: number) => trip.model.cars[section(z)].rotation.y;
 const depthAt = (site: any, side: number, r: number) =>
   site === conestoga ? -side * r - site.edge : (site.edge ?? 2.3) + side * r;

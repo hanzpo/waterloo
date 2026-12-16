@@ -1,4 +1,3 @@
-import type { Point } from "../src/types.ts";
 import type { Edge } from "../src/types.ts";
 import { walkBothWays } from "./walk.ts";
 import { offlineWorld } from "../scripts/offline-world.ts";
@@ -159,11 +158,7 @@ check("west stairs", [
 ]);
 for (const s of physicsStairs) {
   if (s.style) continue;
-  let {
-    lower: a,
-    upper: b,
-    turn: [l, n, r, v],
-  } = s;
+  let { lower: a, upper: b } = s;
   let t = (u: number): [number, number] => [...a.at(u, 0)] as any,
     h = (u: number): [number, number] => [...b.at(u, 0)] as any;
   const p = [

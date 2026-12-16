@@ -1,5 +1,5 @@
 import { theatreChairs, first, second, third } from "./modern-theatre-floor.ts";
-export const modernSeats = theatreChairs.filter((k) => k.approach && k.usable);
+const modernSeats = theatreChairs.filter((k) => k.approach && k.usable);
 export const mlChairs: {
     x: number;
     z: number;

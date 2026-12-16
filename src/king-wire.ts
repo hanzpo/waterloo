@@ -1,5 +1,4 @@
-import type { Texture } from "three";
-import type { Group } from "three";
+import type { Texture, Group } from "three";
 import type { Edge } from "./types.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
@@ -122,7 +121,7 @@ function lights({ bar, box }: ReturnType<typeof fittings>, p: number[], yaw: num
   }
 }
 
-export interface Options { bar: (a: any, y: number, b: any, top: number, radius: number, tint: number, sides?: number, tip?: number) => void; mast: (p: any, top: number, radius: number, tint: number, base?: number) => void; box: (p: any, yaw: any, w: any, d: any, y: any, h: any, color: any) => void }
+interface Options { bar: (a: any, y: number, b: any, top: number, radius: number, tint: number, sides?: number, tip?: number) => void; mast: (p: any, top: number, radius: number, tint: number, base?: number) => void; box: (p: any, yaw: any, w: any, d: any, y: any, h: any, color: any) => void }
 
 function junction(mesh: FrontageMesh, { bar, mast, box }: Options, faces: { lamp: (crossing: any, column: any, a: any, b: any, y: any, top: any) => void; finish: () => void }, crossing: any, origin: number[], yaw: number, corners: number[][], north: string | number | number[] | number[][], south: string | number | number[] | number[][]) {
   function head(column: number, p: [number, number], angle: number, y: number) {

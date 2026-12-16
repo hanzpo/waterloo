@@ -1,13 +1,13 @@
-import type { Edge } from "./types.ts";
+import { clamp, ease } from "./scalar.ts";
+
 // What crashes have done to a car, as a short list of dents in its own frame:
 // where, which way the metal went in, and how deep. The list alone decides
 // how the car looks and drives, so players only need to share the list.
 // x is to the driver's side, y up and z ahead, in metres from the ground at
 // the middle of the car. A dent is [x, y, z, way, deep] in tenths of a metre,
 // tenths of a radian and centimetres.
-export const dentLimit = 8;
+const dentLimit = 8;
 const deepest = 60;
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 export function validDents(list: number) {
   return (
@@ -126,8 +126,6 @@ export function wear(list: number[]) {
   };
 }
 
-const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
-
 // A repeatable crease pattern that is the same at the same place, so parts
 // that meet at a seam stay together.
 const crease = (x: number, y: number, z: number) =>
@@ -197,7 +195,7 @@ export function crumple(
 }
 
 // Which panes a car has lost. A pane cracks first and then falls out.
-export const panes = ["front", "rear", "left", "right"];
+const panes = ["front", "rear", "left", "right"];
 export function glassState(list: number[]) {
   const state: Record<string, number> = {
     front: 0,
