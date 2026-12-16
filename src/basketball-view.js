@@ -231,6 +231,12 @@ function dancer(lib, rig) {
         center(reserve, base, phase, state.heading ?? angle);
         blendPose(pose, reserve, smoothstep(clipData.receive - t, 0.2, 0.49));
       }
+      if (clipData.rebound && !held && t > clipData.landing) {
+        const release = smoothstep(t - clipData.landing, 0, 0.31);
+        lib.sample(reserve, standing, t);
+        for (let i = firstArm; i <= lastArm; i++)
+          pose.joints[i].slerp(reserve.joints[i], release);
+      }
       if (elapsed < blend) {
         const weight = 1 - smoothstep(elapsed, 0, blend);
         if (held) {

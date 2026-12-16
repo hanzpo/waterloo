@@ -1,6 +1,6 @@
 import { Quaternion, MathUtils } from "three";
 import { point, rotation, unit } from "./rig.mjs";
-import { orient, sides } from "./plant.mjs";
+import { orient, reach, sides } from "./plant.mjs";
 
 // The student has a wider torso than the source skeleton. Swing a free arm
 // out of the shirt. For a grip, swivel around the shoulder-to-wrist axis so
@@ -58,6 +58,28 @@ function clearance(body, side, locked) {
     q.premultiply(turn);
   }
   return { q, locked, axis };
+}
+
+// Fold the elbow to keep the knuckles on the ball when a retargeted
+// wrist would otherwise have to bend back against the forearm.
+function wristLimit(wrist, knuckle, locked, limit) {
+  const hand = point(wrist);
+  const arm = unit(hand, point(wrist.parent));
+  const contact = point(knuckle);
+  const fingers = unit(contact, hand);
+  const bend = fingers.angleTo(arm);
+  if (bend <= limit) return;
+  const turn = new Quaternion().slerp(
+    new Quaternion().setFromUnitVectors(fingers, arm),
+    (bend - limit) / bend,
+  );
+  const target = rotation(wrist).premultiply(turn);
+  if (locked) {
+    const pole = unit(point(wrist.parent), point(wrist.parent.parent));
+    hand.sub(contact).applyQuaternion(turn).add(contact);
+    reach(wrist, hand, pole, locked);
+  }
+  orient(wrist, target);
 }
 
 export function clearArms(body, { poses, meta, contacts = [], hold }, idle) {
@@ -136,6 +158,11 @@ export function clearArms(body, { poses, meta, contacts = [], hold }, idle) {
         const align = new Quaternion().setFromUnitVectors(fingers, arm);
         orient(wrist, align.multiply(rotation(wrist)), 0.88 * free);
       }
+      const follow =
+        meta.release &&
+        time >= meta.release &&
+        (meta.shootingHand ?? "R") === side;
+      wristLimit(wrist, knuckle, locked, follow ? 1.36 : 1.12);
       poses[i] = { ...body.read(), ball: p.ball };
     });
   }

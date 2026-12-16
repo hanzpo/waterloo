@@ -30,27 +30,43 @@ function handRig(body, side) {
   return { bone, rest, side, length };
 }
 
-function grip(hand, frame, center, normal, toward, weight, align = 0) {
+function grip(
+  hand,
+  frame,
+  center,
+  normal,
+  toward,
+  weight,
+  align = 0,
+  cradle = 0,
+) {
   if (weight <= 0) return;
   const { bone, rest, side } = hand;
   const q = rotation(bone);
+  const pole = frame.out
+    .clone()
+    .multiplyScalar(
+      (side === "R" ? MathUtils.lerp(0.55, 0.14, align) : 0.55) * sign(side),
+    )
+    .addScaledVector(frame.face, MathUtils.lerp(-0.43, 0.75, align))
+    .addScaledVector(up, -0.82);
+  const load = cradle && settle(hand, center, normal, toward, cradle);
+  if (load) {
+    pole.lerp(load.pole, load.weight);
+    align = MathUtils.lerp(align, 1, load.weight);
+  }
   const tangent = plane(toward, normal);
   const wrist = center
     .clone()
     .addScaledVector(normal, -radius - 0.016)
     .addScaledVector(tangent, -0.085);
-  const pole = frame.out
-    .clone()
-    .multiplyScalar((align && side === "R" ? 0.14 : 0.55) * sign(side))
-    .addScaledVector(frame.face, align ? 0.75 : -0.43)
-    .addScaledVector(up, -0.82);
   reach(bone, wrist, pole, weight, align * weight);
   orient(bone, q.slerp(basis(tangent, normal).multiply(rest), weight));
 }
 
 // A settled grip is tangent to the ball along the forearm. Solve the
 // elbow against that combined forearm and palm reach first.
-function cradle(hand, center, normal, toward, weight) {
+function settle(hand, center, normal, toward, weight) {
   const wrist = hand.bone;
   const shoulder = point(wrist.parent.parent);
   const elbow = point(wrist.parent);
@@ -66,18 +82,23 @@ function cradle(hand, center, normal, toward, weight) {
   const along =
     (upper * upper + distance * distance - reach * reach) / (2 * distance);
   const pole = plane(elbow.sub(shoulder), axis);
-  const ray = axis
-    .multiplyScalar(distance - along)
+  const elbowOffset = axis
+    .multiplyScalar(along)
     .addScaledVector(
       pole,
-      -Math.sqrt(Math.max(0, upper * upper - along * along)),
-    )
-    .normalize();
+      Math.sqrt(Math.max(0, upper * upper - along * along)),
+    );
+  const ray = center.clone().sub(shoulder).sub(elbowOffset).normalize();
   const n = plane(normal.clone(), ray)
     .multiplyScalar(lower / reach)
     .addScaledVector(ray, (radius + 0.016) / reach);
-  normal.lerp(n, weight).normalize();
-  toward.lerp(plane(ray, n), weight).normalize();
+  const turn = basis(plane(toward, normal), normal).slerp(
+    basis(plane(ray, n), n),
+    weight,
+  );
+  normal.set(0, 1, 0).applyQuaternion(turn);
+  toward.set(1, 0, 0).applyQuaternion(turn);
+  return { pole: elbowOffset.normalize(), weight };
 }
 
 function frameOf(body, pose) {
@@ -196,7 +217,7 @@ function secure(meta, frame, time, hands, gather) {
       // The fingers roll from under the ball to over the top on release.
       const roll =
         0.94 + 3.04 * smoothstep(time, release - 0.05, release + 0.116);
-      const touch = smoothstep(center.y, chest.y - 0.24, head.y + 0.015);
+      const touch = smoothstep(center.y, chest.y - 0.3, head.y + 0.12);
       const palm = up
         .clone()
         .multiplyScalar(Math.cos(roll))
@@ -236,15 +257,13 @@ function secure(meta, frame, time, hands, gather) {
       if (d > arm) center.lerp(limit, (weight * (d - arm)) / d);
     }
   for (const { hand, normal, reach, weight, setShot } of grasps) {
-    if (meta.held || meta.receive)
-      cradle(
-        hand,
-        center,
-        normal,
-        reach,
-        meta.held ? 1 : smoothstep(time, receive - 0.03, receive + 0.24),
-      );
-    grip(hand, frame, center, normal, reach, weight, jump ? 1 : 0);
+    const rise = smoothstep(center.y, chest.y - 0.08, head.y + 0.11);
+    const open = setShot
+      ? rise
+      : shot && hand.side === shootingHand
+        ? smoothstep(time, release - 0.35, release - 0.1)
+        : 0;
+    grip(hand, frame, center, normal, reach, weight, jump ? rise : 0, 1 - open);
     if (!jump || time <= release - 0.125) continue;
     const t = time - release;
     if (!setShot && t > 0) {
@@ -275,7 +294,8 @@ function secure(meta, frame, time, hands, gather) {
     } else if (t > 0) {
       // Measure the follow-through from the forearm as the elbow extends.
       const forward = plane(face.clone(), arm);
-      const flex = 1.45 * smoothstep(t, -0.022, 0.145);
+      const relax = smoothstep(time, meta.landing + 0.055, meta.landing + 0.33);
+      const flex = 1.34 * smoothstep(t, -0.022, 0.145) * (1 - relax);
       const fingers = arm
         .clone()
         .multiplyScalar(Math.cos(flex))
@@ -283,13 +303,7 @@ function secure(meta, frame, time, hands, gather) {
       const palm = forward
         .multiplyScalar(Math.cos(flex))
         .addScaledVector(arm, -Math.sin(flex));
-      const follow =
-        1 -
-        smoothstep(
-          t,
-          meta.landing - release + 0.11,
-          meta.landing - release + 0.52,
-        );
+      const follow = 1 - relax;
       const target = basis(reach, normal).slerp(
         basis(fingers, palm),
         smoothstep(t, 0, 0.085),
@@ -555,7 +569,30 @@ function dribble({ meta, contacts, hold }, frames) {
         .clone()
         .addScaledVector(frame.out, -0.22 * sign(m.side));
       if (id === "wrap") toward.z = -0.42;
-      grip(hand, frame, center, normal, toward, near);
+      const arm = center
+        .clone()
+        .addScaledVector(up, radius + 0.016)
+        .sub(point(hand.bone.parent));
+      const flat = arm.clone().setY(0);
+      const turn = smoothstep(flat.length(), 0.03, 0.19);
+      toward
+        .normalize()
+        .lerp(flat.normalize(), 0.72 * turn)
+        .normalize();
+      const angle = arm.angleTo(toward);
+      normal
+        .addScaledVector(toward, -Math.tan(clamp(angle - 0.83, 0, 0.72)))
+        .normalize();
+      grip(
+        hand,
+        frame,
+        center,
+        normal,
+        toward,
+        near,
+        0,
+        0.42 * smoothstep(angle, 0.85, 1.9),
+      );
     }
     return center;
   };
@@ -622,16 +659,18 @@ export function solveBall(body, take) {
   // Dampen angular spikes using the surrounding solved poses.
   body.parts.forEach((bone, j) => {
     if (!/^(upperarm|forearm|hand)/.test(bone.name)) return;
-    for (let k = 0; k < 3; k++) {
+    const wrist = bone.name.startsWith("hand");
+    for (let k = 0; k < (wrist ? 10 : 3); k++) {
       const q = poses.map((p) => p.joints[j].clone());
       for (let i = 1; i < q.length - 1; i++) {
         const middle = q[i - 1].clone().slerp(q[i + 1], 0.5);
         const jerk = q[i].angleTo(middle);
-        if (jerk > 0.047)
-          poses[i].joints[j].slerp(
-            middle,
-            0.68 * smoothstep(jerk, 0.047, 0.32),
-          );
+        const speed = wrist ? 0.5 * meta.fps * q[i - 1].angleTo(q[i + 1]) : 0;
+        const strength = Math.max(
+          smoothstep(jerk, 0.047, 0.32),
+          smoothstep(speed, 8, 18),
+        );
+        if (strength) poses[i].joints[j].slerp(middle, 0.68 * strength);
       }
     }
   });
