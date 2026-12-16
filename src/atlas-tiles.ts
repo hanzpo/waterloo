@@ -16,7 +16,6 @@ export function atlasTiles(city: City, refresh: () => void) {
   let waiting = 0;
   return (g: CanvasRenderingContext2D, view: MapView) => {
     if (overview.naturalWidth) g.drawImage(overview, l, n, r - l, s - n);
-    if (!city) return;
     const first = view.at(0, 0);
     const last = view.at(view.width, view.height);
     const x0 = tile(first.x),

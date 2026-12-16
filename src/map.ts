@@ -1,150 +1,100 @@
-import type { NorthLine } from "./ion-north-route.ts";
+import type { BusRoute } from "./bus-guide.ts";
 import type { city } from "./city.ts";
 import type { Atlas, MapPlace } from "./large-map.ts";
-import type { BusRoute } from "./bus-guide.ts";
+import type { Player } from "./motion.ts";
 import type { Friend } from "./multiplayer.ts";
 import type { Action, Campus, Destination } from "./types.ts";
-import type { Player } from "./motion.ts";
-import { scooterGrid } from "./vehicle-grid.ts";
+import type { parkChart } from "./waterloo-park.ts";
 import "./atlas.css";
-import { censor } from "./moderation.ts";
-import { parkChart } from "./waterloo-park.ts";
-import { parkStops, streetStops } from "./map-view.ts";
+import { atlasLabels } from "./atlas-labels.ts";
 import { drawBusRoute } from "./bus-map.ts";
-import { openAtlas, atlasLabels } from "./large-map.ts";
-import { lotB } from "./lot-b.ts";
-import { point, length as islandLength } from "./island.ts";
-import { hospital } from "./hospital-platform.ts";
-import { allen } from "./ion-allen-route.ts";
-import { square, willis } from "./ion-uptown.ts";
-import { research, northfield, conestoga } from "./ion-north-route.ts";
-import { parkPoint, parkLength } from "./ion-park.ts";
-import { mobileGraphics } from "./render-budget.ts";
-import { outlets } from "./directory.ts";
-import { byId, places, iconTowers, distance, counterAction } from "./places.ts";
-import { width } from "./grounds.ts";
 import { tileSize } from "./city-plan.ts";
-export type City = ReturnType<typeof city>;
+import { outlets } from "./directory.ts";
+import { openAtlas } from "./large-map.ts";
+import { mapChart, playerArrow } from "./map-chart.ts";
+import { parkStops, streetStops } from "./map-view.ts";
+import { byId, counterAction, distance, iconTowers, places } from "./places.ts";
+import { campus } from "./session.ts";
+import { scooterGrid } from "./vehicle-grid.ts";
 
-export function maps(
-  data: Campus,
-  player: Player,
-  go: (place: Destination) => void,
-  close: () => void,
-  notify: (msg: string, time?: number) => void,
-  peers: { values(): Iterable<Friend> },
-  actions: Action[],
-  preview: ((p: MapPlace) => void) | undefined,
-  tracks: Parameters<typeof parkChart>[1],
-  city: City,
-  busRoutes: () => BusRoute[] | undefined,
-) {
-  const directory: MapPlace[] = [
-    ...places,
-    ...iconTowers,
-    ...parkStops,
-    ...streetStops,
-    ...[...places, byId.SLCB].flatMap((host) =>
-      (outlets[host.id as keyof typeof outlets] || []).map((store, counter) => {
-        const zone = host.walkIn && counterAction(actions, host, counter);
-        return {
-          ...host,
-          ...(zone && { x: zone.x, y: zone.y, z: zone.z }),
-          name: store!.name,
-          host,
-          counter,
-        };
-      }),
-    ),
-  ];
-  const cache = document.createElement("canvas");
-  const side = mobileGraphics ? 1152 : 2400;
-  cache.width = cache.height = side;
-  const g = cache.getContext("2d")!;
-  g.translate(side / 2, side / 2);
-  g.scale(side / 1800, side / 1800);
-  function line(p: number[][], c: string, w = 0) {
-    g.beginPath();
-    p.forEach(([x, z]) => g.lineTo(x, z));
-    if (w) {
-      g.lineWidth = w;
-      g.strokeStyle = c;
-      g.stroke();
-    } else {
-      g.fillStyle = c;
-      g.fill();
-    }
-  }
-  data.water.forEach((p) => line(p, "#366778"));
-  data.paths.forEach(([t, p]) =>
-    line(p, width(t) > 4 ? "#65716d" : "#3f4d49", width(t) * 0.81),
+export type City = ReturnType<typeof city>;
+const radarScale = 1.44,
+  gold = "#ffd137";
+
+// Everything that the map can find: places, towers, stops and shops.
+function listPlaces(actions: Action[]): MapPlace[] {
+  const shops = [...places, byId.SLCB].flatMap((host) =>
+    (outlets[host.id as keyof typeof outlets] ?? []).map((store, counter) => {
+      const zone = host.walkIn && counterAction(actions, host, counter);
+      return {
+        ...host,
+        ...(zone && { x: zone.x, y: zone.y, z: zone.z }),
+        name: store!.name,
+        host,
+        counter,
+      };
+    }),
   );
-  line(lotB, "#53605d");
-  // Share the running lines with the bogies. The street tracks extend
-  // beyond the campus and park canvases, so cache them in map coordinates.
-  const streetRails = new Path2D();
-  const northRails = new Path2D();
-  const platforms = new Path2D();
-  for (const site of [willis, square]) {
-    platforms.moveTo(...site.point(0));
-    platforms.lineTo(...site.point(site.length));
-  }
-  if (tracks[0]?.conestoga != null) {
-    for (const site of [research, northfield, allen, hospital]) {
-      platforms.moveTo(...site.point(0));
-      platforms.lineTo(...site.point(site.length));
-    }
-    for (const side of [-1, 1]) {
-      const r = side * (conestoga.edge + conestoga.width / 2);
-      platforms.moveTo(...conestoga.point(0, r));
-      platforms.lineTo(...conestoga.point(conestoga.length, r));
-    }
-    for (const rail of [tracks[0], (tracks[1] as NorthLine).west]) {
-      const end = rail.sample(rail.start!);
-      northRails.moveTo(end.x, end.z);
-      for (let s = rail.start! + 5; s < 0; s += 5) {
-        const { x, z } = rail.sample(s);
-        northRails.lineTo(x, z);
-      }
-      const start = rail.sample(0);
-      northRails.lineTo(start.x, start.z);
-    }
-  }
-  for (const rail of tracks) {
-    const path: number[][] = [];
-    for (let s = 0; s < rail.junction!; s += 5) {
-      const { x, z } = rail.sample(s);
-      path.push([x, z]);
-    }
-    line(path, "#75c6df", 2);
-    const start = rail.sample(rail.junction!);
-    streetRails.moveTo(start.x, start.z);
-    for (let s = rail.junction! + 3; s < rail.length; s += 3) {
-      const { x, z } = rail.sample(s);
-      streetRails.lineTo(x, z);
-    }
-    const end = rail.sample(rail.length);
-    streetRails.lineTo(end.x, end.z);
-  }
-  line([point(0), point(islandLength)], "#f8d671", 4.45);
-  line([parkPoint(0), parkPoint(parkLength)], "#f8d671", 4.45);
-  data.buildings.forEach(([id, , , , p]) =>
-    line(p, id ? "#808884" : "#515d5c"),
-  );
-  const drawPark = parkChart(mobileGraphics, tracks);
+  return [...places, ...iconTowers, ...parkStops, ...streetStops, ...shops];
+}
+
+const tag = (p: MapPlace, long: string) => (p.id.length > 7 ? long : p.id);
+const arrows = "↑↗→↘↓↙←↖";
+function directions(target: MapPlace, player: Player, yaw: number) {
+  const angle = Math.atan2(target.x - player.x, -(target.z - player.z)) + yaw,
+    rise = (target.y ?? player.y) - player.y;
+  return [
+    arrows[(Math.round((angle * 4) / Math.PI) + 8000) % 8],
+    tag(target, target.name),
+    Math.round(distance(target, player)) +
+      " m" +
+      (rise > 1.85 ? ", upstairs" : rise < -1.85 ? ", downstairs" : ""),
+  ].join("   ");
+}
+const reached = (target: MapPlace, player: Player) =>
+  distance(target, player) < 5 &&
+  Math.abs((target.y ?? player.y) - player.y) <= 1.85;
+
+export function maps({
+  data,
+  player,
+  go,
+  close,
+  notify,
+  peers,
+  actions,
+  preview,
+  tracks,
+  city,
+  busRoutes,
+}: {
+  data: Campus;
+  player: Player;
+  go: (place: Destination) => void;
+  close: () => void;
+  notify: (msg: string, time?: number) => void;
+  peers: { values(): Iterable<Friend> };
+  actions: Action[];
+  preview: ((p: MapPlace) => void) | undefined;
+  tracks: Parameters<typeof parkChart>[1];
+  city: City;
+  busRoutes: () => BusRoute[] | undefined;
+}) {
+  const directory = listPlaces(actions);
+  // A shop or the counter of a building shows only on the large map.
+  const marked = directory.filter((p) => !p.store && !p.host);
+  const drawChart = mapChart(data, tracks);
   const radar = document
     .querySelector<HTMLCanvasElement>("#radar")!
     .getContext("2d")!;
+  const arrow = document.querySelector<HTMLElement>("#target")!;
   let target: MapPlace | null = null,
     selected: MapPlace | undefined;
-  function draw(
+
+  // Puts the map point in the middle of the canvas.
+  function frame(
     g: CanvasRenderingContext2D,
-    x: number,
-    z: number,
-    scale: number,
-    angle: number,
-    mini: boolean,
-    atlas?: Atlas,
+    { x, z, scale, angle }: Record<"x" | "z" | "scale" | "angle", number>,
   ) {
     const { width: w, height: h } = g.canvas;
     g.clearRect(0, 0, w, h);
@@ -153,54 +103,47 @@ export function maps(
     g.rotate(angle);
     g.scale(scale, scale);
     g.translate(-x, -z);
-    if (atlas) atlas.drawTiles(g, atlas.view);
-    else
-      for (const tile of city?.tiles.values() ?? [])
-        if (tile.chart)
-          g.drawImage(
-            tile.chart,
-            ...(tile.origin as [number, number]),
-            tileSize,
-            tileSize,
-          );
-    g.drawImage(cache, -900, -900, 1800, 1800);
-    drawPark(g);
-    g.strokeStyle = "#75c6df";
-    g.lineWidth = 2;
-    g.stroke(streetRails);
-    if (atlas || z - (w + h) / (2 * scale) < 0) g.stroke(northRails);
-    g.strokeStyle = "#f8d671";
-    g.lineWidth = 4.1;
-    g.stroke(platforms);
-    if (atlas) {
-      if (atlas.route) drawBusRoute(g, atlas.route, scale / atlas.ratio);
-      atlasLabels(
-        g,
-        atlas,
-        atlas.route?.points ?? directory,
-        selected,
-        target,
-        player,
-        peers,
-        byId,
-        player,
-      );
-      g.restore();
-      return;
-    }
-    const radius = Math.hypot(w, h) / (2 * scale) + 25;
+  }
+
+  function drawAtlas(g: CanvasRenderingContext2D, atlas: Atlas) {
+    const { view, ratio, route } = atlas,
+      scale = view.scale * ratio;
+    frame(g, { x: view.x, z: view.z, scale, angle: 0 });
+    atlas.drawTiles(g, view);
+    drawChart(g, true);
+    if (route) drawBusRoute(g, route, view.scale);
+    atlasLabels(g, atlas, {
+      places: route?.points ?? directory,
+      selected,
+      target,
+      player,
+      peers,
+    });
+    g.restore();
+  }
+
+  function drawRadar(yaw: number) {
+    const g = radar,
+      { width: w, height: h } = g.canvas,
+      { x, z } = player;
+    const radius = Math.hypot(w, h) / (2 * radarScale) + 25;
+    frame(g, { x, z, scale: radarScale, angle: yaw });
+    for (const { chart, origin } of city.tiles.values())
+      if (chart && origin)
+        g.drawImage(chart, origin[0], origin[1], tileSize, tileSize);
+    drawChart(g, z - (w + h) / (2 * radarScale) < 0);
     function marker(
       p: { x: number; z: number },
       label: string,
-      color: string,
+      colour: string,
       size: number,
     ) {
       if (Math.abs(p.x - x) > radius || Math.abs(p.z - z) > radius) return;
       g.save();
       g.translate(p.x, p.z);
-      g.rotate(-angle);
-      g.scale(1 / scale, 1 / scale);
-      g.fillStyle = color;
+      g.rotate(-yaw);
+      g.scale(1 / radarScale, 1 / radarScale);
+      g.fillStyle = colour;
       g.font = "bold " + size + "px Arial";
       g.textAlign = "center";
       g.textBaseline = "middle";
@@ -210,76 +153,44 @@ export function maps(
       g.fillText(label, 0, 0);
       g.restore();
     }
-    for (const p of directory)
-      if ((!p.store && !p.host) || p === selected || p === target)
-        marker(
-          p,
-          p.id.length > 7 ? "◆" : p.id,
-          p === target ? "#ffd137" : "#fff",
-          mini ? 23 : 24,
-        );
+    const place = (p: MapPlace) =>
+      marker(p, tag(p, "◆"), p === target ? gold : "#fff", 23);
+    marked.forEach(place);
+    for (const p of new Set([selected, target]))
+      if (p && (p.store || p.host)) place(p);
     for (const s of scooterGrid.near({ x, z }, radius))
-      if (s !== player.board) marker(s, "●", "#a6ed45", mini ? 22 : 16);
-    if (target?.pin) marker(target, "◆", "#ffd137", 24);
-    for (const friend of peers.values()) {
-      const point = friend.zone === "world" ? friend : byId[friend.zone!];
-      if (point)
-        marker(
-          point,
-          mini ? "◆" : censor(friend.name),
-          "#57ede2",
-          mini ? 24 : 22,
-        );
-    }
-    g.translate(player.x, player.z);
+      if (s !== player.board) marker(s, "●", "#a6ed45", 22);
+    if (target?.pin) marker(target, "◆", gold, 24);
+    for (const friend of peers.values())
+      if (friend.zone === campus) marker(friend, "◆", "#57ede2", 24);
+    g.translate(x, z);
     g.rotate(-player.angle);
-    g.scale(1 / scale, 1 / scale);
-    g.beginPath();
-    g.moveTo(0, 18);
-    g.lineTo(13, -13);
-    g.lineTo(0, -7);
-    g.lineTo(-13, -13);
-    g.closePath();
-    g.lineWidth = 5;
-    g.strokeStyle = "#141618";
-    g.stroke();
-    g.fillStyle = "#ffca0b";
-    g.fill();
+    g.scale(1 / radarScale, 1 / radarScale);
+    playerArrow(g, [18, 13, 7], { ink: "#141618", width: 5, fill: "#ffca0b" });
     g.restore();
   }
+
   function tick(yaw: number) {
-    draw(radar, player.x, player.z, 1.44, yaw, true);
-    const el = document.querySelector<HTMLElement>("#target")!;
-    el.hidden = !target;
-    if (!el.hidden) {
-      const angle =
-        Math.atan2(target!.x - player.x, -(target!.z - player.z)) + yaw;
-      const rise = (target!.y ?? player.y) - player.y;
-      el.textContent =
-        "↑↗→↘↓↙←↖"[(Math.round((angle * 4) / Math.PI) + 8000) % 8] +
-        "   " +
-        (target!.id.length > 7 ? target!.name : target!.id) +
-        "   " +
-        Math.round(distance(target!, player)) +
-        " m" +
-        (rise > 1.85 ? ", upstairs" : rise < -1.85 ? ", downstairs" : "");
-      if (distance(target!, player) < 5 && Math.abs(rise) <= 1.85) {
-        notify("Reached " + target!.name);
-        target = null;
-      }
-    }
+    drawRadar(yaw);
+    arrow.hidden = !target;
+    if (!target) return;
+    arrow.textContent = directions(target, player, yaw);
+    if (!reached(target, player)) return;
+    notify("Reached " + target.name);
+    target = null;
   }
+
   function open(panel: HTMLDialogElement) {
     openAtlas(panel, {
-      draw,
+      draw: drawAtlas,
       directory,
       player,
       target,
       city,
-      routes: busRoutes?.(),
+      routes: busRoutes(),
       select(p, request) {
         selected = p;
-        if (request) preview?.(p!);
+        if (p && request) preview?.(p);
       },
       pin(p) {
         target = target === p ? null : p;

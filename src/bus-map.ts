@@ -17,6 +17,8 @@ export function busDestinations(
         nearest,
         name,
         id: String(number),
+        x: nearest.x,
+        z: nearest.z,
         aliases: [
           "GRT bus route",
           ...points.map((p) => p.stop + " " + p.name),

@@ -330,19 +330,19 @@ async function init() {
   const { world, scene, camera, renderer, network, traffic } = game;
   parts.campus.bind?.(wash.register);
   bindPrompts();
-  game.map = maps(
-    parts.data,
-    p,
-    travel,
+  game.map = maps({
+    data: parts.data,
+    player: p,
+    go: travel,
     close,
     notify,
-    network.everyone,
-    world.actions,
-    parts.campus.cache?.previewPlace,
-    world.track.lines,
-    world.city,
-    traffic.routes,
-  );
+    peers: network.everyone,
+    actions: world.actions,
+    preview: parts.campus.cache?.previewPlace,
+    tracks: world.track.lines,
+    city: world.city,
+    busRoutes: traffic.routes,
+  });
   $("fps").hidden = !graphics.fps;
   bindControls(talk);
   firstPicture(loop);
