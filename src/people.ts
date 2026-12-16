@@ -374,7 +374,9 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
     bumped = Math.max(0, bumped - dt);
     if (p.down) {
       p.time += dt;
-      p.speed = 0;
+      p.speed = hold.w = 0;
+      p.reach = null;
+      p.fighting = false;
       loose = true;
       if (walls) drift(dt, player!, walls, 0);
       return;
