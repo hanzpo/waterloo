@@ -419,7 +419,7 @@ function plough(car, walls, pose, u, v) {
           nz,
           edge,
         },
-        Math.min(4.4, 1.3 + 0.12 * speed),
+        Math.min(6, 2.4 + 0.16 * speed),
       );
       keep = (keep || 1) * Math.max(0.6, 1 - 0.45 / speed - 0.02);
     }
