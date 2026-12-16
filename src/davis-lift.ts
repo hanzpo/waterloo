@@ -7,7 +7,7 @@ import type { World } from "./world.ts";
 import { Build, PI, textures as t } from "./build.ts";
 import { basement, liftCut } from "./davis-basement-floor.ts";
 import { decks } from "./davis-floor.ts";
-import { followRiders, trip, walkPassenger } from "./lift-trip.ts";
+import { canRide, followRiders, trip, walkPassenger } from "./lift-trip.ts";
 
 const x = 225.284,
   z = -91.306,
@@ -453,7 +453,7 @@ export function installDavisLift(world: World) {
   function at(p: Player) {
     if (
       ride ||
-      p.board ||
+      !canRide(p) ||
       p.z > z ||
       p.z < z - 2.01 ||
       p.x < x - 0.925 ||
@@ -487,6 +487,7 @@ export function installDavisLift(world: World) {
     ride = undefined;
   }
   function advance(p: Player, dt: number) {
+    if (p.down) return cancel();
     const s = ride;
     const time = (s!.time += dt);
     const a = s!.path.at(time);

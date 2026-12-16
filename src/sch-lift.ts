@@ -12,7 +12,7 @@ import { cphLevels } from "./cph-floor.ts";
 import { dweLevels } from "./dwe-floor.ts";
 import { tcLevels } from "./tatham-floor.ts";
 import { schLevels } from "./sch-floor.ts";
-import { followRiders, trip, walkPassenger } from "./lift-trip.ts";
+import { canRide, followRiders, trip, walkPassenger } from "./lift-trip.ts";
 
 const steel = 0xb1b0a7,
   black = 0x282525;
@@ -337,10 +337,7 @@ export function installLift(
     const i = floor(p);
     return (
       !ride &&
-      !p.board &&
-      !p.car &&
-      !p.seated &&
-      !p.air &&
+      canRide(p) &&
       i >= 0 &&
       distance(p, i) > 0 &&
       distance(p, i) < 1.57 &&
@@ -389,6 +386,7 @@ export function installLift(
     ride = undefined;
   }
   function advance(p: Player, dt: number) {
+    if (p.down) return cancel();
     const s = ride;
     const time = (s!.time += dt);
     const a = s!.path.at(time);

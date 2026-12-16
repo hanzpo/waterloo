@@ -53,6 +53,17 @@ export function trip(
   };
 }
 
+// A lift takes a person who stands on the floor with both hands free.
+export const canRide = (p: Player) =>
+  !p.board &&
+  !p.car &&
+  !p.seated &&
+  !p.tap &&
+  !p.air &&
+  !p.leap &&
+  !p.hop &&
+  !p.down;
+
 export function walkPassenger(
   p: Player,
   dt: number,

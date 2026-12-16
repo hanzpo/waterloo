@@ -13,7 +13,7 @@ import {
   publicFloors,
   directory,
 } from "./library-floor.ts";
-import { followRiders, trip } from "./lift-trip.ts";
+import { canRide, followRiders, trip } from "./lift-trip.ts";
 import { delta } from "./motion.ts";
 const steel = 0xb1aca6,
   jamb = 0x756d64;
@@ -202,13 +202,14 @@ export function libraryLift(world: World) {
     tone?: Tone,
   ) {
     const from = closestFloor(p.y);
-    const slot = p.z < 190.835 ? 0 : 1;
-    const z = liftSlots[slot];
     open("Dana Porter elevator");
     for (const n of publicFloors.slice().reverse()) {
       if (n === from) continue;
       button!("<b>" + n + "</b> &nbsp; " + directory[n], () => {
         close!();
+        if (!at(p) || closestFloor(p.y) !== from) return;
+        const slot = p.z < 190.835 ? 0 : 1;
+        const z = liftSlots[slot];
         tripState = {
           slot,
           from,
@@ -234,6 +235,7 @@ export function libraryLift(world: World) {
     cabin.mesh.visible = false;
   }
   function advance(p: Player, dt: number) {
+    if (p.down) return cancel();
     const s = tripState;
     const before = s!.time;
     s!.time += dt;
@@ -262,7 +264,8 @@ export function libraryLift(world: World) {
   }
   function at(p: Player) {
     return (
-      !p.board &&
+      !tripState &&
+      canRide(p) &&
       p.x > 56.34 &&
       p.x < 58.493 &&
       p.z > 187.741 &&
