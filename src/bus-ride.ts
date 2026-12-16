@@ -1,4 +1,4 @@
-import { clamp, ease } from "./scalar.ts";
+import { clamp } from "./scalar.ts";
 import type { Player, Walls } from "./motion.ts";
 import type { Aboard, Carried, BusRide, Car, Knock } from "./types.ts";
 import type { PerspectiveCamera } from "three";
@@ -9,10 +9,12 @@ import { Matrix4, Vector3 } from "three";
 import { lfs } from "./bus-model.ts";
 import { busDent } from "./bus-crush.ts";
 import { cabin } from "./cabin.ts";
+import { cabinCamera } from "./cabin-camera.ts";
 import { pushOut, shell, shove } from "./hull.ts";
 import { delta } from "./motion.ts";
 
-const floor = 0.352;
+const floor = 0.352,
+  cushion = 0.446;
 const body = lfs.width / 2;
 const sill = 1.62;
 const end = lfs.length / 2;
@@ -74,7 +76,7 @@ for (const [x, from] of [
     seats.push({
       x,
       z,
-      y: floor + 0.446,
+      y: floor + cushion,
       yaw: x > 0 ? -Math.PI / 2 : Math.PI / 2,
       approach: [Math.sign(x) * 0.38, z],
     });
@@ -405,6 +407,14 @@ export function busActions(
     return next && "Next stop " + names[next.id];
   }
 
+  const room = {
+    wall: 1.05,
+    doorway: 1,
+    front: 5.6,
+    rear: -5.3,
+    cushion,
+    top: 0,
+  };
   function camera(
     p: Player,
     camera: PerspectiveCamera,
@@ -412,38 +422,8 @@ export function busActions(
     pitch: number,
   ) {
     const r = p.bus!;
-    const rel = yaw - r.car.angle;
-    const sin = Math.sin(rel),
-      cos = Math.cos(rel);
-    const seat = p.seatBlend || 0;
-    let distance = Math.min(
-      2.16,
-      (1.05 - Math.sign(sin) * r.x) / Math.max(0.001, Math.abs(sin)),
-      (cos > 0 ? 5.6 - r.z : 5.3 + r.z) / Math.max(0.001, Math.abs(cos)),
-    );
-    if (Math.abs(r.x) > 1.0) distance = 0;
-    distance *= ease((distance - 0.64) / 0.41);
-    const visible = distance > 0.73;
-    const base = p.y - seat * 0.446;
-    const height = (visible ? 1.358 : 1.608) - seat * 0.485;
-    const h = clamp(
-      height + Math.sin(pitch) * distance,
-      0.658,
-      2.5 - floorAt(r.z),
-    );
-    const d = distance * Math.cos(pitch);
-    camera.position.set(
-      p.x + Math.sin(yaw) * d,
-      base + h,
-      p.z + Math.cos(yaw) * d,
-    );
-    camera.rotation.set(
-      d < 0.01 ? -pitch : -Math.atan2(h - height, d),
-      yaw,
-      0,
-      "YXZ",
-    );
-    return visible;
+    room.top = 2.5 - floorAt(r.z);
+    return cabinCamera(p, r, camera, yaw, pitch, yaw - r.car.angle, room);
   }
 
   function carry(o: Carried, ride: Aboard) {

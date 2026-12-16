@@ -23,6 +23,7 @@ import {
 } from "./ion-model.ts";
 import { delta } from "./motion.ts";
 import { cabin } from "./cabin.ts";
+import { cabinCamera } from "./cabin-camera.ts";
 import { pushOut, shell, shove } from "./hull.ts";
 
 interface Platform {
@@ -57,8 +58,6 @@ const stops: Record<string, Platform> = {
     location: parkLocation,
   },
 };
-const limit = (x: number, lo: number, hi: number) =>
-  Math.max(lo, Math.min(x, hi));
 const yawAt = (trip: Run, z: number) => trip.model!.cars[section(z)].rotation.y;
 const depthAt = (site: Platform, side: number, r: number) =>
   site === conestoga ? -side * r - site.edge! : (site.edge ?? 2.3) + side * r;
@@ -73,26 +72,35 @@ const seatList = ionSeats.map((seat) => ({
   approach: [seat.approach[0], seat.approach[1] + ionCenters[seat.car]],
 }));
 
+// The ground that each platform takes up: west, east, north and south edge.
+// The short line ends at the two stops on campus and the two uptown.
+const grounds: {
+  stop: string;
+  edges: [number, number, number, number];
+  extended?: boolean;
+}[] = [
+  { stop: "uw", edges: [307, 327, -160, -79] },
+  { stop: "park", edges: [568, 609, 522, 599] },
+  { stop: "allen", edges: [1276, 1325, 1994, 2078], extended: true },
+  { stop: "hospital", edges: [1596, 1662, 2478, 2556], extended: true },
+  { stop: "research", edges: [419, 470, -1146, -1051], extended: true },
+  { stop: "northfield", edges: [1343, 1374, -2640, -2520], extended: true },
+  { stop: "conestoga", edges: [2387, 2416, -2211, -2124], extended: true },
+];
+function stopAt({ x, z }: Player, extended: boolean) {
+  for (const {
+    stop,
+    edges: [west, east, north, south],
+    extended: far,
+  } of grounds)
+    if (x > west && x < east && z > north && z < south && (extended || !far))
+      return stop;
+  const site = uptownPlatform(x, z);
+  return site && (site === square ? "square" : "willis");
+}
 function platform(p: Player, extended: boolean) {
-  let stop: string;
-  if (p.x > 307 && p.x < 327 && p.z > -160 && p.z < -79) stop = "uw";
-  else if (p.x > 568 && p.x < 609 && p.z > 522 && p.z < 599) stop = "park";
-  else if (extended && p.x > 1276 && p.x < 1325 && p.z > 1994 && p.z < 2078)
-    stop = "allen";
-  else if (extended && p.x > 1596 && p.x < 1662 && p.z > 2478 && p.z < 2556)
-    stop = "hospital";
-  else if (extended && p.z < -1000) {
-    if (p.x > 419 && p.x < 470 && p.z > -1146 && p.z < -1051) stop = "research";
-    else if (p.x > 1343 && p.x < 1374 && p.z > -2640 && p.z < -2520)
-      stop = "northfield";
-    else if (p.x > 2387 && p.x < 2416 && p.z > -2211 && p.z < -2124)
-      stop = "conestoga";
-    else return;
-  } else {
-    const site = uptownPlatform(p.x, p.z);
-    if (!site) return;
-    stop = site === square ? "square" : "willis";
-  }
+  const stop = stopAt(p, extended);
+  if (!stop) return;
   const site = stops[stop];
   const [s, r] = site.location(p.x, p.z);
   if (s < 0 || s > (site.length ?? 79.06)) return;
@@ -187,8 +195,14 @@ const rider = cabin<TrainRide>({
 });
 const { place } = rider;
 
-// The camera is clipped to the cabin along the requested orbit ray. Through
-// the sill, and when backed against a pane, use the passenger's own eyeline.
+const room = {
+  wall: 1.022,
+  doorway: 0.98,
+  front: 12.89,
+  rear: -12.89,
+  cushion: ionCushion,
+  top: 1.965,
+};
 function camera(
   p: Player,
   camera: PerspectiveCamera,
@@ -197,33 +211,7 @@ function camera(
 ) {
   const r = p.ion!;
   const rel = yaw - yawAt(r.trip, r.z);
-  const sin = Math.sin(rel),
-    cos = Math.cos(rel);
-  const seat = p.seatBlend || 0;
-  let distance = Math.min(
-    2.16,
-    (1.022 - Math.sign(sin) * r.x) / Math.max(0.001, Math.abs(sin)),
-    (12.89 - Math.sign(cos) * r.z) / Math.max(0.001, Math.abs(cos)),
-  );
-  if (Math.abs(r.x) > 0.98) distance = 0;
-  distance *= ease((distance - 0.64) / 0.41);
-  const visible = distance > 0.73;
-  const floor = p.y - seat * ionCushion;
-  const height = (visible ? 1.358 : 1.608) - seat * 0.485;
-  const h = limit(height + Math.sin(pitch) * distance, 0.658, 1.965);
-  const d = distance * Math.cos(pitch);
-  camera.position.set(
-    p.x + Math.sin(yaw) * d,
-    floor + h,
-    p.z + Math.cos(yaw) * d,
-  );
-  camera.rotation.set(
-    d < 0.01 ? -pitch : -Math.atan2(h - height, d),
-    yaw,
-    0,
-    "YXZ",
-  );
-  return visible;
+  return cabinCamera(p, r, camera, yaw, pitch, rel, room);
 }
 
 export function passengerActions(trips: Run[], walls: Walls) {
