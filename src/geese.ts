@@ -100,6 +100,13 @@ interface Bird {
   crumb?: Crumb | null;
 }
 
+const move = {
+  facing: 0,
+  speed: 0,
+  neck: undefined as number | undefined,
+  ease: 6,
+};
+
 export function geese(
   world: World,
   sound: (f: number, d: number, g?: number, wave?: string) => void,
@@ -145,113 +152,131 @@ export function geese(
     world.group.remove(crumb.o);
     crumbs.splice(crumbs.indexOf(crumb), 1);
   };
-  const update = (dt: number, p: Player) => {
-    for (let i = crumbs.length - 1; i >= 0; i--) {
-      const c = crumbs[i],
-        { o, from, to } = c;
-      c.time += dt;
-      o.visible = c.time > 0;
-      if (c.time > 0.5) {
-        o.position.set(...(to as [number, number, number]));
-        if ((c.life -= dt) <= 0 && !c.taken) drop(c);
-      } else if (c.time > 0) {
-        const u = c.time / 0.5;
-        o.position.set(
-          from[0] + (to[0] - from[0]) * u,
-          from[1] + (to[1] - from[1]) * u + Math.sin(u * Math.PI) * 0.45,
-          from[2] + (to[2] - from[2]) * u,
-        );
-        o.rotation.set(u * 7, u * 3, 0);
+  const away = (bird: Bird, x: number, z: number) =>
+    Math.hypot(x - bird.o.position.x, z - bird.o.position.z);
+  const towards = (bird: Bird, x: number, z: number) =>
+    Math.atan2(x - bird.o.position.x, z - bird.o.position.z);
+
+  function throwCrumb(c: Crumb, dt: number) {
+    const { o, from, to } = c;
+    c.time += dt;
+    o.visible = c.time > 0;
+    if (c.time > 0.5) {
+      o.position.set(to[0], to[1], to[2]);
+      if ((c.life -= dt) <= 0 && !c.taken) drop(c);
+    } else if (c.time > 0) {
+      const u = c.time / 0.5;
+      o.position.set(
+        from[0] + (to[0] - from[0]) * u,
+        from[1] + (to[1] - from[1]) * u + Math.sin(u * Math.PI) * 0.45,
+        from[2] + (to[2] - from[2]) * u,
+      );
+      o.rotation.set(u * 7, u * 3, 0);
+    }
+  }
+  function findCrumb(bird: Bird) {
+    const { crumb } = bird;
+    if (crumb?.gone || (crumb?.taken && crumb.taken !== bird))
+      bird.crumb = null;
+    if (bird.crumb || bird.eat) return;
+    let best = 16;
+    for (const c of crumbs) {
+      const r = away(bird, c.x, c.z);
+      if (c.time > 0.5 && !c.taken && r < best) {
+        best = r;
+        bird.crumb = c;
       }
     }
+  }
+
+  // What each goose does. Each one sets where the goose turns and how fast
+  // it walks, and the neck if it does not only swing with the steps.
+  function eat(bird: Bird, dt: number) {
+    move.facing = bird.o.rotation.y;
+    move.speed = 0;
+    move.neck = 1.85 + Math.sin(bird.phase * 17) * 0.3;
+    move.ease = 12;
+    if ((bird.eat -= dt) > 0) return;
+    bird.eat = 0;
+    if (bird.crumb) drop(bird.crumb);
+    bird.crumb = null;
+    bird.fed = 30;
+    sound(300 + rand() * 30, 0.16, 0.03, "square");
+  }
+  function fetch(bird: Bird, crumb: Crumb) {
+    const r = away(bird, crumb.x, crumb.z);
+    move.facing = towards(bird, crumb.x, crumb.z);
+    move.speed = r > 4 ? 1.5 : Math.min(1.1, r * 2);
+    move.neck = 0.45;
+    move.ease = 12;
+    if (r >= 0.3) return;
+    crumb.taken = bird;
+    bird.eat = 1.3;
+  }
+  function follow(bird: Bird, p: Player, d: number) {
+    move.facing = towards(bird, p.x, p.z);
+    move.speed = d > 1.8 ? Math.min(1.6, (d - 1.4) * 1.2) : 0;
+    if (bird.wait > 0 || d >= 8) return;
+    bird.wait = 6 + rand() * 5;
+    sound(320 + rand() * 30, 0.12, 0.02, "square");
+  }
+  function flee(bird: Bird, p: Player) {
+    move.facing = towards(bird, p.x, p.z) + Math.PI;
+    move.speed = 1.39;
+    move.neck = -0.21;
+    if (bird.wait > 0) return;
+    bird.wait = 4 + rand() * 2;
+    sound(285 + rand() * 40, 0.24, 0.025, "sawtooth");
+  }
+  function graze(bird: Bird) {
+    const pace = Math.sin(bird.phase * 0.83);
+    move.facing =
+      away(bird, bird.x, bird.z) > 1.7
+        ? towards(bird, bird.x, bird.z)
+        : bird.phase * 0.58;
+    move.speed = pace > 0.14 ? 0.37 : 0;
+    if (pace < -0.43) move.neck = 1.98;
+  }
+
+  function walk(bird: Bird, dt: number) {
+    const { o } = bird,
+      { facing, speed, neck, ease } = move,
+      [body, left, right] = o.children,
+      throat = body.children[0].rotation;
+    o.rotation.y += delta(o.rotation.y, facing) * (1 - Math.exp(-dt * 4));
+    o.position.x += Math.sin(o.rotation.y) * speed * dt;
+    o.position.z += Math.cos(o.rotation.y) * speed * dt;
+    world.walls.resolve(o.position, 0.2);
+    o.position.y = groundY(o.position.x, o.position.z, o.position.y + 0.3);
+    bird.step += speed * dt * 13;
+    left.rotation.x = Math.sin(bird.step) * Math.min(0.69, speed);
+    right.rotation.x = -left.rotation.x;
+    body.rotation.z = left.rotation.x * 0.14;
+    throat.x = damp(
+      throat.x,
+      neck ?? 0.2 + Math.cos(bird.step) * 0.08,
+      ease,
+      dt,
+    );
+  }
+  const update = (dt: number, p: Player) => {
+    for (let i = crumbs.length - 1; i >= 0; i--) throwCrumb(crumbs[i], dt);
     for (const bird of birds) {
-      const { o, x, z } = bird,
-        dx = o.position.x - p.x,
-        dz = o.position.z - p.z,
-        d = Math.hypot(dx, dz);
-      o.visible = d < 58;
-      if (!o.visible) continue;
-      const [body, left, right] = o.children,
-        neck = body.children[0];
-      const t = (bird.phase += dt);
+      const d = away(bird, p.x, p.z);
+      bird.o.visible = d < 58;
+      if (!bird.o.visible) continue;
+      bird.phase += dt;
       bird.wait -= dt;
       bird.fed = Math.max(0, bird.fed - dt);
-      if (bird.crumb?.gone || (bird.crumb?.taken && bird.crumb.taken !== bird))
-        bird.crumb = null;
-      if (!bird.crumb && !bird.eat) {
-        let best = 16;
-        for (const c of crumbs) {
-          const r = Math.hypot(c.x - o.position.x, c.z - o.position.z);
-          if (c.time > 0.5 && !c.taken && r < best) {
-            best = r;
-            bird.crumb = c;
-          }
-        }
-      }
-      const alarm =
-        !bird.fed && !bird.crumb && (d < 2.6 || (p.waving > 0 && d < 6));
-      if (alarm && bird.wait <= 0) {
-        bird.wait = 4 + rand() * 2;
-        sound(285 + rand() * 40, 0.24, 0.025, "sawtooth");
-      }
-      const toHome = Math.hypot(o.position.x - x, o.position.z - z);
-      let facing = alarm
-          ? Math.atan2(dx, dz)
-          : toHome > 1.7
-            ? Math.atan2(x - o.position.x, z - o.position.z)
-            : t * 0.58,
-        v = alarm ? 1.39 : Math.sin(t * 0.83) > 0.14 ? 0.37 : 0,
-        peck: number | null = null;
-      if (bird.eat > 0) {
-        facing = o.rotation.y;
-        v = 0;
-        peck = 1.85 + Math.sin(t * 17) * 0.3;
-        if ((bird.eat -= dt) <= 0) {
-          bird.eat = 0;
-          if (bird.crumb) drop(bird.crumb);
-          bird.crumb = null;
-          bird.fed = 30;
-          sound(300 + rand() * 30, 0.16, 0.03, "square");
-        }
-      } else if (bird.crumb) {
-        const cx = bird.crumb.x - o.position.x,
-          cz = bird.crumb.z - o.position.z,
-          r = Math.hypot(cx, cz);
-        facing = Math.atan2(cx, cz);
-        v = r > 4 ? 1.5 : Math.min(1.1, r * 2);
-        peck = 0.45;
-        if (r < 0.3) {
-          bird.crumb.taken = bird;
-          bird.eat = 1.3;
-        }
-      } else if (bird.fed) {
-        facing = Math.atan2(-dx, -dz);
-        v = d > 1.8 ? Math.min(1.6, (d - 1.4) * 1.2) : 0;
-        if (bird.wait <= 0 && d < 8) {
-          bird.wait = 6 + rand() * 5;
-          sound(320 + rand() * 30, 0.12, 0.02, "square");
-        }
-      }
-      o.rotation.y += delta(o.rotation.y, facing) * (1 - Math.exp(-dt * 4));
-      o.position.x += Math.sin(o.rotation.y) * v * dt;
-      o.position.z += Math.cos(o.rotation.y) * v * dt;
-      world.walls.resolve(o.position, 0.2);
-      o.position.y = groundY(o.position.x, o.position.z, o.position.y + 0.3);
-      bird.step += v * dt * 13;
-      left.rotation.x = Math.sin(bird.step) * Math.min(0.69, v);
-      right.rotation.x = -left.rotation.x;
-      body.rotation.z = left.rotation.x * 0.14;
-      neck.rotation.x = damp(
-        neck.rotation.x,
-        peck ??
-          (alarm
-            ? -0.21
-            : !bird.fed && Math.sin(t * 0.83) < -0.43
-              ? 1.98
-              : 0.2 + Math.cos(bird.step) * 0.08),
-        peck ? 12 : 6,
-        dt,
-      );
+      findCrumb(bird);
+      move.neck = undefined;
+      move.ease = 6;
+      if (bird.eat > 0) eat(bird, dt);
+      else if (bird.crumb) fetch(bird, bird.crumb);
+      else if (bird.fed) follow(bird, p, d);
+      else if (d < 2.6 || (p.waving > 0 && d < 6)) flee(bird, p);
+      else graze(bird);
+      walk(bird, dt);
     }
   };
   update.near = (p: Person) =>

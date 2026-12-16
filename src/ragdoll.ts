@@ -1529,37 +1529,21 @@ const poses = new WeakMap<
 >();
 let round = 0;
 const moving: Moving[] = [];
-// Advance every limp body in the active zone. `vehicles` yields anything
-// with a pose and a length, and `people` are solid to the bodies.
-export function stepBodies(
+// Fills "moving" with the vehicles that can reach a body, and how far each
+// one went since the last round.
+function watchVehicles(
+  awake: Ragdoll[],
+  vehicles: Iterable<Vehicle>,
+  mine: Car | null,
   dt: number,
-  {
-    walls,
-    vehicles,
-    people,
-    mine,
-  }: {
-    walls: Walls;
-    vehicles: Iterable<Vehicle>;
-    people: Player[];
-    mine: Car | null;
-  },
 ) {
-  round++;
-  if (!bodies.size || !dt) return;
-  const awake = [];
-  for (const body of bodies) {
-    if (body.owner.limp !== body) bodies.delete(body);
-    else awake.push(body);
-  }
-  if (!awake.length) return;
   moving.length = 0;
   for (const car of vehicles) {
+    const reach = car.length / 2 + 3;
     let close = false;
-    for (const body of awake)
+    for (const { x } of awake)
       close ||=
-        Math.abs(car.x - body.x[0]) < car.length / 2 + 3 &&
-        Math.abs(car.z - body.x[2]) < car.length / 2 + 3;
+        Math.abs(car.x - x[0]) < reach && Math.abs(car.z - x[2]) < reach;
     const old = poses.get(car);
     if (!close) {
       if (old) poses.delete(car);
@@ -1605,44 +1589,37 @@ export function stepBodies(
       old.round = round;
     } else poses.set(car, { x: car.x, z: car.z, angle: car.angle, round });
   }
-  for (const body of awake) {
-    body.age += dt;
-    body.middle(d);
-    body.pinned =
-      body.age < 40 &&
-      moving.some((v) => {
-        const px = d.x - v.x,
-          pz = d.z - v.z,
-          s = Math.sin(v.angle),
-          k = Math.cos(v.angle);
-        return (
-          Math.abs(px * k - pz * s) < v.half + 0.35 &&
-          Math.abs(px * s + pz * k) < v.length / 2 + 0.35
-        );
-      });
-    if (!body.still) continue;
-    const near = (x: number, z: number, r: number) =>
-      Math.abs(x - body.x[0]) < r && Math.abs(z - body.x[2]) < r;
-    if (
-      moving.some((v) => v.moved && near(v.x, v.z, v.length / 2 + 1.2)) ||
-      people.some(
-        (p) => p.limp !== body && near(p.x, p.z, 1.5) && p.speed > 0.05,
-      )
-    )
-      body.wake();
-  }
-  for (const body of awake)
-    if (
-      body.still &&
-      awake.some((other) => other.quick > 0.4 && other.away(body) < 2.3)
-    )
-      body.wake();
-  const live = awake.filter((body) => !body.still);
-  if (!live.length) return;
-  const steps = clamp(Math.ceil(dt / step - 0.1), 2, 12),
-    h = dt / steps;
+}
+// "d" holds the middle of the body.
+function under(v: Moving) {
+  const px = d.x - v.x,
+    pz = d.z - v.z,
+    s = Math.sin(v.angle),
+    k = Math.cos(v.angle);
+  return (
+    Math.abs(px * k - pz * s) < v.half + 0.35 &&
+    Math.abs(px * s + pz * k) < v.length / 2 + 0.35
+  );
+}
+// A body at rest moves again when a vehicle or a person comes to it.
+function disturbed(body: Ragdoll, people: Player[]) {
+  const near = (x: number, z: number, r: number) =>
+    Math.abs(x - body.x[0]) < r && Math.abs(z - body.x[2]) < r;
+  return (
+    moving.some((v) => v.moved && near(v.x, v.z, v.length / 2 + 1.2)) ||
+    people.some((p) => p.limp !== body && near(p.x, p.z, 1.5) && p.speed > 0.05)
+  );
+}
+function solve(
+  live: Ragdoll[],
+  awake: Ragdoll[],
+  walls: Walls,
+  people: Player[],
+  steps: number,
+  h: number,
+) {
   for (const v of moving) {
-    v.tick! = 1 / steps;
+    v.tick = 1 / steps;
     v.hit = v.car ? { push: 0, bump: 0, lean: 0 } : null;
   }
   for (const body of live) {
@@ -1673,41 +1650,92 @@ export function stepBodies(
       body.steady();
     }
   }
-  for (const body of live) {
-    let quick = 0;
-    for (let j = 0; j < total * 3; j++)
-      quick = Math.max(quick, Math.abs(body.v[j]), Math.abs(body.w[j]) * 0.2);
-    body.place();
-    body.quick = quick;
-    body.quiet =
-      quick < 0.25 + Math.max(0, body.age - 5) * 0.15 ? body.quiet + dt : 0;
-    if (body.quiet > 0.35) {
-      body.still = true;
-      body.quick = 0;
-      body.v.fill(0);
-      body.w.fill(0);
-    }
-    const { owner } = body;
-    if (owner.remote) continue;
+}
+// Stops a body that is quiet for long enough.
+function rest(body: Ragdoll, dt: number) {
+  let quick = 0;
+  for (let j = 0; j < total * 3; j++)
+    quick = Math.max(quick, Math.abs(body.v[j]), Math.abs(body.w[j]) * 0.2);
+  body.place();
+  body.quick = quick;
+  body.quiet =
+    quick < 0.25 + Math.max(0, body.age - 5) * 0.15 ? body.quiet + dt : 0;
+  if (body.quiet <= 0.35) return;
+  body.still = true;
+  body.quick = 0;
+  body.v.fill(0);
+  body.w.fill(0);
+}
+function carryOwner(body: Ragdoll) {
+  const { owner } = body;
+  if (owner.remote) return;
+  body.middle(d);
+  owner.x = d.x;
+  owner.z = d.z;
+  owner.y = groundY(d.x, d.z, owner.y);
+  owner.air = false;
+  owner.vy = owner.pushX = owner.pushZ = 0;
+}
+// The car of the player loses speed on a body and shakes.
+function slow({ car, hit }: Moving, h: number, dt: number) {
+  if (!car || !hit) return;
+  const loss = clamp(
+    Math.abs(hit.push) / h / 1450 + (hit.bump ? 4 * dt : 0),
+    0,
+    3,
+  );
+  const v = car.velocity!;
+  car.velocity = Math.sign(v) * Math.max(0, Math.abs(v) - loss);
+  if (car.nod === undefined) return;
+  car.nod += Math.min(0.25, loss * 0.12) + hit.bump * 8 * dt;
+  car.sway! += hit.lean * 5 * dt;
+}
+
+// Advance every limp body in the active zone. `vehicles` yields anything
+// with a pose and a length, and `people` are solid to the bodies.
+export function stepBodies(
+  dt: number,
+  {
+    walls,
+    vehicles,
+    people,
+    mine,
+  }: {
+    walls: Walls;
+    vehicles: Iterable<Vehicle>;
+    people: Player[];
+    mine: Car | null;
+  },
+) {
+  round++;
+  if (!bodies.size || !dt) return;
+  const awake: Ragdoll[] = [];
+  for (const body of bodies) {
+    if (body.owner.limp !== body) bodies.delete(body);
+    else awake.push(body);
+  }
+  if (!awake.length) return;
+  watchVehicles(awake, vehicles, mine, dt);
+  for (const body of awake) {
+    body.age += dt;
     body.middle(d);
-    owner.x = d.x;
-    owner.z = d.z;
-    owner.y = groundY(d.x, d.z, owner.y);
-    owner.air = false;
-    owner.vy = owner.pushX = owner.pushZ = 0;
+    body.pinned = body.age < 40 && moving.some(under);
+    if (body.still && disturbed(body, people)) body.wake();
   }
-  for (const { car, hit } of moving) {
-    if (!car || !hit) continue;
-    const loss = clamp(
-      Math.abs(hit.push) / h / 1450 + (hit.bump ? 4 * dt : 0),
-      0,
-      3,
-    );
-    const v = car.velocity!;
-    car.velocity = Math.sign(v) * Math.max(0, Math.abs(v) - loss);
-    if (car.nod !== undefined) {
-      car.nod += Math.min(0.25, loss * 0.12) + hit.bump * 8 * dt;
-      car.sway! += hit.lean * 5 * dt;
-    }
+  for (const body of awake)
+    if (
+      body.still &&
+      awake.some((other) => other.quick > 0.4 && other.away(body) < 2.3)
+    )
+      body.wake();
+  const live = awake.filter((body) => !body.still);
+  if (!live.length) return;
+  const steps = clamp(Math.ceil(dt / step - 0.1), 2, 12),
+    h = dt / steps;
+  solve(live, awake, walls, people, steps, h);
+  for (const body of live) {
+    rest(body, dt);
+    carryOwner(body);
   }
+  for (const v of moving) slow(v, h, dt);
 }

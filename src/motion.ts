@@ -213,6 +213,16 @@ export interface Pull {
   bars?: Bars;
 }
 
+export interface Steering {
+  x: number;
+  y: number;
+  run?: number | boolean;
+  crouch?: number | boolean;
+  brake?: boolean | number;
+  up?: number | boolean;
+}
+const still: Steering = { x: 0, y: 0 };
+
 export class Player {
   declare stance?: number;
   declare turned?: number;
@@ -772,19 +782,7 @@ export class Player {
     this.change("idle");
     this.gaitSpeed = undefined;
   }
-  step(
-    dt: number,
-    input: {
-      x: number;
-      y: number;
-      run?: number | boolean;
-      crouch?: number | boolean;
-      brake?: boolean | number;
-      up?: number | boolean;
-    },
-    cam: number,
-    walls: Walls,
-  ) {
+  step(dt: number, input: Steering, cam: number, walls: Walls) {
     this.time += dt;
     this.boost = Math.max(0, this.boost - dt);
     this.recover(dt);
@@ -803,31 +801,21 @@ export class Player {
       if (!this.air) {
         this.x += this.pushX * dt;
         this.z += this.pushZ * dt;
-        this.pushX = damp(this.pushX, 0, 7, dt);
-        this.pushZ = damp(this.pushZ, 0, 7, dt);
+        this.fadePush(dt);
         walls.resolve(this, 0.31);
         return;
       }
     }
-    // A board or a fall can overtake a jump request before this step.
-    if (this.leap) {
-      this.leap = false;
-      if (!this.board && !this.air && !this.vaultOver(walls)) {
-        this.air = true;
-        this.vy = 5.2;
-        this.base = this.y;
-        this.change("jump");
-      }
-    }
+    if (this.leap) this.takeOff(walls);
     if (this.hop) return this.climbing(dt);
     if (this.board && (this.state === "mount" || this.state === "dismount"))
       return this.boarding(dt, walls);
-    const { x, y, brake, up } = this.down ? { x: 0, y: 0 } : input;
-    const run = !this.down && !this.crouching && input.run;
+    const { x, y, brake, up } = this.down ? still : input;
+    const run = !this.down && !this.crouching && !!input.run;
     const a = this.x,
       b = this.z;
     // A worn jetpack lifts while held and otherwise falls like any jump.
-    const flying = this.jet && !this.board && !this.down;
+    const flying = !!this.jet && !this.board && !this.down;
     this.thrust = flying && !!up;
     if (this.thrust && !this.air) {
       this.air = true;
@@ -835,80 +823,98 @@ export class Player {
       this.vy = Math.max(this.vy, 0);
     }
     if (this.board) this.scoot(dt, x, y, brake);
-    else if (flying && this.air) {
-      const mag = Math.hypot(x, y),
-        moving = mag > 0.05;
-      const target = moving ? cam + Math.atan2(-x, y) + Math.PI : this.angle;
-      this.angle += delta(this.angle, target) * Math.min(1, dt * 6);
-      const want = moving ? Player.flight * Math.min(mag, 1) : 0;
-      const dx = Math.sin(target) * want - this.vx,
-        dz = Math.cos(target) * want - this.vz;
-      const k = Math.min(1, (6 * dt) / (Math.hypot(dx, dz) || 1));
-      this.vx += dx * k;
-      this.vz += dz * k;
-      this.lean = damp(this.lean, 0, 10, dt);
-    } else {
-      const mag = Math.hypot(x, y),
-        moving = mag > 0.05;
-      const target = moving ? cam + Math.atan2(-x, y) + Math.PI : this.angle;
-      const diff = delta(this.angle, target);
-      // A planted runner brakes before reversing. Ease the shoulders into
-      // the turn while momentum still carries the player along the old line.
-      const limit = 10.8 - Math.min(5, this.speed);
-      this.turn = damp(this.turn, clamp(diff * 16, -limit, limit), 28, dt);
-      const yaw = this.turn * dt;
-      if (Math.abs(yaw) > Math.abs(diff)) {
-        this.angle += diff;
-        this.turn = 0;
-      } else this.angle += yaw;
+    else if (flying && this.air) this.glide(dt, x, y, cam);
+    else this.walk(dt, x, y, run, cam);
+    this.advance(dt, walls, flying);
+    if (!this.air) this.followFloor(dt, a, b);
+    else if (flying) this.hover(dt);
+    else this.fall(dt);
+    this.showGait(dt, Math.hypot(this.x - a, this.z - b) / dt);
+  }
+  // A board or a fall can overtake a jump request before this step.
+  takeOff(walls: Walls) {
+    this.leap = false;
+    if (this.board || this.air || this.vaultOver(walls)) return;
+    this.air = true;
+    this.vy = 5.2;
+    this.base = this.y;
+    this.change("jump");
+  }
+  fadePush(dt: number) {
+    this.pushX = damp(this.pushX, 0, 7, dt);
+    this.pushZ = damp(this.pushZ, 0, 7, dt);
+  }
+  glide(dt: number, x: number, y: number, cam: number) {
+    const mag = Math.hypot(x, y),
+      moving = mag > 0.05;
+    const target = moving ? cam + Math.atan2(-x, y) + Math.PI : this.angle;
+    this.angle += delta(this.angle, target) * Math.min(1, dt * 6);
+    const want = moving ? Player.flight * Math.min(mag, 1) : 0;
+    this.accelerate(target, want, 6 * dt);
+    this.lean = damp(this.lean, 0, 10, dt);
+  }
+  walk(dt: number, x: number, y: number, run: boolean, cam: number) {
+    const mag = Math.hypot(x, y),
+      moving = mag > 0.05;
+    const target = moving ? cam + Math.atan2(-x, y) + Math.PI : this.angle;
+    const diff = delta(this.angle, target);
+    // A planted runner brakes before reversing. Ease the shoulders into
+    // the turn while momentum still carries the player along the old line.
+    const limit = 10.8 - Math.min(5, this.speed);
+    this.turn = damp(this.turn, clamp(diff * 16, -limit, limit), 28, dt);
+    const yaw = this.turn * dt;
+    if (Math.abs(yaw) > Math.abs(diff)) {
+      this.angle += diff;
+      this.turn = 0;
+    } else this.angle += yaw;
 
-      const pace = this.crouching
-        ? 1
-        : run
-          ? 5.1 + (this.boost ? 1.1 : 0)
-          : 1.88;
-      const desired = moving
-        ? pace * Math.min(mag, 1) * Math.max(0, Math.cos(diff))
-        : 0;
-      // Build longitudinal speed through the jog, independently of steering.
-      // A direction change or release of the stick is a deliberate plant.
-      const current = Math.hypot(this.vx, this.vz);
-      const drive =
-        run && current >= 1.84
-          ? 3.1 + clamp((current - 2.6) / 1.1, 0, 1) * 1.15
-          : 9.2;
-      const speed = Math.min(desired, current + drive * dt);
-      const dx = Math.sin(target) * speed - this.vx;
-      const dz = Math.cos(target) * speed - this.vz;
-      const coast = !run && moving && speed < current && Math.abs(diff) < 0.36;
-      const rate = coast
-        ? 8.45
-        : 14 + 2.4 * this.speed + 15 * Math.min(1, Math.abs(diff));
-      const fraction = Math.min(1, (dt * rate) / (Math.hypot(dx, dz) || 1));
-      this.vx += dx * fraction;
-      this.vz += dz * fraction;
-      this.lean = damp(this.lean, 0, 10, dt);
-    }
+    const pace = this.crouching ? 1 : run ? 5.1 + (this.boost ? 1.1 : 0) : 1.88;
+    const desired = moving
+      ? pace * Math.min(mag, 1) * Math.max(0, Math.cos(diff))
+      : 0;
+    // Build longitudinal speed through the jog, independently of steering.
+    // A direction change or release of the stick is a deliberate plant.
+    const current = Math.hypot(this.vx, this.vz);
+    const drive =
+      run && current >= 1.84
+        ? 3.1 + clamp((current - 2.6) / 1.1, 0, 1) * 1.15
+        : 9.2;
+    const speed = Math.min(desired, current + drive * dt);
+    const coast = !run && moving && speed < current && Math.abs(diff) < 0.36;
+    const rate = coast
+      ? 8.45
+      : 14 + 2.4 * this.speed + 15 * Math.min(1, Math.abs(diff));
+    this.accelerate(target, speed, dt * rate);
+    this.lean = damp(this.lean, 0, 10, dt);
+  }
+  // Moves the velocity to a heading and speed, by no more than "most".
+  accelerate(heading: number, speed: number, most: number) {
+    const dx = Math.sin(heading) * speed - this.vx,
+      dz = Math.cos(heading) * speed - this.vz;
+    const k = Math.min(1, most / (Math.hypot(dx, dz) || 1));
+    this.vx += dx * k;
+    this.vz += dz * k;
+  }
+  // Moves over the ground, and stops at the walls. A jump keeps the walls
+  // of the floor below it, until it is high enough to go over them.
+  advance(dt: number, walls: Walls, flying: boolean) {
+    const radius = 0.31;
     if (this.board) this.roll(dt, walls);
     else {
       this.x += (this.vx + this.pushX) * dt;
       this.z += (this.vz + this.pushZ) * dt;
     }
-    this.pushX = damp(this.pushX, 0, 7, dt);
-    this.pushZ = damp(this.pushZ, 0, 7, dt);
+    this.fadePush(dt);
     const height = this.y;
-    const radius = 0.31;
     if (this.air && !flying) this.y = this.base;
     this.vault = this.air && !flying && !this.board && height - this.base > 0.3;
     this.lift = height - this.base;
+    const x = this.x,
+      z = this.z;
     if (this.board) {
-      const px = this.x,
-        pz = this.z;
       this.bounds(radius);
-      this.bounce(px, pz, 0);
+      this.bounce(x, z, 0);
     } else if (this.vault) {
-      const x = this.x,
-        z = this.z;
       walls.resolve(this, radius);
       const floor = groundY(this.x, this.z, this.base + 0.3);
       this.vault = false;
@@ -920,59 +926,62 @@ export class Player {
     } else walls.resolve(this, radius);
     this.y = height;
     if (!this.board) this.bounds(radius);
-    // Roll over small changes of grade and curbs without a vertical snap.
-    if (this.air && flying) {
-      this.base = groundY(this.x, this.z, this.y);
-      // Settle gently onto the floor below instead of dropping onto it.
-      this.vy = this.thrust
-        ? Math.min(6, this.vy + 16 * dt)
-        : Math.max(this.vy - 18 * dt, -(3 + 2.5 * (this.y - this.base)));
-      if (this.y >= Player.ceiling) this.vy = Math.min(this.vy, 0);
-      this.y = clamp(this.y + this.vy * dt, this.base, Player.ceiling);
-      if (this.vy <= 0 && this.y <= this.base) {
-        this.air = false;
-        this.vy = 0;
-      }
-    } else if (this.air) {
-      this.base = groundY(this.x, this.z, this.base);
-      this.vy -= 18 * dt;
-      this.y = Math.max(this.base, this.y + this.vy * dt);
-      if (this.vy < 0 && this.y <= this.base) {
-        this.air = false;
-        this.vy = 0;
-      }
-    } else {
-      const floor = groundY(this.x, this.z, this.y);
-      const rise = floor - this.y;
-      const { down, up } = this.stepLimit;
-      if (rise < -down && rise > -3) {
-        // Walk or roll off a ledge, such as a platform edge, and fall.
-        this.air = true;
-        this.base = floor;
-        this.vy = 0;
-      } else if (this.board && rise > up && rise < 1.5) {
-        // Wheels cannot climb one.
-        const px = this.x,
-          pz = this.z;
-        this.x = a;
-        this.z = b;
-        this.bounce(px, pz, Player.lime.bounce);
-      } else if (rise > -3 && rise <= up)
-        this.y += clamp(rise, -4.8 * dt, 4.8 * dt);
-      else this.y = floor;
-    }
-    const speed = Math.hypot(this.x - a, this.z - b) / dt;
+  }
+  hover(dt: number) {
+    this.base = groundY(this.x, this.z, this.y);
+    // Settle gently onto the floor below instead of dropping onto it.
+    this.vy = this.thrust
+      ? Math.min(6, this.vy + 16 * dt)
+      : Math.max(this.vy - 18 * dt, -(3 + 2.5 * (this.y - this.base)));
+    if (this.y >= Player.ceiling) this.vy = Math.min(this.vy, 0);
+    this.y = clamp(this.y + this.vy * dt, this.base, Player.ceiling);
+    if (this.vy <= 0) this.land();
+  }
+  fall(dt: number) {
+    this.base = groundY(this.x, this.z, this.base);
+    this.vy -= 18 * dt;
+    this.y = Math.max(this.base, this.y + this.vy * dt);
+    if (this.vy < 0) this.land();
+  }
+  land() {
+    if (this.y > this.base) return;
+    this.air = false;
+    this.vy = 0;
+  }
+  // Rolls over small changes of grade and curbs without a vertical snap.
+  // "a" and "b" are the place before this step.
+  followFloor(dt: number, a: number, b: number) {
+    const floor = groundY(this.x, this.z, this.y);
+    const rise = floor - this.y;
+    const { down, up } = this.stepLimit;
+    if (rise < -down && rise > -3) {
+      // Walk or roll off a ledge, such as a platform edge, and fall.
+      this.air = true;
+      this.base = floor;
+      this.vy = 0;
+    } else if (this.board && rise > up && rise < 1.5) {
+      // Wheels cannot climb one.
+      const px = this.x,
+        pz = this.z;
+      this.x = a;
+      this.z = b;
+      this.bounce(px, pz, Player.lime.bounce);
+    } else if (rise > -3 && rise <= up)
+      this.y += clamp(rise, -4.8 * dt, 4.8 * dt);
+    else this.y = floor;
+  }
+  showGait(dt: number, speed: number) {
     if (this.board) {
       this.speed = Math.hypot(this.vx, this.vz);
-    } else if (this.down) {
-      this.speed = 0;
-    } else if (this.air) {
-      this.speed = speed;
-      this.change("jump");
-    } else {
-      this.speed = speed;
-      this.change(speed < 0.09 ? "idle" : speed > 3 ? "run" : "walk");
-      this.stride += (speed * dt) / Player.strideLength(speed);
+      return;
     }
+    this.speed = this.down ? 0 : speed;
+    if (this.down) return;
+    if (this.air) {
+      this.change("jump");
+      return;
+    }
+    this.change(speed < 0.09 ? "idle" : speed > 3 ? "run" : "walk");
+    this.stride += (speed * dt) / Player.strideLength(speed);
   }
 }
