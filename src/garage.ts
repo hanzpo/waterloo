@@ -21,6 +21,7 @@ import {
   alight,
   atRest,
   changeGear,
+  clearRoad,
   drive,
   meet,
   parkCollider,
@@ -978,9 +979,7 @@ export function garage(
       if (
         Math.hypot(car.x - p.x, car.z - p.z) < sight ||
         Math.hypot(home.x - p.x, home.z - p.z) < sight ||
-        cars.some(
-          (o) => o !== car && Math.hypot(o.x - home.x, o.z - home.z) < 3,
-        )
+        !clearRoad({ ...home, length: car.length }, walls, car.edge)
       )
         continue;
       park(car, home);
