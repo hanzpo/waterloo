@@ -173,7 +173,7 @@ function occupied(bank, p) {
     vz = p.vz || 0;
   const toward = (vx * d.nx + vz * d.nz) * (inside ? 1 : -1);
   const lead = reach ? toward * 3.6 + 0.33 : toward * 0.98 + 0.33;
-  if (distance > Math.min(reach ? 75 : 5.65, Math.max(reach ? 6 : 2.05, lead)))
+  if (distance > Math.min(reach ? 75 : 8.5, Math.max(reach ? 6 : 2.05, lead)))
     return false;
   const across =
     distance <= 2.05 ? u : u + (vx * d.nz - vz * d.nx) * (distance / toward);
