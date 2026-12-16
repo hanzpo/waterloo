@@ -105,6 +105,7 @@ function dancer(lib, rig) {
     pelvis = new Quaternion();
   function stride(state, held, clip) {
     const { step, heading, speed } = state;
+    if (clip === running && speed >= 3.15) return;
     const w = smoothstep(
       speed,
       clip.speed === running.speed ? 0.2 : 0.55,
@@ -261,7 +262,22 @@ function dancer(lib, rig) {
         }
       }
       if (state.step != null) stride(state, held, clipData);
+      const grounded =
+        last &&
+        !clipData.speed &&
+        !clipData.travel &&
+        (!mode || mode === "gather" || mode === "receive") &&
+        Math.abs(x - last.x) + Math.abs(z - last.z) < 0.001 &&
+        !changed &&
+        (!blend || elapsed >= blend * 0.75);
+      const pivot = plant.pivot(
+        pose,
+        grounded ? state.angle - last.angle : 0,
+        dt,
+        grounded,
+      );
       if (
+        pivot ||
         (blend > 0 && elapsed <= blend + dt) ||
         (state.step != null && state.speed < 3.15)
       )
@@ -374,6 +390,16 @@ export async function courtView(scene, audio) {
       (frame.phase === "check" && prior.phase !== "check");
     if (fresh) view.actors.clear();
     const next = { ...frame, players: frame.players.map(unpack) };
+    for (const [i, p] of next.players.entries()) {
+      if (p.clip !== "runFree") continue;
+      const from = !fresh && prior.players[i];
+      p.step = p.t;
+      p.heading = p.angle;
+      p.speed =
+        from && from.id === p.id
+          ? Math.hypot(p.x - from.x, p.z - from.z) / (frame.time - prior.time)
+          : lib.clips.get("runFree").speed;
+    }
     view.previous = fresh ? next : prior;
     view.latest = next;
     view.at = now;
@@ -429,7 +455,11 @@ export async function courtView(scene, audio) {
             from.angle + u * Math.atan2(Math.sin(delta), Math.cos(delta));
           if (to.step != null) {
             if (from.step != null) {
-              state.step = lerp(from.step, to.step, u);
+              const loop = lib.clips.get("runFree").duration;
+              const phase = to.step - from.step;
+              state.step =
+                from.step + (phase - Math.round(phase / loop) * loop) * u;
+              if (state.step < 0) state.step += loop;
               state.speed = lerp(from.speed, to.speed, u);
               const yaw = to.heading - from.heading;
               state.heading =

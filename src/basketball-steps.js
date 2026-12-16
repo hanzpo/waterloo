@@ -15,6 +15,7 @@ export function steps({ bones, point }) {
     from: new Vector3(),
     to: new Vector3(),
     goal: new Vector3(),
+    pin: new Vector3(),
     distance: 0,
   }));
   const hip = new Vector3(),
@@ -33,6 +34,11 @@ export function steps({ bones, point }) {
   const across = new Vector3(),
     ahead = new Vector3(),
     gap = new Vector3();
+  let turning = false,
+    swing,
+    phase = 0,
+    duration,
+    lift;
 
   function place(pose, leg, side = 0) {
     const q = pose.joints;
@@ -136,6 +142,58 @@ export function steps({ bones, point }) {
     place(pose, r, -1);
   }
 
+  // Turn on the ball of one foot. The other shoe opens the stance,
+  // then carries the load while the trailing foot catches up.
+  function pivot(pose, delta, dt, planted) {
+    if (!planted || dt > 0.1 || dt <= 0) {
+      turning = false;
+      swing = null;
+      return false;
+    }
+    if (!turning && Math.abs(delta) < 0.32 * dt) return false;
+    let far = 0;
+    for (const leg of legs) {
+      point(leg.goal, pose, leg.ankle);
+      point(leg.to, pose, leg.tip);
+      leg.to.lerp(leg.goal, 0.25);
+      if (!turning) leg.pin.copy(leg.to);
+      leg.distance = gap.subVectors(leg.pin, leg.to).setY(0).length();
+      far = Math.max(far, leg.distance);
+    }
+    turning = true;
+    if (!swing) {
+      if (far < 0.06 && Math.abs(delta) < 0.25 * dt) {
+        if (far < 0.004) {
+          turning = false;
+          return false;
+        }
+        for (const leg of legs) leg.pin.lerp(leg.to, 1 - Math.exp(-dt * 17));
+      }
+      if (far >= 0.06) {
+        const speed = Math.abs(delta) / dt;
+        swing = legs[0].distance > legs[1].distance ? legs[0] : legs[1];
+        duration = MathUtils.clamp(0.72 / Math.max(speed, 0.01), 0.15, 0.23);
+        lift = Math.min(0.07, 0.18 * far + 0.008 * speed);
+        phase = 0;
+      }
+    }
+    phase = Math.min(1, phase + dt / (duration || 1));
+    for (const leg of legs) {
+      const moving = leg === swing;
+      gap.subVectors(leg.pin, leg.to).setY(0);
+      gap.clampLength(0, 0.26);
+      if (moving) {
+        gap.multiplyScalar(1 - MathUtils.smoothstep(phase, 0, 1));
+        gap.y = 4 * lift * phase * (1 - phase);
+        if (phase >= 1) leg.pin.copy(leg.to);
+      }
+      leg.goal.add(gap);
+      place(pose, leg);
+    }
+    if (phase >= 1) swing = null;
+    return true;
+  }
+
   function blend(pose, previous, weight) {
     if (weight <= 0 || weight >= 1) return blendPose(pose, previous, weight);
     for (const leg of legs) {
@@ -182,5 +240,6 @@ export function steps({ bones, point }) {
     for (const leg of legs) place(pose, leg);
   }
   blend.separate = separate;
+  blend.pivot = pivot;
   return blend;
 }
