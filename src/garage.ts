@@ -614,9 +614,9 @@ export function garage(
     if (entry.mode === "in") car.entry = null;
     else if (entry.remote) entry.t = entry.length;
     else {
-      const spot = entry.end!;
+      const spot = exitSpot(car) ?? alight(car, walls) ?? entry.end!;
       park(car);
-      p.place(spot.x, spot.z, spot.angle, spot.y);
+      p.place(spot.x, spot.z, spot.angle!, spot.y);
     }
   }
   // The driver's door must open and the path past its swing must be clear.
