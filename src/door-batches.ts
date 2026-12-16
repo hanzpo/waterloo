@@ -49,8 +49,7 @@ export function collectDoors(world: World, frames: DoorFrame[]) {
         return;
       }
       const key = o.geometry.id + "-" + o.material.id;
-      if (!items.has(key))
-        items.set(key, { list: [], source: o } as unknown as Batch);
+      if (!items.has(key)) items.set(key, { list: [], source: o, mesh: null! });
       const batch = items.get(key)!;
       const swing = frame.leaves.find(
         ([group]) => group === o.parent || group === o.parent!.parent,

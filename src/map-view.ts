@@ -196,7 +196,7 @@ export function mapGestures(
     drag: boolean;
   function anchor() {
     from = span();
-    point = view.at(...(from as unknown as [number, number]));
+    point = view.at(from[0], from[1]);
     initial = view.scale;
   }
   canvas.onpointerdown = (e) => {

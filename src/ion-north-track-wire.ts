@@ -197,17 +197,17 @@ function span(
 ) {
   const n = Math.max(2, Math.ceil((a.d - c.d) / 8));
   const sag = Math.min(0.31, 0.0048 * (a.d - c.d));
-  let prev = a;
+  let prev: Pick<Hold, "contact" | "high"> = a;
   for (let j = 1; j <= n; j++) {
     const t = j / n;
-    let next = c;
+    let next: Pick<Hold, "contact" | "high"> = c;
     if (j < n) {
       const d = a.d + (c.d - a.d) * t;
       const p = line.sample(d);
       const contact = [p.x, p.y + 5.71, p.z];
       const high = raised(contact, 0.66 - sag * 4 * t * (1 - t));
       wire(mesh, contact, high, 0.019, 0x3f3e3b, true);
-      next = { contact, high } as unknown as Hold;
+      next = { contact, high };
     }
     wire(mesh, prev.contact, next.contact, 0.028, 0x302a27);
     wire(mesh, prev.high, next.high, 0.022, 0x473e36, true);

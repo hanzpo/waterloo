@@ -119,9 +119,8 @@ export function carSound(audio: AudioContext) {
     others.sort((a, b) => a[0] - b[0]);
     motors[0](own, 1, dt);
     for (const i of [1, 2]) {
-      const [d, car] =
-        others[i - 1] ?? ([] as unknown as [number, Car | undefined]);
-      motors[i](car, car ? 0.8 * fade(d, 7) : 0, dt);
+      const other = others[i - 1];
+      motors[i](other?.[1], other ? 0.8 * fade(other[0], 7) : 0, dt);
     }
     const speed = own ? Math.hypot(own.velocity ?? 0, own.slide ?? 0) : 0;
     const t = audio.currentTime;

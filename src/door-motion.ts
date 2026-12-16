@@ -196,14 +196,18 @@ function pose(bank: Bank) {
 
 // Half the length of a rider's or driver's vehicle. A vehicle needs the
 // doorway clear for its whole body, and sooner the faster it approaches.
-function vehicle(p: Player) {
-  if (!p) return 0;
+// A player here, or another player as the server reports them.
+type Walker = Pick<Player, "x" | "y" | "z" | "vx" | "vz" | "seated" | "car"> & {
+  board?: unknown;
+};
+
+function vehicle(p: Walker) {
   if (p.board) return 0.9;
   if (p.seated === "driver" && p.car) return p.car.length / 2;
   return 0;
 }
 
-function occupied(bank: Bank, p: Player) {
+function occupied(bank: Bank, p: Walker | null) {
   const d = bank.frame.d;
   const reach = p ? vehicle(p) : 0;
   if (!p || (p.seated && !reach) || Math.abs((p.y ?? 0) - d.y) > 0.88)
@@ -358,7 +362,7 @@ export function driveDoors(
   }
   // Swing a manual door open ahead of a moving rider or driver whose path
   // crosses the doorway, early enough for the vehicle's speed.
-  function approach(p: Player) {
+  function approach(p: Walker) {
     const reach = vehicle(p);
     if (!reach) return;
     const vx = p.vx || 0,
@@ -391,21 +395,17 @@ export function driveDoors(
     }
   }
   function step(p: Player | null, dt: number, peers?: Map<number, Peer>) {
-    approach(p!);
+    if (p) approach(p);
     if (peers)
       for (const peer of peers.values())
-        if (peer.zone === "world" && (peer.board || peer.car))
-          approach(peer as unknown as Player);
+        if (peer.zone === "world" && (peer.board || peer.car)) approach(peer);
     for (const bank of active) {
-      let present = occupied(bank, p!);
+      let present = occupied(bank, p);
       const returns = bank.limit > Math.PI / 2;
       let blocked = returns && present && againstReturn(bank, p);
       if ((!present || returns) && peers?.size)
         for (const peer of peers.values()) {
-          if (
-            peer.zone === "world" &&
-            occupied(bank, peer as unknown as Player)
-          ) {
+          if (peer.zone === "world" && occupied(bank, peer)) {
             present = true;
             if (!returns) break;
             blocked ||= againstReturn(bank, peer);

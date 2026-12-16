@@ -48,7 +48,7 @@ export function tickGesture(p: Actor, dt: number) {
 // Only a person on the same floor, directly in front and visible through
 // the current collision layout can react. A closed moving leaf counts.
 export function inReach(
-  actor: Player,
+  actor: Pick<Player, "x" | "y" | "z" | "angle">,
   target: Target | null | undefined,
   walls: Walls,
   reach = 1.124,

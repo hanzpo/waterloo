@@ -136,14 +136,12 @@ function fixtures(body: ReturnType<typeof batch>, edges: Edge[]) {
       body.index.push(head, head + 1, head + 2, head, head + 2, head + 3);
     }
     block(-0.983, 0.983, -0.406, -0.337, 0.927, 0.965);
+    const end = (u: number) => {
+      const [a, b] = local(u, 0, 0);
+      return harper.point(a, b);
+    };
     function obstacle(a: number, b: number, r: number, height: number) {
-      edges.push([
-        ...harper.point(...(local(a, 0, 0) as unknown as [number, number])),
-        ...harper.point(...(local(b, 0, 0) as unknown as [number, number])),
-        r,
-        y - 0.12,
-        y + height,
-      ] as unknown as Edge);
+      edges.push([...end(a), ...end(b), r, y - 0.12, y + height]);
     }
     obstacle(-0.82, 0.82, 0.31, 0.94);
     if (!bin) return;

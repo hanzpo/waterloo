@@ -219,7 +219,7 @@ export function remotePlayers({
       swing &&
       p.zone === campus &&
       now - p.started < 950 &&
-      inReach(p as unknown as Player, player, walls, 1.3) &&
+      inReach(p, player, walls, 1.3) &&
       startGesture(player, "react", -p.actionSide!)
     )
       hitBack(p);

@@ -171,9 +171,10 @@ const grade = (p: number[]) =>
   p[2] === lower || p[2] === -0.018 ? 0 : p[2] - 0.019;
 const lawn = ([x, z, u = x, v = z]: number[]) => point(u, v, -0.018);
 export const harperSkateCuts = [
-  [...west, ...east].map((p) =>
-    harper.point(...(lawn(p) as unknown as [number, number])),
-  ),
+  [...west, ...east].map((p) => {
+    const [u, v] = lawn(p);
+    return harper.point(u, v);
+  }),
 ];
 
 type Face = [a: number[], b: number[], c: number[], kind: string];

@@ -141,7 +141,11 @@ export function createCar(
           x: pivot.x * scale,
           y: pivot.y * scale,
           z: pivot.z * scale,
-        } as unknown as Wheel);
+          pivot: new T.Group(),
+          rest: new T.Vector3(),
+          up: new T.Vector3(),
+          out: new T.Vector3(),
+        });
       }
       if (!o.isMesh) return;
       o.castShadow = o.receiveShadow = true;
@@ -165,20 +169,18 @@ export function createCar(
       if (isPane) o.castShadow = false;
     });
     for (const wheel of wheels) {
-      const { object } = wheel;
-      const pivot = new T.Group();
+      const { object, pivot } = wheel;
       pivot.name = "axle_" + wheel.code;
       pivot.position.copy(object.position);
       object.position.set(0, 0, 0);
       object.parent!.add(pivot);
       pivot.add(object);
-      wheel.pivot = pivot;
-      wheel.rest = pivot.position.clone();
+      wheel.rest.copy(pivot.position);
       const local = new T.Matrix3()
         .setFromMatrix4(pivot.parent!.matrixWorld)
         .invert();
-      wheel.up = new T.Vector3(0, 1 / scale, 0).applyMatrix3(local);
-      wheel.out = new T.Vector3(1 / scale, 0, 0).applyMatrix3(local);
+      wheel.up.set(0, 1 / scale, 0).applyMatrix3(local);
+      wheel.out.set(1 / scale, 0, 0).applyMatrix3(local);
     }
     root.add(hull);
     return { hull, wheels };

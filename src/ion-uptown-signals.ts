@@ -156,12 +156,7 @@ export function animatedSigns(mesh: SceneMesh) {
       changed = true;
       if (key in signs) {
         for (const { i, v, y } of group.corners)
-          uv.setY(
-            i,
-            ((state as unknown as number) < 0
-              ? v!
-              : y! + (state as unknown as number) * 98) / 1024,
-          );
+          uv.setY(i, (signs[key] < 0 ? v! : y! + signs[key] * 98) / 1024);
       } else {
         for (const { i, column, x, stride } of group.corners)
           uv.setX(i, (x! + stride! * (state as number[])[column!]) / 2048);
