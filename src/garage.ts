@@ -858,6 +858,7 @@ export function garage(
             angle: car.angle + car.offset.angle,
           }
         : { x: car.x, y: car.y, z: car.z, angle: car.angle });
+    car.offset = null;
     park(car, settled(car, { x, y, z, angle }));
     car.left = Date.now() - age * 1000;
     if (!was) return;
