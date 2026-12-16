@@ -285,7 +285,7 @@ export function counterService({
     if (owed) till.restore(owed);
     const ready = till.step(dt);
     const range =
-      p.indoor || p.y < -1.36
+      p.y < -1.36
         ? Infinity
         : Math.hypot(p.x - 208.38, p.z + 105.873, p.y - 0.046);
     const order = till.order;

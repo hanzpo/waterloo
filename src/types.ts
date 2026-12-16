@@ -10,6 +10,7 @@ import type {
   Vector3,
 } from "three";
 import type { Build } from "./build.ts";
+import type { Entry } from "./garage-entry.ts";
 import type { Run } from "./ion.ts";
 import type { Bus } from "./road-types.ts";
 import type { createCar } from "./car-model.ts";
@@ -269,20 +270,6 @@ interface Pose {
   angle: number;
 }
 
-// A driver getting in or out. Places are in the cabin frame, except for the
-// start and the end in the world.
-export interface CarEntry {
-  mode: string;
-  t: number;
-  length?: number;
-  start?: { x: number; z: number; angle: number } | null;
-  end?: { x: number; y: number; z: number; angle: number };
-  remote?: boolean;
-  from?: { x: number; z: number; yaw: number };
-  body?: number[] | null;
-  path?: { x: number; z: number }[];
-}
-
 // How the body of a car stands on the ground or falls.
 export interface CarBody {
   h: number;
@@ -336,7 +323,7 @@ export interface Car extends Pose {
   rig: ReturnType<typeof createCar> | null;
   edge: WallEdge | null;
   driver: Player | null;
-  entry: CarEntry | null;
+  entry: Entry | null;
   held: boolean;
   loose: boolean;
   velocity: number;
@@ -391,7 +378,6 @@ export interface Person {
   y: number;
   z: number;
   angle: number;
-  indoor?: boolean;
 }
 
 // A player, a friend or a parked scooter that a bus or a train carries.
@@ -521,6 +507,12 @@ export interface Action {
   tower?: string;
   balance?: boolean;
   coffee?: boolean;
+}
+
+// What the player can do here with F.
+export interface Offer {
+  name: string;
+  run: () => unknown;
 }
 
 // A destination with an arrival point and maybe a door.

@@ -125,7 +125,7 @@ export interface Bank {
 }
 
 type Visitor = { x: number; y: number; z: number } & Partial<
-  Pick<Player, "indoor" | "seated">
+  Pick<Player, "seated">
 > & { board?: unknown };
 
 interface PanelParts {
@@ -206,12 +206,7 @@ function vehicle(p: Player) {
 function occupied(bank: Bank, p: Player) {
   const d = bank.frame.d;
   const reach = p ? vehicle(p) : 0;
-  if (
-    !p ||
-    (p.seated && !reach) ||
-    p.indoor ||
-    Math.abs((p.y ?? 0) - d.y) > 0.88
-  )
+  if (!p || (p.seated && !reach) || Math.abs((p.y ?? 0) - d.y) > 0.88)
     return false;
   const dx = p.x - d.x,
     dz = p.z - d.z;
@@ -311,7 +306,7 @@ export function driveDoors(
     }
 
   function nearby(p: Visitor, key?: string) {
-    if (p.indoor || p.board || p.seated) return;
+    if (p.board || p.seated) return;
     let best: Bank | undefined,
       score = Infinity;
     // A keyed request is from another player. Use their precise door and
@@ -365,7 +360,7 @@ export function driveDoors(
   // crosses the doorway, early enough for the vehicle's speed.
   function approach(p: Player) {
     const reach = vehicle(p);
-    if (!reach || p.indoor) return;
+    if (!reach) return;
     const vx = p.vx || 0,
       vz = p.vz || 0,
       speed = Math.hypot(vx, vz);

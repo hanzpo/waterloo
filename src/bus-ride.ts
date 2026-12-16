@@ -119,7 +119,7 @@ export function busActions(
   // Walls, doors and the push of a moving bus, after each step. The road
   // traffic reports its own hits.
   function cross(p: Player, fromX: number, fromZ: number, dt = 1 / 60) {
-    if (p.ion || p.bus || p.indoor || p.car || p.seated || p.tap) return;
+    if (p.ion || p.bus || p.car || p.seated || p.tap) return;
     for (const car of buses) {
       if (!car.mesh?.root.visible || car.gone) continue;
       if ((p.x - car.x) ** 2 + (p.z - car.z) ** 2 > 60) continue;

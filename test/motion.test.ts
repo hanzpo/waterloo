@@ -69,7 +69,7 @@ function session() {
     input: { y?: number; run?: boolean; x?: number; brake?: boolean } = {},
   ) {
     for (let i = 0; i < Math.round(n * 90); i++)
-      p.step(1 / 90, { x: 0, y: 0, ...input }, 0, walls, false);
+      p.step(1 / 90, { x: 0, y: 0, ...input }, 0, walls);
   }
   return { p, walls, advance };
 }
@@ -139,7 +139,7 @@ function scooter(x = 0, z = 0, angle = Math.PI, dt = 1 / 90) {
     input: { y?: number; brake?: boolean; x?: number } = {},
   ) => {
     for (let i = 0; i < Math.round(n / dt); i++)
-      p.step(dt, { x: 0, y: 0, ...input }, 0, walls, false);
+      p.step(dt, { x: 0, y: 0, ...input }, 0, walls);
   };
   advance(p.mountWalk! + 0.5);
   return { p, walls, advance };
@@ -543,7 +543,7 @@ test("a jump pressed as the player is knocked down does not fire on getting up",
   const dt = 1 / 90;
   let jumped = false;
   for (let t = 0; t < Player.downTime + 1; t += dt) {
-    p.step(dt, { x: 0, y: 0 }, 0, walls, false);
+    p.step(dt, { x: 0, y: 0 }, 0, walls);
     jumped ||= p.air;
   }
   assert.equal(p.down, 0);
@@ -570,7 +570,7 @@ test("A jetpack climbs while held, steers over low walls, stops at tall ones and
   p.jet = true;
   const run = (n: number, input: { up?: boolean; x?: number }) => {
     for (let i = 0; i < n; i++)
-      p.step(1 / 90, { x: 0, y: 0, ...input }, 0, walls, false);
+      p.step(1 / 90, { x: 0, y: 0, ...input }, 0, walls);
   };
   assert.equal(p.jump(), false);
   run(180, { up: true });

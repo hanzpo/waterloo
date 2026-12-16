@@ -125,7 +125,6 @@ export function limeRigs(
     // assigning so fast travel can reuse every rig from the previous area.
     for (const [s, model] of active) {
       if (
-        !p.indoor &&
         s !== p.board &&
         !s.held &&
         (s.aboard || model.spot === s.x + "," + s.z) &&
@@ -139,29 +138,28 @@ export function limeRigs(
       active.delete(s);
       spare.push(model);
     }
-    if (!p.indoor)
-      for (const s of (parked as Near).near?.(eye) ?? (parked as Board[])) {
-        const { x, z, angle } = s;
-        const d2 = (x - eye.x) ** 2 + (z - eye.z) ** 2;
-        if (s === p.board || d2 >= range2) continue;
-        let model = active.get(s);
-        if (!model) {
-          model = spare.pop() ?? createLime(lime, { parked: true });
-          active.set(s, model);
-          scene.add(model.root);
-          model.root.visible = true;
-          model.spot = s.aboard ? null : x + "," + z;
-          if (!s.aboard) align(model.root, x, z, angle, groundY(x, z), 0);
-        }
-        if (s.aboard) {
-          model.root.position.set(x, s.y!, z);
-          model.root.rotation.set(0, angle, 0);
-        }
-        const d = camera
-          ? camera.position.distanceTo(model.root.position)
-          : Math.sqrt(d2);
-        model.detail(d, phone);
+    for (const s of (parked as Near).near?.(eye) ?? (parked as Board[])) {
+      const { x, z, angle } = s;
+      const d2 = (x - eye.x) ** 2 + (z - eye.z) ** 2;
+      if (s === p.board || d2 >= range2) continue;
+      let model = active.get(s);
+      if (!model) {
+        model = spare.pop() ?? createLime(lime, { parked: true });
+        active.set(s, model);
+        scene.add(model.root);
+        model.root.visible = true;
+        model.spot = s.aboard ? null : x + "," + z;
+        if (!s.aboard) align(model.root, x, z, angle, groundY(x, z), 0);
       }
+      if (s.aboard) {
+        model.root.position.set(x, s.y!, z);
+        model.root.rotation.set(0, angle, 0);
+      }
+      const d = camera
+        ? camera.position.distanceTo(model.root.position)
+        : Math.sqrt(d2);
+      model.detail(d, phone);
+    }
     const pedal = p.board?.kind === "bike";
     if (cycle && (!drive || !pedal || cyclePaint !== p.board!.paint)) {
       cycle.root.removeFromParent();

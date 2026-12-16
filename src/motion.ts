@@ -299,12 +299,6 @@ export class Walls {
     return hit;
   }
 }
-export interface Cutting {
-  bay: FenceBay;
-  side: number;
-  time: number;
-  face: number;
-}
 // A pull on two bars of a steel fence, from 0 to 1.
 export interface Pull {
   bay: FenceBay;
@@ -372,11 +366,7 @@ export class Player {
     seen?: boolean,
   ) => void;
   declare remote?: boolean;
-  // Another player's cut has no details here, only that it happens.
-  declare sawing?: Cutting | "remote" | null;
-  declare bending?:
-    (Pull & { goal: number[]; face: number; time: number }) | null;
-  declare squeezing?: { bay: FenceBay; goals: number[][]; time: number } | null;
+  declare cutting?: boolean;
   declare ionPass?: boolean;
   declare car: Car | null;
   declare ion: TrainRide | null;
@@ -400,7 +390,6 @@ export class Player {
   declare appearance?: Look;
   declare name?: string;
   declare item?: string | null;
-  declare indoor?: boolean;
   declare action: string | null;
   static downTime = 4.6;
   static riseTime = 1.53;
@@ -507,7 +496,7 @@ export class Player {
   place(x: number, z: number, angle: number, height = 0) {
     Object.assign(this, {
       x,
-      y: this.indoor ? 0 : groundY(x, z, height),
+      y: groundY(x, z, height),
       z,
       angle,
       vx: 0,
@@ -568,7 +557,7 @@ export class Player {
   }
   // A jump within reach of a fence becomes a vault. A tall fence is a
   // slower climb, and a drop or a wall on the far side keeps a plain jump.
-  vaultOver(walls: Walls, inside: boolean) {
+  vaultOver(walls: Walls) {
     const fx = Math.sin(this.angle),
       fz = Math.cos(this.angle);
     const hit = walls.crossing(
@@ -585,7 +574,7 @@ export class Player {
     const length = fence + hit.edge.r + 0.72,
       ex = this.x + fx * length,
       ez = this.z + fz * length;
-    const floor = inside ? 0 : groundY(ex, ez, this.y + 0.3);
+    const floor = groundY(ex, ez, this.y + 0.3);
     if (Math.abs(floor - this.y) > 1) return false;
     const probe = { x: 0, y: this.y, z: 0, vault: true, lift: 9 };
     for (let i = 1; i <= 4; i++) {
@@ -726,7 +715,7 @@ export class Player {
     steer: number,
     throttle: number,
     brake: boolean | number | undefined,
-    inside: boolean,
+    flat = false,
   ) {
     const lime = this.board?.kind === "bike" ? Player.bike : Player.lime;
     const rolling =
@@ -761,7 +750,7 @@ export class Player {
       gas *
       Math.min(lime.launch, lime.power / Math.max(Math.abs(forward), 0.1)) *
       clamp((lime.top - forward) / lime.governor, 0, 1);
-    forward += (motor - 9.81 * (inside ? 0 : this.grade(fx, fz))) * dt;
+    forward += (motor - 9.81 * (flat ? 0 : this.grade(fx, fz))) * dt;
     if (back) {
       const target = lime.back * throttle;
       forward += clamp(target - forward, -lime.walk * dt, lime.walk * dt);
@@ -822,12 +811,12 @@ export class Player {
   }
   // Walk up to the deck, take the bars, then step on one foot at a time.
   // Getting off steps down to the side the same way.
-  boarding(dt: number, walls: Walls, inside: boolean) {
+  boarding(dt: number, walls: Walls) {
     this.lean = damp(this.lean, 0, 11, dt);
     this.turn = damp(this.turn, 0, 11, dt);
     if (this.state === "mount") this.stepOn(dt, walls);
     else this.stepOff(walls);
-    this.y = inside ? 0 : groundY(this.x, this.z, this.y);
+    this.y = groundY(this.x, this.z, this.y);
   }
   stepOn(dt: number, walls: { resolve(p: Body, r: number): unknown }) {
     const { time, mountWalk: walk, mountStart: start, board } = this;
@@ -888,7 +877,6 @@ export class Player {
     },
     cam: number,
     walls: Walls,
-    inside: boolean,
   ) {
     this.time += dt;
     this.boost = Math.max(0, this.boost - dt);
@@ -917,7 +905,7 @@ export class Player {
     // A board or a fall can overtake a jump request before this step.
     if (this.leap) {
       this.leap = false;
-      if (!this.board && !this.air && !this.vaultOver(walls, inside)) {
+      if (!this.board && !this.air && !this.vaultOver(walls)) {
         this.air = true;
         this.vy = 5.2;
         this.base = this.y;
@@ -926,20 +914,20 @@ export class Player {
     }
     if (this.hop) return this.climbing(dt);
     if (this.board && (this.state === "mount" || this.state === "dismount"))
-      return this.boarding(dt, walls, inside);
+      return this.boarding(dt, walls);
     const { x, y, brake, up } = this.down ? { x: 0, y: 0 } : input;
     const run = !this.down && !this.crouching && input.run;
     const a = this.x,
       b = this.z;
     // A worn jetpack lifts while held and otherwise falls like any jump.
-    const flying = this.jet && !this.board && !this.down && !inside;
+    const flying = this.jet && !this.board && !this.down;
     this.thrust = flying && !!up;
     if (this.thrust && !this.air) {
       this.air = true;
       this.base = this.y;
       this.vy = Math.max(this.vy, 0);
     }
-    if (this.board) this.scoot(dt, x, y, brake, inside);
+    if (this.board) this.scoot(dt, x, y, brake);
     else if (flying && this.air) {
       const mag = Math.hypot(x, y),
         moving = mag > 0.05;
@@ -969,11 +957,9 @@ export class Player {
 
       const pace = this.crouching
         ? 1
-        : inside
-          ? 2.4
-          : run
-            ? 5.1 + (this.boost ? 1.1 : 0)
-            : 1.88;
+        : run
+          ? 5.1 + (this.boost ? 1.1 : 0)
+          : 1.88;
       const desired = moving
         ? pace * Math.min(mag, 1) * Math.max(0, Math.cos(diff))
         : 0;
@@ -981,7 +967,7 @@ export class Player {
       // A direction change or release of the stick is a deliberate plant.
       const current = Math.hypot(this.vx, this.vz);
       const drive =
-        run && !inside && current >= 1.84
+        run && current >= 1.84
           ? 3.1 + clamp((current - 2.6) / 1.1, 0, 1) * 1.15
           : 9.2;
       const speed = Math.min(desired, current + drive * dt);
@@ -1009,17 +995,15 @@ export class Player {
     this.vault = this.air && !flying && !this.board && height - this.base > 0.3;
     this.lift = height - this.base;
     if (this.board) {
-      if (!inside) {
-        const px = this.x,
-          pz = this.z;
-        this.bounds(radius);
-        this.bounce(px, pz, 0);
-      }
+      const px = this.x,
+        pz = this.z;
+      this.bounds(radius);
+      this.bounce(px, pz, 0);
     } else if (this.vault) {
       const x = this.x,
         z = this.z;
       walls.resolve(this, radius);
-      const floor = inside ? 0 : groundY(this.x, this.z, this.base + 0.3);
+      const floor = groundY(this.x, this.z, this.base + 0.3);
       this.vault = false;
       if (walls.blocked(this, radius) && Math.abs(floor - this.base) > 1) {
         this.x = x;
@@ -1028,7 +1012,7 @@ export class Player {
       }
     } else walls.resolve(this, radius);
     this.y = height;
-    if (!inside && !this.board) this.bounds(radius);
+    if (!this.board) this.bounds(radius);
     // Roll over small changes of grade and curbs without a vertical snap.
     if (this.air && flying) {
       this.base = groundY(this.x, this.z, this.y);
@@ -1043,7 +1027,7 @@ export class Player {
         this.vy = 0;
       }
     } else if (this.air) {
-      this.base = inside ? 0 : groundY(this.x, this.z, this.base);
+      this.base = groundY(this.x, this.z, this.base);
       this.vy -= 18 * dt;
       this.y = Math.max(this.base, this.y + this.vy * dt);
       if (this.vy < 0 && this.y <= this.base) {
@@ -1051,11 +1035,10 @@ export class Player {
         this.vy = 0;
       }
     } else {
-      const floor = inside ? 0 : groundY(this.x, this.z, this.y);
+      const floor = groundY(this.x, this.z, this.y);
       const rise = floor - this.y;
       const { down, up } = this.stepLimit;
-      if (inside) this.y = floor;
-      else if (rise < -down && rise > -3) {
+      if (rise < -down && rise > -3) {
         // Walk or roll off a ledge, such as a platform edge, and fall.
         this.air = true;
         this.base = floor;

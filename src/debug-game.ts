@@ -2,7 +2,6 @@ import type { PerspectiveCamera, Raycaster, Scene, WebGLRenderer } from "three";
 import type { driveDoors } from "./door-motion.ts";
 import type { film } from "./film.ts";
 import type { geese } from "./geese.ts";
-import type { Room } from "./inside.ts";
 import type { Player } from "./motion.ts";
 import type { multiplayer } from "./multiplayer.ts";
 import type { crowd, human } from "./people.ts";
@@ -17,7 +16,7 @@ export interface DebugGame {
   flock: ReturnType<typeof geese>;
   setYaw(value: number): number;
   p: Player;
-  travel(place: Destination, exit?: boolean): void;
+  travel(place: Destination): void;
   enter(place: Place, counter?: number): void;
   byId: typeof byId;
   network: ReturnType<typeof multiplayer>;
@@ -29,7 +28,6 @@ export interface DebugGame {
   renderFrame: ReturnType<typeof film>;
   student: Rig;
   pose: ReturnType<typeof human>;
-  readonly active: World | Room;
   readonly walkers: ReturnType<typeof crowd>;
 }
 

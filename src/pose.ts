@@ -242,7 +242,7 @@ export function studentPose(
   function hands(dt: number) {
     if (holding(p)) {
       sawTime += dt;
-      bite = damp(bite, p.sawing ? 1 : 0, 7, dt);
+      bite = damp(bite, p.cutting ? 1 : 0, 7, dt);
       holdSaw(bite, sawTime, p.state === "down");
     } else bite = 0;
     if (p.bars) bars = p.bars;

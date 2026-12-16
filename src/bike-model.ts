@@ -203,7 +203,6 @@ export function parkedBikes(scene: T.Scene, bikes: Board[]) {
         !bike.held &&
         !bike.away &&
         bike !== p.board &&
-        !p.indoor &&
         (bike.x - eye.x) ** 2 + (bike.z - eye.z) ** 2 < range * range;
       let rig = shown.get(bike);
       if (!keep) {

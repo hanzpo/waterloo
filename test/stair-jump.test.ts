@@ -8,7 +8,7 @@ quantumWalls(walls);
 
 function land(p: Player, cam: number, run: boolean) {
   for (let i = 0; i < 135 && (i < 2 || p.air); i++)
-    p.step(1 / 90, { x: 0, y: run ? 1 : 0, run }, cam, walls, false);
+    p.step(1 / 90, { x: 0, y: run ? 1 : 0, run }, cam, walls);
   assert.equal(p.air, false);
 }
 
@@ -36,7 +36,7 @@ test("a running jump down or up a flight lands on the step below the feet", () =
       const p = new Player();
       p.place(x, z, cam + Math.PI, f.surface(from));
       for (let i = 0; i < 20; i++)
-        p.step(1 / 90, { x: 0, y: 1, run: true }, cam, walls, false);
+        p.step(1 / 90, { x: 0, y: 1, run: true }, cam, walls);
       const y = p.y;
       p.jump();
       land(p, cam, true);

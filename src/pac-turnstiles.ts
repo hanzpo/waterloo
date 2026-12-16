@@ -334,8 +334,7 @@ export function turnstiles(b: Build, walls: Walls) {
   function step(p: Player, dt: number) {
     const [u, v] = pacFrame.local(p.x, p.z);
     const distance = u - laneU;
-    const nearby =
-      !p.indoor && Math.abs(p.y - playing) < 1.5 && Math.abs(distance) < 2.54;
+    const nearby = Math.abs(p.y - playing) < 1.5 && Math.abs(distance) < 2.54;
     if (!nearby && !moving) return;
     moving = false;
     for (const g of gates) {

@@ -38,9 +38,6 @@ const frame = new T.Matrix4(),
   point = new T.Vector3(),
   pose = {} as EntryPose;
 
-// `turn` is the only place that sets an entry, so it is always one of these.
-export const entryOf = (car: Car) => car.entry as Entry | null;
-
 // Only a car with a hinged door has a way in and out to play. In any other
 // car the driver sits or is gone.
 function turn(car: Car, next: Entry | null) {
@@ -56,7 +53,7 @@ export const getOut = (car: Car, end: Stand & { y: number }) =>
 // so a car leaves "out" as soon as their game stops saying so. The way in
 // plays one time, because the walk in their own game takes longer.
 export function reported(car: Car, fresh: boolean, flags: number) {
-  const out = entryOf(car)?.mode === "out";
+  const out = car.entry?.mode === "out";
   if (flags & gettingOut) {
     if (!out) turn(car, { mode: "out", remote: true, t: 0 });
   } else if (fresh || out)
@@ -103,7 +100,7 @@ export function freeDriver(car: Car, driver: Player) {
 
 // Runs the entry on. Returns where the player stands once they are out.
 export function advance(car: Car, dt: number) {
-  const entry = entryOf(car),
+  const entry = car.entry,
     p = car.driver!;
   if (!entry) return null;
   entry.t += dt;
@@ -120,7 +117,7 @@ export function advance(car: Car, dt: number) {
 // Holds the driver at the wheel, or in the pose of their entry.
 export function poseDriver(car: Car) {
   const { mesh } = car,
-    entry = entryOf(car),
+    entry = car.entry,
     p = car.driver!;
   mesh.cabin.updateWorldMatrix(true, false);
   if (entry) choreograph(car, entry, p);

@@ -83,7 +83,6 @@ import { lerp, smoothstep } from "./ease.ts";
 
 export function seatNear(p: Player) {
   if (
-    p.indoor ||
     p.board ||
     p.car ||
     p.tap ||

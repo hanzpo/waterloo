@@ -97,7 +97,7 @@ test("A touch skips someone already reacting, a shove does not", () => {
 
 test("Animation events cannot select another participant, a floor or an arbitrary animation", () => {
   const p = new Player(),
-    s = snapshot(p, "world");
+    s = snapshot(p);
   for (const side of [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
     assert.ok(validGesture(["gesture", side], s));
   for (const args of [
@@ -111,5 +111,5 @@ test("Animation events cannot select another participant, a floor or an arbitrar
   ])
     assert.equal(validGesture(args!, s), false);
   p.state = "mount";
-  assert.equal(validGesture(["gesture", 1], snapshot(p, "world")), false);
+  assert.equal(validGesture(["gesture", 1], snapshot(p)), false);
 });

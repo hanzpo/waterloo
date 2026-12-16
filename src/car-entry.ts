@@ -1,4 +1,3 @@
-import type { CarEntry } from "./types.ts";
 import { clamp } from "./scalar.ts";
 import { delta } from "./motion.ts";
 import { lerp, smoothstep as ease } from "./ease.ts";
@@ -17,7 +16,15 @@ interface Spot {
 interface Point extends Spot {
   y: number;
 }
-type Entry = Omit<CarEntry, "t"> & { t?: number };
+interface Entry {
+  mode: string;
+  t?: number;
+  length?: number;
+  start?: { x: number; z: number; angle: number } | null;
+  from?: { x: number; z: number; yaw: number };
+  body?: number[] | null;
+  path?: { x: number; z: number }[];
+}
 type Spots = ReturnType<typeof entrySpots>;
 
 // The hinged driver's door, see mountDoor.

@@ -113,7 +113,7 @@ test("New options round trip independently and original looks keep their numeric
         assert.equal(actorId(look), t.sex);
         assert.ok(
           validSnapshot(
-            snapshot({ ...new Player(), appearance: look } as Player, "world"),
+            snapshot({ ...new Player(), appearance: look } as Player),
           ),
         );
       }
@@ -126,20 +126,17 @@ test("New options round trip independently and original looks keep their numeric
 });
 test("Only the appearance field can carry a checked profile code, including while driving", () => {
   const look = customLook({ ...initial, sex: 1, hair: 16, pattern: 8 });
-  const state = snapshot(
-    {
-      ...new Player(),
-      appearance: look,
-      state: "drive",
-      car: { id: 999, brake: true },
-      steer: -1,
-      x: -969.999,
-      z: -969.999,
-      y: 97.999,
-      speed: 13.999,
-    } as Player,
-    "a".repeat(20),
-  );
+  const state = snapshot({
+    ...new Player(),
+    appearance: look,
+    state: "drive",
+    car: { id: 999, brake: true },
+    steer: -1,
+    x: -969.999,
+    z: -969.999,
+    y: 97.999,
+    speed: 13.999,
+  } as Player);
   assert.ok(validSnapshot(state));
   assert.ok(JSON.stringify(state).length <= 180);
   for (const key of [
@@ -170,7 +167,7 @@ test("Shuffle changes actor, travel keeps the look, and the room cannot pick an 
     }
     p.appearance = i;
     p.place(305, -135, 0);
-    const s = snapshot(p, "world");
+    const s = snapshot(p);
     assert.ok(validSnapshot(s));
     assert.equal(s[10], i);
     assert.ok(validSnapshot(s.slice(0, 10)));

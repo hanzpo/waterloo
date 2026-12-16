@@ -117,17 +117,13 @@ export function bounce(scene: T.Scene) {
         slot.size.value.fromArray(zone.bounds.hi).sub(slot.lo.value);
         slot.grid.value = grid;
       })
-      .catch((e: number) => {
+      .catch((e: unknown) => {
         if (slot.zone === zone) slot.zone = null;
         zone.retry = performance.now() + 30000;
         console.warn("Using ambient light in " + zone.name, e);
       });
   }
-  const update = (
-    p: { x: number; y: number; z: number },
-    inside: unknown,
-    dt: number,
-  ) => {
+  const update = (p: { x: number; y: number; z: number }, dt: number) => {
     uniforms.bounceGain.value = 1 / Math.max(0.05, scene.environmentIntensity);
     if (!window.DecompressionStream) return;
     let closest: {
@@ -161,7 +157,7 @@ export function bounce(scene: T.Scene) {
         used && s.grid.value
           ? Math.min(1, s.fade + dt * 3.3)
           : Math.max(0, s.fade - dt * 3.85);
-      s.weight.value = inside ? 0 : s.fade;
+      s.weight.value = s.fade;
       if (!used && s.zone && !s.fade) {
         s.grid.value?.dispose();
         s.grid.value = null;

@@ -26,7 +26,7 @@ export function addPeople(
   peers: Map<number, Peer> | undefined,
   range: number,
 ) {
-  if (!p.ion && !p.bus && !p.car && !p.indoor && !onOverpass(p))
+  if (!p.ion && !p.bus && !p.car && !onOverpass(p))
     list.push({
       x: p.x,
       z: p.z,

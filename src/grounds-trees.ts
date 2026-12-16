@@ -64,11 +64,7 @@ export function vergeTrees(b: Build, data: Campus) {
   }
 }
 
-export function forest(
-  world: World,
-  data: Campus,
-  models: [...GLTF[], FontFaceSet],
-) {
+export function forest(world: World, data: Campus, models: GLTF[]) {
   const groups = new Map<string, T.Matrix4[]>();
   const trees = data.trees;
   for (const [x, z, species, size, angle, soil, spread] of trees) {
@@ -127,13 +123,10 @@ export function forest(
 }
 
 // One instanced group per cell and species, keyed "x,z,species".
-export function treeBatches(
-  groups: Map<string, T.Matrix4[]>,
-  models: (GLTF | FontFaceSet)[],
-) {
+export function treeBatches(groups: Map<string, T.Matrix4[]>, models: GLTF[]) {
   const batches: T.Group[] = [];
   for (const [k, list] of groups) {
-    const model = (models[+k.split(",")[2]] as GLTF).scene;
+    const model = models[+k.split(",")[2]].scene;
     model.updateMatrixWorld(true);
     const batch = new T.Group();
     batch.name = "Trees";

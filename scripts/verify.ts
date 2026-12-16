@@ -93,15 +93,14 @@ try {
           1 / 90,
           { x: 0, y: 1, run: true },
           Math.atan2(p.x - place.x, p.z - place.z),
-          g.active.walls,
-          false,
+          g.world.walls,
         );
       }
       if (near >= (place.store ? 2.44 : 3.6))
         failures.push([place.id, "door", near]);
       g.enter(place);
       visited++;
-      const stores = (g.active.actions as Action[]).filter(
+      const stores = (g.world.actions as Action[]).filter(
         (a) => a.store && (!place.walkIn || a.building === place.id),
       );
       if (
@@ -123,8 +122,7 @@ try {
             1 / 90,
             { x: 0, y: 1, run: true },
             Math.atan2(p.x - goal.x, p.z - goal.z),
-            g.active.walls,
-            !place.walkIn,
+            g.world.walls,
           );
         }
         if (Math.hypot(p.x - goal.x, p.z - goal.z) > 2.19)
@@ -141,8 +139,8 @@ try {
         )
           failures.push([place.id, a.name, "prompt"]);
         if (
-          g.active.walls.resolve(p, 0.31) ||
-          g.active.layout.some(
+          g.world.walls.resolve(p, 0.31) ||
+          g.world.layout.some(
             ([x, z, w, d, bh]: number[]) =>
               (bh === undefined || Math.abs(p.y - bh) < 1.81) &&
               Math.abs(x - p.x) < w / 2 &&
@@ -227,7 +225,6 @@ try {
             { x: 0, y: 1, run: true },
             Math.atan2(p.x - u!, p.z - v!),
             g.world.walls,
-            false,
           );
           // Check the exported models too. A clear collision path can
           // still go through an uncut panel in the GLB.
@@ -278,7 +275,7 @@ try {
     }
     g.travel(g.byId.BR);
     for (let i = 0; i < 810; i++)
-      p.step(1 / 90, { x: 0, y: 1, run: true }, 0.34, g.world.walls, false);
+      p.step(1 / 90, { x: 0, y: 1, run: true }, 0.34, g.world.walls);
     if (p.z >= 23) failures.push(["underpass", p.x, p.z]);
     const bones = ["upperarm_L", "upperarm_R", "forearm_L", "forearm_R"].map(
       (name) => g.student.scene.getObjectByName(name)!,

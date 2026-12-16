@@ -74,7 +74,7 @@ export function footPlacement(
       toe.getWorldPosition(ball);
       const wx = p.x + ball.x * cos + ball.z * sin,
         wz = p.z - ball.x * sin + ball.z * cos;
-      const height = p.indoor ? 0 : floor(wx, wz, p.y) - p.y;
+      const height = floor(wx, wz, p.y) - p.y;
       // A different storey across a wall, parapet or bridge is not a step.
       leg.elevation = damp(
         leg.elevation,

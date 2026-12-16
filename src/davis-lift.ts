@@ -1,4 +1,4 @@
-import type { LiftRide, Tone } from "./lift-trip.ts";
+import type { LiftMenu, LiftRide } from "./lift-trip.ts";
 import type { CanvasTexture, MeshBasicMaterial } from "three";
 // ELV 1819 and 0819 occupy the same shaft opposite circulation. Its
 // opening is offset toward the west. Both panels stack at the long jamb.
@@ -436,7 +436,7 @@ export function installDavisLift(world: World) {
     if (Math.abs(p.y - basement) < 0.1) return "Main floor";
     if (Math.abs(p.y - decks[0]) < 0.1) return "Basement";
   }
-  function call(p: Player, tone: Tone) {
+  function call(p: Player, ...[, , , tone]: LiftMenu) {
     const destination = at(p);
     if (!destination) return;
     const from = p.y < -1 ? 0 : 1,

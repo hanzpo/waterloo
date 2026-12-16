@@ -28,7 +28,6 @@ export function walkBothWays(
         { x: 0, y: 1, run: true },
         Math.atan2(p.x - x, p.z - z),
         walls,
-        false,
       );
       assert.ok(
         Math.abs(p.y - before) < 0.06,

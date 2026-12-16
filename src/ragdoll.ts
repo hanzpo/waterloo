@@ -384,7 +384,6 @@ export class Ragdoll {
   declare owner: Player;
   declare size: number;
   declare rig: NonNullable<ReturnType<typeof ragdollRig>>;
-  declare indoor: boolean;
   declare from: Record<string, QuaternionLike>;
   // Middle, turn, speed and spin of each part, and where the step began.
   at = new Float64Array(total * 3);
@@ -408,7 +407,6 @@ export class Ragdoll {
     this.rig = rig;
     this.owner = owner;
     this.size = owner.stature ?? 1;
-    this.indoor = !!owner.indoor;
     owner.lean = 0;
     this.from = Object.fromEntries(
       Object.entries(rig.bones).map(([name, bone]) => [
@@ -1306,10 +1304,8 @@ export class Ragdoll {
     const edges = (this.edges ??= balls.map(() => []));
     for (let i = 0; i < count; i++) {
       const j = i * 3;
-      if (!this.indoor) {
-        const y = groundY(x[j], x[j + 2], floor[i]);
-        if (y - floor[i] < 0.45 || x[j + 1] > y) floor[i] = y;
-      }
+      const y = groundY(x[j], x[j + 2], floor[i]);
+      if (y - floor[i] < 0.45 || x[j + 1] > y) floor[i] = y;
       edges[i].length = 0;
       for (const s of walls.near(x[j], x[j + 2]))
         if (!s.vehicle && floor[i] + 0.1 >= s.lowY && floor[i] <= s.highY)
@@ -1404,7 +1400,7 @@ export class Ragdoll {
         k = Math.cos(owner.angle);
       owner.x = hips.x - (clipHips.x * k + clipHips.z * s) * size;
       owner.z = hips.z - (clipHips.z * k - clipHips.x * s) * size;
-      if (!this.indoor) owner.y = groundY(owner.x, owner.z, owner.y);
+      owner.y = groundY(owner.x, owner.z, owner.y);
     }
     bodies.delete(this);
     const kept = Object.entries(bones).map(([name, bone]) => [
@@ -1539,16 +1535,14 @@ export function stepBodies(
   dt: number,
   {
     walls,
-    indoor,
     vehicles,
     people,
     mine,
   }: {
     walls: Walls;
-    indoor: boolean;
     vehicles: Iterable<Vehicle>;
     people: Player[];
-    mine: Car;
+    mine: Car | null;
   },
 ) {
   round++;
@@ -1556,7 +1550,7 @@ export function stepBodies(
   const awake = [];
   for (const body of bodies) {
     if (body.owner.limp !== body) bodies.delete(body);
-    else if (body.indoor === !!indoor) awake.push(body);
+    else awake.push(body);
   }
   if (!awake.length) return;
   moving.length = 0;
@@ -1698,7 +1692,7 @@ export function stepBodies(
     body.middle(d);
     owner.x = d.x;
     owner.z = d.z;
-    owner.y = body.indoor ? 0 : groundY(d.x, d.z, owner.y);
+    owner.y = groundY(d.x, d.z, owner.y);
     owner.air = false;
     owner.vy = owner.pushX = owner.pushZ = 0;
   }

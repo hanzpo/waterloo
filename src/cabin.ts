@@ -449,7 +449,6 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
   const ready = (p: Player) =>
     !p.ion &&
     !p.bus &&
-    !p.indoor &&
     !p.car &&
     !p.seated &&
     !p.tap &&

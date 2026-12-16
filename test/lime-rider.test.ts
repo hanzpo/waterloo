@@ -171,8 +171,6 @@ test("Lime · fast travel reuses nearby parked rigs and keeps distant stops out 
   assert.equal(scene.children[0], parked);
   assert.equal(parked.position.x, fleet[1].x);
   assert.equal(parked.rotation.y, fleet[1].angle);
-  update({ ...fleet[1], indoor: true } as Player, null);
-  assert.equal(scene.children.length, 0);
 });
 
 test("Lime · signed travel excludes slip, approach and teleports, and peer steering wraps across π", () => {

@@ -18,7 +18,7 @@ import { thirdFloor } from "./math-third.ts";
 import { bridgeAndStairs } from "./math-bridge.ts";
 import { mcGrid, third } from "./math-link.ts";
 import { floorWalls } from "./plan.ts";
-import { studyTable } from "./inside.ts";
+import { studyTable } from "./study-table.ts";
 import { fitOut } from "./retail.ts";
 import { Build, textures as t } from "./build.ts";
 export function math(b: Build) {
@@ -478,7 +478,7 @@ function lounges(world: World) {
     "#36262c",
   );
   thirdFloor(b, { wall, table, zone });
-  fitOut(b, { id: "MC" }, actions, layout, table);
+  fitOut(b, "MC", actions, layout);
   for (const a of actions) {
     const [x, z] = mcGrid.point(a.x, a.z);
     world.actions.push({

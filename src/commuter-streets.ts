@@ -18,7 +18,6 @@ export function streetWalkers(
   let lastX = Infinity,
     lastZ = Infinity;
   return (player: Person) => {
-    if (player.indoor) return;
     if (Math.hypot(player.x - lastX, player.z - lastZ) < 9) return;
     lastX = player.x;
     lastZ = player.z;

@@ -21,6 +21,9 @@ import {
 } from "../src/session.ts";
 import { Player } from "../src/motion.ts";
 import { cityExtent } from "../src/city-extent.ts";
+const elsewhere = (p: Player, zone: string) =>
+  [zone, ...snapshot(p).slice(1)] as PlayerState;
+
 test("anonymous invites use exactly 128 bits of hexadecimal", () => {
   assert.ok(roomKey.test(crypto.randomUUID().replaceAll("-", "")));
   for (const s of ["", "lobby", "x".repeat(32), "1".repeat(33)])
@@ -56,21 +59,21 @@ test("display names are short plain text", () => {
 test("players see others only in the same zone and nearby", () => {
   const p = new Player();
   p.place(0, 0, 0);
-  const a = snapshot(p, "world");
+  const a = snapshot(p);
   p.place(60, 60, 0);
-  const b = snapshot(p, "world");
+  const b = snapshot(p);
   p.place(80, 80, 0);
-  const c = snapshot(p, "world");
+  const c = snapshot(p);
   assert.ok(inSight(a, b));
   assert.ok(!inSight(a, c));
-  assert.ok(!inSight(a, snapshot(p, "MC")));
+  assert.ok(!inSight(a, elsewhere(p, "MC")));
   assert.ok(!inSight(a, null!));
 });
 test("public packets carry only game state, stay bounded and wrap repeated turns", () => {
   const p = new Player();
   p.place(102, 38, 65 * Math.PI);
   p.waving = 3;
-  const s = snapshot(p, "MC");
+  const s = elsewhere(p, "MC");
   assert.ok(validSnapshot(s));
   assert.equal(s[8], 1);
   assert.ok(!validSnapshot([...s, "bogus"]));
@@ -93,7 +96,7 @@ test("public packets carry only game state, stay bounded and wrap repeated turns
 });
 test("a doorway event is transient and requires an on-foot world pose", () => {
   const p = new Player();
-  const state = snapshot(p, "world");
+  const state = snapshot(p);
   const request = ["open", "37690/-75289/2520/0"];
   assert.ok(validDoorRequest(request, state));
   assert.ok(validDoorRequest(["open", "1240152/151539/80/1"], state));
@@ -111,9 +114,9 @@ test("a doorway event is transient and requires an on-foot world pose", () => {
   ])
     assert.equal(validDoorRequest(invalid!, state), false);
   assert.equal(validDoorRequest(request, null), false);
-  assert.equal(validDoorRequest(request, snapshot(p, "M3")), false);
+  assert.equal(validDoorRequest(request, elsewhere(p, "M3")), false);
   p.state = "mount";
-  assert.equal(validDoorRequest(request, snapshot(p, "world")), false);
+  assert.equal(validDoorRequest(request, snapshot(p)), false);
 });
 test("a driver's snapshot carries the car, steering and lamps", () => {
   const p = new Player();
@@ -121,27 +124,17 @@ test("a driver's snapshot carries the car, steering and lamps", () => {
   p.car = { id: 7, brake: true, reverse: true } as Car;
   p.steer = -0.4;
   p.change("drive");
-  const s = snapshot(p, "world");
+  const s = snapshot(p);
   assert.equal(s.length, 14);
   assert.deepEqual(s.slice(11), [7, -0.4, 3]);
   assert.equal(carOf(s), 7);
   assert.ok(validSnapshot(s));
   assert.equal(states[s[4]!], "drive");
-  p.car!.entry = { mode: "in" } as {
-    mode: string;
-    t: number;
-    start?: { x: number; z: number; angle: number };
-    remote?: boolean;
-  };
-  assert.equal(snapshot(p, "world")[13], 7);
-  p.car!.entry = { mode: "out" } as {
-    mode: string;
-    t: number;
-    start?: { x: number; z: number; angle: number };
-    remote?: boolean;
-  };
-  assert.equal(snapshot(p, "world")[13], 11);
-  assert.ok(validSnapshot(snapshot(p, "world")));
+  p.car!.entry = { mode: "in", remote: true, t: 0 };
+  assert.equal(snapshot(p)[13], 7);
+  p.car!.entry = { mode: "out", remote: true, t: 0 };
+  assert.equal(snapshot(p)[13], 11);
+  assert.ok(validSnapshot(snapshot(p)));
   p.car!.entry = null;
   for (const bad of [
     [...s.slice(0, 11), 7.5, 0, 0],
@@ -153,7 +146,7 @@ test("a driver's snapshot carries the car, steering and lamps", () => {
   ])
     assert.equal(validSnapshot(bad), false);
   p.car = null;
-  assert.equal(carOf(snapshot(p, "world")), -1);
+  assert.equal(carOf(snapshot(p)), -1);
 });
 
 test("a crowded public room shows each player only the nearest others in sight", () => {
@@ -193,18 +186,17 @@ test("a crouch adds up to 0.2 to the jetpack slot, below the jetpack thresholds"
       { x: 0, y: 1, crouch: true, run: true },
       0,
       walls as unknown as Walls,
-      true,
     );
-  const s = snapshot(p, "world");
+  const s = snapshot(p);
   assert.ok(validSnapshot(s));
   assert.ok(Math.abs((s[6]! as number) - 0.2) < 0.002 && (s[4]! as number) < 3);
   p.jet = true;
-  assert.ok(Math.abs((snapshot(p, "world")[6]! as number) - 0.7) < 0.002);
+  assert.ok(Math.abs((snapshot(p)[6]! as number) - 0.7) < 0.002);
   p.jet = false;
   assert.ok(p.speed <= 1.01);
   assert.equal(p.jump(), false);
   for (let i = 0; i < 60; i++)
-    p.step(1 / 60, { x: 0, y: 0 }, 0, walls as unknown as Walls, true);
-  assert.ok((snapshot(p, "world")[6]! as number) < 0.01);
+    p.step(1 / 60, { x: 0, y: 0 }, 0, walls as unknown as Walls);
+  assert.ok((snapshot(p)[6]! as number) < 0.01);
   assert.equal(p.jump(), true);
 });

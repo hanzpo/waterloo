@@ -9,7 +9,6 @@ import { expansion } from "./exp-interior.ts";
 import { columbia } from "./health-levels.ts";
 import { textures as t, PI } from "./build.ts";
 import { fitOut } from "./retail.ts";
-import { byId } from "./places.ts";
 const white = 0xe4e0d7,
   metal = 0x383938,
   steel = 0xa6a7a5;
@@ -24,7 +23,7 @@ export function health(b: Build, data: Campus) {
   // Keep the fitted counter collisions on the lower floor of the café.
   const kiosk: Build = Object.create(b);
   kiosk.walls = b.walls.between(-0.036, 3.475);
-  fitOut(kiosk, byId.AHS, b.actions, b.layout);
+  fitOut(kiosk, "AHS", b.actions, b.layout);
   // Hallman supplies the exterior walls and the link below 1653.
   edge([-57.527, -358.007], [-25.285, -358.007]);
   edge(

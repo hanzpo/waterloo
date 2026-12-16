@@ -1,4 +1,4 @@
-import type { Place } from "./types.ts";
+import type { Offer, Place } from "./types.ts";
 import type { World } from "./world.ts";
 import type { Player } from "./motion.ts";
 import { iconTowers } from "./places.ts";
@@ -19,7 +19,6 @@ export interface Options {
   enter: (place: Place, counter?: number) => void;
   lobbies: World["icon"];
   study: (id: string) => Promise<void>;
-  offer: (name: string, fn: () => unknown) => void;
 }
 
 export function iconActions({
@@ -30,7 +29,6 @@ export function iconActions({
   enter,
   lobbies,
   study,
-  offer,
 }: Options) {
   function lift(name: string, floor: number) {
     const tower = iconTowers.find((entry) => entry.tower === name)!;
@@ -56,7 +54,7 @@ export function iconActions({
       button("Amenities <b>8</b>", () => visit(amenityLevel));
   }
 
-  return function nearby() {
+  return function nearby(): Offer | undefined {
     if (p.air || p.down || p.action || p.vault || p.car || p.board) return;
     const lobby = lobbyAt(p.x, p.z, p.y);
     if (!lobby && !amenitiesAt(p.x, p.z, p.y)) return;
@@ -82,7 +80,7 @@ export function iconActions({
           seat = chair;
         }
       }
-      if (seat) return offer("Sit down", () => takeSeat(p, seat));
+      if (seat) return { name: "Sit down", run: () => takeSeat(p, seat) };
     }
     if (nearest?.kind === "lift") {
       const floor = !lobby
@@ -90,9 +88,12 @@ export function iconActions({
         : p.y > galleryHeight - 0.5
           ? galleryHeight
           : iconFloor;
-      offer(nearest.name, () => lift(nearest.tower ?? lobby!.tower, floor));
-    } else if (nearest?.kind === "study") {
-      offer(nearest.name, () => study("ICON"));
+      return {
+        name: nearest.name,
+        run: () => lift(nearest.tower ?? lobby!.tower, floor),
+      };
     }
+    if (nearest?.kind === "study")
+      return { name: nearest.name, run: () => study("ICON") };
   };
 }

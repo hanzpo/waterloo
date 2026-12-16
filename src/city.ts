@@ -288,7 +288,7 @@ export function buildCityTile(
   key: string,
   raw: CityTile,
   limit: number,
-  models: [...GLTF[], FontFaceSet] | null | undefined,
+  models: GLTF[] | null | undefined,
   streets?: StreetTile,
 ) {
   const data = boardwalkPlazaTile(
@@ -551,12 +551,7 @@ interface Tile {
 export function city(
   scene: T.Scene,
   walls: Walls,
-  {
-    mobile = false,
-    trees: models,
-  }: { mobile?: boolean; trees: [...GLTF[], FontFaceSet] } = {} as {
-    trees: [...GLTF[], FontFaceSet];
-  },
+  { mobile = false, trees: models }: { mobile?: boolean; trees?: GLTF[] } = {},
 ) {
   const root = new T.Group();
   root.name = "City";

@@ -12,7 +12,6 @@ import { davisWalls } from "./davis-floor.ts";
 import { davisCourt } from "./davis-court.ts";
 import { textures as t, Build, PI } from "./build.ts";
 import { fitOut } from "./retail.ts";
-import { byId } from "./places.ts";
 import { readingRoom } from "./davis-library.ts";
 
 const enamel = 0xe4ded2,
@@ -178,7 +177,7 @@ export function davis(b: Build, data: Campus) {
   const hall = new Build(300);
   hall.walls = w;
   lectureCorridors(hall, data);
-  fitOut(hall, byId.DC, b.actions, b.layout);
+  fitOut(hall, "DC", b.actions, b.layout);
   readingRoom(hall, b.actions);
   directions(hall);
   const group = hall.finish();

@@ -99,7 +99,7 @@ export function human(
     if (p.seatFrame) {
       p.seatFrame.decompose(root.position, root.quaternion, root.scale);
     } else {
-      root.position.set(p.x, p.indoor ? 0 : (p.y ?? groundY(p.x, p.z)), p.z);
+      root.position.set(p.x, p.y ?? groundY(p.x, p.z), p.z);
       root.rotation.set(0, p.angle, p.lean, "YXZ");
     }
     bikes(p, riding);

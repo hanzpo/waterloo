@@ -226,7 +226,7 @@ export function passengerActions(trips: Run[], walls: Walls) {
     hit?: (from: { x: number; z: number }, speed: number, side: number) => void,
     dt = 1 / 60,
   ) {
-    if (p.ion || p.bus || p.indoor || p.car || p.seated || p.tap) return;
+    if (p.ion || p.bus || p.car || p.seated || p.tap) return;
     for (const trip of trips) {
       if (!trip.visible) continue;
       const { position } = trip;

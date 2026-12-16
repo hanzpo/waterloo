@@ -15,7 +15,14 @@ import { nameTag } from "./name-tag.ts";
 import { human } from "./people.ts";
 import { bikeCode } from "./ride-code.ts";
 import { clamp } from "./scalar.ts";
-import { boardOf, carOf, cleanName, rideOf, states } from "./session.ts";
+import {
+  boardOf,
+  campus,
+  carOf,
+  cleanName,
+  rideOf,
+  states,
+} from "./session.ts";
 
 type PoseFn = ReturnType<typeof human>;
 
@@ -163,7 +170,6 @@ export function remotePlayers({
   scene,
   cast,
   player,
-  zone,
   walls,
   fleet,
   boards,
@@ -174,8 +180,7 @@ export function remotePlayers({
   scene: Scene;
   cast: ReturnType<typeof actorLibrary>;
   player: Player;
-  zone: () => string;
-  walls: () => Walls;
+  walls: Walls;
   fleet: ReturnType<typeof garage>;
   boards: ReturnType<typeof boardFleet>;
   parking: ReturnType<typeof remoteParking>;
@@ -212,9 +217,9 @@ export function remotePlayers({
     if (
       tickGesture(p, dt) &&
       swing &&
-      p.zone === zone() &&
+      p.zone === campus &&
       now - p.started < 950 &&
-      inReach(p as unknown as Player, player, walls(), 1.3) &&
+      inReach(p as unknown as Player, player, walls, 1.3) &&
       startGesture(player, "react", -p.actionSide!)
     )
       hitBack(p);
@@ -231,7 +236,7 @@ export function remotePlayers({
       other.y = p.y;
       other.z = p.z;
       other.angle = p.angle;
-      if (carOf(packet) >= 0 && p.zone === zone())
+      if (carOf(packet) >= 0 && p.zone === campus)
         fleet.remote(other, packet[11], packet[12], packet[13], range);
       else parking.release(other);
     }
@@ -243,7 +248,6 @@ export function remotePlayers({
     const { packet } = m,
       riding = ridingOf(packet),
       { x, y, z, angle, speed } = p;
-    other.indoor = p.zone !== "world";
     other.x = x;
     other.y = y;
     other.z = z;
@@ -272,7 +276,7 @@ export function remotePlayers({
     const { other } = rig,
       hands = handsOf(packet);
     other.item = hands >= 0 && hands < pulling ? "chainsaw" : null;
-    other.sawing = hands === cutting ? "remote" : null;
+    other.cutting = hands === cutting;
     if (hands !== pulling) {
       rig.pull = other.bars = null;
       return;
@@ -352,7 +356,7 @@ export function remotePlayers({
       p.vz = Math.cos(p.angle) * p.speed;
       takeBlow(p, dt, now);
       const range = Math.hypot(player.x - p.x, player.z - p.z, player.y - p.y);
-      if (p.zone !== zone() || range > viewRange || (p.aboard && !m.carried))
+      if (p.zone !== campus || range > viewRange || (p.aboard && !m.carried))
         hide(id, p, m, range);
       else show(id, p, m, range, dt);
     },

@@ -119,7 +119,7 @@ export function randomLook(previous = -1, random = Math.random) {
 
 interface SavedProfile {
   name: string;
-  look: string | number | null;
+  look: Look;
   fresh: boolean;
   shown?: boolean;
 }

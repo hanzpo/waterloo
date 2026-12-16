@@ -39,7 +39,6 @@ function atCounter(p: Player) {
     p.z >= -108.966 &&
     p.z <= -106.249 &&
     Math.abs(p.y - 0.046) < 0.29 &&
-    !p.indoor &&
     !p.air &&
     !p.board &&
     !p.car &&

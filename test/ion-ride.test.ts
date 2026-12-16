@@ -129,7 +129,7 @@ function walk(p: Player, t: number, yaw: number, input = forward) {
   if (p.ion) frame(p, t, input, yaw);
   else {
     track(dt, p, null, t);
-    p.step(dt, input, yaw, world.walls, false);
+    p.step(dt, input, yaw, world.walls);
     track.cross(p, x, z);
   }
   assert.ok(Math.hypot(p.x - x, p.z - z, p.y - y) < 0.048, "sill continuity");

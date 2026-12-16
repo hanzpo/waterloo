@@ -1402,5 +1402,3 @@ export function arrival(place: Destination, exit = false) {
     z: place.z + Math.cos(a) * d,
   };
 }
-
-export const entries = places.filter((p) => p.interior && !p.walkIn);

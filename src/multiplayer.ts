@@ -24,6 +24,7 @@ import { hearState, newPeer, remotePlayers } from "./multiplayer-players.ts";
 import { roomLink } from "./multiplayer-link.ts";
 import { roomMenu } from "./multiplayer-menu.ts";
 import {
+  campus,
   cleanChat,
   cleanName,
   playerName,
@@ -62,8 +63,7 @@ export interface Options {
   fleet: ReturnType<typeof garage>;
   boards: ReturnType<typeof boardFleet>;
   buses: ReturnType<typeof busShare>;
-  zone: () => string;
-  walls: () => Walls;
+  walls: Walls;
   paused: () => boolean;
   carry: (peer: Peer, ride: Aboard) => unknown;
   on: {
@@ -94,7 +94,6 @@ export function multiplayer({
   fleet,
   boards,
   buses,
-  zone,
   walls,
   paused,
   carry,
@@ -146,7 +145,6 @@ export function multiplayer({
     scene,
     cast,
     player,
-    zone,
     walls,
     fleet,
     boards,
@@ -230,7 +228,7 @@ export function multiplayer({
     },
     gesture([id, hand]) {
       const peer = peers.get(id);
-      if (!peer || peer.zone !== zone() || paused()) return;
+      if (!peer || peer.zone !== campus || paused()) return;
       const kind = gestures[Math.abs(hand) - 1];
       if (startGesture(peer, kind, Math.sign(hand), 0.11))
         peer.started = performance.now();
@@ -281,8 +279,7 @@ export function multiplayer({
   function atRest(state: PlayerState) {
     state[5] = 0;
     state[8] = 0;
-    if (player.air && !player.indoor)
-      state[9] = groundY(player.x, player.z, player.y);
+    if (player.air) state[9] = groundY(player.x, player.z, player.y);
     const pose = player.car
       ? "drive"
       : player.board
@@ -295,7 +292,7 @@ export function multiplayer({
   }
   function send(now: number) {
     if (now < nextSend || !link.open(true)) return;
-    const state = snapshot(player, zone());
+    const state = snapshot(player);
     const message = JSON.stringify(paused() ? atRest(state) : state);
     if (message === lastSent) return;
     link.send(message);

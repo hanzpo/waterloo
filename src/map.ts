@@ -3,9 +3,7 @@ import type { city } from "./city.ts";
 import type { Atlas, MapPlace } from "./large-map.ts";
 import type { BusRoute } from "./bus-guide.ts";
 import type { Friend } from "./multiplayer.ts";
-import type { Room } from "./inside.ts";
-import type { World } from "./world.ts";
-import type { Action, Campus, Destination, Place } from "./types.ts";
+import type { Action, Campus, Destination } from "./types.ts";
 import type { Player } from "./motion.ts";
 import { scooterGrid } from "./vehicle-grid.ts";
 import "./atlas.css";
@@ -31,7 +29,7 @@ export type City = ReturnType<typeof city>;
 export function maps(
   data: Campus,
   player: Player,
-  go: (place: Destination, exit?: boolean) => void,
+  go: (place: Destination) => void,
   close: () => void,
   notify: (msg: string, time?: number) => void,
   peers: { values(): Iterable<Friend> },
@@ -146,7 +144,6 @@ export function maps(
     scale: number,
     angle: number,
     mini: boolean,
-    interior?: Place | null,
     atlas?: Atlas,
   ) {
     const { width: w, height: h } = g.canvas;
@@ -186,7 +183,7 @@ export function maps(
         player,
         peers,
         byId,
-        interior || player,
+        player,
       );
       g.restore();
       return;
@@ -234,8 +231,7 @@ export function maps(
           mini ? 24 : 22,
         );
     }
-    const here = interior || player;
-    g.translate(here.x, here.z);
+    g.translate(player.x, player.z);
     g.rotate(-player.angle);
     g.scale(1 / scale, 1 / scale);
     g.beginPath();
@@ -251,57 +247,10 @@ export function maps(
     g.fill();
     g.restore();
   }
-  function indoor(
-    g: CanvasRenderingContext2D,
-    room: Room,
-    yaw: number,
-    zone: string,
-  ) {
-    const size = g.canvas.width,
-      scale = (size - 42) / Math.hypot(room.w, room.d);
-    g.clearRect(0, 0, size, size);
-    g.save();
-    g.translate(size / 2, size / 2);
-    g.rotate(yaw);
-    g.scale(scale, scale);
-    g.fillStyle = "#334346";
-    g.fillRect(-room.w / 2, -room.d / 2, room.w, room.d);
-    g.fillStyle = "#859190";
-    for (const [x, z, w, d] of room.layout)
-      g.fillRect(
-        x - w / 2,
-        z - d / 2,
-        Math.max(w, 2 / scale),
-        Math.max(d, 2 / scale),
-      );
-    function dot(x: number, z: number, color: string) {
-      g.beginPath();
-      g.arc(x, z, 9 / scale, 0, Math.PI * 2);
-      g.fillStyle = color;
-      g.fill();
-    }
-    for (const a of room.actions) dot(a.x, a.z, "#ffd137");
-    for (const friend of peers.values())
-      if (friend.zone === zone) dot(friend.x, friend.z, "#57ede2");
-    dot(...(room.entrance as [number, number]), "#93ebae");
-    g.translate(player.x, player.z);
-    g.rotate(-player.angle);
-    g.scale(1 / scale, 1 / scale);
-    g.beginPath();
-    g.moveTo(0, 14);
-    g.lineTo(11, -12);
-    g.lineTo(0, -9);
-    g.lineTo(-11, -12);
-    g.closePath();
-    g.fillStyle = "white";
-    g.fill();
-    g.restore();
-  }
-  function tick(yaw: number, interior: Place | null, room: World | Room) {
-    if (interior) indoor(radar, room as Room, yaw, interior.id);
-    if (!interior) draw(radar, player.x, player.z, 1.44, yaw, true);
+  function tick(yaw: number) {
+    draw(radar, player.x, player.z, 1.44, yaw, true);
     const el = document.querySelector<HTMLElement>("#target")!;
-    el.hidden = !target || !!interior;
+    el.hidden = !target;
     if (!el.hidden) {
       const angle =
         Math.atan2(target!.x - player.x, -(target!.z - player.z)) + yaw;
@@ -320,12 +269,11 @@ export function maps(
       }
     }
   }
-  function open(panel: HTMLDialogElement, interior: Place | null) {
+  function open(panel: HTMLDialogElement) {
     openAtlas(panel, {
       draw,
       directory,
       player,
-      interior,
       target,
       city,
       routes: busRoutes?.(),

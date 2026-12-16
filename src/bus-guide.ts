@@ -81,7 +81,7 @@ export function busGuide() {
     }
   }
   function label(player: Player, clock: number) {
-    if (player.car || player.ion || player.board || player.indoor) return;
+    if (player.car || player.ion || player.board) return;
     let nearest = 6 ** 2,
       eta = Infinity,
       chosen: BusStop | undefined;

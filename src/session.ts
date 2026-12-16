@@ -128,9 +128,11 @@ export const holding = (p: Player) =>
 // and pulling bars adds 4.
 // A passenger adds the bus or train, the position and heading inside it,
 // and how far they have sat down, then the scooter or bike they are on.
-export function snapshot(p: Player, zone: string) {
+// The map that every player is on. The first slot of a state holds it.
+export const campus = "world";
+export function snapshot(p: Player) {
   const state: PlayerState = [
-    /^[A-Za-z0-9_-]{1,20}$/.test(zone) ? zone : "world",
+    campus,
     round(p.x, cityExtent[0] - 50, cityExtent[2] + 50),
     round(p.z, cityExtent[1] - 50, cityExtent[3] + 50),
     round(p.angle % (Math.PI * 2)),
@@ -174,8 +176,8 @@ export function snapshot(p: Player, zone: string) {
     );
     if (p.board?.code !== undefined) state.push(p.board.code);
   } else if (p.board?.code !== undefined) state.push(p.board.code);
-  else if (holding(p)) state.push(p.sawing ? 3 : 2);
-  else if (p.bending?.pull) state.push(4);
+  else if (holding(p)) state.push(p.cutting ? 3 : 2);
+  else if (p.bars) state.push(4);
   return state;
 }
 export const carOf = (s: State) => (s?.length === 14 ? s[11] : -1);

@@ -61,12 +61,10 @@ export interface Options {
     scale: number,
     angle: number,
     mini: boolean,
-    interior: Place | null,
     atlas: Atlas,
   ) => void;
   directory: MapPlace[];
   player: Player;
-  interior: Place | null;
   target: MapPlace | null;
   select: (p: MapPlace | undefined, request: boolean) => void;
   pin: (p: MapPlace) => void;
@@ -81,7 +79,6 @@ export function openAtlas(
     draw,
     directory,
     player,
-    interior,
     target,
     select,
     pin,
@@ -125,7 +122,7 @@ export function openAtlas(
   const way = $<HTMLButtonElement>("#pin"),
     jump = $<HTMLButtonElement>("#travel");
   const ctx = c.getContext("2d")!;
-  const here = interior || player;
+  const here = player;
   const tabs = [
     ...panel.querySelectorAll<HTMLButtonElement>(
       ".map-sheet nav button:not(#busMap)",
@@ -149,7 +146,7 @@ export function openAtlas(
     if (!panel.open || !c.isConnected) return;
     const ratio = c.width / view.width;
     labels.length = 0;
-    draw(ctx, view.x, view.z, view.scale * ratio, 0, false, interior, {
+    draw(ctx, view.x, view.z, view.scale * ratio, 0, false, {
       view,
       drawTiles,
       route,

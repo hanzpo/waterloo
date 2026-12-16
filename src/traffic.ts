@@ -178,8 +178,7 @@ export function roadTraffic(
     car.yield ??= (closing: number) =>
       closing > 2.5 ? (update as Struck).struck?.(car) : undefined;
   }
-  const onFoot = (p: Player) =>
-    !p.ion && !p.bus && !p.car && !p.down && !p.indoor;
+  const onFoot = (p: Player) => !p.ion && !p.bus && !p.car && !p.down;
   function strike(
     body: Parameters<typeof touch>[0],
     pose: Spot,

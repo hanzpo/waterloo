@@ -1,6 +1,5 @@
-import type { Action, Place, Store } from "./types.ts";
+import type { Action, Store } from "./types.ts";
 import type { Build } from "./build.ts";
-import { furnish } from "./furnishings.ts";
 import * as T from "three";
 import { davisCounter } from "./davis-counter.ts";
 import { nestedCups } from "./paper-cups.ts";
@@ -371,13 +370,10 @@ function counter(
 }
 export function fitOut(
   b: Build,
-  place: Pick<Place, "id" | "store">,
+  id: "DC" | "AHS" | "MC",
   actions: Action[],
   layout: number[][],
-  table?: (x: number, z: number) => void,
-  couch?: (x: number, z: number) => void,
 ) {
-  const { id, store } = place;
   const install = (s: Store, x: number, z: number, w = 6, face = 0) => {
     counter(b, s, x, z, w, face);
     const sin = Math.sin(face),
@@ -397,9 +393,7 @@ export function fitOut(
       face,
     });
   };
-  if (store) return furnish(b, place, install, layout);
-  const list = outlets[id as keyof typeof outlets];
-  if (!list) return;
+  const list = outlets[id];
   if (id === "DC") {
     actions.push(davisCounter(b, list[0] as Store));
     layout.push([208.38, -104.714, 8.37, 3.16]);
@@ -407,14 +401,8 @@ export function fitOut(
   } else if (id === "AHS") {
     install(list[0], -33.396, -313.781, 6.416);
     install(list[1], -27.963, -316.892, 4.435);
-  } else if (id === "MC") {
+  } else {
     install(list[0], 33.18, -6.969, 5.14, Math.PI);
     install(list[1], -23.955, 5.998, 7.638);
-  } else {
-    list.forEach((s, i: number) =>
-      install(s, (i - (list.length - 1) / 2) * 7.45, -7.06, 7.21),
-    );
-    for (let x of [-8, -4.5, 4.5, 8]) for (let z of [-1, 4]) table!(x, z);
-    for (let x of [-9, 9]) couch!(x, 7.21);
   }
 }

@@ -158,7 +158,7 @@ test("Walking straight from PAC fast travel crosses a single pair of SLC doors",
       opened = true;
     }
     doors.step(p, 1 / 90);
-    p.step(1 / 90, { x: 0, y: 1, run: false }, yaw, world.walls, false);
+    p.step(1 / 90, { x: 0, y: 1, run: false }, yaw, world.walls);
   }
   assert.ok(opened);
   assert.equal(studentLocation(p.x, p.z, p.y), "SLC · PAC expansion");
@@ -187,7 +187,7 @@ for (const run of [false, true])
           }
           previous = nearby;
           doors.step(p, 1 / 90);
-          p.step(1 / 90, { x: 0, y: direction, run }, yaw, world.walls, false);
+          p.step(1 / 90, { x: 0, y: direction, run }, yaw, world.walls);
           if (direction > 0 ? p.z < -77.6 : p.z > -52) break;
         }
         assert.ok(
