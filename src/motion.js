@@ -157,6 +157,15 @@ export class Walls {
       if (!edges.length) this.cells.delete(key);
     });
   }
+  // Put back an edge that was removed.
+  put(edge) {
+    const { x, z, dx, dz, r } = edge;
+    eachCell(x, z, x + dx, z + dz, 1 + r, (key) => {
+      if (!this.cells.has(key)) this.cells.set(key, []);
+      const edges = this.cells.get(key);
+      if (!edges.includes(edge)) edges.push(edge);
+    });
+  }
   // Every edge indexed in the grid cell around a point.
   near(x, z) {
     return this.cells.get(cell(x, z)) ?? none;

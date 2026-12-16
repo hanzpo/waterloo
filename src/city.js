@@ -642,7 +642,11 @@ export function outskirts() {
   return m;
 }
 
-export function city(scene, walls, { mobile = false, trees: models } = {}) {
+export function city(
+  scene,
+  walls,
+  { mobile = false, trees: models, on = {} } = {},
+) {
   const root = new T.Group();
   root.name = "City";
   scene.add(root);
@@ -693,12 +697,14 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
     tile.edges = edges.map(([x0, z0, x1, z1, r = 0.04, foot = -0.2, ceiling = 300]) =>
       walls.between(foot, ceiling).add([x0, z0], [x1, z1], r),
     );
+    on.built?.(group, tile.edges);
   }
   function drop(tile) {
     tile.dropped = true;
     tiles.delete(tile.key);
     for (const edge of tile.edges) walls.remove(edge);
     if (!tile.group) return;
+    on.dropped?.(tile.group, tile.edges);
     tile.group.removeFromParent();
     tile.group.traverse((o) => {
       if (o.isInstancedMesh) o.dispose();

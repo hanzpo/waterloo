@@ -87,7 +87,7 @@ export function multiplayer(
   noticed,
   sawed,
   carry,
-  { boards, refused, yours, traffic, joined, buses },
+  { boards, refused, yours, traffic, joined, buses, signs },
 ) {
   const pool = new Map(),
     peers = new Map(),
@@ -323,6 +323,11 @@ export function multiplayer(
     flush();
     socket.send(JSON.stringify(side ? ["cut", id, side] : ["bend", id]));
   }
+  function sign(id, way, speed) {
+    if (slot < 0 || socket?.readyState !== 1) return;
+    flush();
+    socket.send(JSON.stringify(["sign", id, way, speed]));
+  }
   function steal(car) {
     if (slot < 0 || socket?.readyState !== 1) return;
     flush();
@@ -476,6 +481,16 @@ export function multiplayer(
         if (Array.isArray(data))
           for (const [bay, side, age, mode] of data)
             sawed(bay, side, age, true, mode);
+        return;
+      }
+      if (id === "sign") {
+        if (Array.isArray(data)) signs(data[0], data[1], data[2], 0);
+        return;
+      }
+      if (id === "signs") {
+        if (Array.isArray(data))
+          for (const [sign, way, speed, age] of data)
+            signs(sign, way, speed, age);
         return;
       }
       if (id === "parked") {
@@ -865,6 +880,7 @@ export function multiplayer(
     hit,
     sendBuses,
     cut,
+    sign,
     openDoor,
     gesture,
     flush,

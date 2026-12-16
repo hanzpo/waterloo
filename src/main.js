@@ -174,6 +174,7 @@ import {
   squeeze,
 } from "./lot-fence.js";
 import { mendTime } from "./fence-lines.js";
+import { breakableSigns } from "./street-signs.js";
 import { holding } from "./session.js";
 import {
   places,
@@ -214,6 +215,7 @@ let network,
   gate,
   renderFrame,
   wash,
+  roadSigns,
   scene,
   camera,
   world,
@@ -909,6 +911,15 @@ function driveNoise(dt) {
   carNoise ??= carSound(audio);
   const own = p.car?.entry?.mode === "in" ? null : p.car;
   carNoise.update(dt, own, world.fleet.moving(), camera.position, muted || !!interior);
+}
+function clang({ x, z }, speed) {
+  const near =
+    1 - Math.hypot(x - camera.position.x, z - camera.position.z) / 70;
+  if (near <= 0 || interior) return;
+  const loud = near * near * Math.min(1, 0.35 + speed / 30);
+  tone(437, 0.5, 0.05 * loud, "triangle");
+  tone(1163, 0.34, 0.028 * loud, "triangle");
+  tone(2071, 0.2, 0.014 * loud);
 }
 function crashed(car, hit, own, marks) {
   carEffect.crash(car, hit, marks);
@@ -2431,6 +2442,9 @@ function frame(now) {
   driveNoise(dt);
   pull(dt);
   fenceTick(dt, interior ? null : p);
+  roadSigns.tick(interior ? null : p, (x, z) =>
+    world.fleet.nearby({ x, z }, 8),
+  );
   proximity();
   wash(p, interior, dt);
   hitch.lap("actions");
@@ -2640,7 +2654,12 @@ async function init() {
     console.error("ION vehicle unavailable", error);
   });
   world.fleet = garage(world, textures.contact, mobileGraphics);
-  world.city = city(scene, world.walls, { mobile: mobileGraphics, trees });
+  const tiles = {};
+  world.city = city(scene, world.walls, {
+    mobile: mobileGraphics,
+    trees,
+    on: tiles,
+  });
   (world.details ??= []).push(world.city.detail);
   world.traffic = traffic = roadTraffic(world, {
     mobile: mobileGraphics,
@@ -2665,6 +2684,33 @@ async function init() {
   uploads = campus.uploads;
   if (uploads) scene.add(uploads.group);
   world.group.add(...buildings);
+  roadSigns = breakableSigns(world, {
+    knocked(sign, ...hit) {
+      network.sign(...hit);
+      clang(sign, hit[2]);
+    },
+  });
+  roadSigns.register(world.group, {
+    skip: campus.shells && new Set(buildings),
+  });
+  for (const shell of campus.shells ?? [])
+    roadSigns.register(shell, { slack: 0.15, loose: false });
+  if (campus.shells)
+    for (const model of [
+      ...buildings.filter((o) => !o.userData.detail),
+      ...campus.models(),
+    ])
+      roadSigns.register(model);
+  Object.assign(tiles, {
+    built(group, edges) {
+      roadSigns.claim(edges);
+      roadSigns.register(group);
+    },
+    dropped(group, edges) {
+      roadSigns.disown(edges);
+      roadSigns.release(group);
+    },
+  });
   if (campus.cache) (world.details ??= []).push(() => campus.cache.step(p));
   world.sight = trackOcclusion(renderer, camera, buildings);
   active = world;
@@ -2760,8 +2806,13 @@ async function init() {
       joined: () => {
         stopFence();
         mendAll();
+        roadSigns.mendAll();
       },
       buses: traffic.share,
+      signs(id, way, speed, age) {
+        const sign = roadSigns.fell(id, way, speed, age);
+        if (sign && !age) clang(sign, speed);
+      },
     },
   );
   talk = chatBox({
@@ -2804,7 +2855,11 @@ async function init() {
     light: wash.register,
   });
   cast.preload();
-  campus.bind?.(wash.register);
+  campus.bind?.((model) => {
+    wash.register(model);
+    roadSigns.register(model);
+  }, roadSigns.release);
+  for (const model of campus.models?.() ?? []) roadSigns.register(model);
   interactAtIcon = iconActions({
     p, open, close, button, enter, lobbies: world.icon, study, offer,
   });

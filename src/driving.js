@@ -391,6 +391,42 @@ function impact(walls, pose) {
   return n > 1e-9 && { nx: nx / n, nz: nz / n, point, depth: deepest, edge };
 }
 
+// Break the signs that the next pose runs into. Returns the share of its
+// speed that the car keeps, or nothing when it hit no sign or was too slow.
+function plough(car, walls, pose, u, v) {
+  const speed = Math.hypot(u, v);
+  if (speed < 2.2) return 0;
+  const s = Math.sin(car.angle),
+    c = Math.cos(car.angle);
+  const x = (u * s + v * c) / speed,
+    z = (u * c - v * s) / speed;
+  const end = car.length * 0.5 - halfWidth;
+  let keep = 0;
+  for (let i = -2; i <= 2; i++) {
+    const p = carPoint(pose, 0, (i * end) / 2);
+    for (const edge of walls.near(p.x, p.z).slice()) {
+      const hit = edge.snap && overlap(pose, p, edge);
+      if (!hit || hit.dx * x + hit.dz * z > 0) continue;
+      if (!edge.snap(speed, Math.atan2(x, z))) continue;
+      const d = Math.max(hit.d, 1e-6),
+        nx = hit.dx / d,
+        nz = hit.dz / d;
+      knock(
+        car,
+        {
+          point: { x: p.x - nx * halfWidth, z: p.z - nz * halfWidth },
+          nx,
+          nz,
+          edge,
+        },
+        Math.min(4.4, 1.3 + 0.12 * speed),
+      );
+      keep = (keep || 1) * Math.max(0.6, 1 - 0.45 / speed - 0.02);
+    }
+  }
+  return keep;
+}
+
 function spring(car, key, rate, target, dt) {
   car[rate] += (90 * (target - car[key]) - 10.5 * car[rate]) * dt;
   car[key] = clamp(car[key] + car[rate] * dt, -0.07, 0.07);
@@ -611,6 +647,12 @@ export function drive(car, input, walls, dt, sample = stepY) {
       stuck = null,
       moved = 1,
       ease;
+    const keep = pose.blocked && plough(car, walls, pose, u, v);
+    if (keep) {
+      u *= keep;
+      v *= keep;
+      pose = place(car, u, v, yaw, dt, walls, sample, body, loose);
+    }
     if (pose.blocked) {
       // A car that is already in a wall or a step may make any move that does
       // not take it deeper.

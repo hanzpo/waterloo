@@ -184,7 +184,7 @@ export async function loadCampus(loader, spawn, mobile, player = spawn) {
   uploads.seed(entries);
   const shared = new Set(Object.values(textures));
   const sharedImages = new Set([...shared].map((m) => m.map?.source));
-  let register;
+  let register, forget;
   function dispose(model) {
     // Images are shared by building materials. Release this instance's
     // vertex buffers and programs, leaving the shared maps available.
@@ -230,6 +230,7 @@ export async function loadCampus(loader, spawn, mobile, player = spawn) {
       entry.upload = uploads.stage(model, entry.distance);
     },
     release(model) {
+      forget?.(model);
       uploads.retire(model, dispose);
     },
   });
@@ -238,8 +239,11 @@ export async function loadCampus(loader, spawn, mobile, player = spawn) {
     buildings,
     cache,
     uploads,
-    bind: (fn) => {
+    models: () => entries.map(({ model }) => model).filter(Boolean),
+    shells: entries.flatMap(({ group, caster }) => [group, caster]),
+    bind: (fn, gone) => {
       register = fn;
+      forget = gone;
     },
   };
 }

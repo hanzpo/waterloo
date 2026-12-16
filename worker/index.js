@@ -18,6 +18,7 @@ import {
   validHit,
   validCut,
   validBend,
+  validSign,
   canSteal,
   validBuses,
   rideOf,
@@ -33,6 +34,7 @@ import { Vehicles } from "./vehicles.js";
 import { updateAccount } from "../src/account.js";
 import { cents } from "../src/economy.js";
 import { mendTime } from "../src/fence-lines.js";
+import { signMendTime } from "../src/sign-list.js";
 import { findUser, getUser, handleAuth } from "./hanzpo-auth.js";
 import { adminPage } from "./admin-page.js";
 
@@ -44,6 +46,7 @@ const events = new Set([
   "open",
   "cut",
   "bend",
+  "sign",
   "shunt",
   "dent",
   "hit",
@@ -529,12 +532,19 @@ export class CampusRoom extends DurableObject {
       if (age < mendTime) cuts.push([key.slice(4), side, age, mode]);
       else kv.delete(key);
     }
+    const fallen = [];
+    for (const [key, [way, speed, at]] of [...kv.list({ prefix: "sign:" })]) {
+      const age = (now - at) / 1000;
+      if (age < signMendTime) fallen.push([key.slice(5), way, speed, age]);
+      else kv.delete(key);
+    }
     this.post(ws, [
       ["hello", id, now, name],
       ["parked", parked],
       ["held", held],
       ["dents", [...this.vehicles.dents]],
       ["cuts", cuts],
+      ["signs", fallen],
       ["buses", this.buses.list(now)],
     ]);
     this.census();
@@ -753,6 +763,15 @@ export class CampusRoom extends DurableObject {
       const out = JSON.stringify(["cut", [state[1], 0, "bend"]]);
       for (const target of this.clients.keys())
         if (target !== ws) this.post(target, out);
+      return;
+    }
+    if (validSign(state, peer.state)) {
+      const [, id, way, speed] = state;
+      const { kv } = this.ctx.storage;
+      const held = kv.get("sign:" + id);
+      if (held && (now - held[2]) / 1000 < signMendTime) return;
+      kv.put("sign:" + id, [way, speed, now]);
+      this.tell(["sign", [id, way, speed]], ws);
       return;
     }
     if (validDoorRequest(state, peer.state)) {
