@@ -16,6 +16,8 @@ export function steps({ bones, point }) {
     to: new Vector3(),
     goal: new Vector3(),
     pin: new Vector3(),
+    start: new Vector3(),
+    last: new Vector3(),
     distance: 0,
   }));
   const hip = new Vector3(),
@@ -105,9 +107,50 @@ export function steps({ bones, point }) {
     q[leg.foot].copy(shin).invert().multiply(foot);
   }
 
+  function pushOff(pose, x, z) {
+    for (const leg of legs) {
+      point(leg.start, pose, leg.tip);
+      leg.start.x += x;
+      leg.start.z += z;
+      leg.last.copy(leg.start);
+      const h = Math.min(
+        leg.start.y - 0.021,
+        point(ankle, pose, leg.ankle).y - 0.081,
+      );
+      leg.load = 1 - MathUtils.smoothstep(h, 0.01, 0.051);
+    }
+  }
+
+  // Carry the support point in court coordinates while the root travels
+  // through a transition. The faster shoe needs clearance as it swings.
+  function transfer(leg, state, dt, phase) {
+    const h = Math.min(leg.to.y - 0.021, leg.goal.y - 0.081);
+    gap.set(0, 0, 0);
+    if (dt > 0 && dt < 0.1 && phase < 1) {
+      const x = state.x + leg.to.x,
+        z = state.z + leg.to.z;
+      const speed = Math.hypot(x - leg.last.x, z - leg.last.z) / dt;
+      leg.last.set(x, 0, z);
+      const fade = 1 - MathUtils.smoothstep(phase, 0.43, 1);
+      gap.set(leg.start.x - x, 0, leg.start.z - z);
+      const load =
+        leg.load *
+        (1 - MathUtils.smoothstep(h, 0.01, 0.06)) *
+        (1 - MathUtils.smoothstep(gap.length(), 0.068, 0.285)) *
+        fade;
+      gap.multiplyScalar(load);
+      gap.y = 0.051 * MathUtils.smoothstep(speed, 1.2, 5) * (1 - load) * fade;
+    }
+    gap.y = Math.max(0, gap.y - h);
+    if (gap.lengthSq() < 0.00000025) return false;
+    leg.goal.add(gap);
+    leg.to.add(gap);
+    return true;
+  }
+
   // Measure across the pelvis, not the court. A long stride can overlap
   // in projection, but the knees and shoes must still pass on opposite sides.
-  function separate(pose) {
+  function separate(pose, state, dt, phase) {
     const [l, r] = legs;
     across
       .subVectors(point(hip, pose, l.hip), point(knee, pose, r.hip))
@@ -118,6 +161,7 @@ export function steps({ bones, point }) {
       point(leg.goal, pose, leg.ankle);
       point(leg.from, pose, leg.knee);
       point(leg.to, pose, leg.tip);
+      leg.adjust = state && transfer(leg, state, dt, phase);
     }
     const separation = (a, b, minimum, extra) => {
       gap.subVectors(a, b);
@@ -132,7 +176,11 @@ export function steps({ bones, point }) {
     const knees = separation(l.from, r.from, 0.115, 0.067);
     const kneeRoom = knees - gap.dot(across);
     const shift = Math.max(0, ankleRoom, toeRoom, kneeRoom * 0.56);
-    if (shift < 0.0005 && kneeRoom <= 0) return;
+    if (shift < 0.0005 && kneeRoom <= 0) {
+      if (l.adjust) place(pose, l);
+      if (r.adjust) place(pose, r);
+      return;
+    }
     const left =
       0.5 + 0.47 * MathUtils.clamp((l.goal.y - r.goal.y) / 0.085, -1, 1);
     l.goal.addScaledVector(across, left * shift);
@@ -240,6 +288,7 @@ export function steps({ bones, point }) {
     for (const leg of legs) place(pose, leg);
   }
   blend.separate = separate;
+  blend.pushOff = pushOff;
   blend.pivot = pivot;
   return blend;
 }

@@ -161,6 +161,7 @@ function dancer(lib, rig) {
     blend = 0,
     elapsed = 0,
     footwork = false,
+    pushOff = false,
     entering = false;
   return {
     rig,
@@ -197,6 +198,8 @@ function dancer(lib, rig) {
           !clipData.travel &&
           !(clipData.spin && source?.speed) &&
           mode !== "jump";
+        pushOff = last && !footwork && (mode !== "jump" || last.step != null);
+        if (pushOff) plant.pushOff(previous, last.x, last.z);
         impact = clipData.bounces?.find((time) => time >= t) ?? Infinity;
         blend = last ? blendTime(clipData, mode) : 0;
         if (mode === "receive" || mode === "recover")
@@ -277,12 +280,19 @@ function dancer(lib, rig) {
         dt,
         grounded,
       );
+      const blending = blend > 0 && elapsed <= blend + dt;
       if (
         pivot ||
-        (blend > 0 && elapsed <= blend + dt) ||
+        blending ||
+        (mode === "receive" && !held) ||
         (state.step != null && state.speed < 3.15)
       )
-        plant.separate(pose);
+        plant.separate(
+          pose,
+          state,
+          blending && pushOff ? dt : 0,
+          blending ? elapsed / blend : 1,
+        );
       if (held) protect(state, players, dt);
       else pressure = 0;
       last = state;
