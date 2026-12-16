@@ -436,6 +436,7 @@ export function studentPose(
   // Rolling over swings the limbs under the body. Rest them on the ground.
   const { reach: bend } = limbSolver();
   const spot = new Vector3(),
+    middleSpot = new Vector3(),
     above = new Vector3(0, 1, 0.2);
   function prop() {
     for (const side of ["_L", "_R"])
@@ -444,7 +445,7 @@ export function studentPose(
         ["thigh", "calf", "foot", 0.07],
       ] as [string, string, string, number][]) {
         bones[tip + side].getWorldPosition(spot);
-        const knee = bones[middle + side].getWorldPosition(new Vector3()).y;
+        const knee = bones[middle + side].getWorldPosition(middleSpot).y;
         if (spot.y >= low && knee >= low) continue;
         spot.y = Math.max(spot.y, low);
         bend(
@@ -655,6 +656,8 @@ export function studentPose(
     if (waking) {
       rising = waking.rise() as typeof rising;
       rising!.time = 0;
+      previousAngle = p.angle;
+      previousSpeed = speed;
     }
     if (rising) {
       if (!handover(rising, rising.time)) rising = null;
