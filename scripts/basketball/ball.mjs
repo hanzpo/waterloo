@@ -48,6 +48,38 @@ function grip(hand, frame, center, normal, toward, weight, align = 0) {
   orient(bone, q.slerp(basis(tangent, normal).multiply(rest), weight));
 }
 
+// A settled grip is tangent to the ball along the forearm. Solve the
+// elbow against that combined forearm and palm reach first.
+function cradle(hand, center, normal, toward, weight) {
+  const wrist = hand.bone;
+  const shoulder = point(wrist.parent.parent);
+  const elbow = point(wrist.parent);
+  const axis = center.clone().sub(shoulder);
+  const distance = axis.length();
+  const upper = shoulder.distanceTo(elbow);
+  const lower = point(wrist).distanceTo(elbow) + 0.085;
+  const reach = Math.hypot(lower, radius + 0.016);
+  weight *=
+    1 - smoothstep(distance, upper + reach - 0.14, upper + reach - 0.018);
+  if (weight <= 0 || distance < 0.08) return;
+  axis.normalize();
+  const along =
+    (upper * upper + distance * distance - reach * reach) / (2 * distance);
+  const pole = plane(elbow.sub(shoulder), axis);
+  const ray = axis
+    .multiplyScalar(distance - along)
+    .addScaledVector(
+      pole,
+      -Math.sqrt(Math.max(0, upper * upper - along * along)),
+    )
+    .normalize();
+  const n = plane(normal.clone(), ray)
+    .multiplyScalar(lower / reach)
+    .addScaledVector(ray, (radius + 0.016) / reach);
+  normal.lerp(n, weight).normalize();
+  toward.lerp(plane(ray, n), weight).normalize();
+}
+
 function frameOf(body, pose) {
   body.write(pose);
   const p = (n) => point(body.bones[n]);
@@ -189,6 +221,14 @@ function secure(meta, frame, time, hands) {
       if (d > arm) center.lerp(limit, (weight * (d - arm)) / d);
     }
   for (const { hand, normal, reach, weight, setShot } of grasps) {
+    if (meta.held || meta.receive)
+      cradle(
+        hand,
+        center,
+        normal,
+        reach,
+        meta.held ? 1 : smoothstep(time, receive - 0.03, receive + 0.24),
+      );
     grip(hand, frame, center, normal, reach, weight, jump ? 1 : 0);
     if (!jump || time <= release - 0.125) continue;
     const t = time - release;
