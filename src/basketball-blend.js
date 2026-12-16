@@ -26,7 +26,7 @@ export function transition({ point }) {
       point(palm, pose, "foot_R").y - 0.081,
     );
   }
-  return (
+  function mixPose(
     pose,
     previous,
     ball,
@@ -34,7 +34,7 @@ export function transition({ point }) {
     weight,
     mix = blendPose,
     ballWeight = weight,
-  ) => {
+  ) {
     const left = point(palm, previous, "middle_01_L").distanceToSquared(before);
     const right = point(palm, previous, "middle_01_R").distanceToSquared(
       before,
@@ -58,6 +58,9 @@ export function transition({ point }) {
       finish.lerp(start, weight).setLength(lerp(b, a, weight));
       ball.lerp(palm.add(finish), touch);
     }
+    clear(pose, ball);
+  }
+  function clear(pose, ball) {
     for (const [a, b, r] of constraints) {
       if (a === "hips") surface.start.copy(pose.root);
       else point(surface.start, pose, a);
@@ -67,5 +70,8 @@ export function transition({ point }) {
         ball.sub(closest).setLength(r).add(closest);
     }
     ball.y = Math.max(ballRadius, ball.y);
-  };
+  }
+  mixPose.ground = ground;
+  mixPose.clear = clear;
+  return mixPose;
 }

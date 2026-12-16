@@ -893,7 +893,7 @@ export class PickupGame {
     steer(p, dt, speed);
     const x = p.x + p.vx * dt,
       z = p.z + p.vz * dt;
-    if (own && speedOf(p) > 0.55) carry(p, x, z);
+    if (own && (speedOf(p) > 0.02 || tracks[p.clip].speed)) carry(p, x, z);
     else {
       p.x = x;
       p.z = z;

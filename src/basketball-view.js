@@ -38,8 +38,7 @@ function carryDribble(from, t, source, next) {
   const start = marks[i - 1][0];
   const length = marks[i][0] - start;
   const rate = length / next.contacts[1][0];
-  const offset =
-    start + Math.round((from.t - start - t * rate) / length) * length;
+  const offset = from.t - t * rate;
   return { source, flip: from.flip, angle: from.angle, rate, offset };
 }
 
@@ -99,26 +98,50 @@ function dancer(lib, rig) {
       pose.joints[i].slerp(reserve.joints[i], pressure * 0.92);
   }
   const running = lib.clips.get("runFree"),
+    standing = lib.clips.get("ready"),
+    base = lib.makePose(),
     firstLeg = lib.bones.indexOf("thigh_L"),
     turn = new Quaternion(),
     pelvis = new Quaternion();
-  function stride(state, held) {
+  function stride(state, held, clip) {
     const { step, heading, speed } = state;
-    const w = smoothstep(speed, 0.35, 2.1);
-    if (!w) return;
+    const w = smoothstep(
+      speed,
+      clip.speed === running.speed ? 0.2 : 0.55,
+      3.15,
+    );
+    const stopping = clip.speed === running.speed && w < 1;
+    if (!w && !stopping) return;
     const yaw = heading - state.angle;
     const hips =
       state.angle +
       clamp(Math.atan2(Math.sin(yaw), Math.cos(yaw)), -1.13, 1.13);
     lib.sample(reserve, running, step % running.duration, false, null, hips);
+    if (stopping) {
+      lib.sample(base, standing, 0, false, null, state.angle);
+      blendPose(reserve, base, 1 - w);
+    }
+    const weight =
+      (stopping ? 1 : w) *
+      (entering && blend ? smoothstep(elapsed, 0, blend) : 1);
     const q = pose.joints;
+    const ground = weight < 1 ? mix.ground(pose) : 0;
     // Keep the chest and hands facing the pass as the hips follow the cut.
-    pelvis.copy(q[0]).slerp(reserve.joints[0], w);
+    pelvis.copy(q[0]).slerp(reserve.joints[0], weight);
     turn.copy(pelvis).invert().multiply(q[0]);
     q[1].premultiply(turn);
     q[0].copy(pelvis);
-    for (let i = firstLeg; i < q.length; i++) q[i].slerp(reserve.joints[i], w);
-    const lift = w * (reserve.root.y - pose.root.y);
+    for (let i = firstLeg; i < q.length; i++)
+      q[i].slerp(reserve.joints[i], weight);
+    let lift = weight * (reserve.root.y - pose.root.y);
+    if (w < 1 || weight < 1) {
+      const floor = Math.max(
+        0,
+        Math.min(ground, 0.07) * (1 - weight) +
+          mix.ground(reserve) * w * weight,
+      );
+      lift = floor - mix.ground(pose);
+    }
     pose.root.y += lift;
     if (held) pose.ball.y += lift * smoothstep(pose.ball.y, 0.13, 0.6);
   }
@@ -136,15 +159,24 @@ function dancer(lib, rig) {
     impact,
     blend = 0,
     elapsed = 0,
-    footwork = false;
+    footwork = false,
+    entering = false;
   return {
     rig,
+    clearBall(ball, state) {
+      ball.x -= state.x;
+      ball.z -= state.z;
+      mix.clear(pose, ball);
+      ball.x += state.x;
+      ball.z += state.z;
+    },
     update(dt, state, court, held, sound, players) {
       const { x, z, clip, t, flip, mode } = state;
       const clipData = lib.clips.get(clip);
       const angle = state.angle - (clipData.facing ?? 0);
       const changed = last?.seq !== state.seq;
       if (changed) {
+        entering = last?.step == null && state.step != null;
         copyPose(previous, pose);
         oldBall.copy(pose.ball);
         const source = last && lib.clips.get(last.clip);
@@ -158,7 +190,7 @@ function dancer(lib, rig) {
             ? carryDribble(last, t, source, clipData)
             : null;
         footwork =
-          state.step == null &&
+          (state.step == null || state.speed < 0.4) &&
           !clipData.speed &&
           !clipData.travel &&
           !(clipData.spin && source?.speed) &&
@@ -201,10 +233,11 @@ function dancer(lib, rig) {
             const { source, rate, offset, flip, angle } = outgoing;
             const time =
               (offset + t * rate + source.duration) % source.duration;
-            lib.sample(previous, source, time, flip, null, angle);
+            const prior = source.speed ? reserve : previous;
+            lib.sample(prior, source, time, flip, null, angle);
             if (source.speed || source.travel)
-              center(previous, source, time, angle);
-            oldBall.copy(previous.ball);
+              center(prior, source, time, angle);
+            oldBall.copy(prior.ball);
           }
           mix(
             pose,
@@ -227,10 +260,10 @@ function dancer(lib, rig) {
             sound("floor", clipData.impacts[i]);
         }
       }
-      if (state.step != null) stride(state, held);
+      if (state.step != null) stride(state, held, clipData);
       if (
         (blend > 0 && elapsed <= blend + dt) ||
-        (state.step != null && state.speed < 2.1)
+        (state.step != null && state.speed < 3.15)
       )
         plant.separate(pose);
       if (held) protect(state, players, dt);
@@ -394,14 +427,20 @@ export async function courtView(scene, audio) {
           const delta = to.angle - from.angle;
           state.angle =
             from.angle + u * Math.atan2(Math.sin(delta), Math.cos(delta));
-          if (from.seq === to.seq) {
-            if (from.step != null && to.step != null) {
+          if (to.step != null) {
+            if (from.step != null) {
               state.step = lerp(from.step, to.step, u);
               state.speed = lerp(from.speed, to.speed, u);
               const yaw = to.heading - from.heading;
               state.heading =
                 from.heading + u * Math.atan2(Math.sin(yaw), Math.cos(yaw));
-            }
+            } else if (from.seq === to.seq) state.speed *= u;
+          } else if (from.step != null && from.seq === to.seq) {
+            state.step = from.step;
+            state.heading = from.heading;
+            state.speed = from.speed * (1 - u);
+          }
+          if (from.seq === to.seq) {
             if (to.t >= from.t) state.t = lerp(from.t, to.t, u);
             else {
               const length = lib.clips.get(to.clip).duration;
@@ -450,7 +489,11 @@ export async function courtView(scene, audio) {
               : a.owner === to.id
                 ? a.bounce
                 : null;
-          if (dribbling && bounce) followBounce(local, offset, bounce, time);
+          if (dribbling && bounce) {
+            followBounce(local, offset, bounce, time);
+            if (state.step != null && local.y < 1.15)
+              actor.clearBall(local, state);
+          }
           visible = true;
         } else if (throwing && to.t > clip.release) {
           local.lerp(
