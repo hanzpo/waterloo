@@ -5,6 +5,7 @@ import {
   shotWindow,
   shotAim,
   shotFlight,
+  passDuration,
   passFlight,
 } from "../src/basketball-flight.js";
 import tracks from "./basketball-tracks.json" with { type: "json" };
@@ -477,6 +478,18 @@ export class PickupGame {
     }
     return number ? null : result;
   }
+  passAim(p, to, type) {
+    if (speedOf(to) <= 0.6) return to;
+    const point = { x: to.x, z: to.z };
+    for (let i = 0; i < 2; i++) {
+      const time =
+        tracks[type].release + leadTime(passDuration(type, gap(p, point)));
+      point.x = to.x + to.vx * time;
+      point.z = to.z + to.vz * time;
+      this.bound(point);
+    }
+    return point;
+  }
   passType(p, to) {
     const d = gap(p, to);
     if (d < 1.6) return "chest";
@@ -516,9 +529,20 @@ export class PickupGame {
   begin(p) {
     const { key, to, early, pressed } = p.queue;
     const rim = this.rim(p.team);
+    let angle = face(p, rim),
+      pass = key;
+    if (to) {
+      let aim = this.passAim(p, to, key === "pass" ? "chest" : key);
+      if (key === "pass") {
+        pass = this.passType(p, aim);
+        if (pass !== "chest") aim = this.passAim(p, to, pass);
+      }
+      angle = face(p, aim);
+    }
     if (to || shots.includes(key)) {
-      const turn = wrap(face(p, to ?? rim) - p.angle);
+      const turn = wrap(angle - p.angle);
       if (Math.abs(turn) > 0.76 && (!to || !to.mode)) {
+        p.queue.angle = angle;
         if (p.mode !== "gather") {
           play(p, "hold", 0, false, "gather");
           p.action = null;
@@ -553,8 +577,7 @@ export class PickupGame {
     }
     if (to) {
       if (to.mode) return;
-      const angle = face(p, to);
-      play(p, key === "pass" ? this.passType(p, to) : key, 0, false, "pass");
+      play(p, pass, 0, false, "pass");
       p.action = {
         to,
         running: speedOf(p) > 1.2 && Math.abs(wrap(angle - p.angle)) < 1.6,
@@ -562,7 +585,6 @@ export class PickupGame {
       squareUp(p, angle);
       return;
     }
-    const angle = face(p, rim);
     const pace = speedOf(p);
     const approach = p.vx * Math.sin(angle) + p.vz * Math.cos(angle);
     const sprint = pace > 3 && approach > 1.6;
@@ -736,7 +758,7 @@ export class PickupGame {
       p.z += dt * p.vz;
     }
     if (p.mode === "gather") {
-      const turn = wrap(face(p, p.queue.to ?? this.rim(p.team)) - p.angle);
+      const turn = wrap(p.queue.angle - p.angle);
       const rate = turnRate(turn);
       p.angle += clamp(turn, -rate * dt, rate * dt);
       if (speedOf(p) > 0.05) this.continueRun(p, dt, 0);

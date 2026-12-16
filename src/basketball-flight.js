@@ -16,10 +16,13 @@ function arc(out, from, to, t, duration) {
   return out;
 }
 
-export function passFlight(type, from, to) {
-  const d = flatDistance(from, to);
+export function passDuration(type, d) {
   const speed = type === "overhead" ? 8.3 : type === "bounce" ? 8.8 : 11.4;
-  const duration = Math.max(type === "overhead" ? 0.455 : 0.26, d / speed);
+  return Math.max(type === "overhead" ? 0.455 : 0.26, d / speed);
+}
+
+export function passFlight(type, from, to) {
+  const duration = passDuration(type, flatDistance(from, to));
   if (type !== "bounce")
     return {
       duration,
