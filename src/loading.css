@@ -1,0 +1,116 @@
+#loading {
+  --edge: clamp(20px, 5vw, 96px);
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: #081327;
+  color: #fff9ea;
+  font:
+    550 clamp(15px, 1.35vw, 24px)/1.3 Jost,
+    sans-serif;
+  transition: opacity 0.4s;
+}
+#loading .scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 35%;
+  transition: opacity 1.2s ease-in-out;
+  animation: arrival 7s ease-out both;
+}
+@keyframes arrival {
+  from {
+    transform: scale(1.055);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+#loading .out {
+  z-index: 1;
+  opacity: 0;
+}
+#loading .wordmark,
+#loading .readout {
+  position: absolute;
+  z-index: 2;
+  left: max(var(--edge), env(safe-area-inset-left));
+  width: clamp(288px, 32vw, 650px);
+  max-width: calc(100% - 2 * var(--edge));
+}
+#loading .wordmark {
+  top: max(8%, env(safe-area-inset-top));
+  filter: drop-shadow(0 4px 0 #091226) drop-shadow(0 0 2px #091226);
+}
+#loading .readout {
+  bottom: max(7%, env(safe-area-inset-bottom));
+  background: #071327e8;
+  padding: 0.85em 1.1em;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+#loading .status {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+}
+#loading .percent {
+  color: #ffce47;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+#loading .bar {
+  margin: 0.6em 0;
+  height: 4px;
+  background: #ffffff38;
+}
+#loading .bar i {
+  display: block;
+  height: 100%;
+  background: #ffce47;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+#loading .tip {
+  min-height: 2.6em;
+  color: #dbe2ef;
+  font-size: 0.86em;
+}
+#loading kbd {
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+#loading.failed .bar i {
+  background: #ff766c;
+}
+#loading.failed .tip,
+#loading.failed .percent {
+  display: none;
+}
+#loading.leaving {
+  opacity: 0;
+}
+@media (max-height: 420px) {
+  #loading .wordmark {
+    width: min(55vh, 42vw);
+  }
+  #loading .readout {
+    bottom: max(4%, env(safe-area-inset-bottom));
+    padding: 0.6em 0.9em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loading,
+  #loading .scene {
+    animation: none;
+    transition: none;
+  }
+}

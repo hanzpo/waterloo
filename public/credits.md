@@ -2,6 +2,8 @@
 
 This is an independent game. Locations, operating details, transit timing, activities, prices and architectural details are approximations. The University of Waterloo and the featured businesses have no affiliation with this project.
 
+The winter loading illustration uses the [University of Waterloo Engineering 7 photograph](https://uwaterloo.ca/engineering/events/march-virtual-open-house) as an architectural reference.
+
 ## Geography
 
 [Map data © OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived [campus data](https://waterloo.hanzpo.com/campus.json) is provided under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It contains building and retail footprints, DC building parts and room outlines, walking paths, roads, ION rail geometry, trees, benches and other campus features. The game uses a subset of these records. The ODbL applies to the geographic database.

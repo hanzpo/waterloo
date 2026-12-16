@@ -32,6 +32,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Virtual Waterloo" />
     <meta name="twitter:image" content="https://waterloo.hanzpo.com/og.jpg" />
+    <link rel="stylesheet" href="/src/loading.css" />
   </head>
   <body>
     <canvas
@@ -122,40 +123,87 @@
       >
     </div>
     <dialog id="panel"></dialog>
-    <section id="loading">
-      <img alt="" sizes="max(100vw, 177.78vh)" fetchpriority="high" />
-      <img alt="" sizes="max(100vw, 177.78vh)" class="out" />
-      <p>Loading</p>
-      <div id="progress"></div>
+    <section id="loading" aria-label="Loading Virtual Waterloo">
+      <img
+        class="wordmark"
+        src="/virtual-waterloo.svg"
+        alt="Virtual Waterloo"
+      />
+      <div class="readout">
+        <div class="status">
+          <span class="stage" role="status">Loading campus…</span>
+          <span class="percent" aria-hidden="true"><b>0</b>%</span>
+        </div>
+        <div
+          class="bar"
+          role="progressbar"
+          aria-label="Loading campus"
+          aria-valuenow="0"
+        >
+          <i></i>
+        </div>
+        <div class="tip"></div>
+      </div>
     </section>
     <script>
       (() => {
-        const names = ["dc", "library", "e7", "sch", "e5", "cph", "qnc", "station", "laurier"];
-        for (let i = names.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [names[i], names[j]] = [names[j], names[i]];
+        const root = document.getElementById("loading");
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let ended = false;
+        root.addEventListener(
+          "loadingstop",
+          () => {
+            ended = true;
+            clearTimeout(timer);
+          },
+          { once: true },
+        );
+        const TIPS = [
+          "<kbd>WASD</kbd> to walk, <kbd>Shift</kbd> to run outdoors",
+          "Find a Lime by the Davis Centre and press <kbd>F</kbd> to ride",
+          "Press <kbd>M</kbd> to open the map and travel to a landmark",
+          "Lunch is at Lazeez in University Plaza",
+          "Press <kbd>/</kbd> or <kbd>T</kbd> to chat with people nearby",
+          "Find a parked sedan in Lot B and press <kbd>F</kbd> to drive",
+          "Take the elevator in Dana Porter to any public floor",
+          "Press <kbd>G</kbd> to wave at a passing student",
+        ];
+
+        const scenes = ["ion", "dana-porter", "goose", "plaza", "winter-e7"];
+        let turn = Math.floor(Math.random() * scenes.length);
+        let current,
+          timer,
+          misses = 0;
+        let tip = Math.floor(Math.random() * TIPS.length);
+
+        showScene();
+
+        async function showScene() {
+          const name = scenes[turn++ % scenes.length];
+          const image = new Image();
+          image.alt = "";
+          image.className = "scene";
+          image.fetchPriority = current ? "low" : "high";
+          image.sizes = "max(100vw, 177.78vh)";
+          image.srcset = `/loading/${name}-small.webp 960w, /loading/${name}.webp 1672w`;
+          try {
+            await image.decode();
+          } catch {
+            if (!ended && (current || ++misses < scenes.length))
+              timer = setTimeout(showScene, 1000);
+            return;
+          }
+          if (ended) return;
+          const previous = current;
+          current = image;
+          root.prepend(image);
+          if (previous) {
+            previous.classList.add("out");
+            setTimeout(() => previous.remove(), 1300);
+          }
+          root.querySelector(".tip").innerHTML = TIPS[tip++ % TIPS.length];
+          if (!still) timer = setTimeout(showScene, 5000);
         }
-        const box = document.getElementById("loading");
-        const [front, back] = box.querySelectorAll("img");
-        const show = (image, name) =>
-          (image.srcset = `/loading/${name}-small.webp 1280w, /loading/${name}.webp 2560w`);
-        let shown = front,
-          next = back,
-          turn = 1;
-        show(front, names[0]);
-        const timer = setInterval(() => {
-          if (!box.isConnected) return clearInterval(timer);
-          const image = next;
-          image.onload = () => {
-            image.style.animation = "none";
-            image.offsetWidth;
-            image.style.animation = "";
-            image.classList.remove("out");
-            shown.classList.add("out");
-            [shown, next] = [image, shown];
-          };
-          show(image, names[turn++ % names.length]);
-        }, 5000);
       })();
     </script>
     <script type="module" src="/src/main.js"></script>

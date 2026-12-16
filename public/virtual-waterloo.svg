@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 534 154" fill="#fff9ea">
+  <title>Virtual Waterloo</title>
+  <g transform="translate(29 6) skewX(-10)">
+    <g fill="#ffce47">
+      <path d="M4 17h104v6H4zm384 0h112v6H388z"/>
+      <path d="M122 2h10l7 23 7-23h10l-12 35h-10zm43 0h9v35h-9zm23 0h18q10 0 10 11 0 8-6 10l8 14h-10l-7-13h-4v13h-9zm9 8v7h7q3 0 3-4 0-3-3-3zM225 2h30v8h-10v27h-10V10h-10zm41 0h9v22q0 6 6 6t6-6V2h9v22q0 14-15 14t-15-14zm39 35 12-35h11l12 35h-10l-2-7h-11l-2 7zm14-14h7l-3.5-12zM350 2h9v27h18v8h-27z" fill-rule="evenodd" transform="translate(-6)"/>
+    </g>
+    <path fill-rule="evenodd" d="M0 48h22l5 57 10-57h20l9 57 6-57h21l-15 91H55l-9-50-9 50H14zm84 91 19-91h30l17 91h-23l-2-16h-16l-3 16zm27-34h12l-6-37zM144 48h60v20h-19v71h-23V68h-18zm66 0h51v19h-29v16h25v19h-25v18h29v19h-51zm58 0h40q18 0 18 19v20q0 12-10 16l13 36h-24l-10-33h-5v33h-22zm22 19v21h9q5 0 5-5V72q0-5-5-5zm44-19h22v71h25v20h-47z"/>
+    <path id="o" fill-rule="evenodd" d="M385 68q0-21 21-21h15q21 0 21 21v51q0 21-21 21h-15q-21 0-21-21zm22 4v43q0 6 6.5 6t6.5-6V72q0-6-6.5-6t-6.5 6z"/>
+    <use href="#o" x="64"/>
+  </g>
+</svg>
