@@ -9,11 +9,18 @@ import { ringGrade } from "./ring-grade.ts";
 import { drape } from "./paving.ts";
 import { curbRun } from "./curb-joins.ts";
 
-export function interpolate(a: number[], c: number[], u: number): [number, number] {
+export function interpolate(
+  a: number[],
+  c: number[],
+  u: number,
+): [number, number] {
   return [a[0] + (c[0] - a[0]) * u, a[1] + (c[1] - a[1]) * u];
 }
 
-export function atZ(edge: number[][] | (number[] | undefined)[], z: number): [number, number] {
+export function atZ(
+  edge: number[][] | (number[] | undefined)[],
+  z: number,
+): [number, number] {
   let i = 1;
   while (i < edge.length - 1 && edge[i]![1] < z) i++;
   const a = edge[i - 1]!,
@@ -23,7 +30,15 @@ export function atZ(edge: number[][] | (number[] | undefined)[], z: number): [nu
 
 // Returns a line parallel to a surveyed edge. Adjacent lengths meet at
 // a mitre. The two ends are square to the first and last tangents.
-export function offsetLine(edge: number[][] | [number, number][] | (number[] | undefined)[] | (number | number[] | undefined)[] | (number[] | [number, number, number | undefined])[], d: number) {
+export function offsetLine(
+  edge:
+    | number[][]
+    | [number, number][]
+    | (number[] | undefined)[]
+    | (number | number[] | undefined)[]
+    | (number[] | [number, number, number | undefined])[],
+  d: number,
+) {
   function normal(a: any, c: any): [number, number] {
     const dx = c[0] - a[0],
       dz = c[1] - a[1],
@@ -141,17 +156,36 @@ export function ringPaving(b: Build, ground = ringGrade) {
   function slab(p: any, material = t.road, h = 0.014) {
     drape(b, p, h, material);
   }
-  function band(a: [number, number][] | number[][] | (number[] | undefined)[], c: [number, number][] | number[][] | (number[] | undefined)[], m?: MeshStandardMaterial, h?: number) {
+  function band(
+    a: [number, number][] | number[][] | (number[] | undefined)[],
+    c: [number, number][] | number[][] | (number[] | undefined)[],
+    m?: MeshStandardMaterial,
+    h?: number,
+  ) {
     for (let i = 1; i < a.length; i++)
       slab([a[i - 1], a[i], c[i], c[i - 1]], m, h);
   }
-  function stripe(edge: number[][] | (number[] | undefined)[] | [number, number][], width = 0.101, m = yellow, h = 0.022) {
+  function stripe(
+    edge: number[][] | (number[] | undefined)[] | [number, number][],
+    width = 0.101,
+    m = yellow,
+    h = 0.022,
+  ) {
     band(offsetLine(edge, -width * 0.5), offsetLine(edge, width * 0.5), m, h);
   }
   function line(a: any, c: any, w: number, m = white, h = 0.025) {
     stripe([a, c], w, m, h);
   }
-  function decal(x: number, z: number, angle: number, w: number, l: number, tile: number, h = 0.04, atlas = stencil) {
+  function decal(
+    x: number,
+    z: number,
+    angle: number,
+    w: number,
+    l: number,
+    tile: number,
+    h = 0.04,
+    atlas = stencil,
+  ) {
     const s = Math.sin(angle),
       c = Math.cos(angle);
     const corners = [
@@ -167,7 +201,10 @@ export function ringPaving(b: Build, ground = ringGrade) {
       {
         floor(p: number[][], h: number, m: any) {
           this.face(
-            p.map(([x, z]) => [x, h, z]), m, p, [0, 2, 1, 0, 3, 2],
+            p.map(([x, z]) => [x, h, z]),
+            m,
+            p,
+            [0, 2, 1, 0, 3, 2],
           );
         },
         face(p: number[][], m: Material, uv: number[][], index: number[]) {
@@ -199,7 +236,14 @@ export function ringPaving(b: Build, ground = ringGrade) {
         rise = [0.027, 0.029, h - 0.009, h, h, -0.012][k];
       return [p[0], grade(p) + rise, p[1]];
     }
-    function panel(a: [number, number][], c: [number, number][], low: number, high: number, v: number, length: number) {
+    function panel(
+      a: [number, number][],
+      c: [number, number][],
+      low: number,
+      high: number,
+      v: number,
+      length: number,
+    ) {
       // A kerb can cross a grade break between two surveyed stations.
       // Only split where the chord starts to pull away from the paving.
       if (

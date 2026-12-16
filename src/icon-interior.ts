@@ -1,9 +1,5 @@
 import type { BufferGeometry } from "three";
-import {
-  CylinderGeometry,
-  MeshStandardMaterial,
-  SphereGeometry,
-} from "three";
+import { CylinderGeometry, MeshStandardMaterial, SphereGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { Build, PI, texture, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
@@ -55,7 +51,13 @@ export class Interior extends Build {
   layout: any[] = [];
   seats: any[] = [];
   actions: any[] = [];
-  constructor(w: number, d: number, h: number, material?: MeshStandardMaterial, scale = 1) {
+  constructor(
+    w: number,
+    d: number,
+    h: number,
+    material?: MeshStandardMaterial,
+    scale = 1,
+  ) {
     super(Infinity);
     this.w = w;
     this.d = d;
@@ -65,7 +67,14 @@ export class Interior extends Build {
     if (material) this.tile(-w / 2, -d / 2, w / 2, d / 2, material);
     this.box(0, h + 0.07, 0, w, 0.14, d, 0xf3f1ec);
   }
-  tile(l: number, n: number, r: number, s: number, material: MeshStandardMaterial, y = 0) {
+  tile(
+    l: number,
+    n: number,
+    r: number,
+    s: number,
+    material: MeshStandardMaterial,
+    y = 0,
+  ) {
     this.floor(
       [
         [l, n],
@@ -82,7 +91,15 @@ export class Interior extends Build {
     this.layout.push(rect as any);
     this.walls.rect(...(rect as [number, number, number, number]), high);
   }
-  partition(l: number, n: number, r: number, s: number, color = plaster, h = this.h, mat: MeshStandardMaterial) {
+  partition(
+    l: number,
+    n: number,
+    r: number,
+    s: number,
+    color = plaster,
+    h = this.h,
+    mat: MeshStandardMaterial,
+  ) {
     const x = (l + r) / 2,
       z = (n + s) / 2;
     this.box(x, h / 2, z, r - l, h, s - n, color, 0, 0, 0, mat);
@@ -98,22 +115,66 @@ export class Interior extends Build {
       const [x, z] = point(u, v);
       return [x, y, z];
     };
-    const box = (u: number, y: number, v: number, w: number, h: number, d: number, c: number, m?: MeshStandardMaterial, rx = 0) =>
-      this.box(...xyz(u, y, v), w, h, d, c, angle, rx, 0, m);
-    const shape = (g: BufferGeometry, u: number, y: number, v: number | MeshStandardMaterial, w: number, h: number, d: number, c: number, m: any, rx = 0, rz = 0) =>
-      this.shape(g, ...xyz(u, y, v as number), w, h, d, c, angle, rx, rz, m);
+    const box = (
+      u: number,
+      y: number,
+      v: number,
+      w: number,
+      h: number,
+      d: number,
+      c: number,
+      m?: MeshStandardMaterial,
+      rx = 0,
+    ) => this.box(...xyz(u, y, v), w, h, d, c, angle, rx, 0, m);
+    const shape = (
+      g: BufferGeometry,
+      u: number,
+      y: number,
+      v: number | MeshStandardMaterial,
+      w: number,
+      h: number,
+      d: number,
+      c: number,
+      m: any,
+      rx = 0,
+      rz = 0,
+    ) => this.shape(g, ...xyz(u, y, v as number), w, h, d, c, angle, rx, rz, m);
     return {
       point,
       box,
       shape,
-      pad: (...args: (number | MeshStandardMaterial)[]) => (shape as any)(cushion, ...args),
-      oval: (...args: (number | MeshStandardMaterial)[]) => (shape as any)(orb, ...args),
+      pad: (...args: (number | MeshStandardMaterial)[]) =>
+        (shape as any)(cushion, ...args),
+      oval: (...args: (number | MeshStandardMaterial)[]) =>
+        (shape as any)(orb, ...args),
       shade: (...args: any[]) => (shape as any)(lamp, ...args),
-      pole: (u: number, y: number, v: number, dia: number, h: number, c: number, m: MeshStandardMaterial, rx = 0, rz = 0) =>
-        this.pole(...xyz(u, y, v), dia, h, c, angle, rx, rz, m),
-      tube: (a: number[], b: number[], dia: number, c: number) => this.tube(xyz(...(a as [number, number, number])), xyz(...(b as [number, number, number])), dia, c),
-      glass: (u: number, y: number, v: number, w: number, h: number, m = t.insideGlass, c = 0xffffff) =>
-        pane(this, ...xyz(u, y, v), w, h, m, c, angle),
+      pole: (
+        u: number,
+        y: number,
+        v: number,
+        dia: number,
+        h: number,
+        c: number,
+        m: MeshStandardMaterial,
+        rx = 0,
+        rz = 0,
+      ) => this.pole(...xyz(u, y, v), dia, h, c, angle, rx, rz, m),
+      tube: (a: number[], b: number[], dia: number, c: number) =>
+        this.tube(
+          xyz(...(a as [number, number, number])),
+          xyz(...(b as [number, number, number])),
+          dia,
+          c,
+        ),
+      glass: (
+        u: number,
+        y: number,
+        v: number,
+        w: number,
+        h: number,
+        m = t.insideGlass,
+        c = 0xffffff,
+      ) => pane(this, ...xyz(u, y, v), w, h, m, c, angle),
       contact: (u: number, v: number, w: number, d: number, y = 0.006) =>
         this.contact(...point(u, v), w, d, y, angle),
       block: (u: number, v: number, w: number, d: number, high?: boolean) => {
@@ -131,8 +192,15 @@ export class Interior extends Build {
           approach: [...point(u, stand).map((v) => v * this.scale), this.datum],
         } as any);
       },
-      decal: (u: number, y: number, v: number, w: number, h: number, draw: (g: any, w: any, h: any) => void, px: number) =>
-        this.panel(...xyz(u, y, v), w, h, angle, draw, px),
+      decal: (
+        u: number,
+        y: number,
+        v: number,
+        w: number,
+        h: number,
+        draw: (g: any, w: any, h: any) => void,
+        px: number,
+      ) => this.panel(...xyz(u, y, v), w, h, angle, draw, px),
     };
   }
 }

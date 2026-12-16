@@ -4,7 +4,8 @@ import { axes, floorWalls, onPlan } from "./plan.ts";
 // The four diagonal portals, the bleacher ends and the open divider all
 // refer to the same floor drawing. +v points away from the pool.
 const frame = axes(-97, -206, -0.754);
-export const courtLevel = -2.427, galleryLevel = 3.871;
+export const courtLevel = -2.427,
+  galleryLevel = 3.871;
 const cx = 2.43,
   cz = 0.525,
   maple = courtLevel,
@@ -89,10 +90,11 @@ export function arenaHeight(x: number, z: number, height = 0) {
 }
 
 export function arenaWalls(walls: Walls) {
-  const layer = (lo: number, hi: number) => floorWalls(walls.between(lo, hi), frame);
+  const layer = (lo: number, hi: number) =>
+    floorWalls(walls.between(lo, hi), frame);
   const outer = layer(-3.479, 6.861),
     lower = layer(-3.479, -0.509),
-    upper = layer(-0.419, galleryLevel-.327),
+    upper = layer(-0.419, galleryLevel - 0.327),
     balcony = layer(0.721, 6.861);
   for (let i = 0; i < plan.length; i++) {
     const a = plan[i],
@@ -101,7 +103,7 @@ export function arenaWalls(walls: Walls) {
       outer.add(a, b, 0.092);
       continue;
     }
-    upper.add(a,b,.099);
+    upper.add(a, b, 0.099);
     const w = Math.hypot(b[0] - a[0], b[1] - a[1]);
     for (const [l, r] of [
       [a, b],
@@ -122,7 +124,10 @@ export function arenaWalls(walls: Walls) {
     lower.rect(cx + 17.253 * s, 20.804, 0.581, 0.716);
   }
   for (const { side, start, aisles } of stands) {
-    const at = (r: number, a: number): [number, number] => [cx + side * r, cz + a];
+    const at = (r: number, a: number): [number, number] => [
+      cx + side * r,
+      cz + a,
+    ];
     let left = -14.512;
     for (const path of [...aisles, 14.512 + halfAisle]) {
       const right = path - halfAisle;

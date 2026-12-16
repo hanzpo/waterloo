@@ -5,9 +5,18 @@ import { canvas } from "./build.ts";
 // Closed rooms use only an opaque face on the continuous wall. The
 // clerestory, frames, labels and hardware share one printed sheet.
 const rooms = [
-  "1054", "1819", "1904", "1058A",
-  "1058B", "1906", "1907", "3901",
-  "3902", "2101A", "window", "pair",
+  "1054",
+  "1819",
+  "1904",
+  "1058A",
+  "1058B",
+  "1906",
+  "1907",
+  "3901",
+  "3902",
+  "2101A",
+  "window",
+  "pair",
 ];
 let material: MeshStandardMaterial;
 
@@ -16,7 +25,13 @@ function finish() {
     for (const [i, room] of rooms.entries()) {
       g.save();
       g.translate((i % 4) * 192, Math.floor(i / 4) * 340);
-      const rect = (x: number, y: number, w: number, h: number, colour: string | CanvasGradient) => {
+      const rect = (
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        colour: string | CanvasGradient,
+      ) => {
         g.fillStyle = colour;
         g.fillRect(x, y, w, h);
       };
@@ -56,19 +71,46 @@ function finish() {
     }
   });
   return new MeshStandardMaterial({
-    map, roughness: 0.56, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    map,
+    roughness: 0.56,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
   });
 }
 
-export function sealedPanel(b: Build, u: number, v: number, base: number, angle: number, id: string, w: number, height: number, depth = 0.0665) {
+export function sealedPanel(
+  b: Build,
+  u: number,
+  v: number,
+  base: number,
+  angle: number,
+  id: string,
+  w: number,
+  height: number,
+  depth = 0.0665,
+) {
   const i = rooms.indexOf(id);
-  const l = (i % 4 * 192 + 2) / 768, r = l + 188 / 768;
-  const t = 1 - (Math.floor(i / 4) * 340 + 2) / 1024, d = t - 336 / 1024;
-  const dx = Math.sin(angle), dz = Math.cos(angle);
+  const l = ((i % 4) * 192 + 2) / 768,
+    r = l + 188 / 768;
+  const t = 1 - (Math.floor(i / 4) * 340 + 2) / 1024,
+    d = t - 336 / 1024;
+  const dx = Math.sin(angle),
+    dz = Math.cos(angle);
   const point = (side: number, y: number): [number, number, number] => [
-    u + side * w / 2 * dz + depth * dx, base + y, v - side * w / 2 * dx + depth * dz,
+    u + ((side * w) / 2) * dz + depth * dx,
+    base + y,
+    v - ((side * w) / 2) * dx + depth * dz,
   ];
   material ??= finish();
-  b.face([point(-1, 0), point(1, 0), point(1, height), point(-1, height)], material,
-    [[l,d], [r,d], [r,t], [l,t]]);
+  b.face(
+    [point(-1, 0), point(1, 0), point(1, height), point(-1, height)],
+    material,
+    [
+      [l, d],
+      [r, d],
+      [r, t],
+      [l, t],
+    ],
+  );
 }

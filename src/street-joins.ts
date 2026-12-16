@@ -1,10 +1,14 @@
-
 // Only used for street segments left after the surveyed intersections have
 // taken their roads out of the map. Work in metres on the ground plane,
 // then drape the resulting pieces once, on the same triangles as the road.
 const eps = 1e-6;
-const lerp = ([x, z]: number[], [u, v]: number[], f: number): [number, number] => [x + (u - x) * f, z + (v - z) * f];
-const distance = ([x, z]: number[], [u, v]: number[]) => Math.hypot(u - x, v - z);
+const lerp = (
+  [x, z]: number[],
+  [u, v]: number[],
+  f: number,
+): [number, number] => [x + (u - x) * f, z + (v - z) * f];
+const distance = ([x, z]: number[], [u, v]: number[]) =>
+  Math.hypot(u - x, v - z);
 
 interface Strip {
   p: [number, number][];
@@ -20,8 +24,21 @@ interface Strip {
   paint?: boolean;
 }
 
-export function strip(a: number[], c: number[], da: number[], dc: number[], width: number, lines: boolean, asphalt: boolean, cut?: number[][]) {
-  const section = ([x, z]: number[], [dx, dz]: number[], side: number): [number, number] => [
+export function strip(
+  a: number[],
+  c: number[],
+  da: number[],
+  dc: number[],
+  width: number,
+  lines: boolean,
+  asphalt: boolean,
+  cut?: number[][],
+) {
+  const section = (
+    [x, z]: number[],
+    [dx, dz]: number[],
+    side: number,
+  ): [number, number] => [
     x + (dz * side * width) / 2,
     z - (dx * side * width) / 2,
   ];
@@ -52,7 +69,10 @@ export function strip(a: number[], c: number[], da: number[], dc: number[], widt
 // Keep the whole approach together even where a crossing falls on a bend
 // or spans several short map segments. Splitting the asphalt only where it
 // overlaps also removes coincident faces along the old centreline joins.
-function split(ring: any, plane: (a: any) => any): [[number, number][], [number, number][]] {
+function split(
+  ring: any,
+  plane: (a: any) => any,
+): [[number, number][], [number, number][]] {
   const left: [number, number][] = [],
     right: [number, number][] = [];
   let a = ring.at(-1),
@@ -87,8 +107,15 @@ function usable(p: number[][]) {
   return false;
 }
 
-function subtract(ring: any, other: { inside: any; bounds: number[]; asphalt: boolean }) {
-  if (other.inside.some((plane: (v: any) => any) => ring.every((v: number) => plane(v) <= eps)))
+function subtract(
+  ring: any,
+  other: { inside: any; bounds: number[]; asphalt: boolean },
+) {
+  if (
+    other.inside.some((plane: (v: any) => any) =>
+      ring.every((v: number) => plane(v) <= eps),
+    )
+  )
     return [ring];
   const result: [number, number][][] = [];
   for (const plane of other.inside) {
@@ -113,7 +140,7 @@ function intervals(a: number[], c: number[], others: any, paint: boolean) {
     const transverse =
       paint &&
       Math.abs(other.da[0] * (c[1] - a[1]) - other.da[1] * (c[0] - a[0])) >
-      length * 0.28;
+        length * 0.28;
     const extra = transverse ? 0.05 : 0;
     // At an oblique T one half of the through stripe immediately leaves
     // the end plane of the branch. Project half of its mouth onto that
@@ -161,12 +188,17 @@ function overlaps([x, z, u, v]: number[], [a, c, b, d]: number[]) {
   return x < b - eps && z < d - eps && u > a + eps && v > c + eps;
 }
 
-const endKey = ([x, z]: number[]) => Math.round(x * 1000) + "," + Math.round(z * 1000);
+const endKey = ([x, z]: number[]) =>
+  Math.round(x * 1000) + "," + Math.round(z * 1000);
 
 // Pair the exposed curb ends at re-entrant corners. Roll the curb around
 // a smooth return and fill only the new crescent of asphalt. If a walk
 // interrupts the curb, the ends stay separate and the crossing stays open.
-function returns(edges: number[][][], surface: (p: any, asphalt: any, cut?: any) => void, curb: (run: any) => void) {
+function returns(
+  edges: number[][][],
+  surface: (p: any, asphalt: any, cut?: any) => void,
+  curb: (run: any) => void,
+) {
   const ends = new Map<string, number[][]>(),
     arcs: [number, number][][] = [];
   for (const e of edges) ends.set(endKey(e[1]), e);
@@ -228,16 +260,25 @@ function connect(edges: number[][][], draw: (run: any) => void) {
   for (const edge of edges) sweep(edge);
 }
 
-export interface Options { surface: (p: any, asphalt: any, cut: any) => void; curb: (edge: any) => void; paint: (edge: any) => void; curbCuts?: { inside: any; bounds: number[]; asphalt: boolean }[] }
+export interface Options {
+  surface: (p: any, asphalt: any, cut: any) => void;
+  curb: (edge: any) => void;
+  paint: (edge: any) => void;
+  curbCuts?: { inside: any; bounds: number[]; asphalt: boolean }[];
+}
 
-export function joinStreets(ribbons: any[], { surface, curb, paint, curbCuts = [] }: Options) {
+export function joinStreets(
+  ribbons: any[],
+  { surface, curb, paint, curbCuts = [] }: Options,
+) {
   const grid = new Map<string, any>(),
     edges: number[][][] = [],
     stripes: number[][][] = [];
   // A wide through road keeps its continuous surface. Narrower branches,
   // parking aisles and paths stop at its edge.
   ribbons.sort(
-    (a: any, b: any) => Number(b.asphalt) - Number(a.asphalt) || b.width - a.width,
+    (a: any, b: any) =>
+      Number(b.asphalt) - Number(a.asphalt) || b.width - a.width,
   );
   for (const [rank, r] of ribbons.entries()) {
     r.rank = rank;
@@ -272,7 +313,9 @@ export function joinStreets(ribbons: any[], { surface, curb, paint, curbCuts = [
     const cross: { inside: any; bounds: number[]; asphalt: boolean }[] = [];
     for (const q of near) {
       if (!(q as any).lines) continue;
-      const sine = Math.abs((q as any).da[0] * r.da[1] - (q as any).da[1] * r.da[0]);
+      const sine = Math.abs(
+        (q as any).da[0] * r.da[1] - (q as any).da[1] * r.da[0],
+      );
       if (sine > 0.28 || (q as any).rank < r.rank) cross.push(q);
     }
     if (r.paint !== false) stripes.push(...intervals(r.a, r.c, cross, true));

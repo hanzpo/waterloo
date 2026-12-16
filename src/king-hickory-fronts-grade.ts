@@ -3,13 +3,19 @@ import { king } from "./king-student-grade.ts";
 export const stepRun = 0.305;
 export const stepRise = 0.162;
 
-function stoop(u: number, v: number, steps: number, width: number, depth: number) {
+function stoop(
+  u: number,
+  v: number,
+  steps: number,
+  width: number,
+  depth: number,
+) {
   const side = Math.sign(u);
   // Use the same Float32 riser edges that the street mesh stores.
   const treads = Array.from({ length: steps }, (_, j) => {
     const edge = u - side * (depth + j * stepRun);
-    const [x, z] = king.point(edge, v - side * width / 2).map(Math.fround);
-    const [a, b] = king.point(edge, v + side * width / 2).map(Math.fround);
+    const [x, z] = king.point(edge, v - (side * width) / 2).map(Math.fround);
+    const [a, b] = king.point(edge, v + (side * width) / 2).map(Math.fround);
     return [x, z, a - x, b - z];
   });
   return { u, v, steps, width, depth, side, treads };

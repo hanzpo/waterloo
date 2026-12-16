@@ -9,7 +9,15 @@ import { roadWidths, tileSize, wayID } from "../src/city-plan.ts";
 import { parkTile } from "../src/park-city.ts";
 import { parkBoundary } from "../src/park-grade.ts";
 import { models } from "../src/model-list.ts";
-import { bridgeport, parkingRows, stallWidth, stallDepth, centre, apron, pads } from "../src/bridgeport-lot.ts";
+import {
+  bridgeport,
+  parkingRows,
+  stallWidth,
+  stallDepth,
+  centre,
+  apron,
+  pads,
+} from "../src/bridgeport-lot.ts";
 import { paving } from "../src/king-university-walls.ts";
 import { kingUniversity } from "../src/king-university.ts";
 import { site, northLot } from "../src/uptown-plan.ts";
@@ -18,7 +26,9 @@ import land from "../src/ion-uptown-land.json" with { type: "json" };
 
 const read = (file: string) =>
   JSON.parse(
-    readFileSync(new URL("../public/" + file + ".json", import.meta.url)) as any,
+    readFileSync(
+      new URL("../public/" + file + ".json", import.meta.url),
+    ) as any,
   );
 const index = read("city/index");
 const tiles = {};
@@ -55,9 +65,10 @@ for (const key of index.tiles) {
     continue;
   const raw = read("city/t/" + key);
   const layout = cityLayout(key, parkTile(key, raw));
-  const data = target === west
-    ? boardwalkPlazaTile(key, boardwalkTile(key, layout))
-    : layout;
+  const data =
+    target === west
+      ? boardwalkPlazaTile(key, boardwalkTile(key, layout))
+      : layout;
   (target as any)[key] = {
     b: data.b,
     buildings: data.b.map(wayID),
@@ -68,7 +79,9 @@ for (const key of index.tiles) {
   };
 }
 const square = axes(1195.4, 1458.5, -Math.PI / 2 - 0.268);
-const junction = paving.map((r) => r[5].map((p) => kingUniversity.point(...(p as [number]))));
+const junction = paving.map((r) =>
+  r[5].map((p) => kingUniversity.point(...(p as [number]))),
+);
 const reserves = [
   parkBoundary,
   northLot,
@@ -86,8 +99,22 @@ const reserves = [
 const plaza = {
   origin: bridgeport.point(0, 0),
   angle: bridgeport.angle,
-  parkingRows, stallWidth, stallDepth, centre, apron, pads,
+  parkingRows,
+  stallWidth,
+  stallDepth,
+  centre,
+  apron,
+  pads,
 };
 process.stdout.write(
-  JSON.stringify({ models, tiles, west, tileSize, roadWidths, reserves, junction, plaza }),
+  JSON.stringify({
+    models,
+    tiles,
+    west,
+    tileSize,
+    roadWidths,
+    reserves,
+    junction,
+    plaza,
+  }),
 );

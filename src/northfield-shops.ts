@@ -1,7 +1,15 @@
 import type { Walls } from "./motion.ts";
 import { floorWalls } from "./plan.ts";
 import { outlets } from "./directory.ts";
-import { depot, depotDoors, depotEntries, depotFixtures, depotFloor, depotPlan, garden } from "./northfield-floor.ts";
+import {
+  depot,
+  depotDoors,
+  depotEntries,
+  depotFixtures,
+  depotFloor,
+  depotPlan,
+  garden,
+} from "./northfield-floor.ts";
 import lot from "./northfield-lot.json" with { type: "json" };
 import { northlandShops } from "./northland-shops.ts";
 
@@ -24,7 +32,8 @@ export function northfieldShops(walls: Walls, actions: any) {
       add([side, v + vestibule], [jamb, v + vestibule], 0.047, true);
     }
   });
-  for (let i = 1; i + 1 < garden.length; i++) fence.add(garden[i], garden[i + 1], 0.056, true);
+  for (let i = 1; i + 1 < garden.length; i++)
+    fence.add(garden[i], garden[i + 1], 0.056, true);
   fence.add(garden[0], [116.7, 0], 0.057, true);
   fence.add([120.9, 0], garden[1], 0.057, true);
   for (const u of [120.02, 127.62]) {
@@ -38,23 +47,42 @@ export function northfieldShops(walls: Walls, actions: any) {
     }
   }
   under(5.85).rect(13.7, -111.125, 14.6, 9.55);
-  for (const x of [86.7, 95.25]) under(3.57).add([x, -144.7], [x, -132.9], 0.061, true);
+  for (const x of [86.7, 95.25])
+    under(3.57).add([x, -144.7], [x, -132.9], 0.061, true);
   for (const [u, v, depth] of lot.shelters) under(1.83).rect(u, v, 7.93, depth);
   for (const [u, v] of lot.lights) under(11.08).rect(u, v, 0.54, 0.54);
   for (const u of [44, 65, 86, 100.2]) {
     rect(u, -5.52, 1.6, 0.713);
     rect(u, -8.4, 0.213, 0.213, false);
   }
-  depotFixtures((kind: string, i: number, u: number, v: number, w: number, d: number) => {
-    const outside = kind === "pallets" || kind === "nursery";
-    (outside ? under(1.95) : under(8.62)).rect(u, v, w, d, ["lumber", "lighting", "racking"].includes(kind));
-    if (kind !== "checkout" && kind !== "service") return;
-    const desk = kind === "service";
-    const [x, z] = depot.point(u + (desk ? 0 : w / 2), v + (desk ? -d / 2 : 0.69));
-    const store = outlets.HDP[0];
-    actions.push({
-      building: "HDP", name: "Shop at " + store.name, store, x, z, y: depotFloor,
-      face: depot.angle + (desk ? Math.PI : Math.PI / 2), reach: 1.9, shop: true,
-    });
-  });
+  depotFixtures(
+    (kind: string, i: number, u: number, v: number, w: number, d: number) => {
+      const outside = kind === "pallets" || kind === "nursery";
+      (outside ? under(1.95) : under(8.62)).rect(
+        u,
+        v,
+        w,
+        d,
+        ["lumber", "lighting", "racking"].includes(kind),
+      );
+      if (kind !== "checkout" && kind !== "service") return;
+      const desk = kind === "service";
+      const [x, z] = depot.point(
+        u + (desk ? 0 : w / 2),
+        v + (desk ? -d / 2 : 0.69),
+      );
+      const store = outlets.HDP[0];
+      actions.push({
+        building: "HDP",
+        name: "Shop at " + store.name,
+        store,
+        x,
+        z,
+        y: depotFloor,
+        face: depot.angle + (desk ? Math.PI : Math.PI / 2),
+        reach: 1.9,
+        shop: true,
+      });
+    },
+  );
 }

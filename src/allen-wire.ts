@@ -64,7 +64,21 @@ export function allenWire(group: Group, edges: Edge[], map: Texture) {
   const poles = overhead(kit);
   const johnPost = offset([1267.6, 1966.6], king, -0.52, 144.74);
   kit.mast(johnPost, 5.53, 0.122, allenHeight(...johnPost)!);
-  kit.junction("kingJohn", offset([1267.6, 1966.6], king, 0, 160), king, john, johnPost, poles[3]);
-  kit.junction("kingUnion", [1440.065, 2280.998], king + Math.atan(0.246), union, poles[9], poles[10]);
+  kit.junction(
+    "kingJohn",
+    offset([1267.6, 1966.6], king, 0, 160),
+    king,
+    john,
+    johnPost,
+    poles[3],
+  );
+  kit.junction(
+    "kingUnion",
+    [1440.065, 2280.998],
+    king + Math.atan(0.246),
+    union,
+    poles[9],
+    poles[10],
+  );
   kit.finish("Allen overhead and King South signals");
 }

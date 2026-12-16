@@ -47,14 +47,14 @@ export function athleticLevel(x: number, z: number) {
         if ((u > 7.94 && u < 9.32) || (u > 24.08 && u < 25.46)) {
           const depth = Math.min(v - 0.22, 35.26 - v);
           if (depth < 6.49)
-            return -1.84 + 0.1565 * Math.min(18, 1 + Math.floor((6.49 - depth) / 0.3295));
+            return (
+              -1.84 +
+              0.1565 * Math.min(18, 1 + Math.floor((6.49 - depth) / 0.3295))
+            );
         }
         return -1.84;
       }
-      if (
-        u >= -9.35 &&
-        ((v > 4.79 && v < 8.53) || (v > 26.12 && v < 29.76))
-      )
+      if (u >= -9.35 && ((v > 4.79 && v < 8.53) || (v > 26.12 && v < 29.76)))
         return 0.08 - 0.16 * (1 + Math.floor((u + 9.35) / 0.33));
     }
     return 0.08;
@@ -73,7 +73,8 @@ export function athleticName(x: number, z: number) {
   const p = site(x, z);
   if (!p) return "";
   const [u, v] = p;
-  if (u > 42.7) return v < -20 ? "Laurier · King & University" : "Laurier Athletic Complex";
+  if (u > 42.7)
+    return v < -20 ? "Laurier · King & University" : "Laurier Athletic Complex";
   if (v < -36 || v > 35.52 || u < -51.1) return "";
   if (u >= -10.6) {
     if (v < -6.4) return "Laurier · Pool Gallery";

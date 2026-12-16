@@ -148,10 +148,16 @@ const east = surveySurface(
   [...eastX.slice(0, column), wall, ...eastX.slice(column)],
   eastRows.map(([z, ...h]) => {
     const row = [west.height(-67.5, z), ...h];
-    const left = row[column - 1]!, right = row[column]!;
+    const left = row[column - 1]!,
+      right = row[column]!;
     const f = (wall - eastX[column - 1]) / (eastX[column] - eastX[column - 1]);
     const cover = z >= 281 && z <= 305.976 ? -0.13 : -Infinity;
-    row.splice(column, 1, Math.max(cover, left + f * (right - left)), Math.max(cover, right));
+    row.splice(
+      column,
+      1,
+      Math.max(cover, left + f * (right - left)),
+      Math.max(cover, right),
+    );
     return [z, ...row];
   }),
 );
@@ -159,7 +165,13 @@ export const site = {
   height(x: number, z: number) {
     return (x <= -67.5 ? west : east).height(x, z);
   },
-  draw(b: Build | { face: any }, p: number[][], m: MeshStandardMaterial, holes: number[][][] = [], lift = 0) {
+  draw(
+    b: Build | { face: any },
+    p: number[][],
+    m: MeshStandardMaterial,
+    holes: number[][][] = [],
+    lift = 0,
+  ) {
     if (p.some(([x]) => x < -67.5)) west.draw(b, p, m, holes, lift);
     if (p.some(([x]) => x > -67.5)) east.draw(b, p, m, holes, lift);
   },
@@ -232,7 +244,10 @@ function ringTrim(a: number[], b: number[]): [number[], number[]] | undefined {
     Math.min(a[1], b[1]) >= 389
   )
     return [a, b];
-  const cut = (z: number): [number, number] => [a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]), z];
+  const cut = (z: number): [number, number] => [
+    a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]),
+    z,
+  ];
   if (a[1] < 241) return [a, cut(241)];
   if (b[1] < 241) return [cut(241), b];
   if (a[1] > 389) return [a, cut(389)];
@@ -250,11 +265,21 @@ export const spurStairs = [
   flight([-20.762, -0.53, 346.64], [-20.762, 0, 350], 2.889, 4),
   flight([9.95, -0.395, 346.23], [14, 0, 346.23], 2.324, 3),
 ];
-export function environmentGrade(x: number, z: number, y: number | Matrix4 = 0) {
+export function environmentGrade(
+  x: number,
+  z: number,
+  y: number | Matrix4 = 0,
+) {
   if (x < -182 || x > 20 || z < 241 || (z > 365.29 && x > -81) || z > 389)
     return;
   const { l, r, n, s } = pasRamp;
-  if (x >= l && x <= r && z >= n && z <= s && (z <= 352.582 || (y as number) > 0.58))
+  if (
+    x >= l &&
+    x <= r &&
+    z >= n &&
+    z <= s &&
+    (z <= 352.582 || (y as number) > 0.58)
+  )
     return deckY(z);
   if (!inside(x, z)) return;
   if (x > -24 && (z <= 281 || z >= 344))
@@ -268,7 +293,10 @@ export function environmentGrade(x: number, z: number, y: number | Matrix4 = 0) 
 
 // Sweep each continuous remainder once so the unaltered street mitres
 // stay joined on either side of the new kerbs.
-export function environmentCurbs(edge: any[], finish: ReturnType<typeof ringPaving>) {
+export function environmentCurbs(
+  edge: any[],
+  finish: ReturnType<typeof ringPaving>,
+) {
   let run: number[][] = [];
   function flush() {
     if (run.length > 1) finish.curb(run, 1);

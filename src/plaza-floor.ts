@@ -40,7 +40,13 @@ export const registers: Record<string, number[]> = {
   LZ: [21.475, -7.601, 0],
   WF: [33.694, -10.78, 0],
 };
-const door = (unit: string, u: number, v: number, width: number, angle = 0) => ({
+const door = (
+  unit: string,
+  u: number,
+  v: number,
+  width: number,
+  angle = 0,
+) => ({
   ...north.door(unit, u, v, angle, width, P),
   single: width < 1.8,
   kind: "shop",
@@ -58,7 +64,16 @@ export const shopDoors = [
 export function shopFront(id: string) {
   const northland = northlandFront(id);
   if (northland) return northland;
-  const unit = cornerFront(id) ?? marketFront(id) ?? westFront(id) ?? courtFront(id) ?? iconFront(id) ?? societyFront(id) ?? residenceFront(id) ?? eloraFront(id) ?? campusCourtFront(id);
+  const unit =
+    cornerFront(id) ??
+    marketFront(id) ??
+    westFront(id) ??
+    courtFront(id) ??
+    iconFront(id) ??
+    societyFront(id) ??
+    residenceFront(id) ??
+    eloraFront(id) ??
+    campusCourtFront(id);
   if (unit) return unit;
   if (id === "PH" || id === "BM") return phoFront(id);
   const { x, z, angle, u } = shopDoors.find((d) => d.building === id)!;
@@ -76,8 +91,15 @@ export function shopAt(x: number, z: number) {
   if (x > 1880 && z > 1000) return bridgeportAt(x, z);
   if (z < -2970 && z > -3120 && x > 2210 && x < 2370) return northlandAt(x, z);
   if (z < -2680 && x > 2270) return northfieldAt(x, z);
-  if (x > 600) return iconAt(x, z) ?? societyAt(x, z) ?? residenceAt(x, z) ?? eloraAt(x, z) ?? campusCourtAt(x, z);
-  if (z >= 118 && x >= 538) return cornerAt(x,z);
+  if (x > 600)
+    return (
+      iconAt(x, z) ??
+      societyAt(x, z) ??
+      residenceAt(x, z) ??
+      eloraAt(x, z) ??
+      campusCourtAt(x, z)
+    );
+  if (z >= 118 && x >= 538) return cornerAt(x, z);
   if (z > 72) return x > 479 ? courtAt(x, z) : westAt(x, z);
   if (x > 480) return marketAt(x, z);
   if (x < 420) return phoAt(x, z);
@@ -146,7 +168,8 @@ export const terrace = [
 ];
 export function northWalls(walls: Walls) {
   const { add, rect } = floorWalls(walls.between(P - 0.62, P + 3.772), north);
-  const line = (a: number[], b: number[], r = 0.081, high = true) => add(a, b, r, high);
+  const line = (a: number[], b: number[], r = 0.081, high = true) =>
+    add(a, b, r, high);
   for (let i = 1; i <= 4; i++) line(rowPlan[i - 1], rowPlan[i]);
   const patio = shopDoors[5];
   line(rowPlan[4], [43.386, patio.v - patio.width / 2]);

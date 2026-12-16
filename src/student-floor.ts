@@ -61,8 +61,14 @@ export const mainLevel = 0.052,
   lounge = loungeLevel,
   upperNorth = 5.534;
 const side = Math.PI / 2;
-const old = (u: number, v: number, a: number, w: number, y = mainLevel, inside = false) =>
-  union.door("SLC", u, v, a, w, y, inside);
+const old = (
+  u: number,
+  v: number,
+  a: number,
+  w: number,
+  y = mainLevel,
+  inside = false,
+) => union.door("SLC", u, v, a, w, y, inside);
 const plaza = axes(-41.24, -181.13, Math.atan2(-21.35, 1.25));
 const path3 = axes(-55.699, -194.673, -0.754);
 // SLC 2509 has two level rests at the paired piers and a short
@@ -412,8 +418,15 @@ export const studentDoors = [
   { ...old(12.858, 21.781, 0, 3.674, flock, true), banks: 2, name: "1502" },
   // 1510 is a shallow recessed vestibule. The central pair is flanked
   // by two fixed lights, with a second pair set back from the concrete.
-  { ...old(-25.648, 2.993, -side, 3.224), name: "1510", clear: 1.988 } as Entry8,
-  { ...old(-23.522, 2.993, -side, 2.184, mainLevel, true), name: "1510 inner" } as Entry4,
+  {
+    ...old(-25.648, 2.993, -side, 3.224),
+    name: "1510",
+    clear: 1.988,
+  } as Entry8,
+  {
+    ...old(-23.522, 2.993, -side, 2.184, mainLevel, true),
+    name: "1510 inner",
+  } as Entry4,
   {
     ...old(-19.959, 21.616, -side, 2.114, flex),
     name: "Bike lane",
@@ -486,7 +499,11 @@ export const studentDoors = [
     banks: 2,
     name: "Bomber patio",
   },
-  { ...old(34.85, 20.3315, side, 1.209, flock), single: true, name: "1124" } as Entry5,
+  {
+    ...old(34.85, 20.3315, side, 1.209, flock),
+    single: true,
+    name: "1124",
+  } as Entry5,
   ...eventFronts.flatMap(({ v, d, width, left, right }) =>
     [left, right].map((u) =>
       old(u, v, d < 0 ? Math.PI : 0, width, mainLevel, true),
@@ -537,16 +554,25 @@ export const studentDoors = [
     banks: 2,
   })),
   { ...path3.door("SLC", 16.124, 0, 0, 3.35, mainLevel), banks: 2 },
-].map((door) => ({
-  ...door,
-  clear: (door as any).clear ?? door.width - 0.138,
-  assist:
-    (door as any).assist ||
-    ["1501", "1502", "Garden", "Green", "PAC", "1510", "1510 inner"].includes(
-      (door as any).name,
-    ),
-  ...((door as any).banks === 2 ? { post: 0.092 } : {}),
-}) as StudentDoor);
+].map(
+  (door) =>
+    ({
+      ...door,
+      clear: (door as any).clear ?? door.width - 0.138,
+      assist:
+        (door as any).assist ||
+        [
+          "1501",
+          "1502",
+          "Garden",
+          "Green",
+          "PAC",
+          "1510",
+          "1510 inner",
+        ].includes((door as any).name),
+      ...((door as any).banks === 2 ? { post: 0.092 } : {}),
+    }) as StudentDoor,
+);
 const l = (...xz: number[]) => union.local(...(xz as [number, number]));
 const northHalf = [
   [-20.18, -34.724],
@@ -949,7 +975,12 @@ export function studentLocation(x: number, z: number, y: number) {
 }
 // Split each exterior segment at its measured door position. A moving
 // door can share an X/Z with a solid window on a different floor.
-export function rim(walls: Walls, points: Point[] | number[][], doors: { x: number; z: number; width: number; angle: number }[], closed = true) {
+export function rim(
+  walls: Walls,
+  points: Point[] | number[][],
+  doors: { x: number; z: number; width: number; angle: number }[],
+  closed = true,
+) {
   for (let i = 0; i < (closed ? points.length : points.length - 1); i++) {
     const a = points[i],
       b = points[(i + 1) % points.length];
@@ -1020,10 +1051,20 @@ export function perimeter(w: Walls) {
     fromCourt,
     ...loungeSteps,
   ]) {
-    const mapped = { ...f, at: (u: number, v: number) => union.point(...f.at(u, v)) };
+    const mapped = {
+      ...f,
+      at: (u: number, v: number) => union.point(...f.at(u, v)),
+    };
     stairEdges(w, mapped);
   }
-  for (const f of [atriumSteps, atriumRamp, wingSteps, wingRamp, ...northFlights]) stairEdges(w, f);
+  for (const f of [
+    atriumSteps,
+    atriumRamp,
+    wingSteps,
+    wingRamp,
+    ...northFlights,
+  ])
+    stairEdges(w, f);
   const land = floorWalls(w.between(-4, 1.72), union);
   land.add([-19.95, 19.294], [-39.015, 19.294]);
   land.add([-37.654, 25.688], [-19.94, 25.688]);

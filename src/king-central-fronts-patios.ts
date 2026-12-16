@@ -6,10 +6,21 @@ import { deck, iron, rail } from "./king-central-fronts-kit.ts";
 const wheat = 0xf2c44f,
   berry = 0xbc3433;
 
-function picnic(g: FrontageMesh, t: FrontageMesh, x: number, z: number, radius: number, color: number, angle: number) {
+function picnic(
+  g: FrontageMesh,
+  t: FrontageMesh,
+  x: number,
+  z: number,
+  radius: number,
+  color: number,
+  angle: number,
+) {
   const c = Math.cos(angle),
     s = Math.sin(angle);
-  const f = g.face(point(x - 0.71 * c, z - 0.71 * s), point(x + 0.71 * c, z + 0.71 * s));
+  const f = g.face(
+    point(x - 0.71 * c, z - 0.71 * s),
+    point(x + 0.71 * c, z + 0.71 * s),
+  );
   f.box(0, 1.42, 0.704, 0.79, -0.347, 0.347, "bench", "cedar", true);
   for (const d of [-0.626, 0.626]) {
     f.box(0, 1.42, 0.4, 0.47, d - 0.158, d + 0.158, "cedar", "bench", true);
@@ -22,7 +33,12 @@ function picnic(g: FrontageMesh, t: FrontageMesh, x: number, z: number, radius: 
   if (!color) return;
   f.box(0.684, 0.736, 0.77, 2.815, -0.026, 0.026, iron, iron, true);
   const p = f.point;
-  const rim = (d: number): [Point, Point, Point, Point] => [p(0.71 - d, -d), p(0.71 - d, d), p(0.71 + d, d), p(0.71 + d, -d)];
+  const rim = (d: number): [Point, Point, Point, Point] => [
+    p(0.71 - d, -d),
+    p(0.71 - d, d),
+    p(0.71 + d, d),
+    p(0.71 + d, -d),
+  ];
   const a = rim(radius),
     b = rim(0.085);
   for (let i = 0; i < 4; i++) {
@@ -35,14 +51,31 @@ function picnic(g: FrontageMesh, t: FrontageMesh, x: number, z: number, radius: 
   f.stop(0.71, 0.71, 0, 0.035, 0.75, 2.83);
 }
 
-function fence(g: FrontageMesh, t: FrontageMesh, r: number, s: number, u: number, v: number) {
+function fence(
+  g: FrontageMesh,
+  t: FrontageMesh,
+  r: number,
+  s: number,
+  u: number,
+  v: number,
+) {
   const a = point(r, s),
     b = point(u, v),
     f = g.face(a, b),
     trim = t.face(a, b);
   rail(f, 0, f.length, 0.019);
   for (const y of [0.16, 0.78]) {
-    trim.box(0.041, f.length - 0.041, y, y + 0.026, -0.018, 0.018, 0x4c4942, iron, true);
+    trim.box(
+      0.041,
+      f.length - 0.041,
+      y,
+      y + 0.026,
+      -0.018,
+      0.018,
+      0x4c4942,
+      iron,
+      true,
+    );
   }
 }
 
@@ -69,7 +102,15 @@ export function roadhousePatio(g: FrontageMesh, t: FrontageMesh) {
   for (const [s, spots] of rows) {
     for (const r of spots) {
       const yaw = [0.16, -0.23, 0.11, 0.29, -0.071][n % 5];
-      picnic(g, t, r, s, n % 3 === 1 ? 0.834 : 0.926, n % 4 === 2 || n % 4 === 3 ? berry : wheat, yaw);
+      picnic(
+        g,
+        t,
+        r,
+        s,
+        n % 3 === 1 ? 0.834 : 0.926,
+        n % 4 === 2 || n % 4 === 3 ? berry : wheat,
+        yaw,
+      );
       n++;
     }
   }

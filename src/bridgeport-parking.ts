@@ -1,12 +1,20 @@
-import { bridgeport, parkingRows, stallWidth, stallDepth } from "./bridgeport-lot.ts";
+import {
+  bridgeport,
+  parkingRows,
+  stallWidth,
+  stallDepth,
+} from "./bridgeport-lot.ts";
 
 export function bridgeportParking(colors: number[]) {
-  const batches = [{ type: 0, poses: [] as number[][] }, { type: 1, poses: [] }];
+  const batches = [
+    { type: 0, poses: [] as number[][] },
+    { type: 1, poses: [] },
+  ];
   // The aerial shows heavy use by Walmart and a much quieter rear court.
   // Keep the first stalls, cart returns and the original city cars free.
   const occupancy = [
-    31, 38, 32, 34, 22, 12, 11, 15, 21, 17, 11, 8, 9, 6,
-    11, 16, 11, 12, 10, 6, 26, 14, 21, 19, 11, 7, 3, 4,
+    31, 38, 32, 34, 22, 12, 11, 15, 21, 17, 11, 8, 9, 6, 11, 16, 11, 12, 10, 6,
+    26, 14, 21, 19, 11, 7, 3, 4,
   ];
   let seed = 1156;
   const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -27,7 +35,11 @@ export function bridgeportParking(colors: number[]) {
         const paint = colors[Math.floor(next() * colors.length)];
         const type = next() < 0.39 ? 1 : 0;
         batches[type].poses.push([
-          Math.fround(x), Math.fround(z), yaw + (next() < 0.5 ? Math.PI : 0), 1, paint,
+          Math.fround(x),
+          Math.fround(z),
+          yaw + (next() < 0.5 ? Math.PI : 0),
+          1,
+          paint,
         ]);
       }
     }

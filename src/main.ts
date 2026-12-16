@@ -89,7 +89,11 @@ import { parkName } from "./park-grade.ts";
 import { uptownName } from "./uptown-floor.ts";
 import { onCampus } from "./city-plan.ts";
 import { shopAt } from "./plaza-floor.ts";
-import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering.ts";
+import {
+  engineeringCeiling,
+  engineeringLocation,
+  engineeringOutside,
+} from "./engineering.ts";
 import { ercLocation } from "./erc-floor.ts";
 import { nrbLocation } from "./nrb-floor.ts";
 import { gradLocation } from "./grad-floor.ts";
@@ -115,7 +119,13 @@ import { recreation } from "./pac-service.ts";
 import { arenaHeight, courtLevel } from "./pac-court-floor.ts";
 import { retailRoom } from "./university-retail.ts";
 import { universityLocation } from "./avenue-location.ts";
-import { gatheringName, seatNear, takeSeat, leaveSeat, advanceSeat } from "./campus-seat.ts";
+import {
+  gatheringName,
+  seatNear,
+  takeSeat,
+  leaveSeat,
+  advanceSeat,
+} from "./campus-seat.ts";
 import { installPAC } from "./pac-hall.ts";
 import { pacLocation, pacCeiling } from "./pac-entry.ts";
 import { plantBanks } from "./creek-planting.ts";
@@ -196,7 +206,8 @@ import { room } from "./inside.ts";
 
 const touchUI = matchMedia("(any-pointer: coarse), (max-width: 730px)");
 const mouseFirst = matchMedia("(pointer: fine)");
-const inSafariTab = navigator.standalone === false && !document.fullscreenEnabled;
+const inSafariTab =
+  navigator.standalone === false && !document.fullscreenEnabled;
 const $ = (id: string) => document.getElementById(id);
 const rideView = transitView();
 const p = new Player(),
@@ -204,12 +215,23 @@ const p = new Player(),
   canvas = $("game");
 let network: ReturnType<typeof multiplayer>,
   mathHall: any,
-  libraryHall: { update: (p: Player) => void; lift: ReturnType<typeof libraryLift> },
+  libraryHall: {
+    update: (p: Player) => void;
+    lift: ReturnType<typeof libraryLift>;
+  },
   elevators: ReturnType<typeof installCampusLifts>,
   coffee: ReturnType<typeof counterService>,
   interactAtIcon: () => any,
   studentHall: (p: Player) => void,
-  athletics: { update: (p: Player) => void; areas: { group: T.Group; x: number; z: number; r: number }[]; group: T.Group; step: (p: any, dt: any) => void; reader: (p: any) => any; tap: (p: any, r: any) => boolean; accept: (reader: any) => boolean },
+  athletics: {
+    update: (p: Player) => void;
+    areas: { group: T.Group; x: number; z: number; r: number }[];
+    group: T.Group;
+    step: (p: any, dt: any) => void;
+    reader: (p: any) => any;
+    tap: (p: any, r: any) => boolean;
+    accept: (reader: any) => boolean;
+  },
   recreationStaff: (p: any, dt: any) => void,
   doors: ReturnType<typeof driveDoors>,
   renderer: T.WebGLRenderer,
@@ -223,7 +245,10 @@ let network: ReturnType<typeof multiplayer>,
   world: World,
   active: any,
   data: Campus,
-  map: { tick: (yaw: any, interior: any, room: any) => void; open: (panel: any, interior: any) => void },
+  map: {
+    tick: (yaw: any, interior: any, room: any) => void;
+    open: (panel: any, interior: any) => void;
+  },
   interior: { id: string; interior?: any } | null = null,
   hemi: T.HemisphereLight,
   sun: T.DirectionalLight,
@@ -269,7 +294,15 @@ function signInLink() {
 }
 // The creator may open before the account answers. A character that the
 // player did not change there must not replace the one in the account.
-function meetAccount(saved: any, profile: { name: string; look: string | number | null; fresh: boolean; shown?: any }) {
+function meetAccount(
+  saved: any,
+  profile: {
+    name: string;
+    look: string | number | null;
+    fresh: boolean;
+    shown?: any;
+  },
+) {
   funds.connect(saved);
   $("save")!.hidden = saved.signedIn;
   if (!saved.signedIn) return;
@@ -441,7 +474,10 @@ function setScene(inside: { id: string; store?: any; name?: any } | null) {
   renderer.toneMappingExposure = inside ? 1.6 : 1.5;
   cameraDistance = inside ? 2.3 : zoom;
 }
-function travel(place: { id: string; interior?: any; counter?: any; host?: any }, exit = false) {
+function travel(
+  place: { id: string; interior?: any; counter?: any; host?: any },
+  exit = false,
+) {
   $("toast")!.style.opacity = 0 as any;
   setScene(null);
   if (place.counter !== undefined) {
@@ -473,7 +509,10 @@ function enter(place: any, counter?: number) {
     p.place(...(place.walkIn as [any]), yaw + PI, place.walkHeight ?? 0);
   else p.place(...(active.start as [any, any]), yaw + PI);
   if (place.tower)
-    canvas!.animate([{ opacity: 0.1 }, { opacity: 1 }], { duration: 250, easing: "ease-out" });
+    canvas!.animate([{ opacity: 0.1 }, { opacity: 1 }], {
+      duration: 250,
+      easing: "ease-out",
+    });
   proximity();
   hud();
   $("toast")!.style.opacity = 0 as any;
@@ -609,9 +648,7 @@ function settings() {
     el.textContent = name(choice);
     el.onclick = () => {
       saveGraphics(
-        choice === "auto"
-          ? { choice, scale: 1, ownScale: false }
-          : { choice },
+        choice === "auto" ? { choice, scale: 1, ownScale: false } : { choice },
       );
       redraw();
       update();
@@ -619,7 +656,10 @@ function settings() {
     row.append(el);
   }
   slider.oninput = () => {
-    saveGraphics({ scale: ((slider as HTMLInputElement).value as any) / 100, ownScale: true });
+    saveGraphics({
+      scale: ((slider as HTMLInputElement).value as any) / 100,
+      ownScale: true,
+    });
     redraw();
     update();
   };
@@ -635,7 +675,9 @@ function settings() {
       el.setAttribute("aria-pressed", String(choices[i] === graphics.choice)),
     );
     actual.textContent = graphics.choice === "auto" ? name(nextLevel()) : "";
-    (slider as HTMLInputElement).value = Math.round(graphics.scale * 100) as any;
+    (slider as HTMLInputElement).value = Math.round(
+      graphics.scale * 100,
+    ) as any;
     shown.textContent = (slider as HTMLInputElement).value + "%";
     (apply as HTMLElement).hidden = nextLevel() === level;
   }
@@ -723,9 +765,7 @@ function order(store: any) {
   open(store.name);
   panel.insertAdjacentHTML(
     "beforeend",
-    "<p>$" +
-      funds.money.toFixed(2) +
-      " in your wallet</p>",
+    "<p>$" + funds.money.toFixed(2) + " in your wallet</p>",
   );
   for (const { title, cost, bread } of store.menu)
     button(title + " <b>$" + cost.toFixed(2) + "</b>", async () => {
@@ -782,7 +822,9 @@ function respawn() {
   hud();
 }
 const owned = new Set(JSON.parse(localStorage.getItem("items") || "[]"));
-let wheel: ReturnType<typeof itemWheel>, engine: { set: (on: any, cutting: any) => void }, engineState = "";
+let wheel: ReturnType<typeof itemWheel>,
+  engine: { set: (on: any, cutting: any) => void },
+  engineState = "";
 function equip(id: string) {
   if (id && !owned.has(id)) return;
   p.item = id;
@@ -813,9 +855,19 @@ function across(bay: { id: string; a: number[]; c: number[]; lot?: number }) {
 }
 function startCut(bay: { id: string; a: number[]; c: number[]; lot?: number }) {
   const { nx, nz, side } = across(bay);
-  p.sawing = { bay, side: -side, time: 0, face: Math.atan2(-nx * side, -nz * side) };
+  p.sawing = {
+    bay,
+    side: -side,
+    time: 0,
+    face: Math.atan2(-nx * side, -nz * side),
+  };
 }
-function startBend(bay: { id: string; a: number[]; c: number[]; lot?: number }) {
+function startBend(bay: {
+  id: string;
+  a: number[];
+  c: number[];
+  lot?: number;
+}) {
   const { nx, nz, side, mx, mz } = across(bay);
   p.bending = {
     bay,
@@ -825,7 +877,12 @@ function startBend(bay: { id: string; a: number[]; c: number[]; lot?: number }) 
     pull: 0,
   };
 }
-function startSqueeze(bay: { id: string; a: number[]; c: number[]; lot?: number }) {
+function startSqueeze(bay: {
+  id: string;
+  a: number[];
+  c: number[];
+  lot?: number;
+}) {
   const { nx, nz, side, mx, mz } = across(bay);
   squeeze(bay, true);
   p.squeezing = {
@@ -857,7 +914,10 @@ function pull(dt: number) {
       p.bending = p.bars = null;
     } else {
       bend.time += dt;
-      if (!bend.pull && Math.hypot(p.x - bend.goal[0], p.z - bend.goal[1]) < 0.07)
+      if (
+        !bend.pull &&
+        Math.hypot(p.x - bend.goal[0], p.z - bend.goal[1]) < 0.07
+      )
         bend.pull = 0.001;
       if (bend.pull) {
         p.angle += delta(p.angle, bend.face) * Math.min(1, dt * 10);
@@ -887,7 +947,8 @@ function pull(dt: number) {
 function saw(dt: number) {
   const cut = p.sawing;
   if (cut) {
-    if (!holding(p) || p.down || p.air || interior || cut.bay.cut) p.sawing = null;
+    if (!holding(p) || p.down || p.air || interior || cut.bay.cut)
+      p.sawing = null;
     else {
       cut.time += dt;
       p.angle += delta(p.angle, cut.face) * Math.min(1, dt * 10);
@@ -899,22 +960,40 @@ function saw(dt: number) {
       }
     }
   }
-  const state = muted || !audio ? "" : holding(p) ? (p.sawing ? "cut" : "idle") : "";
+  const state =
+    muted || !audio ? "" : holding(p) ? (p.sawing ? "cut" : "idle") : "";
   if (state === engineState) return;
   engineState = state;
   if (state) engine ??= sawSound(audio);
   engine?.set(!!state, state === "cut");
 }
-let carNoise: { update: (dt: any, own: Car, cars: any, eye: any, quiet: any) => void; crash: (speed: any, along: any, broken: any, distance: any) => void },
-  carEffect: { update: (dt: any, cars: any, eye: any) => void; crash: (car: Car, hit: any, marks: any) => void },
+let carNoise: {
+    update: (dt: any, own: Car, cars: any, eye: any, quiet: any) => void;
+    crash: (speed: any, along: any, broken: any, distance: any) => void;
+  },
+  carEffect: {
+    update: (dt: any, cars: any, eye: any) => void;
+    crash: (car: Car, hit: any, marks: any) => void;
+  },
   shake = 0;
 function driveNoise(dt: number) {
   if (!audio) return;
   carNoise ??= carSound(audio);
   const own = p.car?.entry?.mode === "in" ? null : p.car;
-  carNoise.update(dt, own!, world.fleet.moving(), camera.position, muted || !!interior);
+  carNoise.update(
+    dt,
+    own!,
+    world.fleet.moving(),
+    camera.position,
+    muted || !!interior,
+  );
 }
-function crashed(car: Car, hit: { y: number; z: number; at: number[]; speed: number; along: number }, own: boolean, marks: boolean) {
+function crashed(
+  car: Car,
+  hit: { y: number; z: number; at: number[]; speed: number; along: number },
+  own: boolean,
+  marks: boolean,
+) {
   carEffect.crash(car, hit, marks);
   const bus = traffic.bump(hit, network.clock());
   if (own || (bus && bus === p.bus?.car))
@@ -928,7 +1007,8 @@ function crashed(car: Car, hit: { y: number; z: number; at: number[]; speed: num
 function damaged(car: Car, more: number) {
   const d = dentsOf(car.dents).at(-1)!;
   const at = carPoint(car, d.x, d.z);
-  const s = Math.sin(car.angle), c = Math.cos(car.angle);
+  const s = Math.sin(car.angle),
+    c = Math.cos(car.angle);
   if (Math.hypot(at.x - p.x, at.z - p.z) > 90) return;
   crashed(
     car,
@@ -995,7 +1075,16 @@ function exitDriver() {
   network.flush();
   return world.fleet.leave(p);
 }
-function acceptPass(reader: { machine: boolean; x: any; z: any; y: number; nx: number; nz: number; item?: any; pac?: any }) {
+function acceptPass(reader: {
+  machine: boolean;
+  x: any;
+  z: any;
+  y: number;
+  nx: number;
+  nz: number;
+  item?: any;
+  pac?: any;
+}) {
   if (reader.item) return coffee.contact(reader);
   if (reader.pac) {
     if (athletics.accept(reader)) {
@@ -1009,7 +1098,15 @@ function acceptPass(reader: { machine: boolean; x: any; z: any; y: number; nx: n
   tone(1036, 0.28, 0.046);
   notify("U-Pass accepted");
 }
-const rideOffer = (near: { x: number; z: number; angle: number; kind?: any; moved?: any; batch?: any; index?: any }): [string, () => void] => [
+const rideOffer = (near: {
+  x: number;
+  z: number;
+  angle: number;
+  kind?: any;
+  moved?: any;
+  batch?: any;
+  index?: any;
+}): [string, () => void] => [
   near.kind === "bike" ? "Ride bike" : "Ride Lime",
   () => {
     if (!network.ready()) return notify("Connecting to the server");
@@ -1036,12 +1133,22 @@ function proximity() {
     boards.nearest(p, world.bikes);
   const validator = !interior && (athletics.reader(p) || readerAt(p));
   const counter = !interior && coffee?.label();
-  let lift: ReturnType<typeof libraryLift> | ReturnType<typeof installDavisLift> | ReturnType<typeof installEc5Lift> | undefined, bay: { id: string; a: number[]; c: number[]; lot?: number; bent?: any } | undefined;
+  let lift:
+      | ReturnType<typeof libraryLift>
+      | ReturnType<typeof installDavisLift>
+      | ReturnType<typeof installEc5Lift>
+      | undefined,
+    bay:
+      | { id: string; a: number[]; c: number[]; lot?: number; bent?: any }
+      | undefined;
   if (p.tap) {
     // Complete the reach before offering a second interaction.
   } else if (
     ride &&
-    !(parkedNear && Math.hypot(parkedNear.x - p.x, parkedNear.z - p.z) < (ride.gap ?? 0))
+    !(
+      parkedNear &&
+      Math.hypot(parkedNear.x - p.x, parkedNear.z - p.z) < (ride.gap ?? 0)
+    )
   ) {
     offer(ride.label, () => ride.use(notify));
   } else if (p.ion || p.bus) {
@@ -1071,7 +1178,9 @@ function proximity() {
   } else if (!interior && (lift = elevators?.at(p))) {
     // Davis has two stops. Other buildings use the floor chooser.
     if (lift === elevators.cars.davisLift)
-      offer("Use elevator to " + lift.at(p)!.toLowerCase(), () => lift!.call(p, tone));
+      offer("Use elevator to " + lift.at(p)!.toLowerCase(), () =>
+        lift!.call(p, tone),
+      );
     else offer("Use elevator", () => lift!.call(p, open, button, close, tone));
   } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
@@ -1102,7 +1211,10 @@ function proximity() {
     if (Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) < 2.14)
       offer("Go outside", () => travel(interior!, true));
     const zone = active.actions.reduce(
-      (a: (typeof mcDoors)[number] | Player, b: (typeof mcDoors)[number] | Player) => (!a || distance(b, p) < distance(a, p) ? b : a),
+      (
+        a: (typeof mcDoors)[number] | Player,
+        b: (typeof mcDoors)[number] | Player,
+      ) => (!a || distance(b, p) < distance(a, p) ? b : a),
       null,
     );
     if (!action && zone && distance(zone, p) < (zone.store ? 2.19 : 3.2))
@@ -1122,7 +1234,8 @@ function proximity() {
     });
   } else {
     const place = entries.reduce(
-      (a: any, b: any) => (!b.interior || (a && distance(a, p) < distance(b, p)) ? a : b),
+      (a: any, b: any) =>
+        !b.interior || (a && distance(a, p) < distance(b, p)) ? a : b,
       null,
     );
     if (place && distance(place, p) < (place.store ? 2.44 : 3.6))
@@ -1136,18 +1249,34 @@ function proximity() {
         const dist = distance(zone, p);
         if (
           dist >= closest ||
-          dist >= (zone.reach ?? (zone.store || zone.building === "LZ" ? 2.19 : 3.2))
+          dist >=
+            (zone.reach ?? (zone.store || zone.building === "LZ" ? 2.19 : 3.2))
         )
           continue;
         if (zone.balance && (dist > 1.85 || !inVestibule(p.x, p.z))) continue;
         if (zone.shop && shopAt(p.x, p.z) !== zone.building) continue;
-        if (zone.building === "CPH" && zone.room && cphLocation(p.x, p.z, p.y) !== zone.room) continue;
-        if (zone.building === "DWE" && zone.room && dweLocation(p.x, p.z, p.y) !== zone.room) continue;
+        if (
+          zone.building === "CPH" &&
+          zone.room &&
+          cphLocation(p.x, p.z, p.y) !== zone.room
+        )
+          continue;
+        if (
+          zone.building === "DWE" &&
+          zone.room &&
+          dweLocation(p.x, p.z, p.y) !== zone.room
+        )
+          continue;
         if (zone.building === "TC") {
           if (zone.room && tcLocation(p.x, p.z, p.y) !== zone.room) continue;
           if (zone.message && (p.z < zone.z - 0.49 || dist > 1.56)) continue;
         }
-        if (zone.building === "SCH" && zone.room && schLocation(p.x,p.z,p.y) !== zone.room) continue;
+        if (
+          zone.building === "SCH" &&
+          zone.room &&
+          schLocation(p.x, p.z, p.y) !== zone.room
+        )
+          continue;
         closest = dist;
         offer(zone.name, () =>
           zone.message
@@ -1157,11 +1286,11 @@ function proximity() {
                   funds.trouble ??
                     "Your WatCard has $" + funds.money.toFixed(2),
                 )
-            : zone.building === "LZ"
-              ? buy()
-              : zone.store
-                ? order(zone.store)
-                : study(zone.building),
+              : zone.building === "LZ"
+                ? buy()
+                : zone.store
+                  ? order(zone.store)
+                  : study(zone.building),
         );
       }
     }
@@ -1212,18 +1341,21 @@ function proximity() {
       "to " + label.charAt(0).toLowerCase() + label.slice(1);
     const verb = label.split(" ")[0];
     const use = $("use")!;
-    (use as HTMLInputElement).disabled = !!p.tap || (!!p.board && (!label || verb === "Brake"));
+    (use as HTMLInputElement).disabled =
+      !!p.tap || (!!p.board && (!label || verb === "Brake"));
     const name = label
-      ? ({
-          Go: "Exit",
-          Take: "Rest",
-          Meet: "Meet",
-          Work: "Study",
-          Order: "Order",
-          Pick: "Pick up",
-          Brake: p.car ? "Stop" : "Ride",
-          Get: p.car ? "Exit" : "Off",
-        } as any)[verb] || verb
+      ? (
+          {
+            Go: "Exit",
+            Take: "Rest",
+            Meet: "Meet",
+            Work: "Study",
+            Order: "Order",
+            Pick: "Pick up",
+            Brake: p.car ? "Stop" : "Ride",
+            Get: p.car ? "Exit" : "Off",
+          } as any
+        )[verb] || verb
       : p.tap
         ? "Tap"
         : p.board
@@ -1293,7 +1425,15 @@ function wearJetpack(on = !p.jet) {
   if (on === p.jet) return;
   if (
     on &&
-    (interior || p.car || p.board || p.seated || p.ion || p.bus || p.tap || p.down || movingLift())
+    (interior ||
+      p.car ||
+      p.board ||
+      p.seated ||
+      p.ion ||
+      p.bus ||
+      p.tap ||
+      p.down ||
+      movingLift())
   )
     return;
   if (!on && p.air && !interior) return;
@@ -1357,7 +1497,12 @@ function separate(dt: number) {
   }
   const zone = interior?.id || "world";
   for (const peer of network.peers.values())
-    if (peer.zone === zone && !peer.aboard && peer.pose?.root.visible && peer.state !== "down")
+    if (
+      peer.zone === zone &&
+      !peer.aboard &&
+      peer.pose?.root.visible &&
+      peer.state !== "down"
+    )
       touched = !!push(peer, 0.55) || touched;
   if (touched) active.walls.resolve(p, 0.31);
 }
@@ -1379,7 +1524,17 @@ function hitByVehicle(from: Car, speed: number, side: number) {
   struck(p.hurt(speed > 4.5 ? 100 : 10 + speed * 8));
 }
 function hitByPedestrian(side: number, from: Car) {
-  if (interior || p.ion || p.bus || p.seated || p.board || p.car || p.tap || p.down) return;
+  if (
+    interior ||
+    p.ion ||
+    p.bus ||
+    p.seated ||
+    p.board ||
+    p.car ||
+    p.tap ||
+    p.down
+  )
+    return;
   if (startGesture(p, "react", side)) network?.gesture(2 * side);
   p.knock(from.x, from.z, 1.7);
   struck(p.hurt(15));
@@ -1433,7 +1588,10 @@ function changeRideView() {
   if (!p.ion && !p.bus) return;
   rideView.toggle(p);
   $("rideCamera")!.ariaPressed = String(rideView.active);
-  canvas!.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
+  canvas!.animate([{ opacity: 0.35 }, { opacity: 1 }], {
+    duration: 160,
+    easing: "ease-out",
+  });
 }
 function turnView(dx: number, dy: number, now: number) {
   if (rideView.orbit(dx, dy, now)) return;
@@ -1492,12 +1650,14 @@ function controls() {
   addEventListener("keydown", (e) => {
     if (e.code === "Tab" && (e.target as HTMLElement).tagName !== "INPUT") {
       e.preventDefault();
-      if (!e.repeat && !choosing && !(panel as HTMLDialogElement).open) wheel.open();
+      if (!e.repeat && !choosing && !(panel as HTMLDialogElement).open)
+        wheel.open();
       return;
     }
     if (e.repeat || choosing) return;
     if ((panel as HTMLDialogElement).open) {
-      if (e.code === "KeyM" && (e.target as HTMLElement).tagName !== "INPUT") close();
+      if (e.code === "KeyM" && (e.target as HTMLElement).tagName !== "INPUT")
+        close();
       return;
     }
     // Use the typed character for / so it also works on the number pad
@@ -1605,7 +1765,8 @@ function controls() {
   document.addEventListener("mousemove", (e) => {
     if (!locked() || (!e.movementX && !e.movementY)) return;
     if (wheel.shown) wheel.nudge(e.movementX, e.movementY);
-    else turnView(-e.movementX * 0.0025, e.movementY * 0.002, performance.now());
+    else
+      turnView(-e.movementX * 0.0025, e.movementY * 0.002, performance.now());
   });
   document.addEventListener("pointerlockchange", () => {
     if (!locked()) {
@@ -1619,7 +1780,8 @@ function controls() {
     hintLock();
   });
   canvas!.onwheel = (e: any) => {
-    if (!rideView.scroll(e.deltaY)) zoom = clamp(zoom + e.deltaY * 0.006, 2.3, 8);
+    if (!rideView.scroll(e.deltaY))
+      zoom = clamp(zoom + e.deltaY * 0.006, 2.3, 8);
   };
   const resetMove = bindStick($("stick")!, stick);
   const brake = $("brake")!,
@@ -1656,7 +1818,10 @@ function controls() {
     touchBrake = true;
     brake.classList.add("pressed");
   };
-  brake.onpointerup = brake.onpointercancel = brake.onlostpointercapture = liftBrake;
+  brake.onpointerup =
+    brake.onpointercancel =
+    brake.onlostpointercapture =
+      liftBrake;
   use.onpointerdown = (e: any) => {
     e.preventDefault();
     if (action) {
@@ -1682,7 +1847,10 @@ function resize() {
   px = surfaceScale(innerWidth, innerHeight, devicePixelRatio, mobileGraphics);
   const width = Math.floor(innerWidth * px),
     height = Math.floor(innerHeight * px);
-  if ((canvas! as HTMLCanvasElement).width !== width || (canvas! as HTMLCanvasElement).height !== height)
+  if (
+    (canvas! as HTMLCanvasElement).width !== width ||
+    (canvas! as HTMLCanvasElement).height !== height
+  )
     renderer.setDrawingBufferSize(innerWidth, innerHeight, px);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
@@ -1711,7 +1879,8 @@ function playerView(dt: number, now: number) {
     const { velocity: ahead = 0, slide = 0 } = p.car ?? {};
     const lead = driving && ahead > 4 ? 0.55 * Math.atan2(slide, ahead) : 0;
     yaw +=
-      delta(yaw, p.angle + lead + PI) * (1 - Math.exp(-(driving ? 5.2 : 4) * dt));
+      delta(yaw, p.angle + lead + PI) *
+      (1 - Math.exp(-(driving ? 5.2 : 4) * dt));
     if (driving) pitch = damp(pitch, 0.302 - 0.07 * pace, 4.5, dt);
   }
   if (
@@ -1810,12 +1979,12 @@ function playerView(dt: number, now: number) {
   );
   if (
     !interior &&
-    (shopAt(p.x, p.z) || shopAt(camera.position.x, camera.position.z) ||
+    (shopAt(p.x, p.z) ||
+      shopAt(camera.position.x, camera.position.z) ||
       retailRoom(p.x, p.z, p.y))
   )
     camera.position.y = Math.min(camera.position.y, p.y + 2.161);
-  if (plan)
-    camera.position.y = Math.min(camera.position.y, p.y + 2.387);
+  if (plan) camera.position.y = Math.min(camera.position.y, p.y + 2.387);
   if (!interior && engineeringLocation(p.x, p.z, p.y)) {
     const cam = camera.position;
     cam.y = Math.min(
@@ -1829,9 +1998,11 @@ function playerView(dt: number, now: number) {
     if (cam.x > -294 && cam.x < -185 && cam.z > -971 && cam.z < -837)
       cam.y = Math.min(cam.y, openTextParkingCeiling(cam.x, cam.z, p.y));
     if (p.x >= -124 && p.x <= 13 && p.z >= 283 && p.z <= 361) {
-      const lid = ev1Ceiling(cam.x, cam.z, p.y) ?? ev2Ceiling(cam.x, cam.z, p.y);
+      const lid =
+        ev1Ceiling(cam.x, cam.z, p.y) ?? ev2Ceiling(cam.x, cam.z, p.y);
       if (ev3Location(p.x, p.z, p.y)) cam.y = Math.min(cam.y, p.y + 2.52);
-      else if (lid !== undefined && lid > p.y + 1.2) cam.y = Math.min(cam.y, lid - 0.12);
+      else if (lid !== undefined && lid > p.y + 1.2)
+        cam.y = Math.min(cam.y, lid - 0.12);
     }
     const pasLid = pasCeiling(cam.x, cam.z, p.y);
     if (pasLid !== undefined && pasLid > p.y + 1.2)
@@ -1931,7 +2102,15 @@ function playerView(dt: number, now: number) {
 }
 function view(dt: number, now: number) {
   const fov = innerWidth < 680 ? 63 : 54;
-  const outside = rideView.update(p, camera, active.walls, dt, now, orbit !== null, fov);
+  const outside = rideView.update(
+    p,
+    camera,
+    active.walls,
+    dt,
+    now,
+    orbit !== null,
+    fov,
+  );
   const inside = outside ? 0 : playerView(dt, now);
   if (outside) pose.avatar.visible = true;
   if (p.ion) {
@@ -1944,7 +2123,9 @@ function view(dt: number, now: number) {
     outside
       ? rideView.fieldOfView(fov)
       : fov +
-          (p.car ? 13 * Math.min(1, p.speed / topSpeed) ** 1.3 : Math.min(p.speed * 0.8, 6)) +
+          (p.car
+            ? 13 * Math.min(1, p.speed / topSpeed) ** 1.3
+            : Math.min(p.speed * 0.8, 6)) +
           inside * 18,
     5,
     dt,
@@ -2057,7 +2238,10 @@ function help(kind: string, again?: boolean) {
               "</dd>",
           )
           .join("") +
-        "</dl>") + (mouseFirst.matches && (canvas as any).requestPointerLock ? "" : "<button>Got it</button>");
+        "</dl>") +
+    (mouseFirst.matches && (canvas as any).requestPointerLock
+      ? ""
+      : "<button>Got it</button>");
   box.hidden = false;
   const done = () => {
     clearTimeout(helpTimer);
@@ -2079,7 +2263,9 @@ function hud() {
   const text =
     interior?.interior ||
     (amenitiesAt(p.x, p.z, p.y) && "ICON amenities") ||
-    (lobby && byId[lobby.id].name + (p.y >= galleryHeight - 0.1 ? " study lounge" : " lobby")) ||
+    (lobby &&
+      byId[lobby.id].name +
+        (p.y >= galleryHeight - 0.1 ? " study lounge" : " lobby")) ||
     world.track.label(p) ||
     traffic?.label(p) ||
     byId[shopAt(p.x, p.z)!]?.name ||
@@ -2105,7 +2291,7 @@ function hud() {
     environmentLocation(p.x, p.z, p.y) ||
     planLocation(p) ||
     serviceLocation(p.x, p.z) ||
-    southLocation(p.x,p.z) ||
+    southLocation(p.x, p.z) ||
     conestogaName(p.x, p.z) ||
     laurierName(p.x, p.z, p.y) ||
     kingName(p.x, p.z, p.y) ||
@@ -2132,7 +2318,8 @@ function hud() {
     (p.car?.reverse ? "R  " : "") + Math.round(p.speed * 3.6) + " km/h";
   const rideCamera = $("rideCamera")!;
   rideCamera.hidden = !(p.bus || p.ion);
-  if (rideCamera.hidden && rideCamera.ariaPressed === "true") rideCamera.ariaPressed = "false";
+  if (rideCamera.hidden && rideCamera.ariaPressed === "true")
+    rideCamera.ariaPressed = "false";
   const riding = !!(p.board || p.car || p.seated || p.ion || p.bus);
   for (const id of ["jump", "crouch", "items"]) $(id)!.hidden = riding;
   $("strike")!.hidden = riding || !!movingLift() || holding(p);
@@ -2326,9 +2513,14 @@ function frame(now: number) {
   const goal = guide(),
     still = !!p.sawing || !!p.bending?.pull || !!goal;
   const input = {
-    x: still ? 0 : stick.x + down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft"),
+    x: still
+      ? 0
+      : stick.x + down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft"),
     y: goal
-      ? Math.max(0.35, Math.min(1, Math.hypot(goal[0] - p.x, goal[1] - p.z) * 3))
+      ? Math.max(
+          0.35,
+          Math.min(1, Math.hypot(goal[0] - p.x, goal[1] - p.z) * 3),
+        )
       : still
         ? 0
         : stick.y + down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown"),
@@ -2366,9 +2558,9 @@ function frame(now: number) {
       world.track.ram(p.car);
       traffic.ram(p.car);
       world.fleet.step(p, input as any, fixed);
-    }
-    else {
-      const x = p.x, z = p.z;
+    } else {
+      const x = p.x,
+        z = p.z;
       const to = guide();
       p.step(
         fixed,
@@ -2585,7 +2777,15 @@ async function init() {
     scale: graphics.scale,
     zone: interior?.id || "world",
     at: [Math.round(p.x), Math.round(p.z), Math.round(p.y ?? 0)],
-    mode: p.car ? "car" : p.board ? "board" : p.ion ? "train" : p.bus ? "bus" : "foot",
+    mode: p.car
+      ? "car"
+      : p.board
+        ? "board"
+        : p.ion
+          ? "train"
+          : p.bus
+            ? "bus"
+            : "foot",
     players: network?.peers.size ?? 0,
     shown: [...(network?.peers.values() ?? [])].filter(
       (o) => o.pose?.root.visible,
@@ -2619,21 +2819,25 @@ async function init() {
     unsaved = false;
     awaitAccount().then((late: any) => meetAccount(late, profile));
   }
-  const [geo, campus, rig, moves, portrait, lime, ...trees] = await Promise.all([
-    fetch(asset("/campus.json")).then((r) => r.json()),
-    window.DecompressionStream
-      ? loadCampus(loader, spawn, mobileGraphics, p)
-      : loadModels(loader).then((buildings) => ({ buildings })),
-    loadRig(p.appearance as number, load),
-    loadMoves(asset("/anim/moves.json")),
-    load("portrait").catch((error: any) => {
-      console.warn("Using basic characters until portraits load", error);
-      return null;
-    }),
-    load("art/lime-v1"),
-    ...["sugar-maple", "silver-birch", "norway-spruce", "art/Willow"].map(load),
-    document.fonts.ready,
-  ]);
+  const [geo, campus, rig, moves, portrait, lime, ...trees] = await Promise.all(
+    [
+      fetch(asset("/campus.json")).then((r) => r.json()),
+      window.DecompressionStream
+        ? loadCampus(loader, spawn, mobileGraphics, p)
+        : loadModels(loader).then((buildings) => ({ buildings })),
+      loadRig(p.appearance as number, load),
+      loadMoves(asset("/anim/moves.json")),
+      load("portrait").catch((error: any) => {
+        console.warn("Using basic characters until portraits load", error);
+        return null;
+      }),
+      load("art/lime-v1"),
+      ...["sugar-maple", "silver-birch", "norway-spruce", "art/Willow"].map(
+        load,
+      ),
+      document.fonts.ready,
+    ],
+  );
   rig.model.animations.push(...Object.values(moves));
   data = campusPlan(geo);
   scene.environment = sky.environment;
@@ -2669,7 +2873,8 @@ async function init() {
   uploads = (campus as any).uploads;
   if (uploads) scene.add(uploads.group);
   world.group.add(...buildings);
-  if ((campus as any).cache) (world.details ??= []).push(() => (campus as any).cache.step(p));
+  if ((campus as any).cache)
+    (world.details ??= []).push(() => (campus as any).cache.step(p));
   world.sight = trackOcclusion(renderer, camera, buildings);
   active = world;
   scene.add(world.group);
@@ -2810,7 +3015,14 @@ async function init() {
   cast.preload();
   (campus as any).bind?.(wash.register);
   interactAtIcon = iconActions({
-    p, open, close, button, enter, lobbies: world.icon, study, offer,
+    p,
+    open,
+    close,
+    button,
+    enter,
+    lobbies: world.icon,
+    study,
+    offer,
   });
   map = maps(
     data,
@@ -2853,7 +3065,11 @@ async function init() {
       buildings: data.buildings,
       trips: world.track.trips,
       clock: network.clock,
-      openDoor: (n: Player | { y: number; x: number; z: number; board?: any; zone?: string }) => !interior && doors.use(n),
+      openDoor: (
+        n:
+          | Player
+          | { y: number; x: number; z: number; board?: any; zone?: string },
+      ) => !interior && doors.use(n),
     },
   );
   refreshVisibility();
@@ -2888,7 +3104,11 @@ async function init() {
     turn = missed = 0;
   });
   const orbit = homeScreen(new T.Vector3(p.x, p.y + 8, p.z), () => {
-    if (navigator.standalone === undefined && !mouseFirst.matches && document.fullscreenEnabled)
+    if (
+      navigator.standalone === undefined &&
+      !mouseFirst.matches &&
+      document.fullscreenEnabled
+    )
       document.documentElement
         .requestFullscreen({ navigationUI: "hide" })
         .catch(() => {});
@@ -2955,7 +3175,8 @@ async function init() {
     if (!shown) {
       missed += gate?.held ?? 0;
       if (++turn % 24 === 0) {
-        if (performance.now() - began > 15000 || (compiled && !missed)) reveal();
+        if (performance.now() - began > 15000 || (compiled && !missed))
+          reveal();
         missed = 0;
       }
     }
@@ -3000,5 +3221,13 @@ init().catch((e: number) => {
 });
 
 function environmentLocation(x: number, z: number, y: number) {
-  return m3Name(x, z, y) || pasName(x, z, y) || modernName(x, z, y) || needlesName(x, z, y) || ev3Location(x, z, y) || ev1Name(x, z, y) || ev2Name(x, z, y);
+  return (
+    m3Name(x, z, y) ||
+    pasName(x, z, y) ||
+    modernName(x, z, y) ||
+    needlesName(x, z, y) ||
+    ev3Location(x, z, y) ||
+    ev1Name(x, z, y) ||
+    ev2Name(x, z, y)
+  );
 }

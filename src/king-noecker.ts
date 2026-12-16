@@ -5,23 +5,59 @@ import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
-import { eastMarq, westMarq, kTwo, vogue, one28 } from "./king-noecker-towers.ts";
+import {
+  eastMarq,
+  westMarq,
+  kTwo,
+  vogue,
+  one28,
+} from "./king-noecker-towers.ts";
 import { walks, driveway } from "./king-noecker-walks.ts";
 import { marshall, sophia, homes } from "./king-noecker-houses.ts";
 
 const sites = {
-  3368265381: [172, marshall] as [number, (m: FrontageMesh, detail: FrontageMesh, number: number) => void],
-  2051476635: [170, marshall] as [number, (m: FrontageMesh, detail: FrontageMesh, number: number) => void],
+  3368265381: [172, marshall] as [
+    number,
+    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
+  ],
+  2051476635: [170, marshall] as [
+    number,
+    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
+  ],
   4087328039: [168, eastMarq] as [number, (m: FrontageMesh) => void],
   3654779447: [167, westMarq] as [number, (m: FrontageMesh) => void],
-  2883724159: [158, kTwo] as [number, (m: FrontageMesh, detail: FrontageMesh) => void],
-  3478179381: [155, vogue] as [number, (m: FrontageMesh, detail: FrontageMesh) => void],
-  1532146743: [156, sophia] as [number, (m: FrontageMesh, detail: FrontageMesh, number: number) => void],
-  2638824231: [154, sophia] as [number, (m: FrontageMesh, detail: FrontageMesh, number: number) => void],
-  686072487: [150, homes] as [number, (m: FrontageMesh, detail: FrontageMesh, number: number) => void],
-  2444195473: [146, homes] as [number, (m: FrontageMesh, detail: FrontageMesh, number: number) => void],
-  15268649: [140, homes] as [number, (m: FrontageMesh, detail: FrontageMesh, number: number) => void],
-  3940069821: [128, one28] as [number, (m: FrontageMesh, detail: FrontageMesh) => void],
+  2883724159: [158, kTwo] as [
+    number,
+    (m: FrontageMesh, detail: FrontageMesh) => void,
+  ],
+  3478179381: [155, vogue] as [
+    number,
+    (m: FrontageMesh, detail: FrontageMesh) => void,
+  ],
+  1532146743: [156, sophia] as [
+    number,
+    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
+  ],
+  2638824231: [154, sophia] as [
+    number,
+    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
+  ],
+  686072487: [150, homes] as [
+    number,
+    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
+  ],
+  2444195473: [146, homes] as [
+    number,
+    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
+  ],
+  15268649: [140, homes] as [
+    number,
+    (m: FrontageMesh, detail: FrontageMesh, number: number) => void,
+  ],
+  3940069821: [128, one28] as [
+    number,
+    (m: FrontageMesh, detail: FrontageMesh) => void,
+  ],
 };
 
 // prettier-ignore
@@ -48,23 +84,36 @@ const images = {
 
 let material: MeshStandardMaterial;
 
-export function kingNoecker(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
+export function kingNoecker(
+  key: string,
+  data: CityTile,
+  group: Object3D,
+  edges: Edge[],
+  details: Detail[],
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   if (key !== "3_1") return data;
   if (!material) {
     const map = texture("art/KingNoecker");
     map.flipY = false;
-    material = new MeshStandardMaterial({ map, roughness: .69, vertexColors: true });
+    material = new MeshStandardMaterial({
+      map,
+      roughness: 0.69,
+      vertexColors: true,
+    });
   }
   const batch = () => frontageMesh(group, edges, { images, material });
-  const mesh = batch(), trim = batch();
+  const mesh = batch(),
+    trim = batch();
   const b = data.b.filter((row) => {
     const lot = (sites as any)[wayID(row)];
     if (!lot) return true;
     const [number, build] = lot;
     const first = edges.length;
     build(mesh, trim, number);
-    for (const ring of walks[number]) path?.polygon(ring, .019);
-    if (number === 146) road?.polygon(driveway, .022);
+    for (const ring of walks[number]) path?.polygon(ring, 0.019);
+    if (number === 146) road?.polygon(driveway, 0.022);
     mesh.boundLot(first);
     return false;
   });
@@ -74,7 +123,8 @@ export function kingNoecker(key: string, data: CityTile, group: Object3D, edges:
     detail.geometry.computeBoundingSphere();
     const { center, radius } = detail.geometry.boundingSphere!;
     details.push((pos, mobile) => {
-      detail.visible = center.distanceToSquared(pos) < (radius + (mobile ? 61 : 112)) ** 2;
+      detail.visible =
+        center.distanceToSquared(pos) < (radius + (mobile ? 61 : 112)) ** 2;
     });
   }
   return { ...data, b };

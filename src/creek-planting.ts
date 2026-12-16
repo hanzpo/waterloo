@@ -14,10 +14,19 @@ import { placeCopies } from "./set-dressing.ts";
 
 // Island of sedge and late-summer flowers at the end of each timber rail.
 // The last column is the root elevation on the sloping bank, in metres.
-export function plantBanks(world: World, [reed, sedge, blooms, berries, rock, brush]: [...GLTF[], GLTF]) {
+export function plantBanks(
+  world: World,
+  [reed, sedge, blooms, berries, rock, brush]: [...GLTF[], GLTF],
+) {
   chemistryBeds(world, brush, berries);
   courtPlants(world, [sedge, berries, brush], placeCopies);
-  const set = (model: any, width: number, points: number[][], range: number, tint?: number[]) => {
+  const set = (
+    model: any,
+    width: number,
+    points: number[][],
+    range: number,
+    tint?: number[],
+  ) => {
     const batch = placeCopies(
       world,
       model,
@@ -45,7 +54,7 @@ export function plantBanks(world: World, [reed, sedge, blooms, berries, rock, br
   towerFlowers(set, sedge, blooms);
   unitedFlowers(set, sedge, blooms);
   clinicBanks(set, reed, sedge, blooms);
-  southFlowers(set,sedge,blooms);
+  southFlowers(set, sedge, blooms);
   lakeBeds(set, reed, sedge, blooms, brush);
   set(
     brush,
@@ -395,7 +404,19 @@ function chemistryBeds(world: World, brush: any, berries: any) {
 
 // The water visible on the aerial sits in two pools. The narrower
 // depression to the south of them is almost entirely hidden in scrub.
-function railwayPond(set: (model: any, width: number, points: number[][], range: number, tint?: number[]) => void, brush: any, reed: any, sedge: any, blooms: any) {
+function railwayPond(
+  set: (
+    model: any,
+    width: number,
+    points: number[][],
+    range: number,
+    tint?: number[],
+  ) => void,
+  brush: any,
+  reed: any,
+  sedge: any,
+  blooms: any,
+) {
   const bank = (spots: number[][], depth: number) =>
     spots.map(([x, z, a, s]) => [x, z, a, s, eastGrade(x, z) - depth]);
   set(

@@ -13,8 +13,14 @@ import { homeBays } from "./columbia-homes.ts";
 import { unitedShrubs } from "./united-grounds.ts";
 import { columbiaBays, columbiaShrubs } from "./columbia-courts.ts";
 import { kingBays as stationBays, spurShrubs } from "./ion-uptown-street.ts";
-import { townBays as northVillageBays, townShrubs as northShrubs } from "./clvn-grounds.ts";
-import { townBays as southVillageBays, townShrubs as southShrubs } from "./clvs-grounds.ts";
+import {
+  townBays as northVillageBays,
+  townShrubs as northShrubs,
+} from "./clvn-grounds.ts";
+import {
+  townBays as southVillageBays,
+  townShrubs as southShrubs,
+} from "./clvs-grounds.ts";
 import { lakeBays, lakeShrubs } from "./clv-grounds.ts";
 import { renisonBays, renisonShrubs } from "./ren-grounds.ts";
 import { stjBays, stjCycles, stjShrubs } from "./stj-bays.ts";
@@ -37,8 +43,19 @@ import { physicsBikePoses } from "./physics-court.ts";
 import { physicsGrade } from "./physics-grade.ts";
 import { driveBrush } from "./seagram-west.ts";
 import { southPlanting } from "./south-trees.ts";
-import { campusLotBays, fieldHouseBays, seagramBays } from "./seagram-parking.ts";
-import { bankBays, churchBays, kingBays, kingBikes, kingShrubs, williamBays } from "./king-street.ts";
+import {
+  campusLotBays,
+  fieldHouseBays,
+  seagramBays,
+} from "./seagram-parking.ts";
+import {
+  bankBays,
+  churchBays,
+  kingBays,
+  kingBikes,
+  kingShrubs,
+  williamBays,
+} from "./king-street.ts";
 import { bauerBays } from "./bauer-parking.ts";
 import { civicBays, erbBays, knoxBays, uptownBays } from "./uptown-parking.ts";
 import { courtCycles, towerShrubs } from "./uwp-planting.ts";
@@ -52,7 +69,11 @@ import { setBikeModel } from "./bike-model.ts";
 import { axlePlane, parkOnSlope } from "./parking-grade.ts";
 import { parkCourt } from "./court-parking.ts";
 import { resurrectionPlanting } from "./resurrection-planting.ts";
-import { lionsBays, oldPostBays, resurrectionBays } from "./resurrection-parking.ts";
+import {
+  lionsBays,
+  oldPostBays,
+  resurrectionBays,
+} from "./resurrection-parking.ts";
 import { parkWest } from "./west-parking.ts";
 import { north } from "./plaza-floor.ts";
 import { parkNorth, northLot } from "./north-lot.ts";
@@ -102,8 +123,9 @@ export function mergeParts(root: SceneMesh) {
 // the hazel atlas, with a broader silhouette and no interior stem mesh.
 // Sample complete pairs of triangles to retain their UVs and tint.
 function clippedHazel(model: any) {
-  const leaves = mergeParts(model.scene).find(({ material }: { material: any }) =>
-    material.name?.includes("hazel_leaves"),
+  const leaves = mergeParts(model.scene).find(
+    ({ material }: { material: any }) =>
+      material.name?.includes("hazel_leaves"),
   );
   if (!leaves?.geometry.index) return model;
   const { geometry, material } = leaves;
@@ -174,7 +196,9 @@ export function placeCopies(
       ),
   );
   const parts = mergeParts(root);
-  const car = parts.some((o: SceneMesh) => /^paint(_body)?$/.test(o.material.name));
+  const car = parts.some((o: SceneMesh) =>
+    /^paint(_body)?$/.test(o.material.name),
+  );
   // The distance meshes retain the same paint, glazing and tire maps.
   // Their wheel arches and window edges are fitted together offline.
   const far = car && model.scenes?.[1];
@@ -214,7 +238,12 @@ export function placeCopies(
   distanceBatches(world, batch, bike ? "bike" : car ? "car" : "shrub");
   return batch;
 }
-function vehicles(world: World, model: any, poses: (number | T.Matrix4)[][], length: number) {
+function vehicles(
+  world: World,
+  model: any,
+  poses: (number | T.Matrix4)[][],
+  length: number,
+) {
   const batch = placeCopies(world, model, poses, length);
   world.fleet.register(model, poses, length, batch);
 }
@@ -223,7 +252,9 @@ export function dress(world: World, models: GLTF[]) {
   const colors = [
     0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc, 0x233b53,
   ];
-  const bikes: (number[] | (number | T.Matrix4)[] | (number | T.Vector3 | T.Matrix4)[])[] = [];
+  const bikes: (
+    number[] | (number | T.Matrix4)[] | (number | T.Vector3 | T.Matrix4)[]
+  )[] = [];
   for (let i = 0; i < 10; i++)
     bikes.push([
       243.2 + i * 1.15,
@@ -364,11 +395,18 @@ export function dress(world: World, models: GLTF[]) {
   ]) {
     bikes.push([x, z, dir, 0.969, c, engineeringDatum + 0.041]);
   }
-  for(const [x,z,a,scale,paint,y,normal] of [...physicsBikePoses(), ...courtBikePoses(), ...environmentBikes()]){
-    const slope=new T.Matrix4().makeRotationFromQuaternion(
-      new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal as any)
+  for (const [x, z, a, scale, paint, y, normal] of [
+    ...physicsBikePoses(),
+    ...courtBikePoses(),
+    ...environmentBikes(),
+  ]) {
+    const slope = new T.Matrix4().makeRotationFromQuaternion(
+      new T.Quaternion().setFromUnitVectors(
+        new T.Vector3(0, 1, 0),
+        normal as any,
+      ),
     );
-    bikes.push([x,z,a,scale,paint,y,slope]);
+    bikes.push([x, z, a, scale, paint, y, slope]);
   }
   for (const plot of environmentShrubs()) {
     const bed = placeCopies(world, models[3], plot, 2.72, "x", 0.824);
@@ -377,29 +415,39 @@ export function dress(world: World, models: GLTF[]) {
   placeCopies(world, models[3], residenceShrubs, 1.49, "z", 1.21);
   const grove = placeCopies(world, models[3], courtShrubs(), 2.72, "x", 0.82);
   grove.userData.range = 92;
-  const garden=placeCopies(world,models[3],[
-    [112.51,138.217,-1.04,.981],
-    [112.71,139.623,.93,1.13],
-    [114.472,142.09,1.472,.789],
-    [116.052,143.439,1.287,.926],
-    [117.911,143.16,-.614,.619],
-    [118.822,141.064,-.742,.969],
-    [119.09,139.209,.198,.829],
-    [120.974,138.331,-.021,.77],
-    [124.012,139.113,.017,1.249],
-    [126.586,139.827,.916,1.102],
-    [132.228,140.277,-.182,1.218],
-    [134.267,140.131,-.884,1.083],
-    [135.638,139.654,.041,.736],
-    [136.309,138.845,-.471,.84]
-  ].map(([x,z,a,w])=>[x,z,a,w,null,physicsGrade(x,z)!-.114]),2.712,"x",.75);
-  garden.userData.range=92;
+  const garden = placeCopies(
+    world,
+    models[3],
+    [
+      [112.51, 138.217, -1.04, 0.981],
+      [112.71, 139.623, 0.93, 1.13],
+      [114.472, 142.09, 1.472, 0.789],
+      [116.052, 143.439, 1.287, 0.926],
+      [117.911, 143.16, -0.614, 0.619],
+      [118.822, 141.064, -0.742, 0.969],
+      [119.09, 139.209, 0.198, 0.829],
+      [120.974, 138.331, -0.021, 0.77],
+      [124.012, 139.113, 0.017, 1.249],
+      [126.586, 139.827, 0.916, 1.102],
+      [132.228, 140.277, -0.182, 1.218],
+      [134.267, 140.131, -0.884, 1.083],
+      [135.638, 139.654, 0.041, 0.736],
+      [136.309, 138.845, -0.471, 0.84],
+    ].map(([x, z, a, w]) => [x, z, a, w, null, physicsGrade(x, z)! - 0.114]),
+    2.712,
+    "x",
+    0.75,
+  );
+  garden.userData.range = 92;
   bikes.push(...kingBikes());
   bikes.push(...stjCycles());
   bikes.push(...clinicCycles());
   const racks = new Map<string, any>();
   for (const pose of bikes) {
-    const key = Math.round((pose[0] as number) / 85) + "," + Math.round((pose[1] as number) / 85);
+    const key =
+      Math.round((pose[0] as number) / 85) +
+      "," +
+      Math.round((pose[1] as number) / 85);
     if (!racks.has(key)) racks.set(key, []);
     racks.get(key).push(pose);
   }
@@ -407,8 +455,19 @@ export function dress(world: World, models: GLTF[]) {
   world.bikes = [];
   for (const rack of racks.values()) {
     const batch = placeCopies(world, models[0], rack, 1.75);
-    rack.forEach(([x, z, angle, , paint, y = 0.033]: [number, number, number, any, any, number?], index: number) =>
-      world.bikes.push({ x, z, angle, y, paint, kind: "bike", batch, index }),
+    rack.forEach(
+      (
+        [x, z, angle, , paint, y = 0.033]: [
+          number,
+          number,
+          number,
+          any,
+          any,
+          number?,
+        ],
+        index: number,
+      ) =>
+        world.bikes.push({ x, z, angle, y, paint, kind: "bike", batch, index }),
     );
   }
 
@@ -553,19 +612,45 @@ export function dress(world: World, models: GLTF[]) {
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
   for (const lot of [
-    seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
-    courtBays(), columbiaBays(), kingBays(),
-    resurrectionBays(), officeParking(), hickoryCars(), stationBays(),
-    uptownBays(), homeBays(), renisonBays(), bankBays(),
-    erbBays(), stjBays(), cifBays(), hubBays(),
-    oldPostBays(), lakeBays(), societyBays(), albertBays(),
-    williamBays(), carolineBays(), southVillageBays(), civicBays(),
-    crossingBays(), lionsBays(), bataviaBays(), optBays(), churchBays(),
-    knoxBays(), northVillageBays(),
+    seagramBays(),
+    fieldHouseBays(),
+    campusLotBays(),
+    lesterCars(),
+    cornerCars(),
+    foodCourtBays(),
+    plazaBays(),
+    courtBays(),
+    columbiaBays(),
+    kingBays(),
+    resurrectionBays(),
+    officeParking(),
+    hickoryCars(),
+    stationBays(),
+    uptownBays(),
+    homeBays(),
+    renisonBays(),
+    bankBays(),
+    erbBays(),
+    stjBays(),
+    cifBays(),
+    hubBays(),
+    oldPostBays(),
+    lakeBays(),
+    societyBays(),
+    albertBays(),
+    williamBays(),
+    carolineBays(),
+    southVillageBays(),
+    civicBays(),
+    crossingBays(),
+    lionsBays(),
+    bataviaBays(),
+    optBays(),
+    churchBays(),
+    knoxBays(),
+    northVillageBays(),
   ]) {
-    lot.forEach((p, i) =>
-      vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
-    );
+    lot.forEach((p, i) => vehicles(world, models[1 + i], p, 4.62 + i * 0.14));
   }
   for (const { type, poses } of cityParking(colors))
     vehicles(world, models[1 + type], poses, 4.62 + type * 0.14);
@@ -630,7 +715,14 @@ export function dress(world: World, models: GLTF[]) {
   placeCopies(
     world,
     models[3],
-    shopHedge.map(([x, z, a, s]) => [x, z, a, s, null, eastGrade(x, z) - 0.036]),
+    shopHedge.map(([x, z, a, s]) => [
+      x,
+      z,
+      a,
+      s,
+      null,
+      eastGrade(x, z) - 0.036,
+    ]),
     1.598,
     "z",
     1.211,

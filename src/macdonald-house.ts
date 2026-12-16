@@ -2,12 +2,20 @@ import { axes, onPlan } from "./plan.ts";
 import { house, planting, paths } from "./macdonald-house-walls.ts";
 
 export const macdonald = axes(1300, 309, 0);
-const lobby = 0.174, first = 3.414, second = 6.438;
+const lobby = 0.174,
+  first = 3.414,
+  second = 6.438;
 const rooms = [-5.568, -1.548, 2.472];
 
 export const macdonaldDoors = [
-  { ...macdonald.door("WMD", -1.548, -6.521, Math.PI, 2.131, lobby), hardware: 0xd5d2c8 },
-  { ...macdonald.door("WMD", -1.548, -1.737, Math.PI, 2.11, lobby, true), hardware: 0x36342e },
+  {
+    ...macdonald.door("WMD", -1.548, -6.521, Math.PI, 2.131, lobby),
+    hardware: 0xd5d2c8,
+  },
+  {
+    ...macdonald.door("WMD", -1.548, -1.737, Math.PI, 2.11, lobby, true),
+    hardware: 0x36342e,
+  },
   ...[first, second].flatMap((y) =>
     rooms.map((u) => ({
       ...macdonald.door("WMD", u, -1.296, 0, 1.222, y, true),
@@ -26,10 +34,10 @@ function level(u: number, v: number, height: number) {
   // Stairs turn on the east landing. The low flight has a room above it
   // and the return flight has the ground floor underneath.
   if (u >= 0.782 && u <= 7.52) {
-    const n = Math.min(9, Math.floor((u - 0.782) / 0.312) + 1)
-      + Math.max(0, Math.min(9, Math.floor((u - 4.712) / 0.312) + 1));
-    if (v >= 1.739 && v <= 3.667 && height < 4.926)
-      return lobby + n * 0.18;
+    const n =
+      Math.min(9, Math.floor((u - 0.782) / 0.312) + 1) +
+      Math.max(0, Math.min(9, Math.floor((u - 4.712) / 0.312) + 1));
+    if (v >= 1.739 && v <= 3.667 && height < 4.926) return lobby + n * 0.18;
     if (v >= 4.078 && v <= 5.918 && height > 1.794)
       return second - (n - 1) * 0.168;
   }
@@ -51,9 +59,12 @@ export function macdonaldName(x: number, z: number, height = 0) {
   if (!p || !onPlan(...p, house)) return "";
   const [u, v] = p;
   const y = level(u, v, height);
-  if (u >= 0.782 && u < 7.52 &&
-      ((v > 1.739 && v < 3.667 && height < 4.926) ||
-       (v > 4.078 && v < 5.918 && height > 1.794)))
+  if (
+    u >= 0.782 &&
+    u < 7.52 &&
+    ((v > 1.739 && v < 3.667 && height < 4.926) ||
+      (v > 4.078 && v < 5.918 && height > 1.794))
+  )
     return "Macdonald House · Stairs";
   if (v > 7) return "Macdonald House · Lounge";
   if (y === lobby && v < -1.737) {
@@ -63,6 +74,9 @@ export function macdonaldName(x: number, z: number, height = 0) {
   }
   if (y > lobby && v < -1.296 && rooms.some((x0) => Math.abs(u - x0) < 2.01))
     return "Macdonald House · Double room";
-  if (v > 1.132 && u > -10.861 && u < -3.206) return "Macdonald House · Kitchenette";
-  return y === lobby ? "Macdonald House" : "Macdonald House · Floor " + (y === first ? 1 : 2);
+  if (v > 1.132 && u > -10.861 && u < -3.206)
+    return "Macdonald House · Kitchenette";
+  return y === lobby
+    ? "Macdonald House"
+    : "Macdonald House · Floor " + (y === first ? 1 : 2);
 }

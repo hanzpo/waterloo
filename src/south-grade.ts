@@ -1,5 +1,3 @@
-
-
 import type { MeshStandardMaterial } from "three";
 import { stairHoles } from "./grad-paths.ts";
 import { bendBanks } from "./south-bend-grade.ts";
@@ -39,7 +37,16 @@ const westRingStations = sections
   .filter(([z]) => z >= 446.34)
   .map(([z, h]) => [z, h]);
 const [pasWest, pasSouth, pasDrive] = bendBanks(westRingX, westRingStations);
-export const southBanks = [southBank, lotH, pasWest, pasSouth, pasDrive, villageBank, mlBank, shoulder];
+export const southBanks = [
+  southBank,
+  lotH,
+  pasWest,
+  pasSouth,
+  pasDrive,
+  villageBank,
+  mlBank,
+  shoulder,
+];
 // Continue round the outside of PAS to the Environment edge in joinArts.
 export const southCut = [
   ...southBank.cut.slice(0, 2),
@@ -142,7 +149,22 @@ export function atGateway(x: number, z: number) {
 
 // DWE crosses the north edge twice. The short recess between its two
 // wings leaves a separate paved court at the 1401 entrance.
-function wrightCut(bank: { height: (x: any, z: any) => number | undefined; cut: any; draw: (b: any, outline: any, material: any, holes?: any, lift?: number) => void }, ring: any, b: any, t: Record<string, MeshStandardMaterial>) {
+function wrightCut(
+  bank: {
+    height: (x: any, z: any) => number | undefined;
+    cut: any;
+    draw: (
+      b: any,
+      outline: any,
+      material: any,
+      holes?: any,
+      lift?: number,
+    ) => void;
+  },
+  ring: any,
+  b: any,
+  t: Record<string, MeshStandardMaterial>,
+) {
   const north = bank.cut[0][1];
   const floor = wrightFloors[0][1];
   for (let i = 1; i < floor.length; i++) {
@@ -217,7 +239,14 @@ export function southGround(b: any, t: Record<string, MeshStandardMaterial>) {
     if (bank === southBank) {
       wrightCut(bank, outline, b, t);
       // Northern edge joins the Graduate House terrain at the old farm walk.
-      outline.splice(1, 0, [128.4, 242], [128.4, 264.11], [176, 264.11], [176, 242]);
+      outline.splice(
+        1,
+        0,
+        [128.4, 242],
+        [128.4, 264.11],
+        [176, 264.11],
+        [176, 242],
+      );
     }
     if (bank === lotH) {
       const floor = theatreFloors[0][1];
@@ -233,7 +262,14 @@ export function southGround(b: any, t: Record<string, MeshStandardMaterial>) {
     }
     const holes =
       bank === southBank
-        ? [hall, apron, stopCut, tatham, ...stairHoles.map(([ring])=>ring), ...eastStairs.cuts]
+        ? [
+            hall,
+            apron,
+            stopCut,
+            tatham,
+            ...stairHoles.map(([ring]) => ring),
+            ...eastStairs.cuts,
+          ]
         : bank === lotH
           ? westStairs.cuts
           : [];

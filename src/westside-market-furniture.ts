@@ -40,7 +40,14 @@ function merchandise(g: any) {
   waste(g, -3.78, 116.77);
   waste(g, -3.78, 82.68);
 }
-function screen(g: any, a: number[], b: number[], n: number, lights = 0, end = false) {
+function screen(
+  g: any,
+  a: number[],
+  b: number[],
+  n: number,
+  lights = 0,
+  end = false,
+) {
   const f = g.face(a, b),
     w = f.length / n;
   for (let j = 0; j < n; j++) {
@@ -59,15 +66,52 @@ function screen(g: any, a: number[], b: number[], n: number, lights = 0, end = f
       black,
     );
     if (light) {
-      f.box(x - 0.105, x + 0.105, 2.56, 2.959, -0.105, 0.105, 0xddd8c8, 0xbababa, true);
-      f.box(x - 0.126, x + 0.126, 2.94, 3.01, -0.126, 0.126, black, black, true);
+      f.box(
+        x - 0.105,
+        x + 0.105,
+        2.56,
+        2.959,
+        -0.105,
+        0.105,
+        0xddd8c8,
+        0xbababa,
+        true,
+      );
+      f.box(
+        x - 0.126,
+        x + 0.126,
+        2.94,
+        3.01,
+        -0.126,
+        0.126,
+        black,
+        black,
+        true,
+      );
     }
   }
-  if (end) g.block(b[0] - 0.032, b[1] - 0.032, b[0] + 0.032, b[1] + 0.032, 0.018, 1.525, black);
+  if (end)
+    g.block(
+      b[0] - 0.032,
+      b[1] - 0.032,
+      b[0] + 0.032,
+      b[1] + 0.032,
+      0.018,
+      1.525,
+      black,
+    );
   g.stop(a, b, 1.5, 0.053);
 }
 function parasol(g: any, x: number, z: number, closed: number | boolean) {
-  g.block(x - 0.034, z - 0.034, x + 0.034, z + 0.034, 0.751, closed ? 2.84 : 2.6, black);
+  g.block(
+    x - 0.034,
+    z - 0.034,
+    x + 0.034,
+    z + 0.034,
+    0.751,
+    closed ? 2.84 : 2.6,
+    black,
+  );
   const loop = (r: number) =>
     Array.from({ length: 8 }, (_, i) => [
       x + Math.cos((i * Math.PI) / 4) * r,
@@ -81,7 +125,13 @@ function parasol(g: any, x: number, z: number, closed: number | boolean) {
     y = closed ? 1.16 : 2.117;
   for (let j = 0; j < 8; j++) {
     const k = (j + 1) % 8;
-    const tint = closed ? (j % 2 ? 0xa83342 : 0x882639) : j % 2 ? 0x2d2831 : 0x392f37;
+    const tint = closed
+      ? j % 2
+        ? 0xa83342
+        : 0x882639
+      : j % 2
+        ? 0x2d2831
+        : 0x392f37;
     g.quad(lower[j], lower[k], middle[k], middle[j], y, m, tint);
     g.quad(middle[j], middle[k], top[k], top[j], m, h, tint);
     if (!closed) g.quad(lower[k], lower[j], top[j], top[k], y, h, 0x242126);
@@ -102,14 +152,41 @@ function patio(g: any) {
     [-6.68, 138.38, true],
   ] as [number, number, boolean][]) {
     g.block(x - 0.09, z - 0.09, x + 0.09, z + 0.09, 0.018, 0.765, black);
-    g.block(x - 0.457, z - 0.457, x + 0.457, z + 0.457, 0.734, 0.794, black, "wood");
+    g.block(
+      x - 0.457,
+      z - 0.457,
+      x + 0.457,
+      z + 0.457,
+      0.734,
+      0.794,
+      black,
+      "wood",
+    );
     g.deck(x - 0.457, z + 0.457, x + 0.457, z - 0.457, 0.734, black);
     for (let sign of [-1, 1]) {
       const v = z + 0.73 * sign;
       g.block(x - 0.131, v - 0.127, x + 0.131, v + 0.127, 0.018, 0.43, black);
-      g.block(x - 0.254, v - 0.211, x + 0.254, v + 0.211, 0.424, 0.472, black, "wood");
+      g.block(
+        x - 0.254,
+        v - 0.211,
+        x + 0.254,
+        v + 0.211,
+        0.424,
+        0.472,
+        black,
+        "wood",
+      );
       const end = v + sign * 0.195;
-      g.block(x - 0.23, end - 0.036, x + 0.23, end + 0.036, 0.467, 0.85, "wood", black);
+      g.block(
+        x - 0.23,
+        end - 0.036,
+        x + 0.23,
+        end + 0.036,
+        0.467,
+        0.85,
+        "wood",
+        black,
+      );
     }
     parasol(g, x, z, closed);
     g.stop([x, z - 0.6], [x, z + 0.6], 2.81, 0.46);
@@ -128,7 +205,17 @@ function parkingLights(g: any) {
     f.box(0.58, 1.8, 12.36, 12.485, -0.062, 0.062, 0x434849, black, true);
     for (const a of [0, 1.71]) {
       f.box(a, a + 0.67, 12.318, 12.51, -0.215, 0.215, black, 0x353a3d, true);
-      f.box(a + 0.07, a + 0.6, 12.292, 12.33, -0.183, 0.183, 0xa4a5a0, 0xe5e3d8, true);
+      f.box(
+        a + 0.07,
+        a + 0.6,
+        12.292,
+        12.33,
+        -0.183,
+        0.183,
+        0xa4a5a0,
+        0xe5e3d8,
+        true,
+      );
     }
     g.stop([x, z], [x, z], 12.6, 0.22);
   }

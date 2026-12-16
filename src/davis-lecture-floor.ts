@@ -10,7 +10,11 @@ export const theatres = [
 ];
 export const axis = -128.665;
 export const floor01 = 0.046;
-export const ft = (h: (typeof theatres)[number], u: number, v: number): [number, number] => [h.x + h.s * u, axis + v];
+export const ft = (
+  h: (typeof theatres)[number],
+  u: number,
+  v: number,
+): [number, number] => [h.x + h.s * u, axis + v];
 export const wing = (u: number) => 12.192 - 0.21 * u;
 export const apron = 10.695;
 export const upperSide = 1.807;
@@ -32,14 +36,16 @@ export const lectureDoors = theatres.flatMap((h) =>
   ),
 );
 
-export const lectureCuts = theatres.map((h) =>
-  [
-    [0, -1],
-    [h.depth, -1],
-    [h.depth, 1],
-    [0, 1],
-  ].map(([u, side]) => ft(h, u, side * (wing(u) - 0.048))),
-).concat(rotundaCuts as any);
+export const lectureCuts = theatres
+  .map((h) =>
+    [
+      [0, -1],
+      [h.depth, -1],
+      [h.depth, 1],
+      [0, 1],
+    ].map(([u, side]) => ft(h, u, side * (wing(u) - 0.048))),
+  )
+  .concat(rotundaCuts as any);
 
 // Counted at 9:22 of the faculty tour. The film establishes the total,
 // 250. The exact allocation among the more distant rows is estimated.
@@ -55,7 +61,8 @@ export function sweep(v: number) {
   const off = Math.max(0, Math.abs(v) - halfAisle);
   return Math.min(off, 8.32) ** 2 * 0.022;
 }
-export const nosing = (row: number, v: number) => firstStep + row * pitch + sweep(v);
+export const nosing = (row: number, v: number) =>
+  firstStep + row * pitch + sweep(v);
 export const tier = (row: number) => floor01 - row * rise;
 export function lectureSurface(x: number, z: number) {
   const v = Math.abs(z - axis);
@@ -71,27 +78,34 @@ export function lectureSurface(x: number, z: number) {
 // outboard of the exposed round supply ducts and three between them.
 export const ceiling = (u: number) => 5.734 - 0.102 * u;
 export const strips = [-7.44, -3.214, 0, 3.214, 7.44];
-export const lectureLamps = theatres.flatMap((h) => [
-  ...strips.flatMap((v) =>
-    [2.7, 6.9, 11.1, 15.3].map((u) => [
-      h.x + h.s * u,
-      ceiling(u) - 0.24,
+export const lectureLamps = theatres
+  .flatMap((h) => [
+    ...strips.flatMap((v) =>
+      [2.7, 6.9, 11.1, 15.3].map((u) => [
+        h.x + h.s * u,
+        ceiling(u) - 0.24,
+        axis + v,
+      ]),
+    ),
+    ...[-8.659, -5.796, -3.766, 3.766, 5.796, 8.659].map((v) => [
+      h.x - 1.04 * h.s,
+      2.754,
       axis + v,
     ]),
-  ),
-  ...[-8.659, -5.796, -3.766, 3.766, 5.796, 8.659].map((v) => [
-    h.x - 1.04 * h.s,
-    2.754,
-    axis + v,
-  ]),
-]).concat(rotundaLamps);
+  ])
+  .concat(rotundaLamps);
 
 export function lectureWalls(walls: Walls) {
   const w = walls.between(stage - 0.7, 2.35);
   for (const h of theatres) {
     const p = (u: number, v: number) => ft(h, u, v);
     const wall = (a: number[], b: number[], r = 0.056, high = true) =>
-      w.add(p(...(a as [number, number])), p(...(b as [number, number])), r, high);
+      w.add(
+        p(...(a as [number, number])),
+        p(...(b as [number, number])),
+        r,
+        high,
+      );
     const back = -h.porch;
     wall([back, -4.289], [back, 4.276]);
     wall([0, -2.989], [0, 2.989]);

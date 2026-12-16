@@ -5,8 +5,17 @@ import { texture } from "./build.ts";
 
 // The operator sticker is one printed image bonded to each face of the
 // active glass leaf. The batcher tracks labels relative to the moving hinge.
-let sticker: Mesh<BufferGeometry, MeshStandardMaterial>, wordmark: Mesh<BufferGeometry, MeshStandardMaterial>, entry: Mesh<BufferGeometry, MeshStandardMaterial>;
-export function laurierLeaf(leaf: Build, width: number, side: number, glass: MeshStandardMaterial, metal = 0xb2b3ad, solidBase = false) {
+let sticker: Mesh<BufferGeometry, MeshStandardMaterial>,
+  wordmark: Mesh<BufferGeometry, MeshStandardMaterial>,
+  entry: Mesh<BufferGeometry, MeshStandardMaterial>;
+export function laurierLeaf(
+  leaf: Build,
+  width: number,
+  side: number,
+  glass: MeshStandardMaterial,
+  metal = 0xb2b3ad,
+  solidBase = false,
+) {
   const x = (-side * width) / 2;
   const field = width - 0.092;
   for (const edge of [-1, 1])
@@ -103,8 +112,15 @@ export function philsEntry(group: Group, centre: number) {
 }
 
 // The pub has paired timber leaves with a small inset light and no operator.
-export function mortysLeaf(leaf: Build, width: number, side: number, glass: MeshStandardMaterial) {
-  const x = -side * width * 0.5, oak = 0x80402a, edge = 0x613322;
+export function mortysLeaf(
+  leaf: Build,
+  width: number,
+  side: number,
+  glass: MeshStandardMaterial,
+) {
+  const x = -side * width * 0.5,
+    oak = 0x80402a,
+    edge = 0x613322;
   const field = width - 0.413;
   leaf.box(x, 0.572, 0, width - 0.006, 1.12, 0.081, oak);
   leaf.box(x, 2.297, 0, width - 0.006, 0.304, 0.081, oak);
@@ -114,9 +130,33 @@ export function mortysLeaf(leaf: Build, width: number, side: number, glass: Mesh
   for (const face of [-1, 1]) {
     const latch = x - side * (width / 2 - 0.112);
     for (const end of [-1, 1]) {
-      leaf.box(x + end * (field / 2 + 0.012), 1.639, face * 0.042, 0.028, 1.014, 0.027, edge);
-      leaf.box(x, 1.639 + end * 0.521, face * 0.042, field + 0.052, 0.028, 0.027, edge);
-      leaf.box(latch, 1.061 + end * 0.157, face * 0.075, 0.036, 0.033, 0.074, 0xa39680);
+      leaf.box(
+        x + end * (field / 2 + 0.012),
+        1.639,
+        face * 0.042,
+        0.028,
+        1.014,
+        0.027,
+        edge,
+      );
+      leaf.box(
+        x,
+        1.639 + end * 0.521,
+        face * 0.042,
+        field + 0.052,
+        0.028,
+        0.027,
+        edge,
+      );
+      leaf.box(
+        latch,
+        1.061 + end * 0.157,
+        face * 0.075,
+        0.036,
+        0.033,
+        0.074,
+        0xa39680,
+      );
     }
     leaf.box(latch, 1.061, face * 0.118, 0.035, 0.365, 0.035, 0xc0b6a3);
     leaf.box(x, 0.133, face * 0.047, width - 0.044, 0.178, 0.014, 0x786655);
@@ -162,17 +202,26 @@ export function macdonaldRoom(leaf: Build, width: number) {
 
 // The Wellness Centre's blue operator print and posted hours are on
 // opposite leaves. Each side stays attached when the doors swing.
-let wellnessOperator: Mesh<BufferGeometry, MeshStandardMaterial>, wellnessHours: Mesh<BufferGeometry, MeshStandardMaterial>;
+let wellnessOperator: Mesh<BufferGeometry, MeshStandardMaterial>,
+  wellnessHours: Mesh<BufferGeometry, MeshStandardMaterial>;
 export function wellnessDecals(group: Group, centre: number, side: number) {
   if (!wellnessOperator) {
     wellnessOperator = new Mesh(
       new PlaneGeometry(0.19, 0.252),
-      new MeshStandardMaterial({ map: texture("art/WSS-operator"), alphaTest: 0.45, roughness: 0.57 }),
+      new MeshStandardMaterial({
+        map: texture("art/WSS-operator"),
+        alphaTest: 0.45,
+        roughness: 0.57,
+      }),
     );
     wellnessOperator.name = "Student Wellness Centre · automatic door";
     wellnessHours = new Mesh(
       new PlaneGeometry(0.37, 0.44),
-      new MeshStandardMaterial({ map: texture("art/WSS-hours"), alphaTest: 0.45, roughness: 0.69 }),
+      new MeshStandardMaterial({
+        map: texture("art/WSS-hours"),
+        alphaTest: 0.45,
+        roughness: 0.69,
+      }),
     );
     wellnessHours.name = "Student Wellness Centre · posted hours";
   }
@@ -215,7 +264,12 @@ export function osmowsMark(group: Group, centre: number, side: number) {
   stick(group, centre, osmowsPrints[side < 0 ? 0 : 1], 1.208);
 }
 
-function stick(group: Group, centre: number, print: Mesh<BufferGeometry, MeshStandardMaterial>, y: number) {
+function stick(
+  group: Group,
+  centre: number,
+  print: Mesh<BufferGeometry, MeshStandardMaterial>,
+  y: number,
+) {
   for (const direction of [-1, 1]) {
     const label = print.clone();
     label.position.set(centre, y, direction * 0.011);

@@ -2,7 +2,13 @@ import type { FrontageMesh } from "./king-student-mesh.ts";
 import type { Group } from "three";
 import type { Detail, Edge } from "./types.ts";
 import { hospital, refuges } from "./hospital-platform.ts";
-import { at, benches, deck, machines, validators } from "./hospital-station-seats.ts";
+import {
+  at,
+  benches,
+  deck,
+  machines,
+  validators,
+} from "./hospital-station-seats.ts";
 import { islandBatches } from "./ion-island-finish.ts";
 import {
   fareMachines,
@@ -31,17 +37,37 @@ const { edge, length, rise } = hospital;
 
 function platform(f: FrontageMesh) {
   const inside = edge - 0.58;
-  const band = (s: number, t: number, a: number, b: number, y: number, h: number, skin: string, tint?: number) =>
-    f.quad(at(s, b), at(s, a), at(t, a), at(t, b), y, h, skin, tint);
-  const sides = (a: number, b: number, l: number, r: number, y: number, h: number) => {
+  const band = (
+    s: number,
+    t: number,
+    a: number,
+    b: number,
+    y: number,
+    h: number,
+    skin: string,
+    tint?: number,
+  ) => f.quad(at(s, b), at(s, a), at(t, a), at(t, b), y, h, skin, tint);
+  const sides = (
+    a: number,
+    b: number,
+    l: number,
+    r: number,
+    y: number,
+    h: number,
+  ) => {
     f.wall(at(a, l), at(b, l), slab, [h, y], "kerb");
     f.wall(at(b, r), at(a, r), slab, [y, h], "kerb");
   };
-  const end = (s: number, r: number, y: number) => f.wall(at(s, r), at(s, -r), slab, y, "kerb");
+  const end = (s: number, r: number, y: number) =>
+    f.wall(at(s, r), at(s, -r), slab, y, "kerb");
   for (const nose of refuges) {
-    const ring = nose.map(([s, r]) => at(s, -r)).concat(nose.map(([s, r]) => at(s, r)).reverse());
+    const ring = nose
+      .map(([s, r]) => at(s, -r))
+      .concat(nose.map(([s, r]) => at(s, r)).reverse());
     f.cap(ring, 0.16, "paving");
-    ring.forEach((p, i) => f.wall(p, ring[(i + 1) % ring.length], slab, 0.16, "kerb"));
+    ring.forEach((p, i) =>
+      f.wall(p, ring[(i + 1) % ring.length], slab, 0.16, "kerb"),
+    );
   }
   for (const [s, t] of [
     [-2.6, 0],
@@ -99,7 +125,15 @@ function nameWall({ frame: f, glass: g, detail: d }: any) {
   f.block(startWall + 0.288, endWall - 0.288, (west + east) / 2, 0.336, 4.74);
   for (const side of [west, east]) {
     const panel = (a: number, b: number, y: number, h: number, skin: string) =>
-      f.panel(side === west ? a : b, side, side === west ? b : a, side, y, h, skin);
+      f.panel(
+        side === west ? a : b,
+        side,
+        side === west ? b : a,
+        side,
+        y,
+        h,
+        skin,
+      );
     panel(startWall, endWall, 3.06, 4.708, "anchor");
     panel(startWall, endWall, 2.1, 3.06, side === west ? "back" : "wall");
     panel(startWall, left, 0.154, 2.1, "blue");
@@ -108,10 +142,27 @@ function nameWall({ frame: f, glass: g, detail: d }: any) {
   }
   f.panel(startWall, east, startWall, west, 0.154, 4.708, "metal");
   f.panel(endWall, west, endWall, east, 0.154, 4.708, "apron");
-  f.box(startWall - 0.01, endWall + 0.01, west - 0.01, east + 0.01, 4.708, 4.748, silver);
-  for (const s of [left, right - 0.064]) f.box(s, s + 0.064, west, east, 0.154, 2.1, "metal");
+  f.box(
+    startWall - 0.01,
+    endWall + 0.01,
+    west - 0.01,
+    east + 0.01,
+    4.708,
+    4.748,
+    silver,
+  );
+  for (const s of [left, right - 0.064])
+    f.box(s, s + 0.064, west, east, 0.154, 2.1, "metal");
   for (const h of [0.162, 1.102, 2.038])
-    f.box(left + 0.064, right - 0.064, west + 0.003, east - 0.003, h, h + 0.062, "metal");
+    f.box(
+      left + 0.064,
+      right - 0.064,
+      west + 0.003,
+      east - 0.003,
+      h,
+      h + 0.062,
+      "metal",
+    );
   g.panel(left + 0.063, -0.4, right - 0.063, -0.4, 0.218, 2.041, "reflector");
   for (const s of [startWall + 1.04, endWall - 1.075]) {
     d.post(s, west - 0.057, 2.836, 3.009, 0.078, silver);
@@ -134,14 +185,38 @@ function canopy(all: any) {
     for (let i = 0; i < n; i++) {
       const a = start + ((stop - start) * i) / n,
         b = start + ((stop - start) * (i + 1)) / n;
-      g.quad(at(a, 0), at(b, 0), at(b, e), at(a, e), roof(0), roof(e), "canopy");
+      g.quad(
+        at(a, 0),
+        at(b, 0),
+        at(b, e),
+        at(a, e),
+        roof(0),
+        roof(e),
+        "canopy",
+      );
     }
     f.box(start, stop, p - 0.042, p + 0.042, 3.104, 3.181, pewter);
     f.box(start, stop, e - 0.011, e + 0.011, 3.168, 3.209, trim);
   }
   const posts = [46.76, 51.62, 56.13, 59.78, 64.43, 67.83, 71.23, 74.63];
-  const westSigns = ["fairway", "info", "web", "name", "name", "name", "fairway"];
-  const eastSigns = ["conestoga", "info", "web", "name", "name", "name", "conestoga"];
+  const westSigns = [
+    "fairway",
+    "info",
+    "web",
+    "name",
+    "name",
+    "name",
+    "fairway",
+  ];
+  const eastSigns = [
+    "conestoga",
+    "info",
+    "web",
+    "name",
+    "name",
+    "name",
+    "conestoga",
+  ];
   for (const [i, s] of posts.entries()) {
     const r = s > startWall && s < endWall ? 0.095 : 0;
     f.post(s, r, -0.003, 3.015, 0.134, pewter, 12);
@@ -163,7 +238,19 @@ function canopy(all: any) {
     );
   }
   f.box(46.557, 46.693, -0.056, 0.056, 2.416, 2.62, trim);
-  f.box(46.487, 46.591, -1.13, 1.13, 2.335, 2.679, iron, iron, "info", "info", trim);
+  f.box(
+    46.487,
+    46.591,
+    -1.13,
+    1.13,
+    2.335,
+    2.679,
+    iron,
+    iron,
+    "info",
+    "info",
+    trim,
+  );
   f.box(59.55, 59.634, -1.295, 1.295, 2.277, 2.599, trim, trim, "msgN", "msgS");
   for (const r of [-0.957, 0.957]) {
     f.box(59.58, 59.612, r - 0.027, r + 0.027, 2.598, 2.995, trim);
@@ -192,7 +279,8 @@ function gritBin(f: any, d: any, s: number) {
   f.wall(b, c, lip, [high, low], blue);
   f.quad(a, b, c, e, low, high, 0x3768bd);
   f.quad(e, c, b, a, lip, lip, 0x184385);
-  for (const x of [s - 0.358, s, s + 0.358]) d.box(x - 0.044, x + 0.044, 0.378, 0.435, 0.392, 0.787, 0x2152a9);
+  for (const x of [s - 0.358, s, s + 0.358])
+    d.box(x - 0.044, x + 0.044, 0.378, 0.435, 0.392, 0.787, 0x2152a9);
   f.block(s - 0.29, s + 0.29, 0, 0.399, 0.83);
 }
 
@@ -201,7 +289,19 @@ function fixtures(all: any) {
   windbreak(all, at, deck, 60.01, 63.884, 0.009);
   farePosts(f, at, deck, validators);
   fareMachines(f, machines);
-  f.box(56.045, 56.215, 0.116, 0.292, 0.898, 1.595, iron, "intercom", "intercom", 0x0c4d85, 0x0c4d85);
+  f.box(
+    56.045,
+    56.215,
+    0.116,
+    0.292,
+    0.898,
+    1.595,
+    iron,
+    "intercom",
+    "intercom",
+    0x0c4d85,
+    0x0c4d85,
+  );
   stationBenches(all, at, deck, benches);
   gritBin(f, d, 18.14);
   stationBins(f, [25.11, 65.56]);
@@ -209,9 +309,44 @@ function fixtures(all: any) {
   stationMap(f, d, 37.52);
 
   // Direction blades on the two wire masts, facing the tap pads at the approaches.
-  f.box(13.187, 13.295, -1.068, 1.068, 2.322, 2.675, iron, iron, "north", iron, trim);
-  f.box(76.625, 76.733, -1.068, 1.068, 2.322, 2.675, iron, iron, iron, "south", trim);
-  f.box(22.329, 22.366, -0.373, 0.373, 2.386, 2.715, pewter, pewter, "tracks", pewter);
+  f.box(
+    13.187,
+    13.295,
+    -1.068,
+    1.068,
+    2.322,
+    2.675,
+    iron,
+    iron,
+    "north",
+    iron,
+    trim,
+  );
+  f.box(
+    76.625,
+    76.733,
+    -1.068,
+    1.068,
+    2.322,
+    2.675,
+    iron,
+    iron,
+    iron,
+    "south",
+    trim,
+  );
+  f.box(
+    22.329,
+    22.366,
+    -0.373,
+    0.373,
+    2.386,
+    2.715,
+    pewter,
+    pewter,
+    "tracks",
+    pewter,
+  );
   for (const s of [-3.86, 4.32, 22.42, 31.25, 39.39]) {
     const y = (s < 0 ? 0.16 : rise(s)) - deck,
       h = s < 0 ? 5.59 : y + 3.495;
@@ -221,20 +356,34 @@ function fixtures(all: any) {
     if (s === 4.32 || s === 22.42) continue;
     const r = s === 31.25 ? -0.354 : 0.354,
       base = s < 0 ? 3.128 : h - 0.406;
-    d.box(s - 0.032, s + 0.032, Math.min(r, 0), Math.max(r, 0), base, base + 0.048, silver);
+    d.box(
+      s - 0.032,
+      s + 0.032,
+      Math.min(r, 0),
+      Math.max(r, 0),
+      base,
+      base + 0.048,
+      silver,
+    );
     d.post(s, r, base - 0.101, base + 0.021, 0.097, 0xdbdacf);
     d.post(s, r, base - 0.17, base - 0.099, 0.077, 0x3c4245);
   }
 }
 
-export function hospitalStation(group: Group, edges: Edge[], details: Detail[]) {
+export function hospitalStation(
+  group: Group,
+  edges: Edge[],
+  details: Detail[],
+) {
   const all = batches(group, edges);
   platform(all.frame);
   nameWall(all);
   canopy(all);
   fixtures(all);
   const frame = all.frame.finish("Grand River Hospital Station")!;
-  const glass = all.glass.finish("Grand River Hospital canopy and windscreens")!;
+  const glass = all.glass.finish(
+    "Grand River Hospital canopy and windscreens",
+  )!;
   const fittings = all.detail.finish("Grand River Hospital platform fittings")!;
   glass.castShadow = fittings.castShadow = false;
   const [x, z] = at(42);

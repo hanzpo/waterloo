@@ -3,7 +3,13 @@ import type { MeshStandardMaterial } from "three";
 import type { Point } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { offsetLine } from "./ring-paving.ts";
-import { environmentCut, site, ringAt, lower, spurStairs } from "./environment-grade.ts";
+import {
+  environmentCut,
+  site,
+  ringAt,
+  lower,
+  spurStairs,
+} from "./environment-grade.ts";
 import { westEdge, eastEdge, ringRoad } from "./environment-ring.ts";
 
 // The outline follows the lowest occupied storey. It includes the
@@ -109,10 +115,22 @@ const walkToPas = [
   [-86.91, 363.133],
 ];
 
-function hard(b: Build, p: number[][], m = t.pavers, h = 0.002, holes: number[][][] = []) {
+function hard(
+  b: Build,
+  p: number[][],
+  m = t.pavers,
+  h = 0.002,
+  holes: number[][][] = [],
+) {
   site.draw(b, p, m, holes, h);
 }
-function ribbon(b: Build, p: number[][], w: number, m: MeshStandardMaterial, h?: number) {
+function ribbon(
+  b: Build,
+  p: number[][],
+  w: number,
+  m: MeshStandardMaterial,
+  h?: number,
+) {
   // The original walks resume at the edge of each height field.
   const end = ([x, z]: number[]): [number, number] => {
     if (x > -81 && z > 364.65) z = 364.65;
@@ -722,9 +740,17 @@ function ecology(b: Build) {
 
 // Cut from the outside landing toward the court, following the same
 // four corners as the treads. Walk the south flight in reverse.
-function stairNotch({ at, width, run }: { at: (u: number, v: number) => Point; width: number; run: number }, south: boolean): [Point, Point, Point, Point] {
+function stairNotch(
+  {
+    at,
+    width,
+    run,
+  }: { at: (u: number, v: number) => Point; width: number; run: number },
+  south: boolean,
+): [Point, Point, Point, Point] {
   const side = (south ? -width : width) / 2;
-  const start = south ? run : 0, end = run - start;
+  const start = south ? run : 0,
+    end = run - start;
   return [at(start, side), at(end, side), at(end, -side), at(start, -side)];
 }
 
@@ -747,7 +773,16 @@ export function environmentWalks(b: Build) {
       ...eastEdge.slice().reverse(),
     ],
     t.grass,
-    [halls, tower, [[3.423,349.447],[6.898,349.447],[6.898,349.999],[3.423,349.999]]],
+    [
+      halls,
+      tower,
+      [
+        [3.423, 349.447],
+        [6.898, 349.447],
+        [6.898, 349.999],
+        [3.423, 349.999],
+      ],
+    ],
     -0.018,
   );
   b.floor(

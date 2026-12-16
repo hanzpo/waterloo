@@ -44,10 +44,43 @@ function south(g: any) {
       [high, e] = fold[i];
     const left = (x: number): [number, number] => [-36.18 + x, 59.38],
       right = (x: number): [number, number] => [-23.52 - x, 59.38];
-    g.quad([-36.18, 59.63], left(d), left(e), [-36.18, 59.63], low, high, "gold", 0xa2a2a2);
-    g.quad(left(d), [-35.19, 59.38], [-35.19, 59.38], left(e), low, high, "metal");
-    g.quad([-24.24, 59.38], right(d), right(e), [-24.24, 59.38], low, high, "metal");
-    g.quad(right(d), [-23.52, 58.38], [-23.52, 58.38], right(e), low, high, "metal");
+    g.quad(
+      [-36.18, 59.63],
+      left(d),
+      left(e),
+      [-36.18, 59.63],
+      low,
+      high,
+      "gold",
+      0xa2a2a2,
+    );
+    g.quad(
+      left(d),
+      [-35.19, 59.38],
+      [-35.19, 59.38],
+      left(e),
+      low,
+      high,
+      "metal",
+    );
+    g.quad(
+      [-24.24, 59.38],
+      right(d),
+      right(e),
+      [-24.24, 59.38],
+      low,
+      high,
+      "metal",
+    );
+    g.quad(
+      right(d),
+      [-23.52, 58.38],
+      [-23.52, 58.38],
+      right(e),
+      low,
+      high,
+      "metal",
+    );
   }
   for (let x of [-53.37, -48.28, -43.04]) {
     block(x - 0.21, 61.93, x + 0.21, 62.35, -0.12, 4.26, "metal", metal);
@@ -64,7 +97,10 @@ function across(g: any) {
   const { deck } = g;
   const a = -23.52,
     b = 1.11;
-  for (let f of [g.face([a, 51.24], [0.64, 51.24]), g.face([b, 47.2], [a, 47.2])]) {
+  for (let f of [
+    g.face([a, 51.24], [0.64, 51.24]),
+    g.face([b, 47.2], [a, 47.2]),
+  ]) {
     for (let i = 0; i < 7; i++) {
       const x = (i * f.length) / 7,
         s = ((i + 1) * f.length) / 7,
@@ -120,7 +156,8 @@ function envelope(g: any) {
   deck(-36.18, 56.26, east, 59.38, top);
   block(-53.83, 34.2, -29.12, 45.7, parapet, 14.72, "metal", "roof");
   block(-47.37, 45.7, -36.12, 45.85, 13.12, 14.08, "vent", dark);
-  for (const x of [-34.95, -31.34]) block(x, 36.26, x + 1.85, 37.97, 14.72, 15.47, "vent", metal);
+  for (const x of [-34.95, -31.34])
+    block(x, 36.26, x + 1.85, 37.97, 14.72, 15.47, "vent", metal);
   for (const [l, t, r, b] of [
     [-53.65, 47.66, -30.2, 52.64],
     [-28.77, 31.46, -24.55, 52.64],
@@ -131,8 +168,18 @@ function envelope(g: any) {
       [r, b],
       [r, t],
     ];
-    for (let i = 0; i < 4; i++) wall(corners[i], corners[(i + 1) % 4], parapet, parapet + 0.11, dark);
-    deck(l, t, r, b, parapet + 0.11, "pv", r - l > 10 ? 2 : 1, b - t > 10 ? 2 : 1);
+    for (let i = 0; i < 4; i++)
+      wall(corners[i], corners[(i + 1) % 4], parapet, parapet + 0.11, dark);
+    deck(
+      l,
+      t,
+      r,
+      b,
+      parapet + 0.11,
+      "pv",
+      r - l > 10 ? 2 : 1,
+      b - t > 10 ? 2 : 1,
+    );
   }
 }
 

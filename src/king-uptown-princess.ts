@@ -4,8 +4,19 @@ import { portal } from "./king-uptown-grade.ts";
 const iron = 0x282429;
 const trim = 0xf1ece0;
 
-export function blade(g: FrontageMesh, f: Frontage, x: number, y: number, top: number, out: number, name: string, border = iron) {
-  const l = x - 0.065, r = x + 0.065, p = f.point;
+export function blade(
+  g: FrontageMesh,
+  f: Frontage,
+  x: number,
+  y: number,
+  top: number,
+  out: number,
+  name: string,
+  border = iron,
+) {
+  const l = x - 0.065,
+    r = x + 0.065,
+    p = f.point;
   g.wall(p(l), p(l, out), y, top, name);
   g.wall(p(r, out), p(r), y, top, name);
   f.panel(l, r, y, top, border, out);
@@ -15,7 +26,8 @@ export function blade(g: FrontageMesh, f: Frontage, x: number, y: number, top: n
 
 function original(g: FrontageMesh, t: Frontage, f: Frontage) {
   const { left: l, right: r, front, back, step, base, landing } = portal;
-  const p = f.point, mid = (base + landing) / 2;
+  const p = f.point,
+    mid = (base + landing) / 2;
   f.panel(l, r, -0.08, mid, "render", front);
   f.deck(l, r, step, front, mid, "limestone");
   f.panel(l, r, mid, landing, "render", step);
@@ -27,7 +39,10 @@ function original(g: FrontageMesh, t: Frontage, f: Frontage) {
   f.panel(l, r, landing, 3.14, "oldDoor", back);
   f.deck(l, r, 0.035, back, 3.14, "render");
   f.bays(l, r, 3.14, 11.08, 1, 3, "paleBrick");
-  for (const [a, b] of [[l - 0.48, l], [r, r + 0.48]]) {
+  for (const [a, b] of [
+    [l - 0.48, l],
+    [r, r + 0.48],
+  ]) {
     f.panel(a, b, -0.07, 0.31, "paleBrick", 0.19);
     f.box(a, b, 0.31, 3.25, 0, 0.19, "oldPier", trim);
   }
@@ -36,7 +51,17 @@ function original(g: FrontageMesh, t: Frontage, f: Frontage) {
   blade(g, f, (l + r) / 2, 4.29, 5.08, 1.79, "oldBlade", trim);
   for (const x of [l - 0.82, r + 0.8]) {
     t.box(x - 0.025, x + 0.025, 2.84, 2.89, 0, 0.38, iron);
-    t.box(x - 0.107, x + 0.107, 2.69, 2.83, 0.27, 0.49, 0x36745d, 0x437564, true);
+    t.box(
+      x - 0.107,
+      x + 0.107,
+      2.69,
+      2.83,
+      0.27,
+      0.49,
+      0x36745d,
+      0x437564,
+      true,
+    );
   }
   g.collision(p(l, 0.17), p(l, back));
   g.collision(p(r, back), p(r, 0.17));
@@ -59,8 +84,11 @@ export function princessStreet(g: FrontageMesh, f: Frontage, t: Frontage) {
   f.bays(31.67, 34.16, -0.09, 11.08, 1, 4, "render", 0xfff5e1);
   original(g, t, f);
   for (const [x, w, name] of [
-    [14.54, 0.62, "movieC"], [16.06, 0.89, "movieD"], [17.5, 0.89, "movieA"],
-  ] as [number, number, string][]) f.panel(x, x + w, 0.72, 2.12, name, 0.057);
+    [14.54, 0.62, "movieC"],
+    [16.06, 0.89, "movieD"],
+    [17.5, 0.89, "movieA"],
+  ] as [number, number, string][])
+    f.panel(x, x + w, 0.72, 2.12, name, 0.057);
   for (const x of [12.54, 19.96, 24.92, 29.82]) {
     f.panel(x - 0.59, x + 0.59, 6.87, 8.65, "shutter", 0.034);
     t.box(x - 0.65, x + 0.65, 6.76, 6.87, 0, 0.12, 0x7f7469);
@@ -74,11 +102,16 @@ export function princessStreet(g: FrontageMesh, f: Frontage, t: Frontage) {
   f.box(26.29, 28.94, 2.59, 2.81, 0, 0.86, "barley", iron);
   blade(g, f, 27.66, 3.18, 4.08, 1.08, "lion");
   f.panel(32.17, 33.05, 0.01, 2.34, "hotelDoor", 0.044);
-  for (const y of [4.39, 7.28]) f.panel(32.55, 33.33, y, y + 1.74, "sash", 0.036);
-  for (const x of [8.41, 31.55]) t.box(x, x + 0.11, 0.07, 11.04, 0, 0.16, 0x685b52);
+  for (const y of [4.39, 7.28])
+    f.panel(32.55, 33.33, y, y + 1.74, "sash", 0.036);
+  for (const x of [8.41, 31.55])
+    t.box(x, x + 0.11, 0.07, 11.04, 0, 0.16, 0x685b52);
   const p = f.point;
   for (const [a, b, from, to] of [
-    [0, 10.54, 0.0715, 0.074], [10.54, 20.787, 0.074, 0.0767],
-    [20.787, 26.981, 0.6532, 0.6473], [26.981, 43.5, 0.6473, 0.6132],
-  ]) g.quad(p(a, from), p(b, to), p(b), p(a), 0.019, 0.028, "sidewalk");
+    [0, 10.54, 0.0715, 0.074],
+    [10.54, 20.787, 0.074, 0.0767],
+    [20.787, 26.981, 0.6532, 0.6473],
+    [26.981, 43.5, 0.6473, 0.6132],
+  ])
+    g.quad(p(a, from), p(b, to), p(b), p(a), 0.019, 0.028, "sidewalk");
 }

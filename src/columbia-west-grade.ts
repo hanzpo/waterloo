@@ -67,9 +67,9 @@ const petro = [
   [3.89,3.99,4.41], [3.86,4.05,4.59], [3.88,4.11,4.66],
   [3.87,4.09,4.73], [4.01,4.23,4.94], [4.07,4.26,4.92],
 ];
-const cap = (towerGround
-  .find((row) => (row as any).z === columbiaEnd)! as any)
-  .points.filter(([x]: number[], i: number) => i && x < 832);
+const cap = (
+  towerGround.find((row) => (row as any).z === columbiaEnd)! as any
+).points.filter(([x]: number[], i: number) => i && x < 832);
 function section([z, ...y]: number[], i: number) {
   const heights = across[i].slice(1);
   // The two fuel courts drain independently of the higher garage.
@@ -123,7 +123,8 @@ export const columbiaWestGround = [
 ].map(joinAlbert as any);
 
 export function columbiaWestGrade(x: number, z: number) {
-  if (x < columbiaStart || x > albertEast || z < north || z > columbiaEnd) return;
+  if (x < columbiaStart || x > albertEast || z < north || z > columbiaEnd)
+    return;
   let l = 0,
     r = columbiaWestGround.length - 1;
   while (l + 1 < r) {
@@ -138,7 +139,8 @@ export function columbiaWestGrade(x: number, z: number) {
     j = (a as any).points.length - 1;
   while (i + 1 < j) {
     const k = (i + j) >> 1;
-    if (x < (a as any).points[k][0] * (1 - f) + (c as any).points[k][0] * f) j = k;
+    if (x < (a as any).points[k][0] * (1 - f) + (c as any).points[k][0] * f)
+      j = k;
     else i = k;
   }
   const [u, h] = (a as any).points[i],

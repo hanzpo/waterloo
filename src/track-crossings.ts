@@ -31,12 +31,22 @@ export function crossingFrame([x, z, a, , , , skew = 0]: any) {
     ],
     local(X: number, Z: number): [number, number] {
       const u = (X - (x as number)) * c - (Z - (z as number)) * s;
-      return [u, (X - (x as number)) * s + (Z - (z as number)) * c - (skew as number) * u];
+      return [
+        u,
+        (X - (x as number)) * s +
+          (Z - (z as number)) * c -
+          (skew as number) * u,
+      ];
     },
   };
 }
 
-function railEdge(line: ReturnType<typeof railLine>, local: (X: any, Z: any) => [number, number], v: number, k: number) {
+function railEdge(
+  line: ReturnType<typeof railLine>,
+  local: (X: any, Z: any) => [number, number],
+  v: number,
+  k: number,
+) {
   let lo = line.station - 101,
     hi = line.length;
   let u!: number;
@@ -53,7 +63,11 @@ function railEdge(line: ReturnType<typeof railLine>, local: (X: any, Z: any) => 
   return u;
 }
 
-export function crossingDecks(world: Build, lines: ReturnType<typeof railLine>[], t: Record<string, MeshStandardMaterial>) {
+export function crossingDecks(
+  world: Build,
+  lines: ReturnType<typeof railLine>[],
+  t: Record<string, MeshStandardMaterial>,
+) {
   const groove = t.painted.clone();
   groove.color.set(0x342e29);
   groove.roughness = 0.89;
@@ -64,7 +78,8 @@ export function crossingDecks(world: Build, lines: ReturnType<typeof railLine>[]
   for (const site of [...crossings, ...universitySites, ...lakeCrossings]) {
     const [x, z, theta, width, span] = site;
     const { at, local } = crossingFrame(site);
-    const base = lakeRailY(z as number) ?? eastGrade(x as number, z as number) ?? 0;
+    const base =
+      lakeRailY(z as number) ?? eastGrade(x as number, z as number) ?? 0;
     const b = world.raised(base);
     const u = (span as number) / 2,
       v = (width as number) / 2;
@@ -197,13 +212,35 @@ export function crossingDecks(world: Build, lines: ReturnType<typeof railLine>[]
         }
       }
     }
-    if (site === e5Crossing || site === plazaCrossing || lakeCrossings.includes(site as any)) {
+    if (
+      site === e5Crossing ||
+      site === plazaCrossing ||
+      lakeCrossings.includes(site as any)
+    ) {
       for (const s of [-1, 1]) {
         const [x, z] = at(s * (u - 0.862), 0);
-        b.box(x, 0.139, z, 0.588, 0.008, (width as number) - 0.949, 0x8d604a, theta);
+        b.box(
+          x,
+          0.139,
+          z,
+          0.588,
+          0.008,
+          (width as number) - 0.949,
+          0x8d604a,
+          theta,
+        );
         for (const k of [-0.27, 0.27]) {
           const [x, z] = at(s * (u - 0.862) + k, 0);
-          b.box(x, 0.147, z, 0.016, 0.008, (width as number) - 0.969, iron, theta);
+          b.box(
+            x,
+            0.147,
+            z,
+            0.016,
+            0.008,
+            (width as number) - 0.969,
+            iron,
+            theta,
+          );
         }
       }
     }

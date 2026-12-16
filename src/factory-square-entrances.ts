@@ -1,4 +1,3 @@
-
 const silver = 0xb8c1c5,
   jamb = 0x46535c;
 const top = 10.82,
@@ -83,7 +82,13 @@ function transit({ face, wall, stop, mesh, at, cut, brace }: any) {
     [6.46, 8.57, "entry"],
     [8.57, s.length, "glass"],
   ])
-    s.panel(l, r, -0.21, 3.24, skin === "glass" ? (r - l < 2 ? "pane" : "sideGlass") : skin);
+    s.panel(
+      l,
+      r,
+      -0.21,
+      3.24,
+      skin === "glass" ? (r - l < 2 ? "pane" : "sideGlass") : skin,
+    );
   s.panel(0, s.length, 2.89, 3.24, "spandrel", 0.026, 0xe7f0f1);
   cut.wall(s.point(4.66, 0.048), s.point(6.77, 0.048), 2.81, 3.86, "number");
   s.stop(0, s.length, 0, 0.055, -0.21, top);
@@ -96,7 +101,8 @@ function transit({ face, wall, stop, mesh, at, cut, brace }: any) {
   stop([26.09, 0.32], [26.09, -1.96]);
   const soffit = [c, a, b];
   const middle = at((c[0] + a[0] + b[0]) / 3, (c[1] + a[1] + b[1]) / 3);
-  const half = ([x, z]: number[], [u, v]: number[]) => at((x + u) / 2, (z + v) / 2);
+  const half = ([x, z]: number[], [u, v]: number[]) =>
+    at((x + u) / 2, (z + v) / 2);
   for (let i = 0; i < 3; i++) {
     const p = soffit[i];
     mesh.quad(
@@ -114,10 +120,20 @@ function transit({ face, wall, stop, mesh, at, cut, brace }: any) {
     [5.43, -9.43],
     [13.4, -9.48],
   ])
-    brace([shoe[0] + Math.sign(u - shoe[0]) * 0.164, shoe[1], -0.02], [u, v, 9.15], 0.27, jamb);
+    brace(
+      [shoe[0] + Math.sign(u - shoe[0]) * 0.164, shoe[1], -0.02],
+      [u, v, 9.15],
+      0.27,
+      jamb,
+    );
   stop(shoe, shoe, 2.9, 0.315);
   for (const side of [-1, 1])
-    stop([shoe[0] + side * 0.19, shoe[1]], [shoe[0] + side * 0.64, shoe[1] - 0.15], 2.1, 0.155);
+    stop(
+      [shoe[0] + side * 0.19, shoe[1]],
+      [shoe[0] + side * 0.64, shoe[1] - 0.15],
+      2.1,
+      0.155,
+    );
   const dock = face([55.18, 0.32], [26.09, 0.32]);
   dock.bays(0, dock.length, 3.71, 6.19, 4, 1, "block");
   dock.panel(0, 2.26, -0.21, 3.71, "block");
@@ -129,7 +145,18 @@ function transit({ face, wall, stop, mesh, at, cut, brace }: any) {
   dock.stop(0, dock.length);
 }
 
-export interface Options { face: (a: number[], b: number[]) => any; stop: (a: number[], b: number[]) => void; wall: (a: number[], b: number[], c: number, d: number, e: string, f: number) => void }
+export interface Options {
+  face: (a: number[], b: number[]) => any;
+  stop: (a: number[], b: number[]) => void;
+  wall: (
+    a: number[],
+    b: number[],
+    c: number,
+    d: number,
+    e: string,
+    f: number,
+  ) => void;
+}
 
 function loading({ face, stop, wall }: Options) {
   const edge = face([112.39, -9.9], [94.48, -9.9]);
@@ -156,7 +183,18 @@ function loading({ face, stop, wall }: Options) {
   stop([97.97, -6.26], [97.97, -9.9]);
 }
 
-export interface Kit { face: (a: number[], b: number[]) => any; stop: (a: number[], b: number[]) => void; wall: (a: number[], b: number[], c: number, d: number, e: string, f: number) => void }
+export interface Kit {
+  face: (a: number[], b: number[]) => any;
+  stop: (a: number[], b: number[]) => void;
+  wall: (
+    a: number[],
+    b: number[],
+    c: number,
+    d: number,
+    e: string,
+    f: number,
+  ) => void;
+}
 
 export function factoryEntrances(kit: Kit) {
   phillip(kit);

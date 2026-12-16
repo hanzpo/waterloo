@@ -19,7 +19,7 @@ const slot = panelSection(0.692, 0.852, 0.155, 0.861);
 // through its leaf. The push bar faces the turnstiles.
 export function heldPair(b: Build, v: number) {
   const u = 37.91,
-    y = .692;
+    y = 0.692;
   for (const side of [-1, 1]) {
     const jamb = v + side * 1.016;
     b.box(u, y + 1.083, jamb, 0.145, 2.165, 0.067, finish, 0, 0, 0, t.zinc);
@@ -31,9 +31,35 @@ export function heldPair(b: Build, v: number) {
     wood.rotation.y = Math.PI / 2 + side * 1.553;
     b.group.add(wood);
     // Closer bodies and articulated arms on the held-open pairs.
-    b.box(u+.279,y+2.063,jamb-side*.092,.333,.065,.076,0x9d9891,0,0,0,t.zinc);
-    b.line([u+.277,jamb-side*.097],[u+.202,jamb-side*.255],y+2.132,.02,.023,finish);
-    b.line([u+.202,jamb-side*.255],[u+.041,jamb-side*.354],y+2.135,.023,.026,finish);
+    b.box(
+      u + 0.279,
+      y + 2.063,
+      jamb - side * 0.092,
+      0.333,
+      0.065,
+      0.076,
+      0x9d9891,
+      0,
+      0,
+      0,
+      t.zinc,
+    );
+    b.line(
+      [u + 0.277, jamb - side * 0.097],
+      [u + 0.202, jamb - side * 0.255],
+      y + 2.132,
+      0.02,
+      0.023,
+      finish,
+    );
+    b.line(
+      [u + 0.202, jamb - side * 0.255],
+      [u + 0.041, jamb - side * 0.354],
+      y + 2.135,
+      0.023,
+      0.026,
+      finish,
+    );
     b.walls.add([u, jamb], [u + 0.979, jamb - side * 0.039], 0.047);
   }
   b.box(u, y + 2.177, v, 0.145, 0.074, 2.105, finish, 0, 0, 0, t.zinc);

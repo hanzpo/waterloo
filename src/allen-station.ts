@@ -1,4 +1,3 @@
-
 import type { Group } from "three";
 import type { Detail, Edge } from "./types.ts";
 import { islandBatches } from "./ion-island-finish.ts";
@@ -13,7 +12,13 @@ import {
   stationCabinet,
   stationMap,
 } from "./ion-island-fittings.ts";
-import { at, benches, deck, machines, validators } from "./allen-station-seats.ts";
+import {
+  at,
+  benches,
+  deck,
+  machines,
+  validators,
+} from "./allen-station-seats.ts";
 
 const allenBatches = islandBatches("art/ION-Allen", at, deck);
 const iron = 0x626467,
@@ -35,7 +40,13 @@ function anchor({ frame: f, glass: g }: { frame: any; glass: any }) {
     [l, 1],
     [r, -1],
   ]) {
-    const panel = (v: number, u: number, low: number, high: number, skin: string) => f.panel(dx > 0 ? v : u, side, dx > 0 ? u : v, side, low, high, skin);
+    const panel = (
+      v: number,
+      u: number,
+      low: number,
+      high: number,
+      skin: string,
+    ) => f.panel(dx > 0 ? v : u, side, dx > 0 ? u : v, side, low, high, skin);
     panel(a, b, 3.06, 5.16, dx > 0 ? "reverse" : "anchor");
     panel(a, b, 2.1, 3.06, dx > 0 ? "back" : "wall");
     panel(a, a + 0.97, 0.154, 2.1, "olive");
@@ -45,9 +56,18 @@ function anchor({ frame: f, glass: g }: { frame: any; glass: any }) {
   f.panel(a, r, a, l, 0.154, 5.16, "apron");
   f.panel(b, l, b, r, 0.154, 5.16, "metal");
   f.box(a - 0.01, b + 0.01, l - 0.01, r + 0.01, 5.16, 5.202, silver);
-  for (const s of [left, right - 0.064]) f.box(s, s + 0.064, l, r, 0.154, 2.1, "metal");
+  for (const s of [left, right - 0.064])
+    f.box(s, s + 0.064, l, r, 0.154, 2.1, "metal");
   for (const h of [0.155, 1.102, 2.038])
-    f.box(left + 0.064, right - 0.064, l + 0.001, r - 0.001, h, h + 0.062, "metal");
+    f.box(
+      left + 0.064,
+      right - 0.064,
+      l + 0.001,
+      r - 0.001,
+      h,
+      h + 0.062,
+      "metal",
+    );
   g.panel(left + 0.063, -0.26, right - 0.063, -0.26, 0.212, 2.041, "reflector");
 }
 
@@ -79,7 +99,15 @@ function canopy({ frame: f, detail: d, glass: g }: any) {
     f.box(begin, end, eave - 0.011, eave + 0.011, 3.168, 3.209, trim);
   }
   const west = ["fairway", "name", "name", "web", "info", "name", "fairway"];
-  const east = ["conestoga", "name", "name", "web", "info", "name", "conestoga"];
+  const east = [
+    "conestoga",
+    "name",
+    "name",
+    "web",
+    "info",
+    "name",
+    "conestoga",
+  ];
   for (const [i, s] of posts.entries()) {
     const r = i === 1 || i === 2 ? 0.211 : 0;
     f.post(s, r, -0.003, 3.015, 0.134, pewter, 12);
@@ -97,10 +125,56 @@ function canopy({ frame: f, detail: d, glass: g }: any) {
     }
     outriggers({ frame: f, detail: d }, at, deck, s, r);
   }
-  f.box(48.681, 48.789, -1.132, 1.132, 2.322, 2.667, iron, iron, "north", "info", trim);
-  f.box(76.242, 76.35, -1.132, 1.132, 2.322, 2.667, iron, iron, "john", "south", trim);
-  f.box(48.714, 48.832, -0.313, 0.313, 1.971, 2.239, silver, silver, "tracks", silver);
-  f.box(58.875, 58.962, -1.295, 1.295, 2.277, 2.599, trim, trim, "msgN", "msgS");
+  f.box(
+    48.681,
+    48.789,
+    -1.132,
+    1.132,
+    2.322,
+    2.667,
+    iron,
+    iron,
+    "north",
+    "info",
+    trim,
+  );
+  f.box(
+    76.242,
+    76.35,
+    -1.132,
+    1.132,
+    2.322,
+    2.667,
+    iron,
+    iron,
+    "john",
+    "south",
+    trim,
+  );
+  f.box(
+    48.714,
+    48.832,
+    -0.313,
+    0.313,
+    1.971,
+    2.239,
+    silver,
+    silver,
+    "tracks",
+    silver,
+  );
+  f.box(
+    58.875,
+    58.962,
+    -1.295,
+    1.295,
+    2.277,
+    2.599,
+    trim,
+    trim,
+    "msgN",
+    "msgS",
+  );
   for (const x of [-0.957, 0.957]) {
     f.box(58.905, 58.942, x - 0.027, x + 0.027, 2.598, 2.999, trim);
     f.box(58.901, 59.057, x - 0.03, x + 0.03, 2.971, 3.009, iron);
@@ -110,7 +184,19 @@ function canopy({ frame: f, detail: d, glass: g }: any) {
 function fares({ frame: f }: { frame: any }) {
   farePosts(f, at, deck, validators);
   fareMachines(f, machines);
-  f.box(67.325, 67.495, 0.116, 0.292, 0.898, 1.595, iron, "intercom", "intercom", 0x0c4d85, 0x0c4d85);
+  f.box(
+    67.325,
+    67.495,
+    0.116,
+    0.292,
+    0.898,
+    1.595,
+    iron,
+    "intercom",
+    "intercom",
+    0x0c4d85,
+    0x0c4d85,
+  );
   f.box(52.232, 52.388, 0.323, 0.471, 0.91, 1.484, iron, "service", 0x094581);
 }
 
@@ -132,7 +218,15 @@ function lighting({ frame: f, detail: d }: any) {
     const dir = s < 40 ? -1 : 1;
     const k = dir * 0.354,
       level = h - 0.406;
-    d.box(s - 0.032, s + 0.032, Math.min(k, 0), Math.max(k, 0), level, level + 0.048, silver);
+    d.box(
+      s - 0.032,
+      s + 0.032,
+      Math.min(k, 0),
+      Math.max(k, 0),
+      level,
+      level + 0.048,
+      silver,
+    );
     d.post(s, k, level - 0.101, level + 0.021, 0.097, 0xdbdacf);
     d.post(s, k, level - 0.17, level - 0.099, 0.077, 0x3c4245);
   }

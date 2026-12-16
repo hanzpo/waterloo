@@ -4,7 +4,11 @@ import { settle } from "../src/account.ts";
 import { startingMoney, firstCarry } from "../src/economy.ts";
 
 test("A new account keeps a clean name, a valid look and guest money up to a limit", () => {
-  const first = settle(null, { name: " Goose  ", look: 3, money: 61.239 }, 1000);
+  const first = settle(
+    null,
+    { name: " Goose  ", look: 3, money: 61.239 },
+    1000,
+  );
   assert.deepEqual(first, { name: "Goose", look: 3, money: 61.24, at: 1000 });
   assert.equal(settle(null, { money: 1e9 }, 0).money, firstCarry);
   assert.equal(settle(null, {}, 0).money, startingMoney);

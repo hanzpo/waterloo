@@ -1,4 +1,3 @@
-
 import { galleryGround } from "./clay-glass-floor.ts";
 import { seagramName, seagramHeight } from "./seagram-east.ts";
 import { memorialHeight } from "./memorial-complex-grade.ts";
@@ -16,7 +15,10 @@ import { axes } from "./plan.ts";
 // squares. Each integer is a difference from the same column on the
 // preceding row. Indices restart at zero for each surface. The lawn
 // follows the exact perimeter vertices, including centimetre rounding.
-function unpack(rows: number[], ArrayType: Int32ArrayConstructor | Uint16ArrayConstructor) {
+function unpack(
+  rows: number[],
+  ArrayType: Int32ArrayConstructor | Uint16ArrayConstructor,
+) {
   const values = new ArrayType(rows.length);
   for (let i = 0; i < rows.length; i++)
     values[i] = rows[i] + (i < 3 ? 0 : values[i - 3]);
@@ -88,8 +90,7 @@ export function parkName(x: number, z: number) {
     return workshopLevel(x, z) === undefined
       ? "Eby Farmhouse"
       : "Waterloo Potters’ Workshop";
-  if (x > 825 && x < 839 && z > 891 && z < 905)
-    return "Log schoolhouse";
+  if (x > 825 && x < 839 && z > 891 && z < 905) return "Log schoolhouse";
   if (x > 834 && x < 867 && z > 750 && z < 812)
     return z > 775 ? "Cookhouse A" : "Cookhouse B";
   if (x > 237 && x < 318 && z > 775 && z < 861)
@@ -133,8 +134,13 @@ function tieRow(x: number) {
 }
 
 const cell = 16;
-const key = (x: number, z: number) => 128 * Math.floor(x / cell) + Math.floor(z / cell);
-let terrain: { points: any; cells: Map<any, any>; faces: Record<string, Uint16Array | Int32Array> };
+const key = (x: number, z: number) =>
+  128 * Math.floor(x / cell) + Math.floor(z / cell);
+let terrain: {
+  points: any;
+  cells: Map<any, any>;
+  faces: Record<string, Uint16Array | Int32Array>;
+};
 export function parkTerrain() {
   if (terrain) return terrain;
   const vertices = unpack(land.points, Int32Array);
@@ -228,7 +234,14 @@ function onDeck(x: number, z: number, [a, b]: any, [u, v]: any, r: number) {
   );
   return (x - a - t * dx) ** 2 + (z - b - t * dz) ** 2 <= r * r;
 }
-function stair(v: number, y: number, first: number, spacing: number, drop: number, n: number) {
+function stair(
+  v: number,
+  y: number,
+  first: number,
+  spacing: number,
+  drop: number,
+  n: number,
+) {
   for (let i = 0; i < 3; i++) {
     const d = v - first - i * spacing;
     if (d >= 0) y -= (Math.min(n, 1 + Math.floor((d * n) / 1.41)) * drop) / n;
@@ -282,8 +295,7 @@ export function parkLevel(x: number, z: number) {
       return 2.057 - 0.16 * Math.ceil((1.55 - a) / 0.316);
     if (a - b >= 0.208 && a - b <= 2.502 && b >= -1.18 && b < 1.342)
       return 2.057;
-    if (a >= 1.55 && a <= 4.799 && b >= 1.342 && b <= 5.4)
-      return 2.057;
+    if (a >= 1.55 && a <= 4.799 && b >= 1.342 && b <= 5.4) return 2.057;
   }
   // The east playground ramp has a landing and a shallow return.
   if (x > 938 && x < 953 && z > 958 && z < 967) {
@@ -330,7 +342,10 @@ export function parkLevel(x: number, z: number) {
   }
   if (x >= 257 && x <= 1040 && z > 664 && z < 1176) {
     for (const [a, b, w, y] of parkBridges) {
-      if (x < Math.min((a as any)[0], (b as any)[0]) - (w as number) || x > Math.max((a as any)[0], (b as any)[0]) + (w as number))
+      if (
+        x < Math.min((a as any)[0], (b as any)[0]) - (w as number) ||
+        x > Math.max((a as any)[0], (b as any)[0]) + (w as number)
+      )
         continue;
       if (onDeck(x, z, a, b, (w as number) / 2)) return y;
     }

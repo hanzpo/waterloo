@@ -1,5 +1,19 @@
-import type { Object3D, Camera, Frustum, Layers, RenderTarget, Scene, DirectionalLight, WebGLRenderer } from "three";
-import { WebGLRenderTarget, DepthTexture, DepthFormat, UnsignedIntType } from "three";
+import type {
+  Object3D,
+  Camera,
+  Frustum,
+  Layers,
+  RenderTarget,
+  Scene,
+  DirectionalLight,
+  WebGLRenderer,
+} from "three";
+import {
+  WebGLRenderTarget,
+  DepthTexture,
+  DepthFormat,
+  UnsignedIntType,
+} from "three";
 
 // Most casters never move. Draw those once into a second depth map, then
 // start each frame's shadow map from a copy of it and add only what moves.
@@ -7,7 +21,11 @@ import { WebGLRenderTarget, DepthTexture, DepthFormat, UnsignedIntType } from "t
 const settle = 20,
   none: any[] = [];
 
-export function cacheShadows(renderer: WebGLRenderer, sun: DirectionalLight, gate: { paused: any; held: number; twin: (surface: any, other: any) => void }) {
+export function cacheShadows(
+  renderer: WebGLRenderer,
+  sun: DirectionalLight,
+  gate: { paused: any; held: number; twin: (surface: any, other: any) => void },
+) {
   const gl = renderer.getContext(),
     { shadowMap, properties } = renderer,
     { shadow } = sun,
@@ -96,7 +114,11 @@ export function cacheShadows(renderer: WebGLRenderer, sun: DirectionalLight, gat
       collect(children[i], layers, frustum);
   }
 
-  function pass(casters: Scene[], camera: Camera, map: WebGLRenderTarget | RenderTarget) {
+  function pass(
+    casters: Scene[],
+    camera: Camera,
+    map: WebGLRenderTarget | RenderTarget,
+  ) {
     for (const o of casters) {
       parents.push(o.children);
       o.children = none;
@@ -120,8 +142,14 @@ export function cacheShadows(renderer: WebGLRenderer, sun: DirectionalLight, gat
       to = (properties.get(shadow.map) as any).__webglFramebuffer;
     gl.bindFramebuffer((gl as any).READ_FRAMEBUFFER, from);
     (gl as any).blitFramebuffer(
-      0, 0, width, height,
-      0, 0, width, height,
+      0,
+      0,
+      width,
+      height,
+      0,
+      0,
+      width,
+      height,
       gl.DEPTH_BUFFER_BIT,
       gl.NEAREST,
     );
@@ -139,13 +167,22 @@ export function cacheShadows(renderer: WebGLRenderer, sun: DirectionalLight, gat
       return draw.call(this, lights, scene, camera);
     }
     if (lights.length > 1)
-      draw.call(this, lights.filter((l) => l !== sun), scene, camera);
+      draw.call(
+        this,
+        lights.filter((l) => l !== sun),
+        scene,
+        camera,
+      );
     const { width, height } = shadow.map!;
     if (saved?.width !== width || saved.height !== height) {
       saved?.depthTexture.dispose();
       saved?.dispose();
       saved = new WebGLRenderTarget(width, height);
-      const depth = (saved.depthTexture = new DepthTexture(width, height, UnsignedIntType)),
+      const depth = (saved.depthTexture = new DepthTexture(
+          width,
+          height,
+          UnsignedIntType,
+        )),
         own = shadow.map!.depthTexture!;
       depth.format = DepthFormat;
       depth.compareFunction = own.compareFunction;
@@ -156,7 +193,8 @@ export function cacheShadows(renderer: WebGLRenderer, sun: DirectionalLight, gat
     }
     frame++;
     still.length = moving.length = kept = 0;
-    (shadow.camera as any)._reversedDepth = renderer.state.buffers.depth.getReversed();
+    (shadow.camera as any)._reversedDepth =
+      renderer.state.buffers.depth.getReversed();
     (shadow.updateMatrices as any)(sun, camera);
     const { elements } = shadow.matrix;
     for (let i = 0; i < 16; i++)
@@ -165,7 +203,11 @@ export function cacheShadows(renderer: WebGLRenderer, sun: DirectionalLight, gat
         valid = false;
       }
     const { layers } = shadow.camera;
-    collect(scene, layers.mask & ~1 ? layers : camera.layers, (shadow.getFrustum as any)(0));
+    collect(
+      scene,
+      layers.mask & ~1 ? layers : camera.layers,
+      (shadow.getFrustum as any)(0),
+    );
     if (kept !== size) valid = false;
     const extra = still.length - kept;
     if (

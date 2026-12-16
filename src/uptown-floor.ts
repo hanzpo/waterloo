@@ -86,11 +86,16 @@ function northLevel(x: number, z: number) {
 
 const terrace = floorSurvey(vertices, triangles);
 
-export function uptownLevel(x: number, z: number, height: number | Matrix4 = 0) {
+export function uptownLevel(
+  x: number,
+  z: number,
+  height: number | Matrix4 = 0,
+) {
   const campus = cigiLevel(x, z);
   if (campus !== undefined) return campus;
   if (z < 1353) {
-    const level = galleryLevel(x, z) ?? marslandLevel(x, z) ?? libraryLevel(x, z, height);
+    const level =
+      galleryLevel(x, z) ?? marslandLevel(x, z) ?? libraryLevel(x, z, height);
     if (level !== undefined || z < 1337) return level;
   }
   const local = inside(x, z);

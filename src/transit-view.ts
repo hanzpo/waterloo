@@ -54,7 +54,14 @@ function ceiling(origin: Vector3, sin: number, cos: number, reach: number) {
 
 // Small posts can pass through the line of sight without pulling the
 // camera forward. Keep the eye itself clear of them.
-function clearReach(walls: Walls, origin: Vector3, sin: number, cos: number, span: number, rise: number) {
+function clearReach(
+  walls: Walls,
+  origin: Vector3,
+  sin: number,
+  cos: number,
+  span: number,
+  rise: number,
+) {
   for (let d = 0.5; d < span + 0.5; d += 0.7) {
     const x = origin.x + sin * d,
       z = origin.z + cos * d;
@@ -92,7 +99,19 @@ export function transitView() {
   const eye = { x: 0, y: 0, z: 0, overCars: true };
   const aim = new Vector3(),
     offset = new Vector3();
-  let ride: any, yaw: number | undefined, pitch: number, zoom: number, distance: number | undefined, lift: number | undefined, last: number, reach: number | undefined, steering: boolean, held: boolean, raise: number, arm: number, near: boolean;
+  let ride: any,
+    yaw: number | undefined,
+    pitch: number,
+    zoom: number,
+    distance: number | undefined,
+    lift: number | undefined,
+    last: number,
+    reach: number | undefined,
+    steering: boolean,
+    held: boolean,
+    raise: number,
+    arm: number,
+    near: boolean;
 
   function toggle(p: Player) {
     const aboard = p.bus || p.ion;
@@ -126,7 +145,14 @@ export function transitView() {
     return true;
   }
 
-  function range(n: number, sin: number, cos: number, up: number, horizontal: number, vertical: number) {
+  function range(
+    n: number,
+    sin: number,
+    cos: number,
+    up: number,
+    horizontal: number,
+    vertical: number,
+  ) {
     const flat = Math.sqrt(1 - up * up);
     let fit = 0;
     for (let j = 0; j < n; j++) {
@@ -144,7 +170,14 @@ export function transitView() {
     return fit;
   }
 
-  function steer(walls: Walls, dt: number, bus: any, count: number, horizontal: number, vertical: number) {
+  function steer(
+    walls: Walls,
+    dt: number,
+    bus: any,
+    count: number,
+    horizontal: number,
+    vertical: number,
+  ) {
     const old = Math.atan2(offset.x, offset.z);
     const elevation = Math.atan2(offset.y, Math.hypot(offset.x, offset.z));
     const target = Math.atan2(aim.x, aim.z);
@@ -191,7 +224,10 @@ export function transitView() {
         bridgeLevel(eye.x, eye.z, 10) ??
         skyY(eye.x, eye.z, 10);
       if (roof > focus.y + 1.6 && eye.y > roof - 1.38) return;
-      if (near && distance * up < roofOver(count, eye.x - focus.x, eye.z - focus.z))
+      if (
+        near &&
+        distance * up < roofOver(count, eye.x - focus.x, eye.z - focus.z)
+      )
         return;
       if (walls.resolve(eye, 0.25, true)) return;
       best = cost;
@@ -237,7 +273,15 @@ export function transitView() {
     return (360 / Math.PI) * Math.atan(Math.tan((base * Math.PI) / 360) * zoom);
   }
 
-  function update(p: Player, camera: PerspectiveCamera, walls: Walls, dt: number, now: number, dragging: boolean, base = camera.fov) {
+  function update(
+    p: Player,
+    camera: PerspectiveCamera,
+    walls: Walls,
+    dt: number,
+    now: number,
+    dragging: boolean,
+    base = camera.fov,
+  ) {
     if (!ride) return false;
     if (ride !== (p.bus || p.ion)) {
       ride = null;
@@ -340,7 +384,8 @@ export function transitView() {
       const radius = Math.max(fit, damp(distance ?? wanted, wanted, 6, dt));
       const limit = ceiling(focus, sin, cos, radius);
       const target = Math.min(up * radius, limit);
-      const rise = follow && lift! < target ? damp(lift!, target, 5, dt) : target;
+      const rise =
+        follow && lift! < target ? damp(lift!, target, 5, dt) : target;
       const span = Math.sqrt(radius * radius - rise * rise);
       let clear = clearReach(walls, focus, sin, cos, span, rise);
       // Under a low deck, look along the vehicle instead of lifting

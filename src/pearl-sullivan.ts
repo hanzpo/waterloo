@@ -46,20 +46,37 @@ export function pearlSullivan(b: Build, data: Campus) {
   engineeringConrad(b);
   engineeringTheatres(b);
   engineeringUpper(b);
-  function panel(u: number, v: number, y: number, ang: number, w: number, h: number, draw: (g: any, w: any, h: any) => void, res = 512) {
+  function panel(
+    u: number,
+    v: number,
+    y: number,
+    ang: number,
+    w: number,
+    h: number,
+    draw: (g: any, w: any, h: any) => void,
+    res = 512,
+  ) {
     const [x, z] = station(u, v);
     const mesh = b.panel(x, y, z, w, h, rotation + ang, draw, res);
     (mesh.material as any).side = T.FrontSide;
     return mesh;
   }
-  panel(530, 965.39, engineeringDatum + 2.897, 0, 2.548, 0.334, (g: CanvasRenderingContext2D, w: number, h: number) => {
-    g.fillStyle = "#412354";
-    g.fillRect(0, 0, w, h);
-    g.font = "bold 36px Arial";
-    g.fillStyle = "#fff";
-    g.textAlign = "center";
-    g.fillText("Engineering C&D", w * 0.5, h * 0.69, w * 0.94);
-  });
+  panel(
+    530,
+    965.39,
+    engineeringDatum + 2.897,
+    0,
+    2.548,
+    0.334,
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
+      g.fillStyle = "#412354";
+      g.fillRect(0, 0, w, h);
+      g.font = "bold 36px Arial";
+      g.fillStyle = "#fff";
+      g.textAlign = "center";
+      g.fillText("Engineering C&D", w * 0.5, h * 0.69, w * 0.94);
+    },
+  );
   panel(
     797.29,
     556.61,
@@ -105,7 +122,14 @@ export function pearlSullivan(b: Build, data: Campus) {
 // paver strips in the aerial. Keep the road open between E7 and E6.
 function engineeringCourts(b: Build, data: Campus) {
   const world = b.raised(-engineeringDatum);
-  const rect = (u: number, r: number, v: number, s: number, h: number, finish: T.MeshStandardMaterial) => {
+  const rect = (
+    u: number,
+    r: number,
+    v: number,
+    s: number,
+    h: number,
+    finish: T.MeshStandardMaterial,
+  ) => {
     const p = [station(u, v), station(r, v), station(r, s), station(u, s)];
     if (s < 1400) return b.floor(p, h, finish);
     // The broad walk ends at the surveyed bank, where the concrete
@@ -125,7 +149,10 @@ function engineeringCourts(b: Build, data: Campus) {
     const dx = B[0] - A[0],
       dz = B[1] - A[1];
     const d = 0.012 / Math.hypot(dx, dz);
-    const offset = ([x, z]: number[], s: number): [number, number] => [x + s * dz * d, z - s * dx * d];
+    const offset = ([x, z]: number[], s: number): [number, number] => [
+      x + s * dz * d,
+      z - s * dx * d,
+    ];
     plazaSlab(
       world,
       [offset(A, 1), offset(B, 1), offset(B, -1), offset(A, -1)],
@@ -187,7 +214,8 @@ function engineeringCourts(b: Build, data: Campus) {
   ]) {
     const [x, z] = station(u, v);
     data.trees.push([x, z, k, s, a]);
-    if (v > 1400) groundShade(world, x, z, s * 4.56, s * 3.742, 0.079, plazaSlab);
+    if (v > 1400)
+      groundShade(world, x, z, s * 4.56, s * 3.742, 0.079, plazaSlab);
     else b.contact(x, z, s * 4.56, s * 3.742, 0.079);
   }
   for (const v of [-241, -231])

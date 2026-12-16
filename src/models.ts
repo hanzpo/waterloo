@@ -105,11 +105,21 @@ function warningStud() {
 // One 74 mm course. Keep the highlights in the normal map so the ribs
 // can resolve to a flat finish in the distance without a line shimmer.
 function physicsSiding() {
-  const profile = [0, 0, 0, 0, 0, 0.12, 0.6, 0.76, 0.18, -0.35, -0.63, -0.21, 0, 0, 0, 0];
+  const profile = [
+    0, 0, 0, 0, 0, 0.12, 0.6, 0.76, 0.18, -0.35, -0.63, -0.21, 0, 0, 0, 0,
+  ];
   const bits = new Uint8Array(4 * profile.length);
   for (const [i, slope] of profile.entries()) {
     const normal = new T.Vector3(0, slope, 1).normalize();
-    bits.set([128, Math.round(127.5 * (1 + normal.y)), Math.round(127.5 * (1 + normal.z)), 255], 4 * i);
+    bits.set(
+      [
+        128,
+        Math.round(127.5 * (1 + normal.y)),
+        Math.round(127.5 * (1 + normal.z)),
+        255,
+      ],
+      4 * i,
+    );
   }
   const normalMap = new T.DataTexture(bits, 1, profile.length);
   normalMap.wrapS = normalMap.wrapT = T.RepeatWrapping;
@@ -156,34 +166,49 @@ export async function loadModels(
           facilitiesFinish(o, name);
         if (code === "Society145" || code.startsWith("ICON-"))
           o.material = iconMaterial(name, o.material, textures);
-        if (code === "Elora" || code === "Blair" || code === "Fergus" || code === "Hespeler")
+        if (
+          code === "Elora" ||
+          code === "Blair" ||
+          code === "Fergus" ||
+          code === "Hespeler"
+        )
           phillipFinish(o, name);
         if (code.startsWith("WCRI-"))
           o.material = wcriMaterial(name, o.material, textures);
-        if (code === "HDP" || code === "Northland") northfieldFinish(o, name, textures);
+        if (code === "HDP" || code === "Northland")
+          northfieldFinish(o, name, textures);
         if (name === "WCRI legends") o.material = wcriLetters().clone();
         if (name === "Phillip joinery") o.material = phillipJoinery().clone();
         if (name === "Phillip film") o.material = phillipFilm().clone();
         if (name.startsWith("Lester ")) lesterPanel(o, name);
         const laurier = isLaurier(code);
         if (
-          ((laurier || code === "KingUniversity") && name === code + " • envelope") ||
+          ((laurier || code === "KingUniversity") &&
+            name === code + " • envelope") ||
           name === "K262 • cutouts"
         ) {
-          envelope ??= code === "KingUniversity" ? kingStreetAtlas() : texture("art/" + code);
+          envelope ??=
+            code === "KingUniversity"
+              ? kingStreetAtlas()
+              : texture("art/" + code);
           envelope.flipY = false;
           o.material.map = envelope;
           if (code === "CCH") o.material.color.setScalar(1);
-          if (code !== "LAZ" && name !== "K262 • envelope") o.material.alphaTest = 0.38;
+          if (code !== "LAZ" && name !== "K262 • envelope")
+            o.material.alphaTest = 0.38;
         }
-        if (name === "WLL • carpet sand" || (laurier && name === code + " • broadloom"))
+        if (
+          name === "WLL • carpet sand" ||
+          (laurier && name === code + " • broadloom")
+        )
           o.material = textures.broadloom;
         if (name === "FNCC • broadloom" && o.geometry.hasAttribute("color")) {
           o.material = textures.broadloom.clone();
           o.material.color.setScalar(1);
           o.material.vertexColors = true;
         }
-        if (name === "WLL • garden" || name === "WQD • lawn") o.material = textures.grass;
+        if (name === "WLL • garden" || name === "WQD • lawn")
+          o.material = textures.grass;
         if (laurier && name === code + " • drive") o.material = textures.road;
         if (name.startsWith("PHIL • light ")) {
           o.material.emissive.copy(o.material.color);
@@ -201,7 +226,10 @@ export async function loadModels(
         }
         if (leafKind(code, name) === leafKinds.canopy)
           maskLeaves(o.material, leafKinds.canopy);
-        if (code === "LAZ" && /• (lime upholstery|aubergine|blue grey)$/.test(name)) {
+        if (
+          code === "LAZ" &&
+          /• (lime upholstery|aubergine|blue grey)$/.test(name)
+        ) {
           o.material.normalMap = textures.broadloom.normalMap;
           o.material.normalScale.setScalar(0.21);
         }
@@ -231,7 +259,9 @@ export async function loadModels(
         if (name === "Glacial splitface block") {
           o.material = textures.quartz.clone();
           o.material.normalScale.setScalar(0.68);
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
               `#include <map_fragment>
@@ -263,7 +293,10 @@ export async function loadModels(
           }
         }
         if (code === "EC4") {
-          if (name === "EC4 white cast piers" || name === "EC4 fluted spandrels") {
+          if (
+            name === "EC4 white cast piers" ||
+            name === "EC4 fluted spandrels"
+          ) {
             o.material = textures.pebbled.clone();
             const white = name === "EC4 white cast piers";
             if (white) o.material.color.setRGB(3.662, 3.478, 3.241);
@@ -281,21 +314,38 @@ export async function loadModels(
           const timber = label === "ash" || label === "laminated birch";
           const brick = label === "buff brick";
           if (timber || brick || label.endsWith("precast")) {
-            const finish = (timber ? textures.wood : brick ? textures.buff : textures.pebbled).clone();
-            finish.color.copy(o.material.color).multiplyScalar(timber ? 4.32 : brick ? 3.05 : 5.28);
-            if (brick) finish.color.setRGB(1.116,1.239,1.582);
-            if (label === "amber precast") finish.color.setRGB(2.967,2.543,2.323);
-            finish.normalScale.setScalar(brick ? .271 : .107);
+            const finish = (
+              timber ? textures.wood : brick ? textures.buff : textures.pebbled
+            ).clone();
+            finish.color
+              .copy(o.material.color)
+              .multiplyScalar(timber ? 4.32 : brick ? 3.05 : 5.28);
+            if (brick) finish.color.setRGB(1.116, 1.239, 1.582);
+            if (label === "amber precast")
+              finish.color.setRGB(2.967, 2.543, 2.323);
+            finish.normalScale.setScalar(brick ? 0.271 : 0.107);
             o.material = finish;
           }
         }
-        if (code === "GH" && (name === "Graduate • cedar" || name === "Graduate • exposed timber" || name === "Graduate • amber wood" || name === "Graduate • stained oak" || name === "Graduate • bar top")) {
+        if (
+          code === "GH" &&
+          (name === "Graduate • cedar" ||
+            name === "Graduate • exposed timber" ||
+            name === "Graduate • amber wood" ||
+            name === "Graduate • stained oak" ||
+            name === "Graduate • bar top")
+        ) {
           const wood = textures.wood.clone();
           wood.color.copy(o.material.color).multiplyScalar(3.86);
           wood.normalScale.setScalar(0.129);
           o.material = wood;
         }
-        if (code === "GH" && (name === "Graduate • sawn stone" || name === "Graduate • white limewash" || name === "Graduate • red shingle")) {
+        if (
+          code === "GH" &&
+          (name === "Graduate • sawn stone" ||
+            name === "Graduate • white limewash" ||
+            name === "Graduate • red shingle")
+        ) {
           const lime = name === "Graduate • white limewash";
           const stone = (lime ? textures.pebbled : textures.stone).clone();
           stone.color.copy(o.material.color).multiplyScalar(lime ? 4.62 : 2.1);
@@ -314,7 +364,9 @@ export async function loadModels(
         ) {
           // A single running bond continues across the painted circles
           // and light strips, including the angled leg of the tunnel.
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <color_fragment>",
               `#include <color_fragment>
@@ -331,7 +383,9 @@ export async function loadModels(
           };
         }
         if (name === "E3 cream block" || name === "Sandstone block") {
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <color_fragment>",
               `#include <color_fragment>
@@ -377,7 +431,9 @@ export async function loadModels(
           (code === "PSE" || code === "E5" || code === "E6")
         ) {
           o.material.normalScale.setScalar(0.041);
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
               `
@@ -386,7 +442,9 @@ export async function loadModels(
             );
           };
         } else if (name === "Honed column" && code !== "C2") {
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
               `#include <map_fragment>
@@ -398,7 +456,9 @@ export async function loadModels(
           code === "C2" &&
           (name === "Honed column" || name === "Pebble infill")
         ) {
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
               `#include <map_fragment>
@@ -409,7 +469,9 @@ export async function loadModels(
         if (name === "Exposed hollow core") {
           // Circular voids at the ends of precast planks, visible in
           // Straube's tour. The dark bore is recessed behind a narrow lip.
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <color_fragment>",
               `#include <color_fragment>
@@ -437,7 +499,13 @@ export async function loadModels(
         if (name === "Millar ironspot brick" || name === "Millar buff brick") {
           const buff = name === "Millar buff brick";
           o.material = (buff ? textures.buff : textures.brick).clone();
-          o.material.color.setRGB(...((buff ? [1.48, 1.16, 0.991] : [1.06, 0.924, 0.821]) as [number, number, number]));
+          o.material.color.setRGB(
+            ...((buff ? [1.48, 1.16, 0.991] : [1.06, 0.924, 0.821]) as [
+              number,
+              number,
+              number,
+            ]),
+          );
           o.material.normalScale.setScalar(0.328);
         }
         if (
@@ -458,7 +526,9 @@ export async function loadModels(
           finishUWPlace(o, name, textures);
         if (name === "Village bays") villageFinish(o.material);
         if (name === "Davis corrugated trim") {
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.vertexShader =
               "varying float ribHeight;\n" +
               shader.vertexShader.replace(
@@ -500,7 +570,9 @@ export async function loadModels(
         if (name === "Golden buff face brick") {
           o.material = textures.buff.clone();
           o.material.normalScale.setScalar(0.37);
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
               `#include <map_fragment>
@@ -540,8 +612,10 @@ export async function loadModels(
         if (name === "Buff masonry") o.material = textures.buff;
         if (name === "EIT service brick") {
           o.material = textures.buff.clone();
-          o.material.normalScale.setScalar(.196);
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.normalScale.setScalar(0.196);
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
               `#include <map_fragment>
@@ -552,20 +626,22 @@ export async function loadModels(
         }
         if (name === "Mature cast wall" || name === "Sawn tread") {
           o.material = textures.stone.clone();
-          o.material.normalScale.setScalar(.273);
-          o.material.color.setRGB(1.436,1.413,1.405);
+          o.material.normalScale.setScalar(0.273);
+          o.material.color.setRGB(1.436, 1.413, 1.405);
         }
         if (name === "Oxidised channel steel" || name === "Weathering scale") {
           const paint = o.material.color;
           o.material = textures.pebbled.clone();
-          o.material.normalScale.setScalar(.174);
-          o.material.metalness=.337;
+          o.material.normalScale.setScalar(0.174);
+          o.material.metalness = 0.337;
           o.material.color.copy(paint).multiplyScalar(2.701);
         }
         if (name === "EIT ivory face brick") {
           o.material = textures.buff.clone();
           o.material.normalScale.setScalar(0.19);
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
               `#include <map_fragment>
@@ -574,12 +650,17 @@ export async function loadModels(
               diffuseColor.rgb = vec3(.338,.312,.304)+.761*mix(vec3(shade),brick,.139);`,
             );
           };
-        } else if (name === "EIT pale precast" || name === "EIT cantilever soffit") {
+        } else if (
+          name === "EIT pale precast" ||
+          name === "EIT cantilever soffit"
+        ) {
           o.material = textures.pebbled.clone();
           o.material.normalScale.setScalar(0.053);
-          o.material.aoMapIntensity = .195;
-          o.material.color.setRGB(.76, .76, .77);
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.aoMapIntensity = 0.195;
+          o.material.color.setRGB(0.76, 0.76, 0.77);
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
               `#include <map_fragment>
@@ -589,18 +670,20 @@ export async function loadModels(
         }
         if (name === "EIT exposed aggregate") {
           o.material = textures.pebbled.clone();
-          o.material.color.setRGB(1.392,1.368,1.29);
-          o.material.normalScale.setScalar(.367);
+          o.material.color.setRGB(1.392, 1.368, 1.29);
+          o.material.normalScale.setScalar(0.367);
         }
         if (name === "Stained ash battens") {
           o.material = textures.wood.clone();
-          o.material.color.setRGB(.707,.465,.348);
-          o.material.normalScale.setScalar(.145);
+          o.material.color.setRGB(0.707, 0.465, 0.348);
+          o.material.normalScale.setScalar(0.145);
         }
         if (name === "EIT vertical louvers") {
           // Vertical blinds in the south-facing offices. Keep the
           // transoms clear. Fade to their mean as the ribs get small.
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <color_fragment>",
               `#include <color_fragment>
@@ -634,7 +717,9 @@ export async function loadModels(
         if (code === "E3" && name === "Buff masonry") {
           o.material = textures.buff.clone();
           o.material.normalScale.setScalar(0.262);
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
               `#include <map_fragment>
@@ -663,7 +748,9 @@ export async function loadModels(
         }
         if (name === "Studded stair rubber") {
           // Round moulded studs disappear into a single tone beyond the landing.
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <color_fragment>",
               `#include <color_fragment>
@@ -680,7 +767,9 @@ export async function loadModels(
         if (code === "C2" && name === "Buff masonry") {
           o.material = textures.buff.clone();
           o.material.normalScale.setScalar(0.322);
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
               `#include <map_fragment>
@@ -695,12 +784,14 @@ export async function loadModels(
         if (name === "Campus Court cedar") {
           o.material = textures.shingle.clone();
           if (code === "TH") o.material.color.setRGB(0.61, 1.1, 1.63);
-          else o.material.color.setRGB(.87, .729, .613);
-          o.material.roughness = .886;
+          else o.material.color.setRGB(0.87, 0.729, 0.613);
+          o.material.roughness = 0.886;
         }
         if (name === "Staggered slate") {
           o.material = textures.quartz.clone();
-          o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+          o.material.onBeforeCompile = (
+            shader: T.WebGLProgramParametersWithUniforms,
+          ) => {
             shader.vertexShader =
               "varying vec3 tilePos;\n" +
               shader.vertexShader.replace(
@@ -889,17 +980,27 @@ export async function loadModels(
           o.material.normalMap = warningStud();
           o.material.normalScale.setScalar(0.73);
         }
-        if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") {
+        if (
+          (code === "ION" || code === "ION-Park") &&
+          name === "Heated glazing"
+        ) {
           o.material.side = T.DoubleSide;
           o.material.opacity = 0.234;
           o.material.envMapIntensity = 0.807;
         }
         if (name === "Gallery light") o.material.emissive.set(0xffedbf);
-        if (name === "Coutts • quarry tile" || name === "Coutts • basalt tile") {
+        if (
+          name === "Coutts • quarry tile" ||
+          name === "Coutts • basalt tile"
+        ) {
           const clay = name === "Coutts • quarry tile";
           o.material = textures.terrazzo.clone();
           o.material.color.setRGB(
-            ...((clay ? [2.863, 1.129, 0.688] : [0.541, 0.642, 0.733]) as [number, number, number]),
+            ...((clay ? [2.863, 1.129, 0.688] : [0.541, 0.642, 0.733]) as [
+              number,
+              number,
+              number,
+            ]),
           );
           o.material.roughness = clay ? 0.269 : 0.491;
         }
@@ -911,7 +1012,8 @@ export async function loadModels(
         if (name === "Engineering • ash" || name === "Engineering • rail") {
           o.material = textures.wood.clone();
           o.material.normalScale.setScalar(0.147);
-          if (name === "Engineering • ash") o.material.color.setRGB(1.81, 1.83, 1.76);
+          if (name === "Engineering • ash")
+            o.material.color.setRGB(1.81, 1.83, 1.76);
           else o.material.color.setRGB(1.279, 0.697, 0.387);
         }
         if (name === "Engineering • sandstock") {
@@ -948,11 +1050,16 @@ export async function loadModels(
           } else if (name === "CPH • precast") {
             o.material = textures.pebbled.clone();
             o.material.color.setRGB(1.235, 1.132, 0.97);
-          } else if (name === "CPH • lobby quarry tile" || name === "CPH • CnD tile") {
+          } else if (
+            name === "CPH • lobby quarry tile" ||
+            name === "CPH • CnD tile"
+          ) {
             o.material = textures.terrazzo.clone();
-            o.material.color.setRGB(...((name.endsWith("CnD tile")
-              ? [2.586, 1.829, 1.054]
-              : [1.24, 0.971, 0.774]) as [number, number, number]));
+            o.material.color.setRGB(
+              ...((name.endsWith("CnD tile")
+                ? [2.586, 1.829, 1.054]
+                : [1.24, 0.971, 0.774]) as [number, number, number]),
+            );
             o.material.roughness = 0.457;
           }
         }
@@ -967,10 +1074,17 @@ export async function loadModels(
         if (code === "E2") finishE2(o, name, textures);
         if (code === "TC") finishTatham(o, name, textures);
         if (code === "SCH") finishSouthHall(o, name, textures);
-        const southRoad = code === "SouthRing" || code === "LotH" ||
-          code === "PhillipJunction" || code === "LesterJunction" || code === "KingUniversity" ||
-          code === "KingStreet" || code === "Caroline" || code === "CarolineWest" ||
-          code === "WaterlooSpur" || code === "AllenApproach";
+        const southRoad =
+          code === "SouthRing" ||
+          code === "LotH" ||
+          code === "PhillipJunction" ||
+          code === "LesterJunction" ||
+          code === "KingUniversity" ||
+          code === "KingStreet" ||
+          code === "Caroline" ||
+          code === "CarolineWest" ||
+          code === "WaterlooSpur" ||
+          code === "AllenApproach";
         if (southRoad) finishSouthRing(o, name, textures);
         if (name.startsWith("King • ")) finishKing(o, code, name, textures);
         if (name.startsWith("Caroline • ")) finishCaroline(o, name, textures);
@@ -1026,10 +1140,23 @@ export async function loadModels(
           "Mall • entry lettering",
           "Mall • falling water",
         ].includes(name);
-        if (code === "ION-Willis" || code === "ION-Square" || code === "ION-Conestoga" || name.startsWith("ION • "))
+        if (
+          code === "ION-Willis" ||
+          code === "ION-Square" ||
+          code === "ION-Conestoga" ||
+          name.startsWith("ION • ")
+        )
           finishIon(o, name, textures);
-        if (southRoad && (name.startsWith("Gateway • ") || name==="Shelter vision")) o.castShadow=false;
-        if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") o.castShadow = false;
+        if (
+          southRoad &&
+          (name.startsWith("Gateway • ") || name === "Shelter vision")
+        )
+          o.castShadow = false;
+        if (
+          (code === "ION" || code === "ION-Park") &&
+          name === "Heated glazing"
+        )
+          o.castShadow = false;
         if (code === "CM") finishConestoga(o, name, textures, texture);
         o.receiveShadow = true;
         fixedBounds(o);
@@ -1040,7 +1167,8 @@ export async function loadModels(
       scene.userData.center = scene.position;
       if (code === "CM" && !hasDistant) {
         const bounds = new T.Box3().setFromObject(scene, true);
-        scene.userData.rangeDistance = (focus: T.Vector3) => bounds.distanceToPoint(focus);
+        scene.userData.rangeDistance = (focus: T.Vector3) =>
+          bounds.distanceToPoint(focus);
       }
       return scene;
     }),

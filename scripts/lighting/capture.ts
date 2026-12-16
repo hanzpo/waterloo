@@ -95,40 +95,56 @@ try {
   if (name === "physics") {
     const { physicsLights } = await import("../../src/physics-lighting.ts");
     for (const [x, y, z, w, d, flux] of physicsLights)
-      emitters.push([x, y - 0.144, z, flux, 0.24, 0.63 + Math.max(w, d) * 0.29]);
+      emitters.push([
+        x,
+        y - 0.144,
+        z,
+        flux,
+        0.24,
+        0.63 + Math.max(w, d) * 0.29,
+      ]);
   }
-  if (name==="student" || name==="pac"){
-    const { gymLights }=await import("../../src/fitness-frame.ts");
-    const { courtPoint }=await import("../../src/pac.ts");
-    const { stairCorners,cornerLighting }=await import("../../src/pac-corners-floor.ts");
-    const { changingLights }=await import("../../src/pac-changing-floor.ts");
-    for(const [u,v] of changingLights){
-      const [x,z]=courtPoint(u,v);
-      emitters.push([x,-.211,z,5.412,.219,.883]);
+  if (name === "student" || name === "pac") {
+    const { gymLights } = await import("../../src/fitness-frame.ts");
+    const { courtPoint } = await import("../../src/pac.ts");
+    const { stairCorners, cornerLighting } =
+      await import("../../src/pac-corners-floor.ts");
+    const { changingLights } = await import("../../src/pac-changing-floor.ts");
+    for (const [u, v] of changingLights) {
+      const [x, z] = courtPoint(u, v);
+      emitters.push([x, -0.211, z, 5.412, 0.219, 0.883]);
     }
-    for(const site of stairCorners){
-      const {lights,clean,strips}=cornerLighting(site);
-      function fixture(u: number,y: number,v: number,flux: number,tint: number,radius: number){
-        const [x,z]=courtPoint(u,v);
-        emitters.push([x,y,z,flux,tint,radius]);
+    for (const site of stairCorners) {
+      const { lights, clean, strips } = cornerLighting(site);
+      function fixture(
+        u: number,
+        y: number,
+        v: number,
+        flux: number,
+        tint: number,
+        radius: number,
+      ) {
+        const [x, z] = courtPoint(u, v);
+        emitters.push([x, y, z, flux, tint, radius]);
       }
-      for(const [u,v] of lights)fixture(u,3.18,v,6.256,.258,1.094);
-      for(const [u,v] of clean)fixture(u,.122,v,6.724,.17,1.02);
-      for(const [u,a,b] of strips){
-        for(const ratio of [.133,.5,.861])fixture(u,6.127,a+(b-a)*ratio,7.243,.227,1.237);
+      for (const [u, v] of lights) fixture(u, 3.18, v, 6.256, 0.258, 1.094);
+      for (const [u, v] of clean) fixture(u, 0.122, v, 6.724, 0.17, 1.02);
+      for (const [u, a, b] of strips) {
+        for (const ratio of [0.133, 0.5, 0.861])
+          fixture(u, 6.127, a + (b - a) * ratio, 7.243, 0.227, 1.237);
       }
-      const f=site.flights[0];
-      for(const s of [-1.53,0,1.53]){
-        const [u,v]=f.at(-.11,s);
-        fixture(u,.298,v,2.094,.407,.819);
+      const f = site.flights[0];
+      for (const s of [-1.53, 0, 1.53]) {
+        const [u, v] = f.at(-0.11, s);
+        fixture(u, 0.298, v, 2.094, 0.407, 0.819);
       }
     }
-    for(const [u,y,v,length] of gymLights){
+    for (const [u, y, v, length] of gymLights) {
       // Two samples on each long strip keep the light continuous along
       // the platforms and underneath the upper fitness floor.
-      for(const sign of [-1,1]){
-        const [x,z]=courtPoint(u,v+sign*length*.237);
-        emitters.push([x,y-.115,z,length*1.041,.139,1.288]);
+      for (const sign of [-1, 1]) {
+        const [x, z] = courtPoint(u, v + sign * length * 0.237);
+        emitters.push([x, y - 0.115, z, length * 1.041, 0.139, 1.288]);
       }
     }
   }

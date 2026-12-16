@@ -41,32 +41,104 @@ export function frederickStation(group: Group, edges: Edge[]) {
   if (!finish) {
     const map = texture("art/Frederick");
     map.flipY = false;
-    finish = new MeshStandardMaterial({ map, roughness: 0.71, vertexColors: true });
+    finish = new MeshStandardMaterial({
+      map,
+      roughness: 0.71,
+      vertexColors: true,
+    });
     glazing = new MeshStandardMaterial({
-      map, vertexColors: true, roughness: 0.24, side: DoubleSide,
-      transparent: true, depthWrite: false, forceSinglePass: true,
+      map,
+      vertexColors: true,
+      roughness: 0.24,
+      side: DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      forceSinglePass: true,
     });
   }
   const mesh = frontageMesh(group, edges, { images, material: finish });
   const glass = frontageMesh(group, edges, { images, material: glazing });
   const f = mesh.face(point(0, 0), point(1, 0));
-  const box = (l: number, r: number, y: number, top: number, back: number, front: number, skin: string, trim = skin) =>
-    f.box(l, r, y, top, back, front, skin, trim, true);
+  const box = (
+    l: number,
+    r: number,
+    y: number,
+    top: number,
+    back: number,
+    front: number,
+    skin: string,
+    trim = skin,
+  ) => f.box(l, r, y, top, back, front, skin, trim, true);
 
-  function post(u: number, d: number, y: number, top: number, radius: number, skin = "steel") {
+  function post(
+    u: number,
+    d: number,
+    y: number,
+    top: number,
+    radius: number,
+    skin = "steel",
+  ) {
     box(u - radius, u + radius, y - 0.01, top, d - radius, d + radius, skin);
     f.stop(u, u, d, radius, y - 0.15, top);
   }
 
   function bench(u: number, d: number, dir: number, y: number) {
     const back = d - 0.244 * dir;
-    box(u - 0.92, u + 0.92, y + 0.389, y + 0.455, d - 0.242, d + 0.242, "slats");
-    box(u - 0.91, u + 0.91, y + 0.51, y + 0.853, back - 0.027, back + 0.027, "slats");
+    box(
+      u - 0.92,
+      u + 0.92,
+      y + 0.389,
+      y + 0.455,
+      d - 0.242,
+      d + 0.242,
+      "slats",
+    );
+    box(
+      u - 0.91,
+      u + 0.91,
+      y + 0.51,
+      y + 0.853,
+      back - 0.027,
+      back + 0.027,
+      "slats",
+    );
     for (const x of [u - 0.78, u + 0.78]) {
-      box(x - 0.036, x + 0.036, y - 0.01, y + 0.416, d - 0.12, d + 0.12, "dark");
-      box(x - 0.024, x + 0.024, y + 0.414, y + 0.785, back - 0.032, back + 0.032, "steel");
-      box(x - 0.023, x + 0.023, y + 0.642, y + 0.672, d - 0.235, d + 0.235, "alu");
-      box(x - 0.021, x + 0.021, y + 0.45, y + 0.654, d - 0.018, d + 0.018, "steel");
+      box(
+        x - 0.036,
+        x + 0.036,
+        y - 0.01,
+        y + 0.416,
+        d - 0.12,
+        d + 0.12,
+        "dark",
+      );
+      box(
+        x - 0.024,
+        x + 0.024,
+        y + 0.414,
+        y + 0.785,
+        back - 0.032,
+        back + 0.032,
+        "steel",
+      );
+      box(
+        x - 0.023,
+        x + 0.023,
+        y + 0.642,
+        y + 0.672,
+        d - 0.235,
+        d + 0.235,
+        "alu",
+      );
+      box(
+        x - 0.021,
+        x + 0.021,
+        y + 0.45,
+        y + 0.654,
+        d - 0.018,
+        d + 0.018,
+        "steel",
+      );
     }
     f.stop(u - 0.73, u + 0.73, d, 0.225, y - 0.16, y + 0.86);
   }
@@ -77,13 +149,32 @@ export function frederickStation(group: Group, edges: Edge[]) {
     const curb = (u: number) => point(u, edge(u));
     for (let u = start; u < end; u += 3.5) {
       const v = Math.min(end, u + 3.5);
-      const a = point(u, back), c = point(v, back), l = curb(u), r = curb(v);
+      const a = point(u, back),
+        c = point(v, back),
+        l = curb(u),
+        r = curb(v);
       const deck = dir > 0 ? [a, l, r, c] : [l, a, c, r];
-      mesh.quad(...(deck as [Point, Point, Point, Point]), 0.102, 0.102, "pad", 0xe7eef2);
+      mesh.quad(
+        ...(deck as [Point, Point, Point, Point]),
+        0.102,
+        0.102,
+        "pad",
+        0xe7eef2,
+      );
       mesh.wall(deck[1], deck[2], -0.02, 0.102, "curb");
       mesh.wall(deck[3], deck[0], -0.02, 0.102, "curb");
       const lip = (x: number) => point(x, edge(x) - 0.152 * dir);
-      mesh.quad(...((dir > 0 ? [lip(u), l, r, lip(v)] : [l, lip(u), lip(v), r]) as [Point, Point, Point, Point]), 0.111, 0.111, "alu");
+      mesh.quad(
+        ...((dir > 0 ? [lip(u), l, r, lip(v)] : [l, lip(u), lip(v), r]) as [
+          Point,
+          Point,
+          Point,
+          Point,
+        ]),
+        0.111,
+        0.111,
+        "alu",
+      );
       if (u === start) mesh.wall(deck[0], deck[1], -0.02, 0.102, "curb");
       if (v === end) mesh.wall(deck[2], deck[3], -0.02, 0.102, "curb");
     }
@@ -91,7 +182,13 @@ export function frederickStation(group: Group, edges: Edge[]) {
     post(pole, d, 0.102, 3.02, 0.041);
     for (const sign of [-1, 1]) {
       const x = pole + sign * 0.047;
-      mesh.wall(point(x, d + 0.206 * sign), point(x, d - 0.206 * sign), 2.16, 3.06, "stop" + b.id);
+      mesh.wall(
+        point(x, d + 0.206 * sign),
+        point(x, d - 0.206 * sign),
+        2.16,
+        3.06,
+        "stop" + b.id,
+      );
     }
   }
 
@@ -105,30 +202,54 @@ export function frederickStation(group: Group, edges: Edge[]) {
     mesh.collision(point(x, -12.59), point(x, -11.09), 0.035, -0.04, 2.6);
     post(x, -11.08, 0.102, 2.566, 0.041);
   }
-  const height = (k: number) => 2.46 + Math.sin(k * Math.PI / 6) * 0.24;
+  const height = (k: number) => 2.46 + Math.sin((k * Math.PI) / 6) * 0.24;
   const segment = (x: number, k: number) => point(x, -12.93 + k * 0.36);
   for (let i = 0; i < 6; i++) {
     for (const side of [1, -1]) {
-      const a = side > 0 ? i : i + 1, b = a + side;
+      const a = side > 0 ? i : i + 1,
+        b = a + side;
       const y = [height(a), height(b)].map((h) => h + side * 0.028);
-      mesh.quad(segment(21.49, a), segment(21.49, b), segment(26.51, b), segment(26.51, a),
-        y, y.toReversed(), "arch");
+      mesh.quad(
+        segment(21.49, a),
+        segment(21.49, b),
+        segment(26.51, b),
+        segment(26.51, a),
+        y,
+        y.toReversed(),
+        "arch",
+      );
       const end = side > 0 ? 21.49 : 26.51;
-      mesh.wall(segment(end, a), segment(end, b), [height(a) - 0.028, height(b) - 0.028],
-        [height(b) + 0.028, height(a) + 0.028], "alu");
+      mesh.wall(
+        segment(end, a),
+        segment(end, b),
+        [height(a) - 0.028, height(b) - 0.028],
+        [height(b) + 0.028, height(a) + 0.028],
+        "alu",
+      );
     }
   }
   f.panel(21.49, 26.51, 2.432, 2.488, "alu", -10.77);
   f.panel(26.51, 21.49, 2.432, 2.488, "alu", -12.93);
   box(23.09, 24.91, 2.1, 2.39, -11.213, -11.118, "timetable", "dark");
-  for (const x of [23.18, 24.82]) box(x - 0.021, x + 0.021, 2.36, 2.61, -11.19, -11.15, "steel");
+  for (const x of [23.18, 24.82])
+    box(x - 0.021, x + 0.021, 2.36, 2.61, -11.19, -11.15, "steel");
   box(20.31, 20.87, 0.094, 1.103, -12.12, -11.55, "trash", "dark");
   f.stop(20.51, 20.67, -11.835, 0.278, -0.04, 1.11);
 
   const top = deckHeight(45);
   for (let u = 13; u < 93; u += 2) {
-    const v = u + 2, y = deckHeight(u), h = deckHeight(v);
-    mesh.quad(point(u, 1.48), point(u, 4.02), point(v, 4.02), point(v, 1.48), y, h, "pad");
+    const v = u + 2,
+      y = deckHeight(u),
+      h = deckHeight(v);
+    mesh.quad(
+      point(u, 1.48),
+      point(u, 4.02),
+      point(v, 4.02),
+      point(v, 1.48),
+      y,
+      h,
+      "pad",
+    );
     f.panel(u, v, -0.021, [h, y], "curb", 4.02);
     f.panel(v, u, -0.021, [y, h], "curb", 1.48);
     if (u >= 19 && v <= 87) f.deck(u, v, 1.48, 2.013, top + 0.011, "tactile");
@@ -155,9 +276,17 @@ export function frederickStation(group: Group, edges: Edge[]) {
     box(x - 0.108, x + 0.108, 3.121, 3.361, 0.985, 3.91, "steel");
     f.deck(x + 0.041, x - 0.041, 1.31, 3.15, 3.104, "lamp");
     if (i === 9) continue;
-    const l = x + 0.11, r = x + 4.39;
+    const l = x + 0.11,
+      r = x + 4.39;
     f.panel(r, l, 2.844, 3.3, i === 0 || i === 8 ? "inbound" : "fascia", 3.605);
-    f.panel(l, r, 2.844, 3.3, i === 0 || i === 8 ? "direction" : "fascia", 3.84);
+    f.panel(
+      l,
+      r,
+      2.844,
+      3.3,
+      i === 0 || i === 8 ? "direction" : "fascia",
+      3.84,
+    );
     if (i === 4) {
       box(l, r, top - 0.013, 2.89, 3.74, 3.95, "spandrel");
       box(l, r, 3.491, 4.605, 2.922, 3.04, "frederick", "alu");

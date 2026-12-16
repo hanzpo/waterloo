@@ -113,11 +113,20 @@ function stalls(g: any) {
     deck(17.364, v + 5.12, 53.076, v + 5.21, level, paint);
   }
   for (const x of [18.8, 21.52])
-    for (const t of [28.55, 46.32]) deck(x - 0.61, t - 0.61, x + 0.61, t + 0.61, level, "access");
+    for (const t of [28.55, 46.32])
+      deck(x - 0.61, t - 0.61, x + 0.61, t + 0.61, level, "access");
   for (const z of [32.2, 36.15]) deck(5.35, z, 12.4, z + 0.095, level, paint);
   for (let i = 0; i < 5; i++) {
     const x = 5.49 + i * 1.29;
-    g.quad([x, 32.32], [x + 1.6, 36.12], [x + 1.69, 36.12], [x + 0.09, 32.32], level, level, paint);
+    g.quad(
+      [x, 32.32],
+      [x + 1.6, 36.12],
+      [x + 1.69, 36.12],
+      [x + 0.09, 32.32],
+      level,
+      level,
+      paint,
+    );
   }
 }
 function beds(g: FrontageMesh) {
@@ -136,7 +145,18 @@ function beds(g: FrontageMesh) {
     [15.82, 134.23, 4.75],
   ]) {
     const side = h > 2 ? 0.94 : 0.75;
-    const ring = (r: number): [[number, number], [number, number], [number, number], [number, number], [number, number], [number, number], [number, number], [number, number]] => [
+    const ring = (
+      r: number,
+    ): [
+      [number, number],
+      [number, number],
+      [number, number],
+      [number, number],
+      [number, number],
+      [number, number],
+      [number, number],
+      [number, number],
+    ] => [
       [x - side + r, z - h + 0.61],
       [x - side + r, z + h - 0.61],
       [x - 0.35, z + h - r],
@@ -157,7 +177,12 @@ function beds(g: FrontageMesh) {
     g.cap(inner, 0.071, "mulch");
   }
 }
-export function marketLot(g: any, point: (u: number, v: number) => Point, road: GroundSheet, path: GroundSheet) {
+export function marketLot(
+  g: any,
+  point: (u: number, v: number) => Point,
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   const world = ([u, v]: number[]) => point(u, v);
   for (const lot of apron) road?.polygon(lot.map(world), 0.014);
   path?.polygon(walk.map(world), 0.028);

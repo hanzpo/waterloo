@@ -87,7 +87,11 @@ export const bank = [
   [17.1, 360.42, returnRise, 361.25, returnRise, 363.87, 357.87],
 ];
 export const foot = (z: number) => 362.16 - 0.88 * unit((z - 17.1) / 18.16);
-export function engineeringHeight(x: number, z: number, height: number | Matrix4 = 0) {
+export function engineeringHeight(
+  x: number,
+  z: number,
+  height: number | Matrix4 = 0,
+) {
   const link =
     workshopY(x, z, height) ?? skyY(x, z, height) ?? e6Y(x, z, height);
   if (link !== undefined) return link;
@@ -96,7 +100,13 @@ export function engineeringHeight(x: number, z: number, height: number | Matrix4
     const y = u >= 436 ? e7Y(u, v, x, z, height) : e5Y(u, v, x, z, height);
     if (y !== undefined) return y;
   }
-  const shop = courtSlab(x, z) ?? cornerSurface(x,z) ?? marketSurface(x, z) ?? phoSurface(x, z) ?? westSurface(x, z) ?? courtSurface(x, z);
+  const shop =
+    courtSlab(x, z) ??
+    cornerSurface(x, z) ??
+    marketSurface(x, z) ??
+    phoSurface(x, z) ??
+    westSurface(x, z) ??
+    courtSurface(x, z);
   if (shop !== undefined) return shop;
   const base = (eastGrade(x, z) ?? 0) + crossingRise(x, z);
   if (

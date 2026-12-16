@@ -1,4 +1,3 @@
-
 import type { FrontageMesh } from "./king-student-mesh.ts";
 // Use the upcoming curve, including both overhangs. A tangent projected
 // straight through a turn can strand the bus opposite an unobstructed lane.
@@ -66,7 +65,15 @@ function obstacles(bus: any, objects: any) {
   }
 }
 
-function overlap(x: number, z: number, ax: number, az: number, bx: number, bz: number, half: number) {
+function overlap(
+  x: number,
+  z: number,
+  ax: number,
+  az: number,
+  bx: number,
+  bz: number,
+  half: number,
+) {
   const c = Math.abs(ax * bx + az * bz);
   const s = Math.abs(ax * bz - az * bx);
   const side = 1.33 * (1 + c) + half * s;
@@ -92,9 +99,12 @@ export function joinQueue(bus: any, active: any[], clock: number) {
       if (x * x + z * z > 225) continue;
       if (
         overlap(
-          x, z,
-          Math.sin(bus.angle), Math.cos(bus.angle),
-          Math.sin(other.angle), Math.cos(other.angle),
+          x,
+          z,
+          Math.sin(bus.angle),
+          Math.cos(bus.angle),
+          Math.sin(other.angle),
+          Math.cos(other.angle),
           7.2,
         )
       ) {

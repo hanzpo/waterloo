@@ -116,7 +116,16 @@ export function removeLotBOverlays(geo: Campus) {
   }
 }
 
-export interface Options { road: MeshStandardMaterial; path: MeshStandardMaterial; pavement: ReturnType<typeof ringPaving>; access: (x: number, z: number, angle?: number) => void; edge: (p: number[][], d?: number) => void; paint: number; yellow: number; post: number }
+export interface Options {
+  road: MeshStandardMaterial;
+  path: MeshStandardMaterial;
+  pavement: ReturnType<typeof ringPaving>;
+  access: (x: number, z: number, angle?: number) => void;
+  edge: (p: number[][], d?: number) => void;
+  paint: number;
+  yellow: number;
+  post: number;
+}
 
 export function paintLotB(
   b: Build,
@@ -127,8 +136,15 @@ export function paintLotB(
   // paint over the same grade triangles as the tyre contacts.
   pavement.slab(lotB, road, 0.022);
   const mark = (a: number[], c: number[], width: number, colour: number) =>
-    pavement.line(a, c, width, colour===yellow ? pavement.yellow : pavement.white, .051);
-  const support = (x: number, z: number) => b.raised(eastGrade(x,z) - engineeringDatum);
+    pavement.line(
+      a,
+      c,
+      width,
+      colour === yellow ? pavement.yellow : pavement.white,
+      0.051,
+    );
+  const support = (x: number, z: number) =>
+    b.raised(eastGrade(x, z) - engineeringDatum);
   // Keep the flared corners of the zebra crossing and the east refuge.
   b.floor(
     [
@@ -147,7 +163,7 @@ export function paintLotB(
     mark([x, -33.085], [x + 0.086, -29.374], 0.339, 0xe0be77);
   edge(lotB.slice(3, 11));
   edge(lotB.slice(19, 29));
-  pavement.curb(lotB.slice(29, 36), 1, .115);
+  pavement.curb(lotB.slice(29, 36), 1, 0.115);
   // Four plug bays, a reserved pair beside the access aisle, and
   // a third reserved bay at the north end of the first parking spine.
   for (const z of [
@@ -159,7 +175,7 @@ export function paintLotB(
   }
   for (const z of [5.112, 7.905, 10.696, 13.482]) {
     const x = 512.174 + 0.031 * (z - 5);
-    const pad = support(x,z);
+    const pad = support(x, z);
     pad.box(x, 0.046, z, 1.198, 0.009, 1.219, 0x62775e, 0.023);
     pad.box(x - 0.037, 0.059, z, 0.446, 0.007, 0.432, paint, 0.023);
     pad.line([x - 0.51, z], [x - 0.254, z], 0.059, 0.079, 0.007, paint);
@@ -275,7 +291,7 @@ export function paintLotB(
     [524.909, 13.17],
     [541.738, 12.503],
   ]) {
-    const pad = support(x,z);
+    const pad = support(x, z);
     pad.pole(x, 0.461, z, 0.652, 0.883, 0xa49782);
     pad.pole(x, 4.343, z, 0.132, 7.149, post);
     for (const s of [-1, 1]) {

@@ -13,19 +13,32 @@ import * as retail from "./king-north-retail.ts";
 const draw = { ...blue, ...dealers, ...retail };
 let material: T.MeshStandardMaterial, fine: T.MeshStandardMaterial;
 
-export function kingNorthShops(key: string, data: CityTile, group: T.Object3D, edges: Edge[], details: Detail[], road: GroundSheet) {
-  const sites = northSites[key], lot = kingNorthLot(key);
+export function kingNorthShops(
+  key: string,
+  data: CityTile,
+  group: T.Object3D,
+  edges: Edge[],
+  details: Detail[],
+  road: GroundSheet,
+) {
+  const sites = northSites[key],
+    lot = kingNorthLot(key);
   if (!sites && !lot) return data;
   if (!material) {
     const map = texture("art/KingNorth");
     map.flipY = false;
-    material = new T.MeshStandardMaterial({ map, roughness: 0.72, vertexColors: true });
+    material = new T.MeshStandardMaterial({
+      map,
+      roughness: 0.72,
+      vertexColors: true,
+    });
     fine = material.clone();
     fine.polygonOffset = true;
     fine.polygonOffsetUnits = -10;
   }
   const atlas = { images, material };
-  const mesh = frontageMesh(group, edges, atlas), trim = frontageMesh(group, edges, { images, material: fine });
+  const mesh = frontageMesh(group, edges, atlas),
+    trim = frontageMesh(group, edges, { images, material: fine });
   if (lot) forecourts(lot, mesh, trim, road);
   const buildings: (number | null)[][] = [];
   for (const [name, x, z, ring] of sites ?? []) {
@@ -38,7 +51,8 @@ export function kingNorthShops(key: string, data: CityTile, group: T.Object3D, e
     accent.geometry.computeBoundingSphere();
     const { center, radius } = accent.geometry.boundingSphere!;
     details.push((p, phone) => {
-      accent.visible = center.distanceToSquared(p) < (radius + (phone ? 58 : 115)) ** 2;
+      accent.visible =
+        center.distanceToSquared(p) < (radius + (phone ? 58 : 115)) ** 2;
     });
   }
   return trimTile(key, data, { buildings: buildings as any });

@@ -1,9 +1,13 @@
 import { axes } from "./plan.ts";
 
 export const fncc = axes(1220, 304, 0);
-const terrace = 0.094, hall = 4.177;
+const terrace = 0.094,
+  hall = 4.177;
 
-export const fnccDoors = [[22.947, -11.965], [30.926, 0.052]].map(([u, v]) => ({
+export const fnccDoors = [
+  [22.947, -11.965],
+  [30.926, 0.052],
+].map(([u, v]) => ({
   ...fncc.door("FNCC", u, v, Math.PI / 2, 4.56, terrace),
   banks: 2,
   hardware: 0xb9bab6,
@@ -31,8 +35,7 @@ export function fnccLevel(x: number, z: number, height = 0) {
     return v > -14.195 ? terrace + rise : hall - rise;
   }
   const upper = height > 2.98;
-  if (u > 29.127 && u <= 30.927 && v >= -4.138 && v <= 4.194)
-    return terrace;
+  if (u > 29.127 && u <= 30.927 && v >= -4.138 && v <= 4.194) return terrace;
   if (
     (u >= -15.977 && u <= 22.948 && v >= -17.886 && v <= 18.167) ||
     (u >= -30.04 && u < -15.977 && v >= -17.256 && v <= 11.187) ||
@@ -58,7 +61,11 @@ export function fnccName(x: number, z: number, height = 0) {
     if (v > -3.318 && v < 6 && u >= -15.977 && u <= -10.137)
       return "International News";
     if (u < -15.977) return "Laurier · Concourse";
-  } else if (v > -4.14 && (u <= 29.127 || (u < 30.926 && v <= 4.194)) && u > -15.977) {
+  } else if (
+    v > -4.14 &&
+    (u <= 29.127 || (u < 30.926 && v <= 4.194)) &&
+    u > -15.977
+  ) {
     return "Terrace Food Court";
   }
   return "Fred Nichols Campus Centre";

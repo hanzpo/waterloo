@@ -6,18 +6,33 @@ const stone = 0xd7cec0;
 const iron = 0x343338;
 
 function twinScreen(g: FrontageMesh, f: Frontage, w: number) {
-  const depths = [0.12, 0.82, 1.17, 1.4, 1.58, 1.72, 1.83, 1.82, 1.59, 1.39, 1.03, 0.68, 0.12];
+  const depths = [
+    0.12, 0.82, 1.17, 1.4, 1.58, 1.72, 1.83, 1.82, 1.59, 1.39, 1.03, 0.68, 0.12,
+  ];
   const p = f.point;
   const top = 6.07;
   for (let i = 0; i < 12; i++) {
-    const l = (i * w) / 12, r = ((i + 1) * w) / 12;
-    const a = p(l, depths[i]), b = p(r, depths[i + 1]);
-    const c = p(r, depths[i + 1] - 0.08), d = p(l, depths[i] - 0.08);
+    const l = (i * w) / 12,
+      r = ((i + 1) * w) / 12;
+    const a = p(l, depths[i]),
+      b = p(r, depths[i + 1]);
+    const c = p(r, depths[i + 1] - 0.08),
+      d = p(l, depths[i] - 0.08);
     g.wall(a, b, cornice, top, "sail" + i);
     g.wall(c, d, cornice, top, "metal", 0xc0c8d0);
     g.quad(d, a, b, c, top, top, "metal");
-    const start = i === 0 ? 0.2 : l, end = i === 11 ? w - 0.2 : r;
-    g.quad(p(start, -0.2), d, c, p(end, -0.2), cornice, cornice, "metal", 0x86878b);
+    const start = i === 0 ? 0.2 : l,
+      end = i === 11 ? w - 0.2 : r;
+    g.quad(
+      p(start, -0.2),
+      d,
+      c,
+      p(end, -0.2),
+      cornice,
+      cornice,
+      "metal",
+      0x86878b,
+    );
     g.quad(a, p(l), p(r), b, cornice - 0.08, cornice - 0.08, "slate");
     g.wall(a, b, cornice - 0.08, cornice, iron);
     if (!i) {
@@ -31,17 +46,44 @@ function twinScreen(g: FrontageMesh, f: Frontage, w: number) {
   }
   for (let i = 0; i <= 12; i += 3) {
     const x = Math.min(w - 0.12, Math.max(0.12, (i * w) / 12));
-    const l = x - 0.05, r = x + 0.05, d = depths[i] - 0.07;
+    const l = x - 0.05,
+      r = x + 0.05,
+      d = depths[i] - 0.07;
     g.quad(p(l, -1.8), p(r, -1.8), p(r, d), p(l, d), 3.73, 5.68, iron);
-    g.quad(p(r, -1.93), p(l, -1.93), p(l, d - 0.13), p(r, d - 0.13), 3.73, 5.68, iron);
+    g.quad(
+      p(r, -1.93),
+      p(l, -1.93),
+      p(l, d - 0.13),
+      p(r, d - 0.13),
+      3.73,
+      5.68,
+      iron,
+    );
     for (const u of [l, r]) {
       const [a, b] = u === l ? [-0.13, 0] : [0, -0.13];
-      g.quad(p(u, -1.8 + a), p(u, -1.8 + b), p(u, d + b), p(u, d + a), 3.73, 5.68, iron);
+      g.quad(
+        p(u, -1.8 + a),
+        p(u, -1.8 + b),
+        p(u, d + b),
+        p(u, d + a),
+        3.73,
+        5.68,
+        iron,
+      );
     }
   }
 }
 
-function display(g: FrontageMesh, f: Frontage, l: number, r: number, glass: string, sign: string, base: number, top: number) {
+function display(
+  g: FrontageMesh,
+  f: Frontage,
+  l: number,
+  r: number,
+  glass: string,
+  sign: string,
+  base: number,
+  top: number,
+) {
   f.panel(l, r, -0.08, base, "limestone");
   f.panel(l, r, base, top, glass, -0.14);
   f.deck(l, r, -0.14, 0, base, "metal");
@@ -56,9 +98,20 @@ function display(g: FrontageMesh, f: Frontage, l: number, r: number, glass: stri
 }
 
 function cafeAwning(g: FrontageMesh, f: Frontage) {
-  const p = f.point, l = 12.34, r = 18.95;
+  const p = f.point,
+    l = 12.34,
+    r = 18.95;
   g.quad(p(l, 1.35), p(r, 1.35), p(r, 0), p(l, 0), 2.73, 3.08, "awning");
-  g.quad(p(r, 1.22), p(l, 1.22), p(l, -0.13), p(r, -0.13), 2.73, 3.08, "awning", 0xbdb7af);
+  g.quad(
+    p(r, 1.22),
+    p(l, 1.22),
+    p(l, -0.13),
+    p(r, -0.13),
+    2.73,
+    3.08,
+    "awning",
+    0xbdb7af,
+  );
   g.quad(p(l, 1.22), p(l, 1.35), p(l, 0), p(l, -0.13), 2.73, 3.08, stone);
   g.quad(p(r, 1.35), p(r, 1.22), p(r, -0.13), p(r, 0), 2.73, 3.08, stone);
   f.deck(l, r, 1.327, 1.22, 2.73, "awning");
@@ -71,7 +124,8 @@ function foyer(g: FrontageMesh, trim: FrontageMesh, f: Frontage, t: Frontage) {
   const { left: l, right: r, depth, floor } = lobby;
   const height = 2.9;
   const p = f.point;
-  const left = g.face(p(l), p(l, -depth)), right = g.face(p(r, -depth), p(r));
+  const left = g.face(p(l), p(l, -depth)),
+    right = g.face(p(r, -depth), p(r));
   for (const side of [left, right]) {
     side.stop(0, depth);
     side.panel(0, depth, -0.05, 0.17, "slate");
@@ -80,7 +134,10 @@ function foyer(g: FrontageMesh, trim: FrontageMesh, f: Frontage, t: Frontage) {
   f.stop(0, l + 0.57);
   f.stop(r - 0.57, f.length);
   f.stop(l, r, -depth);
-  for (const [a, b] of [[l, l + 0.57], [r - 0.57, r]]) {
+  for (const [a, b] of [
+    [l, l + 0.57],
+    [r - 0.57, r],
+  ]) {
     f.panel(a, b, -0.05, 2.36, "cafeWindow");
     f.panel(b, a, -0.05, 2.36, "cafeWindow", -0.064);
     if (a !== l) g.wall(p(a, -0.064), p(a), -0.05, 2.36, iron);
@@ -90,7 +147,7 @@ function foyer(g: FrontageMesh, trim: FrontageMesh, f: Frontage, t: Frontage) {
   f.panel(r, l, 2.36, height, iron, -0.064);
   f.deck(l + 0.57, r - 0.57, 0, -0.064, 2.36, "metal");
   for (let i = 0; i < 6; i++)
-    f.deck(l, r, -depth * (i + 1) / 6, -depth * i / 6, floor, "lobbyTile");
+    f.deck(l, r, (-depth * (i + 1)) / 6, (-depth * i) / 6, floor, "lobbyTile");
   f.deck(l, r, -0.064, -depth, height, "render", 0xe4dacb);
   f.panel(l, r, -0.06, height, "walnut", -depth);
   f.panel(r - 1.08, r - 0.04, 0.02, 2.27, "exitDoor", 0.04 - depth);
@@ -114,11 +171,23 @@ function foyer(g: FrontageMesh, trim: FrontageMesh, f: Frontage, t: Frontage) {
 }
 
 function shell(g: FrontageMesh, trim: FrontageMesh, f: Frontage, w: number) {
-  const p = f.point, depth = 37.6;
-  const a = p(0, -depth), b = p(w, -depth);
-  const north = g.face(a, p(0)), south = g.face(p(w), b), rear = g.face(b, a);
+  const p = f.point,
+    depth = 37.6;
+  const a = p(0, -depth),
+    b = p(w, -depth);
+  const north = g.face(a, p(0)),
+    south = g.face(p(w), b),
+    rear = g.face(b, a);
   for (const side of [north, south, rear]) {
-    side.bays(0, side.length, -0.12, cornice - 0.09, Math.round(side.length / 3.6), 2, "block");
+    side.bays(
+      0,
+      side.length,
+      -0.12,
+      cornice - 0.09,
+      Math.round(side.length / 3.6),
+      2,
+      "block",
+    );
     side.panel(0, side.length, cornice - 0.09, cornice, "metal", 0x868284);
     side.stop(0, side.length);
   }
@@ -127,7 +196,10 @@ function shell(g: FrontageMesh, trim: FrontageMesh, f: Frontage, w: number) {
   south.panel(2.73, 3.89, 0.01, 2.28, "exitDoor", 0.045);
   rear.panel(2.91, 4.96, 0.01, 2.4, "ticketDoor", 0.05);
   rear.panel(9.82, 11.87, 0.01, 2.4, "ticketDoor", 0.05);
-  for (const [back, front, y] of [[-20, -0.2, 3.74], [0.2 - depth, -20, 4.1]]) {
+  for (const [back, front, y] of [
+    [-20, -0.2, 3.74],
+    [0.2 - depth, -20, 4.1],
+  ]) {
     f.deck(0.2, w - 0.2, back, front, y, "roof");
     g.wall(p(0.2, front), p(0.2, back), y, cornice, "block");
     g.wall(p(w - 0.2, back), p(w - 0.2, front), y, cornice, "block");
@@ -135,7 +207,8 @@ function shell(g: FrontageMesh, trim: FrontageMesh, f: Frontage, w: number) {
   f.panel(0.2, w - 0.2, 3.74, 4.1, "block", -20);
   f.panel(0.2, w - 0.2, 4.1, cornice, iron, 0.2 - depth);
   f.panel(w - 0.2, 0.2, 3.74, cornice, iron, -0.2);
-  const c = p(0.2, 0.2 - depth), d = p(w - 0.2, 0.2 - depth);
+  const c = p(0.2, 0.2 - depth),
+    d = p(w - 0.2, 0.2 - depth);
   g.quad(a, c, d, b, cornice, cornice, iron);
   g.quad(a, p(0, 0.04), p(0.2, -0.2), c, cornice, cornice, iron);
   g.quad(d, p(w - 0.2, -0.2), p(w, 0.04), b, cornice, cornice, iron);
@@ -147,7 +220,13 @@ function shell(g: FrontageMesh, trim: FrontageMesh, f: Frontage, w: number) {
     [10.42, 12.1, -29.12, -26.17, 4.1, 6.81],
   ]) {
     f.box(l, r, roof - 0.035, top, back, front, "vents", "metal", true);
-    trim.wall(p(l - 0.025, back + 0.19), p(l - 0.025, front - 0.19), top - 0.65, top - 0.13, "vents");
+    trim.wall(
+      p(l - 0.025, back + 0.19),
+      p(l - 0.025, front - 0.19),
+      top - 0.65,
+      top - 0.13,
+      "vents",
+    );
   }
   const detail = trim.face(p(0), p(w));
   for (const [d, l, r] of [
@@ -166,8 +245,10 @@ function shell(g: FrontageMesh, trim: FrontageMesh, f: Frontage, w: number) {
 }
 
 export function princessTwin(g: FrontageMesh, trim: FrontageMesh) {
-  const a = twin.point(0, 0), b = twin.point(lobby.width, 0);
-  const f = g.face(a, b), t = trim.face(a, b);
+  const a = twin.point(0, 0),
+    b = twin.point(lobby.width, 0);
+  const f = g.face(a, b),
+    t = trim.face(a, b);
   const w = f.length;
   shell(g, trim, f, w);
   twinScreen(g, f, w);
@@ -182,7 +263,13 @@ export function princessTwin(g: FrontageMesh, trim: FrontageMesh) {
   f.panel(8.32, 12.32, 2.9, cornice, "slate");
   f.box(8.36, 12.28, 2.92, 4.08, 0, 0.42, "marquee", iron);
   const walk = (x: number) => f.point(x, 0.6344 - (0.16816 * x) / w);
-  for (const [l, r] of [[0, 4.16], [4.16, 8.32], [8.32, 11.46], [11.46, 15.5], [15.5, w]])
+  for (const [l, r] of [
+    [0, 4.16],
+    [4.16, 8.32],
+    [8.32, 11.46],
+    [11.46, 15.5],
+    [15.5, w],
+  ])
     g.quad(walk(l), walk(r), f.point(r), f.point(l), 0.019, 0.028, "sidewalk");
   foyer(g, trim, f, t);
   cafeAwning(g, f);

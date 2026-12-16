@@ -9,7 +9,8 @@ import { stjGrade } from "./stj-grade.ts";
 const survey = joinWestmount(campus);
 export const { collegeX, collegeCut, collegeBands } = survey;
 export const collegeRows = survey.collegeRows.map(([z, ...row]) => [
-  z, ...row.map((y, i) => stjGrade(collegeX[i], z, y)),
+  z,
+  ...row.map((y, i) => stjGrade(collegeX[i], z, y)),
 ]);
 renisonGrade(collegeX, collegeRows);
 
@@ -42,7 +43,12 @@ export function collegeGrade(x: number, z: number) {
   if (collegeSite(x, z)) return gridHeight(x, z, collegeX, collegeRows);
 }
 
-function gridHeight(x: number, z: number, stations: number[], rows: number[][]) {
+function gridHeight(
+  x: number,
+  z: number,
+  stations: number[],
+  rows: number[][],
+) {
   let i = 0,
     j = 0;
   while (stations[i + 1] < x) i++;
@@ -65,7 +71,13 @@ export function collegeGround(b: any, grass: MeshStandardMaterial) {
   drawGrid(b, grass, lionsX, lionsRows);
 }
 
-function drawGrid(b: any, grass: MeshStandardMaterial, stations: number[], rows: number[][], inside?: (x: any, z: any) => boolean) {
+function drawGrid(
+  b: any,
+  grass: MeshStandardMaterial,
+  stations: number[],
+  rows: number[][],
+  inside?: (x: any, z: any) => boolean,
+) {
   for (let j = 0; j + 1 < rows.length; j++) {
     const a = rows[j],
       c = rows[j + 1];

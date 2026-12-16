@@ -8,18 +8,39 @@ const zinc = 0xadb5ba,
   rope = 0x9a937d,
   cyan = 0x267c9e;
 const turn = 2 * Math.PI;
-const arc = (n: number, point: (a: number) => any) => Array.from({ length: n + 1 }, (_, i) => point(i / n));
-function cable(tube: (a: number[][], width: number, color: number, d: number) => void, a: number[], b: number[], sag: number, color = rope, width = 0.019) {
+const arc = (n: number, point: (a: number) => any) =>
+  Array.from({ length: n + 1 }, (_, i) => point(i / n));
+function cable(
+  tube: (a: number[][], width: number, color: number, d: number) => void,
+  a: number[],
+  b: number[],
+  sag: number,
+  color = rope,
+  width = 0.019,
+) {
   const mid = a.map((v, i) => (v + b[i]) / 2);
   mid[2] -= sag;
   tube([a, mid, b], width, color, 4);
 }
 
-function dome({ tube, orb, stop, m }: { tube: (a: any, b: any, zinc: number, d: number) => void; orb: (...args: any) => any; stop: (...args: any) => any; m: FrontageMesh }) {
+function dome({
+  tube,
+  orb,
+  stop,
+  m,
+}: {
+  tube: (a: any, b: any, zinc: number, d: number) => void;
+  orb: (...args: any) => any;
+  stop: (...args: any) => any;
+  m: FrontageMesh;
+}) {
   const center = lawns[0];
   const rib = (i: number, t: number): [number, number, number] => {
     const a = 0.796 + (i * turn) / 6;
-    return [...radial(a, 3.86 * Math.cos((t * Math.PI) / 2), center), 0.016 + 3.663 * Math.sin((t * Math.PI) / 2)];
+    return [
+      ...radial(a, 3.86 * Math.cos((t * Math.PI) / 2), center),
+      0.016 + 3.663 * Math.sin((t * Math.PI) / 2),
+    ];
   };
   orb(...center.slice(0, 2), 3.683, 0.187, 0.094, zinc, 10);
   for (let i = 0; i < 6; i++) {
@@ -143,7 +164,13 @@ function climber({ tube, pole, stop, m, orb }: any) {
     if (i) {
       cable(tube, [...p, 2.38], [...q, 2.38], 0.08, charcoal, 0.032);
       cable(tube, [...p, 1.79], [...q, 1.79], 0.12, charcoal);
-      m.wall(at(...(p as [number])), at(...(q as [number])), 1.231, 1.29, charcoal);
+      m.wall(
+        at(...(p as [number])),
+        at(...(q as [number])),
+        1.231,
+        1.29,
+        charcoal,
+      );
       stop(p, q, 0.05, 2.39);
     }
   }
@@ -163,7 +190,13 @@ function climber({ tube, pole, stop, m, orb }: any) {
       const y = 0.25 + j * 0.286;
       const p = ring(0.15),
         q = ring(0.843);
-      cable(tube, [p[0], p[1], y], [q[0], q[1], y], 0.106, j === 0 ? cyan : charcoal);
+      cable(
+        tube,
+        [p[0], p[1], y],
+        [q[0], q[1], y],
+        0.106,
+        j === 0 ? cyan : charcoal,
+      );
     }
     stop(ring(0.124), ring(0.876), 0.046, 2.29);
   }
@@ -173,13 +206,18 @@ function climber({ tube, pole, stop, m, orb }: any) {
   ]) {
     const ends = [-1, 1].map((s) => [u + 0.275 * s, v - 0.61 * s]);
     for (const p of ends) pole(...p, 0.026, 0.847, 0.089, charcoal);
-    const pt = (s: number, d: number): [number, number] => [u + 0.275 * s + 0.91 * d, v - 0.61 * s + 0.41 * d];
+    const pt = (s: number, d: number): [number, number] => [
+      u + 0.275 * s + 0.91 * d,
+      v - 0.61 * s + 0.41 * d,
+    ];
     for (let j = 0; j < 6; j++) {
       const a = j / 3 - 1,
         b = (j + 1) / 3 - 1;
       const shade = 0x475655;
       m.quad(
-        ...([pt(a, -0.124), pt(a, 0.124), pt(b, 0.124), pt(b, -0.124)].map((p) => at(...p)) as [Point, Point, Point, Point]),
+        ...([pt(a, -0.124), pt(a, 0.124), pt(b, 0.124), pt(b, -0.124)].map(
+          (p) => at(...p),
+        ) as [Point, Point, Point, Point]),
         0.314 + 0.396 * a * a,
         0.314 + 0.396 * b * b,
         shade,
@@ -208,14 +246,20 @@ function climber({ tube, pole, stop, m, orb }: any) {
 function tables({ m, stop, pole, box }: any) {
   for (const [i, [u, v, a]] of parasols.entries()) {
     const origin = [u, v];
-    const circle = (j: number, r: number) => radial(a + (j * Math.PI) / 4, r, origin);
+    const circle = (j: number, r: number) =>
+      radial(a + (j * Math.PI) / 4, r, origin);
     pole(u, v, 0.012, 2.914, 0.065, charcoal);
     pole(u, v, 0.026, 0.766, 0.291, charcoal);
     pole(u, v, 0.737, 0.807, 1.193, 0xb7ac95);
     stop(origin, origin, 0.581, 0.809);
     for (let j = 0; j < 8; j++) {
       m.quad(
-        ...([circle(j, 1.628), circle(j + 1, 1.628), circle(j + 1, 0.028), circle(j, 0.028)].map((p) => at(...p)) as [Point, Point, Point, Point]),
+        ...([
+          circle(j, 1.628),
+          circle(j + 1, 1.628),
+          circle(j + 1, 0.028),
+          circle(j, 0.028),
+        ].map((p) => at(...p)) as [Point, Point, Point, Point]),
         2.29,
         2.85,
         (i + j) % 3 ? 0xd5da52 : 0xc7d047,
@@ -228,12 +272,22 @@ function tables({ m, stop, pole, box }: any) {
         const t = radial(orientation + Math.PI / 2, 0.257 * side, p);
         box(...t, 0.024, 0.071, 0.446, 0.073, charcoal, orientation);
       }
-      stop(radial(orientation + Math.PI / 2, -0.26, p), radial(orientation + Math.PI / 2, 0.26, p), 0.196, 0.489);
+      stop(
+        radial(orientation + Math.PI / 2, -0.26, p),
+        radial(orientation + Math.PI / 2, 0.26, p),
+        0.196,
+        0.489,
+      );
     }
   }
 }
 
-export function playGardens(kit: { tube: (a: any, b: any, zinc: number, d: number) => void; orb: (...args: any) => any; stop: (...args: any) => any; m: FrontageMesh }) {
+export function playGardens(kit: {
+  tube: (a: any, b: any, zinc: number, d: number) => void;
+  orb: (...args: any) => any;
+  stop: (...args: any) => any;
+  m: FrontageMesh;
+}) {
   dome(kit);
   climber(kit);
   tables(kit);

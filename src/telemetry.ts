@@ -41,13 +41,42 @@ interface EventState {
   heap: number;
   uptime: number;
   focused: boolean;
-  frames?: { start: number; end: number; ms: number; render: number; style: number; blocking: number; scripts: ReturnType<typeof script>[] }[];
+  frames?: {
+    start: number;
+    end: number;
+    ms: number;
+    render: number;
+    style: number;
+    blocking: number;
+    scripts: ReturnType<typeof script>[];
+  }[];
 }
 
-export function hitches(renderer: WebGLRenderer, context: () => { build: string | undefined; graphics: string; scale: number; zone: any; at: number[]; mode: string; players: number; shown: number }, { limit = 400, cap = 40 }: { limit?: number; cap?: number } = {}) {
+export function hitches(
+  renderer: WebGLRenderer,
+  context: () => {
+    build: string | undefined;
+    graphics: string;
+    scale: number;
+    zone: any;
+    at: number[];
+    mode: string;
+    players: number;
+    shown: number;
+  },
+  { limit = 400, cap = 40 }: { limit?: number; cap?: number } = {},
+) {
   const gl = renderer.getContext();
   const gpu = gpuName(gl);
-  const frames: { start: number; end: number; ms: number; render: number; style: number; blocking: number; scripts: ReturnType<typeof script>[] }[] = [];
+  const frames: {
+    start: number;
+    end: number;
+    ms: number;
+    render: number;
+    style: number;
+    blocking: number;
+    scripts: ReturnType<typeof script>[];
+  }[] = [];
   const marks: any[] = [];
   let start = 0,
     last = 0,
@@ -85,7 +114,9 @@ export function hitches(renderer: WebGLRenderer, context: () => { build: string 
           end: e.startTime + e.duration,
           ms: round(e.duration),
           render: round(
-            (e as any).renderStart ? e.startTime + e.duration - (e as any).renderStart : 0,
+            (e as any).renderStart
+              ? e.startTime + e.duration - (e as any).renderStart
+              : 0,
           ),
           style: round(
             (e as any).styleAndLayoutStart
@@ -101,7 +132,7 @@ export function hitches(renderer: WebGLRenderer, context: () => { build: string 
         if (frames.length > 8) frames.shift();
       }
     }).observe({ type: "long-animation-frame" });
-  for (let i = localStorage.length; i--; ) {
+  for (let i = localStorage.length; i--;) {
     const key = localStorage.key(i);
     if (!key?.startsWith(alive)) continue;
     let note: any;
@@ -111,7 +142,11 @@ export function hitches(renderer: WebGLRenderer, context: () => { build: string 
     if (note && Date.now() - note.time < 15000 && !note.hidden) continue;
     localStorage.removeItem(key);
     if (note && !note.hidden && Date.now() - note.time < 864e5)
-      post({ type: "crash", ago: round((Date.now() - note.time) / 1000), ...note });
+      post({
+        type: "crash",
+        ago: round((Date.now() - note.time) / 1000),
+        ...note,
+      });
   }
   function beat() {
     if (!loaded) return;
@@ -156,8 +191,16 @@ export function hitches(renderer: WebGLRenderer, context: () => { build: string 
   addEventListener("blur", leave);
   addEventListener("pagehide", leave);
   document.addEventListener("visibilitychange", leave);
-  const seen = new Map<string, { count: number; first: any; last: any; reported: number }>();
-  function failure(type: string, message: string, error: any, where: { file: string; line: number; column: number } = ({} as any)) {
+  const seen = new Map<
+    string,
+    { count: number; first: any; last: any; reported: number }
+  >();
+  function failure(
+    type: string,
+    message: string,
+    error: any,
+    where: { file: string; line: number; column: number } = {} as any,
+  ) {
     const key = type + message + where.line + ":" + where.column;
     const now = performance.now();
     const known = seen.get(key);

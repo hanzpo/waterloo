@@ -7,11 +7,13 @@ import { cycle } from "./icon-recreation.ts";
 const thickness = 0.17;
 
 function stairs(b: any) {
-  const run = (s.start - s.top) / s.steps, rise = s.rise / s.steps;
+  const run = (s.start - s.top) / s.steps,
+    rise = s.rise / s.steps;
   const { oak } = finish();
   const mid = (s.front + s.edge) * 0.5;
   for (let j = 0; j < s.steps; j++) {
-    const x = s.start - j * run, y = rise * (j + 1);
+    const x = s.start - j * run,
+      y = rise * (j + 1);
     b.tile(x - run, s.edge, x, s.front, t.wood, y);
     b.wall([x, s.front], [x, s.edge], y - rise, rise, oak);
     b.wall([x, s.edge], [x - run, s.edge], 0, y, oak);
@@ -28,9 +30,19 @@ function stairs(b: any) {
       b.box(x, y + 0.596, z, 0.041, 1.166, 0.042, nickel, 0, 0, 0, t.zinc);
       if (i === s.steps) continue;
       b.face(
-        [[x, y + 0.191, z], [x - 4 * run, y + 4 * rise + 0.191, z],
-          [x - 4 * run, y + 4 * rise + 1.113, z], [x, y + 1.113, z]],
-        t.insideGlass, [[0, 0], [1, 0], [1, 1], [0, 1]],
+        [
+          [x, y + 0.191, z],
+          [x - 4 * run, y + 4 * rise + 0.191, z],
+          [x - 4 * run, y + 4 * rise + 1.113, z],
+          [x, y + 1.113, z],
+        ],
+        t.insideGlass,
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+        ],
       );
     }
   }
@@ -42,15 +54,27 @@ function stairs(b: any) {
   b.wall([s.landing, s.front], [s.top, s.front], 0, s.rise - thickness, oak);
   const f = b.frame((s.landing + s.top) / 2, s.edge);
   const g = b.frame(s.landing, mid, quarter);
-  for (const [p, w] of [[f, s.top - s.landing], [g, s.front - s.edge]]) {
+  for (const [p, w] of [
+    [f, s.top - s.landing],
+    [g, s.front - s.edge],
+  ]) {
     p.box(0, s.rise + 1.149, 0, w, 0.051, 0.041, nickel, t.zinc);
     p.glass(0, s.rise + 0.554, 0, w - 0.02, 1.092);
   }
-  f.box((s.landing - s.top) / 2, s.rise + 0.561, 0, 0.044, 1.122, 0.044, graphite);
+  f.box(
+    (s.landing - s.top) / 2,
+    s.rise + 0.561,
+    0,
+    0.044,
+    1.122,
+    0.044,
+    graphite,
+  );
 }
 
 function screen(b: any, a: number, c: number) {
-  const w = c - a, n = Math.ceil(w / 1.325);
+  const w = c - a,
+    n = Math.ceil(w / 1.325);
   const f = b.frame((a + c) / 2, s.front);
   f.glass(0, 1.501, 0, w, 2.812);
   f.box(0, 0.079, 0, w, 0.138, 0.12, graphite);
@@ -69,26 +93,68 @@ function chandelier(f: Build) {
   f.pole(0, 2.768, 0, 0.641, 0.034, 0xffe5c3, t.lit);
   for (let i = 0; i < 16; i++) {
     const a = (2 * PI * i) / 16;
-    f.box(Math.cos(a) * 0.388, 2.747, Math.sin(a) * 0.388,
-      0.075, 0.172, 0.072, i % 2 ? 0xb79058 : 0x85613b, t.zinc);
+    f.box(
+      Math.cos(a) * 0.388,
+      2.747,
+      Math.sin(a) * 0.388,
+      0.075,
+      0.172,
+      0.072,
+      i % 2 ? 0xb79058 : 0x85613b,
+      t.zinc,
+    );
   }
 }
 
 export function studioGallery(b: any) {
   stairs(b);
-  const outline = [[s.left, s.front], [s.landing, s.front],
-    [s.landing, s.edge], [s.top, s.edge], [s.top, s.front],
-    [s.right, s.front], [s.right, s.back], [s.left, s.back]];
+  const outline = [
+    [s.left, s.front],
+    [s.landing, s.front],
+    [s.landing, s.edge],
+    [s.top, s.edge],
+    [s.top, s.front],
+    [s.right, s.front],
+    [s.right, s.back],
+    [s.left, s.back],
+  ];
   b.floor(outline, s.rise, t.wood);
-  b.floor([[s.left, s.front], [s.right, s.front], [s.right, s.back], [s.left, s.back]],
-    s.rise - thickness, t.painted, [], true);
-  for (const [a, c] of [[s.left, s.landing], [s.top, s.right]])
-    b.wall([c, s.front], [a, s.front], s.rise - thickness, thickness, t.painted);
+  b.floor(
+    [
+      [s.left, s.front],
+      [s.right, s.front],
+      [s.right, s.back],
+      [s.left, s.back],
+    ],
+    s.rise - thickness,
+    t.painted,
+    [],
+    true,
+  );
+  for (const [a, c] of [
+    [s.left, s.landing],
+    [s.top, s.right],
+  ])
+    b.wall(
+      [c, s.front],
+      [a, s.front],
+      s.rise - thickness,
+      thickness,
+      t.painted,
+    );
   const deck = b.raised(s.rise);
   deck.walls = b.above;
   screen(deck, s.left, s.landing);
   screen(deck, s.top, s.right);
-  deck.box((s.landing + s.top) / 2, 2.781, s.front, s.top - s.landing, 0.53, 0.11, plaster);
+  deck.box(
+    (s.landing + s.top) / 2,
+    2.781,
+    s.front,
+    s.top - s.landing,
+    0.53,
+    0.11,
+    plaster,
+  );
   for (const x of [s.left, s.right])
     deck.walls.add([x, s.front], [x, s.back], 0.045);
   for (const x of [-20.827, -19.238, -17.649, -11.227, -9.647, -8.067])
@@ -102,5 +168,14 @@ export function studioGallery(b: any) {
   a.box(0, 0.817, 0, 4.001, 0.046, 0.702, plaster);
   a.block(0, 0, 3.964, 0.688);
   for (let i = 0; i < 8; i++)
-    a.pole(-1.66 + i * 0.208, 0.899, 0, 0.116, 0.459, 0x73958d, t.painted, quarter);
+    a.pole(
+      -1.66 + i * 0.208,
+      0.899,
+      0,
+      0.116,
+      0.459,
+      0x73958d,
+      t.painted,
+      quarter,
+    );
 }

@@ -1,7 +1,8 @@
 import { axes } from "./plan.ts";
 
 export const phils = axes(1660, 297, -0.1449);
-const entry = 0.108, floor = -3.435;
+const entry = 0.108,
+  floor = -3.435;
 export const philsDoor = {
   ...phils.door("PHIL", -35.557, -5.194, -Math.PI / 2, 2.234, entry),
   hardware: 0x4a4a4a,
@@ -9,26 +10,42 @@ export const philsDoor = {
 
 // The basement, shop landings and the bank back up to the parking aisle.
 export const philsCut = [
-  [-32.66, -7.065], [-32.66, 6.1], [-7.6, 6.1], [-7.6, 12.622],
-  [39.064, 12.622], [39.064, 6.096], [34.693, 6.096], [34.693, -7.065],
+  [-32.66, -7.065],
+  [-32.66, 6.1],
+  [-7.6, 6.1],
+  [-7.6, 12.622],
+  [39.064, 12.622],
+  [39.064, 6.096],
+  [34.693, 6.096],
+  [34.693, -7.065],
 ].map(([u, v]) => phils.point(u, v));
 
 const flights = [-1.606, 4.988, 12.238];
 function shopWalk(u: number) {
   let y = 0.334;
   for (const start of flights) {
-    if (u >= start) y -= Math.min(4, 1 + Math.floor((u - start) / 0.279)) * 0.165;
+    if (u >= start)
+      y -= Math.min(4, 1 + Math.floor((u - start) / 0.279)) * 0.165;
   }
-  if (u >= 35.746) y += Math.min(10, 1 + Math.floor((u - 35.746) / 0.28)) * 0.17;
+  if (u >= 35.746)
+    y += Math.min(10, 1 + Math.floor((u - 35.746) / 0.28)) * 0.17;
   return y;
 }
 
 // The parking lane stays level. Interpolate on the two actual triangles
 // of each panel, including the diagonal at the end of each stair flight.
 const bank = [
-  [-32.68, 0.334], [-7.616, 0.334], [-1.606, 0.334], [-0.769, -0.326],
-  [4.988, -0.326], [5.825, -0.986], [12.238, -0.986], [13.075, -1.646],
-  [35.746, -1.646], [38.266, 0.054], [39.122, 0.054],
+  [-32.68, 0.334],
+  [-7.616, 0.334],
+  [-1.606, 0.334],
+  [-0.769, -0.326],
+  [4.988, -0.326],
+  [5.825, -0.986],
+  [12.238, -0.986],
+  [13.075, -1.646],
+  [35.746, -1.646],
+  [38.266, 0.054],
+  [39.122, 0.054],
 ];
 
 function parking(u: number, v: number) {
@@ -42,7 +59,14 @@ function parking(u: number, v: number) {
   }
 }
 
-function deck(u: number, v: number, a: number, b: number, c: number, d: number) {
+function deck(
+  u: number,
+  v: number,
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+) {
   const edge = Math.max(a - u, u - b, c - v, v - d);
   if (edge <= 0) return floor + 0.351;
   if (edge < 0.294) return floor + 0.171;
@@ -70,14 +94,18 @@ export function philsLevel(x: number, z: number) {
   if (u < -32.689 && u >= -45.418 && v > -3.214 && v < 4.113) return 0.068;
   if (v >= -6.713 && v <= -3.659 && u >= -35.557 && u < -25.404) {
     if (u < -32.556) return entry;
-    const step = u < -28.404 ? Math.min(10, Math.floor((u + 32.556) / 0.3) + 1)
-      : Math.floor((u + 28.404) / 0.3) + 11;
+    const step =
+      u < -28.404
+        ? Math.min(10, Math.floor((u + 32.556) / 0.3) + 1)
+        : Math.floor((u + 28.404) / 0.3) + 11;
     return entry + ((floor - entry) * step) / 21;
   }
   if (u < -32.689 || u > 12.806 || v < -7.126 || v >= 6.086) return;
-  return deck(u, v, -6.644, -1.363, -2.231, 2.202)
-    ?? deck(u, v, -18.281, -11.446, 2.795, 5.959)
-    ?? floor + 0.008;
+  return (
+    deck(u, v, -6.644, -1.363, -2.231, 2.202) ??
+    deck(u, v, -18.281, -11.446, 2.795, 5.959) ??
+    floor + 0.008
+  );
 }
 
 export function philsName(x: number, z: number) {

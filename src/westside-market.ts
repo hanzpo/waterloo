@@ -62,40 +62,112 @@ const [x, z] = point(0, 0);
 let material: MeshStandardMaterial;
 function parts(m: FrontageMesh, edges: Edge[]) {
   function stop(a: any, b: any, h = 8, r = 0.04) {
-    edges.push([...point(...(a as [any])), ...point(...(b as [any])), r, -0.2, h]);
+    edges.push([
+      ...point(...(a as [any])),
+      ...point(...(b as [any])),
+      r,
+      -0.2,
+      h,
+    ]);
   }
-  function side(a: number[], b: number[], y: number, h: number, skin: string | number, n = 1, rows = 1, tint: number | number[]) {
+  function side(
+    a: number[],
+    b: number[],
+    y: number,
+    h: number,
+    skin: string | number,
+    n = 1,
+    rows = 1,
+    tint: number | number[],
+  ) {
     const f = m.face(a, b);
     f.bays(0, f.length, y, h, n, rows, skin, 0, tint);
   }
-  function deck(l: number, t: number, r: number, b: number, h: number | number[], skin: string, n = 1, rows = 1, tint: number) {
+  function deck(
+    l: number,
+    t: number,
+    r: number,
+    b: number,
+    h: number | number[],
+    skin: string,
+    n = 1,
+    rows = 1,
+    tint: number,
+  ) {
     const dx = (r - l) / n,
       dz = (b - t) / rows;
     for (let i = 0; i < n; i++)
       for (let j = 0; j < rows; j++) {
         const a = l + i * dx,
           c = t + j * dz;
-        m.quad([a, c + dz], [a + dx, c + dz], [a + dx, c], [a, c], h, h, skin, tint);
+        m.quad(
+          [a, c + dz],
+          [a + dx, c + dz],
+          [a + dx, c],
+          [a, c],
+          h,
+          h,
+          skin,
+          tint,
+        );
       }
   }
-  function block(l: number, t: number, r: number, b: number, y: number | number[], h: number | number[], skin: string, cap = skin, tint?: number) {
+  function block(
+    l: number,
+    t: number,
+    r: number,
+    b: number,
+    y: number | number[],
+    h: number | number[],
+    skin: string,
+    cap = skin,
+    tint?: number,
+  ) {
     m.wall([l, t], [l, b], y, h, skin, tint);
     m.wall([l, b], [r, b], y, h, skin, tint);
     m.wall([r, b], [r, t], y, h, skin, tint);
     m.wall([r, t], [l, t], y, h, skin, tint);
     deck(l, t, r, b, h, cap, 1, 1, tint!);
   }
-  function unit(x: number, z: number, y: number, len = 2.83, d = 1.89, h = 1.03) {
-    block(x - len / 2, z - d / 2, x + len / 2, z + d / 2, y, y + h, "louvre", "fan");
+  function unit(
+    x: number,
+    z: number,
+    y: number,
+    len = 2.83,
+    d = 1.89,
+    h = 1.03,
+  ) {
+    block(
+      x - len / 2,
+      z - d / 2,
+      x + len / 2,
+      z + d / 2,
+      y,
+      y + h,
+      "louvre",
+      "fan",
+    );
   }
   return { ...m, stop, side, deck, block, unit };
 }
-export function westsideMarket(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
+export function westsideMarket(
+  key: string,
+  data: CityTile,
+  group: Object3D,
+  edges: Edge[],
+  details: Detail[],
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   if (key !== "-9_3") return data;
   if (!material) {
     const map = texture("art/WestsideMarket");
     map.flipY = false;
-    material = new MeshStandardMaterial({ map, roughness: 0.72, vertexColors: true });
+    material = new MeshStandardMaterial({
+      map,
+      roughness: 0.72,
+      vertexColors: true,
+    });
   }
   const g = parts(frontageMesh(group, edges, { images, material }), edges);
   grocer(g);
@@ -107,5 +179,8 @@ export function westsideMarket(key: string, data: CityTile, group: Object3D, edg
   obj.rotation.y = angle;
   obj.updateMatrix();
   obj.matrixAutoUpdate = false;
-  return { ...data, b: data.b.filter((row) => ![762160023, 688047299].includes(wayID(row))) };
+  return {
+    ...data,
+    b: data.b.filter((row) => ![762160023, 688047299].includes(wayID(row))),
+  };
 }

@@ -4,24 +4,62 @@ import { shoppingSite } from "./laurel-shopping-city.ts";
 const { point } = shoppingSite;
 
 function gable(m: FrontageMesh, f: Frontage, mid: number, depth: number) {
-  const l = mid - 2.27, r = mid + 2.27, y = 4.28, peak = 5.75;
-  f.box(l, r, 3.24, 4.14, depth - (depth > 0 ? 5.11 : 3.19), depth, "td", "stone");
+  const l = mid - 2.27,
+    r = mid + 2.27,
+    y = 4.28,
+    peak = 5.75;
+  f.box(
+    l,
+    r,
+    3.24,
+    4.14,
+    depth - (depth > 0 ? 5.11 : 3.19),
+    depth,
+    "td",
+    "stone",
+  );
   for (const p of [l + 0.22, r - 0.22]) {
-    f.box(p - 0.24, p + 0.24, 0, 3.24, depth - 0.64, depth - 0.17, "brick", "brick", true);
+    f.box(
+      p - 0.24,
+      p + 0.24,
+      0,
+      3.24,
+      depth - 0.64,
+      depth - 0.17,
+      "brick",
+      "brick",
+      true,
+    );
     f.stop(p - 0.1, p + 0.1, depth - 0.41, 0.25);
   }
-  for (const [a, b, h, k] of [[l, mid, y, peak], [mid, r, peak, y]]) {
-    const p = f.point(a, depth), q = f.point(b, depth);
+  for (const [a, b, h, k] of [
+    [l, mid, y, peak],
+    [mid, r, peak, y],
+  ]) {
+    const p = f.point(a, depth),
+      q = f.point(b, depth);
     m.wall(p, q, 4.14, [k - 0.13, h - 0.13], "beige");
-    m.quad(p, q, f.point(b, depth - 3.8), f.point(a, depth - 3.8), [h, k], [k, h], "shingle");
+    m.quad(
+      p,
+      q,
+      f.point(b, depth - 3.8),
+      f.point(a, depth - 3.8),
+      [h, k],
+      [k, h],
+      "shingle",
+    );
     m.wall(p, q, [h - 0.13, k - 0.13], [k, h], "stone");
   }
 }
 
 function bank(m: any) {
   const ring = [
-    [-93.69, 93.65], [-93.69, 104.1], [-90.03, 107.72], [-75.84, 107.72],
-    [-75.84, 89.78], [-89.91, 89.78],
+    [-93.69, 93.65],
+    [-93.69, 104.1],
+    [-90.03, 107.72],
+    [-75.84, 107.72],
+    [-75.84, 89.78],
+    [-89.91, 89.78],
   ];
   for (let i = 0; i < ring.length; i++) {
     if (i === 3) continue;
@@ -31,12 +69,24 @@ function bank(m: any) {
     f.panel(0, f.length, 4.32, 4.54, "stone");
   }
   const inner = [
-    [-91.99, 94.33], [-91.99, 103.46], [-89.33, 106.02], [-77.54, 106.02],
-    [-77.54, 91.48], [-89.27, 91.48],
+    [-91.99, 94.33],
+    [-91.99, 103.46],
+    [-89.33, 106.02],
+    [-77.54, 106.02],
+    [-77.54, 91.48],
+    [-89.27, 91.48],
   ];
   for (let i = 0; i < ring.length; i++) {
     const j = (i + 1) % ring.length;
-    m.quad(point(...(ring[i] as [number])), point(...(ring[j] as [number])), point(...(inner[j] as [number])), point(...(inner[i] as [number])), 4.54, 5.43, "shingle");
+    m.quad(
+      point(...(ring[i] as [number])),
+      point(...(ring[j] as [number])),
+      point(...(inner[j] as [number])),
+      point(...(inner[i] as [number])),
+      4.54,
+      5.43,
+      "shingle",
+    );
   }
   m.roof(inner, 5.43);
   for (const z of [94.6, 99.8]) m.mechanical(-89.55, z, 2.45, 2.64, 5.43, 1.11);
@@ -47,10 +97,20 @@ function bank(m: any) {
   f.bays(-95.04, -89.78, 0, 3.32, 2, 1, "brick", -75.84);
   f.stop(-107.72, -89.78, -75.84);
   f.panel(-107.72, -89.78, 3.32, 4.54, "beige", -75.84);
-  for (const [a, b] of [[-107.72, -100.13], [-95.59, -89.78]]) {
+  for (const [a, b] of [
+    [-107.72, -100.13],
+    [-95.59, -89.78],
+  ]) {
     f.box(a, b, 3.21, 4.13, -75.84, -73.97, "td", "stone");
-    m.quad(f.point(a, -73.97), f.point(b, -73.97), f.point(b, -75.84), f.point(a, -75.84),
-      4.13, 4.98, "shingle");
+    m.quad(
+      f.point(a, -73.97),
+      f.point(b, -73.97),
+      f.point(b, -75.84),
+      f.point(a, -75.84),
+      4.13,
+      4.98,
+      "shingle",
+    );
     const u = a < -105 ? a + 0.28 : b - 0.28;
     f.box(u - 0.28, u + 0.28, 0, 3.21, -74.58, -74.02, "brick", "brick", true);
     f.stop(u - 0.11, u + 0.11, -74.3, 0.29);
@@ -62,11 +122,15 @@ function bank(m: any) {
 }
 
 function serviceStation(m: any) {
-  const f = m.front, east = m.east;
+  const f = m.front,
+    east = m.east;
   const wall = 17.22;
   east.panel(-120.84, -102.53, 0, 4.35, "kiosk", wall);
   east.stop(-120.84, -102.53, wall);
-  for (const [l, r] of [[2, 3.19], [7.75, wall]]) {
+  for (const [l, r] of [
+    [2, 3.19],
+    [7.75, wall],
+  ]) {
     f.panel(l, r, 0, 4.35, "brickDark", 120.84);
     f.stop(l, r, 120.84);
     f.panel(r, l, 0, 4.35, "brickDark", 102.53);
@@ -88,7 +152,12 @@ function serviceStation(m: any) {
   m.mechanical(8.89, 105.2, 4.07, 3.29, 5.08, 0.89);
   m.mechanical(8.89, 114.97, 4.07, 2.47, 5.08, 0.89);
 
-  const canopy = [[28.52, 102.93], [28.52, 121.45], [39.75, 121.45], [39.75, 102.93]];
+  const canopy = [
+    [28.52, 102.93],
+    [28.52, 121.45],
+    [39.75, 121.45],
+    [39.75, 102.93],
+  ];
   for (let i = 0; i < 4; i++) {
     const e = m.face(...(canopy[i] as [number]), ...canopy[(i + 1) % 4]);
     e.panel(0, e.length, 4.39, 4.57, 0xc41e20);
@@ -100,10 +169,30 @@ function serviceStation(m: any) {
   f.deck(28.52, 39.75, 121.45, 102.93, 4.39, "soffit");
   m.roof(canopy, 5.43);
   for (const x of [30.74, 37.47]) {
-    f.box(x - 0.25, x + 0.25, 0.14, 4.39, 111.92, 112.46, "beige", "beige", true);
+    f.box(
+      x - 0.25,
+      x + 0.25,
+      0.14,
+      4.39,
+      111.92,
+      112.46,
+      "beige",
+      "beige",
+      true,
+    );
     f.box(x - 0.58, x + 0.58, 0, 0.14, 106.74, 117.64, "stone", "stone", true);
     for (const v of [108.1, 116.28]) {
-      f.box(x - 0.36, x + 0.36, 0.14, 1.92, v - 0.66, v + 0.66, "beige", "cap", true);
+      f.box(
+        x - 0.36,
+        x + 0.36,
+        0.14,
+        1.92,
+        v - 0.66,
+        v + 0.66,
+        "beige",
+        "cap",
+        true,
+      );
       east.panel(-v - 0.65, -v + 0.65, 0.14, 1.92, "pump", x + 0.38);
       east.panel(-v + 0.65, -v - 0.65, 0.14, 1.92, "pump", x - 0.38);
     }

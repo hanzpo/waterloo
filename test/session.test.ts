@@ -175,7 +175,13 @@ test("a crouch adds up to 0.2 to the jetpack slot, below the jetpack thresholds"
   p.place(0, 0, 0);
   const walls = { resolve() {}, blocked: () => false };
   for (let i = 0; i < 60; i++)
-    p.step(1 / 60, { x: 0, y: 1, crouch: true, run: true }, 0, walls as any, true);
+    p.step(
+      1 / 60,
+      { x: 0, y: 1, crouch: true, run: true },
+      0,
+      walls as any,
+      true,
+    );
   const s = snapshot(p, "world");
   assert.ok(validSnapshot(s));
   assert.ok(Math.abs((s[6]! as number) - 0.2) < 0.002 && (s[4]! as number) < 3);

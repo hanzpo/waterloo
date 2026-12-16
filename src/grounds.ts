@@ -82,7 +82,12 @@ import { optCut, optGround, optPath, optSite } from "./opt-site.ts";
 import { brhCut, brhGround } from "./brh-site.ts";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.ts";
 import { servicePath } from "./campus-services-plan.ts";
-import { outsideVillage, villageCut, villageGrade, villageGround } from "./village-grade.ts";
+import {
+  outsideVillage,
+  villageCut,
+  villageGrade,
+  villageGround,
+} from "./village-grade.ts";
 import { phillipTrees } from "./phillip-fittings.ts";
 import { phillipReplaces } from "./phillip-profile.ts";
 import { columbiaWest, columbiaWalks } from "./columbia-west.ts";
@@ -103,7 +108,11 @@ import { graduateGround, gradGrade } from "./grad-grade.ts";
 import { artsGround, artsGrade, joinArts } from "./arts-grade.ts";
 import { pasGround } from "./pas-ground.ts";
 import { pasGrade } from "./pas-grade.ts";
-import { environmentCurbs, environmentGrade, environmentCut } from "./environment-grade.ts";
+import {
+  environmentCurbs,
+  environmentGrade,
+  environmentCut,
+} from "./environment-grade.ts";
 import { modernGround } from "./modern-ground.ts";
 import { modernGrade, modernCut } from "./modern-grade.ts";
 import { environmentGround } from "./environment-ground.ts";
@@ -125,13 +134,23 @@ import { couttsGrade, couttsGround } from "./coutts-grade.ts";
 import { e2Ground, e2Grade, joinEngineering } from "./e2-grade.ts";
 import { physicsYard } from "./physics-court.ts";
 import { pollockGrade } from "./cph-grade.ts";
-import { physicsGround, physicsGrade, physicsFinish, joinPhysics } from "./physics-grade.ts";
+import {
+  physicsGround,
+  physicsGrade,
+  physicsFinish,
+  joinPhysics,
+} from "./physics-grade.ts";
 import { alleyCut } from "./plaza-grade.ts";
 import { universityLane } from "./plaza-approach.ts";
 import { joinLanguages } from "./quad-ring-grade.ts";
 import { villageBank } from "./west-ring-grade.ts";
 import { northCut, northGrade, northTerrain } from "./north-grade.ts";
-import { courtAtHealth, northPath, northLighting, northArc } from "./north-ring.ts";
+import {
+  courtAtHealth,
+  northPath,
+  northLighting,
+  northArc,
+} from "./north-ring.ts";
 import { terminalLot, terminalLight } from "./terminal-parking.ts";
 import { onRingRoad } from "./ring-road.ts";
 import { trailPlanting } from "./laurel-south.ts";
@@ -142,7 +161,12 @@ import { avenueFittings } from "./avenue-fittings.ts";
 import { trailEntrance } from "./ring-trail.ts";
 import { engineeringHeight } from "./engineering.ts";
 import { pondLevel } from "./station-pond.ts";
-import { eastCut, eastGrade, stationPond, transects as eastern } from "./east-grade.ts";
+import {
+  eastCut,
+  eastGrade,
+  stationPond,
+  transects as eastern,
+} from "./east-grade.ts";
 import { joinUniversity, universityOutside } from "./university-grade.ts";
 import { serviceGrade, laneCut } from "./service-grade.ts";
 import { distanceBatches } from "./detail.ts";
@@ -150,11 +174,23 @@ import { fixedBounds } from "./static-bounds.ts";
 import { hillCut, westGrade } from "./porter-grade.ts";
 import { westPath } from "./seagram-west.ts";
 import { parkReplaces } from "./ion-park.ts";
-import { pacGrade, pacGrounds,pacCut,pacPath,pacLot } from "./pac-grounds.ts";
+import {
+  pacGrade,
+  pacGrounds,
+  pacCut,
+  pacPath,
+  pacLot,
+} from "./pac-grounds.ts";
 import { gatheringGrounds, gatheringPath } from "./gathering.ts";
 import { northwest } from "./porter-landscape.ts";
 import { groundShade } from "./ground-shade.ts";
-import { drape, drapeOutside, gatewayCurbCuts, gradeFace, outsideResidence } from "./paving.ts";
+import {
+  drape,
+  drapeOutside,
+  gatewayCurbCuts,
+  gradeFace,
+  outsideResidence,
+} from "./paving.ts";
 import { ringGrade } from "./ring-grade.ts";
 import { ringPaving } from "./ring-paving.ts";
 import { joinStreets, strip } from "./street-joins.ts";
@@ -168,7 +204,12 @@ import { qBasement, qAuditorium } from "./quantum-floor.ts";
 import { laurel } from "./creek.ts";
 import { isPond, isLake, shoreline, isCreekSpan } from "./creek-floor.ts";
 import { apronCut } from "./science-court-floor.ts";
-import { healthGrade, healthGrounds, hallmanCut, healthPath } from "./health-grade.ts";
+import {
+  healthGrade,
+  healthGrounds,
+  hallmanCut,
+  healthPath,
+} from "./health-grade.ts";
 import { basementCut } from "./science-floor.ts";
 import { tompaApproaches } from "./hagey-tompa.ts";
 import { train } from "./transit.ts";
@@ -193,35 +234,60 @@ export function width(type: string) {
 }
 // The track bed, trail and bus bays bend at different rates. The
 // northwest–southeast splits are shared with eastGrade and drape().
-function eastBank(b: Build | { floor?: ((p: any, h: any, m: any) => void); face: any }) {
-  bankStrip(b,columbiaWestGround as any,true);
-  bankStrip(b,eastern as any);
+function eastBank(
+  b: Build | { floor?: (p: any, h: any, m: any) => void; face: any },
+) {
+  bankStrip(b, columbiaWestGround as any, true);
+  bankStrip(b, eastern as any);
   stationPond.draw(b, tx);
-  bankStrip(b,towerGround as any,true);
-  bankStrip(b,cooperative,true);
+  bankStrip(b, towerGround as any, true);
+  bankStrip(b, cooperative, true);
 }
-function bankStrip(b: Build | { floor?: ((p: any, h: any, m: any) => void); face: any },eastern: { z: number | undefined; points: any }[],residential=false) {
+function bankStrip(
+  b: Build | { floor?: (p: any, h: any, m: any) => void; face: any },
+  eastern: { z: number | undefined; points: any }[],
+  residential = false,
+) {
   for (let j = 1; j < eastern.length; j++) {
     const { z: n, points: a } = eastern[j - 1],
       { z: s, points: c } = eastern[j];
     for (let i = 1; i < a.length; i++) {
-      if (!residential && s! <= columbiaEnd && a[i-1][0] >= columbiaStart) break;
-      if (!residential && s! <= housingEnd && a[i-1][0] >= phillipX(n!) - .00001) break;
-      if (universityOutside((a[i][0]+a[i-1][0])/2, (n!+s!)/2)) continue;
-      if (a[i][0] <= laneCut[1][0] && n! >= laneCut[0][1] && s! <= laneCut[3][1])
+      if (!residential && s! <= columbiaEnd && a[i - 1][0] >= columbiaStart)
+        break;
+      if (
+        !residential &&
+        s! <= housingEnd &&
+        a[i - 1][0] >= phillipX(n!) - 0.00001
+      )
+        break;
+      if (universityOutside((a[i][0] + a[i - 1][0]) / 2, (n! + s!) / 2))
         continue;
-      if (!residential && i >= 8 && i <= 10 && n! >= -166.27 && s! <= -109.47) continue;
+      if (
+        a[i][0] <= laneCut[1][0] &&
+        n! >= laneCut[0][1] &&
+        s! <= laneCut[3][1]
+      )
+        continue;
+      if (!residential && i >= 8 && i <= 10 && n! >= -166.27 && s! <= -109.47)
+        continue;
       // The market survey subdivides the original alley cell. Keep every
       // bank panel inside its opening out of the two-level service lane.
-      if (!residential && n! >= alleyCut[0][1] && s! <= alleyCut[2][1] &&
-          a[i-1][0] >= alleyCut[0][0] && a[i][0] <= alleyCut[2][0]) continue;
+      if (
+        !residential &&
+        n! >= alleyCut[0][1] &&
+        s! <= alleyCut[2][1] &&
+        a[i - 1][0] >= alleyCut[0][0] &&
+        a[i][0] <= alleyCut[2][0]
+      )
+        continue;
       const p = [
         [a[i - 1], n],
         [a[i], n],
         [c[i], s],
         [c[i - 1], s],
       ].map(([[x, y], z]) => [x, y - 0.018, z]);
-      const bank = !residential && i > 6 && i <= 11 && s! >= -161.08 && s! <= -42.18;
+      const bank =
+        !residential && i > 6 && i <= 11 && s! >= -161.08 && s! <= -42.18;
       const finish = bank
         ? i === 9 && s! < -80
           ? tx.streambed
@@ -241,10 +307,15 @@ function bankStrip(b: Build | { floor?: ((p: any, h: any, m: any) => void); face
 function road(ribbons: any, p: any[], t: string) {
   // Keep both walks to the East Campus 1 plazas. The final sections
   // are now graded with the door thresholds in ec1-approaches.ts.
-  if (t === "footway" && ((p[0][0] === 521.58 && p[0][1] === -376.92) ||
-      (p[0][0] === 528.56 && p[0][1] === -383.81))) p = p.slice(1);
+  if (
+    t === "footway" &&
+    ((p[0][0] === 521.58 && p[0][1] === -376.92) ||
+      (p[0][0] === 528.56 && p[0][1] === -383.81))
+  )
+    p = p.slice(1);
   if ((p[0][0] as number) > 755) p = lesterPath(t, p) as any;
-  else if ((p[0][0] as number) < -120 && (p[0][0] as number) > -200) p = clinicApproach(t, p) as any;
+  else if ((p[0][0] as number) < -120 && (p[0][0] as number) > -200)
+    p = clinicApproach(t, p) as any;
   if (p.length < 2) return;
   if (stjPath(t, p)) return;
   if (ercWalk(t, p) || servicePath(t, p)) return;
@@ -255,7 +326,8 @@ function road(ribbons: any, p: any[], t: string) {
   if (
     (t === "service" && [-543.4, -535.78, -524.11, -601.86].includes(startX)) ||
     (t === "footway" && [-599.23, -556.66, -552.69].includes(startX))
-  ) return;
+  )
+    return;
   // The three forecourts are part of the townhouse survey, including
   // the trellises and garage thresholds. Keep their street connections.
   if (t === "service") {
@@ -272,11 +344,27 @@ function road(ribbons: any, p: any[], t: string) {
   }
   const universityApproach = t === "secondary" && startX === -152.38;
   const oldPost = t === "residential" && startX === -890;
-  const lionsGate = t === "residential" && [-457.44, -543.4, -601.86].includes(startX);
-  const court = t === "residential" && [-701.2, -700.21, -819.34, -698.82].includes(startX);
-  const w = oldPost ? 8.58 : lionsGate || court ? 8.6 : universityApproach ? 9 : width(t),
+  const lionsGate =
+    t === "residential" && [-457.44, -543.4, -601.86].includes(startX);
+  const court =
+    t === "residential" && [-701.2, -700.21, -819.34, -698.82].includes(startX);
+  const w = oldPost
+      ? 8.58
+      : lionsGate || court
+        ? 8.6
+        : universityApproach
+          ? 9
+          : width(t),
     asphalt = w >= 5 && t !== "pedestrian";
-  const segments: { from: any; to: any; dir: number[]; len: number; exact: boolean; cut: number[][] | undefined; lines: boolean }[] = [];
+  const segments: {
+    from: any;
+    to: any;
+    dir: number[];
+    len: number;
+    exact: boolean;
+    cut: number[][] | undefined;
+    lines: boolean;
+  }[] = [];
   // End the south path at the new landing, outside the last stall.
   if (t === "footway" && p[0][0] === 530.1 && p[0][1] === 148.48)
     p = [[536.91, 160.38], p[1]];
@@ -299,27 +387,43 @@ function road(ribbons: any, p: any[], t: string) {
       (t === "footway" &&
         (p[0][0] === 479.92 || p[0][0] === 452.56 || p[0][0] === 488.98)) ||
       (t === "steps" && p[0][0] === 475.68)
-    ) continue;
+    )
+      continue;
     // Replace the walks behind 158 University, including both south stairs.
-    if ((t==="footway" && p[0][0]===601.39 && i>1) ||
-        (t==="footway" && p[0][0]===592.99) ||
-        (t==="steps" && (p[0][0]===585.21 || p[0][0]===578.75))) continue;
+    if (
+      (t === "footway" && p[0][0] === 601.39 && i > 1) ||
+      (t === "footway" && p[0][0] === 592.99) ||
+      (t === "steps" && (p[0][0] === 585.21 || p[0][0] === 578.75))
+    )
+      continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
-    if (columbiaWalks(t,p,i) || phillipReplaces(t,p,i)) continue;
+    if (columbiaWalks(t, p, i) || phillipReplaces(t, p, i)) continue;
     if (cifPath(t, p, i) || optPath(t, p)) continue;
     // The gravel lane and footpaths follow the slope behind the museum.
-    if ((t === "footway" && p[0][0] === -375.95) ||
-        (t === "service" && p[0][0] === -411.51)) continue;
+    if (
+      (t === "footway" && p[0][0] === -375.95) ||
+      (t === "service" && p[0][0] === -411.51)
+    )
+      continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;
     if (residenceWalks(t, p)) continue;
     // Campus Court has one continuous parking court and covered walks.
-    if ((t === "service" || t === "footway") &&
-        (p[0][0] === 691.84 || p[0][0] === 632.57 || p[0][0] === 673.3 ||
-         p[0][0] === 691.79 || p[0][0] === 626.09 || p[0][0] === 695.64 ||
-         p[0][0] === 664.81 || p[0][0] === 688.03 || p[0][0] === 618.27 ||
-         (p[0][0] === 608.27 && p[0][1] === 88.48) ||
-         (p[0][0] === 691.96 && (p[i][1] as number) < 161))) continue;
+    if (
+      (t === "service" || t === "footway") &&
+      (p[0][0] === 691.84 ||
+        p[0][0] === 632.57 ||
+        p[0][0] === 673.3 ||
+        p[0][0] === 691.79 ||
+        p[0][0] === 626.09 ||
+        p[0][0] === 695.64 ||
+        p[0][0] === 664.81 ||
+        p[0][0] === 688.03 ||
+        p[0][0] === 618.27 ||
+        (p[0][0] === 608.27 && p[0][1] === 88.48) ||
+        (p[0][0] === 691.96 && (p[i][1] as number) < 161))
+    )
+      continue;
     if (
       (t === "cycleway" || t === "footway") &&
       (p[i][0] as number) < -75 &&
@@ -328,8 +432,15 @@ function road(ribbons: any, p: any[], t: string) {
       continue;
     // D-lot has its own crowned drive, two sidewalks and a recessed
     // parking entrance. A road strip at zero height would cover its steps.
-    const [mx, mz] = [((p[i - 1][0] as number) + (p[i][0] as number)) / 2, ((p[i - 1][1] as number) + (p[i][1] as number)) / 2];
-    if ((t === "path" || t === "footway" || t === "service") && parkArea(mx, mz)) continue;
+    const [mx, mz] = [
+      ((p[i - 1][0] as number) + (p[i][0] as number)) / 2,
+      ((p[i - 1][1] as number) + (p[i][1] as number)) / 2,
+    ];
+    if (
+      (t === "path" || t === "footway" || t === "service") &&
+      parkArea(mx, mz)
+    )
+      continue;
     const drive = t === "service" || t === "footway";
     if (
       t === "service" &&
@@ -496,7 +607,8 @@ function road(ribbons: any, p: any[], t: string) {
           ? laneCut
           : undefined,
       lines:
-        w >= 7 && (!lionsGate || startX === -601.86) &&
+        w >= 7 &&
+        (!lionsGate || startX === -601.86) &&
         !(t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71),
     };
   }
@@ -511,7 +623,26 @@ function road(ribbons: any, p: any[], t: string) {
   if (loop) corners[0] = corners[last];
   // The two edge vertices have to agree even for a bend too shallow or
   // too short to admit a fillet. A longitudinal overlap leaves two curbs.
-  function tangent(seg: { from: any; to: any; dir: number[]; len: number; exact: boolean; cut: number[][] | undefined; lines: boolean }, other: { from: any; to: any; dir: number[]; len: number; exact: boolean; cut: number[][] | undefined; lines: boolean }): [number, number] | undefined {
+  function tangent(
+    seg: {
+      from: any;
+      to: any;
+      dir: number[];
+      len: number;
+      exact: boolean;
+      cut: number[][] | undefined;
+      lines: boolean;
+    },
+    other: {
+      from: any;
+      to: any;
+      dir: number[];
+      len: number;
+      exact: boolean;
+      cut: number[][] | undefined;
+      lines: boolean;
+    },
+  ): [number, number] | undefined {
     if (!other || !seg.exact || !other.exact) return;
     const d = seg.dir,
       o = other.dir;
@@ -523,7 +654,21 @@ function road(ribbons: any, p: any[], t: string) {
       return;
     return [(d[0] + o[0]) / scale, (d[1] + o[1]) / scale];
   }
-  function piece(s: { from: any; to: any; dir: number[]; len: number; exact: boolean; cut: number[][] | undefined; lines: boolean }, a: number[], da: number[], c: number[], dc: number[]) {
+  function piece(
+    s: {
+      from: any;
+      to: any;
+      dir: number[];
+      len: number;
+      exact: boolean;
+      cut: number[][] | undefined;
+      lines: boolean;
+    },
+    a: number[],
+    da: number[],
+    c: number[],
+    dc: number[],
+  ) {
     const part = strip(a, c, da, dc, w, s.lines, asphalt, s.cut);
     if (universityApproach || court || oldPost || lionsGate) part.paint = false;
     ribbons.push(part);
@@ -561,7 +706,27 @@ function road(ribbons: any, p: any[], t: string) {
         );
   }
 }
-function fillet(a: { from: any; to: any; dir: number[]; len: number; exact: boolean; cut: number[][] | undefined; lines: boolean }, b: { from: any; to: any; dir: number[]; len: number; exact: boolean; cut: number[][] | undefined; lines: boolean }, w: number) {
+function fillet(
+  a: {
+    from: any;
+    to: any;
+    dir: number[];
+    len: number;
+    exact: boolean;
+    cut: number[][] | undefined;
+    lines: boolean;
+  },
+  b: {
+    from: any;
+    to: any;
+    dir: number[];
+    len: number;
+    exact: boolean;
+    cut: number[][] | undefined;
+    lines: boolean;
+  },
+  w: number,
+) {
   const [ax, az] = a.dir,
     [bx, bz] = b.dir;
   const turn = Math.atan2(ax * bz - az * bx, ax * bx + az * bz),
@@ -626,18 +791,40 @@ function streets(b: Build, paths: (string | (number[] | undefined)[])[][]) {
   );
   joinStreets(streetPlan(paths), {
     curbCuts: [...gatewayCurbCuts, ...lionsCurbCuts],
-    surface(p: number[][] | [number, number][] | Point[] | [number[], number[] | Point, number[] | Point, number[] | Point, (number[] | Point | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, ([number, number] | undefined)?], asphalt: any, cut: number[][]) {
+    surface(
+      p:
+        | number[][]
+        | [number, number][]
+        | Point[]
+        | [
+            number[],
+            number[] | Point,
+            number[] | Point,
+            number[] | Point,
+            (number[] | Point | undefined)?,
+            (number[] | undefined)?,
+            (number[] | undefined)?,
+            (number[] | undefined)?,
+            (number[] | undefined)?,
+            (number[] | undefined)?,
+            (number[] | undefined)?,
+            ([number, number] | undefined)?,
+          ],
+      asphalt: any,
+      cut: number[][],
+    ) {
       drape(b, p, asphalt ? 0.012 : 0.023, asphalt ? tx.road : tx.path, cut);
     },
     curb: (edge: any) => environmentCurbs(edge, finish),
-    paint: (edge: number[][] | [number, number][] | (number[] | undefined)[]) => finish.stripe(edge, 0.09, finish.yellow, 0.021),
+    paint: (edge: number[][] | [number, number][] | (number[] | undefined)[]) =>
+      finish.stripe(edge, 0.09, finish.yellow, 0.021),
   });
   westmountPaint(finish);
 }
 
 function bench(b: Build, x: number, z: number) {
   const y =
-    collegeGrade(x,z) ??
+    collegeGrade(x, z) ??
     southGrade(x, z) ??
     physicsGrade(x, z) ??
     dweGrade(x, z) ??
@@ -652,9 +839,13 @@ function bench(b: Build, x: number, z: number) {
     0;
   // Keep the seats level. On the sloped verges fit the feet and their
   // contact shadows to the same surface as the pathways.
-  const bank = [collegeGrade, physicsGrade, westGrade, pollockGrade, pacGrade].find(
-    (sample) => sample(x, z) !== undefined,
-  );
+  const bank = [
+    collegeGrade,
+    physicsGrade,
+    westGrade,
+    pollockGrade,
+    pacGrade,
+  ].find((sample) => sample(x, z) !== undefined);
   if (bank && (bank !== pacGrade || (x < -130 && z > -175)))
     groundShade(
       b,
@@ -691,7 +882,10 @@ function bench(b: Build, x: number, z: number) {
   b.walls.below(y + 0.97).rect(x, z, 1.9, 0.58, false);
 }
 
-export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}): World {
+export function outdoors(
+  data: Campus,
+  { city = false }: { city?: boolean } = {},
+): World {
   const b = new Build(75);
   b.faceSize = 246;
   const shore = shoreline(data.water.find(isLake)!, data.water.find(isPond)!);
@@ -719,7 +913,14 @@ export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
-      joinArts(joinWright(joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))), joinSouthPark(southCut)), joinLanguages(environmentCut, modernCut), hillCut),
+      joinArts(
+        joinWright(
+          joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))),
+          joinSouthPark(southCut),
+        ),
+        joinLanguages(environmentCut, modernCut),
+        hillCut,
+      ),
       m3Cut,
       basementCut,
       hallmanCut,
@@ -754,7 +955,12 @@ export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}
   waterlooPark(b, tx, data);
   kingStreet(b.walls, data);
   bridgeportPlaza(b.walls, b.actions);
-  campusFlags(b, "Waterloo City Centre", cityHallFlags, texture("art/CivicFlags"));
+  campusFlags(
+    b,
+    "Waterloo City Centre",
+    cityHallFlags,
+    texture("art/CivicFlags"),
+  );
   conestogaCounters(b.actions);
   planWalls(b.walls, conestogaWalls, conestoga.point);
   planWalls(b.walls, stationWalls);
@@ -825,7 +1031,8 @@ export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}
     if (renisonLot(p)) continue;
     if (optSite(...(p[0] as [number, number]))) continue;
     if (p[0][0] === -118.01 || p[0][0] === -18.09) continue;
-    if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
+    if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02)
+      continue;
     if (stjLot(p)) continue;
     if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
     if (p[0][0] === -47.58 && p[0][1] === 30.63) {
@@ -853,7 +1060,14 @@ export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}
       continue;
     }
     if (p[0][0] === 623.39 || p[0][0] === 623.41) continue;
-    if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(lawn, p, 0.006, tx.road);
+    if (
+      !uwpLot(p) &&
+      p[0][0] !== 22.32 &&
+      !terminalLot(p) &&
+      !pacLot(p) &&
+      !courtAtHealth(p)
+    )
+      drape(lawn, p, 0.006, tx.road);
   }
   streets(lawn, city ? tompaApproaches(data.paths) : data.paths);
   drape(
@@ -892,7 +1106,7 @@ export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}
     // The three indoor M3 benches are fitted at the atrium datum.
     if (x > 82 && x < 118 && z > -222 && z < -209) continue;
     if (parkArea(x, z)) continue;
-    if (atGateway(x,z) || nrbGrade(x,z)!==undefined) continue;
+    if (atGateway(x, z) || nrbGrade(x, z) !== undefined) continue;
     // The Rock Garden seats follow the diagonal paths and pergola.
     if (x > 46 && x < 82 && z > -50 && z < 0) continue;
     if (x === 134.76 && z === 63.89) continue; // Physics Walk alcove at EIT
@@ -904,9 +1118,15 @@ export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}
     const [x, z] = lamp;
     if (cifSite(x, z) || optSite(x, z)) continue;
     // East-side lamps are on the surveyed utility line along Phillip.
-    if (z >= -389 && z <= 148 && Math.abs(x-613-.033*z) < 1.21) continue;
+    if (z >= -389 && z <= 148 && Math.abs(x - 613 - 0.033 * z) < 1.21) continue;
     if (x === 598.98 && z === -423.8) continue;
-    if (nrbGrade(x,z)!==undefined || atGateway(x, z) || terminalLight(x, z) || northLighting(x, z)) continue;
+    if (
+      nrbGrade(x, z) !== undefined ||
+      atGateway(x, z) ||
+      terminalLight(x, z) ||
+      northLighting(x, z)
+    )
+      continue;
     // Ring Road's crook lamps sit behind the galvanized panels.
     if (
       (x === 295.01 && z === -104.05) ||
@@ -926,7 +1146,20 @@ export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}
       (x === 454.53 && z === 138.13)
     )
       continue;
-    const grade = approachGrade(x,z) ?? collegeGrade(x,z) ?? gradGrade(x,z) ?? artsGrade(x,z) ?? southGrade(x,z) ?? physicsGrade(x, z) ?? dweGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
+    const grade =
+      approachGrade(x, z) ??
+      collegeGrade(x, z) ??
+      gradGrade(x, z) ??
+      artsGrade(x, z) ??
+      southGrade(x, z) ??
+      physicsGrade(x, z) ??
+      dweGrade(x, z) ??
+      e2Grade(x, z) ??
+      pacGrade(x, z) ??
+      healthGrade(x, z) ??
+      scienceGrade(x, z) ??
+      eastGrade(x, z) ??
+      0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
@@ -962,8 +1195,7 @@ export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}
     [-129.07, -169.33],
   ]) {
     data.trees.push([x, z]);
-    if (x === -25.51 && z === -90.04)
-      b.contact(x, z, 1.53, 4.22, 0.006);
+    if (x === -25.51 && z === -90.04) b.contact(x, z, 1.53, 4.22, 0.006);
     else if (scienceGrade(x, z) !== undefined || eastGrade(x, z) !== undefined)
       groundShade(b, x, z, 5.8, 5.35);
     else b.contact(x, z, 5.8, 5.35);
@@ -974,7 +1206,8 @@ export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}
   architecture(b, data);
   const track = train(b, data, city);
   joinResidenceGrass(b, tx.grass);
-  if (city) data.trees = data.trees.filter(([x, z]) => x !== 28.78 || z !== -697.68);
+  if (city)
+    data.trees = data.trees.filter(([x, z]) => x !== 28.78 || z !== -697.68);
   const flags = city ? grtFlags(b) : null;
   const group = b.finish();
   // Static geometry is batched in campus coordinates. Keep distant silhouettes
@@ -1007,7 +1240,10 @@ export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}
     ranges[0][i] = far * far;
     ranges[1][i] = near * near;
   });
-  function visibility({ x, y, z }: { x: number; y: number; z: number }, mobile: boolean) {
+  function visibility(
+    { x, y, z }: { x: number; y: number; z: number },
+    mobile: boolean,
+  ) {
     flags?.(x, z, mobile);
     const range = ranges[+!!mobile];
     for (let i = 0, j = 0; i < cells.length; i++, j += 6) {
@@ -1028,7 +1264,11 @@ export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}
     layout: b.layout,
   } as World;
 }
-export function forest(world: World, data: Campus, models: [...GLTF[], FontFaceSet]) {
+export function forest(
+  world: World,
+  data: Campus,
+  models: [...GLTF[], FontFaceSet],
+) {
   const groups = new Map<string, any>();
   const trees = data.trees;
   for (const [x, z, species, size, angle, soil, spread] of trees) {
@@ -1047,16 +1287,21 @@ export function forest(world: World, data: Campus, models: [...GLTF[], FontFaceS
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (soil ?? lakeGrade(x, z) ?? villageGrade(x, z) ?? collegeGrade(x, z) ?? parkGrade(x, z) ??
+          : (soil ??
+              lakeGrade(x, z) ??
+              villageGrade(x, z) ??
+              collegeGrade(x, z) ??
+              parkGrade(x, z) ??
               gradGrade(x, z) ??
               artsGrade(x, z) ??
               environmentGrade(x, z) ??
-              southGrade(x,z) ??
+              southGrade(x, z) ??
               pasGrade(x, z) ??
               modernGrade(x, z) ??
               needlesGrade(x, z) ??
               physicsGrade(x, z) ??
-              dweGrade(x, z) ?? e2Grade(x, z) ??
+              dweGrade(x, z) ??
+              e2Grade(x, z) ??
               couttsGrade(x, z) ??
               pacGrade(x, z) ??
               northGrade(x, z) ??
@@ -1098,7 +1343,9 @@ export function treeBatches(groups: Map<any, any>, models: any) {
         o.material.isMeshStandardMaterial &&
         /leaves|needles|twig/.test(o.material.name)
       ) {
-        o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
+        o.material.onBeforeCompile = (
+          shader: T.WebGLProgramParametersWithUniforms,
+        ) => {
           shader.fragmentShader = shader.fragmentShader
             .replace(
               "#include <alphatest_fragment>",
@@ -1122,7 +1369,10 @@ export function treeBatches(groups: Map<any, any>, models: any) {
       }
       const mesh = new T.InstancedMesh(o.geometry, o.material, list.length);
       list.forEach((m: T.Matrix4, i: number) =>
-        mesh.setMatrixAt(i, m.clone().multiply(uwpCrown(m, o) ?? pineCrown(m, o))),
+        mesh.setMatrixAt(
+          i,
+          m.clone().multiply(uwpCrown(m, o) ?? pineCrown(m, o)),
+        ),
       );
       mesh.castShadow = true;
       mesh.receiveShadow = true;

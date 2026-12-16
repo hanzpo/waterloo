@@ -1,10 +1,15 @@
-
 import { smoothstep } from "./ease.ts";
 import { delta, Player } from "./motion.ts";
 
 // Distances below are measured from the face of the landing door. The
 // centre of the car moves in Y only when the landing and car leaves meet.
-export function trip(u: number, v: number, from: number, to: number, exit = 1.41) {
+export function trip(
+  u: number,
+  v: number,
+  from: number,
+  to: number,
+  exit = 1.41,
+) {
   const align = Math.max(0.79, Math.hypot(u - 0.982, v) / 1.861);
   const shut = align + 1.441;
   const start = shut + 0.731;
@@ -47,7 +52,22 @@ export function trip(u: number, v: number, from: number, to: number, exit = 1.41
   };
 }
 
-export function walkPassenger(p: Player, dt: number, x: number, z: number, sample: { u: number; v: number; y: number; origin: number; destination: number; door: number; heading: number; inside: number }) {
+export function walkPassenger(
+  p: Player,
+  dt: number,
+  x: number,
+  z: number,
+  sample: {
+    u: number;
+    v: number;
+    y: number;
+    origin: number;
+    destination: number;
+    door: number;
+    heading: number;
+    inside: number;
+  },
+) {
   p.vx = (x - p.x) / dt;
   p.vz = (z - p.z) / dt;
   p.x = x;
@@ -64,17 +84,27 @@ export function walkPassenger(p: Player, dt: number, x: number, z: number, sampl
 
 // Another player's ride runs in their own browser. Open the landing they walk
 // through and carry the cabin with them, so nobody passes a shut door here.
-export function followRiders(levels: number[] | (number | number[][])[] | (number | null)[], place: (peer: any, i: number) => any, open: (i: number, b: number) => void, cabin: (height: any, b: number, c: number) => void) {
+export function followRiders(
+  levels: number[] | (number | number[][])[] | (number | null)[],
+  place: (peer: any, i: number) => any,
+  open: (i: number, b: number) => void,
+  cabin: (height: any, b: number, c: number) => void,
+) {
   const amount = levels.map(() => 0);
   let height: any = null;
   return (peers: any, dt: number) => {
     let y: any = null,
       landing = -1;
     for (const peer of peers) {
-      const i = levels.findIndex((h) => Math.abs(peer.y - (h! as number)) < 0.06);
+      const i = levels.findIndex(
+        (h) => Math.abs(peer.y - (h! as number)) < 0.06,
+      );
       const [u, v] = place(peer, i);
       if (u < -2.2 || u > 0.95 || Math.abs(v) > 0.6) continue;
-      if (peer.y < Math.min(...(levels as any)) - 0.1 || peer.y > Math.max(...(levels as any)) + 0.1)
+      if (
+        peer.y < Math.min(...(levels as any)) - 0.1 ||
+        peer.y > Math.max(...(levels as any)) + 0.1
+      )
         continue;
       if (u > 0.25 && (Math.abs(v) > 0.15 || peer.speed < 0.4)) continue;
       y = peer.y;

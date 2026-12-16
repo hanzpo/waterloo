@@ -74,7 +74,16 @@ function menu(g: CanvasRenderingContext2D, w: number, h: number) {
 function kiosk(b: Build, tile: MeshStandardMaterial) {
   const { u, v, width } = juice;
   const mid = (a: number, z: number) => v + width / 2 - (a + z) / 2;
-  const run = (a: number, c: number, front: number, back: number, lo: number, hi: number, color: number, material?: MeshStandardMaterial) => {
+  const run = (
+    a: number,
+    c: number,
+    front: number,
+    back: number,
+    lo: number,
+    hi: number,
+    color: number,
+    material?: MeshStandardMaterial,
+  ) => {
     b.box(
       u - (front + back) / 2,
       (lo + hi) / 2,
@@ -177,7 +186,11 @@ function kiosk(b: Build, tile: MeshStandardMaterial) {
   }
 }
 
-export function concourse(b: Build, tile: MeshStandardMaterial, ceramic: MeshStandardMaterial) {
+export function concourse(
+  b: Build,
+  tile: MeshStandardMaterial,
+  ceramic: MeshStandardMaterial,
+) {
   kiosk(b, ceramic);
   // The glass rail and the floor share the polygon in student-expansion.
   // The front drops below the joists, with a shadow line at the soffit.
@@ -238,10 +251,20 @@ export function concourse(b: Build, tile: MeshStandardMaterial, ceramic: MeshSta
   }
   // The shallow return at the top of the Jugo shutter and the white
   // jambs frame the overhang between the entrance and the washrooms.
-  b.box(44.113,4.497,-36.295,6.081,1.475,6.176,chalk);
-  b.box(46.818,1.91,-33.324,.849,3.735,.309,dark);
-  b.walls.add([44.012,-33.299],[47.221,-33.299],.093);
-  b.sign(47.263,1.592,-33.307,.27,.111,half,"PAC","#242831","#ffdb60");
+  b.box(44.113, 4.497, -36.295, 6.081, 1.475, 6.176, chalk);
+  b.box(46.818, 1.91, -33.324, 0.849, 3.735, 0.309, dark);
+  b.walls.add([44.012, -33.299], [47.221, -33.299], 0.093);
+  b.sign(
+    47.263,
+    1.592,
+    -33.307,
+    0.27,
+    0.111,
+    half,
+    "PAC",
+    "#242831",
+    "#ffdb60",
+  );
 }
 
 // A new river illustration for the acknowledgement panel. The original
@@ -333,8 +356,16 @@ export function partyWall(b: Build) {
   // SLC already owns the exterior leaves at u = 53.985.
   b.box(48.391, 2.655, -20.151, 7.803, 5.215, 0.144, chalk);
   b.walls.add([44.493, -20.214], [52.287, -20.214]);
-  b.panel(49.181, 1.922, -20.241, 1.042, 1.041, Math.PI,
-    (g,w,h) => shield(g, w / 2, h / 2, w * .955), 240);
+  b.panel(
+    49.181,
+    1.922,
+    -20.241,
+    1.042,
+    1.041,
+    Math.PI,
+    (g, w, h) => shield(g, w / 2, h / 2, w * 0.955),
+    240,
+  );
   b.box(48.467, 0.117, -20.231, 7.622, 0.129, 0.016, 0x999791);
   b.box(50.67, 4.721, -21.555, 12.016, 1.055, 2.596, chalk);
   b.box(51.177, 3.73, -20.875, 0.233, 0.118, 0.206, 0x272828);
@@ -395,5 +426,5 @@ export function partyWall(b: Build) {
   );
   b.box(56.086, 1.03, -20.354, 0.073, 0.204, 0.027, 0x66686a, 0, 0, 0, t.zinc);
   b.walls.add([55.697, -20.33], [57.686, -20.33]);
-  b.panel(47.666,2.059,-24.686,2.754,2.616,half,river,608);
+  b.panel(47.666, 2.059, -24.686, 2.754, 2.616, half, river, 608);
 }

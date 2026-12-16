@@ -4,9 +4,19 @@ import { axes } from "./plan.ts";
 
 // Abutment to abutment, in walking direction. Include the approach tapers
 // outside the rail ends so the foot and wheel contact stays on the paving.
-function crossing(name: string, a: number[], c: number[], half: number, camber: number, stations: number[]) {
+function crossing(
+  name: string,
+  a: number[],
+  c: number[],
+  half: number,
+  camber: number,
+  stations: number[],
+) {
   const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
-  const frame = axes(...(a as [number, number]), Math.atan2(a[1] - c[1], c[0] - a[0]));
+  const frame = axes(
+    ...(a as [number, number]),
+    Math.atan2(a[1] - c[1], c[0] - a[0]),
+  );
   const y = (u: number) => 0.028 + camber * (1 - ((2 * u) / length - 1) ** 2);
   return { ...frame, name, length, half, y, stations };
 }
@@ -45,8 +55,12 @@ export function deckHeight(x: number, z: number) {
 }
 export const isCreekSpan = (a: string | number[], c: string | number[]) =>
   crossings.some(({ local, length }) => {
-    const [u, v] = (local as any)(...((a as [(string | number), (string | number)]) as any)),
-      [w, k] = (local as any)(...((c as [(string | number), (string | number)]) as any));
+    const [u, v] = (local as any)(
+        ...(a as [string | number, string | number] as any),
+      ),
+      [w, k] = (local as any)(
+        ...(c as [string | number, string | number] as any),
+      );
     return (
       Math.abs(v) < 0.03 &&
       Math.abs(k) < 0.03 &&
@@ -188,8 +202,10 @@ export function shoreline(strauss: number[][], pond: number[][]) {
     ...west.toReversed(),
   ];
 }
-export const isLake = (p: number[][]) => p.some(([x, z]) => x === -101.37 && z === -38.16);
-export const isPond = (p: number[][]) => p.some(([x, z]) => x === -204.35 && z === 300.88);
+export const isLake = (p: number[][]) =>
+  p.some(([x, z]) => x === -101.37 && z === -38.16);
+export const isPond = (p: number[][]) =>
+  p.some(([x, z]) => x === -204.35 && z === 300.88);
 
 // Clip collision edges to the rail lines where the deck crosses the
 // bank. A single wall encircling the water would seal both bridge ends.
@@ -205,7 +221,8 @@ export function shoreWalls(walls: Walls, ring: Edge | number[][]) {
       if (Math.max(u, w) < 0 || Math.min(u, w) > bridge.length) continue;
       if (Math.min(v, t) >= bridge.half || Math.max(v, t) <= -bridge.half)
         continue;
-      const atV = (y: number) => bridge.point(u + ((w - u) * (y - v)) / (t - v), y);
+      const atV = (y: number) =>
+        bridge.point(u + ((w - u) * (y - v)) / (t - v), y);
       if (Math.abs(v) > bridge.half)
         shore.add(a, atV(Math.sign(v) * bridge.half), 0, false);
       if (Math.abs(t) > bridge.half)
@@ -217,11 +234,8 @@ export function shoreWalls(walls: Walls, ring: Edge | number[][]) {
   }
   for (const bridge of crossings) {
     for (const v of [bridge.half, -bridge.half])
-      walls.below(1.55).add(
-        bridge.point(0, v),
-        bridge.point(bridge.length, v),
-        0.051,
-        false,
-      );
+      walls
+        .below(1.55)
+        .add(bridge.point(0, v), bridge.point(bridge.length, v), 0.051, false);
   }
 }

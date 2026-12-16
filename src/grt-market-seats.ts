@@ -26,6 +26,10 @@ export function marketSeatNear(x: number, z: number, y: number) {
   const [sx, sz] = frame.point(j * 0.61, -0.314);
   return {
     id: id + (j + 1),
-    x: sx, y: 0.485, z: sz, angle: frame.angle, approach: [x, z, y],
+    x: sx,
+    y: 0.485,
+    z: sz,
+    angle: frame.angle,
+    approach: [x, z, y],
   };
 }

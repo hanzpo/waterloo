@@ -84,7 +84,15 @@ const eastDrive=[
  [36.293,44.965,42.618,1.35],[74.996,90.492,39.123,1.205],
  [123.535,131.114,39.41,.967],
 ];
-function approaches(p: ReturnType<typeof ringPaving>, k: number, start: number, end: number, drives: number[][], first?: number, last?: number[]) {
+function approaches(
+  p: ReturnType<typeof ringPaving>,
+  k: number,
+  start: number,
+  end: number,
+  drives: number[][],
+  first?: number,
+  last?: number[],
+) {
   const side = k === 3 ? -1 : 1;
   const edge: number[][] = [];
   const at = (z: number, d = 0) => point(k, z, d * side);
@@ -98,7 +106,8 @@ function approaches(p: ReturnType<typeof ringPaving>, k: number, start: number, 
   }
   edge.push((first ?? at(start)) as any);
   let prev = start;
-  const drop = 0.621, rise = 0.619;
+  const drop = 0.621,
+    rise = 0.619;
   for (const [i, [a, c, d, n]] of drives.entries()) {
     const lip = Math.max(prev, a - drop);
     stretch(prev, lip);
@@ -115,7 +124,10 @@ function approaches(p: ReturnType<typeof ringPaving>, k: number, start: number, 
       if (prev > c + 0.01) push(prev);
     }
     const apron = d > 22 ? t.road : t.path;
-    const far = (z: number, depth: number): [number, number] => [at(z, depth)[0], z - depth * side * 0.031];
+    const far = (z: number, depth: number): [number, number] => [
+      at(z, depth)[0],
+      z - depth * side * 0.031,
+    ];
     p.slab(
       [at(a, 0.175), far(a + n, 2.393), far(c - n, 2.393), at(c, 0.175)],
       t.path,
@@ -340,7 +352,13 @@ function walks(p: ReturnType<typeof ringPaving>) {
   lesterCourtWalks(p);
   // Sidewalk returns follow the actual apartment steps rather than making
   // one continuous paved strip across the planted frontages.
-  const walk = (k: number, a: number, end: number, first?: number[], last?: number[]) => {
+  const walk = (
+    k: number,
+    a: number,
+    end: number,
+    first?: number[],
+    last?: number[],
+  ) => {
     const left = run(k, a, end, first),
       right = run(k + 1, a, end, last);
     p.band(left, right, t.path, 0.049);
@@ -348,7 +366,13 @@ function walks(p: ReturnType<typeof ringPaving>) {
   walk(1, lesterNorth, 136.13, [806.33, 136.18], [808.47, 136.08]);
   walk(5, lesterNorth, -197.01);
   walk(5, -177.94, 140.46, [823.37, 140.5], [825.47, 140.42]);
-  function link(k: number, z: number, width: number, length: number, verge = false) {
+  function link(
+    k: number,
+    z: number,
+    width: number,
+    length: number,
+    verge = false,
+  ) {
     const side = k === 1 ? -1 : 1;
     const spot = (c: number, d: number) => point(k, c, d * side);
     const a = z - width / 2,
@@ -429,7 +453,13 @@ function walks(p: ReturnType<typeof ringPaving>) {
   for (const x of [826.103, 832.497, 838.891, 845.285, 851.679, 858.073]) {
     const z = -183.336 + (x - 826.103) * 0.009;
     p.line([x, z - 0.14], [x, z - 2.127], 0.091, p.white, 0.03);
-    p.line([x - 0.312, z - 2.127], [x + 0.312, z - 2.127], 0.091, p.white, 0.03);
+    p.line(
+      [x - 0.312, z - 2.127],
+      [x + 0.312, z - 2.127],
+      0.091,
+      p.white,
+      0.03,
+    );
   }
   // prettier-ignore
   p.slab([[838.29,-240.733],[849.787,-241.164],[850.075,-202.055],[839.757,-202.174]], t.road, 0.023);
@@ -470,7 +500,8 @@ export const lesterBays = [
 ];
 export const lesterPark = (z: number, offset = 1.461) => point(3, z, offset);
 function parking(p: ReturnType<typeof ringPaving>) {
-  const line = (a: [number, number], c: [number, number]) => p.line(a, c, 0.081, p.white, 0.034);
+  const line = (a: [number, number], c: [number, number]) =>
+    p.line(a, c, 0.081, p.white, 0.034);
   for (const [a, c, n] of lesterBays) {
     for (let i = 0; i <= n; i++) {
       const z = a + ((c - a) * i) / n;
@@ -511,11 +542,22 @@ export function lesterRoad(b: Build, p: ReturnType<typeof ringPaving>) {
     0.014,
   );
   approaches(p, 3, lesterNorth, 140.73, westDrive, undefined, endW);
-  approaches(p, 4, lesterNorth, -197.221, eastDrive.filter(([a]) => a < -197.221));
-  approaches(p, 4, -177.274, 140.51, eastDrive.filter(([a]) => a > -177.274), undefined, [
-    ...endE,
-    0.045,
-  ]);
+  approaches(
+    p,
+    4,
+    lesterNorth,
+    -197.221,
+    eastDrive.filter(([a]) => a < -197.221),
+  );
+  approaches(
+    p,
+    4,
+    -177.274,
+    140.51,
+    eastDrive.filter(([a]) => a > -177.274),
+    undefined,
+    [...endE, 0.045],
+  );
   hickory(b, p);
   walks(p);
   parking(p);
@@ -536,7 +578,10 @@ export function lesterRoad(b: Build, p: ReturnType<typeof ringPaving>) {
 
 // Keep the campus chart intact. Only the old visual road ribbons and
 // their curbs stop at the shared Columbia approach.
-export function lesterPath(type: string, path: string | (number[] | undefined)[] | (string | number[] | undefined)[]) {
+export function lesterPath(
+  type: string,
+  path: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+) {
   const [x, z] = path[0]!;
   if (type === "residential" && x === 798.29 && z === -446.03)
     return [...path.slice(0, 3), [797.94, lesterNorth]];

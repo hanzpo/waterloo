@@ -8,7 +8,10 @@ import { universityResidences } from "./university-residences.ts";
 import { universityPlace } from "./university-place.ts";
 import { avenueWalks } from "./university-walks.ts";
 import { avenueMarkings } from "./university-markings.ts";
-import { avenueJoint as joint, universityCarriageway } from "./university-east.ts";
+import {
+  avenueJoint as joint,
+  universityCarriageway,
+} from "./university-east.ts";
 import { ringGrade } from "./ring-grade.ts";
 import { textures as t } from "./build.ts";
 import { railPoint as at, railYaw } from "./university-rail.ts";
@@ -49,14 +52,18 @@ const islandB=[
  [6.692,58.114],[6.055,58.144],[5.626,57.891],[5.364,57.457],[5.305,57.116]
 ];
 
-export function universityRoad(b: Build, p: ReturnType<typeof ringPaving>, q: ReturnType<typeof alongRail>) {
+export function universityRoad(
+  b: Build,
+  p: ReturnType<typeof ringPaving>,
+  q: ReturnType<typeof alongRail>,
+) {
   const { slab, curb, paint, dashed } = q;
   universityCarriageway(p);
-  universityPlace(b,p);
-  universityResidences(b,p);
-  lesterStreet(b,p);
-  lesterRoad(b,p);
-  marketCourt(b,p);
+  universityPlace(b, p);
+  universityResidences(b, p);
+  lesterStreet(b, p);
+  lesterRoad(b, p);
+  marketCourt(b, p);
   avenueWalks(p);
   avenueMarkings(p);
   // The first survey point on either side is under the pedestrian bridge.
@@ -355,7 +362,14 @@ export function universityRoad(b: Build, p: ReturnType<typeof ringPaving>, q: Re
     -26.002 + 0.95731 * u + 0.28906 * v,
     54.168 - 0.28906 * u + 0.95731 * v,
   ];
-  function crossbar(u: number, v: number, w: number, d: number, m = p.white, y = 0.035) {
+  function crossbar(
+    u: number,
+    v: number,
+    w: number,
+    d: number,
+    m = p.white,
+    y = 0.035,
+  ) {
     slab([X(u, v), X(u + w, v), X(u + w, v + d), X(u, v + d)], m, y);
   }
   for (const d of [0.417, 13.51]) {

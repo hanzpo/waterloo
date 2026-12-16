@@ -1,4 +1,9 @@
-import { atBoardwalk, boardwalkAngle, onBoardwalk, platformY } from "./boardwalk-plan.ts";
+import {
+  atBoardwalk,
+  boardwalkAngle,
+  onBoardwalk,
+  platformY,
+} from "./boardwalk-plan.ts";
 
 export const stationBenches = [
   [11.69, 95.71, -1],
@@ -11,7 +16,14 @@ export const stationBenches = [
 ];
 
 export function boardwalkSeatNear(x: number, z: number, y: number) {
-  if (x > -2942 || x < -3015 || z < 2890 || z > 3001 || Math.abs(y - platformY) > 0.16) return;
+  if (
+    x > -2942 ||
+    x < -3015 ||
+    z < 2890 ||
+    z > 3001 ||
+    Math.abs(y - platformY) > 0.16
+  )
+    return;
   const [u, v] = onBoardwalk(x, z);
   for (const [i, [a, b, s]] of stationBenches.entries()) {
     const front = (u - a) * s;

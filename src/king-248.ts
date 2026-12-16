@@ -2,9 +2,11 @@ import { axes, onPlan } from "./plan.ts";
 import { floor, paving, service, garden, landing } from "./king-248-walls.ts";
 
 export const king248 = axes(1659, 203, 0);
-const lobby = 0.419, sidewalk = 0.152;
+const lobby = 0.419,
+  sidewalk = 0.152;
 const bearing = Math.atan(0.32);
-const c = Math.cos(bearing), s = Math.sin(bearing);
+const c = Math.cos(bearing),
+  s = Math.sin(bearing);
 
 // The entrance, stairs and ramp follow King. The long window wall turns
 // to follow University, so the rest of the floor uses the survey polygons.
@@ -12,10 +14,19 @@ export function king248Approach(n: number, t: number) {
   return king248.point(c * n - s * t, s * n + c * t);
 }
 
-export const king248Doors = [{
-  ...king248.door("K248", -10.51236, -8.57277, -Math.PI / 2 - bearing, 2.012, lobby),
-  hardware: 0x7a7b76,
-}];
+export const king248Doors = [
+  {
+    ...king248.door(
+      "K248",
+      -10.51236,
+      -8.57277,
+      -Math.PI / 2 - bearing,
+      2.012,
+      lobby,
+    ),
+    hardware: 0x7a7b76,
+  },
+];
 
 function site(x: number, z: number) {
   if (x < 1633 || x > 1685 || z < 187 || z > 218) return;
@@ -27,12 +38,13 @@ export function king248Level(x: number, z: number) {
   if (!p) return;
   const [u, v] = p;
   if (onPlan(u, v, floor)) return lobby;
-  const n = u * c + v * s, t = v * c - u * s;
+  const n = u * c + v * s,
+    t = v * c - u * s;
   if (n >= -20.616 && n <= -12.781 && t >= -9.21 && t <= 11.62) {
     if (t >= -8.947 && t <= -1.938 && n >= -15.11) return lobby;
     if (t >= -7.678 && t <= -2.244 && n >= -15.584) return 0.285;
     if (n >= -15.077 && n <= -13.008 && t > -1.938 && t < 1.711)
-      return sidewalk + (lobby - sidewalk) * (1.711 - t) / 3.649;
+      return sidewalk + ((lobby - sidewalk) * (1.711 - t)) / 3.649;
     return sidewalk;
   }
   if (onPlan(u, v, paving)) return sidewalk;

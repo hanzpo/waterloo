@@ -10,7 +10,12 @@ import { campusCount, campusPhase, states } from "./campus-signals.ts";
 const pixel = 24;
 const W = pixel * states.length,
   H = pixel * 14;
-function lens(g: CanvasRenderingContext2D, x: number, y: number, color: string) {
+function lens(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  color: string,
+) {
   g.beginPath();
   g.arc(x, y, 9.72, 0, PI * 2);
   g.fillStyle = color;
@@ -112,7 +117,12 @@ function numbers(g: CanvasRenderingContext2D, w: number, h: number) {
 // numerals per walking direction. Only the UV offset changes. No redraw
 // of the signs or per-lamp update on the main loop.
 function signalFaces(b: Build, location: string, key: string) {
-  function sheet(w: number, h: number, draw: (g: any, w: any, h: any) => void, offset: () => number) {
+  function sheet(
+    w: number,
+    h: number,
+    draw: (g: any, w: any, h: any) => void,
+    offset: () => number,
+  ) {
     const map = canvas(w, h, draw);
     const m = new MeshBasicMaterial({
       map,
@@ -126,20 +136,33 @@ function signalFaces(b: Build, location: string, key: string) {
   }
   const phases = sheet(W, H, paint, () => campusPhase(key) / states.length);
   const digits = [0, 1].map((side) =>
-    sheet(
-      25 * pixel,
-      pixel,
-      numbers,
-      () => campusCount(key, side) / 25,
-    ),
+    sheet(25 * pixel, pixel, numbers, () => campusCount(key, side) / 25),
   );
-  const uv = (y: number, n: number, w = W, h = H): [[number, number], [number, number], [number, number], [number, number]] => [
+  const uv = (
+    y: number,
+    n: number,
+    w = W,
+    h = H,
+  ): [
+    [number, number],
+    [number, number],
+    [number, number],
+    [number, number],
+  ] => [
     [1 / w, 1 - (y + n - 1) / h],
     [(pixel - 1) / w, 1 - (y + n - 1) / h],
     [(pixel - 1) / w, 1 - (y + 1) / h],
     [1 / w, 1 - (y + 1) / h],
   ];
-  function quad(at: (a: number, offset: number) => any, y: number, offset: number, w: number, h: number, m: MeshBasicMaterial, region: number[][]) {
+  function quad(
+    at: (a: number, offset: number) => any,
+    y: number,
+    offset: number,
+    w: number,
+    h: number,
+    m: MeshBasicMaterial,
+    region: number[][],
+  ) {
     const [x, z] = at(-w / 2, offset),
       [u, v] = at(w / 2, offset);
     b.face(
@@ -158,7 +181,12 @@ function signalFaces(b: Build, location: string, key: string) {
   shade.side = DoubleSide;
   return {
     shade,
-    driver(at: (a: number, offset: number) => any, y: number, n: number, dir: number) {
+    driver(
+      at: (a: number, offset: number) => any,
+      y: number,
+      n: number,
+      dir: number,
+    ) {
       quad(
         at,
         y,
@@ -195,7 +223,13 @@ function signalFaces(b: Build, location: string, key: string) {
 const charcoal = 0x252a2b,
   ochre = 0xe19a31,
   silver = 0x888e88;
-function straight(b: Build, a: number[], c: number[], w: number, color: number) {
+function straight(
+  b: Build,
+  a: number[],
+  c: number[],
+  w: number,
+  color: number,
+) {
   const [x, y, z] = a,
     dx = c[0] - x,
     dy = c[1] - y,
@@ -232,7 +266,20 @@ function arm(b: Build, pole: number[], end: number[], width = 0.08) {
   straight(b, [x, y - rise, z], high, width, silver);
   straight(b, high, end, width * 0.861, silver);
 }
-function lantern(b: Build, f: { shade: MeshStandardMaterial; driver: (at: any, y: any, n: any, dir: any) => void; walker: (at: any, y: any, dir: any) => void }, c: number, x: number, z: number, y: number, angle: number, left = false) {
+function lantern(
+  b: Build,
+  f: {
+    shade: MeshStandardMaterial;
+    driver: (at: any, y: any, n: any, dir: any) => void;
+    walker: (at: any, y: any, dir: any) => void;
+  },
+  c: number,
+  x: number,
+  z: number,
+  y: number,
+  angle: number,
+  left = false,
+) {
   const n = left ? 4 : 3,
     at = frame(x, z, angle);
   const h = n * 0.305;
@@ -264,7 +311,15 @@ function lantern(b: Build, f: { shade: MeshStandardMaterial; driver: (at: any, y
     b.face(pts, f.shade, uv, idx);
   }
 }
-function motor(b: Build, f: ReturnType<typeof signalFaces>, dir: number, at: number[], end: number[], left = false, rotation = 0) {
+function motor(
+  b: Build,
+  f: ReturnType<typeof signalFaces>,
+  dir: number,
+  at: number[],
+  end: number[],
+  left = false,
+  rotation = 0,
+) {
   const [x, z] = at,
     [u, v, y] = end;
   const high = y + (left ? 0.7 : 0.553);
@@ -281,7 +336,15 @@ function motor(b: Build, f: ReturnType<typeof signalFaces>, dir: number, at: num
     left,
   );
 }
-function pedestrian(b: Build, f: ReturnType<typeof signalFaces>, dir: number, at: number[], to: number[], y = 3.142, rotation = 0) {
+function pedestrian(
+  b: Build,
+  f: ReturnType<typeof signalFaces>,
+  dir: number,
+  at: number[],
+  to: number[],
+  y = 3.142,
+  rotation = 0,
+) {
   const [x, z] = to,
     a = [-PI / 2, PI / 2, 0, PI][dir] + rotation;
   const p = frame(x, z, a);
@@ -429,11 +492,18 @@ function streetHardware(b: Build, sw: number[], se: number[]) {
 
 // The two Columbia intersections use the same Region signal hardware.
 // Their offsets, cycle lengths and pedestrian clearances are independent.
-export function signalSet(b: Build, location: string, key: string, rotation = 0) {
+export function signalSet(
+  b: Build,
+  location: string,
+  key: string,
+  rotation = 0,
+) {
   const f = signalFaces(b, location, key);
   return {
-    motor: (dir: number, at: [number, number], end: number[], left?: boolean) => motor(b, f, dir, at, end, left, rotation),
-    pedestrian: (dir: number, at: number[], to: number[], y: number) => pedestrian(b, f, dir, at, to, y, rotation),
+    motor: (dir: number, at: [number, number], end: number[], left?: boolean) =>
+      motor(b, f, dir, at, end, left, rotation),
+    pedestrian: (dir: number, at: number[], to: number[], y: number) =>
+      pedestrian(b, f, dir, at, to, y, rotation),
   };
 }
 

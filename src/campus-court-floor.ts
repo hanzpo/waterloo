@@ -1,5 +1,10 @@
 import type { Walls } from "./motion.ts";
-import { arcadeAt, arcadeFront, arcadeSlab, arcadeWalls } from "./university-arcade-floor.ts";
+import {
+  arcadeAt,
+  arcadeFront,
+  arcadeSlab,
+  arcadeWalls,
+} from "./university-arcade-floor.ts";
 import { axes, floorWalls, onPlan } from "./plan.ts";
 
 // Campus Court, 150 and 140 University W. Straight stations are in the
@@ -38,7 +43,17 @@ const marketApron = [
 // Shop, face, glazing station, endpoints, sill and head, door centres.
 // Most of the return glazing is set behind individual brick piers, not a
 // second layer of glass over the side of the shop.
-const shopWindows: [string, number, number, number, number, number, number, number?, number?][] = [
+const shopWindows: [
+  string,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number?,
+  number?,
+][] = [
   ["nova", S, 155.71, 630.67, 635.26, 0.46, 2.52, 631.97],
   ["nova", S, 155.71, 635.98, 642.72, 0.48, 2.51],
   ["ac8", S, 155.71, 643.45, 648.22, 0.64, 2.49, 647.47],
@@ -267,8 +282,11 @@ export function courtSlab(x: number, z: number) {
     if (Math.abs(u) <= half && v >= 0 && v <= run) {
       // Same diagonal as the two concrete faces, from the left upper
       // corner to the right toe. The storefront edge stays level.
-      const along = v / run, across = (u + half) / (2 * half);
-      return top + (toe - top) * along + (farToe - toe) * Math.min(along, across);
+      const along = v / run,
+        across = (u + half) / (2 * half);
+      return (
+        top + (toe - top) * along + (farToe - toe) * Math.min(along, across)
+      );
     }
   }
 }

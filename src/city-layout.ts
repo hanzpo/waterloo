@@ -95,26 +95,55 @@ export function cityLayout(key: string, raw: CityTile) {
   if (key === "6_-6")
     data = trimTile(key, data, {
       buildings: [
-        [2420.4, -2245.7], [2423.7, -2207.1], [2415.9, -2194.5],
-        [2462.3, -2132.7], [2446.9, -2140.7], [2431.6, -2148.8],
+        [2420.4, -2245.7],
+        [2423.7, -2207.1],
+        [2415.9, -2194.5],
+        [2462.3, -2132.7],
+        [2446.9, -2140.7],
+        [2431.6, -2148.8],
       ],
     });
   data = villageTile(key, data);
   // Keep the map outlines, but use the surveyed Laurier buildings in 3D.
   if (key === "2_0")
     data = trimTile(key, data, {
-      buildings: [[1124.5, 300.1], [1071.6, 201.6], [1137.2, 219.2], [1095.3, 261.8], [1151.8, 284.2]],
+      buildings: [
+        [1124.5, 300.1],
+        [1071.6, 201.6],
+        [1137.2, 219.2],
+        [1095.3, 261.8],
+        [1151.8, 284.2],
+      ],
       // Schlegel includes the parking surface under its painted bays.
       areas: [[1066.1, 261.2]],
       // Only replace the six-point switchback. The campus walk starts here too.
-      roads: [[1137.8, 319.8, (row: any[]) => row[0] === 7 && row.length === 13]],
+      roads: [
+        [1137.8, 319.8, (row: any[]) => row[0] === 7 && row.length === 13],
+      ],
     });
   if (key === "3_0") {
     data = trimTile(key, data, {
-      buildings: [[1298, 85], [1515.4, 209.9], [1376.4, 229.6], [1301.1, 206.5], [1338.7, 247.3], [1289.6, 298.9], [1264.2, 245.7], [1229.5, 286.1], [1249.7, 227.6], [1241.9, 236.1]],
+      buildings: [
+        [1298, 85],
+        [1515.4, 209.9],
+        [1376.4, 229.6],
+        [1301.1, 206.5],
+        [1338.7, 247.3],
+        [1289.6, 298.9],
+        [1264.2, 245.7],
+        [1229.5, 286.1],
+        [1249.7, 227.6],
+        [1241.9, 236.1],
+      ],
       // The former lot extended under the new music lobby. Its depth bias
       // brought asphalt through the terrace on phones. SCM includes the retained bays.
-      areas: [[1277.4, 186.2], [1440.6, 302.1], [1273.3, 266.7], [1446.6, 267.4], [1430.1, 224.5]],
+      areas: [
+        [1277.4, 186.2],
+        [1440.6, 302.1],
+        [1273.3, 266.7],
+        [1446.6, 267.4],
+        [1430.1, 224.5],
+      ],
       // The quad supplies its own recessed lawn, rim paths and Dining Hall
       // approach. The southern campus crossing stays at street level.
       roads: [
@@ -132,20 +161,42 @@ export function cityLayout(key: string, raw: CityTile) {
     // Preserve the western path to its meeting point with the south apron.
     data.r = data.r.map((r) => {
       if (r[0] !== 7) return r;
-      if (r[1] === 2203 && r[2] === 3118 && r.length === 25) return r.slice(0, 17);
-      if (r[1] === 3250 && r[2] === 3140 && r.length === 9) return r.slice(0, 5);
+      if (r[1] === 2203 && r[2] === 3118 && r.length === 25)
+        return r.slice(0, 17);
+      if (r[1] === 3250 && r[2] === 3140 && r.length === 9)
+        return r.slice(0, 5);
       return r;
     });
   }
   if (key === "3_1")
     data = trimTile(key, data, {
       areas: [[1514.9, 400]],
-      buildings: [[1430.1, 407.3], [1317.6, 455.7], [1600.8, 418.7]],
+      buildings: [
+        [1430.1, 407.3],
+        [1317.6, 455.7],
+        [1600.8, 418.7],
+      ],
       // These short walk segments crossed the sunken Bricker floor.
-      roads: [[1389.3, 459.7], [1384.3, 449.2], [1336.5, 449], [1353.3, 449.1]],
+      roads: [
+        [1389.3, 459.7],
+        [1384.3, 449.2],
+        [1336.5, 449],
+        [1353.3, 449.1],
+      ],
     });
   if (key === "4_0") {
-    data = trimTile(key, data, { buildings: [[1644.5, 344.2], [1695.1, 294.9], [1664.2, 271.2], [1614, 141.7], [1675, 194.3], [1732.8, 25.4], [1719.6, 51.1], [1642.6, 315.3]] });
+    data = trimTile(key, data, {
+      buildings: [
+        [1644.5, 344.2],
+        [1695.1, 294.9],
+        [1664.2, 271.2],
+        [1614, 141.7],
+        [1675, 194.3],
+        [1732.8, 25.4],
+        [1719.6, 51.1],
+        [1642.6, 315.3],
+      ],
+    });
     // Move only the north edge of the plaza lot to the foot of the modelled
     // bank. Keeping the old asphalt here would cap the descending shop walk.
     data.a = data.a.map((row) =>
@@ -173,8 +224,12 @@ export function cityLayout(key: string, raw: CityTile) {
       buildings: [[426.1, -1092.3]],
       // The island slab, both crossings and the Laurel Trail forks.
       roads: [
-        [408.3, -1069.5], [427.3, -1058.2], [460.9, -1136],
-        [410.8, -1165.4], [440.5, -1143.1], [418, -1117],
+        [408.3, -1069.5],
+        [427.3, -1058.2],
+        [460.9, -1136],
+        [410.8, -1165.4],
+        [440.5, -1143.1],
+        [418, -1117],
       ],
     });
   data = bridgeportTile(key, data);

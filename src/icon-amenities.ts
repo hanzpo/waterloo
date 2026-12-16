@@ -4,7 +4,14 @@ import type { Frame } from "./plan.ts";
 import { CylinderGeometry, SphereGeometry, Vector3 } from "three";
 import { Build, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
-import { Interior, finish, graphite, nickel, plaster, quarter } from "./icon-interior.ts";
+import {
+  Interior,
+  finish,
+  graphite,
+  nickel,
+  plaster,
+  quarter,
+} from "./icon-interior.ts";
 import { amenityFrame, amenityLevel } from "./icon-amenity-floor.ts";
 import { print } from "./icon-amenity-finishes.ts";
 import { terraces } from "./icon-amenity-terrace.ts";
@@ -13,13 +20,50 @@ import { court, gym } from "./icon-recreation.ts";
 import { studioGallery } from "./icon-studio.ts";
 import { games } from "./icon-games.ts";
 
-const high = 6.55, low = 3.15;
+const high = 6.55,
+  low = 3.15;
 const spindle = new CylinderGeometry(0.5, 0.5, 1, 7);
 const ball = new SphereGeometry(0.5, 9, 6);
 
 class Deck extends Build {
-  declare rails: { add: (a: number[], b: number[], r?: number, high?: boolean, travel?: number) => { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }; rect: (x: number, z: number, w: number, d: number, high?: boolean) => void };
-  declare above: { add: (a: number[], b: number[], r?: number, high?: boolean, travel?: number) => { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }; rect: (x: number, z: number, w: number, d: number, high?: boolean) => void };
+  declare rails: {
+    add: (
+      a: number[],
+      b: number[],
+      r?: number,
+      high?: boolean,
+      travel?: number,
+    ) => {
+      x: number;
+      z: number;
+      dx: number;
+      dz: number;
+      r: number;
+      high: boolean;
+      lowY: number;
+      highY: number;
+    };
+    rect: (x: number, z: number, w: number, d: number, high?: boolean) => void;
+  };
+  declare above: {
+    add: (
+      a: number[],
+      b: number[],
+      r?: number,
+      high?: boolean,
+      travel?: number,
+    ) => {
+      x: number;
+      z: number;
+      dx: number;
+      dz: number;
+      r: number;
+      high: boolean;
+      lowY: number;
+      highY: number;
+    };
+    rect: (x: number, z: number, w: number, d: number, high?: boolean) => void;
+  };
   scale = 1;
   h = low;
   frame = Interior.prototype.frame;
@@ -38,16 +82,40 @@ class Deck extends Build {
   block(x: number, z: number, w: number, d: number, high = false) {
     this.walls.rect(x, z, w, d, high);
   }
-  shape(g: any, x: number, y: number, z: number, w: number, h: number, d: number, color: string | number | Color, ry: number, rx: number, rz: number, mat: Material) {
+  shape(
+    g: any,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    color: string | number | Color,
+    ry: number,
+    rx: number,
+    rz: number,
+    mat: Material,
+  ) {
     if (g.type === "SphereGeometry" && w < 0.21) g = ball;
-    if (g.type === "CylinderGeometry" && w < 0.2 && g.parameters.radialSegments === 12)
+    if (
+      g.type === "CylinderGeometry" &&
+      w < 0.2 &&
+      g.parameters.radialSegments === 12
+    )
       g = spindle;
     super.shape(g, x, y, z, w, h, d, color, ry, rx, rz, mat);
   }
 }
 
-function partition(b: Deck, x: number, h: number, tint: number, wood: MeshStandardMaterial) {
-  const a = -3.197, z = -0.583;
+function partition(
+  b: Deck,
+  x: number,
+  h: number,
+  tint: number,
+  wood: MeshStandardMaterial,
+) {
+  const a = -3.197,
+    z = -0.583;
   b.partition(x - 0.08, -8.817, x + 0.08, a, tint, h, wood);
   b.partition(x - 0.08, z, x + 0.08, 9.27, tint, h, wood);
   b.box(x, (h + 2.539) / 2, -1.89, 0.16, h - 2.539, z - a, tint, 0, 0, 0, wood);
@@ -73,10 +141,19 @@ function envelope(b: Deck) {
     [-23.8848, 5.9712, -8.988, high, 15],
     [5.9712, 15.2652, -8.951, low, 6],
   ]) {
-    const x = (l + r) / 2, w = r - l;
+    const x = (l + r) / 2,
+      w = r - l;
     b.rails.add([l, front], [r, front], 0.075);
     b.rails.add([l, 9.28], [r, 9.28], 0.035);
-    b.box(x, h + 0.024, 0.215, w - 0.012, 0.048, 18.262, h === high ? graphite : plaster);
+    b.box(
+      x,
+      h + 0.024,
+      0.215,
+      w - 0.012,
+      0.048,
+      18.262,
+      h === high ? graphite : plaster,
+    );
     b.box(x, 0.076, front + 0.119, w, 0.1, 0.101, graphite);
     for (const y of h === low ? [0.831, 2.567] : [2.041, 3.312, 5.101])
       b.box(x, y, front + 0.085, w - 0.021, 0.046, 0.073, graphite);
@@ -90,17 +167,46 @@ function envelope(b: Deck) {
   b.box(0.445, 4.928, 9.351, 10.923, 3.227, 0.101, graphite);
   b.box(-14.933, 3.433, 9.35, 17.832, 0.271, 0.11, graphite);
   b.box(-14.933, 6.511, 9.35, 17.832, 0.076, 0.11, graphite);
-  for (const [x, tint] of [[-23.8848, 0x946349], [-5.9712, 0x494849], [5.9712, 0x524943]])
+  for (const [x, tint] of [
+    [-23.8848, 0x946349],
+    [-5.9712, 0x494849],
+    [5.9712, 0x524943],
+  ])
     partition(b, x, high, tint, oak);
-  for (const [x, side, surface] of [[-23.8848, 1, "timber"], [-5.9712, 1, "ash"], [5.9712, -1, "ash"]] as [number, number, string][]) {
+  for (const [x, side, surface] of [
+    [-23.8848, 1, "timber"],
+    [-5.9712, 1, "ash"],
+    [5.9712, -1, "ash"],
+  ] as [number, number, string][]) {
     const f = b.frame(x, 0, side * quarter);
-    for (const [l, r] of [[-8.815, -3.197], [-0.583, surface === "ash" ? 2.179 : 3.1]]) {
+    for (const [l, r] of [
+      [-8.815, -3.197],
+      [-0.583, surface === "ash" ? 2.179 : 3.1],
+    ]) {
       for (let i = 0; i < 2; i++)
-        print(b, f, surface, -side * (l + r) / 2, 1.635 + 3.27 * i, 0.088, r - l, 3.27);
+        print(
+          b,
+          f,
+          surface,
+          (-side * (l + r)) / 2,
+          1.635 + 3.27 * i,
+          0.088,
+          r - l,
+          3.27,
+        );
     }
     print(b, f, surface, side * 1.89, 4.56, 0.088, 2.614, 3.96);
     for (const s of [-1, 1])
-      print(b, b.frame(x, -1.89, s * quarter), "exit", 0, 2.768, 0.115, 0.42, 0.21);
+      print(
+        b,
+        b.frame(x, -1.89, s * quarter),
+        "exit",
+        0,
+        2.768,
+        0.115,
+        0.42,
+        0.21,
+      );
   }
   b.tile(-36.06, -8.93, -23.8848, 9.31, t.broadloom);
   b.tile(-23.8848, -8.94, -5.9712, 9.31, t.slateTile);
@@ -111,8 +217,19 @@ function envelope(b: Deck) {
     b.tile(x - 0.04, -8.818, x + 0.04, 2.18, t.slateTile);
   for (const x of [-5.8912, 5.8912]) {
     const f = b.frame(x, 0, x < 0 ? quarter : -quarter);
-    for (const [a, c] of [[-8.806, -3.239], [-0.54, 2.17]])
-      f.box((a + c) * Math.sign(x) / 2, 0.087, 0.011, c - a, 0.174, 0.022, graphite);
+    for (const [a, c] of [
+      [-8.806, -3.239],
+      [-0.54, 2.17],
+    ])
+      f.box(
+        ((a + c) * Math.sign(x)) / 2,
+        0.087,
+        0.011,
+        c - a,
+        0.174,
+        0.022,
+        graphite,
+      );
   }
   b.box(-0.004, 3.243, 5.74, 11.776, 0.186, 7.102, plaster);
   for (const s of [-1, 1]) {
@@ -140,7 +257,9 @@ export function installAmenities(build: Build) {
   group.rotation.y = frame.angle;
   group.name = "ICON level 8";
   group.userData = {
-    range: 64, eyeMin: 18, eyeMax: 34,
+    range: 64,
+    eyeMin: 18,
+    eyeMax: 34,
     center: new Vector3(x, amenityLevel + 2.52, z),
   };
   for (const mesh of group.children) mesh.castShadow = false;
@@ -151,7 +270,10 @@ export function installAmenities(build: Build) {
     if (!(p as any).approach) continue;
     (p as any).angle += frame.angle;
     (p as any).id = "ICON/8/" + (p as any).id.slice(5);
-    (p as any).approach = [...frame.point(...((p as any).approach as [any])), amenityLevel + (p as any).approach[2]];
+    (p as any).approach = [
+      ...frame.point(...((p as any).approach as [any])),
+      amenityLevel + (p as any).approach[2],
+    ];
   }
   return { group, actions: b.actions, seats: b.seats };
 }

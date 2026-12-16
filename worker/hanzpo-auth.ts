@@ -15,7 +15,8 @@ function b64urlDecode(s: string) {
     (c) => c.charCodeAt(0),
   );
 }
-const decodeJson = (s: string) => JSON.parse(new TextDecoder().decode(b64urlDecode(s)));
+const decodeJson = (s: string) =>
+  JSON.parse(new TextDecoder().decode(b64urlDecode(s)));
 
 function readCookie(header: any, name: string) {
   for (const part of (header ?? "").split(";")) {
@@ -24,7 +25,12 @@ function readCookie(header: any, name: string) {
   }
 }
 
-async function verifyToken(token: string, getKey: (kid: any) => Promise<any>, audience: string, now = Date.now() / 1000) {
+async function verifyToken(
+  token: string,
+  getKey: (kid: any) => Promise<any>,
+  audience: string,
+  now = Date.now() / 1000,
+) {
   const [h, p, s] = token.split(".");
   if (!h || !p || !s) return null;
   let head: any;
@@ -38,11 +44,21 @@ async function verifyToken(token: string, getKey: (kid: any) => Promise<any>, au
   try {
     if (
       !key ||
-      !(await crypto.subtle.verify(SIG, key, b64urlDecode(s), enc.encode(`${h}.${p}`)))
+      !(await crypto.subtle.verify(
+        SIG,
+        key,
+        b64urlDecode(s),
+        enc.encode(`${h}.${p}`),
+      ))
     )
       return null;
     const c = decodeJson(p);
-    if (c.iss !== AUTH_ORIGIN || c.aud !== audience || typeof c.exp !== "number" || c.exp <= now)
+    if (
+      c.iss !== AUTH_ORIGIN ||
+      c.aud !== audience ||
+      typeof c.exp !== "number" ||
+      c.exp <= now
+    )
       return null;
     if (typeof c.sub !== "string" || typeof c.email !== "string") return null;
     return {
@@ -64,7 +80,10 @@ async function remoteKey(kid: any) {
     const { keys } = await res.json();
     const map = new Map<any, CryptoKey>();
     for (const k of keys)
-      map.set(k.kid, await crypto.subtle.importKey("jwk", k, ALG, false, ["verify"]));
+      map.set(
+        k.kid,
+        await crypto.subtle.importKey("jwk", k, ALG, false, ["verify"]),
+      );
     jwks = { keys: map, fetched: now };
   }
   return jwks.keys.get(kid);

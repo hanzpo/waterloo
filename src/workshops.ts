@@ -21,7 +21,7 @@ export function workshops(b: Build) {
   for (const x of [235, 296]) {
     for (const z of [34, 85]) {
       const group = plates.filter(
-        (p) => (p.x < 261) === (x < 261) && (p.z < 60) === (z < 60),
+        (p) => p.x < 261 === x < 261 && p.z < 60 === z < 60,
       );
       if (group.length) roomPlates(b, x, 3, z, group);
     }
@@ -335,7 +335,11 @@ function paintClock(g: CanvasRenderingContext2D, w: number, h: number) {
   g.textAlign = "center";
   for (let i = 1; i <= 12; i++) {
     const angle = (i * PI) / 6;
-    g.fillText(i as any, w * 0.35 * Math.sin(angle), -h * 0.35 * Math.cos(angle));
+    g.fillText(
+      i as any,
+      w * 0.35 * Math.sin(angle),
+      -h * 0.35 * Math.cos(angle),
+    );
   }
   g.rotate(-1.086);
   g.fillRect(-3, -w * 0.241, 6, w * 0.273);

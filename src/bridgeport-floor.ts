@@ -3,7 +3,13 @@ import { apron, bridgeport } from "./bridgeport-lot.ts";
 
 export const marketFloor = 0.084;
 
-function market(building: string, u: number, v: number, angle: number, plan: number[][]) {
+function market(
+  building: string,
+  u: number,
+  v: number,
+  angle: number,
+  plan: number[][],
+) {
   const door = {
     ...bridgeport.door(building, u, v, angle, 2.68, marketFloor),
     kind: "slide",
@@ -14,21 +20,42 @@ function market(building: string, u: number, v: number, angle: number, plan: num
 
 export const markets = [
   market("WMT", 59, -9.5, 0, [
-    [56, -9.5], [62, -9.5], [62, -15.4], [96.2, -15.4],
-    [96.2, -82.5], [-18.8, -82.5], [-18.8, -15.4], [56, -15.4],
+    [56, -9.5],
+    [62, -9.5],
+    [62, -15.4],
+    [96.2, -15.4],
+    [96.2, -82.5],
+    [-18.8, -82.5],
+    [-18.8, -15.4],
+    [56, -15.4],
   ]),
   market("SBY", 151.4, -18.4, Math.PI / 4, [
-    [142.4, -9.4], [160.4, -27.4], [157.5, -31.7], [157.5, -77.9],
-    [101.4, -77.9], [101.4, -15.5], [107, -15.5], [107, -9.4],
+    [142.4, -9.4],
+    [160.4, -27.4],
+    [157.5, -31.7],
+    [157.5, -77.9],
+    [101.4, -77.9],
+    [101.4, -15.5],
+    [107, -15.5],
+    [107, -9.4],
   ]),
 ];
 
 export const bridgeportDoors = markets.map(({ door }) => door);
 
 export function marketPlace(index: number, name: string, aliases: string) {
-  const { door: { building: id, x, z, angle }, frame } = markets[index];
+  const {
+    door: { building: id, x, z, angle },
+    frame,
+  } = markets[index];
   return {
-    id, name, x, z, angle, aliases, interior: name,
+    id,
+    name,
+    x,
+    z,
+    angle,
+    aliases,
+    interior: name,
     walkIn: bridgeport.point(...frame.point(0, -4.7)),
     walkHeight: marketFloor,
   };
@@ -42,8 +69,15 @@ export function bridgeportAt(x: number, z: number) {
 
 // Street layer heights at the two crossings and the shared shop walk.
 const forecourt = [
-  [1.3, 3.72], [95, 3.72], [100.7, -2.1], [105.4, -2.1],
-  [142.6, -4.9], [164, -25.8], [172.1, -17.7], [144.3, 11.8], [1.3, 11.8],
+  [1.3, 3.72],
+  [95, 3.72],
+  [100.7, -2.1],
+  [105.4, -2.1],
+  [142.6, -4.9],
+  [164, -25.8],
+  [172.1, -17.7],
+  [144.3, 11.8],
+  [1.3, 11.8],
 ];
 export function bridgeportGrade(x: number, z: number) {
   if (x > 2175 || z > 1170) return;
@@ -53,10 +87,28 @@ export function bridgeportGrade(x: number, z: number) {
   if (onPlan(u, v, forecourt)) return 0.022;
 }
 
-export function marketFurniture(add: (building: any, kind: any, i: any, u: any, v: any, w: any, d: any) => void) {
-  function bank(id: string, kind: string, count: number, u: number, v: number, w: number, d: number, pitch: number) {
-    for (let i = 0; i < count; ++i)
-      add(id, kind, i, u + i * pitch, v, w, d);
+export function marketFurniture(
+  add: (
+    building: any,
+    kind: any,
+    i: any,
+    u: any,
+    v: any,
+    w: any,
+    d: any,
+  ) => void,
+) {
+  function bank(
+    id: string,
+    kind: string,
+    count: number,
+    u: number,
+    v: number,
+    w: number,
+    d: number,
+    pitch: number,
+  ) {
+    for (let i = 0; i < count; ++i) add(id, kind, i, u + i * pitch, v, w, d);
   }
   // Leave through aisles on each side of the entrance and across the
   // middle of each store. All the register lanes open into a cross aisle.
@@ -67,7 +119,8 @@ export function marketFurniture(add: (building: any, kind: any, i: any, u: any, 
     bank("WMT", "aisle", 9, 18.3, v, 1.34, 11.7, 4.17);
     bank("WMT", "aisle", 7, 63.1, v, 1.34, 11.7, 4.51);
   }
-  for (const v of [-19.9, -25]) bank("WMT", "produce", 4, -12.6, v, 3.86, 2.3, 6.55);
+  for (const v of [-19.9, -25])
+    bank("WMT", "produce", 4, -12.6, v, 3.86, 2.3, 6.55);
   bank("WMT", "promotion", 3, 15.4, -21.4, 2.72, 3.44, 4.36);
   bank("WMT", "promotion", 2, 85.3, -21.4, 2.72, 3.44, 4.36);
   bank("SBY", "register", 5, 116.6, -20.8, 1.24, 4.15, 4.08);

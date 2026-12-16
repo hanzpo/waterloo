@@ -12,12 +12,30 @@ let sashes: CanvasTexture;
 function suiteLights() {
   return canvas(512, 512, (g) => {
     const shades = [
-      [0, 64], [18, 109], [91, 91], [38, 43],
-      [36, 88], [0, 0], [19, 116], [27, 30],
-      [71, 33, 7, 7], [0, 3, 92, 81], [14, 21, 82, 107], [87, 87, 9, 9],
-      [24, 4], [97, 20], [0, 4, 40, 13], [82, 50, 94, 0],
+      [0, 64],
+      [18, 109],
+      [91, 91],
+      [38, 43],
+      [36, 88],
+      [0, 0],
+      [19, 116],
+      [27, 30],
+      [71, 33, 7, 7],
+      [0, 3, 92, 81],
+      [14, 21, 82, 107],
+      [87, 87, 9, 9],
+      [24, 4],
+      [97, 20],
+      [0, 4, 40, 13],
+      [82, 50, 94, 0],
     ];
-    function paint(c: string | CanvasGradient, x: number, y: number, w: number, h: number) {
+    function paint(
+      c: string | CanvasGradient,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+    ) {
       g.fillStyle = c;
       g.fillRect(x, y, w, h);
     }

@@ -127,7 +127,12 @@ export function uwpTrees(data: Campus) {
   data.trees = data.trees.filter(
     ([x, z]) => !(x >= 456 && x < 677 && z > 190 && z < 316),
   );
-  for (const [x, z, h, s, a] of [...planting, ...avenuePlanting, ...lesterPlanting, ...northLesterTrees])
+  for (const [x, z, h, s, a] of [
+    ...planting,
+    ...avenuePlanting,
+    ...lesterPlanting,
+    ...northLesterTrees,
+  ])
     data.trees.push([x, z, s, h / heights[s], a]);
 }
 

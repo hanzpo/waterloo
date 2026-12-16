@@ -55,7 +55,8 @@ export const aisle = [
 export function boardwalkPlazaTile(key: string, data: CityTile) {
   if (key !== "-8_6" && key !== "-8_7") return data;
   const north = key === "-8_6";
-  const point = (x: number, z: number) => onBoardwalk(x / 10 - 3200, z / 10 + (north ? 2400 : 2800));
+  const point = (x: number, z: number) =>
+    onBoardwalk(x / 10 - 3200, z / 10 + (north ? 2400 : 2800));
   const areas = data.a.filter(([kind, x, z]) => {
     if (kind !== 2) return true;
     const [u, v] = point(x, z);
@@ -68,8 +69,10 @@ export function boardwalkPlazaTile(key: string, data: CityTile) {
       continue;
     }
     const [u, v] = point(row[1], row[2]);
-    if (north && row[1] === 1871 && row[2] === 3532) paths.push(row.slice(0, -2));
-    else if (!north && row[1] === 1479 && row[2] === 54 && row.length > 5) paths.push([7, ...row.slice(-4)]);
+    if (north && row[1] === 1871 && row[2] === 3532)
+      paths.push(row.slice(0, -2));
+    else if (!north && row[1] === 1479 && row[2] === 54 && row.length > 5)
+      paths.push([7, ...row.slice(-4)]);
     else if (u < -71.2 || u > -16 || v < -36 || v > 41) paths.push(row);
   }
   return { ...data, a: areas, r: paths };
@@ -81,8 +84,15 @@ export function boardwalkPlazaLevel(x: number, z: number) {
   if (onPlan(u, v, plaza) || onPlan(u, v, aisle)) return apron;
 }
 
-export function radial(angle: number, radius: number, origin = splash): [number, number] {
-  return [origin[0] + Math.cos(angle) * radius, origin[1] + Math.sin(angle) * radius];
+export function radial(
+  angle: number,
+  radius: number,
+  origin = splash,
+): [number, number] {
+  return [
+    origin[0] + Math.cos(angle) * radius,
+    origin[1] + Math.sin(angle) * radius,
+  ];
 }
 
 export const chairs: number[][] = [];
@@ -101,14 +111,26 @@ for (const sign of [-1, 1]) {
 }
 
 export function boardwalkPlazaSeat(x: number, z: number, y: number) {
-  if (x < -3044 || x > -3016 || z < 2807 || z > 2839 || Math.abs(y - apron) > 0.16) return;
+  if (
+    x < -3044 ||
+    x > -3016 ||
+    z < 2807 ||
+    z > 2839 ||
+    Math.abs(y - apron) > 0.16
+  )
+    return;
   const [u, v] = onBoardwalk(x, z);
   for (let i = 0; i < chairs.length; i++) {
     const [a, b, angle] = chairs[i];
     const du = u - a,
       dv = v - b;
     const front = -du * Math.cos(angle) - dv * Math.sin(angle);
-    if (front < 0.54 || front > 1.27 || Math.abs(du * Math.sin(angle) - dv * Math.cos(angle)) > 0.48) continue;
+    if (
+      front < 0.54 ||
+      front > 1.27 ||
+      Math.abs(du * Math.sin(angle) - dv * Math.cos(angle)) > 0.48
+    )
+      continue;
     const [sx, sz] = atBoardwalk(a, b);
     return {
       id: "Boardwalk/Circle/" + i,

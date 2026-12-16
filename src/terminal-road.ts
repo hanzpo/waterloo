@@ -9,7 +9,8 @@ import { atDeck, zebra } from "./tutte-junction.ts";
 const xy = (edge: any[]) => edge.map(([x, z]) => [x, z]);
 export function terminalRoad(p: ReturnType<typeof ringPaving>) {
   const { slab, curb, line, white } = p;
-  const platform = (ring: number[][] | (number[] | undefined)[]) => slab(ring, t.path, 0.041);
+  const platform = (ring: number[][] | (number[] | undefined)[]) =>
+    slab(ring, t.path, 0.041);
   const apron = (ring: (number[] | undefined)[]) => slab(ring, t.stone, 0.015);
   // Two tails leave the ION table. One turns around the abutment and
   // the other goes straight along the upper bank of the pond.
@@ -160,7 +161,13 @@ export function terminalRoad(p: ReturnType<typeof ringPaving>) {
     t.stone,
     0.015,
   );
-  const quarter = (outside: number[][][], inside: number[][], far: number[][], bl: number[], br: number[]) => {
+  const quarter = (
+    outside: number[][][],
+    inside: number[][],
+    far: number[][],
+    bl: number[],
+    br: number[],
+  ) => {
     const [i, j] = outside;
     const [u, v] = inside;
     slab([...xy(i), u, bl], t.court, 0.034);
@@ -313,13 +320,7 @@ export function terminalRoad(p: ReturnType<typeof ringPaving>) {
   ];
   const e0 = [456.564, -187.49],
     e1 = [456.707, -179.632];
-  slab([
-    e0,
-    ...n2.slice(3),
-    [593.24, -185.04],
-    ...s2.slice(3).reverse(),
-    e1,
-  ]);
+  slab([e0, ...n2.slice(3), [593.24, -185.04], ...s2.slice(3).reverse(), e1]);
   apron([...n2.slice(0, 4), e0]);
   apron([...s2.slice(0, 4), e1]);
   platform([

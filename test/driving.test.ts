@@ -33,7 +33,13 @@ const blank = () => ({
   wheelbase: 2.81,
 });
 const dt = 1 / 90;
-function advance(car: ReturnType<typeof blank>, walls: Walls, n: number, input: { x?: number; y?: number; brake?: boolean }, sample: any = flat) {
+function advance(
+  car: ReturnType<typeof blank>,
+  walls: Walls,
+  n: number,
+  input: { x?: number; y?: number; brake?: boolean },
+  sample: any = flat,
+) {
   for (let i = 0; i < n; i++)
     drive(car as any, { x: 0, y: 0, ...input }, walls, dt, sample);
 }
@@ -90,7 +96,9 @@ test("Acceleration tapers towards a campus top speed and coasting slows on engin
     brake = { ...car };
   advance(coast, walls, 90, {});
   advance(brake, walls, 90, { y: -1 });
-  assert.ok(coast.velocity < car.velocity - 1 && coast.velocity > car.velocity - 3);
+  assert.ok(
+    coast.velocity < car.velocity - 1 && coast.velocity > car.velocity - 3,
+  );
   assert.ok(brake.velocity < car.velocity - 9.5 && brake.velocity > 0);
   assert.ok(!(coast as any).brake && (brake as any).brake);
 });
@@ -108,7 +116,8 @@ test("Weight transfer pitches the body under braking and rolls it out of a turn"
   assert.ok(car.angle > 0 && (car as any).roll > 0.02);
   advance(car, walls, 60, { x: 1, y: 1 });
   assert.ok((car as any).roll < -0.02);
-  for (const k of ["pitch", "roll"]) assert.ok(Math.abs(car[k as keyof typeof car]) < 0.07);
+  for (const k of ["pitch", "roll"])
+    assert.ok(Math.abs(car[k as keyof typeof car]) < 0.07);
 });
 
 test("Space at speed lets the rear step out and the car recovers when it is released", () => {
@@ -129,7 +138,10 @@ test("Space at speed lets the rear step out and the car recovers when it is rele
   assert.ok(skid.car.angle > grip.car.angle * 1.5);
   assert.ok(skid.car.velocity < grip.car.velocity - 2);
   advance(skid.car, walls, 180, { y: 1 });
-  assert.ok(Math.abs((skid.car as any).slide) < 0.1 && Math.abs((skid.car as any).yaw) < 0.1);
+  assert.ok(
+    Math.abs((skid.car as any).slide) < 0.1 &&
+      Math.abs((skid.car as any).yaw) < 0.1,
+  );
   const slow = { ...blank(), velocity: 2.5 };
   advance(slow, walls, 90, { x: -1, brake: true });
   assert.equal(slow.velocity, 0);
@@ -185,7 +197,9 @@ test("The nose stops before a low rail or step without firing a door contact or 
   advance(a, walls, 90, { y: 1 });
   assert.equal(a.travel, travel);
   walls.remove(rail);
-  advance(a, walls, 230, { y: 1 }, (_: number, z: number) => (z > 147 ? 1.42 : 0));
+  advance(a, walls, 230, { y: 1 }, (_: number, z: number) =>
+    z > 147 ? 1.42 : 0,
+  );
   assert.ok(a.z < 145.61);
   assert.ok((a as any).brake);
   advance(a, walls, 120, { y: -1 });
@@ -318,7 +332,8 @@ test("Every outdoor parking bay can be approached, driven out of and returned to
 });
 test("A car climbs a smooth grass bank more slowly than it drives on the flat, and holds on the brake", () => {
   const walls = new Walls();
-  const bank = (_: number, z: number) => Math.max(0, Math.min(3.5, 0.35 * (z - 140)));
+  const bank = (_: number, z: number) =>
+    Math.max(0, Math.min(3.5, 0.35 * (z - 140)));
   const climb = blank(),
     level = blank();
   advance(climb, walls, 420, { y: 1 }, bank);
@@ -334,7 +349,8 @@ test("A car climbs a smooth grass bank more slowly than it drives on the flat, a
 });
 test("A smooth bank at 60 and 30 frames a second is driven the same, and a ledge still stops the car", () => {
   const walls = new Walls();
-  const bank = (_: number, z: number) => Math.max(0, Math.min(3.5, 0.4 * (z - 160)));
+  const bank = (_: number, z: number) =>
+    Math.max(0, Math.min(3.5, 0.4 * (z - 160)));
   for (const step of [1 / 60, 1 / 30]) {
     const car = blank();
     for (let t = 0; t < 4; t += step)
@@ -342,7 +358,9 @@ test("A smooth bank at 60 and 30 frames a second is driven the same, and a ledge
     assert.ok(car.y > 3.5);
   }
   const car = blank();
-  advance(car, walls, 300, { y: 1 }, (_: number, z: number) => (z > 150 ? 0.45 : 0));
+  advance(car, walls, 300, { y: 1 }, (_: number, z: number) =>
+    z > 150 ? 0.45 : 0,
+  );
   assert.ok(car.z < 150);
 });
 test("A car already on ground steeper than the limit can still drive off it", () => {

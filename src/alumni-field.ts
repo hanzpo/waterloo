@@ -18,7 +18,13 @@ function standLevel(u: number, v: number) {
     if (width > 6.715) continue;
     // The aisle has two steps for every bench and a flat rear landing.
     const pitch = width < 0.711 ? 0.3615 : 0.723;
-    return apron + Math.min(1.15, (1 + Math.floor((v - 36.938) / pitch)) * (pitch < 0.4 ? 0.115 : 0.23));
+    return (
+      apron +
+      Math.min(
+        1.15,
+        (1 + Math.floor((v - 36.938) / pitch)) * (pitch < 0.4 ? 0.115 : 0.23),
+      )
+    );
   }
 }
 
@@ -30,8 +36,12 @@ export function alumniLevel(x: number, z: number) {
   const step = standLevel(u, v);
   if (step !== undefined) return step;
   if (v >= 36.68 && onPlan(u, v, standApron)) return apron;
-  if (v >= -39.968 && v <= -36.579 &&
-      (Math.abs(u + 42.581) <= 6.548 || Math.abs(u - 42.957) <= 6.548)) return apron;
+  if (
+    v >= -39.968 &&
+    v <= -36.579 &&
+    (Math.abs(u + 42.581) <= 6.548 || Math.abs(u - 42.957) <= 6.548)
+  )
+    return apron;
   for (const [x0, z0, x1, z1, outline] of paths) {
     if (u >= x0 && u <= x1 && v >= z0 && v <= z1 && onPlan(u, v, outline))
       return 0.091;
@@ -43,5 +53,7 @@ export function alumniName(x: number, z: number) {
   if (!p) return "";
   const [u, v] = p;
   if (standLevel(u, v) !== undefined) return "Ansley Alumni Field · Bleachers";
-  return Math.abs(u) <= 61.2 && Math.abs(v) <= 36.689 ? "Ansley Alumni Field" : "";
+  return Math.abs(u) <= 61.2 && Math.abs(v) <= 36.689
+    ? "Ansley Alumni Field"
+    : "";
 }

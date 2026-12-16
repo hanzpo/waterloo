@@ -59,8 +59,16 @@ export const earthDoors = [
   frame(eit,"Davis bridge",215.809,11.843,4.23,pi/2,2.04,"link",true),
 ];
 
-const within = (x: number, z: number, l: number, r: number, n: number, s: number) => x >= l && x <= r && z >= n && z <= s;
-const storey = (y: any) => (y < -0.57 || y === 0 ? low : y < 3.528 ? middle : high);
+const within = (
+  x: number,
+  z: number,
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+) => x >= l && x <= r && z >= n && z <= s;
+const storey = (y: any) =>
+  y < -0.57 || y === 0 ? low : y < 3.528 ? middle : high;
 
 // Switchback cores open onto the north and south cross corridors.
 // Only the outer landing is shared by the two half flights.
@@ -214,7 +222,12 @@ export function earthLevel(x: number, z: number, y: number | Matrix4 = 0) {
     return storey(y);
   if (x < 74.288 || x > 215.865 || z < -38.208 || z > 71.117) return;
   if (escFloor(x, z)) return chemistryLanding(x, z, y);
-  return loadingGrade(x,z) ?? terrace(x, z, y) ?? museumLanding(x, z, y) ?? earthGrade(x, z);
+  return (
+    loadingGrade(x, z) ??
+    terrace(x, z, y) ??
+    museumLanding(x, z, y) ??
+    earthGrade(x, z)
+  );
 }
 export function earthLocation(x: number, z: number, y = 0) {
   if (y > 0.561 && within(x, z, 72.308, 95.35, 38.072, 41.852))

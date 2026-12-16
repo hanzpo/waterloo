@@ -45,14 +45,26 @@ function limbSolver() {
     local = new Vector3();
   const parent = new Quaternion(),
     change = new Quaternion();
-  function aim(bone: SceneMesh, tip: SceneMesh, direction: Vector3, weight: number) {
+  function aim(
+    bone: SceneMesh,
+    tip: SceneMesh,
+    direction: Vector3,
+    weight: number,
+  ) {
     bone.parent!.getWorldQuaternion(parent).invert();
     local.copy(tip.position).normalize().applyQuaternion(bone.quaternion);
     dir.copy(direction).normalize().applyQuaternion(parent);
     change.setFromUnitVectors(local, dir).multiply(bone.quaternion);
     bone.quaternion.slerp(change, weight);
   }
-  function reach(a: SceneMesh, b: SceneMesh, c: SceneMesh, target: Vector3, pole: Vector3, t: number) {
+  function reach(
+    a: SceneMesh,
+    b: SceneMesh,
+    c: SceneMesh,
+    target: Vector3,
+    pole: Vector3,
+    t: number,
+  ) {
     a.getWorldPosition(origin);
     const l1 = origin.distanceTo(b.getWorldPosition(joint)),
       l2 = joint.distanceTo(c.getWorldPosition(dir));
@@ -92,17 +104,24 @@ interface Leg {
   tip?: Vector3;
 }
 
-function footPlacement(bones: Record<string, SceneMesh>, p: Player, floor: (x: any, z: any, height?: number) => any) {
+function footPlacement(
+  bones: Record<string, SceneMesh>,
+  p: Player,
+  floor: (x: any, z: any, height?: number) => any,
+) {
   const { reach } = limbSolver();
-  const legs = ["L", "R"].map((side, i) => ({
-    hip: bones["thigh_" + side],
-    knee: bones["calf_" + side],
-    ankle: bones["foot_" + side],
-    toe: bones["toe_" + side],
-    pole: new Vector3(i ? -0.095 : 0.095, 0, 1),
-    anchor: null,
-    elevation: 0,
-  }) as Leg);
+  const legs = ["L", "R"].map(
+    (side, i) =>
+      ({
+        hip: bones["thigh_" + side],
+        knee: bones["calf_" + side],
+        ankle: bones["foot_" + side],
+        toe: bones["toe_" + side],
+        pole: new Vector3(i ? -0.095 : 0.095, 0, 1),
+        anchor: null,
+        elevation: 0,
+      }) as Leg,
+  );
   // Store the two ends of each sole relative to their actual bind joints.
   for (const leg of legs) {
     const { ankle, toe } = leg;
@@ -121,7 +140,14 @@ function footPlacement(bones: Record<string, SceneMesh>, p: Player, floor: (x: a
     orientation = new Quaternion(),
     parent = new Quaternion();
   let turnPhase = 0;
-  return (dt: number, phase: number, stance: number, walk: number, yaw: number, pivot: number) => {
+  return (
+    dt: number,
+    phase: number,
+    stance: number,
+    walk: number,
+    yaw: number,
+    pivot: number,
+  ) => {
     const sin = Math.sin(p.angle),
       cos = Math.cos(p.angle);
     turnPhase = (turnPhase + (Math.abs(yaw) * dt) / 2.5) % 1;
@@ -184,7 +210,10 @@ function footPlacement(bones: Record<string, SceneMesh>, p: Player, floor: (x: a
 
 // Lower and tip the pelvis, then bend each leg back onto the sampled ankle
 // so a walk cycle keeps its footfalls under a crouched body.
-function crouchPose(bones: Record<string, SceneMesh>, rotate: (bone: any, x: number, y: number, z: number) => void) {
+function crouchPose(
+  bones: Record<string, SceneMesh>,
+  rotate: (bone: any, x: number, y: number, z: number) => void,
+) {
   const { reach } = limbSolver();
   const legs = ["L", "R"].map((side, i) => ({
     hip: bones["thigh_" + side],
@@ -257,13 +286,24 @@ const upperBody = [
 const quick = new Set(upperBody.slice(1).flatMap((n) => [n, n + "_upper"]));
 const legs = /^(hips|thigh|calf|foot|toe)_?/;
 const gestureMoves = {
-  punch: (side: number): [string, [number, number, number, number, number, number]] =>
+  punch: (
+    side: number,
+  ): [string, [number, number, number, number, number, number]] =>
     side === -1
       ? ["jab", [0, 0.05, t.punch.contact!, 0.23, t.punch.duration, 0.87]]
       : ["cross", [0, 0.13, t.punch.contact!, 0.33, t.punch.duration, 1]],
-  react: (): [string, [number, number, number, number]] => ["hit_head", [0, 0, t.react.duration, 0.43]],
-  stagger: (): [string, [number, number, number, number]] => ["hit_chest", [0, 0, t.stagger.duration, 0.33]],
-  toss: (): [string, [number, number, number, number, number, number]] => ["throw", [0, 0.05, t.toss.contact!, 0.37, t.toss.duration, 0.95]],
+  react: (): [string, [number, number, number, number]] => [
+    "hit_head",
+    [0, 0, t.react.duration, 0.43],
+  ],
+  stagger: (): [string, [number, number, number, number]] => [
+    "hit_chest",
+    [0, 0, t.stagger.duration, 0.33],
+  ],
+  toss: (): [string, [number, number, number, number, number, number]] => [
+    "throw",
+    [0, 0.05, t.toss.contact!, 0.37, t.toss.duration, 0.95],
+  ],
   barge: (): [string, [number, number, number, number, number, number]] => [
     "dash",
     [0, 0.02, t.barge.contact!, 0.12, t.barge.duration, 0.8],
@@ -377,7 +417,13 @@ export function studentPose(
     bars: any = null,
     grip = 0,
     fallen = false,
-    rising: { bones: (SceneMesh | Quaternion)[]; limp: any; low: Vector3; hips: SceneMesh; time?: any } | null = null;
+    rising: {
+      bones: (SceneMesh | Quaternion)[];
+      limp: any;
+      low: Vector3;
+      hips: SceneMesh;
+      time?: any;
+    } | null = null;
   // Rolling over swings the limbs under the body. Rest them on the ground.
   const { reach: bend } = limbSolver();
   const spot = new Vector3(),
@@ -392,7 +438,14 @@ export function studentPose(
         const knee = bones[middle + side].getWorldPosition(new Vector3()).y;
         if (spot.y >= low && knee >= low) continue;
         spot.y = Math.max(spot.y, low);
-        bend(bones[top + side], bones[middle + side], bones[tip + side], spot, above, 1);
+        bend(
+          bones[top + side],
+          bones[middle + side],
+          bones[tip + side],
+          spot,
+          above,
+          1,
+        );
       }
   }
   function cue(name: string, time: number, weight: number) {
@@ -405,14 +458,20 @@ export function studentPose(
   }
   // Pick the clips for the current state, then fade every move clip toward
   // its target weight. Locomotion fills whatever weight the moves leave.
-  function choose(sit: number, knocked: boolean, air: boolean, hopping: boolean) {
+  function choose(
+    sit: number,
+    knocked: boolean,
+    air: boolean,
+    hopping: boolean,
+  ) {
     want.clear();
     if (sit || p.board) return;
     if (knocked) {
       const left = p.down || Player.downTime - p.time;
       if (p.limp) return;
       if (left > moveLength.get_up) cue("knockback", Math.min(p.time, 0.83), 1);
-      else cue("get_up", clamp(moveLength.get_up - left, 0, moveLength.get_up), 1);
+      else
+        cue("get_up", clamp(moveLength.get_up - left, 0, moveLength.get_up), 1);
       return;
     }
     if (hopping) {
@@ -549,8 +608,7 @@ export function studentPose(
     } else if (!fallen && rig) {
       fallen = true;
       rising = null;
-      if (p.time < 0.5)
-        p.limp = new Ragdoll(rig, p);
+      if (p.time < 0.5) p.limp = new Ragdoll(rig, p);
     }
     const waking =
       p.limp && (p.down || Player.downTime - p.time) <= moveLength.get_up
@@ -558,7 +616,8 @@ export function studentPose(
         : null;
     if (waking) p.limp = null;
     choose(sit, knocked, air, hopping);
-    if (waking) for (const name of layers) level.set(name, +(name === "get_up"));
+    if (waking)
+      for (const name of layers) level.set(name, +(name === "get_up"));
     const rest = blend(dt);
     // Complete the last swing as the body settles over the supporting leg.
     settle = damp(settle, speed < 0.09 ? 0.115 : 0, 12, dt);
@@ -634,7 +693,9 @@ export function studentPose(
         rotate(bones["upperarm" + side], 0.5 * thrust, 0, 0);
     crouch = damp(
       crouch,
-      p.board || sit || knocked || hopping || air ? 0 : clamp(p.crouch ?? 0, 0, 1),
+      p.board || sit || knocked || hopping || air
+        ? 0
+        : clamp(p.crouch ?? 0, 0, 1),
       14,
       dt,
     );

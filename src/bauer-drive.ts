@@ -10,12 +10,20 @@ const graphite = 0x313335;
 
 function rim(x: number, z: number, radius: number, n: number, angle = 0) {
   return Array.from({ length: n }, (_, i) => {
-    const a = angle - 2 * Math.PI * i / n;
+    const a = angle - (2 * Math.PI * i) / n;
     return [x + Math.cos(a) * radius, z + Math.sin(a) * radius];
   });
 }
 
-function jacket(mesh: FrontageMesh, a: number[][], b: number[][], y: number, top: number, skin: string | number, tint?: number) {
+function jacket(
+  mesh: FrontageMesh,
+  a: number[][],
+  b: number[][],
+  y: number,
+  top: number,
+  skin: string | number,
+  tint?: number,
+) {
   for (let i = 0; i < a.length; i++) {
     const j = (i + 1) % a.length;
     mesh.quad(a[i], a[j], b[j], b[i], y, top, skin, tint);
@@ -57,7 +65,8 @@ function island(mesh: FrontageMesh) {
 }
 
 function bollard(mesh: FrontageMesh, u: number, v: number, lamp: boolean) {
-  const p = point(u, v), y = parkGrade(...p);
+  const p = point(u, v),
+    y = parkGrade(...p);
   const r = lamp ? 0.113 : 0.075;
   const body = rim(...p, r, 8);
   const band = y + (lamp ? 0.82 : 0.73);
@@ -68,18 +77,66 @@ function bollard(mesh: FrontageMesh, u: number, v: number, lamp: boolean) {
   mesh.collision(p, p, r, y - 0.15, y + 0.9);
 }
 
-function lamp(mesh: FrontageMesh, u: number, v: number, height: number, cross: boolean) {
-  const p = point(u, v), y = parkGrade(...p), top = y + height;
+function lamp(
+  mesh: FrontageMesh,
+  u: number,
+  v: number,
+  height: number,
+  cross: boolean,
+) {
+  const p = point(u, v),
+    y = parkGrade(...p),
+    top = y + height;
   const base = rim(...p, 0.26, 10);
   jacket(mesh, base, base, y - 0.12, y + 0.42, "concrete");
   mesh.cap(base, y + 0.42, "concrete");
   const side = mesh.face(p, cross ? point(u, v + 1) : point(u + 1, v));
-  side.box(-0.073, 0.073, y + 0.4, top, -0.073, 0.073, graphite, graphite, true);
-  side.box(-0.51, 0.51, top - 0.19, top - 0.11, -0.042, 0.042, graphite, graphite, true);
+  side.box(
+    -0.073,
+    0.073,
+    y + 0.4,
+    top,
+    -0.073,
+    0.073,
+    graphite,
+    graphite,
+    true,
+  );
+  side.box(
+    -0.51,
+    0.51,
+    top - 0.19,
+    top - 0.11,
+    -0.042,
+    0.042,
+    graphite,
+    graphite,
+    true,
+  );
   for (const dir of [-1, 1]) {
     const m = dir * 0.718;
-    side.box(m - 0.3, m + 0.3, top - 0.212, top - 0.065, -0.18, 0.18, graphite, graphite, true);
-    side.box(m - 0.23, m + 0.23, top - 0.24, top - 0.2, -0.134, 0.134, 0xdacfb7, 0xc3c1ab, true);
+    side.box(
+      m - 0.3,
+      m + 0.3,
+      top - 0.212,
+      top - 0.065,
+      -0.18,
+      0.18,
+      graphite,
+      graphite,
+      true,
+    );
+    side.box(
+      m - 0.23,
+      m + 0.23,
+      top - 0.24,
+      top - 0.2,
+      -0.134,
+      0.134,
+      0xdacfb7,
+      0xc3c1ab,
+      true,
+    );
   }
   mesh.collision(p, p, 0.26, y - 0.2, top);
 }
@@ -87,12 +144,22 @@ function lamp(mesh: FrontageMesh, u: number, v: number, height: number, cross: b
 export function bauerDrive(group: Group, edges: Edge[]) {
   const mesh = frontageMesh(group, edges);
   island(mesh);
-  for (const [i, u] of [-57.02, -54.26, -51.56, -48.94, -45.08, -42.44, -39.76, -37.06, -34.36].entries())
+  for (const [i, u] of [
+    -57.02, -54.26, -51.56, -48.94, -45.08, -42.44, -39.76, -37.06, -34.36,
+  ].entries())
     bollard(mesh, u, 63.48, i % 4 === 0);
-  for (const [i, a] of [0.55, 0.735, 0.92, 1.106, 1.29, 1.475, 1.66, 1.845, 2.03].entries())
-    bollard(mesh, 95.96 - 13.82 * Math.cos(a), 45.33 + 13.82 * Math.sin(a), i % 3 === 0);
+  for (const [i, a] of [
+    0.55, 0.735, 0.92, 1.106, 1.29, 1.475, 1.66, 1.845, 2.03,
+  ].entries())
+    bollard(
+      mesh,
+      95.96 - 13.82 * Math.cos(a),
+      45.33 + 13.82 * Math.sin(a),
+      i % 3 === 0,
+    );
   for (const v of [10.44, 23.88, 33.97]) {
-    const p = point(84.62, v), y = parkGrade(...p);
+    const p = point(84.62, v),
+      y = parkGrade(...p);
     const foot = rim(...p, 0.57, 4, Math.PI / 4 - 0.0719);
     const top = rim(...p, 0.73, 4, Math.PI / 4 - 0.0719);
     jacket(mesh, foot, top, y - 0.05, y + 0.84, 0x43403e);
@@ -101,7 +168,12 @@ export function bauerDrive(group: Group, edges: Edge[]) {
   }
   for (const v of [74.26, 99.17, 121.13, 143.42])
     for (const u of [-68.06, -40.86]) lamp(mesh, u, v, 8.45, false);
-  for (const [u, v] of [[83.08, 121.11], [100.22, 121.11], [119.86, 35.89], [119.86, 53.53]])
+  for (const [u, v] of [
+    [83.08, 121.11],
+    [100.22, 121.11],
+    [119.86, 35.89],
+    [119.86, 53.53],
+  ])
     lamp(mesh, u, v, 8.74, true);
   mesh.finish("Father David Bauer Drive");
 }

@@ -1,4 +1,3 @@
-
 import { albertEast, albertSouth, columbiaNorth } from "./columbia-ties.ts";
 
 // Survey ties across University Avenue West. x runs east towards Lester.
@@ -77,7 +76,11 @@ const universityStations = sections.map(([z, ...h]) => ({
 export function joinUniversity(cut: number[][]) {
   return cut.flatMap(([u, v]) =>
     u === tie[0] && v === columbiaNorth
-      ? [[albertEast, v], [albertEast, albertSouth], [universityEdge[0], albertSouth]]
+      ? [
+          [albertEast, v],
+          [albertEast, albertSouth],
+          [universityEdge[0], albertSouth],
+        ]
       : u === tie[0] && v === tie[1]
         ? [universityEdge, [west, universityEdge[1]], [west, v]]
         : [[u, v]],

@@ -61,8 +61,24 @@ function cabin(levels: number[] | (number | number[][])[], through: number) {
   for (const side of [-1, 1]) {
     const u = 0.225 + 0.825 * side;
     b.box(centre - 0.029, 1.18, u, depth - 0.118, 2.362, 0.059, 0xc39e71);
-    b.box(centre - 0.029, 0.075, u - 0.035 * side, depth - 0.122, 0.15, 0.028, black);
-    b.box(centre - 0.043, 0.912, u - 0.105 * side, depth - 0.449, 0.062, 0.073, steel);
+    b.box(
+      centre - 0.029,
+      0.075,
+      u - 0.035 * side,
+      depth - 0.122,
+      0.15,
+      0.028,
+      black,
+    );
+    b.box(
+      centre - 0.043,
+      0.912,
+      u - 0.105 * side,
+      depth - 0.449,
+      0.062,
+      0.073,
+      steel,
+    );
     for (const i of [centre - depth / 2 + 0.2965, -0.484])
       b.box(i, 0.91, u - 0.075 * side, 0.049, 0.048, 0.096, steel);
     for (const i of [centre - 0.349, centre + 0.222])
@@ -102,14 +118,16 @@ export function installSouthLift(world: World) {
 }
 
 export function installNrbLift(world: World) {
-  const [x,z] = nrbFrame.point(58.105,-3.184);
-  return installLift(world,{
-    title:"New Residence Building",
-    label:"NRB lift 3 · Lobby",
-    x,z,angle:nrbFrame.angle,
-    levels:nrbLevels,
-    names:["1 · Reception and games room","2 · CPH bridge and study lounges"],
-    indicators:["1","2"]
+  const [x, z] = nrbFrame.point(58.105, -3.184);
+  return installLift(world, {
+    title: "New Residence Building",
+    label: "NRB lift 3 · Lobby",
+    x,
+    z,
+    angle: nrbFrame.angle,
+    levels: nrbLevels,
+    names: ["1 · Reception and games room", "2 · CPH bridge and study lounges"],
+    indicators: ["1", "2"],
   });
 }
 
@@ -120,7 +138,11 @@ export function installLectureLift(world: World) {
     x: 45.137,
     z: 292.792,
     levels: lectureLevels,
-    names: ["B1 · Lower lecture rows and tunnels", "1 · ASU Tuck Shop", "2 · AL 208–211"],
+    names: [
+      "B1 · Lower lecture rows and tunnels",
+      "1 · ASU Tuck Shop",
+      "2 · AL 208–211",
+    ],
   });
 }
 
@@ -132,7 +154,11 @@ export function installHageyLift(world: World) {
     z: 382.298,
     through: 2.586,
     levels: hageyLevels,
-    names: ["1 · Founders Hall", "2 · Project Cube and balcony", "3 · Study Deck"],
+    names: [
+      "1 · Founders Hall",
+      "2 · Project Cube and balcony",
+      "3 · Study Deck",
+    ],
     indicators: ["1", "2", "3"],
   });
 }
@@ -145,7 +171,11 @@ export function installTheatreLift(world: World) {
     z: 389.691,
     south: true,
     levels: hageyLevels,
-    names: ["1 · Theatre lobby and Studio 180", "2 · Balcony and Finance Lab", "3 · Faculty offices"],
+    names: [
+      "1 · Theatre lobby and Studio 180",
+      "2 · Balcony and Finance Lab",
+      "3 · Faculty offices",
+    ],
     indicators: ["1", "2", "3"],
   });
 }
@@ -158,7 +188,12 @@ export function installPollockLift(world: World) {
     z: 165.203,
     levels: cphLevels,
     south: true,
-    names: ["1 · Multimedia and CnD", "2 · Engineering offices", "3 · Civil classrooms and DWE", "4 · Management Sciences"],
+    names: [
+      "1 · Multimedia and CnD",
+      "2 · Engineering offices",
+      "3 · Civil classrooms and DWE",
+      "4 · Management Sciences",
+    ],
     indicators: ["1", "2", "3", "4"],
   });
 }
@@ -196,9 +231,36 @@ export function installTathamLift(world: World) {
 // SCH opens east with a deep jamb to the south. The TC doors open
 // north and telescope to the west. Reflect the cabin and landing
 // leaves together and keep the floor indicator legible on both.
-export interface Options { title: string; label: string; x: number; z: number; levels: number[] | (number | number[][])[]; names: string[]; north?: boolean; south?: boolean; through?: number; angle?: number; indicators?: string[] }
+export interface Options {
+  title: string;
+  label: string;
+  x: number;
+  z: number;
+  levels: number[] | (number | number[][])[];
+  names: string[];
+  north?: boolean;
+  south?: boolean;
+  through?: number;
+  angle?: number;
+  indicators?: string[];
+}
 
-export function installLift(world: World, { title, label, x, z, levels, names, north, south, through = 0, angle=0, indicators = codes }: Options) {
+export function installLift(
+  world: World,
+  {
+    title,
+    label,
+    x,
+    z,
+    levels,
+    names,
+    north,
+    south,
+    through = 0,
+    angle = 0,
+    indicators = codes,
+  }: Options,
+) {
   const b = new Build(Infinity);
   // Only the Hub lift opens through the back on its lowest landing.
   const back = (i: number) => through > 0 && i === 0;
@@ -209,7 +271,7 @@ export function installLift(world: World, { title, label, x, z, levels, names, n
       0,
       0.275,
       0.153,
-      (back(i) ? -1 : 1) * Math.PI / 2,
+      ((back(i) ? -1 : 1) * Math.PI) / 2,
       (g, W, H) => {
         g.fillStyle = "#17181a";
         g.fillRect(0, 0, W, H);
@@ -225,7 +287,11 @@ export function installLift(world: World, { title, label, x, z, levels, names, n
       },
       96,
     );
-    const slide = doors(b.group, back(i) ? 0.028 - through : -0.028, y as number);
+    const slide = doors(
+      b.group,
+      back(i) ? 0.028 - through : -0.028,
+      y as number,
+    );
     slide(0);
     return slide;
   });
@@ -242,16 +308,40 @@ export function installLift(world: World, { title, label, x, z, levels, names, n
   assembly.userData.range = 44;
   assembly.userData.center = assembly.position;
   world.group.add(assembly);
-  let ride: { from: number; to: number; path: { duration: number; stop: number; at: (time: any) => { u: number; v: number; y: number; origin: number; destination: number; door: number; heading: number; inside: number } }; time: number; tone: any; camera?: any } | undefined;
+  let ride:
+    | {
+        from: number;
+        to: number;
+        path: {
+          duration: number;
+          stop: number;
+          at: (time: any) => {
+            u: number;
+            v: number;
+            y: number;
+            origin: number;
+            destination: number;
+            door: number;
+            heading: number;
+            inside: number;
+          };
+        };
+        time: number;
+        tone: any;
+        camera?: any;
+      }
+    | undefined;
   function floor(p: Player) {
     return levels.findIndex((h) => Math.abs(p.y - (h as number)) < 0.095);
   }
   // The Lot A shaft follows University Avenue. Keep the passenger,
   // camera and call-button bounds in the same frame as the car.
-  const c = Math.cos(assembly.rotation.y), sine = Math.sin(assembly.rotation.y);
+  const c = Math.cos(assembly.rotation.y),
+    sine = Math.sin(assembly.rotation.y);
   const mirror = north ? -1 : 1;
-  const along = (p: Pick<Car, "x" | "z">) => (p.x-x)*c-(p.z-z)*sine;
-  const across = (p: Pick<Car, "x" | "z">) => mirror*((p.x-x)*sine+(p.z-z)*c);
+  const along = (p: Pick<Car, "x" | "z">) => (p.x - x) * c - (p.z - z) * sine;
+  const across = (p: Pick<Car, "x" | "z">) =>
+    mirror * ((p.x - x) * sine + (p.z - z) * c);
   function distance(p: Player | Car, i: number) {
     return back(i) ? -through - along(p) : along(p);
   }
@@ -270,7 +360,13 @@ export function installLift(world: World, { title, label, x, z, levels, names, n
       across(p) < 0.93
     );
   }
-  function call(p: Player, open: () => void, button: (label: any, press: any) => void, close: () => void, tone: () => void) {
+  function call(
+    p: Player,
+    open: () => void,
+    button: (label: any, press: any) => void,
+    close: () => void,
+    tone: () => void,
+  ) {
     if (!at(p)) return;
     const from = floor(p);
     (open as any)(title + " · Elevator");
@@ -280,7 +376,13 @@ export function installLift(world: World, { title, label, x, z, levels, names, n
         close();
         if (!at(p) || floor(p) !== from) return;
         // The upper corridor is only 1.52 m wide.
-        const path = trip(distance(p, from), across(p), levels[from] as number, levels[to] as number, 0.866);
+        const path = trip(
+          distance(p, from),
+          across(p),
+          levels[from] as number,
+          levels[to] as number,
+          0.866,
+        );
         ride = { from, to, path, time: 0, tone };
         p.speed = p.vx = p.vz = p.lean = p.waving = 0;
         p.change("idle");
@@ -310,24 +412,37 @@ export function installLift(world: World, { title, label, x, z, levels, names, n
     if (car.rear && back(s!.from) !== back(s!.to)) {
       // Align and board from the chosen landing. Shift to the opposite
       // doorway while the car is moving and both sets of leaves are shut.
-      const fraction = (a.y - (levels[s!.from] as number)) / ((levels[s!.to] as number) - (levels[s!.from] as number));
+      const fraction =
+        (a.y - (levels[s!.from] as number)) /
+        ((levels[s!.to] as number) - (levels[s!.from] as number));
       const rear = back(s!.from) ? 1 - fraction : fraction;
       a.u -= rear * (through + 2 * a.u);
-      a.heading = (back(s!.from) ? 1 : -1) * Math.PI / 2;
+      a.heading = ((back(s!.from) ? 1 : -1) * Math.PI) / 2;
       car.rear(back(s!.from) ? a.origin : a.destination);
       car.slide(back(s!.to) ? a.origin : a.destination);
     } else {
       car.rear?.(0);
       car.slide(a.door);
     }
-    a.heading = north ? -Math.PI / 2 - a.heading : assembly.rotation.y+a.heading;
-    walkPassenger(p, dt, x+a.u*c+mirror*a.v*sine, z-a.u*sine+mirror*a.v*c, a);
+    a.heading = north
+      ? -Math.PI / 2 - a.heading
+      : assembly.rotation.y + a.heading;
+    walkPassenger(
+      p,
+      dt,
+      x + a.u * c + mirror * a.v * sine,
+      z - a.u * sine + mirror * a.v * c,
+      a,
+    );
     s!.camera = a;
     if (time >= s!.path.duration) cancel();
   }
   const watch = followRiders(
     levels,
-    (p: Car, i: number): [number, number] => [i < 0 ? Math.max(along(p), -1) : distance(p, i), across(p)],
+    (p: Car, i: number): [number, number] => [
+      i < 0 ? Math.max(along(p), -1) : distance(p, i),
+      across(p),
+    ],
     (i, amount) => slides[i](amount),
     (y: number, amount, i) => {
       car.mesh.visible = y !== null;

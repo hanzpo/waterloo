@@ -63,7 +63,10 @@ function session() {
   const p = new Player(),
     walls = new Walls();
   p.place(0, 0, Math.PI);
-  function advance(n: number, input: { y?: number; run?: boolean; x?: number; brake?: boolean } = {}) {
+  function advance(
+    n: number,
+    input: { y?: number; run?: boolean; x?: number; brake?: boolean } = {},
+  ) {
     for (let i = 0; i < Math.round(n * 90); i++)
       p.step(1 / 90, { x: 0, y: 0, ...input }, 0, walls, false);
   }
@@ -130,7 +133,10 @@ function scooter(x = 0, z = 0, angle = Math.PI, dt = 1 / 90) {
     walls = new Walls();
   p.place(x, z, angle);
   p.mount({ x, z, angle });
-  const advance = (n: number, input: { y?: number; brake?: boolean; x?: number } = {}) => {
+  const advance = (
+    n: number,
+    input: { y?: number; brake?: boolean; x?: number } = {},
+  ) => {
     for (let i = 0; i < Math.round(n / dt); i++)
       p.step(dt, { x: 0, y: 0, ...input }, 0, walls, false);
   };
@@ -277,7 +283,8 @@ test("all doors, spawns and exits are in the walkable region", () => {
       player.place(x, z, 0);
       player.bounds();
       assert.ok(Math.hypot(player.x - x, player.z - z) < 1e-6, place.id);
-      const stationLevel = stationFloors[place.id as keyof typeof stationFloors];
+      const stationLevel =
+        stationFloors[place.id as keyof typeof stationFloors];
       if (stationLevel) {
         assert.ok(Number.isFinite(stationLevel(x, z)), place.id);
         assert.equal(groundY(x, z), stationLevel(x, z));
@@ -285,11 +292,18 @@ test("all doors, spawns and exits are in the walkable region", () => {
       }
       if (["CM", "CMM", "CMG"].includes(place.id)) {
         assert.ok(conestogaLot(x, z), place.id);
-        assert.equal(groundY(...(place.walkIn as [any, any])), (place as any).walkHeight, place.id);
+        assert.equal(
+          groundY(...(place.walkIn as [any, any])),
+          (place as any).walkHeight,
+          place.id,
+        );
         continue;
       }
       if (["WWS", "ION-WPS", "BWP"].includes(place.id)) {
-        assert.ok(Number.isFinite(platformHeight(x, z) ?? streetHeight(x, z)), place.id);
+        assert.ok(
+          Number.isFinite(platformHeight(x, z) ?? streetHeight(x, z)),
+          place.id,
+        );
         continue;
       }
       if (["WTS", "WPS", "WPL", "CIGI", "CCGG", "BMO"].includes(place.id)) {
@@ -302,12 +316,20 @@ test("all doors, spawns and exits are in the walkable region", () => {
       }
       if (courtArrivals.some(({ id }) => id === place.id)) {
         assert.ok(Number.isFinite(uwpCourtLevel(x, z)), place.id);
-        assert.equal(uwpCourtLevel(...(place.walkIn as [any, any])), (place as any).walkHeight, place.id);
+        assert.equal(
+          uwpCourtLevel(...(place.walkIn as [any, any])),
+          (place as any).walkHeight,
+          place.id,
+        );
         continue;
       }
       if (place.id === "EH" || place.id === "BH") {
         assert.ok(Number.isFinite(towerLevel(x, z)), place.id);
-        assert.equal(towerLevel(...(place.walkIn as [any, any])), (place as any).walkHeight, place.id);
+        assert.equal(
+          towerLevel(...(place.walkIn as [any, any])),
+          (place as any).walkHeight,
+          place.id,
+        );
         continue;
       }
       if (place.id === "REV" || place.id === "V1") {
@@ -323,22 +345,34 @@ test("all doors, spawns and exits are in the walkable region", () => {
         const y = laurierLevel(x, z);
         assert.ok(Number.isFinite(y), place.id);
         assert.equal(groundY(x, z), y);
-        assert.equal(laurierLevel(...(place.walkIn as [any, any])), (place as any).walkHeight);
+        assert.equal(
+          laurierLevel(...(place.walkIn as [any, any])),
+          (place as any).walkHeight,
+        );
         continue;
       }
       if (place.id === "BRH") {
         const floor = brhLevel(x, z, (place as any).walkHeight);
         assert.ok(Number.isFinite(floor), place.id);
         assert.equal(groundY(x, z, (place as any).walkHeight), floor);
-        assert.equal(brhLevel(...(place.walkIn as [any, any]), (place as any).walkHeight), (place as any).walkHeight);
+        assert.equal(
+          brhLevel(...(place.walkIn as [any, any]), (place as any).walkHeight),
+          (place as any).walkHeight,
+        );
         continue;
       }
       if (place.id === "CLV") {
         // The village lies west of the original campus square. The porch,
         // its approach and the exit all sit on the same surveyed hillside.
         assert.ok(Number.isFinite(lakeGrade(x, z)));
-        assert.equal(lakeLevel(...(place.walkIn as [any, any]), true), place.interior);
-        assert.equal(groundY(...(place.walkIn as [any, any])), (place as any).walkHeight);
+        assert.equal(
+          lakeLevel(...(place.walkIn as [any, any]), true),
+          place.interior,
+        );
+        assert.equal(
+          groundY(...(place.walkIn as [any, any])),
+          (place as any).walkHeight,
+        );
         continue;
       }
       if (place.id === "LWP") {
@@ -542,9 +576,15 @@ test("A jetpack climbs while held, steers over low walls, stops at tall ones and
   assert.ok(p.air && p.y > ground + 8, `climbed to ${p.y}`);
   assert.equal(p.state, "jump");
   run(400, { x: 1 });
-  assert.ok(p.x > -148 && p.x < -140, `over the low wall, stopped by the tall one at ${p.x}`);
+  assert.ok(
+    p.x > -148 && p.x < -140,
+    `over the low wall, stopped by the tall one at ${p.x}`,
+  );
   run(5000, { up: true });
-  assert.ok(p.y <= Player.ceiling && p.y > Player.ceiling - 1, `ceiling ${p.y}`);
+  assert.ok(
+    p.y <= Player.ceiling && p.y > Player.ceiling - 1,
+    `ceiling ${p.y}`,
+  );
   p.place(-160, 410, 0);
   p.jet = true;
   run(200, { up: true });

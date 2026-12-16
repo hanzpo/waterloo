@@ -19,7 +19,17 @@ const banks = [
   [3.543, 16.053],
 ];
 
-function door(portal: string, u: number, v: number, across: boolean, width: number, y: number, swing: number, hinge?: number, poolGlass = false) {
+function door(
+  portal: string,
+  u: number,
+  v: number,
+  across: boolean,
+  width: number,
+  y: number,
+  swing: number,
+  hinge?: number,
+  poolGlass = false,
+) {
   return {
     ...frame.door("PAC", u, v, across ? Math.PI / 2 : 0, width, y, true),
     kind: "pool",
@@ -76,8 +86,14 @@ export function poolHeight(x: number, z: number, y = 0) {
   if (u > east) return;
   // The deck passage is a single narrow dogleg. At the same elevation
   // the opposite corner is a solid wall behind the vending alcove.
-  if(y < -1.21 && v > -35.982 && v < -22.219 &&
-    (u < 12.724 || u > 14.551) && !(u >= -7.885 && u <= -5.785 && v >= -23.099))return;
+  if (
+    y < -1.21 &&
+    v > -35.982 &&
+    v < -22.219 &&
+    (u < 12.724 || u > 14.551) &&
+    !(u >= -7.885 && u <= -5.785 && v >= -23.099)
+  )
+    return;
   if (v < front) {
     if (u < -13.62 || u > 17.82) return;
     return deck;
@@ -127,15 +143,36 @@ export function poolCeiling(x: number, z: number, y: number) {
   return v < -26.651 ? 4.385 : 3.487;
 }
 
-export interface Target { add: (a: number[], b: number[], r?: number, high?: boolean, travel?: number) => { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }; rect: (x: number, z: number, w: number, d: number, high?: boolean) => void }
+export interface Target {
+  add: (
+    a: number[],
+    b: number[],
+    r?: number,
+    high?: boolean,
+    travel?: number,
+  ) => {
+    x: number;
+    z: number;
+    dx: number;
+    dz: number;
+    r: number;
+    high: boolean;
+    lowY: number;
+    highY: number;
+  };
+  rect: (x: number, z: number, w: number, d: number, high?: boolean) => void;
+}
 
 export function poolWalls(walls: Walls) {
-  const at = (low: number, high: number) => floorWalls(walls.between(low, high), frame);
+  const at = (low: number, high: number) =>
+    floorWalls(walls.between(low, high), frame);
   const lower = at(deck - 0.43, -0.386),
     room = at(-0.161, 5.041),
     shell = at(deck - 0.43, 4.935);
-  const edge = (target: Target, v: number, a: number, b: number, r = 0.074) => target.add([a, v], [b, v], r);
-  const side = (target: Target, u: number, a: number, b: number, r = 0.074) => target.add([u, a], [u, b], r);
+  const edge = (target: Target, v: number, a: number, b: number, r = 0.074) =>
+    target.add([a, v], [b, v], r);
+  const side = (target: Target, u: number, a: number, b: number, r = 0.074) =>
+    target.add([u, a], [u, b], r);
 
   // Line of the ceramic finish, the enclosed store and stairs on deck.
   edge(shell, -74.713, -12.426, 17.366);

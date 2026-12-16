@@ -54,7 +54,14 @@ const north = Math.PI,
   south = 0;
 // The 2.12 m doors swing below the fixed upper lites of the curtain wall.
 // The door closer and operating rail belong to each individual leaf.
-function courtPair(name: string, u: number, v: number, angle: number, internal = false, span = 26) {
+function courtPair(
+  name: string,
+  u: number,
+  v: number,
+  angle: number,
+  internal = false,
+  span = 26,
+) {
   const [x, z] = station(u, v);
   const width = span * (angle === east ? dz : dx);
   return {
@@ -104,8 +111,15 @@ const point = (u: number, v: number, y: number): [number, number, number] => {
   const [x, z] = station(u, v);
   return [x, y, z];
 };
-const steps = (u: number, v: number, y: number, t: number, h: number, n = 13, pad = 0) =>
-  flight(point(u, v, y), point(u, t, h), dx * 24, n, pad);
+const steps = (
+  u: number,
+  v: number,
+  y: number,
+  t: number,
+  h: number,
+  n = 13,
+  pad = 0,
+) => flight(point(u, v, y), point(u, t, h), dx * 24, n, pad);
 const firstClimb = steps(485, 393, ground, 553, second, 24, 3.31);
 const redStairs = [
   // lower level, ascend at, return at, bridge edge, turn, outside edge
@@ -134,10 +148,7 @@ const redStairs = [
     back: steps(b, turn, mid, edge, high),
   };
 });
-const redFlights = [
-  firstClimb,
-  ...redStairs.flatMap((r) => [r.up, r.back]),
-];
+const redFlights = [firstClimb, ...redStairs.flatMap((r) => [r.up, r.back])];
 
 // Segments are traced independently for each landing. The two short links
 // overlook the pitch and event rooms. They end one storey below Faculty Hall.
@@ -254,8 +265,14 @@ export function e7Walls(walls: Walls) {
   for (const p of groundPlan) line(full, p);
   labWalls(full);
   outreachWalls(full);
-  const obstacle = (wall: Walls, l: number, r: number, n: number, b: number, high = false) =>
-    line(wall, [l, n, r, n, r, b, l, b, l, n], high, 0.018);
+  const obstacle = (
+    wall: Walls,
+    l: number,
+    r: number,
+    n: number,
+    b: number,
+    high = false,
+  ) => line(wall, [l, n, r, n, r, b, l, b, l, n], high, 0.018);
   for (const a of [
     [497, 509, 793, 888],
     [508, 552, 747, 764],
@@ -372,9 +389,7 @@ export function e7Walls(walls: Walls) {
 // separate bridges. On 7 only the short red stair landing remains.
 function hasSlab(u: number, v: number, n: number) {
   if (n === 0)
-    return u < 601
-      ? v >= 102 && v <= 1007
-      : u <= 947 || v <= 555 || v >= 685;
+    return u < 601 ? v >= 102 && v <= 1007 : u <= 947 || v <= 555 || v >= 685;
   if (n === 1) {
     if (u < 601 && (v < 44 || v > 1045)) return false;
     // The double-height RoboHub extends east of the atrium. The other

@@ -156,27 +156,37 @@ function tenants(b: Build) {
     word(g, "PREMIER OPTICAL", 436, 54, 65, 469);
   });
   // Street menu behind the full-height sidelight left of the pizza entrance.
-  sign(13.362, 1.304, 25.512, 2.847, 1.264, 0, 450, 200, (g: CanvasRenderingContext2D) => {
-    tile(g, 450, 200, "#af211e");
-    word(g, "PICK UP SPECIAL", 120, 34, 27, 205);
-    for (const [x, y, r] of [
-      [320, 100, 87],
-      [79, 123, 54],
-      [184, 122, 41],
-    ]) {
-      circle(g, x, y, r, "#da8737");
-      circle(g, x, y, r * 0.89, "#f4c779");
-      for (const [u, v] of [
-        [0, 0],
-        [-0.42, -0.44],
-        [0.44, -0.34],
-        [-0.45, 0.31],
-        [0.2, 0.57],
-        [0.62, 0.15],
-      ])
-        circle(g, x + u * r, y + v * r, r * 0.16, "#b33c1d");
-    }
-  });
+  sign(
+    13.362,
+    1.304,
+    25.512,
+    2.847,
+    1.264,
+    0,
+    450,
+    200,
+    (g: CanvasRenderingContext2D) => {
+      tile(g, 450, 200, "#af211e");
+      word(g, "PICK UP SPECIAL", 120, 34, 27, 205);
+      for (const [x, y, r] of [
+        [320, 100, 87],
+        [79, 123, 54],
+        [184, 122, 41],
+      ]) {
+        circle(g, x, y, r, "#da8737");
+        circle(g, x, y, r * 0.89, "#f4c779");
+        for (const [u, v] of [
+          [0, 0],
+          [-0.42, -0.44],
+          [0.44, -0.34],
+          [-0.45, 0.31],
+          [0.2, 0.57],
+          [0.62, 0.15],
+        ])
+          circle(g, x + u * r, y + v * r, r * 0.16, "#b33c1d");
+      }
+    },
+  );
   sign(
     -20.153,
     1.164,
@@ -194,12 +204,32 @@ function tenants(b: Build) {
     256,
   );
 }
-function tileAt(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, colour: string) {
+function tileAt(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  colour: string,
+) {
   g.fillStyle = colour;
   g.fillRect(x, y, w, h);
 }
 function walks(b: Build) {
-  const slab = (p: [number[], number[] | Point, number[] | Point, number[] | Point, (number[] | Point)?, number[]?] | Point[], h = 0.006, m = t.path) => drape(b, p, h, m);
+  const slab = (
+    p:
+      | [
+          number[],
+          number[] | Point,
+          number[] | Point,
+          number[] | Point,
+          (number[] | Point)?,
+          number[]?,
+        ]
+      | Point[],
+    h = 0.006,
+    m = t.path,
+  ) => drape(b, p, h, m);
   slab([
     [phillipX(-387.87), -387.87],
     [612.477, -387.87],
@@ -379,7 +409,9 @@ function parking(b: Build) {
       t.stone,
     );
     b.box(edge(c), cap + 0.046, c, 0.36, 0.09, e - rampNorth, 0xd0cabe, 0.028);
-    b.walls.below(cap + 0.09).add([edge(rampNorth), rampNorth], [edge(e), e], 0.19);
+    b.walls
+      .below(cap + 0.09)
+      .add([edge(rampNorth), rampNorth], [edge(e), e], 0.19);
   }
   const x = (rampWest(rampNorth) + rampEast(rampNorth)) * 0.5;
   // The shutter folds back into the opening at each joint. Both jambs
@@ -434,11 +466,13 @@ function parking(b: Build) {
     slat(a + 0.029, z - 0.033, 0.079, 0.079);
     slat(z - 0.033, z, 0.079, 0.042);
   }
-  b.walls.below(cap + 0.09).add(
-    [rampWest(rampNorth), rampNorth],
-    [rampEast(rampNorth), rampNorth],
-    0.269,
-  );
+  b.walls
+    .below(cap + 0.09)
+    .add(
+      [rampWest(rampNorth), rampNorth],
+      [rampEast(rampNorth), rampNorth],
+      0.269,
+    );
 }
 export function icon(b: Build, data: Campus) {
   // Plant at the soil line in the raised masonry beds.

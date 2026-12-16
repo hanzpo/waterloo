@@ -13,20 +13,46 @@ const base = -0.18;
 const parapet = 10.32;
 const white = 0xe6e7e5;
 
-function splitGlazing(f: Frontage, l: number, r: number, sill: number, top: number, count: number) {
+function splitGlazing(
+  f: Frontage,
+  l: number,
+  r: number,
+  sill: number,
+  top: number,
+  count: number,
+) {
   const width = (r - l) / count;
   for (let i = 0; i < count; i++) {
     const x = l + width * i;
     f.panel(x, x + width * 0.52, sill, top, "siding", 0, whites[i % 4]);
-    f.panel(x + width * 0.52, x + width, sill, top, i % 4 ? "lab" : "library", 0, glass[i % 5]);
+    f.panel(
+      x + width * 0.52,
+      x + width,
+      sill,
+      top,
+      i % 4 ? "lab" : "library",
+      0,
+      glass[i % 5],
+    );
   }
 }
 
-function wing(f: Frontage, roof: number, count: number, door?: number | null, skin = "block") {
+function wing(
+  f: Frontage,
+  roof: number,
+  count: number,
+  door?: number | null,
+  skin = "block",
+) {
   const w = f.length;
   f.bays(0, w, 3.5, roof - 0.18, count, 2, skin, 0, whites);
   f.panel(0, w, roof - 0.18, roof, 0x595b5d);
-  const spans = door ? [[0, door - 1.15], [door + 1.15, w]] : [[0, w]];
+  const spans = door
+    ? [
+        [0, door - 1.15],
+        [door + 1.15, w],
+      ]
+    : [[0, w]];
   if (door) f.panel(door - 1.15, door + 1.15, base, 3.5, "doors");
   for (const [l, r] of spans) {
     if (r - l < 4) {
@@ -48,7 +74,18 @@ function courts(m: ReturnType<typeof campusMesh>, walls: Frontage[]) {
       f.panel(0, 16.1, 0.28, 4.7, "curtain");
       f.panel(16.1, 18.7, 0.28, 4.7, "doors");
       f.bays(18.7, f.length, 0.28, 4.7, 2, 1, "curtain");
-    } else f.bays(0, f.length, 0.28, 4.7, 4, 1, i === 0 ? "dining" : "curtain", 0, glass);
+    } else
+      f.bays(
+        0,
+        f.length,
+        0.28,
+        4.7,
+        4,
+        1,
+        i === 0 ? "dining" : "curtain",
+        0,
+        glass,
+      );
   }
   wing(walls[0], parapet, 5, 23.8, "siding");
   walls[1].panel(0, 5, base, parapet, "siding");
@@ -64,18 +101,63 @@ function courts(m: ReturnType<typeof campusMesh>, walls: Frontage[]) {
   wing(walls[28], parapet, 6);
   wing(walls[29], parapet, 23, 35.2, "siding");
   wing(walls[30], parapet, 3, null, "siding");
-  m.cap([[2, -94.3], [8.7, -64.5], [51.75, -64.5], [52.1, -77],
-    [115.4, -77], [116.1, -91], [14.5, -91]], parapet, "slab", 0xf1f1ed);
-  m.cap([[52.1, -77], [51.75, -64.5], [51.75, -27.1], [59.9, -27.1],
-    [59.9, -15.35], [116.1, -15.35], [116.1, -23.3], [157.3, -23.3],
-    [157.3, -62.3], [116.1, -62.3], [116.1, -35.4], [72.5, -35.4],
-    [72.5, -65.25], [116.1, -65.25], [115.4, -77]], parapet, "roof");
-  m.cap([[102.3, -65.25], [102.3, -35.4], [116.1, -35.4],
-    [116.1, -62.3], [147.7, -62.3], [147.7, -91], [116.1, -91],
-    [115.4, -77], [116.1, -65.25]], parapet, "slab");
+  m.cap(
+    [
+      [2, -94.3],
+      [8.7, -64.5],
+      [51.75, -64.5],
+      [52.1, -77],
+      [115.4, -77],
+      [116.1, -91],
+      [14.5, -91],
+    ],
+    parapet,
+    "slab",
+    0xf1f1ed,
+  );
+  m.cap(
+    [
+      [52.1, -77],
+      [51.75, -64.5],
+      [51.75, -27.1],
+      [59.9, -27.1],
+      [59.9, -15.35],
+      [116.1, -15.35],
+      [116.1, -23.3],
+      [157.3, -23.3],
+      [157.3, -62.3],
+      [116.1, -62.3],
+      [116.1, -35.4],
+      [72.5, -35.4],
+      [72.5, -65.25],
+      [116.1, -65.25],
+      [115.4, -77],
+    ],
+    parapet,
+    "roof",
+  );
+  m.cap(
+    [
+      [102.3, -65.25],
+      [102.3, -35.4],
+      [116.1, -35.4],
+      [116.1, -62.3],
+      [147.7, -62.3],
+      [147.7, -91],
+      [116.1, -91],
+      [115.4, -77],
+      [116.1, -65.25],
+    ],
+    parapet,
+    "slab",
+  );
 }
 
-function hospitality(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campusMesh>, walls: Frontage[]) {
+function hospitality(
+  m: ReturnType<typeof campusMesh>,
+  near: ReturnType<typeof campusMesh>,
+  walls: Frontage[],
+) {
   const top = 11.52;
   const back = walls[7];
   back.panel(0, 52.45, base, 0.34, "slab");
@@ -100,7 +182,7 @@ function hospitality(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof c
   front.panel(52.8, 56.1, 1.06, top, "siding");
   const blades = near.face(perimeter[11], perimeter[12]);
   for (let i = 1; i <= 13; i++) {
-    const x = 52.8 / 13 * i;
+    const x = (52.8 / 13) * i;
     blades.box(x - 0.06, x + 0.06, 1.1, top - 0.07, 0, 0.27, white, 0xb5c1c3);
   }
   const east = walls[12];
@@ -112,8 +194,14 @@ function hospitality(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof c
   m.shell(-0.7, -27.1, 51.25, -6.25, top, 17.08, "siding", "roof");
 }
 
-function welcome(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campusMesh>, walls: Frontage[]) {
-  const left = walls[13], front = walls[15], right = walls[17];
+function welcome(
+  m: ReturnType<typeof campusMesh>,
+  near: ReturnType<typeof campusMesh>,
+  walls: Frontage[],
+) {
+  const left = walls[13],
+    front = walls[15],
+    right = walls[17];
   for (const f of [left, front, right, walls[14], walls[16]]) {
     f.panel(0, f.length, base, threshold, "slab");
   }
@@ -123,13 +211,32 @@ function welcome(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campu
   walls[14].panel(0, 2.9, threshold, 4.56, "lobby");
   walls[16].panel(0, 2.9, threshold, 4.56, "lobby");
   front.bays(0, front.length, threshold, 4.56, 2, 1, "doors");
-  front.box(-0.13, front.length + 0.13, 4.56, 4.74, -2.9, 0.22, 0xd5dcdc, 0xabb6bc);
+  front.box(
+    -0.13,
+    front.length + 0.13,
+    4.56,
+    4.74,
+    -2.9,
+    0.22,
+    0xd5dcdc,
+    0xabb6bc,
+  );
   left.bays(0, 56.2, 4.56, parapet, 15, 1, "slit", 0, whites);
   left.box(0, 56.2, parapet - 0.12, parapet, 0, 0.14, 0xb8c0ca);
   const shade = near.face(perimeter[13], perimeter[14]);
   for (let i = 0; i < 120; i++) {
-    const x = 56.2 * (i + 0.5) / 120;
-    shade.box(x - 0.026, x + 0.026, 4.23, 10.88, 0, 0.47, white, 0xbec5cb, true);
+    const x = (56.2 * (i + 0.5)) / 120;
+    shade.box(
+      x - 0.026,
+      x + 0.026,
+      4.23,
+      10.88,
+      0,
+      0.47,
+      white,
+      0xbec5cb,
+      true,
+    );
   }
 }
 
@@ -138,11 +245,13 @@ function library(m: ReturnType<typeof campusMesh>, walls: Frontage[]) {
     const f = walls[i];
     f.bays(0, f.length, base, threshold, Math.ceil(f.length / 6), 1, "slab");
   }
-  const west = walls[18], south = walls[19], east = walls[20];
+  const west = walls[18],
+    south = walls[19],
+    east = walls[20];
   west.bays(0, west.length, threshold, parapet, 2, 1, "lobby");
   south.panel(0, 10.7, threshold, parapet, "college");
   for (let i = 0; i < 6; i++) {
-    const x = 10.7 + 22 * i / 6;
+    const x = 10.7 + (22 * i) / 6;
     south.panel(x, x + 1.85, threshold, parapet, "library", 0, glass[i % 5]);
     south.panel(x + 1.85, x + 22 / 6, threshold, parapet, "siding");
   }
@@ -152,8 +261,14 @@ function library(m: ReturnType<typeof campusMesh>, walls: Frontage[]) {
   m.shell(116.35, -35.5, 148.6, -23.85, parapet, 17.85, "siding", "roof");
 }
 
-function learningCentre(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campusMesh>, walls: Frontage[]) {
-  const front = walls[21], returnWall = walls[22], east = walls[24];
+function learningCentre(
+  m: ReturnType<typeof campusMesh>,
+  near: ReturnType<typeof campusMesh>,
+  walls: Frontage[],
+) {
+  const front = walls[21],
+    returnWall = walls[22],
+    east = walls[24];
   const crown = 19.95;
   front.panel(0, 8.5, base, parapet, "lobby");
   front.bays(8.5, 24.4, base, 4.38, 3, 1, "dining", 0, glass);
@@ -173,11 +288,21 @@ function learningCentre(m: ReturnType<typeof campusMesh>, near: ReturnType<typeo
   east.bays(0, 59, 9.28, crown, 7, 1, "fins", 0, whites);
   const fins = near.face(perimeter[24], perimeter[25]);
   for (let i = 0; i < 28; i++) {
-    const x = 59 * (i + 0.24) / 28;
-    fins.box(x - 0.045, x + 0.045, 9.31, crown - 0.03, 0, 0.32, white, 0xafbcc6);
+    const x = (59 * (i + 0.24)) / 28;
+    fins.box(
+      x - 0.045,
+      x + 0.045,
+      9.31,
+      crown - 0.03,
+      0,
+      0.32,
+      white,
+      0xafbcc6,
+    );
   }
 
-  const north = walls[25], west = walls[26];
+  const north = walls[25],
+    west = walls[26];
   north.bays(0, 11.5, base, crown, 1, 2, "fins");
   north.panel(11.5, 13.5, base, 3.52, "doors");
   north.panel(13.5, 17.1, base, 3.52, "lobby");
@@ -186,8 +311,14 @@ function learningCentre(m: ReturnType<typeof campusMesh>, near: ReturnType<typeo
   west.bays(0, west.length, base, crown, 4, 2, "fins", 0, whites);
   west.bays(west.length, 67.7, parapet, crown, 5, 1, "siding");
   m.rect(157.3, -91, 184.1, -23.3, crown, "roof");
-  const bulkhead = [[157.3, -66.1], [157.3, -23.3], [184.1, -23.3],
-    [184.1, -44], [170.3, -44], [170.3, -66.1]];
+  const bulkhead = [
+    [157.3, -66.1],
+    [157.3, -23.3],
+    [184.1, -23.3],
+    [184.1, -44],
+    [170.3, -44],
+    [170.3, -66.1],
+  ];
   for (const [i, p] of bulkhead.entries()) {
     const f = m.face(p, bulkhead[(i + 1) % bulkhead.length]);
     f.bays(0, f.length, crown, 24.57, Math.ceil(f.length / 9), 1, "siding");
@@ -196,13 +327,40 @@ function learningCentre(m: ReturnType<typeof campusMesh>, near: ReturnType<typeo
 }
 
 function mainBuilding(group: Object3D, edges: Edge[], details: Detail[]) {
-  const m = campusMesh(group, edges), trim = campusMesh(group, edges);
+  const m = campusMesh(group, edges),
+    trim = campusMesh(group, edges);
   const walls = m.boundary(perimeter, [
-    parapet, parapet, 6.2, 6.2, 6.2, parapet, parapet,
-    17.08, 17.08, 4.45, 4.45, 11.52, 11.52, parapet,
-    4.56, 4.56, 4.56, parapet, parapet, parapet, parapet,
-    24.57, 9.28, 9.28, 24.57, 19.95, 19.95,
-    parapet, parapet, parapet, parapet,
+    parapet,
+    parapet,
+    6.2,
+    6.2,
+    6.2,
+    parapet,
+    parapet,
+    17.08,
+    17.08,
+    4.45,
+    4.45,
+    11.52,
+    11.52,
+    parapet,
+    4.56,
+    4.56,
+    4.56,
+    parapet,
+    parapet,
+    parapet,
+    parapet,
+    24.57,
+    9.28,
+    9.28,
+    24.57,
+    19.95,
+    19.95,
+    parapet,
+    parapet,
+    parapet,
+    parapet,
   ]);
   courts(m, walls);
   hospitality(m, trim, walls);
@@ -214,7 +372,9 @@ function mainBuilding(group: Object3D, edges: Edge[], details: Detail[]) {
   tibbitsCourts(m, trim);
   plant(m);
   m.finish("Conestoga College, John W. Tibbits Campus");
-  const close = trim.finish("Tibbits Campus sunshades and solar canopy lattice")!;
+  const close = trim.finish(
+    "Tibbits Campus sunshades and solar canopy lattice",
+  )!;
   details.push((p, mobile) => {
     const dx = Math.max(2175 - p.x, p.x - 2360, 0);
     const dz = Math.max(72 - p.z, p.z - 162, 0);
@@ -228,7 +388,13 @@ const replacements: Record<string, number[]> = {
   "6_-1": [1214321225],
 };
 
-export function tibbitsCampus(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[]) {
+export function tibbitsCampus(
+  key: string,
+  data: CityTile,
+  group: Object3D,
+  edges: Edge[],
+  details: Detail[],
+) {
   const ways = replacements[key];
   if (!ways) return data;
   if (key === "5_0") mainBuilding(group, edges, details);

@@ -11,8 +11,13 @@ import { layers } from "./uwp-walls.ts";
 import { uwpRows, bayPoint } from "./uwp-parking.ts";
 
 export function uwpLot(p: number[][]) {
-  return p[0][0] === 575.87 || p[0][0] === 652.25 || p[0][0] === 564.19 ||
-    p[0][0] === 613.07 || p[0][0] === 544.41;
+  return (
+    p[0][0] === 575.87 ||
+    p[0][0] === 652.25 ||
+    p[0][0] === 564.19 ||
+    p[0][0] === 613.07 ||
+    p[0][0] === 544.41
+  );
 }
 
 // The meandering garden paths stay on the map centre lines. The loops,
@@ -48,8 +53,13 @@ export function uwpPath(t: string, p: number[][]) {
   const [x, z] = p[0];
   if (x < 471 || x > 675 || z < 187) return false;
   if (t === "service")
-    return x === 559.78 || x === 583.99 || x === 664.12 ||
-      x === 588.26 || x === 568.67;
+    return (
+      x === 559.78 ||
+      x === 583.99 ||
+      x === 664.12 ||
+      x === 588.26 ||
+      x === 568.67
+    );
   if (t === "footway" || t === "steps") return oldWalks.has(x + "," + z);
   return false;
 }
@@ -83,7 +93,7 @@ function visitorPaint() {
 }
 function parking(p: ReturnType<typeof ringPaving>) {
   const accessible = visitorPaint();
-  courtDrives(p,accessible);
+  courtDrives(p, accessible);
   for (const [key, row] of Object.entries(uwpRows)) {
     const [, , a, , n, d] = row;
     const pt = (i: number, v: number) => bayPoint(row, i, v);
@@ -191,7 +201,8 @@ export function universityPlace(b: Build, p: ReturnType<typeof ringPaving>) {
     );
   }
   const road = (points: number[][], h = 0.015) => p.slab(points, t.road, h);
-  const walk = (edge: number[][], w = 2.19, h = 0.039) => p.stripe(edge, w, t.path, h);
+  const walk = (edge: number[][], w = 2.19, h = 0.039) =>
+    p.stripe(edge, w, t.path, h);
   const apron = (points: number[][], h = 0.045) => p.slab(points, t.path, h);
   const band = (lanes: number[][], depth = 0.015) =>
     p.band(

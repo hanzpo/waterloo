@@ -74,10 +74,25 @@ function base(mesh: FrontageMesh, f: Frontage) {
     f.panel(l, r, 0.16, 0.41, "brick", d);
     f.bays(l, r, 0.41, sill, Math.ceil((r - l) / 4.7), 1, skin, d);
   }
-  function windowBay(l: number, r: number, d: number, skin = "baseGlass", bottom = 0.66, top = 3.22) {
+  function windowBay(
+    l: number,
+    r: number,
+    d: number,
+    skin = "baseGlass",
+    bottom = 0.66,
+    top = 3.22,
+  ) {
     f.panel(l, r, ground, 0.16, "foot", d);
     f.panel(l, r, 0.16, bottom, "brick", d);
-    f.panel(l, r, bottom, top, skin, d, shades[Math.floor(r * 2) % shades.length]);
+    f.panel(
+      l,
+      r,
+      bottom,
+      top,
+      skin,
+      d,
+      shades[Math.floor(r * 2) % shades.length],
+    );
     f.panel(l, r, top, sill, "wood", d);
   }
   function storefront(l: number, r: number, d: number, n: number) {
@@ -96,7 +111,10 @@ function base(mesh: FrontageMesh, f: Frontage) {
 }
 
 function longBase(mesh: FrontageMesh, f: Frontage, south: boolean) {
-  const { step, returnWall, pier, windowBay, storefront, service } = base(mesh, f);
+  const { step, returnWall, pier, windowBay, storefront, service } = base(
+    mesh,
+    f,
+  );
   const l = south ? 64.8 : 28.4;
   const r = l + 6.8;
   const left = south ? -0.36 : -2.2,
@@ -169,8 +187,14 @@ function patioBase(mesh: FrontageMesh, f: Frontage) {
   pier(33.5, 34.64, d);
 }
 
-const cool = [0x2995be, 0xf0ede4, 0x0570a6, 0x369ec1, 0x40b1c4, 0xb9dbe5, 0xf0ede4, 0x1b5784];
-const warm = [0xffc432, 0xf4f3ea, 0xf6a221, 0xffc420, 0xeef1ee, 0xf8c82e, 0xe79723, 0xf9ae25];
+const cool = [
+  0x2995be, 0xf0ede4, 0x0570a6, 0x369ec1, 0x40b1c4, 0xb9dbe5, 0xf0ede4,
+  0x1b5784,
+];
+const warm = [
+  0xffc432, 0xf4f3ea, 0xf6a221, 0xffc420, 0xeef1ee, 0xf8c82e, 0xe79723,
+  0xf9ae25,
+];
 
 // Opposite faces of each sunshade change the colour of the end wall
 // from gold at the carports to blue on the approach from the road.
@@ -197,8 +221,16 @@ function fins(mesh: FrontageMesh, f: Frontage, east: boolean) {
   }
 }
 
-function band(f: Frontage, l: number, r: number, south: boolean, skin: string, runs: number[][]) {
-  const panel = (a: number, b: number, y: number, top: number) => f.bays(a, b, y, top, Math.ceil((b - a) / 8.4), 1, skin);
+function band(
+  f: Frontage,
+  l: number,
+  r: number,
+  south: boolean,
+  skin: string,
+  runs: number[][],
+) {
+  const panel = (a: number, b: number, y: number, top: number) =>
+    f.bays(a, b, y, top, Math.ceil((b - a) / 8.4), 1, skin);
   panel(l, r, sill, 5.69);
   panel(l, r, 7.48, 9.84);
   panel(l, r, 11.63, rim);
@@ -207,7 +239,17 @@ function band(f: Frontage, l: number, r: number, south: boolean, skin: string, r
     for (const [a, b] of runs) {
       panel(edge, a, y, y + 1.79);
       const n = Math.ceil((b - a) / 9);
-      f.bays(a, b, y, y + 1.79, n, 1, south && skin === "silver" ? "shade" : "office", 0, shades);
+      f.bays(
+        a,
+        b,
+        y,
+        y + 1.79,
+        n,
+        1,
+        south && skin === "silver" ? "shade" : "office",
+        0,
+        shades,
+      );
       if (south) f.box(a, b, y + 1.34, y + 1.45, 0, 0.73, graphite);
       edge = b;
     }
@@ -254,11 +296,20 @@ function facade(f: Frontage, south: boolean) {
   f.panel(l, r, south ? 4.37 : sill, 4.52, south ? "solar" : "silver");
   f.panel(l, r, 4.52, 13.51, "atrium");
   f.panel(l, r, 13.51, rim, silver);
-  if (south) for (const y of [7.94, 12.12]) f.box(l, r, y, y + 0.13, 0, 0.94, 0xe4e6e4, silver);
+  if (south)
+    for (const y of [7.94, 12.12])
+      f.box(l, r, y, y + 0.13, 0, 0.94, 0xe4e6e4, silver);
 }
 
 function roof(mesh: FrontageMesh) {
-  function well(l: number, t: number, r: number, b: number, y: number, h: number) {
+  function well(
+    l: number,
+    t: number,
+    r: number,
+    b: number,
+    y: number,
+    h: number,
+  ) {
     const rim = [
       [l, t],
       [l, b],
@@ -285,7 +336,12 @@ function roof(mesh: FrontageMesh) {
     const f = mesh.face(plant[i], plant[(i + 1) % 4]);
     f.bays(0, f.length, y, 18.92, Math.round(f.length / 5), 1, "louver");
   }
-  function grid(x: number[], v: number[], h: number, skin: (l: number, t: number) => any) {
+  function grid(
+    x: number[],
+    v: number[],
+    h: number,
+    skin: (l: number, t: number) => any,
+  ) {
     for (let i = 1; i < x.length; i++)
       for (let j = 1; j < v.length; j++) {
         const l = x[i - 1],
@@ -293,7 +349,8 @@ function roof(mesh: FrontageMesh) {
           t = v[j - 1],
           b = v[j];
         const texture = skin(l, t);
-        if (texture) mesh.quad(at(l, b), at(r, b), at(r, t), at(l, t), h, h, texture);
+        if (texture)
+          mesh.quad(at(l, b), at(r, b), at(r, t), at(l, t), h, h, texture);
       }
   }
   grid(
@@ -313,12 +370,23 @@ function roof(mesh: FrontageMesh) {
 }
 
 let material: MeshStandardMaterial;
-export function evolv1(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet) {
+export function evolv1(
+  key: string,
+  data: CityTile,
+  group: Object3D,
+  edges: Edge[],
+  details: Detail[],
+  road: GroundSheet,
+) {
   if (key !== "0_-3") return data;
   if (!material) {
     const map = texture("art/Evolv1");
     map.flipY = false;
-    material = new MeshStandardMaterial({ map, roughness: 0.64, vertexColors: true });
+    material = new MeshStandardMaterial({
+      map,
+      roughness: 0.64,
+      vertexColors: true,
+    });
   }
   const mesh = frontageMesh(group, edges, { images, material });
   const south = mesh.face(at(0, 35), at(100, 35));

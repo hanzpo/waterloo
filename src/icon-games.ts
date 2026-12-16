@@ -1,4 +1,3 @@
-
 import { PI, textures as t } from "./build.ts";
 import { finish, graphite, nickel, quarter } from "./icon-interior.ts";
 import { chair, television } from "./icon-furniture.ts";
@@ -217,7 +216,8 @@ export function games(b: any) {
   bar.block(0, 0.28, 8.558, 0.56);
   for (const u of [-4.182, -1.417, 1.417, 4.182])
     bar.box(u, 0.52, 0.238, 0.167, 1.04, 0.467, graphite, oak);
-  for (let i = 0; i < 8; i++) chair(b, 10.548 + (i - 3.5) * 1.064, -7.929, PI, true);
+  for (let i = 0; i < 8; i++)
+    chair(b, 10.548 + (i - 3.5) * 1.064, -7.929, PI, true);
   for (let i = 0; i < 30; i++) {
     const x = 6.239 + i * 0.299;
     const d = 2.309 + Math.sin(1.024 * i + 0.87) * 0.767;

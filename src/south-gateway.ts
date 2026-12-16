@@ -13,12 +13,23 @@ import { creekTime } from "./water-surface.ts";
 import { hPoint, hAngle } from "./h-grade.ts";
 import { southGrade } from "./south-grade.ts";
 
-function paint(g: CanvasRenderingContext2D, ink: string | CanvasGradient, path: string) {
+function paint(
+  g: CanvasRenderingContext2D,
+  ink: string | CanvasGradient,
+  path: string,
+) {
   g.fillStyle = ink;
   g.fill(new Path2D(path));
 }
 
-function chevron(g: CanvasRenderingContext2D, x: number, y: number, w: number, depth: number, stroke: number) {
+function chevron(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  depth: number,
+  stroke: number,
+) {
   const band = new Path2D();
   band.moveTo(x, y + depth);
   band.lineTo(x + w * 0.5, y);
@@ -56,7 +67,13 @@ function university(g: CanvasRenderingContext2D, crest: boolean) {
 
 // The three freestanding signs are open metal screens. Knock the holes
 // out of the gold sheet. Opaque centres carry lettering on both sides.
-function screen(g: CanvasRenderingContext2D, w: number, h: number, index: number, side: number) {
+function screen(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  index: number,
+  side: number,
+) {
   g.scale(w / 412, h / 1120);
   const brass = g.createLinearGradient(0, 0, 412, 30);
   brass.addColorStop(0, "#bf993f");
@@ -181,7 +198,12 @@ function flagCloth(g: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 let flagSheet: CanvasTexture;
-export function campusFlags(b: Build, name: string, flagpoles: number[][], map?: Texture) {
+export function campusFlags(
+  b: Build,
+  name: string,
+  flagpoles: number[][],
+  map?: Texture,
+) {
   const positions: number[] = [],
     uv: number[] = [],
     gust: number[] = [],
@@ -273,8 +295,12 @@ export function southGateway(b: Build) {
     [67.644, 11.788, 12.168],
     [66.689, 14.227, 10.657],
   ];
-  campusFlags(b, "SCH • flag court", flagpoles.map(([u, v, height]) => {
-    const [x, z] = hPoint(u, v);
-    return [x, z, southGrade(x, z) + height];
-  }));
+  campusFlags(
+    b,
+    "SCH • flag court",
+    flagpoles.map(([u, v, height]) => {
+      const [x, z] = hPoint(u, v);
+      return [x, z, southGrade(x, z) + height];
+    }),
+  );
 }

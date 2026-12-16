@@ -9,7 +9,10 @@ const stations = [
   157, 165, 176, 180, 190, 195.54, 198.05, 201.81, 204.13, 205.19, 210.1, 219,
   234.2, 246, 251, 258,
 ];
-const edge = [0,2.94,1.693,1.465,1.416,1.425,.62,-.458,-1.69,-2.116,-2.351,-2.429,-2.487,-2.481,-2.469,-2.356];
+const edge = [
+  0, 2.94, 1.693, 1.465, 1.416, 1.425, 0.62, -0.458, -1.69, -2.116, -2.351,
+  -2.429, -2.487, -2.481, -2.469, -2.356,
+];
 // prettier-ignore
 const apron=surveySurface(stations,[
   [162.6, 0,0,0,0,0,.024,.049,.075,.111,.106,-2.239,-2.393,-2.38,-2.219,-1.973,-1.753],
@@ -190,7 +193,12 @@ const lawns = [
 ];
 const south = [195.54, 210.84, 204.13, 216.39],
   north = [205.19, 163.798, 210.1, 170.924];
-function strip(x: number, z: number, u: number, v: number): [[number, number], [number, number], [number, number], [number, number]] {
+function strip(
+  x: number,
+  z: number,
+  u: number,
+  v: number,
+): [[number, number], [number, number], [number, number], [number, number]] {
   return [
     [x, z],
     [u, z],
@@ -201,7 +209,11 @@ function strip(x: number, z: number, u: number, v: number): [[number, number], [
 // The long reflecting pool straddles the seam between the two surveys.
 export const shortPool = strip(254.738, 158.708, 258.245, 162.236);
 export const longPool = strip(254.738, 165.993, 258.245, 183.932);
-export function couttsGround(b: Build, tx: Record<string, MeshStandardMaterial>, data: Campus) {
+export function couttsGround(
+  b: Build,
+  tx: Record<string, MeshStandardMaterial>,
+  data: Campus,
+) {
   // Follow the edge of the western lawn around the Graduate House hill.
   const plaza = [
     couttsCut[0],

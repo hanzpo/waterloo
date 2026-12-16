@@ -15,14 +15,29 @@ const images: Record<string, number[]> = {
 };
 let finish: MeshStandardMaterial;
 
-export function print(b: Pick<Interior, "face">, f: any, name: string, u: number, y: number, v: number, w: number, h: number, slope = 0) {
+export function print(
+  b: Pick<Interior, "face">,
+  f: any,
+  name: string,
+  u: number,
+  y: number,
+  v: number,
+  w: number,
+  h: number,
+  slope = 0,
+) {
   if (!finish) {
     const map = texture("art/ICON-deck");
     map.flipY = false;
     finish = new MeshStandardMaterial({ map, roughness: 0.65 });
   }
   const [l, t, width, height] = images[name];
-  const panel = [[0, 1], [1, 1], [1, 0], [0, 0]];
+  const panel = [
+    [0, 1],
+    [1, 1],
+    [1, 0],
+    [0, 0],
+  ];
   b.face(
     panel.map(([i, j]) => {
       const dy = (0.5 - j) * h;

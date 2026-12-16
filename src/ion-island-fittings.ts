@@ -4,7 +4,15 @@ const iron = 0x626467,
   pewter = 0x898989,
   trim = 0x45474a;
 
-export function outriggers({ frame: f, detail: d }: { frame: FrontageMesh; detail: number }, at: (a: number, v: number) => any, deck: number, s: number, r: number, span = 1.448, west = true) {
+export function outriggers(
+  { frame: f, detail: d }: { frame: FrontageMesh; detail: number },
+  at: (a: number, v: number) => any,
+  deck: number,
+  s: number,
+  r: number,
+  span = 1.448,
+  west = true,
+) {
   // The galvanized outriggers flare up towards the two glass edges.
   for (const side of [-1, 1]) {
     if (side < 0 && !west) continue;
@@ -28,11 +36,24 @@ export function outriggers({ frame: f, detail: d }: { frame: FrontageMesh; detai
     f.wall(p2, p1, x, y, silver);
     if (v !== r) f.wall(p0, p3, lo, hi, iron);
     const k = (span - 0.438) * side;
-    (d as any).box(a + 0.013, b - 0.013, k - 0.134, k + 0.134, 2.932, 3.015, 0xdad3bb);
+    (d as any).box(
+      a + 0.013,
+      b - 0.013,
+      k - 0.134,
+      k + 0.134,
+      2.932,
+      3.015,
+      0xdad3bb,
+    );
   }
 }
 
-export function farePosts(f: any, at: (a: number, b: number) => any, deck: number, validators: number[][]) {
+export function farePosts(
+  f: any,
+  at: (a: number, b: number) => any,
+  deck: number,
+  validators: number[][],
+) {
   // station.ts places the working pad on the inclined face of the reader.
   for (const [s, r, dir, rise = 0] of validators) {
     f.post(s, r, rise - (rise ? 0.01 : 0.003), rise + 0.936, 0.088, silver, 12);
@@ -41,7 +62,10 @@ export function farePosts(f: any, at: (a: number, b: number) => any, deck: numbe
     for (let i = 0; i < 12; i++) {
       const t = (i * Math.PI) / 6,
         u = Math.sin(t) * 0.127;
-      ring.push([at(s + u, r + Math.cos(t) * 0.127), deck + rise + 1.072 - 0.71 * (dir * u - 0.007)]);
+      ring.push([
+        at(s + u, r + Math.cos(t) * 0.127),
+        deck + rise + 1.072 - 0.71 * (dir * u - 0.007),
+      ]);
     }
     for (let i = 0; i < 12; i++) {
       const [a, low] = ring[i],
@@ -78,16 +102,44 @@ export function fareMachines(f: any, machines: number[][]) {
     f.block(a + 0.13, b - 0.13, 0, 0.339, 2.107);
   }
   const m = (machines[0][0] + machines[1][0]) / 2;
-  f.box(m - 0.707, m + 0.707, -0.079, 0.079, 0.151, 2.035, "diagram", "connections", "metal");
-  for (const a of [m - 0.594, m + 0.594]) f.box(a - 0.031, a + 0.031, -0.058, 0.058, -0.002, 0.156, silver);
+  f.box(
+    m - 0.707,
+    m + 0.707,
+    -0.079,
+    0.079,
+    0.151,
+    2.035,
+    "diagram",
+    "connections",
+    "metal",
+  );
+  for (const a of [m - 0.594, m + 0.594])
+    f.box(a - 0.031, a + 0.031, -0.058, 0.058, -0.002, 0.156, silver);
   f.block(m - 0.693, m + 0.693, 0, 0.083, 2.035);
 }
 
-export function stationBenches({ frame: f, detail: d }: any, at: (a: number, b: number) => any, deck: number, benches: number[][]) {
+export function stationBenches(
+  { frame: f, detail: d }: any,
+  at: (a: number, b: number) => any,
+  deck: number,
+  benches: number[][],
+) {
   for (const [index, [s, r, sign]] of benches.entries()) {
     const a = s - 0.938,
       b = s + 0.938;
-    f.box(a, b, r - 0.207, r + 0.207, 0.425, 0.462, silver, silver, pewter, pewter, "strip");
+    f.box(
+      a,
+      b,
+      r - 0.207,
+      r + 0.207,
+      0.425,
+      0.462,
+      silver,
+      silver,
+      pewter,
+      pewter,
+      "strip",
+    );
     f.block(a + 0.086, b - 0.086, r, 0.207, 0.661);
     for (const v of [s - 0.674, s + 0.674]) {
       d.box(v - 0.097, v + 0.097, r - 0.143, r + 0.143, -0.002, 0.027, pewter);
@@ -96,7 +148,15 @@ export function stationBenches({ frame: f, detail: d }: any, at: (a: number, b: 
     }
     if (index < 2) {
       const back = r - 0.197 * sign;
-      d.box(a + 0.042, b - 0.042, back - 0.017, back + 0.017, 0.46, 0.592, silver);
+      d.box(
+        a + 0.042,
+        b - 0.042,
+        back - 0.017,
+        back + 0.017,
+        0.46,
+        0.592,
+        silver,
+      );
     }
     // The small loop at the centre of each perforated steel bench.
     let prev: any;
@@ -128,9 +188,20 @@ export function stationBenches({ frame: f, detail: d }: any, at: (a: number, b: 
 
 export function stationBins(f: any, positions: number[]) {
   for (const s of positions) {
-    f.box(s - 0.534, s + 0.534, -0.288, 0.288, 0.081, 1.162, "waste", "waste", "metal");
+    f.box(
+      s - 0.534,
+      s + 0.534,
+      -0.288,
+      0.288,
+      0.081,
+      1.162,
+      "waste",
+      "waste",
+      "metal",
+    );
     f.block(s - 0.382, s + 0.382, 0, 0.293, 1.17);
-    for (const v of [s - 0.413, s + 0.413]) f.box(v - 0.036, v + 0.036, -0.229, 0.229, -0.002, 0.085, pewter);
+    for (const v of [s - 0.413, s + 0.413])
+      f.box(v - 0.036, v + 0.036, -0.229, 0.229, -0.002, 0.085, pewter);
   }
 }
 
@@ -138,13 +209,44 @@ export function platformLamp(f: any, d: any, s: number, h: number) {
   f.box(s - 0.118, s + 0.118, -0.464, 0.464, h - 0.022, h + 0.048, iron);
   for (const side of [-1, 1]) {
     const x = 0.295 * side;
-    d.box(s - 0.088, s + 0.088, x - 0.132, x + 0.132, h - 0.032, h - 0.018, 0xe5ddbf);
-    d.box(s - 0.097, s + 0.097, x * 0.62 - 0.08, x * 0.62 + 0.08, h - 0.242, h - 0.063, trim);
-    d.box(s - 0.033, s + 0.033, x * 0.35 - 0.04, x * 0.35 + 0.04, h - 0.17, h - 0.09, trim);
+    d.box(
+      s - 0.088,
+      s + 0.088,
+      x - 0.132,
+      x + 0.132,
+      h - 0.032,
+      h - 0.018,
+      0xe5ddbf,
+    );
+    d.box(
+      s - 0.097,
+      s + 0.097,
+      x * 0.62 - 0.08,
+      x * 0.62 + 0.08,
+      h - 0.242,
+      h - 0.063,
+      trim,
+    );
+    d.box(
+      s - 0.033,
+      s + 0.033,
+      x * 0.35 - 0.04,
+      x * 0.35 + 0.04,
+      h - 0.17,
+      h - 0.09,
+      trim,
+    );
   }
 }
 
-export function windbreak({ frame: f, glass: g, detail: d }: any, at: (s: number, l: number) => any, deck: number, a: number, b: number, bracket = 0.017) {
+export function windbreak(
+  { frame: f, glass: g, detail: d }: any,
+  at: (s: number, l: number) => any,
+  deck: number,
+  a: number,
+  b: number,
+  bracket = 0.017,
+) {
   const l = -0.547,
     r = 0.17;
   for (let k = 0; k < 4; k++) {
@@ -160,9 +262,23 @@ export function windbreak({ frame: f, glass: g, detail: d }: any, at: (s: number
       d.post(s, x, -0.006, 0.079, 0.056, pewter);
     }
   }
-  for (const s of [a + 0.97, a + 1.937, b - 0.97]) d.post(s, r + 0.023, -0.002, 2.334, 0.016, silver, 6);
-  f.box(a - 0.018, b + 0.018, l - 0.018, r + 0.018, 2.324, 2.384, trim, trim, iron, iron, "top");
-  for (const s of [a - 0.031, b - 0.031]) f.box(s, s + 0.062, r - 0.087, r + bracket, 2.382, 2.712, iron);
+  for (const s of [a + 0.97, a + 1.937, b - 0.97])
+    d.post(s, r + 0.023, -0.002, 2.334, 0.016, silver, 6);
+  f.box(
+    a - 0.018,
+    b + 0.018,
+    l - 0.018,
+    r + 0.018,
+    2.324,
+    2.384,
+    trim,
+    trim,
+    iron,
+    iron,
+    "top",
+  );
+  for (const s of [a - 0.031, b - 0.031])
+    f.box(s, s + 0.062, r - 0.087, r + bracket, 2.382, 2.712, iron);
 }
 
 export function stationCabinet(f: any, s: number) {
@@ -175,13 +291,36 @@ export function stationCabinet(f: any, s: number) {
     f.panel(a, -0.49, b, -0.49, 0.127, 2.391, "power");
     f.panel(b, 0.49, a, 0.49, 0.127, 2.391, "power");
   }
-  f.box(s - 1.546, s + 1.546, -0.518, 0.518, 2.391, 2.444, pewter, pewter, pewter, pewter, "top");
+  f.box(
+    s - 1.546,
+    s + 1.546,
+    -0.518,
+    0.518,
+    2.391,
+    2.444,
+    pewter,
+    pewter,
+    pewter,
+    pewter,
+    "top",
+  );
   f.block(s - 1.362, s + 1.362, 0, 0.511, 2.45);
 }
 
 export function stationMap(f: any, d: any, s: number) {
-  f.box(s - 0.8285, s + 0.8285, -0.086, 0.086, 0.371, 2.194, "local", "diagram", "metal");
-  for (const v of [s - 0.7435, s + 0.7435]) f.post(v, 0, -0.003, 0.375, 0.054, pewter);
+  f.box(
+    s - 0.8285,
+    s + 0.8285,
+    -0.086,
+    0.086,
+    0.371,
+    2.194,
+    "local",
+    "diagram",
+    "metal",
+  );
+  for (const v of [s - 0.7435, s + 0.7435])
+    f.post(v, 0, -0.003, 0.375, 0.054, pewter);
   f.block(s - 0.8035, s + 0.8035, 0, 0.089, 2.194);
   d.box(s - 0.8715, s + 0.8715, -0.107, 0.107, 2.192, 2.216, silver);
 }

@@ -57,10 +57,20 @@ export function dweGrade(x: number, z: number) {
 
 // One cut through all three adjacent surfaces keeps the flat default
 // turf from being visible through any part of the sunken passage.
-export function joinWright(ring: number[][], southCut: (number | number[] | undefined)[]) {
+export function joinWright(
+  ring: number[][],
+  southCut: (number | number[] | undefined)[],
+) {
   return ring.flatMap(([x, z]) => {
     if (x === 258 && z === 227.54)
-      return [[396, z], ...southCut.slice(1), southCut[0], [128.4, 242], [128.4, 208.8], [157, 208.8]];
+      return [
+        [396, z],
+        ...southCut.slice(1),
+        southCut[0],
+        [128.4, 242],
+        [128.4, 208.8],
+        [157, 208.8],
+      ];
     if ((x === 157 || x === 258) && z === 234.5) return [];
     return [[x, z]];
   });

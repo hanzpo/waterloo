@@ -115,7 +115,9 @@ const strips = [
     [west, south],
   ],
 ];
-export const nrbCuts = strips.map((r) => r.map((p) => point(...(p as [number]))));
+export const nrbCuts = strips.map((r) =>
+  r.map((p) => point(...(p as [number]))),
+);
 
 // The campus and residence surveys cross the boundary at different stations.
 // Share those edge vertices before conversion to float32 opens hairline seams.
@@ -135,7 +137,10 @@ export function joinResidenceGrass(b: Build, grass: MeshStandardMaterial) {
       return { x, z, dx: u - x, dz: v - z, stations: new Map() } as Entry;
     }),
   );
-  const batches: { batch: { m: Material; pos: number[]; uv: number[]; idx: number[] }; marks: Map<any, any> }[] = [];
+  const batches: {
+    batch: { m: Material; pos: number[]; uv: number[]; idx: number[] };
+    marks: Map<any, any>;
+  }[] = [];
   for (const batch of b.faces.values()) {
     if (batch.m !== grass) continue;
     const { pos } = batch,
@@ -159,7 +164,10 @@ export function joinResidenceGrass(b: Build, grass: MeshStandardMaterial) {
     }
     if (marks.size) batches.push({ batch, marks });
   }
-  for (const edge of edges) edge.order = [...edge.stations.keys()].sort((a: number, c: number) => a - c);
+  for (const edge of edges)
+    edge.order = [...edge.stations.keys()].sort(
+      (a: number, c: number) => a - c,
+    );
   for (const {
     batch: { pos, uv, idx },
     marks,
@@ -183,7 +191,8 @@ export function joinResidenceGrass(b: Build, grass: MeshStandardMaterial) {
             const [x, z] = edge.stations.get(p);
             const v = pos.length / 3;
             pos.push(x, (1 - f) * pos[3 * a + 1] + f * pos[3 * c + 1], z);
-            for (let l = 0; l < 2; l++) uv.push((1 - f) * uv[2 * a + l] + f * uv[2 * c + l]);
+            for (let l = 0; l < 2; l++)
+              uv.push((1 - f) * uv[2 * a + l] + f * uv[2 * c + l]);
             idx.push(last, v, third);
             last = v;
           }
@@ -266,7 +275,11 @@ export function nrbGrade(x: number, z: number) {
   if (v < -11.53) return corner.height(u, v);
   return (u < 0 ? street : bank).height(u, v);
 }
-export function nrbGround(b: Build, t: Record<string, MeshStandardMaterial>, data: Campus) {
+export function nrbGround(
+  b: Build,
+  t: Record<string, MeshStandardMaterial>,
+  data: Campus,
+) {
   const rotated = {
     face(p: number[][], m: Material, uv: number[][], index: number[]) {
       b.face(
@@ -280,7 +293,12 @@ export function nrbGround(b: Build, t: Record<string, MeshStandardMaterial>, dat
       );
     },
   };
-  function draw(edge: number[][], m: MeshStandardMaterial | number | number[][][][], holes: number[][][], lift: number) {
+  function draw(
+    edge: number[][],
+    m: MeshStandardMaterial | number | number[][][][],
+    holes: number[][][],
+    lift: number,
+  ) {
     bank.draw(rotated, edge, m, holes, lift);
     if (edge.some(([x]) => x < 0)) street.draw(rotated, edge, m, holes, lift);
     if (edge.some(([, z]) => z < -11.53))
@@ -315,7 +333,8 @@ export function nrbGround(b: Build, t: Record<string, MeshStandardMaterial>, dat
     [swale, t.grass, 0.021],
   ];
   for (const [rings, m, lift] of hardscape) {
-    for (const [edge, ...holes] of (rings as any)) draw(edge, m, holes, lift as number);
+    for (const [edge, ...holes] of rings as any)
+      draw(edge, m, holes, lift as number);
   }
   const { angle } = nrbFrame;
   data.trees = data.trees.filter(([x, z]) => nrbGrade(x, z) === undefined);

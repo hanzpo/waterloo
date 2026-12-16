@@ -28,7 +28,13 @@ const chalk = "#f0ebe1",
   orange = "#f79742",
   blue = "#1d3656",
   script = "bold italic @ Georgia, serif";
-function specs(g: CanvasRenderingContext2D, x: number, y: number, s: number, col: string) {
+function specs(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  col: string,
+) {
   g.save();
   g.translate(x, y);
   g.scale(s, s);
@@ -265,7 +271,14 @@ export function cornerCourt(b: Build, p: ReturnType<typeof ringPaving>) {
     const u = 1.452 + i * 2.696;
     p.line(l(u, 4.512), l(u, 9.764), 0.089, p.yellow, 0.036);
   }
-  p.decal(...l(32.441, 7.844), lowerRow.angle + Math.PI, 1.318, 1.522, 2, 0.041);
+  p.decal(
+    ...l(32.441, 7.844),
+    lowerRow.angle + Math.PI,
+    1.318,
+    1.522,
+    2,
+    0.041,
+  );
   // Upper forecourt. The driveway opens only towards Phillip.
   p.slab(
     [

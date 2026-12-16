@@ -143,7 +143,11 @@ export const hallmanCut = [
     .reverse()
     .map((r) => [r[0][0], r[0][1]]),
 ];
-export function healthPath(type: string, path: string | (number[] | undefined)[] | (string | number[] | undefined)[], i: number) {
+export function healthPath(
+  type: string,
+  path: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+  i: number,
+) {
   if (type !== "footway") return false;
   const [[x], [u, v]] = [path[i - 1], path[i]] as any;
   return (
@@ -153,7 +157,13 @@ export function healthPath(type: string, path: string | (number[] | undefined)[]
   );
 }
 
-function onTriangle(p: number[], q: number[], r: number[], x: number, z: number) {
+function onTriangle(
+  p: number[],
+  q: number[],
+  r: number[],
+  x: number,
+  z: number,
+) {
   const a = q[0] - p[0],
     b = q[1] - p[1],
     c = r[0] - p[0],
@@ -182,8 +192,15 @@ export function healthGrade(x: number, z: number) {
     break;
   }
 }
-export function healthGrounds(b: Build, t: Record<string, MeshStandardMaterial>) {
-  const up = (p: number[], offset = 0): [number, number, number] => [p[0], p[2] + offset, p[1]];
+export function healthGrounds(
+  b: Build,
+  t: Record<string, MeshStandardMaterial>,
+) {
+  const up = (p: number[], offset = 0): [number, number, number] => [
+    p[0],
+    p[2] + offset,
+    p[1],
+  ];
   for (const rows of [upper, lower]) {
     for (let i = 1; i < rows.length; i++) {
       const n = rows[i - 1],
@@ -191,7 +208,11 @@ export function healthGrounds(b: Build, t: Record<string, MeshStandardMaterial>)
       for (let j = 1; j < n.length; j++) {
         if (rows === upper && i <= 2 && j >= 10 && j <= 12) {
           const ring = [n[j - 1], s[j - 1], s[j], n[j]];
-          b.face(ring.map((p) => up(p, 0.004)), t.court, ring);
+          b.face(
+            ring.map((p) => up(p, 0.004)),
+            t.court,
+            ring,
+          );
           continue;
         }
         const paved =

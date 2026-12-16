@@ -14,8 +14,20 @@ import {
 } from "./king-central-fronts-kit.ts";
 import { loungePatio, roadhousePatio } from "./king-central-fronts-patios.ts";
 
-function sign(g: FrontageMesh, a: number[], b: number[], base: number, high: number, panel: string, metal: number, pair = false) {
-  const f = g.face(point(...(a as [number, number])), point(...(b as [number, number])));
+function sign(
+  g: FrontageMesh,
+  a: number[],
+  b: number[],
+  base: number,
+  high: number,
+  panel: string,
+  metal: number,
+  pair = false,
+) {
+  const f = g.face(
+    point(...(a as [number, number])),
+    point(...(b as [number, number])),
+  );
   for (const u of pair ? [0.23, f.length - 0.23] : [f.length / 2]) {
     f.box(u - 0.079, u + 0.079, -0.04, base, -0.082, 0.082, metal, metal, true);
     f.stop(u, u, 0, 0.1, -0.09, high);
@@ -26,7 +38,12 @@ function sign(g: FrontageMesh, a: number[], b: number[], base: number, high: num
   return f;
 }
 
-export function ethels(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
+export function ethels(
+  g: FrontageMesh,
+  t: FrontageMesh,
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   const cream = 0xe4d7af,
     red = 0xaa2620;
   const ring = [
@@ -45,10 +62,28 @@ export function ethels(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path
   f.panel(11.22, 13.26, 2.96, 3.49, "n114", 0.029);
   for (const x of [0.46, 4.05, 7.61]) {
     f.panel(x, x + 3.19, 0.43, 2.68, "bar", 0.031);
-    t.face(f.point(0), f.point(f.length)).box(x - 0.04, x + 3.23, 0.364, 0.428, 0, 0.102, "stone", cream);
+    t.face(f.point(0), f.point(f.length)).box(
+      x - 0.04,
+      x + 3.23,
+      0.364,
+      0.428,
+      0,
+      0.102,
+      "stone",
+      cream,
+    );
   }
   const p = f.point;
-  g.quad(p(10.81, 1.21), p(14.14, 1.21), p(14.14, 0.18), p(10.81, 0.18), 2.87, 3.566, "red", red);
+  g.quad(
+    p(10.81, 1.21),
+    p(14.14, 1.21),
+    p(14.14, 0.18),
+    p(10.81, 0.18),
+    2.87,
+    3.566,
+    "red",
+    red,
+  );
   f.box(10.81, 14.14, 2.635, 2.87, 1.08, 1.21, "red", red, true);
   for (const x of [10.89, 13.84]) {
     f.box(x - 0.045, x + 0.045, -0.022, 2.632, 1.097, 1.197, red, red, true);
@@ -57,11 +92,29 @@ export function ethels(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path
   for (const side of [a, c, north]) {
     const n = side === a ? 4 : side === c ? 2 : 5;
     bays(side, n, 0.88, 1.69, "bar", side === north ? 2.12 : 2.49);
-    side.box(0.012, side.length - 0.012, 3.31, 3.818, -0.04, 0.18, "red", red, true);
+    side.box(
+      0.012,
+      side.length - 0.012,
+      3.31,
+      3.818,
+      -0.04,
+      0.18,
+      "red",
+      red,
+      true,
+    );
   }
   b.panel(0.58, 2.33, 0.031, 2.54, "brewDoor", 0.024);
   back.panel(3.06, 4.32, 0.026, 2.34, "service", 0.027);
-  const menu = sign(g, [4.27, 537.47], [7.08, 537.47], 2.56, 4.33, "ethBoard", cream);
+  const menu = sign(
+    g,
+    [4.27, 537.47],
+    [7.08, 537.47],
+    2.56,
+    4.33,
+    "ethBoard",
+    cream,
+  );
   menu.box(0, 2.81, 4.63, 6.15, -0.135, 0.135, "ethSign", iron);
   menu.panel(2.81, 0, 4.63, 6.15, "ethSign", -0.135);
   menu.box(1.32, 1.49, 4.331, 4.629, -0.071, 0.071, iron, iron, true);
@@ -69,7 +122,10 @@ export function ethels(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path
   apron(path, pads.ethels);
   apron(road, pads.ethelsDrive);
   for (let j = 0; j < 5; j++) {
-    const mark = t.face(point(6.57, 545.19 + 2.64 * j), point(11.74, 545.19 + 2.64 * j));
+    const mark = t.face(
+      point(6.57, 545.19 + 2.64 * j),
+      point(11.74, 545.19 + 2.64 * j),
+    );
     mark.deck(0, 5.17, 0, 0.086, 0.04, 0xc1b69b);
   }
   plinth(g, 3.43, 5.77, 547.46, 554.3, 0, 0.045, "concrete", "mulch");
@@ -78,7 +134,12 @@ export function ethels(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path
   loungePatio(g, t);
 }
 
-export function coffee(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
+export function coffee(
+  g: FrontageMesh,
+  t: FrontageMesh,
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   const ring = [
     [-34.81, 538.31],
     [-34.81, 549.83],
@@ -100,7 +161,14 @@ export function coffee(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path
         const l = (j * w) / count + 0.129,
           r = ((j + 1) * w) / count - 0.129;
         const door = (i === 8 && j === 3) || (i === 3 && j === 1);
-        face.panel(l, r, door ? 0.038 : 0.47, 2.83, door ? "timDoor" : "timWindow", 0.032);
+        face.panel(
+          l,
+          r,
+          door ? 0.038 : 0.47,
+          2.83,
+          door ? "timDoor" : "timWindow",
+          0.032,
+        );
       }
       face.box(0, w, 2.88, 3.222, 0.016, 0.57, "red", 0x512f29);
     }
@@ -128,11 +196,26 @@ export function coffee(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path
   apron(path, pads.coffee);
   apron(road, pads.coffeeDrive);
   const parking = t.face(point(-47.73, 525.18), point(-25.01, 525.18));
-  for (let i = 0; i <= 8; i++) parking.deck(i * 2.84, i * 2.84 + 0.074, 0, 3.46, 0.016, 0xd3c8a8);
-  sign(g, [-25.44, 526.43], [-23.77, 526.43], 1.66, 3.48, "timCup", 0x512a29, true);
+  for (let i = 0; i <= 8; i++)
+    parking.deck(i * 2.84, i * 2.84 + 0.074, 0, 3.46, 0.016, 0xd3c8a8);
+  sign(
+    g,
+    [-25.44, 526.43],
+    [-23.77, 526.43],
+    1.66,
+    3.48,
+    "timCup",
+    0x512a29,
+    true,
+  );
 }
 
-export function kentucky(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
+export function kentucky(
+  g: FrontageMesh,
+  t: FrontageMesh,
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   const ring = [
     [-49.04, 561.17],
     [-49.04, 581.61],
@@ -141,16 +224,37 @@ export function kentucky(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, pa
     [-39.86, 575.22],
     [-39.86, 561.17],
   ].map((p) => point(...(p as [number, number])));
-  const [rear, side, f, patio, courtyard, north] = shell(g, ring, 4.015, "ivory");
+  const [rear, side, f, patio, courtyard, north] = shell(
+    g,
+    ring,
+    4.015,
+    "ivory",
+  );
   for (const face of [rear, side, f, patio, courtyard, north])
-    face.box(0, face.length - (face === patio ? 0.166 : 0), 3.94, 4.19, 0.02, 0.156, iron, 0x222224);
+    face.box(
+      0,
+      face.length - (face === patio ? 0.166 : 0),
+      3.94,
+      4.19,
+      0.02,
+      0.156,
+      iron,
+      0x222224,
+    );
   for (const [face, n] of [
     [patio, 6],
     [courtyard, 4],
   ] as [Frontage, number][]) {
     for (let i = 0; i < n; i++) {
       const dx = face.length / n;
-      face.panel(dx * i + 0.44, dx * (i + 1) - 0.44, 0.037, 2.64, i % 3 === 2 ? "entry" : "glass", 0.032);
+      face.panel(
+        dx * i + 0.44,
+        dx * (i + 1) - 0.44,
+        0.037,
+        2.64,
+        i % 3 === 2 ? "entry" : "glass",
+        0.032,
+      );
     }
     face.panel(1.2, face.length - 1.08, 2.8, 3.796, "kentLong", 0.035);
   }
@@ -166,8 +270,18 @@ export function kentucky(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, pa
   roadhousePatio(g, t);
 }
 
-export function barber(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
-  const [f, south, , north] = shell(g, boxRing(4.87, 15.52, 561.75, 567.89), 4.77, "siding");
+export function barber(
+  g: FrontageMesh,
+  t: FrontageMesh,
+  road: GroundSheet,
+  path: GroundSheet,
+) {
+  const [f, south, , north] = shell(
+    g,
+    boxRing(4.87, 15.52, 561.75, 567.89),
+    4.77,
+    "siding",
+  );
   gable(g, f, 10.65, 4.77, 7.09, "siding", 0x939799, light);
   f.panel(0.4, 5.73, 2.62, 3.66, "collect", 0.031);
   f.panel(0.53, 3.29, 0.55, 2.46, "store", 0.034);

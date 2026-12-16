@@ -25,7 +25,11 @@ const rings = land.rings.map((row) => {
 const streets = rings.slice(0, land.paving);
 const walks = rings.slice(land.paving);
 
-function inside(list: { p: number[]; x0: number; x1: number; z0: number; z1: number }[], x: number, z: number) {
+function inside(
+  list: { p: number[]; x0: number; x1: number; z0: number; z1: number }[],
+  x: number,
+  z: number,
+) {
   for (const ring of list) {
     if (x < ring.x0 || x > ring.x1 || z < ring.z0 || z > ring.z1) continue;
     const p = ring.p;
@@ -99,8 +103,7 @@ function erbWalk(x: number, z: number) {
 }
 
 export function streetHeight(x: number, z: number) {
-  if (x > 1594 && x < 1666 && z > 2472 && z < 2562)
-    return hospitalHeight(x, z);
+  if (x > 1594 && x < 1666 && z > 2472 && z < 2562) return hospitalHeight(x, z);
   if (x > 1274 && x < 1332 && z > 1984 && z < 2101) {
     const h = allenHeight(x, z);
     if (h !== undefined) return h;

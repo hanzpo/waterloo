@@ -12,7 +12,22 @@ const S = 0,
   W = -E;
 export const ev1Levels = [-2.769, 1.246, 5.26];
 const [one, two, three] = ev1Levels;
-function door(name: string, x: number, z: number, angle: number, width: number, y: number, kind = "lecture", opts: { swing?: number; internal?: boolean; single?: boolean; hinge?: number; vestibule?: boolean } = {}) {
+function door(
+  name: string,
+  x: number,
+  z: number,
+  angle: number,
+  width: number,
+  y: number,
+  kind = "lecture",
+  opts: {
+    swing?: number;
+    internal?: boolean;
+    single?: boolean;
+    hinge?: number;
+    vestibule?: boolean;
+  } = {},
+) {
   const single = width < 1.421;
   return {
     name,
@@ -153,7 +168,12 @@ export const ev1Porches = [
   },
 ];
 export const ev1Centre = -20.619;
-function rect(l: number, r: number, n: number, s: number): [[number, number], [number, number], [number, number], [number, number]] {
+function rect(
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+): [[number, number], [number, number], [number, number], [number, number]] {
   return [
     [l, n],
     [r, n],
@@ -193,8 +213,19 @@ export const ev1Court = rect(-17.876, -3.785, 314.409, 325.913);
 const low = rect(-59.355, 10.839, 305.976, 334.234),
   top = rect(-60.603, 11.816, 305.014, 335.22);
 export const ev1Slabs = [low, top, top];
-function well(id: string, opening: number[][] | [[number, number], [number, number], [number, number], [number, number]], a: number, b: number, span: number, start: number, turn: number) {
-  const point = (u: number, v: number, y: number): [number, number, number] => (id === "east" ? [v, y, u] : [u, y, v]);
+function well(
+  id: string,
+  opening:
+    | number[][]
+    | [[number, number], [number, number], [number, number], [number, number]],
+  a: number,
+  b: number,
+  span: number,
+  start: number,
+  turn: number,
+) {
+  const point = (u: number, v: number, y: number): [number, number, number] =>
+    id === "east" ? [v, y, u] : [u, y, v];
   const runs: { out: Flight; back: Flight; mid: number }[] = [];
   for (const [i, y] of ev1Levels.slice(1).entries()) {
     const h = ev1Levels[i],
@@ -272,8 +303,15 @@ export function ev1Level(x: number, z: number, y: number | Matrix4 = 0) {
     }
   for (const s of ev1Stairs)
     if (onPlan(x, z, s.opening)) {
-      const step = ({ out, back, mid }: { out: Flight; back: Flight; mid: number }) =>
-        out.tread(x, z) ?? back.tread(x, z) ?? mid;
+      const step = ({
+        out,
+        back,
+        mid,
+      }: {
+        out: Flight;
+        back: Flight;
+        mid: number;
+      }) => out.tread(x, z) ?? back.tread(x, z) ?? mid;
       return closest(y, step(s.runs[0]), step(s.runs[1]));
     }
   const h = closest(y, one, closest(y, two, three));

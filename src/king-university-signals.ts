@@ -3,7 +3,15 @@ const weber = "universityWeber";
 const marsland = "universityMarsland";
 
 // Served stop lines, inward normals and the distance for an arriving bus to clear.
-export const universityEastBars: [string, number, number, number, number, number, number][] = [
+export const universityEastBars: [
+  string,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+][] = [
   [regina, 0, 1727.87, 184.08, 0.981, 0.194, 42],
   [regina, 0, 1755.13, 171.08, -0.987, -0.163, 46],
   [weber, 0, 2085.2, 187.6, 0.9998, -0.02, 60],
@@ -28,8 +36,12 @@ const timing: Record<string, number[]> = {
   kingBridgeport: [49, 106, 35, 4, 4, 18, 19],
 };
 
-const go = [2, 0, 1, 0], through = [2, 0, 0, 0], amber = [1, 0, 0, 0];
-const cross = [0, 2, 0, 1], finish = [0, 2, 0, 0], wait = [0, 1, 0, 0];
+const go = [2, 0, 1, 0],
+  through = [2, 0, 0, 0],
+  amber = [1, 0, 0, 0];
+const cross = [0, 2, 0, 1],
+  finish = [0, 2, 0, 0],
+  wait = [0, 1, 0, 0];
 const stop = [0, 0, 0, 0];
 let now = 0;
 

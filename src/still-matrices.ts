@@ -98,7 +98,11 @@ proto.updateMatrixWorld = function (force) {
   for (let i = 0, l = children.length; i < l; i++)
     children[i].updateMatrixWorld(force);
 };
-proto.updateWorldMatrix = function (updateParents, updateChildren, force = false) {
+proto.updateWorldMatrix = function (
+  updateParents,
+  updateChildren,
+  force = false,
+) {
   if (updateParents === true && this.parent !== null)
     this.parent.updateWorldMatrix(true, false);
   refresh(this, force);

@@ -40,16 +40,38 @@ function shops(g: any) {
     const f = face([front, b], [front, t]);
     const d = f.length,
       m = name === "marquee" ? 0.96 : name === "pilates" ? 1.06 : 0.68;
-    const skin = name === "cafe" ? "rock" : name === "easy" || name === "marquee" ? "solid" : "cream";
+    const skin =
+      name === "cafe"
+        ? "rock"
+        : name === "easy" || name === "marquee"
+          ? "solid"
+          : "cream";
     if (i === units.length - 1) lamp(f, 0, m, skin);
     else f.panel(0, m, -0.06, 4.36, skin);
     lamp(f, d - m, d, skin);
-    const opening = name === "marquee" ? "narrow" : name === "cafe" ? "cafe" : "shop";
+    const opening =
+      name === "marquee" ? "narrow" : name === "cafe" ? "cafe" : "shop";
     if (name === "pilates" || name === "dentist") {
       const split = d * 0.5 - 0.25;
-      f.panel(m, split, -0.045, 3.14, name === "pilates" ? "narrow" : "frost", -0.175);
+      f.panel(
+        m,
+        split,
+        -0.045,
+        3.14,
+        name === "pilates" ? "narrow" : "frost",
+        -0.175,
+      );
       f.panel(split, d - m, -0.045, 3.14, opening, -0.175);
-    } else f.panel(m, d - m, -0.045, 3.14, opening, -0.175, [0xe5e1d9, 0xdff3fc, 0xffffff][i % 3]);
+    } else
+      f.panel(
+        m,
+        d - m,
+        -0.045,
+        3.14,
+        opening,
+        -0.175,
+        [0xe5e1d9, 0xdff3fc, 0xffffff][i % 3],
+      );
     f.panel(m, d - m, 3.14, 4.36, "cream", -0.175);
     wall(f.point(m), f.point(m, -0.175), -0.06, 4.36, 0xad9e87);
     wall(f.point(d - m, -0.175), f.point(d - m), -0.06, 4.36, 0xad9e87);
@@ -74,7 +96,8 @@ function shops(g: any) {
     f.panel(-a, -b, 6.15, 7.04, "cream", -2.14);
     wall(f.point(-a), f.point(-a, -2.14), 6.15, 7.04, "solid");
     wall(f.point(-b, -2.14), f.point(-b), 6.15, 7.04, "solid");
-    if (previous < a) f.box(-a, -previous, 6.15, 6.245, -2.14, 0.08, trim, 0xbfb9ac, true);
+    if (previous < a)
+      f.box(-a, -previous, 6.15, 6.245, -2.14, 0.08, trim, 0xbfb9ac, true);
     previous = b;
   }
   f.panel(-north, -south, roof, 6.15, "cream", -2.14);
@@ -96,7 +119,15 @@ function courtyard(g: any) {
         [w - 0.76, w],
       ])
         f.panel(a, b, -0.06, 4.11, skin === "marquee" ? "solid" : skin);
-      f.bays(0.76, w - 0.76, 0, 3.09, w > 8 ? 2 : 1, 1, l < -30 ? "shop" : "narrow");
+      f.bays(
+        0.76,
+        w - 0.76,
+        0,
+        3.09,
+        w > 8 ? 2 : 1,
+        1,
+        l < -30 ? "shop" : "narrow",
+      );
       f.panel(0.76, w - 0.76, 3.09, 4.11, "cream");
     }
     f.panel(0, w, 4.11, 6.15, skin);
@@ -107,10 +138,17 @@ function courtyard(g: any) {
       if (end === w) wall(f.point(w), f.point(w, -1.97), 6.15, 7.04, "solid");
       f.panel(end, 0, 6.15, 7.04, "cream", -1.97);
       f.box(-0.43, w + 0.34, 7.04, 7.19, -2.37, 0.75, trim, 0xd8ccb6, true);
-    } else if (skin === "cream") f.box(0, w, 6.15, 6.245, -0.21, 0.08, trim, 0xbfb9ac, true);
+    } else if (skin === "cream")
+      f.box(0, w, 6.15, 6.245, -0.21, 0.08, trim, 0xbfb9ac, true);
     stop([l, south], [r, south]);
   }
-  wall([front - 2.14, south - 0.21], [-32.16, south - 0.21], roof, 6.15, 0xa3978e);
+  wall(
+    [front - 2.14, south - 0.21],
+    [-32.16, south - 0.21],
+    roof,
+    6.15,
+    0xa3978e,
+  );
 }
 function rear(g: any) {
   const points = [
@@ -151,7 +189,8 @@ function rear(g: any) {
   g.deck(-32.31, 128.26, -31.83, south, roof, "roof");
   for (const v of [79.53, 86.67, 95.28, 103.77, 114.39, 122.37, 129.11])
     g.unit(-14.06, v, roof, 2.77, 1.78, 1.17);
-  for (const v of [103.79, 114.2, 121.55]) g.unit(-20.88, v, roof, 1.67, 1.82, 0.92);
+  for (const v of [103.79, 114.2, 121.55])
+    g.unit(-20.88, v, roof, 1.67, 1.82, 0.92);
 }
 export function shopRow(g: FrontageMesh) {
   shops(g);

@@ -81,12 +81,16 @@ export function kingCentralLevel(x: number, z: number) {
   if (x < 1320 || x > 1475 || z < 828 || z > 992) return;
   const r = (x - 1555.9) * c + (z - 418.9) * s;
   const station = (z - 418.9) * c - (x - 1555.9) * s;
-  if (r < -21 && ((station >= 496 && station <= 504) || (station >= 591 && station <= 599))) {
+  if (
+    r < -21 &&
+    ((station >= 496 && station <= 504) || (station >= 591 && station <= 599))
+  ) {
     const tread = stepLevel(r, station);
     if (tread !== undefined) return tread;
   }
   for (const a of paving) {
-    if (station >= a.from && station <= a.to && onPlan(r, station, a.ring)) return a.y;
+    if (station >= a.from && station <= a.to && onPlan(r, station, a.ring))
+      return a.y;
   }
 }
 

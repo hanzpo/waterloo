@@ -2,7 +2,14 @@ import { conestogaShops } from "./conestoga-shops.ts";
 import { shopFront } from "./plaza-floor.ts";
 // Placements in metres, measured at the frontage. Angles point out of the
 // doorway. Names follow the plaza survey snapshot. Prices are game values.
-function shop(name: string, kind: string, paint: string, ink: string, menu: [string, number][], subtitle = "") {
+function shop(
+  name: string,
+  kind: string,
+  paint: string,
+  ink: string,
+  menu: [string, number][],
+  subtitle = "",
+) {
   return {
     name,
     kind,
@@ -25,7 +32,14 @@ const cafe = (n: string, c: string, d: string, item: string, s?: string) =>
     ],
     s,
   );
-const dine = (n: string, c: string, d: string, a: string, b: string, s?: string) =>
+const dine = (
+  n: string,
+  c: string,
+  d: string,
+  a: string,
+  b: string,
+  s?: string,
+) =>
   shop(
     n,
     "kitchen",
@@ -38,7 +52,14 @@ const dine = (n: string, c: string, d: string, a: string, b: string, s?: string)
     ],
     s,
   );
-const retail = (n: string, c: string, d: string, a: string, b: string, s?: string) =>
+const retail = (
+  n: string,
+  c: string,
+  d: string,
+  a: string,
+  b: string,
+  s?: string,
+) =>
   shop(
     n,
     "retail",
@@ -50,8 +71,16 @@ const retail = (n: string, c: string, d: string, a: string, b: string, s?: strin
     ],
     s,
   );
-const desk = (n: string, c: string, d: string, info: string) => shop(n, "desk", c, d, [], info);
-const tea = (n: string, c: string, d: string, a: string, b: string, s: string) =>
+const desk = (n: string, c: string, d: string, info: string) =>
+  shop(n, "desk", c, d, [], info);
+const tea = (
+  n: string,
+  c: string,
+  d: string,
+  a: string,
+  b: string,
+  s: string,
+) =>
   shop(
     n,
     "tea",
@@ -63,7 +92,14 @@ const tea = (n: string, c: string, d: string, a: string, b: string, s: string) =
     ],
     s,
   );
-const oven = (n: string, c: string, d: string, a: string, b: string, s?: string) =>
+const oven = (
+  n: string,
+  c: string,
+  d: string,
+  a: string,
+  b: string,
+  s?: string,
+) =>
   shop(
     n,
     "oven",
@@ -75,7 +111,14 @@ const oven = (n: string, c: string, d: string, a: string, b: string, s?: string)
     ],
     s,
   );
-const noodle = (n: string, c: string, d: string, a: string, b: string, s: string) =>
+const noodle = (
+  n: string,
+  c: string,
+  d: string,
+  a: string,
+  b: string,
+  s: string,
+) =>
   shop(
     n,
     "noodle",
@@ -87,7 +130,14 @@ const noodle = (n: string, c: string, d: string, a: string, b: string, s: string
     ],
     s,
   );
-const pub = (n: string, c: string, d: string, a: string, b: string, s?: string) =>
+const pub = (
+  n: string,
+  c: string,
+  d: string,
+  a: string,
+  b: string,
+  s?: string,
+) =>
   shop(
     n,
     "pub",
@@ -416,10 +466,7 @@ shopUnit(
     "Pan fried buns",
   ),
 );
-shopUnit(
-  "PX",
-  desk("Phoenix Cannabis", "293834", "bfba89", "Storefront"),
-);
+shopUnit("PX", desk("Phoenix Cannabis", "293834", "bfba89", "Storefront"));
 shopUnit(
   "BG",
   dine(
@@ -497,10 +544,7 @@ shopUnit(
     "Braised chicken rice",
   ),
 );
-shopUnit(
-  "FV",
-  desk("The Friendly Vapor", "2b3035", "6dd7d3", "Storefront"),
-);
+shopUnit("FV", desk("The Friendly Vapor", "2b3035", "6dd7d3", "Storefront"));
 shopUnit(
   "FW",
   noodle(
@@ -578,10 +622,7 @@ shopUnit(
     "Tandoori kitchen",
   ),
 );
-shopUnit(
-  "UV",
-  desk("University Vision Centre", "143e56", "dddcd7", "Eyewear"),
-);
+shopUnit("UV", desk("University Vision Centre", "143e56", "dddcd7", "Eyewear"));
 shopUnit(
   "PPS",
   retail(
@@ -620,32 +661,93 @@ shopUnit(
   cafe("Starbucks", "00543b", "ffffff", "Caffè latte", "Society 145"),
 );
 // Elora House, 250 Phillip. Unit letters run north from the driveway.
-shopUnit("HOO", dine("Hooland Café & Bistro", "5b201a", "f7ead0",
-  "Hong Kong French toast", "Baked pork chop rice", "Hong Kong café"));
-shopUnit("HEY", shop("HEYTEA", "coffee", "f3f1ea", "181816", [
-  ["Grape Boom", 8.5],
-  ["Strawberry Boom", 8],
-  ["Very Mango Pomelo", 8.5],
-  ["Jasmine Green Tea", 5.5],
-], "Fresh fruit tea"));
-shopUnit("HYG", shop("Hi Yogurt", "coffee", "257775", "faf7ee", [
-  ["Purple Rice Yogurt", 7.5], ["Mango Yogurt", 8], ["Strawberry Yogurt", 8],
-], "Yogurt drinks"));
-shopUnit("TAH", dine("Tahini’s", "26272a", "f2efe5",
-  "Chicken shawarma", "Falafel wrap", "Mediterranean"));
+shopUnit(
+  "HOO",
+  dine(
+    "Hooland Café & Bistro",
+    "5b201a",
+    "f7ead0",
+    "Hong Kong French toast",
+    "Baked pork chop rice",
+    "Hong Kong café",
+  ),
+);
+shopUnit(
+  "HEY",
+  shop(
+    "HEYTEA",
+    "coffee",
+    "f3f1ea",
+    "181816",
+    [
+      ["Grape Boom", 8.5],
+      ["Strawberry Boom", 8],
+      ["Very Mango Pomelo", 8.5],
+      ["Jasmine Green Tea", 5.5],
+    ],
+    "Fresh fruit tea",
+  ),
+);
+shopUnit(
+  "HYG",
+  shop(
+    "Hi Yogurt",
+    "coffee",
+    "257775",
+    "faf7ee",
+    [
+      ["Purple Rice Yogurt", 7.5],
+      ["Mango Yogurt", 8],
+      ["Strawberry Yogurt", 8],
+    ],
+    "Yogurt drinks",
+  ),
+);
+shopUnit(
+  "TAH",
+  dine(
+    "Tahini’s",
+    "26272a",
+    "f2efe5",
+    "Chicken shawarma",
+    "Falafel wrap",
+    "Mediterranean",
+  ),
+);
 
 // Blair House, 256 Phillip Street.
 shopUnit(
   "blair-myungga",
-  dine("MyungGA Korean Restaurant", "28252a", "fffdf4", "Fried chicken", "Bibimbap", "Korean cooking"),
+  dine(
+    "MyungGA Korean Restaurant",
+    "28252a",
+    "fffdf4",
+    "Fried chicken",
+    "Bibimbap",
+    "Korean cooking",
+  ),
 );
 shopUnit(
   "blair-ups",
-  retail("The UPS Store #499", "50321d", "ffbc32", "Envelope", "Packing box", "Packing and shipping"),
+  retail(
+    "The UPS Store #499",
+    "50321d",
+    "ffbc32",
+    "Envelope",
+    "Packing box",
+    "Packing and shipping",
+  ),
 );
 shopUnit(
   "blair-ken",
-  dine("Ken Sushi House", "191a1b", "faf8ed", "Salmon roll", "Avocado roll", "Sushi"),
+  dine(
+    "Ken Sushi House",
+    "191a1b",
+    "faf8ed",
+    "Salmon roll",
+    "Avocado roll",
+    "Sushi",
+  ),
 );
 // ICON 330, north to south along Phillip.
 shopUnit(
@@ -654,11 +756,23 @@ shopUnit(
 );
 shopUnit(
   "icon-citystyle",
-  desk("City Style Salon & Barber Shop", "202324", "f1ecde", "Salon & barber shop"),
+  desk(
+    "City Style Salon & Barber Shop",
+    "202324",
+    "f1ecde",
+    "Salon & barber shop",
+  ),
 );
 shopUnit(
   "icon-hotpot",
-  dine("Kuroki Shabu Shabu", "1e1b19", "f4e6ce", "Beef shabu shabu", "Vegetable hot pot", "Japanese hot pot"),
+  dine(
+    "Kuroki Shabu Shabu",
+    "1e1b19",
+    "f4e6ce",
+    "Beef shabu shabu",
+    "Vegetable hot pot",
+    "Japanese hot pot",
+  ),
 );
 shopUnit(
   "icon-dental",
@@ -666,48 +780,300 @@ shopUnit(
 );
 shopUnit(
   "icon-popularpizza",
-  dine("Popular Pizza", "b5221b", "ffd742", "Butter chicken pizza", "Cheese pizza", "Pizza & wings"),
+  dine(
+    "Popular Pizza",
+    "b5221b",
+    "ffd742",
+    "Butter chicken pizza",
+    "Cheese pizza",
+    "Pizza & wings",
+  ),
 );
 shopUnit(
   "icon-tsujiri",
-  tea("Tsujiri", "283c2a", "eee6cd", "Matcha latte", "Hojicha latte", "Japanese tea"),
+  tea(
+    "Tsujiri",
+    "283c2a",
+    "eee6cd",
+    "Matcha latte",
+    "Hojicha latte",
+    "Japanese tea",
+  ),
 );
 shopUnit(
   "icon-optical",
   desk("Premier Optical", "161619", "f4f4f4", "Eyewear & eye exams"),
 );
 // Campus Court, 150 / 140 University Ave W. Menu prices are game values.
-shopUnit("nova",dine("Pizza Nova","358856","fff2cf","Pepperoni slice","Veggie pizza","Pizza by the slice"));
-shopUnit("ac8",desk("Accommod8u","673466","ffffff","Student rentals"));
-shopUnit("brown",dine("Brown Donkatsu","231e1a","efdfaf","Brown katsu","Cheese katsu","Korean pork cutlets"));
-shopUnit("bingsu",tea("The Bingsu Cafe","ede5d5","573d31","Mango bingsu","Red bean bingsu","Shaved ice"));
-shopUnit("campusmart",retail("Campus Convenience","243d72","fef6e2","Chips","Cold drink","Convenience store"));
-shopUnit("bk150",dine("Burger King","ae2420","fff0df","Whopper","Fries","Flame grilled"));
-shopUnit("live150",retail("Live Switchboard","f4efd6","252322","Shipping box","Milk tea","Worldwide shipping and café"));
-shopUnit("ipho",dine("iPhở","f0eee7","343333","Beef phở","Spring rolls","Vietnamese cuisine"));
-shopUnit("gols",dine("Gol’s Lanzhou Noodle","b72d22","fff1d8","Lanzhou beef noodles","Cucumber salad","Hand-pulled noodles"));
-shopUnit("asakusa",dine("Asakusa","f0ece4","2e2b2b","Karaage","Bento","Japanese kitchen"));
-shopUnit("mizu",dine("Mizu","e59249","321e16","Braised chicken rice","Cumin beef","Braised chicken rice"));
-shopUnit("kabob",dine("Kabob Shack","15171a","91be76","Chicken kabob","Bolani","Afghan kitchen"));
-shopUnit("yehouse",tea("Ye House","f2f0e9","312820","Pork dumplings","Fruit tea","Wonton and dumplings"));
-shopUnit("mels",dine("Mel’s Diner","a72a28","fff7dd","All-day breakfast","Pancakes","Classic diner"));
-shopUnit("onnuri",dine("Onnuri","ebcb50","171719","Bibimbap","Bulgogi","Korean fusion"));
-shopUnit("momoya",dine("Momoya","211e21","fff0e6","Salmon roll","Miso soup","Japanese kitchen"));
-shopUnit("central",retail("Waterloo Central Supermarket","2a6591","fffeee","Mango","Instant ramen","Groceries and food court"));
-shopUnit("machi",tea("Machi Machi","27292e","fffcf2","Crème brûlée milk tea","Strawberry panna cotta","Bubble tea"));
-shopUnit("uniclaw",shop("UniClaw","arcade","de608e","fff9e7",[],"Claw machine arcade"));
-shopUnit("bbq",dine("bb.q Village","145646","f3d18f","Golden fried chicken","Soy garlic wings","Korean fried chicken"));
-shopUnit("STP", shop("Staples", "retail", "c82031", "ffffff", [
-  ["Notebook", 4], ["Ballpoint pen", 2], ["Graph paper", 3], ["USB drive", 9],
-], "620 King Street North"));
-shopUnit("DQK", shop("Dairy Queen Grill & Chill", "kitchen", "bd2239", "fff6da", [
-  ["Vanilla cone", 3], ["Blizzard", 6], ["Cheeseburger", 7], ["Chicken strips", 8],
-], "628 King Street North"));
-shopUnit("OSN", dine("Osmow’s Shawarma", "a32424", "ffffff", "Chicken on the Rocks", "Falafel wrap", "628 King Street North"));
-shopUnit("CPZ", oven("City Pizza", "ba2221", "ffffff", "Pepperoni slice", "Garlic bread", "628 King Street North"));
-shopUnit("MBK", dine("Mary Brown’s Chicken", "152e49", "f79a35", "Big Mary", "Chicken and taters", "622 King Street North"));
-shopUnit("FFK", dine("Fusion Five", "272524", "e0ba7c", "Butter chicken", "Chicken noodles", "622 King Street North"));
-shopUnit("CBK", dine("CascaBowl’s", "16654d", "fff1db", "Burrito bowl", "Quesadilla", "622 King Street North"));
+shopUnit(
+  "nova",
+  dine(
+    "Pizza Nova",
+    "358856",
+    "fff2cf",
+    "Pepperoni slice",
+    "Veggie pizza",
+    "Pizza by the slice",
+  ),
+);
+shopUnit("ac8", desk("Accommod8u", "673466", "ffffff", "Student rentals"));
+shopUnit(
+  "brown",
+  dine(
+    "Brown Donkatsu",
+    "231e1a",
+    "efdfaf",
+    "Brown katsu",
+    "Cheese katsu",
+    "Korean pork cutlets",
+  ),
+);
+shopUnit(
+  "bingsu",
+  tea(
+    "The Bingsu Cafe",
+    "ede5d5",
+    "573d31",
+    "Mango bingsu",
+    "Red bean bingsu",
+    "Shaved ice",
+  ),
+);
+shopUnit(
+  "campusmart",
+  retail(
+    "Campus Convenience",
+    "243d72",
+    "fef6e2",
+    "Chips",
+    "Cold drink",
+    "Convenience store",
+  ),
+);
+shopUnit(
+  "bk150",
+  dine("Burger King", "ae2420", "fff0df", "Whopper", "Fries", "Flame grilled"),
+);
+shopUnit(
+  "live150",
+  retail(
+    "Live Switchboard",
+    "f4efd6",
+    "252322",
+    "Shipping box",
+    "Milk tea",
+    "Worldwide shipping and café",
+  ),
+);
+shopUnit(
+  "ipho",
+  dine(
+    "iPhở",
+    "f0eee7",
+    "343333",
+    "Beef phở",
+    "Spring rolls",
+    "Vietnamese cuisine",
+  ),
+);
+shopUnit(
+  "gols",
+  dine(
+    "Gol’s Lanzhou Noodle",
+    "b72d22",
+    "fff1d8",
+    "Lanzhou beef noodles",
+    "Cucumber salad",
+    "Hand-pulled noodles",
+  ),
+);
+shopUnit(
+  "asakusa",
+  dine("Asakusa", "f0ece4", "2e2b2b", "Karaage", "Bento", "Japanese kitchen"),
+);
+shopUnit(
+  "mizu",
+  dine(
+    "Mizu",
+    "e59249",
+    "321e16",
+    "Braised chicken rice",
+    "Cumin beef",
+    "Braised chicken rice",
+  ),
+);
+shopUnit(
+  "kabob",
+  dine(
+    "Kabob Shack",
+    "15171a",
+    "91be76",
+    "Chicken kabob",
+    "Bolani",
+    "Afghan kitchen",
+  ),
+);
+shopUnit(
+  "yehouse",
+  tea(
+    "Ye House",
+    "f2f0e9",
+    "312820",
+    "Pork dumplings",
+    "Fruit tea",
+    "Wonton and dumplings",
+  ),
+);
+shopUnit(
+  "mels",
+  dine(
+    "Mel’s Diner",
+    "a72a28",
+    "fff7dd",
+    "All-day breakfast",
+    "Pancakes",
+    "Classic diner",
+  ),
+);
+shopUnit(
+  "onnuri",
+  dine("Onnuri", "ebcb50", "171719", "Bibimbap", "Bulgogi", "Korean fusion"),
+);
+shopUnit(
+  "momoya",
+  dine(
+    "Momoya",
+    "211e21",
+    "fff0e6",
+    "Salmon roll",
+    "Miso soup",
+    "Japanese kitchen",
+  ),
+);
+shopUnit(
+  "central",
+  retail(
+    "Waterloo Central Supermarket",
+    "2a6591",
+    "fffeee",
+    "Mango",
+    "Instant ramen",
+    "Groceries and food court",
+  ),
+);
+shopUnit(
+  "machi",
+  tea(
+    "Machi Machi",
+    "27292e",
+    "fffcf2",
+    "Crème brûlée milk tea",
+    "Strawberry panna cotta",
+    "Bubble tea",
+  ),
+);
+shopUnit(
+  "uniclaw",
+  shop("UniClaw", "arcade", "de608e", "fff9e7", [], "Claw machine arcade"),
+);
+shopUnit(
+  "bbq",
+  dine(
+    "bb.q Village",
+    "145646",
+    "f3d18f",
+    "Golden fried chicken",
+    "Soy garlic wings",
+    "Korean fried chicken",
+  ),
+);
+shopUnit(
+  "STP",
+  shop(
+    "Staples",
+    "retail",
+    "c82031",
+    "ffffff",
+    [
+      ["Notebook", 4],
+      ["Ballpoint pen", 2],
+      ["Graph paper", 3],
+      ["USB drive", 9],
+    ],
+    "620 King Street North",
+  ),
+);
+shopUnit(
+  "DQK",
+  shop(
+    "Dairy Queen Grill & Chill",
+    "kitchen",
+    "bd2239",
+    "fff6da",
+    [
+      ["Vanilla cone", 3],
+      ["Blizzard", 6],
+      ["Cheeseburger", 7],
+      ["Chicken strips", 8],
+    ],
+    "628 King Street North",
+  ),
+);
+shopUnit(
+  "OSN",
+  dine(
+    "Osmow’s Shawarma",
+    "a32424",
+    "ffffff",
+    "Chicken on the Rocks",
+    "Falafel wrap",
+    "628 King Street North",
+  ),
+);
+shopUnit(
+  "CPZ",
+  oven(
+    "City Pizza",
+    "ba2221",
+    "ffffff",
+    "Pepperoni slice",
+    "Garlic bread",
+    "628 King Street North",
+  ),
+);
+shopUnit(
+  "MBK",
+  dine(
+    "Mary Brown’s Chicken",
+    "152e49",
+    "f79a35",
+    "Big Mary",
+    "Chicken and taters",
+    "622 King Street North",
+  ),
+);
+shopUnit(
+  "FFK",
+  dine(
+    "Fusion Five",
+    "272524",
+    "e0ba7c",
+    "Butter chicken",
+    "Chicken noodles",
+    "622 King Street North",
+  ),
+);
+shopUnit(
+  "CBK",
+  dine(
+    "CascaBowl’s",
+    "16654d",
+    "fff1db",
+    "Burrito bowl",
+    "Quesadilla",
+    "622 King Street North",
+  ),
+);
 export const storefronts = plaza;
 export const lazeez = shop("Lazeez Shawarma", "kitchen", "171717", "ffffff", [
   ["On the Rocks", 12.5],
@@ -768,7 +1134,11 @@ const slc = [
       { title: "Granola bar", cost: 4 },
       { title: "Soda", cost: 2.5 },
       { title: "Bread for the geese", cost: 3, bread: 8 },
-    ] as [{ title: string; cost: number }, { title: string; cost: number }, { title: string; cost: number; bread: number }],
+    ] as [
+      { title: string; cost: number },
+      { title: string; cost: number },
+      { title: string; cost: number; bread: number },
+    ],
   },
   desk("W Print", "231f20", "ffd24c", "Self-serve printing"),
   tea(
@@ -787,7 +1157,14 @@ const slc = [
     "Samosa chaat",
     "Indian street food",
   ),
-  pub("The Bomber", "27242a", "f8cc56", "Smash burger", "Waffle fries", "Campus pub"),
+  pub(
+    "The Bomber",
+    "27242a",
+    "f8cc56",
+    "Smash burger",
+    "Waffle fries",
+    "Campus pub",
+  ),
   shop(
     "Smarty Pants",
     "coffee",
@@ -839,7 +1216,11 @@ const slc = [
 ];
 function groceries(name: string, paint: string, a: string, b: string) {
   const market = retail(name, paint, "ffffff", a, b, "Groceries");
-  (market.menu as any[]).push({ title: "Bread for the geese", cost: 3, bread: 8 });
+  (market.menu as any[]).push({
+    title: "Bread for the geese",
+    cost: 3,
+    bread: 8,
+  });
   return market;
 }
 
@@ -868,12 +1249,19 @@ export const outlets = {
   ],
   SLC: slc,
   HDP: [
-    shop("The Home Depot", "retail", "e85914", "ffffff", [
-      ["Moving box", 2],
-      ["Packing tape", 3],
-      ["LED light bulb", 4],
-      ["Tape measure", 8],
-    ], "600 King Street North"),
+    shop(
+      "The Home Depot",
+      "retail",
+      "e85914",
+      "ffffff",
+      [
+        ["Moving box", 2],
+        ["Packing tape", 3],
+        ["LED light bulb", 4],
+        ["Tape measure", 8],
+      ],
+      "600 King Street North",
+    ),
   ],
   SLCB: [
     retail(
@@ -907,7 +1295,17 @@ export const outlets = {
   MC: [
     cafe("Math C&D", "412437", "ffa2cc", "Chocolate donut", "MathSoc"),
     { ...gear, name: "W Store Essentials" },
-  ] as [ReturnType<typeof shop>, { name: string; kind: string; paint: string; ink: string; menu: { title: string; cost: number }[]; subtitle: string }],
+  ] as [
+    ReturnType<typeof shop>,
+    {
+      name: string;
+      kind: string;
+      paint: string;
+      ink: string;
+      menu: { title: string; cost: number }[];
+      subtitle: string;
+    },
+  ],
   LIB: [
     cafe(
       "Browsers Café",
@@ -1038,13 +1436,7 @@ export const outlets = {
   ],
   B1: [cafe("Science C&D", "223a68", "ddedff", "Croissant", "SciSoc")],
   PSE: [
-    cafe(
-      "Engineering C&D",
-      "452555",
-      "ead1ff",
-      "Chocolate doughnut",
-      "EngSoc",
-    ),
+    cafe("Engineering C&D", "452555", "ead1ff", "Chocolate doughnut", "EngSoc"),
   ],
   CPH: [
     cafe("Engineering C&D", "452555", "ead1ff", "Blueberry muffin", "EngSoc"),

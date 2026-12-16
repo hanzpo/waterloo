@@ -5,9 +5,19 @@ import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { kingLots } from "./king-lots.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
-import { elginApartments, kingHouse, dentistry, applewood } from "./king-central-fronts-elgin.ts";
+import {
+  elginApartments,
+  kingHouse,
+  dentistry,
+  applewood,
+} from "./king-central-fronts-elgin.ts";
 import { central, spring, young } from "./king-central-fronts-houses.ts";
-import { ethels, coffee, kentucky, barber } from "./king-central-fronts-shops.ts";
+import {
+  ethels,
+  coffee,
+  kentucky,
+  barber,
+} from "./king-central-fronts-shops.ts";
 
 // prettier-ignore
 const images = {
@@ -39,7 +49,13 @@ const images = {
   n109:[27,24,1,1], n114:[28,24,1,1], n103:[26,27,1,1],
 };
 
-const sites: Record<string, ((number | ((g: FrontageMesh, t: any, road: GroundSheet, path: GroundSheet) => void))[])[]> = {
+const sites: Record<
+  string,
+  (
+    | number
+    | ((g: FrontageMesh, t: any, road: GroundSheet, path: GroundSheet) => void)
+  )[][]
+> = {
   "3_2": [
     [1453.6, 845.1, elginApartments],
     [1448.2, 855.4, dentistry],
@@ -56,23 +72,48 @@ const sites: Record<string, ((number | ((g: FrontageMesh, t: any, road: GroundSh
 };
 
 let material: MeshStandardMaterial;
-export function kingCentralFronts(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
+export function kingCentralFronts(
+  key: string,
+  data: CityTile,
+  group: Object3D,
+  edges: Edge[],
+  details: Detail[],
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   if (!sites[key]) return data;
   if (!material) {
     const map = texture("art/KingCentral");
     map.flipY = false;
-    material = new MeshStandardMaterial({ map, vertexColors: true, roughness: 0.72 });
+    material = new MeshStandardMaterial({
+      map,
+      vertexColors: true,
+      roughness: 0.72,
+    });
   }
   const batch = () => frontageMesh(group, edges, { images, material });
   const main = batch(),
     north = batch(),
     south = batch();
-  const result = kingLots(key, data, sites, (draw: (main: FrontageMesh, near: FrontageMesh, road: any, path: any) => void, ring: number[][]) => {
-    const first = edges.length;
-    const near = ring[0][1] < 917 ? north : south;
-    draw(main, near, road, path);
-    main.boundLot(first);
-  });
+  const result = kingLots(
+    key,
+    data,
+    sites,
+    (
+      draw: (
+        main: FrontageMesh,
+        near: FrontageMesh,
+        road: any,
+        path: any,
+      ) => void,
+      ring: number[][],
+    ) => {
+      const first = edges.length;
+      const near = ring[0][1] < 917 ? north : south;
+      draw(main, near, road, path);
+      main.boundLot(first);
+    },
+  );
   main.finish("King North at Central and Spring");
   for (const [batch, street] of [
     [north, "Central"],
@@ -83,7 +124,8 @@ export function kingCentralFronts(key: string, data: CityTile, group: Object3D, 
     mesh.geometry.computeBoundingSphere();
     const { center, radius } = mesh.geometry.boundingSphere!;
     details.push((pos, phone) => {
-      mesh.visible = center.distanceToSquared(pos) < (radius + (phone ? 43 : 86)) ** 2;
+      mesh.visible =
+        center.distanceToSquared(pos) < (radius + (phone ? 43 : 86)) ** 2;
     });
   }
   return result;

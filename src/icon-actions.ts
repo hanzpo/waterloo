@@ -1,13 +1,35 @@
 import type { Player } from "./motion.ts";
 import { iconTowers } from "./places.ts";
 import { lobbyAt, galleryHeight } from "./icon-floor.ts";
-import { amenitiesAt, amenityLift, amenityLevel } from "./icon-amenity-floor.ts";
+import {
+  amenitiesAt,
+  amenityLift,
+  amenityLevel,
+} from "./icon-amenity-floor.ts";
 import { iconFloor } from "./icon-grade.ts";
 import { takeSeat } from "./campus-seat.ts";
 
-export interface Options { p: Player; open: (title?: string) => void; close: () => void; button: (label: string, fn: any, gold?: boolean) => void; enter: (place: any, counter?: any) => void; lobbies: Record<string, any>; study: (id: any) => Promise<void>; offer: (name: any, fn: any) => void }
+export interface Options {
+  p: Player;
+  open: (title?: string) => void;
+  close: () => void;
+  button: (label: string, fn: any, gold?: boolean) => void;
+  enter: (place: any, counter?: any) => void;
+  lobbies: Record<string, any>;
+  study: (id: any) => Promise<void>;
+  offer: (name: any, fn: any) => void;
+}
 
-export function iconActions({ p, open, close, button, enter, lobbies, study, offer }: Options) {
+export function iconActions({
+  p,
+  open,
+  close,
+  button,
+  enter,
+  lobbies,
+  study,
+  offer,
+}: Options) {
   function lift(name: string, floor: number) {
     const tower = iconTowers.find((entry) => entry.tower === name)!;
     open(tower.name);
@@ -25,8 +47,7 @@ export function iconActions({ p, open, close, button, enter, lobbies, study, off
         });
       }
     }
-    if (floor !== iconFloor)
-      button("Lobby <b>G</b>", () => visit(iconFloor));
+    if (floor !== iconFloor) button("Lobby <b>G</b>", () => visit(iconFloor));
     if (floor !== galleryHeight)
       button("Study lounge <b>2</b>", () => visit(galleryHeight));
     if (floor !== amenityLevel)
@@ -62,7 +83,11 @@ export function iconActions({ p, open, close, button, enter, lobbies, study, off
       if (seat) return offer("Sit down", () => takeSeat(p, seat));
     }
     if (nearest?.kind === "lift") {
-      const floor = !lobby ? amenityLevel : p.y > galleryHeight - 0.5 ? galleryHeight : iconFloor;
+      const floor = !lobby
+        ? amenityLevel
+        : p.y > galleryHeight - 0.5
+          ? galleryHeight
+          : iconFloor;
       offer(nearest.name, () => lift(nearest.tower ?? lobby!.tower, floor));
     } else if (nearest?.kind === "study") {
       offer(nearest.name, () => study("ICON"));

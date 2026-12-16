@@ -3,7 +3,10 @@ import { phillipApron } from "./phillip-profile.ts";
 import { textures as t } from "./build.ts";
 import { zebra } from "./tutte-junction.ts";
 
-export interface Paint { across: (x: any, z: any, a: any, divisions: any, lo: any, hi: any) => void; along: (x: any, z: any, a: any, divisions: any, lo: any, hi: any) => void }
+export interface Paint {
+  across: (x: any, z: any, a: any, divisions: any, lo: any, hi: any) => void;
+  along: (x: any, z: any, a: any, divisions: any, lo: any, hi: any) => void;
+}
 
 export function terminalCourts(p: ReturnType<typeof ringPaving>, paint: Paint) {
   const q = westCourt(p, paint);
@@ -13,9 +16,29 @@ export function terminalCourts(p: ReturnType<typeof ringPaving>, paint: Paint) {
 
 // EC2 fills the centre of a loop. North of it the stalls turn through
 // 45 degrees on either side of two short curved driveways.
-export interface Options { along: (a: number, b: number, c: number, d: number[], e: number, f: number) => void; across: (a: number, b: number, c: number, d: number[], e: number, f: number) => void }
+export interface Options {
+  along: (
+    a: number,
+    b: number,
+    c: number,
+    d: number[],
+    e: number,
+    f: number,
+  ) => void;
+  across: (
+    a: number,
+    b: number,
+    c: number,
+    d: number[],
+    e: number,
+    f: number,
+  ) => void;
+}
 
-function westCourt(p: ReturnType<typeof ringPaving>, { along, across }: Options) {
+function westCourt(
+  p: ReturnType<typeof ringPaving>,
+  { along, across }: Options,
+) {
   const { slab, curb, line, decal, white } = p;
   const west = [325.427, -194.79],
     canopy = [329.09, -195.05],
@@ -421,7 +444,10 @@ function westCourt(p: ReturnType<typeof ringPaving>, { along, across }: Options)
 
 // EC4 has an entrance on each long elevation. The eastern service bay
 // is offset and interrupts the double row opposite the end doors.
-function eastCourt(p: ReturnType<typeof ringPaving>, { along, across }: Options) {
+function eastCourt(
+  p: ReturnType<typeof ringPaving>,
+  { along, across }: Options,
+) {
   const { slab, curb, line, decal } = p;
   const sw = [438.01, -196.184],
     k = [456.239, -198.011],
@@ -768,7 +794,11 @@ function eastCourt(p: ReturnType<typeof ringPaving>, { along, across }: Options)
 // A swept three-way junction. The east arm turns into the EC4 drive
 // and crosses the pedestrian route from EC2. The west lawn steps back
 // at the pair of accessible stalls.
-function centralDrive(p: ReturnType<typeof ringPaving>, q: ReturnType<typeof westCourt>, ec: ReturnType<typeof eastCourt>) {
+function centralDrive(
+  p: ReturnType<typeof ringPaving>,
+  q: ReturnType<typeof westCourt>,
+  ec: ReturnType<typeof eastCourt>,
+) {
   const { slab, line, curb, stripe } = p;
   const { west, n1, n2, corner, apex, swing } = ec;
   const { walk, turn, approach, north } = q;
@@ -887,7 +917,7 @@ function centralDrive(p: ReturnType<typeof ringPaving>, q: ReturnType<typeof wes
     ...median.slice(3).reverse(),
   ]);
   slab([outlets.at(-1), ...east.slice(0, 15), n2.at(-1), n2[0]]);
-  phillipApron(p,east.slice(14),lower.toReversed());
+  phillipApron(p, east.slice(14), lower.toReversed());
   // The connector ends at the existing north lot. Its last strip
   // follows the edge of that slab as far as the EC5 loading entrance.
   slab([outlets[4], outlets[5], outlets[6], outlets[7]]);

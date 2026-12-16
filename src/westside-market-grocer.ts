@@ -9,7 +9,14 @@ const fascia = 0x6d828d,
   shade = 0x454749,
   cap = 0x8498a0;
 
-function pier(f: Frontage, l: number, r: number, h: number, d: number, lamp: number) {
+function pier(
+  f: Frontage,
+  l: number,
+  r: number,
+  h: number,
+  d: number,
+  lamp: number,
+) {
   const mid = (l + r) / 2,
     base = lamp - 0.324,
     high = lamp + 0.324;
@@ -18,10 +25,21 @@ function pier(f: Frontage, l: number, r: number, h: number, d: number, lamp: num
   f.panel(l, mid - 0.216, base, high, "flank", d);
   f.panel(mid - 0.216, mid + 0.216, base, high, "lamp", d);
   f.panel(mid + 0.216, r, base, high, "flank", d);
-  if (h - high < 0.8) f.panel(l, r, high, h, "pier", d, 0xffffff, (h - high) / 1.35);
+  if (h - high < 0.8)
+    f.panel(l, r, high, h, "pier", d, 0xffffff, (h - high) / 1.35);
   else f.bays(l, r, high, h, 1, Math.round((h - high) / 1.35), "pier", d);
 }
-function reveal(g: any, f: Frontage, x: number, d: number, from: number, to: number, y: number, h: number, skin: string) {
+function reveal(
+  g: any,
+  f: Frontage,
+  x: number,
+  d: number,
+  from: number,
+  to: number,
+  y: number,
+  h: number,
+  skin: string,
+) {
   const a = f.point(x, from),
     b = f.point(x, to);
   g.side(
@@ -62,7 +80,17 @@ function arch(g: any, f: Frontage, l: number, r: number, side = false) {
     f.bays(left, centre - 5.1, 8.43, 9.43, 1, 1, "brick");
     f.bays(centre + 5.1, right, 8.43, 9.43, 1, 1, "brick");
   } else f.panel(left, right, 8.43, 9.43, "slogan");
-  f.box(l - 0.49, r + 0.49, 9.43, 10.055, -0.64, d + 0.37, "metal", fascia, true);
+  f.box(
+    l - 0.49,
+    r + 0.49,
+    9.43,
+    10.055,
+    -0.64,
+    d + 0.37,
+    "metal",
+    fascia,
+    true,
+  );
   f.panel(r, l, 7.05, 9.43, 0x8e8278, -0.09);
   for (const [x, sign] of [
     [l, 1],
@@ -76,7 +104,13 @@ function panel(f: Build, l: number, r: number) {
   f.box(l === 0 ? 0.21 : l, r, 8.405, 8.76, -0.21, 0.24, "metal", fascia, true);
   f.panel(r, l, 7.05, 8.405, 0x8f887f, -0.09);
 }
-function glazing(f: any, l: string | number, r: string | number, skin: string, tint?: any) {
+function glazing(
+  f: any,
+  l: string | number,
+  r: string | number,
+  skin: string,
+  tint?: any,
+) {
   if (skin !== "entry") f.panel(l, r, -0.06, 0.44, "slab", 0, 0xffe0bd);
   f.panel(l, r, skin === "entry" ? -0.06 : 0.44, 3.66, skin, 0, tint);
   f.panel(l, r, 3.66, 4.55, "metal", 0, 0xd9dee0);
@@ -124,7 +158,8 @@ function front(g: any) {
     reveal(g, f, l, 1, 0, 0.35, -0.06, 4.55, "brick");
     reveal(g, f, r, -1, 0, 0.35, -0.06, 4.55, "brick");
     f.box(l, r, 4.55, 4.63, 0.006, 0.4, fascia);
-    if (l < 8 || l > 30) f.box(l + 0.3, r - 0.3, 4.64, 8.405, 0, 0.21, fascia, shade);
+    if (l < 8 || l > 30)
+      f.box(l + 0.3, r - 0.3, 4.64, 8.405, 0, 0.21, fascia, shade);
   }
   arch(g, f, 14.55, 26.85);
   reveal(g, f, 0, 1, -0.09, 0, 7.68, 8.405, "brick");
@@ -178,7 +213,8 @@ function parkingFace(g: any) {
     f.deck(b, b + 1, 0, 0.22, 4.55, cap);
   }
   g.stop([west, north], [east, north], 8.76);
-  for (const a of [18.6, 38.5]) g.stop(f.point(a, 0.34), f.point(a + 1.1, 0.34));
+  for (const a of [18.6, 38.5])
+    g.stop(f.point(a, 0.34), f.point(a + 1.1, 0.34));
 }
 function service(g: any) {
   const { deck, stop, unit } = g;

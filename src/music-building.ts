@@ -21,8 +21,7 @@ export function underAird(x: number, z: number) {
 function site(x: number, z: number): [number, number] | undefined {
   if (x < 1285 || x > 1368 || z < 185 || z > 234) return;
   const [u, v] = music.local(x, z);
-  if (u >= -33 && u <= 42.36 && v >= -52.8 && v <= -10.91)
-    return [u, v];
+  if (u >= -33 && u <= 42.36 && v >= -52.8 && v <= -10.91) return [u, v];
 }
 
 // The stage is 29 by 40 feet. Two narrow runs at its front meet the

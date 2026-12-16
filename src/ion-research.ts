@@ -26,15 +26,22 @@ export function researchLevel(x: number, z: number) {
   }
 }
 
-export const researchReaders = ([
-  [7.06, -1],
-  [73.81, 1],
-  [48.296, -1, true],
-  [50.688, 1, true],
-] as [number, number, boolean?][]).map(([s, sign, machine = false]) => {
-  const [x, z] = point(s + (machine ? 0 : 0.007 * sign), machine ? 0.422 * sign : 0);
+export const researchReaders = (
+  [
+    [7.06, -1],
+    [73.81, 1],
+    [48.296, -1, true],
+    [50.688, 1, true],
+  ] as [number, number, boolean?][]
+).map(([s, sign, machine = false]) => {
+  const [x, z] = point(
+    s + (machine ? 0 : 0.007 * sign),
+    machine ? 0.422 * sign : 0,
+  );
   return {
-    machine, x, z,
+    machine,
+    x,
+    z,
     y: rise(s) + (machine ? 1.364 : 1.078),
     nx: sign * (machine ? dz : dx),
     nz: sign * (machine ? -dx : dz),
@@ -56,10 +63,15 @@ export function researchSeatNear(x: number, z: number, y: number) {
     const [sx, sz] = shelter.point((j - 1.5) * 0.654, 0);
     return {
       id: "Wes Graham/" + i + "/" + j,
-      x: sx, y: 0.5, z: sz, angle: shelter.angle, approach: [x, z, y],
+      x: sx,
+      y: 0.5,
+      z: sz,
+      angle: shelter.angle,
+      approach: [x, z, y],
     };
   }
-  if (x < 428 || x > 458 || z < -1121 || z > -1072 || Math.abs(y - deck) > 0.2) return;
+  if (x < 428 || x > 458 || z < -1121 || z > -1072 || Math.abs(y - deck) > 0.2)
+    return;
   const [s, r] = location(x, z);
   if (Math.abs(r) < 0.46 || Math.abs(r) > 1.44) return;
   const covered = s > 40;
@@ -71,8 +83,10 @@ export function researchSeatNear(x: number, z: number, y: number) {
   const [sx, sz] = point(mid + (bench - (n - 1) / 2) * 0.61, sign * 0.32);
   return {
     id: "ION-RT/" + mid + "/" + sign + "/" + bench,
-    x: sx, y: deck + 0.457, z: sz,
-    angle: research.angle + sign * Math.PI / 2,
+    x: sx,
+    y: deck + 0.457,
+    z: sz,
+    angle: research.angle + (sign * Math.PI) / 2,
     approach: [x, z, y],
   };
 }

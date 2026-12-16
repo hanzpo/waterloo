@@ -17,7 +17,12 @@ import {
   atrium1502,
   southJoin,
 } from "./matthews-floor.ts";
-import { firstFloor, secondFloor, thirdFloor, wings } from "./matthews-rooms.ts";
+import {
+  firstFloor,
+  secondFloor,
+  thirdFloor,
+  wings,
+} from "./matthews-rooms.ts";
 import { lectureRooms, meetingRooms } from "./matthews-teaching.ts";
 
 import { publicRooms } from "./matthews-public.ts";
@@ -116,8 +121,10 @@ function landingWalls(b: Build, q: ReturnType<typeof partitions>, i: number) {
   }
 }
 function diagonal(q: ReturnType<typeof partitions>) {
-  const x = (x: number, l: number, r: number, ...a: string[]) => q.line(inM(x, l), inM(x, r), ...a);
-  const z = (z: number, l: number, r: number, ...a: any[]) => q.line(inM(l, z), inM(r, z), ...a);
+  const x = (x: number, l: number, r: number, ...a: string[]) =>
+    q.line(inM(x, l), inM(x, r), ...a);
+  const z = (z: number, l: number, r: number, ...a: any[]) =>
+    q.line(inM(l, z), inM(r, z), ...a);
   return { x, z };
 }
 function curvedCore(b: Build, y: number) {
@@ -125,21 +132,26 @@ function curvedCore(b: Build, y: number) {
   const U = 11.234,
     V = 1.151,
     R = 1.626;
-  const at = (a: number): [number, number] => [U + R * Math.sin(a), V + R * Math.cos(a)];
+  const at = (a: number): [number, number] => [
+    U + R * Math.sin(a),
+    V + R * Math.cos(a),
+  ];
   const layer = b.walls.between(y - 0.096, y + 3.48);
   // Break the circular core at the jambs and close it with a chord.
   const face = W + turn;
   const stop = Math.asin(0.842 / R);
   const arc = (j: number) => at(face + stop + (2 * (PI - stop) * j) / 18);
   for (let j = 0; j < 18; j++) {
-    const a = arc(j), c = arc(j + 1);
+    const a = arc(j),
+      c = arc(j + 1);
     b.line(a, c, y + 1.763, 0.087, 3.539, 0x997258);
     b.line(a, c, y + 0.079, 0.115, 0.156, bronze);
     layer.add(a, c, 0.064);
   }
-  const a = arc(0), c = arc(18);
+  const a = arc(0),
+    c = arc(18);
   partitions(b, [], y, y + 3.532).line(a, c, 0x997258);
-  liftDoor(b, (a[0]+c[0])/2, y, (a[1]+c[1])/2, face);
+  liftDoor(b, (a[0] + c[0]) / 2, y, (a[1] + c[1]) / 2, face);
 }
 function west(b: Build, q: ReturnType<typeof partitions>, i: number) {
   const y = hallmanLevels[i],
@@ -148,7 +160,8 @@ function west(b: Build, q: ReturnType<typeof partitions>, i: number) {
     const [p, r] = inM(x, v);
     office(b, p, y, r, a - turn, label, 0.998);
   };
-  const wall = (x: number, v: number, p: number, r: number, ...a: any[]) => q.line(inM(x, v), inM(p, r), ...a);
+  const wall = (x: number, v: number, p: number, r: number, ...a: any[]) =>
+    q.line(inM(x, v), inM(p, r), ...a);
   curvedCore(b, y);
   if (!i) {
     // Two glazed vestibules open to a straight passage past 1405.
@@ -268,8 +281,14 @@ function card(x: number, y: number, z: number): [number, number, number] {
 }
 
 export function matthews(world: World | Build) {
-  const group = (name: string, pos: number[], r: number, draw: (b: any) => void, low?: number, high?: number) =>
-    hallmanGroup(world, "BMH · " + name, pos, r, draw, low, high, mFrame);
+  const group = (
+    name: string,
+    pos: number[],
+    r: number,
+    draw: (b: any) => void,
+    low?: number,
+    high?: number,
+  ) => hallmanGroup(world, "BMH · " + name, pos, r, draw, low, high, mFrame);
   group("Floors and stairs", [33.4, 5, 11.714], 89, slabs);
   for (const [i, y] of hallmanLevels.entries()) {
     group(

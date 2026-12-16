@@ -41,17 +41,53 @@ export function residenceSigns(b: Build) {
     word(g, "RO", 36, 44, 40, 60);
     word(g, label, 391, 48, 66, 626);
   };
-  sign(-29.117, 8.263, 3.33, 6.034, 0.527, 0, 672, 62, (g: CanvasRenderingContext2D) => {
-    relief(g);
-    word(g, "256  PHILLIP", 336, 33, 54, 656);
-  });
-  sign(-13.577, 8.351, 3.33, 10.337, 0.856, 0, 717, 91, (g: CanvasRenderingContext2D) =>
-    name(g, "B L A I R   H O U S E"),
+  sign(
+    -29.117,
+    8.263,
+    3.33,
+    6.034,
+    0.527,
+    0,
+    672,
+    62,
+    (g: CanvasRenderingContext2D) => {
+      relief(g);
+      word(g, "256  PHILLIP", 336, 33, 54, 656);
+    },
   );
-  sign(-17.284, 4.691, -22.71, 0.538, 0.538, Math.PI, 128, 128,
-    (g: CanvasRenderingContext2D) => firePlate(g, 256), 128);
-  sign(-12.027, 7.753, -25.096, 5.81, 0.55, Math.PI, 717, 91, (g: CanvasRenderingContext2D) =>
-    name(g, "B L A I R   H O U S E"),
+  sign(
+    -13.577,
+    8.351,
+    3.33,
+    10.337,
+    0.856,
+    0,
+    717,
+    91,
+    (g: CanvasRenderingContext2D) => name(g, "B L A I R   H O U S E"),
+  );
+  sign(
+    -17.284,
+    4.691,
+    -22.71,
+    0.538,
+    0.538,
+    Math.PI,
+    128,
+    128,
+    (g: CanvasRenderingContext2D) => firePlate(g, 256),
+    128,
+  );
+  sign(
+    -12.027,
+    7.753,
+    -25.096,
+    5.81,
+    0.55,
+    Math.PI,
+    717,
+    91,
+    (g: CanvasRenderingContext2D) => name(g, "B L A I R   H O U S E"),
   );
   sign(
     -12.027,
@@ -70,8 +106,18 @@ export function residenceSigns(b: Build) {
     [hespeler, 8.264, "H E S P E L E R   H O U S E", "2 5 2"],
   ] as [Frame, number, string, string][]) {
     const court = shopPanels(b, f, {}, y);
-    court(0.066, 2.677, -0.025, 1.56, 0.281, 0, 238, 50,
-      (g: CanvasRenderingContext2D) => word(g, number, 119, 26, 44, 202), 192);
+    court(
+      0.066,
+      2.677,
+      -0.025,
+      1.56,
+      0.281,
+      0,
+      238,
+      50,
+      (g: CanvasRenderingContext2D) => word(g, number, 119, 26, 44, 202),
+      192,
+    );
     court(
       0.066,
       4.186,
@@ -87,16 +133,26 @@ export function residenceSigns(b: Build) {
       },
     );
   }
-  sign(-27.422, 2.756, 1.331, 2.601, 0.907, 0, 390, 136, (g: CanvasRenderingContext2D) => {
-    pen(
-      g,
-      dark,
-      "M5 48 Q35 36 37 10 L351 10 Q354 35 385 47 L378 70 L356 66 L356 126 L33 126 L33 66 L10 72 Z",
-    );
-    pen(g, white, "M12 53 Q37 37 43 20 Q191 39 347 20 Q354 40 376 52", 4);
-    word(g, "Myung GA", 194, 70, 59, 313, white, "bold italic @ Georgia");
-    word(g, "K O R E A N   R E S T A U R A N T", 195, 108, 16, 272);
-  });
+  sign(
+    -27.422,
+    2.756,
+    1.331,
+    2.601,
+    0.907,
+    0,
+    390,
+    136,
+    (g: CanvasRenderingContext2D) => {
+      pen(
+        g,
+        dark,
+        "M5 48 Q35 36 37 10 L351 10 Q354 35 385 47 L378 70 L356 66 L356 126 L33 126 L33 66 L10 72 Z",
+      );
+      pen(g, white, "M12 53 Q37 37 43 20 Q191 39 347 20 Q354 40 376 52", 4);
+      word(g, "Myung GA", 194, 70, 59, 313, white, "bold italic @ Georgia");
+      word(g, "K O R E A N   R E S T A U R A N T", 195, 108, 16, 272);
+    },
+  );
   sign(
     -29.524,
     1.128,
@@ -114,21 +170,31 @@ export function residenceSigns(b: Build) {
     },
     192,
   );
-  sign(-14.969, 2.747, 1.308, 2.671, 0.688, 0, 442, 115, (g: CanvasRenderingContext2D) => {
-    relief(g);
-    word(g, "The UPS Store", 178, 58, 47, 348);
-    pen(
-      g,
-      gold,
-      "M363 19 Q395 2 431 19 L427 73 Q414 93 395 104 Q371 93 366 72 Z",
-    );
-    pen(
-      g,
-      "#523113",
-      "M369 29 Q392 16 425 23 L423 72 Q414 85 395 96 Q378 86 370 70 Z",
-    );
-    word(g, "ups", 397, 55, 29, 52, gold);
-  });
+  sign(
+    -14.969,
+    2.747,
+    1.308,
+    2.671,
+    0.688,
+    0,
+    442,
+    115,
+    (g: CanvasRenderingContext2D) => {
+      relief(g);
+      word(g, "The UPS Store", 178, 58, 47, 348);
+      pen(
+        g,
+        gold,
+        "M363 19 Q395 2 431 19 L427 73 Q414 93 395 104 Q371 93 366 72 Z",
+      );
+      pen(
+        g,
+        "#523113",
+        "M369 29 Q392 16 425 23 L423 72 Q414 85 395 96 Q378 86 370 70 Z",
+      );
+      word(g, "ups", 397, 55, 29, 52, gold);
+    },
+  );
   sign(
     -19.467,
     1.357,

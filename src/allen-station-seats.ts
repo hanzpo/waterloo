@@ -24,6 +24,7 @@ export const benches = [
 export const allenReaders = islandReaders(allen, at, validators, machines);
 
 export function allenSeatNear(x: number, z: number, y: number) {
-  if (x < 1288 || x > 1310 || z < 2012 || z > 2054 || Math.abs(y - deck) > 0.2) return;
+  if (x < 1288 || x > 1310 || z < 2012 || z > 2054 || Math.abs(y - deck) > 0.2)
+    return;
   return islandSeat(allen, at, benches, x, z, y, origin);
 }

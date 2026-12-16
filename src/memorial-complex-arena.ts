@@ -4,7 +4,25 @@ const eave = 10.14;
 const west = 2.36,
   east = 64.24;
 
-export interface Options { quad: (a: number[], b: number[], c: number[], d: number[], a2: number, b2: number, g: string, h: number) => void; wall: (a: number[], b: number[], eave: number | number[], d: number[] | number, e: string | number) => void }
+export interface Options {
+  quad: (
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    a2: number,
+    b2: number,
+    g: string,
+    h: number,
+  ) => void;
+  wall: (
+    a: number[],
+    b: number[],
+    eave: number | number[],
+    d: number[] | number,
+    e: string | number,
+  ) => void;
+}
 
 function vault({ quad, wall }: Options) {
   const top = (u: number) => 15.61 - 0.00529 * (u - 33.3) ** 2;
@@ -16,7 +34,16 @@ function vault({ quad, wall }: Options) {
     for (let j = 0; j < 6; j++) {
       const t = 54 + ((143.27 - 54) * j) / 6,
         d = 54 + ((143.27 - 54) * (j + 1)) / 6;
-      quad([u, t], [u, d], [r, d], [r, t], a, b, "roof", j % 2 ? 0xf7f8f8 : 0xfffcf8);
+      quad(
+        [u, t],
+        [u, d],
+        [r, d],
+        [r, t],
+        a,
+        b,
+        "roof",
+        j % 2 ? 0xf7f8f8 : 0xfffcf8,
+      );
     }
     wall([u, 143.27], [r, 143.27], eave, [b - 0.29, a - 0.29], "skin");
     wall([u, 143.27], [r, 143.27], [a - 0.29, b - 0.29], [b, a], trim);
@@ -30,7 +57,27 @@ function vault({ quad, wall }: Options) {
   }
 }
 
-export interface Kit { quad: (a: number[], b: number[], c: number[], d: number[], a2: number, b2: number, g: string, h: number) => void; wall: (a: number[], b: number[], eave: number | number[], d: number | number[], e: string | number) => void; run?: any; stop?: any }
+export interface Kit {
+  quad: (
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    a2: number,
+    b2: number,
+    g: string,
+    h: number,
+  ) => void;
+  wall: (
+    a: number[],
+    b: number[],
+    eave: number | number[],
+    d: number | number[],
+    e: string | number,
+  ) => void;
+  run?: any;
+  stop?: any;
+}
 
 function sideGallery(g: Kit, x: number, t: number, b: number, h: number) {
   const a = [x, t],
@@ -42,7 +89,25 @@ function sideGallery(g: Kit, x: number, t: number, b: number, h: number) {
   g.stop(a, d, h);
 }
 
-export interface KitParts { quad: (a: number[], b: number[], c: number[], d: number[], a2: number, b2: number, g: string, h: number) => void; wall: (a: number[], b: number[], eave: number | number[], d: number | number[], e: string | number) => void }
+export interface KitParts {
+  quad: (
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    a2: number,
+    b2: number,
+    g: string,
+    h: number,
+  ) => void;
+  wall: (
+    a: number[],
+    b: number[],
+    eave: number | number[],
+    d: number | number[],
+    e: string | number,
+  ) => void;
+}
 
 function loading(g: KitParts) {
   const { deck, side, stop, face } = g as any;
@@ -78,7 +143,8 @@ function exits(g: any, sign: number) {
   const low = [out, 135.72],
     high = [x, 135.72],
     corner = [rear, 143.27];
-  const directed = (a: number[], b: number[]): [number[], number[]] => (sign === 1 ? [b, a] : [a, b]);
+  const directed = (a: number[], b: number[]): [number[], number[]] =>
+    sign === 1 ? [b, a] : [a, b];
   for (const [a, b] of [
     [
       [x, 121.1],
@@ -98,7 +164,12 @@ function exits(g: any, sign: number) {
   g.quad(
     ...((sign === 1
       ? [high, [x, 143.27], corner, [rear, 135.72]]
-      : [high, [rear, 135.72], corner, [x, 143.27]]) as [number[], number[], number[], number[]]),
+      : [high, [rear, 135.72], corner, [x, 143.27]]) as [
+      number[],
+      number[],
+      number[],
+      number[],
+    ]),
     8.32,
     8.32,
     "metal",
@@ -116,7 +187,10 @@ function exits(g: any, sign: number) {
     [rear, 143.27],
   ];
   function stair(t: number) {
-    return original.map(([u, v], j) => [u + t * (outer[j][0] - u), v + t * (outer[j][1] - v)]);
+    return original.map(([u, v], j) => [
+      u + t * (outer[j][0] - u),
+      v + t * (outer[j][1] - v),
+    ]);
   }
   for (let j = 0; j < 10; j++) {
     const inner = stair(j / 10),
@@ -140,7 +214,26 @@ function exits(g: any, sign: number) {
   }
 }
 
-export interface KitParts2 { quad: (a: number[], b: number[], c: number[], d: number[], a2: number, b2: number, g: string, h: number) => void; wall: (a: number[], b: number[], eave: number | number[], d: number | number[], e: string | number) => void; run?: any }
+export interface KitParts2 {
+  quad: (
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    a2: number,
+    b2: number,
+    g: string,
+    h: number,
+  ) => void;
+  wall: (
+    a: number[],
+    b: number[],
+    eave: number | number[],
+    d: number | number[],
+    e: string | number,
+  ) => void;
+  run?: any;
+}
 
 export function arena(g: KitParts2) {
   vault(g);
@@ -211,5 +304,6 @@ export function civic(g: any) {
   deck(76.22, 68.06, 77.19, 101.93, 10.22, "metal", 1, 4);
   deck(94.68, 68.06, 95.65, 101.93, 10.22, "metal", 1, 4);
   deck(77.19, 68.06, 94.68, 101.93, 10.22, "pv", 2, 4);
-  for (const x of [80.26, 89.41]) block(x, 104.13, x + 1.28, 105.23, 5.89, 6.61, "vent", edge);
+  for (const x of [80.26, 89.41])
+    block(x, 104.13, x + 1.28, 105.23, 5.89, 6.61, "vent", edge);
 }

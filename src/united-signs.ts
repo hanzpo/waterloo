@@ -14,7 +14,14 @@ function unitedLetters(g: CanvasRenderingContext2D, w: number, h: number) {
   g.beginPath();
   g.moveTo(w * 0.343, 0.036 * h);
   g.lineTo(w * 0.343, 0.268 * h);
-  g.bezierCurveTo(w * 0.343, h * 0.471, w * 0.657, h * 0.471, w * 0.657, h * 0.268);
+  g.bezierCurveTo(
+    w * 0.343,
+    h * 0.471,
+    w * 0.657,
+    h * 0.471,
+    w * 0.657,
+    h * 0.268,
+  );
   g.lineTo(w * 0.657, 0.036 * h);
   g.strokeStyle = "#f9f7ed";
   g.lineWidth = w * 0.175;
@@ -30,7 +37,12 @@ function unitedLetters(g: CanvasRenderingContext2D, w: number, h: number) {
 
 // Chalk and block lettering at the through passage outside the servery.
 // Draw into the sign texture once, including the little harvest illustration.
-function harvest(g: CanvasRenderingContext2D, w: number, h: number, bg: string) {
+function harvest(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  bg: string,
+) {
   g.save();
   g.scale(w / 512, h / 300);
   g.fillStyle = bg;
@@ -67,7 +79,10 @@ function harvest(g: CanvasRenderingContext2D, w: number, h: number, bg: string) 
     g.fillStyle = "#f3e5cd";
     g.fillText(name, x - 30, y - 13);
   }
-  for (const [x, y, angle] of [[388, 72, -0.19], [447, 89, 0.13]]) {
+  for (const [x, y, angle] of [
+    [388, 72, -0.19],
+    [447, 89, 0.13],
+  ]) {
     g.save();
     g.translate(x, y);
     g.rotate(angle);
@@ -101,9 +116,14 @@ function harvest(g: CanvasRenderingContext2D, w: number, h: number, bg: string) 
   g.restore();
 }
 
-export function unitedSign(g: CanvasRenderingContext2D, w: number, h: number, text: string, bg: string) {
-  if (text === "UNITED|COLLEGE" && bg === "transparent")
-    unitedLetters(g, w, h);
+export function unitedSign(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  text: string,
+  bg: string,
+) {
+  if (text === "UNITED|COLLEGE" && bg === "transparent") unitedLetters(g, w, h);
   else if (text === "THE STORY OF|OUR FOOD") harvest(g, w, h, bg);
   else return false;
   return true;

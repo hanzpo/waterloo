@@ -52,12 +52,25 @@ function routeDiagram(side: number, index: number) {
   };
 }
 
-export function station(b: Build, world: World | Build, lines: ReturnType<typeof railLine>[], paths: [string, number[][]][] = [], city = false) {
+export function station(
+  b: Build,
+  world: World | Build,
+  lines: ReturnType<typeof railLine>[],
+  paths: [string, number[][]][] = [],
+  city = false,
+) {
   const angle = -Math.atan2(cos, sin);
   // The anchor wall is visible from both sides. Each wayfinding blade
   // identifies the direction of the adjacent running line.
   for (const side of [-1, 1]) {
-    const at = (u: number, y: number, r: number, w: number, h: number, draw: (g: any, w: any, h: any) => void) => {
+    const at = (
+      u: number,
+      y: number,
+      r: number,
+      w: number,
+      h: number,
+      draw: (g: any, w: any, h: any) => void,
+    ) => {
       const [x, z] = point(u, r * side);
       b.panel(x, y, z, w, h, angle + (side > 0 ? PI : 0), draw, 768);
     };
@@ -72,27 +85,34 @@ export function station(b: Build, world: World | Build, lines: ReturnType<typeof
       angle + (side > 0 ? PI : 0),
       "ⓘ   Information",
     );
-    at(14.17, 4.69, 0.326, 4.29, 0.848, (g: CanvasRenderingContext2D, w: number, h: number) => {
-      g.textAlign = "center";
-      g.shadowBlur = 4;
-      g.shadowColor = "#101417";
-      g.shadowOffsetY = 5;
-      g.fillStyle = "#fcfcfa";
-      g.font = "bold 60px Arial";
-      g.fillText("University of", w / 2, 61, w * 0.58);
-      g.fillText("Waterloo", w / 2, 123, w * 0.57);
-      g.font = "bold italic 65px Arial";
-      g.strokeStyle = "#bdd8f4";
-      g.lineWidth = 4;
-      for (const [name, x] of [
-        ["ion", w * 0.092],
-        ["GRT", w * 0.91],
-      ] as [string, number][]) {
-        g.strokeText(name, x, 69, 123);
-        g.fillStyle = "#0064a8";
-        g.fillText(name, x, 69, 123);
-      }
-    });
+    at(
+      14.17,
+      4.69,
+      0.326,
+      4.29,
+      0.848,
+      (g: CanvasRenderingContext2D, w: number, h: number) => {
+        g.textAlign = "center";
+        g.shadowBlur = 4;
+        g.shadowColor = "#101417";
+        g.shadowOffsetY = 5;
+        g.fillStyle = "#fcfcfa";
+        g.font = "bold 60px Arial";
+        g.fillText("University of", w / 2, 61, w * 0.58);
+        g.fillText("Waterloo", w / 2, 123, w * 0.57);
+        g.font = "bold italic 65px Arial";
+        g.strokeStyle = "#bdd8f4";
+        g.lineWidth = 4;
+        for (const [name, x] of [
+          ["ion", w * 0.092],
+          ["GRT", w * 0.91],
+        ] as [string, number][]) {
+          g.strokeText(name, x, 69, 123);
+          g.fillStyle = "#0064a8";
+          g.fillText(name, x, 69, 123);
+        }
+      },
+    );
     for (const [u, y, r] of [
       [10.666, 3.079, 0.095],
       [22.58, 2.969, 0.116],
@@ -189,7 +209,10 @@ export function station(b: Build, world: World | Build, lines: ReturnType<typeof
 }
 
 function farePads(b: Build, readers: any[]) {
-  const lights = new Map<{ machine: boolean; x: any; z: any; y: number; nx: number; nz: number }, T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>>();
+  const lights = new Map<
+    { machine: boolean; x: any; z: any; y: number; nx: number; nz: number },
+    T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>
+  >();
   for (const r of readers) {
     const pitch = r.machine || r.vertical ? 0 : -Math.atan(1 / 0.71);
     const yaw = Math.atan2(r.nx, r.nz);
@@ -240,7 +263,14 @@ function farePads(b: Build, readers: any[]) {
   let active: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> | null | undefined,
     seconds = 0;
   return {
-    blink(r: { machine: boolean; x: any; z: any; y: number; nx: number; nz: number }) {
+    blink(r: {
+      machine: boolean;
+      x: any;
+      z: any;
+      y: number;
+      nx: number;
+      nz: number;
+    }) {
       if (active) active.visible = false;
       active = lights.get(r);
       if (active) active.visible = true;
@@ -254,7 +284,12 @@ function farePads(b: Build, readers: any[]) {
     },
   };
 }
-function approach(b: Build, world: any, lines: ReturnType<typeof railLine>[], paths: [string, number[][]][]) {
+function approach(
+  b: Build,
+  world: any,
+  lines: ReturnType<typeof railLine>[],
+  paths: [string, number[][]][],
+) {
   const grid = canvas(64, 64, (g) => {
     g.strokeStyle = "#2e3234";
     g.lineWidth = 2.6;
@@ -295,7 +330,12 @@ function approach(b: Build, world: any, lines: ReturnType<typeof railLine>[], pa
   }
   // The fences turn on different radii to clear Laurel Trail and the bank.
   // Leave breaks for the Ring Road steps and the lower E5 approach.
-  const fence = (line: [number[], number[], number[], number[]?, number[]?, number[]?] | number[][],brace=false) => {
+  const fence = (
+    line:
+      | [number[], number[], number[], number[]?, number[]?, number[]?]
+      | number[][],
+    brace = false,
+  ) => {
     for (let j = 1; j < line.length; j++) {
       const a = line[j - 1]!,
         c = line[j]!,
@@ -319,10 +359,15 @@ function approach(b: Build, world: any, lines: ReturnType<typeof railLine>[], pa
       );
       for (const r of [0.076, 1.331])
         world.tube(at(0, r), at(1, r), 0.042, 0x2b2d2e);
-      const n = Math.max(1,Math.round(length / 2.83));
-      if (brace && (j===1 || j===line.length-1) && length>1.25) {
-        const end = j===1 ? 0:1;
-        world.tube(at(end,.105),at(end+(end?-1:1)/n,1.307),.034,0x2b2d2e);
+      const n = Math.max(1, Math.round(length / 2.83));
+      if (brace && (j === 1 || j === line.length - 1) && length > 1.25) {
+        const end = j === 1 ? 0 : 1;
+        world.tube(
+          at(end, 0.105),
+          at(end + (end ? -1 : 1) / n, 1.307),
+          0.034,
+          0x2b2d2e,
+        );
       }
       for (let k = j === 1 ? 0 : 1; k <= n; k++) {
         const [x, y, z] = at(k / n, 0.587);
@@ -368,7 +413,7 @@ function approach(b: Build, world: any, lines: ReturnType<typeof railLine>[], pa
     [364.241, 63.399],
     [368.787, 74.762],
   ]);
-  for (const row of railFences) fence(row,true);
+  for (const row of railFences) fence(row, true);
   for (const row of railFenceRuns(lines, world.walls, paths)) fence(row, true);
   // Low, ribbed utility enclosure along Laurel Trail.
   const a = 0.154;

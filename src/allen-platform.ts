@@ -18,7 +18,9 @@ const deck = [
 ];
 
 // Black tactile bands opposite the four ION doors in the northern berth.
-const doorBands = [49.325, 50.575, 56.475, 58.175, 66.725, 68.425, 74.325, 75.575];
+const doorBands = [
+  49.325, 50.575, 56.475, 58.175, 66.725, 68.425, 74.325, 75.575,
+];
 
 function section(a: number[], b: number[], at: number) {
   const t = (at - a[0]) / (b[0] - a[0]);
@@ -44,21 +46,58 @@ export function allenPlatform(sheet: GroundSheet, colours: number[]) {
   const boarding = [0.2, 0.23, 0.27];
   const joint = [0.75, 0.8, 0.91];
   const kerb = [1.28, 1.33, 1.49];
-  function face(a: [[number, number, number], [number, number, number], [number, number, number], [number, number, number], [number, number, number], [number, number, number]], b: [[number, number, number], [number, number, number], [number, number, number], [number, number, number], [number, number, number], [number, number, number]], i: number, j: number, colour: number[]) {
+  function face(
+    a: [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ],
+    b: [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ],
+    i: number,
+    j: number,
+    colour: number[],
+  ) {
     const base = sheet.position.length / 3;
     for (const [row, k] of [
       [a, i],
       [a, j],
       [b, j],
       [b, i],
-    ] as [[[number, number, number], [number, number, number], [number, number, number], [number, number, number], [number, number, number], [number, number, number]], number][]) {
+    ] as [
+      [
+        [number, number, number],
+        [number, number, number],
+        [number, number, number],
+        [number, number, number],
+        [number, number, number],
+        [number, number, number],
+      ],
+      number,
+    ][]) {
       const [u, v, y] = row[k];
       sheet.point(1267.6 + c * u + s * v, y, 1966.6 - s * u + c * v);
       colours.push(...colour);
     }
     sheet.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
-  function edge([v, left, right, y]: number[]): [[number, number, number], [number, number, number], [number, number, number], [number, number, number], [number, number, number], [number, number, number]] {
+  function edge([v, left, right, y]: number[]): [
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+  ] {
     return [
       [left - 0.04, v, 0.023],
       [left, v, y],

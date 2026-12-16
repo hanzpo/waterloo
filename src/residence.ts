@@ -8,8 +8,21 @@ import { residenceSigns } from "./residence-signs.ts";
 import { squareCourt } from "./residence-court.ts";
 
 const smoke = 0x34373b;
-const walk = (b: Build, p: number[][] | [number, number][], h = 0.012, m = t.path) => drape(b, p, h, m);
-const bed = (b: Build, x: number, z: number, w: number, d: number, y: number, a = 0) => {
+const walk = (
+  b: Build,
+  p: number[][] | [number, number][],
+  h = 0.012,
+  m = t.path,
+) => drape(b, p, h, m);
+const bed = (
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  y: number,
+  a = 0,
+) => {
   b.box(x, y - 0.382, z, w, 0.772, d, 0xc5bcae, a, 0, 0, t.stone);
   b.box(
     x,
@@ -39,19 +52,23 @@ const bed = (b: Build, x: number, z: number, w: number, d: number, y: number, a 
   );
   const over = (Math.sin(a) * (w - d)) / 2;
   if (w > d)
-    b.walls.below(y + 0.5).add(
-      [x - (w - d) / 2, z + over],
-      [x + (w - d) / 2, z - over],
-      d / 2,
-      false,
-    );
+    b.walls
+      .below(y + 0.5)
+      .add(
+        [x - (w - d) / 2, z + over],
+        [x + (w - d) / 2, z - over],
+        d / 2,
+        false,
+      );
   else
-    b.walls.below(y + 0.5).add(
-      [x + over, z - (d - w) / 2],
-      [x - over, z + (d - w) / 2],
-      w / 2,
-      false,
-    );
+    b.walls
+      .below(y + 0.5)
+      .add(
+        [x + over, z - (d - w) / 2],
+        [x - over, z + (d - w) / 2],
+        w / 2,
+        false,
+      );
 };
 function stair(b: Build, [l, r, z, w, y, top, n]: number[]) {
   const z0 = (x: number) => z - 0.028 * (x - l);
@@ -96,7 +113,9 @@ function stair(b: Build, [l, r, z, w, y, top, n]: number[]) {
         smoke,
       );
     }
-    b.walls.below(top + 1.04).add([l - 0.25, v(l - 0.25)], [r + 0.25, v(r + 0.25)], 0.041, false);
+    b.walls
+      .below(top + 1.04)
+      .add([l - 0.25, v(l - 0.25)], [r + 0.25, v(r + 0.25)], 0.041, false);
   }
 }
 function frontage(b: Build) {

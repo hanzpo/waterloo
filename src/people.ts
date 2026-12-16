@@ -42,17 +42,31 @@ function shadow() {
   shadowTemplate = mesh;
   return mesh;
 }
-export function human(scene: T.Scene, gltf: { lime: any; phone?: boolean; scene?: any }, p: Player, parked = scooters, camera?: T.PerspectiveCamera) {
+export function human(
+  scene: T.Scene,
+  gltf: { lime: any; phone?: boolean; scene?: any },
+  p: Player,
+  parked = scooters,
+  camera?: T.PerspectiveCamera,
+) {
   const body = gltf.scene,
     root = new T.Group(),
     contact = shadow(),
-    bikes = limeRigs(scene, root, gltf, parked === scooters ? scooterGrid : parked, camera);
+    bikes = limeRigs(
+      scene,
+      root,
+      gltf,
+      parked === scooters ? scooterGrid : parked,
+      camera,
+    );
   root.add(body, contact);
   scene.add(root);
   body.traverse((o: SceneMesh) => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
-  let card: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>, pack: any, saw: T.Group;
+  let card: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>,
+    pack: any,
+    saw: T.Group;
   const animate = studentPose(gltf, p);
   const update = (dt: number) => {
     root.position.set(0, 0, 0);
@@ -137,16 +151,27 @@ function jetpack() {
   pack.add(strap);
   (pack as any).flames = [];
   for (const side of [-1, 1]) {
-    const tank = new T.Mesh(new T.CylinderGeometry(0.068, 0.068, 0.4, 10), paint);
+    const tank = new T.Mesh(
+      new T.CylinderGeometry(0.068, 0.068, 0.4, 10),
+      paint,
+    );
     tank.position.set(side * 0.085, 0.01, -0.05);
-    const cap = new T.Mesh(new T.SphereGeometry(0.068, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), metal);
+    const cap = new T.Mesh(
+      new T.SphereGeometry(0.068, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2),
+      metal,
+    );
     cap.position.y = 0.2;
     tank.add(cap);
-    const nozzle = new T.Mesh(new T.CylinderGeometry(0.035, 0.055, 0.08, 10), metal);
+    const nozzle = new T.Mesh(
+      new T.CylinderGeometry(0.035, 0.055, 0.08, 10),
+      metal,
+    );
     nozzle.position.y = -0.24;
     tank.add(nozzle);
     const flame = new T.Mesh(
-      new T.ConeGeometry(0.045, 0.26, 8).rotateX(Math.PI).translate(0, -0.13, 0),
+      new T.ConeGeometry(0.045, 0.26, 8)
+        .rotateX(Math.PI)
+        .translate(0, -0.13, 0),
       new T.MeshBasicMaterial({ color: 0xffa630 }),
     );
     flame.position.y = -0.28;
@@ -324,7 +349,12 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
     greet = 0;
     return true;
   };
-  p.move = (dt: number, player: any, walls: Walls, hit: (a: number, p: Player) => void) => {
+  p.move = (
+    dt: number,
+    player: any,
+    walls: Walls,
+    hit: (a: number, p: Player) => void,
+  ) => {
     p.recover(dt);
     bumped = Math.max(0, bumped - dt);
     if (p.down) {
@@ -356,7 +386,9 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
     glance -= dt;
     if (near && glance <= 0 && at.y === undefined) {
       glance = 0.12;
-      const ahead = at.speed > 0 && byVehicle(walls, player.car, p.x + fx * 0.85, p.z + fz * 0.85, p.y);
+      const ahead =
+        at.speed > 0 &&
+        byVehicle(walls, player.car, p.x + fx * 0.85, p.z + fz * 0.85, p.y);
       halted = ahead ? halted + 0.12 : 0;
       if (ahead) wait = Math.max(wait, 0.2);
       // A car that stays on the path is walked around.
@@ -402,7 +434,13 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
     }
     const free = (side: number) =>
       open(p, px + fz * side, pz - fx * side, walls, null) &&
-      open(p, px + fz * side + fx * 0.6, pz - fx * side + fz * 0.6, walls, null);
+      open(
+        p,
+        px + fz * side + fx * 0.6,
+        pz - fx * side + fz * 0.6,
+        walls,
+        null,
+      );
     if (walls && !p.inLine && (aside || Math.abs(dodge) > 0.05)) {
       if (aside && !free(aside)) aside = free(-aside) ? -aside : 0;
       const next = damp(dodge, aside, 2.6, dt);
@@ -455,9 +493,16 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
       floor = groundY(x, z, p.y);
     }
     stand(p, stepY(p.x, p.z, floor + 0.1), dt);
-    if (dt && goal) p.speed = Math.min(p.speed, Math.hypot(p.x - x, p.z - z) / dt);
+    if (dt && goal)
+      p.speed = Math.min(p.speed, Math.hypot(p.x - x, p.z - z) / dt);
   };
-  const roam = (dt: number, player: any, walls: Walls, hit: (a: number, p: Player) => void, contact: boolean) => {
+  const roam = (
+    dt: number,
+    player: any,
+    walls: Walls,
+    hit: (a: number, p: Player) => void,
+    contact: boolean,
+  ) => {
     hold.w = 0;
     p.reach = null;
     modeTime -= dt;
@@ -513,7 +558,8 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
         dodge = 0;
         p.x = px;
         p.z = pz;
-        if (Math.abs(groundY(px, pz, lane.h) - p.y) > 1) stand(p, stepY(px, pz, lane.h), 0);
+        if (Math.abs(groundY(px, pz, lane.h) - p.y) > 1)
+          stand(p, stepY(px, pz, lane.h), 0);
         wait = 0.6;
       } else {
         heading = Math.atan2(dx, dz);
@@ -523,7 +569,13 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
     glance -= dt;
     if (goal && walls && glance <= 0) {
       glance = 0.1;
-      const way = wayRound(p, heading, walls, player.car, Math.min(0.9, Math.max(0.3, mode === "fight" ? range - 0.5 : 0.9)));
+      const way = wayRound(
+        p,
+        heading,
+        walls,
+        player.car,
+        Math.min(0.9, Math.max(0.3, mode === "fight" ? range - 0.5 : 0.9)),
+      );
       veer = (way === null ? null : way - heading)!;
     } else if (!goal) veer = 0;
     if (veer === null) goal = 0;
@@ -543,7 +595,15 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
     handset: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>,
     contact: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>,
     elapsed = 0;
-  p.render = (world: any, library: any, dt: number, range: number, close: any, batch: any, seen = true) => {
+  p.render = (
+    world: any,
+    library: any,
+    dt: number,
+    range: number,
+    close: any,
+    batch: any,
+    seen = true,
+  ) => {
     const visible = range < 83 && (seen || !p.object);
     elapsed += dt;
     if (!visible) {
@@ -587,9 +647,7 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
     }
     o.position.set(p.x, p.y, p.z);
     o.rotation.y = p.angle;
-    outfit.hold(
-      !animateNow && !dressed && !p.inLine && !handset?.visible,
-    );
+    outfit.hold(!animateNow && !dressed && !p.inLine && !handset?.visible);
     const batched =
       p.inLine &&
       batch.add(p, outfit, contact, handset, lane, close, animateNow);
@@ -601,9 +659,27 @@ function pedestrian(look: number, height = 0.939 + rand() * 0.111) {
   return p;
 }
 
-export interface Campus { camera: T.PerspectiveCamera; light: any; paths: [string, number[][]][]; buildings: Building[]; trips: any; clock: () => number; openDoor: (n: Player | { y: number; x: number; z: number; board?: any; zone?: string }) => any }
+export interface Campus {
+  camera: T.PerspectiveCamera;
+  light: any;
+  paths: [string, number[][]][];
+  buildings: Building[];
+  trips: any;
+  clock: () => number;
+  openDoor: (
+    n: Player | { y: number; x: number; z: number; board?: any; zone?: string },
+  ) => any;
+}
 
-export function crowd(world: any, library: ReturnType<typeof actorLibrary>, player: Player, phone: boolean, walls: Walls, hit: (side: any, from: any) => void, campus: Campus) {
+export function crowd(
+  world: any,
+  library: ReturnType<typeof actorLibrary>,
+  player: Player,
+  phone: boolean,
+  walls: Walls,
+  hit: (side: any, from: any) => void,
+  campus: Campus,
+) {
   const pool = campus ? (phone ? (level === "low" ? 8 : 16) : 40) : 0;
   const looks = crowdLooks(pedestrianPaths.length + pool, player.appearance);
   const residents = pedestrianPaths.map((path, i) => {

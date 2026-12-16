@@ -93,7 +93,8 @@ export function parkNorth(parking: any) {
 }
 export function northLot(world: Build) {
   const b = world.raised(p);
-  const path = (pts: number[][]) => pts.map((pt) => north.point(...(pt as [number])));
+  const path = (pts: number[][]) =>
+    pts.map((pt) => north.point(...(pt as [number])));
   b.floor(
     path([
       [-1.246, -8.409],
@@ -113,8 +114,12 @@ export function northLot(world: Build) {
     t.path,
   );
   // Return and terrace. A separate curb wraps the planted triangle.
-  const stripe = (a: number[] | Point, c: number[] | Point, paint = 0xbe984c, w = 0.084) =>
-    roadLine(world, a, c, 0.041, w, 0.007, paint);
+  const stripe = (
+    a: number[] | Point,
+    c: number[] | Point,
+    paint = 0xbe984c,
+    w = 0.084,
+  ) => roadLine(world, a, c, 0.041, w, 0.007, paint);
   const curb = (pts: Point[]) => {
     for (let i = 1; i < pts.length; i++)
       b.line(pts[i - 1], pts[i], 0.089, 0.148, 0.122, 0xaaa090);
@@ -163,7 +168,10 @@ export function northLot(world: Build) {
         stripe(spine(1, u, -4.493), spine(1, u, 0.931));
       continue;
     }
-    for (const [u, d] of [[l, -1], [end, 1]]) {
+    for (const [u, d] of [
+      [l, -1],
+      [end, 1],
+    ]) {
       const edge = u + d * 2.593;
       stripe(spine(row, edge, -4.914), spine(row, edge, 4.914));
       for (const side of [-1, 1]) {

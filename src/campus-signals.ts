@@ -25,7 +25,8 @@ export const states = [
   "RRRARRSS", // Phillip has a one second interval after the west left arrow.
 ];
 
-const flash = (t: number, a: number, b: number) => (Math.floor(t * 2) & 1 ? b : a);
+const flash = (t: number, a: number, b: number) =>
+  Math.floor(t * 2) & 1 ? b : a;
 
 function hagey(t: number) {
   if (t < 8.1) return 0;
@@ -104,22 +105,74 @@ const region = states.map((s) => {
 });
 // University Avenue, cross street.
 const avenue = [
-  [2, 0], [2, 0], [2, 0], [1, 0], [0, 0], [0, 2], [0, 2], [0, 2], [0, 1],
+  [2, 0],
+  [2, 0],
+  [2, 0],
+  [1, 0],
+  [0, 0],
+  [0, 2],
+  [0, 2],
+  [0, 2],
+  [0, 1],
 ];
 
 // Cycle offset and length, phase at each second, aspects in that phase and
 // the two pedestrian clearances.
 const junctions: any = {
-  columbiaHagey: [0, 110, hagey, region, [33.8, 57.8], [86, 100]] as [number, number, (t: number) => number, number[][], number[], number[]],
-  columbiaPhillip: [84, 100, phillip, region, [37, 50], [81, 94]] as [number, number, (t: number) => number, number[][], number[], number[]],
-  westmountLongfellow: [0, 95, longfellow, region, null, [73, 92]] as [number, number, (t: number) => number, number[][], null, number[]],
-  universitySeagram: [0, 80, university, avenue] as [number, number, (t: number) => number, number[][]],
-  universityPhillip: [17, 80, university, avenue] as [number, number, (t: number) => number, number[][]],
-  universityLester: [35, 80, university, avenue] as [number, number, (t: number) => number, number[][]],
+  columbiaHagey: [0, 110, hagey, region, [33.8, 57.8], [86, 100]] as [
+    number,
+    number,
+    (t: number) => number,
+    number[][],
+    number[],
+    number[],
+  ],
+  columbiaPhillip: [84, 100, phillip, region, [37, 50], [81, 94]] as [
+    number,
+    number,
+    (t: number) => number,
+    number[][],
+    number[],
+    number[],
+  ],
+  westmountLongfellow: [0, 95, longfellow, region, null, [73, 92]] as [
+    number,
+    number,
+    (t: number) => number,
+    number[][],
+    null,
+    number[],
+  ],
+  universitySeagram: [0, 80, university, avenue] as [
+    number,
+    number,
+    (t: number) => number,
+    number[][],
+  ],
+  universityPhillip: [17, 80, university, avenue] as [
+    number,
+    number,
+    (t: number) => number,
+    number[][],
+  ],
+  universityLester: [35, 80, university, avenue] as [
+    number,
+    number,
+    (t: number) => number,
+    number[][],
+  ],
 };
 
 // Junction, column, stop line, inward normal and distance to clear.
-export const campusBars: [string, number, number, number, number, number, number][] = [
+export const campusBars: [
+  string,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+][] = [
   ["columbiaHagey", 0, -10.4, -449, 1, 0, 44],
   ["columbiaHagey", 1, 40.95, -463, -1, 0, 46],
   ["columbiaHagey", 5, 6, -476.8, 0, 1, 58],
@@ -136,7 +189,17 @@ export const campusBars: [string, number, number, number, number, number, number
   ["universityLester", 0, 809, 182, 0.93, -0.36, 42],
 ];
 
-function into(junction: [number, number, (t: number) => number, number[][], (number[] | null | undefined)?, (number[] | undefined)?], clock: number) {
+function into(
+  junction: [
+    number,
+    number,
+    (t: number) => number,
+    number[][],
+    (number[] | null | undefined)?,
+    (number[] | undefined)?,
+  ],
+  clock: number,
+) {
   const [offset, period] = junction;
   const time = clock + offset;
   return time - period * Math.floor(time / period);

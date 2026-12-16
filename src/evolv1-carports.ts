@@ -4,7 +4,14 @@ const steel = 0xc2c7c8;
 const stripe = 0xe6e3d8;
 const paint = 0.027;
 
-function support(mesh: FrontageMesh, at: (u: number, v: number) => Point, x: number, z: number, level: (d: number) => number, charging: boolean) {
+function support(
+  mesh: FrontageMesh,
+  at: (u: number, v: number) => Point,
+  x: number,
+  z: number,
+  level: (d: number) => number,
+  charging: boolean,
+) {
   const a = at(x - 0.31, z - 1.29),
     b = at(x - 0.31, z + 1.29);
   const c = at(x + 0.31, z + 1.29),
@@ -48,14 +55,33 @@ function support(mesh: FrontageMesh, at: (u: number, v: number) => Point, x: num
     if (charging) {
       const f = sign === 1 ? mesh.face(c, d) : mesh.face(a, b);
       for (const center of [0.75, 1.83])
-        f.box(center - 0.13, center + 0.13, 1.03, 1.69, -0.18, 0.035, "charger", 0x303d46, true);
+        f.box(
+          center - 0.13,
+          center + 0.13,
+          1.03,
+          1.69,
+          -0.18,
+          0.035,
+          "charger",
+          0x303d46,
+          true,
+        );
     }
   }
 }
 
 // A bank of six photovoltaic modules shares one textured surface.
 // Rails and the four raking legs under each bank keep the profile in 3D.
-function array(mesh: FrontageMesh, at: (u: number, v: number) => Point, l: number, r: number, z: number, stalls: number, first: number, chargers: number[] = []) {
+function array(
+  mesh: FrontageMesh,
+  at: (u: number, v: number) => Point,
+  l: number,
+  r: number,
+  z: number,
+  stalls: number,
+  first: number,
+  chargers: number[] = [],
+) {
   const face = mesh.face(at(l, z), at(r, z));
   const level = (d: number) => 5.33 - d * 0.22;
   const pitch = (r - l) / stalls;
@@ -132,7 +158,10 @@ function array(mesh: FrontageMesh, at: (u: number, v: number) => Point, l: numbe
   }
 }
 
-export function carports(mesh: FrontageMesh, at: (u: number, v: number) => Point) {
+export function carports(
+  mesh: FrontageMesh,
+  at: (u: number, v: number) => Point,
+) {
   for (const z of [56.54, 73.67]) array(mesh, at, -19.67, 59.22, z, 27, 0);
   array(mesh, at, 77.1, 115.49, 56.54, 14, 1, [1, 4, 7, 10]);
   array(mesh, at, 75.9, 110.66, 73.67, 12, 0, [3, 6, 9]);

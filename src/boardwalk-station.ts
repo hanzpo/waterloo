@@ -23,8 +23,17 @@ const points = (ring: number[][]) => ring.map(([u, v]) => at(u, v));
 
 function paving(b: Build, m: FrontageMesh) {
   const { outside, islands } = forecourt();
-  const cap = (p: number[][], y: number, skin: string | number, tint?: number) => m.cap(points(p), y, skin, tint);
-  const slab = (p: number[][] | [number, number][], y: number, skin: MeshStandardMaterial) => b.floor(points(p), y, skin);
+  const cap = (
+    p: number[][],
+    y: number,
+    skin: string | number,
+    tint?: number,
+  ) => m.cap(points(p), y, skin, tint);
+  const slab = (
+    p: number[][] | [number, number][],
+    y: number,
+    skin: MeshStandardMaterial,
+  ) => b.floor(points(p), y, skin);
   const kerb = (p: number[][], h: number, bottom = 0.016) => {
     const ring = points(p);
     const area = ring.reduce((a, [x, z], i) => {
@@ -45,7 +54,12 @@ function paving(b: Build, m: FrontageMesh) {
       [5.49, 9.07],
     ].flatMap(([l, r]) => [rect(l, 92, r, 105.42), rect(l, 136.41, r, 150.87)]),
   ];
-  b.floor(points(outside), 0.028, t.road, [shops, ...islands, ...pads].map(points));
+  b.floor(
+    points(outside),
+    0.028,
+    t.road,
+    [shops, ...islands, ...pads].map(points),
+  );
   for (const p of pads) slab(p, 0.028, t.stone);
   slab(shops, platformY, t.path);
   for (let i = 1; i < eastWalk.length - 2; i++) {
@@ -68,7 +82,8 @@ function paving(b: Build, m: FrontageMesh) {
     }
   }
   // The outer sidewalks continue to the shopping lanes and parking aisles.
-  const tie = (start: number, end: number, more: number[][]) => slab([...outside.slice(start, end + 1), ...more], 0.038, t.path);
+  const tie = (start: number, end: number, more: number[][]) =>
+    slab([...outside.slice(start, end + 1), ...more], 0.038, t.path);
   tie(3, 17, [
     [-11.58, 57.88],
     [-11.36, 21.44],
@@ -122,12 +137,26 @@ function paving(b: Build, m: FrontageMesh) {
     [26.84, -10.18],
   ]);
 
-  const stripe = (a: number[], q: number[], w: number, tint = ice, height = 0.043) => {
+  const stripe = (
+    a: number[],
+    q: number[],
+    w: number,
+    tint = ice,
+    height = 0.043,
+  ) => {
     const f = m.face(at(...(a as [number])), at(...(q as [number])));
     f.deck(0, f.length, -w / 2, w / 2, height, tint);
   };
-  const zebra = (u: number, v: number, count: number, pitch: number, width: number, across = false) => {
-    const point = (a: number, b: number): [number, number] => (across ? [u + b, v + a] : [u + a, v + b]);
+  const zebra = (
+    u: number,
+    v: number,
+    count: number,
+    pitch: number,
+    width: number,
+    across = false,
+  ) => {
+    const point = (a: number, b: number): [number, number] =>
+      across ? [u + b, v + a] : [u + a, v + b];
     const half = (count * pitch) / 2;
     slab(
       [
@@ -144,7 +173,8 @@ function paving(b: Build, m: FrontageMesh) {
       stripe(point(a, -width * 0.415), point(a, width * 0.415), pitch * 0.52);
     }
   };
-  for (const v of [-26.61, 26.61, 121.45, 214.49, 267.94]) zebra(0, v, 10, 1.14, 4.19);
+  for (const v of [-26.61, 26.61, 121.45, 214.49, 267.94])
+    zebra(0, v, 10, 1.14, 4.19);
   for (const [u, v] of [
     [27.31, 0],
     [27.23, 241.75],
@@ -174,7 +204,8 @@ function paving(b: Build, m: FrontageMesh) {
     [5.69, 133.82, 156.31],
     [-38.79, 81.16, 170.69],
   ])
-    for (let i = v; i < z - 1.5; i += 3.8) stripe([u, i], [u, i + 1.43], 0.102, yellow);
+    for (let i = v; i < z - 1.5; i += 3.8)
+      stripe([u, i], [u, i + 1.43], 0.102, yellow);
   for (const [u, v, z] of [
     [-34.98, 84, 110],
     [-34.98, 128, 156],
@@ -214,7 +245,11 @@ function paving(b: Build, m: FrontageMesh) {
   }
 }
 
-export function boardwalkStation(group: Group, edges: Edge[], details: Detail[]) {
+export function boardwalkStation(
+  group: Group,
+  edges: Edge[],
+  details: Detail[],
+) {
   const b = new Build(4096);
   const m = frontageMesh(group, edges);
   paving(b, m);
@@ -224,12 +259,28 @@ export function boardwalkStation(group: Group, edges: Edge[], details: Detail[])
     b: near,
     m,
     signs,
-    wall: (a: any, q: any, r: number, lo: number, hi: number) => edges.push([...at(...(a as [any])), ...at(...(q as [any])), r, lo, hi]),
-    pole: (u: number, v: number, y: number, d: number, h: number, c: string | number | Color) => {
+    wall: (a: any, q: any, r: number, lo: number, hi: number) =>
+      edges.push([...at(...(a as [any])), ...at(...(q as [any])), r, lo, hi]),
+    pole: (
+      u: number,
+      v: number,
+      y: number,
+      d: number,
+      h: number,
+      c: string | number | Color,
+    ) => {
       const [x, z] = at(u, v);
       near.pole(x, y + h / 2, z, d, h, c);
     },
-    box: (u: number, v: number, y: number, w: number, h: number, d: number, c: string | number | Color) => {
+    box: (
+      u: number,
+      v: number,
+      y: number,
+      w: number,
+      h: number,
+      d: number,
+      c: string | number | Color,
+    ) => {
       const [x, z] = at(u, v);
       near.box(x, y + h / 2, z, w, h, d, c, boardwalkAngle);
     },

@@ -1,4 +1,3 @@
-
 import type { Vector3, Group } from "three";
 import type { Car, Campus } from "./types.ts";
 import type { Player } from "./motion.ts";
@@ -21,7 +20,13 @@ import { outlets } from "./directory.ts";
 import { byId, places, iconTowers, distance, counterAction } from "./places.ts";
 import { width } from "./grounds.ts";
 import { tileSize } from "./city-plan.ts";
-export interface City { root: Group; update: (x: number, z: number) => void; tiles: Map<any, any>; chartAt: (key: any) => Promise<any>; detail: (pos: Vector3, phone: boolean) => void }
+export interface City {
+  root: Group;
+  update: (x: number, z: number) => void;
+  tiles: Map<any, any>;
+  chartAt: (key: any) => Promise<any>;
+  detail: (pos: Vector3, phone: boolean) => void;
+}
 
 export function maps(
   data: Campus,
@@ -129,10 +134,21 @@ export function maps(
     line(p, id ? "#808884" : "#515d5c"),
   );
   const drawPark = parkChart(mobileGraphics, tracks);
-  const radar = document.querySelector<HTMLCanvasElement>("#radar")!.getContext("2d")!;
+  const radar = document
+    .querySelector<HTMLCanvasElement>("#radar")!
+    .getContext("2d")!;
   let target: any = null,
     selected: any;
-  function draw(g: CanvasRenderingContext2D, x: number, z: number, scale: number, angle: number, mini: boolean, interior?: any, atlas?: any) {
+  function draw(
+    g: CanvasRenderingContext2D,
+    x: number,
+    z: number,
+    scale: number,
+    angle: number,
+    mini: boolean,
+    interior?: any,
+    atlas?: any,
+  ) {
     const { width: w, height: h } = g.canvas;
     g.clearRect(0, 0, w, h);
     g.save();
@@ -144,7 +160,12 @@ export function maps(
     else
       for (const tile of city?.tiles.values() ?? [])
         if (tile.chart)
-          g.drawImage(tile.chart, ...(tile.origin as [any, any, any, any, any, any]), tileSize, tileSize);
+          g.drawImage(
+            tile.chart,
+            ...(tile.origin as [any, any, any, any, any, any]),
+            tileSize,
+            tileSize,
+          );
     g.drawImage(cache, -900, -900, 1800, 1800);
     drawPark(g);
     g.strokeStyle = "#75c6df";
@@ -201,7 +222,12 @@ export function maps(
     for (const friend of peers.values()) {
       const point = friend.zone === "world" ? friend : byId[friend.zone];
       if (point)
-        marker(point, mini ? "◆" : censor(friend.name), "#57ede2", mini ? 24 : 22);
+        marker(
+          point,
+          mini ? "◆" : censor(friend.name),
+          "#57ede2",
+          mini ? 24 : 22,
+        );
     }
     const here = interior || player;
     g.translate(here.x, here.z);
@@ -220,7 +246,12 @@ export function maps(
     g.fill();
     g.restore();
   }
-  function indoor(g: CanvasRenderingContext2D, room: any, yaw: number, zone: any) {
+  function indoor(
+    g: CanvasRenderingContext2D,
+    room: any,
+    yaw: number,
+    zone: any,
+  ) {
     const size = g.canvas.width,
       scale = (size - 42) / Math.hypot(room.w, room.d);
     g.clearRect(0, 0, size, size);

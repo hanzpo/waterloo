@@ -73,21 +73,38 @@ export function cityParking(colors: number[]) {
   ];
 }
 
-const decoded = new Map<string, { ox: number; oz: number; routes: number[][]; stops: any; bays: any }>();
+const decoded = new Map<
+  string,
+  { ox: number; oz: number; routes: number[][]; stops: any; bays: any }
+>();
 function* around(x: number, z: number, radius: number) {
-  for (let i = Math.floor((x - radius) / tileSize); i <= Math.floor((x + radius) / tileSize); i++) {
-    for (let j = Math.floor((z - radius) / tileSize); j <= Math.floor((z + radius) / tileSize); j++) {
+  for (
+    let i = Math.floor((x - radius) / tileSize);
+    i <= Math.floor((x + radius) / tileSize);
+    i++
+  ) {
+    for (
+      let j = Math.floor((z - radius) / tileSize);
+      j <= Math.floor((z + radius) / tileSize);
+      j++
+    ) {
       const key = i + "_" + j;
       if (!data[key as keyof typeof data]) continue;
       if (!decoded.has(key)) {
         const [walks, stops, bays] = data[key as keyof typeof data];
-        const ox = i * tileSize, oz = j * tileSize;
-        const routes = farmersMarketWalks.filter(([a, b]) =>
-          a >= ox && a < ox + tileSize && b >= oz && b < oz + tileSize,
+        const ox = i * tileSize,
+          oz = j * tileSize;
+        const routes = farmersMarketWalks.filter(
+          ([a, b]) =>
+            a >= ox && a < ox + tileSize && b >= oz && b < oz + tileSize,
         );
         for (let k = 0; k < walks.length; k += 4) {
-          const route = [ox + walks[k] / 8, oz + walks[k + 1] / 8,
-            ox + walks[k + 2] / 8, oz + walks[k + 3] / 8];
+          const route = [
+            ox + walks[k] / 8,
+            oz + walks[k + 1] / 8,
+            ox + walks[k + 2] / 8,
+            oz + walks[k + 3] / 8,
+          ];
           if (key === "3_-6") {
             const deck = weberDeck(route[0], route[1]);
             if (deck !== undefined) route.push(deck);
@@ -116,21 +133,29 @@ export function cityWalks({ x, z }: { x: number; z: number }) {
 
 // Keep planted trees and their colliders out of walks, dismounts and
 // pull-outs. Include the neighbouring owners at tile seams.
-export function reserveCitySpace([x, z]: number[], mark: (x: any, z: any, r: number) => void) {
+export function reserveCitySpace(
+  [x, z]: number[],
+  mark: (x: any, z: any, r: number) => void,
+) {
   const half = tileSize / 2;
   const near = (a: number, b: number, r: number) =>
     Math.abs(a - x - half) <= half + r && Math.abs(b - z - half) <= half + r;
-  for (const { ox, oz, routes, stops, bays } of around(x + half, z + half, half + 55) as Iterable<any>) {
+  for (const { ox, oz, routes, stops, bays } of around(
+    x + half,
+    z + half,
+    half + 55,
+  ) as Iterable<any>) {
     for (const [a, b, c, d] of routes) {
       if (!near(a, b, 55)) continue;
       const steps = Math.ceil(Math.hypot(c - a, d - b) / 2);
       for (let i = 0; i <= steps; i++)
-        mark(a + (c - a) * i / steps, b + (d - b) * i / steps, 1.5);
+        mark(a + ((c - a) * i) / steps, b + ((d - b) * i) / steps, 1.5);
     }
     for (let i = 0; i < stops.length; i += 3)
       mark(ox + stops[i] / 8, oz + stops[i + 1] / 8, 1.5);
     for (let i = 0; i < bays.length; i += 3) {
-      const a = ox + bays[i] / 8, b = oz + bays[i + 1] / 8;
+      const a = ox + bays[i] / 8,
+        b = oz + bays[i + 1] / 8;
       if (!near(a, b, 12)) continue;
       const angle = bays[i + 2] / 1000;
       for (let t = -2; t <= 6; t += 2)

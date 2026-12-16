@@ -1,5 +1,3 @@
-
-
 import type { Car } from "./types.ts";
 // Broad phase for parked vehicles. Reuse one neighbourhood until the player
 // changes cells or a vehicle is picked up or parked. Callers check exact range.
@@ -27,7 +25,8 @@ export function vehicleGrid() {
     cached = undefined;
   }
   function near({ x, z }: { x: number; z: number }, radius = size) {
-    const i = Math.floor(x / size), j = Math.floor(z / size);
+    const i = Math.floor(x / size),
+      j = Math.floor(z / size);
     const r = Math.ceil(radius / size);
     if (cached && cached.i === i && cached.j === j && cached.r === r)
       return cached.items;

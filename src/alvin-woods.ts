@@ -4,8 +4,15 @@ import { classrooms, outline, paving } from "./alvin-woods-walls.ts";
 export const woods = axes(1170, 296, 0);
 const floors = [0.155, 4.177, 8.554, 12.931, 17.308];
 export const woodsDoors = [
-  { ...woods.door("DAWB", 3.74, 17.882, 0, 4.488, floors[0]), banks: 2, hardware: 0xb2b3ad },
-  { ...woods.door("DAWB", -19.821, -3.168, 0, 2.174, floors[0]), hardware: 0xb2b3ad },
+  {
+    ...woods.door("DAWB", 3.74, 17.882, 0, 4.488, floors[0]),
+    banks: 2,
+    hardware: 0xb2b3ad,
+  },
+  {
+    ...woods.door("DAWB", -19.821, -3.168, 0, 2.174, floors[0]),
+    hardware: 0xb2b3ad,
+  },
 ];
 
 function site(x: number, z: number) {
@@ -30,14 +37,19 @@ function stairs(u: number, v: number, height: number) {
   let closest!: number;
   for (let i = 1; i < floors.length; i++) {
     const y = floors[i - 1] + t * (floors[i] - floors[i - 1]);
-    if (closest === undefined || Math.abs(y - height) < Math.abs(closest - height))
+    if (
+      closest === undefined ||
+      Math.abs(y - height) < Math.abs(closest - height)
+    )
       closest = y;
   }
   return closest;
 }
 
 function floorAt(height: number) {
-  return floors.reduce((a, b) => Math.abs(b - height) < Math.abs(a - height) ? b : a);
+  return floors.reduce((a, b) =>
+    Math.abs(b - height) < Math.abs(a - height) ? b : a,
+  );
 }
 
 export function woodsLevel(x: number, z: number, height = 0) {
@@ -61,6 +73,9 @@ export function woodsName(x: number, z: number, height = 0) {
   if (stairs(u, v, height) !== undefined) return "DAWB · Stairs";
   const floor = floorAt(height);
   for (const [code, x1, z1, x2, z2, y] of classrooms)
-    if (floor === y && u > x1 && u < x2 && v > z1 && v < z2) return "DAWB " + code;
-  return floor === floors[0] ? "Dr. Alvin Woods Building" : "DAWB · Floor " + (floors.indexOf(floor) + 1);
+    if (floor === y && u > x1 && u < x2 && v > z1 && v < z2)
+      return "DAWB " + code;
+  return floor === floors[0]
+    ? "Dr. Alvin Woods Building"
+    : "DAWB · Floor " + (floors.indexOf(floor) + 1);
 }

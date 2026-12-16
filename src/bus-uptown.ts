@@ -1,14 +1,20 @@
-
 import { campusAspect, campusBars } from "./campus-signals.ts";
 import { kingJunctionBars } from "./king-junction-sites.ts";
-import { junctionAspect, universityEastBars } from "./king-university-signals.ts";
+import {
+  junctionAspect,
+  universityEastBars,
+} from "./king-university-signals.ts";
 import { streetSignals } from "./ion-uptown-signals.ts";
 import { allenSignals } from "./allen-wire-signals.ts";
 import { hospital } from "./hospital-platform.ts";
 
 const { point, dx, dz } = hospital;
 
-function king(key: string, south: number[], north: number[]): [(string | number)[], (string | number)[]] {
+function king(
+  key: string,
+  south: number[],
+  north: number[],
+): [(string | number)[], (string | number)[]] {
   return [
     [key, 0, ...point(...(south as [number])), dx, dz, 0],
     [key, 0, ...point(...(north as [number])), -dx, -dz, 0],
@@ -53,23 +59,35 @@ const bars = [
   ...campusBars,
 ];
 
-const reach = 9, size = 64;
-const cell = (x: number, z: number) => Math.floor(x / size) + "," + Math.floor(z / size);
+const reach = 9,
+  size = 64;
+const cell = (x: number, z: number) =>
+  Math.floor(x / size) + "," + Math.floor(z / size);
 const cells = new Map<string, any>();
 for (const bar of bars) {
   const [, , x, z] = bar;
   const near = new Set<string>();
   for (const a of [-reach, reach])
-    for (const b of [-reach, reach]) near.add(cell((x as number) + a, (z as number) + b));
+    for (const b of [-reach, reach])
+      near.add(cell((x as number) + a, (z as number) + b));
   for (const key of near) {
     if (!cells.has(key)) cells.set(key, []);
     cells.get(key).push(bar);
   }
 }
 
-const approaches = new WeakMap<object, { key: any; column: any; at: number; clear: any; depart: any }[]>();
+const approaches = new WeakMap<
+  object,
+  { key: any; column: any; at: number; clear: any; depart: any }[]
+>();
 function locate(line: any) {
-  const result: { key: any; column: any; at: number; clear: any; depart: any }[] = [];
+  const result: {
+    key: any;
+    column: any;
+    at: number;
+    clear: any;
+    depart: any;
+  }[] = [];
   const { x, z, arc } = line;
   for (let i = 0; i + 1 < x.length; i++) {
     const near = cells.get(cell(x[i], z[i]));

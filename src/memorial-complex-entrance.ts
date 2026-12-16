@@ -82,8 +82,26 @@ function poles(g: any) {
     [49.62, "city", 1.42],
   ] as [number, string, number][]) {
     const x = 77.62;
-    g.block(x - 0.065, v - 0.065, x + 0.065, v + 0.065, 0.28, 9.44, steel, steel);
-    g.block(x - 0.16, v - 0.16, x + 0.16, v + 0.16, 0.26, 0.51, 0x696f72, 0x808480);
+    g.block(
+      x - 0.065,
+      v - 0.065,
+      x + 0.065,
+      v + 0.065,
+      0.28,
+      9.44,
+      steel,
+      steel,
+    );
+    g.block(
+      x - 0.16,
+      v - 0.16,
+      x + 0.16,
+      v + 0.16,
+      0.26,
+      0.51,
+      0x696f72,
+      0x808480,
+    );
     g.stop([x, v], [x, v], 9.44, 0.148);
     const points = [0, 0.14, -0.07, 0.1].map((fold, i) => [
       x + fold + drift * i * 0.31,
@@ -123,10 +141,21 @@ function stairs(g: any) {
 export function mainEntrance(g: FrontageMesh) {
   facade(g);
   const inner = [...wall.slice(1), [75.362, 51.23]];
-  const outer = inner.map(([x, z], i) => [x + (i === inner.length - 1 ? 1.87 : 2.92), z]);
+  const outer = inner.map(([x, z], i) => [
+    x + (i === inner.length - 1 ? 1.87 : 2.92),
+    z,
+  ]);
   for (let i = 1; i < inner.length; i++) {
     g.quad(inner[i - 1], inner[i], outer[i], outer[i - 1], 3.78, 3.78, "roof");
-    g.quad(outer[i - 1], outer[i], inner[i], inner[i - 1], 3.46, 3.46, 0xc9c9c4);
+    g.quad(
+      outer[i - 1],
+      outer[i],
+      inner[i],
+      inner[i - 1],
+      3.46,
+      3.46,
+      0xc9c9c4,
+    );
     g.wall(outer[i], outer[i - 1], 3.46, 3.78, "metal");
   }
   g.wall(outer[0], inner[0], 3.46, 3.78, "metal");

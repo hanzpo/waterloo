@@ -19,7 +19,8 @@ const tails = new Map([
   [667695719, [-2, carriageways[3]]],
 ]);
 const replaced = new Set([
-  3344225431, 1593590007, 2720002139, 3421249631, 2047231935, 998339375, 1740243927,
+  3344225431, 1593590007, 2720002139, 3421249631, 2047231935, 998339375,
+  1740243927,
 ]);
 
 export function northfieldApproaches(key: string, rows: number[][]) {
@@ -31,8 +32,13 @@ export function northfieldApproaches(key: string, rows: number[][]) {
     const part = tails.get(id);
     if (!part) return row;
     const [count, pair] = part;
-    const end = pair ? worldPoint((pair as any)[0].map((v: number, i: number) => (v + (pair as any)[1][i]) / 2))
-      .map((v, i) => (v - origin[i]) * 10) : [];
+    const end = pair
+      ? worldPoint(
+          (pair as any)[0].map(
+            (v: number, i: number) => (v + (pair as any)[1][i]) / 2,
+          ),
+        ).map((v, i) => (v - origin[i]) * 10)
+      : [];
     return (count as number) > 0
       ? [...row.slice(0, (count as number) + 1), ...end]
       : [row[0], ...end, ...row.slice(count as any)];

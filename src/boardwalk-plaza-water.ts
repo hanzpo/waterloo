@@ -46,15 +46,30 @@ export function fittings(group: T.Group) {
       if (i) join(positions.length / 3 - sides, sides);
       for (let k = 0; k < sides; k++) {
         const a = (k * tau) / sides;
-        normal.copy(side).multiplyScalar(Math.cos(a)).addScaledVector(cross, Math.sin(a));
+        normal
+          .copy(side)
+          .multiplyScalar(Math.cos(a))
+          .addScaledVector(cross, Math.sin(a));
         vertex(points[i].clone().addScaledVector(normal, r), normal);
       }
     }
   }
-  function orb(u: number, v: number, y: number, r: number, height: number, tint: number, segments = 16, tilt = 0) {
+  function orb(
+    u: number,
+    v: number,
+    y: number,
+    r: number,
+    height: number,
+    tint: number,
+    segments = 16,
+    tilt = 0,
+  ) {
     const [x, z] = at(u, v);
     const center = new T.Vector3(x, y, z);
-    const rotate = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), tilt);
+    const rotate = new T.Quaternion().setFromAxisAngle(
+      new T.Vector3(0, 0, 1),
+      tilt,
+    );
     const rings = Math.ceil(segments * 0.625);
     tone.setHex(tint);
     for (let i = 0; i <= rings; i++) {
@@ -64,7 +79,11 @@ export function fittings(group: T.Group) {
       const pole = i === 0 || i === rings;
       for (let k = 0; k < (pole ? 1 : segments); k++) {
         const b = (k * tau) / segments;
-        const ray = new T.Vector3(Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b));
+        const ray = new T.Vector3(
+          Math.sin(a) * Math.cos(b),
+          Math.cos(a),
+          Math.sin(a) * Math.sin(b),
+        );
         const point = ray
           .clone()
           .multiply(new T.Vector3(r, height, r))
@@ -93,7 +112,10 @@ export function fittings(group: T.Group) {
     geo.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
     geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
     geo.setIndex(index);
-    enamel ??= new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.36 });
+    enamel ??= new T.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.36,
+    });
     const mesh = new T.Mesh(geo, enamel);
     mesh.name = "Central Village play equipment";
     mesh.castShadow = mesh.receiveShadow = true;
@@ -103,13 +125,38 @@ export function fittings(group: T.Group) {
   return { tube, orb, finish };
 }
 
-export interface Options { tube: (path: any, radius: any, tint: any, sides?: number) => void; orb: (u: any, v: any, y: any, r: any, height: any, tint: any, segments?: number, tilt?: number) => void; stop: (value0: any, value1: any, r: any, top: any) => void; pole: (u: any, v: any, lo: any, hi: any, diameter: any, color: any) => void }
+export interface Options {
+  tube: (path: any, radius: any, tint: any, sides?: number) => void;
+  orb: (
+    u: any,
+    v: any,
+    y: any,
+    r: any,
+    height: any,
+    tint: any,
+    segments?: number,
+    tilt?: number,
+  ) => void;
+  stop: (value0: any, value1: any, r: any, top: any) => void;
+  pole: (u: any, v: any, lo: any, hi: any, diameter: any, color: any) => void;
+}
 
-export function sprayCircle({ tube, orb, stop, pole }: Options, group: T.Group) {
+export function sprayCircle(
+  { tube, orb, stop, pole }: Options,
+  group: T.Group,
+) {
   const drops: number[] = [],
     speeds: number[] = [],
     points: number[] = [];
-  const stream = (u: number, v: number, y: number, angle: number, length: number, rise: number, count: number) => {
+  const stream = (
+    u: number,
+    v: number,
+    y: number,
+    angle: number,
+    length: number,
+    rise: number,
+    count: number,
+  ) => {
     const [x, z] = at(u, v),
       [u1, v1] = at(...radial(angle, length, [u, v]));
     const azimuth = Math.atan2(v1 - z, u1 - x);
@@ -134,7 +181,14 @@ export function sprayCircle({ tube, orb, stop, pole }: Options, group: T.Group) 
     stop([u, v], [u, v], r, 2 * r + apron);
     for (let j = 0; j < 6; j++) {
       const a = (j * tau) / 6 + 0.37 * i;
-      stream(...radial(a, 0.27 * r, [u, v]), apron + 1.916 * r, a, r * 1.18, 0.094, 14);
+      stream(
+        ...radial(a, 0.27 * r, [u, v]),
+        apron + 1.916 * r,
+        a,
+        r * 1.18,
+        0.094,
+        14,
+      );
     }
   }
   for (const side of [-1, 1]) {
@@ -167,14 +221,23 @@ export function sprayCircle({ tube, orb, stop, pole }: Options, group: T.Group) 
         const t = side < 0 ? j / 8 : 1 - j / 8;
         const leaf = radial(a, 2.19 - 0.45 * t + (r - 1.74) * t * t);
         const w = 0.27 * (1 - t) + Math.sin(t * Math.PI) * 0.277;
-        path.push([...radial(a + (side * Math.PI) / 2, w, leaf), apron - 0.015 + t * height]);
+        path.push([
+          ...radial(a + (side * Math.PI) / 2, w, leaf),
+          apron - 0.015 + t * height,
+        ]);
       }
     }
     tube(path, 0.049, i % 2 ? 0x657036 : 0x757e42, 7);
     stop(path[0], path.at(-1), 0.13, 2.41);
     for (let j = 0; j < 4; j++) {
       const p = path[5 + j * 2];
-      stream(...(p as [number, number, number]), a + Math.PI + (j - 1.5) * 0.38, 1.56, 0.012, 20);
+      stream(
+        ...(p as [number, number, number]),
+        a + Math.PI + (j - 1.5) * 0.38,
+        1.56,
+        0.012,
+        20,
+      );
     }
   }
   for (let i = -1; i <= 1; i++) {
@@ -183,11 +246,22 @@ export function sprayCircle({ tube, orb, stop, pole }: Options, group: T.Group) 
     const path: number[][] = [];
     for (let j = 0; j <= 16; j++) {
       const a = (j / 16 - 0.5) * 4.07;
-      path.push([u, v + Math.sin(a) * 1.01, apron + (Math.cos(a) + 0.44) * 1.01]);
+      path.push([
+        u,
+        v + Math.sin(a) * 1.01,
+        apron + (Math.cos(a) + 0.44) * 1.01,
+      ]);
     }
     tube(path, 0.048, 0x653955, 8);
     stop(path[0], path.at(-1), 0.059, 1.51);
-    for (let j = -1; j <= 1; j++) stream(...(path[8 + j * 2] as [number, number, number]), (j * Math.PI) / 2, 0.44, 0, 17);
+    for (let j = -1; j <= 1; j++)
+      stream(
+        ...(path[8 + j * 2] as [number, number, number]),
+        (j * Math.PI) / 2,
+        0.44,
+        0,
+        17,
+      );
   }
   drawJets(group, "Boardwalk spray", points, speeds, drops);
 }

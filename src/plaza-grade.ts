@@ -61,7 +61,11 @@ const profile = [
   [552.5, 29.09, 3.718, 3.718, 1.723, 3.852],
   [east, 28.25, 4.108, 4.108, 1.93, 4.177],
 ];
-const at = (x: number, z: number, y: number): [number, number, number] => [x, y, z];
+const at = (x: number, z: number, y: number): [number, number, number] => [
+  x,
+  y,
+  z,
+];
 // The asphalt behind units 26–38 rises from the Engineering 6 walk.
 // Keep the lower E6 landing and the two ends of its stair at their datums.
 // prettier-ignore
@@ -74,8 +78,9 @@ const rearLane = new Map([
 export const sections = profile.map(([x, z, lo, hi, width, apron]) => {
   // Once the wall ends, continue the crossfall at x=560 without a lip
   // where the narrow sidewalk joins the drive behind the pub.
-  const [n,s] = rearLane.get(x) ?? [E,P];
-  const point = (v: number,y: number) => at(x, v, x === east ? lo+(s-lo)*(v-z)/(south-z) : y);
+  const [n, s] = rearLane.get(x) ?? [E, P];
+  const point = (v: number, y: number) =>
+    at(x, v, x === east ? lo + ((s - lo) * (v - z)) / (south - z) : y);
   return [
     point(north, n),
     point(z - width, lo),
@@ -90,7 +95,11 @@ function strip(x: number) {
   while (i < sections.length - 1 && x > sections[i][0][0]) i++;
   return i;
 }
-function lerpZ(x: number, a: [number, number, number], b: [number, number, number]) {
+function lerpZ(
+  x: number,
+  a: [number, number, number],
+  b: [number, number, number],
+) {
   return a[2] + ((b[2] - a[2]) * (x - a[0])) / (b[0] - a[0]);
 }
 export function fenceZ(x: number) {

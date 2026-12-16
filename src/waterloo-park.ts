@@ -156,9 +156,17 @@ function banks(walls: Walls) {
   }
 }
 
-export function waterlooPark(b: Build, t: Record<string, T.MeshStandardMaterial>, data: Campus) {
-  data.trees = data.trees.filter(([x, z]) => !parkArea(x, z) && !driveWest(x,z));
-  data.lights = data.lights.filter(([x, z]) => !parkArea(x, z) && !driveWest(x,z));
+export function waterlooPark(
+  b: Build,
+  t: Record<string, T.MeshStandardMaterial>,
+  data: Campus,
+) {
+  data.trees = data.trees.filter(
+    ([x, z]) => !parkArea(x, z) && !driveWest(x, z),
+  );
+  data.lights = data.lights.filter(
+    ([x, z]) => !parkArea(x, z) && !driveWest(x, z),
+  );
   parkTrees(data);
   driveTrees(data);
   drawTerrain(b, t);
@@ -231,7 +239,8 @@ export function parkChart(mobile: boolean, tracks: any) {
     g.fillStyle = color;
     g.fill();
   }
-  for (const [a, b, w] of parkBridges) path([a as any, b as any], "#978b73", w as any);
+  for (const [a, b, w] of parkBridges)
+    path([a as any, b as any], "#978b73", w as any);
   for (const walk of boardwalks) path(walk, "#978b73", boardwalkWidth);
   for (const track of tracks) {
     const line: any[] = [];

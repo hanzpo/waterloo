@@ -1,7 +1,21 @@
 import type { Frontage } from "./king-student-mesh.ts";
 // Skylights and mechanical bays use the rows visible in the 2024 aerial.
-export function factoryRoof({ face }: { face: (a: number[], b: number[]) => Frontage }, low: number, mid: number, high: number) {
-  const housing = (u: number, v: number, w: number, d: number, y: number, h: number, side: string | number, lid: string | number) => {
+export function factoryRoof(
+  { face }: { face: (a: number[], b: number[]) => Frontage },
+  low: number,
+  mid: number,
+  high: number,
+) {
+  const housing = (
+    u: number,
+    v: number,
+    w: number,
+    d: number,
+    y: number,
+    h: number,
+    side: string | number,
+    lid: string | number,
+  ) => {
     const f = face([u + w / 2, v - d / 2], [u - w / 2, v - d / 2]);
     f.panel(0, w, y, y + h, side);
     f.panel(w, 0, y, y + h, side, -d);
@@ -60,7 +74,8 @@ export function factoryRoof({ face }: { face: (a: number[], b: number[]) => Fron
     ...[121.2, 131.33, 141.4].map((u) => [u, 55.28]),
   ])
     housing(u, v, 2.4, 2.34, low, 0.234, 0x85878a, "sky");
-  for (const v of [9.74, 37.71]) housing(149.3, v, 5.22, 14.85, low, 2.46, "ribs", "panel");
+  for (const v of [9.74, 37.71])
+    housing(149.3, v, 5.22, 14.85, low, 2.46, "ribs", "panel");
   for (const [x, z, w, d] of [
     [119.74, 26.43, 4.71, 2.38],
     [122.06, 33.81, 4.71, 2.38],

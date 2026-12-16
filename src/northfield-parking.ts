@@ -25,7 +25,10 @@ const banks: [number, number, number[]][] = [
 ];
 
 export function northfieldParking(colors: number[]) {
-  const batches = [{ type: 0, poses: [] as number[][] }, { type: 1, poses: [] }];
+  const batches = [
+    { type: 0, poses: [] as number[][] },
+    { type: 1, poses: [] },
+  ];
   const site = axes(...(lot.frame as [number, number, number]));
   for (const [row, side, stalls] of banks) {
     const [u, v, end, count] = lot.rows[row];
@@ -33,12 +36,16 @@ export function northfieldParking(colors: number[]) {
       const width = (end - v) / count;
       const n = row * 73 + i * 17 + side + 1;
       const [x, z] = site.point(
-        u + side * lot.depth / 2 + (n % 7 - 3) * 0.04,
-        v + (i + 0.5) * width + (n % 5 - 2) * 0.03,
+        u + (side * lot.depth) / 2 + ((n % 7) - 3) * 0.04,
+        v + (i + 0.5) * width + ((n % 5) - 2) * 0.03,
       );
-      const angle = site.angle + (n % 3 ? -side : side) * Math.PI / 2;
+      const angle = site.angle + ((n % 3 ? -side : side) * Math.PI) / 2;
       batches[n % 5 < 2 ? 1 : 0].poses.push([
-        Math.fround(x), Math.fround(z), angle, 1, colors[n % colors.length],
+        Math.fround(x),
+        Math.fround(z),
+        angle,
+        1,
+        colors[n % colors.length],
       ]);
     }
   }
@@ -46,28 +53,52 @@ export function northfieldParking(colors: number[]) {
 }
 
 const occupied = [
-  [2, 5, 6, 8, 9, 12, 14], [0, 1, 2, 5, 10, 12, 13], [1, 3, 9],
-  [1, 2, 4, 6, 8, 9], [0, 2, 3, 4, 5], [2, 3, 5],
-  [0, 2, 5, 8, 12], [0], [4, 7, 10], [3, 6, 8],
-  [0], [1, 2, 3], [0, 2], [2, 5, 8], [1, 3, 4, 6, 10], [4], [], [1, 4],
+  [2, 5, 6, 8, 9, 12, 14],
+  [0, 1, 2, 5, 10, 12, 13],
+  [1, 3, 9],
+  [1, 2, 4, 6, 8, 9],
+  [0, 2, 3, 4, 5],
+  [2, 3, 5],
+  [0, 2, 5, 8, 12],
+  [0],
+  [4, 7, 10],
+  [3, 6, 8],
+  [0],
+  [1, 2, 3],
+  [0, 2],
+  [2, 5, 8],
+  [1, 3, 4, 6, 10],
+  [4],
+  [],
+  [1, 4],
 ];
 
 function northlandParking(site: Frame, colors: number[]) {
-  const batches = [{ type: 0, poses: [] as number[][] }, { type: 1, poses: [] }];
+  const batches = [
+    { type: 0, poses: [] as number[][] },
+    { type: 1, poses: [] },
+  ];
   for (const [row, spaces] of occupied.entries()) {
     const [u, v, endU, endV, count, side] = northland.stalls[row];
     const along = v === endV;
     for (const i of spaces) {
       const n = row * 43 + i * 13 + 1;
-      const fraction = (i + .5) / count;
-      const depth = side * northland.depth / 2 + (n % 7 - 3) * .051;
+      const fraction = (i + 0.5) / count;
+      const depth = (side * northland.depth) / 2 + ((n % 7) - 3) * 0.051;
       const [x, z] = site.point(
         u + (along ? fraction * (endU - u) : depth),
         v + (along ? depth : fraction * (endV - v)),
       );
-      const angle = site.angle + (along ? 0 : Math.PI / 2) + ((n % 4 ? side : -side) > 0 ? Math.PI : 0);
+      const angle =
+        site.angle +
+        (along ? 0 : Math.PI / 2) +
+        ((n % 4 ? side : -side) > 0 ? Math.PI : 0);
       batches[n % 7 < 3 ? 1 : 0].poses.push([
-        Math.fround(x), Math.fround(z), angle, 1, colors[n % colors.length],
+        Math.fround(x),
+        Math.fround(z),
+        angle,
+        1,
+        colors[n % colors.length],
       ]);
     }
   }

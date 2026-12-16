@@ -26,7 +26,14 @@ import { musicDoors } from "./music-building.ts";
 import { athleticDoors } from "./athletic-complex.ts";
 import { lazDoors } from "./laurier.ts";
 import { columbiaEntries } from "./columbia-rooms.ts";
-import { bookDoor, churchDoors, coffeeDoor, parkadeDoor, pizzaDoors, seedDoor } from "./king-floor.ts";
+import {
+  bookDoor,
+  churchDoors,
+  coffeeDoor,
+  parkadeDoor,
+  pizzaDoors,
+  seedDoor,
+} from "./king-floor.ts";
 import { cifDoors } from "./cif-floor.ts";
 import { uwpCourtDoors } from "./uwp-court-floor.ts";
 import { optDoors } from "./opt-floor.ts";
@@ -98,8 +105,8 @@ import { linkDoors } from "./math-link.ts";
 import { mcDoors, baseDoors } from "./mc-floor.ts";
 import { poolDoors } from "./pac-pool-floor.ts";
 import { westDoors as squashDoors } from "./pac-west-floor.ts";
-import {fitnessDoors} from "./fitness-floor.ts";
-import {eastDoors} from "./pac-east-floor.ts";
+import { fitnessDoors } from "./fitness-floor.ts";
+import { eastDoors } from "./pac-east-floor.ts";
 import { cornerDoors } from "./pac-corners-floor.ts";
 import { arenaGates } from "./pac-court-floor.ts";
 import { studentDoors } from "./student-floor.ts";
@@ -147,7 +154,7 @@ export const openings = [
   ...courtDoors,
   ...marketDoors,
   ...cornerShopDoors,
-  ...lesterLobbies.map(({door})=>door),
+  ...lesterLobbies.map(({ door }) => door),
   ...couttsDoors,
   ...e2Doors,
   ...e3Doors,

@@ -2,7 +2,12 @@ import type { Interior } from "./icon-interior.ts";
 import { PI, textures as t } from "./build.ts";
 import { callPanel, elevator, table } from "./icon-furniture.ts";
 import { finish, graphite, nickel, quarter } from "./icon-interior.ts";
-import { center, depth, passage, terraces as ends } from "./icon-amenity-floor.ts";
+import {
+  center,
+  depth,
+  passage,
+  terraces as ends,
+} from "./icon-amenity-floor.ts";
 import { print } from "./icon-amenity-finishes.ts";
 
 function returnRail(b: Interior, x: number, length: number) {
@@ -16,7 +21,10 @@ function returnRail(b: Interior, x: number, length: number) {
 
 function entrance(b: any, x: number, side: number) {
   const f = b.frame(x, depth - passage, -side * quarter);
-  for (const [a, c] of [[-8.938, -2.89], [-0.89, 9.291]]) {
+  for (const [a, c] of [
+    [-8.938, -2.89],
+    [-0.89, 9.291],
+  ]) {
     b.box(x - side * 0.072, 1.603, (a + c) / 2, 0.114, 3.206, c - a, 0x534f4c);
     b.rails.add([x, a], [x, c], 0.114);
   }
@@ -36,7 +44,8 @@ function entrance(b: any, x: number, side: number) {
 }
 
 function lift(b: Interior, x: number, side: number, tower: string) {
-  const z = depth - passage, angle = -side * quarter;
+  const z = depth - passage,
+    angle = -side * quarter;
   const f = b.frame(x - side * 0.243, z, angle);
   f.box(0, 1.433, -0.117, 2.094, 2.866, 0.234, 0x383739);
   f.box(0, 2.931, 0.536, 2.25, 0.13, 1.54, 0x464348, t.zinc);
@@ -48,13 +57,18 @@ function lift(b: Interior, x: number, side: number, tower: string) {
   callPanel(b, x - side * 0.258, z + side * 0.842, angle);
   f.block(0, 0, 2.124, 0.246, true);
   b.actions.push({
-    kind: "lift", tower, name: "Use elevator", reach: 1.663,
-    x: x - side * 0.983, z,
+    kind: "lift",
+    tower,
+    name: "Use elevator",
+    reach: 1.663,
+    x: x - side * 0.983,
+    z,
   } as any);
 }
 
 function bench(b: Interior, x: number, z: number, angle: number) {
-  const f = b.frame(x, z, angle), { fabric } = finish();
+  const f = b.frame(x, z, angle),
+    { fabric } = finish();
   f.block(0, 0, 1.744, 0.776);
   f.contact(0, 0, 2.343, 1.338, 0.04);
   for (const s of [-1, 1]) {
@@ -62,7 +76,17 @@ function bench(b: Interior, x: number, z: number, angle: number) {
       f.box(s * 0.829, 0.293, v, 0.053, 0.534, 0.053, graphite);
     f.box(s * 0.829, 0.59, 0, 0.074, 0.06, 0.773, 0x74543c, t.wood);
     f.pad(s * 0.391, 0.405, 0.054, 0.769, 0.142, 0.667, 0xb7b8ae, fabric);
-    f.pad(s * 0.391, 0.638, -0.278, 0.767, 0.463, 0.134, 0x656767, fabric, -0.143);
+    f.pad(
+      s * 0.391,
+      0.638,
+      -0.278,
+      0.767,
+      0.463,
+      0.134,
+      0x656767,
+      fabric,
+      -0.143,
+    );
     f.seat(s * 0.391, 0.476, 0.058, 0.878);
     (b.seats.at(-1) as any).approach[2] = 0.034;
   }
@@ -87,7 +111,8 @@ function patio(b: Interior, m: number) {
 
 export function terraces(b: any) {
   for (const { wall, door, side, rail, jamb, tower } of ends) {
-    const x = center - wall, r = center - door;
+    const x = center - wall,
+      r = center - door;
     const m = center - (rail + jamb) / 2;
     entrance(b, r, side);
     lift(b, x, side, tower);

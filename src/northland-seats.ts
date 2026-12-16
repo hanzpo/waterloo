@@ -3,24 +3,36 @@ import { northland, northlandFixtures } from "./northland-floor.ts";
 import { depotFloor } from "./northfield-floor.ts";
 import { roomSeats } from "./room-seats.ts";
 
-const dining: ({ world: Frame; seats: (x: any, z: any, y: any) => any })[] = [];
+const dining: { world: Frame; seats: (x: any, z: any, y: any) => any }[] = [];
 for (const unit of northland) {
   const { left, right, depth, world } = unit;
-  const tables: any[] = [], patio: any[] = [];
+  const tables: any[] = [],
+    patio: any[] = [];
   northlandFixtures(unit, (kind, u, v) => {
     if (kind !== "table" && kind !== "patio") return;
     const outside = kind === "patio";
-    const base = outside ? .019 : depotFloor;
+    const base = outside ? 0.019 : depotFloor;
     const target = outside ? patio : tables;
     const aisle = u < (left + right) / 2;
     for (const end of [-1, 1]) {
-      target.push([u, v + end * .742, base + .466, end < 0 ? 0 : Math.PI, (end < 0) === aisle]);
+      target.push([
+        u,
+        v + end * 0.742,
+        base + 0.466,
+        end < 0 ? 0 : Math.PI,
+        end < 0 === aisle,
+      ]);
     }
   });
   if (!tables.length) continue;
-  const seats = roomSeats(unit.id, [
-    ["Dining", left, -depth, depotFloor, right, 0], ["Patio", -8.1, 0, .019, -1.35, 7.06],
-  ], [...tables, ...patio]);
+  const seats = roomSeats(
+    unit.id,
+    [
+      ["Dining", left, -depth, depotFloor, right, 0],
+      ["Patio", -8.1, 0, 0.019, -1.35, 7.06],
+    ],
+    [...tables, ...patio],
+  );
   dining.push({ world, seats });
 }
 

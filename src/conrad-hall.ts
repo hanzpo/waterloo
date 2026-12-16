@@ -60,11 +60,13 @@ export function conradLevel(x: number, z: number) {
 export function conradName(x: number, z: number) {
   if (x < 1404 || x > 1472 || z < 211 || z > 274) return "";
   const [u, v] = conrad.local(x, z);
-  if ((u >= -19.46 && u <= -13.78 && v >= -17 && v <= -8.2) ||
-      (u >= 0.15 && u < 5 && v > 8 && v < 11.6) ||
-      (u > 40.2 && u < 45.92 && v > 26.62 && v < 31) ||
-      (u >= 27.6 && u <= 36.8 && v >= -28.2 && v <= -24.94) ||
-      (u >= 41.96 && u <= 45.39 && v >= 2.38 && v <= 13.32))
+  if (
+    (u >= -19.46 && u <= -13.78 && v >= -17 && v <= -8.2) ||
+    (u >= 0.15 && u < 5 && v > 8 && v < 11.6) ||
+    (u > 40.2 && u < 45.92 && v > 26.62 && v < 31) ||
+    (u >= 27.6 && u <= 36.8 && v >= -28.2 && v <= -24.94) ||
+    (u >= 41.96 && u <= 45.39 && v >= 2.38 && v <= 13.32)
+  )
     return "Clara Conrad Hall";
   return "";
 }

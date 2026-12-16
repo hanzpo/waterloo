@@ -2,9 +2,14 @@ import { axes, onPlan } from "./plan.ts";
 import { surfaces } from "./peters-building-walls.ts";
 
 export const peters = axes(1102, 227, -Math.PI / 4);
-const main = 0.163, second = 4.624, third = 8.791;
+const main = 0.163,
+  second = 4.624,
+  third = 8.791;
 export const petersDoors = [
-  { ...peters.door("WPE", -38.115, 9.343, -Math.PI / 2, 3.922, main), banks: 2 },
+  {
+    ...peters.door("WPE", -38.115, 9.343, -Math.PI / 2, 3.922, main),
+    banks: 2,
+  },
   peters.door("WPE", 26.057, 5.639, Math.PI / 2, 2.14, main),
   peters.door("WPE", 17.093, 8.17, 0, 2.14, main),
 ].map((door) => ({ ...door, hardware: 0x393432 }));
@@ -14,9 +19,27 @@ function site(x: number, z: number) {
   return peters.local(x, z);
 }
 
-function contains(u: number, v: number, [y, x0, z0, x1, z1, ring, ...holes]: [number, number, number, number, number, number[][], (number[][] | undefined)?]) {
-  return u >= x0 && u <= x1 && v >= z0 && v <= z1 &&
-    onPlan(u, v, ring) && !holes.some((hole) => onPlan(u, v, hole!));
+function contains(
+  u: number,
+  v: number,
+  [y, x0, z0, x1, z1, ring, ...holes]: [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number[][],
+    (number[][] | undefined)?,
+  ],
+) {
+  return (
+    u >= x0 &&
+    u <= x1 &&
+    v >= z0 &&
+    v <= z1 &&
+    onPlan(u, v, ring) &&
+    !holes.some((hole) => onPlan(u, v, hole!))
+  );
 }
 
 function classroom(u: number, v: number) {
@@ -31,9 +54,10 @@ function stairs(u: number, v: number, height: number) {
   // pair at the landings, so reversing midway never switches storeys.
   const outbound = u < -5.949;
   const upper = height > (outbound ? 3.51 : 5.666);
-  const low = upper ? second : main, high = upper ? third : second;
+  const low = upper ? second : main,
+    high = upper ? third : second;
   const index = Math.min(13, 1 + Math.floor((-0.68 - v) / 0.334));
-  const rise = index * (high - low) / 26;
+  const rise = (index * (high - low)) / 26;
   return outbound ? low + rise : high - rise;
 }
 
@@ -52,9 +76,13 @@ export function petersLevel(x: number, z: number, height = 0) {
   if (height > 2.394) return second;
   const room = classroom(u, v);
   if (room === "P110" && v <= 3.041)
-    return main + 0.011 + Math.min(12, 1 + Math.floor((3.041 - v) / 0.854)) * 0.093;
+    return (
+      main + 0.011 + Math.min(12, 1 + Math.floor((3.041 - v) / 0.854)) * 0.093
+    );
   if ((room === "P115" || room === "P120") && v >= 17.554)
-    return main + 0.011 + Math.min(5, 1 + Math.floor((v - 17.554) / 1.125)) * 0.083;
+    return (
+      main + 0.011 + Math.min(5, 1 + Math.floor((v - 17.554) / 1.125)) * 0.083
+    );
   return main;
 }
 

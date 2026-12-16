@@ -4,7 +4,12 @@ import { textures as t } from "./build.ts";
 import { atBoardwalk as at, platformY } from "./boardwalk-plan.ts";
 import { stationBenches } from "./boardwalk-seats.ts";
 
-export interface Options { b: Build; box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void; signs: FrontageMesh; wall: (a: any, q: any, r: any, lo: any, hi: any) => number }
+export interface Options {
+  b: Build;
+  box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void;
+  signs: FrontageMesh;
+  wall: (a: any, q: any, r: any, lo: any, hi: any) => number;
+}
 
 function shelter({ b, box, signs, wall }: Options, v: number, label: string) {
   const dark = 0x35434a;
@@ -15,22 +20,45 @@ function shelter({ b, box, signs, wall }: Options, v: number, label: string) {
     if (z !== v) box(10.49, z, platformY, 0.083, 2.51, 0.091, dark);
   }
   const glass = (a: number[], d: number[]) => {
-    b.wall(at(...(a as [number])), at(...(d as [number])), 0.353, 2.177, t.atrium);
+    b.wall(
+      at(...(a as [number])),
+      at(...(d as [number])),
+      0.353,
+      2.177,
+      t.atrium,
+    );
     wall(a, d, 0.063, 0, 2.61);
-    for (const y of [0.297, 1.33, 2.494]) b.line(at(...(a as [number])), at(...(d as [number])), y, 0.054, 0.055, dark);
+    for (const y of [0.297, 1.33, 2.494])
+      b.line(
+        at(...(a as [number])),
+        at(...(d as [number])),
+        y,
+        0.054,
+        0.055,
+        dark,
+      );
   };
   glass([12.052, l], [12.052, r]);
   glass([10.49, l], [12.052, l]);
   glass([10.49, r], [12.052, r]);
   box(11.27, v, 2.607, 1.848, 0.118, 4.995, 0x7e8e93);
   box(11.27, v, 2.718, 1.744, 0.064, 4.86, 0xd5dcd6);
-  for (const x of [10.416, 11.255, 12.102]) box(x, v, 2.778, 0.056, 0.029, 4.876, dark);
+  for (const x of [10.416, 11.255, 12.102])
+    box(x, v, 2.778, 0.056, 0.029, 4.876, dark);
   box(11.958, r - 1.51, 0.966, 0.058, 1.008, 0.987, 0x43525b);
   signs.wall(at(11.912, r - 2), at(11.912, r - 1.02), 0.997, 1.938, "info");
   signs.wall(at(10.337, v - 0.741), at(10.337, v + 0.741), 2.505, 2.786, label);
 }
 
-export interface Kit { b: Build; m: FrontageMesh; signs: FrontageMesh; wall: (a: any, q: any, r: any, lo: any, hi: any) => number; pole: (u: any, v: any, y: any, d: any, h: any, c: any) => void; box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void; tube: (a: any, q: any, d: any, c: any) => void }
+export interface Kit {
+  b: Build;
+  m: FrontageMesh;
+  signs: FrontageMesh;
+  wall: (a: any, q: any, r: any, lo: any, hi: any) => number;
+  pole: (u: any, v: any, y: any, d: any, h: any, c: any) => void;
+  box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void;
+  tube: (a: any, q: any, d: any, c: any) => void;
+}
 
 export function boardwalkFurniture(kit: Kit) {
   const { box, pole, wall, tube } = kit;
@@ -74,7 +102,12 @@ export function boardwalkFurniture(kit: Kit) {
     pole(u, v, base, 0.142, 8.786, 0x424a4f);
     pole(u, v, base, 0.372, 0.259, 0x909393);
     tube([u, 8.23, v], [u + sign * 0.83, 8.78, v], 0.062, 0x454c50);
-    tube([u + sign * 0.83, 8.78, v], [u + sign * 2.86, 8.92, v], 0.066, 0x454c50);
+    tube(
+      [u + sign * 0.83, 8.78, v],
+      [u + sign * 2.86, 8.92, v],
+      0.066,
+      0x454c50,
+    );
     box(u + sign * 2.94, v, 8.827, 0.74, 0.141, 0.283, 0x485359);
     box(u + sign * 2.96, v, 8.786, 0.63, 0.048, 0.237, 0xcfd1c1);
     wall([u, v], [u, v], 0.17, 0, 8.8);

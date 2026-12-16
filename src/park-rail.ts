@@ -85,8 +85,7 @@ export function parkBallast(x: number, z: number) {
   if (x < 690 || x > 985 || z < east[0].z || z > east.at(-1)!.z + 0.025) return;
   const side = Math.max(lateral(east, x, z), -lateral(west, x, z));
   if (side > toe) {
-    if (z >= waterSpan[0] && z <= waterSpan[1] && side <= 3.14)
-      return -7.824;
+    if (z >= waterSpan[0] && z <= waterSpan[1] && side <= 3.14) return -7.824;
     return;
   }
   const t = Math.max(0, (side - rim) / (toe - rim));

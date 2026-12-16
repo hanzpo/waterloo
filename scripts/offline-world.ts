@@ -1,8 +1,6 @@
-
 // Construct the real scene and collider tables in Node without a renderer.
 // Give the sign painters an empty canvas. Only its dimensions are meaningful
 // here. Never use this fixture to check lettering, pixels or visual quality.
-
 
 import { existsSync, readFileSync } from "node:fs";
 import { Texture, TextureLoader } from "three";
@@ -12,15 +10,22 @@ export async function offlineWorld({
   withBuildings = false,
   withCars = false,
   cityArea,
-}: { withBuildings?: boolean | string[]; withCars?: boolean; cityArea?: number[] } = {}) {
+}: {
+  withBuildings?: boolean | string[];
+  withCars?: boolean;
+  cityArea?: number[];
+} = {}) {
   const context = new Proxy(
     { measureText: (s: any) => ({ width: s.length * 10 }) },
-    { get: (target: any, prop: string) => target[prop as keyof typeof target] ?? (() => context) },
+    {
+      get: (target: any, prop: string) =>
+        target[prop as keyof typeof target] ?? (() => context),
+    },
   );
   const originalSelf = globalThis.self;
   const original = TextureLoader.prototype.load;
   globalThis.document = {
-    createElement: () => (({ getContext: () => context }) as any),
+    createElement: () => ({ getContext: () => context }) as any,
   } as any;
   globalThis.Path2D = function () {
     return context;
@@ -57,13 +62,19 @@ export async function offlineWorld({
       const streets = new Set(json("../src/street-tiles.json"));
       for (const key of json("../public/city/index.json").tiles) {
         const [x, z] = key.split("_").map((n: number) => +n * tileSize);
-        if (x > x1 || z > z1 || x + tileSize < x0 || z + tileSize < z0) continue;
+        if (x > x1 || z > z1 || x + tileSize < x0 || z + tileSize < z0)
+          continue;
         const raw = parkTile(key, json(`../public/city/t/${key}.json`));
         const detail = streets.has(key)
           ? json(`../public/city/streets/${key}.json`)
           : undefined;
-        const mall = new URL(`../public/city/conestoga/${key}.json`, import.meta.url);
-        const roads = existsSync(mall) ? mergeMallPaving(detail, json(mall)) : detail;
+        const mall = new URL(
+          `../public/city/conestoga/${key}.json`,
+          import.meta.url,
+        );
+        const roads = existsSync(mall)
+          ? mergeMallPaving(detail, json(mall))
+          : detail;
         const { group, edges } = buildCityTile(key, raw, 0, null, roads);
         world.group.add(group);
         for (const [a, b, c, d, r = 0.04, bottom = -0.2, top = 300] of edges)
@@ -75,7 +86,7 @@ export async function offlineWorld({
     const elevators = installCampusLifts(world, library);
     installStudent(world);
     world.athletics = installPAC(world);
-    for(const {group} of world.athletics.areas)group.visible=true;
+    for (const { group } of world.athletics.areas) group.visible = true;
     const doors = installDoors(world);
     if (withBuildings || withCars) {
       const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
@@ -84,7 +95,9 @@ export async function offlineWorld({
       const { loadModels, models } = await import("../src/models.ts");
       const parser = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
       globalThis.self = globalThis as any;
-      parser.setKTX2Loader({ load: (_: any, done: any) => done((new Texture()) as any) } as any);
+      parser.setKTX2Loader({
+        load: (_: any, done: any) => done(new Texture() as any),
+      } as any);
       const loader = {
         loadAsync(path: string) {
           const buf = readFileSync(
@@ -120,20 +133,35 @@ export async function offlineWorld({
       const subset = !withBuildings
         ? {}
         : Array.isArray(withBuildings)
-          ? Object.fromEntries(withBuildings.map((id) => [id, models[id as keyof typeof models]]))
+          ? Object.fromEntries(
+              withBuildings.map((id) => [
+                id,
+                models[id as keyof typeof models],
+              ]),
+            )
           : models;
       if (subset.PAC) {
         const { pacMillwork } = await import("../src/pac-service.ts");
         const { poolDetail } = await import("../src/pac-pool.ts");
         const { exerciseKits } = await import("../src/fitness-gear.ts");
         const { arenaDetail } = await import("../src/pac-court.ts");
-        for(const item of [pacMillwork,arenaDetail,poolDetail,...exerciseKits]) {
-          const file=await loader.loadAsync("/art/"+item.file+".glb");
-          const model=item.install(file.scene as any);
+        for (const item of [
+          pacMillwork,
+          arenaDetail,
+          poolDetail,
+          ...exerciseKits,
+        ]) {
+          const file = await loader.loadAsync("/art/" + item.file + ".glb");
+          const model = item.install(file.scene as any);
           // High bays, stands and equipment occlude baked light without
           // adding these casters to the moving sun shadow on the phone.
-          model.traverse((o)=>{
-            if(o.isMesh && !o.material.transparent && !(o.material.emissiveIntensity>1.1)) o.castShadow=true;
+          model.traverse((o) => {
+            if (
+              o.isMesh &&
+              !o.material.transparent &&
+              !(o.material.emissiveIntensity > 1.1)
+            )
+              o.castShadow = true;
           });
           world.group.add(model);
         }

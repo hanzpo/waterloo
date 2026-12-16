@@ -1,7 +1,15 @@
 import type { Interior } from "./icon-interior.ts";
 import { PI, textures as t } from "./build.ts";
 import { finish, graphite, nickel, plaster, quarter } from "./icon-interior.ts";
-import { chair, lobbySeat, magazine, pendant, sofa, table, television } from "./icon-furniture.ts";
+import {
+  chair,
+  lobbySeat,
+  magazine,
+  pendant,
+  sofa,
+  table,
+  television,
+} from "./icon-furniture.ts";
 import { print } from "./icon-amenity-finishes.ts";
 
 const low = 3.15;
@@ -55,7 +63,8 @@ function hearth(b: Interior) {
   f.glass(0, 1.03, 0.517, 1.383, 0.455);
   const back = b.frame(-31.03, -5.019, -quarter);
   for (const x of [-0.863, 0.863])
-    for (let i = 0; i < 3; i++) print(b, back, "stone", x, 0.525 + i * 1.05, 0.009, 1.726, 1.05);
+    for (let i = 0; i < 3; i++)
+      print(b, back, "stone", x, 0.525 + i * 1.05, 0.009, 1.726, 1.05);
   sofa(b, -26.499, -5.019, -quarter);
   for (const s of [-1, 1])
     lobbySeat(b, -28.42, -5.019 + 1.709 * s, s > 0 ? PI : 0);
@@ -103,7 +112,19 @@ function boardroom(b: Interior) {
   }
   magazine(f, 0.463, 0.767, 0.298, 0x643929);
   magazine(f, -0.873, 0.767, -0.235, 0x435559);
-  b.box(-27.865, 1.574, 9.226, 5.996, low - 0.002, 0.098, 0x956342, 0, 0, 0, oak);
+  b.box(
+    -27.865,
+    1.574,
+    9.226,
+    5.996,
+    low - 0.002,
+    0.098,
+    0x956342,
+    0,
+    0,
+    0,
+    oak,
+  );
   television(b.frame(-27.865, 9.177, PI), 0, 1.539, 0, 1.614);
 }
 
@@ -167,9 +188,17 @@ function theatre(b: Interior) {
   }
 }
 
-function worktop(b: Interior, x: number, z: number, count: number, tall: boolean) {
-  const { oak } = finish(), w = count * 1.071;
-  const f = b.frame(x, z), h = tall ? 1.03 : 0.746;
+function worktop(
+  b: Interior,
+  x: number,
+  z: number,
+  count: number,
+  tall: boolean,
+) {
+  const { oak } = finish(),
+    w = count * 1.071;
+  const f = b.frame(x, z),
+    h = tall ? 1.03 : 0.746;
   f.box(0, h, 0.342, w, 0.063, 0.684, 0x85634c, oak);
   f.block(0, 0.341, w, 0.682);
   for (const u of [0.126, w / 2, w - 0.126])
@@ -179,7 +208,13 @@ function worktop(b: Interior, x: number, z: number, count: number, tall: boolean
     chair(b, u, z + 0.961, PI, tall);
     if (i % 2 === 1) magazine(f, u - x + 0.298, h + 0.032, 0.337, 0x4c585e);
   }
-  b.actions.push({ kind: "study", name: "Study in the lounge", x, z: z + 1.637, reach: 1.954 } as any);
+  b.actions.push({
+    kind: "study",
+    name: "Study in the lounge",
+    x,
+    z: z + 1.637,
+    reach: 1.954,
+  } as any);
 }
 
 export function study(b: any) {
@@ -201,7 +236,13 @@ export function study(b: any) {
       chair(b, -33.812 + side * 0.853, 6.644 + dz, -side * quarter);
   }
   pendant(f, 0, 0, low, 2.178);
-  b.actions.push({ kind: "study", name: "Study in the boardroom", x: -33.812, z: 5.023, reach: 1.342 });
+  b.actions.push({
+    kind: "study",
+    name: "Study in the boardroom",
+    x: -33.812,
+    z: 5.023,
+    reach: 1.342,
+  });
   for (const x of [-34.72, -32.704, -30.677, -28.631, -26.671, -24.782]) {
     for (const z of [-6.985, -2.065, 2.932, 7.396]) b.downlight(x, z);
     if (x < -25) b.box(x - 0.859, 3.042, -4.194, 0.203, 0.213, 9.364, plaster);
@@ -238,8 +279,7 @@ export function leisure(b: any) {
   for (const s of [-1, 1])
     print(b, wall, "wall", 0, 1.691 + s * 1.072, 0.106, 5.121, 0.106);
   print(b, b.frame(14.004, 2.34), "exit", 0, 2.653, 0.013, 0.397, 0.198);
-  for (const x of [13.54, 14.504])
-    b.downlight(x, 4.317);
+  for (const x of [13.54, 14.504]) b.downlight(x, 4.317);
   theatre(b);
   yoga(b);
 }

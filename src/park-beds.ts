@@ -2,10 +2,28 @@ import { parkGrade } from "./park-grade.ts";
 
 // Reuse the photographed campus ground cover on the lake. The rill pots
 // rise with the three stairs, so roots there use the cedar rim height.
-export function lakeBeds(set: (model: any, width: number, points: number[][], range: number, tint?: number[]) => void, reed: any, sedge: any, flowers: any, brush: any) {
+export function lakeBeds(
+  set: (
+    model: any,
+    width: number,
+    points: number[][],
+    range: number,
+    tint?: number[],
+  ) => void,
+  reed: any,
+  sedge: any,
+  flowers: any,
+  brush: any,
+) {
   // The Seagram entrance has three clipped beds between the sign
   // and the field house. The shrubs sit behind the low granite kerb.
-  const island = ([u, v, a, size]: number[]): [number, number, number, number, number] => [
+  const island = ([u, v, a, size]: number[]): [
+    number,
+    number,
+    number,
+    number,
+    number,
+  ] => [
     978.935 + 0.982862 * u + 0.18434 * v,
     444.55 - 0.18434 * u + 0.982862 * v,
     a,
@@ -89,7 +107,8 @@ export function lakeBeds(set: (model: any, width: number, points: number[][], ra
     [828.78, 900.53, 0.96, 0.91],
     [829.08, 901.05, -0.24, 0.87],
     [829.11, 901.48, 1.33, 0.97],
-  ]) beds.push([x, z, a, scale, parkGrade(x, z) - 0.07]);
+  ])
+    beds.push([x, z, a, scale, parkGrade(x, z) - 0.07]);
   set(sedge, 0.87, grass, 69);
   set(flowers, 1.01, beds, 74, [1.57, 1.14, 0.98]);
 

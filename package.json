@@ -8,6 +8,7 @@
     "prebuild": "node scripts/mobile-campus.ts",
     "build": "vite build",
     "typecheck": "tsc",
+    "format": "prettier --write \"**/*.ts\"",
     "test": "node --test",
     "inventory": "node scripts/asset-inventory.ts",
     "overlaps": "node scripts/overlaps.ts --baseline scripts/overlaps-baseline.json",

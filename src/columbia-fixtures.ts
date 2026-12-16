@@ -10,7 +10,13 @@ function footprint(b: Build, x: number, z: number, r: number, h: number) {
   const y = grade(x, z);
   b.walls.between(y - 0.15, y + h).add([x, z], [x, z], r, false);
 }
-function shaft(b: Build, x: number, z: number, h: number, wood = false): [number, number] {
+function shaft(
+  b: Build,
+  x: number,
+  z: number,
+  h: number,
+  wood = false,
+): [number, number] {
   const y = grade(x, z);
   turn(
     b,
@@ -103,7 +109,13 @@ export function utilitySpan(b: Build, elevation = grade) {
   const cable = t.painted.clone();
   cable.color.set(0x27282a);
   cable.side = DoubleSide;
-  function span(a: number[], c: number[], h: number, offset: number, thickness: number) {
+  function span(
+    a: number[],
+    c: number[],
+    h: number,
+    offset: number,
+    thickness: number,
+  ) {
     const dir = Math.atan2(c[1] - a[1], c[0] - a[0]);
     const sag = Math.min(0.68, Math.hypot(c[0] - a[0], c[1] - a[1]) * 0.012);
     let last!: number[][];
@@ -111,7 +123,10 @@ export function utilitySpan(b: Build, elevation = grade) {
       const x = a[0] + k * (c[0] - a[0]) - Math.sin(dir) * offset;
       const z = a[1] + k * (c[1] - a[1]) + Math.cos(dir) * offset;
       const y =
-        h + elevation(...(a as [number, number])) * (1 - k) + elevation(...(c as [number, number])) * k - sag * 4 * k * (1 - k);
+        h +
+        elevation(...(a as [number, number])) * (1 - k) +
+        elevation(...(c as [number, number])) * k -
+        sag * 4 * k * (1 - k);
       const pair = [
         [x, y, z],
         [
@@ -133,7 +148,14 @@ export function utilitySpan(b: Build, elevation = grade) {
   return span;
 }
 
-function utilities(b: Build, { ne, east, west }: { ne: [number, number]; east: [number, number]; west: [number, number] }) {
+function utilities(
+  b: Build,
+  {
+    ne,
+    east,
+    west,
+  }: { ne: [number, number]; east: [number, number]; west: [number, number] },
+) {
   const span = utilitySpan(b);
   const pole = (x: number, z: number) => shaft(b, x, z, 12.74, true);
   const north = [
@@ -222,7 +244,11 @@ function westShelter(b: Build) {
     y = sill + 2.105;
   const walls = b.walls.between(sill - 0.26, y + 0.19);
   function panel(a: number[], c: number[]) {
-    const side = (v: number[], h: number): [number, number, number] => [v[0], h, v[1]];
+    const side = (v: number[], h: number): [number, number, number] => [
+      v[0],
+      h,
+      v[1],
+    ];
     b.face(
       [side(a, sill + 0.147), side(c, sill + 0.147), side(c, y), side(a, y)],
       t.insideGlass,
@@ -298,7 +324,14 @@ function westShelter(b: Build) {
   footprint(b, x, bin, 0.258, 0.88);
 }
 
-export function transitFlag(b: Build, x: number, z: number, heading: number, stop: string, route: string[] | string) {
+export function transitFlag(
+  b: Build,
+  x: number,
+  z: number,
+  heading: number,
+  stop: string,
+  route: string[] | string,
+) {
   const y = grade(x, z);
   const at = frame(x, z, heading),
     [u, v] = at(0, 0.197);
@@ -392,7 +425,13 @@ function markers(b: Build) {
   b.walls
     .between(sy - 0.15, sy + 3.401)
     .add(plinth(-0.565), plinth(0.565), 0.121, false);
-  function street(x: number, z: number, a: number, text: string, width: number) {
+  function street(
+    x: number,
+    z: number,
+    a: number,
+    text: string,
+    width: number,
+  ) {
     const y = grade(x, z) + 3.392;
     const at = frame(x, z, a),
       [u, v] = at(width / 2 + 0.115);

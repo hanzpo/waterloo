@@ -103,10 +103,10 @@ earthX.splice(joint, 0, end);
 // Keep the legacy survey knots consistent at both edges. The interior
 // of this strip now follows the curved curb lines and loading aprons.
 for (const row of earthRows) {
-  if (row[0]<driveStart) continue;
-  if(row[0]===61.056) row[joint+1]=-.382;
-  for(let i=earthX.indexOf(driveWest);i<earthX.length;i++)
-    row[i+1]=museumLaneGrade(earthX[i],row[0])!;
+  if (row[0] < driveStart) continue;
+  if (row[0] === 61.056) row[joint + 1] = -0.382;
+  for (let i = earthX.indexOf(driveWest); i < earthX.length; i++)
+    row[i + 1] = museumLaneGrade(earthX[i], row[0])!;
 }
 const west = earthX[0],
   east = earthX.at(-1)!,
@@ -132,7 +132,7 @@ export const scienceRows = [...chemistryRows.slice(0, -1), ...earthRows];
 export function earthGrade(x: number, z: number) {
   if (x < west || x > east || z < north || z > south || (x > seam && z < rim))
     return;
-  if (x>=driveWest) return museumLaneGrade(x,z);
+  if (x >= driveWest) return museumLaneGrade(x, z);
   let i = 0,
     j = 0;
   while (earthX[i + 1] < x) i++;

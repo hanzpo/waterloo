@@ -3,10 +3,22 @@ const cap = 0x454d54;
 const wing = 57.84;
 const high = (u: number) => 14.33 - 0.00734 * (u - 21.7) ** 2;
 const low = (u: number) => 8.63 + 0.408 * u - 0.0069 * u * u;
-const summit = (u: number) => 18.73 - 0.071 * (54 - u) - 0.00555 * (54 - u) ** 2;
+const summit = (u: number) =>
+  18.73 - 0.071 * (54 - u) - 0.00555 * (54 - u) ** 2;
 
-function arch(g: FrontageMesh, l: number, r: number, t: number, b: number, n: number, height: (u: number) => number, left: number | ((u: number) => number), right: number | null) {
-  const lower = (bottom: number | ((u: number) => number), z: number) => (typeof bottom === "function" ? bottom(z) : bottom);
+function arch(
+  g: FrontageMesh,
+  l: number,
+  r: number,
+  t: number,
+  b: number,
+  n: number,
+  height: (u: number) => number,
+  left: number | ((u: number) => number),
+  right: number | null,
+) {
+  const lower = (bottom: number | ((u: number) => number), z: number) =>
+    typeof bottom === "function" ? bottom(z) : bottom;
   const along = Math.ceil((r - l) / 10.2);
   for (let i = 0; i < n; i++) {
     const v = t + ((b - t) * i) / n,
@@ -19,11 +31,23 @@ function arch(g: FrontageMesh, l: number, r: number, t: number, b: number, n: nu
       g.quad([a, v], [a, z], [u, z], [u, v], [y, h], [h, y], "roof");
     }
     if (left != null) {
-      g.wall([l, v], [l, z], [lower(left, v), lower(left, z)], [h - 0.32, y - 0.32], "skin");
+      g.wall(
+        [l, v],
+        [l, z],
+        [lower(left, v), lower(left, z)],
+        [h - 0.32, y - 0.32],
+        "skin",
+      );
       g.wall([l, v], [l, z], [y - 0.32, h - 0.32], [h, y], cap);
     }
     if (right != null) {
-      g.wall([r, z], [r, v], [lower(right, z), lower(right, v)], [y - 0.32, h - 0.32], "skin");
+      g.wall(
+        [r, z],
+        [r, v],
+        [lower(right, z), lower(right, v)],
+        [y - 0.32, h - 0.32],
+        "skin",
+      );
       g.wall([r, z], [r, v], [h - 0.32, y - 0.32], [y, h], cap);
     }
   }

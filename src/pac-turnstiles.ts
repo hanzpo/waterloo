@@ -39,9 +39,21 @@ function etched() {
     g.fillRect(w - 1.6, 0, 1.6, h);
     g.fillRect(0, h - 1.75, w, 1.75);
     g.fillStyle = "rgba(245,246,240,.62)";
-    g.fill(new Path2D("M29 236 Q60 213 41 172 C9 82 134 49 222 109 L203 130 C144 87 50 111 59 167 C64 197 68 218 29 236Z"));
-    g.fill(new Path2D("M70 208 C79 187 47 133 116 120 Q91 137 100 175 Q104 200 70 208Z"));
-    g.fill(new Path2D("M94 214 Q111 196 109 169 C104 140 159 101 194 158 L166 158 L171 165 L195 171 L211 233 Q96 206 122 149 Q116 190 156 205 Q112 202 94 214Z"));
+    g.fill(
+      new Path2D(
+        "M29 236 Q60 213 41 172 C9 82 134 49 222 109 L203 130 C144 87 50 111 59 167 C64 197 68 218 29 236Z",
+      ),
+    );
+    g.fill(
+      new Path2D(
+        "M70 208 C79 187 47 133 116 120 Q91 137 100 175 Q104 200 70 208Z",
+      ),
+    );
+    g.fill(
+      new Path2D(
+        "M94 214 Q111 196 109 169 C104 140 159 101 194 158 L166 158 L171 165 L195 171 L211 233 Q96 206 122 149 Q116 190 156 205 Q112 202 94 214Z",
+      ),
+    );
   });
   return m;
 }
@@ -57,10 +69,10 @@ function hingedGlass(group: Group, count: number) {
   for (let i = 0; i < count; i++) {
     const k = i * 4;
     indices.push(k, k + 1, k + 2, k, k + 2, k + 3);
-    uv.setXY(k, 1 - i % 2, 0);
+    uv.setXY(k, 1 - (i % 2), 0);
     uv.setXY(k + 1, 0.5, 0);
     uv.setXY(k + 2, 0.5, 1);
-    uv.setXY(k + 3, 1 - i % 2, 1);
+    uv.setXY(k + 3, 1 - (i % 2), 1);
   }
   geometry.setAttribute("position", position);
   geometry.setAttribute("normal", normal);
@@ -77,7 +89,8 @@ function hingedGlass(group: Group, count: number) {
     position.setXYZ(k + 1, laneU + du, low, v + dv);
     position.setXYZ(k + 2, laneU + du, high, v + dv);
     position.setXYZ(k + 3, laneU, high, v);
-    for (let j = k; j < k + 4; j++) normal.setXYZ(j, -dv / width, 0, du / width);
+    for (let j = k; j < k + 4; j++)
+      normal.setXYZ(j, -dv / width, 0, du / width);
     position.needsUpdate = normal.needsUpdate = true;
   };
 }
@@ -109,14 +122,42 @@ function insert() {
 
 // Two pivoting panes per lane, with the head and safety stripe bonded to
 // the glass. Reuse the same three draw calls for all of the entrances.
-export interface Gate { turn: number; hold: number; angle: number; hinges: { edge: { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }; v: number; side: number; width: number; index: number }[]; v: number; middle: number; span: number; reader: any }
+export interface Gate {
+  turn: number;
+  hold: number;
+  angle: number;
+  hinges: {
+    edge: {
+      x: number;
+      z: number;
+      dx: number;
+      dz: number;
+      r: number;
+      high: boolean;
+      lowY: number;
+      highY: number;
+    };
+    v: number;
+    side: number;
+    width: number;
+    index: number;
+  }[];
+  v: number;
+  middle: number;
+  span: number;
+  reader: any;
+}
 
 export function turnstiles(b: Build, walls: Walls) {
   const group = new Group();
   group.name = "PAC East · WatCard";
   const count = lanes.length * 2,
     box = new BoxGeometry();
-  const batch = (shape: BoxGeometry | RingGeometry, mat: MeshStandardMaterial | MeshBasicMaterial, n = count) => {
+  const batch = (
+    shape: BoxGeometry | RingGeometry,
+    mat: MeshStandardMaterial | MeshBasicMaterial,
+    n = count,
+  ) => {
     const mesh = new InstancedMesh(shape, mat, n);
     mesh.frustumCulled = false;
     group.add(mesh);
@@ -174,10 +215,27 @@ export function turnstiles(b: Build, walls: Walls) {
       // Set the sloped reader insert just proud of the steel. The two
       // sides face opposite ways along the bank.
       for (const side of [-1, 1]) {
-        const point = (d: number, h: number): [number, number, number] => [u - sign * d, playing + h, v + side * 0.0635];
-        const p = [point(0, 0.894), point(0.261, 0.894), point(0.369, 1.007), point(0, 1.007)];
-        const uv = [[0,0],[0.71,0],[1,1],[0,1]];
-        if (side === sign) { p.reverse(); uv.reverse(); }
+        const point = (d: number, h: number): [number, number, number] => [
+          u - sign * d,
+          playing + h,
+          v + side * 0.0635,
+        ];
+        const p = [
+          point(0, 0.894),
+          point(0.261, 0.894),
+          point(0.369, 1.007),
+          point(0, 1.007),
+        ];
+        const uv = [
+          [0, 0],
+          [0.71, 0],
+          [1, 1],
+          [0, 1],
+        ];
+        if (side === sign) {
+          p.reverse();
+          uv.reverse();
+        }
         b.face(p, sensor, uv);
       }
     }
@@ -195,7 +253,19 @@ export function turnstiles(b: Build, walls: Walls) {
       t.zinc,
     );
     b.box(laneU, playing + 1.023, v, 1.218, 0.021, 0.127, ink);
-    b.box(laneU, playing + 1.034, v, 1.133, 0.008, 0.118, steel, 0, 0, 0, t.zinc);
+    b.box(
+      laneU,
+      playing + 1.034,
+      v,
+      1.133,
+      0.008,
+      0.118,
+      steel,
+      0,
+      0,
+      0,
+      t.zinc,
+    );
     b.box(
       laneU,
       playing + 0.498,

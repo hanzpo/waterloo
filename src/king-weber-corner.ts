@@ -3,7 +3,14 @@ import type { FrontageMesh } from "./king-student-mesh.ts";
 import { lots } from "./king-weber-grade.ts";
 import { apron, pylon, shell, stalls, storefront } from "./king-weber-lots.ts";
 
-function block(main: any, source: any, lot: number[][], height: number, skin: string, tint?: number) {
+function block(
+  main: any,
+  source: any,
+  lot: number[][],
+  height: number,
+  skin: string,
+  tint?: number,
+) {
   const walls = source.slice().reverse();
   shell(main, walls, height, skin, tint);
   main.cap(walls, height);
@@ -24,7 +31,8 @@ export function kingPot(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   const rear = entrance.point(12.04, -0.93);
   main.quad(entrance.point(5.68, -0.93), a, p, rear, 4.19, 5.82, "dark");
   main.quad(b, entrance.point(17.64, -0.93), rear, p, 4.19, 5.82, "dark");
-  const left = entrance.point(5.68, -0.93), right = entrance.point(17.64, -0.93);
+  const left = entrance.point(5.68, -0.93),
+    right = entrance.point(17.64, -0.93);
   main.quad(right, rear, rear, right, 4.03, [4.19, 5.82], "dark");
   main.quad(rear, left, left, rear, 4.03, [5.82, 4.19], "dark");
   entrance.panel(7.21, 11.68, 0.073, 2.83, "potDoor", 0.616);
@@ -45,9 +53,11 @@ export function strip(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   const shops = ["subway", "twice", "urwa", "signature"];
   const start = [0, 6.31, 12.95, 21.24, f.length];
   for (let i = 0; i < 4; i++) {
-    const l = start[i], r = start[i + 1];
+    const l = start[i],
+      r = start[i + 1];
     const name = shops[i];
-    if (name === "twice") f.panel(l + 0.08, r - 0.08, 0.04, 2.76, "pizzaDoor", 0.043);
+    if (name === "twice")
+      f.panel(l + 0.08, r - 0.08, 0.04, 2.76, "pizzaDoor", 0.043);
     else storefront(f, l + 0.13, r - 0.13, 2.76, 3, i === 2 ? 0 : 2);
     f.panel(l + 0.05, r - 0.05, 2.81, 4.09, name, 0.119);
     g.box(r - 0.1, r, 0.06, 4.09, 0.02, 0.097, 0x352e2b);
@@ -73,7 +83,17 @@ export function harvey(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   h.bays(0.3, 11.85, 0.6, 2.65, 2, 1, "harveyWindow", 0.024);
   h.box(0, 11.45, 2.8, 4.81, 0.03, 0.39, "harvey", "dark", true);
   const takeout = main.face(ring[2], ring[1]);
-  takeout.box(-0.41, takeout.length + 0.21, 2.74, 5.04, -0.01, 0.63, "drive", 0xce501e, true);
+  takeout.box(
+    -0.41,
+    takeout.length + 0.21,
+    2.74,
+    5.04,
+    -0.01,
+    0.63,
+    "drive",
+    0xce501e,
+    true,
+  );
   takeout.panel(1.2, takeout.length - 1.6, 1.03, 2.51, "glass", 0.069);
   g.deck(0, g.length, 0, 1.76, apron, "paving");
   h.deck(0.01, h.length, 0, 1.22, apron, "paving");
@@ -101,8 +121,27 @@ export function dollar(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   const f = main.face(ring[1], ring[0]);
   const side = main.face(ring[0], ring[3]);
   for (const line of [f, side]) {
-    line.bays(0, line.length, 0, 4.43, Math.ceil(line.length / 4.1), 1, "brickShop", 0.015);
-    line.box(0.03, line.length - 0.03, 3.39, 4.12, 0.022, 1.12, "cladding", "panels", true);
+    line.bays(
+      0,
+      line.length,
+      0,
+      4.43,
+      Math.ceil(line.length / 4.1),
+      1,
+      "brickShop",
+      0.015,
+    );
+    line.box(
+      0.03,
+      line.length - 0.03,
+      3.39,
+      4.12,
+      0.022,
+      1.12,
+      "cladding",
+      "panels",
+      true,
+    );
     line.deck(0.02, line.length - 0.02, 0, 1.95, apron, "paving");
   }
   storefront(f, 0.47, f.length - 0.54, 3.28, 5, 3, 0.054);
@@ -123,14 +162,27 @@ function island(main: FrontageMesh, detail: FrontageMesh, a: Point, b: Point) {
     f.box(x - 0.41, x + 0.41, 0.17, 2.11, -0.29, 0.29, "fuel", 0x244370, true);
     f.panel(x + 0.41, x - 0.41, 0.197, 2.1, "fuel", -0.302);
     const u = x * 1.58;
-    g.box(u - 0.065, u + 0.065, 0.15, 0.91, -0.073, 0.073, 0xcab356, undefined, true);
+    g.box(
+      u - 0.065,
+      u + 0.065,
+      0.15,
+      0.91,
+      -0.073,
+      0.073,
+      0xcab356,
+      undefined,
+      true,
+    );
   }
   f.stop(-1.74, 1.74, 0, 0.55);
 }
 
 export function station(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   block(main, ring, lots.station, 4.1, "pale");
-  for (const [a, b] of [[ring[0], ring[3]], [ring[2], ring[1]]]) {
+  for (const [a, b] of [
+    [ring[0], ring[3]],
+    [ring[2], ring[1]],
+  ]) {
     const line = main.face(a, b);
     line.panel(0.73, line.length - 0.73, 0.049, 3.03, "wash", 0.026);
     line.panel(1.81, line.length - 1.81, 3.12, 3.94, "esso", 0.034);
@@ -149,8 +201,12 @@ export function station(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   east.panel(0.39, 8.13, 2.14, 3.23, "circle", 0.039);
   east.panel(3.44, 4.75, 0.29, 2.02, "timPost", 0.05);
   f.box(-0.08, 14.48, 4.62, 5.39, -29.6, -8.24, "metal", "cladding", true);
-  const top = [f.point(-0.08, -8.24), f.point(14.48, -8.24),
-    f.point(14.48, -29.6), f.point(-0.08, -29.6)];
+  const top = [
+    f.point(-0.08, -8.24),
+    f.point(14.48, -8.24),
+    f.point(14.48, -29.6),
+    f.point(-0.08, -29.6),
+  ];
   for (let i = 0; i < 4; i++) {
     const line = main.face(top[i], top[(i + 1) % 4]);
     line.panel(0.05, line.length - 0.05, 4.85, 5.34, "metal", 0.018, 0xc41f35);
@@ -158,6 +214,14 @@ export function station(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   for (const x of [3.45, 10.95])
     for (const z of [-13.94, -24.23])
       island(main, detail, f.point(x, z), f.point(x, z - 1));
-  pylon(main, [1914.08, -766.69], [1914.93, -769.36], 1.49, 4.13, "esso", 0xe0d9ca);
+  pylon(
+    main,
+    [1914.08, -766.69],
+    [1914.93, -769.36],
+    1.49,
+    4.13,
+    "esso",
+    0xe0d9ca,
+  );
   stalls(detail, [1905.15, -778.66], [1918.2, -773.64], 5);
 }

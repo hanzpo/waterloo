@@ -1,8 +1,15 @@
-
 import type { Build } from "./build.ts";
 import type { ringPaving } from "./ring-paving.ts";
-import { bataviaGrounds, bataviaTrees, bataviaHedges } from "./columbia-batavia.ts";
-import { crossingGrounds, crossingTrees, crossingHedges } from "./columbia-crossing.ts";
+import {
+  bataviaGrounds,
+  bataviaTrees,
+  bataviaHedges,
+} from "./columbia-batavia.ts";
+import {
+  crossingGrounds,
+  crossingTrees,
+  crossingHedges,
+} from "./columbia-crossing.ts";
 import { albertGrounds, albertTrees, albertHedges } from "./columbia-albert.ts";
 import { hubGrounds, hubTrees, hubHedges } from "./columbia-hub.ts";
 import { homeGrounds, homeTrees, homeHedges } from "./columbia-homes.ts";
@@ -77,7 +84,15 @@ export function columbiaSite([x, z]: number[]) {
   );
 }
 
-function northDrive({ band, slab, curb, line, stripe, white, yellow }: ReturnType<typeof ringPaving>) {
+function northDrive({
+  band,
+  slab,
+  curb,
+  line,
+  stripe,
+  white,
+  yellow,
+}: ReturnType<typeof ringPaving>) {
   // The concrete gutters narrow toward the continuation of Phillip.
   const west = [
     [589.3, -561],
@@ -187,7 +202,13 @@ function northDrive({ band, slab, curb, line, stripe, white, yellow }: ReturnTyp
   );
 }
 
-function garageLot({ line, slab, yellow, white, decal }: ReturnType<typeof ringPaving>) {
+function garageLot({
+  line,
+  slab,
+  yellow,
+  white,
+  decal,
+}: ReturnType<typeof ringPaving>) {
   for (const x of [657.27, 659.95, 662.63, 665.31, 667.99])
     line([x, -435.49], [x, -430.34], 0.085, yellow);
   for (const [x, d] of [

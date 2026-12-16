@@ -6,8 +6,8 @@ import type { World } from "./world.ts";
 import type { actorLibrary } from "./actor-library.ts";
 import { canvas } from "./build.ts";
 import { lockerEnamel } from "./pac-locker-art.ts";
-import {poolDetail} from "./pac-pool.ts";
-import {exerciseKits} from "./fitness-gear.ts";
+import { poolDetail } from "./pac-pool.ts";
+import { exerciseKits } from "./fitness-gear.ts";
 import { Group } from "three";
 import { appearance } from "./appearance.ts";
 import { Player, delta } from "./motion.ts";
@@ -30,9 +30,9 @@ export const pacMillwork = {
     scene.rotation.y = pacFrame.angle;
     scene.traverse((o) => {
       if (o.isMesh) {
-        if(o.material.name==="PAC cubby"){
-          o.material.map=canvas(1024,1024,lockerEnamel);
-          o.material.map.flipY=false;
+        if (o.material.name === "PAC cubby") {
+          o.material.map = canvas(1024, 1024, lockerEnamel);
+          o.material.map.flipY = false;
         }
         o.castShadow = o.material.emissiveIntensity < 1.1;
         o.receiveShadow = true;
@@ -42,7 +42,17 @@ export const pacMillwork = {
   },
 };
 
-function attendant(group: any, cast: ReturnType<typeof actorLibrary>, u: number, v: number, y: number, a: number, look: number, colour: string | undefined, phase: number) {
+function attendant(
+  group: any,
+  cast: ReturnType<typeof actorLibrary>,
+  u: number,
+  v: number,
+  y: number,
+  a: number,
+  look: number,
+  colour: string | undefined,
+  phase: number,
+) {
   const staff = new Player();
   const actor = cast.make(look, false, colour);
   const root = new Group();
@@ -81,21 +91,26 @@ function attendant(group: any, cast: ReturnType<typeof actorLibrary>, u: number,
   };
 }
 
-export function recreation(world: World, loader: GLTFLoader, cast: ReturnType<typeof actorLibrary>, light: (root: any) => void) {
-  for (const item of [pacMillwork, arenaDetail,poolDetail,...exerciseKits])
+export function recreation(
+  world: World,
+  loader: GLTFLoader,
+  cast: ReturnType<typeof actorLibrary>,
+  light: (root: any) => void,
+) {
+  for (const item of [pacMillwork, arenaDetail, poolDetail, ...exerciseKits])
     furnishRoom(world, loader, {
       ...item,
       install(scene: any) {
         const root = item.install(scene);
         // Separate the floors at the solid lobby slab. Lower lockers
         // and the upstairs tills share a download and a light volume.
-        if(item===pacMillwork){
-          const desk=root.getObjectByName("CampusRec")!;
-          const rooms=root.getObjectByName("PACLockers")!;
-          world.details!.push((eye)=>{
-            if(!root.visible)return;
-            desk.visible=eye.y>-.86;
-            rooms.visible=eye.y<.518;
+        if (item === pacMillwork) {
+          const desk = root.getObjectByName("CampusRec")!;
+          const rooms = root.getObjectByName("PACLockers")!;
+          world.details!.push((eye) => {
+            if (!root.visible) return;
+            desk.visible = eye.y > -0.86;
+            rooms.visible = eye.y < 0.518;
           });
         }
         light(root);

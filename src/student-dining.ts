@@ -11,7 +11,15 @@ const side = PI / 2,
   rise = mainLevel - flock;
 const ash = 0x986844;
 const support = 0x2e2829;
-function room(b: Build, l: number, n: number, r: number, s: number, height: number, finish: number) {
+function room(
+  b: Build,
+  l: number,
+  n: number,
+  r: number,
+  s: number,
+  height: number,
+  finish: number,
+) {
   b.box((l + r) / 2, height / 2, (n + s) / 2, r - l, height, s - n, finish);
   b.walls.rect((l + r) / 2, (n + s) / 2, r - l, s - n);
 }
@@ -29,7 +37,15 @@ function passage(b: Build, f: Flight) {
     const h = f.surface(i * d) - flock,
       [x, z] = f.at((i + 0.5) * d, 0);
     b.box(x, h / 2 - 0.012, z, d, h + 0.024, width, fill);
-    b.box(x + d / 2 - 0.034, h + 0.005, z, 0.051, 0.012, width - 0.012, 0xd7d2bc);
+    b.box(
+      x + d / 2 - 0.034,
+      h + 0.005,
+      z,
+      0.051,
+      0.012,
+      width - 0.012,
+      0xd7d2bc,
+    );
   }
   const top = 3.982;
   b.box(
@@ -56,7 +72,11 @@ function passage(b: Build, f: Flight) {
   spot(b, start - 0.354, 3.993, v);
   for (const s of [-1, 1]) {
     const z = v + s * width * 0.5;
-    const at = (h: number): [number, number, number] => [start + 0.165, h, z - 0.108 * s];
+    const at = (h: number): [number, number, number] => [
+      start + 0.165,
+      h,
+      z - 0.108 * s,
+    ];
     const a = [start + 0.031, z],
       c = [start + run + 0.31, z];
     b.wall(s < 0 ? a : c, s < 0 ? c : a, 0, 4.49, brick);
@@ -155,7 +175,15 @@ function passage(b: Build, f: Flight) {
 // A stool needs open space below the seat, including between the rungs.
 function highSeat(b: Build, x: number, z: number, a: number) {
   const { point } = axes(x, z, a);
-  const slat = (u: number, y: number, v: number, w: number, h: number, d: number, c: number) => {
+  const slat = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+  ) => {
     const [X, Z] = point(u, v);
     b.box(X, y, Z, w, h, d, c, a);
   };

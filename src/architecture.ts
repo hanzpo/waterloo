@@ -66,11 +66,7 @@ import { northShops } from "./north-shops.ts";
 import { rowOutline } from "./plaza-floor.ts";
 import { woodbridgeHall } from "./woodbridge.ts";
 import { workshops } from "./workshops.ts";
-import {
-  eastGrade,
-  shopDatum,
-  engineeringDatum,
-} from "./east-grade.ts";
+import { eastGrade, shopDatum, engineeringDatum } from "./east-grade.ts";
 import { perimeter as studentPerimeter } from "./student-floor.ts";
 import { chemistry } from "./chemistry.ts";
 import { scienceCourt } from "./earth.ts";
@@ -95,7 +91,15 @@ const steel = 0x41494c,
   white = 0xd5d4ca,
   cream = 0xb8b1a1;
 const glass = ["E5", "PSE", "STC", "SLC", "EIT", "AHS"];
-function pane(b: Build, a: number[], c: number[], base: number, h: number, num: number, code: string) {
+function pane(
+  b: Build,
+  a: number[],
+  c: number[],
+  base: number,
+  h: number,
+  num: number,
+  code: string,
+) {
   const [x, z] = a,
     [u, v] = c,
     w = Math.hypot(x - u, z - v);
@@ -119,7 +123,14 @@ function pane(b: Build, a: number[], c: number[], base: number, h: number, num: 
   for (let i = 0; i <= num; i++)
     b.line(a, c, base + (h * i) / num, 0.24, 0.23, steel);
 }
-function shell(b: Build, p: number[][], levels: number, code: string, material: string, base = 0) {
+function shell(
+  b: Build,
+  p: number[][],
+  levels: number,
+  code: string,
+  material: string,
+  base = 0,
+) {
   const h = levels * 3.85,
     full = glass.includes(code),
     isBrick =
@@ -236,7 +247,8 @@ export function architecture(b: Build, data: Campus) {
       icefield(b);
       continue;
     }
-    if (name === "Feridun Hamdullahpur Field House" || p[0][0] === -230.36) continue;
+    if (name === "Feridun Hamdullahpur Field House" || p[0][0] === -230.36)
+      continue;
     if (code === "UTD" || name?.startsWith("United College")) continue;
     if (name === "Brubacher House") {
       brhWalls(b.walls);
@@ -250,9 +262,16 @@ export function architecture(b: Build, data: Campus) {
     if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;
     if (columbiaSite(p[0])) continue;
     if (!code && lesterSite(p)) continue;
-    if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;
-    if (!code && p[0][0] >= 630 && p[0][0] <= 728 &&
-        p[0][1] >= 97.5 && p[0][1] <= 156) continue;
+    if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p))
+      continue;
+    if (
+      !code &&
+      p[0][0] >= 630 &&
+      p[0][0] <= 728 &&
+      p[0][1] >= 97.5 &&
+      p[0][1] <= 156
+    )
+      continue;
     if (name === "Elora House" || residenceSite(name, p)) continue;
     if (name === "Claudette Millar Hall") continue;
     if (name === "Eby Hall" || name === "UW Place Grand Commons") continue;

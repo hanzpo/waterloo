@@ -1,7 +1,15 @@
 import type { Walls } from "./motion.ts";
 import { outlets } from "./directory.ts";
 import { floorWalls } from "./plan.ts";
-import { bridgeport, centre, pads, cartReturns, lotLights, plazaSign, nursery } from "./bridgeport-lot.ts";
+import {
+  bridgeport,
+  centre,
+  pads,
+  cartReturns,
+  lotLights,
+  plazaSign,
+  nursery,
+} from "./bridgeport-lot.ts";
 import { marketFloor, marketFurniture, markets } from "./bridgeport-floor.ts";
 
 export function bridgeportPlaza(walls: Walls, actions: any) {
@@ -25,11 +33,15 @@ export function bridgeportPlaza(walls: Walls, actions: any) {
   for (const side of [-1, 1]) {
     const u = 59 + side * 9.215;
     rect(u, 1.34, 3.3, 4.14);
-    for (const n of [0.255, -0.345]) rect(u + side * n, 3.707, 0.16, 0.16, false);
+    for (const n of [0.255, -0.345])
+      rect(u + side * n, 3.707, 0.16, 0.16, false);
     const front = markets[1].frame.point;
     add(front(7.06 * side, 0.55), front(12.71 * side, 0.55), 0.36, true);
   }
-  for (const [u, width] of [[1.2, 47.12], [69.68, 25.68]]) {
+  for (const [u, width] of [
+    [1.2, 47.12],
+    [69.68, 25.68],
+  ]) {
     const count = Math.ceil(width / 6.12);
     for (let i = 0; i < count; i++)
       rect(u + 0.495 + (i * (width - 0.79)) / count, 1.503, 0.49, 0.52);
@@ -41,18 +53,45 @@ export function bridgeportPlaza(walls: Walls, actions: any) {
       const end = plan[side === 1 ? 1 : 0];
       const jamb = (door.width / 2) * side;
       add(end, frame.point(jamb, -0.06), 0.045, true);
-      add(frame.point(2.95 * side, -door.vestibule), frame.point(jamb, -door.vestibule), 0.046, true);
-      add(frame.point(2.95 * side, -0.06), frame.point(2.95 * side, -door.vestibule), 0.036, true);
+      add(
+        frame.point(2.95 * side, -door.vestibule),
+        frame.point(jamb, -door.vestibule),
+        0.046,
+        true,
+      );
+      add(
+        frame.point(2.95 * side, -0.06),
+        frame.point(2.95 * side, -door.vestibule),
+        0.036,
+        true,
+      );
     }
   }
-  marketFurniture((building: string, kind: string, i: number, u: number, v: number, w: number, d: number) => {
-    under(7.29).rect(u, v, w, d, kind === "aisle");
-    if (kind !== "register") return;
-    const [x, z] = bridgeport.point(u + w / 2, v + 0.57);
-    const store = outlets[building as keyof typeof outlets][0];
-    actions.push({
-      building, store, name: "Shop at " + store.name, x, z, y: marketFloor,
-      face: bridgeport.angle + Math.PI / 2, reach: 1.84, shop: true,
-    });
-  });
+  marketFurniture(
+    (
+      building: string,
+      kind: string,
+      i: number,
+      u: number,
+      v: number,
+      w: number,
+      d: number,
+    ) => {
+      under(7.29).rect(u, v, w, d, kind === "aisle");
+      if (kind !== "register") return;
+      const [x, z] = bridgeport.point(u + w / 2, v + 0.57);
+      const store = outlets[building as keyof typeof outlets][0];
+      actions.push({
+        building,
+        store,
+        name: "Shop at " + store.name,
+        x,
+        z,
+        y: marketFloor,
+        face: bridgeport.angle + Math.PI / 2,
+        reach: 1.84,
+        shop: true,
+      });
+    },
+  );
 }

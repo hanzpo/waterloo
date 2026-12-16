@@ -1,8 +1,15 @@
 import { axes, onPlan } from "./plan.ts";
-import { bridge, gallery, hall, northWalk, quadWalk } from "./laurier-dining-walls.ts";
+import {
+  bridge,
+  gallery,
+  hall,
+  northWalk,
+  quadWalk,
+} from "./laurier-dining-walls.ts";
 
 export const dining = axes(1266, 228, 0);
-const main = 0.154, upper = 4.162;
+const main = 0.154,
+  upper = 4.162;
 export const diningDoors = [
   dining.door("WDH", 0.076, 17.116, 0, 2.304, main),
   dining.door("WDH", 11.428, -22.401, Math.PI, 2.316, main),
@@ -18,8 +25,9 @@ function site(x: number, z: number) {
 
 function stairs(u: number, v: number) {
   if (u < -18.126 || u > -15.649 || v < 2.21 || v > 10.464) return;
-  const step = Math.min(12, Math.floor((v - 2.21) / 0.293) + 1)
-    + Math.max(0, Math.min(12, Math.floor((v - 6.948) / 0.293) + 1));
+  const step =
+    Math.min(12, Math.floor((v - 2.21) / 0.293) + 1) +
+    Math.max(0, Math.min(12, Math.floor((v - 6.948) / 0.293) + 1));
   return main + step * 0.167;
 }
 
@@ -51,7 +59,9 @@ export function diningName(x: number, z: number, height = 0) {
   if (!onPlan(u, v, hall)) return "";
   if (stairs(u, v) !== undefined) return "Dining Hall · Solarium stairs";
   if (height > 2.158)
-    return u >= 4.076 && v < -1.414 ? "Senate and Board Chamber" : "Dining Hall · Gallery";
+    return u >= 4.076 && v < -1.414
+      ? "Senate and Board Chamber"
+      : "Dining Hall · Gallery";
   if (u >= 2.431 && v > 9.842) return "Dining Hall · Flags";
   return "Dining Hall · Fresh Food Company";
 }

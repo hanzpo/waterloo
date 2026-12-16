@@ -2,7 +2,11 @@ import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import type { Point } from "./types.ts";
 // Aerial measurements follow the long parking face. Keep each grove
 // within the ordinary city-tile tree budget, including on phones.
-export function factoryTrees(spots: number[][], limit: number, at: (u: number, v: number) => Point) {
+export function factoryTrees(
+  spots: number[][],
+  limit: number,
+  at: (u: number, v: number) => Point,
+) {
   for (const [u, v, size] of [
     [158.4, 126.1, 0.58],
     [12.91, -14.96, 0.62],
@@ -19,15 +23,32 @@ export function factoryTrees(spots: number[][], limit: number, at: (u: number, v
   ]) {
     if (spots.length >= limit) return;
     const [x, z] = at(u, v);
-    if (!spots.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 16)) spots.push([x, z, size]);
+    if (!spots.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 16))
+      spots.push([x, z, size]);
   }
 }
 
-export interface Options { mesh: FrontageMesh; face: (a: number[], b: number[]) => Frontage; floor: (ring: any, y: any, skin: any, tint?: any) => void; at: (u: number, v: number) => Point; stop: (a: any, b: any, height?: number, r?: number) => void }
+export interface Options {
+  mesh: FrontageMesh;
+  face: (a: number[], b: number[]) => Frontage;
+  floor: (ring: any, y: any, skin: any, tint?: any) => void;
+  at: (u: number, v: number) => Point;
+  stop: (a: any, b: any, height?: number, r?: number) => void;
+}
 
-export function factoryGrounds({ mesh, face, floor, at, stop }: Options, cut: FrontageMesh) {
+export function factoryGrounds(
+  { mesh, face, floor, at, stop }: Options,
+  cut: FrontageMesh,
+) {
   const line = (u: number, v: number) => face([u, v], [u + 1, v]);
-  function post(x: number, z: number, base: number, h: number, r: number, c: number) {
+  function post(
+    x: number,
+    z: number,
+    base: number,
+    h: number,
+    r: number,
+    c: number,
+  ) {
     line(x, z).box(-r, r, base, base + h, -r, r, c, c, true);
   }
   function ring(x: number, z: number, r: number, n = 10) {
@@ -36,33 +57,77 @@ export function factoryGrounds({ mesh, face, floor, at, stop }: Options, cut: Fr
       z - r * Math.sin((2 * Math.PI * i) / n),
     ]);
   }
-  function round(x: number, z: number, y: number, b: number, h: number, t: number, c: number, n = 10) {
+  function round(
+    x: number,
+    z: number,
+    y: number,
+    b: number,
+    h: number,
+    t: number,
+    c: number,
+    n = 10,
+  ) {
     const lower = ring(x, z, b, n),
       upper = ring(x, z, t, n);
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
-      mesh.quad(at(...(lower[i] as [number, number])), at(...(lower[j] as [number, number])), at(...(upper[j] as [number, number])), at(...(upper[i] as [number, number])), y, y + h, c);
+      mesh.quad(
+        at(...(lower[i] as [number, number])),
+        at(...(lower[j] as [number, number])),
+        at(...(upper[j] as [number, number])),
+        at(...(upper[i] as [number, number])),
+        y,
+        y + h,
+        c,
+      );
     }
     floor(upper, y + h, c);
     if (y > 0.1)
       for (let i = 0; i < n; i += 2) {
-        mesh.quad(at(x, z), at(...(lower[(i + 2) % n] as [number, number])), at(...(lower[i + 1] as [number, number])), at(...(lower[i] as [number, number])), y, y, c);
+        mesh.quad(
+          at(x, z),
+          at(...(lower[(i + 2) % n] as [number, number])),
+          at(...(lower[i + 1] as [number, number])),
+          at(...(lower[i] as [number, number])),
+          y,
+          y,
+          c,
+        );
       }
   }
-  function tuft(x: number, z: number, w: number, h: number, name = "sedge", y = 0.048, i = 0) {
+  function tuft(
+    x: number,
+    z: number,
+    w: number,
+    h: number,
+    name = "sedge",
+    y = 0.048,
+    i = 0,
+  ) {
     for (const a of [i, i + 1.552]) {
       const dx = 0.5 * w * Math.cos(a),
         dz = 0.5 * w * Math.sin(a);
       cut.wall(at(x - dx, z - dz), at(x + dx, z + dz), y, y + h, name);
     }
   }
-  function patch(outline: number[][], rows: [number[], number[], number, number?][]) {
+  function patch(
+    outline: number[][],
+    rows: [number[], number[], number, number?][],
+  ) {
     floor(outline, 0.052, "soil");
     for (const [a, b, n, width = 1.14] of rows) {
       for (let i = 0; i < n; i++) {
         const x = a[0] + ((b[0] - a[0]) * i) / (n - 1);
         const z = a[1] + ((b[1] - a[1]) * i) / (n - 1);
-        tuft(x, z, width, 0.55 + (i % 4) * 0.091, i % 3 ? "sedge" : "green", 0.05, i * 0.29);
+        tuft(
+          x,
+          z,
+          width,
+          0.55 + (i % 4) * 0.091,
+          i % 3 ? "sedge" : "green",
+          0.05,
+          i * 0.29,
+        );
       }
     }
   }
@@ -73,7 +138,17 @@ export function factoryGrounds({ mesh, face, floor, at, stop }: Options, cut: Fr
   }
   function seat(a: number[], b: number[]) {
     const f = face(a, b);
-    f.box(0.094, f.length - 0.094, 0.024, 0.351, -0.23, 0.23, 0x949b9a, 0x9b9c99, true);
+    f.box(
+      0.094,
+      f.length - 0.094,
+      0.024,
+      0.351,
+      -0.23,
+      0.23,
+      0x949b9a,
+      0x9b9c99,
+      true,
+    );
     f.box(0, f.length, 0.344, 0.49, -0.281, 0.281, "cement", 0xc3c9c8, true);
     stop(a, b, 0.49, 0.246);
   }
@@ -316,12 +391,32 @@ export function factoryGrounds({ mesh, face, floor, at, stop }: Options, cut: Fr
     round(u, v, 0.73, 0.701, 0.06, 0.685, 0xd2d4d0);
     for (const sign of [-1, 1]) {
       const x = u + sign * 0.82;
-      line(x, v).box(-0.21, 0.21, 0.43, 0.486, -0.224, 0.224, 0xafb3ac, 0xb9bcb7, true);
+      line(x, v).box(
+        -0.21,
+        0.21,
+        0.43,
+        0.486,
+        -0.224,
+        0.224,
+        0xafb3ac,
+        0xb9bcb7,
+        true,
+      );
       post(x, v, 0.034, 0.412, 0.048, 0xb6bdbc);
       post(x + sign * 0.19, v, 0.455, 0.433, 0.039, 0xadaca8);
     }
     post(u - 0.67, v + 0.55, 0.031, 2.01, 0.043, 0x37434b);
-    line(u, v + 0.55).box(-0.66, 0.26, 1.93, 2.01, -0.045, 0.045, 0x444749, 0x444749, true);
+    line(u, v + 0.55).box(
+      -0.66,
+      0.26,
+      1.93,
+      2.01,
+      -0.045,
+      0.045,
+      0x444749,
+      0x444749,
+      true,
+    );
     round(u + 0.22, v + 0.55, 1.99, 1.46, 0.436, 0.155, 0xe3c553, 8);
     stop([u - 0.85, v], [u + 0.85, v], 0.84, 0.434);
   }

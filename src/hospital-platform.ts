@@ -44,7 +44,10 @@ export const hospital: Hospital = {
   width: 2 * edge,
   offset: 3.75,
   deck,
-  point: (s: number, r = 0): [number, number] => [x + s * dx + r * dz, z + s * dz - r * dx],
+  point: (s: number, r = 0): [number, number] => [
+    x + s * dx + r * dz,
+    z + s * dz - r * dx,
+  ],
   location: (u: number, v: number): [number, number] => [
     (u - x) * dx + (v - z) * dz,
     (u - x) * dz - (v - z) * dx,
@@ -86,6 +89,8 @@ export function hospitalHeight(u: number, v: number) {
     const [a, l] = nose[i - 1],
       [b, h] = nose[i];
     if (s <= b + eps)
-      return Math.abs(r) <= l + ((h - l) * (s - a)) / (b - a) + eps ? 0.16 : slab;
+      return Math.abs(r) <= l + ((h - l) * (s - a)) / (b - a) + eps
+        ? 0.16
+        : slab;
   }
 }

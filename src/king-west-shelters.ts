@@ -22,20 +22,66 @@ const images = {
 };
 let metal: MeshStandardMaterial, glass: MeshStandardMaterial;
 
-function furniture(f: Frontage, box: (l: number, r: number, y: number, h: number, b: number, a: number, skin: string, trim?: string) => void, { bench, bin }: { bench: any; bin: any }) {
+function furniture(
+  f: Frontage,
+  box: (
+    l: number,
+    r: number,
+    y: number,
+    h: number,
+    b: number,
+    a: number,
+    skin: string,
+    trim?: string,
+  ) => void,
+  { bench, bin }: { bench: any; bin: any },
+) {
   if (bin) {
     const [x, d] = bin;
-    box(x - 0.225, x + 0.225, pavement - 0.006, 0.142, d - 0.225, d + 0.225, "dark");
-    box(x - 0.274, x + 0.274, 0.138, 1.053, d - 0.258, d + 0.258, "bin", "ribs");
+    box(
+      x - 0.225,
+      x + 0.225,
+      pavement - 0.006,
+      0.142,
+      d - 0.225,
+      d + 0.225,
+      "dark",
+    );
+    box(
+      x - 0.274,
+      x + 0.274,
+      0.138,
+      1.053,
+      d - 0.258,
+      d + 0.258,
+      "bin",
+      "ribs",
+    );
     box(x - 0.285, x + 0.285, 1.046, 1.092, d - 0.269, d + 0.269, "steel");
     f.stop(x, x, d, 0.305, -0.04, 1.1);
   }
   if (!bench) return;
   const [u, v] = bench;
-  box(u - 0.912, u + 0.912, seatHeight - 0.065, seatHeight, v - 0.227, v + 0.227, "slats");
+  box(
+    u - 0.912,
+    u + 0.912,
+    seatHeight - 0.065,
+    seatHeight,
+    v - 0.227,
+    v + 0.227,
+    "slats",
+  );
   box(u - 0.903, u + 0.903, 0.546, 0.864, v - 0.266, v - 0.216, "slats");
   for (const a of [u - 0.774, u + 0.774]) {
-    box(a - 0.045, a + 0.045, pavement - 0.005, seatHeight - 0.058, v - 0.16, v + 0.161, "dark");
+    box(
+      a - 0.045,
+      a + 0.045,
+      pavement - 0.005,
+      seatHeight - 0.058,
+      v - 0.16,
+      v + 0.161,
+      "dark",
+    );
     box(a - 0.026, a + 0.026, 0.407, 0.802, v - 0.251, v - 0.206, "steel");
     box(a - 0.031, a + 0.031, 0.671, 0.708, v - 0.218, v + 0.208, "alu");
     box(a - 0.024, a + 0.024, 0.47, 0.683, v + 0.102, v + 0.145, "steel");
@@ -43,7 +89,25 @@ function furniture(f: Frontage, box: (l: number, r: number, y: number, h: number
   f.stop(u - 0.704, u + 0.704, v, 0.229, -0.035, 0.866);
 }
 
-function canopy(mesh: FrontageMesh, panes: FrontageMesh, f: Frontage, box: (l: number, r: number, y: number, h: number, b: number, a: number, skin: string, trim?: string) => void, stop: any, bottom: number, post: number, front: number) {
+function canopy(
+  mesh: FrontageMesh,
+  panes: FrontageMesh,
+  f: Frontage,
+  box: (
+    l: number,
+    r: number,
+    y: number,
+    h: number,
+    b: number,
+    a: number,
+    skin: string,
+    trim?: string,
+  ) => void,
+  stop: any,
+  bottom: number,
+  post: number,
+  front: number,
+) {
   const { point, width, depth, rise, bays } = stop;
   const edge = width / 2,
     lip = depth / 2;
@@ -57,11 +121,27 @@ function canopy(mesh: FrontageMesh, panes: FrontageMesh, f: Frontage, box: (l: n
       const d = sign * (lip - 0.041);
       box(-edge, edge, bottom, cap, d - 0.041, d + 0.041, "steel", band);
       const u = sign * (edge - 0.052);
-      box(u - 0.048, u + 0.048, bottom + 0.016, cap - 0.008, -lip + 0.075, lip - 0.075, band);
+      box(
+        u - 0.048,
+        u + 0.048,
+        bottom + 0.016,
+        cap - 0.008,
+        -lip + 0.075,
+        lip - 0.075,
+        band,
+      );
     }
     for (let i = 0; i <= bays; i++) {
       const s = post * ((2 * i) / bays - 1);
-      box(s - 0.03, s + 0.03, bottom + 0.023, cap - 0.021, -lip + 0.063, lip - 0.063, band);
+      box(
+        s - 0.03,
+        s + 0.03,
+        bottom + 0.023,
+        cap - 0.021,
+        -lip + 0.063,
+        lip - 0.063,
+        band,
+      );
       if (i)
         panes.quad(
           point(s - (2 * post) / bays, -lip + 0.037),
@@ -76,7 +156,8 @@ function canopy(mesh: FrontageMesh, panes: FrontageMesh, f: Frontage, box: (l: n
   } else {
     box(-edge, edge, bottom, cap, -lip, lip, band);
     const n = barrel ? 8 : rise > 0.15 ? 6 : 4;
-    const curve = (t: number) => cap + 0.012 + (rise - 0.012) * Math.sin((Math.PI * t) / n);
+    const curve = (t: number) =>
+      cap + 0.012 + (rise - 0.012) * Math.sin((Math.PI * t) / n);
     for (let j = 0; j < n; j++) {
       const a = -lip + (j * depth) / n,
         b = -lip + ((j + 1) * depth) / n;
@@ -86,7 +167,16 @@ function canopy(mesh: FrontageMesh, panes: FrontageMesh, f: Frontage, box: (l: n
         r = point(edge, a),
         p = point(edge, b),
         q = point(-edge, b);
-      mesh.quad(l, q, p, r, [y, h], [h, y], "arch", barrel ? 0xffffff : rise < 0.15 ? 0x778590 : 0xbec5c8);
+      mesh.quad(
+        l,
+        q,
+        p,
+        r,
+        [y, h],
+        [h, y],
+        "arch",
+        barrel ? 0xffffff : rise < 0.15 ? 0x778590 : 0xbec5c8,
+      );
       mesh.wall(l, q, cap, [h, y], band);
       mesh.wall(p, r, cap, [y, h], band);
     }
@@ -112,7 +202,16 @@ function canopy(mesh: FrontageMesh, panes: FrontageMesh, f: Frontage, box: (l: n
 function shelter(mesh: FrontageMesh, panes: FrontageMesh, stop: any) {
   const { point, width, depth, height, rise, bays } = stop;
   const f = mesh.face(point(0, 0), point(1, 0));
-  const box = (l: number, r: number, y: number, h: number, b: number, a: number, skin: string, trim = skin) => f.box(l, r, y, h, b, a, skin, trim, true);
+  const box = (
+    l: number,
+    r: number,
+    y: number,
+    h: number,
+    b: number,
+    a: number,
+    skin: string,
+    trim = skin,
+  ) => f.box(l, r, y, h, b, a, skin, trim, true);
   const post = width / 2 - 0.153,
     front = depth / 2 - 0.186;
   const beam = pavement + height - rise - 0.127;
@@ -120,32 +219,83 @@ function shelter(mesh: FrontageMesh, panes: FrontageMesh, stop: any) {
   for (let i = 0; i <= bays; i++) {
     const x = post * ((2 * i) / bays - 1);
     const half = i === 0 || i === bays ? 0.039 : 0.026;
-    box(x - half, x + half, pavement - 0.006, beam + 0.034, -front - half, -front + half, silver);
-    if (i) panes.wall(point(x - (2 * post) / bays, -front), point(x, -front), 0.21, beam + 0.008, "pane");
+    box(
+      x - half,
+      x + half,
+      pavement - 0.006,
+      beam + 0.034,
+      -front - half,
+      -front + half,
+      silver,
+    );
+    if (i)
+      panes.wall(
+        point(x - (2 * post) / bays, -front),
+        point(x, -front),
+        0.21,
+        beam + 0.008,
+        "pane",
+      );
   }
   for (const y of [0.183, 1.045])
-    box(-post + 0.024, post - 0.024, y, y + 0.047, -front - 0.021, -front + 0.021, "steel", silver);
+    box(
+      -post + 0.024,
+      post - 0.024,
+      y,
+      y + 0.047,
+      -front - 0.021,
+      -front + 0.021,
+      "steel",
+      silver,
+    );
   f.stop(-post, post, -front, 0.046, -0.05, beam);
   for (const x of [-post, post]) {
-    box(x - 0.041, x + 0.041, pavement - 0.004, beam + 0.031, front - 0.041, front + 0.041, silver);
+    box(
+      x - 0.041,
+      x + 0.041,
+      pavement - 0.004,
+      beam + 0.031,
+      front - 0.041,
+      front + 0.041,
+      silver,
+    );
     const a = point(x, -front),
       b = point(x, front);
     panes.wall(a, b, 0.21, beam + 0.008, "pane");
     mesh.collision(a, b, 0.049, -0.05, beam);
     for (const y of [0.181, 1.042])
-      box(x - 0.024, x + 0.024, y, y + 0.047, -front + 0.027, front - 0.027, "steel", silver);
+      box(
+        x - 0.024,
+        x + 0.024,
+        y,
+        y + 0.047,
+        -front + 0.027,
+        front - 0.027,
+        "steel",
+        silver,
+      );
   }
   canopy(mesh, panes, f, box, stop, beam, post, front);
   furniture(f, box, stop);
 }
 
-export function kingWestShelters(key: string, group: Group, edges: Edge[], details: Detail[]) {
+export function kingWestShelters(
+  key: string,
+  group: Group,
+  edges: Edge[],
+  details: Detail[],
+) {
   const stops = kingWestStops[key];
   if (!stops) return;
   if (!metal) {
     const map = texture("art/Frederick");
     map.flipY = false;
-    metal = new MeshStandardMaterial({ map, roughness: 0.56, metalness: 0.22, vertexColors: true });
+    metal = new MeshStandardMaterial({
+      map,
+      roughness: 0.56,
+      metalness: 0.22,
+      vertexColors: true,
+    });
     glass = new MeshStandardMaterial({
       map,
       roughness: 0.23,

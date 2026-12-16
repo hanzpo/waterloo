@@ -10,7 +10,8 @@ const concrete = 0x999487,
   galvanized = 0x858c8b;
 export function trailEntrance(b: Build, data: Campus) {
   const { toe, crest, low, high, north, south, treads } = ringSteps;
-  const add = (p: number[][], m: MeshStandardMaterial, h = 0.034) => drape(b, p, h, m);
+  const add = (p: number[][], m: MeshStandardMaterial, h = 0.034) =>
+    drape(b, p, h, m);
   const { white, yellow, line } = ringRoad(b);
   const bars = (a: number[], c: number[], width: number[], n: number) => {
     line(
@@ -19,7 +20,10 @@ export function trailEntrance(b: Build, data: Campus) {
       0.12,
     );
     line(a, c, 0.115);
-    const lerp = (u: number): [number, number] => [a[0] + u * (c[0] - a[0]), a[1] + u * (c[1] - a[1])];
+    const lerp = (u: number): [number, number] => [
+      a[0] + u * (c[0] - a[0]),
+      a[1] + u * (c[1] - a[1]),
+    ];
     for (let j = 0; j < n; j++) {
       const p = lerp((j + 0.5) / n);
       line(p, [p[0] + width[0], p[1] + width[1]], 0.512, white, 0.033);
@@ -111,7 +115,8 @@ export function trailEntrance(b: Build, data: Campus) {
   }
   const ride = (x: number) =>
     low + (high - low) * Math.max(0, Math.min(1, (x - toe) / (crest - toe)));
-  const wall = (a: number[], c: number[], k: number) => b.walls.between(0.04, 3).add(a, c, k, false);
+  const wall = (a: number[], c: number[], k: number) =>
+    b.walls.between(0.04, 3).add(a, c, k, false);
   // Bent tubular rails return horizontally at both landings.
   for (const z of [-32.699, -30.524, -28.349]) {
     const a = [toe - 0.461, low + 0.979, z],
@@ -132,7 +137,14 @@ export function trailEntrance(b: Build, data: Campus) {
     wall([a[0], z], [c[0], z], 0.031);
   }
   // Ribbed retaining cheeks and low enclosure for the planting strip.
-  function parapet(z: number, a: number, c: number, start: number, end: number, w: number) {
+  function parapet(
+    z: number,
+    a: number,
+    c: number,
+    start: number,
+    end: number,
+    w: number,
+  ) {
     const bottom = 0.29;
     const p = [
       [a, bottom, z],
@@ -149,7 +161,15 @@ export function trailEntrance(b: Build, data: Campus) {
         sign === 1 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2],
       );
     }
-    b.box(a, (bottom + start) / 2, z, 0.033, start - bottom, w + 0.018, concrete);
+    b.box(
+      a,
+      (bottom + start) / 2,
+      z,
+      0.033,
+      start - bottom,
+      w + 0.018,
+      concrete,
+    );
     b.box(c, (bottom + end) / 2, z, 0.033, end - bottom, w + 0.018, concrete);
     b.box(
       (a + c) / 2,
@@ -250,14 +270,57 @@ export function trailEntrance(b: Build, data: Campus) {
 // platform and the gap between the seat and the kerb open.
 function trailFurniture(b: Build) {
   const frame = 0x96a6a0;
-  function fixture(x: number, z: number, a: number): [(u: number, y: number, v?: number, w?: number, t?: number, d?: number, m?: number, material?: MeshStandardMaterial, tilt?: number) => void, (u: number, v: number, m?: number, n?: number, r?: number) => { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }, (u: number, v: number) => [number, number]] {
+  function fixture(
+    x: number,
+    z: number,
+    a: number,
+  ): [
+    (
+      u: number,
+      y: number,
+      v?: number,
+      w?: number,
+      t?: number,
+      d?: number,
+      m?: number,
+      material?: MeshStandardMaterial,
+      tilt?: number,
+    ) => void,
+    (
+      u: number,
+      v: number,
+      m?: number,
+      n?: number,
+      r?: number,
+    ) => {
+      x: number;
+      z: number;
+      dx: number;
+      dz: number;
+      r: number;
+      high: boolean;
+      lowY: number;
+      highY: number;
+    },
+    (u: number, v: number) => [number, number],
+  ] {
     const c = Math.cos(a),
       s = Math.sin(a),
       h = grade(x, z);
     function p(u: number, v: number): [number, number] {
       return [x + u * c + v * s, z - u * s + v * c];
     }
-    function box(u: number, y: number, v?: number, w?: number, t?: number, d?: number, m?: number, material?: MeshStandardMaterial, tilt = 0) {
+    function box(
+      u: number,
+      y: number,
+      v?: number,
+      w?: number,
+      t?: number,
+      d?: number,
+      m?: number,
+      material?: MeshStandardMaterial,
+      tilt = 0,
+    ) {
       const [X, Z] = p(u, v!);
       b.box(X, y + h, Z, w!, t!, d!, m, a, 0, tilt, material);
     }
@@ -268,8 +331,14 @@ function trailFurniture(b: Build) {
   const [shelter, block, p] = fixture(283.48, -63.523, 0.293);
   const clear = t.atrium.clone();
   clear.opacity = 0.148;
-  const glass = (u: number, y: number, v: number, w: number, h: number, d: number) =>
-    shelter(u, y, v, w, h, d, 0xb5e8d1, clear);
+  const glass = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+  ) => shelter(u, y, v, w, h, d, 0xb5e8d1, clear);
   shelter(0.187, 0.012, 0, 2.543, 0.178, 6.879, 0xb7b6aa);
   for (const v of [-3.246, 0, 3.246]) {
     shelter(-0.882, 1.251, v, 0.084, 2.429, 0.091, frame);

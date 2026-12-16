@@ -1,9 +1,14 @@
 import { axes } from "./plan.ts";
 
 export const wll = axes(1109, 322, 0);
-const lobby = 1.6, study = 5.67, garden = -1.534;
-const bridgeN = -8.196, bridgeS = -0.424;
-const inner = 20.45, divider = 22.438, outer = 24.48;
+const lobby = 1.6,
+  study = 5.67,
+  garden = -1.534;
+const bridgeN = -8.196,
+  bridgeS = -0.424;
+const inner = 20.45,
+  divider = 22.438,
+  outer = 24.48;
 
 export const wllDoors = [14.704, 10.641].flatMap((u) =>
   [-5.985, -2.581].map((v) => ({
@@ -13,7 +18,10 @@ export const wllDoors = [14.704, 10.641].flatMap((u) =>
 );
 
 export const wllGardenCut = [
-  [15.055, -26.92], [15.055, 20.585], [inner, 20.585], [inner, -26.92],
+  [15.055, -26.92],
+  [15.055, 20.585],
+  [inner, 20.585],
+  [inner, -26.92],
 ].map(([u, v]) => wll.point(u, v));
 
 function site(x: number, z: number) {
@@ -50,8 +58,7 @@ export function wllLevel(x: number, z: number, height = 0) {
     return lobby;
   if (u < inner && v >= -26.92 && v < 20.585)
     return garden + Math.max(0, (-16.58 - v) / 10.34) * (0.04 - garden);
-  if (u >= inner && u <= outer && v >= bridgeN && v < 17.58)
-    return ramp(u, v);
+  if (u >= inner && u <= outer && v >= bridgeN && v < 17.58) return ramp(u, v);
   if (u > outer && u < outer + 2.03 && v >= 11.85 && v <= 16.367)
     return 0.802 - Math.floor((u - outer) / 0.406) * 0.1492;
   if (u >= inner && u <= 29.75 && v >= -27 && v <= 17.92)
@@ -65,8 +72,10 @@ export function wllName(x: number, z: number, height: number) {
   if (y === undefined) return "";
   const [u, v] = p;
   if (u > 15.05 && u < inner && y < 0) return "Laurier Library · Sunken Garden";
-  if (y === study) return u < -10.96 && v < -6.56
-    ? "Laurier Library · Graduate Commons" : "Laurier Library · Level 3";
+  if (y === study)
+    return u < -10.96 && v < -6.56
+      ? "Laurier Library · Graduate Commons"
+      : "Laurier Library · Level 3";
   if (y === lobby && u < 14.7) {
     if (u > 0.25 && v > 11.26) return "Robert Langen Art Gallery";
     if (u > -9.17 && u < -4.3 && v > 14.8) return "Library Makerspace";

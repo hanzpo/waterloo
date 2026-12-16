@@ -11,9 +11,18 @@ const zinc = 0x9fa7aa,
 const black = 0x232629,
   sleeve = 0x93472d,
   yellow = 0xd69c33;
-const hardware = new MeshStandardMaterial({ vertexColors: true, metalness: 0.16, roughness: 0.66 });
+const hardware = new MeshStandardMaterial({
+  vertexColors: true,
+  metalness: 0.16,
+  roughness: 0.66,
+});
 
-export function offset([x, z]: any, angle: number, r: number, along = 0): [number, number] {
+export function offset(
+  [x, z]: any,
+  angle: number,
+  r: number,
+  along = 0,
+): [number, number] {
   const c = Math.cos(angle),
     s = Math.sin(angle);
   return [x + r * c + along * s, z - r * s + along * c];
@@ -25,7 +34,16 @@ function mix(a: number[], b: number[], t: number): [number, number] {
 
 function fittings(mesh: FrontageMesh) {
   // A triangular wire stays visible when seen directly from below.
-  function bar(a: number[], y: number, b: number[], top: number, radius: number, tint: number, sides = 3, tip = radius) {
+  function bar(
+    a: number[],
+    y: number,
+    b: number[],
+    top: number,
+    radius: number,
+    tint: number,
+    sides = 3,
+    tip = radius,
+  ) {
     const dx = b[0] - a[0],
       dy = top - y,
       dz = b[1] - a[1];
@@ -62,14 +80,37 @@ function fittings(mesh: FrontageMesh) {
     if (cap.length) mesh.cap(cap, top, tint);
   }
 
-  function mast(p: number[], top: number, radius: number, tint: number, base = 0.019) {
-    bar(p, base - 0.025, p, base + 0.1, radius * 1.52, 0x9f9e93, 8, radius * 1.45);
+  function mast(
+    p: number[],
+    top: number,
+    radius: number,
+    tint: number,
+    base = 0.019,
+  ) {
+    bar(
+      p,
+      base - 0.025,
+      p,
+      base + 0.1,
+      radius * 1.52,
+      0x9f9e93,
+      8,
+      radius * 1.45,
+    );
     bar(p, base + 0.09, p, base + 0.154, radius * 1.35, 0x43464a, 8);
     bar(p, base + 0.145, p, top, radius, tint, 8, radius * 0.66);
     mesh.collision(p, p, radius * 1.37, base - 0.1, top);
   }
 
-  function box(p: number[], yaw: number, w: number, d: number, y: number, h: number, color: string | number) {
+  function box(
+    p: number[],
+    yaw: number,
+    w: number,
+    d: number,
+    y: number,
+    h: number,
+    color: string | number,
+  ) {
     const face = mesh.face(offset(p, yaw, -w / 2), offset(p, yaw, w / 2));
     face.box(0, w, y - h / 2, y + h / 2, -d / 2, d / 2, color, color, true);
   }
@@ -77,7 +118,20 @@ function fittings(mesh: FrontageMesh) {
 }
 
 // The contact wire is level while the messenger sags between supports.
-function span(bar: (a: any, y: number, b: any, top: number, radius: number, tint: number, sides?: number, tip?: number) => void, a: number[], b: number[]) {
+function span(
+  bar: (
+    a: any,
+    y: number,
+    b: any,
+    top: number,
+    radius: number,
+    tint: number,
+    sides?: number,
+    tip?: number,
+  ) => void,
+  a: number[],
+  b: number[],
+) {
   const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10));
   bar(a, 5.592, b, 5.592, 0.017, black);
   let prev = a,
@@ -93,7 +147,21 @@ function span(bar: (a: any, y: number, b: any, top: number, radius: number, tint
   }
 }
 
-function arm(bar: (a: any, y: number, b: any, top: number, radius: number, tint: number, sides?: number, tip?: number) => void, p: number[], yaw: number, r: number) {
+function arm(
+  bar: (
+    a: any,
+    y: number,
+    b: any,
+    top: number,
+    radius: number,
+    tint: number,
+    sides?: number,
+    tip?: number,
+  ) => void,
+  p: number[],
+  yaw: number,
+  r: number,
+) {
   const at = (k: number) => offset(p, yaw, r * k);
   const contact = at(1),
     end = at(1 + 0.28 / Math.abs(r));
@@ -101,7 +169,15 @@ function arm(bar: (a: any, y: number, b: any, top: number, radius: number, tint:
   bar(p, 4.97, contact, 6.42, 0.04, zinc, 5);
   for (const y of [4.97, 6.42]) {
     const rise = 6.42 - y;
-    bar(at(0.09), y + rise * 0.09, at(0.155), y + rise * 0.155, 0.063, sleeve, 6);
+    bar(
+      at(0.09),
+      y + rise * 0.09,
+      at(0.155),
+      y + rise * 0.155,
+      0.063,
+      sleeve,
+      6,
+    );
   }
   bar(contact, 6.42, contact, 6.21, 0.04, graphite, 5);
   bar(at(0.53), 5.739, at(1.08), 5.68, 0.023, steel);
@@ -110,7 +186,12 @@ function arm(bar: (a: any, y: number, b: any, top: number, radius: number, tint:
   return contact;
 }
 
-function lights({ bar, box }: ReturnType<typeof fittings>, p: number[], yaw: number, y: number) {
+function lights(
+  { bar, box }: ReturnType<typeof fittings>,
+  p: number[],
+  yaw: number,
+  y: number,
+) {
   for (const side of [-1, 1]) {
     const q = offset(p, yaw, side * 2.42),
       tip = offset(p, yaw, side * 3.28);
@@ -121,9 +202,48 @@ function lights({ bar, box }: ReturnType<typeof fittings>, p: number[], yaw: num
   }
 }
 
-interface Options { bar: (a: any, y: number, b: any, top: number, radius: number, tint: number, sides?: number, tip?: number) => void; mast: (p: any, top: number, radius: number, tint: number, base?: number) => void; box: (p: any, yaw: any, w: any, d: any, y: any, h: any, color: any) => void }
+interface Options {
+  bar: (
+    a: any,
+    y: number,
+    b: any,
+    top: number,
+    radius: number,
+    tint: number,
+    sides?: number,
+    tip?: number,
+  ) => void;
+  mast: (
+    p: any,
+    top: number,
+    radius: number,
+    tint: number,
+    base?: number,
+  ) => void;
+  box: (p: any, yaw: any, w: any, d: any, y: any, h: any, color: any) => void;
+}
 
-function junction(mesh: FrontageMesh, { bar, mast, box }: Options, faces: { lamp: (crossing: any, column: any, a: any, b: any, y: any, top: any) => void; finish: () => void }, crossing: any, origin: number[], yaw: number, corners: number[][], north: string | number | number[] | number[][], south: string | number | number[] | number[][]) {
+function junction(
+  mesh: FrontageMesh,
+  { bar, mast, box }: Options,
+  faces: {
+    lamp: (
+      crossing: any,
+      column: any,
+      a: any,
+      b: any,
+      y: any,
+      top: any,
+    ) => void;
+    finish: () => void;
+  },
+  crossing: any,
+  origin: number[],
+  yaw: number,
+  corners: number[][],
+  north: string | number | number[] | number[][],
+  south: string | number | number[] | number[][],
+) {
   function head(column: number, p: [number, number], angle: number, y: number) {
     const walk = column >= 2;
     const w = walk ? 0.43 : 0.472,
@@ -132,7 +252,14 @@ function junction(mesh: FrontageMesh, { bar, mast, box }: Options, faces: { lamp
     const at = (r: number, t: number) => offset(p, angle, r, t);
     box(p, angle, w, d, y, h, walk ? black : yellow);
     const front = d / 2 + 0.007;
-    faces.lamp(crossing, column, at(-w / 2, front), at(w / 2, front), y - h / 2, y + h / 2);
+    faces.lamp(
+      crossing,
+      column,
+      at(-w / 2, front),
+      at(w / 2, front),
+      y - h / 2,
+      y + h / 2,
+    );
     if (walk) {
       box(at(0, 0.076), angle, 0.45, 0.38, y + 0.235, 0.041, black);
       return;
@@ -163,7 +290,12 @@ function junction(mesh: FrontageMesh, { bar, mast, box }: Options, faces: { lamp
     }
   }
 
-  function corner(p: [number, number], angle: number, reach: number, column: number) {
+  function corner(
+    p: [number, number],
+    angle: number,
+    reach: number,
+    column: number,
+  ) {
     mast(p, 6.16, 0.113, zinc);
     const bend = offset(p, angle, reach * 0.68);
     const end = offset(p, angle, reach);
@@ -180,8 +312,20 @@ function junction(mesh: FrontageMesh, { bar, mast, box }: Options, faces: { lamp
 
   for (const [u, v, r, t, a, b] of corners) {
     const sign = Math.sign(u * v);
-    if (a) corner(offset(origin, yaw, u, v), yaw + (v > 0 ? Math.PI : 0), a * sign, 0);
-    if (b) corner(offset(origin, yaw, r, t), yaw - (Math.sign(r) * Math.PI) / 2, -b * sign, 1);
+    if (a)
+      corner(
+        offset(origin, yaw, u, v),
+        yaw + (v > 0 ? Math.PI : 0),
+        a * sign,
+        0,
+      );
+    if (b)
+      corner(
+        offset(origin, yaw, r, t),
+        yaw - (Math.sign(r) * Math.PI) / 2,
+        -b * sign,
+        1,
+      );
   }
   for (const p of [north, south]) {
     const angle = p === north ? yaw : yaw + Math.PI;
@@ -199,8 +343,23 @@ export function wireBuilder(group: Group, edges: Edge[], map: Texture) {
     mast(p: [number, number], top: number, radius: number, base: number) {
       kit.mast(p, top, radius, zinc, base);
     },
-    carry(last: number[][] | [number, number][], p: number[], yaw: number, west: number, east: number, height: number, base?: number, radius = 0.15) {
-      kit.mast(p, height ? height - 0.92 : 7.68, radius, base ? graphite : zinc, base ?? 0.024);
+    carry(
+      last: number[][] | [number, number][],
+      p: number[],
+      yaw: number,
+      west: number,
+      east: number,
+      height: number,
+      base?: number,
+      radius = 0.15,
+    ) {
+      kit.mast(
+        p,
+        height ? height - 0.92 : 7.68,
+        radius,
+        base ? graphite : zinc,
+        base ?? 0.024,
+      );
       for (const r of [west, east]) {
         const contact = arm(kit.bar, p, yaw, r);
         const index = r < 0 ? 0 : 1;
@@ -213,7 +372,19 @@ export function wireBuilder(group: Group, edges: Edge[], map: Texture) {
       span(kit.bar, a, b);
     },
     junction(...site: (number[] | string | number | number[][])[]) {
-      (junction as any)(mesh, kit, faces, ...((site as [(string | number | number[] | number[][]), (string | number | number[] | number[][]), (string | number | number[] | number[][]), (string | number | number[] | number[][]), (string | number | number[] | number[][]), (string | number | number[] | number[][])]) as any));
+      (junction as any)(
+        mesh,
+        kit,
+        faces,
+        ...(site as [
+          string | number | number[] | number[][],
+          string | number | number[] | number[][],
+          string | number | number[] | number[][],
+          string | number | number[] | number[][],
+          string | number | number[] | number[][],
+          string | number | number[] | number[][],
+        ] as any),
+      );
     },
     finish(name: string) {
       mesh.finish(name)!.castShadow = false;

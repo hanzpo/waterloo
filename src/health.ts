@@ -141,12 +141,14 @@ function court(b: Build, data: Campus) {
         0.131,
       );
     }
-    b.walls.below(0.58).add(
-      [x - 0.92 * Math.cos(a), z + 0.92 * Math.sin(a)],
-      [x + 0.92 * Math.cos(a), z - 0.92 * Math.sin(a)],
-      0.234,
-      false,
-    );
+    b.walls
+      .below(0.58)
+      .add(
+        [x - 0.92 * Math.cos(a), z + 0.92 * Math.sin(a)],
+        [x + 0.92 * Math.cos(a), z - 0.92 * Math.sin(a)],
+        0.234,
+        false,
+      );
   }
   // Two inlaid courses run back from the glazing toward the steep roof.
   for (let x of [11.34, 12.52, 21.183, 22.368, 24.705, 25.892]) {
@@ -233,7 +235,9 @@ function court(b: Build, data: Campus) {
     b.pole(x, 0.54 + (z < -356 ? columbia : 0), z, 0.557, 1.04, 0x353735);
     b.pole(x, 1.072 + (z < -356 ? columbia : 0), z, 0.601, 0.092, steel);
     b.pole(x, 1.126 + (z < -356 ? columbia : 0), z, 0.279, 0.019, 0x151515);
-    b.walls.below(1.14 + (z < -356 ? columbia : 0)).rect(x, z, 0.58, 0.58, false);
+    b.walls
+      .below(1.14 + (z < -356 ? columbia : 0))
+      .rect(x, z, 0.58, 0.58, false);
   }
   for (const [x, z] of [
     [-26.418, -359.028],
@@ -282,7 +286,9 @@ function court(b: Build, data: Campus) {
         0,
         PI / 2,
       );
-    b.walls.below(1.2 + (z < -356 ? columbia : 0)).rect(x, z, 0.697, 0.735, false);
+    b.walls
+      .below(1.2 + (z < -356 ? columbia : 0))
+      .rect(x, z, 0.697, 0.735, false);
   }
   b.box(33.499, 0.56, -302.023, 1.567, 0.135, 0.476, 0x994638);
   for (const x of [32.898, 34.112])

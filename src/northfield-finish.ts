@@ -4,12 +4,16 @@ import { texture } from "./build.ts";
 
 const sheets: Record<string, Texture> = {};
 
-export function northfieldFinish(o: SceneMesh, name: string, textures: Record<string, MeshStandardMaterial>) {
+export function northfieldFinish(
+  o: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   const [code, key] = name.split(" • ");
   const material = o.material;
   material.color.set(0xffffff);
   if (key === "printing" || key === "storefront" || key === "mesh") {
-    const atlas = sheets[code] ??= texture("art/" + code);
+    const atlas = (sheets[code] ??= texture("art/" + code));
     atlas.flipY = false;
     material.map = atlas;
     if (key === "storefront") {

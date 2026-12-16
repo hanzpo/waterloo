@@ -5,8 +5,17 @@ import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
 import { albert } from "./university-sunview-fronts-albert.ts";
-import { lester, house, vip, cottage } from "./university-sunview-fronts-west.ts";
-import { sunview, apartments, corner } from "./university-sunview-fronts-east.ts";
+import {
+  lester,
+  house,
+  vip,
+  cottage,
+} from "./university-sunview-fronts-west.ts";
+import {
+  sunview,
+  apartments,
+  corner,
+} from "./university-sunview-fronts-east.ts";
 
 const sites = new Map([
   [3960862591, lester],
@@ -95,12 +104,24 @@ const images = {
 
 let material: MeshStandardMaterial;
 
-export function universitySunviewFronts(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
+export function universitySunviewFronts(
+  key: string,
+  data: CityTile,
+  group: Object3D,
+  edges: Edge[],
+  details: Detail[],
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   if (key !== "2_0") return data;
   if (!material) {
     const map = texture("art/UniversitySunview");
     map.flipY = false;
-    material = new MeshStandardMaterial({ map, vertexColors: true, roughness: 0.65 });
+    material = new MeshStandardMaterial({
+      map,
+      vertexColors: true,
+      roughness: 0.65,
+    });
   }
   const g = frontageMesh(group, edges, { images, material });
   const detail = frontageMesh(group, edges, { images, material });
@@ -118,7 +139,8 @@ export function universitySunviewFronts(key: string, data: CityTile, group: Obje
     near.geometry.computeBoundingSphere();
     const { center, radius } = near.geometry.boundingSphere!;
     details.push((p, phone) => {
-      near.visible = center.distanceToSquared(p) < (radius + (phone ? 48 : 92)) ** 2;
+      near.visible =
+        center.distanceToSquared(p) < (radius + (phone ? 48 : 92)) ** 2;
     });
   }
   return { ...data, b };

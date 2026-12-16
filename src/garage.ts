@@ -1,4 +1,3 @@
-
 import { clamp } from "./scalar.ts";
 import type { SceneMesh, Car } from "./types.ts";
 import type { World } from "./world.ts";
@@ -48,15 +47,34 @@ interface CarState {
   batch: T.Group;
   paint: number | T.Matrix4;
   length: number;
-  origin: { x: number | T.Matrix4; y: number | T.Matrix4; z: number | T.Matrix4; angle: number | T.Matrix4; slope: number | T.Matrix4 };
+  origin: {
+    x: number | T.Matrix4;
+    y: number | T.Matrix4;
+    z: number | T.Matrix4;
+    angle: number | T.Matrix4;
+    slope: number | T.Matrix4;
+  };
   base: T.Matrix4;
   clearance: number;
   label: string;
-  edge?: { x: any; z: any; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number };
+  edge?: {
+    x: any;
+    z: any;
+    dx: number;
+    dz: number;
+    r: number;
+    high: boolean;
+    lowY: number;
+    highY: number;
+  };
   shunt?: () => void;
 }
 
-export function garage(world: World, material: T.MeshStandardMaterial, mobile = false) {
+export function garage(
+  world: World,
+  material: T.MeshStandardMaterial,
+  mobile = false,
+) {
   const cars: any[] = [];
   const parked = vehicleGrid();
   const { walls, group } = world;
@@ -97,7 +115,12 @@ export function garage(world: World, material: T.MeshStandardMaterial, mobile = 
     shown = new Set<any>();
   let contacts: T.InstancedMesh,
     staged = -Infinity;
-  function register(model: any, poses: (number | T.Matrix4)[][], length: number, batch: T.Group) {
+  function register(
+    model: any,
+    poses: (number | T.Matrix4)[][],
+    length: number,
+    batch: T.Group,
+  ) {
     const part = batch.children[0];
     // Keep the exact glTF floor offset and scale for a round trip to
     // the parked batch, independent of the driver's suspension.
@@ -117,7 +140,10 @@ export function garage(world: World, material: T.MeshStandardMaterial, mobile = 
         length: length * (scale as number),
         origin,
         base: base.multiply(placement),
-        clearance: Math.max(0.018, Math.min(0.046, (y as number) - groundY(x as number, z as number, y))),
+        clearance: Math.max(
+          0.018,
+          Math.min(0.046, (y as number) - groundY(x as number, z as number, y)),
+        ),
         label: model.scenes?.[2]?.userData.layout === "suv" ? "SUV" : "sedan",
         ...origin,
       };
@@ -414,8 +440,7 @@ export function garage(world: World, material: T.MeshStandardMaterial, mobile = 
       state.t += dt;
       const going =
         Math.hypot(car.velocity, car.slide) + Math.abs(car.yaw) > 0.06;
-      state.still =
-        going || car.body?.calm === false ? 0 : state.still + dt;
+      state.still = going || car.body?.calm === false ? 0 : state.still + dt;
       if (state.still > 0.2 || state.t > 15) {
         feel(car, false);
         park(car, settled(car, car));
@@ -475,7 +500,9 @@ export function garage(world: World, material: T.MeshStandardMaterial, mobile = 
       gear: 1,
       brake: true,
       reverse: false,
-      seat: new T.Matrix4().makeTranslation(...(seatLayout(mesh.layout).cushion as [number, number, number])),
+      seat: new T.Matrix4().makeTranslation(
+        ...(seatLayout(mesh.layout).cushion as [number, number, number]),
+      ),
     });
     Object.assign(driver, {
       seated: "driver",
@@ -498,7 +525,15 @@ export function garage(world: World, material: T.MeshStandardMaterial, mobile = 
   // a hinged door. A local driver getting in starts from a world position that
   // is moved into the cabin frame at the first sync. The length, which
   // includes that walk, is known from then on.
-  function begin(car: Car, mode: string, fields: { start?: { x: number; z: number; angle: number }; end?: { x: number; z: number; y: number; angle: number }; remote?: boolean }) {
+  function begin(
+    car: Car,
+    mode: string,
+    fields: {
+      start?: { x: number; z: number; angle: number };
+      end?: { x: number; z: number; y: number; angle: number };
+      remote?: boolean;
+    },
+  ) {
     if (!car.mesh.door) return false;
     car.entry = { mode, t: 0, ...fields };
     return true;
@@ -540,11 +575,24 @@ export function garage(world: World, material: T.MeshStandardMaterial, mobile = 
     p.steps = pose.steps && footing(pose, cushion);
   }
   // Move the feet and the seat into the driver's own frame.
-  function footing({ x, y, z, yaw, steps }: { x?: number; y?: number; z?: number; yaw?: number; steps?: number }, [cx, cy, cz]: number[]) {
+  function footing(
+    {
+      x,
+      y,
+      z,
+      yaw,
+      steps,
+    }: { x?: number; y?: number; z?: number; yaw?: number; steps?: number },
+    [cx, cy, cz]: number[],
+  ) {
     const c = Math.cos(yaw!),
       s = Math.sin(yaw!);
     const local = (u: number, v: number, w: number) =>
-      new T.Vector3((u - x!) * c - (w - z!) * s, v - y!, (u - x!) * s + (w - z!) * c);
+      new T.Vector3(
+        (u - x!) * c - (w - z!) * s,
+        v - y!,
+        (u - x!) * s + (w - z!) * c,
+      );
     const foot = (f: any) => ({ t: f.t, stand: local(f.x, 0, f.z) });
     return {
       lock: (steps! as any).lock,
@@ -655,7 +703,10 @@ export function garage(world: World, material: T.MeshStandardMaterial, mobile = 
     hide(car);
   }
   // Where a car stands once nothing moves it any more.
-  function settled(car: Car, { x, y, z, angle }: { x: number; y: number; z: number; angle: number }) {
+  function settled(
+    car: Car,
+    { x, y, z, angle }: { x: number; y: number; z: number; angle: number },
+  ) {
     const at = rest(
       {
         x,
@@ -670,7 +721,10 @@ export function garage(world: World, material: T.MeshStandardMaterial, mobile = 
     );
     return { x, y: at.y, z, angle, slope: at.slope };
   }
-  function park(car: Car, resting?: { x: any; y: any; z: any; angle: any; slope: T.Matrix4 }) {
+  function park(
+    car: Car,
+    resting?: { x: any; y: any; z: any; angle: any; slope: T.Matrix4 },
+  ) {
     if (!resting && car.body && !car.body.calm) resting = settled(car, car);
     settleDown(car);
     Object.assign(car, {
@@ -748,14 +802,24 @@ export function garage(world: World, material: T.MeshStandardMaterial, mobile = 
     else p.place(p.x, p.z, p.angle, p.y);
     return true;
   }
-  function step(p: Player, input: { x: number; y: number; brake?: boolean }, dt: number) {
+  function step(
+    p: Player,
+    input: { x: number; y: number; brake?: boolean },
+    dt: number,
+  ) {
     p.time += dt;
     const car = p.car!;
     drive(car, car.entry ? still : input, walls, dt);
     follow(p, car);
     advance(car, dt);
   }
-  function remote(p: Player, id: number, steer: number, flags: number, range: number) {
+  function remote(
+    p: Player,
+    id: number,
+    steer: number,
+    flags: number,
+    range: number,
+  ) {
     const car = cars[id];
     if (p.car && p.car !== car) release(p);
     if (!car || (car.driver && car.driver !== p)) return false;
@@ -832,7 +896,8 @@ export function garage(world: World, material: T.MeshStandardMaterial, mobile = 
       !car.driver &&
       !car.held &&
       Math.hypot(car.x - (x as number), car.z - (z as number)) < 8 &&
-      Math.hypot((x as number) - eyeAt.x, (z as number) - eyeAt.z) < soloReach &&
+      Math.hypot((x as number) - eyeAt.x, (z as number) - eyeAt.z) <
+        soloReach &&
       (car.offset
         ? {
             x: car.x + car.offset.x,
@@ -857,7 +922,12 @@ export function garage(world: World, material: T.MeshStandardMaterial, mobile = 
   }
   // Taking a car out of traffic swaps it for a matching parked car that
   // nobody can see. Its bay refills later like any other taken car.
-  function spare(p: Player, target: Pick<Car, "label" | "paint" | "x" | "z" | "angle" | "y">, others: any, sight: number) {
+  function spare(
+    p: Player,
+    target: Pick<Car, "label" | "paint" | "x" | "z" | "angle" | "y">,
+    others: any,
+    sight: number,
+  ) {
     let pick: any = null;
     for (const car of cars) {
       if (car.driver || car.held || car.loose || moved.has(car)) continue;
@@ -881,7 +951,20 @@ export function garage(world: World, material: T.MeshStandardMaterial, mobile = 
     if (pick) pick.velocity = target.v ?? 0;
     return pick;
   }
-  function hijack(p: Player, target: { y: any; label: string; paint: number; x: number; z: number; angle: number; steer: number }, others: any[] = [], sight = 220) {
+  function hijack(
+    p: Player,
+    target: {
+      y: any;
+      label: string;
+      paint: number;
+      x: number;
+      z: number;
+      angle: number;
+      steer: number;
+    },
+    others: any[] = [],
+    sight = 220,
+  ) {
     const pick = spare(p, target, others, sight);
     if (!pick) return null;
     if (enter(p, pick)) return pick;

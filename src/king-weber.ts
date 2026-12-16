@@ -8,7 +8,14 @@ import { frontageMesh } from "./king-student-mesh.ts";
 import { columbiaPlace, bianca } from "./king-weber-columbia.ts";
 import { billiards, sleepCountry, curex } from "./king-weber-shops.ts";
 import { assembly, ennios, timHortons } from "./king-weber-assembly.ts";
-import { kingPot, dollar, strip, harvey, dulux, station } from "./king-weber-corner.ts";
+import {
+  kingPot,
+  dollar,
+  strip,
+  harvey,
+  dulux,
+  station,
+} from "./king-weber-corner.ts";
 import { farm, goodwill, office, wildcraft } from "./king-weber-springs.ts";
 import { columbiaEight, highNine, highFive } from "./king-weber-homes.ts";
 
@@ -81,27 +88,48 @@ const sites = {
 
 let material: T.MeshStandardMaterial;
 
-export function kingWeber(key: string, data: CityTile, group: T.Object3D, edges: Edge[], details: Detail[], road: GroundSheet) {
+export function kingWeber(
+  key: string,
+  data: CityTile,
+  group: T.Object3D,
+  edges: Edge[],
+  details: Detail[],
+  road: GroundSheet,
+) {
   if (!sites[key as keyof typeof sites]) return data;
   if (!material) {
     const map = texture("art/KingWeber");
     map.flipY = false;
-    material = new T.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.73 });
+    material = new T.MeshStandardMaterial({
+      map,
+      vertexColors: true,
+      roughness: 0.73,
+    });
   }
   const batch = () => frontageMesh(group, edges, { images, material });
-  const main = batch(), detail = batch();
+  const main = batch(),
+    detail = batch();
   (main as any).lot = (ring: number[][]) => {
     if (road) road.polygon(ring, asphalt);
     else main.cap(ring, asphalt, "asphalt");
   };
-  const result = kingLots(key, data, sites, (build: (main: FrontageMesh, detail: FrontageMesh, ring: any) => any, ring) => build(main, detail, ring));
+  const result = kingLots(
+    key,
+    data,
+    sites,
+    (
+      build: (main: FrontageMesh, detail: FrontageMesh, ring: any) => any,
+      ring,
+    ) => build(main, detail, ring),
+  );
   main.finish("King and Weber");
   const trim = detail.finish("King and Weber trim");
   if (trim) {
     trim.geometry.computeBoundingSphere();
     const { center, radius } = trim.geometry.boundingSphere!;
     details.push((pos, phone) => {
-      trim.visible = center.distanceToSquared(pos) < (radius + (phone ? 62 : 121)) ** 2;
+      trim.visible =
+        center.distanceToSquared(pos) < (radius + (phone ? 62 : 121)) ** 2;
     });
   }
   return result;

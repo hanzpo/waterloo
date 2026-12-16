@@ -32,7 +32,12 @@ export function maple() {
 // A flush leaf with a cut-through vision panel. The veneer follows a
 // single grain across both faces, including above and below the cut.
 // Coordinates are fractions of the leaf, with the latch on the right.
-export function panelSection(left: number, right: number, bottom: number, top: number) {
+export function panelSection(
+  left: number,
+  right: number,
+  bottom: number,
+  top: number,
+) {
   const a = [
     [-0.5, 0],
     [0.5, 0],
@@ -147,10 +152,28 @@ export function flushPanel(
 
 // Return depths are measured from the jamb face. Leave glass around
 // the frame when a bay is wider than the clear pair and its two stops.
-export interface Kit { high: number; crown: any; colour: any; backing?: number; returnDepth?: number; glass?: T.MeshStandardMaterial; sidelights?: boolean; headDepth?: number; sillRecess?: number }
+export interface Kit {
+  high: number;
+  crown: any;
+  colour: any;
+  backing?: number;
+  returnDepth?: number;
+  glass?: T.MeshStandardMaterial;
+  sidelights?: boolean;
+  headDepth?: number;
+  sillRecess?: number;
+}
 
 export function insetFrame(b: Build, d: Door, p: Kit) {
-  const { colour, high, crown, backing, glass, headDepth = 0.147, sillRecess = 0 } = p;
+  const {
+    colour,
+    high,
+    crown,
+    backing,
+    glass,
+    headDepth = 0.147,
+    sillRecess = 0,
+  } = p;
   const { width, clear, post } = d;
   const extra = (width - clear) / 2;
   const jamb = Math.min(0.069, extra);
@@ -223,7 +246,19 @@ export function insetFrame(b: Build, d: Door, p: Kit) {
   }
   const head = 0.085;
   b.box(0, high + head / 2, 0, width, head, headDepth, colour, 0, 0, 0, t.zinc);
-  b.box(0, (sill - sillRecess) / 2, 0, clear, sill + sillRecess, 0.155, silver, 0, 0, 0, t.zinc);
+  b.box(
+    0,
+    (sill - sillRecess) / 2,
+    0,
+    clear,
+    sill + sillRecess,
+    0.155,
+    silver,
+    0,
+    0,
+    0,
+    t.zinc,
+  );
   const rise = crown - high - head;
   if (rise > 0.003) {
     const y = crown - rise / 2;
@@ -292,7 +327,20 @@ function gasket() {
 const seal = gasket(),
   rubber = new T.MeshStandardMaterial({ roughness: 0.88, side: T.DoubleSide });
 
-export function fullLight(side: number, w: number, high: number, p: { glass: T.MeshStandardMaterial; colour: any; stile: number; foot: number; top: number; label?: any; sill?: any }) {
+export function fullLight(
+  side: number,
+  w: number,
+  high: number,
+  p: {
+    glass: T.MeshStandardMaterial;
+    colour: any;
+    stile: number;
+    foot: number;
+    top: number;
+    label?: any;
+    sill?: any;
+  },
+) {
   const b = new Build(Infinity);
   const { stile, foot, top, colour, glass } = p;
   const x = -side * w * 0.5;

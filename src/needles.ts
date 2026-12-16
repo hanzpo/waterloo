@@ -9,12 +9,22 @@ import { stairEdges } from "./levels.ts";
 
 export function needlesHall(b: Build) {
   for (const { q, y, holes, i } of nhPlates)
-    plate(b, q, y, holes, 0.267, i === 0 ? t.stone : t.terrazzo, i === 0 ? 0.004 : 0);
+    plate(
+      b,
+      q,
+      y,
+      holes,
+      0.267,
+      i === 0 ? t.stone : t.terrazzo,
+      i === 0 ? 0.004 : 0,
+    );
   for (const { q, y, outer } of nhLandings)
     if (!outer) plate(b, q, y, [], 0.172);
   for (const [a, c, y] of nhGuards) {
     stepGuard(b, a, c, y as number, y, true);
-    b.walls.between((y as number) - 0.18, (y as number) + 1.039).add(a, c, 0.048, false);
+    b.walls
+      .between((y as number) - 0.18, (y as number) + 1.039)
+      .add(a, c, 0.048, false);
   }
   for (const f of nhStairs) {
     if (f.outer) continue;

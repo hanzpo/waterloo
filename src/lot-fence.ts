@@ -1,4 +1,3 @@
-
 import type { Build } from "./build.ts";
 import type { Player } from "./motion.ts";
 import * as T from "three";
@@ -104,7 +103,16 @@ function geometry() {
     uv: number[] = [],
     index: number[] = [],
     groups: { start: number; count: number; material: any }[] = [];
-  const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, map: ((name: string, value1: number[]) => [number, number]) | null, skip = "") => {
+  const box = (
+    x0: number,
+    x1: number,
+    y0: number,
+    y1: number,
+    z0: number,
+    z1: number,
+    map: ((name: string, value1: number[]) => [number, number]) | null,
+    skip = "",
+  ) => {
     const faces: [string, number[], number[][]][] = [
       [
         "px",
@@ -320,7 +328,13 @@ function frame(a: number[], c: number[], y0: number, y1: number, lift: number) {
     .setPosition(a[0], y0 + lift, a[1]);
 }
 
-function install(b: Build, mesh: T.InstancedMesh<T.BufferGeometry, T.MeshStandardMaterial>, list: any[], kind: string, wall: { r: number; high: boolean; top: number }) {
+function install(
+  b: Build,
+  mesh: T.InstancedMesh<T.BufferGeometry, T.MeshStandardMaterial>,
+  list: any[],
+  kind: string,
+  wall: { r: number; high: boolean; top: number },
+) {
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.userData.cuttable = kind;
   b.group.add(mesh);
@@ -329,7 +343,10 @@ function install(b: Build, mesh: T.InstancedMesh<T.BufferGeometry, T.MeshStandar
     bay.kind = kind;
     Object.assign(bay, wall);
     bay.walls = b.walls.below(
-      Math.max(eastGrade(...(bay.a as [number, number])) ?? 0, eastGrade(...(bay.c as [number, number])) ?? 0) + bay.top,
+      Math.max(
+        eastGrade(...(bay.a as [number, number])) ?? 0,
+        eastGrade(...(bay.c as [number, number])) ?? 0,
+      ) + bay.top,
     );
     bay.edge = bay.walls.add(bay.a, bay.c, bay.r, bay.high);
     bay.edge.top = bay.top;
@@ -378,12 +395,15 @@ export function lotFences(b: Build) {
         lot = lesterLots.filter((z) => z < mid).length;
       return { id: "lester-" + i, a, c, lot } as Entry;
     }),
-    ...bays(societyRear, board.pitch).map(([a, c], i) => ({
-      id: "society-" + i,
-      a,
-      c,
-      lot: lesterLots.length + 1,
-    }) as Entry3),
+    ...bays(societyRear, board.pitch).map(
+      ([a, c], i) =>
+        ({
+          id: "society-" + i,
+          a,
+          c,
+          lot: lesterLots.length + 1,
+        }) as Entry3,
+    ),
   ];
   const tint = new T.Color();
   const lotStain = lesterLots.map(
@@ -450,7 +470,9 @@ export function lotFences(b: Build) {
     metalness: 0.42,
   });
   const steelBays = icon.flatMap((run, r) =>
-    bays(run, steel.pitch).map(([a, c], i) => ({ id: `icon-${r}-${i}`, a, c }) as Entry2),
+    bays(run, steel.pitch).map(
+      ([a, c], i) => ({ id: `icon-${r}-${i}`, a, c }) as Entry2,
+    ),
   );
   const rods = new T.InstancedMesh(steelBay(), metal, steelBays.length);
   steelBays.forEach((bay, i) => {
@@ -511,8 +533,26 @@ export function lotFences(b: Build) {
 
 let bent: T.InstancedMesh<T.BufferGeometry, T.MeshStandardMaterial>;
 const falling = new Set<any>(),
-  bending = new Set<{ id: string; a: number[]; c: number[]; lot?: number; cut?: any; mendAt?: any; bent?: any; pull?: any }>(),
-  down = new Set<{ id: string; a: number[]; c: number[]; lot?: number; cut?: any; mendAt?: any; bent?: any; pull?: any }>(),
+  bending = new Set<{
+    id: string;
+    a: number[];
+    c: number[];
+    lot?: number;
+    cut?: any;
+    mendAt?: any;
+    bent?: any;
+    pull?: any;
+  }>(),
+  down = new Set<{
+    id: string;
+    a: number[];
+    c: number[];
+    lot?: number;
+    cut?: any;
+    mendAt?: any;
+    bent?: any;
+    pull?: any;
+  }>(),
   pulled: any[] = [];
 const turn = new T.Matrix4(),
   pivot = new T.Matrix4(),
@@ -520,7 +560,12 @@ const turn = new T.Matrix4(),
   hidden = new T.Matrix4().makeScale(0, 0, 0),
   weights = { morphTargetInfluences: [0] };
 
-export function fenceBayAt(x: number, z: number, reach = 1.2, test: any = () => true) {
+export function fenceBayAt(
+  x: number,
+  z: number,
+  reach = 1.2,
+  test: any = () => true,
+) {
   let best!: { id: string; a: number[]; c: number[]; lot?: number },
     near = reach;
   for (const bay of fenceBays) {
@@ -534,12 +579,31 @@ export function fenceBayAt(x: number, z: number, reach = 1.2, test: any = () => 
   return best;
 }
 
-function shut(bay: { id: string; a: number[]; c: number[]; lot?: number; cut?: any; edge?: any; walls?: any; r?: any; high?: any; top?: any }) {
+function shut(bay: {
+  id: string;
+  a: number[];
+  c: number[];
+  lot?: number;
+  cut?: any;
+  edge?: any;
+  walls?: any;
+  r?: any;
+  high?: any;
+  top?: any;
+}) {
   if (bay.edge) return;
   bay.edge = bay.walls.add(bay.a, bay.c, bay.r, bay.high);
   bay.edge.top = bay.top;
 }
-function open(bay: { id: string; a: number[]; c: number[]; lot?: number; cut?: any; edge?: any; walls?: any }) {
+function open(bay: {
+  id: string;
+  a: number[];
+  c: number[];
+  lot?: number;
+  cut?: any;
+  edge?: any;
+  walls?: any;
+}) {
   if (!bay.edge) return;
   bay.walls.remove(bay.edge);
   bay.edge = null;
@@ -584,7 +648,18 @@ export function bendFence(bay: any, amount: number) {
 // One step of a pull. Bends the bay and keeps p.bars on the middle two bars,
 // right hand first, in the frame of the avatar.
 const grips = new T.Vector3();
-export function pullBars(p: Player, bend: { bay: any; goal: any; face: number; time: number; pull: number; bars?: any }, dt: number) {
+export function pullBars(
+  p: Player,
+  bend: {
+    bay: any;
+    goal: any;
+    face: number;
+    time: number;
+    pull: number;
+    bars?: any;
+  },
+  dt: number,
+) {
   const bay = bend.bay;
   bend.pull = Math.min(1, bend.pull + dt / 1.6);
   const amount = bend.pull * bend.pull * (3 - 2 * bend.pull);
@@ -602,7 +677,9 @@ export function pullBars(p: Player, bend: { bay: any; goal: any; face: number; t
     effort: 0,
   });
   for (const i of [9, 10]) {
-    const x = ((i + 0.5) / steel.rods) * steel.pitch + (spread as any)[i] * amount * bow(y);
+    const x =
+      ((i + 0.5) / steel.rods) * steel.pitch +
+      (spread as any)[i] * amount * bow(y);
     grips.set(x / steel.pitch, y, 0).applyMatrix4(bay.matrix);
     const dx = grips.x - p.x,
       dz = grips.z - p.z;
@@ -614,13 +691,29 @@ export function pullBars(p: Player, bend: { bay: any; goal: any; face: number; t
 }
 
 // A bent bay keeps its wall. Whoever squeezes through opens it for the pass.
-export function squeeze(bay: { id: string; a: number[]; c: number[]; lot?: number; cut?: any }, through: boolean) {
+export function squeeze(
+  bay: { id: string; a: number[]; c: number[]; lot?: number; cut?: any },
+  through: boolean,
+) {
   if (bay.cut) return;
   if (through) open(bay);
   else shut(bay);
 }
 
-export function bendDone(bay: { id: string; a: number[]; c: number[]; lot?: number; cut?: any; mendAt?: any; bent?: any; pull?: any }, fall = true, mendIn = mendTime) {
+export function bendDone(
+  bay: {
+    id: string;
+    a: number[];
+    c: number[];
+    lot?: number;
+    cut?: any;
+    mendAt?: any;
+    bent?: any;
+    pull?: any;
+  },
+  fall = true,
+  mendIn = mendTime,
+) {
   if (!bay || bay.cut) return;
   bay.mendAt = performance.now() / 1000 + mendIn;
   if (bay.bent) return;
@@ -672,7 +765,19 @@ function settle(bay: any) {
 // A cut panel falls away from the saw and lies on the ground until it is
 // put back. side is +1 or -1 along the bay normal.
 export function cutFence(
-  bay: { id: string; a: number[]; c: number[]; lot?: number; mendAt?: any; cut?: any; bent?: any; side?: any; lying?: any; fall?: any; matrix?: any },
+  bay: {
+    id: string;
+    a: number[];
+    c: number[];
+    lot?: number;
+    mendAt?: any;
+    cut?: any;
+    bent?: any;
+    side?: any;
+    lying?: any;
+    fall?: any;
+    matrix?: any;
+  },
   cut = true,
   side = 1,
   fall = true,

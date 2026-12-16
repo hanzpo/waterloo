@@ -30,7 +30,9 @@ try {
   const key = (k: string) => page.keyboard.press(k);
   const at = (label: string) =>
     page.waitForFunction(
-      (label: string) => document.querySelector<HTMLElement>("#location")!.dataset.current === label,
+      (label: string) =>
+        document.querySelector<HTMLElement>("#location")!.dataset.current ===
+        label,
       label,
       { timeout: 16000 },
     );
@@ -518,7 +520,9 @@ try {
   // Travel lands on the Fairway side. The live platform announcement
   // cycles through the countdown, arrival and open-door states.
   await touch.waitForFunction(() =>
-    document.querySelector<HTMLElement>("#location")!.dataset.current?.startsWith("To Fairway · "),
+    document
+      .querySelector<HTMLElement>("#location")!
+      .dataset.current?.startsWith("To Fairway · "),
   );
   await touch.locator("#pause").tap();
   assert.ok(await touch.locator("dialog").isVisible());

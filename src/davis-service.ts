@@ -15,7 +15,14 @@ import { furnishRoom } from "./room-detail.ts";
 
 export function serving(pack: string) {
   const result = new T.Group();
-  const add = (geometry: T.BoxGeometry | T.CylinderGeometry | T.SphereGeometry, colour: number, x: number, y: number, z: number, map?: T.CanvasTexture) => {
+  const add = (
+    geometry: T.BoxGeometry | T.CylinderGeometry | T.SphereGeometry,
+    colour: number,
+    x: number,
+    y: number,
+    z: number,
+    map?: T.CanvasTexture,
+  ) => {
     const m = new T.Mesh(
       geometry,
       new T.MeshStandardMaterial({
@@ -116,7 +123,11 @@ export function serving(pack: string) {
   return result;
 }
 
-function cashier(group: any, cast: ReturnType<typeof actorLibrary>, wardrobe: Record<string, T.Scene>) {
+function cashier(
+  group: any,
+  cast: ReturnType<typeof actorLibrary>,
+  wardrobe: Record<string, T.Scene>,
+) {
   const clerk = new Player();
   const actor = cast.make(appearance(2, 3, 3), false);
   const root = new T.Group();
@@ -164,7 +175,25 @@ function cashier(group: any, cast: ReturnType<typeof actorLibrary>, wardrobe: Re
   };
 }
 
-export interface Options { world: World; loader: GLTFLoader; cast: ReturnType<typeof actorLibrary>; p: Player; open: (title?: string) => void; panel: HTMLElement; button: (label: string, fn: any, gold?: boolean) => void; close: () => void; tone: (f: number, d: number, g?: number, wave?: string) => void; notify: (msg: any, time?: number) => void; balance: () => any; trouble: () => string | undefined; lacks: (cost: any) => Promise<string | undefined>; pay: (item: any) => Promise<boolean>; waiting: () => any; collect: () => Promise<boolean>; light: (root: any) => void }
+export interface Options {
+  world: World;
+  loader: GLTFLoader;
+  cast: ReturnType<typeof actorLibrary>;
+  p: Player;
+  open: (title?: string) => void;
+  panel: HTMLElement;
+  button: (label: string, fn: any, gold?: boolean) => void;
+  close: () => void;
+  tone: (f: number, d: number, g?: number, wave?: string) => void;
+  notify: (msg: any, time?: number) => void;
+  balance: () => any;
+  trouble: () => string | undefined;
+  lacks: (cost: any) => Promise<string | undefined>;
+  pay: (item: any) => Promise<boolean>;
+  waiting: () => any;
+  collect: () => Promise<boolean>;
+  light: (root: any) => void;
+}
 
 export function counterService({
   world,
@@ -207,9 +236,7 @@ export function counterService({
     open(store.name);
     panel.insertAdjacentHTML(
       "beforeend",
-      "<p>WatCard $" +
-        balance().toFixed(2) +
-        " available</p>",
+      "<p>WatCard $" + balance().toFixed(2) + " available</p>",
     );
     for (const item of store.menu) {
       button(item.title + " <b>$" + item.cost.toFixed(2) + "</b>", async () => {
@@ -233,7 +260,15 @@ export function counterService({
     }
     till.collect(p);
   }
-  async function contact(pad: { machine: boolean; x: any; z: any; y: number; nx: number; nz: number; item?: any }) {
+  async function contact(pad: {
+    machine: boolean;
+    x: any;
+    z: any;
+    y: number;
+    nx: number;
+    nz: number;
+    item?: any;
+  }) {
     const result = till.contact(p, pad, balance());
     if (result === "paid") {
       const order = till.order!;

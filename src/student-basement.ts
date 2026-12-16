@@ -106,7 +106,7 @@ function vestibule(b: Build) {
   b.box(-19.842, 2.702, 21.609, 0.237, 0.954, 2.274, 0xc7c8bd);
   b.box(-19.842, 2.702, 23.662, 0.235, 0.954, 2.146, 0xc7c8bd);
   b.box(-14.936, 1.568, 23.011, 0.179, 3.136, 0.693, chalk);
-  b.box(-13.136, 1.572, 23.316, 3.671, 3.144, .178, chalk);
+  b.box(-13.136, 1.572, 23.316, 3.671, 3.144, 0.178, chalk);
   b.box(-14.936, 1.559, 19.946, 0.17, 3.118, 1.199, chalk);
   b.box(-17.466, 1.544, 19.482, 5.017, 3.088, 0.307, 0xc7c8bd);
   for (const u of [-18.627, -15.596]) {
@@ -159,7 +159,18 @@ function vestibule(b: Build) {
   for (const z of [18.924, 22.032]) spot(b, -13.29, 2.416, z);
 }
 
-function cibc(b: Build, add: (index: number, u: number, v: number, face: number, w?: number, front?: number, level?: number) => void) {
+function cibc(
+  b: Build,
+  add: (
+    index: number,
+    u: number,
+    v: number,
+    face: number,
+    w?: number,
+    front?: number,
+    level?: number,
+  ) => void,
+) {
   // Walk into the tiled ATM alcove. Its red reveal is set behind the
   // glass bank partition on the far side of the 0106 shopfront.
   b.floor(rectangle(-8.141, -4.193, -5.063, 1.884), 0.011, t.quartz);
@@ -191,7 +202,18 @@ function cibc(b: Build, add: (index: number, u: number, v: number, face: number,
   add(2, -7.028, -3.136, 0, 0, 1.135);
 }
 
-function thrift(b: Build, add: (index: number, u: number, v: number, face: number, w?: number, front?: number, level?: number) => void) {
+function thrift(
+  b: Build,
+  add: (
+    index: number,
+    u: number,
+    v: number,
+    face: number,
+    w?: number,
+    front?: number,
+    level?: number,
+  ) => void,
+) {
   const ink = 0x35424e;
   partition(b, [-16.47, -10.641], [-11.001, -10.641], ceiling, 0xdec991);
   partition(b, [-16.47, -0.054], [-10.83, -0.054], ceiling, 0xeae6da);
@@ -261,7 +283,18 @@ function thrift(b: Build, add: (index: number, u: number, v: number, face: numbe
     taskLight(b, -13.438, 2.884, v, 1.627);
 }
 
-function physiotherapy(b: Build, add: (index: number, u: number, v: number, face: number, w?: number, front?: number, level?: number) => void) {
+function physiotherapy(
+  b: Build,
+  add: (
+    index: number,
+    u: number,
+    v: number,
+    face: number,
+    w?: number,
+    front?: number,
+    level?: number,
+  ) => void,
+) {
   // The cross-passage 0502 turns past the clinic's recessed single leaf.
   partition(b, [-7.914, -12.945], [-7.914, -15.756], ceiling, chalk);
   partition(b, [-7.914, -12.945], [1.372, -12.945], ceiling, chalk);

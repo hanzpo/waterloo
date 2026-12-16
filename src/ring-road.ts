@@ -1,4 +1,3 @@
-
 import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { atZ, ringPaving } from "./ring-paving.ts";
@@ -74,7 +73,7 @@ const busApproach = new Set([
   "433.77,-212.43",
 ]);
 export function onRingRoad(type: string, p: any, i: number) {
-  if (southTrailReplaces(type,p,i)) return true;
+  if (southTrailReplaces(type, p, i)) return true;
   const [x, z] = p[i - 1];
   if (x > 316 && z < -36 && inTerminalLot(type, p, i)) return true;
   if (type === "unclassified")
@@ -216,7 +215,7 @@ export function ringRoad(b: Build) {
   const { slab, band, curb, stripe, line, yellow } = p;
   tutteJunction(b, p, west[0], east[0], walk[0]);
   laurelTrail(p);
-  southTrail(b,p);
+  southTrail(b, p);
   terminalRoad(p);
   terminalParking(b, p);
   band(west, middle);
@@ -295,7 +294,10 @@ export function ringRoad(b: Build) {
   ]) {
     const c = Math.cos(angle),
       s = Math.sin(angle);
-    const at = (u: number, v: number): [number, number] => [x + u * c + v * s, z - u * s + v * c];
+    const at = (u: number, v: number): [number, number] => [
+      x + u * c + v * s,
+      z - u * s + v * c,
+    ];
     for (const u of [-0.996, -0.33, 0.337, 1.011])
       slab(
         [at(u - 0.243, 0.25), at(u + 0.243, 0.25), at(u, -0.362)],
@@ -310,7 +312,8 @@ export function ringRoad(b: Build) {
 }
 
 function davisWalk({ slab, band }: ReturnType<typeof ringPaving>) {
-  const pave = (p: number[][] | (number[] | undefined)[]) => slab(p, t.court, 0.036);
+  const pave = (p: number[][] | (number[] | undefined)[]) =>
+    slab(p, t.court, 0.036);
   // Under the barrel vault the bicycle racks and the entrance apron
   // share a continuous field of pavers. The opening faces the curb.
   pave([
@@ -413,7 +416,12 @@ function davisWalk({ slab, band }: ReturnType<typeof ringPaving>) {
 // Wheelchair spaces have a diagonal access aisle on the north side.
 // The other stalls have short T markings. The full-width hatches are
 // confined to the 3.7 metre bus lane, including the tapered tail.
-function bayPaint({ line, stripe, decal, yellow }: ReturnType<typeof ringPaving>) {
+function bayPaint({
+  line,
+  stripe,
+  decal,
+  yellow,
+}: ReturnType<typeof ringPaving>) {
   const bay = (z: number, d = 0): [number, number] => [atZ(west, z)[0] + d, z];
   function cross(z: number, from: number, to: number, w = 0.107) {
     line(bay(z, from), bay(z - to * 0.192, to), w, yellow, 0.028);

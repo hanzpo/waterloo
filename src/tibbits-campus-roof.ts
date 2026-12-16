@@ -4,11 +4,18 @@ import { tibbits, threshold, solarPosts } from "./tibbits-campus-plan.ts";
 const { point } = tibbits;
 const frame = 0x9eacb3;
 
-export function canopy(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campusMesh>) {
-  const left = 54.2, right = 156.6, base = 11.78, top = 13.31;
+export function canopy(
+  m: ReturnType<typeof campusMesh>,
+  near: ReturnType<typeof campusMesh>,
+) {
+  const left = 54.2,
+    right = 156.6,
+    base = 11.78,
+    top = 13.31;
   for (const u of solarPosts) {
     for (const v of [-5.55, -13.5]) {
-      const front = v > -10, collar = front ? 1.32 : 1.49;
+      const front = v > -10,
+        collar = front ? 1.32 : 1.49;
       m.post(u, v, 0.425, front ? 0.35 : threshold - 0.025, collar, 0xbcb8af);
       m.post(u, v, 0.245, collar, collar + 0.23, 0x505a62);
       m.post(u, v, 0.228, collar + 0.23, base + 0.02, 0x909ca4);
@@ -22,16 +29,23 @@ export function canopy(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof
         m.beam([u, base - 0.08, v], [u + x, top, chord], 0.095, frame);
     }
   }
-  for (const [x, y] of [[55.8, 11.52], [127.8, 10.32], [145.4, 10.32]]) {
+  for (const [x, y] of [
+    [55.8, 11.52],
+    [127.8, 10.32],
+    [145.4, 10.32],
+  ]) {
     for (const z of [-3.55, -11.55])
       m.shell(x - 0.18, z - 0.18, x + 0.18, z + 0.18, y, base, "steel", frame);
   }
   for (let j = 0; j < 4; j++) {
-    const front = -1.55 - j * 4, back = front - 2.05;
+    const front = -1.55 - j * 4,
+      back = front - 2.05;
     for (let i = 0; i < 16; i++) {
       const x = left + i * 6.4;
-      const a = point(x, back), b = point(x, front);
-      const c = point(x + 6.4, front), d = point(x + 6.4, back);
+      const a = point(x, back),
+        b = point(x, front);
+      const c = point(x + 6.4, front),
+        d = point(x + 6.4, back);
       m.quad(a, b, c, d, [13.87, 13.32], [13.32, 13.87], "pv");
       m.quad(b, a, d, c, [13.24, 13.79], [13.79, 13.24], "rack");
     }
@@ -41,7 +55,8 @@ export function canopy(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof
     m.beam([left, base, bottom], [right, base, bottom], 0.083, frame);
     m.beam([left, top, front], [right, top, front], 0.073, frame);
     for (let i = 0; i < 32; i++) {
-      const x = left + i * 3.2, pivot = [x + 1.6, base, bottom];
+      const x = left + i * 3.2,
+        pivot = [x + 1.6, base, bottom];
       const lattice = !j ? m : near;
       lattice.beam(pivot, [x, top, front], 0.054, frame);
       lattice.beam(pivot, [x + 3.2, top, front], 0.054, frame);
@@ -56,14 +71,32 @@ export function canopy(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof
   }
 }
 
-function condensers(m: ReturnType<typeof campusMesh>, x: number, z: number, h: number, cols: number, rows: number, size: number) {
-  const w = cols * size, d = rows * size;
+function condensers(
+  m: ReturnType<typeof campusMesh>,
+  x: number,
+  z: number,
+  h: number,
+  cols: number,
+  rows: number,
+  size: number,
+) {
+  const w = cols * size,
+    d = rows * size;
   m.shell(x, z, x + w, z + d, h, h + 0.27, 0x6c7476, 0x7c868b);
   for (let i = 0; i < cols; i++) {
     for (let j = 0; j < rows; j++) {
-      const x0 = x + size * i + 0.09, z0 = z + size * j + 0.09;
-      m.shell(x0, z0, x0 + size - 0.18, z0 + size - 0.18, h + 0.27, h + size * 0.68,
-        "grille", "fan");
+      const x0 = x + size * i + 0.09,
+        z0 = z + size * j + 0.09;
+      m.shell(
+        x0,
+        z0,
+        x0 + size - 0.18,
+        z0 + size - 0.18,
+        h + 0.27,
+        h + size * 0.68,
+        "grille",
+        "fan",
+      );
     }
   }
 }
@@ -77,10 +110,14 @@ export function plant(m: ReturnType<typeof campusMesh>) {
   m.post(165.2, -28.1, 0.56, 24.57, 25.7, 0xc0c2c1, 8);
   m.post(168.1, -29.6, 0.47, 24.57, 25.42, 0xacabaa, 8);
   for (const [x, z, w, d, h, height] of [
-    [21.8, -76.9, 6.45, 10.85, 10.32, 2.04], [53, -83.4, 7.7, 4.6, 10.32, 1.78],
-    [84.6, -85, 11.6, 5.6, 10.32, 2.15], [126.9, -76.2, 5.2, 10.7, 10.32, 2.09],
-    [14.9, -12.7, 10.5, 3.15, 17.08, 1.52], [27.8, -25.2, 8.9, 2.12, 17.08, 1.18],
-  ]) m.shell(x, z, x + w, z + d, h, h + height, "grille", "steel");
+    [21.8, -76.9, 6.45, 10.85, 10.32, 2.04],
+    [53, -83.4, 7.7, 4.6, 10.32, 1.78],
+    [84.6, -85, 11.6, 5.6, 10.32, 2.15],
+    [126.9, -76.2, 5.2, 10.7, 10.32, 2.09],
+    [14.9, -12.7, 10.5, 3.15, 17.08, 1.52],
+    [27.8, -25.2, 8.9, 2.12, 17.08, 1.18],
+  ])
+    m.shell(x, z, x + w, z + d, h, h + height, "grille", "steel");
   for (const x of [116.4, 120.5]) condensers(m, x, -65.25, 10.32, 1, 2, 2.24);
   for (const z of [-76.3, -70.7]) condensers(m, 40.9, z, 10.32, 1, 2, 2.2);
   condensers(m, 44.7, -12.8, 17.08, 1, 1, 2.26);

@@ -63,7 +63,11 @@ export function isLaurier(code: string) {
   return codes.has(code);
 }
 
-export function laurierLevel(x: number, z: number, height: number | Matrix4 = 0) {
+export function laurierLevel(
+  x: number,
+  z: number,
+  height: number | Matrix4 = 0,
+) {
   for (const site of sites) {
     const level = site[1](x, z, height);
     if (level !== undefined) return level;
@@ -117,7 +121,10 @@ function lazName(x: number, z: number, height: number) {
   if (!p) return "";
   const [u, v] = p;
   if (height > 2.6 && galleryLevel(u, v, height) !== undefined)
-    return "Lazaridis Hall gallery, floor " + (height < 6.725 ? 2 : height < 11.175 ? 3 : 4);
+    return (
+      "Lazaridis Hall gallery, floor " +
+      (height < 6.725 ? 2 : height < 11.175 ? 3 : 4)
+    );
   if (auditorium(u, v)) return "Lazaridis Hall LH1001";
   if (u > -6.46 && u < 25.1 && v > 20.32 && v < 28.15)
     return "Lazaridis Hall student clubs";

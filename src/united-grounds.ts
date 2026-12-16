@@ -23,7 +23,10 @@ const paths = new Map([
   [-269.32, 233.68],
   [-285.69, 231.42],
 ]);
-export function unitedWalk(t: string, p: string | (number[] | undefined)[] | (string | number[] | undefined)[]) {
+export function unitedWalk(
+  t: string,
+  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+) {
   const [x, z] = p[0] as any;
   return (
     (t === "footway" && paths.get(x) === z) ||
@@ -52,7 +55,10 @@ export const unitedTrees = [
 
 // Spacing follows the two arcs either side of the main entrance and the
 // narrow planting strips on the retaining wall below Alumni Hall.
-function rooted([u, v, angle, size]: number[], sink: number): [number, number, number, number, number] {
+function rooted(
+  [u, v, angle, size]: number[],
+  sink: number,
+): [number, number, number, number, number] {
   const [x, z] = point(u, v);
   return [x, z, angle, size, collegeGrade(x, z)! - sink * size];
 }
@@ -83,7 +89,17 @@ export function unitedShrubs() {
   });
 }
 
-export function unitedFlowers(set: (model: any, width: number, points: number[][], range: number, tint?: number[]) => void, sedge: any, blooms: any) {
+export function unitedFlowers(
+  set: (
+    model: any,
+    width: number,
+    points: number[][],
+    range: number,
+    tint?: number[],
+  ) => void,
+  sedge: any,
+  blooms: any,
+) {
   // prettier-ignore
   const beds = [
     [21.319,46.376,21.58,50.056,7],[21.84,51.431,22.842,57.401,8],
@@ -92,7 +108,8 @@ export function unitedFlowers(set: (model: any, width: number, points: number[][
     [77.239,47.061,82.953,49.831,8],[84.211,48.864,92.71,49.696,10],
     [99.119,53.633,101.816,50.662,7],[97.541,44.011,99.668,47.133,6],
   ];
-  const grass: [number, number, number, number, number][] = [], flowers: [number, number, number, number, number][] = [];
+  const grass: [number, number, number, number, number][] = [],
+    flowers: [number, number, number, number, number][] = [];
   for (const [u, v, s, t, count] of beds) {
     for (let i = 0; i < count; i++) {
       const fraction = i / count;

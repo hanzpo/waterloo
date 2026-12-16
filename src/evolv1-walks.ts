@@ -3,7 +3,16 @@ import type { FrontageMesh } from "./king-student-mesh.ts";
 import { axes } from "./plan.ts";
 
 export const site = axes(251.3, -1091.42, -0.0075);
-const walks: [number, number, number, number, string, number, number?, number?][] = [
+const walks: [
+  number,
+  number,
+  number,
+  number,
+  string,
+  number,
+  number?,
+  number?,
+][] = [
   [-0.34, -3.52, 64.8, 0.36, "concrete", 0.031, 12],
   [64.8, -3.77, 71.6, 2.42, "paver", 0.035, 2, 2],
   [71.6, -3.82, 97.7, 2.2, "concrete", 0.032, 5],
@@ -49,19 +58,45 @@ export function evolv1Level(x: number, z: number) {
 const concrete = 0xccc9be;
 const stripe = 0xf0eeea;
 
-export function approaches(mesh: FrontageMesh, at: (u: number, v: number) => Point, road: GroundSheet) {
-  function surface(l: number, t: number, r: number, b: number, skin: string | number = "concrete", height = 0.031, cols = 1, rows = 1) {
+export function approaches(
+  mesh: FrontageMesh,
+  at: (u: number, v: number) => Point,
+  road: GroundSheet,
+) {
+  function surface(
+    l: number,
+    t: number,
+    r: number,
+    b: number,
+    skin: string | number = "concrete",
+    height = 0.031,
+    cols = 1,
+    rows = 1,
+  ) {
     const dx = (r - l) / cols,
       dz = (b - t) / rows;
     for (let i = 0; i < cols; i++)
       for (let j = 0; j < rows; j++) {
         const x = l + i * dx,
           z = t + j * dz;
-        mesh.quad(at(x, z + dz), at(x + dx, z + dz), at(x + dx, z), at(x, z), height, height, skin);
+        mesh.quad(
+          at(x, z + dz),
+          at(x + dx, z + dz),
+          at(x + dx, z),
+          at(x, z),
+          height,
+          height,
+          skin,
+        );
       }
   }
   function plot(l: number, t: number, r: number, b: number) {
-    const border = (d: number): [Point, Point, Point, Point] => [at(l + d, t + d), at(l + d, b - d), at(r - d, b - d), at(r - d, t + d)];
+    const border = (d: number): [Point, Point, Point, Point] => [
+      at(l + d, t + d),
+      at(l + d, b - d),
+      at(r - d, b - d),
+      at(r - d, t + d),
+    ];
     const outer = border(0),
       inner = border(0.13);
     for (let i = 0; i < 4; i++) {
@@ -79,7 +114,8 @@ export function approaches(mesh: FrontageMesh, at: (u: number, v: number) => Poi
     }
   }
   function access(l: number, r: number, lanes: number[][]) {
-    for (const [x, z] of lanes) surface(x - 0.66, z, x + 0.66, z + 1.24, "access", 0.025);
+    for (const [x, z] of lanes)
+      surface(x - 0.66, z, x + 0.66, z + 1.24, "access", 0.025);
     for (const x of [l, r]) {
       surface(x - 0.04, 37.86, x + 0.04, 43.09, stripe, 0.026);
       for (let i = 0; i < 7; i++) {

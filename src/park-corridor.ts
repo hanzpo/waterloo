@@ -1,5 +1,3 @@
-
-
 import type { railLine } from "./rail.ts";
 import type { MeshBasicMaterial } from "three";
 import { parkPoint } from "./ion-park.ts";
@@ -10,7 +8,11 @@ import { parkGrade } from "./park-grade.ts";
 // The splayed flanks over the water are part of ParkSpans.
 export { waterSpan };
 
-export function parkFences(b: any, lines: ReturnType<typeof railLine>[], mesh: MeshBasicMaterial) {
+export function parkFences(
+  b: any,
+  lines: ReturnType<typeof railLine>[],
+  mesh: MeshBasicMaterial,
+) {
   const steel = 0x272c2e;
   for (const [side, first, line] of [
     [-1, parkPoint(121.44, -6.683), lines[0]],
@@ -94,7 +96,9 @@ export function parkFences(b: any, lines: ReturnType<typeof railLine>[], mesh: M
               steel,
             );
           }
-          b.walls.below(Math.max(h, y) + 1.382).add([a, d], [x, z], 0.053, false).top = 1.382;
+          b.walls
+            .below(Math.max(h, y) + 1.382)
+            .add([a, d], [x, z], 0.053, false).top = 1.382;
         } else b.box(x, y + 0.65, z, 0.064, 1.49, 0.064, steel);
         prev = [x, y, z];
       }

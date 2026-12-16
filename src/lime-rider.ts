@@ -14,7 +14,21 @@ const wheelbase = limeLayout.frontAxle[2] - limeLayout.rearAxle[2];
 
 // Pose the hands and the front assembly from the same sample. Remote riders
 // have positions and headings but no local velocity or controller inputs.
-export function limeMotion(last: any, p: Player | { state: string; turn: number; ride: number; speed: number; x: number; z: number; angle: number }, dt: number) {
+export function limeMotion(
+  last: any,
+  p:
+    | Player
+    | {
+        state: string;
+        turn: number;
+        ride: number;
+        speed: number;
+        x: number;
+        z: number;
+        angle: number;
+      },
+  dt: number,
+) {
   const s = last ?? { steer: 0, brake: 0, travel: 0, crank: 0 };
   const rolling = p.state !== "mount" && p.state !== "dismount";
   // Aboard a bus or a train only the roll along its floor turns the wheels.
@@ -50,7 +64,14 @@ export function limeMotion(last: any, p: Player | { state: string; turn: number;
   return s;
 }
 
-function align(root: Group, x: number, z: number, yaw: number, h: number, lean: number) {
+function align(
+  root: Group,
+  x: number,
+  z: number,
+  yaw: number,
+  h: number,
+  lean: number,
+) {
   const a = wheelbase * 0.5,
     dx = Math.sin(yaw) * a,
     dz = Math.cos(yaw) * a;
@@ -64,9 +85,26 @@ function align(root: Group, x: number, z: number, yaw: number, h: number, lean: 
 
 // The local player owns the parked set. Peer slots request just one moving
 // rig, lazily, when the first scooter actually enters that slot.
-export function limeRigs(scene: Scene, root: Group, { lime, phone }: { lime: GLTF; phone?: boolean }, parked: any, camera?: PerspectiveCamera | { position: Vector3 }) {
+export function limeRigs(
+  scene: Scene,
+  root: Group,
+  { lime, phone }: { lime: GLTF; phone?: boolean },
+  parked: any,
+  camera?: PerspectiveCamera | { position: Vector3 },
+) {
   if (!lime) return () => {};
-  let ridden: ReturnType<typeof createLime>, cycle: { root: Group; update: (value0?: { travel?: number; crank?: number; steer?: number; ride?: number }) => void } | null, cyclePaint: any, inverse: Matrix4;
+  let ridden: ReturnType<typeof createLime>,
+    cycle: {
+      root: Group;
+      update: (value0?: {
+        travel?: number;
+        crank?: number;
+        steer?: number;
+        ride?: number;
+      }) => void;
+    } | null,
+    cyclePaint: any,
+    inverse: Matrix4;
   const active = new Map<any, any>();
   const spare: any[] = [];
   const range2 = parkedRange(phone!) ** 2;
@@ -76,39 +114,43 @@ export function limeRigs(scene: Scene, root: Group, { lime, phone }: { lime: GLT
     // assigning so fast travel can reuse every rig from the previous area.
     for (const [s, model] of active) {
       if (
-        !p.indoor && s !== p.board && !s.held &&
+        !p.indoor &&
+        s !== p.board &&
+        !s.held &&
         (s.aboard || model.spot === s.x + "," + s.z) &&
         !s.away &&
         (s.x - eye.x) ** 2 + (s.z - eye.z) ** 2 < range2
-      ) continue;
+      )
+        continue;
       model.root.visible = false;
       model.detail(Infinity, phone);
       model.root.removeFromParent();
       active.delete(s);
       spare.push(model);
     }
-    if (!p.indoor) for (const s of parked.near?.(eye) ?? parked) {
-      const { x, z, angle } = s;
-      const d2 = (x - eye.x) ** 2 + (z - eye.z) ** 2;
-      if (s === p.board || d2 >= range2) continue;
-      let model = active.get(s);
-      if (!model) {
-        model = spare.pop() ?? createLime(lime, { parked: true });
-        active.set(s, model);
-        scene.add(model.root);
-        model.root.visible = true;
-        model.spot = s.aboard ? null : x + "," + z;
-        if (!s.aboard) align(model.root, x, z, angle, groundY(x, z), 0);
+    if (!p.indoor)
+      for (const s of parked.near?.(eye) ?? parked) {
+        const { x, z, angle } = s;
+        const d2 = (x - eye.x) ** 2 + (z - eye.z) ** 2;
+        if (s === p.board || d2 >= range2) continue;
+        let model = active.get(s);
+        if (!model) {
+          model = spare.pop() ?? createLime(lime, { parked: true });
+          active.set(s, model);
+          scene.add(model.root);
+          model.root.visible = true;
+          model.spot = s.aboard ? null : x + "," + z;
+          if (!s.aboard) align(model.root, x, z, angle, groundY(x, z), 0);
+        }
+        if (s.aboard) {
+          model.root.position.set(x, s.y, z);
+          model.root.rotation.set(0, angle, 0);
+        }
+        const d = camera
+          ? camera.position.distanceTo(model.root.position)
+          : Math.sqrt(d2);
+        model.detail(d, phone);
       }
-      if (s.aboard) {
-        model.root.position.set(x, s.y, z);
-        model.root.rotation.set(0, angle, 0);
-      }
-      const d = camera
-        ? camera.position.distanceTo(model.root.position)
-        : Math.sqrt(d2);
-      model.detail(d, phone);
-    }
     const pedal = p.board?.kind === "bike";
     if (cycle && (!drive || !pedal || cyclePaint !== p.board.paint)) {
       cycle.root.removeFromParent();

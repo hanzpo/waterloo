@@ -61,7 +61,15 @@ function paint(g: CanvasRenderingContext2D) {
     g.fillStyle = c;
     g.fillRect(x, y, w, h);
   }
-  function label(text: any, x: number, y: number, size: number, w: number, c: string | number, weight = 600) {
+  function label(
+    text: any,
+    x: number,
+    y: number,
+    size: number,
+    w: number,
+    c: string | number,
+    weight = 600,
+  ) {
     g.font = weight + " " + size + "px Jost";
     g.fillStyle = c as any;
     g.textAlign = "center";
@@ -125,7 +133,10 @@ function paint(g: CanvasRenderingContext2D) {
     for (let j = 0; j < 10; j++) {
       const theta = (j * Math.PI) / 5;
       const radius = j % 2 ? 8 : 20;
-      g.lineTo(w * 0.958 + radius * Math.sin(theta), h / 2 - radius * Math.cos(theta));
+      g.lineTo(
+        w * 0.958 + radius * Math.sin(theta),
+        h / 2 - radius * Math.cos(theta),
+      );
     }
     g.fillStyle = "#eec651";
     g.fill();
@@ -156,7 +167,9 @@ function paint(g: CanvasRenderingContext2D) {
       const y = [98, 244, 98, 244, 161, 303][i];
       rect(x, y, 111, 22, blue);
       label("Stop " + id, x + 55, y + 11, 16, 106, white);
-      routes.forEach(([n, dest], j) => label(n + "  " + dest, x + 55, y + 34 + j * 19, 15, 106, blue));
+      routes.forEach(([n, dest], j) =>
+        label(n + "  " + dest, x + 55, y + 34 + j * 19, 15, 106, blue),
+      );
     }
     label("Grand River Transit", w / 2, h - 19, 21, w - 28, blue);
   });
@@ -175,12 +188,21 @@ export function boardwalkSigns(group: Group, edges: Edge[]) {
   if (!material) {
     const map = canvas(1024, 1024, paint);
     map.flipY = false;
-    material = new MeshStandardMaterial({ map, alphaTest: 0.46, vertexColors: true });
+    material = new MeshStandardMaterial({
+      map,
+      alphaTest: 0.46,
+      vertexColors: true,
+    });
   }
   return frontageMesh(group, edges, { images, material });
 }
 
-export interface Options { pole: (u: any, v: any, y: any, d: any, h: any, c: any) => void; box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void; signs: FrontageMesh; wall: (a: any, q: any, r: any, lo: any, hi: any) => number }
+export interface Options {
+  pole: (u: any, v: any, y: any, d: any, h: any, c: any) => void;
+  box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void;
+  signs: FrontageMesh;
+  wall: (a: any, q: any, r: any, lo: any, hi: any) => number;
+}
 
 export function boardwalkFlags({ pole, box, signs, wall }: Options) {
   for (const [id, u, v] of flags) {

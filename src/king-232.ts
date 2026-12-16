@@ -1,11 +1,14 @@
 import { axes } from "./plan.ts";
 
 export const king232 = axes(1643, 277, -0.169);
-const lobby = 0.084, hub = 3.515;
-export const king232Doors = [{
-  ...king232.door("K232", -18.947, -0.4695, -Math.PI / 2, 2.042, lobby),
-  hardware: 0x403630,
-}];
+const lobby = 0.084,
+  hub = 3.515;
+export const king232Doors = [
+  {
+    ...king232.door("K232", -18.947, -0.4695, -Math.PI / 2, 2.042, lobby),
+    hardware: 0x403630,
+  },
+];
 
 function site(x: number, z: number) {
   if (x < 1611 || x > 1665 || z < 260 || z > 290) return;

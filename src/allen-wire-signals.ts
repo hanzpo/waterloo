@@ -1,5 +1,10 @@
 import type { Texture, Group } from "three";
-import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial } from "three";
+import {
+  BufferGeometry,
+  Float32BufferAttribute,
+  Mesh,
+  MeshBasicMaterial,
+} from "three";
 import { gateTime, headway, northArrival } from "./ion.ts";
 import { halfLength } from "./rail.ts";
 
@@ -12,7 +17,13 @@ const side = [0, 2, 0, 1],
   clearSide = [0, 2, 0, 0],
   amberSide = [0, 1, 0, 0];
 
-function junction(south: any, north: any, a: string | number, b: string | number, at: string | number) {
+function junction(
+  south: any,
+  north: any,
+  a: string | number,
+  b: string | number,
+  at: string | number,
+) {
   function pass(trip: any, v: string | number, offset: number) {
     const { line } = trip;
     return trip.phaseAt(line[at](v) + offset);
@@ -23,7 +34,8 @@ function junction(south: any, north: any, a: string | number, b: string | number
   const tail = northArrival - pass(north, a, -halfLength);
   // Combine the nearest pair of passes into one King green. Cross
   // traffic and pedestrians can use the longer gap between trains.
-  const shift = headway * Math.round((first + last - back - tail) / (2 * headway));
+  const shift =
+    headway * Math.round((first + last - back - tail) / (2 * headway));
   const start = Math.min(first, back + shift),
     end = Math.max(last, tail + shift);
   const centre = (start + end) / 2,
@@ -58,7 +70,10 @@ const crossings: [string, number, number, string?][] = [
   ["kingWellington", 65, 28],
 ];
 const states = Object.fromEntries(crossings.map(([key]) => [key, closed]));
-let version = 0, route: any, phases: ((clock: any) => number[])[], last: number;
+let version = 0,
+  route: any,
+  phases: ((clock: any) => number[])[],
+  last: number;
 export function allenSignals(clock: number, trips: any[]) {
   if (route !== trips) {
     phases = crossings.map(([, a, b, at]) =>
@@ -68,7 +83,8 @@ export function allenSignals(clock: number, trips: any[]) {
   } else if (last === clock) return states;
   last = clock;
   for (let i = 0; i < phases.length; i++) {
-    const key = crossings[i][0], state = phases[i](clock);
+    const key = crossings[i][0],
+      state = phases[i](clock);
     if (states[key] !== state) {
       states[key] = state;
       version++;
@@ -84,16 +100,51 @@ export function signalFaces(group: Group, map: Texture) {
   const positions: number[] = [],
     coords: number[] = [],
     indices: number[] = [],
-    heads: { crossing: any; column: any; start: number; x: number; w: number }[] = [];
-  function lamp(crossing: any, column: number, a: any[], b: any[], y: number, top: number) {
+    heads: {
+      crossing: any;
+      column: any;
+      start: number;
+      x: number;
+      w: number;
+    }[] = [];
+  function lamp(
+    crossing: any,
+    column: number,
+    a: any[],
+    b: any[],
+    y: number,
+    top: number,
+  ) {
     const start = positions.length / 3,
       walk = column >= 2;
     const x = walk ? 1154 : 1798,
       w = walk ? 124 : 80;
     const lo = (walk ? 874 : 734) / 1024,
       hi = (walk ? 746 : 518) / 1024;
-    positions.push(a[0], y, a[1], b[0], y, b[1], b[0], top, b[1], a[0], top, a[1]);
-    coords.push(x / 2048, lo, (x + w) / 2048, lo, (x + w) / 2048, hi, x / 2048, hi);
+    positions.push(
+      a[0],
+      y,
+      a[1],
+      b[0],
+      y,
+      b[1],
+      b[0],
+      top,
+      b[1],
+      a[0],
+      top,
+      a[1],
+    );
+    coords.push(
+      x / 2048,
+      lo,
+      (x + w) / 2048,
+      lo,
+      (x + w) / 2048,
+      hi,
+      x / 2048,
+      hi,
+    );
     indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
     heads.push({ crossing, column, start, x, w });
   }

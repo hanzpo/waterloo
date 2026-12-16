@@ -50,7 +50,19 @@ const events = new Set([
   "dent",
   "hit",
 ]);
-const json = (data: { error?: string; signedIn?: boolean; email?: any; profile?: any; now?: number; players?: any; events?: any; kicked?: boolean }, status = 200) =>
+const json = (
+  data: {
+    error?: string;
+    signedIn?: boolean;
+    email?: any;
+    profile?: any;
+    now?: number;
+    players?: any;
+    events?: any;
+    kicked?: boolean;
+  },
+  status = 200,
+) =>
   new Response(JSON.stringify(data), {
     status,
     headers: {
@@ -209,10 +221,7 @@ async function admin(request: ServerRequest, env: Env, ctx: Context) {
     if (request.headers.get("Origin") !== url.origin)
       return new Response(null, { status: 403 });
     const { room, id } = await request.json().catch(() => ({}));
-    if (
-      (!roomKey.test(room) && !publicKey.test(room)) ||
-      !Number.isInteger(id)
-    )
+    if ((!roomKey.test(room) && !publicKey.test(room)) || !Number.isInteger(id))
       return new Response(null, { status: 400 });
     return json({
       kicked: await ctx.exports.CampusRoom.getByName(room).kick(id),
@@ -233,7 +242,21 @@ export class Admin extends DurableObject {
       "CREATE TABLE IF NOT EXISTS rooms (key TEXT PRIMARY KEY, seen INTEGER)",
     );
   }
-  record({ at, room, kind, player, name, text = "" }: { at: number; room: any; kind: string; player: any; name: string; text?: string }) {
+  record({
+    at,
+    room,
+    kind,
+    player,
+    name,
+    text = "",
+  }: {
+    at: number;
+    room: any;
+    kind: string;
+    player: any;
+    name: string;
+    text?: string;
+  }) {
     this.sql.exec(
       "INSERT INTO events VALUES (?, ?, ?, ?, ?, ?)",
       at,
@@ -249,10 +272,7 @@ export class Admin extends DurableObject {
       at,
     );
     if (Math.random() < 0.01)
-      this.sql.exec(
-        "DELETE FROM events WHERE at < ?",
-        at - 90 * 86400000,
-      );
+      this.sql.exec("DELETE FROM events WHERE at < ?", at - 90 * 86400000);
   }
   history(before: any) {
     return this.sql
@@ -326,7 +346,10 @@ export class CampusRoom extends DurableObject {
   near(a: any, b: any) {
     return !publicKey.test(this.key) || inSight(a.state, b.state);
   }
-  post(target: Socket, message: string | (string | number)[] | (string | (string | number)[])[]) {
+  post(
+    target: Socket,
+    message: string | (string | number)[] | (string | (string | number)[])[],
+  ) {
     if (target.readyState !== 1) return;
     try {
       target.send(
@@ -419,7 +442,11 @@ export class CampusRoom extends DurableObject {
       zone: p.state?.[0] ?? null,
       x: p.state ? Math.round(p.state[1]) : null,
       z: p.state ? Math.round(p.state[2]) : null,
-      doing: p.state ? ((carOf(p.state)! as number) >= 0 ? "drive" : states[p.state[4]]) : null,
+      doing: p.state
+        ? (carOf(p.state)! as number) >= 0
+          ? "drive"
+          : states[p.state[4]]
+        : null,
     }));
   }
   reject(peer: any, reason: string, message: string) {
@@ -453,14 +480,14 @@ export class CampusRoom extends DurableObject {
   shareBuses(report: any) {
     if (!report[2].length) return;
     (this.busNews as any[]).push(report);
-    this.busTimer ??= (setTimeout(
+    this.busTimer ??= setTimeout(
       () => {
         this.busTimer = null;
         this.busSent = Date.now();
         this.tell(["buses", this.busNews.splice(0)]);
       },
       Math.max(0, this.busSent + 200 - Date.now()),
-    ) as any);
+    ) as any;
   }
   park(state: Edge) {
     this.tell(["park", this.vehicles.leave(state, Date.now())]);
@@ -472,7 +499,12 @@ export class CampusRoom extends DurableObject {
       this.tell(["home", id]);
   }
   // A state can only put a player in a vehicle that nobody else has.
-  board(ws: Socket, peer: any, state: Edge | (number | undefined)[], now: number) {
+  board(
+    ws: Socket,
+    peer: any,
+    state: Edge | (number | undefined)[],
+    now: number,
+  ) {
     const had = vehicleOf(peer.state);
     let want = vehicleOf(state);
     if (want === had) return state;
@@ -530,7 +562,9 @@ export class CampusRoom extends DurableObject {
     this.announce(ws, "joined", { id, name });
     const { kv } = this.ctx.storage;
     const cuts: any = [];
-    for (const [key, [side, at, mode]] of ([...kv.list({ prefix: "cut:" })] as any[])) {
+    for (const [key, [side, at, mode]] of [
+      ...kv.list({ prefix: "cut:" }),
+    ] as any[]) {
       const age = (now - at) / 1000;
       if (age < mendTime) cuts.push([key.slice(4), side, age, mode]);
       else kv.delete(key);
@@ -552,7 +586,7 @@ export class CampusRoom extends DurableObject {
     );
   }
   schedule() {
-    this.timer ??= (setTimeout(() => this.relay(), relayTick) as any);
+    this.timer ??= setTimeout(() => this.relay(), relayTick) as any;
   }
   // Moves are merged and sent once a tick, one frame per client, so a full
   // shard costs one send per player per tick instead of one per pair.
@@ -792,7 +826,8 @@ export class CampusRoom extends DurableObject {
   }
   // Replies reach only the admin who typed the command.
   command(ws: Socket, text: string, now: number) {
-    const reply = (line: string) => this.post(ws, ["chat", [-1, "Admin", line]]);
+    const reply = (line: string) =>
+      this.post(ws, ["chat", [-1, "Admin", line]]);
     const [verb, ...rest] = text.slice(1).split(" ");
     const arg = rest.join(" ").trim();
     const others = Array.from(this.clients).filter(([target]) => target !== ws);
@@ -880,7 +915,13 @@ export interface Client {
   sawed?: number;
 }
 
-function client(saved: { id: number; state: null; name: string; admin?: boolean; tab: string | null }) {
+function client(saved: {
+  id: number;
+  state: null;
+  name: string;
+  admin?: boolean;
+  tab: string | null;
+}) {
   return {
     admin: false,
     active: Date.now(),

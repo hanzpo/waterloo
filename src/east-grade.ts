@@ -13,7 +13,12 @@ import { laneCut } from "./service-grade.ts";
 import { northfieldGrade } from "./northfield-floor.ts";
 import { northlandGrade } from "./northland-floor.ts";
 import { universityRise } from "./university-rail.ts";
-import { extendUniversity, surveyLimit, universityEdge, universityOutside } from "./university-grade.ts";
+import {
+  extendUniversity,
+  surveyLimit,
+  universityEdge,
+  universityOutside,
+} from "./university-grade.ts";
 // Cross sections from NRCan's one metre model. Relative to the main hall
 // at Davis. At the platform the returns include canopy, rails, and fencing.
 // Keep the running lines on one track bed, then drop into the swale.
@@ -111,7 +116,15 @@ function marketPoints(z: number, start: number[], edge: number[]) {
 // retaining line takes the first station and the road meets its kerb cuts.
 // The fifth station picks up the west shoulder of the paved Laurel Trail.
 // Keep the broad flat strip below E3 before the rise to the Plaza tracks.
-function row(z: number, approach: number[][], bed: number[], bank: number[][], edge: number[], lot?: number[], market?: number[]) {
+function row(
+  z: number,
+  approach: number[][],
+  bed: number[],
+  bank: number[][],
+  edge: number[],
+  lot?: number[],
+  market?: number[],
+) {
   const last = bank.at(-1)!;
   const [left, right, h] = bed;
   const aisle = market ?? [
@@ -225,11 +238,13 @@ function band(z: number) {
 
 export function eastGrade(x: number, z: number) {
   if (x > 1880 && z > 1000) return bridgeportGrade(x, z);
-  if (z < -2970 && z > -3120 && x > 2210 && x < 2370) return northlandGrade(x, z);
+  if (z < -2970 && z > -3120 && x > 2210 && x < 2370)
+    return northlandGrade(x, z);
   if (z < -2680 && x > 2270) return northfieldGrade(x, z);
-  if (x < tutteWest || x > surveyLimit(z) || z < north || z > universityEdge[1]) return;
-  if (z <= columbiaEnd && x >= columbiaStart) return columbiaWestGrade(x,z);
-  if (universityOutside(x,z)) return;
+  if (x < tutteWest || x > surveyLimit(z) || z < north || z > universityEdge[1])
+    return;
+  if (z <= columbiaEnd && x >= columbiaStart) return columbiaWestGrade(x, z);
+  if (universityOutside(x, z)) return;
   if (x < west && (z < -211.84 || z > -153.76)) return;
   if (z > laneCut[0][1] && z < laneCut[3][1] && x < laneCut[1][0]) return;
   if (x >= 604 && z <= housingEnd) {
@@ -272,7 +287,7 @@ export const crossings = [
 ];
 export const bevel = 0.444;
 export function crossingRise(x: number, z: number) {
-  if (z > 165) return universityRise(x,z);
+  if (z > 165) return universityRise(x, z);
   if (x < 297 || x > 357 || z < -188 || z > 42) return 0;
   for (const [cx, cz, a, width, span] of crossings) {
     if (Math.abs(z - cz) > width / 2 + 2) continue;

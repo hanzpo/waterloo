@@ -1,7 +1,8 @@
 import { axes } from "./plan.ts";
 
 // Arena east and south axes from the 2018 Lake Erie survey.
-const x = 447, z = 1038;
+const x = 447,
+  z = 1038;
 export const memorial = { x, z, base: -6.2, ...axes(x, z, 0.0719) };
 export const entranceSteps = [
   [78.1, 78.55, 0.3],

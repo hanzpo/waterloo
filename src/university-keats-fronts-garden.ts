@@ -3,16 +3,46 @@ import type { Point } from "./types.ts";
 import { axes } from "./plan.ts";
 import { p, trim, westBays } from "./university-keats-fronts-frame.ts";
 
-function plant(g: FrontageMesh, point: number[] | Point, i: number, tall: boolean) {
+function plant(
+  g: FrontageMesh,
+  point: number[] | Point,
+  i: number,
+  tall: boolean,
+) {
   const k = i * 2.41,
     height = tall ? 2.59 + 0.49 * Math.sin(k) : 0.77 + 0.19 * Math.cos(3 * k);
   const w = tall ? 0.64 : 0.83;
   const q = axes(point[0], point[1], k).point;
   const color = [0xbac8a5, 0xd3cdb0, 0xa8b599, 0xcfe0be][i % 4];
   g.wall(q(-w, 0), q(w, 0), -0.047, height, tall ? "hedge" : "leaf0", color);
-  g.wall(q(0, -w), q(0, w), -0.052, height * 0.96, tall ? "hedge" : "leaf1", color);
-  if (tall) g.wall(q(-0.72 * w, 0.72 * w), q(0.72 * w, -0.72 * w), -0.045, height * 0.97, "hedge", color);
-  else g.quad(q(-w, -w), q(-w, w), q(w, w), q(w, -w), height * 0.48, height * 0.62, "leaf1", color);
+  g.wall(
+    q(0, -w),
+    q(0, w),
+    -0.052,
+    height * 0.96,
+    tall ? "hedge" : "leaf1",
+    color,
+  );
+  if (tall)
+    g.wall(
+      q(-0.72 * w, 0.72 * w),
+      q(0.72 * w, -0.72 * w),
+      -0.045,
+      height * 0.97,
+      "hedge",
+      color,
+    );
+  else
+    g.quad(
+      q(-w, -w),
+      q(-w, w),
+      q(w, w),
+      q(w, -w),
+      height * 0.48,
+      height * 0.62,
+      "leaf1",
+      color,
+    );
 }
 
 export function garden(g: FrontageMesh, leaves: FrontageMesh) {
@@ -34,7 +64,12 @@ export function garden(g: FrontageMesh, leaves: FrontageMesh) {
       plant(leaves, p(-1.945, s), ++k, true);
     }
     for (let j = 0; j < 4; j++)
-      plant(leaves, p(-2.74 + 0.24 * Math.cos(k), mid - 1.52 + j * 0.94), ++k, false);
+      plant(
+        leaves,
+        p(-2.74 + 0.24 * Math.cos(k), mid - 1.52 + j * 0.94),
+        ++k,
+        false,
+      );
     for (let i = 0; i < 4; i++) {
       const a = bed[i + 2],
         b = bed[i + 3];
@@ -54,11 +89,30 @@ export function garden(g: FrontageMesh, leaves: FrontageMesh) {
   }
 }
 
-export function outbuilding(g: FrontageMesh, t: FrontageMesh, leaves: FrontageMesh) {
+export function outbuilding(
+  g: FrontageMesh,
+  t: FrontageMesh,
+  leaves: FrontageMesh,
+) {
   const point = axes(-296.458, 992.988, 0.098779).point;
-  const corners = [point(0, 0), point(0, 8.16), point(9.106, 8.16), point(9.106, 0)];
-  const eaves = [point(-0.22, -0.24), point(-0.22, 8.4), point(9.32, 8.4), point(9.32, -0.24)];
-  const ridge = [point(-0.22, 4.23), point(-0.22, 4.56), point(5.775, 4.56), point(5.775, 4.23)];
+  const corners = [
+    point(0, 0),
+    point(0, 8.16),
+    point(9.106, 8.16),
+    point(9.106, 0),
+  ];
+  const eaves = [
+    point(-0.22, -0.24),
+    point(-0.22, 8.4),
+    point(9.32, 8.4),
+    point(9.32, -0.24),
+  ];
+  const ridge = [
+    point(-0.22, 4.23),
+    point(-0.22, 4.56),
+    point(5.775, 4.56),
+    point(5.775, 4.23),
+  ];
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;
     const f = g.face(corners[i], corners[j]);
@@ -75,5 +129,6 @@ export function outbuilding(g: FrontageMesh, t: FrontageMesh, leaves: FrontageMe
   g.wall(ridge[0], ridge[1], 2.595, 3.63, "timber");
   g.wall(ridge[1], eaves[1], 2.595, [2.61, 3.63], "timber");
   g.cap(ridge, 3.63, "shingle");
-  for (let j = 0; j < 5; j++) plant(leaves, point(-0.55, 1.04 + j * 1.52), j + 72, false);
+  for (let j = 0; j < 5; j++)
+    plant(leaves, point(-0.55, 1.04 + j * 1.52), j + 72, false);
 }

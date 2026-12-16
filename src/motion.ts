@@ -1,4 +1,3 @@
-
 import { clamp } from "./scalar.ts";
 import type { Matrix4, Quaternion, Group, Vector3 } from "three";
 import type { Ragdoll } from "./ragdoll.ts";
@@ -102,11 +101,21 @@ import { mathHeight } from "./mc-floor.ts";
 import { smoothstep } from "./ease.ts";
 import { limeLayout } from "./lime-layout.ts";
 import { bikeLayout } from "./bike-layout.ts";
-export const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
-export const delta = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+export const damp = (a: number, b: number, k: number, dt: number) =>
+  a + (b - a) * (1 - Math.exp(-k * dt));
+export const delta = (a: number, b: number) =>
+  Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const none = Object.freeze([]);
-const cell = (x: number, z: number) => Math.floor(x / 10) * 10000 + Math.floor(z / 10);
-function eachCell(x: number, z: number, u: number, v: number, margin: number, visit: (key: any) => void) {
+const cell = (x: number, z: number) =>
+  Math.floor(x / 10) * 10000 + Math.floor(z / 10);
+function eachCell(
+  x: number,
+  z: number,
+  u: number,
+  v: number,
+  margin: number,
+  visit: (key: any) => void,
+) {
   const i1 = Math.floor((Math.max(x, u) + margin) / 10),
     j0 = Math.floor((Math.min(z, v) - margin) / 10),
     j1 = Math.floor((Math.max(z, v) + margin) / 10);
@@ -233,7 +242,23 @@ export class Walls {
   }
   // Probe the complete collision map without moving the caller or
   // requesting any door contacts. A query may ignore its own parked car.
-  blocked(p: Vector3 | Player | { x: number; y?: any; z: number; swing?: number; swingLimit?: number; nx?: number; nz?: number; width?: number }, r: number, skip?: WallEdge) {
+  blocked(
+    p:
+      | Vector3
+      | Player
+      | {
+          x: number;
+          y?: any;
+          z: number;
+          swing?: number;
+          swingLimit?: number;
+          nx?: number;
+          nz?: number;
+          width?: number;
+        },
+    r: number,
+    skip?: WallEdge,
+  ) {
     return this.resolve(p, r, false, true, skip);
   }
   resolve(p: any, r: number, camera = false, query = false, skip?: WallEdge) {
@@ -241,7 +266,8 @@ export class Walls {
     for (const s of this.near(p.x, p.z)) {
       if (
         s === skip ||
-        (camera && (!s.high || (s as any).water || (p.overCars && s.vehicle))) ||
+        (camera &&
+          (!s.high || (s as any).water || (p.overCars && s.vehicle))) ||
         (p.vault && !s.high && !s.vehicle && p.lift + 0.55 > (s.top ?? 1))
       )
         continue;
@@ -294,18 +320,47 @@ export class Player {
   declare provoked?: boolean;
   declare fighting?: boolean;
   declare move?: (dt: any, player?: any, walls?: any, hit?: any) => void;
-  declare react?: (side: number | undefined, damage: number | undefined, from: any, force?: number) => boolean;
+  declare react?: (
+    side: number | undefined,
+    damage: number | undefined,
+    from: any,
+    force?: number,
+  ) => boolean;
   declare provoke?: () => void;
   declare actionTime: number;
   declare alarm?: () => void;
   declare greet?: () => boolean;
   declare free?: () => boolean;
-  declare stumble?: (side: any, from: any, strength: any, deliberate: any) => boolean;
+  declare stumble?: (
+    side: any,
+    from: any,
+    strength: any,
+    deliberate: any,
+  ) => boolean;
   declare object?: Group;
-  declare render?: (world: any, library: any, dt: any, range: any, close: any, batch: any, seen?: boolean) => void;
+  declare render?: (
+    world: any,
+    library: any,
+    dt: any,
+    range: any,
+    close: any,
+    batch: any,
+    seen?: boolean,
+  ) => void;
   declare remote?: boolean;
-  declare sawing?: { bay: any; side: number; time: number; face: number } | null;
-  declare bending?: { bay: any; goal: any; face: number; time: number; pull: number } | null;
+  declare sawing?: {
+    bay: any;
+    side: number;
+    time: number;
+    face: number;
+  } | null;
+  declare bending?: {
+    bay: any;
+    goal: any;
+    face: number;
+    time: number;
+    pull: number;
+  } | null;
   declare squeezing?: { bay: any; goals: any; time: number } | null;
   declare ionPass?: boolean;
   declare car: Car | null;
@@ -569,8 +624,10 @@ export class Player {
     if (this.down) {
       // Nobody stands up while still rolling down the road.
       const tumbling =
-        this.limp && (this.limp.pinned || (!this.limp.still && this.limp.age < 9));
-      const least = tumbling && this.down > Player.riseTime ? Player.riseTime + 0.01 : 0;
+        this.limp &&
+        (this.limp.pinned || (!this.limp.still && this.limp.age < 9));
+      const least =
+        tumbling && this.down > Player.riseTime ? Player.riseTime + 0.01 : 0;
       this.down = Math.max(least, this.down - dt);
       if (!this.down) {
         this.limp = null;
@@ -623,7 +680,13 @@ export class Player {
     const rise = (ahead - behind) / 1.2;
     return Math.abs(rise) > 0.25 ? 0 : rise;
   }
-  scoot(dt: number, steer: number, throttle: number, brake: any, inside: boolean) {
+  scoot(
+    dt: number,
+    steer: number,
+    throttle: number,
+    brake: any,
+    inside: boolean,
+  ) {
     const lime = this.board?.kind === "bike" ? Player.bike : Player.lime;
     const rolling =
       this.vx * Math.sin(this.angle) + this.vz * Math.cos(this.angle);
@@ -772,7 +835,20 @@ export class Player {
     this.change("idle");
     this.gaitSpeed = undefined as any;
   }
-  step(dt: number, input: { x: number; y: number; run?: number | boolean; crouch?: number | boolean; brake?: any; up?: number | boolean }, cam: number, walls: Walls, inside: boolean) {
+  step(
+    dt: number,
+    input: {
+      x: number;
+      y: number;
+      run?: number | boolean;
+      crouch?: number | boolean;
+      brake?: any;
+      up?: number | boolean;
+    },
+    cam: number,
+    walls: Walls,
+    inside: boolean,
+  ) {
     this.time += dt;
     this.boost = Math.max(0, this.boost - dt);
     this.recover(dt);
@@ -1106,7 +1182,8 @@ export function groundY(x: number, z: number, height: any = 0) {
     const yard = needlesGrade(x, z);
     if (yard !== undefined) return yard;
   }
-  const grade = collegeLevel(x, z, height) ?? collegeGrade(x, z) ?? westGrade(x, z);
+  const grade =
+    collegeLevel(x, z, height) ?? collegeGrade(x, z) ?? westGrade(x, z);
   if (grade !== undefined) return grade;
   const deck = deckHeight(x, z);
   if (deck !== undefined) return deck;
@@ -1160,9 +1237,10 @@ export function groundY(x: number, z: number, height: any = 0) {
   // Residence forecourts. Keep the rider on the higher of the two slabs.
   const junction = kingUniversityLevel(x, z);
   const campus = laurierLevel(x, z, height);
-  const laurier = junction === undefined || campus === undefined
-    ? campus ?? junction
-    : Math.max(junction, campus);
+  const laurier =
+    junction === undefined || campus === undefined
+      ? (campus ?? junction)
+      : Math.max(junction, campus);
   if (laurier !== undefined) return laurier;
   const king = kingGrade(x, z, height);
   if (king !== undefined) return king;

@@ -12,7 +12,13 @@ export const pizzaAprons = [
   [13.23, 16.14],
 ];
 
-export function entryHeight(plot: Frame, u: number, v: number, floor: number, length: number) {
+export function entryHeight(
+  plot: Frame,
+  u: number,
+  v: number,
+  floor: number,
+  length: number,
+) {
   const grade = (eastGrade(...plot.point(u, -length)) ?? 0) + 0.053;
   return floor + ((floor - grade) * Math.min(v, 0)) / length;
 }
@@ -92,7 +98,7 @@ export function retailLevel(x: number, z: number, h: any) {
 }
 export function retailRoom(x: number, z: number, h: number) {
   if (z < -390) return columbiaInterior(x, z);
-  if(z<103)return lesterInterior(x,z);
+  if (z < 103) return lesterInterior(x, z);
   if (x >= 785 && x <= 817 && z >= 189 && z < 215) {
     const [u, v] = linden.local(x, z);
     if (inLinden(u, v)) return h > 8.95 ? "Foodie Fruitie" : "Linden Village";

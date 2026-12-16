@@ -5,13 +5,26 @@ import { wayID } from "./city-plan.ts";
 const king = axes(1602.72, 2484.5, 0.68458);
 export const school = axes(...king.point(0, 366.42), king.angle + Math.PI / 2);
 export const stairs = {
-  width: 5.33, centre: -10.52, inner: 4.14, outer: 7.98,
-  bend: 0.993, steps: 15, landing: 2.51, top: 4.25,
+  width: 5.33,
+  centre: -10.52,
+  inner: 4.14,
+  outer: 7.98,
+  bend: 0.993,
+  steps: 15,
+  landing: 2.51,
+  top: 4.25,
 };
 
-export function radial(side: number, i: number, radius: number): [number, number] {
-  const a = stairs.bend * i / stairs.steps;
-  return [side * (stairs.width + radius * Math.sin(a)), stairs.centre - radius * Math.cos(a)];
+export function radial(
+  side: number,
+  i: number,
+  radius: number,
+): [number, number] {
+  const a = (stairs.bend * i) / stairs.steps;
+  return [
+    side * (stairs.width + radius * Math.sin(a)),
+    stairs.centre - radius * Math.cos(a),
+  ];
 }
 
 // Match the exact float vertices used by the treads at each riser.
@@ -25,17 +38,25 @@ const straight = Array.from({ length: 10 }, (_, i) => {
   const v = -18.5 - i * 0.32;
   return line([4.23, v], [-4.23, v]);
 });
-const curved = [-1, 1].map((side) => Array.from({ length: stairs.steps }, (_, i) => {
-  const a = radial(side, stairs.steps - i, stairs.inner);
-  const b = radial(side, stairs.steps - i, stairs.outer);
-  return side === 1 ? line(b, a) : line(a, b);
-}));
+const curved = [-1, 1].map((side) =>
+  Array.from({ length: stairs.steps }, (_, i) => {
+    const a = radial(side, stairs.steps - i, stairs.inner);
+    const b = radial(side, stairs.steps - i, stairs.outer);
+    return side === 1 ? line(b, a) : line(a, b);
+  }),
+);
 const [endX, endZ] = radial(1, stairs.steps, stairs.outer);
 
-function flight(x: number, z: number, edges: ((a: any, b: any) => boolean)[], from: number, to: number) {
+function flight(
+  x: number,
+  z: number,
+  edges: ((a: any, b: any) => boolean)[],
+  from: number,
+  to: number,
+) {
   let n = 0;
   while (n < edges.length && edges[n](x, z)) n++;
-  return from + n * (to - from) / edges.length;
+  return from + (n * (to - from)) / edges.length;
 }
 
 export const slope = [
@@ -48,9 +69,12 @@ export const slope = [
   [-33.75, -31.95, -26.98, -14.38, 2.1, 1.95],
 ];
 
-const entrance = new Set([882373843, 456308819, 276002115, 172743407, 2172055219, 3121062623]);
+const entrance = new Set([
+  882373843, 456308819, 276002115, 172743407, 2172055219, 3121062623,
+]);
 export function kciTile(key: string, data: CityTile) {
-  if (key === "4_6") return { ...data, r: data.r.filter((row) => !entrance.has(wayID(row))) };
+  if (key === "4_6")
+    return { ...data, r: data.r.filter((row) => !entrance.has(wayID(row))) };
   if (key !== "4_7") return data;
   const r = data.r.map((row) => {
     if (wayID(row) !== 2618402607) return row;
@@ -72,7 +96,8 @@ export function kciLevel(x: number, z: number) {
   if (u < -37.35 || u > 58.51 || v < -28.8 || v > -12.75) return;
   if (u < -31.95) {
     for (const [l, r, a, b, y, h] of slope) {
-      if (u >= l && u <= r && v >= a && v <= b) return y + (h - y) * (v - a) / (b - a);
+      if (u >= l && u <= r && v >= a && v <= b)
+        return y + ((h - y) * (v - a)) / (b - a);
     }
     return;
   }
@@ -80,14 +105,17 @@ export function kciLevel(x: number, z: number) {
   if (a <= stairs.width && v >= -18.5) {
     return v <= stairs.centre - stairs.inner ? stairs.landing : 0.019;
   }
-  if (a < 4.23 && v < -18.5) return flight(x, z, straight, stairs.landing, stairs.top);
+  if (a < 4.23 && v < -18.5)
+    return flight(x, z, straight, stairs.landing, stairs.top);
   if (a > stairs.width && a < 13.2 && v >= -18.5) {
-    const d = a - stairs.width, r = stairs.centre - v;
+    const d = a - stairs.width,
+      r = stairs.centre - v;
     const radius = Math.hypot(r, d);
     if (radius < stairs.inner) return 0.019;
     if (radius < stairs.outer)
       return flight(x, z, curved[+(u > 0)], 0.019, stairs.landing);
-    if (a >= endX && v > endZ + (a - endX) * (-12.95 - endZ) / (13 - endX)) return 0.019;
+    if (a >= endX && v > endZ + ((a - endX) * (-12.95 - endZ)) / (13 - endX))
+      return 0.019;
   }
   return v <= (u < -22.28 ? -15.29 : -12.95) ? 2.1 : 0.019;
 }

@@ -160,7 +160,7 @@ export function seatNear(p: Player) {
     rtStationSeat(p.x, p.z, p.y) ??
     frederickSeatNear(p.x, p.z, p.y) ??
     centralSeatNear(p.x, p.z, p.y) ??
-    southBench(p.x,p.z,p.y) ??
+    southBench(p.x, p.z, p.y) ??
     kingDupontWestSeatNear(p.x, p.z, p.y) ??
     kingUptownSeatNear(p.x, p.z, p.y) ??
     kingWilliamSeatNear(p.x, p.z, p.y) ??
@@ -203,7 +203,18 @@ export function leaveSeat(p: Player) {
   }
 }
 
-export function advanceSeat(p: Player, dt: number, input: { x: number; y: number; run?: number | boolean; crouch?: number | boolean; brake?: any; up?: number | boolean }) {
+export function advanceSeat(
+  p: Player,
+  dt: number,
+  input: {
+    x: number;
+    y: number;
+    run?: number | boolean;
+    crouch?: number | boolean;
+    brake?: any;
+    up?: number | boolean;
+  },
+) {
   const seat = p.seated;
   if (seat.t === 1 && Math.hypot(input.x, input.y) > 0.34) leaveSeat(p);
   const { target, origin, leaving } = seat;

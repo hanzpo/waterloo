@@ -142,7 +142,11 @@ export function installGrade() {
 }`,
   );
 }
-export function film(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, mobile: boolean) {
+export function film(
+  renderer: T.WebGLRenderer,
+  camera: T.PerspectiveCamera,
+  mobile: boolean,
+) {
   function withPrecompile(render: any, target?: T.WebGLRenderTarget) {
     if (renderer.extensions.has("KHR_parallel_shader_compile")) {
       render.prepare = (group: T.Object3D, scene: T.Scene) => {
@@ -158,7 +162,9 @@ export function film(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, mob
     return render;
   }
   if (mobile || !renderer.extensions.has("EXT_color_buffer_float"))
-    return withPrecompile((scene: T.Object3D) => renderer.render(scene, camera));
+    return withPrecompile((scene: T.Object3D) =>
+      renderer.render(scene, camera),
+    );
   const hdr = new T.WebGLRenderTarget(1, 1, {
     type: T.HalfFloatType,
     samples: 2,
@@ -215,7 +221,11 @@ export function film(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, mob
         depthBuffer: false,
       }),
   );
-  const pass = (fragmentShader: string, defines: any = {}, blending: T.Blending = T.NoBlending) =>
+  const pass = (
+    fragmentShader: string,
+    defines: any = {},
+    blending: T.Blending = T.NoBlending,
+  ) =>
     new FullScreenQuad(
       new T.ShaderMaterial({
         vertexShader,
@@ -234,9 +244,16 @@ export function film(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, mob
   uniforms.glow = { value: chain[0].texture };
   uniforms.bloom = { value: 0.055 };
   uniforms.time = { value: 0 };
-  function draw(quad: FullScreenQuad, source: T.WebGLRenderTarget, target: T.WebGLRenderTarget) {
+  function draw(
+    quad: FullScreenQuad,
+    source: T.WebGLRenderTarget,
+    target: T.WebGLRenderTarget,
+  ) {
     (quad.material as any).uniforms.src.value = source.texture;
-    (quad.material as any).uniforms.texel.value.set(1 / source.width, 1 / source.height);
+    (quad.material as any).uniforms.texel.value.set(
+      1 / source.width,
+      1 / source.height,
+    );
     renderer.setRenderTarget(target);
     quad.render(renderer);
   }
@@ -259,7 +276,8 @@ export function film(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, mob
     renderer.render(scene, camera);
     draw(first, hdr, chain[0]);
     for (let i = 1; i < chain.length; i++) draw(shrink, chain[i - 1], chain[i]);
-    for (let i = chain.length - 1; i > 0; i--) draw(grow, chain[i], chain[i - 1]);
+    for (let i = chain.length - 1; i > 0; i--)
+      draw(grow, chain[i], chain[i - 1]);
     renderer.setRenderTarget(shade);
     occlusion.render(renderer);
     uniforms.time.value = (performance.now() / 1000) % 1000;

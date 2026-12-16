@@ -134,7 +134,17 @@ function panel([name, , fields]: (string | number | string[])[], i: number) {
   return `<div class="trait-page" data-section="${(name as any).toLowerCase()}" role="tabpanel" id="page-${i}" aria-labelledby="tab-${i}" hidden>${(fields as any).map(field).join("")}${fit}</div>`;
 }
 
-export function startScreen({ name, look, fresh }: any, game: { renderer: WebGLRenderer; cast: ReturnType<typeof actorLibrary>; avatar: any; pose: any }, done: (name: any, look: any) => void, { editing, signIn }: { editing?: boolean; signIn?: () => string } = {}) {
+export function startScreen(
+  { name, look, fresh }: any,
+  game: {
+    renderer: WebGLRenderer;
+    cast: ReturnType<typeof actorLibrary>;
+    avatar: any;
+    pose: any;
+  },
+  done: (name: any, look: any) => void,
+  { editing, signIn }: { editing?: boolean; signIn?: () => string } = {},
+) {
   const entryLook = look;
   const form = document.createElement("form");
   form.id = "start";
@@ -221,18 +231,28 @@ export function startScreen({ name, look, fresh }: any, game: { renderer: WebGLR
   };
   function validate() {
     const invalid = !cleanName((input as HTMLInputElement).value);
-    input.setAttribute("aria-invalid", (invalid && !!(input as HTMLInputElement).value) as any);
+    input.setAttribute(
+      "aria-invalid",
+      (invalid && !!(input as HTMLInputElement).value) as any,
+    );
     hint.textContent =
       invalid && (input as HTMLInputElement).value
         ? "Use letters, numbers, spaces or . _ ' -"
         : "Visible to other players";
-    (compare as HTMLInputElement).disabled = !(loading as HTMLElement).hidden || look === before;
-    (play as HTMLInputElement).disabled = invalid || !(loading as HTMLElement).hidden || comparing;
+    (compare as HTMLInputElement).disabled =
+      !(loading as HTMLElement).hidden || look === before;
+    (play as HTMLInputElement).disabled =
+      invalid || !(loading as HTMLElement).hidden || comparing;
   }
   // Preview the saved settings on the same rig, at the current turn and
   // zoom. Comparing never changes the controls or what Play will save.
   function compareOriginal(active: boolean) {
-    if (active && ((compare as HTMLInputElement).disabled || !game.cast.available(before as number))) return;
+    if (
+      active &&
+      ((compare as HTMLInputElement).disabled ||
+        !game.cast.available(before as number))
+    )
+      return;
     comparing = active;
     compare.setAttribute("aria-pressed", active as any);
     word.textContent = active ? "Original" : title;
@@ -247,9 +267,13 @@ export function startScreen({ name, look, fresh }: any, game: { renderer: WebGLR
   const endComparison = () => {
     if (comparing) compareOriginal(false);
   };
-  (compare as HTMLElement).onlostpointercapture = (compare as HTMLElement).onblur = endComparison;
+  (compare as HTMLElement).onlostpointercapture = (
+    compare as HTMLElement
+  ).onblur = endComparison;
   window.addEventListener("blur", endComparison);
-  (compare as HTMLElement).onkeydown = (compare as HTMLElement).onkeyup = (e: any) => {
+  (compare as HTMLElement).onkeydown = (compare as HTMLElement).onkeyup = (
+    e: any,
+  ) => {
     if (e.key !== " " && e.key !== "Enter") return;
     e.preventDefault();
     compareOriginal(e.type === "keydown");
@@ -265,11 +289,13 @@ export function startScreen({ name, look, fresh }: any, game: { renderer: WebGLR
     tool("adjust")!.querySelector("span")!.textContent = adjusted
       ? "Edited"
       : "Edit";
-    for (const el of all("select")) ((el as HTMLElement) as any).selectedIndex = current[el.id];
+    for (const el of all("select"))
+      (el as HTMLElement as any).selectedIndex = current[el.id];
     for (const el of all("[data-trait]"))
       el.setAttribute(
         "aria-pressed",
-        (Number((el as HTMLElement).dataset.index) === current[(el as HTMLElement).dataset.trait!]) as any,
+        (Number((el as HTMLElement).dataset.index) ===
+          current[(el as HTMLElement).dataset.trait!]) as any,
       );
     const colours: Record<string, string> = {
       fabric: outerwear[current.outfit].colour,
@@ -325,7 +351,10 @@ export function startScreen({ name, look, fresh }: any, game: { renderer: WebGLR
     const change = (step: number) => {
       edited.add(select.id);
       current[select.id] =
-        (((select as HTMLElement) as any).selectedIndex + ((select as HTMLElement) as any).length + step) % ((select as HTMLElement) as any).length;
+        ((select as HTMLElement as any).selectedIndex +
+          (select as HTMLElement as any).length +
+          step) %
+        (select as HTMLElement as any).length;
       if (select.id === "build") {
         Object.assign(current, standardFit);
         zoom(0, true);
@@ -384,12 +413,14 @@ export function startScreen({ name, look, fresh }: any, game: { renderer: WebGLR
     (tab as HTMLElement).onkeydown = (e: any) => {
       const visible = tabs.filter((t) => !(t as HTMLElement).hidden);
       const current = visible.indexOf(tab);
-      const target = ({
-        ArrowRight: visible[(current + 1) % visible.length],
-        ArrowLeft: visible.at(current - 1),
-        Home: visible[0],
-        End: visible.at(-1),
-      } as any)[e.key];
+      const target = (
+        {
+          ArrowRight: visible[(current + 1) % visible.length],
+          ArrowLeft: visible.at(current - 1),
+          Home: visible[0],
+          End: visible.at(-1),
+        } as any
+      )[e.key];
       if (target === undefined) return;
       e.preventDefault();
       (target as HTMLElement).click();
@@ -442,7 +473,8 @@ export function startScreen({ name, look, fresh }: any, game: { renderer: WebGLR
     if (!chosen || (play as HTMLInputElement).disabled) return;
     finish(chosen, look);
   };
-  if (editing) (tool("cancel") as HTMLElement).onclick = () => finish(name, entryLook);
+  if (editing)
+    (tool("cancel") as HTMLElement).onclick = () => finish(name, entryLook);
   if (signIn)
     (tool("sign-in") as HTMLElement).onclick = () => {
       saveProfile(cleanName((input as HTMLInputElement).value) || name, look);
@@ -464,6 +496,10 @@ export function startScreen({ name, look, fresh }: any, game: { renderer: WebGLR
           loading.textContent = "Still loading. Try a different outfit or sex.";
       }
     }
-    preview.draw(comparing ? 0 : dt, comparing ? before : look, (loading as HTMLElement).hidden as boolean);
+    preview.draw(
+      comparing ? 0 : dt,
+      comparing ? before : look,
+      (loading as HTMLElement).hidden as boolean,
+    );
   };
 }

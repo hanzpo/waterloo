@@ -23,8 +23,7 @@ export function marslandLevel(x: number, z: number) {
     return deck - (rise * (v + 26)) / 27.355;
   if (v >= 4.79 && v <= 9.53) {
     const run = (v - 4.79) / 4.74;
-    if (Math.abs(u + 7.582 + 2.731 * run) < 1.134)
-      return deck - rise * run;
+    if (Math.abs(u + 7.582 + 2.731 * run) < 1.134) return deck - rise * run;
   }
   if (onPlan(u, v, outline)) return deck;
 }
@@ -66,7 +65,14 @@ const benches = [
 
 export function marslandSeatNear(x: number, z: number, y: number) {
   if (x < 1122 || x > 1186 || z < 1279 || z > 1313) return;
-  let closest!: { id: string; x: number; z: number; y: number; angle: number; approach: number[] };
+  let closest!: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach: number[];
+  };
   let distance = 0.61 ** 2;
   for (const seat of benches) {
     const [u, v, level] = seat.approach;

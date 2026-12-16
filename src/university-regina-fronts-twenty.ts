@@ -6,18 +6,42 @@ import { plant, shell } from "./university-regina-fronts-site.ts";
 // From the south-west corner of the podium, in metres across and up Regina.
 const parcel = axes(1701.05, 154.41, -0.3128);
 const p = (x: number, depth: number) => parcel.point(x, -depth);
-const limestone = 0xe2e0db, white = 0xeeeef0, bronze = 0x353638;
+const limestone = 0xe2e0db,
+  white = 0xeeeef0,
+  bronze = 0x353638;
 const blue = [0xf7f9fc, 0xd4dce2, 0xeae8e4, 0xdde1e9, 0xceced1];
 const silver = [0xfcfaf7, 0xe6e5e2, 0xf9f8f4, 0xf4efed];
-const width = 30.24, north = 83.35, ramp = 76.45, joint = 44.18;
+const width = 30.24,
+  north = 83.35,
+  ramp = 76.45,
+  joint = 44.18;
 const south = [p(0, 0), p(26.72, 8.32), p(width, 11.59)];
-const east = (m: FrontageMesh, a: number, b: number) => m.face(p(width, a), p(width, b));
-const square = (u: number, d: number, w: number, l: number): [Point, Point, Point, Point] => [p(u, d), p(u + w, d), p(u + w, d + l), p(u, d + l)];
+const east = (m: FrontageMesh, a: number, b: number) =>
+  m.face(p(width, a), p(width, b));
+const square = (
+  u: number,
+  d: number,
+  w: number,
+  l: number,
+): [Point, Point, Point, Point] => [
+  p(u, d),
+  p(u + w, d),
+  p(u + w, d + l),
+  p(u, d + l),
+];
 const upper = [...south, p(width, north), p(0, north)];
 
-const twentyOutline = [...south, p(width, 30.19), p(27.16, 30.19),
-  p(27.16, 43.65), p(width, 43.65), p(width, ramp), p(24.21, ramp),
-  p(24.21, north), p(0, north)];
+const twentyOutline = [
+  ...south,
+  p(width, 30.19),
+  p(27.16, 30.19),
+  p(27.16, 43.65),
+  p(width, 43.65),
+  p(width, ramp),
+  p(24.21, ramp),
+  p(24.21, north),
+  p(0, north),
+];
 
 function windows(f: Frontage, count: number, entry?: number) {
   const span = f.length / count;
@@ -36,12 +60,17 @@ function canopy(trim: FrontageMesh, a: Point, b: Point, count: number) {
   f.box(0, w, 3.23, 3.36, 1.61, 1.73, 0x7b8080, 0xa2a4a3, true);
   f.box(0.03, w - 0.03, 3.296, 3.328, 0.15, 1.61, 0x75838b, 0x87979f);
   for (let j = 0; j <= count; j++) {
-    const x = 0.054 + j * (w - 0.108) / count;
+    const x = 0.054 + (j * (w - 0.108)) / count;
     f.box(x - 0.05, x + 0.05, 3.21, 3.29, 0.14, 1.61, bronze);
   }
 }
 
-function base(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet, road: GroundSheet) {
+function base(
+  m: FrontageMesh,
+  trim: FrontageMesh,
+  path: GroundSheet,
+  road: GroundSheet,
+) {
   const walls = shell(m, twentyOutline, 5.98, null, -0.024, false);
   windows(walls[0], 8, 6);
   windows(walls[1], 2, 0);
@@ -52,7 +81,17 @@ function base(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet, road: Grou
   windows(walls[6], 8, 3);
   for (let i = 7; i < walls.length; i++) {
     const f = walls[i];
-    f.bays(0, f.length, -0.018, 5.98, Math.ceil(f.length / 5), 1, "blank", 0, 0xbdbbb8);
+    f.bays(
+      0,
+      f.length,
+      -0.018,
+      5.98,
+      Math.ceil(f.length / 5),
+      1,
+      "blank",
+      0,
+      0xbdbbb8,
+    );
   }
   walls[8].panel(0.62, 6.28, 0.02, 4.23, "gate", 0.046);
   walls[7].panel(1.34, 3.7, 0, 2.91, "exit", 0.066);
@@ -68,22 +107,67 @@ function base(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet, road: Grou
   back.panel(0, back.length, 4.42, 5.98, "shade");
   back.panel(0.09, back.length - 0.09, 0, 4.42, "gate", -5.92);
   back.stop(0.09, back.length - 0.09, -5.92);
-  back.box(back.length - 0.21, back.length, 0, 4.411, -5.91, 0, 0x484748, 0x5b5b5c, true);
+  back.box(
+    back.length - 0.21,
+    back.length,
+    0,
+    4.411,
+    -5.91,
+    0,
+    0x484748,
+    0x5b5b5c,
+    true,
+  );
   back.stop(back.length - 0.11, back.length - 0.11, 0, 0.141);
   canopy(trim, p(2.22, 0.69), p(12.61, 3.93), 7);
   canopy(trim, p(18.44, 5.74), p(25.43, 7.92), 5);
   canopy(trim, p(width, 14.61), p(width, 26.21), 7);
   canopy(trim, p(width, 52.73), p(width, 69.4), 10);
 
-  const drive = [[1758.39, 92.78], [1760.56, 86.19]];
-  path.polygon([...twentyOutline.slice(0, 8), drive[0], [1756.7842, 97.6559],
-    [1756.34, 99], [1756.24, 99.3], [1750.78, 116], [1743.12, 139],
-    [1735.9, 160.68], [1735.48, 161.44], [1733.0601, 162.3], [1732, 162.28],
-    [1715, 162.06], [1707.8199, 161.94], [1699.03, 161.927]], 0.019);
-  road.polygon([p(24.21, north), p(24.21, ramp), p(width, ramp), ...drive, p(width, north)], 0.022);
+  const drive = [
+    [1758.39, 92.78],
+    [1760.56, 86.19],
+  ];
+  path.polygon(
+    [
+      ...twentyOutline.slice(0, 8),
+      drive[0],
+      [1756.7842, 97.6559],
+      [1756.34, 99],
+      [1756.24, 99.3],
+      [1750.78, 116],
+      [1743.12, 139],
+      [1735.9, 160.68],
+      [1735.48, 161.44],
+      [1733.0601, 162.3],
+      [1732, 162.28],
+      [1715, 162.06],
+      [1707.8199, 161.94],
+      [1699.03, 161.927],
+    ],
+    0.019,
+  );
+  road.polygon(
+    [
+      p(24.21, north),
+      p(24.21, ramp),
+      p(width, ramp),
+      ...drive,
+      p(width, north),
+    ],
+    0.022,
+  );
 }
 
-function rail(m: FrontageMesh, f: Frontage, x: number, end: number, y: number, out: number, tone = 0xe4e4ec) {
+function rail(
+  m: FrontageMesh,
+  f: Frontage,
+  x: number,
+  end: number,
+  y: number,
+  out: number,
+  tone = 0xe4e4ec,
+) {
   f.box(x, end, y - 0.163, y, 0, out, white, 0xc0bdb9);
   f.panel(x, end, y, y + 1.034, "greyRail", out, tone);
   m.wall(f.point(x), f.point(x, out), y, y + 1.034, "greyRail", tone);
@@ -91,29 +175,43 @@ function rail(m: FrontageMesh, f: Frontage, x: number, end: number, y: number, o
 }
 
 function podium(m: FrontageMesh, trim: FrontageMesh) {
-  const [front, corner, side, rear, west] = shell(m, upper, 15.24, null, 5.98, false);
+  const [front, corner, side, rear, west] = shell(
+    m,
+    upper,
+    15.24,
+    null,
+    5.98,
+    false,
+  );
   front.bays(0, front.length, 5.98, 15.24, 9, 3, "loft", 0, blue);
   corner.bays(0, corner.length, 5.98, 15.24, 2, 3, "tower");
   const width = joint - 11.59;
   side.bays(0, width, 5.98, 15.24, 10, 3, "tower", 0, silver);
-  for (const [f, w, places] of [[front, front.length, [4.41, 13.73, 22.53]],
-    [side, width, [3.07, 11.26, 19.36]]] as [Frontage, number, number[]][]) {
+  for (const [f, w, places] of [
+    [front, front.length, [4.41, 13.73, 22.53]],
+    [side, width, [3.07, 11.26, 19.36]],
+  ] as [Frontage, number, number[]][]) {
     for (const mid of places) {
-      for (let i = 0; i < 3; i++) rail(m, f, mid - 1.68, mid + 1.68, 6.04 + i * 3, 1.38);
+      for (let i = 0; i < 3; i++)
+        rail(m, f, mid - 1.68, mid + 1.68, 6.04 + i * 3, 1.38);
     }
     for (let i = 1; i < 9; i++) {
-      const x = w * i / 9;
+      const x = (w * i) / 9;
       f.box(x - 0.053, x + 0.053, 5.98, 15.24, 0, 0.112, limestone);
     }
     f.box(0.021, w - 0.02, 15.12, 16.14, -0.125, 0.131, "blank", white, true);
   }
   west.bays(north - joint, north, 5.98, 15.24, 11, 3, "loft", 0, blue);
   m.cap([...south, p(30.24, joint), p(0, joint)], 15.24, "roof");
-  for (const [f, start, end] of [[side, width, side.length], [rear, 0, rear.length], [west, 0, north - joint]] as [Frontage, number, number][]) {
+  for (const [f, start, end] of [
+    [side, width, side.length],
+    [rear, 0, rear.length],
+    [west, 0, north - joint],
+  ] as [Frontage, number, number][]) {
     const count = Math.round((end - start) / 6.5);
     f.bays(start, end, 5.98, 18.58, count, 1, "garage");
     for (let j = 0; j <= count; j++) {
-      const x = start + 0.11 + (end - start - 0.22) * j / count;
+      const x = start + 0.11 + ((end - start - 0.22) * j) / count;
       f.box(x - 0.106, x + 0.106, 5.97, 18.59, 0, 0.14, limestone);
     }
     f.box(start + 0.04, end - 0.04, 18.53, 18.91, 0, 0.16, white);
@@ -123,7 +221,8 @@ function podium(m: FrontageMesh, trim: FrontageMesh) {
   m.cap(roof, 18.58, "roof");
   const shade = trim.face(p(0.81, 3.31), p(5.04, 3.31));
   for (const x of [0.15, 4.12]) {
-    for (const d of [-0.134, -7]) shade.box(x, x + 0.12, 15.23, 17.75, d, d + 0.12, bronze, bronze, true);
+    for (const d of [-0.134, -7])
+      shade.box(x, x + 0.12, 15.23, 17.75, d, d + 0.12, bronze, bronze, true);
     shade.box(x - 0.03, x + 0.145, 17.75, 17.86, -7.27, 0.27, bronze);
   }
   for (let j = 0; j < 13; j++) {
@@ -138,8 +237,12 @@ function podium(m: FrontageMesh, trim: FrontageMesh) {
 }
 
 function longWall(m: FrontageMesh, f: Frontage, west: boolean) {
-  const l = west ? 13.857 : 14.871, r = l + 12.457;
-  for (const [a, b] of [[0, l], [r, f.length]]) {
+  const l = west ? 13.857 : 14.871,
+    r = l + 12.457;
+  for (const [a, b] of [
+    [0, l],
+    [r, f.length],
+  ]) {
     f.bays(a, b, 15.24, 18.48, 5, 1, "tower", 0, silver);
     f.bays(a, b, 18.48, 21.35, 5, 1, "tower", 0, silver);
     f.bays(a, b, 21.35, 71.75, 5, 18, "tower", 0, silver);
@@ -151,13 +254,22 @@ function longWall(m: FrontageMesh, f: Frontage, west: boolean) {
     rail(m, f, l + 0.113, r - 0.113, y, 1.57);
   }
   for (let j = 0; j <= 4; j++) {
-    const x = l + j * (r - l) / 4;
-    f.box(x - 0.1, x + 0.1, j === 0 || j === 4 ? 15.24 : 43.75, 71.75, 0, 0.217, bronze);
+    const x = l + (j * (r - l)) / 4;
+    f.box(
+      x - 0.1,
+      x + 0.1,
+      j === 0 || j === 4 ? 15.24 : 43.75,
+      71.75,
+      0,
+      0.217,
+      bronze,
+    );
   }
 }
 
 function tower(m: FrontageMesh) {
-  const podium = 15.24, roof = 71.75;
+  const podium = 15.24,
+    roof = 71.75;
   const footprint = square(5.88, 10.74, 22.15, 43.164);
   const [front, east, back, west] = shell(m, footprint, roof, null, podium);
   longWall(m, east, false);
@@ -167,7 +279,10 @@ function tower(m: FrontageMesh) {
     end.bays(0, end.length, 18.48, 21.35, 7, 1, "tower", 0, silver);
     end.bays(0, end.length, 21.35, roof, 7, 18, "tower", 0, silver);
   }
-  for (const [a, b] of [[0.047, 3.53], [18.62, 22.1]]) {
+  for (const [a, b] of [
+    [0.047, 3.53],
+    [18.62, 22.1],
+  ]) {
     for (let j = 0; j < 20; j++) {
       const y = j === 0 ? 15.51 : j === 1 ? 18.48 : 21.35 + (j - 2) * 2.8;
       rail(m, front, a, b, y, 1.77);
@@ -175,17 +290,39 @@ function tower(m: FrontageMesh) {
   }
   front.box(3.59, 18.56, 15.24, 71.68, 0, 0.74, 0xb9bfc2, white);
   const middle = m.face(front.point(3.59, 0.74), front.point(18.56, 0.74));
-  middle.bays(0.08, middle.length - 0.08, 15.25, 71.67, 5, 20, "loft", 0.032, blue);
+  middle.bays(
+    0.08,
+    middle.length - 0.08,
+    15.25,
+    71.67,
+    5,
+    20,
+    "loft",
+    0.032,
+    blue,
+  );
   const cap = shell(m, square(6.01, 13.01, 21.89, 37.85), 74.95, null, roof);
   for (const f of cap)
     f.bays(0, f.length, roof, 74.95, Math.round(f.length / 3.06), 1, "loft");
-  const penthouse = shell(m, square(6.21, 19.21, 21.5, 21.31), 77.95, "blank", 74.95);
-  for (const f of penthouse) f.panel(2.8, f.length - 2.8, 75.24, 77.83, "shade", 0.06);
+  const penthouse = shell(
+    m,
+    square(6.21, 19.21, 21.5, 21.31),
+    77.95,
+    "blank",
+    74.95,
+  );
+  for (const f of penthouse)
+    f.panel(2.8, f.length - 2.8, 75.24, 77.83, "shade", 0.06);
   shell(m, square(11.32, 25.61, 11.43, 12.72), 80.65, "shade", 77.95);
   plant(cap[0], 12.68, 1.36, 74.91, 2.84, 2.07, 1.27);
 }
 
-export function twentyUniversity(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet, road: GroundSheet) {
+export function twentyUniversity(
+  m: FrontageMesh,
+  trim: FrontageMesh,
+  path: GroundSheet,
+  road: GroundSheet,
+) {
   base(m, trim, path, road);
   podium(m, trim);
   tower(m);

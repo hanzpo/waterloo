@@ -17,7 +17,7 @@ import { cornerCourt } from "./corner-court.ts";
 import { marketPrint } from "./market-print.ts";
 
 export function marketCourt(b: Build, p: ReturnType<typeof ringPaving>) {
-  cornerCourt(b,p);
+  cornerCourt(b, p);
   planWalls(b.walls, shops);
   planWalls(b.walls, pub);
   shopPanels(b, market, marketRegisters, 0);
@@ -49,7 +49,13 @@ export function marketCourt(b: Build, p: ReturnType<typeof ringPaving>) {
   for (let i = 0; i <= 28; i++) {
     const u = marketStripe(i);
     // The end bay meets the rounded nose of the footway by Molly’s.
-    p.line(m(u, i === 28 ? 8.822 : 5.548), m(u, 11.002), 0.093, p.yellow, 0.037);
+    p.line(
+      m(u, i === 28 ? 8.822 : 5.548),
+      m(u, 11.002),
+      0.093,
+      p.yellow,
+      0.037,
+    );
   }
   for (const u of [2.782, 77.044])
     p.decal(...m(u, 9.961), market.angle + Math.PI, 1.388, 1.495, 2, 0.039);

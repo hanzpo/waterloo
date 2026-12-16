@@ -2,8 +2,27 @@ import { king, union } from "./king-south-kit.ts";
 
 // The landing runs from front to wall. The opening in the front parapet
 // and the steps below it share the same two station coordinates.
-function porch(front: number, wall: number, t: number, b: number, left: number, right: number, steps: number, rise: number) {
-  return { front, wall, t, b, left, right, steps, rise, y: 0.019 + steps * rise };
+function porch(
+  front: number,
+  wall: number,
+  t: number,
+  b: number,
+  left: number,
+  right: number,
+  steps: number,
+  rise: number,
+) {
+  return {
+    front,
+    wall,
+    t,
+    b,
+    left,
+    right,
+    steps,
+    rise,
+    y: 0.019 + steps * rise,
+  };
 }
 
 export const porches: Record<string, ReturnType<typeof porch>> = {
@@ -29,7 +48,7 @@ export function kingAllenLevel(x: number, z: number) {
   const [u, v] = (z > 2200 ? union : king).local(x, z);
   const { cortes } = porches;
   if (v > cortes.b && v <= rampEnd && u >= cortes.front && u <= cortes.wall)
-    return 0.019 + (cortes.y - 0.019) * (rampEnd - v) / (rampEnd - cortes.b);
+    return 0.019 + ((cortes.y - 0.019) * (rampEnd - v)) / (rampEnd - cortes.b);
   for (const a of row) {
     if (v < a.t || v > a.b) continue;
     const distance = (a.wall > a.front ? 1 : -1) * (a.front - u);
@@ -47,7 +66,7 @@ export function kingAllenLot(x: number, z: number) {
     return u > 10 && u < 32 && ((v > -86 && v < -55) || (v > 61 && v < 73));
   }
   const [u, v] = king.local(x, z);
-  if (u < 0) return (v > 119 && v < 154 && u > -43) ||
-    (v > 194 && v < 200 && u > -34);
+  if (u < 0)
+    return (v > 119 && v < 154 && u > -43) || (v > 194 && v < 200 && u > -34);
   return u < 29 && ((v > 64 && v < 151) || (v > 191 && v < 263));
 }

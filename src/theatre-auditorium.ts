@@ -1,7 +1,9 @@
 import { axes } from "./plan.ts";
 
 export const theatre = axes(1324, 269, 0.018);
-const floor = 0.72, rear = -21.485, east = 14.217;
+const floor = 0.72,
+  rear = -21.485,
+  east = 14.217;
 const stairs = [-9.816, 2.665, 12.492];
 
 export const theatreDoors = [
@@ -14,8 +16,7 @@ function site(x: number, z: number) {
   const p = theatre.local(x, z);
   const [u, v] = p;
   // The north corridor slots into the music building at the ticket counter.
-  if (v < rear)
-    return v >= -41.13 && u >= 3.538 && u <= 8.204 ? p : undefined;
+  if (v < rear) return v >= -41.13 && u >= 3.538 && u <= 8.204 ? p : undefined;
   if (u >= -15.303 && u <= 18.571 && v <= 23.335) return p;
 }
 
@@ -24,7 +25,11 @@ export function theatreLevel(x: number, z: number) {
   if (!p) return;
   const [u, v] = p;
   if (u >= east || v >= 19.59) {
-    if (u < 17.493 && u >= east && stairs.some((z0) => Math.abs(v - z0) <= 1.604))
+    if (
+      u < 17.493 &&
+      u >= east &&
+      stairs.some((z0) => Math.abs(v - z0) <= 1.604)
+    )
       return floor - 0.156 * Math.max(0, Math.floor((u - 15.745) / 0.437));
     if (v >= 19.59)
       for (const x0 of [-8.592, 4.022])

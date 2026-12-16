@@ -61,8 +61,8 @@ export function groundPlan(code: string, outline: number[][]) {
         x >= 241.81 && x <= 257.72 && z > 13 && z < 21.31
           ? [x, +(z - 2.06).toFixed(3)]
           : x >= 316.52 && x <= 316.57 && z >= 44.93 && z <= 62.55
-          ? [312.368, z]
-          : [x, z],
+            ? [312.368, z]
+            : [x, z],
       );
   if (code === "PSE")
     return p.filter(([x, z]) => !(x > 441 && z < -28 && z > -34));
@@ -96,7 +96,13 @@ export function groundPlan(code: string, outline: number[][]) {
 export function campusPlan(geo: Campus): Campus {
   removeLotBOverlays(geo);
   geo.buildings = geo.buildings
-    .map(([code, name, l, m, p]) => [code, serviceNames[code] || name, l, m, groundPlan(code, p)])
+    .map(([code, name, l, m, p]) => [
+      code,
+      serviceNames[code] || name,
+      l,
+      m,
+      groundPlan(code, p),
+    ])
     .filter((a) => a[4].length > 2) as any;
   // Separate polygon for the detached southern wing below the service road.
   geo.buildings.push([

@@ -1,10 +1,25 @@
-
 import { offsetLine } from "./ring-paving.ts";
 
 // Consecutive OSM ways on King West and the southern bus loops. The tangent beyond
 // each cut keeps both asphalt edges identical even across streamed tiles.
-const runs: [number, number[], number[], number[], number[]?, number[]?, number[]?][] = [
-  [2, [2166.703, 3172.13], [2189.7, 3199.1], [2197.6, 3209.4], [2236.3, 3256.1], [2250.1, 3269.3], [2270.8, 3292.8]],
+const runs: [
+  number,
+  number[],
+  number[],
+  number[],
+  number[]?,
+  number[]?,
+  number[]?,
+][] = [
+  [
+    2,
+    [2166.703, 3172.13],
+    [2189.7, 3199.1],
+    [2197.6, 3209.4],
+    [2236.3, 3256.1],
+    [2250.1, 3269.3],
+    [2270.8, 3292.8],
+  ],
   [2, [2177.273, 3163.507], [2203.6, 3196.6], [2257.2, 3262.8], [2410, 3446.9]],
   [7, [2213.9, 3237.8], [2234.3, 3263.5], [2250.5, 3281.7]],
   [7, [2257.9, 3251.5], [2259.2, 3253.1], [2268.3, 3263.8]],
@@ -18,7 +33,18 @@ const runs: [number, number[], number[], number[], number[]?, number[]?, number[
   [3, [2486.4, 7847.5], [2532, 7854.8], [2581.1, 7862.5]],
 ];
 
-const tiles = new Set(["1_16", "1_17", "2_16", "2_17", "4_19", "5_19", "6_19", "5_7", "5_8", "6_8"]);
+const tiles = new Set([
+  "1_16",
+  "1_17",
+  "2_16",
+  "2_17",
+  "4_19",
+  "5_19",
+  "6_19",
+  "5_7",
+  "5_8",
+  "6_8",
+]);
 const joins = new Map<string, number | number[]>();
 const id = (kind: number, p: number[], q: number[] | undefined) =>
   kind + "/" + [...p, ...(q as any)].map((v) => Math.round(v * 10)).join("/");
@@ -32,7 +58,12 @@ for (const [kind, ...road] of runs) {
   }
 }
 
-export function westRoadOutline(key: string, kind: number, line: number[][], half: number) {
+export function westRoadOutline(
+  key: string,
+  kind: number,
+  line: number[][],
+  half: number,
+) {
   if ((kind < 2 || kind > 4) && !(kind === 7 && key === "5_8")) return;
   if (!tiles.has(key) || line.length < 2) return;
   const head = joins.get(id(kind, line[0], line[1]));

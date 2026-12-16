@@ -63,8 +63,7 @@ export function hospitalTrack(south: boolean) {
   const path: number[][] = [];
   for (const [s, west, east] of hospitalRails.slice(1, -1))
     path.push(hospital.point(s, south ? west : east));
-  if (!south)
-    for (const [s, r] of crossover) path.push(hospital.point(s, r));
+  if (!south) for (const [s, r] of crossover) path.push(hospital.point(s, r));
   const [s, r] = hospitalRails.at(-1)!;
   path.push(hospital.point(s, r));
   return path;

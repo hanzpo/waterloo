@@ -3,9 +3,21 @@ import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { lots, walks } from "./king-weber-grade.ts";
 import { apron, belt, pylon, shell, stalls } from "./king-weber-lots.ts";
 
-function frame(main: FrontageMesh, f: Frontage, u: number, foot: number, top: number, y: number, high: number) {
-  const ends = [[u - 0.17, foot - 0.18], [u - 0.17, foot + 0.18],
-    [u + 0.17, foot + 0.18], [u + 0.17, foot - 0.18]];
+function frame(
+  main: FrontageMesh,
+  f: Frontage,
+  u: number,
+  foot: number,
+  top: number,
+  y: number,
+  high: number,
+) {
+  const ends = [
+    [u - 0.17, foot - 0.18],
+    [u - 0.17, foot + 0.18],
+    [u + 0.17, foot + 0.18],
+    [u + 0.17, foot - 0.18],
+  ];
   const lower = ends.map(([x, d]) => f.point(x, d));
   const upper = ends.map(([x, d]) => f.point(x, d + top - foot));
   belt(main, lower, upper, y, high, "timber");
@@ -35,7 +47,8 @@ export function farm(main: any, detail: FrontageMesh, ring: any[]) {
     g.box(x - 0.23, x + 0.23, 7.62, 8.01, 0.18, 4.34, "timber", "timber", true);
   }
   f.box(18.99, 30.57, 9.72, 10.14, -0.76, 4.91, "timber", "wood", true);
-  for (const y of [4.16, 7.75]) f.box(20.12, 29.46, y, y + 0.24, 3.42, 3.72, "timber", undefined, true);
+  for (const y of [4.16, 7.75])
+    f.box(20.12, 29.46, y, y + 0.24, 3.42, 3.72, "timber", undefined, true);
   f.panel(22.14, 27.49, 4.51, 9.51, "farm", 4.16);
   king.panel(26.56, 31.91, 1.78, 6.88, "farm", 0.044);
   king.bays(3.22, 20.47, 1.63, 4.73, 6, 1, "glass", 0.023);
@@ -45,8 +58,23 @@ export function farm(main: any, detail: FrontageMesh, ring: any[]) {
   const west = main.face(ring[1], ring[0]);
   west.bays(21.8, 32.04, 0.042, 4.09, 2, 1, "wash", 0.025);
   west.panel(18.5, 19.85, 0.043, 2.28, "poolDoor", 0.024);
-  for (const [x, d] of [[7.6, -10.2], [22.9, -19.5], [32.9, -21.6], [26.2, -32.8]])
-    g.box(x - 1.46, x + 1.46, 7.35, 8.64, d - 1.7, d + 1.7, "louver", "cladding", true);
+  for (const [x, d] of [
+    [7.6, -10.2],
+    [22.9, -19.5],
+    [32.9, -21.6],
+    [26.2, -32.8],
+  ])
+    g.box(
+      x - 1.46,
+      x + 1.46,
+      7.35,
+      8.64,
+      d - 1.7,
+      d + 1.7,
+      "louver",
+      "cladding",
+      true,
+    );
   for (let i = 0; i < 10; i++) {
     const x = 9.7 + i * 1.74;
     g.deck(x, x + 0.16, 4.63, 9.46, 0.048, 0xe7c46c);
@@ -63,11 +91,18 @@ export function farm(main: any, detail: FrontageMesh, ring: any[]) {
     [[1936.07, -878.32], [1939.18, -889.62], 4],
     [[1940.66, -896.1], [1943.52, -905.91], 4],
     [[1946.81, -918.81], [1953.58, -941.58], 9],
-  ]) stalls(detail, a, b, count as number);
+  ])
+    stalls(detail, a, b, count as number);
 }
 
-function roundedFront(main: FrontageMesh, a: number[], b: number[]): [Point, Point] {
-  const f = main.face(a, b), w = f.length, r = 7.4;
+function roundedFront(
+  main: FrontageMesh,
+  a: number[],
+  b: number[],
+): [Point, Point] {
+  const f = main.face(a, b),
+    w = f.length,
+    r = 7.4;
   const ring = [f.point(0, -10.2)];
   for (let i = 0; i <= 5; i++) {
     const t = (i * Math.PI) / 10;
@@ -92,7 +127,15 @@ function roundedFront(main: FrontageMesh, a: number[], b: number[]): [Point, Poi
       l.bays(0, length, 2.19, 6.19, n, 1, arc || wrap ? "goodGlass" : "trim");
       l.stop(0, length);
     }
-    l.bays(0, length, back ? 7.09 : 6.19, 8.79, n, 1, arc ? signs[i - 1] : "trim");
+    l.bays(
+      0,
+      length,
+      back ? 7.09 : 6.19,
+      8.79,
+      n,
+      1,
+      arc ? signs[i - 1] : "trim",
+    );
     l.panel(0, length, 8.79, 9.03, "metal");
   }
   f.panel(15.19, 26.39, 6.38, 8.65, "goodwill", 0.029);
@@ -121,13 +164,31 @@ export function goodwill(main: any, detail: FrontageMesh, ring: any[]) {
   doors.deck(0, doors.length, 0, 2.41, apron, "paving");
   const receiving = main.face(rear[1], rear[2]);
   receiving.bays(4.56, 16.25, 0.042, 4.22, 2, 1, "wash", 0.041);
-  receiving.box(0.29, 17.02, 4.35, 4.67, 0.026, 5.26, "metal", "cladding", true);
+  receiving.box(
+    0.29,
+    17.02,
+    4.35,
+    4.67,
+    0.026,
+    5.26,
+    "metal",
+    "cladding",
+    true,
+  );
   receiving.panel(5.37, 11.8, 4.72, 6.65, "donation", 0.039);
   const east = main.face(rear[2], rear[3]);
   east.box(5.03, 19.52, 7.09, 8.4, -6.61, -0.16, "cladding", "roof", true);
   const g = detail.face(rear[0], rear[1]);
   g.box(14.01, 25.81, 7.09, 8.82, -7.86, -4.14, "louver", "cladding", true);
-  pylon(main, [1993.48, -853.45], [1997.16, -852.32], 1.74, 5.64, "goodPost", 0xd5cabb);
+  pylon(
+    main,
+    [1993.48, -853.45],
+    [1997.16, -852.32],
+    1.74,
+    5.64,
+    "goodPost",
+    0xd5cabb,
+  );
   stalls(detail, [2011.45, -806.13], [2033.64, -798.95], 8, 4.84);
   stalls(detail, [2058.21, -815.9], [2059.96, -801.66], 5);
 }
@@ -140,13 +201,26 @@ function officeBay(line: Frontage, l: number, r: number, door = false) {
     if (i === 0 && door) {
       line.panel(l + 0.24, r - 0.24, 0.053, 2.6, "entry", 0.045);
     } else {
-      line.bays(l, r, y + 0.34, y + 1.94, Math.round((r - l) / 5.16), 1, trim, 0.033);
+      line.bays(
+        l,
+        r,
+        y + 0.34,
+        y + 1.94,
+        Math.round((r - l) / 5.16),
+        1,
+        trim,
+        0.033,
+      );
       line.box(l, r, y + 1.94, y + 3.37, 0.04, 0.61, "grey", "panels", true);
     }
   }
 }
 
-export function office(main: any, detail: FrontageMesh, [ne, se, sw, nw]: [number[], any, any, number[]]) {
+export function office(
+  main: any,
+  detail: FrontageMesh,
+  [ne, se, sw, nw]: [number[], any, any, number[]],
+) {
   const corners = [nw, sw, se, ne];
   main.lot(lots.office);
   main.cap(walks.office, apron, "paving");
@@ -156,15 +230,34 @@ export function office(main: any, detail: FrontageMesh, [ne, se, sw, nw]: [numbe
     const narrow = i % 2 === 0;
     const columns = narrow ? [0, w * 0.57, w] : [0, w * 0.32, w * 0.63, w];
     for (let j = 0; j < columns.length - 1; j++) {
-      const x = columns[j], right = columns[j + 1];
+      const x = columns[j],
+        right = columns[j + 1];
       const core = (i === 3 && j === 0) || (i === 1 && j === 2);
       if (core) {
         f.box(x, right, -0.04, 17.96, 0, 0.83, "grey", "panels", true);
         for (let k = 1; k < 5; k++)
-          f.panel(x + 4.25, x + 5.86, k * 3.44 + 0.46, k * 3.44 + 1.88, "office", 0.856);
+          f.panel(
+            x + 4.25,
+            x + 5.86,
+            k * 3.44 + 0.46,
+            k * 3.44 + 1.88,
+            "office",
+            0.856,
+          );
         f.panel(x + 3.53, x + 6.41, 0.04, 2.52, "entry", 0.87);
       } else officeBay(f, x, right, i === 2 && j === 0);
-      if (j) f.box(x - 0.36, x + 0.36, -0.036, 17.63, 0.011, 0.92, "grey", "panels", true);
+      if (j)
+        f.box(
+          x - 0.36,
+          x + 0.36,
+          -0.036,
+          17.63,
+          0.011,
+          0.92,
+          "grey",
+          "panels",
+          true,
+        );
     }
     f.stop(0, w, 0.58);
     f.panel(0, w, -0.082, 0, "panels");
@@ -172,7 +265,17 @@ export function office(main: any, detail: FrontageMesh, [ne, se, sw, nw]: [numbe
   }
   main.cap(corners, 17.2);
   const front = main.face(ne, nw);
-  front.box(9.54, 18.09, 17.2, 21.21, -11.72, -2.02, "cladding", "panels", true);
+  front.box(
+    9.54,
+    18.09,
+    17.2,
+    21.21,
+    -11.72,
+    -2.02,
+    "cladding",
+    "panels",
+    true,
+  );
   front.box(11, 18.09, 17.2, 19.63, -15.04, -11.74, "cladding", "grey", true);
   front.box(0.16, 9.48, 2.7, 3.65, 0.89, 4.62, "dark", "panels", true);
   front.deck(0, 11.64, -0.02, 5.28, apron, "paving");
@@ -190,17 +293,39 @@ export function office(main: any, detail: FrontageMesh, [ne, se, sw, nw]: [numbe
 }
 
 function umbrella(detail: FrontageMesh, f: Frontage, u: number, d: number) {
-  const rim: Point[] = [], peak: Point[] = [];
+  const rim: Point[] = [],
+    peak: Point[] = [];
   for (let i = 0; i < 8; i++) {
     const a = (i * Math.PI) / -4;
-    const x = Math.cos(a), z = Math.sin(a);
+    const x = Math.cos(a),
+      z = Math.sin(a);
     rim.push(f.point(u + x * 1.34, d + z * 1.34));
     peak.push(f.point(u + x * 0.052, d + z * 0.052));
   }
   belt(detail, rim, peak, 2.23, 2.63, "metal", 0xb02625);
   belt(detail, rim.reverse(), peak.reverse(), 2.21, 2.61, "metal", 0x8d2320);
-  f.box(u - 0.035, u + 0.035, 0.022, 2.67, d - 0.035, d + 0.035, 0x292420, undefined, true);
-  f.box(u - 0.42, u + 0.42, 0.77, 0.84, d - 0.42, d + 0.42, "wood", "dark", true);
+  f.box(
+    u - 0.035,
+    u + 0.035,
+    0.022,
+    2.67,
+    d - 0.035,
+    d + 0.035,
+    0x292420,
+    undefined,
+    true,
+  );
+  f.box(
+    u - 0.42,
+    u + 0.42,
+    0.77,
+    0.84,
+    d - 0.42,
+    d + 0.42,
+    "wood",
+    "dark",
+    true,
+  );
   f.stop(u - 0.4, u + 0.4, d, 0.38);
 }
 
@@ -217,7 +342,17 @@ export function wildcraft(main: any, detail: FrontageMesh, ring: any[]) {
     f.bays(0.24, f.length - 0.23, 0.22, 2.84, n, 1, "wildGlass", 0.026);
     f.bays(0.21, f.length - 0.19, 2.85, 3.46, n, 1, "slatted", 0.027);
     f.box(0, f.length, 3.49, 3.98, 0.04, 1.67, "dark", "panels", true);
-    f.box(0.12, f.length - 0.11, 4.97, 5.36, 0.06, 0.41, "wood", "timber", true);
+    f.box(
+      0.12,
+      f.length - 0.11,
+      4.97,
+      5.36,
+      0.06,
+      0.41,
+      "wood",
+      "timber",
+      true,
+    );
   }
   king.panel(6.2, 16.82, 3.99, 5.17, "wild", 1.69);
   front.box(0.04, 11.91, 5.18, 6.42, -9.52, 0.041, "dark", "panels", true);
@@ -225,22 +360,60 @@ export function wildcraft(main: any, detail: FrontageMesh, ring: any[]) {
   front.panel(2.17, 5.48, 0.056, 2.77, "entry", 0.058);
   front.deck(0, front.length, 0, 3.03, apron, "herring");
   for (const x of [0.42, 11.41]) {
-    front.box(x - 0.16, x + 0.16, 0.013, 3.49, 1.04, 1.38, "timber", undefined, true);
+    front.box(
+      x - 0.16,
+      x + 0.16,
+      0.013,
+      3.49,
+      1.04,
+      1.38,
+      "timber",
+      undefined,
+      true,
+    );
     front.stop(x, x, 1.2, 0.19);
   }
   const g = detail.face(ring[4], ring[3]);
   patio.deck(0, patio.length, 0.024, 6.28, apron, "herring");
-  patio.box(0.36, patio.length - 0.2, 0.025, 0.76, 5.91, 6.29, "limestone", "concrete", true);
+  patio.box(
+    0.36,
+    patio.length - 0.2,
+    0.025,
+    0.76,
+    5.91,
+    6.29,
+    "limestone",
+    "concrete",
+    true,
+  );
   patio.stop(0.36, patio.length - 0.2, 6.11, 0.17);
   patio.box(0.08, 0.38, 0.023, 0.77, 0.09, 5.89, "limestone", "panels", true);
   main.collision(patio.point(0.22), patio.point(0.22, 5.88), 0.16);
   for (const x of [2.07, 5.36, 8.64, 11.92]) umbrella(detail, g, x, 4.11);
   for (let i = 0; i < 4; i++) {
     const x = 2.18 + i * 5.06;
-    king.box(x, x + 3.16, -0.025, 0.92, 1.77, 2.18, "limestone", "panels", true);
+    king.box(
+      x,
+      x + 3.16,
+      -0.025,
+      0.92,
+      1.77,
+      2.18,
+      "limestone",
+      "panels",
+      true,
+    );
     king.stop(x, x + 3.16, 1.98, 0.22);
   }
-  pylon(main, [1986, -989.93], [1982.4, -990.91], 0.59, 2.63, "wildSign", 0x3e332e);
+  pylon(
+    main,
+    [1986, -989.93],
+    [1982.4, -990.91],
+    0.59,
+    2.63,
+    "wildSign",
+    0x3e332e,
+  );
   stalls(detail, [1945.86, -992.46], [1938.3, -963.82], 11);
   stalls(detail, [1928.66, -999.44], [1922.7, -976.78], 8);
 }

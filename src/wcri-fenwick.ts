@@ -59,7 +59,11 @@ function lower(b: Build) {
       dz = c[1] - a[1],
       w = Math.hypot(dx, dz),
       n = Math.ceil(w / 2.147);
-    const p = (k: number, y: number): [number, number, number] => [a[0] + k * dx, H + y, a[1] + k * dz];
+    const p = (k: number, y: number): [number, number, number] => [
+      a[0] + k * dx,
+      H + y,
+      a[1] + k * dz,
+    ];
     const yaw = dx ? 0 : dir;
     b.box(...p(0.5, -1.286), w, 2.546, 0.26, concrete, yaw);
     b.wall(
@@ -105,7 +109,8 @@ function lower(b: Build) {
     }
     if (i < 2) continue;
     for (const side of [-1, 1]) {
-      const q = (sign: number) => f.at(f.run * sign, (f.width / 2 + 0.029) * side);
+      const q = (sign: number) =>
+        f.at(f.run * sign, (f.width / 2 + 0.029) * side);
       const [x, z] = q(0),
         [u, v] = q(1);
       b.tube([x, f.low + 0.971, z], [u, f.high + 0.971, v], 0.069, zinc);
@@ -239,7 +244,14 @@ function garden(b: Build, data: Campus) {
   const border = t.slateTile.clone();
   border.color.setRGB(0.611, 0.596, 0.54);
   b.floor(podium, H, limestone);
-  const panel = (l: number, n: number, r: number, s: number, y: number, mat: MeshStandardMaterial) =>
+  const panel = (
+    l: number,
+    n: number,
+    r: number,
+    s: number,
+    y: number,
+    mat: MeshStandardMaterial,
+  ) =>
     b.floor(
       [
         [l, n],
@@ -278,7 +290,8 @@ function garden(b: Build, data: Campus) {
     grass,
   );
   for (let i = 0; i < 8; i++)
-    if (i !== 3 && i !== 7) b.walls.below(H + 3.1).add(gazebo[i], gazebo[(i + 1) % 8], 0.087);
+    if (i !== 3 && i !== 7)
+      b.walls.below(H + 3.1).add(gazebo[i], gazebo[(i + 1) % 8], 0.087);
   const cedar = 0xe8d8c7;
   function bed(l: number, n: number, r: number, s: number, bench: number) {
     const x = (l + r) / 2,

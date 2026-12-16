@@ -145,7 +145,8 @@ function panelled(b: Build) {
       [left + half, right - half],
       [right + half, 10.6375],
     ]) {
-      const a = [x0, v], c = [x1, v];
+      const a = [x0, v],
+        c = [x1, v];
       b.walls.add(a, c, 0.08);
       b.line(a, c, (3.913 + 0.142) / 2, 0.16, 3.913 - 0.142, oak);
       b.line(a, c, 0.071, 0.187, 0.142, 0x8b8880);
@@ -219,10 +220,18 @@ function panelled(b: Build) {
   }
   for (const u of [-10.728, 10.541]) {
     const [{ v: north }, { v: south }] = eventFronts;
-    const a = [u, north + 0.08], c = [u, south - 0.08];
+    const a = [u, north + 0.08],
+      c = [u, south - 0.08];
     b.walls.add(a, c, 0.0965);
     b.line(a, c, (3.904 + 0.142) / 2, 0.193, 3.904 - 0.142, 0xaca395);
-    b.line([u, north + 0.0935], [u, south - 0.0935], 0.071, 0.22, 0.142, 0x8b8880);
+    b.line(
+      [u, north + 0.0935],
+      [u, south - 0.0935],
+      0.071,
+      0.22,
+      0.142,
+      0x8b8880,
+    );
   }
   b.floor(rectangle(-10.652, -24.892, 10.424, -14.643), 0.008, broadloom());
   b.box(-0.103, 3.247, -19.818, 21.204, 0.183, 10.16, chalk);

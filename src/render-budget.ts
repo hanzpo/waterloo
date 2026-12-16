@@ -19,7 +19,21 @@ export function updateVisibleBranches(this: any, force: boolean) {
 // focus (feet + 1.36 m), so an orbit cannot pull in a storey of desks.
 // Leave atria and other spaces with long vertical views unrestricted.
 export function inDetailRange(
-  { eyeMin, eyeMax, views, center, range, rangeDistance }: { eyeMin?: number; eyeMax?: number; views?: number[][]; center?: Vector3; range?: number; rangeDistance?: (focus: Vector3) => any },
+  {
+    eyeMin,
+    eyeMax,
+    views,
+    center,
+    range,
+    rangeDistance,
+  }: {
+    eyeMin?: number;
+    eyeMax?: number;
+    views?: number[][];
+    center?: Vector3;
+    range?: number;
+    rangeDistance?: (focus: Vector3) => any;
+  },
   focus: Vector3,
   reach = 1,
 ) {
@@ -51,7 +65,12 @@ export function materialPath(name: string | number, mobile = mobileGraphics) {
 
 // Use the same logical space for all the hand-painted signs, even on the
 // phone. The font metrics and the placement on a door must not change.
-export function bitmapSize(w: number, h: number, phone: boolean, panel = false): [number, number] {
+export function bitmapSize(
+  w: number,
+  h: number,
+  phone: boolean,
+  panel = false,
+): [number, number] {
   if (!phone || (w <= 128 && h <= 128)) return [w, h];
   const edge = panel ? 512 : 768;
   const ratio = Math.min(
@@ -73,21 +92,27 @@ const surfaces: Record<string, number[]> = {
   medium: handheld ? [950000, 1.2] : [1400000, 1.2],
   low: handheld ? [500000, 1] : [650000, 1],
 };
-export function surfaceScale(width: number, height: number, ratio: number, phone: boolean | number) {
+export function surfaceScale(
+  width: number,
+  height: number,
+  ratio: number,
+  phone: boolean | number,
+) {
   const [pixels, sharpest] =
     surfaces[phone ? (level === "high" ? "medium" : level) : "high"];
   return (
-    Math.min(
-      ratio,
-      sharpest,
-      Math.sqrt(pixels / Math.max(1, width * height)),
-    ) * graphics.scale
+    Math.min(ratio, sharpest, Math.sqrt(pixels / Math.max(1, width * height))) *
+    graphics.scale
   );
 }
 
 // Large graphics don't need a multi-megapixel canvas just because they
 // are tall. Preserve the original coordinates in the drawing callback.
-export function panelSize(w: number, h: number, phone: boolean): [number, number] {
+export function panelSize(
+  w: number,
+  h: number,
+  phone: boolean,
+): [number, number] {
   if (phone) return bitmapSize(w, h, true, true);
   const ratio = Math.min(1, 1280 / Math.max(w, h), Math.sqrt(524288 / (w * h)));
   return [
@@ -108,7 +133,10 @@ export function panelCache(
   }: { perFrame?: number; area?: number } = {},
 ) {
   const recipes = new WeakMap<CanvasTexture, { create: any; size: number }>(),
-    requests = new Map<CanvasTexture, { create: any; size: number; map: CanvasTexture; d: number }>();
+    requests = new Map<
+      CanvasTexture,
+      { create: any; size: number; map: CanvasTexture; d: number }
+    >();
   let eye: Vector3 | { x: number; y: number; z: number };
   const entries = new Map<CanvasTexture, any>();
   let pixels = 0,

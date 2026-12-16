@@ -5,7 +5,10 @@ import { eastGrade } from "./east-grade.ts";
 
 export const grade = ([x, z]: any) => eastGrade(x, z) ?? 0;
 export const plane = (g: FrontageMesh) => g.face([0, 0], [1, 0]);
-export const panes = [0xfffdf9, 0xeaeef1, 0xefe8e2, 0xe2e4e8, 0xf8f4ec, 0xf9fcff, 0xd7dbe0, 0xf2eff1];
+export const panes = [
+  0xfffdf9, 0xeaeef1, 0xefe8e2, 0xe2e4e8, 0xf8f4ec, 0xf9fcff, 0xd7dbe0,
+  0xf2eff1,
+];
 export const concrete = 0xb4b1a8;
 export const metal = 0x494844;
 
@@ -13,7 +16,14 @@ export function pave(sheet: GroundSheet, ring: number[][], height = 0.028) {
   sheet.polygon(ring, height);
 }
 
-export function rect(sheet: GroundSheet, l: number, r: number, n: number, s: number, height: number) {
+export function rect(
+  sheet: GroundSheet,
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+  height: number,
+) {
   pave(
     sheet,
     [
@@ -26,19 +36,62 @@ export function rect(sheet: GroundSheet, l: number, r: number, n: number, s: num
   );
 }
 
-export function skin(f: Frontage, l: number, r: number, base: number, top: number, surface: string | number, tint?: number | number[]) {
+export function skin(
+  f: Frontage,
+  l: number,
+  r: number,
+  base: number,
+  top: number,
+  surface: string | number,
+  tint?: number | number[],
+) {
   if (r - l < 0.003) return;
-  f.bays(l, r, base, top, Math.ceil((r - l) / 4.1), Math.ceil((top - base) / 3.45), surface, 0, tint);
+  f.bays(
+    l,
+    r,
+    base,
+    top,
+    Math.ceil((r - l) / 4.1),
+    Math.ceil((top - base) / 3.45),
+    surface,
+    0,
+    tint,
+  );
 }
 
-export function side(g: FrontageMesh, a: any, b: any, top: number, material: string, tint?: number | number[]) {
+export function side(
+  g: FrontageMesh,
+  a: any,
+  b: any,
+  top: number,
+  material: string,
+  tint?: number | number[],
+) {
   const f = g.face(a, b);
-  skin(f, 0, f.length, Math.min(grade(a), grade(b)) - 0.57, top, material, tint);
+  skin(
+    f,
+    0,
+    f.length,
+    Math.min(grade(a), grade(b)) - 0.57,
+    top,
+    material,
+    tint,
+  );
   f.stop(0, f.length);
   return f;
 }
 
-export function bays(g: FrontageMesh, a: any, b: any, y: number, top: number, material: string, n: number, rows: number, tint = panes) {
+export function bays(
+  g: FrontageMesh,
+  a: any,
+  b: any,
+  y: number,
+  top: number,
+  material: string,
+  n: number,
+  rows: number,
+  tint = panes,
+) {
   const f = g.face(a, b);
   f.bays(0, f.length, y, top, n, rows, material, 0, tint);
   return f;
@@ -46,7 +99,17 @@ export function bays(g: FrontageMesh, a: any, b: any, y: number, top: number, ma
 
 // Recess the door itself, including the collision return and soffit.
 // The narrow bottom rail follows the surveyed crossfall up to the glass.
-export function entry(g: FrontageMesh, a: number[], b: number[], top: number, surface: number | string, openings: [number, number, string, number, number?][] | [number, number, string, number, (number | undefined)?][], tint?: number) {
+export function entry(
+  g: FrontageMesh,
+  a: number[],
+  b: number[],
+  top: number,
+  surface: number | string,
+  openings:
+    | [number, number, string, number, number?][]
+    | [number, number, string, number, (number | undefined)?][],
+  tint?: number,
+) {
   const f = g.face(a, b),
     base = Math.min(grade(a), grade(b)) - 0.76;
   let next = 0;
@@ -59,7 +122,13 @@ export function entry(g: FrontageMesh, a: number[], b: number[], top: number, su
     pier(next, l);
     const left = f.point(l, -depth),
       right = f.point(r, -depth);
-    const low = Math.max(grade(left), grade(right), grade(f.point(l)), grade(f.point(r))) + 0.064;
+    const low =
+      Math.max(
+        grade(left),
+        grade(right),
+        grade(f.point(l)),
+        grade(f.point(r)),
+      ) + 0.064;
     f.panel(l, r, low, head, glass, -depth);
     f.panel(l, r, base, low, metal, -depth);
     g.wall(f.point(l), left, base, head, surface, tint);
@@ -75,9 +144,25 @@ export function entry(g: FrontageMesh, a: number[], b: number[], top: number, su
   return f;
 }
 
-export function hip(g: FrontageMesh, l: number, r: number, n: number, s: number, h: number, peak: number, tint: number) {
+export function hip(
+  g: FrontageMesh,
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+  h: number,
+  peak: number,
+  tint: number,
+) {
   const i = Math.min(r - l, s - n) / 2 - 0.065;
-  const ring = (d: number): [[number, number], [number, number], [number, number], [number, number]] => [
+  const ring = (
+    d: number,
+  ): [
+    [number, number],
+    [number, number],
+    [number, number],
+    [number, number],
+  ] => [
     [l + d, s - d],
     [r - d, s - d],
     [r - d, n + d],
@@ -94,7 +179,15 @@ export function hip(g: FrontageMesh, l: number, r: number, n: number, s: number,
   plane(g).deck(l, r, s, n, h - 0.19, 0xa9a297);
 }
 
-export function balcony(g: FrontageMesh, f: Frontage, l: number, r: number, y: number, reach: number, skin = "guard") {
+export function balcony(
+  g: FrontageMesh,
+  f: Frontage,
+  l: number,
+  r: number,
+  y: number,
+  reach: number,
+  skin = "guard",
+) {
   f.box(l, r, y - 0.167, y, -0.035, reach, concrete, 0xaaa69e);
   const d = reach - 0.043;
   f.panel(l, r, y, y + 1.045, skin, d);

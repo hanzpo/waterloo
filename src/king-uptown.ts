@@ -16,7 +16,11 @@ const sites = {
     [1293.6, 1139.4, huether],
     [1379.7, 1168.5, waterlooGarage],
   ],
-  "3_3": [[1363.8, 1219.7, princessTwin]] as [number, number, (g: FrontageMesh, trim: FrontageMesh) => void][],
+  "3_3": [[1363.8, 1219.7, princessTwin]] as [
+    number,
+    number,
+    (g: FrontageMesh, trim: FrontageMesh) => void,
+  ][],
 };
 
 const images: Record<string, number[]> = {
@@ -105,26 +109,44 @@ const images: Record<string, number[]> = {
 };
 
 const pane = (images.sail[2] - 0.125) / 12;
-for (let i = 0; i < 12; i++) images["sail" + i] = [i * pane, 0, pane + 0.125, 3];
+for (let i = 0; i < 12; i++)
+  images["sail" + i] = [i * pane, 0, pane + 0.125, 3];
 
 let material: MeshStandardMaterial;
-export function kingUptown(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[]) {
+export function kingUptown(
+  key: string,
+  data: CityTile,
+  group: Object3D,
+  edges: Edge[],
+  details: Detail[],
+) {
   if (!sites[key as keyof typeof sites]) return data;
   if (!material) {
     const map = texture("art/KingPrincess");
     map.flipY = false;
-    material = new MeshStandardMaterial({ map, vertexColors: true, roughness: 0.72 });
+    material = new MeshStandardMaterial({
+      map,
+      vertexColors: true,
+      roughness: 0.72,
+    });
   }
   const block = frontageMesh(group, edges, { images, material });
   const trim = frontageMesh(group, edges, { images, material });
-  const result = kingLots(key, data, sites, (draw: (block: FrontageMesh, trim: FrontageMesh, ring: any) => any, ring) => draw(block, trim, ring));
+  const result = kingLots(
+    key,
+    data,
+    sites,
+    (draw: (block: FrontageMesh, trim: FrontageMesh, ring: any) => any, ring) =>
+      draw(block, trim, ring),
+  );
   block.finish("King North at Princess " + key);
   const detail = trim.finish("Princess storefront trim " + key);
   if (detail) {
     detail.geometry.computeBoundingSphere();
     const { center, radius } = detail.geometry.boundingSphere!;
     details.push((pos, phone) => {
-      detail.visible = center.distanceToSquared(pos) < (radius + (phone ? 54 : 102)) ** 2;
+      detail.visible =
+        center.distanceToSquared(pos) < (radius + (phone ? 54 : 102)) ** 2;
     });
   }
   return result;

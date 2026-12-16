@@ -35,7 +35,19 @@ const images = {
   white: [31,0,1,1],
 };
 
-const sites: Record<string, ((number | ((g: FrontageMesh, t: FrontageMesh, leaves: any, road: GroundSheet, path: GroundSheet) => void))[])[]> = {
+const sites: Record<
+  string,
+  (
+    | number
+    | ((
+        g: FrontageMesh,
+        t: FrontageMesh,
+        leaves: any,
+        road: GroundSheet,
+        path: GroundSheet,
+      ) => void)
+  )[][]
+> = {
   "-1_2": [
     [-243.4, 892, westcourt],
     [-287.6, 992.3, outbuilding],
@@ -44,7 +56,16 @@ const sites: Record<string, ((number | ((g: FrontageMesh, t: FrontageMesh, leave
 
 const tint = [0xfffaf5, 0xf3f3ec, 0xe5ddd3, 0xc2d0d9, 0xeeeae1];
 
-function facade(g: FrontageMesh, detail: FrontageMesh, a: number[], b: number[], style: string, offset: number, A: number[], B: number[]) {
+function facade(
+  g: FrontageMesh,
+  detail: FrontageMesh,
+  a: number[],
+  b: number[],
+  style: string,
+  offset: number,
+  A: number[],
+  B: number[],
+) {
   const f = g.face(a, b),
     t = detail.face(a, b);
   const w = f.length;
@@ -68,7 +89,10 @@ function facade(g: FrontageMesh, detail: FrontageMesh, a: number[], b: number[],
       const center = (j + 0.5) * unit;
       const hash = (offset + 19 * i + 7 * j) % 43;
       const short = side && count === 3 && j === 1;
-      const width = Math.min(unit - 0.46, bay ? 2.55 : end ? 1.78 : short ? 1.24 : 1.26);
+      const width = Math.min(
+        unit - 0.46,
+        bay ? 2.55 : end ? 1.78 : short ? 1.24 : 1.26,
+      );
       const skin = bay
         ? hash % 5 < 2
           ? "bay"
@@ -83,7 +107,15 @@ function facade(g: FrontageMesh, detail: FrontageMesh, a: number[], b: number[],
                 ? "single"
                 : "singleB";
       const sill = y + (short ? 1.21 : 0.757);
-      f.panel(center - width / 2, center + width / 2, sill, y + 2.43, skin, 0.024, tint[hash % 5]);
+      f.panel(
+        center - width / 2,
+        center + width / 2,
+        sill,
+        y + 2.43,
+        skin,
+        0.024,
+        tint[hash % 5],
+      );
       if (i < 3 && (bay || side)) {
         t.box(
           center - width / 2 - 0.062,
@@ -115,7 +147,13 @@ function facade(g: FrontageMesh, detail: FrontageMesh, a: number[], b: number[],
   f.stop(0, w, 0, 0.047, base, cap);
 }
 
-function westcourt(g: FrontageMesh, t: FrontageMesh, leaves: FrontageMesh, road: GroundSheet, path: GroundSheet) {
+function westcourt(
+  g: FrontageMesh,
+  t: FrontageMesh,
+  leaves: FrontageMesh,
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   const ring: number[][] = [],
     styles: string[] = [];
   function corner(x: number, z: number, style: string) {
@@ -156,29 +194,56 @@ function westcourt(g: FrontageMesh, t: FrontageMesh, leaves: FrontageMesh, road:
     const j = (i + 1) % ring.length;
     facade(g, t, ring[i], ring[j], styles[i], i, inset[i], inset[j]);
   }
-  const sheet = (x: number, z: number, r: number, s: number, end = r, y = roof) =>
-    g.quad(p(x, z), p(x, s), p(end, s), p(r, z), y, y, "roof");
+  const sheet = (
+    x: number,
+    z: number,
+    r: number,
+    s: number,
+    end = r,
+    y = roof,
+  ) => g.quad(p(x, z), p(x, s), p(end, s), p(r, z), y, y, "roof");
   g.cap(
-    [p(0, 0), p(0, 70.34), p(10.81, 70.34), p(14.04, 67.24), p(14.04, 64.08), p(19.13, 64.08), p(19.13, 0)],
+    [
+      p(0, 0),
+      p(0, 70.34),
+      p(10.81, 70.34),
+      p(14.04, 67.24),
+      p(14.04, 64.08),
+      p(19.13, 64.08),
+      p(19.13, 0),
+    ],
     roof,
     "roof",
   );
   for (const [a, b] of westBays) sheet(-1.16, a, 0, b, 0, roof + 0.016);
   for (const [a, b] of eastBays) sheet(19.13, a, 20.56, b, 20.56, roof + 0.016);
   box(g, 13.42, 36.29, 2.85, 5.38, roof - 0.035, 20.16, "concrete", "roof");
-  for (const z of [31.18, 33.52, 35.86]) box(g, 10.18, z, 1.49, 1.94, roof - 0.015, 18.6, "vents", "fan");
+  for (const z of [31.18, 33.52, 35.86])
+    box(g, 10.18, z, 1.49, 1.94, roof - 0.015, 18.6, "vents", "fan");
   box(g, 11.04, 52.5, 1.65, 1.77, roof - 0.022, 18.52, "grille", metal);
   parking(g, t, road, path);
   garden(g, leaves);
 }
 
 let facadeMaterial: MeshStandardMaterial, shrubMaterial: MeshStandardMaterial;
-export function universityKeatsFronts(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
+export function universityKeatsFronts(
+  key: string,
+  data: CityTile,
+  group: Object3D,
+  edges: Edge[],
+  details: Detail[],
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   if (!sites[key]) return data;
   if (!facadeMaterial) {
     const map = texture("art/Westcourt");
     map.flipY = false;
-    facadeMaterial = new MeshStandardMaterial({ map, vertexColors: true, roughness: 0.79 });
+    facadeMaterial = new MeshStandardMaterial({
+      map,
+      vertexColors: true,
+      roughness: 0.79,
+    });
     shrubMaterial = new MeshStandardMaterial({
       map,
       vertexColors: true,
@@ -187,15 +252,29 @@ export function universityKeatsFronts(key: string, data: CityTile, group: Object
       alphaTest: 0.4,
     });
   }
-  const mesh = (material: MeshStandardMaterial) => frontageMesh(group, edges, { images, material });
+  const mesh = (material: MeshStandardMaterial) =>
+    frontageMesh(group, edges, { images, material });
   const main = mesh(facadeMaterial),
     close = mesh(facadeMaterial),
     leaves = mesh(shrubMaterial);
-  const result = kingLots(key, data, sites, (draw: (main: FrontageMesh, close: FrontageMesh, leaves: FrontageMesh, road: any, path: any) => void) => {
-    const first = edges.length;
-    draw(main, close, leaves, road, path);
-    main.boundLot(first);
-  });
+  const result = kingLots(
+    key,
+    data,
+    sites,
+    (
+      draw: (
+        main: FrontageMesh,
+        close: FrontageMesh,
+        leaves: FrontageMesh,
+        road: any,
+        path: any,
+      ) => void,
+    ) => {
+      const first = edges.length;
+      draw(main, close, leaves, road, path);
+      main.boundLot(first);
+    },
+  );
   main.finish("Westcourt Place at Keats Way");
   const trim = close.finish("Westcourt sills and rails");
   const plants = leaves.finish("Westcourt foundation planting");

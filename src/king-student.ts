@@ -6,10 +6,21 @@ import { kingLots } from "./king-lots.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
 import { hickory } from "./king-student-hickory.ts";
 import { marq, kingColumbia, mcdonalds } from "./king-student-columbia.ts";
-import { prestonHouse, kingsLanding, luxeOne, luxeTwo, kingsCourt } from "./king-student-towers.ts";
+import {
+  prestonHouse,
+  kingsLanding,
+  luxeOne,
+  luxeTwo,
+  kingsCourt,
+} from "./king-student-towers.ts";
 import { universityCommons } from "./king-student-commons.ts";
 import {
-  kingGallery, kingGrill, kingBank, neighbours, sevenEleven, perfectImage,
+  kingGallery,
+  kingGrill,
+  kingBank,
+  neighbours,
+  sevenEleven,
+  perfectImage,
 } from "./king-student-shops.ts";
 
 function block(name: string, lots: number[][]) {
@@ -47,13 +58,31 @@ const sites: Record<string, (number | { name: string; build: number })[][]> = {
   ]),
 };
 
-export function kingStudent(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[]) {
+export function kingStudent(
+  key: string,
+  data: CityTile,
+  group: Object3D,
+  edges: Edge[],
+  details: Detail[],
+) {
   if (!sites[key]) return data;
   const blocks = new Map<string, FrontageMesh[]>();
-  const result = kingLots(key, data, sites, ({ name, build }: { name: string; build: (...args: any[]) => any }, ring) => {
-    if (!blocks.has(name)) blocks.set(name, [frontageMesh(group, edges), frontageMesh(group, edges)]);
-    build(...blocks.get(name)!, ring, king);
-  });
+  const result = kingLots(
+    key,
+    data,
+    sites,
+    (
+      { name, build }: { name: string; build: (...args: any[]) => any },
+      ring,
+    ) => {
+      if (!blocks.has(name))
+        blocks.set(name, [
+          frontageMesh(group, edges),
+          frontageMesh(group, edges),
+        ]);
+      build(...blocks.get(name)!, ring, king);
+    },
+  );
   for (const [name, [mesh, detail]] of blocks) {
     mesh.finish(name);
     const trim = detail.finish(name + " trim");
@@ -61,7 +90,8 @@ export function kingStudent(key: string, data: CityTile, group: Object3D, edges:
     trim.geometry.computeBoundingSphere();
     const { center, radius } = trim.geometry.boundingSphere!;
     details.push((pos, phone) => {
-      trim.visible = center.distanceToSquared(pos) < (radius + (phone ? 62 : 121)) ** 2;
+      trim.visible =
+        center.distanceToSquared(pos) < (radius + (phone ? 62 : 121)) ** 2;
     });
   }
   return result;

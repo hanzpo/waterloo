@@ -3,30 +3,68 @@ import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { king, site, union } from "./king-south-kit.ts";
 import { porches, tread } from "./king-allen-fronts-grade.ts";
 
-export function frontage(mesh: FrontageMesh, fine: FrontageMesh, south: boolean) {
+export function frontage(
+  mesh: FrontageMesh,
+  fine: FrontageMesh,
+  south: boolean,
+) {
   const kit = site(mesh, south ? union : king);
   const { rect, p, sides, block } = kit;
   const trim = site(fine, south ? union : king);
   // Match the outer vertices of the compiled sidewalk and path tails.
   function paving(skin: string, ...ring: number[][]) {
-    mesh.cap(ring.map(([u, v]) => p(u, v)), 0.019, skin, skin === "stone" ? 0xe7e3d8 : 0xffffff);
+    mesh.cap(
+      ring.map(([u, v]) => p(u, v)),
+      0.019,
+      skin,
+      skin === "stone" ? 0xe7e3d8 : 0xffffff,
+    );
   }
 
   function handrail(a: any, v: number, color: number) {
     const { front, steps, rise, y } = a;
-    const l = front - (steps - 0.5) * tread, r = front - 0.5 * tread;
+    const l = front - (steps - 0.5) * tread,
+      r = front - 0.5 * tread;
     const low = y - rise * (steps - 1);
-    for (const [u, h] of [[l, low], [r, y]])
-      trim.block(u - 0.022, v - 0.022, u + 0.022, v + 0.022, h, h + 0.88, color, null, null);
+    for (const [u, h] of [
+      [l, low],
+      [r, y],
+    ])
+      trim.block(
+        u - 0.022,
+        v - 0.022,
+        u + 0.022,
+        v + 0.022,
+        h,
+        h + 0.88,
+        color,
+        null,
+        null,
+      );
     const rail = rect(l - 0.058, v - 0.026, r + 0.058, v + 0.026);
     const height = [y + 0.898, low + 0.842, low + 0.842, y + 0.898];
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
-      fine.wall(rail[i], rail[j], [height[i], height[j]], [height[j] + 0.056, height[i] + 0.056], color);
+      fine.wall(
+        rail[i],
+        rail[j],
+        [height[i], height[j]],
+        [height[j] + 0.056, height[i] + 0.056],
+        color,
+      );
     }
-    fine.quad(...rail, [height[0] + 0.056, height[1] + 0.056],
-      [height[2] + 0.056, height[3] + 0.056], color);
-    fine.quad(...(rail.toReversed() as [Point, Point, Point]), [height[3], height[2]], [height[1], height[0]], color);
+    fine.quad(
+      ...rail,
+      [height[0] + 0.056, height[1] + 0.056],
+      [height[2] + 0.056, height[3] + 0.056],
+      color,
+    );
+    fine.quad(
+      ...(rail.toReversed() as [Point, Point, Point]),
+      [height[3], height[2]],
+      [height[1], height[0]],
+      color,
+    );
     mesh.collision(p(l, v), p(r, v), 0.035, 0, y + 0.95);
   }
 
@@ -53,7 +91,10 @@ export function frontage(mesh: FrontageMesh, fine: FrontageMesh, south: boolean)
       mesh.wall(core[i], core[j], -0.04, y, "base", 0xb3a69a);
       mesh.collision(core[i], core[j], 0.03, -0.04, y);
     }
-    for (const [start, stop] of [[t, left], [right, b]]) {
+    for (const [start, stop] of [
+      [t, left],
+      [right, b],
+    ]) {
       if (stop <= start) continue;
       const f = p(front, sign === 1 ? start : stop);
       const g = p(front, sign === 1 ? stop : start);
@@ -61,20 +102,48 @@ export function frontage(mesh: FrontageMesh, fine: FrontageMesh, south: boolean)
       mesh.collision(f, g, 0.038, -0.04, y);
     }
     for (let i = 0; i < steps; i++) {
-      const u = front - sign * i * tread, v = u - sign * tread;
+      const u = front - sign * i * tread,
+        v = u - sign * tread;
       const top = y - rise * i;
-      const back = a(u, left), edge = a(v, left), close = a(v, right), far = a(u, right);
+      const back = a(u, left),
+        edge = a(v, left),
+        close = a(v, right),
+        far = a(u, right);
       if (i) mesh.quad(back, edge, close, far, top, top, "stone", 0xd0c7b8);
       mesh.wall(back, edge, -0.051, top, "stone");
       mesh.wall(close, far, -0.051, top, "stone");
-      mesh.wall(edge, close, i === steps - 1 ? -0.045 : top - rise, top, "stone", 0xb1aca4);
+      mesh.wall(
+        edge,
+        close,
+        i === steps - 1 ? -0.045 : top - rise,
+        top,
+        "stone",
+        0xb1aca4,
+      );
     }
   }
 
-  function shell(l: number, t: number, r: number, b: number, h: number, skin: string, tint: number, flat = false) {
+  function shell(
+    l: number,
+    t: number,
+    r: number,
+    b: number,
+    h: number,
+    skin: string,
+    tint: number,
+    flat = false,
+  ) {
     const corners = rect(l, t, r, b);
     sides(corners, -0.09, 0.32, "base", 0xa79b91, true);
-    const faces = sides(corners, 0.32, h, skin, tint, false, skin === "plaster" ? 6 : 4.1);
+    const faces = sides(
+      corners,
+      0.32,
+      h,
+      skin,
+      tint,
+      false,
+      skin === "plaster" ? 6 : 4.1,
+    );
     if (flat) {
       sides(corners, h, h + 0.16, "metal", 0xada59d);
       mesh.cap(corners, h + 0.16);
@@ -82,30 +151,86 @@ export function frontage(mesh: FrontageMesh, fine: FrontageMesh, south: boolean)
     return faces;
   }
 
-  function windows(face: Frontage, cols: number[], y: number, top: number, width: number, type?: string, sill = false) {
+  function windows(
+    face: Frontage,
+    cols: number[],
+    y: number,
+    top: number,
+    width: number,
+    type?: string,
+    sill = false,
+  ) {
     const f = sill && fine.face(face.point(0), face.point(face.length));
     for (const [i, x] of cols.entries()) {
-      const l = x - width / 2, r = x + width / 2;
+      const l = x - width / 2,
+        r = x + width / 2;
       face.panel(l, r, y, top, type ?? "sash" + (i % 4), 0.043);
-      if (sill) (f as any).box(l - 0.072, r + 0.072, y - 0.119, y - 0.004, 0, 0.16, 0xb4a596);
+      if (sill)
+        (f as any).box(
+          l - 0.072,
+          r + 0.072,
+          y - 0.119,
+          y - 0.004,
+          0,
+          0.16,
+          0xb4a596,
+        );
     }
   }
 
-  function board(u: number, v: number, width: number, high: number, skin: string, tint = 0x3e3b39) {
-    const body = block(u - width / 2, v - 0.133, u + width / 2, v + 0.133,
-      -0.05, high, tint, null, tint);
-    for (const j of [0, 2]) body[j].panel(0, width, 0.034, high - 0.022, skin, 0.023);
+  function board(
+    u: number,
+    v: number,
+    width: number,
+    high: number,
+    skin: string,
+    tint = 0x3e3b39,
+  ) {
+    const body = block(
+      u - width / 2,
+      v - 0.133,
+      u + width / 2,
+      v + 0.133,
+      -0.05,
+      high,
+      tint,
+      null,
+      tint,
+    );
+    for (const j of [0, 2])
+      body[j].panel(0, width, 0.034, high - 0.022, skin, 0.023);
     body[0].stop(0, width, -0.133, 0.141, 0, high);
   }
 
-  function canopy(face: Frontage, l: number, r: number, h: number, depth: number, fall: number, color: number) {
-    const a = face.point(l), b = face.point(l, depth);
-    const c = face.point(r, depth), d = face.point(r);
+  function canopy(
+    face: Frontage,
+    l: number,
+    r: number,
+    h: number,
+    depth: number,
+    fall: number,
+    color: number,
+  ) {
+    const a = face.point(l),
+      b = face.point(l, depth);
+    const c = face.point(r, depth),
+      d = face.point(r);
     mesh.quad(b, c, d, a, h, h + fall, "shingle", color);
     mesh.quad(c, b, a, d, h - 0.11, h + fall - 0.11, 0x827767);
     mesh.wall(b, c, h - 0.11, h, color);
     mesh.wall(a, b, [h + fall - 0.11, h - 0.11], [h, h + fall], color);
     mesh.wall(c, d, [h - 0.11, h + fall - 0.11], [h + fall, h], color);
   }
-  return { ...kit, mesh, fine, trim, paving, landing, shell, windows, board, canopy };
+  return {
+    ...kit,
+    mesh,
+    fine,
+    trim,
+    paving,
+    landing,
+    shell,
+    windows,
+    board,
+    canopy,
+  };
 }

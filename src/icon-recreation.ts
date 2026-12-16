@@ -1,5 +1,9 @@
-
-import { CylinderGeometry, DoubleSide, MeshStandardMaterial, TorusGeometry } from "three";
+import {
+  CylinderGeometry,
+  DoubleSide,
+  MeshStandardMaterial,
+  TorusGeometry,
+} from "three";
 import { PI, textures as t, canvas } from "./build.ts";
 import { finish, graphite, nickel, plaster, quarter } from "./icon-interior.ts";
 import { print } from "./icon-amenity-finishes.ts";
@@ -97,7 +101,16 @@ export function court(b: any) {
         0.055,
         graphite,
       );
-    f.box(0, 3.31, 0.193 + s * 0.091, 11.779, 0.243, 0.182, graphite, t.painted);
+    f.box(
+      0,
+      3.31,
+      0.193 + s * 0.091,
+      11.779,
+      0.243,
+      0.182,
+      graphite,
+      t.painted,
+    );
     f.tube([s * 0.57, 3.31, 0.36], [s * 0.57, 3.1, 1.344], 0.072, graphite);
     f.tube([s * 0.57, 3.31, 0.36], [s * 0.57, 3.926, 1.344], 0.073, graphite);
     f.box(s * 0.883, 3.428, 1.35, 0.044, 1.048, 0.066, graphite);
@@ -189,10 +202,21 @@ function weights(f: any) {
     const y = 0.379 + j * 0.561;
     f.box(0, y, 0, 3.79, 0.076, 0.494, 0x4e4a45, oak);
     for (let i = 0; i < 8; i++) {
-      const x = (i - 3.5) * 0.46, d = 0.164 + Math.floor(i / 2) * 0.023;
+      const x = (i - 3.5) * 0.46,
+        d = 0.164 + Math.floor(i / 2) * 0.023;
       f.pole(x, y + 0.038 + d / 2, 0, 0.039, 0.363, nickel, t.zinc, 0, quarter);
       for (const s of [-1, 1])
-        f.pole(x + s * 0.131, y + 0.038 + d / 2, 0, d, 0.084, 0x23232a, t.painted, 0, quarter);
+        f.pole(
+          x + s * 0.131,
+          y + 0.038 + d / 2,
+          0,
+          d,
+          0.084,
+          0x23232a,
+          t.painted,
+          0,
+          quarter,
+        );
     }
   }
 }
@@ -204,8 +228,7 @@ export function gym(b: any) {
     print(b, f, "console", 0, 1.449, -0.37, 0.419, 0.195, -0.254);
   }
   for (const x of [-19, -16.682, -14.32]) bench(b.frame(x, -3.235));
-  for (const x of [-22.805, -21.39, -19.975])
-    cycle(b.frame(x, -7.055, PI));
+  for (const x of [-22.805, -21.39, -19.975]) cycle(b.frame(x, -7.055, PI));
   const { oak } = finish();
   const truss = b.frame(-20.553, -8.757);
   for (const s of [-1, 1])
@@ -219,7 +242,8 @@ export function gym(b: any) {
   }
   for (const z of [-7.887, -4.992, -2.097, 0.798, 2.958]) {
     b.box(-14.928, 6.424, z, 17.724, 0.252, 0.152, graphite);
-    for (const x of [-21.605, -17.076, -12.547, -8.018]) b.downlight(x, z, 6.298);
+    for (const x of [-21.605, -17.076, -12.547, -8.018])
+      b.downlight(x, z, 6.298);
   }
   for (const x of [-21.746, -17.431, -12.113, -7.878]) {
     weights(b.frame(x, 8.701, PI));

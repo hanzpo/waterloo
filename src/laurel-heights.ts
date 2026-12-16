@@ -8,16 +8,36 @@ import { laurelSchool, stripe } from "./laurel-heights-parking.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
 
 const images = {
-  ribbon: [0, 0, 8, 3], ribbonB: [8, 0, 8, 3], ground: [0, 3, 8, 5],
-  groundB: [8, 3, 8, 5], blind: [16, 0, 8, 5], curtain: [24, 0, 8, 5],
-  entrance: [16, 5, 10, 6], tower: [26, 5, 6, 6], copper: [0, 8, 8, 5],
-  four: [8, 8, 8, 3], three: [8, 11, 8, 2], name: [16, 11, 16, 4], number: [16, 15, 4, 2],
-  white: [20, 15, 1, 1], flashing: [21, 15, 6, 2], shade: [27, 15, 5, 2],
-  brick: [0, 13, 8, 7], gray: [8, 13, 8, 7], roof: [16, 17, 8, 7],
-  concrete: [24, 17, 8, 7], vent: [0, 20, 6, 4], upper: [6, 20, 10, 4],
-  narrow: [0, 24, 3, 8], mechanical: [3, 24, 6, 8], sash: [9, 24, 8, 4],
-  duct: [9, 28, 8, 4], boulder: [17, 24, 7, 4], bed: [17, 28, 7, 4],
-  canopy: [24, 24, 8, 4], side: [24, 28, 8, 4],
+  ribbon: [0, 0, 8, 3],
+  ribbonB: [8, 0, 8, 3],
+  ground: [0, 3, 8, 5],
+  groundB: [8, 3, 8, 5],
+  blind: [16, 0, 8, 5],
+  curtain: [24, 0, 8, 5],
+  entrance: [16, 5, 10, 6],
+  tower: [26, 5, 6, 6],
+  copper: [0, 8, 8, 5],
+  four: [8, 8, 8, 3],
+  three: [8, 11, 8, 2],
+  name: [16, 11, 16, 4],
+  number: [16, 15, 4, 2],
+  white: [20, 15, 1, 1],
+  flashing: [21, 15, 6, 2],
+  shade: [27, 15, 5, 2],
+  brick: [0, 13, 8, 7],
+  gray: [8, 13, 8, 7],
+  roof: [16, 17, 8, 7],
+  concrete: [24, 17, 8, 7],
+  vent: [0, 20, 6, 4],
+  upper: [6, 20, 10, 4],
+  narrow: [0, 24, 3, 8],
+  mechanical: [3, 24, 6, 8],
+  sash: [9, 24, 8, 4],
+  duct: [9, 28, 8, 4],
+  boulder: [17, 24, 7, 4],
+  bed: [17, 28, 7, 4],
+  canopy: [24, 24, 8, 4],
+  side: [24, 28, 8, 4],
 };
 
 const world = ([x, z]: number[]) => laurelSchool.point(x, z);
@@ -27,55 +47,201 @@ let material: MeshStandardMaterial;
 // Clockwise roof edges in the school axes. Shared edges meet at the lower
 // roof, so adjoining wings have just one wall above the step.
 const roofs: [number, [number, number, string?][]][] = [
-  [12.96, [
-    [-85.8, 30.9], [-82.1, 30.9], [-82.1, 40, "bay"], [-56.8, 40, "return"],
-    [-56.8, 30.9, "well"], [-50.4, 30.9], [-50.4, 40, "bay"], [-25.1, 40, "return"],
-    [-25.1, 30.9, "well"], [-18.6, 30.9], [-18.6, 40, "bay"], [6.7, 40, "return"],
-    [6.7, 30.9, "vestibule"], [10.3, 30.9], [10.3, 26.9, "well"], [15.55, 26.9],
-    [15.55, 30.9, "towerSide"], [15.55, 40, "tower"], [18.7, 40],
-    [22.75, 40], [22.75, 30.35], [30.65, 30.35], [30.65, 42.48, "corner"],
-    [57.9, 42.48, "cornerSide"], [57.9, 28.8], [56.4, 28.8], [43, 28.8],
-    [43, 21.8], [37.6, 21.8], [37.6, 17.35], [28.1, 17.35], [28.1, -1.95],
-    [9.9, -1.95], [9.9, -3.2], [1.75, -3.2], [-7.15, -3.2], [-52, -3.2],
-    [-52, -0.6, "brick"], [-52, 10, "brick"], [-75, 10], [-75, 17.55],
-    [-78.1, 17.55], [-78.1, 21.8], [-85.8, 21.8, "west"],
-  ]],
-  [4.3, [[10.3, 30.9, "door"], [15.55, 30.9], [15.55, 26.9], [10.3, 26.9]]],
-  [11.61, [[18.7, 40, "bronzeSide"], [18.7, 42.48, "name"], [30.65, 42.48],
-    [30.65, 30.35], [22.75, 30.35], [22.75, 40]]],
-  [11.56, [[43, 28.8], [56.4, 28.8], [56.4, 21.8], [43, 21.8]]],
-  [8.55, [
-    [1.75, -3.2], [9.9, -3.2], [9.9, -1.95], [28.1, -1.95], [28.1, 17.35],
-    [37.6, 17.35], [37.6, 21.8], [43, 21.8], [56.4, 21.8], [56.4, 28.8],
-    [57.9, 28.8], [57.9, 24, "brick"], [65.2, 24, "brick"], [65.2, 7.7],
-    [60.9, 7.7], [60.9, 3.6], [42.1, 3.6], [42.1, -12.4],
-    [52.25, -12.4], [52.25, -23.2], [66.6, -23.2], [66.6, -26.3],
-    [66.6, -34.3, "brick"], [17.55, -34.3], [17.55, -23.3], [17.55, -12.4], [1.75, -12.4],
-  ]],
-  [13.0, [
-    [42.1, 3.6], [60.9, 3.6], [60.9, 7.7], [65.2, 7.7], [73.65, 7.7, "brick"],
-    [73.65, -5.1], [73.65, -23.2], [66.6, -23.2], [52.25, -23.2],
-    [52.25, -12.4], [42.1, -12.4],
-  ]],
-  [4.37, [[66.6, -23.2], [73.65, -23.2], [73.65, -5.1], [76.7, -5.1, "brick"],
-    [76.7, -26.3], [66.6, -26.3]]],
-  [4.4, [[-7.15, -3.2], [1.75, -3.2], [1.75, -12.4], [17.55, -12.4],
-    [17.55, -23.3], [1.75, -23.3], [1.75, -21.4], [-7.15, -21.4]]],
-  [8.61, [
-    [-56.55, -0.6], [-52, -0.6], [-52, -3.2], [-7.15, -3.2], [-7.15, -21.4],
-    [-7.15, -26.2], [-11.8, -26.2], [-22.55, -26.2], [-22.55, -28.8],
-    [-25.15, -28.8], [-25.15, -26.2], [-38.65, -26.2], [-38.65, -28.8],
-    [-41.25, -28.8], [-41.25, -26.2], [-51.65, -26.2], [-56.55, -26.2],
-  ]],
-  [4.48, [
-    [-51.65, -26.2], [-41.25, -26.2], [-41.25, -28.8], [-38.65, -28.8],
-    [-38.65, -26.2], [-25.15, -26.2], [-25.15, -28.8], [-22.55, -28.8],
-    [-22.55, -26.2], [-11.8, -26.2], [-11.8, -30.25, "brick"], [-51.65, -30.25],
-  ]],
+  [
+    12.96,
+    [
+      [-85.8, 30.9],
+      [-82.1, 30.9],
+      [-82.1, 40, "bay"],
+      [-56.8, 40, "return"],
+      [-56.8, 30.9, "well"],
+      [-50.4, 30.9],
+      [-50.4, 40, "bay"],
+      [-25.1, 40, "return"],
+      [-25.1, 30.9, "well"],
+      [-18.6, 30.9],
+      [-18.6, 40, "bay"],
+      [6.7, 40, "return"],
+      [6.7, 30.9, "vestibule"],
+      [10.3, 30.9],
+      [10.3, 26.9, "well"],
+      [15.55, 26.9],
+      [15.55, 30.9, "towerSide"],
+      [15.55, 40, "tower"],
+      [18.7, 40],
+      [22.75, 40],
+      [22.75, 30.35],
+      [30.65, 30.35],
+      [30.65, 42.48, "corner"],
+      [57.9, 42.48, "cornerSide"],
+      [57.9, 28.8],
+      [56.4, 28.8],
+      [43, 28.8],
+      [43, 21.8],
+      [37.6, 21.8],
+      [37.6, 17.35],
+      [28.1, 17.35],
+      [28.1, -1.95],
+      [9.9, -1.95],
+      [9.9, -3.2],
+      [1.75, -3.2],
+      [-7.15, -3.2],
+      [-52, -3.2],
+      [-52, -0.6, "brick"],
+      [-52, 10, "brick"],
+      [-75, 10],
+      [-75, 17.55],
+      [-78.1, 17.55],
+      [-78.1, 21.8],
+      [-85.8, 21.8, "west"],
+    ],
+  ],
+  [
+    4.3,
+    [
+      [10.3, 30.9, "door"],
+      [15.55, 30.9],
+      [15.55, 26.9],
+      [10.3, 26.9],
+    ],
+  ],
+  [
+    11.61,
+    [
+      [18.7, 40, "bronzeSide"],
+      [18.7, 42.48, "name"],
+      [30.65, 42.48],
+      [30.65, 30.35],
+      [22.75, 30.35],
+      [22.75, 40],
+    ],
+  ],
+  [
+    11.56,
+    [
+      [43, 28.8],
+      [56.4, 28.8],
+      [56.4, 21.8],
+      [43, 21.8],
+    ],
+  ],
+  [
+    8.55,
+    [
+      [1.75, -3.2],
+      [9.9, -3.2],
+      [9.9, -1.95],
+      [28.1, -1.95],
+      [28.1, 17.35],
+      [37.6, 17.35],
+      [37.6, 21.8],
+      [43, 21.8],
+      [56.4, 21.8],
+      [56.4, 28.8],
+      [57.9, 28.8],
+      [57.9, 24, "brick"],
+      [65.2, 24, "brick"],
+      [65.2, 7.7],
+      [60.9, 7.7],
+      [60.9, 3.6],
+      [42.1, 3.6],
+      [42.1, -12.4],
+      [52.25, -12.4],
+      [52.25, -23.2],
+      [66.6, -23.2],
+      [66.6, -26.3],
+      [66.6, -34.3, "brick"],
+      [17.55, -34.3],
+      [17.55, -23.3],
+      [17.55, -12.4],
+      [1.75, -12.4],
+    ],
+  ],
+  [
+    13.0,
+    [
+      [42.1, 3.6],
+      [60.9, 3.6],
+      [60.9, 7.7],
+      [65.2, 7.7],
+      [73.65, 7.7, "brick"],
+      [73.65, -5.1],
+      [73.65, -23.2],
+      [66.6, -23.2],
+      [52.25, -23.2],
+      [52.25, -12.4],
+      [42.1, -12.4],
+    ],
+  ],
+  [
+    4.37,
+    [
+      [66.6, -23.2],
+      [73.65, -23.2],
+      [73.65, -5.1],
+      [76.7, -5.1, "brick"],
+      [76.7, -26.3],
+      [66.6, -26.3],
+    ],
+  ],
+  [
+    4.4,
+    [
+      [-7.15, -3.2],
+      [1.75, -3.2],
+      [1.75, -12.4],
+      [17.55, -12.4],
+      [17.55, -23.3],
+      [1.75, -23.3],
+      [1.75, -21.4],
+      [-7.15, -21.4],
+    ],
+  ],
+  [
+    8.61,
+    [
+      [-56.55, -0.6],
+      [-52, -0.6],
+      [-52, -3.2],
+      [-7.15, -3.2],
+      [-7.15, -21.4],
+      [-7.15, -26.2],
+      [-11.8, -26.2],
+      [-22.55, -26.2],
+      [-22.55, -28.8],
+      [-25.15, -28.8],
+      [-25.15, -26.2],
+      [-38.65, -26.2],
+      [-38.65, -28.8],
+      [-41.25, -28.8],
+      [-41.25, -26.2],
+      [-51.65, -26.2],
+      [-56.55, -26.2],
+    ],
+  ],
+  [
+    4.48,
+    [
+      [-51.65, -26.2],
+      [-41.25, -26.2],
+      [-41.25, -28.8],
+      [-38.65, -28.8],
+      [-38.65, -26.2],
+      [-25.15, -26.2],
+      [-25.15, -28.8],
+      [-22.55, -28.8],
+      [-22.55, -26.2],
+      [-11.8, -26.2],
+      [-11.8, -30.25, "brick"],
+      [-51.65, -30.25],
+    ],
+  ],
 ];
 
 const bands = [
-  [3.84, 4.93], [6.55, 9], [10.59, 12.83],
+  [3.84, 4.93],
+  [6.55, 9],
+  [10.59, 12.83],
 ];
 
 function bay(f: Frontage) {
@@ -85,10 +251,19 @@ function bay(f: Frontage) {
   f.panel(3.22, w, foot, 0.58, "concrete");
   for (let i = 0; i < 4; i++) {
     const dx = (w - 3.22) / 4;
-    f.panel(3.22 + i * dx, 3.22 + (i + 1) * dx, 0.58, 3.84, i % 2 ? "ground" : "groundB");
+    f.panel(
+      3.22 + i * dx,
+      3.22 + (i + 1) * dx,
+      0.58,
+      3.84,
+      i % 2 ? "ground" : "groundB",
+    );
   }
   for (const [base, top] of bands) f.bays(4.82, w, base, top, 4, 1, "brick");
-  for (const [y, name] of [[4.93, "ribbon"], [9, "ribbonB"]] as [number, string][]) {
+  for (const [y, name] of [
+    [4.93, "ribbon"],
+    [9, "ribbonB"],
+  ] as [number, string][]) {
     const top = y + (y < 6 ? 1.62 : 1.59);
     f.panel(4.82, 6.21, y, top, "flashing");
     f.panel(6.21, 14.75, y, top, name);
@@ -120,7 +295,7 @@ function vestibule(f: Frontage, kind: string, base: number, top: number) {
   }
   if (kind === "tower" || kind === "towerSide") {
     f.bays(0, w, foot, top - 0.14, Math.ceil(w / 5), 3, "gray");
-    for (const x of (kind === "tower" ? [0.75] : [0.65, 2.28, w - 1.45])) {
+    for (const x of kind === "tower" ? [0.75] : [0.65, 2.28, w - 1.45]) {
       f.panel(x, x + 0.9, 6.15, 10.95, "narrow", 0.034);
       f.panel(x, x + 0.9, 10.95, 12.82, "flashing", 0.034);
     }
@@ -162,7 +337,10 @@ function library(f: Frontage, kind: string) {
     f.panel(13.7, 19.28, 1.01, 2.35, "sash", 0.042);
     f.panel(20.7, 24.2, 1.01, 2.35, "sash", 0.042);
     f.bays(25.54, w, foot, 12.27, 1, 3, "narrow");
-    for (const [a, b, n] of [[0, 5.93, 1], [12.48, 25.54, 2]]) {
+    for (const [a, b, n] of [
+      [0, 5.93, 1],
+      [12.48, 25.54, 2],
+    ]) {
       f.bays(a, b, 4.1, 5.97, n, 1, "three");
       f.bays(a, b, 5.97, 8.48, n, 1, "four");
     }
@@ -187,38 +365,63 @@ function shell(m: FrontageMesh) {
   for (const [y, ring] of roofs) {
     m.cap(ring as any, y);
     for (let i = 0; i < ring.length; ++i) {
-      const [x, z] = ring[i], [u, v] = ring[(i + 1) % ring.length];
+      const [x, z] = ring[i],
+        [u, v] = ring[(i + 1) % ring.length];
       tops.set([x, z, u, v].join(), y);
     }
   }
   for (const [y, ring] of roofs) {
     for (let i = 0; i < ring.length; ++i) {
-      const [x, z, kind] = ring[i], [u, v] = ring[(i + 1) % ring.length];
+      const [x, z, kind] = ring[i],
+        [u, v] = ring[(i + 1) % ring.length];
       const base = tops.get([u, v, x, z].join()) ?? foot;
       if ((base as number) >= y) continue;
-      const f = m.face([x, z], [u, v]), w = f.length;
+      const f = m.face([x, z], [u, v]),
+        w = f.length;
       if (base === foot && kind !== "corner") f.stop(0, w);
       if (kind === "corner") {
         f.stop(0, 5.93);
         f.stop(5.93, 12.48, -0.56);
         f.stop(12.48, w);
         for (const side of [5.93, 12.48]) {
-          const a = f.point(side, side < 10 ? 0 : -0.56), b = f.point(side, side < 10 ? -0.56 : 0);
+          const a = f.point(side, side < 10 ? 0 : -0.56),
+            b = f.point(side, side < 10 ? -0.56 : 0);
           m.wall(a, b, foot, 8.48, "gray");
           m.collision(a, b);
         }
       }
       if (kind === "bay") bay(f);
       else if (kind === "return") bayReturn(f);
-      else if (["well", "vestibule", "towerSide", "tower", "door"].includes(kind!)) vestibule(f, kind!, base as number, y);
-      else if (["bronzeSide", "name", "corner", "cornerSide"].includes(kind!)) library(f, kind!);
+      else if (
+        ["well", "vestibule", "towerSide", "tower", "door"].includes(kind!)
+      )
+        vestibule(f, kind!, base as number, y);
+      else if (["bronzeSide", "name", "corner", "cornerSide"].includes(kind!))
+        library(f, kind!);
       else {
         const brick = kind === "brick" || kind === "west";
-        f.bays(0, w, base as number, y - 0.1, Math.ceil(w / 6.5), Math.ceil((y - (base as number)) / (brick ? 3.1 : 4.7)), brick ? "brick" : "gray");
+        f.bays(
+          0,
+          w,
+          base as number,
+          y - 0.1,
+          Math.ceil(w / 6.5),
+          Math.ceil((y - (base as number)) / (brick ? 3.1 : 4.7)),
+          brick ? "brick" : "gray",
+        );
         f.panel(0, w, y - 0.1, y, "flashing");
         if (brick && w > 7) {
           for (let h = 1.35; h + 1.55 < y; h += 3.98)
-            f.bays(1.23, w - 1.1, h, h + 1.55, Math.ceil(w / 9), 1, h < 4 ? "sash" : "ribbon", 0.037);
+            f.bays(
+              1.23,
+              w - 1.1,
+              h,
+              h + 1.55,
+              Math.ceil(w / 9),
+              1,
+              h < 4 ? "sash" : "ribbon",
+              0.037,
+            );
         }
         if (w > 18 && base === foot && !brick)
           f.panel(2, 4.96, 0, 3.13, "mechanical", 0.034);
@@ -238,15 +441,33 @@ function canopy(m: FrontageMesh) {
   f.box(18.8, 36.54, 3.86, 4.08, 2.47, 3.8, "flashing", "canopy");
   for (const x of [8.05, 14.72])
     f.box(x - 0.074, x + 0.074, 3.78, 4.24, -9.14, 3.98, 0x747f86, 0x8a949d);
-  for (const [x, z] of [[8.05, 3.55], [14.72, 3.55], [8.05, -6.32]]) {
-    f.box(x - 0.095, x + 0.095, foot, 3.9, z - 0.09, z + 0.09, 0x91979b, 0x929698, true);
+  for (const [x, z] of [
+    [8.05, 3.55],
+    [14.72, 3.55],
+    [8.05, -6.32],
+  ]) {
+    f.box(
+      x - 0.095,
+      x + 0.095,
+      foot,
+      3.9,
+      z - 0.09,
+      z + 0.09,
+      0x91979b,
+      0x929698,
+      true,
+    );
     m.collision(f.point(x, z), f.point(x, z), 0.13);
   }
 }
 
 function roofPlant(m: FrontageMesh) {
   const f = m.face([0, 0], [1, 0]);
-  for (const [x, z, w, d] of [[-48.5, 13.33, 2.83, 3.61], [-40.82, 9.1, 6.27, 5.32], [-32.65, 9.1, 6.43, 5.32]])
+  for (const [x, z, w, d] of [
+    [-48.5, 13.33, 2.83, 3.61],
+    [-40.82, 9.1, 6.27, 5.32],
+    [-32.65, 9.1, 6.43, 5.32],
+  ])
     f.box(x, x + w, 12.9, 14.83, z, z + d, "vent", "duct", true);
   for (const x of [21.65, 34.73, 40.75, 48.81, 56.75])
     f.box(x, x + 1.63, 8.5, 9.74, -31.3, -28.14, "vent", "flashing", true);
@@ -254,17 +475,27 @@ function roofPlant(m: FrontageMesh) {
 }
 
 function stoneRings(m: FrontageMesh) {
-  for (const [x, z, r] of [[7.52, 47.68, 2.18], [7.56, 54.89, 2.07]]) {
-    const rim: number[][] = [], bed: number[][] = [];
+  for (const [x, z, r] of [
+    [7.52, 47.68, 2.18],
+    [7.56, 54.89, 2.07],
+  ]) {
+    const rim: number[][] = [],
+      bed: number[][] = [];
     for (let i = 0; i < 12; i++) {
-      const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a);
+      const a = (i * Math.PI) / 6,
+        c = Math.cos(a),
+        s = Math.sin(a);
       const radius = r + 0.045 * Math.cos(i * 7.74);
       rim.push([x + radius * c, z + radius * s]);
       bed.push([x + (r - 0.52) * c, z + (r - 0.52) * s]);
     }
     m.cap(bed, 0.12, "bed");
     for (let i = 0; i < rim.length; i++) {
-      const j = (i + 1) % rim.length, a = rim[i], b = rim[j], c = bed[j], d = bed[i];
+      const j = (i + 1) % rim.length,
+        a = rim[i],
+        b = rim[j],
+        c = bed[j],
+        d = bed[i];
       const h = 0.32 + (i % 3) * 0.023;
       const tone = [0xcac5bb, 0xe2ded9, 0xffffff][i % 3];
       m.wall(b, a, foot, h, "boulder", tone);
@@ -280,30 +511,94 @@ function stoneRings(m: FrontageMesh) {
 function forecourt(m: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   // Both driveways meet the Float32 back edge of the walk in laurelwood.py.
   const mainWalk = [
-    [-96.4787, 42.567], [-95.5692, 41.9484], [-91.92, 41.35], [6.7, 41.35],
-    [6.7, 30.9], [15.55, 30.9], [15.55, 40], [18.7, 40], [18.7, 45.2],
-    [54.85, 55.04], [55.34, 52.1], [57.9, 44.52], [57.9, 24], [65.2, 24],
-    [65.2, 7.7], [71.1, 7.7], [71.1, 54.3], [77.1, 54.3], [77.1, 62.90945],
-    [43.52033, 62.63023], [39.52167, 63.25408], [2.46017, 62.85369],
+    [-96.4787, 42.567],
+    [-95.5692, 41.9484],
+    [-91.92, 41.35],
+    [6.7, 41.35],
+    [6.7, 30.9],
+    [15.55, 30.9],
+    [15.55, 40],
+    [18.7, 40],
+    [18.7, 45.2],
+    [54.85, 55.04],
+    [55.34, 52.1],
+    [57.9, 44.52],
+    [57.9, 24],
+    [65.2, 24],
+    [65.2, 7.7],
+    [71.1, 7.7],
+    [71.1, 54.3],
+    [77.1, 54.3],
+    [77.1, 62.90945],
+    [43.52033, 62.63023],
+    [39.52167, 63.25408],
+    [2.46017, 62.85369],
   ];
-  const bend = [[-1.14, 56.95], [-5.89, 50.67], [-8.32, 48.52], [-11.93, 46.62],
-    [-16.88, 45.49], [-60.15, 45.49]];
+  const bend = [
+    [-1.14, 56.95],
+    [-5.89, 50.67],
+    [-8.32, 48.52],
+    [-11.93, 46.62],
+    [-16.88, 45.49],
+    [-60.15, 45.49],
+  ];
   const apron = [
-    [-80.89036, 61.95337], [-79.89, 58.03], [-78.65, 55.73], [-76.37, 53.04],
-    [-73.7, 50.96], [-69.78, 48.66], [-67.4, 48.03], [-64.48, 47.97],
-    ...bend.slice().reverse(), [2.46017, 62.85369], [-7.00034, 62.75152], [-11.88, 57.74],
-    [-13.2, 58.02], [-14.71, 58.02], [-15.56, 58.54], [-15.56, 60.17],
-    [-63.99, 60.17], [-63.99, 54.33], [-67.42, 54.33], [-69.97, 55.17],
-    [-72.31, 57.15], [-73.75, 59.62], [-74.29993, 62.02454],
+    [-80.89036, 61.95337],
+    [-79.89, 58.03],
+    [-78.65, 55.73],
+    [-76.37, 53.04],
+    [-73.7, 50.96],
+    [-69.78, 48.66],
+    [-67.4, 48.03],
+    [-64.48, 47.97],
+    ...bend.slice().reverse(),
+    [2.46017, 62.85369],
+    [-7.00034, 62.75152],
+    [-11.88, 57.74],
+    [-13.2, 58.02],
+    [-14.71, 58.02],
+    [-15.56, 58.54],
+    [-15.56, 60.17],
+    [-63.99, 60.17],
+    [-63.99, 54.33],
+    [-67.42, 54.33],
+    [-69.97, 55.17],
+    [-72.31, 57.15],
+    [-73.75, 59.62],
+    [-74.29993, 62.02454],
   ];
-  path.polygon([...mainWalk, ...bend, [-89.83, 45.49], [-96.7705, 43.6276]].map(world), 0.019);
+  path.polygon(
+    [...mainWalk, ...bend, [-89.83, 45.49], [-96.7705, 43.6276]].map(world),
+    0.019,
+  );
   road.polygon(apron.map(world), 0.022);
-  m.cap([[18.7, 56.05], [41.55, 51.45], [49.7, 53.72], [18.7, 59.5]], 0.034, "concrete", 0xb3afaa);
+  m.cap(
+    [
+      [18.7, 56.05],
+      [41.55, 51.45],
+      [49.7, 53.72],
+      [18.7, 59.5],
+    ],
+    0.034,
+    "concrete",
+    0xb3afaa,
+  );
   stoneRings(m);
   const edge = m.face([19.4, 45.39], [54.58, 54.96]);
   for (let i = 0; i < 21; ++i) {
-    const a = i * edge.length / 21, b = (i + 1) * edge.length / 21;
-    edge.box(a + 0.014, b - 0.014, foot, 0.27 + i % 3 * 0.04, -0.53, 0.03, "boulder", "boulder", true);
+    const a = (i * edge.length) / 21,
+      b = ((i + 1) * edge.length) / 21;
+    edge.box(
+      a + 0.014,
+      b - 0.014,
+      foot,
+      0.27 + (i % 3) * 0.04,
+      -0.53,
+      0.03,
+      "boulder",
+      "boulder",
+      true,
+    );
   }
   edge.stop(0, edge.length, -0.25, 0.28);
   const lot = m.face([0, 0], [1, 0]);
@@ -311,14 +606,26 @@ function forecourt(m: FrontageMesh, road: GroundSheet, path: GroundSheet) {
     lot.deck(stripe(i) - 0.04, stripe(i) + 0.04, 54.58, 60.1, 0.039, 0xd5d3c7);
 }
 
-export function laurelHeights(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
+export function laurelHeights(
+  key: string,
+  data: CityTile,
+  group: Object3D,
+  edges: Edge[],
+  details: Detail[],
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   if (key !== "-10_-5") return data;
-  const block = data.b.find(row => wayID(row) === 1335943465);
+  const block = data.b.find((row) => wayID(row) === 1335943465);
   if (!block) return data;
   if (!material) {
     const map = texture("art/LaurelHeights");
     map.flipY = false;
-    material = new MeshStandardMaterial({ map, vertexColors: true, roughness: 0.76 });
+    material = new MeshStandardMaterial({
+      map,
+      vertexColors: true,
+      roughness: 0.76,
+    });
   }
   const walls: any[] = [];
   const school = frontageMesh(group, walls, { images, material });
@@ -330,6 +637,7 @@ export function laurelHeights(key: string, data: CityTile, group: Object3D, edge
   const [x0, z0] = laurelSchool.point(0, 0);
   mesh.position.set(x0, 0, z0);
   mesh.rotation.y = laurelSchool.angle;
-  for (const [x, z, u, v, ...range] of walls) edges.push([...world([x, z]), ...world([u, v]), ...range] as any);
-  return { ...data, b: data.b.filter(row => row !== block) };
+  for (const [x, z, u, v, ...range] of walls)
+    edges.push([...world([x, z]), ...world([u, v]), ...range] as any);
+  return { ...data, b: data.b.filter((row) => row !== block) };
 }

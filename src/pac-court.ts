@@ -113,7 +113,7 @@ export const arenaDetail = {
           break;
         case "Zone concrete":
           o.material = fitnessFlooring(true);
-          o.material.color.setRGB(5.293,4.684,3.953);
+          o.material.color.setRGB(5.293, 4.684, 3.953);
           break;
         case "Zone brick":
           o.material = fitnessTiles().chalk;
@@ -122,8 +122,9 @@ export const arenaDetail = {
         case "Zone field":
         case "Zone flooring":
           o.material = fitnessFlooring(false);
-          if(m.name === "Zone field")o.material.color.setRGB(.822,2.259,.427);
-          else o.material.color.setRGB(2.156,2.064,2.009);
+          if (m.name === "Zone field")
+            o.material.color.setRGB(0.822, 2.259, 0.427);
+          else o.material.color.setRGB(2.156, 2.064, 2.009);
           break;
         case "Board formed concrete":
           o.material = textures.pebbled.clone();

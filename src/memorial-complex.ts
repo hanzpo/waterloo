@@ -51,26 +51,87 @@ let material: MeshStandardMaterial;
 
 function parts(mesh: FrontageMesh, edges: Edge[]) {
   function stop(a: number[], b: number[], h = 14, r = 0.04) {
-    edges.push([...point(...(a as [number])), ...point(...(b as [number])), r, base - 2, base + h]);
+    edges.push([
+      ...point(...(a as [number])),
+      ...point(...(b as [number])),
+      r,
+      base - 2,
+      base + h,
+    ]);
   }
-  function wall(a: number[], b: number[], y: number, h: number, skin: string, n = 1, rows = 1, tint?: number | number[]) {
-    mesh.face(a, b).bays(0, Math.hypot(b[0] - a[0], b[1] - a[1]), y, h, n, rows, skin, 0, tint);
+  function wall(
+    a: number[],
+    b: number[],
+    y: number,
+    h: number,
+    skin: string,
+    n = 1,
+    rows = 1,
+    tint?: number | number[],
+  ) {
+    mesh
+      .face(a, b)
+      .bays(
+        0,
+        Math.hypot(b[0] - a[0], b[1] - a[1]),
+        y,
+        h,
+        n,
+        rows,
+        skin,
+        0,
+        tint,
+      );
   }
-  function side(a: number[], b: number[], h: number, skin = "base", y = -1.48, n = 1) {
+  function side(
+    a: number[],
+    b: number[],
+    h: number,
+    skin = "base",
+    y = -1.48,
+    n = 1,
+  ) {
     wall(a, b, y, h, skin, n);
     if (y < 0.21) stop(a, b, h);
   }
-  function deck(l: number, t: any, r: number, b: number, h: number | number[], skin = "roof", n = 1, m = 1) {
+  function deck(
+    l: number,
+    t: any,
+    r: number,
+    b: number,
+    h: number | number[],
+    skin = "roof",
+    n = 1,
+    m = 1,
+  ) {
     const dx = (r - l) / n,
       dz = (b - (t as any)) / m;
     for (let i = 0; i < n; i++)
       for (let j = 0; j < m; j++) {
         const u = l + i * dx,
           v = (t as any) + j * dz;
-        mesh.quad([u, v + dz], [u + dx, v + dz], [u + dx, v], [u, v], h, h, skin);
+        mesh.quad(
+          [u, v + dz],
+          [u + dx, v + dz],
+          [u + dx, v],
+          [u, v],
+          h,
+          h,
+          skin,
+        );
       }
   }
-  function block(l: number, t: number, r: number, b: number, y: number | number[], h: number | number[], skin: string, cap = "roof", closed = false) {
+  function block(
+    l: number,
+    t: number,
+    r: number,
+    b: number,
+    y: number | number[],
+    h: number | number[],
+    skin: string,
+    cap = "roof",
+    closed = false,
+  ) {
     const f = mesh.face([l, t], [r, t]);
     f.panel(0, r - l, y, h, skin, b - t);
     f.panel(r - l, 0, y, h, skin);
@@ -79,14 +140,30 @@ function parts(mesh: FrontageMesh, edges: Edge[]) {
     deck(l, t, r, b, h, cap);
     if (closed) deck(l, b, r, t, y, skin);
   }
-  function rail(a: number[], b: number[], h: number, y: number, tint: string | number) {
+  function rail(
+    a: number[],
+    b: number[],
+    h: number,
+    y: number,
+    tint: string | number,
+  ) {
     const f = mesh.face(a, b),
       u = f.length;
     const n = Math.ceil(u / 2.28);
     for (let i = 0; i <= n; i++) {
       const x = (u * i) / n,
         top = h + ((y - h) * i) / n;
-      f.box(x - 0.019, x + 0.019, top - 1, top - 0.032, -0.019, 0.019, tint, tint, true);
+      f.box(
+        x - 0.019,
+        x + 0.019,
+        top - 1,
+        top - 0.032,
+        -0.019,
+        0.019,
+        tint,
+        tint,
+        true,
+      );
     }
     const p = f.point(0, -0.027),
       q = f.point(0, 0.027),
@@ -102,12 +179,21 @@ function parts(mesh: FrontageMesh, edges: Edge[]) {
   return { ...mesh, side, stop, run: wall, deck, block, rail };
 }
 
-export function memorialComplex(key: string, data: CityTile, group: Object3D, edges: Edge[]) {
+export function memorialComplex(
+  key: string,
+  data: CityTile,
+  group: Object3D,
+  edges: Edge[],
+) {
   if (key !== "1_2") return data;
   if (!material) {
     const map = texture("art/MemorialComplex");
     map.flipY = false;
-    material = new MeshStandardMaterial({ map, roughness: 0.68, vertexColors: true });
+    material = new MeshStandardMaterial({
+      map,
+      roughness: 0.68,
+      vertexColors: true,
+    });
   }
   const mesh = frontageMesh(group, edges, { images, material });
   const kit = parts(mesh, edges);

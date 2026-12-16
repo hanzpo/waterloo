@@ -59,7 +59,12 @@ export function overhead(b: Build, lines: ReturnType<typeof railLine>[]) {
   const zinc = 0x656961,
     strap = 0x3e403f;
   const masts: { r: number; p: any }[][] = [];
-  function add(x: number, z: number, h: number | string | boolean, platform?: string) {
+  function add(
+    x: number,
+    z: number,
+    h: number | string | boolean,
+    platform?: string,
+  ) {
     // Measured poles are in the centre strip. Reconcile the small
     // eastward displacement of the map's southern bend with this strip.
     const centre =
@@ -69,11 +74,7 @@ export function overhead(b: Build, lines: ReturnType<typeof railLine>[]) {
     x = Math.min(centre + 0.55, Math.max(centre - 0.55, x));
     const ground = lakeRailY(z) ?? eastGrade(x, z) ?? 0;
     const foot =
-      platform === "park"
-        ? parkDeck
-        : platform
-          ? stationDatum + 0.48
-          : ground;
+      platform === "park" ? parkDeck : platform ? stationDatum + 0.48 : ground;
     const top = h + ground;
     // The beam is normal to the track even on the curve. The opposing
     // heads terminate over different points on the two running lines.
@@ -82,7 +83,11 @@ export function overhead(b: Build, lines: ReturnType<typeof railLine>[]) {
     const scale = Math.hypot(axis.x, axis.z);
     const ux = platform === "park" ? parkCos : platform ? cos : axis.z / scale,
       uz = platform === "park" ? -parkSin : platform ? -sin : -axis.x / scale;
-    const anchor = (r: number, y: number): [number, number, number] => [x + ux * r, y, z + uz * r];
+    const anchor = (r: number, y: number): [number, number, number] => [
+      x + ux * r,
+      y,
+      z + uz * r,
+    ];
     const anchors = lines.map((line, i) => {
       const d = distanceAt(line, z + uz * (i === 0 ? -3.4 : 3.4));
       const p = line.sample(d);
@@ -117,7 +122,14 @@ export function overhead(b: Build, lines: ReturnType<typeof railLine>[]) {
     const q = west.sample(distanceAt(west, p.z));
     add((p.x + q.x) / 2, p.z, 7.31);
   }
-  for (const p of posts) (add as any)(...((p as [(string | number | boolean), (string | number | boolean), (string | number | boolean)]) as any));
+  for (const p of posts)
+    (add as any)(
+      ...(p as [
+        string | number | boolean,
+        string | number | boolean,
+        string | number | boolean,
+      ] as any),
+    );
   masts.sort((a, c) => a[0].p[2] - c[0].p[2]);
 
   for (const side of [0, 1]) {
@@ -128,7 +140,11 @@ export function overhead(b: Build, lines: ReturnType<typeof railLine>[]) {
         2,
         Math.round(Math.hypot(a[0] - c[0], a[2] - c[2]) / 9.5),
       );
-      const contact = ([x, y, z]: number[]): [number, number, number] => [x, y - 0.82, z];
+      const contact = ([x, y, z]: number[]): [number, number, number] => [
+        x,
+        y - 0.82,
+        z,
+      ];
       slim(b, contact(a), contact(c), 0.022, 0x2d2925);
       let prev = a;
       for (let i = 1; i <= n; i++) {

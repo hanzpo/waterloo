@@ -70,7 +70,12 @@ export function installDoors(world: World) {
     pivot.position.set(d.x, d.y, d.z);
     pivot.rotation.y = d.angle;
     if (d.kind === "aluminium") {
-      frames.push({ pivot, leaves: aluminiumEntrance(pivot, d), d, opening: 0 });
+      frames.push({
+        pivot,
+        leaves: aluminiumEntrance(pivot, d),
+        d,
+        opening: 0,
+      });
       continue;
     }
     if (!d.building || d.building === "MC") {
@@ -125,16 +130,32 @@ export function installDoors(world: World) {
       frames.push({ pivot, leaves: ev1Vestibule(pivot, d), d, opening: 0 });
       continue;
     }
-    if (["PAS", "M3", "ML", "NH", "EV1", "EV2", "STC", "B2", "B1", "QNC", "AHS", "LHI", "BMH"].includes(d.building)) {
+    if (
+      [
+        "PAS",
+        "M3",
+        "ML",
+        "NH",
+        "EV1",
+        "EV2",
+        "STC",
+        "B2",
+        "B1",
+        "QNC",
+        "AHS",
+        "LHI",
+        "BMH",
+      ].includes(d.building)
+    ) {
       frames.push({ pivot, leaves: scienceEntrance(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "PAC" && d.kind === "squash") {
-      frames.push({pivot,leaves:squashEntrance(pivot,d), d,opening:0});
+      frames.push({ pivot, leaves: squashEntrance(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "PAC" && d.kind === "pool") {
-      frames.push({pivot,leaves:poolEntrance(pivot,d), d,opening:0});
+      frames.push({ pivot, leaves: poolEntrance(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "PAC") {
@@ -149,7 +170,10 @@ export function installDoors(world: World) {
       frames.push({ pivot, leaves: tunnelPair(pivot, d), d, opening: 0 });
       continue;
     }
-    if (d.kind === "slide" && (d.building === "ICON-N" || d.building === "ICON-S")) {
+    if (
+      d.kind === "slide" &&
+      (d.building === "ICON-N" || d.building === "ICON-S")
+    ) {
       frames.push({ pivot, leaves: windLobby(pivot, d), d, opening: 0 });
       continue;
     }
@@ -183,18 +207,40 @@ export function installDoors(world: World) {
       continue;
     }
     if (d.kind === "engineering-room") {
-      frames.push({ pivot, leaves: engineeringRoomDoor(pivot, d), d, opening: 0 });
+      frames.push({
+        pivot,
+        leaves: engineeringRoomDoor(pivot, d),
+        d,
+        opening: 0,
+      });
       continue;
     }
-    const hardware = d.hardware ?? (d.kind === "workshop" ? 0x322b29 : ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2", "DWE", "HH", "CPH", "TC"].includes(
-      d.building,
-    )
-      ? 0xaab1aa
-      : 0x383935);
+    const hardware =
+      d.hardware ??
+      (d.kind === "workshop"
+        ? 0x322b29
+        : [
+              "AHS",
+              "BMH",
+              "PSE",
+              "E5",
+              "E3",
+              "E6",
+              "RCH",
+              "E2",
+              "DWE",
+              "HH",
+              "CPH",
+              "TC",
+            ].includes(d.building)
+          ? 0xaab1aa
+          : 0x383935);
     const posts = new Build(Infinity);
     const count = d.banks ?? 1;
     const width = d.width / count;
-    const leaves: (number | T.Group | { bank: number; width: number; depth: number })[][] = [];
+    const leaves: (
+      number | T.Group | { bank: number; width: number; depth: number }
+    )[][] = [];
     for (let bank = 0; bank < count; bank++) {
       const centre = width * (bank + 0.5 - count / 2);
       for (const side of [-1, 1]) {
@@ -222,7 +268,22 @@ export function installDoors(world: World) {
           if (d.single) macdonaldRoom(leaf, w);
           else laurierLeaf(leaf, w, side, shopGlass, d.hardware, !d.internal);
         } else if (laurier) {
-          const clear = ["WLL", "FNCC", "PHIL", "K232", "K247", "K248", "WSC", "WBA", "K192", "WPE", "WSB", "WDH", "WTA", "DAWB"].includes(d.building);
+          const clear = [
+            "WLL",
+            "FNCC",
+            "PHIL",
+            "K232",
+            "K247",
+            "K248",
+            "WSC",
+            "WBA",
+            "K192",
+            "WPE",
+            "WSB",
+            "WDH",
+            "WTA",
+            "DAWB",
+          ].includes(d.building);
           laurierLeaf(leaf, w, side, clear ? shopGlass : t.atrium);
         } else if (d.kind === "tatham") {
           interviewLeaf(leaf, d, w, side, t.insideGlass);
@@ -425,8 +486,10 @@ function engineeringStairDoor(leaf: Build, d: Door, w: number) {
   leaf.box(w * 0.5, 0.463, 0, w, 0.908, 0.076, finish);
   leaf.box(w * 0.5, 2.252, 0, w, 0.36, 0.076, finish);
   // The stiles butt against the rails at the bottom and top of the light.
-  const sill = 0.463 + 0.908 / 2, head = 2.252 - 0.36 / 2;
-  const centre = (head + sill) / 2, rise = head - sill;
+  const sill = 0.463 + 0.908 / 2,
+    head = 2.252 - 0.36 / 2;
+  const centre = (head + sill) / 2,
+    rise = head - sill;
   leaf.box((slot - 0.061) / 2, centre, 0, slot - 0.061, rise, 0.076, finish);
   leaf.box(
     (slot + 0.061 + w) * 0.5,

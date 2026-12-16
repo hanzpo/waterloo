@@ -1,9 +1,22 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 
-import type { Bone, MeshStandardMaterial, WebGLProgramParametersWithUniforms, Scene } from "three";
+import type {
+  Bone,
+  MeshStandardMaterial,
+  WebGLProgramParametersWithUniforms,
+  Scene,
+} from "three";
 import type { SceneMesh } from "./types.ts";
 
-import { Color, Group, Matrix4, Object3D, SkinnedMesh, Sphere, Vector3 } from "three";
+import {
+  Color,
+  Group,
+  Matrix4,
+  Object3D,
+  SkinnedMesh,
+  Sphere,
+  Vector3,
+} from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import {
   actorId,
@@ -21,7 +34,17 @@ import { dress } from "./portrait.ts";
 import { swatches } from "./traits.ts";
 
 const finishes = new WeakMap<MeshStandardMaterial, any>();
-function finish(material: MeshStandardMaterial, index: string | number, apply: (tinted: any, index: any, source: any) => void, source?: { colour: string; median: number; ponytail?: boolean; curls?: boolean }) {
+function finish(
+  material: MeshStandardMaterial,
+  index: string | number,
+  apply: (tinted: any, index: any, source: any) => void,
+  source?: {
+    colour: string;
+    median: number;
+    ponytail?: boolean;
+    curls?: boolean;
+  },
+) {
   if (!index) return material;
   if (!finishes.has(material)) finishes.set(material, []);
   const variants = finishes.get(material);
@@ -77,7 +100,11 @@ export function curlNormals(shader: WebGLProgramParametersWithUniforms) {
     if (vMapUv.y < 2.0 / 3.0) normal *= faceDirection;`,
   );
 }
-function hair(tinted: MeshStandardMaterial, index: number, { median, curls }: { median: any; curls: any }) {
+function hair(
+  tinted: MeshStandardMaterial,
+  index: number,
+  { median, curls }: { median: any; curls: any },
+) {
   const tint = new Color(hairColours[index][1]!);
   tinted.customProgramCacheKey = () => (curls ? "dyed-curls" : "dyed-hair");
   tinted.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
@@ -143,7 +170,10 @@ export function actorLibrary(
     prepare: (group: any) => any;
   const originals = parts(local.scene);
   const meshCache = new WeakMap<SceneMesh, WeakMap<any, any>>();
-  const hairSource = new WeakMap<SceneMesh, { colour: string; median: number; ponytail?: boolean; curls?: boolean }>();
+  const hairSource = new WeakMap<
+    SceneMesh,
+    { colour: string; median: number; ponytail?: boolean; curls?: boolean }
+  >();
   function accept(id: number, root: Object3D) {
     const skins = parts(root);
     const joints = originals[0].skeleton!.bones;
@@ -236,7 +266,13 @@ export function actorLibrary(
     const headBounds = new Sphere(new Vector3(0, 1.6, 0), 0.5);
     const bodyBounds = new Sphere(new Vector3(0, 0.93, 0), 1.32);
     const toLocal = new Matrix4();
-    function updateBounds({ head, hips }: { head: SceneMesh; hips: SceneMesh }) {
+    function updateBounds({
+      head,
+      hips,
+    }: {
+      head: SceneMesh;
+      hips: SceneMesh;
+    }) {
       head.updateWorldMatrix(true, false);
       parent.updateWorldMatrix(true, false);
       toLocal.copy(parent.matrixWorld).invert();

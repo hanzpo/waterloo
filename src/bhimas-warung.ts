@@ -1,12 +1,26 @@
 import { axes, onPlan } from "./plan.ts";
-import { dining, upper, hall, patio, entry, sidewalk, parking } from "./bhimas-warung-walls.ts";
+import {
+  dining,
+  upper,
+  hall,
+  patio,
+  entry,
+  sidewalk,
+  parking,
+} from "./bhimas-warung-walls.ts";
 
 export const bhimas = axes(1706, 52, -0.315);
 const floor = 0.423;
 const gallery = 3.908;
 export const bhimasDoors = [
-  { ...bhimas.door("K262", -11.323, -1.519, -Math.PI / 2, 2.089, floor), restaurant: true },
-  { ...bhimas.door("K262", -10.857, 6.518, 0, 2.148, floor), headerDepth: 0.173 },
+  {
+    ...bhimas.door("K262", -11.323, -1.519, -Math.PI / 2, 2.089, floor),
+    restaurant: true,
+  },
+  {
+    ...bhimas.door("K262", -10.857, 6.518, 0, 2.148, floor),
+    headerDepth: 0.173,
+  },
   bhimas.door("K262", -10.999, -2.411, -Math.PI / 2, 2.175, gallery),
 ].map((door) => ({ ...door, hardware: 0x514538 }));
 
@@ -43,7 +57,8 @@ export function bhimasName(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return "";
   if (stairs(...p) !== undefined) return "262 King · Stairs";
-  if (upstairs(...p, height)) return onPlan(...p, upper) ? "VIP Vape" : "262 King · Gallery";
+  if (upstairs(...p, height))
+    return onPlan(...p, upper) ? "VIP Vape" : "262 King · Gallery";
   if (onPlan(...p, dining)) return "Bhima’s Warung";
   if (onPlan(...p, hall)) return "262 King · Stair lobby";
   return onPlan(...p, patio) ? "Bhima’s Warung · Patio" : "";

@@ -26,7 +26,13 @@ export function hagey300Parking(colors: number[]) {
     const u = visitorBay(Math.abs(bay) + 0.5) * Math.sign(bay);
     const [x, z] = innoTech.point(u, -28.26);
     const angle = innoTech.angle + (i === 0 || i === 3 ? Math.PI : 0);
-    groups[i % 2].poses.push([Math.fround(x), Math.fround(z), angle, 1, colors[(5 * i + 2) % colors.length]]);
+    groups[i % 2].poses.push([
+      Math.fround(x),
+      Math.fround(z),
+      angle,
+      1,
+      colors[(5 * i + 2) % colors.length],
+    ]);
   }
   return groups;
 }

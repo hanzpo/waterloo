@@ -3,7 +3,11 @@
 import { axes, onPlan } from "./plan.ts";
 
 export const boardwalkAngle = Math.atan(0.194);
-export const { point: atBoardwalk, local: onBoardwalk } = axes(-2989.35, 2815.75, boardwalkAngle);
+export const { point: atBoardwalk, local: onBoardwalk } = axes(
+  -2989.35,
+  2815.75,
+  boardwalkAngle,
+);
 
 export const platformY = 0.144;
 const westEdge = [
@@ -57,12 +61,18 @@ export const shops = [
   [-34.53, 174.9],
   [-35.2, 171.94],
 ];
-export const eastWalk = [...eastEdge, [6.32, 177.3], [12.34, 177.3], [12.34, 78]];
+export const eastWalk = [
+  ...eastEdge,
+  [6.32, 177.3],
+  [12.34, 177.3],
+  [12.34, 78],
+];
 
 export function boardwalkLevel(x: number, z: number) {
   if (x < -3014 || x > -2918 || z < 2775 || z > 3081) return;
   const [u, v] = onBoardwalk(x, z);
-  if (v >= 73 && v <= 180 && onPlan(u, v, u > 0 ? eastWalk : shops)) return platformY;
+  if (v >= 73 && v <= 180 && onPlan(u, v, u > 0 ? eastWalk : shops))
+    return platformY;
   if (Math.abs(u) > 25 || (v > 40 && v < 106) || (v > 137 && v < 201)) return;
   for (const [i, island] of islands.entries()) {
     if (onPlan(u, v, island)) {
@@ -79,7 +89,17 @@ export const circle = (u: number, v: number, radius: number, n = 32) =>
   ]);
 
 export const beds = [circle(0, 0, 5.89), circle(0, 241.55, 5.89)];
-const refuge = (v: number, sign: number): [[number, number], [number, number], [number, number], [number, number], [number, number], [number, number]] => [
+const refuge = (
+  v: number,
+  sign: number,
+): [
+  [number, number],
+  [number, number],
+  [number, number],
+  [number, number],
+  [number, number],
+  [number, number],
+] => [
   [-1.16, v],
   [1.16, v],
   [1.09, v + sign * 5.61],
