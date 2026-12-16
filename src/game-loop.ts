@@ -220,6 +220,7 @@ function act(dt: number) {
   driveNoise(dt);
   updateFenceWork(dt);
   fenceTick(dt, p);
+  game.signs.tick(p, (spot) => world.fleet.nearby(spot, 8));
   updatePrompt();
   loop.wash(p, dt);
 }

@@ -55,6 +55,7 @@ import { look, updateView } from "./player-camera.ts";
 import { bindPrompts } from "./prompts.ts";
 import { mobileGraphics, updateVisibleBranches } from "./render-budget.ts";
 import { trainCode } from "./ride-code.ts";
+import { installRoadSigns, signDown } from "./road-signs.ts";
 import { installBreak } from "./rock-court.ts";
 import { installSeagram } from "./seagram.ts";
 import { dress } from "./set-dressing.ts";
@@ -178,6 +179,7 @@ function buildWorld(
   surface.uploads = campus.uploads;
   if (campus.uploads) scene.add(campus.uploads.group);
   world.group.add(...campus.buildings);
+  installRoadSigns(campus);
   const { cache } = campus;
   if (cache) details.push(() => cache.step(p));
   world.sight = trackOcclusion(renderer, camera, campus.buildings);
@@ -209,6 +211,7 @@ function connect(talk: () => ReturnType<typeof chat>) {
       joined() {
         stopFence();
         mendAll();
+        game.signs.mendAll();
       },
       door: doors.use,
       struck,
@@ -220,6 +223,7 @@ function connect(talk: () => ReturnType<typeof chat>) {
         if (mode === "bend") bendDone(bay!, !late, mendTime - age);
         else cutFence(bay, true, side, !late, mendTime - age);
       },
+      sign: signDown,
       traffic(i) {
         const car = traffic.plan.vehicles[i];
         if (car?.kind === "car" && car.mesh && !car.gone) traffic.take(car);
@@ -328,7 +332,13 @@ async function init() {
   const talk = chat();
   const loop: Loop = { ...people, light, gate, hitch, halls };
   const { world, scene, camera, renderer, network, traffic } = game;
-  parts.campus.bind?.(wash.register);
+  const { signs } = game,
+    { register } = wash;
+  parts.campus.bind?.((model) => {
+    register(model);
+    signs.register(model);
+  }, signs.release);
+  for (const model of parts.campus.models?.() ?? []) signs.register(model);
   bindPrompts();
   game.map = maps({
     data: parts.data,

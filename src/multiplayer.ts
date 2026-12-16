@@ -13,6 +13,7 @@ import type {
   ServerEvent,
 } from "./protocol.ts";
 import type { Peer } from "./multiplayer-players.ts";
+import type { SignHit } from "./street-signs.ts";
 import type { Aboard, Car, Knock } from "./types.ts";
 import { arrivals } from "./multiplayer-arrivals.ts";
 import { validDents } from "./car-damage.ts";
@@ -79,6 +80,7 @@ export interface Options {
       late: boolean,
       mode: FenceMode,
     ) => void;
+    sign: (id: string, way: number, speed: number, age: number) => void;
     traffic: (vehicle: number) => void;
     // Each of these says if this player had, or now has, the vehicle.
     refused: (id: number) => boolean;
@@ -248,6 +250,10 @@ export function multiplayer({
       for (const [bay, side, age, mode] of list)
         on.fence(bay, side, age, true, mode);
     },
+    sign: (hit) => on.sign(...hit, 0),
+    signs(list) {
+      for (const fallen of list) on.sign(...fallen);
+    },
     buses: (news) => buses.hear(news),
     traffic: on.traffic,
     park: parking.park,
@@ -381,6 +387,7 @@ export function multiplayer({
     openDoor: (key: string) => act(["open", key], true),
     cut: (bay: string, side: number) => act(["cut", bay, side]),
     bend: (bay: string) => act(["bend", bay]),
+    sign: (hit: SignHit) => act(["sign", ...hit]),
     steal: (car: number) => act(["steal", car]),
     stealTraffic(vehicle: number, { id, origin }: Car) {
       report(["traffic", vehicle, id, origin.x, origin.z]);

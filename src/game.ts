@@ -9,6 +9,7 @@ import type { maps } from "./map.ts";
 import type { multiplayer } from "./multiplayer.ts";
 import type { installPAC } from "./pac-hall.ts";
 import type { crowd, human } from "./people.ts";
+import type { breakableSigns } from "./street-signs.ts";
 import type { roadTraffic } from "./traffic.ts";
 import type { World } from "./world.ts";
 import { activityOf } from "./activity.ts";
@@ -29,6 +30,7 @@ export interface Game {
   network: ReturnType<typeof multiplayer>;
   lifts: ReturnType<typeof installCampusLifts>;
   doors: ReturnType<typeof driveDoors>;
+  signs: ReturnType<typeof breakableSigns>;
   athletics: ReturnType<typeof installPAC>;
   coffee: ReturnType<typeof counterService>;
   flock: ReturnType<typeof geese>;

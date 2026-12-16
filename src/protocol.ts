@@ -56,6 +56,7 @@ export type TrafficRequest = [
 export type OpenRequest = ["open", door: string];
 export type CutRequest = ["cut", bay: string, side: number];
 export type BendRequest = ["bend", bay: string];
+export type SignRequest = ["sign", id: string, way: number, speed: number];
 export type ShuntRequest = [
   "shunt",
   spot: [id: number, x: number, z: number, angle: number, y: number],
@@ -74,6 +75,7 @@ export type ClientMessage =
   | OpenRequest
   | CutRequest
   | BendRequest
+  | SignRequest
   | ShuntRequest
   | DentRequest
   | HitRequest
@@ -91,6 +93,7 @@ export type ServerEvent =
   | ["held", ids: number[]]
   | ["dents", list: [car: number, dents: number[]][]]
   | ["cuts", list: [bay: string, side: number, age: number, mode: FenceMode][]]
+  | ["signs", list: [id: string, way: number, speed: number, age: number][]]
   | ["buses", news: BusNews[]]
   | ["count", players: number]
   | ["joined" | "left", player: [id: number, name: string]]
@@ -104,6 +107,7 @@ export type ServerEvent =
   | ["traffic", vehicle: number]
   | ["hit", knock: [car: number, blow: Blow]]
   | ["cut", fence: [bay: string, side: number, mode: FenceMode]]
+  | ["sign", hit: [id: string, way: number, speed: number]]
   | ["open", use: [door: string, state: PlayerState]]
   | ["gesture", move: [id: number, hand: number]]
   | ["chat", line: [id: number, name: string, text: string]]

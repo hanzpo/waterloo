@@ -13,12 +13,14 @@ import type {
   ServerEvent,
   ServerMessage,
   ShuntRequest,
+  SignRequest,
   StealRequest,
   TrafficRequest,
 } from "../src/protocol.ts";
 import type { Env, ServerRequest, Socket, State } from "./env.ts";
 import { DurableObject } from "cloudflare:workers";
 import { mendTime } from "../src/fence-lines.ts";
+import { signMendTime } from "../src/sign-list.ts";
 import {
   canSteal,
   carOf,
@@ -41,6 +43,7 @@ import {
   validGesture,
   validHit,
   validShunt,
+  validSign,
   validSnapshot,
   validSteal,
   validTraffic,
@@ -53,6 +56,7 @@ import { Vehicles } from "./vehicles.ts";
 
 type Timer = ReturnType<typeof setTimeout>;
 type Cut = [side: number, at: number, mode: FenceMode];
+type Felled = [way: number, speed: number, at: number];
 type EventData<Kind extends ServerEvent[0]> = Extract<
   ServerEvent,
   [Kind, unknown]
@@ -102,6 +106,7 @@ const events = new Set<unknown>([
   "open",
   "cut",
   "bend",
+  "sign",
   "shunt",
   "dent",
   "hit",
@@ -354,6 +359,7 @@ export class CampusRoom extends DurableObject {
       ["held", held],
       ["dents", [...this.vehicles.dents]],
       ["cuts", this.cuts(now)],
+      ["signs", this.signs(now)],
       ["buses", this.buses.list(now)],
     ]);
     this.census();
@@ -418,6 +424,7 @@ export class CampusRoom extends DurableObject {
     else if (validHit(packet, state)) this.hit(sender, packet);
     else if (validCut(packet, state)) this.cut(sender, packet);
     else if (validBend(packet, state)) this.bend(sender, packet);
+    else if (validSign(packet, state)) this.sign(sender, packet);
     else if (validDoorRequest(packet, state)) this.open(sender, packet);
   }
 
@@ -661,5 +668,25 @@ export class CampusRoom extends DurableObject {
     if (old && (now - old[1]) / 1000 < mendTime) return;
     kv.put<Cut>("cut:" + bay, [0, now, "bend"]);
     this.tell(["cut", [bay, 0, "bend"]], ws);
+  }
+
+  signs(now: number) {
+    const { kv } = this.ctx.storage;
+    const fallen: EventData<"signs"> = [];
+    for (const [key, [way, speed, at]] of [
+      ...kv.list<Felled>({ prefix: "sign:" }),
+    ]) {
+      const age = (now - at) / 1000;
+      if (age < signMendTime) fallen.push([key.slice(5), way, speed, age]);
+      else kv.delete(key);
+    }
+    return fallen;
+  }
+  sign({ ws, now }: Sender, [, id, way, speed]: SignRequest) {
+    const { kv } = this.ctx.storage,
+      old = kv.get<Felled>("sign:" + id);
+    if (old && (now - old[2]) / 1000 < signMendTime) return;
+    kv.put<Felled>("sign:" + id, [way, speed, now]);
+    this.tell(["sign", [id, way, speed]], ws);
   }
 }

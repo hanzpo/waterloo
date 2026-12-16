@@ -382,7 +382,7 @@ export function grtFlags(b: Build) {
   mesh.receiveShadow = true;
   b.group.add(new T.Group().add(mesh));
   const index = g.index!.setUsage(T.DynamicDrawUsage);
-  const all = index.array.slice();
+  const all = (mesh.userData.faces = index.array.slice());
   return (x: number, z: number, mobile: boolean) => {
     const limit = mobile ? 95 * 95 : 150 * 150;
     let changed = false;

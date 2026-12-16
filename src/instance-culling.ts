@@ -64,9 +64,14 @@ export function cullInstances(
   const box = new Box3();
   const broad = new Box3();
   let boxes: Float32Array,
-    layout = 0;
+    layout = 0,
+    version = 0;
+  const moved: (() => void)[] = [];
   function update() {
-    if (boxes && basis.equals(source.matrixWorld)) return;
+    const edited = version !== source.instanceMatrix.version;
+    if (boxes && !edited && basis.equals(source.matrixWorld)) return;
+    version = source.instanceMatrix.version;
+    if (edited) for (const forget of moved) forget();
     boxes ??= new Float32Array(n * 6);
     basis.copy(source.matrixWorld);
     broad.makeEmpty();
@@ -90,6 +95,7 @@ export function cullInstances(
     o.raycast = () => {};
     let previous: Int32Array,
       culled = -1;
+    moved.push(() => previous?.fill(-1));
     const planes = new Float64Array(24).fill(NaN);
     o.intersectsFrustum = function (view) {
       if (!view.intersectsObject(this)) return false;

@@ -218,7 +218,8 @@ export async function loadCampus(
   uploads.seed(entries);
   const shared = new Set(Object.values(textures));
   const sharedImages = new Set([...shared].map((m) => m.map?.source));
-  let register: ((root: T.Object3D) => void) | undefined;
+  let register: ((root: T.Object3D) => void) | undefined,
+    forget: ((root: T.Object3D) => void) | undefined;
   function dispose(model: T.Group) {
     // Images are shared by building materials. Release this instance's
     // vertex buffers and programs, leaving the shared maps available.
@@ -266,6 +267,7 @@ export async function loadCampus(
       entry.upload = uploads.stage(model, entry.distance);
     },
     release(model: T.Group) {
+      forget?.(model);
       uploads.retire(model, dispose);
     },
   });
@@ -274,8 +276,14 @@ export async function loadCampus(
     buildings,
     cache,
     uploads,
-    bind: (fn: (root: T.Object3D) => void) => {
+    models: () => entries.flatMap(({ model }) => model ?? []),
+    shells: entries.flatMap(({ group, caster }) => [group, caster]),
+    bind: (
+      fn: (root: T.Object3D) => void,
+      gone?: (root: T.Object3D) => void,
+    ) => {
       register = fn;
+      forget = gone;
     },
   };
 }

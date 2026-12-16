@@ -548,6 +548,12 @@ interface Tile {
   chart?: HTMLCanvasElement;
 }
 
+// Told about each part of the town that comes and goes.
+export interface TileEvents {
+  built?(group: T.Group, edges: Tile["edges"]): void;
+  dropped?(group: T.Group, edges: Tile["edges"]): void;
+}
+
 export function city(
   scene: T.Scene,
   walls: Walls,
@@ -557,7 +563,8 @@ export function city(
   root.name = "City";
   scene.add(root);
   root.add(outskirts());
-  const tiles = new Map<string, Tile>();
+  const tiles = new Map<string, Tile>(),
+    on: TileEvents = {};
   let known: Set<string> | null = null,
     version = "",
     last: number[] | null = null;
@@ -606,12 +613,14 @@ export function city(
       ([x0, z0, x1, z1, r = 0.04, foot = -0.2, ceiling = 300]) =>
         walls.between(foot, ceiling).add([x0, z0], [x1, z1], r),
     );
+    on.built?.(group, tile.edges);
   }
   function drop(tile: Tile) {
     tile.dropped = true;
     tiles.delete(tile.key);
     for (const edge of tile.edges) walls.remove(edge);
     if (!tile.group) return;
+    on.dropped?.(tile.group, tile.edges);
     tile.group.removeFromParent();
     tile.group.traverse((o: SceneMesh) => {
       if (o.isInstancedMesh) o.dispose();
@@ -667,5 +676,5 @@ export function city(
     for (const tile of tiles.values())
       for (const select of tile.details ?? []) select(pos, phone);
   }
-  return { root, update, tiles, chartAt, detail };
+  return { root, update, tiles, chartAt, detail, on };
 }

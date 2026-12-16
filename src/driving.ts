@@ -833,6 +833,35 @@ function squeeze(
   return { pose, stuck, share };
 }
 
+// Break the signs that the next pose runs into. Returns the share of its
+// speed that the car keeps, or nothing when it hit no sign or was too slow.
+function plough(car: Car, walls: Walls, pose: Place) {
+  const { u, v } = flow,
+    speed = Math.hypot(u, v);
+  if (speed < 2.2) return 0;
+  const s = Math.sin(car.angle),
+    c = Math.cos(car.angle);
+  const x = (u * s + v * c) / speed,
+    z = (u * c - v * s) / speed;
+  const end = car.length * 0.5 - halfWidth;
+  let keep = 0;
+  for (let i = -2; i <= 2; i++) {
+    const p = carPoint(pose, 0, (i * end) / 2);
+    for (const edge of [...walls.near(p.x, p.z)]) {
+      const hit = edge.snap && overlap(pose, p, edge);
+      if (!hit || hit.dx * x + hit.dz * z > 0) continue;
+      if (!edge.snap!(speed, Math.atan2(x, z))) continue;
+      const d = Math.max(hit.d, 1e-6),
+        nx = hit.dx / d,
+        nz = hit.dz / d;
+      const point = { x: p.x - nx * halfWidth, z: p.z - nz * halfWidth };
+      knock(car, { point, nx, nz, edge }, Math.min(6, 2.4 + 0.16 * speed));
+      keep = (keep || 1) * Math.max(0.6, 1 - 0.45 / speed - 0.02);
+    }
+  }
+  return keep;
+}
+
 // Change `flow` for what the car ran into.
 function collide(car: Car, walls: Walls, stuck: Place, stopped: boolean) {
   const { u, v, yaw } = flow;
@@ -876,17 +905,16 @@ function advance(
   sample: Sample,
 ) {
   const loose = (car.stall ?? 0) > 1 && (body.grade > 0.5 || body.warp > 0.25);
-  let pose: Place | null = place(
-    car,
-    flow.u,
-    flow.v,
-    flow.yaw,
-    dt,
-    walls,
-    sample,
-    body,
-    loose,
-  );
+  const { yaw } = flow;
+  const attempt = () =>
+    place(car, flow.u, flow.v, yaw, dt, walls, sample, body, loose);
+  let pose: Place | null = attempt();
+  const keep = pose.blocked && plough(car, walls, pose);
+  if (keep) {
+    flow.u *= keep;
+    flow.v *= keep;
+    pose = attempt();
+  }
   let stuck: Place | null = null,
     share = 1;
   if (pose.blocked)

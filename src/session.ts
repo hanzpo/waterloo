@@ -10,6 +10,7 @@ import type {
   OpenRequest,
   PlayerState,
   ShuntRequest,
+  SignRequest,
   StealRequest,
   TrafficRequest,
 } from "./protocol.ts";
@@ -20,6 +21,7 @@ import { cityExtent } from "./city-extent.ts";
 import { carCount } from "./parking-count.ts";
 import { validDents } from "./car-damage.ts";
 import { bayDistance, fenceLines } from "./fence-lines.ts";
+import { signById } from "./sign-list.ts";
 import { boardLimit, limeCode, rideLimit, trainCode } from "./ride-code.ts";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
@@ -445,6 +447,24 @@ export function validBend(event: unknown, state: State): event is BendRequest {
     onFoot(state) &&
     state[0] === "world" &&
     bayDistance(bay, state[1], state[2]) < 2.5
+  );
+}
+// A car knocked a sign down. The car must be near the sign, with room for
+// the distance it covers between two packets.
+export function validSign(event: unknown, state: State): event is SignRequest {
+  const sign = Array.isArray(event) && signById.get(event[1]);
+  return (
+    !!sign &&
+    event.length === 4 &&
+    event[0] === "sign" &&
+    Number.isInteger(event[2]) &&
+    event[2] >= 0 &&
+    event[2] <= 62 &&
+    Number.isInteger(event[3]) &&
+    event[3] >= 2 &&
+    event[3] <= 40 &&
+    carOf(state) >= 0 &&
+    beside(state, sign.x, sign.z, 30)
   );
 }
 export function canSteal(thief: State, driver: State, car: number) {
