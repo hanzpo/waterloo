@@ -24,7 +24,7 @@ function crossing(site, lines, span) {
     if (Math.abs(a) > 85 || Math.abs(b) > 58) return Infinity;
     const speed = dx * c - dz * s;
     if (Math.abs(speed) < 0.65) return Infinity;
-    const gap = (-(a * c - b * s) - Math.sign(speed) * span) / speed - 6.1;
+    const gap = (-(a * c - b * s) - Math.sign(speed) * span) / speed - bus.line.nose;
     if (
       gap < -0.25 ||
       gap > 68 ||
@@ -48,8 +48,8 @@ export function busSignals(track) {
     const aspect = northRoadSignal(
       clock,
       track.trips,
-      bus.x + dx * 6.1,
-      bus.z + dz * 6.1,
+      bus.x + dx * bus.line.nose,
+      bus.z + dz * bus.line.nose,
       dx,
       dz,
       bar,

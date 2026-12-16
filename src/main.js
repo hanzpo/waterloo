@@ -1174,13 +1174,10 @@ function proximity() {
         const others = [...network.everyone.values()].filter(
           (o) => o.zone === "world",
         );
-        traffic.take(parked);
+        traffic.take(parked.code, network.clock());
         const car = world.fleet.hijack(p, parked, others);
-        if (!car) {
-          parked.gone = false;
-          return;
-        }
-        network.stealTraffic(traffic.plan.vehicles.indexOf(parked), car);
+        if (!car) return traffic.restore(parked.code);
+        network.stealTraffic(parked.code, car);
         takeWheel();
       });
     const taken = !action && !interior && world.fleet.held(p);
@@ -2710,10 +2707,10 @@ async function init() {
     const others = [...network.everyone.values()].filter(
       (o) => o.zone === "world",
     );
-    traffic.take(car);
+    traffic.take(car.code, network.clock());
     const mine = world.fleet.swap(p, car, others);
-    if (mine) network.stealTraffic(traffic.plan.vehicles.indexOf(car), mine);
-    else car.gone = false;
+    if (mine) network.stealTraffic(car.code, mine);
+    else traffic.restore(car.code);
     return mine;
   };
   Object.assign(world.fleet.on, {
@@ -2753,10 +2750,7 @@ async function init() {
       boards,
       refused,
       yours: stolen,
-      traffic: (i) => {
-        const car = traffic.plan.vehicles[i];
-        if (car?.kind === "car" && car.mesh && !car.gone) traffic.take(car);
-      },
+      traffic: (code) => traffic.take(code, network.clock()),
       joined: () => {
         stopFence();
         mendAll();

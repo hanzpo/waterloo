@@ -1,5 +1,6 @@
-// How late each bus is, as told by the one player who has it. The session
-// clock, the delay and its rate of change give the delay at any moment.
+// How late each bus or car is, as told by the one player who has it, and how
+// far it is to the right of its lane. The session clock, the delay and its
+// rate of change give the delay at any moment.
 export const busLease = 2.6;
 
 export function busShare() {
@@ -24,9 +25,9 @@ export function busShare() {
     },
     hear(groups) {
       for (const [owner, clock, list] of groups)
-        for (const [code, delay, rate] of list)
+        for (const [code, delay, rate, side] of list)
           if (delay === undefined) records.delete(code);
-          else records.set(code, { owner, clock, delay, rate });
+          else records.set(code, { owner, clock, delay, rate, side });
     },
     // The delay to follow, or undefined for a bus this player has.
     follow(code, clock) {
@@ -36,6 +37,7 @@ export function busShare() {
         : undefined;
     },
     rate: (code) => records.get(code)?.rate ?? 0,
+    side: (code) => records.get(code)?.side ?? 0,
     free(code) {
       if (sent.delete(code)) freed.add(code);
     },
@@ -59,15 +61,19 @@ export function busShare() {
             continue;
           }
         } else if (
-          age >= 0 &&
-          age < 0.95 &&
-          Math.abs(last.delay + last.rate * age - bus.delay) < 0.12
+          // A car that keeps its timetable is in the same place for everyone.
+          (bus.kind === "car" && !last && bus.delay < 0.4 && Math.abs(bus.side) < 0.05) ||
+          (age >= 0 &&
+            age < 0.95 &&
+            Math.abs(last.delay + last.rate * age - bus.delay) < 0.12 &&
+            Math.abs(last.side - bus.side) < 0.2)
         )
           continue;
         const delay = Math.round(Math.max(0, bus.delay) * 100) / 100,
-          rate = bus.step ? Math.round((1 - bus.rate) * 100) / 100 : 0;
-        sent.set(code, { clock, delay, rate });
-        list.push([code, delay, rate]);
+          rate = bus.step ? Math.round((1 - bus.rate) * 100) / 100 : 0,
+          side = Math.round(bus.side * 100) / 100;
+        sent.set(code, { clock, delay, rate, side });
+        list.push([code, delay, rate, side]);
       }
       if (!list.length) return null;
       next = clock + 0.2;

@@ -1,12 +1,12 @@
 import { busLease } from "../src/bus-share.js";
 
-// One player at a time says how late each bus is. They keep it while they
+// One player at a time says how late each bus or car is. They keep it while they
 // report it, unless a passenger asks for it.
 export class Buses {
   records = new Map();
   report(id, clock, list, now, riding) {
     const out = [];
-    for (const [code, delay, rate] of list) {
+    for (const [code, delay, rate, side] of list) {
       const held = this.records.get(code);
       const mine = held?.owner === id;
       if (delay === undefined) {
@@ -18,8 +18,8 @@ export class Buses {
       const live = held && now - held.at < busLease * 1000;
       if (live && !mine && (riding(held.owner, code) || !riding(id, code)))
         continue;
-      this.records.set(code, { owner: id, clock, delay, rate, at: now });
-      out.push([code, delay, rate]);
+      this.records.set(code, { owner: id, clock, delay, rate, side, at: now });
+      out.push([code, delay, rate, side]);
     }
     return out;
   }
@@ -34,9 +34,9 @@ export class Buses {
   }
   list(now) {
     const out = [];
-    for (const [code, { owner, clock, delay, rate, at }] of this.records)
+    for (const [code, { owner, clock, delay, rate, side, at }] of this.records)
       if (now - at < busLease * 1000)
-        out.push([owner, clock, [[code, delay, rate]]]);
+        out.push([owner, clock, [[code, delay, rate, side]]]);
       else this.records.delete(code);
     return out;
   }

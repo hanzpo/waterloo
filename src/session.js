@@ -3,7 +3,7 @@ import { cityExtent } from "./city-extent.js";
 import { carCount } from "./parking-count.js";
 import { validDents } from "./car-damage.js";
 import { bayDistance, fenceLines } from "./fence-lines.js";
-import { boardLimit, limeCode, rideLimit, trainCode } from "./ride-code.js";
+import { boardLimit, limeCode, rideLimit, roadCode } from "./ride-code.js";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
 // a display name: letters, digits, spaces and . _ ' - only.
@@ -286,9 +286,7 @@ export function validTraffic(event, state) {
     Array.isArray(event) &&
     event.length === 5 &&
     event[0] === "traffic" &&
-    Number.isInteger(event[1]) &&
-    event[1] >= 0 &&
-    event[1] < 64 &&
+    roadCode(event[1]) &&
     validCar(event[2]) &&
     Number.isFinite(event[3]) &&
     Number.isFinite(event[4]) &&
@@ -345,8 +343,8 @@ export function validHit(event, state) {
     event[2][4] < 75
   );
 }
-// How late each bus near the sender is, and how fast that changes. A bus
-// on its own is one they no longer have.
+// How late each bus and car near the sender is, how fast that changes, and
+// how far it is out of its lane. A code on its own is one they no longer have.
 export function validBuses(event, state) {
   return (
     Array.isArray(event) &&
@@ -358,15 +356,14 @@ export function validBuses(event, state) {
     event[2].every(
       (bus) =>
         Array.isArray(bus) &&
-        Number.isInteger(bus[0]) &&
-        bus[0] >= 0 &&
-        bus[0] < trainCode &&
+        roadCode(bus[0]) &&
         (bus.length === 1 ||
-          (bus.length === 3 &&
+          (bus.length === 4 &&
             Number.isFinite(bus[1]) &&
             bus[1] >= 0 &&
             bus[1] < 20000 &&
-            Math.abs(bus[2]) <= 1)),
+            Math.abs(bus[2]) <= 5 &&
+            Math.abs(bus[3]) <= 6)),
     ) &&
     state?.[0] === "world"
   );

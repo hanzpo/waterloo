@@ -82,13 +82,14 @@ function locate(line) {
       if (start < 0 || end >= 0 || Math.abs(a * dz - b * dx) > 5) continue;
       const length = arc[i + 1] - arc[i];
       if (start - end < length * 0.7) continue;
-      let at = arc[i] + (length * start) / (start - end) - 7;
+      let at = arc[i] + (length * start) / (start - end) - line.nose - 0.9;
       // The front door must reach a near-side pad even if the bike rack
       // extends onto the stripe. Finish the stop before obeying the light.
       let j = i;
       while (j && arc[j] > at) j--;
       let depart = line.time[j];
       for (const stop of line.stops) {
+        if (!stop.hold) continue;
         const pad = arc[stop.sample];
         if (Math.abs(at - pad) < 4) {
           at = pad + 0.005;

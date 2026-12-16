@@ -11,7 +11,10 @@ import { weberDeck } from "./weber-bridge.js";
 import { bridgeLevel } from "./university-bridge.js";
 import { accessDistance } from "./driving.js";
 import { busActions } from "./bus-ride.js";
-import { busService } from "./bus-service.js";
+import { roadService } from "./road-service.js";
+import { carLine } from "./bus-line.js";
+import { swarm } from "./car-swarm.js";
+import { townCars } from "./town-cars.js";
 import { busShare } from "./bus-share.js";
 import { busSignals } from "./bus-crossings.js";
 
@@ -684,6 +687,23 @@ export function trafficPlan({
 
 const paints = [0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc];
 
+// Both lanes of Ring Road, for the cars that stay on campus.
+export function ringLines(road = ringRoad()) {
+  return [1, -1].map((dir) => {
+    const track = lane(road, dir);
+    const points = [],
+      limits = [];
+    const count = Math.round(road.length / 6);
+    for (let i = 0; i < count; i++) {
+      const { x, z } = track.at((i * road.length) / count);
+      points.push(x, z);
+      limits.push(10.5);
+    }
+    return carLine({ points, limits }, 36, dir > 0 ? 11 : 27);
+  });
+}
+const ringTour = 500;
+
 // At the overpass the same X/Z point can be a pedestrian in the
 // gallery or a pedestrian on Ring Road. A new vehicle may also inherit
 // the observer's height until its first tyre samples are available.
@@ -691,24 +711,53 @@ const onOverpass = ({ x, z, y }) => bridgeLevel(x, z, y) !== undefined;
 const roadLevel = (x, z, h) =>
   weberDeck(x, z) ?? groundY(x, z, bridgeLevel(x, z, h) === undefined ? h : 0);
 
-// The visible fleet. Every client runs the same timetable; yielding to
-// local people only delays a vehicle until it catches up again.
+// The visible fleet. Every client runs the same timetable. Near a player each
+// vehicle has a driver, who can be late, go round things and back up.
 export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
-  const plan = trafficPlan();
+  const plan = trafficPlan({ cars: 0 });
   const { vehicles } = plan;
   const show = mobile ? (level === "low" ? 75 : 95) : 150,
     sense = 130,
     solid = 70;
   const nearby = vehicles.filter((car) => car.kind === "bus");
+  const coaches = nearby.slice();
   const share = busShare();
-  let buses, service;
+  let buses, service, tours, batch, looks;
+  const spare = [],
+    distant = [];
+  // Only the cars beside the player get wheels that turn and a full body.
+  const full = mobile ? 11 : 23;
+  function dressed(car) {
+    const { model } = car;
+    const i = spare.findIndex((mesh) => mesh.model === model);
+    if (i >= 0) {
+      const [mesh] = spare.splice(i, 1);
+      mesh.repaint(car.paint);
+      return mesh;
+    }
+    const mesh = createCar(
+      { scene: model.scene, scenes: [model.scene] },
+      { length: car.length, paint: car.paint },
+    );
+    mesh.model = model;
+    world.group.add(mesh.root);
+    return mesh;
+  }
+  function undress(car) {
+    if (!car.mesh) return;
+    car.mesh.root.visible = false;
+    spare.push(car.mesh);
+    car.mesh = null;
+  }
   function release(car) {
     if (car.edge) {
       world.walls.remove(car.edge);
       car.edge = null;
     }
     car.shell?.clear();
-    car.mesh.root.visible = false;
+    car.shown = false;
+    if (car.kind === "car") undress(car);
+    else if (car.mesh) car.mesh.root.visible = false;
     car.push = car.jolt = car.dents = car.halt = car.honk = undefined;
   }
   update.loadBuses = (loader, cast) =>
@@ -717,7 +766,10 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
       fetch(asset("/grt.json"))
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
-    ]).then(([{ scene }, data]) => {
+      fetch(asset("/town.json"))
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ]).then(([{ scene }, data, town]) => {
       let serial = 0;
       const make = () => {
         const model = createBus(scene, serial++ % 2, cast);
@@ -739,24 +791,28 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         return model;
       };
       if (data) {
-        service = busService(
-          data,
-          nearby,
+        service = roadService(data, {
+          active: nearby,
           make,
           release,
-          busSignals(world.track),
+          signal: busSignals(world.track),
           share,
-        );
+          walls: world.walls,
+          most: mobile ? 12 : 26,
+        });
+        ringLines().forEach((line, i) => service.add(line, ringTour + i));
+        if (town) tours = townCars(town.drives, service.add);
         if (
           data.lines.some((line) => line.calls.some((call) => call[2] === 30))
         ) {
           // The city block continues off Ring Road through the terminal.
           // The short loop remains available when the street feed is missing.
           for (const car of nearby) vehicles.splice(vehicles.indexOf(car), 1);
-          nearby.length = 0;
+          nearby.length = coaches.length = 0;
         }
       }
       for (const car of nearby) car.mesh = make();
+      return town;
     }));
   const struck = new WeakMap();
   const people = [];
@@ -811,6 +867,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         angle: p.angle,
         still: p.speed < 0.3,
         player: true,
+        who: p,
       });
     for (const n of pedestrians)
       if (close(n) && !onOverpass(n))
@@ -822,6 +879,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
           vz: Math.cos(n.angle) * n.speed,
           angle: n.angle,
           still: n.speed < 0.2,
+          who: n,
         });
     for (const peer of peers?.values?.() ?? [])
       if (
@@ -840,6 +898,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
           angle: peer.angle,
           still: (peer.speed ?? 0) < 0.3,
           player: true,
+          who: peer,
         });
     const fleet = world.fleet;
     for (const car of fleet?.nearby?.(p, sense + 20) ?? fleet?.cars ?? []) {
@@ -857,6 +916,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
           vz: c * v,
           car: true,
           player: !!car.driver,
+          who: car,
         });
     }
     if (service) {
@@ -875,29 +935,17 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
           });
         }
       }
+      tours?.(p);
       service(clock, p, people);
+      coaches.length = 0;
+      for (const car of nearby) if (car.kind === "bus") coaches.push(car);
       people.length = before;
-      for (const car of nearby) {
-        if (!car.line || car.x > 462 || car.x < -320 || Math.abs(car.z) > 620)
-          continue;
-        const vx = Math.sin(car.angle),
-          vz = Math.cos(car.angle);
-        for (const u of [-4.8, -2.4, 0, 2.4, 4.8])
-          people.push({
-            x: car.x + u * vx,
-            z: car.z + u * vz,
-            r: 1.3,
-            car: true,
-            vx: vx * car.v,
-            vz: vz * car.v,
-          });
-      }
     }
     const range = (car) => {
       const at = plan.lane(car);
       return Math.hypot(at.x - p.x, at.z - p.z);
     };
-    const events = plan.step(
+    const events = !vehicles.length ? [] : plan.step(
       dt,
       clock,
       people,
@@ -912,15 +960,30 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         return Math.hypot(at.x - p.x, at.z - p.z) > show + 20;
       },
     );
+    distant.length = 0;
     for (let i = 0; i < vehicles.length + nearby.length; i++) {
       const car =
         i < vehicles.length ? vehicles[i] : nearby[i - vehicles.length];
       if (i >= vehicles.length && !car.line) continue;
+      if (car.kind === "car" && !car.paint) {
+        if (!looks) continue;
+        const look = (car.code * 2654435761) >>> 0;
+        const kind = looks[car.length > 4.7 ? 1 : 0];
+        car.model = kind.model;
+        car.label = kind.label;
+        car.paint = paints[(look >> 8) % paints.length];
+      }
       if (car.line) ride.slide(car, dt);
       const pose = car.line ? car : plan.pose(car);
       const d = p.bus?.car === car ? 0 : Math.hypot(pose.x - p.x, pose.z - p.z);
       car.range = d;
-      const seen = d < show && !!car.mesh && !car.gone;
+      const town = car.kind === "car";
+      const seen = d < show && (town || !!car.mesh) && !car.gone;
+      car.shown = seen;
+      if (town) {
+        if (seen && d < full + (car.mesh ? 1.25 : -1.25)) car.mesh ??= dressed(car);
+        else undress(car);
+      }
       if (car.mesh) car.mesh.root.visible = seen;
       if (car.edge) {
         world.walls.remove(car.edge);
@@ -955,16 +1018,18 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         car.honk = undefined;
         sound(car, d);
       }
-      car.mesh.detail?.(d, mobile);
-      car.mesh.update({
+      if (!car.mesh) distant.push(car);
+      car.mesh?.detail?.(d, mobile);
+      car.mesh?.update({
         x: pose.x,
         y: car.y,
         z: pose.z,
         angle: pose.angle,
         slope: car.slope,
         steer: pose.steer,
-        travel: car.travel,
+        travel: car.odo ?? car.travel,
         brake: car.brake,
+        reverse: car.reverse,
         open: car.open,
       });
       if (d < solid) {
@@ -999,6 +1064,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         }
       }
     }
+    batch?.show(distant);
     for (const car of fleet?.moving?.() ?? fleet?.cars ?? []) {
       const v = car.velocity ?? 0;
       if ((!car.driver && !car.loose) || Math.abs(v) < 1.3 || !close(car, 12))
@@ -1018,15 +1084,14 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
   update.obstacles = function* () {
     for (const car of vehicles)
       if (car.mesh?.root.visible && !car.gone) yield car;
-    for (const car of nearby) if (car.line && car.mesh?.root.visible) yield car;
+    for (const car of nearby) if (car.line && car.shown) yield car;
   };
   plan.lane = (car) => car.lane.at(car.u, car.offset);
   update.parked = (p, walls) => {
     let best = null,
       distance = Infinity;
-    for (const car of vehicles) {
-      if (car.kind !== "car" || car.gone || !car.mesh?.root.visible) continue;
-      if (car.v > 2) continue;
+    for (const car of nearby) {
+      if (car.kind !== "car" || !car.mesh || Math.abs(car.v) > 2) continue;
       const d = accessDistance(p, car, walls);
       if (d < distance) {
         best = car;
@@ -1035,36 +1100,25 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     }
     return best;
   };
-  update.take = (car) => {
-    car.gone = true;
-    car.v = 0;
-    car.stuck = 0;
-    car.mesh.root.visible = false;
-    if (car.edge) world.walls.remove(car.edge);
-    car.edge = null;
-  };
+  // A stolen car leaves the traffic, and comes back on a later lap.
+  update.take = (code, clock) => service?.steal(code, clock);
+  update.restore = (code) => service?.restore(code);
   update.plan = plan;
   update.share = share;
   update.report = (p, clock) => share.report(nearby, clock, p.bus?.car);
-  const ride = busActions(plan, nearby, world.walls);
+  const ride = busActions(plan, coaches, world.walls);
   Object.assign(update, ride);
   update.routes = () => service?.routes;
   update.label = (player) => ride.label(player) ?? service?.label(player);
   update.models = (sedan, suv) => {
-    let i = 0;
-    for (const car of vehicles) {
-      if (car.kind !== "car") continue;
-      const model = car.length > 4.7 ? suv : sedan;
-      car.paint = paints[i % paints.length];
-      car.label = car.length > 4.7 ? "SUV" : "sedan";
-      car.mesh = createCar(
-        { scene: model.scene, scenes: [model.scene, model.scenes?.[1]] },
-        { length: car.length, paint: car.paint },
-      );
-      car.mesh.root.visible = false;
-      world.group.add(car.mesh.root);
-      i++;
-    }
+    batch = swarm(mobile ? 14 : 30);
+    batch.add(sedan);
+    batch.add(suv);
+    world.group.add(batch.group);
+    looks = [
+      { model: sedan, label: "sedan" },
+      { model: suv, label: "SUV" },
+    ];
   };
   return update;
 }

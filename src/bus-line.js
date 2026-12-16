@@ -6,19 +6,20 @@ const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 // Bake a centripetal Catmull-Rom path into short chords once. Every stop is
 // a knot so the stationary bus retains the exact door clearance at the kerb.
-function path(points, stops) {
+function path(points, stops, limits) {
   const knots = [];
   let stop = 0;
   for (let i = 0; i < points.length; i += 2) {
-    const x = points[i] / 100,
-      z = points[i + 1] / 100;
-    const dx = points[(i + 2) % points.length] / 100 - x;
-    const dz = points[(i + 3) % points.length] / 100 - z;
+    const x = points[i],
+      z = points[i + 1];
+    const dx = points[(i + 2) % points.length] - x;
+    const dz = points[(i + 3) % points.length] - z;
     // Limit the influence of a bend on the following straightaway.
     const pieces = Math.ceil(Math.hypot(dx, dz) / 24);
     for (let j = 0; j < pieces; j++) {
       const here = !j && i === 2 * stops[stop]?.index ? stops[stop++] : null;
-      knots.push({ x: x + (dx * j) / pieces, z: z + (dz * j) / pieces, here });
+      const top = limits?.[i / 2] ?? cruise;
+      knots.push({ x: x + (dx * j) / pieces, z: z + (dz * j) / pieces, here, top });
     }
   }
   const n = knots.length;
@@ -42,6 +43,7 @@ function path(points, stops) {
   const xs = new Float64Array(size),
     zs = new Float64Array(size);
   const angles = new Float32Array(size);
+  const tops = new Float32Array(size);
   let index = 0;
   for (let i = 0; i < n; i++) {
     const a = knots[i],
@@ -64,11 +66,29 @@ function path(points, stops) {
       );
       xs[index] = x;
       zs[index] = z;
+      tops[index] = a.top;
       angles[index++] = angle;
     }
   }
-  return { x: xs, z: zs, angle: angles };
+  return { x: xs, z: zs, angle: angles, tops };
 }
+
+const bus = {
+  acceleration,
+  braking,
+  lateral: 1.45,
+  slowest: 2.65,
+  wheelbase: 6.1976,
+  nose: 6.1,
+};
+const car = {
+  acceleration: 1.9,
+  braking: 2,
+  lateral: 2.1,
+  slowest: 3,
+  wheelbase: 2.75,
+  nose: 2.4,
+};
 
 export function busLine({ points, calls, interval, offset }, names) {
   const stops = [];
@@ -88,7 +108,23 @@ export function busLine({ points, calls, interval, offset }, names) {
       hold: number ? 19 : 13,
     });
   }
-  const { x, z, angle } = path(points, stops);
+  return timetable(
+    path(points.map((v) => v / 100), stops),
+    stops,
+    interval,
+    offset,
+    bus,
+  );
+}
+
+// A tour of a car, in metres, with a speed limit for each point.
+export function carLine({ points, limits }, interval, offset) {
+  const stops = [{ index: 0, hold: 0 }];
+  return timetable(path(points, stops, limits), stops, interval, offset, car);
+}
+
+function timetable({ x, z, angle, tops }, stops, interval, offset, kind) {
+  const { acceleration, braking, lateral, slowest, wheelbase } = kind;
   const n = x.length;
   const arc = new Float64Array(n + 1);
   const time = new Float64Array(n);
@@ -110,10 +146,12 @@ export function busLine({ points, calls, interval, offset }, names) {
   for (let i = 0; i < n; i++) {
     const before = curvature[(i + n - 1) % n],
       after = curvature[(i + 1) % n];
-    steer[i] = Math.atan((6.1976 * (before + 2 * curvature[i] + after)) / 4);
+    steer[i] = Math.atan((wheelbase * (before + 2 * curvature[i] + after)) / 4);
     const bend = Math.max(0.001, Math.abs(curvature[i]), Math.abs(before));
-    if (stops[current]?.sample === i) current++;
-    else speed[i] = Math.min(cruise, Math.max(2.65, Math.sqrt(1.45 / bend)));
+    const standing = stops[current]?.sample === i;
+    if (standing) current++;
+    if (!standing || !stops[current - 1].hold)
+      speed[i] = Math.min(tops[i], Math.max(slowest, Math.sqrt(lateral / bend)));
     service[i] = current - 1;
   }
   // The first knot is a terminal, so one backward and one forward pass
@@ -141,7 +179,7 @@ export function busLine({ points, calls, interval, offset }, names) {
   // The vehicle changes destination at rest. Match the running times
   // between terminals while preserving each door position at the kerb.
   const legs = stops.filter((s) => s.duration);
-  let clock = 0;
+  let clock = legs.length ? 0 : lap;
   for (let i = 0; i < legs.length; i++) {
     const start = legs[i],
       end = legs[i + 1];
@@ -163,7 +201,9 @@ export function busLine({ points, calls, interval, offset }, names) {
     clock += start.duration;
   }
   lap = clock;
-  const count = lap / interval;
+  // A car tour has no timetable of its own. Fit a whole number of cars.
+  if (!legs.length) interval = lap / Math.max(1, Math.round(lap / interval));
+  const count = Math.round(lap / interval);
 
   function at(t) {
     let lo = 0,
@@ -216,6 +256,7 @@ export function busLine({ points, calls, interval, offset }, names) {
     interval,
     count,
     offset,
+    nose: kind.nose,
     sample,
   };
 }

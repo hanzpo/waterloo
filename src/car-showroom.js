@@ -1,6 +1,6 @@
 import * as T from "three";
 import { bodyPaint, carFinish } from "./car-model.js";
-import { mergeParts } from "./set-dressing.js";
+import { mergeParts } from "./merge-parts.js";
 
 const solid = /^(paint_body|trim|tire)$/;
 

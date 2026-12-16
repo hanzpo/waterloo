@@ -39,7 +39,7 @@ export function carFinish(source, paint = 0xffffff) {
 }
 
 const sizes = new WeakMap();
-function dimensions(scene) {
+export function dimensions(scene) {
   if (sizes.has(scene)) return sizes.get(scene);
   scene.updateMatrixWorld(true);
   const bounds = new T.Box3().setFromObject(scene, true);
@@ -250,6 +250,10 @@ export function createCar(model, { length, paint }) {
     near.hull.visible = cabin.visible = !far.hull.visible;
     reshape();
   }
+  function repaint(paint) {
+    for (const mat of materials.values())
+      if (bodyPaint(mat.name)) mat.color.set(paint);
+  }
   function dispose() {
     root.removeFromParent();
     for (const shell of shells) shell?.clear();
@@ -270,6 +274,7 @@ export function createCar(model, { length, paint }) {
     detail,
     update,
     crush,
+    repaint,
     dispose,
   };
   return api;
