@@ -10,9 +10,10 @@ registerHooks({
     return next(specifier, context);
   },
 });
-const { places: named } = await import("../src/places.js");
+const { byId, places: named } = await import("../src/places.js");
 const { tileSize, roadWidths, wayID } = await import("../src/city-plan.js");
 const { busLine } = await import("../src/bus-line.js");
+const { halls } = await import("./town-halls.mjs");
 const { tourLine } = await import("./town-lanes.mjs");
 
 const source = ".refs/town/";
@@ -451,7 +452,10 @@ function join(door, own) {
 }
 const places = [];
 function place(kind, name, door, angle, weight = 1) {
-  const front = angle === undefined ? door : [door[0] + Math.sin(angle) * 2.2, door[1] + Math.cos(angle) * 2.2];
+  // A hall of the campus has a vestibule. Stop outside its outer doors.
+  const out = (d) => [door[0] + Math.sin(angle) * d, door[1] + Math.cos(angle) * d];
+  const front = angle === undefined ? door : out(name === byId.LIB.name ? 7.05 : 4.6);
+  if (angle !== undefined) door = out(0.5);
   const node = join(front);
   if (node === undefined || !near(door)) return false;
   if (places.some((p) => p.kind === kind && dist(p.door, door) < 2)) return false;
@@ -492,7 +496,7 @@ const closest = (p) => {
   return at;
 };
 
-const halls = new Set(["V1", "MKV", "REV", "CLV", "CMH", "EH", "BH", "NRB", "REN", "STJ", "UTD", "CGR", "Resurrection", "ICN", "ICS"]);
+const residences = new Set(["V1", "MKV", "REV", "CLV", "CMH", "EH", "BH", "NRB", "REN", "STJ", "UTD", "CGR", "Resurrection", "ICN", "ICS"]);
 const study = new Set([
   "DC", "MC", "C2", "M3", "QNC", "LIB", "B2", "STC", "ESC", "EIT", "E3", "E2", "PHY", "RCH", "E5",
   "PSE", "E6", "DWE", "SCH", "AL", "HH", "OPT", "AHS", "BMH", "LHI", "PAS", "ML", "NH", "EV1", "EV2",
@@ -501,7 +505,7 @@ const study = new Set([
 const outing = new Set(["SLC", "PAC", "CIF", "WPS", "WTS", "CIGI", "CCGG", "WPL", "BRH", "BWP", "SL", "WP", "FED"]);
 for (const p of named) {
   const spot = [p.x, p.z];
-  if (halls.has(p.id) || /residence|tower|house|hall$/i.test(p.name) && /KSR|MacD|ICON/i.test(p.id + p.name))
+  if (residences.has(p.id) || /residence|tower|house|hall$/i.test(p.name) && /KSR|MacD|ICON/i.test(p.id + p.name))
     place("home", p.name, spot, p.angle, 7);
   else if (study.has(p.id)) place("study", p.name, spot, p.angle, 3);
   else if (outing.has(p.id)) place("outing", p.name, spot, p.angle, 3);
@@ -526,14 +530,24 @@ for (const e of pois) {
     if (door) place(kind, t.name, door, undefined, t.shop ? 0.5 : 1);
   } else if (t.leisure === "park" && near(p)) place(kind, t.name, path, undefined, 1);
 }
+// The lecture halls of Laurier have no entry of their own in the map.
+const area = (b) => (b.x1 - b.x0) * (b.z1 - b.z0);
+for (const b of buildings
+  .filter((b) => dist([(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2], [1230, 250]) < 260 && area(b) > 900)
+  .sort((a, b) => area(b) - area(a))
+  .slice(0, 16)) {
+  const path = closest([(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2]) ?? closest([b.x0, b.z0]) ?? closest([b.x1, b.z1]);
+  const door = path && doorOf(b, path);
+  if (door) place("study", "Laurier", door, undefined, 2.5);
+}
 // Houses and flats around the two universities and uptown.
 let homes = places.filter((p) => p.kind === "home").length;
-for (let i = 0; i < 20000 && homes < 130; i++) {
+for (let i = 0; i < 20000 && homes < 190; i++) {
   const b = houses[Math.floor(rand() * houses.length)];
   const c = [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2];
   const d = Math.min(...centres.slice(0, 3).map((q) => dist(c, q)));
-  if (d > 1900 || rand() > Math.exp(-d / 900)) continue;
-  if (places.some((p) => p.kind === "home" && dist(p.door, c) < 55)) continue;
+  if (d > 1900 || rand() > Math.exp(-Math.min(d, dist(c, [1240, 800])) / 700)) continue;
+  if (places.some((p) => p.kind === "home" && dist(p.door, c) < 45)) continue;
   const path = closest(c);
   const door = path && doorOf(b, path);
   if (door && place("home", "", door, undefined, 1)) homes++;
@@ -704,6 +718,7 @@ const kept = places.map((p, i) => ({ p, i })).filter(({ i }) => visited.has(i));
 const renamed = new Map(kept.map(({ i }, n) => [i, n]));
 const tenth = (v) => Math.round(v * 10) / 10;
 const town = {
+  rounds: await halls(rand),
   drives,
   path,
   places: kept.map(({ p }) => [["home", "study", "food", "outing"].indexOf(p.kind), p.name, ...p.door.map(tenth), ...p.front.map(tenth), p.weight]),

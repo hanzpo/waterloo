@@ -101,19 +101,6 @@ function* around(x, z, radius) {
   }
 }
 
-export function cityWalks({ x, z }) {
-  const choices = [];
-  // The owner is the first endpoint, at most 24 m from the midpoint.
-  // The entire shuttle stays inside the crowd's 92 m release radius.
-  for (const { routes } of around(x, z, 93))
-    for (const route of routes) {
-      const [a, b, c, d] = route;
-      const distance = (x - (a + c) / 2) ** 2 + (z - (b + d) / 2) ** 2;
-      if (distance < 67 ** 2) choices.push({ route, distance });
-    }
-  return choices.sort((a, b) => a.distance - b.distance);
-}
-
 // Keep planted trees and their colliders out of walks, dismounts and
 // pull-outs. Include the neighbouring owners at tile seams.
 export function reserveCitySpace([x, z], mark) {

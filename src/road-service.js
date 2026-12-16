@@ -30,6 +30,7 @@ export function roadService(data, { active, make, release, signal, share, walls,
   let now = 0,
     seen = null,
     busy = 1,
+    looked = -Infinity,
     counted;
   // A late bus put back on its timetable here would appear further along.
   function returns(bus, clock, focus) {
@@ -258,7 +259,14 @@ export function roadService(data, { active, make, release, signal, share, walls,
       bus.lit = bus.told ? Infinity : bus.stop ? 0 : signal(bus, clock);
       bus.cap = bus.lit;
     }
-    watchRoad(active, objects, clock);
+    // The drivers look at the road twenty times a second, and steer by what
+    // they saw in between.
+    const look = !(clock >= looked && clock - looked < 0.045) || active.some((bus) => bus.fresh);
+    if (look) {
+      looked = clock;
+      watchRoad(active, objects, clock);
+      for (const bus of active) bus.road = bus.cap;
+    } else for (const bus of active) bus.cap = Math.min(bus.cap, bus.road);
     for (const bus of active) {
       if (!bus.line) continue;
       stopGaps(bus);

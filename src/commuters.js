@@ -1,4 +1,3 @@
-import { cityWalks } from "./city-population.js";
 import { davisLine } from "./davis-line.js";
 import { teaLine } from "./tea-line.js";
 import { quadLane, quadWalks } from "./laurier-quad-walks.js";
@@ -7,8 +6,10 @@ const rand = Math.random;
 import { byId } from "./places.js";
 import { damp, delta } from "./motion.js";
 import { location, length as islandLength } from "./island.js";
-import { footwayGraph, routeLength } from "./footway-routes.js";
+import { footwayGraph } from "./footway-routes.js";
 import { crowdLevel } from "./class-change.js";
+import { citizens } from "./citizens.js";
+import { strider } from "./strider.js";
 import {
   alightAt,
   boardAt,
@@ -156,7 +157,7 @@ export function stand(x, z, angle, face) {
 export function commuters({
   paths,
   buildings,
-  streetLane,
+  town,
   trips = [],
   clock = () => Date.now() / 1000,
   phone,
@@ -214,8 +215,11 @@ export function commuters({
   );
   let level = { base: 0, surge: 0, level: 0 },
     sampled = -Infinity,
-    spawnWait = 0,
-    elapsed = 0;
+    elapsed = 0,
+    folk = null;
+  town?.then((data) => {
+    if (data) folk = citizens(data);
+  });
 
   const free = () => slots.find((s) => !s.on);
   const count = (kind) => slots.filter((s) => s.on && s.kind === kind).length;
@@ -231,98 +235,50 @@ export function commuters({
   function release(slot) {
     if (slot.spot) slot.spot.taken = null;
     slot.on = false;
-    slot.route = null;
+    slot.route = slot.leg = null;
     slot.kind = slot.spot = slot.side = slot.state = null;
     if (slot.n.object) slot.n.object.visible = false;
     const i = active.indexOf(slot.n);
     if (i >= 0) active.splice(i, 1);
   }
-  function pace(n) {
-    const rush = level.surge;
-    if (rush > 0.3 && rand() < 0.12) return (2.25 + rand() * 0.45) * n.stature;
-    if (rush > 0.3) return (1.45 + rand() * 0.38) * n.stature;
-    return (1.15 + rand() * 0.4) * n.stature;
-  }
-  // Choose a door to door route that passes the player. Either come out
-  // of the first door, or join part way along, out of the immediate view.
-  function spawnWalker(slot, player) {
+  // Give a body to each person of the town who walks near the player. They
+  // come in from out of view, or out of the door where their walk starts.
+  const met = new WeakSet();
+  let here = null,
+    seek = 0;
+  function meet(dt, player, limit) {
+    seek -= dt;
+    if (!folk || seek > 0) return;
+    seek = 0.35;
+    const now = clock();
+    const jumped = !here || far([here.x, here.z], player) > 45;
+    here = { x: player.x, z: player.z };
     const ahead = [Math.sin(player.angle), Math.cos(player.angle)];
-    const near = doors.filter((d) => far(d.landing, player) < 240);
-    if (near.length < 2) return false;
-    for (let attempt = 0; attempt < 16; attempt++) {
-      const a = pick(near),
-        b = pick(near);
-      if (a === b) continue;
-      const route = between(a, b);
-      if (!route) continue;
-      const total = routeLength(route);
-      const straight = Math.hypot(
-        a.landing[0] - b.landing[0],
-        a.landing[1] - b.landing[1],
-      );
-      if (total < 40 || total > 420 || total > 1.8 * straight + 50) continue;
-      const marks = [];
-      let s = 0,
-        closest = Infinity,
-        passing = 0;
-      for (let i = 1; i < route.length; i++) {
-        const [x0, z0] = route[i - 1],
-          [x1, z1] = route[i];
-        const piece = Math.hypot(x1 - x0, z1 - z0);
-        for (let t = 0; t < piece; t += 3) {
-          const x = x0 + ((x1 - x0) * t) / piece,
-            z = z0 + ((z1 - z0) * t) / piece;
-          const dx = x - player.x,
-            dz = z - player.z,
-            d = Math.hypot(dx, dz);
-          marks.push({
-            at: s + t,
-            d,
-            behind: (dx * ahead[0] + dz * ahead[1]) / d < 0.2,
-          });
-          if (d < closest) {
-            closest = d;
-            passing = s + t;
-          }
-        }
-        s += piece;
-      }
-      if (closest > 30) continue;
-      const door = far(a.sill, player) < 70;
-      let from = 0;
-      if (!door || rand() > 0.45) {
-        const choices = [];
-        for (const m of marks)
-          if (m.at < passing - 4 && m.d > 36 && m.d < 78)
-            choices.push(...Array(m.behind ? 3 : 1).fill(m.at));
-        if (choices.length) from = pick(choices);
-        else if (!door) continue;
-      }
-      const n = slot.n;
+    const near = folk.near(now, player, 88).sort((a, b) => a.d - b.d);
+    let room = limit - count("walker");
+    for (const { leg, line, s, d, x, z } of near) {
+      if (room <= 0) break;
+      if (met.has(leg)) continue;
+      const behind = ((x - player.x) * ahead[0] + (z - player.z) * ahead[1]) / d < -0.2;
+      if (!jumped && s > 3 && d < (behind ? 30 : 66)) continue;
+      const slot = free();
+      if (!slot) break;
+      met.add(leg);
       start(
         slot,
         "walker",
-        journey(route, pace(n), {
-          offset: -0.25 - rand() * 0.6,
-          from,
-          rest: from === 0,
+        strider(line, {
+          pace: leg.pace * (0.97 + 0.06 * rand()),
+          s,
+          due: () => folk.due(leg, clock()),
+          bias: (leg.id % 7) / 10 - 0.25,
         }),
       );
-      slot.exit = b.front;
-      if (from === 0) openDoor({ ...a.front, y: n.y });
-      return true;
+      slot.leg = leg;
+      slot.exit = line.points.at(-1);
+      if (s <= 3) openDoor({ x: line.points[0][0], z: line.points[0][1], y: slot.n.y });
+      room--;
     }
-    return false;
-  }
-
-  const routes = new Map();
-  function between(a, b) {
-    const key = a.id + ">" + b.id;
-    if (!routes.has(key)) {
-      const way = graph.toRoot(treeOf(b.node), a.node);
-      routes.set(key, way && [a.sill, a.landing, ...way, b.landing, b.sill]);
-    }
-    return routes.get(key);
   }
 
   function spawnWaiter(slot, side, player, arriving) {
@@ -510,7 +466,7 @@ export function commuters({
   // Only query new routes after moving, including instant fast travel.
   let lastX = Infinity, lastZ = Infinity;
   function streets(player) {
-    if (!streetLane || player.indoor) return;
+    if (player.indoor) return;
     if (Math.hypot(player.x - lastX, player.z - lastZ) < 9) return;
     lastX = player.x;
     lastZ = player.z;
@@ -529,18 +485,6 @@ export function commuters({
       slot.route = route;
       left--;
       local--;
-    }
-    for (const { route } of cityWalks(player)) {
-      if (!left) break;
-      if (slots.some((s) => s.route === route)) continue;
-      const slot = free();
-      if (!slot) break;
-      const lane = streetLane(route, slot.n.stature);
-      const { x, z } = lane.at();
-      if (Math.hypot(x - player.x, z - player.z) < 3) continue;
-      start(slot, "city", lane);
-      slot.route = route;
-      left--;
     }
   }
   function update(dt, player) {
@@ -566,26 +510,21 @@ export function commuters({
         n.phoneOut = slot.phoneChance;
         continue;
       }
-      if (!slot.opened && slot.kind === "walker" && slot.lane.left < 1.2) {
+      if (!slot.opened && slot.kind === "walker" && slot.lane.left < 2.2) {
         slot.opened = true;
-        openDoor({ ...slot.exit, y: n.y });
+        openDoor({ x: slot.exit[0], z: slot.exit[1], y: n.y });
       }
-      if (slot.lane.done || range > 92) release(slot);
+      if (slot.lane.done || range > 92) {
+        // Someone who walks out of range can be met again.
+        if (slot.leg && !slot.lane.done) met.delete(slot.leg);
+        release(slot);
+      }
     }
     riders(dt, player);
     tea(dt, player);
     const reserved = counter(dt, player);
     streets(player);
-    const target = Math.min(
-      people.length - reserved,
-      Math.round(level.level * walkersMax),
-    );
-    spawnWait -= dt;
-    if (spawnWait <= 0 && count("walker") < target) {
-      const slot = free();
-      spawnWait = level.surge > 0.3 ? 0.35 : 1.6;
-      if (slot && !spawnWalker(slot, player)) spawnWait = 0.8;
-    }
+    meet(dt, player, Math.min(people.length - reserved, walkersMax));
   }
   update.active = active;
   update.slots = slots;

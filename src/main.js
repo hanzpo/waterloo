@@ -2774,7 +2774,7 @@ async function init() {
   pose = human(scene, avatar, p, scooters, camera);
   wash = bounce(scene);
   cast.bind(wash.register, precompile);
-  traffic.loadBuses(loader, cast).catch((error) => {
+  const town = traffic.loadBuses(loader, cast).catch((error) => {
     console.error("GRT vehicle unavailable", error);
   });
   recreationStaff = recreation(world, loader, cast, wash.register);
@@ -2843,6 +2843,8 @@ async function init() {
       buildings: data.buildings,
       trips: world.track.trips,
       clock: network.clock,
+      town,
+      cars: onRoad,
       openDoor: (n) => !interior && doors.use(n),
     },
   );
