@@ -117,127 +117,134 @@ function churchCourses() {
   return sandstone;
 }
 
-export function finishUptown(
-  o: SceneMesh,
-  name: string,
-  textures: Record<string, MeshStandardMaterial>,
+type Textures = Record<string, MeshStandardMaterial>;
+
+function printed(
+  m: MeshStandardMaterial,
+  sheet: string | undefined,
+  glow: number,
 ) {
+  m.map = m.emissiveMap = shopfronts(sheet)!;
+  m.color.setScalar(1);
+  m.emissive.setScalar(glow);
+}
+function glazed(
+  m: MeshStandardMaterial,
+  textures: Textures,
+  intensity: number,
+  roughness = m.roughness,
+) {
+  m.envMap = textures.windows.envMap;
+  m.envMapIntensity = intensity;
+  m.roughness = roughness;
+}
+function film(m: MeshStandardMaterial) {
+  m.transparent = true;
+  m.depthWrite = false;
+  m.side = DoubleSide;
+}
+function replaced(o: SceneMesh, name: string, source: MeshStandardMaterial) {
+  const material = (o.material = source.clone());
+  material.name = name;
+  return material;
+}
+
+export function finishUptown(o: SceneMesh, name: string, textures: Textures) {
   const kind = name.slice("Mall • ".length);
   const m = o.material;
-  const erb = kind === "Erb vision" || kind === "Erb lettering";
-  if (kind === "Marsland glass") {
-    m.map = m.emissiveMap = shopfronts("Marsland-details")!;
-    m.color.setScalar(1);
-    m.emissive.setScalar(0.079);
-    m.envMap = textures.windows.envMap;
-    m.envMapIntensity = 1.09;
-    m.roughness = 0.17;
-  } else if (
-    kind === "civic print" ||
-    kind === "civic glass" ||
-    kind === "BMO enamel"
-  ) {
-    m.map = m.emissiveMap = shopfronts("Civic-details")!;
-    m.color.setScalar(1);
-    m.emissive.setScalar(kind === "civic glass" ? 0.115 : 0.247);
-    if (kind === "civic glass") {
-      m.envMap = textures.windows.envMap;
-      m.envMapIntensity = 0.83;
-      m.roughness = 0.286;
+  switch (kind) {
+    case "Marsland glass":
+      printed(m, "Marsland-details", 0.079);
+      return glazed(m, textures, 1.09, 0.17);
+    case "civic print":
+    case "BMO enamel":
+      return printed(m, "Civic-details", 0.247);
+    case "civic glass":
+      printed(m, "Civic-details", 0.115);
+      return glazed(m, textures, 0.83, 0.286);
+    case "cut sandstone":
+      m.map = churchCourses();
+      m.color.setScalar(1);
+      return;
+    case "library vision": {
+      const pane = replaced(o, name, textures.atrium);
+      pane.color.set(0x49626a);
+      pane.opacity = 0.33;
+      pane.side = DoubleSide;
+      pane.depthWrite = false;
+      pane.roughness = 0.136;
+      pane.envMapIntensity = 0.76;
+      return;
     }
-  } else if (kind === "cut sandstone") {
-    m.map = churchCourses();
-    m.color.setScalar(1);
-  } else if (kind === "library vision") {
-    const pane = (o.material = textures.atrium.clone());
-    pane.name = name;
-    pane.color.set(0x49626a);
-    pane.opacity = 0.33;
-    pane.side = DoubleSide;
-    pane.depthWrite = false;
-    pane.roughness = 0.136;
-    pane.envMapIntensity = 0.76;
-  } else if (
-    ["books", "library print", "rubble stone", "library film"].includes(kind)
-  ) {
-    m.map = m.emissiveMap = shopfronts("WPL-details")!;
-    m.color.setScalar(1);
-    m.emissive.setScalar(kind === "rubble stone" ? 0.08 : 0.34);
-    if (kind === "library film") {
-      m.transparent = true;
-      m.depthWrite = false;
+    case "rubble stone":
+      return printed(m, "WPL-details", 0.08);
+    case "books":
+    case "library print":
+      return printed(m, "WPL-details", 0.34);
+    case "library film":
+      printed(m, "WPL-details", 0.34);
+      return film(m);
+    case "strip lights":
+      m.emissive.set(0xfff4da);
+      m.emissiveIntensity = 1.28;
       m.side = DoubleSide;
+      return;
+    case "library slate carpet": {
+      const carpet = replaced(o, name, textures.broadloom);
+      carpet.color.set(0x908f89);
+      carpet.emissive.set(0x252528);
+      return;
     }
-  } else if (kind === "strip lights") {
-    m.emissive.set(0xfff4da);
-    m.emissiveIntensity = 1.28;
-    m.side = DoubleSide;
-  } else if (kind === "library slate carpet") {
-    const carpet = (o.material = textures.broadloom.clone());
-    carpet.name = name;
-    carpet.color.set(0x908f89);
-    carpet.emissive.set(0x252528);
-  } else if (kind === "Atrium rooflights") {
-    m.envMap = textures.windows.envMap;
-    m.envMapIntensity = 0.83;
-    m.side = DoubleSide;
-  } else if (erb || ["fitted bays", "enamel signs", "doors"].includes(kind)) {
-    const signs = kind === "enamel signs" || kind === "Erb lettering";
-    m.map = m.emissiveMap = shopfronts(erb ? "ErbLot-details" : undefined)!;
-    m.color.setScalar(1);
-    m.emissive.setScalar(erb ? 0.115 : signs ? 0.33 : 0.22);
-    if (!signs) {
-      m.envMap = textures.windows.envMap;
-      m.envMapIntensity = 0.6;
-      m.roughness = 0.37;
-    }
-  } else if (kind === "plantings") {
-    m.map = shopfronts()!;
-    m.color.setScalar(1);
-    m.alphaTest = 0.44;
-    m.side = DoubleSide;
-  } else if (kind === "entry lettering") {
+    case "Atrium rooflights":
+      glazed(m, textures, 0.83);
+      m.side = DoubleSide;
+      return;
+    case "Erb lettering":
+      return printed(m, "ErbLot-details", 0.115);
+    case "Erb vision":
+      printed(m, "ErbLot-details", 0.115);
+      return glazed(m, textures, 0.6, 0.37);
+    case "enamel signs":
+      return printed(m, undefined, 0.33);
+    case "fitted bays":
+    case "doors":
+      printed(m, undefined, 0.22);
+      return glazed(m, textures, 0.6, 0.37);
+    case "plantings":
+      m.map = shopfronts()!;
+      m.color.setScalar(1);
+      m.alphaTest = 0.44;
+      m.side = DoubleSide;
+      return;
     // One alpha-painted transom. Lettering and glass share the same UVs.
-    m.map = m.emissiveMap = shopfronts()!;
-    m.color.setScalar(1);
-    m.emissive.setScalar(0.31);
-    m.transparent = true;
-    m.depthWrite = false;
-    m.side = DoubleSide;
-    m.envMap = textures.windows.envMap;
-    m.envMapIntensity = 0.52;
-  } else if (kind === "falling water") {
-    const fall = (o.material = textures.water.clone());
-    fall.name = name;
-    fall.color.set(0x617881);
-    fall.roughness = 0.184;
-    fall.envMapIntensity = 0.82;
-    fall.onBeforeCompile = cascade;
-  } else if (surfaces[kind]) {
-    const [key, r, g, b] = surfaces[kind];
-    const mat = (o.material = textures[key].clone());
-    mat.name = name;
-    mat.color.setRGB(r, g, b);
-    if (mat.normalMap) mat.normalScale.setScalar(0.19);
-    // Warm indirect light softens the shadow across the two deep halls.
-    if (kind === "pew oak") m.emissive.setRGB(0.248, 0.192, 0.135);
-    if (kind === "ash veneer") m.emissive.setRGB(0.225, 0.128, 0.068);
-    if (kind === "panel oak") m.emissive.setRGB(0.052, 0.021, 0.009);
-    if (kind === "terrazzo") m.emissive.setRGB(0.214, 0.19, 0.152);
-    if (kind.endsWith("steel")) mat.metalness = 0.31;
-  } else if (
-    [
-      "feather grass",
-      "straw tips",
-      "glossy leaves",
-      "geranium petals",
-      "cobalt canvas",
-      "pine canvas",
-      "vermilion",
-      "raspberry umbrella",
-      "storefront aluminium",
-    ].includes(kind)
-  ) {
-    m.side = DoubleSide;
+    case "entry lettering":
+      printed(m, undefined, 0.31);
+      film(m);
+      return glazed(m, textures, 0.52);
+    case "falling water": {
+      const fall = replaced(o, name, textures.water);
+      fall.color.set(0x617881);
+      fall.roughness = 0.184;
+      fall.envMapIntensity = 0.82;
+      fall.onBeforeCompile = cascade;
+      return;
+    }
+    case "feather grass":
+    case "straw tips":
+    case "glossy leaves":
+    case "geranium petals":
+    case "cobalt canvas":
+    case "pine canvas":
+    case "vermilion":
+    case "raspberry umbrella":
+    case "storefront aluminium":
+      m.side = DoubleSide;
+      return;
   }
+  if (!surfaces[kind]) return;
+  const [key, r, g, b] = surfaces[kind];
+  const surface = replaced(o, name, textures[key]);
+  surface.color.setRGB(r, g, b);
+  if (surface.normalMap) surface.normalScale.setScalar(0.19);
+  if (kind.endsWith("steel")) surface.metalness = 0.31;
 }

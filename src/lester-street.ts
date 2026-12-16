@@ -1,5 +1,6 @@
 import type { Build } from "./build.ts";
 import type { ringPaving } from "./ring-paving.ts";
+import { lesterSign } from "./lester-signs.ts";
 import { lindenRow, walnutRow } from "./lester-parking.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
@@ -53,201 +54,6 @@ const signs: [string, number, number, number, number, number, number][] = [
   ["teaart",804.7464,11.093,210.0193,0.961,1.192,3.3493],
 ];
 
-const counters: Record<string, string[]> = {
-  tea: ["CoCo", "FRESH TEA & JUICE", "#d95c21"],
-  noodles: ["SONG'S", "LA MIAN", "#982721"],
-  kitchen: ["Hey Chefz", "KITCHEN", "#452f29"],
-  upper: ["foodie fruitie", "SUSHI  •  ROLLS  •  BENTO", "#206345"],
-};
-function lettering(
-  g: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  key: string,
-) {
-  const rect = (colour: string, x = 0, y = 0, ww = 1, hh = 1) => {
-    g.fillStyle = colour;
-    g.fillRect(w * x, h * y, w * ww, h * hh);
-  };
-  function text(
-    label: string,
-    y: number,
-    size: number,
-    colour = "#fff",
-    width = 0.935,
-    x = 0.5,
-    face = "bold",
-  ) {
-    g.fillStyle = colour;
-    g.textBaseline = "middle";
-    g.textAlign = "center";
-    g.font = face + " " + size * h + "px Arial";
-    g.fillText(label, x * w, y * h, w * width);
-  }
-  function disc(
-    x: number,
-    y: number,
-    r: number,
-    colour: string,
-    stroke = false,
-  ) {
-    g.beginPath();
-    g.arc(w * x, h * y, Math.min(w, h) * r, 0, 2 * Math.PI);
-    if (stroke) {
-      g.strokeStyle = colour;
-      g.lineWidth = w * 0.019;
-      g.stroke();
-    } else {
-      g.fillStyle = colour;
-      g.fill();
-    }
-  }
-  const ivory = "#fcf4db",
-    leaf = "#6cb632",
-    charcoal = "#211d1b";
-  if (counters[key]) {
-    const [name, kicker, colour] = counters[key];
-    rect(colour);
-    text(name, 0.381, 0.61, ivory, 0.868);
-    text(kicker, 0.813, 0.206, ivory, 0.845, 0.5, "500");
-  } else if (key === "foodie") {
-    disc(0.5, 0.426, 0.311, leaf, true);
-    disc(0.5, 0.475, 0.24, leaf);
-    rect("#19211e", 0.226, 0.383, 0.551, 0.069);
-    text("foodie fruitie", 0.853, 0.153);
-    for (const x of [0.41, 0.5, 0.59]) {
-      g.strokeStyle = leaf;
-      g.lineWidth = 0.021 * w;
-      g.beginPath();
-      g.moveTo(x * w, 0.343 * h);
-      g.quadraticCurveTo((x + 0.08) * w, 0.24 * h, x * w, 0.127 * h);
-      g.stroke();
-    }
-  } else if (key === "coco") {
-    disc(0.5, 0.352, 0.246, ivory);
-    disc(0.581, 0.318, 0.206, "#232120");
-    disc(0.447, 0.315, 0.038, ivory);
-    text("CoCo", 0.738, 0.23, "#ff7034", 0.772, 0.5, "italic bold");
-    text("FRESH TEA & JUICE", 0.911, 0.065);
-  } else if (key === "lamian" || key === "chefz") {
-    disc(0.5, 0.398, 0.309, ivory, true);
-    text(
-      key === "lamian" ? "宋" : "HEY",
-      0.415,
-      key === "lamian" ? 0.36 : 0.168,
-      ivory,
-      0.491,
-    );
-    text(key === "lamian" ? "SONG’S" : "Hey Chefz", 0.807, 0.146);
-    if (key === "lamian") text("LA MIAN", 0.956, 0.063);
-  } else if (key.startsWith("menu")) {
-    text(
-      ["FRESH TEA", "HAND PULLED NOODLES", "SUSHI & ROLLS", "HOT KITCHEN"][
-        +key[4]
-      ],
-      0.5,
-      0.55,
-    );
-  } else if (key.startsWith("dental")) {
-    if (key === "dental") {
-      rect("#e0e9eb");
-      disc(0.5, 0.236, 0.277, "#245780");
-      text("UD", 0.236, 0.14, ivory);
-      text("UNIVERSAL", 0.53, 0.119, "#234764");
-      text("DENTAL", 0.656, 0.105, "#234764", 0.74);
-      rect("#30728c", 0, 0.781, 1, 0.219);
-      text("203 LESTER", 0.89, 0.058);
-    } else {
-      rect("#504b49");
-      text("UNIVERSAL DENTAL", 0.523, 0.613, "#faf7f1");
-    }
-  } else if (key === "nuri") {
-    text("Andrew Nuri", 0.456, 0.407, "#ee4639", 0.967, 0.5, "italic bold");
-    text("S T U D I O", 0.825, 0.169);
-  } else if (key === "directory") {
-    rect("#181b1c");
-    text("LINDEN", 0.11, 0.097);
-    text("V I L L A G E", 0.201, 0.058);
-    for (const [i, row] of [
-      "2   Foodie Fruitie",
-      "1   Universal Dental",
-      "1   Andrew Nuri",
-      "1   CoCo",
-      "1   Song’s La Mian",
-      "1   Hey Chefz",
-    ].entries()) {
-      rect("#766b58", 0.08, 0.279 + i * 0.111, 0.84, 0.005);
-      text(row, 0.336 + i * 0.111, 0.048, ivory, 0.839);
-    }
-  } else if (key === "prices") {
-    rect("#342c28");
-    for (const [i, [title, ...options]] of [
-      ["CLASSICS", "House special", "Original", "Vegetarian", "Spicy"],
-      ["SPECIALS", "Lunch combo", "Dinner special", "Family combo", "Take out"],
-      ["DRINKS", "Oolong tea", "Green tea", "Soft drinks", "Water"],
-    ].entries()) {
-      const x = (i + 0.5) / 3;
-      text(title, 0.163, 0.173, ivory, 0.262, x);
-      rect("#f5b564", x - 0.135, 0.282, 0.27, 0.014);
-      for (const [j, label] of options.entries())
-        text(label, 0.388 + j * 0.165, 0.131, "#e4dac9", 0.268, x, "500");
-    }
-  } else if (key === "sushi" || key === "bowl" || key === "teaart") {
-    const tea = key === "teaart",
-      roll = key === "sushi";
-    rect(tea ? "#dfa537" : roll ? "#18463e" : "#ab3028");
-    disc(0.5, 0.568, 0.41, "#f8e2b9");
-    if (tea) {
-      rect("#b47545", 0.329, 0.362, 0.343, 0.427);
-      rect("#f8e7c3", 0.289, 0.362, 0.423, 0.049);
-      rect("#221817", 0.475, 0.245, 0.048, 0.121);
-      for (let i = 0; i < 6; i++)
-        disc(
-          0.376 + 0.112 * (i % 3),
-          0.685 + 0.068 * Math.floor(i / 3),
-          0.038,
-          "#352119",
-        );
-    } else if (roll) {
-      for (const [x, y] of [
-        [0.371, 0.462],
-        [0.594, 0.539],
-        [0.417, 0.663],
-        [0.659, 0.714],
-      ]) {
-        disc(x, y, 0.127, "#202c26");
-        disc(x, y, 0.093, "#fffaf2");
-        disc(x, y, 0.041, "#f47c4f");
-      }
-    } else {
-      disc(0.5, 0.566, 0.346, "#ab6932");
-      for (let i = 0; i < 6; i++) {
-        disc(
-          0.34 + (i % 3) * 0.157,
-          0.437 + 0.231 * Math.floor(i / 3),
-          0.088,
-          i % 2 ? "#8eb15a" : "#ffd490",
-        );
-      }
-    }
-    text(
-      tea ? "MILK TEA" : roll ? "MAKI ROLLS" : "RICE BOWLS",
-      0.119,
-      0.096,
-      ivory,
-      0.85,
-    );
-  } else if (key.startsWith("floor")) {
-    rect("#121419");
-    text(key.slice(-1), 0.515, 0.923, "#f6b66d");
-  } else if (key === "203") {
-    text("203   LESTER", 0.503, 0.586, charcoal, 0.89);
-  } else {
-    text("202", 0.551, 0.934, "#544339");
-    text("202", 0.495, 0.918);
-  }
-}
-
 export function lesterStreet(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, towers);
   planWalls(b.walls, mall);
@@ -260,7 +66,7 @@ export function lesterStreet(b: Build, p: ReturnType<typeof ringPaving>) {
       w,
       h,
       a,
-      (g, W, H) => lettering(g, W, H, key),
+      (g, W, H) => lesterSign(g, W, H, key),
       w < 1.29 ? 160 : w > 3.9 ? 448 : 288,
     );
   const pad = (rim: number[][], y = 0.04) => p.slab(rim, t.path, y);
