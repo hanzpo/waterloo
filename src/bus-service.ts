@@ -154,53 +154,102 @@ export function busService(
     }
     bus.rate = rate;
   }
-  function tick(clock: number, player: Player, objects: Obstacle[]) {
+  // The session clock jumped. Put each bus where it must be at the new time.
+  function resync(clock: number) {
     const back = clock < now - 0.5;
-    if (back || clock - now > 0.4) {
-      const restart = !share || clock < now || clock - now > 3;
-      for (const bus of active) {
-        // These are times on the old clock. They could be hours ahead now.
-        if (back) bus.halt = bus.honk = undefined;
-        if (!bus.line) continue;
-        const delay = share?.follow(bus.code, clock);
-        bus.delay = delay ?? (restart ? 0 : bus.delay);
-        bus.line.sample(bus, clock);
-        if (delay !== undefined) continue;
-        if (!bus.stop) signal.enter?.(bus, clock);
-        joinQueue(bus, active, clock);
-      }
+    if (!back && clock - now <= 0.4) return;
+    const restart = !share || clock < now || clock - now > 3;
+    for (const bus of active) {
+      // These are times on the old clock. They could be hours ahead now.
+      if (back) bus.halt = bus.honk = undefined;
+      if (!bus.line) continue;
+      const delay = share?.follow(bus.code, clock);
+      bus.delay = delay ?? (restart ? 0 : bus.delay);
+      bus.line.sample(bus, clock);
+      if (delay !== undefined) continue;
+      if (!bus.stop) signal.enter?.(bus, clock);
+      joinQueue(bus, active, clock);
     }
+  }
+  function admit(bus: LineBus, clock: number, focus: Place) {
+    if (bus.active || share?.records.has(bus.code)) return;
+    bus.line.sample(bus, clock);
+    if (away(bus, focus) > size) {
+      bus.late = false;
+      return;
+    }
+    // It was late somewhere else. Let it come in from the edge.
+    if (bus.late) return;
+    if (!bus.stop) signal.enter?.(bus, clock);
+    if (joinQueue(bus, active, clock)) start(bus, clock);
+  }
+  // The buses that the timetable brings to the nine cells around the player.
+  function scheduled(clock: number, focus: Place) {
+    const cx = Math.floor(focus.x / size),
+      cz = Math.floor(focus.z / size);
+    for (let x = cx - 1; x <= cx + 1; x++)
+      for (let z = cz - 1; z <= cz + 1; z++) {
+        const spans = cells.get(cell(x, z));
+        if (!spans) continue;
+        for (const { cars, from, to, step } of spans) {
+          const t = clock - cars[0].phase;
+          const last = Math.floor((t - from) / step);
+          for (let i = Math.floor((t - to) / step) + 1; i <= last; i++)
+            admit(cars[mod(i, cars.length)], clock, focus);
+        }
+      }
+  }
+  // How fast each bus goes through its timetable: 1 is on time, 0 stands.
+  function pace(bus: LineBus, focus: Place, rider: Bus | undefined) {
+    if (bus.told) follow(bus, bus.told, focus, rider);
+    else if (!bus.mesh && bus.v > 0) bus.rate = Math.min(1, bus.cap / bus.v);
+    else if (bus.step && bus.nominal > 0.04)
+      bus.rate = Math.min(
+        (bus.v + bus.step * 1.35) / bus.nominal,
+        bus.cap / bus.nominal,
+        1 + Math.min(0.095, bus.delay / 1.6),
+      );
+    else if (bus.stop && bus.dwell > 1.6 && bus.hold - bus.dwell > 2)
+      // A late bus keeps its doors open for less time.
+      bus.rate = 1 + Math.min(0.8, bus.delay / 40);
+  }
+  function advance(bus: LineBus, clock: number) {
+    bus.delay += bus.step * (1 - bus.rate);
+    if (!bus.told) {
+      if (bus.delay < -1) bus.delay += bus.line.lap;
+      bus.delay = Math.max(0, bus.delay);
+    }
+    bus.line.sample(bus, clock);
+    bus.nominal = bus.v;
+    bus.brake ||= bus.rate < 0.93;
+    bus.v *= bus.rate;
+  }
+  function retire(bus: LineBus) {
+    if (bus.mesh) {
+      release(bus);
+      available.push(bus.mesh);
+      bus.mesh = null;
+    }
+    share?.free(bus.code);
+    bus.active = false;
+    bus.y = undefined;
+    bus.delay = 0;
+  }
+  function dress(bus: LineBus) {
+    const mesh: BusModel = (bus.mesh ??= available.pop() ?? make());
+    if (mesh.route === bus.route && mesh.destination === bus.destination)
+      return;
+    mesh.setRoute(bus.route, bus.destination);
+    mesh.route = bus.route;
+    mesh.destination = bus.destination;
+  }
+  function tick(clock: number, player: Player, objects: Obstacle[]) {
+    resync(clock);
     now = clock;
     const rider = player.bus?.car;
     const focus = rider?.line ? rider : player;
     if (share) arrivals(clock, focus);
-    const cx = Math.floor(focus.x / size),
-      cz = Math.floor(focus.z / size);
-    for (let x = cx - 1; x <= cx + 1; x++) {
-      for (let z = cz - 1; z <= cz + 1; z++) {
-        const spans = cells.get(cell(x, z));
-        if (!spans) continue;
-        for (const span of spans) {
-          const { cars, from, to, step } = span;
-          const t = clock - cars[0].phase;
-          const last = Math.floor((t - from) / step);
-          for (let i = Math.floor((t - to) / step) + 1; i <= last; i++) {
-            const bus = cars[mod(i, cars.length)];
-            if (bus.active || share?.records.has(bus.code)) continue;
-            bus.line.sample(bus, clock);
-            if (away(bus, focus) > size) {
-              bus.late = false;
-              continue;
-            }
-            // It was late somewhere else. Let it come in from the edge.
-            if (bus.late) continue;
-            if (!bus.stop) signal.enter?.(bus, clock);
-            if (!joinQueue(bus, active, clock)) continue;
-            start(bus, clock);
-          }
-        }
-      }
-    }
+    scheduled(clock, focus);
     for (const bus of active) {
       if (!bus.line) continue;
       const elapsed = clock - bus.last;
@@ -211,66 +260,28 @@ export function busService(
       bus.cap = bus.told ? Infinity : bus.stop ? 0 : signal(bus, clock);
     }
     yieldBuses(active, objects);
-    for (const bus of active as LineBus[]) {
+    for (const bus of active) {
+      if (!bus.line) continue;
       if (bus.halt! > clock) {
         const slower = Math.max(0, bus.v - 8 * bus.step);
         bus.cap = Math.min(bus.cap, slower);
         bus.blocked = Math.min(bus.blocked, slower);
       }
-      if (bus.told) {
-        follow(bus, bus.told, focus, rider);
-      } else if (bus.line && !bus.mesh && bus.v > 0) {
-        bus.rate = Math.min(1, bus.cap / bus.v);
-      } else if (bus.line && bus.step && bus.nominal > 0.04) {
-        bus.rate = Math.min(
-          (bus.v + bus.step * 1.35) / bus.nominal,
-          bus.cap / bus.nominal,
-          1 + Math.min(0.095, bus.delay / 1.6),
-        );
-      } else if (bus.stop && bus.dwell > 1.6 && bus.hold - bus.dwell > 2) {
-        // A late bus keeps its doors open for less time.
-        bus.rate = 1 + Math.min(0.8, bus.delay / 40);
-      }
+      pace(bus, focus, rider);
     }
     for (let i = active.length - 1; i >= 0; i--) {
       const bus = active[i];
       if (!bus.line) continue;
-      bus.delay += bus.step * (1 - bus.rate);
-      if (!bus.told) {
-        if (bus.delay < -1) bus.delay += bus.line.lap;
-        bus.delay = Math.max(0, bus.delay);
-      }
-      bus.line.sample(bus, clock);
-      bus.nominal = bus.v;
-      bus.brake ||= bus.rate < 0.93;
-      bus.v *= bus.rate;
+      advance(bus, clock);
       const margin = bus.delay > 0 ? 40 : 5;
       if (
         bus !== rider &&
-        Math.hypot(bus.x - focus.x, bus.z - focus.z) > size + margin &&
+        away(bus, focus) > size + margin &&
         !returns(bus, clock, focus)
       ) {
-        if (bus.mesh) {
-          release(bus);
-          available.push(bus.mesh);
-          bus.mesh = null;
-        }
-        share?.free(bus.code);
-        bus.active = false;
-        bus.y = undefined;
-        bus.delay = 0;
+        retire(bus);
         active.splice(i, 1);
-        continue;
-      }
-      if (!bus.mesh) bus.mesh = available.pop() ?? make();
-      if (
-        bus.mesh.route !== bus.route ||
-        bus.mesh.destination !== bus.destination
-      ) {
-        bus.mesh.setRoute(bus.route, bus.destination);
-        bus.mesh.route = bus.route;
-        bus.mesh.destination = bus.destination;
-      }
+      } else dress(bus);
     }
   }
   tick.routes = guide.routes;
