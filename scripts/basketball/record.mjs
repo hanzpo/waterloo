@@ -32,7 +32,7 @@ const plays = [
     positions: { 0: [2, -1], 2: [-4, -3] },
     keys: [
       [0.5, "go"],
-      [0.65, "pass", 0],
+      [0.65, "chest", 0],
       [2.9, "stop"],
       [3.12, "shoot"],
       [3.65, "release"],
@@ -45,7 +45,7 @@ const plays = [
     angle: 0.51,
     ref: "s1",
     offset: -0.04,
-    keys: [[0.1, "pass", 0]],
+    keys: [[0.1, "chest", 0]],
   },
   {
     name: "Off the ball",
@@ -195,10 +195,41 @@ const plays = [
       [4.6, "stop"],
     ],
   },
+  {
+    name: "Drive, dish and finish",
+    end: 6.6,
+    who: 2,
+    wide: true,
+    angle: 3.38,
+    positions: [
+      [-1, 1],
+      [-0.32, 3.2],
+      [3.25, 2.5],
+      [2.3, 8.5],
+    ],
+    keys: [
+      [0.2, "go", 0],
+      [0.48, "go", 1],
+      [0.65, "right", 0],
+      [1.04, "go", 0],
+      [1.12, "go", 2],
+      [1.19, "pass", 0],
+      [1.39, "stop", 1],
+      [1.64, "stop", 0],
+      [1.87, "left", 3],
+      [2.04, "stop", 3],
+      [2.43, "cut", 2],
+      [2.94, "shoot", 2],
+      [3.22, "stop", 2],
+      [3.41, "jump", 3],
+      [3.68, "release", 2],
+    ],
+  },
 ];
 const goals = {
   back: [0, -1],
   go: [0, 1],
+  cut: [-1, 1],
   sprint: [0, 1, true],
   left: [1, 0],
   right: [-1, 0],
@@ -223,13 +254,22 @@ async function record(path, version) {
     peers = new Map();
   const view = await courtView(scene, () => null);
   const roster = [0, 1, 2, 3].map((id) => ({ id, team: id % 2 }));
-  const rig = { root: new Group(), avatar: new Group() };
-  const bones = lib.bones.map((name) => {
-    const bone = new Bone();
-    bone.name = name;
-    rig.avatar.add(bone);
-    return bone;
-  });
+  for (const { id } of roster) {
+    const pose = { root: new Group(), avatar: new Group() };
+    for (const name of lib.bones) {
+      const bone = new Bone();
+      bone.name = name;
+      pose.avatar.add(bone);
+    }
+    peers.set(id, { pose });
+  }
+  function read(id) {
+    const { root, avatar } = peers.get(id).pose;
+    const row = [...local(root.position), ...avatar.children[0].position];
+    for (const bone of avatar.children)
+      bone.quaternion.toArray(row, row.length);
+    return row;
+  }
   for (const [index, { end, who = 0, keys, positions }] of plays.entries()) {
     let seed = 37;
     const random = Math.random;
@@ -244,8 +284,10 @@ async function record(path, version) {
       [4, 6],
     ];
     for (const p of game.players) [p.x, p.z] = positions?.[p.id] ?? start[p.id];
-    let goal = goals.stop,
-      next = 0,
+    const inputs = new Map([[who, goals.stop]]);
+    const others = roster.filter((p) => p.id !== who);
+    const team = [];
+    let next = 0,
       last;
     const frames = [],
       changes = [];
@@ -253,28 +295,28 @@ async function record(path, version) {
       const t = i / fps;
       while (next < keys.length && keys[next][0] <= t) {
         const [, key, id = who] = keys[next++];
-        if (goals[key]) goal = goals[key];
+        if (goals[key]) inputs.set(id, goals[key]);
         else
-          game.input(
-            id,
-            key === "pass" ? "chest" : key,
-            key === "pass" ? 2 : 0,
-          );
+          game.input(id, key === "pass" && !game.passType ? "chest" : key, 0);
       }
-      if (i % 4 === 0) game.input(who, "move", ...goal);
-      Math.random = roll;
-      game.step(1 / fps);
-      Math.random = random;
+      if (i % 4 === 0)
+        for (const [id, goal] of inputs) game.input(id, "move", ...goal);
+      try {
+        Math.random = roll;
+        game.step(1 / fps);
+      } finally {
+        Math.random = random;
+      }
       if (i % 3 === 0) view.push(game.frame(), t * 1000, true);
-      view.update(1 / fps, t * 1000, who, rig, peers, false);
+      view.update(1 / fps, t * 1000, who, peers.get(who).pose, peers, false);
       const player = game.players[who];
       if (last !== player.seq) {
         changes.push([i, player.clip, lib.clips.get(player.clip).title]);
         last = player.seq;
       }
       const ball = scene.getObjectByName("Basketball");
-      const row = [...local(rig.root.position), ...bones[0].position];
-      for (const bone of bones) bone.quaternion.toArray(row, row.length);
+      const row = read(who);
+      team.push(others.map((p) => read(p.id)));
       const prev = frames.at(-1) ?? row;
       row.push(
         ...local(ball.position),
@@ -285,7 +327,7 @@ async function record(path, version) {
       frames.push(row);
     }
     view.reset();
-    const data = { bones: lib.bones, changes, frames };
+    const data = { bones: lib.bones, changes, frames, team };
     writeFileSync(
       resolve(out, index + "-" + version + ".json"),
       JSON.stringify(data, (_, v) =>

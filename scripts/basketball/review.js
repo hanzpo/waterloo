@@ -1,4 +1,4 @@
-import { MathUtils, Vector3 } from "three";
+import { Box3, MathUtils, Vector3 } from "three";
 import { loadBasketball } from "../../src/basketball-motion.js";
 import { courtStage } from "./scene.js";
 
@@ -25,9 +25,10 @@ async function review() {
   const { renderer, camera, floor, team, ball, draw } = await courtStage(
     canvas,
     lib,
-    1,
+    4,
   );
   const pose = lib.makePose(),
+    bounds = new Box3(),
     target = new Vector3(),
     focus = new Vector3();
   const undo = floor.quaternion.clone().invert();
@@ -65,11 +66,21 @@ async function review() {
     if (live && film.paused) film.play().catch(() => {});
     else if (!live && !film.paused) film.pause();
   }
+  let wide = false;
+  function framing(on) {
+    wide = on;
+    $("#wide").textContent = on ? "Isolate player" : "Show play";
+    $("#wide").setAttribute("aria-pressed", String(on));
+    for (const a of team.slice(1)) a.actor.scene.visible = on;
+    camera.fov = on ? 53 : 39;
+    camera.updateProjectionMatrix();
+    angleForPlay();
+  }
   function angleForPlay() {
     angle =
-      $("#angle").value === "" ? (play.angle ?? 0) : Number($("#angle").value);
+      $("#angle").value === "" ? (play?.angle ?? 0) : Number($("#angle").value);
     zoom = 1;
-    tilt = 0.17;
+    tilt = wide ? 0.53 : 0.17;
   }
   async function load() {
     const id = select.value;
@@ -98,7 +109,7 @@ async function review() {
     film.playbackRate = Number($("#rate").value);
     $("#offset").value = play.offset ?? 0;
     reference(showing);
-    angleForPlay();
+    framing(!!play.wide);
     status.hidden = true;
     history.replaceState(null, "", "#" + id);
   }
@@ -120,6 +131,7 @@ async function review() {
     film.playbackRate = Number($("#rate").value);
   };
   $("#angle").onchange = angleForPlay;
+  $("#wide").onclick = () => framing(!wide);
   scrub.oninput = () => seek(Number(scrub.value));
   $("input[type=file]").onchange = ({ target }) => {
     if (!target.files.length) return;
@@ -180,21 +192,34 @@ async function review() {
     $("output").value =
       (index / fps).toFixed(2) + " / " + (total / fps).toFixed(2) + " s";
     sync();
-    for (const [side, { frames, changes, order }] of pair.entries()) {
+    for (const [
+      side,
+      { frames, changes, order, team: peers },
+    ] of pair.entries()) {
       const row = frames[index];
-      target.fromArray(row);
-      pose.root.fromArray(row, 3).add(target);
-      for (let j = 0; j < pose.joints.length; j++)
-        pose.joints[j].fromArray(row, 6 + order[j] * 4).normalize();
-      team[0].update(pose);
+      bounds.makeEmpty();
+      for (let k = 0; k < (wide ? team.length : 1); k++) {
+        const data = k ? peers[index][k - 1] : row;
+        pose.root.fromArray(data, 3).add(target.fromArray(data));
+        bounds.expandByPoint(target);
+        for (let j = 0; j < pose.joints.length; j++)
+          pose.joints[j].fromArray(data, 6 + order[j] * 4).normalize();
+        team[k].update(pose);
+      }
       ball.position.fromArray(row, row.length - 9);
       ball.quaternion.fromArray(row, row.length - 6).premultiply(undo);
       ball.visible = !!row.at(-2);
       const [, id, title] = changes.findLast(([start]) => start <= index);
       labels[side].textContent =
         (title ?? id) + "  " + row.at(-1).toFixed(1) + " m/s";
+      if (wide && ball.visible) bounds.expandByPoint(ball.position);
+      bounds.getCenter(target);
       target.y = 1.12;
-      const radius = zoom * Math.max(4.1, 2.9 / camera.aspect);
+      const radius =
+        zoom *
+        (wide
+          ? Math.max(12, 10.6 / camera.aspect)
+          : Math.max(4.1, 2.9 / camera.aspect));
       camera.position
         .setFromSphericalCoords(radius, Math.PI / 2 - tilt, angle)
         .add(target);
