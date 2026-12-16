@@ -68,17 +68,9 @@ function makePlay(
   });
   if (!clip.release) return play;
   const type = clip.finish ?? id;
-  if (type === "dunk" || type === "layup") {
+  if (type === "dunk") {
     const reach = passer.at(clip.release).ball;
-    const destination = ground(rim);
-    if (type === "layup") {
-      destination.addScaledVector(normal, -0.87);
-      destination.addScaledVector(
-        new Vector3().crossVectors(up, normal),
-        flip ? 0.52 : -0.52,
-      );
-    }
-    passer.shift.copy(destination).sub(reach).setY(0);
+    passer.shift.copy(rim).sub(reach).setY(0);
   }
   const launch = passer.at(clip.release).ball.clone();
   play.events.push({ time: clip.release, type: "release" });

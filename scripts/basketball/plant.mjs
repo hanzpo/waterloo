@@ -130,7 +130,53 @@ function settle(body, feet, poses, landing, takeoff = Infinity) {
   }
 }
 
-export function plant(body, { poses, meta, stride, step }) {
+// The last two contacts before a finish are visible in the film even
+// when the pose detector loses an ankle behind the other leg.
+function gather(body, feet, poses, [side, start, end]) {
+  const { foot, path } = feet[sides.indexOf(side)];
+  const sign = side === "L" ? 1 : -1;
+  const spot = new Vector3();
+  const bind = body.bind.get(foot);
+  const facing = new Vector3();
+  for (let i = start; i <= end; i++) {
+    spot.add(path[i].ankle);
+    facing.add(
+      front
+        .clone()
+        .applyQuaternion(
+          path[i].rotation.clone().multiply(bind.clone().invert()),
+        ),
+    );
+  }
+  spot.divideScalar(end - start + 1);
+  spot.x = sign * clamp(sign * spot.x, 0.105, 0.22);
+  spot.y = body.place.get(foot).y;
+  spot.z = clamp(spot.z, poses[end].root.z - 0.34, poses[start].root.z + 0.42);
+  const flat = yaw(clamp(Math.atan2(facing.x, facing.z), -0.55, 0.55)).multiply(
+    bind,
+  );
+  const toe = body.bones["toe_" + side].position;
+  const fixed = toe.clone().applyQuaternion(flat);
+  for (let i = Math.max(0, start - 10); i <= end + 8; i++) {
+    const p = path[i];
+    const landing = i < start;
+    const weight =
+      1 - smoothstep(Math.max(start - i, i - end), 0, landing ? 11 : 9);
+    const roll = smoothstep(i, end - 5, end + 2);
+    const rotation = flat.clone().slerp(p.rotation, roll);
+    const step = toe.clone().applyQuaternion(rotation);
+    p.rotation.slerp(rotation, weight);
+    p.pin = weight;
+    p.plant = spot.clone().add(fixed).sub(step);
+    p.plant.y = Math.max(p.plant.y, spot.y);
+    if (i < start || i > end) {
+      const lift = Math.min(0.095, p.ankle.distanceTo(spot) * 0.27);
+      p.plant.y += Math.max(0, p.low, 4 * (1 - weight) * lift);
+    }
+  }
+}
+
+export function plant(body, { poses, meta, stride, step, plants }) {
   if (meta.loop) closeLoop(poses);
   const landing = meta.landing ? Math.round(meta.landing * meta.fps) : Infinity;
   const feet = sides.map((side) => {
@@ -150,6 +196,7 @@ export function plant(body, { poses, meta, stride, step }) {
     return { foot, toe, path, pins };
   });
   if (meta.landing) settle(body, feet, poses, landing);
+  for (const mark of plants ?? []) gather(body, feet, poses, mark);
   if (meta.receive || meta.sections || meta.held || meta.planted || stride)
     settle(body, feet, poses, 0);
   if (step) step.forEach((delta, i) => feet[1].path[i].plant.add(delta));

@@ -604,16 +604,14 @@ export class PickupGame {
           distance + 0.08
       )
         start += 0.025;
-      a.dz =
-        distance -
-        track.hand[2] -
-        root(clip, track.release, 1) +
-        root(clip, start, 1);
-      a.dx =
-        -track.hand[0] - root(clip, track.release, 0) + root(clip, start, 0);
-      if (type === "layup") {
-        a.dx = 0;
-        a.dz = clamp(a.dz, -0.35, 0.42);
+      if (type === "dunk") {
+        a.dz =
+          distance -
+          track.hand[2] -
+          root(clip, track.release, 1) +
+          root(clip, start, 1);
+        a.dx =
+          -track.hand[0] - root(clip, track.release, 0) + root(clip, start, 0);
       }
     }
     a.start = start;

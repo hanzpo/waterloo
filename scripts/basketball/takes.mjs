@@ -190,6 +190,10 @@ export const film = [
     last: 115,
     release: 81,
     flight: [76, 96],
+    plants: [
+      ["R", 60, 69],
+      ["L", 70, 76],
+    ],
     heading: -36,
     travel: 3.48,
   },
@@ -201,6 +205,10 @@ export const film = [
     release: 69,
     last: 93,
     flight: [64, 79],
+    plants: [
+      ["L", 48, 55],
+      ["R", 56, 64],
+    ],
     heading: -39,
     travel: 2.88,
     finish: "layup",
@@ -214,6 +222,10 @@ export const film = [
     release: 76,
     last: 105,
     flight: [71, 89],
+    plants: [
+      ["R", 55, 64],
+      ["L", 65, 71],
+    ],
     heading: -48,
     travel: 3.16,
     finish: "layup",
@@ -263,6 +275,10 @@ export const film = [
     last: 75,
     release: 53,
     flight: [43, 65],
+    plants: [
+      ["R", 32, 42],
+      ["L", 37, 43],
+    ],
     heading: -159,
     travel: 1.93,
   },

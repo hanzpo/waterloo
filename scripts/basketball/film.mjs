@@ -174,7 +174,7 @@ export function videoTakes(body, moves, passStep) {
       if (travel) {
         const end = id === "dunk" ? flight[0] + 3 : flight[1];
         const stride = clamp((f - first) / (end - first), 0, 1);
-        hip.z = travel * (id === "dunk" ? 1 - (1 - stride) ** 1.65 : stride);
+        hip.z = travel * (id === "dunk" ? 1 - (1 - stride) ** 2.45 : stride);
         hip.x = clamp((zero.x - feet.x) * 0.18, -0.1, 0.1);
       } else {
         hip.x = zero.x - feet.x;
@@ -239,6 +239,11 @@ export function videoTakes(body, moves, passStep) {
     return {
       meta,
       poses: resampled,
+      plants: move.plants?.map(([side, start, end]) => [
+        side,
+        Math.round(clock(start) * meta.fps),
+        Math.round(clock(end) * meta.fps),
+      ]),
       stride:
         pass && !receive
           ? resampled.map((_, i) =>
