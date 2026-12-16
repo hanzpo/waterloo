@@ -81,6 +81,22 @@ for (const id of [
     contacts: contacts?.map(([t, h]) => [round(t), h]),
   });
   const at = (t) => lib.sample(pose, clip, t);
+  if (id === "runFree") {
+    track.support = Array.from({ length: 40 }, (_, i) => {
+      const p = at((duration * i) / 40);
+      const height = (side) =>
+        Math.min(
+          lib.point(point, p, "toe_" + side).y - 0.021,
+          lib.point(point, p, "foot_" + side).y - 0.081,
+        );
+      return round(
+        Math.max(
+          0,
+          Math.min(1, 1 - Math.min(height("R"), height("L")) / 0.075),
+        ),
+      );
+    });
+  }
   if (contacts && !clip.spin) {
     function relative(t) {
       const { ball, root } = at(t);
