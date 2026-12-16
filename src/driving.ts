@@ -304,6 +304,26 @@ export function alight(car: Car, walls: Walls, sample = groundY) {
     }
 }
 
+// The motion of a car that stands still.
+export const atRest = {
+  slide: 0,
+  spin: 0,
+  yaw: 0,
+  skid: 0,
+  slip: 0,
+  drift: 0,
+  stall: 0,
+  glance: 0,
+  pitch: 0,
+  roll: 0,
+  nod: 0,
+  sway: 0,
+  load: 0,
+  burn: 0,
+  heave: 0,
+  sink: 0,
+};
+
 // Metres a second where each gear ends, and how the pull of the engine
 // falls through it. The gears set the sound and the short cut at a shift.
 const gears = [0, 8.5, 14, 20, 27, 40];
@@ -547,22 +567,7 @@ export function drive(
   sample = stepY,
 ) {
   if (car.rig !== car.mesh || car.slide === undefined)
-    Object.assign(car, {
-      rig: car.mesh,
-      slide: 0,
-      spin: 0,
-      yaw: 0,
-      skid: 0,
-      drift: 0,
-      pitch: 0,
-      roll: 0,
-      nod: 0,
-      sway: 0,
-      load: 0,
-      burn: 0,
-      heave: 0,
-      sink: 0,
-    });
+    Object.assign(car, atRest, { rig: car.mesh });
   const body = stance(car, sample);
   const { air } = body;
   car.pushing = !!input.y && !input.brake;

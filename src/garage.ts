@@ -19,6 +19,7 @@ import { maxSteer, seatLayout } from "./car-layout.ts";
 import {
   accessDistance,
   alight,
+  atRest,
   changeGear,
   drive,
   meet,
@@ -370,7 +371,7 @@ export function garage(
   function shunt(car: Car) {
     if (loose.has(car) || car.driver || car.held) return;
     lift(car);
-    Object.assign(car, {
+    Object.assign(car, atRest, {
       rig: car.mesh,
       wheelbase: car.mesh.wheelbase,
       slide: car.slide ?? 0,
@@ -379,16 +380,7 @@ export function garage(
       steer: 0,
       travel: car.travel ?? 0,
       shift: 0,
-      spin: 0,
       skid: 1,
-      pitch: 0,
-      roll: 0,
-      nod: 0,
-      sway: 0,
-      load: 0,
-      burn: 0,
-      heave: 0,
-      sink: 0,
       body: null,
       loose: true,
     });
@@ -689,16 +681,12 @@ export function garage(
   function park(car: Car, resting?: Spot & { slope?: T.Matrix4 }) {
     if (!resting && car.body && !car.body.calm) resting = settled(car, car);
     settleDown(car);
-    Object.assign(car, {
+    Object.assign(car, atRest, {
+      rig: null,
       body: null,
       velocity: 0,
-      slide: 0,
-      yaw: 0,
-      spin: 0,
-      pitch: 0,
-      roll: 0,
-      heave: 0,
       steer: 0,
+      gear: 1,
       brake: false,
       reverse: false,
     });
