@@ -13,6 +13,11 @@ import {
   stationMap,
 } from "./ion-island-fittings.ts";
 import {
+  canopyCameras,
+  finishStation,
+  mastCamera,
+} from "./allen-station-finish.ts";
+import {
   at,
   benches,
   deck,
@@ -222,23 +227,9 @@ function lighting({ frame: f, detail: d }: ReturnType<typeof allenBatches>) {
     const dir = s < 40 ? -1 : 1;
     const k = dir * 0.354,
       level = h - 0.406;
-    d.box(
-      s - 0.032,
-      s + 0.032,
-      Math.min(k, 0),
-      Math.max(k, 0),
-      level,
-      level + 0.048,
-      silver,
-    );
-    d.post(s, k, level - 0.101, level + 0.021, 0.097, 0xdbdacf);
-    d.post(s, k, level - 0.17, level - 0.099, 0.077, 0x3c4245);
+    mastCamera(d, s, k, level, silver);
   }
-  for (const r of [-0.816, 0.816]) {
-    d.post(59.11, r, 2.638, 3.004, 0.034, silver);
-    d.post(59.11, r, 2.507, 2.647, 0.108, 0xe2e0d8);
-    d.post(59.11, r, 2.423, 2.514, 0.084, trim);
-  }
+  canopyCameras(d, 59.11, silver);
 }
 
 export function allenStation(group: Group, edges: Edge[], details: Detail[]) {
@@ -250,15 +241,9 @@ export function allenStation(group: Group, edges: Edge[], details: Detail[]) {
   stationBenches(batches, at, deck, benches);
   southernEnd(batches);
   lighting(batches);
-  const frame = batches.frame.finish("Allen Station")!;
-  const glass = batches.glass.finish("Allen canopy and windscreens")!;
-  const fittings = batches.detail.finish("Allen platform fittings")!;
-  glass.castShadow = fittings.castShadow = false;
-  const [x, z] = at(76);
-  details.push((p, phone) => {
-    const d = (p.x - x) ** 2 + (p.z - z) ** 2;
-    frame.visible = d < (phone ? 185 : 310) ** 2;
-    glass.visible = d < (phone ? 131 : 234) ** 2;
-    fittings.visible = d < (phone ? 83 : 124) ** 2;
+  finishStation(batches, details, at(76), {
+    frame: "Allen Station",
+    glass: "Allen canopy and windscreens",
+    fittings: "Allen platform fittings",
   });
 }

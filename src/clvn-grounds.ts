@@ -1,5 +1,4 @@
-import { lakeGrade } from "./clv-grade.ts";
-import { axlePlane } from "./parking-grade.ts";
+import { lakeCars } from "./clv-bays.ts";
 
 // prettier-ignore
 export const townTrees = [
@@ -373,12 +372,4 @@ const utility = [
   [-1326.98068,-918.99694,3.56579,1],
 ];
 
-const paint = [0, 0xebeae4, 0x2d2c31, 0x304a67, 0x9e3432, 0xa8b0b5, 0xb7a18e];
-export function townBays() {
-  return [visitors, utility].map((row) =>
-    row.map(([x, z, a, body]) => {
-      const { height, slope } = axlePlane(x, z, a, lakeGrade);
-      return [x, z, a, 0.966, paint[body], height + 0.046, slope];
-    }),
-  );
-}
+export const townBays = () => lakeCars([visitors, utility]);

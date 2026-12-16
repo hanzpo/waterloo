@@ -4,6 +4,11 @@ import type { Group } from "three";
 import type { Detail, Edge } from "./types.ts";
 import { hospital, refuges } from "./hospital-platform.ts";
 import {
+  canopyCameras,
+  finishStation,
+  mastCamera,
+} from "./allen-station-finish.ts";
+import {
   at,
   benches,
   deck,
@@ -261,11 +266,7 @@ function canopy(all: ReturnType<typeof batches>) {
     f.box(59.58, 59.612, r - 0.027, r + 0.027, 2.598, 2.995, trim);
     f.box(59.577, 59.734, r - 0.03, r + 0.03, 2.965, 3.005, iron);
   }
-  for (const r of [-0.816, 0.816]) {
-    d.post(64.43, r, 2.638, 3.004, 0.034, silver);
-    d.post(64.43, r, 2.507, 2.647, 0.108, 0xe2e0d8);
-    d.post(64.43, r, 2.423, 2.514, 0.084, trim);
-  }
+  canopyCameras(d, 64.43, silver);
 }
 
 function gritBin(f: StationMesh, d: StationMesh, s: number) {
@@ -361,17 +362,7 @@ function fixtures(all: ReturnType<typeof batches>) {
     if (s === 4.32 || s === 22.42) continue;
     const r = s === 31.25 ? -0.354 : 0.354,
       base = s < 0 ? 3.128 : h - 0.406;
-    d.box(
-      s - 0.032,
-      s + 0.032,
-      Math.min(r, 0),
-      Math.max(r, 0),
-      base,
-      base + 0.048,
-      silver,
-    );
-    d.post(s, r, base - 0.101, base + 0.021, 0.097, 0xdbdacf);
-    d.post(s, r, base - 0.17, base - 0.099, 0.077, 0x3c4245);
+    mastCamera(d, s, r, base, silver);
   }
 }
 
@@ -385,17 +376,9 @@ export function hospitalStation(
   nameWall(all);
   canopy(all);
   fixtures(all);
-  const frame = all.frame.finish("Grand River Hospital Station")!;
-  const glass = all.glass.finish(
-    "Grand River Hospital canopy and windscreens",
-  )!;
-  const fittings = all.detail.finish("Grand River Hospital platform fittings")!;
-  glass.castShadow = fittings.castShadow = false;
-  const [x, z] = at(42);
-  details.push((p, phone) => {
-    const d = (p.x - x) ** 2 + (p.z - z) ** 2;
-    frame.visible = d < (phone ? 185 : 310) ** 2;
-    glass.visible = d < (phone ? 131 : 234) ** 2;
-    fittings.visible = d < (phone ? 83 : 124) ** 2;
+  finishStation(all, details, at(42), {
+    frame: "Grand River Hospital Station",
+    glass: "Grand River Hospital canopy and windscreens",
+    fittings: "Grand River Hospital platform fittings",
   });
 }
