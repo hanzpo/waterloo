@@ -184,6 +184,8 @@ export function garage(
     if (!contacts) return void waiting.set(id, null);
     if (!car) return;
     car.held = true;
+    moved.add(car);
+    car.left = Date.now();
     if (!car.driver) hide(car);
   }
   function standing(car: Car) {
