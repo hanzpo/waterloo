@@ -70,37 +70,25 @@ import { layers as conestogaWalls } from "./conestoga-walls.ts";
 import { lionsCurbCuts } from "./lions-aprons.ts";
 import { westmountTrees } from "./westmount-trees.ts";
 import { westmountFixtures } from "./westmount-fixtures.ts";
-import { westmountPaint, westmountRoads } from "./westmount.ts";
+import { westmountPaint } from "./westmount.ts";
 import { resurrectionTrees } from "./resurrection-survey.ts";
 import { lakeGrade, lakeGround } from "./clv-grade.ts";
-import { renisonLot, renisonPath } from "./ren-grounds.ts";
-import { clinicApproach } from "./hs-site.ts";
-import { stjLot, stjPath } from "./stj-site.ts";
-import { cifCut, cifGround, cifPath, cifSite } from "./cif-grade.ts";
-import { unitedWalk } from "./united-grounds.ts";
-import { optCut, optGround, optPath, optSite } from "./opt-site.ts";
+import { renisonLot } from "./ren-grounds.ts";
+import { stjLot } from "./stj-site.ts";
+import { cifCut, cifGround, cifSite } from "./cif-grade.ts";
+import { optCut, optGround, optSite } from "./opt-site.ts";
 import { brhCut, brhGround } from "./brh-site.ts";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.ts";
-import { servicePath } from "./campus-services-plan.ts";
-import {
-  outsideVillage,
-  villageCut,
-  villageGrade,
-  villageGround,
-} from "./village-grade.ts";
+import { villageCut, villageGrade, villageGround } from "./village-grade.ts";
 import { phillipTrees } from "./phillip-fittings.ts";
-import { phillipReplaces } from "./phillip-profile.ts";
-import { columbiaWest, columbiaWalks } from "./columbia-west.ts";
+import { columbiaWest } from "./columbia-west.ts";
 import { columbiaStart, columbiaWestGround } from "./columbia-west-grade.ts";
 import { columbiaEnd } from "./columbia-ties.ts";
-import { lesterPath } from "./lester-road.ts";
-import { societyWalks } from "./society-floor.ts";
 import { phillipX } from "./phillip-grade.ts";
 import { cooperative, towerGround, housingEnd } from "./phillip-courts.ts";
-import { wcriWalks, wcriLots } from "./wcri-floor.ts";
-import { iconWalks, iconLots } from "./icon-floor.ts";
-import { residenceWalks, residenceLots } from "./residence-floor.ts";
-import { ercWalk } from "./erc-walk.ts";
+import { wcriLots } from "./wcri-floor.ts";
+import { iconLots } from "./icon-floor.ts";
+import { residenceLots } from "./residence-floor.ts";
 import { m3Cut } from "./math-three-plan.ts";
 import { pineCrown } from "./rock-planting.ts";
 import { nrbGround, nrbGrade, joinResidenceGrass } from "./nrb-grade.ts";
@@ -117,7 +105,6 @@ import { modernGround } from "./modern-ground.ts";
 import { modernGrade, modernCut } from "./modern-grade.ts";
 import { environmentGround } from "./environment-ground.ts";
 import { rockCourt } from "./rock-court.ts";
-import { sitePath } from "./m4-site.ts";
 import { parkArea, parkGrade, joinSouthPark } from "./park-grade.ts";
 import { kingStreet } from "./king-street.ts";
 import { bridgeportPlaza } from "./bridgeport.ts";
@@ -145,17 +132,11 @@ import { universityLane } from "./plaza-approach.ts";
 import { joinLanguages } from "./quad-ring-grade.ts";
 import { villageBank } from "./west-ring-grade.ts";
 import { northCut, northGrade, northTerrain } from "./north-grade.ts";
-import {
-  courtAtHealth,
-  northPath,
-  northLighting,
-  northArc,
-} from "./north-ring.ts";
+import { courtAtHealth, northLighting, northArc } from "./north-ring.ts";
 import { terminalLot, terminalLight } from "./terminal-parking.ts";
-import { onRingRoad } from "./ring-road.ts";
 import { trailPlanting } from "./laurel-south.ts";
 import { uwpTrees, uwpCrown } from "./uwp-gardens.ts";
-import { uwpLot, uwpPath } from "./university-place.ts";
+import { uwpLot } from "./university-place.ts";
 import { avenueSigns } from "./avenue-signs.ts";
 import { avenueFittings } from "./avenue-fittings.ts";
 import { trailEntrance } from "./ring-trail.ts";
@@ -172,16 +153,8 @@ import { serviceGrade, laneCut } from "./service-grade.ts";
 import { distanceBatches } from "./detail.ts";
 import { fixedBounds } from "./static-bounds.ts";
 import { hillCut, westGrade } from "./porter-grade.ts";
-import { westPath } from "./seagram-west.ts";
-import { parkReplaces } from "./ion-park.ts";
-import {
-  pacGrade,
-  pacGrounds,
-  pacCut,
-  pacPath,
-  pacLot,
-} from "./pac-grounds.ts";
-import { gatheringGrounds, gatheringPath } from "./gathering.ts";
+import { pacGrade, pacGrounds, pacCut, pacLot } from "./pac-grounds.ts";
+import { gatheringGrounds } from "./gathering.ts";
 import { northwest } from "./porter-landscape.ts";
 import { groundShade } from "./ground-shade.ts";
 import {
@@ -193,23 +166,18 @@ import {
 } from "./paving.ts";
 import { ringGrade } from "./ring-grade.ts";
 import { ringPaving } from "./ring-paving.ts";
-import { joinStreets, strip, type Strip } from "./street-joins.ts";
+import { joinStreets } from "./street-joins.ts";
 import { scienceGrade, scienceCut } from "./earth-grade.ts";
 import { libraryGarden } from "./arts-quad.ts";
-import { cuts as studentCuts, union } from "./student-floor.ts";
+import { cuts as studentCuts } from "./student-floor.ts";
 import { lowerCut } from "./mc-floor.ts";
 import { lectureCuts } from "./davis-lecture-floor.ts";
 import { davisCuts } from "./davis-basement-floor.ts";
 import { qBasement, qAuditorium } from "./quantum-floor.ts";
 import { laurel } from "./creek.ts";
-import { isPond, isLake, shoreline, isCreekSpan } from "./creek-floor.ts";
+import { isPond, isLake, shoreline } from "./creek-floor.ts";
 import { apronCut } from "./science-court-floor.ts";
-import {
-  healthGrade,
-  healthGrounds,
-  hallmanCut,
-  healthPath,
-} from "./health-grade.ts";
+import { healthGrade, healthGrounds, hallmanCut } from "./health-grade.ts";
 import { basementCut } from "./science-floor.ts";
 import { tompaApproaches } from "./hagey-tompa.ts";
 import { train } from "./transit.ts";
@@ -217,21 +185,8 @@ import { plazaFloor } from "./set-dressing.ts";
 import * as T from "three";
 import { Build, PI, texture, textures as tx, rand } from "./build.ts";
 import { architecture } from "./architecture.ts";
-export function width(type: string) {
-  return (
-    {
-      secondary: 11,
-      primary: 13,
-      tertiary: 8,
-      residential: 7,
-      unclassified: 7,
-      service: 5,
-      cycleway: 3.5,
-      pedestrian: 5,
-      platform: 4,
-    }[type] || 2.45
-  );
-}
+import { streetPlan } from "./grounds-roads.ts";
+export { width } from "./grounds-roads.ts";
 // The track bed, trail and bus bays bend at different rates. The
 // northwest–southeast splits are shared with eastGrade and drape().
 function eastBank(b: GroundTarget) {
@@ -295,475 +250,6 @@ function bankStrip(b: GroundTarget, eastern: Transect[], residential = false) {
     }
   }
 }
-function road(ribbons: Strip[], p: number[][], t: string) {
-  // Keep both walks to the East Campus 1 plazas. The final sections
-  // are now graded with the door thresholds in ec1-approaches.ts.
-  if (
-    t === "footway" &&
-    ((p[0][0] === 521.58 && p[0][1] === -376.92) ||
-      (p[0][0] === 528.56 && p[0][1] === -383.81))
-  )
-    p = p.slice(1);
-  if (p[0][0] > 755) p = lesterPath(t, p) as number[][];
-  else if (p[0][0] < -120 && p[0][0] > -200)
-    p = clinicApproach(t, p) as number[][];
-  if (p.length < 2) return;
-  if (stjPath(t, p)) return;
-  if (ercWalk(t, p) || servicePath(t, p)) return;
-  // The southern walks, turning loop and both parking courts along
-  // The Lions Gate are part of the graded Resurrection model.
-  if (unitedWalk(t, p)) return;
-  const startX = p[0][0];
-  if (
-    (t === "service" && [-543.4, -535.78, -524.11, -601.86].includes(startX)) ||
-    (t === "footway" && [-599.23, -556.66, -552.69].includes(startX))
-  )
-    return;
-  // The three forecourts are part of the townhouse survey, including
-  // the trellises and garage thresholds. Keep their street connections.
-  if (t === "service") {
-    if ([-636.14, -648.05, -526.89].includes(startX)) return;
-    if (startX === -502.87) p = p.slice(0, 2);
-    if (startX === -685.24) p = [[-687.23, -23.08], ...p.slice(1)];
-    if (startX === -653.24) p = [[-659.54, -45.23], ...p.slice(1)];
-  }
-  if (t === "secondary") {
-    if (startX === -661.31) return westmountRoads(ribbons, road);
-    if ([-347.74, -448.39, -457.44, -591.95, -361.92].includes(startX)) return;
-    // Rejoin the northbound approach just short of University Avenue West.
-    if (startX === -152.38) p = [p[0], p[1], [-206.844, 693.975]];
-  }
-  const universityApproach = t === "secondary" && startX === -152.38;
-  const oldPost = t === "residential" && startX === -890;
-  const lionsGate =
-    t === "residential" && [-457.44, -543.4, -601.86].includes(startX);
-  const court =
-    t === "residential" && [-701.2, -700.21, -819.34, -698.82].includes(startX);
-  const w = oldPost
-      ? 8.58
-      : lionsGate || court
-        ? 8.6
-        : universityApproach
-          ? 9
-          : width(t),
-    asphalt = w >= 5 && t !== "pedestrian";
-  const segments: {
-    from: number[];
-    to: number[];
-    dir: number[];
-    len: number;
-    exact: boolean;
-    cut: number[][] | undefined;
-    lines: boolean;
-  }[] = [];
-  // End the south path at the new landing, outside the last stall.
-  if (t === "footway" && p[0][0] === 530.1 && p[0][1] === 148.48)
-    p = [[536.91, 160.38], p[1]];
-  for (let i = 1; i < p.length; i++) {
-    if (onRingRoad(t, p, i) || pacPath(t, p, i) || parkReplaces(t, p, i))
-      continue;
-    if (renisonPath(p, i)) continue;
-    if (uwpPath(t, p) || westPath(t, p, i)) continue;
-    // The lower plaza has a single parking apron, with raised walks and
-    // short connections at the hatched ends of the diagonal stalls.
-    if (
-      (t === "service" &&
-        (p[0][0] === 437.08 ||
-          p[0][0] === 468.27 ||
-          p[0][0] === 471.28 ||
-          p[0][0] === 482.75 ||
-          p[0][0] === 531.94 ||
-          p[0][0] === 488.63 ||
-          (p[0][0] === 490.64 && i >= 6))) ||
-      (t === "footway" &&
-        (p[0][0] === 479.92 || p[0][0] === 452.56 || p[0][0] === 488.98)) ||
-      (t === "steps" && p[0][0] === 475.68)
-    )
-      continue;
-    // Replace the walks behind 158 University, including both south stairs.
-    if (
-      (t === "footway" && p[0][0] === 601.39 && i > 1) ||
-      (t === "footway" && p[0][0] === 592.99) ||
-      (t === "steps" && (p[0][0] === 585.21 || p[0][0] === 578.75))
-    )
-      continue;
-    if (t === "footway" && gatheringPath(p, i)) continue;
-    if (columbiaWalks(t, p, i) || phillipReplaces(t, p, i)) continue;
-    if (cifPath(t, p, i) || optPath(t, p)) continue;
-    // The gravel lane and footpaths follow the slope behind the museum.
-    if (
-      (t === "footway" && p[0][0] === -375.95) ||
-      (t === "service" && p[0][0] === -411.51)
-    )
-      continue;
-    if (healthPath(t, p, i) || northPath(t, p, i)) continue;
-    if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;
-    if (residenceWalks(t, p)) continue;
-    // Campus Court has one continuous parking court and covered walks.
-    if (
-      (t === "service" || t === "footway") &&
-      (p[0][0] === 691.84 ||
-        p[0][0] === 632.57 ||
-        p[0][0] === 673.3 ||
-        p[0][0] === 691.79 ||
-        p[0][0] === 626.09 ||
-        p[0][0] === 695.64 ||
-        p[0][0] === 664.81 ||
-        p[0][0] === 688.03 ||
-        p[0][0] === 618.27 ||
-        (p[0][0] === 608.27 && p[0][1] === 88.48) ||
-        (p[0][0] === 691.96 && (p[i][1] as number) < 161))
-    )
-      continue;
-    if (
-      (t === "cycleway" || t === "footway") &&
-      (p[i][0] as number) < -75 &&
-      isCreekSpan(p[i - 1], p[i])
-    )
-      continue;
-    // D-lot has its own crowned drive, two sidewalks and a recessed
-    // parking entrance. A road strip at zero height would cover its steps.
-    const [mx, mz] = [
-      ((p[i - 1][0] as number) + (p[i][0] as number)) / 2,
-      ((p[i - 1][1] as number) + (p[i][1] as number)) / 2,
-    ];
-    if (
-      (t === "path" || t === "footway" || t === "service") &&
-      parkArea(mx, mz)
-    )
-      continue;
-    const drive = t === "service" || t === "footway";
-    if (
-      t === "service" &&
-      mx > 171.64 &&
-      mx < 297.09 &&
-      mz > -22.6 &&
-      mz < -20.87
-    )
-      continue;
-    if (sitePath(t, p, i)) continue;
-    // The two service roads share a turning apron. The walk from its
-    // inside corner continues up the modelled stair to the green roof.
-    if (
-      (t === "service" &&
-        (p[0][0] === 129.3 || (p[0][0] === 130.16 && i <= 3))) ||
-      ((t === "steps" || t === "footway") &&
-        mx > 139 &&
-        mx < 143 &&
-        mz > -20.67 &&
-        mz < 39.01)
-    )
-      continue;
-    // Surveyed EIT loading drive, from the Davis junction to the Physics apron.
-    if (
-      t === "service" &&
-      ((p[0][0] === 243.86 && i >= 10) ||
-        (p[0][0] === 202.38 && p[0][1] === 22.87))
-    )
-      continue;
-    if (
-      t === "footway" &&
-      (p[0][0] === 197.87 ||
-        p[0][0] === 198.16 ||
-        (p[0][0] === 171.54 && p[0][1] === -16.75))
-    )
-      continue;
-    // The court from Physics Walk continues through the EIT underpass.
-    // The old links run through the ramp parapet and double the paving.
-    if (
-      (t === "footway" || t === "steps") &&
-      mx > 131 &&
-      mx < 147 &&
-      mz > 55 &&
-      mz < 74
-    )
-      continue;
-    // The E3 service drive has two zebra crossings with level cutouts.
-    if (t === "footway" && mx > 316 && mx < 327 && mz > 29 && mz < 33) continue;
-    // These paths have individual landings around C2. Skip the map
-    // centrelines here so the stairs and retaining walls stay uncovered.
-    if (
-      mx > 90.777 &&
-      mx < 181 &&
-      mz > -100 &&
-      mz < -40 &&
-      (mz < -47 || t === "service")
-    )
-      continue;
-    if (t === "service" && mx > 169.2 && mx < 174 && mz > -41 && mz < -28)
-      continue;
-    if (t === "service" && mx > 16 && mx < 28 && mz > 119.45 && mz < 217)
-      continue;
-    if (mx > 12 && mx < 57.89 && mz > 216 && mz < 271) continue;
-    if (
-      (mx > 26.2 && mx < 94 && mz > 162.5 && mz < 222.36) ||
-      (mx > 22 && mx < 36.15 && mz > 173 && mz < 181.45)
-    )
-      continue;
-    if (
-      t === "footway" &&
-      mx > 27 &&
-      mx < 126 &&
-      mz >= 222.36 &&
-      mz < 257.95 &&
-      !(mz > 253 && mx < 54)
-    )
-      continue;
-    if (t === "footway" && mx > 92 && mx < 119 && mz > 192 && mz < 223)
-      continue;
-    // This old drive spur continued across the retaining wall into the
-    // Bike Centre dock. The parking court now ends at its west parapet.
-    if (t === "service" && p[i - 1][0] === -129.03 && p[i][0] === -113.86)
-      continue;
-    // The service drive drops a full storey to the Bike Centre door. Use
-    // the retaining walls and sloped sidewalk in student-market here.
-    if (mx < -63 && mx > -141 && mz < -49 && mz > -143) {
-      const [u, v] = union.local(mx, mz);
-      if (
-        (u > -51.8 && u < -19.8 && v > -0.9 && v < 38.48) ||
-        (u > 10.54 && u < 15.54 && v > 24.98 && v < 30.17)
-      )
-        continue;
-    }
-    if (t === "service" && mx < -13.6 && mx > -63 && mz > 49 && mz < 76)
-      continue;
-    if (
-      (t === "footway" || t === "steps") &&
-      mx < -16.1 &&
-      mx > -54 &&
-      mz > 46 &&
-      mz < 64.6
-    )
-      continue;
-    if (t === "footway" && mx < -16 && mx > -53 && mz > 64 && mz < 74.91)
-      continue;
-    const clipped = outsideVillage(p[i - 1], p[i]);
-    if (!clipped) continue;
-    let [[x, z], [u, v]] = clipped,
-      dx = u - x,
-      dz = v - z,
-      len = Math.hypot(dx, dz);
-    if (len < 0.08) continue;
-    // E5 forecourt. The north branch has a curved mouth at the cycle
-    // pad. The south branch splits around the bank, below and above.
-    if (
-      (t === "footway" &&
-        ((p[0][0] === 362.52 && p[0][1] === -32.34) ||
-          (p[0][0] === 348.76 &&
-            p[0][1] === -32.13 &&
-            (i === 1 || p[1][0] === 357.46)))) ||
-      (t === "steps" && p[0][0] === 350.88 && p[0][1] === -32.17)
-    )
-      continue;
-    if (
-      Math.abs(mz + 31.66) < 1.3 &&
-      mx > 295 &&
-      mx < 348.97 &&
-      (t === "steps" || t === "footway")
-    )
-      continue;
-
-    if (t === "footway" && mx > 5.8 && mx < 27 && mz > 143 && mz < 216) {
-      if (
-        (x === 22.27 && z === 187.84) ||
-        (x === 26.32 && z === 187.69) ||
-        (x === 26.43 && z === 183.53) ||
-        (x === 20.02 && z === 211.89)
-      )
-        continue;
-      if (u > 18.4 && u < 23.2) {
-        const edge = z > 190 ? 17.832 : 18.392;
-        v = z + ((v - z) * (edge - x)) / (u - x);
-        u = edge;
-      }
-      if (x === 23.82 && z === 150.87) continue;
-      dx = u - x;
-      dz = v - z;
-      len = Math.hypot(dx, dz);
-    }
-    const [x0, z0] = p[i - 1],
-      [x1, z1] = p[i];
-    segments[i] = {
-      from: [x, z],
-      to: [u, v],
-      dir: [dx / len, dz / len],
-      len,
-      exact: x === x0 && z === z0 && u === x1 && v === z1,
-      cut:
-        drive &&
-        Math.min(x, u) < 297 &&
-        Math.max(x, u) > 179 &&
-        Math.min(z, v) < -6 &&
-        Math.max(z, v) > -40
-          ? laneCut
-          : undefined,
-      lines:
-        w >= 7 &&
-        (!lionsGate || startX === -601.86) &&
-        !(t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71),
-    };
-  }
-  const corners: (NonNullable<ReturnType<typeof fillet>> | null)[] = [];
-  const last = p.length - 1,
-    loop = last > 2 && p[0][0] === p[last][0] && p[0][1] === p[last][1];
-  for (let k = 1; k <= last; k++) {
-    const next = k < last ? k + 1 : loop ? 1 : 0;
-    if (segments[k]?.exact && segments[next]?.exact)
-      corners[k] = fillet(segments[k], segments[next], w);
-  }
-  if (loop) corners[0] = corners[last];
-  // The two edge vertices have to agree even for a bend too shallow or
-  // too short to admit a fillet. A longitudinal overlap leaves two curbs.
-  function tangent(
-    seg: {
-      from: number[];
-      to: number[];
-      dir: number[];
-      len: number;
-      exact: boolean;
-      cut: number[][] | undefined;
-      lines: boolean;
-    },
-    other: {
-      from: number[];
-      to: number[];
-      dir: number[];
-      len: number;
-      exact: boolean;
-      cut: number[][] | undefined;
-      lines: boolean;
-    },
-  ): [number, number] | undefined {
-    if (!other || !seg.exact || !other.exact) return;
-    const d = seg.dir,
-      o = other.dir;
-    const scale = 1 + d[0] * o[0] + d[1] * o[1];
-    // A tight bend with very short chords would fold the inside edge over
-    // itself. In that case trim the overlapping ends at their intersection.
-    const shift = w * 0.5 * Math.abs(d[0] * o[1] - o[0] * d[1]);
-    if (scale < 0.94 || shift > 0.46 * scale * Math.min(seg.len, other.len))
-      return;
-    return [(d[0] + o[0]) / scale, (d[1] + o[1]) / scale];
-  }
-  function piece(
-    s: {
-      from: number[];
-      to: number[];
-      dir: number[];
-      len: number;
-      exact: boolean;
-      cut: number[][] | undefined;
-      lines: boolean;
-    },
-    a: number[],
-    da: number[],
-    c: number[],
-    dc: number[],
-  ) {
-    const part = strip(a, c, da, dc, w, s.lines, asphalt, s.cut);
-    if (universityApproach || court || oldPost || lionsGate) part.paint = false;
-    ribbons.push(part);
-  }
-  for (let i = 1; i < p.length; i++) {
-    const s = segments[i];
-    if (!s) continue;
-    const [dx, dz] = s.dir,
-      lead = corners[i - 1],
-      tail = corners[i];
-    const previous =
-      segments[i - 1] ?? (loop && i === 1 ? segments[last] : null);
-    const next = segments[i + 1] ?? (loop && i === last ? segments[1] : null);
-    const before = !lead && tangent(s, previous);
-    const after = !tail && tangent(s, next);
-    const a = lead
-      ? lead.end
-      : before || s.lines
-        ? s.from
-        : [s.from[0] - dx * w * 0.11, s.from[1] - dz * w * 0.11];
-    const c = tail
-      ? tail.start
-      : after || s.lines
-        ? s.to
-        : [s.to[0] + dx * w * 0.11, s.to[1] + dz * w * 0.11];
-    piece(s, a, before || s.dir, c, after || s.dir);
-    if (tail)
-      for (let j = 1; j < tail.points.length; j++)
-        piece(
-          s,
-          tail.points[j - 1],
-          tail.dirs[j - 1],
-          tail.points[j],
-          tail.dirs[j],
-        );
-  }
-}
-function fillet(
-  a: {
-    from: number[];
-    to: number[];
-    dir: number[];
-    len: number;
-    exact: boolean;
-    cut: number[][] | undefined;
-    lines: boolean;
-  },
-  b: {
-    from: number[];
-    to: number[];
-    dir: number[];
-    len: number;
-    exact: boolean;
-    cut: number[][] | undefined;
-    lines: boolean;
-  },
-  w: number,
-) {
-  const [ax, az] = a.dir,
-    [bx, bz] = b.dir;
-  const turn = Math.atan2(ax * bz - az * bx, ax * bx + az * bz),
-    angle = Math.abs(turn);
-  if (angle < 0.01 || angle > 2.4) return null;
-  const half = Math.tan(angle / 2);
-  const d = Math.min(
-    Math.max(w >= 5 ? 14 : 4, w * 0.7) * half,
-    a.len * 0.45,
-    b.len * 0.45,
-  );
-  if (d / half < w * 0.55) return null;
-  const [px, pz] = a.to;
-  // Bound the deviation of the outside arc from its chords to 22 mm.
-  const spacing = 2 * Math.acos(1 - 0.022 / (d / half + w / 2));
-  const n = Math.max(1, Math.ceil(angle / spacing));
-  const points = [],
-    dirs: number[][] = [];
-  const start = [px - ax * d, pz - az * d],
-    end = [px + bx * d, pz + bz * d];
-  const r = d / half,
-    k = Math.sign(turn);
-  const cx = start[0] - az * r * k,
-    cz = start[1] + ax * r * k;
-  for (let j = 0; j <= n; j++) {
-    const q = (turn * j) / n,
-      c = Math.cos(q),
-      s = Math.sin(q);
-    const dir = [ax * c - az * s, ax * s + az * c];
-    dirs.push(dir);
-    points.push(
-      j === 0
-        ? start
-        : j === n
-          ? end
-          : [cx + dir[1] * r * k, cz - dir[0] * r * k],
-    );
-  }
-  return { start, end, points, dirs };
-}
-function streetPlan(paths: Campus["paths"]) {
-  const ribbons: Strip[] = [];
-  for (const [t, p] of paths) road(ribbons, p, t);
-  return ribbons;
-}
-
 function approachGrade(x: number, z: number) {
   if (x >= -106 && x <= 26 && z >= 635 && z <= 752.59) return parkGrade(x, z);
 }
