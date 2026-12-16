@@ -164,10 +164,11 @@ function dancer(lib, rig) {
     entering = false;
   return {
     rig,
-    clearBall(ball, state) {
+    finishBounce(ball, state) {
       ball.x -= state.x;
       ball.z -= state.z;
-      mix.clear(pose, ball);
+      if (state.step != null && ball.y < 1.15) mix.clear(pose, ball);
+      pose.ball.copy(ball);
       ball.x += state.x;
       ball.z += state.z;
     },
@@ -521,8 +522,7 @@ export async function courtView(scene, audio) {
                 : null;
           if (dribbling && bounce) {
             followBounce(local, offset, bounce, time);
-            if (state.step != null && local.y < 1.15)
-              actor.clearBall(local, state);
+            actor.finishBounce(local, state);
           }
           visible = true;
         } else if (throwing && to.t > clip.release) {

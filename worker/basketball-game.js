@@ -29,8 +29,15 @@ function strideRate(track, speed) {
   return track.speed ? clamp(speed / track.speed, 0.26, 1.36) : 1;
 }
 
-function nearHand(p) {
-  return tracks[p.clip].contacts?.some(([t]) => Math.abs(t - p.t) <= 0.067);
+function inHand(p) {
+  if (p.bounce) return false;
+  const { contacts, beats } = tracks[p.clip];
+  return (
+    !contacts ||
+    contacts.some(
+      ([t], i) => p.t >= t - 0.045 && p.t <= (beats?.[i]?.[0] ?? t + 0.065),
+    )
+  );
 }
 
 function contactRate(p) {
@@ -447,19 +454,12 @@ export class PickupGame {
       return;
     }
     const track = tracks[p.clip];
-    const rate = contactRate(p);
-    const contact = track.contacts?.find(([t]) => t >= p.t - 0.06)?.[0];
     p.queue = {
       key,
       to,
       pressed: this.time,
       at:
-        this.time +
-        (receiving
-          ? Math.max(0, track.receive + 0.085 - p.t)
-          : p.bounce
-            ? Math.max(0, p.bounce[2] - this.time)
-            : clamp(((contact ?? p.t) - p.t) / rate - 0.06, 0, 0.36)),
+        this.time + (receiving ? Math.max(0, track.receive + 0.085 - p.t) : 0),
     };
   }
   target(p, number) {
@@ -890,7 +890,7 @@ export class PickupGame {
               ? 2.72
               : 4.12;
     const braking = p.vx * p.dx + p.vz * p.dz < 0;
-    if (own && p.turnPlan && !p.bounce && !p.queue) {
+    if (own && p.turnPlan && !p.queue && inHand(p)) {
       if (p.left === (p.turnPlan === "102_15")) this.handle(p, p.turnPlan, 0);
       else this.handle(p, "quick", p.left ? 1 : 0);
       return;
@@ -911,7 +911,7 @@ export class PickupGame {
           p.dx * p.vx + p.dz * p.vz < 0.68 * speedOf(p))
       )
         p.cutUntil = this.time + 0.77;
-      if (across && this.time < p.cutUntil && nearHand(p) && !p.bounce) {
+      if (across && this.time < p.cutUntil && inHand(p)) {
         const { id, i } = matchCut(p, pressure);
         p.cutUntil = 0;
         this.handle(p, id, i, true);
@@ -968,11 +968,7 @@ export class PickupGame {
     }
     if (own) clip = dribble(clip, p.left);
     if (clip !== p.clip) {
-      const change =
-        !own ||
-        !tracks[p.clip].contacts ||
-        nearHand(p) ||
-        (!p.bounce && (tracks[clip].speed || tracks[p.clip].speed));
+      const change = !own || inHand(p);
       if (change) {
         const moving = p.moving;
         const start =
@@ -1185,7 +1181,7 @@ export class PickupGame {
         p === this.owner &&
         p.mode !== "handle" &&
         p.queue?.at <= this.time &&
-        (!p.bounce || p.bounce[2] <= this.time)
+        inHand(p)
       )
         this.begin(p);
       if (p.mode) this.action(p, dt);

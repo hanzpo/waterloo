@@ -65,8 +65,8 @@ export function followBounce(out, point, bounce, time) {
   if (!bounce || time < bounce[0] || time > bounce[2]) return;
   bounceAt(point, bounce, time);
   const w =
-    smoothstep(time - bounce[0], 0, 0.048) *
-    smoothstep(bounce[2] - time, 0, 0.059);
+    smoothstep(time - bounce[0], 0, Math.min(0.095, bounce[1] - bounce[0])) *
+    smoothstep(bounce[2] - time, 0, Math.min(0.14, bounce[2] - bounce[1]));
   const dx = point.x - out.x,
     dz = point.z - out.z;
   const limit = w * Math.min(1, 0.27 / (Math.hypot(dx, dz) || 1));

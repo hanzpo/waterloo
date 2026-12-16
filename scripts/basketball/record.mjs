@@ -44,7 +44,7 @@ const plays = [
     who: 2,
     angle: 0.51,
     ref: "s1",
-    offset: -0.42,
+    offset: -0.04,
     keys: [[0.1, "pass", 0]],
   },
   {
@@ -78,7 +78,7 @@ const plays = [
     name: "Cut and shoot",
     end: 8.4,
     ref: "s1",
-    offset: -4.93,
+    offset: -4.72,
     keys: [
       [1, "go"],
       [1.8, "left"],
@@ -164,7 +164,7 @@ const plays = [
     positions: { 0: [-1, 4.7], 2: [-3.38, 7.36] },
     keys: [
       [0.3, "shoot", 0],
-      [0.95, "release", 0],
+      [1.05, "release", 0],
     ],
   },
   {
@@ -175,8 +175,8 @@ const plays = [
     positions: { 0: [-1, 4.7], 2: [-2.18, 9.15] },
     keys: [
       [0.3, "shoot", 0],
-      [0.95, "release", 0],
-      [2.58, "jump"],
+      [1.05, "release", 0],
+      [2.68, "jump"],
     ],
   },
   {
