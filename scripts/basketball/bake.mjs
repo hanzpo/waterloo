@@ -5,7 +5,7 @@ import { capture } from "./library.mjs";
 import { videoTakes, recover, setShot } from "./film.mjs";
 import { plant, cleanCapture } from "./plant.mjs";
 import { clearArms } from "./arms.mjs";
-import { handles, balanceTurn } from "./handles.mjs";
+import { handles, balanceTurn, motion } from "./handles.mjs";
 import { locomotion } from "./locomotion.mjs";
 import { solveBall } from "./ball.mjs";
 
@@ -19,6 +19,7 @@ const receive = takes.find((t) => t.meta.receive).poses;
 const idle = takes.findIndex((t) => t.meta.id === "idle");
 takes.splice(idle, 1, ...handles(rig, takes[idle], mocap, receive));
 takes.push(...locomotion(rig, mocap, receive));
+const relaxed = motion(rig, "idle")(0);
 const metadata = {
   bones: rig.parts.map((p) => p.name),
   moves: [],
@@ -60,7 +61,7 @@ for (const take of takes) {
   if (meta.id === "102_11" || meta.id === "102_15")
     balanceTurn(rig, take, receive);
   solveBall(rig, take);
-  clearArms(rig, take);
+  clearArms(rig, take, relaxed);
   for (const time of meta.sections ?? [])
     poses[Math.round(time * meta.fps)] = poses[0];
   metadata.moves.push({ ...meta, count: poses.length });

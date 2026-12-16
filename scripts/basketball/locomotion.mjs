@@ -63,9 +63,9 @@ function waiting(body, source, receive, defense) {
       if (/^(shoulder|upperarm|forearm|hand)/.test(name)) {
         if (defense) q.slerp(arms.joints[j], name.endsWith("L") ? 0.63 : 0.26);
         else
-          q.slerp(shifting.joints[j], 0.35).slerp(
+          q.copy(shifting.joints[j]).slerp(
             arms.joints[j],
-            0.29 + turn * (name.endsWith("L") ? 0.16 : -0.16),
+            (name.endsWith("L") ? 0.19 : 0.12) + 0.035 * weight,
           );
       }
     });
@@ -146,6 +146,8 @@ function running(body, source, side) {
           ]
         : [[10, 6, 44]];
   const sprint = motion(body, "sprint");
+  const jog = motion(body, "jog");
+  const walk = motion(body, "walk");
   const poses = [],
     contacts = [];
   const fps = 60,
@@ -166,8 +168,11 @@ function running(body, source, side) {
       phase = f % 1,
       k = Math.floor(f) % beats.length;
     if (side && phase === 0) contacts.push([i / fps, side]);
-    const gait = sprint((phase + (side === "R" ? 0.5 : 0)) % 1);
+    const step = (phase + (side === "R" ? 0.5 : 0)) % 1;
+    const gait = sprint(step);
     const gaze = rotation(body.bones.head);
+    const swing = jog(step);
+    const relaxed = walk(step);
     const capture = samples[k](phase);
     const adjacent =
       phase < 0.5
@@ -179,13 +184,11 @@ function running(body, source, side) {
       const name = body.parts[j].name;
       if (/^(hips|thigh|calf|toe|foot)/.test(name)) return;
       const ballSide = side && name.endsWith("_" + side);
-      const mix = ballSide
-        ? 0.91
-        : /^(shoulder|upperarm|forearm|hand)/.test(name)
-          ? side
-            ? 0.22
-            : 0.6
-          : 0.32;
+      if (!ballSide && /^(shoulder|upperarm|forearm|hand)/.test(name)) {
+        q.copy(swing.joints[j]).slerp(relaxed.joints[j], side ? 0.37 : 0.36);
+        return;
+      }
+      const mix = ballSide ? 0.91 : 0.32;
       q.slerp(capture.joints[j].slerp(adjacent.joints[j], overlap), mix);
     });
     poses.push(level(body, gait, gaze));
@@ -212,11 +215,6 @@ function drive(body, source, run) {
   const left = side === "L";
   const attack = source(left ? 14 : 13);
   const { hips, head, spine } = body.bones;
-  const free = body.bones[left ? "hand_R" : "hand_L"];
-  const pole = right
-    .clone()
-    .multiplyScalar(left ? -1 : 1)
-    .sub(front);
   const feet = sides.map((s) => body.bones["foot_" + s]);
   const stride = run.contacts[1][0] * run.meta.fps;
   const poses = run.poses.map((p, i) => {
@@ -229,33 +227,17 @@ function drive(body, source, run) {
     push.joints.forEach((q, j) => q.slerp(edge.joints[j], overlap));
     body.write(push);
     const lean = point(head).sub(push.root);
-    const cover = sample(
-      source(22),
-      lerp(90, 112, smoothstep(p.root.y, 0.88, 0.95)),
-    );
-    body.write(cover);
-    const guard = point(free).sub(cover.root);
-    const palm = rotation(free);
     body.write(p);
     const gaze = rotation(head);
     const upright = point(head).sub(p.root);
     const angle = Math.atan2(lean.z, lean.y) - Math.atan2(upright.z, upright.y);
     const bend = new Quaternion().setFromAxisAngle(right, angle * 0.72);
     orient(spine, bend.multiply(rotation(spine)));
-    body.parts.forEach((bone, j) => {
-      if (
-        /^(shoulder|upperarm|forearm|hand)/.test(bone.name) &&
-        !bone.name.endsWith(side)
-      )
-        bone.quaternion.slerp(push.joints[j], 0.51);
-    });
     const anchors = feet.map((foot) => ({
       at: point(foot),
       q: rotation(foot),
     }));
     hips.position.y = lerp(p.root.y, push.root.y, 0.55);
-    reach(free, guard.add(hips.position), pole, 0.57, 0.45);
-    orient(free, palm, 0.42);
     feet.forEach((foot, j) => {
       reach(foot, anchors[j].at, front, 1, 0.32);
       orient(foot, anchors[j].q);
@@ -266,7 +248,7 @@ function drive(body, source, run) {
     meta: {
       ...run.meta,
       id: "drive" + side,
-      title: left ? "Shield left" : "Shield right",
+      title: left ? "Drive left" : "Drive right",
     },
     contacts: run.contacts,
     poses,

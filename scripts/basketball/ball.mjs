@@ -108,10 +108,10 @@ function secure(meta, frame, time, hands) {
     center.lerp(
       frame.root
         .clone()
-        .addScaledVector(face, 0.376)
-        .addScaledVector(out, -0.174)
-        .addScaledVector(up, 0.18),
-      0.81,
+        .addScaledVector(face, 0.395)
+        .addScaledVector(out, -0.045)
+        .addScaledVector(up, 0.2),
+      0.91,
     );
   }
   if (dunk) {

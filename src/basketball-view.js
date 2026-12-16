@@ -59,6 +59,45 @@ function dancer(lib, rig) {
     horizontal = new Vector3();
   const firstArm = lib.bones.indexOf("shoulder_L"),
     lastArm = lib.bones.indexOf("hand_R");
+  const rightArm = lib.bones.indexOf("shoulder_R");
+  let pressure = 0;
+  function protect(state, players, dt) {
+    const { x, z, angle, clip, t, team } = state;
+    if (!/^(drive|run)[LR]$/.test(clip)) {
+      pressure = 0;
+      return;
+    }
+    const left = clip.endsWith("L");
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    let threat = 0;
+    for (const q of players) {
+      if (q.team === team) continue;
+      const dx = q.x - x,
+        dz = q.z - z;
+      const distance = Math.hypot(dx, dz);
+      if (distance >= 2.12) continue;
+      const side = (dx * c - dz * s) * (left ? -1 : 1);
+      const ahead = dx * s + dz * c;
+      threat = Math.max(
+        threat,
+        (1 - smoothstep(distance, 1.02, 2.12)) *
+          smoothstep(ahead, -0.68, 0.1) *
+          smoothstep(side, -0.7, 0.14),
+      );
+    }
+    pressure +=
+      (threat - pressure) * (1 - Math.exp(-dt * (threat > pressure ? 14 : 9)));
+    if (pressure < 0.008) return;
+    const guard = lib.clips.get(left ? "protectL" : "protect");
+    lib.sample(reserve, guard, t % guard.duration);
+    for (
+      let i = left ? rightArm : firstArm;
+      i <= (left ? lastArm : rightArm - 1);
+      i++
+    )
+      pose.joints[i].slerp(reserve.joints[i], pressure * 0.92);
+  }
   const running = lib.clips.get("runFree"),
     firstLeg = lib.bones.indexOf("thigh_L"),
     turn = new Quaternion(),
@@ -100,7 +139,7 @@ function dancer(lib, rig) {
     footwork = false;
   return {
     rig,
-    update(dt, state, court, held, sound) {
+    update(dt, state, court, held, sound, players) {
       const { x, z, clip, t, flip, mode } = state;
       const clipData = lib.clips.get(clip);
       const angle = state.angle - (clipData.facing ?? 0);
@@ -197,6 +236,8 @@ function dancer(lib, rig) {
         }
       }
       if (state.step != null) stride(state, held);
+      if (held) protect(state, players, dt);
+      else pressure = 0;
       last = state;
       const [wx, wz] = court.point(x, z);
       rig.root.position.set(wx, court.y, wz);
@@ -381,7 +422,14 @@ export async function courtView(scene, audio) {
           from?.seq === to.seq;
         const clip = lib.clips.get(to.clip);
         const held = to.id === b.owner || (throwing && state.t <= clip.release);
-        const hand = actor.update(dt, state, court, held, mine ? sound : quiet);
+        const hand = actor.update(
+          dt,
+          state,
+          court,
+          held,
+          mine ? sound : quiet,
+          b.players,
+        );
         // A release or catch can fall between two server frames. Split the
         // interval at the palm instead of easing the first part of the flight.
         if (catching && state.t < clip.receive && from.t < clip.receive) {

@@ -60,7 +60,7 @@ function clearance(body, side, locked) {
   return { q, locked, axis };
 }
 
-export function clearArms(body, { poses, meta }) {
+export function clearArms(body, { poses, meta, contacts = [], hold }, idle) {
   for (const side of sides) {
     const wrist = body.bones["hand_" + side],
       arm = body.bones["upperarm_" + side];
@@ -102,11 +102,38 @@ export function clearArms(body, { poses, meta }) {
           locked,
         );
       }
-      if (delta.w > 0.9999999) return;
       body.write(p);
-      const hand = rotation(wrist);
-      orient(arm, delta.multiply(rotation(arm)));
-      if (locked) orient(wrist, hand, locked);
+      if (delta.w <= 0.9999999) {
+        const hand = rotation(wrist);
+        orient(arm, delta.multiply(rotation(arm)));
+        if (locked) orient(wrist, hand, locked);
+      }
+      const time = i / meta.fps;
+      let free = meta.held || meta.receive || time < (hold ?? 0) ? 0 : 1;
+      if (meta.release)
+        free = MathUtils.smoothstep(
+          time,
+          meta.landing ?? meta.release + 0.12,
+          (meta.landing ?? meta.release + 0.12) + 0.35,
+        );
+      for (const [t, hand] of contacts) {
+        if (side !== hand) continue;
+        const d = Math.abs(time - t);
+        const near = meta.loop
+          ? Math.min(d, (poses.length - 1) / meta.fps - d)
+          : d;
+        free = Math.min(free, MathUtils.smoothstep(near, 0.155, 0.29));
+      }
+      if (free > 0) {
+        wrist.quaternion.slerp(
+          idle.joints[body.parts.indexOf(wrist)],
+          0.76 * free,
+        );
+        const arm = unit(point(wrist), point(wrist.parent));
+        const fingers = unit(point(knuckle), point(wrist));
+        const align = new Quaternion().setFromUnitVectors(fingers, arm);
+        orient(wrist, align.multiply(rotation(wrist)), 0.88 * free);
+      }
       poses[i] = { ...body.read(), ball: p.ball };
     });
   }

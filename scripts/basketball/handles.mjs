@@ -127,7 +127,6 @@ export function handles(body, take, mocap, ready) {
   const low = variant("protect", "Protect the ball");
   const walk = variant("walk", "Walk up");
   const hold = variant("hold", "Triple threat");
-  const pivot = mocap.find((t) => t.meta.id === "102_29").poses;
   const adjust = checkStep(
     body,
     mocap.find((t) => t.meta.id === "102_20").poses,
@@ -153,28 +152,26 @@ export function handles(body, take, mocap, ready) {
   hold.contacts = [];
   hold.poses = [];
   const count = Math.round(meta.fps * 4.8);
-  hold.step = [];
-  adjust(hold.step, 0, count, 0.73);
+  const idle = motion(body, "idle");
+  const recovery = mocap.find((t) => t.meta.id === "102_28").poses;
+  const plant = sample(recovery, (recovery.length - 1) * 0.34);
   for (let i = 0; i <= count; i++) {
     const u = i / count;
     const pose = sample(ready, ready.length - 1);
     const look = scan(u);
-    const turn = sample(pivot, 111 + 159 * u);
-    const stance = sample(pivot, 106 + (8 * (look.root.x + 0.05)) / 0.07);
-    const w = smoothstep(Math.min(u, 1 - u), 0, 0.21);
-    pose.root.x += (look.root.x + 0.02) * 1.45;
-    pose.root.y = lerp(stance.root.y, turn.root.y, 0.23 * w);
-    pose.root.z += (hold.step[i]?.z ?? 0) * 0.28;
+    const breath = idle(u);
+    pose.root.x = (look.root.x + 0.02) * 0.19;
+    pose.root.y =
+      lerp(pose.root.y, plant.root.y, 0.44) + (breath.root.y - 0.92) * 0.46;
     pose.joints.forEach((q, j) => {
       const name = body.parts[j].name;
-      if (/^(hips|chest|spine|foot|toe|calf|thigh)/.test(name))
-        q.slerp(stance.joints[j], 0.68);
-      if (/^(head|neck)/.test(name)) q.slerp(look.joints[j], 0.42);
-      if (/^(shoulder|upperarm|forearm|hand)/.test(name))
-        q.slerp(turn.joints[j], 0.31 * w);
+      if (/^(chest|spine)/.test(name)) q.slerp(breath.joints[j], 0.22);
+      if (/^(hips|chest|spine|thigh|calf|toe|foot)/.test(name))
+        q.slerp(plant.joints[j], 0.4);
+      if (/^(head|neck)/.test(name)) q.slerp(look.joints[j], 0.34);
     });
     body.write(pose);
-    faceCourt(body, look.heading * 0.4);
+    faceCourt(body, look.heading * 0.25);
     hold.poses.push(body.read());
   }
   return [...variants, hold];
@@ -344,7 +341,7 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
         weight.sub(drift).setY(0).multiply({ x: 1, y: 0, z: 0.45 }),
         0.21 * shift,
       );
-      p.root.x += (look.root.x + 0.02) * upright;
+      p.root.x += (look.root.x + 0.02) * upright * 0.43;
       if (guarding) {
         const shield = sample(pivot, 29 + 60 * (0.87 - p.root.y));
         p.root.y = lerp(p.root.y, get(31).poses[12].root.y, 0.48);
@@ -387,21 +384,33 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
   }
   frames.push(last);
   const wrist = body.bones["hand_" + free];
-  body.write(ready[0]);
-  const guardPoint = point(wrist).sub(ready[0].root);
   const pole = new Vector3(left ? -0.78 : 0.78, -1, -0.5);
   for (const p of frames) {
+    if (!relaxed && !walking) {
+      const brace = sample(
+        get(23).poses,
+        85 + 11 * smoothstep(p.root.y, 0.74, 0.92),
+      );
+      p.joints.forEach((q, j) => {
+        if (guard[j]) q.slerp(brace.joints[j], 0.66);
+      });
+    }
     body.write(p);
     if (!relaxed && !walking) {
-      const palm = rotation(wrist);
-      reach(
-        wrist,
-        p.root.clone().add(guardPoint),
-        pole,
-        guarding ? 0.61 : 0.43,
-        0.72,
+      const target = point(wrist).sub(p.root);
+      const sign = left ? -1 : 1;
+      target.x = sign * clamp(sign * target.x, guarding ? 0.32 : 0.26, 0.4);
+      target.y = clamp(
+        target.y,
+        guarding ? 0.07 : -0.09,
+        guarding ? 0.16 : 0.065,
       );
-      orient(wrist, palm, 0.65);
+      target.z = clamp(
+        target.z,
+        guarding ? 0.22 : 0.11,
+        guarding ? 0.34 : 0.27,
+      );
+      reach(wrist, target.add(p.root), pole, 0.94, 0.6);
     }
     faceCourt(body, p.heading ?? 0);
     p.joints = body.read().joints;
