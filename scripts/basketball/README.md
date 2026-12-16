@@ -1,5 +1,27 @@
 # Basketball motion
 
+## Pickup in Waterloo
+
+Step onto a court and press F. Choose solo practice or invite players and ready up. The game and the standalone motion viewer use different controls.
+
+| Action | Keys |
+| --- | --- |
+| Move and change direction | WASD |
+| Sprint | Hold Shift while moving |
+| Shoot, lay up or finish inside | Hold Space and release at the mark |
+| Dunk | Sprint toward the rim and use Space in range |
+| Pass | F toward a teammate, or 1–5 for a numbered chest pass |
+| Hesitate or spin on the move | Q |
+| Steal | E |
+| Contest or rebound | Space without the ball |
+| See the other controls | Esc |
+
+Moving across the dribbling hand can trigger a crossover. A quick circular sweep such as D, S, A requests a spin. The ball has to come back to the hand first. If the spin needs the opposite hand, the player changes hands on a bounce. Movement after the turn follows the direction still held.
+
+F reads the lane to the predicted catch point and chooses a chest, bounce or overhead pass. A player can hold Space during an incoming pass to gather straight into a shot. The timing mark includes the time spent waiting for the catch or the next dribble contact. A loose ball stays live until a player reaches it.
+
+## Standalone practice and Moves
+
 Run `npm run basketball` and open [the PAC practice court](http://127.0.0.1:5191). Practice is local. You control the player with the ball, and a pass transfers control to the person catching it. Practice resets after the first floor bounce of a shot. To play for rebounds, join a game on a court in Waterloo. Use **Moves** for repeat playback, slow motion, mirroring and scrubbing. Drag to orbit and scroll to zoom.
 
 | Action | Keys |
@@ -31,7 +53,9 @@ The committed motion pack runs on the game's student skeleton. Source video, the
 
 Run `npm run basketball:record`, then `npm run basketball` and open [Motion review](http://127.0.0.1:5191/review.html). The recorder sends identical inputs through two versions of the pickup Worker and client at 60 Hz with 20 Hz snapshots. The first version defaults to `c7b14c9e`. To compare with another basketball revision, run `npm run basketball:record -- <revision>`. The second version reads the working tree. Record again after editing either engine or rebaking the pack.
 
-Drag to orbit both cameras together, scroll to zoom, press Space to pause and use the arrow keys to step one frame. The labels show the clip and court speed. **Show reference** adds the corresponding local recording if available. **Choose film** opens a file locally. The offset shifts the reference clock in seconds. The recordings and pose data in `.replays` stay out of Git and the game build.
+Drag to orbit both cameras together, scroll to zoom, press Space to pause and use the arrow keys to step one frame. The labels show the clip and court speed. **Show play** includes both teams. **Isolate player** follows the selected player. Try the [spin](http://127.0.0.1:5191/review.html#4) and the [two-on-two possession](http://127.0.0.1:5191/review.html#14). Both versions use the same inputs and shot random seed. On revisions before automatic pass selection, F throws a chest pass.
+
+**Show reference** adds the corresponding local recording if available. **Choose film** opens a file locally. The offset shifts the reference clock in seconds. The recordings and pose data in `.replays` stay out of Git and the game build.
 
 ## Rebuilding the pack
 
@@ -70,10 +94,12 @@ Pass individual take names to `capture.py` to retrack only those recordings. Rer
 
 The stationary dribbles combine each side of the two-ball drill with same-hand CMU 102 dribbles, the lead step from 102_20 and the weight shift from 102_29. The free arm follows the student's idle and stroll recordings in open space. Under pressure it uses the start of the catch and the guard from the pivot. Practice selects a different sequence at each loop. Moves plays every sequence of the selected stance in order.
 
-`locomotion.mjs` aligns the dribble contacts with the student's sprint cycle. Open runs and drives share one stride clock. The lower driving posture uses 102_13 and 102_14 with the ankles anchored to the original stride. The two spins use 102_11 and 102_15. On a change of pace the client continues sampling the outgoing dribble through the blend, keeping the floor contact in sync. The receiver's animation follows the pass clock.
+`locomotion.mjs` aligns the dribble contacts with the student's sprint cycle. Open runs and drives share one stride clock. The lower driving posture uses 102_13 and 102_14. The free arm shields the ball when a defender closes from that side. The two spins use 102_11 and 102_15. The bake redistributes time according to shoulder rotation and moves the hand contacts with it. Defensive footwork comes from 102_26–28. The bake finds alternating support intervals in each shuffle. The client keeps the supporting shoe in court coordinates through a change of direction.
 
-The palm slows the ball into each apex and pushes it back out. The free part of each bounce uses gravity. The bake solves both parts to meet the recorded contact times and stores hand contact intervals and floor impact speeds. Inputs wait for the hand without accelerating the clip. Court audio uses the impact speeds to vary each bounce.
+The palm slows the ball into each apex and pushes it back out. The bake records the grip intervals and release points. During pickup, `basketball-dribble.js` uses the current stride, gravity and floor restitution to solve the flight between contacts. The Worker and client share that curve. A spin keeps its recorded ball path. Court audio follows the impact time and speed.
 
-The overhead pass recording supplies the stride for all three passes, synced to each release. CMU 102_30 supplies the lower body where the far leg is hidden. The receiver uses the catch from S1, then pivots on the inside foot to face the basket. The set shot continues that recording with the dip from S9. The arms recover to a guard from 102_29 after the follow-through. Travel is estimated in metres and adjusted to fit the game rig. The dunk stretches the airborne section to reach the rim at the game's scale.
+The overhead pass recording supplies the stride for all three passes, synced to each release. CMU 102_30 supplies the lower body where the far leg is hidden. S1, S2, S5 and S6 supply the stationary, high, low and turning catches. S7 and S8 supply the moving catches and opposite-side running finishes. A moving receiver keeps the stride clock while the upper body follows the pass. The target stays fixed after release.
+
+The set shot combines S1 with the dip from S9. S6 supplies the turning shot. The guide hand drops first, then the shooting arm recovers into the off-ball stance. S2 and S4 cover close finishes. The S5 dunk stretches the airborne section to reach the rim at the game's scale. Rebounds combine the jump and reach from those recordings. The arms secure the ball only on a successful catch.
 
 In practice the timing window narrows with distance. On time describes the release, so a shot can still miss. Each jumper or pull-up samples lateral and depth errors once. Early releases bias the shot short and late releases bias it long. The simulated ball has to go through the hoop to score. Moves uses a centred aim for repeatable playback.
