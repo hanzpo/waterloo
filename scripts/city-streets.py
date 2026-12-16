@@ -257,7 +257,7 @@ def network(scene):
 
 
 def source():
-    return json.loads(subprocess.check_output(["node", "scripts/street-source.mjs"]))
+    return json.loads(subprocess.check_output(["node", "scripts/street-source.ts"]))
 
 
 # Road ends meet the end caps on existing surveyed street models.

@@ -50,7 +50,7 @@ _PHILLIP_OUT_SOUTH = [
 
 
 def _bay(stop, x, start, end):
-    # The two kerb endpoints are from terminal-road.js. The doors land
+    # The two kerb endpoints are from terminal-road.ts. The doors land
     # 40 cm onto the platform. Allow for rear swing on the short tapers.
     a, b = start
     slope = (end[1] - b) / (end[0] - a)

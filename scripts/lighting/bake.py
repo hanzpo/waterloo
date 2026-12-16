@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy>=2.0", "embreex>=2.17"]
 # ///
-"""Indirect light grid for a group of buildings. Run via capture.mjs."""
+"""Indirect light grid for a group of buildings. Run via capture.ts."""
 import gzip
 import importlib
 import json

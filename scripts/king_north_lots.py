@@ -14,7 +14,7 @@ def mask():
     lots = json.loads((ROOT / "src/king-north-paving.json").read_text())
     sites = json.loads(subprocess.check_output([
         "node", "--input-type=module", "-e",
-        'import {northSites} from "./src/king-north-sites.js";console.log(JSON.stringify(northSites))',
+        'import {northSites} from "./src/king-north-sites.ts";console.log(JSON.stringify(northSites))',
     ], cwd=ROOT))
     polygons = [geo.Polygon(ring) for tile in lots.values()
                 for layer in ("asphalt", "concrete") for ring in tile[layer]]

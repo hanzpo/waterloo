@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { offlineWorld } from "../scripts/offline-world.ts";
+import { carReturn } from "../src/session.ts";
+
+test("A car left away from its bay goes back once it is old and out of sight", async () => {
+  const { world } = await offlineWorld({ withCars: true });
+  const fleet = world.fleet;
+  const car = fleet.cars[0];
+  const home = { ...car.origin };
+  const away = { x: home.x + 400, z: home.z, y: home.y };
+  fleet.parkAt([car.id, away.x, away.z, 0, away.y, 10]);
+  assert.equal(car.x, away.x);
+  const far = { x: home.x + 2000, z: home.z + 2000 };
+  fleet.restock(far);
+  assert.equal(car.x, away.x, "too soon");
+  const later = Date.now() + carReturn * 1000;
+  fleet.restock({ x: away.x + 20, z: away.z }, later);
+  assert.equal(car.x, away.x, "player can see where it was left");
+  fleet.restock({ x: home.x + 20, z: home.z }, later);
+  assert.equal(car.x, away.x, "player can see its bay");
+  const other = fleet.cars[1];
+  fleet.parkAt([other.id, home.x, home.z, 0, home.y, 0]);
+  fleet.restock(far, later);
+  assert.equal(car.x, away.x, "bay is taken");
+  fleet.parkAt([other.id, away.x + 30, away.z, 0, away.y, 0]);
+  fleet.restock(far, later);
+  assert.equal(car.x, home.x);
+  assert.equal(car.z, home.z);
+});
