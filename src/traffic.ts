@@ -30,6 +30,15 @@ import { busService } from "./bus-service.ts";
 import { busShare } from "./bus-share.ts";
 import { busSignals } from "./bus-crossings.ts";
 
+import type { HitOptions } from "./traffic-hits.ts";
+import { roadHits } from "./traffic-hits.ts";
+import {
+  addBuses,
+  addCars,
+  addLoop,
+  addPeople,
+  within,
+} from "./traffic-obstacles.ts";
 import { trafficPlan } from "./traffic-plan.ts";
 
 export { crossings, laneOffset, lane, ringRoad } from "./traffic-road.ts";
@@ -39,21 +48,14 @@ export type { RoadEvent } from "./traffic-plan.ts";
 
 const paints = [0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc];
 
-// At the overpass the same X/Z point can be a pedestrian in the
-// gallery or a pedestrian on Ring Road. A new vehicle may also inherit
-// the observer's height until its first tyre samples are available.
-const onOverpass = ({ x, z, y }: { x: number; z: number; y: number }) =>
-  bridgeLevel(x, z, y) !== undefined;
 const roadLevel = (x: number, z: number, h: number) =>
   weberDeck(x, z) ?? groundY(x, z, bridgeLevel(x, z, h) === undefined ? h : 0);
 
 // The visible fleet. Every client runs the same timetable; yielding to
 // local people only delays a vehicle until it catches up again.
-export interface OptionsParts {
+export interface OptionsParts extends HitOptions {
   mobile?: boolean;
   tone: (f: number, d: number, g?: number, wave?: string) => void;
-  hit: (from: { x: number; z: number }, speed: number, side: number) => void;
-  alarm: (x: number, z: number) => void;
 }
 
 // Runs when the car that a player drives hits a car of the game.
@@ -131,7 +133,7 @@ export function roadTraffic(
       }
       for (const car of nearby) car.mesh = make();
     }));
-  const struck = new WeakMap<Player, number>();
+  const touch = roadHits({ hit, alarm });
   const people: Obstacle[] = [];
   function sound(car: LoopVehicle | Bus, d: number) {
     const g = clamp(1 - d / 75, 0, 1);
@@ -140,38 +142,100 @@ export function roadTraffic(
     tone(a, 0.42, 0.05 * g, "sawtooth");
     tone(b, 0.42, 0.04 * g, "sawtooth");
   }
-  function touch(
-    car: { width: number; length: number; y?: number; v: number },
+  // Put the body of a vehicle where it now stands on the road.
+  function seat(car: LoopVehicle | Bus, pose: Spot, p: Player) {
+    // The front overhang is shorter than the engine overhang. Sample the
+    // actual axle midpoint, then bring the datum back to the body centre.
+    const mid = (car.front + car.rear) / 2;
+    const ground = axlePlane(
+      pose.x + Math.sin(pose.angle) * mid,
+      pose.z + Math.cos(pose.angle) * mid,
+      pose.angle,
+      roadLevel,
+      (car.front - car.rear) / 2,
+      car.y ?? (car.line ? 0 : p.y),
+    );
+    car.x = pose.x;
+    car.y = ground.height - mid * ground.forward + 0.02;
+    car.z = pose.z;
+    car.angle = pose.angle;
+    car.slope = ground.slope;
+  }
+  function wall(car: LoopCar) {
+    const r = car.width / 2,
+      end = car.length / 2 - r,
+      s = Math.sin(car.angle),
+      c = Math.cos(car.angle);
+    const edge = (car.edge = world.walls
+      .between(car.y - 0.38, car.y + car.height)
+      .add(
+        [car.x - s * end, car.z - c * end],
+        [car.x + s * end, car.z + c * end],
+        r,
+      ));
+    edge.vehicle = true;
+    edge.owner = car;
+    car.yield ??= (closing: number) =>
+      closing > 2.5 ? (update as Struck).struck?.(car) : undefined;
+  }
+  const onFoot = (p: Player) =>
+    !p.ion && !p.bus && !p.car && !p.down && !p.indoor;
+  function strike(
+    body: Parameters<typeof touch>[0],
     pose: Spot,
-    target: Player,
-    local: boolean,
+    p: Player,
+    pedestrians: Player[],
+    reach: number,
   ) {
-    const s = Math.sin(pose.angle),
-      c = Math.cos(pose.angle);
-    const dx = target.x - pose.x,
-      dz = target.z - pose.z;
-    const dir = car.v < 0 ? -1 : 1;
-    const along = dir * (dx * s + dz * c),
-      across = dx * c - dz * s;
-    if (
-      Math.abs(across) > car.width / 2 + 0.32 ||
-      along < 0 ||
-      along > car.length / 2 + 0.35
-    )
-      return;
-    if (Math.abs((target.y ?? 0) - (car.y ?? 0)) > 1.6) return;
-    const closing =
-      Math.abs(car.v) - dir * ((target.vx ?? 0) * s + (target.vz ?? 0) * c);
-    if (closing < 1.3) return;
-    const now = performance.now();
-    if (now - (struck.get(target) ?? -1e9) < 1500) return;
-    struck.set(target, now);
-    const side = Math.sign(across) || 1;
-    const from = { x: pose.x, z: pose.z };
-    if (local) hit?.(from, closing, side);
-    else if (closing > 4.5) target.react?.(side, 100, from, closing);
-    else target.stumble?.(side, from, 2 + closing * 0.4, false);
-    alarm?.(target.x, target.z);
+    if (onFoot(p)) touch(body, pose, p, true);
+    for (const n of pedestrians)
+      if (!n.down && within(n, pose, reach)) touch(body, pose, n, false);
+  }
+  function present(
+    car: LoopVehicle | Bus,
+    dt: number,
+    p: Player,
+    clock: number,
+    pedestrians: Player[],
+  ) {
+    if (car.line) ride.slide(car, dt);
+    const pose = car.line ? car : plan.pose(car);
+    const d = p.bus?.car === car ? 0 : Math.hypot(pose.x - p.x, pose.z - p.z);
+    car.range = d;
+    const seen = d < show && !!car.mesh && !car.gone;
+    if (car.mesh) car.mesh.root.visible = seen;
+    if (car.edge) {
+      world.walls.remove(car.edge);
+      car.edge = null;
+    }
+    if (!seen || d >= solid) car.shell?.clear();
+    if (!seen) return;
+    if (car.kind === "bus" && car.mesh!.dents !== car.dents) {
+      car.mesh!.dents = car.dents;
+      car.mesh!.crush(car.dents, car.code ?? 0);
+    }
+    seat(car, pose, p);
+    if (car.kind === "bus") ride.rock(car, dt);
+    if (car.honk! < clock) {
+      car.honk = undefined;
+      sound(car, d);
+    }
+    car.mesh!.detail?.(d, mobile);
+    car.mesh!.update({
+      x: car.x,
+      y: car.y!,
+      z: car.z,
+      angle: car.angle,
+      slope: car.slope!,
+      steer: pose.steer,
+      travel: car.travel,
+      brake: car.brake,
+      open: car.open,
+    });
+    if (d >= solid) return;
+    if (car.kind === "bus") ride.solid(car, p);
+    else wall(car);
+    if (car.v > 1.3) strike(car, pose, p, pedestrians, 8);
   }
   function update(
     dt: number,
@@ -181,217 +245,47 @@ export function roadTraffic(
   ) {
     clock ??= Date.now() / 1000;
     const pedestrians = world.group.pedestrians ?? [];
+    const { fleet } = world;
     people.length = 0;
-    const close = (o: { x: number; z: number }, r = sense + 20) =>
-      Math.abs(o.x - p.x) < r && Math.abs(o.z - p.z) < r;
-    if (!p.ion && !p.bus && !p.car && !p.indoor && !onOverpass(p))
-      people.push({
-        x: p.x,
-        z: p.z,
-        r: 0.35,
-        vx: p.vx,
-        vz: p.vz,
-        angle: p.angle,
-        still: p.speed < 0.3,
-        player: true,
-      });
-    for (const n of pedestrians)
-      if (close(n) && !onOverpass(n))
-        people.push({
-          x: n.x,
-          z: n.z,
-          r: n.down ? 0.9 : 0.32,
-          vx: Math.sin(n.angle) * n.speed,
-          vz: Math.cos(n.angle) * n.speed,
-          angle: n.angle,
-          still: n.speed < 0.2,
-        });
-    for (const peer of peers?.values?.() ?? [])
-      if (
-        peer.zone === "world" &&
-        !peer.car &&
-        close(peer) &&
-        !onOverpass(peer) &&
-        !peer.aboard
-      )
-        people.push({
-          x: peer.x,
-          z: peer.z,
-          r: 0.35,
-          vx: peer.vx,
-          vz: peer.vz,
-          angle: peer.angle,
-          still: (peer.speed ?? 0) < 0.3,
-          player: true,
-        });
-    const fleet = world.fleet;
-    for (const car of fleet?.nearby?.(p, sense + 20) ?? fleet?.cars ?? []) {
-      if (!close(car)) continue;
-      const s = Math.sin(car.angle),
-        c = Math.cos(car.angle),
-        end = car.length / 2 - 0.95,
-        v = car.driver || car.loose ? (car.velocity ?? 0) : 0;
-      for (const k of [-1, 0, 1])
-        people.push({
-          x: car.x + s * end * k,
-          z: car.z + c * end * k,
-          r: 0.95,
-          vx: s * v,
-          vz: c * v,
-          car: true,
-          player: !!car.driver,
-        });
-    }
+    addPeople(people, p, pedestrians, peers, sense + 20);
+    addCars(people, p, fleet, sense + 20, sense + 20);
     if (service) {
       const before = people.length;
-      for (const car of vehicles) {
-        if (!car.mesh?.root.visible || car.gone) continue;
-        for (const f of [-1, 1]) {
-          const end = f * (car.length / 2 - 0.95);
-          people.push({
-            x: car.x + Math.sin(car.angle) * end,
-            z: car.z + Math.cos(car.angle) * end,
-            y: car.y,
-            r: 0.95,
-            vx: Math.sin(car.angle) * car.v,
-            vz: Math.cos(car.angle) * car.v,
-          });
-        }
-      }
+      addLoop(people, vehicles);
       service(clock, p, people);
       people.length = before;
-      for (const car of nearby) {
-        if (!car.line || car.x > 462 || car.x < -320 || Math.abs(car.z) > 620)
-          continue;
-        const vx = Math.sin(car.angle),
-          vz = Math.cos(car.angle);
-        for (const u of [-4.8, -2.4, 0, 2.4, 4.8])
-          people.push({
-            x: car.x + u * vx,
-            z: car.z + u * vz,
-            r: 1.3,
-            car: true,
-            vx: vx * car.v,
-            vz: vz * car.v,
-          });
-      }
+      addBuses(people, nearby);
     }
     const range = (car: LoopVehicle) => {
       const at = plan.lane(car);
       return Math.hypot(at.x - p.x, at.z - p.z);
     };
+    const unseen = (car: LoopVehicle, u: number) => {
+      const at = car.lane.at(u);
+      return Math.hypot(at.x - p.x, at.z - p.z) > show + 20;
+    };
     const events = plan.step(
       dt,
       clock,
       people,
-      (car: LoopVehicle) => range(car) < sense,
-      (car: LoopVehicle, u: number) => {
-        if (range(car) < show + 20) return false;
-        const at = car.lane.at(u);
-        return Math.hypot(at.x - p.x, at.z - p.z) > show + 20 ? "snap" : true;
-      },
-      (car: LoopVehicle, u: number) => {
-        const at = car.lane.at(u);
-        return Math.hypot(at.x - p.x, at.z - p.z) > show + 20;
-      },
+      (car) => range(car) < sense,
+      (car, u) =>
+        range(car) < show + 20 ? false : unseen(car, u) ? "snap" : true,
+      unseen,
     );
-    for (let i = 0; i < vehicles.length + nearby.length; i++) {
-      const car =
-        i < vehicles.length ? vehicles[i] : nearby[i - vehicles.length];
-      if (i >= vehicles.length && !car.line) continue;
-      if (car.line) ride.slide(car, dt);
-      const pose = car.line ? car : plan.pose(car);
-      const d = p.bus?.car === car ? 0 : Math.hypot(pose.x - p.x, pose.z - p.z);
-      car.range = d;
-      const seen = d < show && !!car.mesh && !car.gone;
-      if (car.mesh) car.mesh.root.visible = seen;
-      if (car.edge) {
-        world.walls.remove(car.edge);
-        car.edge = null;
-      }
-      if (!seen || d >= solid) car.shell?.clear();
-      if (!seen) continue;
-      if (car.kind === "bus" && car.mesh!.dents !== car.dents) {
-        car.mesh!.dents = car.dents;
-        car.mesh!.crush(car.dents, car.code ?? 0);
-      }
-      // The front overhang is shorter than the engine overhang. Sample the
-      // actual axle midpoint, then bring the datum back to the body centre.
-      const mid = (car.front + car.rear) / 2;
-      const ground = axlePlane(
-        pose.x + Math.sin(pose.angle) * mid,
-        pose.z + Math.cos(pose.angle) * mid,
-        pose.angle,
-        roadLevel,
-        (car.front - car.rear) / 2,
-        car.y ?? (car.line ? 0 : p.y),
-      );
-      car.y = ground.height - mid * ground.forward + 0.02;
-      Object.assign(car, {
-        x: pose.x,
-        z: pose.z,
-        angle: pose.angle,
-        slope: ground.slope,
-      });
-      if (car.kind === "bus") ride.rock(car, dt);
-      if (car.honk! < clock) {
-        car.honk = undefined;
-        sound(car, d);
-      }
-      car.mesh!.detail?.(d, mobile);
-      car.mesh!.update({
-        x: pose.x,
-        y: car.y,
-        z: pose.z,
-        angle: pose.angle,
-        slope: car.slope!,
-        steer: pose.steer,
-        travel: car.travel,
-        brake: car.brake,
-        open: car.open,
-      });
-      if (d < solid) {
-        if (car.kind === "bus") ride.solid(car, p);
-        else {
-          const r = car.width / 2,
-            end = car.length / 2 - r,
-            s = Math.sin(pose.angle),
-            c = Math.cos(pose.angle);
-          car.edge = world.walls
-            .between(car.y - 0.38, car.y + car.height)
-            .add(
-              [pose.x - s * end, pose.z - c * end],
-              [pose.x + s * end, pose.z + c * end],
-              r,
-            );
-          car.edge.vehicle = true;
-          car.edge.owner = car;
-          car.yield ??= (closing: number) =>
-            closing > 2.5 ? (update as Struck).struck?.(car) : undefined;
-        }
-        if (car.v > 1.3) {
-          if (!p.ion && !p.bus && !p.car && !p.down && !p.indoor)
-            touch(car, pose, p, true);
-          for (const n of pedestrians)
-            if (
-              !n.down &&
-              Math.abs(n.x - pose.x) < 8 &&
-              Math.abs(n.z - pose.z) < 8
-            )
-              touch(car, pose, n, false);
-        }
-      }
-    }
+    for (const car of vehicles) present(car, dt, p, clock, pedestrians);
+    for (const car of nearby)
+      if (car.line) present(car, dt, p, clock, pedestrians);
     for (const car of fleet?.moving?.() ?? fleet?.cars ?? []) {
       const v = car.velocity ?? 0;
-      if ((!car.driver && !car.loose) || Math.abs(v) < 1.3 || !close(car, 12))
+      if (
+        (!car.driver && !car.loose) ||
+        Math.abs(v) < 1.3 ||
+        !within(car, p, 12)
+      )
         continue;
       const body = { width: 1.82, length: car.length, y: car.y, v };
-      if (car !== p.car && !p.ion && !p.bus && !p.car && !p.down && !p.indoor)
-        touch(body, car, p, true);
-      for (const n of pedestrians)
-        if (!n.down && Math.abs(n.x - car.x) < 6 && Math.abs(n.z - car.z) < 6)
-          touch(body, car, n, false);
+      strike(body, car, p, pedestrians, 6);
     }
     for (const e of events)
       if (e.type === "horn") sound(e.car, e.car.range ?? Infinity);
