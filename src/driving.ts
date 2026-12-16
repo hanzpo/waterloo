@@ -297,8 +297,8 @@ export function alight(car: Car, walls: Walls, sample = groundY) {
             walls.blocked(carPoint(car, side * 1.07, along), 0.205, car.edge!)
           )
             continue;
-          spot.angle = car.angle + (side * Math.PI) / 2;
-          return spot;
+          const { x, y, z } = spot;
+          return { x, y, z, angle: car.angle + (side * Math.PI) / 2 };
         }
       }
     }
