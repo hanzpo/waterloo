@@ -29,12 +29,12 @@ try {
   await startGame(page);
   await page.waitForFunction(() => !!window.debugGame);
   const travel = (id: string) =>
-    page.evaluate((id: any) => debugGame.travel(debugGame.byId[id]), id);
+    page.evaluate((id) => debugGame.travel(debugGame.byId[id]), id);
   const visible = async (code: string, near = true) =>
     page.waitForFunction(
-      ({ code, near }: { code: string; near: any }) => {
+      ({ code, near }: { code: string; near: boolean }) => {
         const host = debugGame.world.group.getObjectByName(code);
-        const detailed = host?.children.find((o: any) => o.name === code);
+        const detailed = host?.children.find((o) => o.name === code);
         return (
           host?.visible &&
           (near ? detailed?.visible : host.children[0].visible && !detailed)
@@ -45,11 +45,11 @@ try {
     );
   const buffers = () =>
     page.evaluate(() => {
-      const used = new Set<any>();
+      const used = new Set<ArrayBufferLike>();
       const { renderer, scene } = debugGame;
       if (renderer.getContext().isContextLost())
         throw Error("Lost the WebGL context");
-      scene.traverse((o: any) => {
+      scene.traverse((o) => {
         if (!o.isMesh) return;
         for (const attr of [
           ...Object.values(o.geometry.attributes),
@@ -69,7 +69,7 @@ try {
   assert(!requests.includes("/art/Plaza.glb"));
   const initial = await buffers();
   assert(initial < 80, "unexpected resident geometry at Davis Centre");
-  const retry = page.waitForEvent("console", (m: any) =>
+  const retry = page.waitForEvent("console", (m) =>
     m.text().includes("Showing distant mesh pending retry for Plaza"),
   );
   await travel("LZ");

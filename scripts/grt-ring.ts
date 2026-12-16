@@ -13,7 +13,15 @@ const from = road.locate(...(start as [number, number]))!.s,
 const samples = [...stops];
 for (let u = from + 6; u < to - 3; u += 6) {
   if (stops.every((stop) => Math.abs(stop.u - u) > 2))
-    samples.push({ u } as any);
+    samples.push({ u } as {
+      id: number;
+      u: number;
+      depth: number;
+      enter: number;
+      level: number;
+      leave: number;
+      end: number;
+    });
 }
 const rows = samples
   .sort((a, b) => a.u - b.u)

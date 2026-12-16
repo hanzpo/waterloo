@@ -33,9 +33,9 @@ test("two-finger zoom pans without selecting a destination on release", () => {
   const c = {
     getBoundingClientRect: () => ({ left: 17, top: 10 }),
     setPointerCapture() {},
-  };
+  } as unknown as HTMLCanvasElement;
   const view = mapView(480, 300);
-  const picks: any[] = [];
+  const picks: number[][] = [];
   mapGestures(
     c,
     view,
@@ -43,7 +43,7 @@ test("two-finger zoom pans without selecting a destination on release", () => {
     (...pt) => picks.push(pt),
   );
   const send = (type: string, pointerId: number, x: number) =>
-    (c[("on" + type) as keyof typeof c] as any)({
+    (c[("on" + type) as "onpointerdown"] as (e: object) => void)({
       type,
       pointerId,
       clientX: x + 17,

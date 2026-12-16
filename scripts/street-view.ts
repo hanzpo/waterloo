@@ -26,7 +26,7 @@ export function streetView(link: string) {
     heading,
     pitch: tilt - 90,
     fov,
-  } as any);
+  } as unknown as Record<string, string>);
   if (id) q.set("pano", decodeURIComponent(id));
   return {
     x: (2 * east - south) / Math.sqrt(5),
@@ -36,11 +36,11 @@ export function streetView(link: string) {
     fov,
     panorama: "https://www.google.com/maps/@?" + q,
     preview:
-      (thumb! as any)?.origin ===
+      (thumb! as URL)?.origin ===
         "https://streetviewpixels-pa.clients6.google.com" &&
-      (thumb as any).pathname === "/v1/thumbnail" &&
-      (thumb as any).searchParams.get("panoid") === id
-        ? (thumb as any).href
+      (thumb as URL).pathname === "/v1/thumbnail" &&
+      (thumb as URL).searchParams.get("panoid") === id
+        ? (thumb as URL).href
         : null,
   };
 }

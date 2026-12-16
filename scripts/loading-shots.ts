@@ -1,3 +1,4 @@
+import type { Object3D } from "three";
 // Renders the loading screen photos. The dev server does not load textures,
 // so serve a build that keeps debugGame:
 // NODE_ENV=development npx vite build --mode development && npx vite preview
@@ -5,7 +6,7 @@ import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { startGame } from "./start-game.ts";
 
-const shots: [string, string, number][] = [
+const shots: [file: string, id: string, turn: number][] = [
   ["dc", "DC", 6],
   ["library", "LIB", 1],
   ["e7", "PSE", 3],
@@ -40,7 +41,7 @@ for (const [name, id, turn] of shots) {
     }
     await page.waitForFunction(() => !!window.debugGame);
     const spot = await page.evaluate(
-      ([id, turn]: any) => {
+      ([id, turn]: [id: string, turn: number]) => {
         const g = debugGame,
           { x, z } = g.byId[id];
         g.travel(g.byId[id]);
@@ -50,12 +51,12 @@ for (const [name, id, turn] of shots) {
         g.p.place(cx + Math.sin(a) * 4, cz + Math.cos(a) * 4, 0);
         return { x, z, cx, cz };
       },
-      [id, turn],
+      [id, turn] as [string, number],
     );
     await page.waitForTimeout(4000);
-    const files = await page.evaluate((spot: any) => {
+    const files = await page.evaluate((spot) => {
       const g = debugGame;
-      g.student.visible = false;
+      (g.student as unknown as Object3D).visible = false;
       g.renderer.setDrawingBufferSize(3840, 2160, 1);
       const y = g.p.y;
       g.camera.position.set(spot.cx, y + 1.7, spot.cz);
@@ -73,7 +74,13 @@ for (const [name, id, turn] of shots) {
         canvas.height = (width * 9) / 16;
         const context = canvas.getContext("2d")!;
         context.imageSmoothingQuality = "high";
-        context.drawImage(source as any, 0, 0, canvas.width, canvas.height);
+        context.drawImage(
+          source as CanvasImageSource,
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        );
         return canvas.toDataURL("image/webp", 0.8);
       });
     }, spot);

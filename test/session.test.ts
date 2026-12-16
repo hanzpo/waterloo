@@ -1,3 +1,6 @@
+import type { Walls } from "../src/motion.ts";
+import type { Car, StreetTile } from "../src/types.ts";
+import type { PlayerState } from "../src/protocol.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -58,9 +61,9 @@ test("players see others only in the same zone and nearby", () => {
   const b = snapshot(p, "world");
   p.place(80, 80, 0);
   const c = snapshot(p, "world");
-  assert.ok(inSight(a, b as any));
-  assert.ok(!inSight(a, c as any));
-  assert.ok(!inSight(a, snapshot(p, "MC") as any));
+  assert.ok(inSight(a, b));
+  assert.ok(!inSight(a, c));
+  assert.ok(!inSight(a, snapshot(p, "MC")));
   assert.ok(!inSight(a, null!));
 });
 test("public packets carry only game state, stay bounded and wrap repeated turns", () => {
@@ -84,7 +87,7 @@ test("public packets carry only game state, stay bounded and wrap repeated turns
     [8, "1"],
   ]) {
     const copy = s.slice();
-    (copy as any)[i! as any] = value;
+    (copy as (string | number | StreetTile | null)[])[i! as number] = value;
     assert.equal(validSnapshot(copy), false);
   }
 });
@@ -115,7 +118,7 @@ test("a doorway event is transient and requires an on-foot world pose", () => {
 test("a driver's snapshot carries the car, steering and lamps", () => {
   const p = new Player();
   p.place(10, 20, 1);
-  p.car = { id: 7, brake: true, reverse: true } as any;
+  p.car = { id: 7, brake: true, reverse: true } as Car;
   p.steer = -0.4;
   p.change("drive");
   const s = snapshot(p, "world");
@@ -123,10 +126,20 @@ test("a driver's snapshot carries the car, steering and lamps", () => {
   assert.deepEqual(s.slice(11), [7, -0.4, 3]);
   assert.equal(carOf(s), 7);
   assert.ok(validSnapshot(s));
-  assert.equal((states as any)[s[4]!], "drive");
-  p.car!.entry = { mode: "in" } as any;
+  assert.equal(states[s[4]!], "drive");
+  p.car!.entry = { mode: "in" } as {
+    mode: string;
+    t: number;
+    start?: { x: number; z: number; angle: number };
+    remote?: boolean;
+  };
   assert.equal(snapshot(p, "world")[13], 7);
-  p.car!.entry = { mode: "out" } as any;
+  p.car!.entry = { mode: "out" } as {
+    mode: string;
+    t: number;
+    start?: { x: number; z: number; angle: number };
+    remote?: boolean;
+  };
   assert.equal(snapshot(p, "world")[13], 11);
   assert.ok(validSnapshot(snapshot(p, "world")));
   p.car!.entry = null;
@@ -147,7 +160,7 @@ test("a crowded public room shows each player only the nearest others in sight",
   const at = (id: number, x: number, zone = "world") => ({
     id,
     known: new Map<number, number>(),
-    state: [zone, x, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    state: [zone, x, 0, 0, 0, 0, 0, 0, 0, 0, 0] as PlayerState,
   });
   const me = at(0, 0);
   const others = Array.from({ length: 60 }, (_, i) => at(i + 1, i + 1));
@@ -155,12 +168,12 @@ test("a crowded public room shows each player only the nearest others in sight",
   const shown = nearest(me, [me, ...others]);
   assert.equal(shown.length, crowdLimit);
   assert.deepEqual(
-    shown.map((o) => (o as any).id).sort((a: number, b: number) => a - b),
+    shown.map((o) => o.id).sort((a, b) => a - b),
     Array.from({ length: crowdLimit }, (_, i) => i + 1),
   );
   me.known.set(28, 1);
-  assert.ok(nearest(me, others).some((o) => (o as any).id === 28));
-  assert.ok(!nearest(me, others).some((o) => (o as any).id === 31));
+  assert.ok(nearest(me, others).some((o) => o.id === 28));
+  assert.ok(!nearest(me, others).some((o) => o.id === 31));
 });
 
 test("a player anywhere in the city is a valid position and one past its edge is not", () => {
@@ -179,7 +192,7 @@ test("a crouch adds up to 0.2 to the jetpack slot, below the jetpack thresholds"
       1 / 60,
       { x: 0, y: 1, crouch: true, run: true },
       0,
-      walls as any,
+      walls as unknown as Walls,
       true,
     );
   const s = snapshot(p, "world");
@@ -191,7 +204,7 @@ test("a crouch adds up to 0.2 to the jetpack slot, below the jetpack thresholds"
   assert.ok(p.speed <= 1.01);
   assert.equal(p.jump(), false);
   for (let i = 0; i < 60; i++)
-    p.step(1 / 60, { x: 0, y: 0 }, 0, walls as any, true);
+    p.step(1 / 60, { x: 0, y: 0 }, 0, walls as unknown as Walls, true);
   assert.ok((snapshot(p, "world")[6]! as number) < 0.01);
   assert.equal(p.jump(), true);
 });

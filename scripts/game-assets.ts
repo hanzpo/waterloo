@@ -5,14 +5,16 @@ import { join, sep } from "node:path";
 import { createHash } from "node:crypto";
 export function revisions(root: string) {
   const files = readdirSync(root, { recursive: true })
-    .filter((file) => /\.(?:glb|webp|volume|distant|json)$/.test(file as any))
-    .filter((file) => !(file as any).startsWith(join("city", "t")))
+    .filter((file) =>
+      /\.(?:glb|webp|volume|distant|json)$/.test(file as string),
+    )
+    .filter((file) => !(file as string).startsWith(join("city", "t")))
     .sort();
   return Object.fromEntries(
     files.map((file) => [
-      "/" + (file as any).split(sep).join("/"),
+      "/" + (file as string).split(sep).join("/"),
       createHash("sha256")
-        .update(readFileSync(join(root, file as any)))
+        .update(readFileSync(join(root, file as string)))
         .digest("hex")
         .slice(0, 16),
     ]),

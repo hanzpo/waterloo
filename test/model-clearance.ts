@@ -12,12 +12,12 @@ export function modelClearance(world: World, codes: string[]) {
     assert.ok(model, "Missing building " + code);
     return model;
   });
-  const cast = indexRoutes(world.group as any);
+  const cast = indexRoutes(world.group);
   const down = new Vector3(0, -1, 0),
     up = new Vector3(0, 1, 0);
   return (
     path: number[][],
-    inside: (x: any, z: any, h: any) => boolean | string,
+    inside: (x: number, z: number, h: number) => boolean | string,
   ) => {
     let y = path[0][2];
     for (let i = 1; i < path.length; i++) {

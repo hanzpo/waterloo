@@ -38,7 +38,7 @@ function cast(x: number, z: number, meshes: SceneMesh[]) {
 }
 
 test("Both ION pairs follow the actual train curves through Erb and the freight turnout", () => {
-  const { rail } = JSON.parse(asset("campus.json") as any);
+  const { rail } = JSON.parse(asset("campus.json").toString());
   for (const south of [true, false]) {
     const base = railLine(rail, south ? -6.5 : 0);
     const route = streetLine(base, south);
@@ -119,7 +119,7 @@ test("The packed Waterloo Spur has no overlapping finishes at street or rail dep
 });
 
 test("Cycle stencils sit on the green box or path, clear of the island and lane lines", () => {
-  const surfaces = new Set<any>();
+  const surfaces = new Set<string>();
   scene.traverse((mesh) => {
     if (mesh.material?.name !== "ION • cycle stencil") return;
     const { index, attributes } = mesh.geometry;
@@ -138,7 +138,7 @@ test("Cycle stencils sit on the green box or path, clear of the island and lane 
       assert.ok(hit);
       const gap = p.y - hit.point.y;
       assert.ok(gap > 0.005 && gap < 0.028);
-      surfaces.add((hit.object as any).material.name);
+      surfaces.add((hit.object as SceneMesh).material.name);
     }
   });
   assert.deepEqual(

@@ -7,7 +7,7 @@ import { groundY } from "../src/motion.ts";
 
 const [x0, z0, x1, z1] = [-700, -900, 1500, 2600];
 const { world } = await offlineWorld();
-const cells = new Map<number, any>();
+const cells = new Map<number, number[][]>();
 const key = (i: number, k: number) => i * 100003 + k;
 const v = [new Vector3(), new Vector3(), new Vector3()];
 const m = new Matrix4();
@@ -22,7 +22,7 @@ world.group.traverse((o) => {
   for (let copy = 0; copy < copies; copy++) {
     m.copy(o.matrixWorld);
     if (o.isInstancedMesh) {
-      (o as any).getMatrixAt(copy, m);
+      o.getMatrixAt!(copy, m);
       m.premultiply(o.matrixWorld);
     }
     for (let i = 0; i + 2 < n; i += 3) {
@@ -44,7 +44,7 @@ world.group.traverse((o) => {
         for (let Z = Math.floor(s / 2); Z <= t / 2; Z++) {
           const k = key(X, Z);
           if (!cells.has(k)) cells.set(k, []);
-          cells.get(k).push(face);
+          cells.get(k)!.push(face);
         }
     }
   }

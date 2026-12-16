@@ -18,7 +18,7 @@ import {
 } from "../src/ion-riders.ts";
 
 const data = JSON.parse(
-  fs.readFileSync(new URL("../public/campus.json", import.meta.url)) as any,
+  fs.readFileSync(new URL("../public/campus.json", import.meta.url), "utf8"),
 );
 const trips = timetable([railLine(data.rail, -6.5), railLine(data.rail, 0)]);
 

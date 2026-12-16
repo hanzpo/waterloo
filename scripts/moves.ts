@@ -132,7 +132,7 @@ async function load(path: string) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.register((parser) => ({
     name: "rigOnly",
-    beforeRoot(): any {
+    async beforeRoot() {
       parser.loadMaterial = async () => new T.MeshBasicMaterial();
     },
   }));
@@ -145,7 +145,7 @@ async function load(path: string) {
 const bonesOf = (scene: T.Group) => {
   const out: Record<string, SceneMesh> = {};
   scene.traverse((o) => {
-    if ((o as any).isBone) out[o.name] = o;
+    if ((o as T.Object3D as T.Bone).isBone) out[o.name] = o;
   });
   return out;
 };
@@ -156,10 +156,10 @@ function ordered(bones: Record<string, SceneMesh>) {
   const list: SceneMesh[] = [];
   const visit = (b: SceneMesh) => {
     list.push(b);
-    for (const c of b.children) if ((c as any).isBone) visit(c as any);
+    for (const c of b.children) if ((c as T.Bone).isBone) visit(c as SceneMesh);
   };
   for (const b of Object.values(bones))
-    if (!(b.parent! as any)?.isBone) visit(b);
+    if (!(b.parent as T.Bone | null)?.isBone) visit(b);
   return list;
 }
 
@@ -176,8 +176,11 @@ const forward = (bones: Record<string, SceneMesh>, foot: string, toe: string) =>
   Math.sign(worldPos(bones[toe]).z - worldPos(bones[foot]).z);
 const out = {
   fps,
-  bones: [] as any[],
-  clips: {} as Record<string, { frames: number; tracks: any; hips: number[] }>,
+  bones: [] as string[],
+  clips: {} as Record<
+    string,
+    { frames: number; tracks: Record<string, number[]>; hips: number[] }
+  >,
 };
 out.bones = order.map((b) => b.name);
 
@@ -225,7 +228,7 @@ for (const pack of packs) {
       have.normalize(),
       want.normalize(),
     );
-    const parent = worldRot(b.parent as any);
+    const parent = worldRot(b.parent as SceneMesh);
     const world = turn.multiply(worldRot(b));
     b.quaternion.copy(parent.invert().multiply(world));
     b.updateMatrixWorld(true);
@@ -247,7 +250,9 @@ for (const pack of packs) {
     const clip = source.animations.find((a) => a.name === clipName);
     if (!clip) throw new Error("missing " + clipName);
     const frames = Math.max(2, Math.round(clip.duration * fps) + 1);
-    const tracks = Object.fromEntries(order.map((b) => [b.name, [] as any[]]));
+    const tracks = Object.fromEntries(
+      order.map((b) => [b.name, [] as number[]]),
+    );
     const hips: number[] = [];
     for (let f = 0; f < frames; f++) {
       pose(clip, Math.min(clip.duration, f / fps));
@@ -259,7 +264,7 @@ for (const pack of packs) {
             offset.get(b)!,
           );
           b.quaternion.copy(
-            worldRot(b.parent as any)
+            worldRot(b.parent as SceneMesh)
               .invert()
               .multiply(world),
           );

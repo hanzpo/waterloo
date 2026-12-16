@@ -11,7 +11,7 @@ const n = (y: number): [number, number, number] => [108.626, -41.504, y];
 const s = (y: number): [number, number, number] => [108.616, 40.307, y];
 
 // prettier-ignore
-export const earthRoutes: [string, any[]][] = [
+export const earthRoutes = [
   ["ESC from C2 court through to the Rock Garden",
     [[108.493,-40.33,-2.592],[108.493,-36.218,lab],[108.517,-11.273,lab],
      [99.413,-11.235,lab],[94.284,-11.235],outside(89.917,-11.235)]],

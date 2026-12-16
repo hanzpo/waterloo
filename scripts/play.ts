@@ -499,7 +499,7 @@ try {
       continue;
     }
     await walkTo("Enter");
-    await at(place.interior);
+    await at(place.interior!);
     console.log("Entered", place.interior);
     {
       await page.keyboard.down("s");

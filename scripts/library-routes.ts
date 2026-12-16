@@ -7,7 +7,7 @@ export function throughWell(k: number, start = 1, end = wells[k].top) {
     z = w.start - 0.856;
   const a = w.x - 0.989,
     d = w.x + 0.989;
-  const path: [number, number, number | null][] = [[a, z, levels[start]]];
+  const path: (number | null | undefined)[][] = [[a, z, levels[start]]];
   for (let n = start; n < end; n++) {
     const mid = (levels[n]! + levels[n + 1]!) / 2;
     path.push(
@@ -19,10 +19,7 @@ export function throughWell(k: number, start = 1, end = wells[k].top) {
   }
   return path;
 }
-export const libraryRoutes: [
-  string,
-  number[][] | (number | null)[][] | (number | undefined)[][],
-][] = [
+export const libraryRoutes: [string, (number | null | undefined)[][]][] = [
   ["LIB west stair lower to 10", throughWell(0)],
   ["LIB east stair lower to 10", throughWell(1)],
   ["LIB front stair lower to 3", throughWell(2)],
@@ -275,7 +272,7 @@ libraryRoutes.push(
       [68.473, 203.112],
     ),
   ],
-  ...([6, 7, 8, 9, 10].map((n) => [
+  ...[6, 7, 8, 9, 10].map((n): [string, (number | null | undefined)[][]] => [
     "LIB floor " + n + " carrels",
     on(
       n,
@@ -286,7 +283,7 @@ libraryRoutes.push(
       [74.581, 194.917],
       [57.41, 194.766],
     ),
-  ]) as any),
+  ]),
   [
     "LIB reflection room",
     on(

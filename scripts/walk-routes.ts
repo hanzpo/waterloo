@@ -34,6 +34,7 @@ const southStair = [
 import { libraryRoutes } from "./library-routes.ts";
 import { chemistryRoutes } from "./chemistry-routes.ts";
 import { galleryRoutes } from "./davis-routes.ts";
+type Walk = [name: string, ...routes: number[][][]];
 export const walks = [
   ...galleryRoutes,
   ...chemistryRoutes,
@@ -1129,4 +1130,4 @@ export const walks = [
       [x, z],
     ],
   ],
-];
+] as Walk[];

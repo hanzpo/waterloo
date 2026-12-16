@@ -1,3 +1,5 @@
+import type { RoadEvent } from "../src/traffic.ts";
+import type { LoopVehicle } from "../src/road-types.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { offlineWorld } from "../scripts/offline-world.ts";
@@ -11,7 +13,7 @@ import {
 
 const road = ringRoad();
 const L = road.length;
-const gap = (a: any, b: any) => (((b.u - a.u) % L) + L) % L;
+const gap = (a: LoopVehicle, b: LoopVehicle) => (((b.u - a.u) % L) + L) % L;
 const clock = 1.8e9;
 const dt = 1 / 30;
 
@@ -23,7 +25,7 @@ function lone() {
 }
 function place(
   plan: ReturnType<typeof trafficPlan>,
-  car: any,
+  car: LoopVehicle,
   u: number,
   v = 10,
 ) {
@@ -36,8 +38,8 @@ test("Every vehicle keeps to its own lane around the whole loop", () => {
   const plan = trafficPlan({ road });
   assert.ok(L > 2500 && L < 2800);
   for (const car of plan.vehicles.filter(
-    (c: any, i: number, all: any) =>
-      all.findIndex((o: any) => o.lane === c.lane && o.kind === c.kind) === i,
+    (c, i, all) =>
+      all.findIndex((o) => o.lane === c.lane && o.kind === c.kind) === i,
   )) {
     const { dir } = car.lane;
     for (let u = 0; u < L; u += 2) {
@@ -101,7 +103,7 @@ test("Two clients that step at different rates see the same traffic", () => {
     b = trafficPlan({ road });
   for (let t = 0; t < 300; t += 1 / 60) a.step(1 / 60, clock + t);
   for (let t = 0; t < 300; t += 1 / 24) b.step(1 / 24, clock + t);
-  a.vehicles.forEach((car: any, i: number) => {
+  a.vehicles.forEach((car, i) => {
     const other = b.vehicles[i];
     const d = Math.abs(((car.u - other.u + L / 2) % L) - L / 2);
     assert.ok(d < 1.5, `${car.kind} ${i} differs by ${d.toFixed(2)} m`);
@@ -192,8 +194,8 @@ test("A new client separates coincident timetable samples on either side of lap 
     [582, 582, 582],
   ]) {
     const plan = trafficPlan({ road, cars: 2, buses: 1 });
-    const queue = plan.vehicles.filter((v: any) => v.lane === plan.lanes[0]);
-    queue.forEach((v: any, i: number) => {
+    const queue = plan.vehicles.filter((v) => v.lane === plan.lanes[0]);
+    queue.forEach((v, i) => {
       v.phase = v.table.when(seats[i]);
     });
     for (let frame = 0; frame < 120; frame++) {
@@ -211,7 +213,7 @@ test("A new client separates coincident timetable samples on either side of lap 
 test("Route 30 serves every bay twice without rolling with a door open", () => {
   const plan = trafficPlan({ road, cars: 0, buses: 1 });
   const [bus] = plan.vehicles;
-  const counts = new Map<number | undefined, any>(),
+  const counts = new Map<number | undefined, number>(),
     doors = new Map<number, boolean>();
   let lastClosed = 0;
   for (let frame = 0; frame < (2 * plan.tables.bus.lap) / dt; frame++) {
@@ -267,7 +269,7 @@ test("A car stuck behind a parked car leaves, then returns out of sight", () => 
   place(plan, car, 1500);
   const block = car.lane.at(1540);
   const parked = [{ x: block.x, z: block.z, r: 0.95, car: true }];
-  const events: { car: any; type: string; stop?: number; for?: any }[] = [];
+  const events: RoadEvent[] = [];
   let t = 0,
     seen = false;
   for (; t < 40 * 30; t++)

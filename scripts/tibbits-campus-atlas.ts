@@ -9,7 +9,10 @@ const { createCanvas, loadImage, GlobalFonts, Path2D } = createRequire(
 GlobalFonts.registerFromPath("public/fonts/jost.woff2", "Jost");
 const atlas = createCanvas(2048, 2048);
 const page = atlas.getContext("2d");
-const source: Record<string, any> = {};
+const source: Record<
+  string,
+  CanvasImageSource & { width: number; height: number }
+> = {};
 for (const name of [
   "Evolv1",
   "WesGraham",
@@ -24,7 +27,7 @@ for (const name of [
   );
 
 let seed = 108,
-  ctx: any;
+  ctx: CanvasRenderingContext2D;
 function random() {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;

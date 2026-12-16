@@ -1,5 +1,10 @@
-import type { BufferGeometry, MeshStandardMaterial } from "three";
-import type { Edge, SceneMesh } from "../src/types.ts";
+import type { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import type {
+  BufferGeometry,
+  MeshStandardMaterial,
+  Texture as Map2D,
+} from "three";
+import type { SceneMesh } from "../src/types.ts";
 import { Matrix4, Vector3, DoubleSide, BackSide } from "three";
 
 const defaults = {
@@ -15,7 +20,80 @@ const defaults = {
   below: false,
 };
 
-const geometryCache = new WeakMap<BufferGeometry, any>();
+interface Branch {
+  box: number[];
+  start: number;
+  end: number;
+  left: Branch | null;
+  right: Branch | null;
+}
+
+type Tree = ReturnType<typeof bvh>;
+
+interface GeometryData {
+  count: number;
+  tris: Float32Array;
+  ids: Uint32Array;
+  group: Uint16Array;
+  bvh: Tree;
+}
+
+interface Unit {
+  mesh: SceneMesh;
+  instance: number;
+  materials: MeshStandardMaterial[];
+  data: GeometryData;
+  matrix: Matrix4;
+  inverse: Matrix4;
+  flip: boolean;
+  box: number[];
+  name: string;
+  cache?: TriSet;
+}
+
+interface TriSet {
+  unit: Unit;
+  t: Uint32Array;
+  p: Float64Array;
+  n: Float64Array;
+  box: Float64Array;
+  bin: Int16Array;
+}
+
+interface Face {
+  t: number;
+  p: Float64Array;
+  material: MeshStandardMaterial;
+}
+
+type Settings = typeof defaults & { filter?: (o: SceneMesh) => unknown };
+
+type View = { at: number[]; from: number[]; open: number | null };
+
+interface Issue {
+  kind: string;
+  a: Unit;
+  b?: Unit | null;
+  materials?: string[];
+  triangles?: number;
+  edges?: number;
+  area: number;
+  apart?: number;
+  at: number[] | null;
+  sum?: number[];
+  view?: View;
+}
+
+type Pair = Issue &
+  Required<Pick<Issue, "triangles" | "apart" | "sum">> & {
+    largest: number;
+    samples: OverlapArea[];
+  };
+
+type Found = ReturnType<typeof findOverlaps>[number];
+type Known = (string | number | null)[];
+
+const geometryCache = new WeakMap<BufferGeometry, GeometryData>();
 
 function geometryData(geometry: BufferGeometry) {
   let data = geometryCache.get(geometry);
@@ -63,32 +141,14 @@ function triangleBoxes(tris: Float32Array, count: number) {
 function bvh(boxes: Float32Array, count: number) {
   const order = new Uint32Array(count);
   for (let t = 0; t < count; t++) order[t] = t;
-  function build(start: number, end: number) {
+  function build(start: number, end: number): Branch {
     const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
     for (let i = start; i < end; i++)
       for (let k = 0; k < 3; k++) {
         box[k] = Math.min(box[k], boxes[order[i] * 6 + k]);
         box[3 + k] = Math.max(box[3 + k], boxes[order[i] * 6 + 3 + k]);
       }
-    const node = {
-      box,
-      start,
-      end,
-      left: null as {
-        box: number[];
-        start: any;
-        end: any;
-        left: null;
-        right: null;
-      } | null,
-      right: null as {
-        box: number[];
-        start: any;
-        end: any;
-        left: null;
-        right: null;
-      } | null,
-    };
+    const node: Branch = { box, start, end, left: null, right: null };
     if (end - start > 8) {
       let axis = 0;
       for (let k = 1; k < 3; k++)
@@ -102,8 +162,8 @@ function bvh(boxes: Float32Array, count: number) {
       );
       order.set(part, start);
       const mid = (start + end) >> 1;
-      node.left = build(start, mid) as any;
-      node.right = build(mid, end) as any;
+      node.left = build(start, mid);
+      node.right = build(mid, end);
     }
     return node;
   }
@@ -111,17 +171,13 @@ function bvh(boxes: Float32Array, count: number) {
   return { root, order, boxes };
 }
 
-function query(
-  { root, order, boxes }: { root: any; order: any; boxes: any[] },
-  box: number[],
-  out: any,
-) {
+function query({ root, order, boxes }: Tree, box: number[], out: number[]) {
   if (!root) return out;
   const stack = [root];
   while (stack.length) {
-    const n = stack.pop();
+    const n = stack.pop()!;
     if (!overlaps(n.box, box)) continue;
-    if (n.left) stack.push(n.left, n.right);
+    if (n.left) stack.push(n.left, n.right!);
     else
       for (let i = n.start; i < n.end; i++) {
         const t = order[i];
@@ -139,7 +195,7 @@ function query(
   return out;
 }
 
-const overlaps = (a: any[], b: number[]) =>
+const overlaps = (a: number[], b: number[]) =>
   a[0] <= b[3] &&
   a[3] >= b[0] &&
   a[1] <= b[4] &&
@@ -147,7 +203,7 @@ const overlaps = (a: any[], b: number[]) =>
   a[2] <= b[5] &&
   a[5] >= b[2];
 
-function transformBox(box: any, m: Matrix4) {
+function transformBox(box: number[], m: Matrix4) {
   const out = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   const v = new Vector3();
   for (let i = 0; i < 8; i++) {
@@ -168,14 +224,15 @@ function transformBox(box: any, m: Matrix4) {
 
 function pathOf(o: SceneMesh) {
   const names: string[] = [];
-  for (let p = o; p; p = p.parent as any) if (p.name) names.unshift(p.name);
+  for (let p = o; p; p = p.parent as SceneMesh)
+    if (p.name) names.unshift(p.name);
   return names.join(" > ") || o.type;
 }
 
-function shown(o: SceneMesh, options: any) {
+function shown(o: SceneMesh, options: Settings) {
   if (!(o.layers.mask & options.layers)) return false;
   if (options.hidden) return true;
-  for (let p = o; p; p = p.parent as any) if (!p.visible) return false;
+  for (let p = o; p; p = p.parent as SceneMesh) if (!p.visible) return false;
   return true;
 }
 
@@ -200,9 +257,9 @@ const maps = [
 ];
 
 function attributeAt(
-  unit: any,
+  unit: Unit,
   tri: number,
-  p: number[],
+  p: Float64Array,
   point: number[],
   name: string,
   size: number,
@@ -236,7 +293,7 @@ function attributeAt(
   return out;
 }
 
-function colourAt(unit: any, tri: number, p: number[], point: number[]) {
+function colourAt(unit: Unit, tri: number, p: Float64Array, point: number[]) {
   const colour = attributeAt(unit, tri, p, point, "color", 3) ?? [1, 1, 1];
   const ic = unit.mesh.instanceColor;
   if (ic && unit.instance >= 0)
@@ -244,18 +301,12 @@ function colourAt(unit: any, tri: number, p: number[], point: number[]) {
   return colour;
 }
 
-const near = (x: any, y: number[], e: number) =>
+const near = (x: number[] | null, y: number[] | null, e: number) =>
   !x || !y || x.every((v: number, k: number) => Math.abs(v - y[k]) <= e);
 
-function sameLook(
-  A: number[],
-  B: number[],
-  a: any,
-  b: any,
-  points: number[][],
-) {
+function sameLook(A: Unit, B: Unit, a: Face, b: Face, points: number[][]) {
   if (a.material !== b.material) return false;
-  const textured = maps.some((k) => a.material[k]);
+  const textured = maps.some((k) => a.material[k as "map"]);
   for (const point of points) {
     if (!near(colourAt(A, a.t, a.p, point), colourAt(B, b.t, b.p, point), 2e-3))
       return false;
@@ -263,7 +314,7 @@ function sameLook(
       textured &&
       !near(
         attributeAt(A, a.t, a.p, point, "uv", 2),
-        attributeAt(B, b.t, b.p, point, "uv", 2)!,
+        attributeAt(B, b.t, b.p, point, "uv", 2),
         1e-3,
       )
     )
@@ -289,7 +340,7 @@ function rayBox(box: number[], o: number[], inv: number[]) {
   return t0;
 }
 
-function rayTriangle(p: number[], i: number, o: number[], d: number[]) {
+function rayTriangle(p: Float32Array, i: number, o: number[], d: number[]) {
   const ax = p[i],
     ay = p[i + 1],
     az = p[i + 2];
@@ -319,45 +370,20 @@ function rayTriangle(p: number[], i: number, o: number[], d: number[]) {
   return t > 0 ? t : Infinity;
 }
 
-function sceneIndex(list: any[]) {
+function sceneIndex(list: Unit[]) {
   const boxes = new Float32Array(list.length * 6);
-  list.forEach((u, i: number) => boxes.set(u.box, i * 6));
+  list.forEach((u, i) => boxes.set(u.box, i * 6));
   return { list, tree: bvh(boxes, list.length) };
 }
 
-export interface Options {
-  list: Edge;
-  tree: {
-    root: {
-      box: number[];
-      start: any;
-      end: any;
-      left: {
-        box: number[];
-        start: any;
-        end: any;
-        left: null;
-        right: null;
-      } | null;
-      right: {
-        box: number[];
-        start: any;
-        end: any;
-        left: null;
-        right: null;
-      } | null;
-    } | null;
-    order: Uint32Array;
-    boxes: Float32Array;
-  };
-}
+type Index = ReturnType<typeof sceneIndex>;
 
 function walkRay(
-  { list, tree }: Options,
+  { list, tree }: Index,
   origin: number[],
   dir: number[],
   far: number,
-  onHit: (hit: number, unit: any, t: any, best: number) => any,
+  onHit: (hit: number, unit: Unit, t: number, best: number) => number,
 ) {
   let best = far;
   const inv = dir.map((v) => 1 / v);
@@ -370,9 +396,9 @@ function walkRay(
       continue;
     }
     for (let i = n.start; i < n.end; i++) {
-      const unit = list[tree.order[i]]!;
-      if (rayBox((unit as any).box, origin, inv) >= best) continue;
-      const e = (unit as any).inverse.elements;
+      const unit = list[tree.order[i]];
+      if (rayBox(unit.box, origin, inv) >= best) continue;
+      const e = unit.inverse.elements;
       const o = [
         e[0] * origin[0] + e[4] * origin[1] + e[8] * origin[2] + e[12],
         e[1] * origin[0] + e[5] * origin[1] + e[9] * origin[2] + e[13],
@@ -384,19 +410,18 @@ function walkRay(
         e[2] * dir[0] + e[6] * dir[1] + e[10] * dir[2],
       ];
       const li = d.map((v) => 1 / v);
-      const { bvh: local, tris, group } = (unit as any).data;
+      const { bvh: local, tris, group } = unit.data;
       const inner = local.root ? [local.root] : [];
       while (inner.length) {
-        const m = inner.pop();
+        const m = inner.pop()!;
         if (rayBox(m.box, o, li) >= best) continue;
         if (m.left) {
-          inner.push(m.left, m.right);
+          inner.push(m.left, m.right!);
           continue;
         }
         for (let j = m.start; j < m.end; j++) {
           const t = local.order[j];
-          const material =
-            (unit as any).materials[group[t]] ?? (unit as any).materials[0];
+          const material = unit.materials[group[t]] ?? unit.materials[0];
           if (
             !drawn(material) ||
             material.transparent ||
@@ -411,7 +436,7 @@ function walkRay(
   }
 }
 
-function describeHit(t: number, unit: any, tri: number) {
+function describeHit(t: number, unit: Unit, tri: number) {
   const p = unit.data.tris.subarray(tri * 9, tri * 9 + 9);
   const v = [0, 3, 6].map((i) =>
     new Vector3(p[i], p[i + 1], p[i + 2]).applyMatrix4(unit.matrix),
@@ -425,58 +450,36 @@ function describeHit(t: number, unit: any, tri: number) {
 }
 
 function castRay(
-  index: {
-    list: any;
-    tree: {
-      root: {
-        box: number[];
-        start: any;
-        end: any;
-        left: null;
-        right: null;
-      } | null;
-      order: Uint32Array;
-      boxes: Float32Array;
-    };
-  },
+  index: Index,
   origin: number[],
   dir: [number, number, number],
   far = Infinity,
 ) {
-  let found: any = null;
-  walkRay(index, origin, dir, far, (t, unit: any, tri: any) => {
+  let found = null as [number, Unit, number] | null;
+  walkRay(index, origin, dir, far, (t, unit, tri) => {
     found = [t, unit, tri];
     return t;
   });
-  return found && describeHit(...(found as [any, any, any]));
+  return found && describeHit(...found);
 }
 
-export function sceneRays(
-  root: SceneMesh,
-  settings: { layers: number } = {} as any,
-) {
-  const index = sceneIndex(units(root, { ...defaults, ...settings } as any));
+export function sceneRays(root: SceneMesh, settings: Partial<Settings> = {}) {
+  const index = sceneIndex(units(root, { ...defaults, ...settings }));
   return {
     first: (origin: number[], dir: [number, number, number], far: number) =>
-      castRay(index as any, origin, dir, far),
+      castRay(index, origin, dir, far),
     all(origin: number[], dir: number[], far = Infinity) {
       const hits: ReturnType<typeof describeHit>[] = [];
-      walkRay(
-        index as any,
-        origin,
-        dir,
-        far,
-        (t, unit: any, tri: number, best) => {
-          hits.push(describeHit(t, unit, tri));
-          return best;
-        },
-      );
+      walkRay(index, origin, dir, far, (t, unit, tri, best) => {
+        hits.push(describeHit(t, unit, tri));
+        return best;
+      });
       return hits.sort((p, q) => p.t - q.t);
     },
   };
 }
 
-function cone(n: any[]) {
+function cone(n: number[]) {
   const normal = new Vector3(...n);
   const u = new Vector3(
     Math.abs(n[0]) < 0.9 ? 1 : 0,
@@ -500,34 +503,15 @@ function cone(n: any[]) {
   return out;
 }
 
-function exposed(
-  index: {
-    list: any;
-    tree: {
-      root: {
-        box: number[];
-        start: any;
-        end: any;
-        left: null;
-        right: null;
-      } | null;
-      order: Uint32Array;
-      boxes: Float32Array;
-    };
-  },
-  sample: any,
-  options: any,
-) {
+function exposed(index: Index, sample: OverlapArea, options: Settings) {
   for (const [bit, sign] of [
     [1, 1],
     [2, -1],
   ]) {
-    if (!(sample.sides & bit)) continue;
-    const n = sample.n.map((v: number) => v * sign);
-    const origin = sample.at.map(
-      (v: number, k: number) => v + n[k] * (options.gap * 2 + 5e-4),
-    );
-    let view: { at: any; from: number[]; open: any } | null = null;
+    if (!(sample.sides! & bit)) continue;
+    const n = sample.n.map((v) => v * sign);
+    const origin = sample.at.map((v, k) => v + n[k] * (options.gap * 2 + 5e-4));
+    let view: View | null = null;
     for (const dir of cone(n)) {
       const hit = castRay(index, origin, dir.toArray(), options.reach);
       if (hit && hit.front.dot(dir) > 0) {
@@ -547,14 +531,14 @@ function exposed(
   return null;
 }
 
-function units(root: SceneMesh, options: CanvasRenderingContext2D) {
+function units(root: SceneMesh, options: Settings) {
   root.updateMatrixWorld(true);
-  const list: any[] = [];
+  const list: Unit[] = [];
   root.traverse((o) => {
     if (!o.isMesh || o.isSkinnedMesh || !o.geometry?.attributes.position)
       return;
     if (o.geometry.morphAttributes?.position?.length) return;
-    if (options.filter && !(options.filter as any)(o)) return;
+    if (options.filter && !options.filter(o)) return;
     if (!shown(o, options)) return;
     const materials = Array.isArray(o.material) ? o.material : [o.material];
     if (!materials.some(drawn)) return;
@@ -580,7 +564,7 @@ function units(root: SceneMesh, options: CanvasRenderingContext2D) {
     if (o.isInstancedMesh) {
       const m = new Matrix4();
       for (let i = 0; i < o.count; i++) {
-        (o as any).getMatrixAt(i, m);
+        o.getMatrixAt!(i, m);
         add(new Matrix4().multiplyMatrices(o.matrixWorld, m), i);
       }
     } else add(o.matrixWorld.clone(), -1);
@@ -588,7 +572,7 @@ function units(root: SceneMesh, options: CanvasRenderingContext2D) {
   return list;
 }
 
-function triSet(unit: any, ids: Uint32Array, gap: number) {
+function triSet(unit: Unit, ids: Uint32Array, gap: number): TriSet {
   const n = ids.length;
   const set = {
     unit,
@@ -640,7 +624,7 @@ function triSet(unit: any, ids: Uint32Array, gap: number) {
   return set;
 }
 
-function trianglesIn(unit: any, region: any[], gap: number) {
+function trianglesIn(unit: Unit, region: number[], gap: number) {
   const local = transformBox(region, unit.inverse);
   const pad = gap * 4 + 1e-6;
   for (let k = 0; k < 3; k++) {
@@ -648,15 +632,7 @@ function trianglesIn(unit: any, region: any[], gap: number) {
     local[3 + k] += pad;
   }
   const ids = query(unit.data.bvh, local, []);
-  let set: {
-      unit: any;
-      t: Uint32Array;
-      p: Float64Array;
-      n: Float64Array;
-      box: Float64Array;
-      bin: Int16Array;
-    },
-    rows: any;
+  let set: TriSet, rows: number[];
   if (unit.instance < 0) {
     set = unit.cache ??= triSet(
       unit,
@@ -665,8 +641,8 @@ function trianglesIn(unit: any, region: any[], gap: number) {
     );
     rows = ids;
   } else {
-    set = triSet(unit, ids, gap);
-    rows = ids.map((_: number, i: number) => i);
+    set = triSet(unit, ids as unknown as Uint32Array, gap);
+    rows = ids.map((_, i) => i);
   }
   const box = set.box;
   let w = 0;
@@ -699,8 +675,8 @@ function bin(x: number, y: number, z: number) {
   );
 }
 
-function nearBins({ set, rows }: { set: any; rows: any }) {
-  const seen = new Set<any>();
+function nearBins({ set, rows }: ReturnType<typeof trianglesIn>) {
+  const seen = new Set<number>();
   for (const r of rows) seen.add(set.bin[r]);
   const keys = new Set<number>();
   for (const key of seen) {
@@ -715,13 +691,13 @@ function nearBins({ set, rows }: { set: any; rows: any }) {
   return keys;
 }
 
-function inBins(part: any, keys: Set<number>) {
+function inBins(part: ReturnType<typeof trianglesIn>, keys: Set<number>) {
   part.rows = part.rows.filter((r: number) => keys.has(part.set.bin[r]));
   return part.rows.length;
 }
 
-function clip(poly: any[], nx: number, ny: number, nz: number, d: number) {
-  const out: any[] = [];
+function clip(poly: number[], nx: number, ny: number, nz: number, d: number) {
+  const out = [];
   const n = poly.length / 3;
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
@@ -747,11 +723,11 @@ export interface OverlapArea {
   at: number[];
   corner: number[];
   apart: number;
-  n: any;
+  n: [number, number, number];
   sides?: number;
 }
 
-function overlapArea(a: any, i: number, b: any, j: number, gap: number) {
+function overlapArea(a: TriSet, i: number, b: TriSet, j: number, gap: number) {
   const nx = a.n[i * 3],
     ny = a.n[i * 3 + 1],
     nz = a.n[i * 3 + 2];
@@ -790,29 +766,20 @@ function overlapArea(a: any, i: number, b: any, j: number, gap: number) {
     apart = Math.max(
       apart,
       Math.abs(
-        nx * (poly[k * 3] as any) +
-          ny * (poly[k * 3 + 1] as any) +
-          nz * (poly[k * 3 + 2] as any) -
-          plane,
+        nx * poly[k * 3] + ny * poly[k * 3 + 1] + nz * poly[k * 3 + 2] - plane,
       ),
     );
   for (let k = 0; k < n; k++) {
     const l = (k + 1) % n;
-    sx +=
-      (poly[k * 3 + 1] as any) * (poly[l * 3 + 2] as any) -
-      (poly[k * 3 + 2] as any) * (poly[l * 3 + 1] as any);
-    sy +=
-      (poly[k * 3 + 2] as any) * (poly[l * 3] as any) -
-      (poly[k * 3] as any) * (poly[l * 3 + 2] as any);
-    sz +=
-      (poly[k * 3] as any) * (poly[l * 3 + 1] as any) -
-      (poly[k * 3 + 1] as any) * (poly[l * 3] as any);
-    cx += poly[k * 3] as any;
-    cy += poly[k * 3 + 1] as any;
-    cz += poly[k * 3 + 2] as any;
+    sx += poly[k * 3 + 1] * poly[l * 3 + 2] - poly[k * 3 + 2] * poly[l * 3 + 1];
+    sy += poly[k * 3 + 2] * poly[l * 3] - poly[k * 3] * poly[l * 3 + 2];
+    sz += poly[k * 3] * poly[l * 3 + 1] - poly[k * 3 + 1] * poly[l * 3];
+    cx += poly[k * 3];
+    cy += poly[k * 3 + 1];
+    cz += poly[k * 3 + 2];
   }
   const at = [cx / n, cy / n, cz / n];
-  const corner = [0, 1, 2].map((k) => at[k] * 0.9 + (poly[k] as any) * 0.1);
+  const corner = [0, 1, 2].map((k) => at[k] * 0.9 + poly[k] * 0.1);
   return {
     area: Math.abs(sx * nx + sy * ny + sz * nz) / 2,
     at,
@@ -822,18 +789,18 @@ function overlapArea(a: any, i: number, b: any, j: number, gap: number) {
   } as OverlapArea;
 }
 
-function sides(material: any, facing: number) {
+function sides(material: MeshStandardMaterial, facing: number) {
   const side = material.side;
   if (side === DoubleSide) return 3;
   return (side === BackSide ? -facing : facing) > 0 ? 1 : 2;
 }
 
 function sweep(
-  A: any,
-  B: any,
+  A: ReturnType<typeof trianglesIn>,
+  B: ReturnType<typeof trianglesIn>,
   same: boolean,
   axis: number,
-  visit: (i: any, j: any) => void,
+  visit: (i: number, j: number) => void,
 ) {
   const all: number[] = [];
   for (const r of A.rows) all.push(r);
@@ -846,7 +813,7 @@ function sweep(
     (x, i) => (lo[i] = x >= 0 ? ba[x * 6 + axis] : bb[~x * 6 + axis]),
   );
   const order = Uint32Array.from(all.keys()).sort((p, q) => lo[p] - lo[q]);
-  const active = [[] as any[], [] as any[]];
+  const active = [[] as number[], []];
   for (const i of order) {
     const x = all[i];
     const from = same || x >= 0 ? 0 : 1;
@@ -873,10 +840,17 @@ function sweep(
 }
 
 function comparePair(
-  A: any,
-  B: any,
-  options: any,
-  record: (A: any, B: any, a: any, b: any, kind: any, hit: any) => void,
+  A: Unit,
+  B: Unit,
+  options: Settings,
+  record: (
+    A: Unit,
+    B: Unit,
+    a: Face,
+    b: Face,
+    kind: string,
+    hit: OverlapArea,
+  ) => void,
 ) {
   const same = A === B;
   const region = same
@@ -926,9 +900,9 @@ function comparePair(
   });
 }
 
-function unitPairs(list: any, visit: (A: any, B: any) => void) {
-  const sorted = list.slice().sort((a: any, b: any) => a.box[0] - b.box[0]);
-  const active: any[] = [];
+function unitPairs(list: Unit[], visit: (A: Unit, B: Unit) => void) {
+  const sorted = list.slice().sort((a, b) => a.box[0] - b.box[0]);
+  const active: Unit[] = [];
   for (const u of sorted) {
     let w = 0;
     for (const a of active) if (a.box[3] >= u.box[0]) active[w++] = a;
@@ -939,11 +913,11 @@ function unitPairs(list: any, visit: (A: any, B: any) => void) {
 }
 
 function windingIssues(
-  unit: SceneMesh,
-  options: any,
-  report: (i: any) => number,
+  unit: Unit,
+  options: Settings,
+  report: (i: Issue) => number,
 ) {
-  const { data, materials, mesh } = unit as any;
+  const { data, materials, mesh } = unit;
   const normal = mesh.geometry.attributes.normal;
   const weld = new Map<string, number>();
   const vid = (t: number, v: number) => {
@@ -958,7 +932,10 @@ function windingIssues(
     if (id === undefined) weld.set(key, (id = weld.size));
     return id;
   };
-  const edges = new Map<number, any>();
+  const edges = new Map<
+    number,
+    { forward: number; backward: number; t: number; v: number }
+  >();
   let flipped = 0,
     flippedAt: number[] | null = null,
     flippedArea = 0;
@@ -1018,7 +995,7 @@ function windingIssues(
       });
   }
   let bad = 0,
-    badAt: any = null;
+    badAt: number[] | null = null;
   for (const e of edges.values())
     if (e.forward + e.backward === 2 && (e.forward === 2 || e.backward === 2)) {
       bad++;
@@ -1033,29 +1010,29 @@ function windingIssues(
       a: unit,
       edges: bad,
       area: 0,
-      at: toWorld(badAt, unit),
+      at: toWorld(badAt!, unit),
     });
 }
 
-const toWorld = (p: number[], unit: SceneMesh) =>
+const toWorld = (p: number[], unit: Unit) =>
   new Vector3(...p).applyMatrix4(unit.matrix).toArray();
 
 export function findOverlaps(
   root: SceneMesh,
-  settings: Record<string, number | boolean> = {},
+  settings: Partial<Settings> = {},
 ) {
   const options = { ...defaults, ...settings };
-  const list = units(root, options as any);
-  const issues: any[] = [];
-  const pairs = new Map<string, any>();
-  const ownerOf = (u: any) => (u.instance >= 0 ? u : u.mesh);
+  const list = units(root, options);
+  const issues: Issue[] = [];
+  const pairs = new Map<string, Pair>();
+  const ownerOf = (u: Unit) => (u.instance >= 0 ? u : u.mesh);
   const record = (
-    A: any,
-    B: any,
-    a: SceneMesh,
-    b: SceneMesh,
+    A: Unit,
+    B: Unit,
+    a: Face,
+    b: Face,
     kind: string,
-    hit: any,
+    hit: OverlapArea,
   ) => {
     const sameObject = A === B;
     const key = [A.name, B.name, kind, a.material.uuid, b.material.uuid].join(
@@ -1084,7 +1061,7 @@ export function findOverlaps(
     for (let k = 0; k < 3; k++) issue.sum[k] += hit.at[k] * hit.area;
     issue.samples.push(hit);
     if (issue.samples.length > 12) {
-      issue.samples.sort((p: any, q: any) => q.area - p.area);
+      issue.samples.sort((p, q) => q.area - p.area);
       issue.samples.length = 6;
     }
     if (hit.area > issue.largest) {
@@ -1092,16 +1069,16 @@ export function findOverlaps(
       issue.at = hit.at;
     }
   };
-  const checked = new Set<any>();
+  const checked = new Set<BufferGeometry>();
   for (const u of list) {
     const seen = checked.has(u.mesh.geometry);
     if (u.instance >= 0 && seen) continue;
     checked.add(u.mesh.geometry);
     comparePair(u, u, options, record);
     if (options.normals && !seen)
-      windingIssues(u, options, (i: number) => issues.push(i));
+      windingIssues(u, options, (i) => issues.push(i));
   }
-  unitPairs(list, (A: number[], B: number[]) => {
+  unitPairs(list, (A, B) => {
     if (ownerOf(A) === ownerOf(B)) return;
     comparePair(A, B, options, record);
   });
@@ -1110,11 +1087,8 @@ export function findOverlaps(
     if (issue.area < options.minArea) continue;
     if (index) {
       const view = issue.samples
-        .sort((p: any, q: any) => q.area - p.area)
-        .reduce(
-          (v: number, s: number) => v ?? exposed(index as any, s, options),
-          null,
-        );
+        .sort((p, q) => q.area - p.area)
+        .reduce<View | null>((v, s) => v ?? exposed(index, s, options), null);
       if (!view) continue;
       issue.at = view.at;
       issue.view = view;
@@ -1131,17 +1105,17 @@ export function findOverlaps(
       edges: i.edges,
       area: i.area,
       apart: i.apart,
-      at: i.at?.map((v: number) => Math.round(v * 1000) / 1000),
-      center: (i.sum ? i.sum.map((v: number) => v / i.area) : i.at).map(
-        (v: number) => Math.round(v * 100) / 100,
+      at: i.at?.map((v) => Math.round(v * 1000) / 1000),
+      center: (i.sum ? i.sum.map((v) => v / i.area) : i.at!).map(
+        (v) => Math.round(v * 100) / 100,
       ),
       view: i.view && { from: i.view.from, open: i.view.open },
     }))
     .sort((p, q) => q.area - p.area || (p.a + p.b < q.a + q.b ? -1 : 1));
 }
 
-const plain = (name: any) => name?.replace(/\[\d+\]/g, "") ?? null;
-const entry = (i: any) => [
+const plain = (name: string | null) => name?.replace(/\[\d+\]/g, "") ?? null;
+const entry = (i: Found): Known => [
   i.kind,
   plain(i.a),
   plain(i.b),
@@ -1149,19 +1123,23 @@ const entry = (i: any) => [
   ...i.center,
 ];
 
-export function newSince(issues: any, baseline: any, reach = 0.5) {
-  const pool = new Map<any, any>();
+export function newSince(issues: Found[], baseline: Known[], reach = 0.5) {
+  const pool = new Map<string, Known[]>();
   for (const e of baseline) {
     const key = e.slice(0, 4).join("|");
     pool.set(key, [...(pool.get(key) ?? []), e]);
   }
-  const fresh: any[] = [];
+  const fresh = [];
   for (const i of issues) {
     const [kind, a, b, materials, ...c] = entry(i);
     const list = pool.get([kind, a, b, materials].join("|")) ?? [];
     const k = list.findIndex(
-      (e: number[]) =>
-        Math.hypot(e[4] - c[0], e[5] - c[1], e[6] - c[2]) <= reach,
+      (e) =>
+        Math.hypot(
+          (e[4] as number) - (c[0] as number),
+          (e[5] as number) - (c[1] as number),
+          (e[6] as number) - (c[2] as number),
+        ) <= reach,
     );
     if (k < 0) fresh.push(i);
     else list.splice(k, 1);
@@ -1191,7 +1169,7 @@ async function main(argv: string[]) {
       "write-baseline": { type: "string" },
     },
   });
-  const settings: Record<string, number | boolean> = {};
+  const settings: Partial<Settings> = {};
   if (values.gap) settings.gap = Number(values.gap);
   if (values.angle) settings.angle = Number(values.angle);
   if (values.clearance) settings.clearance = Number(values.clearance);
@@ -1207,11 +1185,11 @@ async function main(argv: string[]) {
     const { MeshoptDecoder } =
       await import("three/addons/libs/meshopt_decoder.module.js");
     const { Texture } = await import("three");
-    globalThis.self ??= globalThis as any;
+    globalThis.self ??= globalThis as unknown as typeof self;
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     loader.setKTX2Loader({
-      load: (_: any, done: any) => done(new Texture() as any),
-    } as any);
+      load: (_: string, done: (texture: Map2D) => void) => done(new Texture()),
+    } as KTX2Loader);
     for (const file of positionals) {
       const buf = readFileSync(file);
       const gltf = await loader.parseAsync(
@@ -1237,7 +1215,7 @@ async function main(argv: string[]) {
     settings.layers ??= 0b101;
   }
   const started = performance.now();
-  let issues = findOverlaps(root as any, settings);
+  let issues = findOverlaps(root as unknown as SceneMesh, settings);
   if (values["write-baseline"]) {
     writeFileSync(
       values["write-baseline"],

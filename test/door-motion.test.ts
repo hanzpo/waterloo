@@ -1,3 +1,6 @@
+import type { Peer } from "../src/multiplayer.ts";
+import type { DoorLeaf } from "../src/door-motion.ts";
+import type { Door } from "../src/types.ts";
 import type { Player } from "../src/motion.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -7,28 +10,9 @@ import { Walls } from "../src/motion.ts";
 import { openings } from "../src/openings.ts";
 
 const dt = 1 / 90;
-function setup(
-  d:
-    | typeof manual
-    | {
-        width: number;
-        banks?: number;
-        x: number;
-        z: number;
-        y: number;
-        nx: number;
-        nz: number;
-        swing?: number;
-        swingLimit?: number;
-      },
-  leaves: [
-    Group,
-    number,
-    { width: number; bank: number; depth: number; slide: number | undefined },
-  ][],
-) {
+function setup(d: Partial<Door>, leaves: DoorLeaf[]) {
   const walls = new Walls();
-  const frame = { d, leaves };
+  const frame = { d: d as Door, leaves };
   let writes = 0;
   const doors = driveDoors(walls, [frame], {
     update: () => writes++,
@@ -37,12 +21,10 @@ function setup(
   function advance(
     seconds: number,
     p: Player,
-    peers?:
-      | Map<number, { z: number; x: number; zone: string; y: number }>
-      | Map<number, { z: number; zone: string; x: number; y: number }>
-      | Map<number, { x: number; z: number; y: number; zone: string }>,
+    peers?: Map<number, { x: number; y: number; z: number; zone: string }>,
   ) {
-    for (let i = 0; i < Math.round(seconds / dt); i++) doors.step(p, dt, peers);
+    for (let i = 0; i < Math.round(seconds / dt); i++)
+      doors.step(p, dt, peers as Map<number, Peer> | undefined);
     doors.flush(p);
   }
   return { doors, walls, advance, writes: () => writes, frame };
@@ -72,7 +54,7 @@ function double() {
 
 test("a closed manual pair blocks the camera and character until use", () => {
   const { walls, doors, advance, writes, frame } = double();
-  advance(7, outside as any);
+  advance(7, outside as Player);
   assert.equal(writes(), 0);
   assert.equal(walls.resolve({ ...manual }, 0.18, true), true);
   const blocked = { ...outside, z: 10.3 };
@@ -83,10 +65,10 @@ test("a closed manual pair blocks the camera and character until use", () => {
   assert.equal(doors.use(away), undefined);
   assert.equal(doors.use(outside), "9930/10130/2400/0");
   assert.equal(doors.use(outside), undefined);
-  advance(0.1, outside as any);
+  advance(0.1, outside as Player);
   const leading = frame.leaves[0][0];
   assert.ok(leading.rotation.y > 0 && leading.rotation.y < 0.15);
-  advance(1.1, outside as any);
+  advance(1.1, outside as Player);
   // Two flushes, regardless of the number of simulation steps.
   assert.equal(writes(), 2);
   assert.ok(leading.rotation.y > 1.52);
@@ -94,15 +76,15 @@ test("a closed manual pair blocks the camera and character until use", () => {
   assert.equal(walls.resolve({ ...manual }, 0.18, true), false);
   assert.equal(walls.resolve({ x: 8.94, y: 2.4, z: 9.25 }, 0.18, true), true);
   assert.equal(walls.resolve({ ...manual, y: 6.3 }, 0.31), false);
-  advance(12, { ...manual } as any);
+  advance(12, { ...manual } as unknown as Player);
   assert.equal(writes(), 2);
-  advance(2, away as any);
+  advance(2, away as Player);
   assert.ok(leading.rotation.y > 0.6 && leading.rotation.y < 1.4);
-  advance(5, away as any);
+  advance(5, away as Player);
   assert.equal(Math.abs(leading.rotation.y), 0);
   assert.ok(walls.resolve({ ...manual }, 0.18, true));
   assert.ok(doors.use({ ...outside, z: 9 }));
-  advance(0.8, { ...outside, z: 9 } as any);
+  advance(0.8, { ...outside, z: 9 } as Player);
   assert.ok(leading.rotation.y < -1.5);
 });
 
@@ -121,12 +103,12 @@ test("another player can operate only the requested bank from within reach", () 
   assert.equal(doors.use(away, key), undefined);
   assert.equal(doors.use(actor, key.slice(0, -1) + "0"), undefined);
   assert.equal(doors.use(actor, key), key);
-  advance(12, away as any, new Map([[2, { ...actor, z: 10.23 }]]));
+  advance(12, away as Player, new Map([[2, { ...actor, z: 10.23 }]]));
   assert.ok(right[0].rotation.y < -1.5);
   assert.equal(left[0].rotation.y, 0);
   advance(
     7,
-    away as any,
+    away as Player,
     new Map([[2, { ...actor, z: 10.23, zone: "other" }]]),
   );
   assert.equal(Math.abs(right[0].rotation.y), 0);
@@ -134,7 +116,7 @@ test("another player can operate only the requested bank from within reach", () 
 
 for (const d of openings.filter((d) => d.kind === "slide")) {
   test("both automatic banks follow the approach at " + d.x, () => {
-    const leaves = [0, -d.vestibule].flatMap((z, bank) =>
+    const leaves = [0, -d.vestibule!].flatMap((z, bank) =>
       [-1, 1].map((side) => panel(side * 0.6715, z, side, 1.337, bank, 1.302)),
     );
     const { doors, walls, advance, writes } = setup(d, leaves);
@@ -146,27 +128,27 @@ for (const d of openings.filter((d) => d.kind === "slide")) {
       vz: d.nz * speed,
     });
     assert.equal(doors.nearby(at(1)), undefined);
-    advance(2, at(4.8, 5) as any);
-    advance(2, { ...at(0), y: d.y + 4.23 } as any);
+    advance(2, at(4.8, 5) as Player);
+    advance(2, { ...at(0), y: d.y + 4.23 } as Player);
     assert.equal(writes(), 0);
-    advance(1, at(5, -5.1) as any);
+    advance(1, at(5, -5.1) as Player);
     for (const [leaf, side] of leaves) {
       assert.equal(leaf.rotation.y, 0);
       assert.ok(side * leaf.position.x > 1.06 && side * leaf.position.x < 1.19);
       assert.equal(leaf.position.x * side, leaves[1][0].position.x);
     }
-    for (const z of [0, -d.vestibule])
+    for (const z of [0, -d.vestibule!])
       assert.equal(walls.resolve(at(z), 0.31, true), false);
-    advance(8, at(-1.6) as any);
-    advance(9, at(-d.vestibule - 1.5) as any);
+    advance(8, at(-1.6) as Player);
+    advance(9, at(-d.vestibule! - 1.5) as Player);
     assert.ok(Math.abs(leaves[1][0].position.x - 1.9735) < 1e-7);
-    advance(8, away as any);
+    advance(8, away as Player);
     assert.equal(leaves[1][0].position.x, 0.6715);
-    for (const z of [0, -d.vestibule])
+    for (const z of [0, -d.vestibule!])
       assert.equal(walls.resolve(at(z), 0.31, true), true);
   });
   test("a rider opens the automatic banks at " + d.x, () => {
-    const leaves = [0, -d.vestibule].flatMap((z, bank) =>
+    const leaves = [0, -d.vestibule!].flatMap((z, bank) =>
       [-1, 1].map((side) => panel(side * 0.6715, z, side, 1.337, bank, 1.302)),
     );
     const { advance, writes } = setup(d, leaves);
@@ -175,7 +157,7 @@ for (const d of openings.filter((d) => d.kind === "slide")) {
       y: d.y,
       z: d.z + d.nz * 1.5,
       board: {},
-    } as any);
+    } as Player);
     assert.ok(writes() > 0);
   });
 }
@@ -191,10 +173,10 @@ for (const sign of [-1, 1]) {
       right = frame.leaves[1][0];
     const byReturn = { x: d.x - 1.79, z: d.z + sign * 0.39, y: d.y };
     assert.ok(doors.use(outside));
-    advance(0.8, away as any);
+    advance(0.8, away as Player);
     assert.ok(sign * right.rotation.y > 1.5 && sign * right.rotation.y < 1.8);
-    advance(1, away as any);
-    advance(3, byReturn as any);
+    advance(1, away as Player);
+    advance(3, byReturn as Player);
     assert.equal(left.rotation.y, -sign * Math.PI);
     assert.equal(right.rotation.y, sign * Math.PI);
     assert.ok(!walls.blocked({ ...d }, 0.31));
@@ -204,12 +186,12 @@ for (const sign of [-1, 1]) {
         !walls.blocked({ ...d, x: d.x + side, z: d.z + sign * 0.64 }, 0.31),
       );
     }
-    advance(3, away as any);
+    advance(3, away as Player);
     assert.ok(
       sign * right.rotation.y < Math.PI - 0.75 &&
         sign * right.rotation.y > Math.PI / 2,
     );
-    advance(8, away as any);
+    advance(8, away as Player);
     assert.equal(Math.abs(left.rotation.y), 0);
     assert.ok(walls.blocked({ ...d }, 0.31));
   });
@@ -228,19 +210,19 @@ for (const sign of [-1, 1]) {
       zone: "world",
     };
     assert.ok(doors.use(outside));
-    advance(4, actor as any);
+    advance(4, actor as unknown as Player);
     const held = leaf.rotation.y * sign;
     assert.ok(held > Math.PI / 2 && held < Math.PI);
     assert.ok(!walls.resolve({ ...actor }, 0.31));
-    advance(2, d as any, new Map([[3, actor]]));
+    advance(2, d as unknown as Player, new Map([[3, actor]]));
     assert.equal(leaf.rotation.y * sign, held);
-    advance(2, d as any);
+    advance(2, d as unknown as Player);
     assert.equal(leaf.rotation.y * sign, Math.PI);
-    advance(2, away as any);
+    advance(2, away as Player);
     assert.ok(leaf.rotation.y * sign < Math.PI);
-    advance(2, actor as any);
+    advance(2, actor as unknown as Player);
     assert.equal(leaf.rotation.y * sign, Math.PI);
-    advance(9, away as any);
+    advance(9, away as Player);
     assert.equal(Math.abs(leaf.rotation.y), 0);
   });
 }

@@ -1,3 +1,5 @@
+import type { SceneMesh } from "../src/types.ts";
+import type { Intersection } from "three";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Raycaster, Vector3 } from "three";
@@ -115,7 +117,7 @@ test("PAC 3007 · Both end apertures and the turf have real geometry matching th
       0,
       2.175,
     );
-    const hits: any[] = rc.intersectObject(mesh, true);
+    const hits: Intersection[] = rc.intersectObject(mesh, true);
     assert.equal(hits.length, 1, "clear above " + u + "," + v);
     assert.ok(Math.abs(hits[0].point.y - galleryLevel) < 0.003);
   }
@@ -182,19 +184,19 @@ test("PAC 3812 · Opaque window finishes share the sealed corridor wall", () => 
       0,
       1.116,
     );
-    const hits: any[] = rc.intersectObject(mesh, true);
+    const hits: Intersection[] = rc.intersectObject(mesh, true);
     assert.ok(
       hits.some(
         ({ object }) =>
-          (object as any).material.polygonOffset &&
-          !(object as any).material.transparent,
+          (object as SceneMesh).material.polygonOffset &&
+          !(object as SceneMesh).material.transparent,
       ),
     );
     assert.ok(
       hits.some(
         ({ object }) =>
-          !(object as any).material.polygonOffset &&
-          !(object as any).material.transparent,
+          !(object as SceneMesh).material.polygonOffset &&
+          !(object as SceneMesh).material.transparent,
       ),
     );
     for (const hit of hits) assert.ok(Math.abs(hit.distance - 0.8715) < 0.002);

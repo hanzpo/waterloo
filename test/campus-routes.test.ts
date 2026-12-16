@@ -1,3 +1,4 @@
+import type { Bank } from "../src/door-motion.ts";
 import { osmows } from "../src/osmows.ts";
 import { bhimas } from "../src/bhimas-warung.ts";
 import { woods } from "../src/alvin-woods.ts";
@@ -46,7 +47,7 @@ import { studentLocation } from "../src/student-floor.ts";
 import { walkBothWays } from "./walk.ts";
 
 const { world, doors } = await offlineWorld({ withBuildings: ["MC", "SLC"] });
-const cast = indexRoutes(world.group as any);
+const cast = indexRoutes(world.group);
 function clear(groups: string[], start: number[], end: number[]) {
   const objects = groups.map((name) => world.group.getObjectByName(name));
   assert.ok(objects.every(Boolean), groups.join(", "));
@@ -104,12 +105,12 @@ test("Shop destinations face the right counter from a clear position", () => {
       id as keyof typeof outlets
     ].entries()) {
       const zone = counterAction(world.actions, byId[id], index);
-      assert.equal(zone?.store, store, store.name);
-      const view = counterArrival(zone);
+      assert.equal(zone?.store, store, store!.name);
+      const view = counterArrival(zone!);
       const p = new Player();
       p.place(view.x, view.z, view.yaw + Math.PI, view.y);
-      assert.ok(!world.walls.blocked(p, 0.31), store.name);
-      if (store.name === "Bike Centre") assert.ok(!doors.nearby(p));
+      assert.ok(!world.walls.blocked(p, 0.31), store!.name);
+      if (store!.name === "Bike Centre") assert.ok(!doors.nearby(p));
     }
   }
 });
@@ -137,7 +138,12 @@ for (const [name, route] of walks)
     // Return every closer to rest between independent routes. The walk
     // itself turns around straight away to catch a still-moving panel.
     for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
-    walkBothWays(world.walls, route as any, route[0][2], doors);
+    walkBothWays(
+      world.walls,
+      route as number[][],
+      route[0][2]! as number | undefined,
+      doors,
+    );
   });
 
 test("Walking straight from PAC fast travel crosses a single pair of SLC doors", () => {
@@ -170,8 +176,8 @@ for (const run of [false, true])
       for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
       // Follow only the initial heading. Press once per prompt, without
       // steering around obstructions or repeatedly triggering a closer.
-      let previous: any;
-      const used: any[] = [];
+      let previous: undefined | Bank;
+      const used = [];
       for (const direction of [1, -1]) {
         for (let i = 0; i < 32 * 90; i++) {
           const nearby = doors.nearby(p);
@@ -201,7 +207,7 @@ test("The covered walk reaches each restaurant counter through its manual door",
     const place = byId[id];
     const start = arrival(place);
     const till = world.actions.find((a) => a.shop && a.building === id);
-    assert.equal(till.store, place.store);
+    assert.equal(till!.store, place.store);
     const at = (d: number) => [
       place.x + Math.sin(place.angle) * d,
       place.z + Math.cos(place.angle) * d,
@@ -212,12 +218,12 @@ test("The covered walk reaches each restaurant counter through its manual door",
       [place.x, place.z, place.walkHeight],
       place.walkIn,
       [
-        till.x + Math.sin(till.face) * 1.32,
-        till.z + Math.cos(till.face) * 1.32,
-        till.y,
+        till!.x + Math.sin(till!.face!) * 1.32,
+        till!.z + Math.cos(till!.face!) * 1.32,
+        till!.y,
       ],
     ];
-    walkBothWays(world.walls, route, 0, doors);
+    walkBothWays(world.walls, route as number[][], 0, doors);
   }
 });
 
@@ -235,7 +241,7 @@ for (const id of ["WAN", "WAS", "WON", "WOS", "WIN", "WIS", "WEN", "WES"]) {
       );
       assert.ok(outer && room);
       // Turn clear of the inside leaf before crossing to the shared room.
-      const [x, z] = place.walkIn;
+      const [x, z] = place.walkIn!;
       const along = (room.x - x) * room.nx + (room.z - z) * room.nz + 0.719;
       for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
       walkBothWays(
@@ -243,7 +249,7 @@ for (const id of ["WAN", "WAS", "WON", "WOS", "WIN", "WIS", "WEN", "WES"]) {
         [
           [start.x, start.z],
           [outer.x, outer.z, outer.y],
-          place.walkIn,
+          place.walkIn!,
           [x + along * room.nx, z + along * room.nz],
           [room.x + 0.719 * room.nx, room.z + 0.719 * room.nz],
           [room.x - 1.944 * room.nx, room.z - 1.944 * room.nz, room.y],
@@ -257,7 +263,7 @@ for (const id of ["WAN", "WAS", "WON", "WOS", "WIN", "WIS", "WEN", "WES"]) {
 
 test("Lazaridis Hall public entrances, atrium and lecture room aisles connect", () => {
   const { x, z } = arrival(byId.LAZ);
-  const front = [[x, z], byId.LAZ.walkIn, laz.point(-11.31, 13)];
+  const front = [[x, z], byId.LAZ.walkIn!, laz.point(-11.31, 13)];
   const path = (...points: number[][]) =>
     points.map(([u, v]) => laz.point(u, v));
   for (const route of [
@@ -274,7 +280,7 @@ test("Lazaridis Hall public entrances, atrium and lecture room aisles connect", 
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -285,8 +291,8 @@ test("Lazaridis Hall public entrances, atrium and lecture room aisles connect", 
 test("Laurier Athletic Complex connects both entrances with the gallery, gym and weights", () => {
   const { x, z } = arrival(byId.WAC);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...athletic.point(u, v), y]);
-  const door = [[x, z], byId.WAC.walkIn];
+    points.map(([u, v, y]) => [...athletic.point(u, v), y!]);
+  const door = [[x, z], byId.WAC.walkIn!];
   const lobby = path([-13.62, 5.27, 0.08], [-13.62, -4.62], [0, -4.62]);
   for (const route of [
     [...door, ...path([-24, 4.87], [-33.82, 4.87, 0.08])],
@@ -318,7 +324,7 @@ test("Laurier Athletic Complex connects both entrances with the gallery, gym and
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -329,8 +335,8 @@ test("Laurier Athletic Complex connects both entrances with the gallery, gym and
 test("Laurier music lobby, performance areas and covered drive stay connected", () => {
   const { x, z } = arrival(byId.SCM);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...music.point(u, v), y]);
-  const entry = [[x, z], byId.SCM.walkIn, ...path([-1.76, -33.02, 0.086])];
+    points.map(([u, v, y]) => [...music.point(u, v), y!]);
+  const entry = [[x, z], byId.SCM.walkIn!, ...path([-1.76, -33.02, 0.086])];
   const hall = [
     ...entry,
     ...path(
@@ -365,7 +371,7 @@ test("Laurier music lobby, performance areas and covered drive stay connected", 
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -377,7 +383,7 @@ test("King Street Residence connects both doors, the lounge, laundry and sample 
   const { x, z } = arrival(byId.KSR);
   const path = (...points: number[][]) =>
     points.map(([u, v]) => ksr.point(u, v));
-  const lobby = [[x, z], byId.KSR.walkIn, ksr.point(-1.57, 1.35)];
+  const lobby = [[x, z], byId.KSR.walkIn!, ksr.point(-1.57, 1.35)];
   const hall = [...lobby, ksr.point(-1.57, -25.01)];
   for (const route of [
     [...lobby, ...path([-1.57, -0.94], [2.81, -0.94], [2.81, -6.49])],
@@ -391,7 +397,7 @@ test("King Street Residence connects both doors, the lounge, laundry and sample 
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -403,8 +409,8 @@ test("King Street Residence connects both doors, the lounge, laundry and sample 
 test("Laurier Library routes cross above and below the bridge and reach level three", () => {
   const { x, z } = arrival(byId.WLL);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...wll.point(u, v), y]);
-  const lobby = [[x, z], byId.WLL.walkIn, ...path([-1.36, -2.581, 1.6])];
+    points.map(([u, v, y]) => [...wll.point(u, v), y!]);
+  const lobby = [[x, z], byId.WLL.walkIn!, ...path([-1.36, -2.581, 1.6])];
   const stairs = path(
     [-1.36, -11.38],
     [-7.58, -11.38, 3.635],
@@ -447,7 +453,7 @@ test("Laurier Library routes cross above and below the bridge and reach level th
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -461,8 +467,8 @@ test("Laurier Library routes cross above and below the bridge and reach level th
 test("Fred Nichols Campus Centre connects the quad, Terrace, Concourse and Wilf’s stage", () => {
   const { x, z } = arrival(byId.FNCC);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...fncc.point(u, v), y]);
-  const lobby = [[x, z], byId.FNCC.walkIn];
+    points.map(([u, v, y]) => [...fncc.point(u, v), y!]);
+  const lobby = [[x, z], byId.FNCC.walkIn!];
   const upstairs = [
     ...lobby,
     ...path(
@@ -488,7 +494,7 @@ test("Fred Nichols Campus Centre connects the quad, Terrace, Concourse and Wilf�
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -502,10 +508,10 @@ test("Fred Nichols Campus Centre connects the quad, Terrace, Concourse and Wilf�
 test("Phil’s has a continuous basement route below the stepped shop walk", () => {
   const { x, z } = arrival(byId.PHIL);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...phils.point(u, v), y]);
+    points.map(([u, v, y]) => [...phils.point(u, v), y!]);
   const club = [
     [x, z],
-    byId.PHIL.walkIn,
+    byId.PHIL.walkIn!,
     ...path(
       [-29.01, -5.194, -1.579],
       [-23.54, -5.194, -3.427],
@@ -541,7 +547,7 @@ test("Phil’s has a continuous basement route below the stepped shop walk", () 
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -552,7 +558,7 @@ test("Phil’s has a continuous basement route below the stepped shop walk", () 
 test("Laurier Quad descends to the lawn and meets the Dining Hall across five tiers", () => {
   const { x, z } = arrival(byId.WQD);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...quad.point(u, v), y]);
+    points.map(([u, v, y]) => [...quad.point(u, v), y!]);
   const centre = [0.682, 0.481, -0.693];
   const lawn = [x, z, 0.112];
   for (const route of [
@@ -581,12 +587,12 @@ test("Laurier Quad descends to the lawn and meets the Dining Hall across five ti
     [
       ...path(centre, [0.682, -16.571], [-9.516, -16.571], [-14.803, -20.624]),
       [...dining.point(0.076, 26.432), 0.098],
-      [...byId.WDH.walkIn, 0.154],
+      [...byId.WDH.walkIn!, 0.154],
     ],
   ])
     walkBothWays(world.walls, route, route[0][2], doors);
   assert.equal(
-    groundY(...(byId.WQD.walkIn as [any, any])),
+    groundY(...(byId.WQD.walkIn as [number, number])),
     byId.WQD.walkHeight,
   );
   assert.match(laurierName(x, z), /Laurier Quad/);
@@ -595,8 +601,8 @@ test("Laurier Quad descends to the lawn and meets the Dining Hall across five ti
 test("Dining Hall connects the quad, north doors, food line and Solarium above the walk", () => {
   const { x, z } = arrival(byId.WDH);
   const route = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...dining.point(u, v), y]);
-  const entry = [[x, z], byId.WDH.walkIn];
+    points.map(([u, v, y]) => [...dining.point(u, v), y!]);
+  const entry = [[x, z], byId.WDH.walkIn!];
   const lobby = [...entry, ...route([0.076, 0.071, 0.154])];
   const west = [...lobby, ...route([-16.891, 0.071])];
   const landing = [
@@ -626,7 +632,12 @@ test("Dining Hall connects the quad, north doors, food line and Solarium above t
     route([-33.124, 3.113], [-33.124, 9.57, 0], [-33.124, 24.446, 0]),
   ]) {
     for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
-    walkBothWays(world.walls, path, groundY(...(path[0] as [any, any])), doors);
+    walkBothWays(
+      world.walls,
+      path,
+      groundY(...(path[0] as [number, number])),
+      doors,
+    );
   }
   assert.match(laurierName(...dining.point(11.428, -17.854), 4.162), /Senate/);
   const beneath = dining.point(-33.124, 13.973);
@@ -638,8 +649,8 @@ test("Dining Hall connects the quad, north doors, food line and Solarium above t
 test("Schlegel connects Peters, Service Laurier and seven classrooms around the sunken atrium", () => {
   const { x, z } = arrival(byId.WSB);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...schlegel.point(u, v), y]);
-  const entrance = [[x, z], byId.WSB.walkIn, ...path([5.579, -10.814, 0.163])];
+    points.map(([u, v, y]) => [...schlegel.point(u, v), y!]);
+  const entrance = [[x, z], byId.WSB.walkIn!, ...path([5.579, -10.814, 0.163])];
   const main = [...entrance, ...path([5.579, -4.421, 0.163])];
   const along = path([5.579, 9.724], [3.229, 9.724]);
   const centre = (half: number, y: number) =>
@@ -707,7 +718,7 @@ test("Schlegel connects Peters, Service Laurier and seven classrooms around the 
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -719,8 +730,12 @@ test("Schlegel connects Peters, Service Laurier and seven classrooms around the 
 test("Peters links the Welcome Centre, seven classrooms and three exterior entrances", () => {
   const { x, z } = arrival(byId.WPE);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...peters.point(u, v), y]);
-  const entrance = [[x, z], byId.WPE.walkIn, ...path([-33.982, 8.3625, 0.163])];
+    points.map(([u, v, y]) => [...peters.point(u, v), y!]);
+  const entrance = [
+    [x, z],
+    byId.WPE.walkIn!,
+    ...path([-33.982, 8.3625, 0.163]),
+  ];
   const foyer = [...entrance, ...path([-5.21, 8.3625, 0.163])];
   const crossing = [...foyer, ...path([-5.21, 5.639])];
   const returnStair = (landing: number, level: number) =>
@@ -764,7 +779,7 @@ test("Peters links the Welcome Centre, seven classrooms and three exterior entra
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -776,8 +791,8 @@ test("Peters links the Welcome Centre, seven classrooms and three exterior entra
 test("192 King connects both entrance stairs, the resource lounge and the upper Co-op floor", () => {
   const { x, z } = arrival(byId.K192);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...king192.point(u, v), y]);
-  const entry = [[x, z], byId.K192.walkIn, ...path([-3.62, -8.061, 0.996])];
+    points.map(([u, v, y]) => [...king192.point(u, v), y!]);
+  const entry = [[x, z], byId.K192.walkIn!, ...path([-3.62, -8.061, 0.996])];
   const lobby = [...entry, ...path([-3.62, 8.331, 0.996])];
   const upper = [
     ...entry,
@@ -826,7 +841,7 @@ test("192 King connects both entrance stairs, the resource lounge and the upper 
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -840,8 +855,8 @@ test("192 King connects both entrance stairs, the resource lounge and the upper 
 test("232 King connects the street entrance and Community Hub without crossing floors", () => {
   const { x, z } = arrival(byId.K232);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...king232.point(u, v), y]);
-  const entry = [[x, z], byId.K232.walkIn, ...path([-14.159, -0.4695, 0.084])];
+    points.map(([u, v, y]) => [...king232.point(u, v), y!]);
+  const entry = [[x, z], byId.K232.walkIn!, ...path([-14.159, -0.4695, 0.084])];
   const hall = [
     ...entry,
     ...path(
@@ -864,7 +879,7 @@ test("232 King connects the street entrance and Community Hub without crossing f
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -876,7 +891,7 @@ test("232 King connects the street entrance and Community Hub without crossing f
 
 test("King and University crossings, median opening and both stops stay walkable", () => {
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...kingUniversity.point(u, v), y]);
+    points.map(([u, v, y]) => [...kingUniversity.point(u, v), y!]);
   const king = (s: number, t: number): [number, number] => [s - 0.315 * t, t];
   for (const route of [
     path(
@@ -915,7 +930,7 @@ test("247 King links the crossing, shelter, corner doorway and deli counter", ()
   const { x, z } = arrival(byId.K247);
   const path = (...points: number[][]) =>
     points.map(([u, v]) => king247.point(u, v));
-  const entry = [[x, z], byId.K247.walkIn, ...path([23.44, 3.565])];
+  const entry = [[x, z], byId.K247.walkIn!, ...path([23.44, 3.565])];
   for (const route of [
     [...entry, ...path([23.44, 1.69])],
     [...entry, ...path([20.838, 3.565], [20.838, 7.927])],
@@ -934,12 +949,15 @@ test("247 King links the crossing, shelter, corner doorway and deli counter", ()
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
-  assert.equal(groundY(...(byId.K247.walkIn as [any, any])), 0.177);
-  assert.match(laurierName(...(byId.K247.walkIn as [any, any])), /Jersey Mike/);
+  assert.equal(groundY(...(byId.K247.walkIn as [number, number])), 0.177);
+  assert.match(
+    laurierName(...(byId.K247.walkIn as [number, number])),
+    /Jersey Mike/,
+  );
   assert.equal(groundY(x, z), 0.144);
 });
 
@@ -947,13 +965,13 @@ test("248 King approaches the lobby from both the steps and the side ramp", () =
   const { x, z } = arrival(byId.K248);
   const path = (...points: number[][]) =>
     points.map(([u, v]) => king248.point(u, v));
-  const steps = [[x, z], byId.K248.walkIn];
+  const steps = [[x, z], byId.K248.walkIn!];
   const ramp = [
     branch(-16.77, 8.95),
     branch(-16.77, 2.541),
     branch(-14.026, 2.541),
     branch(-14.026, -4.961),
-    byId.K248.walkIn,
+    byId.K248.walkIn!,
   ];
   const lounge = path([-6.887, -7.421], [-6.887, -1.664], [-10.489, -1.664]);
   const desk = path(
@@ -975,30 +993,25 @@ test("248 King approaches the lobby from both the steps and the side ramp", () =
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
   assert.equal(groundY(...branch(-15.347, -4.961)), 0.285);
-  assert.equal(groundY(...(byId.K248.walkIn as [any, any])), 0.419);
-  assert.match(laurierName(...(byId.K248.walkIn as [any, any])), /RBC/);
+  assert.equal(groundY(...(byId.K248.walkIn as [number, number])), 0.419);
+  assert.match(laurierName(...(byId.K248.walkIn as [number, number])), /RBC/);
 });
 
 test("Laurier Science links Bricker, the north walk and all three raked theatres", () => {
   const { x, z } = arrival(byId.WSC);
-  const path = (
-    ...points: (number[] | [number, number, number | undefined])[]
-  ) => points.map(([u, v, y]) => [...science.point(u, v), y]);
-  const south = [[x, z], byId.WSC.walkIn, ...path([25.036, 2.131])];
+  const path = (...points: number[][]) =>
+    points.map(([u, v, y]) => [...science.point(u, v), y!]);
+  const south = [[x, z], byId.WSC.walkIn!, ...path([25.036, 2.131])];
   const north = path([25.036, -26.224], [25.036, -4.747], [25.036, 2.131]);
   const cross = path([13.543, 2.131], [-14.182, 2.131], [-37.92, 2.131]);
-  const arc = (
-    r: number,
-    angle: number,
-    y?: number,
-  ): [number, number, number | undefined] => {
+  const arc = (r: number, angle: number, y?: number): number[] => {
     const a = (angle * Math.PI) / 180;
-    return [31.056 + r * Math.cos(a), 2.131 + r * Math.sin(a), y];
+    return [31.056 + r * Math.cos(a), 2.131 + r * Math.sin(a), y!];
   };
   const routes = [
     [...south, ...north.slice(0, -1).reverse()],
@@ -1021,13 +1034,15 @@ test("Laurier Science links Bricker, the north walk and all three raked theatres
     const aisle = path(
       [25.036, v],
       [30.042, v],
-      arc(6.511, side * 72),
+      arc(6.511, side * 72)!,
       arc(6.511, side * 54),
       arc(6.511, angle, 0.268),
       arc(12.697, angle, 1.113),
       arc(17.925, angle, 1.789),
     );
-    assert.ok(laurierName(...(aisle.at(-1)! as [any, any])).includes(name));
+    assert.ok(
+      laurierName(...(aisle.at(-1)! as [number, number])).includes(name),
+    );
     routes.push([...(side === 1 ? south : north), ...aisle]);
   }
   for (const route of routes) {
@@ -1035,7 +1050,7 @@ test("Laurier Science links Bricker, the north walk and all three raked theatres
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -1043,10 +1058,9 @@ test("Laurier Science links Bricker, the north walk and all three raked theatres
 
 test("Bricker Academic connects its lowered entrances, lecture wing, classrooms and lab", () => {
   const { x, z } = arrival(byId.WBA);
-  const path = (
-    ...points: (number[] | [number, number, number | undefined])[]
-  ) => points.map(([u, v, y]) => [...bricker.point(u, v), y]);
-  const entry = [[x, z], byId.WBA.walkIn, ...path([2.464, -1.323, -0.493])];
+  const path = (...points: number[][]) =>
+    points.map(([u, v, y]) => [...bricker.point(u, v), y!]);
+  const entry = [[x, z], byId.WBA.walkIn!, ...path([2.464, -1.323, -0.493])];
   const routes = [
     [...entry, ...path([2.464, -15.11], [2.464, -22.23, 0.067])],
     path([0.094, 20.638], [0.094, 12.93, -0.493], [2.464, 12.93]),
@@ -1056,23 +1070,21 @@ test("Bricker Academic connects its lowered entrances, lecture wing, classrooms 
     ["BA101", -21.324, 4.366, 0.078, -1],
     ["BA102", -20.461, -5.08, 0.242, 1],
   ] as [string, number, number, number, number][]) {
-    const at = (
-      d: number,
-      v: number,
-      y?: number,
-    ): [number, number, number | undefined] => [
+    const at = (d: number, v: number, y?: number): number[] => [
       cx - d * Math.cos(a) - v * Math.sin(a),
       cz - d * Math.sin(a) + v * Math.cos(a),
-      y,
+      y!,
     ];
     const aisle = path(
-      at(1.118, side * 3.109),
+      at(1.118, side * 3.109)!,
       at(3.327, side * 3.109),
       at(3.327, 0, -0.493),
       at(9.016, 0, 0.162),
       at(14.868, 0, 0.948),
     );
-    assert.ok(laurierName(...(aisle.at(-1) as [any, any])).includes(name));
+    assert.ok(
+      laurierName(...(aisle.at(-1) as [number, number])).includes(name),
+    );
     routes.push([...entry, ...path([-17.938, -1.323]), ...aisle]);
   }
   for (const [name, u, v, end] of [
@@ -1088,7 +1100,9 @@ test("Bricker Academic connects its lowered entrances, lecture wing, classrooms 
       [u + 1.026, v],
       [end, v, -0.493],
     );
-    assert.ok(laurierName(...(aisle.at(-1) as [any, any])).includes(name));
+    assert.ok(
+      laurierName(...(aisle.at(-1) as [number, number])).includes(name),
+    );
     routes.push([...entry, ...aisle]);
   }
   for (const route of routes) {
@@ -1096,7 +1110,7 @@ test("Bricker Academic connects its lowered entrances, lecture wing, classrooms 
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -1106,8 +1120,8 @@ test("Ansley Alumni Field has open gates, two climbable stands and clear sidelin
   const { x, z } = arrival(byId.AAF);
   const path = (...pts: number[][]) =>
     pts.map(([u, v, y]) => [...alumni.point(u, v), y]);
-  const centre = byId.AAF.walkIn;
-  assert.match(laurierName(...(centre as [any, any])), /Ansley Alumni/);
+  const centre = byId.AAF.walkIn!;
+  assert.match(laurierName(...(centre as [number, number])), /Ansley Alumni/);
   const routes = [
     [[x, z], centre, ...path([-4.381, -31.04], [-4.381, -42.84])],
     [...path([6.653, 44.374], [6.653, 32.434, 0.172]), centre],
@@ -1134,17 +1148,24 @@ test("Ansley Alumni Field has open gates, two climbable stands and clear sidelin
       [u, 41.06, 1.28],
       [u + 4.077, 41.06, 1.28],
     );
-    assert.match(laurierName(...(aisle.at(-1) as [any, any])), /Bleachers/);
+    assert.match(
+      laurierName(...(aisle.at(-1) as [number, number])),
+      /Bleachers/,
+    );
     routes.push(aisle);
   }
   for (const route of routes)
-    walkBothWays(world.walls, route, groundY(...(route[0] as [any, any])));
+    walkBothWays(
+      world.walls,
+      route,
+      groundY(...(route[0] as [number, number])),
+    );
 });
 test("Morty’s patio gate, dining aisle, raised bar and north doors connect in both directions", () => {
   const { x, z } = arrival(byId.K272);
   const route = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...mortys.point(u, v), y]);
-  const entry = [[x, z], ...route([-17.08, -1.789, 0.164]), byId.K272.walkIn];
+    points.map(([u, v, y]) => [...mortys.point(u, v), y!]);
+  const entry = [[x, z], ...route([-17.08, -1.789, 0.164]), byId.K272.walkIn!];
   for (const path of [
     [...entry, ...route([-12.953, -6.558, 0.164], [-12.953, -8.754, 0.081])],
     [...entry, ...route([-12.953, 1.024, 0.389])],
@@ -1156,7 +1177,12 @@ test("Morty’s patio gate, dining aisle, raised bar and north doors connect in 
     ],
   ]) {
     for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
-    walkBothWays(world.walls, path, groundY(...(path[0] as [any, any])), doors);
+    walkBothWays(
+      world.walls,
+      path,
+      groundY(...(path[0] as [number, number])),
+      doors,
+    );
   }
   assert.match(laurierName(...mortys.point(-17, -1.789)), /Patio/);
   assert.match(laurierName(...mortys.point(-12.953, 1.024)), /Bar/);
@@ -1165,8 +1191,8 @@ test("Morty’s patio gate, dining aisle, raised bar and north doors connect in 
 test("Theatre Auditorium connects the music box office, Midcampus steps, rake and stage", () => {
   const { x, z } = arrival(byId.WTA);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...theatre.point(u, v), y]);
-  const foyer = [[x, z], byId.WTA.walkIn];
+    points.map(([u, v, y]) => [...theatre.point(u, v), y!]);
+  const foyer = [[x, z], byId.WTA.walkIn!];
   const house = [...foyer, ...path([9.674, -18.923], [9.674, -3.516, 0.72])];
   const centre = [...house, ...path([0.721, -3.516, 0.72])];
   for (const route of [
@@ -1192,7 +1218,7 @@ test("Theatre Auditorium connects the music box office, Midcampus steps, rake an
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -1208,7 +1234,7 @@ test("DAWB links Lot 42 and the Library side to the Concourse and all 11 classro
     y?: number | string,
   ): [number, number, string | number | undefined] => [...woods.point(u, v), y];
   const levels = [0.155, 4.177, 8.554, 12.931, 17.308];
-  const lobby = [[x, z], byId.DAWB.walkIn, point(2.618, 2.05, levels[0])];
+  const lobby = [[x, z], byId.DAWB.walkIn!, point(2.618, 2.05, levels[0])];
   const west = [
     ...lobby,
     point(-16.749, 2.05),
@@ -1251,15 +1277,18 @@ test("DAWB links Lot 42 and the Library side to the Concourse and all 11 classro
   assert.deepEqual(woodsRooms.map(([name]) => name).sort(), expected);
   for (const [room, , , , , y, u, v] of woodsRooms) {
     const dest = point(u, v + Math.sign(v - 2.05) * 1.915, y);
-    assert.equal((laurierName as any)(...(dest as any)), "DAWB " + room);
+    assert.equal(
+      laurierName(...(dest as [number, number, number])),
+      "DAWB " + room,
+    );
     routes.push([...halls[levels.indexOf(y)], point(u, 2.05), dest]);
   }
   for (const route of routes) {
     for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
     walkBothWays(
       world.walls,
-      route,
-      groundY(...(route[0] as [any, any])),
+      route as number[][],
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -1268,8 +1297,8 @@ test("DAWB links Lot 42 and the Library side to the Concourse and all 11 classro
 test("Student Services links the Quad patio, graduate lounge, Wellness Centre and Solarium", () => {
   const { x, z } = arrival(byId.WSS);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...services.point(u, v), y]);
-  const entry = [[x, z], byId.WSS.walkIn, ...path([2.401, 0.529, 0.158])];
+    points.map(([u, v, y]) => [...services.point(u, v), y!]);
+  const entry = [[x, z], byId.WSS.walkIn!, ...path([2.401, 0.529, 0.158])];
   const desk = [
     ...entry,
     ...path(
@@ -1296,7 +1325,7 @@ test("Student Services links the Quad patio, graduate lounge, Wellness Centre an
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -1312,8 +1341,8 @@ test("Student Services links the Quad patio, graduate lounge, Wellness Centre an
 test("Macdonald House connects the Quad to laundry, shared lounges and doubles on both floors", () => {
   const { x, z } = arrival(byId.WMD);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...macdonald.point(u, v), y]);
-  const hall = [[x, z], byId.WMD.walkIn, ...path([-1.548, 0, 0.174])];
+    points.map(([u, v, y]) => [...macdonald.point(u, v), y!]);
+  const hall = [[x, z], byId.WMD.walkIn!, ...path([-1.548, 0, 0.174])];
   const first = [...hall, ...path([-1.548, 2.741], [8.463, 2.741, 3.414])];
   const second = [...first, ...path([8.463, 4.918], [-1.548, 4.918, 6.438])];
   const routes = [
@@ -1332,21 +1361,24 @@ test("Macdonald House connects the Quad to laundry, shared lounges and doubles o
   for (const [start, u, y] of [
     [first, 8.463, 3.414],
     [second, -1.548, 6.438],
-  ]) {
-    const landing = [...(start as any), ...path([u as any, 0, y as any])];
+  ] as [number[][], number, number][]) {
+    const landing = [...start, ...path([u, 0, y])];
     for (const room of [-5.568, -1.548, 2.472])
       routes.push([
         ...landing,
-        ...path([room, 0, y as any], [room, -4.39, y as any]),
+        ...path([room, 0, y as number], [room, -4.39, y as number]),
       ]);
-    routes.push([...landing, ...path([-6.954, 0], [-6.954, 8.573, y as any])]);
+    routes.push([
+      ...landing,
+      ...path([-6.954, 0], [-6.954, 8.573, y as number]),
+    ]);
   }
   for (const route of routes) {
     for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
     walkBothWays(
       world.walls,
       route,
-      groundY(...(route[0] as [any, any])),
+      groundY(...(route[0] as [number, number])),
       doors,
     );
   }
@@ -1358,11 +1390,11 @@ test("Macdonald House connects the Quad to laundry, shared lounges and doubles o
 test("Bhima’s Warung connects King to the patio and dining room, with separate stairs to the shop", () => {
   const { x, z } = arrival(byId.K262);
   const route = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...bhimas.point(u, v), y]);
+    points.map(([u, v, y]) => [...bhimas.point(u, v), y!]);
   const entry = [
     [x, z],
     ...route([-19.77, -1.519, 0.234], [-15.08, -1.519, 0.369]),
-    byId.K262.walkIn,
+    byId.K262.walkIn!,
   ];
   for (const path of [
     [...entry, ...route([0.827, -1.519, 0.423])],
@@ -1386,7 +1418,12 @@ test("Bhima’s Warung connects King to the patio and dining room, with separate
     ),
   ]) {
     for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
-    walkBothWays(world.walls, path, groundY(...(path[0] as [any, any])), doors);
+    walkBothWays(
+      world.walls,
+      path,
+      groundY(...(path[0] as [number, number])),
+      doors,
+    );
   }
   assert.match(laurierName(...bhimas.point(-14, -1.519)), /Patio/);
   assert.equal(
@@ -1399,10 +1436,10 @@ test("Bhima’s Warung connects King to the patio and dining room, with separate
 test("Osmow’s connects King Street and the north court through the dining room", () => {
   const { x, z } = arrival(byId.K210);
   const route = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...osmows.point(u, v), y]);
+    points.map(([u, v, y]) => [...osmows.point(u, v), y!]);
   const counter = route([-2.11, 0], [0.071, 0.32, 0.164]);
   for (const path of [
-    [[x, z], ...route([-15.3, 0, 0.135]), byId.K210.walkIn, ...counter],
+    [[x, z], ...route([-15.3, 0, 0.135]), byId.K210.walkIn!, ...counter],
     [
       ...route(
         [-0.915, -7.51],
@@ -1412,13 +1449,18 @@ test("Osmow’s connects King Street and the north court through the dining room
       ),
       ...counter.slice(1),
     ],
-    [byId.K210.walkIn, ...route([-4.041, 0], [-4.041, 2.397, 0.164])],
+    [byId.K210.walkIn!, ...route([-4.041, 0], [-4.041, 2.397, 0.164])],
   ]) {
     for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
-    walkBothWays(world.walls, path, groundY(...(path[0] as [any, any])), doors);
+    walkBothWays(
+      world.walls,
+      path,
+      groundY(...(path[0] as [number, number])),
+      doors,
+    );
   }
   assert.equal(
-    laurierName(...(byId.K210.walkIn as [any]), 0.164),
+    laurierName(...(byId.K210.walkIn as [number]), 0.164),
     "Osmow’s Shawarma",
   );
   assert.equal(laurierName(...osmows.point(-0.915, -5.12), 0.132), "");

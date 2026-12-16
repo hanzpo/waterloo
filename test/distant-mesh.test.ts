@@ -27,7 +27,7 @@ test("Leaf indices use their own UVs and stay out of solid and sun passes", () =
   const parsed = unpackDistance(bytes);
   for (const k of ["solid", "glass", "sun", "leaves", "uv", "positions"])
     assert.deepEqual(
-      [...(parsed[k as keyof typeof parsed] as any)],
+      [...(parsed[k as keyof typeof parsed] as Uint16Array | Uint8Array)],
       inputs[k as keyof typeof inputs],
       k,
     );

@@ -1,3 +1,6 @@
+import type { SkinnedMesh } from "three";
+import type { SceneMesh } from "../src/types.ts";
+import type { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -19,17 +22,17 @@ async function model(name: string) {
   const loader = new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
     .setKTX2Loader({
-      load: (_: any, done: any) => done(new Texture() as any),
-    } as any);
+      load: (_: string, done: (t: Texture) => void) => done(new Texture()),
+    } as KTX2Loader);
   const previous = globalThis.self;
-  globalThis.self = globalThis as any;
+  globalThis.self = globalThis as typeof globalThis.self;
   try {
     return await loader.parseAsync(
       data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
       "",
     );
   } finally {
-    if (previous === undefined) delete (globalThis as any).self;
+    if (previous === undefined) delete (globalThis as { self?: unknown }).self;
     else globalThis.self = previous;
   }
 }
@@ -41,27 +44,28 @@ test("Lime · all four skinned riders keep soles on the mat and fingertips over 
     const source = await model(name);
     const cast = actorLibrary(source, id, () => source, false, null, lime);
     const body = cast.make(appearance(id, id, 0), true);
-    const bike = createLime(body.lime);
+    const bike = createLime(body.lime!);
     const p = new Player();
     const pose = studentPose(body, p, () => 0);
     const mesh = body.scene.getObjectByProperty("isSkinnedMesh", true)!;
     const at = (k: number) =>
-      (mesh as any)
+      (mesh as SceneMesh)
         .getVertexPosition(k, new Vector3())
         .applyMatrix4(mesh.matrixWorld);
     body.scene.updateMatrixWorld(true);
-    const soles = [[] as any[], [] as any[]];
+    const soles = [[], [] as number[]];
     const pads = {
-      index_L: [] as any[],
-      middle_L: [] as any[],
-      index_R: [] as any[],
-      middle_R: [] as any[],
+      index_L: [] as number[],
+      middle_L: [] as number[],
+      index_R: [] as number[],
+      middle_R: [] as number[],
     };
-    const { skinIndex } = (mesh as any).geometry.attributes;
+    const { skinIndex } = (mesh as SceneMesh).geometry.attributes;
     for (let k = 0; k < skinIndex.count; k++) {
       const point = at(k);
       if (point.y < 0.018) soles[Number(point.x > 0)].push(k);
-      const joint = (mesh as any).skeleton.bones[skinIndex.getX(k)].name;
+      const joint = (mesh as SkinnedMesh).skeleton.bones[skinIndex.getX(k)]
+        .name;
       pads[joint.replace(/_0[23]_/, "_") as keyof typeof pads]?.push(k);
     }
     pose(0.2);
@@ -71,7 +75,7 @@ test("Lime · all four skinned riders keep soles on the mat and fingertips over 
       for (const state of ["ride", "brake"]) {
         p.change(state);
         const sample = pose(0.62);
-        bike.update(sample);
+        bike.update(sample!);
         body.scene.updateMatrixWorld(true);
         bike.root.updateMatrixWorld(true);
         for (const side of [1, -1]) {
@@ -159,15 +163,15 @@ test("Lime · fast travel reuses nearby parked rigs and keeps distant stops out 
     { x: 58.21, z: 222.53, angle: 2.8 },
   ];
   const update = limeRigs(scene, new Group(), { lime }, fleet);
-  update(fleet[0], null);
+  update(fleet[0] as Player, null);
   assert.equal(scene.children.length, 1);
   const parked = scene.children[0];
-  update(fleet[1], null);
+  update(fleet[1] as Player, null);
   assert.equal(scene.children.length, 1);
   assert.equal(scene.children[0], parked);
   assert.equal(parked.position.x, fleet[1].x);
   assert.equal(parked.rotation.y, fleet[1].angle);
-  update({ ...fleet[1], indoor: true }, null);
+  update({ ...fleet[1], indoor: true } as Player, null);
   assert.equal(scene.children.length, 0);
 });
 

@@ -1,4 +1,3 @@
-import type { Point } from "../src/types.ts";
 import { north, shopDoors, registers } from "../src/plaza-floor.ts";
 const row = (...pts: number[][]) =>
   pts.map((local) => {
@@ -62,7 +61,7 @@ shopRoutes.push([
 import { pho, phoDoors, phoSurface, phoRegisters } from "../src/pho-floor.ts";
 import { eastGrade } from "../src/east-grade.ts";
 import { arrival, byId } from "../src/places.ts";
-const diagonal = (...pts: (Point | number[])[]) =>
+const diagonal = (...pts: number[][]) =>
   pts.map((p) => {
     const [x, z] = pho.point(...(p as [number]));
     return [x, z, phoSurface(x, z) ?? eastGrade(x, z)];
@@ -118,7 +117,7 @@ import {
   westSurface,
   cash,
 } from "../src/west-plaza-floor.ts";
-const stripRoute = (...points: (number[] | Point)[]) =>
+const stripRoute = (...points: number[][]) =>
   points.map((p) => {
     const pt = strip.point(...(p as [number]));
     return [...pt, westSurface(...pt) ?? eastGrade(...pt)];

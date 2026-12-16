@@ -1,3 +1,4 @@
+import type { SkinnedMesh } from "three";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -17,7 +18,7 @@ async function load(name: string) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.register((parser) => ({
     name: "shapeOnly",
-    beforeRoot(): any {
+    async beforeRoot() {
       parser.loadMaterial = async () => new MeshStandardMaterial();
     },
   }));
@@ -40,8 +41,8 @@ test("A cyclist sits on the saddle with the feet on the turning pedals and the h
   pose(0.2);
   const bones = Object.fromEntries(
     (
-      rig.scene.getObjectByProperty("isSkinnedMesh", true)! as any
-    ).skeleton.bones.map((b: any) => [b.name, b]),
+      rig.scene.getObjectByProperty("isSkinnedMesh", true) as SkinnedMesh
+    ).skeleton.bones.map((b) => [b.name, b]),
   );
   const point = (n: string) => bones[n].getWorldPosition(new Vector3());
   player.board = { x: 0, z: 0, angle: 0, kind: "bike" };

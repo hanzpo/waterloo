@@ -2,16 +2,29 @@
 // colliders. Keep a small spatial index for each building. Looking up
 // two short rays should not require traversing the entire campus.
 import type { SceneMesh } from "../src/types.ts";
-import type { Object3D, Raycaster } from "three";
+import type {
+  BufferGeometry,
+  Intersection,
+  MeshStandardMaterial,
+  Object3D,
+  Raycaster,
+} from "three";
 import { Box3, Matrix4, Mesh, Vector3 } from "three";
 
-export function indexRoutes(world: SceneMesh) {
-  const cache = new Map<Object3D | undefined, Map<any, any>>();
+interface Entry {
+  proxy: Mesh;
+  bounds: Box3;
+  start: number;
+  count: number;
+}
+
+export function indexRoutes(world: Object3D) {
+  const cache = new Map<Object3D | undefined, Map<number, Entry[]>>();
   const cell = (x: number) => Math.floor(x / 6);
   const scratch = new Vector3(),
     m = new Matrix4();
   function build(group: Object3D) {
-    const cells = new Map<number, any>();
+    const cells = new Map<number, Entry[]>();
     function insert(mesh: SceneMesh, matrix: Matrix4) {
       const { geometry, material } = mesh;
       const n = geometry.index?.count ?? geometry.attributes.position.count;
@@ -39,7 +52,7 @@ export function indexRoutes(world: SceneMesh) {
           for (let z = cell(bounds.min.z); z <= cell(bounds.max.z); z++) {
             const key = x * 65536 + z;
             if (!cells.has(key)) cells.set(key, []);
-            cells.get(key).push(entry);
+            cells.get(key)!.push(entry);
           }
         }
       }
@@ -48,7 +61,7 @@ export function indexRoutes(world: SceneMesh) {
       if (!o.isMesh || o.userData.drawOnly || o.userData.range) return;
       if (!o.isInstancedMesh) return insert(o, o.matrixWorld);
       for (let i = 0; i < o.count; i++) {
-        (o as any).getMatrixAt(i, m);
+        o.getMatrixAt!(i, m);
         insert(o, m.premultiply(o.matrixWorld));
       }
     });
@@ -62,7 +75,7 @@ export function indexRoutes(world: SceneMesh) {
       x1 = cell(Math.max(origin.x, end.x));
     const z0 = cell(Math.min(origin.z, end.z)),
       z1 = cell(Math.max(origin.z, end.z));
-    const hits: any[] = [];
+    const hits: Intersection<Mesh<BufferGeometry, MeshStandardMaterial>>[] = [];
     for (const group of groups) {
       if (!cache.has(group)) cache.set(group, build(group!));
       const cells = cache.get(group)!;

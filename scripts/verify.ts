@@ -1,5 +1,5 @@
-import type { Texture } from "three";
-import type { SceneMesh } from "../src/types.ts";
+import type { CanvasTexture, Texture, Vector3 } from "three";
+import type { Action, SceneMesh } from "../src/types.ts";
 import { startGame } from "./start-game.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -50,14 +50,17 @@ try {
       const m = o.material,
         map = m?.map;
       if (
-        !(map! as any)?.isCanvasTexture ||
+        !(map as CanvasTexture | null)?.isCanvasTexture ||
         map!.image ||
-        tested.has(map as any)
+        tested.has(map!)
       )
         return;
-      tested.add(map as any);
-      (m.onBeforeRender as any)();
-      if (!(map!.image as any)?.width || !(map!.image as any).height)
+      tested.add(map!);
+      (m.onBeforeRender as () => void)();
+      if (
+        !(map!.image as ImageData)?.width ||
+        !(map!.image as ImageData).height
+      )
         throw Error("No sign image at " + o.position.toArray());
       map!.dispose();
     });
@@ -75,66 +78,59 @@ try {
         g.world.walls.remove(car.edge);
         car.edge = null;
       }
-    const failures: (string | number)[][] = [];
+    const failures: (string | number | number[])[][] = [];
     let visited = 0,
       counters = 0;
-    for (const place of Object.values(g.byId).filter(
-      (q) => (q as any).interior,
-    )) {
+    for (const place of Object.values(g.byId).filter((q) => q.interior)) {
       g.travel(place);
       let near = Infinity;
       for (let i = 0; i < 1620; i++) {
-        const distance = Math.hypot(
-          p.x - (place as any).x,
-          p.z - (place as any).z,
-        );
+        const distance = Math.hypot(p.x - place.x, p.z - place.z);
         near = Math.min(near, distance);
-        if (distance < ((place as any).store ? 2.44 : 3.6)) break;
+        if (distance < (place.store ? 2.44 : 3.6)) break;
         stepThroughDoors();
         p.step(
           1 / 90,
           { x: 0, y: 1, run: true },
-          Math.atan2(p.x - (place as any).x, p.z - (place as any).z),
+          Math.atan2(p.x - place.x, p.z - place.z),
           g.active.walls,
           false,
         );
       }
-      if (near >= ((place as any).store ? 2.44 : 3.6))
-        failures.push([(place as any).id, "door", near]);
+      if (near >= (place.store ? 2.44 : 3.6))
+        failures.push([place.id, "door", near]);
       g.enter(place);
       visited++;
-      const stores = g.active.actions.filter(
-        (a: any) =>
-          a.store &&
-          (!(place as any).walkIn || a.building === (place as any).id),
+      const stores = (g.active.actions as Action[]).filter(
+        (a) => a.store && (!place.walkIn || a.building === place.id),
       );
       if (
         stores.length !==
-        ((place as any).store
+        (place.store
           ? 1
-          : (outlets as any)[(place as any).id]?.length || 0)
+          : outlets[place.id as keyof typeof outlets]?.length || 0)
       )
-        failures.push([(place as any).id, "missing"]);
-      if ((place as any).store) {
+        failures.push([place.id, "missing"]);
+      if (place.store) {
         const goal = stores[0];
         for (
           let i = 0;
           i < 420 && Math.hypot(p.x - goal.x, p.z - goal.z) > 1.7;
           i++
         ) {
-          if ((place as any).walkIn) stepThroughDoors();
+          if (place.walkIn) stepThroughDoors();
           p.step(
             1 / 90,
             { x: 0, y: 1, run: true },
             Math.atan2(p.x - goal.x, p.z - goal.z),
             g.active.walls,
-            !(place as any).walkIn,
+            !place.walkIn,
           );
         }
         if (Math.hypot(p.x - goal.x, p.z - goal.z) > 2.19)
-          failures.push([(place as any).id, "aisle"]);
+          failures.push([place.id, "aisle"]);
       }
-      stores.forEach((a: any, i: number) => {
+      stores.forEach((a, i) => {
         counters++;
         g.enter(place, i);
         if (
@@ -143,7 +139,7 @@ try {
             .getAttribute("aria-label")!
             .includes(a.name)
         )
-          failures.push([(place as any).id, a.name, "prompt"]);
+          failures.push([place.id, a.name, "prompt"]);
         if (
           g.active.walls.resolve(p, 0.31) ||
           g.active.layout.some(
@@ -153,7 +149,7 @@ try {
               Math.abs(z - p.z) < d / 2,
           )
         )
-          failures.push([(place as any).id, a.name, "obstruction"]);
+          failures.push([place.id, a.name, "obstruction"]);
       });
     }
     // Run the real steering and collision solver through each MC doorway,
@@ -161,69 +157,75 @@ try {
     g.travel(g.byId.MC);
     const { indexRoutes } = await import("/scripts/route-geometry.ts");
     const intersection = indexRoutes(g.world.group);
-    const studentMeshes = g.world.group.children.filter((o: any) =>
+    const studentMeshes = g.world.group.children.filter((o) =>
       o.name.startsWith("SLC"),
     );
     const libraryMeshes = g.world.group.children.filter(
-      (o: any) => o.name.startsWith("LIB") && o.name !== "LIB Lift",
+      (o) => o.name.startsWith("LIB") && o.name !== "LIB Lift",
     );
     for (const [name, route] of walks) {
       const [a, b, startHeight = 0] = route[0];
-      p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b), startHeight);
+      p.place(
+        a,
+        b,
+        Math.atan2(route[1][0]! - a!, route[1][1]! - b!),
+        startHeight,
+      );
       const models = new Set(
-        (name as any).startsWith("Plaza ")
+        name.startsWith("Plaza ")
           ? ["Plaza", "PH", "West", "Court"]
-          : (name as any).startsWith("PSE") ||
-              (name as any).startsWith("E5 ") ||
-              (name as any).startsWith("E6 ") ||
-              (name as any).startsWith("E3 ") ||
-              (name as any).startsWith("DC 2836B")
+          : name.startsWith("PSE") ||
+              name.startsWith("E5 ") ||
+              name.startsWith("E6 ") ||
+              name.startsWith("E3 ") ||
+              name.startsWith("DC 2836B")
             ? ["PSE", "E5", "E6", "E3"]
-            : (name as any).startsWith("C2")
+            : name.startsWith("C2")
               ? ["C2", "C2 passages", "DC", "MC", "MC 02", "ESC"]
-              : (name as any).startsWith("MC")
+              : name.startsWith("MC")
                 ? ["MC", "QNC", "MC bridge", "MC 02", "MC 03", "SLC"]
-                : (name as any).startsWith("QNC")
+                : name.startsWith("QNC")
                   ? ["QNC", "B2"]
-                  : (name as any).startsWith("STC") ||
-                      (name as any).startsWith("B2")
+                  : name.startsWith("STC") || name.startsWith("B2")
                     ? ["STC", "B2"]
                     : [],
       );
-      const chunks = g.world.group.children.filter((q: any) =>
-        models.has(q.name),
-      );
-      if ((name as any).startsWith("DC"))
+      const chunks = g.world.group.children.filter((q) => models.has(q.name));
+      if (name.startsWith("DC"))
         chunks.push(
           ...g.world.group.children.filter(
-            (o: any) => o.name === "DC" || o.name === "DC 01",
+            (o) => o.name === "DC" || o.name === "DC 01",
           ),
         );
-      if ((name as any).startsWith("SLC")) chunks.push(...studentMeshes);
-      if ((name as any).startsWith("LIB")) chunks.push(...libraryMeshes);
+      if (name.startsWith("SLC")) chunks.push(...studentMeshes);
+      if (name.startsWith("LIB")) chunks.push(...libraryMeshes);
       const studentCheck =
-        (name as any).startsWith("PSE") ||
-        (name as any).startsWith("E3 ") ||
-        (name as any).startsWith("E5 ") ||
-        (name as any).startsWith("E6 ") ||
-        (name as any).startsWith("C2") ||
-        (name as any).startsWith("DC") ||
-        (name as any).startsWith("SLC") ||
-        (name as any).startsWith("LIB");
+        name.startsWith("PSE") ||
+        name.startsWith("E3 ") ||
+        name.startsWith("E5 ") ||
+        name.startsWith("E6 ") ||
+        name.startsWith("C2") ||
+        name.startsWith("DC") ||
+        name.startsWith("SLC") ||
+        name.startsWith("LIB");
       const ray = new g.Raycaster();
-      let last: any;
+      let last!: Vector3;
       for (const [u, v, level] of [
         ...route.slice(1),
-        ...(route.slice(0, -1) as any).reverse(),
+        ...(route.slice(0, -1) as number[][]).reverse(),
       ]) {
         if (chunks.length) last = g.camera.position.clone().set(p.x, p.y, p.z);
-        for (let i = 0; i < 2000 && Math.hypot(p.x - u, p.z - v) > 0.095; i++) {
+        for (
+          let i = 0;
+          i < 2000 && Math.hypot(p.x - u!, p.z - v!) > 0.095;
+          i++
+        ) {
           const height = p.y;
           stepThroughDoors();
           p.step(
             1 / 90,
             { x: 0, y: 1, run: true },
-            Math.atan2(p.x - u, p.z - v),
+            Math.atan2(p.x - u!, p.z - v!),
             g.world.walls,
             false,
           );
@@ -231,11 +233,11 @@ try {
           // still go through an uncut panel in the GLB.
           if (
             chunks.length &&
-            ((((name as any).startsWith("MC") || studentCheck) &&
+            (((name.startsWith("MC") || studentCheck) &&
             (Math.abs(p.y - height) > 0.0005 || Math.abs(p.y - last.y) > 0.0005)
               ? i % 4 === 3
               : i % 31 === 30) ||
-              Math.hypot(p.x - u, p.z - v) <= 0.095)
+              Math.hypot(p.x - u!, p.z - v!) <= 0.095)
           ) {
             const delta = g.camera.position
               .clone()
@@ -266,9 +268,9 @@ try {
             break;
           }
         }
-        if (level !== undefined && Math.abs(level - p.y) > 0.064)
+        if (level !== undefined && Math.abs(level! - p.y) > 0.064)
           failures.push([name, "wrong floor", p.y, level]);
-        if (Math.hypot(p.x - u, p.z - v) > 0.1) {
+        if (Math.hypot(p.x - u!, p.z - v!) > 0.1) {
           failures.push([name, "passage", u, v, p.x, p.z]);
           break;
         }
@@ -279,7 +281,7 @@ try {
       p.step(1 / 90, { x: 0, y: 1, run: true }, 0.34, g.world.walls, false);
     if (p.z >= 23) failures.push(["underpass", p.x, p.z]);
     const bones = ["upperarm_L", "upperarm_R", "forearm_L", "forearm_R"].map(
-      (name) => g.student.scene.getObjectByName(name),
+      (name) => g.student.scene.getObjectByName(name)!,
     );
     const prev = bones.map((o) => o.quaternion.clone());
     let max = 0,

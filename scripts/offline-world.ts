@@ -2,8 +2,11 @@
 // Give the sign painters an empty canvas. Only its dimensions are meaningful
 // here. Never use this fixture to check lettering, pixels or visual quality.
 
+import type { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { existsSync, readFileSync } from "node:fs";
 import { Texture, TextureLoader } from "three";
+import type { Group } from "three";
+import type { SceneMesh } from "../src/types.ts";
 import { campusPlan } from "../src/footprints.ts";
 
 export async function offlineWorld({
@@ -16,25 +19,25 @@ export async function offlineWorld({
   cityArea?: number[];
 } = {}) {
   const context = new Proxy(
-    { measureText: (s: any) => ({ width: s.length * 10 }) },
+    { measureText: (s: string) => ({ width: s.length * 10 }) },
     {
-      get: (target: any, prop: string) =>
+      get: (target, prop: string) =>
         target[prop as keyof typeof target] ?? (() => context),
     },
   );
   const originalSelf = globalThis.self;
   const original = TextureLoader.prototype.load;
   globalThis.document = {
-    createElement: () => ({ getContext: () => context }) as any,
-  } as any;
+    createElement: () => ({ getContext: () => context }),
+  } as unknown as Document;
   globalThis.Path2D = function () {
     return context;
-  } as any;
+  } as unknown as typeof Path2D;
   TextureLoader.prototype.load = function (url: string) {
     const map = new Texture();
     map.name = url;
     return map;
-  } as any;
+  } as unknown as typeof original;
   try {
     const { prepare, textures } = await import("../src/build.ts");
     prepare();
@@ -46,9 +49,12 @@ export async function offlineWorld({
     const { installPAC } = await import("../src/pac-hall.ts");
     const { installDoors } = await import("../src/doors.ts");
     const file = new URL("../public/campus.json", import.meta.url);
-    const world = outdoors(campusPlan(JSON.parse(readFileSync(file) as any)), {
-      city: !!cityArea,
-    });
+    const world = outdoors(
+      campusPlan(JSON.parse(readFileSync(file) as unknown as string)),
+      {
+        city: !!cityArea,
+      },
+    );
     if (cityArea) {
       const { buildCityTile, outskirts } = await import("../src/city.ts");
       const { mergeMallPaving } = await import("../src/conestoga-city.ts");
@@ -58,7 +64,9 @@ export async function offlineWorld({
       if (x0 < -1400 || z0 < -1400 || x1 > 1400 || z1 > 1400)
         world.group.add(outskirts());
       const json = (file: string | URL) =>
-        JSON.parse(readFileSync(new URL(file, import.meta.url)) as any);
+        JSON.parse(
+          readFileSync(new URL(file, import.meta.url)) as unknown as string,
+        );
       const streets = new Set(json("../src/street-tiles.json"));
       for (const key of json("../public/city/index.json").tiles) {
         const [x, z] = key.split("_").map((n: number) => +n * tileSize);
@@ -85,8 +93,8 @@ export async function offlineWorld({
     const library = installLibrary(world);
     const elevators = installCampusLifts(world, library);
     installStudent(world);
-    world.athletics = installPAC(world);
-    for (const { group } of world.athletics.areas) group.visible = true;
+    const athletics = installPAC(world);
+    for (const { group } of athletics.areas) group.visible = true;
     const doors = installDoors(world);
     if (withBuildings || withCars) {
       const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
@@ -94,10 +102,11 @@ export async function offlineWorld({
         await import("three/addons/libs/meshopt_decoder.module.js");
       const { loadModels, models } = await import("../src/models.ts");
       const parser = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-      globalThis.self = globalThis as any;
+      globalThis.self = globalThis as unknown as typeof self;
       parser.setKTX2Loader({
-        load: (_: any, done: any) => done(new Texture() as any),
-      } as any);
+        load: (_: string, done: (texture: Texture) => void) =>
+          done(new Texture()),
+      } as KTX2Loader);
       const loader = {
         loadAsync(path: string) {
           const buf = readFileSync(
@@ -152,7 +161,9 @@ export async function offlineWorld({
           ...exerciseKits,
         ]) {
           const file = await loader.loadAsync("/art/" + item.file + ".glb");
-          const model = item.install(file.scene as any);
+          const model = item.install(
+            file.scene as unknown as SceneMesh & Group,
+          );
           // High bays, stands and equipment occlude baked light without
           // adding these casters to the moving sun shadow on the phone.
           model.traverse((o) => {
@@ -180,10 +191,11 @@ export async function offlineWorld({
     }
     return { world, doors, textures, library, elevators, ...elevators.cars };
   } finally {
-    if (originalSelf === undefined) delete (globalThis as any).self;
+    if (originalSelf === undefined)
+      delete (globalThis as Partial<typeof globalThis>).self;
     else globalThis.self = originalSelf;
-    delete (globalThis as any).document;
-    delete (globalThis as any).Path2D;
+    delete (globalThis as Partial<typeof globalThis>).document;
+    delete (globalThis as Partial<typeof globalThis>).Path2D;
     TextureLoader.prototype.load = original;
   }
 }

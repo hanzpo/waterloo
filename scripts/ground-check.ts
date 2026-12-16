@@ -1,3 +1,4 @@
+import type { SceneMesh } from "../src/types.ts";
 import type { WallEdge } from "../src/motion.ts";
 import { parseArgs } from "node:util";
 import { offlineWorld } from "./offline-world.ts";
@@ -24,7 +25,7 @@ const { world } = await offlineWorld({
   withBuildings: true,
   cityArea: [x0, z0, x1, z1],
 });
-const rays = sceneRays(world.group as any, { layers: 0b101 });
+const rays = sceneRays(world.group as unknown as SceneMesh, { layers: 0b101 });
 const nx = Math.floor((x1 - x0) / step) + 1;
 const nz = Math.floor((z1 - z0) / step) + 1;
 const ground = new Float32Array(nx * nz).fill(NaN);
@@ -211,7 +212,7 @@ for (let start = 0; start < state.length; start++) {
     box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)],
     at: [mx, Math.round(ground[mid] * 1000) / 1000, mz],
     surface: top
-      ? `${top.unit.name} (${m.name || m.map?.name?.split("/").pop() || m.type})`
+      ? `${top.unit.name} (${m!.name || m!.map?.name?.split("/").pop() || m!.type})`
       : null,
   });
 }

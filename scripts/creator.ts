@@ -5,6 +5,8 @@ import { chromium } from "playwright";
 import { appearance, customLook } from "../src/appearance.ts";
 import { choices, initial, standardFit, swatches } from "../src/traits.ts";
 
+type TouchType = "touchStart" | "touchMove" | "touchEnd" | "touchCancel";
+
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || "chrome",
   args: ["--enable-webgl", "--ignore-gpu-blocklist"],
@@ -32,7 +34,7 @@ try {
   url.hash = "room=" + room;
   // Hold both resolutions of the second body until the user switches back.
   const model = /\/(?:walker|player)-2\.glb(?:\?.*)?$/;
-  let release!: (value?: any) => void;
+  let release!: (value?: unknown) => void;
   const delayed = new Promise((resolve) => {
     release = resolve;
   });
@@ -53,7 +55,7 @@ try {
   const readProfile = () =>
     page
       .locator("#start")
-      .evaluate((form: any) =>
+      .evaluate((form) =>
         Object.fromEntries([
           ...[...form.querySelectorAll("select")].map((s) => [
             s.id,
@@ -110,7 +112,7 @@ try {
     );
   assert.deepEqual(await readProfile(), initial);
   assert.ok(await compare.isDisabled());
-  assert.ok(((await frame()) as any) > 70, "empty preview");
+  assert.ok(((await frame()) as number) > 70, "empty preview");
   await button("Female").tap();
   assert.equal((await readProfile()).sex, 1);
   await page.locator(".stage [role=status]").waitFor();
@@ -122,7 +124,7 @@ try {
   );
   await button("Male").tap();
   assert.ok(
-    ((await frame()) as any) > 70,
+    ((await frame()) as number) > 70,
     "returning to the loaded body failed",
   );
   const arrived = page.waitForResponse(model);
@@ -169,7 +171,7 @@ try {
         assert.ok(
           await page
             .locator("#start .fields")
-            .evaluate((el: any) => el.scrollHeight <= el.clientHeight + 1),
+            .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
           name + " options should fit at " + width,
         );
       }
@@ -178,7 +180,7 @@ try {
       assert.ok(
         await page
           .locator("#start .fields")
-          .evaluate((el: any) => el.scrollHeight <= el.clientHeight + 1),
+          .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
       );
       await option("waist", 0);
       await option("arms", 4);
@@ -195,10 +197,10 @@ try {
     if (width === 320) {
       await tab("Body").tap();
       const pane = page.locator("#start .fields");
-      const { x, y, height: h } = (await pane.boundingBox()) as any;
-      const swipe = (type: string, dy?: number) =>
+      const { x, y, height: h } = (await pane.boundingBox())!;
+      const swipe = (type: TouchType, dy?: number) =>
         client.send("Input.dispatchTouchEvent", {
-          type: type as any,
+          type,
           touchPoints:
             dy === undefined ? [] : [{ x: x + 40, y: y + h - 25 - dy }],
         });
@@ -319,12 +321,15 @@ try {
   assert.deepEqual(await readProfile(), { ...expected, sex: 0 });
   await button("Female").tap();
   await page.locator("#start button[type=submit]:enabled").waitFor();
-  assert.ok(((await frame()) as any) > 70, "missing custom preview");
+  assert.ok(((await frame()) as number) > 70, "missing custom preview");
   await compare.focus();
   await page.keyboard.down("Space");
   assert.equal(await compare.getAttribute("aria-pressed"), "true");
   assert.ok(await play.isDisabled());
-  assert.ok(((await frame()) as any) > 70, "missing original while comparing");
+  assert.ok(
+    ((await frame()) as number) > 70,
+    "missing original while comparing",
+  );
   await page.keyboard.up("Space");
   assert.equal(await compare.getAttribute("aria-pressed"), "false");
   const position = await compare.boundingBox();
@@ -346,8 +351,8 @@ try {
     .filter({ hasText: /1 (?:of|\/) 8/ })
     .waitFor({ timeout: 12000 });
   assert.equal(sessions.length, 1);
-  assert.equal((sessions[0] as any).get("name"), "Zoë Park");
-  assert.equal((sessions[0] as any).get("room"), room);
+  assert.equal((sessions[0] as URLSearchParams).get("name"), "Zoë Park");
+  assert.equal((sessions[0] as URLSearchParams).get("room"), room);
   const look = customLook(expected);
   assert.equal(
     await page.evaluate(() => localStorage.getItem("playerLook")),
@@ -402,7 +407,7 @@ try {
   // Merely opening the creator must leave the old save in place.
   const legacy = appearance(2, 3, 5, 2);
   await page.evaluate(
-    (id: any) => localStorage.setItem("playerLook", String(id)),
+    (id) => localStorage.setItem("playerLook", String(id)),
     legacy,
   );
   await page.reload();

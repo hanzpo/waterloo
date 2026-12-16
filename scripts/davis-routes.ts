@@ -1,5 +1,5 @@
 const levels = [0.046, 4.23, 8.39];
-export const galleryRoutes: (string | number[][])[][] = [];
+export const galleryRoutes: [name: string, path: number[][]][] = [];
 for (const [name, x, edge] of [
   ["west", 196.974, 200.062],
   ["east", 235.446, 232.382],

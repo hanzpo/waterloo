@@ -22,7 +22,8 @@ const read = (name: string) =>
   JSON.parse(
     readFileSync(
       new URL("../public/city/" + name + ".json", import.meta.url),
-    ) as any,
+      "utf8",
+    ),
   );
 const detail = new Map(keys.map((key) => [key, read("streets/" + key)]));
 const origin = (key: string) => key.split("_").map((v) => +v * tileSize);
@@ -40,7 +41,9 @@ function covered(x: number, z: number, layer = 0) {
     if (!Array.isArray(p[0])) return onPlan(x, z, ring(p));
     return (
       onPlan(x, z, ring(p[0])) &&
-      !p.slice(1).some((hole) => onPlan(x, z, ring(hole as any)))
+      !p
+        .slice(1)
+        .some((hole) => onPlan(x, z, ring(hole as unknown as number[])))
     );
   });
 }
@@ -192,7 +195,7 @@ test("King and University crossings keep their paint and have no overlaid path r
 
 test("Sunview folds smoothly into the Lester bank and follows the collision surface", () => {
   for (const { points } of cooperative) {
-    assert.ok(points.every(([x]: any, i) => !i || x > points[i - 1]![0]));
+    assert.ok(points.every(([x], i) => !i || x > points[i - 1]![0]));
   }
   for (let z = -180; z < 38; z += 0.5) {
     const x = 919.3 + (z - 3.4) * (z < 3.4 ? 2.9 / 190.5 : 4.2 / 174);

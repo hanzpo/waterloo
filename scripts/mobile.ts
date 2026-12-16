@@ -1,6 +1,8 @@
 import { startGame, openDoors, scooterSpeed } from "./start-game.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+type TouchType = "touchStart" | "touchMove" | "touchEnd" | "touchCancel";
+
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || "chrome",
   args: ["--enable-webgl", "--ignore-gpu-blocklist"],
@@ -14,11 +16,11 @@ try {
   });
   const client = await page.context().newCDPSession(page);
   const touch = (
-    type: string,
+    type: TouchType,
     ...points: { id: number; x: number; y: number }[]
   ) =>
     client.send("Input.dispatchTouchEvent", {
-      type: type as any,
+      type,
       touchPoints: points,
     });
   const wait = (n: number) => page.waitForTimeout(n);

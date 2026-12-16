@@ -28,13 +28,15 @@ import { boardwalkLevel } from "../src/boardwalk-plan.ts";
 import { researchLevel } from "../src/ion-research.ts";
 import { eastGrade } from "../src/east-grade.ts";
 const data = JSON.parse(
-  fs.readFileSync(new URL("../public/campus.json", import.meta.url)) as any,
+  fs.readFileSync(new URL("../public/campus.json", import.meta.url), "utf8"),
 );
 const solids = [
   ...data.buildings
-    .filter((b: any[]) => b[0] !== "DC")
-    .map((b: any[]) => groundPlan(b[0], b[4])),
-  ...data.dc.map((b: any[]) => b[2]),
+    .filter((b: string[]) => b[0] !== "DC")
+    .map((b: (string | number | number[][])[]) =>
+      groundPlan(b[0] as string, b[4] as number[][]),
+    ),
+  ...data.dc.map((b: (string | number[][])[]) => b[2]),
 ];
 function blocked(x: number, z: number) {
   return solids.some((p) => {
@@ -293,8 +295,8 @@ test("all doors, spawns and exits are in the walkable region", () => {
       if (["CM", "CMM", "CMG"].includes(place.id)) {
         assert.ok(conestogaLot(x, z), place.id);
         assert.equal(
-          groundY(...(place.walkIn as [any, any])),
-          (place as any).walkHeight,
+          groundY(...(place.walkIn as [number, number])),
+          place.walkHeight,
           place.id,
         );
         continue;
@@ -317,8 +319,8 @@ test("all doors, spawns and exits are in the walkable region", () => {
       if (courtArrivals.some(({ id }) => id === place.id)) {
         assert.ok(Number.isFinite(uwpCourtLevel(x, z)), place.id);
         assert.equal(
-          uwpCourtLevel(...(place.walkIn as [any, any])),
-          (place as any).walkHeight,
+          uwpCourtLevel(...(place.walkIn as [number, number])),
+          place.walkHeight,
           place.id,
         );
         continue;
@@ -326,8 +328,8 @@ test("all doors, spawns and exits are in the walkable region", () => {
       if (place.id === "EH" || place.id === "BH") {
         assert.ok(Number.isFinite(towerLevel(x, z)), place.id);
         assert.equal(
-          towerLevel(...(place.walkIn as [any, any])),
-          (place as any).walkHeight,
+          towerLevel(...(place.walkIn as [number, number])),
+          place.walkHeight,
           place.id,
         );
         continue;
@@ -346,18 +348,18 @@ test("all doors, spawns and exits are in the walkable region", () => {
         assert.ok(Number.isFinite(y), place.id);
         assert.equal(groundY(x, z), y);
         assert.equal(
-          laurierLevel(...(place.walkIn as [any, any])),
-          (place as any).walkHeight,
+          laurierLevel(...(place.walkIn as [number, number])),
+          place.walkHeight,
         );
         continue;
       }
       if (place.id === "BRH") {
-        const floor = brhLevel(x, z, (place as any).walkHeight);
+        const floor = brhLevel(x, z, place.walkHeight!);
         assert.ok(Number.isFinite(floor), place.id);
-        assert.equal(groundY(x, z, (place as any).walkHeight), floor);
+        assert.equal(groundY(x, z, place.walkHeight), floor);
         assert.equal(
-          brhLevel(...(place.walkIn as [any, any]), (place as any).walkHeight),
-          (place as any).walkHeight,
+          brhLevel(...(place.walkIn as [number, number]), place.walkHeight!),
+          place.walkHeight,
         );
         continue;
       }
@@ -366,12 +368,12 @@ test("all doors, spawns and exits are in the walkable region", () => {
         // its approach and the exit all sit on the same surveyed hillside.
         assert.ok(Number.isFinite(lakeGrade(x, z)));
         assert.equal(
-          lakeLevel(...(place.walkIn as [any, any]), true),
+          lakeLevel(...(place.walkIn as [number, number]), true),
           place.interior,
         );
         assert.equal(
-          groundY(...(place.walkIn as [any, any])),
-          (place as any).walkHeight,
+          groundY(...(place.walkIn as [number, number])),
+          place.walkHeight,
         );
         continue;
       }
@@ -390,7 +392,7 @@ test("all doors, spawns and exits are in the walkable region", () => {
     }
 });
 test("through roads and bikeways are clear beneath bridges", () => {
-  const hits: any[] = [];
+  const hits = [];
   for (const [kind, line] of data.paths) {
     if (!["primary", "secondary", "unclassified", "cycleway"].includes(kind))
       continue;
@@ -413,7 +415,9 @@ test("through roads and bikeways are clear beneath bridges", () => {
 
 test("M4 has no remaining building, waypoint or footprint", () => {
   assert.ok(!places.some((p) => p.id === "M4"));
-  assert.ok(!data.buildings.some((b: any[]) => b[0] === "M4" || b[1] === "M4"));
+  assert.ok(
+    !data.buildings.some((b: string[]) => b[0] === "M4" || b[1] === "M4"),
+  );
   assert.ok(!blocked(139, -120));
 });
 test("a jump rises about three quarters of a metre and lands on the ground", () => {
@@ -464,7 +468,7 @@ test("a jump at a fence vaults it, and a tall fence is a slower climb", () => {
     p.jump();
     advance(1 / 90, { y: 1 });
     assert.equal(p.state, "vault");
-    assert.equal(p.hop.climb, climb);
+    assert.equal(p.hop!.climb, climb);
     let high = p.y,
       time = 0;
     while (p.hop && time < 3) {

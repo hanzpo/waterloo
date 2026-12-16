@@ -1,4 +1,3 @@
-import type { Edge } from "../src/types.ts";
 import { walkBothWays } from "./walk.ts";
 import { offlineWorld } from "../scripts/offline-world.ts";
 import { physicsStairs } from "../src/physics-stairs.ts";
@@ -39,11 +38,7 @@ const testModel = modelClearance(world, [
   "PHY lobby",
   ...phyRooms.map((r) => "PHY " + r.id),
 ]);
-function check(
-  label: string,
-  points: number[][] | [number, number][],
-  y = -0.25,
-) {
+function check(label: string, points: number[][], y = -0.25) {
   test("PHY · " + label, () => {
     walkBothWays(world.walls, points, y, doors);
     testModel(
@@ -159,8 +154,8 @@ check("west stairs", [
 for (const s of physicsStairs) {
   if (s.style) continue;
   let { lower: a, upper: b } = s;
-  let t = (u: number): [number, number] => [...a.at(u, 0)] as any,
-    h = (u: number): [number, number] => [...b.at(u, 0)] as any;
+  let t = (u: number): [number, number] => [...a.at(u, 0)] as [number, number],
+    h = (u: number): [number, number] => [...b.at(u, 0)] as [number, number];
   const p = [
     [...t(-0.54), s.low],
     t(a.run + 0.54),
@@ -174,7 +169,7 @@ for (const d of physicsDoors) {
   const nx = Math.sin(angle),
     nz = Math.cos(angle);
   for (let i = 0; i < (d.banks ?? 1); i++) {
-    const u = d.banks ? (d.clear + d.post) * ((i + 0.5) / d.banks - 0.5) : 0;
+    const u = d.banks ? (d.clear + d.post!) * ((i + 0.5) / d.banks - 0.5) : 0;
     const a = (v: number): [number, number] => [
       x + u * nz + v * nx,
       z - u * nx + v * nz,
@@ -270,10 +265,10 @@ test("Physics survey ties to EIT, E2 and RCH and covers the entire court once", 
   let area = 0;
   physicsGround(
     {
-      face(p: any[], m: any, u: number, I: Edge) {
+      face(p, _m, _u, I = []) {
         for (let k = 0; k < I.length; k += 3) {
           const [[x, , z], [a, , b], [j, , i]] = I.slice(k, k + 3).map(
-            (q) => p[q!],
+            (q) => p[q],
           );
           const twice = (j - x) * (b - z) - (a - x) * (i - z);
           assert.ok(twice > 0, "flipped court triangle at " + [x, z]);
@@ -289,7 +284,7 @@ test("Physics survey ties to EIT, E2 and RCH and covers the entire court once", 
   );
   for (const [x, z, , , , h] of physicsBikePoses())
     assert.ok(
-      Math.abs((h as number) - groundY(x as any, z as any, 0)) < 0.039,
+      Math.abs((h as number) - groundY(x as number, z as number, 0)) < 0.039,
       "floating bicycle at " + [x, z],
     );
 });
@@ -337,7 +332,7 @@ const fromDoor: Record<string, number[]> = {
   235: [163.723, 116.916],
   313: [167.899, 133.946],
 };
-const cast = indexRoutes(world.group as any);
+const cast = indexRoutes(world.group);
 const down = new Vector3(0, -1, 0);
 const capacity: Record<string, number[]> = {
   101: [16, 16],

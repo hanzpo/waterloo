@@ -1,3 +1,5 @@
+import type { pineCrown } from "../src/rock-planting.ts";
+import type { Matrix4 } from "three";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -75,7 +77,7 @@ test("Every material has a separate phone texture with the same logical path", (
   // The map overview, DC poster and loading photos load directly at a shared resolution.
   const shared = new Set(["city/overview.webp", "art/dc-poster.webp"]);
   const files = readdirSync("public", { recursive: true })
-    .map((path) => (path as any).split(sep).join("/"))
+    .map((path) => (path as string).split(sep).join("/"))
     .filter(
       (f) =>
         f.endsWith(".webp") &&
@@ -151,7 +153,7 @@ test("Panel cache retains visible signs and releases 2D and WebGL stores in use 
 test("An orbit admits the closest signs first and discards stale requests", () => {
   const cache = panelCache(320, 3, { perFrame: 2, area: 100 });
   const painted: number[] = [],
-    uploads: any[] = [];
+    uploads: CanvasTexture[] = [];
   const signs = [5, 2, 3, 8, 1].map((i) => {
     const map = new CanvasTexture(null);
     cache.register(
@@ -165,15 +167,12 @@ test("An orbit admits the closest signs first and discards stale requests", () =
     return map;
   });
   const request = (i: number, d: number) =>
-    cache.request(
-      signs[i] as any,
-      { elements: [...Array(12), d, 0, 0] as any } as any,
-    );
+    cache.request(signs[i], { elements: [...Array(12), d, 0, 0] } as Matrix4);
   cache.begin({ x: 0, y: 0, z: 0 });
   for (let i = 0; i < 5; i++)
     assert.equal(request(i, [5, 2, 3, 8, 1][i]), false);
   assert.deepEqual(painted, []);
-  cache.finish((map: any) => uploads.push(map));
+  cache.finish((map) => uploads.push(map as CanvasTexture<HTMLCanvasElement>));
   assert.deepEqual(painted, [1, 2]);
   assert.deepEqual(uploads, [signs[4], signs[1]]);
   assert.ok(request(4, 1));
@@ -191,7 +190,9 @@ test("A single oversize sign can make progress without admitting any others", ()
   cache.begin({ x: 0, y: 0, z: 0 });
   for (const map of [m, n]) {
     cache.register(map, () => ({ width: 20, height: 10 }), 200);
-    cache.request(map as any, { elements: new Float32Array(16) as any } as any);
+    cache.request(map, {
+      elements: new Float32Array(16),
+    } as unknown as ReturnType<typeof pineCrown>);
   }
   cache.finish();
   assert.ok(m.image);

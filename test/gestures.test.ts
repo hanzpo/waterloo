@@ -1,3 +1,5 @@
+import type { Target } from "../src/gestures.ts";
+import type { Driving, Sitting } from "../src/types.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Player, Walls } from "../src/motion.ts";
@@ -22,7 +24,7 @@ test("A single animation has one contact and cannot restart while in recovery", 
     assert.equal(contacts, 1);
     assert.equal(p.action, null);
   }
-  p.seated = "ion";
+  p.seated = { kind: "ion" } as Sitting;
   assert.equal(startGesture(p, "punch", 1), false);
   p.seated = null;
   p.mount({ x: 0, z: 0, angle: 0 });
@@ -32,7 +34,7 @@ test("A single animation has one contact and cannot restart while in recovery", 
 test("Contacts stop at walls and closed leaves and cannot cross a floor", () => {
   const walls = new Walls(),
     p = new Player();
-  const other = { x: 0, y: 0, z: 0.841 };
+  const other: Target = { x: 0, y: 0, z: 0.841 };
   assert.ok(inReach(p, other, walls));
   for (const q of [
     { z: -0.4 },
@@ -40,7 +42,7 @@ test("Contacts stop at walls and closed leaves and cannot cross a floor", () => 
     { z: 1.8 },
     { y: 3.7 },
     { board: {} },
-    { seated: "driver" },
+    { seated: "driver" as Driving },
   ])
     assert.ok(!inReach(p, { ...other, ...q }, walls));
   const leaf = walls.between(-0.21, 2.1).add([-0.5, 0.42], [0.5, 0.42], 0.026);
@@ -63,7 +65,7 @@ test("Only the nearest visible person reacts, on the correct side", () => {
     object: { visible: i !== 2 },
     react: (side: number) => seen.push([i, side]),
   }));
-  assert.ok(touchNearest(p, crowd as any, walls));
+  assert.ok(touchNearest(p, crowd as unknown as Player[], walls));
   assert.deepEqual(seen, [[1, 1]]);
 });
 
@@ -79,11 +81,14 @@ test("A touch skips someone already reacting, a shove does not", () => {
     object: { visible: true },
     action: i ? "react" : null,
     react: () => seen.push(["react", i]),
-    stumble: (side: string | number, actor: any, strength: string | number) =>
-      seen.push(["stumble", i, side, strength]),
+    stumble: (
+      side: string | number,
+      actor: Player,
+      strength: string | number,
+    ) => seen.push(["stumble", i, side, strength]),
   }));
-  assert.ok(touchNearest(p, crowd, walls));
-  assert.ok(shoveNearest(p, crowd, walls, 2.2, true));
+  assert.ok(touchNearest(p, crowd as unknown as Player[], walls));
+  assert.ok(shoveNearest(p, crowd as unknown as Player[], walls, 2.2, true));
   assert.deepEqual(seen, [
     ["react", 0],
     ["stumble", 1, -1, 2.2],

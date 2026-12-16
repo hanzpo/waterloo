@@ -16,7 +16,8 @@ test("King and University replace only fully covered arterial segments", () => {
     const tile = JSON.parse(
       readFileSync(
         new URL(`../public/city/t/${key}.json`, import.meta.url),
-      ) as any,
+        "utf8",
+      ),
     );
     const original = tile.r.slice();
     const result = kingUniversityTile(key, tile);

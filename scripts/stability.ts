@@ -1,14 +1,24 @@
 // Run against Vite. A stationary view should survive a change in depth
 // quantization or the tie breaker for two fragments at the same depth.
 // Capture within a frame so students, doors, sun and traffic cannot move.
-import type { MeshStandardMaterial } from "three";
-import type { SceneMesh } from "../src/types.ts";
+import type { DepthModes, MeshStandardMaterial } from "three";
+import type { Destination, SceneMesh } from "../src/types.ts";
 import { startGame } from "./start-game.ts";
 import { chromium } from "playwright";
 import { DynamicDrawUsage, LessDepth, LessEqualDepth } from "three";
 import { openings } from "../src/openings.ts";
 
-const views: [string, number, number, number, number, number, number][] = [
+type View = [
+  id: string,
+  x?: number,
+  y?: number,
+  z?: number,
+  u?: number,
+  v?: number,
+  w?: number,
+];
+
+const views: View[] = [
   ["Plaza drive", 435.7, 5.33, 104.2, 486, 5, 108],
   ["parking", 418, 5.24, 79, 457, 5, 66],
   ["arcade", 482, 6.02, 109.98, 542, 6, 102],
@@ -29,7 +39,7 @@ for (const [code, d, l = 0] of [
   ["SD", 3],
   ["PH", 3],
 ] as [string, number, number?][]) {
-  const { x, y, z, nx, nz } = openings.find((a) => a.building === code);
+  const { x, y, z, nx, nz } = openings.find((a) => a.building === code)!;
   views.push([
     code + " " + d,
     x + nx * d + nz * l,
@@ -53,7 +63,7 @@ for (const code of [
   "PSE",
   "E6",
 ])
-  views.push([code] as any);
+  views.push([code]);
 
 async function check({
   view: [id, x, y, z, u, v, w],
@@ -61,30 +71,34 @@ async function check({
   LessDepth,
   LessEqualDepth,
 }: {
-  view: any;
-  DynamicDrawUsage: any;
-  LessDepth: any;
-  LessEqualDepth: any;
+  view: View;
+  DynamicDrawUsage: number;
+  LessDepth: DepthModes;
+  LessEqualDepth: DepthModes;
 }) {
   const { p, byId, travel, scene, camera, renderFrame, renderer, pose, world } =
     debugGame;
   if (x === undefined) travel(byId[id]);
   else {
-    travel({ x, z, angle: Math.atan2(x - u, z - w) });
-    p.place(x, z, 0, y - 1.66);
+    travel({
+      x,
+      z,
+      angle: Math.atan2(x - u!, z! - w!),
+    } as Destination);
+    p.place(x, z!, 0, y! - 1.66);
   }
   for (let i = 0; i < 14; i++) await new Promise(requestAnimationFrame);
   if (x !== undefined) {
-    camera.position.set(x, y, z);
+    camera.position.set(x!, y!, z!);
     camera.fov = 66;
-    camera.lookAt(u, v, w);
+    camera.lookAt(u!, v!, w!);
   }
   pose.root.visible = false;
   const gl = renderer.getContext();
   const width = gl.drawingBufferWidth,
     height = gl.drawingBufferHeight;
   const previous = camera.far;
-  function draw(far: any) {
+  function draw(far: number) {
     camera.far = far;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
@@ -98,7 +112,8 @@ async function check({
     clipped: SceneMesh[] = [],
     layouts: SceneMesh[] = [],
     materials = new Set<MeshStandardMaterial>();
-  world.group.traverseVisible((o: SceneMesh) => {
+  world.group.traverseVisible((object) => {
+    const o = object as SceneMesh;
     if (o.name === "Sightline") probes.push(o);
     if (o.userData.fixedLayout && o.layers.mask === 0) layouts.push(o);
     if (
@@ -182,7 +197,7 @@ try {
     await startGame(page);
     await page.waitForFunction(() => window.debugGame);
     const results: {
-      id: any;
+      id: string;
       unstable: number;
       peak: number;
       pixels: number;

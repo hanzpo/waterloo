@@ -47,7 +47,7 @@ for (let n = 1; n <= 12; n++) {
 export async function atlas() {
   const tmp = mkdtempSync(join(tmpdir(), "waterloo-hair-"));
   const composite: {
-    input: any;
+    input: Buffer;
     left: number;
     top: number;
     raw: { width: number; height: number; channels: number };

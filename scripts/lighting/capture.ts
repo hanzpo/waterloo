@@ -44,7 +44,7 @@ try {
         max.z < lo[2] - 3
       )
         return;
-      const tri: any[] = [];
+      const tri: number[] = [];
       for (let i = 0; i < (index?.count ?? a.count); i += 3) {
         for (let j = 0; j < 3; j++)
           v.fromBufferAttribute(a, index ? index.getX(i + j) : i + j)

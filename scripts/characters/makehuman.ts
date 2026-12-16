@@ -80,7 +80,7 @@ function joint(name: string, points: number[][]) {
 export const heads: {
   mesh: number[][];
   scale: number[];
-  fit: (value0: any) => [number, number, number];
+  fit: (value0: number[]) => [number, number, number];
 }[] = [];
 const bases = [
   [0.79, 0.13, 0.08],
@@ -206,7 +206,7 @@ const choices = {
     { "*eyes/eye-corner1-down": number; "*eyes/eye-corner2-up": number },
   ],
 };
-export const features: Record<string, Map<any, any>> = {};
+export const features: Record<string, Map<number, number[]>> = {};
 for (const [name, presets] of Object.entries(choices)) {
   for (const [i, blend] of presets.entries()) {
     const offsets = new Map<number, number[]>();

@@ -1,7 +1,7 @@
 import { chemistryLevels as levels, wells } from "../src/chemistry-floor.ts";
 import { chemistryGrade } from "../src/chemistry-grade.ts";
 const [B, F, S, T] = levels;
-function climb(w: any, from: number, to: number) {
+function climb(w: (typeof wells)[number], from: number, to: number) {
   const { left, start, turn, right, a, b, back, s } = w;
   const x = (left + start) * 0.5,
     u = (turn + right) * 0.5,

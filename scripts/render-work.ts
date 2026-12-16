@@ -26,11 +26,12 @@ try {
     await page.goto(process.env.URL || "http://127.0.0.1:5173/");
     await startGame(page);
     await page.waitForFunction(
-      () => window.debugGame?.world.group.getObjectByName("DC").userData.detail,
+      () =>
+        window.debugGame?.world.group.getObjectByName("DC")!.userData.detail,
     );
     const results = await page.evaluate(async () => {
       const { renderer, travel, enter, byId } = debugGame;
-      const results: { calls: any; triangles: any; spot: string }[] = [];
+      const results: { calls: number; triangles: number; spot: string }[] = [];
       const tick = () => new Promise(requestAnimationFrame);
       for (const spot of [
         "DC",
@@ -51,13 +52,13 @@ try {
         if (spot.endsWith("in")) enter(byId[spot.slice(0, -2)]);
         else travel(byId[spot]);
         for (let f = 0; f < 24; f++) await tick();
-        const samples: any[] = [];
+        const samples = [];
         for (let f = 0; f < 9; f++) {
           await tick();
           const { calls, triangles } = renderer.info.render;
           samples.push({ calls, triangles });
         }
-        samples.sort((a: any, b: any) => a.triangles - b.triangles);
+        samples.sort((a, b) => a.triangles - b.triangles);
         results.push({ spot, ...samples[4] });
       }
       return results;

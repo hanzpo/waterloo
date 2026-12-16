@@ -70,13 +70,29 @@ function overlap(a: Kit, b: Kit, k: number, tolerance: number) {
 
 // Default to surfaces within 0.2 mm over at least 150 cm². Larger gaps
 // may represent intentional relief, so report near misses separately.
+interface Conflict {
+  materials: string;
+  area: number;
+  count: number;
+  sample: number[];
+}
+interface Panel {
+  // The face that was last compared with this one.
+  last?: number;
+  normal: [number, number, number];
+  material: string;
+  lo: [number, number, number];
+  hi: [number, number, number];
+  points: [number, number, number][];
+  d: number;
+}
 export function surfaceConflicts(
   scene: Group,
   minimum = 0.015,
   tolerance = 0.0002,
 ) {
-  const cells = new Map<string, any>(),
-    conflicts = new Map<string, any>(),
+  const cells = new Map<string, Panel[]>(),
+    conflicts = new Map<string, Conflict>(),
     a = new Vector3(),
     b = new Vector3();
   let number = 0;
@@ -158,7 +174,7 @@ export function surfaceConflicts(
           }
     }
   });
-  return [...conflicts.values()].sort((a: any, b: any) => b.area - a.area);
+  return [...conflicts.values()].sort((a, b) => b.area - a.area);
 }
 
 export async function checkModel(

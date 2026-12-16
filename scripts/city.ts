@@ -1,7 +1,7 @@
 // Cut the OpenStreetMap features around campus into tiles for the city
 // beyond the modelled campus. AGENTS.md lists the osmium steps that make
 // the geojsonseq input.
-import type { Edge } from "../src/types.ts";
+import type { CityTile } from "../src/types.ts";
 import { createReadStream, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";
@@ -12,6 +12,51 @@ import {
   wayID,
 } from "../src/city-plan.ts";
 import { cityPlans } from "../src/city-buildings.ts";
+
+type Point = [x: number, z: number];
+type Tags = Record<string, string | undefined>;
+type Outline =
+  | { type: "Polygon"; coordinates: number[][][] }
+  | { type: "MultiPolygon"; coordinates: number[][][][] }
+  | { type: "LineString"; coordinates: number[][] };
+type Tile = CityTile;
+
+// A building that can touch its neighbours, with its ring in decimetres.
+interface Block {
+  tile: Tile;
+  id: number;
+  h: number;
+  p: Point[];
+  x: number;
+  z: number;
+  u: number;
+  v: number;
+}
+
+interface Contact {
+  a: Block;
+  i: number;
+  b: Block;
+  j: number;
+  t: number;
+  pair?: Contact;
+  x: number;
+  z: number;
+}
+
+// One side of a wall corner.
+interface Ray {
+  id: number;
+  h: number;
+  dir: number;
+  edge: number;
+  j: number;
+  dx: number;
+  dz: number;
+  len: number;
+  ux: number;
+  uz: number;
+}
 
 const source = process.argv[2] || ".refs/city.geojsonseq";
 const out = "public/city";
@@ -26,12 +71,12 @@ const rotated = ([x, z]: number[]): [number, number] => [
   -0.447 * x + 0.894 * z,
 ];
 const onCampus = ([x, z]: number[]) => inside(x, z);
-const centroid = (p: Edge): [number, number] => [
-  p.reduce((a, q) => a + (q! as any)[0], 0)! / p.length,
-  p.reduce((a, q) => a + (q! as any)[1], 0)! / p.length,
+const centroid = (p: Point[]): Point => [
+  p.reduce((a, q) => a + q[0], 0) / p.length,
+  p.reduce((a, q) => a + q[1], 0) / p.length,
 ];
 
-function simplify(points: any[], tolerance: number) {
+function simplify(points: Point[], tolerance: number) {
   if (points.length < 3) return points;
   const keep = new Uint8Array(points.length);
   keep[0] = keep[points.length - 1] = 1;
@@ -58,10 +103,10 @@ function simplify(points: any[], tolerance: number) {
   return points.filter((_, i) => keep[i]);
 }
 
-function simplifyRing(raw: any, tolerance: number) {
+function simplifyRing(raw: Point[], tolerance: number) {
   const ring = raw.slice();
   const [x0, z0] = ring[0];
-  if (ring.length > 1 && ring.at(-1)[0] === x0 && ring.at(-1)[1] === z0)
+  if (ring.length > 1 && ring.at(-1)![0] === x0 && ring.at(-1)![1] === z0)
     ring.pop();
   if (ring.length < 4) return ring;
   let far = 1;
@@ -96,7 +141,7 @@ const slabs = [
 function clip(ring: [number, number][], planes: number[][]) {
   let poly = ring;
   for (const [a, b, c] of planes) {
-    const next: any = [];
+    const next: [number, number][] = [];
     for (let i = 0; i < poly.length; i++) {
       const p = poly[i],
         q = poly[(i + 1) % poly.length];
@@ -117,24 +162,24 @@ const unrotate = ([e, s]: number[]): [number, number] => [
   0.894 * e - 0.447 * s,
   0.447 * e + 0.894 * s,
 ];
-function outsideCampus(ring: Edge) {
-  const r = ring.map(rotated as any);
-  if (r.every(([e, s]: any) => Math.abs(e) >= E || Math.abs(s) >= S)) {
+function outsideCampus(ring: Point[]) {
+  const r = ring.map(rotated);
+  if (r.every(([e, s]) => Math.abs(e) >= E || Math.abs(s) >= S)) {
     const [e, s] = rotated(centroid(ring));
     if (Math.abs(e) >= E || Math.abs(s) >= S) {
       const [x0, z0] = [
-        Math.min(...r.map((p) => (p as any)[0])),
-        Math.min(...r.map((p) => (p as any)[1])),
+        Math.min(...r.map((p) => p[0])),
+        Math.min(...r.map((p) => p[1])),
       ];
       const [x1, z1] = [
-        Math.max(...r.map((p) => (p as any)[0])),
-        Math.max(...r.map((p) => (p as any)[1])),
+        Math.max(...r.map((p) => p[0])),
+        Math.max(...r.map((p) => p[1])),
       ];
       if (x1 <= -E || x0 >= E || z1 <= -S || z0 >= S) return [ring];
     }
   }
   return slabs
-    .map((planes) => clip(r as any, planes))
+    .map((planes) => clip(r, planes))
     .filter(Boolean)
     .map((p) => p!.map(unrotate));
 }
@@ -164,7 +209,7 @@ const roadClass: Record<string, number> = {
   bridleway: 7,
   track: 8,
 };
-function areaKind(t: any) {
+function areaKind(t: Tags) {
   if (t.natural === "water" || t.water || t.waterway === "riverbank")
     return "water";
   if (
@@ -197,18 +242,18 @@ function areaKind(t: any) {
       "cemetery",
       "village_green",
       "farmland",
-    ].includes(t.landuse)
+    ].includes(t.landuse!)
   )
     return "park";
   return null;
 }
 const areaOrder = ["park", "wood", "pitch", "lot", "water"];
-function buildingHeight(t: any, area: number) {
-  const metres = parseFloat(t.height ?? t["building:height"]);
+function buildingHeight(t: Tags, area: number) {
+  const metres = parseFloat((t.height ?? t["building:height"])!);
   if (metres > 2 && metres < 200) return metres;
-  const levels = parseFloat(t["building:levels"]);
+  const levels = parseFloat(t["building:levels"]!);
   if (levels > 0 && levels < 60) return levels * 3.1 + 1;
-  const kind = t.building;
+  const kind = t.building!;
   if (
     ["garage", "garages", "shed", "carport", "hut", "roof", "kiosk"].includes(
       kind,
@@ -241,13 +286,13 @@ function buildingHeight(t: any, area: number) {
     return 10;
   return area < 160 ? 6.5 : area < 700 ? 8 : 11;
 }
-const shoelace = (p: any[]) =>
+const shoelace = (p: [number, number][]) =>
   p.reduce((a, q, i) => {
     const r = p[(i + 1) % p.length];
     return a + q[0] * r[1] - r[0] * q[1];
   }, 0) / 2;
 
-const tiles = new Map<string, any>();
+const tiles = new Map<string, Tile>();
 const key = (x: number, z: number) =>
   Math.floor(x / tileSize) + "_" + Math.floor(z / tileSize);
 const tile = (k: string) => {
@@ -268,17 +313,17 @@ const grow = ([x, z]: number[]) => {
   hi = [Math.max(hi[0], x), Math.max(hi[1], z)];
 };
 const counts = { buildings: 0, roads: 0, areas: 0, skipped: 0 };
-const outerRings = (g: any) =>
+const outerRings = (g: Outline): number[][][] =>
   g.type === "Polygon"
     ? [g.coordinates[0]]
     : g.type === "MultiPolygon"
-      ? g.coordinates.map((p: any[]) => p[0])
+      ? g.coordinates.map((p) => p[0])
       : [];
 
 // Keep the original rings for way IDs, doors and navigation. Independent
 // simplification can pull a shared wall up to 3 decimetres into its neighbour.
-function joinBuildings(tile: any, rows: any) {
-  const corners = new Map<string, any>();
+function joinBuildings(tile: Tile, rows: number[][]) {
+  const corners = new Map<string, Ray[]>();
   const edges = new Map<string, number>();
   const stacked = new Set<string>();
   for (const row of rows) {
@@ -303,7 +348,7 @@ function joinBuildings(tile: any, rows: any) {
         const dx = x - p[0],
           dz = z - p[1],
           len = Math.hypot(dx, dz);
-        corners.get(key).push({
+        corners.get(key)!.push({
           id,
           h: row[0],
           dir,
@@ -360,32 +405,23 @@ function joinBuildings(tile: any, rows: any) {
 
 // Look for corners which land just inside an equal-height neighbour, even
 // across tile boundaries. Coordinates in this pass are integer decimetres.
-function joinCorners(tiles: Map<any, any>) {
-  const list: {
-    tile: any;
-    id: number;
-    h: any;
-    p: any;
-    x: number;
-    z: number;
-    u: number;
-    v: number;
-  }[] = [];
+function joinCorners(tiles: Map<string, Tile>) {
+  const list: Block[] = [];
   for (const [key, tile] of tiles) {
-    const rows: any[] = [];
+    const rows = [];
     for (const [row, plan] of cityPlans(key, tile, origin(key))) {
-      if ((plan as any).eave !== (plan as any).top) continue;
+      if (plan.eave !== plan.top) continue;
       rows.push(row);
-      const p = (plan as any).ring.map(([x, z]: number[]): [number, number] => [
+      const p = plan.ring.map(([x, z]): Point => [
         Math.round(x * 10),
         Math.round(z * 10),
       ]);
-      const xs = p.map(([u]: number[]) => u),
-        zs = p.map(([, v]: [any, number]) => v);
+      const xs = p.map(([u]) => u),
+        zs = p.map(([, v]) => v);
       list.push({
         tile,
-        id: wayID(row as any),
-        h: (plan as any).top,
+        id: wayID(row),
+        h: plan.top,
         p,
         x: Math.min(...xs),
         z: Math.min(...zs),
@@ -396,27 +432,9 @@ function joinCorners(tiles: Map<any, any>) {
     joinBuildings(tile, rows);
   }
   function cuts(
-    a: {
-      tile: any;
-      id: number;
-      h: any;
-      p: any;
-      x: number;
-      z: number;
-      u: number;
-      v: number;
-    },
-    b: {
-      tile: any;
-      id: number;
-      h: any;
-      p: any;
-      x: number;
-      z: number;
-      u: number;
-      v: number;
-    },
-    contacts: any,
+    a: Block,
+    b: Block,
+    contacts: Pick<Contact, "a" | "i" | "b" | "j">[],
   ) {
     for (let i = 0; i < a.p.length; i++) {
       const [x, z] = a.p[i];
@@ -443,11 +461,11 @@ function joinCorners(tiles: Map<any, any>) {
         contacts.push({ a, i, b, j: edge });
     }
   }
-  function farEnd(p: any[], j: number, i: number) {
+  function farEnd(p: Point[], j: number, i: number) {
     const next = (j + 1) % p.length;
     return i === j ? p[next] : i === next ? p[j] : null;
   }
-  function snap(contacts: any[]) {
+  function snap(contacts: Contact[]) {
     for (const c of contacts) {
       const { a, i, b, j } = c;
       // Staggered ends sometimes poke into each other. Anchor their common
@@ -456,8 +474,8 @@ function joinCorners(tiles: Map<any, any>) {
         (other) =>
           other.a === b && farEnd(b.p, j, other.i) && farEnd(a.p, other.j, i),
       );
-      const [u, v] = pair ? farEnd(b.p, j, pair.i) : b.p[j];
-      const [r, s] = pair ? farEnd(a.p, pair.j, i) : b.p[(j + 1) % b.p.length];
+      const [u, v] = pair ? farEnd(b.p, j, pair.i)! : b.p[j];
+      const [r, s] = pair ? farEnd(a.p, pair.j, i)! : b.p[(j + 1) % b.p.length];
       const [x, z] = a.p[i],
         dx = r - u,
         dz = s - v;
@@ -509,12 +527,11 @@ function joinCorners(tiles: Map<any, any>) {
       if (
         a.tile === b.tile &&
         a.tile.seams?.some(
-          ([c, d]: number[]) =>
-            (c === a.id && d === b.id) || (c === b.id && d === a.id),
+          ([c, d]) => (c === a.id && d === b.id) || (c === b.id && d === a.id),
         )
       )
         continue;
-      const contacts: any[] = [];
+      const contacts: Contact[] = [];
       cuts(a, b, contacts);
       cuts(b, a, contacts);
       if (contacts.length) snap(contacts);
@@ -526,7 +543,10 @@ const lines = createInterface({ input: createReadStream(source) });
 for await (const line of lines) {
   const text = line.replace(/^\x1e/, "").trim();
   if (!text) continue;
-  const { geometry: g, properties: t } = JSON.parse(text);
+  const {
+    geometry: g,
+    properties: t,
+  }: { geometry: Outline; properties: Tags } = JSON.parse(text);
   if (!g) continue;
   if (
     t.building &&
@@ -554,7 +574,7 @@ for await (const line of lines) {
     }
     continue;
   }
-  const cls = roadClass[t.highway];
+  const cls = roadClass[t.highway!];
   if (
     cls !== undefined &&
     g.type === "LineString" &&
@@ -563,11 +583,11 @@ for await (const line of lines) {
     t.indoor !== "yes"
   ) {
     const line = simplify(g.coordinates.map(project), 0.4);
-    if (onCampus(centroid(line as any))) continue;
+    if (onCampus(centroid(line))) continue;
     for (let i = 0; i < line.length - 1;) {
-      const k = key(...(line[i] as [any, any]));
+      const k = key(...line[i]);
       let j = i + 1;
-      while (j < line.length - 1 && key(...(line[j] as [any, any])) === k) j++;
+      while (j < line.length - 1 && key(...line[j]) === k) j++;
       tile(k).r.push([cls, ...pack(line.slice(i, j + 1), origin(k))]);
       i = j;
     }
@@ -578,11 +598,11 @@ for await (const line of lines) {
   if (t.railway === "rail" || t.railway === "light_rail") {
     if (g.type !== "LineString") continue;
     const line = simplify(g.coordinates.map(project), 0.4);
-    if (onCampus(centroid(line as any))) continue;
+    if (onCampus(centroid(line))) continue;
     for (let i = 0; i < line.length - 1;) {
-      const k = key(...(line[i] as [any, any]));
+      const k = key(...line[i]);
       let j = i + 1;
-      while (j < line.length - 1 && key(...(line[j] as [any, any])) === k) j++;
+      while (j < line.length - 1 && key(...line[j]) === k) j++;
       tile(k).r.push([9, ...pack(line.slice(i, j + 1), origin(k))]);
       i = j;
     }
@@ -594,8 +614,8 @@ for await (const line of lines) {
     const ring = simplifyRing(raw.map(project), 0.6);
     if (ring.length < 3 || Math.abs(shoelace(ring)) < 30) continue;
     for (const piece of outsideCampus(ring)) {
-      const xs = piece.map((p) => (p! as any)[0]),
-        zs = piece.map((p) => (p! as any)[1]);
+      const xs = piece.map((p) => p[0]),
+        zs = piece.map((p) => p[1]);
       for (
         let i = Math.floor(Math.min(...xs) / tileSize);
         i <= Math.floor(Math.max(...xs) / tileSize);
@@ -607,7 +627,7 @@ for await (const line of lines) {
           j++
         ) {
           const [x0, z0] = [i * tileSize, j * tileSize];
-          const part = clip(piece as any, [
+          const part = clip(piece, [
             [1, 0, -x0],
             [-1, 0, x0 + tileSize],
             [0, 1, -z0],
@@ -623,18 +643,16 @@ for await (const line of lines) {
 }
 
 for (const t of tiles.values())
-  t.b = [...new Map(t.b.map((row: any) => [row.join(), row])).values()];
+  t.b = [...new Map(t.b.map((row) => [row.join(), row])).values()];
 joinCorners(tiles);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out + "/t", { recursive: true });
-const index: any[] = [],
+const index: string[] = [],
   digest = createHash("sha256");
-for (const [k, t] of [...tiles].sort(([a]: any[], [b]: any[]) =>
-  a < b ? -1 : 1,
-)) {
+for (const [k, t] of [...tiles].sort(([a], [b]) => (a < b ? -1 : 1))) {
   if (!t.b.length && !t.r.length && !t.a.length) continue;
   counts.buildings += t.b.length;
-  t.a.sort((a: number[], b: number[]) => a[0] - b[0]);
+  t.a.sort((a, b) => a[0] - b[0]);
   const text = JSON.stringify(t);
   writeFileSync(`${out}/t/${k}.json`, text);
   digest.update(k + text);

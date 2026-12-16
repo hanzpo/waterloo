@@ -28,7 +28,8 @@ const read = (file: string) =>
   JSON.parse(
     readFileSync(
       new URL("../public/" + file + ".json", import.meta.url),
-    ) as any,
+      "utf8",
+    ),
   );
 const index = read("city/index");
 const tiles = {};
@@ -69,7 +70,7 @@ for (const key of index.tiles) {
     target === west
       ? boardwalkPlazaTile(key, boardwalkTile(key, layout))
       : layout;
-  (target as any)[key] = {
+  (target as Record<string, unknown>)[key] = {
     b: data.b,
     buildings: data.b.map(wayID),
     entrances: cityEntrances(key, data, [x, z]),

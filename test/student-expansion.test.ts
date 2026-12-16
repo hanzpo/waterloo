@@ -51,10 +51,10 @@ for (const [name, route] of [
       name +
       " and returns past the studio screens",
     () => {
-      walkBothWays(world.walls, route as any, mainLevel, doors);
+      walkBothWays(world.walls, route as number[][], mainLevel, doors);
       assert.match(
-        studentLocation(...(route.at(-1) as [any, any]), mainLevel),
-        new RegExp(name as any),
+        studentLocation(...(route.at(-1) as [number, number]), mainLevel),
+        new RegExp(name as string | RegExp),
       );
     },
   );
@@ -72,7 +72,7 @@ test("Chef and the Farmer serves the east walk, with separate approach and picku
     [
       [-27.37, -156.82],
       [-26.134, -164.4],
-      [x, z, y],
+      [x, z, y!],
       [-26.72, -165.1],
       [-26.72, -171.83, 0.487],
       [-28.23, -182.63, mainLevel],
@@ -121,7 +121,7 @@ test("The gallery connects Black and Gold, the seating corner and the study tabl
   );
 });
 test("The gallery and PAC soffit leave the atrium, both studios and climbing volume clear", () => {
-  const cast = indexRoutes(world.group as any);
+  const cast = indexRoutes(world.group);
   const groups = ["SLC PAC", "SLC Market", "PAC", "SLC"].map((name) =>
     world.group.getObjectByName(name),
   );

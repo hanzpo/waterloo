@@ -1,3 +1,4 @@
+import type { CityTile } from "../src/types.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -11,16 +12,17 @@ const read = (file: string) =>
   JSON.parse(
     readFileSync(
       new URL("../public/city/" + file + ".json", import.meta.url),
-    ) as any,
+      "utf8",
+    ),
   );
 const material = new MeshBasicMaterial();
 
 test("A generated entrance points toward the road and has the same threshold as its path", () => {
   const row = [7, 0, 0, 100, 0, 100, 160, 0, 160];
-  const data = { b: [row], r: [[4, -50, -85, 200, -85]] };
+  const data = { b: [row], r: [[4, -50, -85, 200, -85]] } as CityTile;
   const origin = [300, 150],
     grade = (x: number, z: number) => (x - 300) * 0.02 + (z - 150) * 0.03;
-  const [[x, z, nx, nz]] = cityEntrances("sample", data as any, origin);
+  const [[x, z, nx, nz]] = cityEntrances("sample", data, origin);
   const { mesh, edges } = cityBlocks("sample", data, origin, grade, material);
   assert.deepEqual([x, z, nx, nz], [305, 150, 0, -1]);
   assert.equal(edges.length, 4);
@@ -32,7 +34,7 @@ test("A generated entrance points toward the road and has the same threshold as 
       1e-5,
   );
   const shifted = { ...data, b: [[3, 200, 0, 250, 0, 250, 50, 200, 50], row] };
-  assert.deepEqual(cityEntrances("sample", shifted as any, origin), [
+  assert.deepEqual(cityEntrances("sample", shifted as CityTile, origin), [
     [x, z, nx, nz],
   ]);
 });

@@ -1,3 +1,6 @@
+import type { Intersection } from "three";
+import type { CabinSeat, CabinSitting, SceneMesh } from "../src/types.ts";
+import type { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import type { Run } from "../src/ion.ts";
 
 import { test } from "node:test";
@@ -37,23 +40,23 @@ const { world } = await offlineWorld({
 });
 const { track } = world;
 const data = JSON.parse(
-  readFileSync(new URL("../public/campus.json", import.meta.url)) as any,
+  readFileSync(new URL("../public/campus.json", import.meta.url), "utf8"),
 );
 const lines = [railLine(data.rail, -6.5), railLine(data.rail, 0)];
 const dt = 1 / 60,
   idle = { x: 0, y: 0 };
 const camera = new PerspectiveCamera();
 const oldSelf = globalThis.self;
-globalThis.self = globalThis as any;
+globalThis.self = globalThis as typeof globalThis.self;
 try {
   const parser = new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
     .setKTX2Loader({
-      load: (_: any, done: any) => done(new Texture() as any),
-    } as any);
+      load: (_: string, done: (t: Texture) => void) => done(new Texture()),
+    } as KTX2Loader);
   let loads = 0;
   const loader = {
-    loadAsync(path: any) {
+    loadAsync(path: string) {
       assert.equal(path, "/art/ION-504.glb");
       ++loads;
       const bytes = readFileSync(new URL("../public" + path, import.meta.url));
@@ -187,14 +190,14 @@ test("The park island and all Park and Uptown readers use the model datum", () =
         0.17,
       );
       ray.layers.enableAll();
-      const top: any = ray.intersectObject(asset)[0];
+      const top: Intersection | undefined = ray.intersectObject(asset)[0];
       assert.ok(
         top && Math.abs(top.point.y - y) < 0.015,
         [s, k, y, top?.point.y].join(),
       );
-      assert.ok(top.face.normal.y > 0.988);
+      assert.ok(top.face!.normal.y > 0.988);
       assert.equal(
-        top.object.material.name,
+        (top.object as SceneMesh).material.name,
         parkBands.some(([a, b]) => s >= a && s <= b)
           ? "Tactile black"
           : "Tactile yellow",
@@ -206,22 +209,10 @@ test("The park island and all Park and Uptown readers use the model datum", () =
     assert.ok(tapCard(p, reader));
     let n = 0;
     for (let i = 0; i < 180 && p.tap; i++) {
-      advanceTap(
-        p,
-        dt,
-        groundY,
-        (r: {
-          machine: boolean;
-          x: any;
-          z: any;
-          y: number;
-          nx: number;
-          nz: number;
-        }) => {
-          track.validate(r);
-          n++;
-        },
-      );
+      advanceTap(p, dt, groundY, (r) => {
+        track.validate(r);
+        n++;
+      });
       assert.ok(
         !world.walls.blocked(p, 0.31),
         [reader.x, reader.z, p.x, p.z].join(),
@@ -239,14 +230,14 @@ test("All 24 station doorways meet the boarding strips and preserve walking velo
         const { p, t } = board(direction, stop, door, 0.179);
         const [x, z] = site.point(site.centre + door.center, -1.99 * direction);
         assert.ok(Math.abs(p.y - groundY(x, z)) < 1e-5);
-        const trip = p.ion.trip,
-          car = trip.model.cars[door.car];
+        const trip = p.ion!.trip,
+          car = trip.model!.cars[door.car];
         assert.equal(trip.stop, stop);
         const v = new Vector3(0, ionFloor, door.z).applyMatrix4(car.matrix);
         const [s, r] = site.location(v.x, v.z);
         assert.ok(Math.abs(s - door.center - site.centre) < 0.002);
         assert.ok(Math.abs(r + 3.81 * direction) < 0.002);
-        if ((site as any).direction) {
+        if ((site as { direction?: number }).direction) {
           const model = world.group.getObjectByName(
             site === willis ? "ION-Willis" : "ION-Square",
           )!;
@@ -260,7 +251,10 @@ test("All 24 station doorways meet the boarding strips and preserve walking velo
           ray.layers.enableAll();
           const hit = ray.intersectObject(model)[0];
           assert.ok(hit && Math.abs(hit.point.y - p.y) < 0.01);
-          assert.equal((hit.object as any).material.name, "Tactile black");
+          assert.equal(
+            (hit.object as SceneMesh).material.name,
+            "Tactile black",
+          );
         }
         walkOut(p, t, direction, stop);
       }
@@ -303,11 +297,11 @@ test("Driving, seated or busy states cannot attach to a train", () => {
   const { x, z } = p;
   frame(p, 0);
   for (const prop of ["car", "down", "tap", "seated", "hop"]) {
-    (p as any)[prop] = true;
+    (p as unknown as Record<string, unknown>)[prop] = true;
     [p.x, p.z] = point(boardingCentre + ionDoors[1].center, -2.2);
     track.cross(p, x, z);
     assert.ok(!p.ion);
-    (p as any)[prop] = null;
+    (p as unknown as Record<string, unknown>)[prop] = null;
   }
 });
 
@@ -326,10 +320,10 @@ test("Both directions stop, sit, ride the bend, stand and alight on the next pla
       frame(p, t);
     }
     assert.equal(p.seatBlend, 1);
-    const seat = p.seated.local;
+    const seat = (p.seated as CabinSitting).local as Required<CabinSeat>;
     for (; t < at(dir, destination); t += 1 / 15) {
       frame(p, t);
-      const car = p.ion.trip.model.cars[seat.car];
+      const car = p.ion!.trip.model!.cars[seat.car];
       const target = new Vector3(
         seat.x,
         seat.y,
@@ -350,14 +344,14 @@ test("Both directions stop, sit, ride the bend, stand and alight on the next pla
     // aisle before turning out through the same door at the other stop.
     const door = ionDoors[dir > 0 ? 2 : 3];
     const yaw =
-      p.ion.trip.model.cars[2].rotation.y +
-      (door.center > p.ion.z ? Math.PI : 0);
-    for (let i = 0; i < 140 && Math.abs(p.ion.z - door.center) > 0.11; i++) {
+      p.ion!.trip.model!.cars[2].rotation.y +
+      (door.center > p.ion!.z ? Math.PI : 0);
+    for (let i = 0; i < 140 && Math.abs(p.ion!.z - door.center) > 0.11; i++) {
       t += dt;
       walk(p, t, yaw);
     }
     for (let i = 0; i < 10; i++) frame(p, (t += dt));
-    assert.ok(Math.abs(p.ion.z - door.center) < 0.1);
+    assert.ok(Math.abs(p.ion!.z - door.center) < 0.1);
     walkOut(p, t, dir, destination);
   }
 });
@@ -367,37 +361,37 @@ test("A held landscape stick traverses the gangways and never steps into a movin
   const seen = new Set<number>();
   for (let i = 0; i < 1090; i++) {
     const r = p.ion;
-    const car = r.trip.model.cars[2];
+    const car = r!.trip.model!.cars[2];
     frame(p, t + i * dt, { x: 0, y: 1 }, car.rotation.y + Math.PI);
-    const [x, z] = clampIon(r.x, r.z);
-    assert.ok(Math.abs(r.x - x) < 1e-6 && Math.abs(r.z - z) < 1e-6);
+    const [x, z] = clampIon(r!.x, r!.z);
+    assert.ok(Math.abs(r!.x - x) < 1e-6 && Math.abs(r!.z - z) < 1e-6);
     for (const [j, u] of ionCenters.entries())
-      if (Math.abs(r.z - u) < 0.21) seen.add(j);
+      if (Math.abs(r!.z - u) < 0.21) seen.add(j);
   }
   assert.equal(seen.size, 5);
   for (let i = 0; i < 124; i++) frame(p, t + 19 + i * dt, { x: 1, y: 0 }, 0);
-  assert.ok(Math.abs(p.ion.x) < 0.96);
+  assert.ok(Math.abs(p.ion!.x) < 0.96);
 });
 
 test("Staying aboard crosses each map boundary under blackout and returns to the same station", () => {
   for (const direction of [1, -1]) {
     const stop = direction > 0 ? "park" : "uw";
     let { p, t } = board(direction, stop, ionDoors[1]);
-    const seen = new Set<any>();
-    const origin = p.ion.trip;
+    const seen = new Set<string>();
+    const origin = p.ion!.trip;
     let turn = 0,
       arrived = false;
     for (let i = 0; i < 5 * headway * 12; i++) {
       t += 1 / 12;
-      const old = p.ion.trip;
+      const old = p.ion!.trip;
       frame(p, t);
-      if (p.ion.trip.stop) seen.add(p.ion.trip.stop);
-      if (old !== p.ion.trip) {
+      if (p.ion!.trip.stop) seen.add(p.ion!.trip.stop);
+      if (old !== p.ion!.trip) {
         assert.equal(track.fade(p), 1);
-        assert.equal(p.ion.trip, origin.returnTrip);
+        assert.equal(p.ion!.trip, origin.returnTrip);
         turn++;
       }
-      if (turn && p.ion.trip.stop === stop && p.ion.trip.accepting) {
+      if (turn && p.ion!.trip.stop === stop && p.ion!.trip.accepting) {
         arrived = true;
         break;
       }
@@ -406,7 +400,7 @@ test("Staying aboard crosses each map boundary under blackout and returns to the
     assert.ok(arrived);
     if (stop === "park")
       assert.deepEqual([...seen], ["park", "willis", "square"]);
-    walkOut(p, t, p.ion.trip.direction, stop);
+    walkOut(p, t, p.ion!.trip.direction, stop);
   }
 });
 
@@ -450,7 +444,7 @@ test("Park crossings have a continuous raised deck up to both ramps and clear wa
     }
   }
   const [road] = parkCrossings;
-  const { at: locate } = crossingFrame(road);
+  const { at: locate } = crossingFrame(road as number[]);
   for (const dir of [-1, 1]) {
     const line = lines[dir > 0 ? 0 : 1];
     const [first, last] = crossingTimes(road, line);
@@ -521,7 +515,7 @@ test("Long multiplayer pauses count trips past the map edge, independent of the 
     [2984, -1],
   ]) {
     frame(p, clock);
-    assert.equal(p.ion.trip.direction, direction);
+    assert.equal(p.ion!.trip.direction, direction);
   }
 });
 

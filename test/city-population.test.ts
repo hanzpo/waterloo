@@ -11,7 +11,9 @@ import { vehicleGrid } from "../src/vehicle-grid.ts";
 import bays from "../src/parking-bays.json" with { type: "json" };
 
 test("Outer parking appends to the multiplayer fleet and leaves the campus spawn alone", () => {
-  const cars = Array.from(cityParking([0])).flatMap(({ poses }) => poses);
+  const cars = Array.from(cityParking([0])).flatMap(
+    ({ poses }) => poses as number[][],
+  );
   assert.ok(cars.length > 1500);
   assert.deepEqual(
     cars.map(([x, z, , , , y = 0.033]) => [

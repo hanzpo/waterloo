@@ -1,3 +1,7 @@
+import type { SceneMesh } from "../src/types.ts";
+import type { BusModel } from "../src/road-types.ts";
+import type { World } from "../src/world.ts";
+import type { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -12,13 +16,14 @@ const bytes = readFileSync(
 );
 async function load() {
   const previous = globalThis.self;
-  globalThis.self = globalThis as any;
+  globalThis.self = globalThis as typeof globalThis.self;
   try {
     return await new GLTFLoader()
       .setMeshoptDecoder(MeshoptDecoder)
       .setKTX2Loader({
-        load: (_: any, done: any) => done(new T.Texture() as any),
-      } as any)
+        load: (_: string, done: (t: T.Texture) => void) =>
+          done(new T.Texture()),
+      } as KTX2Loader)
       .parseAsync(
         bytes.buffer.slice(
           bytes.byteOffset,
@@ -27,7 +32,7 @@ async function load() {
         "",
       );
   } finally {
-    if (previous === undefined) delete (globalThis as any).self;
+    if (previous === undefined) delete (globalThis as { self?: unknown }).self;
     else globalThis.self = previous;
   }
 }
@@ -37,7 +42,7 @@ function visible(bus: ReturnType<typeof createBus>) {
   let triangles = 0,
     calls = 0;
   bus.root.traverseVisible((o) => {
-    if (!(o as any).isMesh) return;
+    if (!(o as T.Mesh).isMesh) return;
     calls++;
     triangles += ((o as T.Mesh).geometry.index!.count / 3) * (o.count ?? 1);
   });
@@ -46,10 +51,10 @@ function visible(bus: ReturnType<typeof createBus>) {
 
 test("Route 30 shares one packed fleet, with independent controls and fleet numbers", async () => {
   const world = { group: new T.Group() };
-  const traffic = roadTraffic(world as any);
+  const traffic = roadTraffic(world as World);
   let requests = 0;
   const loader = {
-    async loadAsync(path: any) {
+    async loadAsync(path: string) {
       assert.equal(path, "/art/GRT-LFS.glb");
       requests++;
       return model;
@@ -58,34 +63,35 @@ test("Route 30 shares one packed fleet, with independent controls and fleet numb
   await Promise.all([traffic.loadBuses(loader), traffic.loadBuses(loader)]);
   assert.equal(requests, 1);
   const [a, b] = traffic.plan.vehicles
-    .filter((c: any) => c.kind === "bus")
-    .map((c: any) => c.mesh);
+    .filter((c) => c.kind === "bus")
+    .map((c) => c.mesh as BusModel);
   assert.ok(a.root.getObjectByName("Roster"));
   assert.ok(b.root.getObjectByName("Spare"));
-  const get = (bus: any, n: string) => bus.root.getObjectByName(n);
-  assert.equal(get(a, "Body").geometry, get(b, "Body").geometry);
-  assert.equal(get(a, "Chair").count, 34);
-  assert.equal(get(a, "Glass").material.depthWrite, false);
-  assert.equal(get(a, "LeafGlass").material.depthWrite, false);
+  const get = (bus: ReturnType<typeof createBus>, n: string) =>
+    bus.root.getObjectByName(n) as SceneMesh;
+  assert.equal(get(a, "Body")!.geometry!, get(b, "Body")!.geometry!);
+  assert.equal(get(a, "Chair")!.count!, 34);
+  assert.equal(get(a, "Glass")!.material!.depthWrite!, false);
+  assert.equal(get(a, "LeafGlass")!.material!.depthWrite!, false);
   b.update(atRest);
   a.update({ ...atRest, brake: true, steer: 0.36, travel: 1.7, open: 1 });
   assert.ok(
-    get(a, "Stop").material.emissiveIntensity >
-      get(b, "Stop").material.emissiveIntensity,
+    get(a, "Stop")!.material!.emissiveIntensity! >
+      get(b, "Stop")!.material!.emissiveIntensity!,
   );
   for (const code of ["Steer", "Dual", "LeafFore", "LeafAft", "LeafGlass"]) {
     assert.notDeepEqual(
-      get(a, code).instanceMatrix.array,
-      get(b, code).instanceMatrix.array,
+      get(a, code)!.instanceMatrix!.array!,
+      get(b, code)!.instanceMatrix!.array!,
       code,
     );
   }
   assert.notDeepEqual(
-    get(a, "Handwheel").parent.quaternion,
-    get(b, "Handwheel").parent.quaternion,
+    get(a, "Handwheel")!.parent!.quaternion!,
+    get(b, "Handwheel")!.parent!.quaternion!,
   );
-  assert.equal(get(a, "Steer").count, 2);
-  assert.equal(get(a, "Dual").count, 2);
+  assert.equal(get(a, "Steer")!.count!, 2);
+  assert.equal(get(a, "Dual")!.count!, 2);
   for (const [key, z] of [
     ["Steer", lfs.front],
     ["Dual", lfs.rear],
@@ -96,7 +102,7 @@ test("Route 30 shares one packed fleet, with independent controls and fleet numb
   }
   a.dispose();
   assert.equal(world.group.children.length, 1);
-  assert.equal(get(b, "Chair").count, 34);
+  assert.equal(get(b, "Chair")!.count!, 34);
 });
 
 test("The two pairs of GRT leaves clear actual entry and exit paths and reseal", () => {
@@ -145,8 +151,10 @@ test("One distant draw, with hysteresis and the current pose on return", () => {
     bus.detail(reach - 1, phone);
     bus.update({ ...atRest, x: 20, open: 1, brake: true });
     assert.ok(
-      ((bus.root.getObjectByName("Stop")! as T.Mesh).material as any)
-        .emissiveIntensity > 1,
+      (
+        (bus.root.getObjectByName("Stop")! as T.Mesh)
+          .material as T.MeshStandardMaterial
+      ).emissiveIntensity > 1,
     );
     assert.ok(!bus.root.getObjectByName("Range")!.visible);
     bus.dispose();

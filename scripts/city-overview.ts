@@ -7,8 +7,15 @@ import { tileSize, roadWidths } from "../src/city-plan.ts";
 
 const read = (file: string) =>
   JSON.parse(readFileSync("public/city/" + file + ".json", "utf8"));
-const tiles = read("index").tiles.map((key: string) => {
-  const [x, z] = key.split("_").map((n) => (n as any) * tileSize);
+interface OverviewTile {
+  x: number;
+  z: number;
+  a: number[][];
+  b: number[][];
+  r: number[][];
+}
+const tiles: OverviewTile[] = read("index").tiles.map((key: string) => {
+  const [x, z] = key.split("_").map((n) => +n * tileSize);
   return { x, z, ...read("t/" + key) };
 });
 const browser = await chromium.launch({ channel: "chrome" });
@@ -20,9 +27,9 @@ try {
       bounds,
       widths,
     }: {
-      tiles: any;
+      tiles: OverviewTile[];
       bounds: number[];
-      widths: any[];
+      widths: number[];
     }) => {
       const [left, top, right, bottom] = bounds;
       const canvas = document.createElement("canvas");

@@ -13,7 +13,7 @@ const inputs = {
   glass: "caroline-windows",
 };
 
-async function paint(files: ArrayLike<any> | Record<string, any>) {
+async function paint(files: Record<string, string>) {
   const source: Record<string, HTMLImageElement> = {};
   for (const [id, url] of Object.entries(files)) {
     const img = new Image();

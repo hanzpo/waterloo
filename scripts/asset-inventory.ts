@@ -8,12 +8,40 @@ import { unpackDistance } from "../src/distant-mesh.ts";
 import { volumes } from "../src/light-zones.ts";
 import { models } from "../src/model-list.ts";
 
+interface GltfScene {
+  name?: string;
+  nodes: number[];
+}
+interface Gltf {
+  scene?: number;
+  scenes: GltfScene[];
+  images?: { name?: string; mimeType: string; bufferView: number }[];
+  bufferViews: { byteOffset?: number; byteLength: number }[];
+  accessors: { count: number }[];
+  materials?: { name?: string }[];
+  meshes: {
+    primitives: {
+      attributes: { POSITION: number };
+      indices?: number;
+      mode?: number;
+      material?: number;
+    }[];
+  }[];
+  nodes: {
+    mesh?: number;
+    children?: number[];
+    extensions?: {
+      EXT_mesh_gpu_instancing?: { attributes: Record<string, number> };
+    };
+  }[];
+}
+
 const signature = (b: Buffer) =>
   createHash("sha256").update(b).digest("hex").slice(0, 16);
-const sum = (list: any, field: string) =>
-  list.reduce((n: number, o: any) => n + o[field], 0);
+const sum = <K extends string>(list: Record<K, number>[], field: K) =>
+  list.reduce((n, o) => n + o[field], 0);
 const mib = (n: number) => (n / 1048576).toFixed(2);
-const total = (n: any) => n.toLocaleString("en-US");
+const total = (n: number) => n.toLocaleString("en-US");
 
 export function webpDimensions(b: Buffer): [number, number] {
   if (
@@ -74,8 +102,8 @@ export function inspectGlb(name: string | Buffer, buf: Buffer) {
   )
     throw new Error("Malformed glTF 2 binary: " + name);
   const end = 20 + buf.readUInt32LE(12);
-  const json = JSON.parse(buf.subarray(20, end) as any);
-  const images = (json.images ?? []).map((img: any, i: number) => {
+  const json: Gltf = JSON.parse(buf.toString("utf8", 20, end));
+  const images = (json.images ?? []).map((img, i) => {
     const view = json.bufferViews[img.bufferView];
     const from = end + 8 + (view.byteOffset ?? 0);
     const data = buf.subarray(from, from + view.byteLength);
@@ -102,19 +130,17 @@ export function inspectGlb(name: string | Buffer, buf: Buffer) {
       "Unsupported embedded texture " + label + " " + img.mimeType,
     );
   });
-  function examine(scene: any) {
+  function examine(scene: GltfScene) {
     let triangles = 0,
       vertices = 0,
       primitives = 0;
     const materials: Record<string, number> = {},
-      counted = new Set<any>();
-    function visit(id: any) {
+      counted = new Set<number>();
+    function visit(id: number) {
       const node = json.nodes[id];
       if (node.mesh !== undefined) {
         const inst = node.extensions?.EXT_mesh_gpu_instancing?.attributes;
-        const copies = inst
-          ? json.accessors[Object.values(inst)[0]! as any].count
-          : 1;
+        const copies = inst ? json.accessors[Object.values(inst)[0]].count : 1;
         for (const p of json.meshes[node.mesh].primitives) {
           const attribute = p.attributes.POSITION;
           const n = json.accessors[p.indices ?? attribute].count;
@@ -134,7 +160,7 @@ export function inspectGlb(name: string | Buffer, buf: Buffer) {
           }
           primitives++;
           triangles += faces;
-          const mat = json.materials?.[p.material]?.name ?? "(default)";
+          const mat = json.materials?.[p.material!]?.name ?? "(default)";
           materials[mat as keyof typeof materials] =
             (materials[mat as keyof typeof materials] ?? 0) + faces;
         }
@@ -145,7 +171,7 @@ export function inspectGlb(name: string | Buffer, buf: Buffer) {
     return { vertices, triangles, primitives, materials };
   }
   const primary = json.scene ?? 0;
-  const alternates = json.scenes.flatMap((scene: any, i: number) =>
+  const alternates = json.scenes.flatMap((scene, i) =>
     i === primary ? [] : [{ name: scene.name ?? String(i), ...examine(scene) }],
   );
   return {
@@ -168,21 +194,21 @@ export function inventory() {
     }[] = [],
     fields: {
       name: string | Buffer;
-      size: any;
+      size: number[];
       bytes: number;
       decoded: number;
     }[] = [];
   const root = new URL("../public/", import.meta.url);
   for (const name of readdirSync(root, { recursive: true }).sort()) {
-    if (!/\.(webp|glb|distant|volume)$/.test(name as any)) continue;
-    const b = readFileSync(new URL(name as any, root));
-    if ((name as any).endsWith(".glb")) {
+    if (!/\.(webp|glb|distant|volume)$/.test(name as string)) continue;
+    const b = readFileSync(new URL(name as string | URL, root));
+    if ((name as string).endsWith(".glb")) {
       const m = inspectGlb(name, b);
       meshes.push(m);
       textures.push(...m.images);
-    } else if ((name as any).endsWith(".webp")) {
+    } else if ((name as string).endsWith(".webp")) {
       textures.push(imageInfo(name, b, "WebP", ...webpDimensions(b)));
-    } else if ((name as any).endsWith(".distant")) {
+    } else if ((name as string).endsWith(".distant")) {
       const a = gunzipSync(b);
       const data = unpackDistance(
         a.buffer.slice(a.byteOffset, a.byteOffset + a.length),
@@ -195,17 +221,17 @@ export function inventory() {
         shadows: data.sun.length / 3,
       });
     } else {
-      const volume = volumes[name.slice(4, -7) as any];
+      const volume = volumes[Number(name.slice(4, -7))];
       const decoded = gunzipSync(b).length;
       if (!volume || volume.size.reduce((n, s) => s * n, 2) !== decoded)
         throw Error("Lighting bounds mismatch " + name);
       fields.push({ name, size: volume.size, bytes: b.length, decoded });
     }
   }
-  const seen = new Map<string, any>();
+  const seen = new Map<string, (string | Buffer)[]>();
   for (const t of textures) {
     if (!seen.has(t.hash)) seen.set(t.hash, []);
-    seen.get(t.hash).push(t.name);
+    seen.get(t.hash)!.push!(t.name)!;
   }
   const duplicates = [...seen.values()].filter((group) => group.length > 1);
   return { meshes, textures, distant, fields, duplicates };
@@ -224,16 +250,16 @@ function report({
     Object.keys(models).map((id) => "art/" + id + ".glb"),
   );
   for (const m of meshes.sort((a, b) => b.triangles - a.triangles)) {
-    const id = (m.name as any).replace(/^art\//, "").replace(/\.glb$/, "");
+    const id = (m.name as string).replace(/^art\//, "").replace(/\.glb$/, "");
     const lod = distant.find((d) => d.name === "mobile/art/" + id + ".distant");
-    if (buildings.has(m.name as any) && !lod)
+    if (buildings.has(m.name as string) && !lod)
       throw new Error("Missing LOD " + id);
     console.log(
       id.padEnd(21),
       ...[
         m.triangles,
         lod?.triangles ??
-          m.alternates.find((s: any) => s.name === "distance")?.triangles,
+          m.alternates.find((s) => s.name === "distance")?.triangles,
         lod?.shadows,
         m.vertices,
         m.primitives,
@@ -243,7 +269,7 @@ function report({
       mib(m.bytes).padStart(10),
     );
   }
-  const built = meshes.filter((m) => buildings.has(m.name as any));
+  const built = meshes.filter((m) => buildings.has(m.name as string));
   console.log(
     "\n" +
       built.length +
@@ -262,7 +288,7 @@ function report({
     const maps = textures.filter(
       (m) =>
         m.encoding === "WebP" &&
-        (m.name as any).startsWith("mobile/") === phone,
+        (m.name as string).startsWith("mobile/") === phone,
     );
     const largest = maps.reduce((a, b) => (a.pixels >= b.pixels ? a : b));
     console.log(

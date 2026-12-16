@@ -86,12 +86,12 @@ function encode(code: string, scene: Group, hash: Buffer) {
   // the last code point. Requantizing even a millimetre off this grid
   // can move mullion shadows between texels.
   const scale = Math.max(d.x, d.y, d.z) / 65535;
-  const shared = new Map<string, Map<any, any>>(),
+  const shared = new Map<string, Map<number, number>>(),
     positions: number[] = [],
     colours: number[] = [],
-    solid: any[] = [],
-    glass: any[] = [],
-    sun: any[] = [];
+    solid: number[] = [],
+    glass: number[] = [],
+    sun: number[] = [];
   // Keep masked triangles out of the opaque pass and its occlusion bake.
   // Welding them by position would lose UV seams along crossed cards.
   const leafPositions: number[] = [],

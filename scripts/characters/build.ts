@@ -77,14 +77,14 @@ function surface(
     vertices: number[][];
     coords: number[][];
   },
-  sets: any[],
+  sets: number[][][],
   rect?: number[],
 ) {
   const skin = name === "face";
   const ids = new Map<string, number>(),
     vertices: number[] = [],
     uv: number[] = [],
-    tri: (number | undefined)[] = [];
+    tri: number[] = [];
   function index([point, tex]: number[]) {
     const key = point + "/" + tex;
     if (ids.has(key)) return ids.get(key);
@@ -105,7 +105,7 @@ function surface(
       continue;
     const loop = corners.map(index);
     for (let i = 2; i < loop.length; i++)
-      tri.push(loop[0], loop[i - 1], loop[i]);
+      tri.push(loop[0]!, loop[i - 1]!, loop[i]!);
   }
   const positions = Float32Array.from(vertices.flatMap((i) => sets[0][i]));
   const targets = Object.fromEntries(
@@ -134,7 +134,7 @@ function surface(
   }
   const attr = (type: string, array: Int16Array | Uint16Array) =>
     doc.createAccessor().setType(type).setBuffer(buffer).setArray(array);
-  const pos = (data: Iterable<any, any, any>) =>
+  const pos = (data: Iterable<number>) =>
     attr(
       "VEC3",
       Int16Array.from(data, (v) => {
@@ -144,7 +144,7 @@ function surface(
       }),
     ).setNormalized(true);
   for (const low of [false, true]) {
-    let index = new Uint32Array(tri as any);
+    let index = new Uint32Array(tri);
     const budget = skin
       ? 1310
       : name === "high-poly"
@@ -153,13 +153,13 @@ function surface(
           ? 62
           : 690;
     if (low && tri.length > budget * 3) {
-      [index as any] = MeshoptSimplifier.simplify(
+      [index] = MeshoptSimplifier.simplify(
         index,
         positions,
         3,
         budget * 3,
         0.12,
-        ["Permissive", "RegularizeLight" as any],
+        ["Permissive", "RegularizeLight"],
       );
     }
     const [remap, count] = MeshoptEncoder.reorderMesh(index, true, true);
