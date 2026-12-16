@@ -170,13 +170,32 @@ function planted(p) {
 }
 
 function jumpHeight(p) {
-  return p.mode === "jump" ? Math.max(0, 1 - ((p.t - 0.67) / 0.3) ** 2) : 0;
+  if (p.mode !== "jump") return 0;
+  const { takeoff, landing } = tracks[p.clip];
+  const u = (p.t - takeoff) / (landing - takeoff);
+  return Math.max(0, 4 * u * (1 - u));
+}
+
+function palm(out, p) {
+  const keys = tracks[p.clip].palm;
+  const u = Math.min(p.t * 30, keys.length / 3 - 1);
+  const i = Math.floor(u);
+  const value = (k) => {
+    const n = i * 3 + k;
+    return (keys[n] + ((keys[n + 3] ?? keys[n]) - keys[n]) * (u - i)) * 0.001;
+  };
+  const c = Math.cos(p.angle),
+    s = Math.sin(p.angle),
+    x = value(0),
+    z = value(2);
+  return out.set(p.x + c * x + s * z, value(1), p.z + c * z - s * x);
 }
 
 export class PickupGame {
   time = 0;
   score = [0, 0];
   ball = new Vector3();
+  palm = new Vector3();
   sounds = [];
   constructor(court, roster, practice = false) {
     this.court = court;
@@ -343,7 +362,8 @@ export class PickupGame {
     this.sounds.push(["catch"]);
     if (p.mode === "receive") return;
     if (p.mode === "jump") {
-      p.mode = "board";
+      if (p.clip === "rebound") p.mode = "board";
+      else play(p, "rebound", p.t, false, "board");
     } else {
       play(p, "catch", tracks.catch.receive, false, "receive");
     }
@@ -390,12 +410,20 @@ export class PickupGame {
     if (p.queue || (p.mode && !receiving && p.mode !== "handle")) return;
     if (p !== this.owner && !receiving) {
       if (this.time < p.rest) return;
+      const target = this.owner ?? this.ball;
+      const side =
+        (target.x - p.x) * Math.cos(p.angle) -
+        (target.z - p.z) * Math.sin(p.angle);
+      const hand = side > 0 ? "L" : "R";
       if (key === "jump" || key === "shoot") {
-        p.rest = this.time + 1.06;
-        play(p, "jumper", 0.14, false, "jump");
+        const contest =
+          this.owner && p.team !== this.side && gap(p, target) < 2.65;
+        const clip = contest ? "contest" + hand : "rebound";
+        p.rest = this.time + tracks[clip].duration;
+        play(p, clip, 0, false, "jump");
       } else if (key === "reach" || key === "switch") {
         p.rest = this.time + 1.04;
-        play(p, "catch", 0.12, false, "reach");
+        play(p, "reach" + hand, 0, false, "reach");
       }
       return;
     }
@@ -610,9 +638,8 @@ export class PickupGame {
         if (q.team === p.team) continue;
         const distance = gap(q, from);
         const height = jumpHeight(q);
-        if (height > 0.48 && distance < 0.78 && from.y < 2.1 + height * 0.73) {
-          this.say("Blocked");
-          this.possession(q);
+        if (height > 0.28 && palm(this.palm, q).distanceTo(from) < 0.33) {
+          this.deflect(q, p, from, a.points);
           return;
         }
         contest = Math.max(
@@ -641,11 +668,52 @@ export class PickupGame {
     }
     this.ball.copy(from);
   }
+  deflect(defender, source, at, points) {
+    const block = points != null;
+    const away = at
+      .clone()
+      .sub(new Vector3(defender.x, 0, defender.z))
+      .setY(0);
+    if (away.lengthSq() < 0.0001)
+      away.set(Math.sin(defender.angle), 0, Math.cos(defender.angle));
+    const velocity = away
+      .setLength(block ? 4.1 : 2.95)
+      .setY(block ? -2.35 : -1.2);
+    const normal = new Vector3(0, 0, attackEnd(this.court, source.team));
+    const flight = shotFlight(
+      "loose",
+      at,
+      this.rim(source.team),
+      normal,
+      undefined,
+      false,
+      true,
+      velocity,
+    );
+    this.flight = { flight, from: source, points, t: 0, loose: true };
+    this.owner = null;
+    this.ball.copy(at);
+    this.sounds.push(["catch"]);
+    this.say(block ? "Blocked" : "Loose ball");
+  }
   action(p, dt) {
     const before = p.t;
     p.t += dt;
     const track = tracks[p.clip];
     const a = p.action;
+    if (p.mode === "jump" || p.mode === "board" || p.mode === "reach") {
+      const planted =
+        p.mode === "reach" || before < track.takeoff || before >= track.landing;
+      if (planted) {
+        const drag = Math.exp(-dt * (p.mode === "reach" ? 10 : 6.2));
+        p.vx *= drag;
+        p.vz *= drag;
+        const turn = wrap(face(p, this.owner ?? this.ball) - p.angle);
+        if (this.owner !== p) p.angle += clamp(turn, -3.6 * dt, 3.6 * dt);
+      }
+      p.x += dt * p.vx;
+      p.z += dt * p.vz;
+    }
     if (p.mode === "gather") {
       const turn = wrap(face(p, p.queue.to ?? this.rim(p.team)) - p.angle);
       const rate = turnRate(turn);
@@ -700,17 +768,17 @@ export class PickupGame {
         this.launch(p);
       }
     }
-    if (p.mode === "reach" && before < 0.53 && p.t >= 0.53) {
+    if (p.mode === "reach" && p.t >= 0.19 && p.t <= 0.46) {
       const q = this.owner;
-      if (q && q.team !== p.team && !q.mode && gap(p, q) < 1.29) {
-        const side =
-          (p.x - q.x) * Math.cos(q.angle) - (p.z - q.z) * Math.sin(q.angle);
-        if (
-          side * (q.left ? 1 : -1) >
-          (stance(q) === "protect" ? 0.46 : -0.14)
-        ) {
+      if (q && q.team !== p.team && q.bounce && gap(p, q) < 1.55) {
+        const exposed = bounceAt(this.ball, q.bounce, this.time);
+        const contact = palm(this.palm, p).distanceTo(exposed);
+        if (contact < (stance(q) === "protect" ? 0.23 : 0.31)) {
           q.queue = null;
-          this.possession(p, "Steal");
+          q.action = null;
+          q.turnPlan = null;
+          play(q, "ready");
+          this.deflect(p, q, exposed);
           return;
         }
       }
@@ -736,7 +804,6 @@ export class PickupGame {
     if (
       (p.mode === "shot" &&
         p.t >= track.landing + (Math.hypot(p.dx, p.dz) > 0.05 ? 0.12 : 0.62)) ||
-      ((p.mode === "jump" || p.mode === "board") && p.t >= 1.08) ||
       p.t >= track.duration
     ) {
       p.mode = "";
@@ -748,8 +815,8 @@ export class PickupGame {
         return;
       }
       p.vx = p.vz = 0;
-      if (p !== this.owner) play(p, "ready");
-      else if (track.receive || p.clip === "jumper") {
+      if (p !== this.owner) this.locomotion(p, 0);
+      else if (track.receive || p.clip === "rebound") {
         p.left = false;
         play(p, "hold");
       } else play(p, dribble("idle", p.left));
@@ -935,11 +1002,10 @@ export class PickupGame {
       }
       if (from)
         for (const p of this.players) {
-          if (
-            p.team === from.team ||
-            gap(p, this.ball) > (p.mode === "reach" ? 1.03 : 0.5) ||
-            this.ball.y > 1.82 + jumpHeight(p) * 0.78
-          )
+          if (p.team === from.team) continue;
+          if (p.mode === "reach" || p.mode === "jump") {
+            if (palm(this.palm, p).distanceTo(this.ball) > 0.36) continue;
+          } else if (p.mode || gap(p, this.ball) > 0.37 || this.ball.y > 1.65)
             continue;
           to.mode = "";
           to.queue = null;
@@ -948,6 +1014,18 @@ export class PickupGame {
         }
       if (f.t >= flight.duration) this.possession(to);
       return;
+    }
+    if (!f.loose && f.t < 0.17) {
+      for (const q of this.players) {
+        if (
+          q.team !== from.team &&
+          jumpHeight(q) > 0.28 &&
+          palm(this.palm, q).distanceTo(this.ball) < 0.33
+        ) {
+          this.deflect(q, from, this.ball, f.points);
+          return;
+        }
+      }
     }
     if (flight.score !== null && f.t >= flight.score) {
       if (!f.scored) {
@@ -984,16 +1062,20 @@ export class PickupGame {
         !(p.mode === "shot" && p.t > tracks[p.clip].landing)
       )
         continue;
-      if (
-        d > 0.75 + 0.38 * jump ||
-        this.ball.y > 1.69 + 1.05 * jump ||
-        d >= distance
-      )
-        continue;
+      const active = jump > 0 || p.mode === "reach";
+      if (active) {
+        if (palm(this.palm, p).distanceTo(this.ball) > 0.51) continue;
+      } else if (d > 0.57 || this.ball.y > 1.42) continue;
+      const rank = d - (active ? 0.4 : 0);
+      if (rank >= distance) continue;
       best = p;
-      distance = d;
+      distance = rank;
     }
-    if (best) this.possession(best, "Rebound");
+    if (best)
+      this.possession(
+        best,
+        f.loose && f.points == null ? "Recovery" : "Rebound",
+      );
   }
   step(dt) {
     this.time += dt;

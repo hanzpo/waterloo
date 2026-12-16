@@ -30,6 +30,11 @@ for (const id of [
   "runFree",
   "ready",
   "guard",
+  "rebound",
+  "contestL",
+  "contestR",
+  "reachL",
+  "reachR",
   "102_11",
   "102_15",
   "102_14",
@@ -81,6 +86,19 @@ for (const id of [
     contacts: contacts?.map(([t, h]) => [round(t), h]),
   });
   const at = (t) => lib.sample(pose, clip, t);
+  if (clip.defend) {
+    track.palm = [];
+    for (let i = 0; i <= Math.ceil(duration * 30); i++) {
+      const p = at(i / 30);
+      if (clip.rebound) point.copy(p.ball);
+      else lib.point(point, p, "middle_01_" + clip.defend);
+      track.palm.push(
+        Math.round(1000 * (point.x - p.root.x)),
+        Math.round(1000 * point.y),
+        Math.round(1000 * (point.z - p.root.z)),
+      );
+    }
+  }
   if (id === "runFree") {
     track.support = Array.from({ length: 40 }, (_, i) => {
       const p = at((duration * i) / 40);

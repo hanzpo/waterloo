@@ -9,6 +9,7 @@ import { plant, cleanCapture } from "./plant.mjs";
 import { clearArms } from "./arms.mjs";
 import { handles, balanceTurn, motion } from "./handles.mjs";
 import { locomotion } from "./locomotion.mjs";
+import { defense } from "./defense.mjs";
 import { solveBall } from "./ball.mjs";
 
 const rig = await student();
@@ -21,6 +22,7 @@ const receive = takes.find((t) => t.meta.receive).poses;
 const idle = takes.findIndex((t) => t.meta.id === "idle");
 takes.splice(idle, 1, ...handles(rig, takes[idle], mocap, receive));
 takes.push(...locomotion(rig, mocap, receive));
+takes.push(...defense(rig, takes));
 const relaxed = motion(rig, "idle")(0);
 const metadata = {
   bones: rig.parts.map((p) => p.name),
@@ -61,7 +63,8 @@ for (const take of takes) {
       takes.find((t) => t.meta.id === "pullup"),
     );
   const { meta, poses } = take;
-  if (meta.landing) recover(rig, take, ready.poses, pivot.poses);
+  if (meta.landing && !meta.defend)
+    recover(rig, take, ready.poses, pivot.poses);
   cleanCapture(rig, take);
   plant(rig, take);
   for (const pose of poses) lower.separate(pose);

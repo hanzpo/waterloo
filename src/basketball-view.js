@@ -176,21 +176,6 @@ function dancer(lib, rig) {
         elapsed = 0;
       }
       lib.sample(pose, clipData, Math.max(0, t), flip, null, angle);
-      if (mode === "jump" || mode === "board") {
-        // Keep the two-hand set from the jump capture through the rebound.
-        const point = Math.min(0.565, t);
-        lib.sample(reserve, clipData, point, flip, null, angle);
-        for (let i = firstArm; i <= lastArm; i++)
-          pose.joints[i].copy(reserve.joints[i]);
-        pose.ball.subVectors(reserve.ball, reserve.root).add(pose.root);
-        if (mode === "board" && t > 0.73) {
-          lib.sample(reserve, lib.clips.get("hold"), 0, flip, null, angle);
-          const w = smoothstep(t, 0.73, 1.08);
-          for (let i = firstArm; i <= lastArm; i++)
-            pose.joints[i].slerp(reserve.joints[i], w);
-          pose.ball.lerp(reserve.ball.sub(reserve.root).add(pose.root), w);
-        }
-      }
       if (
         clipData.speed ||
         clipData.release ||
@@ -202,6 +187,13 @@ function dancer(lib, rig) {
         mode === "board"
       )
         center(pose, clipData, t, angle);
+      if (mode === "receive" && !held && t < clipData.receive - 0.2) {
+        const base = state.step == null ? lib.clips.get("ready") : running;
+        const phase = state.step == null ? 0 : state.step % base.duration;
+        lib.sample(reserve, base, phase, false, null, state.heading ?? angle);
+        center(reserve, base, phase, state.heading ?? angle);
+        blendPose(pose, reserve, smoothstep(clipData.receive - t, 0.2, 0.49));
+      }
       if (elapsed < blend) {
         const weight = 1 - smoothstep(elapsed, 0, blend);
         if (held) {

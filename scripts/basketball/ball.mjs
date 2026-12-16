@@ -508,6 +508,7 @@ export function solveBall(body, take) {
     !contacts?.length &&
     !hold &&
     !meta.held &&
+    !meta.rebound &&
     !meta.release &&
     !meta.receive
   )

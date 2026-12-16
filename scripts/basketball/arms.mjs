@@ -109,7 +109,8 @@ export function clearArms(body, { poses, meta, contacts = [], hold }, idle) {
         if (locked) orient(wrist, hand, locked);
       }
       const time = i / meta.fps;
-      let free = meta.held || meta.receive || time < (hold ?? 0) ? 0 : 1;
+      let free =
+        meta.held || meta.rebound || meta.receive || time < (hold ?? 0) ? 0 : 1;
       if (meta.release)
         free = MathUtils.smoothstep(
           time,

@@ -122,8 +122,10 @@ export function shotFlight(
   offset = new Vector3(),
   offGlass = false,
   loose = false,
+  deflection = null,
 ) {
-  const velocity = launch(type, from, rim, normal, offset, offGlass);
+  const velocity =
+    deflection?.clone() ?? launch(type, from, rim, normal, offset, offGlass);
   const right = up.clone().cross(normal);
   const p = from.clone(),
     delta = new Vector3(),
