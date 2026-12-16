@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { Vector3 } from "three";
 import { basketballLibrary } from "../../src/basketball-motion.js";
 
-// Keep only root travel, hand contacts and the ball at release in the Worker.
+// Export contact and travel data without shipping a skeleton to the Worker.
 const data = readFileSync(
   new URL("../../src/basketball.motion", import.meta.url),
 );
@@ -11,6 +12,7 @@ const lib = basketballLibrary(
 const pose = lib.makePose();
 const tracks = {};
 const round = (n) => Math.round(n * 1000) / 1000;
+const point = new Vector3();
 for (const id of [
   "idle",
   "sizeup",
@@ -30,6 +32,10 @@ for (const id of [
   "guard",
   "102_11",
   "102_15",
+  "102_14",
+  "102_16",
+  "102_31",
+  "102_32",
   "slideL",
   "slideR",
   "quick",
@@ -65,6 +71,34 @@ for (const id of [
     contacts: contacts?.map(([t, h]) => [round(t), h]),
   });
   const at = (t) => lib.sample(pose, clip, t);
+  if (contacts && !clip.spin) {
+    function relative(t) {
+      const { ball, root } = at(t);
+      if (id.startsWith("102_")) ball.sub(root.setY(0));
+      else if (track.speed) ball.z -= t * track.speed;
+      return ball.toArray().map(round);
+    }
+    track.beats = contacts.slice(1).map(([next], i) => {
+      const t = contacts[i][0];
+      const down = t + clip.touch[i][1];
+      const up = next - clip.touch[i + 1][0];
+      const floor = clip.bounces.find((b) => b >= t && b < next);
+      const [x, , z] = relative(floor);
+      const pose = at(t);
+      const support =
+        lib.point(point, pose, "toe_L").y -
+        lib.point(new Vector3(), pose, "toe_R").y;
+      return [
+        round(down),
+        round(up),
+        ...relative(down),
+        x,
+        z,
+        ...relative(up),
+        round(support),
+      ];
+    });
+  }
   if (release || receive || clip.spin) {
     const path = (track.path = []);
     for (let i = 0; i <= Math.ceil(duration * 20); i++) {

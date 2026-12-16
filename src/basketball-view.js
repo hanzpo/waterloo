@@ -14,6 +14,7 @@ import { loadBasketball, copyPose, blendPose } from "./basketball-motion.js";
 import { basketballMesh } from "./basketball-mesh.js";
 import { basketballSound } from "./basketball-sound.js";
 import { transition } from "./basketball-blend.js";
+import { followBounce } from "./basketball-dribble.js";
 import { steps } from "./basketball-steps.js";
 import { courtById } from "./basketball-courts.js";
 
@@ -66,7 +67,11 @@ function dancer(lib, rig) {
     const { step, heading, speed } = state;
     const w = smoothstep(speed, 0.35, 2.1);
     if (!w) return;
-    lib.sample(reserve, running, step % running.duration, false, null, heading);
+    const yaw = heading - state.angle;
+    const hips =
+      state.angle +
+      clamp(Math.atan2(Math.sin(yaw), Math.cos(yaw)), -1.13, 1.13);
+    lib.sample(reserve, running, step % running.duration, false, null, hips);
     const q = pose.joints;
     // Keep the chest and hands facing the pass as the hips follow the cut.
     pelvis.copy(q[0]).slerp(reserve.joints[0], w);
@@ -123,6 +128,12 @@ function dancer(lib, rig) {
         blend = last ? blendTime(clipData, mode) : 0;
         if (mode === "receive")
           blend = Math.min(blend, Math.max(0.06, clipData.receive - t - 0.035));
+        if (
+          held &&
+          (mode === "handle" || last?.mode === "handle") &&
+          !clipData.spin
+        )
+          blend = Math.min(blend, Math.max(0.09, (impact - t) * 0.56));
         elapsed = 0;
       }
       lib.sample(pose, clipData, Math.max(0, t), flip, null, angle);
@@ -147,6 +158,7 @@ function dancer(lib, rig) {
         clipData.receive ||
         clipData.travel ||
         clipData.spin ||
+        (mode === "handle" && clip.startsWith("102_")) ||
         mode === "jump" ||
         mode === "board"
       )
@@ -386,6 +398,14 @@ export async function courtView(scene, audio) {
           local.copy(hand);
           local.x += state.x;
           local.z += state.z;
+          const time = lerp(a.time, b.time, u);
+          const bounce =
+            b.bounce && time >= b.bounce[0]
+              ? b.bounce
+              : a.owner === to.id
+                ? a.bounce
+                : null;
+          if (dribbling && bounce) followBounce(local, offset, bounce, time);
           visible = true;
         } else if (throwing && to.t > clip.release) {
           local.lerp(

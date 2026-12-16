@@ -1,5 +1,6 @@
 import { Vector3 } from "three";
 import { attackEnd } from "../src/basketball-courts.js";
+import { pushBall, bounceAt } from "../src/basketball-dribble.js";
 import {
   shotWindow,
   shotAim,
@@ -16,20 +17,78 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const speedOf = (p) => Math.hypot(p.vx, p.vz);
 const stride = tracks.runFree.duration;
 const gaitTime = (clip, t) => t + (clip.endsWith("R") ? stride / 2 : 0);
-const passes = ["chest", "bounce", "overhead"];
-const handles = ["quick", "switch", "wrap", "split", "102_11"];
+const passes = ["pass", "chest", "bounce", "overhead"];
+const handles = ["skill", "quick", "switch", "wrap", "split", "102_11"];
 const shots = ["shoot", "bank", "layup", "dunk", "pullup"];
 
 function strideRate(track, speed) {
+  if (track.beats && track.speed) return clamp(speed / track.speed, 0.88, 1.23);
   return track.speed ? clamp(speed / track.speed, 0.26, 1.36) : 1;
+}
+
+function nearHand(p) {
+  return tracks[p.clip].contacts?.some(([t]) => Math.abs(t - p.t) <= 0.067);
+}
+
+function contactRate(p) {
+  return p.bounce ? p.bounceRate : strideRate(tracks[p.clip], speedOf(p));
+}
+
+const crosses = ["quick", "split", "102_14", "102_16"].flatMap((id) => {
+  const { contacts, beats } = tracks[id];
+  return beats.flatMap((beat, i) =>
+    contacts[i][1] === contacts[i + 1][1]
+      ? []
+      : [
+          {
+            id,
+            i,
+            beat,
+            left: contacts[i][1] === "L",
+            duration: contacts[i + 1][0] - contacts[i][0],
+          },
+        ],
+  );
+});
+
+function matchCut(p, pressure) {
+  const track = tracks[p.clip];
+  const beat = track.beats?.find((b) => b[0] >= p.t) ?? track.beats?.[0];
+  const speed = speedOf(p);
+  const duration = pressure < 1.85 ? 0.33 : speed > 2.6 ? 0.45 : 0.54;
+  let best,
+    min = Infinity;
+  for (const option of crosses) {
+    if (p.left !== option.left) continue;
+    const b = option.beat;
+    const reach = beat
+      ? Math.hypot(b[2] - beat[2], b[3] - beat[3], b[4] - beat[4])
+      : 0;
+    const feet = beat ? Math.abs(b[10] - beat[10]) : 0;
+    const cost =
+      1.7 * Math.abs(duration - option.duration) +
+      0.56 * reach +
+      0.32 * feet +
+      (p.previousCut === option ? 0.18 : 0);
+    if (cost < min) {
+      min = cost;
+      best = option;
+    }
+  }
+  p.previousCut = best;
+  return best;
 }
 
 const stance = (p) => tracks[p.clip].base ?? p.clip;
 const dribble = (id, left) => (left && tracks[id].left) || id;
 
 function dribbleStart(p, clip) {
-  if (p.moving && tracks[clip].speed === tracks.runFree.speed)
-    return (p.stride + gaitTime(clip, 0)) % stride;
+  if (
+    p.mode === "receive" ||
+    p.clip === "catch" ||
+    (!tracks[p.clip].speed && p.moving)
+  )
+    return 0;
   if (tracks[p.clip].speed && tracks[p.clip].speed === tracks[clip].speed)
     return p.t;
   const contacts = tracks[p.clip].contacts;
@@ -59,6 +118,7 @@ function hand(p) {
 const up = new Vector3(0, 1, 0);
 
 function play(p, clip, t = 0, flip = false, mode = "") {
+  p.bounce = null;
   p.moving = false;
   p.clip = clip;
   p.t = t;
@@ -159,6 +219,7 @@ export class PickupGame {
       p.vx = p.vz = 0;
       p.stride = p.heading = 0;
       p.driveUntil = 0;
+      p.nextCut = p.movingSince = 0;
       p.queue = p.action = null;
       p.rest = 0;
       p.left = false;
@@ -313,7 +374,7 @@ export class PickupGame {
       return;
     }
     const track = tracks[p.clip];
-    const rate = strideRate(track, speedOf(p));
+    const rate = contactRate(p);
     const contact = track.contacts?.find(([t]) => t >= p.t - 0.06)?.[0];
     p.queue = {
       key,
@@ -323,7 +384,9 @@ export class PickupGame {
         this.time +
         (receiving
           ? Math.max(0, track.receive + 0.085 - p.t)
-          : clamp(((contact ?? p.t) - p.t) / rate - 0.045, 0, 0.26)),
+          : p.bounce
+            ? Math.max(0, p.bounce[2] - this.time)
+            : clamp(((contact ?? p.t) - p.t) / rate - 0.06, 0, 0.36)),
     };
   }
   target(p, number) {
@@ -341,6 +404,41 @@ export class PickupGame {
     }
     return number ? null : result;
   }
+  passType(p, to) {
+    const d = gap(p, to);
+    if (d < 1.6) return "chest";
+    const dx = (to.x - p.x) / d,
+      dz = (to.z - p.z) / d;
+    for (const q of this.players) {
+      if (q.team === p.team) continue;
+      const x = q.x - p.x,
+        z = q.z - p.z;
+      const forward = x * dx + z * dz;
+      if (
+        forward < 0.45 ||
+        forward > d - 0.5 ||
+        Math.abs(x * dz - z * dx) > 0.77
+      )
+        continue;
+      return d > 5.3 && q.mode !== "jump" ? "overhead" : "bounce";
+    }
+    return "chest";
+  }
+  handle(p, id, i, auto = false) {
+    const track = tracks[id];
+    const start = track.spin ? 0 : track.contacts[i][0];
+    const [end, hand] = track.spin
+      ? track.contacts.at(-1)
+      : track.contacts[i + 1];
+    play(p, id, start, false, "handle");
+    p.action = {
+      end,
+      left: hand === "L",
+      entry: Math.min(1, speedOf(p) / 3.72),
+      auto,
+    };
+    p.nextCut = this.time + end - start + 0.29;
+  }
   begin(p) {
     const { key, to, early, pressed } = p.queue;
     p.queue = null;
@@ -349,25 +447,29 @@ export class PickupGame {
     const dir = attackEnd(this.court, p.team);
     const forward = (rim.z - p.z) * dir;
     if (handles.includes(key)) {
-      const id = key === "102_11" && p.left ? "102_15" : key;
+      if (key === "skill" && speedOf(p) < 1.3) {
+        if (!p.left) return this.handle(p, p.dx < 0 ? "102_32" : "102_31", 0);
+        return this.handle(p, "switch", 1);
+      }
+      const id =
+        key === "102_11" || key === "skill"
+          ? p.left
+            ? "102_15"
+            : "102_11"
+          : key;
       const track = tracks[id];
       const hand = p.left ? "L" : "R";
       const i = track.contacts.findIndex(
         ([, side], j, marks) =>
           side === hand && marks[j + 1] && marks[j + 1][1] !== hand,
       );
-      const start = track.spin ? 0 : track.contacts[i][0];
-      play(p, id, start, false, "handle");
-      p.action = {
-        end: track.spin ? track.contacts.at(-1)[0] : track.contacts[i + 1][0],
-        entry: Math.min(1, Math.hypot(p.vx, p.vz) / 3.72),
-      };
+      this.handle(p, id, i);
       return;
     }
     if (to) {
       if (to.mode) return;
       p.angle = face(p, to);
-      play(p, key, 0, false, "pass");
+      play(p, key === "pass" ? this.passType(p, to) : key, 0, false, "pass");
       p.action = { to, running: speedOf(p) > 1.2 };
       return;
     }
@@ -477,6 +579,12 @@ export class PickupGame {
     p.t += dt;
     const track = tracks[p.clip];
     const a = p.action;
+    if (p.mode === "handle" && !track.spin) {
+      if (a.entry > 0.15 || p.dx || p.dz)
+        this.continueRun(p, dt, p.run ? 4.35 : a.auto ? 3.18 : 2.72);
+      const goal = face(p, this.rim(p.team));
+      p.angle += clamp(wrap(goal - p.angle), -3.5 * dt, 3.5 * dt);
+    }
     if (p.mode === "receive" && p.moving) {
       this.continueRun(p, dt, 3.72);
       if (p.t >= track.receive + 0.125 && (p.dx || p.dz)) {
@@ -530,9 +638,9 @@ export class PickupGame {
       }
     }
     if (p.mode === "handle" && p.t >= a.end) {
-      p.left = !p.left;
+      p.left = a.left;
       p.mode = "";
-      if (track.spin && (p.dx || p.dz)) {
+      if (p.dx || p.dz) {
         p.action = null;
         p.driveUntil = this.time + 0.36;
         this.locomotion(p, 0);
@@ -581,14 +689,62 @@ export class PickupGame {
       this.side !== p.team &&
       !p.run &&
       gap(p, aim) < (squared ? 5.05 : 4.5);
-    const speed = p.run ? 5.65 : own ? 3.72 : guarding ? 2.72 : 4.12;
     const pushing = p.dx !== 0 || p.dz !== 0;
+    if (!pushing) p.movingSince = 0;
+    else if (!p.movingSince) p.movingSince = this.time;
+    const easingIn =
+      own &&
+      !p.run &&
+      pushing &&
+      speedOf(p) < 2.1 &&
+      pressure > 3 &&
+      this.time - p.movingSince < 0.32 &&
+      this.time > p.driveUntil;
+    const speed = p.run
+      ? 5.65
+      : easingIn
+        ? 1.62
+        : own
+          ? 3.72
+          : guarding
+            ? 2.72
+            : 4.12;
     const braking = p.vx * p.dx + p.vz * p.dz < 0;
+    if (
+      own &&
+      pushing &&
+      !p.queue &&
+      p.clip !== "hold" &&
+      this.time > p.nextCut
+    ) {
+      const facing = face(p, aim);
+      const lateral = p.dx * Math.cos(facing) - p.dz * Math.sin(facing);
+      const across = Math.abs(lateral) > 0.55 && lateral > 0 !== p.left;
+      if (
+        across &&
+        (pressure < 2.45 ||
+          braking ||
+          p.dx * p.vx + p.dz * p.vz < 0.68 * speedOf(p))
+      )
+        p.cutUntil = this.time + 0.77;
+      if (across && this.time < p.cutUntil && nearHand(p) && !p.bounce) {
+        const { id, i } = matchCut(p, pressure);
+        p.cutUntil = 0;
+        this.handle(p, id, i, true);
+        return;
+      }
+    }
     const accel = 1 - Math.exp(-dt * (!pushing ? 14 : braking ? 8.6 : 10.8));
     p.vx += (p.dx * speed - p.vx) * accel;
     p.vz += (p.dz * speed - p.vz) * accel;
-    p.x += p.vx * dt;
-    p.z += p.vz * dt;
+    const x = p.x + p.vx * dt,
+      z = p.z + p.vz * dt;
+    if (own && speedOf(p) > 0.55) carry(p, x, z);
+    else {
+      p.x = x;
+      p.z = z;
+      p.moving = false;
+    }
     const v = Math.hypot(p.vx, p.vz);
     const travelling = v > 0.55 || pushing;
     let clip = own
@@ -627,15 +783,17 @@ export class PickupGame {
     if (clip !== p.clip) {
       const change =
         !own ||
-        tracks[clip].speed ||
-        tracks[p.clip].speed ||
-        tracks[p.clip].contacts?.some(([t]) => Math.abs(t - p.t) < 0.035);
+        !tracks[p.clip].contacts ||
+        nearHand(p) ||
+        (!p.bounce && (tracks[clip].speed || tracks[p.clip].speed));
       if (change) {
+        const moving = p.moving;
         const start =
           clip === "guard" || clip === "ready"
             ? (this.time + p.number * 0.87) % tracks[clip].duration
             : dribbleStart(p, clip);
         play(p, clip, start);
+        p.moving = moving;
       }
     }
     const track = tracks[p.clip];
@@ -647,9 +805,9 @@ export class PickupGame {
       -maxTurn,
       maxTurn,
     );
-    p.t += dt * strideRate(track, v);
+    p.t += dt * contactRate(p);
     if (p.t >= track.duration) p.t -= track.duration;
-    if (track.speed === tracks.runFree.speed)
+    if (!own && track.speed === tracks.runFree.speed)
       p.stride = gaitTime(clip, p.t) % stride;
     const contact = track.contacts?.findLast(([t]) => t <= p.t);
     if (contact) p.left = p.flip !== (contact[1] === "L");
@@ -797,6 +955,20 @@ export class PickupGame {
     if (this.clear && this.owner && this.outsideArc(this.owner))
       this.clear = false;
     if (lastFlight && lastFlight === this.flight) this.advanceBall(dt);
+    const p = this.owner;
+    if (p && tracks[p.clip].beats) {
+      if (p.bounce && this.time > p.bounce[2]) p.bounce = null;
+      if (!p.bounce) {
+        const beat = tracks[p.clip].beats.find(
+          ([start, end]) => p.t >= start && p.t < end,
+        );
+        if (beat) {
+          p.bounceRate = contactRate(p);
+          p.bounce = pushBall(p, beat, this.time, p.bounceRate);
+        }
+      }
+      if (p.bounce) bounceAt(this.ball, p.bounce, this.time);
+    }
   }
   frame() {
     const p = this.owner;
@@ -811,6 +983,7 @@ export class PickupGame {
       clock: this.practice ? null : Math.ceil(this.clock),
       owner: p?.id ?? null,
       ball: p ? null : this.ball.toArray().map(round),
+      bounce: p?.bounce ?? undefined,
       pass: this.flight?.to?.id,
       clear: this.clear,
       note: this.hide > this.time ? this.message : "",

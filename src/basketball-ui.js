@@ -170,13 +170,13 @@ export function gameMenu({ panel, open, close, send }, practice) {
     ["Drive for a layup", "Space near rim"],
     ["Dunk", "Sprint + Space"],
     ["Pass toward a teammate", "F"],
+    ["Hesitate or spin on the move", "Q"],
+    ["Steal", "E"],
+    ["Block or rebound", "Space"],
     ["Pass to a number", "1–5"],
     ["Bounce pass", "B"],
     ["Overhead pass", "O"],
     ["Cross, through legs, behind back", "C X V"],
-    ["Spin", "Q"],
-    ["Steal", "E"],
-    ["Block or rebound", "Space"],
   ])
     list.append(el("dt", null, label), el("dd", null, key));
   panel.append(
@@ -263,10 +263,8 @@ export function scoreboard(me, action, release, menu) {
     const items = offense
       ? [
           ["Space", "Shoot", "shoot"],
-          ["G", "Bank", "bank"],
-          ...(mode === "practice" ? [] : [["F", "Pass", "chest"]]),
-          ["C", "Cross", "quick"],
-          ["Q", "Spin", "102_11"],
+          ...(mode === "practice" ? [] : [["F", "Pass", "pass"]]),
+          ["Q", "Skill", "skill"],
         ]
       : [
           [
