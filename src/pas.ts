@@ -97,7 +97,7 @@ function mainSlabs(b: Build) {
 }
 function stairwells(b: Build) {
   for (const shaft of pasTurns) {
-    const { q, pad, levels, runs } = shaft;
+    const { q, pad, p, levels, runs, width, length, depth } = shaft;
     const y0 = levels[0],
       top = pasHeights[pasLevels.indexOf(levels.at(-1)!)] - 0.283;
     const walls = partitions(b, [], y0, top);
@@ -108,6 +108,16 @@ function stairwells(b: Build) {
         staircase(b, f);
         stairEdges(b.walls, f, false);
       }
+      const lamp = [length, length + depth].map((u) => p(u, 0.17 - width));
+      b.line(
+        lamp[0],
+        lamp[1],
+        run.m + 2.67,
+        0.231,
+        0.066,
+        0xfff8d0,
+        t.sidelight,
+      );
     }
   }
   plate(b, stairPad, stairHalf, [], 0.186, t.stone);

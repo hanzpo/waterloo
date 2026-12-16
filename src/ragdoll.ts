@@ -354,6 +354,7 @@ interface Moving {
   car: Vehicle | null;
   moved: boolean;
   tick?: number;
+  hit?: Push | null;
 }
 interface Push {
   push: number;
@@ -374,7 +375,6 @@ interface Vehicle {
   v?: number;
   nod?: number;
   sway?: number;
-  load?: number | Push | null;
 }
 type Bar = NonNullable<ReturnType<typeof ragdollRig>>["bars"][number];
 
@@ -1092,7 +1092,7 @@ export class Ragdoll {
             sz,
           );
           this.wake();
-          if (v.car) (v.car.load as Push).push += nz * shock;
+          if (v.hit) v.hit.push += nz * shock;
           break;
         }
         const pace = Math.abs(v.speed);
@@ -1134,12 +1134,12 @@ export class Ragdoll {
                 0,
                 true,
               );
-              if (v.car) (v.car.load as Push).push += shock;
+              if (v.hit) v.hit.push += shock;
             }
           }
           if (v.car && heavy[i]) {
-            (v.car.load as Push).bump = wheel > 0 ? -1 : 1;
-            (v.car.load as Push).lean = across > 0 ? 1 : -1;
+            v.hit!.bump = wheel > 0 ? -1 : 1;
+            v.hit!.lean = across > 0 ? 1 : -1;
           }
         }
       }
@@ -1637,7 +1637,7 @@ export function stepBodies(
     h = dt / steps;
   for (const v of moving) {
     v.tick! = 1 / steps;
-    if (v.car) v.car.load = { push: 0, bump: 0, lean: 0 };
+    v.hit = v.car ? { push: 0, bump: 0, lean: 0 } : null;
   }
   for (const body of live) {
     body.h = h;
@@ -1690,20 +1690,18 @@ export function stepBodies(
     owner.air = false;
     owner.vy = owner.pushX = owner.pushZ = 0;
   }
-  for (const { car } of moving) {
-    const load = car?.load as Push | null | undefined;
-    if (!load) continue;
-    car!.load = null;
+  for (const { car, hit } of moving) {
+    if (!car || !hit) continue;
     const loss = clamp(
-      Math.abs(load.push) / h / 1450 + (load.bump ? 4 * dt : 0),
+      Math.abs(hit.push) / h / 1450 + (hit.bump ? 4 * dt : 0),
       0,
       3,
     );
-    const v = car!.velocity!;
-    car!.velocity = Math.sign(v) * Math.max(0, Math.abs(v) - loss);
-    if (car!.nod !== undefined) {
-      car!.nod! += Math.min(0.25, loss * 0.12) + load.bump * 8 * dt;
-      car!.sway! += load.lean * 5 * dt;
+    const v = car.velocity!;
+    car.velocity = Math.sign(v) * Math.max(0, Math.abs(v) - loss);
+    if (car.nod !== undefined) {
+      car.nod += Math.min(0.25, loss * 0.12) + hit.bump * 8 * dt;
+      car.sway! += hit.lean * 5 * dt;
     }
   }
 }
