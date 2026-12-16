@@ -111,7 +111,7 @@ export function createCar(
   root.scale.setScalar(scale);
   const interior = model.scenes?.[2];
   const cabin = interior?.clone() ?? new T.Group();
-  const layout =
+  const layout: string =
     cabin.userData.layout ??
     (model.scene.getObjectByName("suv") ? "suv" : "sedan");
   const handwheel = cabin.getObjectByName("handwheel");

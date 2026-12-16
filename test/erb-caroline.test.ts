@@ -1,4 +1,4 @@
-import type { SceneMesh } from "../src/types.ts";
+import type { Campus, SceneMesh } from "../src/types.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -38,7 +38,7 @@ function cast(x: number, z: number, meshes: SceneMesh[]) {
 }
 
 test("Both ION pairs follow the actual train curves through Erb and the freight turnout", () => {
-  const { rail } = JSON.parse(asset("campus.json").toString());
+  const { rail }: Campus = JSON.parse(asset("campus.json").toString());
   for (const south of [true, false]) {
     const base = railLine(rail, south ? -6.5 : 0);
     const route = streetLine(base, south);

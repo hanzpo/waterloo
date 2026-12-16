@@ -220,7 +220,7 @@ export function actorLibrary(
       Promise.resolve()
         .then(() => load(filename))
         .then(({ scene }: { scene: Object3D }) => accept(key, scene))
-        .catch((error) => {
+        .catch((error: unknown) => {
           console.warn(
             "Keeping current outfit until " + filename + " loads",
             error,

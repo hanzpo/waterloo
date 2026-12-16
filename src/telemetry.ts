@@ -2,7 +2,7 @@ import type { WebGLRenderer } from "three";
 const session = Math.random().toString(36).slice(2, 10);
 const round = (x: number) => Math.round(x);
 
-function gpuName(gl: WebGL2RenderingContext | WebGLRenderingContext) {
+function gpuName(gl: WebGL2RenderingContext | WebGLRenderingContext): string {
   const info = gl?.getExtension("WEBGL_debug_renderer_info");
   return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "";
 }

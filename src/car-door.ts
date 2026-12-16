@@ -10,7 +10,11 @@ export function mountDoor(hull: T.Object3D, cabin: T.Object3D) {
   pivot.add(...liner.children.slice());
   liner.removeFromParent();
   const hinge = pivot.position.clone();
-  const { rear, belt, pull } = pivot.userData;
+  const { rear, belt, pull } = pivot.userData as {
+    rear: number;
+    belt: number;
+    pull: number[];
+  };
   return {
     pivot,
     hinge,

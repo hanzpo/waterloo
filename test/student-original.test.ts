@@ -1,3 +1,4 @@
+import type { BufferGeometry } from "three";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Raycaster, Vector3 } from "three";
@@ -93,16 +94,18 @@ test("The open desk and both upholstered seating banks can be approached from 15
 });
 test("The Great Hall cushions retain the outline of the seat at both distances", () => {
   for (const far of [false, true]) {
-    const parts = [pad, tub].map((g) => (far ? g.userData.furnitureLod : g));
+    const parts = [pad, tub].map((g): BufferGeometry =>
+      far ? g.userData.furnitureLod : g,
+    );
     assert.ok(
-      parts.reduce((n, p) => n + p.index.count / 3, 0) <= (far ? 76 : 360),
+      parts.reduce((n, p) => n + p.index!.count / 3, 0) <= (far ? 76 : 360),
     );
     for (const part of parts) {
       part.computeBoundingBox();
-      assert.ok(part.boundingBox.max.x <= 0.42);
-      assert.ok(part.boundingBox.min.z >= -0.447);
+      assert.ok(part.boundingBox!.max.x <= 0.42);
+      assert.ok(part.boundingBox!.min.z >= -0.447);
     }
-    assert.ok(Math.abs(parts[0].boundingBox.max.y - 0.87) < 0.005);
+    assert.ok(Math.abs(parts[0].boundingBox!.max.y - 0.87) < 0.005);
   }
 });
 

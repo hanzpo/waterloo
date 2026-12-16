@@ -21,7 +21,7 @@ export const graphics = {
   scale: 1,
   ownScale: false,
   fps: false,
-  measured: null,
+  measured: null as string | null,
   at: 0,
 };
 
@@ -41,12 +41,12 @@ export function saveGraphics(change: {
 
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(key)!) ?? {};
+    const saved: typeof graphics = JSON.parse(localStorage.getItem(key)!) ?? {};
     if (choices.includes(saved.choice)) graphics.choice = saved.choice;
     if (saved.scale >= 0.5 && saved.scale <= 1) graphics.scale = saved.scale;
     graphics.ownScale = saved.ownScale === true;
     graphics.fps = saved.fps === true;
-    if (levels.includes(saved.measured) && Date.now() - saved.at < retest) {
+    if (levels.includes(saved.measured!) && Date.now() - saved.at < retest) {
       graphics.measured = saved.measured;
       graphics.at = saved.at;
     }

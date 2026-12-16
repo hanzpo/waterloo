@@ -152,10 +152,10 @@ function partBatch(
     material.alphaTest > 0 ||
     /leaves|twig|needle|sedge|bilberry|reed|flower/.test(material.name);
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();
-  const parked = source.userData.parkedLOD;
+  const parked: T.BufferGeometry | undefined = source.userData.parkedLOD;
   if (parked && !parked.boundingSphere) parked.computeBoundingSphere();
   const bounds = parked
-    ? geometry.boundingSphere!.clone().union(parked.boundingSphere)
+    ? geometry.boundingSphere!.clone().union(parked.boundingSphere!)
     : geometry.boundingSphere!;
   const temp = new T.Matrix4();
   const spheres =
@@ -325,7 +325,9 @@ function transportShadow(
   const placements = base.instanceMatrix.clone();
   let promise = silhouettes.get(base.geometry);
   if (!promise) {
-    const transportGeometryForShadow = (mesh: Batch) =>
+    const transportGeometryForShadow = (
+      mesh: Batch,
+    ): T.BufferGeometry | Promise<T.BufferGeometry> =>
       mesh.userData.parkedLOD ?? reduce(mesh.geometry, false);
     promise = Promise.all(originals.map(transportGeometryForShadow)).then(
       async (all) => {
@@ -500,7 +502,7 @@ export function distanceBatches(
   // submit the unfiltered instance count on their first frame.
   batch.visible = false;
   function select(pos: T.Vector3, mobile?: boolean) {
-    const range = tree ? (mobile ? 105 : 153) : batch.userData.range;
+    const range: number = tree ? (mobile ? 105 : 153) : batch.userData.range;
     const near = lo.distanceToPoint(pos) < range;
     batch.visible = near;
     if (!near) return;
@@ -564,7 +566,8 @@ export function furnitureDetail(world: World) {
   world.group.updateMatrixWorld(true);
   world.group.traverse((mesh) => {
     if (!mesh.isInstancedMesh || !mesh.boundingBox) return;
-    const custom = mesh.geometry.userData.furnitureLod;
+    const custom: T.BufferGeometry | undefined =
+      mesh.geometry.userData.furnitureLod;
     if (!custom && mesh.count < 48) return;
     if (mesh.count >= 48 && mesh.userData.fixedLayout && mesh.layers.mask === 1)
       candidates.push(mesh);

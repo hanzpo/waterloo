@@ -78,7 +78,7 @@ export async function conestogaPaving(
   const [roads, lot] = await Promise.all([
     street,
     fetch(asset("/city/conestoga/" + key + ".json"))
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r): Promise<MallTile> | null => (r.ok ? r.json() : null))
       .catch(() => null),
   ]);
   return mergeMallPaving(roads, lot);

@@ -207,6 +207,11 @@ export async function awaitAccount() {
   }
 }
 
+type AccountReply = AccountProfile & {
+  profile?: AccountProfile;
+  error?: string;
+};
+
 // Asks until the account answers. Retries reuse the request id, so a lost
 // reply never pays or charges twice.
 async function post(
@@ -214,7 +219,7 @@ async function post(
   late: () => void,
 ): Promise<{
   status: number;
-  saved: AccountProfile & { profile?: AccountProfile; error?: string };
+  saved: AccountReply;
 }> {
   const body = JSON.stringify(input);
   for (let tries = 1; ; tries++) {
@@ -226,9 +231,13 @@ async function post(
         signal: AbortSignal.timeout(8000),
         headers: { "content-type": "application/json" },
       });
-      if (r.status === 200) return { status: 200, saved: await r.json() };
+      if (r.status === 200)
+        return { status: 200, saved: (await r.json()) as AccountReply };
       if (r.status < 500)
-        return { status: r.status, saved: await r.json().catch(() => ({})) };
+        return {
+          status: r.status,
+          saved: (await r.json().catch(() => ({}))) as AccountReply,
+        };
     } catch {}
     if (tries === 3) late();
     await pause(Math.min(15000, 200 * 3 ** tries));

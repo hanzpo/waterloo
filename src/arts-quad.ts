@@ -322,7 +322,7 @@ function quadFinish(
   trim?: (value0: number[]) => number,
 ) {
   const [south, north] = halves(ring, ([, z]: number[]) => z - seam!);
-  const view = Object.create(b);
+  const view: Build = Object.create(b);
   view.face = (
     p: number[][],
     m: T.Material,

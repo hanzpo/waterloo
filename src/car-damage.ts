@@ -16,7 +16,7 @@ export function validDents(list: unknown): list is number[] {
     list.length > 0 &&
     list.length <= dentLimit * 5 &&
     list.length % 5 === 0 &&
-    list.every((n, i) => {
+    list.every((n: number, i) => {
       const k = i % 5;
       return (
         Number.isInteger(n) &&

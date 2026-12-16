@@ -1,3 +1,4 @@
+import type { Flags } from "meshoptimizer/simplifier";
 import type { Task } from "./detail.ts";
 import { uniqueTriangles } from "./lod-triangles.ts";
 import { silhouette, compactShadow } from "./silhouette.ts";
@@ -43,7 +44,7 @@ self.onmessage = async ({
       for (let i = 0; i < indices.length; i++) indices[i] = weld[indices[i]];
     }
     // The UV seams of leaf cards mark real cutouts in the canopy.
-    const flags = foliage ? ["Prune"] : ["Permissive", "Prune"];
+    const flags: Flags[] = foliage ? ["Prune"] : ["Permissive", "Prune"];
     const length = Math.max(6, Math.round((indices.length * target) / 3) * 3);
     const [simplified, error] = reducer.simplify(
       indices,

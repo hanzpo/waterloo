@@ -1,3 +1,4 @@
+import type { Campus } from "../src/types.ts";
 import { isLaurier, laurierLevel } from "../src/laurier.ts";
 import { uptownLevel } from "../src/uptown-floor.ts";
 import { platformHeight } from "../src/ion-uptown.ts";
@@ -27,16 +28,14 @@ import { northfieldLevel } from "../src/ion-northfield.ts";
 import { boardwalkLevel } from "../src/boardwalk-plan.ts";
 import { researchLevel } from "../src/ion-research.ts";
 import { eastGrade } from "../src/east-grade.ts";
-const data = JSON.parse(
+const data: Campus = JSON.parse(
   fs.readFileSync(new URL("../public/campus.json", import.meta.url), "utf8"),
 );
 const solids = [
   ...data.buildings
-    .filter((b: string[]) => b[0] !== "DC")
-    .map((b: (string | number | number[][])[]) =>
-      groundPlan(b[0] as string, b[4] as number[][]),
-    ),
-  ...data.dc.map((b: (string | number[][])[]) => b[2]),
+    .filter((b) => b[0] !== "DC")
+    .map((b) => groundPlan(b[0], b[4])),
+  ...data.dc.map((b) => b[2]),
 ];
 function blocked(x: number, z: number) {
   return solids.some((p) => {
@@ -415,9 +414,7 @@ test("through roads and bikeways are clear beneath bridges", () => {
 
 test("M4 has no remaining building, waypoint or footprint", () => {
   assert.ok(!places.some((p) => p.id === "M4"));
-  assert.ok(
-    !data.buildings.some((b: string[]) => b[0] === "M4" || b[1] === "M4"),
-  );
+  assert.ok(!data.buildings.some((b) => b[0] === "M4" || b[1] === "M4"));
   assert.ok(!blocked(139, -120));
 });
 test("a jump rises about three quarters of a metre and lands on the ground", () => {

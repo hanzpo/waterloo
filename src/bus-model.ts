@@ -92,7 +92,7 @@ export function createBus(
   function batch(name: string, dynamic = true, shadow = true) {
     const source = part(name)!;
     source.updateMatrix();
-    const { anchors } = source.userData;
+    const anchors: number[][] = source.userData.anchors;
     const mesh = new InstancedMesh(
       source.geometry,
       source.material,

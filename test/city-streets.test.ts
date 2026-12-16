@@ -1,3 +1,5 @@
+import type { Frame } from "../src/plan.ts";
+import type { CityTile, StreetTile } from "../src/types.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -18,14 +20,16 @@ import { parkTile } from "../src/park-city.ts";
 import { onPlan } from "../src/plan.ts";
 import keys from "../src/street-tiles.json" with { type: "json" };
 
-const read = (name: string) =>
+const read = <V>(name: string): V =>
   JSON.parse(
     readFileSync(
       new URL("../public/city/" + name + ".json", import.meta.url),
       "utf8",
     ),
   );
-const detail = new Map(keys.map((key) => [key, read("streets/" + key)]));
+const detail = new Map(
+  keys.map((key) => [key, read<StreetTile>("streets/" + key)]),
+);
 const origin = (key: string) => key.split("_").map((v) => +v * tileSize);
 
 function covered(x: number, z: number, layer = 0) {
@@ -37,27 +41,25 @@ function covered(x: number, z: number, layer = 0) {
       u + flat[2 * i] / 50,
       v + flat[2 * i + 1] / 50,
     ]);
-  return detail.get(key).surfaces[layer].some((p: number[]) => {
-    if (!Array.isArray(p[0])) return onPlan(x, z, ring(p));
+  return detail.get(key)!.surfaces![layer].some((p) => {
+    if (!Array.isArray(p[0])) return onPlan(x, z, ring(p as number[]));
     return (
       onPlan(x, z, ring(p[0])) &&
-      !p
-        .slice(1)
-        .some((hole) => onPlan(x, z, ring(hole as unknown as number[])))
+      !p.slice(1).some((hole) => onPlan(x, z, ring(hole as number[])))
     );
   });
 }
 
 test("detailed streets replace only matching city ways, independent of row order", () => {
-  const tiles = new Set(read("index").tiles);
+  const tiles = new Set(read<{ tiles: string[] }>("index").tiles);
   for (const [key, plan] of detail) {
     assert.ok(tiles.has(key), key);
-    const raw = read("t/" + key);
+    const raw = read<CityTile>("t/" + key);
     const before = JSON.stringify(raw);
     const data = cityLayout(key, parkTile(key, raw));
     assert.equal(JSON.stringify(raw), before, key);
     const widths = streetWidths(data.r, plan)!;
-    assert.equal(widths.filter(Boolean).length, plan.ways.length, key);
+    assert.equal(widths.filter(Boolean).length, plan.ways!.length, key);
     assert.deepEqual(
       streetWidths([...data.r].reverse(), plan),
       [...widths].reverse(),
@@ -69,10 +71,10 @@ test("detailed streets replace only matching city ways, independent of row order
       if (kind < 5) assert.ok(width >= 3 && width <= 20, key);
       else assert.equal(width, roadWidths[kind]);
     }
-    assert.equal(plan.verge.length % 2, 0);
-    for (let i = 0; i < plan.verge.length; i++) {
-      assert.ok(plan.verge[i] > (plan.verge[i - 1] ?? -1));
-      assert.ok(plan.verge[i] <= (Math.ceil(tileSize / 3) + 2) ** 2);
+    assert.equal(plan.verge!.length % 2, 0);
+    for (let i = 0; i < plan.verge!.length; i++) {
+      assert.ok(plan.verge![i] > (plan.verge![i - 1] ?? -1));
+      assert.ok(plan.verge![i] <= (Math.ceil(tileSize / 3) + 2) ** 2);
     }
   }
 });
@@ -169,7 +171,7 @@ test("terrain clipping keeps upward winding after float conversion", () => {
 
 test("King and University crossings keep their paint and have no overlaid path ribbons", () => {
   const key = "4_0";
-  const { r } = cityLayout(key, parkTile(key, read("t/" + key)));
+  const { r } = cityLayout(key, parkTile(key, read<CityTile>("t/" + key)));
   const widths = streetWidths(r, detail.get(key))!;
   let crossings = 0;
   for (const [i, [cls, ...line]] of r.entries()) {
@@ -222,7 +224,7 @@ test("both King cycle tracks clear the shelter, trees, lampposts and adjacent bu
   ]) {
     const building = await import("../src/" + mod + ".ts");
     const { layers } = await import("../src/" + (plan ?? mod) + "-walls.ts");
-    planWalls(walls, layers, building[name].point);
+    planWalls(walls, layers, (building[name] as Frame).point);
   }
   const tracks = paving.filter(([y]) => y === 0.136);
   assert.equal(tracks.length, 2);

@@ -241,7 +241,9 @@ export function validSnapshot(s: unknown): s is PlayerState {
     typeof s[0] === "string" &&
     /^[A-Za-z0-9_-]{1,20}$/.test(s[0]) &&
     (s.length < 11 || validLook(s[10])) &&
-    s.every((value, i) => i === 0 || i === 10 || Number.isFinite(value)) &&
+    s.every(
+      (value: unknown, i) => i === 0 || i === 10 || Number.isFinite(value),
+    ) &&
     s[1] >= cityExtent[0] - 50 &&
     s[1] <= cityExtent[2] + 50 &&
     s[2] >= cityExtent[1] - 50 &&
@@ -399,7 +401,7 @@ export function validBuses(
     Array.isArray(event[2]) &&
     event[2].length <= 64 &&
     event[2].every(
-      (bus) =>
+      (bus: unknown) =>
         Array.isArray(bus) &&
         Number.isInteger(bus[0]) &&
         bus[0] >= 0 &&

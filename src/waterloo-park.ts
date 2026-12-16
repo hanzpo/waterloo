@@ -99,7 +99,8 @@ function drawTerrain(b: Build, t: Record<string, T.MeshStandardMaterial>) {
           batch.seen.set(label, n);
           const [u, v, y] = points[id];
           batch.p.push(u, y - 0.018, v);
-          const scale = kind === "stonedust" ? 0.72 : t[type].userData.scale;
+          const scale: number =
+            kind === "stonedust" ? 0.72 : t[type].userData.scale;
           if (kind === "timber")
             batch.uv.push(
               (0.356 * u + 0.934 * v) / 1.38,

@@ -1,5 +1,10 @@
 import type { Intersection } from "three";
-import type { CabinSeat, CabinSitting, SceneMesh } from "../src/types.ts";
+import type {
+  CabinSeat,
+  CabinSitting,
+  Campus,
+  SceneMesh,
+} from "../src/types.ts";
 import type { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import type { Run } from "../src/ion.ts";
 
@@ -39,7 +44,7 @@ const { world } = await offlineWorld({
   withBuildings: ["ION", "ION-Park", "ION-Willis", "ION-Square"],
 });
 const { track } = world;
-const data = JSON.parse(
+const data: Campus = JSON.parse(
   readFileSync(new URL("../public/campus.json", import.meta.url), "utf8"),
 );
 const lines = [railLine(data.rail, -6.5), railLine(data.rail, 0)];

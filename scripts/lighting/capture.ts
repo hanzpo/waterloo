@@ -79,7 +79,8 @@ try {
       if (o.isInstancedMesh) {
         // The display lists are compacted around the current camera.
         // Baking needs the complete original set even off screen.
-        const matrices = o.userData.bakeMatrices ?? o.instanceMatrix!.array;
+        const matrices: ArrayLike<number> =
+          o.userData.bakeMatrices ?? o.instanceMatrix!.array;
         for (let i = 0; i < matrices.length; i += 16) {
           mat.fromArray(matrices, i);
           include(o.geometry, mat.premultiply(o.matrixWorld));

@@ -41,7 +41,7 @@ export function boardFleet(
     const [code, x, z, angle, y, , inside] = packet;
     const board = boards.get(code);
     if (!board) return void waiting.set(code, () => parkAt(packet));
-    let aboard = null;
+    let aboard: Aboard | null = null;
     if (inside) {
       const [ride, u, h, v, heading] = inside;
       aboard = { code: ride, x: u, y: h, z: v, heading };

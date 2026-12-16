@@ -88,7 +88,7 @@ function letter(c: string) {
 
 function flagged(text: string) {
   const chars = Array.from(String(text ?? ""));
-  const hidden = new Array(chars.length).fill(false);
+  const hidden = new Array<boolean>(chars.length).fill(false);
   const stream: string[] = [],
     at: number[] = [],
     owner: number[] = [],

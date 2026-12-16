@@ -1,3 +1,4 @@
+import type { Campus } from "../src/types.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -17,7 +18,7 @@ import {
   waitingSpots,
 } from "../src/ion-riders.ts";
 
-const data = JSON.parse(
+const data: Campus = JSON.parse(
   fs.readFileSync(new URL("../public/campus.json", import.meta.url), "utf8"),
 );
 const trips = timetable([railLine(data.rail, -6.5), railLine(data.rail, 0)]);

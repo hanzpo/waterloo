@@ -92,7 +92,7 @@ function plaza(mesh: FrontageMesh, path: GroundSheet) {
 
 function mound(group: T.Object3D) {
   const { frame, width, depth, slices, profile } = hummock;
-  const scale = textures.grass.userData.scale;
+  const scale: number = textures.grass.userData.scale;
   const position: number[] = [],
     uv: number[] = [],
     index: number[] = [];

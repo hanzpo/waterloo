@@ -15,7 +15,7 @@ function b64urlDecode(s: string) {
     (c) => c.charCodeAt(0),
   );
 }
-const decodeJson = (s: string) =>
+const decodeJson = <V>(s: string): V =>
   JSON.parse(new TextDecoder().decode(b64urlDecode(s)));
 
 function readCookie(header: string | null, name: string) {
@@ -52,7 +52,10 @@ async function verifyToken(
       ))
     )
       return null;
-    const c = decodeJson(p);
+    const c =
+      decodeJson<
+        Record<"iss" | "aud" | "exp" | "sub" | "email" | "name", unknown>
+      >(p);
     if (
       c.iss !== AUTH_ORIGIN ||
       c.aud !== audience ||
@@ -77,7 +80,9 @@ async function remoteKey(kid: string) {
   if (!jwks || (!jwks.keys.has(kid) && now - jwks.fetched > 60_000)) {
     const res = await fetch(`${AUTH_ORIGIN}/.well-known/jwks.json`);
     if (!res.ok) throw new Error("Sign-in keys unavailable: " + res.status);
-    const { keys } = await res.json();
+    const { keys } = (await res.json()) as {
+      keys: (JsonWebKey & { kid: string })[];
+    };
     const map = new Map<string, CryptoKey>();
     for (const k of keys)
       map.set(

@@ -401,7 +401,7 @@ export function programGate(
         const m = o.material;
         if (!m) return;
         if (Array.isArray(m))
-          for (const each of m) mark(each, o as Drawn, screen);
+          for (const each of m as Material[]) mark(each, o as Drawn, screen);
         else mark(m, o as Drawn, screen);
       });
     }
@@ -442,7 +442,7 @@ export function programGate(
           performance.now() - start < 6
         ) {
           for (const o of objects.slice(next, (next += 32))) {
-            const proxy = Object.create(o);
+            const proxy: typeof o = Object.create(o);
             proxy.children = [];
             proxy.visible = true;
             batch.children.push(proxy);
@@ -494,7 +494,7 @@ export function programGate(
             (k, i) =>
               ((material as unknown as Record<string, unknown>)[k] = state[i]),
           );
-          const proxy = Object.create(object);
+          const proxy: typeof object = Object.create(object);
           proxy.material = material;
           proxy.geometry = geometry;
           proxy.children = [];
@@ -531,7 +531,7 @@ export function programGate(
       bare.children.length = 0;
       scene.traverseVisible((o) => {
         if (!(o as Light).isLight) return;
-        const light = Object.create(o);
+        const light: typeof o = Object.create(o);
         light.children = [];
         bare.children.push(light);
       });

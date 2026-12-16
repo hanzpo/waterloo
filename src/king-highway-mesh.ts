@@ -29,7 +29,7 @@ export function kingHighway(
     uv: number[] = [],
     color: number[] = [],
     index: number[] = [];
-  const scale = material.userData.scale ?? 3;
+  const scale: number = material.userData.scale ?? 3;
   function face(
     a: number[],
     b: number[],

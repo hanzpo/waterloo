@@ -6,7 +6,7 @@ import type { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { existsSync, readFileSync } from "node:fs";
 import { Texture, TextureLoader } from "three";
 import type { Group } from "three";
-import type { SceneMesh } from "../src/types.ts";
+import type { CityTile, SceneMesh, StreetTile } from "../src/types.ts";
 import { campusPlan } from "../src/footprints.ts";
 
 export async function offlineWorld({
@@ -63,25 +63,27 @@ export async function offlineWorld({
       const [x0, z0, x1, z1] = cityArea;
       if (x0 < -1400 || z0 < -1400 || x1 > 1400 || z1 > 1400)
         world.group.add(outskirts());
-      const json = (file: string | URL) =>
-        JSON.parse(
-          readFileSync(new URL(file, import.meta.url)) as unknown as string,
-        );
-      const streets = new Set(json("../src/street-tiles.json"));
-      for (const key of json("../public/city/index.json").tiles) {
-        const [x, z] = key.split("_").map((n: number) => +n * tileSize);
+      const json = <V>(file: string | URL): V =>
+        JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
+      const streets = new Set(json<string[]>("../src/street-tiles.json"));
+      for (const key of json<{ tiles: string[] }>("../public/city/index.json")
+        .tiles) {
+        const [x, z] = key.split("_").map((n) => +n * tileSize);
         if (x > x1 || z > z1 || x + tileSize < x0 || z + tileSize < z0)
           continue;
-        const raw = parkTile(key, json(`../public/city/t/${key}.json`));
+        const raw = parkTile(
+          key,
+          json<CityTile>(`../public/city/t/${key}.json`),
+        );
         const detail = streets.has(key)
-          ? json(`../public/city/streets/${key}.json`)
+          ? json<StreetTile>(`../public/city/streets/${key}.json`)
           : undefined;
         const mall = new URL(
           `../public/city/conestoga/${key}.json`,
           import.meta.url,
         );
         const roads = existsSync(mall)
-          ? mergeMallPaving(detail, json(mall))
+          ? mergeMallPaving(detail!, json<StreetTile>(mall))
           : detail;
         const { group, edges } = buildCityTile(key, raw, 0, null, roads);
         world.group.add(group);

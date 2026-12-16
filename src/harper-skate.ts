@@ -173,7 +173,7 @@ export function harperSkate(group: Group, edges: Edge[]) {
     grass = batch(),
     cache: Record<string, { ids: Map<number[], number>; color: Color | null }> =
       {},
-    scale = textures.grass.userData.scale;
+    scale: number = textures.grass.userData.scale;
   for (const [a, b, c, kind] of faces) {
     const turf = kind === "turf",
       part = turf ? grass : body;

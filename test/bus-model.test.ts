@@ -97,7 +97,7 @@ test("Route 30 shares one packed fleet, with independent controls and fleet numb
     ["Dual", lfs.rear],
   ] as [string, number][]) {
     const o = model.scene.getObjectByName(key)!;
-    for (const anchor of o.userData.anchors)
+    for (const anchor of o.userData.anchors as number[][])
       assert.ok(Math.abs(anchor[2] - z) < 0.001);
   }
   a.dispose();

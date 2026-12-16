@@ -179,7 +179,7 @@ export function weberBridge(
     uv: number[] = [],
     color: number[] = [],
     index: number[] = [];
-  const scale = material.userData.scale ?? 2.4;
+  const scale: number = material.userData.scale ?? 2.4;
   function face(
     a: number[],
     b: number[],

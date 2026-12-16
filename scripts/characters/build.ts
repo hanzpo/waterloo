@@ -1,3 +1,4 @@
+import type { Flags } from "meshoptimizer/simplifier";
 // Run from the repository root after installing the optional art tools.
 
 import { Document, NodeIO } from "@gltf-transform/core";
@@ -144,7 +145,7 @@ function surface(
       }),
     ).setNormalized(true);
   for (const low of [false, true]) {
-    let index = new Uint32Array(tri);
+    let index: Uint32Array = new Uint32Array(tri);
     const budget = skin
       ? 1310
       : name === "high-poly"
@@ -159,7 +160,7 @@ function surface(
         3,
         budget * 3,
         0.12,
-        ["Permissive", "RegularizeLight"],
+        ["Permissive", "RegularizeLight"] as string[] as Flags[],
       );
     }
     const [remap, count] = MeshoptEncoder.reorderMesh(index, true, true);

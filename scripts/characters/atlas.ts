@@ -50,7 +50,7 @@ export async function atlas() {
     input: Buffer;
     left: number;
     top: number;
-    raw: { width: number; height: number; channels: number };
+    raw: { width: number; height: number; channels: 4 };
   }[] = [];
   try {
     for (const {

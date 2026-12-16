@@ -102,7 +102,9 @@ export function campusUploads({
         // a missing extension or failed precompile blocking geometry.
         const pending = Promise.resolve()
           .then(() => (next.root.userData.retired ? null : prepare(next.root)))
-          .catch((e) => console.warn("Using lazy shader compilation", e))
+          .catch((e: unknown) =>
+            console.warn("Using lazy shader compilation", e),
+          )
           .finally(() => {
             compiling.delete(next.root);
             next.compiled = true;

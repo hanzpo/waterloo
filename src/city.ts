@@ -807,7 +807,7 @@ export function outskirts() {
   g.rotateX(Math.PI / 2);
   const p = g.attributes.position,
     uv = g.attributes.uv,
-    scale = textures.grass.userData.scale;
+    scale: number = textures.grass.userData.scale;
   for (let i = 0; i < p.count; i++) {
     p.setY(i, -0.018);
     uv.setXY(i, p.getX(i) / scale, p.getZ(i) / scale);
@@ -866,7 +866,9 @@ export function city(
     tiles.set(key, tile);
     try {
       const [data, streets] = await Promise.all([
-        fetch(`/city/t/${key}.json?v=${version}`).then((r) => r.json()),
+        fetch(`/city/t/${key}.json?v=${version}`).then((r): Promise<CityTile> =>
+          r.json(),
+        ),
         conestogaPaving(key, streetTile(key)),
       ]);
       if (!tile.dropped) waiting.push([tile, data, streets]);
@@ -944,7 +946,9 @@ export function city(
     if (!known!.has(key)) return;
     const tile = tiles.get(key);
     if (tile?.chart) return tile.chart;
-    const raw = await (await fetch(`/city/t/${key}.json?v=${version}`)).json();
+    const raw: CityTile = await (
+      await fetch(`/city/t/${key}.json?v=${version}`)
+    ).json();
     const origin = key.split("_").map((n) => +n * tileSize);
     return chart(parkTile(key, raw), origin, mobile ? 256 : 512);
   }

@@ -2200,7 +2200,9 @@ const controlList: Record<string, string[][]> = {
 };
 function help(kind: string, again?: boolean) {
   if (touchUI.matches && kind !== "walk") return;
-  const seen = JSON.parse(localStorage.getItem("seenControls") || "[]");
+  const seen: string[] = JSON.parse(
+    localStorage.getItem("seenControls") || "[]",
+  );
   const box = $("help")!;
   if ((!again && seen.includes(kind)) || box.dataset.kind === kind) return;
   box.dataset.kind = kind;
@@ -2369,7 +2371,7 @@ function compileAll() {
       ].join();
     if (seen.has(key)) return;
     seen.add(key);
-    const look = Object.create(o);
+    const look: typeof o = Object.create(o);
     look.children = [];
     look.visible = true;
     looks.children.push(look);
@@ -2809,7 +2811,7 @@ async function init() {
   }
   const [geo, campus, rig, moves, portrait, lime, ...trees] = await Promise.all(
     [
-      fetch(asset("/campus.json")).then((r) => r.json()),
+      fetch(asset("/campus.json")).then((r): Promise<Campus> => r.json()),
       window.DecompressionStream
         ? loadCampus(loader, spawn, mobileGraphics, p)
         : loadModels(loader).then(
@@ -2821,7 +2823,7 @@ async function init() {
           ),
       loadRig(p.appearance as number, load),
       loadMoves(asset("/anim/moves.json")),
-      load("portrait").catch((error) => {
+      load("portrait").catch((error: unknown) => {
         console.warn("Using basic characters until portraits load", error);
         return null;
       }),
@@ -2838,7 +2840,7 @@ async function init() {
   world = outdoors(data, { city: true });
   scene.add(restingSaw((x: number, z: number) => groundY(x, z, 20)));
   installBreak(world, loader);
-  const train = world.track.load(loader).catch((error) => {
+  const train = world.track.load(loader).catch((error: unknown) => {
     console.error("ION vehicle unavailable", error);
   });
   world.fleet = garage(world, textures.contact, mobileGraphics);
@@ -2982,7 +2984,7 @@ async function init() {
   pose = human(scene, avatar, p, scooters, camera);
   wash = bounce(scene);
   cast.bind(wash.register, precompile!);
-  traffic.loadBuses(loader, cast).catch((error) => {
+  traffic.loadBuses(loader, cast).catch((error: unknown) => {
     console.error("GRT vehicle unavailable", error);
   });
   recreationStaff = recreation(world, loader, cast, wash.register);

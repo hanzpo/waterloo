@@ -108,7 +108,7 @@ export function followRiders(
   const amount = levels.map(() => 0);
   let height: number | null = null;
   return (peers: Peer[], dt: number) => {
-    let y = null,
+    let y: number | null = null,
       landing = -1;
     for (const peer of peers) {
       const i = levels.findIndex((h) => Math.abs(peer.y - h!) < 0.06);

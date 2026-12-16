@@ -3,16 +3,24 @@ import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { images } from "../src/tibbits-campus-images.ts";
 
-const { createCanvas, loadImage, GlobalFonts, Path2D } = createRequire(
-  import.meta.url,
-)("@napi-rs/canvas");
+type Picture = CanvasImageSource & { width: number; height: number };
+interface SkiaCanvas {
+  createCanvas(
+    width: number,
+    height: number,
+  ): HTMLCanvasElement & {
+    toBuffer(type: "image/webp", quality: number): Buffer;
+  };
+  loadImage(path: string): Promise<Picture>;
+  GlobalFonts: { registerFromPath(path: string, name: string): unknown };
+  Path2D: typeof globalThis.Path2D;
+}
+const { createCanvas, loadImage, GlobalFonts, Path2D }: SkiaCanvas =
+  createRequire(import.meta.url)("@napi-rs/canvas");
 GlobalFonts.registerFromPath("public/fonts/jost.woff2", "Jost");
 const atlas = createCanvas(2048, 2048);
-const page = atlas.getContext("2d");
-const source: Record<
-  string,
-  CanvasImageSource & { width: number; height: number }
-> = {};
+const page = atlas.getContext("2d")!;
+const source: Record<string, Picture> = {};
 for (const name of [
   "Evolv1",
   "WesGraham",
@@ -82,7 +90,7 @@ function label(
 function cell(id: string, paint: () => void, noise = 0) {
   const [x, y, w, h] = images[id].map((n) => n * 64);
   const tile = createCanvas(w - 8, h - 8);
-  ctx = tile.getContext("2d");
+  ctx = tile.getContext("2d")!;
   ctx.scale(tile.width / 512, tile.height / 512);
   paint();
   if (noise) {
@@ -396,7 +404,7 @@ writeFileSync(
   atlas.toBuffer("image/webp", 90),
 );
 const mobile = createCanvas(1024, 1024);
-mobile.getContext("2d").drawImage(atlas, 0, 0, 1024, 1024);
+mobile.getContext("2d")!.drawImage(atlas, 0, 0, 1024, 1024);
 writeFileSync(
   "public/mobile/art/TibbitsCampus.webp",
   mobile.toBuffer("image/webp", 84),

@@ -8,7 +8,7 @@ import { cityLayout } from "../src/city-layout.ts";
 import { parkTile } from "../src/park-city.ts";
 import { tileSize } from "../src/city-plan.ts";
 
-const read = (file: string) =>
+const read = <V>(file: string): V =>
   JSON.parse(
     readFileSync(
       new URL("../public/city/" + file + ".json", import.meta.url),
@@ -43,9 +43,9 @@ test("Packed city coordinates preserve every footprint and upward roof panel", (
   const a = new Vector3(),
     b = new Vector3(),
     c = new Vector3();
-  for (const key of read("index").tiles) {
-    const origin = key.split("_").map((i: number) => Number(i) * tileSize);
-    const data = cityLayout(key, parkTile(key, read("t/" + key)));
+  for (const key of read<{ tiles: string[] }>("index").tiles) {
+    const origin = key.split("_").map((i) => Number(i) * tileSize);
+    const data = cityLayout(key, parkTile(key, read<CityTile>("t/" + key)));
     if (!data.b.length) continue;
     const { mesh, edges } = cityBlocks(key, data, origin, () => 0, material);
     const g = mesh!.geometry;

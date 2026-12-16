@@ -246,7 +246,10 @@ for (const pack of packs) {
   const rootBone = sb.root;
   const restRoot = rootBone ? worldPos(rootBone) : new T.Vector3();
 
-  for (const [name, clipName] of Object.entries(pack.clips)) {
+  for (const [name, clipName] of Object.entries(pack.clips) as [
+    string,
+    string,
+  ][]) {
     const clip = source.animations.find((a) => a.name === clipName);
     if (!clip) throw new Error("missing " + clipName);
     const frames = Math.max(2, Math.round(clip.duration * fps) + 1);

@@ -43,7 +43,7 @@ export function northfieldBridge(
     uv: number[] = [],
     color: number[] = [],
     index: number[] = [];
-  const scale = material.userData.scale ?? 3;
+  const scale: number = material.userData.scale ?? 3;
   const sheets = { road, grass, slope: path, walk: path };
   for (const { type, a, p, q } of [...highwayFaces, ...deckFaces]) {
     const sheet = sheets[type as keyof typeof sheets],

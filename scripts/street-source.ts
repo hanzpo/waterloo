@@ -1,3 +1,4 @@
+import type { CityTile } from "../src/types.ts";
 // Input for city-streets.py. Use the same cuts and the same tile-local
 // line numbers as the playable city. Nothing here changes the map data.
 import { readFileSync } from "node:fs";
@@ -24,19 +25,19 @@ import { site, northLot } from "../src/uptown-plan.ts";
 import { axes } from "../src/plan.ts";
 import land from "../src/ion-uptown-land.json" with { type: "json" };
 
-const read = (file: string) =>
+const read = <V>(file: string): V =>
   JSON.parse(
     readFileSync(
       new URL("../public/" + file + ".json", import.meta.url),
       "utf8",
     ),
   );
-const index = read("city/index");
+const index = read<{ tiles: string[] }>("city/index");
 const tiles = {};
 const west = {};
 const kingNorth = process.argv.includes("--king-north");
 for (const key of index.tiles) {
-  const [x, z] = key.split("_").map((v: number) => +v * tileSize);
+  const [x, z] = key.split("_").map((v) => +v * tileSize);
   // Include the surrounding blocks for joins, even when the tile holding
   // a long approach is well beyond the edge of the detailed street area.
   let target = tiles;
@@ -64,7 +65,7 @@ for (const key of index.tiles) {
     )
   )
     continue;
-  const raw = read("city/t/" + key);
+  const raw = read<CityTile>("city/t/" + key);
   const layout = cityLayout(key, parkTile(key, raw));
   const data =
     target === west
@@ -76,7 +77,7 @@ for (const key of index.tiles) {
     entrances: cityEntrances(key, data, [x, z]),
     r: data.r,
     ids: data.r.map(wayID),
-    old: raw.b.filter((r: number[]) => !data.b.includes(r)),
+    old: raw.b.filter((r) => !data.b.includes(r)),
   };
 }
 const square = axes(1195.4, 1458.5, -Math.PI / 2 - 0.268);

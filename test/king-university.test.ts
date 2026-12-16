@@ -1,3 +1,4 @@
+import type { CityTile } from "../src/types.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -13,7 +14,7 @@ test("King and University replace only fully covered arterial segments", () => {
     ["3_1", 2],
     ["4_0", 5],
   ] as [string, number][]) {
-    const tile = JSON.parse(
+    const tile: CityTile = JSON.parse(
       readFileSync(
         new URL(`../public/city/t/${key}.json`, import.meta.url),
         "utf8",
@@ -24,9 +25,7 @@ test("King and University replace only fully covered arterial segments", () => {
     assert.equal(result.b, tile.b);
     assert.equal(result.a, tile.a);
     assert.deepEqual(tile.r, original);
-    const removed = original.filter(
-      (road: number[]) => !result.r.includes(road),
-    );
+    const removed = original.filter((road) => !result.r.includes(road));
     assert.equal(removed.length, count);
     const [x, z] = key.split("_").map((v) => Number(v) * tileSize);
     for (const [kind, ...p] of removed) {
