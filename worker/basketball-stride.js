@@ -21,11 +21,12 @@ function traction(p, speed) {
   );
 }
 
-export function steer(p, dt, speed) {
+export function steer(p, dt, speed, squared = false) {
   const pace = Math.hypot(p.vx, p.vz);
   const input = Math.hypot(p.dx, p.dz);
   const wish = input ? Math.atan2(p.dx, p.dz) : p.angle;
-  const facing = pace > 0.22 ? Math.atan2(p.vx, p.vz) : p.angle;
+  const facing =
+    pace > 0.22 ? Math.atan2(p.vx, p.vz) : squared ? wish : p.angle;
   const turn = difference(wish, facing);
   const grip = traction(p, pace);
   const yaw = turnRate(turn) * dt * grip;

@@ -862,6 +862,12 @@ export class PickupGame {
       !p.run &&
       gap(p, aim) < (squared ? 5.05 : 4.5);
     const pushing = p.dx !== 0 || p.dz !== 0;
+    const facing = face(p, aim);
+    const back = p.clip === "retreat" ? -0.57 : -0.72;
+    const retreating =
+      guarding &&
+      pushing &&
+      p.dx * Math.sin(facing) + p.dz * Math.cos(facing) < back;
     if (!pushing) p.movingSince = 0;
     else if (!p.movingSince) p.movingSince = this.time;
     const easingIn =
@@ -878,9 +884,11 @@ export class PickupGame {
         ? 1.62
         : own
           ? 3.72
-          : guarding
-            ? 2.72
-            : 4.12;
+          : retreating
+            ? tracks.retreat.speed * 1.23
+            : guarding
+              ? 2.72
+              : 4.12;
     const braking = p.vx * p.dx + p.vz * p.dz < 0;
     if (own && p.turnPlan && !p.bounce && !p.queue) {
       if (p.left === (p.turnPlan === "102_15")) this.handle(p, p.turnPlan, 0);
@@ -894,7 +902,6 @@ export class PickupGame {
       p.clip !== "hold" &&
       this.time > p.nextCut
     ) {
-      const facing = face(p, aim);
       const lateral = p.dx * Math.cos(facing) - p.dz * Math.sin(facing);
       const across = Math.abs(lateral) > 0.55 && lateral > 0 !== p.left;
       if (
@@ -911,7 +918,7 @@ export class PickupGame {
         return;
       }
     }
-    steer(p, dt, speed);
+    steer(p, dt, speed, guarding);
     const x = p.x + p.vx * dt,
       z = p.z + p.vz * dt;
     if (own && (speedOf(p) > 0.02 || tracks[p.clip].speed)) carry(p, x, z);
@@ -933,7 +940,6 @@ export class PickupGame {
       : guarding
         ? "guard"
         : "ready";
-    const facing = face(p, aim);
     const angle =
       v > 0.55
         ? Math.atan2(p.vx, p.vz)
@@ -953,7 +959,8 @@ export class PickupGame {
           (close || this.time < p.driveUntil ? "drive" : "run") +
           (p.left ? "L" : "R");
       } else clip = own ? "walk" : "runFree";
-      if (
+      if (guarding && Math.cos(facing - angle) < back) clip = "retreat";
+      else if (
         guarding &&
         Math.abs(Math.sin(facing - angle)) > (squared ? 0.66 : 0.8)
       )

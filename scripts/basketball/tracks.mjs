@@ -43,6 +43,7 @@ for (const id of [
   "102_32",
   "slideL",
   "slideR",
+  "retreat",
   "quick",
   "switch",
   "wrap",

@@ -179,6 +179,22 @@ const plays = [
       [2.58, "jump"],
     ],
   },
+  {
+    name: "Stay with the ball handler",
+    end: 5.7,
+    who: 1,
+    angle: Math.PI,
+    positions: { 0: [0, 2], 1: [0, 3.25] },
+    keys: [
+      [0.33, "go"],
+      [1.42, "left"],
+      [1.94, "stop"],
+      [2.41, "right"],
+      [3.5, "stop"],
+      [3.9, "back"],
+      [4.6, "stop"],
+    ],
+  },
 ];
 const goals = {
   back: [0, -1],

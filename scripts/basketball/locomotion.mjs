@@ -84,15 +84,17 @@ function waiting(body, source, receive, defense) {
   };
 }
 
-function slide(body, source, guard, left) {
-  const [n, start, end] = left ? [28, 275, 302] : [27, 36, 66];
+function slide(body, source, guard, id, title, n, start, end, facing) {
   const poses = [];
   const move = source(n);
   const drift = move[end].root.clone().sub(move[start].root).setY(0);
   const align = yaw(-Math.atan2(drift.x, drift.z));
-  const facing = ((left ? -1 : 1) * Math.PI) / 2;
   const face = yaw(facing);
   const stance = guard.poses[0];
+  const upright = face
+    .clone()
+    .multiply(stance.joints[0])
+    .multiply(stance.joints[1]);
   body.write(stance);
   const gaze = rotation(body.bones.head).premultiply(face);
   for (let i = start; i <= end; i++) {
@@ -113,12 +115,18 @@ function slide(body, source, guard, left) {
       )
         q.slerp(stance.joints[j], 0.68);
     });
+    if (id === "retreat") {
+      p.root.x *= 0.36;
+      p.root.y = lerp(p.root.y, stance.root.y, 0.27);
+      const spine = p.joints[0].clone().invert().multiply(upright);
+      p.joints[1].slerp(spine, 0.75);
+    }
     poses.push(level(body, p, gaze));
   }
   return {
     meta: {
-      id: left ? "slideL" : "slideR",
-      title: left ? "Shuffle left" : "Shuffle right",
+      id,
+      title,
       fps: 60,
       speed: (drift.length() * 60) / (end - start),
       facing,
@@ -264,8 +272,39 @@ export function locomotion(body, mocap, receive) {
   return [
     waiting(body, source, receive, false),
     guard,
-    slide(body, source, guard, true),
-    slide(body, source, guard, false),
+    slide(
+      body,
+      source,
+      guard,
+      "slideL",
+      "Shuffle left",
+      28,
+      275,
+      302,
+      -Math.PI / 2,
+    ),
+    slide(
+      body,
+      source,
+      guard,
+      "slideR",
+      "Shuffle right",
+      27,
+      36,
+      66,
+      Math.PI / 2,
+    ),
+    slide(
+      body,
+      source,
+      guard,
+      "retreat",
+      "Retreat on defense",
+      26,
+      54,
+      86,
+      Math.PI,
+    ),
     running(body, source),
     rightRun,
     leftRun,
