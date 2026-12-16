@@ -1,5 +1,6 @@
+import type { GroundSheet } from "./types.ts";
 // Tie the Hagey walkway, parking aisle and west entrance to the existing strips.
-export function acceleratorApproach(road, path) {
+export function acceleratorApproach(road: GroundSheet, path: GroundSheet) {
   path.polygon([
     [-14.22, -836.7], [-14.20254, -843.32678], [-36.1087, -843.50006], [-36.10867, -843.50359],
     [-36.87782, -843.8222], [-37.19582, -844.58988], [-37.19995, -844.58984], [-37.20014, -844.61],

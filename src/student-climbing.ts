@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import * as T from "three";
 import { PI, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
@@ -17,10 +18,10 @@ const grip = new T.OctahedronGeometry(0.5);
 const wall = axes(-37.162, -225.079, 0.791);
 const span = 13.955;
 
-function climbingPanels(b) {
-  const xyz = [],
-    rgb = [];
-  const paint = (tri, shade) => {
+function climbingPanels(b: Build) {
+  const xyz: number[] = [],
+    rgb: number[] = [];
+  const paint = (tri: T.Vector3[], shade: number) => {
     const c = new T.Color(shade);
     for (const p of tri) {
       xyz.push(p.x, p.y, p.z);
@@ -29,12 +30,12 @@ function climbingPanels(b) {
   };
   // Work in each of the two triangles of a skew quad. Interpolating
   // between just the outside edges would bury holds on the inside turn.
-  function facet(q, shade, accent = shade) {
+  function facet(q: T.Vector3[], shade: number, accent = shade) {
     const first = new T.Triangle(q[0], q[1], q[2]);
     const second = new T.Triangle(q[0], q[2], q[3]);
     paint([first.a, first.b, first.c], shade);
     paint([second.a, second.b, second.c], accent);
-    return (u, v, tone, s) => {
+    return (u: number, v: number, tone: number, s: number) => {
       const side = u > v ? first : second;
       const p = side.a.clone().multiplyScalar(1 - Math.max(u, v));
       p.addScaledVector(side.b, u > v ? u - v : u);
@@ -55,7 +56,7 @@ function climbingPanels(b) {
       );
     };
   }
-  const at = ([u, h, d]) => {
+  const at = ([u, h, d]: number[]) => {
     const [x, z] = wall.point(u, d);
     return new T.Vector3(x, h, z);
   };
@@ -128,7 +129,7 @@ function climbingPanels(b) {
       if (k) b.line([a.x, a.z], [d.x, d.z], a.y, 0.012, 0.012, 0x858584);
       if (i === 0 || i === 5) {
         const edge = i ? r : l;
-        const back = (p) => at([i ? span : 0, p.y, -0.746]);
+        const back = (p: T.Vector3) => at([i ? span : 0, p.y, -0.746]);
         facet([edge[k], edge[k + 1], back(edge[k + 1]), back(edge[k])], grey);
       }
     }
@@ -176,7 +177,7 @@ function climbingPanels(b) {
           s * (i === 1 ? 1.52 : 1.11),
         );
       });
-      const back = (p) => new T.Vector3(p.x, p.y, -223.423);
+      const back = (p: T.Vector3) => new T.Vector3(p.x, p.y, -223.423);
       if (j === 0 || j === strips.length - 2) {
         const e = j ? r : l;
         const accent = facet(
@@ -266,7 +267,7 @@ function climbingPanels(b) {
   );
 }
 
-export function climbing(b, ceiling) {
+export function climbing(b: Build, ceiling: T.MeshStandardMaterial) {
   const pads = [
     [-37.714, -225.596],
     [-27.082, -236.133],

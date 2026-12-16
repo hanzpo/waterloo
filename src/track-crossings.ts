@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { railLine } from "./rail.ts";
+import type { MeshStandardMaterial } from "three";
 import {
   eastGrade,
   crossings,
@@ -18,25 +21,25 @@ import {
 
 // The crossing is not normal to the track. The saw cuts, tapers and outer
 // edges are square to the walk. Only the flangeways follow the rails.
-export function crossingFrame([x, z, a, , , , skew = 0]) {
+export function crossingFrame([x, z, a, , , , skew = 0]: any) {
   const c = Math.cos(a),
     s = Math.sin(a);
   return {
-    at: (u, v) => [
-      x + u * c + (v + skew * u) * s,
-      z - u * s + (v + skew * u) * c,
+    at: (u: number, v: number): [number, number] => [
+      (x as number) + u * c + (v + (skew as number) * u) * s,
+      (z as number) - u * s + (v + (skew as number) * u) * c,
     ],
-    local(X, Z) {
-      const u = (X - x) * c - (Z - z) * s;
-      return [u, (X - x) * s + (Z - z) * c - skew * u];
+    local(X: number, Z: number): [number, number] {
+      const u = (X - (x as number)) * c - (Z - (z as number)) * s;
+      return [u, (X - (x as number)) * s + (Z - (z as number)) * c - (skew as number) * u];
     },
   };
 }
 
-function railEdge(line, local, v, k) {
+function railEdge(line: ReturnType<typeof railLine>, local: (X: any, Z: any) => [number, number], v: number, k: number) {
   let lo = line.station - 101,
     hi = line.length;
-  let u;
+  let u!: number;
   for (let i = 0; i < 20; i++) {
     const d = (lo + hi) * 0.5;
     const p = line.sample(d);
@@ -50,7 +53,7 @@ function railEdge(line, local, v, k) {
   return u;
 }
 
-export function crossingDecks(world, lines, t) {
+export function crossingDecks(world: Build, lines: ReturnType<typeof railLine>[], t: Record<string, MeshStandardMaterial>) {
   const groove = t.painted.clone();
   groove.color.set(0x342e29);
   groove.roughness = 0.89;
@@ -61,11 +64,11 @@ export function crossingDecks(world, lines, t) {
   for (const site of [...crossings, ...universitySites, ...lakeCrossings]) {
     const [x, z, theta, width, span] = site;
     const { at, local } = crossingFrame(site);
-    const base = lakeRailY(z) ?? eastGrade(x, z) ?? 0;
+    const base = lakeRailY(z as number) ?? eastGrade(x as number, z as number) ?? 0;
     const b = world.raised(base);
-    const u = span / 2,
-      v = width / 2;
-    const slab = (ring, m = paving) => {
+    const u = (span as number) / 2,
+      v = (width as number) / 2;
+    const slab = (ring: number[][], m = paving) => {
       const p = ring.map(([x, z, h]) => {
         const [X, Z] = at(x, z);
         return [
@@ -179,13 +182,13 @@ export function crossingDecks(world, lines, t) {
     }
     for (const line of site === rampCrossing ? [lines[0]] : lines) {
       for (const k of [-0.717, 0.717]) {
-        let last;
+        let last!: any[];
         const n = site === university ? 11 : site === tutteCrossing ? 5 : 2;
         for (let i = 0; i <= n; i++) {
           const q = ((i / n) * 2 - 1) * v;
           const left = railEdge(line, local, q, k - 0.105),
             right = railEdge(line, local, q, k + 0.105);
-          const next = [
+          const next: any[] = [
             [left, q, 0.141],
             [right, q, 0.141],
           ];
@@ -194,13 +197,13 @@ export function crossingDecks(world, lines, t) {
         }
       }
     }
-    if (site === e5Crossing || site === plazaCrossing || lakeCrossings.includes(site)) {
+    if (site === e5Crossing || site === plazaCrossing || lakeCrossings.includes(site as any)) {
       for (const s of [-1, 1]) {
         const [x, z] = at(s * (u - 0.862), 0);
-        b.box(x, 0.139, z, 0.588, 0.008, width - 0.949, 0x8d604a, theta);
+        b.box(x, 0.139, z, 0.588, 0.008, (width as number) - 0.949, 0x8d604a, theta);
         for (const k of [-0.27, 0.27]) {
           const [x, z] = at(s * (u - 0.862) + k, 0);
-          b.box(x, 0.147, z, 0.016, 0.008, width - 0.969, iron, theta);
+          b.box(x, 0.147, z, 0.016, 0.008, (width as number) - 0.969, iron, theta);
         }
       }
     }

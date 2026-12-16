@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import * as T from "three";
 import { Build, canvas, textures as t } from "./build.ts";
 import { gear, conference, commons } from "./design-gear-floor.ts";
@@ -18,7 +19,7 @@ const turn = Math.PI / 2,
   nickel = 0x928e8a;
 const face = new T.PlaneGeometry();
 const mouse = new T.SphereGeometry(1, 6, 3, 0, 2 * Math.PI, 0, Math.PI * 0.558);
-let keyboard, desktop;
+let keyboard: T.MeshStandardMaterial, desktop: T.MeshBasicMaterial;
 // The display face and keycaps are two small atlases for all 64 stations.
 // The housing, sloped foot, upright, side profile and cable tray have depth.
 function hardware() {
@@ -64,7 +65,7 @@ function hardware() {
       [248, 192, 144, "#df9468"],
       [101, 225, 132, "#302b47"],
       [218, 237, 155, "#213551"],
-    ]) {
+    ] as [number, number, number, string][]) {
       g.beginPath();
       g.arc(x, y, r, 0, 2 * Math.PI);
       g.fillStyle = c;
@@ -82,11 +83,23 @@ function hardware() {
   });
   desktop = new T.MeshBasicMaterial({ map });
 }
-function terminal(b, { x, z, yaw: a }, lit) {
+function terminal(
+  b: Build,
+  { x, z, yaw: a }: { x: number; z: number; yaw: number },
+  lit: boolean,
+) {
   const c = Math.cos(a),
     s = Math.sin(a);
-  const unit = (u, v, h, w, H, d, m, tilt = 0) =>
-    b.box(x + c * u + s * v, h, z - s * u + c * v, w, H, d, m, a, tilt);
+  const unit = (
+    u: number,
+    v: number,
+    h: number,
+    w: number,
+    H: number,
+    d: number,
+    m: number,
+    tilt = 0,
+  ) => b.box(x + c * u + s * v, h, z - s * u + c * v, w, H, d, m, a, tilt);
   unit(0, 0.823, 0.774, 0.252, 0.022, 0.158, 0x313036);
   unit(0, 0.875, 0.912, 0.061, 0.288, 0.048, frame, -0.096);
   unit(0, 0.792, 1.07, 0.606, 0.356, 0.044, casework, 0.035);
@@ -132,9 +145,39 @@ function terminal(b, { x, z, yaw: a }, lit) {
     a - 0.045,
   );
 }
-function bench(b, { x, z, d, w, turned, chairs, places, laptop }, index) {
+function bench(
+  b: Build,
+  {
+    x,
+    z,
+    d,
+    w,
+    turned,
+    chairs,
+    places,
+    laptop,
+  }: {
+    x: number;
+    z: number;
+    d: number;
+    w: number;
+    turned: boolean;
+    chairs: { x: number; z: any; yaw: number }[];
+    places: number;
+    laptop: boolean;
+  },
+  index: number,
+) {
   const a = turned ? -turn : 0;
-  const piece = (u, v, y, width, depth, h, c) =>
+  const piece = (
+    u: number,
+    v: number,
+    y: number,
+    width: number,
+    depth: number,
+    h: number,
+    c: number,
+  ) =>
     b.box(
       turned ? x - v : x + u,
       y,
@@ -179,7 +222,7 @@ function bench(b, { x, z, d, w, turned, chairs, places, laptop }, index) {
       );
   }
 }
-function pendant(b, x, z, w, a = 0) {
+function pendant(b: Build, x: number, z: number, w: number, a = 0) {
   strip(b, x, 2.986, z, w, a);
   for (const s of [-1, 1]) {
     const d = s * (w / 2 - 0.168);
@@ -194,7 +237,7 @@ function pendant(b, x, z, w, a = 0) {
     );
   }
 }
-function meeting(b) {
+function meeting(b: Build) {
   studyTables(b, [conference]);
   display(b, 0.076, 1.641, 2.762, turn, 1.682);
   b.box(5.433, 1.604, 2.922, 0.036, 1.278, 2.94, nickel);
@@ -209,7 +252,7 @@ function meeting(b) {
 }
 // The printer and flatbed scanner share a counter against room 2107.
 // Inset drawers and output tray keep the silhouette distinct in profile.
-function printing(b) {
+function printing(b: Build) {
   const w = 0xd4d2c9;
   b.box(13.771, 0.373, 10.759, 1.331, 0.697, 0.543, 0x5b5756);
   b.box(13.77, 0.738, 10.772, 1.369, 0.042, 0.597, 0xaea497);
@@ -228,7 +271,7 @@ function printing(b) {
   b.box(13.435, 0.904, 10.678, 0.344, 0.016, 0.156, w);
   b.sign(13.753, 1.573, 10.477, 0.563, 0.151, 0, "E5 2108");
 }
-function commonsFit(b) {
+function commonsFit(b: Build) {
   hardware();
   printing(b);
   commons.tables.forEach((t, i) => bench(b, t, i));
@@ -287,7 +330,7 @@ function commonsFit(b) {
     b.box(x, 3.027 - d, 29.911, w - 0.035, 0.041, 0.034, nickel);
   }
 }
-function passage(b) {
+function passage(b: Build) {
   for (const x of [2.67, 6.604, 10.511, 14.449, 18.372, 22.289, 26.201])
     pendant(b, x, 6.384, 3.749);
   for (const x of [7.024, 10.515, 21.824, 24.66, 27.98])
@@ -327,7 +370,7 @@ function passage(b) {
   ceiling(b, 0.042, 0.14, 29.77, 15.36, 3.164);
   ceiling(b, -0.014, 15.36, 23.525, 30.181, 3.164);
 }
-export function designGear(world) {
+export function designGear(world: World | Build) {
   const lab = new Build(Infinity);
   commonsFit(lab);
   passage(lab);

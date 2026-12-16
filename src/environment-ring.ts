@@ -1,3 +1,6 @@
+import type { Material } from "three";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { textures as t } from "./build.ts";
 import { ringPaving, offsetLine } from "./ring-paving.ts";
 import { site, ringAt, environmentRing, asphalt } from "./environment-grade.ts";
@@ -8,21 +11,28 @@ export const eastEdge = environmentRing.map(([z, , , x]) => [x, z]);
 // Sample the crown on the same triangular patches as the two footpaths.
 // Break the gutter at both sides of each crossing, even where the
 // crosswalk stripes themselves are skewed to the road.
-function kerb(b, side, stations) {
+function kerb(b: Build, side: number, stations: number[]) {
   const col = side < 0 ? 2 : 3;
   for (let i = 1; i < stations.length; i++) {
     const z0 = stations[i - 1],
       z1 = stations[i];
-    const section = (z) => {
+    const section = (
+      z: number,
+    ): [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ] => {
       const x = ringAt(z, col),
         u = x + side * 0.17;
-      const h = site.height(x, z),
+      const h = site.height(x, z)!,
         y = asphalt(x, z);
       return [
         [x, y - 0.042, z],
         [x, h + 0.009, z],
-        [u, site.height(u, z) + 0.011, z],
-        [u, site.height(u, z) - 0.024, z],
+        [u, site.height(u, z)! + 0.011, z],
+        [u, site.height(u, z)! - 0.024, z],
       ];
     };
     const lo = section(z0),
@@ -44,7 +54,7 @@ function kerb(b, side, stations) {
     }
   }
 }
-export function ringRoad(b) {
+export function ringRoad(b: Build) {
   const { white, yellow, stencil } = ringPaving(b);
   const stations = [
     ...new Set([
@@ -82,10 +92,20 @@ export function ringRoad(b) {
       387,
     ]),
   ].sort((a, b) => a - b);
-  const paint = (ring, m, lift = 0, texture = (uv) => uv) => {
+  const paint = (
+    ring: number[][] | [number, number][],
+    m: MeshStandardMaterial,
+    lift = 0,
+    texture = (uv: number[][]) => uv,
+  ) => {
     site.draw(
       {
-        face(points, mat, uv, index) {
+        face(
+          points: number[][],
+          mat: Material,
+          uv: number[][],
+          index: number[],
+        ) {
           b.face(
             points.map(([x, , z]) => [x, asphalt(x, z) + lift, z]),
             mat,
@@ -98,7 +118,7 @@ export function ringRoad(b) {
       m,
     );
   };
-  function boundary(k) {
+  function boundary(k: number) {
     return stations.map((z) => [ringAt(z, k), z]);
   }
   const centre = boundary(1);
@@ -109,7 +129,13 @@ export function ringRoad(b) {
     }
     kerb(b, k === 2 ? -1 : 1, stations);
   }
-  const stripe = (a, c, w = 0.104, m = yellow, h = 0.014) => {
+  const stripe = (
+    a: number[],
+    c: number[],
+    w = 0.104,
+    m = yellow,
+    h = 0.014,
+  ) => {
     const ends = [a, c];
     paint(
       [...offsetLine(ends, -w / 2), ...offsetLine(ends, w / 2).reverse()],
@@ -125,8 +151,11 @@ export function ringRoad(b) {
   }
 
   // One yellow BUS ONLY stencil and diagonal restrictions in the northbound bay.
-  const stop = (z, d) => [ringAt(z, 3) - d, z];
-  const hatch = (lo, hi) => {
+  const stop = (z: number, d: number): [number, number] => [
+    ringAt(z, 3) - d,
+    z,
+  ];
+  const hatch = (lo: number, hi: number) => {
     const rows = [lo, ...stations.filter((z) => z > lo && z < hi), hi];
     for (let i = 1; i < rows.length; i++)
       stripe(stop(rows[i - 1], 2.654), stop(rows[i], 2.654), 0.102);
@@ -145,7 +174,10 @@ export function ringRoad(b) {
     const dir = -0.265,
       c = Math.cos(dir),
       s = Math.sin(dir);
-    const p = (a, v) => [x + a * c + v * s, z + v * c - a * s];
+    const p = (a: number, v: number): [number, number] => [
+      x + a * c + v * s,
+      z + v * c - a * s,
+    ];
     const w = 2.13,
       l = 3.132;
     const rect = [
@@ -155,7 +187,7 @@ export function ringRoad(b) {
       p(-w / 2, l / 2),
     ];
     paint(rect, stencil, 0.018, (uv) =>
-      uv.map(([u, v]) => [
+      uv.map(([u, v]): [number, number] => [
         0.5 * (tile + 0.5 + ((u - x) * c - (v - z) * s) / w),
         0.75 - (0.5 * ((u - x) * s + (v - z) * c)) / l,
       ]),
@@ -172,7 +204,10 @@ export function ringRoad(b) {
     const c = Math.cos(head),
       s = Math.sin(head),
       x = ringAt(z, 1);
-    const p = (a, d) => [x + a * c - d * s, z + a * s + d * c];
+    const p = (a: number, d: number): [number, number] => [
+      x + a * c - d * s,
+      z + a * s + d * c,
+    ];
     for (const d of [-1.209, 1.209])
       stripe(p(-4.7, d), p(4.7, d), 0.136, white);
     for (let a = -4.346; a < 4.6; a += 1.237)

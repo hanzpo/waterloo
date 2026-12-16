@@ -1,14 +1,15 @@
+import type { Door } from "./types.ts";
 import * as T from "three";
 import { hingedLeaves } from "./door-joinery.ts";
 import { schoolJoinery, workshopJoinery } from "./park-finish.ts";
 
-export function parkDoor(pivot, d) {
+export function parkDoor(pivot: T.Group, d: Door) {
   const school = d.building === "SH";
   const material = school ? schoolJoinery : workshopJoinery;
   const [front, back, top, w, h] = school
     ? [5, 252, 479, 238, 423]
     : [4, 221, 3, 209, 360];
-  return hingedLeaves(pivot, d, d, (side, width) => {
+  return hingedLeaves(pivot, d, d, (side: number, width: number) => {
     const leaf = new T.Group();
     const height = school ? 2.102 : 2.087;
     const geometry = new T.BoxGeometry(width, height, 0.058);

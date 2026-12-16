@@ -1,10 +1,13 @@
+import type { WebGLProgramParametersWithUniforms } from "three";
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { catalogue } from "./bookcase.ts";
 import { texture } from "./build.ts";
 
 // Six by twelve inch red quarry tiles in a running bond at 116 and 124.
 // Cut the joints into the existing stone sample, keeping them a few
 // millimetres wide near a foot and fading them out past the next bay.
-function quarry(shader) {
+function quarry(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <map_fragment>",
     `#include <map_fragment>
@@ -22,25 +25,137 @@ function quarry(shader) {
   );
 }
 
-const surfaces = {
-  "South • Ironspot": ["ironspot", 0.924, 0.738, 0.711, 0.354, 0.873],
-  "South • prefinished fascia": ["pebbled", 4.421, 4.95, 5.572, 0.051, 0.686],
-  "South • exposed aggregate": ["pebbled", 2.11, 2.394, 2.69, 0.346, 0.807],
-  "South • red quarry": ["terrazzo", 1.13, 0.622, 0.451, 0.045, 0.351],
-  "South • contract vinyl": ["terrazzo", 2.137, 2.486, 2.946, 0.026, 0.361],
-  "South • white vinyl": ["terrazzo", 2.617, 3.396, 4.251, 0.013, 0.366],
-  "South • limestone": ["terrazzo", 1.964, 2.221, 2.571, 0.041, 0.343],
-  "South • cedar seat": ["wood", 1.36, 1.102, 0.764, 0.24, 0.476],
-  "South • birch ply": ["wood", 1.77, 2.09, 2.082, 0.137, 0.491],
-  "South • table grain": ["wood", 1.129, 1.24, 1.341, 0.098, 0.508],
-  "South • maple strip": ["wood", 1.784, 1.965, 1.737, 0.072, 0.41],
-  "South • grey check": ["broadloom", 0.506, 0.542, 0.57, 0.111, 0.886],
-  "South • walnut": ["wood", 0.853, 0.814, 0.836, 0.145, 0.537],
-  "South • membrane": ["pebbled", 1.064, 1.274, 1.49, 0.432, 0.811],
-  "South • felt cap": ["pebbled", 3.723, 4.112, 4.686, 0.126, 0.787],
+const surfaces: Record<
+  string,
+  [string, number, number, number, number, number]
+> = {
+  "South • Ironspot": ["ironspot", 0.924, 0.738, 0.711, 0.354, 0.873] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • prefinished fascia": [
+    "pebbled",
+    4.421,
+    4.95,
+    5.572,
+    0.051,
+    0.686,
+  ] as [string, number, number, number, number, number],
+  "South • exposed aggregate": ["pebbled", 2.11, 2.394, 2.69, 0.346, 0.807] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • red quarry": ["terrazzo", 1.13, 0.622, 0.451, 0.045, 0.351] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • contract vinyl": ["terrazzo", 2.137, 2.486, 2.946, 0.026, 0.361] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • white vinyl": ["terrazzo", 2.617, 3.396, 4.251, 0.013, 0.366] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • limestone": ["terrazzo", 1.964, 2.221, 2.571, 0.041, 0.343] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • cedar seat": ["wood", 1.36, 1.102, 0.764, 0.24, 0.476] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • birch ply": ["wood", 1.77, 2.09, 2.082, 0.137, 0.491] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • table grain": ["wood", 1.129, 1.24, 1.341, 0.098, 0.508] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • maple strip": ["wood", 1.784, 1.965, 1.737, 0.072, 0.41] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • grey check": ["broadloom", 0.506, 0.542, 0.57, 0.111, 0.886] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • walnut": ["wood", 0.853, 0.814, 0.836, 0.145, 0.537] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • membrane": ["pebbled", 1.064, 1.274, 1.49, 0.432, 0.811] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "South • felt cap": ["pebbled", 3.723, 4.112, 4.686, 0.126, 0.787] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
 };
 
-export function finishSouthHall(mesh, name, textures) {
+export function finishSouthHall(
+  mesh: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   // The serving wells and the refrigerated case share a single 4 × 4
   // texture sheet. The metal rims and glass stay separate for reflections.
   if (name === "South • chilled trays") {

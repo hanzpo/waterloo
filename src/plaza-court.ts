@@ -1,6 +1,9 @@
 // The two parking courts flanking the uphill arcade and the southwest
 // pedestrian islands. The surfaces below all use the same grade triangles
 // as the vehicles. Only the rolled noses stand proud of the concrete.
+import type { ringPaving } from "./ring-paving.ts";
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
 import { canvas, textures as t } from "./build.ts";
 import { offsetLine, interpolate } from "./ring-paving.ts";
 import { curbRun } from "./curb-joins.ts";
@@ -13,19 +16,33 @@ import { plazaFixtures } from "./plaza-fixtures.ts";
 // The path tops already run to the surveyed edge. Wrap a raised concrete
 // rim over them with a vertical face on either side. A sloping gutter
 // through the deck would cut into the walkway on every grade change.
-function rim(b, edge, side = -1, closed = false) {
+function rim(b: Build, edge: number[][] | Point[], side = -1, closed = false) {
   const submit = curbRun(b, side < 0);
   const path = closed ? [edge.at(-1), ...edge, edge[0], edge[1]] : edge;
   const backs = offsetLine(path, side * 0.159);
-  const lift = (p, h) => [p[0], eastGrade(...p) + h, p[1]];
-  function panel(a, c, u, v, start, end) {
+  const lift = (p: number[], h: number) => [
+    p[0],
+    eastGrade(...(p as [number, number])) + h,
+    p[1],
+  ];
+  function panel(
+    a: number[],
+    c: number[],
+    u: number[],
+    v: number[],
+    start: number,
+    end: number,
+  ) {
     const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
     const mid = interpolate(a, c, 0.5);
     // Minimise the vertex count on straight grades.
     if (
       length > 0.35 &&
-      Math.abs(eastGrade(...a) + eastGrade(...c) - 2 * eastGrade(...mid)) >
-        0.009
+      Math.abs(
+        eastGrade(...(a as [number, number])) +
+          eastGrade(...(c as [number, number])) -
+          2 * eastGrade(...mid),
+      ) > 0.009
     ) {
       const back = interpolate(u, v, 0.5),
         half = (start + end) * 0.5;
@@ -33,7 +50,7 @@ function rim(b, edge, side = -1, closed = false) {
       panel(mid, c, back, v, half, end);
       return;
     }
-    const section = (p, q, h) => [
+    const section = (p: number[], q: number[], h: number) => [
       lift(p, 0.004),
       lift(p, h),
       lift(q, h),
@@ -47,24 +64,24 @@ function rim(b, edge, side = -1, closed = false) {
       [0.159, length],
       [0, length],
     ];
-    const faces = [];
+    const faces: any[] = [];
     for (let k = 0; k < 3; k++)
       faces.push([[l[k], l[k + 1], r[k + 1], r[k]], uv]);
     submit(faces);
   }
   for (let i = closed ? 2 : 1; i < path.length - (closed ? 1 : 0); i++) {
-    const a = path[i - 1],
-      c = path[i];
+    const a = path[i - 1]!,
+      c = path[i]!;
     panel(a, c, backs[i - 1], backs[i], a[2] ?? 0.128, c[2] ?? 0.128);
   }
 }
 
-function walk(b, p, edge) {
+function walk(b: Build, p: ReturnType<typeof ringPaving>, edge: number[][]) {
   p.slab(edge, t.path, 0.075);
   rim(b, edge);
 }
 
-function southApron(b, p) {
+function southApron(b: Build, p: ReturnType<typeof ringPaving>) {
   p.slab(
     [
       [479.09, 97.248],
@@ -157,7 +174,7 @@ function southApron(b, p) {
 
 // Five concrete treads between the conifers. The terrain falls away on
 // either side, so both the steps and the landing have exposed end faces.
-function westernStair(b, p) {
+function westernStair(b: Build, p: ReturnType<typeof ringPaving>) {
   const { foot, top, low, high, north, south, end, steps } = pizzaStair;
   p.slab(
     [
@@ -196,7 +213,7 @@ function westernStair(b, p) {
   }
 }
 
-function islands(b, p) {
+function islands(b: Build, p: ReturnType<typeof ringPaving>) {
   const d = diagonal.point;
   // The short paired bays break at a wedge of trees above the west walk.
   const north = [
@@ -419,7 +436,7 @@ function islands(b, p) {
   ]);
 }
 
-function service(b, p) {
+function service(b: Build, p: ReturnType<typeof ringPaving>) {
   p.slab(
     [
       [557.48, 117.18],
@@ -462,7 +479,7 @@ function service(b, p) {
 
 // Project the grates and accessible stencils onto the pavement. The two
 // symbols by D Spot used to be level quads crossing the grade.
-function pavementAtlas(p) {
+function pavementAtlas(p: ReturnType<typeof ringPaving>) {
   const cover = t.painted.clone();
   cover.alphaTest = 0.5;
   cover.roughness = 0.87;
@@ -478,7 +495,7 @@ function pavementAtlas(p) {
       [60, "#807867"],
       [54, "#423f37"],
       [50, "#72695b"],
-    ]) {
+    ] as [number, string][]) {
       g.fillStyle = c;
       g.beginPath();
       g.arc(192, 64, r, 0, Math.PI * 2);
@@ -513,7 +530,7 @@ function pavementAtlas(p) {
     p.decal(x, z, a, w, w, k, 0.043, cover);
   }
 }
-export function shopLot(b, p) {
+export function shopLot(b: Build, p: ReturnType<typeof ringPaving>) {
   southApron(b, p);
   islands(b, p);
   service(b, p);

@@ -1,9 +1,11 @@
+import type { Campus } from "./types.ts";
+import type { Build } from "./build.ts";
 import { ercWalks } from "./erc-walk.ts";
 import { textures } from "./build.ts";
 import { ercWalls, ercDoors, ercLevels } from "./erc-floor.ts";
 import { roomPlates } from "./room-plates.ts";
 
-export function energyResearch(b, data) {
+export function energyResearch(b: Build, data: Campus) {
   // Single broad crown immediately beside the west path in the lidar.
   data.trees.push([76.19, -273.74, 0, 11.4 / 17.872, 1.61]);
   b.contact(76.19, -273.74, 5.48, 5.78);
@@ -17,7 +19,7 @@ export function energyResearch(b, data) {
 }
 
 // A single building directory is readable from the main south lobby.
-function ercDirectory(b) {
+function ercDirectory(b: Build) {
   b.panel(
     88.122,
     1.685,
@@ -46,7 +48,7 @@ function ercDirectory(b) {
         g.fillStyle = "#565956";
         g.fillRect(w * 0.063, y - h * 0.137, w * 0.885, 1);
         g.fillStyle = "#f7c434";
-        g.fillText(i + 1, w * 0.077, y);
+        g.fillText((i + 1) as any, w * 0.077, y);
         g.fillStyle = "#fcfaf3";
         g.fillText(line, w * 0.171, y, w * 0.772);
       });
@@ -60,13 +62,13 @@ function ercDirectory(b) {
     [98.228, -284.619, 0, "Solar Thermal Research Lab"],
     [95.408, -282.201, Math.PI, "Fuel Cell and Green Energy Lab"],
     [88.182, -272.105, Math.PI / 2, "Surface Optics Lab"],
-  ])
+  ] as [number, number, number, string][])
     b.sign(x, height, z, 1.46, 0.251, angle, title, "#293435", "#f5f1df");
 }
 
 // Solid steel leaves at the three service openings. The tall loading
 // shutter beside 1011 is fixed into the exported shell.
-export function ercServiceLeaf(leaf, width, side) {
+export function ercServiceLeaf(leaf: Build, width: number, side: number) {
   const x = -side * width * 0.5;
   const latch = -side * (width - 0.128);
   leaf.box(x, 1.223, 0, width - 0.008, 2.422, 0.078, 0xa3a6a7);

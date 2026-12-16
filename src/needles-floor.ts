@@ -1,5 +1,8 @@
 // The north addition is rotated 35 degrees to the original office block.
 // Its main corridor meets the STC bridge at the centre of the pair on 03.
+import type { Matrix4 } from "three";
+import type { Point } from "./types.ts";
+import type { Frame } from "./plan.ts";
 import { axes, onPlan } from "./plan.ts";
 import { flight } from "./levels.ts";
 import { westGrade } from "./porter-grade.ts";
@@ -12,14 +15,30 @@ const { point: p, angle: a } = needlesFrame;
 export const needlesLevels = [-1.933, 1.677, 5.646, scienceFloors[3]];
 export const entryY = 0.191;
 const [park, one, two, three] = needlesLevels;
-const rect = (l, r, n, s) => [
+const rect = (
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [l, n],
   [r, n],
   [r, s],
   [l, s],
 ];
-const rotate = (q) => q.map((v) => p(...v));
-const nh = (name, x, z, angle, width, y, kind = "glass", extra = {}) => {
+const rotate = (
+  q: [[number, number], [number, number], [number, number], [number, number]],
+) => q.map((v) => p(...v));
+const nh = (
+  name: string,
+  x: number,
+  z: number,
+  angle: number,
+  width: number,
+  y: number,
+  kind = "glass",
+  extra: { assist?: boolean; swing: number; internal?: boolean } = {} as any,
+) => {
   const single = width < 1.425;
   return {
     building: "NH",
@@ -36,8 +55,16 @@ const nh = (name, x, z, angle, width, y, kind = "glass", extra = {}) => {
     ...extra,
   };
 };
-const north = (name, u, v, angle, width, y, kind, opt) =>
-  nh(name, ...p(u, v), angle + a, width, y, kind, opt);
+const north = (
+  name: string,
+  u: number,
+  v: number,
+  angle: number,
+  width: number,
+  y: number,
+  kind: string,
+  opt: { assist?: boolean; swing: number },
+) => nh(name, ...p(u, v), angle + a, width, y, kind, opt);
 const entry = { assist: true, swing: 1, internal: false };
 // The lower glass vestibule and the switchback ramp serve different
 // landings. The rise between them is visible through the sloped glass.
@@ -50,7 +77,7 @@ export const gateFrame = axes(
   (lowGate[0][1] + lowGate[1][1]) / 2,
   gateAngle,
 );
-const glass = (name, d, out) =>
+const glass = (name: string, d: number, out?: boolean) =>
   nh(
     name,
     ...gateFrame.point(0, d),
@@ -125,20 +152,72 @@ export const skylight = [
   [-31.83, 154.397],
 ];
 const axis = axes(0, 0, 0);
-export const nhStairs = [],
-  nhLandings = [],
-  nhPlates = [],
-  nhGuards = [];
-function landing(y, q, outer = false) {
+export const nhStairs: any[] = [],
+  nhLandings: {
+    y: number;
+    q:
+      | number[][]
+      | Point[]
+      | [
+          number[] | Point,
+          number[] | Point,
+          number[] | Point,
+          number[] | Point,
+          (number[] | undefined)?,
+          (number[] | undefined)?,
+          (number[] | undefined)?,
+          (number[] | undefined)?,
+        ];
+    outer: boolean;
+  }[] = [],
+  nhPlates: { q: number[][]; holes: any; y: number; i: number }[] = [],
+  nhGuards: (number | number[])[][] = [];
+function landing(
+  y: number,
+  q:
+    | Point[]
+    | number[][]
+    | [
+        number[] | Point,
+        number[] | Point,
+        number[] | Point,
+        number[] | Point,
+        number[]?,
+        number[]?,
+        number[]?,
+        number[]?,
+      ],
+  outer = false,
+) {
   nhLandings.push({ y, q, outer });
 }
-function step(x, y, z, u, t, v, w, n, outer = false) {
+function step(
+  x: number,
+  y: number,
+  z: number,
+  u: number,
+  t: number,
+  v: number,
+  w: number,
+  n: number,
+  outer = false,
+) {
   const f = flight([x, y, z], [u, t, v], w, n);
   nhStairs.push(Object.assign(f, { outer }));
   return f;
 }
-const edge = (a, b, y) => nhGuards.push([a, b, y]);
-function turn(frame, u, v, dir, reach, lane, gap, levels, n) {
+const edge = (a: number[], b: number[], y: number) => nhGuards.push([a, b, y]);
+function turn(
+  frame: Frame,
+  u: number,
+  v: number,
+  dir: number,
+  reach: number,
+  lane: number,
+  gap: number,
+  levels: number[],
+  n: number,
+) {
   const point = frame.point,
     far = u + dir * reach,
     end = far + dir * 1.052;
@@ -148,7 +227,11 @@ function turn(frame, u, v, dir, reach, lane, gap, levels, n) {
     const y = levels[i - 1],
       t = levels[i],
       h = (t + y) / 2;
-    const side = (x, z, y) => {
+    const side = (
+      x: number,
+      z: number,
+      y: number,
+    ): [number, number, number] => {
       const [a, c] = point(x, z);
       return [a, y, c];
     };
@@ -273,7 +356,7 @@ const basement = [
   ...southBase.slice(2),
   ...lower.slice(9),
 ];
-function occupied(i) {
+function occupied(i: number) {
   const old =
     i === 1
       ? [
@@ -346,25 +429,34 @@ function occupied(i) {
     p(-22.94, 28.25),
   ];
 }
-function slab(i, q, holes = []) {
+function slab(i: number, q: number[][], holes: Point[][] = []) {
   nhPlates.push({ q, holes, y: needlesLevels[i], i });
 }
 slab(0, basement);
 for (const i of [1, 2, 3]) {
-  const holes = [rect(...westShaft), stairB];
-  if (i >= 2) holes.push(rect(...middle), rect(...tower), stairA);
-  if (i === 2) holes.push(atrium);
-  if (i === 3) holes.push(skylight);
+  const holes = [
+    rect(...(westShaft as [number, number, number, number])),
+    stairB,
+  ];
+  if (i >= 2)
+    holes.push(
+      rect(...(middle as [number, number, number, number])),
+      rect(...(tower as [number, number, number, number])),
+      stairA,
+    );
+  if (i === 2) holes.push(atrium as any);
+  if (i === 3) holes.push(skylight as any);
   slab(i, occupied(i), holes);
 }
 
 // The short lower flight and the longer switchback both meet 1838.
-const lerpAt = (x, [u, v], [a, c]) => v + ((x - u) * (c - v)) / (a - u);
-const tn = (x) => lerpAt(x, northLobby[0], L);
-const ts = (x) => lerpAt(x, lowGate[0], [-37.54, 112.54]);
+const lerpAt = (x: number, [u, v]: number[], [a, c]: number[] | Point) =>
+  v + ((x - u) * (c - v)) / (a - u);
+const tn = (x: number) => lerpAt(x, northLobby[0], L);
+const ts = (x: number) => lerpAt(x, lowGate[0], [-37.54, 112.54]);
 const stairBegin = -41.604,
   stairEnd = -39.118;
-const lobbySide = (x) => [
+const lobbySide = (x: number): [[number, number], [number, number]] => [
   [x, tn(x)],
   [x, ts(x)],
 ];
@@ -378,8 +470,12 @@ step(stairBegin, entryY, 109.703, stairEnd, one, 109.703, 2.24, 9);
 landing(entryY, [n1, n2, [stairEnd, lobbyLane[0]], [stairBegin, lobbyLane[0]]]);
 landing(entryY, [s1, s2, [stairEnd, lobbyLane[1]], [stairBegin, lobbyLane[1]]]);
 export const lowLobby = [lowGate[0], [-37.54, 112.54], L, northLobby[0]];
-const doorP = (u, d) => gateFrame.point(u, d);
-const entrance = (u, d, y) => {
+const doorP = (u: number, d: number) => gateFrame.point(u, d);
+const entrance = (
+  u: number,
+  d: number,
+  y: number,
+): [number, number, number] => {
   const [x, z] = doorP(u, d);
   return [x, y, z];
 };
@@ -395,8 +491,23 @@ step(
   6,
   true,
 );
-export const nhRamps = [];
-function ramp(l, r, n, s, a, c, y, t) {
+export const nhRamps: {
+  l: number;
+  r: number;
+  q: number[][];
+  y: number;
+  t: number;
+}[] = [];
+function ramp(
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+  a: number,
+  c: number,
+  y: number,
+  t: number,
+) {
   const q = [
     [l, n],
     [r, a],
@@ -451,11 +562,11 @@ landing(
 // The east entrance is a full floor above the offices facing ML. The
 // final landing meets the retained bank running down to the library.
 const eastZ = 158.557,
-  eastTail = westGrade(16.982, eastZ);
+  eastTail = westGrade(16.982, eastZ)!;
 landing(two, rect(-6.96, -0.495, 157.1, 160.014), true);
 for (let i = 0; i < 4; i++) {
   const x = -0.495 + i * 4.676;
-  const y = (k) => two + ((eastTail - two) * k) / 4;
+  const y = (k: number) => two + ((eastTail - two) * k) / 4;
   step(x, y(i), eastZ, x + 3.449, y(i + 1), eastZ, 2.914, 13, true);
   if (i < 3)
     landing(y(i + 1), rect(x + 3.449, x + 4.676, 157.1, 160.014), true);
@@ -464,24 +575,24 @@ const southern = rect(-3.638, 1.639, 163.443, 166.84);
 landing(one, southern, true);
 step(-2.584, one, 166.84, -2.584, 0, 170.347, 2.047, 10, true);
 // Access road under the building. The bank is flush with parking 0017.
-export function annexAt(x, z) {
+export function annexAt(x: number, z: number) {
   const [u, v] = needlesFrame.local(x, z);
   return u > -22.94 && u < 10.94 && v > -1.08 && v <= 33.83;
 }
-function onLanding(x, z, y) {
-  let best;
+function onLanding(x: number, z: number, y: any) {
+  let best!: number;
   for (const l of nhLandings) {
     if (!l.outer && Math.abs(y - l.y) > 1.3) continue;
     if (l.outer && l.y > 2.01 && y < l.y - 2.1 && x < 1.89) continue;
     if (
-      onPlan(x, z, l.q) &&
+      onPlan(x, z, l.q as any) &&
       (best === undefined || Math.abs(y - l.y) < Math.abs(y - best))
     )
       best = l.y;
   }
   return best;
 }
-export function needlesLevel(x, z, h = 0) {
+export function needlesLevel(x: number, z: number, h: number | Matrix4 = 0) {
   if (x < -57.5 || x > 17.03 || z < 68.6 || z > 175.12) return;
   for (const f of nhStairs) {
     if (
@@ -490,7 +601,7 @@ export function needlesLevel(x, z, h = 0) {
       z > 156.95 &&
       z < 160.08 &&
       x > -1.03 &&
-      h < 2.01
+      (h as number) < 2.01
     )
       continue;
     const r = f.outer ? f.tread(x, z) : f.sample(x, z, h);
@@ -500,18 +611,24 @@ export function needlesLevel(x, z, h = 0) {
     if (onPlan(x, z, q)) return y + ((x - l) * (t - y)) / (r - l);
   const landing = onLanding(x, z, h);
   if (landing !== undefined) return landing;
-  let best;
+  let best!: number;
   for (const s of nhPlates) {
-    if (Math.abs(h - s.y) > (s.i === 0 ? 1.22 : 2.05) || !onPlan(x, z, s.q))
+    if (
+      Math.abs((h as number) - s.y) > (s.i === 0 ? 1.22 : 2.05) ||
+      !onPlan(x, z, s.q)
+    )
       continue;
-    if (s.holes.some((q) => onPlan(x, z, q))) continue;
-    if (best === undefined || Math.abs(h - s.y) < Math.abs(h - best))
+    if (s.holes.some((q: number[][]) => onPlan(x, z, q))) continue;
+    if (
+      best === undefined ||
+      Math.abs((h as number) - s.y) < Math.abs((h as number) - best)
+    )
       best = s.y;
   }
   return best;
 }
 
-export function needlesName(x, z, y) {
+export function needlesName(x: number, z: number, y: number) {
   if (x < -55.101 || x > 1.666 || z < 68.65 || z > 175.066) return "";
   if (onPlan(x, z, lowLobby)) return "Needles Hall North · Ring Road entrance";
   const i = nhPlates.findLastIndex((s) => onPlan(x, z, s.q) && y > s.y - 1.22);
@@ -534,7 +651,7 @@ export function needlesName(x, z, y) {
     return "Needles Hall · Roof patio";
   return "Ira G. Needles Hall · Floor " + i;
 }
-export function needlesCeiling(x, z, y) {
+export function needlesCeiling(x: number, z: number, y: number) {
   if (x < -56 || x > 2 || z < 68 || z > 176) return;
   if (y < -1.21 && onPlan(x, z, basement)) return one - 0.295;
   if (y < one - 0.321 && onPlan(x, z, lowLobby)) return 5.642;

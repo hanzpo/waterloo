@@ -10,16 +10,49 @@ import {
   hallHeight,
   hallZ,
 } from "./math-three-plan.ts";
-export const m3Seats = [],
-  m3Desks = [],
-  m3Chairs = [];
-export const offset = (x, z, a, u, v = 0) => [
+export const m3Seats: any[] = [],
+  m3Desks: {
+    room: number;
+    x: any;
+    z: any;
+    a: number;
+    y: string | number;
+    width: number;
+    style: string;
+    depth: number;
+  }[] = [],
+  m3Chairs: {
+    room: number;
+    x: any;
+    z: any;
+    angle: number;
+    y: any;
+    floor: string | number;
+    style: string;
+    id: string;
+  }[] = [];
+export const offset = (
+  x: number,
+  z: number,
+  a: number,
+  u: number,
+  v = 0,
+): [number, number] => [
   x + u * Math.cos(a) + v * Math.sin(a),
   z - u * Math.sin(a) + v * Math.cos(a),
 ];
-function row(room, x, z, a, n, pitch, y, style) {
+function row(
+  room: number,
+  x: number,
+  z: number,
+  a: number,
+  n: number,
+  pitch: number,
+  y: number | string,
+  style: string,
+) {
   const distance = style === "computer" ? 0.652 : 0.55;
-  const h = (x, z) => (room === 1006 ? hallHeight(x, z) : y);
+  const h = (x: number, z: number) => (room === 1006 ? hallHeight(x, z) : y);
   const [u, v] = offset(x, z, a, 0, distance),
     width = n * pitch - 0.023;
   m3Desks.push({
@@ -40,7 +73,7 @@ function row(room, x, z, a, n, pitch, y, style) {
         x: X,
         z: Z,
         angle: a,
-        y: floor + 0.463,
+        y: (floor as number) + 0.463,
         floor,
         style,
         id: "M3/" + room + "/" + m3Chairs.length,
@@ -48,7 +81,10 @@ function row(room, x, z, a, n, pitch, y, style) {
     m3Chairs.push(seat);
     if (k === 0 || k === n - 1) {
       const [A, B] = offset(x, z, a, (k === 0 ? -1 : 1) * (width / 2 + 0.482));
-      m3Seats.push({ ...seat, approach: [A, B, h(A, B)] });
+      m3Seats.push({
+        ...seat,
+        approach: [A, B, h(A, B)] as [number, number, string | number],
+      });
     }
   }
 }
@@ -80,7 +116,15 @@ for (const [i, x] of axes.entries()) {
 }
 // Conference rooms and the Commons. One orientation for both the seats
 // and their interaction anchors.
-function meeting(room, x, z, a, y, n, spacing = 0.765) {
+function meeting(
+  room: number,
+  x: number,
+  z: number,
+  a: number,
+  y: number,
+  n: number,
+  spacing = 0.765,
+) {
   const w = spacing * n;
   m3Desks.push({ x, z, y, a, width: w, depth: 1.283, room, style: "meeting" });
   for (const side of [-1, 1])
@@ -147,13 +191,13 @@ for (const [room, x, z, y] of [
   ["2103B", 107.259, -204.677, L],
   [3121, 112.049, -209.466, U],
   [4209, 113.842, -235.325, H],
-]) {
-  row(room, x, z, S, 2, 0.721, y, "computer");
+] as [number | string, number, number, number][]) {
+  row(room as number, x, z, S, 2, 0.721, y, "computer");
 }
-export function m3SeatNear(x, z, h) {
+export function m3SeatNear(x: number, z: number, h: number) {
   if (x < 80 || x > 126.64 || z < -243.3 || z > -196.645) return;
   let best = 0.491 ** 2,
-    chair;
+    chair: any;
   for (const s of m3Seats) {
     const [u, v, y] = s.approach;
     if (Math.abs(h - y) > 0.221) continue;

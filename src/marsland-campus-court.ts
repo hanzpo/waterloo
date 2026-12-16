@@ -1,15 +1,19 @@
+import type { GroundSheet } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { marslandSite, marslandBay, walkEdge, rearCurb } from "./marsland-campus-city.ts";
 
 const { point } = marslandSite;
 const paint = 0xe1ddc3;
 
-function drives(road, path) {
-  const sidewalk = (v) => [walkEdge(v), v];
-  const verge = (v) => [v < 17.0745
+function drives(road: GroundSheet, path: GroundSheet) {
+  const sidewalk = (v: number): [number, number] => [walkEdge(v), v];
+  const verge = (v: number): [number, number] => [v < 17.0745
     ? -16.29971 + (v - 17.10455) * 0.094965
     : -16.30376 + (v - 17.04471) * 0.04018, v];
-  const street = (v) => [-19.40906 - (v - 10.383295) * 0.01146545, v];
-  const pave = (ring) => path.polygon(ring.map(([u, v]) => point(u, v)), 0.019);
+  const street = (v: number): [number, number] => [-19.40906 - (v - 10.383295) * 0.01146545, v];
+  const pave = (ring: [number[], number[], number[], number[], number[], number[], number[], number[], number[]?, number[]?, number[]?, number[]?, number[]?]) => path.polygon(ring.map(([u, v]: any) => point(u, v)), 0.019);
   road.polygon([street(12.29), verge(12.75), verge(17.0745), verge(21.2), street(21.53)]
     .map(([u, v]) => point(u, v)), 0.01);
   pave([
@@ -28,8 +32,8 @@ function drives(road, path) {
   ]);
 }
 
-function stripes(m, f) {
-  const row = (l, n, a, b) => {
+function stripes(m: FrontageMesh, f: Frontage) {
+  const row = (l: number, n: number, a: number, b: number) => {
     for (let i = l; i <= l + n; i++) {
       const u = marslandBay(i);
       f.deck(u - 0.042, u + 0.042, a, b, 0.025, paint);
@@ -59,16 +63,16 @@ function stripes(m, f) {
     f.deck(x - 0.174, x + 0.174, z - 0.196, z + 0.196, 0.027, "louvre", 0x54504d);
 }
 
-function curbs(m) {
+function curbs(m: FrontageMesh) {
   for (let i = 1; i < rearCurb.length; i++) {
-    const f = m.face(point(...rearCurb[i - 1]), point(...rearCurb[i]));
+    const f = m.face(point(...(rearCurb[i - 1] as [number])), point(...(rearCurb[i] as [number])));
     f.box(0.117, f.length - 0.117, -0.013, 0.098, -0.086, 0.086, "coping", "cream", true);
   }
 }
 
-function shrubs(m, u, v, w, d, h) {
-  const leaf = (j, scale) => point(u + w * Math.cos(j * Math.PI / 5) * scale, v - d * Math.sin(j * Math.PI / 5) * scale);
-  const top = [];
+function shrubs(m: FrontageMesh, u: number, v: number, w: number, d: number, h: number) {
+  const leaf = (j: number, scale: number) => point(u + w * Math.cos(j * Math.PI / 5) * scale, v - d * Math.sin(j * Math.PI / 5) * scale);
+  const top: Point[] = [];
   for (let j = 0; j < 10; j++) {
     const l = leaf(j, 0.87), r = leaf(j + 1, 0.87);
     m.quad(leaf(j, 0.95), leaf(j + 1, 0.95), r, l, 0, h, "hedge", 0xa8ab87);
@@ -79,9 +83,9 @@ function shrubs(m, u, v, w, d, h) {
   if (h > 0.59) m.collision(p, p, Math.min(w, d) * 0.87, 0, h);
 }
 
-function hydrant(m, f, u, v) {
+function hydrant(m: FrontageMesh, f: Frontage, u: number, v: number) {
   const cap = 0x9c3f29, barrel = 0xd8973c;
-  const rim = (r) => Array.from({ length: 8 }, (_, j) =>
+  const rim = (r: number) => Array.from({ length: 8 }, (_, j) =>
     point(u + r * Math.cos(j * Math.PI / 4), v - r * Math.sin(j * Math.PI / 4)));
   let ring = rim(0.127), base = 0;
   for (const [h, r, color] of [[0.22, 0.127, cap], [0.27, 0.111, cap], [0.65, 0.111, barrel],
@@ -99,8 +103,8 @@ function hydrant(m, f, u, v) {
   f.stop(u, u, v, 0.142, 0, base);
 }
 
-function verge(m, f) {
-  const bed = (ring) => m.cap(ring.map(([x, z]) => point(x, z)), 0.011, "mulch");
+function verge(m: FrontageMesh, f: Frontage) {
+  const bed = (ring: number[][]) => m.cap(ring.map(([x, z]) => point(x, z)), 0.011, "mulch");
   bed([[-10.7, -9.79], [-7.82, -9.19], [-7.82, -0.14], [-9.19, -0.14],
     [-9.9, 0.72], [-13.01, 0.72], [-13.16, -3.48], [-12.32, -7.46]]);
   bed([[-12.91, 2.62], [-9.73, 2.62], [-8.97, 4.27], [-7.82, 4.27], [-7.82, 11.54],
@@ -110,7 +114,7 @@ function verge(m, f) {
     [-9.29, 5.82, 1.45, 1.2, 0.8], [-10.27, 7.66, 1.27, 1.02, 0.62],
     [-9.15, 9.51, 1.05, 1.61, 0.43], [-11.47, 22.79, 1.63, 1.77, 0.83],
     [-10.19, 28.58, 1.31, 1.84, 0.6], [-1.91, 33.77, 0.92, 1.18, 0.56],
-  ]) shrubs(m, ...row);
+  ]) shrubs(m, ...(row as [number, number, number, number, number]));
   hydrant(m, f, -12.51, 10.44);
   const board = m.face(point(-12.75, 9.15), point(-10.64, 9.86));
   board.box(0, board.length, 0, 0.43, -0.185, 0.165, "stone", "stone", true);
@@ -122,7 +126,7 @@ function verge(m, f) {
   f.stop(-12.73, -10.32, 26.37, 0.111, 0, 0.99);
 }
 
-export function marslandCourt(m, road, path) {
+export function marslandCourt(m: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const f = m.face(point(0, 0), point(1, 0));
   drives(road, path);
   stripes(m, f);

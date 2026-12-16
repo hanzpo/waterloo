@@ -1,7 +1,14 @@
+import type { SceneMesh } from "./types.ts";
+import type { WebGLProgramParametersWithUniforms } from "three";
+import type { CanvasTexture, MeshStandardMaterial } from "three";
 import { courtFinish } from "./uwp-court-finish.ts";
 import { canvas } from "./build.ts";
 
-export function finishUWPlace(mesh, name, textures) {
+export function finishUWPlace(
+  mesh: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   if (name === "UW Place • court signs") courtFinish(mesh.material);
   if (name === "Slate broadloom") {
     mesh.material = textures.broadloom.clone();
@@ -15,9 +22,9 @@ export function finishUWPlace(mesh, name, textures) {
   if (name === "Court • vinyl tile" || name === "Court • cocoa tile") {
     mesh.material = textures.terrazzo.clone();
     mesh.material.color.setRGB(
-      ...(name.endsWith("vinyl tile")
+      ...((name.endsWith("vinyl tile")
         ? [1.786, 2.051, 2.461]
-        : [1.017, 1.172, 1.445]),
+        : [1.017, 1.172, 1.445]) as [number, number, number]),
     );
   }
   if (name === "UWP • Island turf") mesh.material = textures.grass;
@@ -34,11 +41,17 @@ export function finishUWPlace(mesh, name, textures) {
     mesh.material = textures.terrazzo.clone();
     const kitchen = name.endsWith("tile");
     mesh.material.color.setRGB(
-      ...(kitchen ? [0.41, 0.536, 0.702] : [1.574, 2.12, 2.824]),
+      ...((kitchen ? [0.41, 0.536, 0.702] : [1.574, 2.12, 2.824]) as [
+        number,
+        number,
+        number,
+      ]),
     );
     mesh.material.roughness = 0.429;
     // Emphasise the existing eight joints on the stone texture at walking distance.
-    mesh.material.onBeforeCompile = (shader) => {
+    mesh.material.onBeforeCompile = (
+      shader: WebGLProgramParametersWithUniforms,
+    ) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <map_fragment>",
         `#include <map_fragment>
@@ -64,8 +77,8 @@ export function finishUWPlace(mesh, name, textures) {
 
 // The two towers share a single sheet. The complete upper ribbons each
 // sample several cells, including the narrow returns into the corner bays.
-let sheet;
-function towerFinish(material) {
+let sheet: CanvasTexture;
+function towerFinish(material: MeshStandardMaterial) {
   sheet ??= canvas(1024, 1024, draw);
   sheet.flipY = false;
   sheet.userData.sharedCampus = true;
@@ -75,8 +88,8 @@ function towerFinish(material) {
 
 // Fine vertical formwork lines on the pale surrounds and on the
 // aggregate spandrels. Fade below one screen pixel at distant angles.
-function towerPanel(material) {
-  material.onBeforeCompile = (shader) => {
+function towerPanel(material: MeshStandardMaterial) {
+  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <map_fragment>",
       `#include <map_fragment>
@@ -89,13 +102,13 @@ function towerPanel(material) {
   };
 }
 
-function draw(g) {
+function draw(g: CanvasRenderingContext2D) {
   const black = "#171819",
     gold = "#f5c933",
     steel = "#c1c3be",
     white = "#f1efe6",
     grey = "#545958";
-  function wash(a, b, horizontal = false) {
+  function wash(a: string, b: string, horizontal = false) {
     const gradient = g.createLinearGradient(
       0,
       0,
@@ -106,17 +119,37 @@ function draw(g) {
     gradient.addColorStop(1, b);
     return gradient;
   }
-  function fill(colour, x, y, w, h) {
+  function fill(
+    colour: string | CanvasGradient,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ) {
     g.fillStyle = colour;
     g.fillRect(x, y, w, h);
   }
-  function label(s, x, y, size, w, colour = white) {
+  function label(
+    s: string,
+    x: number,
+    y: number,
+    size: number,
+    w: number,
+    colour = white,
+  ) {
     g.fillStyle = colour;
     g.font = "bold " + size + "px Arial";
     g.textBaseline = "middle";
     g.fillText(s, x, y, w);
   }
-  function tile(x, y, w, h, bg, paint) {
+  function tile(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    bg: string,
+    paint: () => void,
+  ) {
     g.save();
     g.translate(x, y);
     g.beginPath();
@@ -126,7 +159,7 @@ function draw(g) {
     paint();
     g.restore();
   }
-  function disc(colour, x, y, r) {
+  function disc(colour: string, x: number, y: number, r: number) {
     g.fillStyle = colour;
     g.beginPath();
     g.arc(x, y, r, 0, Math.PI * 2);

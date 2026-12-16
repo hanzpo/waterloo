@@ -44,9 +44,9 @@ export const stairLip=[[33.103,-4.412],[34.894,-4.412],[34.894,-4.196],[33.103,-
 export const downSteps=[[7.125,9.333],[9.982,12.314]].map(([a,c])=>
  flight([37.304,weights,(a+c)/2],[spine,middle,(a+c)/2],c-a,4));
 export const wheelchair=flight([36.922,weights,-3.393],[36.922,middle,3.835],1.376,1);
-export const overhead=(u,v)=>u>atrium[0] && u<atrium[1] && v>atrium[2] && v<atrium[3];
+export const overhead=(u: number,v: number)=>u>atrium[0] && u<atrium[1] && v>atrium[2] && v<atrium[3];
 
-const door=(portal,u,v,angle,width,y,single=false,hinge=1)=>({
+const door=(portal: string,u: number,v: number,angle: number,width: number,y: number,single=false,hinge=1)=>({
  ...pacFrame.door("PAC",u,v,angle,width,y,true),portal,
  kind:"pool",clear:width-.116,single,hinge,swing:1,poolGlass:true,poolColour:0x333337
 });
@@ -59,7 +59,7 @@ export const fitnessDoors=[
  door("2918",35.884,19.436,-Math.PI/2,1.097,cardio,true,-1),
 ];
 
-export function fitnessLevel(u,v,y) {
+export function fitnessLevel(u: number,v: number,y: number) {
   if (u<23.94 || u>53.233 || v>21.1 || v< -17.692) return;
   if(y>=2.317 && onPlan(u,v,warriorZone)) return galleryLevel;
   const flight=mainStair.sample(u,v,y);
@@ -78,7 +78,7 @@ export function fitnessLevel(u,v,y) {
   if(onPlan(u,v,hall))return middle;
   if(onPlan(u,v,lower))return weights;
 }
-export function fitnessName(u,v,y) {
+export function fitnessName(u: number,v: number,y: number) {
   const h=fitnessLevel(u,v,y);
   if(h===undefined)return "";
   if(h===galleryLevel)return "PAC · Warrior Zone";

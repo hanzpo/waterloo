@@ -1,8 +1,10 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { parkGrade } from "./park-grade.ts";
 import { trailLights } from "./park-trail-lights.ts";
 import { trailMarkings } from "./park-trail-paint.ts";
 
-function landingRail(b, wood, path) {
+function landingRail(b: Build, wood: MeshStandardMaterial, path: number[][]) {
   const edge = path.map(([x, z]) => [x, parkGrade(x, z), z]);
   const runs = edge.slice(1).map(([x, , z], i) => {
     const [u, , w] = edge[i],
@@ -11,7 +13,13 @@ function landingRail(b, wood, path) {
   });
 
   // Keep the full length of each board on one strip of the timber scan.
-  function board(a, c, length, plank, cap = false) {
+  function board(
+    a: number[][],
+    c: any[],
+    length: number,
+    plank: number,
+    cap = false,
+  ) {
     const u = (((plank % 9) + 0.5) * wood.userData.scale) / 9;
     for (let i = 0; i < 4; i++) {
       const k = (i + 1) % 4;
@@ -46,7 +54,7 @@ function landingRail(b, wood, path) {
       .add([x, z], [X, Z], 0.097, false);
     for (let j = 0; j < count; j++) {
       const f = j / count;
-      const post = (h) =>
+      const post = (h: number) =>
         [
           [-0.067, -0.067],
           [-0.067, 0.067],
@@ -59,7 +67,13 @@ function landingRail(b, wood, path) {
         ]);
       board(post(-0.089), post(1.024), 1.113, plank++);
     }
-    const joint = (j, lo, hi, bottom, top) => {
+    const joint = (
+      j: number,
+      lo: number,
+      hi: number,
+      bottom: number,
+      top: number,
+    ) => {
       const [u, v, w] = edge[j],
         before = runs[j - 1] ?? runs[0],
         after = runs[j] ?? runs.at(-1);
@@ -80,8 +94,8 @@ function landingRail(b, wood, path) {
       [0.061, 0.112, 0.492, 0.636],
       [-0.082, 0.124, 1.014, 1.076],
     ]) {
-      const a = joint(i, ...profile),
-        end = joint(i + 1, ...profile);
+      const a = joint(i, ...(profile as [number, number, number, number])),
+        end = joint(i + 1, ...(profile as [number, number, number, number]));
       board(a, end, length, plank++, i === 0);
       if (i === runs.length - 1)
         b.face(end, wood, [
@@ -94,7 +108,10 @@ function landingRail(b, wood, path) {
   }
 }
 
-export function trailApproaches(b, t) {
+export function trailApproaches(
+  b: Build,
+  t: Record<string, MeshStandardMaterial>,
+) {
   const paint = trailMarkings(b, t);
   trailLights(b, paint, t);
   landingRail(b, t.railtop, [

@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { DoubleSide, MeshStandardMaterial, PlaneGeometry } from "three";
 import { canvas } from "./build.ts";
 
@@ -19,26 +20,50 @@ const shops = [
   ["icon-optical", "PREMIER", "OPTICAL", "#243e62"],
   ["society-starbucks", "STARBUCKS", "COFFEE", "#006241"],
 ];
-let film;
-const leaves = new Map();
-function rect(g, x, y, w, h, c) {
+let film: MeshStandardMaterial;
+const leaves = new Map<number, PlaneGeometry>();
+function rect(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  c: string | CanvasGradient,
+) {
   g.fillStyle = c;
   g.fillRect(x, y, w, h);
 }
-function label(g, text, x, y, size, width, colour) {
+function label(
+  g: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  width: number,
+  colour: string,
+) {
   g.font = `bold ${size}px Arial`;
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.fillStyle = colour;
   g.fillText(text, x, y, width);
 }
-function disc(g, x, y, size, colour) {
+function disc(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  colour: string,
+) {
   g.beginPath();
   g.arc(x, y, size, 0, Math.PI * 2);
   g.fillStyle = colour;
   g.fill();
 }
-function sheet(h, draw) {
+function sheet(
+  h: number,
+  draw: (g: CanvasRenderingContext2D, i: number) => void,
+) {
   const map = canvas(512, h * 4, (g) => {
     for (let i = 0; i < 16; i++) {
       g.save();
@@ -51,7 +76,7 @@ function sheet(h, draw) {
   map.userData.sharedCampus = true;
   return map;
 }
-function print(g, i) {
+function print(g: CanvasRenderingContext2D, i: number) {
   rect(g, 0, 0, 128, 224, i < 14 ? "#424c5464" : "#7c918945");
   if (i < 14) {
     const [, name, detail, ink] = shops[i];
@@ -109,7 +134,14 @@ export function phillipFilm() {
   return film;
 }
 
-export function phillipLeaf(b, shop, x, y, w, h) {
+export function phillipLeaf(
+  b: Build,
+  shop: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
   const id = shops.findIndex(([key]) => key === shop);
   if (id < 0) return false;
   if (!leaves.has(id)) {
@@ -123,13 +155,20 @@ export function phillipLeaf(b, shop, x, y, w, h) {
       );
     leaves.set(id, plane);
   }
-  b.shape(leaves.get(id), x, y, 0, w, h, 1, 0xffffff, 0, 0, 0, phillipFilm());
+  b.shape(leaves.get(id)!, x, y, 0, w, h, 1, 0xffffff, 0, 0, 0, phillipFilm());
   return true;
 }
 
 // The solid sheet closes service apertures, residence sidelights and
 // shuttered retail bays. Its UV stations are shared across all four sites.
-function louvers(g, x, y, w, h, n) {
+function louvers(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  n: number,
+) {
   const pitch = h / n;
   rect(g, x, y, w, h, "#23272b");
   for (let j = 0; j < n; j++) {
@@ -138,7 +177,14 @@ function louvers(g, x, y, w, h, n) {
   }
 }
 
-function glass(g, x, y, w, h, shade) {
+function glass(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  shade: boolean,
+) {
   rect(g, x, y, w, h, "#191e20");
   const tint = g.createLinearGradient(x, y, x + w * 0.15, y + h);
   tint.addColorStop(0, "#6b8186");
@@ -153,12 +199,12 @@ function glass(g, x, y, w, h, shade) {
   }
   rect(g, x + 1, y + h - 1, w - 2, 1, "#9ca09e");
 }
-function pull(g, x) {
+function pull(g: CanvasRenderingContext2D, x: number) {
   rect(g, x - 2, 61, 5, 18, "#222426");
   rect(g, x - 1, 60, 2, 17, "#c5c6bd");
   rect(g, x - 1, 62, 1, 13, "#f0ead7");
 }
-function solid(g, id) {
+function solid(g: CanvasRenderingContext2D, id: number) {
   if (id === 12) {
     // Reserved parking on the exposed ends of Society's blade columns.
     const red = "#a53735",
@@ -231,7 +277,7 @@ function solid(g, id) {
     }
   }
 }
-let joinery;
+let joinery: MeshStandardMaterial;
 export function phillipJoinery() {
   return (joinery ??= new MeshStandardMaterial({
     name: "Phillip joinery",

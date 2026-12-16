@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Point } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { maple } from "./door-panels.ts";
 import { axes } from "./plan.ts";
@@ -8,7 +11,7 @@ const silver = 0xa7a59f;
 
 // Door heads live in the static layer above the moving jamb assembly.
 // Storefronts and diagonal walls use the leaf bearings, not the grid.
-export function header(b, name, height = 3.552, colour = chalk) {
+export function header(b: Build, name: string, height = 3.552, colour = chalk) {
   const bay = lowerBay(name);
   b.line(
     bay.left,
@@ -24,11 +27,11 @@ export function header(b, name, height = 3.552, colour = chalk) {
 // A closed room has a recessed leaf set into an actual break in the wall.
 // The dark steel stop, reveal and closer are measured from the hinge plane.
 export function fixedRoom(
-  b,
-  x,
-  z,
-  angle,
-  number,
+  b: Build,
+  x: number,
+  z: number,
+  angle: number,
+  number: string,
   label = "",
   tint = 0xc7956a,
   width = 0.989,
@@ -40,7 +43,16 @@ export function fixedRoom(
     right = point(width / 2, 0);
   b.walls.add(left, right, 0.046);
   b.line(left, right, (height + 2.196) / 2, 0.148, height - 2.196, chalk);
-  function box(u, h, v, w, d, k, c, m) {
+  function box(
+    u: number,
+    h: number,
+    v: number,
+    w: number,
+    d: number,
+    k: number,
+    c: number,
+    m?: MeshStandardMaterial,
+  ) {
     const [X, Z] = point(u, v);
     b.box(X, h, Z, w, d, k, c, angle, 0, 0, m);
   }
@@ -69,10 +81,10 @@ export function fixedRoom(
 }
 
 export function glassBay(
-  b,
-  from,
-  to,
-  lights,
+  b: Build,
+  from: number[] | Point,
+  to: number[],
+  lights: number,
   low = 0.943,
   high = 2.197,
   top = 3.552,
@@ -80,7 +92,7 @@ export function glassBay(
   const [x, z] = from;
   const dx = to[0] - x,
     dz = to[1] - z;
-  const at = (t) => [x + t * dx, z + t * dz];
+  const at = (t: number): [number, number] => [x + t * dx, z + t * dz];
   b.walls.add(from, to, 0.072);
   b.line(from, to, low / 2, 0.147, low, chalk);
   b.line(from, to, 0.063, 0.167, 0.126, 0x625f5a);

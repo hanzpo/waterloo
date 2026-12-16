@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { detail, partitions } from "./health-detail.ts";
 import { chairShell, chairSled } from "./student-chair.ts";
@@ -21,11 +22,11 @@ const iron = 0x323133,
   oak = 0xb99a72,
   cream = 0xe0dccf,
   off = 0xedece6;
-function theatre(b) {
+function theatre(b: Build) {
   // Each inclined wing has one planar face from the flat back aisle to
   // the lower teaching floor. Keep the presentation surface level.
   const stations = [-237.102, hallZ - 7.71, hallZ + 7.71, -203.072];
-  const at = (i, z) =>
+  const at = (i: number, z: number) =>
     [101.462, 103.106 + wing(z), 119.495 + wing(z), 126.639][i];
   for (let j = 1; j < 4; j++)
     for (let i = 1; i < 4; i++) {
@@ -117,10 +118,37 @@ function theatre(b) {
     b.box(117.914, L - 1.06, z + 0.107, 0.103, 0.163, 0.167, 0x77958f);
   }
 }
-function desk(b, { x, y, z, a, width: w, depth: d, style }) {
-  const box = (u, h, v, W, H, D, m) => {
+function desk(
+  b: Build,
+  {
+    x,
+    y,
+    z,
+    a,
+    width: w,
+    depth: d,
+    style,
+  }: {
+    x: number;
+    y: string | number;
+    z: number;
+    a: number;
+    width: number;
+    depth: number;
+    style: string;
+  },
+) {
+  const box = (
+    u: number,
+    h: number,
+    v: number,
+    W: number,
+    H: number,
+    D: number,
+    m: number,
+  ) => {
     const [X, Z] = offset(x, z, a, u, v);
-    b.box(X, y + h, Z, W, H, D, m, a);
+    b.box(X, (y as number) + h, Z, W, H, D, m, a);
   };
   const fixed = style === "fixed",
     meeting = style === "meeting";
@@ -129,7 +157,7 @@ function desk(b, { x, y, z, a, width: w, depth: d, style }) {
   for (let i = 0; i < count; i++) {
     const u = (w - 0.354) * (i / (count - 1) - 0.5),
       [X, Z] = offset(x, z, a, u, 0);
-    const diff = fixed ? hallHeight(X, Z) - y : 0;
+    const diff = fixed ? hallHeight(X, Z) - (y as number) : 0;
     box(u, 0.392 + 0.5 * diff, 0, 0.076, 0.668 - diff, 0.152, iron);
     box(u, 0.039 + diff, 0, 0.092, 0.063, 0.497, iron);
     if (fixed && i) box(u - 0.56, 0.777, -0.01, 0.162, 0.039, 0.079, iron);
@@ -140,14 +168,31 @@ function desk(b, { x, y, z, a, width: w, depth: d, style }) {
   }
   const A = offset(x, z, a, -w * 0.5 + 0.269, 0),
     B = offset(x, z, a, w * 0.5 - 0.269, 0);
-  b.walls.between(y - 0.214, y + 0.738).add(A, B, d * 0.49, false);
+  b.walls
+    .between((y as number) - 0.214, (y as number) + 0.738)
+    .add(A, B, d * 0.49, false);
 }
-function chair(b, { x, z, floor: y, style, angle: a }) {
+function chair(
+  b: Build,
+  {
+    x,
+    z,
+    floor: y,
+    style,
+    angle: a,
+  }: {
+    x: number;
+    z: number;
+    floor: string | number;
+    style: string;
+    angle: number;
+  },
+) {
   const fixed = style === "fixed";
   b.shape(
     fixed ? chairShell.userData.furnitureLod : chairShell,
     x,
-    y + 0.01,
+    (y as number) + 0.01,
     z,
     1,
     1,
@@ -155,15 +200,15 @@ function chair(b, { x, z, floor: y, style, angle: a }) {
     fixed ? 0x686967 : style === "computer" ? 0x3e616c : 0x616364,
     a,
   );
-  if (fixed) b.box(x, y + 0.268, z, 0.075, 0.364, 0.096, iron, a);
-  else b.shape(chairSled, x, y + 0.01, z, 1, 1, 1, iron, a);
+  if (fixed) b.box(x, (y as number) + 0.268, z, 0.075, 0.364, 0.096, iron, a);
+  else b.shape(chairSled, x, (y as number) + 0.01, z, 1, 1, 1, iron, a);
   if (style === "computer") {
     const [u, v] = offset(x, z, a, 0, 0.838);
-    b.box(u, y + 0.947, v, 0.075, 0.375, 0.058, iron, a);
-    b.box(u, y + 1.119, v, 0.471, 0.317, 0.037, iron, a);
+    b.box(u, (y as number) + 0.947, v, 0.075, 0.375, 0.058, iron, a);
+    b.box(u, (y as number) + 1.119, v, 0.471, 0.317, 0.037, iron, a);
     b.box(
       u - 0.025 * Math.sin(a),
-      y + 1.12,
+      (y as number) + 1.12,
       v - 0.025 * Math.cos(a),
       0.433,
       0.278,
@@ -173,11 +218,11 @@ function chair(b, { x, z, floor: y, style, angle: a }) {
     );
   }
 }
-export function m3Teaching(b) {
+export function m3Teaching(b: Build) {
   theatre(b);
   for (const [i, y] of m3Levels.entries()) {
     const top = m3Levels[i + 1] ?? roof;
-    const here = (d) =>
+    const here = (d: any) =>
       d.room !== 1006 && Math.floor(parseInt(d.room, 10) / 1000) === i + 1;
     detail(
       b,

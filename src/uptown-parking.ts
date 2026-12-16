@@ -230,8 +230,8 @@ const knox = [
   [0, 1099.778, 1315.939, 0.0865, 0x343537, 0.160],
 ];
 
-function parkingFor(spaces, grade) {
-  const parking = [[], []];
+function parkingFor(spaces: number[][], grade: number) {
+  const parking = [[] as any[], [] as any[]];
   for (const [i, x, z, angle, paint] of spaces)
     parking[i].push([x, z, angle, 0.968, paint, grade + 0.032]);
   return parking;
@@ -240,8 +240,8 @@ function parkingFor(spaces, grade) {
 export const uptownBays = () => parkingFor(bays, 0.025);
 export const erbBays = () => parkingFor(north, 0.048);
 
-function gradedParking(spaces) {
-  const parking = [[], []];
+function gradedParking(spaces: number[][]) {
+  const parking = [[] as any[], [] as any[]];
   for (const [i, x, z, angle, paint, y] of spaces) {
     if (x < 1095 && z < 1284) {
       const { slope, height } = axlePlane(x, z, angle, libraryLevel);

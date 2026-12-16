@@ -1,10 +1,11 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { frame, shell, canopy, equipment, glazing, service, storefront } from "./king-bridge-fronts-shell.ts";
 
 const blue = 0x56727e, bronze = 0x554341;
 
-function cupola(mesh, p, x, z, base, eave, peak, size) {
+function cupola(mesh: FrontageMesh, p: (u: number, v: number) => [number, number], x: number, z: number, base: number, eave: number, peak: number, size: number) {
   const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-  const ring = (s) => corners.map(([i, j]) => p(x + s * i, z + s * j));
+  const ring = (s: number) => corners.map(([i, j]) => p(x + s * i, z + s * j));
   const sides = ring(size), roof = ring(size + 0.29), ridge = ring(0.13);
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;
@@ -14,17 +15,17 @@ function cupola(mesh, p, x, z, base, eave, peak, size) {
     mesh.wall(roof[j], roof[i], eave - 0.17, eave, blue);
     mesh.quad(roof[j], roof[i], ridge[i], ridge[j], eave, peak, "seam");
   }
-  mesh.quad(...roof, eave - 0.17, eave - 0.17, bronze);
+  mesh.quad(...(roof as [[number, number], [number, number], [number, number], [number, number]]), eave - 0.17, eave - 0.17, bronze);
   mesh.cap(ridge, peak, blue);
 }
 
-function sushiRoof(mesh) {
+function sushiRoof(mesh: FrontageMesh) {
   const p = frame(2252.7, -2701.1, 0.981143, -0.193285);
   const w = 5.17, eave = 5.36, peak = 8.94;
   // The restaurant turns away from the strip to follow King. Each pair
   // of slopes ends on the valleys of the adjoining arm at 45 degrees.
   for (const [u, v, depth] of [[0, 1, 12.78], [1, 0, 11.11], [0, -1, 10.71], [-1, 0, 9.84]]) {
-    const at = (t, r) => p(-1.34 + v * t + u * r, -1.52 - u * t + v * r);
+    const at = (t: number, r: number) => p(-1.34 + v * t + u * r, -1.52 - u * t + v * r);
     const end = depth + 0.31, face = depth + 0.105;
     mesh.quad(at(-w, w), at(-w, end), at(0, end), at(0, 0), eave, peak, "seam");
     mesh.quad(at(w, end), at(w, w), at(0, 0), at(0, end), eave, peak, "seam");
@@ -50,7 +51,7 @@ function sushiRoof(mesh) {
   cupola(mesh, p, -1.34, -1.52, 7.24, 11.68, 13.1, 1.98);
 }
 
-function arcade(mesh, f, length, depth, shops) {
+function arcade(mesh: FrontageMesh, f: Frontage, length: number, depth: number, shops: [number, number, string | null, string][]) {
   f.box(0, length, 3.04, 4.35, depth - 0.16, depth, 0x736055, bronze, true);
   for (const [l, r, sign, glass] of shops) {
     const middle = (l + r) / 2;
@@ -64,7 +65,7 @@ function arcade(mesh, f, length, depth, shops) {
   }
 }
 
-export function plaza(mesh) {
+export function plaza(mesh: FrontageMesh) {
   const p = frame(2221.5, -2696.8, 0.997894, -0.064863);
   const sides = shell(mesh, p, [
     [-25.34, -6.91], [19.2, -6.91], [19.2, -9.09], [22.15, -9.48], [21.65, -13.33],
@@ -96,7 +97,7 @@ export function plaza(mesh) {
   sushiRoof(mesh);
 }
 
-export function wing(mesh) {
+export function wing(mesh: FrontageMesh) {
   const p = frame(2190, -2747.4, 0.97561, -0.219512);
   const [east, , , south, , , rear] = shell(mesh, p, [
     [7.84, -33.82], [7.84, 31.71], [4.21, 31.71], [4.21, 33.68],
@@ -118,7 +119,7 @@ export function wing(mesh) {
     mesh.wall(base[j], base[i], 5.36, 5.99, blue);
     mesh.quad(base[j], base[i], upper[i], upper[j], 5.99, 8.04, "seam");
   }
-  mesh.quad(...base, 5.36, 5.36, bronze);
+  mesh.quad(...(base as [[number, number], [number, number], [number, number], [number, number]]), 5.36, 5.36, bronze);
   mesh.cap(upper, 8.04, blue);
   east.stop(40.18, 44.04, 2.26);
   for (const x of [40.18, 44.04]) mesh.collision(east.point(x), east.point(x, 2.26));

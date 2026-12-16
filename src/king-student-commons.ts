@@ -1,14 +1,16 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { king, commons as c } from "./king-student-grade.ts";
 
 const p = king.point;
 const silver = 0xb4b4b1, trim = 0x595856, sand = 0xc4beb3;
 const panels = [0xffffff, 0xebecec, 0xd4dee3];
 
-function terrace(g, detail) {
+function terrace(g: FrontageMesh, detail: FrontageMesh) {
   const { west, east, north, rise, fall, south, stair, end, tread, steps, top, base } = c;
   const landing = east - steps * tread;
 
-  function lane(x, u, s, t, y0, y1) {
+  function lane(x: number, u: number, s: number, t: number, y0: number, y1: number) {
     const n = Math.ceil((t - s) / 6), m = Math.ceil((u - x) / 6);
     for (let i = 0; i < n; i++) {
       const a = s + i * (t - s) / n, b = s + (i + 1) * (t - s) / n;
@@ -85,7 +87,7 @@ function terrace(g, detail) {
   sign.stop(-0.15, sign.length + 0.15, 0, 0.22);
 }
 
-function shops(g, detail, a, b, tenants) {
+function shops(g: FrontageMesh, detail: FrontageMesh, a: Point, b: Point, tenants: [string, number][]) {
   const f = g.face(a, b), near = detail.face(a, b);
   const y = c.top;
   const scale = f.length / tenants.reduce((total, [, width]) => total + width, 0);
@@ -108,7 +110,7 @@ function shops(g, detail, a, b, tenants) {
   f.stop(0, f.length);
 }
 
-function office(g, a, b, top, floors) {
+function office(g: FrontageMesh, a: Point, b: Point, top: number, floors: number) {
   const face = g.face(a, b);
   const n = Math.max(1, Math.round(face.length / 5.8));
   const width = face.length / n, y = c.top + 4.38, h = (top - y) / floors;
@@ -125,11 +127,11 @@ function office(g, a, b, top, floors) {
     top - 0.59, top - 0.07, "commons", 0.29);
 }
 
-export function universityCommons(g, detail, ring) {
+export function universityCommons(g: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   terrace(g, detail);
   const [a, , , , , b, d, , , e, f, h, i, j, k] = ring;
-  const cut = (a, b) => {
-    const [x, s] = king.local(...a), [u, t] = king.local(...b);
+  const cut = (a: any, b: any) => {
+    const [x, s] = king.local(...(a as [any, any])), [u, t] = king.local(...(b as [any, any]));
     return p(x + (u - x) * (482.4 - s) / (t - s), 482.4);
   };
   const l = cut(k, j), r = cut(e, f);
@@ -145,7 +147,7 @@ export function universityCommons(g, detail, ring) {
   office(g, r, e, mid, 2);
   office(g, f, r, high, 3);
 
-  function exterior(a, b, top) {
+  function exterior(a: number[], b: number[], top: number) {
     const face = g.face(a, b);
     const n = Math.max(1, Math.round(face.length / 4.4));
     face.bays(0, face.length, -0.14, low, n, 1, "concrete", 0, panels);

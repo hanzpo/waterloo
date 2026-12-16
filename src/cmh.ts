@@ -1,10 +1,27 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
+import type { Point } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { layers } from "./cmh-walls.ts";
 import { garden, millar, millarDoors, millarFloor } from "./cmh-floor.ts";
 import { outlets } from "./directory.ts";
 
-export function millarHall(b, p) {
+export interface Options {
+  face?: number;
+  store?: {
+    name: string;
+    kind: string;
+    paint: string;
+    ink: string;
+    menu: { title: string; cost: number }[];
+    subtitle: string;
+  };
+  message?: string;
+  reach?: number;
+}
+
+export function millarHall(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, layers);
   for (const door of millarDoors) {
     const { x, z, angle } = door;
@@ -20,7 +37,8 @@ export function millarHall(b, p) {
       "#f3f1ea",
     );
   }
-  const walk = (points, width, y = 0.036) => p.stripe(points, width, t.path, y);
+  const walk = (points: number[][], width: number, y = 0.036) =>
+    p.stripe(points, width, t.path, y);
   // The garden walk keeps the narrow turn between the two terrace ramps.
   // prettier-ignore
   {
@@ -32,7 +50,17 @@ export function millarHall(b, p) {
     walk([[614.3,361.77],[613.37,366.39],[610.76,371.06],[607.55,374.88],[601.15,378.6],[599.61,385.07],[597.26,388.23],[590.7,389.32],[588.73,390.74],[587.9,394.8],[575.81,398.64]],2.21,.046);
     walk([[576.11,397.16],[575.81,398.64]],3.4,.038);
   }
-  const sign = (u, v, y, w, h, yaw, text, bg = "#222529", fg = "#f7f3e9") => {
+  const sign = (
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    yaw: number,
+    text: string,
+    bg = "#222529",
+    fg = "#f7f3e9",
+  ) => {
     const [x, z] = millar.point(u, v);
     b.sign(x, y, z, w, h, millar.angle + yaw, text, bg, fg);
   };
@@ -65,7 +93,7 @@ export function millarHall(b, p) {
   for (const [i, name] of ["Pasta", "Salad", "Bowls"].entries())
     sign(28.257, -3.24 + 4.374 * i, 3.475, 3.781, 0.517, -side, name);
 
-  function action([x, z], name, options) {
+  function action([x, z]: Point, name: string, options: Options) {
     b.actions.push({ building: "CMH", x, y: millarFloor, z, name, ...options });
   }
   const store = outlets.CMH[0];

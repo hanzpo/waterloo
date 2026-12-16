@@ -1,3 +1,4 @@
+import type { ringPaving } from "./ring-paving.ts";
 import { railPoint as at } from "./university-rail.ts";
 
 // The tangent from the ION deck ends here. Keep both sidewalks and both
@@ -17,7 +18,7 @@ export const avenueJoint = {
 // plaza joins the lane from the pedestrian crossing on the far side of ION.
 // prettier-ignore
 export const avenueNorth = [
- [at(...avenueJoint.north),[459.04,197.62],[465.49,195.14],[471.01,192.87],
+ [at(...(avenueJoint.north as [number, number])),[459.04,197.62],[465.49,195.14],[471.01,192.87],
   [474.31,191.04],[476.15,189.12],[477.3,187.49],[478.14,185.85,.051],
   [477.89,183.66,.047],[476.75,180.26],[473.49,178.39],[472.13,177.71],
   [470.58,177.61],[463.08,177.65],[457.9,177.46],at(39.663,18.973)],
@@ -47,7 +48,7 @@ export const avenueNorth = [
 
 // prettier-ignore
 export const avenueSouth = [
- [at(...avenueJoint.south),[471.11,216.78],[480.51,212.11],[490.39,207.27],
+ [at(...(avenueJoint.south as [number, number])),[471.11,216.78],[480.51,212.11],[490.39,207.27],
   [503.15,201.68],[516.35,196.88],[528.52,193.18],[543.71,189.16],
   [557.41,187.27],[570.34,185.94],[584.07,185.19],[595.1,185.15],
   [599.03,185.23,.053],[601.97,185.3,.045],[604.13,186.11,.048],
@@ -74,10 +75,15 @@ export const avenueSouth = [
 
 // Slice between corresponding stations. Drawing a single long concave
 // polygon would cut a fan of very thin triangles across the whole avenue.
-function surface(p, upper, lower, cuts) {
+function surface(
+  p: ReturnType<typeof ringPaving>,
+  upper: number[][],
+  lower: number[][],
+  cuts: number[][],
+) {
   let a = 0,
     c = 0;
-  for (const [u, v] of [...cuts, [upper.at(-1)[0], lower.at(-1)[0]]]) {
+  for (const [u, v] of [...cuts, [upper.at(-1)![0], lower.at(-1)![0]]]) {
     const i = upper.findIndex(([x]) => x === u);
     const j = lower.findIndex(([x]) => x === v);
     p.slab(
@@ -90,7 +96,7 @@ function surface(p, upper, lower, cuts) {
   }
 }
 
-export function universityCarriageway(p) {
+export function universityCarriageway(p: ReturnType<typeof ringPaving>) {
   for (const edge of avenueNorth) p.curb(edge, 1);
   for (const edge of avenueSouth) p.curb(edge, -1);
   const [w1, w2, w3, n, l] = avenueNorth;
@@ -118,7 +124,7 @@ export function universityCarriageway(p) {
 
 // Short tapers to the neighbouring blocks. Remove each tie as the
 // corresponding driveway or the north arm of Phillip is re-surveyed.
-function northDriveways(p) {
+function northDriveways(p: ReturnType<typeof ringPaving>) {
   // prettier-ignore
   p.slab([[469.8,152.39],[474.8,152.39],[482.6,153.78],[485.6,160.38],
     [470.9,160.38]],undefined,.015);
@@ -128,10 +134,18 @@ function northDriveways(p) {
 
 // The centre lines remain available for the campus chart. Cut only the
 // segments now covered by the surveyed curb returns or raised platforms.
-export function avenueReplaces(type, path, i) {
-  const [u, v] = path[0];
-  const x = (path[i - 1][0] + path[i][0]) * 0.5;
-  const z = (path[i - 1][1] + path[i][1]) * 0.5;
+export function avenueReplaces(
+  type: string,
+  path:
+    | number[][]
+    | string
+    | (number[] | undefined)[]
+    | (string | number[] | undefined)[],
+  i: number,
+) {
+  const [u, v] = path[0] as number[];
+  const x = ((path[i - 1]![0] as number) + (path[i]![0] as number)) * 0.5;
+  const z = ((path[i - 1]![1] as number) + (path[i]![1] as number)) * 0.5;
   if (x < 433 || x > 820 || z < 130 || z > 222) return false;
   if (type === "secondary") return x >= 470.71;
   if (type === "tertiary") return u === 609.5 && i >= 2;
@@ -150,7 +164,7 @@ export function avenueReplaces(type, path, i) {
   if (type !== "footway") return false;
   if (u === 262.58) return i >= 13;
   if (u === 806.26) return i <= 4;
-  if (u === 623.4 && path.at(-1)[1] < 0) return i <= 5;
+  if (u === 623.4 && (path.at(-1)![1] as number) < 0) return i <= 5;
   if (u === 695.64) return i === 8;
   if (u === 688.03) return false;
   if (u === 477.71 || u === 453.82 || u === 474.98) return true;

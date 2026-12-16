@@ -1,30 +1,31 @@
+import type { Build } from "./build.ts";
 import { PI, textures } from "./build.ts";
 import { pane, vinyl } from "./door-joinery.ts";
 
 // Trace the cut film in the SCA visitor guide elevation. The two triptychs,
 // the door number and the oval header share one print sheet.
-function film(g) {
-  const rect = (fill, x, y, w, h) => {
+function film(g: CanvasRenderingContext2D) {
+  const rect = (fill: string, x: number, y: number, w: number, h: number) => {
     g.fillStyle = fill;
     g.fillRect(x, y, w, h);
   };
-  function oval(fill, x, y, rx, ry) {
+  function oval(fill: string, x: number, y: number, rx: number, ry: number) {
     g.fillStyle = fill;
     g.beginPath();
     g.ellipse(x, y, rx, ry, 0, 0, 2 * PI);
     g.fill();
   }
-  function ribbon(fill, points) {
+  function ribbon(fill: string, points: number[][]) {
     g.fillStyle = fill;
     g.beginPath();
-    g.moveTo(...points[0]);
+    g.moveTo(...(points[0] as [number, number]));
     for (const [x, y] of points.slice(1)) g.lineTo(x, y);
     g.closePath();
     g.fill();
   }
-  function line(points) {
+  function line(points: number[][]) {
     g.beginPath();
-    g.moveTo(...points[0]);
+    g.moveTo(...(points[0] as [number, number]));
     for (const [x, y] of points.slice(1)) g.lineTo(x, y);
     g.stroke();
   }
@@ -206,7 +207,7 @@ function film(g) {
   g.fillText("131", 500, 188);
 }
 
-export function archiveDoors(b, h) {
+export function archiveDoors(b: Build, h: number) {
   const ivory = 0xe9e0d4,
     edge = 0xd7cabb,
     bronze = 0x71665b;
@@ -214,9 +215,17 @@ export function archiveDoors(b, h) {
     metal = 0x9a9085;
   // Keep the archive collection separate. Visitors ring at the right leaf.
   b.walls.add([58.067, front], [66.386, front], 0.08);
-  const x = (u) => 63.462 - (u - 394) * 0.00756;
+  const x = (u: number) => 63.462 - (u - 394) * 0.00756;
   const sheet = vinyl(800, 256, film);
-  function frame(l, r, bottom, top, color = ivory, depth = 0.152, d = 0) {
+  function frame(
+    l: number,
+    r: number,
+    bottom: number,
+    top: number,
+    color = ivory,
+    depth = 0.152,
+    d = 0,
+  ) {
     b.box(
       (x(l) + x(r)) * 0.5,
       (bottom + top) * 0.5,
@@ -227,8 +236,14 @@ export function archiveDoors(b, h) {
       color,
     );
   }
-  function print(l, r, top, bottom, depth) {
-    const y = (p) => (343 - p) * 0.00756;
+  function print(
+    l: number,
+    r: number,
+    top: number,
+    bottom: number,
+    depth: number,
+  ) {
+    const y = (p: number) => (343 - p) * 0.00756;
     const z = front - depth;
     b.face(
       [
@@ -293,7 +308,7 @@ export function archiveDoors(b, h) {
     );
     frame(l, r, 2.072, 2.081, 0x574c47, 0.047, -0.026);
     // A real cutout through both leaves. The four sections meet at the beads.
-    const rail = (left, right, bottom, top) => {
+    const rail = (left: number, right: number, bottom: number, top: number) => {
       frame(left, right, bottom, top, ivory, 0.059, 0.03);
     };
     rail(l, r, 0.012, 0.578);

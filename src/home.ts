@@ -1,10 +1,12 @@
+import type { PerspectiveCamera } from "three";
+import type { Vector3 } from "three";
 import "./home.css";
 import { viewDistance } from "./graphics.ts";
 
 const height = 100,
   reach = viewDistance - 60;
 
-export function homeScreen(center, enter) {
+export function homeScreen(center: Vector3, enter: () => void) {
   const root = document.createElement("section");
   root.id = "home";
   // Safari on iPhone folds its address bar only when the page scrolls.
@@ -13,10 +15,10 @@ export function homeScreen(center, enter) {
   document.documentElement.classList.toggle("tall", swipes);
   document.body.classList.add("home");
   document.body.insertBefore(root, document.getElementById("loading"));
-  const button = root.querySelector("button");
+  const button = root.querySelector("button")!;
   let angle = Math.random() * Math.PI * 2,
     gone = false;
-  const key = (e) => {
+  const key = (e: KeyboardEvent) => {
     if (e.code !== "Enter" && e.code !== "NumpadEnter") return;
     e.preventDefault();
     go();
@@ -34,7 +36,7 @@ export function homeScreen(center, enter) {
   button.onclick = go;
   addEventListener("keydown", key);
   if (swipes) addEventListener("touchend", swipe);
-  return (dt, camera, turn = 0) => {
+  return (dt: number, camera: PerspectiveCamera, turn = 0) => {
     angle += dt * 0.055;
     const at = angle + turn;
     const t = Math.tan((camera.fov * Math.PI) / 360),

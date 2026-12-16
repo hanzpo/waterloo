@@ -1,3 +1,6 @@
+import type { WebGLProgramParametersWithUniforms } from "three";
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { Vector3 } from "three";
 import { finishCourt } from "./court-finishes.ts";
 import { finishWest } from "./west-finishes.ts";
@@ -5,9 +8,13 @@ import { finishPho } from "./pho-finishes.ts";
 // Surface details specific to the Plaza. The repeating printed patterns use
 // the actual shop axes. Derivative filtering keeps grout and laminates from
 // crawling across the screen on a phone.
-export function localFinish(mat, body, [origin, turn] = row) {
+export function localFinish(
+  mat: MeshStandardMaterial,
+  body: string,
+  [origin, turn] = row,
+) {
   mat.customProgramCacheKey = () => body;
-  mat.onBeforeCompile = (shader) => {
+  mat.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.uniforms.plazaOrigin = { value: origin };
     shader.uniforms.plazaTurn = { value: turn };
     shader.fragmentShader = shader.fragmentShader
@@ -79,13 +86,27 @@ const shingle = `
 `;
 // Each block's origin and shop axes. They are uniforms, so one finish
 // compiles once for every block that uses it.
-const frame = (x, y, z, c, s) => [new Vector3(x, y, z), [c, s, -s, c]];
+const frame = (
+  x: number,
+  y: number,
+  z: number,
+  c: number,
+  s: number,
+): [Vector3, [number, number, number, number]] => [
+  new Vector3(x, y, z),
+  [c, s, -s, c],
+];
 const court = frame(0, 0, 0, 1, 0);
 const west = frame(441.77, 0, 159.18, -0.40832985, 0.912834);
 const row = frame(421, 3.554, 61.37, 0.99955, 0.0299955);
 const restaurant = frame(398.74, 3.302, 71.28, 0.700284, 0.713864);
-export function finishPlaza(o, name, textures, code) {
-  const finish = (m, detail) =>
+export function finishPlaza(
+  o: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+  code: string,
+) {
+  const finish = (m: MeshStandardMaterial, detail: string) =>
     localFinish(
       m,
       detail,

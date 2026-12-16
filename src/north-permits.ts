@@ -1,26 +1,59 @@
+import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 import { interpolate } from "./ring-paving.ts";
 
 // An incline across both rows changes the paint at the centre seam.
 // The edge-line endpoints deliberately stop short of that seam.
-function row(p, x, z, a, c, n, d, shift = 0) {
+function row(
+  p: any,
+  x: number,
+  z: number,
+  a: number,
+  c: number,
+  n: number,
+  d: number,
+  shift = 0,
+) {
   for (let i = 0; i <= n; i++) {
     const [u, v] = interpolate([x, z], [a, c], i / n);
     p.line([u, v], [u + shift, v + d], 0.071);
   }
 }
-function pair(p, x, z, a, c, n, d, e = d) {
+function pair(
+  p: any,
+  x: number,
+  z: number,
+  a: number,
+  c: number,
+  n: number,
+  d: number,
+  e = d,
+) {
   p.line([x, z], [a, c], 0.076);
   row(p, x, z - 0.046, a, c - 0.046, n, -d, 0.038);
   row(p, x, z + 0.046, a, c + 0.046, n, e, -0.038);
 }
-function lateral(p, x, z, zz, n, d) {
+function lateral(
+  p: any,
+  x: number,
+  z: number,
+  zz: number,
+  n: number,
+  d: number,
+) {
   for (let i = 0; i <= n; i++) {
     const u = z + ((zz - z) * i) / n;
     p.line([x, u], [x + d, u + 0.031], 0.073);
   }
 }
-function hatch(p, x, a, z, d, reverse = false) {
+function hatch(
+  p: any,
+  x: number,
+  a: number,
+  z: number,
+  d: number,
+  reverse = false,
+) {
   for (let v = 0.132; v < Math.abs(d) - 0.26; v += 1.069) {
     const steps = Math.min(1.078, Math.abs(d) - v - 0.054);
     const A = reverse ? a - 0.066 : x + 0.066,
@@ -32,7 +65,14 @@ function hatch(p, x, a, z, d, reverse = false) {
     );
   }
 }
-function access(p, points, z, d, aisles, blue) {
+function access(
+  p: any,
+  points: number[],
+  z: number,
+  d: number,
+  aisles: number[],
+  blue: number[],
+) {
   for (const x of points) p.line([x, z], [x, z + d], 0.076);
   for (const i of aisles) hatch(p, points[i], points[i + 1], z, d);
   for (const i of blue)
@@ -46,7 +86,14 @@ function access(p, points, z, d, aisles, blue) {
     );
 }
 
-export function lotN(b, p, west, east, a, c) {
+export function lotN(
+  b: Build,
+  p: any,
+  west: number[],
+  east: number[],
+  a: number[],
+  c: number[],
+) {
   const { slab, curb } = p;
   // The entrance to N fans out between two long grass islands. The
   // post carrying the parking machine stands in the neck of that fan.
@@ -151,7 +198,7 @@ export function lotN(b, p, west, east, a, c) {
   row(p, 164.965, -389.952, 238.193, -389.515, 28, 5.194, -0.046);
 }
 
-function paintL(p) {
+function paintL(p: any) {
   access(
     p,
     [104.349, 107.307, 109.737, 112.504],
@@ -187,7 +234,14 @@ function paintL(p) {
     p.line([x + 2.268, -311.981], [x + 2.266, -310.664], 0.085);
   }
 }
-export function lotL(b, p, west, east, a, c) {
+export function lotL(
+  b: Build,
+  p: any,
+  west: number[],
+  east: number[],
+  a: number[],
+  c: number[],
+) {
   const { slab, curb } = p;
   // The narrow western service lane continues to the receiving yard.
   // A separate diagonal walk arrives on its west edge from BMH.
@@ -301,8 +355,23 @@ export function lotL(b, p, west, east, a, c) {
   paintL(p);
   walks(p, far);
 }
-function walks(p, far) {
-  const path = (points) => p.slab(points, t.path, 0.033);
+function walks(p: any, far: number[][]) {
+  const path = (
+    points: [
+      number[],
+      number[] | undefined,
+      number[],
+      number[],
+      number[],
+      number[],
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+    ],
+  ) => p.slab(points, t.path, 0.033);
   path([
     [127.917, -307.574],
     [192.826, -307.166],

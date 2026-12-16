@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { onPlan } from "./plan.ts";
 import { planWalls, stairHeight } from "./plan-walk.ts";
@@ -14,12 +16,21 @@ import { layers } from "./tatham-walls.ts";
 
 export const tcLevels = outline.map(([level]) => level);
 const [basement, main, second, third] = tcLevels;
-const stairs = climbs.map((args) => flight(...args));
+const stairs = climbs.map((args) =>
+  (flight as any)(
+    ...(args as [
+      number | number[],
+      number | number[],
+      number | number[],
+      number | number[],
+    ] as any),
+  ),
+);
 const seats = roomSeats("TC", rooms, aisleSeats);
-const inRange = (x, z) =>
+const inRange = (x: number, z: number) =>
   x >= 87.73 && x <= 110.6 && z >= 254.388 && z <= 345.93;
 
-export function tcSeatNear(x, z, h) {
+export function tcSeatNear(x: number, z: number, h: number) {
   if (inRange(x, z)) return seats(x, z, h);
 }
 
@@ -47,7 +58,7 @@ export const tcDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
 
 // Five short landings join the top of the surrounding walk at 1.553 m.
 // Use the same linear profiles as the individual precast slabs.
-function apron(x, z) {
+function apron(x: number, z: number) {
   if (x >= 108.649 && z >= 311.87 && z <= 315)
     return main - (0.049 * (x - 108.649)) / 1.951;
   if (x >= 90.04 && x <= 92.5 && z >= 293.12 && z <= 294.349)
@@ -62,7 +73,7 @@ function apron(x, z) {
     return main - (0.049 * Math.max(0, 92.69 - x)) / 1.708;
 }
 
-function floorAt(x, z, h) {
+function floorAt(x: number, z: number, h: any) {
   const tread = stairHeight(stairs, landings, x, z, h, 0.85);
   if (tread !== undefined) return tread;
   const i =
@@ -77,12 +88,12 @@ function floorAt(x, z, h) {
   if (onPlan(x, z, boundary)) return level;
 }
 
-export function tcLevel(x, z, h = 0) {
+export function tcLevel(x: number, z: number, h: number | Matrix4 = 0) {
   if (!inRange(x, z)) return;
   return floorAt(x, z, h) ?? apron(x, z);
 }
 
-export function tcLocation(x, z, h) {
+export function tcLocation(x: number, z: number, h: number) {
   if (!inRange(x, z)) return;
   const y = floorAt(x, z, h);
   if (y === undefined) return;
@@ -100,7 +111,7 @@ export function tcLocation(x, z, h) {
   return "TC · Stairs";
 }
 
-export function tcWalls(walls) {
+export function tcWalls(walls: Walls) {
   planWalls(walls, layers);
   for (const stair of stairs) stairEdges(walls, stair);
 }

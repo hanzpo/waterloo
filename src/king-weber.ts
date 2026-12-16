@@ -1,3 +1,5 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import * as T from "three";
 import { texture } from "./build.ts";
 import { asphalt } from "./king-weber-lots.ts";
@@ -77,10 +79,10 @@ const sites = {
   ],
 };
 
-let material;
+let material: T.MeshStandardMaterial;
 
-export function kingWeber(key, data, group, edges, details, road) {
-  if (!sites[key]) return data;
+export function kingWeber(key: string, data: CityTile, group: T.Object3D, edges: Edge[], details: Detail[], road: GroundSheet) {
+  if (!sites[key as keyof typeof sites]) return data;
   if (!material) {
     const map = texture("art/KingWeber");
     map.flipY = false;
@@ -88,16 +90,16 @@ export function kingWeber(key, data, group, edges, details, road) {
   }
   const batch = () => frontageMesh(group, edges, { images, material });
   const main = batch(), detail = batch();
-  main.lot = (ring) => {
+  (main as any).lot = (ring: number[][]) => {
     if (road) road.polygon(ring, asphalt);
     else main.cap(ring, asphalt, "asphalt");
   };
-  const result = kingLots(key, data, sites, (build, ring) => build(main, detail, ring));
+  const result = kingLots(key, data, sites, (build: (main: FrontageMesh, detail: FrontageMesh, ring: any) => any, ring) => build(main, detail, ring));
   main.finish("King and Weber");
   const trim = detail.finish("King and Weber trim");
   if (trim) {
     trim.geometry.computeBoundingSphere();
-    const { center, radius } = trim.geometry.boundingSphere;
+    const { center, radius } = trim.geometry.boundingSphere!;
     details.push((pos, phone) => {
       trim.visible = center.distanceToSquared(pos) < (radius + (phone ? 62 : 121)) ** 2;
     });

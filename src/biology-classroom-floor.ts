@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { biologyFloors } from "./science-levels.ts";
 import { axes, floorWalls } from "./plan.ts";
 
@@ -5,7 +6,7 @@ const [g, m, h] = biologyFloors;
 const { PI } = Math;
 // In B2 the doors sit in the hall face of the deep storage wall.
 // The same small recesses reappear at the doors on either side of 385.
-const westDoors = [
+const westDoors: [string, number, number, number, number, number, number?][] = [
   ["169 north", 58.528, 42.982, PI / 2, 1.016, g],
   ["169 south", 58.528, 49.076, PI / 2, 1.016, g, 1],
   ["266", 64.147, 17.562, 0, 1.024, m, 1],
@@ -16,20 +17,32 @@ const westDoors = [
   ["378 north", 61.137, 60.601, -PI / 2, 1.012, h, 1],
   ["378 south", 61.137, 70.903, -PI / 2, 1.012, h],
 ];
-const spineDoors = [
-  ["149 west", -20.534, 28.637, PI, 1.013, g, 1],
-  ["149 middle", -12.511, 28.637, PI, 1.016, g],
-  ["149 east", -9.563, 28.637, PI, 1.016, g],
-  ["150 west", -9.567, 26.118, 0, 1.02, g],
-  ["150 east", 1.404, 26.118, 0, 1.02, g, 1],
-  ["151 west", -5.906, 28.637, PI, 1.016, g, 1],
-  ["151 east", 5.061, 28.637, PI, 1.016, g],
-  ["351 west", -20.562, 28.637, PI, 1.013, h, 1],
-  ["351 east", -9.588, 28.637, PI, 1.021, h],
-  ["355 west", -5.94, 28.637, PI, 1.019, h, 1],
-  ["355 east", 5.045, 28.637, PI, 1.015, h],
-];
-function opening(building, [name, x, z, angle, width, y, hinge = -1]) {
+const spineDoors: [string, number, number, number, number, number, number?][] =
+  [
+    ["149 west", -20.534, 28.637, PI, 1.013, g, 1],
+    ["149 middle", -12.511, 28.637, PI, 1.016, g],
+    ["149 east", -9.563, 28.637, PI, 1.016, g],
+    ["150 west", -9.567, 26.118, 0, 1.02, g],
+    ["150 east", 1.404, 26.118, 0, 1.02, g, 1],
+    ["151 west", -5.906, 28.637, PI, 1.016, g, 1],
+    ["151 east", 5.061, 28.637, PI, 1.016, g],
+    ["351 west", -20.562, 28.637, PI, 1.013, h, 1],
+    ["351 east", -9.588, 28.637, PI, 1.021, h],
+    ["355 west", -5.94, 28.637, PI, 1.019, h, 1],
+    ["355 east", 5.045, 28.637, PI, 1.015, h],
+  ];
+function opening(
+  building: string,
+  [name, x, z, angle, width, y, hinge = -1]: [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+    (number | undefined)?,
+  ],
+) {
   const single = width < 1.3;
   return {
     building,
@@ -75,8 +88,33 @@ export const gatherings = [
     end: 1,
   },
 ];
-export function gatheringSeats({ name, x, z, y, w, d, across, end }) {
-  const seats = [];
+export function gatheringSeats({
+  name,
+  x,
+  z,
+  y,
+  w,
+  d,
+  across,
+  end,
+}: {
+  name: string;
+  x: number;
+  z: number;
+  y: number;
+  w: number;
+  d: number;
+  across: number;
+  end: number;
+}) {
+  const seats: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach: number[];
+  }[] = [];
   for (const side of [-1, 1]) {
     for (let j = 0; j < across; j++) {
       const X = x + w * ((j + 0.5) / across - 0.5);
@@ -105,7 +143,14 @@ export function gatheringSeats({ name, x, z, y, w, d, across, end }) {
 }
 // 370 has a wide flat room above 271. Keep the east opening in line
 // with the cross aisle and the double door clear on the return side.
-export const banks370 = [];
+export const banks370: {
+  row: number;
+  side: number;
+  x: number;
+  z: number;
+  y: number;
+  w: number;
+}[] = [];
 for (let row = 0; row < 8; row++) {
   const x = 42.461 + 1.245 * row;
   for (const side of [-1, 1]) {
@@ -113,7 +158,10 @@ for (let row = 0; row < 8; row++) {
     banks370.push({ row, side, x, z, y: h, w: 5.714 });
   }
 }
-export function seat370({ row, x, y, side }, place) {
+export function seat370(
+  { row, x, y, side }: { row: number; x: number; y: number; side: number },
+  place: number,
+) {
   const z = 28.846 + side * (1.382 + place * 1.128);
   return {
     id: "B1/370/" + row + "/" + side + "/" + place,
@@ -124,13 +172,31 @@ export function seat370({ row, x, y, side }, place) {
     approach: [x + 0.515, 28.846 + side * (place === 0 ? 0.313 : 7.187), y],
   };
 }
-function table(x, z, w, d, angle, stations, style) {
+function table(
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  angle: number,
+  stations: number,
+  style: string,
+) {
   return { x, z, w, d, angle, stations, style };
 }
-const across = (x, z, w, stations, style) =>
-  table(x, z, w, 1.344, 0, stations, style);
-const along = (x, z, w, stations, style) =>
-  table(x, z, w, 1.369, -PI / 2, stations, style);
+const across = (
+  x: number,
+  z: number,
+  w: number,
+  stations: number,
+  style: string,
+) => table(x, z, w, 1.344, 0, stations, style);
+const along = (
+  x: number,
+  z: number,
+  w: number,
+  stations: number,
+  style: string,
+) => table(x, z, w, 1.369, -PI / 2, stations, style);
 // The plan gives walls, doors and piers. Work bays are fitted to the
 // usable span between those piers, leaving cross aisles at the doors.
 export const biologyPracticals = [
@@ -225,7 +291,7 @@ export const biologyPracticals = [
     ],
   },
 ];
-export function biologyClassName(x, z, y) {
+export function biologyClassName(x: number, z: number, y: number) {
   if (Math.abs(y - m) < 0.81) {
     if (x > 63.498 && x < 72.71 && z > 9.75 && z < 17.56)
       return "Biology 1 · Conference room 266";
@@ -260,17 +326,18 @@ export function biologyClassName(x, z, y) {
 
 // Open the recessed door jambs through the full wall thickness.
 export function classroomBreaks(
-  band,
-  y,
-  axis,
-  face,
-  back,
-  start,
-  end,
-  other = [],
+  band: Walls,
+  y: number,
+  axis: string,
+  face: number,
+  back: number,
+  start: number,
+  end: number,
+  other: number[][] = [],
 ) {
-  const station = (d) => (axis === "x" ? d.z : d.x);
-  const point = (q, s) => (axis === "x" ? [q, s] : [s, q]);
+  const station = (d: ReturnType<typeof opening>) => (axis === "x" ? d.z : d.x);
+  const point = (q: number, s: number): [number, number] =>
+    axis === "x" ? [q, s] : [s, q];
   const breaks = biologyClassDoors
     .filter(
       (d) =>
@@ -295,8 +362,8 @@ export function classroomBreaks(
   band.add(point(face, p), point(face, end));
   if (back !== face) band.add(point(back, p), point(back, end));
 }
-export function biologyClassTables(walls, building) {
-  const layer = (y) => walls.between(y - 0.272, y + 1.286);
+export function biologyClassTables(walls: Walls, building: string) {
+  const layer = (y: number) => walls.between(y - 0.272, y + 1.286);
   if (building === "B1") {
     const middle = layer(m);
     for (const { x, z, w, d } of gatherings)

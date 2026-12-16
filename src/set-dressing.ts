@@ -1,3 +1,6 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { Edge, SceneMesh } from "./types.ts";
+import type { World } from "./world.ts";
 import { cityParking } from "./city-population.ts";
 import { carolineBays, carolineHedges } from "./caroline-street.ts";
 import { marslandShrubs } from "./marsland.ts";
@@ -67,11 +70,11 @@ import { Build, PI, rand, textures as tx } from "./build.ts";
 // Fit source meshes from their actual transformed bounds. Retain authored normals and UVs.
 // Vehicle sources have separate primitives for details such as individual
 // wheel rims. Bake those transforms once and submit one draw per material.
-const sources = new WeakMap();
+const sources = new WeakMap<SceneMesh, any>();
 const horizontal = new T.Matrix4();
-export function mergeParts(root) {
+export function mergeParts(root: SceneMesh) {
   if (sources.has(root)) return sources.get(root);
-  const groups = new Map();
+  const groups = new Map<T.MeshStandardMaterial, any>();
   root.traverse((o) => {
     if (!o.isMesh) return;
     if (!groups.has(o.material)) groups.set(o.material, []);
@@ -98,8 +101,8 @@ export function mergeParts(root) {
 // A clipped parking hedge is only waist high. Reuse whole sprays from
 // the hazel atlas, with a broader silhouette and no interior stem mesh.
 // Sample complete pairs of triangles to retain their UVs and tint.
-function clippedHazel(model) {
-  const leaves = mergeParts(model.scene).find(({ material }) =>
+function clippedHazel(model: any) {
+  const leaves = mergeParts(model.scene).find(({ material }: { material: any }) =>
     material.name?.includes("hazel_leaves"),
   );
   if (!leaves?.geometry.index) return model;
@@ -107,7 +110,7 @@ function clippedHazel(model) {
   const { position } = geometry.attributes;
   const source = geometry.index;
   const small = new T.BufferGeometry();
-  const indices = [];
+  const indices: any[] = [];
   // One spray in seven is enough at this scale.
   for (let i = 0; i + 5 < source.count; i += 7 * 6)
     for (let k = 0; k < 6; k++) indices.push(source.getX(i + k));
@@ -139,10 +142,10 @@ function clippedHazel(model) {
 }
 
 export function placeCopies(
-  world,
-  model,
-  poses,
-  length,
+  world: World,
+  model: any,
+  poses: any[],
+  length: number,
   axis = "z",
   heightScale = 1,
 ) {
@@ -156,13 +159,13 @@ export function placeCopies(
   const batch = new T.Group();
   const matrices = poses.map(([x, z, angle, scale = 1, , y = 0.033, slope]) =>
     new T.Matrix4()
-      .makeRotationY(align + angle)
+      .makeRotationY(align + (angle as number))
       .premultiply(slope ?? horizontal)
       .scale(
         new T.Vector3().set(
-          fit * scale,
-          fit * scale * heightScale,
-          fit * scale,
+          fit * (scale as number),
+          fit * (scale as number) * heightScale,
+          fit * (scale as number),
         ),
       )
       .setPosition(x, y, z)
@@ -171,11 +174,11 @@ export function placeCopies(
       ),
   );
   const parts = mergeParts(root);
-  const car = parts.some((o) => /^paint(_body)?$/.test(o.material.name));
+  const car = parts.some((o: SceneMesh) => /^paint(_body)?$/.test(o.material.name));
   // The distance meshes retain the same paint, glazing and tire maps.
   // Their wheel arches and window edges are fitted together offline.
   const far = car && model.scenes?.[1];
-  const lod = new Map();
+  const lod = new Map<any, any>();
   if (far) {
     far.updateMatrixWorld(true);
     for (const { material, geometry } of mergeParts(far))
@@ -206,21 +209,21 @@ export function placeCopies(
   batch.userData.range = length > 3 ? 135 : 82;
   world.group.add(batch);
   const bike = batch.children.some((mesh) =>
-    mesh.material.name.includes("bicycle"),
+    ((mesh as T.Mesh).material as any).name.includes("bicycle"),
   );
   distanceBatches(world, batch, bike ? "bike" : car ? "car" : "shrub");
   return batch;
 }
-function vehicles(world, model, poses, length) {
+function vehicles(world: World, model: any, poses: (number | T.Matrix4)[][], length: number) {
   const batch = placeCopies(world, model, poses, length);
   world.fleet.register(model, poses, length, batch);
 }
-export function dress(world, models) {
+export function dress(world: World, models: GLTF[]) {
   courtTransport(world, models, placeCopies, vehicles);
   const colors = [
     0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc, 0x233b53,
   ];
-  const bikes = [];
+  const bikes: (number[] | (number | T.Matrix4)[] | (number | T.Vector3 | T.Matrix4)[])[] = [];
   for (let i = 0; i < 10; i++)
     bikes.push([
       243.2 + i * 1.15,
@@ -333,7 +336,7 @@ export function dress(world, models) {
     [101.362, -47.277, 0.26, 0x34475e],
     [102.738, -47.43, -0.252, 0x591c23],
   ])
-    bikes.push([x, z, a, 0.972, c, chemistryGrade(x, z) + 0.034]);
+    bikes.push([x, z, a, 0.972, c, chemistryGrade(x, z)! + 0.034]);
   // E5. Cycles in the two banks visible from the rail crossing.
   for (const [x, z, a, c] of [
     [341.12, -37.846, -0.116, 0x20242b],
@@ -347,7 +350,7 @@ export function dress(world, models) {
   ])
     bikes.push([x, z, a, 0.937, c, engineeringHeight(x, z) + 0.056]);
   for (const [x, z, dir, size, paint] of laneCycles)
-    bikes.push([x, z, dir, size, paint, museumLaneGrade(x, z) + 0.033]);
+    bikes.push([x, z, dir, size, paint, museumLaneGrade(x, z)! + 0.033]);
   bikes.push(...receivingCycles());
   bikes.push(...courtCycles());
   // Single cycle leaning against the middle hoop in the E3 loading court.
@@ -363,7 +366,7 @@ export function dress(world, models) {
   }
   for(const [x,z,a,scale,paint,y,normal] of [...physicsBikePoses(), ...courtBikePoses(), ...environmentBikes()]){
     const slope=new T.Matrix4().makeRotationFromQuaternion(
-      new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal)
+      new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal as any)
     );
     bikes.push([x,z,a,scale,paint,y,slope]);
   }
@@ -389,14 +392,14 @@ export function dress(world, models) {
     [134.267,140.131,-.884,1.083],
     [135.638,139.654,.041,.736],
     [136.309,138.845,-.471,.84]
-  ].map(([x,z,a,w])=>[x,z,a,w,null,physicsGrade(x,z)-.114]),2.712,"x",.75);
+  ].map(([x,z,a,w])=>[x,z,a,w,null,physicsGrade(x,z)!-.114]),2.712,"x",.75);
   garden.userData.range=92;
   bikes.push(...kingBikes());
   bikes.push(...stjCycles());
   bikes.push(...clinicCycles());
-  const racks = new Map();
+  const racks = new Map<string, any>();
   for (const pose of bikes) {
-    const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);
+    const key = Math.round((pose[0] as number) / 85) + "," + Math.round((pose[1] as number) / 85);
     if (!racks.has(key)) racks.set(key, []);
     racks.get(key).push(pose);
   }
@@ -404,7 +407,7 @@ export function dress(world, models) {
   world.bikes = [];
   for (const rack of racks.values()) {
     const batch = placeCopies(world, models[0], rack, 1.75);
-    rack.forEach(([x, z, angle, , paint, y = 0.033], index) =>
+    rack.forEach(([x, z, angle, , paint, y = 0.033]: [number, number, number, any, any, number?], index: number) =>
       world.bikes.push({ x, z, angle, y, paint, kind: "bike", batch, index }),
     );
   }
@@ -474,7 +477,7 @@ export function dress(world, models) {
     1.753,
   );
   // Lot B. The west row faces E6 and the south row backs onto the fence.
-  const lot = [[], []];
+  const lot = [[] as any[], [] as any[]];
   for (const [m, x, z, a, paint] of lotBCars) {
     const { slope, height } = axlePlane(x, z, a);
     lot[m].push([x, z, a, 0.984, paint, height + 0.026, slope]);
@@ -790,7 +793,7 @@ export function dress(world, models) {
     [-75.7, -68.3, 6, 0.739],
     [109, -191, 8, 0],
   ]) {
-    const beds = [];
+    const beds: any[] = [];
     for (let i = 0; i < n; i++)
       beds.push([
         x + i * Math.cos(angle),

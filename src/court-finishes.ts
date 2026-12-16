@@ -1,3 +1,4 @@
+import type { SceneMesh } from "./types.ts";
 // The shallow grooves on the blockwork continue around the corner of the
 // high walk. Keep them in building space, independent of mesh pack order.
 const splitBlock = `
@@ -34,7 +35,11 @@ const mosaic = `
  c=mix(vec3(.861,.798,.714),c,f.x*f.y);
  diffuseColor.rgb=mix(vec3(.518,.414,.333),c,1.-smoothstep(.45,1.23,max(w.x,w.y)));
 `;
-export function finishCourt(o, name, finish) {
+export function finishCourt(
+  o: SceneMesh,
+  name: string,
+  finish: (m: any, detail: string) => void,
+) {
   if (name === "Cabinet diffuser") {
     o.material.emissive.set(0xffcf66);
     o.material.emissiveIntensity = 0.86;

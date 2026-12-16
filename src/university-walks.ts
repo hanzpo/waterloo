@@ -1,24 +1,25 @@
+import type { ringPaving } from "./ring-paving.ts";
 import { railPoint as at } from "./university-rail.ts";
 import { avenueJoint as joint } from "./university-east.ts";
 import { textures as t } from "./build.ts";
 
 // Paired slab edges, including the flares at the bus pads. Sidewalks
 // follow the back of the verge. The cycle lanes stay in the road.
-export function avenueWalks(p) {
-  const walk = (rows, y = 0.042, m = t.path) =>
+export function avenueWalks(p: ReturnType<typeof ringPaving>) {
+  const walk = (rows: number[][], y = 0.042, m = t.path) =>
     p.band(
       rows.map(([x, z]) => [x, z]),
       rows.map(([, , x, z]) => [x, z]),
       m,
       y,
     );
-  const pad = (pts, y = 0.042, m = t.path) => p.slab(pts, m, y);
+  const pad = (pts: number[][], y = 0.042, m = t.path) => p.slab(pts, m, y);
 
   // West entrance, both sides of the driveway. The short worn path
   // crossing the grass leads back to the crossing at the shops.
   // prettier-ignore
   walk([
-    [...at(...joint.walkN),...at(...joint.edgeN)],
+    [...at(...(joint.walkN as [number, number])),...at(...(joint.edgeN as [number, number]))],
     [461.26,193.58,462.29,195.58],[468.73,189.97,469.81,191.84],
     [471.46,188,472.99,189.79],[473.17,186.48,474.83,187.88],
     [474.6,184.46,476.48,185.56],[475.69,182.8,478.14,185.85],
@@ -155,7 +156,7 @@ export function avenueWalks(p) {
   // Wilmot ramp, then the long green boulevard in front of UW Place.
   // prettier-ignore
   walk([
-    [...at(...joint.edgeS),...at(...joint.walkS)],
+    [...at(...(joint.edgeS as [number, number])),...at(...(joint.walkS as [number, number]))],
     [471.15,217.15,472.29,219.82],[481.59,212.11,482.77,214.03],
     [490.62,207.53,491.73,209.5],[502.18,202.42,502.97,204.25],
     [516.7,197.35,517.43,199.27],[529.38,193.52,529.98,195.32],

@@ -1,3 +1,4 @@
+import type { CityTile } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -16,14 +17,14 @@ for (const [u, v] of [
   yard.push((x + 2400) * 10, (z + 800) * 10);
 }
 
-export function columbiaHallTile(key, data) {
+export function columbiaHallTile(key: string, data: CityTile) {
   if (key !== "-6_-2") return data;
   const r = data.r.filter((row) => wayID(row) !== 117066639);
   const a = data.a.map((row) => wayID(row) === 1929621603 ? yard : row);
   return { ...data, r, a };
 }
 
-export function columbiaHallLot(x, z) {
+export function columbiaHallLot(x: number, z: number) {
   if (x < -2281 || x > -2171 || z < -558 || z > -485) return false;
   const [u, v] = hallSite.local(x, z);
   if (v < -20) return v > -44.2 - u * 0.29 && u < 27;
@@ -32,13 +33,13 @@ export function columbiaHallLot(x, z) {
   return (u > -22.4 && u < 8.6) || (u > 21.9 && u < 25.1);
 }
 
-export function columbiaHallPlanting(spots, limit) {
+export function columbiaHallPlanting(spots: number[][], limit: number) {
   for (const [u, v, size] of [
     [-49.6, -12.51, 1.06], [-43.02, -17.65, 0.89], [-45.84, -6.31, 1.13],
     [-54.24, -16.42, 0.92], [-51.39, -4.81, 0.78], [17.63, 4.39, 0.84],
     [27.19, 4.73, 0.74], [33.81, 4.04, 0.63],
   ]) {
     if (spots.length >= limit) break;
-    spots.push([...hallSite.point(u, v), size, true]);
+    spots.push([...hallSite.point(u, v), size, true] as any);
   }
 }

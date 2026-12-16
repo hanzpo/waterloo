@@ -1,30 +1,32 @@
+import type { GroundSheet } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { tileSize } from "./city-plan.ts";
 import { onPlan } from "./plan.ts";
 import { northSites } from "./king-north-sites.ts";
 import paving from "./king-north-paving.json" with { type: "json" };
 
-const clearance = {};
+const clearance: Record<string, (number | number[][])[][]> = {};
 for (const [key, { asphalt, concrete }] of Object.entries(paving)) {
   const buildings = northSites[key]?.map((site) => site[3]) ?? [];
-  clearance[key] = [...asphalt, ...concrete, ...buildings].map((ring) => {
+  clearance[key as keyof typeof clearance] = [...asphalt, ...concrete, ...buildings].map((ring) => {
     const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
     return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), ring];
   });
 }
 
-export function kingNorthPavement(x, z) {
+export function kingNorthPavement(x: number, z: number) {
   if (x < 1848 || x > 2446 || z > -962 || z < -2652) return false;
   const k = Math.floor(x / tileSize) + "_" + Math.floor(z / tileSize);
-  const lots = clearance[k];
+  const lots = clearance[k as keyof typeof clearance];
   return !!lots && lots.some(([l, r, a, b, ring]) =>
-    x >= l && x <= r && z >= a && z <= b && onPlan(x, z, ring));
+    x >= (l as number) && x <= (r as number) && z >= (a as number) && z <= (b as number) && onPlan(x, z, ring as any));
 }
 
-export function kingNorthLot(key) {
-  return paving[key];
+export function kingNorthLot(key: string) {
+  return paving[key as keyof typeof paving];
 }
 
-export function forecourts(lot, mesh, trim, road) {
+export function forecourts(lot: { asphalt: number[][][]; concrete: any; rows: any }, mesh: FrontageMesh, trim: FrontageMesh, road: GroundSheet) {
   for (const polygon of lot.asphalt) {
     if (road) road.polygon(polygon, 0.035);
     else mesh.cap(polygon, 0.035, "asphalt");

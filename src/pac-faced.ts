@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { MeshStandardMaterial } from "three";
 import { canvas } from "./build.ts";
 
@@ -8,14 +9,14 @@ const rooms = [
   "1058B", "1906", "1907", "3901",
   "3902", "2101A", "window", "pair",
 ];
-let material;
+let material: MeshStandardMaterial;
 
 function finish() {
   const map = canvas(768, 1024, (g) => {
     for (const [i, room] of rooms.entries()) {
       g.save();
       g.translate((i % 4) * 192, Math.floor(i / 4) * 340);
-      const rect = (x, y, w, h, colour) => {
+      const rect = (x: number, y: number, w: number, h: number, colour: string | CanvasGradient) => {
         g.fillStyle = colour;
         g.fillRect(x, y, w, h);
       };
@@ -59,12 +60,12 @@ function finish() {
   });
 }
 
-export function sealedPanel(b, u, v, base, angle, id, w, height, depth = 0.0665) {
+export function sealedPanel(b: Build, u: number, v: number, base: number, angle: number, id: string, w: number, height: number, depth = 0.0665) {
   const i = rooms.indexOf(id);
   const l = (i % 4 * 192 + 2) / 768, r = l + 188 / 768;
   const t = 1 - (Math.floor(i / 4) * 340 + 2) / 1024, d = t - 336 / 1024;
   const dx = Math.sin(angle), dz = Math.cos(angle);
-  const point = (side, y) => [
+  const point = (side: number, y: number): [number, number, number] => [
     u + side * w / 2 * dz + depth * dx, base + y, v - side * w / 2 * dx + depth * dz,
   ];
   material ??= finish();

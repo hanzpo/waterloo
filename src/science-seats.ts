@@ -124,15 +124,15 @@ for (const u of [-0.612, 0, 0.612]) {
     z,
     angle: bench2817.angle,
     y: bench2817.base + 0.466,
-    approach: [ax, az, earthGrade(ax, az)],
+    approach: [ax, az, earthGrade(ax, az)!],
   });
 }
 
 // Index the approach points so that rows several rooms away need
 // no checks while the player is moving. Include both sides of tile edges.
 const reach = 0.603;
-const grid = new Map();
-const tile = (n) => Math.floor(n / 5);
+const grid = new Map<number, any>();
+const tile = (n: number) => Math.floor(n / 5);
 for (const seat of scienceSeats) {
   const [x, z] = seat.approach;
   for (let i = tile(x - reach); i <= tile(x + reach); i++)
@@ -142,10 +142,10 @@ for (const seat of scienceSeats) {
       grid.get(key).push(seat);
     }
 }
-export function scienceSeatNear(x, z, y) {
+export function scienceSeatNear(x: number, z: number, y: number) {
   const seats = grid.get(tile(x) * 1000 + tile(z));
   if (!seats) return;
-  let best,
+  let best: any,
     distance = reach ** 2;
   for (const seat of seats) {
     const [ax, az, feet] = seat.approach;

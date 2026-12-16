@@ -1,3 +1,12 @@
+import type { sixthClasses } from "./mc-seminars.ts";
+import type { Frame } from "./plan.ts";
+import type { steppedFourth } from "./mc-four-floor.ts";
+import type { firstClasses, secondClasses } from "./mc-classrooms.ts";
+import type { tutte } from "./mc-seminars.ts";
+import type { secondLabs } from "./mc-lab-floor.ts";
+import type { consulting } from "./mc-four-floor.ts";
+import type { Group } from "three";
+import type { World } from "./world.ts";
 import { MeshStandardMaterial, Vector2, Vector3 } from "three";
 import { Build, PI, canvas, textures as t } from "./build.ts";
 import { swivelChair } from "./lecture.ts";
@@ -18,7 +27,13 @@ moulded.userData.furnitureLod = chairShell.userData.furnitureLod
   .translate(0, -0.432, 0);
 const shellFinish = new MeshStandardMaterial({ roughness: 0.325 });
 
-export function looseTable(b, x, z, w, finish) {
+export function looseTable(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  finish: number,
+) {
   b.box(x, 0.729, z, w - 0.016, 0.039, 0.593, finish);
   b.box(x, 0.664, z, w - 0.094, 0.09, 0.447, steel);
   for (const side of [-1, 1]) {
@@ -28,7 +43,13 @@ export function looseTable(b, x, z, w, finish) {
   }
 }
 
-export function fixedTable(b, a, d, z, n) {
+export function fixedTable(
+  b: Build,
+  a: number,
+  d: number,
+  z: number,
+  n: number,
+) {
   const w = d - a,
     x = (a + d) / 2;
   b.box(x, 0.745, z, w, 0.027, 0.438, 0x99958f);
@@ -42,7 +63,7 @@ export function fixedTable(b, a, d, z, n) {
   }
 }
 
-function seating(b, r) {
+function seating(b: Build, r: any) {
   const pitch = r.rows[1] - r.rows[0];
   for (const [a, d, n] of r.banks) {
     const center = (a + d) / 2,
@@ -79,7 +100,13 @@ function seating(b, r) {
   for (const { u, v } of roomSeats(r)) deskChair(b, u, v, r.loose);
 }
 
-export function deskChair(b, u, v, loose, yaw = 0) {
+export function deskChair(
+  b: Build,
+  u: number,
+  v: number,
+  loose: boolean,
+  yaw = 0,
+) {
   b.shape(
     moulded,
     u,
@@ -117,8 +144,8 @@ export function deskChair(b, u, v, loose, yaw = 0) {
   }
 }
 
-const chalk = new Map();
-function slate(lesson) {
+const chalk = new Map<boolean, MeshStandardMaterial>();
+function slate(lesson: any) {
   if (!chalk.has(lesson)) {
     const map = canvas(768, 180, (g, w, h) => {
       g.fillStyle = "#303436";
@@ -200,7 +227,7 @@ function slate(lesson) {
           ["Filter", 471, 50],
           ["Search", 471, 134],
           ["Details", 635, 92],
-        ]) {
+        ] as [string, number, number][]) {
           g.strokeRect(x - 56, y - 22, 112, 44);
           g.fillText(name, x, y + 6);
         }
@@ -287,7 +314,12 @@ function slate(lesson) {
   }
   return chalk.get(lesson);
 }
-export function board(b, x, length, live = false) {
+export function board(
+  b: Build,
+  x: number,
+  length: number,
+  live: boolean | string | ((b: any, x: number, width: number) => void) = false,
+) {
   b.box(x, 1.502, 0.051, length, 1.493, 0.089, 0xaba99f);
   if (typeof live === "function") live(b, x, length);
   else if (live) {
@@ -300,7 +332,7 @@ export function board(b, x, length, live = false) {
         [r, 2.218, 0.103],
         [l, 2.218, 0.103],
       ],
-      slate(live),
+      slate(live)!,
       [
         [0, 0],
         [1, 0],
@@ -315,7 +347,13 @@ export function board(b, x, length, live = false) {
   b.box(x + 0.435, 0.79, 0.159, 0.078, 0.013, 0.014, 0xebe4dc);
 }
 
-export function screen(b, x, w, drop, ceiling = 3.03) {
+export function screen(
+  b: Build,
+  x: number,
+  w: number,
+  drop: number,
+  ceiling = 3.03,
+) {
   b.box(x, 2.697, 0.163, w + 0.177, 0.141, 0.137, 0xdcd9ce);
   if (drop) {
     b.box(x, 2.632 - drop / 2, 0.171, w, drop, 0.022, ink);
@@ -339,7 +377,7 @@ export function screen(b, x, w, drop, ceiling = 3.03) {
 
 // The metal console has a recessed equipment cabinet, a preview monitor
 // tilted toward the instructor and a separate folding document camera.
-export function consoleDesk(b, x, z, camera = true) {
+export function consoleDesk(b: Build, x: number, z: number, camera = true) {
   b.walls.rect(x, z, 1.717, 0.643, false);
   b.box(x, 0.056, z, 1.483, 0.112, 0.528, steel);
   b.box(x, 0.538, z, 1.574, 0.891, 0.583, 0x777771);
@@ -370,7 +408,7 @@ export function consoleDesk(b, x, z, camera = true) {
   b.box(x + 0.401, 1.417, z + 0.034, 0.048, 0.048, 0.051, ink);
 }
 
-function teachingEnd(b, r) {
+function teachingEnd(b: Build, r: any) {
   if (r.number === "1056") {
     board(b, -2.151, 6.073, "calculus");
     board(b, 2.996, 4.211);
@@ -420,7 +458,7 @@ function teachingEnd(b, r) {
   }
 }
 
-function ceiling(b, r) {
+function ceiling(b: Build, r: any) {
   const edge = r.width / 2;
   b.floor(
     [
@@ -482,7 +520,7 @@ function ceiling(b, r) {
 
 // The flat rooms have solid floor plates. Keep the hall and the inside
 // face of each door visible from outside even while the desks are culled.
-export function registerClass(world, r, g) {
+export function registerClass(world: any, r: any, g: Group) {
   const [x, z] = r.frame.point(0, 0);
   const [u, v] = r.frame.point(0, r.depth / 2);
   const floor = r.y + (world.datum ?? 0);
@@ -512,10 +550,13 @@ export function registerClass(world, r, g) {
   for (const mesh of g.children) mesh.castShadow = false;
   world.group.add(g);
 }
-export function installClassrooms(world) {
+export function installClassrooms(world: World) {
   for (const r of classrooms) {
     const b = new Build(Infinity);
-    b.walls = floorWalls(world.walls.between(r.y - 0.23, r.y + 1.589), r.frame);
+    b.walls = floorWalls(
+      world.walls.between(r.y - 0.23, r.y + 1.589),
+      r.frame,
+    ) as any;
     seating(b, r);
     teachingEnd(b, r);
     ceiling(b, r);

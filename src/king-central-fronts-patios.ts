@@ -1,10 +1,12 @@
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { point, pads } from "./king-central-fronts-grade.ts";
 import { deck, iron, rail } from "./king-central-fronts-kit.ts";
 
 const wheat = 0xf2c44f,
   berry = 0xbc3433;
 
-function picnic(g, t, x, z, radius, color, angle) {
+function picnic(g: FrontageMesh, t: FrontageMesh, x: number, z: number, radius: number, color: number, angle: number) {
   const c = Math.cos(angle),
     s = Math.sin(angle);
   const f = g.face(point(x - 0.71 * c, z - 0.71 * s), point(x + 0.71 * c, z + 0.71 * s));
@@ -20,7 +22,7 @@ function picnic(g, t, x, z, radius, color, angle) {
   if (!color) return;
   f.box(0.684, 0.736, 0.77, 2.815, -0.026, 0.026, iron, iron, true);
   const p = f.point;
-  const rim = (d) => [p(0.71 - d, -d), p(0.71 - d, d), p(0.71 + d, d), p(0.71 + d, -d)];
+  const rim = (d: number): [Point, Point, Point, Point] => [p(0.71 - d, -d), p(0.71 - d, d), p(0.71 + d, d), p(0.71 + d, -d)];
   const a = rim(radius),
     b = rim(0.085);
   for (let i = 0; i < 4; i++) {
@@ -33,7 +35,7 @@ function picnic(g, t, x, z, radius, color, angle) {
   f.stop(0.71, 0.71, 0, 0.035, 0.75, 2.83);
 }
 
-function fence(g, t, r, s, u, v) {
+function fence(g: FrontageMesh, t: FrontageMesh, r: number, s: number, u: number, v: number) {
   const a = point(r, s),
     b = point(u, v),
     f = g.face(a, b),
@@ -44,7 +46,7 @@ function fence(g, t, r, s, u, v) {
   }
 }
 
-export function roadhousePatio(g, t) {
+export function roadhousePatio(g: FrontageMesh, t: FrontageMesh) {
   deck(g, pads.roadhousePatio);
   for (const [r, s, u, v] of [
     [-39.82, 555.91, -18.89, 555.91],
@@ -55,7 +57,7 @@ export function roadhousePatio(g, t) {
     [-24.41, 569.62, -24.41, 575.15],
   ])
     fence(g, t, r, s, u, v);
-  const rows = [
+  const rows: [number, number[]][] = [
     [557.31, [-38.21, -35.88, -33.73, -31.02, -28.68, -25.93, -23.11]],
     [560.87, [-37.19, -33.66, -30.03, -27.69, -24.76, -22.19, -19.97]],
     [563.93, [-37.24, -34.25, -30.93]],
@@ -75,7 +77,7 @@ export function roadhousePatio(g, t) {
   picnic(g, t, -34.19, 570.75, 0, 0, Math.PI / 2);
 }
 
-export function loungePatio(g, t) {
+export function loungePatio(g: FrontageMesh, t: FrontageMesh) {
   deck(g, pads.loungePatio);
   for (const [a, b, c, d] of [
     [17.2, 539.15, 17.2, 542.036],

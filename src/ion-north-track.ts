@@ -1,22 +1,29 @@
+import type { Car, Edge } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { railLine } from "./rail.ts";
+import type { MeshStandardMaterial } from "three";
 import { research, northfield, northfieldGrade } from "./ion-north-route.ts";
 import { nearest, railSection, trackMesh } from "./ion-north-track-mesh.ts";
 import { northWire } from "./ion-north-track-wire.ts";
 
 // Paired cross sections. Distances increase towards campus, with zero
 // at the existing rail joint. The two trail crossings are staggered.
-function sections(lines) {
-  const station = (name, site, s, t = s) =>
-    lines.map((line, i) => line[name] + (i ? t : s) - site.centre);
-  const nf = (s) => station("northfield", northfield, s);
-  const rt = (s, t) => station("research", research, s, t);
-  const across = (x, z, a = x, b = z) =>
-    lines.map((line, i) => nearest(line, i ? a : x, i ? b : z));
+function sections(lines: any) {
+  const station = (name: string, site: any, s: number, t = s) =>
+    lines.map(
+      (line: any, i: number) =>
+        line[name as keyof typeof line] + (i ? t : s) - site.centre,
+    );
+  const nf = (s: number) => station("northfield", northfield, s);
+  const rt = (s: number, t?: number) => station("research", research, s, t);
+  const across = (x: number, z: number, a = x, b = z) =>
+    lines.map((line: any, i: number) => nearest(line, i ? a : x, i ? b : z));
   const cuts = [
-    [lines.map((l) => l.king), "street"],
+    [lines.map((l: any) => l.king), "street"],
     [across(1695, -2663), "bridge"],
     [across(1580, -2660), "street"],
     [
-      lines.map((line) => {
+      lines.map((line: any) => {
         let lo = line.northfield - 67;
         let hi = line.northfield;
         for (let i = 0; i < 23; i++) {
@@ -59,7 +66,14 @@ function sections(lines) {
   return cuts;
 }
 
-function face(b, material, a, c, d, e) {
+function face(
+  b: Build,
+  material: MeshStandardMaterial,
+  a: [number, number, number],
+  c: [number, number, number],
+  d: [number, number, number],
+  e: [number, number, number],
+) {
   const p = [a, c, d, e];
   b.face(
     p,
@@ -68,32 +82,52 @@ function face(b, material, a, c, d, e) {
   );
 }
 
-function joinStreet(row) {
+function joinStreet(row: ReturnType<typeof railSection>) {
   const point = row.at;
   // The embedded rail polygons in King Street share a 20 mm grid.
-  row.at = (r, h) => {
+  row.at = (r: number, h: number): [number, number, number] => {
     const [x, y, z] = point(r, h);
     return [Math.round(x * 50) / 50, y, Math.round(z * 50) / 50];
   };
 }
 
-function joinApron(row) {
+function joinApron(row: ReturnType<typeof railSection>) {
   const [s, r] = northfield.location(row.p.x, row.p.z);
   if (Math.abs(s + 29) > 5) return;
   const weight = 1 - Math.abs(s + 29) / 5;
   const cosine = northfield.dz * row.x - northfield.dx * row.z;
   const point = row.at;
-  row.at = (u, h) => {
+  row.at = (u: number, h: number): [number, number, number] => {
     const [x, z] = northfield.point(s, r + u / cosine);
     const [a, y, b] = point(u, h);
     return [a + weight * (x - a), y, b + weight * (z - b)];
   };
 }
 
-function steel(mesh, a, b, open, freight, branch = false) {
-  const gauge = (q) =>
-    branch ? 0.7525 : 0.717 + 0.0355 * Math.min(1, -q.d / 22);
-  function run(l, r, h, low, color, inset) {
+function steel(
+  mesh: {
+    quad: (a: any, b: any, c: any, d: any, tint: any, detail?: boolean) => void;
+    finish: () => void;
+  },
+  a: { at: (r: number, y: number, offset?: number) => any; rt?: any },
+  b: { at: (r: number, y: number, offset?: number) => any; d?: any; rt?: any },
+  open: boolean | number,
+  freight: boolean,
+  branch = false,
+) {
+  const gauge = (q: {
+    at: (r: number, y: number, offset?: number) => any;
+    rt?: any;
+    d?: any;
+  }) => (branch ? 0.7525 : 0.717 + 0.0355 * Math.min(1, -q.d / 22));
+  function run(
+    l: number,
+    r: number,
+    h: number,
+    low: number,
+    color: number,
+    inset: boolean,
+  ) {
     const w = b.d === 0 ? 0.034 : 0.035;
     mesh.quad(
       a.at(l - 0.035, h),
@@ -110,7 +144,7 @@ function steel(mesh, a, b, open, freight, branch = false) {
         a.at(l + sign * 0.035, h),
       ];
       if (sign > 0) points.reverse();
-      mesh.quad(...points, 0x724732);
+      mesh.quad(...(points as [any, any, any, any]), 0x724732);
     }
     if (inset)
       mesh.quad(
@@ -133,7 +167,7 @@ function steel(mesh, a, b, open, freight, branch = false) {
       !open,
     );
     if (freight) {
-      const offset = (s) =>
+      const offset = (s: number) =>
         -0.39 * Math.min(1, (s + 23) / 19.55, (103 - s) / 19.67);
       run(l + offset(a.rt), r + offset(b.rt), 0.15, 0.04, 0x94816a, false);
     }
@@ -142,12 +176,21 @@ function steel(mesh, a, b, open, freight, branch = false) {
 
 // The Waterloo Spur branches away from the west running line at the
 // north end of the yard. Share the long bearers until both sets clear.
-function turnout(s) {
+function turnout(s: number) {
   const t = Math.max(0, Math.min(1, (s - 120) / 48));
   return 4.15 * (1 - t * t * (3 - 2 * t));
 }
 
-function ties(mesh, line, start, end, west) {
+function ties(
+  mesh: {
+    quad: (a: any, b: any, c: any, d: any, tint: any, detail?: boolean) => void;
+    finish: () => void;
+  },
+  line: any,
+  start: number,
+  end: number,
+  west: boolean,
+) {
   const spacing = 0.66;
   for (let j = Math.ceil(start / spacing); j * spacing < end; j++) {
     const d = j * spacing;
@@ -158,7 +201,7 @@ function ties(mesh, line, start, end, west) {
         ? -1.48
         : -1.253 - (branch < 2.68 ? branch : 0);
     const value = [0xb3ada2, 0xb7b1a5, 0xbab3a6, 0xb2aca1][j & 3];
-    const top = (r, s, y = 0.066) => p.at(r, y, s);
+    const top = (r: number, s: number, y = 0.066) => p.at(r, y, s);
     mesh.quad(
       top(width, -0.1),
       top(width, 0.1),
@@ -183,11 +226,22 @@ function ties(mesh, line, start, end, west) {
   }
 }
 
-function transition(q) {
+function transition(q: ReturnType<typeof railSection>) {
   return Math.max(0, Math.min(1, (-q.p.y - 0.006) / 0.112));
 }
 
-function platform(b, mesh, t, a, c, i, mode) {
+function platform(
+  b: Build,
+  mesh: {
+    quad: (a: any, b: any, c: any, d: any, tint: any, detail?: boolean) => void;
+    finish: () => void;
+  },
+  t: { ballast: MeshStandardMaterial; path: MeshStandardMaterial },
+  a: ReturnType<typeof railSection>,
+  c: ReturnType<typeof railSection>,
+  i: number,
+  mode: string,
+) {
   const sign = i ? 1 : -1;
   const left = i ? -1.51 : -1.74,
     right = i ? 1.74 : 1.51;
@@ -206,20 +260,39 @@ function platform(b, mesh, t, a, c, i, mode) {
     a.at(edge, height),
   ];
   if (sign > 0) points.reverse();
-  mesh.quad(...points, 0x605950);
+  mesh.quad(
+    ...(points as [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ]),
+    0x605950,
+  );
 }
 
-function guideway(b, mesh, t, a, c, i, mode) {
+function guideway(
+  b: Build,
+  mesh: {
+    quad: (a: any, b: any, c: any, d: any, tint: any, detail?: boolean) => void;
+    finish: () => void;
+  },
+  t: { ballast: MeshStandardMaterial; path: MeshStandardMaterial },
+  a: ReturnType<typeof railSection>,
+  c: ReturnType<typeof railSection>,
+  i: number,
+  mode: string,
+) {
   const sign = i ? 1 : -1;
   const flat = mode === "street";
   const road = mode === "road" || mode === "bridge";
-  function side(q, r, h) {
+  function side(q: any, r: number, h: number) {
     if (q.d !== 0) return q.at(r, h);
     // The campus ballast is cut perpendicular to world Z.
     const dz = q.end - q.p.z;
     return [q.p.x + (r - q.z * dz) / q.x, q.p.y + h, q.end];
   }
-  function edge(q, outside = false) {
+  function edge(q: any, outside = false) {
     const k = flat ? 1 : road ? transition(q) : 0;
     const shift = i || q.nf < 81.99 ? 0 : turnout(q.nf);
     const width = (shift + (outside ? 2.17 : 1.89)) * (1 - k) + k * 1.6;
@@ -228,7 +301,7 @@ function guideway(b, mesh, t, a, c, i, mode) {
   }
   const slab =
     flat || mode === "walk" || (road && transition(a) + transition(c) > 1);
-  const mid = (q) =>
+  const mid = (q: ReturnType<typeof railSection>) =>
     side(
       q,
       -sign * (flat ? 1.6 : 1.38),
@@ -244,14 +317,17 @@ function guideway(b, mesh, t, a, c, i, mode) {
   }
   const crown = [outer[0], outer[1], inner[1], inner[0]];
   if (i) crown.reverse();
-  face(b, slab ? t.path : t.ballast, ...crown);
+  face(b, slab ? t.path : t.ballast, ...(crown as [any, any, any, any]));
   const shoulder = [edge(a, true), edge(c, true), outer[1], outer[0]];
   if (i) shoulder.reverse();
-  face(b, slab ? t.path : t.ballast, ...shoulder);
+  face(b, slab ? t.path : t.ballast, ...(shoulder as [any, any, any, any]));
   return inner;
 }
 
-function apron(b, t) {
+function apron(
+  b: Build,
+  t: { ballast: MeshStandardMaterial; path: MeshStandardMaterial },
+) {
   const profile = [
     [-29, 9.65],
     [-24, 7.59],
@@ -259,12 +335,12 @@ function apron(b, t) {
     [-14, 5.61],
     [-9, 5.55],
   ];
-  const edge = (s) => {
+  const edge = (s: number) => {
     const j = Math.min(3, Math.floor((s + 29) / 5));
     const [start, width] = profile[j];
     return width + (profile[j + 1][1] - width) * Math.min(1, (s - start) / 5);
   };
-  const point = (s, r) => {
+  const point = (s: number, r: number): [number, number, number] => {
     const [x, z] = northfield.point(s, r);
     return [x, 0.13 + northfieldGrade(s) * (0.106 / 0.118), z];
   };
@@ -287,18 +363,29 @@ function apron(b, t) {
   );
 }
 
-function spur(b, mesh, t, line) {
+function spur(
+  b: Build,
+  mesh: {
+    quad: (a: any, b: any, c: any, d: any, tint: any, detail?: boolean) => void;
+    finish: () => void;
+  },
+  t: { ballast: MeshStandardMaterial; path: MeshStandardMaterial },
+  line: any,
+) {
   const [end] = northfield.location(1358.9, -2682.9);
-  function section(s) {
+  function section(s: number) {
     if (s > 82) {
       const row = railSection(line, line.northfield + s - northfield.centre);
-      return { at: (r, y, offset) => row.at(r - turnout(s), y, offset) };
+      return {
+        at: (r: number, y: number, offset?: number) =>
+          row.at(r - turnout(s), y, offset),
+      };
     }
     const h = s < -56 ? (-0.118 * (s - end)) / (-56 - end) : northfieldGrade(s);
     const t = Math.min(1, (s - end) / (-31 - end));
     const r = -7.96 + 2.511 * (1 - t) * (1 - t);
     return {
-      at: (u, y, offset = 0) => {
+      at: (u: number, y: number, offset = 0): [number, number, number] => {
         const [x, z] = northfield.point(s + offset, r + u);
         return [x, h + y, z];
       },
@@ -338,13 +425,18 @@ function spur(b, mesh, t, line) {
   }
 }
 
-export function northTrack(b, lines, textures, anchors) {
+export function northTrack(
+  b: Build,
+  lines: any,
+  textures: Record<string, MeshStandardMaterial>,
+  anchors: any,
+) {
   const mesh = trackMesh(b);
   const t = { ballast: textures.ballast, path: textures.path.clone() };
   t.path.polygonOffsetUnits = -9;
   const cuts = sections(lines);
-  function section(distances) {
-    return lines.map((line, i) => {
+  function section(distances: any[]) {
+    return lines.map((line: any, i: number) => {
       const row = railSection(line, distances[i]);
       if (row.d === 0) row.end = lines[1].sample(0).z;
       if (row.d === line.king) joinStreet(row);
@@ -355,14 +447,14 @@ export function northTrack(b, lines, textures, anchors) {
       return row;
     });
   }
-  function segment(a, c, mode) {
+  function segment(a: any, c: any, mode: string) {
     const width = c[0].d - a[0].d;
     if (width > 0.6) {
-      const mid = section(a.map((p, i) => (p.d + c[i].d) / 2));
+      const mid = section(a.map((p: any, i: number) => (p.d + c[i].d) / 2));
       if (
         width > 16 ||
         mid.some(
-          ({ p }, i) =>
+          ({ p }: { p: Car }, i: number) =>
             Math.abs(p.y - (a[i].p.y + c[i].p.y) * 0.5) > 0.0018 ||
             Math.hypot(
               p.x - (a[i].p.x + c[i].p.x) * 0.5,
@@ -381,7 +473,7 @@ export function northTrack(b, lines, textures, anchors) {
       mode === "open" ||
       ((mode === "bridge" || mode === "road") &&
         transition(a[0]) + transition(c[0]) < 1);
-    const inner = [];
+    const inner: any[] = [];
     for (let i = 0; i < 2; i++) {
       const s = (a[i].rt + c[i].rt) / 2;
       const eastEnd = i && mode === "ramp" && s > research.length;
@@ -403,8 +495,8 @@ export function northTrack(b, lines, textures, anchors) {
   for (let j = 0; j < cuts.length - 1; j++) {
     const [at, mode] = cuts[j],
       end = cuts[j + 1][0];
-    segment(section(at), section(end), mode);
-    lines.forEach((line, i) => {
+    segment(section(at), section(end), mode as string);
+    lines.forEach((line: any, i: number) => {
       if (mode === "open") ties(mesh, line, at[i], end[i], !i);
       if (mode === "bridge" || mode === "road") {
         const margin = mode === "bridge" ? 18.1 : 0;

@@ -1,3 +1,4 @@
+import type { Edge } from "./types.ts";
 import { podiumLevel } from "./wcri-podium.ts";
 import { axes } from "./plan.ts";
 import { flight } from "./levels.ts";
@@ -34,7 +35,7 @@ const names = new Set([
   "A3",
   "A4",
 ]);
-export function wcriSite(name, p) {
+export function wcriSite(name: string, p: number[][]) {
   return (
     names.has(name) &&
     p.length > 0 &&
@@ -44,14 +45,17 @@ export function wcriSite(name, p) {
     p[0][1] < -49
   );
 }
-function onSite(x, z) {
+function onSite(x: number, z: number) {
   return x >= 596 && x <= 750 && z >= -251.67 && z <= -49.7;
 }
-export function wcriWalks(t, p) {
+export function wcriWalks(t: string, p: any) {
   if (t !== "footway" && t !== "steps" && t !== "service") return false;
-  return p.some(([x]) => x > 615) && p.every(([x, z]) => onSite(x, z));
+  return (
+    p.some(([x]: number[]) => x > 615) &&
+    p.every(([x, z]: number[]) => onSite(x, z))
+  );
 }
-export function wcriLots(p) {
+export function wcriLots(p: number[][]) {
   return p.length > 0 && p.every(([x, z]) => onSite(x, z));
 }
 // Each module has a jog in plan as well as its own surveyed ridge.
@@ -108,11 +112,11 @@ export const boardSteps = flight(
   3,
 );
 export const officeSteps = [-102.834, -84.212].map((z) =>
-  flight([725.216, wcriGrade(725.216, z), z], [730.634, 11.561, z], 1.874, 16),
+  flight([725.216, wcriGrade(725.216, z)!, z], [730.634, 11.561, z], 1.874, 16),
 );
 // Count the shallow steps between the individual doors and the graded
 // footways. The two central Clayfield doors share the raised gallery.
-export const entrances = [];
+export const entrances: any[] = [];
 for (const [row, counts] of [
   [
     rows[0],
@@ -136,17 +140,18 @@ for (const [row, counts] of [
     ],
   ],
 ]) {
-  for (const [k, side] of [row.court, -row.court].entries()) {
-    for (const [i, [, , u, h, v]] of row.bays.entries()) {
+  for (const [k, side] of [(row as any).court, -(row as any).court].entries()) {
+    for (const [i, [, , u, h, v]] of (row as any).bays.entries()) {
       if (row === rows[2] && k === 1) continue;
       const height =
         row === rows[2] && h > 24
           ? 11.561
           : h - (row === rows[2] ? 12.554 : 11.584);
-      const at = (offset) => row.frame.point(u, v + side * offset);
-      const angle = row.frame.angle + (side > 0 ? 0 : Math.PI);
+      const at = (offset: number) =>
+        (row as any).frame.point(u, v + side * offset);
+      const angle = (row as any).frame.angle + (side > 0 ? 0 : Math.PI);
       const [x, z] = at(5.142);
-      const n = counts[k][i];
+      const n = (counts as any)[k][i];
       const start = 6.529 + n * 0.306;
       const [a, c] = at(start),
         [r, s] = at(6.529);
@@ -170,8 +175,15 @@ for (const [row, counts] of [
     }
   }
 }
-const inside = (x, z, l, n, r, s) => x >= l && x <= r && z >= n && z <= s;
-export function wcriLevel(x, z) {
+const inside = (
+  x: number,
+  z: number,
+  l: number,
+  n: number,
+  r: number,
+  s: number,
+) => x >= l && x <= r && z >= n && z <= s;
+export function wcriLevel(x: number, z: number) {
   if (!inside(x, z, 610, -251.67, 749, -42.18)) return;
   if (z < -165) return podiumLevel(x, z);
   if (z > -135 && z < -52) {
@@ -191,7 +203,7 @@ export function wcriLevel(x, z) {
     // Ease over the two single risers on the approach to the trellis.
     if (z >= -98.193 && z <= -88.904) {
       if (x >= 643.171 && x < 643.584) {
-        const y = wcriGrade(643.171, z);
+        const y = wcriGrade(643.171, z)!;
         return y + ((6.346 - y) * (x - 643.171)) / 0.413;
       }
       if (x >= 658.57 && x < 658.883)
@@ -210,7 +222,7 @@ export function wcriLevel(x, z) {
       return 11.561;
   }
 }
-export function wcriLocation(x, z) {
+export function wcriLocation(x: number, z: number) {
   if (!inside(x, z, 610, -249.44, 747, -51.1)) return;
   if (inside(x, z, 633, -99.111, 701, -88.31)) return "WCRI · Boardwalk";
   if (inside(x, z, 719, -97.136, 728, -89.87)) return "WCRI · Office";

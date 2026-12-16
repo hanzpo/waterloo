@@ -1,6 +1,7 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { king, site } from "./king-south-kit.ts";
 
-export function burgersPriest(mesh) {
+export function burgersPriest(mesh: FrontageMesh) {
   const { p, block, rect, sides } = site(mesh, king);
   const base = rect(14.26, 169.63, 26.57, 176.61);
   const walls = sides(base, -0.067, 3.04, "alum", 0xfcf8eb, true, 3.38);

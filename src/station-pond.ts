@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { Edge } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 // The mapped stormwater pond beside platform 4. Keep these survey points
 // in campus.json water order so the dry bank ends at the exact water edge.
 // Walking grades are 18 mm above the textured terrain.
@@ -22,13 +25,18 @@ const sections = [
   [14,14],[15,14],[15,0],[0,0],
 ];
 
-export function stationBasin(transects) {
+export function stationBasin(
+  transects: { z: number; points: Edge }[] | { z: number; points: any }[],
+) {
   const rows = transects.filter(({ z }) => z >= -166.27 && z <= -109.47);
-  const at = ({ z, points }, i) => [...points[i], z];
+  const at = ({ z, points }: { z?: number; points?: any[] }, i: number) => [
+    ...points![i],
+    z,
+  ];
   const rim = [
     ...rows.map((r) => at(r, 7)),
-    at(rows.at(-1), 8),
-    at(rows.at(-1), 9),
+    at(rows.at(-1)!, 8),
+    at(rows.at(-1)!, 9),
     ...rows
       .slice()
       .reverse()
@@ -40,7 +48,7 @@ export function stationBasin(transects) {
     const [l, r] = sections[n];
     return [rim[l], l === i ? shore[j] : rim[i], shore[r]];
   });
-  function grade(x, z) {
+  function grade(x: number, z: number) {
     for (const [a, b, c] of faces) {
       const u = b[0] - a[0],
         v = b[2] - a[2],
@@ -53,26 +61,30 @@ export function stationBasin(transects) {
         return a[1] + ((b[1] - a[1]) * f + (c[1] - a[1]) * g) / d;
     }
   }
-  function draw(b, t) {
-    const patch = (p, m) =>
+  function draw(
+    b: Build | { floor?: (p: any, h: any, m: any) => void; face: any },
+    t: Record<string, MeshStandardMaterial>,
+  ) {
+    const patch = (p: Edge, m: MeshStandardMaterial) =>
       b.face(
-        p.map(([x, y, z]) => [x, y - inset, z]),
+        p.map(([x, y, z]: any) => [x, y - inset, z]),
         m,
-        p.map(([x, , z]) => [x, z]),
-        p.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3],
+        p.map(([x, , z]: any) => [x, z]),
+        (p.length as any) === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3],
       );
     // Exposed gravel follows the same planes as the earthen upper bank.
-    const toe = (a, c) => a.map((q, i) => q + (c[i] - q) * 0.86);
+    const toe = (a: any, c: number[]) =>
+      a.map((q: number, i: number) => q + (c[i] - q) * 0.86);
     for (const [a, m, c] of faces) {
       const e = toe(a, c);
       if (m[1] === pondLevel + inset) {
         const d = toe(a, m);
-        patch([a, d, e], t.humus);
-        patch([d, m, c, e], t.streambed);
+        patch([a as any, d, e] as any, t.humus);
+        patch([d, m as any, c as any, e], t.streambed);
       } else {
         const d = toe(m, c);
-        patch([a, m, d, e], t.humus);
-        patch([d, c, e], t.streambed);
+        patch([a as any, m as any, d, e], t.humus);
+        patch([d, c as any, e] as any, t.streambed);
       }
     }
   }

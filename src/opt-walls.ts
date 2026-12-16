@@ -1,6 +1,6 @@
 // Foot heights, collision radius, camera obstruction and chains of X/Z.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [2.738,11.255,0.118,1, [
     [106.88,-592.77,106.91,-592.77,107.3,-592.77],
     [113.88,-592.77,115.11,-592.77,149.1,-592.77,149.13,-592.77],

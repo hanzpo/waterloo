@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { Build, textures as t } from "./build.ts";
@@ -28,7 +29,7 @@ const pi = Math.PI,
   black = 0x28272a,
   silver = 0x999996,
   ivory = 0xdad7cd;
-function floor(b, outline, y) {
+function floor(b: Build, outline: number[][], y: number) {
   b.floor(outline, 0.009, t.broadloom);
   const xs = outline.map((p) => p[0]),
     zs = outline.map((p) => p[1]);
@@ -43,8 +44,23 @@ function floor(b, outline, y) {
 }
 // A shallow recess hides the roller and pelmet. The aluminium tray and
 // full-width writing surface stay visible below the projected image.
-function boards(b, x, z, a, w, down = true) {
-  function section(h, delta, width, H, d, c, m) {
+function boards(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  w: number,
+  down = true,
+) {
+  function section(
+    h: number,
+    delta: number,
+    width: number,
+    H: number,
+    d: number,
+    c: number,
+    m?: T.MeshStandardMaterial,
+  ) {
     b.box(
       x + Math.sin(a) * delta,
       h,
@@ -77,7 +93,14 @@ function boards(b, x, z, a, w, down = true) {
     section(2.783 - height, 0.178, w - 0.037, 0.046, 0.059, 0x363337);
   } else section(2.804, 0.157, w - 0.044, 0.044, 0.077, black);
 }
-function foldingWall(b, x, z, width, angle, count) {
+function foldingWall(
+  b: Build,
+  x: number,
+  z: number,
+  width: number,
+  angle: number,
+  count: number,
+) {
   const span = width / count,
     c = Math.cos(angle),
     s = Math.sin(angle);
@@ -101,7 +124,7 @@ function foldingWall(b, x, z, width, angle, count) {
     }
   }
 }
-function northRooms(b) {
+function northRooms(b: Build) {
   for (const [i, c] of [2.735, 12.699].entries()) {
     const lo = i === 0 ? -2.232 : 7.753,
       hi = i === 0 ? 7.753 : 17.635;
@@ -135,7 +158,7 @@ function northRooms(b) {
     b.box(-12.653, 0.165, z, 0.026, 0.082, 0.198, black);
   }
 }
-function hall(b) {
+function hall(b: Build) {
   // Both halves have a screen along the back. The first room also
   // has a larger projection surface on the end opposite the divider.
   floor(
@@ -188,7 +211,7 @@ function hall(b) {
   b.box(14.437, 1.502, 8.514, 2.478, 2.951, 0.046, 0xbbafa0);
   b.box(14.437, 2.993, 8.525, 2.511, 0.063, 0.067, silver);
 }
-function meeting(b) {
+function meeting(b: Build) {
   // 2343 has a presentation wall and direct light from the sidelight.
   floor(
     b,
@@ -277,10 +300,19 @@ function meeting(b) {
   b.sign(12.254, 2.627, 15.596, 0.442, 0.154, 0, "2349");
 }
 const soft = new RoundedBoxGeometry(1, 1, 1, 1, 0.086);
-function lounge(b, x, z, a) {
+function lounge(b: Build, x: number, z: number, a: number) {
   const angle = Math.sin(a),
     c = Math.cos(a);
-  function pad(u, v, y, w, h, d, colour, pitch = 0) {
+  function pad(
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    d: number,
+    colour: number,
+    pitch = 0,
+  ) {
     b.shape(
       soft,
       x + u * c + v * angle,
@@ -313,7 +345,7 @@ function lounge(b, x, z, a) {
   }
   b.contact(x, z, 1.006, 1.027, 0.007, a);
 }
-function tableTennis(b) {
+function tableTennis(b: Build) {
   const [x, z] = ping;
   for (const d of [-1, 1]) {
     b.box(x, 0.741, z + d * 0.687, 1.525, 0.038, 1.364, 0x224561);
@@ -364,7 +396,7 @@ function tableTennis(b) {
   }
 }
 const steel = 0x747678;
-function pitchSpace(b) {
+function pitchSpace(b: Build) {
   for (const [x, z, a] of pitchChairs) lounge(b, x, z, a);
   tableTennis(b);
   b.box(0.373, 0.244, 6.374, 0.622, 0.458, 12.181, black);
@@ -372,12 +404,12 @@ function pitchSpace(b) {
   for (const z of [2.147, 5.151, 8.287, 11.134])
     b.box(0.69, 0.336, z, 0.041, 0.103, 0.164, 0x777773);
 }
-export function engineeringConrad(world) {
+export function engineeringConrad(world: World | Build) {
   for (const [label, draw, x, z] of [
     ["2324 / 2328", northRooms, -7.54, 7.78],
     ["2317 / 2357", hall, 13.52, 4.91],
     ["2343 / Team rooms", meeting, 7.87, 16.67],
-  ]) {
+  ] as [string, (b: Build) => void, number, number][]) {
     const b = new Build(Infinity);
     draw(b);
     addRoom(world, b, conrad, "E7 " + label, x, z, 31);

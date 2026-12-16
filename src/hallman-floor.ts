@@ -15,18 +15,27 @@ const S = 0,
   W = -E;
 export const eastEntrance = [33.754, -40.061];
 export function hallmanDoor(
-  name,
-  u,
-  v,
-  a,
-  w,
-  y,
-  kind = "lecture",
-  options = {},
+  name: string,
+  u: number,
+  v: number,
+  a: number,
+  w: number,
+  y: number | string,
+  kind:
+    | string
+    | { building: string; internal: boolean; assist: boolean } = "lecture",
+  options:
+    | number
+    | {
+        internal?: boolean;
+        hinge?: number;
+        swing?: number;
+        assist?: boolean;
+      } = {},
 ) {
-  return healthDoor("LHI", name, u, v, a, w, y, kind, options);
+  return healthDoor("LHI", name, u, v, a, w, y as number, kind, options);
 }
-export const hallmanWorld = (d) => {
+export const hallmanWorld = (d: ReturnType<typeof healthDoor>) => {
   const [x, z] = hFrame.point(d.x, d.z);
   return { ...d, x, z, angle: d.angle + hFrame.angle };
 };
@@ -76,7 +85,7 @@ export const northDoors = [
   ),
   d(
     "1801 Columbia",
-    ...eastEntrance,
+    ...(eastEntrance as [number]),
     2.389 - hFrame.angle,
     2.478,
     one,
@@ -103,7 +112,7 @@ export const step1814 = flight(
   1.526,
   6,
 );
-function flights(high, i) {
+function flights(high: number, i: number) {
   const low = hallmanLevels[i];
   const d0 = i ? low : hallmanLanding,
     dm = i ? 6.414 : 2.761;
@@ -184,7 +193,7 @@ export const northFloor = [
   [30.848, -42.942],
   [30.848, -45.186],
 ];
-export const upperNorth = (i) => {
+export const upperNorth = (i: number) => {
   const p = northFloor.slice();
   if (i === 1) {
     p.splice(20, 3, [19.016, -40.547]);
@@ -208,12 +217,12 @@ export const upperNorth = (i) => {
   return p;
 };
 
-function closest(value, list) {
+function closest(value: number, list: number[]) {
   return list.reduce((a, y) =>
     Math.abs(value - y) < Math.abs(value - a) ? y : a,
   );
 }
-export function northLevel(u, v, h = 0) {
+export function northLevel(u: number, v: any, h = 0) {
   if (u < -17.17 || u > 35.191 || v < -61.91 || v > -35.149) return;
   const cur = closest(h, hallmanLevels);
   if (u < -10.956 && v >= -50.391) {
@@ -255,7 +264,7 @@ export function northLevel(u, v, h = 0) {
   if (onPlan(u, v, northPlates[i]) || onPlan(u, v, junction)) return cur;
 }
 export const northPlates = [northFloor, upperNorth(1), upperNorth(2)];
-export function northLocation(u, v, h) {
+export function northLocation(u: number, v: number, h: number) {
   const y = northLevel(u, v, h);
   if (y === undefined) return "";
   if (onPlan(u, v, junction))

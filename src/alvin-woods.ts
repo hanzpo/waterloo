@@ -8,7 +8,7 @@ export const woodsDoors = [
   { ...woods.door("DAWB", -19.821, -3.168, 0, 2.174, floors[0]), hardware: 0xb2b3ad },
 ];
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1138 || x > 1190 || z < 276 || z > 320) return;
   return woods.local(x, z);
 }
@@ -16,8 +16,8 @@ function site(x, z) {
 // Both stair towers stack four pairs of flights at the same coordinates.
 // Use the nearest tread on this side of the central wall, including the
 // half landing that joins the two directions.
-function stairs(u, v, height) {
-  let middle, top;
+function stairs(u: number, v: number, height: number) {
+  let middle: number, top: number;
   if (u >= -22.548 && u <= -18.648 && v >= -11.679 && v <= -5.822) {
     middle = -20.598;
     top = -5.822;
@@ -27,7 +27,7 @@ function stairs(u, v, height) {
   } else return;
   const step = Math.floor((top - v) / 0.299);
   const t = step >= 12 ? 0.5 : (u < middle ? step + 1 : 24 - step) / 24;
-  let closest;
+  let closest!: number;
   for (let i = 1; i < floors.length; i++) {
     const y = floors[i - 1] + t * (floors[i] - floors[i - 1]);
     if (closest === undefined || Math.abs(y - height) < Math.abs(closest - height))
@@ -36,11 +36,11 @@ function stairs(u, v, height) {
   return closest;
 }
 
-function floorAt(height) {
+function floorAt(height: number) {
   return floors.reduce((a, b) => Math.abs(b - height) < Math.abs(a - height) ? b : a);
 }
 
-export function woodsLevel(x, z, height = 0) {
+export function woodsLevel(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -53,7 +53,7 @@ export function woodsLevel(x, z, height = 0) {
   return 0.113;
 }
 
-export function woodsName(x, z, height = 0) {
+export function woodsName(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p || !onPlan(...p, outline)) return "";
   const [u, v] = p;

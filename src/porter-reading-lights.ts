@@ -1,5 +1,6 @@
 // The window rows run with the stacks. The ceiling grid is fixed in
 // world coordinates, so fixture edges follow the same 24 inch module.
+import type { Build } from "./build.ts";
 import { DoubleSide, MeshStandardMaterial, RepeatWrapping } from "three";
 import { axes } from "./plan.ts";
 import { canvas, PI, textures as t } from "./build.ts";
@@ -19,7 +20,15 @@ const uv = [
   [1, 1],
   [0, 1],
 ];
-function rectangle(b, x, y, z, w, d, m) {
+function rectangle(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  m: MeshStandardMaterial,
+) {
   b.face(
     [
       [x - w, y, z - d],
@@ -31,15 +40,15 @@ function rectangle(b, x, y, z, w, d, m) {
     uv,
   );
 }
-function fan(b, x, y, z) {
+function fan(b: Build, x: number, y: number, z: number) {
   rectangle(b, x, y - 0.009, z, 0.29, 0.29, trim);
   rectangle(b, x, y - 0.014, z, 0.242, 0.242, recess);
   rectangle(b, x, y - 0.02, z, 0.213, 0.213, returnPaint);
   rectangle(b, x, y - 0.025, z, 0.151, 0.151, trim);
   rectangle(b, x, y - 0.03, z, 0.103, 0.103, returnPaint);
 }
-export function strips(b, n, h) {
-  function light(u, v, turn = false) {
+export function strips(b: Build, n: number, h: number) {
+  function light(u: number, v: number, turn = false) {
     const x = u * tile,
       z = v * tile,
       w = turn ? 0.296 : 0.601,
@@ -80,7 +89,7 @@ export function strips(b, n, h) {
     light(94.5, Math.round(z / tile), true);
 }
 
-let slots;
+let slots: MeshStandardMaterial;
 function slottedRegister() {
   if (!slots) {
     const map = canvas(256, 64, (g, w, h) => {
@@ -104,16 +113,21 @@ const drops = [
   [0.36, 0.28, 0.14, 0.21, 0.29, 0.37, 0.26, 0.26, 0.41, 0.13, 0.14, 0.19],
   [0.12, 0.17, 0.18, 0.29, 0.33, 0.37, 0.35, 0.14, 0.19, 0.22, 0.31, 0.24],
 ];
-export function convectors(b, n) {
+export function convectors(b: Build, n: number) {
   for (const [face, a] of [0, PI, -PI / 2, PI / 2].entries()) {
     const { point } = axes(62.16, 189.62, a);
-    const at = (u, y, v) => {
+    const at = (u: number, y: number, v: number): [number, number, number] => {
       const [x, z] = point(u, v);
       return [x, y, z];
     };
     // Use the physical width of each edge at the mitre, so perforations
     // stay straight even as the sloping cover changes width at the ends.
-    const run = ([y, v], [h, w], finish, pitch = 32) => {
+    const run = (
+      [y, v]: number[],
+      [h, w]: number[],
+      finish: MeshStandardMaterial,
+      pitch = 32,
+    ) => {
       b.face([at(-v, y, v), at(-w, h, w), at(w, h, w), at(v, y, v)], finish, [
         [(16 - v) / pitch, 0],
         [(16 - w) / pitch, 1],
@@ -136,7 +150,7 @@ export function convectors(b, n) {
       for (const dx of [-0.6858, 0.6858]) {
         const x = centre + dx,
           base = 2.424 - drop * (n === 10 ? 0.88 : n === 6 ? 1.24 : 1.489);
-        const shade = (hi, lo, m) =>
+        const shade = (hi: number, lo: number, m: MeshStandardMaterial) =>
           b.face(
             [
               at(x - 0.212, lo, 16.012),

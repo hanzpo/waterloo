@@ -1,6 +1,33 @@
+import type { Walls } from "./motion.ts";
+import type { Point } from "./types.ts";
 // Odd-even containment for the concave public walkways. The polygons are
 // also used for the visible floor so stepping outside changes the HUD there.
-export function onPlan(x, z, points) {
+export interface Frame {
+  angle: number;
+  point(u: number, v?: number): Point;
+  local(x: number, z: number): Point;
+  door(
+    building: string,
+    u: number,
+    v: number,
+    a: number,
+    width: number,
+    y: number,
+    internal?: boolean,
+  ): PlanDoor;
+}
+
+export interface PlanDoor {
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+}
+
+export function onPlan(x: number, z: number, points: number[][]) {
   let inside = false;
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
     const [x0, z0] = points[j],
@@ -11,7 +38,11 @@ export function onPlan(x, z, points) {
   return inside;
 }
 
-export function insetRun(a, b, inset) {
+export function insetRun(
+  a: number[],
+  b: number[],
+  inset: number,
+): [number[], number[]] {
   const dx = b[0] - a[0],
     dz = b[1] - a[1];
   const length = Math.hypot(dx, dz);
@@ -25,15 +56,26 @@ export function insetRun(a, b, inset) {
 
 // Convert between a floor drawing's orthogonal axes and the campus grid.
 // The same transform places the walls, movable doors and floor probes.
-export function axes(x0, z0, angle) {
+export function axes(x0: number, z0: number, angle: number): Frame {
   const c = Math.cos(angle),
     s = Math.sin(angle);
-  const point = (u, v) => [x0 + c * u + s * v, z0 - s * u + c * v];
-  const local = (x, z) => [
+  const point = (u: number, v: number): Point => [
+    x0 + c * u + s * v,
+    z0 - s * u + c * v,
+  ];
+  const local = (x: number, z: number): Point => [
     (x - x0) * c - (z - z0) * s,
     (x - x0) * s + (z - z0) * c,
   ];
-  const door = (building, u, v, a, width, y, internal = false) => {
+  const door = (
+    building: string,
+    u: number,
+    v: number,
+    a: number,
+    width: number,
+    y: number,
+    internal = false,
+  ) => {
     const [x, z] = point(u, v);
     return { building, x, z, width, angle: angle + a, y, internal };
   };
@@ -42,10 +84,18 @@ export function axes(x0, z0, angle) {
 
 // Register the collisions in the same frame as a floor mesh. This keeps the
 // original drawing coordinates in the modelling code, including seat banks.
-export function floorWalls(walls, frame) {
-  const add = (a, b, ...args) =>
-    walls.add(frame.point(...a), frame.point(...b), ...args);
-  function rect(x, z, w, d, high = true) {
+export function floorWalls(walls: Walls, frame: Pick<Frame, "point">) {
+  const add = (
+    a: number[],
+    b: number[],
+    ...args: [r?: number, high?: boolean, travel?: number]
+  ) =>
+    walls.add(
+      frame.point(...(a as Point)),
+      frame.point(...(b as Point)),
+      ...args,
+    );
+  function rect(x: number, z: number, w: number, d: number, high = true) {
     const corners = [
       [x - w / 2, z - d / 2],
       [x + w / 2, z - d / 2],

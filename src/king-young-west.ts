@@ -1,8 +1,10 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { awning, cap, face, p, paving, plane, plant, shop, split, upper, wall, youngWalk } from "./king-young-kit.ts";
 
 const iron = 0x342a27, pearl = 0xccc3ae, green = 0x2b453d;
 
-export function waxonomy(g, detail) {
+export function waxonomy(g: FrontageMesh, detail: FrontageMesh) {
   const a = [-17.83, 634.35], b = [-17.83, 629.06], c = [-20.51, 626.34];
   const d = [-20.51, 616.08], e = [-39.86, 616.08], k = [-39.86, 634.35];
   const h = 7.18;
@@ -22,7 +24,7 @@ export function waxonomy(g, detail) {
   for (const [f, l, r, centers] of [
     [outer, a, b, [1.43, 3.81]], [corner, b, c, [1.92]], [front, c, d, [1.44, 4, 6.43, 8.88]],
     [north, d, e, [1.9, 4.54, 7.18, 9.82, 14.5, 17.14]], [back, e, k, [2.9, 6.05, 11.2, 15.06]],
-  ]) {
+  ] as [Frontage, number[], number[], number[]][]) {
     const t = face(detail, l, r);
     for (const [i, x] of centers.entries())
       upper(f, t, x, 1.12, 4.41, 6.64, "ventWindow", 0x734332, i % 2 ? 0xe4d8ca : 0xfbf6ed);
@@ -40,7 +42,7 @@ export function waxonomy(g, detail) {
     [629.06, -17.83, -16.87], [634.35, -17.83, -16.79]]);
 }
 
-export function optical(g, detail) {
+export function optical(g: FrontageMesh, detail: FrontageMesh) {
   const a = [-17.52, 653.91], b = [-17.52, 634.35], c = [-39.86, 634.35], d = [-39.86, 653.91];
   const h = 7.79;
   const f = shop(g, a, b, h, "stone", [
@@ -52,7 +54,7 @@ export function optical(g, detail) {
   ]);
   const trim = face(detail, a, b);
   for (const [l, r, sign] of [[0.3, 5.94, "super"], [6.04, 7.77, "piercd"],
-    [7.84, 12.31, "headline"], [14.92, 19.28, "smokeTime"]]) {
+    [7.84, 12.31, "headline"], [14.92, 19.28, "smokeTime"]] as [number, number, string][]) {
     f.panel(l, r, 2.79, 3.66, sign, 0.061);
     trim.box(l, r, 2.731, 2.799, -0.004, 0.09, iron);
   }
@@ -76,7 +78,7 @@ export function optical(g, detail) {
   paving(g, [[653.91, -39.86, -16.52], [655.96, -39.86, -16.49]], "asphalt");
 }
 
-function steepRoof(g, f, length, reach, eave, ridge, hip) {
+function steepRoof(g: FrontageMesh, f: Frontage, length: number, reach: number, eave: number, ridge: number, hip: string) {
   const q = f.point, u = length / 2;
   const a = q(0), b = q(u), c = q(length);
   const d = q(0, -reach), e = q(u, -reach), h = q(length, -reach);
@@ -87,7 +89,7 @@ function steepRoof(g, f, length, reach, eave, ridge, hip) {
   for (const [l, r] of [[b, c], [e, d]]) g.wall(l, r, eave - 0.04, [eave, ridge], hip);
 }
 
-export function roost(g, detail) {
+export function roost(g: FrontageMesh, detail: FrontageMesh) {
   const a = [-17.4, 666.81], b = [-17.4, 655.96], c = [-26.78, 655.96], d = [-26.78, 666.81];
   const f = shop(g, a, b, 6.34, "whiteBrick", [
     [0.87, 2.01, "sash", 0.67, 2.51], [4.3, 5.67, "darkDoor", 0, 2.57, 0.263],
@@ -131,7 +133,7 @@ export function roost(g, detail) {
   paving(g, [[673.21, -40.31, -16.26], [675.82, -40.31, -16.22]], "asphalt");
 }
 
-function barFace(g, detail, a, b, n, door, signs, shade) {
+function barFace(g: FrontageMesh, detail: FrontageMesh, a: number[], b: number[], n: number, door: number, signs: [number, number, string][], shade: number[]) {
   const f = face(g, a, b), t = face(detail, a, b), step = f.length / n;
   const fill = Array.from({ length: n }, (_, j) => {
     const x = step * (j + 0.5), w = step * (j === door ? 0.31 : 0.264);
@@ -141,10 +143,10 @@ function barFace(g, detail, a, b, n, door, signs, shade) {
   for (let i = 0; i <= n; i++) {
     const u = i * step;
     const x = i === n ? f.length : fill[i][0], l = i === 0 ? 0 : fill[i - 1][1];
-    t.box(l + 0.008, x - 0.008, -0.04, 0.84, -0.005, 0.049, "black");
+    t.box((l as number) + 0.008, (x as number) - 0.008, -0.04, 0.84, -0.005, 0.049, "black");
     if (i < n && i > 0) {
       f.panel(u - 0.23, u + 0.23, 1.73, 2.37, "lamp", 0.038);
-      t.box(x - 0.12, x + 0.025, 0.835, 3.16, -0.02, 0.124, "black", iron, true);
+      t.box((x as number) - 0.12, (x as number) + 0.025, 0.835, 3.16, -0.02, 0.124, "black", iron, true);
     }
   }
   f.panel(0, f.length, 3.23, 4.37, 0x115964);
@@ -164,7 +166,7 @@ function barFace(g, detail, a, b, n, door, signs, shade) {
   return f;
 }
 
-export function pub(g, detail) {
+export function pub(g: FrontageMesh, detail: FrontageMesh) {
   const a = [-17.16, 694.9], b = [-17.16, 675.82], c = [-40.31, 675.82], d = [-40.31, 694.9];
   const f = barFace(g, detail, a, b, 5, 2, [[0.49, 4.58, "pub"], [6.48, 6.22, "ribbon"], [14.14, 4.53, "pub"]], [4.31, 14.53]);
   const m = [-34.23, 694.9];

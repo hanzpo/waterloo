@@ -1,12 +1,25 @@
+import type { Group } from "three";
+import type { World } from "./world.ts";
 import { axes } from "./plan.ts";
 import { courtArrivals } from "./uwp-court-floor.ts";
 import { towerFrame } from "./uwp-floor.ts";
 
 // Measurements along the Eby rail. The taller grasses frame the left
 // approach and lower beds leave the bench and accessible walk clear.
-const entry = (u, v) => towerFrame.point(u - 0.101, v + 0.463);
+const entry = (u: number, v: number) => towerFrame.point(u - 0.101, v + 0.463);
 
-export function towerShrubs(world, hazel, placeCopies) {
+export function towerShrubs(
+  world: World,
+  hazel: any,
+  placeCopies: (
+    world: World,
+    model: any,
+    poses: any,
+    length: number,
+    axis?: string,
+    heightScale?: number,
+  ) => Group,
+) {
   const hedge = [
     [2.767, -17.384, 1.718, 1.423],
     [3.792, -17.067, 0.453, 1.266],
@@ -17,15 +30,25 @@ export function towerShrubs(world, hazel, placeCopies) {
     [-7.517, -16.97, 0.198, 0.936],
   ].map(([u, v, angle, width]) => [...entry(u, v), angle, width, null, -0.116]);
   const planting = placeCopies(world, hazel, hedge, 1, "z", 1.058);
-  for (const { material } of planting.children) {
+  for (const { material } of planting.children as any[]) {
     material.color.setRGB(1.22, 1.16, 0.932);
     material.emissiveMap = material.map;
     material.emissive.copy(material.color).multiplyScalar(0.104);
   }
 }
 
-export function towerFlowers(set, sedge, blooms) {
-  const rooted = (poses) =>
+export function towerFlowers(
+  set: (
+    model: any,
+    width: number,
+    points: number[][],
+    range: number,
+    tint?: number[],
+  ) => void,
+  sedge: any,
+  blooms: any,
+) {
+  const rooted = (poses: number[][]) =>
     poses.map(([u, v, angle, size]) => [...entry(u, v), angle, size, -0.055]);
   set(
     sedge,
@@ -57,7 +80,7 @@ export function towerFlowers(set, sedge, blooms) {
 
 // Distances from the centre of each entrance to occupied hoop gaps.
 export function courtCycles() {
-  const poses = [];
+  const poses: number[][] = [];
   for (const [id, centre, depth, offsets] of [
     ["WAN", 6.257, 1.106, [-0.637, 0.637]],
     ["WAS", 7.182, 1.137, [0.637]],
@@ -67,8 +90,8 @@ export function courtCycles() {
     ["WIS", -6.397, 1.116, [-0.956, -0.319, 0.956]],
     ["WEN", -4.313, 1.174, [0]],
     ["WES", 5.883, 1.233, [-0.637, 0]],
-  ]) {
-    const door = courtArrivals.find((point) => point.id === id);
+  ] as [string, number, number, number[]][]) {
+    const door = courtArrivals.find((point) => point.id === id)!;
     const frame = axes(door.x, door.z, door.angle + Math.PI);
     for (const offset of offsets) {
       const i = poses.length;

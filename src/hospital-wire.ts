@@ -1,3 +1,6 @@
+import type { Texture } from "three";
+import type { Group } from "three";
+import type { Edge } from "./types.ts";
 import { unionContacts } from "./allen-wire.ts";
 import { hospital, hospitalHeight } from "./hospital-platform.ts";
 import { hospitalRails } from "./ion-hospital-route.ts";
@@ -60,15 +63,15 @@ const garage = [
   [13.02, 255.65, 13.1, 251.28, 6.65, 5.22],
 ];
 
-export function hospitalWire(group, edges, map) {
+export function hospitalWire(group: Group, edges: Edge[], map: Texture) {
   const kit = wireBuilder(group, edges, map);
   const last = unionContacts();
-  let index = 1, diverging;
+  let index = 1, diverging!: [number, number];
   for (const [s, r, height] of supports) {
     while (index < hospitalRails.length - 1 && hospitalRails[index][0] < s) index++;
     const a = hospitalRails[index - 1], b = hospitalRails[index];
     const t = (s - a[0]) / (b[0] - a[0]);
-    const rail = (i) => a[i] + (b[i] - a[i]) * t - r;
+    const rail = (i: number) => a[i] + (b[i] - a[i]) * t - r;
     const p = point(s, r), base = hospitalHeight(...p);
     kit.carry(last, p, angle, rail(1), rail(2), height, base, base ? 0.105 : 0.15);
     if (s === 275.64) diverging = last[1];
@@ -76,7 +79,7 @@ export function hospitalWire(group, edges, map) {
   }
   const post = point(258.09, 0.72);
   kit.mast(post, 7.1, 0.12, 0.024);
-  function junction(name, s, corners, north, south) {
+  function junction(name: string, s: number, corners: number[][], north: number[], south: number[]) {
     const arms = corners.map(([u, a, v, b, w, e]) => [u, a - s, v, b - s, w, e]);
     kit.junction(name, point(s), angle, arms, north, south);
   }
@@ -125,25 +128,25 @@ const wellingtonArms = [
   [19.43, 874.03, 23.52, 868.6, 5.8, 6.26],
 ];
 
-export function kciWire(key, group, edges, map) {
+export function kciWire(key: string, group: Group, edges: Edge[], map: Texture) {
   const first = key === "4_7";
   const kit = wireBuilder(group, edges, map);
-  const [a, b] = first ? supports.at(-1) : kci.at(-1);
+  const [a, b] = (first ? supports.at(-1) : kci.at(-1))!;
   const last = first
     ? [point(a, -1.41), point(a, 2.86)]
     : [point(a, b - 2.135), point(a, b + 2.135)];
   for (const [s, r, height] of first ? kci : wellington)
     kit.carry(last, point(s, r), angle, -2.135, 2.135, height);
 
-  function junction(name, s, r, corners, north, south) {
+  function junction(name: string, s: number, r: number, corners: number[][], north: number[], south: number[]) {
     const arms = corners.map(([u, v, x, y, w, e]) => [u - r, v - s, x - r, y - s, w, e]);
-    kit.junction(name, point(s, r), angle, arms, point(...north), point(...south));
+    kit.junction(name, point(s, r), angle, arms, point(...(north as [number])), point(...(south as [number])));
   }
   if (first) {
-    junction("kingKci", 405, 0.8, school, supports.at(-1), kci[0]);
+    junction("kingKci", 405, 0.8, school, supports.at(-1)!, kci[0]);
   } else {
     junction("kingAgnes", 657.7, 2.7, agnes, wellington[0], wellington[1]);
-    junction("kingWellington", 846, 7.6, wellingtonArms, wellington.at(-2), wellington.at(-1));
+    junction("kingWellington", 846, 7.6, wellingtonArms, wellington.at(-2)!, wellington.at(-1)!);
   }
   kit.finish(first ? "King at KCI" : "King at Agnes and Wellington");
 }

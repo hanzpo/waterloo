@@ -1,6 +1,14 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 // Blue steel workshop doors. Offset the vision panel toward the latch so
 // a pair has two small lights with a clear view through to the shop floor.
-export function workshopLeaf(leaf, door, w, side, glass) {
+export function workshopLeaf(
+  leaf: Build,
+  door: any,
+  w: number,
+  side: number,
+  glass: MeshStandardMaterial,
+) {
   const u = -side * (w - 0.291);
   const x = -side * w * 0.5;
   const blue = door.y > 5 ? 0x8f6a4a : 0x38618a;

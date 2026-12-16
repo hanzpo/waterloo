@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { onPlan } from "./plan.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { planWalls } from "./plan-walk.ts";
@@ -18,21 +20,22 @@ import { ec5Frame, ec5Levels } from "./ec5-frame.ts";
 const { local, point } = ec5Frame;
 const [main] = ec5Levels;
 const stairs = climbs.map(([a, b, width, count]) => {
-  const campus = ([u, y, v]) => {
+  const campus = ([u, y, v]: any) => {
     const [x, z] = point(u, v);
     return [x, y, z];
   };
-  return flight(campus(a), campus(b), width, count);
+  return flight(campus(a), campus(b), width as number, count as number);
 });
-const nearby = (x, z) => x >= 438 && x <= 505 && z >= -365 && z <= -294;
+const nearby = (x: number, z: number) =>
+  x >= 438 && x <= 505 && z >= -365 && z <= -294;
 // The public aisle follows the curve of the seat bank. Blend the nosings
 // for walking while leaving seats at their actual riser elevations.
-function theatre(u, v) {
+function theatre(u: number, v: number) {
   if (v < 28.195 || v > 37.384 || u < 9.966 || u > 24.57) return main;
   if (u >= 22.977) {
     if (v <= 31.151) return main;
-    if (v >= 34.057) return rows.at(-1)[1];
-    return main + ((v - 31.151) * (rows.at(-1)[1] - main)) / 2.906;
+    if (v >= 34.057) return rows.at(-1)![1];
+    return main + ((v - 31.151) * (rows.at(-1)![1] - main)) / 2.906;
   }
   const q = u - 21.86 + Math.sqrt(21.86 ** 2 - (v - 32.767) ** 2);
   // Keep the centre of each tread flat under the aisle seats.
@@ -44,28 +47,28 @@ function theatre(u, v) {
     const t = Math.max(0, (q - stop + halfStep) / (2 * halfStep));
     return high + t * (low - high);
   }
-  return rows.at(-1)[1];
+  return rows.at(-1)![1];
 }
 
-function storey(h) {
+function storey(h: any) {
   for (let i = 1; i < ec5Levels.length; i++)
     if (h < (ec5Levels[i - 1] + ec5Levels[i]) / 2) return i - 1;
   return ec5Levels.length - 1;
 }
-export function ec5Level(x, z, h = 0) {
+export function ec5Level(x: number, z: number, h: number | Matrix4 = 0) {
   if (!nearby(x, z)) return;
   const [u, v] = local(x, z);
   const i = storey(h);
   if (!onPlan(u, v, outline[i ? 1 : 0])) return ec5Approach(x, z);
   for (const f of stairs) {
     const y = f.tread(x, z);
-    if (y !== undefined && Math.abs(h - y) < 0.82) return y;
+    if (y !== undefined && Math.abs((h as number) - y) < 0.82) return y;
   }
   for (const [y, p] of landings)
-    if (Math.abs(h - y) < 0.82 && onPlan(u, v, p)) return y;
+    if (Math.abs((h as number) - y) < 0.82 && onPlan(u, v, p)) return y;
   return i ? ec5Levels[i] : theatre(u, v);
 }
-export function ec5Location(x, z, h = main) {
+export function ec5Location(x: number, z: number, h = main) {
   if (!nearby(x, z)) return;
   const i = storey(h);
   const [u, v] = local(x, z);
@@ -99,7 +102,7 @@ export function ec5Location(x, z, h = main) {
 const endSeats = (rows.length - 1) * 2;
 const flatSeats = roomSeats("EC5", rooms, aisleSeats.slice(endSeats));
 const theatreSeats = aisleSeats.slice(0, endSeats);
-export function ec5SeatNear(x, z, h) {
+export function ec5SeatNear(x: number, z: number, h: number) {
   if (!nearby(x, z)) return;
   const [u, v] = local(x, z);
   let seat = flatSeats(u, v, h);
@@ -133,7 +136,7 @@ export function ec5SeatNear(x, z, h) {
   return { ...seat, x: sx, z: sz, approach: [x, z, h] };
 }
 
-export function ec5Walls(walls) {
+export function ec5Walls(walls: Walls) {
   planWalls(walls, layers, point);
   for (const f of stairs) stairEdges(walls, f);
 }

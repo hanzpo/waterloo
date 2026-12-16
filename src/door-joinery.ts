@@ -1,3 +1,6 @@
+import type { Painter } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { Door } from "./types.ts";
 import * as T from "three";
 import { canvas, textures as t } from "./build.ts";
 
@@ -5,13 +8,13 @@ import { canvas, textures as t } from "./build.ts";
 // both sides of a glass box doubles its tint and makes the edge shimmer.
 const sheet = new T.PlaneGeometry();
 export function pane(
-  build,
-  x,
-  y,
-  z,
-  w,
-  h,
-  glass,
+  build: Build,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  glass: T.MeshStandardMaterial,
   colour = 0xffffff,
   rotation = 0,
 ) {
@@ -31,8 +34,8 @@ function extrusion() {
     [-0.5, 0.44],
     [-0.5, -0.44],
   ];
-  const vertices = [],
-    indices = [];
+  const vertices: number[] = [],
+    indices: number[] = [];
   for (let i = 0; i < profile.length; i++) {
     const [x, z] = profile[i],
       [u, v] = profile[(i + 1) % profile.length];
@@ -47,7 +50,16 @@ function extrusion() {
   return g;
 }
 const section = extrusion();
-export function rail(build, x, y, z, w, h, d, colour) {
+export function rail(
+  build: Build,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  colour: number,
+) {
   const upright = w < h;
   build.shape(
     section,
@@ -67,7 +79,7 @@ export function rail(build, x, y, z, w, h, d, colour) {
 
 // Adhesive vinyl sits on the glass. Cutouts write depth before the glazing
 // pass so a distant pane cannot pull a nearer sticker behind it.
-export function vinyl(w, h, draw) {
+export function vinyl(w: number, h: number, draw: Painter) {
   return new T.MeshStandardMaterial({
     map: canvas(w, h, draw),
     alphaTest: 0.45,
@@ -76,7 +88,7 @@ export function vinyl(w, h, draw) {
   });
 }
 
-let caution;
+let caution: T.MeshStandardMaterial;
 export function cautionLabel() {
   return (caution ??= vinyl(128, 160, (g, w, h) => {
     g.fillStyle = "#25538e";
@@ -114,9 +126,9 @@ function bentPull() {
     [0.5, 0.69, Math.PI / 2],
     [0.5, 0, Math.PI / 2],
   ];
-  const points = [],
-    normals = [],
-    indices = [];
+  const points: number[] = [],
+    normals: number[] = [],
+    indices: number[] = [];
   for (const [i, [y, z, turn]] of stations.entries()) {
     for (let j = 0; j < 6; j++) {
       const angle = (j * Math.PI) / 3;
@@ -140,7 +152,14 @@ function bentPull() {
 }
 const hoop = bentPull();
 const barrel = new T.CylinderGeometry(0.5, 0.5, 1, 6, 1, true);
-export function pull(b, x, y, face = 1, colour = 0xc3bfb7, length = 0.345) {
+export function pull(
+  b: Build,
+  x: number,
+  y: number,
+  face = 1,
+  colour = 0xc3bfb7,
+  length = 0.345,
+) {
   b.shape(
     hoop,
     x,
@@ -156,7 +175,14 @@ export function pull(b, x, y, face = 1, colour = 0xc3bfb7, length = 0.345) {
     t.zinc,
   );
 }
-export function hinges(b, side, face, lo, hi, colour) {
+export function hinges(
+  b: Build,
+  side: number,
+  face: number,
+  lo: number,
+  hi: number,
+  colour: number,
+) {
   for (const h of [lo + 0.211, (lo + hi) * 0.5, hi - 0.184]) {
     b.shape(
       barrel,
@@ -174,7 +200,14 @@ export function hinges(b, side, face, lo, hi, colour) {
     );
   }
 }
-export function exitBar(b, x, y, w, side, face = -1) {
+export function exitBar(
+  b: Build,
+  x: number,
+  y: number,
+  w: number,
+  side: number,
+  face = -1,
+) {
   b.box(x, y, face * 0.046, w - 0.088, 0.079, 0.058, 0x5b5851, 0, 0, 0, t.zinc);
   b.box(
     x + side * 0.016,
@@ -206,11 +239,16 @@ export function exitBar(b, x, y, w, side, face = -1) {
 
 // The post belongs to the fixed frame. Its centre stays put when either
 // pair moves. Parallel doors have one hinge of the same hand per bay.
-export function hingedLeaves(pivot, d, profile, make) {
+export function hingedLeaves(
+  pivot: T.Group,
+  d: Door,
+  profile: any,
+  make: (side: any, width: number, bank: number) => any,
+) {
   const single = d.single || d.parallel;
   const count = d.banks ?? 1;
   const span = (profile.clear - (count - 1) * (profile.post ?? 0)) / count;
-  const leaves = [];
+  const leaves: any[] = [];
   for (let bank = 0; bank < count; bank++) {
     const centre = (span + (profile.post ?? 0)) * (bank + 0.5 - count / 2);
     const half = span / 2 - 0.004;

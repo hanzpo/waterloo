@@ -1,9 +1,10 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
 const iron = 0x626467,
   silver = 0xb5b7b4,
   pewter = 0x898989,
   trim = 0x45474a;
 
-export function outriggers({ frame: f, detail: d }, at, deck, s, r, span = 1.448, west = true) {
+export function outriggers({ frame: f, detail: d }: { frame: FrontageMesh; detail: number }, at: (a: number, v: number) => any, deck: number, s: number, r: number, span = 1.448, west = true) {
   // The galvanized outriggers flare up towards the two glass edges.
   for (const side of [-1, 1]) {
     if (side < 0 && !west) continue;
@@ -27,16 +28,16 @@ export function outriggers({ frame: f, detail: d }, at, deck, s, r, span = 1.448
     f.wall(p2, p1, x, y, silver);
     if (v !== r) f.wall(p0, p3, lo, hi, iron);
     const k = (span - 0.438) * side;
-    d.box(a + 0.013, b - 0.013, k - 0.134, k + 0.134, 2.932, 3.015, 0xdad3bb);
+    (d as any).box(a + 0.013, b - 0.013, k - 0.134, k + 0.134, 2.932, 3.015, 0xdad3bb);
   }
 }
 
-export function farePosts(f, at, deck, validators) {
+export function farePosts(f: any, at: (a: number, b: number) => any, deck: number, validators: number[][]) {
   // station.ts places the working pad on the inclined face of the reader.
   for (const [s, r, dir, rise = 0] of validators) {
     f.post(s, r, rise - (rise ? 0.01 : 0.003), rise + 0.936, 0.088, silver, 12);
     f.block(s, s, r, 0.13, rise + 1.18, rise);
-    const ring = [];
+    const ring: any[] = [];
     for (let i = 0; i < 12; i++) {
       const t = (i * Math.PI) / 6,
         u = Math.sin(t) * 0.127;
@@ -57,7 +58,7 @@ export function farePosts(f, at, deck, validators) {
   }
 }
 
-export function fareMachines(f, machines) {
+export function fareMachines(f: any, machines: number[][]) {
   for (const [s, side] of machines) {
     const a = s - 0.474,
       b = s + 0.474;
@@ -82,7 +83,7 @@ export function fareMachines(f, machines) {
   f.block(m - 0.693, m + 0.693, 0, 0.083, 2.035);
 }
 
-export function stationBenches({ frame: f, detail: d }, at, deck, benches) {
+export function stationBenches({ frame: f, detail: d }: any, at: (a: number, b: number) => any, deck: number, benches: number[][]) {
   for (const [index, [s, r, sign]] of benches.entries()) {
     const a = s - 0.938,
       b = s + 0.938;
@@ -98,7 +99,7 @@ export function stationBenches({ frame: f, detail: d }, at, deck, benches) {
       d.box(a + 0.042, b - 0.042, back - 0.017, back + 0.017, 0.46, 0.592, silver);
     }
     // The small loop at the centre of each perforated steel bench.
-    let prev;
+    let prev: any;
     for (let i = 0; i <= 8; i++) {
       const t = (i * Math.PI) / 8,
         c = Math.cos(t),
@@ -125,7 +126,7 @@ export function stationBenches({ frame: f, detail: d }, at, deck, benches) {
   }
 }
 
-export function stationBins(f, positions) {
+export function stationBins(f: any, positions: number[]) {
   for (const s of positions) {
     f.box(s - 0.534, s + 0.534, -0.288, 0.288, 0.081, 1.162, "waste", "waste", "metal");
     f.block(s - 0.382, s + 0.382, 0, 0.293, 1.17);
@@ -133,7 +134,7 @@ export function stationBins(f, positions) {
   }
 }
 
-export function platformLamp(f, d, s, h) {
+export function platformLamp(f: any, d: any, s: number, h: number) {
   f.box(s - 0.118, s + 0.118, -0.464, 0.464, h - 0.022, h + 0.048, iron);
   for (const side of [-1, 1]) {
     const x = 0.295 * side;
@@ -143,7 +144,7 @@ export function platformLamp(f, d, s, h) {
   }
 }
 
-export function windbreak({ frame: f, glass: g, detail: d }, at, deck, a, b, bracket = 0.017) {
+export function windbreak({ frame: f, glass: g, detail: d }: any, at: (s: number, l: number) => any, deck: number, a: number, b: number, bracket = 0.017) {
   const l = -0.547,
     r = 0.17;
   for (let k = 0; k < 4; k++) {
@@ -164,7 +165,7 @@ export function windbreak({ frame: f, glass: g, detail: d }, at, deck, a, b, bra
   for (const s of [a - 0.031, b - 0.031]) f.box(s, s + 0.062, r - 0.087, r + bracket, 2.382, 2.712, iron);
 }
 
-export function stationCabinet(f, s) {
+export function stationCabinet(f: any, s: number) {
   f.box(s - 1.539, s + 1.539, -0.509, 0.509, -0.002, 0.127, "plinth");
   f.panel(s - 1.51, 0.49, s - 1.51, -0.49, 0.127, 2.391, "metal");
   f.panel(s + 1.51, -0.49, s + 1.51, 0.49, 0.127, 2.391, "metal");
@@ -178,7 +179,7 @@ export function stationCabinet(f, s) {
   f.block(s - 1.362, s + 1.362, 0, 0.511, 2.45);
 }
 
-export function stationMap(f, d, s) {
+export function stationMap(f: any, d: any, s: number) {
   f.box(s - 0.8285, s + 0.8285, -0.086, 0.086, 0.371, 2.194, "local", "diagram", "metal");
   for (const v of [s - 0.7435, s + 0.7435]) f.post(v, 0, -0.003, 0.375, 0.054, pewter);
   f.block(s - 0.8035, s + 0.8035, 0, 0.089, 2.194);

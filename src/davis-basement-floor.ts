@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { flight } from "./levels.ts";
 
 // The 01 sheet shows the entire pair of straight flights. B1 only
@@ -9,7 +10,12 @@ export const lowerFlights = [
   flight([235.884, basement, -97.48], [230.504, 0.046, -97.48], 1.292, 19),
 ];
 
-function opening(l, r, n, s) {
+function opening(
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+): [[number, number], [number, number], [number, number], [number, number]] {
   return [
     [l, n],
     [r, n],
@@ -101,11 +107,11 @@ export const lowerColumns = [
   [236.907, -101.271],
 ];
 
-export function beneathLibrary(x, z) {
+export function beneathLibrary(x: number, z: number) {
   return x >= 195.075 && x <= 237.405 && z >= -118.92 && z <= -77.22;
 }
 
-export function lowerSurface(x, z, y) {
+export function lowerSurface(x: number, z: number, y: any) {
   if (y > 0.218 || !beneathLibrary(x, z)) return;
   if (z >= -98.164 && z <= -96.796) {
     for (const stair of lowerFlights) {
@@ -116,7 +122,7 @@ export function lowerSurface(x, z, y) {
   if (y < -1.61) return basement;
 }
 
-export function lowerLabel(x, z, y) {
+export function lowerLabel(x: number, z: number, y: number) {
   if (y > -0.009 || !beneathLibrary(x, z)) return "";
   if (lowerFlights.some((f) => f.sample(x, z, y) !== undefined))
     return "Davis Centre Library · Stair";
@@ -124,7 +130,7 @@ export function lowerLabel(x, z, y) {
   return "Davis Centre Library · Lower floor";
 }
 
-export function lowerWalls(walls) {
+export function lowerWalls(walls: Walls) {
   const b1 = walls.between(basement - 0.4, -1.246);
   b1.rect(216.235, -98.066, 41.966, 41.104);
   for (const [l, r, n, s] of lowerBlocks)

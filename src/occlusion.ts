@@ -1,13 +1,18 @@
+import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 
 // Ask the GPU if any pixel of a slightly expanded building-sized box
 // survives the depth buffer. A query never waits for an answer. If a view
 // changes before an answer arrives, fall back to drawing the building.
 // This pass writes neither depth nor colour and never affects shadows.
-export function trackOcclusion(renderer, camera, buildings) {
+export function trackOcclusion(
+  renderer: T.WebGLRenderer,
+  camera: T.PerspectiveCamera,
+  buildings: any,
+) {
   const gl = renderer.getContext();
-  if (!gl.createQuery)
-    return (mobile, focus = camera.position) => {
+  if (!(gl as any).createQuery)
+    return (mobile: boolean, focus = camera.position) => {
       for (const root of buildings) root.userData.detail?.(focus, mobile);
     };
   const geometry = new T.BoxGeometry();
@@ -16,15 +21,15 @@ export function trackOcclusion(renderer, camera, buildings) {
     depthWrite: false,
     side: T.DoubleSide,
   });
-  const target = gl.ANY_SAMPLES_PASSED_CONSERVATIVE;
+  const target = (gl as any).ANY_SAMPLES_PASSED_CONSERVATIVE;
   const view = new T.Frustum(),
     matrix = new T.Matrix4();
-  const records = [];
+  const records: any = [];
   const lastPosition = new T.Vector3(),
     lastRotation = new T.Quaternion();
   let active = false,
     issued = 0;
-  function watch(root) {
+  function watch(root: SceneMesh) {
     const i = records.length;
     const bounds = new T.Box3().setFromObject(root).expandByScalar(1.3);
     const at = new T.Vector3(),
@@ -42,24 +47,24 @@ export function trackOcclusion(renderer, camera, buildings) {
     let pending = false,
       misses = 0,
       next = i % 9,
-      aspect,
-      fov,
-      query;
+      aspect: number,
+      fov: number,
+      query: any;
     probe.onBeforeRender = () => {
-      query ??= gl.createQuery();
+      query ??= (gl as any).createQuery();
       if (!query) return;
       at.copy(camera.position);
       angle.copy(camera.quaternion);
       fov = camera.fov;
       aspect = camera.aspect;
-      gl.beginQuery(target, query);
+      (gl as any).beginQuery(target, query);
     };
     probe.onAfterRender = () => {
       if (!query) return;
-      gl.endQuery(target);
+      (gl as any).endQuery(target);
       pending = true;
     };
-    const update = (frame, mobile, focus) => {
+    const update = (frame: number, mobile: boolean, focus: any) => {
       probe.visible = false;
       if (!root.visible) {
         misses = 0;
@@ -82,10 +87,11 @@ export function trackOcclusion(renderer, camera, buildings) {
       if (
         eligible &&
         pending &&
-        gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)
+        (gl as any).getQueryParameter(query, (gl as any).QUERY_RESULT_AVAILABLE)
       ) {
         misses =
-          relevant && !gl.getQueryParameter(query, gl.QUERY_RESULT)
+          relevant &&
+          !(gl as any).getQueryParameter(query, (gl as any).QUERY_RESULT)
             ? Math.min(2, misses + 1)
             : 0;
         pending = false;
@@ -109,7 +115,7 @@ export function trackOcclusion(renderer, camera, buildings) {
     for (const update of records) update.reset?.();
   });
   let frame = 0;
-  function sight(mobile, focus = camera.position, moving = false) {
+  function sight(mobile: boolean, focus = camera.position, moving = false) {
     frame++;
     camera.updateMatrixWorld();
     view.setFromProjectionMatrix(

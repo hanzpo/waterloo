@@ -1,3 +1,6 @@
+import type { Point } from "./types.ts";
+import type { Group } from "three";
+import type { Edge } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
@@ -32,10 +35,10 @@ const images = {
   ribs: [8, 18, 8, 4],
 };
 
-let finish, glazing;
+let finish: MeshStandardMaterial, glazing: MeshStandardMaterial;
 const { point } = frederick;
 
-export function frederickStation(group, edges) {
+export function frederickStation(group: Group, edges: Edge[]) {
   if (!finish) {
     const map = texture("art/Frederick");
     map.flipY = false;
@@ -48,15 +51,15 @@ export function frederickStation(group, edges) {
   const mesh = frontageMesh(group, edges, { images, material: finish });
   const glass = frontageMesh(group, edges, { images, material: glazing });
   const f = mesh.face(point(0, 0), point(1, 0));
-  const box = (l, r, y, top, back, front, skin, trim = skin) =>
+  const box = (l: number, r: number, y: number, top: number, back: number, front: number, skin: string, trim = skin) =>
     f.box(l, r, y, top, back, front, skin, trim, true);
 
-  function post(u, d, y, top, radius, skin = "steel") {
+  function post(u: number, d: number, y: number, top: number, radius: number, skin = "steel") {
     box(u - radius, u + radius, y - 0.01, top, d - radius, d + radius, skin);
     f.stop(u, u, d, radius, y - 0.15, top);
   }
 
-  function bench(u, d, dir, y) {
+  function bench(u: number, d: number, dir: number, y: number) {
     const back = d - 0.244 * dir;
     box(u - 0.92, u + 0.92, y + 0.389, y + 0.455, d - 0.242, d + 0.242, "slats");
     box(u - 0.91, u + 0.91, y + 0.51, y + 0.853, back - 0.027, back + 0.027, "slats");
@@ -71,17 +74,17 @@ export function frederickStation(group, edges) {
 
   for (const b of bays) {
     const { start, end, back, pole, dir } = b;
-    const edge = (u) => b.curb + b.slope * u;
-    const curb = (u) => point(u, edge(u));
+    const edge = (u: number) => b.curb + b.slope * u;
+    const curb = (u: number) => point(u, edge(u));
     for (let u = start; u < end; u += 3.5) {
       const v = Math.min(end, u + 3.5);
       const a = point(u, back), c = point(v, back), l = curb(u), r = curb(v);
       const deck = dir > 0 ? [a, l, r, c] : [l, a, c, r];
-      mesh.quad(...deck, 0.102, 0.102, "pad", 0xe7eef2);
+      mesh.quad(...(deck as [Point, Point, Point, Point]), 0.102, 0.102, "pad", 0xe7eef2);
       mesh.wall(deck[1], deck[2], -0.02, 0.102, "curb");
       mesh.wall(deck[3], deck[0], -0.02, 0.102, "curb");
-      const lip = (x) => point(x, edge(x) - 0.152 * dir);
-      mesh.quad(...(dir > 0 ? [lip(u), l, r, lip(v)] : [l, lip(u), lip(v), r]), 0.111, 0.111, "alu");
+      const lip = (x: number) => point(x, edge(x) - 0.152 * dir);
+      mesh.quad(...((dir > 0 ? [lip(u), l, r, lip(v)] : [l, lip(u), lip(v), r]) as [Point, Point, Point, Point]), 0.111, 0.111, "alu");
       if (u === start) mesh.wall(deck[0], deck[1], -0.02, 0.102, "curb");
       if (v === end) mesh.wall(deck[2], deck[3], -0.02, 0.102, "curb");
     }
@@ -103,8 +106,8 @@ export function frederickStation(group, edges) {
     mesh.collision(point(x, -12.59), point(x, -11.09), 0.035, -0.04, 2.6);
     post(x, -11.08, 0.102, 2.566, 0.041);
   }
-  const height = (k) => 2.46 + Math.sin(k * Math.PI / 6) * 0.24;
-  const segment = (x, k) => point(x, -12.93 + k * 0.36);
+  const height = (k: number) => 2.46 + Math.sin(k * Math.PI / 6) * 0.24;
+  const segment = (x: number, k: number) => point(x, -12.93 + k * 0.36);
   for (let i = 0; i < 6; i++) {
     for (const side of [1, -1]) {
       const a = side > 0 ? i : i + 1, b = a + side;
@@ -180,6 +183,6 @@ export function frederickStation(group, edges) {
     bench(u, d, dir, d > 1.48 && d < 4.02 ? top : 0.102);
 
   mesh.finish("Frederick Station");
-  const panels = glass.finish("Frederick Station glass");
+  const panels = glass.finish("Frederick Station glass")!;
   panels.castShadow = false;
 }

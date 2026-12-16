@@ -1,3 +1,7 @@
+import type { Group } from "three";
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
+import type { World } from "./world.ts";
 import { PI, textures as t } from "./build.ts";
 import { northGrade, northX, northZ } from "./quantum-floor.ts";
 import { rockGarden, pergolaVines } from "./quantum-garden.ts";
@@ -6,13 +10,18 @@ import { insetRun } from "./plan.ts";
 const steel = 0xabaeac,
   concrete = 0xc3bfb6,
   black = 0x2c343c;
-const rectangle = (x, z, r, s) => [
+const rectangle = (
+  x: number,
+  z: number,
+  r: number,
+  s: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [x, z],
   [r, z],
   [r, s],
   [x, s],
 ];
-const northPaving = (b) => {
+const northPaving = (b: Build) => {
   // Tie every break in the surface to the same triangles used for walking.
   for (let i = 1; i < northX.length; i++) {
     for (let j = 1; j < northZ.length; j++) {
@@ -21,7 +30,7 @@ const northPaving = (b) => {
       if (j === 3 || (i === 5 && j < 3)) material = t.herring;
       if ((i === 5 && j > 3) || (i >= 2 && i <= 4 && j >= 5)) material = t.path;
       b.face(
-        p.map(([x, z]) => [x, northGrade(x, z), z]),
+        p.map(([x, z]) => [x, northGrade(x, z), z]) as any,
         material,
         p,
         [0, 2, 1, 0, 3, 2],
@@ -101,8 +110,8 @@ const northPaving = (b) => {
   b.walls.below(0.95).add([-21.823, -59.111], [-21.81, -65.481], 0.042, false);
   b.walls.below(0.95).add([-21.81, -65.481], [-16.436, -65.481], 0.043, false);
 };
-function loop(b, x, z, rotation) {
-  const p = (u, y) => [
+function loop(b: Build, x: number, z: number, rotation: number) {
+  const p = (u: number, y: number): [number, number, number] => [
     x + u * Math.cos(rotation),
     y + 0.042,
     z - u * Math.sin(rotation),
@@ -115,7 +124,7 @@ function loop(b, x, z, rotation) {
   }
   b.tube(p(-0.32, 0.878), p(0.32, 0.878), 0.06, steel);
 }
-function west(b) {
+function west(b: Build) {
   b.floor(
     [
       [-62.19, -37.513],
@@ -204,7 +213,7 @@ const lot = [
 ];
 // Brick apron from the tie stair to 1841. The sunken stair to 1109
 // interrupts the paving and the long bicycle line along the south wall.
-function mathCourt(b) {
+function mathCourt(b: Build) {
   b.floor(
     [
       [-4.16, -74.848],
@@ -309,7 +318,7 @@ const gardenBikes = [
   [54.53, -57.595, 3.217, 1.016, 0x473760],
 ];
 
-export function quantumCourt(b, data) {
+export function quantumCourt(b: Build, data: Campus) {
   rockGarden(b, data);
   mathCourt(b);
   west(b);
@@ -407,7 +416,19 @@ export function quantumCourt(b, data) {
     [-41.868, -62.752, 0, 0.596, 0.034],
   );
 }
-export function courtTransport(world, models, place, vehicles) {
+export function courtTransport(
+  world: World,
+  models: any[],
+  place: (
+    world: World,
+    model: any,
+    poses: any,
+    length: number,
+    axis?: string,
+    heightScale?: number,
+  ) => Group,
+  vehicles: (world: World, model: any, poses: any, length: number) => void,
+) {
   vehicles(world, models[1], [lot[0], lot[2], lot[4]], 4.618);
   vehicles(world, models[2], [lot[1], lot[3]], 4.784);
   const racks = [
@@ -442,9 +463,20 @@ export function courtTransport(world, models, place, vehicles) {
     1.754,
   );
 }
-export function courtPlants(world, [grass, berry, shrub], place) {
-  const ground = (x, z) => northGrade(x, z) ?? 0.038;
-  function bed(asset, width, points, scale) {
+export function courtPlants(
+  world: World,
+  [grass, berry, shrub]: any[],
+  place: (
+    world: World,
+    model: any,
+    poses: any,
+    length: number,
+    axis?: string,
+    heightScale?: number,
+  ) => Group,
+) {
+  const ground = (x: number, z: number) => northGrade(x, z) ?? 0.038;
+  function bed(asset: any, width: number, points: number[][], scale: number) {
     const batch = place(
       world,
       asset,

@@ -4,11 +4,26 @@ const magic = 0x33445755; // UWD3
 const headerBytes = 20 * 4;
 export const leafKinds = { canopy: 1, bed: 2 };
 
-export function leafKind(code, name) {
+export function leafKind(code: string, name: string) {
   if (name === "LAZ • ficus" || name === code + " • foliage")
     return leafKinds.canopy;
   if (name === "King • perennials") return leafKinds.bed;
   return 0;
+}
+
+export interface Options {
+  lower: number[];
+  upper: number[];
+  scale: number;
+  positions: number[];
+  colours: number[] | Uint8Array;
+  solid: number[];
+  glass: ArrayLike<number>;
+  sun: number[];
+  hash: Buffer | Uint8Array;
+  leaves?: number[];
+  uv?: number[];
+  kind?: number;
 }
 
 export function packDistance({
@@ -24,7 +39,7 @@ export function packDistance({
   leaves = [],
   uv = [],
   kind = 0,
-}) {
+}: Options) {
   const count = positions.length / 3;
   const Index = count < 65535 ? Uint16Array : Uint32Array;
   const start = (headerBytes + 9 * count + 3) & ~3;
@@ -50,7 +65,7 @@ export function packDistance({
   new Uint8Array(bytes, end).set(uv);
   return bytes;
 }
-export function unpackDistance(bytes) {
+export function unpackDistance(bytes: ArrayBuffer) {
   if (bytes.byteLength < headerBytes)
     throw new Error("Short distant building mesh");
   const [shadows, leaves, leafCount, kind] = new Uint32Array(bytes, 64, 4);

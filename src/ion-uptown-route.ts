@@ -1,3 +1,4 @@
+import type { railLine } from "./rail.ts";
 import { CubicBezierCurve3, Vector3 } from "three";
 import { square, willis, streetTrack } from "./ion-uptown.ts";
 import {
@@ -39,20 +40,20 @@ const king = [
   [1267.96594, 1956.39146, 1272.17324, 1967.86501, 1279.5961, 1983.8562],
 ];
 
-export function streetLine(base, south) {
+export function streetLine(base: ReturnType<typeof railLine>, south: boolean) {
   const points = [base.sample(base.length)],
     distances = [base.length];
   const station = south ? willis : square;
   let length = base.length,
-    uptown;
-  const add = (point) => {
-    const previous = points.at(-1);
+    uptown: any;
+  const add = (point: Vector3) => {
+    const previous = points.at(-1)!;
     length += previous.distanceTo(point);
     distances.push(length);
     points.push(point);
   };
   for (const row of south ? caroline : king) {
-    const p = points.at(-1);
+    const p = points.at(-1)!;
     if (row.length === 2) {
       // The paved sections are level. Only the first 32 m of ballast
       // need height samples to match the fall from the park grade.
@@ -87,7 +88,7 @@ export function streetLine(base, south) {
     length,
     uptown,
     junction: base.length,
-    sample(d, out) {
+    sample(d: number, out?: Vector3) {
       return d <= base.length ? base.sample(d, out) : sample(d, out);
     },
   };
@@ -95,7 +96,12 @@ export function streetLine(base, south) {
 
 export const uptownDwell = 25;
 
-export function streetRun(line, south, parkTime, end) {
+export function streetRun(
+  line: ReturnType<typeof streetLine>,
+  south: boolean,
+  parkTime: number,
+  end: number,
+) {
   // June 2026 trips 168 and 299 take 170 and 140 s respectively
   // between the platforms. Keep campus timings through the park gates.
   const departure = parkTime + parkDwell / 2;
@@ -133,7 +139,7 @@ export function streetRun(line, south, parkTime, end) {
   }
   // Interpolate distance with the specified velocities and zero
   // acceleration at each join. The timetable is independent of FPS.
-  function distance(phase) {
+  function distance(phase: number) {
     let i = 1;
     while (i < stops.length - 1 && phase > stops[i][0]) i++;
     const [from, a, u] = stops[i - 1],

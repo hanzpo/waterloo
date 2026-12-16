@@ -1,3 +1,7 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
+import type { ringPaving } from "./ring-paving.ts";
 import { avenueReplaces } from "./university-east.ts";
 import { textures as t } from "./build.ts";
 import { railPoint as at, railPosition, railYaw } from "./university-rail.ts";
@@ -23,8 +27,8 @@ const links = new Set([
 
 // Replace the map trees standing on the trail with the smaller crowns
 // between the two strips of paving. Sizes follow the LiDAR canopy.
-export function trailPlanting(data) {
-  const along = (x, z) => {
+export function trailPlanting(data: Campus) {
+  const along = (x: number, z: number) => {
     const [r, s] = railPosition(x, z);
     return r > -24 && r < 0 && s >= -121.5 && s < 34;
   };
@@ -48,12 +52,20 @@ export function trailPlanting(data) {
   ])
     data.trees.push([...at(r, s), k, size, a]);
 }
-export function southTrailReplaces(type, path, i) {
+export function southTrailReplaces(
+  type: string,
+  path:
+    | number[][]
+    | string
+    | (number[] | undefined)[]
+    | (string | number[] | undefined)[],
+  i: number,
+) {
   if (avenueReplaces(type, path, i)) return true;
-  const [x, z] = path[0];
+  const [x, z] = path[0] as number[];
   if (type === "secondary") {
     return (
-      (x === 470.71 && path[1][0] === 460.31 && i <= 7) ||
+      (x === 470.71 && path[1]![0] === 460.31 && i <= 7) ||
       (x === 291.4 && i >= 2)
     );
   }
@@ -83,19 +95,31 @@ export function southTrailReplaces(type, path, i) {
 
 // Survey drawings use r across the tracks and s increasing towards
 // Seagram. Keep drop heights in the third column for the curb profile.
-export function alongRail(p) {
-  const path = (rows) => rows.map(([r, s]) => at(r, s));
-  function curb(rows, side, width) {
+export function alongRail(p: ReturnType<typeof ringPaving>) {
+  const path = (rows: number[][]) => rows.map(([r, s]) => at(r, s));
+  function curb(rows: number[][], side: number, width?: number) {
     p.curb(
       rows.map(([r, s, y]) => [...at(r, s), y]),
       side,
       width,
     );
   }
-  function paint(points, width = 0.106, material = p.white, y = 0.032) {
+  function paint(
+    points: number[][],
+    width = 0.106,
+    material = p.white,
+    y = 0.032,
+  ) {
     p.stripe(path(points), width, material, y);
   }
-  function dashed(points, on, off, width = 0.111, m = p.white, height = 0.034) {
+  function dashed(
+    points: number[][],
+    on: number,
+    off: number,
+    width = 0.111,
+    m = p.white,
+    height = 0.034,
+  ) {
     const pts = path(points);
     let phase = 0;
     for (let i = 1; i < pts.length; i++) {
@@ -122,14 +146,19 @@ export function alongRail(p) {
     curb,
     paint,
     dashed,
-    slab: (pts, m = t.road, y = 0.014) => p.slab(path(pts), m, y),
-    band: (one, two, m, y) => p.band(path(one), path(two), m, y),
+    slab: (pts: number[][], m = t.road, y = 0.014) => p.slab(path(pts), m, y),
+    band: (
+      one: number[][],
+      two: number[][],
+      m: MeshStandardMaterial,
+      y: number,
+    ) => p.band(path(one), path(two), m, y),
     white: p.white,
     yellow: p.yellow,
   };
 }
 
-export function southTrail(b, p) {
+export function southTrail(b: Build, p: ReturnType<typeof ringPaving>) {
   const tools = alongRail(p);
   const { slab, band, paint } = tools;
   // The former stub used the heading of the last piece under the bridge.
@@ -158,7 +187,7 @@ export function southTrail(b, p) {
     [44.166, -16.275, -8.814, -11.889],
     [45.605, -17.883, -8.367, -12.767],
   ];
-  const edge = (k) => edges.map((row) => [row[k], row[0]]);
+  const edge = (k: number) => edges.map((row) => [row[k], row[0]]);
   // At the north seam the previous section was cut at a constant Z.
   const west = tools.path(edge(1)),
     east = tools.path(edge(2)),
@@ -190,7 +219,7 @@ export function southTrail(b, p) {
     [8.706, -8.44, 11.106],
     [8.737, -2.411, 10.834],
   ];
-  const ditch = (rows) => {
+  const ditch = (rows: number[][]) => {
     const left = rows.map(([r, s]) => [r, s]),
       right = rows.map(([, s, r]) => [r, s]);
     band(left, right, t.streambed, 0.012);

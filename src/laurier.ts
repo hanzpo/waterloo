@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { osmowsLevel, osmowsName } from "./osmows.ts";
 import { bhimasLevel, bhimasName } from "./bhimas-warung.ts";
 import { woodsLevel, woodsName } from "./alvin-woods.ts";
@@ -28,7 +29,7 @@ import { theatreLevel as auditoriumLevel } from "./lazaridis-theatre.ts";
 import { caseLevel } from "./lazaridis-teaching.ts";
 import { axes } from "./plan.ts";
 
-const sites = [
+const sites: any[] = [
   ["LAZ", lazLevel, lazName],
   ["FNCC", fnccLevel, fnccName],
   ["K210", osmowsLevel, osmowsName],
@@ -58,18 +59,18 @@ const sites = [
 ];
 
 const codes = new Set(sites.map(([code]) => code));
-export function isLaurier(code) {
+export function isLaurier(code: string) {
   return codes.has(code);
 }
 
-export function laurierLevel(x, z, height = 0) {
+export function laurierLevel(x: number, z: number, height: number | Matrix4 = 0) {
   for (const site of sites) {
     const level = site[1](x, z, height);
     if (level !== undefined) return level;
   }
 }
 
-export function laurierName(x, z, height = 0) {
+export function laurierName(x: number, z: number, height = 0) {
   for (const site of sites) {
     const name = site[2](x, z, height);
     if (name) return name;
@@ -89,17 +90,17 @@ export const lazDoors = [
   laz.door("LAZ", 37.1, 5.082, -Math.PI / 2, 1.913, 0.08, true),
 ].map((door) => ({ ...door, hardware: 0xa8aba6 }));
 
-function local(x, z) {
+function local(x: number, z: number): [number, number] | undefined {
   if (x < 1202 || x > 1309 || z < 83 || z > 166) return;
   const [u, v] = laz.local(x, z);
   if (u >= -48 && u <= 55 && v >= -33.1 && v <= 45.95) return [u, v];
 }
 
-function auditorium(u, v) {
+function auditorium(u: number, v: number) {
   return ((u + 29.48) / 15.98) ** 2 + ((v - 4.48) / 21.13) ** 2 < 1;
 }
 
-function lazLevel(x, z, height) {
+function lazLevel(x: number, z: number, height: number) {
   const p = local(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -111,7 +112,7 @@ function lazLevel(x, z, height) {
   return u > -44 && u < 51.65 && v > -29 && v < 33.58 ? 0.08 : 0.058;
 }
 
-function lazName(x, z, height) {
+function lazName(x: number, z: number, height: number) {
   const p = local(x, z);
   if (!p) return "";
   const [u, v] = p;

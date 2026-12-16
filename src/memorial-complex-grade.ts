@@ -10,7 +10,7 @@ export const entranceSteps = [
 ];
 export const entranceSpan = [32.2, 50.15];
 
-export function memorialHeight(x, z) {
+export function memorialHeight(x: number, z: number) {
   const [u, v] = memorial.local(x, z);
   if (v < entranceSpan[0] || v > entranceSpan[1]) return;
   for (const [a, b, h] of entranceSteps)

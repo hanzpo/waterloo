@@ -1,3 +1,7 @@
+import type { Build } from "./build.ts";
+import type { Vector3 } from "three";
+import type { Player } from "./motion.ts";
+import type { World } from "./world.ts";
 import { halfLength } from "./rail.ts";
 import { armTravel } from "./track-gates.ts";
 import { northLamps } from "./ion-north-lights.ts";
@@ -79,8 +83,8 @@ const approaches = Object.entries(bars).flatMap(([name, rows]) =>
   })),
 );
 
-function schedule(trips) {
-  const sites = {};
+function schedule(trips: any[]) {
+  const sites: Record<string, { passes: any; gate: boolean }> = {};
   for (const [name, edges] of Object.entries(crossings)) {
     const passes = edges.map(([a, b], i) => {
       const trip = trips[i];
@@ -96,8 +100,8 @@ function schedule(trips) {
   return { sites, rows: Object.values(sites) };
 }
 
-const services = new WeakMap();
-function aspects(clock, trips) {
+const services = new WeakMap<object, any>();
+function aspects(clock: number, trips: any[]) {
   if (!trips?.[0]?.phaseAt || trips[0].line.northfield == null) return;
   let service = services.get(trips);
   if (!service) {
@@ -141,7 +145,15 @@ function aspects(clock, trips) {
   return service.sites;
 }
 
-export function northRoadSignal(clock, trips, x, z, dx, dz, out) {
+export function northRoadSignal(
+  clock: number,
+  trips: any,
+  x: number,
+  z: number,
+  dx: number,
+  dz: number,
+  out: any,
+) {
   if (out) out.distance = Infinity;
   if (x < 593 || x > 2479 || z > -1380 || z < -2760) return;
   for (const bar of approaches) {
@@ -161,9 +173,13 @@ export function northRoadSignal(clock, trips, x, z, dx, dz, out) {
   }
 }
 
-export function northSignals(world) {
+export function northSignals(world: World | Build) {
   const update = northLamps(world, bars);
-  return (clock, trips, player) => {
+  return (
+    clock: number,
+    trips: any,
+    player: Vector3 | Player | { x: number; z: number },
+  ) => {
     const states = aspects(clock, trips);
     if (states) update(states, player);
   };

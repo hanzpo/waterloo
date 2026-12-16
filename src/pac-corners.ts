@@ -1,3 +1,6 @@
+import type { Flight } from "./levels.ts";
+import type { Walls } from "./motion.ts";
+import type { Build } from "./build.ts";
 import { MeshStandardMaterial,RepeatWrapping } from "three";
 import { canvas, textures as t } from "./build.ts";
 import { pacFrame } from "./pac.ts";
@@ -12,7 +15,7 @@ import { courtLevel as low, galleryLevel as high } from "./pac-court-floor.ts";
 const ash=0xd3d0c7,concrete=0xbdb6ab,iron=0x292927,aluminium=0xbcb7ae;
 const red=0x9f392f,blue=0x1a4961,wood=0xdb9f54;
 const side=Math.PI/2;
-const rect=(a,c,l,r)=>[[a,l],[c,l],[c,r],[a,r]];
+const rect=(a: number,c: number,l: number,r: number): [[number, number], [number, number], [number, number], [number, number]]=>[[a,l],[c,l],[c,r],[a,r]];
 function clayTile() {
   const tex=canvas(128,128,(g,w,h)=>{
     g.fillStyle="#a89a8e";g.fillRect(0,0,w,h);
@@ -43,7 +46,7 @@ export function cornerFinishes(){
 
 // A single flight meets a double flight at the solid angular return.
 // Keep the timber handrail continuous across the break in the slope.
-function concreteRail(b,f,x,oak) {
+function concreteRail(b: Build,f: Flight,x: number,oak: MeshStandardMaterial) {
  const from=f.at(0,x),to=f.at(f.run,x);
  const length=Math.hypot(f.run,f.high-f.low);
  const pitch=Math.atan2(f.high-f.low,f.run);
@@ -53,7 +56,7 @@ function concreteRail(b,f,x,oak) {
  b.line(from,f.at(-.107,x),f.low+.912,.158,.112,wood,oak);
  b.line(to,f.at(f.run+.107,x),f.high+.912,.158,.112,wood,oak);
 }
-function landings(b,walls,site,m){
+function landings(b: Build,walls: Walls,site: typeof north,m: ReturnType<typeof cornerFinishes>){
  const dir=site===south?1:-1, bank=site===north?-1:1;
  for(const [j,f] of site.flights.entries()){
    stairs(b,f,0x9a958e,0x827d76);
@@ -69,7 +72,7 @@ function landings(b,walls,site,m){
    }
  }
  const [short,long]=site.flights.slice(1,3), corners=site.landing;
- const link=(a,c,h)=>{
+ const link=(a: number[],c: number[],h: number)=>{
    b.line(a,c,h+.298,.141,1.153,concrete);
    b.line(a,c,h+.918,.168,.118,wood,m.oak);
    floorWalls(walls.between(h-.346,h+.807),pacFrame).add(a,c,.067);
@@ -89,7 +92,7 @@ function landings(b,walls,site,m){
  const gate=cornerDoors[[north,west,south].indexOf(site)];
  const [u,v]=pacFrame.local(gate.x,gate.z);
  const along=gate.angle-pacFrame.angle;
- const jamb=(x)=>[u+Math.cos(along)*x,v-Math.sin(along)*x];
+ const jamb=(x: number): [number, number]=>[u+Math.cos(along)*x,v-Math.sin(along)*x];
  const a=jamb(-2.39),c=jamb(2.39);
  b.line(a,c,1.783,.161,4.037,concrete);
  b.line(a,c,.183,.176,.387,iron);
@@ -101,20 +104,20 @@ function landings(b,walls,site,m){
  b.box(lx,.452,lz,4.695,.075,.103,aluminium,along);
  b.box(lx,.42,lz,4.632,.03,.121,0xffefc9,along,0,0,t.lit);
  const [far,near]=site.flights.slice(3);
- for(const [f,s] of [[far,-dir*bank],[near,dir*bank]]){
+ for(const [f,s] of [[far,-dir*bank],[near,dir*bank]] as [Flight, number][]){
     const x=f.width*.5*s;
     const p=f.at(0,x),q=f.at(f.run,x);
     b.face([[p[0],main-.275,p[1]],[q[0],high-.275,q[1]],[q[0],high+.417,q[1]],[p[0],main+.417,p[1]]],m.cast,[[0,0],[2.87,0],[2.87,.416],[0,.416]]);
  }
 }
-function upperPassage(b,walls,site,m) {
+function upperPassage(b: Build,walls: Walls,site: typeof north,m: ReturnType<typeof cornerFinishes>) {
  const {run,wall,head}=storey(b,walls,high,6.423,ash);
  // The three single doorways occupy successively recessed jambs.
  const tag=site===north?"3807":site===west?"3806":"3809";
  const sequence=cornerDoors.filter(d=>d.portal.startsWith(tag));
  const end=site===south?1:-1;
  const outer=site===north?-1:1;
- let prev,start;
+ let prev!: number[],start!: number[];
  for(const d of sequence){
    const [u,v]=pacFrame.local(d.x,d.z);
    const first=[u-end*d.width/2,v], last=[u+end*d.width/2,v];
@@ -142,7 +145,7 @@ function upperPassage(b,walls,site,m) {
  run([xs,first],[xs,z],[u,z],[u,zs],[last,zs]);
  linkGuard(b,walls,fl,end,outer);
 }
-function linkGuard(b,walls,[left,right],dx,dz) {
+function linkGuard(b: Build,walls: Walls,[left,right]: Flight[],dx: number,dz: number) {
  const [u,v]=left.at(left.run,0), [x,z]=right.at(right.run,0);
  const p=[u,v+dz*(left.width*.5-.026)],q=[x+dx*(right.width*.5-.026),z];
  b.line(p,q,high+.303,.186,1.206,ash);
@@ -150,9 +153,11 @@ function linkGuard(b,walls,[left,right],dx,dz) {
  floorWalls(walls.between(high-.271,high+1.163),pacFrame).add(p,q,.075);
 }
 
-function seat(b,layer,u,v,length,a=0,paint=wood){
+export interface Layer { add: (a: number[], b: number[], r?: number, high?: boolean, travel?: number) => { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }; rect: (x: number, z: number, w: number, d: number, high?: boolean) => void }
+
+function seat(b: Build,layer: Layer,u: number,v: number,length: number,a=0,paint=wood){
   const c=Math.cos(a),s=Math.sin(a);
-  const at=(x,d)=>[u+c*x+s*d,v-s*x+c*d];
+  const at=(x: number,d: number): [number, number]=>[u+c*x+s*d,v-s*x+c*d];
   for(const d of [-.132,0,.132]){
     const [x,z]=at(0,d);
     b.box(x,low+.441,z,length,.067,.129,paint,a,0,0,maple());
@@ -170,10 +175,10 @@ function seat(b,layer,u,v,length,a=0,paint=wood){
   layer.add(at(-length*.498,0),at(length*.498,0),.169,false);
   b.contact(u,v,length+.748,.943,low+.009,a);
 }
-function drinkMachine(b,layer,x,v,a,paint,snacks=false){
+function drinkMachine(b: Build,layer: Layer,x: number,v: number,a: number,paint: number,snacks=false){
   const c=Math.cos(a),s=Math.sin(a);
-  const at=(u,d)=>[x+c*u+s*d,v-s*u+c*d];
-  function cabinet(u,h,d,w,H,D,col,mat){
+  const at=(u: number,d: number): [number, number]=>[x+c*u+s*d,v-s*u+c*d];
+  function cabinet(u: number,h: number,d: number,w: number,H: number,D: number,col: number,mat?: MeshStandardMaterial){
     const [l,z]=at(u,d);
     b.box(l,low+h,z,w,H,D,col,a,0,0,mat);
   }
@@ -215,7 +220,7 @@ function drinkMachine(b,layer,x,v,a,paint,snacks=false){
   b.contact(x,v,1.392,1.275,low+.005,a);
 }
 
-function northWalls(b,walls){
+function northWalls(b: Build,walls: Walls){
  const l=storey(b,walls,low,.397,concrete),h=storey(b,walls,main,3.492,ash);
  // Return around the recess at 1919 up to the start of the pool hall.
  l.run([-15.86,-22.207],[-15.86,-24.638],[-17.108,-24.638],[-17.108,-29.788],[-18.837,-29.788],[-18.837,-24.227],[-19.144,-24.241]);
@@ -246,7 +251,7 @@ function northWalls(b,walls){
  b.sign(-18.748,2.53,-34.38,1.417,.117,0,"Drop-In and All Open Gyms","#facb33","#181818");
  h.layer.add([-19.51,-34.24],[-17.973,-34.24],.15,false);
 }
-function southWalls(b,walls){
+function southWalls(b: Build,walls: Walls){
  const l=storey(b,walls,low,.391,concrete),h=storey(b,walls,main,3.429,ash);
  l.run([25.868,17.99],[26.424,17.99],[26.424,18.704],[32.59,18.704],[32.59,20.537],[26.394,20.537],[26.394,21.146],[27.085,21.55]);
  l.run([23.667,24.947],[23.353,24.672],[23.353,35.354],[20.517,35.354],[20.517,21.73],[20.016,21.73]);
@@ -276,7 +281,7 @@ function southWalls(b,walls){
  b.sign(26.572,3.105,36.255,1.941,.286,Math.PI,"PAC SOUTH","#9e332f","#fff");
  b.box(37.111,3.256,25.397,.228,.332,3.053,red);
 }
-function westWalls(b,walls){
+function westWalls(b: Build,walls: Walls){
  const l=storey(b,walls,low,.373,concrete),h=storey(b,walls,main,3.465);
  l.run([-21.157,18.461],[-29.84,18.461],[-29.84,21.131],[-27.834,21.131],[-27.834,20.511],[-21.577,20.511],[-21.577,21.058],[-22.23,21.565]);
  l.run([-18.85,24.959],[-18.487,24.632],[-18.487,30.819],[-17.02,30.819],[-17.02,35.644],[-15.462,35.644],[-15.462,21.73],[-15.213,21.73]);
@@ -295,13 +300,13 @@ function westWalls(b,walls){
  b.sign(-22.672,3.112,36.227,1.843,.248,Math.PI,"PAC WEST","#1b475a","#fff");
  h.blade(-28.683,21.64,0,1.82,"Squash courts");
 }
-function lantern(b,site,m) {
+function lantern(b: Build,site: typeof north,m: ReturnType<typeof cornerFinishes>) {
   const {flights:[, , ,f,g]}=site;
   const [u]=f.at(0,0), [,v]=g.at(0,0);
   const [x]=f.at(f.run,0), [,z]=g.at(g.run,0);
   const dx=Math.sign(u-x), dz=Math.sign(v-z);
   const endU=x-3.912*dx, endV=z-3.881*dz;
-  const bounds=(a,c)=>a<c?[a,c]:[c,a];
+  const bounds=(a: number,c: number): [number, number]=>a<c?[a,c]:[c,a];
   // The well opens into the raised stair lantern. Close its four edge
   // returns separately so no part of the ceiling crosses the upper steps.
   const [a,c]=bounds(endU,u),[l,r]=bounds(endV,v);
@@ -315,7 +320,7 @@ function lantern(b,site,m) {
     b.box(w,h-.133,(lower+higher)*.5,.089,.018,Math.abs(lower-higher)-.041,0xfff7df,0,0,0,t.lit);
   }
 }
-export function cornerRooms(b,walls,site,m) {
+export function cornerRooms(b: Build,walls: Walls,site: typeof north,m: ReturnType<typeof cornerFinishes>) {
  b.floor(site.lobby,main,m.tile);
  b.floor(site.crosshall,main,m.tile);
  b.floor(site.landing,half,m.cast);
@@ -325,16 +330,16 @@ export function cornerRooms(b,walls,site,m) {
  b.floor(site.crosshall,3.484,m.ceiling,[],true);
  b.floor(site.lobby,3.416,m.ceiling,[],true);
  for(const [p,q] of [[site.top.at(-1),site.top[0]]]){
-   if(Math.hypot(p[0]-q[0],p[1]-q[1])<.06)continue;
-   b.line(p,q,high-.095,.127,.178,concrete);
+   if(Math.hypot(p![0]-q![0],p![1]-q![1])<.06)continue;
+   b.line(p!,q!,high-.095,.127,.178,concrete);
  }
- if(site===north)northWalls(b,walls,m);
+ if(site===north)(northWalls as any)(b,walls,m);
  else {
     const hall=site===south?southBay:westBay;
     b.floor(hall,main,m.tile);
     b.floor(hall,3.42,m.ceiling,[],true);
-    if(site===south)southWalls(b,walls,m);
-    else westWalls(b,walls,m);
+    if(site===south)(southWalls as any)(b,walls,m);
+    else (westWalls as any)(b,walls,m);
  }
  landings(b,walls,site,m);
  upperPassage(b,walls,site,m);

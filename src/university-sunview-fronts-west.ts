@@ -1,3 +1,5 @@
+import type { GroundSheet } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { porch } from "./university-sunview-fronts-grade.ts";
 import {
   balcony,
@@ -15,9 +17,9 @@ import {
 } from "./university-sunview-fronts-kit.ts";
 
 // Match the back edge of the existing 39.41 m driveway off Lester.
-const drive = (x) => [x, 128.92529 + (859.46987 - x) * 0.031];
+const drive = (x: number): [number, number] => [x, 128.92529 + (859.46987 - x) * 0.031];
 
-export function lester(g, detail, path, road) {
+export function lester(g: FrontageMesh, detail: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   const a = [829.04, 157.72],
     b = [839.42, 157.72],
     c = [839.42, 138.89],
@@ -59,7 +61,7 @@ export function lester(g, detail, path, road) {
   rect(path, 836.63, 839.5, 157.48, 157.78, 0.043);
 }
 
-export function house(g, detail, _path, road) {
+export function house(g: FrontageMesh, detail: FrontageMesh, _path: GroundSheet, road: GroundSheet) {
   const a = [844.09, 158.94],
     b = [856.23, 158.94],
     c = [856.23, 150.57],
@@ -84,7 +86,7 @@ export function house(g, detail, _path, road) {
       const w = side(g, p, q, ledge, "red");
       if (w.length > 4.8) w.panel(1.32, 2.64, 5.45, 6.61, "sash", 0.031);
     }
-    bays(g, p, q, ledge, roof, "row", n, 1);
+    bays(g, p, q, ledge, roof, "row", n as number, 1);
   }
   hip(g, 843.83, 853.83, 145.57, 158.63, roof + 0.18, 12.42, 0xc59d84);
   hip(g, 844.48, 856.46, 151.33, 159.21, roof + 0.185, 11.82, 0xc59d84);
@@ -108,7 +110,7 @@ export function house(g, detail, _path, road) {
   );
 }
 
-export function vip(g, detail, path) {
+export function vip(g: FrontageMesh, detail: FrontageMesh, path: GroundSheet) {
   const a = [861.76, 157.39],
     b = [874.82, 157.39],
     c = [874.82, 151.98],
@@ -139,12 +141,12 @@ export function vip(g, detail, path) {
           [0, 3.68, "ribs", "vipStair"],
           [3.68, 5.14, "smoked", "smoked"],
           [5.14, L, "vipRed", "vipRed"],
-        ]
+        ] as [number, number, string, string][]
       : [
           [0, 8.29, "vipRed", "vipStair"],
           [8.29, 9.61, "red", "smoked"],
           [9.61, L, "vipSide", "vipPale"],
-        ]) {
+        ] as [number, number, string, string][]) {
       const wide = hi - lo > 6;
       f.bays(lo, hi, base, mid, wide ? 2 : 1, 2, low, 0, panes);
       f.bays(lo, hi, mid, roof - 3.06, wide ? 2 : 1, 3, high, 0, panes);
@@ -171,10 +173,10 @@ export function vip(g, detail, path) {
     [p, a, 8],
   ]) {
     const f = side(g, u, v, base, "plinth");
-    if (count < 3) skin(f, 0, f.length, base, roof, count === 2 ? "red" : "pale");
+    if ((count as number) < 3) skin(f, 0, f.length, base, roof, count === 2 ? "red" : "pale");
     else {
-      f.bays(0, f.length, base, roof - 3.04, count, 5, "vipSide", 0, panes);
-      f.bays(0, f.length, roof - 3.04, roof, count, 1, "lightBrick");
+      f.bays(0, f.length, base, roof - 3.04, count as number, 5, "vipSide", 0, panes);
+      f.bays(0, f.length, roof - 3.04, roof, count as number, 1, "lightBrick");
     }
   }
   g.cap([a, b, c, d, e, h, j, k, l, m, n, p], roof);
@@ -187,7 +189,7 @@ export function vip(g, detail, path) {
   rect(path, 877.065, 880.05, 157.45, 159.22, 0.043);
 }
 
-export function cottage(g, detail, path) {
+export function cottage(g: FrontageMesh, detail: FrontageMesh, path: GroundSheet) {
   const l = 897.91,
     r = 907.4,
     n = 152.51,
@@ -219,7 +221,7 @@ export function cottage(g, detail, path) {
     g.wall(m, q, top, [top + 0.04, apex], "siding");
     g.face(p, q).panel(3.37, 4.42, 8.81, 9.94, "cottage", 0.04);
   }
-  const roof = (u, v, y, h) =>
+  const roof = (u: number, v: number, y: number, h: number) =>
     g.quad([l - 0.24, u], [r + 0.24, u], [r + 0.24, v], [l - 0.24, v], y, h, "shingles", 0xffdfbc);
   roof(s + 0.17, (n + s) / 2, top - 0.07, apex + 0.06);
   roof((n + s) / 2, n - 0.17, apex + 0.06, top - 0.07);

@@ -1,10 +1,17 @@
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { DoubleSide, RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 import { catalogue } from "./bookcase.ts";
 
 // Thin courses with a broken bond. Replicate the west residence stone across
 // the sign pier at the same physical scale as its courses on the lower wall.
-function coursing(g, w, h, courses) {
+function coursing(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  courses: number,
+) {
   let seed = 4591;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const depth = h / courses;
@@ -50,7 +57,7 @@ function coursing(g, w, h, courses) {
 
 // Whole north plane of the tower. The letters and shield are baked into
 // its UVs so that the sign covers neither a second wall nor a second skin.
-function pier(g, w, h) {
+function pier(g: CanvasRenderingContext2D, w: number, h: number) {
   coursing(g, w, h, 67);
   g.save();
   g.translate(0, 154);
@@ -91,7 +98,7 @@ function pier(g, w, h) {
   g.restore();
 }
 
-function tiles(g, w) {
+function tiles(g: CanvasRenderingContext2D, w: number) {
   g.fillStyle = "#afa993";
   g.fillRect(0, 0, w, w);
   for (let j = 0; j < 8; j++)
@@ -101,8 +108,8 @@ function tiles(g, w) {
     }
 }
 
-function standards(g) {
-  const bands = (x, y, colours) =>
+function standards(g: CanvasRenderingContext2D) {
+  const bands = (x: number, y: number, colours: string[]) =>
     colours.forEach((c, i) => {
       g.fillStyle = c;
       g.fillRect(
@@ -149,11 +156,15 @@ function standards(g) {
   }
 }
 
-export function finishRenison(o, name, textures) {
+export function finishRenison(
+  o: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   const slot = o.material;
   if (name === "Renison • books") {
     o.material = catalogue();
-    o.material.map.userData.sharedCampus = true;
+    o.material.map!.userData.sharedCampus = true;
   }
   if (
     name === "Renison • tower" ||

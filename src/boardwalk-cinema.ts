@@ -1,3 +1,8 @@
+import type { CityTile, GroundSheet } from "./types.ts";
+import type { Group } from "three";
+import type { Detail, Edge } from "./types.ts";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { atBoardwalk, boardwalkAngle } from "./boardwalk-plan.ts";
@@ -7,7 +12,7 @@ import { frontageMesh } from "./king-student-mesh.ts";
 import { axes } from "./plan.ts";
 
 const { point } = axes(...atBoardwalk(-158, -482), boardwalkAngle + Math.PI / 2);
-const plane = (mesh, z = 0) => mesh.face(point(0, z), point(1, z));
+const plane = (mesh: FrontageMesh, z = 0) => mesh.face(point(0, z), point(1, z));
 const images = {
   logo: [0, 0, 22, 4], concrete: [22, 0, 5, 4], zinc: [27, 0, 5, 4], sky0: [0, 4, 7, 8],
   sky1: [7, 4, 7, 8], sky2: [14, 4, 7, 8], sky3: [21, 4, 4, 8], entry: [0, 12, 9, 5],
@@ -29,9 +34,9 @@ const ring = [
   [41.94, 6.4], [41.94, 18.12], [29.92, 18.12], [29.92, 22.06],
 ];
 
-function envelope(mesh) {
+function envelope(mesh: FrontageMesh) {
   for (let i = 1; i < ring.length; i++) {
-    const f = mesh.face(point(...ring[i]), point(...ring[i - 1]));
+    const f = mesh.face(point(...(ring[i] as [number])), point(...(ring[i - 1] as [number])));
     const h = i >= 11 && i <= 13 ? upper : lower;
     const w = f.length, count = Math.ceil(w / 5.7);
     f.stop(0, w);
@@ -46,7 +51,7 @@ function envelope(mesh) {
       f.panel(w / 2 - 0.21, w / 2 + 0.21, 3.17, 3.51, "lamp", 0.045);
     }
   }
-  const cap = (ring, y) => mesh.cap(ring.map((p) => point(...p)), y);
+  const cap = (ring: number[][], y: number) => mesh.cap(ring.map((p) => point(...(p as [number]))), y);
   cap([...ring.slice(0, 11), [-18.74, 22.06]], lower);
   cap([[16.67, 22.06], ...ring.slice(13)], lower);
   cap([[-18.74, -28.72], [16.67, -28.72], [16.67, 20.36], [-18.74, 20.36]], upper);
@@ -55,7 +60,7 @@ function envelope(mesh) {
   for (const f of [left, right]) f.bays(0, f.length, lower, upper, 6, 1, "metal");
 }
 
-function equipment(mesh) {
+function equipment(mesh: FrontageMesh) {
   const f = plane(mesh);
   for (const [l, r, b, d, y, rows] of [
     [-36.78, -18.84, 3.91, 17.31, lower, 9], [18.46, 39.03, 5.35, 14.53, lower, 10],
@@ -86,7 +91,7 @@ function equipment(mesh) {
   f.box(-7.34, -6.28, upper - 0.035, upper + 0.72, 0.45, 7.2, "metal", "metal", true);
 }
 
-function auditorium(mesh, fine, l, r, left) {
+function auditorium(mesh: FrontageMesh, fine: FrontageMesh, l: number, r: number, left: boolean) {
   const f = plane(mesh, 22.06), trim = plane(fine, 22.06);
   const n = Math.ceil((r - l) / 5);
   f.stop(l, r);
@@ -101,7 +106,7 @@ function auditorium(mesh, fine, l, r, left) {
     f.box(r - 5.28, r - 0.19, 5.73, 5.86, 0.02, 0.51, 0x4d4e51);
     f.box(r - 5.28, r - 0.19, 10.19, 10.34, 0.015, 0.5, 0x4d4e51);
   } else {
-    for (const [x, title] of [[17.88, "laser"], [24.96, "imax"]]) {
+    for (const [x, title] of [[17.88, "laser"], [24.96, "imax"]] as [number, string][]) {
       f.panel(x - 2.74, x + 2.74, 3.57, 11.07, title, 0.041);
       for (const a of [x - 1.93, x + 1.93]) trim.box(a - 0.128, a + 0.128, 11.24, 11.36, 0, 0.51, 0x323239, "metal");
     }
@@ -113,12 +118,12 @@ function auditorium(mesh, fine, l, r, left) {
   }
 }
 
-function entrance(mesh) {
+function entrance(mesh: FrontageMesh) {
   const glass = plane(mesh, 20.36), silver = plane(mesh, 21.66);
   const left = -15.78, right = 14.03;
   silver.stop(left, -11.23);
   glass.stop(-11.23, right);
-  const ends = [
+  const ends: [Point, Point, number][] = [
     [point(left, 22.06), point(left, 21.66), 11.69],
     [point(-11.23, 21.66), point(-11.23, 20.36), 12.18],
     [point(right, 20.36), point(right, 22.06), 11.69],
@@ -128,7 +133,7 @@ function entrance(mesh) {
     mesh.collision(a, b);
   }
   silver.bays(left, -11.23, -0.09, 12.18, 1, 3, "zinc");
-  const panes = [
+  const panes: [number, number, string, string][] = [
     [-11.23, -8.43, "side", "sky3"],
     [-8.43, -1.49, "entry", "sky1"],
     [-1.49, 5.91, "lobby", "sky0"],
@@ -170,8 +175,8 @@ function entrance(mesh) {
   }
 }
 
-function bollard(mesh, x, z) {
-  const n = 8, circle = (r) => Array.from({ length: n }, (_, j) =>
+function bollard(mesh: FrontageMesh, x: number, z: number) {
+  const n = 8, circle = (r: number) => Array.from({ length: n }, (_, j) =>
     point(x + Math.cos(j * Math.PI / 4) * r, z - Math.sin(j * Math.PI / 4) * r));
   const base = circle(0.165), foot = circle(0.109), cap = circle(0.092);
   for (let j = 0; j < n; ++j) {
@@ -185,7 +190,7 @@ function bollard(mesh, x, z) {
   mesh.collision(p, p, 0.15, -0.1, 0.96);
 }
 
-function approach(mesh) {
+function approach(mesh: FrontageMesh) {
   const f = plane(mesh);
   for (let i = 0; i < 11; ++i) bollard(mesh, -11.19 + 2.31 * i, 26.1);
   for (const x of [3.83, 8.39, 11.92]) {
@@ -207,7 +212,7 @@ function approach(mesh) {
     f.stop(x - 0.06, x + 0.06, 23.86, 0.33, -0.06, 1.08);
   }
   for (const [x, z] of [[-11.17, 29.66], [-23.44, 29.6]]) {
-    const bed = (w, d) => [f.point(x - w, z - d), f.point(x - w, z + d), f.point(x + w, z + d), f.point(x + w, z - d)];
+    const bed = (w: number, d: number): [Point, Point, Point, Point] => [f.point(x - w, z - d), f.point(x - w, z + d), f.point(x + w, z + d), f.point(x + w, z - d)];
     const outer = bed(1.03, 0.67), inner = bed(0.79, 0.46);
     mesh.cap(inner, 0.15, "shrub");
     for (let i = 0; i < 4; i++) {
@@ -217,8 +222,8 @@ function approach(mesh) {
   }
 }
 
-let material;
-export function boardwalkCinema(key, data, group, edges, details, road, path) {
+let material: MeshStandardMaterial;
+export function boardwalkCinema(key: string, data: CityTile, group: Group, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-9_5") return data;
   if (!material) {
     const map = texture("art/BoardwalkCinema");
@@ -235,7 +240,7 @@ export function boardwalkCinema(key, data, group, edges, details, road, path) {
   equipment(shell);
   approach(fine);
   shell.finish("Landmark Cinemas Waterloo");
-  const close = fine.finish("Landmark poster cases and forecourt");
+  const close = fine.finish("Landmark poster cases and forecourt")!;
   const [x, z] = point(0, 22.6);
   details.push((p, phone) => {
     close.visible = (p.x - x) ** 2 + (p.z - z) ** 2 < (phone ? 83 : 143) ** 2;

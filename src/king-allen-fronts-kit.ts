@@ -1,16 +1,19 @@
+import type { Point } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { king, site, union } from "./king-south-kit.ts";
 import { porches, tread } from "./king-allen-fronts-grade.ts";
 
-export function frontage(mesh, fine, south) {
+export function frontage(mesh: FrontageMesh, fine: FrontageMesh, south: boolean) {
   const kit = site(mesh, south ? union : king);
   const { rect, p, sides, block } = kit;
   const trim = site(fine, south ? union : king);
   // Match the outer vertices of the compiled sidewalk and path tails.
-  function paving(skin, ...ring) {
+  function paving(skin: string, ...ring: number[][]) {
     mesh.cap(ring.map(([u, v]) => p(u, v)), 0.019, skin, skin === "stone" ? 0xe7e3d8 : 0xffffff);
   }
 
-  function handrail(a, v, color) {
+  function handrail(a: any, v: number, color: number) {
     const { front, steps, rise, y } = a;
     const l = front - (steps - 0.5) * tread, r = front - 0.5 * tread;
     const low = y - rise * (steps - 1);
@@ -24,11 +27,11 @@ export function frontage(mesh, fine, south) {
     }
     fine.quad(...rail, [height[0] + 0.056, height[1] + 0.056],
       [height[2] + 0.056, height[3] + 0.056], color);
-    fine.quad(...rail.toReversed(), [height[3], height[2]], [height[1], height[0]], color);
+    fine.quad(...(rail.toReversed() as [Point, Point, Point]), [height[3], height[2]], [height[1], height[0]], color);
     mesh.collision(p(l, v), p(r, v), 0.035, 0, y + 0.95);
   }
 
-  function landing(id) {
+  function landing(id: string) {
     const { front, wall, t, b, y, left, right, steps, rise } = porches[id];
     if (["afya", "cortes", "cortesNorth", "salon"].includes(id)) {
       const steel = id === "afya" ? 0x302d2c : 0xbcb8b3;
@@ -36,7 +39,7 @@ export function frontage(mesh, fine, south) {
       handrail(porches[id], right - 0.05, steel);
     }
     const sign = Math.sign(wall - front);
-    const a = (u, v) => p(u, sign === 1 ? v : left + right - v);
+    const a = (u: number, v: number) => p(u, sign === 1 ? v : left + right - v);
     const core = rect(Math.min(front, wall), t, Math.max(front, wall), b);
     const step = front - sign * tread;
     const plan = [p(wall, t)];
@@ -69,7 +72,7 @@ export function frontage(mesh, fine, south) {
     }
   }
 
-  function shell(l, t, r, b, h, skin, tint, flat = false) {
+  function shell(l: number, t: number, r: number, b: number, h: number, skin: string, tint: number, flat = false) {
     const corners = rect(l, t, r, b);
     sides(corners, -0.09, 0.32, "base", 0xa79b91, true);
     const faces = sides(corners, 0.32, h, skin, tint, false, skin === "plaster" ? 6 : 4.1);
@@ -80,23 +83,23 @@ export function frontage(mesh, fine, south) {
     return faces;
   }
 
-  function windows(face, cols, y, top, width, type, sill = false) {
+  function windows(face: Frontage, cols: number[], y: number, top: number, width: number, type?: string, sill = false) {
     const f = sill && fine.face(face.point(0), face.point(face.length));
     for (const [i, x] of cols.entries()) {
       const l = x - width / 2, r = x + width / 2;
       face.panel(l, r, y, top, type ?? "sash" + (i % 4), 0.043);
-      if (sill) f.box(l - 0.072, r + 0.072, y - 0.119, y - 0.004, 0, 0.16, 0xb4a596);
+      if (sill) (f as any).box(l - 0.072, r + 0.072, y - 0.119, y - 0.004, 0, 0.16, 0xb4a596);
     }
   }
 
-  function board(u, v, width, high, skin, tint = 0x3e3b39) {
+  function board(u: number, v: number, width: number, high: number, skin: string, tint = 0x3e3b39) {
     const body = block(u - width / 2, v - 0.133, u + width / 2, v + 0.133,
       -0.05, high, tint, null, tint);
     for (const j of [0, 2]) body[j].panel(0, width, 0.034, high - 0.022, skin, 0.023);
     body[0].stop(0, width, -0.133, 0.141, 0, high);
   }
 
-  function canopy(face, l, r, h, depth, fall, color) {
+  function canopy(face: Frontage, l: number, r: number, h: number, depth: number, fall: number, color: number) {
     const a = face.point(l), b = face.point(l, depth);
     const c = face.point(r, depth), d = face.point(r);
     mesh.quad(b, c, d, a, h, h + fall, "shingle", color);

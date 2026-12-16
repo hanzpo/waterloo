@@ -132,20 +132,20 @@ const bays = [
   [19169, -26369, 2771],
 ];
 
-export function conestogaParking(colors) {
+export function conestogaParking(colors: number[]) {
   const cars = [
     { type: 0, poses: [] },
     { type: 1, poses: [] },
   ];
   bays.forEach(([x, z, a], i) => {
     const { poses } = cars[(i + Math.abs(a)) % 2];
-    poses.push([
+    (poses as any[]).push([
       Math.fround(2500 + x / 100),
       Math.fround(-2040 + z / 100),
       a / 1000,
       1,
       colors[Math.abs(3 * i + x) % colors.length],
-    ]);
+    ] as any);
   });
   return cars;
 }

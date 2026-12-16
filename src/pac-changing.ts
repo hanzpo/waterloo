@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { storey } from "./pac-interior.ts";
 import { sealedPanel } from "./pac-faced.ts";
 import { MeshStandardMaterial, RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
@@ -23,13 +25,13 @@ function quarryTile(){
 
 // Changing and service cubicles are closed. Keep the public entrances
 // solid too, so both doors must swing open to see down the locker aisle.
-function panel(b,u,v,angle,id,width=.921) {
+function panel(b: Build,u: number,v: number,angle: number,id: string,width=.921) {
   sealedPanel(b,u,v,y+.122,angle,id,width+.109,2.066);
 }
-export function changingRooms(b,floor,lid){
+export function changingRooms(b: Build,floor: ReturnType<typeof storey>,lid: MeshStandardMaterial){
   const tile=quarryTile();
   const {run,wall,head,layer}=floor;
-  function blade(u,v,a,w,text) {
+  function blade(u: number,v: number,a: number,w: number,text: string) {
     b.box(u,-.138,v,w,.177,.037,coal,a);
     b.sign(u+.022*Math.sin(a),-.138,v+.022*Math.cos(a),w-.025,.168,a,text,"#232124","#ffdb67");
   }

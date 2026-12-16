@@ -1,9 +1,11 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { awning, cap, face, p, paving, plane, plant, shop, split, upper, wall, youngWalk } from "./king-young-kit.ts";
 import { caesar, porch } from "./king-young-grade.ts";
 
 const dark = 0x31292a, milk = 0xe4e0d1;
 
-export function mcphails(g, detail) {
+export function mcphails(g: FrontageMesh, detail: FrontageMesh) {
   const a = [9.51, 616.27], b = [9.51, 633.94], c = [25.38, 633.94], d = [25.38, 616.27];
   const f = shop(g, a, b, 6.97, "red", [
     [0.42, 4.1, "mcShow", 0.36, 2.96], [4.45, 8.21, "mcShow", 0.36, 2.96],
@@ -32,7 +34,7 @@ export function mcphails(g, detail) {
   paving(g, [[616.27, 25.38, 29.08], [617.65, 25.38, 29.08], [633.94, 25.38, 29.08]], "asphalt");
 }
 
-function bistro(g, trim, x, s, cover) {
+function bistro(g: FrontageMesh, trim: FrontageMesh, x: number, s: number, cover: number | boolean) {
   const h = caesar.y;
   const f = plane(trim);
   f.box(x - 0.43, x + 0.43, h + 0.7, h + 0.775, s - 0.39, s + 0.39, "black", "deck", true);
@@ -50,7 +52,7 @@ function bistro(g, trim, x, s, cover) {
   if (!cover) return;
   const a = plane(g);
   a.box(x - 0.04, x + 0.04, h - 0.02, h + 2.71, s - 0.04, s + 0.04, dark, dark, true);
-  const q = (i, r) => p(x + r * Math.cos(Math.PI * i / 4), s - r * Math.sin(Math.PI * i / 4));
+  const q = (i: number, r: number) => p(x + r * Math.cos(Math.PI * i / 4), s - r * Math.sin(Math.PI * i / 4));
   for (let i = 0; i < 8; i++) {
     g.quad(q(i, 1.18), q(i + 1, 1.18), q(i + 1, 0.04), q(i, 0.04), h + 2.25, h + 2.66, "black");
     g.quad(q(i + 1, 1.18), q(i, 1.18), q(i, 0.04), q(i + 1, 0.04), h + 2.222, h + 2.632, dark);
@@ -58,7 +60,7 @@ function bistro(g, trim, x, s, cover) {
   }
 }
 
-function terrace(g, detail) {
+function terrace(g: FrontageMesh, detail: FrontageMesh) {
   const { north, south, west, east, y } = caesar;
   const a = [west, north], b = [west, south - 0.99], c = [west + 0.99, south];
   const d = [east, south], e = [east, north];
@@ -75,11 +77,11 @@ function terrace(g, detail) {
     }
   }
   for (const [x, s, canopy] of [[9.2, 645.29, true], [12.13, 645.02, false],
-    [15.02, 645.25, true], [17.66, 645.02, false], [11.88, 647.12, false], [17.54, 647.12, false]])
+    [15.02, 645.25, true], [17.66, 645.02, false], [11.88, 647.12, false], [17.54, 647.12, false]] as [number, number, boolean][])
     bistro(g, detail, x, s, canopy);
 }
 
-export function caesarBar(g, detail) {
+export function caesarBar(g: FrontageMesh, detail: FrontageMesh) {
   const a = [5.57, 633.94], b = [5.57, 643.58], c = [34.19, 643.58], d = [34.19, 633.94];
   const f = shop(g, a, b, 4.92, "black", [
     [0.45, 5.12, "barRoll", 0.26, 2.98], [5.49, 7.53, "barEntry", 0, 3.01, 0.42],
@@ -101,9 +103,9 @@ export function caesarBar(g, detail) {
   rear.panel(5.63, 6.84, 0.02, 2.33, "service", 0.037);
   cap(g, [a, b, c, d], 3.78, "shingles");
   const k = [18.49, 643.58], l = [18.49, 633.94];
-  g.wall(p(...b), p(...k), 3.78, 4.82, "cedar");
-  g.wall(p(...k), p(...l), 3.78, [3.841, 4.82], "cedar");
-  g.quad(p(...a), p(...b), p(...k), p(...l), [3.841, 4.82], [4.82, 3.841], "shingles");
+  g.wall(p(...(b as [number])), p(...(k as [number])), 3.78, 4.82, "cedar");
+  g.wall(p(...(k as [number])), p(...(l as [number])), 3.78, [3.841, 4.82], "cedar");
+  g.quad(p(...(a as [number])), p(...(b as [number])), p(...(k as [number])), p(...(l as [number])), [3.841, 4.82], [4.82, 3.841], "shingles");
   f.panel(9.64, 0, [4.82, 3.841], 4.92, "black", -0.098);
   f.deck(0, 9.64, -0.1, 0.071, 4.92, dark);
   plant(g, 20.98, 637.19, 1.05, 1.21, 3.78, 1.19);
@@ -116,7 +118,7 @@ export function caesarBar(g, detail) {
   terrace(g, detail);
 }
 
-export function midnightRun(g, detail) {
+export function midnightRun(g: FrontageMesh, detail: FrontageMesh) {
   const a = [8.3, 655.68], b = [8.3, 672.31], c = [25.42, 672.31], d = [25.42, 662.2];
   const e = [37.58, 662.2], k = [37.58, 655.68];
   const f = shop(g, a, b, 4.49, "divider", [
@@ -125,7 +127,7 @@ export function midnightRun(g, detail) {
     [8.28, 11.15, "cafe", 0.29, 2.79], [11.32, 12.4, "darkDoor", 0, 2.81, 0.27],
     [12.68, 13.86, "shopDoor", 0, 2.83, 0.36], [14.03, 16.26, "pizza", 0.34, 2.79],
   ]);
-  for (const [l, r, skin] of [[0.34, 4.06, "art"], [7.85, 12.45, "midnight"], [12.64, 16.25, "fratello"]])
+  for (const [l, r, skin] of [[0.34, 4.06, "art"], [7.85, 12.45, "midnight"], [12.64, 16.25, "fratello"]] as [number, number, string][])
     f.panel(l, r, 2.96, 3.89, skin, 0.061);
   const t = face(detail, a, b);
   awning(g, f, 7.85, 12.43, 2.714, 2.967, 0.68, "awning", "awning", 0.133);
@@ -144,17 +146,17 @@ export function midnightRun(g, detail) {
   const trim = face(detail, i, j);
   for (const x of [1.26, 3.47, 5.68, 7.89]) upper(upperFace, trim, x, 1.24, 5.13, 7.36, "house", milk);
   trim.box(-0.043, 9.17, 8.31, 8.72, -0.033, 0.17, 0x783832);
-  g.wall(p(...j), p(...m), 4.49, [6.96, 8.72], "siding");
-  g.wall(p(...n), p(...i), 4.49, [8.72, 6.96], "siding");
+  g.wall(p(...(j as [number])), p(...(m as [number])), 4.49, [6.96, 8.72], "siding");
+  g.wall(p(...(n as [number])), p(...(i as [number])), 4.49, [8.72, 6.96], "siding");
   wall(g, m, n, 6.96, "siding", 4.49);
-  g.quad(p(...i), p(...j), p(...m), p(...n), 8.72, 6.96, "roof");
+  g.quad(p(...(i as [number])), p(...(j as [number])), p(...(m as [number])), p(...(n as [number])), 8.72, 6.96, "roof");
   plane(g).box(16.48, 17.17, 4.45, 7.92, 667.12, 667.81, "buff", "buff", true);
   paving(g, [[655.68, 4.92, 8.3], [672.31, 4.92, 8.3]]);
   paving(g, [[662.2, 25.42, 37.58], [672.31, 25.42, 37.58]], "asphalt");
 }
 
-function hip(g, x, z, u, v, height, rise, inset) {
-  const q = (d) => [p(x + d, z + d), p(x + d, v - d), p(u - d, v - d), p(u - d, z + d)];
+function hip(g: FrontageMesh, x: number, z: number, u: number, v: number, height: number, rise: number, inset: number) {
+  const q = (d: number): [Point, Point, Point, Point] => [p(x + d, z + d), p(x + d, v - d), p(u - d, v - d), p(u - d, z + d)];
   const a = q(0), b = q(inset);
   for (let j = 0; j < 4; j++) {
     const k = (j + 1) % 4;
@@ -164,7 +166,7 @@ function hip(g, x, z, u, v, height, rise, inset) {
   g.cap(b, height + rise, "slate");
 }
 
-function dormer(g, f, x) {
+function dormer(g: FrontageMesh, f: Frontage, x: number) {
   const q = f.point;
   const a = q(x - 1.51, 0.084), b = q(x + 1.51, 0.084), c = q(x, 0.084);
   const d = q(x - 1.51, -2.37), e = q(x + 1.51, -2.37), k = q(x, -2.37);
@@ -181,7 +183,7 @@ function dormer(g, f, x) {
   f.panel(x - 0.72, x + 0.72, 7.67, 8.78, "sashPair", 0.112);
 }
 
-function coveredPorch(g, detail) {
+function coveredPorch(g: FrontageMesh, detail: FrontageMesh) {
   const { r, start, end, tread, y } = porch;
   const t = plane(g);
   for (const [a, b, h] of [[r - 2 * tread, r - tread, 0.155], [r - tread, r, 0.285], [r, 17.82, y]]) {
@@ -204,7 +206,7 @@ function coveredPorch(g, detail) {
 
 }
 
-export function rebel(g, detail) {
+export function rebel(g: FrontageMesh, detail: FrontageMesh) {
   const a = [17.82, 677.77], b = [17.82, 690.19], c = [26.45, 690.19];
   const d = [26.45, 691.39], e = [43.51, 691.39], j = [43.51, 681.58];
   const k = [30.16, 681.58], m = [30.16, 677.77];

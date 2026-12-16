@@ -11,10 +11,10 @@ const powder = 0x353c3e,
 // the five cast arms and rollers share one instance per swivel base.
 export function swivel(striped = false) {
   const shell = new T.BufferGeometry();
-  const pos = [],
-    uv = [],
-    indices = [];
-  function strip(rows) {
+  const pos: number[] = [],
+    uv: number[] = [],
+    indices: number[] = [];
+  function strip(rows: number[][]) {
     for (const [i, [y, z, w, v]] of rows.entries()) {
       const offset = pos.length / 3;
       for (const k of [-1, 0, 1]) {
@@ -79,10 +79,16 @@ export function swivel(striped = false) {
   // Open triangular tubes meet at the central post. Vertex tint keeps
   // the rubber rollers and seat fittings within the metal base batch.
   const frame = new T.BufferGeometry(),
-    p = [],
-    idx = [],
-    albedo = [];
-  function strut(a, b, width, depth, finish = striped ? 0x313235 : 0xb6b5ad) {
+    p: number[] = [],
+    idx: number[] = [],
+    albedo: number[] = [];
+  function strut(
+    a: number[],
+    b: number[],
+    width: number,
+    depth: number,
+    finish = striped ? 0x313235 : 0xb6b5ad,
+  ) {
     const origin = new T.Vector3(...a),
       end = new T.Vector3(...b);
     const axis = end.clone().sub(origin).normalize();
@@ -148,7 +154,7 @@ export function swivel(striped = false) {
     roughness: 0.49,
     vertexColors: true,
   });
-  return (b, x, z, a, c) => {
+  return (b: Build, x: number, z: number, a: number, c: number) => {
     b.shape(shell, x, 0.046, z, 1, 1, 1, c, a, 0, 0, colour);
     b.shape(frame, x, 0.046, z, 1, 1, 1, 0xffffff, a, 0, 0, steel);
   };
@@ -156,7 +162,7 @@ export function swivel(striped = false) {
 
 // The south edge of 1533 has a mix of single- and double-sided tables.
 // Separate clearances at the column lines leave the view between them.
-function laneTables(b, actions) {
+function laneTables(b: Build, actions: any) {
   const chairBuild = b.raised(0.046);
   for (const [x, sides] of [
     [196.142, 1],
@@ -208,17 +214,35 @@ function laneTables(b, actions) {
 
 // Individual study area 1509, between the seven bicycle-court lights
 // and rooms A–E. The island has stations at both ends.
-function quiet(b, actions) {
+function quiet(b: Build, actions: any) {
   const seat = swivel();
   const green = 0x609f98,
     white = 0xe3ded4,
     lime = 0xacbb41;
-  function run(x, z, a, colours, pitch, screen) {
+  function run(
+    x: number,
+    z: number,
+    a: number,
+    colours: number[],
+    pitch: number,
+    screen: boolean,
+  ) {
     const c = Math.cos(a),
       s = Math.sin(a),
       span = colours.length * pitch;
-    const at = (u, v) => [x + c * u + s * v, z - s * u + c * v];
-    function part(u, h, v, w, r, d, m) {
+    const at = (u: number, v: number): [number, number] => [
+      x + c * u + s * v,
+      z - s * u + c * v,
+    ];
+    function part(
+      u: number,
+      h: number,
+      v: number,
+      w: number,
+      r: number,
+      d: number,
+      m: number,
+    ) {
       const [X, Z] = at(u, v);
       b.box(X, h, Z, w, r, d, m, a);
     }
@@ -296,18 +320,18 @@ function quiet(b, actions) {
   for (const z of [-98.745, -97.147])
     b.box(240.756, 3.448, z, 0.011, 0.862, 0.011, 0x77797a);
 }
-export function readingWindows(hall, actions) {
+export function readingWindows(hall: Build, actions: any) {
   for (const [label, fit, x, z, r] of [
     ["1509", quiet, 244.76, -98.416, 46],
     ["1533", laneTables, 221.409, -37.797, 69],
   ]) {
     const b = new Build(Infinity);
     b.walls = hall.walls;
-    fit(b, actions);
+    (fit as any)(b, actions);
     const g = b.finish();
     g.name = "DC · " + label;
     g.userData.range = r;
-    g.userData.center = g.position.clone().set(x, 1, z);
+    g.userData.center = g.position.clone().set(x as any, 1, z as any);
     hall.group.add(g);
   }
 }

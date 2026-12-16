@@ -1,7 +1,10 @@
 import { scienceDatum } from "./science-levels.ts";
 import { engineeringDatum } from "./east-grade.ts";
 // Bounds and voxel counts are in XYZ order. The sampling order is x first.
-export const volumes = {
+export const volumes: Record<
+  string,
+  { lo: number[]; hi: number[]; size: number[]; datum?: number }
+> = {
   highcourts: {
     lo: [515, 0.126, 209],
     hi: [673, 8.3, 313],

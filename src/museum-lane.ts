@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { textures as t } from "./build.ts";
 import {
   laneStations,
@@ -8,7 +10,7 @@ import {
 
 // One surface between the loading docks. The drive bends west as it
 // passes the high wall at Physics, then opens out towards the E3 shop.
-const paving = new WeakMap();
+const paving = new WeakMap<MeshStandardMaterial, MeshStandardMaterial>();
 export function serviceAsphalt() {
   if (paving.has(t.road)) return paving.get(t.road);
   const drive = t.road.clone();
@@ -38,7 +40,7 @@ function verge() {
   // Save the lawn shader before each material gets its own probe lighting.
   const lawn = t.grass.onBeforeCompile;
   grass.onBeforeCompile = (shader) => {
-    lawn(shader);
+    (lawn as any)(shader);
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <map_fragment>",
       `#include <map_fragment>
@@ -51,8 +53,8 @@ function verge() {
   return grass;
 }
 
-export function museumLane(b, interlock) {
-  const drive = serviceAsphalt(),
+export function museumLane(b: Build, interlock: MeshStandardMaterial) {
+  const drive = serviceAsphalt()!,
     track = verge();
   const curb = t.pebbled.clone();
   curb.name = "EIT curb";
@@ -60,7 +62,11 @@ export function museumLane(b, interlock) {
   const cast = t.path;
   // Each station has a short verge split at the toe and the back of
   // each curb. Merge the four strips where the drive branches east.
-  function strip(a, c, m) {
+  function strip(
+    a: [number, number, number][] | number[][],
+    c: [number, number, number][] | number[][],
+    m: MeshStandardMaterial,
+  ) {
     const q = [a[0], a[1], c[1], c[0]];
     b.face(
       q,
@@ -69,14 +75,17 @@ export function museumLane(b, interlock) {
       [0, 2, 1, 0, 3, 2],
     );
   }
-  const at = ({ z, row }, j) => [row[j][0], row[j][1] + 0.013, z];
+  const at = (
+    { z, row }: { z: number; row: number[][] },
+    j: number,
+  ): [number, number, number] => [row[j][0], row[j][1] + 0.013, z];
   for (let i = 1; i < laneStations.length; i++) {
     const a = laneStations[i - 1],
       c = laneStations[i];
     const z = (a.z + c.z) / 2;
     const bay = z >= 19.637 && z < 24.47;
     for (let j = 0; j < 8; j++) {
-      let m;
+      let m: MeshStandardMaterial;
       if (j < 2) m = z < 16.148 ? track : z < 48.568 ? interlock : drive;
       else if (j === 2) m = z < 59.612 ? curb : drive;
       else if (j <= 4 || bay || z > 60.07) m = drive;
@@ -89,7 +98,11 @@ export function museumLane(b, interlock) {
   }
   // Match the two short paved stubs to the first continuous run on each
   // side of the yard. Neither strip extends underneath the drive itself.
-  const edge = (x, z) => [x, 0.012, z];
+  const edge = (x: number, z: number): [number, number, number] => [
+    x,
+    0.012,
+    z,
+  ];
   strip(
     [edge(215.245, 19.637), edge(241.83, 19.637)],
     [edge(215.245, 24.47), edge(241.83, 24.47)],
@@ -106,8 +119,8 @@ export function museumLane(b, interlock) {
     [191.131, 194.356],
     [194.356, 197.971],
   ]) {
-    const ends = (z) =>
-      [l, r].map((x) => [x, loadingGrade(x, Math.max(48.476, z)) + 0.013, z]);
+    const ends = (z: number) =>
+      [l, r].map((x) => [x, loadingGrade(x, Math.max(48.476, z))! + 0.013, z]);
     strip(ends(46.046), ends(48.476), cast);
     strip(ends(48.476), ends(dockEnd), drive);
   }
@@ -116,7 +129,11 @@ export function museumLane(b, interlock) {
   stop.color.set(0xbcb9ae);
   stop.roughness = 0.754;
   stop.metalness = 0;
-  const paint = (x, z) => [x, museumLaneGrade(x, z) + 0.021, z];
+  const paint = (x: number, z: number): [number, number, number] => [
+    x,
+    museumLaneGrade(x, z)! + 0.021,
+    z,
+  ];
   for (const [a, c] of [
     [200.12, 201.478],
     [201.478, 203.108],

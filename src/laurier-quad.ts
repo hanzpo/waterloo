@@ -4,13 +4,13 @@ import { lawnCut, paving, tiers } from "./laurier-quad-walls.ts";
 export const quad = axes(1285, 275, 0);
 export const quadCut = lawnCut.map(([u, v]) => quad.point(u, v));
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1260 || x > 1310 || z < 247 || z > 292) return;
   const p = quad.local(x, z);
   if (onPlan(...p, paving)) return p;
 }
 
-export function quadLevel(x, z) {
+export function quadLevel(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -26,6 +26,6 @@ export function quadLevel(x, z) {
   return 0.112;
 }
 
-export function quadName(x, z) {
+export function quadName(x: number, z: number) {
   return site(x, z) ? "Laurier Quad" : "";
 }

@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { arcadeAt, arcadeFront, arcadeSlab, arcadeWalls } from "./university-arcade-floor.ts";
 import { axes, floorWalls, onPlan } from "./plan.ts";
 
@@ -37,7 +38,7 @@ export const marketApron = [
 // Shop, face, glazing station, endpoints, sill and head, door centres.
 // Most of the return glazing is set behind individual brick piers, not a
 // second layer of glass over the side of the shop.
-export const shopWindows = [
+export const shopWindows: [string, number, number, number, number, number, number, number?, number?][] = [
   ["nova", S, 155.71, 630.67, 635.26, 0.46, 2.52, 631.97],
   ["nova", S, 155.71, 635.98, 642.72, 0.48, 2.51],
   ["ac8", S, 155.71, 643.45, 648.22, 0.64, 2.49, 647.47],
@@ -84,7 +85,7 @@ export const shopWindows = [
   ["central", S, 142.44, 734.83, 741.94, 0.62, 2.51],
 ];
 // In the west aisle the noodle house actually extends behind iPhở.
-export const courtRooms = {
+export const courtRooms: Record<string, number[]> = {
   nova: [630.13, 142.71, 643.1, 155.71],
   ac8: [643.1, 142.71, 648.64, 155.71],
   brown: [648.64, 136.03, 659.13, 155.71],
@@ -103,7 +104,7 @@ export const courtRooms = {
   momoya: [721.47, 100.02, 727.09, 119.79],
   central: [727.09, 100.02, 754.06, 119.79],
 };
-export const annex = [
+export const annex: [string, number, number, number, number][] = [
   ["gols", 642.79, 119.05, 654.21, 125.86],
   ["kabob", 642.79, 136.03, 648.64, 142.71],
   ["central", 731.61, 119.79, 742.78, 142.44],
@@ -199,23 +200,23 @@ export const till = {
   momoya: [724.02, 112.68, S],
   central: [738.29, 136.48, W],
 };
-const level = (x) => (x > 696 ? marketLevel : pizzaLevel);
-export const campusCourtDoors = [];
+const level = (x: number) => (x > 696 ? marketLevel : pizzaLevel);
+export const campusCourtDoors: any[] = [];
 for (const [id, a, c, l, r, s, h, ...doors] of shopWindows) {
   for (const u of doors) {
     const w = id === "central" && u === 140.47 ? 1.96 : 1.11;
     const [x, z] = Math.abs(a) === E ? [c, u] : [u, c];
     campusCourtDoors.push({
-      ...courtGrid.door(id, x, z, a, w, level(x)),
+      ...courtGrid.door(id, x!, z!, a, w, level(x!)),
       kind: "shop",
       single: w < 1.5,
       head: 2.118,
-      finish: x > 696 ? 0x8b8981 : 0xa62c27,
+      finish: x! > 696 ? 0x8b8981 : 0xa62c27,
       u,
     });
   }
 }
-export function campusCourtAt(x, z) {
+export function campusCourtAt(x: number, z: number) {
   if (x > 742.78 && z > 139.75) return arcadeAt(x, z);
   if (x < 630 || x > 762 || z < 100 || z > 156) return;
   for (const [id, [l, n, r, s]] of Object.entries(courtRooms))
@@ -223,7 +224,7 @@ export function campusCourtAt(x, z) {
   for (const [id, l, n, r, s] of annex)
     if (x >= l && x <= r && z >= n && z <= s) return id;
 }
-export function campusCourtFront(id) {
+export function campusCourtFront(id: string) {
   const d = campusCourtDoors.find((p) => p.building === id);
   if (!d) return arcadeFront(id);
   const { x, z, y, angle } = d;
@@ -256,7 +257,7 @@ export const curbReturns = [
   toe,
   farToe,
 }));
-export function courtSlab(x, z) {
+export function courtSlab(x: number, z: number) {
   if (x >= 742.78 && z >= 139.75) return arcadeSlab(x, z);
   if (x < 628 || x > 763 || z < 98 || z > 160.14) return;
   if (onPlan(x, z, pizzaApron)) return pizzaLevel;
@@ -271,7 +272,7 @@ export function courtSlab(x, z) {
     }
   }
 }
-export const tableRuns = [
+export const tableRuns: [string, number, number, number, number][] = [
   // Individual window, bench and twin-top positions. Centres, width, depth.
   ["nova", 632.09, 146.18, 1.82, 0.8],
   ["nova", 641.64, 151.57, 0.77, 1.89],
@@ -381,7 +382,7 @@ export const shelving = [
   [744.16, 109.46, 13.03, 1.1],
   [744.16, 114.11, 13.03, 1.1],
 ];
-export const counterWidths = {
+export const counterWidths: Record<string, number> = {
   nova: 5.42,
   ac8: 2.52,
   brown: 4.16,
@@ -400,18 +401,18 @@ export const counterWidths = {
   momoya: 3.92,
   central: 4.48,
 };
-export function campusCourtWalls(walls) {
+export function campusCourtWalls(walls: Walls) {
   arcadeWalls(walls);
   const { add, rect } = floorWalls(walls.between(5.64, 10.1), courtGrid);
   for (const [x, z, x1, z1] of shopWalls) {
     const v = x === x1;
     let l = v ? z : x;
-    const a = (t) => (v ? [x, t] : [t, z]);
+    const a = (t: number): [number, number] => (v ? [x, t] : [t, z]);
     for (const d of campusCourtDoors
       .filter((d) =>
         v ? d.x === x && d.z > z && d.z < z1 : d.z === z && d.x > x && d.x < x1,
       )
-      .sort((p, q) => p.u - q.u)) {
+      .sort((p: any, q: any) => p.u - q.u)) {
       add(a(l), a(d.u - d.width / 2), 0.067);
       l = d.u + d.width / 2;
     }

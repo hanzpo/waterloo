@@ -7,7 +7,7 @@ const east = Math.PI / 2,
   logoBlue = "#23677c",
   bold = "900 @ Arial",
   brush = "italic bold @ Georgia,serif";
-function spot(g, x, y, r) {
+function spot(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
   g.save();
   g.translate(x, y);
   g.scale(r, r);
@@ -17,7 +17,14 @@ function spot(g, x, y, r) {
   word(g, "spot", 145, 0, 83, 176, "#211b27", bold);
   g.restore();
 }
-function icing(g, x, y, w, h, c) {
+function icing(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  c: string,
+) {
   g.save();
   g.translate(x, y);
   g.scale(w / 348, h / 64);
@@ -34,7 +41,13 @@ function icing(g, x, y, w, h, c) {
   );
   g.restore();
 }
-function tart(g, x, y, r, i) {
+function tart(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  i: number,
+) {
   g.save();
   g.translate(x, y);
   g.rotate(0.43 * i - 0.31);
@@ -89,7 +102,7 @@ function tart(g, x, y, r, i) {
   pen(g, "#fff5", "M-76-35Q45-99 48-78M-17 38Q88 13 56 22", 2);
   g.restore();
 }
-function mural(g) {
+function mural(g: CanvasRenderingContext2D) {
   tile(g, 1344, 379, "#b3d64a");
   pen(g, "#f5de61", "M902 0H1344V379H967L1013 263Z");
   pen(g, "#b68bda", "M352 0H1023Q911 174 994 379H304Q398 264 352 0");
@@ -126,7 +139,7 @@ function mural(g) {
     [761, 82, "MANGO", brush],
     [1082, 143, "This is", brush],
     [1099, 187, "goooood!", brush],
-  ]) {
+  ] as [number, number, string, string][]) {
     g.save();
     g.translate(x, y);
     g.rotate(x === 249 || x === 279 ? -0.25 : 0.15);
@@ -135,7 +148,7 @@ function mural(g) {
   }
   spot(g, 549, 182, 1.467);
 }
-function target(g) {
+function target(g: CanvasRenderingContext2D) {
   tile(g, 181, 312, "#fcda73");
   pen(g, "#9ae2ef", "M0 0H181V127Q100 110 0 143Z");
   pen(
@@ -184,7 +197,7 @@ function target(g) {
     "M85 164L97 161V170ZM136 168L142 163L153 164L147 170L152 176H140Z",
   );
 }
-function screens(g) {
+function screens(g: CanvasRenderingContext2D) {
   const topics = [
     "Funnel Poutine",
     "Croffles",
@@ -241,7 +254,7 @@ function screens(g) {
     g.restore();
   }
 }
-export function dessertArt(panel) {
+export function dessertArt(panel: (...args: any) => any) {
   panel(
     537.584,
     L + 1.624,
@@ -276,7 +289,7 @@ export function dessertArt(panel) {
     -east,
     338,
     185,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       g.shadowColor = "#cffbff";
       g.shadowBlur = 13;
       pen(g, "#140d0d", "M9 39Q10 6 45 9H291Q328 10 328 40V118H9Z");
@@ -299,7 +312,7 @@ export function dessertArt(panel) {
     -east,
     510,
     81,
-    (g) => icing(g, 0, 0, 510, 81, cocoa),
+    (g: CanvasRenderingContext2D) => icing(g, 0, 0, 510, 81, cocoa),
     328,
   );
   panel(
@@ -311,7 +324,7 @@ export function dessertArt(panel) {
     -east,
     1242,
     42,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       for (let x = 0; x < 1242; x += 207) icing(g, x, 0, 207, 42, cocoa);
     },
     704,

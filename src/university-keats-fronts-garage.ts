@@ -1,3 +1,5 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { GroundSheet } from "./types.ts";
 import {
   p,
   base,
@@ -9,16 +11,16 @@ import {
   eastBays,
 } from "./university-keats-fronts-frame.ts";
 
-function canopy(g, x, z, r, s, end = r) {
+function canopy(g: FrontageMesh, x: number, z: number, r: number, s: number, end = r) {
   const y = x === 0 ? base : base - 0.016;
   g.quad(p(x, z), p(r, z), p(end, s), p(x, s), y, y, "ceiling");
 }
 
-function pier(g, x, z) {
+function pier(g: FrontageMesh, x: number, z: number) {
   box(g, x, z, 0.61, 0.61, -0.07, base - 0.006, "plinth", 0x95887e, 0.36);
 }
 
-function barrier(g, t, a, b, sign = false) {
+function barrier(g: FrontageMesh, t: FrontageMesh, a: number[], b: number[], sign = false) {
   const f = g.face(a, b),
     w = f.length;
   f.box(0.027, w - 0.027, -0.022, 0.42, -0.24, 0, "plinth", trim, true);
@@ -34,7 +36,7 @@ function barrier(g, t, a, b, sign = false) {
   if (sign) f.panel(w * 0.5 - 0.49, w * 0.5 + 0.49, 0.43, 1.48, "management", -0.078);
 }
 
-function doorway(g, t, a, b, rear = false) {
+function doorway(g: FrontageMesh, t: FrontageMesh, a: number[], b: number[], rear = false) {
   const f = g.face(a, b),
     w = f.length;
   f.bays(0, w, -0.04, base, 2, 1, "recess", 0, terracotta);
@@ -52,7 +54,7 @@ function doorway(g, t, a, b, rear = false) {
   }
 }
 
-function streetSide(g, t) {
+function streetSide(g: FrontageMesh, t: FrontageMesh) {
   let z = 0;
   const openings = [15.41, 31.74, 51.275];
   for (const [i, [start, end]] of westBays.entries()) {
@@ -75,7 +77,7 @@ function streetSide(g, t) {
   barrier(g, t, p(0.077, z + 0.02), p(0.077, 70.22));
 }
 
-function floor(g, road, path) {
+function floor(g: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const paving = [
     [0, 0],
     [19.13, 0],
@@ -117,7 +119,7 @@ function floor(g, road, path) {
   }
 }
 
-export function parking(g, t, road, path) {
+export function parking(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   floor(g, road, path);
   canopy(g, 0, 0, 14.04, 64.08);
   g.quad(p(14.04, 0), p(19.13, 0), p(19.13, 64.08), p(14.04, 64.08), base, base, "ceiling");

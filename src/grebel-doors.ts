@@ -1,3 +1,5 @@
+import type { Door } from "./types.ts";
+import type { Group } from "three";
 import { Build, textures } from "./build.ts";
 import {
   cautionLabel,
@@ -11,7 +13,7 @@ import {
 
 // The six fixed sidelights and transoms are part of the building. Leave room
 // within each opening for both moving stiles and a narrow sweep at the sill.
-export function grebelDoors(pivot, door) {
+export function grebelDoors(pivot: Group, door: Door) {
   const clear = door.width - 0.112;
   const white = 0xe3e3dd;
   const frame = new Build(Infinity);
@@ -29,7 +31,7 @@ export function grebelDoors(pivot, door) {
   }
   rail(frame, 0, 2.49, 0, door.width, 0.092, 0.117, white);
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, door, { clear }, (side, width) => {
+  return hingedLeaves(pivot, door, { clear }, (side: number, width: number) => {
     const b = new Build(Infinity);
     const x = (-side * width) / 2;
     const inside = width - 0.134;

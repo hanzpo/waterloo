@@ -1,3 +1,8 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -21,9 +26,9 @@ const { point } = innoTech;
 const base = 4.16, parapet = 15.03, roof = 13.86;
 const silver = 0xc1c7c7, shade = 0x656e72, iron = 0x343b40;
 const end = 39.49, width = 38.39, depth = 21.05, cheek = 19.53;
-let material;
+let material: MeshStandardMaterial;
 
-function storefront(f, l, r, sill, skin = "lobby", d = 0) {
+function storefront(f: Frontage, l: number, r: number, sill: number, skin = "lobby", d = 0) {
   const n = skin === "lobby" ? Math.ceil((r - l) / 13) : 1;
   if (sill) {
     f.bays(l, r, 0, sill, n * 2, 1, "concrete", d);
@@ -33,7 +38,7 @@ function storefront(f, l, r, sill, skin = "lobby", d = 0) {
   f.stop(l, r, d);
 }
 
-function glazing(m) {
+function glazing(m: FrontageMesh) {
   const front = m.face(point(0, -18.25), point(-1, -18.25));
   for (const side of [-1, 1]) {
     const x = side * 37.35;
@@ -62,7 +67,7 @@ function glazing(m) {
   }
 }
 
-function endWall(m, side) {
+function endWall(m: FrontageMesh, side: number) {
   const f = m.face(point(side * end, 0), point(side * end, -side));
   const sill = base + 0.32, head = parapet - 0.32;
   for (const [l, r, n] of [[-19.03, -6.44, 16], [-3.64, 19.03, 30]]) {
@@ -87,7 +92,7 @@ function endWall(m, side) {
   if (side < 0) f.box(-18.98, -13.92, 12.97, head - 0.04, 0.54, 0.67, "stantec", "steel");
 }
 
-function sunshades(m, f) {
+function sunshades(m: FrontageMesh, f: Frontage) {
   for (const h of [8.62, 13.03]) {
     for (let i = 0; i < 8; i++) {
       const v = 0.13 + i * 0.184;
@@ -106,8 +111,8 @@ function sunshades(m, f) {
   }
 }
 
-function exterior(m) {
-  const edge = [], inside = [];
+function exterior(m: FrontageMesh) {
+  const edge: Point[] = [], inside: Point[] = [];
   for (const side of [1, -1]) {
     const f = m.face(point(0, side * depth), point(side, side * depth));
     f.bays(-width, width, base, parapet, 6, 1, side > 0 ? "south" : "north");
@@ -141,7 +146,7 @@ function exterior(m) {
   }
 }
 
-function fan(m, f, l, r, a, b, y) {
+function fan(m: FrontageMesh, f: Frontage, l: number, r: number, a: number, b: number, y: number) {
   const side = m.face(point(0, 0), point(0, -1));
   f.deck(l, r, a, b, y + 0.05, "fan");
   f.panel(l, r, y, y + 0.05, shade, b);
@@ -150,11 +155,11 @@ function fan(m, f, l, r, a, b, y) {
   side.panel(-a, -b, y, y + 0.05, shade, l);
 }
 
-function rooftop(m) {
+function rooftop(m: FrontageMesh) {
   const f = m.face(point(0, 0), point(1, 0));
   for (const x of [-22.78, 0, 22.78]) {
     const top = 16.53, n = 24;
-    const rim = (i, r) => point(x + r * Math.cos(i * Math.PI * 2 / n), -r * Math.sin(i * Math.PI * 2 / n));
+    const rim = (i: number, r: number) => point(x + r * Math.cos(i * Math.PI * 2 / n), -r * Math.sin(i * Math.PI * 2 / n));
     for (let i = 0; i < n; i++) {
       const a = rim(i, 8.83), b = rim(i + 1, 8.83), c = rim(i + 1, 8.66), d = rim(i, 8.66);
       m.wall(a, b, roof, top, "screen");
@@ -177,7 +182,7 @@ function rooftop(m) {
   }
 }
 
-export function hagey300(key, data, group, edges, details, road, path) {
+export function hagey300(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "0_-3") return data;
   if (!material) {
     const map = texture("art/Hagey300");

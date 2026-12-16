@@ -20,7 +20,7 @@ export const housingEnd = 82.316;
 
 // Join the two surveys on the long retaining wall behind ICON. North
 // of the towers the last level at Columbia tapers to the city edge.
-function approach(z, far) {
+function approach(z: number, far: number[]) {
   const l = phillipX(z),
     r = iconEast(z);
   const first = iconStations[0].points;
@@ -28,11 +28,11 @@ function approach(z, far) {
   const low = phillipGrade(z) * t,
     high = far[1];
   return first.map(([x, y]) => {
-    const u = (x - first[0][0]) / (first.at(-1)[0] - first[0][0]);
+    const u = (x - first[0][0]) / (first.at(-1)![0] - first[0][0]);
     return [l + u * (r - l), low + u * (high - low)];
   });
 }
-function tie(z, points) {
+function tie(z: number, points: number[][]) {
   const west =
     iconStations.find((row) => row.z === z)?.points ?? approach(z, points[0]);
   return { z, points: west.slice(0, -1).concat(points) };
@@ -59,10 +59,10 @@ original.splice(south, 0, { z: -430, points: cross });
 // Keep Society's registration controls. Columbia owns the complete
 // northern surface up to the shared Lester and Phillip section.
 const towerRows = original.map((row) => lesterHousing(row, true));
-export const columbiaTowers = towerRows.filter((r) => r.z < lesterNorth);
+export const columbiaTowers = towerRows.filter((r) => r.z! < lesterNorth);
 export const towerGround = towerRows
-  .filter((r) => r.z >= lesterNorth)
-  .map(joinAlbert);
+  .filter((r) => r.z! >= lesterNorth)
+  .map(joinAlbert as any);
 
 // Elora faces Phillip at grade. The lobby on the other side opens onto
 // the raised courtyard, over the backs of the commercial suites. Hold
@@ -123,10 +123,10 @@ export const cooperative = sunviewBank(
     ...residenceStations,
     ...terrace,
     { z: housingEnd, points: lot },
-  ].map((row) => lesterHousing(row, false)),
+  ].map((row) => lesterHousing(row!, false)),
 );
 
-export function housingGrade(x, z) {
+export function housingGrade(x: number, z: number) {
   if (
     z > housingEnd ||
     z < lesterNorth ||
@@ -139,13 +139,13 @@ export function housingGrade(x, z) {
     hi = rows.length - 1;
   while (hi - lo > 1) {
     const k = (hi + lo) >> 1;
-    if (rows[k].z > z) hi = k;
+    if ((rows[k] as any).z > z) hi = k;
     else lo = k;
   }
-  const { z: n, points: a } = rows[lo],
-    { z: s, points: b } = rows[hi],
+  const { z: n, points: a } = rows[lo] as any,
+    { z: s, points: b } = rows[hi] as any,
     t = (z - n) / (s - n);
-  const at = (i) => a[i][0] + t * (b[i][0] - a[i][0]);
+  const at = (i: number) => a[i][0] + t * (b[i][0] - a[i][0]);
   let j = 0;
   while (j < a.length - 2 && x > at(j + 1)) j++;
   // Split every panel NW to SE, the same as the rendered grass and walks.

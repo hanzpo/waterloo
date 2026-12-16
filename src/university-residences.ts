@@ -1,3 +1,7 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
+import type { Frame } from "./plan.ts";
+import type { Point } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { gradeFace } from "./paving.ts";
@@ -11,7 +15,7 @@ import {
 } from "./university-retail.ts";
 
 // Centres and outward normals of the sign panels in UniversityResidences.
-const signs = [
+const signs: [string, number, number, number, number, number, number][] = [
   ["131", 754.3496, 7.852, 196.577, 0.52, 1.318, 3.3581],
   ["pizza", 764.9885, 10.625, 194.2288, 4.018, 1.043, 3.3581],
   ["menu", 762.2075, 7.86, 204.5767, 1.956, 0.775, 3.3581],
@@ -26,18 +30,35 @@ const signs = [
   ["number139", 688.266, 7.29, 193.0124, 2.9, 0.875, 3.1582],
 ];
 
-const menu = {
+const menu: Record<string, string[]> = {
   menu: ["PIZZA", "Cheese", "Pepperoni", "Vegetable"],
   flatbread: ["SPECIALTY", "Deluxe", "Hawaiian", "Supreme"],
   combo: ["COMBOS", "Pizza & wings", "Pizza & drinks", "Family meal"],
   sides: ["SIDES", "Garlic bread", "Wedges", "Dips"],
 };
-function lettering(g, w, h, key) {
-  const fill = (color, left, top, width, height) => {
+function lettering(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  key: string,
+) {
+  const fill = (
+    color: string,
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+  ) => {
     g.fillStyle = color;
     g.fillRect(w * left, h * top, w * width, h * height);
   };
-  const text = (value, y, size, colour, width = 0.955) => {
+  const text = (
+    value: string,
+    y: number,
+    size: number,
+    colour: string,
+    width = 0.955,
+  ) => {
     g.font = "900 " + size * h + "px Arial";
     g.fillStyle = colour;
     g.textAlign = "center";
@@ -107,7 +128,14 @@ function lettering(g, w, h, key) {
 }
 
 // Triangulate each entrance over the ramp the player actually walks on.
-export function shopApron(b, plot, l, r, h, len) {
+export function shopApron(
+  b: Build,
+  plot: Frame,
+  l: number,
+  r: number,
+  h: number,
+  len: number,
+) {
   const a = plot.point(l, -len),
     c = plot.point(r, -len),
     d = plot.point(r, 0),
@@ -144,7 +172,10 @@ export function shopApron(b, plot, l, r, h, len) {
   }
 }
 
-export function universityResidences(b, p) {
+export function universityResidences(
+  b: Build,
+  p: ReturnType<typeof ringPaving>,
+) {
   planWalls(b.walls, layers);
   for (const [label, x, y, z, w, h, a] of signs)
     b.panel(
@@ -160,7 +191,22 @@ export function universityResidences(b, p) {
   const p131 = pizzaPlot.point;
   for (const [l, r] of pizzaAprons)
     shopApron(b, pizzaPlot, l, r, pizzaFloor, 3.16);
-  const pad = (pts, h = 0.041) => p.slab(pts, t.path, h);
+  const pad = (
+    pts: [
+      number[] | Point,
+      number[] | Point,
+      number[] | Point,
+      number[] | Point,
+      Point?,
+      Point?,
+      Point?,
+      Point?,
+      Point?,
+      Point?,
+      Point?,
+    ],
+    h = 0.041,
+  ) => p.slab(pts, t.path, h);
   // Scored concrete and tree pits on either side of the crossed steel sculpture.
   // prettier-ignore
   pad([[742.29,189.35],[749.42,189.42],p131(.12,-3.05),p131(.23,0),

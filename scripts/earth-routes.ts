@@ -3,12 +3,15 @@ import { earthGrade } from "../src/earth-grade.ts";
 const lab = -2.546,
   second = 1.514,
   third = 5.53;
-const outside = (x, z) => [x, z, earthGrade(x, z)];
-const n = (y) => [108.626, -41.504, y];
-const s = (y) => [108.616, 40.307, y];
+const outside = (
+  x: number,
+  z: number,
+): [number, number, number | undefined] => [x, z, earthGrade(x, z)];
+const n = (y: number): [number, number, number] => [108.626, -41.504, y];
+const s = (y: number): [number, number, number] => [108.616, 40.307, y];
 
 // prettier-ignore
-export const earthRoutes = [
+export const earthRoutes: [string, any[]][] = [
   ["ESC from C2 court through to the Rock Garden",
     [[108.493,-40.33,-2.592],[108.493,-36.218,lab],[108.517,-11.273,lab],
      [99.413,-11.235,lab],[94.284,-11.235],outside(89.917,-11.235)]],

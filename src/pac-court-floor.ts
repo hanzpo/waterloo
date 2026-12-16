@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { axes, floorWalls, onPlan } from "./plan.ts";
 
 // The four diagonal portals, the bleacher ends and the open divider all
@@ -58,7 +59,7 @@ const stairStart = 13.72,
   stairEnd = 16.74,
   stairInside = 19.54;
 
-function seatSteps(bank, r) {
+function seatSteps(bank: (typeof stands)[number], r: number) {
   return (
     maple +
     Math.min(rows, Math.max(0, (r - bank.start) / bank.run + 0.25)) * rise
@@ -67,7 +68,7 @@ function seatSteps(bank, r) {
 
 // Pick the correct sheet of the floor above the door banks. The exposed
 // bridge runs along the pool end only, with open air at the scoreboard.
-export function arenaHeight(x, z, height = 0) {
+export function arenaHeight(x: number, z: number, height = 0) {
   if (x < -141 || x > -63 || z < -237 || z > -162) return;
   const [u, v] = frame.local(x, z);
   if (!onPlan(u, v, plan)) return;
@@ -87,8 +88,8 @@ export function arenaHeight(x, z, height = 0) {
   return maple;
 }
 
-export function arenaWalls(walls) {
-  const layer = (lo, hi) => floorWalls(walls.between(lo, hi), frame);
+export function arenaWalls(walls: Walls) {
+  const layer = (lo: number, hi: number) => floorWalls(walls.between(lo, hi), frame);
   const outer = layer(-3.479, 6.861),
     lower = layer(-3.479, -0.509),
     upper = layer(-0.419, galleryLevel-.327),
@@ -121,7 +122,7 @@ export function arenaWalls(walls) {
     lower.rect(cx + 17.253 * s, 20.804, 0.581, 0.716);
   }
   for (const { side, start, aisles } of stands) {
-    const at = (r, a) => [cx + side * r, cz + a];
+    const at = (r: number, a: number): [number, number] => [cx + side * r, cz + a];
     let left = -14.512;
     for (const path of [...aisles, 14.512 + halfAisle]) {
       const right = path - halfAisle;
@@ -158,7 +159,7 @@ export function arenaWalls(walls) {
 
 // Every aisle-end position has a clear standing return. The world height
 // of the pan is separate from the level of the adjoining half-step.
-export function arenaSeatNear(x, z, y) {
+export function arenaSeatNear(x: number, z: number, y: number) {
   if (x < -123 || x > -70 || z < -232 || z > -180) return;
   const [u, v] = frame.local(x, z);
   const r = Math.abs(u - cx),

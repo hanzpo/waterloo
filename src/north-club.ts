@@ -1,9 +1,11 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { textures as t, PI } from "./build.ts";
 import { northGrade } from "./north-grade.ts";
 import { northStop, post, board, ringLamp } from "./north-fixtures.ts";
 
 import { clubPoint as at, landing } from "./north-boarding.ts";
-function edge(points) {
+function edge(points: number[][]) {
   return points.map(([u, v, h]) => [...at(u, v), h]);
 }
 const loopSouth = [-206.96, -300.02],
@@ -130,9 +132,10 @@ const eastBack = edge([
   [25.923, 12.719],
   [29.083, 13.633],
 ]);
-function paving(b, p) {
+function paving(b: Build, p: any) {
   const { curb, slab } = p;
-  const paving = (outline, mat = t.path) => slab(outline, mat, 0.034);
+  const paving = (outline: number[][], mat = t.path) =>
+    slab(outline, mat, 0.034);
   // The last station is cut across the crown of Ring Road. Match its
   // three road levels and both sidewalk joins with a short ruled band.
   const upper = outer.slice(0, -1),
@@ -156,10 +159,10 @@ function paving(b, p) {
   // crown. These triangles are the only non-level ones in the apron.
   for (let i = 1; i < joins.length; i++) {
     const pts = [
-      [...joins[i - 1][0]],
-      [...joins[i - 1][1]],
-      [...joins[i][1]],
-      [...joins[i][0]],
+      [...joins[i - 1][0]!],
+      [...(joins[i - 1][1] as any)],
+      [...joins[i][1]!],
+      [...(joins[i][0] as any)],
     ].map(([x, z]) => [x, z]);
     const walk = i === 1 || i === 4;
     b.face(
@@ -184,11 +187,11 @@ function paving(b, p) {
   landingSlab(b);
   paving([...curbside.slice(15, -1), ...eastBack.slice(11).reverse()], t.court);
 }
-function landingSlab(b) {
-  function point([u, v], y) {
+function landingSlab(b: Build) {
+  function point([u, v]: number[], y: number): [number, number, number] {
     return [u, y, v];
   }
-  function skirt(a, c, u, v) {
+  function skirt(a: number[], c: number[], u: number, v: number) {
     b.face(
       [point(a, -0.012), point(a, u), point(c, v), point(c, -0.012)],
       t.pebbled,
@@ -227,7 +230,7 @@ function landingSlab(b) {
   ])
     skirt(start, end, 0.111, 0.111);
 }
-function paint(p) {
+function paint(p: any) {
   const { line, yellow } = p;
   line(at(-27.29, -9.724), at(-23.305, -9.513), 0.415);
   line(at(-23.105, -9.51), at(-23.659, -12.611), 0.097, yellow);
@@ -265,7 +268,7 @@ function paint(p) {
   ])
     line(at(a, c), at(u, v), 0.103, yellow, 0.026);
 }
-export function clubStop(b, p) {
+export function clubStop(b: Build, p: any) {
   paving(b, p);
   paint(p);
   shelter(b);
@@ -275,8 +278,17 @@ export function clubStop(b, p) {
 
 // PATTISON flat roof on bronze uprights with an offset windscreen.
 const theta = Math.atan2(0.8480887, 0.5298543);
-function shelter(b) {
-  const part = (u, h, v, w, l, d, col, a = theta) => {
+function shelter(b: Build) {
+  const part = (
+    u: number,
+    h: number,
+    v: number,
+    w: number,
+    l: number,
+    d: number,
+    col: number,
+    a = theta,
+  ) => {
     const [x, z] = at(u, v);
     b.box(x, h, z, w, l, d, col, a);
   };
@@ -332,9 +344,9 @@ function shelter(b) {
   yellow.side = t.insideGlass.side;
   yellow.color.set(0xdfbb2d);
   const w = b.walls.between(-0.064, 2.256);
-  function pane(a, c) {
+  function pane(a: number[], c: number[]) {
     w.add(a, c, 0.023);
-    function strip(lo, hi, m) {
+    function strip(lo: number, hi: number, m: MeshStandardMaterial) {
       const [x, z] = a,
         [u, v] = c;
       b.face(
@@ -414,7 +426,7 @@ function shelter(b) {
     64,
   );
 }
-function busFlag(b) {
+function busFlag(b: Build) {
   const [x, z] = at(-0.597, 10.223);
   const a = theta - PI * 0.5;
   b.box(x, 0.083, z, 0.807, 0.164, 0.351, 0x252928, theta);
@@ -468,7 +480,7 @@ function busFlag(b) {
   }
   post(b, x, z, 0.244, 1.79);
 }
-function stopDetails(b, p) {
+function stopDetails(b: Build, p: any) {
   const [x, z] = at(-18.361, 11.725);
   northStop(b, x, z, theta - PI * 0.5, 0);
   const a = at(-29.811, -10.936);
@@ -481,7 +493,7 @@ function stopDetails(b, p) {
     theta + PI * 0.5,
     2.938,
     1.117,
-    (g, w, h) => {
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
       g.fillStyle = "#171a1c";
       g.fillRect(0, 0, w, h);
       g.fillStyle = "#ecc354";

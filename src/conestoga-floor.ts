@@ -21,17 +21,17 @@ export const conestogaDoors = gatePlan.map(([u, v, a, banks, w, name]) => ({
   hardware: 0x878b8b,
 }));
 
-export function nearConestoga(x, z) {
+export function nearConestoga(x: number, z: number) {
   return x > 2384 && x < 2721 && z > -2295 && z < -1810;
 }
 
-export function conestogaLevel(x, z) {
+export function conestogaLevel(x: number, z: number) {
   const [u, v] = conestoga.local(x, z);
   if (onPlan(u, v, mallOutline) || onPlan(u, v, cinemaOutline))
     return conestogaSlab;
 }
 
-export function conestogaName(x, z) {
+export function conestogaName(x: number, z: number) {
   if (!nearConestoga(x, z)) return "";
   const [u, v] = conestoga.local(x, z);
   if (onPlan(u, v, cinemaOutline)) return "Galaxy Cinemas";

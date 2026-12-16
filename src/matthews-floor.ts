@@ -1,3 +1,6 @@
+import type { Matrix4 } from "three";
+import type { Flight } from "./levels.ts";
+import type { Point } from "./types.ts";
 import { axes, onPlan } from "./plan.ts";
 import { flight } from "./levels.ts";
 import { healthDoor } from "./health-levels.ts";
@@ -8,17 +11,57 @@ import { hallmanLevels, hFrame, linkWall } from "./hallman-floor.ts";
 const { PI } = Math;
 export const turn = PI / 4;
 export const mFrame = axes(0, -300, hFrame.angle + turn);
-export const inM = (u, v) => [(u - v) * Math.SQRT1_2, (u + v) * Math.SQRT1_2];
+export const inM = (u: number, v: number): [number, number] => [
+  (u - v) * Math.SQRT1_2,
+  (u + v) * Math.SQRT1_2,
+];
 const S = 0,
   N = PI,
   E = PI / 2,
   W = -E;
 const [one, two, three] = hallmanLevels;
-const door = (name, p, q, a, width, y, kind = "passage", options = {}) =>
-  healthDoor("BMH", name, p, q, a, width, y, kind, options);
-const straight = (name, u, v, a, ...rest) =>
-  door(name, ...inM(u, v), a - turn, ...rest);
-function globalDoor(d) {
+const door = (
+  name: string,
+  p: number,
+  q: number,
+  a: number,
+  width: number,
+  y: number,
+  kind = "passage",
+  options: number | { swing?: number; internal?: boolean; hinge?: number } = {},
+) => healthDoor("BMH", name, p, q, a, width, y, kind, options);
+const straight = (
+  name: string,
+  u: number,
+  v: number,
+  a: number,
+  ...rest: (
+    number | string | { assist?: boolean; internal?: boolean; hinge?: number }
+  )[]
+) =>
+  (door as any)(
+    name,
+    ...inM(u, v),
+    a - turn,
+    ...(rest as [
+      (
+        | string
+        | number
+        | { assist?: boolean; internal?: boolean; hinge?: number }
+      ),
+      (
+        | string
+        | number
+        | { assist?: boolean; internal?: boolean; hinge?: number }
+      ),
+      (
+        | string
+        | number
+        | { assist?: boolean; internal?: boolean; hinge?: number }
+      ),
+    ] as any),
+  );
+function globalDoor(d: ReturnType<typeof healthDoor>) {
   const [x, z] = mFrame.point(d.x, d.z);
   return { ...d, x, z, angle: d.angle + mFrame.angle };
 }
@@ -90,7 +133,7 @@ export const matthewsOpenings = matthewsDoors.map(globalDoor);
 
 // Outline the common envelope from west to east. The two short
 // diagonal edges share vertices with the existing Hallman link.
-const [lhnA, lhnB] = linkWall.map((a) => inM(...a));
+const [lhnA, lhnB] = linkWall.map((a) => inM(...(a as [number, number])));
 const fCorner = [
   [52.122, -0.504],
   [54.02, -2.402],
@@ -223,21 +266,21 @@ export const atrium1502 = [
 // On each sheet the paired stair runs start at the same column line.
 // Describing a landing by its two ends keeps the corner windows, cut
 // slab, railing and the walkable intermediate level in registration.
-const direct = (u, v) => [u, v];
+const direct = (u: number, v: number): [number, number] => [u, v];
 function well(
-  name,
-  point,
-  a,
-  b,
-  c,
-  d,
-  outline,
+  name: string,
+  point: (...args: any[]) => any,
+  a: number[],
+  b: number[],
+  c: number[],
+  d: number[],
+  outline: number[][],
   count = 2,
   steps = 11,
   width = 1.16,
 ) {
-  const runs = [];
-  const stair = (p, y, r, h) =>
+  const runs: { mid: number; out: Flight; back: Flight }[] = [];
+  const stair = (p: any[], y: number, r: any[], h: number) =>
     flight([p[0], y, p[1]], [r[0], h, r[1]], width, steps);
   for (let i = 0; i < count; i++) {
     const y = hallmanLevels[i],
@@ -252,7 +295,7 @@ function well(
   // Reduce to a single hole per well, reaching the outside
   // stringer on each side right up to the last tread.
   const { out, back } = runs[0];
-  const side = (f, t, p) => {
+  const side = (f: Flight, t: number, p: Point) => {
     const a = f.at(t, f.width / 2),
       b = f.at(t, -f.width / 2);
     return Math.hypot(a[0] - p[0], a[1] - p[1]) >
@@ -343,22 +386,25 @@ const J = well(
   1.221,
 );
 export const matthewsStairs = [F, H, G, J];
-const closest = (y, levels) =>
+const closest = (y: number, levels: number[]) =>
   levels.reduce((a, v) => (Math.abs(y - v) < Math.abs(y - a) ? v : a));
-export function matthewsLevel(x, z, y = one) {
+export function matthewsLevel(x: number, z: number, y: number | Matrix4 = one) {
   if (x < -16 || x > 75 || z < -355 || z > -292.01) return;
   const [p, q] = mFrame.local(x, z);
   for (const well of matthewsStairs) {
     if (!onPlan(p, q, well.hole)) continue;
-    let candidate;
+    let candidate!: number;
     for (const { mid, out, back } of well.runs) {
       const h = out.tread(p, q) ?? back.tread(p, q) ?? mid;
-      if (candidate === undefined || Math.abs(h - y) < Math.abs(candidate - y))
+      if (
+        candidate === undefined ||
+        Math.abs(h - (y as number)) < Math.abs(candidate - (y as number))
+      )
         candidate = h;
     }
     return candidate;
   }
-  const i = hallmanLevels.indexOf(closest(y, hallmanLevels));
+  const i = hallmanLevels.indexOf(closest(y as number, hallmanLevels));
   if (i > 0 && onPlan(p, q, atrium1502)) return one;
   if (onPlan(p, q, matthewsSlabs[i])) {
     if (i === 0 && p > 37.394 && p < 44.61 && q > 13.846 && q < 17.47)
@@ -374,7 +420,7 @@ export function matthewsLevel(x, z, y = one) {
     return hallmanLevels[i];
   }
 }
-export function matthewsName(x, z, y) {
+export function matthewsName(x: number, z: number, y: number) {
   const h = matthewsLevel(x, z, y);
   if (h === undefined) return "";
   const [p, q] = mFrame.local(x, z),

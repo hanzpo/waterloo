@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { courtBase } from "./coutts-grade.ts";
 import { e2Grade } from "./e2-grade.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -16,9 +18,9 @@ const stations = [
 const xs = [
   ...new Set([...stations, ...xStations.filter((x) => x >= 157 && x <= 396)]),
 ].sort((a, b) => a - b);
-const north = (x) => e2Grade(x, 227.54) ?? eastGrade(x, 227.54) ?? 0;
-const south = (x) => southGrade(x, 242);
-const through = (x) =>
+const north = (x: number) => e2Grade(x, 227.54) ?? eastGrade(x, 227.54) ?? 0;
+const south = (x: number) => southGrade(x, 242);
+const through = (x: number) =>
   x <= 258
     ? courtBase(x, 234.5)
     : x >= 345
@@ -48,14 +50,14 @@ export const wrightCourt = surveySurface(xs, [
   [242, ...xs.map(south)],
 ]);
 
-export function dweGrade(x, z) {
+export function dweGrade(x: number, z: number) {
   if (x < 157 || x > 396 || z > 242 || z < (x < 258 ? 234.5 : 227.54)) return;
   return wrightCourt.height(x, z);
 }
 
 // One cut through all three adjacent surfaces keeps the flat default
 // turf from being visible through any part of the sunken passage.
-export function joinWright(ring, southCut) {
+export function joinWright(ring: number[][], southCut: (number | number[] | undefined)[]) {
   return ring.flatMap(([x, z]) => {
     if (x === 258 && z === 227.54)
       return [[396, z], ...southCut.slice(1), southCut[0], [128.4, 242], [128.4, 208.8], [157, 208.8]];
@@ -64,7 +66,7 @@ export function joinWright(ring, southCut) {
   });
 }
 
-export function dweGround(b, t) {
+export function dweGround(b: Build, t: Record<string, MeshStandardMaterial>) {
   const grass = [
     [176, 234.5],
     [184.184, 234.5],
@@ -103,10 +105,10 @@ export function dweGround(b, t) {
   // The fire stair court and bridge lawn meet the lower grass at
   // the south edge. Carry the same 18 mm recess to the shared row.
   const verge = {
-    face(points, ...rest) {
+    face(points: number[][], ...rest: any[]) {
       b.face(
         points.map(([x, y, z]) => [x, z === 242 ? y - 0.018 : y, z]),
-        ...rest,
+        ...(rest as [any, any]),
       );
     },
   };

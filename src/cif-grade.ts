@@ -1,3 +1,5 @@
+import type { MeshStandardMaterial } from "three";
+import type { Campus } from "./types.ts";
 import { columns, rows } from "./cif-survey.ts";
 
 // The old arena sits against a bank. Keep Lot W down at the Columbia
@@ -10,12 +12,12 @@ export const cifCut = [
   [-6, -474],
   [-334, -474],
 ];
-export function cifSite(x, z) {
+export function cifSite(x: number, z: number) {
   return (
     x >= -334 && x <= -6 && z >= -759 && z <= -474 && (x >= -94 || z >= -683)
   );
 }
-export function cifGrade(x, z) {
+export function cifGrade(x: number, z: number) {
   if (!cifSite(x, z)) return;
   let i = 0,
     j = 0;
@@ -33,7 +35,7 @@ export function cifGrade(x, z) {
   );
 }
 
-export function cifGround(b, grass, data) {
+export function cifGround(b: any, grass: MeshStandardMaterial, data: Campus) {
   for (let j = 0; j + 1 < rows.length; j++) {
     const a = rows[j],
       c = rows[j + 1];
@@ -90,15 +92,20 @@ export function cifGround(b, grass, data) {
 
 // Only the arms inside the site are replaced. The existing crossing and
 // the two intersections stay with the Hagey and Columbia road meshes.
-export function cifPath(type, p, i) {
-  const [x, z] = p[0];
-  if (z > -471 || x > -6 || x < -343) return false;
+export function cifPath(
+  type: string,
+  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+  i: number,
+) {
+  const [x, z] = p[0]!;
+  if ((z as number) > -471 || (x as number) > -6 || (x as number) < -343)
+    return false;
   if (type === "service") {
     if (x === -57.95) return p.length > 4 || i === 1;
     if (x === -48.84) return i <= 6;
     return [
       -48.92, -174.17, -72.42, -51.47, -163.57, -173.56, -342.72,
-    ].includes(x);
+    ].includes(x as any);
   }
   if (type === "path") return x === -289.48 || x === -108.63;
   return (
@@ -106,6 +113,6 @@ export function cifPath(type, p, i) {
     [
       -26.48, -91.37, -175.3, -279.23, -279.12, -215.72, -161.94, -196.51,
       -287.61, -84.59, -134.92, -74.46, -75.33, -53.21,
-    ].includes(x)
+    ].includes(x as any)
   );
 }

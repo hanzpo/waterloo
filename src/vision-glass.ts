@@ -1,9 +1,10 @@
+import type { MeshStandardMaterial } from "three";
 import { visionFrit } from "./engineering-glass.ts";
 // Only use on outward-wound single panes in a room with an actual interior.
 // The two sides see different relative brightness. The reflection of an
 // illuminated sky dominates from the pavement, while a dark interior gives
 // only a faint reflection when looking out. No framebuffer refraction pass.
-const finishes = {
+const finishes: Record<string, number[]> = {
   "Village vision": [0xa2b7b8, 0.162, 0.497, 0.989],
   "EC2 curved vision": [0x233550, 0.11, 0.824, 1.106],
   "EC2 bronze vision": [0x3e3a39, 0.14, 0.811, 0.892],
@@ -27,7 +28,7 @@ const finishes = {
 };
 export const visionNames = Object.keys(finishes);
 
-export function visionGlass(base, name) {
+export function visionGlass(base: MeshStandardMaterial, name: string) {
   const [colour, inside, outside, strength] = finishes[name];
   const pane = base.clone();
   pane.name = name;

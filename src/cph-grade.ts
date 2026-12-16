@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { surveySurface } from "./survey-surface.ts";
 import { eastGrade } from "./east-grade.ts";
 
@@ -6,15 +8,15 @@ import { eastGrade } from "./east-grade.ts";
 // boundary of the Douglas Wright court, beneath the enclosed bridge.
 const starts = [110.31, 130.11, 167.4, 227.54];
 const limits = [351.5, 365.8, 378];
-export function pollockLimit(z) {
+export function pollockLimit(z: number) {
   if (z < starts[0] || z >= starts[3]) return 325;
   return z < starts[1] ? limits[0] : z < starts[2] ? limits[1] : limits[2];
 }
 const west = [325, 330, 335, 342, 348];
-function row(z, xs, sample) {
+function row(z: number, xs: number[], sample: (x: any, z: any) => any) {
   return [z, ...xs.map((x) => sample(x, z))];
 }
-const east = (x, z) => eastGrade(x, z) ?? 0;
+const east = (x: number, z: number) => eastGrade(x, z) ?? 0;
 const n = [...west, limits[0]];
 const north = surveySurface(n, [
   row(starts[0], n, east),
@@ -28,7 +30,7 @@ const north = surveySurface(n, [
 const m = [...n, 353, 359, 364, limits[1]];
 // The upper stair by the loading doors lands on a short level apron.
 const middle = surveySurface(m, [
-  row(starts[1], m, (x, z) => north.height(x, z) ?? east(x, z)),
+  row(starts[1], m, (x: number, z: number) => north.height(x, z) ?? east(x, z)),
   [
     137.21,
     -1.815,
@@ -136,7 +138,11 @@ const middle = surveySurface(m, [
 ]);
 const s = [...west, 353, 359, 364, 365.8, 369, 376, limits[2]];
 const south = surveySurface(s, [
-  row(starts[2], s, (x, z) => middle.height(x, z) ?? east(x, z)),
+  row(
+    starts[2],
+    s,
+    (x: number, z: number) => middle.height(x, z) ?? east(x, z),
+  ),
   [
     178.73,
     -1.79,
@@ -289,11 +295,14 @@ const south = surveySurface(s, [
   ],
 ]);
 export const pollockBanks = [north, middle, south];
-export function pollockGrade(x, z) {
+export function pollockGrade(x: number, z: number) {
   if (x < 325 || x > 378 || z < starts[0] || z > starts[3]) return;
   return north.height(x, z) ?? middle.height(x, z) ?? south.height(x, z);
 }
-export function pollockGround(b, t) {
+export function pollockGround(
+  b: Build,
+  t: Record<string, MeshStandardMaterial>,
+) {
   // A separate island around the stair retains the change of 2.5 metres
   // between the high street and the service entrance under the round tower.
   north.draw(

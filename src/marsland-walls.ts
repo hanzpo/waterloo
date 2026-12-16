@@ -1,5 +1,5 @@
 // prettier-ignore
-export const marslandWalls = [
+export const marslandWalls: [number, number, number, number, number[][]][] = [
   [2.078,55.57,0.103,1, [
     [1155.0409,1309.7789,1155.8189,1309.7235],
     [1161.3362,1309.3311,1162.1142,1309.2758],

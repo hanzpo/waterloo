@@ -1,5 +1,12 @@
+import type { Build } from "./build.ts";
 import { ev1Doors, ev1Levels } from "./ev1-floor.ts";
-import { partitions, liftDoor, office, sign, fountain } from "./health-detail.ts";
+import {
+  partitions,
+  liftDoor,
+  office,
+  sign,
+  fountain,
+} from "./health-detail.ts";
 const N = Math.PI,
   S = 0,
   W = -Math.PI / 2,
@@ -9,10 +16,14 @@ const emulsion = 0xe3e1dc,
   leaf = 0xb78b59;
 
 const soffits = [0.936, 4.95, 8.463];
-function lines(b, i) {
+function lines(b: Build, i: number) {
   const y = ev1Levels[i];
   const { x, z, layer } = partitions(b, ev1Doors, y, soffits[i]);
-  const offices = (a, p, items) => {
+  const offices = (
+    a: number,
+    p: number,
+    items: [number | string, number, number?][],
+  ) => {
     for (const [name, u, w = 0.984] of items) {
       const vertical = a === E || a === W;
       const X = (vertical ? p : u) + 0.081 * Math.sin(a);
@@ -32,7 +43,7 @@ function lines(b, i) {
   };
   return { y, x, z, layer, offices };
 }
-function boundary(b, i, w) {
+function boundary(b: Build, i: number, w: ReturnType<typeof lines>) {
   const { x, z, layer } = w;
   if (!i) {
     x(-59.355, 305.854, 334.37, null, 0.138);
@@ -63,7 +74,7 @@ function boundary(b, i, w) {
   layer.add([3.573, 336.44], [3.573, 338.584]);
   layer.add([6.98, 336.44], [6.98, 338.584]);
 }
-function spine(b, i, w) {
+function spine(b: Build, i: number, w: ReturnType<typeof lines>) {
   const { y, x, z, offices } = w;
   const left = i ? -35.228 : -35.312;
   // 142/263/373 is the short return past the two washroom banks.
@@ -87,7 +98,7 @@ function spine(b, i, w) {
   }
   liftDoor(b, -26.558, y, 325.255, 0);
 }
-function first(b, w) {
+function first(b: Build, w: ReturnType<typeof lines>) {
   const { x, z, offices } = w;
   z(312.754, -51.456, -23.529);
   x(-35.769, 305.997, 312.789);
@@ -181,7 +192,7 @@ function first(b, w) {
   sign(b, 2.806, one + 2.358, 306.196, S, "149", 0.587);
 }
 
-function second(b, w) {
+function second(b: any, w: any) {
   const { x, z, offices } = w;
   // 253 continues around the western side of the research rooms.
   z(315.211, -48.629, -35.236);
@@ -327,7 +338,7 @@ function second(b, w) {
     ["221C", 318.21],
   ]);
 }
-function third(b, w) {
+function third(b: any, w: any) {
   const { x, z, offices } = w;
   // 350 has a rear door to each cross-hall and a long AV wall to the east.
   x(-48.585, 315.159, 325.149);
@@ -442,7 +453,7 @@ function third(b, w) {
     [328, 330.286],
   ]);
 }
-export function ev1Walls(b) {
+export function ev1Walls(b: Build) {
   for (const [i, draw] of [first, second, third].entries()) {
     const walls = lines(b, i);
     boundary(b, i, walls);

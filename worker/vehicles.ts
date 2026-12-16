@@ -1,3 +1,5 @@
+import type { Edge } from "../src/types.ts";
+import type { SyncKvStorage } from "@cloudflare/workers-types";
 import { carReturn, carSight, rideOf, vehicleOf } from "../src/session.ts";
 
 const claimTime = 3000;
@@ -7,13 +9,14 @@ const claimTime = 3000;
 // heading and height where it was last left, when, and where it belongs. One
 // left on a train or bus adds the vehicle and its place and heading inside.
 export class Vehicles {
-  records = new Map();
-  dents = new Map();
-  constructor(kv) {
+  records = new Map<number, number[]>();
+  dents = new Map<number, number[]>();
+  declare kv: SyncKvStorage;
+  constructor(kv: SyncKvStorage) {
     this.kv = kv;
-    for (const [, record] of kv.list({ prefix: "car:" }))
+    for (const [, record] of kv.list<number[]>({ prefix: "car:" }))
       this.records.set(record[0], record);
-    for (const [key, list] of kv.list({ prefix: "dent:" }))
+    for (const [key, list] of kv.list<number[]>({ prefix: "dent:" }))
       this.dents.set(Number(key.slice(5)), list);
   }
   clear() {
@@ -21,24 +24,28 @@ export class Vehicles {
     this.dents.clear();
   }
   // A crash moved a car that nobody sits in.
-  move([id, x, z, angle, y], now, home) {
+  move(
+    [id, x, z, angle, y]: number[],
+    now: number,
+    home: any[],
+  ): [number, number, number, number, number] {
     const [, , , , , , hx = home[0], hz = home[1]] = this.records.get(id) ?? [];
     this.keep([id, x, z, angle, y, now, hx, hz]);
     return [id, x, z, angle, y];
   }
   // Only a car away from its bay keeps its damage, so every mark goes when
   // the car goes home.
-  damage(id, list) {
+  damage(id: number, list: number[]) {
     if (!this.records.has(id)) return false;
     this.dents.set(id, list);
     this.kv.put("dent:" + id, list);
     return true;
   }
-  keep(record) {
+  keep(record: any) {
     this.records.set(record[0], record);
     this.kv.put("car:" + record[0], record);
   }
-  taken(id, peer, peers, now) {
+  taken(id: number, peer: any, peers: MapIterator<any>, now: number) {
     for (const other of peers)
       if (
         other !== peer &&
@@ -49,13 +56,18 @@ export class Vehicles {
     return false;
   }
   // Holds a vehicle for a player until their own state shows them in it.
-  claim(peer, id, now) {
+  claim(peer: any, id: any, now: number) {
     peer.claim = { id, until: now + claimTime };
   }
-  start(id, [, x, z, angle, , , , , , y], now, home = [x, z]) {
+  start(
+    id: number,
+    [, x, z, angle, , , , , , y]: any,
+    now: number,
+    home = [x, z],
+  ) {
     if (!this.records.has(id)) this.keep([id, x, z, angle, y, now, ...home]);
   }
-  leave(state, now) {
+  leave(state: any, now: number) {
     const id = vehicleOf(state);
     const [, x, z, angle] = state;
     const [, , , , , , hx, hz] = this.records.get(id) ?? [];
@@ -71,17 +83,19 @@ export class Vehicles {
   }
   // A vehicle goes back to its bay a while after it was left, once neither
   // place is in anyone's view and nothing else stands in the bay.
-  tidy(peers, now) {
-    const outside = [];
+  tidy(peers: any, now: number) {
+    const outside: any[] = [];
     for (const { state } of peers)
       if (state?.[0] === "world") outside.push(state);
-    const unseen = (x, z) =>
+    const unseen = (x: number, z: number) =>
       x === undefined ||
       outside.every((s) => Math.hypot(s[1] - x, s[2] - z) > carSight);
-    const done = [];
-    const riding = new Set(peers.map(({ state }) => rideOf(state)?.code));
+    const done: number[] = [];
+    const riding = new Set(
+      peers.map(({ state }: { state: Edge }) => rideOf(state)?.code),
+    );
     for (const [id, [, x, z, , , at, hx, hz, inside]] of this.records) {
-      const seen = inside ? riding.has(inside[0]) : !unseen(x, z);
+      const seen = inside ? riding.has((inside as any)[0]) : !unseen(x, z);
       if (now - at < carReturn * 1000 || seen || !unseen(hx, hz)) continue;
       if (this.taken(id, null, peers, now)) continue;
       let clear = true;
@@ -100,11 +114,11 @@ export class Vehicles {
     }
     return done;
   }
-  list(peers, now) {
-    const held = [];
+  list(peers: any, now: number) {
+    const held: number[] = [];
     for (const { state } of peers)
       if (vehicleOf(state) >= 0) held.push(vehicleOf(state));
-    const parked = [];
+    const parked: number[][] = [];
     for (const [id, record] of this.records)
       if (!held.includes(id))
         parked.push([

@@ -7,7 +7,7 @@ import { Object3D } from "three";
 const proto = Object3D.prototype;
 const { updateMatrix } = proto;
 
-function keep(o) {
+function keep(o: any) {
   const p = o.position,
     q = o.quaternion,
     s = o.scale,
@@ -28,7 +28,7 @@ function keep(o) {
   c[9] = s.z;
 }
 
-function moved(o) {
+function moved(o: any) {
   const c = o._pose;
   if (c === undefined || o.pivot !== null) return true;
   const p = o.position,
@@ -48,7 +48,7 @@ function moved(o) {
   );
 }
 
-function rewritten(o) {
+function rewritten(o: any) {
   const e = o.matrix.elements;
   let c = o._local;
   if (c === undefined) {
@@ -64,7 +64,7 @@ function rewritten(o) {
   return changed;
 }
 
-export function refresh(o, force) {
+export function refresh(o: any, force: boolean) {
   if (o.matrixAutoUpdate) {
     if (moved(o)) o.updateMatrix();
   } else if (rewritten(o)) o.matrixWorldNeedsUpdate = true;
@@ -93,7 +93,7 @@ proto.updateMatrix = function () {
   keep(this);
 };
 proto.updateMatrixWorld = function (force) {
-  refresh(this, force);
+  refresh(this, force!);
   const children = this.children;
   for (let i = 0, l = children.length; i < l; i++)
     children[i].updateMatrixWorld(force);

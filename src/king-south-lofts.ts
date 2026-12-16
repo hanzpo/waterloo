@@ -1,10 +1,12 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { balcony, king, site } from "./king-south-kit.ts";
 
 const plaster = 0xede2d6, soffit = 0xbcb5a9;
 const panes = [0xf4eee5, 0xe4e2d9, 0xf5f6f2, 0xced5d7, 0xe5dbce, 0xfaf7ed];
 const variations = panes.map((_, n) => [...panes.slice(n), ...panes.slice(0, n)]);
 
-function arcade(mesh, fine, kit) {
+function arcade(mesh: FrontageMesh, fine: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, sides, block } = kit;
   const base = [
     p(-13.55, 61.94), p(-72.1, 61.94), p(-72.1, 88.7),
@@ -51,11 +53,11 @@ function arcade(mesh, fine, kit) {
   mesh.cap(apron.map(([u, s]) => p(u, s)), 0.019, "pavers", 0xe8e0d9);
 }
 
-function balconies(mesh, f, l, r) {
+function balconies(mesh: FrontageMesh, f: Frontage, l: number, r: number) {
   for (let j = 0; j < 10; j++) balcony(mesh, f, l, r, 12.106 + 3.206 * j, 1.08);
 }
 
-function tower(mesh, kit) {
+function tower(mesh: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, rect, sides, block } = kit;
   const base = rect(-72.4, 61.69, -13.14, 90.5);
   const podium = sides(base, 4.48, 11.79, "alum", plaster, false, 3.5);
@@ -75,7 +77,7 @@ function tower(mesh, kit) {
     p(-63.47, 92.56), p(-21.78, 92.56), p(-21.78, 90.43), p(-13.21, 90.43),
   ];
   const patterns = ["tibtt", "tt", "ttitt", "tt", "ttbit", "ittibtb", "ti", "b", "ittibittbi", "b", "it", "btitbbt"];
-  const skin = { b: "loftThin", t: "loftTall", i: "loftInset" };
+  const skin: Record<string, string> = { b: "loftThin", t: "loftTall", i: "loftInset" };
   for (let i = 0; i < plan.length; i++) {
     const f = mesh.face(plan[i], plan[(i + 1) % plan.length]);
     const row = patterns[i], w = f.length / row.length;
@@ -90,7 +92,7 @@ function tower(mesh, kit) {
   }
   mesh.cap(plan, 44.04);
   const terrace = rect(-53.12, 61.94, -31.3, 70.61);
-  mesh.face(...terrace).bays(0, 21.82, 11.79, 14.7, 4, 1, "loftOffice", 0, panes);
+  (mesh.face as any)(...terrace).bays(0, 21.82, 11.79, 14.7, 4, 1, "loftOffice", 0, panes);
   mesh.cap(terrace, 14.7, "base");
   const upper = [
     p(-13.39, 70.87), p(-72.04, 70.87), p(-72.04, 90.34), p(-63.47, 90.34),
@@ -107,7 +109,7 @@ function tower(mesh, kit) {
   block(-49.98, 75.2, -33.67, 85.81, 54.5, 56.62, "vent", null, "metal");
 }
 
-export function bauerLofts(mesh, fine) {
+export function bauerLofts(mesh: FrontageMesh, fine: FrontageMesh) {
   const kit = site(mesh, king);
   arcade(mesh, fine, kit);
   tower(mesh, kit);

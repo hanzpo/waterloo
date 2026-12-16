@@ -4,8 +4,10 @@ const eave = 10.14;
 const west = 2.36,
   east = 64.24;
 
-function vault({ quad, wall }) {
-  const top = (u) => 15.61 - 0.00529 * (u - 33.3) ** 2;
+export interface Options { quad: (a: number[], b: number[], c: number[], d: number[], a2: number, b2: number, g: string, h: number) => void; wall: (a: number[], b: number[], eave: number | number[], d: number[] | number, e: string | number) => void }
+
+function vault({ quad, wall }: Options) {
+  const top = (u: number) => 15.61 - 0.00529 * (u - 33.3) ** 2;
   for (let i = 0; i < 24; i++) {
     const u = west + ((east - west) * i) / 24,
       r = west + ((east - west) * (i + 1)) / 24;
@@ -28,7 +30,9 @@ function vault({ quad, wall }) {
   }
 }
 
-function sideGallery(g, x, t, b, h) {
+export interface Kit { quad: (a: number[], b: number[], c: number[], d: number[], a2: number, b2: number, g: string, h: number) => void; wall: (a: number[], b: number[], eave: number | number[], d: number | number[], e: string | number) => void; run?: any; stop?: any }
+
+function sideGallery(g: Kit, x: number, t: number, b: number, h: number) {
   const a = [x, t],
     d = [x, b];
   const n = Math.ceil(Math.abs(b - t) / 8);
@@ -38,8 +42,10 @@ function sideGallery(g, x, t, b, h) {
   g.stop(a, d, h);
 }
 
-function loading(g) {
-  const { deck, side, stop, face } = g;
+export interface KitParts { quad: (a: number[], b: number[], c: number[], d: number[], a2: number, b2: number, g: string, h: number) => void; wall: (a: number[], b: number[], eave: number | number[], d: number | number[], e: string | number) => void }
+
+function loading(g: KitParts) {
+  const { deck, side, stop, face } = g as any;
   const f = face([0, 143.27], [1, 143.27]);
   for (let x of [9.51, 47]) {
     side([x, 143.27], [x, 147.16], 8.32);
@@ -63,8 +69,8 @@ function loading(g) {
   stop([8.74, 143.27], [57.32, 143.27]);
 }
 
-function exits(g, sign) {
-  const { side, wall, run, deck, stop } = g;
+function exits(g: any, sign: number) {
+  const { side, wall, run, deck, stop } = g as any;
   const x = sign === 1 ? east : west;
   const out = sign === 1 ? 68.21 : -1.98;
   const rear = sign === 1 ? 57.32 : 8.74;
@@ -72,7 +78,7 @@ function exits(g, sign) {
   const low = [out, 135.72],
     high = [x, 135.72],
     corner = [rear, 143.27];
-  const directed = (a, b) => (sign === 1 ? [b, a] : [a, b]);
+  const directed = (a: number[], b: number[]): [number[], number[]] => (sign === 1 ? [b, a] : [a, b]);
   for (const [a, b] of [
     [
       [x, 121.1],
@@ -90,9 +96,9 @@ function exits(g, sign) {
   run(a, b, 5.06, 8.32, "emerald", 2);
   stop(a, b);
   g.quad(
-    ...(sign === 1
+    ...((sign === 1
       ? [high, [x, 143.27], corner, [rear, 135.72]]
-      : [high, [rear, 135.72], corner, [x, 143.27]]),
+      : [high, [rear, 135.72], corner, [x, 143.27]]) as [number[], number[], number[], number[]]),
     8.32,
     8.32,
     "metal",
@@ -109,7 +115,7 @@ function exits(g, sign) {
     [(x + rear) / 2, 139.495],
     [rear, 143.27],
   ];
-  function stair(t) {
+  function stair(t: number) {
     return original.map(([u, v], j) => [u + t * (outer[j][0] - u), v + t * (outer[j][1] - v)]);
   }
   for (let j = 0; j < 10; j++) {
@@ -125,7 +131,7 @@ function exits(g, sign) {
   }
   for (let i = 0; i < 2; i++) {
     stop(outer[i], outer[i + 1], 1.67);
-    const end = (n) => {
+    const end = (n: number) => {
       const row = stair(n),
         t = i === 0 ? 0.15 : 0.85;
       return row[i].map((v, j) => v * (1 - t) + row[i + 1][j] * t);
@@ -134,7 +140,9 @@ function exits(g, sign) {
   }
 }
 
-export function arena(g) {
+export interface KitParts2 { quad: (a: number[], b: number[], c: number[], d: number[], a2: number, b2: number, g: string, h: number) => void; wall: (a: number[], b: number[], eave: number | number[], d: number | number[], e: string | number) => void; run?: any }
+
+export function arena(g: KitParts2) {
   vault(g);
   sideGallery(g, west, 59.6, 121.1, eave);
   sideGallery(g, east, 121.1, 104.83, eave);
@@ -147,8 +155,8 @@ export function arena(g) {
   exits(g, 1);
 }
 
-export function civic(g) {
-  const { run, face, deck, stop, side, block } = g;
+export function civic(g: any) {
+  const { run, face, deck, stop, side, block } = g as any;
   const front = face([0, 104.83], [1, 104.83]);
   front.panel(east, 68.14, -1.48, 5.89, "stone");
   front.panel(68.14, 73.7, -0.045, 3.45, "entryD");

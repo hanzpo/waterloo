@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
 import { serviceFront } from "./porter-fixed.ts";
 import { pane } from "./door-joinery.ts";
 import { PI, textures as t } from "./build.ts";
@@ -18,7 +20,13 @@ const chalk = 0xeceadd,
   night = 0x333447,
   zinc = 0x9e9c98,
   violet = "#39346d";
-export function glassLine(b, a, c, h, count = 3) {
+export function glassLine(
+  b: Build,
+  a: number[],
+  c: number[],
+  h: number,
+  count = 3,
+) {
   b.line(a, c, h * 0.5, 0.031, h, 0xe5f4f5, t.insideGlass);
   b.walls.add(a, c, 0.051);
   for (let j = 0; j <= count; j++) {
@@ -36,7 +44,7 @@ export function glassLine(b, a, c, h, count = 3) {
   for (const y of [0.117, 2.294, h - 0.053])
     b.line(a, c, y, 0.078, 0.087, zinc);
 }
-function vestibule(b, h) {
+function vestibule(b: Build, h: number) {
   const metal = 0xbdbab5,
     cx = 62.16,
     mid = 205.371,
@@ -96,7 +104,7 @@ function vestibule(b, h) {
     b.walls.rect(x, detector, 1.494, 0.104);
   }
 }
-function welcome(b, h) {
+function welcome(b: Build, h: number) {
   const blue = 0x25566c;
   // Quarter-circle return of the help desk. The worktop and kick plate
   // use the same tangent to meet the long section along course reserves.
@@ -172,7 +180,7 @@ function welcome(b, h) {
     (g, W, H) => {
       g.fillStyle = "#df8963";
       g.fillRect(0, 0, W, H);
-      const disk = (x, y, r, c) => {
+      const disk = (x: number, y: number, r: number, c: string) => {
         g.fillStyle = c;
         g.beginPath();
         g.arc(x, y, r, 0, PI * 2);
@@ -190,7 +198,7 @@ function welcome(b, h) {
         [803, 268, -0.486, "#c78164"],
         [640, 108, -0.872, "#3d394c"],
         [548, 176, 0.58, "#31424f"],
-      ]) {
+      ] as [number, number, number, string][]) {
         g.save();
         g.translate(x, y);
         g.rotate(a);
@@ -253,7 +261,7 @@ function welcome(b, h) {
     return 0x777576;
   }
 }
-function browsers(b, world) {
+function browsers(b: Build, world: World) {
   const oak = 0x9e643a,
     cedar = 0x805135,
     steel = 0xbebdbc;
@@ -373,9 +381,18 @@ function browsers(b, world) {
   });
 }
 
-export function copier(b, x, z, a = 0) {
+export function copier(b: Build, x: number, z: number, a = 0) {
   const { point } = axes(x, z, a);
-  const part = (u, y, v, w, h, d, c, rx = 0) => {
+  const part = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+    rx = 0,
+  ) => {
     const [X, Z] = point(u, v);
     b.box(X, y, Z, w, h, d, c, a, rx);
   };
@@ -395,7 +412,14 @@ export function copier(b, x, z, a = 0) {
   part(0.238, 1.077, 0.351, 0.19, 0.11, 0.01, 0x63b0c0, -0.713);
   b.walls.rect(x, z, 0.758, 0.717, false);
 }
-export function computers(b, x, z, w, a, n = 4) {
+export function computers(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  a: number,
+  n = 4,
+) {
   const { point } = axes(x, z, a);
   b.box(x, 0.75, z, w, 0.06, 0.865, 0xcdaf89, a);
   b.box(x, 0.536, z, w - 0.173, 0.345, 0.127, 0xaca294, a);
@@ -416,8 +440,8 @@ export function computers(b, x, z, w, a, n = 4) {
   );
 }
 export function counterRun(
-  b,
-  pts,
+  b: Build,
+  pts: number[][],
   wood = 0xc99556,
   seat = 0x393d4e,
   chairs = true,
@@ -441,10 +465,10 @@ export function counterRun(
     if (pc) monitor(b, ...point(0, -0.128), a);
     b.walls.add(l, r, 0.371, false);
   }
-  const [x, z] = pts.at(-1);
+  const [x, z] = pts.at(-1)!;
   b.pole(x, 0.747, z, 0.758, 0.075, wood);
 }
-function westReading(b, h) {
+function westReading(b: Build, h: number) {
   // The computer run curves away from the window in the SW corner of the plan.
   for (const z of [
     201.358, 202.713, 204.068, 205.423, 206.778, 208.133, 209.488,
@@ -513,7 +537,7 @@ function westReading(b, h) {
   b.box(56.598, 0.359, 203.551, 0.53, 0.712, 1.76, 0x9e7d5f);
   b.walls.rect(56.598, 203.551, 0.677, 1.873, false);
 }
-function eastReading(b, h) {
+function eastReading(b: Build, h: number) {
   for (const x of [71.625, 73.248, 74.871, 76.494, 78.117, 79.74])
     range(b, x, 173.742, 6.315, PI / 2);
   for (const x of [71.791, 73.287, 74.783, 76.279, 77.775, 79.271, 80.767])
@@ -611,8 +635,9 @@ function eastReading(b, h) {
   range(b, 71.077, 205.101, 4.879, PI / 2, 4);
   b.sign(71.078, 1.173, 207.874, 0.903, 0.169, 0, "Waterloo Reads", violet);
 }
-export function foyer(b, world, h) {
-  const wall = (x, z, u, v) => partition(b, [x, z], [u, v], h);
+export function foyer(b: Build, world: World, h: number) {
+  const wall = (x: number, z: number, u: number, v: number) =>
+    partition(b, [x, z], [u, v], h);
   b.walls.add([40.94, 210.84], [40.94, 168.401], 0.059);
   b.walls.add([40.94, 168.401], [83.38, 168.401], 0.059);
   b.walls.add([83.38, 168.401], [83.38, 210.84], 0.059);

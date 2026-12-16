@@ -1,3 +1,5 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -91,9 +93,9 @@ const images = {
   n96: [30, 30, 2, 2],
 };
 
-let material;
+let material: MeshStandardMaterial;
 
-export function universitySunviewFronts(key, data, group, edges, details, road, path) {
+export function universitySunviewFronts(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "2_0") return data;
   if (!material) {
     const map = texture("art/UniversitySunview");
@@ -114,7 +116,7 @@ export function universitySunviewFronts(key, data, group, edges, details, road, 
   const near = detail.finish("University stoops and trim");
   if (near) {
     near.geometry.computeBoundingSphere();
-    const { center, radius } = near.geometry.boundingSphere;
+    const { center, radius } = near.geometry.boundingSphere!;
     details.push((p, phone) => {
       near.visible = center.distanceToSquared(p) < (radius + (phone ? 48 : 92)) ** 2;
     });

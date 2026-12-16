@@ -1,3 +1,8 @@
+import type { Edge } from "./types.ts";
+import type { Player } from "./motion.ts";
+import type { Building } from "./types.ts";
+import type { shuttle } from "./people.ts";
+import type { Car } from "./types.ts";
 import { cityWalks } from "./city-population.ts";
 import { davisLine } from "./davis-line.ts";
 import { teaLine } from "./tea-line.ts";
@@ -54,12 +59,14 @@ const doorIds = [
   "V1",
 ];
 
-const pick = (list) => list[Math.floor(rand() * list.length)];
-const far = (a, b) => Math.hypot(a[0] - b.x, a[1] - b.z);
+const pick = (list: { id: any; front: any; sill: any; landing: any; node: number }[] | { x: number; z: number; s: number; door: number; direction: number }[] | number[]) => list[Math.floor(rand() * list.length)];
+const far = (a: any, b: Car) => Math.hypot(a[0] - b.x, a[1] - b.z);
 
 // Walk a polyline at a steady pace, keeping to one side of the path and
 // looking a little ahead through each bend.
-export function journey(points, pace, options = {}) {
+export interface Options { offset?: number; from?: number; rest: boolean; keep?: (p: { x: number; z: number }, x: number, z: number) => void; stop?: boolean; floor?: (x: number, z: number) => number | undefined }
+
+export function journey(points: number[][], pace: number, options: Options = ({} as any)) {
   const {
     offset = 0,
     from = 0,
@@ -77,11 +84,11 @@ export function journey(points, pace, options = {}) {
           points[i][1] - points[i - 1][1],
         ),
     );
-  const total = marks.at(-1);
+  const total = marks.at(-1)!;
   let d = Math.min(from, total),
     time = rest ? 0 : 1,
     segment = 0;
-  const sample = (s, out) => {
+  const sample = (s: number, out: number[]) => {
     s = Math.max(0, Math.min(total, s));
     while (segment > 0 && marks[segment] > s) segment--;
     while (segment < points.length - 2 && marks[segment + 1] < s) segment++;
@@ -109,7 +116,7 @@ export function journey(points, pace, options = {}) {
     sample(d + 1.4, ahead);
     return Math.atan2(ahead[0] - back[0], ahead[1] - back[1]);
   };
-  const state = { x: 0, z: 0, angle: heading(), speed: 0, y: undefined };
+  const state = { x: 0, z: 0, angle: heading(), speed: 0, y: undefined as number | undefined };
   return {
     h: 0,
     pace,
@@ -121,7 +128,7 @@ export function journey(points, pace, options = {}) {
     get left() {
       return total - d;
     },
-    step(dt) {
+    step(dt: number) {
       time += dt;
       d = Math.min(total, d + speed() * dt);
       if (total - d > 0.3)
@@ -139,31 +146,59 @@ export function journey(points, pace, options = {}) {
   };
 }
 
-export function stand(x, z, angle, face) {
+export interface Stand {
+  h: number;
+  pace: number;
+  keep: (p: { x: number; z: number }, x: number, z: number) => void;
+  done: boolean;
+  step: (dt: number) => void;
+  at: () => { x: number; z: number; angle: number; speed: number; y: undefined };
+  quad?: any;
+  left?: any;
+}
+
+export function stand(x: number, z: number, angle: number, face: number) {
   const state = { x, z, angle, speed: 0, y: undefined };
   return {
     h: 0,
     pace: 1.2,
     keep: keepOnDeck,
     done: false,
-    step(dt) {
+    step(dt: number) {
       state.angle += delta(state.angle, face) * Math.min(1, dt * 2.5);
     },
     at: () => state,
-  };
+  } as Stand;
 }
+
+export interface Slot {
+  n: Player;
+  on: boolean;
+  kind: any;
+  side?: any;
+  state?: string;
+  lane?: ReturnType<typeof stand>;
+  route?: any;
+  phoneChance?: any;
+  opened?: boolean;
+  exit?: any;
+}
+
+export interface Side { direction: number; spots: { x: number; z: number; s: number; door: number; direction: number }[]; face: number; key: null; alight: number; alighted: number; gather: number }
+
+export interface OptionsParts { paths: [string, number[][]][]; buildings: Building[]; streetLane: (value0: number[], height: number) => ReturnType<typeof shuttle>; trips?: Edge; clock?: () => number; phone: boolean; people: Player[]; openDoor?: (n: any) => any }
 
 export function commuters({
   paths,
   buildings,
   streetLane,
-  trips = [],
+  trips = ([] as any),
   clock = () => Date.now() / 1000,
   phone,
   people,
   openDoor = () => {},
-}) {
-  const island = (x, z) => {
+}: OptionsParts) {
+  const island = (x: number, z: number) => {
     const [s, r] = location(x, z);
     return s > -1 && s < islandLength + 1 && Math.abs(r) < 2.6;
   };
@@ -181,7 +216,7 @@ export function commuters({
         front: { x: place.x, z: place.z },
         sill: [place.x + sx * 0.5, place.z + sz * 0.5],
         landing,
-        node: graph.nearest(...landing),
+        node: graph.nearest(...(landing as [any, any])),
       };
     });
   const ends = platformEnds.map((end) => ({
@@ -189,15 +224,15 @@ export function commuters({
     node: graph.nearest(...end.point),
   }));
   const middle = platformPoint(1, islandLength / 2, 0);
-  const trees = new Map();
-  const treeOf = (node) => {
+  const trees = new Map<number, { source: number; dist: Float64Array; prev: Int32Array }>();
+  const treeOf = (node: number) => {
     if (!trees.has(node)) trees.set(node, graph.tree(node));
     return trees.get(node);
   };
   const ridersMax = phone ? Math.min(6, people.length >> 1) : 14;
   const walkersMax = people.length - ridersMax;
-  const slots = people.map((n) => ({ n, on: false, kind: null }));
-  const active = [];
+  const slots = people.map((n) => ({ n, on: false, kind: null }) as Slot);
+  const active: Player[] = [];
   const sides = new Map(
     [1, -1].map((direction) => [
       direction,
@@ -218,17 +253,17 @@ export function commuters({
     elapsed = 0;
 
   const free = () => slots.find((s) => !s.on);
-  const count = (kind) => slots.filter((s) => s.on && s.kind === kind).length;
-  function start(slot, kind, lane) {
+  const count = (kind: string) => slots.filter((s) => s.on && s.kind === kind).length;
+  function start(slot: { n: Player; on: boolean; kind: null; exit?: any; side?: any; spot?: any; state?: any; phoneChance?: any; opened?: any; lane?: any }, kind: string, lane: ReturnType<typeof journey> | NonNullable<ReturnType<typeof quadLane>> | ReturnType<typeof shuttle>) {
     slot.opened = false;
     slot.on = true;
-    slot.kind = kind;
+    slot.kind = kind as any;
     slot.lane = lane;
-    slot.n.reset(lane);
+    slot.n.reset!(lane);
     active.push(slot.n);
     return slot;
   }
-  function release(slot) {
+  function release(slot: { n: Player; on: boolean; kind: null; spot?: any; route?: any; side?: any; state?: any }) {
     if (slot.spot) slot.spot.taken = null;
     slot.on = false;
     slot.route = null;
@@ -237,15 +272,15 @@ export function commuters({
     const i = active.indexOf(slot.n);
     if (i >= 0) active.splice(i, 1);
   }
-  function pace(n) {
+  function pace(n: Player) {
     const rush = level.surge;
-    if (rush > 0.3 && rand() < 0.12) return (2.25 + rand() * 0.45) * n.stature;
-    if (rush > 0.3) return (1.45 + rand() * 0.38) * n.stature;
-    return (1.15 + rand() * 0.4) * n.stature;
+    if (rush > 0.3 && rand() < 0.12) return (2.25 + rand() * 0.45) * n.stature!;
+    if (rush > 0.3) return (1.45 + rand() * 0.38) * n.stature!;
+    return (1.15 + rand() * 0.4) * n.stature!;
   }
   // Choose a door to door route that passes the player. Either come out
   // of the first door, or join part way along, out of the immediate view.
-  function spawnWalker(slot, player) {
+  function spawnWalker(slot: { n: Player; on: boolean; kind: null; exit?: any }, player: Car) {
     const ahead = [Math.sin(player.angle), Math.cos(player.angle)];
     const near = doors.filter((d) => far(d.landing, player) < 240);
     if (near.length < 2) return false;
@@ -257,11 +292,11 @@ export function commuters({
       if (!route) continue;
       const total = routeLength(route);
       const straight = Math.hypot(
-        a.landing[0] - b.landing[0],
-        a.landing[1] - b.landing[1],
+        (a as any).landing[0] - (b as any).landing[0],
+        (a as any).landing[1] - (b as any).landing[1],
       );
       if (total < 40 || total > 420 || total > 1.8 * straight + 50) continue;
-      const marks = [];
+      const marks: { at: number; d: number; behind: boolean }[] = [];
       let s = 0,
         closest = Infinity,
         passing = 0;
@@ -288,14 +323,14 @@ export function commuters({
         s += piece;
       }
       if (closest > 30) continue;
-      const door = far(a.sill, player) < 70;
+      const door = far((a as any).sill, player) < 70;
       let from = 0;
       if (!door || rand() > 0.45) {
-        const choices = [];
+        const choices: any[] = [];
         for (const m of marks)
           if (m.at < passing - 4 && m.d > 36 && m.d < 78)
             choices.push(...Array(m.behind ? 3 : 1).fill(m.at));
-        if (choices.length) from = pick(choices);
+        if (choices.length) from = pick(choices) as any;
         else if (!door) continue;
       }
       const n = slot.n;
@@ -308,39 +343,39 @@ export function commuters({
           rest: from === 0,
         }),
       );
-      slot.exit = b.front;
-      if (from === 0) openDoor({ ...a.front, y: n.y });
+      slot.exit = (b as any).front;
+      if (from === 0) openDoor({ ...(a as any).front, y: n.y });
       return true;
     }
     return false;
   }
 
-  const routes = new Map();
-  function between(a, b) {
+  const routes = new Map<string, any>();
+  function between(a: any, b: any) {
     const key = a.id + ">" + b.id;
     if (!routes.has(key)) {
-      const way = graph.toRoot(treeOf(b.node), a.node);
+      const way = graph.toRoot(treeOf(b.node)!, a.node);
       routes.set(key, way && [a.sill, a.landing, ...way, b.landing, b.sill]);
     }
     return routes.get(key);
   }
 
-  function spawnWaiter(slot, side, player, arriving) {
-    const spots = side.spots.filter((s) => !s.taken);
+  function spawnWaiter(slot: { n: Player; on: boolean; kind: null; side?: any; spot?: any; state?: any; phoneChance?: any }, side: Side, player: Car, arriving: number) {
+    const spots = side.spots.filter((s) => !(s as any).taken);
     if (!spots.length) return false;
     const spot = pick(spots);
     const n = slot.n;
-    const speed = (1.25 + rand() * 0.3) * n.stature;
-    const end = spot.s < islandLength / 2 ? ends[0] : ends[1];
+    const speed = (1.25 + rand() * 0.3) * n.stature!;
+    const end = (spot as any).s < islandLength / 2 ? ends[0] : ends[1];
     const platform = [
       platformPoint(side.direction, end.lane, walkLane),
-      platformPoint(side.direction, spot.s, walkLane),
-      [spot.x, spot.z],
+      platformPoint(side.direction, (spot as any).s, walkLane),
+      [(spot as any).x, (spot as any).z],
     ];
-    const onDeck = Math.abs(end.lane - spot.s) + 2 + 5;
+    const onDeck = Math.abs(end.lane - (spot as any).s) + 2 + 5;
     const budget = (arriving - 14) * speed - onDeck;
-    const tree = treeOf(end.node);
-    const choices = [];
+    const tree = treeOf(end.node)!;
+    const choices: number[] = [];
     for (const i of graph.nodes) {
       const d = tree.dist[i];
       if (d < 10 || d > Math.min(85, budget)) continue;
@@ -348,18 +383,18 @@ export function commuters({
       if (seen < 34 || seen > 85) continue;
       choices.push(i);
     }
-    let route;
-    if (choices.length) route = graph.toRoot(tree, pick(choices));
+    let route: number[][] | [number, number][] | null;
+    if (choices.length) route = graph.toRoot(tree, pick(choices) as number);
     else if (far(end.point, player) > 26) route = [end.point];
     else return false;
-    spot.taken = slot;
+    (spot as any).taken = slot;
     start(
       slot,
       "rider",
-      journey([...route, ...platform], speed, {
+      journey([...route!, ...platform], speed, {
         offset: 0,
         keep: keepOnDeck,
-        rest: route.length === 1,
+        rest: route!.length === 1,
         stop: true,
       }),
     );
@@ -370,11 +405,11 @@ export function commuters({
     return true;
   }
 
-  function spawnAlighter(slot, side) {
+  function spawnAlighter(slot: { n: Player; on: boolean; kind: null; state?: any }, side: Side) {
     const s = pick(doorStations);
-    const end = s < islandLength / 2 ? ends[0] : ends[1];
+    const end = (s as number) < islandLength / 2 ? ends[0] : ends[1];
     const homes = doors.filter((d) => {
-      const dist = treeOf(end.node).dist[d.node];
+      const dist = treeOf(end.node)!.dist[d.node];
       return dist > 30 && dist < 320;
     });
     const n = slot.n;
@@ -382,22 +417,22 @@ export function commuters({
       ? (() => {
           const home = pick(homes);
           return [
-            ...graph.toRoot(treeOf(home.node), end.node),
-            home.landing,
-            home.sill,
+            ...graph.toRoot(treeOf((home as any).node)!, end.node)!,
+            (home as any).landing,
+            (home as any).sill,
           ];
         })()
       : [end.point];
     const route = [
-      platformPoint(side.direction, s + (rand() - 0.5) * 0.4, inside),
-      platformPoint(side.direction, s, walkLane - 0.1 + rand() * 0.2),
+      platformPoint(side.direction, (s as number) + (rand() - 0.5) * 0.4, inside),
+      platformPoint(side.direction, s as number, walkLane - 0.1 + rand() * 0.2),
       platformPoint(side.direction, end.lane, walkLane),
       ...tail,
     ];
     start(
       slot,
       "rider",
-      journey(route, (1.3 + rand() * 0.35) * n.stature, {
+      journey(route, (1.3 + rand() * 0.35) * n.stature!, {
         offset: 0,
         keep: keepOnDeck,
         rest: true,
@@ -408,7 +443,7 @@ export function commuters({
     return true;
   }
 
-  function board(slot, side) {
+  function board(slot: { n: Player; on: boolean; kind: null; spot?: any; state?: any; lane?: any }, side: Side) {
     const n = slot.n;
     const s = slot.spot.door;
     const lane = journey(
@@ -417,17 +452,17 @@ export function commuters({
         platformPoint(side.direction, s, 1.75),
         platformPoint(side.direction, s, inside + 0.25),
       ],
-      1.3 * n.stature,
+      1.3 * n.stature!,
       { rest: true, floor: carFloor },
     );
     if (slot.spot) slot.spot.taken = null;
     slot.spot = null;
     slot.state = "boarding";
     slot.lane = lane;
-    n.reset(lane);
+    n.reset!(lane);
   }
 
-  function riders(dt, player) {
+  function riders(dt: number, player: Car) {
     const near = far(middle, player) < 135;
     for (const side of sides.values()) {
       const service = nextService(trips, side.direction);
@@ -456,7 +491,7 @@ export function commuters({
       if (dwell === null) continue;
       const key = trip.cycle * trips.length + trips.indexOf(trip);
       if (side.key !== key) {
-        side.key = key;
+        side.key = key as any;
         side.alighted = 0;
         side.alight =
           near && dwell < 2
@@ -475,13 +510,13 @@ export function commuters({
         .filter((s) => s.state === "waiting")
         .sort(
           (a, b) =>
-            Math.abs(a.spot.s - a.spot.door) - Math.abs(b.spot.s - b.spot.door),
+            Math.abs((a as any).spot.s - (a as any).spot.door) - Math.abs((b as any).spot.s - (b as any).spot.door),
         );
       let order = mine.filter((s) => s.state === "boarding").length;
       for (const slot of ready) {
-        if (!slot.n.free() || slot.n.down) continue;
+        if (!slot.n.free!() || slot.n.down) continue;
         if (dwell < boardAt(order)) break;
-        const walk = 4 / (1.3 * slot.n.stature);
+        const walk = 4 / (1.3 * slot.n.stature!);
         if (!canBoard(dwell, walk)) break;
         board(slot, side);
         order++;
@@ -492,13 +527,13 @@ export function commuters({
   const tea = teaLine({ phone, free, start, release, openDoor });
   // Borrow from the same bounded pool as the outdoor foot traffic. A
   // distant walker hidden outside DC can yield its place at class change.
-  function counterSlot(player) {
+  function counterSlot(player: Car) {
     const slot =
       free() ??
       slots.find(
         ({ kind, n }) =>
           kind === "walker" &&
-          n.free() &&
+          n.free!() &&
           !n.down &&
           Math.hypot(n.x - player.x, n.z - player.z) > 45,
       );
@@ -509,21 +544,21 @@ export function commuters({
   // The city shares the same pedestrian pool, outfits and interactions.
   // Only query new routes after moving, including instant fast travel.
   let lastX = Infinity, lastZ = Infinity;
-  function streets(player) {
+  function streets(player: any) {
     if (!streetLane || player.indoor) return;
     if (Math.hypot(player.x - lastX, player.z - lastZ) < 9) return;
     lastX = player.x;
     lastZ = player.z;
     let left = (phone ? 7 : 14) - count("city");
     let local =
-      (phone ? 4 : 7) - slots.filter((s) => s.on && s.lane.quad).length;
+      (phone ? 4 : 7) - slots.filter((s) => s.on && s.lane!.quad).length;
     const nearby = player.z > 1000 ? uptownWalks(player) : quadWalks(player);
     for (const { route } of nearby) {
       if (!left || !local) break;
       if (slots.some((s) => s.route === route)) continue;
       const slot = free();
       if (!slot) break;
-      const lane = quadLane(route, slot.n.stature, player, journey, openDoor);
+      const lane = quadLane(route, slot.n.stature!, player, journey, openDoor);
       if (!lane) continue;
       start(slot, "city", lane);
       slot.route = route;
@@ -535,7 +570,7 @@ export function commuters({
       if (slots.some((s) => s.route === route)) continue;
       const slot = free();
       if (!slot) break;
-      const lane = streetLane(route, slot.n.stature);
+      const lane = streetLane(route, slot.n.stature!);
       const { x, z } = lane.at();
       if (Math.hypot(x - player.x, z - player.z) < 3) continue;
       start(slot, "city", lane);
@@ -543,7 +578,7 @@ export function commuters({
       left--;
     }
   }
-  function update(dt, player) {
+  function update(dt: number, player: Car) {
     elapsed += dt;
     if (elapsed - sampled >= 1) {
       sampled = elapsed;
@@ -553,7 +588,7 @@ export function commuters({
       if (!slot.on || slot.kind === "tea" || slot.kind === "coffee") continue;
       const n = slot.n,
         range = Math.hypot(n.x - player.x, n.z - player.z);
-      if (slot.state === "coming" && slot.lane.done && n.free() && !n.down) {
+      if (slot.state === "coming" && slot.lane!.done && n.free!() && !n.down) {
         slot.state = "waiting";
         const lane = stand(
           n.x,
@@ -562,15 +597,15 @@ export function commuters({
           slot.side.face + (rand() - 0.5) * 0.7,
         );
         slot.lane = lane;
-        n.reset(lane);
+        n.reset!(lane);
         n.phoneOut = slot.phoneChance;
         continue;
       }
-      if (!slot.opened && slot.kind === "walker" && slot.lane.left < 1.2) {
+      if (!slot.opened && slot.kind === "walker" && slot.lane!.left < 1.2) {
         slot.opened = true;
         openDoor({ ...slot.exit, y: n.y });
       }
-      if (slot.lane.done || range > 92) release(slot);
+      if (slot.lane!.done || range > 92) release(slot);
     }
     riders(dt, player);
     tea(dt, player);

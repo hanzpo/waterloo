@@ -1,3 +1,4 @@
+import type { Vector3Like } from "three";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -12,22 +13,24 @@ import { limeMotion, limeRigs } from "../src/lime-rider.ts";
 import { groundY, Player } from "../src/motion.ts";
 import { studentPose } from "../src/pose.ts";
 
-async function model(name) {
+async function model(name: string) {
   const data = await readFile(
     new URL("../public/" + name + ".glb", import.meta.url),
   );
   const loader = new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
-    .setKTX2Loader({ load: (_, done) => done(new Texture()) });
+    .setKTX2Loader({
+      load: (_: any, done: any) => done(new Texture() as any),
+    } as any);
   const previous = globalThis.self;
-  globalThis.self = globalThis;
+  globalThis.self = globalThis as any;
   try {
     return await loader.parseAsync(
       data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
       "",
     );
   } finally {
-    if (previous === undefined) delete globalThis.self;
+    if (previous === undefined) delete (globalThis as any).self;
     else globalThis.self = previous;
   }
 }
@@ -42,18 +45,25 @@ test("Lime · all four skinned riders keep soles on the mat and fingertips over 
     const bike = createLime(body.lime);
     const p = new Player();
     const pose = studentPose(body, p, () => 0);
-    const mesh = body.scene.getObjectByProperty("isSkinnedMesh", true);
-    const at = (k) =>
-      mesh.getVertexPosition(k, new Vector3()).applyMatrix4(mesh.matrixWorld);
+    const mesh = body.scene.getObjectByProperty("isSkinnedMesh", true)!;
+    const at = (k: number) =>
+      (mesh as any)
+        .getVertexPosition(k, new Vector3())
+        .applyMatrix4(mesh.matrixWorld);
     body.scene.updateMatrixWorld(true);
-    const soles = [[], []];
-    const pads = { index_L: [], middle_L: [], index_R: [], middle_R: [] };
-    const { skinIndex } = mesh.geometry.attributes;
+    const soles = [[] as any[], [] as any[]];
+    const pads = {
+      index_L: [] as any[],
+      middle_L: [] as any[],
+      index_R: [] as any[],
+      middle_R: [] as any[],
+    };
+    const { skinIndex } = (mesh as any).geometry.attributes;
     for (let k = 0; k < skinIndex.count; k++) {
       const point = at(k);
       if (point.y < 0.018) soles[Number(point.x > 0)].push(k);
-      const joint = mesh.skeleton.bones[skinIndex.getX(k)].name;
-      pads[joint.replace(/_0[23]_/, "_")]?.push(k);
+      const joint = (mesh as any).skeleton.bones[skinIndex.getX(k)].name;
+      pads[joint.replace(/_0[23]_/, "_") as keyof typeof pads]?.push(k);
     }
     pose(0.2);
     Object.assign(p, { board: {}, speed: 1, ride: 1 });
@@ -83,16 +93,18 @@ test("Lime · all four skinned riders keep soles on the mat and fingertips over 
           // Measure actual skin vertices against the packed lever's local
           // centreline. These contacts move when either brake or steer changes.
           const suffix = side > 0 ? "L" : "R";
-          const brake = bike.root.getObjectByName("Brake" + suffix);
+          const brake = bike.root.getObjectByName("Brake" + suffix)!;
           const line = new Line3(
             brake.localToWorld(new Vector3(side * 0.03, -0.001, 0.011)),
             brake.localToWorld(new Vector3(side * 0.108, -0.003, -0.014)),
           );
           const tmp = new Vector3();
           for (const digit of ["index", "middle"]) {
-            const distances = pads[digit + "_" + suffix]
+            const distances = pads[(digit + "_" + suffix) as keyof typeof pads]
               .map(at)
-              .map((v) => line.closestPointToPoint(v, true, tmp).distanceTo(v));
+              .map((v: Vector3) =>
+                line.closestPointToPoint(v, true, tmp).distanceTo(v),
+              );
             const d = Math.min(...distances);
             assert.ok(d > 0.002 && d < 0.01, name + " " + digit + " at " + d);
           }
@@ -112,7 +124,7 @@ test("Lime · one scooter stays parked through the approach and returns to its n
   const stop = { x: 255, z: -107.2, angle: 1.9 };
   const update = limeRigs(scene, root, { lime, phone: true }, [stop], camera);
   update(p, null);
-  const parked = scene.getObjectByName("ParkedLime");
+  const parked = scene.getObjectByName("ParkedLime")!;
   const [near, far] = parked.children;
   assert.ok(near.visible && !far.visible);
   assert.equal(root.children.length, 0);
@@ -124,7 +136,7 @@ test("Lime · one scooter stays parked through the approach and returns to its n
     root.position.set(p.x, p.y, p.z);
     root.rotation.y = p.angle;
     update(p, limeMotion(null, p, 1 / 60));
-    const mounted = root.getObjectByName("RiderLime");
+    const mounted = root.getObjectByName("RiderLime")!;
     const pos = mounted.getWorldPosition(new Vector3());
     assert.ok(!parked.visible && mounted.visible);
     assert.ok(pos.distanceTo(original) < 0.00001);

@@ -1,10 +1,13 @@
+import type { ringPaving } from "./ring-paving.ts";
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { PI, textures as t } from "./build.ts";
 import { northGrade as height } from "./north-grade.ts";
 import { frame, post, turn, ringLamp } from "./north-fixtures.ts";
 
 const zinc = 0x879598,
   graph = 0x343a3d;
-function twin(b, x, z) {
+function twin(b: Build, x: number, z: number) {
   const y = height(x, z) ?? 0;
   turn(
     b,
@@ -71,7 +74,13 @@ function twin(b, x, z) {
   post(b, x, z, 0.13, 7.7);
 }
 
-function sign(b, x, z, a, draw) {
+function sign(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  draw: (g: any, w: any, h: any) => void,
+) {
   const y = height(x, z) ?? 0,
     at = frame(x, z, a);
   b.box(x, y + 1.107, z, 0.049, 2.316, 0.053, 0x7a8180, a);
@@ -98,7 +107,7 @@ function sign(b, x, z, a, draw) {
   );
   post(b, x, z, 0.043, 2.29);
 }
-function permit(g, w, h) {
+function permit(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#151819";
   g.fillRect(4, 4, w - 8, 45);
   g.fillStyle = "#f2f5ed";
@@ -122,7 +131,7 @@ function permit(g, w, h) {
   g.fillText("NO VISITOR", w / 2, h * 0.846);
   g.fillText("PARKING", w / 2, h * 0.928);
 }
-function restriction(g, w, h) {
+function restriction(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#141c20";
   g.font = "bold 66px Arial";
   g.fillText("P", w / 2, 85);
@@ -139,8 +148,8 @@ function restriction(g, w, h) {
   g.font = "bold 13px Arial";
   g.fillText("GATE ACCESS", w / 2, 185);
 }
-function grille(b, x, z, u, v) {
-  const y = height(x, z),
+function grille(b: Build, x: number, z: number, u: number, v: number) {
+  const y = height(x, z)!,
     L = Math.hypot(u - x, v - z),
     A = -Math.atan2(v - z, u - x),
     at = frame(x, z, A);
@@ -170,8 +179,15 @@ function grille(b, x, z, u, v) {
   b.walls.between(y - 0.214, y + 1.18).add([x, z], [u, v], 0.069, false);
 }
 
-function pedestal(b, p, x, z, length, width) {
-  const y = height(x, z),
+function pedestal(
+  b: Build,
+  p: ReturnType<typeof ringPaving>,
+  x: number,
+  z: number,
+  length: number,
+  width: number,
+) {
+  const y = height(x, z)!,
     h = length / 2,
     r = width / 2;
   const path = [
@@ -185,7 +201,7 @@ function pedestal(b, p, x, z, length, width) {
     [x - r, z + h - 0.194],
   ];
   // The island top and its sides follow the lane slope together.
-  const top = path.map(([u, v]) => [u, height(u, v) + 0.159, v]);
+  const top = path.map(([u, v]) => [u, height(u, v)! + 0.159, v]);
   b.face(
     top,
     t.stone,
@@ -208,10 +224,10 @@ function pedestal(b, p, x, z, length, width) {
   }
   b.walls.between(y - 0.291, y + 2.422).add([x, z - h + r], [x, z + h - r], r);
 }
-function entry(b, p) {
+function entry(b: Build, p: ReturnType<typeof ringPaving>) {
   // Ticket terminal for N, visible between the two grass banks.
   pedestal(b, p, 95.186, -399.942, 4.441, 1.143);
-  const y = height(95.186, -399.942);
+  const y = height(95.186, -399.942)!;
   b.box(95.186, y + 0.858, -399.942, 0.531, 1.398, 0.319, 0x333a39);
   b.box(95.186, y + 1.57, -399.942, 0.613, 0.063, 0.407, 0xc19336);
   b.box(95.186, y + 1.23, -399.771, 0.336, 0.247, 0.048, 0x15282b);
@@ -219,7 +235,7 @@ function entry(b, p) {
     [95.531, -398.295],
     [94.827, -401.558],
   ]) {
-    const floor = height(x, z);
+    const floor = height(x, z)!;
     b.pole(x, floor + 0.582, z, 0.077, 0.923, graph);
     b.box(x, floor + 0.995, z, 0.123, 0.327, 0.132, 0xe1ac45);
   }
@@ -230,7 +246,7 @@ function entry(b, p) {
   pedestal(b, p, x, z, 6.178, 1.116);
   for (const k of [-1, 1]) {
     const Z = z + k * 1.894,
-      Y = height(x, Z),
+      Y = height(x, Z)!,
       X = x + k * 0.139;
     b.box(X, Y + 0.723, Z, 0.413, 1.151, 0.417, 0xc0bcb3);
     b.box(X, Y + 1.323, Z, 0.44, 0.058, 0.453, 0x777977);
@@ -238,8 +254,8 @@ function entry(b, p) {
     for (const a of [-1, 1]) {
       const v = z + k * 2.759,
         u = x + a * 0.247;
-      b.pole(u, height(u, v) + 0.739, v, 0.101, 1.18, 0xe9a82f);
-      b.box(u, height(u, v) + 1.264, v, 0.104, 0.077, 0.104, 0xefd299);
+      b.pole(u, height(u, v)! + 0.739, v, 0.101, 1.18, 0xe9a82f);
+      b.box(u, height(u, v)! + 1.264, v, 0.104, 0.077, 0.104, 0xefd299);
     }
     b.box(
       X + 0.34 * k,
@@ -280,11 +296,11 @@ function entry(b, p) {
   sign(b, 88.314, -363.246, PI, restriction);
 }
 
-function stations(b) {
+function stations(b: Build) {
   // Three charging points stand at the foot of the south row.
   for (const x of [175.361, 178.018, 180.611]) {
     const z = -306.905,
-      y = height(x, z);
+      y = height(x, z)!;
     b.box(x, y + 0.613, z, 0.189, 1.17, 0.148, graph);
     b.box(x, y + 1.283, z, 0.252, 0.363, 0.189, 0x568074);
     b.box(x, y + 1.303, z - 0.102, 0.168, 0.143, 0.026, 0x142628);
@@ -292,7 +308,11 @@ function stations(b) {
     post(b, x, z, 0.123, 1.56);
   }
 }
-export function permitFixtures(b, p, data) {
+export function permitFixtures(
+  b: Build,
+  p: ReturnType<typeof ringPaving>,
+  data: Campus,
+) {
   entry(b, p);
   stations(b);
   for (const [x, z, a] of [

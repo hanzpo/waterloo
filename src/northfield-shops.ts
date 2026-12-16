@@ -1,12 +1,13 @@
+import type { Walls } from "./motion.ts";
 import { floorWalls } from "./plan.ts";
 import { outlets } from "./directory.ts";
 import { depot, depotDoors, depotEntries, depotFixtures, depotFloor, depotPlan, garden } from "./northfield-floor.ts";
 import lot from "./northfield-lot.json" with { type: "json" };
 import { northlandShops } from "./northland-shops.ts";
 
-export function northfieldShops(walls, actions) {
+export function northfieldShops(walls: Walls, actions: any) {
   northlandShops(walls, actions);
-  const under = (top) => floorWalls(walls.below(top), depot);
+  const under = (top: number) => floorWalls(walls.below(top), depot);
   const { add, rect } = under(8.62);
   const fence = under(3.87);
   depotPlan.forEach((a, i) => {
@@ -44,7 +45,7 @@ export function northfieldShops(walls, actions) {
     rect(u, -5.52, 1.6, 0.713);
     rect(u, -8.4, 0.213, 0.213, false);
   }
-  depotFixtures((kind, i, u, v, w, d) => {
+  depotFixtures((kind: string, i: number, u: number, v: number, w: number, d: number) => {
     const outside = kind === "pallets" || kind === "nursery";
     (outside ? under(1.95) : under(8.62)).rect(u, v, w, d, ["lumber", "lighting", "racking"].includes(kind));
     if (kind !== "checkout" && kind !== "service") return;

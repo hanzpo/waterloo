@@ -1,6 +1,6 @@
 // Wall runs and aisles in metres relative to Phil’s Grandson’s Place.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-1.004,5.222,0.111,1,[[-1.071,-7.126,-35.557,-7.126]]],
   [-1.004,3.193,0.111,1,[[34.733,-7.126,-1.071,-7.126]]],
   [-1.004,3.179,0.111,1,[[34.733,6.086,34.733,-7.126]]],

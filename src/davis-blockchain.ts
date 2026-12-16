@@ -1,9 +1,17 @@
+import type { World } from "./world.ts";
 import { Build, PI, canvas } from "./build.ts";
 import { MeshStandardMaterial, PlaneGeometry, RepeatWrapping } from "three";
 
 // Both prints use the same seven linked blocks. Draw the small artwork on
 // demand with the other campus signs. Only the stand is solid geometry.
-function mark(g, x, y, r, ink, paper) {
+function mark(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  ink: string,
+  paper: string,
+) {
   g.save();
   g.translate(x, y);
   g.scale(r, r);
@@ -22,7 +30,12 @@ function mark(g, x, y, r, ink, paper) {
   g.restore();
 }
 
-function print(g, w, h, stand) {
+function print(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  stand: boolean,
+) {
   const paper = stand ? "#130f16" : "#242430";
   g.fillStyle = paper;
   g.fillRect(0, 0, w, h);
@@ -91,7 +104,7 @@ function print(g, w, h, stand) {
     [115, 770, "@waterlooblockchain"],
     [284, 770, "in  Waterloo Blockchain"],
     [200, 801, "www.waterlooblockchain.ca"],
-  ]) {
+  ] as [number, number, string][]) {
     const d = 24 + g.measureText(t).width;
     g.beginPath();
     g.roundRect(x - d / 2, y - 15, d, 22, 11);
@@ -100,7 +113,7 @@ function print(g, w, h, stand) {
   }
 }
 
-function writingWall(g, w, h) {
+function writingWall(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#e7e4df";
   g.fillRect(0, 0, w, h);
   g.scale(w / 1200, h / 420);
@@ -124,7 +137,7 @@ function writingWall(g, w, h) {
     [658, 122, "Cannes, France", "#628576"],
     [869, 102, "build   →   demo", "#795970"],
     [437, 127, "Good luck!", "#956b70"],
-  ]) {
+  ] as [number, number, string, string][]) {
     g.fillStyle = colour;
     g.fillText(label, x, y);
   }
@@ -136,7 +149,7 @@ function writingWall(g, w, h) {
   );
 }
 
-function carpet(g, w, h) {
+function carpet(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#26232a";
   g.fillRect(0, 0, w, h);
   g.strokeStyle = "#584c60";
@@ -152,7 +165,7 @@ function carpet(g, w, h) {
   }
 }
 
-export function blockchain(world) {
+export function blockchain(world: Pick<World, "group">) {
   const b = new Build(Infinity);
   b.panel(
     236.813,
@@ -192,8 +205,8 @@ export function blockchain(world) {
   });
   const rug = new PlaneGeometry(2.83, 8.116);
   // Repeat a small tile down the runner without spending geometry per motif.
-  mat.map.wrapS = mat.map.wrapT = RepeatWrapping;
-  mat.map.repeat.set(3, 9);
+  mat.map!.wrapS = mat.map!.wrapT = RepeatWrapping;
+  mat.map!.repeat.set(3, 9);
   b.shape(rug, 239.281, 4.239, -45.676, 1, 1, 1, 0xffffff, 0, -PI / 2, 0, mat);
   const screen = b.panel(
     238.147,
@@ -218,8 +231,8 @@ export function blockchain(world) {
     },
     160,
   );
-  screen.material.depthWrite = false;
-  screen.material.alphaTest = 0.03;
+  (screen.material as any).depthWrite = false;
+  (screen.material as any).alphaTest = 0.03;
   const room = b.finish();
   room.name = "DC 2531 · Waterloo Blockchain";
   room.userData.center = room.position.clone().set(239.9, 5.8, -45.46);

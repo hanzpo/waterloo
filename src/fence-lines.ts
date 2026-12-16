@@ -14,7 +14,7 @@ export const societyRear = [
   [680.95, -299.63],
   [715.84, -299.34],
 ];
-const iconLine = (x) =>
+const iconLine = (x: number): [number, number] =>
   x <= 681.98
     ? [x, -253.54 - 0.00805 * (x - 607.41)]
     : [x, -254.14 + 0.02236 * (x - 681.98)];
@@ -22,8 +22,8 @@ export const icon = [[618.6, 679.8, 682.2, 752.05].map(iconLine)];
 export const pitch = 2.44;
 export const mendTime = 600;
 
-export function bays(line, step = pitch) {
-  const out = [];
+export function bays(line: number[][] | [number, number][], step = pitch) {
+  const out: number[][][] = [];
   for (let j = 1; j < line.length; j++) {
     const [a, b] = [line[j - 1], line[j]];
     const n = Math.max(
@@ -31,7 +31,7 @@ export function bays(line, step = pitch) {
       Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step),
     );
     for (let i = 0; i < n; i++) {
-      const at = (f) =>
+      const at = (f: number) =>
         f === 0
           ? a
           : f === 1
@@ -43,7 +43,7 @@ export function bays(line, step = pitch) {
   return out;
 }
 
-let lines;
+let lines: Map<any, any>;
 // Every bay a player can open, by id, as [a, c, kind] for the server.
 export function fenceLines() {
   if (lines) return lines;
@@ -52,17 +52,28 @@ export function fenceLines() {
     ["lester", lester, "board"],
     ["society", societyRear, "board"],
     ["icon-0", icon[0], "steel"],
-  ])
+  ] as [string, number[][], string][])
     bays(line).forEach(([a, c], i) => lines.set(name + "-" + i, [a, c, kind]));
   return lines;
 }
 
-export function bayDistance([a, c], x, z) {
+export function bayDistance(
+  [a, c]: number[][],
+  x: number | string | undefined,
+  z: number | string | undefined,
+) {
   const dx = c[0] - a[0],
     dz = c[1] - a[1];
   const f = Math.max(
     0,
-    Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)),
+    Math.min(
+      1,
+      (((x! as number) - a[0]) * dx + ((z! as number) - a[1]) * dz) /
+        (dx * dx + dz * dz),
+    ),
   );
-  return Math.hypot(x - a[0] - dx * f, z - a[1] - dz * f);
+  return Math.hypot(
+    (x! as number) - a[0] - dx * f,
+    (z! as number) - a[1] - dz * f,
+  );
 }

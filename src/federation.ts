@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { fed, fedArc, landing, grade } from "./federation-floor.ts";
 import { site } from "./site.ts";
 import { textures as t, PI } from "./build.ts";
@@ -6,7 +8,7 @@ const iron = 0x303035,
   brass = 0x8b744f,
   linen = 0xe3dacc,
   stained = 0x6d4434;
-export function federation(b, data) {
+export function federation(b: Build, data: Campus) {
   const { point, floor, quad, slope, box, pole, path, barrier, sign } = site(
     b,
     fed,
@@ -248,9 +250,9 @@ export function federation(b, data) {
   sign(21.195, 2.739, 33.276, 1.92, 0.258, -PI / 2 + 0.086, "EXIT", "#255443");
   sign(-4.027, 2.043, 31.784, 1.121, 0.204, -0.197, "Westmount");
   // Ramped sidewalk and cheek walls from the two street paths.
-  const side = (a, c, h0, h1) => {
-    const [x, z] = point(...a),
-      [u, v] = point(...c);
+  const side = (a: number[], c: number[], h0: number, h1: number) => {
+    const [x, z] = point(...(a as [number])),
+      [u, v] = point(...(c as [number]));
     const len = Math.hypot(x - u, z - v);
     b.face(
       [

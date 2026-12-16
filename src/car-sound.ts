@@ -1,18 +1,19 @@
+import type { Car } from "./types.ts";
 import { engineSpeed } from "./driving.ts";
 import { clamp } from "./motion.ts";
 
 // Engine, tyres, wind and crashes, made from oscillators and one noise loop.
 // The player's own car and the two nearest others have an engine each.
-export function carSound(audio) {
+export function carSound(audio: AudioContext) {
   const out = audio.createGain();
   out.connect(audio.destination);
   const noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
   const wave = noise.getChannelData(0);
   for (let i = 0; i < wave.length; i++) wave[i] = Math.random() * 2 - 1;
 
-  const filter = (type, frequency, q = 0.7) => {
+  const filter = (type: string, frequency: number, q = 0.7) => {
     const f = audio.createBiquadFilter();
-    f.type = type;
+    f.type = type as any;
     f.frequency.value = frequency;
     f.Q.value = q;
     return f;
@@ -22,9 +23,9 @@ export function carSound(audio) {
     g.gain.value = value;
     return g;
   };
-  const oscillator = (type) => {
+  const oscillator = (type: string) => {
     const o = audio.createOscillator();
-    o.type = type;
+    o.type = type as any;
     o.start();
     return o;
   };
@@ -46,7 +47,7 @@ export function carSound(audio) {
     high.connect(highMix).connect(tone);
     tone.connect(gain).connect(out);
     let pull = 0;
-    return (car, volume, dt) => {
+    return (car: Car, volume: number, dt: number) => {
       const t = audio.currentTime;
       if (!car || volume < 0.001) {
         gain.gain.setTargetAtTime(0, t, 0.07);
@@ -73,12 +74,12 @@ export function carSound(audio) {
       );
     };
   }
-  function hiss(...chain) {
+  function hiss(...chain: BiquadFilterNode[]) {
     const gain = level();
     let at = loop;
-    for (const f of chain) at = at.connect(f);
+    for (const f of chain) at = at.connect(f) as any;
     at.connect(gain).connect(out);
-    return (volume) =>
+    return (volume: number) =>
       gain.gain.setTargetAtTime(volume, audio.currentTime, 0.05);
   }
   const motors = [motor(), motor(), motor()];
@@ -91,12 +92,13 @@ export function carSound(audio) {
   let scrape = 0,
     last = -1;
 
-  const fade = (d, near) => clamp(near / Math.max(near, d), 0, 1) ** 1.4;
-  function update(dt, own, cars, eye, quiet) {
+  const fade = (d: number, near: number) =>
+    clamp(near / Math.max(near, d), 0, 1) ** 1.4;
+  function update(dt: number, own: Car, cars: any, eye: Car, quiet: any) {
     out.gain.setTargetAtTime(quiet ? 0 : 1, audio.currentTime, 0.04);
     if (quiet) return;
     let slip = 0;
-    const others = [];
+    const others: any[] = [];
     for (const car of cars) {
       const d = Math.hypot(car.x - eye.x, car.z - eye.z);
       if (d > 80) continue;
@@ -108,7 +110,7 @@ export function carSound(audio) {
         );
       if (car !== own && car.driver) others.push([d, car]);
     }
-    others.sort((a, b) => a[0] - b[0]);
+    others.sort((a: number[], b: number[]) => a[0] - b[0]);
     motors[0](own, 1, dt);
     for (const i of [1, 2]) {
       const [d, car] = others[i - 1] ?? [];
@@ -125,7 +127,12 @@ export function carSound(audio) {
     scrape *= Math.exp(-9 * dt);
     if (scrape < 0.001) scrape = 0;
   }
-  function burst(f, gain, length, at) {
+  function burst(
+    f: BiquadFilterNode,
+    gain: number,
+    length: number,
+    at: number,
+  ) {
     const source = audio.createBufferSource();
     source.buffer = noise;
     const g = level(gain);
@@ -135,10 +142,17 @@ export function carSound(audio) {
     source.start(at, Math.random());
     source.stop(at + length);
   }
-  function ping(type, from, to, gain, length, at) {
+  function ping(
+    type: string,
+    from: number,
+    to: number,
+    gain: number,
+    length: number,
+    at: number,
+  ) {
     const o = audio.createOscillator(),
       g = level(gain);
-    o.type = type;
+    o.type = type as any;
     o.frequency.setValueAtTime(from, at);
     o.frequency.exponentialRampToValueAtTime(to, at + length);
     g.gain.setValueAtTime(gain, at);
@@ -147,7 +161,7 @@ export function carSound(audio) {
     o.start(at);
     o.stop(at + length);
   }
-  function crash(speed, along, broken, distance) {
+  function crash(speed: number, along: number, broken: any, distance: number) {
     const near = fade(distance, 10);
     scrape = Math.max(scrape, near * Math.min(0.2, along * 0.012));
     const t = audio.currentTime;

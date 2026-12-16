@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 // The upper lane behind Williams is separated from the campus walk by a
 // concrete wall. The stair runs along the wall in a notch cut out of the
 // upper lane. Coordinates from the Lake Erie 2018 airborne laser returns.
@@ -23,9 +24,9 @@ export const plazaStair = {
   treads: 7,
 };
 const { start, toe, crest, end, depth, low, high } = plazaStair;
-export const stairSurface = (x) =>
+export const stairSurface = (x: number) =>
   low + (high - low) * Math.min(1, Math.max(0, (x - toe) / (crest - toe)));
-const base = (x) => 31.581 - 0.0359 * (x - 477);
+const base = (x: number) => 31.581 - 0.0359 * (x - 477);
 const brink = E + ((P - E) * depth) / (south - 33.14);
 
 // [station, retaining face, lower path, upper lane, path width, verge height].
@@ -60,7 +61,7 @@ const profile = [
   [552.5, 29.09, 3.718, 3.718, 1.723, 3.852],
   [east, 28.25, 4.108, 4.108, 1.93, 4.177],
 ];
-const at = (x, z, y) => [x, y, z];
+const at = (x: number, z: number, y: number): [number, number, number] => [x, y, z];
 // The asphalt behind units 26–38 rises from the Engineering 6 walk.
 // Keep the lower E6 landing and the two ends of its stair at their datums.
 // prettier-ignore
@@ -74,7 +75,7 @@ export const sections = profile.map(([x, z, lo, hi, width, apron]) => {
   // Once the wall ends, continue the crossfall at x=560 without a lip
   // where the narrow sidewalk joins the drive behind the pub.
   const [n,s] = rearLane.get(x) ?? [E,P];
-  const point = (v,y) => at(x, v, x === east ? lo+(s-lo)*(v-z)/(south-z) : y);
+  const point = (v: number,y: number) => at(x, v, x === east ? lo+(s-lo)*(v-z)/(south-z) : y);
   return [
     point(north, n),
     point(z - width, lo),
@@ -84,19 +85,19 @@ export const sections = profile.map(([x, z, lo, hi, width, apron]) => {
     point(south, s),
   ];
 });
-function strip(x) {
+function strip(x: number) {
   let i = 1;
   while (i < sections.length - 1 && x > sections[i][0][0]) i++;
   return i;
 }
-function lerpZ(x, a, b) {
+function lerpZ(x: number, a: [number, number, number], b: [number, number, number]) {
   return a[2] + ((b[2] - a[2]) * (x - a[0])) / (b[0] - a[0]);
 }
-export function fenceZ(x) {
+export function fenceZ(x: number) {
   const i = strip(x);
   return lerpZ(x, sections[i - 1][2], sections[i][2]);
 }
-export function alleyGrade(x, z) {
+export function alleyGrade(x: number, z: number) {
   if (x < west || x > east || z < north || z > south) return;
   const i = strip(x),
     A = sections[i - 1],
@@ -118,7 +119,7 @@ export function alleyGrade(x, z) {
     a[1] + ((c[1] - a[1]) * (x - a[0])) / (c[0] - a[0]) + slope * (z - diag)
   );
 }
-export function alleyWalls(walls) {
+export function alleyWalls(walls: Walls) {
   const layer = walls.between(E - 1, P + 1.3);
   for (let i = 1; i < sections.length; i++) {
     const [a, , z] = sections[i - 1][2],
@@ -127,7 +128,7 @@ export function alleyWalls(walls) {
     if (a >= start && b <= end) continue;
     layer.add([a, z], [b, v], 0.064, false);
   }
-  const q = (x, v) => [x, fenceZ(x) + v];
+  const q = (x: number, v: number): [number, number] => [x, fenceZ(x) + v];
   layer.add(q(start, 0), q(start, depth), 0.055, false);
   layer.add(q(start, depth), q(crest, depth), 0.055, false);
   layer.add(q(toe, 0), q(end, 0), 0.044, false);

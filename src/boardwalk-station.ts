@@ -1,3 +1,7 @@
+import type { Color } from "three";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Group, MeshStandardMaterial } from "three";
+import type { Detail, Edge } from "./types.ts";
 import { boardwalkShops } from "./boardwalk-shops.ts";
 import { boardwalkSigns, boardwalkFlags } from "./boardwalk-signs.ts";
 import { boardwalkFurniture } from "./boardwalk-furniture.ts";
@@ -15,19 +19,19 @@ import {
 
 const ice = 0xf6f4e7,
   yellow = 0xf0ba4d;
-const points = (ring) => ring.map(([u, v]) => at(u, v));
-const rect = (x, z, r, b) => [
+const points = (ring: number[][]) => ring.map(([u, v]) => at(u, v));
+const rect = (x: number, z: number, r: number, b: number): [[number, number], [number, number], [number, number], [number, number]] => [
   [x, z],
   [r, z],
   [r, b],
   [x, b],
 ];
 
-function paving(b, m) {
+function paving(b: Build, m: FrontageMesh) {
   const { outside, islands } = forecourt();
-  const cap = (p, y, skin, tint) => m.cap(points(p), y, skin, tint);
-  const slab = (p, y, skin) => b.floor(points(p), y, skin);
-  const kerb = (p, h, bottom = 0.016) => {
+  const cap = (p: number[][], y: number, skin: string | number, tint?: number) => m.cap(points(p), y, skin, tint);
+  const slab = (p: number[][] | [number, number][], y: number, skin: MeshStandardMaterial) => b.floor(points(p), y, skin);
+  const kerb = (p: number[][], h: number, bottom = 0.016) => {
     const ring = points(p);
     const area = ring.reduce((a, [x, z], i) => {
       const [u, v] = ring[(i + 1) % ring.length];
@@ -70,7 +74,7 @@ function paving(b, m) {
     }
   }
   // The outer sidewalks continue to the shopping lanes and parking aisles.
-  const tie = (start, end, more) => slab([...outside.slice(start, end + 1), ...more], 0.038, t.path);
+  const tie = (start: number, end: number, more: number[][]) => slab([...outside.slice(start, end + 1), ...more], 0.038, t.path);
   tie(3, 17, [
     [-11.58, 57.88],
     [-11.36, 21.44],
@@ -124,12 +128,12 @@ function paving(b, m) {
     [26.84, -10.18],
   ]);
 
-  const stripe = (a, q, w, tint = ice, height = 0.043) => {
-    const f = m.face(at(...a), at(...q));
+  const stripe = (a: number[], q: number[], w: number, tint = ice, height = 0.043) => {
+    const f = m.face(at(...(a as [number])), at(...(q as [number])));
     f.deck(0, f.length, -w / 2, w / 2, height, tint);
   };
-  const zebra = (u, v, count, pitch, width, across = false) => {
-    const point = (a, b) => (across ? [u + b, v + a] : [u + a, v + b]);
+  const zebra = (u: number, v: number, count: number, pitch: number, width: number, across = false) => {
+    const point = (a: number, b: number): [number, number] => (across ? [u + b, v + a] : [u + a, v + b]);
     const half = (count * pitch) / 2;
     slab(
       [
@@ -216,7 +220,7 @@ function paving(b, m) {
   }
 }
 
-export function boardwalkStation(group, edges, details) {
+export function boardwalkStation(group: Group, edges: Edge[], details: Detail[]) {
   const b = new Build(4096);
   const m = frontageMesh(group, edges);
   paving(b, m);
@@ -226,17 +230,17 @@ export function boardwalkStation(group, edges, details) {
     b: near,
     m,
     signs,
-    wall: (a, q, r, lo, hi) => edges.push([...at(...a), ...at(...q), r, lo, hi]),
-    pole: (u, v, y, d, h, c) => {
+    wall: (a: any, q: any, r: number, lo: number, hi: number) => edges.push([...at(...(a as [any])), ...at(...(q as [any])), r, lo, hi]),
+    pole: (u: number, v: number, y: number, d: number, h: number, c: string | number | Color) => {
       const [x, z] = at(u, v);
       near.pole(x, y + h / 2, z, d, h, c);
     },
-    box: (u, v, y, w, h, d, c) => {
+    box: (u: number, v: number, y: number, w: number, h: number, d: number, c: string | number | Color) => {
       const [x, z] = at(u, v);
       near.box(x, y + h / 2, z, w, h, d, c, boardwalkAngle);
     },
-    tube: (a, q, d, c) => {
-      const point = ([u, y, v]) => {
+    tube: (a: number[], q: number[], d: number, c: string | number | Color) => {
+      const point = ([u, y, v]: number[]): [number, number, number] => {
         const [x, z] = at(u, v);
         return [x, y, z];
       };
@@ -247,7 +251,7 @@ export function boardwalkStation(group, edges, details) {
   boardwalkFlags(kit);
   boardwalkFurniture(kit);
   m.finish("The Boardwalk");
-  const art = signs.finish("The Boardwalk Station signs");
+  const art = signs.finish("The Boardwalk Station signs")!;
   const furniture = near.finish();
   group.add(furniture);
   const [x, z] = at(-16, 123);

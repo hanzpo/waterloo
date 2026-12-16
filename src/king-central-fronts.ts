@@ -1,3 +1,6 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { kingLots } from "./king-lots.ts";
@@ -36,7 +39,7 @@ const images = {
   n109:[27,24,1,1], n114:[28,24,1,1], n103:[26,27,1,1],
 };
 
-const sites = {
+const sites: Record<string, ((number | ((g: FrontageMesh, t: any, road: GroundSheet, path: GroundSheet) => void))[])[]> = {
   "3_2": [
     [1453.6, 845.1, elginApartments],
     [1448.2, 855.4, dentistry],
@@ -52,8 +55,8 @@ const sites = {
   ],
 };
 
-let material;
-export function kingCentralFronts(key, data, group, edges, details, road, path) {
+let material: MeshStandardMaterial;
+export function kingCentralFronts(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (!sites[key]) return data;
   if (!material) {
     const map = texture("art/KingCentral");
@@ -64,7 +67,7 @@ export function kingCentralFronts(key, data, group, edges, details, road, path) 
   const main = batch(),
     north = batch(),
     south = batch();
-  const result = kingLots(key, data, sites, (draw, ring) => {
+  const result = kingLots(key, data, sites, (draw: (main: FrontageMesh, near: FrontageMesh, road: any, path: any) => void, ring: number[][]) => {
     const first = edges.length;
     const near = ring[0][1] < 917 ? north : south;
     draw(main, near, road, path);
@@ -74,11 +77,11 @@ export function kingCentralFronts(key, data, group, edges, details, road, path) 
   for (const [batch, street] of [
     [north, "Central"],
     [south, "Spring"],
-  ]) {
+  ] as [FrontageMesh, string][]) {
     const mesh = batch.finish(street + " frontage trim");
     if (!mesh) continue;
     mesh.geometry.computeBoundingSphere();
-    const { center, radius } = mesh.geometry.boundingSphere;
+    const { center, radius } = mesh.geometry.boundingSphere!;
     details.push((pos, phone) => {
       mesh.visible = center.distanceToSquared(pos) < (radius + (phone ? 43 : 86)) ** 2;
     });

@@ -1,10 +1,14 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Edge } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
 import { king, entry315, entry333, entry345 } from "./king-student-grade.ts";
 
 const white = 0xd7d5d0, graphite = 0x49474b, concrete = 0xb0a9a0;
 const day = [0xffffff, 0xf4f4f1, 0xf0f2f4, 0xe3e6e9, 0xebedf0];
 const shadow = [0xd0ccc8, 0xe1dcd8, 0xbac2cb, 0xd2d8dc];
 
-function storeys(f, l, r, bottom, top, floors, width, skin, tint = day) {
+function storeys(f: Frontage, l: number, r: number, bottom: number, top: number, floors: number, width: number, skin: string, tint = day) {
   const n = Math.max(1, Math.round((r - l) / width));
   const bay = (r - l) / n, h = (top - bottom) / floors;
   for (let i = 0; i < n; i++) {
@@ -16,7 +20,7 @@ function storeys(f, l, r, bottom, top, floors, width, skin, tint = day) {
   }
 }
 
-function shell(g, ring, h, reveal, draw) {
+function shell(g: FrontageMesh, ring: any[], h: number, reveal: number, draw: (i: any, f: any, w: any) => void) {
   g.cap(ring, h);
   for (const [i, b] of ring.entries()) {
     const a = ring[(i + 1) % ring.length];
@@ -31,27 +35,27 @@ function shell(g, ring, h, reveal, draw) {
   }
 }
 
-function landing(g, f, spec, center, u) {
+function landing(g: FrontageMesh, f: Frontage, spec: { x?: number; z?: number; local?: (x: number, z: number) => Point; width: number; depth?: number; steps: number; tread?: number; rise?: number }, center: number, u: number) {
   const { depth, rise = 0, steps, tread, width } = spec;
   const y = 0.036 + steps * rise;
   const l = center - width / 2, r = center + width / 2;
-  const toWalk = (p) => king.point(u, king.local(...p)[1]);
+  const toWalk = (p: Point) => king.point(u, king.local(...p)[1]);
   const a = f.point(l - 0.22), b = f.point(r + 0.22);
   g.quad(toWalk(a), toWalk(b), b, a, 0.021, 0.033, "paving");
   if (!steps) return y;
 
-  f.deck(l, r, 0, depth, y, "concrete");
+  f.deck(l, r, 0, depth!, y, "concrete");
   for (let i = 0; i < steps; i++) {
-    const d = depth + i * tread, top = y - i * rise;
-    f.deck(l, r, d, d + tread, top, "concrete");
-    f.panel(l, r, top - rise, top, "concrete", d + tread, 0xaea9a3);
+    const d = depth! + i * tread!, top = y - i * rise;
+    f.deck(l, r, d, d + tread!, top, "concrete");
+    f.panel(l, r, top - rise, top, "concrete", d + tread!, 0xaea9a3);
   }
   for (const x of [l, r]) {
-    const d = depth + steps * tread;
+    const d = depth! + steps * tread!;
     const a = f.point(x, 0), b = f.point(x, d);
     g.collision(a, b, 0.036);
-    g.wall(...(x === l ? [a, b] : [b, a]), 0, y + 0.07, "stone");
-    for (const p of [0.36, depth - 0.12, d - 0.12]) {
+    g.wall(...((x === l ? [a, b] : [b, a]) as [Point, Point]), 0, y + 0.07, "stone");
+    for (const p of [0.36, depth! - 0.12, d - 0.12]) {
       f.box(x - 0.032, x + 0.032, y - 0.04, y + 0.98, p - 0.032, p + 0.032, graphite, graphite, true);
     }
     f.box(x - 0.045, x + 0.045, y + 0.95, y + 1.006, 0.28, d - 0.05, graphite, graphite, true);
@@ -59,22 +63,22 @@ function landing(g, f, spec, center, u) {
   return y;
 }
 
-function service(f, width, h) {
+function service(f: Frontage, width: number, h: number) {
   f.box(width * 0.24, width * 0.5, h - 0.03, h + 2.45, -11.7, -6.17, "louvers", 0xa19d96, true);
   f.box(width * 0.62, width * 0.79, h - 0.06, h + 1.35, -8.44, -5.07, "metal", 0x837f7d, true);
 }
 
-function portal(f, x, ground, top, skin, size, shade = concrete) {
-  f.panel(x - size / 2, x + size / 2, ground, top, skin, 0.043);
+function portal(f: Pick<Build, "panel" | "box"> | Frontage, x: number, ground: number, top: number, skin: string, size: number, shade = concrete) {
+  f.panel(x - size / 2, x + size / 2, ground, top, skin as any, 0.043);
   for (const d of [-1, 1]) {
     const u = x + d * (size / 2 + 0.14);
     f.box(u - 0.14, u + 0.14, 0, top, 0.01, 0.35, shade, 0x8d8a86);
   }
 }
 
-export function prestonHouse(g, trim, ring) {
+export function prestonHouse(g: FrontageMesh, trim: FrontageMesh, ring: Edge) {
   const h = 53.7;
-  shell(g, ring, h, 0x756e65, (i, f, w) => {
+  shell(g, ring, h, 0x756e65, (i: number, f: Frontage, w: number) => {
     const end = i === 5 || i === 11;
     const center = i === 2;
     const m = w / 2;
@@ -117,9 +121,9 @@ export function prestonHouse(g, trim, ring) {
   });
 }
 
-export function luxeOne(g, trim, ring) {
+export function luxeOne(g: FrontageMesh, trim: FrontageMesh, ring: Edge) {
   const h = 53.7;
-  shell(g, ring, h, 0xbdb6a5, (i, f, w) => {
+  shell(g, ring, h, 0xbdb6a5, (i: number, f: Frontage, w: number) => {
     const end = i === 9 || i === 19;
     const middle = i === 4 || i === 14;
     const outer = i === 0 || i === 8 || i === 10 || i === 18;
@@ -149,9 +153,9 @@ export function luxeOne(g, trim, ring) {
   });
 }
 
-export function kingsLanding(g, _, ring) {
+export function kingsLanding(g: FrontageMesh, _: number, ring: Edge) {
   const h = 32;
-  shell(g, ring, h, 0xcfc6b7, (i, f, w) => {
+  shell(g, ring, h, 0xcfc6b7, (i: number, f: Frontage, w: number) => {
     const m = w / 2;
     f.bays(0, w, -0.06, 8.43, Math.round(w / 3), 2, "stone", 0, day);
     const n = i % 2 ? 3 : 5;
@@ -175,7 +179,7 @@ export function kingsLanding(g, _, ring) {
   });
 }
 
-function balconies(g, f, detail, l, r, bottom, top, count) {
+function balconies(g: FrontageMesh, f: Frontage, detail: Frontage, l: number, r: number, bottom: number, top: number, count: number) {
   const dy = (top - bottom) / count;
   for (let i = 0; i < count; i++) {
     const y = bottom + dy * i;
@@ -187,9 +191,9 @@ function balconies(g, f, detail, l, r, bottom, top, count) {
   }
 }
 
-export function luxeTwo(g, trim, ring) {
+export function luxeTwo(g: FrontageMesh, trim: FrontageMesh, ring: Edge) {
   const h = 69.2, level = 7.01;
-  shell(g, ring, h, 0xaca299, (i, f, w) => {
+  shell(g, ring, h, 0xaca299, (i: number, f: Frontage, w: number) => {
     const m = w / 2;
     if (i % 2) {
       f.bays(0, w, -0.13, level, 5, 1, "double", 0, shadow);
@@ -238,9 +242,9 @@ export function luxeTwo(g, trim, ring) {
   });
 }
 
-export function kingsCourt(g, _, ring) {
+export function kingsCourt(g: FrontageMesh, _: number, ring: Edge) {
   const h = 47.5;
-  shell(g, ring, h, 0xb9b7ae, (i, f, w) => {
+  shell(g, ring, h, 0xb9b7ae, (i: number, f: Frontage, w: number) => {
     const m = w * 0.5;
     const n = Math.round(w / 3.7);
     f.bays(0, w, -0.11, 10.63, Math.round(w / 4), 2, "stone", 0, day);

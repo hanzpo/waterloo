@@ -1,7 +1,10 @@
+import type { WebGLProgramParametersWithUniforms } from "three";
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 // The hall lights are 3.23 m above the vinyl. A reflected ray that meets
 // the wall before it reaches the ceiling cannot see a diffuser. This gives
 // the long specular streak at eye height without a second view of the scene.
-function reflection(shader) {
+function reflection(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <opaque_fragment>",
     `
@@ -30,7 +33,11 @@ function reflection(shader) {
   );
 }
 
-export function finishE2(mesh, name, tx) {
+export function finishE2(
+  mesh: SceneMesh,
+  name: string,
+  tx: Record<string, MeshStandardMaterial>,
+) {
   if (
     name === "Engineering • waxed tile" ||
     name === "Engineering • gallery inset"
@@ -39,7 +46,11 @@ export function finishE2(mesh, name, tx) {
     const finish = tx.terrazzo.clone();
     finish.normalScale.setScalar(0.045);
     finish.color.setRGB(
-      ...(inset ? [0.293, 0.411, 0.532] : [1.725, 2.49, 2.984]),
+      ...((inset ? [0.293, 0.411, 0.532] : [1.725, 2.49, 2.984]) as [
+        number,
+        number,
+        number,
+      ]),
     );
     finish.roughness = 0.372;
     finish.envMapIntensity = 0.153;

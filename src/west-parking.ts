@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { strip, teaRow } from "./west-plaza-floor.ts";
 import { eastGrade } from "./east-grade.ts";
 import { roadLine } from "./paving.ts";
@@ -21,11 +22,11 @@ const stalls = [
   [0, 70.542, 5.702, 3.139, 0xbcbec7],
   [0, 73.216, 5.604, 3.111, 0xc9c7c4],
 ];
-export function parkWest(parking) {
+export function parkWest(parking: any) {
   for (const [m, u, v, a, paint] of stalls)
     parkOnSlope(parking, m, ...strip.point(u, v), strip.angle + a, paint);
 }
-function access(g, ink) {
+function access(g: CanvasRenderingContext2D, ink: string) {
   circle(g, 36, 19, 9, ink);
   pen(
     g,
@@ -34,7 +35,21 @@ function access(g, ink) {
     7.3,
   );
 }
-export function westPark(b, panel) {
+export function westPark(
+  b: Build,
+  panel: (
+    u: any,
+    y: any,
+    v: any,
+    w: any,
+    h: any,
+    a: any,
+    dw: any,
+    dh: any,
+    draw: any,
+    res?: number,
+  ) => any,
+) {
   const pt = strip.point;
   for (let i = 0; i <= 28; i++) {
     const u = 4.063 + 2.715 * i;
@@ -51,7 +66,7 @@ export function westPark(b, panel) {
     0,
     96,
     156,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 96, 156, "#f1ece1");
       pen(g, "#20529c", "M6 7H90V146H6Z");
       access(g, "#ffffff");
@@ -71,7 +86,7 @@ export function westPark(b, panel) {
       0,
       97,
       97,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 97, 97, "#e5b04d");
         pen(g, "#2d68a0", "M4 4H93V93H4Z");
         access(g, "#e6b252");
@@ -95,7 +110,7 @@ export function westPark(b, panel) {
     [15.084, 9.735],
     [52.561, 9.529],
   ]) {
-    const p = (i, k) => pt(u + i, v + k);
+    const p = (i: number, k: number) => pt(u + i, v + k);
     for (const i of [-0.408, 0.408])
       roadLine(b, p(i, -0.336), p(i, 0.336), 0.046, 0.106, 0.023, 0x292827);
     for (let j = 0; j < 12; j++)

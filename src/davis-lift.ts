@@ -1,5 +1,8 @@
 // ELV 1819 and 0819 occupy the same shaft opposite circulation. Its
 // opening is offset toward the west. Both panels stack at the long jamb.
+import type { Car } from "./types.ts";
+import type { Player } from "./motion.ts";
+import type { World } from "./world.ts";
 import { Build, PI, textures as t } from "./build.ts";
 import { basement, liftCut } from "./davis-basement-floor.ts";
 import { decks } from "./davis-floor.ts";
@@ -16,7 +19,7 @@ const satin = 0xb9b9b2,
   shadow = 0x373635;
 const floors = [basement, decks[0]];
 
-function entrance(b, h, lower) {
+function entrance(b: Build, h: number, lower: boolean) {
   const height = lower ? 3.045 : 3.84;
   const wall = 0xe2ded2;
   const lintel = 2.117;
@@ -213,7 +216,7 @@ function entrance(b, h, lower) {
   );
   return leaves(h, 0);
 }
-function leaves(y, offset) {
+function leaves(y: number, offset: number) {
   const pair = [0, 1].map((i) => {
     const b = new Build(Infinity);
     const half = opening / 2;
@@ -225,7 +228,7 @@ function leaves(y, offset) {
   });
   return {
     pair,
-    open(amount) {
+    open(amount: number) {
       for (let i = 0; i < 2; i++)
         pair[i].position.x =
           x +
@@ -376,14 +379,14 @@ function cabin() {
   mesh.traverse((o) => {
     o.castShadow = false;
   });
-  let floor;
-  function move(y, amount, n) {
+  let floor: number;
+  function move(y: number, amount: number, n: number) {
     mesh.position.y = y;
     mesh.visible = true;
     doors.open(amount);
     if (n === floor) return;
     floor = n;
-    const m = display.material.map,
+    const m = (display.material as any).map,
       g = m.image.getContext("2d");
     g.fillStyle = "#13191f";
     g.fillRect(0, 0, 128, 80);
@@ -395,7 +398,7 @@ function cabin() {
   }
   return { mesh, move };
 }
-export function installDavisLift(world) {
+export function installDavisLift(world: World) {
   const b = new Build(Infinity),
     car = cabin();
   const landings = floors.map((level, i) => entrance(b, level, i === 0));
@@ -412,8 +415,31 @@ export function installDavisLift(world) {
   world.walls
     .between(basement - 0.3, 2.39)
     .rect((left + right) / 2, (z + rear) / 2, right - left, rear - z);
-  let ride;
-  function at(p) {
+  let ride:
+    | {
+        from: number;
+        to: number;
+        destination: string;
+        tone: any;
+        time: number;
+        path: {
+          duration: number;
+          stop: number;
+          at: (time: any) => {
+            u: number;
+            v: number;
+            y: number;
+            origin: number;
+            destination: number;
+            door: number;
+            heading: number;
+            inside: number;
+          };
+        };
+        camera?: any;
+      }
+    | undefined;
+  function at(p: Player) {
     if (
       ride ||
       p.board ||
@@ -426,7 +452,7 @@ export function installDavisLift(world) {
     if (Math.abs(p.y - basement) < 0.1) return "Main floor";
     if (Math.abs(p.y - decks[0]) < 0.1) return "Basement";
   }
-  function call(p, tone) {
+  function call(p: Player, tone: (a: number, b: number) => void) {
     const destination = at(p);
     if (!destination) return;
     const from = p.y < -1 ? 0 : 1,
@@ -449,26 +475,26 @@ export function installDavisLift(world) {
     car.mesh.visible = false;
     ride = undefined;
   }
-  function advance(p, dt) {
+  function advance(p: Player, dt: number) {
     const s = ride;
-    const time = (s.time += dt);
-    const a = s.path.at(time);
-    if (time - dt < s.path.stop && time >= s.path.stop) s.tone(778, 0.192);
-    landings[s.from].open(a.origin);
-    landings[s.to].open(a.destination);
+    const time = (s!.time += dt);
+    const a = s!.path.at(time);
+    if (time - dt < s!.path.stop && time >= s!.path.stop) s!.tone(778, 0.192);
+    landings[s!.from].open(a.origin);
+    landings[s!.to].open(a.destination);
     car.move(a.y, a.door, +(a.y > (basement + decks[0]) / 2));
     // Rotate the common lift ride from the east-facing Porter lift to
     // this north-facing landing, including the passenger's turn inside.
     a.heading += PI / 2;
     walkPassenger(p, dt, x + a.v, z - a.u, a);
-    s.camera = a;
-    if (time >= s.path.duration) cancel();
+    s!.camera = a;
+    if (time >= s!.path.duration) cancel();
   }
   const watch = followRiders(
     floors,
-    (p) => [z - p.z, p.x - x],
+    (p: Car): [number, number] => [z - p.z, p.x - x],
     (i, amount) => landings[i].open(amount),
-    (y, amount) => {
+    (y: number, amount) => {
       if (y === null) car.mesh.visible = false;
       else car.move(y, amount, +(y > (basement + decks[0]) / 2));
     },

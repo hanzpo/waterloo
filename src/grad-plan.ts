@@ -1,6 +1,6 @@
 // Room, west, north, floor, east and south walls in local metres.
 // prettier-ignore
-export const rooms = [
+export const rooms: [string, number, number, number, number, number][] = [
   ["103A",6.448,18.113,3.982,9.328,20.133],
   ["201",10.092,15.769,7.266,13.751,20.11],
   ["202",5.978,15.769,7.266,10.057,20.11],
@@ -12,7 +12,7 @@ export const rooms = [
 
 // Door, X, Z, level, facing, width and optional finish.
 // prettier-ignore
-export const entries = [
+export const entries: [string, number, number, number, number, number, string?][] = [
   ["111",0.578,7.977,3.982,-1.5708,1.088,"exit"],
   ["111 side",2.084,11.011,3.982,-1.5708,1.032,"exit"],
   ["107",8.061,20.099,3.982,0,1.116,"exit"],
@@ -28,7 +28,7 @@ export const entries = [
 
 // Fixed office fronts with number plates facing the public passage.
 // prettier-ignore
-export const offices = [
+export const offices: [string, number, number, number, number][] = [
   ["110",4.277,15.446,3.982,1.5708],
   ["109",5.108,16.683,3.982,3.1416],
 ];
@@ -113,7 +113,7 @@ export const landings = [
 ];
 
 // prettier-ignore
-export const outline = [
+export const outline: [number, number[][]][] = [
   [3.982,[[0,0],[6.069,0],[6.069,5.029],[10.21,5.029],[10.21,11.068],[13.868,11.068],[13.868,20.212],[1.977,20.212],[1.977,10.487],[0.457,10.487],[0.457,7.341],[0,7.341],[0,0]]],
   [7.266,[[5.841,5.029],[10.21,5.029],[10.21,11.068],[13.868,11.068],[13.868,20.212],[5.841,20.212],[5.841,5.029]]],
   [7.266,[[-0.154,0],[6.078,0],[6.078,5.029],[5.841,5.029],[5.841,10.378],[-0.154,10.378],[-0.154,0]]],

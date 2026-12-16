@@ -1,10 +1,16 @@
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial, Texture } from "three";
 import { ClampToEdgeWrapping, DoubleSide } from "three";
 import { texture } from "./build.ts";
 import { waterSurface } from "./water-surface.ts";
 
-let sheet;
+let sheet: Texture;
 
-export function finishCigi(o, name, t) {
+export function finishCigi(
+  o: SceneMesh,
+  name: string,
+  t: Record<string, MeshStandardMaterial>,
+) {
   const m = o.material;
   if (name === "CIGI windows" || name === "CIGI artwork") {
     m.map = sheet ??= texture("art/CIGI-courses");

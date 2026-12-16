@@ -1,10 +1,11 @@
+import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import { studyGroup, furnitureWalls } from "./engineering-study-floor.ts";
 
 // 067E7 / 01. Use the same grid as 2409 above, with the origin on
 // the wall shared by 1401 and the main bay of the IDEAs Clinic.
 export const lab = roomFrame(908, 830, "PSE", 1),
-  labSeats = [];
+  labSeats: any[] = [];
 const pi = Math.PI;
 export const labDoors = [
   lab.door("E7 1427", 1.96, 22.641, 0, 2.01, { shopfront: true }),
@@ -26,7 +27,7 @@ export const labDoors = [
   lab.door("E7 1851", 9.727, 24.531, pi / 2, 2.198, { shopfront: true }),
   lab.door("E7 1853", 10.974, 31.119, 0, 2.022, { shopfront: true }),
 ];
-function room(id) {
+function room(id: string) {
   return studyGroup(lab, labSeats, "E7/" + id);
 }
 export const wide = room("1427"),
@@ -79,7 +80,7 @@ export const labColumns = [
   ]),
 ];
 export const rigStations = [23.567, 26.528, 29.568];
-export function labLabel(u, v) {
+export function labLabel(u: number, v: number) {
   if (u < 495 || v < 685 || v > 1254) return;
   const [x, z] = lab.local(u, v);
   if (
@@ -96,11 +97,16 @@ export function labLabel(u, v) {
     return "E7 · IDEAs Clinic · 1427";
   if (x > 9.672 && x < 12.783) return "E7 · South lobby · 1851";
 }
-export function labWalls(floor) {
-  function wall(a, b, r = 0.083, full = true) {
-    floor.add(lab.at(...a), lab.at(...b), r, full);
+export function labWalls(floor: Walls) {
+  function wall(a: number[], b: number[], r = 0.083, full = true) {
+    floor.add(
+      lab.at(...(a as [number, number])),
+      lab.at(...(b as [number, number])),
+      r,
+      full,
+    );
   }
-  function run(points, r, full) {
+  function run(points: number[][], r?: number, full?: boolean) {
     for (let i = 1; i < points.length; i++)
       wall(points[i - 1], points[i], r, full);
   }

@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import { place } from "./engineering-study-floor.ts";
 
@@ -59,8 +60,17 @@ export const facultyRuns = [
 ];
 // In the PSE sheet x points south. The hinge signs follow the plan
 // direction, including the opposite hands on both meeting rooms.
-export const facultyDoors = [];
-function entry(id, x, z, angle, w, hinge = 0, swing = 1, glass = false) {
+export const facultyDoors: any[] = [];
+function entry(
+  id: number,
+  x: number,
+  z: number,
+  angle: number,
+  w: number,
+  hinge = 0,
+  swing = 1,
+  glass = false,
+) {
   facultyDoors.push(
     faculty.door("E7 " + id, x, z, angle, w, {
       single: !!hinge,
@@ -89,8 +99,15 @@ entry(7853, 59.3775, 0.166, 0, 1.141, 1, -1, true);
 entry(7853, 58.373, 14.571, 0, 1.172, -1, 1, true);
 entry(7834, 32.4785, 22.922, 0, 1.941, 0, -1, true);
 
-export const facultySeats = [];
-export const hallSections = [];
+export const facultySeats: any[] = [];
+export const hallSections: {
+  id: number;
+  desks: {
+    x: number;
+    z: number;
+    chairs: { x: number; z: any; yaw: number }[];
+  }[];
+}[] = [];
 // 62 wheeled desks and 118 black chairs per the current booking guide.
 // Both halves face the left margin of the drawing. Leave an unobstructed
 // aisle along the actual folding partition track and one at each side.
@@ -98,14 +115,18 @@ for (const [id, edge, sign] of [
   [7303, 7.737, -1],
   [7363, 8.99, 1],
 ]) {
-  const desks = [];
+  const desks: {
+    x: number;
+    z: number;
+    chairs: { x: number; z: any; yaw: number }[];
+  }[] = [];
   for (const [row, x] of [
     17.778, 18.985, 20.192, 21.399, 22.606, 23.813, 25.02, 26.227,
   ].entries()) {
     const count = row === 7 ? 3 : 4;
     for (let j = 0; j < count; j++) {
       const z = edge + sign * (j * 1.38 + 0.685);
-      const chairs = [];
+      const chairs: { x: number; z: any; yaw: number }[] = [];
       for (const k of [-1, 1]) {
         if (row === 7 && k === 1) continue;
         const pos = z + sign * (row === 7 && j === 2 ? 0.237 : k * 0.345);
@@ -137,14 +158,32 @@ for (const [id, edge, sign] of [
   }
   hallSections.push({ id, desks });
 }
-export const roundtables = [];
+export const roundtables: {
+  id: number;
+  x: number;
+  z: number;
+  len: number;
+  width: number;
+  turned: boolean;
+  chairs: any;
+}[] = [];
 // The Boardroom table tapers into three seats at each end. Two smaller
 // tables have rounded corners and splayed ends. Seats face the table.
-function suite(id, x, z, len, width, turned, places, ends) {
-  const chairs = [],
-    along = (u, v) => (turned ? [x + v, z + u] : [x + u, z + v]);
+function suite(
+  id: number,
+  x: number,
+  z: number,
+  len: number,
+  width: number,
+  turned: boolean,
+  places: number[],
+  ends: number,
+) {
+  const chairs: { x: number; z: any; yaw: number }[] = [],
+    along = (u: number, v: number): [number, number] =>
+      turned ? [x + v, z + u] : [x + u, z + v];
   const base = "E7/" + id + "/";
-  function add(u, v, yaw, stand) {
+  function add(u: number, v: number, yaw: number, stand: [number, number]) {
     chairs.push(
       place(
         faculty,
@@ -164,7 +203,7 @@ function suite(id, x, z, len, width, turned, places, ends) {
       const inset = ((2 * u) / len) ** 2 * (id === 7411 ? 0.146 : 0.095);
       const v = s * (width / 2 + 0.294 - inset);
       const stand = id === 7431 ? undefined : along(u, v + s * 0.651);
-      add(u, v, turned ? -s * turn : s === 1 ? Math.PI : 0, stand);
+      add(u, v, turned ? -s * turn : s === 1 ? Math.PI : 0, stand!);
     }
     for (let k = 0; k < ends; k++) {
       const v = (k - (ends - 1) / 2) * 0.769;
@@ -206,7 +245,7 @@ export const windowStudy = [31.116, 33.923].map((x, i) => {
   return { x, z: -5.61, chairs };
 });
 
-export function facultyLabel(u, v) {
+export function facultyLabel(u: number, v: number) {
   const [x, z] = faculty.local(u, v);
   if (z > 22.922 && x >= 31.145 && x < 36.662) return "E7 · Red stair · 7834";
   if (z < -2.22 && x > 29.53 && x < 36.75) return "E7 · Open study · 7301";
@@ -248,11 +287,16 @@ export function facultyLabel(u, v) {
   if (x > 27.066 && x < 42.71) return "E7 · Faculty lobby · 7822";
 }
 
-export function facultyWalls(floor) {
-  function wall(a, b, r = 0.078, full = true) {
-    floor.add(faculty.at(...a), faculty.at(...b), r, full);
+export function facultyWalls(floor: Walls) {
+  function wall(a: number[], b: number[], r = 0.078, full = true) {
+    floor.add(
+      faculty.at(...(a as [number, number])),
+      faculty.at(...(b as [number, number])),
+      r,
+      full,
+    );
   }
-  function furniture(a, b, r) {
+  function furniture(a: number[], b: number[], r: number) {
     wall(a, b, r, false);
   }
   for (const points of facultyRuns)
@@ -271,7 +315,8 @@ export function facultyWalls(floor) {
   for (const z of [1.491, 11.638])
     furniture([29.171, z + 0.297], [29.171, z + 3.17], 0.31);
   for (const c of roundtables) {
-    const at = (u, v) => (c.turned ? [c.x + v, c.z + u] : [c.x + u, c.z + v]);
+    const at = (u: number, v: number): [number, number] =>
+      c.turned ? [c.x + v, c.z + u] : [c.x + u, c.z + v];
     const v = c.width / 2 - 0.218,
       u = c.len / 2 - 0.218;
     for (const k of [-1, 1]) {

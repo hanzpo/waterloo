@@ -1,11 +1,17 @@
+import type { Painter, SceneMesh } from "./types.ts";
+import type { CanvasTexture, MeshStandardMaterial } from "three";
 import { RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 
-let details, stones, seams, ribs, tiles;
+let details: CanvasTexture,
+  stones: CanvasTexture,
+  seams: CanvasTexture,
+  ribs: CanvasTexture,
+  tiles: CanvasTexture;
 
 // Each elevation is assigned in the Grebel mesh. The high rooms share two
 // sets of curtains. Rows beneath them carry the noticeboard and lettering.
-function elevations(g) {
+function elevations(g: CanvasRenderingContext2D) {
   const porcelain = "#dbd8cd",
     dark = "#221f23",
     ink = "#2a2b31",
@@ -13,16 +19,22 @@ function elevations(g) {
     chalk = "#f3eee4",
     burgundy = "#772d30",
     walnut = "#79513b";
-  const rect = (x, y, w, h, color) => {
+  const rect = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    color: CanvasGradient | string,
+  ) => {
     g.fillStyle = color;
     g.fillRect(x, y, w, h);
   };
   function type(
-    x,
-    y,
-    w,
-    size,
-    text,
+    x: number,
+    y: number,
+    w: number,
+    size: number,
+    text: string,
     color = chalk,
     font = "bold ",
     family = "Arial",
@@ -33,7 +45,7 @@ function elevations(g) {
     g.font = font + size + "px " + family;
     g.fillText(text, x, y, w);
   }
-  function glass(x, y, w, h, shade) {
+  function glass(x: number, y: number, w: number, h: number, shade: boolean) {
     const reflection = g.createLinearGradient(x, y, x + w * 0.14, y + h);
     reflection.addColorStop(0, shade ? "#344049" : "#688294");
     reflection.addColorStop(0.49, shade ? "#272f33" : "#506370");
@@ -43,7 +55,7 @@ function elevations(g) {
     rect(x, y, w, h * 0.086, "#161a2264");
     rect(x, y, 3, h, "#17191b82");
   }
-  function curtain(x, y, w, h, light) {
+  function curtain(x: number, y: number, w: number, h: number, light: number) {
     rect(x, y, w, h, light ? "#c1baac" : "#978677");
     for (let i = 0; i < w; i += 3) {
       const t = Math.round(40 + 32 * Math.cos(i * 0.73));
@@ -127,7 +139,7 @@ function elevations(g) {
     }
   // A line drawing of the white Grebel tree and lettering. The actual
   // entrance has white metal letters anchored individually to the masonry.
-  function tree(x, y, s) {
+  function tree(x: number, y: number, s: number) {
     g.save();
     g.translate(x, y);
     g.scale(s, s);
@@ -164,7 +176,7 @@ function elevations(g) {
     [901, "Reception"],
     [942, "Main campus   →"],
     [983, "Servery"],
-  ]) {
+  ] as [number, string][]) {
     const w = y === 860 ? 512 : y === 901 ? 170 : 256;
     rect(0, y, w, 41, ink);
     type(w / 2, y + 21, w - 13, y === 860 ? 27 : 24, text);
@@ -174,7 +186,7 @@ function elevations(g) {
     [342, 901, 170, "Chapel"],
     [256, 942, 256, "←  Dining Room"],
     [256, 983, 256, "Reception   →"],
-  ]) {
+  ] as [number, number, number, string][]) {
     rect(x, y, w, 41, ink);
     type(x + w * 0.5, y + 21, w - 13, 23, text);
   }
@@ -241,8 +253,8 @@ function elevations(g) {
 
 // The chapel has fieldstone walls with light raised mortar. Clip each
 // irregular stone to the perpendicular bisectors of its neighbours.
-function cobbles(g, size) {
-  const centre = (i, j, offset) =>
+function cobbles(g: CanvasRenderingContext2D, size: number) {
+  const centre = (i: number, j: number, offset: number) =>
     ((offset +
       0.5 +
       0.38 *
@@ -280,8 +292,8 @@ function cobbles(g, size) {
           if (i === k && j === l) continue;
           const u = centre(k, l, k) - cx,
             v = centre(k, l, l) - cy;
-          const d = ([x, y]) => (x - u / 2) * u + (y - v / 2) * v;
-          const q = [];
+          const d = ([x, y]: number[]) => (x - u / 2) * u + (y - v / 2) * v;
+          const q: number[][] = [];
           for (let t = 0; t < p.length; t++) {
             const a = p[t],
               b = p[(t + 1) % p.length];
@@ -313,13 +325,13 @@ function cobbles(g, size) {
       g.stroke();
     }
 }
-function tiling(w, h, draw) {
+function tiling(w: number, h: number, draw: Painter) {
   const map = canvas(w, h, draw);
   map.wrapS = map.wrapT = RepeatWrapping;
   map.userData.sharedCampus = true;
   return map;
 }
-function panelGrid(g, w, h) {
+function panelGrid(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#fff";
   g.fillRect(0, 0, w, h);
   const step = w / 4;
@@ -331,10 +343,20 @@ function panelGrid(g, w, h) {
     g.fillRect(2, y + 1, w, 1);
   }
 }
-export function grebelFinish(mesh, name, tx) {
+export function grebelFinish(
+  mesh: SceneMesh,
+  name: string,
+  tx: Record<string, MeshStandardMaterial>,
+) {
   if (!name.startsWith("CGR • ")) return;
   const m = mesh.material;
-  const shade = (base, r, g, b, strength = 0.09) => {
+  const shade = (
+    base: MeshStandardMaterial,
+    r: number,
+    g: number,
+    b: number,
+    strength = 0.09,
+  ) => {
     const surface = base.clone();
     surface.color.setRGB(r, g, b);
     if (surface.normalScale) surface.normalScale.setScalar(strength);

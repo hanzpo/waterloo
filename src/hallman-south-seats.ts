@@ -1,8 +1,20 @@
 import { hFrame } from "./hallman-floor.ts";
 import { cafe } from "./health-levels.ts";
 import { auditorium, rowLevel } from "./hallman-south-floor.ts";
-export const southSeats = [];
-function use(s, x, z, y) {
+export const southSeats: {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach: number[];
+}[] = [];
+function use(
+  s: { id: string; u: number; v: number; y: number; angle: number },
+  x: number,
+  z: number,
+  y: number,
+) {
   const [a, c] = hFrame.point(s.u, s.v);
   southSeats.push({
     id: s.id,
@@ -38,12 +50,18 @@ export const sunRows = Array.from({ length: 9 }, (_, j) => {
   const p = j ? back + (j - 0.157) * pitch : v;
   const approachY = j ? rowLevel(j - 0.157) : cafe;
   use(seats[0], j ? west : -7.21, p, approachY);
-  use(seats.at(-1), j ? east : -2.84, p, approachY);
+  use(seats.at(-1)!, j ? east : -2.84, p, approachY);
   return { seats, j, y, v, span, mid };
 });
 
-export const seminarTables = [],
-  seminarChairs = [];
+export const seminarTables: number[][] = [],
+  seminarChairs: {
+    id: string;
+    u: number;
+    v: number;
+    y: number;
+    angle: number;
+  }[] = [];
 for (const side of [-1, 1]) {
   const v = -0.657 + side * 1.473;
   for (const x of [-16.884, -15.263, -13.642])

@@ -1,3 +1,6 @@
+import type { Player } from "./motion.ts";
+import type { mcDoors } from "./mc-floor.ts";
+import type { Car, Edge } from "./types.ts";
 import { research } from "./ion-research.ts";
 import { conestogaDoors, conestogaSlab } from "./conestoga-floor.ts";
 import { iconEntries } from "./icon-floor.ts";
@@ -72,14 +75,25 @@ import { matthewsOpenings } from "./matthews-floor.ts";
 import { columbia } from "./health-levels.ts";
 import { biologyDoors } from "./biology-two-floor.ts";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
-const lazeez = shopFront("LZ");
-const eby = towerDoors.find((d) => d.name === "Eby Hall");
-const beck = towerDoors.find((d) => d.name === "Beck Hall");
-const pac = studentDoors.find((door) => door.name === "PAC");
-const bioNorth = biologyDoors.find((door) => door.name === "118");
+const lazeez = shopFront("LZ")!;
+const eby = towerDoors.find((d) => d.name === "Eby Hall")!;
+const beck = towerDoors.find((d) => d.name === "Beck Hall")!;
+const pac = studentDoors.find((door) => door.name === "PAC")!;
+const bioNorth = biologyDoors.find((door) => door.name === "118")!;
 const mall = conestogaDoors[0];
 const movies = conestogaDoors[6];
 const cityMuseum = conestogaDoors[7];
+export interface Place {
+  id: any;
+  name: any;
+  x: any;
+  z: any;
+  angle: any;
+  interior: any;
+  walkIn?: any;
+  store?: any;
+}
+
 export const places = [
   ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
@@ -203,7 +217,7 @@ export const places = [
   ["HS", "Health Services", hs.doors[0].x, hs.doors[0].z, hs.doors[0].angle, "HS · Reception"],
   ["AHS", "Health Expansion", -23.435, -359.255, Math.PI],
   ["BMH", "B.C. Matthews Hall", matthewsOpenings[0].x, matthewsOpenings[0].z, matthewsOpenings[0].angle],
-  ["LHI", "Lyle S. Hallman Institute", hallmanCourt.x, hallmanCourt.z, hallmanCourt.angle],
+  ["LHI", "Lyle S. Hallman Institute", hallmanCourt!.x, hallmanCourt!.z, hallmanCourt!.angle],
   ["PAS", "Psychology, Anthropology and Sociology", -66.338, 365.29, Math.PI, "PAS · Environment walkway"],
   ["ML", "Modern Languages", 2.512, 243.499, Math.PI / 2, "ML · Theatre of the Arts"],
   ["NH", "Ira G. Needles Hall", -42.165, 145.428, -Math.PI / 2, "NH · The Centre"],
@@ -266,8 +280,8 @@ export const places = [
   x,
   z,
   angle,
-  interior: interior || (outlets[id] ? name + " shops" : undefined),
-}));
+  interior: interior || (outlets[id as keyof typeof outlets] ? name + " shops" : undefined),
+}) as Place);
 places.push(...storefronts);
 places.push(...courtArrivals);
 places.push(depotPlace);
@@ -525,10 +539,17 @@ byId.SLCB = {
   name: "Student Life Centre lower level",
   interior: "SLC lower level",
 };
-export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+export const distance = (a: any, b: any) => Math.hypot(a.x - b.x, a.z - b.z);
 // Positions and headings in campus coordinates. Reserve index zero for
 // the Davis Centre arrival. Each parked scooter moves independently.
 // prettier-ignore
+export interface Entry {
+  x: number;
+  z: number;
+  angle: number;
+  held?: any;
+}
+
 export const scooters = [
   // Davis Centre, main campus and the original STC stand.
   [255, -107.2, 1.9],
@@ -619,7 +640,7 @@ export const scooters = [
   [928.36, 734.39, -0.46],
   [834.9, 917.1, -2.99],
   [136.04, 737.51, -1.19],
-].map(([x, z, angle]) => ({ x, z, angle })).concat(cityScooters());
+].map(([x, z, angle]) => ({ x, z, angle }) as Entry).concat(cityScooters());
 for (const scooter of scooters) scooterGrid.add(scooter);
 
 // Keep the entire starting circle, the camera behind it and the path to
@@ -634,17 +655,17 @@ export function firstArrival(direction = Math.random(), area = Math.random()) {
 
 // Independent builders can install desks in a different order to the menu.
 // Match by host as well as shop since several buildings serve the same chain.
-export function counterAction(actions, host, index) {
+export function counterAction(actions: any[], host: any, index: number) {
   if (index === undefined) return;
   if (!host.walkIn) return actions.filter((a) => a.store)[index];
-  const store = outlets[host.id]?.[index];
+  const store = outlets[host.id as keyof typeof outlets]?.[index];
   if (store)
     return actions.find((a) => a.building === host.id && a.store === store);
 }
 
 // The normal points from the counter towards the waiting customer.
 // SLC basement desks already use their walkable side as the action point.
-export function counterArrival(zone) {
+export function counterArrival(zone: any) {
   const offset = zone.building === "SLCB" ? 0 : 1.32;
   return {
     x: zone.x + Math.sin(zone.face) * offset,
@@ -654,7 +675,7 @@ export function counterArrival(zone) {
   };
 }
 
-export function arrival(place, exit = false) {
+export function arrival(place: any, exit = false) {
   if (place.tower && place.arrival) {
     const [x, z] = place.arrival;
     return { x, z, yaw: place.angle + (exit ? Math.PI : 0), pitch: exit ? 0.08 : -0.10 };
@@ -676,7 +697,7 @@ export function arrival(place, exit = false) {
     };
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] =
-    {
+    ({
       FUW: [2.85, -0.17],
       PCR: [2.364, -0.007],
       WWB: [3.916, -0.143],
@@ -820,7 +841,7 @@ export function arrival(place, exit = false) {
       E5: [26, -0.249],
       E6: [17.106, -0.14],
       QNC: [24.741, -0.221, -1.477],
-    }[place.id] ||
+    } as any)[place.id] ||
     (courtRegisters[place.id] || marketFront(place.id) || cornerFront(place.id)
       ? [12.402, -0.127]
       : place.angle === strip.angle

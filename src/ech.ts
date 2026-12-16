@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
+import type { Point } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { drape } from "./paving.ts";
 import { axes } from "./plan.ts";
@@ -20,10 +23,21 @@ import { echPoint, echFrame } from "./ech-frame.ts";
 import { footprints } from "./ech-plan.ts";
 import { word, tile } from "./shop-panel.ts";
 
-function frontWalk(b, data) {
-  const walk = (p) => drape(b, p, 0.029, t.path);
+function frontWalk(b: Build, data: Campus) {
+  const walk = (
+    p: [
+      number[],
+      number[] | Point,
+      number[] | Point,
+      number[] | Point,
+      (number[] | Point)?,
+      number[]?,
+      number[]?,
+      number[]?,
+    ],
+  ) => drape(b, p, 0.029, t.path);
   // Upper storey. End the entrance landing on the Phillip crossing.
-  const station = (z) =>
+  const station = (z: number) =>
     eastDoor[0] + (z - eastDoor[1]) * Math.tan(echFrame.angle);
   for (const p of [
     [
@@ -174,7 +188,7 @@ function frontWalk(b, data) {
   ]);
   // Longhouse Labs outdoor studio garden. Follow the surveyed surface
   // under the ribs, so both approaches are open without a plinth.
-  const edge = (x) => -74.27 - (0.86 * (x - 560.69)) / (581 - 560.69);
+  const edge = (x: number) => -74.27 - (0.86 * (x - 560.69)) / (581 - 560.69);
   walk([
     [570.08, edge(570.08)],
     [576.97, edge(576.97)],
@@ -205,7 +219,7 @@ function frontWalk(b, data) {
       .between(3.74, 5.211)
       .add(garden.point(-1.38, a), garden.point(1.38, a), 0.234, false);
   }
-  let last;
+  let last!: Point;
   for (let i = 0; i <= 9; i++) {
     const p = echPoint(1554.49 + 10.6 * (i / 9) ** 2, 359 + (39 * i) / 9);
     if (last) supports.add(last, p, 0.08);
@@ -248,32 +262,57 @@ function frontWalk(b, data) {
   );
 }
 
-function signs(b) {
+function signs(b: Build) {
   for (const [level] of footprints) {
     const doors = echDoors.filter((d) => d.room && d.y === level);
     roomPlates(b, 517, level, -80, doors, 0.555, 0.174);
   }
-  function panel(u, v, y, w, h, a, draw, width = 512) {
+  function panel(
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    a: number,
+    draw: (g: any, w: any, h: any) => void,
+    width = 512,
+  ) {
     const [x, z] = echPoint(u, v);
     b.panel(x, y, z, w, h, a + echFrame.angle, draw, width);
   }
   const west = -Math.PI / 2;
-  panel(335.5, 671, 4.846, 2.677, 0.392, west, (g, w, h) => {
-    tile(g, w, h, "#a41f2b");
-    word(g, "FINE ARTS", w / 2, h * 0.52, h * 0.81, w * 0.87);
-  });
-  panel(1141, 838.54, 5.186, 3.32, 1.088, 0, (g, w, h) => {
-    tile(g, w, h, "#b5272d");
-    word(g, "UWAG", w / 2, h * 0.392, h * 0.76, w * 0.88);
-    word(
-      g,
-      "UNIVERSITY OF WATERLOO ART GALLERY",
-      w / 2,
-      h * 0.85,
-      h * 0.124,
-      w * 0.9,
-    );
-  });
+  panel(
+    335.5,
+    671,
+    4.846,
+    2.677,
+    0.392,
+    west,
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
+      tile(g, w, h, "#a41f2b");
+      word(g, "FINE ARTS", w / 2, h * 0.52, h * 0.81, w * 0.87);
+    },
+  );
+  panel(
+    1141,
+    838.54,
+    5.186,
+    3.32,
+    1.088,
+    0,
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
+      tile(g, w, h, "#b5272d");
+      word(g, "UWAG", w / 2, h * 0.392, h * 0.76, w * 0.88);
+      word(
+        g,
+        "UNIVERSITY OF WATERLOO ART GALLERY",
+        w / 2,
+        h * 0.85,
+        h * 0.124,
+        w * 0.9,
+      );
+    },
+  );
   panel(
     1555.63,
     332,
@@ -281,7 +320,7 @@ function signs(b) {
     0.813,
     0.84,
     Math.PI / 2,
-    (g, w, h) => {
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
       tile(g, w, h, "#282924");
       word(g, "ECH", w / 2, h * 0.31, h * 0.39, w * 0.83, "#ffcc00");
       word(g, "East Campus Hall", w / 2, h * 0.65, h * 0.156, w * 0.9);
@@ -289,29 +328,74 @@ function signs(b) {
     },
     192,
   );
-  panel(311.5, 487.78, 5.897, 3.85, 0.413, Math.PI, (g, w, h) =>
-    word(g, "EAST CAMPUS HALL", w / 2, h / 2, h * 0.689, w * 0.94),
+  panel(
+    311.5,
+    487.78,
+    5.897,
+    3.85,
+    0.413,
+    Math.PI,
+    (g: CanvasRenderingContext2D, w: number, h: number) =>
+      word(g, "EAST CAMPUS HALL", w / 2, h / 2, h * 0.689, w * 0.94),
   );
-  panel(1230, 603.125, 4.558, 4.16, 0.894, 0, (g, w, h) => {
-    word(g, "ADMIT EVERYONE", w * 0.5, h * 0.35, h * 0.52, w * 0.94, "#171617");
-    word(
-      g,
-      "UWAG    •    EAST CAMPUS HALL",
-      w * 0.5,
-      h * 0.785,
-      h * 0.205,
-      w * 0.83,
-      "#9d302c",
-    );
-  });
-  panel(451, 708.72, 4.859, 3.121, 0.465, Math.PI, (g, w, h) =>
-    word(g, "THE ARTERY", w / 2, h * 0.53, h * 0.771, w * 0.896, "#252627"),
+  panel(
+    1230,
+    603.125,
+    4.558,
+    4.16,
+    0.894,
+    0,
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
+      word(
+        g,
+        "ADMIT EVERYONE",
+        w * 0.5,
+        h * 0.35,
+        h * 0.52,
+        w * 0.94,
+        "#171617",
+      );
+      word(
+        g,
+        "UWAG    •    EAST CAMPUS HALL",
+        w * 0.5,
+        h * 0.785,
+        h * 0.205,
+        w * 0.83,
+        "#9d302c",
+      );
+    },
   );
-  panel(1399, 329.4, 7.535, 3.27, 0.481, 0, (g, w, h) =>
-    word(g, "LONGHOUSE LABS", w / 2, h * 0.5, h * 0.645, w * 0.924, "#433544"),
+  panel(
+    451,
+    708.72,
+    4.859,
+    3.121,
+    0.465,
+    Math.PI,
+    (g: CanvasRenderingContext2D, w: number, h: number) =>
+      word(g, "THE ARTERY", w / 2, h * 0.53, h * 0.771, w * 0.896, "#252627"),
+  );
+  panel(
+    1399,
+    329.4,
+    7.535,
+    3.27,
+    0.481,
+    0,
+    (g: CanvasRenderingContext2D, w: number, h: number) =>
+      word(
+        g,
+        "LONGHOUSE LABS",
+        w / 2,
+        h * 0.5,
+        h * 0.645,
+        w * 0.924,
+        "#433544",
+      ),
   );
 }
-export function eastCampusHall(b, data) {
+export function eastCampusHall(b: Build, data: Campus) {
   echWalls(b.walls);
   frontWalk(b, data);
   signs(b);

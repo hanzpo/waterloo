@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t, PI } from "./build.ts";
 import { staircase } from "./staircase.ts";
 import { stairEdges } from "./levels.ts";
@@ -32,7 +33,7 @@ const S = 0,
   E = PI / 2,
   W = -E;
 const white = 0xe0ded1;
-function slab(b) {
+function slab(b: Build) {
   const { x0, x1, back } = auditorium;
   plate(
     b,
@@ -70,7 +71,7 @@ function slab(b) {
     for (let j = 0; j < outline.length; j++) {
       const a = outline[j],
         c = outline[(j + 1) % outline.length];
-      if (a[0] === pier[0] && a[1] === pier[1]) continue;
+      if ((a as any)[0] === pier[0] && (a as any)[1] === pier[1]) continue;
       if (bmhJoins.some(([p]) => a === p)) continue;
       upper.line(a, c, null);
     }
@@ -107,7 +108,7 @@ function slab(b) {
   south.add([-19.086, 1.445], [-19.086, -0.248], 0.077);
 }
 
-function westHall(b) {
+function westHall(b: Build) {
   const q = partitions(b, southDoors, cafe, 4.316);
   q.x(-60.563, -1.984, 11.626, 0xb4b7b0, 0.112);
   q.x(-61.285, -3.27, -1.984);
@@ -167,7 +168,7 @@ function westHall(b) {
     [-40.954, -1.827, S, "1661"],
     [-31.258, 10.808, E, "1606"],
     [-29.583, 26.613, W, "1653"],
-  ])
+  ] as [number, number, number, string][])
     sign(b, u, cafe + 2.758, v, a, name, 0.974);
   // Orientation plaques face the long sightline down 1651.
   sign(b, -30.426, 2.622, 29.428, N, "Stair K     ↓", 1.165);
@@ -177,7 +178,7 @@ function westHall(b) {
   for (const v of [1.021, 3.913]) panel(b, -36.641, 3.193, v, 2.108, 0.406);
 }
 
-function eastHall(b) {
+function eastHall(b: Build) {
   const q = partitions(b, southDoors, cafe, 4.14);
   // An open-air court articulates the two flat-roofed pavilions.
   q.x(-16.455, 2.623, 6.094, "glass");
@@ -244,12 +245,19 @@ function eastHall(b) {
   sign(b, -16.237, 2.713, 4.242, E, "1646", 0.812);
   fountain(b, -11.303, cafe, 17.598, E);
 }
-function panel(b, u, y, v, w, d) {
+function panel(
+  b: Build,
+  u: number,
+  y: number,
+  v: number,
+  w: number,
+  d: number,
+) {
   b.box(u, y + 0.03, v, w + 0.075, 0.068, d + 0.08, 0xa5a5a3);
   b.box(u, y - 0.017, v, w, 0.043, d, 0xf4ebd8, 0, 0, 0, t.daylight);
 }
 
-function below(b) {
+function below(b: Build) {
   const q = partitions(b, southDoors, passage, cafe - 0.259);
   q.z(28.855, -30.574, -27.371, "glass");
   q.x(-27.368, 28.855, 31.388, "glass");
@@ -293,7 +301,7 @@ function below(b) {
     ["0618", -11.743, 20.106, S],
     ["0607", -11.535, 25.85, E],
     ["0620", -9.692, 23.278, W],
-  ])
+  ] as [string, number, number, number][])
     office(b, u, passage, v, a, label, 0.927);
   sign(b, -16.349, passage + 2.041, 21.294, S, "0608", 1.008);
   sign(b, -8.734, cafe + 2.537, 22.579, S, "1620  •  Lift", 1.059);
@@ -322,7 +330,7 @@ function below(b) {
   panel(b, -17.726, -0.266, 17.48, 0.343, 1.298);
 }
 
-export function hallmanSouth(b) {
+export function hallmanSouth(b: Build) {
   hallmanGroup(b, "Hallman South", [-21.535, 1.34, 10.557], 76, (q) => {
     slab(q);
     westHall(q);

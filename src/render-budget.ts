@@ -1,3 +1,4 @@
+import type { CanvasTexture, Matrix4, Texture, Vector3 } from "three";
 import { asset } from "./asset.ts";
 import { graphics, handheld, level } from "./graphics.ts";
 import { refresh } from "./still-matrices.ts";
@@ -6,7 +7,7 @@ import { showOnly } from "./shown-children.ts";
 // Three normally walks hidden children too. Outdoor roots have independent
 // render batches, so skip a hidden branch as a whole. Each object knows which
 // version of its parent it last used, so a branch catches up once shown.
-export function updateVisibleBranches(force) {
+export function updateVisibleBranches(this: any, force: boolean) {
   refresh(this, force);
   if (!this.visible) return;
   const children = showOnly(this);
@@ -18,17 +19,17 @@ export function updateVisibleBranches(force) {
 // focus (feet + 1.36 m), so an orbit cannot pull in a storey of desks.
 // Leave atria and other spaces with long vertical views unrestricted.
 export function inDetailRange(
-  { eyeMin, eyeMax, views, center, range, rangeDistance },
-  focus,
+  { eyeMin, eyeMax, views, center, range, rangeDistance }: { eyeMin?: number; eyeMax?: number; views?: number[][]; center?: Vector3; range?: number; rangeDistance?: (focus: Vector3) => any },
+  focus: Vector3,
   reach = 1,
 ) {
-  range *= reach;
+  range! *= reach;
   if (
     (eyeMin !== undefined && focus.y < eyeMin) ||
     (eyeMax !== undefined && focus.y > eyeMax) ||
     (rangeDistance
-      ? rangeDistance(focus) >= range
-      : center.distanceToSquared(focus) >= range * range)
+      ? rangeDistance(focus) >= range!
+      : center!.distanceToSquared(focus) >= range! * range!)
   )
     return false;
   // Only for rooms with known lines of sight. Include the entire approach
@@ -44,13 +45,13 @@ export function inDetailRange(
 // allocate a second set of render targets while the old ones are still live.
 export const mobileGraphics = level !== "high";
 
-export function materialPath(name, mobile = mobileGraphics) {
+export function materialPath(name: string | number, mobile = mobileGraphics) {
   return asset((mobile ? "/mobile/" : "/") + name + ".webp");
 }
 
 // Use the same logical space for all the hand-painted signs, even on the
 // phone. The font metrics and the placement on a door must not change.
-export function bitmapSize(w, h, phone, panel = false) {
+export function bitmapSize(w: number, h: number, phone: boolean, panel = false): [number, number] {
   if (!phone || (w <= 128 && h <= 128)) return [w, h];
   const edge = panel ? 512 : 768;
   const ratio = Math.min(
@@ -67,12 +68,12 @@ export function bitmapSize(w, h, phone, panel = false) {
 // Choose a stable drawing buffer for this viewport. Recreating the colour,
 // depth, MSAA and bloom targets in the middle of an orbit can cost more than
 // the original turn. Preserve the full CSS viewport on large displays.
-const surfaces = {
+const surfaces: Record<string, number[]> = {
   high: [2457600, 1.5],
   medium: handheld ? [950000, 1.2] : [1400000, 1.2],
   low: handheld ? [500000, 1] : [650000, 1],
 };
-export function surfaceScale(width, height, ratio, phone) {
+export function surfaceScale(width: number, height: number, ratio: number, phone: boolean | number) {
   const [pixels, sharpest] =
     surfaces[phone ? (level === "high" ? "medium" : level) : "high"];
   return (
@@ -86,7 +87,7 @@ export function surfaceScale(width, height, ratio, phone) {
 
 // Large graphics don't need a multi-megapixel canvas just because they
 // are tall. Preserve the original coordinates in the drawing callback.
-export function panelSize(w, h, phone) {
+export function panelSize(w: number, h: number, phone: boolean): [number, number] {
   if (phone) return bitmapSize(w, h, true, true);
   const ratio = Math.min(1, 1280 / Math.max(w, h), Math.sqrt(524288 / (w * h)));
   return [
@@ -99,29 +100,29 @@ export function panelSize(w, h, phone) {
 // nearby signs warm across quick camera turns, then release *both* WebGL's
 // texture and WebKit's 2D backing store. Never evict a visible sign.
 export function panelCache(
-  maxPixels,
+  maxPixels: number,
   idleFrames = 300,
   {
     perFrame = mobileGraphics ? 2 : 4,
     area = mobileGraphics ? 96000 : 360000,
-  } = {},
+  }: { perFrame?: number; area?: number } = {},
 ) {
-  const recipes = new WeakMap(),
-    requests = new Map();
-  let eye;
-  const entries = new Map();
+  const recipes = new WeakMap<CanvasTexture, { create: any; size: number }>(),
+    requests = new Map<CanvasTexture, { create: any; size: number; map: CanvasTexture; d: number }>();
+  let eye: Vector3 | { x: number; y: number; z: number };
+  const entries = new Map<CanvasTexture, any>();
   let pixels = 0,
     frame = 0;
-  function drop({ target }) {
-    const entry = entries.get(target);
+  function drop({ target }: { target: Texture }) {
+    const entry = entries.get(target as any);
     if (!entry) return;
     pixels -= entry.area;
-    entries.delete(target);
+    entries.delete(target as any);
     target.removeEventListener("dispose", drop);
-    target.image.width = target.image.height = 0;
+    (target.image as any).width = (target.image as any).height = 0;
     target.image = null;
   }
-  function use(map, create) {
+  function use(map: any, create: () => any) {
     let entry = entries.get(map);
     if (!entry) {
       const image = create();
@@ -137,10 +138,10 @@ export function panelCache(
   }
   // A frustum pass only nominates signs. Drop requests that no longer
   // face the camera each frame, so a turn cannot leave a long backlog.
-  function register(map, create, size) {
+  function register(map: any, create: any, size: number) {
     recipes.set(map, { create, size });
   }
-  function request(map, matrix) {
+  function request(map: CanvasTexture, matrix: Matrix4) {
     const recipe = recipes.get(map);
     if (!recipe || !eye) return true;
     if (entries.has(map)) {
@@ -154,7 +155,7 @@ export function panelCache(
     if (!old || d < old.d) requests.set(map, { map, d, ...recipe });
     return false;
   }
-  function finish(upload) {
+  function finish(upload?: (map: any) => void) {
     let used = 0,
       built = 0;
     if (requests.size) {
@@ -182,7 +183,7 @@ export function panelCache(
   }
   return {
     register,
-    begin(position) {
+    begin(position: Vector3 | { x: number; y: number; z: number }) {
       eye = position;
     },
     request,

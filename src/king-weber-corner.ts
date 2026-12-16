@@ -1,14 +1,16 @@
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { lots } from "./king-weber-grade.ts";
 import { apron, pylon, shell, stalls, storefront } from "./king-weber-lots.ts";
 
-function block(main, source, lot, height, skin, tint) {
+function block(main: any, source: any, lot: number[][], height: number, skin: string, tint?: number) {
   const walls = source.slice().reverse();
   shell(main, walls, height, skin, tint);
   main.cap(walls, height);
   main.lot(lot);
 }
 
-export function kingPot(main, detail, ring) {
+export function kingPot(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   block(main, ring, lots.pot, 4.03, "dark", 0x9b8f89);
   const entrance = main.face(ring[8], ring[7]);
   const side = main.face(ring[9], ring[8]);
@@ -36,7 +38,7 @@ export function kingPot(main, detail, ring) {
   stalls(detail, [1964.39, -668.05], [1962.46, -648.31], 7, 4.84);
 }
 
-export function strip(main, detail, ring) {
+export function strip(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   block(main, ring, lots.strip, 4.73, "brickShop");
   const f = main.face(ring[3], ring[2]);
   const g = detail.face(ring[3], ring[2]);
@@ -61,7 +63,7 @@ export function strip(main, detail, ring) {
   stalls(detail, [1966.53, -703.05], [1968.21, -688.43], 5);
 }
 
-export function harvey(main, detail, ring) {
+export function harvey(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   block(main, ring, lots.harvey, 4.49, "dark", 0x837d7b);
   const g = main.face(ring[7], ring[6]);
   const h = main.face(ring[6], ring[5]);
@@ -80,7 +82,7 @@ export function harvey(main, detail, ring) {
   stalls(detail, [1946.4, -723.22], [1952.55, -741.61], 7, 4.94);
 }
 
-export function dulux(main, detail, ring) {
+export function dulux(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   block(main, ring, lots.dulux, 4.95, "cladding");
   const f = main.face(ring[0], ring[6]);
   f.box(0, f.length, 3.11, 4.98, 0.014, 0.18, 0x194270, "metal", true);
@@ -94,7 +96,7 @@ export function dulux(main, detail, ring) {
   stalls(detail, [1986.96, -743.72], [1999.34, -740.48], 5, 4.6);
 }
 
-export function dollar(main, detail, ring) {
+export function dollar(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   block(main, ring, lots.dollar, 6.02, "panels");
   const f = main.face(ring[1], ring[0]);
   const side = main.face(ring[0], ring[3]);
@@ -112,7 +114,7 @@ export function dollar(main, detail, ring) {
   stalls(detail, [1867.11, -722.95], [1871.62, -739.61], 6, 4.92);
 }
 
-function island(main, detail, a, b) {
+function island(main: FrontageMesh, detail: FrontageMesh, a: Point, b: Point) {
   const f = main.face(a, b);
   const g = detail.face(a, b);
   f.box(-1.92, 1.92, 0.026, 0.173, -0.65, 0.65, "concrete", "metal", true);
@@ -126,7 +128,7 @@ function island(main, detail, a, b) {
   f.stop(-1.74, 1.74, 0, 0.55);
 }
 
-export function station(main, detail, ring) {
+export function station(main: FrontageMesh, detail: FrontageMesh, ring: any[]) {
   block(main, ring, lots.station, 4.1, "pale");
   for (const [a, b] of [[ring[0], ring[3]], [ring[2], ring[1]]]) {
     const line = main.face(a, b);

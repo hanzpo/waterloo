@@ -38,9 +38,15 @@ export const seminars = [
 ];
 export const study1013 = { x: [25.271, 29.171], z: 52.733, y: g };
 export const conference = { name: "2062", x: 19.531, z: 73.731, y: m };
-export function seminarRows(room) {
+export function seminarRows(room: (typeof seminars)[number]) {
   const { rows, places, first, step } = room;
-  const tables = [];
+  const tables: {
+    u: number;
+    v: number;
+    width: number;
+    side: number;
+    i: number;
+  }[] = [];
   for (let i = 0; i < rows; i++)
     for (const side of [-1, 1]) {
       const u = first + i * step,
@@ -53,15 +59,19 @@ export function seminarRows(room) {
 // Each bank is centred on the outline of an island drawn on the plan.
 // Long teaching counters carry equipment between the work surfaces.
 // The microscope rooms instead have two short tables per island.
-function microscope(xs) {
+function microscope(xs: number[]) {
   return xs.flatMap((x) =>
     [49.11, 51.235, 55.224].map((z) => [x, z, 2.867, 1.661, 0, "optics"]),
   );
 }
-function counter(xs, z, d, type = "island") {
+function counter(xs: number[], z: number, d: number, type = "island") {
   return xs.map((x) => [x, z, d, 1.476, Math.PI / 2, type]);
 }
-function single(z, x, w) {
+function single(
+  z: number,
+  x: number,
+  w: number,
+): [number, number, number, number, number, string] {
   return [x, z, w, 0.958, 0, "bench"];
 }
 export const labs = [
@@ -111,7 +121,7 @@ export const labs = [
     tables: [
       [36.737, 64.04, 5.58, 1.571, 0, "island"],
       [36.737, 68.576, 5.58, 1.571, 0, "island"],
-    ],
+    ] as [number, number, number, number, number, string][],
   },
   {
     name: "4029",
@@ -132,6 +142,9 @@ export const labs = [
     tables: [
       [5.174, 61.385, 6.824, 0.71, 0, "service"],
       single(68.561, 4.722, 6.73),
+    ] as [
+      [number, number, number, number, number, string],
+      (string | number)[],
     ],
   },
   {
@@ -189,7 +202,7 @@ export const fixtures = [
       [31.978, 66.267, 2.463, 0.668, Math.PI / 2, "service"],
       [39.116, 78.311, 2.347, 0.684, 0, "service"],
       [14.496, 66.397, 6.839, 0.758, Math.PI / 2, "service"],
-    ],
+    ] as [number, number, number, number, number, string][],
   },
   {
     y: fourth,
@@ -201,7 +214,7 @@ export const fixtures = [
       [1.437, 62.886, 2.214, 0.795, Math.PI / 2, "service"],
       [6.238, 70.624, 8.397, 0.748, 0, "service"],
       [26.307, 83.374, 4.101, 0.701, 0, "service"],
-    ],
+    ] as [number, number, number, number, number, string][],
   },
   {
     y: fifth,
@@ -212,11 +225,11 @@ export const fixtures = [
       [38.164, 79.664, 6.937, 0.776, Math.PI / 2, "service"],
       [35.61, 83.231, 3.913, 0.729, 0, "service"],
       [35.13, 65.504, 4.275, 0.781, 0, "service"],
-    ],
+    ] as [number, number, number, number, number, string][],
   },
 ];
 export const workBays = [...labs, ...fixtures];
-export function roomAt(x, z, y) {
+export function roomAt(x: number, z: number, y: number) {
   if (
     Math.abs(y - g) < 0.83 &&
     x > 23.493 &&

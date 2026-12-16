@@ -4,7 +4,7 @@ import { phillipAt } from "./phillip-profile.ts";
 import { lesterAxis, lesterNorth } from "./lester-grade.ts";
 // Keep the retail label on the plaza side of the road. The long bend
 // past Wilmot puts the sidewalk much farther south at the west end.
-export function universityLocation(x, z) {
+export function universityLocation(x: number, z: number) {
   if (x > 853 && x <= 1002 && z >= -435 && z < -393) {
     if (x > 970) return z < -413 ? "349 Albert Street" : "343 Albert Street";
     if (x > 947) return crossingLabel(113);

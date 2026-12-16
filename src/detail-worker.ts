@@ -17,6 +17,8 @@ self.onmessage = async ({
     shadowOnly,
     depth,
   },
+}: {
+  data: any;
 }) => {
   try {
     if (sources) {
@@ -27,7 +29,7 @@ self.onmessage = async ({
       }
       postMessage(
         { id, coarse },
-        Object.values(coarse).map((a) => a.buffer),
+        Object.values(coarse).map((a) => a.buffer) as any,
       );
       return;
     }
@@ -56,7 +58,7 @@ self.onmessage = async ({
           );
     if (coarse.length >= indices.length * 0.93 || coarse.length < 3)
       postMessage({ id });
-    else postMessage({ id, coarse, error }, [coarse.buffer]);
+    else postMessage({ id, coarse, error }, [coarse.buffer] as any);
   } catch (error) {
     postMessage({ id, warning: String(error) });
   }

@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus, Point } from "./types.ts";
 import * as T from "three";
 import { PI, textures as t, canvas } from "./build.ts";
 import { rise } from "./arts-grade.ts";
@@ -20,7 +22,7 @@ const graphite = 0x232326,
   porcelain = 0xe3ddce,
   mustard = 0xf7b820,
   cedar = 0xa25333;
-export function libraryGarden(data) {
+export function libraryGarden(data: Campus) {
   data.lights = data.lights.filter(([x, z]) => x !== 116.82 || z !== 245.44);
   data.benches = data.benches.filter(
     ([x, z]) => x < 25 || x > 123 || z < 170 || z > 257,
@@ -80,7 +82,7 @@ export function libraryGarden(data) {
     [80.591, 257.076, 0, 0.366, -1.74],
   );
 }
-function heightFace(b, pts, material) {
+function heightFace(b: Build, pts: any[], material: T.MeshStandardMaterial) {
   b.face(
     pts,
     material,
@@ -88,10 +90,18 @@ function heightFace(b, pts, material) {
     [0, 2, 1, 0, 3, 2],
   );
 }
-function banks(b) {
+function banks(b: Build) {
   const path = t.path;
   const steps = t.quartz;
-  function join(a, d, lo, hi, y, h, m = path) {
+  function join(
+    a: number[],
+    d: number[],
+    lo: number,
+    hi: number,
+    y: number,
+    h: number,
+    m = path,
+  ) {
     heightFace(
       b,
       [
@@ -103,7 +113,13 @@ function banks(b) {
       m,
     );
   }
-  const apron = (l, n, r, s, m) => {
+  const apron = (
+    l: number,
+    n: number,
+    r: number,
+    s: number,
+    m: T.MeshStandardMaterial,
+  ) => {
     const corners = [
       [l, n],
       [r, n],
@@ -132,7 +148,7 @@ function banks(b) {
             : t.pavers;
       apron(l, n, r, s, surface);
     }
-  const station = ([z, ...row]) => [
+  const station = ([z, ...row]: number[]) => [
     12,
     21.5,
     30.82,
@@ -207,17 +223,17 @@ function banks(b) {
       }
     }
   }
-  const tail = station(bank.at(-1));
+  const tail = station(bank.at(-1)!);
   for (let i = 1; i < tail.length; i++) {
     const a = tail[i - 1],
       d = tail[i];
     apron(a, 264.618, d, 270.63, i === 1 ? t.grass : path);
   }
 }
-function terrace(b) {
+function terrace(b: Build) {
   b.walls.add([30.82, 228.35], [56.942, 228.35], 0.078, false);
   // Stainless barrier on the raised edge of the long parallel ramp.
-  const rise = (x) => survey(x, 227);
+  const rise = (x: number) => survey(x, 227);
   for (let j = 0; j <= 132; j++) {
     const x = 30.935 + j * 0.197;
     b.box(
@@ -240,7 +256,7 @@ function terrace(b) {
   for (const z of [
     223.68, 226.769, 229.858, 232.947, 236.036, 239.125, 242.214,
   ]) {
-    const a = quadY(22, z);
+    const a = quadY(22, z)!;
     b.box(28.14, a + 0.009, z, 5.012, 0.01, 0.093, 0xf0e9dc);
   }
   // Outdoor table tennis in the lowered court.
@@ -284,8 +300,8 @@ const apron = surveySurface(
     [270.63, 1.639, 1.639],
   ],
 );
-const base = (x) => (x <= west ? lip : (rise.height(x, seam) ?? 0));
-function lift(x, z) {
+const base = (x: number) => (x <= west ? lip : (rise.height(x, seam) ?? 0));
+function lift(x: number, z: number) {
   if (z <= seam || x < 46.313) return 0;
   const bank = x < west ? apron : x < join ? rise : east;
   return (bank.height(x, z) ?? 0) - base(x);
@@ -293,11 +309,22 @@ function lift(x, z) {
 
 // Split north/south first, then use each survey's own cell diagonals.
 // UVs are evaluated in the original drawing frame, including on the cut.
-function quadFinish(b, ring, h, material, uv, trim) {
-  const [south, north] = halves(ring, ([, z]) => z - seam);
+function quadFinish(
+  b: Build,
+  ring: Point[] | [number, number][] | number[][],
+  h: number,
+  material: T.MeshStandardMaterial,
+  uv?: (x: any, z: any) => any,
+  trim?: (value0: any) => number,
+) {
+  const [south, north] = halves(ring, ([, z]: [any, number]) => z - seam);
   const view = Object.create(b);
-  view.face = (p, m, coords, index) =>
-    b.face(p, m, uv ? coords.map(([x, z]) => uv(x, z)) : coords, index);
+  view.face = (
+    p: number[][],
+    m: T.Material,
+    coords: number[][],
+    index: number[],
+  ) => b.face(p, m, uv ? coords.map(([x, z]) => uv(x, z)) : coords, index);
   if (north.length >= 3) view.floor(north, h, material);
   if (south.length < 3) return;
   const lower = trim ? halves(south, trim)[0] : south;
@@ -310,7 +337,7 @@ function quadFinish(b, ring, h, material, uv, trim) {
       continue;
     survey.draw(
       {
-        face(p, m, coords, index) {
+        face(p: number[][], m: any, coords: any, index: number) {
           view.face(
             p.map(([x, y, z]) => [x, y - base(x), z]),
             m,
@@ -326,7 +353,15 @@ function quadFinish(b, ring, h, material, uv, trim) {
     );
   }
 }
-function quadShade(b, x, z, w, d, y, angle) {
+function quadShade(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  y: number,
+  angle: number,
+) {
   const frame = axes(x, z, angle);
   const ring = [
     [-1, -1],
@@ -334,22 +369,48 @@ function quadShade(b, x, z, w, d, y, angle) {
     [1, 1],
     [-1, 1],
   ].map(([u, v]) => frame.point((u * w) / 2, (v * d) / 2));
-  quadFinish(b, ring, y, t.contact, (a, c) => {
-    const [u, v] = frame.local(a, c);
-    return [0.5 + u / w, 0.5 - v / d];
-  });
+  quadFinish(
+    b,
+    ring,
+    y,
+    t.contact,
+    (a: number, c: number): [number, number] => {
+      const [u, v] = frame.local(a, c);
+      return [0.5 + u / w, 0.5 - v / d];
+    },
+  );
 }
-function band(b, A, B, w, y, m) {
+function band(
+  b: Build,
+  A: number[],
+  B: number[],
+  w: number,
+  y: number,
+  m: T.MeshStandardMaterial,
+) {
   const dx = B[0] - A[0],
     dz = B[1] - A[1],
     r = (w * 0.5) / Math.hypot(dx, dz);
-  const at = ([x, z], s) => [x + dz * r * s, z - dx * r * s];
+  const at = ([x, z]: number[], s: number): [number, number] => [
+    x + dz * r * s,
+    z - dx * r * s,
+  ];
   quadFinish(b, [at(A, 1), at(B, 1), at(B, -1), at(A, -1)], y, m);
 }
 
-function circuits(b) {
+function circuits(b: Build) {
   const yellow = 0xe0b940;
-  const rect = (l, n, r, s) => [
+  const rect = (
+    l: number,
+    n: number,
+    r: number,
+    s: number,
+  ): [
+    [number, number],
+    [number, number],
+    [number, number],
+    [number, number],
+  ] => [
     [l, n],
     [r, n],
     [r, s],
@@ -362,14 +423,14 @@ function circuits(b) {
   // Trace the pads and mitred runs of the Celebration 2017 diagram.
   const ink = new T.MeshStandardMaterial({ color: yellow, roughness: 0.88 });
   const via = new T.MeshStandardMaterial({ color: 0x655e58, roughness: 0.88 });
-  function trace(points, y = 0.059, through = true) {
-    function pad([x, z], inside) {
+  function trace(points: number[][], y = 0.059, through = true) {
+    function pad([x, z]: number[], inside: number) {
       if (x < 46 || z + 0.281 <= seam) {
         b.pole(x, y, z, 0.56, 0.009, yellow);
         b.pole(x, y + 0.005, z, 0.261, 0.006, inside);
         return;
       }
-      const circle = (r) =>
+      const circle = (r: number) =>
         Array.from({ length: 12 }, (_, i) => [
           x + r * Math.cos((i * PI) / 6),
           z + r * Math.sin((i * PI) / 6),
@@ -378,7 +439,7 @@ function circuits(b) {
       const outer = circle(0.281),
         inner = circle(0.134);
       for (let j = 0; j < 12; j += 6) {
-        const arc = (ring) =>
+        const arc = (ring: number[][]) =>
           Array.from({ length: 7 }, (_, i) => ring[(j + i) % 12]);
         quadFinish(b, [...arc(outer), ...arc(inner).reverse()], y, ink);
       }
@@ -402,7 +463,7 @@ function circuits(b) {
         band(b, start, end, 0.097, y, ink);
       }
     }
-    if (through) pad(points.at(-1), 0x6a6560);
+    if (through) pad(points.at(-1)!, 0x6a6560);
   }
   trace(
     [
@@ -526,7 +587,7 @@ function circuits(b) {
     );
   }
 }
-function lamp(b, x, z, y = 0, h = 4.61) {
+function lamp(b: Build, x: number, z: number, y = 0, h = 4.61) {
   y += lift(x, z);
   b.pole(x, y + 0.121, z, 0.494, 0.321, 0xbfb9a8);
   b.box(x, y + 0.351, z, 0.317, 0.148, 0.299, graphite);
@@ -543,7 +604,7 @@ function lamp(b, x, z, y = 0, h = 4.61) {
     );
   b.walls.between(y - 1.61, y + 1.316).add([x, z], [x, z], 0.177);
 }
-function bench(b, x, z, a) {
+function bench(b: Build, x: number, z: number, a: number) {
   const { point } = axes(x, z, a);
   for (let i = -3; i <= 3; i++) {
     const [X, Z] = point(0, i * 0.092);
@@ -556,10 +617,10 @@ function bench(b, x, z, a) {
   b.contact(x, z, 3.223, 1.744, 0.054, a);
   b.walls.add(point(-0.941, 0), point(0.941, 0), 0.244, false);
 }
-function paintedWalk(b) {
+function paintedWalk(b: Build) {
   const art = new T.MeshStandardMaterial({
     map: canvas(256, 2048, (g, W, H) => {
-      const band = (y, h, f) => {
+      const band = (y: number, h: number, f: string) => {
         g.fillStyle = f;
         g.fillRect(0, y, W, h);
       };
@@ -609,7 +670,7 @@ function paintedWalk(b) {
     a.point(1.045, 18.652),
     a.point(-1.045, 18.652),
   ];
-  quadFinish(b, p, 0.052, art, (x, z) => {
+  quadFinish(b, p, 0.052, art, (x: number, z: number): [number, number] => {
     const [u, v] = a.local(x, z);
     return [0.5 + u / 2.09, 1 - v / 18.652];
   });
@@ -619,12 +680,20 @@ function paintedWalk(b) {
       // Seat rails span two transverse sleds. Fit each sled at its
       // feet, then pitch the continuous timber slats from one to the other.
       const feet = [d - 1.142, d + 1.142].map((u) => {
-        const y = (dx) => lift(...a.point(2.337 * s + dx, u));
+        const y = (dx: number) => lift(...a.point(2.337 * s + dx, u));
         const l = y(-0.884),
           r = y(0.884);
         return { mid: (r + l) / 2, slope: (r - l) / 1.768 };
       });
-      const chair = (v, y, len, w, h, c, u = d) => {
+      const chair = (
+        v: number,
+        y: number,
+        len: number,
+        w: number,
+        h: number,
+        c: number,
+        u = d,
+      ) => {
         const [x, z] = a.point(v * s, u);
         const [l, r] = feet.map((f) => f.mid + (v - 2.337) * s * f.slope);
         if (u === d) {
@@ -711,9 +780,24 @@ function paintedWalk(b) {
     );
   }
 }
-export function deckChair(b, x, z, a, colour = 0xd7bf89) {
+export function deckChair(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  colour = 0xd7bf89,
+) {
   const { point } = axes(x, z, a);
-  const part = (u, y, v, w, h, d, rx = 0, c = colour) => {
+  const part = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    rx = 0,
+    c = colour,
+  ) => {
     const [X, Z] = point(u, v);
     b.box(X, y, Z, w, h, d, c, a, rx);
   };
@@ -738,13 +822,17 @@ export function deckChair(b, x, z, a, colour = 0xd7bf89) {
   b.contact(x, z, 1.363, 1.57, 0.058, a);
   b.walls.add([x, z], [x, z], 0.312, false);
 }
-function parasol(b, x, z, a) {
+function parasol(b: Build, x: number, z: number, a: number) {
   const patio = axes(x, z, a);
   b.pole(x, 1.618, z, 0.129, 3.124, graphite);
   b.pole(x, 0.106, z, 0.77, 0.128, graphite);
   b.pole(x, 3.659, z, 0.18, 0.117, 0xd5a833);
   b.walls.add([x, z], [x, z], 0.115);
-  const corner = (u, v, h) => {
+  const corner = (
+    u: number,
+    v: number,
+    h: number,
+  ): [number, number, number] => {
     const [x, z] = patio.point(u, v);
     return [x, h, z];
   };
@@ -785,7 +873,7 @@ function parasol(b, x, z, a) {
   }
   quadShade(b, x, z, 6.985, 6.695, 0.057, a);
 }
-function welcome(b) {
+function welcome(b: Build) {
   // The sign and its concrete foundation are part of the Blender mesh.
   const bed = axes(114.32, 239.026, 1.766);
   b.walls.add(bed.point(-3.963, 0), bed.point(3.963, 0), 0.241);
@@ -810,9 +898,16 @@ function welcome(b) {
     0.044,
     t.slateTile,
     undefined,
-    ([x, z]) => (x - 98.23905) * 11.412 - (z - seam) * 20.213,
+    ([x, z]: number[]) => (x - 98.23905) * 11.412 - (z - seam) * 20.213,
   );
-  function edging(a, c, y, w, h, color) {
+  function edging(
+    a: number[],
+    c: number[],
+    y: number,
+    w: number,
+    h: number,
+    color: number,
+  ) {
     const [x, z] = a,
       [u, v] = c;
     const l = lift(x, z),
@@ -823,7 +918,10 @@ function welcome(b) {
       const join = [x + ((u - x) * (seam - z)) / (v - z), seam];
       edging(a, join, y, w, h, color);
       edging(join, c, y, w, h, color);
-    } else if (len > 0.18 && Math.abs(lift(...mid) - (l + r) / 2) > 0.002) {
+    } else if (
+      len > 0.18 &&
+      Math.abs(lift(...(mid as [number, number])) - (l + r) / 2) > 0.002
+    ) {
       edging(a, mid, y, w, h, color);
       edging(mid, c, y, w, h, color);
     } else {
@@ -880,7 +978,7 @@ function welcome(b) {
   ]) {
     // Build the coloured caps inside the concrete rims. The slope runs
     // across the south tray as well as along its sides.
-    const rim = (d) =>
+    const rim = (d: number) =>
       offsetLine([points.at(-1), ...points, points[0]], d).slice(1, -1);
     const inner = rim(-0.124),
       outer = rim(0.124);
@@ -915,7 +1013,7 @@ function welcome(b) {
     [104.18, 233.594, -0.346],
     [99.19, 238.527, -0.346],
   ])
-    parasol(b, ...row);
+    parasol(b, ...(row as [number, number, number]));
   for (const pos of [
     [96.053, 232.624, 0.325],
     [95.451, 233.704, 1.294],
@@ -936,7 +1034,7 @@ function welcome(b) {
     [101.903, 241.253, 1.462],
     [96.193, 239.561, -0.076],
   ])
-    deckChair(b, ...pos);
+    deckChair(b, ...(pos as [number, number, number]));
 }
 function inlaidBrick() {
   const mat = t.pavers.clone();
@@ -960,7 +1058,7 @@ function inlaidBrick() {
 }
 // This surface fills the cut in the campus ground. It stays visible
 // from high windows when distance culling drops railings and furniture.
-export function quadSurface(b) {
+export function quadSurface(b: Build) {
   banks(b);
   b.floor(
     [
@@ -1031,7 +1129,15 @@ export function quadSurface(b) {
     0.032,
   );
   const brick = inlaidBrick();
-  const strip = (x, z, u, v, width, y, join) => {
+  const strip = (
+    x: number,
+    z: number,
+    u: number,
+    v: number,
+    width: number,
+    y: number,
+    join?: number[],
+  ) => {
     const axis = axes(x, z, -Math.atan2(v - z, u - x));
     const w = Math.hypot(u - x, v - z),
       r = width / 2;
@@ -1060,7 +1166,7 @@ export function quadSurface(b) {
   strip(118.392, 224.223, 124.584, 259.215, 5.249, 0.047, [118.2811, 124.362]);
   strip(108.252, 189.058, 86.184, 257.627, 5.603, 0.049, [88.21365, 93.6509]);
 }
-export function artsQuad(b) {
+export function artsQuad(b: Build) {
   terrace(b);
   circuits(b);
   for (const [x, z] of [

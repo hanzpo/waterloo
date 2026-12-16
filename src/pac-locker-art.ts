@@ -2,13 +2,13 @@
 // half holds the individual plates. The bands and vents are part of
 // the leaves. The taller outer lockers and the centre triples have
 // different dial heights and separate louvres.
-export function lockerEnamel(g,w,h){
+export function lockerEnamel(g: CanvasRenderingContext2D,w: number,h: number){
   const width=w/8;
-  function handle(x,y){
+  function handle(x: number,y: number){
     g.save();
     g.translate(x,y);
     const rim=g.createLinearGradient(-18,0,18,0);
-    for(const [at,colour] of [[0,"#9a9389"],[.07,"#d1c9af"],[.14,"#5b5143"],[.26,"#e0d4bc"],[.64,"#58524a"],[.93,"#afa18d"],[1,"#302921"]])
+    for(const [at,colour] of [[0,"#9a9389"],[.07,"#d1c9af"],[.14,"#5b5143"],[.26,"#e0d4bc"],[.64,"#58524a"],[.93,"#afa18d"],[1,"#302921"]] as [number, string][])
       rim.addColorStop(at,colour);
     g.fillStyle=rim;
     g.fillRect(-18,-46,36,86);
@@ -22,7 +22,7 @@ export function lockerEnamel(g,w,h){
     g.fillRect(-9,-14,18,5);
     g.fillStyle="#ffedd1";
     g.fillRect(-1,-13,2,17);
-    for(const [radius,colour] of [[13.2,"#0c0c0e"],[11,rim],[8,"#282525"]]){
+    for(const [radius,colour] of [[13.2,"#0c0c0e"],[11,rim],[8,"#282525"]] as [number, string | CanvasGradient][]){
       g.beginPath();
       g.arc(0,9,radius,0,Math.PI*2);
       g.fillStyle=colour;
@@ -78,7 +78,7 @@ export function lockerEnamel(g,w,h){
 
 // Small paper notice on the exposed end cheeks. The type stays legible
 // on approach. Icons and lettering are drawn in the game's own style.
-export function lockerNotice(g,w,h){
+export function lockerNotice(g: CanvasRenderingContext2D,w: number,h: number){
   g.fillStyle="#f4f1e9";
   g.fillRect(0,0,w,h);
   const bands=["#19171a","#ffdf87","#ffce49","#f4ae32","#19171a"];

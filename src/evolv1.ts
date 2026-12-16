@@ -1,3 +1,6 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { approaches, site } from "./evolv1-walks.ts";
 import { carports } from "./evolv1-carports.ts";
 import { MeshStandardMaterial } from "three";
@@ -46,8 +49,8 @@ const graphite = 0x272d32;
 const ground = -0.06;
 const shades = [0xe8ecef, 0xd2d8db, 0xffffff, 0xf7efea, 0xdce8ee];
 
-function base(mesh, f) {
-  function step(l, r, d, start = l, end = r) {
+function base(mesh: FrontageMesh, f: Frontage) {
+  function step(l: number, r: number, d: number, start = l, end = r) {
     if (start > l) f.deck(l, start, 0, d, sill, "wood");
     if (end < r) f.deck(end, r, 0, d, sill, "wood");
     const n = Math.ceil((end - start) / 4.5);
@@ -60,24 +63,24 @@ function base(mesh, f) {
     }
     f.stop(start, end, d, 0.04, ground, sill);
   }
-  function returnWall(u, front, back) {
+  function returnWall(u: number, front: number, back: number) {
     const a = f.point(u, front),
       b = f.point(u, back);
     mesh.wall(a, b, ground, sill, "wood", 0xb8b0ab);
     mesh.collision(a, b, 0.04, ground, sill);
   }
-  function pier(l, r, d, skin = "wood") {
+  function pier(l: number, r: number, d: number, skin = "wood") {
     f.panel(l, r, ground, 0.16, "foot", d);
     f.panel(l, r, 0.16, 0.41, "brick", d);
     f.bays(l, r, 0.41, sill, Math.ceil((r - l) / 4.7), 1, skin, d);
   }
-  function windowBay(l, r, d, skin = "baseGlass", bottom = 0.66, top = 3.22) {
+  function windowBay(l: number, r: number, d: number, skin = "baseGlass", bottom = 0.66, top = 3.22) {
     f.panel(l, r, ground, 0.16, "foot", d);
     f.panel(l, r, 0.16, bottom, "brick", d);
     f.panel(l, r, bottom, top, skin, d, shades[Math.floor(r * 2) % shades.length]);
     f.panel(l, r, top, sill, "wood", d);
   }
-  function storefront(l, r, d, n) {
+  function storefront(l: number, r: number, d: number, n: number) {
     const span = (r - l) / n;
     for (let i = 0; i < n; i++) {
       const x = l + i * span;
@@ -85,14 +88,14 @@ function base(mesh, f) {
       windowBay(x + 0.72, x + span, d);
     }
   }
-  function service(l, d) {
+  function service(l: number, d: number) {
     f.panel(l, l + 1.13, ground, 2.36, "service", d);
     f.panel(l, l + 1.13, 2.36, sill, "wood", d);
   }
   return { step, returnWall, pier, windowBay, storefront, service };
 }
 
-function longBase(mesh, f, south) {
+function longBase(mesh: FrontageMesh, f: Frontage, south: boolean) {
   const { step, returnWall, pier, windowBay, storefront, service } = base(mesh, f);
   const l = south ? 64.8 : 28.4;
   const r = l + 6.8;
@@ -127,7 +130,7 @@ function longBase(mesh, f, south) {
   }
 }
 
-function stationBase(mesh, f) {
+function stationBase(mesh: FrontageMesh, f: Frontage) {
   const { step, returnWall, pier, windowBay, service } = base(mesh, f);
   const d = -0.34;
   step(1.65, 13.16, d);
@@ -150,7 +153,7 @@ function stationBase(mesh, f) {
   f.panel(25.5, 32.8, ground, sill, "cafe", -2.3);
 }
 
-function patioBase(mesh, f) {
+function patioBase(mesh: FrontageMesh, f: Frontage) {
   const { step, pier, windowBay, service } = base(mesh, f);
   const d = -0.34;
   step(0.36, 34.64, d);
@@ -171,7 +174,7 @@ const warm = [0xffc432, 0xf4f3ea, 0xf6a221, 0xffc420, 0xeef1ee, 0xf8c82e, 0xe797
 
 // Opposite faces of each sunshade change the colour of the end wall
 // from gold at the carports to blue on the approach from the road.
-function fins(mesh, f, east) {
+function fins(mesh: FrontageMesh, f: Frontage, east: boolean) {
   const depth = -0.55;
   f.panel(0, 35, sill, 4.0, silver);
   f.panel(0, 35, 13.52, rim, silver);
@@ -194,8 +197,8 @@ function fins(mesh, f, east) {
   }
 }
 
-function band(f, l, r, south, skin, runs) {
-  const panel = (a, b, y, top) => f.bays(a, b, y, top, Math.ceil((b - a) / 8.4), 1, skin);
+function band(f: Frontage, l: number, r: number, south: boolean, skin: string, runs: number[][]) {
+  const panel = (a: number, b: number, y: number, top: number) => f.bays(a, b, y, top, Math.ceil((b - a) / 8.4), 1, skin);
   panel(l, r, sill, 5.69);
   panel(l, r, 7.48, 9.84);
   panel(l, r, 11.63, rim);
@@ -212,7 +215,7 @@ function band(f, l, r, south, skin, runs) {
   }
 }
 
-function facade(f, south) {
+function facade(f: Frontage, south: boolean) {
   const l = south ? 62.12 : 25.72,
     r = l + 12.16;
   if (south) {
@@ -254,20 +257,20 @@ function facade(f, south) {
   if (south) for (const y of [7.94, 12.12]) f.box(l, r, y, y + 0.13, 0, 0.94, 0xe4e6e4, silver);
 }
 
-function roof(mesh) {
-  function well(l, t, r, b, y, h) {
+function roof(mesh: FrontageMesh) {
+  function well(l: number, t: number, r: number, b: number, y: number, h: number) {
     const rim = [
       [l, t],
       [l, b],
       [r, b],
       [r, t],
-    ].map((p) => at(...p));
+    ].map((p) => at(...(p as [number])));
     const inner = [
       [l + 0.2, t + 0.2],
       [l + 0.2, b - 0.2],
       [r - 0.2, b - 0.2],
       [r - 0.2, t + 0.2],
-    ].map((p) => at(...p));
+    ].map((p) => at(...(p as [number])));
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
       mesh.quad(rim[i], rim[j], inner[j], inner[i], h, h, 0xe0e3e0);
@@ -282,7 +285,7 @@ function roof(mesh) {
     const f = mesh.face(plant[i], plant[(i + 1) % 4]);
     f.bays(0, f.length, y, 18.92, Math.round(f.length / 5), 1, "louver");
   }
-  function grid(x, v, h, skin) {
+  function grid(x: number[], v: number[], h: number, skin: (l: number, t: number) => any) {
     for (let i = 1; i < x.length; i++)
       for (let j = 1; j < v.length; j++) {
         const l = x[i - 1],
@@ -309,8 +312,8 @@ function roof(mesh) {
   );
 }
 
-let material;
-export function evolv1(key, data, group, edges, details, road) {
+let material: MeshStandardMaterial;
+export function evolv1(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet) {
   if (key !== "0_-3") return data;
   if (!material) {
     const map = texture("art/Evolv1");
@@ -337,7 +340,7 @@ export function evolv1(key, data, group, edges, details, road) {
   return { ...data, b: data.b.filter((row) => wayID(row) !== 977456623) };
 }
 
-export function evolv1Planting(spots, limit) {
+export function evolv1Planting(spots: number[][], limit: number) {
   for (let i = spots.length - 1; i >= 0; i--) {
     const [x, z] = local(spots[i][0], spots[i][1]);
     if (x > -21 && x < 122 && z > 2 && z < 92) spots.splice(i, 1);

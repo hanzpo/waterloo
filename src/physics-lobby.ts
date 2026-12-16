@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { World } from "./world.ts";
 import {
   DoubleSide,
   MeshStandardMaterial,
@@ -50,8 +52,8 @@ function chairBack() {
         c = Math.cos(x * 2.1),
         s = Math.sin(x * 2.1);
       const p = [x + c * dx - s * dy, y + s * dx + c * dy];
-      if (j === 0) hole.moveTo(...p);
-      else hole.lineTo(...p);
+      if (j === 0) hole.moveTo(...(p as [number, number]));
+      else hole.lineTo(...(p as [number, number]));
     }
     back.holes.push(hole);
   }
@@ -79,15 +81,25 @@ function woodBack() {
 }
 const walnut = woodBack();
 
-function plinth(b, x, z, color) {
+function plinth(b: Build, x: number, z: number, color: number) {
   b.pole(x, 0.036, z, 0.443, 0.049, color);
   b.pole(x, 0.37, z, 0.087, 0.681, color);
   b.pole(x, 0.675, z, 0.296, 0.055, color);
 }
-function chair(b, x, z, a, color, ply = false) {
+function chair(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  color: number,
+  ply = false,
+) {
   const c = Math.cos(a),
     s = Math.sin(a);
-  const p = (dx, dz) => [x + dx * c + dz * s, z - dx * s + dz * c];
+  const p = (dx: number, dz: number): [number, number] => [
+    x + dx * c + dz * s,
+    z - dx * s + dz * c,
+  ];
   b.box(x, 0.433, z, 0.428, 0.033, 0.393, color, a);
   const [u, v] = p(0, -0.179);
   b.shape(
@@ -115,7 +127,7 @@ function chair(b, x, z, a, color, ply = false) {
       }
   b.contact(x, z, 0.719, 0.778, 0.008, a);
 }
-function lobbySeating(b, low) {
+function lobbySeating(b: Build, low: Walls) {
   for (const [x, z, chairs] of cafeTables) {
     plinth(b, x, z, ink);
     b.pole(x, 0.724, z, 0.941, 0.041, 0x6e5853);
@@ -160,11 +172,17 @@ function lobbySeating(b, low) {
       b.box(x, 1.274, 133.282 + dz, w - 0.05, 0.013, 0.026, cream);
   }
 }
-function wasteBin(b, x, z, a, walls) {
+function wasteBin(b: any, x: number, z: number, a: number, walls: Walls) {
   const s = Math.sin(a),
     c = Math.cos(a);
-  const box = (h, v, w, d, H, m) =>
-    b.box(x + v * s, h, z + v * c, w, H, d, m, a);
+  const box = (
+    h: number,
+    v: number,
+    w: number,
+    d: number,
+    H: number,
+    m: number,
+  ) => b.box(x + v * s, h, z + v * c, w, H, d, m, a);
   box(0.52, 0, 0.519, 0.454, 1.004, 0x827f78);
   box(0.047, 0, 0.491, 0.424, 0.094, ink);
   box(0.91, 0.222, 0.427, 0.027, 0.157, ink);
@@ -172,7 +190,7 @@ function wasteBin(b, x, z, a, walls) {
   box(0.733, 0.238, 0.284, 0.014, 0.061, 0x3e4548);
   walls.rect(x, z, 0.47, 0.46, false);
 }
-function coldDrinks(g, w, h) {
+function coldDrinks(g: CanvasRenderingContext2D, w: number, h: number) {
   const red = g.createLinearGradient(0, 0, w, 0);
   red.addColorStop(0, "#6e070f");
   red.addColorStop(0.34, "#e02724");
@@ -221,7 +239,7 @@ function coldDrinks(g, w, h) {
   g.textAlign = "center";
   g.fillText("COLD DRINKS", 0.5 * w, 0.648 * h);
 }
-function snackDisplay(g, w, h) {
+function snackDisplay(g: CanvasRenderingContext2D, w: number, h: number) {
   const rows = [
     "#774738",
     "#ae8135",
@@ -285,13 +303,13 @@ function snackDisplay(g, w, h) {
   g.fillStyle = glare;
   g.fillRect(0, 0, w, h);
 }
-function vending(b, collider) {
+function vending(b: Build, collider: Walls) {
   // Both cabinets look back toward the glazed entrance, below the high
   // end of the return stair. A separate payment column catches the light.
   for (const [z, w, h, isRed] of [
     [127.414, 1.107, 1.839, false],
     [128.597, 0.996, 2.013, true],
-  ]) {
+  ] as [number, number, number, boolean][]) {
     b.box(
       155.34,
       h * 0.5 + 0.047,
@@ -330,7 +348,7 @@ function vending(b, collider) {
   b.box(155.692, 2.483, 129.026, 0.01, 0.004, 1.117, 0x3c4f71);
 }
 
-function studyLounge(b, wall, low) {
+function studyLounge(b: Build, wall: Walls, low: Walls) {
   // 143 wraps the projection booth. The divider between the inset
   // banquettes is also the mounting post for the drinking fountain.
   for (const x of [134.306, 137.52]) {
@@ -375,7 +393,7 @@ function studyLounge(b, wall, low) {
   b.box(129.843, 1.768, 124.613, 0.123, 2.369, 0.315, bronze);
 }
 
-export function physicsLobby(world) {
+export function physicsLobby(world: Pick<World, "walls" | "group">) {
   const pieces = new Build(Infinity);
   const b = pieces.raised(base);
   const low = world.walls.between(base - 0.145, base + 0.761);

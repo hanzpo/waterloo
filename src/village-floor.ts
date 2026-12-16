@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Frame } from "./plan.ts";
 import { layers as tutorWalls } from "./tutor-walls.ts";
 import * as mkv from "./mkv-plan.ts";
 import * as commons from "./v1-plan.ts";
@@ -13,13 +15,35 @@ import { roomSeats } from "./room-seats.ts";
 // survey frame, even though their mesh origins differ for distance streaming.
 export const revFrame = axes(-776, -271, (14.6 * Math.PI) / 180);
 
-function centre(building, name, frame, plan, wings, bounds) {
+export interface Plan {
+  layers: [number, number, number, number, number[][]][];
+  entries: [string, number, number, number, number, number][];
+  climbs: (number | number[])[][];
+  landings: any;
+  runs?: any;
+  rooms: [string, number, number, number, number, number][];
+  chairs: number[][];
+  labels: any;
+  decks?: (number | number[])[][];
+}
+
+function centre(
+  building: string,
+  name: string,
+  frame: Frame,
+  plan: Plan,
+  wings: any,
+  bounds: number[],
+) {
   const [west, north, east, south] = bounds;
   const { entries, climbs, landings, rooms, chairs } = plan;
   const decks = (plan.decks ?? []).map(([y, ...poly]) => [y, poly]);
-  const stairs = climbs.map(([a, b, w, n]) => flight(a, b, w, n));
+  const stairs = climbs.map(([a, b, w, n]) =>
+    flight(a as any, b as any, w as any, n as any),
+  );
   const seat = roomSeats(building, rooms, chairs);
-  const covers = (x, z) => x >= west && x <= east && z >= north && z <= south;
+  const covers = (x: number, z: number) =>
+    x >= west && x <= east && z >= north && z <= south;
   const reveal = building === "REV" ? 0.006 : 0;
   const doors = entries.map(([key, u, v, y, angle, width]) => ({
     ...frame.door(
@@ -36,16 +60,20 @@ function centre(building, name, frame, plan, wings, bounds) {
     clear: width - 0.132,
     name: building + " · " + key,
   }));
-  function level(x, z, height) {
+  function level(x: number, z: number, height: number) {
     if (!covers(x, z)) return;
     const [u, v] = frame.local(x, z);
     const stair = stairHeight(stairs, landings, u, v, height, 0.69);
     if (stair !== undefined) return stair;
     // The paved roof above the common rooms also connects to the high lawn.
     for (const [y, points] of decks)
-      if (Math.abs(y - height) < 0.82 && onPlan(u, v, points)) return y;
+      if (
+        Math.abs((y as number) - height) < 0.82 &&
+        onPlan(u, v, points as any)
+      )
+        return y;
   }
-  function location(x, z, y) {
+  function location(x: number, z: number, y: number) {
     if (!covers(x, z)) return;
     const [u, v] = frame.local(x, z);
     for (const [label, a, b, h, c, d] of rooms)
@@ -55,16 +83,16 @@ function centre(building, name, frame, plan, wings, bounds) {
     if (Math.abs(y - floor) < 1.02 && level(x, z, floor) === floor)
       return name + " · Community centre";
   }
-  function furnish(b) {
+  function furnish(b: Build) {
     for (const section of [plan, ...wings]) {
       planWalls(b.walls, section.layers, frame.point);
       for (const [u, y, v, w, h, a, ...art] of section.labels) {
         const [x, z] = frame.point(u, v);
-        b.sign(x, y, z, w, h, a + frame.angle, ...art);
+        b.sign(x, y, z, w, h, a + frame.angle, ...(art as [any]));
       }
     }
   }
-  function seatNear(x, z, h) {
+  function seatNear(x: number, z: number, h: number) {
     if (!covers(x, z)) return;
     const [u, v] = frame.local(x, z);
     const spot = seat(u, v, h);
@@ -102,12 +130,15 @@ const king = centre(
   [],
   [-661, -344, -552, -292],
 );
-const residence = (x) => (x < -710 ? eydt : x < -510 ? king : one);
+const residence = (x: number) => (x < -710 ? eydt : x < -510 ? king : one);
 export const villageDoors = [...one.doors, ...eydt.doors, ...king.doors];
-export const villageLevel = (x, z, h) => residence(x).level(x, z, h);
-export const villageSeatNear = (x, z, h) => residence(x).seatNear(x, z, h);
-export const villageLocation = (x, z, h) => residence(x).location(x, z, h);
-export function communitySpaces(b) {
+export const villageLevel = (x: number, z: number, h: any) =>
+  residence(x).level(x, z, h);
+export const villageSeatNear = (x: number, z: number, h: number) =>
+  residence(x).seatNear(x, z, h);
+export const villageLocation = (x: number, z: number, h: number) =>
+  residence(x).location(x, z, h);
+export function communitySpaces(b: Build) {
   planWalls(b.walls, tutorWalls);
   king.furnish(b);
   one.furnish(b);

@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { Campus } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial, Vector3 } from "three";
 import { Build, texture, textures as t } from "./build.ts";
 import { groundShade } from "./ground-shade.ts";
@@ -6,7 +8,8 @@ import { courtBase } from "./coutts-grade.ts";
 
 const metal = 0x777a78,
   post = 0x313336;
-const grade = (x, z) => physicsGrade(x, z) ?? courtBase(x, z) ?? 0;
+const grade = (x: number, z: number) =>
+  physicsGrade(x, z) ?? courtBase(x, z) ?? 0;
 
 // Wheel positions from the undercroft and the row facing the blank brick
 // end wall. The offsets leave a straight passage opposite both entrances.
@@ -51,13 +54,23 @@ export const physicsBikePoses = () => {
     return [x, z, a, 0.952, color, h + 0.018, normal];
   });
 };
-function rack(b, wall, x, z, length, a = 0) {
+function rack(
+  b: Build,
+  wall: Walls,
+  x: number,
+  z: number,
+  length: number,
+  a = 0,
+) {
   const c = Math.cos(a),
     s = Math.sin(a),
     d = length * 0.5;
-  const at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
-  const h = (u, v) => grade(...at(u, v));
-  const foot = (u, v, w, l) => {
+  const at = (u: number, v: number): [number, number] => [
+    x + u * c + v * s,
+    z - u * s + v * c,
+  ];
+  const h = (u: number, v: number) => grade(...at(u, v));
+  const foot = (u: number, v: number, w: number, l: number) => {
     const [p, q] = at(u, v);
     b.box(p, h(u, v) + 0.043, q, w, 0.064, l, metal, a, 0, 0, t.zinc);
   };
@@ -94,7 +107,7 @@ function rack(b, wall, x, z, length, a = 0) {
   wall.add(at(0.152 - d, 0), at(d - 0.152, 0), 0.246, false);
 }
 const steel = 0x949895;
-function sign(b, walls) {
+function sign(b: Build, walls: Walls) {
   const x = 140.151,
     z = 144.251,
     y = grade(x, z),
@@ -143,7 +156,7 @@ function sign(b, walls) {
   }
   walls.add([x - 0.53 * c, z + 0.53 * s], [x + 0.53 * c, z - 0.53 * s], 0.06);
 }
-function ivy(b) {
+function ivy(b: Build) {
   // Two leaf clusters baked from the separate Blender study. The rooted
   // sheet hugs the brick. The second folds forward at the garden corner.
   const mat = new MeshStandardMaterial({
@@ -154,18 +167,18 @@ function ivy(b) {
     roughness: 0.858,
   });
   function drape(
-    x1,
-    x2,
-    y0,
-    y1,
-    sag,
-    depth,
+    x1: number,
+    x2: number,
+    y0: number,
+    y1: number,
+    sag: number,
+    depth: number,
     tilt = 0,
     trail = false,
     flip = false,
   ) {
-    const verts = [],
-      uv = [];
+    const verts: number[][] = [],
+      uv: number[][] = [];
     for (const [v, out] of [
       [0, 0.34],
       [0.516, 1],
@@ -217,7 +230,7 @@ function ivy(b) {
   drape(172.554, 175.422, 0.216, 4.769, -1.536, 0.591, -0.418, true);
   drape(175.096, 177.246, 0.178, 3.551, -0.847, 0.517, 0.122, true, true);
 }
-export function physicsYard(b, data) {
+export function physicsYard(b: Build, data: Campus) {
   data.benches = data.benches.filter(
     ([x, z]) => !(x >= 108 && x < 139 && z > 136 && z < 149),
   );

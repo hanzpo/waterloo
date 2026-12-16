@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import {
   needlesFrame,
   needlesLevels,
@@ -16,13 +17,29 @@ const PI = Math.PI,
   ash = 0xbda178;
 const [park, one, two, three] = needlesLevels;
 const { point: p, angle: A } = needlesFrame;
-const suffix = (y) => (y === one ? 1 : y === two ? 2 : y === three ? 3 : 0);
-function northWalls(b, y, div) {
+const suffix = (y: number) =>
+  y === one ? 1 : y === two ? 2 : y === three ? 3 : 0;
+function northWalls(b: Build, y: number, div: ReturnType<typeof partitions>) {
   const floor = suffix(y);
-  const wall = (u, v, x, z, type, w) => div.line(p(u, v), p(x, z), type, w);
-  const v = (u, a, c, m, d) => wall(u, a, u, c, m, d),
-    u = (z, a, c, m, d) => wall(a, z, c, z, m, d);
-  const room = (x, z, r, n, w = 0.963) => {
+  const wall = (
+    u: number,
+    v: number,
+    x: number,
+    z: number,
+    type?: any,
+    w?: number,
+  ) => div.line(p(u, v), p(x, z), type, w);
+  const v = (u: number, a: number, c: number, m?: number, d?: number) =>
+      wall(u, a, u, c, m, d),
+    u = (z: number, a: number, c: number, m?: number | string, d?: number) =>
+      wall(a, z, c, z, m, d);
+  const room = (
+    x: number,
+    z: number,
+    r: number,
+    n: number | string,
+    w = 0.963,
+  ) => {
     const [a, c] = p(x + 0.083 * Math.sin(r), z + 0.083 * Math.cos(r));
     office(b, a, y, c, r + A, String(n), w, 0xd8b086);
   };
@@ -145,10 +162,16 @@ function northWalls(b, y, div) {
     room(-4.93, 26.122, 0, 3401);
   }
 }
-function original(b, y, div) {
+function original(b: Build, y: number, div: ReturnType<typeof partitions>) {
   const { x, z, line } = div;
   const floor = suffix(y);
-  const stack = (X, Z, a, n, w = 0.983) =>
+  const stack = (
+    X: number,
+    Z: number,
+    a: number,
+    n: string | number,
+    w = 0.983,
+  ) =>
     office(
       b,
       X + 0.082 * Math.sin(a),
@@ -310,7 +333,7 @@ function original(b, y, div) {
   }
 }
 
-export function needlesWalls(b) {
+export function needlesWalls(b: Build) {
   for (const { q, y, i } of nhPlates) {
     const div = partitions(
       b,
@@ -340,7 +363,7 @@ export function needlesWalls(b) {
     original(b, y, div);
   }
   const vestibule = partitions(b, needlesDoors, entryY, 5.629);
-  vestibule.line(...lowGate, null, 0.154);
+  vestibule.line(...(lowGate as [number[]]), null, 0.154);
   vestibule.line(
     gateFrame.point(-2.016, -2.034),
     gateFrame.point(2.121, -2.034),

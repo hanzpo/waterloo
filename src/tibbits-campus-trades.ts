@@ -1,7 +1,8 @@
+import type { campusMesh } from "./tibbits-campus-mesh.ts";
 import { tibbits, roofing, masonry, sheds } from "./tibbits-campus-plan.ts";
 import { glass, whites } from "./tibbits-campus-mesh.ts";
 
-function roofingCentre(m) {
+function roofingCentre(m: ReturnType<typeof campusMesh>) {
   const [west, front, east, north] = m.boundary(roofing, 8.17);
   for (const f of [west, east, north]) {
     const n = f === north ? 5 : 10;
@@ -24,7 +25,7 @@ function roofingCentre(m) {
   for (const x of [18, 20.8, 23.6]) front.panel(x, x + 0.76, 5.51, 7.2, "lobby", 0.03);
   front.box(-0.12, 27.2, 3.59, 4.05, 0, 2.27, 0xd8d6c8, "soffit", true);
   front.box(10.1, 15.4, 3.36, 4.07, 2.27, 3.56, 0xdad8c9, "slab", true);
-  const at = (x, v) => front.point(x, v);
+  const at = (x: number, v: number) => front.point(x, v);
   m.quad(at(10.1, 0), at(10.1, 3.56), at(15.4, 3.56), at(15.4, 0), [5.78, 4.07], [4.07, 5.78], "siding");
   for (const x of [10.4, 15.1]) {
     m.post(142.65 + x, -152.48, 0.23, -0.11, 3.36, 0xd6d4cc);
@@ -38,8 +39,8 @@ function roofingCentre(m) {
   for (const x of [146.8, 154.8, 162.7]) m.shell(x, -198, x + 1.4, -196.5, 8.17, 8.65, "steel", "grille");
 }
 
-function arch(m, sign) {
-  const arc = [], inner = [];
+function arch(m: ReturnType<typeof campusMesh>, sign: number) {
+  const arc: number[][] = [], inner: number[][] = [];
   const { point } = tibbits;
   for (let i = 0; i <= 8; i++) {
     const a = 0.95 * i / 8;
@@ -51,14 +52,14 @@ function arch(m, sign) {
     const f = m.face(arc[p], arc[q]);
     f.panel(0, f.length, 3.04, 5.74, "limestone", 0, whites[i % 4]);
     f.panel(0, f.length, 5.74, 5.88, 0x2e3033);
-    const a = point(...arc[p]), b = point(...arc[q]);
-    const c = point(...inner[q]), d = point(...inner[p]);
+    const a = point(...(arc[p] as [number])), b = point(...(arc[q] as [number]));
+    const c = point(...(inner[q] as [number])), d = point(...(inner[p] as [number]));
     m.quad(a, b, c, d, 5.88, 5.88, "roof");
     m.quad(b, a, d, c, 3.04, 3.04, "soffit");
   }
 }
 
-function masonryCentre(m) {
+function masonryCentre(m: ReturnType<typeof campusMesh>) {
   const walls = m.boundary(masonry, [
     10.59, 5.14, 5.14, 5.14, 5.14, 5.9, 7.2, 7.2, 7.2, 5.9, 5.14,
     5.14, 5.14, 5.14, 5.14, 5.14, 10.59, 10.59, 8.47, 8.47, 8.47, 10.59,
@@ -106,7 +107,7 @@ function masonryCentre(m) {
   m.shell(209, -178.3, 211.5, -176, 5.14, 6.26, "grille", "fan");
 }
 
-export function trainingCentres(m) {
+export function trainingCentres(m: ReturnType<typeof campusMesh>) {
   roofingCentre(m);
   masonryCentre(m);
   for (const [x, z, u, v] of sheds) {

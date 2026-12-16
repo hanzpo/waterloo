@@ -1,3 +1,8 @@
+import type { Point } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { king } from "./king-student-grade.ts";
@@ -26,7 +31,7 @@ const images = {
 };
 
 // The former 351 King house had already been removed in the 2024 orthophoto.
-const sites = {
+const sites: Record<string, number[][]> = {
   "4_-1": [
     [1795.7, -372.5, 351],
     [1823.8, -303, 342], [1820.7, -287.2, 338], [1820.8, -275.6, 336],
@@ -42,24 +47,24 @@ const reveal = 0x87837b;
 const rail = 0x353436;
 const tones = [0xffffff, 0xf6f4f3, 0xecebec, 0xf9f8f8];
 
-function front(g, u, v, width) {
+function front(g: FrontageMesh, u: number, v: number, width: number) {
   return g.face(king.point(u, v), king.point(u, v + Math.sign(u) * width));
 }
 
-function faces(g, { point: p, length: w }, depth) {
+function faces(g: FrontageMesh, { point: p, length: w }: { point: (u: number, d?: number) => Point; length: number }, depth: number): [Frontage, Frontage, Frontage, Frontage] {
   const a = p(0), b = p(w), c = p(w, -depth), d = p(0, -depth);
   return [g.face(a, b), g.face(b, c), g.face(c, d), g.face(d, a)];
 }
 
-function lite(f, x, y, w, h, skin, d = 0) {
+function lite(f: Frontage, x: number, y: number, w: number, h: number, skin: string, d = 0) {
   f.box(x - w / 2, x + w / 2, y, y + h, d, d + 0.048, skin, reveal);
 }
 
-function windows(f, y, h, w, skin, ...xs) {
+function windows(f: Frontage, y: number, h: number, w: number, skin: string, ...xs: number[]) {
   for (const x of xs) lite(f, x, y, w, h, skin);
 }
 
-function shell(g, f, depth, y, floors, skin, { open = -1, base = 0.56, blank = [] } = {}) {
+function shell(g: FrontageMesh, f: Frontage, depth: number, y: number, floors: number, skin: string, { open = -1, base = 0.56, blank = [] }: { open?: number; base?: number; blank?: number[] } = {}) {
   const sides = faces(g, f, depth);
   sides.forEach((wall, i) => {
     if (i === open) return;
@@ -87,19 +92,19 @@ function shell(g, f, depth, y, floors, skin, { open = -1, base = 0.56, blank = [
   return sides;
 }
 
-function gable(g, f, y, peak, skin) {
+function gable(g: FrontageMesh, f: Frontage, y: number, peak: number, skin: string) {
   const p = f.point, x = f.length / 2;
   const cap = skin === "brown" ? "gableBrown" : skin === "red" ? "gableRed" : "gableSiding";
   g.quad(p(x), p(2 * x), p(x), p(0), y, [peak, y], cap);
 }
 
 // A zero inset runs the ridge out to the gable. Positive values are hipped ends.
-function pitch(g, f, depth, eave, peak, inset, skin, end = "siding", overhang = 0.26) {
+function pitch(g: FrontageMesh, f: Frontage, depth: number, eave: number, peak: number, inset: number, skin: string, end = "siding", overhang = 0.26) {
   const p = f.point, w = f.length, x = w / 2;
   const a = p(-overhang, overhang), b = p(w + overhang, overhang);
   const c = p(w + overhang, -depth - overhang), d = p(-overhang, -depth - overhang);
   const near = p(x, inset ? -inset : overhang), far = p(x, inset ? inset - depth : -depth - overhang);
-  const mid = (l, r) => [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2];
+  const mid = (l: Point, r: Point): [number, number] => [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2];
   for (const [l, r, top, back] of [[d, a, near, far], [b, c, far, near]]) {
     const slices = Math.max(1, Math.round(depth / 5));
     const along = g.face(l, r), ridge = g.face(back, top);
@@ -111,7 +116,7 @@ function pitch(g, f, depth, eave, peak, inset, skin, end = "siding", overhang = 
     g.wall(l, r, eave - 0.16, eave, trim);
     g.quad(l, along.point(0, -overhang), along.point(along.length, -overhang), r, eave - 0.16, eave - 0.16, reveal);
   }
-  for (const [l, r, apex, side] of [[a, b, near, f], [c, d, far, g.face(p(w, -depth), p(0, -depth))]]) {
+  for (const [l, r, apex, side] of [[a, b, near, f], [c, d, far, g.face(p(w, -depth), p(0, -depth))]] as [Point, Point, Point, Frontage][]) {
     const left = side.point(0), right = side.point(w), centre = side.point(x);
     if (inset) {
       const tint = skin === "russet" ? 0xe1b7a8 : skin === "roof" ? 0xbfbec5 : 0xffffff;
@@ -130,13 +135,13 @@ function pitch(g, f, depth, eave, peak, inset, skin, end = "siding", overhang = 
     }
   }
 }
-function post(g, f, x, d, y, top, w, skin) {
+function post(g: FrontageMesh, f: Frontage, x: number, d: number, y: number, top: number, w: number, skin: number) {
   const r = w / 2;
   const corners = [f.point(x - r, d + r), f.point(x + r, d + r), f.point(x + r, d - r), f.point(x - r, d - r)];
   corners.forEach((p, i) => g.wall(p, corners[(i + 1) % 4], y, top, skin));
 }
 
-function entry(g, detail, n, door, canopy = false) {
+function entry(g: FrontageMesh, detail: FrontageMesh, n: number, door: string, canopy = false) {
   const { u, v, width: w, depth, side, steps } = doors[n];
   const f = front(g, u, v - side * w / 2, w);
   const h = 0.025 + steps * stepRise, x = w / 2;
@@ -181,7 +186,7 @@ function entry(g, detail, n, door, canopy = false) {
   }
 }
 
-function walk(g, n, left, right, w, centre = doors[n].v) {
+function walk(g: FrontageMesh, n: number, left: number, right: number, w: number, centre = doors[n].v) {
   const { u, v, side, depth, steps } = doors[n];
   const back = u - side * (depth + stepRun * (steps - 1) - 0.01);
   const a = front(g, back, v - w * side / 2, w);
@@ -189,11 +194,11 @@ function walk(g, n, left, right, w, centre = doors[n].v) {
     a.point(w), [0.033, 0.019], [0.019, 0.033], "lintel", 0xd5ccc0);
 }
 
-function yard(road, ...uv) {
+function yard(road: GroundSheet, ...uv: number[][]) {
   road.polygon(uv.map(([u, v]) => king.point(u, v)), 0.022);
 }
 
-function balconies(g, detail, f, x, width, floors) {
+function balconies(g: FrontageMesh, detail: FrontageMesh, f: Frontage, x: number, width: number, floors: number[]) {
   const l = x - width / 2, r = x + width / 2;
   for (const y of floors) {
     f.box(l, r, y - 0.18, y, 0, 1.02, "stucco");
@@ -215,7 +220,7 @@ function balconies(g, detail, f, x, width, floors) {
   }
 }
 
-function dormer(g, f, centre, w, y, top, end, skin = "siding") {
+function dormer(g: FrontageMesh, f: Frontage, centre: number, w: number, y: number, top: number, end: number, skin = "siding") {
   const l = centre - w / 2, r = centre + w / 2;
   const a = f.point(l), b = f.point(r), c = f.point(r, -end), d = f.point(l, -end);
   const peak = top + w * 0.28;
@@ -228,7 +233,7 @@ function dormer(g, f, centre, w, y, top, end, skin = "siding") {
   lite(f, centre, y + 0.24, w * 0.61, top - y - 0.45, "pair");
 }
 
-function north(g, detail, n, road) {
+function north(g: FrontageMesh, detail: FrontageMesh, n: number, road: GroundSheet) {
   if (n === 342) {
     const f = front(g, 20.04, 91.96, 8.56);
     const [, right, , left] = shell(g, f, 10.14, 3.45, 1, "red", { blank: [1, 3], base: 0.69 });
@@ -290,7 +295,7 @@ function north(g, detail, n, road) {
   }
 }
 
-function conversions(g, detail, n, road) {
+function conversions(g: FrontageMesh, detail: FrontageMesh, n: number, road: GroundSheet) {
   if (n === 330) {
     const f = front(g, 19.54, 170.69, 8.28);
     const [,, back, side] = shell(g, f, 11.54, 6.63, 2, "red", { blank: [2], base: 1.08 });
@@ -365,7 +370,7 @@ function conversions(g, detail, n, road) {
   }
 }
 
-function atHickory(g, detail, n, path) {
+function atHickory(g: FrontageMesh, detail: FrontageMesh, n: number, path: GroundSheet) {
   if (n === 311) {
     const f = front(g, -18.32, 319.56, 11.3);
     const [, right, , left] = shell(g, f, 13.94, 6.34, 2, "red", { blank: [1, 3], base: 0.71 });
@@ -382,7 +387,7 @@ function atHickory(g, detail, n, path) {
     entry(g, detail, n, "porch");
     path.polygon([
       [-10.6495, 313.5], [-15.86048, 313.39426], [-15.87437, 314.57689], [-10.597, 314.7],
-    ].map((q) => king.point(...q)), 0.019);
+    ].map((q) => king.point(...(q as [number]))), 0.019);
   } else if (n === 310) {
     const f = front(g, 21.98, 300.85, 12.65);
     const [, right] = shell(g, f, 8, 3.43, 1, "brown", { blank: [2], base: 0.92 });
@@ -429,12 +434,12 @@ function atHickory(g, detail, n, path) {
     entry(g, detail, n, "entry");
     path.polygon([
       [-12.27087, 353.41451], [-12.16891, 355.27462], [-11.239, 355.29], [-11.1764, 353.42],
-    ].map((q) => king.point(...q)), 0.019);
+    ].map((q) => king.point(...(q as [number]))), 0.019);
   }
 }
 
-let material;
-export function kingHickoryFronts(key, data, group, edges, details, road, path) {
+let material: MeshStandardMaterial;
+export function kingHickoryFronts(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (!sites[key]) return data;
   kingConstruction(group, edges);
   if (!material) {
@@ -442,15 +447,15 @@ export function kingHickoryFronts(key, data, group, edges, details, road, path) 
     map.flipY = false;
     material = new MeshStandardMaterial({ map, vertexColors: true, roughness: 0.78 });
   }
-  const blocks = new Map();
-  const result = kingLots(key, data, sites, (n) => {
+  const blocks = new Map<string, FrontageMesh[]>();
+  const result = kingLots(key, data, sites, (n: number) => {
     if (n === 351) return;
     const name = n > 311 ? "King north of Kings Landing" : "Hickory apartments";
     if (!blocks.has(name)) {
       const batch = () => frontageMesh(group, edges, { images, material });
       blocks.set(name, [batch(), batch()]);
     }
-    const [g, detail] = blocks.get(name);
+    const [g, detail] = blocks.get(name)!;
     const first = edges.length;
     if (n >= 332) north(g, detail, n, road);
     else if (n > 311) conversions(g, detail, n, road);
@@ -462,7 +467,7 @@ export function kingHickoryFronts(key, data, group, edges, details, road, path) 
     const railings = detail.finish(name + " railings");
     if (!railings) continue;
     railings.geometry.computeBoundingSphere();
-    const { center, radius } = railings.geometry.boundingSphere;
+    const { center, radius } = railings.geometry.boundingSphere!;
     details.push((pos, phone) => {
       railings.visible = center.distanceToSquared(pos) < (radius + (phone ? 52 : 97)) ** 2;
     });

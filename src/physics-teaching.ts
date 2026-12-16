@@ -39,10 +39,24 @@ export const phyRooms = [
     views: [[164, 128, 189, 147]],
   },
 ];
-export const phyBanks = [];
-export const phySeats = [];
-function chair(room, x, z, angle, approach) {
-  const { base } = phyRooms.find((r) => r.id === room);
+export const phyBanks: { room: string; points: number[][] }[] = [];
+export const phySeats: {
+  x: number;
+  z: number;
+  y: any;
+  angle: number;
+  id: string;
+  room: string;
+  approach: any;
+}[] = [];
+function chair(
+  room: string,
+  x: number,
+  z: number,
+  angle: number,
+  approach: number[],
+) {
+  const { base } = phyRooms.find((r) => r.id === room)!;
   phySeats.push({
     x,
     z,
@@ -56,12 +70,12 @@ function chair(room, x, z, angle, approach) {
 
 // 145. Leave the two outer aisles aligned to the two rear doorways.
 // Front row has two shorter banks with clear floor at the outside ends.
-export function curve145(x) {
+export function curve145(x: number) {
   return -0.0177 * (x - 135.956) ** 2;
 }
-function curvedRow(l, r, z, n) {
-  const angle = (x) => Math.atan(0.0354 * (x - 135.956));
-  const points = [];
+function curvedRow(l: number, r: number, z: number, n: number) {
+  const angle = (x: number) => Math.atan(0.0354 * (x - 135.956));
+  const points: number[][] = [];
   for (let i = 0; i <= n; i++) {
     const x = l + (i / n) * (r - l);
     points.push([x, z + curve145(x), angle(x)]);
@@ -73,7 +87,7 @@ function curvedRow(l, r, z, n) {
     const sx = x + 0.489 * Math.sin(a),
       sz = z + curve145(x) + 0.489 * Math.cos(a);
     const end = i === 0 ? l - 0.486 : i === n - 1 ? r + 0.486 : null;
-    chair("145", sx, sz, Math.PI + a, end === null ? undefined : [end, sz]);
+    chair("145", sx, sz, Math.PI + a, (end === null ? undefined : [end, sz])!);
   }
 }
 curvedRow(131.419, 135.313, 105.929, 6);
@@ -104,11 +118,11 @@ for (const x of [
         x + 0.469,
         l + ((r - l) * (i + 0.5)) / n,
         -Math.PI / 2,
-        i === 0
+        (i === 0
           ? [x + 0.469, l - 0.472]
           : i === n - 1
             ? [x + 0.469, r + 0.444]
-            : undefined,
+            : undefined)!,
       );
   }
 }
@@ -132,11 +146,11 @@ for (const z of [
         l + ((r - l) * (i + 0.5)) / 5,
         z + 0.467,
         Math.PI,
-        i === 0
+        (i === 0
           ? [l - 0.49, z + 0.467]
           : i === 4
             ? [r + 0.49, z + 0.467]
-            : undefined,
+            : undefined)!,
       );
   }
 }
@@ -144,7 +158,7 @@ for (const z of [
 // 2025 CTE description and the post-renovation UW room photo. Four
 // screens between the west windows and four on the opposite wall.
 // The pods stop short of both sides of the corridor door.
-export const pods = [];
+export const pods: { x: number; z: number; side: number }[] = [];
 for (const [side, x] of [
   [1, 156.219],
   [-1, 164.389],
@@ -169,7 +183,7 @@ for (const [side, x] of [
     }
   }
 }
-export const studyTables = [
+export const studyTables: [string, number, number, number, number, number][] = [
   ["151", 126.864, 131.793, 1.658, 0.852, 2],
   ["151", 129.39, 131.643, 1.526, 0.841, 2],
   ["151", 130.41, 129.127, 1.821, 0.883, 2],
@@ -188,11 +202,11 @@ for (const [id, x, z, w, d, n] of studyTables) {
         x + ((i + 0.5 - n / 2) * w) / n,
         v,
         edge === 1 ? Math.PI : 0,
-        i === 0
+        (i === 0
           ? [x - w / 2 - 0.459, v]
           : i === n - 1
             ? [x + w / 2 + 0.459, v]
-            : undefined,
+            : undefined)!,
       );
     }
 }
@@ -200,10 +214,18 @@ const active = phyRooms.map((room) => ({
   ...room,
   targets: phySeats.filter((s) => s.room === room.id && s.approach),
 }));
-export function physicsSeatNear(x, z, y) {
+export function physicsSeatNear(x: number, z: number, y: number) {
   if (x < 114 || x > 178 || z < 101 || z > 144) return;
   let best = 0.577 ** 2,
-    found;
+    found!: {
+      room: string;
+      id: string;
+      x: number;
+      z: number;
+      y: any;
+      angle: number;
+      approach: any;
+    };
   if (y < 0.026 && y > -0.441 && x > 129 && x < 156.09 && z > 120 && z < 133.44)
     for (const seat of lobbySeats) {
       const [a, b] = seat.approach;
@@ -236,7 +258,7 @@ export function physicsSeatNear(x, z, y) {
 // tables. Keep each sitting pose on its own chair axis.
 const orange = 0xe36120,
   coral = 0xb52e55;
-export const cafeTables = [
+export const cafeTables: [number, number, number[][]][] = [
   [
     150.386,
     129.452,
@@ -258,8 +280,23 @@ export const cafeTables = [
     ],
   ],
 ];
-export const lobbySeats = [];
-function spot(room, x, z, angle, offset, cushion) {
+export const lobbySeats: {
+  room: string;
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach: number[];
+}[] = [];
+function spot(
+  room: string,
+  x: number,
+  z: number,
+  angle: number,
+  offset: number,
+  cushion: number,
+) {
   lobbySeats.push({
     room,
     id: "PHY/" + room + "/" + lobbySeats.length,

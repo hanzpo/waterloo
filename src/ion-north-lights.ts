@@ -1,3 +1,9 @@
+import type { Build } from "./build.ts";
+import type { Vector3 } from "three";
+import type { Player } from "./motion.ts";
+import type { Car } from "./types.ts";
+import type { Edge } from "./types.ts";
+import type { World } from "./world.ts";
 import {
   CircleGeometry,
   Color,
@@ -11,17 +17,17 @@ import { research, northfield } from "./ion-north-route.ts";
 const disc = new CircleGeometry(1, 12);
 const lens = new MeshBasicMaterial();
 const red = new Color(6.25, 0.249, 0.057);
-const lamps = {
+const lamps: Record<string, Color> = {
   red,
   amber: new Color(5.9, 2.62, 0.04),
   green: new Color(0.04, 4.01, 1.02),
 };
-const heights = { red: 0.368, amber: 0, green: -0.368 };
+const heights: Record<string, number> = { red: 0.368, amber: 0, green: -0.368 };
 const zinc = 0x868d8f,
   shade = 0x262628,
   ochre = 0xd89b35;
 
-function bulbs(world, count) {
+function bulbs(world: Pick<World, "group">, count: number) {
   const mesh = new InstancedMesh(disc, lens, count);
   mesh.name = "ION signal lenses";
   mesh.count = 0;
@@ -31,7 +37,14 @@ function bulbs(world, count) {
     begin() {
       mesh.count = 0;
     },
-    on(x, y, z, angle, radius, color) {
+    on(
+      x: number,
+      y: number,
+      z: number,
+      angle: number,
+      radius: number,
+      color: Color,
+    ) {
       const i = mesh.count++;
       matrix.makeScale(radius, radius, 1);
       matrix.premultiply(rotation.makeRotationY(angle));
@@ -41,17 +54,17 @@ function bulbs(world, count) {
     end() {
       if (!mesh.count) return;
       mesh.instanceMatrix.needsUpdate = true;
-      mesh.instanceColor.needsUpdate = true;
+      mesh.instanceColor!.needsUpdate = true;
       mesh.computeBoundingSphere();
     },
   };
 }
 const rotation = new Matrix4();
 
-function island(world, posts) {
+function island(world: World | Build, posts: number[][]) {
   const signals = bulbs(world, posts.length * 2);
-  let previous;
-  return (phase) => {
+  let previous: number;
+  return (phase: number) => {
     if (previous === phase) return;
     previous = phase;
     signals.begin();
@@ -76,14 +89,21 @@ function island(world, posts) {
   };
 }
 
-function junction(b, approaches) {
+function junction(
+  b: any,
+  approaches: Pick<Edge, "length" | "entries"> | number[][],
+) {
   const lights = bulbs(b, approaches.length * 2);
-  const heads = [];
-  for (const [i, [, , dx, dz, half, x, z]] of approaches.entries()) {
+  const heads: any[] = [];
+  for (const [i, [, , dx, dz, half, x, z]] of approaches.entries() as any) {
     const angle = Math.atan2(-dx, -dz);
     const c = Math.cos(angle),
       s = Math.sin(angle);
-    const point = (r, h, q = 0) => [x + c * r + s * q, h, z - s * r + c * q];
+    const point = (r: number, h: number, q = 0) => [
+      x + c * r + s * q,
+      h,
+      z - s * r + c * q,
+    ];
     b.pole(x, 3.35, z, 0.17, 6.72, zinc);
     b.pole(x, 0.184, z, 0.344, 0.395, 0x777e7c);
     b.pole(x, 6.712, z, 0.201, 0.068, 0xb0b2ad);
@@ -95,13 +115,19 @@ function junction(b, approaches) {
       [-span * 0.38, 5.52],
       [-span, 5.68],
     ]) {
-      const box = (v, q, w, h, d, color) =>
-        b.box(...point(u, y + v, q), w, h, d, color, angle);
+      const box = (
+        v: number,
+        q: number,
+        w: number,
+        h: number,
+        d: number,
+        color: number,
+      ) => b.box(...(point(u, y + v, q) as [any]), w, h, d, color, angle);
       box(0, 0, 0.435, 1.26, 0.215, ochre);
       box(0, 0.114, 0.363, 1.173, 0.026, shade);
       for (const offset of [-0.368, 0, 0.368]) {
         b.pole(
-          ...point(u, y + offset, 0.145),
+          ...(point(u, y + offset, 0.145) as [any]),
           0.298,
           0.041,
           0x191a1c,
@@ -111,7 +137,7 @@ function junction(b, approaches) {
         box(offset + 0.154, 0.228, 0.314, 0.022, 0.246, shade);
         for (const k of [-1, 1])
           b.box(
-            ...point(u + 0.146 * k, y + offset + 0.089, 0.199),
+            ...(point(u + 0.146 * k, y + offset + 0.089, 0.199) as [any]),
             0.019,
             0.128,
             0.184,
@@ -122,8 +148,8 @@ function junction(b, approaches) {
       heads.push([...point(u, y, 0.171), angle, i >= 2]);
     }
   }
-  let previousMain, previousSide;
-  return ({ main, side }) => {
+  let previousMain: any, previousSide: any;
+  return ({ main, side }: { main: any; side: number }) => {
     if (main === previousMain && side === previousSide) return;
     previousMain = main;
     previousSide = side;
@@ -136,8 +162,8 @@ function junction(b, approaches) {
   };
 }
 
-function gantry(b, lights) {
-  const point = (s, h, r = 0) => {
+function gantry(b: any, lights: MeshBasicMaterial[]) {
+  const point = (s: number, h: number, r = 0): [number, number, number] => {
     const [x, z] = northfield.point(-26.9 - s, -14.95 + r);
     return [x, h, z];
   };
@@ -177,7 +203,7 @@ function gantry(b, lights) {
     1.21,
     1.21,
     a,
-    (g, w, h) => {
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
       g.translate(w / 2, h / 2);
       g.rotate(Math.PI / 4);
       for (let i = 0; i < 2; i++) {
@@ -192,12 +218,21 @@ function gantry(b, lights) {
   );
 }
 
-export function northLamps(world, bars) {
+export function northLamps(
+  world: World | Build,
+  bars: {
+    bearinger: number[][];
+    northfield: number[][];
+    colby: number[][];
+    king: number[][];
+    mall: number[][];
+  },
+) {
   const level = () => 0;
   const gates = {
     bearinger: crossingEquipment(
       world,
-      [680.14, -1465.06, -0.63695, 25, 18, null, 0.094],
+      [680.14, -1465.06, -0.63695, 25, 18, null!, 0.094],
       [
         [-7.02, 5.73, 5.69],
         [5.65, -6.96, 6.92],
@@ -210,7 +245,7 @@ export function northLamps(world, bars) {
     ),
     trail: crossingEquipment(
       world,
-      [746.9, -1552.4, -0.695, 6, 24, null, -0.81],
+      [746.9, -1552.4, -0.695, 6, 24, null!, -0.81],
       [
         [-11.59, -2.71, 5.02],
         [12.36, -2.84, 4.73],
@@ -219,7 +254,7 @@ export function northLamps(world, bars) {
     ),
     oldAlbert: crossingEquipment(
       world,
-      [926.97, -1726.3, -0.87983, 8, 14, null, 0.88],
+      [926.97, -1726.3, -0.87983, 8, 14, null!, 0.88],
       [
         [-6.94, 3.57, 5.45],
         [7.39, -1.97, 6.11],
@@ -247,15 +282,15 @@ export function northLamps(world, bars) {
   const arms = Object.entries(gates);
   const roads = ["colby", "king", "mall"].map((name) => [
     name,
-    junction(world, bars[name]),
+    junction(world, bars[name as keyof typeof bars]),
   ]);
-  return (states, player) => {
+  return (states: any, player: Vector3 | Player | { x: number; z: number }) => {
     for (const [key, gate] of arms) {
       const state = states[key];
       gate.set(player, state.drop, state.flash);
     }
     researchNorth(states.researchNorth.flash);
     researchSouth(states.researchSouth.flash);
-    for (const [key, update] of roads) update(states[key]);
+    for (const [key, update] of roads) (update as any)(states[key as any]);
   };
 }

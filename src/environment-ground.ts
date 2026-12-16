@@ -1,3 +1,5 @@
+import type { World } from "./world.ts";
+import type { Campus } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
 import { site, environmentGrade as grade } from "./environment-grade.ts";
@@ -9,13 +11,13 @@ import { yardDetails } from "./environment-yard.ts";
 
 const steel = 0x343736,
   bronze = 0x3e342c;
-function racks(b, west) {
+function racks(b: Build, west: boolean) {
   for (const [x, z, a] of campusRacks) {
     if (x < -91 !== west) continue;
     const { point: p } = axes(x, z, a);
-    const at = (u, v, h) => {
+    const at = (u: number, v: number, h: number): [number, number, number] => {
       const [x, z] = p(u, v);
-      return [x, grade(x, z) + h, z];
+      return [x, grade(x, z)! + h, z];
     };
     const zinc = 0x777c7c;
     for (const d of [-0.211, 0.211])
@@ -29,27 +31,27 @@ function racks(b, west) {
       b.tube(at(u, -0.15, 0.746), at(u, 0.15, 0.746), 0.036, zinc);
     }
     b.walls
-      .between(grade(x, z) - 0.433, grade(x, z) + 1.043)
+      .between(grade(x, z)! - 0.433, grade(x, z)! + 1.043)
       .add(p(-1.923, 0.12), p(1.923, 0.12), 0.536, false).top = 1.013;
     contact(b, x, z, 5.327, 2.05, a);
   }
 }
-function lamp(b, x, z, form) {
-  const h = grade(x, z);
-  const high = form === "ring",
-    low = form === "walk";
+function lamp(b: Build, x: number, z: any, form: number) {
+  const h = grade(x, z as number)!;
+  const high = (form as any) === "ring",
+    low = (form as any) === "walk";
   const l = high ? 8.231 : low ? 4.612 : 6.072;
   const k = high ? 0x969b94 : steel;
-  b.pole(x, h + 0.128, z, 0.339, 0.316, 0x8a8a83);
-  b.pole(x, h + l * 0.5, z, high ? 0.137 : 0.113, l, k);
+  b.pole(x, h + 0.128, z as number, 0.339, 0.316, 0x8a8a83);
+  b.pole(x, h + l * 0.5, z as number, high ? 0.137 : 0.113, l, k);
   if (low) {
-    b.pole(x, h + l - 0.034, z, 0.24, 0.162, k);
-    b.pole(x, h + l + 0.053, z, 0.472, 0.103, 0xeee9ce);
-    b.pole(x, h + l + 0.138, z, 0.648, 0.072, k);
+    b.pole(x, h + l - 0.034, z as number, 0.24, 0.162, k);
+    b.pole(x, h + l + 0.053, z as number, 0.472, 0.103, 0xeee9ce);
+    b.pole(x, h + l + 0.138, z as number, 0.648, 0.072, k);
   } else {
     const a = high ? 0.286 : -0.257;
-    const { point: p } = axes(x, z, -a);
-    const at = (u, h1) => {
+    const { point: p } = axes(x, z as number, -a);
+    const at = (u: number, h1: number): [number, number, number] => {
       const [x, z] = p(u, 0);
       return [x, h + h1, z];
     };
@@ -68,8 +70,16 @@ function lamp(b, x, z, form) {
   b.walls.between(h - 0.244, h + l).add([x, z], [x, z], 0.11);
 }
 
-function directory(b, x, z, a, w, label, base = false) {
-  const h = grade(x, z),
+function directory(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  w: number,
+  label: string,
+  base = false,
+) {
+  const h = grade(x, z)!,
     { point: p } = axes(x, z, a),
     height = base ? 0.497 : 0.345;
   const post = w / 2 - 0.138;
@@ -99,8 +109,8 @@ function directory(b, x, z, a, w, label, base = false) {
     .between(h - 0.21, h + 1.112)
     .add(p(-post, 0), p(post, 0), 0.123, false);
 }
-function marker(b, x, z, a) {
-  const h = grade(x, z),
+function marker(b: Build, x: number, z: number, a: number) {
+  const h = grade(x, z)!,
     { point } = axes(x, z, a),
     [u, v] = point(0, 0.111);
   b.box(x, h + 1.224, z, 0.717, 2.58, 0.214, 0x202327, a);
@@ -145,12 +155,12 @@ function marker(b, x, z, a) {
     .between(h - 0.155, h + 2.465)
     .add(point(-0.307, 0), point(0.307, 0), 0.113);
 }
-function busFlag(b) {
+function busFlag(b: Build) {
   const x = -128.892,
     z = 332.302,
-    y = grade(x, z),
+    y = grade(x, z)!,
     a = -1.046;
-  const at = (u, v, h) => {
+  const at = (u: number, v: number, h: number): [number, number, number] => {
     const [p, q] = axes(x, z, a).point(u, v);
     return [p, y + h, q];
   };
@@ -189,8 +199,8 @@ function busFlag(b) {
   );
   b.walls.between(y - 0.104, y + 3.267).add([x, z], [x, z], 0.081);
 }
-function firePlug(b, x, z) {
-  const y = grade(x, z),
+function firePlug(b: Build, x: number, z: number) {
+  const y = grade(x, z)!,
     red = 0x992a20;
   b.pole(x, y + 0.478, z, 0.212, 0.989, red);
   for (const h of [0.117, 0.426, 0.771]) b.pole(x, y + h, z, 0.272, 0.048, red);
@@ -200,8 +210,8 @@ function firePlug(b, x, z) {
   b.pole(x, y + 0.592, z - 0.109, 0.13, 0.178, 0xc79565, 0, Math.PI / 2);
   b.walls.between(y - 0.121, y + 1.01).add([x, z], [x, z], 0.138, false);
 }
-function bin(b, x, z) {
-  const y = grade(x, z);
+function bin(b: Build, x: number, z: number) {
+  const y = grade(x, z)!;
   b.pole(x, y + 0.393, z, 0.467, 0.859, 0x572836);
   b.pole(x, y + 0.826, z, 0.492, 0.056, 0x411c28);
   b.pole(x, y + 0.86, z, 0.373, 0.039, 0x242426);
@@ -210,7 +220,7 @@ function bin(b, x, z) {
   b.pole(x, y + 1.082, z, 0.503, 0.074, 0x572836);
   b.walls.between(y - 0.1, y + 1.14).add([x, z], [x, z], 0.231, false);
 }
-function roadDetail(b) {
+function roadDetail(b: Build) {
   for (const p of [
     [-119.286, 256.185],
     [-128.315, 291.597],
@@ -218,19 +228,19 @@ function roadDetail(b) {
     [-145.302, 347.605],
     [-148.384, 367.099],
   ])
-    lamp(b, ...p, "ring");
+    lamp(b, ...(p as [number, number]), "ring" as any);
   for (const p of [
     [-113.735, 286.712],
     [-123.685, 317.91],
     [-133.15, 349.407],
   ])
-    lamp(b, ...p, "flag");
+    lamp(b, ...(p as [number, number]), "flag" as any);
   for (const p of [
     [-120.057, 357.445],
     [-97.295, 363.791],
     [-129.961, 368.18],
   ])
-    lamp(b, ...p, "walk");
+    lamp(b, ...(p as [number, number]), "walk" as any);
   directory(b, -116.35, 306.434, -1.37, 2.106, "ENVIRONMENT 3", true);
   directory(b, -125.508, 340.222, 2.754, 1.952, "ENVIRONMENT 2");
   marker(b, -110.865, 285.268, -2.049);
@@ -238,7 +248,7 @@ function roadDetail(b) {
   firePlug(b, -143.333, 272.5);
   firePlug(b, -129.145, 365.841);
 }
-function gardenDetail(b) {
+function gardenDetail(b: Build) {
   for (const p of [
     [-31.514, 291.634],
     [-9.489, 292.921],
@@ -247,12 +257,19 @@ function gardenDetail(b) {
     [11.055, 342.916],
     [-40.128, 340.057],
   ])
-    lamp(b, ...p, "walk");
+    lamp(b, ...(p as [number, number]), "walk" as any);
   firePlug(b, -43.08, 292.959);
   bin(b, -14.13, 296.88);
   directory(b, -36.501, 293.196, Math.PI, 1.32, "DORNEY GARDEN");
 }
-function cluster(world, x, z, label, range, fill) {
+function cluster(
+  world: Pick<World, "walls" | "group">,
+  x: number,
+  z: number,
+  label: string,
+  range: number,
+  fill: (q: any) => void,
+) {
   const b = new Build(62);
   b.walls = world.walls;
   fill(b);
@@ -262,7 +279,7 @@ function cluster(world, x, z, label, range, fill) {
   world.group.add(group);
 }
 
-export function environmentGround(b, data) {
+export function environmentGround(b: Build, data: Campus) {
   data.benches = data.benches.filter(([x, z]) => grade(x, z) === undefined);
   data.trees = data.trees.filter(([x, z]) => grade(x, z) === undefined);
   environmentWalks(b);
@@ -270,12 +287,12 @@ export function environmentGround(b, data) {
   data.trees.push(...environmentTrees);
   for (const [x, z, , size] of environmentTrees)
     contact(b, x, z, size * 4.375, size * 4.194);
-  cluster(b, -128, 315, "Environment Greens", 133, (q) => {
+  cluster(b, -128, 315, "Environment Greens", 133, (q: Build) => {
     roadDetail(q);
     racks(q, true);
     yardDetails(q);
   });
-  cluster(b, -28, 318, "Dorney Garden", 112, (q) => {
+  cluster(b, -28, 318, "Dorney Garden", 112, (q: Build) => {
     gardenDetail(q);
     racks(q, false);
   });

@@ -1,3 +1,5 @@
+import type { MeshStandardMaterial } from "three";
+import type { Campus } from "./types.ts";
 import { axes } from "./plan.ts";
 import { ground, transect } from "./brh-grade.ts";
 
@@ -6,9 +8,9 @@ import { ground, transect } from "./brh-grade.ts";
 export const farmhouse = axes(-375.79, -756.46, -0.108);
 const { point } = farmhouse;
 const west = transect[0],
-  east = transect.at(-1);
+  east = transect.at(-1)!;
 const north = ground[0][0],
-  south = ground.at(-1)[0];
+  south = ground.at(-1)![0];
 export const brhCut = [
   point(west, north),
   point(east, north),
@@ -16,7 +18,7 @@ export const brhCut = [
   point(west, south),
 ];
 
-export function brhSlope(u, v) {
+export function brhSlope(u: number, v: number) {
   if (u < west || u > east || v < north || v > south) return;
   let i = 0,
     j = 0;
@@ -33,8 +35,12 @@ export function brhSlope(u, v) {
   );
 }
 
-export function brhGround(lawn, grass, data) {
-  const row = (r, i) => {
+export function brhGround(
+  lawn: any,
+  grass: MeshStandardMaterial,
+  data: Campus,
+) {
+  const row = (r: number[], i: number): [number, number, number] => {
     const [x, z] = point(transect[i], r[0]);
     return [x, r[i + 1] - 0.018, z];
   };

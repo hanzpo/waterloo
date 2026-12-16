@@ -13,7 +13,11 @@ const higher = [
   43.894, 44.556, 45.215, 45.837, 48.046,
 ];
 
-export function galleryStation(index, radius, tall = true) {
+export function galleryStation(
+  index: number,
+  radius: number,
+  tall = true,
+): [number, number, number] {
   const centre = tall ? [17.1868, -46.5254] : [17.1209, -46.509];
   const angle = (Math.PI * index) / 32 - 0.754;
   return [

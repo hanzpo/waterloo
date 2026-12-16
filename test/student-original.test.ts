@@ -1,3 +1,4 @@
+import type { Point } from "../src/types.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Raycaster, Vector3 } from "three";
@@ -16,24 +17,27 @@ import {
 
 const { world, doors } = await offlineWorld({ withBuildings: ["SLC"] });
 const { pad, tub } = await import("../src/student-hall-seating.ts");
-const at = (u, v, y = mainLevel) => [...union.point(u, v), y];
-const cast = indexRoutes(world.group);
+const at = (u: number, v: number, y = mainLevel): [number, number, number] => [
+  ...union.point(u, v),
+  y,
+];
+const cast = indexRoutes(world.group as any);
 const visible = ["SLC", "SLC Great Hall", "SLC Market", "SLC Brubakers"].map(
   (name) => world.group.getObjectByName(name),
 );
 
 for (const [title, path] of walks.filter(([name]) =>
   /^SLC (Ring Road|ramp to Flock|1502|1503|1534|Bomber|1510 and multipurpose|Marketplace to Great|1124)/.test(
-    name,
+    name as any,
   ),
 )) {
   test(title + " with original hall furnishings", () => {
-    walkBothWays(world.walls, path, path[0][2], doors);
+    walkBothWays(world.walls, path as any, path[0][2], doors);
   });
 }
 test("1504 has level turns, no gap in the ramp and clearance under the joinery", () => {
   for (const [name, route] of walks.filter(([name]) =>
-    /^SLC (ramp to Flock|1502)/.test(name),
+    /^SLC (ramp to Flock|1502)/.test(name as any),
   )) {
     for (let i = 1; i < route.length; i++) {
       const [a, b] = route[i - 1],
@@ -120,7 +124,7 @@ test("A visitor can pass the 0101 desk into the front repair bay", () => {
 
 test("The 1124 landing and both 1501 pairs are free of the old paving and basement headers", () => {
   const group = [...visible, world.group.getObjectByName("SLC B")];
-  const probes = [];
+  const probes: number[][] = [];
   for (let u = 34.31; u <= 40.71; u += 0.067) probes.push([u, 20.333]);
   for (let v = 20.294; v <= 29.92; v += 0.07) probes.push([13.929, v]);
   for (const [u, v] of probes) {

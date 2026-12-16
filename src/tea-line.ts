@@ -1,3 +1,7 @@
+import type { Player } from "./motion.ts";
+import type { journey } from "./commuters.ts";
+import type { quadLane } from "./laurier-quad-walks.ts";
+import type { Car } from "./types.ts";
 import { elora } from "./elora-floor.ts";
 import { delta } from "./motion.ts";
 
@@ -23,7 +27,7 @@ const stops = marks.map(m => m - marks[11]);
 const order = stops[13], exit = stops[17];
 const [focusX, focusZ] = elora.point(34, 3.45);
 const points = path.map(([u,v]) => elora.point(u,v));
-const clamp = (x, limit) => Math.min(limit, Math.max(-limit, x));
+const clamp = (x: number, limit: number) => Math.min(limit, Math.max(-limit, x));
 
 // Spaces across the two Hooland doors and beside the northwest pier stay
 // clear when the line stops, even as customers advance past these points.
@@ -39,10 +43,22 @@ for (const next of [
   waiting.push(stops[i-1] + f * (stops[i] - stops[i-1]));
 }
 
-function customer(s, pace, side, look, openDoor) {
+export interface Lane {
+  h: number;
+  pace: number;
+  distance: number;
+  done: boolean;
+  target: number;
+  at: () => { x: number; z: number; speed: number; angle: number };
+  step: (dt: number) => void;
+  keep: (p: Car, x: number, z: number) => void;
+  y?: any;
+}
+
+function customer(s: number, pace: number, side: number, look: number, openDoor: (a: { x: number; z: number; y: any }) => void) {
   let i = 1, speed = 0, facing = 0, called = false;
   const pos = { x:0, z:0, speed:0, angle:0 };
-  const sample = (initial, dt) => {
+  const sample = (initial: boolean, dt: number) => {
     while (i < path.length - 1 && s > stops[i]) i++;
     const a = points[i-1], b = points[i], len = stops[i] - stops[i-1];
     const dx = (b[0] - a[0]) / len, dz = (b[1] - a[1]) / len;
@@ -62,13 +78,13 @@ function customer(s, pace, side, look, openDoor) {
     pos.speed = speed;
   };
   sample(true,0);
-  const lane = {
+  const lane: Lane = {
     h: 0, pace,
     get distance() { return s; },
-    get done() { return s >= stops.at(-1); },
+    get done() { return s >= stops.at(-1)!; },
     target: s,
     at: () => pos,
-    step(dt) {
+    step(dt: number) {
       const remaining = Math.max(0, lane.target - s);
       const desired = Math.min(pace, Math.sqrt(remaining*3.98));
       speed = Math.max(0,speed+clamp(desired-speed,dt*2.033));
@@ -84,7 +100,7 @@ function customer(s, pace, side, look, openDoor) {
         called = true;
       }
     },
-    keep(p, x, z) {
+    keep(p: Car, x: number, z: number) {
       // Don't dodge through a planter, counter or door jamb. The pedestrian
       // controller still handles giving way, looking at a player and reacting.
       const limit = s > -1.2 && s < exit ? 0.114 : 0.539;
@@ -95,19 +111,21 @@ function customer(s, pace, side, look, openDoor) {
   return lane;
 }
 
-export function teaLine({ phone, free, start, release, openDoor }) {
+export interface Options { phone: boolean; free: () => { n: Player; on: boolean; kind: null } | undefined; start: (slot: any, kind: string, lane: any) => any; release: (slot: { n: Player; on: boolean; kind: null; spot?: any; route?: any; side?: any; state?: any }) => void; openDoor: (n: any) => any }
+
+export function teaLine({ phone, free, start, release, openDoor }: Options) {
   const capacity = phone ? 15 : 30;
-  const customers = [];
-  let nextArrival = 0, serving, seed = true;
-  function arrive(distance) {
+  const customers: ({ slot: any; lane: { h: number; pace: number; distance: number; done: boolean; target: number; at: () => { x: number; z: number; speed: number; angle: number }; step: (dt: any) => void; keep: (p: any, x: any, z: any) => void }; screen: boolean; time: number })[] = [];
+  let nextArrival = 0, serving: { slot: any; lane: { h: number; pace: number; distance: number; done: boolean; target: number; at: () => { x: number; z: number; speed: number; angle: number }; step: (dt: any) => void; keep: (p: any, x: any, z: any) => void }; screen: boolean; time: number } | undefined, seed = true;
+  function arrive(distance: number) {
     const slot = free();
     if (!slot) return;
-    const lane = customer(distance, (1.26 + Math.random()*0.284)*slot.n.stature,
+    const lane = customer(distance, (1.26 + Math.random()*0.284)*slot.n.stature!,
       (Math.random()-0.5)*0.345,(Math.random()-0.5)*0.975,openDoor);
     start(slot,"tea",lane);
     customers.push({ slot, lane, screen:Math.random()<0.48, time: 6.5+Math.random()*6 });
   }
-  return (dt, player) => {
+  return (dt: number, player: Car) => {
     const distance = Math.hypot(player.x-focusX, player.z-focusZ);
     if (distance > 77 && !customers.length) { seed = true; return; }
     for (let i = customers.length-1; i>=0; i--) {
@@ -140,20 +158,20 @@ export function teaLine({ phone, free, start, release, openDoor }) {
     let rank = 0, ahead = Infinity;
     for (const person of customers) {
       const { lane, slot:{ n } } = person;
-      lane.y = n.y;
+      (lane as any).y = n.y;
       if (person === serving && lane.distance === order && n.free() && !n.down) {
         person.time -= dt;
-        if (person.time <= 0) person.leaving = true;
+        if (person.time <= 0) (person as any).leaving = true;
       }
       if (person === serving && lane.distance >= exit + 0.27) serving = undefined;
-      const queueing = !(person === serving || person.leaving);
+      const queueing = !(person === serving || (person as any).leaving);
       if (queueing && !rank && !serving && distance < 83 && lane.distance >= -0.01)
         serving = person;
-      const target = person.leaving ? stops.at(-1) : person === serving ? order :
+      const target = (person as any).leaving ? stops.at(-1) : person === serving ? order :
         waiting[rank++ + (serving && serving.lane.distance < 1.197 ? 1 : 0)];
-      lane.target = Math.min(target, ahead - 0.923);
+      lane.target = Math.min(target!, ahead - 0.923);
       ahead = lane.distance;
-      n.phoneOut = person.screen && person !== serving && !person.leaving;
+      n.phoneOut = person.screen && person !== serving && !(person as any).leaving;
     }
   };
 }

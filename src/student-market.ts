@@ -1,3 +1,7 @@
+import type { Build } from "./build.ts";
+import type { Walls } from "./motion.ts";
+import type { Flight } from "./levels.ts";
+import type { atriumStair } from "./student-atrium.ts";
 import { atriumCut } from "./student-foyer-floor.ts";
 import {
   northEdge,
@@ -44,7 +48,12 @@ import {
 const guard = 0x292a2d,
   timber = 0xac7345,
   buff = 0xd7d2bd;
-export const rectangle = (l, n, r, s) => [
+export const rectangle = (
+  l: number,
+  n: number,
+  r: number,
+  s: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [l, n],
   [r, n],
   [r, s],
@@ -52,7 +61,13 @@ export const rectangle = (l, n, r, s) => [
 ];
 // WUSA's grey metal rails have horizontal strakes with a maple cap.
 // The open side of the stair stays visible from both ends of the atrium.
-function railRun(b, [x, z], [r, s], h, finish = h) {
+function railRun(
+  b: Build,
+  [x, z]: number[],
+  [r, s]: number[],
+  h: number,
+  finish = h,
+) {
   const start = [x, h, z],
     end = [r, finish, s],
     count = Math.ceil(Math.hypot(x - r, z - s) / 1.43);
@@ -95,7 +110,12 @@ function railRun(b, [x, z], [r, s], h, finish = h) {
     }
   }
 }
-export function solidRamp(b, f, material, inset = 0) {
+export function solidRamp(
+  b: Build,
+  f: Flight,
+  material: T.MeshStandardMaterial,
+  inset = 0,
+) {
   const cuts = f.landing
     ? [0, f.start, f.start + f.landing, f.run]
     : [0, f.run];
@@ -127,7 +147,16 @@ export function solidRamp(b, f, material, inset = 0) {
     for (const side of [w, -w]) rail(b, f.at(l, side), f.at(r, side), a, c);
   }
 }
-export function grade(b, l, r, n, s, first, last, material) {
+export function grade(
+  b: Build,
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+  first: number,
+  last: number,
+  material: T.MeshStandardMaterial,
+) {
   const p = rectangle(l, n, r, s);
   b.face(
     p.map(([x, z]) => [x, z === n ? first : last, z]),
@@ -136,7 +165,7 @@ export function grade(b, l, r, n, s, first, last, material) {
     [0, 2, 1, 0, 3, 2],
   );
 }
-function ringLobby(b) {
+function ringLobby(b: Build) {
   const stone = 0x716e64,
     chalk = 0xebe5d9,
     oak = 0xa27c4e;
@@ -329,7 +358,7 @@ function ringLobby(b) {
   b.walls.rect(14.953, 16.527, 0.759, 0.887, false);
 }
 
-export function courtAccess(b) {
+export function courtAccess(b: Build) {
   // The concrete retaining cheek in the Bike Centre photo is below the
   // west window bank. One approach from Ring Road serves two elevations.
   b.floor(
@@ -503,7 +532,13 @@ export function courtAccess(b) {
   for (const v of [17.815, 20.628, 24.256])
     b.pole(12.83, 3.784, v, 0.237, 0.048, 0xffffff, 0, 0, 0, t.lit);
 }
-function guards(b, walls, points, y, intervals) {
+function guards(
+  b: Build,
+  walls: Walls,
+  points: number[][],
+  y: number,
+  intervals: number[][],
+) {
   const layer = floorWalls(walls.between(y - 0.461, y + 0.806), union);
   for (const [a, c] of intervals) {
     railRun(b, points[a], points[c], y);
@@ -551,16 +586,20 @@ const roomSide = [
   [5.028, -24.976],
   ...studyBay,
 ];
-const unionThird = [...west, union.local(...northEdge[0]), ...roomSide];
+const unionThird = [
+  ...west,
+  union.local(...(northEdge[0] as [number, number])),
+  ...roomSide,
+];
 export const thirdDeck = [
   ...west,
-  ...northEdge.map((p) => union.local(...p)),
+  ...northEdge.map((p) => union.local(...(p as [number, number]))),
   ...roomSide,
 ];
 // Cast stair and grey enamel rails in the Lower Atrium. Each flight
 // terminates at the true nosing of the next landing. The lower corner
 // steps can be approached from the newspaper office or the atrium.
-function marketFlight(b, f) {
+function marketFlight(b: Build, f: ReturnType<typeof atriumStair>) {
   const stone = 0xaaa9a3,
     treads = 0x727576,
     strip = 0xd7d6c7;
@@ -672,7 +711,14 @@ function marketFlight(b, f) {
       railRun(b, [u, z], [to, z], y, h);
   }
 }
-function balconyRail(b, walls, loop, y, start, end) {
+function balconyRail(
+  b: Build,
+  walls: Walls,
+  loop: number[][],
+  y: number,
+  start: number,
+  end: number,
+) {
   const join = loop.length - 1;
   guards(
     b,
@@ -689,10 +735,10 @@ function balconyRail(b, walls, loop, y, start, end) {
     [2, 3],
   ]);
 }
-export function marketplace(b, walls) {
+export function marketplace(b: Build, walls: Walls) {
   b.floor(mainPlate, mainLevel, t.slateTile, [
     eye,
-    atriumCut.map((q) => union.local(...q)),
+    atriumCut.map((q) => union.local(...(q as [number, number]))),
     // Cut through the atrium tiles at the foot of the PAC ramp. The
     // flat surface would otherwise shimmer through the shallow incline.
     [
@@ -700,7 +746,7 @@ export function marketplace(b, walls) {
       [52.732, -31.041],
       [52.732, -29.636],
       [44.881, -29.636],
-    ].map((q) => union.local(...courtPoint(...q))),
+    ].map((q) => union.local(...courtPoint(...(q as [number])))),
   ]);
   b.floor(westApproach, flex, pouredFloor());
   b.floor(secondDeck, balcony, t.broadloom, [
@@ -769,9 +815,11 @@ export function marketplace(b, walls) {
     [nestDeck, nestLevel],
     [studyDeck, studyLevel],
   ]) {
-    const points = plate.map((p) => union.local(...p));
-    b.floor(points, height, t.broadloom);
-    b.floor(points, height - 0.351, t.path, [], true);
+    const points = (plate as any).map((p: any) =>
+      union.local(...(p as [any, any])),
+    );
+    b.floor(points, height as number, t.broadloom);
+    b.floor(points, (height as number) - 0.351, t.path, [], true);
   }
   balconyRail(b, walls, eye, mainLevel, -2.919, -1.157);
   // 1520 stops at 02. Leave the landing side open, with a continuous
@@ -869,7 +917,7 @@ export function marketplace(b, walls) {
   // One continuous ceiling on the high side of 3812. A second grid
   // at this grade would show through at the study-room corridor turn.
   b.floor(
-    studyDeck.map((p) => union.local(...p)),
+    studyDeck.map((p) => union.local(...(p as [number, number]))),
     studyLevel + 2.368,
     soffit,
     [],
@@ -880,7 +928,7 @@ export function marketplace(b, walls) {
     [secondDeck, [upperEye, stairOpening, ...meetingWells], balcony],
     [unionThird, [stairOpening], lounge],
   ]) {
-    b.floor(loop, y - 0.352, soffit, holes, true);
+    b.floor(loop as any, (y as number) - 0.352, soffit, holes as any, true);
   }
   for (const [height, width] of [
     [mainLevel, 1.081],

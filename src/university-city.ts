@@ -1,3 +1,4 @@
+import type { CityTile } from "./types.ts";
 import { columbiaTile } from "./columbia-city.ts";
 import { lesterTile } from "./lester-sites.ts";
 import { trimTile } from "./city-overlap.ts";
@@ -16,7 +17,7 @@ const roads = [
   [825.2,165.1],[815.9,125.2],[816.4,140.6],[814,62.7],[813.3,39.9],[764.6,135.1],
   // Plaza walk, Lester corner and both cycle lanes.
   [788.3,165.6],[782.3,165.6],[736.4,163.9],[623.2,183.8],[802.2,158.8],
-  [809.2,165.2],[812.2,184.9,row=>row.length===5],[817.1,187.5],
+  [809.2,165.2],[812.2,184.9,(row: any)=>row.length===5],[817.1,187.5],
   [830.2,187.7],[915.2,165.7],[823,165.6],[811.8,183.8],[830.3,169],
   [884.9,163.9],[899.7,165.9],
   // Back lanes and both entrances into the two Lester parking lots.
@@ -39,7 +40,7 @@ const tie = new Map([
   ["834.1,183.6", [1, 913.01, 184.24]],
 ]);
 
-export function universityTile(key, data) {
+export function universityTile(key: string, data: CityTile) {
   data = columbiaTile(key, data);
   data = lesterTile(key, data);
   if (key === "2_1")
@@ -74,7 +75,7 @@ export function universityTile(key, data) {
   if (key !== "1_0" && key !== "2_0") return data;
   const west = key === "1_0" ? 4000 : 8000;
   const tile = trimTile(key, data, {
-    roads,
+    roads: roads as any,
     buildings: [
       [666.8, 344.8], // Beck Hall now shares the Grand Commons gallery.
       [756.2, 98.3], // 140 University, replaced by the measured supermarket.
@@ -103,7 +104,7 @@ export function universityTile(key, data) {
       [868.6, 222.6],
     ],
   });
-  const ribbons = [];
+  const ribbons: number[][] = [];
   for (const road of tile.r) {
     const [kind, ...line] = road;
     const k = (west + line[0]) / 10 + "," + line[1] / 10;
@@ -113,7 +114,7 @@ export function universityTile(key, data) {
     } else if (kind === 7 && k === "1011.9,165.7") {
       ribbons.push([7, ...line.slice(0, 4), 1130, 1703]);
     } else if (tie.has(k)) {
-      const [n, x, z] = tie.get(k);
+      const [n, x, z] = tie.get(k)!;
       const next = line.slice(2 * n);
       if (x !== undefined)
         next.unshift(Math.round(x * 10) - west, Math.round(z * 10));

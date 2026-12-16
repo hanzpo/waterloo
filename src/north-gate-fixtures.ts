@@ -1,3 +1,6 @@
+import type { ringPaving } from "./ring-paving.ts";
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { gatewayGardens } from "./north-gardens.ts";
 import { canvas, PI, textures as t } from "./build.ts";
 import { northGrade } from "./north-grade.ts";
@@ -12,7 +15,7 @@ import {
 
 // The old crossing is offset west of the R walk. Its west end shortens
 // at the shoulder return. One strip carries all six weathered colours.
-function crossing(b, p) {
+function crossing(b: Build, p: ReturnType<typeof ringPaving>) {
   const m = p.white.clone();
   m.map = canvas(64, 8, (g, w, h) => {
     const colours = [
@@ -30,7 +33,11 @@ function crossing(b, p) {
       g.fillRect(5 + i * 9, 0, 9, h);
     });
   });
-  const row = (z, l = z, r = z) => [
+  const row = (
+    z: number,
+    l = z,
+    r = z,
+  ): [[number, number], [number, number]] => [
     [-11.923 + 0.0151 * (l + 379.215), l],
     [-10.302 + 0.0089 * (r + 379.215), r],
   ];
@@ -57,13 +64,13 @@ function crossing(b, p) {
   }
 }
 
-function direction(g, w, h) {
+function direction(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#151819";
   g.fillRect(0, 0, w, h);
   for (const [j, side, lot] of [
     [0, "West", "M"],
     [1, "East", "N"],
-  ]) {
+  ] as [number, string, string][]) {
     const y = h * (0.186 + j * 0.46);
     g.fillStyle = "#eeb64e";
     g.beginPath();
@@ -82,7 +89,13 @@ function direction(g, w, h) {
     g.fillText(lot, w * 0.719, y + h * 0.188);
   }
 }
-export function keepRight(b, x, z, a, y = northGrade(x, z) ?? 0) {
+export function keepRight(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  y = northGrade(x, z) ?? 0,
+) {
   const at = frame(x, z, a);
   b.box(x, y + 0.97, z, 0.041, 1.94, 0.051, 0x949592, a);
   const [f, g] = at(0, 0.031);
@@ -129,11 +142,11 @@ const planters = [
   [5.119, -366.309],
   [14.064, -366.215],
 ];
-function bin(b, x, z) {
+function bin(b: Build, x: number, z: number) {
   const at = frame(x, z, -0.006);
   // The clockwise rim as seen from the pavement, starting at the
   // western end of the long face. The inside edge returns to the soil.
-  function ring(w, d, c, h) {
+  function ring(w: number, d: number, c: number, h: number) {
     return [
       [-w + c, -d],
       [w - c, -d],
@@ -153,7 +166,7 @@ function bin(b, x, z) {
   const inner = ring(0.58, 0.363, 0.021, 0.647);
   const soil = ring(0.579, 0.362, 0.021, 0.609);
   b.box(x, 0.06, z, 1.09, 0.069, 0.702, 0x514941, -0.006);
-  function strip(inside, outside) {
+  function strip(inside: number[][], outside: number[][]) {
     for (let i = 0; i < 8; i++) {
       const j = (i + 1) % 8;
       const face = [inside[i], outside[i], outside[j], inside[j]];
@@ -175,7 +188,7 @@ function bin(b, x, z) {
   b.contact(x, z, 1.76, 1.237, 0.042, -0.006);
   b.walls.between(-0.053, 0.684).rect(x, z, 1.276, 0.842, false);
 }
-function matthewsStop(b) {
+function matthewsStop(b: Build) {
   // The Hallman stop has a small placard on a timber stake instead of
   // the broad blue platform flags at University of Waterloo station.
   const x = 12.949,
@@ -205,7 +218,7 @@ function matthewsStop(b) {
   );
   post(b, x, z, 0.063, 3.06);
 }
-function speed(b, p) {
+function speed(b: Build, p: ReturnType<typeof ringPaving>) {
   const x = -18.476,
     z = -380.196,
     a = PI * 0.5 + 0.006,
@@ -247,7 +260,7 @@ function speed(b, p) {
   );
   post(b, x, z, 0.047, 2.519);
 }
-function forecourt(b) {
+function forecourt(b: Build) {
   board(b, 9.31, -362.055, PI + 0.026, 2.267, 1.042, direction);
   for (const [x, z] of planters) bin(b, x, z);
   // Concrete bench feet carry a timber seat and two pitched back rails.
@@ -266,7 +279,7 @@ function forecourt(b) {
     b.walls.below(0.9).rect(x, z, 1.924, 0.443, false);
   }
 }
-function avenues(data) {
+function avenues(data: Campus) {
   for (const tree of data.trees) {
     const [x, z] = tree;
     if (x === 17.22 && z === -396.19)
@@ -287,7 +300,11 @@ function avenues(data) {
     [15.61, -361.996, 1, 0.357, 0.449],
   );
 }
-export function gatewayDetails(b, data, p) {
+export function gatewayDetails(
+  b: Build,
+  data: Campus,
+  p: ReturnType<typeof ringPaving>,
+) {
   crossing(b, p);
   northStop(b, -14.22, -369.785, -PI / 2);
   northStop(b, 42.704, -379.963, PI / 2);

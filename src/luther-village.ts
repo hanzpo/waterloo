@@ -1,3 +1,7 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Point } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import * as T from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -17,14 +21,14 @@ const images = {
   copper: [18, 30, 6, 2], band: [24, 30, 8, 2],
 };
 
-const ground = ([x, z]) => parkGrade(x, z) ?? 0;
-const middle = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+const ground = ([x, z]: Point | number[]) => parkGrade(x, z) ?? 0;
+const middle = (a: number[], b: number[]): [number, number] => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const limestone = 0xd5d0c5;
 const sill = 0xe0ded8;
-let material, screen;
+let material: T.MeshStandardMaterial, screen: T.MeshStandardMaterial;
 
-function inset(ring, width) {
-  const normals = ring.map(([x, z], i) => {
+function inset(ring: number[][], width: number) {
+  const normals = ring.map(([x, z], i): [number, number] => {
     const [u, v] = ring[(i + 1) % ring.length];
     const length = Math.hypot(u - x, v - z);
     return [(z - v) / length, (u - x) / length];
@@ -37,7 +41,7 @@ function inset(ring, width) {
   });
 }
 
-function pitched(m, ring, y, top, insetWidth, skin) {
+function pitched(m: FrontageMesh, ring: number[][], y: number, top: number, insetWidth: number, skin: string) {
   const ridge = inset(ring, insetWidth);
   for (let i = 0; i < ring.length; i++) {
     const j = (i + 1) % ring.length;
@@ -46,7 +50,7 @@ function pitched(m, ring, y, top, insetWidth, skin) {
   return ridge;
 }
 
-function pediment(m, trim, f, y, clock = false) {
+function pediment(m: FrontageMesh, trim: FrontageMesh, f: Frontage, y: number, clock = false) {
   const c = f.length / 2, w = clock ? 4.64 : 3.64, h = clock ? 3.7 : 2.52;
   f.deck(c - w, c + w, 0.16, 0, y, sill);
   trim.face(f.point(c - w), f.point(c + w)).panel(0, 2 * w, y, y + h, clock ? "clock" : "gable", 0.15);
@@ -56,7 +60,7 @@ function pediment(m, trim, f, y, clock = false) {
     [y + h, y], [y, y + h], "roof");
 }
 
-function balconies(trim, f, l, r, base, height) {
+function balconies(trim: FrontageMesh, f: Frontage, l: number, r: number, base: number, height: number) {
   f.bays(l, r, base, base + height * 4, 1, 4, "terrace");
   l += 0.11;
   r -= 0.11;
@@ -70,7 +74,7 @@ function balconies(trim, f, l, r, base, height) {
   }
 }
 
-function portico(m, f, center, depth, half, y, top) {
+function portico(m: FrontageMesh, f: Frontage, center: number, depth: number, half: number, y: number, top: number) {
   const l = center - half, r = center + half;
   f.box(l, r, top - 0.42, top, 0, depth, "fascia", limestone);
   for (const x of [l + 0.29, r - 0.29]) {
@@ -86,7 +90,7 @@ const eave = 12.97, link = 3.45;
 const corners = new Set([58, 78]);
 const bays = new Set([0, 2, 54, 55, 57, 59, 61, 67, 68, 76, 77, 79]);
 
-function atriumFace(m, trim, a, b, id) {
+function atriumFace(m: FrontageMesh, trim: FrontageMesh, a: number[], b: number[], id: number) {
   const f = m.face(a, b), w = f.length, c = w / 2;
   const floor = ground(middle(a, b));
   const foot = Math.min(ground(a), ground(b), floor) - 0.37;
@@ -109,7 +113,7 @@ function atriumFace(m, trim, a, b, id) {
       f.bays(0, w, y + 0.5, first - 0.2, Math.max(1, Math.round(w / 4.1)), 1, w < 2.2 ? "blank" : "upper");
     }
     f.panel(0, w, first - 0.2, first, "trim");
-    function bay(l, r, skin) {
+    function bay(l: number, r: number, skin: string) {
       const a = f.point(l), b = f.point(r), x = f.point(l + 0.59, 0.59), z = f.point(r - 0.59, 0.59);
       const top = eave - 0.34;
       if (r - l < 2.36 || !(main || corners.has(id))) {
@@ -123,7 +127,7 @@ function atriumFace(m, trim, a, b, id) {
         glass.bays(0, glass.length, first, top, 1, 4, end === z ? skin : "corner");
       }
     }
-    function pair(l, r, variant) {
+    function pair(l: number, r: number, variant: number) {
       const single = r - l < 3.92;
       for (let i = 0; i < 3; i++) {
         const skin = single ? "brownSingle" : (i + variant) % 3 === 1 ? "brownLight" : "brown";
@@ -160,7 +164,7 @@ function atriumFace(m, trim, a, b, id) {
   if (main || corners.has(id)) pediment(m, trim, f, eave, main);
 }
 
-function atrium(m, trim, p) {
+function atrium(m: FrontageMesh, trim: FrontageMesh, p: number[][]) {
   const ids = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 54, 55, 56, 57, 58, 59, 60, 61,
     66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79];
   const ring = ids.map(i => p[i]);
@@ -184,7 +188,7 @@ function atrium(m, trim, p) {
   }
 }
 
-function sunshine(m, p) {
+function sunshine(m: FrontageMesh, p: number[][]) {
   const ring = p.slice(17, 41);
   for (let i = 0; i < ring.length; i++) {
     const a = ring[(i + 1) % ring.length], b = ring[i];
@@ -217,14 +221,14 @@ function sunshine(m, p) {
   plant.box(0, plant.length, 14.91, 17.72, -4.7, 0, "vent", limestone, true);
 }
 
-function octagon(x, z, rx, rz) {
+function octagon(x: number, z: number, rx: number, rz: number) {
   const a = Math.SQRT2 - 1;
   return [[-1, -a], [-a, -1], [a, -1], [1, -a], [1, a], [a, 1], [-a, 1], [-1, a]]
     .map(([s, t]) => [x + rx * s, z + rz * t]);
 }
 
-function cupola(m, trim) {
-  const ring = (u, v = u) => octagon(313.21, 1044.73, u, v);
+function cupola(m: FrontageMesh, trim: FrontageMesh) {
+  const ring = (u: number, v = u) => octagon(313.21, 1044.73, u, v);
   const base = ring(8.12, 5.91), lantern = ring(1.8), brim = ring(2.02);
   const neck = ring(0.94), finial = ring(0.073);
   for (let i = 0; i < 8; i++) {
@@ -241,7 +245,7 @@ function cupola(m, trim) {
   m.cap(finial, 13.94, 0x303337);
 }
 
-function awning(m, trim, f, c, y) {
+function awning(m: FrontageMesh, trim: FrontageMesh, f: Frontage, c: number, y: number) {
   const metal = 0x333334, w = 2.06, d = 5.64;
   const height = y + 3.2;
   const a = f.point(c - w, d), b = f.point(c + w, d);
@@ -253,7 +257,7 @@ function awning(m, trim, f, c, y) {
       m.collision(p, p, 0.09, bottom - 0.12, height);
     }
   }
-  const arch = t => height + 1.12 * (1 - 2.83 * (t - 0.5) ** 2);
+  const arch = (t: number) => height + 1.12 * (1 - 2.83 * (t - 0.5) ** 2);
   for (let i = 0; i < 10; i++) {
     const l = c - w + 2 * w * i / 10, r = l + w / 5;
     const z = arch(i / 10), h = arch((i + 1) / 10);
@@ -263,7 +267,7 @@ function awning(m, trim, f, c, y) {
   m.wall(b, f.point(c + w), height, arch(1), metal);
 }
 
-function centre(m, trim, p) {
+function centre(m: FrontageMesh, trim: FrontageMesh, p: number[][]) {
   const ids = [11, 12, 13, 14, 15, 16, 17, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54];
   const ring = ids.map(k => p[k]);
   m.cap(ring, link, "flat");
@@ -316,11 +320,11 @@ function centre(m, trim, p) {
 
 // Both drives are part of the sloped park mesh. Meet its coordinates
 // at the kerbs and take each corner height from the same triangles.
-function landings(m, p) {
-  function apron(a, b, c, d, nx, nz) {
-    const lerp = (u, v, t) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t];
-    const at = (i, j) => lerp(lerp(a, b, i / nx), lerp(c, d, i / nx), j / nz);
-    const y = pt => ground(pt) + 0.022;
+function landings(m: FrontageMesh, p: number[][]) {
+  function apron(a: Point, b: Point, c: number[] | Point, d: number[] | Point, nx: number, nz: number) {
+    const lerp = (u: number[], v: number[], t: number): [number, number] => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t];
+    const at = (i: number, j: number) => lerp(lerp(a, b, i / nx), lerp(c, d, i / nx), j / nz);
+    const y = (pt: [number, number]) => ground(pt) + 0.022;
     for (let i = 0; i < nx; i++) {
       for (let j = 0; j < nz; j++) {
         const l = at(i, j), u = at(i, j + 1), v = at(i + 1, j + 1), r = at(i + 1, j);
@@ -339,7 +343,7 @@ function landings(m, p) {
     east.point(z - 4.72, 4.19), east.point(z + 4.72, 4.5), 5, 3);
 }
 
-function marker(m) {
+function marker(m: FrontageMesh) {
   const a = [209.73, 949.6], b = [206.5, 951.32], f = m.face(a, b);
   const y = ground(middle(a, b)), w = f.length;
   f.box(-0.09, w + 0.09, y - 0.29, y + 0.49, -0.91, 0.09, "limestone", limestone, true);
@@ -351,7 +355,7 @@ function marker(m) {
   f.stop(0, w, -0.4, 0.52, y - 0.27, y + 2.55);
 }
 
-export function lutherVillage(key, data, group, edges, details, road, path) {
+export function lutherVillage(key: string, data: CityTile, group: T.Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "0_2") return data;
   const block = data.b.find(row => wayID(row) === 3386885717);
   if (!block) return data;

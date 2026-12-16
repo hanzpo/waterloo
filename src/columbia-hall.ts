@@ -1,3 +1,7 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -20,9 +24,9 @@ const images = {
   apron: [16, 23, 16, 9],
 };
 const { point } = hallSite;
-let material;
+let material: MeshStandardMaterial;
 
-function recess(m, f, a, b, h, inset, name) {
+function recess(m: FrontageMesh, f: Frontage, a: number, b: number, h: number, inset: number, name: string) {
   f.panel(a, b, 0, h, name, -inset);
   f.deck(a, b, 0, -inset, h, "soffit");
   m.wall(f.point(a, 0), f.point(a, -inset), 0, h, "jamb");
@@ -31,7 +35,7 @@ function recess(m, f, a, b, h, inset, name) {
   for (const d of [a, b]) m.collision(f.point(d), f.point(d, -inset));
 }
 
-function doors(m, f, h) {
+function doors(m: FrontageMesh, f: Frontage, h: number) {
   const mid = f.length / 2;
   for (const [a, b] of [[0, 0.82], [mid - 0.49, mid + 0.49], [f.length - 0.82, f.length]]) {
     f.panel(a, b, 0, h, "pier");
@@ -43,7 +47,7 @@ function doors(m, f, h) {
   }
 }
 
-function frontage(m, f, i, h) {
+function frontage(m: FrontageMesh, f: Frontage, i: number, h: number) {
   const w = f.length;
   if (i === 18 || i === 32) return doors(m, f, h);
   if (i === 10) {
@@ -76,11 +80,11 @@ function frontage(m, f, i, h) {
   }
 }
 
-function walls(m) {
+function walls(m: FrontageMesh) {
   // The fascia projects 56 cm from the wall plane. Offset each square
   // corner once so the mitres share both points at each end of the soffit.
   const corners = eaves.map(([u, v], i) => {
-    const [a, b] = eaves.at(i - 1), [c, d] = eaves[(i + 1) % eaves.length];
+    const [a, b] = eaves.at(i - 1)!, [c, d] = eaves[(i + 1) % eaves.length];
     return point(u + 0.56 * Math.sign(d - b), v - 0.56 * Math.sign(c - a));
   });
   eaves.forEach(([u, v, start, end, distance, peak], i) => {
@@ -90,7 +94,7 @@ function walls(m) {
     const bays = (i >= 17 && i <= 19) || i === 32 || i === 33;
     const h = bays ? 4.28 : i >= 20 && i <= 31 ? 4.04 : 3.4;
     frontage(m, f, i, h);
-    function rim(l, r, a, b) {
+    function rim(l: number, r: number, a: number, b: number) {
       const p = outer.point(l), q = outer.point(r);
       const left = f.point(l * f.length / outer.length), right = f.point(r * f.length / outer.length);
       m.wall(p, q, [a - 0.18, b - 0.18], [b, a], "trim");
@@ -101,7 +105,7 @@ function walls(m) {
       rim(0, distance, start, peak);
       rim(distance, outer.length, peak, end);
     } else rim(0, outer.length, start, end);
-    const previous = eaves.at(i - 1)[3];
+    const previous = eaves.at(i - 1)![3];
     if (start !== previous)
       m.wall(point(u, v), corners[i], Math.min(start, previous) - 0.18, Math.max(start, previous) - 0.18, "trim");
     if ([6, 10, 18, 22, 30, 32].includes(i)) {
@@ -115,12 +119,12 @@ function walls(m) {
   }
 }
 
-export function columbiaHall(key, data, group, edges, details, road, path) {
+export function columbiaHall(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-6_-2") return data;
   material ??= new MeshStandardMaterial({
     map: texture("art/ColumbiaHall"), roughness: 0.71, vertexColors: true, side: DoubleSide,
   });
-  material.map.flipY = false;
+  material.map!.flipY = false;
   const m = frontageMesh(group, edges, { images, material });
   hallTiles(group, m);
   walls(m);

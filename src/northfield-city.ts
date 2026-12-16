@@ -1,9 +1,10 @@
+import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 
-const lots = {
+const lots: any = {
   "3_-7": {
     roads: [
-      [1351.2, -2647.6, (row) => row[0] === 7 && row.length === 5],
+      [1351.2, -2647.6, (row: any[]) => row[0] === 7 && row.length === 5],
       [1381.4, -2647.2],
       [1368.2, -2617.4],
       [1376, -2647.6],
@@ -37,6 +38,6 @@ const lots = {
   },
 };
 
-export function northfieldTile(key, data) {
+export function northfieldTile(key: string, data: CityTile) {
   return lots[key] ? trimTile(key, data, lots[key]) : data;
 }

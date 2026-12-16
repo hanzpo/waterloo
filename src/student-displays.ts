@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { MeshStandardMaterial, RepeatWrapping } from "three";
 import { canvas, textures as t, PI } from "./build.ts";
 import { axes } from "./plan.ts";
@@ -17,7 +18,14 @@ const notices = [
   ["The Bomber", "#19232e", "#ead590"],
   ["Imprint", "#e3ded7", "#2d2b2b"],
 ];
-export function noticeboard(g, w, h, col = 8, seed = 0, paper = "#b69a50") {
+export function noticeboard(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  col = 8,
+  seed = 0,
+  paper = "#b69a50",
+) {
   g.fillStyle = paper;
   g.fillRect(0, 0, w, h);
   const W = w / (col + 0.4),
@@ -65,7 +73,7 @@ export function noticeboard(g, w, h, col = 8, seed = 0, paper = "#b69a50") {
   }
 }
 
-export function tiledBrick(colour) {
+export function tiledBrick(colour: string) {
   const map = canvas(256, 128, (g, w, h) => {
     g.fillStyle = "#7a7569";
     g.fillRect(0, 0, w, h);
@@ -83,9 +91,18 @@ export function tiledBrick(colour) {
 
 // Cash register and customer keypad, with a wedge foot under each screen.
 // Positive local Z faces the waiting customer.
-export function checkout(b, x, y, z, a) {
+export function checkout(b: Build, x: number, y: number, z: number, a: number) {
   const { point } = axes(x, z, a);
-  function piece(u, h, v, w, H, d, c, pitch = 0) {
+  function piece(
+    u: number,
+    h: number,
+    v: number,
+    w: number,
+    H: number,
+    d: number,
+    c: number,
+    pitch = 0,
+  ) {
     const [X, Z] = point(u, v);
     b.box(X, y + h, Z, w, H, d, c, a, pitch);
   }
@@ -99,7 +116,7 @@ export function checkout(b, x, y, z, a) {
   piece(0.342, 0.197, 0.155, 0.081, 0.094, 0.028, 0x5a858a, -0.679);
   piece(0.342, 0.148, 0.193, 0.076, 0.032, 0.014, 0x534f42, -0.679);
 }
-export function sortingStation(b, x, z, a) {
+export function sortingStation(b: Build, x: number, z: number, a: number) {
   const { point } = axes(x, z, a);
   b.box(x, 0.507, z, 1.838, 1.004, 0.712, 0x292827, a);
   b.box(x, 0.053, z, 1.802, 0.093, 0.699, 0x151619, a);
@@ -135,7 +152,7 @@ export function sortingStation(b, x, z, a) {
         [0, "LANDFILL", "#373739"],
         [1, "CONTAINERS", "#35749b"],
         [2, "PAPER", "#ce9330"],
-      ]) {
+      ] as [number, string, string][]) {
         const x = (w * (i + 0.5)) / 3;
         g.fillStyle = c;
         g.fillRect(x - w * 0.153, 0, w * 0.306, h);

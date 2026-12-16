@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { echPoint, echLocal, echFrame, echScale } from "./ech-frame.ts";
 import {
   entries,
@@ -14,7 +16,8 @@ import { planWalls, stairHeight } from "./plan-walk.ts";
 import { eastGrade } from "./east-grade.ts";
 
 const [[first], [west], [east]] = footprints;
-const inHall = (x, z) => x >= 453 && x <= 578 && z >= -118 && z <= -43;
+const inHall = (x: number, z: number) =>
+  x >= 453 && x <= 578 && z >= -118 && z <= -43;
 const stairs = climbs.map(([a, b, w, n]) => flight(a, b, w, n));
 const exitStyles = new Set(["arts", "porch", "service", "glass"]);
 export const echDoors = entries.map(([key, u, v, y, vertical, w, finish]) => {
@@ -50,10 +53,10 @@ export const echDoors = entries.map(([key, u, v, y, vertical, w, finish]) => {
   };
 });
 
-function floorAt(u, v, h) {
+function floorAt(u: number, v: number, h: any) {
   const stair = stairHeight(stairs, landings, u, v, h, 0.78);
   if (stair !== undefined) return stair;
-  let best;
+  let best!: number;
   for (const [y, boxes] of footprints) {
     if (best !== undefined && Math.abs(best - h) <= Math.abs(y - h)) continue;
     for (const [l, n, r, s] of boxes)
@@ -64,7 +67,7 @@ function floorAt(u, v, h) {
   }
   return best;
 }
-export function echLocation(x, z, h) {
+export function echLocation(x: number, z: number, h: number) {
   if (!inHall(x, z)) return;
   const [u, v] = echLocal(x, z),
     y = floorAt(u, v, h);
@@ -91,7 +94,7 @@ export const northLip = -97.68,
 export const northToe = -99.8,
   southToe = -92.7,
   sideX = 578.95;
-export function porchGrade(x, z) {
+export function porchGrade(x: number, z: number) {
   const q = Math.max(northLip, Math.min(z, southLip));
   const outer = Math.max(0, x - apronX) / (581 - apronX);
   const y = east + outer * (eastGrade(581, q) + 0.028 - east);
@@ -103,13 +106,13 @@ export function porchGrade(x, z) {
   return y + ((bank - y) * (z - q)) / (toe - q);
 }
 // The dispatch door at the loading dock is just above the old lane.
-export function dispatchGrade(u, v) {
+export function dispatchGrade(u: number, v: number) {
   return (
     first + ((210 - v) / 24) * (eastGrade(...echPoint(u, 186)) + 0.03 - first)
   );
 }
-export const stairGrade = (z) => 3.39 + (z + 120.47) * 0.112;
-export function echLevel(x, z, h = 0) {
+export const stairGrade = (z: number) => 3.39 + (z + 120.47) * 0.112;
+export function echLevel(x: number, z: number, h: number | Matrix4 = 0) {
   if (x < 453 || x > 581 || z < -126 || z > -42) return;
   if (x >= 578.24 && x <= 580.1 && z >= -120.94 && z <= -117.65) {
     const f = Math.min(1, (z + 120.94) / 0.47, (-117.65 - z) / 0.48);
@@ -140,7 +143,7 @@ const seating = roomSeats(
   ]),
   seats.map(([u, v, ...rest]) => [u * echScale, v * echScale, ...rest]),
 );
-export function echSeatNear(x, z, h) {
+export function echSeatNear(x: number, z: number, h: number) {
   if (!inHall(x, z)) return;
   const [u, v] = echLocal(x, z);
   const seat = seating(u * echScale, v * echScale, h);
@@ -154,19 +157,23 @@ export function echSeatNear(x, z, h) {
     approach: [x, z, h],
   };
 }
-export function echWalls(walls) {
+export function echWalls(walls: Walls) {
   planWalls(walls, layers, echPoint);
   // Upper-level railings close the lower mouths of each switchback.
   for (const [i, hi] of [
     [0, west],
     [2, east],
     [4, west],
-  ]) {
+  ] as [number, number | number[][]][]) {
     const [[x, , v], , w] = climbs[i];
-    const edge = walls.between(hi - 0.39, hi + 0.919);
-    edge.add(echPoint(x - w / 2, v), echPoint(x + w / 2, v), 0.04);
+    const edge = walls.between((hi as number) - 0.39, (hi as number) + 0.919);
+    edge.add(
+      echPoint(x - (w as number) / 2, v),
+      echPoint(x + (w as number) / 2, v),
+      0.04,
+    );
     if (i === 4)
-      for (const u of [x - w / 2, x + w / 2])
+      for (const u of [x - (w as number) / 2, x + (w as number) / 2])
         edge.add(echPoint(u, v), echPoint(u, climbs[i][1][2]), 0.044);
   }
   for (const f of stairs)

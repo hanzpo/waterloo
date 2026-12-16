@@ -42,7 +42,7 @@ export const v1Houses = {
 
 // Each stair headhouse has its own axis and a cap above the main roof.
 // prettier-ignore
-export const v1Stairs = {
+export const v1Stairs: Record<string, number[]> = {
   N1: [-400.19,-394.08,-328.04,-324.58],
   N3: [-376.34,-372.98,-364.68,-358.55],
   N4: [-318.97,-312.82,-350.28,-346.85],

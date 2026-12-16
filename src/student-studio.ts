@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { MeshStandardMaterial } from "three";
 import { acousticTile } from "./acoustic.ts";
 import { PI, textures as t } from "./build.ts";
@@ -27,12 +28,12 @@ expansionTile.onBeforeCompile = acousticTile;
 
 // The maple face is on axis with the ground-floor walk. Two sets of
 // narrow lights line up with the joints in the removable panels inside.
-function mapleEnd(b) {
+function mapleEnd(b: Build) {
   const a = -33.311,
     z = -203.036;
   const height = 9.432;
-  const edge = (i) => a + i * 1.0322;
-  const bay = (l, r, base, end) => {
+  const edge = (i: number) => a + i * 1.0322;
+  const bay = (l: number, r: number, base: number, end: number) => {
     b.box(
       (l + r) * 0.5,
       (base + end) * 0.5,
@@ -81,7 +82,7 @@ function mapleEnd(b) {
   b.box(-28.662, 0.109, z + 0.114, 9.299, 0.116, 0.028, trim);
 }
 
-function studioShell(b) {
+function studioShell(b: Build) {
   // The activity floor opens as one room. The pocket along its
   // diagonal side holds the two stacks of the retractable wall.
   const footprint = [
@@ -100,8 +101,16 @@ function studioShell(b) {
   b.floor(footprint, top, expansionTile, [], true);
   // The grille above the lower wall appears in the opening tour of
   // the studio. It steps where the partition folds back.
-  const p = (d, s = 0) => studioSide.point(-d, s);
-  const strip = (l, r, s, y, h, w, c) => b.line(p(l, s), p(r, s), y, w, h, c);
+  const p = (d: number, s = 0) => studioSide.point(-d, s);
+  const strip = (
+    l: number,
+    r: number,
+    s: number,
+    y: number,
+    h: number,
+    w: number,
+    c: number,
+  ) => b.line(p(l, s), p(r, s), y, w, h, c);
   let start = 0;
   for (const door of [...studioEntries, null]) {
     const stop = door ? door.offset - door.width / 2 : studioLength;
@@ -189,7 +198,7 @@ function studioShell(b) {
   }
 }
 
-function studioLane(b) {
+function studioLane(b: Build) {
   const [x, z] = climbingEntry.point(0, 0),
     halfWidth = climbingWidth * 0.5;
   // This header extends to the top of the gym. Neither the overhead
@@ -229,7 +238,7 @@ function studioLane(b) {
     [-42.897, -219.077],
     climbingEntry.point(-halfWidth, 0),
   ];
-  b.line(corners.at(-1), [-37.181, -225.081], 6.855, 0.182, 13.638, chalk);
+  b.line(corners.at(-1)!, [-37.181, -225.081], 6.855, 0.182, 13.638, chalk);
   const walk = [
     [-33.311, -203.036],
     [-35.705, -223.255],
@@ -260,7 +269,7 @@ function studioLane(b) {
     b.box(X, 3.546, -203.731 + (X + 35.302) * 0.2, 0.018, 0.394, 0.018, frame);
 }
 
-export function studios(b) {
+export function studios(b: Build) {
   mapleEnd(b);
   studioShell(b);
   studioLane(b);

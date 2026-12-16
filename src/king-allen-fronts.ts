@@ -1,3 +1,6 @@
+import type { CityTile, Detail, Edge } from "./types.ts";
+import type { Object3D } from "three";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { kingLots } from "./king-lots.ts";
@@ -46,12 +49,12 @@ const sites = {
     [1410.1, 2199.1, "salon"],
     [1422.8, 2212.1, "villa"],
     [1503.3, 2310.7, "border"],
-  ],
+  ] as [number, number, string][],
 };
 
-let material;
+let material: MeshStandardMaterial;
 
-export function kingAllenFronts(key, data, group, edges, details) {
+export function kingAllenFronts(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[]) {
   if (key !== "3_5") return data;
   if (!material) {
     const map = texture("art/KingAllenFronts");
@@ -60,12 +63,12 @@ export function kingAllenFronts(key, data, group, edges, details) {
   }
   const batch = () => frontageMesh(group, edges, { images, material });
   const mesh = batch();
-  const trim = new Map();
-  const rest = kingLots(key, data, sites, (id) => {
+  const trim = new Map<string, FrontageMesh>();
+  const rest = kingLots(key, data, sites, (id: string) => {
     const south = id === "salon" || id === "villa" || id === "border";
     const zone = south || ["cream", "john", "rosedene", "cortes"].includes(id) ? "John" : "Allen";
     if (!trim.has(zone)) trim.set(zone, batch());
-    const kit = frontage(mesh, trim.get(zone), south);
+    const kit = frontage(mesh, trim.get(zone)!, south);
     const start = edges.length;
     if (id === "cream" || id === "green") twinPorch(kit, id);
     else if (id === "northShop" || id === "gable" || id === "cleaners") cornerShops(kit, id);
@@ -79,7 +82,7 @@ export function kingAllenFronts(key, data, group, edges, details) {
     const part = items.finish(zone + " facade trim");
     if (!part) continue;
     part.geometry.computeBoundingSphere();
-    const { center, radius } = part.geometry.boundingSphere;
+    const { center, radius } = part.geometry.boundingSphere!;
     details.push((position, phone) => {
       part.visible = center.distanceToSquared(position) < (radius + (phone ? 48 : 92)) ** 2;
     });

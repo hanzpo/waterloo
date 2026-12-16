@@ -1,15 +1,16 @@
+import type { Walls } from "./motion.ts";
 import { floorWalls } from "./plan.ts";
 import { storefronts } from "./directory.ts";
 import { depot, depotFloor } from "./northfield-floor.ts";
 import { northland, northlandFixtures, northlandLot as lot } from "./northland-floor.ts";
 
-export function northlandShops(walls, actions) {
-  const under = (top) => floorWalls(walls.below(top), depot);
+export function northlandShops(walls: Walls, actions: any) {
+  const under = (top: number) => floorWalls(walls.below(top), depot);
   for (const [plan, top, openings] of [
     [lot.staples, 8.43, [5]], [lot.king624, 7.87, []], [lot.king622, 5.61, [2]], [lot.king628, 8.08, [7, 9]],
   ]) {
-    plan.forEach((a, i) => {
-      if (!openings.includes(i)) under(top).add(a, plan[(i + 1) % plan.length], .049, true);
+    (plan as any).forEach((a: number[], i: number) => {
+      if (!(openings as any).includes(i)) under(top as number).add(a, (plan as any)[(i + 1) % (plan as any).length], .049, true);
     });
   }
   under(7.3).add([56.86, -280.34], [56.86, -269.37], .049, true);
@@ -36,9 +37,9 @@ export function northlandShops(walls, actions) {
       const jamb = side * door.width / 2;
       add([edge, 0], [jamb, 0], .044, true);
       add([edge, 0], [edge, -depth], .032, true);
-      if (door.vestibule) {
-        add([side * 2.95, 0], [side * 2.95, -door.vestibule], .042, true);
-        add([side * 2.95, -door.vestibule], [jamb, -door.vestibule], .042, true);
+      if ((door as any).vestibule) {
+        add([side * 2.95, 0], [side * 2.95, -(door as any).vestibule], .042, true);
+        add([side * 2.95, -(door as any).vestibule], [jamb, -(door as any).vestibule], .042, true);
       }
     }
     add([left, -depth], [right, -depth], .04, true);

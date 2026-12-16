@@ -1,26 +1,55 @@
+import type { Material } from "three";
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
 import { axes } from "./plan.ts";
 import { textures as t } from "./build.ts";
 import { environmentGrade as grade, site } from "./environment-grade.ts";
-import { timberCircle, greenTables, gardenBenches } from "./environment-seats.ts";
+import {
+  timberCircle,
+  greenTables,
+  gardenBenches,
+} from "./environment-seats.ts";
 
 const dark = 0x493729,
   gold = 0xae7745,
   tan = 0xc29763;
-function block(b, p, a, c, r, y, h) {
-  b.walls.between(y - 0.13, y + h).add(p(...a), p(...c), r, false).top = y + h;
+function block(
+  b: Build,
+  p: (u: number, v: number) => Point,
+  a: number[],
+  c: number[],
+  r: number,
+  y: number,
+  h: number,
+) {
+  b.walls
+    .between(y - 0.13, y + h)
+    .add(
+      p(...(a as [number, number])),
+      p(...(c as [number, number])),
+      r,
+      false,
+    ).top = y + h;
 }
 
 // Project contact shadows onto the field, preserving the same ground
 // triangles as the gravel and the surrounding grass and tree beds.
-export function contact(b, x, z, w, d, angle = 0) {
+export function contact(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  angle = 0,
+) {
   const { point, local } = axes(x, z, angle);
   site.draw(
     {
-      face(points, m, uv, index) {
+      face(points: number[][], m: Material, uv: number[][], index: number[]) {
         b.face(
           points,
           m,
-          uv.map(([x, z]) => {
+          uv.map(([x, z]): [number, number] => {
             const [u, v] = local(x, z);
             return [0.5 + u / w, 0.5 + v / d];
           }),
@@ -40,9 +69,9 @@ export function contact(b, x, z, w, d, angle = 0) {
   );
 }
 
-function trunk(b, [x, z, a, length], index) {
+function trunk(b: Build, [x, z, a, length]: number[], index: number) {
   const { point: p } = axes(x, z, a);
-  const y = grade(x, z),
+  const y = grade(x, z)!,
     w = length / 2;
   // A pair of imperfect, nonconcentric sections. The upper chord is
   // planed off and the ends expose the dark centre of the cut wood.
@@ -60,7 +89,7 @@ function trunk(b, [x, z, a, length], index) {
     [-0.318, 0.248],
     [-0.261, 0.387],
   ];
-  const v = (u, j, scale = 1) => {
+  const v = (u: number, j: number, scale = 1): [number, number, number] => {
     const i = j % outline.length,
       [d, h] = outline[i],
       m = scale * (1 + 0.037 * Math.cos(i * 2 + index + u));
@@ -68,7 +97,7 @@ function trunk(b, [x, z, a, length], index) {
     return [x, y + (i < 2 && scale === 1 ? h : 0.208 + (h - 0.208) * m), z];
   };
   for (let i = 0; i < outline.length; i++) {
-    const q = (u) => [v(u, i), v(u, i + 1)];
+    const q = (u: number): [number[], number[]] => [v(u, i), v(u, i + 1)];
     const [s, t0] = q(-w),
       [r, h] = q(w);
     b.face([s, t0, h, r], i ? t.bark : t.wood, [
@@ -114,7 +143,7 @@ function trunk(b, [x, z, a, length], index) {
       );
     }
     const ring = outline.map((_, j) => v(i, j));
-    const faces = [];
+    const faces: number[] = [];
     for (let j = 2; j < ring.length; j++)
       faces.push(...(side > 0 ? [0, j - 1, j] : [0, j, j - 1]));
     b.face(ring, t.wood, outline, faces);
@@ -123,11 +152,21 @@ function trunk(b, [x, z, a, length], index) {
   contact(b, x, z, length + 0.95, 1.16, a);
 }
 
-function picnic(b, x, z, a) {
-  const y = grade(x, z);
+function picnic(b: Build, x: number, z: number, a: number) {
+  const y = grade(x, z)!;
   const { point: p } = axes(x, z, a);
   // Eight sides cut through the same boards, with a gap between planks.
-  const board = (u, v, w, d, h, k, c, rot = a, at = p) => {
+  const board = (
+    u: number,
+    v: number,
+    w: number,
+    d: number,
+    h: number,
+    k: number,
+    c: number,
+    rot = a,
+    at = p,
+  ) => {
     const [r, s] = at(u, v);
     b.box(r, y + h, s, w, k, d, c, rot);
   };
@@ -154,7 +193,7 @@ function picnic(b, x, z, a) {
     for (const side of [-1, 1]) {
       const u = side * 0.385;
       const [sx, sz] = point(u, 0.954);
-      const lo = grade(sx, sz) - y - 0.074;
+      const lo = grade(sx, sz)! - y - 0.074;
       board(
         u,
         0.954,
@@ -177,17 +216,26 @@ function picnic(b, x, z, a) {
   contact(b, x, z, 3.496, 3.496, a);
 }
 
-function bench(b, x, z, a, style) {
-  const y = grade(x, z),
+function bench(b: Build, x: number, z: number, a: number, style: string) {
+  const y = grade(x, z)!,
     { point: p } = axes(x, z, a),
     metal = style === "violet" ? 0x512e40 : 0x363435;
-  const bar = (u, v, h, w, d, k, c, slope = 0) => {
+  const bar = (
+    u: number,
+    v: number,
+    h: number,
+    w: number,
+    d: number,
+    k: number,
+    c: number,
+    slope = 0,
+  ) => {
     const [x, z] = p(u, v);
     b.box(x, y + h, z, w, k, d, c, a, slope);
   };
-  const base = (u, v) => {
+  const base = (u: number, v: number) => {
     const [x, z] = p(u, v);
-    return grade(x, z) - y - 0.083;
+    return grade(x, z)! - y - 0.083;
   };
   const slab = style === "slab";
   if (slab) {
@@ -237,7 +285,7 @@ function bench(b, x, z, a, style) {
   block(b, p, [-0.782, 0], [0.782, 0], 0.215, y, slab ? 0.454 : 0.906);
   contact(b, x, z, 2.778, 1.242, a);
 }
-export function seating(b) {
+export function seating(b: Build) {
   const loop = [
     [-164.24, 299.123],
     [-163.839, 297.779],
@@ -261,6 +309,7 @@ export function seating(b) {
   screenings.normalScale.setScalar(0.37);
   site.draw(b, loop, screenings, [], 0.012);
   timberCircle.forEach((trunkPlan, index) => trunk(b, trunkPlan, index));
-  for (const place of greenTables) picnic(b, ...place);
+  for (const place of greenTables)
+    picnic(b, ...(place as [number, number, number]));
   for (const place of gardenBenches) bench(b, ...place);
 }

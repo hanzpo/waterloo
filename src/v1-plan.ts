@@ -2,7 +2,7 @@
 // Each layer gives the low and high foot elevations, edge radius,
 // camera obstruction and chains of X/Z points in plan order.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-6.9,2.81,0.04,0, [
     [-449.007,-265.21,-449.007,-262.36],
     [-451.013,-265.21,-451.013,-262.36],
@@ -438,7 +438,7 @@ export const layers = [
 ];
 
 // prettier-ignore
-export const entries = [
+export const entries: [string, number, number, number, number, number][] = [
   ["West entrance",-446.594,-272.35,0.774,-1.5708,2.121],
   ["South dining hall",-411.205,-252.15,0.774,0,2.121],
   ["East entrance",-365.45,-288.53,0.774,1.5708,2.121],
@@ -485,11 +485,11 @@ export const landings = [
 ];
 
 // prettier-ignore
-export const runs = [
+export const runs: any[] = [
 ];
 
 // prettier-ignore
-export const rooms = [
+export const rooms: [string, number, number, number, number, number][] = [
   ["Mudie’s dining room",-444.22,-267.67,0.774,-408.83,-252.15],
   ["Mudie’s eatery",-425,-276.75,0.774,-398.14,-267.67],
   ["Study lounge",-394.32,-263.72,0.774,-379.1,-247.28],
@@ -607,7 +607,7 @@ export const chairs = [
 ];
 
 // prettier-ignore
-export const labels = [
+export const labels: [number, number, number, number, number, number, string, string, string][] = [
   [-449.237,4.024,-272.38,4.512,0.31,-1.5708,"VILLAGE  1","#393a35","#ffedc7"],
   [-446.801,2.95,-269.43,0.485,0.211,-1.5708,"V1","#feed38","#252422"],
   [-411.17,3.631,-246.392,3.89,0.209,0,"VILLAGE  1","#2f3435","#f0f0e2"],

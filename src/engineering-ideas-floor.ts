@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import {
   place,
@@ -7,9 +8,18 @@ import {
 
 const pi = Math.PI;
 export const clinic = roomFrame(908, 830, "PSE", 2);
-export const ideasSeats = [];
-export const ideasDoors = [];
-const entry = (id, x, z, w, a, hinge, swing = 1, veneer = true) => {
+export const ideasSeats: any[] = [];
+export const ideasDoors: any[] = [];
+const entry = (
+  id: string | number,
+  x: number,
+  z: number,
+  w: number,
+  a: number,
+  hinge?: number | string,
+  swing = 1,
+  veneer = true,
+) => {
   ideasDoors.push(
     clinic.door("E7 " + id, x, z, a, w, {
       single: !!hinge,
@@ -53,7 +63,7 @@ for (const [i, z] of [2.736, 5.391, 7.962, 10.432, 12.841].entries()) {
     i === 4 ? [5] : undefined,
   );
 }
-export const breakout = [];
+export const breakout: any[] = [];
 for (const [id, l, r, lo, hinge, other, offset] of [
   ["2466", -10.361, -7.367, -8.668, -1, null, 0],
   ["2464", -7.367, -4.456, -5.749, -1, null, 0],
@@ -61,7 +71,7 @@ for (const [id, l, r, lo, hinge, other, offset] of [
   ["2458", -0.076, 4.305, 0.174, 1, null, 0],
   ["2456", 4.305, 7.271, 5.979, -1, 5.996, -0.249],
   ["2454", 7.271, 10.231, 8.936, -1, 7.473, 0.263],
-]) {
+] as [string, number, number, number, number, number | null, number][]) {
   const width = 1.058;
   entry(id, lo + width / 2, 17.752, width, pi, hinge, -1);
   if (other !== null)
@@ -79,7 +89,7 @@ for (const [id, l, r, lo, hinge, other, offset] of [
     [-1, 1],
     -1,
   );
-  const ends = [];
+  const ends: { x: number; z: any; yaw: number }[] = [];
   if (large)
     for (const d of [-1, 1]) {
       ends.push(
@@ -125,7 +135,7 @@ export const rounds = eventTables.map(([u, v], i) => {
   }
   return [x, z];
 });
-export function ideasLabel(u, v) {
+export function ideasLabel(u: number, v: number) {
   if (v < 685 || v > 1208 || u < 436 || u > 942) return;
   const [x, z] = clinic.local(u, v);
   if (z > 22.659 && v < 1045) return "E7 · Event Space · 2472";
@@ -140,11 +150,16 @@ export function ideasLabel(u, v) {
   }
   if (z >= 15.571 && z <= 17.752 && x < 15.936) return "E7 · 2849";
 }
-export function ideasWalls(floor) {
-  function wall(a, b, r = 0.074, full = true) {
-    floor.add(clinic.at(...a), clinic.at(...b), r, full);
+export function ideasWalls(floor: Walls) {
+  function wall(a: number[], b: number[], r = 0.074, full = true) {
+    floor.add(
+      clinic.at(...(a as [number, number])),
+      clinic.at(...(b as [number, number])),
+      r,
+      full,
+    );
   }
-  function run(points, r) {
+  function run(points: number[][], r?: number) {
     for (let i = 1; i < points.length; i++) wall(points[i - 1], points[i], r);
   }
   // The two recessed doors sit back from their corridors by different

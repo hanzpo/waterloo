@@ -1,9 +1,11 @@
+import type { Build } from "./build.ts";
+import type { Flight } from "./levels.ts";
 import { textures as t } from "./build.ts";
 import { pane } from "./door-joinery.ts";
 
 const steel=0xaba8a0;
 
-export function stairs(b,f,colour=0x58585a,edge=0xbebdb8) {
+export function stairs(b: Build,f: Flight,colour=0x58585a,edge=0xbebdb8) {
   const {steps,width,angle,landing,start,run}=f;
   // Seat the risers between the stringers, leaving a small nosing overhang.
   const tread=width-.018;
@@ -29,9 +31,9 @@ export function stairs(b,f,colour=0x58585a,edge=0xbebdb8) {
     b.box(x,(y0+y1)/2-.138,z,Math.hypot(end-u,y1-y0)+.112,.199,width-.016,colour,angle,0,Math.atan2(y1-y0,end-u));
   }
 }
-export function balustrade(b,f,lateral,paint=steel,glass=false) {
+export function balustrade(b: Build,f: Flight,lateral: number,paint=steel,glass=false) {
   const {run,angle,start,landing}=f;
-  function post(u){
+  function post(u: number){
     const [x,z]=f.at(u,lateral);
     const y=f.surface(u);
     b.box(x,y+.464,z,.046,1.137,.052,paint,angle,0,0,t.zinc);
@@ -52,7 +54,7 @@ export function balustrade(b,f,lateral,paint=steel,glass=false) {
     for(let i=1;i<=n;i++)post(a+(c-a)*i/n);
   }
 }
-export function guard(b,a,c,y,paint=steel) {
+export function guard(b: Build,a: number[],c: number[],y: number,paint=steel) {
  const w=Math.hypot(c[0]-a[0],c[1]-a[1]);
  b.line(a,c,y+.069,.065,.126,paint,t.zinc);
  b.line(a,c,y+1.096,.047,.036,paint,t.zinc);

@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { layers } from "./columbia-albert-walls.ts";
@@ -31,7 +33,10 @@ export const albertHedges = [
 const pitch = 2.746;
 const north = -557.984,
   south = -542.741;
-const rear = (i, z) => [912.524 + pitch * (i + 0.5), z - i * 0.036];
+const rear = (i: number, z: number): [number, number] => [
+  912.524 + pitch * (i + 0.5),
+  z - i * 0.036,
+];
 export function albertBays() {
   const parked = [[], []];
   const paint = [0xe0dcd7, 0x485069, 0x494844, 0x8a3a24, 0xcbcbc9, 0x525255];
@@ -49,7 +54,7 @@ export function albertBays() {
   return parked;
 }
 
-export function albertGrounds(b, p) {
+export function albertGrounds(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, layers);
   const clay = t.path.clone();
   clay.color.setRGB(1.062, 0.869, 0.705);
@@ -57,8 +62,14 @@ export function albertGrounds(b, p) {
   sand.color.setRGB(1.25, 1.098, 0.935);
   const ash = t.path.clone();
   ash.color.setRGB(0.861, 0.927, 0.984);
-  const patch = (l, r, n, s, m = t.path, h = 0.019) =>
-    p.slab([point(l, n), point(r, n), point(r, s), point(l, s)], m, h);
+  const patch = (
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    m = t.path,
+    h = 0.019,
+  ) => p.slab([point(l, n), point(r, n), point(r, s), point(l, s)], m, h);
   const west = 919.555,
     east = 979.129;
   // Rejoin the west plaza on two different axes as the walk climbs.

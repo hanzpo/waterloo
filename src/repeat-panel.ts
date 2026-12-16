@@ -1,12 +1,18 @@
+import type { Build } from "./build.ts";
 import { BufferGeometry, Float32BufferAttribute, FrontSide } from "three";
 
 // One lazily rasterized image and one mesh for displays in the same room.
 // A row is [centre x, centre y, centre z, yaw, width, height].
-export function repeatPanel(b, panels, paint, pixels = 512) {
+export function repeatPanel(
+  b: Build,
+  panels: number[][],
+  paint: (g: any, w: any, h: any) => void,
+  pixels = 512,
+) {
   const [ox, oy, oz, , width, height] = panels[0];
-  const position = [],
-    uv = [],
-    index = [];
+  const position: number[] = [],
+    uv: number[] = [],
+    index: number[] = [];
   for (const [x, y, z, a, w, h] of panels) {
     const base = position.length / 3,
       c = Math.cos(a),
@@ -30,6 +36,6 @@ export function repeatPanel(b, panels, paint, pixels = 512) {
   geo.setIndex(index);
   panel.geometry.dispose();
   panel.geometry = geo;
-  panel.material.side = FrontSide;
+  (panel.material as any).side = FrontSide;
   return panel;
 }

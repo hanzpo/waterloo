@@ -1,9 +1,11 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { parkGrade } from "./park-grade.ts";
 
 // Spring ortho footing, trail heading, Art Walk print number, route signs.
 // prettier-ignore
-const median = [
+const median: [number, number, number, number?, boolean?][] = [
   [652.41, 665.76, 0.301], [656.37, 679.52, 0.284, 6, true],
   [660.9, 694.11, 0.296], [665.2, 708.17, 0.293, 3],
   [668.92, 721.92, 0.207], [672.4, 736.58, 0.228, 2, true],
@@ -48,7 +50,11 @@ const corners = [
 ];
 const panels = [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7];
 
-export function trailLights(b, paint, t) {
+export function trailLights(
+  b: Build,
+  paint: MeshStandardMaterial,
+  t: Record<string, MeshStandardMaterial>,
+) {
   const vinyl = t.painted.clone();
   vinyl.map = texture("art/park-art-walk");
   vinyl.name = "Waterloo Park Art Walk";
@@ -56,14 +62,34 @@ export function trailLights(b, paint, t) {
   vinyl.roughness = 0.68;
   const black = 0x242629,
     grey = 0x383a3b;
-  function lamp([x, z, a, art, sign], twin) {
+  function lamp(
+    [x, z, a, art, sign]:
+      | [number, number, number, (number | undefined)?, (boolean | undefined)?]
+      | number[],
+    twin: boolean,
+  ) {
     const y = parkGrade(x, z),
       c = Math.cos(a),
       s = Math.sin(a);
-    function box(u, h, w, k, d, color) {
+    function box(
+      u: number,
+      h: number,
+      w: number,
+      k: number,
+      d: number,
+      color: number,
+    ) {
       b.box(x + c * u, y + h, z - s * u, w, k, d, color, a);
     }
-    function panel(material, offset, height, halfWidth, halfHeight, depth, uv) {
+    function panel(
+      material: MeshStandardMaterial,
+      offset: number,
+      height: number,
+      halfWidth: number,
+      halfHeight: number,
+      depth: number,
+      uv: (u: number, v: number, face: number) => any,
+    ) {
       b.face(
         corners.map(([r, h, face]) => {
           const u = offset + r * face * halfWidth,
@@ -94,18 +120,34 @@ export function trailLights(b, paint, t) {
         row = Math.floor((art - 1) / 6);
       for (const h of [2.96, 3.832])
         box(0.394, h, 0.737, 0.027, 0.026, 0xb2b4b1);
-      panel(vinyl, 0.401, 3.396, 0.303, 0.436, 0.008, (u, v) => [
-        (col + 0.5 + 0.486 * u) / 6,
-        1 - (row + 0.5 - 0.491 * v) / 4,
-      ]);
+      panel(
+        vinyl,
+        0.401,
+        3.396,
+        0.303,
+        0.436,
+        0.008,
+        (u, v): [number, number] => [
+          (col + 0.5 + 0.486 * u) / 6,
+          1 - (row + 0.5 - 0.491 * v) / 4,
+        ],
+      );
     }
     if (sign) {
       box(0, 2.458, 0.7, 0.126, 0.023, 0xc6c8c4);
       for (const side of [-1, 1])
-        panel(paint, side * 0.322, 2.458, 0.162, 0.162, 0.024, (u, v, face) => {
-          const tile = (side > 0 ? 2 : 0) + (side * face > 0 ? 1 : 0);
-          return [(tile + 0.5 + 0.48 * u) / 4, 0.25 + 0.24 * v];
-        });
+        panel(
+          paint,
+          side * 0.322,
+          2.458,
+          0.162,
+          0.162,
+          0.024,
+          (u, v, face): [number, number] => {
+            const tile = (side > 0 ? 2 : 0) + (side * face > 0 ? 1 : 0);
+            return [(tile + 0.5 + 0.48 * u) / 4, 0.25 + 0.24 * v];
+          },
+        );
     }
     b.walls.between(y - 0.29, y + 4.59).add([x, z], [x, z], 0.242, false);
   }

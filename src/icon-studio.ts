@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 import { finish, graphite, nickel, plaster, quarter } from "./icon-interior.ts";
 import { studio as s } from "./icon-amenity-floor.ts";
@@ -5,7 +6,7 @@ import { cycle } from "./icon-recreation.ts";
 
 const thickness = 0.17;
 
-function stairs(b) {
+function stairs(b: any) {
   const run = (s.start - s.top) / s.steps, rise = s.rise / s.steps;
   const { oak } = finish();
   const mid = (s.front + s.edge) * 0.5;
@@ -48,7 +49,7 @@ function stairs(b) {
   f.box((s.landing - s.top) / 2, s.rise + 0.561, 0, 0.044, 1.122, 0.044, graphite);
 }
 
-function screen(b, a, c) {
+function screen(b: any, a: number, c: number) {
   const w = c - a, n = Math.ceil(w / 1.325);
   const f = b.frame((a + c) / 2, s.front);
   f.glass(0, 1.501, 0, w, 2.812);
@@ -62,7 +63,7 @@ function screen(b, a, c) {
   f.block(0, 0, w, 0.11, true);
 }
 
-function chandelier(f) {
+function chandelier(f: Build) {
   f.pole(0, 2.951, 0, 0.039, 0.306, nickel);
   f.pole(0, 2.808, 0, 0.727, 0.057, 0xa48051, t.zinc);
   f.pole(0, 2.768, 0, 0.641, 0.034, 0xffe5c3, t.lit);
@@ -73,7 +74,7 @@ function chandelier(f) {
   }
 }
 
-export function studioGallery(b) {
+export function studioGallery(b: any) {
   stairs(b);
   const outline = [[s.left, s.front], [s.landing, s.front],
     [s.landing, s.edge], [s.top, s.edge], [s.top, s.front],

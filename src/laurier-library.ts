@@ -16,13 +16,13 @@ export const wllGardenCut = [
   [15.055, -26.92], [15.055, 20.585], [inner, 20.585], [inner, -26.92],
 ].map(([u, v]) => wll.point(u, v));
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1092 || x > 1139 || z < 295 || z > 347) return;
   return wll.local(x, z);
 }
 
 // The two flights run in opposite directions around the same half landing.
-function interior(u, v, height) {
+function interior(u: number, v: number, height: number) {
   if (u >= -8.84 && u < -2.31 && v > -14.67 && v < -10.26) {
     const steps = Math.min(11, 1 + Math.floor((-2.31 - u) / 0.38));
     const rise = (steps * (study - lobby)) / 22;
@@ -31,14 +31,14 @@ function interior(u, v, height) {
   return height > 4.15 ? study : lobby;
 }
 
-function ramp(u, v) {
+function ramp(u: number, v: number) {
   if (v >= 15.43) return 0.802;
   const f = Math.max(0, (v - bridgeS) / (15.43 - bridgeS));
   const start = u < divider ? lobby : 0.056;
   return start + f * (0.802 - start);
 }
 
-export function wllLevel(x, z, height = 0) {
+export function wllLevel(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -58,7 +58,7 @@ export function wllLevel(x, z, height = 0) {
     return v < bridgeN ? 0.047 : 0.056;
 }
 
-export function wllName(x, z, height) {
+export function wllName(x: number, z: number, height: number) {
   const p = site(x, z);
   if (!p) return "";
   const y = wllLevel(x, z, height);

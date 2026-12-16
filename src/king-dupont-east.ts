@@ -1,3 +1,8 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -11,9 +16,9 @@ const sites = new Set([
 ]);
 const iron = 0x2d2b29, sand = 0xc1b59c, cream = 0xe1d9c5;
 const slate = 0x414044, wood = 0x492d22, silver = 0x87827b;
-let material;
+let material: MeshStandardMaterial;
 
-function block(g, ring, high, skin, tint, start = 0, roof = "roof", ceiling = high) {
+function block(g: FrontageMesh, ring: Point[], high: number, skin: string, tint?: number, start = 0, roof: string | null = "roof", ceiling = high) {
   if (roof) g.cap(ring, high, roof);
   return ring.map((a, i) => {
     const b = ring[(i + 1) % ring.length];
@@ -25,18 +30,18 @@ function block(g, ring, high, skin, tint, start = 0, roof = "roof", ceiling = hi
   });
 }
 
-function pitch(g, [a, b, c, d], eave, peak, skin = "siding") {
-  const mid = (x, y) => [(x[0] + y[0]) / 2, (x[1] + y[1]) / 2];
+function pitch(g: FrontageMesh, [a, b, c, d]: Point[], eave: number, peak: number, skin = "siding") {
+  const mid = (x: Point, y: Point): [number, number] => [(x[0] + y[0]) / 2, (x[1] + y[1]) / 2];
   const l = mid(a, d), r = mid(b, c);
   g.quad(a, b, r, l, eave, peak, "slate");
   g.quad(c, d, l, r, eave, peak, "slate");
-  for (const [x, m, y] of [[b, r, c], [d, l, a]]) {
+  for (const [x, m, y] of [[b, r, c], [d, l, a]] as [Point, number[], Point][]) {
     g.wall(x, m, eave, [peak, eave + 0.001], skin);
     g.wall(m, y, eave, [eave + 0.001, peak], skin);
   }
 }
 
-function glazing(f, x, size, y, h, skin, trim = cream) {
+function glazing(f: Frontage, x: number, size: number, y: number, h: number, skin: string, trim = cream) {
   const l = x - size / 2, r = x + size / 2;
   f.panel(l, r, y, y + h, skin, 0.031);
   if (y < 4) {
@@ -48,20 +53,20 @@ function glazing(f, x, size, y, h, skin, trim = cream) {
   f.deck(l - 0.067, r + 0.067, 0.136, 0, y - 0.105, trim);
 }
 
-function crown(f, y, depth, color = iron) {
+function crown(f: Frontage, y: number, depth: number, color = iron) {
   f.box(0.002, f.length - 0.002, y - 0.19, y + 0.025, 0, depth, "capping", color);
 }
 
-function rooftop(f, x, back, y, length, depth, h) {
+function rooftop(f: Frontage, x: number, back: number, y: number, length: number, depth: number, h: number) {
   f.box(x, x + length, y - 0.04, y + h, -back - depth, -back, "duct", silver, true);
 }
 
-function frontShop(f, l, r, tall, sill, skin, frame) {
+function frontShop(f: Frontage, l: number, r: number, tall: number, sill: number, skin: string, frame: number) {
   f.panel(l, r, sill, tall, skin, 0.035);
   f.box(l - 0.04, r + 0.04, sill - 0.085, sill - 0.01, 0, 0.151, frame);
 }
 
-function princessCorner(g, path) {
+function princessCorner(g: FrontageMesh, path: GroundSheet) {
   const a = p(7.76, 800.32), b = p(7.88, 813.56), c = p(16.94, 813.5), d = p(16.85, 800.21);
   const wing = [p(7.94, 820.8), p(16.98, 820.72), c, b];
   const eave = 5.87;
@@ -100,7 +105,7 @@ function princessCorner(g, path) {
     p(7.8559, 820.8022), p(7.95, 820.8), b, p(7.77, 800.3165)], 0.019);
 }
 
-function musicStore(g, path) {
+function musicStore(g: FrontageMesh, path: GroundSheet) {
   const a = p(12.535, 842.154), b = p(12.735, 862.125);
   const [f, , rear] = block(g, [a, b, p(37.497, 861.544), p(37.095, 841.946)], 4.44, "ash", 0xe2d5c6);
   const [annex, , east] = block(g, [p(19.93, 861.94), p(20.076, 868.915), p(38.63, 868.51), p(38.54, 861.546)], 4.32, "ash", 0xe2d5c6);
@@ -122,10 +127,10 @@ function musicStore(g, path) {
     p(12.53, 841.54), p(8.86435, 841.58396)], 0.019);
 }
 
-function railing(g, a, b, h, end = h, bars = false, omitEnds = false) {
+function railing(g: FrontageMesh, a: Point, b: Point, h: number, end = h, bars = false, omitEnds = false) {
   const f = g.face(a, b), w = f.length;
   const count = Math.max(1, Math.round(w / (bars ? 2.2 : 1.25)));
-  function band(x1, x2, y, top, width) {
+  function band(x1: number, x2: number, y: number, top: number, width: number) {
     const l = f.point(x1, 0.022), r = f.point(x2, 0.022);
     const l2 = f.point(x1, -0.022), r2 = f.point(x2, -0.022);
     g.wall(l, r, [y, top], [top + width, y + width], iron);
@@ -156,7 +161,7 @@ function railing(g, a, b, h, end = h, bars = false, omitEnds = false) {
   }
 }
 
-function hangingFlight(g, f, l, r, y, rise, depth) {
+function hangingFlight(g: FrontageMesh, f: Frontage, l: number, r: number, y: number, rise: number, depth: number) {
   const steps = Math.round(Math.abs(rise) / 0.213);
   for (let i = 0; i < steps; i++) {
     const a = l + (r - l) * i / steps, b = a + (r - l) / steps, z = y + rise * (i + 0.5) / steps;
@@ -172,7 +177,7 @@ function hangingFlight(g, f, l, r, y, rise, depth) {
   }
 }
 
-function comics(g, path) {
+function comics(g: FrontageMesh, path: GroundSheet) {
   const a = p(8.27173, 862.20059), b = p(8.60386, 879.1071), c = p(11.84487, 881.58627);
   const ring = [a, b, c, p(32.707, 881.225), p(32.494, 870.334), p(20.052, 870.591), p(19.891, 861.98)];
   const [f, corner, side, rear] = block(g, ring, 11.98, "stucco", 0xf2b581, 0, null, 13.37);
@@ -196,7 +201,7 @@ function comics(g, path) {
   f.panel(10.96, 12.12, 0, 2.72, "door", 0.061);
   f.box(6.88, 12.26, 2.73, 3.71, 0.027, 0.149, "munzy", slate);
   f.box(-0.02, f.length, 3.718, 3.86, 0, 0.23, cream);
-  for (const [face, l, r] of [[f, 12.26, f.length], [side, 0, 5.23]]) {
+  for (const [face, l, r] of [[f, 12.26, f.length], [side, 0, 5.23]] as [Frontage, number, number][]) {
     face.bays(l, r, -0.035, 2.78, 2, 1, "tiled", 0.026);
     face.panel(l, r, 2.78, 3.71, "bead", 0.045, 0xb9a79c);
     frontShop(face, l + 0.12, r - 0.16, 2.78, 0.65, "comics", wood);
@@ -214,14 +219,14 @@ function comics(g, path) {
   for (const [face, row] of [
     [f, [1.57, 4.51, 7.45, 10.39, 13.34, 16.04]], [corner, [2.05]],
     [side, [2.34, 5.37, 8.41, 11.4, 14.37, 17.44]], [rear, [2.19, 5.58, 8.96]],
-  ]) {
+  ] as [Frontage, number[]][]) {
     for (const x of row) {
       glazing(face, x, face === corner ? 1.68 : 0.98, 4.66, 2.37, "pale");
       glazing(face, x, 1.04, 9.074, 1.92, "pale");
     }
   }
   const h = 4.334, u = f.point(f.length, 0.98), v = side.point(0, 0.98);
-  for (const [face, l, r] of [[f, 15.3, f.length], [side, 0, 5.27], [side, 8.08, 13.51]]) {
+  for (const [face, l, r] of [[f, 15.3, f.length], [side, 0, 5.27], [side, 8.08, 13.51]] as [Frontage, number, number][]) {
     const t = l > 7 && face === side ? 2.33 : h;
     face.box(l, r, t - 0.126, t, 0, 0.98, iron);
     face.stop(l, r, 0.937, 0.042, t - 0.125, t + 1);
@@ -241,7 +246,7 @@ function comics(g, path) {
     p(11.65934, 881.45359), p(11.67853, 881.44788)], 0.019);
 }
 
-function revive(g, path) {
+function revive(g: FrontageMesh, path: GroundSheet) {
   const a = p(13.895, 901.112), b = p(14.118, 919.407);
   const [f, , east, side] = block(g, [a, b, p(42.662, 919.266), p(42.563, 901.038)], 4.24, "ash", 0x857f73);
   const w = f.length;
@@ -295,7 +300,7 @@ function revive(g, path) {
     p(13.73706, 896.65178), p(13.72459, 896.25905), p(10.176, 896.445), p(10.25685, 897.99947)], 0.019);
 }
 
-function rare(g, path) {
+function rare(g: FrontageMesh, path: GroundSheet) {
   const a = p(10.75545, 919.67642), b = p(11.25336, 935.38604);
   const [f, south, , east] = block(g, [a, b, p(40.699, 934.768), p(44.924, 930.382), p(45.574, 919.235)], 7.39, "clay", 0xe5cccc);
   const w = f.length;
@@ -337,7 +342,7 @@ function rare(g, path) {
     p(14.118, 919.407)], 0.019);
 }
 
-function sushi(g, path) {
+function sushi(g: FrontageMesh, path: GroundSheet) {
   const a = p(10.717, 939.197), b = p(10.876, 948.852), c = p(11.015, 955.698);
   const ring = [a, b, p(21.287, 948.782), p(21.225, 939.098)];
   const [f, , , side] = block(g, ring, 6.892, "siding", undefined, 0, null, 8.865);
@@ -377,7 +382,7 @@ function sushi(g, path) {
   path.polygon([p(10.65764, 938.5052), p(10.74034, 946.99371), p(10.9141, 955.7), c, b, a], 0.019);
 }
 
-function canopy(g, f, l, r, label, reach = 0.926) {
+function canopy(g: FrontageMesh, f: Frontage, l: number, r: number, label: string, reach = 0.926) {
   const a = f.point(l, reach), b = f.point(r, reach), c = f.point(r, 0.018), d = f.point(l, 0.018);
   f.stop(l, r, reach - 0.041, 0.041, 3.214, 3.394);
   g.quad(a, b, c, d, 3.34, 4.477, label);
@@ -387,13 +392,13 @@ function canopy(g, f, l, r, label, reach = 0.926) {
   f.panel(l, r, 3.216, 3.347, 0x22201f, reach);
 }
 
-function hotelBay(f, x, y, arched) {
+function hotelBay(f: Frontage, x: number, y: number, arched: boolean) {
   glazing(f, x, 0.963, y, 2.122, arched ? "topSash" : "sash", 0x968363);
   f.panel(x - 0.614, x + 0.614, y + 2.129, y + 2.418, "lintel", 0.042);
   if (arched) f.panel(x - 0.542, x + 0.542, y - 0.541, y - 0.14, "frieze", 0.022, 0xdacfbf);
 }
 
-function waterlooHotel(g, path) {
+function waterlooHotel(g: FrontageMesh, path: GroundSheet) {
   const a = p(11.015, 955.698), b = p(11.4723, 975.0695), c = p(25.511, 974.33), d = p(25.179, 955.423);
   const ring = [a, b, c, d];
   const [f, side, back] = block(g, ring, 12.385, "buff", undefined, 2, null, 14.32);
@@ -485,7 +490,7 @@ function waterlooHotel(g, path) {
   path.polygon([p(29.42095, 974.83102), p(29.47388, 976.43536), p(29.4931, 976.43536), p(29.45491, 974.8266)], 0.019);
 }
 
-export function kingDupontEast(key, data, group, edges, details, road, path) {
+export function kingDupontEast(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "3_3") return data;
   if (!material) {
     const map = texture("art/KingDupontEast");

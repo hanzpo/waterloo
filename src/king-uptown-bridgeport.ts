@@ -1,3 +1,7 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { Build } from "./build.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { hotel, patio, studio } from "./king-uptown-grade.ts";
 
 const p = hotel.point;
@@ -5,14 +9,14 @@ const { south, north, east } = studio;
 const roof = 8.08;
 const sill = 0x887b6a, cap = 0x474640;
 
-function windowBay(f, t, x, w, shade) {
+function windowBay(f: Frontage, t: Frontage, x: number, w: number, shade?: number | boolean) {
   const a = x - w / 2, b = x + w / 2;
   f.panel(a, b, 4.9, 7.12, shade ? "steelShade" : "steelGlass", 0.029);
   t.box(a - 0.11, b + 0.11, 4.77, 4.9, 0, 0.152, sill);
   t.panel(a - 0.09, b + 0.09, 7.12, 7.27, "red", 0.017, 0xb7aaa2, 0.12);
 }
 
-function kingElevation(g, detail, a, b) {
+function kingElevation(g: FrontageMesh, detail: FrontageMesh, a: Point, b: Point) {
   const f = g.face(a, b), t = detail.face(a, b), at = f.point;
   f.bays(0, 21.28, 4.18, roof, 8, 2, "red");
   const steps = [[0, 0.69, 8.81], [0.69, 5.45, 8.6], [5.45, 15.82, 9.09], [15.82, 20.54, 8.6], [20.54, 21.28, 8.81]];
@@ -33,7 +37,7 @@ function kingElevation(g, detail, a, b) {
     detail.wall(at(r, 0.077), at(r), 0, 8.8, "red");
     t.deck(l, r, 0, 0.077, 8.8, cap);
   }
-  for (const [x, w, shade] of [[3.3, 2.06], [7.85, 2.3], [12.73, 2.31, true], [17.64, 2.38, true]])
+  for (const [x, w, shade] of [[3.3, 2.06], [7.85, 2.3], [12.73, 2.31, true], [17.64, 2.38, true]] as [number, number, boolean?][])
     windowBay(f, t, x, w, shade);
   f.box(7.18, 13.72, 7.99, 8.77, 0, 0.111, "underdog", cap);
   f.panel(0.69, 19.53, -0.09, 4.18, "render");
@@ -60,12 +64,12 @@ function kingElevation(g, detail, a, b) {
   g.quad(at(0, 0.6873), at(21.28, 0.3082), b, a, 0.019, 0.028, "sidewalk");
 }
 
-export function danceStudio(g, detail) {
+export function danceStudio(g: FrontageMesh, detail: FrontageMesh) {
   const a = p(east, south), b = p(east, north), c = p(11.18, north);
   const d = p(11.18, -31.24), e = p(32.06, -31.24);
   const h = p(32.06, -42.4), j = p(37.21, south);
   kingElevation(g, detail, a, b);
-  for (const [l, r, columns] of [[b, c, 12], [c, d, 12], [d, e, 7], [e, h, 4], [h, j, 2], [j, a, 2]]) {
+  for (const [l, r, columns] of [[b, c, 12], [c, d, 12], [d, e, 7], [e, h, 4], [h, j, 2], [j, a, 2]] as [Point, Point, number][]) {
     const f = g.face(l, r);
     f.bays(0, f.length, -0.08, roof, columns, 4, "red", 0, 0xe9dddd);
     f.stop(0, f.length);

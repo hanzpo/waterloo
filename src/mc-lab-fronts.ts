@@ -1,11 +1,19 @@
 // MC 03, registered to corners of the 3018 and 3003 blocks. A repeated
 // room number is a separate leaf, usually at the far end of a classroom.
 // Keep the 3087 staff hall distinct from the public faces on 3086.
+import type { Build } from "./build.ts";
 import { centralLabWalls, westLabWalls } from "./mc-lab-gallery.ts";
 import { PI } from "./build.ts";
 import { officeFronts } from "./mc-office-fronts.ts";
 
-const gallery = [
+const gallery: [
+  number | null,
+  number | null,
+  number,
+  number,
+  number,
+  [number, string, number, string?][],
+][] = [
   [
     null,
     -5.28,
@@ -121,7 +129,10 @@ const gallery = [
   [null, 18.07, PI, 21.264, 26.291, [[22.634, "3070", -1]]],
   [26.03, null, -PI / 2, -4.44, 0.1, [[-3.443, "3096", -1, "pair"]]],
 ];
-export function labFronts(b, mass) {
+export function labFronts(
+  b: Build,
+  mass: (l: number, r: number, t: number, d: number) => void,
+) {
   // The core is recessed behind the frame stops, including the returns
   // on the stepped ends of 3087. Collision follows each finished face.
   for (const [x, z, a, lo, hi] of gallery) {

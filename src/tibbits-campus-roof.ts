@@ -1,9 +1,10 @@
+import type { campusMesh } from "./tibbits-campus-mesh.ts";
 import { tibbits, threshold, solarPosts } from "./tibbits-campus-plan.ts";
 
 const { point } = tibbits;
 const frame = 0x9eacb3;
 
-export function canopy(m, near) {
+export function canopy(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campusMesh>) {
   const left = 54.2, right = 156.6, base = 11.78, top = 13.31;
   for (const u of solarPosts) {
     for (const v of [-5.55, -13.5]) {
@@ -55,7 +56,7 @@ export function canopy(m, near) {
   }
 }
 
-function condensers(m, x, z, h, cols, rows, size) {
+function condensers(m: ReturnType<typeof campusMesh>, x: number, z: number, h: number, cols: number, rows: number, size: number) {
   const w = cols * size, d = rows * size;
   m.shell(x, z, x + w, z + d, h, h + 0.27, 0x6c7476, 0x7c868b);
   for (let i = 0; i < cols; i++) {
@@ -67,7 +68,7 @@ function condensers(m, x, z, h, cols, rows, size) {
   }
 }
 
-export function plant(m) {
+export function plant(m: ReturnType<typeof campusMesh>) {
   for (const x of [171.45, 176.82]) condensers(m, x, -85.1, 19.95, 1, 5, 3.6);
   condensers(m, 166.35, -73.1, 19.95, 1, 2, 3.1);
   condensers(m, 171.3, -63.8, 19.95, 5, 2, 1.55);

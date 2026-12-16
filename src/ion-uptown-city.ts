@@ -1,3 +1,4 @@
+import type { CityTile } from "./types.ts";
 import { hospitalHeight } from "./hospital-platform.ts";
 import { allenHeight } from "./allen-platform.ts";
 import land from "./ion-uptown-land.json" with { type: "json" };
@@ -24,7 +25,7 @@ const rings = land.rings.map((row) => {
 const streets = rings.slice(0, land.paving);
 const walks = rings.slice(land.paving);
 
-function inside(list, x, z) {
+function inside(list: { p: number[]; x0: number; x1: number; z0: number; z1: number }[], x: number, z: number) {
   for (const ring of list) {
     if (x < ring.x0 || x > ring.x1 || z < ring.z0 || z > ring.z1) continue;
     const p = ring.p;
@@ -47,7 +48,7 @@ const s = Math.sin(theta);
 
 // The lots slope up from the rail corridor. These are the same grade
 // breaks used to split the street mesh before applying the survey lift.
-function carolineRise(x, z) {
+function carolineRise(x: number, z: number) {
   const u = (x - 1048) * c - (z - 1580) * s;
   const v = (x - 1048) * s + (z - 1580) * c;
   return Math.max(
@@ -81,7 +82,7 @@ const landings = [
   [1044.0, 1360.91, 1044.02, 1363.12],
 ];
 
-function erbWalk(x, z) {
+function erbWalk(x: number, z: number) {
   if (x < 1011 || x > 1052 || z < 1315 || z > 1366) return 0.16;
   const lip = 0.245,
     run = 1.36;
@@ -97,7 +98,7 @@ function erbWalk(x, z) {
   return 0.042 + 0.118 * rise;
 }
 
-export function streetHeight(x, z) {
+export function streetHeight(x: number, z: number) {
   if (x > 1594 && x < 1666 && z > 2472 && z < 2562)
     return hospitalHeight(x, z);
   if (x > 1274 && x < 1332 && z > 1984 && z < 2101) {
@@ -113,7 +114,7 @@ export function streetHeight(x, z) {
 // A map way can cross the entire junction between two vertices. Split it
 // at each entry and exit, retaining the continuations on the surrounding
 // city grid. The map still uses the original, continuous OSM ways.
-function crossings(x, z, dx, dz) {
+function crossings(x: number, z: number, dx: number, dz: number) {
   const cuts = [0, 1];
   for (const { p, x0, z0, x1, z1 } of streets) {
     if (
@@ -138,7 +139,7 @@ function crossings(x, z, dx, dz) {
   return cuts.sort((a, b) => a - b);
 }
 
-export function uptownTile(key, data) {
+export function uptownTile(key: string, data: CityTile) {
   if (!/^[23]_[345]$/.test(key)) return data;
   // Former green space, surface lots and the Seagram service yards.
   if (key === "2_3")
@@ -172,7 +173,7 @@ export function uptownTile(key, data) {
       ],
     });
   const [X, Z] = key.split("_").map((i) => Number(i) * tileSize);
-  const roads = [];
+  const roads: number[][] = [];
   for (const row of data.r) {
     // The former single map ribbon straddles the park join. Keep the
     // freight spur to the east and the rails beyond the Allen crossings.

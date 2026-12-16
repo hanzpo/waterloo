@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import {
   plate,
@@ -33,14 +34,17 @@ import { m3Teaching } from "./math-three-rooms.ts";
 const white = 0xe5e5df,
   slate = 0x505e65,
   warm = 0xece2d5;
-const loop = (q, fn) => q.forEach((a, i) => fn(a, q[(i + 1) % q.length], i));
-function story(b, q, y, holes = []) {
+const loop = (q: number[][], fn: (a: any, b: any, i: any) => any) =>
+  q.forEach((a, i) => fn(a, q[(i + 1) % q.length], i));
+function story(b: Build, q: number[][], y: number, holes: number[][][] = []) {
   b.floor(q, y, t.terrazzo, holes);
   b.floor(q, y - 0.257, t.painted, holes, true);
   for (const p of holes)
-    loop(p, (a, c) => b.line(a, c, y - 0.1285, 0.02, 0.257, white));
+    loop(p, (a: number[], c: number[]) =>
+      b.line(a, c, y - 0.1285, 0.02, 0.257, white),
+    );
 }
-function stairs(b) {
+function stairs(b: Build) {
   // The dual entrance meets the MC walk. The side access from the west
   // follows the grass verge and the north edge of the field.
   b.floor(
@@ -89,9 +93,9 @@ function stairs(b) {
   }
   for (let i = 1; i < 4; i++) {
     const y = m3Levels[i],
-      v = well[i],
+      v = well[i]!,
       pads = bridges[i];
-    function guard(p, q) {
+    function guard(p: [number, number], q: [number, number]) {
       stepGuard(b, p, q, y, y, true);
       b.walls.between(y - 0.308, y + 1.022).add(p, q, 0.044);
     }
@@ -100,7 +104,7 @@ function stairs(b) {
       guard(a[0], a[3]);
       guard(a[1], a[2]);
     }
-    loop(v, (p, q) => {
+    loop(v, (p: [number, number], q: [number, number]) => {
       const edge = p[1];
       const a = pads.find((d) => d[0][1] === edge || d[2][1] === edge);
       if (a && q[1] === edge) {
@@ -111,9 +115,9 @@ function stairs(b) {
   }
   for (const [pad, f] of approaches) {
     if (pad) plate(b, pad, G, [], G + 0.048, t.painted);
-    if (f.steps === 1) ramp(b, f);
+    if ((f! as any).steps === 1) ramp(b, f!);
     else staircase(b, f);
-    stairEdges(b.walls, f, false);
+    stairEdges(b.walls, f as any, false);
   }
   for (const x of [87.471, 96.489]) {
     const a = [x, -198.388],
@@ -122,7 +126,7 @@ function stairs(b) {
     b.walls.between(-0.2, G + 1.12).add(a, q, 0.054);
   }
 }
-function atrium(b) {
+function atrium(b: Build) {
   for (const x of [87.448, 96.61])
     for (const z of [-220.011, -211.462, -204.199]) {
       b.box(x, (G + roof) / 2, z, 0.307, roof - G, 0.307, white);
@@ -142,7 +146,20 @@ function atrium(b) {
   );
   sign(b, 92.069, G + 2.699, -198.263, 0, "MATHEMATICS 3", 2.861, slate);
   // Dark timber benches in the western bays have occasional coloured backs.
-  const lounge = (x, z, a, n, colors) => {
+  const lounge = (
+    x: number,
+    z: number,
+    a: number,
+    n: number,
+    colors: [
+      number | null,
+      number | null,
+      number | null,
+      (number | null)?,
+      number?,
+      null?,
+    ],
+  ) => {
     const c = Math.cos(a),
       s = Math.sin(a);
     for (let i = 0; i < n; i++) {
@@ -158,7 +175,7 @@ function atrium(b) {
           0.83,
           0.393,
           0.129,
-          colors[i],
+          colors[i]!,
           a,
         );
       if (i % 2 == 0 || i === n - 1)
@@ -214,7 +231,12 @@ function atrium(b) {
     b.walls.between(G - 0.2, G + 2.996).add([x, z], [x, z], 0.392);
   }
 }
-function core(b, p, i, y) {
+function core(
+  b: Build,
+  p: ReturnType<typeof partitions>,
+  i: number,
+  y: number,
+) {
   p.z(-236.914, 87.273, 96.542);
   p.x(96.542, -236.914, -229.806);
   p.x(i === 3 ? 87.421 : 88.358, -236.914, -229.806);
@@ -227,7 +249,7 @@ function core(b, p, i, y) {
     office(b, 96.624, y, z, E, i + 1 + "90" + (3 - j));
   sign(b, 94.786, y + 1.871, -224.111, S, "M3   " + (i + 1), 0.847, slate);
 }
-function lobby(b, p) {
+function lobby(b: Build, p: ReturnType<typeof partitions>) {
   p.z(-201.276, 87.451, 96.515, "glass");
   for (const x of [87.451, 96.515]) p.x(x, -201.276, -198.388, "glass");
   p.z(-239.323, 84.726, 87.218, "glass");
@@ -263,7 +285,12 @@ function lobby(b, p) {
     );
   }
 }
-function perimeter(b, p, i, y) {
+function perimeter(
+  b: Build,
+  p: ReturnType<typeof partitions>,
+  i: number,
+  y: number,
+) {
   // Room numbers follow the breaks in the perimeter offices rather than a
   // continuous sequence round the building.
   const north =
@@ -297,7 +324,7 @@ function perimeter(b, p, i, y) {
     for (let j = 0; j < 2; j++) {
       const r = j ? 117.835 : 96.943,
         l = j ? 99.238 : 87.218;
-      const rooms = ids[j],
+      const rooms = (ids as any)[j],
         d = (r - l) / rooms.length;
       p.z(z, l, r, rooms.length === 1 ? "glass" : white);
       for (let k = 0; k <= rooms.length; k++) {
@@ -305,8 +332,14 @@ function perimeter(b, p, i, y) {
         const outside = !k || k === rooms.length;
         p.x(
           X,
-          Math.min(z, z - (outside ? 2.665 : 3.96) * Math.cos(a)),
-          Math.max(z, z - (outside ? 2.665 : 3.96) * Math.cos(a)),
+          Math.min(
+            z as any,
+            (z as number) - (outside ? 2.665 : 3.96) * Math.cos(a as any),
+          ),
+          Math.max(
+            z as any,
+            (z as number) - (outside ? 2.665 : 3.96) * Math.cos(a as any),
+          ),
           white,
           0.108,
         );
@@ -315,7 +348,7 @@ function perimeter(b, p, i, y) {
             b,
             X + (k % 2 ? 0.82 : d - 0.843),
             y,
-            z + 0.087 * Math.cos(a),
+            (z as number) + 0.087 * Math.cos(a as any),
             a,
             rooms[k],
           );
@@ -347,31 +380,38 @@ function perimeter(b, p, i, y) {
         : null,
     ],
   ]) {
-    const open = rooms.indexOf(2008);
-    for (let k = 0; k <= rooms.length; k++) {
-      const Z = breaks ? breaks[k] : -236.914 + (k * 33.816) / rooms.length;
+    const open = (rooms! as any).indexOf(2008);
+    for (let k = 0; k <= (rooms! as any).length; k++) {
+      const Z = breaks
+        ? (breaks as any)[k]
+        : -236.914 + (k * 33.816) / (rooms! as any).length;
       const side =
         a === W ? 123.399 : Z >= -221.33 && Z <= -211.82 ? 80.299 : 81.463;
-      p.z(Z, Math.min(X, side), Math.max(X, side), white, 0.118);
-      if (k === rooms.length || k === open) continue;
-      const r = rooms[k],
+      p.z(Z, Math.min(X as any, side), Math.max(X as any, side), white, 0.118);
+      if (k === (rooms! as any).length || k === open) continue;
+      const r = (rooms! as any)[k],
         end = breaks
-          ? breaks[k + 1]
-          : -236.914 + ((k + 1) * 33.816) / rooms.length;
-      p.x(X, Z, end);
+          ? (breaks as any)[k + 1]
+          : -236.914 + ((k + 1) * 33.816) / (rooms! as any).length;
+      p.x(X!, Z, end);
       office(
         b,
-        X + 0.084 * Math.sin(a),
+        (X! as number) + 0.084 * Math.sin(a as any),
         y,
         k % 2 ? Z + 0.813 : end - 0.83,
-        a,
+        a!,
         r,
       );
     }
   }
 }
 
-function upper(b, p, i, y) {
+function upper(
+  b: Build,
+  p: ReturnType<typeof partitions>,
+  i: number,
+  y: number,
+) {
   perimeter(b, p, i, y);
   const west = 99.441,
     east = 117.573,
@@ -428,7 +468,7 @@ function upper(b, p, i, y) {
     p.z(-215.355, west, a);
     p.z(-209.131, west, a);
     // Graduate offices and the short cross-corridors on 04.
-    const sides = [
+    const sides: [number, number, number, number[], number[]][] = [
       [
         west,
         a,
@@ -458,7 +498,7 @@ function upper(b, p, i, y) {
     }
   }
 }
-export function mathematicsThree(b) {
+export function mathematicsThree(b: Build) {
   for (const [i, y] of m3Levels.entries()) {
     const top = (m3Levels[i + 1] ?? roof) - 0.255,
       p = partitions(b, m3Doors, y, top);
@@ -473,7 +513,7 @@ export function mathematicsThree(b) {
     } else {
       story(b, footprint, y, [well[i], ...m3Turns.map((q) => q.q)]);
     }
-    loop(footprint, (a, c) => p.line(a, c, null, 0.276));
+    loop(footprint, (a: number[], c: number[]) => p.line(a, c, null, 0.276));
     core(b, p, i, y);
     if (!i) lobby(b, p);
     else upper(b, p, i, y);

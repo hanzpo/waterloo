@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { Painter } from "./types.ts";
+import type { CanvasTexture } from "three";
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -27,9 +30,9 @@ export function paperStack(count = 15) {
     [0.027, last + 0.1312],
   ];
   const columns = 14;
-  const positions = [],
-    uv = [],
-    indices = [];
+  const positions: number[] = [],
+    uv: number[] = [],
+    indices: number[] = [];
   const end = last + paperHeight;
   for (let k = 0; k <= columns; k++) {
     const u = k / columns;
@@ -71,8 +74,12 @@ export function paperStack(count = 15) {
   }
   return mesh;
 }
-const stacks = new Map();
-export function cupMaterials(canvas, tim, count = 15) {
+const stacks = new Map<number, (BufferGeometry | MeshStandardMaterial)[]>();
+export function cupMaterials(
+  canvas: (w: number, h: number, draw: Painter) => CanvasTexture,
+  tim: boolean,
+  count = 15,
+) {
   const key = count * 2 + Number(tim);
   if (!stacks.has(key)) {
     const h = paperHeight + lipPitch * (count - 1);
@@ -109,7 +116,29 @@ export function cupMaterials(canvas, tim, count = 15) {
   }
   return stacks.get(key);
 }
-export function nestedCups(b, canvas, x, base, z, angle, tim, count = 15) {
-  const [geometry, material] = cupMaterials(canvas, tim, count);
-  b.shape(geometry, x, base, z, 1, 1, 1, 0xffffff, angle, 0, 0, material);
+export function nestedCups(
+  b: Build,
+  canvas: (w: number, h: number, draw: Painter) => CanvasTexture,
+  x: number,
+  base: number,
+  z: number,
+  angle: number,
+  tim: boolean,
+  count = 15,
+) {
+  const [geometry, material] = cupMaterials(canvas, tim, count)!;
+  b.shape(
+    geometry as any,
+    x,
+    base,
+    z,
+    1,
+    1,
+    1,
+    0xffffff,
+    angle,
+    0,
+    0,
+    material as any,
+  );
 }

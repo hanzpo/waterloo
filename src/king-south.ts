@@ -1,3 +1,6 @@
+import type { CityTile, Detail, Edge } from "./types.ts";
+import type { Object3D } from "three";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial, DoubleSide } from "three";
 import { texture } from "./build.ts";
 import { kingLots } from "./king-lots.ts";
@@ -42,7 +45,7 @@ const images = {
   petunia: [24, 16, 6, 3], garden: [30, 16, 2, 2], flag: [16, 19, 4, 2],
 };
 
-const sites = {
+const sites: Record<string, number[][]> = {
   "3_4": [[1316.1, 1956.9, 188]],
   "3_5": [
     [1260.3, 1980.8, 187], [1215.9, 2001.4, 150], [1282.5, 2027.7, 191],
@@ -52,7 +55,7 @@ const sites = {
   ],
 };
 
-let material, cutouts;
+let material: MeshStandardMaterial, cutouts: MeshStandardMaterial;
 function southMaterial() {
   if (!material) {
     const map = texture("art/KingSouth");
@@ -62,11 +65,11 @@ function southMaterial() {
   return material;
 }
 
-export function kingSouth(key, data, group, edges, details) {
+export function kingSouth(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[]) {
   if (!sites[key]) return data;
   const skin = { images, material: southMaterial() };
   const mesh = frontageMesh(group, edges, skin);
-  const trim = new Map();
+  const trim = new Map<string, FrontageMesh>();
   function foliage() {
     cutouts ??= new MeshStandardMaterial({
       map: skin.material.map, side: DoubleSide, alphaTest: 0.39,
@@ -74,21 +77,21 @@ export function kingSouth(key, data, group, edges, details) {
     });
     return { images, material: cutouts };
   }
-  function detail(id, options = skin) {
+  function detail(id: string, options = skin) {
     if (!trim.has(id)) trim.set(id, frontageMesh(group, edges, options));
     return trim.get(id);
   }
-  const rest = kingLots(key, data, sites, (id) => {
+  const rest = kingLots(key, data, sites, (id: number) => {
     const firstEdge = edges.length;
-    if (id === 187 || id === 150) bauerMarket(mesh, detail("Bauer"), id);
-    else if (id === 191) bauerLofts(mesh, detail("Bauer"));
-    else if (id === 188) redCondo(mesh, detail("RED", foliage()));
+    if (id === 187 || id === 150) bauerMarket(mesh, detail("Bauer")!, id);
+    else if (id === 191) bauerLofts(mesh, detail("Bauer")!);
+    else if (id === 188) redCondo(mesh, detail("RED", foliage())!);
     else if (id === 212) burgersPriest(mesh);
     else if (id === 227) {
       const iron = frontageMesh(group, edges, foliage());
-      mutualLife(mesh, detail("Mutual Life"), iron);
+      mutualLife(mesh, detail("Mutual Life")!, iron);
       iron.finish("Mutual Life gates");
-    } else unionCorner(mesh, detail("Union"), id);
+    } else unionCorner(mesh, detail("Union")!, id);
     mesh.boundLot(firstEdge);
   });
   mesh.finish("King South");
@@ -96,7 +99,7 @@ export function kingSouth(key, data, group, edges, details) {
     const part = batch.finish(name + " trim");
     if (!part) continue;
     part.geometry.computeBoundingSphere();
-    const { center, radius } = part.geometry.boundingSphere;
+    const { center, radius } = part.geometry.boundingSphere!;
     details.push((pos, phone) => {
       part.visible = center.distanceToSquared(pos) < (radius + (phone ? 56 : 106)) ** 2;
     });

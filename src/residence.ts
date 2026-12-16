@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { drape } from "./paving.ts";
 import { phillipX } from "./phillip-grade.ts";
@@ -7,8 +8,8 @@ import { residenceSigns } from "./residence-signs.ts";
 import { squareCourt } from "./residence-court.ts";
 
 const smoke = 0x34373b;
-const walk = (b, p, h = 0.012, m = t.path) => drape(b, p, h, m);
-const bed = (b, x, z, w, d, y, a = 0) => {
+const walk = (b: Build, p: number[][] | [number, number][], h = 0.012, m = t.path) => drape(b, p, h, m);
+const bed = (b: Build, x: number, z: number, w: number, d: number, y: number, a = 0) => {
   b.box(x, y - 0.382, z, w, 0.772, d, 0xc5bcae, a, 0, 0, t.stone);
   b.box(
     x,
@@ -52,8 +53,8 @@ const bed = (b, x, z, w, d, y, a = 0) => {
       false,
     );
 };
-function stair(b, [l, r, z, w, y, top, n]) {
-  const z0 = (x) => z - 0.028 * (x - l);
+function stair(b: Build, [l, r, z, w, y, top, n]: number[]) {
+  const z0 = (x: number) => z - 0.028 * (x - l);
   const pitch = (r - l) / n,
     rise = (top - y) / n;
   for (let i = 0; i < n; i++) {
@@ -74,8 +75,8 @@ function stair(b, [l, r, z, w, y, top, n]) {
     );
   }
   for (const side of [-1, 1, ...(w > 2 ? [0] : [])]) {
-    const v = (x) => z0(x) + side * (w / 2 - 0.093);
-    const h = (x) => y + ((top - y) * (x - l)) / (r - l);
+    const v = (x: number) => z0(x) + side * (w / 2 - 0.093);
+    const h = (x: number) => y + ((top - y) * (x - l)) / (r - l);
     const posts = Math.ceil((r - l) / 1.66);
     for (let i = 0; i <= posts; i++) {
       const x = l + ((r - l) * i) / posts;
@@ -98,7 +99,7 @@ function stair(b, [l, r, z, w, y, top, n]) {
     b.walls.below(top + 1.04).add([l - 0.25, v(l - 0.25)], [r + 0.25, v(r + 0.25)], 0.041, false);
   }
 }
-function frontage(b) {
+function frontage(b: Build) {
   // Broad landing and street arcade. The glass line sits on a level sill
   // while the surface drains to the changing elevation of the sidewalk.
   walk(b, [
@@ -245,18 +246,18 @@ function frontage(b) {
   // Stone blocks and racks between the two long tree beds.
   for (const z of [-15.047, -10.032]) {
     const x = 616.703 + 0.024 * z,
-      y = residenceGrade(x, z);
+      y = residenceGrade(x, z)!;
     b.box(x, y + 0.191, z, 0.516, 0.458, 1.216, 0x988f81, 0.025, 0, 0, t.stone);
     b.walls.below(y + 0.43).add([x, z - 0.383], [x, z + 0.383], 0.272, false);
   }
   for (const z of [-18.136, -13.264, -7.857]) {
     const x = 616.911 + 0.024 * z,
-      y = residenceGrade(x, z),
+      y = residenceGrade(x, z)!,
       c = 0x2c4a85;
     for (const side of [-1, 1])
       b.pole(x, y + 0.278, z + side * 0.351, 0.069, 0.598, c);
     for (let i = 0; i < 6; i++) {
-      const p = (j) => [
+      const p = (j: number): [number, number, number] => [
         x,
         y + 0.569 + 0.344 * Math.sin((j * Math.PI) / 6),
         z + 0.351 * Math.cos((j * Math.PI) / 6),
@@ -266,7 +267,7 @@ function frontage(b) {
     b.walls.below(y + 0.93).add([x, z - 0.328], [x, z + 0.328], 0.041, false);
   }
 }
-function walks(b) {
+function walks(b: Build) {
   walk(
     b,
     [
@@ -431,8 +432,8 @@ function walks(b) {
     0.031,
   );
 }
-function parking(b) {
-  const asphalt = (p) => walk(b, p, 0.004, t.road);
+function parking(b: Build) {
+  const asphalt = (p: number[][]) => walk(b, p, 0.004, t.road);
   asphalt([
     [646.133, -34.651],
     [662.795, -34.192],
@@ -476,8 +477,8 @@ function parking(b) {
     [686.56, 60.943],
     [735.13, 59.643],
   ]);
-  const stripe = (x, z, w, a) => {
-    const at = (d, k) => [
+  const stripe = (x: number, z: number, w: number, a: number) => {
+    const at = (d: number, k: number): [number, number] => [
       x + Math.cos(a) * k + Math.sin(a) * d,
       z - Math.sin(a) * k + Math.cos(a) * d,
     ];
@@ -512,7 +513,7 @@ function parking(b) {
     [663.78, 56.48],
     [682.227, 55.92],
   ]) {
-    bed(b, x, z, 2.857, 9.916, residenceGrade(x, z) + 0.159, 0.027);
+    bed(b, x, z, 2.857, 9.916, residenceGrade(x, z)! + 0.159, 0.027);
   }
   for (const [x, z] of [
     [657.192, -26.691],
@@ -523,9 +524,9 @@ function parking(b) {
     for (let i = 0; i < 3; i++)
       stripe(x + 5.197, z + i * 2.762, 4.759, Math.PI / 2 + 0.027);
   }
-  const rail = (x, z, u, v) => {
-    const a = residenceGrade(x, z),
-      c = residenceGrade(u, v);
+  const rail = (x: number, z: number, u: number, v: number) => {
+    const a = residenceGrade(x, z)!,
+      c = residenceGrade(u, v)!;
     b.walls.below(Math.max(a, c) + 1.1).add([x, z], [u, v], 0.074);
     for (const h of [0.41, 1.063])
       b.tube([x, a + h, z], [u, c + h, v], 0.061, smoke);
@@ -546,7 +547,7 @@ function parking(b) {
   rail(664.976, 76.171, 732.061, 74.486);
   rail(732.061, 74.486, 747.126, 74.11);
 }
-function fixtures(b) {
+function fixtures(b: Build) {
   // Narrow pedestal luminaires stood back from the court gates.
   for (const [x, z] of [
     [620.124, 13.949],
@@ -560,7 +561,7 @@ function fixtures(b) {
     [731.947, 4.123],
     [732.411, 27.786],
   ]) {
-    const h = residenceGrade(x, z);
+    const h = residenceGrade(x, z)!;
     b.pole(x, h + 0.274, z, 0.356, 0.647, 0x9b9689);
     b.pole(x, h + 2.387, z, 0.094, 3.729, smoke);
     b.pole(x, h + 4.141, z, 0.272, 0.288, 0xd9d7bc);
@@ -574,10 +575,10 @@ function fixtures(b) {
     [699.063, 34.482],
     [724.929, 33.747],
   ]) {
-    bed(b, x, z, 9.933, 1.098, residenceGrade(x, z) + 0.38, 0.028);
+    bed(b, x, z, 9.933, 1.098, residenceGrade(x, z)! + 0.38, 0.028);
   }
 }
-export function residence(b) {
+export function residence(b: Build) {
   residenceWalls(b.walls);
   residenceSigns(b);
   parking(b);

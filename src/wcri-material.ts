@@ -1,9 +1,14 @@
+import type { WebGLProgramParametersWithUniforms } from "three";
+import type { Painter } from "./types.ts";
+import type { CanvasTexture } from "three";
 import { DoubleSide, MeshStandardMaterial } from "three";
 
 // The dorm blocks use dark casements with a centre slider. The townhouses
 // also have the much taller patio panels recessed behind each balcony.
 // Share one atlas for the glazing, flyscreens and half-lowered blinds.
-export function wcriCasements(canvas) {
+export function wcriCasements(
+  canvas: (w: number, h: number, draw: Painter) => CanvasTexture,
+) {
   const sheet = canvas(512, 512, (g) => {
     // Division positions, shade heights, top light and outer frame finish.
     const panes = [
@@ -27,11 +32,11 @@ export function wcriCasements(canvas) {
     for (const [k, [bars, shades, transom, edge]] of panes.entries()) {
       g.save();
       g.translate((k % 4) * 128, Math.floor(k / 4) * 128);
-      g.fillStyle = edge;
+      g.fillStyle = edge as any;
       g.fillRect(0, 0, 128, 128);
       const patio = k > 3 && k < 8;
       let last = 6;
-      for (const [index, stop] of [...bars, 122].entries()) {
+      for (const [index, stop] of [...(bars as any), 122].entries()) {
         const x = last,
           d = stop - last;
         const field = g.createLinearGradient(x, 6, x + 9, 123);
@@ -41,7 +46,7 @@ export function wcriCasements(canvas) {
         field.addColorStop(1, "#363834");
         g.fillStyle = field;
         g.fillRect(x, 6, d, 116);
-        const length = shades[index];
+        const length = (shades as any)[index];
         if (k === 8 || (k === 9 && index === 0)) {
           // Lounge windows have narrow vanes drawn towards either jamb.
           const extent = k === 9 ? d : [d - 2, 0, 11][index];
@@ -86,10 +91,10 @@ export function wcriCasements(canvas) {
         }
         last = stop;
       }
-      for (const x of bars) {
+      for (const x of bars as any) {
         g.fillStyle = "#252727";
         g.fillRect(x - 3, 4, 5.5, 119);
-        g.fillStyle = edge;
+        g.fillStyle = edge as any;
         g.fillRect(x - 1.7, 5, 3.8, 117);
         if (patio) {
           g.fillStyle = "#a5a098";
@@ -98,9 +103,9 @@ export function wcriCasements(canvas) {
       }
       if (transom) {
         g.fillStyle = "#3d4445";
-        g.fillRect(4, transom, 120, 7);
-        g.fillStyle = edge;
-        g.fillRect(5, transom + 1, 118, 4);
+        g.fillRect(4, transom as any, 120, 7);
+        g.fillStyle = edge as any;
+        g.fillRect(5, (transom as number) + 1, 118, 4);
       }
       g.fillStyle = "#181c1b";
       g.fillRect(4, 3, 120, 2.2);
@@ -117,10 +122,10 @@ export function wcriCasements(canvas) {
     metalness: 0.253,
   });
 }
-function boards(m) {
+function boards(m: MeshStandardMaterial) {
   // A narrow dark lap, bright lip and broad face in one course.
   // The profile fades to its integrated colour past one texel per lap.
-  m.onBeforeCompile = (shader) => {
+  m.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.vertexShader =
       "varying float boardPosition;\n" +
       shader.vertexShader.replace(
@@ -142,8 +147,8 @@ function boards(m) {
   };
   return m;
 }
-function ribbedMetal(m) {
-  m.onBeforeCompile = (shader) => {
+function ribbedMetal(m: MeshStandardMaterial) {
+  m.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.vertexShader =
       "varying float rib;\n" +
       shader.vertexShader.replace(
@@ -170,8 +175,8 @@ function ribbedMetal(m) {
 // Fenwick's glazed yellow facing has much finer, continuous courses
 // than the offset split blocks at grade. Use the world transform because
 // quantization puts each GLB on a different local scale.
-function joints(m, large) {
-  m.onBeforeCompile = (shader) => {
+function joints(m: MeshStandardMaterial, large: boolean) {
+  m.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.uniforms.blockFace = { value: large ? 1 : 0 };
     shader.vertexShader =
       "varying vec3 fBlock;\n" +
@@ -199,7 +204,11 @@ function joints(m, large) {
   };
   return m;
 }
-export function wcriMaterial(name, m, t) {
+export function wcriMaterial(
+  name: string,
+  m: MeshStandardMaterial,
+  t: Record<string, MeshStandardMaterial>,
+) {
   if (name === "WCRI casements") {
     return t.wcriCasements;
   } else if (name === "WCRI rail blades") {

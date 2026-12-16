@@ -1,3 +1,6 @@
+import type { Frame } from "./plan.ts";
+import type { steppedFourth } from "./mc-four-floor.ts";
+import type { World } from "./world.ts";
 import { MeshStandardMaterial } from "three";
 import { Build, canvas, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
@@ -16,14 +19,19 @@ import {
 const timber = 0xb39a74,
   steel = 0x5a5755,
   black = 0x333539;
-const plate = (a, c, n, s) => [
+const plate = (
+  a: number,
+  c: number,
+  n: number,
+  s: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [a, n],
   [c, n],
   [c, s],
   [a, s],
 ];
-let rubber;
-function tiers(b, r) {
+let rubber: MeshStandardMaterial;
+function tiers(b: Build, r: any) {
   if (!r.breaks) return;
   if (!rubber) {
     rubber = t.broadloom.clone();
@@ -47,7 +55,7 @@ function tiers(b, r) {
           [-4.294, next],
           [-4.294, 14.893],
           [-edge, 14.893],
-        ];
+        ] as any;
       if (r.number === "4061")
         outline = [
           [-edge, z],
@@ -56,7 +64,7 @@ function tiers(b, r) {
           [4.294, 14.889],
           [4.294, next],
           [-edge, next],
-        ];
+        ] as any;
       if (r.number === "4021")
         outline = [
           [-edge, z],
@@ -65,7 +73,7 @@ function tiers(b, r) {
           [4.11, 16.741],
           [4.11, next],
           [-edge, next],
-        ];
+        ] as any;
     }
     b.floor(outline, top, rubber);
     for (const side of [-1, 1]) {
@@ -79,8 +87,8 @@ function tiers(b, r) {
     h = r.number === "4061" ? 4.294 : r.number === "4021" ? 4.11 : edge;
   b.box((l + h) / 2, base / 2, r.depth - 0.011, h - l, base, 0.022, 0x928b7f);
 }
-function seating(b, r) {
-  const banks = [];
+function seating(b: Build, r: any) {
+  const banks: { l: number; r: number; front: number; back: number }[] = [];
   for (const [z, a, c, n] of r.runs) {
     const level = treadHeight(r, z),
       width = c - a;
@@ -121,7 +129,7 @@ function seating(b, r) {
     deskChair(b.raised(floor), s.u, s.v, r.loose);
   }
 }
-function chalkRail(b, at, length) {
+function chalkRail(b: Build, at: number, length: number) {
   b.box(at, 2.491, 0.075, length, 0.049, 0.136, 0x86857e);
   for (const s of [-1, 1])
     b.box(
@@ -134,7 +142,7 @@ function chalkRail(b, at, length) {
       0xb4b2a9,
     );
 }
-function induction(b) {
+function induction(b: Build) {
   // The paired screens in the student account of a MATH 135 lecture.
   board(b, -2.536, 4.981, "induction");
   board(b, 2.481, 4.995);
@@ -184,7 +192,7 @@ function induction(b) {
   );
   consoleDesk(b, 2.721, 1.481);
 }
-function demonstration(b, x, z) {
+function demonstration(b: Build, x: number, z: number) {
   b.walls.rect(x, z, 1.666, 0.675, false);
   b.box(x, 0.784, z, 1.666, 0.045, 0.675, timber);
   b.box(x, 0.57, z + 0.268, 1.591, 0.411, 0.045, 0x855f44);
@@ -193,7 +201,21 @@ function demonstration(b, x, z) {
     b.box(x + side * 0.719, 0.035, z, 0.081, 0.06, 0.642, black);
   }
 }
-function fixtures(b, r) {
+function fixtures(
+  b: Build,
+  r:
+    | {
+        number: string;
+        y: number;
+        frame: Frame;
+        width: number;
+        depth: number;
+        loose: boolean;
+        lights: number[][];
+        runs: number[][];
+      }
+    | (typeof steppedFourth)[number],
+) {
   for (const x of r.lights[0])
     for (const z of r.lights[1]) {
       b.box(x, 3.081, z, 0.613, 0.055, 1.218, 0x96948e);
@@ -221,7 +243,21 @@ function fixtures(b, r) {
     }
   }
 }
-function writingEnd(b, r) {
+function writingEnd(
+  b: Build,
+  r:
+    | {
+        number: string;
+        y: number;
+        frame: Frame;
+        width: number;
+        depth: number;
+        loose: boolean;
+        lights: number[][];
+        runs: number[][];
+      }
+    | (typeof steppedFourth)[number],
+) {
   switch (r.number) {
     case "4021":
       induction(b);
@@ -307,13 +343,13 @@ function writingEnd(b, r) {
   }
 }
 
-export function installFourthClasses(world) {
+export function installFourthClasses(world: World | Build) {
   for (const r of fourthClasses) {
     const b = new Build(Infinity);
     b.walls = floorWalls(
       world.walls.between(r.y - 0.345, r.y + 1.693),
       r.frame,
-    );
+    ) as any;
     tiers(b, r);
     seating(b, r);
     fixtures(b, r);

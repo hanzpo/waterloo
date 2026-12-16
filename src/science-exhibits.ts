@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 
 // Grouped by discovery date in the UW Chemistry timeline. The lettering,
@@ -32,7 +33,7 @@ const timeline = [
   "Cn Fl Lv Nh",
   "Ts Og Mc",
 ];
-function elements(ctx, w, h) {
+function elements(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.save();
   ctx.scale(w / 3200, h / 660);
   ctx.fillStyle = "#16181a";
@@ -114,11 +115,11 @@ function elements(ctx, w, h) {
 const black = 0x191c20,
   blue = 0x4266a6,
   silver = 0xb2b9b8;
-export function exhibits(b, y) {
+export function exhibits(b: Build, y: number) {
   const lower = b.walls.between(y - 0.4, y + 1.26);
   // Sixteen metre Timeline of Elements. The two entry frames leave
   // 15.4 m of clear plaster once the mullions and reveals are fitted.
-  const along = (x) => 60.353 - (x - 17.109) * 0.944;
+  const along = (x: number) => 60.353 - (x - 17.109) * 0.944;
   b.box(27.993, y + 1.717, 60.353, 0.153, 3.322, 15.223, black);
   b.panel(27.907, y + 1.716, 60.353, 15.205, 3.3, -PI / 2, elements, 3072);
   for (const [station, n] of [
@@ -211,7 +212,7 @@ export function exhibits(b, y) {
       [257, 135, "#e21320"],
       [180, 249, "#15de43"],
       [316, 249, "#2144e3"],
-    ]) {
+    ] as [number, number, string][]) {
       ctx.fillStyle = c;
       ctx.beginPath();
       ctx.arc(x, z, 111, 0, 2 * PI);

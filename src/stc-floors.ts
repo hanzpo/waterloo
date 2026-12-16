@@ -1,3 +1,4 @@
+import type { Flight } from "./levels.ts";
 import { scienceFloors, biologyFloors, mezzanine } from "./science-levels.ts";
 import { flight } from "./levels.ts";
 import { onPlan } from "./plan.ts";
@@ -130,7 +131,12 @@ const bridgeVestibule = [
   [-4.384, 68.791],
   [-6.859, 67.105],
 ];
-const rect = (x, z, u, v) => [
+const rect = (
+  x: number,
+  z: number,
+  u: number,
+  v: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [x, z],
   [u, z],
   [u, v],
@@ -148,10 +154,37 @@ export const well = [
   [7.903, 45.958],
   [1.376, 45.958],
 ];
-export const plates = [];
-export const scienceStairs = [];
-export const rails = [];
-function slab(y, outline, holes = [], finish = "tile", depth = 0.208) {
+export const plates: {
+  y: any;
+  outline:
+    | number[][]
+    | [[number, number], [number, number], [number, number], [number, number]];
+  holes: [
+    (
+      | number[][]
+      | [[number, number], [number, number], [number, number], [number, number]]
+    ),
+    [[number, number], [number, number], [number, number], [number, number]],
+    [[number, number], [number, number], [number, number], [number, number]],
+    (
+      | [[number, number], [number, number], [number, number], [number, number]]
+      | undefined
+    )?,
+  ];
+  finish: string;
+  depth: number;
+}[] = [];
+export const scienceStairs: Flight[] = [];
+export const rails: (number | number[])[][] = [];
+function slab(
+  y: number,
+  outline:
+    | number[][]
+    | [[number, number], [number, number], [number, number], [number, number]],
+  holes: any = [],
+  finish = "tile",
+  depth = 0.208,
+) {
   plates.push({ y, outline, holes, finish, depth });
 }
 const westCore = rect(-19.94, 46.322, -12.913, 50.879);
@@ -234,7 +267,13 @@ slab(t, nhBridge, [], "tile", 0.367);
 slab(fourth, labOutline, [westCore, eastCore, southCore]);
 slab(fifth, plantOutline, [westCore, eastCore, southCore]);
 
-function addFlight(a, q, width, n, landing = 0) {
+function addFlight(
+  a: number[],
+  q: number[],
+  width: number,
+  n: number,
+  landing = 0,
+) {
   const f = flight(a, q, width, n, landing);
   scienceStairs.push(f);
   return f;
@@ -250,7 +289,7 @@ slab(b + 1.68, rect(37.674, 83.528, 44.551, 85.941), [], "stair");
 addFlight([34.598, b, 84.732], [37.674, b + 1.68, 84.732], 2.107, 11);
 addFlight([30.425, b2, 44.03], [30.425, m, 47.046], 1.655, 8);
 addFlight([30.425, b3, 46.083], [30.425, t, 48.887], 1.621, 10);
-function guard(y, ...line) {
+function guard(y: number, ...line: number[][]) {
   for (let i = 1; i < line.length; i++) rails.push([line[i - 1], line[i], y]);
 }
 guard(
@@ -291,13 +330,27 @@ guard(b2, [28.56, 40.05], [28.56, 46.039]);
 guard(b3, [28.908, 40.05], [28.908, 46.083]);
 // The two escape stairs reverse three times between 01 and 02. Above
 // the lecture hall each pair of flights instead returns to the same side.
-export const stairCores = [];
-function switchback(name, box, left, right, half, leftAtGround, levels) {
+export const stairCores: {
+  name: string;
+  box: number[];
+  left: number;
+  right: number;
+  legs: Flight[];
+}[] = [];
+function switchback(
+  name: string,
+  box: number[],
+  left: number,
+  right: number,
+  half: number,
+  leftAtGround: boolean,
+  levels: number[],
+) {
   const [x, z, u, v] = box;
   const mid = (z + v) / 2;
   let onLeft = name === "West" ? false : leftAtGround;
-  const core = { name, box, left, right, legs: [] };
-  const land = (y) => {
+  const core = { name, box, left, right, legs: [] as Flight[] };
+  const land = (y: number) => {
     const a = onLeft ? x : right,
       q = onLeft ? left : u;
     slab(y, rect(a, z, q, v), [], "stair", 0.155);
@@ -321,7 +374,7 @@ function switchback(name, box, left, right, half, leftAtGround, levels) {
       land(h);
     }
   }
-  const top = levels.at(-1);
+  const top = levels.at(-1)!;
   // Guard the upper edge opposite the returning flight.
   const end = onLeft ? left : right;
   guard(top, [end, mid], [end, mid + half * 2]);
@@ -355,13 +408,13 @@ switchback(
   [g, m, t, fourth, fifth],
 );
 
-function inLowerHall(x, z) {
+function inLowerHall(x: number, z: number) {
   for (const room of lowerHalls) {
     const [u, v] = room.frame.local(x, z);
     if (u > 0 && u <= room.back && Math.abs(v) < 7.817) return room;
   }
 }
-export function hallAt(x, z, h) {
+export function hallAt(x: number, z: number, h: number) {
   if (h < g - 2.01) return inLowerHall(x, z);
   if (h >= t - 0.8 || h < g - 0.396 || x < 1.18 || x > 29.57) return;
   const v = Math.abs(z - 60.445);
@@ -370,7 +423,22 @@ export function hallAt(x, z, h) {
   if (x > 16.87 && h < y - 1.031) return;
   return auditorium;
 }
-function plate(y, outline, holes) {
+function plate(
+  y: number,
+  outline: number[][],
+  holes: [
+    (
+      | number[][]
+      | [[number, number], [number, number], [number, number], [number, number]]
+    ),
+    [[number, number], [number, number], [number, number], [number, number]],
+    [[number, number], [number, number], [number, number], [number, number]],
+    (
+      | [[number, number], [number, number], [number, number], [number, number]]
+      | undefined
+    )?,
+  ],
+) {
   const x = outline.map((p) => p[0]),
     z = outline.map((p) => p[1]);
   return {
@@ -386,12 +454,12 @@ function plate(y, outline, holes) {
 const thresholds = plates
   .map(({ y, outline, holes }) => plate(y, outline, holes))
   .sort((a, b) => b.y - a.y);
-export function teachingY(x, z, h) {
+export function teachingY(x: number, z: number, h: number) {
   const limit = h + 0.15;
-  let floor;
+  let floor!: number;
   for (const { y, l, r, n, s, outline, holes } of thresholds) {
     if (y > limit || x < l || x >= r || z < n || z >= s) continue;
-    if (onPlan(x, z, outline) && !holes.some((hole) => onPlan(x, z, hole))) {
+    if (onPlan(x, z, outline) && !holes.some((hole) => onPlan(x, z, hole!))) {
       floor = y;
       break;
     }

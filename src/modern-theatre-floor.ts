@@ -4,9 +4,12 @@ import { onPlan } from "./plan.ts";
 // the thrust. Angles increase clockwise from the centre of the room.
 const cx = -53.511,
   cz = 244.781;
-export const radial = (r, a) => [cx + r * Math.cos(a), cz + r * Math.sin(a)];
-export const radius = (x, z) => Math.hypot(x - cx, z - cz);
-export const arcAngle = (x, z) => Math.atan2(z - cz, x - cx);
+export const radial = (r: number, a: number): [number, number] => [
+  cx + r * Math.cos(a),
+  cz + r * Math.sin(a),
+];
+export const radius = (x: number, z: number) => Math.hypot(x - cx, z - cz);
+export const arcAngle = (x: number, z: number) => Math.atan2(z - cz, x - cx);
 export const thrust = [
   [-56.11, 239.782],
   [-54.95, 239.782],
@@ -21,7 +24,7 @@ export const thrust = [
 // Radius, seat count and angles at the ends of each block on ML 02.
 // The same drawing locates the control booth and four radial aisles.
 // prettier-ignore
-const banks=[
+const banks: [number, number[], number[], number[]][]=[
  [4.718,[1,.2882,.2882],[2,.6867,.7955],[5,1.1913,1.6459]],
  [5.948,[2,.2367,.3345],[3,.6588,.8426],[5,1.1619,1.5404]],
  [6.865,[3,.1916,.363],[4,.6415,.8695],[6,1.1469,1.559]],
@@ -41,7 +44,7 @@ export const second = 1.016,
   third = 4.667;
 export const houseBottom = first + 0.824;
 const rise = (second - houseBottom) / 10;
-export const houseY = (r) =>
+export const houseY = (r: number) =>
   houseBottom + rise * Math.min(10, Math.max(0, (r - 5.008) / 0.92));
 export const deckRows = banks.map(([r], i) => ({
   r,
@@ -52,14 +55,34 @@ export const deckRows = banks.map(([r], i) => ({
     1.796, 1.746, 1.728, 1.717, 1.653, 1.598, 1.556, 1.52, 1.481, 1.451, 1.421,
   ][i],
 }));
-export const theatreChairs = [];
-function place(r, a, i, section, standing, usable = true) {
+export const theatreChairs: any[] = [];
+export interface Seat {
+  id: string;
+  room: number;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  floor: number;
+  section: number;
+  usable: boolean;
+  approach?: number[];
+}
+
+function place(
+  r: number,
+  a: number,
+  i: number,
+  section: number,
+  standing?: number,
+  usable = true,
+) {
   const [x, z] = radial(r, a),
     floor = deckRows[i].y;
   const angle = -Math.PI / 2 - a;
   const id =
     "ML/259/" + String.fromCharCode(65 + i) + "/" + theatreChairs.length;
-  const seat = {
+  const seat: Seat = {
     id,
     room: 259,
     x,
@@ -101,7 +124,7 @@ for (const side of [-1, 1]) {
   // The published chart adds a companion position beside each rear bay.
   place(14.298, side * 0.288, 10, 3);
 }
-export function theatreLevel(x, z) {
+export function theatreLevel(x: number, z: number) {
   if (x < -56.11 || x > -38.237 || z < 229.29 || z > 260.291) return;
   const r = radius(x, z),
     a = Math.abs(arcAngle(x, z));

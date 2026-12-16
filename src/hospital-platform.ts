@@ -12,7 +12,26 @@ const slab = 0.024,
   lip = 0.037;
 const eps = 1e-8;
 
-export const hospital = {
+export interface Hospital {
+  name: string;
+  x: number;
+  z: number;
+  angle: number;
+  dx: number;
+  dz: number;
+  length: number;
+  centre: number;
+  edge: number;
+  width: number;
+  offset: number;
+  deck: number;
+  point: (s: number, r?: number) => [number, number];
+  location: (u: number, v: number) => [number, number];
+  rise: (s: number) => number;
+  direction?: any;
+}
+
+export const hospital: Hospital = {
   name: "Grand River Hospital",
   x,
   z,
@@ -25,12 +44,12 @@ export const hospital = {
   width: 2 * edge,
   offset: 3.75,
   deck,
-  point: (s, r = 0) => [x + s * dx + r * dz, z + s * dz - r * dx],
-  location: (u, v) => [
+  point: (s: number, r = 0): [number, number] => [x + s * dx + r * dz, z + s * dz - r * dx],
+  location: (u: number, v: number): [number, number] => [
     (u - x) * dx + (v - z) * dz,
     (u - x) * dz - (v - z) * dx,
   ],
-  rise(s) {
+  rise(s: number) {
     if (s < -eps || s > length + eps) return slab;
     const t = Math.max(0, Math.min(1, s / 12, (length - s) / 5.1));
     return lip + (deck - lip) * t;
@@ -55,13 +74,13 @@ export const refuges = [
   ],
 ];
 
-export function hospitalHeight(u, v) {
+export function hospitalHeight(u: number, v: number) {
   if (u < 1597 || u > 1661 || v < 2479 || v > 2555) return;
   const [s, r] = hospital.location(u, v);
   if (Math.abs(r) > edge + eps || s < -4.76 - eps || s > 87.4 + eps) return;
   if (s >= -eps && s <= length + eps) return hospital.rise(s);
   const nose = refuges[s < 0 ? 0 : 1];
-  if (s < nose[0][0] - eps || s > nose.at(-1)[0] + eps)
+  if (s < nose[0][0] - eps || s > nose.at(-1)![0] + eps)
     return Math.abs(r) >= edge - 0.58 - eps ? lip : slab;
   for (let i = 1; i < nose.length; i++) {
     const [a, l] = nose[i - 1],

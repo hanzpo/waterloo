@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { groundShade } from "./ground-shade.ts";
 import { m4Site } from "./m4-site.ts";
 import { serviceLane } from "./davis-lane.ts";
@@ -5,11 +7,18 @@ import { drape } from "./paving.ts";
 import { chemistryGrade } from "./chemistry-grade.ts";
 import { textures as t } from "./build.ts";
 // The Davis service lane, two bicycle courts and the approach to the math quad.
-export function davisCourt(b, data) {
+export function davisCourt(b: Build, data: Campus) {
   const concrete = 0xb7b5a9,
     lane = 0xd4ad5a,
     aluminium = 0x9a9b92;
-  const path = (l, r, n, s, h = 0.031, m = t.court) =>
+  const path = (
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    h = 0.031,
+    m = t.court,
+  ) =>
     drape(
       b,
       [
@@ -150,7 +159,10 @@ export function davisCourt(b, data) {
   ]) {
     b.pole(x, 3.506, z, 0.137, 7.02, aluminium);
     b.pole(x, 0.456, z, 0.329, 0.912, concrete);
-    const p = (d) => [x + Math.sin(turn) * d, z - Math.cos(turn) * d];
+    const p = (d: number): [number, number] => [
+      x + Math.sin(turn) * d,
+      z - Math.cos(turn) * d,
+    ];
     let prev = [x, 6.99, z];
     for (let i = 1; i < 6; i++) {
       const k = (i * Math.PI) / 11,

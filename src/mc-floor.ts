@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { fifthDoors, sixthDoors } from "./mc-seminars.ts";
 // MC 02, aligned to the door centres in the exterior mesh. +Z points to the
 // Rock Garden. A continuous walking surface follows the stair nosings.
@@ -198,35 +200,47 @@ export const mcDoors = [
   },
 ];
 export const mcLanding = { x: 63.45, z: -76.52 };
-export function inMath(x, z) {
+export function inMath(x: number, z: number) {
   return (
     (x >= 35.59 && x <= 85.39 && z >= -141.91 && z <= -58.54) ||
     (x >= 32.71 && x <= 41.35 && z >= -146.5 && z < -141.91)
   );
 }
-export function mathHeight(x, z, y = 0) {
+export function mathHeight(x: number, z: number, y: number | Matrix4 = 0) {
   if (theatreAt(x, z, y)) return steppedGrade(z);
   if (x >= 28.742 && x < 35.59 && z >= -75.234 && z <= -65.312)
     return Math.min(1, (x - 28.748) / 4.725) * 2.52;
-  if (x > 42.669 && x < 46.551 && z > -74.179 && z <= -56.802 && y < 1.337)
+  if (
+    x > 42.669 &&
+    x < 46.551 &&
+    z > -74.179 &&
+    z <= -56.802 &&
+    (y as number) < 1.337
+  )
     return gardenStair.surface(-56.832 - z);
-  if (x > 35.648 && x < 46.5 && z > -68.44 && y < 1.2) return 0;
+  if (x > 35.648 && x < 46.5 && z > -68.44 && (y as number) < 1.2) return 0;
   if (!inMath(x, z)) return 0;
   if (z < -141.91) {
     if (x < 38.91 && (z < -145.51 || z > -142.97)) return 0;
     return 2.52 * Math.min(1, Math.max(0, (x - 32.71) / 4.2));
   }
   if (z > -74.153 && x > 61.425 && x < 65.476) {
-    if (y > 1.555 && z < -68.375) return 2.52;
-    if (y < -0.958 && z < -71.007) return first;
+    if ((y as number) > 1.555 && z < -68.375) return 2.52;
+    if ((y as number) < -0.958 && z < -71.007) return first;
     if (x < 63.431) return lobbyRamp.surface(-62.532 - z);
     return lobbyStair.surface(-64.579 - z);
   }
-  if (y < -0.161 && z < -70.949 && z > -141.89 && x >= 35.77 && x < 83.715)
+  if (
+    (y as number) < -0.161 &&
+    z < -70.949 &&
+    z > -141.89 &&
+    x >= 35.77 &&
+    x < 83.715
+  )
     return first;
   return 2.52;
 }
-export function mathLabel(x, z, y) {
+export function mathLabel(x: number, z: number, y: number) {
   const room = classAt(x, z, y);
   if (room) return "MC " + room.number;
   if (y < -0.324 && x > 35.698 && x < 83.722 && z < -58.479 && z > -141.91) {
@@ -257,7 +271,7 @@ const northStairFoot = {
 };
 const perimeterGaps = [mcDoors[0], mcDoors[1], northStairFoot];
 // Keep the rest, including the columns, stair cheeks and service court.
-export function mathPerimeter(walls, points) {
+export function mathPerimeter(walls: Walls, points: number[][]) {
   // Fixed ends of the wall across the top landing, beyond the jambs.
   const entry = mcDoors[2];
   const landing = walls.between(1.65, 3.927);
@@ -302,7 +316,8 @@ export function mathPerimeter(walls, points) {
     const a = door.angle === 0 ? x : z,
       b = door.angle === 0 ? u : v,
       mid = door.angle === 0 ? door.x : door.z;
-    const at = (t) => (door.angle === 0 ? [t, door.z] : [door.x, t]);
+    const at = (t: number): [number, number] =>
+      door.angle === 0 ? [t, door.z] : [door.x, t];
     const lo = Math.min(a, b),
       hi = Math.max(a, b);
     const radius = door.width / 2 - 0.09;

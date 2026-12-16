@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { axes } from "./plan.ts";
 import { planWalls } from "./plan-walk.ts";
 
@@ -13,7 +14,7 @@ export const schoolDoorway = {
   hinge: -1,
 };
 
-export function schoolLevel(x, z) {
+export function schoolLevel(x: number, z: number) {
   if (x < 828 || x > 837 || z < 893 || z > 905) return;
   const [u, v] = local(x, z);
   if (Math.abs(u) <= 2.75 && Math.abs(v) <= 3.66) return floor;
@@ -23,7 +24,7 @@ export function schoolLevel(x, z) {
     : floor - 0.206 * (1 + Math.floor((v - 5.114) / 0.34));
 }
 
-export function schoolCeiling(x, z) {
+export function schoolCeiling(x: number, z: number) {
   if (x < 828 || x > 837 || z < 893 || z > 903) return;
   const [u, v] = local(x, z);
   if (Math.abs(u) < 2.86 && Math.abs(v) < 3.82)
@@ -31,8 +32,15 @@ export function schoolCeiling(x, z) {
 }
 
 const rows = [-1.42, -0.32, 0.78, 1.88];
-const seats = [];
-function seat(u, v, angle, reach) {
+const seats: {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach: number[];
+}[] = [];
+function seat(u: number, v: number, angle: number, reach: number) {
   const [x, z] = point(u, v);
   seats.push({
     id: "SH/" + seats.length,
@@ -54,12 +62,19 @@ for (const side of [-1, 1]) {
     seat(side * 2.43, v, (-side * Math.PI) / 2, 0.63);
 }
 
-export function schoolSeatNear(x, z, y) {
+export function schoolSeatNear(x: number, z: number, y: number) {
   if (x < 829 || x > 836 || z < 894 || z > 902 || Math.abs(y - floor) > 0.26)
     return;
   const [u, v] = local(x, z);
   if (Math.abs(u) < 0.86 && v < -2.21) return;
-  let closest,
+  let closest!: {
+      id: string;
+      x: number;
+      z: number;
+      y: number;
+      angle: number;
+      approach: number[];
+    },
     range = 0.464 ** 2;
   for (const s of seats) {
     const [a, b] = s.approach;
@@ -72,7 +87,7 @@ export function schoolSeatNear(x, z, y) {
   return closest;
 }
 
-export function schoolhouse(b) {
+export function schoolhouse(b: Build) {
   // prettier-ignore
   planWalls(b.walls, [
     [-3.04, 2.89, 0.116, 1, [

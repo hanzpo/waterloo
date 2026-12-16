@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import { asset } from "./asset.ts";
 
 // Small room fittings use a player-centred loading radius like campus shells.
@@ -5,12 +6,26 @@ import { asset } from "./asset.ts";
 // The low-poly millwork, signs, action targets and collisions stay available
 // from the first frame, including after travelling directly to a counter.
 export function furnishRoom(
-  world,
-  loader,
-  { file, x, z, radius, minY = -Infinity, install },
+  world: World,
+  loader: any,
+  {
+    file,
+    x,
+    z,
+    radius,
+    minY = -Infinity,
+    install,
+  }: {
+    file: string;
+    x: number;
+    z: number;
+    radius: number;
+    minY?: number;
+    install: (scene: any) => any;
+  },
 ) {
-  let room,
-    loading,
+  let room: any,
+    loading: boolean,
     next = 0;
   (world.details ??= []).push((eye, mobile) => {
     const d = eye.y < minY ? Infinity : (eye.x - x) ** 2 + (eye.z - z) ** 2;
@@ -23,7 +38,7 @@ export function furnishRoom(
     loading = true;
     loader
       .loadAsync(asset("/art/" + file + ".glb"))
-      .then(({ scene }) => {
+      .then(({ scene }: { scene: any }) => {
         room = install(scene);
         room.visible = d < range ** 2;
         world.group.add(room);

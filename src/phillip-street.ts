@@ -1,6 +1,8 @@
 // Phillip between the Columbia and University curb surveys. Stationing runs
 // south. The residential forecourts end on phillipX, well behind the gutter
 // at ICON and much closer to it at Campus Court.
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { textures as t } from "./build.ts";
 import { laneArrow } from "./north-gateway.ts";
 import { phillipX } from "./phillip-grade.ts";
@@ -10,16 +12,22 @@ import { phillipFurniture } from "./phillip-fittings.ts";
 const north = -397.53,
   south = 147.624;
 const stations = phillipProfile.map((row) => row[0]);
-const w = (z) => [phillipAt(z)[2], z];
-const e = (z) => [phillipAt(z)[3], z];
-const edge = (z) => [phillipX(z), z];
-function section(a, b) {
+const w = (z: number): [number, number] => [phillipAt(z)[2], z];
+const e = (z: number): [number, number] => [phillipAt(z)[3], z];
+const edge = (z: number): [number, number] => [phillipX(z), z];
+function section(a: number, b: number) {
   return [a, ...stations.filter((z) => z > a && z < b), b];
 }
 
 // Dropped portions have a short bevel before the concrete returns to its
 // full height. Keep the crossfall on these lengths, including bends.
-function rolled(p, side, a, b, drops = []) {
+function rolled(
+  p: ReturnType<typeof ringPaving>,
+  side: number,
+  a: number,
+  b: number,
+  drops: number[][] = [],
+) {
   const knots = new Set(section(a, b));
   for (const [l, r] of drops)
     for (const z of [l - 0.73, l, r, r + 0.73])
@@ -47,12 +55,12 @@ const drives = [
   [66.54, 73.17, 1.49, 1.55], // Elora
   [85.14, 93.1, 1.17, 1.34], // Campus Court
 ];
-function residential(p) {
-  const concrete = (a, b) => {
+function residential(p: ReturnType<typeof ringPaving>) {
+  const concrete = (a: number, b: number) => {
     const points = section(a, b);
     p.band(points.map(e), points.map(edge), t.path, 0.018);
   };
-  const gaps = [];
+  const gaps: number[][] = [];
   let prev = north;
   for (const [a, b, l, r] of drives) {
     // The east lip bends around the drain at Fenwick. Splitting at the
@@ -94,7 +102,7 @@ function residential(p) {
   ]);
 }
 
-function westTrail(p) {
+function westTrail(p: ReturnType<typeof ringPaving>) {
   // The two central landing pads, bus crossing and southern bus stop
   // approach are part of the terminal. Meet their precise end sections.
   for (const [a, b] of [
@@ -195,7 +203,7 @@ function westTrail(p) {
   }
 }
 
-function westDrives(p) {
+function westDrives(p: ReturnType<typeof ringPaving>) {
   // Under Engineering 6's bridge, between the ECH loading doors and
   // the west stair. Join the existing apron on its actual edge, including
   // the recess on the north side of the vestibule.
@@ -347,14 +355,14 @@ function westDrives(p) {
       [l, 1],
       [r, -1],
     ]) {
-      const curb = ramp
+      const curb = (ramp as any)
         .slice(ramp === lotS ? 1 : 0, -1)
-        .filter(([x, z]) => x < phillipAt(z)[0] - 0.28);
+        .filter(([x, z]: number[]) => x < phillipAt(z)[0] - 0.28);
       if (curb.length > 1) {
         const last = curb.length - 1;
         curb[last] = [...curb[last], 0.043];
         if (ramp === lotN) {
-          p.curb([curb[0], [536.75, -45.59, 0.045]], side);
+          p.curb([curb[0], [536.75, -45.59, 0.045]], side as number);
           // Break on the gallery bank to keep the gutter just above
           // the asphalt on either side of the grade change.
           p.curb(
@@ -374,9 +382,9 @@ function westDrives(p) {
               [567.23, -45.62],
               ...curb.slice(3),
             ],
-            side,
+            side as number,
           );
-        } else p.curb(curb, side);
+        } else p.curb(curb, side as number);
       }
     }
   }
@@ -493,7 +501,7 @@ function westDrives(p) {
 
 // The bidirectional left-turn pocket breaks at the terminal. South of
 // Campus Court it becomes a single approach lane for the intersection.
-function paint(p) {
+function paint(p: ReturnType<typeof ringPaving>) {
   const { stripe, white, yellow, line } = p;
   // The painted lines straddle the centre islands. Carry the ends past
   // each nose, leaving the pedestrian opening free of centreline paint.
@@ -577,7 +585,7 @@ function paint(p) {
   line([604.32, 144.66], [604.4, south], 0.114, white, 0.037);
 }
 
-export function phillipStreet(b, p) {
+export function phillipStreet(b: Build, p: ReturnType<typeof ringPaving>) {
   p.band(stations.map(w), stations.map(e), t.road, 0.014);
   westDrives(p);
   westTrail(p);

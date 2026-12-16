@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { eastGrade } from "./east-grade.ts";
 import { ec1Frame, ec1Point } from "./ec1-frame.ts";
 import { levels, entries } from "./ec1-plan.ts";
@@ -5,8 +8,13 @@ import { levels, entries } from "./ec1-plan.ts";
 // The ends on both sides of the atrium pick up the existing parking
 // walks. Sample the crossfall at both corners of each tie-in.
 const [first] = levels;
-const sections = [];
-function section(centre, angle, width, height) {
+const sections: { p: any; rail: boolean; treads: number }[] = [];
+function section(
+  centre: number[] | Point,
+  angle: number,
+  width: number,
+  height?: number,
+) {
   const [x, z] = centre;
   return [-width / 2, width / 2].map((d) => {
     const u = x + d * Math.cos(angle),
@@ -14,10 +22,10 @@ function section(centre, angle, width, height) {
     return [u, height ?? eastGrade(u, v) + 0.023, v];
   });
 }
-function connect(a, b, rail = false, treads = 0) {
+function connect(a: any[], b: any[], rail = false, treads = 0) {
   sections.push({ p: [a[0], a[1], b[1], b[0]], rail, treads });
 }
-function plaza(u, v, w, y) {
+function plaza(u: number, v: number, w: number, y: number) {
   return section(ec1Point(u, v), ec1Frame.angle, w, y);
 }
 const front = plaza(775, 191, 5.96, first);
@@ -43,7 +51,7 @@ for (const [key, u, v, , angle] of entries) {
   if (!run) continue;
   const normal = ec1Frame.angle + angle;
   const [x, z] = ec1Point(u, v);
-  const end = (d, y) =>
+  const end = (d: number, y?: number) =>
     section(
       [x + Math.sin(normal) * d, z + Math.cos(normal) * d],
       normal,
@@ -59,13 +67,17 @@ for (const [key, u, v, , angle] of entries) {
 
 // Use the very same split for the collision height and the top faces of
 // the walks so the west end moves with the grade of the EC5 parking lot.
-function triangle([x, y, z], [u, h, v], [a, b, c]) {
+function triangle(
+  [x, y, z]: number[],
+  [u, h, v]: number[],
+  [a, b, c]: number[],
+) {
   const du = u - x,
     dv = v - z,
     da = a - x,
     dc = c - z,
     den = du * dc - dv * da;
-  return (px, pz) => {
+  return (px: number, pz: number) => {
     const l = ((px - x) * dc - (pz - z) * da) / den;
     const r = ((pz - z) * du - (px - x) * dv) / den;
     if (l >= -0.0001 && r >= -0.0001 && l + r <= 1.0001)
@@ -76,14 +88,26 @@ const surfaces = sections.flatMap(({ p: [a, b, c, d] }) => [
   triangle(a, b, c),
   triangle(a, c, d),
 ]);
-export function approachHeight(x, z) {
+export function approachHeight(x: number, z: number) {
   for (const surface of surfaces) {
     const y = surface(x, z);
     if (y !== undefined) return y;
   }
 }
 
-export function ec1Approaches(b, t, drape) {
+export function ec1Approaches(
+  b: Build,
+  t: Record<string, MeshStandardMaterial>,
+  drape: (
+    b: any,
+    points: any,
+    h: any,
+    m: any,
+    cut?: any,
+    clipped?: boolean,
+    offVerge?: boolean,
+  ) => void,
+) {
   // The roadway is crowned at the crossing. Follow its triangles through
   // the last 2.84 metres to meet the crest.
   drape(
@@ -92,11 +116,12 @@ export function ec1Approaches(b, t, drape) {
     0.023,
     t.path,
   );
-  const mix = (a, c, f) => a.map((x, i) => x + f * (c[i] - x));
+  const mix = (a: any, c: number[], f: number) =>
+    a.map((x: number, i: number) => x + f * (c[i] - x));
   const iron = 0x474337;
   const wall = b.walls.between(1.43, first + 1.035);
-  const posts = new Set();
-  function handrail([x, y, z], [u, h, v]) {
+  const posts = new Set<string>();
+  function handrail([x, y, z]: number[], [u, h, v]: number[]) {
     const run = Math.hypot(x - u, z - v);
     for (let i = 0, n = Math.ceil(run / 1.38); i <= n; i++) {
       if (i === 0 || i === n) {
@@ -128,11 +153,20 @@ export function ec1Approaches(b, t, drape) {
       );
     wall.add([x, z], [u, v], 0.044, false);
   }
-  function skin(p, material, top, flip) {
+  function skin(
+    p: number[][],
+    material: MeshStandardMaterial,
+    top: boolean,
+    flip: boolean,
+  ) {
     const uv = p.map(([x, y, z]) => (top ? [x, z] : [x + z * 0.77, y]));
     b.face(p, material, uv, flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]);
   }
-  const lower = ([x, y, z]) => [x, y - 2.86, z];
+  const lower = ([x, y, z]: number[]): [number, number, number] => [
+    x,
+    y - 2.86,
+    z,
+  ];
   for (const {
     p: [a, c, d, e],
     rail,

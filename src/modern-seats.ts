@@ -1,16 +1,47 @@
 import { theatreChairs, first, second, third } from "./modern-theatre-floor.ts";
 export const modernSeats = theatreChairs.filter((k) => k.approach && k.usable);
-export const mlChairs = [],
-  mlTables = [];
+export const mlChairs: {
+    x: number;
+    z: number;
+    floor: number;
+    y: number;
+    id: string;
+    room: number;
+    angle: number;
+    style: string;
+  }[] = [],
+  mlTables: {
+    x: number;
+    z: number;
+    floor: number;
+    room: number;
+    angle: number;
+    style: string;
+    width: number;
+    depth: number;
+  }[] = [];
 const N = Math.PI,
   E = N / 2,
   W = -E,
   S = 0;
-const at = (x, z, a, u, v) => [
+const at = (
+  x: number,
+  z: number,
+  a: number,
+  u: number,
+  v: number,
+): [number, number] => [
   x + u * Math.cos(a) + v * Math.sin(a),
   z - u * Math.sin(a) + v * Math.cos(a),
 ];
-function sit(room, x, z, angle, style, standing) {
+function sit(
+  room: number,
+  x: number,
+  z: number,
+  angle: number,
+  style: string,
+  standing: number[],
+) {
   const floor = room >= 300 ? third : room >= 200 ? second : first;
   const seat = {
     x,
@@ -25,7 +56,16 @@ function sit(room, x, z, angle, style, standing) {
   mlChairs.push(seat);
   if (standing) modernSeats.push({ ...seat, approach: [...standing, floor] });
 }
-function row(room, x, z, n, pitch, angle, style, ends = "+-") {
+function row(
+  room: number,
+  x: number,
+  z: number,
+  n: number,
+  pitch: number,
+  angle: number,
+  style: string,
+  ends = "+-",
+) {
   const width = n * pitch - 0.026;
   const [u, v] = at(x, z, angle, 0, style === "desktop" ? 0.647 : 0.576);
   mlTables.push({
@@ -51,7 +91,7 @@ function row(room, x, z, n, pitch, angle, style, ends = "+-") {
       ...at(x, z, angle, p, 0),
       angle,
       style,
-      side ? at(x, z, angle, p + side * (pitch / 2 + 0.53), 0) : undefined,
+      (side ? at(x, z, angle, p + side * (pitch / 2 + 0.53), 0) : undefined)!,
     );
   }
 }
@@ -64,7 +104,7 @@ for (const z of [231.945, 233.467, 234.988, 236.508, 238.03])
 for (const z of [229.495, 231.386, 233.28, 235.177, 237.073])
   row(117, -10.617, z, 5, 0.931, N, "digital");
 row(101, -10.242, 248.617, 2, 0.91, N, "desktop");
-function seminar(room, x, z, n, width) {
+function seminar(room: number, x: number, z: number, n: number, width: number) {
   const floor = room >= 300 ? third : room >= 200 ? second : first;
   mlTables.push({
     room,
@@ -107,9 +147,9 @@ for (const z of [266.151, 269.463]) {
         ]);
   }
 }
-export function modernSeatNear(x, z, y) {
+export function modernSeatNear(x: number, z: number, y: number) {
   if (x < -57 || x > 3.86 || z < 214 || z > 274.011) return;
-  let seat,
+  let seat: any,
     best = 0.526 ** 2;
   for (const s of modernSeats) {
     const [u, v, h] = s.approach;

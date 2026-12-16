@@ -1,6 +1,14 @@
 import { hAngle, hPoint } from "./h-grade.ts";
 
-function shelter(id, u, v, y, angle, benches, post) {
+function shelter(
+  id: number,
+  u: number,
+  v: number,
+  y: number,
+  angle: number,
+  benches: number[],
+  post?: number,
+) {
   const [x, z] = hPoint(u, v);
   const places = benches.flatMap((a) => [a - 0.394, a + 0.394]);
   return {
@@ -30,16 +38,20 @@ const stops = [
   shelter(2515, 52.449, -10.416, -2.799, hAngle - 0.013, [0.583]),
 ];
 
-function offset({ x, z, c, s }, u, v) {
+function offset(
+  { x, z, c, s }: { x: number; z: number; c: number; s: number },
+  u: number,
+  v: number,
+): [number, number] {
   return [x + c * u + s * v, z - s * u + c * v];
 }
-export function platformPoint(u, v, east = false) {
+export function platformPoint(u: number, v: number, east = false) {
   return offset(stops[Number(east)], u, v);
 }
 
 // The open front of each seat faces the curb. Never pull a passenger
 // through the back of the shelter or the central stanchion to sit.
-export function southBench(x, z, y) {
+export function southBench(x: number, z: number, y: number) {
   for (const stop of stops) {
     const { x: x0, z: z0, y: base, s, c, id, angle, places, post } = stop;
     if (

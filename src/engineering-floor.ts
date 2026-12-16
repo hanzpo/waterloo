@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { flight, stairEdges } from "./levels.ts";
 import {
   dx,
@@ -63,7 +64,7 @@ const north = Math.PI,
   south = 0;
 // The 2.12 m doors swing below the fixed upper lites of the curtain wall.
 // The door closer and operating rail belong to each individual leaf.
-function courtPair(name, u, v, angle, internal = false, span = 26) {
+function courtPair(name: string, u: number, v: number, angle: number, internal = false, span = 26) {
   const [x, z] = station(u, v);
   const width = span * (angle === east ? dz : dx);
   return {
@@ -109,11 +110,11 @@ export const e7Doors = [
 // The first flight crosses the donor wall. Level 2 has two parallel flights
 // above the first, then the red stairs alternate sides of the central link.
 // Each landing has its own height even where several coincide in plan.
-const point = (u, v, y) => {
+const point = (u: number, v: number, y: number): [number, number, number] => {
   const [x, z] = station(u, v);
   return [x, y, z];
 };
-const steps = (u, v, y, t, h, n = 13, pad = 0) =>
+const steps = (u: number, v: number, y: number, t: number, h: number, n = 13, pad = 0) =>
   flight(point(u, v, y), point(u, t, h), dx * 24, n, pad);
 export const firstClimb = steps(485, 393, ground, 553, second, 24, 3.31);
 export const redStairs = [
@@ -232,8 +233,8 @@ const groundPlan = [
 ];
 // Level 2 opens out to Pitch and Event, 3–6 connect to E5, 7 ends
 // in a short landing high above the atrium.
-export function e7Walls(walls) {
-  const line = (layer, p, high = true, r = 0.042) => {
+export function e7Walls(walls: Walls) {
+  const line = (layer: Walls, p: number[], high = true, r = 0.042) => {
     for (let k = 2; k < p.length; k += 2)
       layer.add(station(p[k - 2], p[k - 1]), station(p[k], p[k + 1]), r, high);
   };
@@ -263,7 +264,7 @@ export function e7Walls(walls) {
   for (const p of groundPlan) line(full, p);
   labWalls(full);
   outreachWalls(full);
-  const obstacle = (wall, l, r, n, b, high = false) =>
+  const obstacle = (wall: Walls, l: number, r: number, n: number, b: number, high = false) =>
     line(wall, [l, n, r, n, r, b, l, b, l, n], high, 0.018);
   for (const a of [
     [497, 509, 793, 888],
@@ -275,7 +276,7 @@ export function e7Walls(walls) {
     [551, 561, 926, 960],
     [536, 541, 936, 939],
   ])
-    obstacle(full, ...a);
+    obstacle(full, ...(a as [number, number, number, number]));
   for (const [u, v] of atriumBenches)
     obstacle(full, u - 8.5, u + 8.5, v - 18.3, v + 18.3);
   for (const [u, v] of [
@@ -309,7 +310,7 @@ export function e7Walls(walls) {
         [888, 931, 571, 584],
         [888, 931, 652, 665],
       ])
-        obstacle(floor, ...a);
+        obstacle(floor, ...(a as [number, number, number, number]));
     } else {
       line(floor, [605, 185, 638, 185, 638, 553, 605, 553, 605, 611]);
       line(floor, [605, 686, 605, 969]);
@@ -379,7 +380,7 @@ export function e7Walls(walls) {
 }
 // The west side of E7 is an atrium. Levels 3–6 cross it on three
 // separate bridges. On 7 only the short red stair landing remains.
-function hasSlab(u, v, n) {
+function hasSlab(u: number, v: number, n: number) {
   if (n === 0)
     return u < 601
       ? v >= 102 && v <= 1007
@@ -402,17 +403,17 @@ function hasSlab(u, v, n) {
   return n >= 5 || u <= 969 || v <= 553 || v >= 685;
 }
 
-export function e7Y(u, v, x, z, h) {
+export function e7Y(u: number, v: number, x: number, z: number, h: any) {
   if (u < 436 || u > 1008 || v < 6 || v > 1254) return;
   // The west lift well cuts through every slab behind the landing doors.
   if (u > 714.18 && u < 738.67 && v > 689.15 && v < 715.68) return;
   // Pick the highest surface underfoot. A jump into a light well or a
   // jetpack descent can start several storeys above the next real floor.
   const top = h + 0.145;
-  let support;
+  let support!: number;
   if (u > 472 && u < 592 && v > 392 && v < 767) {
     for (const f of redFlights) {
-      const y = f.tread(x, z);
+      const y = f.tread(x, z)!;
       if (y <= top && (support === undefined || y > support)) support = y;
     }
     for (const { l, r, mid, turn, end } of redStairs)
@@ -434,7 +435,7 @@ export function e7Y(u, v, x, z, h) {
   }
   return support;
 }
-export function e7Location(x, z, h) {
+export function e7Location(x: number, z: number, h: number) {
   if (x < 393 || x > 441 || z < -79 || z > 17) return "";
   const [u, v] = drawing(x, z);
   const surface = e7Y(u, v, x, z, h);

@@ -1,26 +1,90 @@
+import type { BufferGeometry, Mesh } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
 const column = 0x494d56;
 const edge = 0xd1d3d4;
 
-export const radial = (r, s) => (a, radius) => [
-  r + Math.sin(a) * radius,
-  s - Math.cos(a) * radius,
-];
+export const radial =
+  (r: number, s: number) =>
+  (a: number, radius: number): [number, number] => [
+    r + Math.sin(a) * radius,
+    s - Math.cos(a) * radius,
+  ];
 
 export const circle = radial(-100.63, 115.56);
 
-export function arc(point, radius, start, end, n) {
-  const line = [];
+export function arc(
+  point: (a: number, radius: number) => [number, number],
+  radius: number,
+  start: number,
+  end: number,
+  n: number,
+) {
+  const line: [number, number][] = [];
   for (let i = 0; i <= n; i++)
     line.push(point(start + ((end - start) * i) / n, radius));
   return line;
 }
 
-function canopy(g, point, near, far, start, end, high, columns, main) {
+export interface Kit {
+  face: (a: any, b: any) => Frontage;
+  cap: (ring: any, y: any, skin: any, tint: any) => void;
+  quad: (
+    a: any,
+    b: any,
+    c: any,
+    d: any,
+    y: any,
+    top: any,
+    skin: any,
+    tint?: any,
+  ) => void;
+  block: (
+    ring: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof?: string,
+    solid?: boolean,
+  ) => void;
+  box: (
+    r: any,
+    s: any,
+    right: any,
+    back: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof: any,
+  ) => void;
+  post: (
+    r: any,
+    s: any,
+    y: any,
+    top: any,
+    radius: any,
+    skin: any,
+    solid?: boolean,
+    n?: number,
+  ) => void;
+  finish: (name: string) => Mesh | undefined;
+}
+
+function canopy(
+  g: Kit,
+  point: (a: number, radius: number) => [number, number],
+  near: number,
+  far: number,
+  start: number,
+  end: number,
+  high: number,
+  columns: number[][],
+  main: boolean,
+) {
   const n = 12;
   const inside = arc(point, near, start, end, n);
   const outside = arc(point, far, start, end, n);
   const lower = high - 0.42;
-  function fascia(a, b) {
+  function fascia(a: [number, number], b: [number, number]) {
     const f = g.face(a, b);
     f.panel(0, f.length, lower, high - 0.063, "steel");
     f.panel(0, f.length, high - 0.063, high, column);
@@ -48,10 +112,10 @@ function canopy(g, point, near, far, start, end, high, columns, main) {
   }
 }
 
-function mainDoors(g) {
+function mainDoors(g: Kit) {
   const arcPoint = radial(-96.44, 95.12);
   const lip = arc(arcPoint, 2.47, Math.PI * 1.33, Math.PI * 0.45, 9);
-  const doors = (f, y) => {
+  const doors = (f: Frontage, y: number | number[]) => {
     f.panel(0, f.length, y, 2.48, "doors");
     f.panel(0, f.length, 2.48, 3.43, "sign");
     f.box(
@@ -64,12 +128,12 @@ function mainDoors(g) {
       0x212629,
     );
   };
-  const glass = (f, y, top) => {
+  const glass = (f: Frontage, y: number | number[], top: number | number[]) => {
     f.panel(0, f.length, y, 2.48, "mirror");
     f.panel(0, f.length, 2.48, top, "steel");
   };
   const line = lip.filter((_, i) => i !== 3 && i !== 4 && i !== 5);
-  line[2].push(doors);
+  line[2].push(doors as any);
   g.block(
     [
       [-103.93, 84.23, "glass"],
@@ -137,7 +201,51 @@ function mainDoors(g) {
   g.quad(brim[3], ribs[3], ribs[3], brim[3], 3.91, [5.83, 4.07], "steel");
 }
 
-function flag(g) {
+export interface KitParts {
+  face: (a: any, b: any) => Frontage;
+  cap: (ring: any, y: any, skin: any, tint?: any) => void;
+  quad: (
+    a: any,
+    b: any,
+    c: any,
+    d: any,
+    y: any,
+    top: any,
+    skin: any,
+    tint?: any,
+  ) => void;
+  block: (
+    ring: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof?: string,
+    solid?: boolean,
+  ) => void;
+  box: (
+    r: any,
+    s: any,
+    right: any,
+    back: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof: any,
+  ) => void;
+  post: (
+    r: any,
+    s: any,
+    y: any,
+    top: any,
+    radius: any,
+    skin: any,
+    solid?: boolean,
+    n?: number,
+  ) => void;
+  finish: (name: string) => Mesh | undefined;
+}
+
+function flag(g: KitParts) {
   const [r, s] = circle(0, 0);
   g.post(r, s, 0.018, 0.36, 0.69, "stone", true, 16);
   g.post(r, s, 0.36, 13.08, 0.068, "steel");
@@ -159,7 +267,51 @@ function flag(g) {
   }
 }
 
-export function hospitalEntrances(g) {
+export interface KitParts2 {
+  face: (a: any, b: any) => Frontage;
+  cap: (ring: any, y: any, skin: any, tint: any) => void;
+  quad: (
+    a: any,
+    b: any,
+    c: any,
+    d: any,
+    y: any,
+    top: any,
+    skin: any,
+    tint: any,
+  ) => void;
+  block: (
+    ring: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof?: string,
+    solid?: boolean,
+  ) => void;
+  box: (
+    r: any,
+    s: any,
+    right: any,
+    back: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof: any,
+  ) => void;
+  post: (
+    r: any,
+    s: any,
+    y: any,
+    top: any,
+    radius: any,
+    skin: any,
+    solid?: boolean,
+    n?: number,
+  ) => void;
+  finish: (name: string) => Mesh | undefined;
+}
+
+export function hospitalEntrances(g: KitParts2) {
   mainDoors(g);
   flag(g);
   canopy(
@@ -201,7 +353,7 @@ export function hospitalEntrances(g) {
   for (const [r, s, style] of [
     [-16.07, 88.83, "emergency"],
     [-16.7, 148.39, "directory"],
-  ]) {
+  ] as [number, number, string][]) {
     const f = g.face([r - 1.19, s - 0.22], [r + 1.19, s + 0.22]);
     f.box(0, f.length, 0.16, 4.24, -0.16, 0.16, style, 0x384950);
     f.panel(f.length, 0, 0.16, 4.24, style + "Back", -0.16);

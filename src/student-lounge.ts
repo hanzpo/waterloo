@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { acousticTile } from "./acoustic.ts";
 import * as T from "three";
 import { PI, canvas } from "./build.ts";
@@ -12,11 +13,12 @@ const ledge = 0xbebeb5;
 const tall = 3.774;
 const mapleFace = 0xdba97c;
 
-function officeSide(b) {
+function officeSide(b: Build) {
   // 3501 steps in at the lift, turns past the Ombuds offices and
   // continues along the jogged frontage of Student Services.
-  const west = (x, v, w) => partition(b, [x, v], [x, w], tall);
-  const door = (x, v, room) =>
+  const west = (x: number, v: number, w: number) =>
+    partition(b, [x, v], [x, w], tall);
+  const door = (x: number, v: number, room: string) =>
     fixedRoom(b, x, v, east, room, "", 0xb58159, 0.989, tall);
   partition(b, [-19.112, -35.582], [-18.514, -35.582], tall);
   fixedRoom(b, -18.02, -35.582, 0, "3804", "", 0x969997, 0.989, tall);
@@ -109,7 +111,7 @@ function officeSide(b) {
   b.sign(-13.619, 1.787, -37.712, 1.512, 0.225, east, "LOUNGE ON 3  →");
 }
 
-function loungeShell(b) {
+function loungeShell(b: Build) {
   const left = header(b, "3106", tall, mapleFace);
   const near = header(b, "3106A", tall, chalk);
   const end = header(b, "3106 north", tall, mapleFace);
@@ -161,7 +163,7 @@ function loungeShell(b) {
   b.sign(-7.126, 2.481, -36.071, 1.416, 0.187, east, "LOUNGE ON 3");
 }
 
-function canopy(b) {
+function canopy(b: Build) {
   // The lower ceiling follows the columns. Each reveal has a slotted
   // linear return grille and one beam end above the exposed deck.
   const stations = [
@@ -177,7 +179,7 @@ function canopy(b) {
       [1, 6, "#8e8278"],
       [7, 14, "#c4bcb3"],
       [21, 5, "#e1d6c8"],
-    ]) {
+    ] as [number, number, string][]) {
       g.fillStyle = c;
       g.fillRect(x, 0, w, 8);
     }
@@ -228,7 +230,10 @@ function canopy(b) {
       d = edge[j];
     b.line(a, d, 3.298, 0.153, 0.944, chalk);
     if (j === stations.length - 1) continue;
-    const atSide = (t) => [a[0] + (d[0] - a[0]) * t, a[1] + (d[1] - a[1]) * t];
+    const atSide = (t: number): [number, number] => [
+      a[0] + (d[0] - a[0]) * t,
+      a[1] + (d[1] - a[1]) * t,
+    ];
     const [u, v, angle] = at((stations[j] + stations[j - 1]) / 2, 24.53);
     const centre = atSide(0.5);
     const width = Math.hypot(a[0] - d[0], a[1] - d[1]) * 0.622;
@@ -268,7 +273,7 @@ function canopy(b) {
   }
 }
 
-function seating(b) {
+function seating(b: Build) {
   // Two red booths face across a low rectangular pedestal table. Both
   // frames rest on satin metal skids rather than a solid plinth.
   for (const v of [-51.442, -48.685, -45.928]) {
@@ -383,7 +388,7 @@ function seating(b) {
   );
 }
 
-export function studyLounge(b) {
+export function studyLounge(b: Build) {
   officeSide(b);
   loungeShell(b);
   canopy(b);

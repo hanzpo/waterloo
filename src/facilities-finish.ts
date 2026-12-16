@@ -1,3 +1,7 @@
+import type { Painter } from "./types.ts";
+import type { SceneMesh } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { CanvasTexture } from "three";
 import { groundY } from "./motion.ts";
 import {
   BufferAttribute,
@@ -9,8 +13,13 @@ import { canvas, textures } from "./build.ts";
 
 // Keep the plant, shops and Commissary on one set of finishes. No new
 // geometry for blinds, roller slats or masonry joints.
-const samples = new Map();
-function sample(key, w, h, paint) {
+const samples = new Map<string, CanvasTexture>();
+function sample(
+  key: string,
+  w: number,
+  h: number,
+  paint: (g: any, w: any, h: any) => void,
+) {
   if (!samples.has(key)) {
     const map = canvas(w, h, paint);
     map.wrapS = map.wrapT = RepeatWrapping;
@@ -20,7 +29,7 @@ function sample(key, w, h, paint) {
   return samples.get(key);
 }
 
-function blocks(g, w, h) {
+function blocks(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#95958c";
   g.fillRect(0, 0, w, h);
   for (let row = 0; row < 16; row++)
@@ -39,7 +48,7 @@ function blocks(g, w, h) {
     }
 }
 
-function stripes(o, roller) {
+function stripes(o: SceneMesh, roller: boolean) {
   // Millimetres stay uniform across different-size apertures, even when
   // the mesh uses a quantized position stream and no authored UVs.
   const { position, normal } = o.geometry.attributes;
@@ -55,34 +64,34 @@ function stripes(o, roller) {
     roller ? "slat" : "shade",
     roller ? 4 : 32,
     roller ? 32 : 4,
-    (g, w, h) => {
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
       const t = g.createLinearGradient(0, 0, roller ? 0 : w, roller ? h : 0);
       for (const [d, c] of roller
-        ? [
+        ? ([
             [0, "#372e27"],
             [0.08, "#695947"],
             [0.18, "#55473c"],
             [0.88, "#4e4238"],
             [1, "#352b24"],
-          ]
-        : [
+          ] as [number, string][])
+        : ([
             [0, "#908f86"],
             [0.24, "#aba99d"],
             [0.8, "#a09e93"],
             [1, "#908f86"],
-          ])
+          ] as [number, string][]))
         t.addColorStop(d, c);
       g.fillStyle = t;
       g.fillRect(0, 0, w, h);
     },
-  );
+  )!;
   o.material.color.setHex(0xffffff);
 }
 
-export function facilitiesFinish(o, name) {
+export function facilitiesFinish(o: SceneMesh, name: string) {
   const m = o.material;
   if (name === "Facilities • ash block") {
-    m.map = sample("block", 384, 384, blocks);
+    m.map = sample("block", 384, 384, blocks)!;
     m.color.setHex(0xffffff);
   } else if (
     name === "Facilities • shutter" ||
@@ -99,7 +108,7 @@ export function facilitiesFinish(o, name) {
     m.roughness = 0.31;
     m.metalness = 0.26;
   } else {
-    let surface, tint;
+    let surface: MeshStandardMaterial, tint: number[];
     if (name === "Facilities • nut brown") {
       surface = textures.clay;
       tint = [0.95, 0.865, 0.85];
@@ -113,7 +122,7 @@ export function facilitiesFinish(o, name) {
     m.map = surface.map;
     m.normalMap = surface.normalMap;
     m.normalScale.setScalar(0.24);
-    m.color.setRGB(...tint);
+    m.color.setRGB(...(tint as [number, number, number]));
   }
 }
 
@@ -121,23 +130,23 @@ const ink = "#15171d",
   paper = "#f2f1eb",
   gold = "#f6ca49";
 function letters(
-  g,
-  s,
-  x,
-  y,
-  h,
-  w,
+  g: CanvasRenderingContext2D,
+  s: string,
+  x: number,
+  y: number,
+  h: number,
+  w: number,
   align = "center",
   colour = ink,
   font = "bold Arial",
 ) {
   g.textBaseline = "middle";
-  g.textAlign = align;
+  g.textAlign = align as any;
   g.fillStyle = colour;
   g.font = font.replace(" ", " " + h + "px ");
   g.fillText(s, x, y, w);
 }
-function shield(g, x, y, d) {
+function shield(g: CanvasRenderingContext2D, x: number, y: number, d: number) {
   g.save();
   g.translate(x, y);
   g.scale(d, d);
@@ -171,7 +180,7 @@ function shield(g, x, y, d) {
   g.restore();
 }
 
-function constable(g, w, h) {
+function constable(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#11131c";
   g.fillRect(0, 0, w, h);
   letters(
@@ -219,7 +228,12 @@ function constable(g, w, h) {
   );
 }
 
-function generalServices(g, w, h, front) {
+function generalServices(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  front: boolean,
+) {
   g.fillStyle = paper;
   g.fillRect(0, 0, w, h);
   const size = (front ? 0.235 : 0.195) * h;
@@ -263,7 +277,7 @@ function generalServices(g, w, h, front) {
     );
 }
 
-function commissary(g, w, h) {
+function commissary(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = ink;
   g.fillRect(0, 0, w, h);
   g.save();
@@ -294,11 +308,21 @@ function commissary(g, w, h) {
   );
 }
 
-function postSign(b, x, z, w, h, rise, angle, paint, third) {
+function postSign(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  h: number,
+  rise: number,
+  angle: number,
+  paint: any,
+  third: boolean,
+) {
   const a = Math.cos(angle),
     c = Math.sin(angle),
     y = groundY(x, z) + rise;
-  const at = (u) => [x + u * a, z - u * c];
+  const at = (u: number): [number, number] => [x + u * a, z - u * c];
   for (const u of third ? [-0.433, 0, 0.433] : [-0.476, 0.476]) {
     const [X, Z] = at(w * u),
       base = groundY(X, Z) - 0.109;
@@ -321,7 +345,7 @@ function postSign(b, x, z, w, h, rise, angle, paint, third) {
     .add(at(-0.5 * w), at(0.5 * w), 0.06, false);
 }
 
-function keyBoard(b) {
+function keyBoard(b: Build) {
   // Small folding sign just east of Key Control. The arrow points north.
   const x = 180.81,
     z = -186.62,
@@ -387,7 +411,7 @@ function keyBoard(b) {
     .add([x, z - 0.32], [x, z + 0.32], 0.15, false);
 }
 
-export function facilitiesSigns(b) {
+export function facilitiesSigns(b: Build) {
   postSign(b, 269.71, -290.81, 3.04, 1.04, 0.846, 0.314, constable, false);
   postSign(
     b,
@@ -397,7 +421,8 @@ export function facilitiesSigns(b) {
     0.737,
     0.674,
     0,
-    (g, w, h) => generalServices(g, w, h, true),
+    (g: CanvasRenderingContext2D, w: number, h: number) =>
+      generalServices(g, w, h, true),
     true,
   );
   postSign(
@@ -418,7 +443,7 @@ export function facilitiesSigns(b) {
 
 // West, north and east faces of the GSC yard share one numbered plate atlas.
 // These are painted wall markers, not separate interactive doors.
-function bayPlates(b) {
+function bayPlates(b: Build) {
   const map = canvas(320, 256, (g, w, h) => {
     g.fillStyle = paper;
     g.fillRect(0, 0, w, h);
@@ -432,7 +457,14 @@ function bayPlates(b) {
     }
   });
   const enamel = new MeshStandardMaterial({ map, roughness: 0.68 });
-  const plate = (n, x, y, z, dx, dz) => {
+  const plate = (
+    n: number,
+    x: number,
+    y: number,
+    z: number,
+    dx: number,
+    dz: number,
+  ) => {
     const u = (n - 1) % 5,
       v = Math.floor((n - 1) / 5);
     b.face(

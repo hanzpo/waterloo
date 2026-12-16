@@ -1,9 +1,28 @@
+import type { Build } from "./build.ts";
 import { gradWalls, gradDoors, gradFrame } from "./grad-floor.ts";
 import { outlets } from "./directory.ts";
 import { offices } from "./grad-plan.ts";
 import { roomPlates } from "./room-plates.ts";
 
-export function gradHouse(b) {
+export interface Plate {
+  name: string;
+  room: string | undefined;
+  single: boolean;
+  kind: string;
+  hardware: number;
+  finish: number;
+  storey: number;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+  plateHeight?: number;
+}
+
+export function gradHouse(b: Build) {
   gradWalls(b.walls);
   const { point, angle } = gradFrame;
   const [store] = outlets.GH;
@@ -20,11 +39,11 @@ export function gradHouse(b) {
   for (const y of [3.982, 7.266]) {
     const plates = gradDoors
       .filter((d) => d.room && d.y === y)
-      .map((d) => ({ ...d }));
+      .map((d) => ({ ...d }) as Plate);
     for (const [room, u, v, h, a] of offices)
       if (h === y) {
         const [x, z] = point(u, v);
-        plates.push({ room, x, z, y, angle: a + angle });
+        plates.push({ room, x, z, y, angle: a + angle } as any);
       }
     for (const p of plates) {
       if (y === 3.982) {
@@ -38,7 +57,17 @@ export function gradHouse(b) {
     }
     roomPlates(b, 159, y, 237, plates, 0.49, 0.134);
   }
-  const sign = (u, v, h, w, d, a, words, bg, fg) => {
+  const sign = (
+    u: number,
+    v: number,
+    h: number,
+    w: number,
+    d: number,
+    a: number,
+    words: string,
+    bg: string,
+    fg: string,
+  ) => {
     const [x, z] = point(u, v);
     b.panel(
       x,

@@ -1,8 +1,10 @@
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial, Texture } from "three";
 import { texture } from "./build.ts";
 
-const sheets = {};
+const sheets: Record<string, Texture> = {};
 
-export function northfieldFinish(o, name, textures) {
+export function northfieldFinish(o: SceneMesh, name: string, textures: Record<string, MeshStandardMaterial>) {
   const [code, key] = name.split(" • ");
   const material = o.material;
   material.color.set(0xffffff);

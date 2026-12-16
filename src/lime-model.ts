@@ -1,14 +1,18 @@
+import type { SceneMesh } from "./types.ts";
 import { Group, Vector3 } from "three";
 import { limeLayout, limeSteer } from "./lime-layout.ts";
 
 const axle = new Vector3(...limeLayout.axis);
-const clamp = (v) => Math.max(0, Math.min(1, v));
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
-export const parkedRange = (mobile) => (mobile ? 50 : 80);
+export const parkedRange = (mobile: boolean) => (mobile ? 50 : 80);
 
 // Pass the decoded /art/lime-v1.glb once per actor or parked scooter.
 // Each instance shares the vertex, index and texture buffers.
-export function createLime(gltf, { parked = false } = {}) {
+export function createLime(
+  gltf: any,
+  { parked = false }: { parked?: boolean } = {},
+) {
   const root = new Group();
   root.name = parked ? "ParkedLime" : "RiderLime";
   const rig = gltf.scene.clone();
@@ -18,7 +22,7 @@ export function createLime(gltf, { parked = false } = {}) {
     far.visible = false;
     root.add(far);
   }
-  rig.traverse((o) => {
+  rig.traverse((o: SceneMesh) => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
   const steerPivot = rig.getObjectByName("Steerer");
@@ -35,7 +39,7 @@ export function createLime(gltf, { parked = false } = {}) {
     steer = 0,
     brake = 0,
     ride = parked ? 0 : 1,
-  } = {}) {
+  }: { travel?: number; steer?: number; brake?: number; ride?: number } = {}) {
     steerPivot.quaternion.setFromAxisAngle(axle, limeSteer(steer));
     front.rotation.x = travel / limeLayout.frontAxle[1];
     rear.rotation.x = travel / limeLayout.rearAxle[1];
@@ -44,7 +48,7 @@ export function createLime(gltf, { parked = false } = {}) {
     right.rotation.y = -left.rotation.y;
     if (!parked) lamp.material.emissiveIntensity = 0.27 + 2.8 * clamp(brake);
   }
-  function detail(distance, mobile = false) {
+  function detail(distance: number, mobile = false) {
     if (!far) return;
     const split = mobile ? 10 : 16;
     rig.visible = distance < split + (rig.visible ? 1 : -1);

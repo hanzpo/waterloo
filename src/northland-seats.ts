@@ -1,11 +1,12 @@
+import type { Frame } from "./plan.ts";
 import { northland, northlandFixtures } from "./northland-floor.ts";
 import { depotFloor } from "./northfield-floor.ts";
 import { roomSeats } from "./room-seats.ts";
 
-const dining = [];
+const dining: ({ world: Frame; seats: (x: any, z: any, y: any) => any })[] = [];
 for (const unit of northland) {
   const { left, right, depth, world } = unit;
-  const tables = [], patio = [];
+  const tables: any[] = [], patio: any[] = [];
   northlandFixtures(unit, (kind, u, v) => {
     if (kind !== "table" && kind !== "patio") return;
     const outside = kind === "patio";
@@ -23,7 +24,7 @@ for (const unit of northland) {
   dining.push({ world, seats });
 }
 
-export function northlandSeatNear(x, z, y) {
+export function northlandSeatNear(x: number, z: number, y: number) {
   if (x < 2220 || z > -2980 || z < -3110 || x > 2320) return;
   for (const { world, seats } of dining) {
     const seat = seats(...world.local(x, z), y);

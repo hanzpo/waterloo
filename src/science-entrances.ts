@@ -1,3 +1,4 @@
+import type { Door } from "./types.ts";
 import * as T from "three";
 import { Build, textures as t } from "./build.ts";
 import {
@@ -24,7 +25,7 @@ const studioLight = panelSection(0.658, 0.849, 0.161, 0.946);
 const passageLight = panelSection(0.248, 0.705, 0.441, 0.912);
 const stairLight = panelSection(0.627, 0.81, 0.45, 0.873);
 
-function lecture(pivot, d) {
+function lecture(pivot: T.Group, d: Door) {
   const quantum = d.building === "QNC";
   const frame = new Build(Infinity);
   const high = quantum ? 2.136 : 2.162;
@@ -36,7 +37,7 @@ function lecture(pivot, d) {
     returnDepth: quantum ? 0.192 : 0.223,
   });
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const b = new Build(Infinity);
     flushPanel(
       b,
@@ -83,7 +84,7 @@ function lecture(pivot, d) {
 // The STC atrium doors at the two landings have painted leaves.
 // The door into Biology has broader lights and a narrower sidelight
 // on each jamb. The caution label is on the left viewed from STC.
-function passage(pivot, d) {
+function passage(pivot: T.Group, d: Door) {
   const biology = d.building === "B2" || d.building === "B1";
   const frame = new Build(Infinity);
   const high = 2.14,
@@ -97,7 +98,7 @@ function passage(pivot, d) {
     glass: t.insideGlass,
   });
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const b = new Build(Infinity);
     const slot = flushPanel(
       b,
@@ -149,9 +150,9 @@ function passage(pivot, d) {
 // Four mitred sections share their vertices. A half turn of the same part
 // in the plane of the door makes the opposite hand.
 function sixSidedPull() {
-  const pos = [],
-    norm = [],
-    idx = [];
+  const pos: number[] = [],
+    norm: number[] = [],
+    idx: number[] = [];
   const stations = [
     [0, -0.339, 0, 0.47],
     [0.136, -0.071, 0.025, 0.236],
@@ -180,7 +181,7 @@ function sixSidedPull() {
   return g;
 }
 const ringHardware = sixSidedPull();
-function ringPull(b, side, w) {
+function ringPull(b: Build, side: number, w: number) {
   const x = -side * (w - 0.09);
   for (const y of [0.624, 1.302]) {
     b.box(x, y, 0.068, 0.046, 0.054, 0.089, 0x6e706f, 0, 0, 0, t.zinc);
@@ -202,7 +203,7 @@ function ringPull(b, side, w) {
   );
 }
 
-function glazed(pivot, d) {
+function glazed(pivot: T.Group, d: Door) {
   const quantum = d.building === "QNC",
     biology = d.building === "B2";
   const ring = quantum && d.name === "1801";
@@ -220,7 +221,7 @@ function glazed(pivot, d) {
     sidelights: !ring && d.width - d.clear > 0.288,
   });
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const b = fullLight(side, w, high, {
       colour,
       glass,
@@ -247,7 +248,7 @@ function glazed(pivot, d) {
 }
 
 // B2 350 has narrow, solid yellow leaves inside dark steel reveals.
-function seminar(pivot, d) {
+function seminar(pivot: T.Group, d: Door) {
   const frame = new Build(Infinity);
   insetFrame(frame, d, {
     high: 2.156,
@@ -256,7 +257,7 @@ function seminar(pivot, d) {
     backing: 0xd2cdbd,
   });
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const b = new Build(Infinity);
     b.box(
       (-side * w) / 2,
@@ -281,7 +282,7 @@ function seminar(pivot, d) {
   });
 }
 
-export function scienceEntrance(pivot, d) {
+export function scienceEntrance(pivot: T.Group, d: Door) {
   if (d.kind === "seminar") return seminar(pivot, d);
   if (d.kind === "lecture") return lecture(pivot, d);
   if (d.kind === "passage") return passage(pivot, d);

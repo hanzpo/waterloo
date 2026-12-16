@@ -1,13 +1,15 @@
+import type { GroundSheet } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
 import { shoppingRows, shoppingSite, stallDepth, stallWidth } from "./laurel-shopping-city.ts";
 
 const { point } = shoppingSite;
 const line = 0xd4cdb0, yellow = 0xf0bc46, paint = 0.032;
 
-function pave(sheet, level, ring) {
+function pave(sheet: GroundSheet, level: number, ring: number[][]) {
   sheet.polygon(ring.map(([u, v]) => point(u, v)), level);
 }
 
-function entrances(road, path) {
+function entrances(road: GroundSheet, path: GroundSheet) {
   // Ends of the service lanes at the Fischer-Hallman trail and Columbia sidewalk.
   for (const drive of [
     [[60.351, -93.483], [63.333, -96.942], [63.106, -85.582], [61.121, -89.049]],
@@ -36,27 +38,27 @@ function entrances(road, path) {
   ]);
 }
 
-function bays(f, u, v, count, side, access) {
-  const l = side > 0 ? u : u - stallDepth, r = side < 0 ? u : u + stallDepth;
+function bays(f: Frontage, u: any, v: number, count: number, side: number, access: number | boolean) {
+  const l = side > 0 ? u : (u as number) - stallDepth, r = side < 0 ? u : (u as number) + stallDepth;
   for (let i = 0; i <= count; i++) {
     const z = v + i * stallWidth;
     f.deck(l, r, z - 0.05, z + 0.05, paint, line);
-    if (i < count) f.deck(u - 0.044, u + 0.044, z + 0.051, z + stallWidth - 0.051, paint, line);
+    if (i < count) f.deck((u as number) - 0.044, (u as number) + 0.044, z + 0.051, z + stallWidth - 0.051, paint, line);
   }
   if (!access) return;
   const start = v - 5.4;
   f.deck(l, r, start, start + 0.12, paint, yellow);
   f.deck(l, r, start + 1.54, start + 1.66, paint, yellow);
-  for (let x = l + 0.4; x < r - 0.8; x += 0.84)
+  for (let x = (l as number) + 0.4; x < (r as number) - 0.8; x += 0.84)
     f.deck(x, x + 0.32, start + 0.121, start + 1.539, paint, yellow);
-  f.deck(u - 0.055, u + 0.055, start + 1.661, v - 0.051, paint, yellow);
+  f.deck((u as number) - 0.055, (u as number) + 0.055, start + 1.661, v - 0.051, paint, yellow);
   for (const dir of [1, -1]) {
-    const x = u + dir * stallDepth / 2;
+    const x = (u as number) + dir * stallDepth / 2;
     f.deck(x + dir, x - dir, v - 1.88 + dir, v - 1.88 - dir, paint, "access");
   }
 }
 
-function carts(f, u, v) {
+function carts(f: Frontage, u: number, v: number) {
   const a = u - 2.35, b = u + 2.35, green = 0x46896c;
   for (const side of [-1, 1]) {
     const z = v + side * 1.07;
@@ -68,10 +70,10 @@ function carts(f, u, v) {
   f.box(a - 0.09, b + 0.09, 2.1, 2.36, v - 1.22, v + 1.22, green, green, true);
 }
 
-export function shoppingGrounds(m, road, path) {
+export function shoppingGrounds(m: any, road: GroundSheet, path: GroundSheet) {
   entrances(road, path);
   const f = m.front;
-  for (const row of shoppingRows) bays(f, ...row);
+  for (const row of shoppingRows) (bays as any)(f, ...(row as any));
   for (const z of [8.14, 13.89]) f.deck(-4.65, 6.41, z, z + 0.17, paint, yellow);
   for (let x = -4.41; x < 6; x += 0.99) f.deck(x, x + 0.54, 8.52, 13.68, paint, yellow);
   carts(f, -19.61, 22.08 + 4.5 * stallWidth);

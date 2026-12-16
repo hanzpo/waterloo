@@ -1,5 +1,6 @@
 // MC 5501, Faculty tour at 5m13s. The bent steel tube runs from the
 // splayed front foot to the armrest and down behind the upholstery.
+import type { Build } from "./build.ts";
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -7,17 +8,17 @@ import {
 } from "three";
 import { canvas, textures as t } from "./build.ts";
 
-function seatMesh(far) {
-  const positions = [],
-    faces = [],
-    uv = [];
-  function add(x, y, z, back) {
+function seatMesh(far: boolean) {
+  const positions: number[] = [],
+    faces: number[] = [],
+    uv: number[] = [];
+  function add(x: number, y: number, z: number, back: boolean) {
     positions.push(x, y, z);
     uv.push(x * 1.972 + 0.5, (back ? y - 0.444 : z + 0.259) * 2.165);
   }
   // Half-width, exposed height and depth, centre depression. The last
   // two points retain the small gap between the back and the seat.
-  function pad(sections, back) {
+  function pad(sections: number[][], back: boolean) {
     const start = positions.length / 3,
       pitch = far ? 2 : 3;
     for (const [w, y, z, recess] of sections) {
@@ -89,8 +90,8 @@ const pads = seatMesh(false);
 pads.userData.furnitureLod = seatMesh(true);
 
 function tubing() {
-  const positions = [],
-    faces = [];
+  const positions: number[] = [],
+    faces: number[] = [];
   for (const x of [-0.263, 0.263]) {
     const base = positions.length / 3;
     // Projected Y/Z profile, then the two offsets at each mitre.
@@ -125,8 +126,8 @@ function tubing() {
   return mesh;
 }
 const frame = tubing();
-let fabric;
-export function tutteChair(b, x, z) {
+let fabric: MeshStandardMaterial;
+export function tutteChair(b: Build, x: number, z: number) {
   if (!fabric) {
     const map = canvas(128, 128, (g, w, h) => {
       g.fillStyle = "#0c1b1a";

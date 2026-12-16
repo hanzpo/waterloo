@@ -1,12 +1,17 @@
 // MC 04. Look from 4126 towards the M4 court. Each teaching block has
 // its own returns, bearing piers and alcoves. Positive u points towards
 // the Rock Garden, positive v towards the SLC stair.
+import type { World } from "./world.ts";
 import { Vector3 } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
 import { mcGrid, fourth } from "./mc-grid.ts";
 import { fourthHeads } from "./mc-four-floor.ts";
-import { officeCeiling, corridorTile, officeFronts } from "./mc-office-fronts.ts";
+import {
+  officeCeiling,
+  corridorTile,
+  officeFronts,
+} from "./mc-office-fronts.ts";
 import { labPartitions } from "./mc-labs.ts";
 import { classroomLintels } from "./mc-room-heads.ts";
 import { csCentre } from "./mc-consulting.ts";
@@ -17,9 +22,9 @@ const H = 3.104,
 const right = PI / 2,
   left = -right;
 
-function teachingStacks(b) {
+function teachingStacks(b: Build) {
   const m = labPartitions(b, H);
-  function across(u, n, s) {
+  function across(u: number, n: number, s: number) {
     const cuts = fourthHeads
       .filter((d) => d.x === u && d.z > n && d.z < s)
       .sort((a, d) => a.z - d.z);
@@ -59,7 +64,14 @@ function teachingStacks(b) {
   m(-16.535, -16.388, -19.133, 20.401);
   // The rear doorway sits above 4126A, which doubles back alongside
   // the two closed rooms at the western end of the classroom.
-  const returnTopo = [
+  const returnTopo: [
+    number | null,
+    number | null,
+    number,
+    number,
+    number,
+    [number, string, number][],
+  ][] = [
     [null, 20.401, 0, -26.699, -17.985, [[-25.01, "4017", 1]]],
     [-26.699, null, left, 16.933, 20.401, [[17.845, "4017", -1]]],
   ];
@@ -166,14 +178,24 @@ function teachingStacks(b) {
     [7.565, [-17.29, -11.49, -5.53, 0.396, 6.34, 12.28, 18.31]],
     [19.188, [-17.29, -11.49, -5.53, 0.396, 6.34, 12.28, 18.31]],
     [31.157, [-17.29, -11.49, -5.53, 0.396, 6.34, 12.28]],
-  ]) {
+  ] as [number, number[]][]) {
     for (const v of vs) m(u - 0.316, u + 0.316, v - 0.304, v + 0.304, pier);
   }
 }
 
-function raisedEntries(b) {
-  const up = (x, z, angle, w, d, h = 0.16) => {
-    const at = (u) => [x + Math.sin(angle) * u, z + Math.cos(angle) * u];
+function raisedEntries(b: Build) {
+  const up = (
+    x: number,
+    z: number,
+    angle: number,
+    w: number,
+    d: number,
+    h = 0.16,
+  ) => {
+    const at = (u: number): [number, number] => [
+      x + Math.sin(angle) * u,
+      z + Math.cos(angle) * u,
+    ];
     for (let j = 0; j < 3; j++) {
       const [u, v] = at(((j + 0.5) * d) / 3);
       const rise = h * (j + 1);
@@ -190,7 +212,27 @@ function raisedEntries(b) {
   b.box(-27.267, 0.252, -18.282, 1.27, 0.504, 1.391, 0xb9b4a6);
 }
 
-function closedFronts(b, faces) {
+function closedFronts(
+  b: Build,
+  faces:
+    | [number, null, number, number, number, [number, string, number][]][]
+    | [
+        number | null,
+        number | null,
+        number,
+        number,
+        number,
+        [number, string, number][],
+      ][]
+    | [
+        number | null,
+        number | null,
+        number,
+        number,
+        number,
+        [number, string, number, (string | undefined)?][],
+      ][],
+) {
   for (const [u, v, a, lo, hi] of faces) {
     if (u == null) b.walls.add([lo, v], [hi, v], 0.012);
     else b.walls.add([u, lo], [u, hi], 0.012);
@@ -198,7 +240,14 @@ function closedFronts(b, faces) {
   officeFronts(b, faces, 0, H);
 }
 
-const offices = [
+const offices: [
+  number | null,
+  number | null,
+  number,
+  number,
+  number,
+  [number, string, number, string?][],
+][] = [
   [
     null,
     -21.864,
@@ -304,7 +353,15 @@ const offices = [
 
   [-31.744, null, right, 19.984, 23.831, [[21.623, "4109", -1, "pair"]]],
 ];
-function elevators(b, at, from, to, v, a, formerly = false) {
+function elevators(
+  b: Build,
+  at: number[],
+  from: number,
+  to: number,
+  v: number,
+  a: number,
+  formerly = false,
+) {
   const d = Math.cos(a);
   b.box((from + to) / 2, 1.552, v - d * 0.193, to - from, H, 0.386, 0xc4c1b8);
   b.walls.add([from, v], [to, v]);
@@ -352,7 +409,7 @@ function elevators(b, at, from, to, v, a, formerly = false) {
     );
   }
 }
-function halls(b) {
+function halls(b: Build) {
   const m = labPartitions(b, H);
   closedFronts(b, offices);
   m(-31.556, -30.946, -19.284, -19.133);
@@ -407,7 +464,14 @@ function halls(b) {
   // The piers return through the depth of the concrete canopy. Stop
   // both the inner lining and jambs at the clerestory edge in MC.blend.
   b.walls.add([41.57, -19.924], [41.57, -11.552]);
-  const liner = (n, s, lo, hi, to = 42.207, c = 0x65747b) => {
+  const liner = (
+    n: number,
+    s: number,
+    lo: number,
+    hi: number,
+    to = 42.207,
+    c = 0x65747b,
+  ) => {
     b.box(
       (41.567 + to) / 2,
       (lo + hi) / 2,
@@ -482,8 +546,8 @@ function halls(b) {
   b.sign(-1.291, 2.661, 22.873, 1.071, 0.222, PI, "MC   4126", "#343531");
 }
 
-function hallsLighting(b) {
-  const fixture = (u, v, a = 0) => {
+function hallsLighting(b: Build) {
+  const fixture = (u: number, v: number, a = 0) => {
     b.box(u, H - 0.021, v, 0.604, 0.056, 1.197, 0x9a9892, a);
     b.box(u, H - 0.054, v, 0.543, 0.024, 1.136, 0xffffff, a, 0, 0, t.lit);
   };
@@ -548,12 +612,12 @@ const slab = [
   [-32.022, -29.203],
   [-34.578, -29.203],
 ];
-export function installFourth(world) {
+export function installFourth(world: any) {
   const b = new Build(Infinity);
   b.walls = floorWalls(
     world.walls.between(fourth - 0.474, fourth + 1.965),
     mcGrid,
-  );
+  ) as any;
   const terrazzo = corridorTile().clone();
   terrazzo.color.setRGB(1.443, 2.034, 2.199);
   terrazzo.roughness = 0.31;

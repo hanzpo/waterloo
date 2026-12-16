@@ -32,7 +32,7 @@ import { laurelHeightsLot } from "./laurel-heights-parking.ts";
 import { laurelShoppingLot } from "./laurel-shopping-city.ts";
 import { midtownHospitalLot } from "./midtown-hospital-city.ts";
 
-export function kingFrontageLevel(x, z, height) {
+export function kingFrontageLevel(x: number, z: number, height: any) {
   if (z > 143 && z < 164 && x > 2232 && x < 2292) return tibbitsLevel(x, z);
   if (z > -963 && z < -855 && x > -284 && x < -194) return openTextParkingLevel(x, z, height);
   if (z < -4286) return farmersMarketLevel(x, z);
@@ -45,7 +45,7 @@ export function kingFrontageLevel(x, z, height) {
     kingDupontWestLevel(x, z) ?? universitySunviewLevel(x, z) ?? kingUptownLevel(x, z, height);
 }
 
-export function kingFrontageLot(x, z) {
+export function kingFrontageLot(x: number, z: number) {
   if (kingBridgeLot(x, z) || universityReginaLot(x, z)) return true;
   if (kingAllenLot(x, z) || kciLot(x, z) || wesGrahamLot(x, z) || coraLot(x, z)) return true;
   if (rtCommunityLot(x, z) || hagey300Lot(x, z) || tobyJenkinsLot(x, z)) return true;

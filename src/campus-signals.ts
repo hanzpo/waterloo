@@ -25,9 +25,9 @@ export const states = [
   "RRRARRSS", // Phillip has a one second interval after the west left arrow.
 ];
 
-const flash = (t, a, b) => (Math.floor(t * 2) & 1 ? b : a);
+const flash = (t: number, a: number, b: number) => (Math.floor(t * 2) & 1 ? b : a);
 
-function hagey(t) {
+function hagey(t: number) {
   if (t < 8.1) return 0;
   if (t < 11.1) return 1;
   if (t < 12.1) return 2;
@@ -52,7 +52,7 @@ function hagey(t) {
 // calls each cycle. The main green begins at the 30 percent offset. The
 // westbound left clears before the eastbound one. The southbound advance
 // in the midday program is absent in this pattern.
-function phillip(t) {
+function phillip(t: number) {
   if (t < 7) return 0;
   if (t < 10) return 1;
   if (t < 11) return 17;
@@ -72,7 +72,7 @@ function phillip(t) {
 }
 
 // A simulated full call cycle.
-function longfellow(t) {
+function longfellow(t: number) {
   if (t < 57) return 6;
   if (t < 61) return 9;
   if (t < 63) return 10;
@@ -82,7 +82,7 @@ function longfellow(t) {
 }
 
 // Approximate daylight cycle with two all-red intervals.
-function university(t) {
+function university(t: number) {
   if (t < 27) return 0;
   if (t < 37) return flash(t, 1, 2);
   if (t < 41) return 3;
@@ -94,7 +94,7 @@ function university(t) {
 }
 
 // A left turn can go on its arrow or on the green for its approach.
-const lamp = (letter) => "RAG".indexOf(letter);
+const lamp = (letter: string) => "RAG".indexOf(letter);
 const region = states.map((s) => {
   const through = [...s.slice(0, 3)].map(lamp);
   return [
@@ -109,17 +109,17 @@ const avenue = [
 
 // Cycle offset and length, phase at each second, aspects in that phase and
 // the two pedestrian clearances.
-const junctions = {
-  columbiaHagey: [0, 110, hagey, region, [33.8, 57.8], [86, 100]],
-  columbiaPhillip: [84, 100, phillip, region, [37, 50], [81, 94]],
-  westmountLongfellow: [0, 95, longfellow, region, null, [73, 92]],
-  universitySeagram: [0, 80, university, avenue],
-  universityPhillip: [17, 80, university, avenue],
-  universityLester: [35, 80, university, avenue],
+const junctions: any = {
+  columbiaHagey: [0, 110, hagey, region, [33.8, 57.8], [86, 100]] as [number, number, (t: number) => number, number[][], number[], number[]],
+  columbiaPhillip: [84, 100, phillip, region, [37, 50], [81, 94]] as [number, number, (t: number) => number, number[][], number[], number[]],
+  westmountLongfellow: [0, 95, longfellow, region, null, [73, 92]] as [number, number, (t: number) => number, number[][], null, number[]],
+  universitySeagram: [0, 80, university, avenue] as [number, number, (t: number) => number, number[][]],
+  universityPhillip: [17, 80, university, avenue] as [number, number, (t: number) => number, number[][]],
+  universityLester: [35, 80, university, avenue] as [number, number, (t: number) => number, number[][]],
 };
 
 // Junction, column, stop line, inward normal and distance to clear.
-export const campusBars = [
+export const campusBars: [string, number, number, number, number, number, number][] = [
   ["columbiaHagey", 0, -10.4, -449, 1, 0, 44],
   ["columbiaHagey", 1, 40.95, -463, -1, 0, 46],
   ["columbiaHagey", 5, 6, -476.8, 0, 1, 58],
@@ -136,24 +136,24 @@ export const campusBars = [
   ["universityLester", 0, 809, 182, 0.93, -0.36, 42],
 ];
 
-function into(junction, clock) {
+function into(junction: [number, number, (t: number) => number, number[][], (number[] | null | undefined)?, (number[] | undefined)?], clock: number) {
   const [offset, period] = junction;
   const time = clock + offset;
   return time - period * Math.floor(time / period);
 }
 
-export function campusPhase(key, clock = junctionTime()) {
+export function campusPhase(key: string, clock = junctionTime()) {
   const junction = junctions[key];
   return junction[2](into(junction, clock));
 }
 
-export function campusAspect(key, clock) {
+export function campusAspect(key: string, clock: number) {
   const junction = junctions[key];
   return junction?.[3][junction[2](into(junction, clock))];
 }
 
 // Seconds left on one of the two pedestrian countdowns.
-export function campusCount(key, side, clock = junctionTime()) {
+export function campusCount(key: string, side: number, clock = junctionTime()) {
   const span = junctions[key][4 + side];
   if (!span) return 0;
   const t = into(junctions[key], clock);

@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { communitySpaces } from "./village-floor.ts";
 import { villageTrees } from "./village-trees.ts";
 import { villageGrade } from "./village-grade.ts";
@@ -8,12 +10,12 @@ import { housePlan, v1Houses, v1Links, v1Stairs } from "./v1-house-plan.ts";
 
 // The old campus data uses separate footprints for the houses and the
 // elevated links. The latter would fill in the open undercrofts.
-export function villageShell(code, name, [x, z]) {
+export function villageShell(code: string, name: string, [x, z]: number[]) {
   if (code === "MKV" || name === "Mackenzie King Village") return true;
   if (code === "TH" || code === "V1") return true;
   return !code && x > -565 && x < -264 && z > -389 && z < -162;
 }
-function numberPlates(b) {
+function numberPlates(b: Build) {
   const ids = Object.keys(v1Houses);
   const map = canvas(1024, 512, (g) => {
     g.textAlign = "center";
@@ -37,7 +39,15 @@ function numberPlates(b) {
     polygonOffsetUnits: -1,
   });
   mat.side = 0;
-  return (key, x, y, z, nx, nz, pale = false) => {
+  return (
+    key: string,
+    x: number,
+    y: number,
+    z: number,
+    nx: number,
+    nz: number,
+    pale = false,
+  ) => {
     const i = ids.indexOf(key),
       c = i % 8,
       r = Math.floor(i / 8) + (pale ? 4 : 0);
@@ -63,7 +73,7 @@ function numberPlates(b) {
     );
   };
 }
-export function villages(b, data) {
+export function villages(b: Build, data: Campus) {
   const plate = numberPlates(b);
   data.trees = data.trees.filter(([x, z]) => villageGrade(x, z) === undefined);
   data.trees.push(...villageTrees);
@@ -72,7 +82,7 @@ export function villages(b, data) {
   for (const [key, [x, z, roof, turn, hand]] of Object.entries(v1Houses)) {
     const c = Math.cos((turn * Math.PI) / 2),
       s = Math.sin((turn * Math.PI) / 2);
-    const point = ([u, v]) => [
+    const point = ([u, v]: number[]): [number, number] => [
       x + u * c - v * s * hand,
       z + u * s + v * c * hand,
     ];

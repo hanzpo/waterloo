@@ -18,7 +18,7 @@ export const benches = [
 
 export const hospitalReaders = islandReaders(hospital, at, validators, machines);
 
-export function hospitalSeatNear(x, z, y) {
+export function hospitalSeatNear(x: number, z: number, y: number) {
   if (x < 1618 || x > 1649 || z < 2504 || z > 2541 || Math.abs(y - deck) > 0.2) return;
   return islandSeat(hospital, at, benches, x, z, y);
 }

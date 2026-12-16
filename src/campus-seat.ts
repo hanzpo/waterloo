@@ -1,3 +1,4 @@
+import type { Player } from "./motion.ts";
 import { kingDupontWestSeatNear } from "./king-dupont-west-grade.ts";
 import { kingWilliamSeatNear } from "./king-william-fronts-seats.ts";
 import { rtStationSeat } from "./rt-station-site.ts";
@@ -79,7 +80,7 @@ import { engineeringSeatNear } from "./engineering-seats.ts";
 import { delta } from "./motion.ts";
 import { lerp, smoothstep } from "./ease.ts";
 
-export function seatNear(p) {
+export function seatNear(p: Player) {
   if (
     p.indoor ||
     p.board ||
@@ -177,7 +178,7 @@ export function seatNear(p) {
 
 // Rotate in the aisle first, then lower the hips onto the cushion. Reverse
 // from the current phase on a second press, even partway through sitting.
-export function takeSeat(p, target = seatNear(p)) {
+export function takeSeat(p: Player, target = seatNear(p)) {
   if (!target) return;
   p.seated = {
     kind: "campus",
@@ -192,7 +193,7 @@ export function takeSeat(p, target = seatNear(p)) {
   return true;
 }
 
-export function leaveSeat(p) {
+export function leaveSeat(p: Player) {
   const seat = p.seated;
   if (seat?.kind !== "campus" || seat.leaving) return;
   seat.leaving = true;
@@ -202,7 +203,7 @@ export function leaveSeat(p) {
   }
 }
 
-export function advanceSeat(p, dt, input) {
+export function advanceSeat(p: Player, dt: number, input: { x: number; y: number; run?: number | boolean; crouch?: number | boolean; brake?: any; up?: number | boolean }) {
   const seat = p.seated;
   if (seat.t === 1 && Math.hypot(input.x, input.y) > 0.34) leaveSeat(p);
   const { target, origin, leaving } = seat;
@@ -221,7 +222,7 @@ export function advanceSeat(p, dt, input) {
   if (phase === 0 && leaving) p.seated = null;
 }
 
-export function gatheringName(x, z) {
+export function gatheringName(x: number, z: number) {
   if ((x - 8) ** 2 + (z + 206) ** 2 <= 8.601 ** 2)
     return "Skén:nen Tsi Nón:we Tewaya’taróroks";
 }

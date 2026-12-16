@@ -1,3 +1,9 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
+import type { Frame } from "./plan.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -25,7 +31,7 @@ for (const rect of Object.values(images)) {
 
 const tones = [0xf8fbfc, 0xdedfe0, 0xe7e6e1, 0xf3f3f3, 0xe2e4e6, 0xf4f7fa];
 
-function elevation(mesh, a, b, height, floors, bow = 0, skip = false) {
+function elevation(mesh: FrontageMesh, a: Point, b: Point, height: number, floors: number, bow = 0, skip = false) {
   const f = mesh.face(a, b);
   const n = bow ? 1 : Math.ceil(f.length / 6.55);
   const h = (height - 0.26) / floors;
@@ -47,11 +53,11 @@ function elevation(mesh, a, b, height, floors, bow = 0, skip = false) {
   return f;
 }
 
-function nameboard(f, x, y, width) {
+function nameboard(f: Frontage, x: number, y: number, width: number) {
   f.panel(x - width / 2, x + width / 2, y - 1.32, y - 0.145, "logo", 0.035);
 }
 
-function entrance(mesh, a, b, top, depth, skin) {
+function entrance(mesh: FrontageMesh, a: Point, b: Point, top: number, depth: number, skin: string) {
   const f = mesh.face(a, b), w = f.length;
   const back = f.point(0, -depth), far = f.point(w, -depth);
   for (const [left, right] of [[a, back], [far, b]]) {
@@ -65,9 +71,9 @@ function entrance(mesh, a, b, top, depth, skin) {
   f.box(-0.68, w + 0.68, 3.105, 3.39, -depth, 2.31, "beam", "soffit");
 }
 
-function atrium(mesh, front) {
+function atrium(mesh: FrontageMesh, front: any[]) {
   const p = office.point;
-  const f = mesh.face(p(...front[4]), p(...front[7]));
+  const f = mesh.face(p(...(front[4] as [any])), p(...(front[7] as [any])));
   const w = f.length, d = -0.86, h = low - 1.57;
   const a = f.point(0, d), b = f.point(w, d);
   for (const [l, r] of [[f.point(0), a], [b, f.point(w)]]) {
@@ -75,7 +81,7 @@ function atrium(mesh, front) {
     mesh.collision(l, r);
   }
   for (let i = 0; i < 3; i++) {
-    const l = p(...front[4 + i]), r = p(...front[5 + i]);
+    const l = p(...(front[4 + i] as [any])), r = p(...(front[5 + i] as [any]));
     mesh.wall(l, r, h, low - 0.1, "narrow");
     mesh.wall(l, r, low - 0.1, low, "beam");
     mesh.quad(f.point(2.4 * i, d), f.point(2.4 * (i + 1), d), r, l, h, h, "soffit");
@@ -90,7 +96,7 @@ function atrium(mesh, front) {
   f.box(1.01, w - 1.01, 3.105, 3.4, d, 2.56, "beam", "soffit");
 }
 
-function arc(start, end, count, sag, corner) {
+function arc(start: number, end: number, count: number, sag: number, corner: (x: number, b: number) => any) {
   const radius = ((end - start) ** 2 / 4 + sag * sag) / (2 * sag);
   return Array.from({ length: count + 1 }, (_, i) => {
     const x = start + (end - start) * i / count;
@@ -99,7 +105,7 @@ function arc(start, end, count, sag, corner) {
   });
 }
 
-function roof(mesh, frame, ring, h, drop) {
+function roof(mesh: FrontageMesh, frame: Frame, ring: number[][], h: number, drop: number) {
   const edge = ring.map(([x, z]) => frame.point(x, z));
   const inner = ring.map(([x, z]) => frame.point(x * 0.989, z * 0.989));
   mesh.cap(inner, h - drop, "roof");
@@ -110,7 +116,7 @@ function roof(mesh, frame, ring, h, drop) {
   }
 }
 
-function block(mesh, frame, x, z, w, d, y, top, side, lid) {
+function block(mesh: FrontageMesh, frame: Frame, x: number, z: number, w: number, d: number, y: number, top: number, side: string, lid?: string) {
   const f = mesh.face(frame.point(x, z), frame.point(x + 1, z));
   const a = w / 2, b = d / 2;
   f.panel(-a, a, y, top, side, b);
@@ -125,13 +131,13 @@ function block(mesh, frame, x, z, w, d, y, top, side, lid) {
   const edge = [[-a, b], [a, b], [a, -b], [-a, -b]];
   for (let i = 0; i < 4; i++) {
     const l = edge[i], r = edge[(i + 1) % 4];
-    const inside = ([u, v]) => f.point(u - 0.13 * Math.sign(u), v - 0.13 * Math.sign(v));
+    const inside = ([u, v]: number[]) => f.point(u - 0.13 * Math.sign(u), v - 0.13 * Math.sign(v));
     mesh.wall(inside(r), inside(l), y, top, "louvre");
-    mesh.quad(f.point(...l), f.point(...r), inside(r), inside(l), top, top, "beam");
+    mesh.quad(f.point(...(l as [number])), f.point(...(r as [number])), inside(r), inside(l), top, top, "beam");
   }
 }
 
-function original(mesh) {
+function original(mesh: FrontageMesh) {
   const { point: p } = office;
   const front = arc(-13.2, 13.2, 11, 5.23, (x, s) => [x, 27.85 + s]);
   const west = arc(-17.73, 18.15, 10, 4.86, (z, s) => [-22.96 - s, z]);
@@ -143,7 +149,7 @@ function original(mesh) {
     const a = ring[i], b = ring[(i + 1) % ring.length];
     if (i >= 5 && i <= 7) continue;
     const curve = (i >= 1 && i <= 11) || (i >= 16 && i < ring.length - 1);
-    const f = elevation(mesh, p(...a), p(...b), low, i === 14 ? 4 : 3, curve ? i : 0);
+    const f = elevation(mesh, p(...(a as [any])), p(...(b as [any])), low, i === 14 ? 4 : 3, curve ? i : 0);
     if (i === 0) nameboard(f, 4.89, low, 7.86);
   }
   atrium(mesh, front);
@@ -158,7 +164,7 @@ function original(mesh) {
     block(mesh, office, x, 20.49, 1.72, 1.74, low - 0.48, 13.31, "metal", "fans");
 }
 
-function addition(mesh) {
+function addition(mesh: FrontageMesh) {
   const { point: p } = tower;
   const east = arc(16.85, -16.45, 9, 2.03, (v, bow) => [18.94 + bow, v]);
   const west = arc(-16.45, 16.85, 9, 2.12, (v, bow) => [-18.81 - bow, v]);
@@ -169,14 +175,14 @@ function addition(mesh) {
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length];
     const curve = (i >= 2 && i <= 10) || (i >= 14 && i < ring.length - 1);
-    const f = elevation(mesh, p(...a), p(...b), high, 5, curve ? i : 0, i === 6);
+    const f = elevation(mesh, p(...(a as [any])), p(...(b as [any])), high, 5, curve ? i : 0, i === 6);
     if (i === 0) {
       nameboard(f, 5.71, high, 8.72);
       f.panel(17.86, 19.76, 0, 2.59, "exit", 0.027);
     }
     if (i === 12) nameboard(f, 5.67, high, 8.72);
   }
-  entrance(mesh, p(...east[4]), p(...east[5]), 0.16 + (high - 0.26) / 5, 0.95, "eastDoors");
+  entrance(mesh, p(...(east[4] as [any])), p(...(east[5] as [any])), 0.16 + (high - 0.26) / 5, 0.95, "eastDoors");
   roof(mesh, tower, ring, high, 1.09);
   block(mesh, tower, 0.35, 0.32, 20.86, 48.76, high - 1.09, 23.25, "screen");
   for (const s of [-1, 1]) {
@@ -189,7 +195,7 @@ function addition(mesh) {
   }
 }
 
-function link(mesh) {
+function link(mesh: FrontageMesh) {
   const p = office.point;
   const a = p(17.72, 27.85), b = p(17.72, 51.29657);
   const c = p(21.32, 53.82126), d = p(21.32, 27.85);
@@ -206,8 +212,8 @@ function link(mesh) {
   }
 }
 
-function landings(path) {
-  const apron = (frame, points) => path.polygon(points.map(p => frame.point(...p)), 0.023);
+function landings(path: GroundSheet) {
+  const apron = (frame: Frame, points: number[][]) => path.polygon(points.map(p => frame.point(...(p as [number]))), 0.023);
   apron(office, [
     [-4.35, 31.3], [-4.35, 37.10981], [-1.0208, 34.84189], [-0.34964, 34.45424],
     [0.37149, 34.17013], [1.12671, 33.99583], [1.8994, 33.93517],
@@ -217,8 +223,8 @@ function landings(path) {
   apron(tower, [[-0.97, 35.6603], [0.97, 35.41707], [0.97, 28.7], [-0.97, 28.7]]);
 }
 
-let material;
-export function openText(key, data, group, edges, details, road, path) {
+let material: MeshStandardMaterial;
+export function openText(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-1_-3") return data;
   if (!material) {
     const map = texture("art/OpenText");

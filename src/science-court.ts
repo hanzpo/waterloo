@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { PI, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
 import { site } from "./site.ts";
@@ -26,19 +29,19 @@ const curb = 0xb5b2a9,
   yellow = 0xf9c929;
 const { point, angle } = rampFrame;
 
-function serviceDrive(b) {
+function serviceDrive(b: Build) {
   const { box, pole, quad } = site(b, rampFrame);
-  const flat = (u, v, y) => {
+  const flat = (u: number, v: number, y: number): [number, number, number] => {
     const [x, z] = point(u, v);
     return [x, y, z];
   };
   const build = (
-    left,
-    right,
-    north,
-    south,
-    mat,
-    y1,
+    left: number,
+    right: number,
+    north: number,
+    south: number,
+    mat: MeshStandardMaterial,
+    y1: number,
     y2 = y1,
     y3 = y2,
     y4 = y1,
@@ -226,8 +229,8 @@ function serviceDrive(b) {
   }
   // Tie the walk and carriageway into the corners, leaving the clear
   // path under the glass bridge and around the north wall of Needles Hall.
-  const low = (v) => point(-16, v),
-    high = (v) => point(11.6, v);
+  const low = (v: number) => point(-16, v),
+    high = (v: number) => point(11.6, v);
   b.floor(
     [
       high(5.183),
@@ -288,7 +291,7 @@ function serviceDrive(b) {
     t.herring,
   );
 }
-function bikeHoop(b, u, v) {
+function bikeHoop(b: Build, u: number, v: number) {
   const path = [
     [-0.351, 0.01],
     [-0.351, 0.706],
@@ -301,7 +304,7 @@ function bikeHoop(b, u, v) {
     [0.351, 0.706],
     [0.351, 0.01],
   ];
-  let prev;
+  let prev!: number[];
   for (const [du, h] of path) {
     const [x, z] = point(u + du, v),
       p = [x, h + porch, z];
@@ -314,7 +317,7 @@ function bikeHoop(b, u, v) {
   }
   b.walls.below(porch + 1.05).add(point(u - 0.35, v), point(u + 0.35, v), 0.04, false);
 }
-function poleSigns(b) {
+function poleSigns(b: Build) {
   const x = -42.927,
     z = 35.219,
     a = -1.021;
@@ -369,7 +372,7 @@ function poleSigns(b) {
   b.contact(x, z, 2.393, 1.588, 0.071, a);
   b.walls.below(3.51).add([x, z], [x, z], 0.363);
 }
-export function scienceCourt(b, data) {
+export function scienceCourt(b: Build, data: Campus) {
   b.floor(plazaOutline, porch, t.herring, [bikeLawn, treeBed]);
   b.floor(bikeLawn, 0.055, t.grass);
   b.floor(treeBed, 0.056, t.grass);
@@ -413,14 +416,14 @@ export function scienceCourt(b, data) {
 }
 
 // West verge of Ring Road and the two approaches to the D lot crossing.
-function details(b) {
+function details(b: Build) {
   for (const [x, z, heading] of [
     [-64.159, 48.369, -0.114],
     [-68.821, 91.178, -0.141],
     [-62.162, 15.218, -0.127],
   ]) {
     const { point } = axes(x, z, heading);
-    const at = (u, y) => {
+    const at = (u: number, y: number): [number, number, number] => {
       const [a, c] = point(u, 0);
       return [a, y, c];
     };
@@ -436,7 +439,7 @@ function details(b) {
       [2.856, 8.814],
     ];
     for (let i = 1; i < elbow.length; i++)
-      b.tube(at(...elbow[i - 1]), at(...elbow[i]), 0.152 - 0.007 * i, grey);
+      b.tube(at(...(elbow[i - 1] as [number, number])), at(...(elbow[i] as [number, number])), 0.152 - 0.007 * i, grey);
     b.pole(x, 0.085, z, 0.538, 0.201, curb);
     b.pole(x, 0.23, z, 0.27, 0.162, grey);
     const [a, c] = point(3.019, 0);
@@ -465,7 +468,7 @@ function details(b) {
           [157, "#a71522"],
           [150, "#f9f6f3"],
           [142, "#a51621"],
-        ]) {
+        ] as [number, string][]) {
           g.beginPath();
           for (let i = 0; i < 8; i++) {
             const ang = PI * (0.125 + i * 0.25);

@@ -1,3 +1,5 @@
+import type { Group } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import {
   rail,
@@ -13,7 +15,7 @@ const silver = 0xa4a59c;
 const seal = 0x32302d;
 const height = 2.137;
 
-export function physicsDoor(pivot, d) {
+export function physicsDoor(pivot: Group, d: Door) {
   const frame = new Build(Infinity);
   const trim = (d.width - d.clear) / 2;
   const steel = d.style === "lobby" || d.style === "glazed";
@@ -66,10 +68,10 @@ export function physicsDoor(pivot, d) {
     t.zinc,
   );
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const leaf = new Build(Infinity);
     const mid = (-side * w) / 2;
-    const local = (from, to, y, h, m) =>
+    const local = (from: number, to: number, y: number, h: number, m: number) =>
       leaf.box((-side * (from + to)) / 2, y, 0, to - from, h, 0.048, m);
     const latch = -side * (w - 0.095);
     if (steel) {

@@ -28,6 +28,6 @@ export const villageBank = surveySurface(
     [-179, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   ],
 );
-export function westGrade(x, z) {
+export function westGrade(x: number, z: number) {
   return villageBank.height(x, z) ?? pacGrade(x, z) ?? 0;
 }

@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { flight } from "./levels.ts";
 import { surveySurface } from "./survey-surface.ts";
 
@@ -37,8 +39,9 @@ const knots = [
 ];
 // Extra stations at the limits of the pavers interpolate along the same
 // straight edges as the coarser Chemistry and Earth Sciences sections.
-function seam(z, x85, x89, x93, x98) {
-  const mix = (l, r, u, m, v) => l + (r - l) * ((m - u) / (v - u));
+function seam(z: number, x85: number, x89: number, x93: number, x98: number) {
+  const mix = (l: number, r: number, u: number, m: number, v: number) =>
+    l + (r - l) * ((m - u) / (v - u));
   return [
     z,
     0,
@@ -60,7 +63,8 @@ function seam(z, x85, x89, x93, x98) {
     x98,
   ];
 }
-const edge = (z, n, a, s, b) => a + (b - a) * ((z - n) / (s - n));
+const edge = (z: number, n: number, a: number, s: number, b: number) =>
+  a + (b - a) * ((z - n) / (s - n));
 // prettier-ignore
 const transects = [
   seam(-81.795, 0, 0, -2.462, -2.786),
@@ -103,7 +107,7 @@ export const cycleWell = [
   [91.772, -71.594],
   [87.717, -71.594],
 ];
-export function gardenGrade(x, z) {
+export function gardenGrade(x: number, z: number) {
   if (x < 85.621 && z < -74.141) return;
   if (x >= 87.717 && x <= 91.772 && z >= -73.474 && z <= -71.594)
     return cycleStair.surface(x - 89.546);
@@ -113,7 +117,7 @@ export function gardenGrade(x, z) {
 
 // A short paving edge closes the few centimetres between adjacent
 // finishes, even when the neighbour is mulch or bare turf.
-export function gardenEdges(b, material) {
+export function gardenEdges(b: Build, material: MeshStandardMaterial) {
   const boundary = [
     ...gardenRim,
     [85.621, -81.795],
@@ -133,8 +137,8 @@ export function gardenEdges(b, material) {
     for (let j = 1; j < side.length; j++) {
       const [x, z] = side[j - 1],
         [u, v] = side[j];
-      const left = courtSurface.height(x, z),
-        right = courtSurface.height(u, v);
+      const left = courtSurface.height(x, z)!,
+        right = courtSurface.height(u, v)!;
       const length = Math.hypot(u - x, v - z);
       b.face(
         [

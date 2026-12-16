@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { DoubleSide } from "three";
 import { textures as t, PI } from "./build.ts";
 import { eastGrade as grade } from "./east-grade.ts";
@@ -5,11 +6,11 @@ import { frame, turn } from "./north-fixtures.ts";
 import { signalSet } from "./north-signals.ts";
 
 const iron = 0x797f80;
-function footprint(b, x, z, r, h) {
+function footprint(b: Build, x: number, z: number, r: number, h: number) {
   const y = grade(x, z);
   b.walls.between(y - 0.15, y + h).add([x, z], [x, z], r, false);
 }
-function shaft(b, x, z, h, wood = false) {
+function shaft(b: Build, x: number, z: number, h: number, wood = false): [number, number] {
   const y = grade(x, z);
   turn(
     b,
@@ -32,7 +33,7 @@ function shaft(b, x, z, h, wood = false) {
   footprint(b, x, z, wood ? 0.169 : 0.14, h);
   return [x, z];
 }
-function lamp(b, x, z, reach, h) {
+function lamp(b: Build, x: number, z: number, reach: number, h: number) {
   const y = grade(x, z) + h;
   const tip = [x + 0.099, y + 1.14, z + reach];
   const bend = [x + 0.073, y + 1.15, z + reach * 0.76];
@@ -42,7 +43,7 @@ function lamp(b, x, z, reach, h) {
   b.box(tip[0], tip[1] - 0.119, tip[2], 0.219, 0.025, 0.421, 0xe0decc);
 }
 
-function phillipSignals(b) {
+function phillipSignals(b: Build) {
   const { motor, pedestrian } = signalSet(b, "Phillip", "columbiaPhillip");
   // Seven independently placed masts. Long cantilevers serve turning
   // lanes. At the Shell corner the power poles carry two extra heads.
@@ -70,8 +71,8 @@ function phillipSignals(b) {
     [2, ne, 609.99, -459.64],
     [3, sw, 578.17, -433.58],
     [3, se, 606.74, -435.01],
-  ])
-    pedestrian(dir, at, [x, z], grade(...at) + 3.06);
+  ] as [number, number[], number, number][])
+    pedestrian(dir, at, [x, z], grade(...(at as [number, number])) + 3.06);
   const [u, v] = sw,
     h = grade(u, v);
   b.tube([u, h + 9.84, v], [u + 0.19, h + 9.99, v], 0.059, iron);
@@ -98,19 +99,19 @@ function phillipSignals(b) {
 
 // Narrow dark ribbons keep the overhead span legible at eye level. A
 // shallow sag between the secured ends preserves the pole sightline.
-export function utilitySpan(b, elevation = grade) {
+export function utilitySpan(b: Build, elevation = grade) {
   const cable = t.painted.clone();
   cable.color.set(0x27282a);
   cable.side = DoubleSide;
-  function span(a, c, h, offset, thickness) {
+  function span(a: number[], c: number[], h: number, offset: number, thickness: number) {
     const dir = Math.atan2(c[1] - a[1], c[0] - a[0]);
     const sag = Math.min(0.68, Math.hypot(c[0] - a[0], c[1] - a[1]) * 0.012);
-    let last;
+    let last!: number[][];
     for (const k of [0, 0.5, 1]) {
       const x = a[0] + k * (c[0] - a[0]) - Math.sin(dir) * offset;
       const z = a[1] + k * (c[1] - a[1]) + Math.cos(dir) * offset;
       const y =
-        h + elevation(...a) * (1 - k) + elevation(...c) * k - sag * 4 * k * (1 - k);
+        h + elevation(...(a as [number, number])) * (1 - k) + elevation(...(c as [number, number])) * k - sag * 4 * k * (1 - k);
       const pair = [
         [x, y, z],
         [
@@ -132,9 +133,9 @@ export function utilitySpan(b, elevation = grade) {
   return span;
 }
 
-function utilities(b, { ne, east, west }) {
+function utilities(b: Build, { ne, east, west }: { ne: [number, number]; east: [number, number]; west: [number, number] }) {
   const span = utilitySpan(b);
-  const pole = (x, z) => shaft(b, x, z, 12.74, true);
+  const pole = (x: number, z: number) => shaft(b, x, z, 12.74, true);
   const north = [
     pole(521.95, -460.31),
     pole(564.62, -458.78),
@@ -186,7 +187,7 @@ function utilities(b, { ne, east, west }) {
   lamp(b, 805.03, -433.81, -3.51, 7.27);
 }
 
-function hydrant(b, x, z) {
+function hydrant(b: Build, x: number, z: number) {
   const y = grade(x, z);
   b.pole(x, y + 0.379, z, 0.221, 0.778, 0xd7a01e);
   b.pole(x, y + 0.719, z, 0.286, 0.081, 0xe9b525);
@@ -195,7 +196,7 @@ function hydrant(b, x, z) {
   footprint(b, x, z, 0.137, 0.897);
 }
 
-export function columbiaFurniture(b) {
+export function columbiaFurniture(b: Build) {
   utilities(b, phillipSignals(b));
   westShelter(b);
   markers(b);
@@ -210,7 +211,7 @@ export function columbiaFurniture(b) {
 
 // Long clear shelter between the two trees opposite EC1. The landing
 // follows the sidewalk, while the canopy and seat rail stay level.
-function westShelter(b) {
+function westShelter(b: Build) {
   const left = 557.34,
     right = 562.74,
     mid = (left + right) / 2;
@@ -220,8 +221,8 @@ function westShelter(b) {
   const sill = grade(mid, z),
     y = sill + 2.105;
   const walls = b.walls.between(sill - 0.26, y + 0.19);
-  function panel(a, c) {
-    const side = (v, h) => [v[0], h, v[1]];
+  function panel(a: number[], c: number[]) {
+    const side = (v: number[], h: number): [number, number, number] => [v[0], h, v[1]];
     b.face(
       [side(a, sill + 0.147), side(c, sill + 0.147), side(c, y), side(a, y)],
       t.insideGlass,
@@ -297,7 +298,7 @@ function westShelter(b) {
   footprint(b, x, bin, 0.258, 0.88);
 }
 
-export function transitFlag(b, x, z, heading, stop, route) {
+export function transitFlag(b: Build, x: number, z: number, heading: number, stop: string, route: string[] | string) {
   const y = grade(x, z);
   const at = frame(x, z, heading),
     [u, v] = at(0, 0.197);
@@ -336,7 +337,7 @@ export function transitFlag(b, x, z, heading, stop, route) {
   );
 }
 
-function markers(b) {
+function markers(b: Build) {
   // The eastbound Lester flag is strapped to the wooden service pole.
   transitFlag(b, 825.74, -434.41, -1.718, "2522", "31");
   transitFlag(b, 822.49, -454.67, 1.262, "2514", "31");
@@ -391,7 +392,7 @@ function markers(b) {
   b.walls
     .between(sy - 0.15, sy + 3.401)
     .add(plinth(-0.565), plinth(0.565), 0.121, false);
-  function street(x, z, a, text, width) {
+  function street(x: number, z: number, a: number, text: string, width: number) {
     const y = grade(x, z) + 3.392;
     const at = frame(x, z, a),
       [u, v] = at(width / 2 + 0.115);

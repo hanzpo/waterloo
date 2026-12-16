@@ -1,3 +1,6 @@
+import type { World } from "./world.ts";
+import type { Player } from "./motion.ts";
+import type { Group, Object3D } from "three";
 import { Build } from "./build.ts";
 import { floorWalls } from "./plan.ts";
 import {
@@ -21,13 +24,20 @@ import { foodCourt } from "./student-food.ts";
 import { lowerLane } from "./student-basement.ts";
 import { upperLevel, loungeOnThree, expansion } from "./student-expansion.ts";
 
-export function installStudent(world) {
-  const groups = [];
+export function installStudent(world: World) {
+  const groups: { group: Group; labels: (number | Object3D)[][] }[] = [];
   const { walls } = world;
-  const make = (name, y, lo, hi, build, local = true) => {
+  const make = (
+    name: string,
+    y: number,
+    lo: number,
+    hi: number,
+    build: (b: Build, world: World) => void,
+    local = true,
+  ) => {
     const b = new Build(Infinity);
     const layer = walls.between(lo, hi);
-    b.walls = local ? floorWalls(layer, union) : layer;
+    b.walls = (local ? floorWalls(layer, union) : layer) as any;
     build(b, world);
     const group = b.finish();
     group.name = "SLC " + name;
@@ -37,7 +47,7 @@ export function installStudent(world) {
       group.rotation.y = union.angle;
       group.position.set(x, y, z);
     }
-    const labels = [];
+    const labels: (number | Object3D)[][] = [];
     for (const mesh of group.children) {
       if (mesh.userData.range) {
         const { x, z } = mesh.position;
@@ -58,14 +68,14 @@ export function installStudent(world) {
   make("3", lounge, 7.31, 11.5, loungeOnThree);
   make("PAC", 0, -0.344, 2.808, expansion, false);
   const high = walls.between(balcony - 0.82, upperNorth + 1.237);
-  const local = (p) => union.point(...p);
+  const local = (p: number[]) => union.point(...(p as [number]));
   rim(high, secondDeck.map(local), [
     pacDoor,
     { x: -18.448, z: -146.991, width: 4.037, angle: Math.PI * 0.5 },
     { x: -22.448, z: -158.328, width: 7.206, angle: Math.PI },
   ]);
   rim(walls.between(lounge - 0.917, lounge + 2.044), thirdDeck.map(local), []);
-  return (p) => {
+  return (p: Player) => {
     const old = (p.x + 61) ** 2 + (p.z + 116) ** 2;
     const north = (p.x + 29) ** 2 + (p.z + 179) ** 2;
     const market = (p.x + 48) ** 2 + (p.z + 132) ** 2;
@@ -82,7 +92,8 @@ export function installStudent(world) {
       group.visible = visibility[i];
       if (group.visible)
         for (const [mesh, x, z] of labels)
-          mesh.visible = (x - p.x) ** 2 + (z - p.z) ** 2 < 27 ** 2;
+          (mesh as any).visible =
+            ((x as number) - p.x) ** 2 + ((z as number) - p.z) ** 2 < 27 ** 2;
     });
   };
 }

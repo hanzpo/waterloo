@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { axes, onPlan } from "./plan.ts";
 import { flight } from "./levels.ts";
 import { planWalls } from "./plan-walk.ts";
@@ -7,14 +9,14 @@ import { northTerraces, southTerraces } from "./clv-terraces.ts";
 import { villageLines } from "./clv-power.ts";
 import { lakeTrees } from "./clv-grounds.ts";
 
-export const lakeFrame = axes(...plan.datum);
+export const lakeFrame = axes(...(plan.datum as [number, number, number]));
 const { point, door } = lakeFrame;
-function xyz([u, y, v]) {
+function xyz([u, y, v]: any) {
   const [x, z] = point(u, v);
   return [x, y, z];
 }
 const ramps = plan.climbs.map(([start, end, w]) =>
-  flight(xyz(start), xyz(end), w, 0),
+  flight(xyz(start), xyz(end), w as number, 0),
 );
 
 export const lakeDoors = plan.doors.map(([u, v, a, w, y]) => ({
@@ -22,7 +24,7 @@ export const lakeDoors = plan.doors.map(([u, v, a, w, y]) => ({
   clear: w - 0.156,
 }));
 
-export function lakeLevel(x, z, label = false) {
+export function lakeLevel(x: number, z: number, label = false) {
   if (!label && z < -689 && z > -977) return northTerraces.level(x, z);
   if (!label && z > -615 && z < -482) return southTerraces.level(x, z);
   if (x < -1377 || z < -663 || x > -1329 || z > -628) return;
@@ -39,8 +41,8 @@ export function lakeLevel(x, z, label = false) {
   }
 }
 
-function lettering(lines, bg, fg) {
-  return (g, w, h) => {
+function lettering(lines: string[], bg: string, fg: string | number) {
+  return (g: CanvasRenderingContext2D, w: number, h: number) => {
     const row = h / lines.length;
     const directions = lines[0].includes("North Village");
     const monument = lines.at(-1) === "CLV-South";
@@ -63,7 +65,9 @@ function lettering(lines, bg, fg) {
         }
       }
       if (monument && i === 1) font = 0.88;
-      g.fillStyle = monument && i === lines.length - 1 ? "#f2d032" : fg;
+      g.fillStyle = (
+        monument && i === lines.length - 1 ? "#f2d032" : fg
+      ) as any;
       g.font = "bold " + font * row + "px Arial";
       g.fillText(
         directions ? text.slice(1).trim() : text,
@@ -75,7 +79,7 @@ function lettering(lines, bg, fg) {
   };
 }
 
-export function lakeVillage(b, data) {
+export function lakeVillage(b: Build, data: Campus) {
   villageLines(b);
   northTerraces.build(b, data, lettering);
   southTerraces.build(b, data, lettering);

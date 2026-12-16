@@ -1,4 +1,4 @@
-export const galleryWalls = [
+export const galleryWalls: [number, number, number, number, number[][]][] = [
   [-5.566,-3.371,0.104,1, [
     [-24.18,23.576,-12.735,23.576],
     [21.56,23.576,22.42,23.576],

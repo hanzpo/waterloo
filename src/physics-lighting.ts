@@ -3,8 +3,15 @@ import { physicsLevels } from "./physics-plan.ts";
 // Diffusers below the original structure. Used for both the ceiling
 // apertures and the emitters of the offline light field.
 const [g, two, three, four] = physicsLevels;
-export const physicsLights = [];
-function row(xs, y, zs, w, d, flux) {
+export const physicsLights: number[][] = [];
+function row(
+  xs: number[],
+  y: number,
+  zs: number[],
+  w: number,
+  d: number,
+  flux: number,
+) {
   for (const x of xs)
     for (const z of zs) physicsLights.push([x, y, z, w, d, flux]);
 }

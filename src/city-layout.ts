@@ -1,3 +1,4 @@
+import type { CityTile, Edge } from "./types.ts";
 import { marslandCampusTile } from "./marsland-campus-city.ts";
 import { tibbitsTile } from "./tibbits-city.ts";
 import { hagey300Tile } from "./hagey-300-city.ts";
@@ -24,7 +25,7 @@ import { weberTile } from "./weber-city.ts";
 
 // Keep the map footprints available for navigation. These features have
 // surveyed replacements in the Community Centre and townhouse models.
-function lakeTile(key, raw) {
+function lakeTile(key: string, raw: CityTile) {
   const data = northVillageTile(key, raw);
   if (key === "-3_-2")
     return trimTile(key, data, {
@@ -64,7 +65,7 @@ function lakeTile(key, raw) {
     ],
     roads: [
       [-1323.1, -617.6],
-      [-1321.7, -470.5, (row) => row[0] === 4],
+      [-1321.7, -470.5, (row: any[]) => row[0] === 4],
       [-1422.9, -642.1],
       [-1367.3, -619.5],
       [-1337.2, -633.5],
@@ -86,7 +87,7 @@ function lakeTile(key, raw) {
 
 // Share the exact road cuts with the street compiler. The navigation map
 // keeps its own copy of the source footprints and continuous road lines.
-export function cityLayout(key, raw) {
+export function cityLayout(key: string, raw: CityTile) {
   let data = universityTile(key, raw);
   data = westmountTile(key, data);
   data = lakeTile(key, data);
@@ -106,7 +107,7 @@ export function cityLayout(key, raw) {
       // Schlegel includes the parking surface under its painted bays.
       areas: [[1066.1, 261.2]],
       // Only replace the six-point switchback. The campus walk starts here too.
-      roads: [[1137.8, 319.8, (row) => row[0] === 7 && row.length === 13]],
+      roads: [[1137.8, 319.8, (row: any[]) => row[0] === 7 && row.length === 13]],
     });
   if (key === "3_0") {
     data = trimTile(key, data, {
@@ -118,13 +119,13 @@ export function cityLayout(key, raw) {
       // approach. The southern campus crossing stays at street level.
       roads: [
         // Conrad Hall includes the courtyard drive and entrance walk.
-        [1457.3, 241.6, (row) => row[0] === 5],
-        [1457.3, 250.8, (row) => row[0] === 5],
-        [1392.6, 221, (row) => row[0] === 7],
-        [1569.3, 388, (row) => row[0] === 5],
-        [1272.4, 265, (row) => row[0] === 7],
-        [1302.2, 294.7, (row) => row[0] === 7],
-        [1290.1, 256.1, (row) => row[0] === 7],
+        [1457.3, 241.6, (row: any[]) => row[0] === 5],
+        [1457.3, 250.8, (row: any[]) => row[0] === 5],
+        [1392.6, 221, (row: any[]) => row[0] === 7],
+        [1569.3, 388, (row: any[]) => row[0] === 5],
+        [1272.4, 265, (row: any[]) => row[0] === 7],
+        [1302.2, 294.7, (row: any[]) => row[0] === 7],
+        [1290.1, 256.1, (row: any[]) => row[0] === 7],
       ],
     });
     // Alumni Field supplies the route around the new bleachers and scoreboard.

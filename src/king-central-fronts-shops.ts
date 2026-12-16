@@ -1,3 +1,6 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { GroundSheet } from "./types.ts";
 import { point, pads } from "./king-central-fronts-grade.ts";
 import {
   iron,
@@ -12,8 +15,8 @@ import {
 } from "./king-central-fronts-kit.ts";
 import { loungePatio, roadhousePatio } from "./king-central-fronts-patios.ts";
 
-function sign(g, a, b, base, high, panel, metal, pair = false) {
-  const f = g.face(point(...a), point(...b));
+function sign(g: FrontageMesh, a: number[], b: number[], base: number, high: number, panel: string, metal: number, pair = false) {
+  const f = g.face(point(...(a as [number, number])), point(...(b as [number, number])));
   for (const u of pair ? [0.23, f.length - 0.23] : [f.length / 2]) {
     f.box(u - 0.079, u + 0.079, -0.04, base, -0.082, 0.082, metal, metal, true);
     f.stop(u, u, 0, 0.1, -0.09, high);
@@ -24,7 +27,7 @@ function sign(g, a, b, base, high, panel, metal, pair = false) {
   return f;
 }
 
-export function ethels(g, t, road, path) {
+export function ethels(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const cream = 0xe4d7af,
     red = 0xaa2620;
   const ring = [
@@ -34,7 +37,7 @@ export function ethels(g, t, road, path) {
     [17.21, 538.85],
     [25.78, 538.85],
     [25.78, 522.08],
-  ].map((p) => point(...p));
+  ].map((p) => point(...(p as [number, number])));
   const [f, a, b, c, back, north] = shell(g, ring, 3.725, "buff");
   f.box(-0.08, 13.97, 3.695, 4.196, -0.56, 0.176, "red", red, true);
   f.panel(0.54, 10.95, 2.77, 3.981, "ethWall", 0.21);
@@ -76,7 +79,7 @@ export function ethels(g, t, road, path) {
   loungePatio(g, t);
 }
 
-export function coffee(g, t, road, path) {
+export function coffee(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const ring = [
     [-34.81, 538.31],
     [-34.81, 549.83],
@@ -88,7 +91,7 @@ export function coffee(g, t, road, path) {
     [-20.04, 548.8],
     [-20.04, 539.37],
     [-21.32, 538.31],
-  ].map((p) => point(...p));
+  ].map((p) => point(...(p as [number, number])));
   const sides = shell(g, ring, 4.52, "brick", 0xd1b6a4);
   for (const [i, face] of sides.entries()) {
     const w = face.length;
@@ -130,7 +133,7 @@ export function coffee(g, t, road, path) {
   sign(g, [-25.44, 526.43], [-23.77, 526.43], 1.66, 3.48, "timCup", 0x512a29, true);
 }
 
-export function kentucky(g, t, road, path) {
+export function kentucky(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const ring = [
     [-49.04, 561.17],
     [-49.04, 581.61],
@@ -138,14 +141,14 @@ export function kentucky(g, t, road, path) {
     [-18.51, 575.22],
     [-39.86, 575.22],
     [-39.86, 561.17],
-  ].map((p) => point(...p));
+  ].map((p) => point(...(p as [number, number])));
   const [rear, side, f, patio, courtyard, north] = shell(g, ring, 4.015, "ivory");
   for (const face of [rear, side, f, patio, courtyard, north])
     face.box(0, face.length - (face === patio ? 0.166 : 0), 3.94, 4.19, 0.02, 0.156, iron, 0x222224);
   for (const [face, n] of [
     [patio, 6],
     [courtyard, 4],
-  ]) {
+  ] as [Frontage, number][]) {
     for (let i = 0; i < n; i++) {
       const dx = face.length / n;
       face.panel(dx * i + 0.44, dx * (i + 1) - 0.44, 0.037, 2.64, i % 3 === 2 ? "entry" : "glass", 0.032);
@@ -164,7 +167,7 @@ export function kentucky(g, t, road, path) {
   roadhousePatio(g, t);
 }
 
-export function barber(g, t, road, path) {
+export function barber(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const [f, south, , north] = shell(g, boxRing(4.87, 15.52, 561.75, 567.89), 4.77, "siding");
   gable(g, f, 10.65, 4.77, 7.09, "siding", 0x939799, light);
   f.panel(0.4, 5.73, 2.62, 3.66, "collect", 0.031);

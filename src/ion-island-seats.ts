@@ -1,4 +1,4 @@
-export function islandReaders({ deck, dx, dz }, at, validators, machines) {
+export function islandReaders({ deck, dx, dz }: { deck: number; dx: number; dz: number }, at: (a: number, r: number) => any, validators: number[][], machines: number[][]) {
   return [
     ...validators.map(([s, r, dir, rise = 0]) => {
       const [x, z] = at(s + dir * 0.007, r);
@@ -11,7 +11,7 @@ export function islandReaders({ deck, dx, dz }, at, validators, machines) {
   ];
 }
 
-export function islandSeat({ name, deck, angle, location }, at, benches, x, z, y, origin = 0) {
+export function islandSeat({ name, deck, angle, location }: { name: string; deck: number; angle: number; location: (u: any, v: any) => [number, number] }, at: (a: number, offset: number) => any, benches: number[][], x: number, z: number, y: number, origin = 0) {
   const [v, r] = location(x, z);
   for (const [i, [s, offset, side]] of benches.entries()) {
     const along = v + origin - s,

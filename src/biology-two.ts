@@ -1,12 +1,24 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { biologyFloors } from "./science-levels.ts";
 import { biologyWells } from "./biology-two-floor.ts";
 
-export function biologySigns(b) {
+export function biologySigns(b: Build) {
   const [g, m, h] = biologyFloors;
   const pi = Math.PI;
-  function plaque(x, y, z, w, a, label) {
-    const at = (d) => [x + d * Math.sin(a), y, z + d * Math.cos(a)];
+  function plaque(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    a: number,
+    label: string,
+  ) {
+    const at = (d: number): [number, number, number] => [
+      x + d * Math.sin(a),
+      y,
+      z + d * Math.cos(a),
+    ];
     b.box(...at(0.029), w, 0.303, 0.053, 0x2c353e, a);
     b.sign(...at(0.058), w - 0.024, 0.274, a, label);
   }

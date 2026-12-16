@@ -189,7 +189,7 @@ export const courtOutline = [
   [70.022,26.686],
 ];
 
-export const gatePlan = [
+export const gatePlan: [number, number, number, number, number, string][] = [
   [-18.07,134.365,0.0,3,2.114,"Entrance 1"],
   [143.623,6.535,1.57079633,3,2.062,"Entrance 2"],
   [44.83,-87.979,2.35619449,2,2.13,"Entrance 3"],
@@ -200,7 +200,7 @@ export const gatePlan = [
   [134.494,22.915,1.93871866,1,2.084,"City of Waterloo Museum"],
 ];
 
-export const shopPlan = [
+export const shopPlan: [string, number, number, number, number, number][] = [
   ["Indigo",-144.158,62.143,0,30.751,14],
   ["Levi’s",-101.711,65.943,0,16.074,6.4],
   ["UNIQLO",-135.979,84.148,3.142,40.107,10],

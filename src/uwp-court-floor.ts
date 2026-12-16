@@ -1,3 +1,4 @@
+import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
 import { roomSeats } from "./room-seats.ts";
 import { towerFrame } from "./uwp-floor.ts";
@@ -6,12 +7,32 @@ import * as south from "./south-courts-walls.ts";
 
 // The courtyard wings turn by quarter turns. The public plans and seat
 // rows have already been rotated onto the long axis of Grand Commons.
-const pairs = [
+const pairs: [
+  string,
+  {
+    layers: (number | number[][])[][];
+    entries: (string | number)[][];
+    rooms: (string | number)[][];
+    chairs: number[][];
+    aprons: number[][];
+    stairs: number[][];
+  },
+  number,
+  number,
+  number,
+  number,
+][] = [
   ["UWPCourts", south, 565, 366, 794, 484],
   ["UniversityPlace", north, 481, 193, 679, 325],
 ];
-const doors = [];
-const access = [];
+const doors: any[] = [];
+const access: {
+  covers: (x: any, z: any) => boolean;
+  seat: (x: any, z: any, y: any) => any;
+  rooms: (string | number)[][];
+  aprons: number[][];
+  steps: (number | Frame)[][];
+}[] = [];
 for (const [building, plan, x0, z0, x1, z1] of pairs) {
   const { chairs, entries, rooms, aprons, stairs } = plan;
   for (const [id, name, u, v, angle, width, y, head, kind] of entries) {
@@ -22,16 +43,24 @@ for (const [building, plan, x0, z0, x1, z1] of pairs) {
             veneer: true,
             swing: -1,
             hinge: -1,
-            clear: width - 0.122,
+            clear: (width as number) - 0.122,
           }
         : {
             kind: "aluminium",
             hardware: 0xb8b8b1,
-            hinge: name.startsWith("Wilmot Court") ? 1 : -1,
-            clear: width - 0.132,
+            hinge: (name as any).startsWith("Wilmot Court") ? 1 : -1,
+            clear: (width as number) - 0.132,
           };
     doors.push({
-      ...towerFrame.door(building, u, v, angle, width, y, !id),
+      ...towerFrame.door(
+        building,
+        u as number,
+        v as number,
+        angle as number,
+        width as number,
+        y as number,
+        !id,
+      ),
       ...options,
       single: true,
       name,
@@ -40,7 +69,7 @@ for (const [building, plan, x0, z0, x1, z1] of pairs) {
     });
   }
   access.push({
-    covers: (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
+    covers: (x: number, z: number) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
     seat: roomSeats(building, rooms, chairs),
     rooms,
     aprons,
@@ -71,14 +100,20 @@ export const courtArrivals = doors
     walkHeight: y,
   }));
 
-function roomAt(rooms, u, v) {
+function roomAt(rooms: (string | number)[][], u: number, v: number) {
   for (const room of rooms) {
     const [, west, north, , east, south] = room;
-    if (u >= west && v >= north && u <= east && v <= south) return room;
+    if (
+      u >= (west as number) &&
+      v >= (north as number) &&
+      u <= (east as number) &&
+      v <= (south as number)
+    )
+      return room;
   }
 }
 
-export function uwpCourtLevel(x, z) {
+export function uwpCourtLevel(x: number, z: number) {
   for (const { covers, rooms, aprons, steps } of access) {
     if (!covers(x, z)) continue;
     const [u, v] = towerFrame.local(x, z);
@@ -90,29 +125,35 @@ export function uwpCourtLevel(x, z) {
       return a + (b - a) * t;
     }
     for (const [frame, width, landing, n, run, rise, y] of steps) {
-      const [side, along] = frame.local(x, z);
+      const [side, along] = (frame as any).local(x, z);
       if (
-        Math.abs(side) > width * 0.5 ||
+        Math.abs(side) > (width as number) * 0.5 ||
         along > 0 ||
-        along < -landing - n * run
+        along < -landing - (n as number) * (run as number)
       )
         continue;
       return (
-        y + rise * Math.min(n, n + 1 + Math.floor((along + landing) / run))
+        (y as number) +
+        (rise as number) *
+          Math.min(
+            n as any,
+            (n as number) + 1 + Math.floor((along + landing) / (run as number)),
+          )
       );
     }
   }
 }
 
-export function uwpCourtRoom(x, z, y) {
+export function uwpCourtRoom(x: number, z: number, y: number) {
   for (const { covers, rooms } of access) {
     if (!covers(x, z)) continue;
     const room = roomAt(rooms, ...towerFrame.local(x, z));
-    if (room && Math.abs(room[3] - y) < 1.12) return "UW Place · " + room[0];
+    if (room && Math.abs((room[3] as number) - y) < 1.12)
+      return "UW Place · " + room[0];
   }
 }
 
-export function uwpCourtSeat(x, z, y) {
+export function uwpCourtSeat(x: number, z: number, y: number) {
   for (const { covers, seat } of access) {
     if (!covers(x, z)) continue;
     const spot = seat(...towerFrame.local(x, z), y);

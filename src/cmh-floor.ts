@@ -20,9 +20,10 @@ export const millarDoors = entries.map(
   }),
 );
 
-const nearby = (x, z) => x >= 515 && x <= 602 && z >= 315 && z <= 412;
+const nearby = (x: number, z: number) =>
+  x >= 515 && x <= 602 && z >= 315 && z <= 412;
 const frames = [millar, garden];
-export function millarLocation(x, z, y) {
+export function millarLocation(x: number, z: number, y: number) {
   if (!nearby(x, z) || y > 5.44) return;
   const [u, v] = millar.local(x, z);
   if (!onPlan(u, v, ground)) return;
@@ -37,7 +38,7 @@ export function millarLocation(x, z, y) {
 }
 
 const circuits = frames.map((_, i) => decks.filter(([frame]) => frame === i));
-export function millarLevel(x, z) {
+export function millarLevel(x: number, z: number) {
   if (!nearby(x, z)) return;
   for (let i = 0; i < frames.length; i++) {
     const [u, v] = frames[i].local(x, z);

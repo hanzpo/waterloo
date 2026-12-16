@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { curbReturns } from "./campus-court-floor.ts";
 import { drape, roadLine } from "./paving.ts";
 import { textures } from "./build.ts";
@@ -56,13 +57,15 @@ const occupied = [
 ];
 export function foodCourtBays() {
   const batches = [[], []];
-  for (const args of occupied) parkOnSlope(batches, ...args);
+  for (const args of occupied)
+    parkOnSlope(batches, ...(args as [number, number, number, number, number]));
   return batches;
 }
-export function campusCourtPaving(b) {
-  const grade = (x, z) => eastGrade(x, z) ?? 0;
-  const road = (points) => drape(b, points, 0.011, textures.road);
-  const sidewalk = (points) => drape(b, points, 0.033, textures.path);
+export function campusCourtPaving(b: Build) {
+  const grade = (x: number, z: number) => eastGrade(x, z) ?? 0;
+  const road = (points: number[][]) => drape(b, points, 0.011, textures.road);
+  const sidewalk = (points: number[][]) =>
+    drape(b, points, 0.033, textures.path);
   // Each cut stops at the arcade curb, keeping the access lane and the
   // shared aisle to the east of Gol's a single surface.
   road([
@@ -151,7 +154,7 @@ export function campusCourtPaving(b) {
       [-half, run],
       [half, run],
       [half, 0],
-    ].map((p) => frame.point(...p));
+    ].map((p) => frame.point(...(p as [number])));
     const points = corners.map(([x, z], i) => [
       x,
       i === 1 ? toe : i === 2 ? farToe : top,
@@ -177,9 +180,12 @@ export function campusCourtPaving(b) {
       );
     }
   }
-  const stroke = (a, d) => roadLine(b, a, d, 0.028, 0.087, 0.006, 0xd6aa52);
-  const up = (xs, n, s) => xs.forEach((x) => stroke([x, n], [x, s]));
-  const over = (zs, l, r) => zs.forEach((z) => stroke([l, z], [r, z]));
+  const stroke = (a: number[], d: number[]) =>
+    roadLine(b, a, d, 0.028, 0.087, 0.006, 0xd6aa52);
+  const up = (xs: number[], n: number, s: number) =>
+    xs.forEach((x) => stroke([x, n], [x, s]));
+  const over = (zs: number[], l: number, r: number) =>
+    zs.forEach((z) => stroke([l, z], [r, z]));
   up(
     [623.19, 625.88, 628.62, 631.37, 634.13, 636.84, 639.56, 642.33, 645.12],
     80.05,
@@ -249,7 +255,8 @@ export function campusCourtPaving(b) {
   up(south, 133.48, 144.19);
   stroke([698.43, 138.79], [728.5, 138.79]);
   up([...south, 731.42, 734.01], 150.43, 155.78);
-  const curb = (a, c) => roadLine(b, a, c, 0.076, 0.178, 0.137, 0xb5afa3);
+  const curb = (a: number[], c: number[]) =>
+    roadLine(b, a, c, 0.076, 0.178, 0.137, 0xb5afa3);
   for (const [a, d] of [
     [
       [623.18, 93.62],
@@ -281,7 +288,7 @@ export function campusCourtPaving(b) {
     ],
   ])
     curb(a, d);
-  const light = (x, z) => {
+  const light = (x: number, z: number) => {
     const h = grade(x, z);
     b.box(x, h + 0.286, z, 0.731, 0.54, 0.731, 0xb9a076);
     b.box(x, h + 3.97, z, 0.155, 6.88, 0.155, 0x453b35);

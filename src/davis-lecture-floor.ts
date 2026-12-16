@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { rotundaCuts, rotundaLamps } from "./davis-rotunda-floor.ts";
 
 // 01 places 1842E/F and 1841E/F between the barrel-vaulted galleries
@@ -9,8 +10,8 @@ export const theatres = [
 ];
 export const axis = -128.665;
 export const floor01 = 0.046;
-export const ft = (h, u, v) => [h.x + h.s * u, axis + v];
-export const wing = (u) => 12.192 - 0.21 * u;
+export const ft = (h: (typeof theatres)[number], u: number, v: number): [number, number] => [h.x + h.s * u, axis + v];
+export const wing = (u: number) => 12.192 - 0.21 * u;
 export const apron = 10.695;
 export const upperSide = 1.807;
 export const doorLines = [4.831, 6.777];
@@ -38,7 +39,7 @@ export const lectureCuts = theatres.map((h) =>
     [h.depth, 1],
     [0, 1],
   ].map(([u, side]) => ft(h, u, side * (wing(u) - 0.048))),
-).concat(rotundaCuts);
+).concat(rotundaCuts as any);
 
 // Counted at 9:22 of the faculty tour. The film establishes the total,
 // 250. The exact allocation among the more distant rows is estimated.
@@ -48,15 +49,15 @@ export const pitch = 0.918;
 export const rise = 0.166;
 export const stage = floor01 - seats.length * rise;
 export const halfAisle = 0.924;
-export const rowEnd = (row) => halfAisle + 0.756 * seats[row];
+export const rowEnd = (row: number) => halfAisle + 0.756 * seats[row];
 // Circular desk fronts meet straight side aisles and the centre nosings.
-export function sweep(v) {
+export function sweep(v: number) {
   const off = Math.max(0, Math.abs(v) - halfAisle);
   return Math.min(off, 8.32) ** 2 * 0.022;
 }
-export const nosing = (row, v) => firstStep + row * pitch + sweep(v);
-export const tier = (row) => floor01 - row * rise;
-export function lectureSurface(x, z) {
+export const nosing = (row: number, v: number) => firstStep + row * pitch + sweep(v);
+export const tier = (row: number) => floor01 - row * rise;
+export function lectureSurface(x: number, z: number) {
   const v = Math.abs(z - axis);
   if (v > 12.192) return;
   const h = theatres[Number(x < 216.235)];
@@ -68,7 +69,7 @@ export function lectureSurface(x, z) {
 
 // The narrow luminous strips run down the pitch of the roof, two
 // outboard of the exposed round supply ducts and three between them.
-export const ceiling = (u) => 5.734 - 0.102 * u;
+export const ceiling = (u: number) => 5.734 - 0.102 * u;
 export const strips = [-7.44, -3.214, 0, 3.214, 7.44];
 export const lectureLamps = theatres.flatMap((h) => [
   ...strips.flatMap((v) =>
@@ -85,18 +86,18 @@ export const lectureLamps = theatres.flatMap((h) => [
   ]),
 ]).concat(rotundaLamps);
 
-export function lectureWalls(walls) {
+export function lectureWalls(walls: Walls) {
   const w = walls.between(stage - 0.7, 2.35);
   for (const h of theatres) {
-    const p = (u, v) => ft(h, u, v);
-    const wall = (a, b, r = 0.056, high = true) =>
-      w.add(p(...a), p(...b), r, high);
+    const p = (u: number, v: number) => ft(h, u, v);
+    const wall = (a: number[], b: number[], r = 0.056, high = true) =>
+      w.add(p(...(a as [number, number])), p(...(b as [number, number])), r, high);
     const back = -h.porch;
     wall([back, -4.289], [back, 4.276]);
     wall([0, -2.989], [0, 2.989]);
     wall([18.062, -2.08], [18.062, 2.08]);
     for (const side of [-1, 1]) {
-      const v = (off) => side * off;
+      const v = (off: number) => side * off;
       wall([back, v(apron)], [0, v(apron)]);
       wall([0, v(4.792)], [0, v(12.192)]);
       wall([back, v(4.276)], [-upperSide, v(4.276)]);

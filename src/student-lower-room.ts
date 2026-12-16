@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
 import * as T from "three";
 import { canvas, textures as t } from "./build.ts";
 import { pane } from "./door-joinery.ts";
@@ -9,7 +11,7 @@ import { chalk, frame } from "./student-room.ts";
 // below. Omit both top caps and the hidden side of the diffuser.
 const lip = new T.CylinderGeometry(0.5, 0.5, 1, 10, 1, true);
 const reflector = new T.CircleGeometry(0.5, 10);
-export function spot(b, x, y, z) {
+export function spot(b: Build, x: number, y: number, z: number) {
   b.shape(lip, x, y, z, 0.235, 0.043, 0.235, 0x656058);
   b.shape(
     reflector,
@@ -33,8 +35,8 @@ export const blackMetal = 0x29272a;
 
 // Return the two masonry reveals in the same order as the leaf pair.
 // The oblique bays don't line up with the room grid.
-export function lowerBay(name) {
-  const d = studentDoors.find((entry) => entry.name === name);
+export function lowerBay(name: string) {
+  const d = studentDoors.find((entry) => entry.name === name)!;
   const [u, v] = union.local(d.x, d.z);
   const angle = d.angle - union.angle;
   const { point } = axes(u, v, angle);
@@ -49,7 +51,7 @@ export function lowerBay(name) {
   };
 }
 
-export function lowerHeaders(b) {
+export function lowerHeaders(b: Build) {
   for (const d of studentDoors) {
     if (d.y !== flex || !d.internal) continue;
     const low = d.name.startsWith("01") ? 2.593 : 2.224;
@@ -60,12 +62,19 @@ export function lowerHeaders(b) {
 
 // Shopfront glazing, one pane between each pair of extrusions. The top
 // lights line up with the aluminium crown on the moving door assembly.
-export function fixedLight(b, a, d, colour, panes, sill = 0.123) {
+export function fixedLight(
+  b: Build,
+  a: number[],
+  d: number[],
+  colour: number,
+  panes: number,
+  sill = 0.123,
+) {
   const dx = d[0] - a[0],
     dz = d[1] - a[1];
   const length = Math.hypot(dx, dz);
   const angle = -Math.atan2(dz, dx);
-  const point = (s) => [a[0] + dx * s, a[1] + dz * s];
+  const point = (s: number): [number, number] => [a[0] + dx * s, a[1] + dz * s];
   b.walls.add(a, d, 0.057);
   b.line(a, d, (ceiling + 2.593) / 2, 0.158, ceiling - 2.593, chalk);
   b.line(a, d, 2.558, 0.132, 0.07, colour);
@@ -89,7 +98,42 @@ export function fixedLight(b, a, d, colour, panes, sill = 0.123) {
   }
 }
 
-export function plaque(b, x, y, z, angle, room, label) {
+export function plaque(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  angle: number,
+  room:
+    | string
+    | number
+    | {
+        add: (
+          a: number[],
+          b: number[],
+          r?: number,
+          high?: boolean,
+          travel?: number,
+        ) => {
+          x: number;
+          z: number;
+          dx: number;
+          dz: number;
+          r: number;
+          high: boolean;
+          lowY: number;
+          highY: number;
+        };
+        rect: (
+          x: number,
+          z: number,
+          w: number,
+          d: number,
+          high?: boolean,
+        ) => void;
+      },
+  label: string,
+) {
   b.box(x, y, z, 0.249, 0.263, 0.019, 0x161619, angle);
   b.panel(
     x + Math.sin(angle) * 0.012,
@@ -117,7 +161,7 @@ export function plaque(b, x, y, z, angle, room, label) {
   );
 }
 
-let block, squares;
+let block: T.MeshStandardMaterial, squares: T.MeshStandardMaterial;
 // The pale running bond on the Imprint wall has a half-height, shallow
 // mortar joint. Write the repeat into the material to keep the stair
 // sightline free of thin overlapping geometry.
@@ -177,7 +221,7 @@ export function studyRug() {
       [41, 324, 25, "#e2c7a7"],
       [295, 329, 44, "#c2ab94"],
       [357, 275, 16, "#baa288"],
-    ]) {
+    ] as [number, number, number, string][]) {
       g.fillStyle = tone;
       g.fillRect(i, j, span, span);
       if (span < 37) continue;
@@ -193,9 +237,24 @@ export function studyRug() {
   return squares;
 }
 
-export function privateLeaf(b, x, z, a, width, tint = 0x858689) {
+export function privateLeaf(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  width: number,
+  tint = 0x858689,
+) {
   const { point } = axes(x, z, a);
-  const slab = (u, y, depth, w, h, thick, col) => {
+  const slab = (
+    u: number,
+    y: number,
+    depth: number,
+    w: number,
+    h: number,
+    thick: number,
+    col: number,
+  ) => {
     const [px, pz] = point(u, depth);
     b.box(px, y, pz, w, h, thick, col, a);
   };

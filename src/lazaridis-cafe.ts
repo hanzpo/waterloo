@@ -1,6 +1,6 @@
 export const coffeeAngle = 0.42;
 
-export function coffeeBar(a, offset = 0) {
+export function coffeeBar(a: number, offset = 0): [number, number] {
   const r = 9.6 + offset;
   return [42.7 - r * Math.cos(a), 29.53 - r * Math.sin(a)];
 }
@@ -24,7 +24,7 @@ export const cafeStools = [
   ]),
 ];
 
-const arc = (offset) =>
+const arc = (offset: number) =>
   Array.from({ length: 13 }, (_, i) => coffeeBar(i * 0.07, offset)).flat();
 
 export const cafeWalls = [

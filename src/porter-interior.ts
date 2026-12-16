@@ -1,5 +1,7 @@
 // Third-floor finishes shared by the three bookable rooms. Split the
 // slab at the carpet edges, so no two walking surfaces share a normal.
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { RepeatWrapping } from "three";
 import { canvas, textures as t, PI } from "./build.ts";
 import { journalDoors } from "./library-floor.ts";
@@ -9,7 +11,9 @@ import { roomFront } from "./interior-jambs.ts";
 import { pane, vinyl } from "./door-joinery.ts";
 import { serviceFront } from "./porter-fixed.ts";
 
-let learning, sand, reading;
+let learning: MeshStandardMaterial,
+  sand: MeshStandardMaterial,
+  reading: MeshStandardMaterial;
 function carpet() {
   if (learning) return;
   learning = t.broadloom.clone();
@@ -101,7 +105,18 @@ const sandbox = [
   [76.312, 194.152],
 ];
 const sims = rect(76.337, 194.152, 86.373, 200.649);
-export function journalGround(b, p, material, holes, tile) {
+export function journalGround(
+  b: Build,
+  p: [[number, number], [number, number], [number, number], [number, number]],
+  material: MeshStandardMaterial,
+  holes: [
+    [number, number],
+    [number, number],
+    [number, number],
+    [number, number],
+  ][],
+  tile: MeshStandardMaterial,
+) {
   carpet();
   b.floor(
     [
@@ -135,7 +150,14 @@ export function journalGround(b, p, material, holes, tile) {
     [entry, learning, 2.855],
     [sandbox, sand, 2.866],
     [sims, reading, 2.871],
-  ]) {
+  ] as [
+    (
+      | number[][]
+      | [[number, number], [number, number], [number, number], [number, number]]
+    ),
+    MeshStandardMaterial,
+    number,
+  ][]) {
     b.floor(room, 0, finish);
     b.floor(room, height, tile, [], true);
   }
@@ -164,8 +186,8 @@ export function journalGround(b, p, material, holes, tile) {
 }
 
 const finish = 0xe4e1dc;
-export function frontages(b, h) {
-  const wall = (a, z, x, v, w = 0.133) =>
+export function frontages(b: Build, h: number) {
+  const wall = (a: number, z: number, x: number, v: number, w = 0.133) =>
     partition(b, [a, z], [x, v], h, finish, w);
   for (const d of journalDoors) {
     const y = d.name === "323" ? 2.855 : 2.18;
@@ -261,24 +283,39 @@ export function frontages(b, h) {
     [journalDoors[3], "Sims Reading Room"],
   ])
     b.sign(
-      d.x + Math.sin(d.angle) * 0.08,
+      (d as any).x + Math.sin((d as any).angle) * 0.08,
       2.397,
-      d.z + Math.cos(d.angle) * 0.08,
-      d.width - 0.029,
+      (d as any).z + Math.cos((d as any).angle) * 0.08,
+      (d as any).width - 0.029,
       0.184,
-      d.angle,
-      label,
+      (d as any).angle,
+      label as string,
       "#40336c",
     );
 }
 
 // The blank acoustic panels continue to the window returns, without
 // covering the half-bay lights between the 03 limestone piers.
-let grille;
-export function windowWall(b, a, lo, hi, colour, top = 2.855) {
+let grille: MeshStandardMaterial;
+export function windowWall(
+  b: Build,
+  a: number,
+  lo: number,
+  hi: number,
+  colour: number,
+  top = 2.855,
+) {
   const north = a === 0,
     offset = north ? 165.409 : 86.373;
-  function box(start, end, y, h, v, d, c) {
+  function box(
+    start: number,
+    end: number,
+    y: number,
+    h: number,
+    v: number,
+    d: number,
+    c: number,
+  ) {
     const u = (start + end) * 0.5;
     b.box(
       north ? u : offset - v,

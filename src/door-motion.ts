@@ -1,18 +1,25 @@
+import type { Car } from "./types.ts";
+import type { Door } from "./types.ts";
+import type { Player, Walls } from "./motion.ts";
+import type { Group } from "three";
 // A doorway owns one or more independent controls. A double leaf shares a
 // control, as do both pairs of automatic doors at each Davis vestibule.
 const reach = 1.52;
 const clearance = 0.035;
 const swing = Math.PI * 0.494;
 
-function point(d, u, v) {
+function point(d: Door, u: number, v: number): [number, number] {
   return [d.x + u * d.nz + v * d.nx, d.z - u * d.nx + v * d.nz];
 }
 
-function prepare(walls, frame) {
+function prepare(
+  walls: Walls,
+  frame: { d: any; leaves: any; pivot?: Group; opening?: number },
+) {
   const { d, leaves } = frame;
   if (!leaves.length) return [];
   const sliding = d.kind === "slide";
-  const banks = new Map();
+  const banks = new Map<any, any>();
   const layer = walls.between(d.y - 0.88, d.y + 1.58);
   if (d.clear) {
     for (const sign of [-1, 1])
@@ -72,7 +79,8 @@ function prepare(walls, frame) {
       sliding ? travel : width,
     );
     const panel = { leaf, side, rest, depth, travel, width, edge };
-    if (!sliding) edge.contact = (p, r) => backstep(bank, panel, p, r);
+    if (!sliding)
+      edge.contact = (p: Car, r: number) => backstep(bank, panel, p, r);
     bank.panels.push(panel);
   }
   return banks.values();
@@ -81,7 +89,26 @@ function prepare(walls, frame) {
 // Pulling a door toward us requires a step back. Resolving against the
 // rotating face normal alone can instead shove us behind the hinge on
 // re-entry. Hold our lateral position and clear the rail or its round end.
-function backstep(bank, panel, p, radius) {
+export interface PanelParts {
+  leaf: any;
+  side: any;
+  rest: any;
+  depth: any;
+  travel: any;
+  width: any;
+  edge: {
+    x: number;
+    z: number;
+    dx: number;
+    dz: number;
+    r: number;
+    high: boolean;
+    lowY: number;
+    highY: number;
+  };
+}
+
+function backstep(bank: any, panel: PanelParts, p: Car, radius: number) {
   if (bank.speed <= 0 || bank.amount * bank.limit >= Math.PI / 2) return false;
   const {
     frame: { d },
@@ -106,7 +133,7 @@ function backstep(bank, panel, p, radius) {
   return true;
 }
 
-function pose(bank) {
+function pose(bank: any) {
   const {
     frame: { d },
     amount,
@@ -134,14 +161,14 @@ function pose(bank) {
 
 // Half the length of a rider's or driver's vehicle. A vehicle needs the
 // doorway clear for its whole body, and sooner the faster it approaches.
-function vehicle(p) {
+function vehicle(p: any) {
   if (!p) return 0;
   if (p.board) return 0.9;
   if (p.seated === "driver" && p.car) return p.car.length / 2;
   return 0;
 }
 
-function occupied(bank, p) {
+function occupied(bank: any, p: any) {
   const d = bank.frame.d;
   const reach = p ? vehicle(p) : 0;
   if (
@@ -184,14 +211,14 @@ function occupied(bank, p) {
 
 // A 180° leaf returns against a fixed sidelight. Pause the second half
 // before pinning someone there. On the latch side backstep still applies.
-function againstReturn(bank, p) {
+function againstReturn(bank: any, p: Car | Player | null) {
   const { d } = bank.frame;
   const a = bank.amount * bank.limit;
   const c = Math.cos(a),
     s = Math.sin(a);
   for (const { edge, side, width } of bank.panels) {
-    const dx = p.x - edge.x,
-      dz = p.z - edge.z;
+    const dx = p!.x - edge.x,
+      dz = p!.z - edge.z;
     const u = -side * (dx * d.nz - dz * d.nx);
     const v = bank.direction * (dx * d.nx + dz * d.nz);
     if (u >= 0 || v < 0) continue;
@@ -206,7 +233,7 @@ function againstReturn(bank, p) {
 
 // Limit acceleration, coast at a controlled speed and brake into each stop.
 // A reversal while closing carries the current velocity across the change.
-function advance(bank, open, dt) {
+function advance(bank: any, open: boolean, dt: number) {
   const { sliding, amount, extent } = bank;
   const assisted = bank.frame.d.assist;
   const remaining = open ? 1 - amount : amount;
@@ -234,19 +261,37 @@ function advance(bank, open, dt) {
   return bank.amount !== amount;
 }
 
-export function driveDoors(walls, frames, batches) {
-  const manual = new Map();
-  const active = new Set();
-  const dirty = new Set();
+export function driveDoors(
+  walls: Walls,
+  frames:
+    | {
+        d: any;
+        leaves: [
+          Group,
+          number,
+          {
+            width: number;
+            bank: number;
+            depth: number;
+            slide: number | undefined;
+          },
+        ][];
+      }[]
+    | { pivot: Group; leaves: any; d: any; opening: number }[],
+  batches: { update: any; flush: any },
+) {
+  const manual = new Map<any, any>();
+  const active = new Set<any>();
+  const dirty = new Set<any>();
   for (const frame of frames)
     for (const bank of prepare(walls, frame)) {
       if (bank.sliding) active.add(bank);
       else manual.set(bank.key, bank);
     }
 
-  function nearby(p, key) {
+  function nearby(p: any, key?: string) {
     if (p.indoor || p.board || p.seated) return;
-    let best,
+    let best: any,
       score = Infinity;
     // A keyed request is from another player. Use their precise door and
     // tolerate only the millimetre rounding of network positions.
@@ -274,7 +319,10 @@ export function driveDoors(walls, frames, batches) {
     }
     return best;
   }
-  function use(p, key) {
+  function use(
+    p: Player | { y: number; x: number; z: number; board?: any; zone?: string },
+    key?: string,
+  ) {
     const bank = nearby(p, key);
     if (!bank) return;
     if (!bank.amount) {
@@ -288,7 +336,7 @@ export function driveDoors(walls, frames, batches) {
   }
   // Swing a manual door open ahead of a moving rider or driver whose path
   // crosses the doorway, early enough for the vehicle's speed.
-  function approach(p) {
+  function approach(p: any) {
     const reach = vehicle(p);
     if (!reach || p.indoor) return;
     const vx = p.vx || 0,
@@ -320,13 +368,21 @@ export function driveDoors(walls, frames, batches) {
       active.add(bank);
     }
   }
-  function step(p, dt, peers) {
-    approach(p);
+  function step(
+    p: Player | null,
+    dt: number,
+    peers?:
+      | Map<any, any>
+      | Map<number, { z: number; x: number; zone: string; y: number }>
+      | Map<number, { z: number; zone: string; x: number; y: number }>
+      | Map<number, { x: number; z: number; y: number; zone: string }>,
+  ) {
+    approach(p!);
     if (peers)
       for (const peer of peers.values())
         if (peer.zone === "world" && (peer.board || peer.car)) approach(peer);
     for (const bank of active) {
-      let present = occupied(bank, p);
+      let present = occupied(bank, p!);
       const returns = bank.limit > Math.PI / 2;
       let blocked = returns && present && againstReturn(bank, p);
       if ((!present || returns) && peers?.size)
@@ -354,7 +410,7 @@ export function driveDoors(walls, frames, batches) {
       if (!bank.sliding && !bank.amount && !bank.hold) active.delete(bank);
     }
   }
-  function flush(p) {
+  function flush(p: Player) {
     for (const frame of dirty) batches.update(frame);
     dirty.clear();
     batches.flush(p);

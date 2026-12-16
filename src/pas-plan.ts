@@ -3,13 +3,18 @@
 export const pasLevels = [-1.816, 2.4, 6.261, 10.108];
 export const [ground, bridge, court, upper] = pasLevels;
 export const crown = 14.052;
-export const rect = (l, r, n, s) => [
+export const rect = (
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [l, n],
   [r, n],
   [r, s],
   [l, s],
 ];
-export const oct = (x, z, r) =>
+export const oct = (x: number, z: number, r: number) =>
   Array.from({ length: 8 }, (_, i) => {
     const a = (Math.PI * (i + 0.5)) / 4;
     return [
@@ -29,7 +34,7 @@ const southeast = [
 ];
 // Stair B is square to the diagonal face. The first sheet gives two
 // 1.57 m open stairs, with the lobby doors in the recess between cheeks.
-export const atB = (u, v) => [
+export const atB = (u: number, v: number): [number, number] => [
   -91.1875 + (u - v) * Math.SQRT1_2,
   469.7525 + (u + v) * Math.SQRT1_2,
 ];
@@ -106,7 +111,10 @@ const oldNorth = [
 ];
 // Each successive floor steps farther back. All four sets of angled
 // jambs are aligned on the same axis in the Facilities drawings.
-function stairB(start, tip) {
+function stairB(
+  start: number[],
+  tip: number,
+): [number[], number[], number[], number[], number[], number[]] {
   const back = (start[1] - start[0] - 560.94) * Math.SQRT1_2;
   return [
     atB(2.918, back),
@@ -117,7 +125,7 @@ function stairB(start, tip) {
     atB(0.213, back),
   ];
 }
-const block = (tip) => [
+const block = (tip: number) => [
   [-38.179, 459.321],
   [-40.21, 461.453],
   [-45.128, 461.453],
@@ -258,8 +266,17 @@ export const room4032 = [
 export const labs = [1229, 1237, 1241];
 export const rampJoin = 365.29;
 const outside = { internal: false, swing: 1, assist: true };
-export const pasDoors = [];
-function door(name, x, z, angle, width, y, kind = "lecture", opts = {}) {
+export const pasDoors: any[] = [];
+function door(
+  name: string | number,
+  x: number,
+  z: number,
+  angle: number,
+  width: number,
+  y: number,
+  kind = "lecture",
+  opts: { internal?: boolean; swing?: number; assist: boolean } = {} as any,
+) {
   const single = width < 1.408;
   pasDoors.push({
     building: "PAS",
@@ -277,7 +294,15 @@ function door(name, x, z, angle, width, y, kind = "lecture", opts = {}) {
     ...opts,
   });
 }
-function edgeDoor(name, q, i, p, w, y, o) {
+function edgeDoor(
+  name: string,
+  q: number[][],
+  i: number,
+  p: number,
+  w: number,
+  y: number,
+  o?: { internal?: boolean; swing?: number; assist: boolean },
+) {
   const [a, b] = q[i],
     [c, d] = q[(i + 1) % q.length];
   door(

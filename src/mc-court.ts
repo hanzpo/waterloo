@@ -1,6 +1,7 @@
 // The two glazed pairs at the south end of the fifth-floor court are
 // closed. Reading from 5821 the student sees the coloured centre screen
 // first, then the paving and seating outside the grad lounge.
+import type { World } from "./world.ts";
 import { Build, PI, textures as t } from "./build.ts";
 import { Vector3, MeshStandardMaterial, DoubleSide } from "three";
 import { mcGrid, fifth } from "./mc-grid.ts";
@@ -10,9 +11,17 @@ const steel = 0x505355,
   limestone = 0xc8c2b7,
   mullion = 0xa4a49d,
   anodised = 0x555654;
-const pole = (b, x, y, z, d, h, c) => b.pole(x, y, z, d, h, c, 0, 0, 0, t.zinc);
+const pole = (
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  d: number,
+  h: number,
+  c: number,
+) => b.pole(x, y, z, d, h, c, 0, 0, 0, t.zinc);
 
-function paving(b) {
+function paving(b: Build) {
   const gravel = t.ballast.clone();
   gravel.color.setHex(0x989697);
   gravel.userData.scale = 1.347;
@@ -84,7 +93,7 @@ function paving(b) {
   }
 }
 
-function sculpture(b) {
+function sculpture(b: Build) {
   // The Faculty film shows a low centre joint, then a long shallow
   // sweep and a much tighter return at the high red end. A capped
   // extrusion keeps both sides legible through the opposite doors.
@@ -154,7 +163,7 @@ function sculpture(b) {
   b.box(7.29, 1.282, centre, 0.177, 0.617, 0.227, 0x547e73);
 }
 
-function doors(b, v, sign, glass) {
+function doors(b: Build, v: number, sign: number, glass: MeshStandardMaterial) {
   const l = 16.089,
     r = 17.828;
   b.box((l + r) / 2, 2.819, v, r - l, 0.54, 0.175, limestone);
@@ -191,7 +200,7 @@ function doors(b, v, sign, glass) {
   b.wall([l + 0.065, v], [r - 0.065, v], 2.246, 0.201, glass);
 }
 
-function envelope(b) {
+function envelope(b: Build) {
   const glass = visionGlass(t.atrium, "MC south vision");
   const inside = t.insideGlass.clone();
   inside.opacity = 0.156;
@@ -274,7 +283,7 @@ function envelope(b) {
   b.box(u - 0.073, 1.012, 0.814, 0.118, 0.225, 0.099, anodised);
 }
 
-function lounge(b) {
+function lounge(b: Build) {
   // Only the part of the closed 5511 lounge seen through the glazing.
   // The sinks and island are at the locations marked on the plan.
   b.box(-13.577, 1.569, 0.357, 0.052, 3.073, 11.331, limestone);
@@ -323,7 +332,7 @@ function lounge(b) {
       b.box(-7.414, 2.708, v + z, 1.873, 0.231, 0.117, 0xe9be88);
   }
 }
-export function installCourt(world) {
+export function installCourt(world: any) {
   const b = new Build(Infinity);
   paving(b);
   sculpture(b);

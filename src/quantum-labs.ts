@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import { Vector3 } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import { qLevels } from "./quantum-levels.ts";
@@ -18,7 +19,15 @@ const graphite = 0x313233,
   maple = 0xcd985c,
   ochre = 0xdcb747,
   blue = 0x1d7688;
-function booth(world, name, x, y, z, r, draw) {
+function booth(
+  world: any,
+  name: number | string,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  draw: (b: any) => void,
+) {
   const p = new Build(Infinity);
   p.key = () => "";
   p.edges = world.walls.between(y - 0.085, y + 1.351);
@@ -45,13 +54,27 @@ function booth(world, name, x, y, z, r, draw) {
   for (const m of group.children) m.castShadow = false;
   world.group.add(group);
 }
-function local(b, x, y, z, a) {
+function local(b: Build, x: number, y: number, z: number, a: number) {
   const u = Math.sin(a),
     v = Math.cos(a);
-  return (p, h, q, w, H, d, c) =>
-    b.box(x + p * v + q * u, y + h, z - p * u + q * v, w, H, d, c, a);
+  return (
+    p: number,
+    h: number,
+    q: number,
+    w: number,
+    H: number,
+    d: number,
+    c: number,
+  ) => b.box(x + p * v + q * u, y + h, z - p * u + q * v, w, H, d, c, a);
 }
-function plaque(b, x, y, z, a, label) {
+function plaque(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  label: string,
+) {
   const m = local(b, x, y, z, a);
   m(0, 2.826, 0.027, 0.694, 0.294, 0.063, graphite);
   m(0, 2.669, 0.029, 0.693, 0.026, 0.063, ochre);
@@ -65,7 +88,15 @@ function plaque(b, x, y, z, a, label) {
     label,
   );
 }
-function ceiling(b, x, z, w, d, n, m) {
+function ceiling(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  n: number,
+  m: number,
+) {
   const y = two + 3.144;
   b.box(x, y + 0.051, z, w, 0.092, d, 0xdedbd1);
   for (let i = 1; i < n * 2; i++)
@@ -93,7 +124,7 @@ function ceiling(b, x, z, w, d, n, m) {
     }
   }
 }
-function whiteboard(b, x, z, a, width = 2.743) {
+function whiteboard(b: Build, x: number, z: number, a: number, width = 2.743) {
   const put = local(b, x, two, z, a);
   put(0, 1.527, 0.019, width, 1.227, 0.077, aluminium);
   put(0, 1.526, 0.066, width - 0.064, 1.168, 0.034, white);
@@ -101,7 +132,14 @@ function whiteboard(b, x, z, a, width = 2.743) {
   put(0.748, 0.963, 0.129, 0.139, 0.027, 0.033, blue);
   put(0.541, 0.965, 0.137, 0.144, 0.034, 0.026, graphite);
 }
-function monitor(b, x, y, z, a, i) {
+function monitor(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  i: number,
+) {
   const put = local(b, x, y, z, a);
   put(0, 0.021, 0, 0.232, 0.045, 0.151, graphite);
   put(0, 0.191, 0, 0.081, 0.352, 0.051, coal);
@@ -124,7 +162,18 @@ function monitor(b, x, y, z, a, i) {
   put(0, 0.024, 0.328, 0.389, 0.031, 0.142, graphite);
   put(0.248, 0.021, 0.347, 0.061, 0.041, 0.095, coal);
 }
-function stool(b, s, low) {
+function stool(
+  b: Build,
+  s: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach: number[];
+  },
+  low: boolean,
+) {
   const { x, z, angle: a } = s;
   if (low) {
     b.shape(chairShell, x, two + 0.017, z, 1, 1, 1, graphite, a);
@@ -148,7 +197,7 @@ function stool(b, s, low) {
   } else {
     b.pole(x, s.y - 0.016, z, 0.343, 0.038, maple);
     b.pole(x, s.y - 0.043, z, 0.309, 0.036, steel);
-    const legs = [];
+    const legs: number[][] = [];
     for (let j = 0; j < 4; j++) {
       const k = a + PI * 0.25 + j * PI * 0.5,
         dx = Math.sin(k),
@@ -165,7 +214,7 @@ function stool(b, s, low) {
       b.tube(legs[i], legs[(i + 1) % 4], 0.013, graphite);
   }
 }
-function smallTools(b, x, y, z, s) {
+function smallTools(b: Build, x: number, y: number, z: number, s: number) {
   // Pairs of side-facing eyepieces and the sloped head account for
   // the silhouette of the small teaching microscopes.
   const put = local(b, x, y, z, s * E);
@@ -185,7 +234,7 @@ function smallTools(b, x, y, z, s) {
     );
   }
 }
-function folders(b, x, y, z, k) {
+function folders(b: Build, x: number, y: number, z: number, k: number) {
   const a = k * 0.091;
   b.box(x, y + 0.014, z, 0.264, 0.027, 0.341, k % 3 ? blue : ochre, a);
   b.box(x, y + 0.031, z, 0.234, 0.012, 0.31, white, a);
@@ -200,7 +249,7 @@ function folders(b, x, y, z, k) {
     a + 0.27,
   );
 }
-function wallClock(b, x, z) {
+function wallClock(b: Build, x: number, z: number) {
   b.pole(x, two + 2.561, z + 0.057, 0.346, 0.078, graphite, 0, N / 2);
   b.pole(x, two + 2.561, z + 0.098, 0.303, 0.017, ivory, 0, N / 2);
   b.tube(
@@ -217,12 +266,30 @@ function wallClock(b, x, z) {
   );
 }
 
-function island(b, data) {
+export interface Data {
+  room: number;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  n: number;
+  places: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach: number[];
+  }[];
+  teaching: boolean;
+}
+
+function island(b: Build, data: Data) {
   const { room, x, z, width: w, depth: d, n, places, teaching } = data;
   const y = two + (teaching ? 0.789 : 0.943);
   b.box(x, y - 0.034, z, w, 0.068, d, teaching ? 0xd5d2ce : graphite);
   b.box(x, y - 0.104, z, w - 0.013, 0.083, d - 0.029, teaching ? steel : ivory);
-  b.edges.rect(x, z, w + 0.707, d - 0.04, false);
+  b.edges!.rect(x, z, w + 0.707, d - 0.04, false);
   for (let j = 0; j <= n; j++) {
     const q = z + (d - 0.096) * (j / n - 0.5);
     if (teaching) {
@@ -303,7 +370,14 @@ function island(b, data) {
     b.box(x, y + 1.068, z, 0.305, 0.036, d - 0.163, 0xdad8cf);
   }
 }
-function cabinet(b, x, z, a, w, top = false) {
+function cabinet(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  w: number,
+  top = false,
+) {
   const put = local(b, x, two, z, a);
   const dx = Math.sin(a),
     dz = Math.cos(a);
@@ -332,7 +406,7 @@ function cabinet(b, x, z, a, w, top = false) {
       );
     }
   }
-  b.edges.rect(
+  b.edges!.rect(
     x + 0.344 * dx,
     z + 0.344 * dz,
     Math.abs(dz) * w + 0.687 * Math.abs(dx),
@@ -340,7 +414,7 @@ function cabinet(b, x, z, a, w, top = false) {
     false,
   );
 }
-function enclosure(b, x, z, a, w) {
+function enclosure(b: Build, x: number, z: number, a: number, w: number) {
   cabinet(b, x, z, a, w);
   const put = local(b, x, two, z, a);
   put(0, 1.51, 0.039, w - 0.042, 1.163, 0.062, 0xadaaa1);
@@ -351,7 +425,7 @@ function enclosure(b, x, z, a, w) {
   put(0, 1.566, 0.718, w - 0.179, 0.046, 0.084, steel);
   put(0, 2.702, 0.311, w - 0.176, 0.841, 0.549, 0xd5d3ce);
 }
-function displayCase(b, x, z, a, k) {
+function displayCase(b: Build, x: number, z: number, a: number, k: number) {
   const put = local(b, x, two + 0.952, z, a);
   put(0, 0.293, 0, 0.538, 0.568, 0.49, ivory);
   put(0, 0.311, 0.245, 0.408, 0.406, 0.018, 0x273139);
@@ -359,7 +433,24 @@ function displayCase(b, x, z, a, k) {
   put(-0.037, 0.417, 0.266, 0.103, 0.066, 0.019, aluminium);
   put(0, 0.068, 0.252, 0.171, 0.038, 0.015, k ? 0x1d6383 : 0x789692);
 }
-function room(b, { number, l, r, n, s, lights }) {
+function room(
+  b: Build,
+  {
+    number,
+    l,
+    r,
+    n,
+    s,
+    lights,
+  }: {
+    number: number;
+    l: number;
+    r: number;
+    n: number;
+    s: number;
+    lights: number[];
+  },
+) {
   const x = (l + r) / 2,
     z = (n + s) / 2;
   b.floor(
@@ -372,7 +463,7 @@ function room(b, { number, l, r, n, s, lights }) {
     two + 0.011,
     t.quartz,
   );
-  ceiling(b, x, z, r - l, s - n, ...lights);
+  ceiling(b, x, z, r - l, s - n, ...(lights as [number, number]));
   if (number < 2600) {
     b.box(x, two + 3.197, -9.352, r - l, 0.095, 0.723, 0xdedbd1);
     b.floor(
@@ -410,7 +501,7 @@ function room(b, { number, l, r, n, s, lights }) {
       cabinet(b, 33.751, 4.946, W, 4.411);
       cabinet(b, 22.131, 5.276, E, 3.621, true);
       b.box(29.129, two + 1.519, 1.156, 0.371, 3.136, 0.366, ivory);
-      b.edges.rect(29.129, 1.156, 0.371, 0.366);
+      b.edges!.rect(29.129, 1.156, 0.371, 0.366);
       break;
     case 2612:
       cabinet(b, 14.669, -0.268, E, 8.359);
@@ -448,7 +539,7 @@ const rooms = [
   { number: 2612, l: 14.631, r: 21.621, n: -6.289, s: 7.746, lights: [2, 5] },
   { number: 2611, l: 21.881, r: 33.793, n: 0.437, s: 7.746, lights: [4, 3] },
 ];
-function laboratorySigns(b) {
+function laboratorySigns(b: Build) {
   for (const d of qLabDoors) {
     if (d.name.includes("–")) continue;
     const a = d.angle;
@@ -463,7 +554,7 @@ function laboratorySigns(b) {
   }
   plaque(b, 28.554, two, -6.183, N, "Elevator");
 }
-function halls(b) {
+function halls(b: Build) {
   for (const [p, number] of [
     [5.084, 1508],
     [9.057, 1509],
@@ -505,7 +596,7 @@ function halls(b) {
         );
       }
     }
-    b.edges.rect(36.537, z, 0.995, 1.218, false);
+    b.edges!.rect(36.537, z, 0.995, 1.218, false);
   }
   for (const z of [-4.635, -1.993, 0.669]) {
     b.box(35.161, one + 3.629, z, 0.609, 0.071, 1.131, aluminium);
@@ -524,10 +615,16 @@ function halls(b) {
     );
   }
 }
-export function teachingLabs(world) {
+export function teachingLabs(world: World | Build) {
   for (const r of rooms) {
-    booth(world, r.number, (r.l + r.r) / 2, two, (r.n + r.s) / 2, 21, (b) =>
-      room(b, r),
+    booth(
+      world,
+      r.number,
+      (r.l + r.r) / 2,
+      two,
+      (r.n + r.s) / 2,
+      21,
+      (b: Build) => room(b, r),
     );
   }
   booth(

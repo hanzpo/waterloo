@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t, PI } from "./build.ts";
 import { drape } from "./paving.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -7,7 +8,7 @@ import { roomPlates } from "./room-plates.ts";
 import { repeatPanel } from "./repeat-panel.ts";
 import { teachingDisplays } from "./workshop-teaching.ts";
 
-export function workshops(b) {
+export function workshops(b: Build) {
   e3Walls(b.walls);
   shopPassage(b);
   shopApron(b);
@@ -143,7 +144,7 @@ export function workshops(b) {
 
 // The south end of the canopy faces two steps in the brick frontage.
 // Follow the fall of the pavement toward Pollock.
-function shopApron(b) {
+function shopApron(b: Build) {
   drape(
     b,
     [
@@ -249,7 +250,7 @@ function shopApron(b) {
 
 // Small contact shadows under the raised beds and the isolated machines.
 // These share a single texture and instance batch with the street furniture.
-function machineShadows(b) {
+function machineShadows(b: Build) {
   for (const [x, z, w, d] of [
     [219.422, 26.421, 5.599, 4.327],
     [228.083, 26.52, 5.218, 4.392],
@@ -273,8 +274,8 @@ function machineShadows(b) {
     b.contact(x, z, w, d, 1.159);
 }
 
-function shopPassage(b) {
-  const faces = [];
+function shopPassage(b: Build) {
+  const faces: number[][] = [];
   for (const [x, z] of [
     [260.581, 23.606],
     [260.918, 64.584],
@@ -318,7 +319,7 @@ function shopPassage(b) {
   );
 }
 
-function paintClock(g, w, h) {
+function paintClock(g: CanvasRenderingContext2D, w: number, h: number) {
   g.translate(w / 2, h / 2);
   g.beginPath();
   g.arc(0, 0, w / 2, 0, 2 * PI);
@@ -334,7 +335,7 @@ function paintClock(g, w, h) {
   g.textAlign = "center";
   for (let i = 1; i <= 12; i++) {
     const angle = (i * PI) / 6;
-    g.fillText(i, w * 0.35 * Math.sin(angle), -h * 0.35 * Math.cos(angle));
+    g.fillText(i as any, w * 0.35 * Math.sin(angle), -h * 0.35 * Math.cos(angle));
   }
   g.rotate(-1.086);
   g.fillRect(-3, -w * 0.241, 6, w * 0.273);

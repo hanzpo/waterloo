@@ -1,3 +1,4 @@
+import type { Edge } from "./types.ts";
 import { albertEast, albertSouth, columbiaNorth } from "./columbia-ties.ts";
 
 // Survey ties across University Avenue West. x runs east towards Lester.
@@ -5,7 +6,7 @@ import { albertEast, albertSouth, columbiaNorth } from "./columbia-ties.ts";
 // catch the high north retail aprons and the fall at the plaza driveway.
 // From the middle of the road the land falls south into Wilmot Court.
 export const universityEdge = [975, 355];
-export function surveyLimit(z) {
+export function surveyLimit(z: number) {
   return z < albertSouth ? albertEast : universityEdge[0];
 }
 const west = 445;
@@ -73,7 +74,7 @@ export const universityStations = sections.map(([z, ...h]) => ({
 
 // Preserve the southwest corner used by Engineering. The two new edges
 // meet the flat city tiles only past the last buildings on each side.
-export function joinUniversity(cut) {
+export function joinUniversity(cut: number[][]) {
   return cut.flatMap(([u, v]) =>
     u === tie[0] && v === columbiaNorth
       ? [[albertEast, v], [albertEast, albertSouth], [universityEdge[0], albertSouth]]
@@ -83,14 +84,14 @@ export function joinUniversity(cut) {
   );
 }
 
-export function universityOutside(x, z) {
+export function universityOutside(x: number, z: number) {
   return x < west && z > tie[1];
 }
 
 // Keep the two rails, ditch and east bank at their original stations.
 // Intermediate sections pass through the same points along the rails.
-export function extendUniversity(rows) {
-  const start = rows.findIndex(({ z }) => z === sections[0][0]);
+export function extendUniversity(rows: any[]) {
+  const start = rows.findIndex(({ z }: { z: number }) => z === sections[0][0]);
   const northRows = rows.slice(0, start);
   const bank = rows.slice(start).map(({ z, points }) => ({
     z,
@@ -128,14 +129,14 @@ export function extendUniversity(rows) {
     const end = ends.get(z);
     if (end) points.splice(points.length - end.length, end.length, ...end);
   }
-  const split = (z) => {
+  const split = (z: number) => {
     const j = bank.findIndex((a) => a.z >= z);
-    if (j < 0) return bank.at(-1).points;
+    if (j < 0) return bank.at(-1)!.points;
     if (bank[j].z === z) return bank[j].points;
     const a = bank[j - 1],
       b = bank[j];
     const t = (z - a.z) / (b.z - a.z);
-    return a.points.map(([u, v], i) => [
+    return a.points.map(([u, v]: number[], i: number): [number, number] => [
       u + t * (b.points[i][0] - u),
       v + t * (b.points[i][1] - v),
     ]);

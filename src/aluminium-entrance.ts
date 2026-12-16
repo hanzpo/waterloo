@@ -1,3 +1,5 @@
+import type { Group, MeshStandardMaterial } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures } from "./build.ts";
 import {
   exitBar,
@@ -9,7 +11,7 @@ import {
   vinyl,
 } from "./door-joinery.ts";
 
-let strip, glass;
+let strip: MeshStandardMaterial, glass: MeshStandardMaterial;
 
 // Continuous frit with two interruption marks in the sight line. Keep one
 // texture across all the leaves so the vinyl can join the door batches.
@@ -37,7 +39,7 @@ function safetyStrip() {
 
 // The aperture is empty in the architectural mesh. The fixed frame ends
 // at the outside face and both the pulls and seals sit within its reveal.
-export function aluminiumEntrance(pivot, d) {
+export function aluminiumEntrance(pivot: Group, d: Door) {
   const frame = new Build(Infinity);
   const finish = d.hardware ?? 0xa9a89f;
   const high = 2.146,
@@ -118,7 +120,7 @@ export function aluminiumEntrance(pivot, d) {
   const rise = crown - 0.044 - high - lintel;
   pane(frame, 0, crown - 0.044 - rise / 2, depth, d.clear, rise, glass);
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, { ...d, depth }, (side, w) => {
+  return hingedLeaves(pivot, d, { ...d, depth }, (side: number, w: number) => {
     const b = new Build(Infinity);
     const x = -side * w * 0.5,
       clear = w - 0.172;

@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import { Build, textures as t } from "./build.ts";
 import {
   addRoom,
@@ -16,7 +17,7 @@ const pi = Math.PI,
   charcoal = 0x313439,
   ivory = 0xdedbd3,
   nickel = 0xa4a3a3;
-function sourceStation(b, x, z) {
+function sourceStation(b: Build, x: number, z: number) {
   // Four front-load sorters. Slim separate bezels surround the openings.
   b.box(x, 0.436, z, 3.027, 0.85, 0.726, charcoal);
   b.box(x, 0.892, z, 3.062, 0.078, 0.751, nickel);
@@ -30,7 +31,7 @@ function sourceStation(b, x, z) {
     b.box(p, 0.409, z - 0.396, 0.212, 0.071, 0.023, ivory);
   }
 }
-function ideasClinic(b) {
+function ideasClinic(b: Build) {
   b.floor(
     [
       [0, 0.938],
@@ -88,7 +89,7 @@ function ideasClinic(b) {
   sourceStation(b, 7.79, 15.083);
   b.sign(7.796, 1.736, 15.538, 1.341, 0.162, pi, "IDEAs CLINIC   2409");
 }
-function wallPhone(b, x, y, z) {
+function wallPhone(b: Build, x: number, y: number, z: number) {
   b.box(x, y, z, 0.114, 0.259, 0.149, charcoal);
   b.box(x - 0.065, y, z - 0.048, 0.059, 0.228, 0.039, 0x191819);
   for (const h of [-0.099, 0.099])
@@ -97,7 +98,7 @@ function wallPhone(b, x, y, z) {
   for (const h of [-0.075, -0.047, -0.019, 0.009])
     b.box(x - 0.066, y + h, z + 0.026, 0.017, 0.012, 0.058, 0x999995);
 }
-function studyBays(b) {
+function studyBays(b: Build) {
   for (const { l, r, x, group, ends, other } of breakout) {
     b.floor(
       [
@@ -155,7 +156,7 @@ function studyBays(b) {
       );
   }
 }
-export function engineeringIdeas(world) {
+export function engineeringIdeas(world: World | Build) {
   const lab = new Build(Infinity);
   ideasClinic(lab);
   addRoom(world, lab, clinic, "E7 2409", 6.421, 7.796, 28);

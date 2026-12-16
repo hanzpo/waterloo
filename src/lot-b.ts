@@ -1,3 +1,7 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
+import type { ringPaving } from "./ring-paving.ts";
 import { eastGrade, engineeringDatum } from "./east-grade.ts";
 // Engineering 6, Phillip Street side. Survey coordinates in campus metres.
 // The west bank runs with the building. The middle two spines and eastern
@@ -86,7 +90,7 @@ export const lotBCars = [
   [0, 550.807, 20.976, 0.078, 0xcecbc5],
 ];
 
-export function lotBLocation(x, z) {
+export function lotBLocation(x: number, z: number) {
   return x > 505 && x < 560 && z > -33 && z < 25
     ? "Lot B · Engineering 6"
     : null;
@@ -94,7 +98,7 @@ export function lotBLocation(x, z) {
 
 // Remove the old area fill, two aisle centrelines, the connector and the
 // footway across the E6 vestibule. Keep the approach from the south-west.
-export function removeLotBOverlays(geo) {
+export function removeLotBOverlays(geo: Campus) {
   geo.lots = geo.lots.filter(([[x, z]]) => !(x === 508.09 && z === -22.79));
   geo.lights = geo.lights.filter(
     ([x, z]) => !(x > 522 && x < 543 && z > -20 && z < 15),
@@ -107,22 +111,24 @@ export function removeLotBOverlays(geo) {
     return !(x === 529.33 && u === 529.47 && v === -32.13);
   });
   for (const [type, p] of geo.paths) {
-    if (type === "service" && p[0][0] === 387.57 && p.at(-1)[0] === 518.37)
+    if (type === "service" && p[0][0] === 387.57 && p.at(-1)![0] === 518.37)
       p.splice(-2, 2, [512.29, 22.638]);
   }
 }
 
+export interface Options { road: MeshStandardMaterial; path: MeshStandardMaterial; pavement: ReturnType<typeof ringPaving>; access: (x: number, z: number, angle?: number) => void; edge: (p: number[][], d?: number) => void; paint: number; yellow: number; post: number }
+
 export function paintLotB(
-  b,
-  data,
-  { road, path, pavement, access, edge, paint, yellow, post },
+  b: Build,
+  data: Campus,
+  { road, path, pavement, access, edge, paint, yellow, post }: Options,
 ) {
   // The south bays climb towards the public path and Phillip. Carry the
   // paint over the same grade triangles as the tyre contacts.
   pavement.slab(lotB, road, 0.022);
-  const mark = (a, c, width, colour) =>
+  const mark = (a: number[], c: number[], width: number, colour: number) =>
     pavement.line(a, c, width, colour===yellow ? pavement.yellow : pavement.white, .051);
-  const support = (x, z) => b.raised(eastGrade(x,z) - engineeringDatum);
+  const support = (x: number, z: number) => b.raised(eastGrade(x,z) - engineeringDatum);
   // Keep the flared corners of the zebra crossing and the east refuge.
   b.floor(
     [

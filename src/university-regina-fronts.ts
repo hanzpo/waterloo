@@ -1,3 +1,5 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -34,9 +36,9 @@ const sites = new Map([
   [1075984549, universityPlace], [1084135213, collegeResidence],
   [1177794691, brickFlats], [2715478303, clapboardHouse],
 ]);
-let material;
+let material: MeshStandardMaterial;
 
-export function universityReginaFronts(key, data, group, edges, details, road, path) {
+export function universityReginaFronts(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "4_0" && key !== "5_0") return data;
   if (!material) {
     const map = texture("art/UniversityRegina");
@@ -64,7 +66,7 @@ export function universityReginaFronts(key, data, group, edges, details, road, p
   const close = trim.finish("University East trim");
   if (close) {
     close.geometry.computeBoundingSphere();
-    const { center, radius } = close.geometry.boundingSphere;
+    const { center, radius } = close.geometry.boundingSphere!;
     details.push((pos, phone) => {
       close.visible = center.distanceToSquared(pos) < (radius + (phone ? 54 : 104)) ** 2;
     });

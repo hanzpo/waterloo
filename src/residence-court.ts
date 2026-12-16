@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { DoubleSide, MeshStandardMaterial, RepeatWrapping } from "three";
 import { canvas, textures as t } from "./build.ts";
 import { axes, floorWalls } from "./plan.ts";
@@ -7,7 +8,7 @@ import { axes, floorWalls } from "./plan.ts";
 export const playCourt = axes(673.827, 15.761, 0.028);
 const floor = 8.454;
 const metal = 0x27292b;
-function surface(b) {
+function surface(b: Build) {
   const lines = canvas(384, 768, (g) => {
     g.scale(384 / 16.58, 768 / 30.487);
     g.translate(8.29, 15.2435);
@@ -86,23 +87,32 @@ function pickets() {
     roughness: 0.55,
   });
 }
-export function squareCourt(b) {
+export function squareCourt(b: Build) {
   const f = playCourt,
     h = floor;
   const walls = floorWalls(b.walls.below(h + 3.7), f);
   const rails = floorWalls(b.walls.below(h + 2.35), f);
-  const part = (u, y, v, w, tall, d, c = metal, m) => {
+  const part = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    tall: number,
+    d: number,
+    c = metal,
+    m?: MeshStandardMaterial,
+  ) => {
     const [x, z] = f.point(u, v);
     b.box(x, h + y, z, w, tall, d, c, f.angle, 0, 0, m);
   };
-  const at = (u, y, v) => {
+  const at = (u: number, y: number, v: number): [number, number, number] => {
     const [x, z] = f.point(u, v);
     return [x, h + y, z];
   };
   part(0, -0.116, 0, 16.67, 0.21, 30.581, 0xb8b2a8, t.stone);
   surface(b);
   const fence = pickets();
-  function side(a, c) {
+  function side(a: number[], c: number[]) {
     rails.add(a, c, 0.043);
     const run = Math.hypot(c[0] - a[0], c[1] - a[1]),
       bays = Math.ceil(run / 2.84);
@@ -156,7 +166,7 @@ export function squareCourt(b) {
     for (const y of [3.073, 3.493])
       part(0, y, s * 13.21, 0.623, 0.038, 0.039, 0xcccccc);
     part(0, 3.027, s * 13.118, 0.168, 0.093, 0.312, 0xc74b2d);
-    let last;
+    let last!: [number, number, number];
     for (let i = 0; i <= 16; i++) {
       const a = (i * Math.PI) / 8;
       const tip = at(

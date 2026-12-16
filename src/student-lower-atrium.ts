@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { PI, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
 import { pane } from "./door-joinery.ts";
@@ -26,7 +28,7 @@ const east = PI * 0.5;
 const alloy = 0xb4b3ae;
 const pillar = 0xb0aba3;
 
-function lowerFlex(b) {
+function lowerFlex(b: Build) {
   // 0131 runs behind the diagonal, black-framed WUSA storefront. The
   // chamfered entry and the two turns are separate pieces of glass.
   const d = lowerBay("0131");
@@ -70,7 +72,15 @@ function lowerFlex(b) {
   );
   const bay = axes(-21.264, -43.371, PI - 1.47);
   const { point } = bay;
-  const affix = (u, y, v, w, h, depth, colour) => {
+  const affix = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    depth: number,
+    colour: number,
+  ) => {
     const [x, z] = point(u, v);
     b.box(x, y, z, w, h, depth, colour, bay.angle);
   };
@@ -175,7 +185,18 @@ function lowerFlex(b) {
   );
 }
 
-function pharmacy(b, add) {
+function pharmacy(
+  b: Build,
+  add: (
+    index: number,
+    u: number,
+    v: number,
+    face: number,
+    w?: number,
+    front?: number,
+    level?: number,
+  ) => void,
+) {
   const a = lowerBay("0132 south"),
     d = lowerBay("0132 north");
   const left = [-5.181, -49.935];
@@ -238,7 +259,13 @@ function pharmacy(b, add) {
   b.walls.add(front.point(-3.156, -0.285), [-9.639, -57.982], 0.081);
   b.walls.add(front.point(3.156, -0.285), [-3.817, -59.913], 0.081);
   add(5, -6.239, -56.787, front.angle, 0, 1.297);
-  const gondola = (x, z, w, angle, h) => {
+  const gondola = (
+    x: number,
+    z: number,
+    w: number,
+    angle: number,
+    h: number,
+  ) => {
     const { point } = axes(x, z, angle);
     b.box(x, h / 2, z, w, h, 0.517, 0xbab7ad, angle);
     b.box(x, h + 0.026, z, w + 0.072, 0.052, 0.641, whiteMetal, angle);
@@ -305,7 +332,18 @@ function pharmacy(b, add) {
     taskLight(b, x, 2.864, z, 1.832, -0.809);
 }
 
-function dentist(b, add) {
+function dentist(
+  b: Build,
+  add: (
+    index: number,
+    u: number,
+    v: number,
+    face: number,
+    w?: number,
+    front?: number,
+    level?: number,
+  ) => void,
+) {
   const d = lowerBay("0133");
   const front = [
     [5.067, -53.474],
@@ -372,7 +410,7 @@ function dentist(b, add) {
     taskLight(b, 5.721, 2.75, z, 1.178, d.angle);
   add(4, 6.552, -46.371, d.angle, 0, 1.04);
 }
-function studyLounge(b) {
+function studyLounge(b: Build) {
   const d = lowerBay("0134");
   const front = [
     d.right,
@@ -398,9 +436,19 @@ function studyLounge(b) {
   plaque(b, x, 1.481, z, d.angle, "0134", "Student\nLounge");
   // Keep the back alcove, upholstery and soffit in the same rotated
   // frame. The room sign in the UW gallery identifies 0134.
-  const room = axes(...back, -0.769);
+  const room = axes(...(back as [number, number]), -0.769);
   const { point } = room;
-  const set = (u, y, v, w, h, dep, colour, a = 0, m) => {
+  const set = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    dep: number,
+    colour: number,
+    a = 0,
+    m?: MeshStandardMaterial,
+  ) => {
     const [x, z] = point(u, v);
     b.box(x, y, z, w, h, dep, colour, room.angle + a, 0, 0, m);
   };
@@ -414,9 +462,16 @@ function studyLounge(b) {
     set(x, 2.377, 0.21, 1.087, 0.06, 0.14, white, 0, t.daylight);
   }
   privateLeaf(b, ...point(4.747, 0.149), room.angle, 0.981, 0xeeeae4);
-  function loungeSeat(u, v, a, ink, w) {
+  function loungeSeat(u: number, v: number, a: number, ink: number, w: number) {
     const basis = axes(...point(u, v), room.angle + a);
-    const slab = (y, z, width, h, depth, c) => {
+    const slab = (
+      y: number,
+      z: number,
+      width: number,
+      h: number,
+      depth: number,
+      c: number,
+    ) => {
       const [x, d] = basis.point(0, z);
       b.box(x, y, d, width, h, depth, c, basis.angle);
     };
@@ -443,7 +498,7 @@ function studyLounge(b) {
   set(1.839, 0.216, 1.628, 0.826, 0.342, 0.47, 0x513139);
   b.walls.add(point(1.443, 1.626), point(2.219, 1.626), 0.266, false);
   // Flat pressed seats, bent tube legs and pale birch worktops.
-  const table = (u, v, width, chairs) => {
+  const table = (u: number, v: number, width: number, chairs: number) => {
     set(u, 0.742, v, width, 0.061, 0.821, 0xe0c59f);
     set(u, 0.695, v, width - 0.084, 0.042, 0.771, frame);
     for (const j of [-1, 1]) {
@@ -495,10 +550,10 @@ function studyLounge(b) {
   }
 }
 
-function imprint(b) {
+function imprint(b: Build) {
   // The newspaper office stays closed. Its pair of pale doors is set
   // between the actual block returns, beside a narrow writing shelf.
-  const wall = (left, right, z) => {
+  const wall = (left: number, right: number, z: number) => {
     partition(b, [left, z], [right, z], ceiling, 0xdbd6cf);
     b.wall(
       [right, z - 0.081],
@@ -558,7 +613,7 @@ function imprint(b) {
       [151, 114, "#993e34", "MARKET", 0.028],
       [261, 127, "#436a68", "STUDY", 0.072],
       [379, 118, "#d0b84c", "WUSA", 0],
-    ]) {
+    ] as [number, number, string, string, number][]) {
       g.save();
       g.translate(x, y);
       g.rotate(r);
@@ -601,7 +656,7 @@ function imprint(b) {
       ],
     );
   }
-  const bins = [
+  const bins: [number, string][] = [
     [0x998250, "ORGANICS"],
     [0x292a2b, "WASTE"],
     [0x327397, "CONTAINERS"],
@@ -648,7 +703,7 @@ function imprint(b) {
     spot(b, x, 3.062, z);
 }
 
-function liftLobby(b) {
+function liftLobby(b: Build) {
   for (const [u, v] of [
     [-12.911, -30.66],
     [-16.168, -36.707],
@@ -684,7 +739,18 @@ function liftLobby(b) {
   ])
     spot(b, x, 3.033, z);
 }
-export function lowerAtrium(b, add) {
+export function lowerAtrium(
+  b: Build,
+  add: (
+    index: number,
+    u: number,
+    v: number,
+    face: number,
+    w?: number,
+    front?: number,
+    level?: number,
+  ) => void,
+) {
   lowerFlex(b);
   pharmacy(b, add);
   dentist(b, add);
@@ -694,7 +760,7 @@ export function lowerAtrium(b, add) {
   for (const [x, z, a, c, text] of [
     [-2.139, -43.212, 0.411, "#efbd22", "WUSA"],
     [1.903, -37.841, -0.655, "#353431", "Cᴰ"],
-  ]) {
+  ] as [number, number, number, string, string][]) {
     b.box(x, 0.974, z, 0.693, 1.639, 0.071, frame, a);
     b.box(x, 0.072, z, 0.854, 0.091, 0.39, frame, a);
     b.walls.add([x, z], [x, z], 0.347, false);

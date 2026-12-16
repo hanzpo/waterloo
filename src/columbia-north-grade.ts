@@ -19,12 +19,12 @@ const levels = [
 
 // Keep the Columbia section topology. Every surface and collision query
 // follows the diagonal between the same two sample points.
-export function northLotRows(section) {
+export function northLotRows(section: (number | undefined)[][]) {
   return levels.map(([z, ...heights]) => {
     let i = 1;
     const points = section.map(([x]) => {
-      while (x > controls[i]) i++;
-      const f = (x - controls[i - 1]) / (controls[i] - controls[i - 1]);
+      while (x! > controls[i]) i++;
+      const f = (x! - controls[i - 1]) / (controls[i] - controls[i - 1]);
       return [x, heights[i - 1] + f * (heights[i] - heights[i - 1])];
     });
     return { z, points };

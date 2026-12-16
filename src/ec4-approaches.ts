@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Point } from "./types.ts";
 import { eastGrade } from "./east-grade.ts";
 import { axes, onPlan } from "./plan.ts";
 import { ec4Frame, ec4Levels } from "./ec4-frame.ts";
@@ -45,11 +48,11 @@ const landings = [
 
 // Approach centre at the upper lip, direction away from the door. A
 // single linear foot surface passes exactly through the tread nosings.
-function run(u, v, direction, width, length, rises = 0) {
+function run(u: number, v: number, direction: number, width: number, length: number, rises = 0) {
   const frame = axes(u, v, direction);
-  const campus = (s, t) => point(...frame.point(s, t));
+  const campus = (s: number, t: number) => point(...frame.point(s, t));
   const bottom = eastGrade(...campus(0, length)) + 0.067;
-  const at = (t) => level + (bottom - level) * (t / length);
+  const at = (t: number) => level + (bottom - level) * (t / length);
   return { ...frame, campus, width, length, rises, at };
 }
 const approaches = [
@@ -60,7 +63,7 @@ const approaches = [
   run(38.803, 1.789, Math.PI, 4.88, 3.731),
 ];
 
-export function ec4Approach(u, v) {
+export function ec4Approach(u: number, v: number) {
   for (const p of landings) if (onPlan(u, v, p)) return level;
   for (const { local, width, length, at } of approaches) {
     const [s, t] = local(u, v);
@@ -73,10 +76,10 @@ export function ec4Approach(u, v) {
   }
 }
 
-export function ec4Paving(b, tx) {
+export function ec4Paving(b: Build, tx: Record<string, MeshStandardMaterial>) {
   // Low exposed plinths under the recesses and a continuous front edge
   // on the two sloping paths. Stair sides carry their own riser faces.
-  const guard = (a, c, y, h) => {
+  const guard = (a: Point, c: Point, y: number, h: number) => {
     b.walls.between(Math.min(y, h) - 1.3, level + 1.04).add(a, c, 0.04, false);
     const n = Math.ceil(Math.hypot(a[0] - c[0], a[1] - c[1]) / 1.74);
     for (let i = 0; i <= n; i++) {
@@ -141,7 +144,7 @@ export function ec4Paving(b, tx) {
         b.box(a, h + 0.003, c, width - 0.073, 0.009, 0.043, rail, angle + yaw);
       }
     } else {
-      const up = (s, t) => {
+      const up = (s: number, t: number): [number, number, number] => {
         const [x, z] = campus(s, t);
         return [x, at(t), z];
       };

@@ -1,15 +1,18 @@
 // The stick appears under the thumb. Its centre is where the touch began.
-export function bindStick(zone, value) {
-  const base = zone.firstElementChild,
+export function bindStick(
+  zone: HTMLElement,
+  value: { x: number; y: number; run: boolean },
+) {
+  const base = zone.firstElementChild!,
     knob = base.firstElementChild;
-  let owner = null,
+  let owner: number | null = null,
     x = 0,
     y = 0;
-  function update(e) {
+  function update(e: PointerEvent) {
     if (owner !== e.pointerId) return;
     const dx = e.clientX - x,
       dy = e.clientY - y,
-      travel = base.offsetWidth * 0.36,
+      travel = (base as HTMLElement).offsetWidth * 0.36,
       length = Math.hypot(dx, dy),
       fraction = Math.min(1, length / travel);
     const nx = dx / (length || 1),
@@ -19,14 +22,14 @@ export function bindStick(zone, value) {
     value.y = -ny * amount;
     value.run = length > travel * 1.6;
     base.classList.toggle("run", value.run);
-    knob.style.transform =
+    (knob as HTMLElement).style.transform =
       "translate3d(" +
       nx * travel * fraction +
       "px," +
       ny * travel * fraction +
       "px,0)";
   }
-  function reset(e) {
+  function reset(e?: any) {
     if (e && e.pointerId !== owner) return;
     const previous = owner;
     owner = null;
@@ -36,9 +39,9 @@ export function bindStick(zone, value) {
     base.classList.remove("run");
     value.x = value.y = 0;
     value.run = false;
-    knob.style.transform = "";
+    (knob as HTMLElement).style.transform = "";
   }
-  zone.onpointerdown = (e) => {
+  zone.onpointerdown = (e: PointerEvent) => {
     if (owner !== null) return;
     e.preventDefault();
     owner = e.pointerId;
@@ -46,8 +49,8 @@ export function bindStick(zone, value) {
     const r = zone.getBoundingClientRect();
     x = e.clientX;
     y = e.clientY;
-    base.style.left = x - r.left + "px";
-    base.style.top = y - r.top + "px";
+    (base as HTMLElement).style.left = x - r.left + "px";
+    (base as HTMLElement).style.top = y - r.top + "px";
     zone.classList.add("active");
     update(e);
   };

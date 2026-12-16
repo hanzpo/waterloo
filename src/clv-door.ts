@@ -1,3 +1,5 @@
+import type { Group } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import {
   cautionLabel,
@@ -9,7 +11,7 @@ import {
   rail,
 } from "./door-joinery.ts";
 
-export function lakeDoor(pivot, d) {
+export function lakeDoor(pivot: Group, d: Door) {
   const jamb = (d.width - d.clear) * 0.5;
   const finish = 0xd5d3ca;
   const frame = new Build(Infinity);
@@ -26,7 +28,7 @@ export function lakeDoor(pivot, d) {
     );
   frame.box(0, 2.505, 0, d.width, 0.13, 0.165, finish, 0, 0, 0, t.zinc);
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, width) => {
+  return hingedLeaves(pivot, d, d, (side: number, width: number) => {
     const leaf = new Build(Infinity);
     const x = -side * width * 0.5;
     const edge = 0.087,

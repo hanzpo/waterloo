@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { flight } from "./levels.ts";
 import { onPlan } from "./plan.ts";
 import { planWalls } from "./plan-walk.ts";
@@ -27,25 +28,25 @@ export const optDoors = doors.map(
 
 // The right-hand pair opens onto the reception hall. The doors meet
 // at a fixed post on the centre line of the recessed vestibule.
-const main = optDoors.find((d) => d.name === "Eye Institute");
+const main = optDoors.find((d) => d.name === "Eye Institute")!;
 export const optEntrance = [
   main.x + (main.clear + main.post) / 4,
   main.z,
   main.angle,
 ];
 
-export function optWalls(walls) {
+export function optWalls(walls: Walls) {
   planWalls(walls, layers);
 }
 
 const flights = slopes.map(([a, b, w, n, name]) => ({
-  ...flight(a, b, w, n),
+  ...flight(a as any, b as any, w as any, n as any),
   name,
 }));
 
 // The old concrete helix rises three quarters of a turn. Its landings
 // share a quadrant, with one at reception and one on the gallery.
-function spiral(x, z) {
+function spiral(x: number, z: number) {
   const u = x - 138.51,
     v = z + 524.84;
   if (u * u + v * v > 2.823 ** 2 || (u > 0 && v > 0)) return;
@@ -54,11 +55,11 @@ function spiral(x, z) {
   return lobby + ((middle - lobby) * turn) / (Math.PI * 1.5);
 }
 
-function theatre(x, z) {
+function theatre(x: number, z: number) {
   if (x < 77.73 || x > 92.19 || z < -509.525 || z > -493.103) return;
   return lobby + ((middle - lobby) * (x - 77.73)) / 14.46;
 }
-function roomAt(x, z, h, label = false) {
+function roomAt(x: number, z: number, h: number, label = false) {
   if (x < 38 || x > 187.67 || z < -534.42 || z > -478.12) return;
   for (const f of flights) {
     const y = f.tread(x, z);
@@ -70,15 +71,18 @@ function roomAt(x, z, h, label = false) {
   const tier = theatre(x, z);
   if (tier !== undefined) return label ? "Optometry · Lecture theatre" : tier;
   if (x >= 165.13 && x <= 172.74 && z > -522.11) return;
-  let result,
+  let result!: string | number,
     difference = Infinity;
   for (const [name, y, p] of floors) {
     const gap = Math.abs(y - h);
     if (gap >= difference) continue;
     if (
       typeof p[0] === "number"
-        ? x < p[0] || z < p[1] || x > p[2] || z > p[3]
-        : !onPlan(x, z, p)
+        ? x < p[0] ||
+          z < (p[1] as number) ||
+          x > (p[2] as number) ||
+          z > (p[3] as number)
+        : !onPlan(x, z, p as any)
     )
       continue;
     difference = gap;
@@ -87,20 +91,20 @@ function roomAt(x, z, h, label = false) {
   return result;
 }
 
-export function optLevel(x, z, h) {
+export function optLevel(x: number, z: number, h: any) {
   if (optSite(x, z)) return roomAt(x, z, h) ?? optGrade(x, z);
 }
 
-export function optLocation(x, z, h) {
+export function optLocation(x: number, z: number, h: number) {
   return roomAt(x, z, h, true) ?? "";
 }
 
-export function optCameraFloor(x, z) {
+export function optCameraFloor(x: number, z: number) {
   const y = theatre(x, z) ?? spiral(x, z);
   if (y !== undefined) return y + 1.095;
 }
 
-export function optCeiling(x, z, h) {
+export function optCeiling(x: number, z: number, h: number) {
   if (x < 66.87 || x > 187.66 || z < -534.41 || z > -489.67) return;
   const y = roomAt(x, z, h);
   if (y === undefined) return;
@@ -116,9 +120,16 @@ export function optCeiling(x, z, h) {
   return middle - 0.449;
 }
 
-export function optSeatNear(x, z, h) {
+export function optSeatNear(x: number, z: number, h: number) {
   if (x < 74 || x > 195 || z < -597 || z > -489) return;
-  let best,
+  let best!: {
+      id: string;
+      x: number;
+      z: number;
+      y: number;
+      angle: number;
+      approach: number[];
+    },
     range = 0.676;
   for (const [i, [sx, sz, y, angle, u, v, b]] of seats.entries()) {
     if (Math.abs(h - b) > 0.313) continue;

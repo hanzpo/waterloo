@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 // Fixtures and glazing. Start, radius, height, optional end in metres.
 // Low seats obstruct walking but do not push the camera.
 // prettier-ignore
@@ -497,7 +498,7 @@ const walls = [
   [897.124,1509.18,0.213,2.692,893.895,1508.606],
 ];
 
-export function uptownWalls(world) {
+export function uptownWalls(world: Pick<World, "walls">) {
   const layer = world.walls.between(-0.8, 4.6);
   for (const [x, z, r, h, u = x, v = z] of walls)
     layer.add([x, z], [u, v], r, h > 1.48).top = h;

@@ -6,7 +6,7 @@ import { studySeatNear } from "./porter-studies.ts";
 import { axes } from "./plan.ts";
 
 const pi = Math.PI,
-  floor = levels[3];
+  floor = levels[3]!;
 export const learningTables = [
   [69.142, 167.389, -0.043],
   [73.022, 167.582, 0.052],
@@ -40,8 +40,16 @@ const palette = [
   [0x7f8790, navy, orange, grey],
 ];
 
-const seats = [];
-function seat(number, form, x, z, angle, colour, approach) {
+const seats: any[] = [];
+function seat(
+  number: number,
+  form: string,
+  x: number,
+  z: number,
+  angle: number,
+  colour: number,
+  approach?: number[],
+) {
   seats.push({
     id: "LIB/" + number + "/" + seats.length,
     number,
@@ -152,12 +160,12 @@ for (const [x, z, a, ax, az] of [
 
 export const porterSeats = seats;
 const aisleSeats = seats.filter((s) => s.approach);
-export function porterSeatNear(x, z, y) {
-  if (y >= levels[6] - 0.4)
+export function porterSeatNear(x: number, z: number, y: number) {
+  if (y >= levels[6]! - 0.4)
     return studySeatNear(x, z, y) ?? readingSeatNear(x, z, y);
   if (x < 67 || x > 86.4 || z < 165 || z > 201 || Math.abs(y - floor) > 0.41)
     return;
-  let best,
+  let best: any,
     nearest = 0.49 ** 2;
   for (const seat of aisleSeats) {
     const [a, b] = seat.approach,

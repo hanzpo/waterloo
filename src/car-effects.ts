@@ -1,3 +1,4 @@
+import type { Car } from "./types.ts";
 import * as T from "three";
 import { carPoint } from "./driving.ts";
 import { clamp } from "./motion.ts";
@@ -8,9 +9,9 @@ import { stepY } from "./stair-steps.ts";
 const axle = 1.39,
   track = 0.79,
   tread = 0.1;
-const random = (a, b) => a + Math.random() * (b - a);
+const random = (a: number, b: number) => a + Math.random() * (b - a);
 
-function skidMarks(group, count) {
+function skidMarks(group: T.Group, count: number) {
   const places = new Float32Array(count * 12),
     tint = new Float32Array(count * 16),
     index = new Uint16Array(count * 6);
@@ -47,7 +48,11 @@ function skidMarks(group, count) {
   group.add(mesh);
   let next = 0,
     used = 0;
-  return (a, b, dark) => {
+  return (
+    a: any,
+    b: { x: number; y: number; z: number; edge?: any },
+    dark: any,
+  ) => {
     const dx = b.x - a.x,
       dz = b.z - a.z,
       d = Math.hypot(dx, dz);
@@ -76,7 +81,7 @@ function skidMarks(group, count) {
   };
 }
 
-function puffs(group, count) {
+function puffs(group: T.Group, count: number) {
   const geometry = new T.BufferGeometry();
   const place = new T.BufferAttribute(new Float32Array(count * 3), 3),
     tint = new T.BufferAttribute(new Float32Array(count * 4), 4),
@@ -130,12 +135,12 @@ void main(){
     high.value = renderer.getCurrentViewport(view).w;
   };
   group.add(points);
-  const live = [];
-  function add(puff) {
+  const live: any[] = [];
+  function add(puff: any) {
     if (live.length >= count) live.shift();
     live.push({ t: 0, seed: Math.random(), drag: 1.2, fall: 0, ...puff });
   }
-  function step(dt) {
+  function step(dt: number) {
     if (!live.length) {
       points.visible = false;
       return;
@@ -156,7 +161,7 @@ void main(){
       place.setXYZ(n, q.x, q.y, q.z);
       tint.setXYZW(
         n,
-        ...q.color,
+        ...(q.color as [any, any, any]),
         q.alpha * Math.min(1, k * 8) * (1 - k) * (2 - k) * 0.5,
       );
       shape.setXY(n, q.size + (q.grow ?? 0) * k, q.spark ? -1 : q.seed);
@@ -174,7 +179,7 @@ void main(){
   return { add, step };
 }
 
-function shards(group, count) {
+function shards(group: T.Group, count: number) {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute(
     "position",
@@ -198,14 +203,14 @@ function shards(group, count) {
   mesh.count = 0;
   mesh.visible = false;
   group.add(mesh);
-  const live = [],
+  const live: any[] = [],
     stamp = new T.Matrix4(),
     place = new T.Vector3(),
     size = new T.Vector3(),
     turn = new T.Quaternion(),
     angle = new T.Euler();
   let quiet = true;
-  function add(piece) {
+  function add(piece: any) {
     if (live.length >= count) live.shift();
     live.push({
       t: 0,
@@ -216,7 +221,7 @@ function shards(group, count) {
     });
     quiet = false;
   }
-  function step(dt) {
+  function step(dt: number) {
     if (quiet) return;
     let n = 0,
       busy = false;
@@ -261,24 +266,24 @@ function shards(group, count) {
     quiet = !n;
     if (busy || quiet) {
       mesh.instanceMatrix.needsUpdate = true;
-      mesh.instanceColor.needsUpdate = true;
+      mesh.instanceColor!.needsUpdate = true;
     }
   }
   return { add, step };
 }
 
-export function carEffects(group, mobile = false) {
+export function carEffects(group: T.Scene, mobile = false) {
   const root = new T.Group();
   root.name = "Car effects";
   group.add(root);
   const mark = skidMarks(root, mobile ? 400 : 1200),
     smoke = puffs(root, mobile ? 70 : 220),
     pieces = shards(root, mobile ? 30 : 90);
-  const trails = new WeakMap();
+  const trails = new WeakMap<Car, { wheels: any; puff: number }>();
   const glass = new T.Color(0xc9dad9),
     plastic = new T.Color(0x16181a),
     lamp = new T.Color(0xe9ecec);
-  const motion = (car) => {
+  const motion = (car: Car): [number, number] => {
     const s = Math.sin(car.angle),
       c = Math.cos(car.angle),
       u = car.velocity ?? 0,
@@ -286,7 +291,7 @@ export function carEffects(group, mobile = false) {
     return [u * s + v * c, u * c - v * s];
   };
 
-  function tyres(car, dt) {
+  function tyres(car: Car, dt: number) {
     let state = trails.get(car);
     if (!state) trails.set(car, (state = { wheels: [], puff: 0 }));
     const air = car.body?.air;
@@ -334,7 +339,7 @@ export function carEffects(group, mobile = false) {
       });
     }
   }
-  function engine(car, dt) {
+  function engine(car: Car, dt: number) {
     const hurt = car.smoke ?? 0;
     if (hurt < 0.35) return;
     car.fume = (car.fume ?? 0) + dt * (3 + 11 * hurt);
@@ -359,7 +364,7 @@ export function carEffects(group, mobile = false) {
       });
     }
   }
-  function update(dt, cars, eye) {
+  function update(dt: number, cars: any, eye: Car) {
     for (const car of cars) {
       const d = Math.hypot(car.x - eye.x, car.z - eye.z);
       if (d > 90) continue;
@@ -371,7 +376,7 @@ export function carEffects(group, mobile = false) {
   }
   // The pieces that come off in a crash fly on with part of the car's speed.
   const paint = new T.Color();
-  function crash(car, hit, marks) {
+  function crash(car: Car, hit: any, marks: any) {
     const [x, z, nx, nz] = hit.at;
     const [vx, vz] = motion(car);
     const y = car.y + hit.y;

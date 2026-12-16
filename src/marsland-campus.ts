@@ -1,3 +1,8 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -21,9 +26,9 @@ const { point } = marslandSite;
 const trim = 0xe3d5ba, fascia = 0xb69c72, shingle = 0x494342;
 const floor = 3.52, soffit = 10.51, eaves = 10.84, ridge = 15.02;
 const wing = 6.27, span = 6.4, width = 2 * wing + span;
-let material;
+let material: MeshStandardMaterial;
 
-function portico(m, f, side, depth) {
+function portico(m: FrontageMesh, f: Frontage, side: number, depth: number) {
   const l = wing, r = l + span, a = l + 0.57, b = r - 0.57;
   const rear = depth > 1 ? depth - 0.58 : 0;
   f.panel(l, r, 0, floor, ["west", "south", "east"][side]);
@@ -33,7 +38,7 @@ function portico(m, f, side, depth) {
     f.box(x - 0.044, x + 0.614, 0.31, 0.411, rear - 0.022, depth + 0.044, "coping", trim, true);
     f.stop(x + 0.285, x + 0.285, (depth + rear) / 2, 0.344, 0, floor);
   }
-  const lintel = (t) => 2.73 + 1.26 * t * (1 - t);
+  const lintel = (t: number) => 2.73 + 1.26 * t * (1 - t);
   for (let i = 0; i < 10; i++) {
     const x = a + i * (b - a) / 10, y = a + (i + 1) * (b - a) / 10;
     const h = lintel(i / 10), k = lintel((i + 1) / 10);
@@ -54,7 +59,7 @@ function portico(m, f, side, depth) {
   f.panel(l, r, 7.04, soffit, "ashlar", depth);
 }
 
-function dormer(m, f, x) {
+function dormer(m: FrontageMesh, f: Frontage, x: number) {
   const l = x - 0.649, r = x + 0.649, d = 1.114;
   f.panel(l, r, 11.27, 13.61, "dormer", d);
   m.wall(f.point(l, 0.38), f.point(l, d), 11.27, 13.61, trim);
@@ -70,7 +75,7 @@ function dormer(m, f, x) {
   }
 }
 
-function gable(m, f, depth) {
+function gable(m: FrontageMesh, f: Frontage, depth: number) {
   const x = width / 2, d = Math.max(1.198, depth), front = depth + 1.09;
   const peak = 14.08, pitch = 0.829, lip = 4.16;
   const y = peak - pitch * 0.84;
@@ -94,7 +99,7 @@ function gable(m, f, depth) {
     y, peak, "stone");
 }
 
-function mansard(m, f, side) {
+function mansard(m: FrontageMesh, f: Frontage, side: number) {
   const over = 1.171, inset = 0.124;
   const a = f.point(-over, over), b = f.point(width + over, over);
   const c = f.point(width + inset, inset), d = f.point(-inset, inset);
@@ -115,10 +120,10 @@ function mansard(m, f, side) {
   else gable(m, f, side === 1 ? 2.18 : 0.62);
 }
 
-function balcony(f) {
+function balcony(f: Frontage) {
   const a = 12.59, b = 17.63;
   f.box(a, b, 2.92, 3.148, 0, 7.52, "dark", "deck");
-  const post = (u, v) => {
+  const post = (u: number, v: number) => {
     f.box(u - 0.077, u + 0.077, 0, 2.969, v - 0.077, v + 0.077, "dark", "dark", true);
     f.stop(u, u, v, 0.09, 0, 2.97);
   };
@@ -135,11 +140,11 @@ function balcony(f) {
   }
 }
 
-function mainBlock(m) {
+function mainBlock(m: FrontageMesh) {
   const low = -7.82, high = low + width;
   const ring = [[low, low], [low, high], [high, high], [high, low]];
   for (let i = 0; i < ring.length; i++) {
-    const f = m.face(point(...ring[i]), point(...ring[(i + 1) % ring.length]));
+    const f = m.face(point(...(ring[i] as [number])), point(...(ring[(i + 1) % ring.length] as [number])));
     const bays = i === 3 ? [0, wing, width - wing] : [0, width - wing];
     for (const l of bays) {
       const r = l + (l === wing ? span : wing);
@@ -166,11 +171,11 @@ function mainBlock(m) {
   }
 }
 
-function annex(m) {
+function annex(m: FrontageMesh) {
   const ring = [[-1.42, 23.38], [-1.42, 33.86], [5.81, 34.33], [12.7, 27.74],
     [12.91, 22.98], [1.24, 22.57], [0.74, 23.38]].map(([u, v]) => point(u, v));
   const curb = ring.map(([x, z], i) => {
-    const normal = ([u, v]) => {
+    const normal = ([u, v]: Point): [number, number] => {
       const d = Math.hypot(u - x, v - z);
       return [(z - v) / d, (u - x) / d];
     };
@@ -206,7 +211,7 @@ function annex(m) {
   roof.box(-0.624, 0.624, 3.7, 4.05, -0.624, 0.624, "steel", 0x60727a, true);
 }
 
-export function marslandCampus(key, data, group, edges, details, road, path) {
+export function marslandCampus(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "6_-1") return data;
   if (!material) {
     const map = texture("art/MarslandCampus");

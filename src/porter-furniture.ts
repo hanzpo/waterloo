@@ -1,5 +1,6 @@
 // Reading-room furniture. All local carrel axes point from the open
 // side of the desk into the alcove. The outlet is on the rear raceway.
+import type { Build } from "./build.ts";
 import {
   BufferGeometry,
   Color,
@@ -12,12 +13,12 @@ import { seating } from "./porter-seating.ts";
 import { reading } from "./porter-reading.ts";
 
 function model(veneered = false) {
-  const xyz = [],
-    uv = [],
-    rgb = [],
-    index = [];
+  const xyz: number[] = [],
+    uv: number[] = [],
+    rgb: number[] = [],
+    index: number[] = [];
   const colour = new Color();
-  function polygon(points, tone, flip = false) {
+  function polygon(points: number[][], tone: number, flip = false) {
     const [a, b, c] = points;
     const k = xyz.length / 3;
     colour.set(tone);
@@ -39,8 +40,24 @@ function model(veneered = false) {
       else index.push(k, k + i, k + i + 1);
     }
   }
-  const face = (a, b, c, d, tone, flip) => polygon([a, b, c, d], tone, flip);
-  function bar(l, r, b, h, v, w, tone, caps = true) {
+  const face = (
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    tone: number,
+    flip?: boolean,
+  ) => polygon([a, b, c, d], tone, flip);
+  function bar(
+    l: number,
+    r: number,
+    b: number,
+    h: number,
+    v: number,
+    w: number,
+    tone: number,
+    caps = true,
+  ) {
     face([l, b, v], [l, h, v], [r, h, v], [r, b, v], tone);
     face([l, b, w], [l, h, w], [r, h, w], [r, b, w], tone, true);
     face([l, b, v], [l, b, w], [l, h, w], [l, h, v], tone);
@@ -62,7 +79,7 @@ function model(veneered = false) {
   return { face, bar, polygon, finish };
 }
 
-function timber(far) {
+function timber(far: any) {
   const { face, bar, polygon, finish } = model(true);
   const wood = 0xb77050,
     edge = 0xa86948;
@@ -175,7 +192,7 @@ function timber(far) {
   return finish();
 }
 
-function trestle(far) {
+function trestle(far: any) {
   const { face, bar, finish } = model();
   const charcoal = 0x37332f;
   // The leg frames continue through the perforated modesty panels into
@@ -284,7 +301,7 @@ function trestle(far) {
   return finish();
 }
 
-function groupTable(far) {
+function groupTable(far: any) {
   const { face, bar, finish } = model();
   for (const x of [-0.746, 0.746]) {
     bar(x - 0.036, x + 0.036, 0.031, 0.712, -0.047, 0.047, 0x2b2826, false);
@@ -308,7 +325,7 @@ function groupTable(far) {
   return finish();
 }
 
-function readingChair(far) {
+function readingChair(far: any) {
   const { face, finish } = model();
   const shell = 0xffffff;
   // The seat and back are bent in different axes. At the top edge the
@@ -390,7 +407,10 @@ function readingChair(far) {
     for (const z of [-0.157, 0.173]) {
       const foot = [x * 1.083, 0.008, z * 1.11],
         cap = [x, 0.42, z];
-      const corner = ([u, h, v], i) => [
+      const corner = (
+        [u, h, v]: number[],
+        i: number,
+      ): [number, number, number] => [
         u + 0.014 * Math.cos((i * 2 * Math.PI) / 3),
         h,
         v + 0.014 * Math.sin((i * 2 * Math.PI) / 3),
@@ -407,7 +427,7 @@ function readingChair(far) {
   return finish();
 }
 
-function pair(draw) {
+function pair(draw: (far: any) => BufferGeometry) {
   const near = draw(false);
   near.userData.furnitureLod = draw(true);
   return near;
@@ -420,8 +440,8 @@ const finish = new MeshStandardMaterial({
   vertexColors: true,
   roughness: 0.51,
 });
-let stain;
-export function furnishWindows(b, n) {
+let stain: MeshStandardMaterial;
+export function furnishWindows(b: Build, n: number) {
   if (!stain) {
     stain = maple().clone();
     stain.vertexColors = true;
@@ -432,7 +452,7 @@ export function furnishWindows(b, n) {
   // Keep each side in its own small instanced furniture batch. The far
   // model can replace the opposite row without changing the nearest seat.
   const shop = Object.create(b);
-  shop.key = (x, z) =>
+  shop.key = (x: number, z: number) =>
     Math.abs(x - 62.16) > Math.abs(z - 189.62)
       ? x < 62.16
         ? "west"

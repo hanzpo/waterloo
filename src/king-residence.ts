@@ -28,12 +28,12 @@ const southEnd = [
   [-21.34, 30.81], [-21.34, 23.76], [-19.32, 23.76], [-19.32, 18.18],
 ];
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1570 || x > 1648 || z < 340 || z > 408) return;
   return ksr.local(x, z);
 }
 
-function wing(u, v) {
+function wing(u: number, v: number) {
   if (v <= -18.48 && v >= -31.43) {
     if (u < (v < -26.39 ? -3.73 : -6.92)) return false;
     return u <= (v < -25.48 || v > -20.42 ? 32.421 : 34.925);
@@ -43,7 +43,7 @@ function wing(u, v) {
   return false;
 }
 
-export function ksrLevel(x, z) {
+export function ksrLevel(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -58,7 +58,7 @@ export function ksrLevel(x, z) {
   if (onPlan(u, v, northEnd) || onPlan(u, v, southEnd)) return 0.056;
 }
 
-export function ksrName(x, z) {
+export function ksrName(x: number, z: number) {
   const p = site(x, z);
   if (!p) return "";
   const [u, v] = p;

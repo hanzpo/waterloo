@@ -6,7 +6,7 @@ import { qStairs, quantumWalls } from "../src/quantum-floor.ts";
 const walls = new Walls();
 quantumWalls(walls);
 
-function land(p, cam, run) {
+function land(p: Player, cam: number, run: boolean) {
   for (let i = 0; i < 135 && (i < 2 || p.air); i++)
     p.step(1 / 90, { x: 0, y: run ? 1 : 0, run }, cam, walls, false);
   assert.equal(p.air, false);
@@ -20,7 +20,7 @@ test("a jump in place on a flight lands on the same tread", () => {
       p.place(x, z, f.angle, f.surface(f.run * k));
       p.jump();
       land(p, f.angle, false);
-      assert.ok(Math.abs(p.y - f.tread(p.x, p.z)) < 0.001, `${p.y}`);
+      assert.ok(Math.abs(p.y - f.tread(p.x, p.z)!) < 0.001, `${p.y}`);
     }
 });
 

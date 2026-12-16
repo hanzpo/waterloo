@@ -99,7 +99,7 @@ export function installAtmosphere() {
   );
 }
 
-export function skyMaps(renderer, mobile) {
+export function skyMaps(renderer: T.WebGLRenderer, mobile: boolean) {
   const hdr = renderer.extensions.has("EXT_color_buffer_float");
   const material = new T.ShaderMaterial({
     uniforms: { disc: { value: 1 }, muted: { value: 0 } },
@@ -124,6 +124,6 @@ void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(posit
   const environment = pmrem.fromScene(scene, 0, 0.1, 100, { size: 128 });
   pmrem.dispose();
   material.dispose();
-  scene.children[0].geometry.dispose();
+  (scene.children[0] as T.Mesh).geometry.dispose();
   return { background: target.texture, environment: environment.texture };
 }

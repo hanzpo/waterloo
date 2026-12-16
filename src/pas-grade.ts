@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { ground as g, bridge as b, firstPlate, rect, atB } from "./pas-plan.ts";
 import { surveySurface } from "./survey-surface.ts";
 import { onPlan } from "./plan.ts";
@@ -69,11 +70,11 @@ export const pairB = [
 export const bLow = 2.697,
   bHigh = 4.976,
   bTop = 0.259;
-export function terraceB(u, v) {
+export function terraceB(u: number, v: number) {
   const p = Math.min(1, Math.max(0, (v - bHigh) / (7.46 - bHigh)));
-  return bTop + p * (yard.height(...atB(u, 7.46)) - bTop);
+  return bTop + p * (yard.height(...atB(u, 7.46))! - bTop);
 }
-function stairGrade(x, z) {
+function stairGrade(x: number, z: number) {
   const u = (x + z - 378.565) * Math.SQRT1_2,
     v = (z - x - 560.94) * Math.SQRT1_2;
   if (u < -1.608 || u > 4.739 || v < 1.134 || v > 7.46) return;
@@ -83,10 +84,11 @@ function stairGrade(x, z) {
 }
 
 export const groundPas = yard.draw;
-export function pasGrade(x, z, h = 0) {
+export function pasGrade(x: number, z: number, h: number | Matrix4 = 0) {
   if (z < 364.65 || z > 491 || x < -115 || x > -26 || !onPlan(x, z, pasCut))
     return;
-  if (z <= 365.29 && x >= -68.433 && x <= -62.24 && h > 0.58) return;
+  if (z <= 365.29 && x >= -68.433 && x <= -62.24 && (h as number) > 0.58)
+    return;
   if (onPlan(x, z, firstPlate)) return;
   if (z > 463 && z < 482 && x < -84 && x > -101) {
     const h = stairGrade(x, z);

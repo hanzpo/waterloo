@@ -1,7 +1,8 @@
+import type { GroundSheet } from "./types.ts";
 import { school } from "./kci-grade.ts";
 
 // Use the street compiler's actual sidewalk edges, including the tile join at Z 2800.
-export function kciWalk(path) {
+export function kciWalk(path: GroundSheet) {
   const { point } = school;
   path.polygon([
     point(58.51, -12.3764278),

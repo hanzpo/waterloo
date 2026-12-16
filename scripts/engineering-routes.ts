@@ -2,7 +2,7 @@ import { shopDatum, eastGrade, engineeringDatum } from "../src/east-grade.ts";
 import { towerY } from "../src/skywalk-floor.ts";
 import { levels, station } from "../src/engineering-floor.ts";
 const [l1, l2, l3, l4, l5, l6, l7] = levels;
-const walk = (...coords) =>
+const walk = (...coords: number[][]) =>
   coords.map(([u, v, y]) => [
     ...station(u, v),
     y === 0 ? eastGrade(...station(u, v)) : y,
@@ -375,7 +375,7 @@ export const engineeringRoutes = [
 
 import { e6Point, e6Levels, reflect6 } from "../src/woodbridge-floor.ts";
 const [atrium, overlook, link, , upper] = e6Levels;
-const halls6 = (reverse, ...points) =>
+const halls6 = (reverse: boolean, ...points: number[][]) =>
   points.map(([u, v, h]) => [...e6Point(reflect6(u, reverse), v), h]);
 const approach6 = halls6(
   false,

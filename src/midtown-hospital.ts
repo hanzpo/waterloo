@@ -1,3 +1,5 @@
+import type { Object3D } from "three";
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -53,18 +55,35 @@ const images = {
   copper: [27, 26, 5, 5],
   white: [31, 31, 1, 1],
 };
-const point = ([r, s]) => hospitalStreet.point(r, s);
+const point = ([r, s]: number[]) => hospitalStreet.point(r, s);
 const shades = [0xf2f0ed, 0xfffaf5, 0xf3f7ff, 0xffffff, 0xf7f3f3];
-let material;
+let material: MeshStandardMaterial;
 
-function fabric(group, edges) {
+function fabric(group: Object3D, edges: Edge[]) {
   const mesh = frontageMesh(group, edges, { images, material });
-  const face = (a, b) => mesh.face(point(a), point(b));
-  const cap = (ring, y, skin, tint) => mesh.cap(ring.map(point), y, skin, tint);
-  function quad(a, b, c, d, y, top, skin, tint) {
+  const face = (a: number[], b: number[]) => mesh.face(point(a), point(b));
+  const cap = (ring: any, y: number, skin: string | number, tint: number) =>
+    mesh.cap(ring.map(point), y, skin, tint);
+  function quad(
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    y: number | number[],
+    top: number | number[],
+    skin: string | number,
+    tint: number,
+  ) {
     mesh.quad(point(a), point(b), point(c), point(d), y, top, skin, tint);
   }
-  function block(ring, y, top, skin, roof = "roof", solid = y <= 0) {
+  function block(
+    ring: number[][],
+    y: number,
+    top: number,
+    skin: any,
+    roof = "roof",
+    solid = y <= 0,
+  ) {
     const p = ring.map(point);
     let area = 0;
     for (let i = 0; i < p.length; i++) {
@@ -76,7 +95,7 @@ function fabric(group, edges) {
       const j = (i + 1) % p.length;
       const f = area > 0 ? mesh.face(p[j], p[i]) : mesh.face(p[i], p[j]);
       const use = ring[i][2] ?? skin;
-      if (typeof use === "function") use(f, y, top, i);
+      if (typeof use === "function") (use as any)(f, y, top, i);
       else if (use) {
         const rows = Math.max(1, Math.round((top - y) / 3.7));
         f.bays(
@@ -95,7 +114,16 @@ function fabric(group, edges) {
     }
     if (roof) mesh.cap(p, top, roof);
   }
-  function box(r, s, right, back, y, top, skin, roof) {
+  function box(
+    r: number,
+    s: number,
+    right: number,
+    back: number,
+    y: number,
+    top: number,
+    skin: any,
+    roof: string,
+  ) {
     block(
       [
         [r, s],
@@ -109,8 +137,17 @@ function fabric(group, edges) {
       roof,
     );
   }
-  function post(r, s, y, top, radius, skin, solid = false, n = 8) {
-    const ring = [];
+  function post(
+    r: number,
+    s: number,
+    y: number | number[],
+    top: number,
+    radius: number,
+    skin: string | number,
+    solid = false,
+    n = 8,
+  ) {
+    const ring: number[][] = [];
     for (let i = 0; i < n; i++) {
       const a = (i * Math.PI * 2) / n;
       ring.push([r + Math.cos(a) * radius, s + Math.sin(a) * radius]);
@@ -127,7 +164,15 @@ function fabric(group, edges) {
   return { face, cap, quad, block, box, post, finish: mesh.finish };
 }
 
-export function midtownHospital(key, data, group, edges, details, road, path) {
+export function midtownHospital(
+  key: string,
+  data: CityTile,
+  group: Object3D,
+  edges: Edge[],
+  details: Detail[],
+  road: GroundSheet,
+  path: GroundSheet,
+) {
   if (key !== "3_6" && key !== "4_6") return data;
   if (!material) {
     const map = texture("art/MidtownHospital");

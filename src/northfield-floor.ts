@@ -1,7 +1,7 @@
 import { axes, onPlan } from "./plan.ts";
 import lot from "./northfield-lot.json" with { type: "json" };
 
-export const depot = axes(...lot.frame);
+export const depot = axes(...(lot.frame as [number, number, number]));
 export const depotFloor = 0.083;
 export const depotPlan = [
   [0.04, -0.12], [10.08, -0.12], [10.08, -18.1], [30, -18.1],
@@ -28,15 +28,15 @@ export const depotPlace = {
   walkHeight: depotFloor,
 };
 
-function nearby(x, z) {
+function nearby(x: number, z: number) {
   return x > 2274 && x < 2438 && z > -2846 && z < -2682;
 }
 
-export function northfieldAt(x, z) {
+export function northfieldAt(x: number, z: number) {
   if (nearby(x, z) && onPlan(...depot.local(x, z), depotPlan)) return "HDP";
 }
 
-export function northfieldGrade(x, z) {
+export function northfieldGrade(x: number, z: number) {
   if (!nearby(x, z)) return;
   const [u, v] = depot.local(x, z);
   if (onPlan(u, v, depotPlan)) return depotFloor;
@@ -51,7 +51,7 @@ export const garden = [
   [156.8, 46.6], [153.6, 51.2], [112.35, 51.2],
 ];
 
-export function depotFixtures(add) {
+export function depotFixtures(add: (kind: any, i: any, u: any, v: any, w: any, d: any) => void) {
   for (let i = 0; i < 8; i++) add("checkout", i, 43.6 + 4.8 * i, 8.4, 1.24, 4.17);
   add("service", 0, 103.8, 9, 8.3, 1.12);
   add("service", 1, 13.18, -7.42, 5.3, 1.12);

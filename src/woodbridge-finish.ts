@@ -1,8 +1,9 @@
 // A ray reflected in the dark resilient floor meets the two side windows,
 // the atrium wall or the gallery soffit. The clipped highlight falls off at
 // the concrete columns. Only the E6 floor material pays for this pass.
+import type { WebGLProgramParametersWithUniforms } from "three";
 import { woodbridge as grid, e6Levels } from "./woodbridge-floor.ts";
-export function graphiteFloor(shader) {
+export function graphiteFloor(shader: WebGLProgramParametersWithUniforms) {
   const o = grid,
     angle = o.angle;
   shader.uniforms.sixOrigin = { value: [o.x, o.z] };

@@ -1,3 +1,6 @@
+import type { MeshStandardMaterial } from "three";
+import type { ringPaving } from "./ring-paving.ts";
+import type { Build } from "./build.ts";
 import { columbiaShelters } from "./north-shelters.ts";
 import { columbiaSignals } from "./north-signals.ts";
 import { textures as t } from "./build.ts";
@@ -28,8 +31,16 @@ const walks = new Set([
   "-7.62,-469.69",
   "-4.51,-473.3",
 ]);
-export function columbiaPath(type, p, i) {
-  const [x, z] = p[0];
+export function columbiaPath(
+  type: string,
+  p:
+    | number[][]
+    | string
+    | (number[] | undefined)[]
+    | (string | number[] | undefined)[],
+  i: number,
+) {
+  const [x, z] = p[0] as any;
   switch (type) {
     case "secondary":
       if (x === 28.85 && z === -448.57) return i <= 2;
@@ -44,14 +55,14 @@ export function columbiaPath(type, p, i) {
       return x === -140.31 && z === -450.98;
     case "cycleway":
       return (
-        (x === 30.24 && z === -481.67 && p[1][0] === 31.78) ||
+        (x === 30.24 && z === -481.67 && p[1]![0] === 31.78) ||
         (x === 38.35 && z === -443.24)
       );
     case "platform":
       return x === -15.98 || x === 52.11 || x === 205.93 || x === -38.96;
     case "footway":
       if (x === 37.9 && z === -468.81) return i <= 4;
-      if (x === -7.62 && z === -469.69) return p[1][0] === -7.75 || i <= 2;
+      if (x === -7.62 && z === -469.69) return p[1]![0] === -7.75 || i <= 2;
       if (x === 394.81 && z === -437.63) return i >= 10;
       if (x === -4.93 && z === -441.69) return i <= 3;
       if (x === -26.48 && z === -492.1) return i === 3;
@@ -193,7 +204,11 @@ const link = [
   [-5.249, -441.17],
   [34.587, -441.17],
 ];
-function street(b, p, entrance) {
+function street(
+  b: Build,
+  p: ReturnType<typeof ringPaving>,
+  entrance: [number[] | undefined, number[]],
+) {
   const { curb, slab } = p;
   const line = [
     ...west,
@@ -217,9 +232,9 @@ function street(b, p, entrance) {
   curb([entrance[0], ...left], 1);
 }
 
-function walksAtCrossing(p) {
+function walksAtCrossing(p: ReturnType<typeof ringPaving>) {
   const { slab, band } = p;
-  function pad(points) {
+  function pad(points: number[][]) {
     slab(points, t.path, 0.034);
   }
   // Two shelters sit behind the long sidewalks, the stop pole on
@@ -341,9 +356,17 @@ function walksAtCrossing(p) {
 }
 // Crop the bicycle from the same sheet used at Laurel Trail. The long
 // side of the stencil points in the direction of travel.
-function cycleSigns(b, p, green) {
-  function bike(x, z, u, v) {
-    const xyz = (a, c) => [x + u * a - v * c, 0.035, z + v * a + u * c];
+function cycleSigns(
+  b: Build,
+  p: ReturnType<typeof ringPaving>,
+  green: MeshStandardMaterial,
+) {
+  function bike(x: number, z: number, u: number, v: number) {
+    const xyz = (a: number, c: number): [number, number, number] => [
+      x + u * a - v * c,
+      0.035,
+      z + v * a + u * c,
+    ];
     b.face(
       [
         xyz(-0.903, -0.465),
@@ -453,13 +476,24 @@ function cycleSigns(b, p, green) {
     0.034,
   );
 }
-function paint(b, p, arrow) {
+function paint(
+  b: Build,
+  p: ReturnType<typeof ringPaving>,
+  arrow: (p: any, b: number, c: number, d: number, e: number) => void,
+) {
   const { line, slab } = p;
   const green = p.white.clone();
   green.color.set(0x79a973);
   // Full-height green pavement panels continue the one-way cycling
   // lanes through all four sides of the signalized crossing.
-  function cycle(a, b, c, d, n, turnBox = false) {
+  function cycle(
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    n: number,
+    turnBox = false,
+  ) {
     slab([a, b, d, c], green, 0.023);
     for (const [start, end] of [
       [a, b],
@@ -548,7 +582,7 @@ function paint(b, p, arrow) {
   line([8.334, -477.18], [8.143, -482.129], 0.106);
   line([-13.712, -446.193], [-88.126, -446.719], 0.129);
   line([42.818, -466.394], [128.63, -465.994], 0.126);
-  function broken(a, b, n, w = 0.12) {
+  function broken(a: number[], b: number[], n: number, w = 0.12) {
     for (let i = 0; i < n; i++)
       line(interpolate(a, b, i / n), interpolate(a, b, (i + 0.475) / n), w);
   }
@@ -565,7 +599,12 @@ function paint(b, p, arrow) {
   arrow(p, 47.323, -457.088, -Math.PI / 2 - 0.007, -1);
   arrow(p, 65.442, -457.097, -Math.PI / 2 - 0.006, -1);
 }
-export function columbia(b, p, entrance, arrow) {
+export function columbia(
+  b: Build,
+  p: ReturnType<typeof ringPaving>,
+  entrance: [number[] | undefined, number[]],
+  arrow: (p: any, x: number, z: number, a: number, turn: number) => void,
+) {
   street(b, p, entrance);
   walksAtCrossing(p);
   paint(b, p, arrow);

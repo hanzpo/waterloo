@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { groveContact } from "./rock-planting.ts";
 import { textures as t } from "./build.ts";
 
@@ -6,7 +8,10 @@ import { textures as t } from "./build.ts";
 const bearing = 0.795;
 const c = Math.cos(bearing),
   s = Math.sin(bearing);
-const point = (u, v) => [62.61 + u * c + v * s, -21.83 - u * s + v * c];
+const point = (u: number, v: number): [number, number] => [
+  62.61 + u * c + v * s,
+  -21.83 - u * s + v * c,
+];
 const stations = [-14.61, -8.21, -1.81, 4.59];
 const gardenTrees = [
   [49.776, -32.623, 0, 0.697, 1.419],
@@ -145,7 +150,16 @@ const seats = [
   [73.797, -40.227, 0.39],
   [56.385, 7.482, 3.108],
 ];
-function footprint(b, x, z, w, d, h, a, y = 0) {
+function footprint(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  h: number,
+  a: number,
+  y = 0,
+) {
   const dx = Math.cos(a) * (w - d) * 0.5;
   const dz = -Math.sin(a) * (w - d) * 0.5;
   b.walls
@@ -155,11 +169,12 @@ function footprint(b, x, z, w, d, h, a, y = 0) {
   if (!y) groveContact(b, x, z, w * 1.61, d * 1.88, 0.038, a);
 }
 
-export function rockGarden(b, data) {
+export function rockGarden(b: Build, data: Campus) {
   data.trees.push(...gardenTrees);
   for (const [x, z, , size] of gardenTrees)
     groveContact(b, x, z, size * 6, size * 5.7, 0.012);
-  for (const rock of specimens) footprint(b, ...rock);
+  for (const rock of specimens)
+    footprint(b, ...(rock as [number, number, number, number, number, number]));
   for (const [x, z, a] of seats) {
     footprint(b, x, z, 2.05, 0.747, 0.94, a);
     const dx = Math.cos(a) * 1.314,
@@ -206,8 +221,12 @@ export function rockGarden(b, data) {
   );
 }
 
-export function pergolaVines(bed, berry, shrub) {
-  const vines = [];
+export function pergolaVines(
+  bed: (asset: any, width: number, points: number[][], scale: number) => void,
+  berry: any,
+  shrub: any,
+) {
+  const vines: number[][] = [];
   for (const u of stations)
     for (const v of [-1.884, 1.884]) {
       const [x, z] = point(u, v);

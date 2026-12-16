@@ -7,13 +7,13 @@ export const towerSteps = {
   width: 2.68, rise: 0.15, base: 0.019,
 };
 
-function steps(run, d) {
+function steps(run: { count: number; tread: number; landing: number }, d: number) {
   if (d < 0 || d > run.landing + (run.count - 1) * run.tread) return;
   const i = Math.max(0, Math.ceil((d - run.landing) / run.tread));
   return towerSteps.base + (run.count - i) * towerSteps.rise;
 }
 
-export function kingDupontWestLevel(x, z) {
+export function kingDupontWestLevel(x: number, z: number) {
   if (x < 1286 || x > 1293 || z < 1256 || z > 1261) return;
   const [r, s] = westFronts.local(x, z);
   if (Math.abs(s - 879.755) < towerSteps.width / 2) return steps(towerSteps.king, r + 14.91);
@@ -25,7 +25,7 @@ export const bistro = {
   chair: 0.714, height: 0.479,
 };
 
-export function kingDupontWestSeatNear(x, z, y) {
+export function kingDupontWestSeatNear(x: number, z: number, y: number) {
   if (x < 1295 || x > 1300 || z < 1230 || z > 1241 || Math.abs(y) > 0.14) return;
   const [r, s] = westFronts.local(x, z);
   for (const [i, [a, b]] of bistro.tables.entries()) {

@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { textures } from "./build.ts";
 import { eastGrade } from "./east-grade.ts";
 import { drape } from "./paving.ts";
@@ -5,7 +7,7 @@ import { roomPlates } from "./room-plates.ts";
 import { ec2Doors, ec2Frame, ec2Levels, ec2Walls } from "./ec2-floor.ts";
 import { portals } from "./ec2-plan.ts";
 
-function address(b) {
+function address(b: Build) {
   const [[u, v, out]] = portals;
   const a = ec2Frame.angle + out;
   const [x, z] = ec2Frame.point(u, v);
@@ -48,7 +50,7 @@ function address(b) {
       g.fillRect(w * 0.11, t, w * 0.811, 2);
       g.fillStyle = "#f1c331";
       g.font = "bold " + h * 0.061 + "px Arial";
-      g.fillText(i + 1, w * 0.113, t + 0.103 * h);
+      g.fillText((i + 1) as any, w * 0.113, t + 0.103 * h);
       g.fillStyle = "#fbf7ee";
       g.font = h * 0.047 + "px Arial";
       g.fillText(title, w * 0.22, t + 0.098 * h, w * 0.708);
@@ -69,7 +71,7 @@ function address(b) {
 }
 
 // Two four-hoop frames sit across the joints in the concrete east apron.
-function bicyclePad(b) {
+function bicyclePad(b: Build) {
   drape(
     b,
     [
@@ -118,7 +120,7 @@ function bicyclePad(b) {
       .add([392.378, start], [392.378, start + 3.155], 0.478, false);
   }
 }
-function southBays(b) {
+function southBays(b: Build) {
   // Keep the cutouts between the bay heads clear for people on the walk.
   for (const x of [370.681, 376.198, 381.642]) {
     const z = -237.712 + (x - 370.681) * 0.01;
@@ -177,7 +179,7 @@ function southBays(b) {
   }
 }
 
-export function eastCampusTwo(b, data) {
+export function eastCampusTwo(b: Build, data: Campus) {
   ec2Walls(b.walls);
   bicyclePad(b);
   southBays(b);

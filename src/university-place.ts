@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { canvas, textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { ringGrade } from "./ring-grade.ts";
@@ -8,7 +10,7 @@ import { southCourts } from "./south-courts.ts";
 import { layers } from "./uwp-walls.ts";
 import { uwpRows, bayPoint } from "./uwp-parking.ts";
 
-export function uwpLot(p) {
+export function uwpLot(p: number[][]) {
   return p[0][0] === 575.87 || p[0][0] === 652.25 || p[0][0] === 564.19 ||
     p[0][0] === 613.07 || p[0][0] === 544.41;
 }
@@ -42,7 +44,7 @@ const oldWalks = new Set([
   "602.32,206.23",
   "668.8,187.8",
 ]);
-export function uwpPath(t, p) {
+export function uwpPath(t: string, p: number[][]) {
   const [x, z] = p[0];
   if (x < 471 || x > 675 || z < 187) return false;
   if (t === "service")
@@ -79,12 +81,12 @@ function visitorPaint() {
   });
   return paint;
 }
-function parking(p) {
+function parking(p: ReturnType<typeof ringPaving>) {
   const accessible = visitorPaint();
   courtDrives(p,accessible);
   for (const [key, row] of Object.entries(uwpRows)) {
     const [, , a, , n, d] = row;
-    const pt = (i, v) => bayPoint(row, i, v);
+    const pt = (i: number, v: number) => bayPoint(row, i, v);
     const parallel = key === "parallel";
     p.slab([pt(0, 0), pt(n, 0), pt(n, d), pt(0, d)], t.road, 0.017);
     p.curb([pt(0, d), pt(n, d)], d > 0 ? -1 : 1);
@@ -109,7 +111,7 @@ function parking(p) {
   }
   // Wider bay and striped access aisle just west of the Wilmot entrance.
   const w = [543.96, 203.39, 0.147, 1];
-  const pt = (i, d) => bayPoint(w, i, d);
+  const pt = (i: number, d: number) => bayPoint(w, i, d);
   p.slab([pt(0, 0), pt(5.29, 0), pt(5.29, 5.56), pt(0, 5.56)], t.road, 0.018);
   p.decal(...pt(1.77, 2.21), w[2], 1.245, 1.405, 0, 0.043, accessible);
   for (const i of [0, 3.51, 5.28])
@@ -126,7 +128,7 @@ function parking(p) {
 
 // Two edges for each lane. The Laurel curve and flag court have a wider
 // outside radius than the verge in front of Wilmot.
-export function universityPlace(b, p) {
+export function universityPlace(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, layers);
   southCourts(b, p);
   towerApproaches(b, p);
@@ -188,10 +190,10 @@ export function universityPlace(b, p) {
       372,
     );
   }
-  const road = (points, h = 0.015) => p.slab(points, t.road, h);
-  const walk = (edge, w = 2.19, h = 0.039) => p.stripe(edge, w, t.path, h);
-  const apron = (points, h = 0.045) => p.slab(points, t.path, h);
-  const band = (lanes, depth = 0.015) =>
+  const road = (points: number[][], h = 0.015) => p.slab(points, t.road, h);
+  const walk = (edge: number[][], w = 2.19, h = 0.039) => p.stripe(edge, w, t.path, h);
+  const apron = (points: number[][], h = 0.045) => p.slab(points, t.path, h);
+  const band = (lanes: number[][], depth = 0.015) =>
     p.band(
       lanes.map((a) => a.slice(0, 2)),
       lanes.map((a) => a.slice(-2)),

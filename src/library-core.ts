@@ -1,3 +1,7 @@
+import type { Build } from "./build.ts";
+import type { Walls } from "./motion.ts";
+import type { Flight } from "./levels.ts";
+import type { libraryLift } from "./library-lift.ts";
 import { journalGround } from "./porter-interior.ts";
 import { serviceFront } from "./porter-fixed.ts";
 import * as T from "three";
@@ -20,7 +24,9 @@ const chalk = 0xebe7d9,
 export const liftHole = rect(54.064, 187.962, 56.283, 193.687);
 const tile = new T.MeshStandardMaterial({ color: 0xdcd9cf, roughness: 0.814 });
 tile.onBeforeCompile = acousticTile;
-let vinyl, timber, polished;
+let vinyl: T.MeshStandardMaterial,
+  timber: T.MeshStandardMaterial,
+  polished: T.MeshStandardMaterial;
 function readingFloor() {
   if (!polished) {
     polished = speckled().clone();
@@ -50,7 +56,7 @@ function speckled() {
   }
   return vinyl;
 }
-export function plate(b, n, height) {
+export function plate(b: Build, n: number, height: number) {
   const f =
     n === 1
       ? [36.619, 164.033, 87.699, 215.213]
@@ -61,7 +67,7 @@ export function plate(b, n, height) {
           : n === 4
             ? [49.368, 176.828, 74.952, 202.412]
             : [46.206, 173.666, 78.114, 205.574];
-  const p = rect(...f);
+  const p = rect(...(f as [number, number, number, number]));
   const groundHoles = [liftHole],
     ceilingHoles = [liftHole];
   for (const w of wells) {
@@ -100,7 +106,7 @@ export function plate(b, n, height) {
   if (n === 3) {
     // Stop the beams at the same edges as the ceiling around each stair.
     for (const x of [41.825, 50.747, 59.645, 68.486, 77.372, 84.968]) {
-      const beam = (a, z) =>
+      const beam = (a: number, z: number) =>
         b.box(x, height - 0.12, (a + z) / 2, 0.233, 0.235, z - a, 0xb2aaa1);
       const hole = ceilingHoles.find(
         ([[l], [r]]) => x + 0.233 / 2 > l && x - 0.233 / 2 < r,
@@ -120,7 +126,7 @@ export function plate(b, n, height) {
     );
   }
 }
-function flightMesh(b, f) {
+function flightMesh(b: Build, f: Flight) {
   const { width, steps, run, angle, at, surface, low, high } = f;
   const step = run / steps,
     rise = (high - low) / steps;
@@ -155,7 +161,7 @@ function flightMesh(b, f) {
     Math.atan2(high - low, run),
   );
   for (const v of [-0.894, 0.894]) {
-    const p = (u, y) => {
+    const p = (u: number, y: number): [number, number, number] => {
       const [x, z] = at(u, v);
       return [x, surface(u) + y, z];
     };
@@ -164,7 +170,12 @@ function flightMesh(b, f) {
       b.tube(p((i * run) / 4, -0.09), p((i * run) / 4, 0.896), 0.038, 0x514b48);
   }
 }
-export function returns(b, w, index, n) {
+export function returns(
+  b: Build,
+  w: (typeof wells)[number],
+  index: number,
+  n: number,
+) {
   const run = stairRuns[index][n - 1];
   if (!run) return;
   const { up, back, mid } = run;
@@ -186,8 +197,8 @@ export function returns(b, w, index, n) {
     );
   taskLight(b, w.x, mid + 2.58, w.end - 0.4, 1.827);
 }
-export function registerStaircase(walls, w) {
-  const all = walls.between(levels[1] - 0.83, levels[w.top] + 1.8);
+export function registerStaircase(walls: Walls, w: (typeof wells)[number]) {
+  const all = walls.between(levels[1]! - 0.83, levels[w.top]! + 1.8);
   for (const s of [-1, 1]) {
     all.add([w.x + s * 2.064, w.start], [w.x + s * 2.064, w.end], 0.078);
   }
@@ -195,26 +206,32 @@ export function registerStaircase(walls, w) {
   all.add([w.x, w.start + 0.096], [w.x, w.turn - 0.038], 0.079);
   // Blank off the unused half of the well at both terminals.
   walls
-    .between(levels[1] - 0.61, levels[1] + 0.654)
+    .between(levels[1]! - 0.61, levels[1]! + 0.654)
     .add([w.x, w.start], [w.x + 2.072, w.start], 0.068);
   walls
-    .between(levels[w.top] - 0.614, levels[w.top] + 0.606)
+    .between(levels[w.top]! - 0.614, levels[w.top]! + 0.606)
     .add([w.x - 2.074, w.start], [w.x, w.start], 0.068);
 }
-function shaftWalls(b, n, H, w, index) {
+function shaftWalls(
+  b: Build,
+  n: number,
+  H: number,
+  w: (typeof wells)[number],
+  index: number,
+) {
   const x = w.x,
     front = landingFront(n, index);
-  const floorH = n === w.top ? H : levels[n + 1] - levels[n];
+  const floorH = n === w.top ? H : levels[n + 1]! - levels[n]!;
   const lintel = n === w.top ? H : floorH - 0.036;
   const openings = stairEntries.filter(
     (d) => d.well === index && d.storey === n,
   );
   // A jamb gap cuts the actual wall and the skirting. The shaft guards
   // start beyond these openings, alongside the steps.
-  function segment(side, a, c) {
+  function segment(side: number, a: number, c: number) {
     if (c - a < 0.001) return;
     const u = x + side * 2.078;
-    const ends = (v) => (side ? [u, v] : [v, front]);
+    const ends = (v: number): [number, number] => (side ? [u, v] : [v, front]);
     const width = side ? 0.136 : 0.146;
     const h = side ? floorH : lintel;
     b.line(ends(a), ends(c), h / 2, width, h, chalk);
@@ -222,7 +239,7 @@ function shaftWalls(b, n, H, w, index) {
     if (side) c = Math.min(c, w.start);
     if (c > a) b.walls.add(ends(a), ends(c), width / 2);
   }
-  function close(side, a, c) {
+  function close(side: number, a: number, c: number) {
     const d = openings.find((e) => e.side === side);
     if (!d) {
       segment(side, a, c);
@@ -313,7 +330,12 @@ function shaftWalls(b, n, H, w, index) {
   }
   taskLight(b, x, Math.min(2.916, H - 0.085), w.start - 0.681);
 }
-export function cores(b, n, h, lift) {
+export function cores(
+  b: Build,
+  n: number,
+  h: number,
+  lift: ReturnType<typeof libraryLift>,
+) {
   for (const [index, w] of wells.entries())
     if (n <= w.top) shaftWalls(b, n, h, w, index);
   lift.landing(b, n, h);
@@ -346,7 +368,7 @@ export function cores(b, n, h, lift) {
         const y = H * (0.942 - (i - 1) * 0.084);
         g.font = "bold 36px Arial";
         g.fillStyle = i === n ? "#ffcf2b" : "#ffffff";
-        g.fillText(i, 24, y);
+        g.fillText(i as any, 24, y);
         g.font = "32px Arial";
         g.fillText(directory[i], 94, y, 392);
       }

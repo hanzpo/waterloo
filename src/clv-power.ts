@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { axes } from "./plan.ts";
 import { lakeGrade } from "./clv-grade.ts";
@@ -22,7 +23,7 @@ const square = [
   [1, 0],
 ];
 
-export function villageLines(b) {
+export function villageLines(b: Build) {
   const steel = new MeshStandardMaterial({
     color: 0x828986,
     side: DoubleSide,
@@ -30,29 +31,38 @@ export function villageLines(b) {
     roughness: 0.68,
   });
   const cable = new MeshStandardMaterial({ color: 0x27282a, side: DoubleSide });
-  let previous;
+  let previous!: number[][];
   for (const [i, [x, z, height]] of masts.entries()) {
     const base = lakeGrade(x, z) ?? 0;
     const peak = base + height;
     const frame = axes(x, z, 0.425);
-    function at(u, y, v) {
+    function at(u: number, y: number, v: number): [number, number, number] {
       const [X, Z] = frame.point(u, v);
       return [X, y, Z];
     }
     // Thin angle stock on the main legs. A brace between them needs
     // only one strip in the plane of the corresponding tower face.
-    function strip(a, c, du, dv) {
-      const ends = (p) => [
+    function strip(
+      a: [number, number, number],
+      c: number[],
+      du: number,
+      dv: number,
+    ) {
+      const ends = (p: number[]): [number[], number[]] => [
         at(p[0] - du, p[1], p[2] - dv),
         at(p[0] + du, p[1], p[2] + dv),
       ];
       b.face([...ends(a), ...ends(c).reverse()], steel, square);
     }
-    function leg(a, c, w) {
+    function leg(
+      a: [number, number, number],
+      c: [number, number, number],
+      w: number,
+    ) {
       strip(a, c, w, 0);
       strip(a, c, 0, w);
     }
-    function tie(a, c, w) {
+    function tie(a: number[], c: number[], w: number) {
       b.face(
         [a, c].flatMap(([u, y, v], j) => {
           const s = j ? -w : w;
@@ -78,7 +88,12 @@ export function villageLines(b) {
       [peak - 2.85, 1.08],
       [peak, 1.08],
     ];
-    const corners = ([y, w]) => [
+    const corners = ([y, w]: number[]): [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ] => [
       [-w, y, -w],
       [w, y, -w],
       [w, y, w],
@@ -114,7 +129,7 @@ export function villageLines(b) {
         strip(below[next], above[k], d, 0.052 - d);
       }
     }
-    const contacts = [];
+    const contacts: number[][] = [];
     for (const [drop, span] of crossarms) {
       const y = peak - drop;
       for (const s of [-1, 1]) {
@@ -122,7 +137,10 @@ export function villageLines(b) {
           const foot = [rail * 1.08, y, s * 1.08],
             end = [rail * 0.38, y, s * (span + 0.58)];
           tie(foot, end, 0.079);
-          const point = (fraction, h) => [
+          const point = (
+            fraction: number,
+            h: number,
+          ): [number, number, number] => [
             rail * (1.08 - 0.7 * fraction),
             y + h * 2.25 * (1 - fraction),
             s * (1.08 + (span - 0.5) * fraction),
@@ -154,7 +172,7 @@ export function villageLines(b) {
       const sag = i === 1 ? 4.164 : 5.532;
       for (const [index, end] of contacts.entries()) {
         const start = previous[index];
-        let last;
+        let last!: number[][];
         for (let j = 0; j <= 14; j++) {
           const k = j / 14;
           const X = start[0] + k * (end[0] - start[0]);

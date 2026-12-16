@@ -1,6 +1,6 @@
 // Wall runs and aisles in metres relative to the 232 King Street North.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-0.413,6.764,0.129,1,[[-18.947,8.925,19.771,8.925,19.771,-9.864,-18.947,-9.864]]],
   [-0.403,6.764,0.142,1,[[-18.947,-9.8635,-18.947,-1.4905],[-18.947,0.5515,-18.947,8.9245]]],
   [-0.536,2.963,0.082,1,[[-5.874,-9.864,-5.874,8.925]]],

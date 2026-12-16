@@ -2,9 +2,16 @@ import { outlets } from "./directory.ts";
 import { fncc } from "./fred-nichols.ts";
 import { dining } from "./laurier-dining.ts";
 
-export function laurierDining(actions) {
-  function counter(building, index, u, v, y, face) {
-    const store = outlets[building][index];
+export function laurierDining(actions: any) {
+  function counter(
+    building: string,
+    index: number,
+    u: number,
+    v: number,
+    y: number,
+    face: number,
+  ) {
+    const store = outlets[building as keyof typeof outlets][index];
     const [x, z] = (building === "FNCC" ? fncc : dining).point(u, v);
     actions.push({
       building,

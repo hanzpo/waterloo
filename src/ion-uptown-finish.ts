@@ -1,8 +1,15 @@
+import type { SceneMesh } from "./types.ts";
+import type { CanvasTexture, MeshStandardMaterial, Texture } from "three";
 import { DoubleSide, RepeatWrapping } from "three";
 import { animatedSigns } from "./ion-uptown-signals.ts";
 import { canvas, kingStreetAtlas, texture } from "./build.ts";
 
-let graphics, frit, terminal, railing, northfield, research;
+let graphics: Texture,
+  frit: CanvasTexture,
+  terminal: Texture,
+  railing: CanvasTexture,
+  northfield: Texture,
+  research: Texture;
 
 export function ionWayfinding() {
   if (!graphics) {
@@ -28,7 +35,11 @@ function canopy() {
   return map;
 }
 
-export function finishIon(mesh, name, textures) {
+export function finishIon(
+  mesh: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   const m = mesh.material;
   if (
     name === "ION • Northfield" ||

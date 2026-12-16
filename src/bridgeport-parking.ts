@@ -1,7 +1,7 @@
 import { bridgeport, parkingRows, stallWidth, stallDepth } from "./bridgeport-lot.ts";
 
-export function bridgeportParking(colors) {
-  const batches = [{ type: 0, poses: [] }, { type: 1, poses: [] }];
+export function bridgeportParking(colors: number[]) {
+  const batches = [{ type: 0, poses: [] as number[][] }, { type: 1, poses: [] }];
   // The aerial shows heavy use by Walmart and a much quieter rear court.
   // Keep the first stalls, cart returns and the original city cars free.
   const occupancy = [

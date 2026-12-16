@@ -1,3 +1,8 @@
+import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { World } from "./world.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Campus, Point } from "./types.ts";
+import type { PlanDoor } from "./plan.ts";
 import { cycleReturn } from "./rock-steps.ts";
 import { DoubleSide } from "three";
 import { Build, textures as t } from "./build.ts";
@@ -14,7 +19,7 @@ import {
 } from "./rock-court-grade.ts";
 import { gardenPlanting, streetFurniture } from "./rock-planting.ts";
 
-export function installBreak(world, loader) {
+export function installBreak(world: World, loader: GLTFLoader) {
   furnishRoom(
     world,
     loader,
@@ -22,7 +27,12 @@ export function installBreak(world, loader) {
   );
 }
 
-const rect = (l, r, n, s) => [
+const rect = (
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [l, n],
   [r, n],
   [r, s],
@@ -30,7 +40,7 @@ const rect = (l, r, n, s) => [
 ];
 const pad = rect(pool.x - 4, pool.x + 4, pool.z - 4, pool.z + 4);
 
-function square(b, cast) {
+function square(b: Build, cast: MeshStandardMaterial) {
   const { x, z, halfX, halfZ, waterY, deck } = pool;
   const opening = rect(x - halfX, x + halfX, z - halfZ, z + halfZ);
   const lip = rect(x - 1.8, x + 1.8, z - 1.7, z + 1.7);
@@ -63,7 +73,15 @@ function square(b, cast) {
 
 // The weathered planks run continuously across the two bays. Use the
 // narrow strip of grain along each board for the exposed end and edge.
-function plank(b, material, point, half, offset, u0, v0) {
+function plank(
+  b: Build,
+  material: MeshStandardMaterial,
+  point: (u: number, v: number) => Point,
+  half: number,
+  offset: number,
+  u0: number,
+  v0: number,
+) {
   const w = 0.053,
     h = pool.deck + 0.432;
   const corners = [
@@ -72,8 +90,8 @@ function plank(b, material, point, half, offset, u0, v0) {
     [half, offset + w],
     [-half, offset + w],
   ];
-  const vertex = (i, y) => {
-    const [x, z] = point(...corners[i]);
+  const vertex = (i: number, y: number): [number, number, number] => {
+    const [x, z] = point(...(corners[i] as [number, number]));
     return [x, y, z];
   };
   b.face(
@@ -100,7 +118,29 @@ function plank(b, material, point, half, offset, u0, v0) {
 
 // Sweep one continuous eight-sided galvanized rail over the timber, with
 // short radiused bends, both end returns and the circular anchor collars.
-function divider(b, mat, frame, u) {
+export interface FrameParts {
+  length: number;
+  places: number;
+  angle: number;
+  point: (u: number, v: number) => Point;
+  local: (x: number, z: number) => Point;
+  door: (
+    building: string,
+    u: number,
+    v: number,
+    a: number,
+    width: number,
+    y: number,
+    internal?: boolean,
+  ) => PlanDoor;
+}
+
+function divider(
+  b: Build,
+  mat: MeshStandardMaterial,
+  frame: FrameParts,
+  u: number,
+) {
   const { point, angle } = frame;
   const path = [[-0.294, 0.099, -1, 0]];
   for (let i = 0; i <= 4; i++) {
@@ -116,9 +156,9 @@ function divider(b, mat, frame, u) {
     path.push([0.239 + 0.055 * s, 0.631 + 0.055 * c, s, c]);
   }
   path.push([0.294, 0.099, 1, 0]);
-  const pos = [],
-    uv = [],
-    indices = [];
+  const pos: number[][] = [],
+    uv: number[][] = [],
+    indices: number[] = [];
   for (const [i, [v, h, n, k]] of path.entries()) {
     for (let j = 0; j < 8; j++) {
       const a = (j * Math.PI) / 4,
@@ -156,7 +196,7 @@ function divider(b, mat, frame, u) {
   }
 }
 
-function benches(b, cast) {
+function benches(b: Build, cast: MeshStandardMaterial) {
   const cedar = t.wood.clone();
   cedar.name = "Break · silvered cedar";
   cedar.color.setRGB(1.292, 1.919, 2.754);
@@ -217,7 +257,7 @@ function benches(b, cast) {
 // The campus MC shell has its own higher ground floor. Follow the existing
 // projecting base course down to the gravel along the two exterior faces.
 // The terrain turns back to zero behind this facing, inside the wall.
-function foundation(b) {
+function foundation(b: Build) {
   const south = -58.419;
   const perimeter = [
     [65.546, south],
@@ -240,14 +280,51 @@ function foundation(b) {
     b.walls.between(-3.15, 0.269).add(a, c, 0.018);
   }
   for (let x = 67.581; x < 85.42; x += 2.198) {
-    const bottom = courtSurface.height(x, -58.412);
+    const bottom = courtSurface.height(x, -58.412)!;
     const y = bottom + 0.016;
     b.box(x, y / 2, south + 0.003, 0.013, -y, 0.006, 0x716c60);
   }
 }
 
-function paths(b) {
-  const draw = (...args) => courtSurface.draw(b, ...args);
+function paths(b: Build) {
+  const draw = (
+    ...args: (
+      | [[number, number], [number, number], [number, number], [number, number]]
+      | MeshStandardMaterial
+      | number
+      | number[][][]
+      | number[][]
+    )[]
+  ) =>
+    courtSurface.draw(
+      b,
+      ...(args as [
+        (
+          | number
+          | MeshStandardMaterial
+          | number[][]
+          | number[][][]
+          | [
+              [number, number],
+              [number, number],
+              [number, number],
+              [number, number],
+            ]
+        ),
+        (
+          | number
+          | MeshStandardMaterial
+          | number[][]
+          | number[][][]
+          | [
+              [number, number],
+              [number, number],
+              [number, number],
+              [number, number],
+            ]
+        ),
+      ]),
+    );
   // Through route between MC and the east return of the garden. The gravel
   // banks, walking surface, concrete along MC and pavers meet at shared
   // surveyed edges. The aperture for the red pad includes the entire pool.
@@ -394,7 +471,7 @@ function paths(b) {
   draw(rect(97.853, 98.041, -48.57, -38.052), t.road, [], 0.022);
 }
 
-export function rockCourt(b, data) {
+export function rockCourt(b: Build, data: Campus) {
   // Remove the old generalized water polygon before the outdoor water
   // pass adds its flat sheet and perimeter. All four benches are placed here.
   data.water = data.water.filter((p) => p[0][0] !== 86.65 || p[0][1] !== -50.4);

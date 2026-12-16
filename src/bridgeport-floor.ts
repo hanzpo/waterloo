@@ -3,7 +3,7 @@ import { apron, bridgeport } from "./bridgeport-lot.ts";
 
 export const marketFloor = 0.084;
 
-function market(building, u, v, angle, plan) {
+function market(building: string, u: number, v: number, angle: number, plan: number[][]) {
   const door = {
     ...bridgeport.door(building, u, v, angle, 2.68, marketFloor),
     kind: "slide",
@@ -25,7 +25,7 @@ export const markets = [
 
 export const bridgeportDoors = markets.map(({ door }) => door);
 
-export function marketPlace(index, name, aliases) {
+export function marketPlace(index: number, name: string, aliases: string) {
   const { door: { building: id, x, z, angle }, frame } = markets[index];
   return {
     id, name, x, z, angle, aliases, interior: name,
@@ -34,7 +34,7 @@ export function marketPlace(index, name, aliases) {
   };
 }
 
-export function bridgeportAt(x, z) {
+export function bridgeportAt(x: number, z: number) {
   if (x < 1890 || x > 2090 || z < 1020 || z > 1150) return;
   const [u, v] = bridgeport.local(x, z);
   return markets.find((m) => onPlan(u, v, m.plan))?.door.building;
@@ -45,7 +45,7 @@ const forecourt = [
   [1.3, 3.72], [95, 3.72], [100.7, -2.1], [105.4, -2.1],
   [142.6, -4.9], [164, -25.8], [172.1, -17.7], [144.3, 11.8], [1.3, 11.8],
 ];
-export function bridgeportGrade(x, z) {
+export function bridgeportGrade(x: number, z: number) {
   if (x > 2175 || z > 1170) return;
   const [u, v] = bridgeport.local(x, z);
   if (markets.some((m) => onPlan(u, v, m.plan))) return marketFloor;
@@ -53,8 +53,8 @@ export function bridgeportGrade(x, z) {
   if (onPlan(u, v, forecourt)) return 0.022;
 }
 
-export function marketFurniture(add) {
-  function bank(id, kind, count, u, v, w, d, pitch) {
+export function marketFurniture(add: (building: any, kind: any, i: any, u: any, v: any, w: any, d: any) => void) {
+  function bank(id: string, kind: string, count: number, u: number, v: number, w: number, d: number, pitch: number) {
     for (let i = 0; i < count; ++i)
       add(id, kind, i, u + i * pitch, v, w, d);
   }

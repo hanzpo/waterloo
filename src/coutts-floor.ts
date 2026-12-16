@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { planWalls } from "./plan-walk.ts";
 import { couttsGrade } from "./coutts-grade.ts";
 import { layers } from "./coutts-walls.ts";
@@ -5,12 +7,36 @@ import { layers } from "./coutts-walls.ts";
 // 011RCH_01FLR to 03FLR, registered at the centre of the lantern.
 // U points into the theatre from the well. V points towards DWE.
 export const centre = [197.39, 189.97];
-export const couttsPoint = (u, v) => [centre[0] + u, centre[1] + v];
+export const couttsPoint = (u: number, v: number): [number, number] => [
+  centre[0] + u,
+  centre[1] + v,
+];
 export const couttsFloors = [-6.6, -2.6, 1.34];
 const [first, second, third] = couttsFloors;
-const unit = (x) => Math.min(1, Math.max(0, x));
+const unit = (x: number) => Math.min(1, Math.max(0, x));
 
-function entry(name, u, v, y, angle, width, internal = false) {
+export interface Entry {
+  building: string;
+  x: number;
+  z: number;
+  y: number;
+  name: string;
+  angle: number;
+  width: number;
+  internal: boolean;
+  storey: number | undefined;
+  room?: any;
+}
+
+function entry(
+  name: string,
+  u: number,
+  v: number,
+  y: number,
+  angle: number,
+  width: number,
+  internal = false,
+) {
   const [x, z] = couttsPoint(u, v);
   return {
     building: "RCH",
@@ -23,9 +49,16 @@ function entry(name, u, v, y, angle, width, internal = false) {
     internal,
     // Both the gallery and stage must see the level-one discharge doors.
     storey: y === first ? undefined : couttsFloors.indexOf(y) + 1,
-  };
+  } as Entry;
 }
-function lecture(room, u, v, y, angle, width) {
+function lecture(
+  room: number,
+  u: number,
+  v: number,
+  y: number,
+  angle: number,
+  width: number,
+) {
   return {
     ...entry("RCH " + room, u, v, y, angle, width, true),
     room,
@@ -75,19 +108,19 @@ export const couttsDoors = [
   lecture(204, 1.968, 17.704, second, west, 1.311),
 ];
 
-export function couttsWalls(walls) {
+export function couttsWalls(walls: Walls) {
   planWalls(walls, layers, couttsPoint);
 }
-function vestibule(u, d) {
+function vestibule(u: number, d: number) {
   return u > -6.2 && u < -1.06 && d >= 18.72 && d <= 21.54;
 }
-function tunnel(u, v) {
+function tunnel(u: number, v: number) {
   return (
     (v > 18.72 && v <= 28.12 && u > -5.58 && u < -1.68) ||
     (v < -18.72 && v >= -24.99 && u > 1.971 && u < 5.794)
   );
 }
-function inside(u, d) {
+function inside(u: number, d: number) {
   if (u < -28.26 || u > 36.37 || d > 18.72) return false;
   if (u < aWest)
     return (
@@ -106,7 +139,7 @@ const aWest = -17.51;
 // The west lane climbs to the half landing. The east lane returns.
 // Select the closest pair of runs before choosing a floor. This lets
 // a player turn on either landing without snapping to another storey.
-function staircase(u, d, h) {
+function staircase(u: number, d: number, h: any) {
   if (u < -21.962 || u > -18.154 || d < 7.265 || d > 11.46) return;
   const f = unit((d - 7.265) / 2.671) * 0.5;
   const t = u < -20.058 ? f : 1 - f;
@@ -114,7 +147,7 @@ function staircase(u, d, h) {
     b = second + (third - second) * t;
   return Math.abs(a - h) < Math.abs(b - h) ? a : b;
 }
-function roomRake(u, v, y) {
+function roomRake(u: number, v: number, y: number) {
   const d = Math.abs(v);
   if (d <= 8.143) return y;
   if (y === first) {
@@ -131,18 +164,19 @@ function roomRake(u, v, y) {
     return y + 0.896 * unit((u - 3.742) / 8.652);
   return y;
 }
-export function couttsLevel(x, z, h = 0) {
+export function couttsLevel(x: number, z: number, h: number | Matrix4 = 0) {
   const grade = couttsGrade(x, z);
   if (grade === undefined) return;
   const u = x - centre[0],
     v = z - centre[1],
     d = Math.abs(v);
-  if (h < -1.05 && tunnel(u, v)) return second;
+  if ((h as number) < -1.05 && tunnel(u, v)) return second;
   if (vestibule(u, d)) return third;
   if (!inside(u, d)) return grade;
   const stairs = staircase(u, d, h);
   if (stairs !== undefined) return stairs;
-  const y = h < -4.6 ? first : h < -0.63 ? second : third;
+  const y =
+    (h as number) < -4.6 ? first : (h as number) < -0.63 ? second : third;
   const radius = Math.hypot(u - 16.02, v);
   if (y === third && u > 20.612 && d <= u - 16.02)
     return y + 1.744 * unit((radius - 10.153) / 8.2);
@@ -152,7 +186,7 @@ export function couttsLevel(x, z, h = 0) {
   return roomRake(u, v, y);
 }
 
-function roomAt(u, v, y) {
+function roomAt(u: number, v: number, y: number) {
   const d = Math.abs(v);
   if (y < -0.63 && u >= 18.34 && (d <= u - 16.02 || y < -4.6)) return 101;
   if (y > -0.63 && u > 20.614 && d < 8.83 + (u - 20.614) * 0.62)
@@ -175,7 +209,7 @@ function roomAt(u, v, y) {
     if (d > 8.179 && u > -1.706) return v < 0 ? 309 : 305;
   }
 }
-export function couttsLocation(x, z, h = 0) {
+export function couttsLocation(x: number, z: number, h = 0) {
   if (x < 169 || x > 234 || z < 164.9 || z > 218.1) return;
   const u = x - centre[0],
     v = z - centre[1],
@@ -198,7 +232,7 @@ export function couttsLocation(x, z, h = 0) {
 
 // Only take the chair immediately beside the player. Recompute the changing
 // chair pitch for each concentric row so the return point stays in the aisle.
-export function couttsSeatNear(x, z, y) {
+export function couttsSeatNear(x: number, z: number, y: number) {
   const u = x - centre[0],
     v = z - centre[1];
   if (u < 22.1 || u > 35.7 || Math.abs(v) > 8.51) return;
@@ -225,7 +259,7 @@ export function couttsSeatNear(x, z, y) {
   const span = centreR * sector - 0.606 - 0.666;
   const pitch = span / Math.max(1, Math.round(span / 0.578));
   const theta = a + (side * ((i ? 0.606 : 0.666) + pitch / 2)) / centreR;
-  const radial = (ang, radius) =>
+  const radial = (ang: number, radius: number) =>
     couttsPoint(16.02 + Math.cos(ang) * radius, Math.sin(ang) * radius);
   const [sx, sz] = radial(theta, centreR - 0.055);
   return {

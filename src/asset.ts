@@ -2,6 +2,6 @@
 // stable while editing a .blend and exporting new revisions to public/.
 const built =
   typeof __GAME_REVISIONS__ === "undefined" ? {} : __GAME_REVISIONS__;
-export function asset(path, versions = built) {
+export function asset(path: string, versions = built) {
   return versions[path] ? path + "?v=" + versions[path] : path;
 }

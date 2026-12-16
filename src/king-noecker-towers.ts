@@ -1,3 +1,6 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Build } from "./build.ts";
+import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
 import { site, balcony } from "./king-south-kit.ts";
 
@@ -7,23 +10,23 @@ const light = [0xf8f7f3, 0xf1ece5, 0xf1f4f5, 0xe2e6e7, 0xfffaf6];
 
 // Each upper facade panel contains four storeys. Partial panels stop
 // at the same horizontal joint as adjoining full-height runs.
-function flats(f, l, r, y, top, count, skin, pitch = 11.4) {
+function flats(f: Frontage | Build, l: number, r: number, y: number, top: number, count: number, skin: string, pitch = 11.4) {
   const n = Math.max(1, Math.round((r - l) / pitch));
   const bay = (r - l) / n, h = (top - y) / count;
   for (let j = 0; j < count; j += 4) {
     const run = Math.min(4, count - j);
     for (let i = 0; i < n; i++)
-      f.panel(l + i * bay, l + (i + 1) * bay, y + j * h, y + (j + run) * h, skin, 0,
-        light[(3 * j + i) % light.length], run / 4);
+      f.panel(l + i * bay, l + (i + 1) * bay, y + j * h, y + (j + run) * h, skin as any, 0,
+        light[(3 * j + i) % light.length] as any, run / 4);
   }
 }
 
-function band(f, l, r, y, top, skin, pitch = 4, color) {
+function band(f: any, l: number, r: number, y: number, top: number, skin: string, pitch = 4, color?: number | number[]) {
   f.bays(l, r, y, top, Math.max(1, Math.round((r - l) / pitch)), 1, skin, 0, color);
 }
 
-function shell(m, frame, points, bottom, top, draw, roof = "roof") {
-  const ring = points.map((p) => frame.point(...p));
+function shell(m: FrontageMesh, frame: Frame, points: number[][], bottom: number, top: number, draw: (f: any, i: any, w: any) => void, roof = "roof") {
+  const ring = points.map((p) => frame.point(...(p as [number])));
   if (roof) m.cap(ring, top, roof);
   return ring.map((a, i) => {
     const b = ring[(i + 1) % ring.length];
@@ -34,7 +37,7 @@ function shell(m, frame, points, bottom, top, draw, roof = "roof") {
   });
 }
 
-function surround(f, x, w, skin, top, shade, depth = .46) {
+function surround(f: any, x: number, w: number, skin: string, top: number, shade: string, depth = .46) {
   f.panel(x, x + w, -.09, top, skin);
   f.box(x - .12, x + .14, -.028, top - .24, 0, depth, shade);
   f.box(x + w - .14, x + w + .12, -.028, top - .24, 0, depth, shade);
@@ -43,12 +46,12 @@ function surround(f, x, w, skin, top, shade, depth = .46) {
     f.stop(u, u, depth - .13, .16, -.05, top);
 }
 
-function parapet(f, w, base, top, depth, skin = "metal", inset = .02) {
+function parapet(f: Pick<Build, "box" | "panel"> | Frontage, w: number, base: number, top: number, depth: number, skin = "metal", inset = .02) {
   f.box(inset, w - inset, base - .06, top, 0, depth, skin);
-  f.panel(w - inset, inset, base, top, skin);
+  f.panel(w - inset, inset, base, top, skin as any);
 }
 
-function mechanical(k, l, t, r, b, h, rise, skin = "steel") {
+function mechanical(k: ReturnType<typeof site>, l: number, t: number, r: number, b: number, h: number, rise: number, skin = "steel") {
   const faces = k.block(l, t, r, b, h, h + rise, skin);
   for (const f of [faces[0], faces[2]]) {
     const w = f.length * .69;
@@ -57,18 +60,18 @@ function mechanical(k, l, t, r, b, h, rise, skin = "steel") {
   k.block(l + .42, t + .19, r - .37, b - .24, h + rise, h + rise + .21, "alum");
 }
 
-function pier(m, f, x, d, h, w, skin) {
+function pier(m: FrontageMesh, f: any, x: number, d: number, h: number, w: number, skin: string) {
   f.box(x - w / 2, x + w / 2, -.02, h, d - w / 2, d + w / 2, skin, skin, true);
   m.collision(f.point(x, d), f.point(x, d), w * .65, -.05, h);
 }
 
-function planter(k, x, t, r, b) {
+function planter(k: ReturnType<typeof site>, x: number, t: number, r: number, b: number) {
   const walls = k.block(x, t, r, b, -.03, .48, "concrete", 0xe1ddd7, "concrete");
   for (const f of walls) f.stop(0, f.length, 0, .04, -.03, .51);
   k.block(x + .18, t + .18, r - .18, b - .18, .48, .51, "soil", undefined, "soil");
 }
 
-export function eastMarq(m) {
+export function eastMarq(m: FrontageMesh) {
   const frame = axes(1510, 600, 0), k = site(m, frame);
   const outline = [
     [40.12, -1.36], [25.54, -1.36], [25.54, 1.43], [7.02, 1.43], [7.02, 10.59],
@@ -76,7 +79,7 @@ export function eastMarq(m) {
     [21.88, 19.49], [21.88, 21.09], [28.96, 21.09], [28.96, 19.49],
     [38.69, 19.49], [38.69, 8.82], [40.12, 8.82],
   ];
-  const faces = shell(m, frame, outline, -.12, 30.41, (f, i, w) => {
+  const faces = shell(m, frame, outline, -.12, 30.41, (f: Frontage, i: number, w: number) => {
     const offset = w < 4;
     if (i === 5) {
       band(f, 0, 3.2, -.12, 3.64, "glass");
@@ -110,11 +113,11 @@ export function eastMarq(m) {
   k.block(7.89, 17.94, 16.8, 18.98, 30.41, 31.16, "louver");
 }
 
-export function westMarq(m) {
+export function westMarq(m: FrontageMesh) {
   const frame = axes(1430, 612, -.026), k = site(m, frame);
   const ring = [[38.86, -3.43], [29, -3.43], [29, -4.22], [16, -4.22], [16, -3.43],
     [4.08, -3.38], [4.08, 16.66], [38.86, 16.66]];
-  const front = shell(m, frame, ring, -.12, 34.18, (f, i, w) => {
+  const front = shell(m, frame, ring, -.12, 34.18, (f: Build, i: number, w: number) => {
     if (i === 7) {
       band(f, 0, 6.87, -.12, 3.98, "glass");
       surround(f, 6.87, 4.92, "marq167", 3.98, "alum");
@@ -129,17 +132,17 @@ export function westMarq(m) {
       return;
     }
     band(f, 0, w, -.12, 3.98, w < 2 ? "stone" : i === 5 ? "service" : "stonePair");
-    if (w < 2) f.panel(0, w, 3.98, 34.18, "concrete");
+    if (w < 2) f.panel(0, w, 3.98, 34.18, "concrete" as any);
     else if (i === 6) {
       flats(f, 0, 22.83, 3.98, 34.18, 10, "ruby");
       flats(f, 22.83, w, 3.98, 34.18, 10, "strip");
     } else flats(f, 0, w, 3.98, 34.18, 10, i === 2 ? "silver" : "ruby");
-    for (let j = 1; j < 10; j++) f.panel(0, w, 3.95 + 3.02 * j, 4.09 + 3.02 * j, "cream", .04);
+    for (let j = 1; j < 10; j++) f.panel(0, w, 3.95 + 3.02 * j, 4.09 + 3.02 * j, "cream" as any, .04);
   })[7];
   front.box(-.5, 20.32, 4.1, 4.57, 0, 4.24, "alum", "concrete");
   for (const x of [1.07, 6.44, 14.15, 19.43]) pier(m, front, x, 3.35, 4.1, .54, "concrete");
   shell(m, frame, [[38.86, -3.43], [11.36, -3.43], [11.36, 16.66], [38.86, 16.66]],
-    34.18, 40.35, (f, i, w) => {
+    34.18, 40.35, (f: Build, i: number, w: number) => {
       if (i === 3) {
         flats(f, 0, 15.12, 34.18, 40.35, 2, "ice");
         flats(f, 15.12, w, 34.18, 40.35, 2, "ruby");
@@ -150,7 +153,7 @@ export function westMarq(m) {
   k.block(29.35, 3.23, 33.77, 7.52, 40.35, 43.53, "louver");
 }
 
-function diagonal(f, low, high, floors, start) {
+function diagonal(f: any, low: number, high: number, floors: number, start: number) {
   const h = (high - low) / floors;
   for (let j = 0; j < floors; j += 4) {
     const end = Math.min(floors, j + 4);
@@ -159,10 +162,10 @@ function diagonal(f, low, high, floors, start) {
   }
 }
 
-export function kTwo(m, detail) {
+export function kTwo(m: FrontageMesh, detail: FrontageMesh) {
   const frame = axes(1495, 641, -.13), k = site(m, frame);
   shell(m, frame, [[41.24, -4.72], [31.2, -3.58], [31.2, -.8], [13.86, -.8],
-    [4.71, 7.31], [4.71, 21.61], [36.35, 21.61], [36.35, 15.14], [41.24, 15.14]], -.14, 9.18, (f, i, w) => {
+    [4.71, 7.31], [4.71, 21.61], [36.35, 21.61], [36.35, 15.14], [41.24, 15.14]], -.14, 9.18, (f: Build, i: number, w: number) => {
     if (i === 3) {
       band(f, 0, 4.3, -.14, 5.13, "glass");
       surround(f, 4.3, 4.48, "tower", 5.13, "alum");
@@ -170,12 +173,12 @@ export function kTwo(m, detail) {
       f.box(1.07, w - 1.07, 5.2, 5.55, 0, 1.6, "steel");
     } else band(f, 0, w, -.14, 5.13, i > 5 ? "service" : "glass");
     band(f, 0, w, 5.13, 8.85, i > 4 ? "dark" : "steel");
-    f.panel(0, w, 8.85, 9.18, "metal");
+    f.panel(0, w, 8.85, 9.18, "metal" as any);
   });
   const outline = [[41.18, -3.31], [31.76, -3.31], [31.76, -.22], [16.46, -.22],
     [16.46, 8.91], [5.08, 8.91], [6.61, 21.48], [26.12, 21.48],
     [26.12, 15.04], [41.18, 15.04]];
-  const faces = shell(m, frame, outline, 9.18, 42.18, (f, i, w) => {
+  const faces = shell(m, frame, outline, 9.18, 42.18, (f: Frontage, i: number, w: number) => {
     if (i === 2) diagonal(f, 9.18, 42.18, 11, 0);
     else if (i === 4) {
       f.bays(0, w * .52, 9.18, 42.18, 1, 6, "dark");
@@ -187,7 +190,7 @@ export function kTwo(m, detail) {
   });
   for (let j = 1; j < 11; j++) balcony(m, faces[5], .52, 9.34, 9.18 + 3 * j, 1.46);
   const high = shell(m, frame, [...outline.slice(0, 4), [16.46, 15.04], [41.18, 15.04]],
-    42.18, 69.66, (f, i, w) => {
+    42.18, 69.66, (f: Build, i: number, w: number) => {
       if (i === 3) diagonal(f, 42.18, 69.66, 9, 3);
       else flats(f, 0, w, 42.18, 69.66, 9, i < 2 ? "kWall" : "silver");
       parapet(f, w, 69.66, 70.32, .15, "metal", .16);
@@ -207,32 +210,32 @@ export function kTwo(m, detail) {
   for (const v of [4, 7.08, 10.18]) side.block(33.39, v, 37.21, v + 2.14, 69.66, 70.99, "louver");
 }
 
-export function vogue(m, detail) {
+export function vogue(m: FrontageMesh, detail: FrontageMesh) {
   const k = site(m, king);
   const base = [[-26.88, -44.43], [-58.98, -44.9], [-59.15, -28.91], [-64.85, -28.91],
     [-65.52, 7.87], [-27.93, 8.64]];
-  const lobby = shell(m, king, base, -.09, 10.62, (f, i, w) => {
+  const lobby = shell(m, king, base, -.09, 10.62, (f: Build, i: number, w: number) => {
     if (i === 5) {
       band(f, 0, 3.9, -.09, 4.22, "store");
       band(f, 3.9, 8.95, -.09, 4.22, "thg");
       band(f, 8.95, 12.45, -.09, 4.22, "store");
       band(f, 12.45, 16.97, -.09, 4.22, "cedar");
-      f.panel(16.97, 23.68, -.09, 4.22, "vogue");
+      f.panel(16.97, 23.68, -.09, 4.22, "vogue" as any);
       band(f, 23.68, 27.59, -.09, 4.22, "glass");
       band(f, 27.59, 38.78, -.09, 4.22, "meadow", 6);
       band(f, 38.78, 50.12, -.09, 4.22, "glass");
-      f.panel(50.12, w, -.09, 4.22, "cedar");
+      f.panel(50.12, w, -.09, 4.22, "cedar" as any);
       f.box(16.62, 24.03, 4.12, 4.3, 0, 1.21, "awning");
     } else band(f, 0, w, -.09, 4.22, i > 3 ? "glass" : "service", 5);
     band(f, 0, w, 4.22, 10.47, i > 3 ? "terra" : "striped", i > 3 ? 11 : 15);
-    f.panel(0, w, 10.47, 10.62, "metal");
+    f.panel(0, w, 10.47, 10.62, "metal" as any);
   })[5];
 
   const wing = [
     [-30.68, -41.86], [-49.09, -41.86], [-49.09, -28.17], [-51.37, -28.17],
     [-51.37, 4.28], [-35.03, 4.28], [-35.03, -5.86], [-30.68, -5.86],
   ];
-  const podium = shell(m, king, wing, 10.62, 49.87, (f, i, w) => {
+  const podium = shell(m, king, wing, 10.62, 49.87, (f: Frontage, i: number, w: number) => {
     if (i === 7) {
       f.bays(0, 3.31, 10.62, 49.87, 1, 8, "brick");
       flats(f, 3.31, 12.64, 10.62, 49.87, 13, "silver");
@@ -246,7 +249,7 @@ export function vogue(m, detail) {
     else flats(f, 0, w, 10.62, 49.87, 13, i === 5 ? "guard" : "basalt");
   });
   const tower = shell(m, king, wing.slice(0, 2).concat([[-49.09, -5.86], wing[7]]),
-    49.87, 65.15, (f, i, w) => {
+    49.87, 65.15, (f: Frontage, i: number, w: number) => {
       if (i === 3) {
         f.bays(0, 3.31, 49.87, 65.15, 1, 3, "brick");
         flats(f, 3.31, 12.64, 49.87, 65.15, 5, "silver");
@@ -280,18 +283,18 @@ export function vogue(m, detail) {
   }
 }
 
-export function one28(m, detail) {
+export function one28(m: FrontageMesh, detail: FrontageMesh) {
   const k = site(m, king);
   const block = [[28.54, 75.88], [5.72, 75.88], [5.72, 115.58], [10.72, 115.58],
     [10.72, 120.53], [35.97, 120.53], [35.97, 87.71], [28.54, 87.71]];
-  const street = shell(m, king, block, -.12, 10.58, (f, i, w) => {
+  const street = shell(m, king, block, -.12, 10.58, (f: Build, i: number, w: number) => {
     if (i === 1) {
       band(f, 0, 4.61, -.12, 4.37, "store");
-      f.panel(4.61, 9.87, -.12, 4.37, "kwc");
+      f.panel(4.61, 9.87, -.12, 4.37, "kwc" as any);
       band(f, 9.87, 16.33, -.12, 4.37, "glass");
       surround(f, 16.33, 5.9, "one", 4.37, "alum", .58);
       band(f, 22.23, 29.68, -.12, 4.37, "glass");
-      f.panel(29.68, 35.12, -.12, 4.37, "mastis");
+      f.panel(29.68, 35.12, -.12, 4.37, "mastis" as any);
       band(f, 35.12, w, -.12, 4.37, "store");
       flats(f, 0, 10.44, 4.37, 10.58, 2, "buff");
       flats(f, 10.44, 32.16, 4.37, 10.58, 2, "basalt");
@@ -307,7 +310,7 @@ export function one28(m, detail) {
     }
   })[1];
   const tower = shell(m, king, [[28.13, 83.81], [7.63, 83.81], [7.63, 115.19], [28.13, 115.19]],
-    10.58, 47.94, (f, i, w) => {
+    10.58, 47.94, (f: Frontage, i: number, w: number) => {
       if (i === 1) {
         flats(f, 0, 3.46, 10.58, 47.94, 12, "basalt");
         flats(f, 3.46, 10.11, 10.58, 47.94, 12, "ice");

@@ -1,7 +1,10 @@
+import type { GroundSheet } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const site = axes(251.3, -1091.42, -0.0075);
-const walks = [
+const walks: [number, number, number, number, string, number, number?, number?][] = [
   [-0.34, -3.52, 64.8, 0.36, "concrete", 0.031, 12],
   [64.8, -3.77, 71.6, 2.42, "paver", 0.035, 2, 2],
   [71.6, -3.82, 97.7, 2.2, "concrete", 0.032, 5],
@@ -17,7 +20,7 @@ const walks = [
   [-2.61, 15.85, -0.34, 37.78, "concrete", 0.032, 1, 5],
   [-19.94, 35.68, -2.61, 37.78, "concrete", 0.031, 4],
 ];
-const beds = [];
+const beds: number[][] = [];
 for (const [t, b] of [
   [51.23, 62.32],
   [68.36, 79.38],
@@ -34,7 +37,7 @@ for (const [l, r] of [
 ])
   beds.push([l, 34.81, r, 35.72]);
 
-export function evolv1Level(x, z) {
+export function evolv1Level(x: number, z: number) {
   const [u, v] = site.local(x, z);
   for (const [l, t, r, b] of beds) {
     if (u >= l && u <= r && v >= t && v <= b)
@@ -47,8 +50,8 @@ export function evolv1Level(x, z) {
 const concrete = 0xccc9be;
 const stripe = 0xf0eeea;
 
-export function approaches(mesh, at, road) {
-  function surface(l, t, r, b, skin = "concrete", height = 0.031, cols = 1, rows = 1) {
+export function approaches(mesh: FrontageMesh, at: (u: number, v: number) => Point, road: GroundSheet) {
+  function surface(l: number, t: number, r: number, b: number, skin: string | number = "concrete", height = 0.031, cols = 1, rows = 1) {
     const dx = (r - l) / cols,
       dz = (b - t) / rows;
     for (let i = 0; i < cols; i++)
@@ -58,8 +61,8 @@ export function approaches(mesh, at, road) {
         mesh.quad(at(x, z + dz), at(x + dx, z + dz), at(x + dx, z), at(x, z), height, height, skin);
       }
   }
-  function plot(l, t, r, b) {
-    const border = (d) => [at(l + d, t + d), at(l + d, b - d), at(r - d, b - d), at(r - d, t + d)];
+  function plot(l: number, t: number, r: number, b: number) {
+    const border = (d: number): [Point, Point, Point, Point] => [at(l + d, t + d), at(l + d, b - d), at(r - d, b - d), at(r - d, t + d)];
     const outer = border(0),
       inner = border(0.13);
     for (let i = 0; i < 4; i++) {
@@ -70,13 +73,13 @@ export function approaches(mesh, at, road) {
     }
     mesh.quad(...inner, 0.082, 0.082, "mulch");
   }
-  function stalls(l, r, n) {
+  function stalls(l: number, r: number, n: number) {
     for (let i = 0; i <= n; i++) {
       const x = l + (i * (r - l)) / n;
       surface(x - 0.043, 37.86, x + 0.043, 43.09, stripe, 0.026);
     }
   }
-  function access(l, r, lanes) {
+  function access(l: number, r: number, lanes: number[][]) {
     for (const [x, z] of lanes) surface(x - 0.66, z, x + 0.66, z + 1.24, "access", 0.025);
     for (const x of [l, r]) {
       surface(x - 0.04, 37.86, x + 0.04, 43.09, stripe, 0.026);
@@ -97,14 +100,14 @@ export function approaches(mesh, at, road) {
   }
 
   for (const walk of walks) surface(...walk);
-  for (const bed of beds) plot(...bed);
+  for (const bed of beds) plot(...(bed as [number, number, number, number]));
 
   // The mapped lot begins on a slight diagonal south of the sidewalk.
   for (const [x, u] of [
     [-15.7, 64.8],
     [71.6, 104],
   ]) {
-    const back = (a) => at(a, 39.06 - a * 0.01145);
+    const back = (a: number) => at(a, 39.06 - a * 0.01145);
     road?.polygon([at(x, 37.78), back(x), back(u), at(u, 37.78)], 0.014);
   }
   stalls(-15.2, 49.78, 23);

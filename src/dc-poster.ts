@@ -1,7 +1,8 @@
+import type { World } from "./world.ts";
 import * as T from "three";
 import { loadTexture } from "./image-texture.ts";
 
-export function installPoster(world, url) {
+export function installPoster(world: World, url: string) {
   const map = loadTexture(url);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;

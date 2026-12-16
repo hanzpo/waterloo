@@ -1,3 +1,4 @@
+import type { Car } from "./types.ts";
 import * as T from "three";
 import { bodyPaint, carFinish } from "./car-model.ts";
 import { mergeParts } from "./set-dressing.ts";
@@ -6,22 +7,26 @@ const solid = /^(paint_body|trim|tire)$/;
 
 // Parked cars close to the camera, with a cabin behind clear glass. All the
 // cars of one model share their draws, so a full row costs no more than one.
-export function showroom(limit) {
+export function showroom(limit: number) {
   const group = new T.Group();
   group.name = "Parked car cabins";
-  const sets = new Map();
+  const sets = new Map<any, T.InstancedMesh[]>();
   const color = new T.Color();
-  function add(model) {
+  function add(model: any) {
     if (sets.has(model) || !model.scenes?.[2]) return;
-    const meshes = [];
-    const part = (geometry, material, painted) => {
+    const meshes: T.InstancedMesh[] = [];
+    const part = (
+      geometry: any,
+      material: T.MeshStandardMaterial,
+      painted: boolean,
+    ) => {
       const mesh = new T.InstancedMesh(geometry, material, limit);
       mesh.name = "Parked car " + material.name;
       mesh.userData.drawOnly = true;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       if (painted) {
         mesh.setColorAt(0, color.set(0xffffff));
-        mesh.instanceColor.setUsage(T.DynamicDrawUsage);
+        mesh.instanceColor!.setUsage(T.DynamicDrawUsage);
       }
       mesh.castShadow = solid.test(material.name);
       mesh.receiveShadow = true;
@@ -48,11 +53,11 @@ export function showroom(limit) {
       part(geometry, material, false);
     sets.set(model, meshes);
   }
-  function show(cars, stand) {
+  function show(cars: any, stand: (car: Car) => T.Matrix4) {
     for (const [model, meshes] of sets) {
-      const mine = cars.filter((car) => car.model === model);
+      const mine = cars.filter((car: Car) => car.model === model);
       for (const mesh of meshes) {
-        mine.forEach((car, i) => {
+        mine.forEach((car: Car, i: number) => {
           mesh.setMatrixAt(i, stand(car));
           if (mesh.instanceColor) mesh.setColorAt(i, color.set(car.paint));
         });
@@ -65,5 +70,5 @@ export function showroom(limit) {
       }
     }
   }
-  return { group, add, show, has: (model) => sets.has(model) };
+  return { group, add, show, has: (model: any) => sets.has(model) };
 }

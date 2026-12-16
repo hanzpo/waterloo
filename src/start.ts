@@ -1,10 +1,12 @@
+import type { WebGLRenderer } from "three";
+import type { actorLibrary } from "./actor-library.ts";
 import { customLook, traitsOf, outerwear, saveProfile } from "./appearance.ts";
 import { choices, shuffle, standardFit, styled, swatches } from "./traits.ts";
 import { cleanName } from "./session.ts";
 import { studio } from "./studio.ts";
 import "./start.css";
 
-const paths = {
+const paths: Record<string, string> = {
   compare:
     "M12 2v20M8 4H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M3 12l5-5m-5 10 5-5m-3 8 3-3",
   shuffle:
@@ -28,11 +30,11 @@ const paths = {
   gear: "M10 14a4.25 4.25 0 1 1-8.5 0 4.25 4.25 0 1 1 8.5 0Zm12.5 0a4.25 4.25 0 1 1-8.5 0 4.25 4.25 0 1 1 8.5 0ZM10 14q2-2 4 0M2 12l3-7h2m15 7-3-7h-2",
   outfit: "m8 3-6 3 2 6 3-1v10h10V11l3 1 2-6-6-3a4 4 0 0 1-8 0",
 };
-const icon = (name) =>
+const icon = (name: string) =>
   `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
-const action = (id, label, symbol = id) =>
+const action = (id: string, label: string, symbol = id) =>
   `<button type="button" data-action="${id}" title="${label}" aria-label="${label}">${icon(symbol)}</button>`;
-const sections = [
+const sections: [string, number, string[]][] = [
   ["Body", 1, ["sex", "build", "face", "shape", "skin", "complexion"]],
   ["Face", 2, ["eyes", "iris", "otherEye", "nose", "jaw", "lips"]],
   ["Hair", 2, ["hair", "shade", "dye", "tips", "brow", "beard"]],
@@ -40,7 +42,7 @@ const sections = [
   ["Gear", 2, ["hat", "hatColour", "glasses", "earrings", "piercing", "metal"]],
   ["Outfit", 0, ["outfit", "fabric", "pattern", "accent", "pants", "shoes"]],
 ];
-const labels = {
+const labels: Record<string, string> = {
   build: "Build",
   shoulders: "Shoulders",
   chest: "Chest",
@@ -85,7 +87,7 @@ const labels = {
 };
 const buildFields = Object.keys(standardFit);
 
-function field(key) {
+function field(key: string) {
   const label = labels[key],
     list = choices[key];
   if (key === "sex")
@@ -116,7 +118,7 @@ function field(key) {
  </div>`;
 }
 
-function panel([name, , fields], i) {
+function panel([name, , fields]: (string | number | string[])[], i: number) {
   const fit =
     i === 0
       ? `
@@ -129,10 +131,10 @@ function panel([name, , fields], i) {
       ${buildFields.map(field).join("")}
     </div>`
       : "";
-  return `<div class="trait-page" data-section="${name.toLowerCase()}" role="tabpanel" id="page-${i}" aria-labelledby="tab-${i}" hidden>${fields.map(field).join("")}${fit}</div>`;
+  return `<div class="trait-page" data-section="${(name as any).toLowerCase()}" role="tabpanel" id="page-${i}" aria-labelledby="tab-${i}" hidden>${(fields as any).map(field).join("")}${fit}</div>`;
 }
 
-export function startScreen({ name, look, fresh }, game, done, { editing, signIn } = {}) {
+export function startScreen({ name, look, fresh }: any, game: { renderer: WebGLRenderer; cast: ReturnType<typeof actorLibrary>; avatar: any; pose: any }, done: (name: any, look: any) => void, { editing, signIn }: { editing?: boolean; signIn?: () => string } = {}) {
   const entryLook = look;
   const form = document.createElement("form");
   form.id = "start";
@@ -167,77 +169,77 @@ export function startScreen({ name, look, fresh }, game, done, { editing, signIn
    </div>`;
   document.body.classList.add("choosing");
   document.body.append(form);
-  const find = (s) => form.querySelector(s);
-  const all = (s) => [...form.querySelectorAll(s)];
-  const input = find("input"),
-    hint = find("small"),
+  const find = (s: string) => form.querySelector(s);
+  const all = (s: string) => [...form.querySelectorAll(s)];
+  const input = find("input")!,
+    hint = find("small")!,
     play = find("button[type=submit]");
   const stage = find(".stage"),
-    loading = find("[role=status]"),
+    loading = find("[role=status]")!,
     warning = find(".pack");
   const tabs = all("[role=tab]"),
     panels = all("[role=tabpanel]");
-  const tool = (id) => find('[data-action="' + id + '"]');
+  const tool = (id: string) => find('[data-action="' + id + '"]');
   const fit = find("#fit");
-  const compare = tool("compare"),
-    word = find(".word"),
+  const compare = tool("compare")!,
+    word = find(".word")!,
     title = word.textContent;
-  const preview = studio(game, stage);
-  const original = traitsOf(look);
+  const preview = studio(game, stage!);
+  const original = traitsOf(look as number);
   const before = customLook(original);
-  const edited = new Set();
-  let current = { ...original },
+  const edited = new Set<string | undefined>();
+  let current: Record<string, number> = { ...original },
     comparing = false,
     wait = 0,
     level = 1;
-  input.value = name;
+  (input as HTMLInputElement).value = name;
   function availableFields() {
     const basic = !game.cast.detailed;
-    warning.hidden = !basic;
-    tool("shuffle").hidden = basic;
-    const supported = (key) =>
+    (warning as HTMLElement).hidden = !basic;
+    (tool("shuffle") as HTMLElement).hidden = basic;
+    const supported = (key: string) =>
       !basic || ["sex", "outfit", "fabric"].includes(key);
     sections.forEach(([, , fields], i) => {
-      tabs[i].hidden = !fields.some(supported);
+      (tabs[i] as HTMLElement).hidden = !fields.some(supported);
       fields.forEach((key, j) => {
-        panels[i].children[j].hidden = !supported(key);
+        (panels[i].children[j] as HTMLElement).hidden = !supported(key);
       });
     });
   }
-  find(".pack button").onclick = async (e) => {
+  (find(".pack button") as HTMLElement).onclick = async (e: any) => {
     const b = e.currentTarget;
-    b.disabled = true;
+    (b as HTMLInputElement).disabled = true;
     try {
       await game.cast.retryPortrait();
       availableFields();
       update();
     } catch {
-      b.textContent = "Try again";
+      (b as HTMLElement).textContent = "Try again";
     } finally {
-      b.disabled = false;
+      (b as HTMLInputElement).disabled = false;
     }
   };
   function validate() {
-    const invalid = !cleanName(input.value);
-    input.setAttribute("aria-invalid", invalid && !!input.value);
+    const invalid = !cleanName((input as HTMLInputElement).value);
+    input.setAttribute("aria-invalid", (invalid && !!(input as HTMLInputElement).value) as any);
     hint.textContent =
-      invalid && input.value
+      invalid && (input as HTMLInputElement).value
         ? "Use letters, numbers, spaces or . _ ' -"
         : "Visible to other players";
-    compare.disabled = !loading.hidden || look === before;
-    play.disabled = invalid || !loading.hidden || comparing;
+    (compare as HTMLInputElement).disabled = !(loading as HTMLElement).hidden || look === before;
+    (play as HTMLInputElement).disabled = invalid || !(loading as HTMLElement).hidden || comparing;
   }
   // Preview the saved settings on the same rig, at the current turn and
   // zoom. Comparing never changes the controls or what Play will save.
-  function compareOriginal(active) {
-    if (active && (compare.disabled || !game.cast.available(before))) return;
+  function compareOriginal(active: boolean) {
+    if (active && ((compare as HTMLInputElement).disabled || !game.cast.available(before as number))) return;
     comparing = active;
-    compare.setAttribute("aria-pressed", active);
+    compare.setAttribute("aria-pressed", active as any);
     word.textContent = active ? "Original" : title;
     word.classList.toggle("comparing", active);
     validate();
   }
-  compare.onpointerdown = (e) => {
+  (compare as HTMLElement).onpointerdown = (e: any) => {
     if (e.button !== 0 || !e.isPrimary) return;
     compare.setPointerCapture(e.pointerId);
     compareOriginal(true);
@@ -245,9 +247,9 @@ export function startScreen({ name, look, fresh }, game, done, { editing, signIn
   const endComparison = () => {
     if (comparing) compareOriginal(false);
   };
-  compare.onlostpointercapture = compare.onblur = endComparison;
+  (compare as HTMLElement).onlostpointercapture = (compare as HTMLElement).onblur = endComparison;
   window.addEventListener("blur", endComparison);
-  compare.onkeydown = compare.onkeyup = (e) => {
+  (compare as HTMLElement).onkeydown = (compare as HTMLElement).onkeyup = (e: any) => {
     if (e.key !== " " && e.key !== "Enter") return;
     e.preventDefault();
     compareOriginal(e.type === "keydown");
@@ -257,19 +259,19 @@ export function startScreen({ name, look, fresh }, game, done, { editing, signIn
     const adjusted = buildFields.some(
       (key) => current[key] !== standardFit[key],
     );
-    find("#fit strong").textContent = choices.build[current.build];
-    tool("clear").disabled = !adjusted;
-    tool("adjust").classList.toggle("adjusted", adjusted);
-    tool("adjust").querySelector("span").textContent = adjusted
+    find("#fit strong")!.textContent = choices.build[current.build];
+    (tool("clear") as HTMLInputElement).disabled = !adjusted;
+    tool("adjust")!.classList.toggle("adjusted", adjusted);
+    tool("adjust")!.querySelector("span")!.textContent = adjusted
       ? "Edited"
       : "Edit";
-    for (const el of all("select")) el.selectedIndex = current[el.id];
+    for (const el of all("select")) ((el as HTMLElement) as any).selectedIndex = current[el.id];
     for (const el of all("[data-trait]"))
       el.setAttribute(
         "aria-pressed",
-        Number(el.dataset.index) === current[el.dataset.trait],
+        (Number((el as HTMLElement).dataset.index) === current[(el as HTMLElement).dataset.trait!]) as any,
       );
-    const colours = {
+    const colours: Record<string, string> = {
       fabric: outerwear[current.outfit].colour,
       pants: "#38425a",
       shoes: "#d5d1c2",
@@ -280,31 +282,31 @@ export function startScreen({ name, look, fresh }, game, done, { editing, signIn
       const value = current[key];
       const output = find("#" + key + "-name");
       if (output) output.textContent = palette[value][0];
-      find('[data-trait="' + key + '"]').style.setProperty(
+      (find('[data-trait="' + key + '"]') as HTMLElement).style.setProperty(
         "--original",
         colours[key] ?? "transparent",
       );
     }
     if (game.cast.detailed) {
       const { hair, dye, hat, glasses, earrings, piercing, pattern } = current;
-      find("#dye").closest(".trait").hidden = hair === 10;
+      find("#dye")!.closest<HTMLElement>(".trait")!.hidden = hair === 10;
       for (const [key, needed] of Object.entries({
         tips: hair !== 10 && dye,
         hatColour: hat,
         metal: glasses || earrings || piercing,
         accent: pattern,
       }))
-        find('[data-field="' + key + '"]').hidden = !needed;
+        (find('[data-field="' + key + '"]') as HTMLElement).hidden = !needed;
     }
-    loading.hidden = game.cast.available(look);
+    (loading as HTMLElement).hidden = game.cast.available(look as number);
     wait = 0;
     loading.textContent = "Loading character…";
     compareOriginal(false);
   }
   for (const el of all("[data-trait]")) {
-    el.onclick = () => {
-      const { trait, index } = el.dataset;
-      current[trait] = Number(index);
+    (el as HTMLElement).onclick = () => {
+      const { trait, index } = (el as HTMLElement).dataset;
+      current[trait!] = Number(index);
       edited.add(trait);
       if (trait === "fabric" || trait === "accent") zoom(1);
       if (trait === "pants" || trait === "shoes") zoom(0);
@@ -320,10 +322,10 @@ export function startScreen({ name, look, fresh }, game, done, { editing, signIn
     };
   }
   for (const select of all("select")) {
-    const change = (step) => {
+    const change = (step: number) => {
       edited.add(select.id);
       current[select.id] =
-        (select.selectedIndex + select.length + step) % select.length;
+        (((select as HTMLElement) as any).selectedIndex + ((select as HTMLElement) as any).length + step) % ((select as HTMLElement) as any).length;
       if (select.id === "build") {
         Object.assign(current, standardFit);
         zoom(0, true);
@@ -333,100 +335,100 @@ export function startScreen({ name, look, fresh }, game, done, { editing, signIn
       if (["face", "shape", "complexion"].includes(select.id)) zoom(2);
       update();
     };
-    select.onchange = () => change(0);
-    select.previousElementSibling.onclick = () => change(-1);
-    select.nextElementSibling.onclick = () => change(1);
+    (select as HTMLElement).onchange = () => change(0);
+    (select.previousElementSibling as HTMLElement).onclick = () => change(-1);
+    (select.nextElementSibling as HTMLElement).onclick = () => change(1);
   }
-  function editFit(open) {
-    fit.hidden = !open;
+  function editFit(open: boolean) {
+    (fit as HTMLElement).hidden = !open;
     panels[0].classList.toggle("editing", open);
-    find(".fields").scrollTop = 0;
+    find(".fields")!.scrollTop = 0;
   }
-  tool("adjust").onclick = () => {
+  (tool("adjust") as HTMLElement).onclick = () => {
     editFit(true);
     zoom(0, true);
-    tool("back").focus({ preventScroll: true });
+    (tool("back") as HTMLElement).focus({ preventScroll: true });
   };
-  tool("back").onclick = () => {
+  (tool("back") as HTMLElement).onclick = () => {
     editFit(false);
-    tool("adjust").focus({ preventScroll: true });
+    (tool("adjust") as HTMLElement).focus({ preventScroll: true });
   };
-  tool("clear").onclick = () => {
+  (tool("clear") as HTMLElement).onclick = () => {
     Object.assign(current, standardFit);
     update();
   };
-  fit.onkeydown = (e) => {
+  (fit as HTMLElement).onkeydown = (e: any) => {
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
-      tool("back").click();
+      (tool("back") as HTMLElement).click();
     }
   };
-  function zoom(target, instant = false) {
+  function zoom(target: number, instant = false) {
     level = Math.max(0, Math.min(2, target));
     preview.zoom(level, instant);
-    tool("wider").disabled = level === 0;
-    tool("closer").disabled = level === 2;
+    (tool("wider") as HTMLInputElement).disabled = level === 0;
+    (tool("closer") as HTMLInputElement).disabled = level === 2;
   }
-  function show(index) {
+  function show(index: number) {
     editFit(false);
     tabs.forEach((tab, i) => {
-      tab.setAttribute("aria-selected", i === index);
-      tab.tabIndex = i === index ? 0 : -1;
-      panels[i].hidden = i !== index;
+      tab.setAttribute("aria-selected", (i === index) as any);
+      (tab as HTMLElement).tabIndex = i === index ? 0 : -1;
+      (panels[i] as HTMLElement).hidden = i !== index;
     });
     zoom(sections[index][1]);
   }
   tabs.forEach((tab, i) => {
-    tab.onclick = () => show(i);
-    tab.onkeydown = (e) => {
-      const visible = tabs.filter((t) => !t.hidden);
+    (tab as HTMLElement).onclick = () => show(i);
+    (tab as HTMLElement).onkeydown = (e: any) => {
+      const visible = tabs.filter((t) => !(t as HTMLElement).hidden);
       const current = visible.indexOf(tab);
-      const target = {
+      const target = ({
         ArrowRight: visible[(current + 1) % visible.length],
         ArrowLeft: visible.at(current - 1),
         Home: visible[0],
         End: visible.at(-1),
-      }[e.key];
+      } as any)[e.key];
       if (target === undefined) return;
       e.preventDefault();
-      target.click();
-      target.focus();
+      (target as HTMLElement).click();
+      (target as HTMLElement).focus();
     };
   });
-  tool("shuffle").onclick = () => {
+  (tool("shuffle") as HTMLElement).onclick = () => {
     current = shuffle(current);
     edited.add("hair");
     edited.add("brow");
     update();
   };
-  tool("reset").onclick = () => {
+  (tool("reset") as HTMLElement).onclick = () => {
     current = { ...original };
     edited.clear();
     preview.reset();
     update();
   };
-  tool("left").onclick = () => preview.turn(-Math.PI / 4);
-  tool("right").onclick = () => preview.turn(Math.PI / 4);
-  tool("wider").onclick = () => zoom(level - 1);
-  tool("closer").onclick = () => zoom(level + 1);
-  let lastX;
-  stage.onpointerdown = (e) => {
+  (tool("left") as HTMLElement).onclick = () => preview.turn(-Math.PI / 4);
+  (tool("right") as HTMLElement).onclick = () => preview.turn(Math.PI / 4);
+  (tool("wider") as HTMLElement).onclick = () => zoom(level - 1);
+  (tool("closer") as HTMLElement).onclick = () => zoom(level + 1);
+  let lastX: number;
+  (stage as HTMLElement).onpointerdown = (e: any) => {
     if (e.target !== stage || !e.isPrimary) return;
-    stage.setPointerCapture(e.pointerId);
+    stage!.setPointerCapture(e.pointerId);
     lastX = e.clientX;
   };
-  stage.onpointermove = (e) => {
-    if (!stage.hasPointerCapture(e.pointerId)) return;
+  (stage as HTMLElement).onpointermove = (e: any) => {
+    if (!stage!.hasPointerCapture(e.pointerId)) return;
     preview.turn((e.clientX - lastX) * 0.014);
     lastX = e.clientX;
   };
-  stage.onwheel = (e) => {
+  (stage as HTMLElement).onwheel = (e: any) => {
     e.preventDefault();
     zoom(level - Math.sign(e.deltaY));
   };
-  input.oninput = validate;
-  function finish(chosen, chosenLook) {
+  (input as HTMLElement).oninput = validate;
+  function finish(chosen: string, chosenLook: string | number) {
     window.removeEventListener("blur", endComparison);
     game.avatar.detail(0, chosenLook);
     preview.dispose();
@@ -434,27 +436,27 @@ export function startScreen({ name, look, fresh }, game, done, { editing, signIn
     document.body.classList.remove("choosing");
     done(chosen, chosenLook);
   }
-  form.onsubmit = (e) => {
+  form.onsubmit = (e: any) => {
     e.preventDefault();
-    const chosen = cleanName(input.value);
-    if (!chosen || play.disabled) return;
+    const chosen = cleanName((input as HTMLInputElement).value);
+    if (!chosen || (play as HTMLInputElement).disabled) return;
     finish(chosen, look);
   };
-  if (editing) tool("cancel").onclick = () => finish(name, entryLook);
+  if (editing) (tool("cancel") as HTMLElement).onclick = () => finish(name, entryLook);
   if (signIn)
-    tool("sign-in").onclick = () => {
-      saveProfile(cleanName(input.value) || name, look);
+    (tool("sign-in") as HTMLElement).onclick = () => {
+      saveProfile(cleanName((input as HTMLInputElement).value) || name, look);
       location.href = signIn();
     };
   availableFields();
   show(0);
   update();
   if (matchMedia("(pointer: fine)").matches)
-    input.focus({ preventScroll: true });
-  return (dt) => {
-    if (!loading.hidden) {
-      if (game.cast.available(look)) {
-        loading.hidden = true;
+    (input as HTMLElement).focus({ preventScroll: true });
+  return (dt: number) => {
+    if (!(loading as HTMLElement).hidden) {
+      if (game.cast.available(look as number)) {
+        (loading as HTMLElement).hidden = true;
         validate();
       } else {
         wait += dt;
@@ -462,6 +464,6 @@ export function startScreen({ name, look, fresh }, game, done, { editing, signIn
           loading.textContent = "Still loading. Try a different outfit or sex.";
       }
     }
-    preview.draw(comparing ? 0 : dt, comparing ? before : look, loading.hidden);
+    preview.draw(comparing ? 0 : dt, comparing ? before : look, (loading as HTMLElement).hidden as boolean);
   };
 }

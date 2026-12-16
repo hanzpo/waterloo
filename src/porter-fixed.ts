@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { roomFront } from "./interior-jambs.ts";
 import { maple } from "./door-panels.ts";
 import { partition } from "./student-room.ts";
@@ -5,10 +6,19 @@ import { partition } from "./student-room.ts";
 // A continuous privacy boundary with built-in jambs. The listed openings
 // are non-public, keyed study spaces or washrooms. The face direction
 // locates the trim in the corridor. Nothing stands proud of the door stop.
-export function serviceFront(b, h, angle, line, lo, hi, openings) {
+export function serviceFront(
+  b: Build,
+  h: number,
+  angle: number,
+  line: number,
+  lo: number,
+  hi: number,
+  openings: number[][],
+) {
   const sx = Math.sin(angle),
     sz = Math.cos(angle);
-  const at = (p) => (Math.abs(sx) > 0.5 ? [line, p] : [p, line]);
+  const at = (p: number): [number, number] =>
+    Math.abs(sx) > 0.5 ? [line, p] : [p, line];
   const top = 2.18;
   let end = lo;
   for (const [p, width, hand = -1] of openings) {

@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { detail, sign, rect } from "./health-detail.ts";
 import { chairShell, chairSled } from "./student-chair.ts";
@@ -13,8 +14,35 @@ const N = Math.PI,
   E = N / 2,
   W = -E,
   S = 0;
-function table(b, { x, z, floor: y, width: w, depth: d, style, angle: a }) {
-  const box = (u, h, v, W, H, D, m) =>
+function table(
+  b: Build,
+  {
+    x,
+    z,
+    floor: y,
+    width: w,
+    depth: d,
+    style,
+    angle: a,
+  }: {
+    x: number;
+    z: number;
+    floor: number;
+    width: number;
+    depth: number;
+    style: string;
+    angle: number;
+  },
+) {
+  const box = (
+    u: number,
+    h: number,
+    v: number,
+    W: number,
+    H: number,
+    D: number,
+    m: number,
+  ) =>
     b.box(
       x + u * Math.cos(a) + v * Math.sin(a),
       y + h,
@@ -62,7 +90,16 @@ function table(b, { x, z, floor: y, width: w, depth: d, style, angle: a }) {
       false,
     );
 }
-function chair(b, { x, z, floor: y, angle: a, style }) {
+function chair(
+  b: Build,
+  {
+    x,
+    z,
+    floor: y,
+    angle: a,
+    style,
+  }: { x: number; z: number; floor: number; angle: number; style: string },
+) {
   const dining = style === "diner";
   b.shape(
     chairShell,
@@ -110,7 +147,7 @@ function chair(b, { x, z, floor: y, angle: a, style }) {
     -0.086,
   );
 }
-function lamp(b, x, y, z, w = 1.258, d = 0.497) {
+function lamp(b: Build, x: number, y: number, z: number, w = 1.258, d = 0.497) {
   b.box(x, y + 0.031, z, w, 0.071, d, 0xc4c5be);
   b.box(
     x,
@@ -126,7 +163,7 @@ function lamp(b, x, y, z, w = 1.258, d = 0.497) {
     t.sidelight,
   );
 }
-function furnish(b, y) {
+function furnish(b: Build, y: number) {
   for (const t of mlTables) if (t.floor === y) table(b, t);
   for (const c of mlChairs) if (c.floor === y) chair(b, c);
   for (const d of modernDoors) {
@@ -155,7 +192,7 @@ function furnish(b, y) {
     );
   }
 }
-function teaching(b) {
+function teaching(b: Build) {
   furnish(b, one);
   for (const [x, z, bottom, room] of [
     [-1.184, 254.349, 262.528, 109],
@@ -212,7 +249,7 @@ function teaching(b) {
   ])
     lamp(b, -5.78, one + 3.274, z, 0.391, 1.488);
 }
-function upper(b, y) {
+function upper(b: Build, y: number) {
   furnish(b, y);
   const top = y === three,
     h = top ? 7.843 : 4.215;
@@ -280,7 +317,7 @@ function upper(b, y) {
       for (const z of [243.158, 246.339]) lamp(b, x, h, z, 2.465, 0.287);
 }
 
-export function modernFurniture(b) {
+export function modernFurniture(b: Build) {
   detail(
     b,
     "ML · Lower studios and café",

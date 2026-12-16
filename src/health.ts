@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { groundShade } from "./ground-shade.ts";
 import { hallmanSouth } from "./hallman-south.ts";
 import { hFrame } from "./hallman-floor.ts";
@@ -14,9 +16,9 @@ const white = 0xe4e0d7,
   steel = 0xa6a7a5;
 // The upper walkway past Hallman South is a bridge. The walk below runs
 // to the south EXP door, in between the separate ground footprints.
-export function health(b, data) {
+export function health(b: Build, data: Campus) {
   const w = b.walls;
-  const edge = (...p) => w.below(20.09).poly(p);
+  const edge = (...p: number[][]) => w.below(20.09).poly(p);
   expansion(b);
   hallmanNorth(b);
   hallmanSouth(b);
@@ -37,7 +39,7 @@ export function health(b, data) {
   matthews(b);
   court(b, data);
 }
-function court(b, data) {
+function court(b: Build, data: Campus) {
   b.floor(
     [
       [-14.8, -339.93],

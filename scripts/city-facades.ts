@@ -13,8 +13,8 @@ const inputs = {
   glass: "caroline-windows",
 };
 
-async function paint(files) {
-  const source = {};
+async function paint(files: ArrayLike<any> | Record<string, any>) {
+  const source: Record<string, HTMLImageElement> = {};
   for (const [id, url] of Object.entries(files)) {
     const img = new Image();
     img.src = url;
@@ -23,19 +23,33 @@ async function paint(files) {
   }
   const sheet = document.createElement("canvas");
   sheet.width = sheet.height = 2048;
-  const atlas = sheet.getContext("2d");
+  const atlas = sheet.getContext("2d")!;
   const cell = document.createElement("canvas");
   cell.width = cell.height = 256;
-  const g = cell.getContext("2d");
+  const g = cell.getContext("2d")!;
   g.imageSmoothingQuality = "high";
   let seed = 218293;
   const random = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  function fill(x, y, w, h, c) {
+  function fill(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    c: CanvasGradient | string,
+  ) {
     g.fillStyle = c;
     g.fillRect(x, y, w, h);
   }
-  function grad(x, y, w, h, a, b, horizontal = false) {
+  function grad(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    a: string,
+    b: string,
+    horizontal = false,
+  ) {
     const ramp = g.createLinearGradient(
       x,
       y,
@@ -46,16 +60,30 @@ async function paint(files) {
     ramp.addColorStop(1, b);
     fill(x, y, w, h, ramp);
   }
-  const material = (name, repeat = 1) => {
+  const material = (name: string, repeat = 1) => {
     const size = 256 / repeat;
     for (let i = 0; i < repeat; i++)
       for (let j = 0; j < repeat; j++)
         g.drawImage(source[name], i * size, j * size, size, size);
   };
-  function stamp(id, rect, x, y, w, h) {
-    g.drawImage(source[id], ...rect, x, y, w, h);
+  function stamp(
+    id: string,
+    rect: number[],
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ) {
+    g.drawImage(
+      source[id],
+      ...(rect as [number, number, number, number]),
+      x,
+      y,
+      w,
+      h,
+    );
   }
-  function grain(amount) {
+  function grain(amount: number) {
     const pixels = g.getImageData(0, 0, 256, 256);
     const data = pixels.data;
     for (let i = 0; i < data.length; i += 4) {
@@ -99,7 +127,14 @@ async function paint(files) {
     "#424343",
     "#272c2d",
   ];
-  function reveal(x, y, w, h, depth, colour) {
+  function reveal(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    depth: number,
+    colour: string,
+  ) {
     grad(
       x - depth,
       y - depth,
@@ -117,7 +152,7 @@ async function paint(files) {
     );
     fill(x - 1, y - 1, w + 2, h + 2, "#232326");
   }
-  function wall(r) {
+  function wall(r: number) {
     if (r === 2) {
       for (let i = 0; i < 256; i += 12.8) {
         grad(0, i, 256, 14, "#bebebe", "#efeee8");
@@ -135,11 +170,11 @@ async function paint(files) {
       }
     } else {
       const [m, n] = {
-        0: ["clay", 2],
-        1: ["cream", 2],
-        3: ["brown", 1],
-        5: ["brown", 1],
-      }[r];
+        0: ["clay", 2] as [string, number],
+        1: ["cream", 2] as [string, number],
+        3: ["brown", 1] as [string, number],
+        5: ["brown", 1] as [string, number],
+      }[r]!;
       material(m, n);
       if (r === 5) fill(0, 0, 256, 256, "#2e3435a6");
       if (r === 3) fill(0, 0, 256, 256, "#983d261e");
@@ -152,7 +187,7 @@ async function paint(files) {
       fill(0, 254, 256, 2, "#7c7c785a");
     }
   }
-  function windowBay(r, c) {
+  function windowBay(r: number, c: number) {
     const large = c === 2 || r >= 4;
     const w = (r >= 4 ? [0, 207, 231, 162] : [0, 105, 173, 86])[c];
     const h = r >= 4 ? (c === 2 ? 197 : 157) : c === 3 ? 98 : 112;
@@ -218,7 +253,7 @@ async function paint(files) {
       grad(x - 10, sill + 6, w + 20, 8, "#21191990", "#24191300");
     }
   }
-  function shopWindow(r, entry) {
+  function shopWindow(r: number, entry: boolean) {
     const trim = r === 2 ? "#332e29" : "#313739";
     const x = 12,
       w = 232,
@@ -261,7 +296,7 @@ async function paint(files) {
     grad(0, 43, 256, 13, "#10100fc4", "#25242300");
     fill(0, 41, 256, 3, "#282827");
   }
-  function door(r) {
+  function door(r: number) {
     const pair = r >= 4;
     const w = pair ? 136 : 87,
       h = 177,
@@ -292,7 +327,7 @@ async function paint(files) {
       grad(128 - pad, 245 + i * 5, pad * 2, 6, "#c2bcaf", "#817e76");
     }
   }
-  function utility(c) {
+  function utility(c: number) {
     if (c < 3) {
       const tone = [
         [70, 71, 76],
@@ -383,7 +418,7 @@ async function paint(files) {
   return sheet.toDataURL().split(",")[1];
 }
 
-const images = {};
+const images: Record<string, string> = {};
 for (const [key, name] of Object.entries(inputs))
   images[key] =
     "data:image/webp;base64," +
@@ -398,7 +433,7 @@ try {
   for (const [dir, w, q] of [
     ["art", 2048, 92],
     ["mobile/art", 1024, 87],
-  ])
+  ] as [string, number, number][])
     execFileSync(
       "cwebp",
       [

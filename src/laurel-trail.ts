@@ -1,3 +1,4 @@
+import type { ringPaving } from "./ring-paving.ts";
 import { textures as t, PI } from "./build.ts";
 import {
   rampCrossing,
@@ -10,7 +11,7 @@ import { interpolate } from "./ring-paving.ts";
 
 // Use the corners of the actual sloping crossing tables. The four
 // approaches run on different bearings from the railway and each other.
-export function landing(site, side) {
+export function landing(site: number[], side: number): [number[], number[]] {
   const { at } = crossingFrame(site);
   const u = (side * site[4]) / 2;
   return [at(u, -site[3] / 2), at(u, site[3] / 2)];
@@ -60,22 +61,28 @@ const south=[
  [64.76,342.551,346.251,344.417],
  [70.61,345.228,348.591,346.91],
 ];
-const edge = (rows, i) => rows.map(([z, ...xs]) => [xs[i], z]);
-const mid = (a, c) => interpolate(a, c, 0.5);
-export function laurelTrail(p) {
-  const asphalt = (ring) => p.slab(ring, t.road, 0.021);
-  const pad = (ring) => p.slab(ring, t.path, 0.037);
-  const stripe = (line) => p.stripe(line, 0.083, p.yellow, 0.034);
-  function reach(rows, first, last) {
+const edge = (rows: number[][], i: number) =>
+  rows.map(([z, ...xs]) => [xs[i], z]);
+const mid = (a: number[], c: number[]) => interpolate(a, c, 0.5);
+export function laurelTrail(p: ReturnType<typeof ringPaving>) {
+  const asphalt = (ring: number[][] | (number[] | undefined)[]) =>
+    p.slab(ring, t.road, 0.021);
+  const pad = (ring: number[][]) => p.slab(ring, t.path, 0.037);
+  const stripe = (line: number[][]) => p.stripe(line, 0.083, p.yellow, 0.034);
+  function reach(
+    rows: number[][],
+    first?: number[][],
+    last?: number[][],
+  ): [number[][], number[][]] {
     const w = edge(rows, 0),
       e = edge(rows, 1);
     p.band(w, e, t.road, 0.021);
     if (first) asphalt([...first, e[0], w[0]]);
     if (last) asphalt([w.at(-1), e.at(-1), last[1], last[0]]);
     stripe([
-      ...(first ? [mid(...first)] : []),
+      ...(first ? [mid(...(first as [number[], number[]]))] : []),
       ...edge(rows, 2),
-      ...(last ? [mid(...last)] : []),
+      ...(last ? [mid(...(last as [number[], number[]]))] : []),
     ]);
     return [w, e];
   }
@@ -172,7 +179,10 @@ export function laurelTrail(p) {
     p.decal(x, z, a, 1.287, 3.209, 3);
     const c = Math.cos(a),
       s = Math.sin(a);
-    const pt = (u, v) => [x + c * u + s * v, z - s * u + c * v];
+    const pt = (u: number, v: number): [number, number] => [
+      x + c * u + s * v,
+      z - s * u + c * v,
+    ];
     p.line(pt(0, 1.883), pt(0, 2.767), 0.135, p.white, 0.041);
     p.slab([pt(-0.264, 2.707), pt(0.264, 2.707), pt(0, 3.127)], p.white, 0.042);
   }

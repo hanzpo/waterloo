@@ -1,3 +1,4 @@
+import type { Edge } from "./types.ts";
 import { boardingCentre, deck, length, location, point } from "./island.ts";
 import { ionDoors } from "./ion-model.ts";
 import { campusDwell } from "./rail.ts";
@@ -10,28 +11,28 @@ export const doorsOpen = 2.16,
   walkLane = 1.8,
   inside = 2.95;
 
-export const platformSide = (direction) => (direction > 0 ? -1 : 1);
-export const platformPoint = (direction, s, r) =>
+export const platformSide = (direction: number) => (direction > 0 ? -1 : 1);
+export const platformPoint = (direction: number, s: number, r: number) =>
   point(s, platformSide(direction) * r);
 export const platformEnds = [
   { s: 0, lane: 5, point: point(0, 0) },
   { s: length, lane: length - 5, point: point(length, 0) },
 ];
 
-export function trackFacing(direction) {
+export function trackFacing(direction: number) {
   const [x, z] = platformPoint(direction, 30, 0),
     [u, v] = platformPoint(direction, 30, 1);
   return Math.atan2(u - x, v - z);
 }
 
 // Inside an open car the floor is level with the boarding deck.
-export function carFloor(x, z) {
+export function carFloor(x: number, z: number) {
   const [s, r] = location(x, z);
   return s > 0 && s < length && Math.abs(r) > 2.1 ? deck : undefined;
 }
 
 // Keep anyone who steps aside on the deck clear of the platform edge.
-export function keepOnDeck(p, x, z) {
+export function keepOnDeck(p: { x: number; z: number }, x: number, z: number) {
   const [s, r] = location(x, z);
   if (s < 0 || s > length || Math.abs(r) > 2.1) return;
   const [u, v] = location(p.x, p.z);
@@ -39,14 +40,14 @@ export function keepOnDeck(p, x, z) {
   [p.x, p.z] = point(u, Math.sign(v) * 1.95);
 }
 
-export function serviceAt(trip) {
+export function serviceAt(trip: any) {
   if (trip.stop === "uw")
     return { arriving: 0, dwell: campusDwell - trip.seconds };
   return { arriving: trip.until("uw"), dwell: null };
 }
 
-export function nextService(trips, direction) {
-  let best = null,
+export function nextService(trips: any[], direction: number) {
+  let best: { arriving: any; dwell: null; trip: any } | null = null,
     when = Infinity;
   for (const trip of trips) {
     if (trip.direction !== direction) continue;
@@ -60,12 +61,19 @@ export function nextService(trips, direction) {
   return best;
 }
 
-export const alightAt = (i) => doorsOpen + 0.45 + 0.85 * i;
-export const boardAt = (i) => doorsOpen + 4.3 + 0.9 * i;
-export const canBoard = (dwell, walk) => dwell + walk < doorsWarn - 0.4;
+export const alightAt = (i: number) => doorsOpen + 0.45 + 0.85 * i;
+export const boardAt = (i: number) => doorsOpen + 4.3 + 0.9 * i;
+export const canBoard = (dwell: number, walk: number) =>
+  dwell + walk < doorsWarn - 0.4;
 
-export function waitingSpots(direction) {
-  const spots = [];
+export function waitingSpots(direction: number) {
+  const spots: {
+    x: number;
+    z: number;
+    s: number;
+    door: number;
+    direction: number;
+  }[] = [];
   for (const s of doorStations)
     for (const [ds, r] of [
       [-1.6, 1.15],

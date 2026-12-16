@@ -1,8 +1,15 @@
+import type { Interior } from "./icon-interior.ts";
 import { PI, textures as t } from "./build.ts";
 import { finish, graphite, nickel } from "./icon-interior.ts";
 import { chairShell, chairSled } from "./student-chair.ts";
 
-export function chair(b, x, z, a, tall = false) {
+export function chair(
+  b: Interior,
+  x: number,
+  z: number,
+  a: number,
+  tall = false,
+) {
   const f = b.frame(x, z, a);
   const rise = tall ? 0.218 : 0;
   f.shape(chairShell, 0, rise, 0, 1, 1, 1, 0x302a29, t.painted);
@@ -11,7 +18,7 @@ export function chair(b, x, z, a, tall = false) {
   f.block(0, 0, 0.408, 0.433);
 }
 
-export function sofa(b, x, z, a) {
+export function sofa(b: Interior, x: number, z: number, a: number) {
   const f = b.frame(x, z, a);
   const cloth = finish().fabric;
   f.block(0, 0, 2.08, 0.855);
@@ -29,7 +36,7 @@ export function sofa(b, x, z, a) {
   }
 }
 
-export function lobbySeat(b, x, z, a) {
+export function lobbySeat(b: Interior, x: number, z: number, a: number) {
   const f = b.frame(x, z, a);
   const leather = finish().leather;
   f.contact(0, 0, 1.95, 1.36);
@@ -80,7 +87,15 @@ export function lobbySeat(b, x, z, a) {
   }
 }
 
-export function table(b, x, z, a, w, d, timber = false) {
+export function table(
+  b: Interior,
+  x: number,
+  z: number,
+  a: number,
+  w: number,
+  d: number,
+  timber = false,
+) {
   const f = b.frame(x, z, a);
   f.box(
     0,
@@ -102,7 +117,13 @@ export function table(b, x, z, a, w, d, timber = false) {
   f.block(0, 0, w, d);
 }
 
-export function television(f, x, y, v, width) {
+export function television(
+  f: any,
+  x: number,
+  y: number,
+  v: number,
+  width: number,
+) {
   const height = width * 0.576;
   f.box(x, y, v + 0.037, width, height, 0.074, graphite, t.painted);
   f.glass(x, y, v + 0.077, width - 0.03, height - 0.032, t.glass, 0x181826);
@@ -117,7 +138,13 @@ export function television(f, x, y, v, width) {
   );
 }
 
-export function elevator(b, x, z, a, label) {
+export function elevator(
+  b: Interior,
+  x: number,
+  z: number,
+  a: number,
+  label: string,
+) {
   const f = b.frame(x, z, a);
   const face = 0xa7a5a0;
   for (const side of [-1, 1]) {
@@ -132,7 +159,7 @@ export function elevator(b, x, z, a, label) {
     0.005,
     0.37,
     0.121,
-    (g, w, h) => {
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
       g.fillStyle = "#15171a";
       g.fillRect(0, 0, w, h);
       g.fillStyle = "#f3dfbc";
@@ -144,7 +171,7 @@ export function elevator(b, x, z, a, label) {
   );
 }
 
-export function callPanel(b, x, z, a) {
+export function callPanel(b: Interior, x: number, z: number, a: number) {
   b.panel(
     x,
     1.216,
@@ -174,13 +201,26 @@ export function callPanel(b, x, z, a) {
   );
 }
 
-export function pendant(f, x, v, ceiling, y) {
+export function pendant(
+  f: any,
+  x: number,
+  v: number,
+  ceiling: number,
+  y: number,
+) {
   f.pole(x, (ceiling + y) / 2, v, 0.009, ceiling - y, graphite);
   f.pole(x, y, v, 0.059, 0.093, 0x613e22, t.zinc);
   f.oval(x, y - 0.119, v, 0.119, 0.18, 0.119, 0xffc374, t.lit);
 }
 
-export function magazine(f, u, y, v, color, w = 0.259) {
+export function magazine(
+  f: any,
+  u: number,
+  y: number,
+  v: number,
+  color: number,
+  w = 0.259,
+) {
   f.box(u, y + 0.008, v, w, 0.016, w * 1.31, 0xf2e7d7);
   f.box(u, y + 0.018, v, w + 0.008, 0.004, w * 1.32, color);
   f.box(

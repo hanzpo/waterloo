@@ -1,3 +1,6 @@
+import type { Group, Vector3 } from "three";
+import type { Car, Edge } from "./types.ts";
+import type { Player } from "./motion.ts";
 import { busDestinations, frameBusRoute } from "./bus-map.ts";
 import { censor } from "./moderation.ts";
 import { atlasTiles } from "./atlas-tiles.ts";
@@ -5,14 +8,14 @@ import { districts, mapView, mapGestures } from "./map-view.ts";
 import { distance, scooters } from "./places.ts";
 import { cityExtent } from "./city-extent.ts";
 
-const inside = (p, [x, z, w, h]) =>
+const inside = (p: Car, [x, z, w, h]: number[]) =>
   Math.abs(p.x - x) < w / 2 && Math.abs(p.z - z) < h / 2;
-const searchKey = (s) =>
+const searchKey = (s: string) =>
   s
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f’']/g, "");
-const label = (p) =>
+const label = (p: any) =>
   p.store
     ? "Shop"
     : p.host
@@ -24,8 +27,36 @@ const label = (p) =>
           : p.id;
 const zoomStep = 1.65;
 
+export interface Options {
+  draw: (
+    g: CanvasRenderingContext2D,
+    x: number,
+    z: number,
+    scale: number,
+    angle: number,
+    mini: boolean,
+    interior: any,
+    atlas: any,
+  ) => void;
+  directory: Edge;
+  player: Player;
+  interior: any;
+  target: any;
+  select: (p: any, request: any) => void;
+  pin: (p: any) => void;
+  travel: (p: any) => void;
+  city: {
+    root: Group;
+    update: (x: number, z: number) => void;
+    tiles: Map<any, any>;
+    chartAt: (key: any) => Promise<any>;
+    detail: (pos: Vector3, phone: boolean) => void;
+  };
+  routes: any;
+}
+
 export function openAtlas(
-  panel,
+  panel: any,
   {
     draw,
     directory,
@@ -37,7 +68,7 @@ export function openAtlas(
     travel,
     city,
     routes,
-  },
+  }: Options,
 ) {
   panel.className = "map";
   panel.insertAdjacentHTML(
@@ -65,7 +96,7 @@ export function openAtlas(
     <div class="map-caption"><strong></strong><span></span></div>
     <footer><button id="pin"></button><button id="travel" class="gold">Fast travel</button></footer>`,
   );
-  const $ = (key) => panel.querySelector(key);
+  const $ = (key: string) => panel.querySelector(key);
   const c = $("#large"),
     list = $("#list"),
     search = $("#searchMap"),
@@ -78,13 +109,13 @@ export function openAtlas(
     ...panel.querySelectorAll(".map-sheet nav button:not(#busMap)"),
   ];
   const buses = $("#busMap");
-  let route,
-    rows,
+  let route: any,
+    rows: any,
     listing = false;
-  let selected,
-    view,
+  let selected: any,
+    view: any,
     frame = 0;
-  const labels = [];
+  const labels: any[] = [];
   const refresh = () => {
     if (!frame && panel.open && c.isConnected)
       frame = requestAnimationFrame(paint);
@@ -113,7 +144,7 @@ export function openAtlas(
     for (const b of tabs) b.setAttribute("aria-pressed", "false");
     refresh();
   }
-  function fit(name) {
+  function fit(name: string) {
     view.fit(...districts[name]);
     for (const b of tabs)
       b.setAttribute("aria-pressed", String(b.textContent === name));
@@ -121,13 +152,13 @@ export function openAtlas(
   }
   const empty = document.createElement("p");
   empty.textContent = "No destinations found";
-  function populate(items, placeholder) {
+  function populate(items: any, placeholder: string) {
     list.replaceChildren();
     list.scrollTop = 0;
     search.value = "";
     search.placeholder = placeholder;
     search.setAttribute("aria-label", placeholder);
-    rows = items.map((p) => {
+    rows = items.map((p: any) => {
       const el = document.createElement("button");
       const code = document.createElement("b");
       code.textContent = p.stop ?? label(p);
@@ -165,7 +196,7 @@ export function openAtlas(
     populate(options, "Find a route or stop");
     const on = player.bus?.car;
     const match = options.find(
-      (item) =>
+      (item: any) =>
         item.route === route ||
         (!route &&
           item.route.number === on?.route &&
@@ -173,14 +204,14 @@ export function openAtlas(
     );
     choose(match || options[0], true, true);
   }
-  function stops(point) {
+  function stops(point: any) {
     listing = false;
     populate(route.points, "Find a stop on the " + route.number);
     choose(point, false, true);
   }
   places();
   if (buses) buses.onclick = showRoutes;
-  function choose(item, centre = false, scroll = false, preview = true) {
+  function choose(item: any, centre = false, scroll = false, preview = true) {
     if (listing) route = item?.route;
     const p = item?.nearest ?? item;
     selected = p;
@@ -224,7 +255,7 @@ export function openAtlas(
   }
   search.oninput = () => {
     const q = searchKey(search.value.trim()).split(/\s+/);
-    let first, heading;
+    let first: any, heading: any;
     for (const { el, p, key } of rows) {
       el.hidden = !q.every((word) => {
         if (!listing || !/^\d{1,3}[ab]?$/.test(word)) return key.includes(word);
@@ -246,12 +277,12 @@ export function openAtlas(
     empty.hidden = !!first;
     choose(first, !!search.value.trim());
   };
-  function choosePoint(x, z, u, v) {
+  function choosePoint(x: number, z: number, u: number, v: number) {
     const [l, n, r, s] = cityExtent;
     if (x < l || x > r || z < n || z > s) return;
     if (route) {
       const aim = { x, z };
-      const closest = route.points.reduce((a, b) =>
+      const closest = route.points.reduce((a: Player, b: Player) =>
         distance(aim, a) <= distance(aim, b) ? a : b,
       );
       const hit = labels.find(
@@ -280,9 +311,13 @@ export function openAtlas(
         : undefined;
     let best = p ? 0 : 19;
     for (const item of directory) {
-      if (item.host || view.scale <= 0.073 || (item.store && view.scale < 0.52))
+      if (
+        (item! as any).host ||
+        view.scale <= 0.073 ||
+        ((item! as any).store && view.scale < 0.52)
+      )
         continue;
-      const d = distance(item, at) * view.scale;
+      const d = distance(item!, at) * view.scale;
       if (d < best) {
         p = item;
         best = d;
@@ -307,7 +342,7 @@ export function openAtlas(
     view.fit(here.x, here.z, 453, 453);
     custom();
   };
-  const defaults = {
+  const defaults: Record<string, string> = {
     Campus: "DC",
     Plaza: "LZ",
     Park: "WP",
@@ -323,7 +358,7 @@ export function openAtlas(
       const name = b.textContent;
       fit(name);
       choose(
-        directory.find((p) => p.id === defaults[name]),
+        directory.find((p) => (p! as any).id === defaults[name]),
         false,
         true,
       );
@@ -341,7 +376,7 @@ export function openAtlas(
     c.height = Math.round(h * dpi);
     const old = view;
     view = mapView(w, h);
-    mapGestures(c, view, custom, (u, v) => {
+    mapGestures(c, view, custom, (u, v: number) => {
       const { x, z } = view.at(u, v);
       choosePoint(x, z, u, v);
     });
@@ -373,7 +408,7 @@ export function openAtlas(
   else view.fit(start.x, start.z, 880, 880);
   choose(
     target ||
-      directory.find((p) => p.id === defaults[area]) ||
+      directory.find((p) => (p! as any).id === defaults[area!]) ||
       directory.reduce((a, b) =>
         distance(here, a) < distance(here, b) ? a : b,
       ),
@@ -394,31 +429,36 @@ export function openAtlas(
 }
 
 export function atlasLabels(
-  g,
-  { view, ratio, labels },
-  directory,
-  selected,
-  target,
-  player,
-  peers,
-  byId,
-  here,
+  g: CanvasRenderingContext2D,
+  { view, ratio, labels }: { view: Car; ratio: number; labels: any },
+  directory: any,
+  selected: any,
+  target: any,
+  player: Player,
+  peers: { values: () => Generator<any, void, any> },
+  byId: any,
+  here: { x: number; z: number; angle: number },
 ) {
   g.save();
   g.resetTransform();
   g.scale(ratio, ratio);
-  const { width: w, height: h, scale: k } = view;
-  const screen = (p) => [
+  const { width: w, height: h, scale: k } = view as any;
+  const screen = (p: {
+    x: number;
+    z: number;
+    angle?: number;
+    id?: any;
+  }): [number, number] => [
     (p.x - view.x) * k + w / 2,
     (p.z - view.z) * k + h / 2,
   ];
-  const onScreen = ([u, v]) =>
+  const onScreen = ([u, v]: number[]) =>
     u >= -12 && u <= w + 12 && v >= -12 && v <= h + 12;
   const ink = "#101b1de6",
     gold = "#ffda55",
     mint = "#aaf172";
-  const reserved = [];
-  const dot = (u, v, r, fill) => {
+  const reserved: number[][] = [];
+  const dot = (u: number, v: number, r: number, fill: string) => {
     g.beginPath();
     g.arc(u, v, r, 0, Math.PI * 2);
     g.fillStyle = fill;
@@ -427,7 +467,12 @@ export function atlasLabels(
     g.fill();
     g.stroke();
   };
-  function label(p, text, color, priority = false) {
+  function label(
+    p: { x: number; z: number; id?: any },
+    text: string,
+    color: string,
+    priority = false,
+  ) {
     let [u, v] = screen(p);
     if (!onScreen([u, v])) return;
     g.font = priority ? "700 14px Jost" : "650 12px Jost";
@@ -492,7 +537,7 @@ export function atlasLabels(
       [1370, 276, "LAURIER"],
       [2020, 1100, "BRIDGEPORT"],
       [2550, -2040, "CONESTOGA MALL"],
-    ])
+    ] as [number, number, string][])
       label({ x, z }, name, "#f0f5f0");
   } else
     for (const p of directory) {

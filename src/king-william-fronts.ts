@@ -1,3 +1,6 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Point } from "./types.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { kingLots } from "./king-lots.ts";
@@ -27,7 +30,7 @@ const images = {
   n172: [19, 19, 2, 1], n168: [21, 19, 2, 1], white: [23, 19, 1, 1],
 };
 
-const sites = {
+const sites: Record<string, number[][]> = {
   "2_4": [[1172, 1860.4, 171]],
   "3_4": [
     [1219.3, 1735.8, 150], [1237.6, 1761.3, 156], [1242.4, 1775.9, 160],
@@ -35,8 +38,8 @@ const sites = {
   ],
 };
 
-let material;
-export function kingWilliamFronts(key, data, group, edges, details, road, path) {
+let material: MeshStandardMaterial;
+export function kingWilliamFronts(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (!sites[key]) return data;
   if (!material) {
     const map = texture("art/KingWilliamFronts");
@@ -45,7 +48,7 @@ export function kingWilliamFronts(key, data, group, edges, details, road, path) 
   }
   const mesh = frontageMesh(group, edges, { material, images });
   const lot = { mesh, ...site(mesh, king) };
-  const rest = kingLots(key, data, sites, (id) => {
+  const rest = kingLots(key, data, sites, (id: number) => {
     const first = edges.length;
     walks(path, lot.p, id);
     if (id === 168) uptown(lot);
@@ -60,9 +63,9 @@ export function kingWilliamFronts(key, data, group, edges, details, road, path) 
 
 // The existing street meshes leave these strips between the backs of the
 // sidewalks and the entrances. Keep the George Street walk through the recess.
-function walks(path, p, id) {
-  function pave(...points) {
-    const ring = [];
+function walks(path: GroundSheet, p: (u: number, v: number) => Point, id: number) {
+  function pave(...points: number[]) {
+    const ring: Point[] = [];
     for (let i = 0; i < points.length; i += 2) ring.push(p(points[i], points[i + 1]));
     path.polygon(ring, 0.019);
   }

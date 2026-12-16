@@ -11,6 +11,6 @@ const replaced = new Set([
   3304654011,
 ]);
 
-export function northTrackRibbon(row) {
+export function northTrackRibbon(row: number[]) {
   return replaced.has(wayID(row));
 }

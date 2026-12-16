@@ -1,8 +1,10 @@
+import type { MeshStandardMaterial } from "three";
+import type { GroundSheet } from "./types.ts";
 // Region 2024 air photos, fitted to the narrower city roads at GRT stops.
 // Each section runs from the asphalt edge to the near edge of the sidewalk.
 // Keep the endpoints on the same Float32 grid as the two streamed ribbons.
 // prettier-ignore
-const pads = {
+const pads: Record<string, ReturnType<typeof landing>> = {
   // 3183 Westmount / Ottawa
   "1_16": landing([
     [495.682434, 6658.301758, 490.161560, 6656.616211],
@@ -21,16 +23,20 @@ const pads = {
   ]),
 };
 
-function landing(sections) {
+function landing(sections: number[][]) {
   const [x0, z0] = sections[0],
-    [x1, z1] = sections.at(-1);
+    [x1, z1] = sections.at(-1)!;
   const length = Math.hypot(x1 - x0, z1 - z0);
   const dx = (x1 - x0) / length,
     dz = (z1 - z0) / length;
-  const vertex = (x, z, y) => [Math.fround(x), Math.fround(z), y];
+  const vertex = (
+    x: number,
+    z: number,
+    y: number,
+  ): [number, number, number] => [Math.fround(x), Math.fround(z), y];
   const rows = sections.map(([x, z, u, v]) => {
     const w = Math.hypot(u - x, v - z);
-    const inset = (d) =>
+    const inset = (d: number) =>
       vertex(x + ((u - x) * d) / w, z + ((v - z) * d) / w, 0.112);
     return [
       vertex(x, z, 0.022),
@@ -40,13 +46,22 @@ function landing(sections) {
     ];
   });
   // Return the two exposed ends of the concrete into the grass.
-  function side([a, b, c, d], s) {
-    const toe = ([x, z]) => vertex(x + s * dx, z + s * dz, 0);
+  function side(
+    [a, b, c, d]: [number, number, number][],
+    s: number,
+  ): [
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+  ] {
+    const toe = ([x, z]: [number, number, number]) =>
+      vertex(x + s * dx, z + s * dz, 0);
     return [a, toe(b), toe(c), d];
   }
   rows.unshift(side(rows[0], -0.025));
-  rows.push(side(rows.at(-1), 0.025));
-  const faces = [];
+  rows.push(side(rows.at(-1)!, 0.025));
+  const faces: [number, number, number][][] = [];
   for (let i = 1; i < rows.length; i++) {
     const left = rows[i - 1],
       right = rows[i];
@@ -62,7 +77,7 @@ function landing(sections) {
   return { x0, z0, dx, dz, faces };
 }
 
-export function westStopPad(key, path) {
+export function westStopPad(key: string, path: any) {
   const pad = pads[key];
   if (!pad) return;
   const { x0, z0, dx, dz, faces } = pad;
@@ -77,7 +92,7 @@ export function westStopPad(key, path) {
   }
 }
 
-export function westStopLevel(x, z) {
+export function westStopLevel(x: number, z: number) {
   const pad = z > 7800 ? pads["6_19"] : x > 0 ? pads["1_16"] : pads["-1_16"];
   if (Math.abs(x - pad.x0) > 25 || Math.abs(z - pad.z0) > 14) return;
   for (const [a, b, c] of pad.faces) {

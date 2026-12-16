@@ -1,9 +1,10 @@
+import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 import { outsideVillage } from "./village-grade.ts";
 
 // Trim the streamed REV courts at Westmount. Keep the overview map and
 // all coordinates outside the cut, including the drive up to Columbia.
-export function villageTile(key, data) {
+export function villageTile(key: string, data: CityTile) {
   if (key !== "-2_-1" && key !== "-3_-1" && key !== "-2_-2") return data;
   const [x, z] = key.split("_").map((n) => +n * 400);
   let patch = data;
@@ -50,14 +51,17 @@ export function villageTile(key, data) {
       ],
     );
   }
-  const point = (p, i) => [x + p[i] / 10, z + p[i + 1] / 10];
-  const local = ([u, v]) => [
+  const point = (p: number[], i: number): [number, number] => [
+    x + p[i] / 10,
+    z + p[i + 1] / 10,
+  ];
+  const local = ([u, v]: number[]): [number, number] => [
     Math.round((u - x) * 10),
     Math.round((v - z) * 10),
   ];
-  const r = [];
+  const r: number[][] = [];
   for (const row of patch.r) {
-    let part;
+    let part: number[] | undefined;
     for (let i = 3; i < row.length; i += 2) {
       const segment = outsideVillage(point(row, i - 2), point(row, i));
       if (!segment) {

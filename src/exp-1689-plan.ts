@@ -5,16 +5,17 @@ export const rise1689 = (high - low) / 14;
 export const centre1689 = -338.024,
   inner1689 = 3.642,
   wing1689 = 4.752;
-export const row1689 = (i) => -52.789 + 1.218 * i + (i >= 5 ? 0.61 : 0);
-export const edge1689 = (i) => (i < 10 ? 8.516 : 10.232);
+export const row1689 = (i: number) => -52.789 + 1.218 * i + (i >= 5 ? 0.61 : 0);
+export const edge1689 = (i: number) => (i < 10 ? 8.516 : 10.232);
 export const splay1689 = 0.208;
-export const splayX = (x, d) => x - splay1689 * Math.max(0, d - wing1689);
-const station = (x, z) =>
+export const splayX = (x: number, d: number) =>
+  x - splay1689 * Math.max(0, d - wing1689);
+const station = (x: number, z: number) =>
   x + splay1689 * Math.max(0, Math.abs(z - centre1689) - wing1689);
 
 // The rear banks fan over the two ground-floor entrances. Feet can be
 // standing either on a side aisle above or in the entrance tunnel below.
-export function theatreHeight(x, z, h) {
+export function theatreHeight(x: number, z: number, h: number) {
   const d = Math.abs(z - centre1689);
   if (d > 8.42 && h < low + 1.63) return low;
   const u = station(x, z);
@@ -30,8 +31,15 @@ export function theatreHeight(x, z, h) {
 // Fixed tables and swivel chairs follow the actual bank angles. The fifth
 // row has a chair-free end in each wing. The last south table ends with
 // a pair of wider stations. Those four desks remain free of floor fittings.
-export const desks1689 = [],
-  aisleSeats1689 = [];
+export const desks1689: any[] = [],
+  aisleSeats1689: {
+    id: string;
+    x: number;
+    y: number;
+    z: number;
+    angle: number;
+    approach: number[];
+  }[] = [];
 for (let i = 0; i < 15; i++) {
   const x = row1689(i),
     y = low + rise1689 * i;
@@ -54,7 +62,7 @@ for (let i = 0; i < 15; i++) {
     const length =
       wing === 0 ? 2 * inner1689 : (edge1689(i) - wing1689 - 0.119) / c;
     const step = (length - 0.928 * spaces) / count;
-    const at = (u, v) => [
+    const at = (u: number, v: number): [number, number] => [
       x + c * u + s * v,
       centre1689 + (wing ? wing * wing1689 : -inner1689) + c * v - s * u,
     ];

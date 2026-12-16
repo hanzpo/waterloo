@@ -1,6 +1,6 @@
 // Keep palette indices stable when adding choices. The portrait uses the
 // original MakeHuman mesh name for each cut, with fitted variants at the end.
-export const cuts = [
+export const cuts: [string, string | null][] = [
   ["Brush back", "short01"],
   ["Short crop", "short02"],
   ["Side part", "short03"],
@@ -43,153 +43,154 @@ const iris = [
   ["Ice", "#b4d2e5"],
   ["Auburn", "#763429"],
 ];
-export const swatches = {
-  // Both rows run from light to dark. Labels are for screen readers only.
-  skin: [
-    "#f3d3bd",
-    "#e7b999",
-    "#d4a485",
-    "#c48f68",
-    "#ab7653",
-    "#8d583d",
-    "#79462f",
-    "#643822",
-    "#4d2d22",
-    "#3b251f",
-    "#ffe2d5",
-    "#f1bfb2",
-    "#dba798",
-    "#bf8879",
-    "#a46c60",
-    "#89574d",
-    "#704239",
-    "#58352d",
-    "#442b29",
-    "#2d1e1f",
-  ].map((hex, i) => [`Skin tone ${i + 1}`, hex]),
-  shade: [
-    ["Black", "#151217"],
-    ["Espresso", "#2d1d19"],
-    ["Chestnut", "#5b3325"],
-    ["Copper", "#a74b29"],
-    ["Honey", "#c3975d"],
-    ["Blonde", "#e4c595"],
-    ["Silver", "#b5bbc1"],
-    ["Platinum", "#eaded3"],
-    ["Cherry", "#892339"],
-    ["Rose", "#d47896"],
-    ["Plum", "#633457"],
-    ["Violet", "#7246a0"],
-    ["Cobalt", "#284c99"],
-    ["Teal", "#227575"],
-    ["Mint", "#6abea2"],
-    ["Forest", "#255438"],
-    ["Tangerine", "#db6926"],
-    ["Scarlet", "#be2028"],
-    ["Lilac", "#b09bd5"],
-    ["Sky", "#74b2da"],
-  ],
-  iris,
-  lipColour: [
-    ["Natural", null],
-    ["Nude rose", "#b86d63"],
-    ["Coral", "#d85d45"],
-    ["Crimson", "#ab1e30"],
-    ["Berry", "#742344"],
-    ["Dark plum", "#381932"],
-    ["Mauve", "#a45873"],
-    ["Fuchsia", "#c82c78"],
-    ["Cocoa", "#6e3730"],
-    ["Onyx", "#231e26"],
-  ],
-  fabric: [
-    ["Original", null],
-    ["Chestnut", "#693e32"],
-    ["Sand", "#a39a82"],
-    ["Charcoal", "#343640"],
-    ["Denim", "#465879"],
-    ["Olive", "#656240"],
-    ["Mustard", "#c48d24"],
-    ["Wine", "#842739"],
-    ["Pine", "#1f635a"],
-    ["Ivory", "#d7d0bf"],
-    ["Ink", "#16191f"],
-    ["Navy", "#1d2e51"],
-    ["Royal blue", "#244ca4"],
-    ["Sky", "#69a5c7"],
-    ["Seafoam", "#58a698"],
-    ["Fern", "#568453"],
-    ["Saffron", "#d97827"],
-    ["Scarlet", "#ae2332"],
-    ["Rose", "#ce8298"],
-    ["Lilac", "#927cb1"],
-  ],
-  pants: [
-    ["Original", null],
-    ["Black", "#242328"],
-    ["Stone", "#b2a68f"],
-    ["Indigo", "#2c3f68"],
-    ["Washed blue", "#708299"],
-    ["Khaki", "#665e44"],
-    ["White", "#d6d4cc"],
-    ["Slate", "#4b515a"],
-    ["Moss", "#414d33"],
-    ["Oxblood", "#652736"],
-  ],
-  shoes: [
-    ["Original", null],
-    ["Black", "#27262a"],
-    ["White", "#f4efe4"],
-    ["Brick", "#8c3830"],
-    ["Tan", "#ae8259"],
-    ["Gold", "#deaa30"],
-    ["Rose", "#cb759b"],
-    ["Lilac", "#8564b4"],
-    ["Cobalt", "#305dc0"],
-    ["Jade", "#217469"],
-  ],
-  tips: accents,
-  shadow: [
-    ["None", null],
-    ["Smoke", "#201d26"],
-    ["Mocha", "#663930"],
-    ["Bronze", "#aa5d32"],
-    ["Rose", "#b73d65"],
-    ["Plum", "#5a2546"],
-    ["Lilac", "#9169cb"],
-    ["Cobalt", "#1d4ba5"],
-    ["Turquoise", "#147876"],
-    ["Emerald", "#124728"],
-  ],
-  hatColour: [
-    ["Black", "#191b21"],
-    ["Cream", "#e4daca"],
-    ["Grey", "#707680"],
-    ["Navy", "#243352"],
-    ["Blue", "#2957b6"],
-    ["Pine", "#1d5b4c"],
-    ["Gold", "#edb727"],
-    ["Red", "#b32434"],
-    ["Pink", "#d082a8"],
-    ["Plum", "#623577"],
-  ],
-  metal: [
-    ["Original", null],
-    ["Silver", "#a9b4bd"],
-    ["Gold", "#ce9744"],
-    ["Rose gold", "#c78772"],
-    ["Graphite", "#26262c"],
-    ["Ruby", "#922336"],
-    ["Amethyst", "#8058a3"],
-    ["Sapphire", "#294d95"],
-    ["Emerald", "#126856"],
-    ["Pearl", "#e9dfce"],
-  ],
-  accent: accents,
-};
+export const swatches: Record<string, string[][] | [string, string | null][]> =
+  {
+    // Both rows run from light to dark. Labels are for screen readers only.
+    skin: [
+      "#f3d3bd",
+      "#e7b999",
+      "#d4a485",
+      "#c48f68",
+      "#ab7653",
+      "#8d583d",
+      "#79462f",
+      "#643822",
+      "#4d2d22",
+      "#3b251f",
+      "#ffe2d5",
+      "#f1bfb2",
+      "#dba798",
+      "#bf8879",
+      "#a46c60",
+      "#89574d",
+      "#704239",
+      "#58352d",
+      "#442b29",
+      "#2d1e1f",
+    ].map((hex, i) => [`Skin tone ${i + 1}`, hex]),
+    shade: [
+      ["Black", "#151217"],
+      ["Espresso", "#2d1d19"],
+      ["Chestnut", "#5b3325"],
+      ["Copper", "#a74b29"],
+      ["Honey", "#c3975d"],
+      ["Blonde", "#e4c595"],
+      ["Silver", "#b5bbc1"],
+      ["Platinum", "#eaded3"],
+      ["Cherry", "#892339"],
+      ["Rose", "#d47896"],
+      ["Plum", "#633457"],
+      ["Violet", "#7246a0"],
+      ["Cobalt", "#284c99"],
+      ["Teal", "#227575"],
+      ["Mint", "#6abea2"],
+      ["Forest", "#255438"],
+      ["Tangerine", "#db6926"],
+      ["Scarlet", "#be2028"],
+      ["Lilac", "#b09bd5"],
+      ["Sky", "#74b2da"],
+    ],
+    iris,
+    lipColour: [
+      ["Natural", null],
+      ["Nude rose", "#b86d63"],
+      ["Coral", "#d85d45"],
+      ["Crimson", "#ab1e30"],
+      ["Berry", "#742344"],
+      ["Dark plum", "#381932"],
+      ["Mauve", "#a45873"],
+      ["Fuchsia", "#c82c78"],
+      ["Cocoa", "#6e3730"],
+      ["Onyx", "#231e26"],
+    ] as [string, string | null][],
+    fabric: [
+      ["Original", null],
+      ["Chestnut", "#693e32"],
+      ["Sand", "#a39a82"],
+      ["Charcoal", "#343640"],
+      ["Denim", "#465879"],
+      ["Olive", "#656240"],
+      ["Mustard", "#c48d24"],
+      ["Wine", "#842739"],
+      ["Pine", "#1f635a"],
+      ["Ivory", "#d7d0bf"],
+      ["Ink", "#16191f"],
+      ["Navy", "#1d2e51"],
+      ["Royal blue", "#244ca4"],
+      ["Sky", "#69a5c7"],
+      ["Seafoam", "#58a698"],
+      ["Fern", "#568453"],
+      ["Saffron", "#d97827"],
+      ["Scarlet", "#ae2332"],
+      ["Rose", "#ce8298"],
+      ["Lilac", "#927cb1"],
+    ] as [string, string | null][],
+    pants: [
+      ["Original", null],
+      ["Black", "#242328"],
+      ["Stone", "#b2a68f"],
+      ["Indigo", "#2c3f68"],
+      ["Washed blue", "#708299"],
+      ["Khaki", "#665e44"],
+      ["White", "#d6d4cc"],
+      ["Slate", "#4b515a"],
+      ["Moss", "#414d33"],
+      ["Oxblood", "#652736"],
+    ] as [string, string | null][],
+    shoes: [
+      ["Original", null],
+      ["Black", "#27262a"],
+      ["White", "#f4efe4"],
+      ["Brick", "#8c3830"],
+      ["Tan", "#ae8259"],
+      ["Gold", "#deaa30"],
+      ["Rose", "#cb759b"],
+      ["Lilac", "#8564b4"],
+      ["Cobalt", "#305dc0"],
+      ["Jade", "#217469"],
+    ] as [string, string | null][],
+    tips: accents,
+    shadow: [
+      ["None", null],
+      ["Smoke", "#201d26"],
+      ["Mocha", "#663930"],
+      ["Bronze", "#aa5d32"],
+      ["Rose", "#b73d65"],
+      ["Plum", "#5a2546"],
+      ["Lilac", "#9169cb"],
+      ["Cobalt", "#1d4ba5"],
+      ["Turquoise", "#147876"],
+      ["Emerald", "#124728"],
+    ] as [string, string | null][],
+    hatColour: [
+      ["Black", "#191b21"],
+      ["Cream", "#e4daca"],
+      ["Grey", "#707680"],
+      ["Navy", "#243352"],
+      ["Blue", "#2957b6"],
+      ["Pine", "#1d5b4c"],
+      ["Gold", "#edb727"],
+      ["Red", "#b32434"],
+      ["Pink", "#d082a8"],
+      ["Plum", "#623577"],
+    ],
+    metal: [
+      ["Original", null],
+      ["Silver", "#a9b4bd"],
+      ["Gold", "#ce9744"],
+      ["Rose gold", "#c78772"],
+      ["Graphite", "#26262c"],
+      ["Ruby", "#922336"],
+      ["Amethyst", "#8058a3"],
+      ["Sapphire", "#294d95"],
+      ["Emerald", "#126856"],
+      ["Pearl", "#e9dfce"],
+    ] as [string, string | null][],
+    accent: accents,
+  };
 const width = ["Very narrow", "Narrow", "Default", "Wide", "Very wide"];
 const size = ["Very slim", "Slim", "Default", "Full", "Very full"];
-export const standardFit = {
+export const standardFit: Record<string, number> = {
   shoulders: 2,
   chest: 2,
   arms: 2,
@@ -197,7 +198,7 @@ export const standardFit = {
   hips: 2,
   legs: 2,
 };
-export const choices = {
+export const choices: Record<string, string[]> = {
   sex: ["Male", "Female"],
   face: ["01", "02", "03", "04", "05", "06"],
   outfit: ["Field jacket", "Ringer tee", "Button-down", "Crew tee"],
@@ -343,7 +344,7 @@ const fields = [
   "hips",
   "legs",
 ];
-export const initial = {
+export const initial: Record<string, number> = {
   ...Object.fromEntries(fields.map((key) => [key, 0])),
   ...standardFit,
   skin: 3,
@@ -352,7 +353,7 @@ export const initial = {
 
 // These radices are the exact order and sizes of the first editor. Older
 // browsers can still see characters that only use the original options.
-const original = {
+const original: Record<string, number> = {
   sex: 2,
   face: 3,
   outfit: 4,
@@ -383,7 +384,7 @@ export const combinations = Object.values(original).reduce((a, b) => a * b, 1);
 // Keep the field order stable. Only canonical, in-range digits are accepted.
 const prefix = "v2.";
 const alphabet = "0123456789abcdefghijklmnopqrstuvwxyz";
-export function validProfile(value) {
+export function validProfile(value: number | string | undefined) {
   if (
     typeof value !== "string" ||
     value.length !== fields.length + prefix.length ||
@@ -396,11 +397,11 @@ export function validProfile(value) {
   }
   return true;
 }
-export function profileIndex(value, key) {
+export function profileIndex(value: string, key: string) {
   return alphabet.indexOf(value[prefix.length + fields.indexOf(key)]);
 }
 
-export function pack(traits) {
+export function pack(traits: any) {
   let extended = false;
   for (const key of fields) {
     const n = traits[key];
@@ -423,12 +424,12 @@ export function pack(traits) {
   }
   return value;
 }
-export function unpack(value) {
+export function unpack(value: any) {
   if (typeof value === "string")
     return Object.fromEntries(
       fields.map((key, i) => [key, alphabet.indexOf(value[prefix.length + i])]),
     );
-  const result = { ...initial };
+  const result: Record<string, number> = { ...initial };
   for (const key of legacy) {
     const count = original[key];
     result[key] = value % count;
@@ -480,25 +481,42 @@ const odds = {
     tips: plain,
   },
 };
-function pick(weights, count, random) {
+function pick(weights: any[], count: number, random: () => number) {
   const w = Array.from({ length: count }, (_, i) => weights[i] ?? 0.2);
   let left = random() * w.reduce((sum, v) => sum + v, 0);
   for (let i = 0; i < count; i++) if ((left -= w[i]) < 0) return i;
   return 0;
 }
-export function shuffle(traits, random = Math.random) {
-  const next = {};
+export function shuffle(
+  traits:
+    | Record<string, number>
+    | typeof initial
+    | {
+        sex?: number;
+        face?: number;
+        skin?: number;
+        shade?: number;
+        shoulders?: number;
+        chest?: number;
+        arms?: number;
+        waist?: number;
+        hips?: number;
+        legs?: number;
+      },
+  random = Math.random,
+) {
+  const next: Record<string, number> = {};
   const table = {
     ...odds.any,
     ...(traits.sex === 1 ? odds.female : odds.male),
   };
   for (const key of fields) {
     const count = choices[key].length;
-    next[key] = table[key]
-      ? pick(table[key], count, random)
+    next[key] = table[key as keyof typeof table]
+      ? pick(table[key as keyof typeof table], count, random)
       : Math.floor(random() * count);
   }
-  next.sex = traits.sex;
+  next.sex = traits.sex!;
   Object.assign(next, standardFit);
   if (next.face === traits.face)
     next.face = (traits.face + 1) % choices.face.length;

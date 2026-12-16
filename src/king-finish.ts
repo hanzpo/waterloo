@@ -1,3 +1,4 @@
+import type { SceneMesh } from "./types.ts";
 import { leafKinds } from "./distant-mesh.ts";
 import { maskLeaves } from "./leaf-cards.ts";
 import * as T from "three";
@@ -6,18 +7,72 @@ import { loadTexture } from "./image-texture.ts";
 
 // The GLBs carry the target diffuse colours. Compensate for the mean
 // albedo of each shared scan while preserving its mortar and surface wear.
-const scans = {
-  timber: ["wood", 4.598, 8.487, 17.976, 0.17],
-  buff: ["buff", 2.25, 3.13, 4.94, 0.24],
-  clay: ["clay", 3.18, 5.88, 9.19, 0.28],
-  brick: ["brick", 5.71, 8.83, 10.52, 0.21],
-  stone: ["stone", 4.73, 4.93, 6.82, 0.13],
-  road: ["road", 7.73, 7.87, 8.84, 0.18],
-  walk: ["path", 3.92, 4.86, 6.49, 0.22],
-  kerb: ["pebbled", 5.38, 6.15, 8.16, 0.23],
-  slate: ["shingle", 7.25, 21.5, 29.3, 0.27],
+const scans: Record<string, [string, number, number, number, number]> = {
+  timber: ["wood", 4.598, 8.487, 17.976, 0.17] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  buff: ["buff", 2.25, 3.13, 4.94, 0.24] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  clay: ["clay", 3.18, 5.88, 9.19, 0.28] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  brick: ["brick", 5.71, 8.83, 10.52, 0.21] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  stone: ["stone", 4.73, 4.93, 6.82, 0.13] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  road: ["road", 7.73, 7.87, 8.84, 0.18] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  walk: ["path", 3.92, 4.86, 6.49, 0.22] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  kerb: ["pebbled", 5.38, 6.15, 8.16, 0.23] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  slate: ["shingle", 7.25, 21.5, 29.3, 0.27] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
 };
-const palette = {
+const palette: Record<string, string> = {
   "chancel walnut": "timber",
   "cedar beams": "timber",
   "inlaid hardwood": "timber",
@@ -89,8 +144,8 @@ const palette = {
   felt: "road",
   mulch: "road",
 };
-const shopfronts = new Map();
-let glass, wire;
+const shopfronts = new Map<string, T.Texture>();
+let glass: T.DataTexture, wire: T.DataTexture;
 
 // One square metre of the nursery enclosure, a galvanized diamond weave.
 function meshWire() {
@@ -138,7 +193,12 @@ function shelterDots() {
   pattern.needsUpdate = true;
   return pattern;
 }
-export function finishKing(o, code, name, textures) {
+export function finishKing(
+  o: SceneMesh,
+  code: string,
+  name: string,
+  textures: Record<string, T.MeshStandardMaterial>,
+) {
   const key = name.slice(7);
   if (key === "parish lawn") {
     o.material = textures.grass;
@@ -214,7 +274,7 @@ export function finishKing(o, code, name, textures) {
       map.userData.sharedCampus = true;
       shopfronts.set(code, map);
     }
-    o.material.map = shopfronts.get(code);
+    o.material.map = shopfronts.get(code)!;
     if (key === "hall vision") {
       o.material.envMap = textures.windows.envMap;
       o.material.envMapIntensity = 0.85;

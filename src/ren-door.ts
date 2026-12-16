@@ -1,3 +1,5 @@
+import type { Group } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import {
   cautionLabel,
@@ -11,7 +13,7 @@ import {
 
 // The masonry and transom stop at the opening. Keep the hinges, panes and
 // closing edges together on the same two pivots used by door motion.
-export function renisonDoor(pivot, d) {
+export function renisonDoor(pivot: Group, d: Door) {
   const jamb = (d.width - d.clear) * 0.5;
   const timber = d.kind === "chapel";
   const finish = timber ? 0x433e36 : d.hardware;
@@ -23,12 +25,12 @@ export function renisonDoor(pivot, d) {
   frame.box(0, 2.506, 0, d.width, 0.132, 0.167, finish, 0, 0, 0, t.zinc);
   pivot.add(frame.finish());
 
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const leaf = new Build(Infinity);
     const mid = (-side * w) / 2;
     if (timber) {
       // Tall, narrow lights through each oak leaf at St. Bede’s.
-      const wood = (u, y, width, h) =>
+      const wood = (u: number, y: number, width: number, h: number) =>
         leaf.box(
           -side * u,
           y,

@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Campus } from "./types.ts";
 import { surveySurface } from "./survey-surface.ts";
 // Ground returns around the three semicircles and the two banks of steps.
 // Heights relative to the Davis concourse. Blend to the neighbouring aprons
@@ -54,7 +57,7 @@ export const courtside = [
 const stairDepth = 2.172;
 const top = 166.942;
 const toe = top - stairDepth;
-export function couttsGrade(x, z) {
+export function couttsGrade(x: number, z: number) {
   const y = courtBase(x, z);
   if (y === undefined) return;
   if (Math.abs(x - portal) <= 1.638 && z >= toe && z <= 168.495)
@@ -67,7 +70,7 @@ export function couttsGrade(x, z) {
 
 // The undercroft passes below the upper washrooms, inside the white fascia.
 // Trace the actual masonry at level two, including the three circular drums.
-const wing = (s) => {
+const wing = (s: number) => {
   const points = [
     [-25, s * 6.04],
     [-22.57, s * 6.04],
@@ -90,7 +93,7 @@ const wing = (s) => {
   );
   return points;
 };
-const curve = (x, r, angle, sweep, n) =>
+const curve = (x: number, r: number, angle: number, sweep: number, n: number) =>
   Array.from({ length: n + 1 }, (_, i) => {
     const a = ((angle + (i * sweep) / n) * Math.PI) / 180;
     return [x + r * Math.cos(a), r * Math.sin(a)];
@@ -187,7 +190,7 @@ const lawns = [
 ];
 const south = [195.54, 210.84, 204.13, 216.39],
   north = [205.19, 163.798, 210.1, 170.924];
-function strip(x, z, u, v) {
+function strip(x: number, z: number, u: number, v: number): [[number, number], [number, number], [number, number], [number, number]] {
   return [
     [x, z],
     [u, z],
@@ -198,7 +201,7 @@ function strip(x, z, u, v) {
 // The long reflecting pool straddles the seam between the two surveys.
 export const shortPool = strip(254.738, 158.708, 258.245, 162.236);
 export const longPool = strip(254.738, 165.993, 258.245, 183.932);
-export function couttsGround(b, tx, data) {
+export function couttsGround(b: Build, tx: Record<string, MeshStandardMaterial>, data: Campus) {
   // Follow the edge of the western lawn around the Graduate House hill.
   const plaza = [
     couttsCut[0],
@@ -213,11 +216,11 @@ export function couttsGround(b, tx, data) {
   apron.draw(b, plaza, tx.path, [
     shell,
     ...lawns.slice(1),
-    strip(...south),
-    strip(...north),
+    strip(...(south as [number, number, number, number])),
+    strip(...(north as [number, number, number, number])),
   ]);
   for (const lawn of lawns) apron.draw(b, lawn, tx.grass);
-  function rail(A, B) {
+  function rail(A: number[], B: number[]) {
     const [x, y, z] = A,
       [u, h, v] = B;
     for (const f of [0.57, 0.99])

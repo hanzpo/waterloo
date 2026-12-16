@@ -1,12 +1,14 @@
 // MC west stair. Cast terrazzo wraps the riser beneath the black nosing.
 // The two runs share a black stick guard with an oak cap. The opposite
 // rail is mounted to the wall, leaving the full width of the landing.
+import type { Build } from "./build.ts";
+import type { Flight } from "./levels.ts";
 import { MeshStandardMaterial } from "three";
 import { canvas, textures as t } from "./build.ts";
 
 const iron = 0x28282a,
   oak = 0x69442d;
-let antiSlip, cast;
+let antiSlip: MeshStandardMaterial, cast: MeshStandardMaterial;
 function finishes() {
   if (cast) return;
   cast = t.terrazzo.clone();
@@ -15,7 +17,7 @@ function finishes() {
   cast.roughness = 0.394;
   antiSlip = new MeshStandardMaterial({ color: 0x292826, roughness: 0.61 });
 }
-export function westTreads(b, f) {
+export function westTreads(b: Build, f: Flight) {
   finishes();
   const { surface, at, width, run, steps, angle } = f;
   const half = width / 2,
@@ -24,13 +26,23 @@ export function westTreads(b, f) {
     rise = (back - surface(0)) / steps;
   for (let j = 0; j < steps; j++) {
     const y = surface(j * going);
-    const point = (u, h, v) => {
+    const point = (
+      u: number,
+      h: number,
+      v: number,
+    ): [number, number, number] => {
       const [x, z] = at(j * going + u, v);
       return [x, h, z];
     };
     // Each tread has one riser and a continuous rubber strip over
     // the leading edge. Vertices are ordered in flight coordinates.
-    function strip(a, c, map, lo, hi) {
+    function strip(
+      a: number[],
+      c: number[],
+      map: MeshStandardMaterial,
+      lo: number,
+      hi: number,
+    ) {
       b.face(
         [
           point(a[0], a[1], half),
@@ -61,7 +73,13 @@ export function westTreads(b, f) {
   const [x, z] = at(run / 2, 0);
   const slope = Math.atan2(back - surface(0), run),
     length = Math.hypot(run, back - surface(0));
-  const slant = (v, h, height, depth, colour) => {
+  const slant = (
+    v: number,
+    h: number,
+    height: number,
+    depth: number,
+    colour: number,
+  ) => {
     const [, p] = at(run / 2, v);
     b.box(
       x,
@@ -98,7 +116,7 @@ export function westTreads(b, f) {
   }
 }
 
-export function halfStorey(b, y, label) {
+export function halfStorey(b: Build, y: number, label: string) {
   const x = 30.526,
     z = -76.64;
   const map = canvas(256, 148, (g, w, h) => {
@@ -129,7 +147,7 @@ export function halfStorey(b, y, label) {
       ["π", 57],
       ["²²⁄₇", 149],
       ["√10", 363],
-    ]) {
+    ] as [string, number][]) {
       g.fillStyle = "#c62c71";
       g.fillRect(x + 14, 29, 2, 38);
       g.fillStyle = "#f1f0ed";

@@ -8,20 +8,20 @@ export const deck = {
   base: 0.018, top: 3.56,
 };
 
-function within(u, v) {
+function within(u: number, v: number) {
   return u >= deck.left && u <= deck.right && v >= deck.north && v <= deck.south &&
     (u >= deck.returnX || v <= deck.returnZ);
 }
 
-function inRamp(u, v) {
+function inRamp(u: number, v: number) {
   return u >= deck.rampLeft && u <= deck.rampRight && v >= deck.toe && v <= deck.crest;
 }
 
-export function rampLevel(v) {
+export function rampLevel(v: number) {
   return deck.base + (deck.top - deck.base) * (v - deck.toe) / (deck.crest - deck.toe);
 }
 
-export function openTextParkingLevel(x, z, height = 0) {
+export function openTextParkingLevel(x: number, z: number, height = 0) {
   const [u, v] = deck.local(x, z);
   if (!within(u, v)) return;
   if (inRamp(u, v)) return rampLevel(v);
@@ -29,11 +29,11 @@ export function openTextParkingLevel(x, z, height = 0) {
 }
 
 // Limit the sight line from the 1.23 m follow target at maximum zoom.
-function ceiling(gap, clearance) {
+function ceiling(gap: number, clearance: number) {
   return gap < 9.6 ? clearance + (clearance - 1.24) * gap / (10.2 - gap) : Infinity;
 }
 
-export function openTextParkingCeiling(x, z, height) {
+export function openTextParkingCeiling(x: number, z: number, height: number) {
   if (height >= deck.top - 0.85) return Infinity;
   const [u, v] = deck.local(x, z);
   const gap = inRamp(u, v) ? v - deck.toe :
@@ -45,8 +45,8 @@ export function openTextParkingCeiling(x, z, height) {
 
 export const visitorStart = 9.64, visitorWidth = 2.83;
 
-export function openTextVisitorParking(colors) {
-  const groups = [0, 1].map(type => ({ type, poses: [] }));
+export function openTextVisitorParking(colors: number[]) {
+  const groups = [0, 1].map(type => ({ type, poses: [] as any[] }));
   for (const [i, bay] of [0, 3, 5, 9, 11].entries()) {
     const [x, z] = deck.point(visitorStart + (bay + 0.5) * visitorWidth, 60.12);
     const angle = deck.angle + (i % 3 ? Math.PI : 0);

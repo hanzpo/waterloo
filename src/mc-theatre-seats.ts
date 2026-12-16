@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { theatres } from "./mc-raked-floor.ts";
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -25,9 +27,9 @@ function cushion() {
     [-0.184, 0.367, 0.208, 0.003],
     [0.167, 0.369, 0.196, 0],
   ];
-  const p = [],
-    uv = [],
-    f = [];
+  const p: number[] = [],
+    uv: number[] = [],
+    f: number[] = [];
   for (const [i, [z, y, width, taper]] of profile.entries()) {
     for (const s of [-1, 0, 1]) {
       p.push(
@@ -92,7 +94,7 @@ const cap = new ExtrudeGeometry(capProfile, {
   .translate(0, 0, -0.0335)
   .rotateY(-Math.PI / 2);
 
-export function theatreChairs(b, theatre) {
+export function theatreChairs(b: Build, theatre: (typeof theatres)[number]) {
   const list = theatreSeats(theatre);
   for (const s of list) {
     const y = s.y - 0.463,
@@ -109,7 +111,7 @@ export function theatreChairs(b, theatre) {
       0x373738,
       s.angle,
     );
-    const arm = (side) => {
+    const arm = (side: number) => {
       const x = s.x + v * side * 0.2725,
         z = s.z - u * side * 0.2725;
       b.box(

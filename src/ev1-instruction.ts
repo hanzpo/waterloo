@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { ev1Levels } from "./ev1-floor.ts";
 import { detail, rect } from "./health-detail.ts";
@@ -11,12 +12,24 @@ const ink = 0x202628,
   silver = 0xa6aba9,
   white = 0xe8e7de;
 
-function wall(b, x, y, z, a) {
+function wall(b: Build, x: number, y: number, z: number, a: number) {
   const c = Math.cos(a),
     s = Math.sin(a);
-  const pos = (u, h, d) => [x + c * u + s * d, y + h, z - s * u + c * d];
-  const box = (u, h, d, w, H, D, m) => b.box(...pos(u, h, d), w, H, D, m, a);
-  function board(mid, w, dark = false) {
+  const pos = (u: number, h: number, d: number): [number, number, number] => [
+    x + c * u + s * d,
+    y + h,
+    z - s * u + c * d,
+  ];
+  const box = (
+    u: number,
+    h: number,
+    d: number,
+    w: number,
+    H: number,
+    D: number,
+    m: number,
+  ) => b.box(...pos(u, h, d), w, H, D, m, a);
+  function board(mid: number, w: number, dark = false) {
     box(mid, 1.608, 0.041, w, 1.383, 0.077, silver);
     const pieces = w > 3 ? 2 : 1;
     for (let i = 0; i < pieces; i++)
@@ -42,14 +55,14 @@ function wall(b, x, y, z, a) {
         [0x425f95, 0x94413f, 0x434843][k],
       );
   }
-  function tv(u, w = 1.799, h = 1.755) {
+  function tv(u: number, w = 1.799, h = 1.755) {
     box(u, h, 0.08, w * 0.431, 0.441, 0.121, ink);
     box(u, h, 0.18, w, w * 0.574, 0.069, ink);
     box(u, h, 0.216, w - 0.06, w * 0.574 - 0.057, 0.009, 0x22313a);
     box(u + 0.42 * w, h - 0.274 * w, 0.22, 0.013, 0.007, 0.012, 0x9cc17f);
     box(u, h - 0.339 * w, 0.153, w * 0.606, 0.086, 0.073, 0x313534);
   }
-  function projection(u, w, drop) {
+  function projection(u: number, w: number, drop: number) {
     box(u, 2.839, 0.208, w + 0.12, 0.165, 0.159, white);
     box(u, 2.771, 0.217, w - 0.03, 0.043, 0.14, ink);
     box(u, 2.75 - drop / 2, 0.231, w, drop, 0.022, 0x263038);
@@ -59,7 +72,14 @@ function wall(b, x, y, z, a) {
   }
   return { pos, box, board, tv, projection };
 }
-function projector(b, x, y, z, a, drop = 0.511) {
+function projector(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  drop = 0.511,
+) {
   const { box } = wall(b, x, y, z, a);
   box(0, -drop / 2, 0, 0.044, drop, 0.044, ink);
   box(0, -drop, 0, 0.493, 0.145, 0.342, white);
@@ -68,7 +88,7 @@ function projector(b, x, y, z, a, drop = 0.511) {
   for (let j = 0; j < 6; j++)
     box(0.035 + j * 0.029, -drop, 0.175, 0.012, 0.077, 0.012, 0x565758);
 }
-function lectern(b, x, y, z) {
+function lectern(b: Build, x: number, y: number, z: number) {
   const { box } = wall(b, x, y, z, W);
   box(0, 0.054, 0, 1.046, 0.104, 0.678, ink);
   box(0, 0.507, 0, 1.034, 0.81, 0.677, 0x956239);
@@ -89,7 +109,7 @@ function lectern(b, x, y, z) {
   b.box(x + 0.173, y + 1.246, z - 0.479, 0.04, 0.039, 0.096, ink);
   obstacle(b, x, y, z, 0.67, 1.04, 1.211);
 }
-function phone(b, x, y, z) {
+function phone(b: Build, x: number, y: number, z: number) {
   b.pole(x, y + 0.808, z, 0.168, 0.065, ink);
   for (let j = 0; j < 3; j++) {
     const a = (j * Math.PI * 2) / 3;
@@ -106,7 +126,7 @@ function phone(b, x, y, z) {
   }
   b.box(x, y + 0.849, z, 0.058, 0.013, 0.052, 0x88a1a6);
 }
-export function teachingAids(b) {
+export function teachingAids(b: Build) {
   for (const [id, y, x, z, front, podium] of [
     [132, one, -37.921, 319.303, 7.027, 322.498],
     [350, three, -37.667, 320.039, 8.027, 317.145],

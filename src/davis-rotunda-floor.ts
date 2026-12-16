@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 // 037DC 01. The two lecture fans share a centre, but neither the nosings
 // nor the two shorter walls at the presentation end mirror each other.
 // Dimensions in metres, angles in degrees clockwise from the Tutte Way side.
@@ -5,12 +7,12 @@ export const degree = Math.PI / 180;
 export const carpet = 0.046;
 const cx = 216.359,
   cz = -130.198;
-export const fanPoint = (radius, bearing) => [
+export const fanPoint = (radius: number, bearing: number): [number, number] => [
   cx + radius * Math.sin(bearing * degree),
   cz - radius * Math.cos(bearing * degree),
 ];
-export function arc(radius, a, b, count) {
-  const pts = [];
+export function arc(radius: number, a: number, b: number, count: number) {
+  const pts: number[][] = [];
   for (let i = 0; i <= count; i++)
     pts.push(fanPoint(radius, a + ((b - a) * i) / count));
   return pts;
@@ -84,7 +86,7 @@ export const counterWall = [
   [221.292, -132.547],
 ];
 
-function entrance(room, p, q, hinge) {
+function entrance(room: string, p: number[], q: number[], hinge: number) {
   const width = Math.hypot(q[0] - p[0], q[1] - p[1]);
   return {
     name: "DC " + room,
@@ -103,19 +105,19 @@ function entrance(room, p, q, hinge) {
 }
 export const rotundaDoors = [
   entrance("1302", westSide, westHinge, 1),
-  entrance("1302", outerWalls[1][0], outerWalls[0].at(-1), 1),
-  entrance("1302", outerWalls[3][0], outerWalls[2].at(-1), 1),
-  entrance("1302", outerWalls[4][0], outerWalls[3].at(-1), 1),
-  entrance("1304", outerWalls[5][0], outerWalls[4].at(-1), -1),
-  entrance("1304", outerWalls[6][0], outerWalls[5].at(-1), -1),
+  entrance("1302", outerWalls[1][0], outerWalls[0].at(-1)!, 1),
+  entrance("1302", outerWalls[3][0], outerWalls[2].at(-1)!, 1),
+  entrance("1302", outerWalls[4][0], outerWalls[3].at(-1)!, 1),
+  entrance("1304", outerWalls[5][0], outerWalls[4].at(-1)!, -1),
+  entrance("1304", outerWalls[6][0], outerWalls[5].at(-1)!, -1),
   entrance("1304", eastHinge, eastSide, -1),
-  entrance("1301", fishbowl[0].at(-1), fishbowl[1][0], -1),
-  entrance("1301", fishbowl[2].at(-1), fishbowl[3][0], 1),
+  entrance("1301", fishbowl[0].at(-1)!, fishbowl[1][0], -1),
+  entrance("1301", fishbowl[2].at(-1)!, fishbowl[3][0], 1),
 ];
 export const boothDoor = entrance(
   "1303",
   outerWalls[2][0],
-  outerWalls[1].at(-1),
+  outerWalls[1].at(-1)!,
   1,
 );
 
@@ -190,7 +192,7 @@ export const fans = [
     front: [218.847, -134.25, 145.19],
   },
 ];
-export function tierEdge(f, r) {
+export function tierEdge(f: (typeof fans)[number], r: number) {
   // The two returns stop on different parallel chords. Intersect
   // each ring with its own chord so the edge of every tread lies on
   // the cut in the gallery slab, without any overlapping carpet.
@@ -204,7 +206,8 @@ export function tierEdge(f, r) {
     ? arc(r, -113.46 + offset, end, f.segments)
     : arc(r, end, 66.54 - offset, f.segments);
 }
-export const bottom = (f) => carpet - f.steps.length * f.rise;
+export const bottom = (f: (typeof fans)[number]) =>
+  carpet - f.steps.length * f.rise;
 export const rotundaCuts = fans.map((f) => [
   ...tierEdge(f, 13.392),
   ...f.corners,
@@ -215,11 +218,14 @@ export const rotundaCuts = fans.map((f) => [
 export const lobbyAngle = 23.46 * degree;
 const c = Math.cos(lobbyAngle),
   s = Math.sin(lobbyAngle);
-export const lounge = (u, v) => [cx + c * u + s * v, cz - s * u + c * v];
+export const lounge = (u: number, v: number): [number, number] => [
+  cx + c * u + s * v,
+  cz - s * u + c * v,
+];
 // The Cheriton lunch photos show wingbacks pulled around circular
 // green stone tables. Place 29 chairs in four groups, leaving a clear
 // lane along the buffet from one glass door to the other.
-export const coffee = [
+export const coffee: [number, number, number[]][] = [
   [-6.65, 5.876, [-131, -87, -43, 41, 87, 133, 179]],
   [-2.1, 6.629, [-138, -92, -47, 39, 85, 132, 176]],
   [2.272, 7.728, [-159, -119, -78, -39, 39, 79, 120, 161]],
@@ -229,7 +235,10 @@ export const clubs = coffee.flatMap(([u, v, angles], i) =>
   angles.map((turn, j) => {
     const angle = lobbyAngle + turn * degree,
       [x, z] = lounge(u, v);
-    const at = (r) => [x - Math.sin(angle) * r, z - Math.cos(angle) * r];
+    const at = (r: number): [number, number] => [
+      x - Math.sin(angle) * r,
+      z - Math.cos(angle) * r,
+    ];
     const entry =
       Math.abs(turn) < 50
         ? lounge(u - 0.083 * Math.sign(turn), v - 1.419)
@@ -254,20 +263,24 @@ export const rotundaLamps = [
   ...lobbyLights.map(([u, v]) => lounge(u, v)),
 ].map(([x, z]) => [x, 3.302, z]);
 
-function contains(points, x, z) {
+function contains(
+  points: number[][] | (number[] | undefined)[],
+  x: number,
+  z: number,
+) {
   let inside = false;
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-    const [a, b] = points[i],
-      [p, q] = points[j];
+    const [a, b] = points[i]!,
+      [p, q] = points[j]!;
     if (b > z !== q > z && x < ((p - a) * (z - b)) / (q - b) + a)
       inside = !inside;
   }
   return inside;
 }
-export function rotundaSurface(x, z, y = 0) {
+export function rotundaSurface(x: number, z: number, y: number | Matrix4 = 0) {
   if (
-    y > 1.8 ||
-    y < -1.75 ||
+    (y as number) > 1.8 ||
+    (y as number) < -1.75 ||
     z < -142.04 ||
     z > -125.23 ||
     x < 204.6 ||
@@ -277,7 +290,7 @@ export function rotundaSurface(x, z, y = 0) {
   const index = +(x >= cx),
     f = fans[index];
   const r = Math.hypot(x - cx, z - cz);
-  if (r > f.steps.at(-1) + 0.4 || !contains(rotundaCuts[index], x, z)) return;
+  if (r > f.steps.at(-1)! + 0.4 || !contains(rotundaCuts[index], x, z)) return;
   // Keep a level centre on each tread. A short eased transition at its
   // nosing prevents foot-height and camera jumps on both side aisles.
   let y0 = bottom(f);
@@ -312,13 +325,17 @@ const theatreEdges = [
     stageWalls[1][0],
   ],
 ];
-export function rotundaLabel(x, z) {
+export function rotundaLabel(x: number, z: number) {
   if (x < 202.51 || x > 230.2 || z < -144.02 || z > -119.2) return;
   if (contains(loungeEdge, x, z)) return "DC 1301 · Fishbowl";
   if (contains(theatreEdges[0], x, z)) return "DC 1302 · Colloquium";
   if (contains(theatreEdges[1], x, z)) return "DC 1304 · Theatre";
 }
-export function frontPoint(f, u, v) {
+export function frontPoint(
+  f: (typeof fans)[number],
+  u: number,
+  v: number,
+): [number, number] {
   const [x, z, bearing] = f.front,
     a = bearing * degree;
   return [
@@ -326,11 +343,15 @@ export function frontPoint(f, u, v) {
     z - Math.sin(a) * u + Math.cos(a) * v,
   ];
 }
-export function rotundaWalls(walls) {
+export function rotundaWalls(walls: Walls) {
   const w = walls.between(-1.45, 2.205);
-  const path = (points, r = 0.098, high = true) => {
+  const path = (
+    points: (number[] | undefined)[] | number[][],
+    r = 0.098,
+    high = true,
+  ) => {
     for (let j = 1; j < points.length; j++)
-      w.add(points[j - 1], points[j], r, high);
+      w.add(points[j - 1]!, points[j]!, r, high);
   };
   for (const a of [...outerWalls, ...returns, ...stageWalls, counterWall])
     path(a);

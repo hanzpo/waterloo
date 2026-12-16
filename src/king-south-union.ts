@@ -1,11 +1,13 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { site, union } from "./king-south-kit.ts";
 
 // The restored enamel marker sits on the outer edge of the east sidewalk.
-function cityMarker(mesh, kit) {
+function cityMarker(mesh: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, rect, block } = kit;
   const u = 11.19, v = 51.72;
   const steel = 0x303135;
-  const panel = (width, depth, y, top, skin) => {
+  const panel = (width: number, depth: number, y: number, top: number, skin: string) => {
     const f = block(u - width, v - depth, u + width, v + depth, y, top, steel, null, steel);
     for (const i of [0, 2]) f[i].panel(0, 2 * width, y, top, skin, 0.019);
     if (skin === "waterloo") f[2].deck(0, 2 * width, 0, -2 * depth, y, steel);
@@ -24,15 +26,15 @@ function cityMarker(mesh, kit) {
 }
 
 // The driveway ends below follow the compiled sidewalk edge at +19 mm.
-function approach(mesh, kit, edge, end, tint = 0xe5dfd8) {
+function approach(mesh: FrontageMesh, kit: ReturnType<typeof site>, edge: number[][], end: number, tint = 0xe5dfd8) {
   const under = edge.map(([u, v]) => kit.p(u, v));
-  const ring = [kit.p(end, edge[0][1]), ...under, kit.p(end, edge.at(-1)[1])];
+  const ring = [kit.p(end, edge[0][1]), ...under, kit.p(end, edge.at(-1)![1])];
   mesh.cap(ring, 0.019, "stone", tint);
   mesh.wall(ring[0], ring[1], -0.03, 0.019, "stone", tint);
-  mesh.wall(ring.at(-2), ring.at(-1), -0.03, 0.019, "stone", tint);
+  mesh.wall(ring.at(-2)!, ring.at(-1)!, -0.03, 0.019, "stone", tint);
 }
 
-function travel(mesh, fine, kit) {
+function travel(mesh: FrontageMesh, fine: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, sides, block } = kit;
   approach(mesh, kit, [[11.5532, -29.45], [11.532, -22.57]], 17.78);
   const plan = [
@@ -46,7 +48,7 @@ function travel(mesh, fine, kit) {
   sides(plan, 4.73, 4.86, "metal", 0xb2a995);
   mesh.cap(plan, 4.86, "roof", 0xa0a19b);
   const [north, west, , end, south] = faces;
-  const awning = (f, x, w) => {
+  const awning = (f: Frontage, x: number, w: number) => {
     const l = x - w / 2, r = x + w / 2;
     mesh.quad(f.point(l, 0.92), f.point(r, 0.92), f.point(r, 0.01), f.point(l, 0.01),
       3.07, 3.66, "tent");
@@ -55,7 +57,7 @@ function travel(mesh, fine, kit) {
     fine.quad(underside.point(0), underside.point(w), underside.point(w, 0.9),
       underside.point(0, 0.9), 3.035, 3.625, 0xb8b3a7);
   };
-  const window = (f, x, w) => {
+  const window = (f: Frontage, x: number, w: number) => {
     f.panel(x - w / 2, x + w / 2, 1.05, 3.14, "display", 0.038);
     awning(f, x, w + 0.46);
   };
@@ -90,8 +92,8 @@ const offices = {
   246: [19.06, 51.85, 29.57, 60.24, 5.75, 8.96, -4.555, 0xe5b8a5, 0x9b807b],
 };
 
-function office(mesh, fine, kit, id) {
-  const [l, t, r, b, eave, peak, run, color, roof] = offices[id];
+function office(mesh: FrontageMesh, fine: FrontageMesh, kit: ReturnType<typeof site>, id: number) {
+  const [l, t, r, b, eave, peak, run, color, roof] = (offices as any)[id];
   const { rect, sides, block, pitch } = kit;
   const plan = rect(l, t, r, b);
   const brick = id === 242 || id === 244 ? "clinker" : "brick";
@@ -172,7 +174,7 @@ function office(mesh, fine, kit, id) {
   }
 }
 
-export function unionCorner(mesh, fine, id) {
+export function unionCorner(mesh: FrontageMesh, fine: FrontageMesh, id: number) {
   const kit = site(mesh, union);
   if (id === 234) return travel(mesh, fine, kit);
   office(mesh, fine, kit, id);

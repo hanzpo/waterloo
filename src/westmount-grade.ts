@@ -17,7 +17,12 @@ const bands = [
   [-389, 444, -369, 450],
 ];
 
-export function joinWestmount(campus) {
+export function joinWestmount(campus: {
+  collegeX: number[];
+  collegeRows: number[][];
+  collegeBands: number[][];
+  collegeCut: number[][];
+}) {
   const west = new Map(westmountRows.map(([z, ...row]) => [z, row]));
   const collegeRows = campus.collegeRows.map(([z, ...campusRow]) => {
     const row = [z, ...westmountX.map(() => 0), ...campusRow];
@@ -29,8 +34,8 @@ export function joinWestmount(campus) {
   const w = lionsX[0],
     e = lionsX.at(-1);
   const n = lionsRows[0][0],
-    s = lionsRows.at(-1)[0];
-  const bank = [];
+    s = lionsRows.at(-1)![0];
+  const bank: number[][] = [];
   for (const [x, n, , s] of bands.slice(1)) {
     if (bank.at(-1)?.[0] === x) bank.pop();
     else bank.push([x, n]);

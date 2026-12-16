@@ -1,12 +1,13 @@
+import type { Matrix4 } from "three";
 // Metres along Weber towards the east, then across to the south. The rail
 // axis below is skew to the expansion joints by about 4.6 degrees.
 const c = 0.8063206637366127,
   s = 0.5914786447804758;
-export const weberPoint = ([d, t]) => [
+export const weberPoint = ([d, t]: any): [number, number] => [
   1250.4 + d * c - t * s,
   -2042.15 + d * s + t * c,
 ];
-export const railAxis = (t) => 0.39 + 0.08112 * t;
+export const railAxis = (t: number) => 0.39 + 0.08112 * t;
 export const joint = 18.75;
 
 // Chainage, crown, centre stripe, half roadway and shared path. The 2018
@@ -60,7 +61,11 @@ export const weberEnds = [
     [181, 10.0064413, 0.00940888],
   ],
 ];
-function rim([d, t, slope], width, y) {
+function rim(
+  [d, t, slope]: number[],
+  width: number,
+  y: number,
+): [number, number, number] {
   const offset = width / Math.hypot(1, slope);
   return [d - offset * slope, t + offset, y];
 }
@@ -96,9 +101,17 @@ export const weberSections = profile.map(
   },
 );
 
-export const weberPanels = [];
-const bins = Array.from({ length: 49 }, () => []);
-function panel(kind, a, b, c, d, deck = false) {
+export const weberPanels: { kind: string; a: any; b: any; c: any; d: any }[] =
+  [];
+const bins = Array.from({ length: 49 }, () => [] as any[]);
+function panel(
+  kind: string,
+  a: number[],
+  b: number[],
+  c: number[],
+  d: number[],
+  deck = false,
+) {
   weberPanels.push({ kind, a, b, c, d });
   if (kind === "curb") return;
   for (const [p, q] of [
@@ -158,12 +171,17 @@ for (let i = 1; i < weberSections.length; i++) {
   }
 }
 
-export const abutments = [];
+export const abutments: { back: number[]; foot: [number, number, number] }[][] =
+  [];
 for (const section of weberSections) {
   if (Math.abs(section.d) !== joint) continue;
   const sign = Math.sign(section.d);
-  const bottom = (t) => [railAxis(t) + sign * 6.38, t, -0.02];
-  const shoulders = [];
+  const bottom = (t: number): [number, number, number] => [
+    railAxis(t) + sign * 6.38,
+    t,
+    -0.02,
+  ];
+  const shoulders: { cap: number[]; base: [number, number, number] }[] = [];
   const edges = section.sides.map(({ back, toe, curb }) => {
     const foot = bottom(back[1]);
     panel("grass", back, toe, foot, back);
@@ -179,7 +197,7 @@ for (const section of weberSections) {
   abutments.push(edges);
 }
 
-function level(x, z, height, street) {
+function level(x: number, z: number, height: any, street: boolean) {
   if (x < 1070 || x > 1410 || z < -2175 || z > -1915) return;
   const d = (x - 1250.4) * c + (z + 2042.15) * s;
   const t = (z + 2042.15) * c - (x - 1250.4) * s;
@@ -197,9 +215,9 @@ function level(x, z, height, street) {
     return Math.max(0, f.a[2] + a * f.dy + b * f.ey);
   }
 }
-export function weberLevel(x, z, height = 0) {
+export function weberLevel(x: number, z: number, height: number | Matrix4 = 0) {
   return level(x, z, height, false);
 }
-export function weberDeck(x, z) {
+export function weberDeck(x: number, z: number) {
   return level(x, z, 10, true);
 }

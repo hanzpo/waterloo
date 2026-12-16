@@ -2,7 +2,7 @@
 // front edge of the pan turn in where the polypropylene folds underneath.
 import { BufferGeometry, Float32BufferAttribute } from "three";
 
-function geometry(positions, indices, normals) {
+function geometry(positions: number[], indices: number[], normals?: number[]) {
   const g = new BufferGeometry();
   g.setAttribute("position", new Float32BufferAttribute(positions, 3));
   g.setIndex(indices);
@@ -14,10 +14,10 @@ function geometry(positions, indices, normals) {
 // Each section runs left to right at a point on the profile. The centre
 // relief cups the pan and lumbar rest. Duplicate only the two end cuts
 // to keep the moulded edge crisp under raking light.
-function shell(distant) {
-  const v = [],
-    f = [];
-  function part(profile, corners) {
+function shell(distant?: boolean) {
+  const v: number[] = [],
+    f: number[] = [];
+  function part(profile: number[][], corners: number[]) {
     if (distant) {
       profile = corners.map((i) => profile[i]);
       // Keep hard edges at this distance. Otherwise the near-flat pan
@@ -95,10 +95,10 @@ function shell(distant) {
 
 // Bent chrome sled. Sweep a hexagonal tube through each bend with a
 // continuous radial normal. Both ends terminate inside the chair shell.
-function sled(distant) {
-  const v = [],
-    n = [],
-    f = [];
+function sled(distant?: boolean) {
+  const v: number[] = [],
+    n: number[] = [],
+    f: number[] = [];
   const sides = distant ? 3 : 6;
   const path = distant
     ? [

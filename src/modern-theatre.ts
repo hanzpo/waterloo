@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { plate, partitions, detail, sign } from "./health-detail.ts";
 import { chairSled, chairShell } from "./student-chair.ts";
 import { textures as t } from "./build.ts";
@@ -16,16 +17,23 @@ import {
 const theatreWall = 0x563526,
   black = 0x242428;
 const half = Math.PI / 2;
-function arc(r, l, h, n = 18) {
+function arc(r: number, l: number, h: number, n = 18) {
   return Array.from({ length: n + 1 }, (_, i) =>
     radial(r, l + ((h - l) * i) / n),
   );
 }
-function drape(b, a, c, y, h, shade) {
+function drape(
+  b: Build,
+  a: number[],
+  c: number[],
+  y: number,
+  h: number,
+  shade: number,
+) {
   b.line(a, c, (y + h) / 2, 0.12, h - y, shade);
   b.walls.between(y - 0.12, h - 0.015).add(a, c, 0.06);
 }
-function rake(b) {
+function rake(b: Build) {
   // Curved treads run out to the timber-lined side walls. A single
   // smooth walking surface follows the stepped seat supports.
   const shade = 0x654a3d,
@@ -149,7 +157,7 @@ function rake(b) {
     b.box(-53.159, 3.011, 239.719 + 2.024 * j, 5.708, 0.069, 0.061, black);
   }
 }
-function outer(b) {
+function outer(b: Build) {
   const wall = partitions(b, modernDoors, second, 5.516);
   const halfOpening = Math.asin(0.9575 / theatreEntry);
   const knots = [
@@ -157,7 +165,7 @@ function outer(b) {
     ...houseAxes.flatMap((a) => [a - halfOpening, a + halfOpening]),
     1.421,
   ].sort((a, c) => a - c);
-  const inside = [];
+  const inside: number[][] = [];
   for (let i = 1; i < knots.length; i++) {
     const l = knots[i - 1],
       r = knots[i],
@@ -216,7 +224,7 @@ function outer(b) {
     b.box(-40.458, second + 1.106, z, 0.157, 0.288, 0.397, black);
   }
 }
-function seats(b) {
+function seats(b: Build) {
   for (const seat of theatreChairs) {
     const { x, z, floor: y, angle: a } = seat;
     b.shape(chairShell, x, y + 0.008, z, 1, 1, 1, 0x76313c, a);
@@ -247,7 +255,7 @@ function seats(b) {
     }
   }
 }
-export function theatre(b) {
+export function theatre(b: Build) {
   const walls = partitions(b, modernDoors, first, 5.521);
   for (let i = 0; i < house.length; i++) {
     const a = house[i],

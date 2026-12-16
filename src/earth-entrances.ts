@@ -1,3 +1,6 @@
+import type { MeshStandardMaterial } from "three";
+import type { Group } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import { hingedLeaves, rail } from "./door-joinery.ts";
 import {
@@ -12,9 +15,9 @@ import { visionGlass } from "./vision-glass.ts";
 
 const mineLight = panelSection(0.658, 0.786, 0.409, 0.871);
 const stairLight = panelSection(0.394, 0.707, 0.414, 0.877);
-let clear;
+let clear: MeshStandardMaterial;
 
-export function earthEntrance(pivot, d) {
+export function earthEntrance(pivot: Group, d: Door) {
   const mine = d.style === "mine",
     fire = d.style === "link",
     bronze = d.style === "bronze";
@@ -33,9 +36,9 @@ export function earthEntrance(pivot, d) {
     returnDepth: mine ? 0.132 : 0.163,
   });
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const x = -side * w * 0.5;
-    let b;
+    let b: Build;
     if (mine || fire) {
       b = new Build(Infinity);
       flushPanel(

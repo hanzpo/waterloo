@@ -3,7 +3,7 @@ import { diningLevel } from "./pho-floor.ts";
 import { engineeringDatum, stationDatum, plazaDatum } from "./east-grade.ts";
 // The GLBs are in metres around local project origins. Apply the same scanned
 // materials as the landscape without copying the images into every model.
-export const models = {
+export const models: Record<string, number[]> = {
   CM: [2610.450946, -2042.085604],
   LAZ: [1252, 118],
   WAC: [1535, 244],
@@ -231,7 +231,7 @@ export const models = {
   QNC: [0, -22],
 };
 
-export function baseOf(code) {
+export function baseOf(code: string) {
   if (code === "Elora") return eloraFloor;
   return code === "PH"
     ? diningLevel

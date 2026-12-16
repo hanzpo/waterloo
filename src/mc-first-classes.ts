@@ -1,4 +1,7 @@
 // Wall returns around the two distinct central islands on MC 01.
+import type { Walls } from "./motion.ts";
+import type { Build } from "./build.ts";
+import type { classDoor } from "./mc-classrooms.ts";
 import { first as floor, firstTeachingDoors } from "./mc-classrooms.ts";
 import { PI, textures as t } from "./build.ts";
 
@@ -29,7 +32,7 @@ export const firstClassFinishes = [
   ],
 ];
 
-export function firstClasses(b, walls) {
+export function firstClasses(b: Build, walls: Walls) {
   const room = b.raised(floor);
   const polished = t.terrazzo.clone();
   polished.color.setRGB(1.902, 2.91, 3.749);
@@ -39,13 +42,15 @@ export function firstClasses(b, walls) {
   const top = 2.322 - floor,
     trim = 0x484743,
     paint = 0xe4ded1;
-  function wall(a, z, d, v, w = 0.15) {
+  function wall(a: number, z: number, d: number, v: number, w = 0.15) {
     walls.add([a, z], [d, v], w * 0.5);
     room.line([a, z], [d, v], top * 0.5, w, top, paint);
     room.line([a, z], [d, v], 0.056, w + 0.019, 0.112, trim);
   }
-  const across = (a, d, z, w) => wall(a, z, d, z, w);
-  const along = (x, z, v, w) => wall(x, z, x, v, w);
+  const across = (a: number, d: number, z: number, w: number) =>
+    wall(a, z, d, z, w);
+  const along = (x: number, z: number, v: number, w: number) =>
+    wall(x, z, x, v, w);
 
   // 1056. The steel doors have opposite hands. Short column cheeks
   // extend up to 580 mm into 1097 on the corridor side of each leaf.
@@ -100,28 +105,49 @@ export function firstClasses(b, walls) {
   classroomHeads(room, firstTeachingDoors, top, paint);
 }
 
-export function classroomHeads(room, doors, top, paint) {
+export function classroomHeads(
+  room: Build,
+  doors: any[],
+  top: number,
+  paint: number,
+) {
   for (const d of doors) {
     const cap = top - 2.266;
     const a = d.angle,
       s = Math.cos(a);
-    room.box(d.x, 2.266 + cap / 2, d.z, d.width, cap, 0.138, paint);
-    room.box(d.x, 2.436, d.z - 0.106 * s, 0.422, 0.217, 0.091, 0x494744);
-    room.sign(
-      d.x,
+    room.box(
+      d.x as number,
+      2.266 + cap / 2,
+      d.z as number,
+      d.width,
+      cap,
+      0.138,
+      paint,
+    );
+    room.box(
+      d.x as number,
       2.436,
-      d.z - 0.158 * s,
+      (d.z as number) - 0.106 * s,
+      0.422,
+      0.217,
+      0.091,
+      0x494744,
+    );
+    room.sign(
+      d.x as number,
+      2.436,
+      (d.z as number) - 0.158 * s,
       0.401,
       0.185,
-      a + PI,
+      (a as number) + PI,
       "EXIT",
       "#8b2023",
       "#fff2dd",
     );
     room.box(
-      d.x,
+      d.x as number,
       2.466,
-      d.z + 0.086 * s,
+      (d.z as number) + 0.086 * s,
       0.546,
       0.214,
       0.044,
@@ -132,12 +158,12 @@ export function classroomHeads(room, doors, top, paint) {
       t.zinc,
     );
     room.sign(
-      d.x,
+      d.x as number,
       2.466,
-      d.z + 0.113 * s,
+      (d.z as number) + 0.113 * s,
       0.522,
       0.193,
-      a,
+      a as number,
       "MC  " + d.classroom,
       "#292a29",
     );

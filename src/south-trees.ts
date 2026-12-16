@@ -1,3 +1,6 @@
+import type { Group } from "three";
+import type { Campus } from "./types.ts";
+import type { World } from "./world.ts";
 import { hPoint, hPosition } from "./h-grade.ts";
 import { atGateway, southGrade } from "./south-grade.ts";
 
@@ -164,7 +167,7 @@ const receiving = [
   [220.608, 329.197, 17.938, 0, 2.131],
 ];
 const heights = [17.872, 17.222, 20.272];
-export function southTrees(data) {
+export function southTrees(data: Campus) {
   data.trees = data.trees.filter(
     ([x, z]) =>
       !atGateway(x, z) || (hPosition(x, z)[1] < 0 && (z < 325 || x > 134)),
@@ -308,29 +311,59 @@ const receivingBank = [
   [215.284, 288.928, 2.726, -1.678],
   [216.268, 286.972, 1.862, 0.137],
 ].map(([x, z, w, yaw]) => [...hPosition(x, z), w, yaw]);
-export function southPlanting(world, model, place) {
+export function southPlanting(
+  world: World,
+  model: any,
+  place: (
+    world: World,
+    model: any,
+    poses: any,
+    length: number,
+    axis: string | undefined,
+    heightScale: any,
+  ) => Group,
+) {
   for (const [bed, scale] of [
     [plantings, 0.81],
     [beds, 0.56],
     [shelterRow, 0.675],
     [receivingBank, 0.826],
   ]) {
-    const poses = bed.map(([u, v, w, yaw]) => {
-      const [x, z] = hPoint(u, v);
-      return [x, z, yaw, w, null, southGrade(x, z) - 0.087];
-    });
+    const poses = (bed as any).map(
+      ([u, v, w, yaw]: number[]): [
+        number,
+        number,
+        number,
+        number,
+        null,
+        number,
+      ] => {
+        const [x, z] = hPoint(u, v);
+        return [x, z, yaw, w, null, southGrade(x, z) - 0.087];
+      },
+    );
     const batch = place(world, model, poses, 1, "x", scale);
     batch.userData.range = 102;
     if (bed === shelterRow)
-      for (const { material } of batch.children)
+      for (const { material } of batch.children as any[])
         if (material.alphaTest) material.color.setRGB(1.2, 0.15, 0.44);
   }
 }
 
 // The low plantings are distinct from the larger evergreen screen by
 // the hydrant. The taller grasses fill the wide end of the island.
-export function southFlowers(set, sedge, blooms) {
-  const roots = (positions) =>
+export function southFlowers(
+  set: (
+    model: any,
+    width: number,
+    points: number[][],
+    range: number,
+    tint?: number[],
+  ) => void,
+  sedge: any,
+  blooms: any,
+) {
+  const roots = (positions: number[][]) =>
     positions.map(([u, v, r, s]) => {
       const [x, z] = hPoint(u, v);
       return [x, z, r, s, southGrade(x, z) + 0.025];

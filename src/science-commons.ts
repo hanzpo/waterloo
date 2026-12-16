@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { PI } from "./build.ts";
 import { furnitureCluster } from "./study-furniture.ts";
 import { study1013 } from "./stc-rooms.ts";
@@ -9,7 +10,14 @@ const ink = 0x272932,
   rail = 0xbbbbb3,
   beige = 0xbeb9ae;
 
-function lockers(b, x, y, z, r, n) {
+function lockers(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  n: number,
+) {
   const f = furnitureCluster(b, x, y, z, r);
   f.box(0, y + 0.951, 0, 0.379 * n, 1.885, 0.526, 0x4b4c47);
   for (let i = 0; i < n; i++) {
@@ -25,7 +33,14 @@ function lockers(b, x, y, z, r, n) {
   f.finish(25);
 }
 
-function posting(b, x, y, z, r, heading) {
+function posting(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  heading: string,
+) {
   b.panel(
     x,
     y,
@@ -47,7 +62,7 @@ function posting(b, x, y, z, r, heading) {
         [418, 134, -0.113, "#f9f5ef", "#a6422d", ["POSTER", "Session"]],
         [650, 100, 0.02, "#d7e8ef", "#134985", ["SCISOC", "Get involved"]],
         [843, 104, -0.05, "#eeeeec", "#252832", ["SCIENCE", "Workshops"]],
-      ]) {
+      ] as [number, number, number, string, string, string[]][]) {
         ctx.save();
         ctx.translate(u, v);
         ctx.rotate(angle);
@@ -76,7 +91,7 @@ function posting(b, x, y, z, r, heading) {
     1024,
   );
 }
-export function commons(b) {
+export function commons(b: Build) {
   const [, second, third] = biologyFloors;
   const angle = -Math.atan2(18.842, 28.317);
   const west = furnitureCluster(b, -18.015, g, 60.615, angle);

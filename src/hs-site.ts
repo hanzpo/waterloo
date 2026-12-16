@@ -1,10 +1,15 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { axes } from "./plan.ts";
 import { plan } from "./hs-plan.ts";
 
 // The service circle and forecourt are joined surfaces in the HS mesh.
 // Keep the draped ends of both approaches on the fluctuating survey grade.
-export function clinicApproach(type, p) {
-  const [x, z] = p[0];
+export function clinicApproach(
+  type: string,
+  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+) {
+  const [x, z] = p[0]!;
   if (type === "service" && x === -196.98 && z === -42.17) return p.slice(-3);
   if (type !== "footway") return p;
   if (x === -153.11 && z === 10.34) return [p[0], [-150.62, 6.86]];
@@ -13,9 +18,9 @@ export function clinicApproach(type, p) {
   return p;
 }
 
-const { point, angle } = axes(...plan.datum);
+const { point, angle } = axes(...(plan.datum as [number, number, number]));
 
-export function clinicTrees(b, data) {
+export function clinicTrees(b: Build, data: Campus) {
   // Fit the existing campus tree to the small island between the paths.
   data.trees = data.trees.filter(([x, z]) => x !== -130.98 || z !== -12.71);
   for (const [u, v, kind, size, heading] of [
@@ -56,8 +61,15 @@ export function clinicCycles() {
 }
 
 export function clinicShrubs() {
-  const poses = [];
-  function bed(x, z, u, v, n, size) {
+  const poses: (number | null)[][] = [];
+  function bed(
+    x: number,
+    z: number,
+    u: number,
+    v: number,
+    n: number,
+    size: number,
+  ) {
     for (let j = 0; j < n; j++) {
       const k = (j + 0.5) / n;
       const px = x + (u - x) * k + 0.103 * Math.sin(j * 8.95);
@@ -98,7 +110,18 @@ export function clinicShrubs() {
 
 // Plugs on the dry side and reed roots partway down the sloped bank.
 // The opening under the cantilever preserves the view from the waiting area.
-export function clinicBanks(set, reed, sedge, blooms) {
+export function clinicBanks(
+  set: (
+    model: any,
+    width: number,
+    points: number[][],
+    range: number,
+    tint?: number[],
+  ) => void,
+  reed: any,
+  sedge: any,
+  blooms: any,
+) {
   set(
     reed,
     1.961,
@@ -122,7 +145,7 @@ export function clinicBanks(set, reed, sedge, blooms) {
     ],
     96,
   );
-  const tuft = (points) =>
+  const tuft = (points: number[][]) =>
     points.map(([u, v, s], i) => [...point(u, v), i * 2.97, s, -0.039]);
   set(
     sedge,

@@ -6,11 +6,11 @@ import { wcriGrade } from "./wcri-grade.ts";
 // share one floor. The vehicle passage falls gently toward the car park.
 export const iconFloor = 4.432;
 export const iconFrame = axes(640, -322, 0.03235 - Math.PI / 2);
-export const iconEast = (z) => 678 + 0.028 * (z + 390);
+export const iconEast = (z: number) => 678 + 0.028 * (z + 390);
 // The parking ramp runs north between the long concrete cheeks. The
 // upper and lower faces of each concrete wall use independent stations.
-export const rampWest = (z) => iconEast(z) - 8.644;
-export const rampEast = (z) => iconEast(z) - 1.827;
+export const rampWest = (z: number) => iconEast(z) - 8.644;
+export const rampEast = (z: number) => iconEast(z) - 1.827;
 export const rampNorth = -348.75;
 
 // NRCan ground samples in centimetres. The first three ordinates fit
@@ -99,18 +99,18 @@ export const iconStations = rows.map(([z, ...h]) => {
     // The last row shares the WCRI grade across its entire width.
     points[10][0] = x + 62;
     points[12][0] = x + 69;
-    for (const p of points) p[1] = wcriGrade(p[0], z);
+    for (const p of points) p[1] = wcriGrade(p[0], z)!;
   }
   return { z, points };
 });
-export function iconGrade(x, z) {
+export function iconGrade(x: number, z: number) {
   if (z < -397.53 || z > -251.67 || x < phillipX(z) || x > iconEast(z)) return;
   let j = 1;
   while (z > iconStations[j].z) j++;
   const { z: a, points: n } = iconStations[j - 1],
     { z: b, points: s } = iconStations[j];
   const t = (z - a) / (b - a);
-  const at = (i) => n[i][0] * (1 - t) + s[i][0] * t;
+  const at = (i: number) => n[i][0] * (1 - t) + s[i][0] * t;
   let i = 1;
   while (i < n.length - 1 && x > at(i)) i++;
   const [l, lf] = n[i - 1],

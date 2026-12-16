@@ -1,5 +1,6 @@
 // Both doors are under the projecting entrance, behind the patio. The
 // glazing turns onto the two clipped sides of the restaurant.
+import type { Walls } from "./motion.ts";
 import { axes, floorWalls, onPlan } from "./plan.ts";
 import { eastGrade } from "./east-grade.ts";
 export const pho = axes(398.74, 71.28, 0.795);
@@ -21,7 +22,7 @@ export const pavilion = [
   [23.129, face],
   [-0.265, face],
 ];
-export const phoOutline = pavilion.map((a) => pho.point(...a));
+export const phoOutline = pavilion.map((a) => pho.point(...(a as [number])));
 export const deck = [
   [0.77, face],
   [7.47, 7.323],
@@ -30,9 +31,9 @@ export const deck = [
 ];
 export const ramp = { left: 13.173, right: 15.874, landing: 4.392, toe: 7.323 };
 const { left, right, landing, toe } = ramp;
-const low = (u) => eastGrade(...pho.point(u, toe));
+const low = (u: number) => eastGrade(...pho.point(u, toe));
 export const rampEnds = [low(left), low(right)];
-export function rampY(u, v) {
+export function rampY(u: number, v: number) {
   const t = (v - landing) / (toe - landing),
     a = (u - left) / (right - left);
   // Diagonal from the left side of the landing to the right at the toe.
@@ -42,30 +43,35 @@ export function rampY(u, v) {
     Math.max(t - a, 0) * (rampEnds[0] - rampEnds[1])
   );
 }
-export function phoSurface(x, z) {
+export function phoSurface(x: number, z: number) {
   if (x < 386 || x > 417 || z < 39 || z > 72) return;
   const [u, v] = pho.local(x, z);
   if (v < face) return onPlan(u, v, pavilion) ? diningLevel : undefined;
   if (!onPlan(u, v, deck)) return;
   return u > left && u < right && v > landing ? rampY(u, v) : diningLevel;
 }
-export function phoAt(x, z) {
+export function phoAt(x: number, z: number) {
   if (x < 386 || x > 416 || z < 39 || z > 72) return;
   const [u, v] = pho.local(x, z);
   if (onPlan(u, v, pavilion)) return u < partition ? "PH" : "BM";
 }
-export const phoDoors = [
-  ["PH", 12.463, 2.026],
-  ["BM", 17.153, 1.184],
-].map(([id, u, w]) => ({
+export const phoDoors = (
+  [
+    ["PH", 12.463, 2.026],
+    ["BM", 17.153, 1.184],
+  ] as [string, number, number][]
+).map(([id, u, w]) => ({
   ...pho.door(id, u, face, 0, w, diningLevel),
   u,
   v: face,
   kind: "shop",
   single: w < 1.7,
 }));
-export const phoRegisters = { PH: [11.206, -6.311, 0], BM: [18.48, -4.913, 0] };
-export function phoFront(id) {
+export const phoRegisters: Record<string, number[]> = {
+  PH: [11.206, -6.311, 0],
+  BM: [18.48, -4.913, 0],
+};
+export function phoFront(id: string) {
   const d = phoDoors.find((a) => a.building === id);
   if (!d) return;
   const { x, z, angle, u } = d;
@@ -134,9 +140,10 @@ export const posts = [
   [20.785, 2.179],
   [22.909, -0.406],
 ];
-export function phoWalls(walls) {
+export function phoWalls(walls: Walls) {
   const { add, rect } = floorWalls(walls.between(2.11, 6.929), pho);
-  const line = (a, b, r = 0.081, h = true) => add(a, b, r, h);
+  const line = (a: number[], b: number[], r = 0.081, h = true) =>
+    add(a, b, r, h);
   for (let i = 1; i < pavilion.length - 1; i++)
     line(pavilion[i - 1], pavilion[i]);
   let u = pavilion[0][0];

@@ -9,7 +9,7 @@ import {
 // Each piece joins the existing detail mesh and shares its skinned draw call.
 const { smoothstep } = MathUtils;
 const turn = 2 * Math.PI;
-export function detailGeometry(points, indices) {
+export function detailGeometry(points: number[], indices: number[]) {
   const g = new BufferGeometry();
   g.setAttribute("position", new Float32BufferAttribute(points, 3));
   g.setAttribute(
@@ -27,13 +27,18 @@ export function detailGeometry(points, indices) {
 
 // Sweep a closed cross-section, or terminate the two ends with a single
 // pole each. Use wrapped indices so there are no doubled seam vertices.
-function shell(segments, rows, point, loop = false) {
-  const xyz = [],
-    indices = [],
-    rings = [];
+function shell(
+  segments: number,
+  rows: number,
+  point: (j: number, b: number) => any,
+  loop = false,
+) {
+  const xyz: any[] = [],
+    indices: number[] = [],
+    rings: number[][] = [];
   for (let j = 0; j < rows; j++) {
     const count = !loop && (j === 0 || j === rows - 1) ? 1 : segments;
-    const row = [];
+    const row: number[] = [];
     for (let k = 0; k < count; k++) {
       row.push(xyz.length / 3);
       xyz.push(...point(j, (k * turn) / segments));
@@ -55,7 +60,11 @@ function shell(segments, rows, point, loop = false) {
   return detailGeometry(xyz, indices);
 }
 
-function ball([x, y, z], radius, low) {
+function ball(
+  [x, y, z]: [number, number, number],
+  radius: number,
+  low: boolean,
+) {
   const rows = low ? 4 : 7;
   return shell(low ? 6 : 12, rows + 1, (j, a) => {
     const t = (j / rows - 0.5) * Math.PI,
@@ -63,7 +72,13 @@ function ball([x, y, z], radius, low) {
     return [x + r * Math.sin(a), y + radius * Math.sin(t), z + r * Math.cos(a)];
   });
 }
-function hoop([x, y, z], radius, wire, angle, low) {
+function hoop(
+  [x, y, z]: number[],
+  radius: number,
+  wire: number,
+  angle: number,
+  low: boolean,
+) {
   const rows = low ? 4 : 7;
   return shell(
     low ? 10 : 24,
@@ -85,11 +100,11 @@ function hoop([x, y, z], radius, wire, angle, low) {
 
 // Sample the HM08 UV map on the final sculpt. A piercing follows the lip,
 // brow or nostril, even when the user changes a single facial feature.
-function anchor(geometry, fx, fy) {
+function anchor(geometry: BufferGeometry, fx: number, fy: number) {
   const { uv, position } = geometry.attributes;
   const x = 0.453 + fy / 1000,
     y = 0.2584 + fx / 1000;
-  const index = geometry.index.array;
+  const index = geometry.index!.array;
   for (let k = 0; k < index.length; k += 3) {
     const i = index[k],
       j = index[k + 1],
@@ -125,16 +140,29 @@ function anchor(geometry, fx, fy) {
   }
   return [position.getX(best), position.getY(best), position.getZ(best)];
 }
-export function jewellery(head, { earrings, piercing }, low, add) {
-  const jewel = (g) => add(g, 7);
+export function jewellery(
+  head: BufferGeometry,
+  { earrings, piercing }: { earrings?: number; piercing?: number },
+  low: boolean | number,
+  add: (g: BufferGeometry, b: number) => any,
+) {
+  const jewel = (g: BufferGeometry) => add(g, 7);
   for (const s of [-1, 1]) {
     if (!earrings) break;
     const [x, y, z] = anchor(head, -s * 69.9, -17.9);
     if (earrings === 1 || earrings === 4)
-      jewel(ball([x + s * 0.001, y, z + 0.0014], 0.004, low));
+      jewel(ball([x + s * 0.001, y, z + 0.0014], 0.004, low as boolean));
     if ([2, 3, 5].includes(earrings)) {
       const r = earrings === 3 ? 0.021 : 0.009;
-      jewel(hoop([x + s * 0.002, y - r + 0.001, z], r, 0.00175, s * 0.82, low));
+      jewel(
+        hoop(
+          [x + s * 0.002, y - r + 0.001, z],
+          r,
+          0.00175,
+          s * 0.82,
+          low as boolean,
+        ),
+      );
       if (earrings === 5)
         jewel(
           hoop(
@@ -142,7 +170,7 @@ export function jewellery(head, { earrings, piercing }, low, add) {
             0.007,
             0.0014,
             s * 0.95,
-            low,
+            low as boolean,
           ),
         );
     }
@@ -153,20 +181,26 @@ export function jewellery(head, { earrings, piercing }, low, add) {
           0.008,
           0.00115,
           s * 0.48,
-          low,
+          low as boolean,
         ),
       );
-      jewel(ball([x + s * 0.001, y - 0.021, z + 0.001], 0.0049, low));
+      jewel(
+        ball([x + s * 0.001, y - 0.021, z + 0.001], 0.0049, low as boolean),
+      );
     }
   }
   if (piercing === 1 || piercing === 2) {
     const [x, y, z] = anchor(head, 5.1, -16.2);
-    if (piercing === 1) jewel(ball([x - 0.001, y, z + 0.0007], 0.0029, low));
-    else jewel(hoop([x, y - 0.004, z - 0.0008], 0.0058, 0.0012, -0.72, low));
+    if (piercing === 1)
+      jewel(ball([x - 0.001, y, z + 0.0007], 0.0029, low as boolean));
+    else
+      jewel(
+        hoop([x, y - 0.004, z - 0.0008], 0.0058, 0.0012, -0.72, low as boolean),
+      );
   }
   if (piercing === 3) {
     const [x, y, z] = anchor(head, 0, -12.95);
-    jewel(hoop([x, y - 0.004, z + 0.002], 0.006, 0.00135, 0, low));
+    jewel(hoop([x, y - 0.004, z + 0.002], 0.006, 0.00135, 0, low as boolean));
   }
   if (piercing === 4 || piercing === 5) {
     for (const s of [-1, 1]) {
@@ -174,14 +208,14 @@ export function jewellery(head, { earrings, piercing }, low, add) {
         piercing === 4
           ? anchor(head, s * 6.25, 7.8)
           : anchor(head, -22 + s * 0.75, -43 + s * 2.15);
-      jewel(ball([x, y, z + 0.00165], 0.0026, low));
+      jewel(ball([x, y, z + 0.00165], 0.0026, low as boolean));
     }
   }
 }
 
 // Fit the crown just outside the largest scalp and above the ears. Tuck
 // the hair under the band, keeping long strands free below the nape.
-function band({ sex, hat }) {
+function band({ sex, hat }: { sex?: number; hat?: number }) {
   return {
     x: sex ? 0.085 : 0.09,
     z: sex ? 0.108 : 0.115,
@@ -190,7 +224,7 @@ function band({ sex, hat }) {
     slope: 0.013,
   };
 }
-export function fitHair(g, t) {
+export function fitHair(g: BufferGeometry, t: any) {
   const p = g.attributes.position;
   const { x: rx, z: rz, center, height, slope } = band(t);
   for (let i = 0; i < p.count; i++) {
@@ -247,17 +281,17 @@ export function fitHair(g, t) {
     p.setXYZ(i, x, y, z);
   }
   if (t.hair === 14) {
-    const a = g.index.array;
+    const a = g.index!.array;
     for (let i = 0; i < a.length; i += 3) [a[i], a[i + 1]] = [a[i + 1], a[i]];
   }
 }
 
 // The peak has distinct upper and lower skins, a curved leading edge and
 // a short return inside the crown. Reverse the peak for a backwards cap.
-function peak(b, back, low) {
+function peak(b: ReturnType<typeof band>, back: boolean, low: boolean) {
   const n = low ? 10 : 28;
-  const xyz = [],
-    index = [];
+  const xyz: number[] = [],
+    index: number[] = [];
   const side = back ? -1 : 1;
   for (let i = 0; i <= n; i++) {
     const u = (i * 2) / n - 1;
@@ -302,7 +336,12 @@ function peak(b, back, low) {
   return detailGeometry(xyz, index);
 }
 
-function headphones({ sex }, low, add, hair) {
+function headphones(
+  { sex }: { sex?: number },
+  low: boolean,
+  add: (arch: BufferGeometry, b: number) => void,
+  hair: any,
+) {
   const n = low ? 12 : 28;
   const width = sex ? 0.106 : 0.111;
   const h = sex ? 0.728 : 0.734;
@@ -313,7 +352,7 @@ function headphones({ sex }, low, add, hair) {
       crown = Math.max(crown, points.getY(i));
   const rise = crown - h - 0.012;
   // The padded arch narrows into the outer cups.
-  const arch = shell(low ? 6 : 12, n + 3, (j, a) => {
+  const arch = shell(low ? 6 : 12, n + 3, (j, a): [number, number, number] => {
     const t = (Math.PI * (j - 1)) / n;
     const cap = j === 0 || j === n + 2;
     const w = width + 0.005 * Math.sin(a);
@@ -358,9 +397,9 @@ function headphones({ sex }, low, add, hair) {
           [0.125, 0],
         ],
       ],
-    ]) {
+    ] as [number, number[][]][]) {
       add(
-        shell(low ? 10 : 24, rings.length, (j, a) => {
+        shell(low ? 10 : 24, rings.length, (j, a): [number, number, number] => {
           const [d, r] = rings[j];
           return [
             s * (d - (sex ? 0.005 : 0)),
@@ -373,9 +412,27 @@ function headphones({ sex }, low, add, hair) {
     }
   }
 }
-export function headwear(t, low, add, hair) {
+export function headwear(
+  t:
+    | Record<string, number>
+    | {
+        skin?: number;
+        shade?: number;
+        shoulders?: number;
+        chest?: number;
+        arms?: number;
+        waist?: number;
+        hips?: number;
+        legs?: number;
+        sex?: number;
+        hat?: number;
+      },
+  low: boolean | number,
+  add: (hat: BufferGeometry, b: number) => void,
+  hair?: BufferGeometry | string | null,
+) {
   if (!t.hat) return;
-  if (t.hat === 5) return headphones(t, low, add, hair);
+  if (t.hat === 5) return headphones(t, low as boolean, add, hair);
   const b = band(t);
   const knit = t.hat === 3,
     bucket = t.hat === 4;
@@ -421,18 +478,22 @@ export function headwear(t, low, add, hair) {
           [0.31, 0.094],
           [0, 0.096],
         ];
-  const hat = shell(low ? 16 : 40, crown.length, (j, a) => {
-    const [r, h] = crown[j];
-    const front = Math.cos(a);
-    return [
-      b.x * r * Math.sin(a),
-      b.height + h + b.slope * front * r * (1 - smoothstep(h, 0.016, 0.089)),
-      b.center + b.z * r * front,
-    ];
-  });
+  const hat = shell(
+    low ? 16 : 40,
+    crown.length,
+    (j, a): [number, number, number] => {
+      const [r, h] = crown[j];
+      const front = Math.cos(a);
+      return [
+        b.x * r * Math.sin(a),
+        b.height + h + b.slope * front * r * (1 - smoothstep(h, 0.016, 0.089)),
+        b.center + b.z * r * front,
+      ];
+    },
+  );
   add(hat, 5);
   if (!knit && !bucket) {
-    add(peak(b, t.hat === 2, low), 5);
-    add(ball([0, b.height + 0.095, b.center], 0.006, low), 5);
+    add(peak(b, t.hat === 2, low as boolean), 5);
+    add(ball([0, b.height + 0.095, b.center], 0.006, low as boolean), 5);
   }
 }

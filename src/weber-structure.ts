@@ -1,3 +1,4 @@
+import type { Edge } from "./types.ts";
 import {
   abutments,
   joint,
@@ -12,25 +13,52 @@ const metal = [0.59, 0.65, 0.72],
   girder = [1.18, 1.23, 1.34],
   shade = [0.62, 0.67, 0.74],
   whitewash = [3.34, 3.57, 3.93];
-const lift = ([d, t, y], h) => [d, t, y + h];
-const blend = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
-const soffit = (d) => 6.81 - 0.017 * d;
+const lift = ([d, t, y]: number[], h: number): [number, number, number] => [
+  d,
+  t,
+  y + h,
+];
+const blend = (a: number[], b: number[], u: number) =>
+  a.map((v, i) => v + (b[i] - v) * u);
+const soffit = (d: number) => 6.81 - 0.017 * d;
 
-export function weberStructure(face, edges) {
-  function wall(a, b, r, bottom, top) {
+export function weberStructure(
+  face: (a: any, b: any, c: any, d: any, tint: number[]) => void,
+  edges: Edge[],
+) {
+  function wall(
+    a: [number, number, number | undefined] | number[],
+    b: [number, number, number | undefined] | number[],
+    r: number,
+    bottom: number,
+    top: number,
+  ) {
     edges.push([...weberPoint(a), ...weberPoint(b), r, bottom, top]);
   }
   function beam(
-    a,
-    b,
-    width,
-    height,
-    tint,
-    { ends, base, open, start, end } = {},
+    a: number[] | [number, number, number | undefined],
+    b: any,
+    width: number,
+    height: number,
+    tint: number[],
+    {
+      ends,
+      base,
+      open,
+      start,
+      end,
+    }: {
+      ends?: boolean;
+      base?: boolean;
+      open?: boolean;
+      start?: boolean;
+      end?: boolean;
+    } = {},
   ) {
     const across = Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]);
     const scale = width / 2;
-    const corner = ([d, t, y], s) => (across ? [d - s, t, y] : [d, t + s, y]);
+    const corner = ([d, t, y]: any, s: number): [number, number, number] =>
+      across ? [d - s, t, y] : [d, t + s, y];
     const l = corner(a, -scale),
       r = corner(b, -scale),
       t = corner(b, scale),
@@ -46,9 +74,17 @@ export function weberStructure(face, edges) {
     if (ends || start) face(u, U, L, l, tint);
     if (ends || end) face(r, R, T, t, tint);
   }
-  function lamp([d, t, y], sign) {
-    const head = (offset, h) => [d, t - sign * offset, y + h];
-    const ring = (i, r, h) => [
+  function lamp([d, t, y]: number[], sign: number) {
+    const head = (offset: number, h: number): [number, number, number] => [
+      d,
+      t - sign * offset,
+      y + h,
+    ];
+    const ring = (
+      i: number,
+      r: number,
+      h: number,
+    ): [number, number, number] => [
       d + r * Math.cos((i * Math.PI) / 3),
       t + r * Math.sin((i * Math.PI) / 3),
       y + h,
@@ -77,9 +113,23 @@ export function weberStructure(face, edges) {
   // Two pier walls between the live tracks and the sloping abutments.
   // Open bays support the transverse caps above the painted base.
   for (const sign of [-1, 1]) {
-    const at = (t, y) => [railAxis(t) + sign * 5.86, t, y];
+    const at = (
+      t: number,
+      y?: number,
+    ): [number, number, number | undefined] => [
+      railAxis(t) + sign * 5.86,
+      t,
+      y,
+    ];
     const capY = soffit(at(0)[0]) - 0.74;
-    const across = (y, width, h, tint, caps, reach = 8.55) =>
+    const across = (
+      y: number,
+      width: number,
+      h: number,
+      tint: number[],
+      caps?: { open?: boolean; base?: boolean },
+      reach = 8.55,
+    ) =>
       beam(at(-reach, y), at(reach, y), width, h, tint, {
         ends: true,
         ...caps,
@@ -103,7 +153,11 @@ export function weberStructure(face, edges) {
     });
     wall(a, b, 0.09, -0.1, 5.34);
   }
-  const bottom = (d, t) => [d, t, soffit(d) + 0.64];
+  const bottom = (d: number, t: number): [number, number, number] => [
+    d,
+    t,
+    soffit(d) + 0.64,
+  ];
   face(
     bottom(-joint, -9.2),
     bottom(joint, -9.12),
@@ -128,7 +182,7 @@ export function weberStructure(face, edges) {
       const sign = p.sides[k].sign;
       const a = p.sides[k].back,
         b = q.sides[k].back;
-      const at = ([d, t, y], h) => [
+      const at = ([d, t, y]: number[], h: number): [number, number, number] => [
         d,
         t - sign * (parapet ? 0.185 : 0.064),
         y + h,
@@ -159,7 +213,8 @@ export function weberStructure(face, edges) {
       const count = Math.ceil((q.d - p.d) / (parapet ? 2.97 : 2.18));
       for (let j = 0; j < count; j++) {
         const u = (j + 0.5) / count;
-        const post = (delta) => at(blend(a, b, u + delta / (q.d - p.d)), base);
+        const post = (delta: number) =>
+          at(blend(a, b, u + delta / (q.d - p.d)), base);
         beam(
           post(-0.046),
           post(0.046),

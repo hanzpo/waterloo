@@ -1,12 +1,14 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage } from "./king-student-mesh.ts";
 import { frame, shell, charcoal, canopy, equipment, glazing, service, storefront } from "./king-bridge-fronts-shell.ts";
 
-function pickup(f, x) {
+function pickup(f: Frontage, x: number) {
   f.box(x - 1.31, x + 1.31, 0.93, 2.48, 0.01, 0.31, "collect", charcoal);
   f.box(x - 1.54, x + 1.54, 2.61, 2.84, 0, 1.1, charcoal);
   f.stop(x - 1.31, x + 1.31, 0.31);
 }
 
-export function starbucks(mesh) {
+export function starbucks(mesh: FrontageMesh) {
   const p = frame(2394.4, -2397.1, 0.979046, -0.203642);
   const [back, east, patio, king] = shell(mesh, p, [
     [-8.73, -6.94], [8.75, -6.92], [8.75, 7.02], [-8.74, 7.01],
@@ -15,7 +17,7 @@ export function starbucks(mesh) {
     f.bays(0, f.length, 3.32, 5.07, 3, 1, "cedar", 0.037, 0xcaa897);
     f.panel(0, f.length, 0.02, 0.29, "concrete", 0.031);
   }
-  for (const [f, a, b] of [[king, 7.41, 12.97], [patio, 1, 14.88], [east, 0.7, 4.06]]) {
+  for (const [f, a, b] of [[king, 7.41, 12.97], [patio, 1, 14.88], [east, 0.7, 4.06]] as [Frontage, number, number][]) {
     f.box(a, b, 3.05, 3.32, 0.01, 1.1, charcoal);
   }
   storefront(patio, 1.19, 14.72, 10.05, "javaDoor", "dining");
@@ -30,7 +32,7 @@ export function starbucks(mesh) {
   equipment(mesh, p, 4.76, [[1.28, -2.4, 3.08, 3.1, 1.72], [5.39, -3.6, 0.92, 1.25, 0.66]]);
 }
 
-export function wendys(mesh) {
+export function wendys(mesh: FrontageMesh) {
   const p = frame(2402.5, -2352, 0.892994, -0.450069);
   const [east, south, side, , king, rear, kitchen, , door] = shell(mesh, p, [
     [6.06, 1.46], [6.07, 13.43], [-4.25, 13.43], [-4.26, 6.95], [-6.27, 6.95],
@@ -42,7 +44,7 @@ export function wendys(mesh) {
   south.stop(0.08, 4.47, 0.21);
   king.box(10.41, 15.13, 2.69, 5.76, -0.42, 0.18, red, red, true);
   king.panel(10.64, 14.9, 3.44, 4.86, "wendys", 0.251);
-  for (const [f, l, r] of [[east, 0.78, 11.19], [side, 0.42, 5.28], [south, 4.71, 9.69]]) {
+  for (const [f, l, r] of [[east, 0.78, 11.19], [side, 0.42, 5.28], [south, 4.71, 9.69]] as [Frontage, number, number][]) {
     glazing(f, l, r, 0.43, 2.85, "dining");
     f.box(l - 0.18, r + 0.18, 2.95, 3.2, 0, 0.91, charcoal);
     f.panel(l, r, 3.31, 4.91, "rib", 0.04, 0x848281);
@@ -61,7 +63,7 @@ export function wendys(mesh) {
   ]);
 }
 
-export function dollarama(mesh) {
+export function dollarama(mesh: FrontageMesh) {
   const p = frame(2461.6, -2362.4, 0.974342, -0.225073);
   const faces = shell(mesh, p, [
     [13.1, -17.34], [13.1, 2.28], [17.34, 2.28], [17.34, 6.11], [13.1, 6.11],
@@ -87,7 +89,7 @@ export function dollarama(mesh) {
   equipment(mesh, p, 5.74, [[-4, -7.58, 3.1, 2.87, 1.5], [4.23, 5.72, 3.12, 2.87, 1.49]]);
 }
 
-export function northgate(mesh) {
+export function northgate(mesh: FrontageMesh) {
   const p = frame(2450.9, -2408.1, 0.971944, -0.235211);
   const [corner, , strip, north, back, , , south] = shell(mesh, p, [
     [-11.87, 18.31], [-11.87, 8.05], [-10.02, 8.05], [-10.03, -18.32],
@@ -105,7 +107,7 @@ export function northgate(mesh) {
     [strip, 9.99, 16.91, 12.51, "voila", "dark"],
     [strip, 17.15, 25.56, 20.9, "chicken", "window"],
     [corner, 0.45, 9.71, 6.82, "mad", "dining"],
-  ]) {
+  ] as [Frontage, number, number, number, string, string][]) {
     storefront(f, l + 0.1, r - 0.1, door, "door", glass, 3.12);
     canopy(mesh, f, l, r, 3.34, 4.19, 1.36, "blueFabric", 0x243e83);
     const x = (l + r) / 2, h = sign === "chicken" ? 0.81 : 0.58;

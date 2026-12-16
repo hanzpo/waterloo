@@ -1,3 +1,6 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { BufferGeometry, Mesh } from "three";
+import type { GroundSheet, Point } from "./types.ts";
 import { hospitalRows } from "./midtown-hospital-city.ts";
 import {
   hospitalEntrances,
@@ -9,7 +12,56 @@ import {
 const paint = 0xede9db;
 const yellow = 0xd6aa4c;
 
-function emergencyLot(g, drive, walk, stripe) {
+export interface Kit {
+  face: (a: any, b: any) => Frontage;
+  cap: (ring: any, y: any, skin: any, tint: any) => void;
+  quad: (
+    a: any,
+    b: any,
+    c: any,
+    d: any,
+    y: any,
+    top: any,
+    skin: any,
+    tint: any,
+  ) => void;
+  block: (
+    ring: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof?: string,
+    solid?: boolean,
+  ) => void;
+  box: (
+    r: any,
+    s: any,
+    right: any,
+    back: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof: any,
+  ) => void;
+  post: (
+    r: any,
+    s: any,
+    y: any,
+    top: any,
+    radius: any,
+    skin: any,
+    solid?: boolean,
+    n?: number,
+  ) => void;
+  finish: (name: string) => Mesh | undefined;
+}
+
+function emergencyLot(
+  g: Kit,
+  drive: (ring: any) => any,
+  walk: (ring: any) => any,
+  stripe: (a: number[], b: number[], d: number, tint: number) => void,
+) {
   const start = [-12.71782, 90.95044],
     end = [-12.71203, 102.10809];
   const curb = arc(radial(-25.39, 104.84), 20.89, -0.45, -1.066, 10);
@@ -97,7 +149,12 @@ function emergencyLot(g, drive, walk, stripe) {
   stripe([-22.67, 92], [-22.67, 97.91], 0.105, yellow);
 }
 
-function dropOff(g, drive, walk, stripe) {
+function dropOff(
+  g: Pick<FrontageMesh, "cap" | "face">,
+  drive: (ring: any) => any,
+  walk: (ring: any) => any,
+  stripe: (a: number[], b: number[], d: number, tint: number) => void,
+) {
   const start = [-12.71048, 152.4266],
     end = [-12.72592, 162.25026];
   const outer = arc(circle, 16.71, -Math.PI / 2, 0.798, 25);
@@ -282,20 +339,69 @@ function dropOff(g, drive, walk, stripe) {
     [[-56, 145.22], [-56, 152.79], 7],
     [[-42.61, 153.19], [-37.3, 161.76], 8],
   ]) {
-    const dx = (b[0] - a[0]) / n,
-      dz = (b[1] - a[1]) / n;
-    for (let i = 0; i <= n; i++) {
-      const x = a[0] + i * dx,
-        s = a[1] + i * dz;
+    const dx = ((b as any)[0] - (a as any)[0]) / (n as number),
+      dz = ((b as any)[1] - (a as any)[1]) / (n as number);
+    for (let i = 0; i <= (n as number); i++) {
+      const x = (a as any)[0] + i * dx,
+        s = (a as any)[1] + i * dz;
       stripe([x - dz, s + dx], [x + dz, s - dx], 0.15, paint);
     }
   }
 }
 
-export function forecourt(g, road, path, point) {
-  const drive = (ring) => road.polygon(ring.map(point), 0.022);
-  const walk = (ring) => path.polygon(ring.map(point), 0.019);
-  function stripe(a, b, d, tint) {
+export interface KitParts {
+  face: (a: number[], b: number[]) => Frontage;
+  cap: (ring: any, y: number, skin: string | number, tint: number) => void;
+  quad: (
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    y: number | number[],
+    top: number | number[],
+    skin: string | number,
+    tint: number,
+  ) => void;
+  block: (
+    ring: number[][],
+    y: number,
+    top: number,
+    skin: any,
+    roof?: string,
+    solid?: boolean,
+  ) => void;
+  box: (
+    r: number,
+    s: number,
+    right: number,
+    back: number,
+    y: number,
+    top: number,
+    skin: any,
+    roof: string,
+  ) => void;
+  post: (
+    r: number,
+    s: number,
+    y: number | number[],
+    top: number,
+    radius: number,
+    skin: string | number,
+    solid?: boolean,
+    n?: number,
+  ) => void;
+  finish: (name: string) => Mesh | undefined;
+}
+
+export function forecourt(
+  g: KitParts,
+  road: GroundSheet,
+  path: GroundSheet,
+  point: (value0: any) => Point,
+) {
+  const drive = (ring: any) => road.polygon(ring.map(point), 0.022);
+  const walk = (ring: any) => path.polygon(ring.map(point), 0.019);
+  function stripe(a: number[], b: number[], d: number, tint: number) {
     const f = g.face(a, b);
     f.deck(0, f.length, -d / 2, d / 2, 0.039, tint);
   }

@@ -2,10 +2,10 @@ import { outlets } from "./directory.ts";
 import { conestoga, conestogaSlab, nearConestoga } from "./conestoga-floor.ts";
 import { chairs, counters } from "./conestoga-furniture.ts";
 
-export function conestogaCounters(actions) {
+export function conestogaCounters(actions: any) {
   for (const [label, u, v, a] of counters) {
     const building = label === "Galaxy concessions" ? "CMG" : "CM";
-    const store = outlets[building].find((s) => s.name === label);
+    const store = outlets[building].find((s) => s.name === label)!;
     const [x, z] = conestoga.point(u, v);
     const verb =
       store.kind === "desk"
@@ -27,11 +27,11 @@ export function conestogaCounters(actions) {
 }
 
 const reach = 0.43;
-const cell = (a) => Math.floor(a / 4);
-let seating;
+const cell = (a: number) => Math.floor(a / 4);
+let seating: Map<any, any>;
 
 function indexSeats() {
-  const cells = new Map();
+  const cells = new Map<number, any>();
   for (let k = 0; k < chairs.length; k++) {
     const [u, v, a, y, back] = chairs[k];
     const angle = conestoga.angle + a;
@@ -56,13 +56,13 @@ function indexSeats() {
   return cells;
 }
 
-export function conestogaSeat(x, z, y) {
+export function conestogaSeat(x: number, z: number, y: number) {
   if (!nearConestoga(x, z) || Math.abs(y - conestogaSlab) > 0.18) return;
   seating ??= indexSeats();
   const candidates = seating.get(cell(x) * 1024 + cell(z));
   if (!candidates) return;
   let nearest = reach ** 2,
-    seat;
+    seat: any;
   for (const chair of candidates) {
     const [u, v] = chair.approach;
     const d = (x - u) ** 2 + (z - v) ** 2;

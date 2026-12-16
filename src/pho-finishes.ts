@@ -1,10 +1,12 @@
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { DoubleSide } from "three";
 import { canvas } from "./build.ts";
 import { pen, circle } from "./shop-panel.ts";
 
 // The tree and pendant shades have their own UVs. Four clusters share a
 // sheet, so a bloom has distinct scallops even when the player is beside it.
-function blossom(g) {
+function blossom(g: CanvasRenderingContext2D) {
   const open =
     "M0 1 Q-19 -9 -16 -25 Q-15 -40 -2 -34 L1 -31 Q10 -40 15 -31 C23 -19 11 -7 0 1Z";
   const vein = "M1 0 Q-2 -11 -1 -22 M0 -1 Q-7 -14 -10 -19 M0 -1 Q7 -12 10 -18";
@@ -14,7 +16,7 @@ function blossom(g) {
     ["#a84461", "#fc96b3", "#ffe4ec"],
     ["#c87379", "#fff0d7", "#fffdf6"],
   ];
-  function flower(x, y, r, a, i) {
+  function flower(x: number, y: number, r: number, a: number, i: number) {
     const [centre, fold, rim] = petals[i % 4];
     g.save();
     g.translate(x, y);
@@ -112,7 +114,12 @@ const triangles = `
  float grain=fract(sin(dot(floor(plazaPos.xy*365.),vec2(.818,27.5)))*482.34);
  diffuseColor.rgb*=.947+.106*shade+.15*(grain-.5)+.068*sin(dot(floor(p),vec2(1.72,6.35)));
 `;
-export function finishPho(o, name, finish, textures) {
+export function finishPho(
+  o: SceneMesh,
+  name: string,
+  finish: (m: any, detail: string) => void,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   if (name === "Cherry sprays") {
     const m = o.material;
     m.map = canvas(512, 512, blossom);

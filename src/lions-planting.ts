@@ -217,7 +217,7 @@ export const lionsTrees = [
 
 // Variable hedge runs in the planted front beds.
 // prettier-ignore
-export const lionsBeds = [
+export const lionsBeds: [number, number, number, string, number[]][] = [
   [1.204,1.573,1.213,"jb",[-622.63,46.93,-620.89,46.78,-619.15,47.05]],
   [0.842,1.21,1.082,"bbj",[-620.89,48.22,-619.79,48.58]],
   [0.82,1.573,1.213,"bjjr",[-639.93,47.68,-637.88,47.54,-635.84,47.8]],

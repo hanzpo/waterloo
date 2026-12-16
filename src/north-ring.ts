@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { bendPath, bendRoad } from "./south-bend.ts";
 import { quadRoad, quadPath } from "./quad-ring.ts";
 import { westRoad, westPath } from "./west-ring.ts";
@@ -44,15 +46,19 @@ const walks = new Set([
   "-198.32,-379.28",
   "-207.81,-393.89",
 ]);
-export function northPath(type, p, i) {
-  const [x, z] = p[0];
+export function northPath(
+  type: string,
+  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+  i: number,
+) {
+  const [x, z] = p[0] as number[];
   if ((z > 345 || x === -98.42) && bendPath(type, p, i)) return true;
   if (x < 15 && quadPath(type, p, i)) return true;
   if (x < 0 && westPath(type, p, i)) return true;
   if (type === "unclassified" && x === -54.69 && z === 10.51) return i >= 32;
   if (type === "platform" && x === -195.67 && z === -327.36) return true;
   if (type === "service" && x === -214.97 && z === -308.81)
-    return p[1][0] === -208.84 || i <= 2;
+    return p[1]![0] === -208.84 || i <= 2;
   if (type === "footway" && x === -287.99 && z === -377.86) return i === 6;
   if (x > 0 && z < -240 && permitsPath(type, p, i)) return true;
   if (z < -338 && gatewayPath(type, p, i)) return true;
@@ -72,8 +78,8 @@ export function northPath(type, p, i) {
   if (x === -218.61 && z === -287.74) return i >= 2;
   return walks.has(x + "," + z);
 }
-export function courtAtHealth(p) {
-  const [x, z] = p[0];
+export function courtAtHealth(p: number[][]) {
+  const [x, z] = p[0] as number[];
   return (
     permitsLot(x, z) ||
     (x === -20.79 && z === -417.51) ||
@@ -82,7 +88,7 @@ export function courtAtHealth(p) {
     (x === -175.56 && z === -293.18)
   );
 }
-export const northLighting = (x, z) =>
+export const northLighting = (x: number, z: number) =>
   gatewayLight(x, z) ||
   permitsLight(x, z) ||
   (x === -30.89 && z === -383.93) ||
@@ -109,18 +115,20 @@ const sweep = [
  [-101.544,-379.974, -101.432,-375.647, -101.312,-371.359, -101.24,-368.413],
  [-95.736,-380.003, -95.783,-375.637, -95.832,-371.232, -95.832,-368.365],
 ];
-const xy = (pts) => pts.map(([x, z]) => [x, z]);
-const column = (i) => sweep.map((row) => row.slice(i, i + 2));
+const xy = (pts: any[]) => pts.map(([x, z]) => [x, z]);
+const column = (i: number) => sweep.map((row) => row.slice(i, i + 2));
 const outer = column(0),
   centre = column(2),
   inner = column(4),
   back = column(6);
 
-function fedApproach(b, p) {
+function fedApproach(b: Build, p: any) {
   const { slab, band, curb, stripe } = p;
-  const walk = (points) => slab(points, t.court, 0.034);
-  const run = (points) => slab(points, t.path, 0.032);
-  function approach(a, c, m = t.road, h = 0.014) {
+  const walk = (
+    points: [number[], number[], number[], number[], number[], number[]?],
+  ) => slab(points, t.court, 0.034);
+  const run = (points: number[][]) => slab(points, t.path, 0.032);
+  function approach(a: number[][], c: number[][], m = t.road, h = 0.014) {
     for (let i = 1; i <= 2; i++) {
       const q = [a[i - 1], c[i - 1], c[i], a[i]];
       b.face(
@@ -136,7 +144,8 @@ function fedApproach(b, p) {
   approach(inner, back, t.court, 0.034);
   stripe(centre, 0.098);
   // Flush stone noses across both unmarked pedestrian links.
-  const dropped = (p, i) => (i === 0 || i === 6 || i === 7 ? [...p, 0.047] : p);
+  const dropped = (p: number[], i: number) =>
+    i === 0 || i === 6 || i === 7 ? [...p, 0.047] : p;
   curb(inner.map(dropped), -1);
   // Corner of the forecourt at the two Fed exits. Leave the entrances
   // into the older access drive dropped, with their own jaw radii.
@@ -261,7 +270,7 @@ function fedApproach(b, p) {
 
 // The four returns at the entrances to M and R have unequal radii.
 // A short concrete pad carries the stop sign on the east side of M.
-function lotJunction(p) {
+function lotJunction(p: any) {
   const { slab, curb, stripe, line } = p;
   const nw = [
     outer.at(-1),
@@ -349,7 +358,7 @@ function lotJunction(p) {
     east,
   };
 }
-function towardHealth(p, j) {
+function towardHealth(p: any, j: ReturnType<typeof lotJunction>) {
   const { slab, band, curb, stripe } = p;
   const l = [
       j.left,
@@ -386,14 +395,14 @@ function towardHealth(p, j) {
   );
   return { l, c, r };
 }
-export function northArc(b, data) {
+export function northArc(b: Build, data: Campus) {
   const p = northernTrim(b, ringPaving(b, northGrade));
   fedApproach(b, p);
   clubStop(b, p);
   const j = lotJunction(p);
   gateway(b, data, p, towardHealth(p, j));
   visitorLots(b, northernTrim(b, p, true), j);
-  healthFrontage(b, data, p);
+  (healthFrontage as any)(b, data, p);
   permitApproach(b, p, data);
   westRoad(b);
   quadRoad(b);

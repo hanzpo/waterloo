@@ -1,4 +1,77 @@
-export function conestogaShops(retail, dine, cafe, desk, shop) {
+export function conestogaShops(
+  retail: (
+    n: string,
+    c: string,
+    d: string,
+    a: string,
+    b: string,
+    s?: string,
+  ) => {
+    name: string;
+    kind: string;
+    paint: string;
+    ink: string;
+    menu: { title: string; cost: number }[];
+    subtitle: string;
+  },
+  dine: (
+    n: string,
+    c: string,
+    d: string,
+    a: string,
+    b: string,
+    s?: string,
+  ) => {
+    name: string;
+    kind: string;
+    paint: string;
+    ink: string;
+    menu: { title: string; cost: number }[];
+    subtitle: string;
+  },
+  cafe: (
+    n: string,
+    c: string,
+    d: string,
+    item: string,
+    s?: string,
+  ) => {
+    name: string;
+    kind: string;
+    paint: string;
+    ink: string;
+    menu: { title: string; cost: number }[];
+    subtitle: string;
+  },
+  desk: (
+    n: string,
+    c: string,
+    d: string,
+    info: string,
+  ) => {
+    name: string;
+    kind: string;
+    paint: string;
+    ink: string;
+    menu: { title: string; cost: number }[];
+    subtitle: string;
+  },
+  shop: (
+    name: string,
+    kind: string,
+    paint: string,
+    ink: string,
+    menu: [string, number][],
+    subtitle?: string,
+  ) => {
+    name: string;
+    kind: string;
+    paint: string;
+    ink: string;
+    menu: { title: string; cost: number }[];
+    subtitle: string;
+  },
+) {
   return {
     CM: [
       retail("Indigo", "e5dccc", "323133", "Notebook", "Bookmark"),

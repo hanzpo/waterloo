@@ -1,3 +1,6 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import * as T from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -16,25 +19,25 @@ const images = {
 
 const replaced = new Set([3520289511, 3317343211, 191713933, 1353326311]);
 const cos = Math.cos(0.216), sin = Math.sin(0.216);
-let material, glass;
+let material: T.MeshStandardMaterial, glass: T.MeshStandardMaterial;
 
 // u runs into the property from the car park, v along the storefronts.
-function point(u, v) {
+function point(u: number, v: number): [number, number] {
   return [-25.5 + u * cos + v * sin, 1206.4 - u * sin + v * cos];
 }
 
-function survey(mesh) {
-  const face = (u, v, x, z) => mesh.face(point(u, v), point(x, z));
-  function plate(u, x, v, z, y, skin, tint) {
+function survey(mesh: FrontageMesh) {
+  const face = (u: number, v: number, x: number, z: number) => mesh.face(point(u, v), point(x, z));
+  function plate(u: number, x: number, v: number, z: number, y: number, skin: string | number, tint?: number) {
     mesh.quad(point(u, v), point(u, z), point(x, z), point(x, v), y, y, skin, tint);
   }
-  function unit(u, x, v, z, y, top, skin, roof, underside) {
+  function unit(u: number, x: number, v: number, z: number, y: number, top: number, skin: string | number, roof?: number | string | null, underside?: string | number) {
     const ring = [point(u, v), point(u, z), point(x, z), point(x, v)];
     for (let i = 0; i < 4; i++) mesh.wall(ring[i], ring[(i + 1) % 4], y, top, skin);
     if (roof) plate(u, x, v, z, top, roof);
     if (underside) plate(x, u, v, z, y, underside);
   }
-  function stop(u, v, x, z) {
+  function stop(u: number, v: number, x: number, z: number) {
     mesh.collision(point(u, v), point(x, z));
   }
   return { ...mesh, face, edge: mesh.face, plate, unit, stop };
@@ -43,7 +46,7 @@ function survey(mesh) {
 const deck = 5.26;
 const bow = Array.from({ length: 7 }, (_, i) => point(60.95 + i * (6 - i) * 0.079, 40.7 - i * 2.12));
 
-function podium(m) {
+function podium(m: ReturnType<typeof survey>) {
   // Keep the two shopping wings on their common survey line. The adjoining
   // building owns the wall up to its 7.2 m roof.
   const north = [
@@ -77,9 +80,9 @@ function podium(m) {
   }
 }
 
-function shops(m) {
+function shops(m: ReturnType<typeof survey>) {
   const front = m.face(24.17, 61.5, 24.17, 97.4);
-  function beige(a, b, n) {
+  function beige(a: number, b: number, n: number) {
     front.bays(a, b, -0.2, 0.67, n, 1, "base");
     front.panel(a, b, 0.67, 0.77, 0xc1b19f);
     front.bays(a, b, 0.77, 3.13, n, 1, "split");
@@ -99,7 +102,7 @@ function shops(m) {
     front.stop(l, r);
   }
   for (const [l, r] of [[8.9, 10.6], [22.3, 24]]) {
-    const leg = (y, top, skin) => {
+    const leg = (y: number, top: number, skin: string | number) => {
       front.panel(l, r, y, top, skin, 1.45);
       const reveal = y >= 3.17 ? 1.2 : 0;
       m.wall(front.point(l, l === 8.9 ? 0 : reveal), front.point(l, 1.45), y, top, skin);
@@ -158,7 +161,7 @@ function shops(m) {
   m.wall(point(93.26, 97.4), [82.4, 1263.4], -0.2, deck, "brick");
   m.collision(point(93.26, 97.4), [82.4, 1263.4]);
 
-  const octagon = (s) => [[-1, -0.414], [-1, 0.414], [-0.414, 1], [0.414, 1],
+  const octagon = (s: number) => [[-1, -0.414], [-1, 0.414], [-0.414, 1], [0.414, 1],
     [1, 0.414], [1, -0.414], [0.414, -1], [-0.414, -1]].map(([a, b]) => point(60 + a * s, 78.8 + b * s));
   const base = octagon(7), crown = octagon(5);
   m.cap([point(25.82, 61.5), point(25.82, 78.8), point(53, 78.8), base[0], base[7], base[6],
@@ -180,7 +183,7 @@ function shops(m) {
 
 // Four pane groups. The projecting silver fins separate the courses of
 // shadow glass at the three intermediate slab edges.
-function curtain(f, l, r, groups, south = false) {
+function curtain(f: Frontage, l: number, r: number, groups: number, south = false) {
   const glass = south ? "glazing" : "blue", bands = south ? "silverGlass" : "spandrel";
   const shades = south ? [0xbacdd3, 0xc0d3dc, 0xb8cad0] : [0xeff6ff, 0xffffff, 0xe7eef2];
   for (const y of [9.45, 14.34, 19.23]) {
@@ -191,7 +194,7 @@ function curtain(f, l, r, groups, south = false) {
   f.panel(l, r, 21.01, 21.22, 0xd8dcdb);
 }
 
-function tower(m) {
+function tower(m: ReturnType<typeof survey>) {
   const f = m.face(3.16, 0, 3.16, 61.5);
   curtain(f, 0, 61.5, 10);
   f.bays(0, 9.23, -0.2, 9.45, 2, 1, "siding");
@@ -234,7 +237,7 @@ function tower(m) {
   }
 }
 
-function mechanical(m) {
+function mechanical(m: ReturnType<typeof survey>) {
   for (const [v, end] of [[18.1, 27.98], [40.7, 49.5]]) {
     m.plate(49.75, 60.95, v, end, 16.16, "membrane", 0x878581);
     m.face(60.95, end, 60.95, v).bays(0, end - v, deck, 16.16, 2, 2, "silver");
@@ -276,7 +279,7 @@ function mechanical(m) {
 }
 
 
-function entrance(m, screen) {
+function entrance(m: ReturnType<typeof survey>, screen: ReturnType<typeof survey>) {
   const lobby = m.face(-1.74, 22, -1.74, 46.94);
   for (const [a, b] of [[0, 7.44], [17.4, 24.94]]) {
     lobby.bays(a, b, -0.2, 4.1, 3, 1, "spine");
@@ -285,7 +288,7 @@ function entrance(m, screen) {
     lobby.panel(a, b, 4.1, 4.62, "siding", 2.38);
     lobby.deck(a, b, 2.38, 0, 4.1, "soffit");
   }
-  for (const [v, left] of [[22, true], [46.94, false]]) {
+  for (const [v, left] of [[22, true], [46.94, false]] as [number, boolean][]) {
     const a = point(3.16, v), b = point(-1.74, v), c = point(-4.12, v);
     m.wall(left ? a : b, left ? b : a, -0.2, 4.1, "spine");
     m.wall(left ? a : c, left ? c : a, 4.1, 4.62, "siding");
@@ -354,8 +357,8 @@ function entrance(m, screen) {
 
 // Infill only the missing parts of the path. The existing ribbon changes
 // owner at the corner and already spans both sides of the car park.
-function forecourt(m, road, path) {
-  const plan = (ring) => ring.map(([u, v]) => point(u, v));
+function forecourt(m: ReturnType<typeof survey>, road: GroundSheet, path: GroundSheet) {
+  const plan = (ring: number[][]) => ring.map(([u, v]) => point(u, v));
   const landing = plan([
     [-10.98, 25], [-12.55, 27], [-12.55, 42.729], [-6.111, 42.78],
     [-6.61, 65.6], [11.81, 65.14], [19.14, 64.9], [18.834, 98.932],
@@ -396,7 +399,7 @@ function forecourt(m, road, path) {
   }
 }
 
-export function westmountPlace(key, data, group, edges, details, road, path) {
+export function westmountPlace(key: string, data: CityTile, group: T.Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "0_3") return data;
   if (!material) {
     const map = texture("art/WestmountPlace");
@@ -416,7 +419,7 @@ export function westmountPlace(key, data, group, edges, details, road, path) {
   mechanical(mesh);
   entrance(mesh, survey(screen));
   mesh.finish("Westmount Place");
-  const windbreak = screen.finish("Westmount Place glass");
+  const windbreak = screen.finish("Westmount Place glass")!;
   windbreak.castShadow = false;
   return { ...data, b: data.b.filter((row) => !replaced.has(wayID(row))) };
 }

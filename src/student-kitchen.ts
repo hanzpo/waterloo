@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
+import type { MeshStandardMaterial } from "three";
 import { PI, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
 import { pane } from "./door-joinery.ts";
@@ -10,7 +13,7 @@ const { point } = axes(-29.435, -164.311, side);
 
 // 1200 and the adjacent store rooms. Keep the west door bank, passerby
 // lane and end of the 1558A ramp independent of the queue for meals.
-export function kitchen(b, world) {
+export function kitchen(b: Build, world: World) {
   const wall = [
     point(-4.904),
     [-34.187, -159.831],
@@ -21,17 +24,33 @@ export function kitchen(b, world) {
   ];
   for (let i = 1; i < wall.length; i++)
     partition(b, wall[i - 1], wall[i], 5.233, 0xe7dbc8);
-  const box = (u, y, d, w, h, depth, c, m) => {
+  const box = (
+    u: number,
+    y: number,
+    d: number,
+    w: number,
+    h: number,
+    depth: number,
+    c: number,
+    m?: MeshStandardMaterial,
+  ) => {
     const [x, z] = point(u, d);
     b.box(x, y, z, w, h, depth, c, side, 0, 0, m);
   };
-  const letter = (u, y, d, w, h, label) => {
+  const letter = (
+    u: number,
+    y: number,
+    d: number,
+    w: number,
+    h: number,
+    label: string,
+  ) => {
     const [x, z] = point(u, d);
     b.sign(x, y, z, w, h, side, label, "#2a302c", "#fff0db");
   };
   // The till is recessed into its own bay, with a lower hand-off counter
   // facing the main east passage. The kitchen behind is staff space.
-  b.walls.add(wall[0], wall.at(-1), 0.124);
+  b.walls.add(wall[0], wall.at(-1)!, 0.124);
   for (const u of [-4.51, 4.61])
     box(u, 2.646, -1.584, 0.83, 5.217, 3.285, 0xc5a783);
   box(0.049, 4.133, -0.059, 8.291, 2.243, 0.201, chalk);

@@ -1,5 +1,6 @@
+import type { GroundSheet } from "./types.ts";
 // Follow the edges of the existing footway, parking aisle and two tree beds.
-export function cinemaCourt(path, road) {
+export function cinemaCourt(path: GroundSheet, road: GroundSheet) {
   path.polygon([
     [-3226.69366, 2340.03493], [-3225.43979, 2340.07427], [-3222.82821, 2342.42245], [-3212.14591, 2397.48584],
     [-3214.19347, 2400.21576], [-3212.83313, 2407.22785], [-3214.66153, 2407.5695], [-3213.16148, 2415.30169],

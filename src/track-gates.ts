@@ -1,3 +1,9 @@
+import type { Build } from "./build.ts";
+import type { Vector3 } from "three";
+import type { Player } from "./motion.ts";
+import type { Car } from "./types.ts";
+import type { railLine } from "./rail.ts";
+import type { World } from "./world.ts";
 import {
   BufferGeometry,
   CircleGeometry,
@@ -39,19 +45,32 @@ const lens = new CircleGeometry(0.043, 10);
 
 // Crossing arm with a square heel, tapered outer end and flush reflectors.
 // The band boundaries share positions, avoiding coincident surface decals.
-function beam(length) {
-  const positions = [],
-    colors = [],
-    indices = [];
+function beam(length: number) {
+  const positions: number[] = [],
+    colors: number[] = [],
+    indices: number[] = [];
   const color = new Color();
-  function face(a, c, d, e, tint) {
+  function face(
+    a: [number, number, number],
+    c: [number, number, number],
+    d: [number, number, number],
+    e: [number, number, number],
+    tint: number,
+  ) {
     const i = positions.length / 3;
     positions.push(...a, ...c, ...d, ...e);
     color.setHex(tint);
     for (let j = 0; j < 4; j++) colors.push(color.r, color.g, color.b);
     indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
-  function at(z) {
+  function at(
+    z: number,
+  ): [
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+  ] {
     const x = 0.043 - (0.022 * z) / length,
       y = 0.064 - (0.027 * z) / length;
     return [
@@ -63,7 +82,15 @@ function beam(length) {
   }
   const count = Math.round(length / 0.31);
   let a = at(-0.319);
-  face(...a.slice().reverse(), post);
+  face(
+    ...(a.slice().reverse() as [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ]),
+    post,
+  );
   for (let k = -1; k < count; k++) {
     const c = at(((k + 1) * length) / count);
     for (let i = 0; i < 4; i++) {
@@ -82,7 +109,14 @@ function beam(length) {
   // Raised black housings for the small arm lamps. Their lit discs are
   // instanced so the stripe pattern and hinge need only one static mesh.
   for (const z of [0.267 * length, 0.643 * length, length - 0.087]) {
-    function rim(x) {
+    function rim(
+      x: number,
+    ): [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ] {
       return [
         [x, 0.026, z - 0.049],
         [x, 0.026, z + 0.049],
@@ -93,7 +127,15 @@ function beam(length) {
     const l = rim(-0.052),
       r = rim(0.052);
     face(...l, lamp);
-    face(...r.slice().reverse(), lamp);
+    face(
+      ...(r.slice().reverse() as [
+        [number, number, number],
+        [number, number, number],
+        [number, number, number],
+        [number, number, number],
+      ]),
+      lamp,
+    );
     for (let k = 0; k < 4; k++) {
       const n = (k + 1) % 4;
       face(l[k], r[k], r[n], l[n], lamp);
@@ -110,7 +152,7 @@ function beam(length) {
 // Use the train's continuous local timetable. Invert the displacement
 // once for each end, so joining multiplayer mid-pass produces the right
 // phase, including the stop between the two platform crossings.
-function timeAt(d, dwell) {
+function timeAt(d: number, dwell: number) {
   let a = -74,
     c = 96;
   for (let i = 0; i < 20; i++) {
@@ -120,12 +162,15 @@ function timeAt(d, dwell) {
   }
   return (a + c) / 2;
 }
-export function crossingTimes(site, line) {
+export function crossingTimes(
+  site: number[] | (string | number)[] | number[][],
+  line: ReturnType<typeof railLine>,
+): [number, number] {
   const { local } = crossingFrame(site);
   const park = site[5] === "park",
     stop = park ? line.park : line.station,
     dwell = park ? parkDwell : undefined;
-  function edge(v) {
+  function edge(v: number) {
     let a = stop - 90,
       c = park ? stop + 200 : line.park;
     for (let i = 0; i < 20; i++) {
@@ -137,17 +182,17 @@ export function crossingTimes(site, line) {
     return (a + c) * 0.5 - stop;
   }
   const half = halfLength;
-  const reach = site[3] * 0.5 + 1;
+  const reach = (site[3] as number) * 0.5 + 1;
   return [
-    timeAt(edge(-reach) - half, dwell),
-    timeAt(edge(reach) + half, dwell),
+    timeAt(edge(-reach) - half, dwell!),
+    timeAt(edge(reach) + half, dwell!),
   ];
 }
-export function armTravel(t, [first, last]) {
+export function armTravel(t: number, [first, last]: number[]) {
   return smoothstep(Math.min((t - first + 7.5) / 4, (last + 5.2 - t) / 4));
 }
 
-function nearPass(time, [first, last]) {
+function nearPass(time: number, [first, last]: number[]) {
   if (!Number.isFinite(time)) return time;
   const center = (first + last) / 2;
   return center + gateTime(time - center);
@@ -224,18 +269,42 @@ const sites = [
   ],
 ];
 
-export function crossingEquipment(world, site, spec, baseOf, tracks = 2) {
+export function crossingEquipment(
+  world: any,
+  site: number[] | (string | number)[] | number[][],
+  spec: any[],
+  baseOf: (x: any, z: any) => any,
+  tracks = 2,
+) {
   const [x, z, a] = site;
   const { at, local } = crossingFrame(site);
   const lights = [0, 1].map(() => new MeshBasicMaterial({ color: 0x51101a }));
-  const arms = [];
-  const beams = new Map();
+  const arms: {
+    mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
+    base: any;
+    u: number;
+    dir: number;
+    length: number;
+    wall: {
+      x: number;
+      z: number;
+      dx: number;
+      dz: number;
+      r: number;
+      high: boolean;
+      lowY: number;
+      highY: number;
+    };
+    dx: number;
+    dz: number;
+  }[] = [];
+  const beams = new Map<number, BufferGeometry>();
   const assembly = new Group();
   assembly.name = "ION crossing";
   assembly.userData.center = assembly.position;
   assembly.userData.range = 178;
-  assembly.position.set(x, baseOf(x, z) ?? 0, z);
-  assembly.rotation.y = a;
+  assembly.position.set(x as any, baseOf(x, z) ?? 0, z as any);
+  assembly.rotation.y = a as any;
   if (spec[0][2]) world.group.add(assembly);
   for (const [u, v, length, direction] of spec) {
     const side = Math.sign(u),
@@ -243,11 +312,28 @@ export function crossingEquipment(world, site, spec, baseOf, tracks = 2) {
     const [X, Z] = at(u, v);
     const base = baseOf(X, Z) ?? 0;
     const b = world.raised(base);
-    const box = (r, y, q, w, h, d, color, rx = 0) => {
+    const box = (
+      r: number,
+      y: number,
+      q: number,
+      w: number,
+      h: number,
+      d: number,
+      color: number,
+      rx = 0,
+    ) => {
       const [px, pz] = at(u + r, v + q);
       b.box(px, y, pz, w, h, d, color, a, rx);
     };
-    const round = (r, y, q, d, w, c, m) => {
+    const round = (
+      r: number,
+      y: number,
+      q: number,
+      d: number,
+      w: number,
+      c: number,
+      m?: MeshBasicMaterial,
+    ) => {
       const [px, pz] = at(u + r, v + q);
       b.pole(px, y, pz, d, w, c, a, 0, halfTurn / 2, m);
     };
@@ -294,8 +380,8 @@ export function crossingEquipment(world, site, spec, baseOf, tracks = 2) {
         pz,
         0.492,
         0.276,
-        a + (side * halfTurn) / 2,
-        (g, w, h) => {
+        (a as number) + (side * halfTurn) / 2,
+        (g: CanvasRenderingContext2D, w: number, h: number) => {
           g.fillStyle = "#ecebe2";
           g.fillRect(0, 0, w, h);
           g.fillStyle = "#141418";
@@ -317,7 +403,7 @@ export function crossingEquipment(world, site, spec, baseOf, tracks = 2) {
     if (!beams.has(length)) beams.set(length, beam(length));
     const mesh = new Mesh(beams.get(length), beamFinish);
     mesh.castShadow = mesh.receiveShadow = true;
-    const along = v + (site[6] ?? 0) * (u + heel);
+    const along = v + ((site[6] ?? 0) as number) * (u + heel);
     mesh.position.set(u + heel, base + 1.103 - assembly.position.y, along);
     const markers = new InstancedMesh(lens, lights[side === 1 ? 0 : 1], 6);
     let i = 0;
@@ -351,7 +437,11 @@ export function crossingEquipment(world, site, spec, baseOf, tracks = 2) {
     blink = -1,
     exiting = false;
 
-  function set(player, drop, phase) {
+  function set(
+    player: Car | Vector3 | Player | { x: number; z: number },
+    drop: number,
+    phase: number,
+  ) {
     if (phase !== blink) {
       lights.forEach((m, i) => {
         if (i === phase) m.color.setRGB(6.25, 0.249, 0.057);
@@ -367,7 +457,7 @@ export function crossingEquipment(world, site, spec, baseOf, tracks = 2) {
       const [u, v] = local(player.x, player.z);
       const outside = Math.max(arms[0].u - u, u - arms[1].u);
       const clearance = 0.44 + arms[0].wall.r;
-      if (Math.abs(v) > site[3] / 2 + 0.8 || outside >= clearance)
+      if (Math.abs(v) > (site[3] as number) / 2 + 0.8 || outside >= clearance)
         exiting = false;
       else if (outside <= 0) exiting = true;
     }
@@ -390,8 +480,18 @@ export function crossingEquipment(world, site, spec, baseOf, tracks = 2) {
   return { set, lights };
 }
 
-export function trackGates(world, line, east) {
-  const updates = [];
+export function trackGates(
+  world: World | Build,
+  line: ReturnType<typeof railLine>,
+  east: ReturnType<typeof railLine>,
+) {
+  const updates: ((
+    uwSouth: any,
+    player: any,
+    uwNorth: any,
+    parkSouth: any,
+    parkNorth: any,
+  ) => void)[] = [];
   for (const [site, spec] of sites) {
     const times = crossingTimes(site, line);
     const signal = site === university ? universitySignals(world) : null;
@@ -412,27 +512,35 @@ export function trackGates(world, line, east) {
       baseOf,
       site === rampCrossing ? 0 : 2,
     );
-    updates.push((uwSouth, player, uwNorth, parkSouth, parkNorth) => {
-      // University is very close to the wrap in the UW clock. Choose the
-      // nearest service around this crossing, including the entire tail
-      // of the previous train after the phase has jumped back a headway.
-      const elapsed = park ? parkSouth : nearPass(uwSouth, times);
-      const north = park || !reverse ? parkNorth : nearPass(uwNorth, reverse);
-      signal?.(elapsed, times, north, reverse);
-      const active =
-        (elapsed >= times[0] - 9.3 && elapsed < times[1] + 5.4) ||
-        (reverse && north >= reverse[0] - 9.3 && north < reverse[1] + 5.4);
-      const phase = active ? Math.floor(elapsed * 2.24) & 1 : -2;
-      const drop = Math.max(
-        armTravel(elapsed, times),
-        reverse ? armTravel(north, reverse) : 0,
-      );
-      crossing.set(player, drop, phase);
-    });
+    updates.push(
+      (
+        uwSouth: number,
+        player: Car,
+        uwNorth: number,
+        parkSouth: any,
+        parkNorth: any,
+      ) => {
+        // University is very close to the wrap in the UW clock. Choose the
+        // nearest service around this crossing, including the entire tail
+        // of the previous train after the phase has jumped back a headway.
+        const elapsed = park ? parkSouth : nearPass(uwSouth, times);
+        const north = park || !reverse ? parkNorth : nearPass(uwNorth, reverse);
+        signal?.(elapsed, times, north, reverse!);
+        const active =
+          (elapsed >= times[0] - 9.3 && elapsed < times[1] + 5.4) ||
+          (reverse && north >= reverse[0] - 9.3 && north < reverse[1] + 5.4);
+        const phase = active ? Math.floor(elapsed * 2.24) & 1 : -2;
+        const drop = Math.max(
+          armTravel(elapsed, times),
+          reverse ? armTravel(north, reverse) : 0,
+        );
+        crossing.set(player, drop, phase);
+      },
+    );
   }
   return (
-    elapsed,
-    player,
+    elapsed: number,
+    player: Vector3 | Player | { x: number; z: number },
     north = Infinity,
     parkSouth = Infinity,
     parkNorth = Infinity,

@@ -2,7 +2,7 @@
 // Each layer gives the low and high foot elevations, edge radius,
 // camera obstruction and chains of X/Z points in plan order.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-4.2,3.663,0.072,1, [
     [-18.73,-60.35,-15.41,-60.35],
     [-11.319,-60.35,-0.15,-60.35],
@@ -213,7 +213,7 @@ export const layers = [
 ];
 
 // prettier-ignore
-export const entries = [
+export const entries: [string, number, number, number, number, number][] = [
   ["North courtyard",24.98,-32.25,0.399,1.5708,2.198],
   ["East court",31.98,-8.12,0.399,0,2.198],
   ["Main entrance",24.97,3.78,0.399,0,2.198],
@@ -250,11 +250,11 @@ export const landings = [
 ];
 
 // prettier-ignore
-export const runs = [
+export const runs: any[] = [
 ];
 
 // prettier-ignore
-export const rooms = [
+export const rooms: [string, number, number, number, number, number][] = [
   ["Front desk",3.09,-5.03,0.399,28.32,3.78],
   ["Community centre",10.09,-21.04,0.399,20.27,-4.12],
   ["Dining room",-6.04,-21.19,0.399,10.01,-12.67],
@@ -332,7 +332,7 @@ export const chairs = [
 ];
 
 // prettier-ignore
-export const labels = [
+export const labels: [number, number, number, number, number, number, string, string, string][] = [
   [24.98,3.459,5.074,4.31,0.238,0,"RON  EYDT  VILLAGE","#dfd9c8","#3d362e"],
   [31.98,2.864,-6.903,2.75,0.236,0,"REV    /    East quad","#3e3428","#f4e2b8"],
   [-18.66,0.5681,-48.603,0.72,0.202,3.1416,"RECYCLE","#292421","#f4df8f"],

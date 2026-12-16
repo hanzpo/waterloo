@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { eastGrade } from "./east-grade.ts";
 import { textures as tx } from "./build.ts";
 import { elora, eloraPiers, eloraRegisters, eloraWalls, flowerBeds } from "./elora-floor.ts";
@@ -8,7 +9,7 @@ import { drape } from "./paving.ts";
 
 // Wordmarks sit on the transoms. The two larger signs stand above the
 // copper elm coping on individual feet, in front of the graphite bays.
-function lettering(g, value, x, y, w, face, colour, relief=0) {
+function lettering(g: CanvasRenderingContext2D, value: string, x: number, y: number, w: number, face: string, colour: string, relief=0) {
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.font = face;
@@ -22,25 +23,25 @@ function lettering(g, value, x, y, w, face, colour, relief=0) {
   g.fillStyle=colour;
   g.fillText(value,x,y,w);
 }
-function crown(g) {
+function crown(g: CanvasRenderingContext2D) {
   g.fillStyle="#a62a3c";
   g.fillRect(4,7,85,69);
   lettering(g,"RO",46,35,80,"bold 50px Arial","#fefbf3");
   lettering(g,"REZ-ONE",46,65,68,"bold 12px Arial","#fff");
   lettering(g,"E L O R A   H O U S E",534,49,862,"bold 94px Arial","#d5d9da",5);
 }
-function hooland(g) {
+function hooland(g: CanvasRenderingContext2D) {
   lettering(g,"好 來 冰 室",280,62,503,"bold 110px sans-serif","#e9eae4",6);
   g.fillStyle="#a04948";g.strokeStyle="#f4eedd";g.lineWidth=6;
   g.beginPath();g.roundRect(103,119,354,43,22);g.fill();g.stroke();
   lettering(g,"HOOLAND RESTAURANT",280,143,313,"bold 24px Arial","#fff5d9");
 }
-function heytea(g) {
+function heytea(g: CanvasRenderingContext2D) {
   g.shadowColor="#fffff2";g.shadowBlur=8;
   lettering(g,"H E Y T E A",282,71,530,"bold 116px Arial","#fafbf5",5);
   lettering(g,"喜 茶",663,71,176,"bold 91px sans-serif","#fffef8",4);
 }
-function yogurt(g) {
+function yogurt(g: CanvasRenderingContext2D) {
   pen(g,"#fafff2","M36 94 Q30 72 38 47 L13 23 Q42 24 54 38 Q71 23 90 26 L110 9 L107 46 Q134 74 101 112 L52 114 L40 135 L32 110 L12 110 Z");
   for(const i of [60,91]){
     g.fillStyle="#317c74";g.beginPath();g.arc(i,68,4.3,0,Math.PI*2);g.fill();
@@ -51,14 +52,14 @@ function yogurt(g) {
   g.lineWidth=11;g.strokeStyle="#f4fff3";g.strokeText("Hi Yogurt",395,77,473);
   g.fillStyle="#13aca9";g.fillText("Hi Yogurt",395,77,473);
 }
-function tahinis(g) {
+function tahinis(g: CanvasRenderingContext2D) {
   lettering(g,"TAHINI’S",239,84,448,"bold 131px Impact, Arial","#f3f2ea",9);
   pen(g,"#bc202f","M503 31 Q532 6 556 32 Q602 72 558 130 L527 159 L500 133 Q452 71 503 31Z");
   for (let j=0; j<5;j++){
     g.fillStyle="#f8eee0";g.fillRect(502+j*3,55+j*13,51-j*6,9);
   }
 }
-function directory(g) {
+function directory(g: CanvasRenderingContext2D) {
   g.fillStyle="#424347";g.fillRect(0,0,180,416);
   lettering(g,"250",90,37,130,"bold 40px Arial","#eee6cf");
   const tenants=["T A H I N I ’ S","Hi Yogurt","H E Y T E A","好 來 冰 室","ELORA HOUSE"];
@@ -67,7 +68,7 @@ function directory(g) {
     lettering(g,tenant,90,104+n*67,146,n===1?"italic bold 24px Georgia":"bold 19px Arial",["#9f2526","#14827d","#222324","#743a35","#515055"][n]);
   }
 }
-function menu(g) {
+function menu(g: CanvasRenderingContext2D) {
   g.fillStyle="#282c2e";g.fillRect(0,0,650,213);
   for(const [j,flavour] of ["GRAPE","STRAWBERRY","MANGO"].entries()){
     const x=j*216+12;
@@ -81,16 +82,16 @@ function menu(g) {
     lettering(g,flavour,x+97,189,168,"bold 19px Arial","#edeade");
   }
 }
-export function eloraHouse(b) {
+export function eloraHouse(b: Build) {
   eloraWalls(b.walls);
   eloraCourt(b);
   const sign=shopPanels(b,elora,eloraRegisters,eloraFloor);
-  sign(52.263,4.258,-20.928,.538,.538,Math.PI,128,128,g=>firePlate(g,250),128);
+  sign(52.263,4.258,-20.928,.538,.538,Math.PI,128,128,(g: CanvasRenderingContext2D)=>firePlate(g,250),128);
   sign(46.443,7.307,-23.838,5.65,.525,Math.PI,970,90,crown);
-  sign(46.443,5.786,-22.732,1.56,.281,Math.PI,238,50,g=>
+  sign(46.443,5.786,-22.732,1.56,.281,Math.PI,238,50,(g: CanvasRenderingContext2D)=>
     lettering(g,"2 5 0",119,26,202,"bold 44px Arial","#efebe4"),192);
   sign(47.343,8.804,2.706,10.972,1.013,0,970,90,crown,768);
-  sign(61.043,8.704,2.738,8.93,.842,0,880,83,g=>
+  sign(61.043,8.704,2.738,8.93,.842,0,880,83,(g: CanvasRenderingContext2D)=>
     lettering(g,"250  P H I L L I P",437,46,862,"bold 84px Arial","#ced3d3",5));
   sign(35.192,2.64,.146,2.569,.782,0,562,171,hooland);
   sign(44.333,2.65,.159,3.54,.659,0,780,145,heytea);
@@ -98,7 +99,7 @@ export function eloraHouse(b) {
   sign(61.181,2.654,.16,2.761,.807,0,604,176,tahinis);
   sign(62.037,3.272,7.821,1.524,3.521,0,180,416,directory,192);
   sign(43.768,2.265,-8.354,3.167,1.036,0,650,213,menu);
-  sign(34.295, 2.331, -9.354, 4.913, 1.043, 0, 764, 162, g => {
+  sign(34.295, 2.331, -9.354, 4.913, 1.043, 0, 764, 162, (g: CanvasRenderingContext2D) => {
     g.fillStyle = "#2d4f43"; g.fillRect(0,0,764,162);
     g.strokeStyle = "#dfb987"; g.lineWidth = 3; g.strokeRect(7,7,750,148);
     lettering(g,"好 來 冰 室",382,48,432,"bold 54px sans-serif","#f1ead6");
@@ -108,7 +109,7 @@ export function eloraHouse(b) {
       g.fillStyle="#cfad89";g.fillRect(x-69,90,138,3);
     }
   });
-  sign(49.523, 2.219, -8.342, 3.692, .761, 0, 604, 125, g => {
+  sign(49.523, 2.219, -8.342, 3.692, .761, 0, 604, 125, (g: CanvasRenderingContext2D) => {
     for (const [i,item] of ["MANGO","LYCHEE","PURPLE RICE","STRAWBERRY"].entries()) {
       const x=i*151;
       g.fillStyle=["#ffe4a6","#f8e7dc","#ded0e3","#f5cac4"][i];
@@ -119,10 +120,10 @@ export function eloraHouse(b) {
       lettering(g,item,x+75,103,135,"bold 17px Arial","#286264");
     }
   });
-  sign(53.287, 1.667, -4.207, 2.391, .467, -Math.PI/2, 538, 108, g => {
+  sign(53.287, 1.667, -4.207, 2.391, .467, -Math.PI/2, 538, 108, (g: CanvasRenderingContext2D) => {
     lettering(g,"Hi Yogurt",269,52,511,"italic bold 94px Georgia","#f2f1db",4);
   },384);
-  sign(58.975, 2.217, -8.855, 6.217, .976, 0, 916, 144, g => {
+  sign(58.975, 2.217, -8.855, 6.217, .976, 0, 916, 144, (g: CanvasRenderingContext2D) => {
     g.fillStyle="#191e2a";g.fillRect(0,0,916,144);
     for(const [i,item] of ["CHICKEN","GYRO","FALAFEL","SHAWARMA"].entries()){
       const x=i*229;
@@ -135,7 +136,7 @@ export function eloraHouse(b) {
     }
   });
   const local=b.raised(eloraFloor);
-  const box=(u,y,v,w,h,d,c,m)=>{
+  const box=(u: number,y: number,v: number,w: number,h: number,d: number,c: number,m?: any)=>{
     const [x,z]=elora.point(u,v);
     local.box(x,y,z,w,h,d,c,elora.angle,0,0,m);
   };
@@ -146,7 +147,7 @@ export function eloraHouse(b) {
   for(const [u,v] of eloraPiers) local.contact(...elora.point(u,v),1.23,1.15,.021,elora.angle);
   // A continuous walk between the tree beds and the entrances, including
   // a south return around the corner of Tahini's. Keep slabs out of shops.
-  const pave=(l,r,v,w)=>drape(b,[[l,v],[r,v],[r,w],[l,w]].map(p=>elora.point(...p)),.009,tx.path);
+  const pave=(l: number,r: number,v: number,w: number)=>drape(b,[[l,v],[r,v],[r,w],[l,w]].map(p=>elora.point(...(p as [number]))),.009,tx.path);
   pave(26.2,66.94,0,9.22);
   pave(26.2,29.02,-2.371,0);
   pave(63.77,66.94,-2.99,0);
@@ -161,8 +162,8 @@ export function eloraHouse(b) {
 
 // The public stair between 250 and 256 ends above the retail frontage.
 // Continue that landing around the rear canopy and down to the service lane.
-function eloraCourt(b) {
-  const apron = (outline, material = tx.path, lift = .013) =>
+function eloraCourt(b: Build) {
+  const apron = (outline: number[][], material = tx.path, lift = .013) =>
     drape(b, outline, lift, material);
   apron([[615.335,17.621],[652,17.621],[652,19.1],[646.31,19.26],
     [643.81,20.54],[643.35,23.39],[640.82,23.46],[640.91,19.72],

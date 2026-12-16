@@ -6,11 +6,11 @@ const { point, location, dx, dz, deck, length } = research;
 const toe = 0.142;
 const ramp = 6.52;
 
-function rise(s) {
+function rise(s: number) {
   return toe + (deck - toe) * Math.min(1, s / ramp, (length - s) / ramp);
 }
 
-export function researchLevel(x, z) {
+export function researchLevel(x: number, z: number) {
   const [s, r] = location(x, z);
   const w = Math.abs(r);
   if (s >= 0 && s <= length && w <= 5.55) return w <= 2.3 ? rise(s) : toe;
@@ -26,12 +26,12 @@ export function researchLevel(x, z) {
   }
 }
 
-export const researchReaders = [
+export const researchReaders = ([
   [7.06, -1],
   [73.81, 1],
   [48.296, -1, true],
   [50.688, 1, true],
-].map(([s, sign, machine = false]) => {
+] as [number, number, boolean?][]).map(([s, sign, machine = false]) => {
   const [x, z] = point(s + (machine ? 0 : 0.007 * sign), machine ? 0.422 * sign : 0);
   return {
     machine, x, z,
@@ -46,7 +46,7 @@ const shelters = [
   axes(388.5968, -1147.8539, research.angle + 0.124 + Math.PI / 2),
 ];
 
-export function researchSeatNear(x, z, y) {
+export function researchSeatNear(x: number, z: number, y: number) {
   if (x > 386 && x < 411 && z > -1161 && z < -1145 && Math.abs(y) < 0.19) {
     const i = x > 398 ? 0 : 1;
     const shelter = shelters[i];

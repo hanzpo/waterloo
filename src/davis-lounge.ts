@@ -1,3 +1,6 @@
+import type { Material } from "three";
+import type { MeshStandardMaterial } from "three";
+import type { World } from "./world.ts";
 import { ExtrudeGeometry, Shape, SphereGeometry } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import {
@@ -33,21 +36,53 @@ const ball = new SphereGeometry(0.5, 14, 10);
 const upholstery = [0x1f5c63, 0x39424d, 0xc2902c];
 
 // Local +Z is the front of a piece of furniture. Offsets turn with it.
-function frame(b, x, z, angle) {
+function frame(b: Build, x: number, z: number, angle: number) {
   const cos = Math.cos(angle),
     sin = Math.sin(angle);
-  const at = (u, v) => [x + u * cos + v * sin, z - u * sin + v * cos];
+  const at = (u: number, v: number): [number, number] => [
+    x + u * cos + v * sin,
+    z - u * sin + v * cos,
+  ];
   return {
     at,
-    box(u, y, v, w, h, d, colour, rx = 0, m) {
+    box(
+      u: number,
+      y: number,
+      v: number,
+      w: number,
+      h: number,
+      d: number,
+      colour: number,
+      rx = 0,
+      m?: Material,
+    ) {
       const [px, pz] = at(u, v);
       b.box(px, floor + y, pz, w, h, d, colour, angle, rx, 0, m);
     },
-    shape(g, u, y, v, w, h, d, colour, rx = 0, m) {
+    shape(
+      g: SphereGeometry,
+      u: number,
+      y: number,
+      v: number,
+      w: number,
+      h: number,
+      d: number,
+      colour: number,
+      rx = 0,
+      m: MeshStandardMaterial,
+    ) {
       const [px, pz] = at(u, v);
       b.shape(g, px, floor + y, pz, w, h, d, colour, angle, rx, 0, m);
     },
-    pole(u, y, v, d, h, colour, rx = 0) {
+    pole(
+      u: number,
+      y: number,
+      v: number,
+      d: number,
+      h: number,
+      colour: number,
+      rx = 0,
+    ) {
       const [px, pz] = at(u, v);
       b.pole(px, floor + y, pz, d, h, colour, angle, rx);
     },
@@ -94,11 +129,18 @@ const games = [
   },
 ];
 
-function pixels(g, rows, x, y, size, colours) {
+function pixels(
+  g: CanvasRenderingContext2D,
+  rows: string[],
+  x: number,
+  y: number,
+  size: number,
+  colours: { k: string; w?: string; b?: string; o?: string; r?: string },
+) {
   rows.forEach((row, j) =>
     [...row].forEach((c, i) => {
       if (c === ".") return;
-      g.fillStyle = colours[c];
+      g.fillStyle = colours[c as keyof typeof colours]!;
       g.fillRect(x + i * size, y + j * size, size + 0.5, size + 0.5);
     }),
   );
@@ -116,8 +158,8 @@ const goose = [
 ];
 const bug = ["r.rr.r", ".rrrr.", "rrkkrr", ".rrrr.", "r.rr.r"];
 
-function screen(game) {
-  return (g, w, h) => {
+function screen(game: number) {
+  return (g: CanvasRenderingContext2D, w: number, h: number) => {
     g.fillStyle = "#05070c";
     g.fillRect(0, 0, w, h);
     g.scale(w / 240, h / 180);
@@ -180,8 +222,18 @@ function screen(game) {
   };
 }
 
-function marquee({ title, trim, ink, stripe }) {
-  return (g, w, h) => {
+function marquee({
+  title,
+  trim,
+  ink,
+  stripe,
+}: {
+  title: string;
+  trim: string;
+  ink: string;
+  stripe: string[];
+}) {
+  return (g: CanvasRenderingContext2D, w: number, h: number) => {
     g.fillStyle = ink;
     g.fillRect(0, 0, w, h);
     stripe.forEach((c, i) => {
@@ -197,8 +249,11 @@ function marquee({ title, trim, ink, stripe }) {
   };
 }
 
-function sideArt({ ink, stripe }, mirror) {
-  return (g, w, h) => {
+function sideArt(
+  { ink, stripe }: { ink: string; stripe: string[] },
+  mirror: boolean,
+) {
+  return (g: CanvasRenderingContext2D, w: number, h: number) => {
     g.fillStyle = ink;
     g.fillRect(0, 0, w, h);
     if (mirror) {
@@ -217,7 +272,7 @@ function sideArt({ ink, stripe }, mirror) {
   };
 }
 
-function coinDoor(g, w, h) {
+function coinDoor(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#17191c";
   g.fillRect(0, 0, w, h);
   g.strokeStyle = "#5d6368";
@@ -235,15 +290,25 @@ function coinDoor(g, w, h) {
   }
 }
 
-function cabinet(b, x, z, angle, kind) {
+function cabinet(b: Build, x: number, z: number, angle: number, kind: number) {
   const game = games[kind];
   const f = frame(b, x, z, angle);
-  const tilt = (mesh, rx) => {
+  const tilt = (mesh: any, rx: number) => {
     mesh.rotation.order = "YXZ";
     mesh.rotation.x = rx;
     return mesh;
   };
-  const face = (u, y, v, w, h, draw, px, turn = 0, rx = 0) => {
+  const face = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    draw: (g: any, w: any, h: any) => void,
+    px: number,
+    turn = 0,
+    rx = 0,
+  ) => {
     const [px0, pz0] = f.at(u, v);
     return tilt(b.panel(px0, floor + y, pz0, w, h, angle + turn, draw, px), rx);
   };
@@ -299,7 +364,7 @@ function cabinet(b, x, z, angle, kind) {
   f.box(0, 0.03, 0.295, 0.62, 0.06, 0.012, 0x0b0c0e);
 }
 
-function mural(g, w, h) {
+function mural(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#16283a";
   g.fillRect(0, 0, w, h);
   g.scale(w / 1200, h / 520);
@@ -330,7 +395,7 @@ function mural(g, w, h) {
   g.fillRect(70, 330, 380, 6);
 }
 
-function whiteboard(g, w, h) {
+function whiteboard(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#f5f5f1";
   g.fillRect(0, 0, w, h);
   g.strokeStyle = "#8d949a";
@@ -356,8 +421,8 @@ function whiteboard(g, w, h) {
   g.fillText("ship", 388, 200);
 }
 
-function poster(title, sub, bg, fg) {
-  return (g, w, h) => {
+function poster(title: string, sub: string, bg: string, fg: string) {
+  return (g: CanvasRenderingContext2D, w: number, h: number) => {
     g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
     g.fillStyle = fg;
@@ -370,7 +435,7 @@ function poster(title, sub, bg, fg) {
   };
 }
 
-function closedDoor(g, w, h) {
+function closedDoor(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#111d2a";
   g.fillRect(0, 0, w, h);
   g.fillStyle = "#142437";
@@ -380,7 +445,7 @@ function closedDoor(g, w, h) {
   g.fillRect(w * 0.73, h * 0.535, w * 0.16, h * 0.012);
 }
 
-export function seLounge(world) {
+export function seLounge(world: Pick<World, "group">) {
   const b = new Build(Infinity);
   const { west, east, north, south, ceiling } = lounge;
   const top = floor + ceiling;
@@ -406,7 +471,15 @@ export function seLounge(world) {
     carpet,
   );
   b.box(midX, top + 0.05, midZ, wide + 0.2, 0.1, long + 0.2, 0xf1efe9);
-  const wall = (l, r, n, s, colour = plaster, low = 0, high = ceiling) =>
+  const wall = (
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    colour = plaster,
+    low = 0,
+    high = ceiling,
+  ) =>
     b.box(
       (l + r) / 2,
       floor + (low + high) / 2,
@@ -422,7 +495,7 @@ export function seLounge(world) {
   wall(west, skin, south, south + 0.12);
   wall(east, skin, north, jamb[0]);
   wall(east, skin, jamb[1], south);
-  wall(east, skin, ...jamb, plaster, 2.13);
+  wall(east, skin, ...(jamb as [number]), plaster, 2.13);
   for (const [l, r, n, s] of partitions) wall(l, r, n, s);
   // Navy reveals carry the door casing through the thick wall.
   const casing = loungeDoor.x - 0.134;
@@ -431,7 +504,8 @@ export function seLounge(world) {
   wall(east - 0.012, casing, jamb[0] - 0.04, jamb[1] + 0.04, navy, 2.115, 2.17);
 
   // Rubber base around the plaster.
-  const base = (l, r, n, s) => wall(l, r, n, s, charcoal, 0.004, 0.1);
+  const base = (l: number, r: number, n: number, s: number) =>
+    wall(l, r, n, s, charcoal, 0.004, 0.1);
   const [screen, inner, shaft] = partitions;
   base(west, east, north, north + 0.016);
   base(inner[1], shaft[0], south - 0.016, south);

@@ -1,3 +1,6 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Group } from "three";
+import type { Edge } from "./types.ts";
 import { memorial } from "./memorial-complex-grade.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
 import { parkGrade } from "./park-grade.ts";
@@ -5,21 +8,21 @@ import { parkGrade } from "./park-grade.ts";
 const { point } = memorial;
 const graphite = 0x313335;
 
-function rim(x, z, radius, n, angle = 0) {
+function rim(x: number, z: number, radius: number, n: number, angle = 0) {
   return Array.from({ length: n }, (_, i) => {
     const a = angle - 2 * Math.PI * i / n;
     return [x + Math.cos(a) * radius, z + Math.sin(a) * radius];
   });
 }
 
-function jacket(mesh, a, b, y, top, skin, tint) {
+function jacket(mesh: FrontageMesh, a: number[][], b: number[][], y: number, top: number, skin: string | number, tint?: number) {
   for (let i = 0; i < a.length; i++) {
     const j = (i + 1) % a.length;
     mesh.quad(a[i], a[j], b[j], b[i], y, top, skin, tint);
   }
 }
 
-function island(mesh) {
+function island(mesh: FrontageMesh) {
   const p = point(95.96, 45.33);
   const y = parkGrade(...p);
   const outer = rim(...p, 4.52, 48, -0.0719);
@@ -53,7 +56,7 @@ function island(mesh) {
   }
 }
 
-function bollard(mesh, u, v, lamp) {
+function bollard(mesh: FrontageMesh, u: number, v: number, lamp: boolean) {
   const p = point(u, v), y = parkGrade(...p);
   const r = lamp ? 0.113 : 0.075;
   const body = rim(...p, r, 8);
@@ -65,7 +68,7 @@ function bollard(mesh, u, v, lamp) {
   mesh.collision(p, p, r, y - 0.15, y + 0.9);
 }
 
-function lamp(mesh, u, v, height, cross) {
+function lamp(mesh: FrontageMesh, u: number, v: number, height: number, cross: boolean) {
   const p = point(u, v), y = parkGrade(...p), top = y + height;
   const base = rim(...p, 0.26, 10);
   jacket(mesh, base, base, y - 0.12, y + 0.42, "concrete");
@@ -81,7 +84,7 @@ function lamp(mesh, u, v, height, cross) {
   mesh.collision(p, p, 0.26, y - 0.2, top);
 }
 
-export function bauerDrive(group, edges) {
+export function bauerDrive(group: Group, edges: Edge[]) {
   const mesh = frontageMesh(group, edges);
   island(mesh);
   for (const [i, u] of [-57.02, -54.26, -51.56, -48.94, -45.08, -42.44, -39.76, -37.06, -34.36].entries())

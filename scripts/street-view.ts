@@ -1,7 +1,7 @@
 // Paste an expanded Google Maps share link. Only read the camera and public
 // preview link supplied by Maps. Never put downloaded imagery in public/.
 import { pathToFileURL } from "node:url";
-export function streetView(link) {
+export function streetView(link: string) {
   const u = new URL(link);
   if (
     u.protocol !== "https:" ||
@@ -26,7 +26,7 @@ export function streetView(link) {
     heading,
     pitch: tilt - 90,
     fov,
-  });
+  } as any);
   if (id) q.set("pano", decodeURIComponent(id));
   return {
     x: (2 * east - south) / Math.sqrt(5),
@@ -36,10 +36,11 @@ export function streetView(link) {
     fov,
     panorama: "https://www.google.com/maps/@?" + q,
     preview:
-      thumb?.origin === "https://streetviewpixels-pa.clients6.google.com" &&
-      thumb.pathname === "/v1/thumbnail" &&
-      thumb.searchParams.get("panoid") === id
-        ? thumb.href
+      (thumb! as any)?.origin ===
+        "https://streetviewpixels-pa.clients6.google.com" &&
+      (thumb as any).pathname === "/v1/thumbnail" &&
+      (thumb as any).searchParams.get("panoid") === id
+        ? (thumb as any).href
         : null,
   };
 }

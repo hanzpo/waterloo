@@ -77,7 +77,7 @@ export const nestDeck = [
   [-19.006, -169.033],
   ...northEdge.slice(-3),
 ];
-export function northLevel(x, z) {
+export function northLevel(x: number, z: number) {
   if (z < -159.685 && onPlan(x, z, studyDeck)) return studyLevel;
   if (x < -26.887) {
     if (z >= -154.693 && z <= -153.296) return nestRamp.surface(x + 32.86);

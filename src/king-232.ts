@@ -7,12 +7,12 @@ export const king232Doors = [{
   hardware: 0x403630,
 }];
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1611 || x > 1665 || z < 260 || z > 290) return;
   return king232.local(x, z);
 }
 
-export function king232Level(x, z, height = 0) {
+export function king232Level(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -30,7 +30,7 @@ export function king232Level(x, z, height = 0) {
   }
 }
 
-export function king232Name(x, z, height = 0) {
+export function king232Name(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p || king232Level(x, z, height) === undefined) return "";
   const [u, v] = p;

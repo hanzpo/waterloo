@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { seminarRoom } from "./davis-seminar.ts";
 import { studyBooths } from "./davis-booths.ts";
 import { readingWindows } from "./davis-reading.ts";
@@ -24,7 +25,13 @@ function libraryGraphics() {
       green = "#a1b539",
       violet = "#a357b7",
       yellow = "#f3c713";
-    const shape = (x, y, w, c, points) => {
+    const shape = (
+      x: number,
+      y: number,
+      w: number,
+      c: string,
+      points: number[][],
+    ) => {
       g.save();
       g.translate(x, y);
       g.scale(w, w);
@@ -54,7 +61,7 @@ function libraryGraphics() {
       [0.372, 0.372],
       [0.111, 0.607],
     ];
-    const ring = (x, y, r, c) => {
+    const ring = (x: number, y: number, r: number, c: string) => {
       g.strokeStyle = c;
       g.lineWidth = 0.011;
       for (const s of [1, 0.68, 0.34]) {
@@ -118,7 +125,7 @@ function libraryGraphics() {
       [2.228, 2.875, "#e37b24"],
       [4.949, 2.824, blue],
       [7.59, 2.685, cyan],
-    ]) {
+    ] as [number, number, string][]) {
       g.strokeStyle = c;
       g.lineWidth = 0.187;
       g.beginPath();
@@ -128,7 +135,7 @@ function libraryGraphics() {
   });
 }
 
-function entry(b) {
+function entry(b: Build) {
   const w = b.walls;
   const frame = 0x152d50,
     l = 214.38,
@@ -266,7 +273,7 @@ function entry(b) {
   w.rect(216.43, -106.506, 2.19, 0.503, false);
 }
 
-function libraryStacks(b) {
+function libraryStacks(b: Build) {
   for (const [centre, width, end] of [
     [207.71, 8.15, 22],
     [217.14, 7.31, 18],
@@ -279,13 +286,14 @@ function libraryStacks(b) {
     }
   }
 }
-function readers(b) {
+function readers(b: Build) {
   const raised = b.raised(0.046);
-  const chair = (x, z, a) => libraryChair(raised, x, z, a, graphite);
+  const chair = (x: number, z: number, a: number) =>
+    libraryChair(raised, x, z, a, graphite);
   // West gallery chairs face each other across individual orange carrels.
   const partition = new T.BufferGeometry();
-  const positions = [],
-    idx = [];
+  const positions: number[] = [],
+    idx: number[] = [];
   for (let i = 0; i <= 12; i++) {
     const x = (i - 6) * 0.152;
     positions.push(
@@ -349,7 +357,7 @@ function readers(b) {
   }
   // Stepped pairs in the opposite bay follow the library plan, retaining
   // the rectangular aisle between the angled desks and the stacks.
-  function desk(x, z, a, n = 2) {
+  function desk(x: number, z: number, a: number, n = 2) {
     const c = Math.cos(a),
       s = Math.sin(a),
       width = n * 0.997;
@@ -403,7 +411,7 @@ function readers(b) {
   for (let z of [-99.325, -95.74]) desk(216.511, z, 0, 3);
 }
 
-export function readingRoom(b, actions) {
+export function readingRoom(b: Build, actions: any) {
   entry(b);
   const w = b.walls;
   for (const [l, r, n, s] of [
@@ -445,7 +453,7 @@ export function readingRoom(b, actions) {
   for (const [x, z, id] of [
     [194.08, -85.14, "1554"],
     [194.106, -58.46, "Circulation Services"],
-  ]) {
+  ] as [number, number, string][]) {
     b.box(x, 1.363, z, 0.124, 2.583, 1.105, oak);
     b.sign(x + 0.08, 2.913, z, 0.108 * id.length + 0.356, 0.312, PI / 2, id);
   }

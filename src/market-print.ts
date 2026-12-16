@@ -9,7 +9,7 @@ const script = "bold italic @ Georgia, serif",
   serif = "bold @ Georgia, serif";
 const brush = "bold @ Kaiti SC, KaiTi, serif";
 
-function bun(g, x, y, d) {
+function bun(g: CanvasRenderingContext2D, x: number, y: number, d: number) {
   g.save();
   g.translate(x, y);
   g.scale(d / 100, d / 100);
@@ -38,14 +38,19 @@ function bun(g, x, y, d) {
   g.restore();
 }
 
-function posters(g, w, h, key) {
+function posters(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  key: string,
+) {
   const center = w / 2;
   const panel = g.createLinearGradient(0, 0, w, h);
   panel.addColorStop(0, cream);
   panel.addColorStop(0.58, "#e9b773");
   panel.addColorStop(1, "#a34020");
   tile(g, w, h, panel);
-  const n = +key.at(-1);
+  const n = +key.at(-1)!;
   const title = ["老娘水煎包", "葱油饼", "招牌煎包"][n];
   if (w > h * 1.721) {
     word(
@@ -102,7 +107,7 @@ function posters(g, w, h, key) {
   }
 }
 
-function mountains(g, w, h) {
+function mountains(g: CanvasRenderingContext2D, w: number, h: number) {
   tile(g, w, h, "#fffaf5");
   for (let j = 0; j < 5; j++) {
     const v = h * (0.39 + 0.13 * j);
@@ -148,7 +153,13 @@ function mountains(g, w, h) {
   }
 }
 
-function harp(g, x, y, k, colour) {
+function harp(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  k: number,
+  colour: string,
+) {
   g.save();
   g.translate(x, y);
   g.scale(k, k);
@@ -176,7 +187,7 @@ function harp(g, x, y, k, colour) {
   g.restore();
 }
 
-function pub(g, w, h, key) {
+function pub(g: CanvasRenderingContext2D, w: number, h: number, key: string) {
   const green = "#1d4531",
     gold = "#e1be71",
     ink = "#242928";
@@ -258,7 +269,7 @@ function pub(g, w, h, key) {
         [0.626, "#42914c"],
         [0.803, "#886428"],
         [1, "#22472f"],
-      ])
+      ] as [number, string][])
         wall.addColorStop(s, c);
       tile(g, w, h, wall);
       for (const [i, col] of [
@@ -266,7 +277,7 @@ function pub(g, w, h, key) {
         [1, "#355238"],
         [2, "#ede6d9"],
         [3, "#527893"],
-      ]) {
+      ] as [number, string][]) {
         const u = 33 + 49 * i;
         g.fillStyle = col;
         g.fillRect(u, 7, 16, 36);
@@ -282,7 +293,7 @@ function pub(g, w, h, key) {
       for (const [x, col] of [
         [w * 0.744, black],
         [w * 0.806, "#d99622"],
-      ]) {
+      ] as [number, string][]) {
         g.fillStyle = col;
         g.fillRect(x - 22, 21, 44, 76);
         g.fillStyle = rice;
@@ -295,23 +306,30 @@ function pub(g, w, h, key) {
     }
   }
 }
-function dishes(g, w, h, key) {
+function dishes(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  key: string,
+) {
   const menu = key.startsWith("menu");
   if (menu) {
     const { store } = byId[key.slice(4)];
     tile(g, w, h, key === "menuMB" ? "#683824" : "#232320");
     const step = w / store.menu.length;
-    store.menu.forEach(({ title, cost }, i) => {
-      const x = step * (i + 0.5);
-      if (i) {
-        g.fillStyle = "#dac698";
-        g.fillRect(x - step * 0.5, 11, 0.757, 77);
-      }
-      if (key === "menuMB") bun(g, x, 33, 57);
-      else meal(g, x, 31, 30.8, i % 2);
-      word(g, title, x, 66, 14.1, step * 0.899, cream);
-      word(g, "$" + cost, x, 83, 12, step * 0.882, "#efab5f");
-    });
+    store.menu.forEach(
+      ({ title, cost }: { title: string; cost: any }, i: number) => {
+        const x = step * (i + 0.5);
+        if (i) {
+          g.fillStyle = "#dac698";
+          g.fillRect(x - step * 0.5, 11, 0.757, 77);
+        }
+        if (key === "menuMB") bun(g, x, 33, 57);
+        else meal(g, x, 31, 30.8, i % 2);
+        word(g, title, x, 66, 14.1, step * 0.899, cream);
+        word(g, "$" + cost, x, 83, 12, step * 0.882, "#efab5f");
+      },
+    );
     return;
   }
   if (key === "wokmenu") {
@@ -342,7 +360,7 @@ function dishes(g, w, h, key) {
     clouds: ["#952425", cream, "云尚米线"],
     smash: ["#f2e9d9", "#217874", "Slap Burgers"],
     fresh: ["#294525", "#d4da6f", "FRESH BURRITO"],
-  }[key];
+  }[key]!;
   tile(g, w, h, c);
   const wide = w > 165;
   if (wide) {
@@ -363,7 +381,12 @@ function dishes(g, w, h, key) {
 
 // Reference designs are drawn in a 100-unit-high space. The actual canvas
 // dimensions are rounded for mobile, so derive the aspect at paint time.
-export function marketPrint(g, W, H, key) {
+export function marketPrint(
+  g: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  key: string,
+) {
   const w = (100 * W) / H,
     h = 100,
     mid = w / 2;

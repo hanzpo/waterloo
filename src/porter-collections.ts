@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { MeshStandardMaterial, SphereGeometry } from "three";
 import { canvas, PI, textures as t } from "./build.ts";
 import { partition } from "./student-room.ts";
@@ -13,7 +14,7 @@ const rail = 0x38393d,
   white = 0xe7e5d9;
 // The Geospatial Centre's north offices have black head transoms. All
 // panes stay fixed, including the two framed doors on the office line.
-function northOffices(b, h) {
+function northOffices(b: Build, h: number) {
   partition(b, [78.348, 165.409], [78.348, 168.952], h, white, 0.142);
   partition(b, [82.93, 165.409], [82.93, 168.839], h, white, 0.075);
   serviceFront(b, h, 0, 168.911, 74.949, 78.276, [[77.717, 1.046, 1]]);
@@ -69,7 +70,7 @@ function northOffices(b, h) {
 
 // A small teaching globe on the flat-file island. A few coastlines at
 // this scale establish the stand's size next to the 4-drawer sections.
-function globe(b, x, z) {
+function globe(b: Build, x: number, z: number) {
   const globe = new SphereGeometry(0.245, 16, 10);
   const map = canvas(256, 128, (g, w, h) => {
     g.fillStyle = "#80a3a3";
@@ -190,7 +191,7 @@ function globe(b, x, z) {
     -0.376,
     new MeshStandardMaterial({ map, roughness: 0.49 }),
   );
-  let previous;
+  let previous!: number[];
   for (let j = 0; j <= 12; j++) {
     const a = (j * PI) / 12 + 0.386;
     const p = [x + 0.277 * Math.sin(a), 1.642 + 0.277 * Math.cos(a), z];
@@ -199,7 +200,7 @@ function globe(b, x, z) {
   }
 }
 
-export function geospatial(b, h) {
+export function geospatial(b: Build, h: number) {
   northOffices(b, h);
   windowWall(b, -PI / 2, 168.894, 181.886, 0xb8c69d, 2.865);
   for (const z of [167.335, 170.383, 173.431, 176.479, 179.527])
@@ -270,7 +271,12 @@ const issues = [
   ["REVIEW", "#f8f6ef", "#323131", "#607a82"],
   ["CANADA", "#efe6d7", "#8c3f38", "#b15c3e"],
 ];
-function covers(g, w, h, row) {
+function covers(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  row: number,
+) {
   const order = [
     [
       [0, 0],
@@ -390,7 +396,7 @@ function covers(g, w, h, row) {
   }
 }
 
-export function sims(b) {
+export function sims(b: Build) {
   const left = 76.456,
     width = 8.519,
     x = left + width / 2;

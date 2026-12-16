@@ -400,11 +400,11 @@ export const chemistryRows = [
 // Share the denser courtyard survey with the adjacent grid and the ESC seam.
 for (const row of chemistryRows)
   if (row[0] >= -81.795)
-    for (let i = 0; i < 3; i++) row[i + 1] = gardenGrade(chemistryX[i], row[0]);
+    for (let i = 0; i < 3; i++) row[i + 1] = gardenGrade(chemistryX[i], row[0])!;
 const west = chemistryX[0],
-  east = chemistryX.at(-1),
+  east = chemistryX.at(-1)!,
   north = chemistryRows[0][0],
-  south = chemistryRows.at(-1)[0];
+  south = chemistryRows.at(-1)![0];
 // The north-east corner of the survey overlaps DC 1351. Stop the
 // lawn at the last transect before the hall so both terrain cuts remain
 // disjoint. Raw surveyed samples remain available for paving edges.
@@ -417,7 +417,7 @@ export const chemistryCut = [
   [east, south],
   [west, south],
 ];
-export function chemistryGrade(x, z) {
+export function chemistryGrade(x: number, z: number) {
   if (x < 98.041 && z >= -81.795) {
     const level = gardenGrade(x, z);
     if (level !== undefined) return level;

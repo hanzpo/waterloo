@@ -1,3 +1,5 @@
+import type { Flight } from "./levels.ts";
+import type { World } from "./world.ts";
 import * as T from "three";
 import { Build, canvas, textures as t, PI } from "./build.ts";
 import {
@@ -49,7 +51,7 @@ function ceiling() {
   return surface;
 }
 
-function shell(b) {
+function shell(b: Build) {
   const edge = [
     [195.12, -118.697],
     [237.348, -118.697],
@@ -106,7 +108,7 @@ function shell(b) {
       b.box(x, y, (n + s) / 2, 0.025, 0.472, s - n - 0.05, 0xc5bdb1);
   }
 
-  function wall(x, z, w, d, m = cream) {
+  function wall(x: number, z: number, w: number, d: number, m = cream) {
     b.box(x, height * 0.5, z, w, height + 0.016, d, m);
     b.box(x, 0.062, z, w + 0.023, 0.122, d + 0.025, 0x474a49);
   }
@@ -143,7 +145,7 @@ function shell(b) {
 // The 01 slab stops at the tall reading bays beside 1826A and 1826D.
 // Perimeter returns meet the upper light shelf without sealing the B1
 // seats underneath.
-function studyWells(b) {
+function studyWells(b: Build) {
   for (const [[l, n], , [r, s]] of lowerWells) {
     const x = (l + r) / 2,
       z = (n + s) / 2,
@@ -195,7 +197,7 @@ function studyWells(b) {
   }
 }
 
-function stair(b, f) {
+function stair(b: Build, f: Flight) {
   const { at, surface, run, steps, width } = f;
   const pitch = run / steps,
     lift = (f.high - f.low) / steps;
@@ -231,7 +233,15 @@ function stair(b, f) {
     0,
     a,
   );
-  function rail(u, v, d, h, e, k = 0.033, m = navy) {
+  function rail(
+    u: number,
+    v: number,
+    d: number,
+    h: number,
+    e: number,
+    k = 0.033,
+    m = navy,
+  ) {
     const [x1, z1] = at(u, d),
       [x2, z2] = at(v, d);
     b.tube([x1, h, z1], [x2, e, z2], k, m);
@@ -308,11 +318,25 @@ function stair(b, f) {
   }
 }
 
-function closedDoor(b, x, z, a, colour, room) {
+function closedDoor(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  colour: number,
+  room?: string,
+) {
   const c = Math.cos(a),
     s = Math.sin(a);
-  const part = (u, y, v, w, h, d, m) =>
-    b.box(x + u * c + v * s, y, z - u * s + v * c, w, h, d, m, a);
+  const part = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    m: number,
+  ) => b.box(x + u * c + v * s, y, z - u * s + v * c, w, h, d, m, a);
   part(0, 1.064, 0.007, 1.018, 2.127, 0.049, navy);
   part(0, 1.033, 0.026, 0.909, 2.065, 0.027, colour);
   part(0, 0.137, 0.047, 0.878, 0.193, 0.018, 0xabaab0);
@@ -333,7 +357,7 @@ function closedDoor(b, x, z, a, colour, room) {
 
 // Static fronts mark the two closed cores. Only the open flights
 // and the public reading-room lift connect the two playable floors.
-function core(b) {
+function core(b: Build) {
   closedDoor(b, 202.732, -95.886, 0, 0x607582, "0926");
   closedDoor(b, 204.157, -95.886, 0, 0x607582, "0925");
   closedDoor(b, 204.935, -99.242, PI / 2, 0x2b4657);
@@ -343,7 +367,9 @@ function core(b) {
   b.sign(203.431, 2.343, -95.854, 1.449, 0.226, 0, "Washrooms", "#1a324b");
 }
 
-export function davisBasement(world) {
+export function davisBasement(
+  world: Pick<World, "walls" | "actions" | "group">,
+) {
   const b = new Build(Infinity);
   b.walls = world.walls.between(basement - 0.413, -1.342);
   const lower = b.raised(basement);

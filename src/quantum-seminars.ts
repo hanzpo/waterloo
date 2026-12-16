@@ -11,7 +11,13 @@ const graphite = 0x2d3033,
 
 // 1506 and 1507 teach towards opposite faces of 1506A. The AV
 // and storage doors take up both ends of these short writing walls.
-function presentation(b, r, left, right, ceiling) {
+function presentation(
+  b: Build,
+  r: (typeof qSeminars)[number],
+  left: number,
+  right: number,
+  ceiling: number,
+) {
   const mid = (left + right) / 2,
     span = right - left;
   b.box(mid, 1.572, 0.026, span, 1.418, 0.055, nickel);
@@ -90,14 +96,21 @@ function presentation(b, r, left, right, ceiling) {
   b.box(u + 0.198, 1.12, v + 0.039, 0.134, 0.017, 0.119, 0x80a0b1, 0, -0.185);
 }
 
-function westRoom(b, r, ceiling) {
+function westRoom(b: Build, r: (typeof qSeminars)[number], ceiling: number) {
   // Narrow leaves to 1501A/B in the corners opposite the entrance.
   for (const [u, v, a] of [
     [-4.911, 0.012, 0],
     [-5.069, r.depth - 0.007, PI],
   ]) {
-    const box = (x, y, z, w, h, d, c) =>
-      b.box(u + x * Math.cos(a), y, v + z * Math.cos(a), w, h, d, c, a);
+    const box = (
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+      c: number,
+    ) => b.box(u + x * Math.cos(a), y, v + z * Math.cos(a), w, h, d, c, a);
     box(0, 1.116, 0.011, 0.968, 2.239, 0.041, graphite);
     box(0, 1.093, 0.041, 0.897, 2.179, 0.028, maple);
     box(0.314, 1.007, 0.068, 0.063, 0.241, 0.03, graphite);
@@ -113,7 +126,7 @@ function westRoom(b, r, ceiling) {
   presentation(b, r, -3.571, 2.091, ceiling);
 }
 
-function seminarFit(b, r, ceiling) {
+function seminarFit(b: Build, r: (typeof qSeminars)[number], ceiling: number) {
   const { half, depth, rows, banks } = r;
   const upper = r.name === "2501",
     west = r.name === "1501";
@@ -227,7 +240,7 @@ function seminarFit(b, r, ceiling) {
   }
 }
 
-export function classrooms(world) {
+export function classrooms(world: Build) {
   for (const r of qSeminars) {
     const b = new Build(96);
     // Room-local coordinates straddle zero. A single furniture batch per

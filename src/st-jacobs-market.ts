@@ -1,3 +1,5 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import * as T from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -17,26 +19,26 @@ const images = {
 // Local axes follow the replacement hall. Roof stations come from the
 // Lake Erie 2018 point cloud and the City's spring 2024 orthophoto.
 const cos = Math.cos(0.613), sin = Math.sin(0.613);
-const world = (x, z) => [1198.65 + x * cos - z * sin, -4355.85 + x * sin + z * cos];
-const at = (x, z) => [x, z];
-const face = (m, x, z, u, v) => m.face(at(x, z), at(u, v));
+const world = (x: number, z: number): [number, number] => [1198.65 + x * cos - z * sin, -4355.85 + x * sin + z * cos];
+const at = (x: number, z: number): [number, number] => [x, z];
+const face = (m: FrontageMesh, x: number, z: number, u: number, v: number) => m.face(at(x, z), at(u, v));
 const trim = 0xb9b5ab, frame = 0x837a70, shadow = 0xbcb6ae;
 const foot = -0.15;
-let material;
+let material: T.MeshStandardMaterial;
 
-function pitch(m, a, b, c, d, skin = "roof", soffit = 0, tint) {
+function pitch(m: FrontageMesh, a: number[], b: number[], c: number[], d: number[], skin = "roof", soffit = 0, tint?: number) {
   if ((b[0] - a[0]) * (c[1] - a[1]) > (b[1] - a[1]) * (c[0] - a[0])) [a, b, c, d] = [b, a, d, c];
-  const u = at(...a), v = at(...b), w = at(...c), x = at(...d);
+  const u = at(...(a as [number, number])), v = at(...(b as [number, number])), w = at(...(c as [number, number])), x = at(...(d as [number, number]));
   m.quad(u, v, w, x, [a[2], b[2]], [c[2], d[2]], skin, tint);
   if (soffit) m.quad(v, u, x, w, [b[2] - soffit, a[2] - soffit], [d[2] - soffit, c[2] - soffit], "soffit");
 }
 
-function rake(m, f, l, r, h, j, width = 0.16) {
+function rake(m: FrontageMesh, f: Frontage, l: number, r: number, h: number, j: number, width = 0.16) {
   const a = f.point(l), b = f.point(r);
   m.quad(a, b, b, a, [h - width, j - width], [j, h], "fascia");
 }
 
-function post(m, f, x, y, width = 0.21) {
+function post(m: FrontageMesh, f: Frontage, x: number, y: number, width = 0.21) {
   const a = x - width * 0.5, b = x + width * 0.5;
   f.box(a, b, foot, y + 0.07, -width, 0, frame, frame, true);
   const p = f.point(x, -width * 0.5);
@@ -53,18 +55,18 @@ function post(m, f, x, y, width = 0.21) {
   }
 }
 
-function doors(f, c, y = 0.032, h = 2.22) {
+function doors(f: Frontage, c: number, y = 0.032, h = 2.22) {
   f.panel(c - 1, c, y, y + h, "other");
   f.panel(c, c + 1, y, y + h, "door");
 }
 
-function boards(f, l, r, y, top, skin = "red", size = 4.3, tint) {
+function boards(f: Frontage, l: number, r: number, y: number, top: number, skin = "red", size = 4.3, tint?: number) {
   if (r > l) f.bays(l, r, y, top, Math.ceil((r - l) / size), 1, skin, 0, tint);
 }
 
-function gable(m, f, base, eave, ridge, skin = "red", n = 2) {
+function gable(m: FrontageMesh, f: Frontage, base: number, eave: number, ridge: number, skin = "red", n = 2) {
   const w = f.length, step = w / n;
-  const height = x => eave - 0.16 + (ridge - eave) * (1 - Math.abs(2 * x / w - 1));
+  const height = (x: number) => eave - 0.16 + (ridge - eave) * (1 - Math.abs(2 * x / w - 1));
   for (let i = 0; i < n; i++) {
     const a = f.point(i * step), b = f.point((i + 1) * step);
     m.quad(a, b, b, a, base, [height((i + 1) * step), height(i * step)], skin);
@@ -73,9 +75,9 @@ function gable(m, f, base, eave, ridge, skin = "red", n = 2) {
   rake(m, f, w / 2, w, ridge, eave);
 }
 
-function cupola(m, z, h) {
+function cupola(m: FrontageMesh, z: number, h: number) {
   const x = 0.25;
-  const ring = d => [[x - d, z - d], [x - d, z + d], [x + d, z + d], [x + d, z - d]];
+  const ring = (d: number): [[number, number], [number, number], [number, number], [number, number]] => [[x - d, z - d], [x - d, z + d], [x + d, z + d], [x + d, z - d]];
   const wall = ring(1.27), rim = ring(1.66), cap = ring(0.065);
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;
@@ -88,7 +90,7 @@ function cupola(m, z, h) {
   m.cap(cap.map(p => at(...p)), h + 0.83, frame);
 }
 
-function hallRoof(m) {
+function hallRoof(m: FrontageMesh) {
   // The transept meets the lower slopes below the ridge. The four
   // trapezoids on either side share the exact same valley edges.
   const peak = 12.76, eave = 8.33, cross = 11.48, lip = 6.9, center = 1.13;
@@ -130,7 +132,7 @@ function hallRoof(m) {
   cupola(m, 1.13, 15.86);
 }
 
-function entrance(m) {
+function entrance(m: FrontageMesh) {
   const f = face(m, -21.52, -6.75, -21.52, 9.01), c = 7.88;
   for (const [l, r] of [[0, 5.18], [10.58, 15.76]]) {
     f.stop(l, r, 0, 0.06, foot, 6.9);
@@ -151,8 +153,8 @@ function entrance(m) {
   f.panel(1.86, 13.9, 3.61, 4.82, "name");
   f.panel(13.9, f.length, 3.61, 4.82, "red");
   const cuts = [0, 1.1, 3.77, 4.13, 5.86, 6.08, 9.68, 9.9, 11.63, 11.99, 14.66, 15.76];
-  const height = u => 11.32 - Math.abs(u - c) * 4.58 / c;
-  const upper = (l, r, h) => {
+  const height = (u: number) => 11.32 - Math.abs(u - c) * 4.58 / c;
+  const upper = (l: number, r: number, h: number) => {
     const a = f.point(l), b = f.point(r);
     m.quad(a, b, b, a, h, [height(r), height(l)], "red");
   };
@@ -180,7 +182,7 @@ function entrance(m) {
   }
 }
 
-function veranda(m, end) {
+function veranda(m: FrontageMesh, end: number) {
   const south = end > 0, z = south ? 36.94 : -34.62, out = south ? 40.76 : -38.26;
   const wall = south ? 9.01 : -6.75, edge = -19.38;
   const a = Math.min(z, wall), b = Math.max(z, wall), w = b - a;
@@ -208,7 +210,7 @@ function veranda(m, end) {
   g.stop(0, width, 0, 0.04, foot, 8.33);
   for (const [l, r] of [[0, c - 7.32], [c + 7.32, width]]) {
     const a = g.point(l), b = g.point(r);
-    const top = u => 12.6 - Math.abs(u - c) * 4.43 / c;
+    const top = (u: number) => 12.6 - Math.abs(u - c) * 4.43 / c;
     m.quad(a, b, b, a, 5.57, [top(r), top(l)], "red");
   }
   if (south) g.panel(c - 7.32, c + 7.32, 5.57, 9.74, "south");
@@ -244,7 +246,7 @@ function veranda(m, end) {
   rake(m, closure, 0, closure.length, south ? 3.55 : 5.57, south ? 5.57 : 3.55, 0.18);
 }
 
-function service(m) {
+function service(m: FrontageMesh) {
   const rear = face(m, 20.49, 36.94, 20.49, -34.62);
   const w = rear.length, c = w / 2;
   rear.stop(0, w, 0, 0.05, foot, 4.71);
@@ -272,7 +274,7 @@ function service(m) {
   gable(m, face(m, 16.5, 9.01, 16.5, -6.75), 4.71, 6.9, 11.48, "siding", 4);
 }
 
-function dormer(m) {
+function dormer(m: FrontageMesh) {
   const center = -16.66, front = 9.18;
   const f = face(m, center - 1.96, front, center + 1.96, front);
   f.panel(0, f.length, 6.72, 7.95, "barn");
@@ -286,7 +288,7 @@ function dormer(m) {
   f.deck(0, f.length, 0, -0.18, 6.72, frame);
 }
 
-function hall(m) {
+function hall(m: FrontageMesh) {
   hallRoof(m);
   entrance(m);
   veranda(m, -1);
@@ -298,11 +300,11 @@ function hall(m) {
 const tentWest = -121.15, tentEast = -40.85;
 const tentNorth = -126.03, tentSouth = -106.51;
 
-function tentSide(m, north) {
+function tentSide(m: FrontageMesh, north: boolean) {
   const z = north ? tentNorth : tentSouth;
   const f = north ? face(m, tentEast, z, tentWest, z) : face(m, tentWest, z, tentEast, z);
   const doorsAt = north ? [-54.8, -82.84, -106.85] : [-106.85, -54.8];
-  function curtain(l, r) {
+  function curtain(l: number, r: number) {
     boards(f, l, r, foot, 0.69, "concrete", 7.2);
     boards(f, l, r, 0.69, 4.05, "vinyl", 3.7);
     f.stop(l, r, 0, 0.05, foot, 4.05);
@@ -335,7 +337,7 @@ function tentSide(m, north) {
   curtain(left, f.length);
 }
 
-function tentEnd(m, west) {
+function tentEnd(m: FrontageMesh, west: boolean) {
   const x = west ? tentWest : tentEast;
   const f = west ? face(m, x, tentNorth, x, tentSouth) : face(m, x, tentSouth, x, tentNorth);
   f.stop(0, f.length, 0, 0.05, foot, 4.05);
@@ -378,7 +380,7 @@ function tentEnd(m, west) {
   for (const u of [0.16, w / 3, 2 * w / 3, w - 0.16]) post(m, legs, u, 4.77, 0.25);
 }
 
-function marketTent(m) {
+function marketTent(m: FrontageMesh) {
   tentSide(m, true);
   tentSide(m, false);
   tentEnd(m, true);
@@ -405,7 +407,7 @@ function marketTent(m) {
   }
 }
 
-function stockyard(m, ring) {
+function stockyard(m: FrontageMesh, ring: number[][]) {
   m.cap(ring, 7.2, "stock");
   for (let i = 1; i < ring.length; i++) {
     const f = m.face(ring[i], ring[i - 1]), w = f.length;
@@ -424,11 +426,11 @@ function stockyard(m, ring) {
     }
     f.panel(0, w, 6.89, 7.2, frame);
   }
-  const partition = m.face(ring[0], ring.at(-1));
+  const partition = m.face(ring[0], ring.at(-1)!);
   boards(partition, 0, partition.length, 3.76, 7.2, "metal", 8.3);
 }
 
-function peddlersEntrance(m, west) {
+function peddlersEntrance(m: FrontageMesh, west: Frontage) {
   const c = 36.02, half = 3.34, d = 1.14;
   const l = c - half, r = c + half, front = m.face(west.point(l, d), west.point(r, d));
   for (const x of [1.84, 4.84]) {
@@ -452,10 +454,10 @@ function peddlersEntrance(m, west) {
   gable(m, closure, 3.26, 3.65, 5.45, "siding");
 }
 
-function peddlersFront(m, west) {
+function peddlersFront(m: FrontageMesh, west: Frontage) {
   const end = west.length, porch = 15.8;
   const back = m.face(west.point(0, -2.54), west.point(porch, -2.54));
-  const opening = (f, l, c, r) => {
+  const opening = (f: Frontage, l: number, c: number, r: number) => {
     boards(f, l, c - 1, foot, 2.54, "siding");
     doors(f, c, foot, 2.69);
     boards(f, c + 1, r, foot, 2.54, "siding");
@@ -477,26 +479,26 @@ function peddlersFront(m, west) {
   peddlersEntrance(m, west);
 }
 
-function peddlersVillage(m, block) {
+function peddlersVillage(m: FrontageMesh, block: number[]) {
   // The stockyard and market are a single mapped way. Retain its
   // irregular delivery bays and tie into the long courtyard wall.
-  const outline = [];
+  const outline: number[][] = [];
   for (let i = 1; i < block.length; i += 2) {
     const dx = 1200 + block[i] / 10 - 1198.65, dz = -4400 + block[i + 1] / 10 + 4355.85;
     outline.push([dx * cos + dz * sin, dz * cos - dx * sin]);
   }
-  const mix = (a, b, t) => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+  const mix = (a: number[], b: number[], t: number): [number, number] => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
   const w = m.face(outline[0], outline[1]).length;
   const seam = mix(outline[19], outline[18], w / m.face(outline[19], outline[18]).length);
   stockyard(m, [...outline.slice(2, 19), seam]);
   const west = m.face(outline[0], outline[19]), len = west.length;
-  const p = (x, z, height) => [...mix(west.point(z), mix(outline[1], seam, z / len), x / w), height];
-  const point = (x, z) => p(x, z, 0).slice(0, 2);
-  const cross = (z, a, b) => m.face(point(a, z), point(b, z));
+  const p = (x: number, z: number, height: number): [number, number, number] => [...mix(west.point(z), mix(outline[1], seam, z / len), x / w), height];
+  const point = (x: number, z: number) => p(x, z, 0).slice(0, 2);
+  const cross = (z: number, a: number, b: number) => m.face(point(a, z), point(b, z));
   const wing = 6.15, spine = 24.6, peak = 15.38;
   peddlersFront(m, west);
   const north = cross(0, w, 0), south = cross(len, 0, w);
-  for (const [f, start, finish] of [[north, w - wing, w], [south, wing, 0]]) {
+  for (const [f, start, finish] of [[north, w - wing, w], [south, wing, 0]] as [Frontage, number, number][]) {
     const a = f.point(start), b = f.point(finish);
     const u = start < finish ? a : b, v = start < finish ? b : a;
     m.quad(u, v, v, u, 2.78, start < finish ? [2.96, 4.16] : [4.16, 2.96], "siding");
@@ -547,13 +549,13 @@ function peddlersVillage(m, block) {
 }
 
 const blocks = {
-  "3_-11": [3331878743, peddlersVillage, "Peddler’s Village"],
-  "2_-12": [2735050947, marketTent, "Market Tent"],
-  "2_-11": [2928370375, hall, "Market Building"],
+  "3_-11": [3331878743, peddlersVillage, "Peddler’s Village"] as [number, (m: FrontageMesh, block: number[]) => void, string],
+  "2_-12": [2735050947, marketTent, "Market Tent"] as [number, (m: FrontageMesh) => void, string],
+  "2_-11": [2928370375, hall, "Market Building"] as [number, (m: FrontageMesh) => void, string],
 };
 
-export function stJacobsMarket(key, data, group, edges, details, road, path) {
-  const section = blocks[key];
+export function stJacobsMarket(key: string, data: CityTile, group: T.Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
+  const section = blocks[key as keyof typeof blocks];
   if (!section) return data;
   const [id, build, name] = section;
   const block = data.b.find(row => wayID(row) === id);
@@ -563,12 +565,12 @@ export function stJacobsMarket(key, data, group, edges, details, road, path) {
     map.flipY = false;
     material = new T.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.78 });
   }
-  const walls = [];
+  const walls: any[] = [];
   const m = frontageMesh(group, walls, { images, material });
   build(m, block);
-  const mesh = m.finish("St. Jacobs " + name);
+  const mesh = m.finish("St. Jacobs " + name)!;
   mesh.rotation.y = -0.613;
   mesh.position.set(1198.65, 0, -4355.85);
-  for (const [x, z, u, v, ...range] of walls) edges.push([...world(x, z), ...world(u, v), ...range]);
+  for (const [x, z, u, v, ...range] of walls) edges.push([...world(x, z), ...world(u, v), ...range] as any);
   return { ...data, b: data.b.filter(row => row !== block) };
 }

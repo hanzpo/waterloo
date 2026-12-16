@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { floorWalls } from "./plan.ts";
 import { pacFrame as frame } from "./pac.ts";
 
@@ -18,7 +19,7 @@ const banks = [
   [3.543, 16.053],
 ];
 
-function door(portal, u, v, across, width, y, swing, hinge, poolGlass = false) {
+function door(portal: string, u: number, v: number, across: boolean, width: number, y: number, swing: number, hinge?: number, poolGlass = false) {
   return {
     ...frame.door("PAC", u, v, across ? Math.PI / 2 : 0, width, y, true),
     kind: "pool",
@@ -51,16 +52,16 @@ export const poolDoors = [
   door("2024 East", 18.0605, -23.585, false, 0.895, studios, 1, 1),
 ];
 
-function fraction(distance, run) {
+function fraction(distance: number, run: number) {
   return Math.max(0, Math.min(1, distance / run));
 }
-function seating(v) {
+function seating(v: number) {
   return upper - fraction(back - v, 2.68) * 1.256;
 }
 
 // Ground queries include the camera and can occur on the deck underneath
 // an occupied bench. Use the previous foot height to choose the right slab.
-export function poolHeight(x, z, y = 0) {
+export function poolHeight(x: number, z: number, y = 0) {
   if (x < -98 || x > -28 || z < -273 || z > -204) return;
   const [u, v] = frame.local(x, z);
   if (u < west && v >= -37.449 && v <= -29.817 && y > -1.21 && y < 3.07) {
@@ -93,7 +94,7 @@ export function poolHeight(x, z, y = 0) {
   if (y < 3.07) return studios;
 }
 
-export function poolLocation(x, z, y = 0) {
+export function poolLocation(x: number, z: number, y = 0) {
   if (poolHeight(x, z, y) === undefined) return "";
   const [u, v] = frame.local(x, z);
   if (u < west) return "PAC · North hall";
@@ -116,7 +117,7 @@ export function poolLocation(x, z, y = 0) {
   return "PAC · Studio 4";
 }
 
-export function poolCeiling(x, z, y) {
+export function poolCeiling(x: number, z: number, y: number) {
   if (poolHeight(x, z, y) === undefined) return;
   const [u, v] = frame.local(x, z);
   if (u > 17.82 && v < -38.605) return 2.822;
@@ -126,13 +127,15 @@ export function poolCeiling(x, z, y) {
   return v < -26.651 ? 4.385 : 3.487;
 }
 
-export function poolWalls(walls) {
-  const at = (low, high) => floorWalls(walls.between(low, high), frame);
+export interface Target { add: (a: number[], b: number[], r?: number, high?: boolean, travel?: number) => { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }; rect: (x: number, z: number, w: number, d: number, high?: boolean) => void }
+
+export function poolWalls(walls: Walls) {
+  const at = (low: number, high: number) => floorWalls(walls.between(low, high), frame);
   const lower = at(deck - 0.43, -0.386),
     room = at(-0.161, 5.041),
     shell = at(deck - 0.43, 4.935);
-  const edge = (target, v, a, b, r = 0.074) => target.add([a, v], [b, v], r);
-  const side = (target, u, a, b, r = 0.074) => target.add([u, a], [u, b], r);
+  const edge = (target: Target, v: number, a: number, b: number, r = 0.074) => target.add([a, v], [b, v], r);
+  const side = (target: Target, u: number, a: number, b: number, r = 0.074) => target.add([u, a], [u, b], r);
 
   // Line of the ceramic finish, the enclosed store and stairs on deck.
   edge(shell, -74.713, -12.426, 17.366);
@@ -256,7 +259,7 @@ export function poolWalls(walls) {
   room.rect(17.962, -28.6, 1.153, 5.52);
 }
 
-export function poolSeatNear(x, z, y) {
+export function poolSeatNear(x: number, z: number, y: number) {
   if (y < -0.308 || y > 1.913 || x < -86 || x > -52 || z < -245 || z > -217)
     return;
   const [u, v] = frame.local(x, z);

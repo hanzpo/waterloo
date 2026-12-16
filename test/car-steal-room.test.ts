@@ -4,7 +4,7 @@ import { canSteal, validSnapshot, validSteal } from "../src/session.ts";
 import bays from "../src/parking-bays.json" with { type: "json" };
 
 const foot = ["world", 10, 10, 0, 0, 0, 0, 0, 0, 0, 0];
-const driving = (x, speed) => [
+const driving = (x: number, speed: number) => [
   "world",
   x,
   10,
@@ -33,7 +33,7 @@ test("Driving and transfers cover the whole registered fleet", () => {
     driver[11] = id;
     assert.ok(validSnapshot(driver));
     assert.ok(validSteal(["steal", id], foot));
-    assert.ok(canSteal(foot, driver, id));
+    assert.ok(canSteal(foot, driver, id as any));
   }
   for (const id of [-1, 0.5, bays.length]) {
     driver[11] = id;
@@ -43,9 +43,9 @@ test("Driving and transfers cover the whole registered fleet", () => {
 });
 
 test("The driver must be beside the thief, in that car and nearly stopped", () => {
-  assert.ok(canSteal(foot, driving(12, 0), 42));
-  assert.ok(!canSteal(foot, driving(12, 0), 41));
-  assert.ok(!canSteal(foot, driving(30, 0), 42));
-  assert.ok(!canSteal(foot, driving(12, 8), 42));
-  assert.ok(!canSteal(foot, foot, 42));
+  assert.ok(canSteal(foot, driving(12, 0), 42 as any));
+  assert.ok(!canSteal(foot, driving(12, 0), 41 as any));
+  assert.ok(!canSteal(foot, driving(30, 0), 42 as any));
+  assert.ok(!canSteal(foot, driving(12, 8), 42 as any));
+  assert.ok(!canSteal(foot, foot, 42 as any));
 });

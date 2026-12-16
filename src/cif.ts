@@ -1,9 +1,10 @@
+import type { Build } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { layers } from "./cif-walls.ts";
 import { cifCardio, cifStrength } from "./cif-kit.ts";
 import { outlets } from "./directory.ts";
 
-export function icefield(b) {
+export function icefield(b: Build) {
   planWalls(b.walls, layers);
   const [store] = outlets.CIF;
   b.actions.push({
@@ -24,7 +25,10 @@ export function icefield(b) {
     if (!width) continue;
     const c = Math.cos(angle),
       s = Math.sin(angle);
-    const at = (x, z) => [u + c * x + s * z, v - s * x + c * z];
+    const at = (x: number, z: number): [number, number] => [
+      u + c * x + s * z,
+      v - s * x + c * z,
+    ];
     const w = 0.48 * width,
       d = 0.48 * depth;
     for (const side of [-1, 1]) {

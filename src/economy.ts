@@ -7,7 +7,7 @@ export const studyPay = 5;
 export const studyRest = 60000;
 export const studyGap = 10000;
 
-export const cents = (dollars) => Math.round(dollars * 100);
+export const cents = (dollars: number) => Math.round(dollars * 100);
 
 export const studySites = new Set([
   "AHS",
@@ -33,7 +33,7 @@ export const studySites = new Set([
   "WDH",
 ]);
 
-const goods = new Map();
+const goods = new Map<string, any>();
 for (const { name, menu } of [
   lazeez,
   ...storefronts.map((place) => place.store),
@@ -41,8 +41,9 @@ for (const { name, menu } of [
 ])
   for (const entry of menu) goods.set(name + "/" + entry.title, entry);
 
-export const priceOf = (store, item) => goods.get(store + "/" + item)?.cost;
-export const breadIn = (store, item) =>
+export const priceOf = (store: string, item: string) =>
+  goods.get(store + "/" + item)?.cost;
+export const breadIn = (store: string, item: string) =>
   goods.get(store + "/" + item)?.bread ?? 0;
 
 // Orders at this counter are paid first and collected later.

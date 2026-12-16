@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { collegeGrade } from "./college-grade.ts";
 import { stj as college } from "./college-halls.ts";
 import { axlePlane } from "./parking-grade.ts";
@@ -11,9 +12,17 @@ const { point, angle } = college.frame;
 // Coordinates follow the back line of each painted row. Numbered spaces are
 // occupied. Leave both accessible spaces and the pedestrian clearways open.
 export function stjBays() {
-  const parking = [[], []];
+  const parking = [[] as any[], [] as any[]];
   let i = 0;
-  function row(x1, z1, x2, z2, count, depth, stalls) {
+  function row(
+    x1: number,
+    z1: number,
+    x2: number,
+    z2: number,
+    count: number,
+    depth: number,
+    stalls: number[],
+  ) {
     const dx = x2 - x1,
       dz = z2 - z1;
     const heading = Math.atan2(-dz, dx);
@@ -66,8 +75,15 @@ export function stjBays() {
 }
 
 export function stjCycles() {
-  const poses = [];
-  function rack(u, v, a, n, pitch, occupied) {
+  const poses: (number | Matrix4)[][] = [];
+  function rack(
+    u: number,
+    v: number,
+    a: number,
+    n: number,
+    pitch: number,
+    occupied: number[],
+  ) {
     for (const i of occupied) {
       const d = (i - (n - 1) * 0.5) * pitch + 0.137;
       const [x, z] = point(u + d * Math.cos(a), v - d * Math.sin(a));
@@ -92,8 +108,15 @@ export function stjCycles() {
 }
 
 export function stjShrubs() {
-  const specimens = [];
-  function bed(u, v, x, z, n, scale) {
+  const specimens: (number | null)[][] = [];
+  function bed(
+    u: number,
+    v: number,
+    x: number,
+    z: number,
+    n: number,
+    scale: number,
+  ) {
     for (let i = 0; i < n; i++) {
       const t = (i + 0.5) / n;
       const [px, pz] = point(
@@ -106,7 +129,7 @@ export function stjShrubs() {
         2.532 * i,
         scale * 1.49 * (1 + 0.103 * Math.sin(i * 1.723)),
         null,
-        collegeGrade(px, pz) - 0.042,
+        collegeGrade(px, pz)! - 0.042,
       ]);
     }
   }

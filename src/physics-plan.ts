@@ -53,32 +53,59 @@ export const physicsOutline = [
   [155.984, 45.27],
 ];
 
-export const physicsWalls = [],
-  physicsDoors = [];
+export const physicsWalls: {
+    across: boolean;
+    y: number;
+    at: string | number | ReturnType<typeof open>[];
+    start: string | number | ReturnType<typeof open>[];
+    end: string | number | ReturnType<typeof open>[];
+    surface: string | number | ReturnType<typeof open>[];
+    gaps: string | number | ReturnType<typeof open>[];
+    thickness: number;
+  }[] = [],
+  physicsDoors: any[] = [];
 const open = (
-  name,
-  centre,
-  width,
+  name: string,
+  centre: number,
+  width: number,
   kind = "oak",
   direction = 1,
-  properties = {},
+  properties: {
+    outside?: boolean;
+    banks?: number;
+    swing: number;
+    parallel?: boolean;
+    hinge?: number;
+  } = {} as any,
 ) => ({ name, centre, width, kind, direction, ...properties });
-const fixed = (name, centre, width = 0.942, direction = 1) =>
+const fixed = (name: string, centre: number, width = 0.942, direction = 1) =>
   open(name, centre, width, "fixed", direction);
-const through = (centre, width) => open("", centre, width, "pass");
-const lobby = (name, centre, width, direction = 1, extra = {}) =>
-  open(name, centre, width, "lobby", direction, extra);
+const through = (centre: number, width: number) =>
+  open("", centre, width, "pass");
+const lobby = (
+  name: string,
+  centre: number,
+  width: number,
+  direction = 1,
+  extra: {
+    outside?: boolean;
+    banks?: number;
+    swing: number;
+    parallel?: boolean;
+    hinge?: number;
+  } = {} as any,
+) => open(name, centre, width, "lobby", direction, extra);
 function line(
-  across,
-  y,
-  at,
-  start,
-  end,
-  surface,
-  gaps = [],
+  across: boolean,
+  y: number,
+  at: string | number | ReturnType<typeof open>[],
+  start: string | number | ReturnType<typeof open>[],
+  end: string | number | ReturnType<typeof open>[],
+  surface: string | number | ReturnType<typeof open>[],
+  gaps: any = [],
   thickness = 0.158,
 ) {
-  gaps.sort((a, b) => a.centre - b.centre);
+  gaps.sort((a: any, b: any) => a.centre - b.centre);
   const wall = { across, y, at, start, end, surface, gaps, thickness };
   physicsWalls.push(wall);
   for (const gap of gaps) {
@@ -117,11 +144,29 @@ function line(
     });
   }
 }
-function eastWest(...args) {
-  line(true, ...args);
+function eastWest(...args: (ReturnType<typeof open>[] | number | string)[]) {
+  (line as any)(
+    true,
+    ...(args as [
+      string | number | ReturnType<typeof open>[],
+      string | number | ReturnType<typeof open>[],
+      string | number | ReturnType<typeof open>[],
+      string | number | ReturnType<typeof open>[],
+      string | number | ReturnType<typeof open>[],
+    ] as any),
+  );
 }
-function northSouth(...args) {
-  line(false, ...args);
+function northSouth(...args: (number | string | ReturnType<typeof open>[])[]) {
+  (line as any)(
+    false,
+    ...(args as [
+      string | number | ReturnType<typeof open>[],
+      string | number | ReturnType<typeof open>[],
+      string | number | ReturnType<typeof open>[],
+      string | number | ReturnType<typeof open>[],
+      string | number | ReturnType<typeof open>[],
+    ] as any),
+  );
 }
 
 // The pale columns and pointed concrete heads stand in front of an

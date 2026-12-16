@@ -17,13 +17,13 @@ export const mlBank=surveySurface(
  [239,0,.002,.007,-.309,-.816,-1.51,-1.945,-2.1],
  [241,0,0,0,0,0,0,0,0]
  ]);
-export function quadGrade(x, z) {
+export function quadGrade(x: number, z: number) {
   return mlBank.height(x, z) ?? 0;
 }
 
 // Join the edge to Environment before triangulating the surrounding
 // ground. The bank ends at -105 to leave the creek bed exposed.
-export function joinLanguages(environment, modern) {
+export function joinLanguages(environment: number[][], modern: number[][]) {
   return [
     environment[0],
     mlBank.cut[3],

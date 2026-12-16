@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 import { BufferGeometry, Float32BufferAttribute } from "three";
 import { expFloors, gallery } from "./health-levels.ts";
@@ -11,15 +12,26 @@ const alloy = 0x838486,
 // in the back have returns along their edges. Seat, spine and sight rails
 // share a single instanced geometry.
 function shell() {
-  const vertices = [],
-    faces = [];
-  function panel(quad) {
+  const vertices: number[] = [],
+    faces: number[] = [];
+  function panel(quad: [number, number, number][]) {
     const i = vertices.length / 3;
     for (const p of quad) vertices.push(...p);
     faces.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
-  function run(y1, y2, z1, z2, l, r) {
-    const p = (s, a, d) => [a, s ? y2 : y1, (s ? z2 : z1) + d];
+  function run(
+    y1: number,
+    y2: number,
+    z1: number,
+    z2: number,
+    l: number,
+    r: number,
+  ) {
+    const p = (s: number, a: number, d: number): [number, number, number] => [
+      a,
+      s ? y2 : y1,
+      (s ? z2 : z1) + d,
+    ];
     const A = p(0, l, -0.012),
       B = p(0, r, -0.012),
       C = p(1, r, -0.012),
@@ -51,21 +63,34 @@ function shell() {
   return g;
 }
 const back = shell();
-export function mobileChair(b, { x, z, angle: a, y }, colour = 0xbabbb9) {
-  const h = y - 0.456;
-  b.box(x, h + 0.428, z, 0.443, 0.049, 0.451, colour, a);
-  b.shape(back, x, h + 0.424, z, 1, 1, 1, colour, a + PI);
-  const u = Math.cos(a),
-    v = Math.sin(a);
+export function mobileChair(
+  b: Build,
+  { x, z, angle: a, y }: { x?: number; z?: number; angle?: number; y?: number },
+  colour = 0xbabbb9,
+) {
+  const h = y! - 0.456;
+  b.box(x!, h + 0.428, z!, 0.443, 0.049, 0.451, colour, a);
+  b.shape(back, x!, h + 0.424, z!, 1, 1, 1, colour, a! + PI);
+  const u = Math.cos(a!),
+    v = Math.sin(a!);
   for (const i of [-0.192, 0.192])
     for (const j of [-0.159, 0.159]) {
-      const px = x + i * u + j * v,
-        pz = z - i * v + j * u;
+      const px = x! + i * u + j * v,
+        pz = z! - i * v + j * u;
       b.box(px, h + 0.228, pz, 0.024, 0.378, 0.024, 0x949699, a);
       b.box(px, h + 0.024, pz, 0.044, 0.046, 0.058, 0x404345, a);
     }
 }
-export function foldingTable(b, x, y, z, w, d, a = 0, finish = 0xe2e1db) {
+export function foldingTable(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  a = 0,
+  finish = 0xe2e1db,
+) {
   b.box(x, y + 0.746, z, w, 0.031, d, finish, a);
   b.box(
     x,
@@ -85,7 +110,15 @@ export function foldingTable(b, x, y, z, w, d, a = 0, finish = 0xe2e1db) {
     b.box(px, y + 0.035, pz, 0.065, 0.049, d - 0.091, base, a);
   }
 }
-export function screen(b, x, y, z, a, w, h = 0.5625 * w) {
+export function screen(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  w: number,
+  h = 0.5625 * w,
+) {
   b.box(x, y, z, w + 0.065, h + 0.065, 0.083, 0x1e2021, a);
   b.box(
     x + 0.045 * Math.sin(a),
@@ -98,7 +131,7 @@ export function screen(b, x, y, z, a, w, h = 0.5625 * w) {
     a,
   );
 }
-function seminar(b) {
+function seminar(b: Build) {
   const w = b.walls.between(one - 0.14, one + 1.883);
   b.floor(rect(-54.624, -40.822, -357.879, -351.604), one + 0.007, t.broadloom);
   b.floor(rect(-52.697, -42.488, -351.604, -350.784), one + 0.007, t.broadloom);
@@ -150,7 +183,7 @@ function seminar(b) {
         t.daylight,
       );
 }
-function meeting(b) {
+function meeting(b: Build) {
   const w = b.walls.between(gallery - 0.17, gallery + 1.76);
   b.floor(
     rect(-36.611, -27.644, -319.327, -314.098),
@@ -195,7 +228,7 @@ function meeting(b) {
   b.pole(-29.371, gallery + 2.104, -314.251, 0.23, 0.021, 0xf8f8eb, PI / 2);
 }
 
-export function expSeminars(b) {
+export function expSeminars(b: Build) {
   detail(b, "EXP 1686", -47.705, 2.224, -354.467, 31, seminar);
   detail(b, "EXP 2677", -32.13, 5.108, -316.491, 25, meeting);
 }

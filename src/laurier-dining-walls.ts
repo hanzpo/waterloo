@@ -1,6 +1,6 @@
 // Wall runs and aisles in metres relative to the Dining Hall.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-0.446,3.138,0.072,1,[[-1.79,17.116,-1.076,17.116],[1.228,17.116,1.948,17.116]]],
   [-0.637,8.059,0.141,1,[[-23.315,16.9755,-1.79,16.9755]]],
   [-0.648,0.929,0.141,1,[[1.948,16.9755,14.856,16.9755]]],

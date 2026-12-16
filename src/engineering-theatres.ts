@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import * as T from "three";
 import { Build, textures as t } from "./build.ts";
 import {
@@ -45,7 +46,7 @@ const landingTrim = new T.MeshStandardMaterial({
 });
 const pi = Math.PI;
 
-function stair(b) {
+function stair(b: Build) {
   // Five nosings run between the splayed returns. A rectangular pier
   // interrupts the flight near the centre of the 3343 door.
   const top = [
@@ -118,7 +119,7 @@ function stair(b) {
   for (const [x, z, angle, id] of [
     [-0.129, 1.971, -pi / 2, "3327"],
     [30.071, -0.13, pi, "3303"],
-  ]) {
+  ] as [number, number, number, string][]) {
     b.sign(x, 1.563, z, 0.291, 0.149, angle, id);
   }
   ceiling(b, 11.721, 11.011, 21.201, 15.473, 3.675);
@@ -130,7 +131,7 @@ function stair(b) {
     b.box((x1 + x2) / 2, 3.154, 15.609, x2 - x1, 0.047, 0.052, 0xa69d93);
   }
 }
-function tiers(b, fan) {
+function tiers(b: Build, fan: (typeof fans)[number]) {
   const left = fan.side === 1;
   const cut = edges.map((r) => stepArc(fan, r));
   const frontCorner = [left ? 0 : width, 0];
@@ -174,7 +175,7 @@ function tiers(b, fan) {
   }
 }
 
-function banks(b, fan) {
+function banks(b: Build, fan: any) {
   for (const { a, b: end, radius, y, seats, openTable } of fan.banks) {
     const n = Math.max(4, Math.ceil((end - a) / 4));
     worktop(
@@ -197,9 +198,9 @@ function banks(b, fan) {
 }
 
 const litRows = [1.837, 4.876, 7.923, 10.966, 14.016];
-function soffit(b, fan) {
+function soffit(b: Build, fan: (typeof fans)[number]) {
   const left = fan.side === 1;
-  const tx = (x) => (left ? x : width - x);
+  const tx = (x: number) => (left ? x : width - x);
   const zLimit = 11.056;
   // A narrow reveal follows the diagonal wall at the back of the fan.
   // Stop at the stair ceiling and avoid coincident acoustic tile surfaces.
@@ -238,9 +239,9 @@ function soffit(b, fan) {
     b.pole(tx(x), 3.583, z, 0.209, 0.013, 0xcac6c0);
   }
 }
-function teachingWall(b, fan) {
+function teachingWall(b: Build, fan: (typeof fans)[number]) {
   const left = fan.side === 1;
-  const tx = (x) => (left ? x : width - x);
+  const tx = (x: number) => (left ? x : width - x);
   const slope = left ? 0.768 : -0.768;
   // The projection screen, writing panels and rail sit on the diagonal
   // between the two service rooms, clear of both front entrances.
@@ -248,7 +249,15 @@ function teachingWall(b, fan) {
     nz = Math.cos(slope);
   const x = tx(1.901),
     centre = 1.913;
-  function mount(h, w, H, d, offset, c, finish) {
+  function mount(
+    h: number,
+    w: number,
+    H: number,
+    d: number,
+    offset: number,
+    c: number,
+    finish?: T.MeshStandardMaterial,
+  ) {
     b.box(
       x + nx * offset,
       h,
@@ -309,7 +318,7 @@ function teachingWall(b, fan) {
     b.box(tx((x1 + x2) / 2), 0.871, 15.362, x2 - x1, 0.152, 0.043, 0x65605c);
   }
 }
-export function engineeringTheatres(world) {
+export function engineeringTheatres(world: World | Build) {
   const stairHall = new Build(Infinity);
   stair(stairHall);
   addRoom(world, stairHall, third, "E7 3343 / 3353 landing", 16.46, 13.27, 51);

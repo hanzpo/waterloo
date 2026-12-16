@@ -1,10 +1,13 @@
+import type { Car, CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import * as T from "three";
 import { texture, textures } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
 import { axes } from "./plan.ts";
 import { benches, gardenTrees, hummock, stones } from "./rt-station-site.ts";
 
-const images = {
+const images: Record<string, number[]> = {
   pale: [0, 2, 12, 9], stone: [12, 2, 5, 9], wall: [17, 2, 10, 9], bronze: [27, 2, 5, 9],
   mulch: [0, 11, 16, 16], leaf0: [16, 11, 8, 8], leaf1: [24, 11, 8, 8], leaf2: [16, 19, 8, 8],
   panel: [24, 19, 8, 8], lamp: [0, 27, 4, 5], zinc: [4, 27, 3, 5], steel: [7, 27, 3, 5],
@@ -13,7 +16,7 @@ const images = {
 const segment = (32 - 0.125) / 6;
 for (let i = 0; i < 6; i++) images["sign" + i] = [i * segment, 0, segment + 0.125, 2];
 
-function plaza(mesh, path) {
+function plaza(mesh: FrontageMesh, path: GroundSheet) {
   // Fit the two shoulders between the ION plaza and the two branches of the evolv1 walk.
   path.polygon([
     [375.9, -1072.487], [375.94, -1073.25], [381.67, -1074.93], [387.5, -1075.76],
@@ -31,10 +34,10 @@ function plaza(mesh, path) {
   mesh.cap([[391.19, -1070.67], [396.49, -1070.48], [395.64, -1063.79], [392.56, -1064.17]], 0.027, "pale");
 }
 
-function mound(group) {
+function mound(group: T.Object3D) {
   const { frame, width, depth, slices, profile } = hummock;
   const scale = textures.grass.userData.scale;
-  const position = [], uv = [], index = [];
+  const position: number[] = [], uv: number[] = [], index: number[] = [];
   for (let i = 0; i < profile.length; i++) {
     const [r, y] = profile[i];
     for (let j = 0; j < (i ? slices : 1); j++) {
@@ -58,9 +61,9 @@ function mound(group) {
   group.add(turf);
 }
 
-function smoothStones({ attributes: { position, normal } }) {
+function smoothStones({ attributes: { position, normal } }: { attributes: Record<string, T.BufferAttribute | T.InterleavedBufferAttribute> }) {
   const p = new T.Vector3(), n = new T.Vector3();
-  const byPoint = new Map();
+  const byPoint = new Map<string, any>();
   const centers = stones.map(f => f.point(0, 0));
   for (let i = 0; i < position.count; i++) {
     p.fromBufferAttribute(position, i);
@@ -78,12 +81,12 @@ function smoothStones({ attributes: { position, normal } }) {
   }
 }
 
-function address(mesh) {
+function address(mesh: FrontageMesh) {
   const spine = [
     [386.78, -1101.01], [385.12, -1099.77], [383.35, -1098.64], [381.49, -1097.64],
     [379.62, -1096.81], [377.68, -1096.04], [375.74, -1095.35],
   ];
-  const side = d => spine.map(([x, z], i) => {
+  const side = (d: number) => spine.map(([x, z], i) => {
     const [a, b] = spine[i - 1] ?? spine[i], [c, e] = spine[i + 1] ?? spine[i];
     const f = d / Math.hypot(c - a, e - b);
     return [x - (e - b) * f, z + (c - a) * f];
@@ -99,18 +102,18 @@ function address(mesh) {
   mesh.wall(front[6], back[6], 0.012, 0.664, "stone");
 }
 
-function join(mesh, a, b, y, h, skin, tint) {
+function join(mesh: FrontageMesh, a: Point[], b: Point[], y: number, h: number, skin: string, tint?: number) {
   for (let i = 0; i < a.length; i++) {
     const j = (i + 1) % a.length;
     mesh.quad(a[i], a[j], b[j], b[i], y, h, skin, tint);
   }
 }
 
-function seating(mesh) {
+function seating(mesh: FrontageMesh) {
   for (const [i, { point: p }] of stones.entries()) {
-    let lower, y;
+    let lower!: Point[], y!: number;
     for (const [r, h] of [[0.69, 0.015], [0.89, 0.096], [1, 0.273], [0.974, 0.401], [0.865, 0.481]]) {
-      const ring = [];
+      const ring: Point[] = [];
       for (let j = 0; j < 15; j++) {
         const a = -2 * Math.PI * j / 15;
         const t = r * (1 + 0.095 * Math.cos(3 * a + i));
@@ -124,7 +127,7 @@ function seating(mesh) {
     mesh.collision(p(0, 0), p(0, 0), 0.777, -0.03, y);
   }
   for (const { point: p } of benches) {
-    const rect = w => [p(-0.98, w), p(0.98, w), p(0.98, -w), p(-0.98, -w)];
+    const rect = (w: number): [Point, Point, Point, Point] => [p(-0.98, w), p(0.98, w), p(0.98, -w), p(-0.98, -w)];
     const top = rect(0.284);
     join(mesh, rect(0.178), top, 0.012, 0.481, "seat");
     mesh.quad(...top, 0.481, 0.481, "pale");
@@ -132,16 +135,16 @@ function seating(mesh) {
   }
 }
 
-function rack(mesh, p) {
+function rack(mesh: FrontageMesh, p: (u: number, v: number) => Point) {
   const half = [[-0.684, 0.024], [-0.49, 0.663], [-0.43, 0.754], [-0.342, 0.785],
     [-0.254, 0.754], [-0.195, 0.663], [-0.079, 0.143]];
   const line = [...half, [0, 0.083], ...half.reverse().map(([u, h]) => [-u, h])];
-  let prev;
+  let prev!: any[];
   for (let i = 0; i < line.length; i++) {
     const [x, y] = line[i];
     const [a, b] = line[i - 1] ?? line[i], [c, d] = line[i + 1] ?? line[i];
     const length = Math.hypot(c - a, d - b);
-    const tube = [];
+    const tube: any[] = [];
     for (const t of [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2]) {
       const r = 0.024 * Math.cos(t) / length;
       tube.push([p(x + (d - b) * r, Math.sin(t) * 0.024), y - (c - a) * r]);
@@ -158,7 +161,7 @@ function rack(mesh, p) {
   mesh.collision(p(-0.666, 0), p(0.666, 0), 0.058, -0.04, 0.803);
 }
 
-function lamps(mesh) {
+function lamps(mesh: FrontageMesh) {
   for (const [x, z, angle] of [
     [361.1, -1081.4, 0.6], [363.25, -1057.66, 2.3], [377.83, -1066.9, 1.39],
     [398.47, -1075.98, -1.34], [411.1, -1086.9, 2.75], [420.38, -1111.05, 3.04],
@@ -175,12 +178,12 @@ function lamps(mesh) {
   }
 }
 
-function bronze(mesh) {
+function bronze(mesh: FrontageMesh) {
   const p = axes(393.13, -1070.17, 1.08).point;
-  function form(n, profile, tint) {
-    let lower, h;
+  function form(n: number, profile: number[][], tint?: number) {
+    let lower!: Point[], h!: number;
     for (const [u, v, y, w, d] of profile) {
-      const ring = [];
+      const ring: Point[] = [];
       for (let i = 0; i < n; i++) {
         const a = -2 * Math.PI * i / n;
         ring.push(p(u + w * Math.cos(a), v + d * Math.sin(a)));
@@ -244,7 +247,7 @@ const borders = [
     [432.61, -1140.34, 435.6, -1142.79]],
 ];
 
-function shrub(mesh, x, z, k) {
+function shrub(mesh: FrontageMesh, x: number, z: number, k: number) {
   const p = axes(x, z, 2.4 * k).point;
   const w = 0.63 + 0.093 * Math.cos(3.4 * k);
   const h = 0.68 + 0.18 * Math.sin(k * 1.47);
@@ -254,7 +257,7 @@ function shrub(mesh, x, z, k) {
   mesh.quad(p(-w, w), p(w, w), p(w, -w), p(-w, -w), h * 0.35, h * 0.6, "leaf2", tint);
 }
 
-function planting(mesh) {
+function planting(mesh: FrontageMesh) {
   let k = 0;
   for (const bed of borders) for (let i = 1; i < bed.length; i++) {
     const [x, z, a, b] = bed[i - 1], [u, v, c, d] = bed[i];
@@ -276,7 +279,7 @@ function planting(mesh) {
   }
   for (const [x, z] of gardenTrees) {
     if (x > 400) continue;
-    const ring = [];
+    const ring: number[][] = [];
     for (let i = 0; i < 9; i++) {
       const a = 2 * Math.PI * i / 9;
       ring.push([x + 0.87 * Math.cos(a), z + 0.87 * Math.sin(a)]);
@@ -285,8 +288,8 @@ function planting(mesh) {
   }
 }
 
-let material;
-export function rtStationGarden(key, data, group, edges, details, road, path) {
+let material: T.MeshStandardMaterial;
+export function rtStationGarden(key: string, data: CityTile, group: T.Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "0_-3") return data;
   if (!material) {
     const map = texture("art/RTStationGarden");
@@ -303,7 +306,7 @@ export function rtStationGarden(key, data, group, edges, details, road, path) {
   lamps(mesh);
   bronze(mesh);
   planting(mesh);
-  const garden = mesh.finish("R+T Park station garden");
+  const garden = mesh.finish("R+T Park station garden")!;
   smoothStones(garden.geometry);
   details.push((p, phone) => {
     garden.visible = (p.x - 394) ** 2 + (p.z + 1099) ** 2 < (phone ? 197 : 310) ** 2;

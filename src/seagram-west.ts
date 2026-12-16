@@ -1,3 +1,6 @@
+import type { Group } from "three";
+import type { Campus } from "./types.ts";
+import type { World } from "./world.ts";
 import { southGrade } from "./south-grade.ts";
 import { hPoint, hPosition } from "./h-grade.ts";
 
@@ -13,7 +16,7 @@ const bend = [
  [213.921,361.818],[218.173,364.711],[222.1,367.494],[228.531,370.58],
  [234.192,373.328],[239.554,376.223],
 ];
-function onBend(u, v) {
+function onBend(u: number, v: number) {
   for (let i = 1; i < bend.length; i++) {
     const [a, b] = bend[i - 1],
       [x, z] = bend[i];
@@ -28,7 +31,7 @@ function onBend(u, v) {
   }
   return false;
 }
-export function driveWest(x, z) {
+export function driveWest(x: number, z: number) {
   if (x < 92 || x > 560 || z < 307 || z >= 635 || z + 0.925 * x < 656)
     return false;
   const [u, v] = hPosition(x, z);
@@ -37,7 +40,7 @@ export function driveWest(x, z) {
   if (u > 117 && u < 252 && v < 287) return true;
   return onBend(u, v);
 }
-export function westName(x, z) {
+export function westName(x: number, z: number) {
   if (!driveWest(x, z)) return;
   const [u, v] = hPosition(x, z);
   if (v >= 270 && onBend(u, v)) return "Seagram Drive";
@@ -45,8 +48,12 @@ export function westName(x, z) {
   if (u > 117 && v >= 143 && v < 285.2) return "University of Waterloo · Lot A";
   if (u < 74.1 && v < 261.42) return "University of Waterloo · Lot C";
 }
-export function westPath(type, path, i) {
-  const x = path[0][0];
+export function westPath(
+  type: string,
+  path: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+  i: number,
+) {
+  const x = path[0]![0];
   // Retain Laurel Trail and the two connections through the woodlot.
   if (type === "cycleway" && x === 428.8) return false;
   if (x === 56.14 || x === 111.01) return false;
@@ -59,9 +66,12 @@ export function westPath(type, path, i) {
   if (type === "path" && (x === 457.79 || x === 384.96)) return true;
   if (type === "footway" && (x === 420.9 || x === 366.15)) return true;
   if (type === "path" && x === 254.37 && i === 1) return true;
-  const [a, b] = path[i - 1],
-    [c, d] = path[i];
-  return driveWest((a + c) * 0.5, (b + d) * 0.5);
+  const [a, b] = path[i - 1]!,
+    [c, d] = path[i]!;
+  return driveWest(
+    ((a as number) + (c as number)) * 0.5,
+    ((b as number) + (d as number)) * 0.5,
+  );
 }
 // Mature conifers between the outer parking banks and the two concrete
 // walks. Entries are local u, v, species and fraction of a mature crown.
@@ -113,7 +123,7 @@ const woodlot = [
   [449.45,585.92,0,.86],[457.62,575.11,0,1.01],[464.77,571.24,1,.79],
   [479.13,566.94,0,.83],[413.84,550.59,2,.88],[429.21,550.1,0,.74],
 ];
-export function driveTrees(data) {
+export function driveTrees(data: Campus) {
   for (const [x, z, k, scale] of woodlot)
     data.trees.push([x, z, k, scale, (x + z) % 6.283]);
   for (const [u, v, k, scale] of shoulders) {
@@ -136,7 +146,18 @@ const brush = [
  [417.61,554.13,3.79],[420.68,553.86,4.12],[423.21,554.25,4.85],[426.94,555.51,4.55],[430.3,555.11,3.98],
  [432.4,553.84,3.29],[436.11,551.88,3.19],[439.88,551.76,3.73],[444.22,550.11,3.64],[448.72,548.56,3.19]
 ];
-export function driveBrush(world, model, place) {
+export function driveBrush(
+  world: World,
+  model: any,
+  place: (
+    world: World,
+    model: any,
+    poses: any,
+    length: number,
+    axis?: string,
+    heightScale?: number,
+  ) => Group,
+) {
   const poses = brush.map(([x, z, scale]) => [
     x,
     z,

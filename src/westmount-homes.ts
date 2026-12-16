@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { lionsTrees } from "./lions-planting.ts";
 import { layers as gates } from "./lions-gate-walls.ts";
 import { layers as homes } from "./lions-court-walls.ts";
@@ -20,12 +22,12 @@ const footprints = new Set([
   -714.05, -702.43, -692.55, -685.68, -682.74, -674.2, -672.25, -668.75,
   -668.44, -668.31, -667.72, -664.81, -657.73, -651.93, -635.78, -618.67,
 ]);
-export function privateHouse(outline) {
+export function privateHouse(outline: number[][]) {
   return footprints.has(outline[0][0]);
 }
 
 // The two Old Post approaches have slender brown visitor plates.
-function visitorPlate(b, x, z, a) {
+function visitorPlate(b: Build, x: number, z: number, a: number) {
   const at = frame(x, z, a);
   b.pole(x, 1.12, z, 0.035, 2.285, 0x777b75);
   post(b, x, z, 0.048, 2.24, 0);
@@ -49,7 +51,7 @@ function visitorPlate(b, x, z, a) {
       g.fillStyle = "#fff7ed";
       g.textAlign = "center";
       g.textBaseline = "middle";
-      function label(text, y, size) {
+      function label(text: string, y: number, size: number) {
         g.font = "bold " + w * size + "px Arial";
         g.fillText(text, w * 0.5, h * y, w * 0.84);
       }
@@ -65,14 +67,14 @@ function visitorPlate(b, x, z, a) {
   );
 }
 
-export function westmountHouses(b, data) {
+export function westmountHouses(b: Build, data: Campus) {
   data.trees.push(...oldPostTrees, ...lionsTrees);
   for (const [layers, [x, z]] of [
     [courts, models.OldPost],
     [gates, models.LionsGate],
     [homes, models.LionsCourt],
-  ]) {
-    planWalls(b.walls, layers, (u, v) => [x + u, z + v]);
+  ] as [[number, number, number, number, number[][]][], number[]][]) {
+    planWalls(b.walls, layers, (u, v): [number, number] => [x + u, z + v]);
   }
   visitorPlate(b, -691.509, -24.482, -2.94);
   visitorPlate(b, -662.068, -42.617, -2.148);

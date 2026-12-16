@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { site, pasRamp, deckY, spurStairs } from "./environment-grade.ts";
 
@@ -8,7 +9,7 @@ const station = [345.051, 352.582, 361.2, s];
 
 // Open bridge after the EV2 corner. Its underside clears the walk from
 // the foot of stair 1832 to the Dorney side of the ravine.
-function slab(b) {
+function slab(b: Build) {
   const first = [
     [l, 336.221],
     [-66.37, n],
@@ -27,7 +28,7 @@ function slab(b) {
         [r, c],
         [l, c],
       ],
-      q = (lift) => p.map(([x, z]) => [x, deckY(z) + lift, z]);
+      q = (lift: number) => p.map(([x, z]) => [x, deckY(z) + lift, z]);
     b.face(q(0), t.pebbled, p, [0, 2, 1, 0, 3, 2]);
     b.face(q(-0.223), t.stone, p);
   }
@@ -64,8 +65,8 @@ function slab(b) {
     [345.051, 352.582],
   ]) {
     const low = Math.min(
-      site.height(r + 0.005, a),
-      site.height(r + 0.005, c),
+      site.height(r + 0.005, a)!,
+      site.height(r + 0.005, c)!,
       -1.53,
     );
     b.wall([r + 0.002, c], [r + 0.002, a], low, 1.02 - low, t.pebbled);
@@ -92,16 +93,20 @@ function slab(b) {
   }
   for (const x of [l + 0.178, r - 0.178]) {
     const z = 361.107,
-      a = site.height(x, z) - 0.083,
+      a = site.height(x, z)! - 0.083,
       k = deckY(z) - 0.206;
     b.box(x, (a + k) / 2, z, 0.247, k - a, 0.291, concrete);
     b.walls.between(a, k).add([x, z], [x, z], 0.155);
   }
 }
 
-function guard(b, x, a, c) {
+function guard(b: Build, x: number, a: number, c: number) {
   const steps = Math.ceil((c - a) / 1.542);
-  const p = (t, h = 0) => [x, deckY(a + t * (c - a)) + h, a + t * (c - a)];
+  const p = (t: number, h = 0): [number, number, number] => [
+    x,
+    deckY(a + t * (c - a)) + h,
+    a + t * (c - a),
+  ];
   const h = deckY(a),
     k = deckY(c);
   for (let i = 0; i <= steps; i++) {
@@ -120,7 +125,7 @@ function guard(b, x, a, c) {
     .between(Math.min(h, k) - 0.122, Math.max(h, k) + 1.108)
     .add([x, a], [x, c], 0.057);
 }
-function canopy(b) {
+function canopy(b: Build) {
   // Flat metal edge over the three doors and the covered PAS end.
   for (const [a, c, h, lo, hi] of [
     [334.411, 338.987, 5.057, l + 0.098, r - 0.048],
@@ -144,7 +149,7 @@ function canopy(b) {
   }
 }
 
-function flights(b) {
+function flights(b: Build) {
   for (const f of spurStairs) {
     const { at, angle, run, steps, width, surface } = f;
     const d = run / steps,
@@ -173,7 +178,7 @@ function flights(b) {
       const v = (width / 2) * side;
       const first = at(0, v),
         last = at(run, v);
-      const link = (s, h) => {
+      const link = (s: number, h: number): [number, number, number] => {
         const [x, z] = at(s, v);
         return [x, surface(s) + h, z];
       };
@@ -186,7 +191,7 @@ function flights(b) {
   }
 }
 
-export function raisedWalk(b) {
+export function raisedWalk(b: Build) {
   slab(b);
   guard(b, r - 0.091, n + 0.432, 341.698);
   guard(b, r - 0.091, 345.098, s - 0.278);

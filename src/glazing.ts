@@ -1,7 +1,11 @@
+import type {
+  MeshStandardMaterial,
+  WebGLProgramParametersWithUniforms,
+} from "three";
 // View dependent interior mapping. Trace the window ray to the first wall of
 // a virtual room so the jambs, ceiling lights and partitions have parallax.
-export function glazing(material) {
-  material.onBeforeCompile = (shader) => {
+export function glazing(material: MeshStandardMaterial) {
+  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.vertexShader =
       "varying vec3 facadePosition;\n" +
       shader.vertexShader.replace(

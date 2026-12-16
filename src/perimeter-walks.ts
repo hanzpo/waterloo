@@ -1,7 +1,7 @@
 import { perimeterFrame, perimeterFloor } from "./perimeter-floor.ts";
 
 const { point, angle } = perimeterFrame;
-function visit(counter, path, drink = false) {
+function visit(counter: number, path: number[][], drink = false) {
   const points = path.map(([u, v]) => point(u, v));
   return {
     points,

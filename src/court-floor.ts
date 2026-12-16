@@ -1,6 +1,7 @@
 // 160 University Ave W. Drawn in the campus frame, x increases from
 // Chungchun towards D Spot. Door positions are scaled from photos. The
 // right-angle return and the high walk have separate sets of thresholds.
+import type { Walls } from "./motion.ts";
 import { axes, floorWalls } from "./plan.ts";
 import { eastGrade } from "./east-grade.ts";
 export const court = axes(0, 0, 0);
@@ -22,7 +23,7 @@ export const courtOutline = [
   [543.982, S],
   [481.245, S],
 ];
-export const leases = [
+export const leases: [string, number, number][] = [
   ["CC", 481.245, 485.846],
   ["CP", 485.846, 490.393],
   ["SW", 490.393, 499.494],
@@ -33,12 +34,12 @@ export const leases = [
   ["AD", 531.388, 535.951],
   ["DS", 535.951, 543.982],
 ];
-export const upperLeases = [
+export const upperLeases: [string, number, number][] = [
   ["KS", 80.259, 90.173],
   ["QS", 90.173, 95.312],
   ["HP", 95.312, 108.313],
 ];
-function door(id, x, z, width, a = 0, y = L) {
+function door(id: string, x: number, z: number, width: number, a = 0, y = L) {
   return {
     ...court.door(id, x, z, a, width, y),
     kind: "shop",
@@ -88,7 +89,7 @@ export const sideWalk = [
   [572.647, 5.314],
   [577.51, H],
 ];
-function riseAlong(x) {
+function riseAlong(x: number) {
   for (let i = 1; i < sideWalk.length; i++) {
     const [a, h] = sideWalk[i - 1],
       [b, j] = sideWalk[i];
@@ -96,7 +97,7 @@ function riseAlong(x) {
   }
   return H;
 }
-export function courtAt(x, z) {
+export function courtAt(x: number, z: number) {
   if (x < 481.245 || x >= E || z < 80.259 || z >= 108.313) return;
   if (x >= 555.7) return upperLeases.find(([, a, b]) => z >= a && z < b)?.[0];
   if (x >= 543.982) return "XI";
@@ -112,7 +113,7 @@ export const pizzaStair = {
   high: 4.306,
   steps: 5,
 };
-export function courtSurface(x, z) {
+export function courtSurface(x: number, z: number) {
   const s = pizzaStair;
   if (x >= s.foot - 0.36 && x < s.end + 0.36 && z >= s.north && z <= s.south) {
     // Ease onto each landing from the parking surface.
@@ -138,7 +139,7 @@ export function courtSurface(x, z) {
   }
   // Each apron extends just beyond the canopy. Ease feet over the curb
   // for a single stride. The south service walk climbs to the bike rail.
-  const apron = (l, r, a, b, h) => {
+  const apron = (l: number, r: number, a: number, b: number, h: number) => {
     const d = Math.hypot(Math.max(l - x, 0, x - r), Math.max(a - z, 0, z - b));
     if (d < 0.464) return d === 0 ? h : h + ((eastGrade(x, z) - h) * d) / 0.464;
   };
@@ -156,23 +157,23 @@ export function courtSurface(x, z) {
     return apron(559.99, 577.51, 108.313, 109.977, riseAlong(x));
   if (x >= E) return apron(E, 578.334, 80.103, 109.977, H);
 }
-export function courtFront(id) {
+export function courtFront(id: string) {
   const d = courtDoors.find((p) => p.building === id);
   if (!d) return;
   const { x, z, angle, y } = d;
   const [, l, r] = [...leases, ...upperLeases, ["XI", S, 108.313]].find(
     (p) => p[0] === id,
-  );
+  )!;
   return {
     x,
     z,
     angle,
-    width: r - l,
+    width: (r as number) - (l as number),
     walkIn: [x - Math.sin(angle) * 1.462, z - Math.cos(angle) * 1.462],
     walkHeight: y,
   };
 }
-export const courtRegisters = {
+export const courtRegisters: Record<string, number[]> = {
   CC: [483.845, 94.486, 0, L],
   CP: [488.668, 96.131, 0, L],
   SW: [496.863, 88.714, 0, L],
@@ -306,9 +307,16 @@ export const soupTables = [
 // The dining rooms share party walls. Positions of the smaller counters and
 // movable seating are estimates. Use the same chair envelopes for collision
 // and the furniture in the drawing.
-export function courtWalls(walls) {
+export function courtWalls(walls: Walls) {
   const { add, rect } = floorWalls(walls.between(3.33, 9.811), court);
-  const line = (x, z, u, v, r = 0.082, h = true) => add([x, z], [u, v], r, h);
+  const line = (
+    x: number,
+    z: number,
+    u: number,
+    v: number,
+    r = 0.082,
+    h = true,
+  ) => add([x, z], [u, v], r, h);
   line(481.245, S, 481.245, 80.259);
   line(481.245, 80.259, E, 80.259);
   line(543.982, 108.313, E, 108.313);
@@ -316,7 +324,12 @@ export function courtWalls(walls) {
   line(543.982, S, 543.982, 80.259);
   line(555.7, 80.259, 555.7, 108.313);
   for (const [, z] of upperLeases.slice(1)) line(555.7, z, E, z);
-  function glass(a, b, angle, point) {
+  function glass(
+    a: number,
+    b: number,
+    angle: number,
+    point: (cursor: number) => any,
+  ) {
     let cursor = a;
     for (const d of courtDoors.filter((d) => d.angle === angle)) {
       const p = angle === 0 ? d.x : d.z;
@@ -421,7 +434,16 @@ export function courtWalls(walls) {
 
 // Fascia cabinets. The two narrow panels over the courtyard are physically
 // separate from the signs above the doors.
-export const fascias = [
+export const fascias: [
+  string,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+][] = [
   // key, centre x, height, centre z, width, height, angle, depth
   ["CC", 483.422, 7.794, 102.389, 4.676, 1.411, 0, 0.219],
   ["CP", 488.052, 7.793, 102.455, 4.517, 1.416, 0, 0.373],

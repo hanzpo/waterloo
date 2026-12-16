@@ -1,3 +1,6 @@
+import type { Point } from "./types.ts";
+import type { healthDoor } from "./health-levels.ts";
+import type { Flight } from "./levels.ts";
 import { Build, textures as t, PI } from "./build.ts";
 import { Vector3 } from "three";
 import { partitionRun, office } from "./office-doors.ts";
@@ -5,13 +8,13 @@ import { insetRun } from "./plan.ts";
 export { office };
 
 const white = 0xe6e3dd;
-export const rect = (a, c, n, s) => [
+export const rect = (a: number, c: number, n: number, s: number): [[number, number], [number, number], [number, number], [number, number]] => [
   [a, n],
   [c, n],
   [c, s],
   [a, s],
 ];
-export function plate(b, p, y, holes = [], depth = 0.264, finish = t.terrazzo, lip = 0) {
+export function plate(b: Build, p: any, y: any, holes: [[number, number], [number, number], [number, number], [number, number]][] | (number[][] | [[number, number], [number, number], [number, number], [number, number]])[] | number[][][] = [], depth = 0.264, finish = t.terrazzo, lip = 0) {
   b.floor(p, y, finish, holes);
   if (!depth) return;
   b.floor(p, y - depth, t.painted, holes, true);
@@ -24,15 +27,15 @@ export function plate(b, p, y, holes = [], depth = 0.264, finish = t.terrazzo, l
 // Walls, lintels and their matching camera edges share door schedules.
 // The exterior finish is in Blender. A boundary here supplies only the
 // walking edge around the clear doorways cut in that finish.
-export function partitions(b, doors, y, top) {
+export function partitions(b: Build, doors: any, y: number, top: number) {
   const layer = b.walls.between(y - 0.239, top - 0.013);
-  function line(a, c, type = white, width = 0.148) {
+  function line(a: any, c: any, type: number | string | null = white, width = 0.148) {
     const dx = c[0] - a[0],
       dz = c[1] - a[1],
       w = Math.hypot(dx, dz),
       h = top - y;
-    const at = (v) => [a[0] + (dx * v) / w, a[1] + (dz * v) / w];
-    const openings = [];
+    const at = (v: number): [number, number] => [a[0] + (dx * v) / w, a[1] + (dz * v) / w];
+    const openings: { start: number; end: number; head: number }[] = [];
     for (const d of doors) {
       if (Math.abs(d.y - y) > 0.005) continue;
       const u = ((d.x - a[0]) * dx + (d.z - a[1]) * dz) / w;
@@ -50,7 +53,7 @@ export function partitions(b, doors, y, top) {
           d.kind === "lecture" ? 2.521 : d.kind === "passage" ? 2.59 : 2.483,
       });
     }
-    const draw = (l, r, head = 0) => {
+    const draw = (l: number, r: number, head = 0) => {
       if (r - l < 0.001 || h < head + 0.001) return;
       const A = at(l),
         C = at(r);
@@ -80,7 +83,7 @@ export function partitions(b, doors, y, top) {
         }
         return;
       }
-      b.line(A, C, y + (head + h) / 2, width, h - head, type);
+      b.line(A, C, y + (head + h) / 2, width, h - head, type!);
       if (!head)
         b.line(
           ...insetRun(A, C, 0.003),
@@ -92,12 +95,12 @@ export function partitions(b, doors, y, top) {
     };
     // A fixed leaf blocks movement like the rest of its run. Split only
     // the finish, with the same rule for glazed and opaque partitions.
-    const segment = (l, r, head = 0) => {
+    const segment = (l: number, r: number, head = 0) => {
       if (r - l < 0.002) return;
       if (!head) layer.add(at(l), at(r), width / 2);
       if (type === null) return;
       if (head) draw(l, r, head);
-      else partitionRun(b, at(l), at(r), y, width, (a, c, lintel) =>
+      else partitionRun(b, at(l), at(r), y, width, (a: number, c: number, lintel: number) =>
         draw(l + a, l + c, lintel),
       );
     };
@@ -109,18 +112,18 @@ export function partitions(b, doors, y, top) {
     }
     segment(start, w);
   }
-  const x = (x, n, s, ...args) => line([x, n], [x, s], ...args);
-  const z = (z, l, r, ...args) => line([l, z], [r, z], ...args);
+  const x = (x: number | number[], n: number, s: number, ...args: (number | string | null)[]) => line([x, n], [x, s], ...args);
+  const z = (z: number | number[][], l: number, r: number, ...args: (number | string | null)[]) => line([l, z], [r, z], ...args);
   return { x, z, line, layer };
 }
 
-export function sign(b, x, y, z, angle, label, w = 0.94, ink = 0x25353b) {
-  const at = (d) => [x + d * Math.sin(angle), y, z + d * Math.cos(angle)];
+export function sign(b: Build, x: number, y: number, z: number, angle: number, label: string, w = 0.94, ink = 0x25353b) {
+  const at = (d: number): [number, number, number] => [x + d * Math.sin(angle), y, z + d * Math.cos(angle)];
   b.box(...at(0.02), w, 0.264, 0.05, ink, angle);
   b.sign(...at(0.051), w - 0.009, 0.247, angle, label, "#f6f6ef", "#27363d");
 }
 
-export function detail(b, name, x, y, z, r, fn, low, high) {
+export function detail(b: Build, name: string, x: number, y: number, z: number, r: number, fn: (batch: Build) => void, low?: number, high?: number) {
   const batch = new Build(Infinity);
   batch.walls = b.walls;
   fn(batch);
@@ -134,9 +137,9 @@ export function detail(b, name, x, y, z, r, fn, low, high) {
   b.group.add(group);
 }
 
-export function stepGuard(b, a, c, low, high = low, glass = false) {
-  const h = high - low;
-  const p = (u, y) => [
+export function stepGuard(b: Build, a: any, c: any, low: number, high: number | number[] = low, glass = false) {
+  const h = (high as number) - low;
+  const p = (u: number, y: number): [number, number, number] => [
     a[0] + (c[0] - a[0]) * u,
     low + h * u + y,
     a[1] + (c[1] - a[1]) * u,
@@ -175,7 +178,7 @@ export function stepGuard(b, a, c, low, high = low, glass = false) {
   );
   if (!glass) b.tube(p(0, 0.472), p(1, 0.472), 0.036, 0xa7aaa6);
 }
-export function ramp(b, f) {
+export function ramp(b: Build, f: any) {
   const { at, surface, run, width, angle } = f;
   const dy = surface(run) - surface(0),
     [x, z] = at(run / 2, 0);
@@ -195,13 +198,13 @@ export function ramp(b, f) {
     stepGuard(b, at(0, side), at(run, side), surface(0), surface(run));
 }
 
-export function liftDoor(b, x, y, z, a) {
+export function liftDoor(b: Build, x: number, y: number, z: number, a: number) {
   office(b, x, y, z, a, "LIFT", 1.539);
 }
-export function fountain(b, x, y, z, a = PI / 2) {
+export function fountain(b: Build, x: number, y: number, z: number, a = PI / 2) {
   const c = Math.cos(a),
     s = Math.sin(a);
-  const box = (u, h, d, w, H, D, m) =>
+  const box = (u: number, h: number, d: number, w: number, H: number, D: number, m: number) =>
     b.box(
       x + c * u + s * d,
       y + h,

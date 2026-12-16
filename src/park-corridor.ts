@@ -1,3 +1,7 @@
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
+import type { railLine } from "./rail.ts";
+import type { MeshBasicMaterial } from "three";
 import { parkPoint } from "./ion-park.ts";
 import { lakeCrossings, lakeRailY, waterSpan } from "./park-rail.ts";
 import { parkGrade } from "./park-grade.ts";
@@ -6,13 +10,13 @@ import { parkGrade } from "./park-grade.ts";
 // The splayed flanks over the water are part of ParkSpans.
 export { waterSpan };
 
-export function parkFences(b, lines, mesh) {
+export function parkFences(b: any, lines: ReturnType<typeof railLine>[], mesh: MeshBasicMaterial) {
   const steel = 0x272c2e;
   for (const [side, first, line] of [
     [-1, parkPoint(121.44, -6.683), lines[0]],
     [1, parkPoint(118.14, 7.037), lines[1]],
-  ]) {
-    function point(z) {
+  ] as [number, [number, number], ReturnType<typeof railLine>][]) {
+    function point(z: number): [number, number] {
       if (z === first[1]) return first;
       let lo = line.park,
         hi = line.length;
@@ -39,7 +43,7 @@ export function parkFences(b, lines, mesh) {
       [south + 2.81, 1275.5],
     ]) {
       const n = Math.ceil((end - start) / 7.7);
-      let prev;
+      let prev!: number[];
       for (let i = 0; i <= n; i++) {
         const [x, z] = point(start + ((end - start) * i) / n);
         const bed = lakeRailY(z) ?? 0;

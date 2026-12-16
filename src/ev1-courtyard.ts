@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { BufferGeometry, Float32BufferAttribute, PlaneGeometry } from "three";
 import { textures as t } from "./build.ts";
 import { ev1Levels } from "./ev1-floor.ts";
@@ -12,7 +13,7 @@ const milk = 0xe3e2d9,
 // A folded midrib and rolled tip catch light from the clerestory. The
 // same silhouette in several widths forms the two garden panels and tree.
 function blade() {
-  const vertices = [];
+  const vertices: number[] = [];
   const left = [
     [-0.015, 0, 0],
     [-0.259, 0.108, 0.342],
@@ -20,13 +21,18 @@ function blade() {
     [0, -0.184, 1],
   ];
   for (const k of [-1, 1]) {
-    const side = (i) => [left[i][0] * k, left[i][1], left[i][2]];
-    const axis = (i) => [
+    const side = (i: number): [number, number, number] => [
+      left[i][0] * k,
+      left[i][1],
+      left[i][2],
+    ];
+    const axis = (i: number): [number, number, number] => [
       0,
       left[i][1] + (i > 0 && i < 3 ? 0.063 : 0),
       left[i][2],
     ];
-    const tri = (a, b, c) => vertices.push(...a, ...b, ...c, ...a, ...c, ...b);
+    const tri = (a: number[], b: number[], c: number[]) =>
+      vertices.push(...a, ...b, ...c, ...a, ...c, ...b);
     tri(axis(0), axis(1), side(1));
     tri(axis(1), axis(2), side(1));
     tri(side(1), axis(2), side(2));
@@ -41,7 +47,7 @@ const foliage = blade();
 const greens = [
   0x415d28, 0x5a772f, 0x3c682a, 0x8a9a44, 0x223d24, 0x65843b, 0x77923c,
 ];
-export function planter(b, x, y, z, r) {
+export function planter(b: Build, x: number, y: number, z: number, r: number) {
   b.pole(x, y + 0.394 * r, z, 0.995 * r, 0.775 * r, 0x5e5b4b);
   b.pole(x, y + 0.759 * r, z, 1.079 * r, 0.134 * r, 0x827869);
   b.pole(x, y + 0.827 * r, z, 0.927 * r, 0.027 * r, 0x3c3428);
@@ -72,7 +78,7 @@ export function planter(b, x, y, z, r) {
   }
   if (r > 0.34) obstacle(b, x, y, z, r, r, 1.615 * r);
 }
-function livingWall(b, z, offset) {
+function livingWall(b: Build, z: number, offset: number) {
   const x = -17.746;
   b.box(x, two + 1.815, z, 0.09, 2.654, 2.223, 0x574631);
   b.box(x + 0.071, two + 1.826, z, 0.073, 2.441, 2.106, 0x203b27);
@@ -123,11 +129,23 @@ function livingWall(b, z, offset) {
   obstacle(b, x + 0.503, two, z, 0.821, 2.283, 0.841);
 }
 // Rounded desk with an upholstered saddle and compact enclosed flywheel.
-export function deskBike(b, x, y, z, a) {
+export function deskBike(b: Build, x: number, y: number, z: number, a: number) {
   const c = cos(a),
     s = sin(a);
-  const at = (u, h, v) => [x + c * u + s * v, y + h, z - s * u + c * v];
-  const box = (u, h, v, w, H, d, m) => b.box(...at(u, h, v), w, H, d, m, a);
+  const at = (u: number, h: number, v: number): [number, number, number] => [
+    x + c * u + s * v,
+    y + h,
+    z - s * u + c * v,
+  ];
+  const box = (
+    u: number,
+    h: number,
+    v: number,
+    w: number,
+    H: number,
+    d: number,
+    m: number,
+  ) => b.box(...at(u, h, v), w, H, d, m, a);
   for (const k of [-1, 1]) {
     box(0, 0.074, k * 0.411, 0.542, 0.087, 0.079, graphite);
     for (const j of [-1, 1])
@@ -177,7 +195,7 @@ export function deskBike(b, x, y, z, a) {
     1.078,
   );
 }
-function pendant(b, x, z, h) {
+function pendant(b: Build, x: number, z: number, h: number) {
   b.pole(x, (h + 10.101) / 2, z, 0.021, 10.101 - h, metal);
   b.pole(x, h, z, 0.224, 0.473, 0xffecd1, 0, 0, 0, t.lit);
   for (let i = 0; i < 6; i++) {
@@ -198,7 +216,7 @@ function pendant(b, x, z, h) {
     }
   }
 }
-function gardenSign(b, x, z) {
+function gardenSign(b: Build, x: number, z: number) {
   b.box(x, two + 1.44, z, 0.019, 0.669, 1.117, 0xd8d8c5);
   b.panel(x - 0.013, two + 1.445, z, 1.097, 0.659, -PI / 2, (g, w, h) => {
     g.fillStyle = "#e3e3d9";
@@ -229,7 +247,7 @@ function gardenSign(b, x, z) {
   });
 }
 const tile = new PlaneGeometry(1, 1);
-export function ev1CourtGarden(b) {
+export function ev1CourtGarden(b: Build) {
   detail(b, "EV1 250 · living walls", -12.078, 3.47, 320.176, 36, (g) => {
     const p = 314.431,
       d = 11.462 / 35,

@@ -1,9 +1,9 @@
 // Index the rendered triangles in eight-metre squares. Use an inclusive
 // barycentric test on both sides of a shared edge to avoid a dip between
 // treads and preserve the cross-slope on the outside of the curved walk.
-export function floorSurvey(vertices, triangles) {
-  const cells = new Map();
-  const cell = (v) => Math.floor(v / 8);
+export function floorSurvey(vertices: number[][], triangles: number[][]) {
+  const cells = new Map<number, any>();
+  const cell = (v: number) => Math.floor(v / 8);
   for (const [i, j, k] of triangles) {
     const [a, b, h] = vertices[i],
       [c, d, y] = vertices[j],
@@ -28,7 +28,7 @@ export function floorSurvey(vertices, triangles) {
       }
   }
 
-  return function heightAt(s, d) {
+  return function heightAt(s: number, d: number) {
     const bucket = cells.get(cell(s) * 32 + cell(d));
     if (!bucket) return;
     for (const [a, b, h, xx, xz, zx, zz, dh, dy] of bucket) {

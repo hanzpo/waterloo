@@ -38,7 +38,7 @@ slot.lineTo(0.073, 0.423);
 slot.quadraticCurveTo(0.114, 0.404, 0.071, 0.361);
 slot.lineTo(-0.068, 0.361);
 back.holes.push(slot);
-const ply = (path, depth) =>
+const ply = (path: T.Shape, depth: number) =>
   new T.ExtrudeGeometry(path, { depth, curveSegments: 4, bevelEnabled: false });
 const pan = ply(seatTop, 0.026),
   crest = ply(back, 0.019);
@@ -68,7 +68,7 @@ const shade = new T.LatheGeometry(
   ].map((q) => new T.Vector2(...q)),
   18,
 );
-let laminate;
+let laminate: T.MeshStandardMaterial;
 function whirlpool() {
   if (!laminate) {
     const map = canvas(1024, 512, (ctx, w, h) => {
@@ -113,12 +113,27 @@ function whirlpool() {
   }
   return laminate;
 }
-export function furnitureCluster(b, x, y, z, r) {
+export function furnitureCluster(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+) {
   const detail = new Build(200);
   const scene = axes(x, z, r);
   const local = site(detail, scene);
   const walls = b.walls.between(y - 0.53, y + 1.042);
-  const place = (g, u, h, v, color, angle = 0, tilt = 0, material) => {
+  const place = (
+    g: T.ExtrudeGeometry | T.LatheGeometry,
+    u: number,
+    h: number,
+    v: number,
+    color: number,
+    angle = 0,
+    tilt = 0,
+    material?: T.MeshStandardMaterial,
+  ) => {
     const [px, pz] = scene.point(u, v);
     detail.shape(
       g,
@@ -135,7 +150,7 @@ export function furnitureCluster(b, x, y, z, r) {
       material,
     );
   };
-  const restrict = (u, v, width, depth) => {
+  const restrict = (u: number, v: number, width: number, depth: number) => {
     const points = local.points(
       local.quad(
         u - width * 0.5,
@@ -146,7 +161,13 @@ export function furnitureCluster(b, x, y, z, r) {
     );
     points.forEach((a, k) => walls.add(a, points[(k + 1) % 4], 0, false));
   };
-  const chair = (u, v, a, colour = cobalt, cafe = false) => {
+  const chair = (
+    u: number,
+    v: number,
+    a: number,
+    colour = cobalt,
+    cafe = false,
+  ) => {
     const [px, pz] = scene.point(u, v);
     const theta = r + a,
       frame = axes(px, pz, theta);
@@ -173,7 +194,7 @@ export function furnitureCluster(b, x, y, z, r) {
     }
     detail.contact(px, pz, 1.219, 1.077, y + 0.009, theta);
   };
-  const groupTable = (u, v, seats) => {
+  const groupTable = (u: number, v: number, seats: number) => {
     const w = 0.793 * seats + 0.131;
     local.box(u, y + 0.754, v, w, 0.064, 1.04, steel, 0, leg);
     local.floor(
@@ -202,7 +223,7 @@ export function furnitureCluster(b, x, y, z, r) {
       }
     restrict(u, v, w, 1.966);
   };
-  const pair = (u, v) => {
+  const pair = (u: number, v: number) => {
     local.box(u, y + 0.737, v, 1.016, 0.051, 0.667, 0xd2c8b9);
     local.box(u, y + 0.697, v, 0.999, 0.029, 0.654, dark);
     local.pole(u, y + 0.363, v, 0.102, 0.641, steel);
@@ -211,13 +232,13 @@ export function furnitureCluster(b, x, y, z, r) {
     chair(u + 0.713, v, PI / 2);
     restrict(u, v, 1.893, 0.641);
   };
-  const pendant = (u, v, h = 2.597) => {
+  const pendant = (u: number, v: number, h = 2.597) => {
     local.pole(u, y + (3.583 + h) / 2, v, 0.024, 3.617 - h, dark);
     place(shade, u, h, v, 0x474744, 0, 0, leg);
     const [px, pz] = scene.point(u, v);
     detail.pole(px, y + h + 0.008, pz, 0.463, 0.017, 0xffecc7, 0, 0, 0, t.lit);
   };
-  const cafeSet = (u, v, count, skew = 0) => {
+  const cafeSet = (u: number, v: number, count: number, skew = 0) => {
     local.box(
       u,
       y + 0.734,

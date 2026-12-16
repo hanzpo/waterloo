@@ -10,23 +10,23 @@ export const bhimasDoors = [
   bhimas.door("K262", -10.999, -2.411, -Math.PI / 2, 2.175, gallery),
 ].map((door) => ({ ...door, hardware: 0x514538 }));
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1679 || x > 1731 || z < 31 || z > 79) return;
   return bhimas.local(x, z);
 }
 
-function stairs(u, v) {
+function stairs(u: number, v: number) {
   if (u < -9.243 || u > -4.663 || v < 1.562 || v > 5.931) return;
   const i = Math.floor((u + 9.243) / 0.292);
   const step = i >= 10 ? 10 : v > 3.7465 ? i + 1 : 20 - i;
   return floor + ((gallery - floor) * step) / 20;
 }
 
-function upstairs(u, v, height) {
+function upstairs(u: number, v: number, height: number) {
   return height > 2.17 && u > -13.031 && u < 12.019 && v > -5.358 && v < 6.644;
 }
 
-export function bhimasLevel(x, z, height = 0) {
+export function bhimasLevel(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return;
   const step = stairs(...p);
@@ -39,7 +39,7 @@ export function bhimasLevel(x, z, height = 0) {
   if (onPlan(...p, parking)) return 0.109;
 }
 
-export function bhimasName(x, z, height = 0) {
+export function bhimasName(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return "";
   if (stairs(...p) !== undefined) return "262 King · Stairs";

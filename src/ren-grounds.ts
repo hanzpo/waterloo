@@ -7,14 +7,14 @@ import { axlePlane } from "./parking-grade.ts";
 const paths = new Set([
   -424.68, -424.36, -422.11, -416.73, -414.69, -395.33, -378.57, -376.97, -347.67, -342.86, -342.26, -335.35, -322.62, -320.3, -317.4, -316.67, -313.55, -311.12, -306.29,
 ]);
-export function renisonPath(p, i) {
+export function renisonPath(p: any[], i: number) {
   const x = p[0][0];
-  if (x < -425 || x > -306) return false;
+  if ((x as number) < -425 || (x as number) > -306) return false;
   if (x === -354.48) return i <= 3;
   if (x === -359.08 || x === -374.98) return i >= 3;
   return paths.has(x);
 }
-export function renisonLot(p) {
+export function renisonLot(p: number[][]) {
   return p[0][0] === -422.47 || p[0][0] === -420.91;
 }
 
@@ -300,7 +300,7 @@ const utility = [
 const paint = [
   0, 0xe9e8e4, 0x292d32, 0x426078, 0x982729, 0xadb6b9, 0x273345, 0x847970,
 ];
-function grade(x, z) {
+function grade(x: number, z: number) {
   return collegeGrade(x, z) ?? 0;
 }
 export function renisonBays() {

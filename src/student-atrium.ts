@@ -2,7 +2,25 @@
 // B1 risers return round the corner. The upper landing is level.
 // Once on the dais each run has its own number of treads and its own
 // landing. The 01 drawing shows both flights superimposed.
+import type { Walls } from "./motion.ts";
+import type { Frame } from "./plan.ts";
 import { floorWalls } from "./plan.ts";
+
+export interface Options {
+  base: number;
+  top: number;
+  edge: number;
+  near: number;
+  back: number;
+  turn: number;
+  inner: number;
+  start: number;
+  finish: number;
+  long: number;
+  end: number;
+  shortSteps: number;
+  longSteps: number;
+}
 
 export function atriumStair({
   base,
@@ -18,7 +36,7 @@ export function atriumStair({
   end,
   shortSteps,
   longSteps,
-}) {
+}: Options) {
   const wrap = edge > turn;
   const rise = (top - base) / ((wrap ? 3 : 0) + shortSteps + longSteps);
   const dais = base + (wrap ? 3 * rise : 0);
@@ -30,7 +48,7 @@ export function atriumStair({
     [long, intermediate, longSteps],
     [end, top, 0],
   ];
-  function surface(u, v) {
+  function surface(u: number, v: number) {
     if (u < end || u > edge || v > back || v < near) return;
     if (u >= start) {
       if (!wrap) return base;
@@ -46,12 +64,12 @@ export function atriumStair({
     if (u >= long) return intermediate;
     return intermediate + (top - intermediate) * ((u - long) / (end - long));
   }
-  function sample(u, v, y) {
+  function sample(u: number, v: number, y: number) {
     const at = surface(u, v);
     if (at !== undefined && Math.abs(y - at) < 0.15) return at;
   }
-  function sides(walls, frame) {
-    const barrier = (a, c, y, h) =>
+  function sides(walls: Walls, frame: Frame) {
+    const barrier = (a: number[], c: number[], y: number, h: number) =>
       floorWalls(
         walls.between(Math.min(y, h) - 0.36, Math.max(y, h) + 0.8),
         frame,
@@ -66,8 +84,8 @@ export function atriumStair({
       const [u, y, n] = stations[i],
         [to, h] = stations[i + 1];
       const count = n || 1;
-      const point = (j) => u + ((to - u) * j) / count;
-      const height = (j) => y + ((h - y) * j) / count;
+      const point = (j: number) => u + ((to - u) * j) / count;
+      const height = (j: number) => y + ((h - y) * j) / count;
       for (let j = 0; j < count; ++j)
         for (const v of i === 0 ? (wrap ? [back] : [inner]) : [back, inner])
           barrier([point(j), v], [point(j + 1), v], height(j), height(j + 1));

@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import survey from "./village-survey.json" with { type: "json" };
 
 // Westmount and the Ring Road berm stay on their existing grades.
@@ -11,12 +13,12 @@ export const villageCut = [
 ];
 const planes = villageCut.map(([x, z], i) => {
   const [a, b] = villageCut[(i + 1) % villageCut.length];
-  return (u, v) => (a - x) * (v - z) - (b - z) * (u - x);
+  return (u: number, v: number) => (a - x) * (v - z) - (b - z) * (u - x);
 });
 
 // The few strips that cross the survey boundary end on its level border.
 // Preserve the original station indices for the Ring Road approach cuts.
-export function outsideVillage(a, b) {
+export function outsideVillage(a: any[], b: any[]) {
   if (
     Math.min(a[0], b[0]) > -264 ||
     Math.max(a[0], b[0]) < -873.2 ||
@@ -24,27 +26,31 @@ export function outsideVillage(a, b) {
     Math.max(a[1], b[1]) < -397.3
   )
     return [a, b];
-  const start = planes.every((d) => d(...a) >= 0);
-  const end = planes.every((d) => d(...b) >= 0);
+  const start = planes.every(
+    (d) => (d as any)(...(a as [string | number, string | number] as any)) >= 0,
+  );
+  const end = planes.every(
+    (d) => (d as any)(...(b as [string | number, string | number] as any)) >= 0,
+  );
   if (start && end) return;
   if (!start && !end) return [a, b];
   const [p, q] = start ? [a, b] : [b, a];
   let t = 1;
   for (const d of planes) {
-    const m = d(...p),
-      n = d(...q);
+    const m = (d as any)(...(p as [string | number, string | number] as any)),
+      n = (d as any)(...(q as [string | number, string | number] as any));
     if (n < 0) t = Math.min(t, m / (m - n));
   }
-  const lip = p.map((v, i) => v + (q[i] - v) * t);
+  const lip = p.map((v: number, i: number) => v + ((q[i] as number) - v) * t);
   return start ? [lip, b] : [a, lip];
 }
 
 // X, Z and height in campus metres. Shared edge vertices make each walk
 // and bending kerb part of the lawn mesh, with no overlaid paving.
-const points = [],
-  cells = new Map();
-const tile = (x) => Math.floor(x / 14);
-const key = (i, j) => i * 64 + j;
+const points: number[][] = [],
+  cells = new Map<number, any>();
+const tile = (x: number) => Math.floor(x / 14);
+const key = (i: number, j: number) => i * 64 + j;
 for (let n = 0; n < survey.points.length; n += 3)
   points.push(survey.points.slice(n, n + 3));
 const surfaces = Object.entries(survey).filter(([k]) => k !== "points");
@@ -66,7 +72,7 @@ for (const [, indices] of surfaces) {
     }
   }
 }
-export function villageGrade(x, z) {
+export function villageGrade(x: number, z: number) {
   if (x > -264 || x < -873.2 || z < -397.3 || z > -142) return;
   const cell = cells.get(key(tile(x), tile(z)));
   if (!cell) return;
@@ -82,7 +88,10 @@ export function villageGrade(x, z) {
     if (l + r <= d + 1e-8) return y + (l * (h - y) + r * (k - y)) / d;
   }
 }
-export function villageGround(b, tx) {
+export function villageGround(
+  b: Build,
+  tx: Record<string, MeshStandardMaterial>,
+) {
   const pos = points.map(([x, z, y]) => [x, y - 0.018, z]);
   for (const [kind, indices] of surfaces) {
     // The community floor and courtyard stairs replace this cut in the lawn.

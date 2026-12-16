@@ -1,6 +1,7 @@
 // Retarget Quaternius' Universal Animation Library clips (CC0) onto the
 // MakeHuman game skeleton and write them to public/anim/moves.json.
 // Usage: node scripts/moves.ts
+import type { SceneMesh } from "../src/types.ts";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import * as T from "three";
@@ -12,7 +13,7 @@ const fps = 30;
 const sides = ["L", "R"];
 const fingers = ["index", "middle", "ring", "pinky", "thumb"];
 
-const unreal = {
+const unreal: Record<string, string> = {
   hips: "pelvis",
   spine: "spine_01",
   spine1: "spine_02",
@@ -20,7 +21,7 @@ const unreal = {
   neck: "neck_01",
   head: "Head",
 };
-const rigify = {
+const rigify: Record<string, string> = {
   hips: "DEF-hips",
   spine: "DEF-spine.001",
   spine1: "DEF-spine.002",
@@ -58,9 +59,17 @@ for (const s of sides) {
     }
 }
 for (const map of [unreal, rigify])
-  for (const k in map) map[k] = T.PropertyBinding.sanitizeNodeName(map[k]);
+  for (const k in map)
+    map[k as keyof typeof map] = T.PropertyBinding.sanitizeNodeName(
+      map[k as keyof typeof map],
+    );
 // The bone each target bone points at, for matching the two rest poses.
-const aim = { hips: "spine", spine: "spine1", spine1: "chest", chest: "neck" };
+const aim: Record<string, string> = {
+  hips: "spine",
+  spine: "spine1",
+  spine1: "chest",
+  chest: "neck",
+};
 aim.neck = "head";
 for (const s of sides) {
   aim["shoulder_" + s] = "upperarm_" + s;
@@ -108,7 +117,7 @@ const packs = [
   },
 ];
 
-async function fetchPack(zip) {
+async function fetchPack(zip: string) {
   const dir = cache + zip;
   if (fs.existsSync(dir)) return dir;
   fs.mkdirSync(cache, { recursive: true });
@@ -119,11 +128,11 @@ async function fetchPack(zip) {
   execFileSync("unzip", ["-oq", dir + ".zip", "-d", dir]);
   return dir;
 }
-async function load(path) {
+async function load(path: string) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.register((parser) => ({
     name: "rigOnly",
-    beforeRoot() {
+    beforeRoot(): any {
       parser.loadMaterial = async () => new T.MeshBasicMaterial();
     },
   }));
@@ -133,23 +142,24 @@ async function load(path) {
     "",
   );
 }
-const bonesOf = (scene) => {
-  const out = {};
+const bonesOf = (scene: T.Group) => {
+  const out: Record<string, SceneMesh> = {};
   scene.traverse((o) => {
-    if (o.isBone) out[o.name] = o;
+    if ((o as any).isBone) out[o.name] = o;
   });
   return out;
 };
-const worldPos = (o) => o.getWorldPosition(new T.Vector3());
-const worldRot = (o) => o.getWorldQuaternion(new T.Quaternion());
+const worldPos = (o: SceneMesh) => o.getWorldPosition(new T.Vector3());
+const worldRot = (o: SceneMesh) => o.getWorldQuaternion(new T.Quaternion());
 // Bones in parent-first order, as the skeleton lists them.
-function ordered(bones) {
-  const list = [];
-  const visit = (b) => {
+function ordered(bones: Record<string, SceneMesh>) {
+  const list: SceneMesh[] = [];
+  const visit = (b: SceneMesh) => {
     list.push(b);
-    for (const c of b.children) if (c.isBone) visit(c);
+    for (const c of b.children) if ((c as any).isBone) visit(c as any);
   };
-  for (const b of Object.values(bones)) if (!b.parent?.isBone) visit(b);
+  for (const b of Object.values(bones))
+    if (!(b.parent! as any)?.isBone) visit(b);
   return list;
 }
 
@@ -162,9 +172,13 @@ target.scene.updateMatrixWorld(true);
 const bindLocal = new Map(order.map((b) => [b, b.quaternion.clone()]));
 const hipHeight = worldPos(tb.hips).y;
 const hipRest = worldPos(tb.hips);
-const forward = (bones, foot, toe) =>
+const forward = (bones: Record<string, SceneMesh>, foot: string, toe: string) =>
   Math.sign(worldPos(bones[toe]).z - worldPos(bones[foot]).z);
-const out = { fps, bones: [], clips: {} };
+const out = {
+  fps,
+  bones: [] as any[],
+  clips: {} as Record<string, { frames: number; tracks: any; hips: number[] }>,
+};
 out.bones = order.map((b) => b.name);
 
 for (const pack of packs) {
@@ -172,9 +186,9 @@ for (const pack of packs) {
   const source = await load(dir + "/" + pack.file);
   const sb = bonesOf(source.scene);
   const map = pack.map;
-  const rest = source.animations.find((a) => a.name === "A_TPose");
+  const rest = source.animations.find((a) => a.name === "A_TPose")!;
   const mixer = new T.AnimationMixer(source.scene);
-  const pose = (clip, time) => {
+  const pose = (clip: T.AnimationClip, time: number) => {
     mixer.stopAllAction();
     const action = mixer.clipAction(clip);
     action.play();
@@ -191,27 +205,40 @@ for (const pack of packs) {
   const scale = hipHeight / sourceHips;
   // Turn each target bone so it points the same way as its source bone in
   // the source rest pose, then keep the remaining offset per bone.
-  for (const b of order) b.quaternion.copy(bindLocal.get(b));
+  for (const b of order) b.quaternion.copy(bindLocal.get(b)!);
   target.scene.updateMatrixWorld(true);
   for (const b of order) {
     const child = aim[b.name];
-    if (!child || !map[b.name] || !map[child] || !tb[child]) continue;
-    const want = worldPos(sb[map[child]]).sub(worldPos(sb[map[b.name]]));
+    if (
+      !child ||
+      !map[b.name as keyof typeof map] ||
+      !map[child as keyof typeof map] ||
+      !tb[child]
+    )
+      continue;
+    const want = worldPos(sb[map[child as keyof typeof map]]).sub(
+      worldPos(sb[map[b.name as keyof typeof map]]),
+    );
     const have = worldPos(tb[child]).sub(worldPos(b));
     if (want.lengthSq() < 1e-10 || have.lengthSq() < 1e-10) continue;
     const turn = new T.Quaternion().setFromUnitVectors(
       have.normalize(),
       want.normalize(),
     );
-    const parent = worldRot(b.parent);
+    const parent = worldRot(b.parent as any);
     const world = turn.multiply(worldRot(b));
     b.quaternion.copy(parent.invert().multiply(world));
     b.updateMatrixWorld(true);
   }
-  const offset = new Map();
+  const offset = new Map<SceneMesh, T.Quaternion>();
   for (const b of order)
-    if (map[b.name])
-      offset.set(b, worldRot(sb[map[b.name]]).invert().multiply(worldRot(b)));
+    if (map[b.name as keyof typeof map])
+      offset.set(
+        b,
+        worldRot(sb[map[b.name as keyof typeof map]])
+          .invert()
+          .multiply(worldRot(b)),
+      );
   const restHips = worldPos(sb[map.hips]);
   const rootBone = sb.root;
   const restRoot = rootBone ? worldPos(rootBone) : new T.Vector3();
@@ -220,16 +247,22 @@ for (const pack of packs) {
     const clip = source.animations.find((a) => a.name === clipName);
     if (!clip) throw new Error("missing " + clipName);
     const frames = Math.max(2, Math.round(clip.duration * fps) + 1);
-    const tracks = Object.fromEntries(order.map((b) => [b.name, []]));
-    const hips = [];
+    const tracks = Object.fromEntries(order.map((b) => [b.name, [] as any[]]));
+    const hips: number[] = [];
     for (let f = 0; f < frames; f++) {
       pose(clip, Math.min(clip.duration, f / fps));
-      for (const b of order) b.quaternion.copy(bindLocal.get(b));
+      for (const b of order) b.quaternion.copy(bindLocal.get(b)!);
       target.scene.updateMatrixWorld(true);
       for (const b of order) {
-        if (map[b.name]) {
-          const world = worldRot(sb[map[b.name]]).multiply(offset.get(b));
-          b.quaternion.copy(worldRot(b.parent).invert().multiply(world));
+        if (map[b.name as keyof typeof map]) {
+          const world = worldRot(sb[map[b.name as keyof typeof map]]).multiply(
+            offset.get(b)!,
+          );
+          b.quaternion.copy(
+            worldRot(b.parent as any)
+              .invert()
+              .multiply(world),
+          );
         }
         b.updateMatrixWorld(true);
         tracks[b.name].push(
@@ -241,7 +274,7 @@ for (const pack of packs) {
         .sub(restHips)
         .sub(r)
         .multiplyScalar(scale);
-      const local = tb.hips.parent.worldToLocal(h.add(hipRest));
+      const local = tb.hips.parent!.worldToLocal(h.add(hipRest));
       hips.push(...local.toArray().map((v) => +v.toFixed(4)));
     }
     for (const [bone, values] of Object.entries(tracks)) {

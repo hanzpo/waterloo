@@ -1,3 +1,5 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { yncuBench } from "./king-william-fronts-seats.ts";
 
 const porcelain = 0xdbdcda;
@@ -5,7 +7,7 @@ const basalt = 0x31363e;
 const light = [0xf6f5ee, 0xe2e6e9, 0xedecee, 0xffffff];
 const dark = [0xb9c1c4, 0x8b939e, 0xd1d5db, 0xa3a8b0];
 
-function rail(mesh, face, a, b, y, depth, white) {
+function rail(mesh: FrontageMesh, face: Frontage, a: number, b: number, y: number, depth: number, white: boolean) {
   const d = depth - 0.046;
   face.box(a, b, y - 0.23, y, 0, depth, white ? porcelain : 0x978b7e, 0x918e86);
   face.bays(a, b, y, y + 1.04, Math.ceil((b - a) / 5.7), 1, "guard", d, white ? light : dark);
@@ -13,7 +15,7 @@ function rail(mesh, face, a, b, y, depth, white) {
   mesh.wall(face.point(b, d), face.point(b), y, y + 1.04, "guard");
 }
 
-function bankFurniture(mesh, p, block) {
+function bankFurniture(mesh: FrontageMesh, p: (u: number, b: number) => any, block: any) {
   const { u, v, height } = yncuBench;
   const bench = mesh.face(p(u, v - 0.94), p(u, v + 0.94));
   const steel = 0x464c50;
@@ -36,7 +38,9 @@ function bankFurniture(mesh, p, block) {
   }
 }
 
-export function uptown({ p, mesh, rect, sides, block }) {
+export interface Options { p: (u: number, v: number) => Point; mesh: FrontageMesh; rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point]; sides: (ring: Point[], y: any, top: any, skin: string | number, tint: any, solid?: boolean, step?: number, open?: number) => any; block: (l: number, t: number, r: any, b: any, y: any, top: any, skin: string | number, tint?: number | null, roof?: string, solid?: boolean, open?: number) => any }
+
+export function uptown({ p, mesh, rect, sides, block }: Options) {
   bankFurniture(mesh, p, block);
   block(32.17, -127.68, 46.99, -125.19, 0.018, 0.104, "stone", 0xc5afa3, "garden");
   block(18.63, -128.73, 25.31, -127.19, 0.018, 0.11, "stone", 0xd6c29a, "garden");
@@ -67,14 +71,14 @@ export function uptown({ p, mesh, rect, sides, block }) {
   const wall = rect(18.4, -151.82, 46.24, -132.1);
   const floors = sides(wall, 8.94, 24.35, "uptownClay", 0xf6ede6, false, 4.2);
   mesh.cap(wall, 24.35);
-  floors.forEach((f, i) => {
+  floors.forEach((f: Frontage, i: number) => {
     const w = f.length, l = w / 2 - 3, r = w / 2 + 3;
     f.bays(l, r, 8.98, 23.66, 2, 5, "loftInset", 0.04, dark);
     for (let j = 0; j < 5; j++) {
       const y = 9.04 + 3.04 * j;
       rail(mesh, f, l - 0.23, r + 0.23, y, 1.39, false);
       for (const end of [false, true]) {
-        const bay = (a, b, skin) => f.panel(end ? w - b : a, end ? w - a : b,
+        const bay = (a: number, b: number, skin: string) => f.panel(end ? w - b : a, end ? w - a : b,
           y + 0.29, y + 2.64, skin, 0.036, light[(i + j + +end) % 4]);
         bay(0.54, 1.27, "uptownCorner");
         bay(2.23, 3.24, "uptownSingle");
@@ -90,7 +94,7 @@ export function uptown({ p, mesh, rect, sides, block }) {
   block(26.89, -146.06, 39.15, -138.25, 27.11, 28.53, "metal", 0x696561);
 }
 
-function brewery({ block }) {
+function brewery({ block }: { block: (a: number, b: number, c: number, d: number, e: number, f: number, g: string, h: number, v8: string, v9: boolean, v10: number) => any }) {
   const [north, , south, hotel] = block(-21.54, -73.08, -14.43, -62.27, -0.04, 10.84,
     "buff", 0xf7e2c6, "roof", true, 1);
   for (const f of [north, south, hotel]) {
@@ -107,7 +111,9 @@ function brewery({ block }) {
   }
 }
 
-export function circa(lot) {
+export interface Lot { p: (u: number, v: number) => Point; rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point]; sides: (ring: Point[], y: any, top: any, skin: string | number, tint: any, solid?: boolean, step?: number, open?: number) => any; block: (l: number, t: number, r: any, b: any, y: any, top: any, skin: string | number, tint?: number | null, roof?: any, solid?: boolean, open?: number) => any; pitch: (l: number, t: number, r: number, b: number, y: number, top: number, run: number, color: number, gable: number, eave?: number) => void; mesh: FrontageMesh }
+
+export function circa(lot: Lot) {
   const { mesh, block, rect, sides } = lot;
   const base = rect(-88.52, -90.44, -20.25, -62.22);
   const [north, west, south, east] = sides(base, -0.06, 15.68, "cladding", 0x646671, true, 7.5);
@@ -137,8 +143,8 @@ export function circa(lot) {
 
   // The large recessed glass field faces the pool deck, towards William.
   const top = 57.82, h = 3.01;
-  const tower = block(-84.72, -82.58, -24.3, -62.4, 15.68, top, basalt);
-  tower.forEach((f, i) => {
+  const tower = (block as any)(-84.72, -82.58, -24.3, -62.4, 15.68, top, basalt);
+  tower.forEach((f: Frontage, i: number) => {
     const w = f.length;
     if (i === 0) {
       f.bays(0.06, 20.31, 15.74, top - 0.1, 6, 14, "loftTall", 0.036, light);
@@ -160,8 +166,8 @@ export function circa(lot) {
       else for (const a of [0, 15.02]) rail(mesh, f, a, a + 5.15, y, 1.27, true);
     }
   });
-  block(-83.3, -81.01, -25.78, -63.82, top, 59.46, "vent", 0x696566);
-  block(-65.18, -78.63, -49.45, -68.31, 59.46, 60.4, "metal", 0x909399);
+  (block as any)(-83.3, -81.01, -25.78, -63.82, top, 59.46, "vent", 0x696566);
+  (block as any)(-65.18, -78.63, -49.45, -68.31, 59.46, 60.4, "metal", 0x909399);
   mesh.cap(rect(-85.77, -89.02, -76.63, -84.88), 15.73, "water");
   for (const x of [-74.56, -68.05]) {
     for (const v of [-89.04, -85.05]) block(x, v, x + 0.13, v + 0.13, 15.68, 18.38, basalt, null, null);

@@ -1,3 +1,5 @@
+import type { ringPaving } from "./ring-paving.ts";
+import type { Edge } from "./types.ts";
 // Waterloo spring 2024 orthophoto, in Davis metres. The four break lines
 // wander independently. In particular the trail moves away from the road
 // at the bus terminal, the three refuges and the drive beside Molly's.
@@ -54,7 +56,7 @@ export const phillipProfile = [
  [147.624,600.54,603.93,604.07,615.01],
 ];
 
-export function phillipAt(z) {
+export function phillipAt(z: number) {
   let i = 1;
   while (i < phillipProfile.length - 1 && z > phillipProfile[i][0]) i++;
   const row = phillipProfile[i - 1];
@@ -66,17 +68,21 @@ export function phillipAt(z) {
 // Cut each driveway at both edges of the asphalt trail. The flares
 // can have several corners within the trail, and the gutter follows a
 // different line. Both pieces use the same bend points as the trail.
-export function phillipApron(p, north, south) {
-  function cut(ramp, k) {
-    const gap = ([x, z]) => x - phillipAt(z)[k];
-    const i = ramp.findIndex((q) => gap(q) > 0);
-    const [, z] = ramp[i - 1],
-      [, v] = ramp[i];
-    const f = gap(ramp[i - 1]) / (gap(ramp[i - 1]) - gap(ramp[i]));
+export function phillipApron(
+  p: ReturnType<typeof ringPaving>,
+  north: number[][],
+  south: number[][] | (number[] | undefined)[],
+) {
+  function cut(ramp: number[][] | (number[] | undefined)[], k: number) {
+    const gap = ([x, z]: number[]) => x - phillipAt(z)[k];
+    const i = ramp.findIndex((q) => gap(q!) > 0);
+    const [, z] = ramp[i - 1]!,
+      [, v] = ramp[i]!;
+    const f = gap(ramp[i - 1]!) / (gap(ramp[i - 1]!) - gap(ramp[i]!));
     const at = z + (v - z) * f;
     return { i, point: [phillipAt(at)[k], at] };
   }
-  function bends(a, b, k) {
+  function bends(a: number, b: number, k: number) {
     return phillipProfile
       .filter(([z]) => z > a && z < b)
       .map((row) => [row[k + 1], row[0]]);
@@ -95,7 +101,7 @@ export function phillipApron(p, north, south) {
   p.slab([
     a.point,
     ...north.slice(a.i),
-    ...bends(north.at(-1)[1], south.at(-1)[1], 2),
+    ...bends(north.at(-1)![1], south.at(-1)![1], 2),
     ...south.slice(c.i).reverse(),
     c.point,
     ...bends(a.point[1], c.point[1], 1).reverse(),
@@ -126,7 +132,7 @@ const grade = [
 // Keep the residential side fixed from the east sidewalk onwards. The
 // mesh and collision surface share the rise to the ECH upper threshold
 // and the bank down to the bus terminal.
-export function profilePhillip(row) {
+export function profilePhillip(row: { z: number; points: any[] }) {
   const { z, points } = row;
   if (z <= -397.53 || z >= 130.11) return row;
   const [path, , west, east] = phillipAt(z);
@@ -181,7 +187,7 @@ export function profilePhillip(row) {
         [-21.02]: [2.2, 2.34, 2.66, 3.02, 3.71],
         [-13.61]: [2.22, 2.43, 2.68, 2.98, 3.48],
         [-10.231]: [2.24, 2.45, 2.7, 2.98, 3.48],
-      }[z];
+      }[z]!;
       points.splice(
         13,
         11,
@@ -235,16 +241,20 @@ const crosswalks = new Set([
   607.49,
   612.43, // Rez-One
 ]);
-export function phillipReplaces(type, line, i) {
-  const [x, z] = line[0];
-  if (type === "tertiary") return mainStreet.has(x);
+export function phillipReplaces(
+  type: string,
+  line: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+  i: number,
+) {
+  const [x, z] = line[0]!;
+  if (type === "tertiary") return mainStreet.has(x as any);
   if (type === "path")
     return (
       x === 585.67 || x === 579.48 || x === 590.86 || (x === 363.2 && i >= 14)
     );
   if (type === "footway") {
     if (x === 462.31 && z === 31.42) return i === 3;
-    if (x === 623.4 && z === 162.64) return line.at(-1)[1] < 0;
+    if (x === 623.4 && z === 162.64) return (line.at(-1)![1] as number) < 0;
     if (
       (x === 575.04 && z === -95.98) ||
       (x === 578.94 && z === -128.11) ||
@@ -252,7 +262,9 @@ export function phillipReplaces(type, line, i) {
     )
       return true;
     return (
-      (z >= -300 && z <= 21 && crosswalks.has(x)) ||
+      ((z as number) >= -300 &&
+        (z as number) <= 21 &&
+        crosswalks.has(x as any)) ||
       (x === 601.39 && z === 139.16)
     );
   }
@@ -260,7 +272,7 @@ export function phillipReplaces(type, line, i) {
   if (type !== "service") return false;
   if (x === 595.16 && z === -320.78) return true; // ICON ramp
   if (x === 529.33 && z === -38.87) return true;
-  if (x === 604.11 && z === -41) return line[1][0] < x || i <= 2;
+  if (x === 604.11 && z === -41) return (line[1]![0] as number) < x || i <= 2;
   if (x === 441.73 && z === -122.17) return i > 3;
   if (x === 445.57 && z === -277.72) return i >= 11;
   return (

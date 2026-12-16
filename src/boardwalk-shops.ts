@@ -1,14 +1,18 @@
+import type { Build } from "./build.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { textures as t } from "./build.ts";
 import { atBoardwalk as at, boardwalkAngle, platformY } from "./boardwalk-plan.ts";
 
 const trim = 0xc4c9c8,
   graphite = 0x414849,
   sill = 0x989489;
-const face = (m, a, b) => m.face(at(...a), at(...b));
+const face = (m: FrontageMesh, a: number[], b: number[]) => m.face(at(...(a as [number])), at(...(b as [number])));
 
 // The two storefront blocks stop either side of a covered pedestrian
 // passage. The broad projecting fascia runs around the ends of each block.
-function shop({ m, signs, box, pole, wall }, v0, v1, cafe) {
+export interface Options { m: FrontageMesh; signs: FrontageMesh; box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void; pole: (u: any, v: any, y: any, d: any, h: any, c: any) => void; wall: (a: any, q: any, r: any, lo: any, hi: any) => number }
+
+function shop({ m, signs, box, pole, wall }: Options, v0: number, v1: number, cafe: boolean) {
   const west = -28.18,
     east = -13.64;
   const corners = [
@@ -41,8 +45,8 @@ function shop({ m, signs, box, pole, wall }, v0, v1, cafe) {
     f.stop(0, f.length, 0, 0.046, -0.2, 6.9);
     const outerL = f.point(-0.362, 0.362),
       outerR = f.point(f.length + 0.362, 0.362);
-    const innerL = at(...a),
-      innerR = at(...b);
+    const innerL = at(...(a as [number])),
+      innerR = at(...(b as [number]));
     m.wall(outerL, outerR, 6.46, 6.75, trim);
     m.wall(innerR, innerL, 6.46, 6.75, trim);
     m.quad(innerL, outerL, outerR, innerR, 6.75, 6.75, 0xeaece9);
@@ -66,7 +70,7 @@ function shop({ m, signs, box, pole, wall }, v0, v1, cafe) {
     }
   }
   m.cap(
-    corners.map((p) => at(...p)),
+    corners.map((p) => at(...(p as [number]))),
     6.68,
     "roof",
     0xdbdfd9,
@@ -89,9 +93,11 @@ function shop({ m, signs, box, pole, wall }, v0, v1, cafe) {
   }
 }
 
-function canopy({ b, box, pole, tube }) {
-  const crown = (v) => 5.176 + 1.151 * (1 - ((v - 123) / 7.51) ** 2);
-  const p = (u, v, h = 0) => {
+export interface OptionsParts { b: Build; box: (a: number, l: number, c: number, d: number, e: number, f: number, trim: number) => void; pole: (u: number, v: number, c: number, d: number, e: number, f: number) => void; tube: (a: number[], b: [number, number, number], c: number, d: number) => void }
+
+function canopy({ b, box, pole, tube }: OptionsParts) {
+  const crown = (v: number) => 5.176 + 1.151 * (1 - ((v - 123) / 7.51) ** 2);
+  const p = (u: number, v: number, h = 0): [number, number, number] => {
     const [x, z] = at(u, v);
     return [x, crown(v) + h, z];
   };
@@ -132,7 +138,7 @@ function canopy({ b, box, pole, tube }) {
     for (const d of [-1, 1]) {
       const v = d < 0 ? 116.45 : 129.52;
       const sign = u < -20 ? 1 : -1;
-      const anchor = (i, j) => {
+      const anchor = (i: number, j: number): [number, number, number] => {
         const x = start + ((end - start) * i) / 11;
         const z = 115.49 + j * 1.252;
         return [x, crown(z) - 0.034, z];
@@ -144,7 +150,9 @@ function canopy({ b, box, pole, tube }) {
   }
 }
 
-function terrace({ m, b, box, wall, signs }) {
+export interface OptionsParts2 { m: FrontageMesh; b: Build; box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void; wall: (a: any, q: any, r: any, lo: any, hi: any) => number; signs: FrontageMesh }
+
+function terrace({ m, b, box, wall, signs }: OptionsParts2) {
   for (const [a, q] of [
     [
       [-28.21, 169.1],
@@ -162,7 +170,7 @@ function terrace({ m, b, box, wall, signs }) {
     const f = face(m, a, q);
     const n = Math.ceil(f.length / 2);
     f.box(0.036, f.length - 0.036, 1.042, 1.098, -0.035, 0.035, trim, trim, true);
-    b.wall(at(...a), at(...q), 0.281, 0.68, t.atrium);
+    b.wall(at(...(a as [number])), at(...(q as [number])), 0.281, 0.68, t.atrium);
     for (let i = 0; i < n; i++) {
       const [x, z] = f.point((i * f.length) / n);
       b.pole(x, 0.606, z, 0.059, 0.95, 0xb1baba);
@@ -186,7 +194,9 @@ function terrace({ m, b, box, wall, signs }) {
   wall([-13.694, 168.24], [-13.694, 169.39], 0.067, 0, 1.42);
 }
 
-export function boardwalkShops(kit) {
+export interface Kit { b: Build; m: FrontageMesh; signs: FrontageMesh; wall: (a: any, q: any, r: any, lo: any, hi: any) => number; pole: (u: any, v: any, y: any, d: any, h: any, c: any) => void; box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void; tube: (a: any, q: any, d: any, c: any) => void }
+
+export function boardwalkShops(kit: Kit) {
   shop(kit, 79.69, 115.66, true);
   shop(kit, 130.31, 168.18, false);
   canopy(kit);

@@ -1,3 +1,4 @@
+import type { MeshStandardMaterial } from "three";
 import { lionsX, lionsRows } from "./lions-survey.ts";
 import * as campus from "./college-survey.ts";
 import { joinWestmount } from "./westmount-grade.ts";
@@ -14,34 +15,34 @@ renisonGrade(collegeX, collegeRows);
 
 // The grid ends in short steps around Laurel Creek, leaving the existing
 // bridge abutments, shoreline, and Westmount homes on their own surfaces.
-export function collegeSite(x, z) {
+export function collegeSite(x: number, z: number) {
   if (
     x < collegeX[0] ||
-    x > collegeX.at(-1) ||
+    x > collegeX.at(-1)! ||
     z < collegeRows[0][0] ||
-    z > collegeRows.at(-1)[0]
+    z > collegeRows.at(-1)![0]
   )
     return false;
   for (const [w, n, e, s] of collegeBands)
     if (x >= w && x <= e && z >= n && z <= s) return true;
   return false;
 }
-export function collegeGrade(x, z) {
+export function collegeGrade(x: number, z: number) {
   if (x < resurrectionX[0]) {
-    if (x >= lionsX[0] && z >= lionsRows[0][0] && z <= lionsRows.at(-1)[0])
+    if (x >= lionsX[0] && z >= lionsRows[0][0] && z <= lionsRows.at(-1)![0])
       return gridHeight(x, z, lionsX, lionsRows);
     return;
   }
   if (
-    x <= resurrectionX.at(-1) &&
+    x <= resurrectionX.at(-1)! &&
     z >= resurrectionRows[0][0] &&
-    z <= resurrectionRows.at(-1)[0]
+    z <= resurrectionRows.at(-1)![0]
   )
     return gridHeight(x, z, resurrectionX, resurrectionRows);
   if (collegeSite(x, z)) return gridHeight(x, z, collegeX, collegeRows);
 }
 
-function gridHeight(x, z, stations, rows) {
+function gridHeight(x: number, z: number, stations: number[], rows: number[][]) {
   let i = 0,
     j = 0;
   while (stations[i + 1] < x) i++;
@@ -58,13 +59,13 @@ function gridHeight(x, z, stations, rows) {
   );
 }
 
-export function collegeGround(b, grass) {
+export function collegeGround(b: any, grass: MeshStandardMaterial) {
   drawGrid(b, grass, collegeX, collegeRows, collegeSite);
   drawGrid(b, grass, resurrectionX, resurrectionRows);
   drawGrid(b, grass, lionsX, lionsRows);
 }
 
-function drawGrid(b, grass, stations, rows, inside) {
+function drawGrid(b: any, grass: MeshStandardMaterial, stations: number[], rows: number[][], inside?: (x: any, z: any) => boolean) {
   for (let j = 0; j + 1 < rows.length; j++) {
     const a = rows[j],
       c = rows[j + 1];

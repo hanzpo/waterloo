@@ -222,7 +222,7 @@ export const triangles = [
 
 // Door centres already use project coordinates.
 // prettier-ignore
-export const uptownDoors = [
+export const uptownDoors = ([
   ["Knox", 1076.18702, 1288.23199, 1.633696, 0.1600],
   ["Knox", 1044.57025, 1288.72134, -1.507896, 0.1600],
   ["Knox", 1042.38458, 1288.85900, -1.507896, 0.1600],
@@ -242,7 +242,7 @@ export const uptownDoors = [
   ["TownSquare", 1114.7614, 1427.6068, -3.573599, 0.16],
   ["TownSquare", 1119.1969, 1432.0832, -3.535081, 0.16],
   ["WillisWay", 1189.5291, 1618.6819, 0.517398, 0.16],
-].map(([building, x, z, angle, y]) => ({
+] as [string, number, number, number, number][]).map(([building, x, z, angle, y]) => ({
   building, x, z, angle, y,
   kind: "shop",
   width: 2.03,

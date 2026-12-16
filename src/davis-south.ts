@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { flight, stairEdges, levelAt } from "./levels.ts";
 
 // W.G. Davis Computer Research Centre, UW 037. The two published
@@ -7,11 +8,11 @@ import { flight, stairEdges, levelAt } from "./levels.ts";
 // registered to the same 2018 LiDAR strip. Keep 2836D on this datum.
 export const southBounds = [215.865, 249.344, -12.262, 19.232];
 const [west, east, north, south] = southBounds;
-export const southPoint = (u, v) => [
+export const southPoint = (u: number, v: number): [number, number] => [
   west + ((east - west) * (u - 43)) / 732,
   north + ((south - north) * (v - 43)) / 682,
 ];
-export const groundPoint = (u, v) => [
+export const groundPoint = (u: number, v: number): [number, number] => [
   west + ((east - west) * (u - 107)) / 736,
   north + ((south - north) * (v - 129)) / 685,
 ];
@@ -66,7 +67,7 @@ const lobbySpan = 1.822;
 const [lobbyRight] = groundPoint(577, 681);
 // The two concrete cores sit on opposite sides of the annex. Walk
 // north along the turn at 1812, then south at 2812 or vice versa.
-export function annexStairs(decks) {
+export function annexStairs(decks: number[]) {
   return [false, true].map((n) => {
     const z = n ? -11.446 : 18.389,
       sign = n ? 1 : -1;
@@ -88,8 +89,24 @@ export function annexStairs(decks) {
     };
   });
 }
-export function southDoors([base, second, third]) {
-  const frame = (x, z, angle, width, y, name, clear, options = {}) => ({
+export function southDoors([base, second, third]: number[]) {
+  const frame = (
+    x: number,
+    z: number,
+    angle: number,
+    width: number,
+    y: number,
+    name: string,
+    clear: number,
+    options: {
+      internal?: boolean;
+      swing: number;
+      returnWidth?: number;
+      hinge?: number;
+      single?: boolean;
+      kind?: string;
+    } = {} as any,
+  ) => ({
     building: "DC",
     name,
     x,
@@ -194,11 +211,11 @@ export function southDoors([base, second, third]) {
     }),
   ];
 }
-export function southWing(decks) {
+export function southWing(decks: number[]) {
   const [base, second, third] = decks;
   const pairs = annexStairs(decks),
     rises = pairs.flatMap(({ up, back }) => [up, back]);
-  function surface(x, z, y) {
+  function surface(x: number, z: number, y: any) {
     if (z < near || z > south || x < west || x > east) return;
     if (z < far) {
       if (y > second - 1.12 && x >= l && x <= r)
@@ -212,7 +229,7 @@ export function southWing(decks) {
     }
     return levelAt(x, z, y, decks, rises);
   }
-  function location(x, z, y) {
+  function location(x: number, z: number, y: number) {
     if (surface(x, z, y) === undefined) return "";
     if (z < far)
       return y > 6.31 ? "DC · South bridge 3" : "DC 2835 · South bridge";
@@ -225,14 +242,25 @@ export function southWing(decks) {
     if (x > 237.193) return z > 12.94 ? "DC · 2836B" : "DC · 2837";
     return "Davis Centre · 2836";
   }
-  function walls(walls) {
+  function walls(walls: Walls) {
     const ground = walls.between(-2.18, 1.25),
       mezz = walls.between(3.193, 5.817),
       high = walls.between(7.14, 9.62);
     const rail = walls.between(second - 0.717, third + 1.193);
-    const add = (layer, a, b, c, d, thick = 0.059, tall = true) =>
-      layer.add([a, b], [c, d], thick, tall);
-    const batch = (layer, at, list) => {
+    const add = (
+      layer: Walls,
+      a: number,
+      b: number,
+      c: number,
+      d: number,
+      thick = 0.059,
+      tall = true,
+    ) => layer.add([a, b], [c, d], thick, tall);
+    const batch = (
+      layer: Walls,
+      at: (u: number, v: number) => [number, number],
+      list: number[][],
+    ) => {
       for (const [u, v, a, b] of list) {
         const [x, z] = at(u, a),
           [X, Z] = at(v, b);

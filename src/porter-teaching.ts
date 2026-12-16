@@ -1,4 +1,5 @@
 // Bookable rooms on the east side of LIB 03.
+import type { Build } from "./build.ts";
 import { MeshStandardMaterial } from "three";
 import { PI, canvas, textures as t } from "./build.ts";
 import { axes, floorWalls } from "./plan.ts";
@@ -15,7 +16,13 @@ const diffuser = new MeshStandardMaterial({
   emissive: 0xfff8e7,
   emissiveIntensity: 1.51,
 });
-export function troffer(b, x, z, top, w = 1.171) {
+export function troffer(
+  b: Build,
+  x: number,
+  z: number,
+  top: number,
+  w = 1.171,
+) {
   b.box(x, top - 0.008, z, w + 0.019, 0.017, 0.581, 0xd2cec6);
   b.box(x, top - 0.019, z, w, 0.012, 0.544, 0xffffff, 0, 0, 0, diffuser);
   b.box(x, top - 0.028, z, w, 0.007, 0.041, 0xc3bdb2);
@@ -23,9 +30,24 @@ export function troffer(b, x, z, top, w = 1.171) {
 
 // Front half and back half of a shared oak desk, set on opposite
 // wheeled frames. The centre seam runs between the opposing chairs.
-export function seminarDesk(b, [x, z, a], width, depth, oak = false) {
+export function seminarDesk(
+  b: Build,
+  [x, z, a]: number[],
+  width: number,
+  depth: number,
+  oak = false,
+) {
   const frame = axes(x, z, a);
-  const top = (u, y, v, w, h, d, c, mat) => {
+  const top = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+    mat?: MeshStandardMaterial,
+  ) => {
     const [xx, zz] = frame.point(u, v);
     b.box(xx, y, zz, w, h, d, c, a, 0, 0, mat);
   };
@@ -60,7 +82,14 @@ export function seminarDesk(b, [x, z, a], width, depth, oak = false) {
   floorWalls(b.walls, frame).rect(0, 0, width - 0.043, depth - 0.023, false);
 }
 
-function writingPanel(b, x, z, a, w, h = 1.166) {
+function writingPanel(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  w: number,
+  h = 1.166,
+) {
   const { point } = axes(x, z, a);
   // Suspended glass board, four visible stand-offs and pen shelf.
   b.box(x, 1.525, z, w, h, 0.025, 0xe1e5df, a, 0, 0, t.painted);
@@ -88,13 +117,27 @@ const screen = new MeshStandardMaterial({
   roughness: 0.213,
   color: 0x222730,
 });
-function display(b, x, z, side, mobile) {
+function display(
+  b: Build,
+  x: number,
+  z: number,
+  side: number,
+  mobile: boolean,
+) {
   const a = (side * PI) / 2;
   const w = mobile ? 1.752 : 1.864,
     h = mobile ? 1.025 : 1.087,
     y = mobile ? 1.322 : 1.513;
-  const part = (v, Y, u, W, H, D, C, m) =>
-    b.box(x + side * v, Y, z - side * u, W, H, D, C, a, 0, 0, m);
+  const part = (
+    v: number,
+    Y: number,
+    u: number,
+    W: number,
+    H: number,
+    D: number,
+    C: number,
+    m?: MeshStandardMaterial,
+  ) => b.box(x + side * v, Y, z - side * u, W, H, D, C, a, 0, 0, m);
   part(0, y, 0, w, h, 0.093, 0x17181a);
   part(0.051, y + 0.009, 0, w - 0.064, h - 0.091, 0.014, 0xffffff, screen);
   part(0.051, y - h / 2 + 0.025, 0, 0.09, 0.012, 0.014, 0x706b66);
@@ -119,7 +162,7 @@ function display(b, x, z, side, mobile) {
   );
 }
 
-function reel(b, x, z, drop) {
+function reel(b: Build, x: number, z: number, drop: number) {
   b.box(x, 2.833, z, 0.173, 0.045, 0.219, 0x5b5a56);
   b.pole(x, 2.733, z, 0.174, 0.125, ink, 0, 0, PI / 2);
   b.pole(x, 2.64 - drop / 2, z, 0.012, drop + 0.015, 0xcc9b35);
@@ -127,7 +170,7 @@ function reel(b, x, z, drop) {
   b.pole(x, 2.576 - drop, z, 0.063, 0.029, 0xe8b353);
 }
 
-function clock(b) {
+function clock(b: Build) {
   const x = 71.7612;
   b.pole(x, 2.097, 165.542, 0.343, 0.057, 0x2b2928, 0, PI / 2);
   let face = new MeshStandardMaterial({
@@ -142,7 +185,7 @@ function clock(b) {
       g.font = "bold 12px Arial";
       for (let j = 1; j <= 12; j++) {
         const a = (2 * PI * j) / 12;
-        g.fillText(j, 47 * Math.sin(a), 5 - 47 * Math.cos(a));
+        g.fillText(j as any, 47 * Math.sin(a), 5 - 47 * Math.cos(a));
       }
       g.rotate(0.13);
       g.fillRect(-1, -39, 2, 43);
@@ -155,7 +198,7 @@ function clock(b) {
 }
 
 // The printed easel sits in the corridor, clear of the return arc.
-function easel(b) {
+function easel(b: Build) {
   b.pole(73.788, 0.023, 178.012, 0.418, 0.046, white);
   b.tube([73.788, 0.046, 178.012], [73.788, 1.665, 177.831], 0.029, white);
   b.box(73.788, 1.324, 177.896, 0.43, 0.647, 0.035, 0xedece4, -0.12, -0.112);
@@ -189,7 +232,7 @@ function easel(b) {
   b.walls.add([73.788, 178.012], [73.788, 177.913], 0.17, false);
 }
 
-export function learningLab(b) {
+export function learningLab(b: Build) {
   windowWall(b, 0, 67.416, 74.816, 0x9c2c54);
   clock(b);
   for (const x of [70.104, 73.152]) troffer(b, x, 179.527, 2.855);
@@ -207,7 +250,7 @@ export function learningLab(b) {
     [72.874, 170.631, 0.259],
     [72.846, 173.701, 0.352],
   ])
-    reel(b, ...args);
+    reel(b, ...(args as [number, number, number]));
   for (const at of learningTables) seminarDesk(b, at, 1.765, 1.214, true);
   seminarDesk(b, [68.591, 173.767, 0.037], 1.349, 0.691);
   b.box(68.573, 0.562, 174.079, 1.187, 0.293, 0.025, 0xc9c5bb, 0.037);
@@ -258,7 +301,7 @@ export function learningLab(b) {
   easel(b);
 }
 
-function markerStand(b, x, z, a) {
+function markerStand(b: Build, x: number, z: number, a: number) {
   // Small mobile marker board in the Daily Bulletin close-up.
   b.box(x, 1.271, z, 0.497, 0.69, 0.041, 0x959595, a);
   b.box(x, 1.248, z, 0.461, 0.607, 0.05, 0xf0efe9, a);
@@ -273,7 +316,7 @@ function markerStand(b, x, z, a) {
   b.walls.add([x, z], [x, z], 0.16, false);
 }
 
-export function sandbox(b) {
+export function sandbox(b: Build) {
   windowWall(b, -PI / 2, 182.019, 194.09, 0xe1ded7, 2.866);
   for (const z of [183.794, 187.452, 190.5, 193.548])
     for (const x of [78.636, 81.074, 84.122]) {

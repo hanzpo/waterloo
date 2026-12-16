@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
 import * as T from "three";
 import { PI, textures as t } from "./build.ts";
 import { westApproach } from "./student-floor.ts";
@@ -22,7 +24,7 @@ const navy = 0x424e5c;
 const rubber = 0x252426;
 const alloy = 0xb6b0a6;
 
-function bikeCentre(b) {
+function bikeCentre(b: Build) {
   b.box(-15.668, 1.075, 23.682, 0.707, 0.099, 1.815, 0xae8860);
   b.box(-15.659, 0.494, 23.682, 0.59, 0.966, 1.744, frame);
   b.walls.rect(-15.668, 23.682, 0.702, 1.827);
@@ -47,7 +49,7 @@ function bikeCentre(b) {
     for (let i = 0; i < 7; i++)
       b.box(-15.209, 1.533, z, 0.004, 0.552, 0.004, alloy, 0, (i * PI) / 7);
   }
-  const tube = ([z, y], [r, h], d = 0.034, c = 0x315365) =>
+  const tube = ([z, y]: number[], [r, h]: number[], d = 0.034, c = 0x315365) =>
     b.tube([-15.244, y, z], [-15.244, h, r], d, c);
   const seat = [23.461, 1.976],
     crank = [23.581, 1.472],
@@ -69,7 +71,7 @@ function bikeCentre(b) {
   }
 }
 
-function vestibule(b) {
+function vestibule(b: Build) {
   // WUSA's route from the service drive. The right side of 0501 is
   // a convector, the opposite side is painted concrete block.
   for (const [v, c] of [
@@ -157,7 +159,7 @@ function vestibule(b) {
   for (const z of [18.924, 22.032]) spot(b, -13.29, 2.416, z);
 }
 
-function cibc(b, add) {
+function cibc(b: Build, add: (index: number, u: number, v: number, face: number, w?: number, front?: number, level?: number) => void) {
   // Walk into the tiled ATM alcove. Its red reveal is set behind the
   // glass bank partition on the far side of the 0106 shopfront.
   b.floor(rectangle(-8.141, -4.193, -5.063, 1.884), 0.011, t.quartz);
@@ -189,7 +191,7 @@ function cibc(b, add) {
   add(2, -7.028, -3.136, 0, 0, 1.135);
 }
 
-function thrift(b, add) {
+function thrift(b: Build, add: (index: number, u: number, v: number, face: number, w?: number, front?: number, level?: number) => void) {
   const ink = 0x35424e;
   partition(b, [-16.47, -10.641], [-11.001, -10.641], ceiling, 0xdec991);
   partition(b, [-16.47, -0.054], [-10.83, -0.054], ceiling, 0xeae6da);
@@ -215,7 +217,7 @@ function thrift(b, add) {
     0xc8a586, 0x59304c, 0x485662, 0x35716e, 0x44494a, 0xe0d5c6, 0x703e24,
     0x6c7988, 0xbdb18a,
   ];
-  const rack = (u, v, reverse) => {
+  const rack = (u: number, v: number, reverse: boolean) => {
     for (const sign of [-1, 1]) {
       const z = v + sign * 0.826;
       b.pole(u, 0.762, z, 0.039, 1.52, alloy);
@@ -259,7 +261,7 @@ function thrift(b, add) {
     taskLight(b, -13.438, 2.884, v, 1.627);
 }
 
-function physiotherapy(b, add) {
+function physiotherapy(b: Build, add: (index: number, u: number, v: number, face: number, w?: number, front?: number, level?: number) => void) {
   // The cross-passage 0502 turns past the clinic's recessed single leaf.
   partition(b, [-7.914, -12.945], [-7.914, -15.756], ceiling, chalk);
   partition(b, [-7.914, -12.945], [1.372, -12.945], ceiling, chalk);
@@ -285,7 +287,7 @@ function physiotherapy(b, add) {
   add(3, 5.143, -15.269, -east, 0, 0.931);
 }
 
-function corridor(b) {
+function corridor(b: Build) {
   // Navy reveals, white block infill and the two yellow cupboard doors
   // on the kink in the route from the Bike Centre to Imprint.
   partition(b, [-14.892, 19.413], [-14.892, 5.952], ceiling, chalk);
@@ -347,7 +349,7 @@ function corridor(b) {
   });
 }
 
-export function lowerLane(b, world) {
+export function lowerLane(b: Build, world: World) {
   const add = service(b, world, "SLCB");
   for (let i = 0; i < westApproach.length - 1; i++) {
     const a = westApproach[i],

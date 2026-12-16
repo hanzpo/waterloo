@@ -1,3 +1,8 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -5,7 +10,7 @@ import { frontageMesh } from "./king-student-mesh.ts";
 import { wesSite } from "./wes-graham-city.ts";
 import { wesGrounds } from "./wes-graham-grounds.ts";
 
-const images = {
+const images: Record<string, number[]> = {
   glass: [0, 0, 24, 14], concrete: [24, 0, 8, 8], sap: [24, 8, 8, 4], canopy: [24, 12, 8, 2],
   vestibule: [0, 14, 8, 8], entry: [8, 14, 5, 8], service: [13, 14, 4, 8],
   pier: [17, 14, 4, 8], grille: [21, 14, 6, 4], fan: [21, 18, 6, 4],
@@ -25,10 +30,10 @@ const { point } = wesSite;
 const west = -37.82, east = 34.76, back = -38.08, front = -1.49;
 const ridge = 15.26, glass = 14.52, roof = 14.2;
 const metal = 0xafb8bb, charcoal = 0x253034;
-let material;
+let material: MeshStandardMaterial;
 
-function cylinder(m, x, z, radius, top) {
-  const ring = [];
+function cylinder(m: FrontageMesh, x: number, z: number, radius: number, top: number) {
+  const ring: Point[] = [];
   for (let i = 0; i < 12; i++) {
     const a = -i * Math.PI / 6;
     ring.push(point(x + radius * Math.cos(a), z + radius * Math.sin(a)));
@@ -38,14 +43,14 @@ function cylinder(m, x, z, radius, top) {
   m.collision(point(x, z), point(x, z), radius, -0.2, top);
 }
 
-function ribbon(m, a, b, n, name = "bay", y = 0, h = glass) {
+function ribbon(m: FrontageMesh, a: Point, b: Point, n: number, name = "bay", y = 0, h = glass) {
   const f = m.face(a, b);
   for (let i = 0; i < n; i++)
     f.panel(f.length * i / n, f.length * (i + 1) / n, y, h, name + (i % 8));
   f.stop(0, f.length);
 }
 
-function lobby(m, f, l, r, recess, h, parking) {
+function lobby(m: FrontageMesh, f: Frontage, l: number, r: number, recess: number, h: number, parking: boolean) {
   const mid = (l + r) / 2;
   for (const [a, b] of [[l, mid - 1.45], [mid + 1.45, r]])
     f.bays(a, b, 0, 4.14, Math.ceil((b - a) / 4.5), 1, "vestibule", recess);
@@ -63,7 +68,7 @@ function lobby(m, f, l, r, recess, h, parking) {
   }
 }
 
-function curtain(m, parking) {
+function curtain(m: FrontageMesh, parking: boolean) {
   const l = parking ? -19.42 : 22.86, r = parking ? 24.86 : -16.46;
   const v = parking ? front : -45.44;
   const f = m.face(point(l, v), point(r, v));
@@ -71,7 +76,7 @@ function curtain(m, parking) {
   const first = n / 2 - (parking ? 2 : 3), last = n - first;
   const recess = parking ? -1.06 : -5.22;
   const h = parking ? 7.26 : 4.14;
-  const arc = [];
+  const arc: Point[] = [];
   for (let i = 0; i <= n; i++) {
     const u = i * step, offset = (parking ? 2.32 : -2.84) * 4 * (i / n) * (1 - i / n);
     arc.push(f.point(u, offset));
@@ -108,7 +113,7 @@ function curtain(m, parking) {
   }
 }
 
-function face(m) {
+function face(m: FrontageMesh) {
   const f = m.face(point(0, front), point(1, front));
   for (const [l, r] of [[west, -19.42], [24.86, east]]) {
     if (l === west) {
@@ -128,7 +133,7 @@ function face(m) {
   curtain(m, false);
 }
 
-function wings(m) {
+function wings(m: FrontageMesh) {
   for (const [x, dir, end, neck, nose, tail] of [
     [east, 1, 30.22, 37.58, 49.88, 39.66], [west, -1, -23.82, -41.38, -53.04, -42.22],
   ]) {
@@ -177,13 +182,13 @@ function wings(m) {
   }
 }
 
-function mechanical(m) {
+function mechanical(m: FrontageMesh) {
   const f = m.face(point(0, 0), point(1, 0));
   for (const [a, b] of [
     [[west, front], [east, front]], [[east, front], [east, back]],
     [[east, back], [west, back]], [[west, back], [west, front]],
   ]) {
-    const edge = m.face(point(...a), point(...b));
+    const edge = m.face(point(...(a as [number])), point(...(b as [number])));
     m.quad(edge.point(0.26, -0.26), edge.point(0), edge.point(edge.length), edge.point(edge.length - 0.26, -0.26), ridge, ridge, metal);
     edge.panel(edge.length - 0.26, 0.26, roof, ridge, "cap", -0.26);
   }
@@ -214,7 +219,7 @@ function mechanical(m) {
   f.box(1.31, 3.7, roof, 15.86, -32.37, -28.62, "grille", "steel", true);
 }
 
-export function wesGraham(key, data, group, edges, details, road, path) {
+export function wesGraham(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-1_-3") return data;
   if (!material) {
     const map = texture("art/WesGraham");

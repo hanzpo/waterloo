@@ -2,12 +2,18 @@
 // to the four sheets. The stepped edge at 300.5 carries the open stair.
 export const ev3Floors = [-2.769, 1.246, 6.205, 11.185];
 export const ceiling = [0.618, 4.633, 9.998, 15.004];
-export const ev3Doors = [];
-export const partitions = [];
-export const seals = [];
-export const exterior = [];
+export const ev3Doors: any[] = [];
+export const partitions: any[] = [];
+export const seals: any[] = [];
+export const exterior: { n: number; a: number[]; b: number[]; d: number }[] =
+  [];
 const [g, m, t, f] = ev3Floors;
-export const rect = (l, n, r, s) => [
+export const rect = (
+  l: number,
+  n: number,
+  r: number,
+  s: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [l, n],
   [r, n],
   [r, s],
@@ -54,7 +60,12 @@ export const plates = [
 ];
 // The 03 south service zone houses EV2's old roof and transfer structure.
 // The two additional 04 atria are enclosed glazed wells.
-export const openings = [
+export const openings: [
+  [number, number],
+  [number, number],
+  [number, number],
+  [number, number],
+][][] = [
   [],
   [],
   [rect(-99.699, 300.578, -78.272, 305.991)],
@@ -66,13 +77,21 @@ export const openings = [
 ];
 // One cut controls both jambs, the moving hinge axis and the wall collider.
 // X-increasing segments face south. Z-increasing segments face west.
-function wall(n, a, b, finish, portals = [], d = 0.14) {
+function wall(
+  n: number,
+  a: number[],
+  b: number[],
+  finish: string,
+  portals: any = [],
+  d = 0.14,
+) {
   const y = ev3Floors[n],
     vertical = a[0] === b[0],
     i = vertical ? 1 : 0;
-  const ends = (v) => (vertical ? [a[0], v] : [v, a[1]]);
+  const ends = (v: number): [number, number] =>
+    vertical ? [a[0], v] : [v, a[1]];
   const list = finish === "exterior" ? exterior : partitions;
-  function strip(l, r, head = 0) {
+  function strip(l: number, r: number, head = 0) {
     if (r - l > 0.001)
       list.push({ a: ends(l), b: ends(r), y, n, d, finish, head });
   }
@@ -118,8 +137,45 @@ function wall(n, a, b, finish, portals = [], d = 0.14) {
   }
   strip(from, b[i]);
 }
-const X = (n, z, l, r, ...p) => wall(n, [l, z], [r, z], ...p);
-const Z = (n, x, a, b, ...p) => wall(n, [x, a], [x, b], ...p);
+const X = (
+  n: number,
+  z: number,
+  l: number,
+  r: number,
+  ...p: (
+    | [
+        string,
+        number,
+        number,
+        string,
+        number?,
+        { crown?: number; hinge?: number }?,
+      ][]
+    | string
+    | number
+    | (string | number)[][]
+  )[]
+) =>
+  (wall as any)(
+    n,
+    [l, z],
+    [r, z],
+    ...(p as [
+      | string
+      | number
+      | (string | number)[][]
+      | [
+          string,
+          number,
+          number,
+          string,
+          (number | undefined)?,
+          ({ crown?: number; hinge?: number } | undefined)?,
+        ][],
+    ] as any),
+  );
+const Z = (n: number, x: number, a: number, b: number, ...p: any[]) =>
+  wall(n, [x, a], [x, b], ...(p as [any]));
 const out = "exterior";
 const paired = { assist: true, crown: 2.333 };
 X(
@@ -164,7 +220,7 @@ for (let n = 1; n < 4; n++) {
       354.044,
       out,
       n === 2
-        ? [
+        ? ([
             [
               "3229 terrace",
               342.987,
@@ -173,7 +229,14 @@ for (let n = 1; n < 4; n++) {
               1,
               { hinge: 1, crown: 2.174 },
             ],
-          ]
+          ] as [
+            string,
+            number,
+            number,
+            string,
+            number,
+            { hinge: number; crown: number },
+          ][])
         : [],
     );
     X(n, 353.873, -106.034, -77.024, out);
@@ -189,7 +252,16 @@ for (let n = 0; n < 4; n++) {
     353.151,
     360.214,
     out,
-    n === 0 ? [["1832", 354.84, 1.049, "exit", 1, { hinge: -1 }]] : [],
+    n === 0
+      ? ([["1832", 354.84, 1.049, "exit", 1, { hinge: -1 }]] as [
+          string,
+          number,
+          number,
+          string,
+          number,
+          { hinge: number },
+        ][])
+      : [],
   );
   Z(n, -73.504, 353.151, 360.214, out);
   X(n, 360.214, -76.974, -73.504, out);
@@ -288,10 +360,10 @@ for (let n = 2; n < 4; n++) {
     297.807,
     "linen",
     n === 2
-      ? [
+      ? ([
           ["3406", 285.546, 1.036, "class", 1, { hinge: -1 }],
           ["3408", 297.168, 1.039, "class", 1, { hinge: -1 }],
-        ]
+        ] as [string, number, number, string, number, { hinge: number }][])
       : [],
   );
   if (n === 2) {
@@ -325,7 +397,7 @@ X(3, 297.806, -85.927, -79.104, "linen");
 
 // South of the atrium, keep offices behind their corridor fronts. The
 // third-storey lounge connects directly to a glazed door onto the patio.
-const closed = (rows) =>
+const closed = (rows: number[][]) =>
   rows.map(([id, p]) => [String(id), p, 0.952, "closed"]);
 for (let n = 2; n < 4; n++) {
   Z(

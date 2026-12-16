@@ -1,3 +1,7 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Group } from "three";
+import type { Detail, Edge } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
@@ -17,9 +21,9 @@ const images = {
   bin: [28, 22, 4, 4],
   lamp: [26, 5, 6, 3],
 };
-let metal, glass;
+let metal: MeshStandardMaterial, glass: MeshStandardMaterial;
 
-function furniture(f, box, { bench, bin }) {
+function furniture(f: Frontage, box: (l: number, r: number, y: number, h: number, b: number, a: number, skin: string, trim?: string) => void, { bench, bin }: { bench: any; bin: any }) {
   if (bin) {
     const [x, d] = bin;
     box(x - 0.225, x + 0.225, pavement - 0.006, 0.142, d - 0.225, d + 0.225, "dark");
@@ -40,7 +44,7 @@ function furniture(f, box, { bench, bin }) {
   f.stop(u - 0.704, u + 0.704, v, 0.229, -0.035, 0.866);
 }
 
-function canopy(mesh, panes, f, box, stop, bottom, post, front) {
+function canopy(mesh: FrontageMesh, panes: FrontageMesh, f: Frontage, box: (l: number, r: number, y: number, h: number, b: number, a: number, skin: string, trim?: string) => void, stop: any, bottom: number, post: number, front: number) {
   const { point, width, depth, rise, bays } = stop;
   const edge = width / 2,
     lip = depth / 2;
@@ -73,7 +77,7 @@ function canopy(mesh, panes, f, box, stop, bottom, post, front) {
   } else {
     box(-edge, edge, bottom, cap, -lip, lip, band);
     const n = barrel ? 8 : rise > 0.15 ? 6 : 4;
-    const curve = (t) => cap + 0.012 + (rise - 0.012) * Math.sin((Math.PI * t) / n);
+    const curve = (t: number) => cap + 0.012 + (rise - 0.012) * Math.sin((Math.PI * t) / n);
     for (let j = 0; j < n; j++) {
       const a = -lip + (j * depth) / n,
         b = -lip + ((j + 1) * depth) / n;
@@ -106,10 +110,10 @@ function canopy(mesh, panes, f, box, stop, bottom, post, front) {
   }
 }
 
-function shelter(mesh, panes, stop) {
+function shelter(mesh: FrontageMesh, panes: FrontageMesh, stop: any) {
   const { point, width, depth, height, rise, bays } = stop;
   const f = mesh.face(point(0, 0), point(1, 0));
-  const box = (l, r, y, h, b, a, skin, trim = skin) => f.box(l, r, y, h, b, a, skin, trim, true);
+  const box = (l: number, r: number, y: number, h: number, b: number, a: number, skin: string, trim = skin) => f.box(l, r, y, h, b, a, skin, trim, true);
   const post = width / 2 - 0.153,
     front = depth / 2 - 0.186;
   const beam = pavement + height - rise - 0.127;
@@ -136,7 +140,7 @@ function shelter(mesh, panes, stop) {
   furniture(f, box, stop);
 }
 
-export function kingWestShelters(key, group, edges, details) {
+export function kingWestShelters(key: string, group: Group, edges: Edge[], details: Detail[]) {
   const stops = kingWestStops[key];
   if (!stops) return;
   if (!metal) {
@@ -156,8 +160,8 @@ export function kingWestShelters(key, group, edges, details) {
     const mesh = frontageMesh(group, edges, { images, material: metal });
     const panes = frontageMesh(group, edges, { images, material: glass });
     shelter(mesh, panes, stop);
-    const frame = mesh.finish("King West shelter " + stop.id);
-    const glasswork = panes.finish("King West glazing " + stop.id);
+    const frame = mesh.finish("King West shelter " + stop.id)!;
+    const glasswork = panes.finish("King West glazing " + stop.id)!;
     glasswork.castShadow = false;
     details.push((p, phone) => {
       const d = (p.x - stop.x) ** 2 + (p.z - stop.z) ** 2;

@@ -23,17 +23,17 @@ export const slopes = toe.map((a, i) => {
   return [a, toe[next], crest[next], crest[i], i === 5 ? "asphalt" : "grass"];
 });
 
-function cross(a, b, x, z) {
-  return (x - a[0]) * (b[1] - a[1]) - (z - a[1]) * (b[0] - a[0]);
+function cross(a: number[] | string, b: number[] | string, x: number, z: number) {
+  return (x - (a[0] as number)) * ((b[1] as number) - (a[1] as number)) - (z - (a[1] as number)) * ((b[0] as number) - (a[0] as number));
 }
 
-function ratio(a, b, c, x, z) {
+function ratio(a: number[] | string, b: number[] | string, c: number[] | string, x: number, z: number) {
   const t = cross(a, b, x, z);
   if (t < -1e-8 || cross(b, c, x, z) < -1e-8 || cross(c, a, x, z) < -1e-8) return;
-  return Math.max(0, Math.min(1, t / cross(a, b, ...c)));
+  return Math.max(0, Math.min(1, t / (cross as any)(a, b, ...((c as [(string | number), (string | number)]) as any))));
 }
 
-export function kingWeberLevel(x, z) {
+export function kingWeberLevel(x: number, z: number) {
   if (x < 1756 || x > 1850 || z < -555 || z > -456) return;
   if (z > -492) {
     if (z < -460 || x > 1761) return;
@@ -151,7 +151,7 @@ export const walks = {
 };
 
 const parking = [...Object.values(lots), ...Object.values(walks)];
-export function weberPavement(x, z) {
+export function weberPavement(x: number, z: number) {
   if (x < 1756 || x > 2094 || z > -449 || z < -1027) return false;
   return onPlan(x, z, toe) || parking.some((lot) => onPlan(x, z, lot));
 }

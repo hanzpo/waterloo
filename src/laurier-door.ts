@@ -1,10 +1,12 @@
+import type { Build } from "./build.ts";
+import type { BufferGeometry, Group } from "three";
 import { Mesh, MeshStandardMaterial, PlaneGeometry } from "three";
 import { texture } from "./build.ts";
 
 // The operator sticker is one printed image bonded to each face of the
 // active glass leaf. The batcher tracks labels relative to the moving hinge.
-let sticker, wordmark, entry;
-export function laurierLeaf(leaf, width, side, glass, metal = 0xb2b3ad, solidBase = false) {
+let sticker: Mesh<BufferGeometry, MeshStandardMaterial>, wordmark: Mesh<BufferGeometry, MeshStandardMaterial>, entry: Mesh<BufferGeometry, MeshStandardMaterial>;
+export function laurierLeaf(leaf: Build, width: number, side: number, glass: MeshStandardMaterial, metal = 0xb2b3ad, solidBase = false) {
   const x = (-side * width) / 2;
   const field = width - 0.092;
   for (const edge of [-1, 1])
@@ -60,7 +62,7 @@ export function laurierLeaf(leaf, width, side, glass, metal = 0xb2b3ad, solidBas
   }
 }
 
-export function laurierDecal(group, centre) {
+export function laurierDecal(group: Group, centre: number) {
   if (!sticker) {
     const map = texture("art/LAZ-operator");
     const material = new MeshStandardMaterial({
@@ -74,7 +76,7 @@ export function laurierDecal(group, centre) {
   stick(group, centre, sticker, 1.504);
 }
 
-export function libraryWordmark(group, centre) {
+export function libraryWordmark(group: Group, centre: number) {
   if (!wordmark) {
     const material = new MeshStandardMaterial({
       map: texture("art/WLL-glass"),
@@ -87,7 +89,7 @@ export function libraryWordmark(group, centre) {
   stick(group, centre, wordmark, 1.26);
 }
 
-export function philsEntry(group, centre) {
+export function philsEntry(group: Group, centre: number) {
   if (!entry) {
     const material = new MeshStandardMaterial({
       map: texture("art/PHIL-entry"),
@@ -101,7 +103,7 @@ export function philsEntry(group, centre) {
 }
 
 // The pub has paired timber leaves with a small inset light and no operator.
-export function mortysLeaf(leaf, width, side, glass) {
+export function mortysLeaf(leaf: Build, width: number, side: number, glass: MeshStandardMaterial) {
   const x = -side * width * 0.5, oak = 0x80402a, edge = 0x613322;
   const field = width - 0.413;
   leaf.box(x, 0.572, 0, width - 0.006, 1.12, 0.081, oak);
@@ -121,8 +123,8 @@ export function mortysLeaf(leaf, width, side, glass) {
   }
 }
 
-let hours;
-export function mortysHours(group, centre) {
+let hours: Mesh<BufferGeometry, MeshStandardMaterial>;
+export function mortysHours(group: Group, centre: number) {
   if (!hours) {
     const material = new MeshStandardMaterial({
       map: texture("art/K272-hours"),
@@ -136,8 +138,8 @@ export function mortysHours(group, centre) {
 
 // The outer pair is half glazed. The notice is rectified from Laurier’s
 // entrance tour. Only the inner pair has the automatic operator sticker.
-let residenceNotice;
-export function macdonaldNotice(group, centre) {
+let residenceNotice: Mesh<BufferGeometry, MeshStandardMaterial>;
+export function macdonaldNotice(group: Group, centre: number) {
   if (!residenceNotice) {
     const material = new MeshStandardMaterial({
       map: texture("art/WMD-notice"),
@@ -149,7 +151,7 @@ export function macdonaldNotice(group, centre) {
   stick(group, centre, residenceNotice, 1.622);
 }
 
-export function macdonaldRoom(leaf, width) {
+export function macdonaldRoom(leaf: Build, width: number) {
   leaf.box(width / 2, 1.233, 0, width - 0.005, 2.441, 0.078, 0xc9a371);
   for (const face of [-1, 1]) {
     leaf.box(width - 0.101, 1.061, face * 0.051, 0.077, 0.221, 0.031, 0xa6a49a);
@@ -160,8 +162,8 @@ export function macdonaldRoom(leaf, width) {
 
 // The Wellness Centre's blue operator print and posted hours are on
 // opposite leaves. Each side stays attached when the doors swing.
-let wellnessOperator, wellnessHours;
-export function wellnessDecals(group, centre, side) {
+let wellnessOperator: Mesh<BufferGeometry, MeshStandardMaterial>, wellnessHours: Mesh<BufferGeometry, MeshStandardMaterial>;
+export function wellnessDecals(group: Group, centre: number, side: number) {
   if (!wellnessOperator) {
     wellnessOperator = new Mesh(
       new PlaneGeometry(0.19, 0.252),
@@ -178,8 +180,8 @@ export function wellnessDecals(group, centre, side) {
   else stick(group, centre, wellnessHours, 1.718);
 }
 
-let bhimasPrint;
-export function bhimasMark(group, centre) {
+let bhimasPrint: Mesh<BufferGeometry, MeshStandardMaterial>;
+export function bhimasMark(group: Group, centre: number) {
   if (!bhimasPrint) {
     const material = new MeshStandardMaterial({
       map: texture("art/K262-glass"),
@@ -193,8 +195,8 @@ export function bhimasMark(group, centre) {
 }
 
 // Each leaf carries half of the continuous vinyl wave on the King entrance.
-let osmowsPrints;
-export function osmowsMark(group, centre, side) {
+let osmowsPrints: Mesh<BufferGeometry, MeshStandardMaterial>[];
+export function osmowsMark(group: Group, centre: number, side: number) {
   if (!osmowsPrints) {
     const material = new MeshStandardMaterial({
       map: texture("art/K210-glass"),
@@ -213,7 +215,7 @@ export function osmowsMark(group, centre, side) {
   stick(group, centre, osmowsPrints[side < 0 ? 0 : 1], 1.208);
 }
 
-function stick(group, centre, print, y) {
+function stick(group: Group, centre: number, print: Mesh<BufferGeometry, MeshStandardMaterial>, y: number) {
   for (const direction of [-1, 1]) {
     const label = print.clone();
     label.position.set(centre, y, direction * 0.011);

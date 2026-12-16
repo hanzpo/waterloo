@@ -1,11 +1,14 @@
+import type { GroundSheet } from "./types.ts";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { hallSite } from "./columbia-hall-city.ts";
 
 const { point, local } = hallSite;
 const pole = 0xb7b4a9;
 
-function walks(m, path) {
-  const pave = (ring) => path.polygon(ring.map(([x, z]) => point(x, z)), 0.019);
-  const columbia = (x) => local(x, -486.5 + Math.max(0, 0.015 * (x + 2222)));
+function walks(m: FrontageMesh, path: GroundSheet) {
+  const pave = (ring: [number[] | Point, number[], number[], number[], number[]?, number[]?, number[]?, number[]?, number[]?, number[]?, number[]?, number[]?, (number[] | Point)?, number[]?, number[]?, (number[] | Point)?, number[]?, number[]?, Point?]) => path.polygon(ring.map(([x, z]: any) => point(x, z)), 0.019);
+  const columbia = (x: number) => local(x, -486.5 + Math.max(0, 0.015 * (x + 2222)));
   const sw = columbia(-2220.89), se = columbia(-2204.64);
   m.quad(point(...sw), point(...se), point(se[0], 1.05), point(sw[0], 1.05), 0.019, 0.019, "apron");
   pave([
@@ -31,13 +34,13 @@ function walks(m, path) {
     [[35.28, -16.01], [36.19, -7.23]], [[36.19, -7.23], [35.72, -2.17]],
     [[35.72, -2.17], [27.5, -2.17]],
   ]) {
-    const f = m.face(point(...a), point(...b));
+    const f = m.face(point(...(a as [number])), point(...(b as [number])));
     f.bays(0, f.length, 0, 1.86, Math.ceil(f.length / 4), 1, "timber");
     f.stop(0, f.length, 0, 0.05, -0.2, 1.86);
   }
 }
 
-function board(m) {
+function board(m: FrontageMesh) {
   const f = m.face(point(-13.08, 6.15), point(-12.67, 3.19));
   f.panel(0.12, f.length - 0.12, 0.32, 1.96, "board", 0.1);
   f.deck(0.12, f.length - 0.12, -0.1, 0.1, 1.96, "back");
@@ -52,7 +55,7 @@ function board(m) {
   for (const [x, z, top] of [[-11.79, 3.09, 7.46], [-10.45, 2.64, 6.25], [-9.1, 2.17, 6.25]]) {
     front.box(x - 0.045, x + 0.045, 0, top, z - 0.045, z + 0.045, pole, pole, true);
     front.stop(x, x, z, 0.07, 0, top);
-    const fabric = (t, width, h, skin) => {
+    const fabric = (t: number, width: number, h: number, skin: string) => {
       const a = point(x + 0.045, z), b = point(x + width, z - 0.52);
       m.quad(a, b, b, a, [t - h, t - h - 0.37], [t - 0.31, t], skin);
     };
@@ -64,7 +67,7 @@ function board(m) {
   }
 }
 
-function parking(m) {
+function parking(m: FrontageMesh) {
   const start = point(-50.42, -37.29), end = point(21.86, -57.93);
   const f = m.face(start, end);
   for (let i = 0; i <= 26; i++) {
@@ -76,7 +79,7 @@ function parking(m) {
   visitor.deck(15.1, 16.56, -2.1, -0.64, 0.028, "accessible");
 }
 
-export function hallGrounds(m, path) {
+export function hallGrounds(m: FrontageMesh, path: GroundSheet) {
   walks(m, path);
   board(m);
   parking(m);

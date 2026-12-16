@@ -9,23 +9,23 @@ export const brickerDoors = [
 ];
 export const brickerCut = gradeCut.map(([u, v]) => bricker.point(u, v));
 
-const halls = [
+const halls = ([
   ["BA101", -21.324, 4.366, 0.078],
   ["BA102", -20.461, -5.08, 0.242],
-].map(([name, u, v, a]) => ({ name, c: Math.cos(a), s: Math.sin(a), u, v }));
+] as [string, number, number, number][]).map(([name, u, v, a]) => ({ name, c: Math.cos(a), s: Math.sin(a), u, v }));
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1308 || x > 1392 || z < 443 || z > 488) return;
   return bricker.local(x, z);
 }
 
-function inside(u, v, row) {
+function inside(u: number, v: number, row: [number, number, number, number, number, number[][]]) {
   return u >= row[1] && v >= row[2] && u <= row[3] && v <= row[4] && onPlan(u, v, row[5]);
 }
 
 // Each lecture hall widens towards its own rear wall. The main corridor
 // between the front doors stays at the same level as both teaching consoles.
-function theatre(u, v) {
+function theatre(u: number, v: number) {
   if (u > -19) return;
   for (const hall of halls) {
     const x = u - hall.u, z = v - hall.v;
@@ -35,7 +35,7 @@ function theatre(u, v) {
   }
 }
 
-export function brickerLevel(x, z) {
+export function brickerLevel(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -55,7 +55,7 @@ export function brickerLevel(x, z) {
   }
 }
 
-export function brickerName(x, z) {
+export function brickerName(x: number, z: number) {
   const p = site(x, z);
   if (!p || !inside(...p, surfaces[0])) return "";
   const [u, v] = p;

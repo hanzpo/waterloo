@@ -4,7 +4,7 @@ export const young = axes(1555.9, 418.9, -Math.asin(0.285001746));
 export const porch = { r: 15.42, start: 684.08, end: 687.52, y: 0.415, tread: 0.34 };
 export const caesar = { north: 643.58, south: 648.06, west: 6.74, east: 19.08, y: 0.135 };
 
-export function kingYoungLevel(x, z) {
+export function kingYoungLevel(x: number, z: number) {
   if (x < 1365 || x > 1406 || z < 1032 || z > 1093) return;
   const [r, s] = young.local(x, z);
   const p = porch, c = caesar;

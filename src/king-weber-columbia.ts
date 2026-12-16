@@ -1,3 +1,5 @@
+import type { Point } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { lobby, slopes, kingWeberLevel, lots } from "./king-weber-grade.ts";
 import { apron, stalls, belt } from "./king-weber-lots.ts";
 
@@ -9,7 +11,7 @@ const lawn = 0xb9ffb6;
 const ivory = 0xede5db;
 const bays = [0xf8f7f4, 0xe3dfda, 0xffffff, 0xf1ede7, 0xe9e7e4];
 
-function balcony(main, f, l, r) {
+function balcony(main: FrontageMesh, f: Frontage, l: number, r: number) {
   const back = -1.87;
   f.bays(l, r, first, lounge, 1, 18, "recess", back, bays);
   for (let i = 0; i < 18; i++) {
@@ -25,7 +27,7 @@ function balcony(main, f, l, r) {
   }
 }
 
-function tower(main, detail) {
+function tower(main: FrontageMesh, detail: FrontageMesh) {
   const corners = [[1772.6, -511.9], [1820.2, -511.9], [1820.2, -538.4], [1772.6, -538.4]];
   for (let i = 0; i < 4; i++) {
     const a = corners[i], b = corners[(i + 1) % 4];
@@ -58,8 +60,8 @@ function tower(main, detail) {
       for (const [x, sign] of [[0, 1], [width, -1]]) {
         const p = f.point(x), q = f.point(x, -1.72);
         const r = f.point(x + sign * 6.4, -1.72);
-        main.wall(...(sign > 0 ? [q, p] : [p, q]), lobby, first - 0.16, "flutes");
-        main.wall(...(sign > 0 ? [r, q] : [q, r]), lobby, first - 0.16, "concrete");
+        main.wall(...((sign > 0 ? [q, p] : [p, q]) as [Point, Point]), lobby, first - 0.16, "flutes");
+        main.wall(...((sign > 0 ? [r, q] : [q, r]) as [Point, Point]), lobby, first - 0.16, "concrete");
         main.collision(q, p);
         main.collision(q, r);
       }
@@ -91,7 +93,7 @@ function tower(main, detail) {
     detail.face(corners[0], corners[1]).panel(x, x + 1.68, roof + 0.67, roof + 1.78, "louver", -10.12);
 }
 
-function lamp(main, detail, x, z, address = false) {
+function lamp(main: FrontageMesh, detail: FrontageMesh, x: number, z: number, address = false) {
   const y = kingWeberLevel(x, z) ?? 0;
   const f = main.face([x, z], [x + 0.31, z - 0.95]);
   const g = detail.face([x, z], [x + 0.31, z - 0.95]);
@@ -109,7 +111,7 @@ function lamp(main, detail, x, z, address = false) {
   f.stop(-w, w, 0, d);
 }
 
-function entrance(main, detail) {
+function entrance(main: FrontageMesh, detail: FrontageMesh) {
   const f = main.face([1798, -511.9], [1799, -511.9]);
   for (const x of [-4.25, 4.25]) {
     for (const z of [0.5, 7.3]) {
@@ -128,7 +130,7 @@ function entrance(main, detail) {
   }
 }
 
-export function columbiaPlace(main, detail) {
+export function columbiaPlace(main: any, detail: FrontageMesh) {
   for (const [a, b, c, d, skin] of slopes)
     main.quad(a, b, c, d, 0.024, lobby + 0.024, skin, skin === "grass" ? lawn : undefined);
   main.cap(slopes.map((q) => q[3]), lobby + 0.024, "grass", lawn);
@@ -147,9 +149,9 @@ export function columbiaPlace(main, detail) {
   tower(main, detail);
 }
 
-export function bianca(main, detail) {
+export function bianca(main: any, detail: FrontageMesh) {
   const front = [[1797.4, -470], [1805.6, -494.45]];
-  const f = main.face(...front);
+  const f = main.face(...(front as [number[], number[]]));
   const wall = [...front, [1785.8, -494.3], [1780.3, -470.4]];
   const eaves = [f.point(-1.04, 1.24), f.point(f.length + 1.2, 1.24),
     [1784.85, -495.44], [1778.95, -469.27]];
@@ -176,7 +178,7 @@ export function bianca(main, detail) {
   f.panel(20.38, 22.23, 0.06, 2.36, "entry", 0.04);
   f.panel(0.55, 10.51, 2.38, 3.03, "convenience", 0.03);
   f.panel(17.42, 25.24, 2.38, 3.03, "boutique", 0.03);
-  for (const [l, r, skin] of [[8.3, 17.36, "pizza"], [18.1, 24.65, "boutique"]])
+  for (const [l, r, skin] of [[8.3, 17.36, "pizza"], [18.1, 24.65, "boutique"]] as [number, number, string][])
     main.quad(f.point(l, 0.41), f.point(r, 0.41), f.point(r, 1.28), f.point(l, 1.28), 3.12, 4.25, skin);
   main.lot(lots.bianca);
   f.deck(0, f.length, -0.02, 1.64, apron, "paving");

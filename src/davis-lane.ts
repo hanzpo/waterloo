@@ -1,8 +1,14 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { textures as t } from "./build.ts";
 import { serviceAsphalt } from "./museum-lane.ts";
 import { sections, serviceGrade as grade } from "./service-grade.ts";
-const at = (row, i, h = 0) => [row.x, row.row[i][1] + h, row.row[i][0]];
-export function serviceLane(b) {
+const at = (
+  row: { x: number; row: number[][] },
+  i: number,
+  h = 0,
+): [number, number, number] => [row.x, row.row[i][1] + h, row.row[i][0]];
+export function serviceLane(b: Build) {
   const drive = serviceAsphalt();
   const scree = t.ballast.clone();
   scree.color.setRGB(2.48, 2.38, 2.24);
@@ -11,7 +17,10 @@ export function serviceLane(b) {
     paint = 0xb98635;
   // Crown and pavement break at every cross section. The south bank
   // has a masonry edge. The north lawn rolls down to the pavers.
-  function strip(p, m) {
+  function strip(
+    p: [number[], number[], number[], number[]],
+    m: MeshStandardMaterial,
+  ) {
     b.face(
       p,
       m,
@@ -21,7 +30,8 @@ export function serviceLane(b) {
   }
   const line = t.painted.clone();
   line.color.set(paint);
-  const flag = (a, k) => at(a, k, 0.013);
+  const flag = (a: { x: number; row: number[][] }, k: number) =>
+    at(a, k, 0.013);
   for (let i = 1; i < sections.length; i++) {
     const a = sections[i - 1],
       c = sections[i],
@@ -61,7 +71,7 @@ export function serviceLane(b) {
                         ? t.herring
                         : t.grass;
       const h = m === t.grass && !(x < 215.245 && j >= 7) ? -0.011 : 0.013;
-      strip([at(a, j, h), at(c, j, h), at(c, j + 1, h), at(a, j + 1, h)], m);
+      strip([at(a, j, h), at(c, j, h), at(c, j + 1, h), at(a, j + 1, h)], m!);
     }
     // The taxi stand sits below the courtyard datum. Close the return
     // to the grass behind the tower without covering the rising passage.
@@ -83,7 +93,11 @@ export function serviceLane(b) {
           t.grass,
         );
     }
-    const tick = (a, j, offset) => {
+    const tick = (
+      a: { x: number; row: number[][] },
+      j: number,
+      offset: number,
+    ): [number, number, number] => {
       const [u, y, v] = flag(a, j);
       return [u, y + 0.006, v + offset];
     };
@@ -136,12 +150,12 @@ export function serviceLane(b) {
     [230.117, -14.939],
     [233.595, -14.939],
   ])
-    b.contact(x, z, 1.381, 0.703, grade(x, z) + 0.027);
+    b.contact(x, z, 1.381, 0.703, grade(x, z)! + 0.027);
   for (const [x, z] of [
     [228.22, -25.333],
     [243.302, -18.929],
   ]) {
-    const h = grade(x, z) + 0.024;
+    const h = grade(x, z)! + 0.024;
     b.box(x, h, z, 0.61, 0.014, 0.409, 0x4f4b46);
     for (let i = -4; i <= 4; i++)
       b.box(x + 0.061 * i, h + 0.011, z, 0.041, 0.009, 0.351, 0x292a28);
@@ -149,7 +163,7 @@ export function serviceLane(b) {
   // Street View shows the small black lamp up the north bank.
   const x = 240.918,
     z = -28.307,
-    y = grade(x, z);
+    y = grade(x, z)!;
   b.pole(x, y + 1.912, z, 0.113, 3.821, 0x303131);
   b.box(x, y + 3.813, z + 0.245, 0.158, 0.152, 0.572, 0x3b3c3d);
   b.box(x, y + 3.745, z + 0.34, 0.134, 0.026, 0.335, 0xfff7ec);

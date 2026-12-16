@@ -1,3 +1,5 @@
+import type { SceneMesh } from "./types.ts";
+import type { CanvasTexture, MeshStandardMaterial } from "three";
 import { DoubleSide, RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 import { text } from "./cif-sports.ts";
@@ -6,7 +8,7 @@ import { optSheet } from "./opt-art.ts";
 // The library and the theatre share a continuous run of facade glass.
 // The broad white bands on the front of the lecture rows thin out to
 // clear vision strips above the commons and the display cases.
-function frit(g, w, h) {
+function frit(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "rgba(109,151,155,.29)";
   g.fillRect(0, 0, w, h);
   const bay = w / 17;
@@ -36,7 +38,7 @@ function frit(g, w, h) {
 
 // Draw the amber radial fibres behind the reception counter directly
 // into its two-storey wall. The balcony interrupts the lettering above.
-function iris(g, w, h) {
+function iris(g: CanvasRenderingContext2D, w: number, h: number) {
   const base = g.createLinearGradient(0, 0, 0, h);
   base.addColorStop(0, "#fff2c7");
   base.addColorStop(0.32, "#d6a349");
@@ -80,7 +82,7 @@ function iris(g, w, h) {
   );
 }
 
-function bays(g, w, h) {
+function bays(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#787572";
   g.fillRect(0, 0, w, h);
   g.fillStyle = "#e9e6d8";
@@ -96,9 +98,9 @@ function bays(g, w, h) {
 
 // The daycare, school and parking signs read the same sheet. Keep one
 // allocation until the last of those independently streamed models leaves.
-let sheet,
+let sheet: CanvasTexture | undefined,
   uses = 0;
-function lettering(m) {
+function lettering(m: MeshStandardMaterial) {
   if (!sheet) {
     sheet = canvas(1536, 1536, optSheet);
     sheet.userData.sharedCampus = true;
@@ -108,14 +110,18 @@ function lettering(m) {
   const release = () => {
     m.removeEventListener("dispose", release);
     if (--uses) return;
-    sheet.dispose();
-    sheet.image.width = sheet.image.height = 0;
+    sheet!.dispose();
+    sheet!.image.width = sheet!.image.height = 0;
     sheet = undefined;
   };
   m.addEventListener("dispose", release);
   return sheet;
 }
-export function finishOpt(mesh, name, textures) {
+export function finishOpt(
+  mesh: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   const kind = name.slice(6);
   let m = mesh.material;
   switch (kind) {

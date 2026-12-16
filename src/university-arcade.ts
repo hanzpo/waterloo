@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { circle, meal, relief, shopPanels, tile, word } from "./shop-panel.ts";
 import { drawPrize } from "./claw-machine.ts";
 import { byId } from "./places.ts";
@@ -12,13 +13,34 @@ const milk = "#fff8e9",
   brass = "#ffd895",
   dark = "#212125",
   pine = "#145342";
-function machineRow(sign, bank, i) {
+function machineRow(
+  sign: (
+    u: any,
+    y: any,
+    v: any,
+    w: any,
+    h: any,
+    a: any,
+    dw: any,
+    dh: any,
+    draw: any,
+    res?: number,
+  ) => any,
+  bank: number[],
+  i: number,
+) {
   const [x, z, a, n] = bank;
   const w = n * 0.946,
     pixels = n * 96;
   // Interior and header strips follow the depth of each case. The crown,
   // hoist, joystick, button and chute are modelled separately.
-  const strip = (depth, y, h, height, paint) => {
+  const strip = (
+    depth: number,
+    y: number,
+    h: number,
+    height: number,
+    paint: (g: any, j: number) => void,
+  ) => {
     sign(
       x + Math.sin(a) * depth,
       arcadeLevel + y,
@@ -28,7 +50,7 @@ function machineRow(sign, bank, i) {
       a,
       pixels,
       height,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         for (let j = 0; j < n; j++) {
           g.save();
           g.translate(j * 96, 0);
@@ -39,22 +61,22 @@ function machineRow(sign, bank, i) {
       n > 8 ? 896 : 512,
     );
   };
-  strip(0.531, 2.04, 0.182, 19, (g) => {
+  strip(0.531, 2.04, 0.182, 19, (g: CanvasRenderingContext2D) => {
     word(g, "☆ UniClaw ☆", 48, 10, 14, 85, "#fff7ef", "bold @ Trebuchet MS");
   });
-  strip(-0.103, 1.154, 0.507, 51, (g, j) => {
+  strip(-0.103, 1.154, 0.507, 51, (g: CanvasRenderingContext2D, j: number) => {
     for (let k = 0; k < 3; k++) {
       const type = (i + j + k) % 5;
       drawPrize(g, 19 + 29 * k, 24 + 4 * Math.sin(j + k), 16, type);
     }
   });
-  strip(0.265, 1.08, 0.351, 36, (g, j) => {
+  strip(0.265, 1.08, 0.351, 36, (g: CanvasRenderingContext2D, j: number) => {
     for (let k = 0; k < 2; k++)
       drawPrize(g, 27 + 42 * k, 19, 17, (j + i + k + 2) % 5);
   });
 }
 
-export function universityArcade(b) {
+export function universityArcade(b: Build) {
   const sign = shopPanels(b, axes(0, 0, 0), arcadeRegisters, 0);
   // All banks play the same game. Use a single directory entry in the
   // front aisle and offer it throughout the room, never across its walls.
@@ -82,7 +104,7 @@ export function universityArcade(b) {
       0,
       1170,
       64,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         for (let i = 0; i < 18; i++)
           drawPrize(g, i * 65 + 32, 33, 26, (i + row * 2) % 5);
       },
@@ -91,7 +113,7 @@ export function universityArcade(b) {
   }
 
   // Match the two black fascias and the plain metallic channels in between.
-  const machi = (g) => {
+  const machi = (g: CanvasRenderingContext2D) => {
     word(g, "machi machi", 238, 44, 67, 401, milk, "bold @ Trebuchet MS");
     circle(g, 484, 42, 34, milk);
     circle(g, 484, 42, 30, dark);
@@ -99,11 +121,21 @@ export function universityArcade(b) {
   };
   sign(746.57, 8.975, 158.307, 5.03, 0.572, 0, 550, 84, machi);
   sign(742.836, 8.975, 151.28, 5.56, 0.616, -Math.PI / 2, 550, 84, machi);
-  sign(758.62, 8.984, 158.326, 4.11, 0.598, 0, 486, 77, (g) => {
-    circle(g, 35, 39, 34, "#e879ae");
-    drawPrize(g, 35, 40, 28, 0);
-    word(g, "UniClaw", 268, 40, 72, 383, milk, "bold @ Trebuchet MS");
-  });
+  sign(
+    758.62,
+    8.984,
+    158.326,
+    4.11,
+    0.598,
+    0,
+    486,
+    77,
+    (g: CanvasRenderingContext2D) => {
+      circle(g, 35, 39, 34, "#e879ae");
+      drawPrize(g, 35, 40, 28, 0);
+      word(g, "UniClaw", 268, 40, 72, 383, milk, "bold @ Trebuchet MS");
+    },
+  );
   // Wing mural on the dark recessed panel beside the arcade entrance.
   sign(
     757.52,
@@ -114,7 +146,7 @@ export function universityArcade(b) {
     0,
     462,
     204,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       for (const s of [-1, 1]) {
         g.save();
         g.translate(231, 102);
@@ -139,10 +171,20 @@ export function universityArcade(b) {
     256,
   );
 
-  sign(772.36, 10.842, 158.352, 6.553, 0.973, 0, 758, 111, (g) => {
-    relief(g);
-    word(g, "bb.q  V I L L A G E", 382, 55, 100, 733, brass);
-  });
+  sign(
+    772.36,
+    10.842,
+    158.352,
+    6.553,
+    0.973,
+    0,
+    758,
+    111,
+    (g: CanvasRenderingContext2D) => {
+      relief(g);
+      word(g, "bb.q  V I L L A G E", 382, 55, 100, 733, brass);
+    },
+  );
   sign(
     772.36,
     8.967,
@@ -152,7 +194,7 @@ export function universityArcade(b) {
     0,
     1140,
     60,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       word(
         g,
         "KOREA’S FINEST FRIED CHICKEN   ♦   REAL CRISPY REAL KOREAN",
@@ -165,19 +207,30 @@ export function universityArcade(b) {
     },
     768,
   );
-  const pub = (g) => word(g, "bb.q  VILLAGE", 192, 37, 53, 358, brass);
+  const pub = (g: CanvasRenderingContext2D) =>
+    word(g, "bb.q  VILLAGE", 192, 37, 53, 358, brass);
   sign(800.991, 8.967, 155.67, 4.26, 0.56, Math.PI / 2, 384, 74, pub, 256);
-  sign(796.82, 8.974, 158.321, 6.732, 0.555, 0, 704, 61, (g) => {
-    word(
-      g,
-      "KOREAN KITCHEN      ◉      bb.q  VILLAGE",
-      352,
-      32,
-      39,
-      666,
-      brass,
-    );
-  });
+  sign(
+    796.82,
+    8.974,
+    158.321,
+    6.732,
+    0.555,
+    0,
+    704,
+    61,
+    (g: CanvasRenderingContext2D) => {
+      word(
+        g,
+        "KOREAN KITCHEN      ◉      bb.q  VILLAGE",
+        352,
+        32,
+        39,
+        666,
+        brass,
+      );
+    },
+  );
   for (const x of [772.36, 796.76]) {
     const w = x < 780 ? 1.49 : 2.68;
     sign(
@@ -189,7 +242,7 @@ export function universityArcade(b) {
       0,
       364,
       242,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 364, 242, pine);
         pub(g);
         for (let i = 0; i < 3; i++) meal(g, 66 + 116 * i, 135, 60, i % 2);
@@ -221,7 +274,7 @@ export function universityArcade(b) {
       0,
       384,
       98,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 384, 98, pine);
         if (x === 783.28) {
           tile(g, 384, 98, milk);
@@ -245,7 +298,7 @@ export function universityArcade(b) {
     -Math.PI / 2,
     126,
     164,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 126, 164, milk);
       word(g, "machi machi", 63, 28, 20, 113, dark);
       circle(g, 63, 82, 34, "#efabb5");
@@ -257,24 +310,26 @@ export function universityArcade(b) {
   for (const [id, x, y, z, w, h] of [
     ["machi", 747.72, 7.817, 144.846, 3.19, 0.859],
     ["bbq", 772.375, 7.663, 145.687, 4.693, 1.022],
-  ]) {
+  ] as [string, number, number, number, number, number][]) {
     const { store } = byId[id];
-    sign(x, y, z, w, h, 0, 622, 152, (g) => {
+    sign(x, y, z, w, h, 0, 622, 152, (g: CanvasRenderingContext2D) => {
       tile(g, 622, 152, store.paint);
       const step = 622 / store.menu.length;
-      store.menu.forEach(({ title, cost }, i) => {
-        const u = step * (i + 0.5);
-        word(g, title, u, 27, 25, step - 13, store.ink);
-        if (id === "bbq" && i < 2) meal(g, u - 38, 94, 49);
-        else {
-          g.fillStyle = id === "bbq" ? "#bb6c2b" : i ? "#e593a1" : "#bb8752";
-          g.fillRect(u - 65, 60, 48, 68);
-          g.fillStyle = milk;
-          g.fillRect(u - 68, 54, 54, 9);
-          g.fillRect(u - 65, 92, 48, 13);
-        }
-        word(g, "$" + cost, u + 39, 94, 32, 85, store.ink);
-      });
+      store.menu.forEach(
+        ({ title, cost }: { title: string; cost: any }, i: number) => {
+          const u = step * (i + 0.5);
+          word(g, title, u, 27, 25, step - 13, store.ink);
+          if (id === "bbq" && i < 2) meal(g, u - 38, 94, 49);
+          else {
+            g.fillStyle = id === "bbq" ? "#bb6c2b" : i ? "#e593a1" : "#bb8752";
+            g.fillRect(u - 65, 60, 48, 68);
+            g.fillStyle = milk;
+            g.fillRect(u - 68, 54, 54, 9);
+            g.fillRect(u - 65, 92, 48, 13);
+          }
+          word(g, "$" + cost, u + 39, 94, 32, 85, store.ink);
+        },
+      );
     });
   }
   sign(
@@ -286,7 +341,8 @@ export function universityArcade(b) {
     0,
     541,
     72,
-    (g) => word(g, "☆   UniClaw    •    PRIZES   ☆", 268, 38, 49, 529, milk),
+    (g: CanvasRenderingContext2D) =>
+      word(g, "☆   UniClaw    •    PRIZES   ☆", 268, 38, 49, 529, milk),
     320,
   );
 }

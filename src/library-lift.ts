@@ -1,3 +1,7 @@
+import type { Car } from "./types.ts";
+import type { Player } from "./motion.ts";
+import type { World } from "./world.ts";
+import type { Group } from "three";
 import { Build, textures as t, PI } from "./build.ts";
 import {
   levels,
@@ -46,7 +50,7 @@ function car() {
   b.box(-0.183, 2.341, 0, 0.083, 0.249, 1.372, steel);
   b.box(-0.258, 2.307, 0, 0.042, 0.154, 0.473, 0x101011);
   const sign = b.panel(-0.286, 2.311, 0, 0.386, 0.11, -PI / 2, () => {}, 128);
-  const slides = [];
+  const slides: Group[] = [];
   for (const s of [-1, 1]) {
     const b = new Build();
     b.box(-0.142, 1.109, 0, 0.042, 2.219, 0.65, steel);
@@ -63,9 +67,9 @@ function car() {
   mesh.traverse((o) => {
     o.castShadow = false;
   });
-  const map = sign.material.map;
-  let number;
-  function move(y, z, gap, n) {
+  const map = (sign.material as any).map;
+  let number: number;
+  function move(y: number, z: number, gap: number, n: number) {
     mesh.position.set(liftX, y, z);
     mesh.visible = true;
     slides[0].position.z = -0.326 - 0.655 * gap;
@@ -83,13 +87,37 @@ function car() {
   }
   return { mesh, move };
 }
-export function libraryLift(world) {
+export function libraryLift(world: World) {
   const cabin = car(),
-    doors = [];
+    doors: ((d: any) => void)[][] = [];
   world.group.add(cabin.mesh);
-  let tripState;
-  function landing(b, n, height) {
-    const faces = [];
+  let tripState:
+    | {
+        slot: number;
+        from: number;
+        to: number;
+        z: number;
+        time: number;
+        path: {
+          duration: number;
+          stop: number;
+          at: (time: any) => {
+            u: number;
+            v: number;
+            y: number;
+            origin: number;
+            destination: number;
+            door: number;
+            heading: number;
+            inside: number;
+          };
+        };
+        tone: any;
+        camera?: any;
+      }
+    | undefined;
+  function landing(b: Build, n: number, height: number) {
+    const faces: ((d: any) => void)[] = [];
     doors[n] = faces;
     b.walls.rect(55.003, 190.835, 2.69, 5.864);
     b.box(54.006, height / 2, 190.837, 0.178, height, 5.962, 0x77726c);
@@ -119,7 +147,7 @@ export function libraryLift(world) {
         "#ffcf66",
       );
       b.box(liftX + 0.098, 0.013, z, 0.278, 0.026, 1.377, jamb);
-      const pair = [];
+      const pair: Group[] = [];
       for (const s of [-1, 1]) {
         b.box(
           liftX + 0.035,
@@ -139,7 +167,7 @@ export function libraryLift(world) {
         b.group.add(leaf);
         pair.push(leaf);
       }
-      faces.push((d) => {
+      faces.push((d: number) => {
         pair[0].position.z = z - 0.326 - 0.643 * d;
         pair[1].position.z = z + 0.326 + 0.643 * d;
       });
@@ -150,30 +178,36 @@ export function libraryLift(world) {
       b.pole(56.495, y, 190.837, 0.047, 0.016, 0xffde81, 0, 0, PI / 2, t.lit);
     }
   }
-  function call(p, open, button, close, tone) {
+  function call(
+    p: Player,
+    open: (a: string) => void,
+    button?: (label: string, fn: any, gold?: boolean) => void,
+    close?: () => void,
+    tone?: (f: number, d: number, g?: number, wave?: string) => void,
+  ) {
     const from = closestFloor(p.y);
     const slot = p.z < 190.835 ? 0 : 1;
     const z = liftSlots[slot];
     open("Dana Porter elevator");
     for (const n of publicFloors.slice().reverse()) {
       if (n === from) continue;
-      button("<b>" + n + "</b> &nbsp; " + directory[n], () => {
-        close();
+      button!("<b>" + n + "</b> &nbsp; " + directory[n], () => {
+        close!();
         tripState = {
           slot,
           from,
           to: n,
           z,
           time: 0,
-          path: trip(p.x - liftX, p.z - z, levels[from], levels[n]),
+          path: trip(p.x - liftX, p.z - z, levels[from]!, levels[n]!),
           tone,
         };
         p.speed = p.vx = p.vz = p.lean = p.waving = 0;
         p.change("idle");
-        tone(692, 0.13);
+        tone!(692, 0.13);
       });
     }
-    button("Cancel", close);
+    button!("Cancel", close);
   }
   function cancel() {
     if (!tripState) return;
@@ -183,13 +217,13 @@ export function libraryLift(world) {
     tripState = undefined;
     cabin.mesh.visible = false;
   }
-  function advance(p, dt) {
+  function advance(p: Player, dt: number) {
     const s = tripState;
-    const before = s.time;
-    s.time += dt;
-    const { path, z, slot, from, to } = s;
-    const a = path.at(s.time);
-    if (before < path.stop && s.time >= path.stop) s.tone(867, 0.246);
+    const before = s!.time;
+    s!.time += dt;
+    const { path, z, slot, from, to } = s!;
+    const a = path.at(s!.time);
+    if (before < path.stop && s!.time >= path.stop) s!.tone(867, 0.246);
     doors[from][slot](a.origin);
     doors[to][slot](a.destination);
     cabin.move(a.y, z, a.door, closestFloor(a.y));
@@ -207,26 +241,26 @@ export function libraryLift(world) {
       delta(p.angle, p.speed > 0.24 ? Math.atan2(p.vx, p.vz) : a.heading) *
       clamp(dt * 12, 0, 1);
     p.change(p.speed > 0.08 ? "walk" : "idle");
-    s.camera = a;
-    if (s.time >= path.duration) cancel();
+    s!.camera = a;
+    if (s!.time >= path.duration) cancel();
   }
-  function at(p) {
+  function at(p: Player) {
     return (
       !p.board &&
       p.x > 56.34 &&
       p.x < 58.493 &&
       p.z > 187.741 &&
       p.z < 193.951 &&
-      publicFloors.some((n) => Math.abs(p.y - levels[n]) < 0.08)
+      publicFloors.some((n) => Math.abs(p.y - levels[n]!) < 0.08)
     );
   }
   const heights = publicFloors.map((n) => levels[n]);
   const shafts = liftSlots.map((z, slot) =>
     followRiders(
       heights,
-      (p) => [p.x - liftX, p.z - z],
+      (p: Car): [number, number] => [p.x - liftX, p.z - z],
       (i, amount) => doors[publicFloors[i]]?.[slot]?.(amount),
-      (y, amount) => {
+      (y: number, amount) => {
         if (y === null) cabin.mesh.visible = false;
         else cabin.move(y, z, amount, closestFloor(y));
       },
@@ -238,7 +272,7 @@ export function libraryLift(world) {
     cancel,
     at,
     advance,
-    watch(peers, dt) {
+    watch(peers: any, dt: number) {
       for (const shaft of shafts) shaft(peers, dt);
     },
     get moving() {

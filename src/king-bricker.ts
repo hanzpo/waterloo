@@ -1,3 +1,9 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { Object3D } from "three";
+import type { Point } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -32,35 +38,35 @@ const shops = new Set([171172473, 198725497, 3090432919]);
 const residences = new Set([1686459565, 1173354299, 195748487, 1165629519, 1292189105, 264745545]);
 const tones = [0xffffff, 0xf7f8fc, 0xfcfbf7, 0xf3f2ef, 0xf7f7f7];
 const fascia = 0x424044, trim = 0xd2d1c8, sill = 0xa7a8a5;
-let material;
+let material: MeshStandardMaterial;
 
-function ring(list) {
+function ring(list: number[][]) {
   return list.map(([x, z]) => point(x, z));
 }
 
-function block(m, corners, y, top, skin, lid = "roof") {
+function block(m: FrontageMesh, corners: number[][] | Point[], y: number, top: number, skin: string, lid: string | number = "roof") {
   for (let i = 0; i < corners.length; i++)
     m.wall(corners[i], corners[(i + 1) % corners.length], y, top, skin);
   m.cap(corners, top, lid);
 }
 
-function unit(m, x, z, w, d, y, top, skin = "grille") {
+function unit(m: FrontageMesh, x: number, z: number, w: number, d: number, y: number, top: number, skin = "grille") {
   block(m, ring([[x, z], [x, z + d], [x + w, z + d], [x + w, z]]), y, top, skin, sill);
 }
 
-function post(m, face, u, d, y, top, width, skin) {
+function post(m: FrontageMesh, face: any, u: number, d: number, y: number, top: number, width: number, skin: number | string) {
   const r = width / 2;
   face.box(u - r, u + r, y, top, d - r, d + r, skin, skin, true);
   m.collision(face.point(u, d), face.point(u, d), r, y, top);
 }
 
-function facade(m, a, b, height) {
+function facade(m: FrontageMesh, a: number[], b: number[], height: number) {
   const f = m.face(a, b);
   f.stop(0, f.length, 0, 0.04, -0.2, height);
   return f;
 }
 
-function gable(m, f, l, r, back, front, y, ridge, skin) {
+function gable(m: FrontageMesh, f: any, l: number, r: number, back: number, front: number, y: number, ridge: number, skin: string) {
   const mid = (r + l) / 2, p = f.point;
   m.quad(p(l, back), p(l, front), p(mid, front), p(mid, back), y, ridge, "shingle");
   m.quad(p(mid, back), p(mid, front), p(r, front), p(r, back), ridge, y, "shingle");
@@ -71,7 +77,7 @@ function gable(m, f, l, r, back, front, y, ridge, skin) {
   }
 }
 
-function universityShops(m, road, path) {
+function universityShops(m: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const farah = ring([[18.45, -293.18], [18.45, -278.43], [32.88, -278.43],
     [32.61, -295], [20.26, -295]]);
   const pharmacy = ring([[21.9, -278.43], [21.9, -270.25], [33, -270.25], [32.88, -278.43]]);
@@ -124,7 +130,7 @@ function universityShops(m, road, path) {
   m.wall(pizza[3], pizza[0], 4.07, 7.74, "plaster");
   gable(m, eyes, -0.16, eyes.length + 0.16, -11.27, 0.23, 7.74, 8.97, "plaster");
   for (const [a, b, y] of [[farah[2], farah[3], 3.55], [pharmacy[2], pharmacy[3], 4.07],
-    [pizza[2], pizza[3], 7.74]]) {
+    [pizza[2], pizza[3], 7.74]] as [Point, Point, number][]) {
     const f = facade(m, a, b, y);
     f.bays(0, f.length, -0.09, y, Math.round(f.length / 3.7), y > 6 ? 2 : 1, "brickShop");
     f.panel(1.32, 2.53, 0.023, 2.28, "service", 0.037);
@@ -146,14 +152,14 @@ function universityShops(m, road, path) {
     [19.677, -261.632], [21.9, -261.6], [21.9, -278.43], [18.45, -278.43], [18.45, -293.18]]), 0.019);
 }
 
-function outside(m, corners, height, panel) {
+function outside(m: FrontageMesh, corners: Point[], height: number, panel: (f: any, i: any, w: any) => void) {
   for (let i = 0; i < corners.length; i++) {
     const f = facade(m, corners[i], corners[(i + 1) % corners.length], height);
     panel(f, i, f.length);
   }
 }
 
-function hedge(m, f, l, r, d, width, h) {
+function hedge(m: FrontageMesh, f: Frontage, l: number, r: number, d: number, width: number, h: number) {
   const p = f.point;
   const count = Math.ceil((r - l) / 1.32);
   const a = d - width / 2, b = d + width / 2;
@@ -172,12 +178,12 @@ function hedge(m, f, l, r, d, width, h) {
   f.stop(l + 0.18, r - 0.18, d, width * 0.49, -0.2, h);
 }
 
-function residence188(m, path) {
+function residence188(m: FrontageMesh, path: GroundSheet) {
   const plan = ring([[13.93, -27.15], [13.93, 4.24], [20.07, 4.24], [20.07, 2.56],
     [23.48, 2.56], [23.48, 0.9], [36.02, 0.9], [36.02, -18.01], [37.02, -18.01],
     [37.02, -24.26], [36.02, -24.26], [36.02, -30.52], [23.38, -30.52], [23.38, -27.15]]);
   const base = 3.42, roof = 21.12;
-  outside(m, plan, roof, (f, i, w) => {
+  outside(m, plan, roof, (f: Frontage, i: number, w: number) => {
     if (i === 0) {
       f.bays(0, 7.96, -0.1, 3.08, 2, 1, "darkStone");
       f.bays(7.96, 16.39, -0.1, 3.08, 2, 1, "dark");
@@ -223,7 +229,7 @@ function residence188(m, path) {
     [13.93, -10.25], [13.93, -19.73]]), 0.019);
 }
 
-function hip(m, x, z, width, length, y, ridge) {
+function hip(m: FrontageMesh, x: number, z: number, width: number, length: number, y: number, ridge: number) {
   const f = m.face(point(x, z), point(x, z + length));
   const p = f.point, half = length / 2, cut = Math.min(half * 0.84, width * 0.39);
   const corners = [p(0), p(length), p(length, -width), p(0, -width)];
@@ -238,18 +244,18 @@ function hip(m, x, z, width, length, y, ridge) {
   f.deck(0, length, 0, -width, y - 0.17, trim);
 }
 
-function portico(m, f, center, width, depth, y, name) {
+function portico(m: FrontageMesh, f: Build | Frontage, center: number, width: number, depth: number, y: number, name?: string) {
   const l = center - width / 2, r = center + width / 2;
   gable(m, f, l, r, 0.035, depth, y, y + 0.84, "siding");
   f.box(l - 0.02, r + 0.02, y - 0.155, y + 0.008, 0, depth + 0.02, trim, trim);
-  if (name) f.panel(center - 0.23, center + 0.23, y + 0.19, y + 0.42, name, depth + 0.025);
+  if (name) f.panel(center - 0.23, center + 0.23, y + 0.19, y + 0.42, name as any, depth + 0.025);
   for (const u of [l + 0.39, r - 0.39]) post(m, f, u, depth - 0.31, -0.03, y - 0.14, 0.123, sill);
 }
 
-function house180(m, path) {
+function house180(m: FrontageMesh, path: GroundSheet) {
   const west = 13.49, middle = 16.42, wing = 26.53;
   const upper = ring([[west, 9.65], [west, middle], [wing, middle], [wing, 9.65]]);
-  outside(m, upper, 5.77, (f, i, w) => {
+  outside(m, upper, 5.77, (f: Frontage, i: number, w: number) => {
     if (i === 0) {
       f.bays(0, w, -0.09, 2.81, 2, 1, "orange", 0, 0xffdfac);
       f.panel(0.12, 4.37, 2.81, 5.72, "wide");
@@ -266,7 +272,7 @@ function house180(m, path) {
   hip(m, 13.23, 9.39, 13.58, 7.21, 5.84, 7.96);
   const low = ring([[west, middle], [west, 23.08], [24.08, 23.08], [24.08, 20.61],
     [wing, 20.61], [wing, middle]]);
-  outside(m, low, 3.06, (f, i, w) => {
+  outside(m, low, 3.06, (f: Frontage, i: number, w: number) => {
     if (i === 0) {
       f.panel(0, w, -0.08, 3.07, "bow");
       hedge(m, f, 0.68, 2.05, 0.63, 0.69, 1.06);
@@ -274,7 +280,7 @@ function house180(m, path) {
   });
   hip(m, 13.18, 16.28, 11.13, 7.07, 3.22, 5.51);
   const rear = ring([[wing, 9], [wing, middle], [39.4, middle], [39.4, 9]]);
-  outside(m, rear, 2.79, (f, i, w) => {
+  outside(m, rear, 2.79, (f: Frontage, i: number, w: number) => {
     if (i === 0) f.panel(0, 0.65, -0.09, 2.79, "orange");
     else f.bays(0, w, -0.08, 2.79, i === 2 ? 2 : 4, 1, "gold");
     if (i === 1) f.panel(3.61, 4.62, 0.024, 2.19, "service", 0.04);
@@ -287,10 +293,10 @@ function house180(m, path) {
   stones.stop(0, stones.length, -0.13, 0.13, -0.12, 0.39);
 }
 
-function walkUp176(m, road, path) {
+function walkUp176(m: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const corners = ring([[12.89, 29.76], [12.89, 40.92], [25.03, 40.92],
     [25.03, 27.73], [19.84, 27.73], [19.84, 28.77], [16.11, 28.77], [16.11, 29.76]]);
-  outside(m, corners, 9.19, (f, i, w) => {
+  outside(m, corners, 9.19, (f: Frontage, i: number, w: number) => {
     if (i === 0) {
       for (const [l, r] of [[0, 3.83], [7.33, w]]) {
         f.panel(l, r, -0.09, 1.12, "basement");
@@ -314,10 +320,10 @@ function walkUp176(m, road, path) {
     [28.35, 44.44], [28.35, 41.77]]), 0.022);
 }
 
-function house174(m, path) {
+function house174(m: FrontageMesh, path: GroundSheet) {
   const corners = ring([[14.63, 46.08], [14.63, 51.16], [16.33, 51.16], [16.33, 57.88],
     [30.12, 57.88], [30.12, 55.13], [32.42, 55.13], [32.42, 45.27], [26.9, 45.27], [26.9, 46.08]]);
-  outside(m, corners, 6.24, (f, i, w) => {
+  outside(m, corners, 6.24, (f: Frontage, i: number, w: number) => {
     if (i === 2) {
       f.panel(0, 1.82, -0.1, 3.09, "siding");
       f.panel(0.37, 1.59, 0.035, 2.49, "arch", 0.047);
@@ -362,7 +368,7 @@ function house174(m, path) {
   hedge(m, garden, 8.93, 11.46, -3.07, 0.86, 0.86);
 }
 
-function maison185(m, path) {
+function maison185(m: FrontageMesh, path: GroundSheet) {
   const west = [[1479.8, 506.23], [1478.91, 535.1], [1485.14, 535.28],
     [1485.14, 519.55], [1494.77, 519.55], [1494.77, 506.55]];
   const east = [west[5], west[4], west[3], [1485.14, 535.85], [1494.28, 535.83],
@@ -370,7 +376,7 @@ function maison185(m, path) {
     [1504, 529], [1502.3, 528.3], [1505.4, 520.3], [1506.7, 520.8],
     [1510.1, 511.1], [1507.6, 507.1]];
   const base = 6.59, high = 38.65, low = 35.21;
-  function elevation(f, w, top, h, n, bay = false, blank = false) {
+  function elevation(f: Frontage, w: number, top: number, h: number, n: number, bay = false, blank = false) {
     const rows = top === high ? 11 : 10;
     f.bays(0, w, h, base, n, h > 0 ? 1 : 2, w > 3 && !blank ? "stone" : "ashlar");
     if (!bay) {
@@ -440,12 +446,12 @@ function maison185(m, path) {
   path.polygon([east[10], [1508.32, 528.3], [1511.114, 520.3], east[11]], 0.019);
 }
 
-function universityView173(m, path) {
+function universityView173(m: FrontageMesh, path: GroundSheet) {
   const roof = 17.11, base = -0.07;
   const west = [[1441.83, 532.27], [1441.83, 580.5], [1455.72, 580.5], [1455.72, 532.27]];
   const east = [[1466.15, 557.25], [1466.15, 571.68], [1482.11, 571.68], [1482.11, 557.25]];
   const lobby = [[1458.51, 559.6], [1458.51, 566.65], [1464, 566.65], [1464, 559.6]];
-  function bay(f, l, r, y = base) {
+  function bay(f: Frontage, l: number, r: number, y = base) {
     f.bays(l, r, y, roof, 1, y === base ? 6 : 5, "marqBay", 0.59, tones);
     m.wall(f.point(l), f.point(l, 0.59), y, roof, "brown");
     m.wall(f.point(r, 0.59), f.point(r), y, roof, "brown");
@@ -453,7 +459,7 @@ function universityView173(m, path) {
     if (y > 0) f.deck(l, r, 0.59, 0, y, fascia);
     else f.stop(l, r, 0.57, 0.053, -0.2, roof);
   }
-  function units(a, b, n) {
+  function units(a: number[], b: number[], n: number) {
     const f = facade(m, a, b, roof);
     for (let i = 0; i < n; i++) {
       const l = i * f.length / n, r = (i + 1) * f.length / n;
@@ -520,7 +526,7 @@ function universityView173(m, path) {
   path.polygon([[1482.11, 563.12], [1482.11, 565.32], [1483.953, 565.399], [1484.047, 563.201]], 0.019);
 }
 
-export function brickerPlanting(spots, limit) {
+export function brickerPlanting(spots: number[][], limit: number) {
   // Clear the south return of 185, preserving the seeded tree on its lawn.
   for (const tree of spots) {
     if (tree[0] > 1485 && tree[0] < 1494.5 && tree[1] > 534 && tree[1] < 536.3) tree[1] = 540.72;
@@ -539,7 +545,7 @@ export function brickerPlanting(spots, limit) {
   }
 }
 
-export function kingBricker(key, data, group, edges, details, road, path) {
+export function kingBricker(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   const ids = key === "4_0" ? shops : key === "3_1" ? residences : null;
   if (!ids) return data;
   const b = data.b.filter(row => !ids.has(wayID(row)));

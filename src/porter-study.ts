@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import * as T from "three";
 import { canvas, PI, textures as t } from "./build.ts";
 import { pane } from "./door-joinery.ts";
@@ -22,7 +23,13 @@ function plates() {
   return new T.MeshStandardMaterial({ map, roughness: 0.52 });
 }
 
-function front(b, [name, x, n, s, at], h, i, label) {
+function front(
+  b: Build,
+  [name, x, n, s, at]: [string | number, number, number, number, number],
+  h: number,
+  i: number,
+  label: T.MeshStandardMaterial,
+) {
   const dark = 0x443f3b,
     base = 0xeee9df,
     frame = 0x676058;
@@ -85,7 +92,7 @@ function front(b, [name, x, n, s, at], h, i, label) {
   b.box(39.841, 1.103, n + 0.153, 1.733, 0.026, 0.094, 0x686560);
   b.box(40.337, 1.128, n + 0.172, 0.132, 0.023, 0.023, 0x583b49);
 }
-export function westernStudies(b, h) {
+export function westernStudies(b: Build, h: number) {
   const label = plates();
   for (const [i, room] of studyRooms.entries()) {
     const [, x, , s] = room;

@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import {
   strip,
   westRegisters,
@@ -13,7 +14,7 @@ const milk = "#f7f0df",
   crimson = "#b21021",
   night = "#1b1c22";
 const serif = "bold @ Georgia,serif";
-export function crane(g, c) {
+export function crane(g: CanvasRenderingContext2D, c: string) {
   // Folded paper, including the long left wing and two negative folds.
   pen(
     g,
@@ -21,7 +22,7 @@ export function crane(g, c) {
     "M1 24L8 23L31 41L27 46L6 28Z M19 19L27 10L32 38L21 29Z M27 46L38 34L68 28L56 41L47 46Z M29 10L37 0L35 34L32 38Z M39 3L47 19L37 34Z M48 20L53 29L40 31Z",
   );
 }
-function teaAwning(g) {
+function teaAwning(g: CanvasRenderingContext2D) {
   const wash = g.createLinearGradient(0, 0, 0, 103);
   wash.addColorStop(0, "#8a7765");
   wash.addColorStop(0.37, "#d7c4ac");
@@ -52,7 +53,7 @@ function teaAwning(g) {
   g.shadowColor = "transparent";
   word(g, "• t • e • a • s • h • o • p •", 355, 81, 22, 266, night, serif);
 }
-function clinic(g) {
+function clinic(g: CanvasRenderingContext2D) {
   tile(g, 552, 94, "#e5e8ed");
   pen(g, crimson, "M12 13H108M25 24H88L85 35M84 42V47", 3.1);
   pen(
@@ -63,14 +64,14 @@ function clinic(g) {
   word(g, "Waterloo", 308, 25, 45, 331, night, "italic 900 @ Arial");
   word(g, "Walk-In Clinic", 268, 69, 49, 510, night, "italic 900 @ Arial");
 }
-function pharmacy(g) {
+function pharmacy(g: CanvasRenderingContext2D) {
   tile(g, 564, 89, "#f3efe8");
   pen(g, crimson, "M13 10H391V79H13Z");
   word(g, "PHARMASAVE", 201, 46, 51, 364, milk, "900 @ Arial");
   word(g, "Campus", 466, 29, 30, 144, night);
   word(g, "Pharmacy", 472, 60, 29, 145, night);
 }
-function kabob(g) {
+function kabob(g: CanvasRenderingContext2D) {
   const stroke =
     "M17 21L17 92M19 67L48 43M23 64L50 92 M54 52C62 32 100 36 96 68L96 90C39 112 43 63 71 64L94 64 M104 34L124 34C173 34 145 64 119 60C164 57 174 101 117 95L111 95L111 34 M205 59Q164 33 163 78C168 122 229 92 205 59 M224 29L224 97C280 117 267 33 226 62 M55 109L55 169 M91 109L91 169 M55 132L91 132M182 109L232 109 M207 109L207 169";
   const edge =
@@ -97,7 +98,7 @@ function kabob(g) {
     circle(g, x + 5, 77, 1.1, milk);
   }
 }
-export function stag(g, c) {
+export function stag(g: CanvasRenderingContext2D, c: string) {
   // Antlers extend past the light box. Keep the two outside branches
   // sufficiently wide for the lettering to read across the drive aisle.
   const left =
@@ -122,7 +123,7 @@ export function stag(g, c) {
   pen(g, c, "M52 49H68L64 88L71 103L61 127L49 99L56 76Z");
   pen(g, "#aaa8a0", "M55 91Q60 88 65 91L62 95L60 101L58 95Z");
 }
-function izna(g) {
+function izna(g: CanvasRenderingContext2D) {
   tile(g, 386, 89, "#eceadc");
   pen(g, "#aa231b", "M12 31H87Q83 69 65 69L63 74H34V69Q16 65 12 31");
   pen(g, "#eab972", "M28 5L47 32M43 4L53 31", 3);
@@ -140,7 +141,7 @@ function izna(g) {
     "@ Arial",
   );
 }
-function farah(g) {
+function farah(g: CanvasRenderingContext2D) {
   word(g, "FARAH", 282, 45, 69, 255, "#e3e2e1", serif);
   word(g, "FOODS", 512, 54, 48, 175, "#e3e2e1", serif);
   for (const x of [74, 676]) {
@@ -153,7 +154,7 @@ function farah(g) {
   word(g, "7 Days a", 675, 39, 23, 100, night);
   word(g, "Week", 681, 58, 16, 81, night);
 }
-function hakka(g) {
+function hakka(g: CanvasRenderingContext2D) {
   relief(g);
   for (let [i, s] of ["HAKKA", "NATION"].entries()) {
     g.save();
@@ -169,7 +170,7 @@ function hakka(g) {
   }
   pen(g, "#edac45", "M267 9L255 83 M281 9L267 83 M239 45L299 45", 6);
 }
-function bank(g) {
+function bank(g: CanvasRenderingContext2D) {
   word(g, "BMO", 83, 51, 43, 123, "#f0eee5", serif);
   circle(g, 189, 49, 35, "#c31526");
   pen(
@@ -179,7 +180,7 @@ function bank(g) {
   );
   word(g, "Cash ATM", 342, 55, 45, 201, milk, "@ Arial");
 }
-function royal(g) {
+function royal(g: CanvasRenderingContext2D) {
   g.strokeStyle = "#b4323e";
   g.lineWidth = 4;
   for (const r of [64, 58]) {
@@ -195,16 +196,39 @@ function royal(g) {
     3.4,
   );
 }
-function topSigns(panel) {
+function topSigns(
+  panel: (
+    u: any,
+    y: any,
+    v: any,
+    w: any,
+    h: any,
+    a: any,
+    dw: any,
+    dh: any,
+    draw: any,
+    res?: number,
+  ) => any,
+) {
   panel(87.637, 5.788, 2.052, 5.276, 0.918, 0, 590, 103, teaAwning, 1024);
   panel(81.524, 5.828, 2.069, 5.439, 0.92, 0, 552, 94, clinic, 768);
   panel(74.929, 5.821, 2.07, 5.777, 0.891, 0, 564, 89, pharmacy, 768);
-  panel(68.95, 5.793, 2.075, 5.152, 0.799, 0, 490, 74, (g) => {
-    relief(g);
-    word(g, "SOWON", 140, 40, 47, 230, "#ffe8c9", "900 @ Arial");
-    word(g, "소 원", 376, 39, 40, 141, milk);
-    word(g, "✦", 280, 37, 46, 39, "#ffc469");
-  });
+  panel(
+    68.95,
+    5.793,
+    2.075,
+    5.152,
+    0.799,
+    0,
+    490,
+    74,
+    (g: CanvasRenderingContext2D) => {
+      relief(g);
+      word(g, "SOWON", 140, 40, 47, 230, "#ffe8c9", "900 @ Arial");
+      word(g, "소 원", 376, 39, 40, 141, milk);
+      word(g, "✦", 280, 37, 46, 39, "#ffc469");
+    },
+  );
   panel(
     62.972,
     5.854,
@@ -214,7 +238,7 @@ function topSigns(panel) {
     0,
     561,
     96,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       const font = "900 81px Arial";
       relief(g);
       g.font = font;
@@ -228,10 +252,20 @@ function topSigns(panel) {
     768,
   );
   panel(55.738, 7.092, 2.254, 3.242, 1.982, 0, 275, 176, kabob, 768);
-  panel(56.041, 5.746, 2.207, 4.424, 0.789, 0, 464, 78, (g) => {
-    relief(g);
-    word(g, "Persian Cuisine", 229, 41, 56, 451, "#e4e8ec");
-  });
+  panel(
+    56.041,
+    5.746,
+    2.207,
+    4.424,
+    0.789,
+    0,
+    464,
+    78,
+    (g: CanvasRenderingContext2D) => {
+      relief(g);
+      word(g, "Persian Cuisine", 229, 41, 56, 451, "#e4e8ec");
+    },
+  );
   panel(
     50.237,
     5.174,
@@ -241,7 +275,7 @@ function topSigns(panel) {
     0,
     497,
     96,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 497, 96, "#f7f2e5");
       word(
         g,
@@ -258,12 +292,22 @@ function topSigns(panel) {
     },
     768,
   );
-  panel(45.627, 5.207, 2.215, 2.57, 0.838, 0, 349, 121, (g) => {
-    relief(g);
-    word(g, "THE ALLEY", 174, 48, 59, 306, night, "@ Arial");
-    g.shadowColor = "transparent";
-    word(g, "It’s time for tea", 229, 97, 18, 161, night, "@ Arial");
-  });
+  panel(
+    45.627,
+    5.207,
+    2.215,
+    2.57,
+    0.838,
+    0,
+    349,
+    121,
+    (g: CanvasRenderingContext2D) => {
+      relief(g);
+      word(g, "THE ALLEY", 174, 48, 59, 306, night, "@ Arial");
+      g.shadowColor = "transparent";
+      word(g, "It’s time for tea", 229, 97, 18, 161, night, "@ Arial");
+    },
+  );
   panel(
     43.931,
     5.182,
@@ -273,7 +317,7 @@ function topSigns(panel) {
     0,
     120,
     130,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       relief(g);
       stag(g, night);
     },
@@ -289,19 +333,29 @@ function topSigns(panel) {
       (d * Math.PI) / 2,
       120,
       130,
-      (g) => stag(g, night),
+      (g: CanvasRenderingContext2D) => stag(g, night),
       192,
     );
   panel(38.203, 5.182, 2.062, 3.581, 0.832, 0, 386, 89, izna);
   panel(31.894, 5.166, 2.048, 7.154, 0.875, 0, 749, 92, farah, 1024);
-  panel(25.892, 5.157, 2.043, 4.824, 0.836, 0, 482, 84, (g) => {
-    g.fillStyle = "#f1eee8";
-    g.beginPath();
-    g.roundRect(45, -20, 392, 122, 65);
-    g.fill();
-    word(g, "6ix", 159, 43, 53, 73, "#424146");
-    word(g, "Vape", 260, 43, 53, 132, "#c16130");
-  });
+  panel(
+    25.892,
+    5.157,
+    2.043,
+    4.824,
+    0.836,
+    0,
+    482,
+    84,
+    (g: CanvasRenderingContext2D) => {
+      g.fillStyle = "#f1eee8";
+      g.beginPath();
+      g.roundRect(45, -20, 392, 122, 65);
+      g.fill();
+      word(g, "6ix", 159, 43, 53, 73, "#424146");
+      word(g, "Vape", 260, 43, 53, 132, "#c16130");
+    },
+  );
   panel(
     17.883,
     5.198,
@@ -311,7 +365,7 @@ function topSigns(panel) {
     0,
     810,
     88,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       word(
         g,
         "indian sweet master",
@@ -334,19 +388,19 @@ function topSigns(panel) {
   ])
     panel(...loc(u, 5.048, v), 4.281, 0.758, cash.angle + a, 477, 99, bank);
 }
-function loc(x, y, z) {
+function loc(x: number, y: number, z: number): [number, number, number] {
   const [u, v] = cash.point(x, z);
   return [u, y, v];
 }
-export function westShops(b) {
+export function westShops(b: Build) {
   westWalls(b.walls);
   const panel = shopPanels(b, strip, westRegisters, 0);
   topSigns(panel);
-  foodWindows((...args) => {
-    const mesh = panel(...args);
+  foodWindows((...args: any[][]) => {
+    const mesh = (panel as any)(...args);
     // Window paint and frost are visible in reverse from the dining room.
     // The two ATM displays are mounted to opaque cabinets.
-    if (args[5] === 0) mesh.material.side = 2;
+    if ((args[5] as any) === 0) (mesh.material as any).side = 2;
     return mesh;
   }, crane);
   panel(

@@ -1,3 +1,6 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Group } from "three";
+import type { Detail, Edge } from "./types.ts";
 import { islandBatches } from "./ion-island-finish.ts";
 import {
   outriggers,
@@ -19,7 +22,7 @@ const iron = 0x626467,
   trim = 0x45474a;
 const posts = [48.91, 52.31, 55.71, 59.11, 63.76, 67.41, 71.92, 76.12];
 
-function anchor({ frame: f, glass: g }) {
+function anchor({ frame: f, glass: g }: { frame: any; glass: any }) {
   const a = 51.545,
     b = 56.395,
     l = -0.585,
@@ -32,7 +35,7 @@ function anchor({ frame: f, glass: g }) {
     [l, 1],
     [r, -1],
   ]) {
-    const panel = (v, u, low, high, skin) => f.panel(dx > 0 ? v : u, side, dx > 0 ? u : v, side, low, high, skin);
+    const panel = (v: number, u: number, low: number, high: number, skin: string) => f.panel(dx > 0 ? v : u, side, dx > 0 ? u : v, side, low, high, skin);
     panel(a, b, 3.06, 5.16, dx > 0 ? "reverse" : "anchor");
     panel(a, b, 2.1, 3.06, dx > 0 ? "back" : "wall");
     panel(a, a + 0.97, 0.154, 2.1, "olive");
@@ -48,11 +51,11 @@ function anchor({ frame: f, glass: g }) {
   g.panel(left + 0.063, -0.26, right - 0.063, -0.26, 0.212, 2.041, "reflector");
 }
 
-function canopy({ frame: f, detail: d, glass: g }) {
+function canopy({ frame: f, detail: d, glass: g }: any) {
   const begin = 48.68,
     end = 76.38;
-  const roof = (r) => deck + 3.035 + Math.abs(r) * 0.116;
-  function pane(a, b, l, r) {
+  const roof = (r: number) => deck + 3.035 + Math.abs(r) * 0.116;
+  function pane(a: number, b: number, l: number, r: number) {
     g.quad(at(a, l), at(b, l), at(b, r), at(a, r), roof(l), roof(r), "canopy");
   }
   for (const [lo, hi, n] of [
@@ -104,20 +107,20 @@ function canopy({ frame: f, detail: d, glass: g }) {
   }
 }
 
-function fares({ frame: f }) {
+function fares({ frame: f }: { frame: any }) {
   farePosts(f, at, deck, validators);
   fareMachines(f, machines);
   f.box(67.325, 67.495, 0.116, 0.292, 0.898, 1.595, iron, "intercom", "intercom", 0x0c4d85, 0x0c4d85);
   f.box(52.232, 52.388, 0.323, 0.471, 0.91, 1.484, iron, "service", 0x094581);
 }
 
-function southernEnd({ frame: f, detail: d }) {
+function southernEnd({ frame: f, detail: d }: any) {
   stationBins(f, [57.96, 96.051]);
   stationCabinet(f, 78.615);
   stationMap(f, d, 85.8225);
 }
 
-function lighting({ frame: f, detail: d }) {
+function lighting({ frame: f, detail: d }: any) {
   for (const s of [34.592, 83.872, 91.62, 101.24, 125.58]) {
     const approach = s < 40 || s > 114;
     const y = approach ? 0.16 - deck : 0;
@@ -140,7 +143,7 @@ function lighting({ frame: f, detail: d }) {
   }
 }
 
-export function allenStation(group, edges, details) {
+export function allenStation(group: Group, edges: Edge[], details: Detail[]) {
   const batches = allenBatches(group, edges);
   anchor(batches);
   canopy(batches);
@@ -149,9 +152,9 @@ export function allenStation(group, edges, details) {
   stationBenches(batches, at, deck, benches);
   southernEnd(batches);
   lighting(batches);
-  const frame = batches.frame.finish("Allen Station");
-  const glass = batches.glass.finish("Allen canopy and windscreens");
-  const fittings = batches.detail.finish("Allen platform fittings");
+  const frame = batches.frame.finish("Allen Station")!;
+  const glass = batches.glass.finish("Allen canopy and windscreens")!;
+  const fittings = batches.detail.finish("Allen platform fittings")!;
   glass.castShadow = fittings.castShadow = false;
   const [x, z] = at(76);
   details.push((p, phone) => {

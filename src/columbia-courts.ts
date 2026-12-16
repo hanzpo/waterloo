@@ -1,3 +1,6 @@
+import type { MeshStandardMaterial } from "three";
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { bataviaGrounds, bataviaTrees, bataviaHedges } from "./columbia-batavia.ts";
 import { crossingGrounds, crossingTrees, crossingHedges } from "./columbia-crossing.ts";
 import { albertGrounds, albertTrees, albertHedges } from "./columbia-albert.ts";
@@ -33,7 +36,7 @@ export const columbiaTrees = [
 ];
 
 export function columbiaShrubs() {
-  const shrubs = [];
+  const shrubs: any[] = [];
   for (const [x, z, x1, z1, n, scale] of [
     ...hubHedges,
     ...albertHedges,
@@ -63,7 +66,7 @@ export function columbiaShrubs() {
 }
 
 // The corresponding footprint stays available to the campus map.
-export function columbiaSite([x, z]) {
+export function columbiaSite([x, z]: number[]) {
   return (
     (z < -390 &&
       (x === 464.44 || x === 621.04 || x === 637.52 || x === 662.6)) ||
@@ -74,7 +77,7 @@ export function columbiaSite([x, z]) {
   );
 }
 
-function northDrive({ band, slab, curb, line, stripe, white, yellow }) {
+function northDrive({ band, slab, curb, line, stripe, white, yellow }: ReturnType<typeof ringPaving>) {
   // The concrete gutters narrow toward the continuation of Phillip.
   const west = [
     [589.3, -561],
@@ -184,7 +187,7 @@ function northDrive({ band, slab, curb, line, stripe, white, yellow }) {
   );
 }
 
-function garageLot({ line, slab, yellow, white, decal }) {
+function garageLot({ line, slab, yellow, white, decal }: ReturnType<typeof ringPaving>) {
   for (const x of [657.27, 659.95, 662.63, 665.31, 667.99])
     line([x, -435.49], [x, -430.34], 0.085, yellow);
   for (const [x, d] of [
@@ -214,7 +217,7 @@ function garageLot({ line, slab, yellow, white, decal }) {
   for (const z of [-489.33, -486.57, -483.81, -481.05, -478.29])
     line([652.09, z], [657.32, z], 0.086, white);
 }
-export function columbiaCourts(b, p) {
+export function columbiaCourts(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, layers);
   for (const { y, apron, r, length } of columbiaAprons)
     shopApron(b, apron, -r, r, y, length);
@@ -265,6 +268,6 @@ export function columbiaBays() {
     [0, 654.65, -479.67, Math.PI / 2, 0x606465],
     [1, 642.44, -471.68, Math.PI / 2, 0x8d4031],
   ])
-    parkOnSlope(parked, ...row);
+    parkOnSlope(parked, ...(row as [number, number, number, number, number]));
   return parked;
 }

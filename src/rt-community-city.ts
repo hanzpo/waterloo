@@ -1,10 +1,10 @@
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
-export function rtCommunityGround(key, areas) {
+export function rtCommunityGround(key: string, areas: number[][]) {
   if (key !== "-1_-3") return areas;
   const lawn = areas.some(row => wayID(row) === 480635387);
-  const ground = [];
+  const ground: number[][] = [];
   for (const row of areas) {
     const id = wayID(row);
     if (id === 3412527083) continue;
@@ -16,20 +16,20 @@ export function rtCommunityGround(key, areas) {
   return ground;
 }
 
-export function rtCommunityLot(x, z) {
+export function rtCommunityLot(x: number, z: number) {
   return (x > -146 && x < -118 && z > -1077 && z < -1052) ||
     (x > -140 && x < -96 && z > -1046 && z < -1021) ||
     (x > -44 && x < -27 && z > -978 && z < -960);
 }
 
-export function rtCommunityPlanting(spots, limit) {
+export function rtCommunityPlanting(spots: number[][], limit: number) {
   for (const tree of [
     [-161.61, -1078.47, 0.74, true], [-155.53, -1070.63, 1.07, true],
     [-150.29, -1078.27, 0.81, true], [-150.48, -1055.61, 0.62, true],
     [-30.42, -983.91, 0.58],
-  ]) {
+  ] as [number, number, number, boolean?][]) {
     if (spots.length >= limit) break;
-    spots.push(tree);
+    spots.push(tree as any);
   }
 }
 
@@ -45,7 +45,7 @@ export const rtPicnic = [
   axes(-36.84, -969.83, 1.419),
 ];
 
-export function rtCommunitySeat(x, z, y) {
+export function rtCommunitySeat(x: number, z: number, y: number) {
   if (x < -136 || x > -33 || z < -1042 || z > -967 || Math.abs(y) > 0.17) return;
   const wood = z > -977;
   const tables = wood ? rtPicnic : rtTables;

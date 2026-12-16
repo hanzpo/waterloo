@@ -6,7 +6,7 @@ export const hummock = {
 };
 
 // Interpolate on the same polygonal contours as the turf, down to the grass at the toe.
-export function rtStationLevel(x, z) {
+export function rtStationLevel(x: number, z: number) {
   if (x < 376 || x > 403 || z < -1094 || z > -1078) return;
   const { frame, width, depth, slices, profile } = hummock;
   const [a, b] = frame.local(x, z);
@@ -27,7 +27,7 @@ export const stones = [
 ];
 export const benches = [axes(392.17, -1075.24, -0.04), axes(395.83, -1075.28, -0.055)];
 
-export function rtStationSeat(x, z, y) {
+export function rtStationSeat(x: number, z: number, y: number) {
   if (x < 374 || x > 404 || z < -1096 || z > -1063 || Math.abs(y) > 0.17) return;
   for (let i = 0; i < stones.length + benches.length; i++) {
     const pebble = i < stones.length;
@@ -50,12 +50,12 @@ export const gardenTrees = [
   [405.51, -1076.5, 0.49], [414.6, -1090.5, 0.53], [417.82, -1097.4, 0.45], [405.39, -1130.71, 0.52],
 ];
 
-export function rtStationPlanting(spots, limit, column) {
+export function rtStationPlanting(spots: number[][], limit: number, column: number) {
   const trees = gardenTrees.filter(([x]) => Math.floor(x / 400) === column);
   for (let i = spots.length - 1; i >= 0; i--) {
     const [x, z] = spots[i];
     if (x <= 359 || x >= 437 || z <= -1145 || z >= -1056 || (x <= 401 && z <= -1103)) continue;
-    if (trees.length) spots[i] = trees.pop();
+    if (trees.length) spots[i] = trees.pop()!;
     else spots.splice(i, 1);
   }
   for (const tree of trees) {

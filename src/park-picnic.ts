@@ -32,7 +32,7 @@ const tables = [
   [973.506,987.365,-0.394],
 ].map(([x, z, a], i) => ({ x, z, i, frame: axes(x, z, a), seats: [] }));
 
-function tableSeat(x, z, y) {
+function tableSeat(x: number, z: number, y: number) {
   for (const table of tables) {
     if (Math.abs(x - table.x) > 2 || Math.abs(z - table.z) > 2) continue;
     const { frame, seats } = table;
@@ -46,20 +46,21 @@ function tableSeat(x, z, y) {
       const position = u > 0 ? 0.568 : -0.568;
       const [a, b] = frame.point(position, 0.69 * side);
       const approach = frame.point(position, 1.283 * side);
-      seats[slot] = {
+      (seats as any[])[slot] = {
         id: "picnic/" + (table.i * 4 + slot),
         x: a,
         z: b,
         y: parkGrade(a, b) + 0.454,
         angle: frame.angle + (side > 0 ? Math.PI : 0),
         approach: [...approach, parkGrade(...approach)],
-      };
+      } as any;
     }
-    if (Math.abs(y - seats[slot].approach[2]) < 0.25) return seats[slot];
+    if (Math.abs(y - (seats[slot] as any).approach[2]) < 0.25)
+      return seats[slot];
   }
 }
 
-export function picnicSeatNear(x, z, y) {
+export function picnicSeatNear(x: number, z: number, y: number) {
   if (x > 971 && x < 976 && z > 985 && z < 990) return tableSeat(x, z, y);
   if (x < 822 || x > 863 || z < 751 || z > 839) return;
   if (z < 812) return tableSeat(x, z, y);

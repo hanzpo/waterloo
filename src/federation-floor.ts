@@ -7,16 +7,18 @@ export const fed = axes(-209.211, -396.076, -0.993);
 const { PI } = Math;
 export const landing = 0.752,
   grade = 0.054;
-export const fedDoors = [
-  [28.169, -2.6445, PI / 2, 2.345, landing],
-  [26.3565, -5.082, PI, 2.309, landing],
-  [2.599, 0, PI, 2.044, grade],
-  [20.021, 0, PI, 2.092, grade],
-  [21.441, 33.253, PI / 2 - 0.086, 2.191, grade],
-  [24.674, 2.374, 0, 2.527, landing, true],
-  [22.918, 12.704, PI / 2, 2.121, grade, true],
-  [22.918, 21.941, PI / 2, 2.132, grade, true],
-].map((spec) => fed.door("FED", ...spec));
+export const fedDoors = (
+  [
+    [28.169, -2.6445, PI / 2, 2.345, landing],
+    [26.3565, -5.082, PI, 2.309, landing],
+    [2.599, 0, PI, 2.044, grade],
+    [20.021, 0, PI, 2.092, grade],
+    [21.441, 33.253, PI / 2 - 0.086, 2.191, grade],
+    [24.674, 2.374, 0, 2.527, landing, true],
+    [22.918, 12.704, PI / 2, 2.121, grade, true],
+    [22.918, 21.941, PI / 2, 2.132, grade, true],
+  ] as [number, number, number, number, number, boolean?][]
+).map((spec) => fed.door("FED", ...spec));
 
 export const fedArc = Array.from({ length: 49 }, (_, i) => {
   const a = ((-74.46 + (174.008 * i) / 48) * PI) / 180;
@@ -39,10 +41,10 @@ export const fedFootprint = [
   [-3.864, 13.065],
   [-0.166, 13.045],
 ];
-export function inFedBounds(x, z) {
+export function inFedBounds(x: number, z: number) {
   return x > -263 && x < -164 && z > -427 && z < -344;
 }
-export function fedLocation(x, z) {
+export function fedLocation(x: number, z: number) {
   if (!inFedBounds(x, z)) return "";
   const [u, v] = fed.local(x, z);
   if (!onPlan(u, v, fedFootprint)) return "";
@@ -56,7 +58,7 @@ export function fedLocation(x, z) {
   }
   return "Federation Hall · Main Hall";
 }
-export function fedHeight(x, z) {
+export function fedHeight(x: number, z: number) {
   const [u, v] = fed.local(x, z);
   if (u >= 29.027 && u < 46.26 && v >= -5.629 && v <= 3.748) {
     const top = 0.031 + ((landing - 0.031) * (46.26 - u)) / 17.233;

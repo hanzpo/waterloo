@@ -1,3 +1,5 @@
+import type { railLine } from "./rail.ts";
+import type { World } from "./world.ts";
 import {
   BufferGeometry,
   Color,
@@ -9,7 +11,7 @@ import {
 
 // Keep short spans of both running lines in the same draw. Sleepers,
 // fittings and droppers disappear before the rail and pole silhouettes do.
-export function trackMesh(world) {
+export function trackMesh(world: Pick<World, "group">) {
   const color = new Color();
   const material = new MeshStandardMaterial({
     vertexColors: true,
@@ -18,13 +20,23 @@ export function trackMesh(world) {
     polygonOffset: true,
     polygonOffsetUnits: -10,
   });
-  const groups = new Map();
-  function quad(a, b, c, d, tint, detail = false) {
+  const groups = new Map<
+    number,
+    { positions: any; colors: any; index: any; detail: boolean }
+  >();
+  function quad(
+    a: number[],
+    b: any,
+    c: any,
+    d: any,
+    tint: number,
+    detail = false,
+  ) {
     const key =
       Math.floor(a[0] / 128) * 128 + Math.floor(a[2] / 128) * 2 + +detail;
     if (!groups.has(key))
       groups.set(key, { positions: [], colors: [], index: [], detail });
-    const { positions, colors, index } = groups.get(key);
+    const { positions, colors, index } = groups.get(key)!;
     const start = positions.length / 3;
     positions.push(...a, ...b, ...c, ...d);
     index.push(start, start + 1, start + 2, start, start + 2, start + 3);
@@ -51,7 +63,7 @@ export function trackMesh(world) {
         : "Waterloo Spur and Northfield guideway";
       mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false;
-      const { center, radius } = geometry.boundingSphere;
+      const { center, radius } = geometry.boundingSphere!;
       mesh.userData.center = center;
       mesh.userData.range = (detail ? 119 : 365) + radius;
       world.group.add(mesh);
@@ -61,7 +73,18 @@ export function trackMesh(world) {
   return { quad, finish };
 }
 
-export function railSection(line, d) {
+export interface RailSection {
+  d: number;
+  p: any;
+  x: number;
+  z: number;
+  at: any;
+  end?: any;
+  rt?: number;
+  nf?: number;
+}
+
+export function railSection(line: any, d: number) {
   const p = line.sample(d);
   const delta = line.sample(d + 0.14).sub(line.sample(d === 0 ? 0 : d - 0.14));
   const span = Math.hypot(delta.x, delta.z);
@@ -72,15 +95,21 @@ export function railSection(line, d) {
     p,
     x,
     z,
-    at: (r, h, along = 0) => [
+    at: (r: number, h: number, along = 0): [number, number, number] => [
       p.x + x * r - z * along,
       p.y + h + (delta.y * along) / span,
       p.z + z * r + x * along,
     ],
-  };
+  } as RailSection;
 }
 
-export function nearest(line, x, z, lo = line.king, hi = 0) {
+export function nearest(
+  line: any,
+  x: number,
+  z: number,
+  lo = line.king,
+  hi = 0,
+) {
   for (let i = 0; i < 24; i++) {
     const d = (lo + hi) / 2;
     const p = line.sample(d);

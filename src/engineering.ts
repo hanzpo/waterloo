@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { ec4Location } from "./ec4-floor.ts";
 import { lakeLevel } from "./clv-centre.ts";
 import { collegeLevel } from "./college-halls.ts";
@@ -20,7 +22,7 @@ import { skyLocation, skyWalls, skyY } from "./skywalk-floor.ts";
 import { e5Location, e5Walls, e5Y } from "./design-floor.ts";
 import { e7Location, drawing, e7Walls, e7Y } from "./engineering-floor.ts";
 export { sitePoint, planPoint } from "./engineering-floor.ts";
-export function engineeringWalls(walls) {
+export function engineeringWalls(walls: Walls) {
   workshopWalls(walls);
   skyWalls(walls);
   e5Walls(walls);
@@ -40,7 +42,7 @@ export const rise = 4.24,
   stairCount = 15;
 export const north = -35.477,
   south = -28.041;
-export const atFlight = (x, z) => x + (z + 32) * 0.0247;
+export const atFlight = (x: number, z: number) => x + (z + 32) * 0.0247;
 // The cycle apron is cut into the slope. Keep the front lip on the
 // crossing's surveyed edge, then carry that level back under each hoop.
 export const bikePad = [340.25, 341.225, 343.42, 343.828, 345.777, 347.02].map(
@@ -50,8 +52,8 @@ export const bikePad = [340.25, 341.225, 343.42, 343.828, 345.777, 347.02].map(
   },
 );
 export const bikeWall = -39.061;
-const unit = (t) => Math.max(0, Math.min(1, t));
-export const stairs = (x, z = -32) =>
+const unit = (t: number) => Math.max(0, Math.min(1, t));
+export const stairs = (x: number, z = -32) =>
   flights.reduce(
     (sum, [a, b]) => sum + (rise / 2) * unit((x - atFlight(a, z)) / (b - a)),
     0,
@@ -84,8 +86,8 @@ export const bank = [
   [12.79, 360.18, 1.51, 361.215, 1.705, 365.02, 357.615],
   [17.1, 360.42, returnRise, 361.25, returnRise, 363.87, 357.87],
 ];
-export const foot = (z) => 362.16 - 0.88 * unit((z - 17.1) / 18.16);
-export function engineeringHeight(x, z, height = 0) {
+export const foot = (z: number) => 362.16 - 0.88 * unit((z - 17.1) / 18.16);
+export function engineeringHeight(x: number, z: number, height: number | Matrix4 = 0) {
   const link =
     workshopY(x, z, height) ?? skyY(x, z, height) ?? e6Y(x, z, height);
   if (link !== undefined) return link;
@@ -101,7 +103,7 @@ export function engineeringHeight(x, z, height = 0) {
     z >= bikeWall &&
     z <= bikePad[0][2] &&
     x >= bikePad[0][0] &&
-    x <= bikePad.at(-1)[0]
+    x <= bikePad.at(-1)![0]
   ) {
     for (let i = 1; i < bikePad.length; i++) {
       const [a, h, n] = bikePad[i - 1],
@@ -115,7 +117,7 @@ export function engineeringHeight(x, z, height = 0) {
   if (x < 345 || x > 367 || z < north || z > 35.26) return base;
   return engineeringDatum + westWalk(x, z, base - engineeringDatum);
 }
-function westWalk(x, z, rest) {
+function westWalk(x: number, z: number, rest: number) {
   if (z <= south)
     return x < 365.4 && x >= atFlight(flights[0][0], z) ? stairs(x, z) : rest;
   if (z > 17.1)
@@ -127,7 +129,7 @@ function westWalk(x, z, rest) {
       b = bank[i];
     if (z > b[0]) continue;
     const u = (z - a[0]) / (b[0] - a[0]),
-      at = (i) => a[i] + (b[i] - a[i]) * u;
+      at = (i: number) => a[i] + (b[i] - a[i]) * u;
     const l = at(1),
       r = at(3);
     if (x < at(6) || x > at(5)) return rest;
@@ -142,7 +144,7 @@ function westWalk(x, z, rest) {
   return 0;
 }
 
-export function engineeringLocation(x, z, h) {
+export function engineeringLocation(x: number, z: number, h: number) {
   return (
     ec4Location(x, z, h) ||
     lakeLevel(x, z, true) ||
@@ -162,7 +164,7 @@ export function engineeringLocation(x, z, h) {
 
 // Outdoor labels must not activate the indoor follow camera. The south
 // workshop wall is closer to the CPH map pin than to the E3 lobby pin.
-export function engineeringOutside(x, z) {
+export function engineeringOutside(x: number, z: number) {
   if (x >= 272.94 && x <= 316.43 && z >= 96.18 && z <= 110.31)
     return "Engineering 2 · WEEF court";
   if (z < 41 || z > 92 || x < 302.84) return;
@@ -173,7 +175,7 @@ export function engineeringOutside(x, z) {
 
 // Only 2.24 m separates the passage floor from the underside of the
 // Physics walk. A raised camera can get there before the player.
-export function engineeringCeiling(x, z, h) {
+export function engineeringCeiling(x: number, z: number, h: number) {
   // Clear the low row of battens at the two overpass thresholds.
   const span = bridgeLevel(x, z, h);
   if (span !== undefined) return span + 1.814;

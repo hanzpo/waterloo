@@ -10,7 +10,7 @@ export const rise = (threshold - walk) / risers.length;
 export const beds = [[59.9, 62.2], [76.5, 93.5], [102.25, 105.6], [109.1, 116.1]];
 export const ramp = { turn: 62.2, west: 64.65, east: 74, end: 76.5, inner: -6.6, outer: -4.35 };
 export const soilEdge = 0.18;
-export function curb(u, v, island) {
+export function curb(u: number, v: number, island: boolean) {
   return island
     ? 0.89 + 0.59 * (u - ramp.west) / (ramp.end - ramp.west)
     : 0.54 + 0.96 * (v - toe) / (porch - toe);
@@ -23,7 +23,7 @@ const cuts = flights.map(([l, r]) => risers.map((v) => {
   return [x, z, (b - z) / (a - x)];
 }));
 
-export function tibbitsLevel(x, z) {
+export function tibbitsLevel(x: number, z: number) {
   if (x < 2233 || x > 2291 || z < 145 || z > 164) return;
   const [u, v] = tibbits.local(x, z);
   if (u < 59.9 || u > 116.1 || v > 0.65 || v < -15.35) return;
@@ -47,7 +47,7 @@ export function tibbitsLevel(x, z) {
     if (v <= inner) return half + delta;
     if (v >= outer) return half - delta;
   }
-  const [l, r] = inRamp ? [west, end] : beds.find(([a, b]) => u >= a && u <= b);
+  const [l, r] = (inRamp ? [west, end] : beds.find(([a, b]) => u >= a && u <= b))!;
   const lip = Math.min(u - l, r - u, v - (inRamp ? inner : porch), (inRamp ? outer : toe) - v);
   return curb(u, v, inRamp) - (lip < soilEdge ? 0 : 0.072);
 }

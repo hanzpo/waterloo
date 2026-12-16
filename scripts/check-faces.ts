@@ -1,5 +1,6 @@
 // Find partially overlapping coplanar faces in the actual meshopt files.
 // node scripts/check-faces.ts WBA WSC
+import type { Group } from "three";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { Vector3 } from "three";
@@ -11,24 +12,42 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 // Clip the projected triangles. Unlike an edge or vertex comparison this
 // also finds one long slab intersecting an entire run of smaller wall bays.
-function overlap(a, b, k, tolerance) {
+export interface Face {
+  normal: [number, number, number];
+  material: string;
+  lo: [number, number, number];
+  hi: [number, number, number];
+  points: [number, number, number][];
+  d: number;
+}
+
+export interface Kit {
+  normal: [number, number, number];
+  material: string;
+  lo: [number, number, number];
+  hi: [number, number, number];
+  points: [number, number, number][];
+  d: number;
+}
+
+function overlap(a: Kit, b: Kit, k: number, tolerance: number) {
   const x = (k + 1) % 3,
     y = (k + 2) % 3;
   let ring = a.points.map((p) => [p[x], p[y]]);
   for (let j = 0; j < 3 && ring.length; j++) {
     const u = b.points[j],
       v = b.points[(j + 1) % 3];
-    const side = ([p, q]) =>
+    const side = ([p, q]: number[]) =>
       ((v[x] - u[x]) * (q - u[y]) - (v[y] - u[y]) * (p - u[x])) *
       Math.sign(b.normal[k]);
-    const next = [];
+    const next: number[][] = [];
     let p = ring.at(-1),
-      s = side(p);
+      s = side(p!);
     for (const q of ring) {
       const t = side(q);
       if (s < 0 !== t < 0) {
         const f = s / (s - t);
-        next.push([p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1])]);
+        next.push([p![0] + f * (q[0] - p![0]), p![1] + f * (q[1] - p![1])]);
       }
       if (t >= 0) next.push(q);
       p = q;
@@ -37,7 +56,7 @@ function overlap(a, b, k, tolerance) {
     ring = next;
   }
   if (ring.length < 3) return 0;
-  const depth = (face, u, v) =>
+  const depth = (face: Face, u: number, v: number) =>
     (face.d - u * face.normal[x] - v * face.normal[y]) / face.normal[k];
   let area = 0;
   for (let i = 0; i < ring.length; i++) {
@@ -51,9 +70,13 @@ function overlap(a, b, k, tolerance) {
 
 // Default to surfaces within 0.2 mm over at least 150 cm². Larger gaps
 // may represent intentional relief, so report near misses separately.
-export function surfaceConflicts(scene, minimum = 0.015, tolerance = 0.0002) {
-  const cells = new Map(),
-    conflicts = new Map(),
+export function surfaceConflicts(
+  scene: Group,
+  minimum = 0.015,
+  tolerance = 0.0002,
+) {
+  const cells = new Map<string, any>(),
+    conflicts = new Map<string, any>(),
     a = new Vector3(),
     b = new Vector3();
   let number = 0;
@@ -89,7 +112,11 @@ export function surfaceConflicts(scene, minimum = 0.015, tolerance = 0.0002) {
         material,
         lo,
         hi,
-        points: [u.toArray(), w.toArray(), t.toArray()],
+        points: [u.toArray(), w.toArray(), t.toArray()] as [
+          number,
+          number,
+          number,
+        ][],
         d: a.dot(u),
       };
       number++;
@@ -107,7 +134,7 @@ export function surfaceConflicts(scene, minimum = 0.015, tolerance = 0.0002) {
               other.last = number;
               if (
                 other.lo.some(
-                  (q, j) =>
+                  (q: number, j: number) =>
                     q > hi[j] + tolerance || other.hi[j] < lo[j] - tolerance,
                 )
               )
@@ -131,10 +158,14 @@ export function surfaceConflicts(scene, minimum = 0.015, tolerance = 0.0002) {
           }
     }
   });
-  return [...conflicts.values()].sort((a, b) => b.area - a.area);
+  return [...conflicts.values()].sort((a: any, b: any) => b.area - a.area);
 }
 
-export async function checkModel(code, minimum, tolerance) {
+export async function checkModel(
+  code: string,
+  minimum: number | undefined,
+  tolerance: number,
+) {
   const data = await readFile(
     new URL("../public/art/" + code + ".glb", import.meta.url),
   );

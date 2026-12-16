@@ -1,9 +1,10 @@
+import type { Car } from "./types.ts";
 import { cigi, cigiDoors } from "./cigi-floor.ts";
 
-function route(stops, drink = false, counter) {
-  const gates = [];
+function route(stops: any[], drink = false, counter?: number) {
+  const gates: number[][] = [];
   const points = stops.map((point) => {
-    if (Array.isArray(point)) return cigi.point(...point);
+    if (Array.isArray(point)) return cigi.point(...(point as [any]));
     const sill = [point.x, point.z];
     gates.push(sill);
     return sill;

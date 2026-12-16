@@ -9,19 +9,19 @@ export const fnccDoors = [[22.947, -11.965], [30.926, 0.052]].map(([u, v]) => ({
   hardware: 0xb9bab6,
 }));
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1189 || x > 1262 || z < 284 || z > 332) return;
   return fncc.local(x, z);
 }
 
-function stage(u, v) {
+function stage(u: number, v: number) {
   if (v < 3.374 || v > 12.436 || u < -9.982) return hall + 0.015;
   if (u <= -7.016) return hall + 0.281;
   if (u < -6.543 && v > 5.72 && v < 9.931) return hall + 0.142;
   return hall + 0.015;
 }
 
-export function fnccLevel(x, z, height = 0) {
+export function fnccLevel(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -49,7 +49,7 @@ export function fnccLevel(x, z, height = 0) {
   if (u > 29.127 && u <= 33.629 && v > 4.601 && v <= 17.769) return 0.056;
 }
 
-export function fnccName(x, z, height = 0) {
+export function fnccName(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p || fnccLevel(x, z, height) === undefined) return "";
   const [u, v] = p;

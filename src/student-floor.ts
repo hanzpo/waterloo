@@ -1,3 +1,6 @@
+import type { Walls } from "./motion.ts";
+import type { Point } from "./types.ts";
+import type { PlanDoor } from "./plan.ts";
 import { atriumLevel, atriumSteps, atriumRamp } from "./student-foyer-floor.ts";
 import { studioDoors, studioName } from "./student-studio-floor.ts";
 import {
@@ -30,14 +33,14 @@ export const pathThree = {
   south: -144.947,
 };
 export const bents = [-9.163, 1.923, 13.009, 24.095];
-export function bridgeLevel(x) {
+export function bridgeLevel(x: number) {
   const { start, turn } = pathThree;
   return (
     balcony +
     (third - balcony) * Math.max(0, Math.min(1, (x - start) / (turn - start)))
   );
 }
-export function onStudentBridge(x, z, y) {
+export function onStudentBridge(x: number, z: number, y: number) {
   const { start, turn, end, north, south } = pathThree;
   return (
     y > 3.73 &&
@@ -58,7 +61,7 @@ export const mainLevel = 0.052,
   lounge = loungeLevel,
   upperNorth = 5.534;
 const side = Math.PI / 2;
-const old = (u, v, a, w, y = mainLevel, inside = false) =>
+const old = (u: number, v: number, a: number, w: number, y = mainLevel, inside = false) =>
   union.door("SLC", u, v, a, w, y, inside);
 const plaza = axes(-41.24, -181.13, Math.atan2(-21.35, 1.25));
 const path3 = axes(-55.699, -194.673, -0.754);
@@ -81,7 +84,7 @@ export const pacLink = {
     [-19.148, balcony],
   ],
 };
-export function pacLevel(u) {
+export function pacLevel(u: number) {
   const rows = pacLink.profile;
   for (let i = 1; i < rows.length; i++) {
     const [b, high] = rows[i];
@@ -91,7 +94,7 @@ export function pacLevel(u) {
   }
   return balcony;
 }
-function onPacLink(u, v, y) {
+function onPacLink(u: number, v: number, y: number) {
   if (
     u < pacLink.end - 0.075 ||
     u > pacLink.start + 0.11 ||
@@ -114,6 +117,152 @@ export const eventFronts = [
   { v: -24.971, d: -1, width: 1.954, left: -2.334, right: 2.081 },
   { v: -14.564, d: 1, width: 1.806, left: -1.628, right: 1.677 },
 ];
+export interface StudentDoor {
+  post?: number;
+  clear: any;
+  assist: any;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal?: any;
+  name?: any;
+}
+
+export interface Entry9 {
+  name: string;
+  clear: number;
+  swing: number;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+  assist?: any;
+  banks?: any;
+}
+
+export interface Entry8 {
+  name: string;
+  clear: number;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+  assist?: any;
+  banks?: any;
+}
+
+export interface Entry7 {
+  name: string;
+  single: boolean;
+  hinge: number;
+  swing: number;
+  clear: number;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+  assist?: any;
+  banks?: any;
+}
+
+export interface Entry6 {
+  building: string;
+  name: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  width: number;
+  banks: number;
+  clear?: any;
+  assist?: any;
+}
+
+export interface Entry5 {
+  single: boolean;
+  name: string;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+  clear?: any;
+  assist?: any;
+  banks?: any;
+}
+
+export interface Entry4 {
+  name: string;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+  clear?: any;
+  assist?: any;
+  banks?: any;
+}
+
+export interface Entry3 {
+  banks: number;
+  name: string;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+  clear?: any;
+  assist?: any;
+}
+
+export interface Entry2 {
+  name: string;
+  assist: boolean;
+  swing: number;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+  clear?: any;
+  banks?: any;
+}
+
+export interface Entry {
+  name: string;
+  swing: number;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+  clear?: any;
+  assist?: any;
+  banks?: any;
+}
+
 export const studentDoors = [
   pacDoor,
   ...studioDoors(mainLevel),
@@ -158,7 +307,7 @@ export const studentDoors = [
     ...old(-12.382, -47.176, side, 1.878, balcony, true),
     name: "2139",
     swing: -1,
-  },
+  } as Entry,
   // The Lounge on 3 has three approaches. Two pairs face 3501 while
   // the single leaf faces the diagonal section towards 3202.
   {
@@ -231,7 +380,7 @@ export const studentDoors = [
     hinge: 1,
     swing: -1,
     clear: 0.889,
-  },
+  } as Entry7,
   {
     ...old(-17.713, -31.221, 0, 0.989, balcony, true),
     name: "2508",
@@ -258,13 +407,13 @@ export const studentDoors = [
     name: "1518",
     assist: true,
     swing: 1,
-  },
-  { ...old(12.858, 25.96, 0, 3.674, flock), banks: 2, name: "1501" },
+  } as Entry2,
+  { ...old(12.858, 25.96, 0, 3.674, flock), banks: 2, name: "1501" } as Entry3,
   { ...old(12.858, 21.781, 0, 3.674, flock, true), banks: 2, name: "1502" },
   // 1510 is a shallow recessed vestibule. The central pair is flanked
   // by two fixed lights, with a second pair set back from the concrete.
-  { ...old(-25.648, 2.993, -side, 3.224), name: "1510", clear: 1.988 },
-  { ...old(-23.522, 2.993, -side, 2.184, mainLevel, true), name: "1510 inner" },
+  { ...old(-25.648, 2.993, -side, 3.224), name: "1510", clear: 1.988 } as Entry8,
+  { ...old(-23.522, 2.993, -side, 2.184, mainLevel, true), name: "1510 inner" } as Entry4,
   {
     ...old(-19.959, 21.616, -side, 2.114, flex),
     name: "Bike lane",
@@ -312,7 +461,7 @@ export const studentDoors = [
     name: "0132 north",
     clear: 1.942,
     swing: 1,
-  },
+  } as Entry9,
   {
     ...old(3.92, -45.202, -side + 0.082, 1.997, flex, true),
     name: "0133",
@@ -337,7 +486,7 @@ export const studentDoors = [
     banks: 2,
     name: "Bomber patio",
   },
-  { ...old(34.85, 20.3315, side, 1.209, flock), single: true, name: "1124" },
+  { ...old(34.85, 20.3315, side, 1.209, flock), single: true, name: "1124" } as Entry5,
   ...eventFronts.flatMap(({ v, d, width, left, right }) =>
     [left, right].map((u) =>
       old(u, v, d < 0 ? Math.PI : 0, width, mainLevel, true),
@@ -352,7 +501,7 @@ export const studentDoors = [
     angle: 0,
     width: 4.049,
     banks: 2,
-  },
+  } as Entry6,
   {
     building: "SLC",
     name: "Green",
@@ -390,15 +539,15 @@ export const studentDoors = [
   { ...path3.door("SLC", 16.124, 0, 0, 3.35, mainLevel), banks: 2 },
 ].map((door) => ({
   ...door,
-  clear: door.clear ?? door.width - 0.138,
+  clear: (door as any).clear ?? door.width - 0.138,
   assist:
-    door.assist ||
+    (door as any).assist ||
     ["1501", "1502", "Garden", "Green", "PAC", "1510", "1510 inner"].includes(
-      door.name,
+      (door as any).name,
     ),
-  ...(door.banks === 2 ? { post: 0.092 } : {}),
-}));
-const l = (...xz) => union.local(...xz);
+  ...((door as any).banks === 2 ? { post: 0.092 } : {}),
+}) as StudentDoor);
+const l = (...xz: number[]) => union.local(...(xz as [number, number]));
 const northHalf = [
   [-20.18, -34.724],
   l(-63.06, -144.96),
@@ -585,7 +734,7 @@ const gate = [
   [-26.194, -74.093],
 ];
 export const patio = [
-  ...eastRim.slice(0, 14).map((p) => union.point(...p)), // through stair 1532
+  ...eastRim.slice(0, 14).map((p) => union.point(...(p as [number]))), // through stair 1532
   [gate[1][0], gate[1][1]],
   gate[0],
   union.point(35.054, -25.089),
@@ -639,7 +788,7 @@ export const cuts = [
     ...lowerExcavation.slice(1),
     [14.937, -23.192],
     [35.054, -25.089],
-    ...gate.map((p) => union.local(...p)),
+    ...gate.map((p) => union.local(...(p as [number, number]))),
     ...eastRim.slice(13, 16),
     [34.849, 19.038],
     [40.723, 19.038],
@@ -654,15 +803,15 @@ export const cuts = [
     ...bikeRear,
     [-19.949, 25.688],
     ...dock.slice(7),
-  ].map((p) => union.point(...p)),
+  ].map((p) => union.point(...(p as [number]))),
 ];
-export function driveway(v) {
+export function driveway(v: number) {
   return flex * Math.max(0, Math.min(1, (38.478 - v) / 12.79));
 }
-export function entryY(v) {
+export function entryY(v: number) {
   return flock * Math.max(0, Math.min(1, (30.196 - v) / 3.194));
 }
-export function studentLevel(x, z, y) {
+export function studentLevel(x: number, z: number, y: any) {
   if (x < -141 || x > 39 || z < -236.7 || z > -59) return;
   if (onStudentBridge(x, z, y)) return bridgeLevel(x);
   if (y > 7.26 && z < -141.61 && x >= -56 && x < -17.51) {
@@ -741,7 +890,7 @@ export function studentLevel(x, z, y) {
   if (z < -160.19) return upperNorth;
   return balcony;
 }
-export function studentLocation(x, z, y) {
+export function studentLocation(x: number, z: number, y: number) {
   if (onStudentBridge(x, z, y)) return "SLC 2 / MC 3 · Bridge";
   if (y > 7.26 && z < -141.61 && x >= -56 && x < -17.51) {
     const h = northLevel(x, z);
@@ -800,7 +949,7 @@ export function studentLocation(x, z, y) {
 }
 // Split each exterior segment at its measured door position. A moving
 // door can share an X/Z with a solid window on a different floor.
-export function rim(walls, points, doors, closed = true) {
+export function rim(walls: Walls, points: Point[] | number[][], doors: { x: number; z: number; width: number; angle: number }[], closed = true) {
   for (let i = 0; i < (closed ? points.length : points.length - 1); i++) {
     const a = points[i],
       b = points[(i + 1) % points.length];
@@ -809,8 +958,8 @@ export function rim(walls, points, doors, closed = true) {
     const c = (b[0] - a[0]) / len,
       s = (b[1] - a[1]) / len;
     let start = 0;
-    const at = (t) => [a[0] + c * t, a[1] + s * t];
-    const clear = [];
+    const at = (t: number): [number, number] => [a[0] + c * t, a[1] + s * t];
+    const clear: number[][] = [];
     for (const door of doors) {
       const x = door.x - a[0],
         z = door.z - a[1],
@@ -831,7 +980,7 @@ export function rim(walls, points, doors, closed = true) {
     if (start < len) walls.add(at(start), b);
   }
 }
-export function perimeter(w) {
+export function perimeter(w: Walls) {
   const { v, profile } = pacLink;
   for (let i = 1; i < profile.length; i++) {
     const [l, low] = profile[i - 1],
@@ -854,12 +1003,12 @@ export function perimeter(w) {
 
   rim(
     w.between(-1.41, 1.86),
-    groundPlate.map((p) => union.point(...p)),
+    groundPlate.map((p) => union.point(...(p as [number]))),
     [...studentDoors.filter((d) => !d.internal && d.y > -1.73), eastOpening],
   );
   rim(
     w.between(-4.01, -1.824),
-    westApproach.map((p) => union.point(...p)),
+    westApproach.map((p) => union.point(...(p as [number]))),
     studentDoors.filter((d) => !d.internal && d.y < -1.73),
   );
   for (const f of marketStairs) f.sides(w, union);
@@ -871,7 +1020,7 @@ export function perimeter(w) {
     fromCourt,
     ...loungeSteps,
   ]) {
-    const mapped = { ...f, at: (u, v) => union.point(...f.at(u, v)) };
+    const mapped = { ...f, at: (u: number, v: number) => union.point(...f.at(u, v)) };
     stairEdges(w, mapped);
   }
   for (const f of [atriumSteps, atriumRamp, wingSteps, wingRamp, ...northFlights]) stairEdges(w, f);
@@ -910,7 +1059,7 @@ export function perimeter(w) {
   b.add([-14.947, 23.321], [-11.323, 23.321]);
   b.add([-14.947, 20.498], [-14.947, 19.31]);
 }
-export function spanWalls(walls) {
+export function spanWalls(walls: Walls) {
   for (const x of bents)
     for (const z of [-148.34, -145.647])
       walls.between(-0.25, bridgeLevel(x) - 1.07).rect(x, z, 0.782, 0.582);

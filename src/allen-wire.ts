@@ -1,3 +1,6 @@
+import type { Texture } from "three";
+import type { Group } from "three";
+import type { Edge } from "./types.ts";
 import { allenHeight } from "./allen-platform.ts";
 import { wireBuilder, offset } from "./king-wire.ts";
 
@@ -21,17 +24,17 @@ const supports = [
 const king = Math.atan2(113.4, 241.5);
 
 export function unionContacts() {
-  const [v, u, slope, west, east] = supports.at(-1);
+  const [v, u, slope, west, east] = supports.at(-1)!;
   const p = offset([1267.6, 1966.6], king, u, v);
   return [west, east].map((r) => offset(p, king + Math.atan(slope), r));
 }
 
-function overhead(kit) {
+function overhead(kit: ReturnType<typeof wireBuilder>) {
   const last = [
     [1273.9452, 1986.4792],
     [1279.5961, 1983.8562],
   ];
-  const poles = [];
+  const poles: [number, number][] = [];
   for (const [v, u, slope, west, east, height] of supports) {
     const p = offset([1267.6, 1966.6], king, u, v),
       yaw = king + Math.atan(slope);
@@ -57,11 +60,11 @@ const union = [
   [11.51, 11.97, 17.94, 6.88, 2.8, 6.37],
 ];
 
-export function allenWire(group, edges, map) {
+export function allenWire(group: Group, edges: Edge[], map: Texture) {
   const kit = wireBuilder(group, edges, map);
   const poles = overhead(kit);
   const johnPost = offset([1267.6, 1966.6], king, -0.52, 144.74);
-  kit.mast(johnPost, 5.53, 0.122, allenHeight(...johnPost));
+  kit.mast(johnPost, 5.53, 0.122, allenHeight(...johnPost)!);
   kit.junction("kingJohn", offset([1267.6, 1966.6], king, 0, 160), king, john, johnPost, poles[3]);
   kit.junction("kingUnion", [1440.065, 2280.998], king + Math.atan(0.246), union, poles[9], poles[10]);
   kit.finish("Allen overhead and King South signals");

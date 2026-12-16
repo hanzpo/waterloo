@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { layers as courts } from "./columbia-homes-walls.ts";
@@ -7,7 +9,7 @@ import { parkOnSlope } from "./parking-grade.ts";
 // The two 134 entrances use the same central drive. The six parking
 // rows farther south are on the original paved lot between 143 B and C.
 // prettier-ignore
-const bays = [
+const bays: [number, number, number, number, number, number[]][] = [
   [755.433,-509.945,15,2.758,Math.PI/2,[1,3,4,6,8,11,13]],
   [765.928,-510.239,15,2.756,-Math.PI/2,[0,2,5,8,10,13]],
   [723.29,-378.581,8,2.72,Math.PI,[0,3,4,7]],
@@ -75,10 +77,10 @@ export function homeBays() {
   return park;
 }
 
-export function homeGrounds(b, p) {
+export function homeGrounds(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, courts);
   planWalls(b.walls, rows);
-  const patch = (l, r, n, s, m = t.path) =>
+  const patch = (l: number, r: number, n: number, s: number, m = t.path) =>
     p.slab(
       [
         [l, n],

@@ -1,3 +1,7 @@
+import type { Flight } from "./levels.ts";
+import type { World } from "./world.ts";
+import type { Group } from "three";
+import type { Player } from "./motion.ts";
 import { sealedPanel } from "./pac-faced.ts";
 import { stairCorners } from "./pac-corners-floor.ts";
 import { cornerFinishes,cornerRooms } from "./pac-corners.ts";
@@ -40,8 +44,8 @@ const side = Math.PI / 2;
 const [right, outer, inner, left] = entryBounds;
 // Real module sizes keep the ceramic courses in line through the returns.
 // A bevel in the normal map gives each tile a lip without separate meshes.
-function tile(black, dark = false) {
-  const sample = (normal) => {
+function tile(black: boolean, dark = false) {
+  const sample = (normal: boolean) => {
     const map = canvas(256, 256, (g, w, h) => {
       g.fillStyle = normal ? "#8080ff" : dark ? "#cac0a6" : black ? "#aa9c8b" : "#96897a";
       g.fillRect(0, 0, w, h);
@@ -80,8 +84,8 @@ function tile(black, dark = false) {
   return material;
 }
 
-function approach(b,white) {
-  for(const [f,v,w] of [[northSteps,right,outer],[stair,inner,left]]) {
+function approach(b: Build,white: MeshStandardMaterial) {
+  for(const [f,v,w] of [[northSteps,right,outer],[stair,inner,left]] as [Flight, number, number][]) {
     const top=f.at(f.run,0)[0];
     const toe=f.at(0,0)[0];
     b.floor([[37.91,v],[top,v],[top,w],[37.91,w]],playing,white);
@@ -98,12 +102,12 @@ function approach(b,white) {
   b.floor([[37.91,outer],[44.902,outer],[44.902,inner],[37.91,inner]],playing,white);
   const four=[[44.902,outer],[44.902,inner],[52.732,inner],[52.732,outer]];
   b.face(four.map(([u,v])=>[u,u<45?playing:.052,v]),t.slateTile,four);
-  for(const [v,f,s] of [[outer,northSteps,-1],[inner,stair,1]]){
+  for(const [v,f,s] of [[outer,northSteps,-1],[inner,stair,1]] as [number, Flight, number][]){
     const inset=v+s*.017;
     const foot=f.at(0,0)[0];
     const top=f.at(f.run,0)[0];
-    const at=(u)=>ramp.surface(52.732-u);
-    const fill=(a,c,y)=>{
+    const at=(u: number)=>ramp.surface(52.732-u);
+    const fill=(a: number,c: number,y: number)=>{
       const shape=[[a,at(a)-.009,v],[c,at(c)-.009,v],[c,y,inset],[a,y,inset]];
       b.face(shape,white,shape.map(([x,y])=>[x,y]));
     };
@@ -117,7 +121,7 @@ function approach(b,white) {
     b.walls.add([44.722,v],[52.826,v],.036,false);
   }
 }
-function blade(b, u, y, v, w, h, angle, label, align = "center") {
+function blade(b: Build, u: number, y: number, v: number, w: number, h: number, angle: number, label: string, align = "center") {
   const c = Math.cos(angle),
     s = Math.sin(angle);
   b.box(u, y, v, w, h, 0.043, black, angle);
@@ -133,13 +137,13 @@ function blade(b, u, y, v, w, h, angle, label, align = "center") {
       g.fillStyle = "#ffe29c";
       g.font = "600 " + Math.round(h * (label.length > 24 ? 0.35 : 0.47)) + "px Arial";
       g.textBaseline = "middle";
-      g.textAlign = align;
+      g.textAlign = align as any;
       g.fillText(label, align === "left" ? w * 0.05 : w / 2, h / 2, w * 0.917);
     },
   );
 }
 
-function canopy(b) {
+function canopy(b: Build) {
  const m=maple();
  // Baffle run and stepped front track the two actual stair widths.
  b.box(43.735,3.659,-29.519,11.72,.272,6.916,0x624330);
@@ -165,7 +169,7 @@ function canopy(b) {
  blade(b,45.075,3.035,-26.167,3.614,.48,Math.PI,"Athletics & Recreation Service Desk");
 }
 
-function reception(b,blackTile) {
+function reception(b: Build,blackTile: MeshStandardMaterial) {
  // 2101. Low end between the pier and the first of the casework bays.
  b.box(42.981,3.455,-24.659,9.103,.281,2.929,chalk);
  b.box(43.02,1.093,-25.738,9.003,.804,.705,chalk);
@@ -223,13 +227,13 @@ function reception(b,blackTile) {
  b.walls.add([37.889,right],[49.846,right]);
  b.walls.rect(50.115,-33.147,.581,.428);
  b.walls.add([37.859,left],[47.55,left]);
- for(const [v,to] of [[cabinets[0],right],[cabinets[2],cabinets[3]],[cabinets[4],cabinets[5]],[cabinets.at(-1),-26.529]]){
-   b.walls.add([laneU,v],[laneU,to],.018,false);
-   pane(b,laneU,playing+.51,(v+to)/2,Math.abs(to-v),.927,t.insideGlass,0xffffff,side);
-   b.box(laneU,playing+.983,(v+to)/2,.037,.038,Math.abs(to-v),steel,0,0,0,t.zinc);
+ for(const [v,to] of [[cabinets[0],right],[cabinets[2],cabinets[3]],[cabinets[4],cabinets[5]],[cabinets.at(-1),-26.529]] as [number | undefined, number][]){
+   b.walls.add([laneU,v!],[laneU,to],.018,false);
+   pane(b,laneU,playing+.51,(v!+to)/2,Math.abs(to-v!),.927,t.insideGlass,0xffffff,side);
+   b.box(laneU,playing+.983,(v!+to)/2,.037,.038,Math.abs(to-v!),steel,0,0,0,t.zinc);
  }
 }
-function rear(b,blackTile){
+function rear(b: Build,blackTile: MeshStandardMaterial){
  const [one,two]=firePairs;
  for(const [a,c] of [[right,one-1.032],[one+1.032,two-1.032],[two+1.032,left]]){
    if(c<=a)continue;
@@ -261,9 +265,9 @@ function rear(b,blackTile){
  for(const h of [2.461,2.489])b.box(38.116,h,mid,.01,.008,.23,0xbaa7a3);
  b.box(38.057,2.278,mid,.043,.115,.067,0xbfb8a6);
 }
-export function installPAC(world) {
+export function installPAC(world: World) {
   const b = new Build(Infinity);
-  b.walls = floorWalls(world.walls.between(-0.475, 2.982), pacFrame);
+  b.walls = floorWalls(world.walls.between(-0.475, 2.982), pacFrame) as any;
   const porcelain = tile(false),
     charcoal = tile(true, true);
   approach(b, porcelain);
@@ -284,8 +288,8 @@ export function installPAC(world) {
   // Keep complete collision data from the first frame. The finishes at
   // each corner are in separate batches, so a view of SLC need not draw
   // the cellar, equipment hall or far-side stairs.
-  const areas=[];
-  function place(group,name,u,v,r){
+  const areas: { group: Group; x: number; z: number; r: number }[]=[];
+  function place(group: Group,name: string,u: number,v: number,r: number){
     group.name=name;
     group.position.set(-97,0,-206);
     group.rotation.y=pacFrame.angle;
@@ -310,7 +314,7 @@ export function installPAC(world) {
     const [u,v]=site.landing[0];
     place(c.finish(),"PAC · "+site.label+" stairs",u,v,49);
   }
-  function update(p){
+  function update(p: Player){
     for(const {group,x,z,r} of areas){
       group.visible=p.y<9 && (x-p.x)**2+(z-p.z)**2<(r+(group.visible?3.5:0))**2;
     }

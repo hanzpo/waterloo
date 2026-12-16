@@ -1,7 +1,8 @@
+import type { Build } from "./build.ts";
 import { clubs, northClubs, southClubs } from "./stc-clubs.ts";
 
 // Original artwork sized for the slim black frames in the club rooms.
-const paper = {
+const paper: Record<string, string[]> = {
   1023: ["#073951", "#5bd5ce", "#ffdb6d", "SCIENCE", "SOCIETY"],
   1028: ["#201f43", "#78d5e0", "#ff9075", "MATERIALS &", "NANOSCIENCES"],
   1029: ["#0d4336", "#b5dd82", "#f9c159", "BIOLOGY", "UNDERGRADS"],
@@ -10,22 +11,33 @@ const paper = {
   1037: ["#55234f", "#86d4c0", "#f8aca4", "BIOCHEM", "STUDENTS"],
   1042: ["#5a1d35", "#ff9e89", "#ffcf90", "BIOMEDICAL", "SCIENCE"],
 };
-function print(ctx, width, height, number) {
+function print(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  number: string,
+) {
   const [ink, accent, bright, line1, line2] = paper[number];
   const ivory = "#f4efdb";
   ctx.save();
   ctx.scale(width / 360, height / 510);
-  const slab = (x, y, w, h, c) => {
+  const slab = (x: number, y: number, w: number, h: number, c: string) => {
     ctx.fillStyle = c;
     ctx.fillRect(x, y, w, h);
   };
-  const disc = (x, y, r, c) => {
+  const disc = (x: number, y: number, r: number, c: string) => {
     ctx.fillStyle = c;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   };
-  const type = (word, x, y, size, c) => {
+  const type = (
+    word: string,
+    x: number,
+    y: number,
+    size: number,
+    c: string,
+  ) => {
     ctx.fillStyle = c;
     ctx.font = "bold " + size + "px Arial";
     ctx.fillText(word, x, y, 320);
@@ -173,7 +185,7 @@ function print(ctx, width, height, number) {
   ctx.restore();
 }
 
-export function clubPanels(b, level) {
+export function clubPanels(b: Build, level: number) {
   b.panel(30.11, level + 1.549, 73.315, 2.979, 1.324, Math.PI, directory, 960);
   for (const {
     number,
@@ -196,7 +208,11 @@ export function clubPanels(b, level) {
 }
 
 // Viewed facing south, with the gallery to the left and the café to the right.
-function directory(ctx, width, height) {
+function directory(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+) {
   ctx.save();
   ctx.scale(width / 960, height / 427);
   ctx.fillStyle = "#132b43";

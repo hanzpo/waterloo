@@ -1,3 +1,4 @@
+import type { Vector3 } from "three";
 // Metres in the glTF frame. Positive X is the rider's left, Z points ahead.
 const rise = 1 / Math.hypot(1, 0.172);
 export const limeLayout = {
@@ -12,13 +13,13 @@ export const limeLayout = {
   mat: [-0.322, 0.12],
 };
 
-export function limeSteer(angle) {
+export function limeSteer(angle: number) {
   return Math.max(-limeLayout.maxSteer, Math.min(limeLayout.maxSteer, angle));
 }
 
 // Rotate with the raked fork. The caller supplies a mutable three.js vector
 // so both hand targets can be updated each frame without temporary objects.
-export function limeGrip(side, steer, target) {
+export function limeGrip(side: number, steer: number, target: Vector3) {
   const { frontAxle, axis, grip } = limeLayout;
   const x = side * grip[0],
     y = grip[1] - frontAxle[1],

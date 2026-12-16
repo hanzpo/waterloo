@@ -1,9 +1,11 @@
+import type { Group } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import { hingedLeaves, pane, pull, exitBar } from "./door-joinery.ts";
 
 // Painted steel pairs on the old workshop, glazed aluminium in the
 // Phillip vestibule. Interior maple leaves share the recessed vision light.
-const colours = {
+const colours: Record<string, number> = {
   arts: 0xb42225,
   porch: 0xe4ae32,
   service: 0x616665,
@@ -11,7 +13,7 @@ const colours = {
   fire: 0x903a2e,
   timber: 0xb48558,
 };
-export function echDoor(pivot, d) {
+export function echDoor(pivot: Group, d: Door) {
   const frame = new Build(Infinity);
   const paint = colours[d.finish];
   const metal = d.internal && d.finish !== "glass" ? 0x464849 : paint;
@@ -27,7 +29,7 @@ export function echDoor(pivot, d) {
     );
   frame.box(0, 2.166, 0, d.width, 0.068, 0.166, metal);
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const b = new Build(Infinity),
       mid = -side * w * 0.5;
     const glass = d.finish === "glass";
@@ -36,7 +38,7 @@ export function echDoor(pivot, d) {
     const jamb = glass ? 0.085 : 0.146;
     const light = glass ? w - jamb * 2 : d.internal ? 0.188 : 0.456;
     const back = w - jamb - light;
-    const bar = (x, y, width, height) =>
+    const bar = (x: number, y: number, width: number, height: number) =>
       b.box(x, y, 0, width, height, 0.053, paint);
     bar(mid, (sill + 0.016) * 0.5, w, sill - 0.016);
     bar(mid, (2.121 + upper) * 0.5, w, 2.121 - upper);

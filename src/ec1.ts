@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { drape } from "./paving.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -10,7 +12,7 @@ import { ec1Point, ec1Frame } from "./ec1-frame.ts";
 import { levels } from "./ec1-plan.ts";
 import { ec1Approaches } from "./ec1-approaches.ts";
 
-function signs(b) {
+function signs(b: Build) {
   const [first, second] = levels;
   for (const y of levels)
     roomPlates(
@@ -22,77 +24,133 @@ function signs(b) {
       0.546,
       0.18,
     );
-  function sign(u, v, y, w, h, angle, draw) {
+  function sign(
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    angle: number,
+    draw: (g: any, w: any, h: any) => void,
+  ) {
     const [x, z] = ec1Point(u, v);
     b.panel(x, y, z, w, h, angle + ec1Frame.angle, draw, 512);
   }
   const front = Math.PI;
-  sign(775, 311.55, first + 3.53, 5.55, 0.633, front, (g, w, h) => {
-    tile(g, w, h, "#35332f");
-    word(g, "EAST CAMPUS 1", w / 2, h * 0.54, h * 0.67, w * 0.89);
-  });
-  sign(775, 311.77, first + 1.491, 1.744, 1.12, front, (g, w, h) => {
-    tile(g, w, h, "#232326");
-    word(g, "EC1", w / 2, h * 0.314, h * 0.466, w * 0.79, "#f6c641");
-    word(g, "175 Columbia Street West", w / 2, h * 0.74, h * 0.13, w * 0.85);
-  });
-  sign(804, 515.71, first + 1.474, 1.18, 0.816, 0, (g, w, h) => {
-    tile(g, w, h, "#282828");
-    word(g, "EC1", w / 2, h * 0.347, h * 0.48, w * 0.79, "#f6c641");
-    word(g, "East Campus 1", w / 2, h * 0.747, h * 0.169, w * 0.84);
-  });
+  sign(
+    775,
+    311.55,
+    first + 3.53,
+    5.55,
+    0.633,
+    front,
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
+      tile(g, w, h, "#35332f");
+      word(g, "EAST CAMPUS 1", w / 2, h * 0.54, h * 0.67, w * 0.89);
+    },
+  );
+  sign(
+    775,
+    311.77,
+    first + 1.491,
+    1.744,
+    1.12,
+    front,
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
+      tile(g, w, h, "#232326");
+      word(g, "EC1", w / 2, h * 0.314, h * 0.466, w * 0.79, "#f6c641");
+      word(g, "175 Columbia Street West", w / 2, h * 0.74, h * 0.13, w * 0.85);
+    },
+  );
+  sign(
+    804,
+    515.71,
+    first + 1.474,
+    1.18,
+    0.816,
+    0,
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
+      tile(g, w, h, "#282828");
+      word(g, "EC1", w / 2, h * 0.347, h * 0.48, w * 0.79, "#f6c641");
+      word(g, "East Campus 1", w / 2, h * 0.747, h * 0.169, w * 0.84);
+    },
+  );
   for (const [y, left, right] of [
     [first, "HUMAN RESOURCES", "GAMES INSTITUTE"],
     [second, "WORK-INTEGRATED LEARNING", "ADVANCEMENT"],
-  ]) {
-    sign(775, 347.14, y + 2.927, 3.54, 0.301, 0, (g, w, h) => {
-      tile(g, w, h, "#292b2c");
-      word(g, "‹  " + left, w * 0.262, h * 0.55, h * 0.476, w * 0.451);
-      word(
-        g,
-        right + "  ›",
-        w * 0.745,
-        h * 0.55,
-        h * 0.476,
-        w * 0.456,
-        "#ffcf29",
-      );
-    });
+  ] as [number, string, string][]) {
+    sign(
+      775,
+      347.14,
+      y + 2.927,
+      3.54,
+      0.301,
+      0,
+      (g: CanvasRenderingContext2D, w: number, h: number) => {
+        tile(g, w, h, "#292b2c");
+        word(g, "‹  " + left, w * 0.262, h * 0.55, h * 0.476, w * 0.451);
+        word(
+          g,
+          right + "  ›",
+          w * 0.745,
+          h * 0.55,
+          h * 0.476,
+          w * 0.456,
+          "#ffcf29",
+        );
+      },
+    );
   }
   for (const [u, v, key, type] of [
     [628, 396.96, "1004", "OHD TRAINING"],
     [547, 323.06, "1023", "HR TRAINING"],
-  ]) {
-    sign(u, v, first + 1.653, 1.795, 0.469, v > 350 ? front : 0, (g, w, h) => {
-      tile(g, w, h, "#242426");
-      word(g, key, w * 0.16, h * 0.51, h * 0.49, w * 0.26, "#ffc31f");
-      word(g, type, w * 0.638, h * 0.505, h * 0.316, w * 0.64);
-    });
+  ] as [number, number, string, string][]) {
+    sign(
+      u,
+      v,
+      first + 1.653,
+      1.795,
+      0.469,
+      v > 350 ? front : 0,
+      (g: CanvasRenderingContext2D, w: number, h: number) => {
+        tile(g, w, h, "#242426");
+        word(g, key, w * 0.16, h * 0.51, h * 0.49, w * 0.26, "#ffc31f");
+        word(g, type, w * 0.638, h * 0.505, h * 0.316, w * 0.64);
+      },
+    );
   }
-  sign(1251.69, 406.19, first + 1.718, 1.639, 0.429, Math.PI / 4, (g, w, h) => {
-    tile(g, w, h, "#242426");
-    word(
-      g,
-      "THE GAMES INSTITUTE",
-      w / 2,
-      h * 0.353,
-      h * 0.341,
-      w * 0.872,
-      "#ffd53a",
-    );
-    word(
-      g,
-      "PRESENTATION ROOM    1237",
-      w / 2,
-      h * 0.726,
-      h * 0.164,
-      w * 0.886,
-    );
-  });
+  sign(
+    1251.69,
+    406.19,
+    first + 1.718,
+    1.639,
+    0.429,
+    Math.PI / 4,
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
+      tile(g, w, h, "#242426");
+      word(
+        g,
+        "THE GAMES INSTITUTE",
+        w / 2,
+        h * 0.353,
+        h * 0.341,
+        w * 0.872,
+        "#ffd53a",
+      );
+      word(
+        g,
+        "PRESENTATION ROOM    1237",
+        w / 2,
+        h * 0.726,
+        h * 0.164,
+        w * 0.886,
+      );
+    },
+  );
 }
 
-function entranceCourt(b, data) {
-  const p = ringPaving(b, ([x, z]) => eastGrade(x, z)),
+function entranceCourt(b: Build, data: Campus) {
+  const p = ringPaving(b, ([x, z]: any) => eastGrade(x, z)),
     at = ec1Point;
   // Complete Lot 31 from the mapped seam to the head of the approach.
   // Leave the pedestrian strip between the two pairs of marked stalls.
@@ -171,7 +229,7 @@ function entranceCourt(b, data) {
   );
 }
 
-export function eastCampusOne(b, data) {
+export function eastCampusOne(b: Build, data: Campus) {
   ec1Walls(b.walls);
   ec1Approaches(b, t, drape);
   entranceCourt(b, data);

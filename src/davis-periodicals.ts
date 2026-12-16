@@ -1,9 +1,10 @@
+import type { Build } from "./build.ts";
 import * as T from "three";
 import { canvas, PI } from "./build.ts";
 
 const bronze = 0x6d6c65,
   bone = 0xe2dcd0;
-let books;
+let books: T.MeshStandardMaterial;
 function bindings() {
   if (books) return books;
   // One repeat spans four shelving bays. Sets of bound periodicals
@@ -99,7 +100,15 @@ function bindings() {
 
 // Faces use metres along the shelf so shortening a range never
 // stretches the spines. The same material covers both library levels.
-export function shelves(b, x, z, length, angle, datum = 0, compact = false) {
+export function shelves(
+  b: Build,
+  x: number,
+  z: number,
+  length: number,
+  angle: number,
+  datum = 0,
+  compact = false,
+) {
   const c = Math.cos(angle),
     s = Math.sin(angle),
     half = (length - 0.067) / 2;
@@ -147,7 +156,7 @@ export function shelves(b, x, z, length, angle, datum = 0, compact = false) {
   b.contact(x, z, length * 1.073, 1.37, datum + 0.007, angle);
 }
 
-function compactStacks(b) {
+function compactStacks(b: Build) {
   // Two blocks of moveable shelving. Each is a closed bank on a track,
   // with a visible crank at the end and only the outside runs exposed.
   for (const [l, r, n, s, count] of [
@@ -195,9 +204,10 @@ function compactStacks(b) {
   }
 }
 
-export function periodicals(b) {
+export function periodicals(b: Build) {
   compactStacks(b);
-  const run = (x, n, s) => shelves(b, x, (n + s) / 2, s - n, PI / 2);
+  const run = (x: number, n: number, s: number) =>
+    shelves(b, x, (n + s) / 2, s - n, PI / 2);
   // South hall. Break both rows at every column and again around
   // the 0819 landing. The west wall bank terminates before the tables.
   for (const x of [

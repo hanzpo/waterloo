@@ -1,3 +1,8 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { Point } from "./types.ts";
+import type { Edge, SceneMesh } from "./types.ts";
+import type { Campus } from "./types.ts";
+import type { World } from "./world.ts";
 import { level } from "./graphics.ts";
 import { conestogaCounters } from "./conestoga-actions.ts";
 import { conestoga } from "./conestoga-floor.ts";
@@ -174,7 +179,7 @@ import { plazaFloor } from "./set-dressing.ts";
 import * as T from "three";
 import { Build, PI, texture, textures as tx, rand } from "./build.ts";
 import { architecture } from "./architecture.ts";
-export function width(type) {
+export function width(type: string) {
   return (
     {
       secondary: 11,
@@ -191,27 +196,27 @@ export function width(type) {
 }
 // The track bed, trail and bus bays bend at different rates. The
 // northwest–southeast splits are shared with eastGrade and drape().
-function eastBank(b) {
-  bankStrip(b,columbiaWestGround,true);
-  bankStrip(b,eastern);
+function eastBank(b: Build | { floor?: ((p: any, h: any, m: any) => void); face: any }) {
+  bankStrip(b,columbiaWestGround as any,true);
+  bankStrip(b,eastern as any);
   stationPond.draw(b, tx);
-  bankStrip(b,towerGround,true);
+  bankStrip(b,towerGround as any,true);
   bankStrip(b,cooperative,true);
 }
-function bankStrip(b,eastern,residential=false) {
+function bankStrip(b: Build | { floor?: ((p: any, h: any, m: any) => void); face: any },eastern: { z: number | undefined; points: any }[],residential=false) {
   for (let j = 1; j < eastern.length; j++) {
     const { z: n, points: a } = eastern[j - 1],
       { z: s, points: c } = eastern[j];
     for (let i = 1; i < a.length; i++) {
-      if (!residential && s <= columbiaEnd && a[i-1][0] >= columbiaStart) break;
-      if (!residential && s <= housingEnd && a[i-1][0] >= phillipX(n) - .00001) break;
-      if (universityOutside((a[i][0]+a[i-1][0])/2, (n+s)/2)) continue;
-      if (a[i][0] <= laneCut[1][0] && n >= laneCut[0][1] && s <= laneCut[3][1])
+      if (!residential && s! <= columbiaEnd && a[i-1][0] >= columbiaStart) break;
+      if (!residential && s! <= housingEnd && a[i-1][0] >= phillipX(n!) - .00001) break;
+      if (universityOutside((a[i][0]+a[i-1][0])/2, (n!+s!)/2)) continue;
+      if (a[i][0] <= laneCut[1][0] && n! >= laneCut[0][1] && s! <= laneCut[3][1])
         continue;
-      if (!residential && i >= 8 && i <= 10 && n >= -166.27 && s <= -109.47) continue;
+      if (!residential && i >= 8 && i <= 10 && n! >= -166.27 && s! <= -109.47) continue;
       // The market survey subdivides the original alley cell. Keep every
       // bank panel inside its opening out of the two-level service lane.
-      if (!residential && n >= alleyCut[0][1] && s <= alleyCut[2][1] &&
+      if (!residential && n! >= alleyCut[0][1] && s! <= alleyCut[2][1] &&
           a[i-1][0] >= alleyCut[0][0] && a[i][0] <= alleyCut[2][0]) continue;
       const p = [
         [a[i - 1], n],
@@ -219,9 +224,9 @@ function bankStrip(b,eastern,residential=false) {
         [c[i], s],
         [c[i - 1], s],
       ].map(([[x, y], z]) => [x, y - 0.018, z]);
-      const bank = !residential && i > 6 && i <= 11 && s >= -161.08 && s <= -42.18;
+      const bank = !residential && i > 6 && i <= 11 && s! >= -161.08 && s! <= -42.18;
       const finish = bank
-        ? i === 9 && s < -80
+        ? i === 9 && s! < -80
           ? tx.streambed
           : tx.humus
         : tx.grass;
@@ -236,13 +241,13 @@ function bankStrip(b,eastern,residential=false) {
     }
   }
 }
-function road(ribbons, p, t) {
+function road(ribbons: any, p: any[], t: string) {
   // Keep both walks to the East Campus 1 plazas. The final sections
   // are now graded with the door thresholds in ec1-approaches.ts.
   if (t === "footway" && ((p[0][0] === 521.58 && p[0][1] === -376.92) ||
       (p[0][0] === 528.56 && p[0][1] === -383.81))) p = p.slice(1);
-  if (p[0][0] > 755) p = lesterPath(t, p);
-  else if (p[0][0] < -120 && p[0][0] > -200) p = clinicApproach(t, p);
+  if ((p[0][0] as number) > 755) p = lesterPath(t, p) as any;
+  else if ((p[0][0] as number) < -120 && (p[0][0] as number) > -200) p = clinicApproach(t, p) as any;
   if (p.length < 2) return;
   if (stjPath(t, p)) return;
   if (ercWalk(t, p) || servicePath(t, p)) return;
@@ -274,7 +279,7 @@ function road(ribbons, p, t) {
   const court = t === "residential" && [-701.2, -700.21, -819.34, -698.82].includes(startX);
   const w = oldPost ? 8.58 : lionsGate || court ? 8.6 : universityApproach ? 9 : width(t),
     asphalt = w >= 5 && t !== "pedestrian";
-  const segments = [];
+  const segments: { from: any; to: any; dir: number[]; len: number; exact: boolean; cut: number[][] | undefined; lines: boolean }[] = [];
   // End the south path at the new landing, outside the last stall.
   if (t === "footway" && p[0][0] === 530.1 && p[0][1] === 148.48)
     p = [[536.91, 160.38], p[1]];
@@ -282,7 +287,7 @@ function road(ribbons, p, t) {
     if (onRingRoad(t, p, i) || pacPath(t, p, i) || parkReplaces(t, p, i))
       continue;
     if (renisonPath(p, i)) continue;
-    if (uwpPath(t, p, i) || westPath(t, p, i)) continue;
+    if ((uwpPath as any)(t, p, i) || westPath(t, p, i)) continue;
     // The lower plaza has a single parking apron, with raised walks and
     // short connections at the hatched ends of the diagonal stalls.
     if (
@@ -317,16 +322,16 @@ function road(ribbons, p, t) {
          p[0][0] === 691.79 || p[0][0] === 626.09 || p[0][0] === 695.64 ||
          p[0][0] === 664.81 || p[0][0] === 688.03 || p[0][0] === 618.27 ||
          (p[0][0] === 608.27 && p[0][1] === 88.48) ||
-         (p[0][0] === 691.96 && p[i][1] < 161))) continue;
+         (p[0][0] === 691.96 && (p[i][1] as number) < 161))) continue;
     if (
       (t === "cycleway" || t === "footway") &&
-      p[i][0] < -75 &&
+      (p[i][0] as number) < -75 &&
       isCreekSpan(p[i - 1], p[i])
     )
       continue;
     // D-lot has its own crowned drive, two sidewalks and a recessed
     // parking entrance. A road strip at zero height would cover its steps.
-    const [mx, mz] = [(p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2];
+    const [mx, mz] = [((p[i - 1][0] as number) + (p[i][0] as number)) / 2, ((p[i - 1][1] as number) + (p[i][1] as number)) / 2];
     if ((t === "path" || t === "footway" || t === "service") && parkArea(mx, mz)) continue;
     const drive = t === "service" || t === "footway";
     if (
@@ -498,7 +503,7 @@ function road(ribbons, p, t) {
         !(t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71),
     };
   }
-  const corners = [];
+  const corners: (NonNullable<ReturnType<typeof fillet>> | null)[] = [];
   const last = p.length - 1,
     loop = last > 2 && p[0][0] === p[last][0] && p[0][1] === p[last][1];
   for (let k = 1; k <= last; k++) {
@@ -509,7 +514,7 @@ function road(ribbons, p, t) {
   if (loop) corners[0] = corners[last];
   // The two edge vertices have to agree even for a bend too shallow or
   // too short to admit a fillet. A longitudinal overlap leaves two curbs.
-  function tangent(seg, other) {
+  function tangent(seg: { from: any; to: any; dir: number[]; len: number; exact: boolean; cut: number[][] | undefined; lines: boolean }, other: { from: any; to: any; dir: number[]; len: number; exact: boolean; cut: number[][] | undefined; lines: boolean }): [number, number] | undefined {
     if (!other || !seg.exact || !other.exact) return;
     const d = seg.dir,
       o = other.dir;
@@ -521,7 +526,7 @@ function road(ribbons, p, t) {
       return;
     return [(d[0] + o[0]) / scale, (d[1] + o[1]) / scale];
   }
-  function piece(s, a, da, c, dc) {
+  function piece(s: { from: any; to: any; dir: number[]; len: number; exact: boolean; cut: number[][] | undefined; lines: boolean }, a: number[], da: number[], c: number[], dc: number[]) {
     const part = strip(a, c, da, dc, w, s.lines, asphalt, s.cut);
     if (universityApproach || court || oldPost || lionsGate) part.paint = false;
     ribbons.push(part);
@@ -559,7 +564,7 @@ function road(ribbons, p, t) {
         );
   }
 }
-function fillet(a, b, w) {
+function fillet(a: { from: any; to: any; dir: number[]; len: number; exact: boolean; cut: number[][] | undefined; lines: boolean }, b: { from: any; to: any; dir: number[]; len: number; exact: boolean; cut: number[][] | undefined; lines: boolean }, w: number) {
   const [ax, az] = a.dir,
     [bx, bz] = b.dir;
   const turn = Math.atan2(ax * bz - az * bx, ax * bx + az * bz),
@@ -576,8 +581,8 @@ function fillet(a, b, w) {
   // Bound the deviation of the outside arc from its chords to 22 mm.
   const spacing = 2 * Math.acos(1 - 0.022 / (d / half + w / 2));
   const n = Math.max(1, Math.ceil(angle / spacing));
-  const points = [],
-    dirs = [];
+  const points: any[] = [],
+    dirs: number[][] = [];
   const start = [px - ax * d, pz - az * d],
     end = [px + bx * d, pz + bz * d];
   const r = d / half,
@@ -600,17 +605,17 @@ function fillet(a, b, w) {
   }
   return { start, end, points, dirs };
 }
-export function streetPlan(paths) {
-  const ribbons = [];
-  for (const [t, p] of paths) road(ribbons, p, t);
+export function streetPlan(paths: (string | (number[] | undefined)[])[][]) {
+  const ribbons: any[] = [];
+  for (const [t, p] of paths) road(ribbons, p as any, t as string);
   return ribbons;
 }
 
-function approachGrade(x, z) {
+function approachGrade(x: number, z: number) {
   if (x >= -106 && x <= 26 && z >= 635 && z <= 752.59) return parkGrade(x, z);
 }
 
-function streets(b, paths) {
+function streets(b: Build, paths: (string | (number[] | undefined)[])[][]) {
   const finish = ringPaving(
     b,
     (x, z) =>
@@ -624,16 +629,16 @@ function streets(b, paths) {
   );
   joinStreets(streetPlan(paths), {
     curbCuts: [...gatewayCurbCuts, ...lionsCurbCuts],
-    surface(p, asphalt, cut) {
+    surface(p: number[][] | [number, number][] | Point[] | [number[], number[] | Point, number[] | Point, number[] | Point, (number[] | Point | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, ([number, number] | undefined)?], asphalt: any, cut: number[][]) {
       drape(b, p, asphalt ? 0.012 : 0.023, asphalt ? tx.road : tx.path, cut);
     },
-    curb: (edge) => environmentCurbs(edge, finish),
-    paint: (edge) => finish.stripe(edge, 0.09, finish.yellow, 0.021),
+    curb: (edge: any) => environmentCurbs(edge, finish),
+    paint: (edge: number[][] | [number, number][] | (number[] | undefined)[]) => finish.stripe(edge, 0.09, finish.yellow, 0.021),
   });
   westmountPaint(finish);
 }
 
-function bench(b, x, z) {
+function bench(b: Build, x: number, z: number) {
   const y =
     collegeGrade(x,z) ??
     southGrade(x, z) ??
@@ -689,10 +694,10 @@ function bench(b, x, z) {
   b.walls.below(y + 0.97).rect(x, z, 1.9, 0.58, false);
 }
 
-export function outdoors(data, { city = false } = {}) {
+export function outdoors(data: Campus, { city = false }: { city?: boolean } = {}): World {
   const b = new Build(75);
   b.faceSize = 246;
-  const shore = shoreline(data.water.find(isLake), data.water.find(isPond));
+  const shore = shoreline(data.water.find(isLake)!, data.water.find(isPond)!);
   data.water = data.water.filter((p) => !isPond(p) && !isLake(p));
   b.actions = [];
   b.layout = [];
@@ -758,7 +763,7 @@ export function outdoors(data, { city = false } = {}) {
   planWalls(b.walls, stationWalls);
   planWalls(b.walls, researchWalls, research.point);
   planWalls(b.walls, northfieldWalls, northfield.point);
-  planWalls(b.walls, lazWalls, laz.point);
+  planWalls(b.walls, lazWalls as any, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);
   planWalls(b.walls, conradWalls, conrad.point);
   planWalls(b.walls, musicWalls, music.point);
@@ -821,7 +826,7 @@ export function outdoors(data, { city = false } = {}) {
     if (p[0][0] === -546.62 || p[0][0] === -594.96) continue;
     if (p[0][0] === 521.81 && p[0][1] === -484.65) continue;
     if (renisonLot(p)) continue;
-    if (optSite(...p[0])) continue;
+    if (optSite(...(p[0] as [number, number]))) continue;
     if (p[0][0] === -118.01 || p[0][0] === -18.09) continue;
     if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
     if (stjLot(p)) continue;
@@ -966,7 +971,7 @@ export function outdoors(data, { city = false } = {}) {
       groundShade(b, x, z, 5.8, 5.35);
     else b.contact(x, z, 5.8, 5.35);
   }
-  data.trees.push(...resurrectionTrees, ...westmountTrees);
+  data.trees.push(...(resurrectionTrees as any), ...westmountTrees);
   southTrees(data);
   trailEntrance(b, data);
   architecture(b, data);
@@ -977,25 +982,25 @@ export function outdoors(data, { city = false } = {}) {
   const group = b.finish();
   // Static geometry is batched in campus coordinates. Keep distant silhouettes
   // while omitting small trim, furniture and sign text as they recede into fog.
-  const cells = group.children.filter((o) => o.isMesh);
+  const cells = group.children.filter((o) => (o as any).isMesh);
   group.updateMatrixWorld(true);
   for (const mesh of cells) fixedBounds(mesh);
   // This runs over thousands of cells, so keep their bounds packed.
   const bounds = new Float32Array(cells.length * 6),
     ranges = [new Float32Array(cells.length), new Float32Array(cells.length)];
   cells.forEach((mesh, i) => {
-    let box, near, far;
-    if (mesh.isInstancedMesh) {
-      if (!mesh.boundingBox) mesh.computeBoundingBox();
-      box = mesh.boundingBox;
-      const post = mesh.geometry.type === "CylinderGeometry";
+    let box: { min: T.Vector3; max: T.Vector3 }, near: number, far: number;
+    if ((mesh as any).isInstancedMesh) {
+      if (!(mesh as any).boundingBox) (mesh as any).computeBoundingBox();
+      box = (mesh as any).boundingBox;
+      const post = (mesh as T.Mesh).geometry.type === "CylinderGeometry";
       near = post ? 96 : 121;
       far = post ? 96 : 173;
-    } else if (mesh.geometry.type === "PlaneGeometry") {
+    } else if ((mesh as T.Mesh).geometry.type === "PlaneGeometry") {
       box = { min: mesh.position, max: mesh.position };
       near = far = 95;
     } else {
-      box = mesh.geometry.boundingBox;
+      box = (mesh as T.Mesh).geometry.boundingBox as any;
       near = 245;
       far = 340;
     }
@@ -1005,7 +1010,7 @@ export function outdoors(data, { city = false } = {}) {
     ranges[0][i] = far * far;
     ranges[1][i] = near * near;
   });
-  function visibility({ x, y, z }, mobile) {
+  function visibility({ x, y, z }: { x: number; y: number; z: number }, mobile: boolean) {
     flags?.(x, z, mobile);
     const range = ranges[+!!mobile];
     for (let i = 0, j = 0; i < cells.length; i++, j += 6) {
@@ -1024,10 +1029,10 @@ export function outdoors(data, { city = false } = {}) {
     visibility,
     actions: b.actions,
     layout: b.layout,
-  };
+  } as World;
 }
-export function forest(world, data, models) {
-  const groups = new Map();
+export function forest(world: World, data: Campus, models: [...GLTF[], FontFaceSet]) {
+  const groups = new Map<string, any>();
   const trees = data.trees;
   for (const [x, z, species, size, angle, soil, spread] of trees) {
     if (x === 9.95 && z === -148.89) continue;
@@ -1080,14 +1085,14 @@ export function forest(world, data, models) {
 }
 
 // One instanced group per cell and species, keyed "x,z,species".
-export function treeBatches(groups, models) {
-  const batches = [];
+export function treeBatches(groups: Map<any, any>, models: any) {
+  const batches: T.Group[] = [];
   for (const [k, list] of groups) {
     const model = models[+k.split(",")[2]].scene;
     model.updateMatrixWorld(true);
     const batch = new T.Group();
     batch.name = "Trees";
-    model.traverse((o) => {
+    model.traverse((o: SceneMesh) => {
       if (!o.isMesh || o.material.name.includes("autumn")) return;
       if (o.material.name === "Salix bark") o.material = tx.bark;
       if (o.material.name === "Salix leaves") o.material = tx.catkins;
@@ -1096,7 +1101,7 @@ export function treeBatches(groups, models) {
         o.material.isMeshStandardMaterial &&
         /leaves|needles|twig/.test(o.material.name)
       ) {
-        o.material.onBeforeCompile = (shader) => {
+        o.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
           shader.fragmentShader = shader.fragmentShader
             .replace(
               "#include <alphatest_fragment>",
@@ -1119,7 +1124,7 @@ export function treeBatches(groups, models) {
         };
       }
       const mesh = new T.InstancedMesh(o.geometry, o.material, list.length);
-      list.forEach((m, i) =>
+      list.forEach((m: T.Matrix4, i: number) =>
         mesh.setMatrixAt(i, m.clone().multiply(uwpCrown(m, o) ?? pineCrown(m, o))),
       );
       mesh.castShadow = true;

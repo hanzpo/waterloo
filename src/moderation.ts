@@ -1,4 +1,4 @@
-const lookalike = {
+const lookalike: Record<string, string> = {
   0: "o",
   1: "i",
   3: "e",
@@ -25,7 +25,7 @@ const lookalike = {
   ԁ: "d",
   ɡ: "g",
 };
-const stretch = (word) => word.replace(/./g, "$&+");
+const stretch = (word: string) => word.replace(/./g, "$&+");
 const anywhere = new RegExp(
   [
     "nigger",
@@ -79,21 +79,21 @@ const whole = new RegExp(
     ")s*$",
 );
 
-function letter(c) {
+function letter(c: string) {
   const lower = c.toLowerCase();
   if (lookalike[lower]) return lookalike[lower];
   const base = lower.normalize("NFKD").replace(/\p{M}/gu, "");
   return /^[a-z]$/.test(base) ? base : "";
 }
 
-export function flagged(text) {
+export function flagged(text: string) {
   const chars = Array.from(String(text ?? ""));
   const hidden = new Array(chars.length).fill(false);
-  const stream = [],
-    at = [],
-    owner = [],
-    words = [];
-  let word = null;
+  const stream: string[] = [],
+    at: number[] = [],
+    owner: number[] = [],
+    words: { text: string; at: any }[] = [];
+  let word: { text: string; at: any } | null = null;
   chars.forEach((c, i) => {
     if (/\s/.test(c)) {
       word = null;
@@ -108,7 +108,7 @@ export function flagged(text) {
     at.push(i);
     owner.push(words.length);
   });
-  const mark = (from, to) => hidden.fill(true, from, to + 1);
+  const mark = (from: number, to: number) => hidden.fill(true, from, to + 1);
   for (const m of stream.join("").matchAll(anywhere)) {
     const i = m.index;
     if (m[0][0] === "n" && stream[i - 1] === "s" && owner[i - 1] === owner[i])
@@ -120,9 +120,9 @@ export function flagged(text) {
   return { chars, hidden };
 }
 
-export function segments(text) {
+export function segments(text: string) {
   const { chars, hidden } = flagged(text);
-  const out = [];
+  const out: { text: string; hidden: any }[] = [];
   chars.forEach((c, i) => {
     const last = out[out.length - 1];
     if (last && last.hidden === hidden[i]) last.text += c;
@@ -131,7 +131,7 @@ export function segments(text) {
   return out;
 }
 
-export function censor(text) {
+export function censor(text: string) {
   const { chars, hidden } = flagged(text);
   return chars.map((c, i) => (hidden[i] && !/\s/.test(c) ? "•" : c)).join("");
 }

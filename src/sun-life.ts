@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { BufferGeometry, Float32BufferAttribute, PlaneGeometry } from "three";
 import { textures as t, PI } from "./build.ts";
 import { cafe, passage } from "./health-levels.ts";
@@ -18,9 +19,9 @@ const slot = new PlaneGeometry(1, 1);
 
 // Cross sections of one upholstered chair. The roll at the top of the
 // cushion curves away from the aisle and the crest is wider than the foot.
-function upholstery(profile) {
-  const pts = [],
-    indices = [];
+function upholstery(profile: number[][]) {
+  const pts: number[] = [],
+    indices: number[] = [];
   for (const [i, [y, z, w, d]] of profile.entries()) {
     for (const [x, v] of [
       [-w * 0.869, d],
@@ -65,7 +66,7 @@ const backrest = upholstery([
   [0.967, -0.266, 0.213, 0.058],
   [0.979, -0.268, 0.18, 0.042],
 ]);
-function chairs(b) {
+function chairs(b: Build) {
   for (const { seats, j, y, span, mid, v } of sunRows) {
     const n = seats.length;
     const base = mid - (n * span) / 2;
@@ -104,7 +105,7 @@ function chairs(b) {
   }
 }
 
-function terraces(b) {
+function terraces(b: Build) {
   // Two treads per seating row, on the two plan arrows. Each landing
   // finishes flush with the support slab behind the next row.
   const lo = west + 0.576,
@@ -161,11 +162,23 @@ function terraces(b) {
       .rect(x, back - 0.105, 0.948, 0.142);
   }
 }
-function acoustics(b, u, v, angle, w, base, n, cols) {
+function acoustics(
+  b: Build,
+  u: number,
+  v: number,
+  angle: number,
+  w: number,
+  base: number,
+  n: number,
+  cols: number,
+) {
   const c = Math.cos(angle),
     s = Math.sin(angle),
     h = n * 0.204;
-  const point = (x, d) => [u + c * x + s * d, v - s * x + c * d];
+  const point = (x: number, d: number): [number, number] => [
+    u + c * x + s * d,
+    v - s * x + c * d,
+  ];
   b.box(u, base + h / 2, v, w, h, 0.07, 0xd6cbb4, angle);
   for (let j = 1; j < n; j++) {
     const [x, z] = point(0, 0.036);
@@ -187,7 +200,7 @@ function acoustics(b, u, v, angle, w, base, n, cols) {
       );
   }
 }
-function walls(b) {
+function walls(b: Build) {
   // Exit alcoves at both sides of the projection booth turn into
   // the 1657 corridor. The room has a separate door at its low end.
   const q = partitions(b, southDoors, cafe, 4.506);
@@ -288,7 +301,7 @@ function walls(b) {
   }
 }
 
-function teachingWall(b) {
+function teachingWall(b: Build) {
   const y = passage;
   const edge = 22.082;
   // The rail for the folding boards is separate from the screen.
@@ -392,7 +405,7 @@ function teachingWall(b) {
   b.pole(u - 0.442, y + 1.416, v + 0.244, 0.036, 0.081, black, 0, 0.647);
   blocks.rect(u, v + 0.054, 1.347, 0.864);
 }
-export function sunLife(b) {
+export function sunLife(b: Build) {
   terraces(b);
   walls(b);
   teachingWall(b);

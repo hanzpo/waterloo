@@ -1,3 +1,5 @@
+import type { SceneMesh } from "./types.ts";
+import type { Campus } from "./types.ts";
 import { northLesterTrees } from "./lester-fittings.ts";
 import { Matrix4 } from "three";
 // Positions and canopy heights from the two UW Place courts. Move trunks
@@ -122,7 +124,7 @@ const lesterPlanting = [
  [914.48,218.63,11.97,1,-1.832],[905.07,225.15,8.53,0,.643]
 ];
 const heights = [17.872, 17.222, 20.272];
-export function uwpTrees(data) {
+export function uwpTrees(data: Campus) {
   data.trees = data.trees.filter(
     ([x, z]) => !(x >= 456 && x < 677 && z > 190 && z < 316),
   );
@@ -164,12 +166,12 @@ const pines = new Map([
   [790.45, 4.47],
   [791.55, 4.12],
 ]);
-export function uwpCrown(m, mesh) {
+export function uwpCrown(m: Matrix4, mesh: SceneMesh) {
   if (mesh.material.name !== "spruce_needles_lod2") return;
   const x = m.elements[12],
     z = m.elements[14];
   if (z < 197 || z > 485 || !pines.has(x)) return;
-  const height = pines.get(x) / m.elements[5];
+  const height = pines.get(x)! / m.elements[5];
   return new Matrix4()
     .makeScale(1.21, 1 - height / 20.122, 1.21)
     .setPosition(0, height, 0)

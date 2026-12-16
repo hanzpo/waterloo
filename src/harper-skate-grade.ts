@@ -1,3 +1,4 @@
+import type { Edge } from "./types.ts";
 import { ShapeUtils, Vector2 } from "three";
 import { harper } from "./harper-site.ts";
 
@@ -30,9 +31,9 @@ const starter = [
 ];
 
 const upper = 0.509, lower = 0.022;
-const point = (x, z, y) => [7 + x / 23, 3 + z / 23, y];
-const mix = (a, b, t) => a + (b - a) * t;
-const cut = (a, b, t, y) => [mix(a[0], b[0], t), mix(a[1], b[1], t), y];
+const point = (x: number, z: number, y: number): [number, number, number] => [7 + x / 23, 3 + z / 23, y];
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const cut = (a: [number, number, number], b: [number, number, number], t: number, y: number): [number, number, number] => [mix(a[0], b[0], t), mix(a[1], b[1], t), y];
 
 // Outer concrete edge and foot of the graded turf where the west deck rises.
 const west = [
@@ -56,16 +57,16 @@ const bank = [
   [561,435,578,410], [580,456,603,438], [617,518,648,505], [626,539,662,536],
   [629,559,670,558], [629,578,676,576], [650,619,687,598],
 ];
-const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
-const grade = p => (p[2] === lower || p[2] === -0.018 ? 0 : p[2] - 0.019);
-const lawn = ([x, z, u = x, v = z]) => point(u, v, -0.018);
-export const harperSkateCuts = [[...west, ...east].map(p => harper.point(...lawn(p)))];
+const same = (a: number[], b: number[]) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+const grade = (p: number[]) => (p[2] === lower || p[2] === -0.018 ? 0 : p[2] - 0.019);
+const lawn = ([x, z, u = x, v = z]: number[]) => point(u, v, -0.018);
+export const harperSkateCuts = [[...west, ...east].map(p => (harper.point as any)(...lawn(p)))];
 
-let surface;
+let surface: { faces: any; bins: Map<any, any> };
 export function harperSkateSurface() {
   if (surface) return surface;
-  const faces = [], bins = new Map();
-  function add(a, b, c, kind) {
+  const faces: (string | number[])[][] = [], bins = new Map<number, any>();
+  function add(a: any, b: number[], c: number[], kind: string) {
     const d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
     if (d === 0 && kind !== "wall" && kind !== "turf") return;
     if (d === 0 && (same(a, b) || same(b, c) || same(c, a))) return;
@@ -83,13 +84,13 @@ export function harperSkateSurface() {
       bins.get(k).push(face);
     }
   }
-  function cap(outline, holes, kind) {
+  function cap(outline: [number, number, number][], holes: [number, number, number][][], kind: string) {
     const points = [...outline, ...holes.flat()];
-    const plan = loop => loop.map(p => new Vector2(p[0], p[1]));
+    const plan = (loop: number[][]) => loop.map(p => new Vector2(p[0], p[1]));
     for (const [i, j, k] of ShapeUtils.triangulateShape(plan(outline), holes.map(plan)))
       add(points[i], points[j], points[k], kind);
   }
-  function strip(a, b, kind, loop = false) {
+  function strip(a: [number, number, number][], b: [number, number, number][], kind: any, loop = false) {
     for (let i = 0; i < a.length - (loop ? 0 : 1); i++) {
       const j = (i + 1) % a.length;
       const style = typeof kind === "string" ? kind : kind(i, j);
@@ -99,12 +100,12 @@ export function harperSkateSurface() {
     }
   }
   // Ease up from the bowl floor, then follow a tangent the player's climb rate can track.
-  function sweep(t, p, q) {
+  function sweep(t: number, p: number[], q: number[]) {
     const rise = q[2] - p[2], run = Math.hypot(q[0] - p[0], q[1] - p[1]);
     const r = Math.max(0.32, Math.min(1, 2 * (1 - rise / (run * 0.92))));
     return t < r ? t * t / (r * (2 - r)) : (2 * t - r) / (2 - r);
   }
-  function bowl(trace, deck, depth) {
+  function bowl(trace: number[][], deck: number, depth: number) {
     const y = deck - depth, deep = trace === intermediate;
     const pairs = trace.flatMap((a, i) => [0.23, 0.77].map(t => {
       const b = trace[(i + 1) % trace.length];
@@ -119,7 +120,7 @@ export function harperSkateSurface() {
       const dx = b[0] - a[0], dz = b[1] - a[1];
       const normal = (deep ? 1 : -1) / Math.hypot(dx, dz);
       const span = pairs[i][5], raised = h > deck && !span, steel = 0.14;
-      const move = (width, top) => [x - dz * width * normal, z + dx * width * normal, top];
+      const move = (width: number, top: number): [number, number, number] => [x - dz * width * normal, z + dx * width * normal, top];
       if (span) {
         const end = point(span, pairs[i][6], deck);
         return [
@@ -144,7 +145,7 @@ export function harperSkateSurface() {
     }
     for (let k = 0; k < 4; k++) {
       const row = lip.map(p => p[k]);
-      strip(prev, row, (i, j) => pairs[i][5] || pairs[j][5] ? "ramp" :
+      strip(prev, row, (i: number, j: number) => pairs[i][5] || pairs[j][5] ? "ramp" :
         ["steel", "rim", "trim", "wall"][k], true);
       prev = row;
     }
@@ -163,12 +164,12 @@ export function harperSkateSurface() {
   for (const t of [0.12, 0.29, 0.52, 0.77, 1]) {
     const row = crest.map((p, i) => cut(p, base[i], t, mix(lower, upper, (1 - t) ** 2)));
     strip(last, row, "bank");
-    add(last[0], row[0], lawn(west.at(-1)), "turf");
-    add(last.at(-1), row.at(-1), lawn(west[0]), "turf");
+    add(last[0], row[0], lawn(west.at(-1)!), "turf");
+    add(last.at(-1)!, row.at(-1)!, lawn(west[0]), "turf");
     last = row;
   }
-  strip(top, west.map(lawn), i => i !== 6 && "turf");
-  strip(low, east.map(lawn), i => i !== 15 && "wall");
+  strip(top, west.map(lawn), (i: number) => i !== 6 && "turf");
+  strip(low, east.map(lawn), (i: number) => i !== 15 && "wall");
   for (const [i, j, k] of [[0, west.length - 1, 0], [bank.length - 1, 0, east.length - 1]]) {
     const foot = lawn(west[j]);
     add(foot, base[i], lawn(east[k]), "turf");
@@ -177,7 +178,7 @@ export function harperSkateSurface() {
   return surface;
 }
 
-export function harperSkateLevel(x, z) {
+export function harperSkateLevel(x: number, z: number) {
   if (x < -1771 || x > -1731 || z < -1363 || z > -1322) return;
   const [u, v] = harper.local(x, z);
   const bin = harperSkateSurface().bins.get(Math.floor(u / 2) + 32 * Math.floor(v / 2));

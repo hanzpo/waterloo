@@ -1,12 +1,20 @@
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
 import { outlets } from "./directory.ts";
 import { revFrame } from "./village-floor.ts";
 import { utd } from "./college-halls.ts";
 
 // Keep these in the same order as the directory for map travel. Place
 // each point at the customer edge and face it out into the queue.
-export function residenceCounters(b) {
-  function counter(building, index, [x, z], y, face) {
-    const store = outlets[building][index];
+export function residenceCounters(b: Build) {
+  function counter(
+    building: string,
+    index: number,
+    [x, z]: number[] | Point,
+    y: number,
+    face: number,
+  ) {
+    const store = outlets[building as keyof typeof outlets][index];
     b.actions.push({
       building,
       store,

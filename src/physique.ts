@@ -1,3 +1,5 @@
+import type { InterleavedBufferAttribute } from "three";
+import type { BufferGeometry } from "three";
 import { BufferAttribute, MathUtils, Vector3 } from "three";
 import { standardFit } from "./traits.ts";
 
@@ -15,14 +17,14 @@ const proportions = [
 ];
 // Ease the combined change when several controls push the same seam.
 // No hard clamp, so even the last step on a slim or broad frame is visible.
-function easeFit(amount) {
+function easeFit(amount: number) {
   return amount / Math.sqrt(1 + 9 * amount * amount);
 }
-export function fitBody(g, t) {
+export function fitBody(g: BufferGeometry, t: any) {
   const { position, _cloth } = g.attributes;
   const output = new Float32Array(position.count * 3);
   const [fit, upper, lower] = proportions[t.build];
-  const step = (key) => t[key] - standardFit[key];
+  const step = (key: string) => t[key as keyof typeof t] - standardFit[key];
   const female = t.sex,
     delta = female - Number(t.outfit === 1);
   const shoulders = 0.012 * step("shoulders"),
@@ -152,29 +154,30 @@ export function fitBody(g, t) {
     output.set([x, y, z], i * 3);
   }
   const fitted = new BufferAttribute(output, 3);
-  if (_cloth) protectFolds(g.index.array, position, fitted);
+  if (_cloth) protectFolds(g.index!.array, position, fitted);
   g.setAttribute("position", fitted);
 }
 
 // A few narrow triangles span long folds, especially on the distant
 // jacket. Keep a positive area when projected onto the original face.
 // Distribute the smallest correction along each vertex's area gradient.
-function protectFolds(index, source, fitted) {
+function protectFolds(index: any, source: any, fitted: BufferAttribute) {
   const point = new Vector3(),
     u = new Vector3(),
     v = new Vector3(),
     normal = new Vector3();
   const gradient = [new Vector3(), new Vector3(), new Vector3()];
   const [a, b, c] = gradient;
-  function edges(p, i) {
+  function edges(p: BufferAttribute, i: number) {
     point.fromBufferAttribute(p, index[i]);
     u.fromBufferAttribute(p, index[i + 1]).sub(point);
     v.fromBufferAttribute(p, index[i + 2]).sub(point);
   }
-  const key = (i) => [source.getX(i), source.getY(i), source.getZ(i)].join(",");
+  const key = (i: number) =>
+    [source.getX(i), source.getY(i), source.getZ(i)].join(",");
   // A second pass accounts for the shared edge between adjacent folds.
   for (let pass = 0; pass < 2; pass++) {
-    const moved = new Map();
+    const moved = new Map<string, any>();
     for (let i = 0; i < index.length; i += 3) {
       edges(source, i);
       normal.crossVectors(u, v);

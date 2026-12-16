@@ -1,6 +1,7 @@
 // MC 06. Orientation follows the May 2023 plan with 6809 at the
 // upper left. The C&O rooms wrap round the lantern above 5501.
 // The four corridors beside the roof court have different returns.
+import type { World } from "./world.ts";
 import { PI } from "./build.ts";
 import { sixth } from "./mc-grid.ts";
 import { sixthHeads, sixthClasses } from "./mc-seminars.ts";
@@ -34,7 +35,12 @@ const slab = [
 
 // The only through classroom on this floor. 6027 and the graduate
 // mailroom on its ends each have their own separate corridor doors.
-function combinatorics({ xFace, zFace, alongZ, block }) {
+function combinatorics({
+  xFace,
+  zFace,
+  alongZ,
+  block,
+}: ReturnType<typeof highHall>) {
   zFace(-15.347, -37.567, -31.49, PI);
   xFace(-37.567, -15.347, -2.272, left, [
     [-5.57, "6011A", -1],
@@ -60,7 +66,7 @@ function combinatorics({ xFace, zFace, alongZ, block }) {
   zFace(18.981, -37.696, -36.527, 0);
 }
 
-function north(h) {
+function north(h: ReturnType<typeof highHall>) {
   const { xFace, zFace, block, bank } = h;
   xFace(-39.337, -21.574, 19.714, right, [
     [-20.968, "6004", -1],
@@ -113,7 +119,7 @@ function north(h) {
 
 // The teaching space along 6824 meets a second passage (6822) at the
 // far end. In particular 6337 is an open recess in the corridor.
-function east(h) {
+function east(h: ReturnType<typeof highHall>) {
   const { xFace, zFace, alongX, block } = h;
   zFace(-25.814, -28.631, 12.556, 0, [
     [-23.147, "6302", 1],
@@ -178,7 +184,7 @@ function east(h) {
   zFace(-20.319, 36.894, 39.899, 0, [[37.795, "6246", -1]]);
 }
 
-function tutorial(h) {
+function tutorial(h: ReturnType<typeof highHall>) {
   const { xFace, zFace, alongX, alongZ, block } = h;
   // The tutorial room opens with a pair into 6831. Keep the 6911
   // storage bay in front of it flush with the 6483 door.
@@ -221,7 +227,7 @@ function tutorial(h) {
     block(-28.582, -28.096, v - 0.257, v + 0.257, 0xb8b6ac);
 }
 
-function innerRing({ xFace, zFace }) {
+function innerRing({ xFace, zFace }: ReturnType<typeof highHall>) {
   // 6829 opens twice into the narrower 6827 around the island of
   // three offices. Across the island the doors back onto the court.
   zFace(-11.766, -10.353, 19.964, PI, [
@@ -280,7 +286,7 @@ function innerRing({ xFace, zFace }) {
   ]);
 }
 
-function south({ xFace, zFace, alongX, block }) {
+function south({ xFace, zFace, alongX, block }: ReturnType<typeof highHall>) {
   // 6817 runs along the outer offices from the 6816 turn to 6818.
   xFace(39.899, -20.319, 20.284, left, [
     [-19.679, "6244", -1],
@@ -339,7 +345,7 @@ function south({ xFace, zFace, alongX, block }) {
   xFace(21.262, 20.298, 21.076, right);
 }
 
-function west({ xFace, zFace, bank }) {
+function west({ xFace, zFace, bank }: ReturnType<typeof highHall>) {
   zFace(14.981, -26.21, 19.477, PI, [
     [-20.296, "6404", 1],
     [-16.819, "6408", 1],
@@ -396,7 +402,7 @@ function west({ xFace, zFace, bank }) {
   xFace(21.262, 30.065, 32.308, left, [[31.57, "6901", 1]]);
 }
 
-const corridorLights = [
+const corridorLights: [number, number[]][] = [
   [
     -25.107,
     [
@@ -431,7 +437,7 @@ const corridorLights = [
   [11.647, [-34.467]],
   [19.431, [23.274, 27.508, 31.811, 36.128]],
 ];
-const branchLights = [
+const branchLights: [number, number[]][] = [
   [
     -38.438,
     [
@@ -455,7 +461,7 @@ const branchLights = [
   [39.098, [-15.044, -10.723, -6.327, -1.899, 2.519, 6.932, 11.45, 15.875]],
 ];
 
-export function installSixth(world) {
+export function installSixth(world: World) {
   const court = rectangle(-1.466, 16.098, -8.441, 9.178);
   const lantern = rectangle(-28.094, -16.673, -5.404, 6.372);
   const h = highHall(world, sixth, sixthHeads, slab, [court, lantern], [court]);

@@ -7,11 +7,11 @@ import { shadowGrid, sunDirection } from "../src/daylight.ts";
 // Mark triangles that win at least one depth sample. The X and Y axes
 // follow Three's lookAt with positive world Y up. +Z is toward the viewer.
 export function markDepth(
-  xyz,
-  ids,
-  visible,
-  direction,
-  pitch,
+  xyz: Float64Array,
+  ids: number[],
+  visible: Uint8Array,
+  direction: number[],
+  pitch: number,
   backOnly = false,
   dx = 0,
   dy = 0,
@@ -94,7 +94,7 @@ export function markDepth(
   for (let i = 0; i < size; i++) if (winner[i]) visible[winner[i] - 1] = 1;
 }
 
-function collect(ids, keep) {
+function collect(ids: number[], keep: Uint8Array) {
   let n = 0;
   for (let i = 0; i < ids.length; i += 3)
     if (keep[i / 3]) {
@@ -105,7 +105,7 @@ function collect(ids, keep) {
   ids.length = n;
 }
 
-export function sunlight(xyz, ids) {
+export function sunlight(xyz: Float64Array, ids: number[]) {
   const keep = new Uint8Array(ids.length / 3);
   for (const mobile of [false, true]) {
     const { span, resolution } = shadowGrid(mobile);
@@ -124,7 +124,7 @@ export function sunlight(xyz, ids) {
   collect(ids, keep);
 }
 
-export function outside(xyz, ids) {
+export function outside(xyz: Float64Array, ids: number[]) {
   const keep = new Uint8Array(ids.length / 3);
   // Only the distant copy. Preserve sight lines into and through the
   // building at street level, from bridges and from the library tower.

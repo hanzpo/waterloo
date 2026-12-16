@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { first } from "./mc-floor.ts";
 import { fourthGrade } from "./mc-four-floor.ts";
@@ -17,7 +18,7 @@ export const westFlight = [
   flight([32.99, upperTurn, -79.081], [35.71, fourth, -79.081], 2.16, 11),
 ];
 
-const highest = westLandings.at(-1).y;
+const highest = westLandings.at(-1)!.y;
 for (let i = 1; i < westLandings.length; i++) {
   const low = westLandings[i - 1].y,
     high = westLandings[i].y;
@@ -27,7 +28,7 @@ for (let i = 1; i < westLandings.length; i++) {
     flight([32.99, mid, -79.081], [35.71, high, -79.081], 2.16, 11),
   );
 }
-function upperFloor(y) {
+function upperFloor(y: number) {
   for (let i = westLandings.length - 1; i > 0; i--) {
     if (y >= westLandings[i].y - 0.543) return westLandings[i].y;
   }
@@ -46,7 +47,7 @@ export const linkProfile = [
   [-44.523, 4.01],
   [-44.193, 4.01],
 ];
-export function linkLevel(z) {
+export function linkLevel(z: number) {
   for (let i = 1; i < linkProfile.length; i++) {
     const [a, u] = linkProfile[i - 1],
       [b, v] = linkProfile[i];
@@ -82,7 +83,7 @@ export const porchDoors = [
     internal: true,
   },
 ];
-function onPorch(x, z) {
+function onPorch(x: number, z: number) {
   return (
     (z >= -59.912 && z <= -57 && x >= 42.242 && x <= 81.561) ||
     (z >= -65.635 && z < -59.912 && x >= 42.24 && x <= 46.213)
@@ -91,12 +92,14 @@ function onPorch(x, z) {
 // 3084 has four pairs, each with a narrow inactive leaf. The narrow
 // side is reversed at the second opening to each room. Distances below
 // follow the printed column grid, with the stair at 3096 as the datum.
-export const commonDoors = [
-  ["3002 east", -15.811, 1],
-  ["3002 west", -8.173, -1],
-  ["3001 east", 3.949, 1],
-  ["3001 west", 11.435, -1],
-].map(([name, v, side]) => {
+export const commonDoors = (
+  [
+    ["3002 east", -15.811, 1],
+    ["3002 west", -8.173, -1],
+    ["3001 east", 3.949, 1],
+    ["3001 west", 11.435, -1],
+  ] as [string, number, number][]
+).map(([name, v, side]) => {
   const [x, z] = mcGrid.point(26.03, v);
   return {
     building: "MC",
@@ -176,18 +179,18 @@ export const linkDoors = [
     internal: true,
   },
 ];
-export function inWestStair(x, z) {
+export function inWestStair(x: number, z: number) {
   return x >= 30.345 && x <= 39.305 && z >= -80.432 && z <= -75.28;
 }
-function inLink(x, z) {
+function inLink(x: number, z: number) {
   return x >= 33.113 && x <= 35.731 && z >= -75.28 && z <= -44.193;
 }
-export function onAcademicFloor(x, z, y) {
+export function onAcademicFloor(x: number, z: number, y: any) {
   if (y < fourth - 0.543 || x < 26.1 || x > 94.32 || z < -145.44 || z > -58.89)
     return false;
   return !inWestStair(x, z) && (x > 35.567 || z < -75.28);
 }
-export function mathUpperHeight(x, z, y) {
+export function mathUpperHeight(x: number, z: number, y: any) {
   if (z > -44.19 || x < 23 || x > 94.32 || z < -147.5) return;
   if (onAcademicFloor(x, z, y)) {
     const base = upperFloor(y);
@@ -210,7 +213,7 @@ export function mathUpperHeight(x, z, y) {
   }
   if (y >= 5.81 && x >= 26.08 && z <= -58.56) return third;
 }
-export function upperLabel(x, z, y) {
+export function upperLabel(x: number, z: number, y: number) {
   if (inWestStair(x, z)) return "MC · West stair";
   if (y < 1.91) return "";
   if (onAcademicFloor(x, z, y)) {
@@ -230,7 +233,7 @@ export function upperLabel(x, z, y) {
   }
   return "";
 }
-export function linkWalls(walls) {
+export function linkWalls(walls: Walls) {
   const bridge = walls.between(3.495, 7.44);
   bridge.poly([
     [37.378, -44.193],

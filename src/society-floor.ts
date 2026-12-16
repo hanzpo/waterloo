@@ -1,10 +1,11 @@
+import type { Walls } from "./motion.ts";
 import { axes, floorWalls } from "./plan.ts";
 import { societyFloor } from "./society-grade.ts";
 
 // Stand on Columbia facing the cafe. u increases towards Phillip and
 // positive d goes south into the building. The tower axes follow the lot.
 export const societyFrame = axes(695.381, -432.769, Math.PI + 0.02191);
-export const societyPoint = (u, d) => societyFrame.point(u, -d);
+export const societyPoint = (u: number, d: number) => societyFrame.point(u, -d);
 export const starbucks = "society-starbucks";
 export const cafePortal = -3.394;
 export const cafeBoundary = [-9.453, 1.732, 11.887];
@@ -16,7 +17,7 @@ export const societyDoors = [
     swing: 1,
   },
 ];
-export function societyFront(id) {
+export function societyFront(id: string) {
   if (id !== starbucks) return;
   const [x, z] = societyPoint(cafePortal, 0);
   return {
@@ -28,19 +29,21 @@ export function societyFront(id) {
     walkHeight: societyFloor,
   };
 }
-export function societyAt(x, z) {
+export function societyAt(x: number, z: number) {
   if (x < 693 || x > 709 || z < -434 || z > -419) return;
   const [u, v] = societyFrame.local(x, z);
   const [l, r, back] = cafeBoundary;
   if (u > l && u < r && v <= 0 && v > -back) return starbucks;
 }
-export function societyLevel(x, z) {
+export function societyLevel(x: number, z: number) {
   if (societyAt(x, z)) return societyFloor;
 }
-export const societySite = (name, p) =>
+export const societySite = (name: string, p: number[][]) =>
   name === "Society 145" && p[0]?.[0] > 670;
-export const societyWalks = (t, p) =>
-  t === "service" && p[0]?.[0] === 682.17 && p[0][1] === -446.97;
+export const societyWalks = (
+  t: string,
+  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+) => t === "service" && p[0]?.[0] === 682.17 && p[0][1] === -446.97;
 export const societyLots = () => false;
 export const vergeBeds = [
   [-9.327, 1.463, 1.028, 2.763],
@@ -88,15 +91,16 @@ export const courtPiers = [
   44.332, 50.362, 56.392, 62.422, 68.452, 74.482, 80.512, 86.542, 92.572,
   98.602,
 ];
-export function societyWalls(walls) {
-  const under = (top) => floorWalls(walls.below(top), societyFrame);
-  const line = (a, b, top = 66.63) =>
+export function societyWalls(walls: Walls) {
+  const under = (top: any) => floorWalls(walls.below(top), societyFrame);
+  const line = (a: number[], b: number[], top: number | number[][] = 66.63) =>
     under(top).add([a[0], -a[1]], [b[0], -b[1]], 0.046);
   for (const [run, top] of [
     [wingCorners, 66.63],
     [southWing, 75.58],
   ])
-    for (let i = 1; i < run.length; i++) line(run[i - 1], run[i], top);
+    for (let i = 1; i < (run as any).length; i++)
+      line((run as any)[i - 1], (run as any)[i], top);
   const [l, r, d] = cafeBoundary,
     w = societyDoors[0].width * 0.5;
   line([l, 0], [cafePortal - w, 0]);
@@ -137,7 +141,7 @@ export function societyWalls(walls) {
     f.rect(-5.313, -d, 0.54, 0.47);
     for (const side of [-1, 1]) {
       const bay = d + side * 1.491;
-      if (bay > courtPiers[0] && bay < courtPiers.at(-1))
+      if (bay > courtPiers[0] && bay < courtPiers.at(-1)!)
         f.rect(-0.218, -bay, 0.217, 1.388, false);
     }
   }

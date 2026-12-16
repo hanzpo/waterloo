@@ -18,7 +18,7 @@ export const environmentPines = [
 
 // Forest placements use field six for an optional terrain override.
 // Keep the lower branch height in the crown schedule only.
-export function rootedPines(pines) {
+export function rootedPines(pines: number[][]) {
   return pines.map((pine) => pine.slice(0, 5));
 }
 
@@ -99,7 +99,7 @@ export const environmentTrees = [
 
 // Frame origin is the midpoint of each rail. The bikes occupy individual
 // slots; a missing entry leaves the hoop free. Wheels touch the pavers.
-export const campusRacks = [
+export const campusRacks: [number, number, number, number[]][] = [
   [-109.054, 298.688, 1.569, [0, 1, 3, 4, 5]],
   [-115.26, 315.384, 1.572, [0, 2, 3]],
   [-67.897, 288.32, 1.574, [1, 3, 4]],
@@ -125,8 +125,8 @@ export function environmentBikes() {
         s = Math.sin(angle),
         c = Math.cos(angle),
         half = 0.586 * scale;
-      const nose = site.height(u + half * s, v + half * c),
-        back = site.height(u - half * s, v - half * c);
+      const nose = site.height(u + half * s, v + half * c)!,
+        back = site.height(u - half * s, v - half * c)!;
       const slope = (nose - back) / (2 * half);
       return [
         u,
@@ -222,14 +222,14 @@ export function environmentShrubs() {
     plot.map(([x, z, a, k]) => {
       const r = k * 0.859;
       const normal = new Vector3(
-        grade(x - r, z) - grade(x + r, z),
+        grade(x - r, z)! - grade(x + r, z)!,
         r * 3,
-        grade(x, z - r) - grade(x, z + r),
+        grade(x, z - r)! - grade(x, z + r)!,
       ).normalize();
       const up = new Matrix4().makeRotationFromQuaternion(
         new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), normal),
       );
-      return [x, z, a, k, null, grade(x, z) - 0.097 * k - 0.027, up];
+      return [x, z, a, k, null, grade(x, z)! - 0.097 * k - 0.027, up];
     }),
   );
 }

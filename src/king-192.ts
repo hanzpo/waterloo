@@ -16,23 +16,23 @@ const parking = [
   [21.96, 20.39], [18.914, 16.596], [16, 12.834],
 ];
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1556 || x > 1615 || z < 411 || z > 458) return;
   return king192.local(x, z);
 }
 
-function inside(u, v) {
+function inside(u: number, v: number) {
   if (v > 13.013) return (u + 2.962) ** 2 + (v - 13.013) ** 2 <= 6.275 ** 2;
   const west = v >= -5.2 && v <= -0.911 ? -11.124 : -9.6;
   return u >= west && u <= 16.121 && v >= -16.88;
 }
 
-function steps(distance) {
+function steps(distance: number) {
   if (distance < 0) return lobby;
   return lobby + Math.min(5, 1 + Math.floor(distance / 0.347)) * 0.166;
 }
 
-export function king192Level(x, z, height = 0) {
+export function king192Level(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -53,7 +53,7 @@ export function king192Level(x, z, height = 0) {
   if (onPlan(u, v, parking)) return 0.041;
 }
 
-export function king192Name(x, z, height = 0) {
+export function king192Name(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p || !inside(...p)) return "";
   const [u, v] = p;

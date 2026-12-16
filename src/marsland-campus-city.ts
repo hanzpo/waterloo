@@ -1,11 +1,12 @@
+import type { CityTile } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
 export const marslandSite = axes(2510.9, -243.6, 0.1125);
-export const marslandBay = (i) => 19.27 + 2.768 * i;
+export const marslandBay = (i: number) => 19.27 + 2.768 * i;
 
 // The two segments of the generated east sidewalk meet at the driveway.
-export function walkEdge(v) {
+export function walkEdge(v: number) {
   return v < 16.94 ? -14.10968 + (v - 16.89655) * 0.094965 : -14.10563 + (v - 16.95638) * 0.04018;
 }
 
@@ -28,7 +29,7 @@ for (const [u, v] of [
   court.push((x - 2400) * 10, (z + 400) * 10);
 }
 
-export function marslandCampusTile(key, data) {
+export function marslandCampusTile(key: string, data: CityTile) {
   if (key !== "6_-1") return data;
   const r = data.r.filter((row) => {
     const id = wayID(row);
@@ -38,15 +39,15 @@ export function marslandCampusTile(key, data) {
   return { ...data, r, a };
 }
 
-export function marslandCampusLot(x, z) {
+export function marslandCampusLot(x: number, z: number) {
   if (x < 2489 || x > 2593 || z < -264 || z > -206) return false;
   const [u, v] = marslandSite.local(x, z);
   if (u < -19.73 || u > 77.11 || v < -11.12) return false;
   return v < (u < 16 ? 36.78 : u < 44 ? 26.58 : u < 60 ? 21.44 : 9.44);
 }
 
-export function marslandCampusParking(colors) {
-  const groups = [0, 1].map((type) => ({ type, poses: [] }));
+export function marslandCampusParking(colors: number[]) {
+  const groups = [0, 1].map((type) => ({ type, poses: [] as any[] }));
   for (const [i, [lane, bay]] of [[0, 4], [0, 8], [0, 9], [1, 5], [1, 15]].entries()) {
     const [x, z] = marslandSite.point(marslandBay(bay + 0.5), lane ? 5.32 : -6.73);
     const angle = marslandSite.angle + (i % 3 === 1 ? Math.PI : 0);

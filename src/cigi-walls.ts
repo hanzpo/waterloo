@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { Campus } from "./types.ts";
 import { cigi } from "./cigi-floor.ts";
 
 // Local start, radius, top and optional endpoint in metres.
@@ -233,7 +235,7 @@ const trees = [
   [948.6697,1410.9407,0,0.395,1.084,0.178],
 ];
 
-export function cigiWalls(wallsIndex, data) {
+export function cigiWalls(wallsIndex: Walls, data: Campus) {
   const layer = wallsIndex.between(-0.8, 4.6);
   for (const [u, v, r, top, s = u, d = v] of walls)
     layer.add(cigi.point(u, v), cigi.point(s, d), r, top > 1.48).top = top;

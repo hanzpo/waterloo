@@ -1,3 +1,5 @@
+import type { SceneMesh } from "./types.ts";
+import type { CanvasTexture, MeshStandardMaterial } from "three";
 import { DoubleSide, RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 
@@ -21,10 +23,10 @@ function fieldstone() {
       "#787171",
     ][Math.floor(random() * 7)],
   ]);
-  function rock(i, j) {
+  function rock(i: number, j: number): [number, number, string | number] {
     const [u, v, c] =
       rocks[((i + count) % count) + count * ((j + count) % count)];
-    return [(i + u) * pitch, (j + v) * pitch, c];
+    return [(i + (u as number)) * pitch, (j + (v as number)) * pitch, c];
   }
   return canvas(512, 512, (g) => {
     g.fillStyle = "#d6c8b0";
@@ -45,14 +47,15 @@ function fieldstone() {
             const [a, b] = rock(u, v),
               dx = a - x,
               dy = b - y;
-            const gap = ([p, q]) => p * dx + q * dy - (dx * dx + dy * dy) / 2;
-            const next = [];
+            const gap = ([p, q]: number[]) =>
+              p * dx + q * dy - (dx * dx + dy * dy) / 2;
+            const next: number[][] = [];
             let p = rim.at(-1);
             for (const q of rim) {
-              const l = gap(p),
+              const l = gap(p!),
                 r = gap(q);
               if (l * r < 0)
-                next.push(p.map((d, k) => d + ((q[k] - d) * l) / (l - r)));
+                next.push(p!.map((d, k) => d + ((q[k] - d) * l) / (l - r)));
               if (r <= 0) next.push(q);
               p = q;
             }
@@ -60,10 +63,10 @@ function fieldstone() {
           }
         }
         const r = rim.map(([p, q]) => [x + p * 0.868, y + q * 0.868]);
-        const mid = (i) =>
+        const mid = (i: number) =>
           r[i].map((n, k) => 0.5 * (n + r[(i + 1) % r.length][k]));
         g.beginPath();
-        g.moveTo(...mid(r.length - 1));
+        g.moveTo(...(mid(r.length - 1) as [number, number]));
         r.forEach(([p, q], k) => {
           const [a, b] = mid(k),
             [c, d] = mid((k + r.length - 1) % r.length);
@@ -75,7 +78,7 @@ function fieldstone() {
         g.stroke();
         const tone = g.createLinearGradient(x - 20, y - 31, x + 16, y + 28);
         tone.addColorStop(0, "#836f66");
-        tone.addColorStop(0.51, c);
+        tone.addColorStop(0.51, c as any);
         tone.addColorStop(1, "#b39a84");
         g.fillStyle = tone;
         g.fill();
@@ -120,18 +123,32 @@ function shakes() {
 // The last two include leaded chapel glass and the signs facing Westmount.
 function openings() {
   const map = canvas(1024, 1024, (g) => {
-    const fill = (x, y, w, h, c) => {
+    const fill = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      c: string | CanvasGradient,
+    ) => {
       g.fillStyle = c;
       g.fillRect(x, y, w, h);
     };
-    function word(text, x, y, w, h, c, family = "Arial") {
+    function word(
+      text: string,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      c: string,
+      family = "Arial",
+    ) {
       g.fillStyle = c;
       g.font = "bold " + h + "px " + family;
       g.textBaseline = "middle";
       g.textAlign = "center";
       g.fillText(text, x, y, w);
     }
-    function windowBay(i, j) {
+    function windowBay(i: number, j: number) {
       const n = [1, 3, 2, 3, 2, 3][i],
         w = 108 / n;
       const metal = i === 3 || i === 4 ? "#463d38" : "#d7d5ce";
@@ -186,7 +203,7 @@ function openings() {
       fill(10, 10, 108, 10, "#18162133");
       fill(5, 119, 118, 3, i === 3 ? "#807569" : "#e3e0db");
     }
-    function door(pair, j) {
+    function door(pair: boolean, j: number) {
       fill(0, 0, 128, 128, "#251f1e");
       const w = pair ? 53 : 108;
       for (let i = 0; i <= +pair; i++) {
@@ -208,7 +225,7 @@ function openings() {
         fill(x, 113, w, 9, "#908b83");
       }
     }
-    function feature(i) {
+    function feature(i: number) {
       if (i === 7) {
         fill(0, 0, 128, 128, "#d5c9b5");
         for (let k = 0; k < 9; k++) {
@@ -251,7 +268,7 @@ function openings() {
         fill(4, 0, 6, 128, "#60534e");
       }
     }
-    function sign(i) {
+    function sign(i: number) {
       const blue = "#193859",
         cream = "#eee9da";
       fill(0, 0, 128, 128, i === 1 ? "#ece9df" : "#efeee7");
@@ -365,8 +382,12 @@ function leafSprays() {
   });
 }
 
-const sheets = new Map();
-export function finishResurrection(mesh, name, tx) {
+const sheets = new Map<string, CanvasTexture>();
+export function finishResurrection(
+  mesh: SceneMesh,
+  name: string,
+  tx: Record<string, MeshStandardMaterial>,
+) {
   if (name === "Garden • netting") {
     const net = canvas(128, 128, (g) => {
       g.fillStyle = "#d2cfc2";
@@ -387,7 +408,7 @@ export function finishResurrection(mesh, name, tx) {
       map.userData.sharedCampus = true;
       sheets.set("bough", map);
     }
-    mesh.material.map = sheets.get("bough");
+    mesh.material.map = sheets.get("bough")!;
     mesh.material.emissiveMap = mesh.material.map;
     mesh.material.emissive.copy(mesh.material.color).multiplyScalar(0.129);
     mesh.material.alphaTest = 0.42;
@@ -423,7 +444,7 @@ export function finishResurrection(mesh, name, tx) {
     if (draw !== openings) map.wrapS = map.wrapT = RepeatWrapping;
     sheets.set(name, map);
   }
-  mesh.material.map = sheets.get(name);
+  mesh.material.map = sheets.get(name)!;
   if (draw === fieldstone) {
     mesh.material.normalMap = tx.pebbled.normalMap;
     mesh.material.normalScale.setScalar(0.426);

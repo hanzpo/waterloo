@@ -5,18 +5,22 @@ import { groundY } from "./motion.ts";
 // steps. Here the steps are the ones that the scene draws, for what stands
 // on them: tyres, a car's floor and the feet of walkers.
 const size = 4;
-const cells = new Map();
-const key = (x, z) => Math.floor(x / size) * 100003 + Math.floor(z / size);
+const cells = new Map<number, any>();
+const key = (x: number, z: number) =>
+  Math.floor(x / size) * 100003 + Math.floor(z / size);
 for (const [x, z, ux, uz, left, right, low, marks] of data) {
   const flight = { x, z, ux, uz, left, right, low, marks };
-  const first = marks[0],
-    last = marks.at(-2);
-  const seen = new Set();
+  const first = (marks as any)[0],
+    last = (marks as any).at(-2);
+  const seen = new Set<number>();
   for (let u = first; u < last + 1; u += 1)
-    for (let w = left; w < right + 1; w += 1) {
+    for (let w = left; (w as number) < (right as number) + 1; w += 1 as any) {
       const a = Math.min(u, last),
-        b = Math.min(w, right);
-      const k = key(x + ux * a - uz * b, z + uz * a + ux * b);
+        b = Math.min(w as any, right as any);
+      const k = key(
+        (x as number) + (ux as number) * a - (uz as number) * b,
+        (z as number) + (uz as number) * a + (ux as number) * b,
+      );
       if (seen.has(k)) continue;
       seen.add(k);
       if (!cells.has(k)) cells.set(k, []);
@@ -24,7 +28,7 @@ for (const [x, z, ux, uz, left, right, low, marks] of data) {
     }
 }
 
-export function stepY(x, z, height) {
+export function stepY(x: number, z: number, height: number) {
   const ground = groundY(x, z, height);
   const flights = cells.get(key(x, z));
   if (!flights) return ground;

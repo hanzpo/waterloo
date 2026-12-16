@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Campus } from "./types.ts";
 import { pollockGrade, pollockGround } from "./cph-grade.ts";
 import { eastCut, eastGrade } from "./east-grade.ts";
 import { couttsCut, courtBase, shortPool, longPool } from "./coutts-grade.ts";
@@ -24,8 +27,8 @@ export const physicsLine = [
 const boundary = 325;
 export const e2Limit = [boundary, 82.316];
 const northX = [252.95, 266.62, 271, 274, 279, 286, 294, 316, 319, boundary];
-const edge = (x, z) => eastGrade(x, z) ?? 0;
-const edgeAt = (z) => edge(boundary, z);
+const edge = (x: number, z: number) => eastGrade(x, z) ?? 0;
+const edgeAt = (z: number) => edge(boundary, z);
 const base = -1.742;
 // prettier-ignore
 const loading = surveySurface(northX, [
@@ -63,7 +66,7 @@ const mainX = [
   319,
   boundary,
 ];
-const grade = (x) => courtBase(x, 162.6);
+const grade = (x: number) => courtBase(x, 162.6);
 const under = mainX.slice(2, 20).map(() => base);
 const eastApron = [
   -1.76, -1.76, -1.76, -1.76, -1.82, -1.84, -1.88, -1.78, -0.68, 0,
@@ -86,11 +89,11 @@ const linkRows = [
   [162.6,...mainX.slice(0,13).map(grade),-1.73,-1.81,-1.91,-1.94,-1.865,-1.74,-1.86,-1.73,0],
 ];
 for (const row of linkRows) {
-  row[row.length - 1] = pollockGrade(325, row[0]);
-  const i = physicsLine.findIndex(([z]) => z >= row[0]);
+  row[row.length - 1] = pollockGrade(325, row[0]!);
+  const i = physicsLine.findIndex(([z]) => z >= row[0]!);
   if (i > 0) {
     const [a, u] = physicsLine[i - 1], [b, v] = physicsLine[i];
-    row[1] = u + ((v - u) * (row[0] - a)) / (b - a);
+    row[1] = u + ((v - u) * (row[0]! - a)) / (b - a);
   }
 }
 const link = surveySurface(mainX, linkRows);
@@ -99,7 +102,7 @@ export const westStations = linkRows.map(([z]) => z);
 const sideX = [
   258, 259.83, 265.5, 267.31, 269.13, 274, 280, 286, 292, 302, 316, 325,
 ];
-const row = (z, ...data) => [z, courtBase(258, z), ...data, pollockGrade(325,z)];
+const row = (z: number, ...data: number[]) => [z, courtBase(258, z), ...data, pollockGrade(325,z)];
 // prettier-ignore
 const pollock = surveySurface(sideX, [
   [162.6,...sideX.map(x=>link.height(x,162.6))],
@@ -117,13 +120,13 @@ const pollock = surveySurface(sideX, [
   row(227.54,-2.23,-2.12,-2.085,-2.12,-2.13,-2.16,-2.24,-2.28,-2.38,-2.32),
 ]);
 export const engineeringCuts = [loading.cut, link.cut, pollock.cut, couttsCut];
-export function e2Grade(x, z) {
+export function e2Grade(x: number, z: number) {
   return link.height(x, z) ?? pollock.height(x, z) ?? loading.height(x, z) ?? pollockGrade(x, z);
 }
 
 // This is one continuous outline with the east bank and the Coutts court.
 // No original 0 m grass faces remain below the sunken rooms and paths.
-export function joinEngineering(cut) {
+export function joinEngineering(cut: (number | undefined)[][]) {
   return cut.flatMap((point) =>
     point === eastCut[3]
       ? [
@@ -141,7 +144,7 @@ export function joinEngineering(cut) {
   );
 }
 
-export function e2Ground(b, tx, data) {
+export function e2Ground(b: Build, tx: Record<string, MeshStandardMaterial>, data: Campus) {
   reflectingPools(b, tx, data);
   pollockGround(b, tx);
   // The strip north of the teaching rooms has a curved mouth opposite
@@ -362,14 +365,14 @@ export function e2Ground(b, tx, data) {
   gardenBench(b);
 }
 
-function gardenBench(b) {
+function gardenBench(b: Build) {
   const x = 291.442,
     z = 199.753,
-    y = pollock.height(x, z);
+    y = pollock.height(x, z)!;
   const a = 1.981,
     c = Math.cos(a),
     s = Math.sin(a);
-  const point = (u, v) => [x + c * u + s * v, z - s * u + c * v];
+  const point = (u: number, v: number): [number, number] => [x + c * u + s * v, z - s * u + c * v];
   for (const k of [-1, 1]) {
     const [u, v] = point(0.913 * k, 0);
     b.box(u, y + 0.211, v, 0.238, 0.491, 0.715, 0xbab0a4, a);
@@ -385,7 +388,7 @@ function gardenBench(b) {
     .add(point(-0.933, 0), point(0.933, 0), 0.325, false);
 }
 
-function reflectingPools(b, tx, data) {
+function reflectingPools(b: Build, tx: Record<string, MeshStandardMaterial>, data: Campus) {
   // The two shallow basins are cut apart by the walk at the west entry.
   // Their tops are level. The walls take up the fall across the court.
   data.water = data.water.filter(

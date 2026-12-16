@@ -1,3 +1,4 @@
+import type { Interior } from "./icon-interior.ts";
 import { CylinderGeometry, DoubleSide, MeshStandardMaterial, TorusGeometry } from "three";
 import { PI, textures as t, canvas } from "./build.ts";
 import { finish, graphite, nickel, plaster, quarter } from "./icon-interior.ts";
@@ -7,7 +8,7 @@ const black = 0x191c23;
 const courtWidth = 11.7824;
 const ring = new TorusGeometry(0.228, 0.012, 7, 36);
 const web = new CylinderGeometry(0.223, 0.143, 0.395, 24, 1, true);
-let basketball, cord;
+let basketball: MeshStandardMaterial, cord: MeshStandardMaterial;
 
 function net() {
   if (!cord) {
@@ -43,7 +44,7 @@ function surface() {
     g.strokeRect(0.437, 0.53, courtWidth - 0.874, 9.876);
     g.translate(courtWidth / 2, 0);
     g.strokeRect(-2.365, 0.53, 4.73, 5.2);
-    function arc(z, r, l = 0, u = 2 * PI) {
+    function arc(z: number, r: number, l = 0, u = 2 * PI) {
       g.beginPath();
       g.arc(0, z, r, l, u);
       g.stroke();
@@ -71,7 +72,7 @@ function surface() {
   return basketball;
 }
 
-export function court(b) {
+export function court(b: any) {
   b.face(
     [
       [-courtWidth / 2, 0, -8.818],
@@ -116,7 +117,7 @@ export function court(b) {
   f.shape(web, 0, 2.852, 1.741, 1, 1, 1, plaster, net());
 }
 
-function treadmill(f) {
+function treadmill(f: any) {
   f.block(0, 0, 0.896, 2.011);
   f.contact(0, 0, 1.554, 2.86);
   f.box(0, 0.118, 0.022, 0.846, 0.172, 1.914, graphite);
@@ -135,7 +136,7 @@ function treadmill(f) {
   f.box(0, 1.137, -0.315, 0.071, 0.043, 0.023, 0xc7432a);
 }
 
-export function cycle(f) {
+export function cycle(f: any) {
   f.block(0, 0, 0.57, 1.196);
   f.contact(0, 0, 1.003, 1.866);
   for (const s of [-1, 1]) {
@@ -163,7 +164,7 @@ export function cycle(f) {
   }
 }
 
-function bench(f) {
+function bench(f: any) {
   f.block(0, 0, 1.782, 1.506);
   f.contact(0, 0, 2.25, 2.23);
   for (const s of [-1, 1]) {
@@ -177,7 +178,7 @@ function bench(f) {
   f.pad(0, 0.479, -0.039, 0.429, 0.112, 1.378, graphite, finish().leather);
 }
 
-function weights(f) {
+function weights(f: any) {
   const { oak } = finish();
   f.block(0, 0, 3.809, 0.58);
   for (const s of [-1, 1]) {
@@ -196,7 +197,7 @@ function weights(f) {
   }
 }
 
-export function gym(b) {
+export function gym(b: any) {
   for (const x of [-16.211, -14.476, -12.741, -11.006, -9.271, -7.536]) {
     const f = b.frame(x, -7.128);
     treadmill(f);

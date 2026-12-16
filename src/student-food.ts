@@ -1,3 +1,7 @@
+import type { Material } from "three";
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
+import type { World } from "./world.ts";
 import { PI, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
 import { dining } from "./student-dining.ts";
@@ -18,16 +22,25 @@ import {
 } from "./student-room.ts";
 
 const side = PI / 2;
-function brubakers(b) {
+function brubakers(b: Build) {
   // The three bays in the tour footage share pale laminate kick panels.
   // The jambs are small black tile and the piers have ochre wraps.
   for (const [x, z, a, w, name, color] of [
     [-11.785, -43.369, 1.047, 5.071, "TERIYAKI", "#252328"],
     [-9.104, -48.158, 1.167, 5.336, "Quesada", "#a12027"],
     [-6.782, -54.098, 1.246, 5.022, "SUBWAY", "#026137"],
-  ]) {
+  ] as [number, number, number, number, string, string][]) {
     const { point } = axes(x, z, a);
-    const panel = (u, y, v, d, h, l, c, m) => {
+    const panel = (
+      u: number,
+      y: number,
+      v: number,
+      d: number,
+      h: number,
+      l: number,
+      c: number,
+      m?: Material,
+    ) => {
       const [p, q] = point(u, v);
       b.box(p, y, q, d, h, l, c, a, 0, 0, m);
     };
@@ -128,7 +141,12 @@ function brubakers(b) {
       64,
     );
   }
-  function spotAt(point, u, y, d) {
+  function spotAt(
+    point: (u: number, v: number) => Point,
+    u: number,
+    y: number,
+    d: number,
+  ): [number, number, number] {
     const [x, z] = point(u, d);
     return [x, y, z];
   }
@@ -136,7 +154,7 @@ function brubakers(b) {
 // The 1518 passage and the two shafts separate Brubakers Kitchen from
 // the PAC link. Face the counters across a recessed aisle in 1117.
 // The drawing shows the counters but does not identify each tenant.
-function kitchen(b) {
+function kitchen(b: Build) {
   b.floor(
     [
       [-20.733, -35.595],
@@ -201,7 +219,7 @@ function kitchen(b) {
   b.sign(-15.807, 2.527, -30.015, 1.722, 0.24, side, "1518  /  EXIT  →");
 }
 
-function seating(b) {
+function seating(b: Build) {
   // Radial counter over the lower hall. Individual stools follow the kink
   // in the balustrade, as seen in the University reopening photos.
   for (const [x, z, p, q, count] of [
@@ -243,7 +261,7 @@ function seating(b) {
     }
   }
 }
-export function foodCourt(b, world) {
+export function foodCourt(b: Build, world: World) {
   const add = service(b, world);
   add(0, 25.597, 20.104, 0, 10.613, 1.31, flock);
   // Look across the left aisle, clear of the two rows of shelving.

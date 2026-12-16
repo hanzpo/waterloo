@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { roomFrame, roomRotation } from "./engineering-axes.ts";
 
 // 067E7 04 and 05. The 4043 and 4053 pair repeats one level up.
@@ -49,9 +50,51 @@ const southern = {
   lectern: [3.223, 2.561],
   offset: 0.11,
 };
-function auditorium(id, plan) {
+export interface Auditorium {
+  id: string;
+  n: number;
+  frame: ReturnType<typeof roomFrame>;
+  banks: {
+    row: number;
+    y: number;
+    seats: any;
+    side: number;
+    a: number;
+    b: number;
+    open?: boolean;
+  }[];
+  v: number;
+  w: number;
+  cx: number;
+  front: number[];
+  board: number[];
+  back: number[][];
+  pier: number[];
+  lectern: number[];
+  reverse?: any;
+  offset?: any;
+}
+
+function auditorium(
+  id: string,
+  plan: typeof northern | typeof centre | typeof southern,
+) {
   const n = Number(id[0]);
-  return { ...plan, id, n, frame: roomFrame(908, plan.v, "PSE", n), banks: [] };
+  return {
+    ...plan,
+    id,
+    n,
+    frame: roomFrame(908, plan.v, "PSE", n),
+    banks: [] as {
+      row: number;
+      y: number;
+      seats: any;
+      side: number;
+      a: number;
+      b: number;
+      open?: boolean;
+    }[],
+  } as Auditorium;
 }
 export const upperHalls = [
   auditorium("4043", northern),
@@ -62,6 +105,16 @@ export const upperHalls = [
 ];
 export const workshop = roomFrame(908, 1055.4, "PSE", 4);
 export const partition = roomDepth * 0.5;
+export interface Workshop {
+  id: string;
+  start: number;
+  end: number;
+  frontZ: number;
+  rearZ: number;
+  lectern: number[];
+  seats?: any;
+}
+
 export const workshops = [
   {
     id: "4433",
@@ -70,7 +123,7 @@ export const workshops = [
     frontZ: 0.922,
     rearZ: 0.943,
     lectern: [10.815, 5.779],
-  },
+  } as Workshop,
   {
     id: "4437",
     start: partition,
@@ -80,11 +133,11 @@ export const workshops = [
     lectern: [10.837, 9.716],
   },
 ];
-export const upperDoors = [];
+export const upperDoors: any[] = [];
 export const upperSeats = [[], []];
 const curves = [0.0271, 0.0261, 0.0252, 0.0233, 0.0223, 0.0213, 0.0203];
 const rowDepth = [4.801, 6.107, 7.397, 8.698, 9.995, 11.295, 12.583];
-export function rowZ(hall, row, x) {
+export function rowZ(hall: any, row: number, x: number) {
   return (
     rowDepth[row] +
     (hall.offset || 0) -
@@ -92,14 +145,14 @@ export function rowZ(hall, row, x) {
       Math.min(Math.abs(x - hall.cx), hall.offset ? 7.047 : 7.447) ** 2
   );
 }
-export function rearZ(hall, x) {
+export function rearZ(hall: any, x: number) {
   return 14.096 + (hall.offset || 0) - 0.018 * (x - hall.cx) ** 2;
 }
-export function returnZ(hall, x) {
+export function returnZ(hall: any, x: number) {
   return Math.min(15.305, rearZ(hall, x) + 1.196);
 }
 export const turnSteps = [0.058, 0.343, 0.628, 0.913];
-function yAt(hall, x, z) {
+function yAt(hall: any, x: number, z: number) {
   // Each rear pair opens at corridor level. Behind the maple screens
   // four short flights meet the top of the rake, two per vestibule.
   if (z >= rearZ(hall, x)) {
@@ -117,16 +170,16 @@ function yAt(hall, x, z) {
   }
   return y;
 }
-function hallAt(u, v, n) {
+function hallAt(u: number, v: number, n: number) {
   if (u < 703 || u > 908 || v < 82.33 || v > 1055.4) return;
   if (v < 553) return upperHalls[(n === 5 ? 3 : 0) + (v < 317.67 ? 0 : 1)];
   if (n === 4 && v >= 830) return upperHalls[2];
 }
-export function upperSurface(u, v, n) {
+export function upperSurface(u: number, v: number, n: number) {
   const hall = hallAt(u, v, n);
   if (hall) return hall.frame.level + yAt(hall, ...hall.frame.local(u, v));
 }
-export function upperLabel(u, v, n) {
+export function upperLabel(u: number, v: number, n: number) {
   const hall = hallAt(u, v, n);
   if (hall) {
     const [x, z] = hall.frame.local(u, v);
@@ -156,9 +209,27 @@ const tenNarrow = [
 const tenWide = [
   0.996, 1.646, 2.314, 2.934, 3.588, 4.213, 4.861, 5.483, 6.137, 6.767,
 ];
-function addSeat(frame, bank, id, px, pz, y, yaw, stand) {
+export interface Target {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach?: number[];
+}
+
+function addSeat(
+  frame: ReturnType<typeof roomFrame>,
+  bank: any,
+  id: string,
+  px: number,
+  pz: number,
+  y: number,
+  yaw: number,
+  stand: number[],
+) {
   const [x, z] = frame.at(px, pz);
-  const target = {
+  const target: Target = {
     id: "E7/" + id,
     x,
     z,
@@ -170,7 +241,7 @@ function addSeat(frame, bank, id, px, pz, y, yaw, stand) {
   bank.push(target);
   return { px, pz, yaw };
 }
-export function samples(a, b, n) {
+export function samples(a: number, b: number, n: number) {
   return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
 }
 for (const hall of upperHalls) {
@@ -210,13 +281,13 @@ for (const hall of upperHalls) {
               ? tenth
               : full;
       const a = 0.638,
-        b = places.at(-1) + 0.278;
-      const seats = [];
+        b = places.at(-1)! + 0.278;
+      const seats: { px: number; pz: number; yaw: number }[] = [];
       for (const [i, delta] of places.entries()) {
         const x = cx + side * delta,
           z = rowZ(hall, row, x) + 0.702;
         const yaw = pi + Math.atan(2 * curves[row] * (x - cx));
-        let stand;
+        let stand!: number[];
         if (i === 0 || i === places.length - 1) {
           const sx = i === 0 ? cx + side * 0.189 : x + side * 0.795;
           const sz = rowZ(hall, row, sx) + (row === 0 && i ? 0.868 : 0.698);
@@ -278,7 +349,7 @@ for (const room of workshops) {
     for (const [k, mid] of pairs.entries())
       for (const d of [-1, 1]) {
         const z = room.start + mid + 0.282 * d;
-        let stand;
+        let stand!: number[];
         if ((k % 2 === 0 && d === -1) || (k % 2 === 1 && d === 1)) {
           // The recessed rear doors cut the outside aisle short.
           // Step back into the cross aisle at those two corners.
@@ -303,12 +374,17 @@ for (const room of workshops) {
       }
   }
 }
-export function upperWalls(floor, n) {
-  function helpers(frame) {
-    function wall(a, b, r = 0.104, full = true) {
-      floor.add(frame.at(...a), frame.at(...b), r, full);
+export function upperWalls(floor: Walls, n: number) {
+  function helpers(frame: ReturnType<typeof roomFrame>) {
+    function wall(a: number[], b: number[], r = 0.104, full = true) {
+      floor.add(
+        frame.at(...(a as [number, number])),
+        frame.at(...(b as [number, number])),
+        r,
+        full,
+      );
     }
-    function run(points, r, full) {
+    function run(points: number[][], r?: number, full?: boolean) {
       for (let i = 1; i < points.length; i++)
         wall(points[i - 1], points[i], r, full);
     }
@@ -356,7 +432,7 @@ export function upperWalls(floor, n) {
     }
     wall([lx - 0.438, lz], [lx + 0.438, lz], 0.373, false);
     let start = 0;
-    const returns = (a, b) => {
+    const returns = (a: number, b: number) => {
       if (b > a)
         run(
           samples(a, b, Math.ceil(b - a)).map((x) => [x, returnZ(hall, x)]),
@@ -412,7 +488,7 @@ export function upperWalls(floor, n) {
   wall([0, partition], [12.48, partition], 0.162);
   wall([12.48, 1.719], [12.48, roomDepth - 1.719]);
   for (const room of workshops) {
-    const z = (v) => (room.start === 0 ? v : roomDepth - v);
+    const z = (v: number) => (room.start === 0 ? v : roomDepth - v);
     run([
       [0, z(0.943)],
       [0.172, z(0.943)],

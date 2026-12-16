@@ -1,20 +1,58 @@
+import type { SceneMesh } from "./types.ts";
+import type { Texture } from "three";
+import type { MeshStandardMaterial } from "three";
 import { ClampToEdgeWrapping, DoubleSide, FrontSide } from "three";
 
-const finishes = {
-  "Pale terrazzo": ["terrazzo", 1, 1, 1],
-  "Graphite tile": ["slateTile", 0.247, 0.258, 0.285],
-  "Split stone": ["stone", 0.36, 0.362, 0.384],
-  Limestone: ["pebbled", 1.64, 1.45, 1.167],
-  "Ribbed panels": ["shingle", 1.39, 1.53, 1.62],
-  Masonry: ["ironspot", 1.225, 0.79, 0.56],
-  Wood: ["wood", 1.13, 0.646, 0.375],
-  Broadloom: ["broadloom", 0.49, 0.334, 0.412],
-  "Built-up roof": ["path", 0.906, 0.937, 0.933],
-  "Brushed alloy": ["zinc", 0.71, 0.748, 0.757],
+const finishes: Record<string, [string, number, number, number]> = {
+  "Pale terrazzo": ["terrazzo", 1, 1, 1] as [string, number, number, number],
+  "Graphite tile": ["slateTile", 0.247, 0.258, 0.285] as [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "Split stone": ["stone", 0.36, 0.362, 0.384] as [
+    string,
+    number,
+    number,
+    number,
+  ],
+  Limestone: ["pebbled", 1.64, 1.45, 1.167] as [string, number, number, number],
+  "Ribbed panels": ["shingle", 1.39, 1.53, 1.62] as [
+    string,
+    number,
+    number,
+    number,
+  ],
+  Masonry: ["ironspot", 1.225, 0.79, 0.56] as [string, number, number, number],
+  Wood: ["wood", 1.13, 0.646, 0.375] as [string, number, number, number],
+  Broadloom: ["broadloom", 0.49, 0.334, 0.412] as [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "Built-up roof": ["path", 0.906, 0.937, 0.933] as [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "Brushed alloy": ["zinc", 0.71, 0.748, 0.757] as [
+    string,
+    number,
+    number,
+    number,
+  ],
 };
 
-let atlas;
-export function finishConestoga(o, name, textures, texture) {
+let atlas: Texture;
+export function finishConestoga(
+  o: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+  texture: (name: string | number) => Texture,
+) {
   const key = name.slice(5);
   const finish = finishes[key];
   if (finish) {

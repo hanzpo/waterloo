@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 import { offsetLine, interpolate } from "./ring-paving.ts";
 import { ringLamp, turn, frame } from "./north-fixtures.ts";
@@ -5,7 +6,12 @@ import { ringLamp, turn, frame } from "./north-fixtures.ts";
 const zinc = 0x828f95;
 // The steelwork comes in alternating left and right runs. Each bay has
 // its own slope. Stop before the two larger framed basket recesses.
-function rails(b, p, edge, grade) {
+function rails(
+  b: Build,
+  p: any,
+  edge: (number[] | [number, number, number | undefined])[],
+  grade: (...args: any[]) => any,
+) {
   const rail = offsetLine(edge, 0.379);
   // Number of panels between surveyed joints, starting at the crosswalk.
   const bays = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 4, 3];
@@ -13,12 +19,12 @@ function rails(b, p, edge, grade) {
   for (let i = 0; i < bays.length; i++)
     for (let j = 1; j <= bays[i]; j++)
       points.push(interpolate(rail[i], rail[i + 1], j / bays[i]));
-  function leg(x, z, a) {
+  function leg(x: number, z: number, a: number) {
     const y = grade(x, z);
     b.box(x, y + 0.593, z, 0.058, 1.012, 0.058, zinc, a);
     b.box(x, y + 0.129, z, 0.192, 0.047, 0.148, 0x738087, a);
   }
-  function panel(a, c, dir) {
+  function panel(a: number[], c: number[], dir: number) {
     const [x, z] = a,
       [X, Z] = c,
       Y = grade(x, z),
@@ -26,7 +32,14 @@ function rails(b, p, edge, grade) {
       rot = -Math.atan2(Z - z, X - x);
     const L = Math.hypot(X - x, Z - z),
       at = frame(x, z, rot);
-    function rib(u, v, l, h, w, d) {
+    function rib(
+      u: number,
+      v: number,
+      l: number,
+      h: number,
+      w: number,
+      d: number,
+    ) {
       const [p, q] = at((u + l) / 2),
         rise = h - v + ((H - Y) * (l - u)) / L;
       b.box(
@@ -61,7 +74,7 @@ function rails(b, p, edge, grade) {
   }
   // The square planter boxes interrupt the rail. Retain a visible
   // recessed top and rolled rim on each, using a single instance family.
-  function basket(x, z, a) {
+  function basket(x: number, z: number, a: number) {
     const y = grade(x, z);
     b.box(x, y + 0.49, z, 0.684, 0.791, 0.547, 0x4a4f51, a);
     b.box(x, y + 0.892, z, 0.692, 0.038, 0.558, 0x676b6a, a);
@@ -84,7 +97,7 @@ function rails(b, p, edge, grade) {
       for (const h of [0.201, 1.069]) b.line(a, c, y + h, 0.046, 0.049, zinc);
       b.walls.between(y - 0.19, y + 1.109).add(a, c, 0.033, false);
     }
-    leg(...pocket[j + 1], 0);
+    leg(...(pocket[j + 1] as [number, number]), 0);
   }
   for (let i = 1; i < points.length; i++) {
     if (i === 21 || i === 22) continue;
@@ -95,13 +108,19 @@ function rails(b, p, edge, grade) {
     const previous = [5, 10, 14, 17, 20, 24, 28, 32].includes(i);
     const start = previous ? interpolate(a, c, 0.119) : a;
     const end = terminal ? interpolate(a, c, 0.879) : c;
-    if (i === 1 || previous) leg(...start, angle);
+    if (i === 1 || previous) leg(...(start as [number, number]), angle);
     panel(start, end, i % 2 ? -1 : 1);
-    leg(...end, angle);
-    if (terminal) basket(...c, angle);
+    leg(...(end as [number, number]), angle);
+    if (terminal) basket(...(c as [number, number]), angle);
   }
 }
-export function crossingSign(b, x, z, a, y) {
+export function crossingSign(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  y: number,
+) {
   const at = frame(x, z, a);
   b.box(x, y + 1.339, z, 0.052, 2.821, 0.062, 0x858985, a);
   b.box(x, y + 2.106, z, 0.563, 1.115, 0.025, 0x868a89, a);
@@ -151,7 +170,17 @@ export function crossingSign(b, x, z, a, y) {
   );
   b.walls.between(y - 0.12, y + 2.75).add([x, z], [x, z], 0.047, false);
 }
-export function trailFurniture(b, p, outer, grade, cross) {
+export function trailFurniture(
+  b: Build,
+  p: any,
+  outer: (number[] | [number, number, number | undefined])[],
+  grade: (x: any, z: any) => any,
+  cross: (
+    u: number,
+    v: number,
+    h?: number,
+  ) => [number, number, number | undefined],
+) {
   rails(b, p, outer, grade);
   for (const k of [-1, 1]) {
     const [x, z] = cross(k * 2.824, -k * 5.232);

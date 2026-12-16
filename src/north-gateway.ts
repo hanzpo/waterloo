@@ -1,3 +1,6 @@
+import type { ringPaving } from "./ring-paving.ts";
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { gatewayDetails } from "./north-gate-fixtures.ts";
 import { columbia, columbiaPath } from "./north-columbia.ts";
 import { textures as t } from "./build.ts";
@@ -17,18 +20,27 @@ const walks = new Set([
   "50.99,-360.52",
   "62.43,-397.28",
 ]);
-export function gatewayPath(type, p, i) {
-  const [x, z] = p[0];
-  if ((z < -436 || x === 394.81) && columbiaPath(type, p, i)) return true;
+export function gatewayPath(
+  type: string,
+  p:
+    | number[][]
+    | string
+    | (number[] | undefined)[]
+    | (string | number[] | undefined)[],
+  i: number,
+) {
+  const [x, z] = p[0]!;
+  if (((z as number) < -436 || x === 394.81) && columbiaPath(type, p, i))
+    return true;
   if (type === "unclassified") {
-    if (x === 24.11 && z === -373.84) return p[1][0] === 24.38 || i <= 6;
+    if (x === 24.11 && z === -373.84) return p[1]![0] === 24.38 || i <= 6;
     return (x === 5.08 && z === -373.55) || (x === 4.66 && z === -448.56);
   }
   if (type === "cycleway") return x === 38.33 && z === -440.6;
   if (type === "path") return x === 52.74 && z === -365.6 && i <= 2;
   return type === "footway" && walks.has(x + "," + z);
 }
-export const gatewayLight = (x, z) =>
+export const gatewayLight = (x: number, z: number) =>
   (x === -11.07 && z === -456.38) ||
   (x === 43.37 && z === -454.11) ||
   (x === -1.24 && z === -481.15) ||
@@ -104,9 +116,21 @@ const south = [
   [40.34, -366.738, 0.046],
   exit[0],
 ];
-const plain = (a) => a.map(([x, z]) => [x, z]);
+const plain = (a: number[][] | (number[] | undefined)[]) =>
+  a.map(([x, z]: any) => [x, z]);
 
-function busPocket(p, { l, c, r }) {
+function busPocket(
+  p: ReturnType<typeof ringPaving>,
+  {
+    l,
+    c,
+    r,
+  }: {
+    l: (number[] | undefined)[];
+    c: number[][];
+    r: (number[] | undefined)[];
+  },
+) {
   const { band, slab, curb, line } = p;
   const north = [
     l.at(-1),
@@ -230,8 +254,8 @@ function busPocket(p, { l, c, r }) {
   return inner;
 }
 
-function institute(p, back) {
-  const pave = (points) => p.slab(points, t.court, court);
+function institute(p: ReturnType<typeof ringPaving>, back: number[][]) {
+  const pave = (points: number[][]) => p.slab(points, t.court, court);
   // Splayed entrance to 1801. Meet the existing recessed pad on
   // both sides of its garden, then split at the BMH diagonal walk.
   const A = [30.51, -354.392],
@@ -348,10 +372,10 @@ const head = [
   eastIsland[0],
 ];
 const rightWalk = [40.016, -379.163, 0.047];
-function hagey(p) {
+function hagey(p: ReturnType<typeof ringPaving>) {
   const { slab, curb, band } = p;
   const left = atZ(west, westIsland[0][1]),
-    right = atZ(east, eastIsland[0][1]);
+    right = atZ(east, eastIsland[0]![1]);
   slab([
     ...west.slice(0, 3),
     left,
@@ -403,7 +427,13 @@ function hagey(p) {
 
 // Painted turns are shaped independently of the lane obliteration.
 // Local v points toward the arrowhead, local u to the driver's right.
-export function laneArrow(p, x, z, a, turn) {
+export function laneArrow(
+  p: ReturnType<typeof ringPaving>,
+  x: number,
+  z: number,
+  a: number,
+  turn: number,
+) {
   const dx = Math.sin(a),
     dz = Math.cos(a);
   const head = turn
@@ -442,7 +472,7 @@ export function laneArrow(p, x, z, a, turn) {
     0.025,
   );
 }
-function paint(p) {
+function paint(p: ReturnType<typeof ringPaving>) {
   const { line } = p;
   line([1.169, -387.837], [11.412, -387.741], 0.344);
   line([4.799, -388.012], [4.832, -396.547], 0.132);
@@ -484,7 +514,16 @@ function paint(p) {
   }
 }
 
-export function gateway(b, data, p, ends) {
+export function gateway(
+  b: Build,
+  data: Campus,
+  p: any,
+  ends: {
+    l: (number[] | undefined)[];
+    c: number[][];
+    r: (number[] | undefined)[];
+  },
+) {
   const back = busPocket(p, ends);
   institute(p, back);
   hagey(p);

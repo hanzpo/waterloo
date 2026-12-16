@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { Build, canvas, PI, textures as t } from "./build.ts";
 import { pane } from "./door-joinery.ts";
 import { swivel } from "./davis-reading.ts";
@@ -15,15 +16,22 @@ const sand = 0xbfa784,
   ink = 0x24242b;
 const right = PI / 2;
 
-function walls(b, w) {
+function walls(b: Build, w: Walls) {
   // The double doors beside 1826C sit in an inset of the stair wall.
   const [a, c, d] = meetingDoors;
-  function wall(x, z, width, depth, finish = sand) {
+  function wall(
+    x: number,
+    z: number,
+    width: number,
+    depth: number,
+    finish = sand,
+  ) {
     b.box(x, 1.947, z, width, 3.808, depth, finish);
     b.box(x, 0.106, z, width + 0.016, 0.122, depth + 0.018, bronze);
     w.rect(x, z, width, depth);
   }
-  const side = (x, z1, z2, col) => wall(x, (z1 + z2) / 2, 0.125, z2 - z1, col);
+  const side = (x: number, z1: number, z2: number, col?: number) =>
+    wall(x, (z1 + z2) / 2, 0.125, z2 - z1, col);
   wall(188.659, -47.811, 10.963, 0.135);
   side(a.x, -52.674, a.z - a.width / 2, bone);
   side(a.x, a.z + a.width / 2, c.z - c.width / 2, bone);
@@ -74,7 +82,7 @@ function walls(b, w) {
   for (const [id, z] of [
     ["1569", -45.915],
     ["1570", -40.964],
-  ]) {
+  ] as [string, number][]) {
     b.box(194.156, 1.142, z, 0.04, 2.193, 1.008, 0x1b304a);
     b.box(194.18, 1.116, z, 0.031, 2.136, 0.898, 0x263b57);
     b.box(194.212, 1.043, z + 0.29, 0.092, 0.032, 0.17, 0xacaba7);
@@ -155,8 +163,11 @@ function walls(b, w) {
     [183.421, -39.222, right, 2.327],
     [186.894, -36.085, PI, 3.543],
   ]) {
-    const offset = (d) => [x + Math.sin(a) * d, z + Math.cos(a) * d];
-    const casing = (h, d, y, w, c) => {
+    const offset = (d: number): [number, number] => [
+      x + Math.sin(a) * d,
+      z + Math.cos(a) * d,
+    ];
+    const casing = (h: number, d: number, y: number, w: number, c: number) => {
       const [u, v] = offset(d);
       b.box(u, y, v, w, h, 0.061, c, a);
     };
@@ -170,7 +181,7 @@ function walls(b, w) {
   }
 }
 
-function av(b, w) {
+function av(b: Build, w: Walls) {
   // Teaching wall and rail as seen from the long line of tables.
   const x = 186.896;
   b.box(x, 1.794, -47.697, 2.553, 1.371, 0.074, 0xc6c2bd, 0, 0, 0, t.zinc);
@@ -281,7 +292,7 @@ function av(b, w) {
   b.box(184.591, 0.887, -46.619, 0.412, 0.028, 0.152, ink);
   w.rect(184.598, -46.754, 0.984, 0.749, false);
 }
-function canopy(b) {
+function canopy(b: Build) {
   // White pipework and a single deep teal cable tray, intersected by
   // straight fluorescent fittings and the suspended projector frame.
   const turquoise = 0x146566;
@@ -343,9 +354,9 @@ function canopy(b) {
   ])
     b.tube(p, q, 0.017, ink);
 }
-function conference(b, w) {
+function conference(b: Build, w: Walls) {
   const chair = swivel(true);
-  function table(x, z, a = 0, len = 1.824) {
+  function table(x: number, z: number, a = 0, len = 1.824) {
     b.box(x, 0.79, z, len, 0.032, 0.747, 0xc8b692, a);
     b.box(x, 0.764, z, len - 0.012, 0.022, 0.739, bronze, a);
     for (const s of [-1, 1]) {
@@ -383,7 +394,7 @@ function conference(b, w) {
     w.add([x, z], [x, z], 0.292, false);
   }
 }
-export function seminarRoom(world) {
+export function seminarRoom(world: Build) {
   const b = new Build(Infinity);
   const w = world.walls;
   walls(b, w);

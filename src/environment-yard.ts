@@ -1,11 +1,21 @@
+import type { Build } from "./build.ts";
 import { axes } from "./plan.ts";
 import { textures as t } from "./build.ts";
 import { offsetLine } from "./ring-paving.ts";
 import { site, environmentGrade as grade } from "./environment-grade.ts";
 import { stoneGarden } from "./environment-walks.ts";
 
-function limestone(b, x, z, a, w, d, h, j) {
-  const y = site.height(x, z),
+function limestone(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  w: number,
+  d: number,
+  h: number,
+  j: number,
+) {
+  const y = site.height(x, z)!,
     { point: p } = axes(x, z, a);
   const ring = [
     [-0.41, -0.514],
@@ -17,8 +27,8 @@ function limestone(b, x, z, a, w, d, h, j) {
     [-0.477, 0.372],
     [-0.483, -0.292],
   ];
-  const base = [],
-    top = [];
+  const base: number[][] = [],
+    top: number[][] = [];
   for (const [i, [u, v]] of ring.entries()) {
     const [x, z] = p(w * u, d * v);
     base.push([x, y - 0.151, z]);
@@ -45,15 +55,15 @@ function limestone(b, x, z, a, w, d, h, j) {
     .add(p(-w * 0.281, 0), p(w * 0.281, 0), 0.204, false).top = h;
 }
 
-function pathBridge(b) {
+function pathBridge(b: Build) {
   // The railing lies on the tangent to the walk at the small streambed.
   // The plank heads at either end stand just above the paver margin.
   const z0 = 356.754,
     x0 = -125.801;
   const { point } = axes(x0, z0, 0.756);
-  const at = (u, v, h) => {
+  const at = (u: number, v: number, h: number): [number, number, number] => {
     const [x, z] = point(u, v);
-    return [x, site.height(x, z) + h, z];
+    return [x, site.height(x, z)! + h, z];
   };
   const r = 2.286;
   for (let i = 0; i < 32; i++) {
@@ -91,7 +101,7 @@ function pathBridge(b) {
   }
 }
 
-export function yardDetails(b) {
+export function yardDetails(b: Build) {
   pathBridge(b);
   for (const side of [-1, 1]) {
     const edge = offsetLine(stoneGarden, 1.581 * side);
@@ -121,7 +131,7 @@ export function yardDetails(b) {
     [-131.43, 341.712],
     [-145.222, 368.472],
   ]) {
-    const y = grade(x, z);
+    const y = grade(x, z)!;
     b.box(x, y + 0.013, z, 0.477, 0.017, 0.523, 0x666662, -0.237);
     for (let i = -3; i <= 3; i++)
       b.box(

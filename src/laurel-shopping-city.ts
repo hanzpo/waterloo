@@ -1,3 +1,4 @@
+import type { CityTile } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -30,9 +31,9 @@ for (const [u, v] of [
 }
 const oldLots = new Set([3526150867, 3485335415, 4279066115, 3436116587, 2671948523, 4037466559, 23423219]);
 
-export function laurelShoppingTile(key, data) {
+export function laurelShoppingTile(key: string, data: CityTile) {
   if (key !== "-5_-2") return data;
-  const r = [];
+  const r: number[][] = [];
   for (const row of data.r) {
     const id = wayID(row);
     if (walks.has(id)) continue;
@@ -45,7 +46,7 @@ export function laurelShoppingTile(key, data) {
   return { ...data, r, a };
 }
 
-export function laurelShoppingLot(x, z) {
+export function laurelShoppingLot(x: number, z: number) {
   if (x < -1995 || x > -1793 || z < -733 || z > -480) return false;
   const [u, v] = shoppingSite.local(x, z);
   if (u < -112 || u > 63.8 || v < -99) return false;
@@ -56,7 +57,7 @@ export function laurelShoppingLot(x, z) {
 }
 
 // Each row gives the divider, first regular stall, count, sides and any accessible pair.
-export const shoppingRows = [
+export const shoppingRows: [number, number, number, number, boolean?][] = [
   [-53.55, 15.55, 21, 0], [-35.1, 20.9, 19, 0, true], [-16.9, 22.08, 19, 0],
   [1.38, 21.89, 18, 0, true], [19.55, 17.6, 20, 0], [37.85, 14.65, 20, 0],
   [56.1, 10.72, 22, -1], [-72.19, 40.71, 14, 1],
@@ -64,8 +65,8 @@ export const shoppingRows = [
 ];
 export const stallWidth = 2.78, stallDepth = 5.42;
 
-export function laurelShoppingParking(colors) {
-  const batches = [{ type: 0, poses: [] }, { type: 1, poses: [] }];
+export function laurelShoppingParking(colors: number[]) {
+  const batches = [{ type: 0, poses: [] as number[][] }, { type: 1, poses: [] }];
   for (const [row, side, i, type, color] of [
     [0, -1, 0, 0, 3], [0, 1, 4, 1, 1], [0, -1, 14, 0, 5], [1, -1, 2, 0, 4],
     [1, 1, 10, 1, 6], [2, 1, 1, 0, 0], [3, -1, 8, 1, 2], [3, 1, 3, 0, 5],

@@ -1,8 +1,9 @@
+import type { Build } from "./build.ts";
 import { dweDoors, dweLevels, dweWalls } from "./dwe-floor.ts";
 import { offices } from "./dwe-plan.ts";
 import { roomPlates } from "./room-plates.ts";
 
-export function douglasWright(b) {
+export function douglasWright(b: Build) {
   dweWalls(b.walls);
   const plates = [
     ...dweDoors.filter((d) => d.room),
@@ -54,7 +55,7 @@ export function douglasWright(b) {
     ["2402", 297.441, dweLevels[1], 235.249],
     ["2527", 269.44, dweLevels[1], 248.554],
     ["3518", 272.132, dweLevels[2], 267.412],
-  ])
+  ] as [string, number, number | number[][], number][])
     b.actions.push({
       building: "DWE",
       name: "Study in DWE " + name,

@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { World } from "./world.ts";
 import { CylinderGeometry, MeshStandardMaterial, Vector3 } from "three";
 import { Build, textures as t } from "./build.ts";
 import {
@@ -30,7 +32,12 @@ const hexagon = new CylinderGeometry(0.312, 0.312, 0.031, 6).rotateY(
   Math.PI / 6,
 );
 
-function top(b, outline, y, material = counter) {
+function top(
+  b: Build,
+  outline: [number, number][],
+  y: number,
+  material = counter,
+) {
   b.floor(outline, y + 0.757, material);
   b.floor(outline, y + 0.72, trim, [], true);
   const edges = outline.slice();
@@ -44,13 +51,19 @@ function top(b, outline, y, material = counter) {
   for (let i = 0; i < edges.length; i++)
     b.wall(edges[i], edges[(i + 1) % edges.length], y + 0.72, 0.037, trim);
 }
-function banks(b, walls, id, y) {
+function banks(b: Build, walls: Walls, id: string, y: number) {
   const west = id === "150";
   for (const { room, points } of phyBanks) {
     if (room !== id) continue;
-    const offset = (x, z, a, d) =>
+    const offset = (
+      x: number,
+      z: number,
+      a: number,
+      d: number,
+    ): [number, number] =>
       west ? [x + d, z] : [x + d * Math.sin(a), z + d * Math.cos(a)];
-    const side = (d) => points.map((pt) => offset(...pt, d));
+    const side = (d: number) =>
+      points.map((pt) => offset(...(pt as [number, number, number]), d));
     const back = side(0.21),
       front = side(-0.274);
     top(b, [...back, ...front.reverse()], y);
@@ -84,25 +97,44 @@ function banks(b, walls, id, y) {
       }
     }
     const limits = side(0.216);
-    const move = ([x, z], s) => [x + (west ? 0 : s), z + (west ? s : 0)];
+    const move = ([x, z]: [number, number], s: number): [number, number] => [
+      x + (west ? 0 : s),
+      z + (west ? s : 0),
+    ];
     limits[0] = move(limits[0], 0.322);
-    limits[limits.length - 1] = move(limits.at(-1), -0.322);
+    limits[limits.length - 1] = move(limits.at(-1)!, -0.322);
     for (let j = 1; j < limits.length; j++)
       walls.add(limits[j - 1], limits[j], 0.424, false);
   }
 }
-function fixed(b, x, y, z, a) {
+function fixed(b: Build, x: number, y: number, z: number, a: number) {
   const s = Math.sin(a),
     c = Math.cos(a);
   b.shape(fixedShell, x, y + 0.434, z, 1, 1, 1, 0x6f7377, a + Math.PI);
   b.box(x, y + 0.349, z, 0.079, 0.123, 0.078, foot, a);
   b.box(x + s * 0.267, y + 0.303, z + c * 0.267, 0.061, 0.063, 0.607, foot, a);
 }
-function loose(b, x, y, z, a, colour) {
+function loose(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  colour: number,
+) {
   b.shape(chairShell, x, y, z, 1, 1, 1, colour, a);
   b.shape(chairSled, x, y, z, 1, 1, 1, silver, a, 0, 0, t.zinc);
 }
-function board(b, x, y, z, a, width, h, color = 0xd6d5d0) {
+function board(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  width: number,
+  h: number,
+  color = 0xd6d5d0,
+) {
   const s = Math.sin(a),
     c = Math.cos(a);
   b.box(x, y, z, width + 0.051, h + 0.071, 0.07, silver, a);
@@ -133,7 +165,7 @@ function board(b, x, y, z, a, width, h, color = 0xd6d5d0) {
       a,
     );
 }
-function teachingWall(b, walls, id, y) {
+function teachingWall(b: Build, walls: Walls, id: string, y: number) {
   if (id === "145") {
     board(b, 135.926, y + 1.755, 103.318, 0, 5.013, 1.684, 0x35433e);
     b.box(135.925, y + 3.721, 103.497, 4.55, 0.185, 0.236, silver);
@@ -203,12 +235,15 @@ function teachingWall(b, walls, id, y) {
   }
 }
 const linerColour = 0x655e55;
-function studio(b, walls, y) {
+function studio(b: Build, walls: Walls, y: number) {
   // Rounded maple ends, open centre raceway and cable hub, one display
   // per reconfigurable pod. Keep the south-east table off the doorway.
   for (const { side, x, z } of pods) {
     const nose = 1.677;
-    const point = (u, v) => [x + side * u, z + v];
+    const point = (u: number, v: number): [number, number] => [
+      x + side * u,
+      z + v,
+    ];
     const end = [
       [-0.012, -0.737],
       [nose, -0.737],
@@ -360,7 +395,7 @@ function studio(b, walls, y) {
   }
 }
 
-function study(b, walls, id, y) {
+function study(b: Build, walls: Walls, id: string, y: number) {
   for (const [name, x, z, w, d] of studyTables) {
     if (id !== name) continue;
     const metal = id === "151";
@@ -417,7 +452,19 @@ function study(b, walls, id, y) {
     diffuser(b, 128.345, y + 3.616, 130.876);
   }
 }
-function studyChair(b, s, base) {
+function studyChair(
+  b: Build,
+  s: {
+    x: number;
+    z: number;
+    y: any;
+    angle: number;
+    id: string;
+    room: string;
+    approach: any;
+  },
+  base: number,
+) {
   const x = s.x,
     z = s.z;
   if (s.room === "151") {
@@ -450,7 +497,7 @@ function studyChair(b, s, base) {
   b.box(x, base + 0.644, z - back * 0.182, 0.367, 0.048, 0.031, maple);
 }
 
-export function physicsClassrooms(world) {
+export function physicsClassrooms(world: Pick<World, "walls" | "group">) {
   for (const {
     id,
     base: y,

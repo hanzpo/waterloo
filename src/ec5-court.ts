@@ -1,11 +1,13 @@
 // The short south-west path from the ION terminal and the diagonal
 // path from EC1 both reach an entrance on the same level.
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { ringPaving, interpolate, offsetLine } from "./ring-paving.ts";
 import { eastGrade } from "./east-grade.ts";
 import { axes } from "./plan.ts";
 
-function terminalSign(b) {
+function terminalSign(b: Build) {
   const x = 446.588,
     z = -311.541,
     a = -0.8422;
@@ -54,7 +56,7 @@ function terminalSign(b) {
   );
 }
 
-function light(b, x, z) {
+function light(b: Build, x: number, z: number) {
   const y = eastGrade(x, z);
   const c = 0x383637;
   b.pole(x, y + 0.218, z, 0.322, 0.494, c);
@@ -65,10 +67,10 @@ function light(b, x, z) {
   b.walls.between(y - 0.487, y + 4.021).add([x, z], [x, z], 0.146);
 }
 
-export function ec5Court(b, data) {
+export function ec5Court(b: Build, data: Campus) {
   const { slab, line, decal, curb, white, yellow } = ringPaving(b, eastGrade);
-  const walk = (points) => slab(points, t.path, 0.039);
-  const asphalt = (points) => slab(points, t.road, 0.017);
+  const walk = (points: number[][]) => slab(points, t.path, 0.039);
+  const asphalt = (points: number[][]) => slab(points, t.road, 0.017);
   // Keep the stripe ends on the court side of the curb. The four
   // accessible stalls follow the bend, with a cross-hatched aisle.
   const west = [
@@ -134,8 +136,8 @@ export function ec5Court(b, data) {
   }
   for (let i = 0; i < 6; i++) {
     line(
-      interpolate(...edge[2], 0.014 + i * 0.151),
-      interpolate(...edge[3], 0.193 + i * 0.151),
+      interpolate(...(edge[2] as [number[], number[]]), 0.014 + i * 0.151),
+      interpolate(...(edge[3] as [number[], number[]]), 0.193 + i * 0.151),
       0.095,
       yellow,
       0.033,
@@ -294,15 +296,15 @@ export function ec5Court(b, data) {
     [446.045, -310.756],
     [453.626, -303.212],
   ])
-    light(b, ...p);
+    light(b, ...(p as [number, number]));
   terminalSign(b);
 }
 
 // Low planting follows the curve below the studio and office windows.
 // The two gaps keep the vestibule and east service path clear.
 export function ec5Planting() {
-  const shrubs = [];
-  function shrub(x, z, i) {
+  const shrubs: (number | null)[][] = [];
+  function shrub(x: number, z: number, i: number) {
     shrubs.push([
       x,
       z,

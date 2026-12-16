@@ -14,4 +14,6 @@ export const balconyCut = [
   [-32.969, -201.071],
   [-33.198, -203.036],
 ];
-export const balconyVoid = balconyCut.map((q) => pacFrame.local(...q));
+export const balconyVoid = balconyCut.map((q) =>
+  pacFrame.local(...(q as [number, number])),
+);

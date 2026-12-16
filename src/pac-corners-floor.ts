@@ -1,3 +1,5 @@
+import type { Point } from "./types.ts";
+import type { Flight } from "./levels.ts";
 import { pacFrame } from "./pac.ts";
 import { onPlan } from "./plan.ts";
 import { flight } from "./levels.ts";
@@ -7,12 +9,12 @@ import { courtLevel as low, galleryLevel as high } from "./pac-court-floor.ts";
 // The three remaining stair blocks are dimensioned independently.
 // The two approach arms open in different places on each of the plans.
 // Order is diagonal to floor 1, two arms to floor 2, two to the gallery.
-const fan=(u,v,x,z)=>flight([u,low,v],[x,half,z],4.832,10);
-const arm=(u,v,x,z,d)=>flight([u,half,v],[x,main,z],d,8);
-const gallery=(u,v,x,z,d)=>flight([u,main,v],[x,high,z],d,17);
+const fan=(u: number,v: number,x: number,z: number)=>flight([u,low,v],[x,half,z],4.832,10);
+const arm=(u: number,v: number,x: number,z: number,d: number)=>flight([u,half,v],[x,main,z],d,8);
+const gallery=(u: number,v: number,x: number,z: number,d: number)=>flight([u,main,v],[x,high,z],d,17);
 // Use the actual top edge of the diagonal flight. Rounding either corner
 // of the landing to plan precision can leave a walkable seam a few mm wide.
-function crest(f,sign){
+function crest(f: Flight,sign: number): [Point, Point]{
   return [f.at(f.run,sign*f.width/2),f.at(f.run,-sign*f.width/2)];
 }
 const northFan=fan(-20.851,-22.833,-23.008,-24.99);
@@ -124,7 +126,7 @@ export const south={
   ]
 };
 export const stairCorners=[north,west,south];
-function leaf(portal,u,v,a,width,y,options={}){
+function leaf(portal: string,u: number,v: number,a: number,width: number,y: number,options: { banks?: number; post?: number; poolGlass?: boolean; poolColour?: number; single?: boolean; hinge?: number }={}){
  return {...pacFrame.door("PAC",u,v,a,width,y,true),portal,kind:"pool",clear:width-.116,swing:1,kickPlate:true,...options};
 }
 const flare={banks:2,post:.099};
@@ -154,12 +156,12 @@ export const cornerDoors=[
 export const southBay=[[20.393,25.097],[22.715,25.097],[22.715,33.727],[20.393,33.727]];
 export const westBay=[[-17.958,25.219],[-15.73,25.219],[-15.73,33.571],[-17.958,33.571]];
 
-export function cornerAt(u,v) {
+export function cornerAt(u: number,v: number) {
  if(v>36.49 || v< -34.51 || (v> -16.856&&v<17.457))return;
  if(u> -33.05 && u< -15.194)return v<0?north:west;
  if(v>0&&u>=19.975&&u<38.225)return south;
 }
-export function cornerLevel(site,u,v,y) {
+export function cornerLevel(site: typeof north,u: number,v: number,y: number) {
   for(const f of site.flights){
     const value=f.sample(u,v,y);
     if(value!==undefined)return value;
@@ -172,7 +174,7 @@ export function cornerLevel(site,u,v,y) {
 }
 
 // Positions feed both the ceiling mesh and the irradiance bake.
-export function cornerLighting(site) {
+export function cornerLighting(site: typeof north) {
  const lights=site===north?[
   [-23.112,-31.681],[-26.662,-31.168],[-29.693,-26.817],[-29.691,-22.613],
   [-27.814,-18.651],[-23.012,-18.645],[-19.03,-20.492],[-16.689,-22.663]

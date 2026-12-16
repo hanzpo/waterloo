@@ -1,7 +1,8 @@
+import type { Point } from "../src/types.ts";
 import { north, shopDoors, registers } from "../src/plaza-floor.ts";
-const row = (...pts) =>
+const row = (...pts: number[][]) =>
   pts.map((local) => {
-    const p = north.point(...local);
+    const p = north.point(...(local as [number]));
     return [...p, eastGrade(...p)];
   });
 export const shopRoutes = shopDoors.slice(0, 5).map(({ building, u, v }) => {
@@ -61,16 +62,19 @@ shopRoutes.push([
 import { pho, phoDoors, phoSurface, phoRegisters } from "../src/pho-floor.ts";
 import { eastGrade } from "../src/east-grade.ts";
 import { arrival, byId } from "../src/places.ts";
-const diagonal = (...pts) =>
+const diagonal = (...pts: (Point | number[])[]) =>
   pts.map((p) => {
-    const [x, z] = pho.point(...p);
+    const [x, z] = pho.point(...(p as [number]));
     return [x, z, phoSurface(x, z) ?? eastGrade(x, z)];
   });
 export const patioRoutes = phoDoors.map(({ building, u, v }) => {
   const { x, z } = arrival(byId[building]),
     start = pho.local(x, z);
   const [desk, y] = phoRegisters[building];
-  const approach = (s) => [u + ((s - v) * (start[0] - u)) / (start[1] - v), s];
+  const approach = (s: number): [number, number] => [
+    u + ((s - v) * (start[0] - u)) / (start[1] - v),
+    s,
+  ];
   return [
     "Plaza " + building + " from lot",
     diagonal(start, approach(7.19), approach(4.14), [u, v], approach(-2.34), [
@@ -114,9 +118,9 @@ import {
   westSurface,
   cash,
 } from "../src/west-plaza-floor.ts";
-const stripRoute = (...points) =>
+const stripRoute = (...points: (number[] | Point)[]) =>
   points.map((p) => {
-    const pt = strip.point(...p);
+    const pt = strip.point(...(p as [number]));
     return [...pt, westSurface(...pt) ?? eastGrade(...pt)];
   });
 for (const { u, building } of westDoors) {
@@ -184,11 +188,14 @@ import {
   courtRegisters,
   courtSurface,
 } from "../src/court-floor.ts";
-const courtWalk = (...pts) =>
+const courtWalk = (...pts: number[][]) =>
   pts.map(([x, z]) => [x, z, courtSurface(x, z) ?? eastGrade(x, z)]);
 for (const { x, z, angle, building: id } of courtDoors) {
   const [a, v, dir] = courtRegisters[id];
-  const at = (d) => [x + d * Math.sin(angle), z + d * Math.cos(angle)];
+  const at = (d: number): [number, number] => [
+    x + d * Math.sin(angle),
+    z + d * Math.cos(angle),
+  ];
   const extra =
     id === "SUB" && x > 503.717
       ? [

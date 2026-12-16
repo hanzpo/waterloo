@@ -1,6 +1,6 @@
 // Base tones for the materials assigned at runtime. These are the distant
 // midtones of the textures, with the tints used on individual elevations.
-export const paint = {
+export const paint: Record<string, number> = {
   "Concrete spandrels": 0xa79d8a,
   "Bush hammered soffit": 0xc2b39c,
   "Porter limestone": 0xddd3bc,

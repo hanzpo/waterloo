@@ -17,12 +17,12 @@ export const macdonaldDoors = [
   ),
 ];
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1263 || x > 1338 || z < 291 || z > 327) return;
   return macdonald.local(x, z);
 }
 
-function level(u, v, height) {
+function level(u: number, v: number, height: number) {
   // Stairs turn on the east landing. The low flight has a room above it
   // and the return flight has the ground floor underneath.
   if (u >= 0.782 && u <= 7.52) {
@@ -36,7 +36,7 @@ function level(u, v, height) {
   return height < 1.794 ? lobby : height < 4.926 ? first : second;
 }
 
-export function macdonaldLevel(x, z, height = 0) {
+export function macdonaldLevel(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -46,7 +46,7 @@ export function macdonaldLevel(x, z, height = 0) {
   if (onPlan(u, v, planting)) return 0.084;
 }
 
-export function macdonaldName(x, z, height = 0) {
+export function macdonaldName(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p || !onPlan(...p, house)) return "";
   const [u, v] = p;

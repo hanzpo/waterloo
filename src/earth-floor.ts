@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { loadingGrade } from "./museum-lane-grade.ts";
 import { coveredLevel } from "./earth-underpass.ts";
 import { flight } from "./levels.ts";
@@ -12,13 +13,13 @@ const pi = Math.PI;
 const esc = "ESC",
   eit = "EIT";
 function frame(
-  building,
-  name,
-  x,
-  z,
-  y,
-  angle,
-  width,
+  building: string,
+  name: string,
+  x: number,
+  z: number,
+  y: number,
+  angle: number,
+  width: number,
   style = "glass",
   internal = false,
 ) {
@@ -58,8 +59,8 @@ export const earthDoors = [
   frame(eit,"Davis bridge",215.809,11.843,4.23,pi/2,2.04,"link",true),
 ];
 
-const within = (x, z, l, r, n, s) => x >= l && x <= r && z >= n && z <= s;
-const storey = (y) => (y < -0.57 || y === 0 ? low : y < 3.528 ? middle : high);
+const within = (x: number, z: number, l: number, r: number, n: number, s: number) => x >= l && x <= r && z >= n && z <= s;
+const storey = (y: any) => (y < -0.57 || y === 0 ? low : y < 3.528 ? middle : high);
 
 // Switchback cores open onto the north and south cross corridors.
 // Only the outer landing is shared by the two half flights.
@@ -123,7 +124,7 @@ const bridge = flight(
   26,
 );
 
-function chemistryLanding(x, z, y) {
+function chemistryLanding(x: number, z: number, y: any) {
   for (const well of escWells) {
     if (
       x < well.x - 0.789 ||
@@ -141,7 +142,7 @@ function chemistryLanding(x, z, y) {
   }
   return storey(y);
 }
-function museumLanding(x, z, y) {
+function museumLanding(x: number, z: number, y: any) {
   if (within(x, z, 193.812, 197.351, 13.185, 21.786) && y > 2.907) return high;
   if (x >= 193.812 && x < 215.865 && z >= 10.421 && z <= 13.257 && y > 2.907)
     return bridge.surface(x - 195.319);
@@ -181,7 +182,7 @@ export const eastLanding = flight(
   2.718,
   4,
 );
-function terrace(x, z, y) {
+function terrace(x: number, z: number, y: any) {
   if (within(x, z, 123.131, 127.896, -13.94, -11.222))
     return eastLanding.surface(x - 123.131);
   if (within(x, z, 140.056, 142.486, 8.788, 16.658))
@@ -203,19 +204,19 @@ function terrace(x, z, y) {
   }
 }
 
-function escFloor(x, z) {
+function escFloor(x: number, z: number) {
   if (!within(x, z, 95.222, 123.177, -38.202, 54.802)) return false;
   if (z < -37.811) return x > 107.194 && x < 109.855;
   return !(z >= -15.512 && z <= -9.566 && x < 96.58);
 }
-export function earthLevel(x, z, y = 0) {
-  if (y > 0.561 && within(x, z, 72.308, 95.35, 38.072, 41.852))
+export function earthLevel(x: number, z: number, y: number | Matrix4 = 0) {
+  if ((y as number) > 0.561 && within(x, z, 72.308, 95.35, 38.072, 41.852))
     return storey(y);
   if (x < 74.288 || x > 215.865 || z < -38.208 || z > 71.117) return;
   if (escFloor(x, z)) return chemistryLanding(x, z, y);
   return loadingGrade(x,z) ?? terrace(x, z, y) ?? museumLanding(x, z, y) ?? earthGrade(x, z);
 }
-export function earthLocation(x, z, y = 0) {
+export function earthLocation(x: number, z: number, y = 0) {
   if (y > 0.561 && within(x, z, 72.308, 95.35, 38.072, 41.852))
     return "Biology 1 – ESC · Bridge";
   if (x < 95.22 || x >= 215.865 || z < -38.208 || z > 56.845) return "";
@@ -251,7 +252,7 @@ export function earthLocation(x, z, y = 0) {
     return "EIT · Atrium stair";
   return y < 3.5 ? "EIT · Second floor" : "EIT · Third floor";
 }
-export function earthHeadroom(x, z, y = 0) {
+export function earthHeadroom(x: number, z: number, y = 0) {
   if (!earthLocation(x, z, y)) return;
   if (x < 123.18) return 2.524;
   if (x < 161.835 && z > 35.45 && y < -0.57) return 2.119;

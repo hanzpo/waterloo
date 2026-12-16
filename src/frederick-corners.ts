@@ -1,3 +1,4 @@
+import type { GroundSheet } from "./types.ts";
 // The OSM ribbons end with square corners. Close the gaps between their
 // rims and round the inside of each bus turn in the existing asphalt batch.
 const corners = [
@@ -39,7 +40,7 @@ const corners = [
   ],
 ];
 
-export function frederickCorners(key, road) {
+export function frederickCorners(key: string, road: GroundSheet) {
   if (key === "8_10") road.polygon(corners[0], 0.022);
   if (key === "7_10")
     for (let i = 1; i < corners.length; i++) road.polygon(corners[i], 0.022);

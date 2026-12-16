@@ -8,11 +8,19 @@ import { physicsLights } from "./physics-lighting.ts";
 import { roomPlates } from "./room-plates.ts";
 import { ceiling } from "./engineering-furniture.ts";
 
-function wayfinding(b) {
-  const markers = [];
+function wayfinding(b: Build) {
+  const markers: {
+    room: any;
+    x: any;
+    z: any;
+    y: number;
+    angle: number;
+    plateHeight: number;
+    plateOffset: number;
+  }[] = [];
   for (const { across, y, at, gaps, thickness, surface } of physicsWalls) {
     if (surface === "skin" || surface === "glass") continue;
-    for (const { centre, name } of gaps) {
+    for (const { centre, name } of gaps as any) {
       if (!/^\d/.test(name)) continue;
       markers.push({
         room: name.split(" ")[0],
@@ -28,7 +36,7 @@ function wayfinding(b) {
   roomPlates(b, 150, 5.31, 103, markers, 0.396, 0.146);
 }
 
-function lighting(b) {
+function lighting(b: Build) {
   const [g, two, three] = physicsLevels;
   for (const [x, y, z, w, d] of physicsLights) {
     const u = w * 0.5,
@@ -63,7 +71,7 @@ function lighting(b) {
   ceiling(b, 156.025, 108.636, 164.57, 124.509, two + 3.021);
   ceiling(b, 167.202, 132.789, 177.573, 143.944, three + 3.001);
 }
-export function physics(b) {
+export function physics(b: Build) {
   physicsPerimeter(b.walls);
   physicsClassrooms(b);
   physicsLobby(b);

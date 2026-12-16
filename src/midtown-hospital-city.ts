@@ -1,3 +1,4 @@
+import type { CityTile } from "./types.ts";
 import { axes } from "./plan.ts";
 import { wayID } from "./city-plan.ts";
 
@@ -21,9 +22,9 @@ const patches = new Set([
   2914511727,
 ]);
 
-export function midtownHospitalTile(key, data) {
+export function midtownHospitalTile(key: string, data: CityTile) {
   if (key !== "3_6" && key !== "4_6") return data;
-  const r = [];
+  const r: number[][] = [];
   for (const row of data.r) {
     const id = wayID(row);
     if (lotWays.has(id)) continue;
@@ -37,13 +38,13 @@ export function midtownHospitalTile(key, data) {
   return { ...data, r, a: data.a.filter((row) => !patches.has(wayID(row))) };
 }
 
-export function midtownHospitalLot(x, z) {
+export function midtownHospitalLot(x: number, z: number) {
   if (x < 1465 || x > 1715 || z < 2444 || z > 2700) return false;
   const [r, s] = hospitalStreet.local(x, z);
   return r < -11.95 && r > -125 && s > -56 && s < 179;
 }
 
-export function midtownPlanting(spots, limit) {
+export function midtownPlanting(spots: number[][], limit: number) {
   for (const [r, s, size] of [
     [-91, 133, 1.03],
     [-85, 149, 1.08],
@@ -69,8 +70,8 @@ export const hospitalRows = [
   [-88.2, 119.65, 2.66, 2.77, 12],
 ];
 
-export function midtownParking(colors) {
-  const batches = [0, 1].map((type) => ({ type, poses: [] }));
+export function midtownParking(colors: number[]) {
+  const batches = [0, 1].map((type) => ({ type, poses: [] as any[] }));
   let seed = 835;
   const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   for (const [r, s, dx, dz, count] of hospitalRows) {

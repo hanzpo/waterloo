@@ -50,7 +50,7 @@ const stations = [
 const north = -35.766,
   south = -10.231,
   west = stations[0][0],
-  east = stations.at(-1)[0];
+  east = stations.at(-1)![0];
 export const laneCut = [
   [west, north],
   [east, north],
@@ -59,11 +59,11 @@ export const laneCut = [
 ];
 // The west end opens onto the low forecourt of the Earth Sciences
 // Museum. Both adjoining surveys share the same edge samples.
-export const laneRim = (x) =>
+export const laneRim = (x: number) =>
   x >= driveWest
     ? (museumLaneGrade(x, driveStart) ?? 0)
     : -1.868 + (0.7 * (x - west)) / (driveWest - west);
-export const laneWest = (z) =>
+export const laneWest = (z: number) =>
   -1.868 * Math.max(0, Math.min(1, (z - north) / (-27.739 - north)));
 
 // South curb tangent and the two returns into the EIT loading lane.
@@ -124,7 +124,7 @@ export const sections = stations.map(([x, z, y, bank, ret]) => {
   }
   return { x, row };
 });
-export function serviceGrade(x, z) {
+export function serviceGrade(x: number, z: number) {
   if (x < west || x > east || z < north || z > south) return;
   let i = 0;
   while (x > sections[i + 1].x) i++;
@@ -142,7 +142,7 @@ export function serviceGrade(x, z) {
   return a[j][1] * (1 - u) + b[j + 1][1] * u + (z - diag) * slope;
 }
 
-export function taxiGrade(x, z) {
+export function taxiGrade(x: number, z: number) {
   if (z > south) {
     // Flare of the taxi forecourt and adjoining lawn. The lower
     // workshop ramp takes over at the glass doors.

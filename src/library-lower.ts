@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
 import { serviceFront } from "./porter-fixed.ts";
 import { PI } from "./build.ts";
 import { archiveDoors } from "./porter-archives.ts";
@@ -11,9 +13,24 @@ import { axes } from "./plan.ts";
 const violet = "#3c386b",
   birch = 0xc6a67a,
   ivory = 0xe5e3da;
-function cabinet(b, x, z, w, a, count) {
+function cabinet(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  a: number,
+  count: number,
+) {
   const { point } = axes(x, z, a);
-  const part = (u, h, v, s, l, d, c) => {
+  const part = (
+    u: number,
+    h: number,
+    v: number,
+    s: number,
+    l: number,
+    d: number,
+    c: number,
+  ) => {
     const [x, z] = point(u, v);
     b.box(x, h, z, s, l, d, c, a);
   };
@@ -38,8 +55,9 @@ function cabinet(b, x, z, w, a, count) {
   }
   b.walls.add(point(-w * 0.5 + 0.241, 0), point(w * 0.5 - 0.241, 0), 0.306);
 }
-function microforms(b, h) {
-  const wall = (x, z, u, v) => partition(b, [x, z], [u, v], h);
+function microforms(b: Build, h: number) {
+  const wall = (x: number, z: number, u: number, v: number) =>
+    partition(b, [x, z], [u, v], h);
   wall(68.139, 185.348, 68.139, 176.981);
   wall(68.139, 176.981, 86.534, 176.981);
   wall(86.534, 176.981, 86.534, 185.344);
@@ -76,8 +94,9 @@ function microforms(b, h) {
   b.box(71.19, 0.997, 184.751, 0.422, 0.013, 0.239, 0xa39b91);
   monitor(b, 72.486, 185.075, PI);
 }
-export function lower(b, world, h) {
-  const wall = (x, z, u, v) => partition(b, [x, z], [u, v], h);
+export function lower(b: Build, world: World, h: number) {
+  const wall = (x: number, z: number, u: number, v: number) =>
+    partition(b, [x, z], [u, v], h);
   // East and west service passages meet the two stairs on different sides.
   serviceFront(b, h, 0, 186.74, 37.19, 49.683, [
     [42.893, 1.035],

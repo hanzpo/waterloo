@@ -1,3 +1,4 @@
+import type { Edge } from "./types.ts";
 import { galleryGround } from "./clay-glass-floor.ts";
 import { seagramName, seagramHeight } from "./seagram-east.ts";
 import { memorialHeight } from "./memorial-complex-grade.ts";
@@ -15,7 +16,7 @@ import { axes } from "./plan.ts";
 // squares. Each integer is a difference from the same column on the
 // preceding row. Indices restart at zero for each surface. The lawn
 // follows the exact perimeter vertices, including centimetre rounding.
-function unpack(rows, ArrayType) {
+function unpack(rows: number[], ArrayType: Int32ArrayConstructor | Uint16ArrayConstructor) {
   const values = new ArrayType(rows.length);
   for (let i = 0; i < rows.length; i++)
     values[i] = rows[i] + (i < 3 ? 0 : values[i - 3]);
@@ -23,11 +24,11 @@ function unpack(rows, ArrayType) {
 }
 export const parkBoundary = land.boundary;
 const eastEdge = Math.max(...parkBoundary.map(([x]) => x));
-export function joinSouthPark(cut) {
+export function joinSouthPark(cut: any) {
   // Keep a single hole in the campus lawn. Earcut cannot reliably
   // triangulate two holes sharing a 405 metre edge behind Lot A.
   const [x, z] = parkBoundary[1];
-  const seam = cut.findIndex(([a, b]) => a === x && b === z) + 1;
+  const seam = cut.findIndex(([a, b]: number[]) => a === x && b === z) + 1;
   const { points } = parkTerrain();
   return [
     ...cut.slice(0, seam),
@@ -39,7 +40,7 @@ export function joinSouthPark(cut) {
   ];
 }
 
-function contains(loop, x, z) {
+function contains(loop: number[][], x: number, z: number) {
   let inside = false;
   for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
     const [a, b] = loop[i],
@@ -49,7 +50,7 @@ function contains(loop, x, z) {
   }
   return inside;
 }
-export function parkArea(x, z) {
+export function parkArea(x: number, z: number) {
   return (
     z >= 550 &&
     x >= -127 &&
@@ -58,12 +59,12 @@ export function parkArea(x, z) {
     contains(parkBoundary, x, z)
   );
 }
-export function inWaterlooPark(x, z) {
+export function inWaterlooPark(x: number, z: number) {
   return (
     z >= 550 && x >= -118 && x <= 1119 && z <= 1311 && contains(land.core, x, z)
   );
 }
-export function parkName(x, z) {
+export function parkName(x: number, z: number) {
   const seagram = seagramName(x, z);
   if (seagram) return seagram;
   if (x > 875 && x < 1051 && z > 487 && z < 644)
@@ -123,7 +124,7 @@ export function parkName(x, z) {
   return x > 0.24 * z + 471 ? "Waterloo Park East" : "Waterloo Park West";
 }
 
-function tieRow(x) {
+function tieRow(x: number) {
   let i = 1;
   while (southParkStations[i][0] < x) i++;
   const [a, b] = southParkStations[i - 1],
@@ -132,8 +133,8 @@ function tieRow(x) {
 }
 
 const cell = 16;
-const key = (x, z) => 128 * Math.floor(x / cell) + Math.floor(z / cell);
-let terrain;
+const key = (x: number, z: number) => 128 * Math.floor(x / cell) + Math.floor(z / cell);
+let terrain: { points: any; cells: Map<any, any>; faces: Record<string, Uint16Array | Int32Array> };
 export function parkTerrain() {
   if (terrain) return terrain;
   const vertices = unpack(land.points, Int32Array);
@@ -149,8 +150,8 @@ export function parkTerrain() {
         : galleryGround(x, z, vertices[i + 2] / 1000),
     ];
   }
-  const cells = new Map(),
-    faces = {};
+  const cells = new Map<number, any>(),
+    faces: Record<string, Uint16Array | Int32Array> = {};
   for (const [kind, indices] of Object.entries(land.faces)) {
     const row = visitorSurface(kind, points, unpack(indices, Uint16Array));
     faces[kind] = row;
@@ -178,7 +179,7 @@ export function parkTerrain() {
 }
 // One triangulation for all pavement, water and fields. Use the exact
 // same planes for walkers, wheels, posts and the streamed city margins.
-export function parkGrade(x, z) {
+export function parkGrade(x: number, z: number) {
   if (z < 550 || x < -127 || x > eastEdge || z > 1350) return;
   const { cells, points } = parkTerrain();
   const row = cells.get(key(x, z));
@@ -218,7 +219,7 @@ export const shoreLookouts = [
   [814.39, 976.16, -0.441, 3.35, 1.96],
   [948.33, 993.36, -0.226, 3.37, 3.26],
 ].map(([x, z, a, radius, depth]) => ({ x, radius, depth, ...axes(x, z, a) }));
-function onDeck(x, z, [a, b], [u, v], r) {
+function onDeck(x: number, z: number, [a, b]: any, [u, v]: any, r: number) {
   const dx = u - a,
     dz = v - b;
   const t = Math.max(
@@ -227,7 +228,7 @@ function onDeck(x, z, [a, b], [u, v], r) {
   );
   return (x - a - t * dx) ** 2 + (z - b - t * dz) ** 2 <= r * r;
 }
-function stair(v, y, first, spacing, drop, n) {
+function stair(v: number, y: number, first: number, spacing: number, drop: number, n: number) {
   for (let i = 0; i < 3; i++) {
     const d = v - first - i * spacing;
     if (d >= 0) y -= (Math.min(n, 1 + Math.floor((d * n) / 1.41)) * drop) / n;
@@ -240,7 +241,7 @@ const eastPlayWalk = [
   [944.197, 961.31, 944.17, 960.743, -6.501, -6.445],
   [944.17, 960.743, 939.62, 959.575, -6.445, -6.488],
 ];
-export function parkLevel(x, z) {
+export function parkLevel(x: number, z: number) {
   const drive = seagramHeight(x, z);
   if (drive !== undefined) return drive;
   if (x > 875 && x < 1052 && z > 535 && z < 643) {
@@ -329,9 +330,9 @@ export function parkLevel(x, z) {
   }
   if (x >= 257 && x <= 1040 && z > 664 && z < 1176) {
     for (const [a, b, w, y] of parkBridges) {
-      if (x < Math.min(a[0], b[0]) - w || x > Math.max(a[0], b[0]) + w)
+      if (x < Math.min((a as any)[0], (b as any)[0]) - (w as number) || x > Math.max((a as any)[0], (b as any)[0]) + (w as number))
         continue;
-      if (onDeck(x, z, a, b, w / 2)) return y;
+      if (onDeck(x, z, a, b, (w as number) / 2)) return y;
     }
     if (x >= 759 && x <= 981 && z >= 1045 && z <= 1154)
       for (const walk of boardwalks)

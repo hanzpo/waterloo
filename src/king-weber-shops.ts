@@ -1,14 +1,16 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { lots, walks } from "./king-weber-grade.ts";
 import { apron, belt, pylon, shell, stalls, storefront } from "./king-weber-lots.ts";
 
-export function sleepCountry(main, detail, [a, b, c, d]) {
+export function sleepCountry(main: any, detail: FrontageMesh, [a, b, c, d]: [any, any, any, number]) {
   const ring = [a, d, c, b];
   shell(main, ring, 4.12, "brick");
   main.cap(ring, 4.12);
   const front = main.face(c, b);
   const side = main.face(d, c);
   main.cap(walks.king, apron, "paving");
-  for (const [f, n] of [[front, 5], [side, 2]]) {
+  for (const [f, n] of [[front, 5], [side, 2]] as [Frontage, number][]) {
     const w = f.length / n;
     for (let i = 0; i < n; i++) {
       const l = i * w, r = l + w;
@@ -28,7 +30,7 @@ export function sleepCountry(main, detail, [a, b, c, d]) {
   pylon(main, [1860.24, -464.38], [1860.2, -461.55], 1.18, 2.25, "sleep", 0x9c221e);
 }
 
-export function billiards(main, detail, [a, b, c, d]) {
+export function billiards(main: any, detail: FrontageMesh, [a, b, c, d]: number[][]) {
   const upper = [[1902, -496.76], d, c, [1902, -474.9]];
   const eaves = [[1902.7, -497.5], [1869.88, -497.54], [1869.99, -474.19], [1902.7, -474.19]];
   const fascia = [[1901.75, -496.42], [1870.93, -496.46], [1871.03, -475.22], [1901.75, -475.22]];
@@ -46,7 +48,7 @@ export function billiards(main, detail, [a, b, c, d]) {
   for (const x of [0, back.length]) main.collision(back.point(x, -4.55), back.point(x));
   main.quad(back.point(0, 0.36), back.point(back.length, 0.36), back.point(back.length, -4.64),
     back.point(0, -4.64), 2.12, 3.3, "cladding");
-  for (const [x, flip] of [[0, false], [back.length, true]]) {
+  for (const [x, flip] of [[0, false], [back.length, true]] as [number, boolean][]) {
     const inside = back.point(x, -4.64), outside = back.point(x, 0);
     const [p, q] = flip ? [outside, inside] : [inside, outside];
     main.quad(p, q, q, p, 2.12, flip ? [3.3, 2.2] : [2.2, 3.3], "siding");
@@ -68,7 +70,7 @@ export function billiards(main, detail, [a, b, c, d]) {
   stalls(detail, [1891.6, -508.05], [1871.35, -508.17], 7, 4.72);
 }
 
-export function curex(main, detail, ring) {
+export function curex(main: any, detail: FrontageMesh, ring: any[]) {
   const [a, b, c, d, e, f, g, h, i, j] = ring;
   const k = [1901.02, -530.49];
   const courtyard = [1897.4, -531.67];
@@ -76,8 +78,8 @@ export function curex(main, detail, ring) {
   const high = [j, i, h, courtyard, k, e, d, c, b, a];
   for (let n = 0; n < ring.length; n++) main.collision(ring[n], ring[(n + 1) % ring.length]);
   for (const [outline, top, skin] of [[low, 4.77, "panels"], [high, 6.43, "cladding"]]) {
-    for (let n = 0; n < outline.length; n++) {
-      const line = main.face(outline[n], outline[(n + 1) % outline.length]);
+    for (let n = 0; n < (outline as any).length; n++) {
+      const line = main.face((outline as any)[n], (outline as any)[(n + 1) % (outline as any).length]);
       const internal = n >= 2 && n <= 4 && outline === high;
       if (outline === low && n >= 3) continue;
       line.bays(0, line.length, internal ? 4.77 : -0.034, top, Math.ceil(line.length / 4), 1, skin);

@@ -1,3 +1,6 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Group } from "three";
+import type { Detail, Edge } from "./types.ts";
 import { hospital, refuges } from "./hospital-platform.ts";
 import { at, benches, deck, machines, validators } from "./hospital-station-seats.ts";
 import { islandBatches } from "./ion-island-finish.ts";
@@ -26,15 +29,15 @@ const iron = 0x606267,
 const slab = 0.024;
 const { edge, length, rise } = hospital;
 
-function platform(f) {
+function platform(f: FrontageMesh) {
   const inside = edge - 0.58;
-  const band = (s, t, a, b, y, h, skin, tint) =>
+  const band = (s: number, t: number, a: number, b: number, y: number, h: number, skin: string, tint?: number) =>
     f.quad(at(s, b), at(s, a), at(t, a), at(t, b), y, h, skin, tint);
-  const sides = (a, b, l, r, y, h) => {
+  const sides = (a: number, b: number, l: number, r: number, y: number, h: number) => {
     f.wall(at(a, l), at(b, l), slab, [h, y], "kerb");
     f.wall(at(b, r), at(a, r), slab, [y, h], "kerb");
   };
-  const end = (s, r, y) => f.wall(at(s, r), at(s, -r), slab, y, "kerb");
+  const end = (s: number, r: number, y: number) => f.wall(at(s, r), at(s, -r), slab, y, "kerb");
   for (const nose of refuges) {
     const ring = nose.map(([s, r]) => at(s, -r)).concat(nose.map(([s, r]) => at(s, r)).reverse());
     f.cap(ring, 0.16, "paving");
@@ -57,7 +60,7 @@ function platform(f) {
   end(length, -inside, rise(length));
 
   // The yellow edge continues down both ramps. Black panels replace it at each door.
-  function panels(start, stop, boarding = false) {
+  function panels(start: number, stop: number, boarding = false) {
     const n = Math.max(1, Math.round((stop - start) / 2.2));
     for (let i = 0; i < n; i++) {
       const s = start + ((stop - start) * i) / n,
@@ -89,13 +92,13 @@ const startWall = 67.145,
   west = -0.725,
   east = -0.075;
 
-function nameWall({ frame: f, glass: g, detail: d }) {
+function nameWall({ frame: f, glass: g, detail: d }: any) {
   const left = startWall + 0.97,
     right = endWall - 1.94;
   f.box(startWall, endWall, west - 0.01, east + 0.01, -0.003, 0.154, "plinth");
   f.block(startWall + 0.288, endWall - 0.288, (west + east) / 2, 0.336, 4.74);
   for (const side of [west, east]) {
-    const panel = (a, b, y, h, skin) =>
+    const panel = (a: number, b: number, y: number, h: number, skin: string) =>
       f.panel(side === west ? a : b, side, side === west ? b : a, side, y, h, skin);
     panel(startWall, endWall, 3.06, 4.708, "anchor");
     panel(startWall, endWall, 2.1, 3.06, side === west ? "back" : "wall");
@@ -116,11 +119,11 @@ function nameWall({ frame: f, glass: g, detail: d }) {
   }
 }
 
-function canopy(all) {
+function canopy(all: any) {
   const { frame: f, glass: g, detail: d } = all;
   const start = 46.47,
     end = 74.89;
-  const roof = (r) => deck + 3.035 + Math.abs(r) * 0.096;
+  const roof = (r: number) => deck + 3.035 + Math.abs(r) * 0.096;
   // Only the east glass wing runs past the anchor wall.
   for (const [side, stop, n] of [
     [-1, startWall, 13],
@@ -173,7 +176,7 @@ function canopy(all) {
   }
 }
 
-function gritBin(f, d, s) {
+function gritBin(f: any, d: any, s: number) {
   const blue = 0x2458b2;
   f.box(s - 0.476, s + 0.476, -0.327, 0.327, -0.002, 0.516, blue);
   const a = at(s - 0.544, -0.392),
@@ -193,7 +196,7 @@ function gritBin(f, d, s) {
   f.block(s - 0.29, s + 0.29, 0, 0.399, 0.83);
 }
 
-function fixtures(all) {
+function fixtures(all: any) {
   const { frame: f, detail: d } = all;
   windbreak(all, at, deck, 60.01, 63.884, 0.009);
   farePosts(f, at, deck, validators);
@@ -224,15 +227,15 @@ function fixtures(all) {
   }
 }
 
-export function hospitalStation(group, edges, details) {
+export function hospitalStation(group: Group, edges: Edge[], details: Detail[]) {
   const all = batches(group, edges);
   platform(all.frame);
   nameWall(all);
   canopy(all);
   fixtures(all);
-  const frame = all.frame.finish("Grand River Hospital Station");
-  const glass = all.glass.finish("Grand River Hospital canopy and windscreens");
-  const fittings = all.detail.finish("Grand River Hospital platform fittings");
+  const frame = all.frame.finish("Grand River Hospital Station")!;
+  const glass = all.glass.finish("Grand River Hospital canopy and windscreens")!;
+  const fittings = all.detail.finish("Grand River Hospital platform fittings")!;
   glass.castShadow = fittings.castShadow = false;
   const [x, z] = at(42);
   details.push((p, phone) => {

@@ -60,13 +60,13 @@ export const seagramDrives = [
 
 const c = Math.cos(0.20718),
   s = Math.sin(0.20718);
-export function seagramPoint(u, v) {
+export function seagramPoint(u: number, v: number): [number, number] {
   return [600 + u * c + v * s, 507.92 - u * s + v * c];
 }
 
 // The club and stadium lots replace every old roadside tree, including
 // trees that otherwise appear in the stalls as adjacent tiles load.
-export function seagramPlanting(x, z) {
+export function seagramPlanting(x: number, z: number) {
   if (x < 572) return driveWest(x, z);
   if (x < 572 || x > 1091 || z < 380 || z > 650) return false;
   const u = (x - 600) * c - (z - 507.92) * s,
@@ -78,7 +78,7 @@ export function seagramPlanting(x, z) {
   );
 }
 
-export function seagramName(x, z) {
+export function seagramName(x: number, z: number) {
   if (x < 572) return westName(x, z);
   if (x < 572 || x > 1080 || z < 389 || z > 578) return;
   const u = (x - 600) * c - (z - 507.92) * s,
@@ -90,7 +90,7 @@ export function seagramName(x, z) {
     return "Waterloo Park · Seagram Lot";
 }
 
-export function seagramHeight(x, z) {
+export function seagramHeight(x: number, z: number) {
   if (x < 572 || x > 1081 || z < 388 || z > 578) return;
   const u = (x - 600) * c - (z - 507.92) * s,
     v = (x - 600) * s + (z - 507.92) * c;
@@ -100,7 +100,7 @@ export function seagramHeight(x, z) {
   const a = seagramRoad[i - 1],
     b = seagramRoad[i],
     t = (u - a[0]) / (b[0] - a[0]);
-  const lerp = (j) => a[j] + (b[j] - a[j]) * t;
+  const lerp = (j: number) => a[j] + (b[j] - a[j]) * t;
   const d = v - lerp(1);
   if (Math.abs(d) <= 5.46) return 0.025 + lerp(2) * (1 - Math.abs(d) / 5.46);
   const side = d > 0 ? 1 : 0,

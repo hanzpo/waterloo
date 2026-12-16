@@ -25,12 +25,12 @@ const lane = [
   [-34.6, 6.384],
 ];
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1559 || x > 1636 || z < 115 || z > 161) return;
   return king247.local(x, z);
 }
 
-export function king247Level(x, z) {
+export function king247Level(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -39,7 +39,7 @@ export function king247Level(x, z) {
   if (onPlan(u, v, lane)) return 0.061;
 }
 
-export function king247Name(x, z) {
+export function king247Name(x: number, z: number) {
   const p = site(x, z);
   return p && onPlan(...p, shop) ? "Jersey Mike’s Subs · 247 King Street North" : "";
 }

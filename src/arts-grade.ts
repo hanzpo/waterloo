@@ -1,3 +1,7 @@
+import type { Edge } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Campus } from "./types.ts";
 import { lectureApron, quadY } from "./quad-floor.ts";
 import { outline as lecture } from "./lecture-plan.ts";
 import { sections } from "./south-stations.ts";
@@ -30,7 +34,7 @@ export const artsCuts = [
   [[-26, 400.36], null, [-9.37, 446.34]],
 ];
 
-export function artsGrade(x, z) {
+export function artsGrade(x: number, z: number) {
   if (z < 242 || z > 446.34 || x < -26 || x > 77.64) return;
   if (z < 270.63)
     return rise.height(x, z) ?? (z >= 264.618 ? quadY(x, z) : undefined);
@@ -43,11 +47,19 @@ export function artsGrade(x, z) {
 
 // One continuous opening in the campus lawn. Following the edge of
 // Environment 1 prevents a shared hole edge through the basement stair.
-export function joinArts(ring, environment, quad) {
+export function joinArts(
+  ring: (number | number[] | undefined)[],
+  environment: any,
+  quad: number[][],
+) {
   const south = quad.findIndex(([x, z]) => x === 12 && z === 270.63);
-  const at = environment.findIndex(([x, z]) => x === -165 && z === 389);
-  const end = environment.findIndex(([x, z]) => x === 20 && z === 277);
-  return ring.flatMap(([x, z]) => {
+  const at = environment.findIndex(
+    ([x, z]: number[]) => x === -165 && z === 389,
+  );
+  const end = environment.findIndex(
+    ([x, z]: number[]) => x === 20 && z === 277,
+  );
+  return ring.flatMap(([x, z]: any) => {
     if (x === -169 && z === 389)
       return [
         [x, z],
@@ -63,7 +75,11 @@ export function joinArts(ring, environment, quad) {
   });
 }
 
-export function artsGround(b, t, data) {
+export function artsGround(
+  b: Build,
+  t: Record<string, MeshStandardMaterial>,
+  data: Campus,
+) {
   const floor = outline[0][1];
   const west = floor.findIndex(([x, z]) => x === -21.34 && z === 419.305);
   const east = floor.findIndex(([x, z]) => x === 53.244 && z === 385.671);
@@ -88,9 +104,16 @@ export function artsGround(b, t, data) {
     [-9.37, 446.34],
     [-26, 446.34],
   ];
-  const patch = (points, m = t.path, lift = 0.018) =>
+  const patch = (points: number[][], m = t.path, lift = 0.018) =>
     surface.draw(b, points, m, [], lift);
-  const fill = (x, z, u, v, m = t.path, h) =>
+  const fill = (
+    x: number,
+    z: number,
+    u: number,
+    v: number,
+    m = t.path,
+    h?: number,
+  ) =>
     patch(
       [
         [x, z],
@@ -262,7 +285,7 @@ export function artsGround(b, t, data) {
   // The three slim roof lights behind the raised court.
   for (let i = 0; i < 3; i++) {
     const z = 371.164 + i * 1.977,
-      y = artsGrade(61.838, z);
+      y = artsGrade(61.838, z)!;
     b.box(61.838, y + 0.184, z, 4.467, 0.406, 1.909, 0x888680);
     b.box(61.838, y + 0.42, z, 4.248, 0.117, 1.687, 0x667a81);
     b.walls
@@ -295,7 +318,7 @@ export const rise = surveySurface(
     .sort((a, b) => a - b)
     .map((z) => {
       const edge = southGrade(77.64, z),
-        h = quadY(57.89, z);
+        h = quadY(57.89, z)!;
       return [
         z,
         h,
@@ -352,10 +375,10 @@ const court = surveySurface(
       }),
     ]),
 );
-function drawLectureCourt(b, t) {
+function drawLectureCourt(b: Build, t: Record<string, MeshStandardMaterial>) {
   rise.draw(b, rise.cut, t.path);
   court.draw(b, court.cut, t.grass, [lecture[1][1]], -0.018);
-  function walk(x, z, u, v, finish = t.path) {
+  function walk(x: number, z: number, u: number, v: number, finish = t.path) {
     court.draw(
       b,
       [

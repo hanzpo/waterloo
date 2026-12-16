@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import * as T from "three";
 import { texture } from "./build.ts";
 import { groundY } from "./motion.ts";
@@ -213,13 +214,28 @@ const stops = [
   [4019, -3781.213, 318.306, 0.36334, -0.93166, 31],
 ];
 
-export function grtFlags(b) {
-  const positions = [],
-    uv = [],
-    indices = [],
-    shafts = [],
-    ranges = [];
-  function face(a, c, d, e, u, v, right, bottom) {
+export function grtFlags(b: Build) {
+  const positions: any[] = [],
+    uv: number[] = [],
+    indices: number[] = [],
+    shafts: number[][] = [],
+    ranges: {
+      x: number;
+      z: number;
+      start: number;
+      end: number;
+      visible: boolean;
+    }[] = [];
+  function face(
+    a: any,
+    c: any,
+    d: any,
+    e: any,
+    u: number,
+    v: number,
+    right: number,
+    bottom: number,
+  ) {
     const k = positions.length / 3;
     positions.push(...a, ...c, ...d, ...e);
     uv.push(u, bottom, right, bottom, right, v, u, v);
@@ -229,8 +245,12 @@ export function grtFlags(b) {
   for (const [id, x, z, dx, dz, ...routes] of stops) {
     const y = groundY(x, z),
       start = indices.length;
-    const at = (u, h, d) => [x - dz * u + dx * d, y + h, z + dx * u + dz * d];
-    const ring = (r, h) =>
+    const at = (u: number, h: number, d: number) => [
+      x - dz * u + dx * d,
+      y + h,
+      z + dx * u + dz * d,
+    ];
+    const ring = (r: number, h: number) =>
       Array.from({ length: 8 }, (_, i) =>
         at(r * Math.cos((i * Math.PI) / 4), h, r * Math.sin((i * Math.PI) / 4)),
       );
@@ -253,7 +273,7 @@ export function grtFlags(b) {
     // Each printed rectangle occupies its own part of the plate. Both sides
     // face out, with the sign cantilevered towards the kerb.
     for (const side of [-1, 1]) {
-      const mount = (a, h) => at(a, h, side * 0.013);
+      const mount = (a: number, h: number) => at(a, h, side * 0.013);
       const a = side < 0 ? -0.087 : -0.038,
         c = -0.125 - a;
       face(
@@ -266,13 +286,22 @@ export function grtFlags(b) {
         425,
         210,
       );
-      const point = (u, v) =>
+      const point = (u: number, v: number) =>
         at(
           -0.232 - side * (u - 100.5) * 0.002,
           3.1 - (v - 2) * 0.002,
           side * 0.005,
         );
-      const rect = (x, y, w, h, u, v, r, s) =>
+      const rect = (
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        u: number,
+        v: number,
+        r: number,
+        s: number,
+      ) =>
         face(
           point(x, y + h),
           point(x + w, y + h),
@@ -284,14 +313,14 @@ export function grtFlags(b) {
           s,
         );
       const trim = routes[0] >= 200 ? 184 : 0;
-      const sign = (x, y, w, h) =>
+      const sign = (x: number, y: number, w: number, h: number) =>
         rect(x, y, w, h, x + trim, y, x + w + trim, y + h);
       sign(19, 2, 163, 118);
       sign(19, 120, 14, 181);
       sign(166, 120, 16, 214);
       sign(19, 301, 72, 33);
       sign(19, 334, 163, 68);
-      function number(n, x, y, w, h) {
+      function number(n: number, x: number, y: number, w: number, h: number) {
         const text = String(n),
           pitch = Math.min(h * 0.55, w / text.length);
         const wide = pitch * text.length,
@@ -352,9 +381,9 @@ export function grtFlags(b) {
   mesh.name = "GRT stop markers";
   mesh.receiveShadow = true;
   b.group.add(new T.Group().add(mesh));
-  const index = g.index.setUsage(T.DynamicDrawUsage);
+  const index = g.index!.setUsage(T.DynamicDrawUsage);
   const all = index.array.slice();
-  return (x, z, mobile) => {
+  return (x: number, z: number, mobile: boolean) => {
     const limit = mobile ? 95 * 95 : 150 * 150;
     let changed = false;
     for (const r of ranges) {

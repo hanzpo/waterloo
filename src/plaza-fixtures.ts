@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
 import { eastGrade } from "./east-grade.ts";
 import { textures as t } from "./build.ts";
@@ -11,7 +13,19 @@ const paper = "#fff7df",
   charcoal = "#222428";
 
 // Project the lettering a short distance ahead of an opaque metal case.
-function board(b, frame, u, v, y, w, h, depth, draw, px = 128, back) {
+function board(
+  b: Build,
+  frame: Frame,
+  u: number,
+  v: number,
+  y: number,
+  w: number,
+  h: number,
+  depth: number,
+  draw: any,
+  px = 128,
+  back?: (g: any, W: any, H: any) => void,
+) {
   const { point, angle } = frame,
     [x, z] = point(u, v);
   b.box(x, y, z, w, h, depth, dark, angle);
@@ -28,20 +42,20 @@ function board(b, frame, u, v, y, w, h, depth, draw, px = 128, back) {
       sign > 0 ? draw : back,
       px,
     );
-    panel.material.side = 0;
-    panel.material.depthWrite = false;
+    (panel.material as any).side = 0;
+    (panel.material as any).depthWrite = false;
     panel.renderOrder = 3;
   }
 }
 
 // Reuse the actual storefront lettering on the illuminated tenant strips.
 // Their relative positions change on the inward face of the entrance.
-function directory(reverse, east) {
-  return (g, W, H) => {
+function directory(reverse: boolean, east: boolean) {
+  return (g: CanvasRenderingContext2D, W: number, H: number) => {
     const w = east ? 204 : 320;
     g.scale(W / w, H / 300);
     tile(g, w, 300, charcoal);
-    const ad = (key, x, y, a, h) => {
+    const ad = (key: string, x: number, y: number, a: number, h: number) => {
       g.save();
       g.translate(x, y);
       g.beginPath();
@@ -50,7 +64,15 @@ function directory(reverse, east) {
       marketPrint(g, a, h, key);
       g.restore();
     };
-    const panel = (name, x, y, a, h, bg, c = paper) => {
+    const panel = (
+      name: string,
+      x: number,
+      y: number,
+      a: number,
+      h: number,
+      bg: string,
+      c = paper,
+    ) => {
       g.fillStyle = bg;
       g.fillRect(x, y, a, h);
       word(g, name, x + a * 0.5, y + h * 0.52, h * 0.47, a * 0.91, c);
@@ -86,7 +108,12 @@ function directory(reverse, east) {
   };
 }
 
-function tileBorder(g, w, h, c) {
+function tileBorder(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  c: string,
+) {
   g.fillStyle = c;
   g.fillRect((320 - w) * 0.5, h, w, 139);
   circle(g, 167, 127, 12, paper);
@@ -95,13 +122,20 @@ function tileBorder(g, w, h, c) {
 
 // The two roadside cabinets are perpendicular to one another. The tapered
 // concrete plinths are visible below the tenant boards from the parking lot.
-function directoryPost(b, x, z, angle, top, east) {
+function directoryPost(
+  b: Build,
+  x: number,
+  z: number,
+  angle: number,
+  top: number,
+  east: boolean,
+) {
   const frame = axes(x, z, angle),
     floor = eastGrade(x, z);
   const width = east ? 1.93 : 3.81;
   const headHeight = east ? 3.93 : 3.58;
   const lower = top - headHeight;
-  function corners(y, w, d) {
+  function corners(y: number, w: number, d: number) {
     return [
       [-w, -d],
       [w, -d],
@@ -175,7 +209,7 @@ function directoryPost(b, x, z, angle, top, east) {
   b.walls.below(top).add(frame.point(-0.3, 0), frame.point(0.3, 0), 0.375);
 }
 
-function pathLamp(b) {
+function pathLamp(b: Build) {
   const x = 479.294,
     z = 73.323,
     y = eastGrade(x, z);
@@ -193,11 +227,12 @@ function pathLamp(b) {
     0.478,
     0.638,
     0.052,
-    (g, w, h) => marketPrint(g, w, h, "permit"),
+    (g: CanvasRenderingContext2D, w: number, h: number) =>
+      marketPrint(g, w, h, "permit"),
   );
 }
 
-function lotLamp(b) {
+function lotLamp(b: Build) {
   const x = 510.876,
     z = 140.451,
     y = eastGrade(x, z),
@@ -223,18 +258,28 @@ function lotLamp(b) {
     0.598,
     0.823,
     0.059,
-    (g, w, h) => marketPrint(g, w, h, "permit"),
+    (g: CanvasRenderingContext2D, w: number, h: number) =>
+      marketPrint(g, w, h, "permit"),
   );
   b.walls.below(16.24).add([x, z], [x, z], 0.35);
 }
 
 // The two green skips sit at angles to the return. One has a pair of black
 // lids and the other's shorter open face reveals a dark interior.
-function skip(b, x, z, yaw, open) {
+function skip(b: Build, x: number, z: number, yaw: number, open: boolean) {
   const f = axes(x, z, yaw);
   const y = eastGrade(x, z),
     green = 0x205034;
-  function piece(u, v, h, w, d, height, col, tilt = 0) {
+  function piece(
+    u: number,
+    v: number,
+    h: number,
+    w: number,
+    d: number,
+    height: number,
+    col: number,
+    tilt = 0,
+  ) {
     const [a, c] = f.point(u, v);
     b.box(a, y + h, c, w, height, d, col, yaw, tilt);
   }
@@ -254,12 +299,12 @@ function skip(b, x, z, yaw, open) {
     [1, -0.71],
     [1, 0.71],
     [-1, 0.71],
-  ].map((a) => f.point(...a));
+  ].map((a) => f.point(...(a as [number])));
   b.walls.below(y + h + 0.2).poly([...p, p[0]]);
 }
 
 // The black-and-gold café blade is still visible from the service lane.
-function cafe(g, W, H) {
+function cafe(g: CanvasRenderingContext2D, W: number, H: number) {
   g.scale(W / 560, H / 92);
   tile(g, 560, 92, "#222226");
   const brass = "#d5b963";
@@ -291,7 +336,7 @@ function cafe(g, W, H) {
   );
 }
 
-function kitchen(b) {
+function kitchen(b: Build) {
   board(
     b,
     axes(545.575, 118.47, Math.PI + 0.005),
@@ -323,7 +368,7 @@ function kitchen(b) {
   b.box(562.05, 6.959, 125.848, 1.41, 0.129, 0.624, 0xaf9d85);
 }
 
-export function plazaFixtures(b) {
+export function plazaFixtures(b: Build) {
   lotLamp(b);
   pathLamp(b);
   directoryPost(b, 486.448, 159.043, 0.162, 10.231, false);
@@ -337,7 +382,8 @@ export function plazaFixtures(b) {
     0.364,
     0.501,
     0.055,
-    (g, w, h) => marketPrint(g, w, h, "accessible"),
+    (g: CanvasRenderingContext2D, w: number, h: number) =>
+      marketPrint(g, w, h, "accessible"),
   );
   kitchen(b);
 }

@@ -154,7 +154,7 @@ const levels = [
   [-407,186,6.609],
 ];
 
-export function renisonGrade(stations, rows) {
+export function renisonGrade(stations: number[], rows: number[][]) {
   for (const [x, z, y] of levels) {
     const row = rows.find((a) => a[0] === z);
     const i = stations.indexOf(x);

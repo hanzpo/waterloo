@@ -28,7 +28,7 @@ const corridor = [
   [-36.955, -218.48],
   [-36.967, -221.56],
 ];
-const through = (i) =>
+const through = (i: number) =>
   [0.811, -0.811].map((d) => studioSide.point(-studioEntries[i].offset, d));
 for (const [name, route] of [
   ["1208", [...east, ...through(0), [-28.933, -206.2]]],
@@ -51,10 +51,10 @@ for (const [name, route] of [
       name +
       " and returns past the studio screens",
     () => {
-      walkBothWays(world.walls, route, mainLevel, doors);
+      walkBothWays(world.walls, route as any, mainLevel, doors);
       assert.match(
-        studentLocation(...route.at(-1), mainLevel),
-        new RegExp(name),
+        studentLocation(...(route.at(-1) as [any, any]), mainLevel),
+        new RegExp(name as any),
       );
     },
   );
@@ -121,7 +121,7 @@ test("The gallery connects Black and Gold, the seating corner and the study tabl
   );
 });
 test("The gallery and PAC soffit leave the atrium, both studios and climbing volume clear", () => {
-  const cast = indexRoutes(world.group);
+  const cast = indexRoutes(world.group as any);
   const groups = ["SLC PAC", "SLC Market", "PAC", "SLC"].map((name) =>
     world.group.getObjectByName(name),
   );

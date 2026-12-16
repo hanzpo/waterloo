@@ -1,3 +1,8 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { PerspectiveCamera } from "three";
+import type { Player } from "./motion.ts";
+import type { Group, Scene, Vector3 } from "three";
+import type { vehicleGrid } from "./vehicle-grid.ts";
 import { Matrix4 } from "three";
 import { limeLayout, limeSteer } from "./lime-layout.ts";
 import { createLime, parkedRange } from "./lime-model.ts";
@@ -9,7 +14,7 @@ const wheelbase = limeLayout.frontAxle[2] - limeLayout.rearAxle[2];
 
 // Pose the hands and the front assembly from the same sample. Remote riders
 // have positions and headings but no local velocity or controller inputs.
-export function limeMotion(last, p, dt) {
+export function limeMotion(last: any, p: Player | { state: string; turn: number; ride: number; speed: number; x: number; z: number; angle: number }, dt: number) {
   const s = last ?? { steer: 0, brake: 0, travel: 0, crank: 0 };
   const rolling = p.state !== "mount" && p.state !== "dismount";
   // Aboard a bus or a train only the roll along its floor turns the wheels.
@@ -45,7 +50,7 @@ export function limeMotion(last, p, dt) {
   return s;
 }
 
-function align(root, x, z, yaw, h, lean) {
+function align(root: Group, x: number, z: number, yaw: number, h: number, lean: number) {
   const a = wheelbase * 0.5,
     dx = Math.sin(yaw) * a,
     dz = Math.cos(yaw) * a;
@@ -59,13 +64,13 @@ function align(root, x, z, yaw, h, lean) {
 
 // The local player owns the parked set. Peer slots request just one moving
 // rig, lazily, when the first scooter actually enters that slot.
-export function limeRigs(scene, root, { lime, phone }, parked, camera) {
+export function limeRigs(scene: Scene, root: Group, { lime, phone }: { lime: GLTF; phone?: boolean }, parked: any, camera?: PerspectiveCamera | { position: Vector3 }) {
   if (!lime) return () => {};
-  let ridden, cycle, cyclePaint, inverse;
-  const active = new Map();
-  const spare = [];
-  const range2 = parkedRange(phone) ** 2;
-  return (p, drive) => {
+  let ridden: ReturnType<typeof createLime>, cycle: { root: Group; update: (value0?: { travel?: number; crank?: number; steer?: number; ride?: number }) => void } | null, cyclePaint: any, inverse: Matrix4;
+  const active = new Map<any, any>();
+  const spare: any[] = [];
+  const range2 = parkedRange(phone!) ** 2;
+  return (p: any, drive: any) => {
     const eye = camera?.position ?? p;
     // The same few parked rigs can serve the whole map. Release before
     // assigning so fast travel can reuse every rig from the previous area.
@@ -122,9 +127,9 @@ export function limeRigs(scene, root, { lime, phone }, parked, camera) {
       root.add(ridden.root);
     }
     const model = pedal ? cycle : ridden;
-    const bike = model.root;
+    const bike = model!.root;
     bike.visible = true;
-    model.update(drive);
+    model!.update(drive);
     if (p.state === "mount") {
       // Until the rider reaches it, leave the scooter on its original patch
       // of pavement. Only the avatar turns and advances during the approach.

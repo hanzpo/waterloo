@@ -46,7 +46,7 @@ export const resurrectionCut = [
 // Crown centres from the return peaks and orthophoto. The trees flanking
 // the chapel are markedly narrower than the rest of the grove.
 // prettier-ignore
-export const resurrectionTrees = [
+export const resurrectionTrees: [number, number, number, number, number, null?, number?][] = [
   [-523.5,30.5,1,0.284,1.03],
   [-513.5,31.5,1,0.396,5.35],
   [-572.5,31.5,1,0.489,4.11],

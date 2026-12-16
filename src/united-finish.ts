@@ -1,9 +1,11 @@
+import type { SceneMesh } from "./types.ts";
+import type { Texture } from "three";
 import { NoColorSpace } from "three";
 import { texture, textures } from "./build.ts";
 
 // These two maps are used on the stone wall behind the projection screens.
 // Don't load them until the public rooms actually stream in.
-let fieldstone, relief;
+let fieldstone: Texture, relief: Texture;
 const timber = new Set([
   "United • ash slats",
   "United • mahogany",
@@ -13,7 +15,7 @@ const timber = new Set([
   "United • coffee oak",
   "United • warm ash",
 ]);
-export function unitedFinish(o, name) {
+export function unitedFinish(o: SceneMesh, name: string) {
   if (name === "United • Waterloo fieldstone") {
     fieldstone ??= texture("art/rock_wall_15-Diffuse");
     relief ??= texture("art/rock_wall_15-nor_gl");

@@ -8,7 +8,14 @@ const steel = 0xbcc0bf,
   dark = 0x171b1e,
   white = 0xebece7,
   walnut = 0x763a27;
-function bank(b, part, x, y, z, range) {
+function bank(
+  b: Build,
+  part: Build,
+  x: number,
+  y: number,
+  z: number,
+  range: number,
+) {
   const detail = part.finish();
   detail.userData.center = new T.Vector3(x, y, z);
   detail.userData.range = range;
@@ -34,7 +41,7 @@ function tableTop() {
     bevelThickness: 0.007,
   });
 }
-function glassNotes(b, x, y, z, side = 1) {
+function glassNotes(b: Build, x: number, y: number, z: number, side = 1) {
   // Dry-erase work on the blue-green cladding, visible from either end.
   b.panel(
     x,
@@ -97,10 +104,17 @@ function glassNotes(b, x, y, z, side = 1) {
     1024,
   );
 }
-export function study(b) {
+export function study(b: Build) {
   const pan = swivelChair(),
     top = tableTop();
-  const desk = (part, x, y, z, sz, angle) => {
+  const desk = (
+    part: Build,
+    x: number,
+    y: number,
+    z: number,
+    sz: number,
+    angle: number,
+  ) => {
     part.shape(top, x, y + 0.742, z, sz, 1, 1, white, 0, -PI / 2);
     for (const v of [-0.582, 0.582]) {
       const u = x + sz * v;
@@ -224,12 +238,29 @@ export function study(b) {
   bank(b, standing, 25.59, 5.169, -32.044, 33);
   pianoGallery(b, desk);
 }
-function pianoGallery(b, desk) {
+function pianoGallery(
+  b: Build,
+  desk: (
+    part: Build,
+    x: number,
+    y: number,
+    z: number,
+    sz: number,
+    angle: number,
+  ) => void,
+) {
   const part = new Build(90);
   const x = 21.196,
     z = -29.393;
-  const box = (u, h, v, l, w, d, c) =>
-    part.box(x + u, conc + h, z - v, l, w, d, c);
+  const box = (
+    u: number,
+    h: number,
+    v: number,
+    l: number,
+    w: number,
+    d: number,
+    c: number,
+  ) => part.box(x + u, conc + h, z - v, l, w, d, c);
   box(0, 0.683, 0.131, 1.513, 1.278, 0.257, 0x1e1b19);
   box(0, 1.334, 0.147, 1.568, 0.036, 0.306, 0x111111);
   box(0, 0.743, 0.392, 1.516, 0.079, 0.311, 0x17191a);

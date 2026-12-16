@@ -1,8 +1,11 @@
+import type { Point } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { frontage } from "./king-allen-fronts-kit.ts";
 import { porches } from "./king-allen-fronts-grade.ts";
 
 const charcoal = 0x9c9c9d, cream = 0xe4d6b3;
 
-function sideWindows(kit, faces, cols, h, width, start = 1.09) {
+function sideWindows(kit: ReturnType<typeof frontage>, faces: Frontage[], cols: number, h: number, width: number, start = 1.09) {
   const { windows } = kit;
   for (const i of [0, 2, 3]) {
     const f = faces[i];
@@ -13,7 +16,7 @@ function sideWindows(kit, faces, cols, h, width, start = 1.09) {
   }
 }
 
-function afya(kit) {
+function afya(kit: ReturnType<typeof frontage>) {
   const { shell, pitch, block, windows, landing, paving } = kit;
   const body = shell(25.28, 67.38, 39.54, 75.46, 6.36, "planks", 0x919798);
   pitch(25.28, 67.38, 39.54, 75.46, 6.36, 9.97, 6.96, 0xc2c2bd, 0x988e82);
@@ -34,7 +37,7 @@ function afya(kit) {
   landing("afya");
 }
 
-function carve(kit) {
+function carve(kit: ReturnType<typeof frontage>) {
   const { shell, pitch, block, windows, landing, board, paving, mesh } = kit;
   const body = shell(24.6, 78.67, 35.94, 89.61, 6.53, "plaster", 0xf3e1be);
   pitch(24.6, 78.67, 35.94, 89.61, 6.53, 9.29, -5.74, charcoal, 0xf6d5b3);
@@ -63,7 +66,7 @@ function carve(kit) {
   landing("carve");
 }
 
-function kindergarten(kit) {
+function kindergarten(kit: ReturnType<typeof frontage>) {
   const { shell, block, windows, board, paving, mesh, p, fine } = kit;
   const body = shell(18.54, 95.66, 34.44, 110.08, 3.21, "buffMortar", 0xb9ac9c, true);
   const screen = block(18.12, 95.36, 18.54, 109.85, -0.06, 3.18, "buffMortar", 0xa78a72, null, true, 3);
@@ -98,7 +101,7 @@ function kindergarten(kit) {
   }
 }
 
-export function twinPorch(kit, id) {
+export function twinPorch(kit: ReturnType<typeof frontage>, id: string) {
   const { block, shell, windows, paving, p, mesh, trim, landing, rect, sides } = kit;
   const green = id === "green", a = porches[id];
   const { front, wall, t, b, left, right, y } = a;
@@ -135,13 +138,13 @@ export function twinPorch(kit, id) {
   const ceiling = rect(front - 0.23, t - 0.19, wall, b + 0.19);
   sides(ceiling, 3.77, 4.05, "metal", tint, false, 0, 3);
   mesh.cap(ceiling, 4.05, "planks", 0xc8bba9);
-  mesh.quad(...ceiling.toReversed(), 3.77, 3.77, 0x9d8a74);
+  mesh.quad(...(ceiling.toReversed() as [Point, Point, Point, Point]), 3.77, 3.77, 0x9d8a74);
   const rail = block(front - 0.12, t, front + 0.066, b, 4.05, 5.09,
     green ? "green" : "planks", 0xd6d2bf, tint);
   if (green) rail[1].bays(0, b - t, 4.06, 5.08, 6, 1, "green", 0.018);
   const rim = rect(front - 0.42, t - 0.36, wall, b + 0.16);
   sides(rim, 6.61, 6.79, "metal", tint, false, 0, 3);
-  mesh.quad(...rim.toReversed(), 6.61, 6.61, 0x9e8d7e);
+  mesh.quad(...(rim.toReversed() as [Point, Point, Point, Point]), 6.61, 6.61, 0x9e8d7e);
   mesh.quad(rim[1], rim[2], rim[3], rim[0], 6.79, top, "shingle", charcoal);
   if (green) paving("stone", [16.00161, 119.6026], [12.914424, 119.820421],
     [12.978248, 121.009631], [15.99515, 120.79271]);
@@ -149,7 +152,7 @@ export function twinPorch(kit, id) {
     [12.49708, 200.380252], [16.00239, 200.58178]);
 }
 
-function dental(kit) {
+function dental(kit: ReturnType<typeof frontage>) {
   const { shell, pitch, landing, block, board, windows, paving } = kit;
   const home = shell(25.6, 135.98, 38.77, 148.25, 4.12, "brick", 0x967669);
   pitch(25.6, 135.98, 38.77, 148.25, 4.12, 8.12, -1.77, 0x939090);
@@ -170,7 +173,7 @@ function dental(kit) {
     [19.71, 140.978], [21.45, 151.84], [22.67, 151.84], [20.92, 141.069], [21.61, 141.12]);
 }
 
-function rosedene(kit) {
+function rosedene(kit: ReturnType<typeof frontage>) {
   const { mesh, p, shell, block, windows, landing, pitch, fine } = kit;
   const body = shell(-43.61, 194.67, -31.73, 206.59, 3.82, "brick", 0xb77d67);
   const upper = block(-43.61, 194.67, -31.73, 206.59, 3.82, 6.82, "redHouse", 0xe1b0a0, null);
@@ -205,7 +208,7 @@ function rosedene(kit) {
   mesh.cap([p(-31.29, 195.94), p(-24.92, 195.94), p(-24.92, 197.86), p(-31.29, 197.86)], 0.019, "apron");
 }
 
-function smallPorch(kit, id) {
+function smallPorch(kit: ReturnType<typeof frontage>, id: string) {
   const { shell, landing, block, windows, pitch, p, mesh, paving, rect, sides } = kit;
   const a = porches[id];
   const { front, t, b, wall, y } = a;
@@ -227,7 +230,7 @@ function smallPorch(kit, id) {
   windows(faces[1], [1.88, 5.56], 4.15, 5.89, 1.11, "sash3");
   const roof = rect(front - 0.27, t - 0.36, wall, b + 0.23);
   sides(roof, 3.26, 3.45, "plaster", villa ? cream : 0x813e38, false, 0, 3);
-  mesh.quad(...roof.toReversed(), 3.26, 3.26, 0x95746a);
+  mesh.quad(...(roof.toReversed() as [Point, Point, Point, Point]), 3.26, 3.26, 0x95746a);
   mesh.quad(roof[1], roof[2], roof[3], roof[0], 3.45, 4.19, "shingle", charcoal);
   landing(id);
   for (const [l, r] of [[t, a.left], [a.right, b]]) {
@@ -240,7 +243,7 @@ function smallPorch(kit, id) {
   }
 }
 
-function border(kit) {
+function border(kit: ReturnType<typeof frontage>) {
   const { shell, pitch, windows, block, mesh, p, paving } = kit;
   const body = shell(18.64, 63.08, 30.16, 71.67, 6.06, "clinker", 0xdab79d);
   pitch(18.64, 63.08, 30.16, 71.67, 6.06, 9.19, -4.51, 0xb3886b, 0xd79777);
@@ -259,7 +262,7 @@ function border(kit) {
     [13.165279, 72.310002], [18.64, 72.31]);
 }
 
-export function resident(kit, id) {
+export function resident(kit: ReturnType<typeof frontage>, id: string) {
   if (id === "afya") afya(kit);
   if (id === "carve") carve(kit);
   if (id === "montessori") kindergarten(kit);

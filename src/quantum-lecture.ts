@@ -11,7 +11,15 @@ const aluminium = 0xb1b2ac,
   black = 0x161c22,
   white = 0xe2e2da;
 
-function nearby(b, source, x, y, z, distance, hall) {
+function nearby(
+  b: Build,
+  source: Build,
+  x: number,
+  y: number,
+  z: number,
+  distance: number,
+  hall?: (typeof qHalls)[number],
+) {
   const room = source.finish();
   room.position.y = b.datum;
   room.userData.center = new T.Vector3(x, y + b.datum, z);
@@ -31,12 +39,23 @@ function nearby(b, source, x, y, z, distance, hall) {
 
 // Continuous rolled front, return and top. At each join the edges
 // meet exactly, even on the very ends of the longer back tables.
-function writingSurface(b, bank) {
+function writingSurface(
+  b: Build,
+  bank: {
+    dir: number;
+    count: number;
+    inner: number;
+    outer: number;
+    i: number;
+    top: number;
+    at: (x: number) => number;
+  },
+) {
   const { inner, outer, at, top, count } = bank;
   const l = Math.min(inner, outer),
     r = Math.max(inner, outer);
-  const front = [],
-    back = [];
+  const front: number[][] = [],
+    back: number[][] = [];
   for (let j = 0; j <= count; j++) {
     const x = l + ((r - l) * j) / count,
       z = at(x);
@@ -66,11 +85,11 @@ function writingSurface(b, bank) {
 
 // Straight ends on each side of the auditorium. Keep the change of
 // curvature on the same stations for the nosing, riser and carpet.
-function terraces(b, r) {
+function terraces(b: Build, r: (typeof qHalls)[number]) {
   const xs = [r.left, r.mid - 7.57];
   for (let i = -9; i <= 9; i++) xs.push(r.mid + i * 0.757);
   xs.push(r.mid + 7.57, r.right);
-  const edge = (x, i) =>
+  const edge = (x: number, i: number) =>
     i === 0 ? -28.319 : i === 6 ? r.rear : rakeZ(x, r) + (i - 1) * r.pitch;
   for (const j of r.banks.keys()) {
     const y = r.y + j * r.step;
@@ -90,7 +109,7 @@ function terraces(b, r) {
   }
 }
 
-function frontWall(b, r) {
+function frontWall(b: Build, r: (typeof qHalls)[number]) {
   const { mid, entries, y } = r;
   for (const [side, [a, c]] of entries.entries()) {
     const x = side ? a - 0.454 : c + 0.454;
@@ -188,7 +207,7 @@ function frontWall(b, r) {
   );
 }
 
-export function courses(b) {
+export function courses(b: Build) {
   const chair = swivelChair();
   // The full swivel shell faces -Z, while the moulded chair used
   // at distance faces +Z. Keep both aligned with the writing surface.
@@ -203,7 +222,14 @@ export function courses(b) {
     for (const bank of arcBanks(r)) writingSurface(detail, bank);
     for (const seat of hallSeats(r)) {
       const [x, y, z, angle] = seat.mount;
-      const fit = (d, h, w, r, l, c) =>
+      const fit = (
+        d: number,
+        h: number,
+        w: number,
+        r: number,
+        l: number,
+        c: number,
+      ) =>
         detail.box(
           x + d * Math.sin(angle),
           y + h,
@@ -250,14 +276,21 @@ function cushion() {
   shape.computeVertexNormals();
   return shape;
 }
-export function seminar(b) {
+export function seminar(b: Build) {
   const bank = new Build(90),
     cloth = cushion();
   const { run, steps, low, high } = retractable;
   const stage = -48.849,
     step = (high - low) / steps,
     depth = run / steps;
-  const floor = (x, z, u, v, y, m = t.broadloom) =>
+  const floor = (
+    x: number,
+    z: number,
+    u: number,
+    v: number,
+    y: number,
+    m = t.broadloom,
+  ) =>
     b.floor(
       [
         [x, z],

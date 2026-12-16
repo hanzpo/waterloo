@@ -40,7 +40,7 @@ export const atriumCut = [
 // Each far corner folds along the crease from the outside sill to
 // the level landing. The geometric faces follow the same minimum as
 // the height query, including the change of diagonal on the west.
-export const aprons = [
+export const aprons: [number, number, number, number, boolean?][] = [
   [west, left, edge, turn],
   [left, right, edge, turn],
   [right, east, edge, turn],
@@ -52,7 +52,7 @@ export const cheeks = [
   [west, left, edge],
   [east, right, edge],
 ];
-export function atriumLevel(x, z) {
+export function atriumLevel(x: number, z: number) {
   if (x < west || x > east || z < end || z > -159.134) return base;
   if (z > edge) {
     if (x < left || x > right) return base;

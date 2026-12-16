@@ -1,9 +1,12 @@
+import type { Car } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { outlets } from "./directory.ts";
 import { hageyDoors, hageyLevels, hageyWalls } from "./hagey-floor.ts";
 import { offices } from "./hagey-plan.ts";
 import { roomPlates } from "./room-plates.ts";
 
-export function hagey(b) {
+export function hagey(b: Build) {
   hageyWalls(b.walls);
   const [store, hub] = outlets.HH;
   b.actions.push({
@@ -44,25 +47,40 @@ export function hagey(b) {
   ];
   for (const y of hageyLevels) {
     for (const [u, v, group] of [
-      [-5, 390, (d) => d.x < 15],
-      [53, 348, (d) => d.x >= 15 && d.z < 368],
-      [29, 392, (d) => d.x >= 15 && d.z >= 368],
+      [-5, 390, (d: any) => d.x < 15],
+      [53, 348, (d: Car) => d.x >= 15 && d.z < 368],
+      [29, 392, (d: Car) => d.x >= 15 && d.z >= 368],
     ]) {
-      const level = plates.filter((d) => d.y === y && group(d));
-      if (level.length) roomPlates(b, u, y, v, level, 0.421, 0.126);
+      const level = plates.filter((d) => d.y === y && (group as any)(d));
+      if (level.length)
+        roomPlates(b, u as number, y, v as number, level, 0.421, 0.126);
     }
   }
 }
 
 // The CPA doors have a narrow vision strip beside the meeting stile.
 // Both pressed pulls turn back into the leaf, leaving the glass clear.
-export function accountingLeaf(leaf, width, side, glass, theatre = false) {
+export function accountingLeaf(
+  leaf: Build,
+  width: number,
+  side: number,
+  glass: MeshStandardMaterial,
+  theatre = false,
+) {
   const maple = theatre ? 0xd7c79e : 0xbf874a,
     steel = 0xacaaa5;
   const inset = width - (theatre ? 0.283 : 0.224);
   const lower = theatre ? 0.952 : 0.232;
   const upper = theatre ? 2.108 : 2.208;
-  const plank = (lo, hi, y0, y1, depth, finish, mat) =>
+  const plank = (
+    lo: number,
+    hi: number,
+    y0: number,
+    y1: number,
+    depth: number,
+    finish: number,
+    mat?: MeshStandardMaterial,
+  ) =>
     leaf.box(
       (-side * (lo + hi)) / 2,
       (y0 + y1) / 2,

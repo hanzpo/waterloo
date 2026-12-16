@@ -4,9 +4,9 @@ import { axlePlane } from "./parking-grade.ts";
 // M has its busiest banks at the south and east, R towards the
 // Columbia entrance. Keep the transfer aisles and visitor loop clear.
 // Only the Club bay sits outside the sloped surface, on flat pavement.
-const grade = (x, z) => northGrade(x, z) ?? 0;
+const grade = (x: number, z: number) => northGrade(x, z) ?? 0;
 export function northBays() {
-  const parking = [[], []];
+  const parking = [[] as any[], [] as any[]];
   for (const [m, x, z, a, paint] of [
     // R, either side of the permit reader.
     [0, -121.862, -389.432, -0.014, 0x354052],

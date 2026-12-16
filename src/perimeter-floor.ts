@@ -16,7 +16,7 @@ export const perimeterDoors = [104.21, 99.818].map((u, i) => ({
   vestibule: 0,
 }));
 
-function visitorArea(x, z) {
+function visitorArea(x: number, z: number) {
   if (x < 892 || x > 939 || z < 1123 || z > 1161) return;
   const uv = local(x, z);
   const [u, v] = uv;
@@ -28,7 +28,7 @@ function visitorArea(x, z) {
     return uv;
 }
 
-export function perimeterLevel(x, z) {
+export function perimeterLevel(x: number, z: number) {
   const uv = visitorArea(x, z);
   if (!uv) return;
   const [u, v] = uv;
@@ -37,14 +37,24 @@ export function perimeterLevel(x, z) {
     : floor;
 }
 
-export function perimeterLocation(x, z, y) {
+export function perimeterLocation(x: number, z: number, y: number) {
   if (y < floor - 0.31 || y > floor + 3.5) return;
   const uv = visitorArea(x, z);
   if (uv)
     return uv[1] < -26.94 ? "Black Hole Bistro" : "Stephen Hawking Centre";
 }
 
-export function perimeterActions(actions, store) {
+export function perimeterActions(
+  actions: any,
+  store: {
+    name: string;
+    kind: string;
+    paint: string;
+    ink: string;
+    menu: { title: string; cost: number }[];
+    subtitle: string;
+  },
+) {
   const [x, z] = point(72.65, -33.897);
   const [screenX, screenZ] = point(80.025, -26.66);
   actions.push(
@@ -69,8 +79,23 @@ export function perimeterActions(actions, store) {
   );
 }
 
-const seats = [];
-function seat(u, v, base, top, facing, du, dv) {
+const seats: {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach: number[];
+}[] = [];
+function seat(
+  u: number,
+  v: number,
+  base: number,
+  top: number,
+  facing: number,
+  du: number,
+  dv: number,
+) {
   const [x, z] = point(u, v);
   seats.push({
     id: "PI/" + seats.length,
@@ -101,10 +126,17 @@ for (const side of [-1, 1]) {
         );
 }
 
-export function perimeterSeatNear(x, z, y) {
+export function perimeterSeatNear(x: number, z: number, y: number) {
   if (x < 870 || x > 931 || z < 1103 || z > 1154 || Math.abs(y - floor) > 0.15)
     return;
-  let near;
+  let near!: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach: number[];
+  };
   let best = 0.447 ** 2;
   for (const seat of seats) {
     const [a, b] = seat.approach;

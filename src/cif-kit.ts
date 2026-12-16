@@ -1,7 +1,23 @@
 // CIF shares equipment with the PAC training room. Positions are
 // relative to the campus axes and the blue rubber floor at 4.80 m.
-export const cifCardio = [],
-  cifStrength = [];
+export const cifCardio: {
+    part: string;
+    u: number;
+    v: number;
+    angle: number;
+    width: number;
+    depth: number;
+    y: number;
+  }[] = [],
+  cifStrength: {
+    part: string;
+    u: number;
+    v: number;
+    angle: number;
+    width: number;
+    depth: number;
+    y: number;
+  }[] = [];
 const east = Math.PI / 2,
   west = -east;
 const floor = 4.807;
@@ -10,7 +26,7 @@ for (const [part, u, start, n, spacing, width, depth] of [
   ["Elliptical", -42.99, -591.44, 6, 1.203, 0.661, 1.99],
   ["AirBike", -46.731, -591.698, 6, 1.143, 0.684, 1.339],
   ["RowErg", -50.427, -591.527, 5, 1.177, 0.585, 2.402],
-]) {
+] as [string, number, number, number, number, number, number][]) {
   for (let i = 0; i < n; i++)
     cifCardio.push({
       part,
@@ -22,7 +38,15 @@ for (const [part, u, start, n, spacing, width, depth] of [
       y: floor,
     });
 }
-function weight(part, u, v, angle, width, depth, y = floor) {
+function weight(
+  part: string,
+  u: number,
+  v: number,
+  angle: number,
+  width: number,
+  depth: number,
+  y = floor,
+) {
   cifStrength.push({ part, u, v, angle, width, depth, y });
 }
 for (let i = 0; i < 5; i++) {

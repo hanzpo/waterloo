@@ -1,3 +1,5 @@
+import type { Edge } from "../src/types.ts";
+import type { Context, Env, ServerRequest, Socket, State } from "./env.ts";
 import { DurableObject } from "cloudflare:workers";
 import {
   roomKey,
@@ -48,7 +50,7 @@ const events = new Set([
   "dent",
   "hit",
 ]);
-const json = (data, status = 200) =>
+const json = (data: { error?: string; signedIn?: boolean; email?: any; profile?: any; now?: number; players?: any; events?: any; kicked?: boolean }, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
     headers: {
@@ -57,10 +59,10 @@ const json = (data, status = 200) =>
     },
   });
 
-async function account(request, env, ctx) {
-  let user;
+async function account(request: ServerRequest, env: Env, ctx: Context) {
+  let user: any;
   try {
-    user = await findUser(request, env.DEV_EMAIL);
+    user = await findUser(request, env.DEV_EMAIL!);
   } catch {
     return json({ error: "Could not check your sign-in" }, 503);
   }
@@ -75,21 +77,21 @@ async function account(request, env, ctx) {
     return new Response(null, { status: 403 });
   const text = await request.text();
   if (text.length > 4096) return new Response(null, { status: 413 });
-  let input;
+  let input: any;
   try {
     input = JSON.parse(text);
   } catch {
     return new Response(null, { status: 400 });
   }
   const result = await ctx.exports.Profile.getByName(user.sub).save(input);
-  return json(result, result.error ? 409 : 200);
+  return json(result, (result as any).error ? 409 : 200);
 }
 
-async function telemetry(request) {
+async function telemetry(request: ServerRequest) {
   if (request.method !== "POST") return new Response(null, { status: 405 });
   const text = await request.text();
   if (text.length > 16384) return new Response(null, { status: 413 });
-  let event;
+  let event: any;
   try {
     event = JSON.parse(text);
   } catch {
@@ -112,7 +114,8 @@ const requestId = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 // One per account, and the only writer of its balance.
 export class Profile extends DurableObject {
-  constructor(ctx, env) {
+  declare sql: any;
+  constructor(ctx: State, env: Env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS payments (
@@ -122,7 +125,7 @@ export class Profile extends DurableObject {
   load() {
     return this.ctx.storage.kv.get("profile") ?? null;
   }
-  save(input) {
+  save(input: { site: string; action?: any; id?: any }) {
     const saved = this.load();
     if (input?.action) {
       if (!requestId.test(input.id))
@@ -164,12 +167,12 @@ export class Profile extends DurableObject {
   }
 }
 
-const isAdmin = (user) =>
+const isAdmin = (user: any) =>
   user?.email?.toLowerCase() === "hanznathanpo@gmail.com";
 
-async function admin(request, env, ctx) {
+async function admin(request: ServerRequest, env: Env, ctx: Context) {
   const url = new URL(request.url);
-  const user = await getUser(request, env.DEV_EMAIL);
+  const user = await getUser(request, env.DEV_EMAIL!);
   if (!user && url.pathname === "/admin")
     return Response.redirect(
       "https://auth.hanzpo.com/login?" +
@@ -193,7 +196,7 @@ async function admin(request, env, ctx) {
     ]);
     const players = (
       await Promise.all(
-        rooms.map((key) =>
+        rooms.map((key: string) =>
           ctx.exports.CampusRoom.getByName(key)
             .players()
             .catch(() => []),
@@ -219,7 +222,8 @@ async function admin(request, env, ctx) {
 }
 
 export class Admin extends DurableObject {
-  constructor(ctx, env) {
+  declare sql: any;
+  constructor(ctx: State, env: Env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS events (
@@ -229,7 +233,7 @@ export class Admin extends DurableObject {
       "CREATE TABLE IF NOT EXISTS rooms (key TEXT PRIMARY KEY, seen INTEGER)",
     );
   }
-  record({ at, room, kind, player, name, text = "" }) {
+  record({ at, room, kind, player, name, text = "" }: { at: number; room: any; kind: string; player: any; name: string; text?: string }) {
     this.sql.exec(
       "INSERT INTO events VALUES (?, ?, ?, ?, ?, ?)",
       at,
@@ -250,7 +254,7 @@ export class Admin extends DurableObject {
         at - 90 * 86400000,
       );
   }
-  history(before) {
+  history(before: any) {
     return this.sql
       .exec(
         "SELECT * FROM events WHERE at < ? ORDER BY at DESC LIMIT 500",
@@ -258,16 +262,16 @@ export class Admin extends DurableObject {
       )
       .toArray();
   }
-  rooms(since) {
+  rooms(since: any) {
     return this.sql
       .exec("SELECT key FROM rooms WHERE seen >= ?", since)
       .toArray()
-      .map((row) => row.key);
+      .map((row: any) => row.key);
   }
 }
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request: ServerRequest, env: Env, ctx: Context) {
     const url = new URL(request.url);
     const auth = await handleAuth(request);
     if (auth) return auth;
@@ -286,7 +290,7 @@ export default {
       return new Response(null, { status: 400 });
     const headers = new Headers(request.headers);
     headers.delete("x-admin");
-    if (isAdmin(await getUser(request, env.DEV_EMAIL)))
+    if (isAdmin(await getUser(request, env.DEV_EMAIL!)))
       headers.set("x-admin", "1");
     return ctx.exports.CampusRoom.getByName(key).fetch(
       new Request(request, { headers }),
@@ -294,7 +298,9 @@ export default {
   },
 };
 export class CampusRoom extends DurableObject {
-  clients = new Map();
+  declare vehicles: Vehicles;
+  declare tidied?: number;
+  clients = new Map<any, ReturnType<typeof client>>();
   key = "";
   listed = 0;
   waiting = false;
@@ -303,7 +309,7 @@ export class CampusRoom extends DurableObject {
   busNews = [];
   busTimer = null;
   busSent = 0;
-  constructor(ctx, env) {
+  constructor(ctx: State, env: Env) {
     super(ctx, env);
     this.vehicles = new Vehicles(ctx.storage.kv);
     for (const ws of ctx.getWebSockets()) {
@@ -317,10 +323,10 @@ export class CampusRoom extends DurableObject {
       for (const b of this.clients.values())
         if (a !== b && b.state && this.near(a, b)) a.known.set(b.id, -1);
   }
-  near(a, b) {
+  near(a: any, b: any) {
     return !publicKey.test(this.key) || inSight(a.state, b.state);
   }
-  post(target, message) {
+  post(target: Socket, message: string | (string | number)[] | (string | (string | number)[])[]) {
     if (target.readyState !== 1) return;
     try {
       target.send(
@@ -334,14 +340,14 @@ export class CampusRoom extends DurableObject {
     const message = JSON.stringify(["count", this.clients.size]);
     for (const target of this.clients.keys()) this.post(target, message);
   }
-  announce(source, kind, peer) {
+  announce(source: Socket, kind: string, peer: { id: number; name: string }) {
     const message = JSON.stringify([kind, [peer.id, peer.name]]);
     for (const target of this.clients.keys())
       if (target !== source) this.post(target, message);
   }
   // Public rooms only relay nearby players. Everyone still gets a coarse
   // list of where the rest are, for the map.
-  roster(now) {
+  roster(now: number) {
     if (!publicKey.test(this.key)) return;
     if (now - this.listed < 2000) {
       if (!this.waiting) {
@@ -351,7 +357,7 @@ export class CampusRoom extends DurableObject {
       return;
     }
     this.listed = now;
-    const list = [];
+    const list: any[] = [];
     for (const { id, state, name } of this.clients.values())
       if (state)
         list.push([
@@ -374,7 +380,7 @@ export class CampusRoom extends DurableObject {
       this.ctx.storage.deleteAll();
     }
   }
-  attach(ws, peer) {
+  attach(ws: Socket, peer: ReturnType<typeof client>) {
     const { id, state, name, admin, tab, active, joined } = peer;
     ws.serializeAttachment({
       key: this.key,
@@ -387,7 +393,7 @@ export class CampusRoom extends DurableObject {
       joined,
     });
   }
-  note(kind, peer, text) {
+  note(kind: string, peer: { id: number; name: string }, text?: string) {
     this.ctx.waitUntil(
       this.ctx.exports.Admin.getByName("admin")
         .record({
@@ -413,10 +419,10 @@ export class CampusRoom extends DurableObject {
       zone: p.state?.[0] ?? null,
       x: p.state ? Math.round(p.state[1]) : null,
       z: p.state ? Math.round(p.state[2]) : null,
-      doing: p.state ? (carOf(p.state) >= 0 ? "drive" : states[p.state[4]]) : null,
+      doing: p.state ? ((carOf(p.state)! as number) >= 0 ? "drive" : states[p.state[4]]) : null,
     }));
   }
-  reject(peer, reason, message) {
+  reject(peer: any, reason: string, message: string) {
     peer.rejected = (peer.rejected ?? 0) + 1;
     if (peer.rejected <= 3)
       console.log(
@@ -428,7 +434,7 @@ export class CampusRoom extends DurableObject {
         }),
       );
   }
-  kick(id) {
+  kick(id: any) {
     for (const [ws, peer] of this.clients)
       if (peer.id === id) {
         this.note("kick", peer);
@@ -438,35 +444,35 @@ export class CampusRoom extends DurableObject {
       }
     return false;
   }
-  tell(packet, except) {
+  tell(packet: (string | number)[] | (string | number[])[], except?: any) {
     const message = JSON.stringify(packet);
     for (const target of this.clients.keys())
       if (target !== except) this.post(target, message);
   }
   // Bus reports from everyone go out together, at most five times a second.
-  shareBuses(report) {
+  shareBuses(report: any) {
     if (!report[2].length) return;
-    this.busNews.push(report);
-    this.busTimer ??= setTimeout(
+    (this.busNews as any[]).push(report);
+    this.busTimer ??= (setTimeout(
       () => {
         this.busTimer = null;
         this.busSent = Date.now();
         this.tell(["buses", this.busNews.splice(0)]);
       },
       Math.max(0, this.busSent + 200 - Date.now()),
-    );
+    ) as any);
   }
-  park(state) {
+  park(state: Edge) {
     this.tell(["park", this.vehicles.leave(state, Date.now())]);
   }
-  tidy(now) {
+  tidy(now: number) {
     if (now - (this.tidied ?? 0) < 5000) return;
     this.tidied = now;
     for (const id of this.vehicles.tidy([...this.clients.values()], now))
       this.tell(["home", id]);
   }
   // A state can only put a player in a vehicle that nobody else has.
-  board(ws, peer, state, now) {
+  board(ws: Socket, peer: any, state: Edge | (number | undefined)[], now: number) {
     const had = vehicleOf(peer.state);
     let want = vehicleOf(state);
     if (want === had) return state;
@@ -486,9 +492,9 @@ export class CampusRoom extends DurableObject {
     }
     return state;
   }
-  async fetch(request) {
+  async fetch(request: ServerRequest) {
     const url = new URL(request.url);
-    this.key = url.searchParams.get("room");
+    this.key = url.searchParams.get("room")!;
     const pair = new WebSocketPair(),
       ws = pair[1];
     const tab = url.searchParams.get("tab");
@@ -505,9 +511,9 @@ export class CampusRoom extends DurableObject {
     if (id >= roomCapacity(this.key)) {
       ws.accept();
       ws.close(4001, "Room full");
-      return new Response(null, { status: 101, webSocket: pair[0] });
+      return new Response(null, { status: 101, webSocket: pair[0] } as any);
     }
-    const name = cleanName(url.searchParams.get("name")) || playerName(id);
+    const name = cleanName(url.searchParams.get("name")!) || playerName(id);
     const admin = request.headers.get("x-admin") === "1";
     this.ctx.acceptWebSocket(ws);
     const now = Date.now();
@@ -523,8 +529,8 @@ export class CampusRoom extends DurableObject {
     this.note("join", { id, name });
     this.announce(ws, "joined", { id, name });
     const { kv } = this.ctx.storage;
-    const cuts = [];
-    for (const [key, [side, at, mode]] of [...kv.list({ prefix: "cut:" })]) {
+    const cuts: any = [];
+    for (const [key, [side, at, mode]] of ([...kv.list({ prefix: "cut:" })] as any[])) {
       const age = (now - at) / 1000;
       if (age < mendTime) cuts.push([key.slice(4), side, age, mode]);
       else kv.delete(key);
@@ -538,21 +544,21 @@ export class CampusRoom extends DurableObject {
       ["buses", this.buses.list(now)],
     ]);
     this.census();
-    return new Response(null, { status: 101, webSocket: pair[0] });
+    return new Response(null, { status: 101, webSocket: pair[0] } as any);
   }
-  watchers(source, peer) {
+  watchers(source: Socket, peer: any) {
     return Array.from(this.clients).filter(
       ([target, other]) => target !== source && other.known.has(peer.id),
     );
   }
   schedule() {
-    this.timer ??= setTimeout(() => this.relay(), relayTick);
+    this.timer ??= (setTimeout(() => this.relay(), relayTick) as any);
   }
   // Moves are merged and sent once a tick, one frame per client, so a full
   // shard costs one send per player per tick instead of one per pair.
   relay() {
     this.timer = null;
-    const live = [];
+    const live: any[] = [];
     for (const [ws, peer] of this.clients) {
       if (!peer.state) continue;
       live.push(peer);
@@ -566,8 +572,8 @@ export class CampusRoom extends DurableObject {
       const shown = crowd
         ? nearest(me, live)
         : live.filter((other) => other !== me);
-      const parts = [],
-        keep = new Set();
+      const parts: string[] = [],
+        keep = new Set<any>();
       for (const other of shown) {
         keep.add(other.id);
         const sent = me.known.get(other.id);
@@ -588,7 +594,7 @@ export class CampusRoom extends DurableObject {
       if (parts.length) this.post(target, "[" + parts.join(",") + "]");
     }
   }
-  webSocketMessage(ws, message) {
+  webSocketMessage(ws: Socket, message: string) {
     const peer = this.clients.get(ws);
     if (!peer) return;
     const now = Date.now();
@@ -611,13 +617,13 @@ export class CampusRoom extends DurableObject {
       ws.close(1008, "Too many packets");
       return;
     }
-    let state;
+    let state: any;
     try {
       state = JSON.parse(message);
     } catch {}
     if (validBuses(state, peer.state)) {
       const [, clock, list] = state;
-      const riding = (id, code) => {
+      const riding = (id: any, code: string) => {
         for (const other of this.clients.values())
           if (other.id === id) return rideOf(other.state)?.code === code;
         return false;
@@ -640,8 +646,8 @@ export class CampusRoom extends DurableObject {
     if (validGesture(state, peer.state)) {
       const hand = state[1];
       const key = Math.abs(hand) === 2 ? "reaction" : "swing";
-      if (now - (peer[key] ?? 0) > 520) {
-        peer[key] = now;
+      if (now - ((peer[key as keyof typeof peer] ?? 0) as number) > 520) {
+        (peer as any)[key] = now;
         const out = JSON.stringify(["gesture", [peer.id, hand]]);
         for (const [target] of this.watchers(ws, peer)) this.post(target, out);
       }
@@ -717,7 +723,7 @@ export class CampusRoom extends DurableObject {
       )
         return;
       if (this.vehicles.damage(id, dents))
-        this.tell(["dents", [[id, dents]]], ws);
+        this.tell(["dents", [[id, dents] as any]], ws);
       return;
     }
     if (validHit(state, peer.state)) {
@@ -730,7 +736,7 @@ export class CampusRoom extends DurableObject {
             other.state[2] - peer.state[2],
           ) < 20
         )
-          this.post(target, ["hit", [carOf(peer.state), state[2]]]);
+          this.post(target, ["hit", [carOf(peer.state)!, state[2]]]);
       return;
     }
     if (validCut(state, peer.state)) {
@@ -746,7 +752,7 @@ export class CampusRoom extends DurableObject {
       if (now - (peer.sawed ?? 0) < 1500) return;
       peer.sawed = now;
       const key = "cut:" + state[1];
-      this.ctx.storage.get(key).then((held) => {
+      this.ctx.storage.get(key).then((held: any) => {
         if (held && (now - held[1]) / 1000 < mendTime) return;
         this.ctx.storage.put(key, [0, now, "bend"]);
       });
@@ -778,20 +784,20 @@ export class CampusRoom extends DurableObject {
     this.roster(now);
     this.tidy(now);
   }
-  changed(peer) {
+  changed(peer: any) {
     peer.version++;
     peer.packed = "";
     peer.dirty = true;
     this.schedule();
   }
   // Replies reach only the admin who typed the command.
-  command(ws, text, now) {
-    const reply = (line) => this.post(ws, ["chat", [-1, "Admin", line]]);
+  command(ws: Socket, text: string, now: number) {
+    const reply = (line: string) => this.post(ws, ["chat", [-1, "Admin", line]]);
     const [verb, ...rest] = text.slice(1).split(" ");
     const arg = rest.join(" ").trim();
     const others = Array.from(this.clients).filter(([target]) => target !== ws);
-    const idle = (peer) => Math.floor((now - peer.active) / 60000);
-    const kick = (list) => {
+    const idle = (peer: any) => Math.floor((now - peer.active) / 60000);
+    const kick = (list: any) => {
       for (const [target, peer] of list) {
         this.note("kick", peer);
         target.close(1008, "Kicked");
@@ -799,7 +805,7 @@ export class CampusRoom extends DurableObject {
       }
       reply(
         list.length
-          ? "Kicked " + list.map(([, p]) => p.name).join(", ")
+          ? "Kicked " + list.map(([, p]: any[]) => p.name).join(", ")
           : "Nobody to kick",
       );
     };
@@ -830,7 +836,7 @@ export class CampusRoom extends DurableObject {
     } else
       reply("Commands: /players, /kick name or #number, /kickidle minutes");
   }
-  webSocketClose(ws) {
+  webSocketClose(ws: Socket) {
     const peer = this.clients.get(ws);
     if (!peer) return;
     this.note("leave", peer);
@@ -848,17 +854,39 @@ export class CampusRoom extends DurableObject {
     else this.schedule();
     this.census();
   }
-  webSocketError(ws) {
+  webSocketError(ws: Socket) {
     this.webSocketClose(ws);
   }
 }
-function client(saved) {
+export interface Client {
+  known: Map<number, number>;
+  version: number;
+  packed: string;
+  dirty: boolean;
+  credit: number;
+  time: number;
+  events: number;
+  acted: number;
+  words: number;
+  spoke: number;
+  id: number;
+  state: any;
+  name: string;
+  admin: boolean;
+  tab: string | null;
+  active: number;
+  joined: number;
+  stole?: number;
+  sawed?: number;
+}
+
+function client(saved: { id: number; state: null; name: string; admin?: boolean; tab: string | null }) {
   return {
     admin: false,
     active: Date.now(),
     joined: Date.now(),
     ...saved,
-    known: new Map(),
+    known: new Map<number, number>(),
     version: 0,
     packed: "",
     dirty: false,
@@ -868,5 +896,5 @@ function client(saved) {
     acted: Date.now(),
     words: 5,
     spoke: Date.now(),
-  };
+  } as Client;
 }

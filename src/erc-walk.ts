@@ -1,9 +1,20 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 // The mapped south door is in the stair wall, nearly three metres west of
 // the vestibule. Replace the old stubs and their joins as one continuous
 // court, leaving the Lot L stair, M3 entrance steps and east lane intact.
-export function ercWalk(type, points) {
-  const [x, z] = points[0];
-  if (x < 85 || x > 127 || z < -300 || z > -245) return false;
+export function ercWalk(
+  type: string,
+  points: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+) {
+  const [x, z] = points[0]!;
+  if (
+    (x as number) < 85 ||
+    (x as number) > 127 ||
+    (z as number) < -300 ||
+    (z as number) > -245
+  )
+    return false;
   if (type === "path") return x === 87.9 && z === -298.48;
   if (type === "steps") return x === 85.57 && z === -252.01;
   return (
@@ -17,12 +28,37 @@ export function ercWalk(type, points) {
   );
 }
 
-export function ercWalks(b, t) {
-  const pad = (points) => b.floor(points, 0.03, t.path);
-  const lane = (points) => b.floor(points, 0.022, t.road);
+export function ercWalks(b: Build, t: Record<string, MeshStandardMaterial>) {
+  const pad = (points: number[][]) => b.floor(points, 0.03, t.path);
+  const lane = (
+    points: [
+      number[],
+      number[],
+      number[],
+      number[],
+      number[],
+      number[],
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+    ],
+  ) => b.floor(points as any, 0.022, t.road);
   // Use the actual west edge of the long walk down from Lot L.
-  const east = (z) => [125.6011 + (z + 298.71112) * 0.0149813, z];
-  const lower = (z) => [126.127854 + (z + 263.6533) * 0.0393, z];
+  const east = (z: number): [number, number] => [
+    125.6011 + (z + 298.71112) * 0.0149813,
+    z,
+  ];
+  const lower = (z: number): [number, number] => [
+    126.127854 + (z + 263.6533) * 0.0393,
+    z,
+  ];
   // Lot L entrance, service lay-by and loading lane to the east.
   pad([
     [86.67562, -299.2877],

@@ -1,7 +1,9 @@
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { lots, walks } from "./king-weber-grade.ts";
 import { apron, belt, pylon, shell, stalls, storefront } from "./king-weber-lots.ts";
 
-function gable(main, point, from, end, centre, half, peak, skin) {
+function gable(main: FrontageMesh, point: (x: number, z: number) => any, from: number, end: number, centre: number, half: number, peak: number, skin: string) {
   const north = centre - half, south = centre + half;
   const wide = [[from, south], [end, south], [end, north], [from, north]];
   const eaves = wide.map(([x, z]) => point(x, z));
@@ -20,7 +22,7 @@ function gable(main, point, from, end, centre, half, peak, skin) {
   main.cap(ridge, peak, "metal", 0x878481);
 }
 
-function sanctuary(main, detail) {
+function sanctuary(main: FrontageMesh, detail: FrontageMesh) {
   const p = main.face([1845, -655], [1878, -645.5]).point;
   const walls = [[-28.3, -31.4], [-28.3, -5.6], [-21.48, -5.6], [-21.48, 14.9],
     [-24.1, 14.9], [-24.1, 23.45], [9.65, 23.45], [9.65, 12.7], [15.5, 6.08],
@@ -70,7 +72,7 @@ function sanctuary(main, detail) {
       "louver", "cladding", true);
 }
 
-export function assembly(main, detail) {
+export function assembly(main: any, detail: FrontageMesh) {
   sanctuary(main, detail);
   main.lot(lots.assembly);
   stalls(detail, [1788, -625.5], [1853.3, -625.5], 24);
@@ -86,7 +88,7 @@ export function assembly(main, detail) {
   pylon(main, [1874.57, -629.51], [1875.89, -633.51], 0.69, 2.64, "wpa");
 }
 
-function patio(main, detail, a, b) {
+function patio(main: FrontageMesh, detail: FrontageMesh, a: number[], b: number[]) {
   const f = main.face(a, b);
   const g = detail.face(a, b);
   f.deck(1.1, 17.6, 0, 10.33, apron, "herring");
@@ -104,7 +106,7 @@ function patio(main, detail, a, b) {
     side.stop(0, side.length);
   }
   for (const [x, z, color] of [[4.25, 6.37, 0x943690], [9.26, 4.87, 0x302c31], [14.32, 7.01, 0x9c3e90]]) {
-    const rim = [], top = [];
+    const rim: Point[] = [], top: Point[] = [];
     for (let n = 0; n < 8; n++) {
       const angle = (-n * Math.PI) / 4, u = Math.cos(angle), v = Math.sin(angle);
       rim.push(f.point(x + 1.65 * u, z + 1.65 * v));
@@ -126,7 +128,7 @@ function patio(main, detail, a, b) {
   }
 }
 
-export function ennios(main, detail, ring) {
+export function ennios(main: any, detail: FrontageMesh, ring: any[]) {
   const walls = ring.slice().reverse();
   shell(main, walls, 4.32, "darkBrick");
   main.cap(walls, 4.32);
@@ -153,7 +155,7 @@ export function ennios(main, detail, ring) {
   stalls(detail, [1933.82, -569.88], [1945.52, -574.48], 4, 4.8);
 }
 
-export function timHortons(main, detail, [a, b, c, d]) {
+export function timHortons(main: FrontageMesh, detail: FrontageMesh, [a, b, c, d]: [any, any, number[], number[]]) {
   const walls = [d, c, b, a];
   shell(main, walls, 4.57, "brick");
   main.cap(walls, 4.57);

@@ -1,9 +1,11 @@
+import type { MeshStandardMaterial } from "three";
+import type { CanvasTexture } from "three";
 import { canvas } from "./build.ts";
 
 // The eight address panels and closed side doors share a sheet. The same
 // black face is set into the entrance brickwork and the pedestrian pylon.
-let courtSheet;
-export function courtFinish(material) {
+let courtSheet: CanvasTexture;
+export function courtFinish(material: MeshStandardMaterial) {
   courtSheet ??= canvas(1024, 512, draw);
   courtSheet.flipY = false;
   courtSheet.userData.sharedCampus = true;
@@ -11,22 +13,41 @@ export function courtFinish(material) {
   material.color.set(0xffffff);
 }
 
-function draw(g) {
+function draw(g: CanvasRenderingContext2D) {
   const dark = "#18191b",
     gold = "#efc123",
     paper = "#f4f4e9",
     silver = "#a5a6a0";
-  function band(colour, x, y, w, h) {
+  function band(
+    colour: CanvasGradient | string,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ) {
     g.fillStyle = colour;
     g.fillRect(x, y, w, h);
   }
-  function label(text, x, y, size, width, colour = paper) {
+  function label(
+    text: string,
+    x: number,
+    y: number,
+    size: number,
+    width: number,
+    colour = paper,
+  ) {
     g.font = "bold " + size + "px Arial";
     g.fillStyle = colour;
     g.textBaseline = "middle";
     g.fillText(text, x, y, width);
   }
-  function pane(left, right, top, height, tint = "#536366") {
+  function pane(
+    left: number,
+    right: number,
+    top: number,
+    height: number,
+    tint = "#536366",
+  ) {
     const light = g.createLinearGradient(left, top, right, top + height);
     light.addColorStop(0, tint);
     light.addColorStop(1, "#1d282b");

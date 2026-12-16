@@ -1,3 +1,6 @@
+import type { Car, Edge } from "./types.ts";
+import type { createBus } from "./bus-model.ts";
+import type { busShare } from "./bus-share.ts";
 import { busGuide } from "./bus-guide.ts";
 import { joinQueue, yieldBuses } from "./bus-yield.ts";
 import { busLine } from "./bus-line.ts";
@@ -5,21 +8,35 @@ import { lfs } from "./bus-model.ts";
 import { busCode } from "./ride-code.ts";
 
 const size = 208;
-const cell = (x, z) => (x + 128) * 256 + z;
+const cell = (x: number, z: number) => (x + 128) * 256 + z;
 // Farther away than any bus is drawn.
 const hidden = 155;
-const mod = (x, n) => ((x % n) + n) % n;
+const mod = (x: number, n: number) => ((x % n) + n) % n;
 
 // Only the time ranges crossing the nine cells around a player are queried.
 // Each active duty keeps its own identity when the destination changes.
-export function busService(data, active, make, release, signal, share) {
-  const cells = new Map(),
-    fleet = new Map();
+export interface Due {
+  delay: number;
+  phase?: any;
+  x?: any;
+  z?: any;
+}
+
+export function busService(
+  data: any,
+  active: any[],
+  make: () => ReturnType<typeof createBus>,
+  release: (car: any) => void,
+  signal: any,
+  share: ReturnType<typeof busShare>,
+) {
+  const cells = new Map<number, any>(),
+    fleet = new Map<number, any>();
   const guide = busGuide();
-  const due = { delay: 0 };
+  const due: Due = { delay: 0 };
   let now = 0;
   // A late bus put back on its timetable here would appear further along.
-  function returns(bus, clock, focus) {
+  function returns(bus: any, clock: number, focus: Car) {
     if (!bus.delay || share?.follow(bus.code, clock) !== undefined)
       return false;
     due.phase = bus.phase;
@@ -40,7 +57,8 @@ export function busService(data, active, make, release, signal, share) {
     }));
     guide.add(line, cars);
     for (const bus of cars) fleet.set(bus.code, bus);
-    let key, span;
+    let key!: number,
+      span!: { from: number; cars: any; step: number; to?: any };
     for (let i = 0; i < line.time.length; i++) {
       const next = cell(
         Math.floor(line.x[i] / size),
@@ -55,9 +73,9 @@ export function busService(data, active, make, release, signal, share) {
       span.to = line.time[i + 1] ?? line.lap;
     }
   }
-  const available = [];
+  const available: any[] = [];
   // Where the player who has a bus has it now, or null for our own.
-  function told(bus, clock) {
+  function told(bus: any, clock: number) {
     const delay = share?.follow(bus.code, clock);
     if (delay === undefined) return null;
     const { line, phase, code, kind } = bus;
@@ -69,14 +87,14 @@ export function busService(data, active, make, release, signal, share) {
     real.cap = real.stop ? 0 : signal(real, clock);
     return real;
   }
-  const away = (o, focus) => Math.hypot(o.x - focus.x, o.z - focus.z);
-  function start(bus, clock) {
+  const away = (o: Car, focus: Car) => Math.hypot(o.x - focus.x, o.z - focus.z);
+  function start(bus: any, clock: number) {
     bus.active = true;
     bus.last = clock;
     active.push(bus);
   }
   // A bus that another player has can be near here at any time of its lap.
-  function arrivals(clock, focus) {
+  function arrivals(clock: number, focus: Car) {
     for (const code of share.records.keys()) {
       const bus = fleet.get(code);
       if (!bus || bus.active) continue;
@@ -93,8 +111,8 @@ export function busService(data, active, make, release, signal, share) {
   }
   // Drive to where the player who has the bus says it is. It speeds up,
   // slows down or waits, and only moves at once where nobody sees it.
-  function follow(bus, real, focus, rider) {
-    const { delay } = real;
+  function follow(bus: any, real: Car, focus: Car, rider: number) {
+    const { delay } = real as any;
     const { lap } = bus.line;
     bus.delay += lap * Math.round((delay - bus.delay) / lap);
     const { step, nominal } = bus;
@@ -120,7 +138,7 @@ export function busService(data, active, make, release, signal, share) {
     }
     bus.rate = rate;
   }
-  function tick(clock, player, objects) {
+  function tick(clock: number, player: any, objects: any) {
     if (clock < now - 0.5 || clock - now > 0.4) {
       const restart = !share || clock < now || clock - now > 3;
       for (const bus of active) {
@@ -237,6 +255,6 @@ export function busService(data, active, make, release, signal, share) {
     }
   }
   tick.routes = guide.routes;
-  tick.label = (player) => guide.label(player, now);
+  tick.label = (player: any) => guide.label(player, now);
   return tick;
 }

@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t, PI } from "./build.ts";
 import { detail, sign } from "./health-detail.ts";
 import { foldingTable, mobileChair, screen } from "./health-teaching.ts";
@@ -7,7 +8,7 @@ const [one, two, level, four] = expFloors;
 const frame = 0x7b858a,
   top = 0xe2e2da,
   black = 0x25292a;
-function stool(b, x, z, y = level) {
+function stool(b: Build, x: number, z: number, y = level) {
   b.pole(x, y + 0.637, z, 0.36, 0.055, 0x83563a);
   b.pole(x, y + 0.334, z, 0.069, 0.584, frame);
   for (let i = 0; i < 3; i++) {
@@ -20,7 +21,7 @@ function stool(b, x, z, y = level) {
     );
   }
 }
-function station(b, x, z) {
+function station(b: Build, x: number, z: number) {
   b.box(x, level + 0.887, z, 1.575, 0.05, 0.733, top);
   for (const s of [-1, 1]) {
     b.box(x + s * 0.654, level + 0.424, z, 0.086, 0.876, 0.571, frame);
@@ -44,7 +45,7 @@ function station(b, x, z) {
     .between(level - 0.133, level + 1.414)
     .rect(x, z + 0.163, 1.603, 1.128, false);
 }
-function cycling(b, x, z) {
+function cycling(b: Build, x: number, z: number) {
   const dark = 0x313637;
   for (const s of [-0.541, 0.541])
     b.box(x + s, level + 0.083, z, 0.091, 0.063, 0.594, dark);
@@ -115,7 +116,7 @@ function cycling(b, x, z) {
   );
   b.walls.between(level - 0.19, level + 1.261).rect(x, z, 1.271, 0.73, false);
 }
-function lockers(b, x, z, n, facing) {
+function lockers(b: Build, x: number, z: number, n: number, facing: number) {
   for (let j = 0; j < n; j++) {
     const v = z + 0.411 * j;
     b.box(
@@ -163,7 +164,7 @@ function lockers(b, x, z, n, facing) {
     .rect(x, z + (0.411 * (n - 1)) / 2, 0.566, n * 0.411);
 }
 
-function teaching(b) {
+function teaching(b: Build) {
   const w = b.walls.between(level - 0.167, level + 1.956);
   for (const [l, r, n, s] of [
     [-54.727, -45.918, -357.938, -345.112],
@@ -251,7 +252,7 @@ function teaching(b) {
       for (const s of [-1, 1]) stool(b, x + s * 0.361, z + 0.673);
     }
 }
-function anatomy(b) {
+function anatomy(b: Build) {
   const w = b.walls.between(level - 0.171, level + 2.273);
   lockers(b, -46.378, -334.781, 12, 1);
   lockers(b, -40.203, -334.781, 12, -1);
@@ -332,7 +333,7 @@ function anatomy(b) {
     );
   w.rect(-43.461, -325.945, 4.821, 0.594);
 }
-function northWindow(b) {
+function northWindow(b: Build) {
   // The north-facing bay between the seminar room and the brick pier
   // is visible from the sidewalk behind the main screen.
   for (const x of [-38.636, -35.302, -31.968, -28.634]) {
@@ -354,7 +355,7 @@ function northWindow(b) {
     b.box(x, four + 2.033, -353.745, 0.143, 4.064, 8.548, plasterColour);
 }
 const plasterColour = 0xe8e4dc;
-export function expLabs(b) {
+export function expLabs(b: Build) {
   detail(b, "EXP third-floor teaching", -40.33, 11.105, -349.118, 38, teaching);
   detail(b, "EXP 3683", -50.636, 11.127, -329.812, 24, anatomy, 9.125, 14.642);
   detail(b, "EXP north rooms", -43.206, 7.335, -354.317, 32, northWindow);

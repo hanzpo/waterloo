@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { keepRight } from "./north-gate-fixtures.ts";
 import { DoubleSide, MeshBasicMaterial } from "three";
 import { canvas, PI, textures as t } from "./build.ts";
@@ -8,13 +10,13 @@ import { campusCount, campusPhase, states } from "./campus-signals.ts";
 const pixel = 24;
 const W = pixel * states.length,
   H = pixel * 14;
-function lens(g, x, y, color) {
+function lens(g: CanvasRenderingContext2D, x: number, y: number, color: string) {
   g.beginPath();
   g.arc(x, y, 9.72, 0, PI * 2);
   g.fillStyle = color;
   g.fill();
 }
-function walk(g, x, y, kind) {
+function walk(g: CanvasRenderingContext2D, x: number, y: number, kind: string) {
   if (kind === " ") return;
   g.save();
   g.translate(x, y);
@@ -60,7 +62,7 @@ function walk(g, x, y, kind) {
   }
   g.restore();
 }
-function paint(g, w, h) {
+function paint(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#151919";
   g.fillRect(0, 0, w, h);
   const lamp = ["#ff3b29", "#ffc330", "#42eba6"];
@@ -97,7 +99,7 @@ function paint(g, w, h) {
     walk(g, x, 13.5 * pixel, state[7]);
   });
 }
-function numbers(g, w, h) {
+function numbers(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#101a19";
   g.fillRect(0, 0, w, h);
   g.font = "bold 22px Arial";
@@ -109,8 +111,8 @@ function numbers(g, w, h) {
 // One material for every face at the junction and one small strip of
 // numerals per walking direction. Only the UV offset changes. No redraw
 // of the signs or per-lamp update on the main loop.
-function signalFaces(b, location, key) {
-  function sheet(w, h, draw, offset) {
+function signalFaces(b: Build, location: string, key: string) {
+  function sheet(w: number, h: number, draw: (g: any, w: any, h: any) => void, offset: () => number) {
     const map = canvas(w, h, draw);
     const m = new MeshBasicMaterial({
       map,
@@ -131,13 +133,13 @@ function signalFaces(b, location, key) {
       () => campusCount(key, side) / 25,
     ),
   );
-  const uv = (y, n, w = W, h = H) => [
+  const uv = (y: number, n: number, w = W, h = H): [[number, number], [number, number], [number, number], [number, number]] => [
     [1 / w, 1 - (y + n - 1) / h],
     [(pixel - 1) / w, 1 - (y + n - 1) / h],
     [(pixel - 1) / w, 1 - (y + 1) / h],
     [1 / w, 1 - (y + 1) / h],
   ];
-  function quad(at, y, offset, w, h, m, region) {
+  function quad(at: (a: number, offset: number) => any, y: number, offset: number, w: number, h: number, m: MeshBasicMaterial, region: number[][]) {
     const [x, z] = at(-w / 2, offset),
       [u, v] = at(w / 2, offset);
     b.face(
@@ -156,7 +158,7 @@ function signalFaces(b, location, key) {
   shade.side = DoubleSide;
   return {
     shade,
-    driver(at, y, n, dir) {
+    driver(at: (a: number, offset: number) => any, y: number, n: number, dir: number) {
       quad(
         at,
         y,
@@ -167,7 +169,7 @@ function signalFaces(b, location, key) {
         uv(dir * pixel * 4, n * pixel),
       );
     },
-    walker(at, y, dir) {
+    walker(at: (a: number, offset: number) => any, y: number, dir: number) {
       quad(
         at,
         y + 0.19,
@@ -193,7 +195,7 @@ function signalFaces(b, location, key) {
 const charcoal = 0x252a2b,
   ochre = 0xe19a31,
   silver = 0x888e88;
-function straight(b, a, c, w, color) {
+function straight(b: Build, a: number[], c: number[], w: number, color: number) {
   const [x, y, z] = a,
     dx = c[0] - x,
     dy = c[1] - y,
@@ -211,7 +213,7 @@ function straight(b, a, c, w, color) {
     Math.atan2(dy, Math.hypot(dx, dz)),
   );
 }
-function support(b, x, z, h, concrete = false) {
+function support(b: Build, x: number, z: number, h: number, concrete = false) {
   const y = northGrade(x, z) ?? 0;
   const r = concrete ? 0.173 : 0.132;
   turn(b, concrete ? t.pebbled : t.zinc, x, y, z, [
@@ -221,7 +223,7 @@ function support(b, x, z, h, concrete = false) {
   if (!concrete) b.box(x, y + 0.074, z, 0.39, 0.176, 0.39, 0x7e8180);
   post(b, x, z, r, h);
 }
-function arm(b, pole, end, width = 0.08) {
+function arm(b: Build, pole: number[], end: number[], width = 0.08) {
   const [x, y, z] = pole,
     [u, v, w] = end;
   const d = Math.hypot(x - u, z - w),
@@ -230,7 +232,7 @@ function arm(b, pole, end, width = 0.08) {
   straight(b, [x, y - rise, z], high, width, silver);
   straight(b, high, end, width * 0.861, silver);
 }
-function lantern(b, f, c, x, z, y, angle, left = false) {
+function lantern(b: Build, f: { shade: MeshStandardMaterial; driver: (at: any, y: any, n: any, dir: any) => void; walker: (at: any, y: any, dir: any) => void }, c: number, x: number, z: number, y: number, angle: number, left = false) {
   const n = left ? 4 : 3,
     at = frame(x, z, angle);
   const h = n * 0.305;
@@ -241,9 +243,9 @@ function lantern(b, f, c, x, z, y, angle, left = false) {
   // A single rolled sheet over each lens, open on the underside.
   for (let i = 0; i < n; i++) {
     const top = y + h * 0.5 - 0.004 - i * 0.305;
-    const pts = [],
-      uv = [],
-      idx = [];
+    const pts: number[][] = [],
+      uv: number[][] = [],
+      idx: number[] = [];
     for (const [r, k, v] of [
       [-0.14, -0.158, 0.245],
       [-0.112, -0.054, 0.33],
@@ -262,7 +264,7 @@ function lantern(b, f, c, x, z, y, angle, left = false) {
     b.face(pts, f.shade, uv, idx);
   }
 }
-function motor(b, f, dir, at, end, left = false, rotation = 0) {
+function motor(b: Build, f: ReturnType<typeof signalFaces>, dir: number, at: number[], end: number[], left = false, rotation = 0) {
   const [x, z] = at,
     [u, v, y] = end;
   const high = y + (left ? 0.7 : 0.553);
@@ -279,7 +281,7 @@ function motor(b, f, dir, at, end, left = false, rotation = 0) {
     left,
   );
 }
-function pedestrian(b, f, dir, at, to, y = 3.142, rotation = 0) {
+function pedestrian(b: Build, f: ReturnType<typeof signalFaces>, dir: number, at: number[], to: number[], y = 3.142, rotation = 0) {
   const [x, z] = to,
     a = [-PI / 2, PI / 2, 0, PI][dir] + rotation;
   const p = frame(x, z, a);
@@ -294,7 +296,7 @@ function pedestrian(b, f, dir, at, to, y = 3.142, rotation = 0) {
     b.box(k, y + offset, w, 0.376, 0.02, 0.199, charcoal, a);
   }
 }
-export function islandSign(b, x, z, a) {
+export function islandSign(b: Build, x: number, z: number, a: number) {
   keepRight(b, x, z, a);
   const at = frame(x, z, a);
   const [u, v] = at(0, 0.032);
@@ -324,8 +326,8 @@ export function islandSign(b, x, z, a) {
     48,
   );
 }
-function noEntry(b, x, z, a) {
-  const y = northGrade(x, z);
+function noEntry(b: Build, x: number, z: number, a: number) {
+  const y = northGrade(x, z)!;
   const at = frame(x, z, a);
   b.box(x, y + 0.774, z, 0.047, 1.618, 0.043, 0x9a9e9d, a);
   const [u, v] = at(0, 0.033);
@@ -356,7 +358,7 @@ function noEntry(b, x, z, a) {
   );
   post(b, x, z, 0.038, 1.675);
 }
-function lights(b, poles) {
+function lights(b: Build, poles: number[][]) {
   const [northwest, northeast, west, east] = poles;
   for (const [foot, dx, dz, h] of [
     [northwest, 2.64, 0.01, 7.771],
@@ -364,13 +366,13 @@ function lights(b, poles) {
     [west, 0.079, 3.088, 8.179],
     [east, 0.021, -3.299, 8.191],
   ]) {
-    const [x, z] = foot,
+    const [x, z] = foot as any,
       u = x + dx,
       v = z + dz;
     arm(b, [x, h, z], [u, h, v], 0.07);
-    const a = -Math.atan2(dz, dx);
-    b.box(u, h - 0.026, v, 0.527, 0.109, 0.285, 0x81837c, a);
-    b.box(u, h - 0.093, v, 0.419, 0.036, 0.223, 0xe8e2cb, a);
+    const a = -Math.atan2(dz as any, dx as any);
+    b.box(u, (h as number) - 0.026, v, 0.527, 0.109, 0.285, 0x81837c, a);
+    b.box(u, (h as number) - 0.093, v, 0.419, 0.036, 0.223, 0xe8e2cb, a);
   }
   // Concrete utility poles carry the overhead along the campus walk.
   // Keep the lowest bundle above both separate mast arms.
@@ -388,10 +390,10 @@ function lights(b, poles) {
     }
   }
 }
-function streetHardware(b, sw, se) {
+function streetHardware(b: Build, sw: number[], se: number[]) {
   // Cabinet, foot plate, button and public-facing placard.
   const [x, z] = sw,
-    y = northGrade(x, z);
+    y = northGrade(x, z)!;
   b.box(x - 0.167, y + 1.482, z + 0.157, 0.537, 1.24, 0.274, 0x82857d);
   b.box(x - 0.167, y + 2.127, z + 0.151, 0.579, 0.055, 0.316, 0x707572);
   b.box(x + 0.119, y + 1.377, z - 0.102, 0.154, 0.278, 0.095, 0xc2922b, 0.491);
@@ -427,15 +429,15 @@ function streetHardware(b, sw, se) {
 
 // The two Columbia intersections use the same Region signal hardware.
 // Their offsets, cycle lengths and pedestrian clearances are independent.
-export function signalSet(b, location, key, rotation = 0) {
+export function signalSet(b: Build, location: string, key: string, rotation = 0) {
   const f = signalFaces(b, location, key);
   return {
-    motor: (dir, at, end, left) => motor(b, f, dir, at, end, left, rotation),
-    pedestrian: (dir, at, to, y) => pedestrian(b, f, dir, at, to, y, rotation),
+    motor: (dir: number, at: [number, number], end: number[], left?: boolean) => motor(b, f, dir, at, end, left, rotation),
+    pedestrian: (dir: number, at: number[], to: number[], y: number) => pedestrian(b, f, dir, at, to, y, rotation),
   };
 }
 
-export function columbiaSignals(b) {
+export function columbiaSignals(b: Build) {
   const f = signalFaces(b, "Columbia", "columbiaHagey");
   const sw = [-4.83, -439.881],
     se = [40.667, -443.203],
@@ -445,14 +447,14 @@ export function columbiaSignals(b) {
     east = [42.31, -454.74];
   const south = [15.192, -434.886],
     north = [14.042, -479.511];
-  support(b, ...sw, 7.325);
-  support(b, ...se, 8.752, true);
-  support(b, ...nw, 8.783, true);
-  support(b, ...ne, 7.132);
-  support(b, ...west, 7.03);
-  support(b, ...east, 7.071);
-  support(b, ...north, 6.317);
-  support(b, ...south, 7.773);
+  support(b, ...(sw as [number, number]), 7.325);
+  support(b, ...(se as [number, number]), 8.752, true);
+  support(b, ...(nw as [number, number]), 8.783, true);
+  support(b, ...(ne as [number, number]), 7.132);
+  support(b, ...(west as [number, number]), 7.03);
+  support(b, ...(east as [number, number]), 7.071);
+  support(b, ...(north as [number, number]), 6.317);
+  support(b, ...(south as [number, number]), 7.773);
   // Median heads carry protected arrows. Hagey also repeats the arrow
   // over the far-side left approach.
   motor(b, f, 0, east, [42.061, -453.917, 5.562], true);
@@ -461,8 +463,8 @@ export function columbiaSignals(b) {
   motor(b, f, 1, nw, [-11.936, -463.256, 5.356]);
   const nwl = [-1.839, -480.732],
     nel = [28.289, -480.293];
-  support(b, ...nwl, 7.942, true);
-  support(b, ...nel, 7.946, true);
+  support(b, ...(nwl as [number, number]), 7.942, true);
+  support(b, ...(nel as [number, number]), 7.946, true);
   motor(b, f, 2, nwl, [0.683, -480.724, 5.228], true);
   motor(b, f, 2, north, [14.595, -478.936, 5.185], true);
   motor(b, f, 2, nel, [25.616, -480.342, 5.298]);
@@ -471,8 +473,8 @@ export function columbiaSignals(b) {
   motor(b, f, 3, se, [36.556, -442.573, 5.374], true);
   const left = [-10.537, -471.764],
     right = [38.974, -472.536];
-  support(b, ...left, 3.841);
-  support(b, ...right, 3.817);
+  support(b, ...(left as [number, number]), 3.841);
+  support(b, ...(right as [number, number]), 3.817);
   pedestrian(b, f, 0, se, [39.871, -442.438]);
   pedestrian(b, f, 0, right, [38.763, -471.402]);
   pedestrian(b, f, 1, sw, [-5.053, -441.162]);

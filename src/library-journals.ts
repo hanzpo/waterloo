@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
 import { serviceFront } from "./porter-fixed.ts";
 import { westernStudies } from "./porter-study.ts";
 import { PI } from "./build.ts";
@@ -13,7 +15,7 @@ import { levels } from "./library-floor.ts";
 
 const violet = "#373169",
   pewter = 0x8f8c8c;
-function westWing(b, h) {
+function westWing(b: Build, h: number) {
   westernStudies(b, h);
   computers(b, 45.074, 166.142, 3.61, 0, 2);
   b.box(46.723, 0.164, 168.512, 1.829, 0.183, 0.751, 0x3c3c41);
@@ -35,8 +37,9 @@ function westWing(b, h) {
     "#292821",
   );
 }
-function studyHub(b, h) {
-  const wall = (x, z, u, v) => partition(b, [x, z], [u, v], h);
+function studyHub(b: Build, h: number) {
+  const wall = (x: number, z: number, u: number, v: number) =>
+    partition(b, [x, z], [u, v], h);
   wall(49.535, 165.491, 49.535, 177.161);
   wall(49.535, 177.161, 67.269, 177.161);
   wall(49.535, 177.161, 49.535, 179.253);
@@ -104,7 +107,7 @@ function studyHub(b, h) {
     true,
   );
 }
-export function third(b, world, h) {
+export function third(b: Build, world: World, h: number) {
   westWing(b, h);
   studyHub(b, h);
   frontages(b, h);
@@ -113,7 +116,7 @@ export function third(b, world, h) {
   sandbox(b);
   sims(b);
   seating(b);
-  const rows = (start, end, z, count) => {
+  const rows = (start: number, end: number, z: number, count: number) => {
     for (let j = 0; j < count; j++)
       range(b, (start + end) * 0.5, z + j * 1.495, end - start, 0, 6, true);
   };

@@ -12,11 +12,13 @@ const bytes = readFileSync(
 );
 async function load() {
   const previous = globalThis.self;
-  globalThis.self = globalThis;
+  globalThis.self = globalThis as any;
   try {
     return await new GLTFLoader()
       .setMeshoptDecoder(MeshoptDecoder)
-      .setKTX2Loader({ load: (_, done) => done(new T.Texture()) })
+      .setKTX2Loader({
+        load: (_: any, done: any) => done(new T.Texture() as any),
+      } as any)
       .parseAsync(
         bytes.buffer.slice(
           bytes.byteOffset,
@@ -25,29 +27,29 @@ async function load() {
         "",
       );
   } finally {
-    if (previous === undefined) delete globalThis.self;
+    if (previous === undefined) delete (globalThis as any).self;
     else globalThis.self = previous;
   }
 }
 const model = await load();
 const atRest = { x: 0, y: 0, z: 0, angle: 0 };
-function visible(bus) {
+function visible(bus: ReturnType<typeof createBus>) {
   let triangles = 0,
     calls = 0;
   bus.root.traverseVisible((o) => {
-    if (!o.isMesh) return;
+    if (!(o as any).isMesh) return;
     calls++;
-    triangles += (o.geometry.index.count / 3) * (o.count ?? 1);
+    triangles += ((o as T.Mesh).geometry.index!.count / 3) * (o.count ?? 1);
   });
   return { triangles, calls };
 }
 
 test("Route 30 shares one packed fleet, with independent controls and fleet numbers", async () => {
   const world = { group: new T.Group() };
-  const traffic = roadTraffic(world);
+  const traffic = roadTraffic(world as any);
   let requests = 0;
   const loader = {
-    async loadAsync(path) {
+    async loadAsync(path: any) {
       assert.equal(path, "/art/GRT-LFS.glb");
       requests++;
       return model;
@@ -56,11 +58,11 @@ test("Route 30 shares one packed fleet, with independent controls and fleet numb
   await Promise.all([traffic.loadBuses(loader), traffic.loadBuses(loader)]);
   assert.equal(requests, 1);
   const [a, b] = traffic.plan.vehicles
-    .filter((c) => c.kind === "bus")
-    .map((c) => c.mesh);
+    .filter((c: any) => c.kind === "bus")
+    .map((c: any) => c.mesh);
   assert.ok(a.root.getObjectByName("Roster"));
   assert.ok(b.root.getObjectByName("Spare"));
-  const get = (bus, n) => bus.root.getObjectByName(n);
+  const get = (bus: any, n: string) => bus.root.getObjectByName(n);
   assert.equal(get(a, "Body").geometry, get(b, "Body").geometry);
   assert.equal(get(a, "Chair").count, 34);
   assert.equal(get(a, "Glass").material.depthWrite, false);
@@ -87,8 +89,8 @@ test("Route 30 shares one packed fleet, with independent controls and fleet numb
   for (const [key, z] of [
     ["Steer", lfs.front],
     ["Dual", lfs.rear],
-  ]) {
-    const o = model.scene.getObjectByName(key);
+  ] as [string, number][]) {
+    const o = model.scene.getObjectByName(key)!;
     for (const anchor of o.userData.anchors)
       assert.ok(Math.abs(anchor[2] - z) < 0.001);
   }
@@ -142,8 +144,11 @@ test("One distant draw, with hysteresis and the current pose on return", () => {
     assert.deepEqual(visible(bus), far);
     bus.detail(reach - 1, phone);
     bus.update({ ...atRest, x: 20, open: 1, brake: true });
-    assert.ok(bus.root.getObjectByName("Stop").material.emissiveIntensity > 1);
-    assert.ok(!bus.root.getObjectByName("Range").visible);
+    assert.ok(
+      ((bus.root.getObjectByName("Stop")! as T.Mesh).material as any)
+        .emissiveIntensity > 1,
+    );
+    assert.ok(!bus.root.getObjectByName("Range")!.visible);
     bus.dispose();
   }
 });

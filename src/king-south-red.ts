@@ -1,10 +1,13 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { balcony, king, site } from "./king-south-kit.ts";
 
 const pane = [0xc3cbce, 0xe8e8de, 0xa8b3b4, 0xd1dadd, 0xfcf8f1];
 const chalk = 0xdeddd7;
 const floors = [4.51, 7.83, 11.15, 14.47];
 
-function shop(kit, fine, a, b, name) {
+function shop(kit: ReturnType<typeof site>, fine: FrontageMesh, a: number, b: number, name: string) {
   const bay = kit.rect(15.54, a, 18.48, b);
   const w = b - a;
   const f = kit.sides(bay, -0.08, 11.88, "wine", 0xfae9e5, true, 2.58, 3)[1];
@@ -25,7 +28,7 @@ function shop(kit, fine, a, b, name) {
   trim.box(-0.078, w + 0.078, 11.864, 12.02, 0, 0.126, chalk);
 }
 
-function westFace(mesh, kit, fine, f) {
+function westFace(mesh: FrontageMesh, kit: ReturnType<typeof site>, fine: FrontageMesh, f: Frontage) {
   const a = 21.96;
   const cuts = [a, 25.07, 33.87, 43.82, 53.54, 63.27];
   shop(kit, fine, cuts[1], cuts[2], "robins");
@@ -48,7 +51,7 @@ function westFace(mesh, kit, fine, f) {
   }
 }
 
-function corner(mesh, kit, fine, ring, faces) {
+function corner(mesh: FrontageMesh, kit: ReturnType<typeof site>, fine: FrontageMesh, ring: Point[], faces: Frontage[]) {
   const [north, corner, tower] = faces;
   corner.panel(0.46, corner.length - 0.46, 0.627, 3.55, "redLobby", 0.06);
   corner.panel(0.18, corner.length - 0.18, 3.55, 4.97, "redSign", 0.061);
@@ -71,7 +74,7 @@ function corner(mesh, kit, fine, ring, faces) {
 
 // North of the ION platform the older Allen sidewalk is 16 cm high.
 // The lower promenade starts where the city pavement takes over.
-function pavement(mesh, fine, kit) {
+function pavement(mesh: FrontageMesh, fine: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, block } = kit;
   const lip = [
     [22, 13.14], [22, 7.785], [18.602, 7.817], [16.82, 8.659], [14.851, 10.235],
@@ -99,7 +102,7 @@ function pavement(mesh, fine, kit) {
   bench.stop(0.14, 1.81, -0.018, 0.275);
 }
 
-export function redCondo(mesh, fine) {
+export function redCondo(mesh: FrontageMesh, fine: FrontageMesh) {
   const kit = site(mesh, king);
   const { rect, p, sides, block } = kit;
   const plan = [

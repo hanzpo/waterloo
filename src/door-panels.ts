@@ -1,3 +1,4 @@
+import type { Door } from "./types.ts";
 import * as T from "three";
 import { Build, PI, texture, textures as t } from "./build.ts";
 import {
@@ -10,7 +11,7 @@ import {
 } from "./door-joinery.ts";
 
 const silver = 0xb4afa5;
-let veneer;
+let veneer: T.MeshStandardMaterial;
 export function maple() {
   if (!veneer) {
     const map = texture("art/white_maple_veneer-Diffuse"),
@@ -31,7 +32,7 @@ export function maple() {
 // A flush leaf with a cut-through vision panel. The veneer follows a
 // single grain across both faces, including above and below the cut.
 // Coordinates are fractions of the leaf, with the latch on the right.
-export function panelSection(left, right, bottom, top) {
+export function panelSection(left: number, right: number, bottom: number, top: number) {
   const a = [
     [-0.5, 0],
     [0.5, 0],
@@ -44,10 +45,10 @@ export function panelSection(left, right, bottom, top) {
     [right - 0.5, top],
     [left - 0.5, top],
   ];
-  const pos = [],
-    uv = [],
-    indices = [];
-  function quad(p, q, r, s) {
+  const pos: number[] = [],
+    uv: number[] = [],
+    indices: number[] = [];
+  function quad(p: number[], q: number[], r: number[], s: number[]) {
     const i = pos.length / 3;
     for (const [x, y, z] of [p, q, r, s]) {
       pos.push(x, y, z);
@@ -83,14 +84,14 @@ export function panelSection(left, right, bottom, top) {
 // Hand and latch are always relative to the hinge rather than the viewer.
 // A single pane sits in a rebated opening behind a narrow glazing bead.
 export function flushPanel(
-  b,
-  side,
-  w,
-  bottom,
-  top,
-  panel,
-  colour,
-  finish,
+  b: Build,
+  side: number,
+  w: number,
+  bottom: number,
+  top: number,
+  panel: ReturnType<typeof panelSection>,
+  colour: number,
+  finish: T.MeshStandardMaterial,
   bead = 0x55534c,
 ) {
   const h = top - bottom;
@@ -146,7 +147,9 @@ export function flushPanel(
 
 // Return depths are measured from the jamb face. Leave glass around
 // the frame when a bay is wider than the clear pair and its two stops.
-export function insetFrame(b, d, p) {
+export interface Kit { high: number; crown: any; colour: any; backing?: number; returnDepth?: number; glass?: T.MeshStandardMaterial; sidelights?: boolean; headDepth?: number; sillRecess?: number }
+
+export function insetFrame(b: Build, d: Door, p: Kit) {
   const { colour, high, crown, backing, glass, headDepth = 0.147, sillRecess = 0 } = p;
   const { width, clear, post } = d;
   const extra = (width - clear) / 2;
@@ -185,7 +188,7 @@ export function insetFrame(b, d, p) {
           0,
           t.zinc,
         );
-        pane(b, middle - (s * end) / 2, high / 2, 0, opening, high, glass);
+        pane(b, middle - (s * end) / 2, high / 2, 0, opening, high, glass!);
         rail(
           b,
           middle - (s * end) / 2,
@@ -209,7 +212,7 @@ export function insetFrame(b, d, p) {
       }
     }
   }
-  const divisions = [];
+  const divisions: number[] = [];
   if (post) {
     const n = d.banks ?? 2;
     for (let i = 1; i < n; i++) {
@@ -243,7 +246,7 @@ export function insetFrame(b, d, p) {
         );
       for (const x of divisions)
         b.box(x, y, 0, post, rise, 0.145, colour, 0, 0, 0, t.zinc);
-      pane(b, 0, y, -0.009, width - 0.121, rise, glass);
+      pane(b, 0, y, -0.009, width - 0.121, rise, glass!);
     }
   }
   if (d.assist) {
@@ -289,7 +292,7 @@ function gasket() {
 const seal = gasket(),
   rubber = new T.MeshStandardMaterial({ roughness: 0.88, side: T.DoubleSide });
 
-export function fullLight(side, w, high, p) {
+export function fullLight(side: number, w: number, high: number, p: { glass: T.MeshStandardMaterial; colour: any; stile: number; foot: number; top: number; label?: any; sill?: any }) {
   const b = new Build(Infinity);
   const { stile, foot, top, colour, glass } = p;
   const x = -side * w * 0.5;
@@ -318,7 +321,7 @@ export function fullLight(side, w, high, p) {
   return b;
 }
 
-export function panicPair(b, w, side, face = 1) {
+export function panicPair(b: Build, w: number, side: number, face = 1) {
   const x = (-side * w) / 2,
     latch = -side * (w - 0.079);
   b.box(

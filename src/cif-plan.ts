@@ -2,7 +2,7 @@
 
 // Name, centre X/Z, heading, width, sill, internal, pairs, dark frame.
 // prettier-ignore
-export const doors = [
+export const doors: [string, number, number, number, number, number, number, number, number][] = [
   ["Icefield Arena · Spectator doors",-99.2323,-627.5077,-2.3562,3.77,4.8,1,2,1],
   ["Main doors",-85.89,-601.17,2.3562,4.504,4.8,0,2,0],
   ["Arena doors",-89.02,-619.347,1.5708,1.98,4.8,0,1,0],

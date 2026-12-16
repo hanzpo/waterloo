@@ -1,3 +1,6 @@
+import type { GroundSheet } from "./types.ts";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 // Private returns terminate at the existing, clipped OSM ribbons.
 // Coordinates use the same local axes as each building.
 const returns = [
@@ -75,14 +78,14 @@ const returns = [
   ],
 ];
 
-export function forecourts(id, mesh, { p }, path, road) {
+export function forecourts(id: number, mesh: FrontageMesh, { p }: { p: (u: number, v: number) => Point }, path: GroundSheet, road: GroundSheet) {
   for (const [walk, ...row] of returns[id]) {
-    const ring = [];
+    const ring: Point[] = [];
     for (let i = 0; i < row.length; i += 2) ring.push(p(row[i], row[i + 1]));
     if (walk) path.polygon(ring, 0.019);
     else road.polygon(ring, 0.022);
   }
-  function row(u, v, n, step, depth, vertical = false) {
+  function row(u: number, v: number, n: number, step: number, depth: number, vertical = false) {
     for (let i = 0; i <= n; i++) {
       const x = vertical ? u : u + i * step;
       const z = vertical ? v + i * step : v;

@@ -1,3 +1,9 @@
+import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { Car, SceneMesh } from "./types.ts";
+import type { Scene } from "three";
+import type { World } from "./world.ts";
+
+import type { actorLibrary } from "./actor-library.ts";
 import { canvas } from "./build.ts";
 import { lockerEnamel } from "./pac-locker-art.ts";
 import {poolDetail} from "./pac-pool.ts";
@@ -18,7 +24,7 @@ export const pacMillwork = {
   file: "PAC-East",
   radius: 34,
   minY: -3.66,
-  install(scene) {
+  install(scene: Group) {
     scene.name = "PAC East · desks and changing rooms";
     scene.position.set(x, 0, z);
     scene.rotation.y = pacFrame.angle;
@@ -36,7 +42,7 @@ export const pacMillwork = {
   },
 };
 
-function attendant(group, cast, u, v, y, a, look, colour, phase) {
+function attendant(group: any, cast: ReturnType<typeof actorLibrary>, u: number, v: number, y: number, a: number, look: number, colour: string | undefined, phase: number) {
   const staff = new Player();
   const actor = cast.make(look, false, colour);
   const root = new Group();
@@ -49,7 +55,7 @@ function attendant(group, cast, u, v, y, a, look, colour, phase) {
   staff.time = phase;
   const pose = studentPose(actor, staff, () => y);
   let elapsed = 0;
-  return (p, dt) => {
+  return (p: Car, dt: number) => {
     const dx = p.x - x,
       dz = p.z - z;
     const r = Math.hypot(dx, dz);
@@ -75,18 +81,18 @@ function attendant(group, cast, u, v, y, a, look, colour, phase) {
   };
 }
 
-export function recreation(world, loader, cast, light) {
+export function recreation(world: World, loader: GLTFLoader, cast: ReturnType<typeof actorLibrary>, light: (root: any) => void) {
   for (const item of [pacMillwork, arenaDetail,poolDetail,...exerciseKits])
     furnishRoom(world, loader, {
       ...item,
-      install(scene) {
+      install(scene: any) {
         const root = item.install(scene);
         // Separate the floors at the solid lobby slab. Lower lockers
         // and the upstairs tills share a download and a light volume.
         if(item===pacMillwork){
-          const desk=root.getObjectByName("CampusRec");
-          const rooms=root.getObjectByName("PACLockers");
-          world.details.push((eye)=>{
+          const desk=root.getObjectByName("CampusRec")!;
+          const rooms=root.getObjectByName("PACLockers")!;
+          world.details!.push((eye)=>{
             if(!root.visible)return;
             desk.visible=eye.y>-.86;
             rooms.visible=eye.y<.518;
@@ -96,8 +102,8 @@ export function recreation(world, loader, cast, light) {
         return root;
       },
     });
-  let staff;
-  return (p, dt) => {
+  let staff: ((p: any, dt: any) => void)[];
+  return (p: Car, dt: number) => {
     if (!staff && (p.x - x) ** 2 + (p.z - z) ** 2 < 20 ** 2 && p.y < 5) {
       staff = [
         attendant(

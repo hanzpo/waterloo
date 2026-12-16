@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
+import type { alongRail } from "./laurel-south.ts";
 import { textures as t } from "./build.ts";
 import { railPoint as at, railYaw } from "./university-rail.ts";
 import { ringGrade } from "./ring-grade.ts";
@@ -39,13 +42,17 @@ const service=[
   [-29.368,-42.939],[-28.964,-41.424]
 ];
 
-export function plazaBend(b, p, q) {
+export function plazaBend(
+  b: Build,
+  p: ReturnType<typeof ringPaving>,
+  q: ReturnType<typeof alongRail>,
+) {
   const { slab, paint, curb } = q;
   bendFixtures(b);
   slab([...east, ...west.slice().reverse()]);
   curb(east, 1);
   curb(west.slice(0, 5), -1);
-  curb([service.at(-1), ...west.slice(7)], -1);
+  curb([service.at(-1)!, ...west.slice(7)], -1);
   slab([...service, [-27.84, -41.338], [-27.82, -58.502]], t.road, 0.015);
   curb(service.slice(0, 9), -1);
   curb(service.slice(9), -1);
@@ -272,7 +279,7 @@ export function plazaBend(b, p, q) {
     [-37.733, 33.907, -0.583],
     [-45.816, 47.814, 2.376],
   ]) {
-    const pt = (x, z) => [
+    const pt = (x: number, z: number): [number, number] => [
       u + x * Math.cos(a) + z * Math.sin(a),
       v - x * Math.sin(a) + z * Math.cos(a),
     ];
@@ -281,20 +288,23 @@ export function plazaBend(b, p, q) {
   }
 }
 
-function bendFixtures(b) {
+function bendFixtures(b: Build) {
   const metal = t.zinc.clone();
   metal.color.set(0x91989a);
   // Diagonal steel rails only on the outside verge. The sections end
   // at the two ramps and step back around the black hydrant turnout.
-  const rail = (path) => {
+  const rail = (path: number[][]) => {
     for (let i = 1; i < path.length; i++) {
-      const a = at(...path[i - 1]),
-        c = at(...path[i]);
+      const a = at(...(path[i - 1] as [number, number])),
+        c = at(...(path[i] as [number, number]));
       const dx = c[0] - a[0],
         dz = c[1] - a[1],
         d = Math.hypot(dx, dz);
       const n = Math.round((d - 0.78) / 2.479);
-      const pt = (k) => [a[0] + (k * dx) / d, a[1] + (k * dz) / d];
+      const pt = (k: number): [number, number] => [
+        a[0] + (k * dx) / d,
+        a[1] + (k * dz) / d,
+      ];
       grille(
         b,
         metal,
@@ -394,7 +404,7 @@ function bendFixtures(b) {
   }
 }
 
-function pedestrian(g, w, h) {
+function pedestrian(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 120, h / 182);
   g.fillStyle = "#f2f0e6";
   g.fillRect(0, 0, 120, 182);

@@ -1,3 +1,7 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -30,21 +34,21 @@ const slab = [
   [-38.45, -19.35], [-39.73, -19.35], [-39.73, 19.63], [-38.45, 19.63],
 ];
 
-function circle(x, z, radius, n) {
+function circle(x: number, z: number, radius: number, n: number) {
   return Array.from({ length: n }, (_, i) => {
     const angle = i * Math.PI * 2 / n;
     return point(x + radius * Math.sin(angle), z + radius * Math.cos(angle));
   });
 }
 
-function column(mesh, x, z, y, top, r) {
+function column(mesh: FrontageMesh, x: number, z: number, y: number, top: number, r: number) {
   const ring = circle(x, z, r, 8);
   for (let i = 0; i < ring.length; i++)
     mesh.wall(ring[i], ring[(i + 1) % ring.length], y, top, "column");
   mesh.collision(point(x, z), point(x, z), r, y, top);
 }
 
-function soffit(mesh, f, left, right, back, front, y, n) {
+function soffit(mesh: FrontageMesh, f: Frontage, left: number, right: number, back: number, front: number, y: number, n: number) {
   const w = (right - left) / n;
   for (let i = 0; i < n; i++) {
     const a = left + i * w, b = left + (i + 1) * w;
@@ -52,7 +56,7 @@ function soffit(mesh, f, left, right, back, front, y, n) {
   }
 }
 
-function entrance(mesh, f, half, canopy, door) {
+function entrance(mesh: FrontageMesh, f: Frontage, half: number, canopy: number, door: string) {
   const h = 3.28;
   f.panel(-half, half, 0, h, door);
   f.panel(-half, half, h, under, "blind");
@@ -68,11 +72,11 @@ function entrance(mesh, f, half, canopy, door) {
     f.panel(sign * half - 0.045, sign * half + 0.045, 0, 4.035, "silverTrim", 0.022);
 }
 
-function groundFloor(mesh) {
+function groundFloor(mesh: FrontageMesh) {
   const north = mesh.face(point(0, -17.9), point(-8.8, -17.9));
   const west = mesh.face(point(-34.95, 0.15), point(-34.95, 10.95));
   const south = mesh.face(point(0, 17.94), point(1, 17.94));
-  function wall(f, a, b, skin) {
+  function wall(f: Frontage, a: number, b: number, skin: string) {
     const panes = Math.ceil((b - a) / (skin === "brick" ? 7.65 : 8.32));
     f.bays(a, b, -0.07, under, panes, 1, skin, 0, tone);
   }
@@ -81,14 +85,14 @@ function groundFloor(mesh) {
     [-14.2, -9.45, "brick"], [-9.45, -2.32, "return"],
     [2.32, 10.69, "return"], [10.69, 15.03, "brick"],
     [15.03, 31.64, "office"], [31.64, 34.95, "brick"],
-  ]) wall(north, a, b, skin);
+  ] as [number, number, string][]) wall(north, a, b, skin);
   north.stop(-34.98, 34.95);
   entrance(mesh, north, 2.32, 8.5, "entry");
   for (const [a, b, skin] of [
     [-34.95, -18.72, "office"], [-18.72, -15.86, "brick"], [-15.86, -9.94, "office"],
     [-9.94, -6.85, "brick"], [-6.85, 10.46, "return"], [10.46, 15.09, "brick"],
     [15.09, 30.86, "office"], [30.86, 34.98, "brick"],
-  ]) wall(south, a, b, skin);
+  ] as [number, number, string][]) wall(south, a, b, skin);
   south.stop(-34.95, 34.98);
   wall(west, -18.05, -12.66, "office");
   wall(west, -12.66, -1.54, "brick");
@@ -116,7 +120,7 @@ function groundFloor(mesh) {
   }
 }
 
-function hageyFront(mesh) {
+function hageyFront(mesh: FrontageMesh) {
   const east = mesh.face(point(41.53, 0.16), point(41.53, -0.84));
   const top = 11.03;
   east.panel(-9.96, 9.96, -0.14, top, "identity");
@@ -136,7 +140,7 @@ function hageyFront(mesh) {
   east.deck(-13.61, 13.61, -1.28, 0, top, "metal");
 }
 
-function shades(mesh, f) {
+function shades(mesh: FrontageMesh, f: Frontage) {
   const n = 17, width = f.length;
   for (const y of [8.93, 13.18]) {
     f.box(0.124, width - 0.124, y - 0.078, y, 0, 1.51, "trim", "silverTrim");
@@ -149,8 +153,8 @@ function shades(mesh, f) {
   f.panel(width - 11.76, width - 1.18, 13.62, 15.175, "miller", 0.034);
 }
 
-function envelope(mesh) {
-  const outer = slab.map(p => point(...p));
+function envelope(mesh: FrontageMesh) {
+  const outer = slab.map(p => point(...(p as [number])));
   const inner = slab.map(([u, v]) => point(u - Math.sign(u) * 0.246, v - Math.sign(v) * 0.246));
   for (let i = 0; i < slab.length; i++) {
     const j = (i + 1) % slab.length, f = mesh.face(outer[i], outer[j]);
@@ -183,7 +187,7 @@ function envelope(mesh) {
   }
 }
 
-function mechanical(mesh) {
+function mechanical(mesh: FrontageMesh) {
   const f = mesh.face(point(0, 0), point(1, 0));
   for (const u of [-22.89, 0.15, 23.18]) {
     const outer = circle(u, 0.08, 8.72, 22), inner = circle(u, 0.08, 8.57, 22);
@@ -200,7 +204,7 @@ function mechanical(mesh) {
   f.box(-5.38, -2.04, green + 0.012, 18.04, -3.52, 3.92, "metal", "edge", true);
 }
 
-function foreground(mesh) {
+function foreground(mesh: FrontageMesh) {
   const f = mesh.face(point(0, 26.55), point(1, 26.55));
   f.box(14.84, 27.13, -0.065, 0.555, -0.37, 0.08, "cap", "brick", true);
   f.box(20.92, 27.1, 0.49, 2.74, -0.334, 0.031, "directory", "cap", true);
@@ -214,11 +218,11 @@ function foreground(mesh) {
       [9.2, 24.13], [10.31, 21.45], [-5.02, 21.33]],
     [[34.23, 21.12], [29.19, 24.78], [33.02, 25.31], [38.87, 23.14],
       [40.7, 19.13], [38.09, 17.97]],
-  ]) mesh.cap(patch.map(p => point(...p)), 0.015, "stone");
+  ]) mesh.cap(patch.map(p => point(...(p as [number]))), 0.015, "stone");
 }
 
-let material;
-export function accelerator(key, data, group, edges, details, road, path) {
+let material: MeshStandardMaterial;
+export function accelerator(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-1_-3") return data;
   if (!material) {
     const map = texture("art/Accelerator");

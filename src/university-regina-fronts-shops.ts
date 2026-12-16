@@ -1,6 +1,9 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { GroundSheet } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { block, plant, shell } from "./university-regina-fronts-site.ts";
 
-function coping(m, ring, y, color = "coping") {
+function coping(m: FrontageMesh, ring: number[][], y: number, color: string | number = "coping") {
   const raised = ring.map(([x, z], i) => {
     const prev = ring[(i + ring.length - 1) % ring.length], next = ring[(i + 1) % ring.length];
     const angle = Math.atan2(next[1] - z, next[0] - x);
@@ -16,7 +19,7 @@ function coping(m, ring, y, color = "coping") {
   }
 }
 
-function gable(m, f, l, r, eaves, rise, reach, lining, trim) {
+function gable(m: FrontageMesh, f: Frontage, l: number, r: number, eaves: number, rise: number, reach: number, lining: number, trim: number) {
   const mid = (l + r) / 2, h = eaves + rise;
   for (const [a, b, y, z] of [[l, mid, eaves, h], [mid, r, h, eaves]]) {
     f.panel(a, b, eaves - 0.12, [z, y], lining, reach);
@@ -29,7 +32,7 @@ function gable(m, f, l, r, eaves, rise, reach, lining, trim) {
   m.wall(f.point(r, reach), f.point(r), eaves - 0.12, eaves + 0.17, trim);
 }
 
-export function autoCare(m, trim, path, road) {
+export function autoCare(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   const ring = [[1700.24, 231.95], [1702.66, 194.53], [1691.63, 193.82],
     [1689.25, 231.36], [1689.19, 242.86], [1703.64, 243.67], [1704.24, 232.19]];
   const [east, front] = shell(m, ring, 4.72,
@@ -52,7 +55,7 @@ export function autoCare(m, trim, path, road) {
   path.polygon([ring[2], ring[1], [1704.1, 192], [1704.11, 189.54], [1691.89, 189.74]], 0.019);
 }
 
-export function frankGies(m, trim, path, road) {
+export function frankGies(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   const ring = block(m, [1761.92, 153.89], [1773.58, 157.72], 12.47);
   const [f, east, , west] = shell(m, ring, 4.47, ["block", "block", "back", "block"]);
   f.panel(1.17, 7.46, 0.11, 3.19, "dealer", 0.029);
@@ -67,7 +70,7 @@ export function frankGies(m, trim, path, road) {
     [1755.3, 160.74], [1761.6, 141], [1762.4, 140.4]], 0.022);
 }
 
-export function buddies(m, trim, path) {
+export function buddies(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet) {
   const ring = block(m, [1770.3, 195], [1760, 194.9], 21.86);
   const [f, west] = shell(m, ring, 5.05, [null, "mural", "back", "bricks"]);
   f.panel(0, f.length, 0, 3.69, "buddies");
@@ -82,7 +85,7 @@ export function buddies(m, trim, path) {
     [1771, 189.62], [1765.92, 189.58], [1765.9, 193.23], [1759.96, 193.2]], 0.019);
 }
 
-export function strip(m, trim, path) {
+export function strip(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet) {
   const ring = block(m, [1795.99, 197.2], [1773.3, 196.8], 19.22);
   const [f, west, back, east] = shell(m, ring, 4.42, [null, "bricks", "block", "bricks"]);
   const unit = f.length / 3;
@@ -108,7 +111,7 @@ export function strip(m, trim, path) {
   path.polygon([[1785.28, 197.02], [1785.27, 193.48], [1796, 193.67], ring[0]], 0.019);
 }
 
-export function williams(m, trim, path) {
+export function williams(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet) {
   const ring = block(m, [1819.36, 193.89], [1808.93, 193.52], 15.61);
   const [f, w, back, east] = shell(m, ring, 4.76, ["cafe", "cafeSide", "bricks", "cafeSide"]);
   f.box(1.74, 9.12, 3.17, 4.62, -0.048, 0.372, "williams", 0x392d26);

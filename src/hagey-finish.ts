@@ -1,16 +1,19 @@
+import type { WebGLProgramParametersWithUniforms } from "three";
+import type { SceneMesh } from "./types.ts";
+import type { CanvasTexture, MeshStandardMaterial } from "three";
 import { DoubleSide } from "three";
 import { canvas } from "./build.ts";
 
 // The room names, cafés and wayfinding share the UVs on their own
 // fascia, case or monitor. Each rectangle here is a 384 × 128 cell.
 // Streaming a building out releases the canvas behind each map.
-let graphics, entrance, lounge;
+let graphics: CanvasTexture, entrance: CanvasTexture, lounge: CanvasTexture;
 function signage() {
   const image = canvas(1536, 896, (g) => {
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.save();
-    function tile(i, colour) {
+    function tile(i: number, colour: string) {
       g.restore();
       g.save();
       g.translate((i % 4) * 384, Math.floor(i / 4) * 128);
@@ -18,11 +21,11 @@ function signage() {
       g.fillRect(0, 0, 384, 128);
     }
     function text(
-      label,
-      x,
-      y,
-      size,
-      width,
+      label: string,
+      x: number,
+      y: number,
+      size: number,
+      width: number,
       colour = "#fffbef",
       style = "bold",
     ) {
@@ -78,27 +81,29 @@ function signage() {
     text("H", 312, 72, 111, 74, "#c83b14");
     text("3", 353, 37, 57, 35, "#a04709");
     text("CAFÉ", 345, 80, 25, 60, "#652c06");
-    [
-      [6, "CPA Student Lounge", "HH 2102"],
-      [7, "HH 1101", "CPA Lecture Theatre"],
+    (
       [
-        8,
-        "CPA Lecture Theatre    •    1101  →",
-        "Atrium     •     Student Lounge     ↓",
-      ],
-      [9, "SCHOOL OF ACCOUNTING AND FINANCE", "HAGEY HALL"],
-      [12, "Studio 180", "THEATRES AT WATERLOO"],
-      [13, "Project Cube", "HH 2034"],
-      [14, "Study Deck", "HH 3042     •     Quiet study"],
-      [15, "HAGEY  HALL"],
-      [16, "Finance and Data Analytics Lab", "HH 280"],
-      [17, "HH 178"],
-      [18, "HUMANITIES   THEATRE"],
-      [19, "BOX  OFFICE"],
-      [20, "SCHOOL OF ACCOUNTING AND FINANCE"],
-      [21, "Founders Hall", "HH 1042"],
-      [23, "HUMANITIES THEATRE", "Orchestra    •    Balcony"],
-    ].forEach(([i, title, detail]) => {
+        [6, "CPA Student Lounge", "HH 2102"],
+        [7, "HH 1101", "CPA Lecture Theatre"],
+        [
+          8,
+          "CPA Lecture Theatre    •    1101  →",
+          "Atrium     •     Student Lounge     ↓",
+        ],
+        [9, "SCHOOL OF ACCOUNTING AND FINANCE", "HAGEY HALL"],
+        [12, "Studio 180", "THEATRES AT WATERLOO"],
+        [13, "Project Cube", "HH 2034"],
+        [14, "Study Deck", "HH 3042     •     Quiet study"],
+        [15, "HAGEY  HALL"],
+        [16, "Finance and Data Analytics Lab", "HH 280"],
+        [17, "HH 178"],
+        [18, "HUMANITIES   THEATRE"],
+        [19, "BOX  OFFICE"],
+        [20, "SCHOOL OF ACCOUNTING AND FINANCE"],
+        [21, "Founders Hall", "HH 1042"],
+        [23, "HUMANITIES THEATRE", "Orchestra    •    Balcony"],
+      ] as [number, string, string?][]
+    ).forEach(([i, title, detail]) => {
       tile(i, ink);
       text(title, 192, detail ? 45 : 68, detail ? 47 : 80, 350);
       if (detail) text(detail, 192, 94, 28, 342, gold);
@@ -195,7 +200,7 @@ function arts() {
       ["R", 109, 245],
       ["T", 17, 319],
       ["S", 113, 393],
-    ])
+    ] as [string, number, number][])
       g.fillText(letter, x, y, 119);
   });
   image.flipY = false;
@@ -223,7 +228,7 @@ function cpa() {
   image.flipY = false;
   return image;
 }
-function cpaMark(shader) {
+function cpaMark(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <map_fragment>",
     `vec4 ink = texture2D(map, vMapUv);
@@ -231,7 +236,7 @@ function cpaMark(shader) {
   );
 }
 
-function print(shader) {
+function print(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <map_fragment>",
     `float ink = texture2D(map, vMapUv).r;
@@ -241,7 +246,7 @@ function print(shader) {
 
 // Alternate the grain direction in the square carpet tiles on the
 // Study Deck. The Project Cube uses a warmer palette of the same tiles.
-function weave(shader) {
+function weave(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <map_fragment>",
     `vec2 tile = vMapUv * 1.62;
@@ -266,7 +271,7 @@ function weave(shader) {
 
 // Profiles run horizontally around the Don Craig Atrium and the CPA
 // lecture theatre. Fade a groove out once it is smaller than one pixel.
-function battens(shader) {
+function battens(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <map_fragment>",
     `diffuseColor *= texture2D(map,vMapUv.yx * vec2(.441,.931));
@@ -282,7 +287,7 @@ function battens(shader) {
 
 // A few millimetres of light mortar pick out the ribbed grey block at
 // the lecture entrances. Keep the surrounding red brick independent.
-function blockwork(shader) {
+function blockwork(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <map_fragment>",
     `#include <map_fragment>
@@ -298,7 +303,7 @@ function blockwork(shader) {
 }
 
 // Large pale tiles continue from the Hub floor up the Studio wall.
-function limestone(shader) {
+function limestone(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <map_fragment>",
     `#include <map_fragment>
@@ -312,7 +317,7 @@ function limestone(shader) {
 
 // On the task chairs a single bent surface rolls over the top rail.
 // The small holes fade before their edges would alias in the gallery.
-function webbing(shader) {
+function webbing(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <map_fragment>",
     `vec2 thread = vMapUv * vec2(87., 111.);
@@ -323,7 +328,7 @@ function webbing(shader) {
   );
 }
 
-function perforations(shader) {
+function perforations(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <map_fragment>",
     `vec2 grid = vMapUv * vec2(15., 7.);
@@ -336,7 +341,11 @@ function perforations(shader) {
   );
 }
 
-export function finishHagey(o, name, t) {
+export function finishHagey(
+  o: SceneMesh,
+  name: string,
+  t: Record<string, MeshStandardMaterial>,
+) {
   // Interior colours share five batches. A distant mesh uses the
   // average swatch, while the close model carries each vertex colour.
   if (o.geometry.attributes.color) o.material.color.setHex(0xffffff);

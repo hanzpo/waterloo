@@ -15,9 +15,12 @@ import {
 import { caseRooms, caseRows, casePosition } from "./lazaridis-teaching.ts";
 import { cafeWalls } from "./lazaridis-cafe.ts";
 
-function teachingWalls() {
-  const banks = [],
-    consoles = [];
+function teachingWalls(): [
+  [number, number, number, number, number[][]],
+  [number, number, number, number, number[][]],
+] {
+  const banks: number[][] = [],
+    consoles: number[][] = [];
   for (const c of caseRooms) {
     consoles.push(
       [c + 0.91, -15.29, c + 1.78, -15.29],
@@ -26,7 +29,7 @@ function teachingWalls() {
     for (const { r, start, end } of caseRows) {
       for (const side of [-1, 1]) {
         const steps = Math.ceil(((end - start) * r) / 1.68);
-        const path = [];
+        const path: number[] = [];
         for (let i = 0; i <= steps; i++) {
           const a = start + 0.37 / r + ((end - start - 0.74 / r) * i) / steps;
           path.push(...casePosition(c, r - 0.286, a * side));
@@ -38,7 +41,7 @@ function teachingWalls() {
   return [
     [-0.1, 1.81, 0.518, 0, banks],
     [-0.1, 1.03, 0.38, 0, consoles],
-  ];
+  ] as any;
 }
 
 const galleryRails = [1, 2, 3].map((level) => {
@@ -57,7 +60,7 @@ const galleryRails = [1, 2, 3].map((level) => {
   for (const sign of [1, -1]) {
     const v = baySide(sign) - sign * 0.067;
     let start = -10.12;
-    function gap(a, b) {
+    function gap(a: number, b: number) {
       rails.push([start, v, a, v]);
       start = b;
     }
@@ -73,7 +76,7 @@ const galleryRails = [1, 2, 3].map((level) => {
 });
 
 function galleryWalls() {
-  const layers = [
+  const layers: [number, number, number, number, number[][]][] = [
     [-0.2, 0.94, 0.284, 0, [[-7.924, -2.88, -6.156, -2.88]]],
     [-0.2, 1.89, 0.069, 1, [[-8.25, 4, -8.25, -2.55, -5.83, -2.55, -5.83, 4]]],
     [
@@ -159,7 +162,7 @@ function loungeWalls() {
     }).flat(),
   );
   const tables = sofas.map(([x, z]) => [x, z, x, z]);
-  const labsWalls = [];
+  const labsWalls: number[][] = [];
   for (const [x, z] of labs)
     for (let j = 0; j < 3; j++) {
       const t = (j * 2 * Math.PI) / 3;
@@ -205,10 +208,14 @@ function loungeWalls() {
   ];
 }
 
-function theatreWalls() {
-  const banks = [];
-  const perimeter = [];
-  const arc = (r, a, b) => {
+function theatreWalls(): [
+  [number, number, number, number, number[][]],
+  [number, number, number, number, number[][]],
+  [number, number, number, number, [[number, number, number, number]]],
+] {
+  const banks: number[][] = [];
+  const perimeter: number[][] = [];
+  const arc = (r: number, a: number, b: number) => {
     const n = Math.ceil(((b - a) * r) / 1.33);
     return Array.from({ length: n + 1 }, (_, i) =>
       theatrePoint(r, a + ((b - a) * i) / n),
@@ -240,7 +247,7 @@ function theatreWalls() {
     [-0.1, 2.24, 0.57, 0, banks],
     [-0.1, 2.6, 0.079, 1, perimeter],
     [-0.1, 1.46, 0.33, 0, [[-39.06, 7.86, -39.06, 8.44]]],
-  ];
+  ] as any;
 }
 
 // Local wall runs from the Lazaridis Hall model, in metres.

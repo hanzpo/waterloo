@@ -1,3 +1,7 @@
+import type { Point } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Campus } from "./types.ts";
 import { axes } from "./plan.ts";
 
 // Heights are metres above the Red South pavement. The court grid runs
@@ -44,15 +48,15 @@ export const pacCut = [
   [-32.2, -7.524],
   [-32.2, -18.03],
   [-34.06, -18.03],
-].map((p) => point(...p));
+].map((p) => point(...(p as [number])));
 
 // These map centrelines have been replaced by fitted walks, landings
 // and steps. A second flat strip would hover above the sunken paving.
-export function pacPath(type, path, i) {
-  const [x, z] = path[i],
-    [a, c] = path[i - 1];
-  if (x < -216 || x > 0 || z < -305 || z > -115) return false;
-  const [u, v] = site.local((x + a) * 0.5, (z + c) * 0.5);
+export function pacPath(type: string, path: string | (number[] | undefined)[] | (string | number[] | undefined)[], i: number) {
+  const [x, z] = path[i]!,
+    [a, c] = path[i - 1]!;
+  if ((x as number) < -216 || (x as number) > 0 || (z as number) < -305 || (z as number) > -115) return false;
+  const [u, v] = site.local(((x as number) + (a as number)) * 0.5, ((z as number) + (c as number)) * 0.5);
   if (type === "service") {
     if (u > -17 && u < -13.62 && v > -77 && v < -42) return true;
     return u > -43 && u < 0 && v > -43 && v < -37;
@@ -64,7 +68,7 @@ export function pacPath(type, path, i) {
   if (v >= -50 && v < -34 && u > -28 && u < -13.62) return true;
   return u > 17.98 && u < 24 && v >= -77.695 && v < -35.51;
 }
-export function pacLot(points) {
+export function pacLot(points: number[][]) {
   return points[0][0] === -140.27 && points[0][1] === -140.34;
 }
 
@@ -73,22 +77,22 @@ export function pacLot(points) {
 // Its landing is at campus +0.692, 3.527 m above the low parking stalls.
 const parking = -2.835;
 const outside = -parking;
-const panels = [],
-  cells = new Map();
-const bin = (x) => Math.floor(x / 8);
-const address = (u, v) => bin(u) * 64 + bin(v);
+const panels: (string | number | (number[] | [string | number, number, number])[])[][] = [],
+  cells = new Map<number, any>();
+const bin = (x: number) => Math.floor(x / 8);
+const address = (u: number, v: number) => bin(u) * 64 + bin(v);
 
-function triangle(a, b, c, material) {
+function triangle(a: number[] | [string | number, number, number], b: number[], c: number[], material: string | number | null) {
   const [u, v, y] = a;
-  const x1 = b[0] - u,
+  const x1 = b[0] - (u as number),
     z1 = b[1] - v,
-    x2 = c[0] - u,
+    x2 = c[0] - (u as number),
     z2 = c[1] - v;
   const det = x1 * z2 - x2 * z1;
   const surface = { u, v, y, det, x1, z1, x2, z2, h1: b[2] - y, h2: c[2] - y };
   for (
-    let i = bin(Math.min(u, b[0], c[0]));
-    i <= bin(Math.max(u, b[0], c[0]));
+    let i = bin(Math.min(u as any, b[0], c[0]));
+    i <= bin(Math.max(u as any, b[0], c[0]));
     i++
   ) {
     for (
@@ -103,11 +107,11 @@ function triangle(a, b, c, material) {
   }
   if (material) panels.push([material, det > 0 ? [a, c, b] : [a, b, c]]);
 }
-function quad(a, b, c, d, m) {
-  triangle(a, b, c, m);
+function quad(a: number[], b: number[], c: number[], d: number[], m: string | number | null) {
+  triangle(a, b, c, m!);
   triangle(c, d, a, m);
 }
-function patch(l, r, t, b, m, nw, ne = nw, se = ne, sw = se) {
+function patch(l: any, r: number, t: number, b: number, m: string | number | null, nw: number, ne = nw, se = ne, sw = se) {
   quad([l, t, nw], [r, t, ne], [r, b, se], [l, b, sw], m);
 }
 const road = "road",
@@ -115,7 +119,7 @@ const road = "road",
   paving = "path",
   concrete = "stone";
 
-export function pacGrade(x, z) {
+export function pacGrade(x: number, z: number) {
   if (x < -205 || x > 4 || z < -314 || z > -112) return;
   const [u, v] = site.local(x, z);
   const cell = cells.get(address(u, v));
@@ -201,7 +205,7 @@ patch(
 );
 // Stepped cheek below the enclosed link. The planter at the lower
 // window falls away to the north while the paving meets the ramp.
-const apronY = (u) => middle + (outside + 0.023 - middle) *
+const apronY = (u: number) => middle + (outside + 0.023 - middle) *
   Math.min(1, (u - 47.63) / (54.104 - 47.63));
 for (const [a, b] of [
   [48.634, 49.137],
@@ -252,12 +256,12 @@ const west = [
 for (let i = 1; i < west.length; i++) {
   const [t, x, a, c, e] = west[i - 1],
     [b, y, d, f, g] = west[i];
-  const band = (l, r, h, k, n, p, m) =>
+  const band = (l: number, r: number, h: number, k: number, n: number, p: number, m: string) =>
     quad([x + l, t, h], [x + r, t, k], [y + r, b, n], [y + l, b, p], m);
   // Hinge the lawn back into the adjoining flat campus, beyond the path.
   // The two northern tips used to extend through the southern stalls
   // of Lot M. Terminate both on its new turf seam at world z -292.798.
-  const edge = (u, v) => v === -73.08 ? -48.9743 : v === -67.67 ? -54.7352 : u - 22.57;
+  const edge = (u: number, v: number) => v === -73.08 ? -48.9743 : v === -67.67 ? -54.7352 : u - 22.57;
   quad(
     [edge(x, t), t, outside],
     [x - 5.388, t, a],
@@ -321,7 +325,7 @@ patch(-16.054, -16.023, 49.782, 55.214, concrete, 0.033);
 patch(-16.023, 35.555, 54.962, 55.214, paving, 0.031);
 // A row of separate lawn beds divides the east walk from the court.
 // The drive and kerb ease back to existing campus grade at Ring Road.
-const courtBands = [
+const courtBands: [number, number, string][] = [
   [-25.701, -19.941, turf],
   [-19.941, -17.476, paving],
   [-17.476, -3.894, turf],
@@ -555,19 +559,19 @@ triangle([29.92, -75.18, 3.163], fold, [29.92, -69.869, 3.162], turf);
 export const pacVerges = panels
   .filter(
     ([m, tri]) =>
-      (m === turf && tri.some(([u, v]) => u < -44 || v <= -73.08)) ||
+      (m === turf && (tri as any).some(([u, v]: number[]) => u < -44 || v <= -73.08)) ||
       ((m === road || m === concrete) &&
-        tri.some(([u, v]) => u < -38 && v <= -73.08)) ||
-      ((m === turf || m === paving) && tri.every(([, v]) => v >= 52.148)),
+        (tri as any).some(([u, v]: number[]) => u < -38 && v <= -73.08)) ||
+      ((m === turf || m === paving) && (tri as any).every(([, v]: [any, number]) => v >= 52.148)),
   )
-  .map(([, tri]) => tri.map(([u, v, y]) => [...point(u, v), y + parking]));
+  .map(([, tri]) => (tri as any).map(([u, v, y]: number[]): [number, number, number] => [...point(u, v), y + parking]));
 
-function p3(u, v, y) {
+function p3(u: number, v: number, y: number): [number, number, number] {
   const [x, z] = point(u, v);
   return [x, y, z];
 }
 const satin = 0xaaa8a1;
-function rail(b, u, t, h, c, k) {
+function rail(b: Build, u: number, t: number, h: number, c: number, k: number) {
   for (const height of [0.615, 0.909])
     b.tube(p3(u, t, h + height), p3(u, c, k + height), 0.044, satin);
   for (const f of [0.03, 0.5, 0.97]) {
@@ -576,7 +580,7 @@ function rail(b, u, t, h, c, k) {
   }
   b.walls.below(Math.max(h, k) + 0.93).add(point(u, t), point(u, c), 0.061, false);
 }
-function stair(b, tx, [left, right, north, south, y0, y1, count]) {
+function stair(b: Build, tx: Record<string, MeshStandardMaterial>, [left, right, north, south, y0, y1, count]: number[]) {
   const run = (south - north) / count;
   const rise = (y1 - y0) / count;
   for (let i = 0; i < count; i++) {
@@ -604,7 +608,7 @@ function stair(b, tx, [left, right, north, south, y0, y1, count]) {
   for (const u of [left + 0.091, right - 0.091])
     rail(b, u, north, y0, south, y1);
 }
-function retainingWall(b, tx, u, t, northHigh, s, southHigh, base) {
+function retainingWall(b: Build, tx: Record<string, MeshStandardMaterial>, u: number, t: number, northHigh: number, s: number, southHigh: number, base: number) {
   const corners = [
     [t, northHigh],
     [s, southHigh],
@@ -643,11 +647,11 @@ function retainingWall(b, tx, u, t, northHigh, s, southHigh, base) {
 
 // A timber bench with a small green litter basket stands on a nib of
 // pavement off the path. It faces the service bays, clear of the paint.
-function northBench(b, data) {
+function northBench(b: Build, data: Campus) {
   const u = -29.34,
     v = -47.947;
   const base = pacGrade(...point(u, v)) - parking;
-  const part = (du, dv, h, w, d, y, c) => {
+  const part = (du: number, dv: number, h: number, w: number, d: number, y: number, c: number) => {
     const [x, z] = point(u + du, v + dv);
     b.box(x, base + h, z, w, y, d, c, angle);
   };
@@ -690,14 +694,14 @@ function northBench(b, data) {
   );
 }
 
-export function pacGrounds(b, tx, data) {
+export function pacGrounds(b: Build, tx: Record<string, MeshStandardMaterial>, data: Campus) {
   b = b.raised(parking);
   northBench(b, data);
   for (const [material, points] of panels) {
     b.face(
-      points.map((q) => p3(...q)),
-      tx[material],
-      points,
+      (points as any).map((q: any) => p3(...(q as [any, any, any]))),
+      tx[material as any],
+      points as any,
       [0, 1, 2],
     );
   }
@@ -723,7 +727,7 @@ export function pacGrounds(b, tx, data) {
   }
   const forecourt = b.walls.between(-0.39, 3.961);
   // No collider across the upper SLC link, which clears this slab.
-  const edge = (...p) => forecourt.poly(p.map(([u, v]) => point(u, v)));
+  const edge = (...p: number[][]) => forecourt.poly(p.map(([u, v]) => point(u, v)));
   edge([23.053, 36.51], [23.053, 49.824]);
   edge([35.562, 55.105], [54.104, 55.105]);
   // The west cheek of the Bike Centre service dock meets the low
@@ -754,7 +758,7 @@ export function pacGrounds(b, tx, data) {
     forecourt.add(point(u, 54.241), point(u, 54.241), 0.315);
   for (const u of [24.684, 28.735, 32.756, 36.77, 40.778])
     forecourt.add(point(u, 51.116), point(u, 51.116), 0.043, false);
-  const wall = (...args) => retainingWall(b, tx, ...args);
+  const wall = (...args: number[]) => retainingWall(b, tx, ...(args as [number, number, number, number, number, number]));
   const planter = [
     [49.137, 1.068],
     [53.459, 2.654],
@@ -824,7 +828,7 @@ export function pacGrounds(b, tx, data) {
     [-22.6, -36.332, Math.PI, "PAC  North"],
     [-23.27, 37.998, 0, "PAC  West"],
     [26.482, 38.349, 0, "PAC  South"],
-  ]) {
+  ] as [number, number, number, string][]) {
     const [x, z] = point(u, v);
     b.sign(
       x,
@@ -862,7 +866,7 @@ export function pacGrounds(b, tx, data) {
       [-19.701, -35.526],
     ],
   ])
-    b.walls.below(16.8).add(point(...a), point(...c), 0.073);
+    b.walls.below(16.8).add(point(...(a as [number])), point(...(c as [number])), 0.073);
   const [doorX, doorZ] = point(26.985, -48.239);
   b.sign(
     doorX,

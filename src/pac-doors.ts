@@ -1,3 +1,5 @@
+import type { Group } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import {
   fullLight,
@@ -15,7 +17,7 @@ const slot = panelSection(0.692, 0.852, 0.155, 0.861);
 // The doors at the back of reception are held open in both the 2025
 // event walk and the architectural photographs. Each narrow lite cuts
 // through its leaf. The push bar faces the turnstiles.
-export function heldPair(b, v) {
+export function heldPair(b: Build, v: number) {
   const u = 37.91,
     y = .692;
   for (const side of [-1, 1]) {
@@ -41,7 +43,7 @@ export function heldPair(b, v) {
 
 // Three separate pairs on the cut-off corners, independent panic hardware
 // and one fixed post between each pair. The tall transoms live on the GLB.
-export function pacEntrance(pivot, d) {
+export function pacEntrance(pivot: Group, d: Door) {
   const frame = new Build(Infinity);
   insetFrame(frame, d, {
     colour: finish,
@@ -50,7 +52,7 @@ export function pacEntrance(pivot, d) {
     glass: t.insideGlass,
   });
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w) => {
     const leaf = fullLight(side, w, clearHeight, {
       colour: finish,
       glass: t.insideGlass,

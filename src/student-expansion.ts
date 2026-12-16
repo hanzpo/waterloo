@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { World } from "./world.ts";
 import { maple } from "./door-panels.ts";
 import { blackGold } from "./student-black-gold.ts";
 import {
@@ -52,8 +54,8 @@ const steel = 0xacaaa6;
 // The rim sweeps up behind the sitter. Each station defines the outside,
 // the eased edge and the shallow inner face of one continuous moulding.
 function chairShell() {
-  const positions = [],
-    indices = [],
+  const positions: number[] = [],
+    indices: number[] = [],
     n = 14;
   for (let i = 0; i < n; i++) {
     const angle = (2 * PI * i) / n;
@@ -106,7 +108,14 @@ const footPad = new T.LatheGeometry(
 const oval = new T.SphereGeometry(0.5, 12, 7);
 // Moulded bucket chairs on short angled legs. A shallow pad follows the
 // rake of the shell. The lower cushion and matching footrest sit horizontal.
-function pod(b, x, z, angle, color, stool = false) {
+function pod(
+  b: Build,
+  x: number,
+  z: number,
+  angle: number,
+  color: number,
+  stool: any = false,
+) {
   const { point } = axes(x, z, angle);
   const [u, v] = point(0, -0.018);
   b.shape(shell, u, 0, v, 1, 1, 1, 0xedece4, angle);
@@ -141,7 +150,7 @@ function pod(b, x, z, angle, color, stool = false) {
     b.walls.add([a, d], [a, d], 0.367, false);
   }
 }
-function loop(width, depth, radius, inset) {
+function loop(width: number, depth: number, radius: number, inset: number) {
   const p = new T.Path(),
     a = width / 2 - inset,
     d = depth / 2 - inset,
@@ -157,7 +166,7 @@ function loop(width, depth, radius, inset) {
   p.absarc(r - a, r - d, r, PI, 3 * side);
   return p;
 }
-function lightBand(inset) {
+function lightBand(inset: number) {
   const shape = new T.Shape(loop(2.081, 1.794, 0.431, inset).getPoints(2));
   shape.holes.push(loop(2.081, 1.794, 0.431, inset + 0.061));
   const g = new T.ExtrudeGeometry(shape, {
@@ -170,7 +179,7 @@ function lightBand(inset) {
   return g;
 }
 const ring = lightBand(0);
-function fixture(b, u, v, a, red = false) {
+function fixture(b: Build, u: number, v: any, a: number, red = false) {
   const y = red ? 2.784 : 3.055;
   b.shape(ring, u, y, v, 1, 0.106, 1, red ? 0xa5382e : 0x714d40, a);
   b.shape(ring, u, y - 0.063, v, 1, 0.024, 1, white, a, 0, 0, t.lit);
@@ -180,7 +189,7 @@ function fixture(b, u, v, a, red = false) {
       b.box(x, (3.757 + y) / 2, z, 0.009, 3.757 - y, 0.009, steel, a);
     }
 }
-export function upperLevel(b, world) {
+export function upperLevel(b: Build, world: World) {
   secondGallery(b);
   for (const [u, v, a] of [
     [-9.693, -49.209, side],
@@ -217,9 +226,9 @@ export function upperLevel(b, world) {
 }
 // World axes at the angled curtain wall. Keep furniture and its colliders
 // on the same landing while the adjacent ramps rise at different grades.
-function corridor(b, world) {
+function corridor(b: Build, world: World) {
   const [X, Z] = union.local(0, 0);
-  function section(y, draw) {
+  function section(y: number, draw: (n: Build) => void) {
     const n = new Build(Infinity);
     n.walls = world.walls.between(7.398, 11.67);
     draw(n);
@@ -236,13 +245,13 @@ function corridor(b, world) {
   study.walls = floorWalls(
     world.walls.between(studyLevel - 0.414, studyLevel + 1.451),
     union,
-  );
+  ) as any;
   northStudyRooms(study);
   const cluster = study.finish();
   cluster.position.y = studyLevel - lounge;
   b.group.add(cluster);
 }
-function nest(n) {
+function nest(n: Build) {
   nestCounter(n);
   // The two sides of this corner overlook the green roof and MC link.
   // Preserve a clear lane behind the pods, with the footrests at the glass.
@@ -274,18 +283,18 @@ function nest(n) {
     "bbgbbgggggbbbb",
     "bggbbgggbbbggg",
   ];
-  const carpet = {};
+  const carpet: Record<string, T.MeshStandardMaterial> = {};
   for (const [shade, r, g, b] of [
     ["b", 0.092, 0.113, 0.112],
     ["y", 3.16, 1.895, 0.17],
     ["g", 1.046, 1.142, 1.107],
-  ]) {
+  ] as [string, number, number, number][]) {
     const tile = t.broadloom.clone();
     tile.color.setRGB(r, g, b);
     carpet[shade] = tile;
   }
   for (let row = 0; row < pattern.length; row++) {
-    const bands = pattern[row].match(/(.)\1*/g);
+    const bands = pattern[row].match(/(.)\1*/g)!;
     let left = -26.76;
     const z = -141.777 - row * 0.609;
     for (const band of bands) {
@@ -316,7 +325,7 @@ function nest(n) {
   taskLight(n, -23.411, 2.826, -157.353, 6.247);
   n.box(-22.778, 3.197, -157.983, 8.269, 0.649, 0.077, chalk);
 }
-export function loungeOnThree(b, world) {
+export function loungeOnThree(b: Build, world: World) {
   corridor(b, world);
   studyLounge(b);
   for (const i of [31.24, 31.902, 32.564]) {
@@ -348,7 +357,7 @@ export function loungeOnThree(b, world) {
     [42.752, 1],
     [44.085, 0],
   ])
-    fixture(b, ...alongArc(i, 22.873), red);
+    fixture(b, ...alongArc(i, 22.873), red as any);
   const [x, z] = union.point(-7.903, -47.557);
   world.actions.push({
     building: "SLC",
@@ -382,10 +391,15 @@ const northFloor = [
 ];
 // The outer wall folds around the stores behind 2144 and Stair A.
 // Beyond it the five short fronts line 2825, opposite the study tables.
-function westGallery(hall) {
-  const wall = (a, d) => partition(hall, a, d, 3.501);
-  const door = (a, d, u, number, label = "") =>
-    serviceFront(hall, a, d, u, number, label, 3.501);
+function westGallery(hall: Build) {
+  const wall = (a: number[], d: number[]) => partition(hall, a, d, 3.501);
+  const door = (
+    a: number[],
+    d: number[],
+    u: number,
+    number: string,
+    label = "",
+  ) => serviceFront(hall, a, d, u, number, label, 3.501);
   wall([-30.781, -179.636], [-30.791, -181.914]);
   wall([-30.791, -181.914], [-33.917, -181.504]);
   door([-33.917, -181.504], [-36.111, -183.701], 1.494, "2144B");
@@ -404,14 +418,18 @@ function westGallery(hall) {
   ];
   for (let i = 1; i < lane.length; i++)
     door(lane[i - 1], lane[i], 0.804, ["2146", "2148", "2152", "2154"][i - 1]);
-  door(lane.at(-1), [-33.569, -204.602], 1.178, "2156");
+  door(lane.at(-1)!, [-33.569, -204.602], 1.178, "2156");
 }
 
 // Tables on 02 sit perpendicular to the long run in the plan. The
 // first group is drawn back from the corner column at the end of 2144.
-function gallery(hall) {
+function gallery(hall: Build) {
   westGallery(hall);
-  const run = (i, d, inset) => {
+  const run = (
+    i: number,
+    d: number,
+    inset: number,
+  ): [number, number, number] => {
     const [x, z] = balconyCut[i],
       [u, v] = balconyCut[i + 1];
     const a = Math.atan2(z - v, u - x);
@@ -458,7 +476,7 @@ function gallery(hall) {
 
 // The inset cabinet is flush against the existing maple return at MC.
 // Mount the egress marker on the soffit, clear of the first stair nose.
-function landing(b, high) {
+function landing(b: Build, high: Walls) {
   for (let i = 0; i < 5; i++) {
     b.box(
       -26.538,
@@ -486,7 +504,7 @@ function landing(b, high) {
   b.sign(-23.818, 7.823, -155.12, 0.488, 0.232, 0, "←  EXIT", "#17806a");
 }
 
-function wing(b, walls) {
+function wing(b: Build, walls: Walls) {
   const y = upperNorth;
   b.floor(northFloor, y, t.broadloom);
   b.floor(northFloor, y - 0.294, expansionTile, [], true);
@@ -583,7 +601,7 @@ function wing(b, walls) {
 }
 // A centre handrail and separate window-side slope mark the approach
 // to the atrium. The low kick walls keep both sides of the run solid.
-function courtApproach(b) {
+function courtApproach(b: Build) {
   solidRamp(b, atriumRamp, t.slateTile, 0.03);
   // Leave space for the long glass guard alongside the right cheek.
   // Both sets of posts otherwise share a line on the upper landing.
@@ -645,7 +663,7 @@ function courtApproach(b) {
   }
 }
 
-function reading(b) {
+function reading(b: Build) {
   // Bar along the eastern glazing. The chairs face the campus path.
   for (const [z, count] of [
     [-153.421, 5],
@@ -676,7 +694,7 @@ function reading(b) {
     );
   }
 }
-export function expansion(b, world) {
+export function expansion(b: Build, world: World) {
   wing(b, world.walls);
   courtApproach(b);
   kitchen(b, world);
@@ -686,7 +704,7 @@ export function expansion(b, world) {
     [-23.529, -146.993, nestLevel, "in the Nest"],
     [-26.868, -178.375, upperNorth, "by Black & Gold"],
     [-40.513, -197.438, upperNorth, "above the PAC atrium"],
-  ])
+  ] as [number, number, number, string][])
     world.actions.push({
       building: "SLC",
       x,

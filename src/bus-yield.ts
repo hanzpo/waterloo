@@ -1,6 +1,8 @@
+import type { Edge } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 // Use the upcoming curve, including both overhangs. A tangent projected
 // straight through a turn can strand the bus opposite an unobstructed lane.
-function preview(bus) {
+function preview(bus: any) {
   const { x, z, angle, arc, length } = bus.line;
   const poses = (bus.poses ??= []);
   const distance = (bus.distances ??= []);
@@ -30,13 +32,13 @@ function preview(bus) {
   bus.n = n;
 }
 
-function brake(bus, gap, lead = 0) {
+function brake(bus: FrontageMesh, gap: number, lead = 0) {
   const speed = Math.sqrt(Math.max(0, 3.6 * (gap - 2.7) + lead * lead));
-  bus.cap = Math.min(bus.cap, speed);
+  bus.cap = Math.min(bus.cap as any, speed) as any;
   return speed;
 }
 
-function obstacles(bus, objects) {
+function obstacles(bus: any, objects: any) {
   for (const p of objects) {
     const x = p.x - bus.x,
       z = p.z - bus.z;
@@ -64,7 +66,7 @@ function obstacles(bus, objects) {
   }
 }
 
-function overlap(x, z, ax, az, bx, bz, half) {
+function overlap(x: number, z: number, ax: number, az: number, bx: number, bz: number, half: number) {
   const c = Math.abs(ax * bx + az * bz);
   const s = Math.abs(ax * bz - az * bx);
   const side = 1.33 * (1 + c) + half * s;
@@ -78,7 +80,7 @@ function overlap(x, z, ax, az, bx, bz, half) {
 
 // A timetable can put a newly visible bus inside a queue. Follow its own
 // path back to the first free space before showing it or opening its doors.
-export function joinQueue(bus, active, clock) {
+export function joinQueue(bus: any, active: any[], clock: number) {
   const { delay } = bus;
   for (let back = 0; back < 56; back += 2) {
     let occupied = false;
@@ -108,7 +110,7 @@ export function joinQueue(bus, active, clock) {
   return false;
 }
 
-function conflict(a, b) {
+function conflict(a: any, b: any) {
   const dx = a.x - b.x,
     dz = a.z - b.z;
   if (dx * dx + dz * dz > (Math.max(a.reach, b.reach) + 26) ** 2) return;
@@ -143,7 +145,7 @@ function conflict(a, b) {
   const alignment = following ? Math.max(0, forward - across) : 0;
   // Allow half a 3 m preview interval for a crossing between samples.
   const margin = 1.5 * across;
-  const arrival = (bus, d) =>
+  const arrival = (bus: any, d: number) =>
     d === 0 ? 0 : bus.cap === 0 ? Infinity : d / Math.max(3, bus.v);
   if (da === 0 && db === 0) {
     if (dx * a.dx + dz * a.dz > 0) brake(b, 0);
@@ -157,7 +159,7 @@ function conflict(a, b) {
 
 // Right of way is worked out from where each bus really is, `told`, when
 // another player has it. The copy drawn here can be a little off.
-export function yieldBuses(active, objects) {
+export function yieldBuses(active: any[], objects: any) {
   for (const bus of active) {
     if (!bus.line) continue;
     preview(bus);

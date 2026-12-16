@@ -1,10 +1,11 @@
+import type { Interior } from "./icon-interior.ts";
 import { PI, textures as t } from "./build.ts";
 import { callPanel, elevator, table } from "./icon-furniture.ts";
 import { finish, graphite, nickel, quarter } from "./icon-interior.ts";
 import { center, depth, passage, terraces as ends } from "./icon-amenity-floor.ts";
 import { print } from "./icon-amenity-finishes.ts";
 
-function returnRail(b, x, length) {
+function returnRail(b: Interior, x: number, length: number) {
   const f = b.frame(x, -11.664 + length / 2, quarter);
   f.box(0, 0.03, 0, length, 0.06, 0.05, graphite);
   f.box(0, 1.029, 0, length, 0.051, 0.052, graphite);
@@ -13,7 +14,7 @@ function returnRail(b, x, length) {
     f.box(i * (length / 2 - 0.02), 0.524, 0, 0.035, 1.048, 0.039, graphite);
 }
 
-function entrance(b, x, side) {
+function entrance(b: any, x: number, side: number) {
   const f = b.frame(x, depth - passage, -side * quarter);
   for (const [a, c] of [[-8.938, -2.89], [-0.89, 9.291]]) {
     b.box(x - side * 0.072, 1.603, (a + c) / 2, 0.114, 3.206, c - a, 0x534f4c);
@@ -34,7 +35,7 @@ function entrance(b, x, side) {
   }
 }
 
-function lift(b, x, side, tower) {
+function lift(b: Interior, x: number, side: number, tower: string) {
   const z = depth - passage, angle = -side * quarter;
   const f = b.frame(x - side * 0.243, z, angle);
   f.box(0, 1.433, -0.117, 2.094, 2.866, 0.234, 0x383739);
@@ -49,10 +50,10 @@ function lift(b, x, side, tower) {
   b.actions.push({
     kind: "lift", tower, name: "Use elevator", reach: 1.663,
     x: x - side * 0.983, z,
-  });
+  } as any);
 }
 
-function bench(b, x, z, angle) {
+function bench(b: Interior, x: number, z: number, angle: number) {
   const f = b.frame(x, z, angle), { fabric } = finish();
   f.block(0, 0, 1.744, 0.776);
   f.contact(0, 0, 2.343, 1.338, 0.04);
@@ -63,14 +64,14 @@ function bench(b, x, z, angle) {
     f.pad(s * 0.391, 0.405, 0.054, 0.769, 0.142, 0.667, 0xb7b8ae, fabric);
     f.pad(s * 0.391, 0.638, -0.278, 0.767, 0.463, 0.134, 0x656767, fabric, -0.143);
     f.seat(s * 0.391, 0.476, 0.058, 0.878);
-    b.seats.at(-1).approach[2] = 0.034;
+    (b.seats.at(-1) as any).approach[2] = 0.034;
   }
   f.box(0, 0.301, 0, 1.59, 0.066, 0.714, graphite);
   for (let i = 0; i < 6; i++)
     f.box(0, 0.425 + 0.07 * i, -0.381, 1.647, 0.051, 0.036, 0x845537, t.wood);
 }
 
-function patio(b, m) {
+function patio(b: Interior, m: number) {
   b.block(m, -4.624, 2.994, 0.792, true);
   const hearth = b.frame(m, -5.017, PI);
   hearth.box(0, 1.191, 0.008, 1.98, 0.734, 0.016, 0x231e1a, t.glass);
@@ -84,7 +85,7 @@ function patio(b, m) {
   table(tile, m, -6.78, 0, 1.079, 0.816, true);
 }
 
-export function terraces(b) {
+export function terraces(b: any) {
   for (const { wall, door, side, rail, jamb, tower } of ends) {
     const x = center - wall, r = center - door;
     const m = center - (rail + jamb) / 2;

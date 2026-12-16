@@ -1,10 +1,11 @@
+import type { Frame } from "./plan.ts";
 import { garage, garageEntry, hotel, patio } from "./king-uptown-grade.ts";
 import { picnic, umbrellas, warehouseRail } from "./king-uptown-tables.ts";
 
-function tableSeat(frame, tables, chair, x, z, y) {
+function tableSeat(frame: Frame, tables: number[][], chair: boolean, x: number, z: number, y: number) {
   const [u, d] = frame.local(x, z);
   if (!chair && (d > 0 || (u > 0 && u < 16.46) || u > warehouseRail)) return;
-  let best = 1.05 ** 2, seat;
+  let best = 1.05 ** 2, seat!: { id: string; x: number; z: number; y: number; angle: number; approach: number[] };
   for (const [i, [a, b]] of tables.entries()) {
     const du = u - a, dd = d - b, side = du < 0 ? -1 : 1;
     if (Math.abs(du) < 0.45 || Math.abs(du) > 1.73 || Math.abs(dd) > 1.71) continue;
@@ -26,7 +27,7 @@ function tableSeat(frame, tables, chair, x, z, y) {
   return seat;
 }
 
-export function kingUptownSeatNear(x, z, y) {
+export function kingUptownSeatNear(x: number, z: number, y: number) {
   if (x < 1307 || x > 1372 || z < 1138 || z > 1186) return;
   if (x < 1321 && Math.abs(y - patio.floor) < 0.1)
     return tableSeat(hotel, umbrellas, true, x, z, y);

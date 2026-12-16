@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
+import type { Campus } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { eastGrade as grade } from "./east-grade.ts";
 import { frame, turn, post } from "./north-fixtures.ts";
@@ -13,7 +16,7 @@ const crossings = [
   [598.65, -207.56, 0.036, 2.64, 2.39, 4.73, 5.17],
   [606.05, 21.26, 0.031, 5.62, 3.18, 4.15, 4.19],
 ];
-function refuges(b, p) {
+function refuges(b: Build, p: ReturnType<typeof ringPaving>) {
   const tactile = t.pavers.clone();
   tactile.color.set(0x955440);
   const uv = [
@@ -26,7 +29,17 @@ function refuges(b, p) {
     const at = frame(x, z, a);
     const opening = z < 0 ? 1.146 : 1.24;
     const r = z < -270 ? 0.853 : 0.92;
-    const rect = (l, t, r, d) => [at(l, t), at(r, t), at(r, d), at(l, d)];
+    const rect = (
+      l: number,
+      t: number,
+      r: number,
+      d: number,
+    ): [number[], number[], number[], number[]] => [
+      at(l, t),
+      at(r, t),
+      at(r, d),
+      at(l, d),
+    ];
     p.slab(rect(-r, -opening, r, opening), t.stone, 0.038);
     for (const side of [-1, 1]) {
       // Each low end has an inset red detectable-warning strip.
@@ -54,7 +67,11 @@ function refuges(b, p) {
       for (let i = 0; i < rim.length; i++) {
         const l = rim[i],
           r = rim[(i + 1) % rim.length];
-        const point = ([u, v], h) => [u, grade(u, v) + h, v];
+        const point = ([u, v]: [number, number], h: number) => [
+          u,
+          grade(u, v) + h,
+          v,
+        ];
         b.face(
           [point(l, 0.009), point(r, 0.009), point(r, 0.159), point(l, 0.159)],
           t.stone,
@@ -138,7 +155,7 @@ const supports = [
   [616.83, 116.27],
   [617.73, 147.98],
 ];
-function overhead(b) {
+function overhead(b: Build) {
   const wire = utilitySpan(b);
   const timber = t.pebbled.clone();
   timber.color.set(0x795338);
@@ -209,14 +226,14 @@ function overhead(b) {
 
 // GTFS stop 3889 has the long covered seat west of the trail.
 // 3887 is a flag on the opposite walk, offset south along the block.
-function stops(b, p) {
+function stops(b: Build, p: ReturnType<typeof ringPaving>) {
   const x = 581.66,
     z = -394.35,
     a = Math.PI / 2 + 0.023;
   const at = frame(x, z, a),
     y = grade(x, z);
   const walls = b.walls.between(y - 0.18, y + 2.39);
-  const postAt = (u, v) => {
+  const postAt = (u: number, v: number) => {
     const [l, r] = at(u, v),
       base = grade(l, r);
     b.box(
@@ -230,10 +247,10 @@ function stops(b, p) {
       a,
     );
   };
-  const panel = (l1, v1, l2, v2) => {
+  const panel = (l1: number, v1: number, l2: number, v2: number) => {
     const l = at(l1, v1),
       r = at(l2, v2);
-    const v = ([u, z], h) => [u, y + h, z];
+    const v = ([u, z]: [number, number], h: number) => [u, y + h, z];
     b.face([v(l, 0.16), v(r, 0.16), v(r, 2.141), v(l, 2.141)], t.insideGlass, [
       [0, 0],
       [1, 0],
@@ -274,7 +291,7 @@ function stops(b, p) {
   for (const [u, v, h, id] of [
     [582.61, -391.19, Math.PI + 0.102, "3889"],
     [601.953, -372.01, -0.163, "3887"],
-  ]) {
+  ] as [number, number, number, string][]) {
     const g = grade(u, v);
     turn(
       b,
@@ -293,7 +310,7 @@ function stops(b, p) {
   }
 }
 
-export function phillipFurniture(b, p) {
+export function phillipFurniture(b: Build, p: ReturnType<typeof ringPaving>) {
   refuges(b, p);
   overhead(b);
   stops(b, p);
@@ -302,7 +319,7 @@ export function phillipFurniture(b, p) {
 // West verge crowns from the spring orthophoto. Heights from the older
 // canopy returns are reduced at the drive mouths that were widened.
 // Use the three instanced species from the campus forest.
-export function phillipTrees(data) {
+export function phillipTrees(data: Campus) {
   data.trees.push(
     [580.31, -356.19, 2, 0.425, 1.66],
     [581.33, -338.5, 1, 0.52, 1.03],

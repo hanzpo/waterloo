@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { textures as t } from "./build.ts";
 import { ringPaving, offsetLine, interpolate } from "./ring-paving.ts";
 import { groundPas, pasGrade } from "./pas-grade.ts";
@@ -5,8 +7,16 @@ import { southGrade } from "./south-grade.ts";
 import { ringLamp } from "./north-fixtures.ts";
 import { bendStations } from "./south-bend-stations.ts";
 
-export function bendPath(type, p, i) {
-  const [x, z] = p[0];
+export function bendPath(
+  type: string,
+  p:
+    | number[][]
+    | string
+    | (number[] | undefined)[]
+    | (string | number[] | undefined)[],
+  i: number,
+) {
+  const [x, z] = p[0] as any;
   if (x === 11.18 && z === 522.76)
     return type === "unclassified" ? i <= 21 : type === "cycleway";
   if (x === 173.34 && z === 357.48) return i >= 23 && i <= 43;
@@ -31,8 +41,11 @@ export function bendPath(type, p, i) {
     (x === -16.61 && z === 481.84)
   );
 }
-const rev = (q) => q.slice().reverse();
-function spine(b, { band, stripe, curb, line, slab, yellow }) {
+const rev = (q: number[][]) => q.slice().reverse();
+function spine(
+  b: Build,
+  { band, stripe, curb, line, slab, yellow }: ReturnType<typeof ringPaving>,
+) {
   const [centre, outer, inner, walk] = [0, 2, 4, 6].map((k) =>
     bendStations.map((p) => [p[k], p[k + 1]]),
   );
@@ -40,7 +53,12 @@ function spine(b, { band, stripe, curb, line, slab, yellow }) {
   stripe(centre, 0.112, yellow, 0.023);
   // The street traverses a corner of the PAS survey. Draw the small
   // triangle that its paving exclusion cuts from the two longer banks.
-  function corner(a, c, m, h) {
+  function corner(
+    a: number[][],
+    c: number[][],
+    m: MeshStandardMaterial,
+    h: number,
+  ) {
     for (let i = 13; i <= 18; i++)
       groundPas(b, [a[i - 1], a[i], c[i], c[i - 1]], m, [], h);
   }
@@ -50,7 +68,7 @@ function spine(b, { band, stripe, curb, line, slab, yellow }) {
   outer[0][2] = inner[0][2] = 0.038;
   for (const i of [13, 14]) outer[i][2] = inner[i][2] = 0.046;
   for (const i of [21, 24, 26, 28, 30]) outer[i][2] = 0.132;
-  inner.at(-1)[2] = 0.132;
+  inner.at(-1)![2] = 0.132;
   curb(inner, 1);
   curb(outer.slice(0, 22), -1);
   curb(outer.slice(24, 27), -1);
@@ -102,7 +120,7 @@ function spine(b, { band, stripe, curb, line, slab, yellow }) {
   return outer;
 }
 
-function lots({ slab, curb }, o) {
+function lots({ slab, curb }: ReturnType<typeof ringPaving>, o: number[][]) {
   // Southern arm and the smaller lane share one triangular grass island.
   // Each bellmouth uses the same road edge as the corresponding journey.
   const left = [
@@ -175,7 +193,7 @@ function lots({ slab, curb }, o) {
   return { left, right, a, c };
 }
 
-function loading({ slab, curb }) {
+function loading({ slab, curb }: ReturnType<typeof ringPaving>) {
   // The service ramp narrows at the tree line. The southern end is the
   // raised concrete walk, with both edges tied to the Lot H mesh.
   const edge = [
@@ -248,8 +266,17 @@ function loading({ slab, curb }) {
     0.033,
   );
 }
-function trails({ slab, band }, o, { left, right, a, c }) {
-  const paving = (points) => slab(points, t.path, 0.034);
+function trails(
+  { slab, band }: ReturnType<typeof ringPaving>,
+  o: number[][],
+  {
+    left,
+    right,
+    a,
+    c,
+  }: { left: number[][]; right: number[][]; a: number[][]; c: number[][] },
+) {
+  const paving = (points: number[][]) => slab(points, t.path, 0.034);
   // West path between Pringle Creek and the playing field.
   const spine = [
     [-151.157, 389],
@@ -309,13 +336,13 @@ function trails({ slab, band }, o, { left, right, a, c }) {
   // Connect each branch just once at the triangle below the field.
   const q0 = interpolate(left[3], left[4], 0.09),
     q1 = interpolate(left[3], left[4], 0.89);
-  paving([l.at(-1), r.at(-1), q0, q1, [-78.894, 546.223]]);
+  paving([l.at(-1)!, r.at(-1)!, q0, q1, [-78.894, 546.223]]);
   paving([
     [-126.93, 548.993],
     [-118.968, 546.138],
     [-113.621, 544.825],
     [-100.52, 543.262],
-    l.at(-1),
+    l.at(-1)!,
     [-78.894, 546.223],
     [-100.52, 545.731],
     [-113.111, 547.189],
@@ -357,7 +384,7 @@ function trails({ slab, band }, o, { left, right, a, c }) {
   ]);
 }
 
-export function bendRoad(b) {
+export function bendRoad(b: Build) {
   const p = ringPaving(b, (x, z) => southGrade(x, z) ?? pasGrade(x, z));
   const o = spine(b, p);
   const j = lots(p, o);

@@ -2,7 +2,15 @@
 // outside face, the return through the reveal and the auditorium face.
 // Register the two sets of stairs independently. Their centrelines are
 // offset relative to the two booths and the rear portal centres.
-const pair = (room, side, x, z, width, angle = Math.PI, y = 2.56) => ({
+const pair = (
+  room: string,
+  side: string,
+  x: number,
+  z: number,
+  width: number,
+  angle = Math.PI,
+  y = 2.56,
+) => ({
   name: room + " " + side,
   classroom: room,
   storey: "2",
@@ -16,6 +24,20 @@ const pair = (room, side, x, z, width, angle = Math.PI, y = 2.56) => ({
   internal: true,
   swing: 1,
 });
+
+export interface Theatre {
+  number: string;
+  tiered: boolean;
+  west: number;
+  east: number;
+  centre: number;
+  link: number;
+  portals: ReturnType<typeof pair>[];
+  left: number;
+  right: number;
+  booth: number[];
+  ends?: any;
+}
 
 export const theatres = [
   {
@@ -33,7 +55,7 @@ export const theatres = [
     left: 67.595,
     right: 77.67,
     booth: [70.422, 75.297],
-  },
+  } as Theatre,
   {
     number: "2066",
     tiered: true,
@@ -65,9 +87,9 @@ export const rowBreaks = [
   [-63.427, -63.123],
 ];
 const noses = rowBreaks.flat();
-export const treadHeight = (i) => (2.52 * (16 - i)) / 16;
-export const finishHeight = (i) => 0.035 + (2.525 * (16 - i)) / 16;
-export function steppedGrade(z) {
+export const treadHeight = (i: number) => (2.52 * (16 - i)) / 16;
+export const finishHeight = (i: number) => 0.035 + (2.525 * (16 - i)) / 16;
+export function steppedGrade(z: number) {
   // Ramp across each nosing. Short intermediate treads alternate with
   // deeper places to stand at the ends of the seats. The pad on either
   // end is level, including the threshold into the low vestibule.
@@ -80,7 +102,7 @@ export function steppedGrade(z) {
   }
   return 0;
 }
-export function theatreAt(x, z, y) {
+export function theatreAt(x: number, z: number, y: any) {
   if (
     x < 46.5 ||
     x > 80.4 ||
@@ -98,12 +120,37 @@ export function theatreAt(x, z, y) {
 const wingSlope = 0.488,
   yaw = Math.atan(wingSlope);
 const chairWidth = 0.545;
-export function theatreSeats(t) {
-  const list = [];
+export interface Entry {
+  id: string;
+  start: boolean;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach?: number[];
+}
+
+export function theatreSeats(t: (typeof theatres)[number]) {
+  const list: {
+    id: string;
+    start: boolean;
+    x: any;
+    z: number;
+    y: number;
+    angle: number;
+  }[] = [];
   const a = t.left + aisleWidth,
     c = t.right - aisleWidth;
-  function seat(row, bank, col, x, z, angle, approach) {
-    const s = {
+  function seat(
+    row: number,
+    bank: number,
+    col: number,
+    x: number,
+    z: number,
+    angle: number,
+    approach: number,
+  ) {
+    const s: Entry = {
       id: "MC/" + t.number + "/" + row + "/" + bank + "/" + col,
       start: bank === 0 ? col === 2 : col === 0,
       x,
@@ -127,7 +174,7 @@ export function theatreSeats(t) {
         (a + c) / 2 + (k - 6.5) * chairWidth,
         z,
         0,
-        k === 0 ? a - 0.471 : k === 13 ? c + 0.471 : undefined,
+        (k === 0 ? a - 0.471 : k === 13 ? c + 0.471 : undefined)!,
       );
     }
     for (const side of [-1, 1]) {
@@ -141,7 +188,7 @@ export function theatreSeats(t) {
           lip + side * offset,
           z + wingSlope * offset,
           -side * yaw,
-          k === 0 ? lip - side * 0.471 : undefined,
+          (k === 0 ? lip - side * 0.471 : undefined)!,
         );
       }
     }

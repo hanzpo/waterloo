@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
 import { meetingWells } from "./student-atrium.ts";
 import { PI, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
@@ -44,7 +46,7 @@ function broadloom() {
   };
   return m;
 }
-function frieze(g, w, h) {
+function frieze(g: CanvasRenderingContext2D, w: number, h: number) {
   // Interlocking silhouettes under the slit windows. Give the cut edges
   // their narrow brown reveals and the lower casting its shadow.
   g.fillStyle = "#afa99d";
@@ -77,7 +79,7 @@ function frieze(g, w, h) {
     g.restore();
   }
 }
-function hallSound(b, y) {
+function hallSound(b: Build, y: number) {
   // Compact flown speaker cluster with an angled face below the middle
   // drums. Keep the projector and screen tracks clear of the light lenses.
   b.box(0, y + 7.147, centre, 0.096, 1.815, 0.093, 0x232323);
@@ -102,7 +104,7 @@ function hallSound(b, y) {
   }
 }
 
-function arcade(b) {
+function arcade(b: Build) {
   const y = -mainLevel;
   b.floor(rectangle(-10.656, -14.479, 10.676, 7.004), 0.011, broadloom());
   for (const [angle, d] of [
@@ -122,7 +124,7 @@ function arcade(b) {
       const [x, z] = point(4.962 * edge, d - 0.335);
       const panel = b.panel(x, y + 3.853, z, 6.096, 1.109, angle + PI, frieze);
       // Recessed panels sit behind the projecting column heads.
-      panel.material.toneMapped = false;
+      (panel.material as any).toneMapped = false;
       for (const u of [2.269, 4.941, 7.47]) {
         const [X, Z] = point(edge * u, d - 0.37);
         b.box(X, y + 3.866, Z, 0.015, 1.156, 0.035, 0x6b6152, angle);
@@ -132,7 +134,7 @@ function arcade(b) {
   hallSound(b, y);
   hallSeating(b, centre);
 }
-function panelled(b) {
+function panelled(b: Build) {
   const Maple = maple().clone();
   Maple.color.setRGB(1.278, 1.09, 0.84);
   Maple.normalScale.setScalar(0.136);
@@ -253,7 +255,7 @@ function panelled(b) {
   ])
     b.box(-0.828, 3.129, v, 25.553, 0.018, 0.012, 0x7c796c);
 }
-function printing(b) {
+function printing(b: Build) {
   b.box(-6.304, 1.391, 8.341, 4.43, 2.792, 0.191, 0x333633);
   b.box(-6.304, 2.831, 7.848, 4.461, 0.137, 1.231, 0x394345);
   b.sign(
@@ -282,7 +284,7 @@ function printing(b) {
   }
   b.walls.rect(-6.296, 7.777, 4.482, 1.206);
 }
-function turnkey(b) {
+function turnkey(b: Build) {
   // 1112 turns at the end of 1505, south of the double leaf doors of
   // 1510. The wide undercut and lit maple return appear in the WUSA
   // desk photograph. Put the staff side behind the service collider.
@@ -431,7 +433,7 @@ function turnkey(b) {
   );
 }
 
-function communityWall(b) {
+function communityWall(b: Build) {
   // 1812 and 1813 are entered from the lower side. The Great Hall side
   // is an uninterrupted display wall with two pinboards and a central
   // glazed case, visible between the columns in UW's 1122 photograph.
@@ -443,7 +445,7 @@ function communityWall(b) {
     [-4.492, 4.948, "#292b2c"],
     [-0.095, 3.632, "#9a7650"],
     [4.071, 4.316, "#c29c31"],
-  ]) {
+  ] as [number, number, string][]) {
     b.box(14.873, 1.664, v, 0.174, 1.404, w + 0.086, 0x353435);
     b.panel(
       14.775,
@@ -453,7 +455,7 @@ function communityWall(b) {
       1.328,
       -side,
       (g, W, H) => {
-        const draw = (n, seed, background) => {
+        const draw = (n: number, seed: number, background: string) => {
           g.save();
           noticeboard(g, W * 0.63, H, n, seed, background);
           g.restore();
@@ -511,7 +513,7 @@ function communityWall(b) {
   b.sign(-14.637, 2.591, 13.247, 1.388, 0.209, side, "↑  WUSA OFFICE");
 }
 
-export function greatHall(b, world) {
+export function greatHall(b: Build, world: World) {
   arcade(b);
   panelled(b);
   printing(b);

@@ -1,3 +1,6 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -56,16 +59,16 @@ const images = {
 
 const { point, angle } = marketFrame;
 const [x, z] = point(0, 0);
-let material;
-function parts(m, edges) {
-  function stop(a, b, h = 8, r = 0.04) {
-    edges.push([...point(...a), ...point(...b), r, -0.2, h]);
+let material: MeshStandardMaterial;
+function parts(m: FrontageMesh, edges: Edge[]) {
+  function stop(a: any, b: any, h = 8, r = 0.04) {
+    edges.push([...point(...(a as [any])), ...point(...(b as [any])), r, -0.2, h]);
   }
-  function side(a, b, y, h, skin, n = 1, rows = 1, tint) {
+  function side(a: number[], b: number[], y: number, h: number, skin: string | number, n = 1, rows = 1, tint: number | number[]) {
     const f = m.face(a, b);
     f.bays(0, f.length, y, h, n, rows, skin, 0, tint);
   }
-  function deck(l, t, r, b, h, skin, n = 1, rows = 1, tint) {
+  function deck(l: number, t: number, r: number, b: number, h: number | number[], skin: string, n = 1, rows = 1, tint: number) {
     const dx = (r - l) / n,
       dz = (b - t) / rows;
     for (let i = 0; i < n; i++)
@@ -75,19 +78,19 @@ function parts(m, edges) {
         m.quad([a, c + dz], [a + dx, c + dz], [a + dx, c], [a, c], h, h, skin, tint);
       }
   }
-  function block(l, t, r, b, y, h, skin, cap = skin, tint) {
+  function block(l: number, t: number, r: number, b: number, y: number | number[], h: number | number[], skin: string, cap = skin, tint?: number) {
     m.wall([l, t], [l, b], y, h, skin, tint);
     m.wall([l, b], [r, b], y, h, skin, tint);
     m.wall([r, b], [r, t], y, h, skin, tint);
     m.wall([r, t], [l, t], y, h, skin, tint);
-    deck(l, t, r, b, h, cap, 1, 1, tint);
+    deck(l, t, r, b, h, cap, 1, 1, tint!);
   }
-  function unit(x, z, y, len = 2.83, d = 1.89, h = 1.03) {
+  function unit(x: number, z: number, y: number, len = 2.83, d = 1.89, h = 1.03) {
     block(x - len / 2, z - d / 2, x + len / 2, z + d / 2, y, y + h, "louvre", "fan");
   }
   return { ...m, stop, side, deck, block, unit };
 }
-export function westsideMarket(key, data, group, edges, details, road, path) {
+export function westsideMarket(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-9_3") return data;
   if (!material) {
     const map = texture("art/WestsideMarket");
@@ -99,7 +102,7 @@ export function westsideMarket(key, data, group, edges, details, road, path) {
   shopRow(g);
   furniture(g);
   marketLot(g, point, road, path);
-  const obj = g.finish("Westside Marketplace");
+  const obj = g.finish("Westside Marketplace")!;
   obj.position.set(x, 0, z);
   obj.rotation.y = angle;
   obj.updateMatrix();

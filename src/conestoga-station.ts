@@ -3,8 +3,8 @@ import { axes } from "./plan.ts";
 
 // Preserve the GLB vertex grid at the 352 mm drop to the track.
 const { points, faces, origin, scale } = surface;
-const cell = (n) => Math.floor(n / 2048);
-let cells;
+const cell = (n: number) => Math.floor(n / 2048);
+let cells: Map<any, any>;
 function index() {
   cells = new Map();
   for (let j = 0; j < faces.length; j += 3) {
@@ -43,7 +43,7 @@ function index() {
   }
 }
 
-export function conestogaLevel(x, z) {
+export function conestogaLevel(x: number, z: number) {
   if (!cells) index();
   const r = (x - origin[0]) / scale,
     d = (z - origin[1]) / scale;
@@ -58,7 +58,7 @@ export function conestogaLevel(x, z) {
   }
 }
 
-export function conestogaSeatNear(x, z, y) {
+export function conestogaSeatNear(x: number, z: number, y: number) {
   if (x < 2383 || z < -2210 || z > -2115 || x > 2480) return;
   for (const [i, [a, b, angle, base, width]] of surface.benches.entries()) {
     if (

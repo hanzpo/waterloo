@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { ec1Point, ec1Local, ec1Frame } from "./ec1-frame.ts";
 import {
   entries,
@@ -17,8 +19,11 @@ import { planWalls, stairHeight } from "./plan-walk.ts";
 import { onPlan } from "./plan.ts";
 
 const [first, second] = levels;
-const nearby = (x, z) => x >= 470 && x <= 566 && z >= -422 && z <= -326;
-const stairs = climbs.map(([a, b, w, n]) => flight(a, b, w, n));
+const nearby = (x: number, z: number) =>
+  x >= 470 && x <= 566 && z >= -422 && z <= -326;
+const stairs = climbs.map(([a, b, w, n]) =>
+  flight(a as any, b as any, w as any, n as any),
+);
 export const ec1Doors = entries.map(([key, u, v, y, angle, width, finish]) => {
   const [x, z] = ec1Point(u, v);
   const internal = finish !== "glass" && finish !== "exit";
@@ -50,24 +55,25 @@ export const ec1Doors = entries.map(([key, u, v, y, angle, width, finish]) => {
   };
 });
 
-function floor(u, v, h) {
+function floor(u: number, v: number, h: any) {
   if (!onPlan(u, v, shape)) return;
   const step = stairHeight(stairs, [], u, v, h, 0.72);
   if (step !== undefined) return step;
   for (const [polygon, y] of landings)
-    if (Math.abs(y - h) < 0.72 && onPlan(u, v, polygon)) return y;
+    if (Math.abs((y as number) - h) < 0.72 && onPlan(u, v, polygon as any))
+      return y;
   return h > (first + second) / 2 && !holes.some((p) => onPlan(u, v, p))
     ? second
     : first;
 }
 
-export function ec1Level(x, z, h = 0) {
+export function ec1Level(x: number, z: number, h: number | Matrix4 = 0) {
   if (!nearby(x, z)) return;
   const [u, v] = ec1Local(x, z);
   if (onPlan(u, v, frontPad)) return first;
   return floor(u, v, h) ?? approachHeight(x, z);
 }
-export function ec1Location(x, z, h) {
+export function ec1Location(x: number, z: number, h: number) {
   if (!nearby(x, z)) return;
   const [u, v] = ec1Local(x, z),
     y = floor(u, v, h);
@@ -107,10 +113,17 @@ const chairs = seats.map(([u, v, y, t, right, room], i) => {
     s: Math.sin(angle),
   };
 });
-export function ec1SeatNear(x, z, h) {
+export function ec1SeatNear(x: number, z: number, h: number) {
   if (!nearby(x, z) || Math.abs(h - first) > 0.12) return;
   let best = 1.277,
-    seat;
+    seat!: {
+      id: string;
+      x: number;
+      z: number;
+      y: number;
+      angle: number;
+      approach: number[];
+    };
   for (const { x: sx, z: sz, y, angle, right, id, c, s } of chairs) {
     const dx = x - sx,
       dz = z - sz,
@@ -126,7 +139,7 @@ export function ec1SeatNear(x, z, h) {
   }
   return seat;
 }
-export function ec1Walls(walls) {
+export function ec1Walls(walls: Walls) {
   planWalls(walls, layers, ec1Point);
   for (const f of stairs)
     stairEdges(walls, { ...f, at: (u, v) => ec1Point(...f.at(u, v)) });

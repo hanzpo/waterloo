@@ -28,15 +28,15 @@ import { boardwalkLevel } from "../src/boardwalk-plan.ts";
 import { researchLevel } from "../src/ion-research.ts";
 import { eastGrade } from "../src/east-grade.ts";
 const data = JSON.parse(
-  fs.readFileSync(new URL("../public/campus.json", import.meta.url)),
+  fs.readFileSync(new URL("../public/campus.json", import.meta.url)) as any,
 );
 const solids = [
   ...data.buildings
-    .filter((b) => b[0] !== "DC")
-    .map((b) => groundPlan(b[0], b[4])),
-  ...data.dc.map((b) => b[2]),
+    .filter((b: any[]) => b[0] !== "DC")
+    .map((b: any[]) => groundPlan(b[0], b[4])),
+  ...data.dc.map((b: any[]) => b[2]),
 ];
-function blocked(x, z) {
+function blocked(x: number, z: number) {
   return solids.some((p) => {
     let hit = false;
     for (let i = 1; i < p.length; i++) {
@@ -63,7 +63,7 @@ function session() {
   const p = new Player(),
     walls = new Walls();
   p.place(0, 0, Math.PI);
-  function advance(n, input = {}) {
+  function advance(n: number, input: { y?: number; run?: boolean; x?: number; brake?: boolean } = {}) {
     for (let i = 0; i < Math.round(n * 90); i++)
       p.step(1 / 90, { x: 0, y: 0, ...input }, 0, walls, false);
   }
@@ -104,7 +104,7 @@ test("scooter requires braking before parking and leaves the deck behind", () =>
   const { p, advance } = session();
   const deck = { x: 0.5, z: -0.5, angle: Math.PI };
   p.mount(deck);
-  advance(p.mountWalk);
+  advance(p.mountWalk!);
   assert.ok(p.ride < 0.05 && Math.hypot(p.x - deck.x, p.z - deck.z) < 0.05);
   advance(0.25);
   assert.ok(p.ride > 0.4 && p.ride < 0.6);
@@ -130,11 +130,11 @@ function scooter(x = 0, z = 0, angle = Math.PI, dt = 1 / 90) {
     walls = new Walls();
   p.place(x, z, angle);
   p.mount({ x, z, angle });
-  const advance = (n, input = {}) => {
+  const advance = (n: number, input: { y?: number; brake?: boolean; x?: number } = {}) => {
     for (let i = 0; i < Math.round(n / dt); i++)
       p.step(dt, { x: 0, y: 0, ...input }, 0, walls, false);
   };
-  advance(p.mountWalk + 0.5);
+  advance(p.mountWalk! + 0.5);
   return { p, walls, advance };
 }
 test("fast riding bounces off a thin barrier without tunnelling", () => {
@@ -194,7 +194,7 @@ test("released throttle coasts down gently, and the brake stops hard", () => {
   assert.ok(start - fast.p.z < 5, String(start - fast.p.z));
 });
 test("the turning circle widens with speed and the rider leans into it", () => {
-  const curve = (speed, steer) => {
+  const curve = (speed: number, steer: number) => {
     const { p, advance } = scooter();
     while (p.speed < speed) advance(1 / 90, { y: 1 });
     advance(1, { y: 0.35, x: steer });
@@ -242,7 +242,7 @@ test("a sharp turn at full speed slides a little and scrubs speed", () => {
   assert.ok(p.speed < top - 0.5, String(p.speed));
 });
 test("hills slow the Lime going up and speed it up going down", () => {
-  const ride = (x, z, angle) => {
+  const ride = (x: number, z: number, angle: number): [number, number] => {
     const { p, advance } = scooter(x, z, angle);
     advance(3, { y: 1 });
     const pushed = p.speed;
@@ -277,7 +277,7 @@ test("all doors, spawns and exits are in the walkable region", () => {
       player.place(x, z, 0);
       player.bounds();
       assert.ok(Math.hypot(player.x - x, player.z - z) < 1e-6, place.id);
-      const stationLevel = stationFloors[place.id];
+      const stationLevel = stationFloors[place.id as keyof typeof stationFloors];
       if (stationLevel) {
         assert.ok(Number.isFinite(stationLevel(x, z)), place.id);
         assert.equal(groundY(x, z), stationLevel(x, z));
@@ -285,7 +285,7 @@ test("all doors, spawns and exits are in the walkable region", () => {
       }
       if (["CM", "CMM", "CMG"].includes(place.id)) {
         assert.ok(conestogaLot(x, z), place.id);
-        assert.equal(groundY(...place.walkIn), place.walkHeight, place.id);
+        assert.equal(groundY(...(place.walkIn as [any, any])), (place as any).walkHeight, place.id);
         continue;
       }
       if (["WWS", "ION-WPS", "BWP"].includes(place.id)) {
@@ -302,12 +302,12 @@ test("all doors, spawns and exits are in the walkable region", () => {
       }
       if (courtArrivals.some(({ id }) => id === place.id)) {
         assert.ok(Number.isFinite(uwpCourtLevel(x, z)), place.id);
-        assert.equal(uwpCourtLevel(...place.walkIn), place.walkHeight, place.id);
+        assert.equal(uwpCourtLevel(...(place.walkIn as [any, any])), (place as any).walkHeight, place.id);
         continue;
       }
       if (place.id === "EH" || place.id === "BH") {
         assert.ok(Number.isFinite(towerLevel(x, z)), place.id);
-        assert.equal(towerLevel(...place.walkIn), place.walkHeight, place.id);
+        assert.equal(towerLevel(...(place.walkIn as [any, any])), (place as any).walkHeight, place.id);
         continue;
       }
       if (place.id === "REV" || place.id === "V1") {
@@ -323,22 +323,22 @@ test("all doors, spawns and exits are in the walkable region", () => {
         const y = laurierLevel(x, z);
         assert.ok(Number.isFinite(y), place.id);
         assert.equal(groundY(x, z), y);
-        assert.equal(laurierLevel(...place.walkIn), place.walkHeight);
+        assert.equal(laurierLevel(...(place.walkIn as [any, any])), (place as any).walkHeight);
         continue;
       }
       if (place.id === "BRH") {
-        const floor = brhLevel(x, z, place.walkHeight);
+        const floor = brhLevel(x, z, (place as any).walkHeight);
         assert.ok(Number.isFinite(floor), place.id);
-        assert.equal(groundY(x, z, place.walkHeight), floor);
-        assert.equal(brhLevel(...place.walkIn, place.walkHeight), place.walkHeight);
+        assert.equal(groundY(x, z, (place as any).walkHeight), floor);
+        assert.equal(brhLevel(...(place.walkIn as [any, any]), (place as any).walkHeight), (place as any).walkHeight);
         continue;
       }
       if (place.id === "CLV") {
         // The village lies west of the original campus square. The porch,
         // its approach and the exit all sit on the same surveyed hillside.
         assert.ok(Number.isFinite(lakeGrade(x, z)));
-        assert.equal(lakeLevel(...place.walkIn, true), place.interior);
-        assert.equal(groundY(...place.walkIn), place.walkHeight);
+        assert.equal(lakeLevel(...(place.walkIn as [any, any]), true), place.interior);
+        assert.equal(groundY(...(place.walkIn as [any, any])), (place as any).walkHeight);
         continue;
       }
       if (place.id === "LWP") {
@@ -356,7 +356,7 @@ test("all doors, spawns and exits are in the walkable region", () => {
     }
 });
 test("through roads and bikeways are clear beneath bridges", () => {
-  const hits = [];
+  const hits: any[] = [];
   for (const [kind, line] of data.paths) {
     if (!["primary", "secondary", "unclassified", "cycleway"].includes(kind))
       continue;
@@ -379,7 +379,7 @@ test("through roads and bikeways are clear beneath bridges", () => {
 
 test("M4 has no remaining building, waypoint or footprint", () => {
   assert.ok(!places.some((p) => p.id === "M4"));
-  assert.ok(!data.buildings.some((b) => b[0] === "M4" || b[1] === "M4"));
+  assert.ok(!data.buildings.some((b: any[]) => b[0] === "M4" || b[1] === "M4"));
   assert.ok(!blocked(139, -120));
 });
 test("a jump rises about three quarters of a metre and lands on the ground", () => {
@@ -404,7 +404,7 @@ test("a running jump clears a fence but not a wall or a car", () => {
     ["fence", true],
     ["wall", false],
     ["car", false],
-  ]) {
+  ] as [string, boolean][]) {
     const { p, walls, advance } = session();
     const edge = walls.add([-5, -2], [5, -2], 0.05, kind === "wall");
     if (kind === "car") edge.vehicle = true;
@@ -422,7 +422,7 @@ test("a jump at a fence vaults it, and a tall fence is a slower climb", () => {
   for (const [top, climb] of [
     [1.1, false],
     [1.6, true],
-  ]) {
+  ] as [number, boolean][]) {
     const { p, walls, advance } = session();
     walls.add([-5, -2], [5, -2], 0.05, false).top = top;
     advance(1, { y: 1 });
@@ -493,7 +493,7 @@ test("a rider turns to the deck's heading while walking up to a Lime", () => {
   const { p, advance } = session();
   const deck = { x: 1.2, z: 0, angle: Math.PI / 2 };
   p.mount(deck);
-  advance(p.mountWalk + 0.55);
+  advance(p.mountWalk! + 0.55);
   assert.equal(p.state, "coast");
   assert.ok(Math.abs(Math.sin(p.angle - deck.angle)) < 0.01);
   assert.ok(Math.hypot(p.x - deck.x, p.z - deck.z) < 0.01);
@@ -533,7 +533,7 @@ test("A jetpack climbs while held, steers over low walls, stops at tall ones and
   p.place(-160, 410, 0);
   const ground = p.y;
   p.jet = true;
-  const run = (n, input) => {
+  const run = (n: number, input: { up?: boolean; x?: number }) => {
     for (let i = 0; i < n; i++)
       p.step(1 / 90, { x: 0, y: 0, ...input }, 0, walls, false);
   };

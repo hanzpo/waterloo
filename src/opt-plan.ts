@@ -2,7 +2,7 @@
 
 // Name, centre X/Z, heading, width, sill, internal, pairs, dark frame.
 // prettier-ignore
-export const doors = [
+export const doors: [string, number, number, number, number, number, number, number, number][] = [
   ["Upper school entrance",108.78,-522.47,-1.5708,2.375,7.58,0,1,1],
   ["Eye Institute",168.935,-522.11,0,4.54,0.26,0,2,1],
   ["Columbia doors",118.8894,-489.67,0,2.313,0.26,0,1,0],
@@ -16,7 +16,7 @@ export const doors = [
 
 // Name, elevation, perimeter as a rectangle or polygon.
 // prettier-ignore
-export const floors = [
+export const floors: [string, number, [number[] | number, number[] | number, number[] | number, number[] | number, number[]?, number[]?, number[]?, number[]?, number[]?]][] = [
   ["WEI · Spiral stair",0.26,[[150.3,-532.34],[150.3,-517.46],[128.31,-517.46],[128.31,-532.34]]],
   ["Optometry · Atrium",3.92,[113.11,-532.34,150.3,-517.46]],
   ["Optometry · Upper school hall",7.58,[[108.78,-532.34],[134.76,-532.34],[134.76,-517.46],[110.6,-517.46],[110.0376,-517.5491],[109.5302,-517.8076],[109.1276,-518.2102],[108.8691,-518.7176],[108.78,-519.28]]],

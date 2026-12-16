@@ -1,3 +1,8 @@
+import type { Matrix4 } from "three";
+import type { CarState } from "./garage.ts";
+import type { WallEdge } from "./motion.ts";
+import type { Car } from "./types.ts";
+import type { Player, Walls } from "./motion.ts";
 import { maxSteer } from "./car-layout.ts";
 import { clamp, damp, groundY } from "./motion.ts";
 import { excess, settle, stance, touch } from "./car-contact.ts";
@@ -11,17 +16,25 @@ export const topSpeed = 34;
 export const reverseSpeed = 6;
 export const halfWidth = 0.908;
 
-export function carPoint(car, across, along) {
+export interface CarPoint {
+  x: any;
+  y: any;
+  z: number;
+  angle?: number;
+  dark?: number;
+}
+
+export function carPoint(car: any, across: number, along: number) {
   const s = Math.sin(car.angle),
     c = Math.cos(car.angle);
   return {
     x: car.x + c * across + s * along,
     y: car.y,
     z: car.z - s * across + c * along,
-  };
+  } as CarPoint;
 }
 
-export function parkCollider(walls, car) {
+export function parkCollider(walls: Walls, car: any) {
   const end = car.length * 0.5 - halfWidth;
   // On a slope one end is lower than the middle and the other is higher.
   const n = car.slope?.elements;
@@ -32,14 +45,18 @@ export function parkCollider(walls, car) {
   const a = carPoint(car, 0, -end);
   const b = carPoint(car, 0, end);
   const edge = walls
-    .between(car.y - 0.38 - reach, car.y + 1.76 + reach)
+    .between((car.y as number) - 0.38 - reach, (car.y as number) + 1.76 + reach)
     .add([a.x, a.z], [b.x, b.z], halfWidth);
   edge.vehicle = true;
   edge.owner = car;
   return edge;
 }
 
-export function clearRoad(car, walls, skip) {
+export function clearRoad(
+  car: Car | { x: number; z: number; angle: number; length: number },
+  walls: Walls,
+  skip?: any,
+) {
   const end = car.length * 0.5 - halfWidth;
   // Five overlapping discs leave under 8 cm between the test envelope
   // and the straight side of the body. Keep within the 1 m cell padding.
@@ -60,7 +77,10 @@ export function clearRoad(car, walls, skip) {
 }
 
 // How far the body is inside walls, over all its discs.
-function sunk(car, walls) {
+function sunk(
+  car: Car | { x: number; z: number; angle: number; length: number },
+  walls: Walls,
+) {
   const end = car.length * 0.5 - halfWidth;
   let sum = 0;
   for (let i = -2; i <= 2; i++) {
@@ -72,13 +92,19 @@ function sunk(car, walls) {
 
 // A car that nothing lets out, forwards or backwards, goes back the way it
 // came. `trail` has the last places it stood, about a third of a metre apart.
-function backOut(car, body, walls, dt, sample) {
+function backOut(
+  car: Car,
+  body: ReturnType<typeof touch>,
+  walls: Walls,
+  dt: number,
+  sample: (x: any, z: any, height: any) => any,
+) {
   const to = car.trail.at(-1);
-  const dx = to.x - car.x,
-    dz = to.z - car.z,
+  const dx = (to as any).x - car.x,
+    dz = (to as any).z - car.z,
     turn = Math.atan2(
-      Math.sin(to.angle - car.angle),
-      Math.cos(to.angle - car.angle),
+      Math.sin((to as any).angle - car.angle),
+      Math.cos((to as any).angle - car.angle),
     );
   const share = Math.min(
     1,
@@ -96,12 +122,17 @@ function backOut(car, body, walls, dt, sample) {
   const spot =
     Math.hypot(car.x - car.jam.x, car.z - car.jam.z) < 0.6 &&
     refuge(car, body, walls, sample);
-  if (spot) car.trail.push(spot);
+  if (spot) car.trail.push(spot as any);
   else car.jam = null;
 }
 
 // The nearest level place that the car fits in.
-function refuge(car, body, walls, sample) {
+function refuge(
+  car: Car,
+  body: ReturnType<typeof touch>,
+  walls: Walls,
+  sample: (x: any, z: any, height: any) => any,
+) {
   for (let r = 1; r <= 6; r += 0.5)
     for (let i = 0; i < 12; i++)
       for (const turn of [0, 0.4, -0.4]) {
@@ -127,7 +158,14 @@ function refuge(car, body, walls, sample) {
 
 // Count how long the car has pushed without success each way. Returns whether
 // it is wedged.
-function jammed(car, body, throttle, walls, dt, sample) {
+function jammed(
+  car: Car,
+  body: ReturnType<typeof touch>,
+  throttle: number,
+  walls: Walls,
+  dt: number,
+  sample: (x: any, z: any, height: any) => any,
+) {
   const { jam } = car;
   if (jam && Math.hypot(car.x - jam.x, car.z - jam.z) > jam.reach)
     car.jam = null;
@@ -142,17 +180,17 @@ function jammed(car, body, throttle, walls, dt, sample) {
       car.jam = null;
       return false;
     }
-    car.trail = [spot];
+    car.trail = [spot as any];
   }
   Object.assign(car.jam, { out: true, reach: 1.6 });
   return true;
 }
 
-function follow(car) {
+function follow(car: Car) {
   const last = (car.trail ??= []).at(-1);
   const far = last
-    ? Math.hypot(car.x - last.x, car.z - last.z) +
-      Math.abs(car.angle - last.angle)
+    ? Math.hypot(car.x - (last as any).x, car.z - (last as any).z) +
+      Math.abs(car.angle - (last as any).angle)
     : 1;
   if (far < 0.3) return;
   if (far > 3) car.trail.length = 0;
@@ -162,7 +200,11 @@ function follow(car) {
 
 // Where one disc of the body meets a wall. The body has the height it has at
 // the wall: on stairs the nose can be under a rail that the middle is over.
-function overlap(car, p, s) {
+function overlap(
+  car: any,
+  p: { x: number; y: number; z: number },
+  s: WallEdge,
+) {
   const t = clamp(
     ((p.x - s.x) * s.dx + (p.z - s.z) * s.dz) /
       (s.dx * s.dx + s.dz * s.dz || 1),
@@ -184,7 +226,7 @@ function overlap(car, p, s) {
   return { dx, dz, d, depth };
 }
 
-export function accessDistance(person, car, walls) {
+export function accessDistance(person: any, car: Car, walls: Walls) {
   const dx = person.x - car.x,
     dz = person.z - car.z;
   if (
@@ -211,7 +253,7 @@ export function accessDistance(person, car, walls) {
           z: person.z * (1 - k) + door.z * k,
         },
         0.1,
-        car.edge,
+        car.edge!,
       )
     )
       return Infinity;
@@ -226,7 +268,7 @@ export function accessDistance(person, car, walls) {
 
 // Test the whole path out of each door. A free spot behind a fence is
 // unsuitable even when it is less than a metre from the seat.
-export function alight(car, walls, sample = groundY) {
+export function alight(car: Car, walls: Walls, sample = groundY) {
   for (const drop of [0.4, 1.2])
     for (const along of [0.16, -0.94]) {
       for (const side of [1, -1]) {
@@ -236,8 +278,8 @@ export function alight(car, walls, sample = groundY) {
           if (
             spot.y - car.y > 0.4 ||
             car.y - spot.y > drop ||
-            walls.blocked(spot, 0.328, car.edge) ||
-            walls.blocked(carPoint(car, side * 1.07, along), 0.205, car.edge)
+            walls.blocked(spot, 0.328, car.edge!) ||
+            walls.blocked(carPoint(car, side * 1.07, along), 0.205, car.edge!)
           )
             continue;
           spot.angle = car.angle + (side * Math.PI) / 2;
@@ -254,13 +296,13 @@ const shiftTime = 0.16;
 const grip = 11.4;
 const drag = 97 / topSpeed ** 3;
 
-export function engineSpeed(car) {
+export function engineSpeed(car: Car) {
   const speed = Math.abs(car.velocity ?? 0);
   const n = car.cog ?? 1;
   const turn = speed / gears[n];
   return clamp(Math.max(turn, 0.16 + 0.3 * (car.burn ?? 0)), 0.16, 1.05);
 }
-function engine(car, speed, throttle, dt) {
+function engine(car: Car, speed: number, throttle: number, dt: number) {
   if (throttle < 0) return 3.8 * (1 - (speed / 7.5) ** 2);
   car.cog ??= 1;
   car.shifting = Math.max(0, (car.shifting ?? 0) - dt);
@@ -276,13 +318,19 @@ function engine(car, speed, throttle, dt) {
 
 // How much of its grip a tyre uses at a slip angle. It peaks near seven
 // degrees, then lets go a little and keeps sliding.
-const hold = (slip) => Math.sin(1.42 * Math.atan(15 * slip));
+const hold = (slip: number) => Math.sin(1.42 * Math.atan(15 * slip));
 
 // A drift that the driver holds. Space and the wheel start it, and the gas
 // keeps it going. The wheel sets the angle: into the turn opens it, against
 // the turn closes it and swings the car over to the other side. Returns the
 // new speed along the body, rear slide and yaw.
-function powerslide(car, input, throttle, push, dt) {
+function powerslide(
+  car: Car,
+  input: { x: number; y: number; brake?: boolean; locked?: boolean },
+  throttle: number,
+  push: number,
+  dt: number,
+): null | [number, number, number] {
   const h = car.wheelbase / 2;
   const across = car.slide + car.yaw * h,
     speed = Math.hypot(car.velocity, across),
@@ -322,7 +370,48 @@ function powerslide(car, input, throttle, push, dt) {
 
 // Integrate the rear axle, then recover the body centre. Turning in
 // reverse swings the nose around the rear wheels.
-function place(car, u, v, yaw, t, walls, sample, body, loose, shift, ease) {
+export interface Place2 {
+  blocked: boolean;
+  x: number;
+  z: number;
+  angle: number;
+  length: number;
+  on?: any;
+  roll?: any;
+}
+
+export interface Place {
+  on: ReturnType<typeof touch>;
+  roll: number;
+  x: number;
+  z: number;
+  angle: number;
+  length: number;
+  blocked?: any;
+}
+
+export interface PoseState {
+  x: number;
+  z: number;
+  angle: number;
+  length: number;
+  y?: any;
+  p?: any;
+}
+
+function place(
+  car: Car,
+  u: number,
+  v: number,
+  yaw: number,
+  t: number,
+  walls: Walls,
+  sample: (x: any, z: any, height: any) => any,
+  body: any,
+  loose: boolean,
+  shift?: { x: number; z: number } | null,
+  ease?: { deep: number; high: number },
+) {
   const turn = yaw * t;
   const angle = car.angle + turn;
   const mid = car.angle + turn / 2;
@@ -333,7 +422,7 @@ function place(car, u, v, yaw, t, walls, sample, body, loose, shift, ease) {
     car.x + t * (u * s + v * c) + h * (Math.sin(angle) - Math.sin(car.angle));
   const z =
     car.z + t * (u * c - v * s) + h * (Math.cos(angle) - Math.cos(car.angle));
-  const pose = {
+  const pose: PoseState = {
     x: x + (shift?.x ?? 0),
     z: z + (shift?.z ?? 0),
     angle,
@@ -356,23 +445,36 @@ function place(car, u, v, yaw, t, walls, sample, body, loose, shift, ease) {
     !Number.isFinite(pose.y) ||
     (ease?.deep ? sunk(pose, walls) > ease.deep : !clearRoad(pose, walls))
   )
-    return { ...pose, blocked: true };
-  return { ...pose, on, roll };
+    return { ...pose, blocked: true } as Place2;
+  return { ...pose, on, roll } as Place;
 }
 
 // The outward push from every wall the body discs overlap, and the
 // point of deepest contact on the body.
-function impact(walls, pose) {
+function impact(
+  walls: Walls | { near: () => [WallEdge | null] },
+  pose:
+    | Car
+    | {
+        blocked?: boolean;
+        x: number;
+        z: number;
+        angle: number;
+        length: number;
+        on?: ReturnType<typeof touch>;
+        roll?: number;
+      },
+) {
   const end = pose.length * 0.5 - halfWidth;
   let nx = 0,
     nz = 0,
     deepest = 0,
-    point,
-    edge;
+    point!: { x: number; z: number },
+    edge!: WallEdge | null;
   for (let i = -2; i <= 2; i++) {
     const p = carPoint(pose, 0, (i * end) / 2);
     for (const s of walls.near(p.x, p.z)) {
-      const hit = overlap(pose, p, s);
+      const hit = overlap(pose, p, s!);
       if (!hit || hit.d < 1e-6) continue;
       const { dx, dz, d, depth } = hit;
       nx += (dx / d) * depth;
@@ -391,14 +493,30 @@ function impact(walls, pose) {
   return n > 1e-9 && { nx: nx / n, nz: nz / n, point, depth: deepest, edge };
 }
 
-function spring(car, key, rate, target, dt) {
-  car[rate] += (90 * (target - car[key]) - 10.5 * car[rate]) * dt;
-  car[key] = clamp(car[key] + car[rate] * dt, -0.07, 0.07);
+function spring(
+  car: Car,
+  key: string,
+  rate: string,
+  target: number,
+  dt: number,
+) {
+  (car as any)[rate] +=
+    (90 * (target - (car as any)[key]) - 10.5 * (car as any)[rate]) * dt;
+  (car as any)[key] = clamp(
+    (car as any)[key] + (car as any)[rate] * dt,
+    -0.07,
+    0.07,
+  );
 }
 
 // The car's own record of a knock: where on the body, which way it pushed
 // in, how hard, and whether it was a scrape along the side.
-export function knock(car, { point, nx, nz, edge }, speed, along = 0) {
+export function knock(
+  car: Car,
+  { point, nx, nz, edge }: any,
+  speed: number,
+  along = 0,
+) {
   const s = Math.sin(car.angle),
     c = Math.cos(car.angle);
   const dx = point.x - car.x,
@@ -419,7 +537,7 @@ export function knock(car, { point, nx, nz, edge }, speed, along = 0) {
 }
 
 // Something moved into the car. Ease it out by the shortest way.
-function escape(car, walls) {
+function escape(car: Car, walls: Walls) {
   const hit = impact(walls, car);
   if (!hit) return;
   const step = Math.min(hit.depth + 0.004, 0.12);
@@ -435,7 +553,13 @@ function escape(car, walls) {
   }
 }
 
-export function drive(car, input, walls, dt, sample = stepY) {
+export function drive(
+  car: Car,
+  input: { x: number; y: number; brake?: boolean; locked?: boolean },
+  walls: Walls,
+  dt: number,
+  sample = stepY,
+) {
   if (car.rig !== car.mesh || car.slide === undefined)
     Object.assign(car, {
       rig: car.mesh,
@@ -608,9 +732,17 @@ export function drive(car, input, walls, dt, sample = stepY) {
     const loose =
       (car.stall ?? 0) > 1 && (body.grade > 0.5 || body.warp > 0.25);
     let pose = place(car, u, v, yaw, dt, walls, sample, body, loose),
-      stuck = null,
+      stuck: {
+        blocked?: boolean;
+        x: number;
+        z: number;
+        angle: number;
+        length: number;
+        on?: ReturnType<typeof touch>;
+        roll?: number;
+      } | null = null,
       moved = 1,
-      ease;
+      ease!: { deep: number; high: number };
     if (pose.blocked) {
       // A car that is already in a wall or a step may make any move that does
       // not take it deeper.
@@ -637,7 +769,7 @@ export function drive(car, input, walls, dt, sample = stepY) {
       let lo = 0,
         hi = 1;
       stuck = pose;
-      pose = null;
+      pose = null!;
       // Slide along what the body touches. Only a move that still does not
       // fit is cut short.
       const shift = { x: 0, z: 0 };
@@ -654,7 +786,7 @@ export function drive(car, input, walls, dt, sample = stepY) {
               (u * Math.cos(car.angle) - v * Math.sin(car.angle)) >
             0.15 * (u * u + v * v) * dt
         )
-          pose = at;
+          pose = at as any;
       }
       for (let i = 0; i < 5 && (!pose || lo); i++) {
         const mid = (lo + hi) / 2;
@@ -738,20 +870,24 @@ export function drive(car, input, walls, dt, sample = stepY) {
 // One contact in a car's own terms: speed along the body, rear axle slide and
 // yaw about the rear axle. Gripping rear tyres resist a sideways shove, so a
 // glancing nose hit turns the car along the wall instead of stopping it.
-function contact(car, skid, point) {
+function contact(
+  car: Car,
+  skid: number,
+  point: Car | { x: number; z: number } | undefined,
+) {
   const s = Math.sin(car.angle),
     c = Math.cos(car.angle),
     h = car.wheelbase * 0.5;
-  const lx = point.x - car.x + h * s,
-    lz = point.z - car.z + h * c;
+  const lx = point!.x - car.x + h * s,
+    lz = point!.z - car.z + h * c;
   const mobility = [1, 0.2 + 0.8 * skid, 1 / 4.1];
-  return (x, z) => {
+  return (x: number, z: number) => {
     const r = [s * x + c * z, c * x - s * z, lz * x - lx * z];
     return {
       r,
       k: r.reduce((sum, e, i) => sum + e * e * mobility[i], 0),
-      speed: (q) => r.reduce((sum, e, i) => sum + e * q[i], 0),
-      add(q, j) {
+      speed: (q: number[]) => r.reduce((sum, e, i) => sum + e * q[i], 0),
+      add(q: number[], j: number) {
         for (let i = 0; i < 3; i++) q[i] += j * r[i] * mobility[i];
       },
     };
@@ -761,9 +897,20 @@ function contact(car, skid, point) {
 // What a wall edge stands for when another car owns it. A parked car takes
 // its share of the hit and slides. One that someone else drives only lends
 // its weight here: their own game moves it.
-const motion = (o) => [o.velocity ?? o.v ?? 0, o.slide ?? 0, o.yaw ?? 0];
+const motion = (o: any) => [o.velocity ?? o.v ?? 0, o.slide ?? 0, o.yaw ?? 0];
 
-function bounce(car, q, skid, hit) {
+function bounce(
+  car: Car,
+  q: number[],
+  skid: number,
+  hit: {
+    nx: number;
+    nz: number;
+    point: { x: number; z: number } | undefined;
+    depth: number;
+    edge: any;
+  },
+) {
   const { nx, nz, point } = hit;
   let other = hit.edge?.owner;
   const mine = contact(car, skid, point);
@@ -827,9 +974,9 @@ function bounce(car, q, skid, hit) {
 }
 
 // Another driver's car that ran into this one since the last step.
-export function meet(car, other) {
+export function meet(car: Car, other: Car) {
   if (!other.edge || Math.abs(other.y - car.y) > 1.5) return;
-  const hit = impact({ near: () => [other.edge] }, car);
+  const hit = impact({ near: (): [WallEdge | null] => [other.edge] }, car);
   if (!hit) return;
   const q = [car.velocity, car.slide, car.yaw];
   const out = bounce(car, q, 1, hit);
@@ -837,7 +984,11 @@ export function meet(car, other) {
 }
 
 // The other driver's game saw the two cars touch and this one did not.
-export function strike(car, [x, z, nx, nz, closing], other) {
+export function strike(
+  car: Car,
+  [x, z, nx, nz, closing]: number[],
+  other: Car,
+) {
   if (performance.now() - (car.met ?? -Infinity) < 700) return;
   car.met = performance.now();
   const point = { x, z };

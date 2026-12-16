@@ -1,13 +1,28 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { ringPaving } from "./ring-paving.ts";
 import { facilitiesSigns } from "./facilities-finish.ts";
 import { serviceOutlines } from "./campus-services-plan.ts";
 
-export function campusServices(b) {
+export function campusServices(b: Build) {
   const wall = b.walls.between(-1.1, 7.7);
-  const line = (points, radius = 0.075) => {
+  const line = (
+    points:
+      | [
+          number[],
+          number[],
+          number[]?,
+          number[]?,
+          number[]?,
+          number[]?,
+          number[]?,
+          number[]?,
+        ]
+      | number[][],
+    radius = 0.075,
+  ) => {
     for (let i = 1; i < points.length; i++)
-      wall.add(points[i - 1], points[i], radius, true);
+      wall.add(points[i - 1]!, points[i]!, radius, true);
   };
   for (const outline of Object.values(serviceOutlines)) line(outline);
   // Boiler stack, switchgear screen, exterior stair and shelter columns.
@@ -90,10 +105,10 @@ export function campusServices(b) {
 
 // Replace the surveyed routing circle with the single paved yard in
 // the aerial view. Its east joint follows north-laurel's asphalt edge.
-function serviceYard(b) {
+function serviceYard(b: Build) {
   const p = ringPaving(b);
-  const road = (points) => b.floor(points, 0.014, t.road);
-  const walk = (points) => b.floor(points, 0.032, t.path);
+  const road = (points: number[][]) => b.floor(points, 0.014, t.road);
+  const walk = (points: number[][]) => b.floor(points, 0.032, t.path);
   // prettier-ignore
   {
     road([
@@ -125,7 +140,7 @@ function serviceYard(b) {
     // and the three covered entrances that face the garden.
     walk([[148.289,-245.337],[150.99,-245.337],[150.99,-188.87],
       [151.79,-188.87],[151.79,-186.428],[150.72,-186.44],[148.288,-186.49]]);
-    const kerb = x => -186.44 + (x-150.72) * .892 / 79.77;
+    const kerb = (x: number) => -186.44 + (x-150.72) * .892 / 79.77;
     for (const x of [178.1,201.1])
       walk([[x-1.367,-188.87],[x+1.375,-188.87],
         [x+1.375,kerb(x+1.375)],[x-1.367,kerb(x-1.367)]]);

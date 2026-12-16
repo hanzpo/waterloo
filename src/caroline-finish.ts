@@ -1,8 +1,14 @@
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial, Texture } from "three";
 import { texture } from "./build.ts";
 
-let signs, frames;
+let signs: Texture, frames: Texture;
 
-export function finishCaroline(mesh, name, textures) {
+export function finishCaroline(
+  mesh: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   const m = mesh.material;
   if (name === "Caroline • printed") {
     m.map = signs ??= texture("art/caroline-signs");

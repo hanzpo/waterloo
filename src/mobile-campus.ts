@@ -1,3 +1,6 @@
+import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { Player } from "./motion.ts";
+import type { SceneMesh } from "./types.ts";
 import { campusDecoder } from "./campus-decoder.ts";
 import { campusUploads } from "./campus-uploads.ts";
 import * as T from "three";
@@ -34,8 +37,8 @@ const glass = new T.MeshStandardMaterial({
   side: T.DoubleSide,
   forceSinglePass: true,
 });
-const foliage = new Map();
-function leafMaterial(kind) {
+const foliage = new Map<number, T.MeshStandardMaterial>();
+function leafMaterial(kind: number) {
   if (!foliage.has(kind)) {
     const material = new T.MeshStandardMaterial({
       roughness: 0.79,
@@ -47,11 +50,11 @@ function leafMaterial(kind) {
   return foliage.get(kind);
 }
 
-async function distant(code) {
+async function distant(code: string) {
   const r = await fetch(asset("/mobile/art/" + code + ".distant"));
   if (!r.ok) throw Error("Missing distant mesh for " + code);
   const data = await new Response(
-    r.body.pipeThrough(new DecompressionStream("gzip")),
+    r.body!.pipeThrough(new DecompressionStream("gzip")),
   ).arrayBuffer();
   const {
     lower,
@@ -75,7 +78,16 @@ async function distant(code) {
   const caster = new T.Group();
   caster.position.copy(group.position);
   caster.scale.copy(group.scale);
-  function add(indices, material, parent = group, attributes) {
+  function add(
+    indices: Uint32Array | Uint16Array,
+    material: T.MeshStandardMaterial | T.MeshBasicMaterial,
+    parent = group,
+    attributes?: {
+      position: T.BufferAttribute;
+      color: T.BufferAttribute;
+      uv: T.BufferAttribute;
+    },
+  ) {
     if (!indices.length) return;
     const geo = new T.BufferGeometry();
     geo.setAttribute("position", attributes?.position ?? coords);
@@ -103,7 +115,7 @@ async function distant(code) {
       color: new T.BufferAttribute(colours.subarray(start), 3, true),
       uv: new T.BufferAttribute(uv, 2, true),
     };
-    const material = leafMaterial(kind);
+    const material = leafMaterial(kind)!;
     add(leaves, material, group, attributes);
     add(leaves, material, caster, attributes);
   }
@@ -126,7 +138,18 @@ async function distant(code) {
     ),
   };
 }
-function host(entry, player) {
+function host(
+  entry: {
+    code: string;
+    group: T.Group;
+    caster: T.Group;
+    distance: (value0: any) => number;
+    root?: any;
+    model?: any;
+    upload?: any;
+  },
+  player: any,
+) {
   const { code, group: shell, distance } = entry;
   const root = (entry.root = new T.Group());
   root.add(shell, entry.caster);
@@ -136,7 +159,7 @@ function host(entry, player) {
   if (code === "CM") root.userData.rangeDistance = distance;
   root.userData.center = new T.Vector3(x, baseOf(code), z);
   let near = false;
-  root.userData.detail = (_camera, mobile, hidden = false) => {
+  root.userData.detail = (_camera: any, mobile: boolean, hidden = false) => {
     const model = entry.model;
     const limit = mobile ? detailRadii : desktopRadii;
     near =
@@ -152,10 +175,15 @@ function host(entry, player) {
   return root;
 }
 
-export async function loadCampus(loader, spawn, mobile, player = spawn) {
+export async function loadCampus(
+  loader: GLTFLoader,
+  spawn: { x: number; z: number; yaw: number },
+  mobile: boolean,
+  player: { x: number; z: number; yaw: number } | Player = spawn,
+) {
   const decode = campusDecoder(loader);
   const uploads = campusUploads({ mobile });
-  async function load({ code, group }) {
+  async function load({ code, group }: { code: string; group?: any }) {
     const [x, z] = models[code];
     const [mesh] = await loadModels(
       group ? decode([x, baseOf(code), z]) : loader,
@@ -164,12 +192,22 @@ export async function loadCampus(loader, spawn, mobile, player = spawn) {
     );
     return mesh;
   }
-  const entries = [];
+  const entries: {
+    code: string;
+    group: T.Group;
+    caster: T.Group;
+    distance: (value0: any) => number;
+  }[] = [];
   // Resolve only the compact campus before play. Fetch close meshes by
   // distance on both device classes, independent of the camera heading.
   const buildings = await Promise.all(
     Object.keys(models).map(async (code) => {
-      let entry;
+      let entry: {
+        code: string;
+        group: T.Group;
+        caster: T.Group;
+        distance: (value0: { x: number; z: number }) => number;
+      };
       try {
         entry = await distant(code);
       } catch (e) {
@@ -184,12 +222,12 @@ export async function loadCampus(loader, spawn, mobile, player = spawn) {
   uploads.seed(entries);
   const shared = new Set(Object.values(textures));
   const sharedImages = new Set([...shared].map((m) => m.map?.source));
-  let register;
-  function dispose(model) {
+  let register: any;
+  function dispose(model: SceneMesh) {
     // Images are shared by building materials. Release this instance's
     // vertex buffers and programs, leaving the shared maps available.
-    const materials = new Set(),
-      images = new Set();
+    const materials = new Set<T.MeshStandardMaterial>(),
+      images = new Set<any>();
     model.traverse((o) => {
       if (!o.isMesh) return;
       o.geometry.dispose();
@@ -204,16 +242,16 @@ export async function loadCampus(loader, spawn, mobile, player = spawn) {
       // The pavilion blossoms, lamp weave and engineering snack labels
       // are painted for a particular mesh when its GLB is opened.
       if (
-        map?.isCanvasTexture &&
-        map.image &&
-        !map.userData.sharedCampus &&
-        !sharedImages.has(map.source) &&
-        !images.has(map.source)
+        (map! as any)?.isCanvasTexture &&
+        map!.image &&
+        !map!.userData.sharedCampus &&
+        !sharedImages.has(map!.source) &&
+        !images.has(map!.source)
       ) {
-        images.add(map.source);
-        map.dispose();
-        map.image.width = map.image.height = 0;
-        map.image = null;
+        images.add(map!.source);
+        map!.dispose();
+        (map!.image as any).width = (map!.image as any).height = 0;
+        map!.image = null;
       }
       o.material.dispose();
     });
@@ -222,14 +260,14 @@ export async function loadCampus(loader, spawn, mobile, player = spawn) {
     load,
     parallel: mobile ? 1 : 2,
     radii: mobile ? detailRadii : desktopRadii,
-    attach(entry, model) {
+    attach(entry: any, model: SceneMesh) {
       model.visible = false;
       entry.root.add(model);
       model.updateMatrixWorld(true);
       register?.(model);
       entry.upload = uploads.stage(model, entry.distance);
     },
-    release(model) {
+    release(model: SceneMesh) {
       uploads.retire(model, dispose);
     },
   });
@@ -238,7 +276,7 @@ export async function loadCampus(loader, spawn, mobile, player = spawn) {
     buildings,
     cache,
     uploads,
-    bind: (fn) => {
+    bind: (fn: any) => {
       register = fn;
     },
   };

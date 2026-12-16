@@ -1,9 +1,11 @@
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { king, site } from "./king-south-kit.ts";
 
 const cast = 0x353534, buff = 0xf4dfac, limestone = 0xd2c2ac;
 const lights = [0xe8ebdf, 0xf6f3ef, 0xcad3d2, 0xe1dfd4, 0xd7dddb];
 
-function mill(mesh, fine, kit) {
+function mill(mesh: FrontageMesh, fine: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, sides, block } = kit;
   const plan = [
     p(-13.26, 11.64), p(-52.21, 11.64), p(-52.21, 47.1),
@@ -51,7 +53,7 @@ function mill(mesh, fine, kit) {
   block(-51.96, 22.31, -49.62, 34.66, 8.89, 9.75, "metal", null, "roof");
 }
 
-function marketOffices(mesh, kit) {
+function marketOffices(mesh: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, sides, block } = kit;
   const plan = [
     p(-61.35, 10.34), p(-94.25, 10.34), p(-94.25, 56.68), p(-69.34, 56.68),
@@ -91,7 +93,7 @@ function marketOffices(mesh, kit) {
   block(-62.35, 30.67, -55.96, 34.38, 16.04, 17.84, "metal", null, "roof");
 }
 
-function paving(mesh, p) {
+function paving(mesh: FrontageMesh, p: (u: number, v: number) => Point) {
   const apron = [
     [-11.3941, 20.802], [-11.8023, 14.123], [-13.2007, 11.3984], [-15.6998, 9.1732],
     [-18.5817, 7.82], [-21.8475, 7.3028], [-54.6784, 6.4694], [-85.5859, 6.2828],
@@ -114,7 +116,7 @@ function paving(mesh, p) {
   ], 0.019, "stone", 0xd5c7b4);
 }
 
-function patio(mesh, fine, kit) {
+function patio(mesh: FrontageMesh, fine: FrontageMesh, kit: ReturnType<typeof site>) {
   const { block, p, sides } = kit;
   const f = mesh.face(p(-51.56, 47.1), p(-27.72, 47.1));
   f.box(0, 15.95, -0.064, 0.445, 0.021, 4.24, "base", "pavers");
@@ -122,7 +124,7 @@ function patio(mesh, fine, kit) {
   for (const x of [0, 15.95]) mesh.collision(f.point(x), f.point(x, 4.21));
   f.box(18.99, 21.94, -0.065, 0.401, 0.031, 1.01, "base", "stone");
   f.stop(19, 21.94, 0.84, 0.21);
-  const stair = (width, d, y, top) => {
+  const stair = (width: number, d: number, y: number, top: number) => {
     const shape = Array.from({ length: 11 }, (_, i) => {
       const a = Math.PI * i / 10;
       return f.point(8.5 - Math.cos(a) * width, 4.24 + d * Math.sin(a));
@@ -156,7 +158,7 @@ function patio(mesh, fine, kit) {
   }
 }
 
-export function bauerMarket(mesh, fine, id) {
+export function bauerMarket(mesh: FrontageMesh, fine: FrontageMesh, id: number) {
   const kit = site(mesh, king);
   if (id === 150) return marketOffices(mesh, kit);
   mill(mesh, fine, kit);

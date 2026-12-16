@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { drawing } from "./engineering-axes.ts";
 import { plazaSlab, plazaFace } from "./plaza-paving.ts";
 import { drape, halves } from "./paving.ts";
@@ -28,7 +30,12 @@ const steel = 0x8d9392,
   concrete = 0xb5ab99,
   ochre = 0xc9a95a;
 const { start, toe, crest, end, depth, low, high, treads } = plazaStair;
-function deck(b, p, m, y = 0.017) {
+function deck(
+  b: Build,
+  p: [number, number, number][] | [number[], number[], number[], number[]],
+  m: MeshStandardMaterial,
+  y = 0.017,
+) {
   b.face(
     p.map(([x, h, z]) => [x, h + y, z]),
     m,
@@ -36,12 +43,12 @@ function deck(b, p, m, y = 0.017) {
     [0, 2, 1, 0, 3, 2],
   );
 }
-function support(b, x, z, base, top) {
+function support(b: Build, x: number, z: number, base: number, top: number) {
   b.pole(x, (base + top) * 0.5, z, 0.053, top - base, steel);
   b.pole(x, base + 0.027, z, 0.116, 0.058, shadow);
   b.pole(x, top + 0.012, z, 0.057, 0.023, zinc);
 }
-function walk(b) {
+function walk(b: Build) {
   const rails = b.walls.between(E - 0.671, P + 1.53);
   for (let i = 1; i < sections.length; i++) {
     const l = sections[i - 1],
@@ -50,11 +57,17 @@ function walk(b) {
       c = r[2][0];
     // One finish level across this panel keeps the path flush with the
     // concrete forecourt, the verge and the low end of each service bay.
-    const panel = (k) => [l[k], r[k], r[k + 1], l[k + 1]];
+    const panel = (k: number): [number[], number[], number[], number[]] => [
+      l[k],
+      r[k],
+      r[k + 1],
+      l[k + 1],
+    ];
     const level = 0.025;
-    const span = (k, m) => deck(b, panel(k), m, level);
+    const span = (k: number, m: MeshStandardMaterial) =>
+      deck(b, panel(k), m, level);
     // Cut both triangles at the surveyed east edge of E7's concrete.
-    const edge = ([x, , z]) => drawing(x, z)[0] - 1008;
+    const edge = ([x, , z]: number[]) => drawing(x, z)[0] - 1008;
     const court = panel(0);
     if (court.every((p) => edge(p) <= 0)) span(0, t.path);
     else if (court.every((p) => edge(p) >= 0))
@@ -73,7 +86,10 @@ function walk(b) {
     span(4, a >= 488.22 ? t.grass : t.road);
     // The surrounding terrain finishes 18 mm below its survey grade.
     // Close the visible edges down to that terrain, including both returns.
-    function lip([x, y, z], [u, v, w]) {
+    function lip(
+      [x, y, z]: [number, number, number],
+      [u, v, w]: [number, number, number],
+    ) {
       const len = Math.hypot(u - x, w - z);
       b.face(
         [
@@ -117,7 +133,7 @@ function walk(b) {
         [c, hB],
       ],
     );
-    const cap = (y) => y + 0.121;
+    const cap = (y: number) => y + 0.121;
     // Split block retaining face with a light cap and a two-rail pipe guard.
     const w = Math.hypot(c - a, z1 - z0),
       yaw = -Math.atan2(z1 - z0, c - a),
@@ -189,16 +205,20 @@ function walk(b) {
     512,
   );
 }
-function landing(b) {
-  const p = (x, h, v) => [x, h, fenceZ(x) + v];
-  const rail = (a, c, v, y, d = 0.044) =>
+function landing(b: Build) {
+  const p = (x: number, h: number, v: number): [number, number, number] => [
+    x,
+    h,
+    fenceZ(x) + v,
+  ];
+  const rail = (a: number, c: number, v: number, y: number, d = 0.044) =>
     b.tube(
       p(a, stairSurface(a) + y, v),
       p(c, stairSurface(c) + y, v),
       d,
       steel,
     );
-  function pad(a, c, h) {
+  function pad(a: number, c: number, h: number) {
     deck(
       b,
       [p(a, h, 0), p(c, h, 0), p(c, h, depth), p(a, h, depth)],
@@ -206,7 +226,7 @@ function landing(b) {
       0.031,
     );
   }
-  function wall(a, c, v) {
+  function wall(a: number, c: number, v: number) {
     b.face(
       [
         p(a, low - 0.052, v),
@@ -329,18 +349,29 @@ function landing(b) {
   support(b, end, fenceZ(end) + depth, high + 0.04, high + 1.105);
 }
 
-function refuse(b, x, z, angle, flip) {
+function refuse(b: Build, x: number, z: number, angle: number, flip: boolean) {
   const paint = 0x294c3a,
     dark = 0x14291d,
     lid = 0x41463f;
   const c = Math.cos(angle),
     s = Math.sin(angle);
-  const at = (u, v) => [x + c * u + s * v, z - s * u + c * v];
-  const block = (u, y, v, w, h, d, m) => {
+  const at = (u: number, v: number): [number, number] => [
+    x + c * u + s * v,
+    z - s * u + c * v,
+  ];
+  const block = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    m: number,
+  ) => {
     const [a, r] = at(u, v);
     b.box(a, P + y, r, w, h, d, m, angle);
   };
-  const p = (u, y, v) => {
+  const p = (u: number, y: number, v: number): [number, number, number] => {
     const [x, z] = at(u, v);
     return [x, P + y, z];
   };
@@ -389,7 +420,7 @@ function refuse(b, x, z, angle, flip) {
   b.walls.below(P + 2.17).poly(loop);
   b.contact(x, z, 8.697, 3.99, P + 0.056, angle);
 }
-export function universityLane(b, data) {
+export function universityLane(b: Build, data: Campus) {
   walk(b);
   pavement(b);
   landing(b);
@@ -411,17 +442,20 @@ export function universityLane(b, data) {
   );
 }
 
-function pavement(b) {
+function pavement(b: Build) {
   // Split the paint along the incline. The ground rises toward the stair,
   // by different amounts on the two sides of the service garage.
-  const ground = (x, z) => alleyGrade(x, z) ?? E;
-  const paint = (a, c, w = 0.092, m = ochre, h = 0.053) => {
+  const ground = (x: number, z: number) => alleyGrade(x, z) ?? E;
+  const paint = (a: number[], c: number[], w = 0.092, m = ochre, h = 0.053) => {
     const dx = c[0] - a[0],
       dz = c[1] - a[1],
       d = Math.hypot(dx, dz);
     const nx = (-dz * w) / (2 * d),
       nz = (dx * w) / (2 * d);
-    const xy = (t, k) => [a[0] + t * dx + k * nx, a[1] + t * dz + k * nz];
+    const xy = (t: number, k: number): [number, number] => [
+      a[0] + t * dx + k * nx,
+      a[1] + t * dz + k * nz,
+    ];
     const n = Math.ceil(d / 0.419);
     for (let j = 0; j < n; j++) {
       const p = [
@@ -442,7 +476,7 @@ function pavement(b) {
     [461.221, 18.56, 29.51, 2.332, 11],
     [475.382, 23.653, 28.803, 2.351, 6],
   ]) {
-    const at = (t, k) => [
+    const at = (t: number, k: number): [number, number] => [
       x + (to - z) * t * 0.024 + k * w * 0.5,
       z + t * (to - z) - 0.024 * k * w * 0.5,
     ];
@@ -535,7 +569,7 @@ function pavement(b) {
     0.031,
     t.road,
   );
-  const grate = (x, z) => {
+  const grate = (x: number, z: number) => {
     b.box(x, P + 0.056, z, 0.641, 0.033, 0.598, 0x634e43, 0.04);
     for (let i = -3; i <= 3; i++)
       for (const k of [-1, 1])

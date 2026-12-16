@@ -1,7 +1,8 @@
+import type { Build } from "./build.ts";
 import { serviceFront } from "./student-terrace.ts";
 import { taskLight, partition, chalk } from "./student-room.ts";
 const soffit = 2.503;
-export function northStudy(b) {
+export function northStudy(b: Build) {
   serviceHall(b);
   serviceFront(
     b,
@@ -58,10 +59,17 @@ export function northStudy(b) {
 
 // The hall widens beyond the service offices, turns past Stair A and
 // narrows again beside the board room. Preserve both sizes of passage.
-function serviceHall(b) {
-  const wall = (a, d, colour = chalk) => partition(b, a, d, soffit, colour);
-  const face = (a, d, offset, number, label = "", reverse = false) =>
-    serviceFront(b, a, d, offset, number, label, soffit, 0xc39b71, reverse);
+function serviceHall(b: Build) {
+  const wall = (a: number[], d: number[], colour = chalk) =>
+    partition(b, a, d, soffit, colour);
+  const face = (
+    a: number[],
+    d: number[],
+    offset: number,
+    number: string,
+    label = "",
+    reverse = false,
+  ) => serviceFront(b, a, d, offset, number, label, soffit, 0xc39b71, reverse);
   // The two sides of 3906 turn back from opposite sides of Stair A.
   wall([-32.073, -180.532], [-34.081, -182.411]);
   face([-34.081, -182.411], [-36.483, -184.668], 1.536, "3908");

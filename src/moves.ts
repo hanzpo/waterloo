@@ -4,15 +4,21 @@ import {
   VectorKeyframeTrack,
 } from "three";
 
-let pending;
+let pending: Promise<Record<string, AnimationClip>>;
 export function loadMoves(url = "/anim/moves.json") {
   pending ??= fetch(url)
     .then((r) => r.json())
     .then(buildMoves);
   return pending;
 }
-export function buildMoves({ fps, clips }) {
-  const out = {};
+export function buildMoves({
+  fps,
+  clips,
+}: {
+  fps: number;
+  clips: ArrayLike<any> | Record<string, any>;
+}) {
+  const out: Record<string, AnimationClip> = {};
   for (const [name, { frames, tracks, hips }] of Object.entries(clips)) {
     const times = Float32Array.from({ length: frames }, (_, i) => i / fps);
     const list = [new VectorKeyframeTrack("hips.position", times, hips)];
@@ -20,8 +26,8 @@ export function buildMoves({ fps, clips }) {
       list.push(
         new QuaternionKeyframeTrack(
           bone + ".quaternion",
-          values.length === 4 ? [0] : times,
-          values,
+          (values as any).length === 4 ? [0] : times,
+          values as any,
         ),
       );
     out[name] = new AnimationClip(name, (frames - 1) / fps, list);

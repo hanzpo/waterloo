@@ -59,7 +59,7 @@ export const shops = [
 ];
 export const eastWalk = [...eastEdge, [6.32, 177.3], [12.34, 177.3], [12.34, 78]];
 
-export function boardwalkLevel(x, z) {
+export function boardwalkLevel(x: number, z: number) {
   if (x < -3014 || x > -2918 || z < 2775 || z > 3081) return;
   const [u, v] = onBoardwalk(x, z);
   if (v >= 73 && v <= 180 && onPlan(u, v, u > 0 ? eastWalk : shops)) return platformY;
@@ -72,14 +72,14 @@ export function boardwalkLevel(x, z) {
   }
 }
 
-export const circle = (u, v, radius, n = 32) =>
+export const circle = (u: number, v: number, radius: number, n = 32) =>
   Array.from({ length: n }, (_, j) => [
     u + Math.cos((j * 2 * Math.PI) / n) * radius,
     v + Math.sin((j * 2 * Math.PI) / n) * radius,
   ]);
 
 export const beds = [circle(0, 0, 5.89), circle(0, 241.55, 5.89)];
-const refuge = (v, sign) => [
+const refuge = (v: number, sign: number): [[number, number], [number, number], [number, number], [number, number], [number, number], [number, number]] => [
   [-1.16, v],
   [1.16, v],
   [1.09, v + sign * 5.61],

@@ -6,7 +6,7 @@ const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || "chrome",
   args: ["--enable-webgl", "--ignore-gpu-blocklist"],
 });
-const errors = [];
+const errors: string[] = [];
 const url = process.env.URL || "http://127.0.0.1:5173/";
 async function session(mobile = false) {
   const page = await browser.newPage({
@@ -27,27 +27,27 @@ async function session(mobile = false) {
 }
 try {
   const page = await session();
-  const key = (k) => page.keyboard.press(k);
-  const at = (label) =>
+  const key = (k: string) => page.keyboard.press(k);
+  const at = (label: string) =>
     page.waitForFunction(
-      (label) => document.querySelector("#location").dataset.current === label,
+      (label: string) => document.querySelector<HTMLElement>("#location")!.dataset.current === label,
       label,
       { timeout: 16000 },
     );
   await openDoors(page);
   // The touch action has the full name even when the on-screen button
   // only shows the verb. Check each frame to catch counters at a sprint.
-  const actionInReach = (label, timeout) =>
+  const actionInReach = (label: string, timeout: number) =>
     page.waitForFunction(
-      (label) =>
+      (label: string) =>
         document
           .querySelector("#use.available")
-          ?.getAttribute("aria-label")
+          ?.getAttribute("aria-label")!
           .includes(label),
       label,
       { timeout, polling: "raf" },
     );
-  const walkTo = async (label) => {
+  const walkTo = async (label: string) => {
     if (label === "Enter") await page.keyboard.down("Shift");
     await page.keyboard.down("w");
     try {
@@ -238,7 +238,7 @@ try {
       // carry a sprint past the inner door before the left turn.
       await page.waitForFunction(
         () =>
-          document.querySelector("#location").textContent ===
+          document.querySelector("#location")!.textContent ===
           "Federation Hall · Entrance",
         null,
         { timeout: 16000, polling: "raf" },
@@ -410,7 +410,7 @@ try {
       await page.waitForFunction(
         () =>
           !document
-            .querySelector("#location")
+            .querySelector("#location")!
             .textContent.includes("Main hall"),
         null,
         { timeout: 23000 },
@@ -423,7 +423,7 @@ try {
     if (place.id === "MC") {
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");
-      const reach = async (id, text) =>
+      const reach = async (id: string, text: string) =>
         page.locator(id).filter({ hasText: text }).waitFor({ timeout: 16000 });
       await reach("#location", "MC second floor");
       await page.waitForTimeout(3320);
@@ -431,7 +431,7 @@ try {
       await page.keyboard.up("Shift");
       await reach("#location", "MC second floor");
       assert.doesNotMatch(
-        await page.locator("#use").getAttribute("aria-label"),
+        (await page.locator("#use").getAttribute("aria-label"))!,
         /Up to MC/,
       );
       await page.keyboard.down("s");
@@ -518,7 +518,7 @@ try {
   // Travel lands on the Fairway side. The live platform announcement
   // cycles through the countdown, arrival and open-door states.
   await touch.waitForFunction(() =>
-    document.querySelector("#location").dataset.current?.startsWith("To Fairway · "),
+    document.querySelector<HTMLElement>("#location")!.dataset.current?.startsWith("To Fairway · "),
   );
   await touch.locator("#pause").tap();
   assert.ok(await touch.locator("dialog").isVisible());

@@ -12,19 +12,19 @@ export const servicesDoors = [
   },
 ];
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1226 || x > 1271 || z < 239 || z > 285) return;
   return services.local(x, z);
 }
 
-function stairs(u, v) {
+function stairs(u: number, v: number) {
   if (u < 1.236 || u > 3.566 || v > -4.372 || v < -12.697) return;
   const step = Math.min(12, Math.floor((-v - 4.372) / 0.294) + 1)
     + Math.max(0, Math.min(12, Math.floor((-v - 9.169) / 0.294) + 1));
   return lounge + (upper - lounge) * step / 24;
 }
 
-export function servicesLevel(x, z, height = 0) {
+export function servicesLevel(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -36,7 +36,7 @@ export function servicesLevel(x, z, height = 0) {
     return u <= 9.283 && v >= -0.694 && v <= 1.743 ? 0.151 : 0.126;
 }
 
-export function servicesName(x, z, height = 0) {
+export function servicesName(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return "";
   const [u, v] = p;

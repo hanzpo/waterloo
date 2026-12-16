@@ -8,23 +8,23 @@ export const wscDoors = [
   science.door("WSC", 25.036, -6.912, Math.PI, 2.11, floor),
 ];
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1424 || x > 1536 || z < 388 || z > 490) return;
   return science.local(x, z);
 }
 
-function surface(u, v) {
+function surface(u: number, v: number) {
   scan: for (const row of surfaces) {
     if (u < row[1] || v < row[2] || u > row[3] || v > row[4]) continue;
     if (!onPlan(u, v, row[5])) continue;
     for (let i = 6; i < row.length; i++) {
-      if (onPlan(u, v, row[i])) continue scan;
+      if (onPlan(u, v, row[i] as any)) continue scan;
     }
     return row[0];
   }
 }
 
-function tiers(distance, pitch) {
+function tiers(distance: number, pitch: number) {
   if (distance >= pitch * 9) return floor + 9 * 0.169;
   return floor + (distance >= 0
     ? 0.169 * (1 + Math.floor(distance / pitch)) : 0);
@@ -32,11 +32,11 @@ function tiers(distance, pitch) {
 
 // N1001 and N1002 share the arc and the nine risers. The flat ring at
 // the top is level with the rear aisle, and the front is flat to the stage.
-function auditorium(u, v) {
+function auditorium(u: number, v: number) {
   return Math.atan2(v - 2.131, u - 31.056) * 180 / Math.PI;
 }
 
-export function scienceLevel(x, z) {
+export function scienceLevel(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -52,7 +52,7 @@ export function scienceLevel(x, z) {
   return floor;
 }
 
-export function scienceName(x, z) {
+export function scienceName(x: number, z: number) {
   const p = site(x, z);
   if (!p) return "";
   const [u, v] = p;

@@ -1,3 +1,4 @@
+import type { Edge } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const stationFrame = axes(912.35, 1265.03, -0.757);
@@ -35,7 +36,7 @@ const lawn = [
   3,2,11, 5,4,9, 5,9,8,
 ];
 
-export function visitorSurface(kind, points, row) {
+export function visitorSurface(kind: string, points: any, row: Uint16Array | Int32Array) {
   if (kind !== "grass" && kind !== "walk") return row;
   const grass = kind === "grass";
   if (grass) {

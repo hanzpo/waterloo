@@ -4,21 +4,33 @@ import { middle, weights, cardio } from "./fitness-floor.ts";
 // Set out from the black wall at the back of the weight room. A station
 // point is always at floor height, not at the moving part's pivot.
 const east = Math.PI/2, west = -east, back = Math.PI;
-export const strength = [], aerobic = [];
-function place(list, part, u, y, v, angle, width, depth) {
-  const gear = {part, u, y, v, angle, width, depth};
+export const strength: any[] = [], aerobic: any[] = [];
+export interface Gear {
+  part: string | number;
+  u: number;
+  y: number;
+  v: number;
+  angle: number;
+  width: number;
+  depth: number;
+  bar?: { part: string | number; u: number; y: number; v: number; angle: number; width: number; depth: number };
+  bench?: { part: string | number; u: number; y: number; v: number; angle: number; width: number; depth: number };
+}
+
+function place(list: any, part: string | number, u: number, y: number, v: number, angle: number, width: number, depth: number) {
+  const gear: Gear = {part, u, y, v, angle, width, depth};
   list.push(gear);
   return gear;
 }
-function groupAt(u, y, v, angle) {
+function groupAt(u: number, y: number, v: number, angle: number) {
   const c = Math.cos(angle), s = Math.sin(angle);
-  return (part, x, h, z, turn, width, depth) =>
-    place(strength,part,u+c*x+s*z,y+h,v-s*x+c*z,angle+turn,width,depth);
+  return (part: string | number, x: number, h: number, z: number, turn: number, width?: number, depth?: number) =>
+    place(strength,part,u+c*x+s*z,y+h,v-s*x+c*z,angle+turn,width!,depth!);
 }
 
 // Black wall behind the maple platforms. Leave an approach at each
 // end of each bank and preserve the two central rows of square columns.
-const stands = [
+const stands: [number, number, number, string, string?][] = [
   [51.436,-6.355,west,"WarriorLoaded"],
   [51.436,-3.578,west,"WarriorBar","FlatBench"],
   [51.436,-.772,west,"WarriorLoaded"],
@@ -30,7 +42,7 @@ const stands = [
   [43.464,7.58,back,"WarriorBar"],
   [46.642,7.58,back,"WarriorBar","FlatBench"],
 ];
-export const platforms = [];
+export const platforms: { part: string | number; u: number; y: number; v: number; angle: number; width: any; depth: any }[] = [];
 for(const [u,v,a,bar,bench] of stands) {
   const at = groupAt(u,weights,v,a);
   const gear = at("WarriorRack",0,0,0,0,2.39,2.868);
@@ -38,7 +50,7 @@ for(const [u,v,a,bar,bench] of stands) {
   if(bench) gear.bench = at(bench,0,0.076,-0.135,0);
   platforms.push(gear);
 }
-export const bridges = [];
+export const bridges: { part: string | number; u: number; y: number; v: number; angle: number; width: any; depth: any }[] = [];
 // The lat and seated row towers share a weight stack. The bridge spans
 // the open aisle and the short presses face out from the assembly.
 for(const [u,v,a] of [[44.421,.353,0],[43.584,12.451,0]]) {
@@ -79,7 +91,7 @@ for(const [u,y,v,a,type] of [
   [32.291,middle,-13.319,.11,"FlatBench"],
   [31.831,cardio,15.418,back-.147,"FlatBench"],
   [34.413,cardio,15.326,back+.082,"InclineBench"],
-]) place(strength,type,u,y,v,a,.575,1.287);
+] as [number, number, number, number, string][]) place(strength,type,u,y,v,a,.575,1.287);
 
 for(const [u,y,a,indices,part] of [
   [26.909,middle,east,[-9.244,-7.342,-3.565,3.408,5.509,8.506],"ChestPress"],
@@ -88,22 +100,22 @@ for(const [u,y,a,indices,part] of [
   [31.491,middle,west,[-6.056,4.868,10.734],"LegExtension"],
   [25.161,cardio,east,[-8.789,-6.816,-3.31,9.314,11.174],"ChestPress"],
   [25.08,cardio,east,[-1.13,4.596,6.474,14.194],"LegExtension"],
-]) for(const v of indices) place(strength,part,u,y,v,a,1.271,1.018);
+] as [number, number, number, number[], string][]) for(const v of indices) place(strength,part,u,y,v,a,1.271,1.018);
 
-const sizes = {
+const sizes: Record<string, number[]> = {
   Treadmill:[.867,2.12],
   RowErg:[.585,2.402], SkiErg:[.586,1.224],
   Elliptical:[.661,1.99], AscentTrainer:[.71,1.735],
   AirBike:[.684,1.339], ClimbMill:[1.009,1.601],
   SDrive:[.847,1.9], SForce:[.634,1.719],
 };
-function row(part,u,angle,stations) {
-  for(const v of stations) place(aerobic,part,u,cardio,v,angle,...sizes[part]);
+function row(part: string,u: number,angle: number,stations: number[]) {
+  for(const v of stations) place(aerobic,part,u,cardio,v,angle,...(sizes[part] as [number, number]));
 }
 // The manual treadmills in the Warrior Zone face the glass above
 // the home bench. Leave a clear path between them and the free weights.
 for (const v of [-8.05,-6.63,-5.21,-3.79])
-  place(aerobic,"SDrive",25.47,galleryLevel,v,east,...sizes.SDrive);
+  place(aerobic,"SDrive",25.47,galleryLevel,v,east,...(sizes.SDrive as [number, number]));
 // Frames facing the SLC windows and their staggered boarding space.
 // The central strip below the four skylights stays clear.
 row("Treadmill",46.87,west,[-8.391,-7.149,-5.907,-4.665,-3.423,-.672,.57,1.812,3.054,4.296,6.862,8.104,9.346,10.588]);

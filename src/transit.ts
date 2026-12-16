@@ -1,3 +1,7 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
+import type { Player } from "./motion.ts";
+import type { Vector3 } from "three";
 import { setJunctionTime } from "./king-university-signals.ts";
 import { stationDatum } from "./east-grade.ts";
 import { station } from "./station.ts";
@@ -19,7 +23,7 @@ import { northLine } from "./ion-north-route.ts";
 import { northTrack } from "./ion-north-track.ts";
 import { northSignals } from "./ion-north-signals.ts";
 
-export function train(b, data, city) {
+export function train(b: Build, data: Campus, city: boolean) {
   const line = railLine(data.rail, -trackSpacing);
   const lines = [line, railLine(data.rail, 0)];
   trackBallast(b, lines, t.ballast);
@@ -67,22 +71,27 @@ export function train(b, data, city) {
     eastPark = parkTime(lines[1]);
   const riders = passengerActions(service.trips, b.walls);
   let time = -9;
-  const update = (dt, player, sound, clock = null) => {
+  const update = (
+    dt: number,
+    player: Player | { x: number; z: number } | Vector3 | null,
+    sound: ((f: number, d: number, g?: number, wave?: string) => void) | null,
+    clock: number | null = null,
+  ) => {
     pads.step(dt);
     time = clock ?? time + dt;
     gates(
       gateTime(time),
-      player,
+      player!,
       gateTime(time - northArrival),
       gateTime(time - westPark),
       gateTime(time - northArrival + eastPark),
     );
-    service.tick(time, player, sound);
-    riders.solid(player, b.group.pedestrians);
+    service.tick(time, player!, sound!);
+    riders.solid(player!, (b.group as any).pedestrians);
     streetSignals(time, service.trips);
     setJunctionTime(time);
     if (city) allenSignals(time, service.trips);
-    signals?.(time, service.trips, player);
+    signals?.(time, service.trips, player!);
   };
   return Object.assign(update, riders, {
     lines: service.lines,

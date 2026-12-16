@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
+import type { Flight } from "./levels.ts";
 import { fenwick } from "./wcri-fenwick.ts";
 import { houses } from "./wcri-houses.ts";
 import { court } from "./wcri-court.ts";
@@ -15,7 +18,7 @@ const charcoal = 0x252623,
   timber = 0x9b7857,
   cap = 0xbeb3a5,
   plinth = 0x898171;
-function stair(b, f, base, boards) {
+function stair(b: Build, f: Flight, base: number, boards: boolean) {
   const pitch = f.run / f.steps;
   for (let i = 0; i < f.steps; i++) {
     const [x, z] = f.at((i + 0.5) * pitch, 0),
@@ -35,7 +38,7 @@ function stair(b, f, base, boards) {
     );
   }
 }
-function apartmentFronts(b) {
+function apartmentFronts(b: Build) {
   for (const row of rows) {
     const w = floorWalls(b.walls.between(3, 25), row.frame);
     if (row !== rows[2]) w.rect(41.104, row.bays[3][4], 3.112, 8.104);
@@ -99,7 +102,7 @@ function apartmentFronts(b) {
     }
   }
 }
-function office(b) {
+function office(b: Build) {
   const wall = b.walls.between(7.6, 14.4);
   const entry = floorWalls(wall, officeFront);
   for (const [l, r] of [
@@ -221,7 +224,7 @@ function office(b) {
     "#252f2e",
   );
 }
-function boardwalk(b) {
+function boardwalk(b: Build) {
   for (const [i, [l, n, r, s, y]] of decks.entries()) {
     if (i === 4) continue;
     const paving = i === 3;
@@ -277,7 +280,7 @@ function boardwalk(b) {
     b.walls.below(8.9).rect(x, z, w, d, false);
   }
 }
-export function wcri(b, data) {
+export function wcri(b: Build, data: Campus) {
   fenwick(b, data);
   houses(b, data);
   apartmentFronts(b);

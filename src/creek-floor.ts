@@ -1,11 +1,13 @@
+import type { Edge } from "./types.ts";
+import type { Walls } from "./motion.ts";
 import { axes } from "./plan.ts";
 
 // Abutment to abutment, in walking direction. Include the approach tapers
 // outside the rail ends so the foot and wheel contact stays on the paving.
-function crossing(name, a, c, half, camber, stations) {
+function crossing(name: string, a: number[], c: number[], half: number, camber: number, stations: number[]) {
   const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
-  const frame = axes(...a, Math.atan2(a[1] - c[1], c[0] - a[0]));
-  const y = (u) => 0.028 + camber * (1 - ((2 * u) / length - 1) ** 2);
+  const frame = axes(...(a as [number, number]), Math.atan2(a[1] - c[1], c[0] - a[0]));
+  const y = (u: number) => 0.028 + camber * (1 - ((2 * u) / length - 1) ** 2);
   return { ...frame, name, length, half, y, stations };
 }
 export const lake = crossing(
@@ -33,7 +35,7 @@ export const united = crossing(
   [0, 1.641, 3.323, 4.984, 6.65, 8.327, 9.969],
 );
 export const crossings = [lake, stc, united];
-export function deckHeight(x, z) {
+export function deckHeight(x: number, z: number) {
   if (x < -175 || x > -80 || z < -47 || z > 257) return;
   for (const bridge of crossings) {
     const [u, v] = bridge.local(x, z);
@@ -41,10 +43,10 @@ export function deckHeight(x, z) {
       return bridge.y(u);
   }
 }
-export const isCreekSpan = (a, c) =>
+export const isCreekSpan = (a: string | number[], c: string | number[]) =>
   crossings.some(({ local, length }) => {
-    const [u, v] = local(...a),
-      [w, k] = local(...c);
+    const [u, v] = (local as any)(...((a as [(string | number), (string | number)]) as any)),
+      [w, k] = (local as any)(...((c as [(string | number), (string | number)]) as any));
     return (
       Math.abs(v) < 0.03 &&
       Math.abs(k) < 0.03 &&
@@ -170,9 +172,9 @@ const west = [
 // One continuous shoreline from Strauss Lake down to the old millpond.
 // Join on coordinates so reordering the map features cannot attach the
 // stream to an unrelated pond.
-export function shoreline(strauss, pond) {
-  const perimeter = (ring) => ring.slice(0, -1);
-  function arc(ring, start, end) {
+export function shoreline(strauss: number[][], pond: number[][]) {
+  const perimeter = (ring: number[][]) => ring.slice(0, -1);
+  function arc(ring: number[][], start: number, end: number) {
     const p = perimeter(ring);
     const i = p.findIndex((q) => q[0] === start),
       j = p.findIndex((q) => q[0] === end);
@@ -186,24 +188,24 @@ export function shoreline(strauss, pond) {
     ...west.toReversed(),
   ];
 }
-export const isLake = (p) => p.some(([x, z]) => x === -101.37 && z === -38.16);
-export const isPond = (p) => p.some(([x, z]) => x === -204.35 && z === 300.88);
+export const isLake = (p: number[][]) => p.some(([x, z]) => x === -101.37 && z === -38.16);
+export const isPond = (p: number[][]) => p.some(([x, z]) => x === -204.35 && z === 300.88);
 
 // Clip collision edges to the rail lines where the deck crosses the
 // bank. A single wall encircling the water would seal both bridge ends.
-export function shoreWalls(walls, ring) {
+export function shoreWalls(walls: Walls, ring: Edge | number[][]) {
   const shore = walls.below(1);
   for (let i = 0; i < ring.length; i++) {
-    const a = ring[i],
-      b = ring[(i + 1) % ring.length];
+    const a = ring[i]!,
+      b = ring[(i + 1) % ring.length]!;
     let cut = false;
     for (const bridge of crossings) {
-      const [u, v] = bridge.local(...a),
-        [w, t] = bridge.local(...b);
+      const [u, v] = bridge.local(...(a as [any, any])),
+        [w, t] = bridge.local(...(b as [any, any]));
       if (Math.max(u, w) < 0 || Math.min(u, w) > bridge.length) continue;
       if (Math.min(v, t) >= bridge.half || Math.max(v, t) <= -bridge.half)
         continue;
-      const atV = (y) => bridge.point(u + ((w - u) * (y - v)) / (t - v), y);
+      const atV = (y: number) => bridge.point(u + ((w - u) * (y - v)) / (t - v), y);
       if (Math.abs(v) > bridge.half)
         shore.add(a, atV(Math.sign(v) * bridge.half), 0, false);
       if (Math.abs(t) > bridge.half)

@@ -1,5 +1,5 @@
 // White letters mounted directly on the masonry beneath a blue U.
-function unitedLetters(g, w, h) {
+function unitedLetters(g: CanvasRenderingContext2D, w: number, h: number) {
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.shadowColor = "#201812";
@@ -30,7 +30,7 @@ function unitedLetters(g, w, h) {
 
 // Chalk and block lettering at the through passage outside the servery.
 // Draw into the sign texture once, including the little harvest illustration.
-function harvest(g, w, h, bg) {
+function harvest(g: CanvasRenderingContext2D, w: number, h: number, bg: string) {
   g.save();
   g.scale(w / 512, h / 300);
   g.fillStyle = bg;
@@ -59,7 +59,7 @@ function harvest(g, w, h, bg) {
     [97, 231, "St. Jacobs"],
     [241, 242, "Waterloo"],
     [381, 232, "Guelph"],
-  ]) {
+  ] as [number, number, string][]) {
     g.fillStyle = "#a8ce5c";
     g.beginPath();
     g.arc(x, y, 5, 0, Math.PI * 2);
@@ -101,7 +101,7 @@ function harvest(g, w, h, bg) {
   g.restore();
 }
 
-export function unitedSign(g, w, h, text, bg) {
+export function unitedSign(g: CanvasRenderingContext2D, w: number, h: number, text: string, bg: string) {
   if (text === "UNITED|COLLEGE" && bg === "transparent")
     unitedLetters(g, w, h);
   else if (text === "THE STORY OF|OUR FOOD") harvest(g, w, h, bg);

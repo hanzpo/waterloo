@@ -3,7 +3,7 @@ import { king } from "./king-south-kit.ts";
 export const yncuBench = { u: 16.87, v: -145.53, height: 0.474 };
 const [cx, cz] = king.point(yncuBench.u, yncuBench.v);
 
-export function kingWilliamSeatNear(x, z, y) {
+export function kingWilliamSeatNear(x: number, z: number, y: number) {
   if (Math.abs(x - cx) > 1.6 || Math.abs(z - cz) > 1.6 || Math.abs(y - 0.019) > 0.1) return;
   const [u, v] = king.local(x, z);
   const front = yncuBench.u - u, along = v - yncuBench.v;

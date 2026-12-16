@@ -9,7 +9,17 @@ export const labs = [
   [47.12, 2.04],
 ];
 
-export function loungeSeat(chair) {
+export function loungeSeat(
+  chair: (
+    u: number,
+    v: number,
+    y: number,
+    angle: number,
+    a: number,
+    b: number,
+    floor?: number,
+  ) => void,
+) {
   for (const [x, z, a] of sofas) {
     for (let i = 0; i < 7; i++) {
       const t = a + (i + 0.5) * 0.666;

@@ -1,3 +1,6 @@
+import type { Walls } from "./motion.ts";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { flight } from "./levels.ts";
 import { earthGrade } from "./earth-grade.ts";
 import { surveySurface } from "./survey-surface.ts";
@@ -25,13 +28,14 @@ export const ramp2817 = flight(
   1.347,
   12,
 );
-export const stepFront = (x) => 54.187 + Math.min(0, x - 148.368) * 0.21;
+export const stepFront = (x: number) =>
+  54.187 + Math.min(0, x - 148.368) * 0.21;
 export const steps2817 = [143.268, 148.368, 151.428].map((x) => [
   x,
   stepFront(x),
 ]);
 
-export function coveredLevel(x, z, y) {
+export function coveredLevel(x: number, z: number, y: number) {
   if (x < 129.05 || x > 151.852 || z < 42.079 || z > 56.818) return;
   if (z < 43.2 && y < -0.57) return;
   if (z <= 42.079 && y > 3.53) return;
@@ -44,7 +48,7 @@ export function coveredLevel(x, z, y) {
     const along = z - stepFront(x);
     if (along <= 0) return lobby;
     if (along < 1.074) {
-      const end = approach.height(x, stepFront(x) + 1.074);
+      const end = approach.height(x, stepFront(x) + 1.074)!;
       return lobby + ((end - lobby) * along) / 1.074;
     }
   }
@@ -59,11 +63,11 @@ export function coveredLevel(x, z, y) {
   return approach.height(x, z);
 }
 
-export function passagePaving(b, material) {
+export function passagePaving(b: Build, material: MeshStandardMaterial) {
   approach.draw(b, approach.cut, material);
 }
 
-export function underpassWalls(walls) {
+export function underpassWalls(walls: Walls) {
   const court = walls.between(-0.095, 1.362);
   for (const { x, z, r } of arcadeBowls) court.add([x, z], [x, z], r, false);
   court.add(
@@ -118,14 +122,14 @@ export function underpassWalls(walls) {
 export const arcadeBowls = [
   [145.53, 60.384, 0.506],
   [146.596, 57.642, 0.461],
-].map(([x, z, r]) => ({ x, z, r, base: earthGrade(x, z) + 0.017 }));
+].map(([x, z, r]) => ({ x, z, r, base: earthGrade(x, z)! + 0.017 }));
 export const bench2817 = {
   x: 134.433,
   z: 62.586,
   angle: Math.atan2(1, 0.217),
-  base: earthGrade(134.433, 62.586) + 0.017,
+  base: earthGrade(134.433, 62.586)! + 0.017,
 };
-export function benchPoint(u, d) {
+export function benchPoint(u: number, d: number): [number, number] {
   const { x, z, angle } = bench2817;
   return [
     x + u * Math.cos(angle) + d * Math.sin(angle),

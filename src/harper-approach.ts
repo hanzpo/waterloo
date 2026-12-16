@@ -1,13 +1,15 @@
+import type { GroundSheet } from "./types.ts";
+import type { harperMesh } from "./harper-mesh.ts";
 import { harperBenches, harperRows } from "./harper-site.ts";
 import { harperPaving } from "./harper-paving.ts";
 
 const paint = 0xe0ddcd;
-function rectangle(mesh, x, z, width, depth, y, skin) {
+function rectangle(mesh: ReturnType<typeof harperMesh>, x: number, z: number, width: number, depth: number, y: number, skin: number | string) {
   const a = width / 2, b = depth / 2;
   mesh.sheet([[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]], y, skin);
 }
 
-function parking(mesh) {
+function parking(mesh: ReturnType<typeof harperMesh>) {
   for (const [a, b, z, n] of harperRows) {
     const d = b - a;
     for (let j = 0; j <= n; j++) {
@@ -30,10 +32,10 @@ function parking(mesh) {
   }
 }
 
-function furniture(mesh) {
+function furniture(mesh: ReturnType<typeof harperMesh>) {
   for (const [x, z, side] of harperBenches) {
-    const local = (a, b) => side ? [x - b, z + a] : [x + a, z + b];
-    const bar = (a, b, d, w, y, h, material) => {
+    const local = (a: number, b: number): [number, number] => side ? [x - b, z + a] : [x + a, z + b];
+    const bar = (a: number, b: number, d: number, w: number, y: number, h: number, material: number | string) => {
       const [l, back] = local(a, d), [r, front] = local(b, w);
       mesh.box(Math.min(l, r), Math.max(l, r), Math.min(back, front), Math.max(back, front), y, h, material);
     };
@@ -53,7 +55,7 @@ function furniture(mesh) {
 }
 
 // Jyhling Lee's Origami Goose, on the grass island beside the drop-off.
-function sculpture(mesh) {
+function sculpture(mesh: ReturnType<typeof harperMesh>) {
   const a = [4.19, 84.91, 2.01], b = [4.62, 84.72, 2.29], c = [5.6, 85.14, 2.31];
   const d = [5.46, 85.44, 2.18], e = [4.72, 85.14, 2.22], f = [4.22, 85.27, 1.62];
   const g = [4.24, 85.04, 1.25], h = [4.71, 85.34, 1.71];
@@ -66,7 +68,7 @@ function sculpture(mesh) {
     [[back, lip, tail], 0xb8a977, true], [[d, breast, wing], 0xd6c994, false],
   ]) {
     mesh.sheet(p, 0, skin, up);
-    mesh.sheet(p.map(([x, z, y]) => [x, z, y - 0.018]), 0, skin, !up);
+    mesh.sheet((p as any).map(([x, z, y]: number[]): [number, number, number] => [x, z, y - 0.018]), 0, skin, !up);
   }
   for (const [p, q] of [
     [b, a], [a, g], [g, f], [f, h], [h, e], [e, d], [c, b], [back, c],
@@ -77,10 +79,10 @@ function sculpture(mesh) {
   mesh.edge([4.36, 85.11], [6.92, 85.63], 0.43, 2.33);
 }
 
-function shelter(mesh) {
+function shelter(mesh: ReturnType<typeof harperMesh>) {
   const x0 = 10.34, x1 = 20.12, ridge = 44.18;
   for (const [a, b, y, h] of [[40.65, ridge, 2.86, 5.42], [ridge, 48.02, 4.58, 2.96]]) {
-    const roof = (offset) => [[x0, a, y + offset], [x1, a, y + offset],
+    const roof = (offset: number): [[number, number, number], [number, number, number], [number, number, number], [number, number, number]] => [[x0, a, y + offset], [x1, a, y + offset],
       [x1, b, h + offset], [x0, b, h + offset]];
     mesh.sheet(roof(0), 0, "steel");
     mesh.sheet(roof(-0.18), 0, "wood", false);
@@ -97,7 +99,7 @@ function shelter(mesh) {
   }
 }
 
-export function grounds(mesh, fine, road, path) {
+export function grounds(mesh: ReturnType<typeof harperMesh>, fine: ReturnType<typeof harperMesh>, road: GroundSheet, path: GroundSheet) {
   harperPaving(road, path);
   parking(fine);
   furniture(fine);

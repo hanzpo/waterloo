@@ -41,8 +41,8 @@ export function courtBikePoses() {
     const wheel = 0.583 * scale;
     const u = Math.sin(a),
       v = Math.cos(a);
-    const front = grade(x + wheel * u, z + wheel * v);
-    const rear = grade(x - wheel * u, z - wheel * v);
+    const front = grade(x + wheel * u, z + wheel * v)!;
+    const rear = grade(x - wheel * u, z - wheel * v)!;
     const slope = (front - rear) / (2 * wheel);
     const n = new Vector3(-u * slope, 1, -v * slope).normalize();
     return [x, z, a, scale, paint, (front + rear) / 2 + 0.021, n];
@@ -80,17 +80,17 @@ export function courtShrubs() {
   ].map(([x, z, a, scale]) => {
     const d = scale * 0.9;
     const n = new Vector3(
-      grade(x - d, z) - grade(x + d, z),
+      grade(x - d, z)! - grade(x + d, z)!,
       d * 3,
-      grade(x, z - d) - grade(x, z + d),
+      grade(x, z - d)! - grade(x, z + d)!,
     ).normalize();
     const slope = new Matrix4().makeRotationFromQuaternion(
       new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), n),
     );
-    return [x, z, a, scale, null, grade(x, z) - 0.117, slope];
+    return [x, z, a, scale, null, grade(x, z)! - 0.117, slope];
   });
   for (const [x, z] of linkPlanters)
     for (const a of [0.271, 1.788])
-      hedge.push([x, z, a, 0.58, null, grade(x, z) + 0.017]);
+      hedge.push([x, z, a, 0.58, null, grade(x, z)! + 0.017]);
   return hedge;
 }

@@ -1,4 +1,5 @@
 // Run from the repository root after installing the optional art tools.
+import type { Edge } from "../../src/types.ts";
 import { Document, NodeIO } from "@gltf-transform/core";
 import {
   EXTMeshoptCompression,
@@ -26,12 +27,12 @@ const material = doc
   .setAlphaCutoff(0.31)
   .setRoughnessFactor(0.84)
   .setMetallicFactor(0);
-function smooth(a, b, x) {
+function smooth(a: number, b: number, x: number) {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 }
 
-function strands(points, name) {
+function strands(points: [number, number, number][], name: string) {
   // Lift side-swept fringes away from the eye line while retaining the
   // parting, the fitted roots and the strands behind the ears.
   const lift = { short03: 0.034, bob01: 0.048, bob02: 0.055, braid01: 0.021 }[
@@ -69,13 +70,22 @@ function strands(points, name) {
 }
 const neutral = heads.map((h) => h.mesh.map(h.fit));
 let total = 0;
-function surface(name, source, sets, rect) {
+function surface(
+  name: string,
+  source: {
+    faces: { group: string | undefined; corners: number[][] }[];
+    vertices: number[][];
+    coords: number[][];
+  },
+  sets: any[],
+  rect?: number[],
+) {
   const skin = name === "face";
-  const ids = new Map(),
-    vertices = [],
-    uv = [],
-    tri = [];
-  function index([point, tex]) {
+  const ids = new Map<string, number>(),
+    vertices: number[] = [],
+    uv: number[] = [],
+    tri: (number | undefined)[] = [];
+  function index([point, tex]: number[]) {
     const key = point + "/" + tex;
     if (ids.has(key)) return ids.get(key);
     const id = vertices.length;
@@ -84,7 +94,7 @@ function surface(name, source, sets, rect) {
     const [u, v] = source.coords[tex];
     if (skin) uv.push(u * 0.5, v * 0.5);
     else {
-      const [x, y, w] = rect;
+      const [x, y, w] = rect!;
       uv.push((x + 1 + (w - 2) * u) / 2048, (y + 1 + (w - 2) * v) / 2048);
     }
     return id;
@@ -103,7 +113,7 @@ function surface(name, source, sets, rect) {
       .slice(1)
       .map((pts, k) => [
         "head" + (k + 1),
-        (i) => pts[i].map((v, j) => v - sets[0][i][j]),
+        (i: number) => pts[i].map((v: number, j: number) => v - sets[0][i][j]),
       ]),
   );
   if (skin) {
@@ -115,16 +125,16 @@ function surface(name, source, sets, rect) {
           smooth(0.618, 0.646, y) *
           (1 - smooth(0.706, 0.754, y)) *
           smooth(-0.069, -0.012, z);
-        return (offsets.get(i) || [0, 0, 0]).map((n) =>
+        return (offsets.get(i) || [0, 0, 0]).map((n: number) =>
           label.startsWith("shape") || label.startsWith("jaw")
             ? n * strength
             : n,
         );
       };
   }
-  const attr = (type, array) =>
+  const attr = (type: string, array: Int16Array | Uint16Array) =>
     doc.createAccessor().setType(type).setBuffer(buffer).setArray(array);
-  const pos = (data) =>
+  const pos = (data: Iterable<any, any, any>) =>
     attr(
       "VEC3",
       Int16Array.from(data, (v) => {
@@ -134,7 +144,7 @@ function surface(name, source, sets, rect) {
       }),
     ).setNormalized(true);
   for (const low of [false, true]) {
-    let index = new Uint32Array(tri);
+    let index = new Uint32Array(tri as any);
     const budget = skin
       ? 1310
       : name === "high-poly"
@@ -143,17 +153,17 @@ function surface(name, source, sets, rect) {
           ? 62
           : 690;
     if (low && tri.length > budget * 3) {
-      [index] = MeshoptSimplifier.simplify(
+      [index as any] = MeshoptSimplifier.simplify(
         index,
         positions,
         3,
         budget * 3,
         0.12,
-        ["Permissive", "RegularizeLight"],
+        ["Permissive", "RegularizeLight" as any],
       );
     }
     const [remap, count] = MeshoptEncoder.reorderMesh(index, true, true);
-    const order = [];
+    const order: number[] = [];
     for (let i = 0; i < vertices.length; i++)
       if (remap[i] < count) order[remap[i]] = i;
     const primitive = doc

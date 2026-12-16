@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
 import * as T from "three";
 import { canvas, PI, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
@@ -134,7 +136,7 @@ const series = [
     [17, 27, 189, 2],
   ],
 ];
-let stock;
+let stock: T.MeshStandardMaterial;
 export function catalogue() {
   if (stock) return stock;
   const map = canvas(1024, 1024, (g, W) => {
@@ -153,7 +155,7 @@ export function catalogue() {
             [0.47, "#fff9ef05"],
             [0.916, "#00000040"],
             [1, "#000000aa"],
-          ])
+          ] as [number, string][])
             edge.addColorStop(u, c);
           g.fillStyle = edge;
           g.fillRect(x, y, w - 1, h + 5);
@@ -172,7 +174,7 @@ export function catalogue() {
             g.fillRect(x + 2, y + 64, w - 5, 1);
             g.fillText("VOL", x + w * 0.5, y + 33, w - 3);
             g.font = "12px Georgia";
-            g.fillText(j + 1, x + w * 0.5, y + 53, w - 4);
+            g.fillText((j + 1) as any, x + w * 0.5, y + 53, w - 4);
           }
           g.save();
           g.fillStyle = print;
@@ -214,13 +216,13 @@ export function catalogue() {
 // bury the caps of the dividers. Reuse the same four-sided extrusion in
 // both directions and terminate the metalwork inside the adjoining part.
 const folded = new T.BoxGeometry();
-const faces = [...folded.index.array];
+const faces = [...folded.index!.array];
 folded.clearGroups();
 folded.setIndex([...faces.slice(0, 12), ...faces.slice(24)]);
 
 // Small paired catalogue slips in a black metal holder. The writing on
 // each slip is below readable size in the aisle photograph.
-let holder;
+let holder: T.MeshStandardMaterial;
 function drawerCard() {
   if (holder) return holder;
   const map = canvas(128, 96, (g) => {
@@ -240,7 +242,14 @@ function drawerCard() {
   holder = new T.MeshStandardMaterial({ map, roughness: 0.66 });
   return holder;
 }
-function shelfEnd(b, point, end, h, a, finish) {
+function shelfEnd(
+  b: Build,
+  point: (u: number, v: number) => Point,
+  end: number,
+  h: number,
+  a: number,
+  finish: number,
+) {
   const side = Math.sign(end);
   const [X, Z] = point(end, 0);
   b.box(X, h / 2, Z, 0.043, h, 0.592, finish, a);
@@ -264,7 +273,15 @@ function shelfEnd(b, point, end, h, a, finish) {
     ],
   );
 }
-export function range(b, x, z, w, a = 0, n = 6, journal = false) {
+export function range(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  a = 0,
+  n = 6,
+  journal = false,
+) {
   const { point } = axes(x, z, a);
   const h = 0.142 + n * 0.343,
     end = w / 2;

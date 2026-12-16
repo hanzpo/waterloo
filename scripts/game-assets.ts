@@ -3,16 +3,16 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { createHash } from "node:crypto";
-export function revisions(root) {
+export function revisions(root: string) {
   const files = readdirSync(root, { recursive: true })
-    .filter((file) => /\.(?:glb|webp|volume|distant|json)$/.test(file))
-    .filter((file) => !file.startsWith(join("city", "t")))
+    .filter((file) => /\.(?:glb|webp|volume|distant|json)$/.test(file as any))
+    .filter((file) => !(file as any).startsWith(join("city", "t")))
     .sort();
   return Object.fromEntries(
     files.map((file) => [
-      "/" + file.split(sep).join("/"),
+      "/" + (file as any).split(sep).join("/"),
       createHash("sha256")
-        .update(readFileSync(join(root, file)))
+        .update(readFileSync(join(root, file as any)))
         .digest("hex")
         .slice(0, 16),
     ]),

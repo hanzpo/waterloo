@@ -1,8 +1,9 @@
+import type { World } from "./world.ts";
 import { installLift } from "./sch-lift.ts";
 import { ercLevels } from "./erc-floor.ts";
 
 // The same east-opening shaft is 1906, 2904 and 3904 on the three sheets.
-export function installErcLift(world) {
+export function installErcLift(world: World) {
   return installLift(world, {
     title: "Energy Research Centre",
     label: "ERC lift · South lobby",

@@ -1,3 +1,4 @@
+import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 
 // First survey point of each entry in campus.json. Keep the footprint
@@ -26,14 +27,14 @@ const plots = new Map([
   [793.55, 30.46], // 257
 ]);
 
-export function lesterSite([[x, z]]) {
+export function lesterSite([[x, z]]: number[][]) {
   return plots.get(x) === z;
 }
 
 // A second group of properties, including the three raised houses, spans
 // the streamed city tiles. Keep the source keys at their original precision.
 // prettier-ignore
-const overlap = {
+const overlap: Record<string, { buildings: number[][]; areas?: number[][]; roads?: number[][] }> = {
   "1_0": {
     buildings: [[798.4,36.6],[799.9,65.9],[799.3,117.7]],
     areas: [[765,68],[769.1,59.7]],
@@ -54,9 +55,9 @@ const overlap = {
   },
 };
 
-export function lesterTile(key, data) {
+export function lesterTile(key: string, data: CityTile) {
   if (!overlap[key]) return data;
-  const tile = trimTile(key, data, overlap[key]);
+  const tile = trimTile(key, data, overlap[key] as any);
   if (key !== "2_-2") return tile;
   // The city footway continues beyond the new sidewalk east of 350.
   return {

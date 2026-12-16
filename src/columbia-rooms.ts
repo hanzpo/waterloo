@@ -100,7 +100,7 @@ export const columbiaAprons = [
     .map(({ door: { y }, apron, r, length }) => ({ y, apron, r, length })),
 ];
 
-export function columbiaInterior(x, z, level = false) {
+export function columbiaInterior(x: number, z: number, level = false) {
   if (x < 471 || z < -539 || z > -408) return;
   if (x > 776) {
     const room =

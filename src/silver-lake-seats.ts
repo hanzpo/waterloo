@@ -1,8 +1,23 @@
+import type { Point } from "./types.ts";
 import { axes } from "./plan.ts";
 import { boardwalkY, parkGrade, shoreLookouts, shoreY } from "./park-grade.ts";
 
-const benches = [];
-function bench(x, z, angle, base, back = true) {
+const benches: {
+  x: number;
+  z: number;
+  point: (u: number, v: number) => Point;
+  local: (x: number, z: number) => Point;
+  angle: number;
+  base: any;
+  back: boolean;
+}[] = [];
+function bench(
+  x: number,
+  z: number,
+  angle: number,
+  base?: number,
+  back = true,
+) {
   const { point, local } = axes(x, z, angle);
   benches.push({ x, z, point, local, angle, base, back });
 }
@@ -46,7 +61,7 @@ for (const [x, z, angle] of [
 ])
   bench(x, z, angle);
 
-export function lakeSeatNear(x, z, y) {
+export function lakeSeatNear(x: number, z: number, y: number) {
   if (x < 785 || x > 982 || z < 946 || z > 1160 || (z > 1010 && z < 1084))
     return;
   for (let i = 0; i < benches.length; i++) {

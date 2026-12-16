@@ -5,7 +5,7 @@ export const conrad = axes(1425, 240, 0);
 // The two bridges leave the approach from University Avenue and the
 // crossing to the Athletic Complex open at street level.
 // prettier-ignore
-export const conradWalls = [
+export const conradWalls: [number, number, number, number, number[][]][] = [
   [-0.2, 10.9, 0.025, 1, [
     [-16.87,-31.14, 27.6,-31.14, 27.6,-17.81, -3.68,-17.81,
       -3.68,-10.534, 2.19,-10.534, 2.19,-0.116, 0.15,-0.116,
@@ -36,7 +36,7 @@ export const conradWalls = [
 ];
 
 // prettier-ignore
-const paving = [
+const paving: [number, number[][]][] = [
   [0.09, [[-33.45,-19.12],[-31.36,-19.12],[-31.36,-16.91],[-19.46,-11.58],
     [-19.46,-16.94],[-13.78,-16.94],[-13.78,-8.192],[-19.46,-8.192],
     [-19.46,-9.267],[-33.45,-15.558]]],
@@ -50,14 +50,14 @@ const paving = [
     [55.918,30.874],[55.918,36.109],[46.843,36.109],[46.843,43.289],[21.49,43.289]]],
 ];
 
-export function conradLevel(x, z) {
+export function conradLevel(x: number, z: number) {
   if (x < 1371 || x > 1481 || z < 198 || z > 284) return;
   const [u, v] = conrad.local(x, z);
   for (const [y, ring] of paving) if (onPlan(u, v, ring)) return y;
   if (u >= -53 && u <= 51) return 0;
 }
 
-export function conradName(x, z) {
+export function conradName(x: number, z: number) {
   if (x < 1404 || x > 1472 || z < 211 || z > 274) return "";
   const [u, v] = conrad.local(x, z);
   if ((u >= -19.46 && u <= -13.78 && v >= -17 && v <= -8.2) ||

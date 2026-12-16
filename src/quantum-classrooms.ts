@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { axes, floorWalls } from "./plan.ts";
 
 import { qLevels } from "./quantum-levels.ts";
@@ -49,10 +50,11 @@ export const qHalls = [
     ],
   },
 ];
-export const teachingArc = (x, room) =>
+export const teachingArc = (x: number, room: (typeof qHalls)[number]) =>
   Math.max(0, 0.706 - 0.01232 * (x - room.mid) ** 2);
-export const rakeZ = (x, room) => room.front + teachingArc(x, room);
-export function hallRise(room, x, z) {
+export const rakeZ = (x: number, room: (typeof qHalls)[number]) =>
+  room.front + teachingArc(x, room);
+export function hallRise(room: (typeof qHalls)[number], x: number, z: number) {
   const climb = (z - rakeZ(x, room)) / room.pitch + 0.5;
   return room.step * Math.max(0, Math.min(5, climb));
 }
@@ -124,16 +126,34 @@ export const qSeminars = [
 ];
 const north = -28.415,
   south = -8.929;
-const leaf = (room, [a, b], facing, hinge) => ({
-  x: (a + b) / 2,
-  z: facing ? north : south,
-  angle: facing ? Math.PI : 0,
-  width: b - a,
-  hinge,
-  y: room.y,
-  name: room.name,
-  swing: facing ? 1 : -1,
-});
+export interface Leaf {
+  x: number;
+  z: number;
+  angle: number;
+  width: number;
+  hinge: number;
+  y: number;
+  name: string;
+  swing: number;
+  clear?: any;
+}
+
+const leaf = (
+  room: (typeof qHalls)[number] | (typeof qSeminars)[number],
+  [a, b]: number[],
+  facing: boolean,
+  hinge: number,
+) =>
+  ({
+    x: (a + b) / 2,
+    z: facing ? north : south,
+    angle: facing ? Math.PI : 0,
+    width: b - a,
+    hinge,
+    y: room.y,
+    name: room.name,
+    swing: facing ? 1 : -1,
+  }) as Leaf;
 export const qLectureDoors = [
   ...qHalls.flatMap((r) =>
     r.entries.map((s, i) => leaf(r, s, true, i ? -1 : 1)),
@@ -176,7 +196,7 @@ export const qTeachingBlocks = [
   [2, 27.461, 31.469, -17.174, -8.84],
   [2, 33.072, 36.749, -29.382, -8.84],
 ];
-export function teachingName(x, z, y) {
+export function teachingName(x: number, z: number, y: number) {
   if (x < 4.7 || x > 34.7 || z < north || z > south || y < g - 0.36) return;
   const r = qHalls[Number(y > g + 2.38)];
   if (x > r.left && x < r.right && z < r.rear)
@@ -189,21 +209,30 @@ export function teachingName(x, z, y) {
   }
 }
 
-export function arcBanks(r) {
-  const out = [];
+export function arcBanks(r: (typeof qHalls)[number]) {
+  const out: {
+    dir: number;
+    count: number;
+    inner: number;
+    outer: number;
+    i: number;
+    top: number;
+    at: (x: number) => number;
+  }[] = [];
   for (const [i, pair] of r.banks.entries())
     for (const [k, count] of pair.entries()) {
       const dir = k ? 1 : -1;
       const inner = r.mid + dir * (i === 0 ? (k ? 1.204 : 0.641) : 0.572);
       const outer = inner + dir * count * 0.675;
       const top = r.y + i * r.step;
-      const at = (x) => rakeZ(x, r) + (i ? (i - 1) * r.pitch + 0.248 : -1.365);
+      const at = (x: number) =>
+        rakeZ(x, r) + (i ? (i - 1) * r.pitch + 0.248 : -1.365);
       out.push({ dir, count, inner, outer, i, top, at });
     }
   return out;
 }
 
-export function teachingWalls(walls, main, high) {
+export function teachingWalls(walls: Walls, main: Walls, high: Walls) {
   for (const [i, l, r, n, s] of qTeachingBlocks)
     (i === 1 ? main : high).rect((l + r) / 2, (n + s) / 2, r - l, s - n);
   for (const r of qHalls) {
@@ -224,20 +253,37 @@ export function teachingWalls(walls, main, high) {
     for (const v of r.rows)
       for (const [left, right] of r.banks)
         w.rect((left + right) / 2, v + 0.173, right - left, 0.928, false);
-    w.rect(...r.lectern, 0.93, 0.704, false);
+    w.rect(...(r.lectern as [number, number]), 0.93, 0.704, false);
   }
 }
 
 // Keep the approach point on the actual side of the table. Returning
 // to the centre of a seat would leave a player trapped in the desk.
-export function hallSeats(room) {
-  const result = [];
+export interface Entry {
+  id: string;
+  x: number;
+  z: number;
+  angle: number;
+  y: number;
+  mount: number[];
+  approach?: number[];
+}
+
+export function hallSeats(room: (typeof qHalls)[number]) {
+  const result: {
+    id: string;
+    x: number;
+    z: number;
+    angle: number;
+    y: number;
+    mount: number[];
+  }[] = [];
   for (const { dir, inner, i, count, at, top, outer } of arcBanks(room)) {
     for (let n = 0; n < count; n++) {
       const x = inner + dir * (n + 0.5) * 0.675,
         z = at(x);
       const rot = Math.atan(0.02464 * (x - room.mid));
-      const s = {
+      const s: Entry = {
         id: ["QNC", room.name, i, dir, n].join("/"),
         x: x + 0.472 * Math.sin(rot),
         z: z + 0.472 * Math.cos(rot),
@@ -255,8 +301,17 @@ export function hallSeats(room) {
   return result;
 }
 
-export function seminarSeats(room) {
-  const out = [],
+export interface Seat {
+  id: string;
+  x: any;
+  z: any;
+  y: any;
+  angle: any;
+  approach?: any;
+}
+
+export function seminarSeats(room: any) {
+  const out: { id: string; x: any; z: any; y: number; angle: any }[] = [],
     count = room.chairsPerBank ?? 3;
   for (const [i, v] of room.rows.entries())
     for (const [bank, [a, b]] of room.banks.entries()) {
@@ -264,7 +319,7 @@ export function seminarSeats(room) {
       for (let k = 0; k < count; k++) {
         const u = a + span * (k + 0.5);
         const [x, z] = room.frame.point(u, v + 0.48);
-        const seat = {
+        const seat: Seat = {
           id: ["QNC", room.name, i, bank, k].join("/"),
           x,
           z,
@@ -286,8 +341,11 @@ export function seminarSeats(room) {
   return out;
 }
 
-const ends = new Map();
-export function quantumSeatNear(x, z, y) {
+const ends = new Map<
+  (typeof qHalls)[number] | (typeof qSeminars)[number],
+  { id: string; x: any; z: any; y: number; angle: any }[]
+>();
+export function quantumSeatNear(x: number, z: number, y: number) {
   if (z > -17.152 && z < 8.12 && x > 0 && x < 35 && Math.abs(y - up) < 0.232)
     return labSeatNear(x, z, y);
   if (
@@ -313,13 +371,13 @@ export function quantumSeatNear(x, z, y) {
     ends.set(
       room,
       (room === hall ? hallSeats(room) : seminarSeats(room)).filter(
-        (s) => s.approach,
+        (s) => (s as any).approach,
       ),
     );
-  let best,
+  let best!: { id: string; x: any; z: any; y: number; angle: any },
     d = 0.55 ** 2;
-  for (const seat of ends.get(room)) {
-    const [u, v, h] = seat.approach;
+  for (const seat of ends.get(room)!) {
+    const [u, v, h] = (seat as any).approach;
     if (Math.abs(h - y) > 0.165) continue;
     const dist = (x - u) ** 2 + (z - v) ** 2;
     if (dist < d) {

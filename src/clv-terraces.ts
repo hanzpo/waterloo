@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { axes, onPlan } from "./plan.ts";
 import { flight } from "./levels.ts";
 import { planWalls } from "./plan-walk.ts";
@@ -10,12 +12,16 @@ import { townTrees as southTrees } from "./clvs-grounds.ts";
 
 // Only the outdoor stoops and short concrete runs change the survey grade.
 // Index them once so that a foot probe tests the nearby doors of one court.
-function terraces(plan, layers, trees) {
-  const frame = axes(...plan.datum);
-  const cells = new Map();
-  const bucket = (u, v) => u + 128 * v;
-  const grid = (u) => Math.floor(u / 8);
-  function add(points, margin, height) {
+function terraces(
+  plan: typeof north | typeof south,
+  layers: [number, number, number, number, number[][]][],
+  trees: number[][],
+) {
+  const frame = axes(...(plan.datum as [number, number, number]));
+  const cells = new Map<number, any>();
+  const bucket = (u: number, v: number) => u + 128 * v;
+  const grid = (u: number) => Math.floor(u / 8);
+  function add(points: number[][], margin: number, height: any) {
     const us = points.map(([u]) => u);
     const vs = points.map(([, v]) => v);
     const right = grid(Math.max(...us) + margin);
@@ -31,17 +37,19 @@ function terraces(plan, layers, trees) {
   for (const [a, b, w] of plan.climbs) {
     add(
       [
-        [a[0], a[2]],
-        [b[0], b[2]],
+        [(a as any)[0], (a as any)[2]],
+        [(b as any)[0], (b as any)[2]],
       ],
-      w / 2 + 0.01,
-      flight(a, b, w, 0).tread,
+      (w as number) / 2 + 0.01,
+      flight(a as any, b as any, w as any, 0).tread,
     );
   }
   for (const [, y, outline] of plan.floors)
-    add(outline, 0, (u, v) => (onPlan(u, v, outline) ? y : undefined));
+    add(outline, 0, (u: number, v: number) =>
+      onPlan(u, v, outline) ? y : undefined,
+    );
   return {
-    level(x, z) {
+    level(x: number, z: number) {
       const [u, v] = frame.local(x, z);
       const probes = cells.get(bucket(grid(u), grid(v)));
       if (!probes) return;
@@ -50,7 +58,15 @@ function terraces(plan, layers, trees) {
         if (y !== undefined) return y;
       }
     },
-    build(b, data, lettering) {
+    build(
+      b: Build,
+      data: Campus,
+      lettering: (
+        lines: string[],
+        bg: string,
+        fg: string | number,
+      ) => (g: CanvasRenderingContext2D, w: number, h: number) => void,
+    ) {
       data.trees.push(...trees);
       planWalls(b.walls, layers, frame.point);
       for (const [u, y, v, w, h, a, text, bg, fg] of plan.signs) {

@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { Build } from "./build.ts";
 import { MeshStandardMaterial, RepeatWrapping, FrontSide } from "three";
 import { canvas, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
@@ -10,14 +12,14 @@ import { middle, weights, cardio, hall, mezzanine, mainStair, downSteps, lower,s
 
 const white=0xe7e5df, ink=0x222123, gunmetal=0x484746, steel=0xc2bfb6;
 const side=Math.PI/2;
-function rectangle(left,right,low,high) {
+function rectangle(left: number,right: number,low: number,high: number): [[number, number], [number, number], [number, number], [number, number]] {
   return [[left,low],[right,low],[right,high],[left,high]];
 }
-const opening=rectangle(...atrium);
-export function fitnessFlooring(light) {
+const opening=rectangle(...(atrium as [number, number, number, number]));
+export function fitnessFlooring(light: boolean) {
   const base=t.pebbled.clone();
   base.side=FrontSide;
-  base.color.setRGB(...(light?[3.757,3.662,3.271]:[1.792,1.741,1.576]));
+  base.color.setRGB(...((light?[3.757,3.662,3.271]:[1.792,1.741,1.576]) as [number, number, number]));
   base.normalScale.setScalar(.044);
   base.aoMapIntensity=.317;
   base.roughness=.741;
@@ -39,32 +41,32 @@ export function fitnessTiles() {
     }
   });
   map.wrapS=map.wrapT=RepeatWrapping;
-  const block=color=>{
+  const block=(color: number)=>{
     const m = new MeshStandardMaterial({color,map,roughness:.647});
     m.userData.scale=.8128;
     return m;
   };
   return {chalk:block(0xf9f6ed),gold:block(0xf3c026),black:block(0x302e32)};
 }
-function enclosure(b,walls,m) {
-  const level=(y,top)=>{
+function enclosure(b: Build,walls: Walls,m: { chalk: MeshStandardMaterial; gold: MeshStandardMaterial; black: MeshStandardMaterial }) {
+  const level=(y: number,top: number)=>{
     const e=floorWalls(walls.between(y-.327,top-.489),pacFrame);
-    function face(a,c,paint,base=y,height=top-base){
+    function face(a: number[],c: number[],paint: MeshStandardMaterial,base=y,height=top-base){
       const dx=c[0]-a[0],dz=c[1]-a[1];
       const s=.068/Math.hypot(dx,dz);
-      const shift=(p)=>[p[0]-s*dz,p[1]+s*dx];
+      const shift=(p: number[]): [number, number]=>[p[0]-s*dz,p[1]+s*dx];
       b.wall(shift(a),shift(c),base,height,paint);
       if(base===y)b.line(a,c,y+.059,.154,.118,gunmetal);
     }
-    function wall(a,c,paint=m.chalk){
+    function wall(a: number[],c: number[],paint=m.chalk){
       b.line(a,c,(top+y)/2,.127,top-y,white);
       e.add(a,c,.064);
       face(a,c,paint);
     }
-    function run(paint,...p){
+    function run(paint: MeshStandardMaterial,...p: number[][]){
       for(let i=1;i<p.length;i++)wall(p[i-1],p[i],paint);
     }
-    function head(a,c,paint=m.chalk){
+    function head(a: number[],c: number[],paint=m.chalk){
       const bot=y+2.19;
       b.line(a,c,(top+bot)/2,.127,top-bot,white);
       face(a,c,paint,bot);
@@ -119,7 +121,7 @@ function enclosure(b,walls,m) {
 
 // The long side of the old court is a beam and joist ceiling. The
 // extension has a smooth light cove and a separate suspended grid below.
-function buildingFrame(b,walls,m) {
+function buildingFrame(b: Build,walls: Walls,m: { chalk: MeshStandardMaterial; gold: MeshStandardMaterial; black: MeshStandardMaterial }) {
   const cover=new MeshStandardMaterial({color:0xe7e6e2,roughness:.803});
   const dark=fitnessFlooring(false),light=fitnessFlooring(true);
   b.floor(hall,middle,dark);
@@ -220,7 +222,7 @@ function buildingFrame(b,walls,m) {
     }
   }
 }
-function fittings(b,walls){
+function fittings(b: Build,walls: Walls){
  // The east glass is already bounded by the court. Two short returns
  // join its ends to 3803/3809 without closing the gallery entrances.
  const zone=floorWalls(walls.between(galleryLevel-.29,7.34),pacFrame);
@@ -236,21 +238,21 @@ function fittings(b,walls){
    zone.rect(x,z,w,d,false);
    b.contact(x,z,w+.94,d+.783,galleryLevel+.006);
  }
- const layer=(y)=>floorWalls(walls.between(y-.189,y+.738),pacFrame);
+ const layer=(y: number)=>floorWalls(walls.between(y-.189,y+.738),pacFrame);
  for(const q of [...aerobic,...strength]){
    const {u,v,y,width,depth,angle,part}=q;
    if(!width) continue;
    const perimeter=layer(y);
    const x=width*.481,z=depth*.48;
    const s=Math.sin(angle),c=Math.cos(angle);
-   const at=(i,j)=>[u+i*c+j*s,v-i*s+j*c];
+   const at=(i: number,j: number): [number, number]=>[u+i*c+j*s,v-i*s+j*c];
    const low=["InclineBench","FlatBench","DumbbellsLight","DumbbellsHeavy","LowRow","RowErg"].includes(part);
    const corners=[at(-x,-z),at(x,-z),at(x,z),at(-x,z)];
    for(let i=0;i<4;i++)perimeter.add(corners[i],corners[(i+1)%4],.013,!low);
    b.contact(u,v,width+.91,depth+.81,y+.007,angle);
  }
 }
-export function fitnessRoom(b,walls){
+export function fitnessRoom(b: Build,walls: Walls){
   const m=fitnessTiles();
   enclosure(b,walls,m);
   buildingFrame(b,walls,m);

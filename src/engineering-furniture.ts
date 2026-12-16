@@ -1,9 +1,20 @@
+import type { World } from "./world.ts";
+import type { Build } from "./build.ts";
+import type { roomFrame } from "./engineering-axes.ts";
 import * as T from "three";
 import { canvas, textures as t } from "./build.ts";
 import { pane } from "./door-joinery.ts";
 import { roomRotation } from "./engineering-axes.ts";
 
-export function addRoom(world, b, frame, name, x, z, range = 37) {
+export function addRoom(
+  world: Pick<World, "group">,
+  b: Build,
+  frame: ReturnType<typeof roomFrame>,
+  name: string,
+  x: number,
+  z: number,
+  range = 37,
+) {
   const g = b.finish(),
     [u, v] = frame.at(0, 0),
     [cx, cz] = frame.at(x, z);
@@ -18,7 +29,7 @@ export function addRoom(world, b, frame, name, x, z, range = 37) {
   g.userData.eyeMax = frame.level + 4.27;
   g.updateMatrixWorld(true);
   g.traverse((o) => {
-    if (o !== g && o.userData.center)
+    if ((o as any) !== g && o.userData.center)
       o.userData.center = o.getWorldPosition(new T.Vector3());
   });
   world.group.add(g);
@@ -48,15 +59,15 @@ const trim = new T.MeshStandardMaterial({
   roughness: 0.405,
   side: T.DoubleSide,
 });
-let tile, clock;
+let tile: T.MeshStandardMaterial, clock: T.MeshStandardMaterial;
 
 // A shallow moulded pan and a separate barrel-shaped backrest. The
 // outer wings curve inwards towards the desk, leaving a gap at the waist.
 function mould() {
-  const pos = [],
-    idx = [],
-    uv = [];
-  function skin(profile) {
+  const pos: number[] = [],
+    idx: number[] = [],
+    uv: number[] = [];
+  function skin(profile: number[][]) {
     const start = pos.length / 3;
     for (const [j, [z, y, half, lip, bow]] of profile.entries()) {
       for (const side of [-1, 0, 1]) {
@@ -109,7 +120,14 @@ function mould() {
   return g;
 }
 const seat = mould();
-export function chair(b, x, y, z, a, loose = false) {
+export function chair(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  loose = false,
+) {
   b.shape(seat, x, y, z, 1, 1, 1, 0xffffff, a, 0, 0, seatMaterial);
   b.box(
     x - 0.163 * Math.sin(a),
@@ -155,10 +173,22 @@ export function chair(b, x, y, z, a, loose = false) {
     );
   b.contact(x, z, 0.664, 0.925, y + 0.006, a);
 }
-function edge(b, pts, y, h, m) {
+function edge(
+  b: Build,
+  pts: number[][],
+  y: number,
+  h: number,
+  m: T.MeshStandardMaterial,
+) {
   for (let i = 1; i < pts.length; i++) b.wall(pts[i - 1], pts[i], y, h, m);
 }
-export function worktop(b, front, back, y, open = false) {
+export function worktop(
+  b: Build,
+  front: number[][],
+  back: number[][],
+  y: number,
+  open = false,
+) {
   const outline = [...front, ...back.toReversed()];
   b.floor(outline, y + 0.756, top);
   edge(b, [...outline, outline[0]], y + 0.719, 0.037, trim);
@@ -175,7 +205,14 @@ export function worktop(b, front, back, y, open = false) {
     edge(b, apron, y + 0.402, 0.35, oak);
   }
 }
-export function leg(b, x, y, z, a, cap = 0.39) {
+export function leg(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  cap = 0.39,
+) {
   b.box(x, y + 0.383, z, 0.093, 0.661, 0.101, sole, a);
   b.box(x, y + 0.044, z, 0.082, 0.081, 0.382, charcoal, a);
   b.box(x, y + 0.682, z, 0.097, 0.077, cap, charcoal, a);
@@ -209,7 +246,14 @@ export function ceilingTile() {
   }
   return tile;
 }
-export function ceiling(b, x1, z1, x2, z2, y) {
+export function ceiling(
+  b: Build,
+  x1: number,
+  z1: number,
+  x2: number,
+  z2: number,
+  y: number,
+) {
   b.floor(
     [
       [x1, z1],
@@ -223,12 +267,19 @@ export function ceiling(b, x1, z1, x2, z2, y) {
     true,
   );
 }
-export function diffuser(b, x, y, z) {
+export function diffuser(b: Build, x: number, y: number, z: number) {
   b.box(x, y - 0.014, z, 0.543, 0.027, 0.546, 0x898683);
   b.box(x, y - 0.035, z, 0.471, 0.027, 0.47, 0xb6b1a9);
   b.box(x, y - 0.051, z, 0.307, 0.027, 0.31, 0xd1cec7);
 }
-export function strip(b, x, y, z, len, a = 0) {
+export function strip(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  len: number,
+  a = 0,
+) {
   b.box(x, y + 0.04, z, len + 0.057, 0.074, 0.156, 0xa4a3a1, a);
   b.box(x, y - 0.012, z, len, 0.035, 0.114, 0xfefbf7, a, 0, 0, t.sidelight);
   b.box(
@@ -245,11 +296,17 @@ export function strip(b, x, y, z, len, a = 0) {
     t.daylight,
   );
 }
-export function wallClock(b, x, y, z, a) {
+export function wallClock(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+) {
   if (!clock) {
     const map = canvas(192, 192, (ctx) => {
       ctx.translate(96, 96);
-      function disk(r, color) {
+      function disk(r: number, color: string) {
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fillStyle = color;
@@ -278,11 +335,30 @@ export function wallClock(b, x, y, z, a) {
 }
 // All three MME teaching blocks specify a Barco F80 laser projector
 // and a 27-inch touch station with a second Crestron console.
-export function projector(b, x, y, z, a) {
+export function projector(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+) {
   b.box(x, y - 0.042, z, 0.283, 0.083, 0.301, steel, a);
   b.box(x, y - 0.175, z, 0.068, 0.259, 0.085, steel, a);
   b.box(x, y - 0.314, z, 0.394, 0.064, 0.343, 0x8c8b86, a);
-  b.box(x, y - 0.439, z, 0.478, 0.197, 0.523, 0x202124, a, 0, 0, 0, t.painted);
+  (b.box as any)(
+    x,
+    y - 0.439,
+    z,
+    0.478,
+    0.197,
+    0.523,
+    0x202124,
+    a,
+    0,
+    0,
+    0,
+    t.painted,
+  );
   const dx = Math.sin(a),
     dz = Math.cos(a);
   b.box(
@@ -318,7 +394,14 @@ export function projector(b, x, y, z, a) {
     t.painted,
   );
 }
-export function display(b, x, y, z, a, w = 1.552) {
+export function display(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  w = 1.552,
+) {
   const h = (w * 9) / 16;
   b.box(x, y, z, w + 0.048, h + 0.046, 0.078, 0x1c1c1d, a);
   b.box(
@@ -335,10 +418,20 @@ export function display(b, x, y, z, a, w = 1.552) {
     t.painted,
   );
 }
-export function lectern(b, x, y, z, a) {
+export function lectern(b: Build, x: number, y: number, z: number, a: number) {
   const dx = Math.sin(a),
     dz = Math.cos(a);
-  function part(u, v, h, w, d, H, c, tilt = 0, m) {
+  function part(
+    u: number,
+    v: number,
+    h: number,
+    w: number,
+    d: number,
+    H: number,
+    c: number,
+    tilt = 0,
+    m?: T.MeshStandardMaterial,
+  ) {
     b.box(
       x + dz * u + dx * v,
       y + h,

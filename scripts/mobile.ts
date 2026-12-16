@@ -13,31 +13,37 @@ try {
     deviceScaleFactor: 2,
   });
   const client = await page.context().newCDPSession(page);
-  const touch = (type, ...points) =>
-    client.send("Input.dispatchTouchEvent", { type, touchPoints: points });
-  const wait = (n) => page.waitForTimeout(n);
-  const shot = async (name) => {
+  const touch = (
+    type: string,
+    ...points: { id: number; x: number; y: number }[]
+  ) =>
+    client.send("Input.dispatchTouchEvent", {
+      type: type as any,
+      touchPoints: points,
+    });
+  const wait = (n: number) => page.waitForTimeout(n);
+  const shot = async (name: string) => {
     if (process.env.SHOTS)
       await page.screenshot({
         path: process.env.SHOTS + "/" + name + ".png",
         scale: "css",
       });
   };
-  const errors = [];
+  const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(process.env.URL || "http://127.0.0.1:5173/");
   await startGame(page);
   await openDoors(page);
   await shot("portrait");
-  const rotate = async (width, height) => {
+  const rotate = async (width: number, height: number) => {
     await page.setViewportSize({ width, height });
     await wait(400);
   };
-  const centre = async (id, index = 1) => {
+  const centre = async (id: string, index = 1) => {
     const r = await page.locator(id).boundingBox();
-    return { id: index, x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    return { id: index, x: r!.x + r!.width / 2, y: r!.y + r!.height / 2 };
   };
-  const push = async (dx, dy, far = 45) => {
+  const push = async (dx: number, dy: number, far = 45) => {
     const from = await centre("#stick");
     await touch("touchStart", from);
     const to = { ...from, x: from.x + dx * far, y: from.y + dy * far };
@@ -71,7 +77,7 @@ try {
       const m = camera.matrixWorld.elements;
       return { x: p.x, z: p.z, yaw: Math.atan2(m[8], m[10]) };
     });
-  const before = await pose();
+  const before = (await pose())!;
   const thumb = await push(0, -1),
     look = { id: 2, x: 560, y: 150 };
   await touch("touchStart", thumb, look);
@@ -84,7 +90,7 @@ try {
   assert.equal(await page.locator("#stick.active").count(), 0);
   if (before) {
     // After the camera follows the scooter, forward depends on its heading.
-    const { x, z, yaw } = await pose();
+    const { x, z, yaw } = (await pose())!;
     assert.ok(Math.hypot(x - before.x, z - before.z) > 0.2);
     assert.ok(Math.cos(yaw - before.yaw) < 0.99);
     console.log("Moved and rotated camera", x, z, yaw);

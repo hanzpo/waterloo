@@ -18,7 +18,7 @@ import {
 } from "../src/ion-riders.ts";
 
 const data = JSON.parse(
-  fs.readFileSync(new URL("../public/campus.json", import.meta.url)),
+  fs.readFileSync(new URL("../public/campus.json", import.meta.url)) as any,
 );
 const trips = timetable([railLine(data.rail, -6.5), railLine(data.rail, 0)]);
 
@@ -45,7 +45,7 @@ test("Alighting and boarding happen while the doors are fully open", () => {
     let seen = 0;
     for (let t = 0; t < 2 * headway + 40; t += 0.05) {
       for (const trip of trips) trip.sample(t);
-      const service = nextService(trips, direction);
+      const service = nextService(trips, direction)!;
       assert.ok(service.arriving >= 0 && service.arriving <= 2 * headway);
       if (service.dwell === null) continue;
       assert.ok(service.dwell >= 0 && service.dwell <= campusDwell);

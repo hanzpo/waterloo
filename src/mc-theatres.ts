@@ -1,3 +1,6 @@
+import type { Player, Walls } from "./motion.ts";
+import type { World } from "./world.ts";
+import type { Group } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import { axes, floorWalls } from "./plan.ts";
 import {
@@ -16,7 +19,12 @@ const ivory = 0xe8e0ce,
   alloy = 0x9e9d99,
   casing = 0x302e2d;
 const nose = 0.038;
-const rectangle = (l, r, n, s) => [
+const rectangle = (
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [l, n],
   [r, n],
   [r, s],
@@ -26,7 +34,7 @@ const rectangle = (l, r, n, s) => [
 // Join the straight seats to the angled outer tiers across two narrow
 // flights. Each break in a seat platform lines up with every other stair.
 // The extra tread stops at the edge of the angled wing.
-function rake(b, walls, hall) {
+function rake(b: Build, walls: Walls, hall: (typeof theatres)[number]) {
   const { west, east, left, right } = hall;
   const l = west + 0.309,
     r = east - 0.309;
@@ -36,8 +44,11 @@ function rake(b, walls, hall) {
   const landing = rowBreaks[0][0];
   const rubber = t.broadloom.clone();
   rubber.color.setHex(0x999087);
-  const wing = (lip, s, z) => [lip + s * 1.836, z + 0.896];
-  function front(edge) {
+  const wing = (lip: number, s: number, z: number): [number, number] => [
+    lip + s * 1.836,
+    z + 0.896,
+  ];
+  function front(edge: number) {
     const q = wing(left, -1, edge),
       p = wing(right, 1, edge);
     return [
@@ -195,8 +206,15 @@ function rake(b, walls, hall) {
 
 // The lower pair turns out into 2085. The return on that side is more
 // than two wall thicknesses deep, keeping the leaves out of the stair.
-function enclosure(b, walls, h) {
-  function wall(l, r, n, s, bottom = 0.011, paint = ivory) {
+function enclosure(b: Build, walls: Walls, h: (typeof theatres)[number]) {
+  function wall(
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    bottom = 0.011,
+    paint = ivory,
+  ) {
     const x = (l + r) / 2,
       z = (n + s) / 2;
     b.box(x, (5.937 + bottom) / 2, z, r - l, 5.937 - bottom, s - n, paint);
@@ -223,7 +241,7 @@ function enclosure(b, walls, h) {
     -58.896,
   );
   const edge = link === 1 ? r : l;
-  const pier = (w, n, s) =>
+  const pier = (w: number, n: number, s: number) =>
     wall(
       Math.min(edge, edge - link * w),
       Math.max(edge, edge - link * w),
@@ -309,7 +327,7 @@ function enclosure(b, walls, h) {
   }
 }
 
-function canopy(b, h) {
+function canopy(b: Build, h: (typeof theatres)[number]) {
   const l = h.west + 0.309,
     r = h.east - 0.309,
     x = (r + l) / 2;
@@ -372,10 +390,10 @@ function canopy(b, h) {
   }
 }
 
-function platform(world, h, group) {
+function platform(world: World, h: (typeof theatres)[number], group: Group) {
   const frame = axes(h.centre, -59.193, PI);
   const b = new Build(Infinity);
-  b.walls = floorWalls(world.walls.between(-0.32, 2.26), frame);
+  b.walls = floorWalls(world.walls.between(-0.32, 2.26), frame) as any;
   const granite = t.terrazzo.clone();
   granite.color.setRGB(1.882, 2.589, 3.345);
   b.box(0, 0.046, 1.017, 9.927, 0.024, 2.023, 0xc5b9a2);
@@ -409,7 +427,7 @@ function platform(world, h, group) {
   group.add(g);
 }
 
-export function installTheatres(world) {
+export function installTheatres(world: World) {
   const halls = theatres.map((h) => {
     const b = new Build(Infinity);
     const walls = world.walls.between(-0.274, 4.988);
@@ -422,7 +440,7 @@ export function installTheatres(world) {
     world.group.add(g);
     return { g, x: h.centre };
   });
-  return (p) => {
+  return (p: Player) => {
     for (const { g, x } of halls)
       g.visible = p.y < 5.124 && (p.x - x) ** 2 + (p.z + 66.52) ** 2 < 24 ** 2;
   };

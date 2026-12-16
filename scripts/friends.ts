@@ -1,3 +1,4 @@
+import type { SceneMesh } from "../src/types.ts";
 import { startGame, openDoors } from "./start-game.ts";
 import { customLook } from "../src/appearance.ts";
 import { initial } from "../src/traits.ts";
@@ -14,9 +15,9 @@ const browser = await chromium.launch({
   ],
 });
 try {
-  const errors = [];
+  const errors: string[] = [];
   const url = process.env.URL || "http://127.0.0.1:5173/";
-  async function load(url, touch) {
+  async function load(url: string, touch: boolean) {
     const page = await browser.newPage({
       viewport: touch
         ? { width: 844, height: 390 }
@@ -27,9 +28,9 @@ try {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(url);
     if (!touch) {
-      const choose = (name) =>
+      const choose = (name: string) =>
         page.getByRole("button", { name, exact: true }).click();
-      const tab = (name) =>
+      const tab = (name: string) =>
         page.getByRole("tab", { name, exact: true }).click();
       await choose("Female");
       await page.locator("#face").selectOption({ label: "05" });
@@ -60,13 +61,13 @@ try {
   assert.match(invite, /#room=[a-f0-9]{32}$/);
   await a.locator("#close").click();
   const b = await load(invite, true);
-  const count = (page, n) =>
+  const count = (page: any, n: number) =>
     page
       .locator("#party")
       .filter({ hasText: new RegExp(n + " (?:of|/) 8") })
       .waitFor({ timeout: 8000 });
   await Promise.all([count(a, 2), count(b, 2)]);
-  const move = async (page, name) => {
+  const move = async (page: any, name: string) => {
     await page.locator("#mini").click();
     await page.locator("#searchMap").fill(name);
     await page.locator("#travel").click();
@@ -89,18 +90,18 @@ try {
   const debug = await b.evaluate(() => !!window.debugGame);
   if (debug) {
     await b.waitForFunction(
-      (look) => {
+      (look: any) => {
         const peer = Array.from(debugGame.network.peers.values())[0];
         if (
-          peer?.name !== "Alex" ||
-          peer.samples.at(-1)?.data[10] !== look ||
-          !peer.pose?.root.visible ||
-          peer.z >= -58.5
+          (peer as any)?.name !== "Alex" ||
+          (peer as any).samples.at(-1)?.data[10] !== look ||
+          !(peer as any).pose?.root.visible ||
+          (peer as any).z >= -58.5
         )
           return false;
         let parts = 0,
           custom = false;
-        peer.pose.avatar.traverse((o) => {
+        (peer as any).pose.avatar.traverse((o: SceneMesh) => {
           if (o.isSkinnedMesh) {
             parts++;
             const regions = o.geometry.getAttribute("_region")?.array;

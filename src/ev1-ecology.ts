@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { IcosahedronGeometry } from "three";
 import { textures as t } from "./build.ts";
 import { detail, rect } from "./health-detail.ts";
@@ -16,11 +17,30 @@ const wood = 0xb39065,
   frost = 0xe5e5d8,
   grey = 0x989891;
 const oval = new IcosahedronGeometry(0.5, 0);
-function counter(b, x, z, a, w, upper) {
+function counter(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  w: number,
+  upper: boolean,
+) {
   const c = Math.cos(a),
     s = Math.sin(a);
-  const at = (u, h, v) => [x + u * c + v * s, one + h, z - u * s + v * c];
-  const box = (u, h, v, W, H, D, m) => b.box(...at(u, h, v), W, H, D, m, a);
+  const at = (u: number, h: number, v: number): [number, number, number] => [
+    x + u * c + v * s,
+    one + h,
+    z - u * s + v * c,
+  ];
+  const box = (
+    u: number,
+    h: number,
+    v: number,
+    W: number,
+    H: number,
+    D: number,
+    m: number,
+  ) => b.box(...at(u, h, v), W, H, D, m, a);
   const n = Math.round(w / 0.507);
   box(0, 0.467, 0.263, w, 0.901, 0.51, 0x6e5239);
   box(0, 0.946, 0.302, w + 0.024, 0.055, 0.59, 0x575451);
@@ -68,7 +88,7 @@ function counter(b, x, z, a, w, upper) {
     1.039,
   );
 }
-function projector(b, x, z, a) {
+function projector(b: Build, x: number, z: number, a: number) {
   const c = Math.cos(a),
     s = Math.sin(a);
   b.pole(x, one + 3.256, z, 0.042, 0.841, ink);
@@ -84,7 +104,7 @@ function projector(b, x, z, a) {
     PI / 2,
   );
 }
-function longLights(b, x, z, w) {
+function longLights(b: Build, x: number, z: number, w: number) {
   b.box(x, one + 3.01, z, 0.282, 0.135, w, frost);
   for (let i = 0; i < 4; i++)
     b.box(
@@ -103,7 +123,7 @@ function longLights(b, x, z, w) {
   for (const k of [-1, 1])
     b.pole(x, one + 3.311, z + k * w * 0.396, 0.023, 0.563, grey);
 }
-function ecology(b) {
+function ecology(b: Build) {
   for (const [l, r] of [
     [-50.704, -43.548],
     [-42.193, -38.035],
@@ -147,7 +167,7 @@ function ecology(b) {
   for (const x of [-50.088, -46.209, -39.674, -35.104])
     planter(b, x, one + 0.977, 333.959, 0.163);
 }
-function adjoining(b) {
+function adjoining(b: Build) {
   // 130, with the low rolling work table and the tall run of oak cupboards.
   counter(b, -25.719, 330.221, W, 4.739, true);
   for (let j = 0; j < 4; j++) {
@@ -169,7 +189,7 @@ function adjoining(b) {
   obstacle(b, -54.483, one, 330.384, 1.35, 0.729, 0.782);
   longLights(b, -54.423, 329.331, 2.63);
 }
-function tree(b) {
+function tree(b: Build) {
   const z = 318.974;
   const colours = [0x553528, 0x856049, 0x77543c, 0x4e392d, 0x664835, 0x8c6844];
   // Reclaimed boards terminate at a different seam on each course.
@@ -277,7 +297,7 @@ function tree(b) {
   }
   b.pole(-57.938, one + 3.154, 321.906, 0.283, 6.12, frost, 0, PI / 2);
 }
-export function ev1Ecology(b) {
+export function ev1Ecology(b: Build) {
   detail(
     b,
     "EV1 131 · 134 · Ecology Lab",

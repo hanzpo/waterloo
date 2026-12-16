@@ -1,9 +1,10 @@
+import type { Build } from "./build.ts";
 import { e2Doors, e2Walls } from "./e2-floor.ts";
 import { offices } from "./e2-plan.ts";
 import { roomPlates } from "./room-plates.ts";
 import { repeatPanel } from "./repeat-panel.ts";
 
-export function engineeringTwo(b) {
+export function engineeringTwo(b: Build) {
   e2Walls(b.walls);
   civilDisplays(b);
   const staticPlates = offices.map(([room, x, z, y, angle]) => ({
@@ -85,7 +86,7 @@ export function engineeringTwo(b) {
   b.sign(260.998, 3.887, 92.538, 2.097, 0.279, 0, "ENGINEERING    3");
 }
 
-function civilDisplays(b) {
+function civilDisplays(b: Build) {
   const screens = [[263.313, 0.259, 184.948, Math.PI, 1.968, 1.196]];
   for (const z of [169.62, 175.432, 181.244]) {
     screens.push(
@@ -93,7 +94,7 @@ function civilDisplays(b) {
       [260.059, 0.555, z, Math.PI / 2, 1.616, 0.919],
     );
   }
-  repeatPanel(b, screens, (g, w, h) => {
+  repeatPanel(b, screens, (g: CanvasRenderingContext2D, w: number, h: number) => {
     g.fillStyle = "#bcd4f7";
     g.fillRect(0, 0, w, h);
     g.scale(w / 512, h / 304);

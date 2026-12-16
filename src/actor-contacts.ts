@@ -1,3 +1,6 @@
+import type { Group, Object3D } from "three";
+import type { SceneMesh } from "./types.ts";
+import type { Player } from "./motion.ts";
 import { holdOrder } from "./coffee-order.ts";
 import { tapPhase, tapWeight } from "./ion-fare.ts";
 import { Matrix4, Quaternion, Vector3 } from "three";
@@ -32,9 +35,9 @@ const restingGrip = [
 ];
 const squeeze = [0.28, -0.11, 0.295, 0.39, 0.015, 0.335];
 
-function contactLimb(bones, side) {
-  const limb = (n) => bones[n + (side > 0 ? "_L" : "_R")];
-  const fingers = [];
+function contactLimb(bones: Record<string, SceneMesh>, side: number) {
+  const limb = (n: string) => bones[n + (side > 0 ? "_L" : "_R")];
+  const fingers: { bone: any; base: any; bend: number }[] = [];
   for (const [f, name] of ["index", "middle", "ring", "pinky"].entries()) {
     for (let i = 0; i < 3; ++i) {
       const bone = limb(name + "_0" + (i + 1));
@@ -46,7 +49,7 @@ function contactLimb(bones, side) {
     }
   }
   // Aim the thumb around the index finger in the palm's own frame.
-  function thumbPose(axes) {
+  function thumbPose(axes: number[][]) {
     const parent = new Quaternion();
     return axes.map((v, i) => {
       const bone = limb("thumb_0" + (i + 1));
@@ -90,7 +93,33 @@ function contactLimb(bones, side) {
   };
 }
 
-export function actorContacts(bones, { aim, reach }, rotate) {
+export interface Layout {
+  offset?: [number, string | number, string | number];
+  cushion: number[];
+  wheel: number[];
+  axis: number[];
+  grip: number;
+  pedal: number[];
+  floor: number;
+}
+
+export interface Options {
+  aim: (bone: any, tip: any, direction: Vector3, weight: number) => void;
+  reach: (
+    a: any,
+    b: any,
+    c: any,
+    target: Vector3,
+    pole: Vector3,
+    t: number,
+  ) => void;
+}
+
+export function actorContacts(
+  bones: Record<string, SceneMesh>,
+  { aim, reach }: Options,
+  rotate: (bone: any, x: number, y: number, z: number) => void,
+) {
   const limbs = [contactLimb(bones, -1), contactLimb(bones, 1)];
   const target = new Vector3(),
     pole = new Vector3(),
@@ -101,7 +130,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     q = new Quaternion(),
     parent = new Quaternion();
 
-  function closeHand(limb, amount) {
+  function closeHand(limb: ReturnType<typeof contactLimb>, amount: number) {
     for (const { bone, base, bend } of limb.fingers) {
       q.setFromAxisAngle(across, bend).premultiply(base);
       bone.quaternion.slerp(q, amount);
@@ -110,7 +139,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
       bone.quaternion.slerp(rotation, amount);
   }
 
-  function orientHand(limb, weight) {
+  function orientHand(limb: ReturnType<typeof contactLimb>, weight: number) {
     // The local +Y axis points to the knuckles. +Z points to the index finger.
     y.normalize();
     x.crossVectors(y, z);
@@ -124,7 +153,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     limb.wrist.quaternion.slerp(q, weight);
   }
 
-  function serve(w) {
+  function serve(w: number) {
     const arm = limbs[0];
     rotate(bones.spine, 0.169 * w, 0.142 * w, 0);
     rotate(bones.chest, 0.071 * w, 0.066 * w, 0);
@@ -138,7 +167,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     closeHand(arm, 0.3 * w);
   }
 
-  function pickup(time, item) {
+  function pickup(time: number, item: any) {
     const h = holdOrder(time, item);
     if (!h.weight) return;
     const reachOut = h.weight * (1 - h.lift),
@@ -159,7 +188,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
   }
   // Card long edge follows the fingers. At contact its broad face is
   // parallel to the metal reader or upright vending-machine display.
-  function tap(p) {
+  function tap(p: Player) {
     const phase = tapPhase(p.tap);
     if (p.tap.reader.collect) return pickup(phase, p.tap.reader);
     const w = tapWeight(phase);
@@ -210,7 +239,12 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     ankle = new Vector3();
   const seatRoot = new Vector3();
 
-  function steerHands(arm, layout, angle, blend) {
+  function steerHands(
+    arm: ReturnType<typeof contactLimb>,
+    layout: Layout,
+    angle: number,
+    blend: number,
+  ) {
     axis.fromArray(layout.axis);
     wheel.fromArray(layout.wheel).sub(cushion);
     radial.set(arm.side, 0, 0).applyAxisAngle(axis, angle);
@@ -235,7 +269,13 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     radius: limeLayout.gripRadius,
   };
   const bikeBar = { axis: bikeLayout.axis, grip: bikeGrip, radius: 0.016 };
-  function gripBar(arm, steer, brake, w, bar = limeBar) {
+  function gripBar(
+    arm: ReturnType<typeof contactLimb>,
+    steer: number,
+    brake: number,
+    w: number,
+    bar = limeBar,
+  ) {
     const side = arm.side;
     axis.fromArray(bar.axis);
     // The grips are swept 18.7 degrees toward the rider. In the palm frame
@@ -265,11 +305,15 @@ export function actorContacts(bones, { aim, reach }, rotate) {
   }
 
   let legLength = 0;
-  function rideBike(body, p, drive) {
+  function rideBike(
+    body: Group | Object3D,
+    p: Player,
+    drive: { steer: any; brake: any; crank?: number },
+  ) {
     const t = p.ride;
     const approach =
-      p.state === "mount" && p.mountWalk > 0
-        ? smoothstep((p.time - p.mountWalk + 0.19) / 0.19)
+      p.state === "mount" && p.mountWalk! > 0
+        ? smoothstep((p.time - p.mountWalk! + 0.19) / 0.19)
         : 1;
     if ((!t && !approach) || !bikeLayout.ready) return;
     const { steer, brake, crank = 0 } = drive;
@@ -289,7 +333,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     if (leaving) body.position.x = 0.58 * (1 - t);
     const [, seat, back] = bikeLayout.saddle;
     const [, cy, cz] = bikeLayout.crank,
-      [, py, pz] = bikeLayout.pedals[0];
+      [, py, pz] = bikeLayout.pedals[0] as any;
     const low = cy - Math.hypot(py, pz) + 0.075,
       reachable = Math.sqrt(
         Math.max(0, (legLength * 0.97) ** 2 - (back + 0.04 - cz) ** 2),
@@ -324,12 +368,16 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     }
   }
 
-  function ride(body, p, drive) {
+  function ride(
+    body: Group | Object3D,
+    p: Player,
+    drive: { steer: any; brake: any; crank?: number },
+  ) {
     if (p.board?.kind === "bike") return rideBike(body, p, drive);
     const t = p.ride;
     const approach =
-      p.state === "mount" && p.mountWalk > 0
-        ? smoothstep((p.time - p.mountWalk + 0.19) / 0.19)
+      p.state === "mount" && p.mountWalk! > 0
+        ? smoothstep((p.time - p.mountWalk! + 0.19) / 0.19)
         : 1;
     if (!t && !approach) return;
     const { steer, brake } = drive;
@@ -384,7 +432,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     }
   }
 
-  function restHands(arm, blend) {
+  function restHands(arm: ReturnType<typeof contactLimb>, blend: number) {
     target.set(arm.side * 0.143, 0.183, 0.235 + arm.side * 0.021);
     pole.set(arm.side * 0.54, -1, -0.661);
     reach(arm.arm, arm.elbow, arm.wrist, target, pole, blend);
@@ -394,10 +442,10 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     closeHand(arm, 0.19 * blend);
   }
 
-  function sit(p, blend) {
+  function sit(p: Player, blend: number) {
     const driver = p.seated === "driver";
     const layout = driver
-      ? (seatLayout(p.carLayout) ?? seatLayout("sedan"))
+      ? (seatLayout(p.carLayout!) ?? seatLayout("sedan"))
       : null;
     const angle = driver ? steeringRotation((p.steer || 0) * maxSteer) : 0;
     if (layout) cushion.fromArray(layout.cushion);
@@ -416,7 +464,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
       const side = leg.side;
       const pedal = driver && side < 0;
       if (pedal) {
-        target.fromArray(layout.pedal).sub(cushion);
+        target.fromArray(layout!.pedal).sub(cushion);
         target.x += 0.008;
         target.y = floor + 0.111;
         target.z -= 0.124;
@@ -442,18 +490,24 @@ export function actorContacts(bones, { aim, reach }, rotate) {
       reach(leg.thigh, leg.knee, leg.foot, target, pole, 1);
       ankle.set(
         side * 0.064,
-        pedal ? (layout.pedal[1] - layout.floor - 0.067) / 0.145 : -0.368,
+        pedal ? (layout!.pedal[1] - layout!.floor - 0.067) / 0.145 : -0.368,
         1,
       );
       aim(leg.foot, bones[side > 0 ? "toe_L" : "toe_R"], ankle, planted);
-      if (driver) steerHands(leg, layout, angle, blend);
+      if (driver) steerHands(leg, layout!, angle, blend);
       else restHands(leg, blend);
     }
   }
 
   // Place one hand at a point in the unrotated avatar frame, such as a
   // door handle or the edge of a swinging door.
-  function hold(side, point, w, closure = 0, prop) {
+  function hold(
+    side: number,
+    point: Vector3,
+    w: number,
+    closure = 0,
+    prop: string,
+  ) {
     if (w < 0.001) return;
     const arm = limbs[side > 0 ? 1 : 0];
     if (prop === "cup") {
@@ -474,7 +528,15 @@ export function actorContacts(bones, { aim, reach }, rotate) {
 
   // Close one hand around a bar. The palm direction points from the hand
   // into the bar, the thumb direction runs along it.
-  function grasp(arm, point, palm, thumb, radius, curl, w) {
+  function grasp(
+    arm: ReturnType<typeof contactLimb>,
+    point: Vector3,
+    palm: Vector3,
+    thumb: Vector3,
+    radius: number,
+    curl: number,
+    w: number,
+  ) {
     z.copy(thumb).normalize();
     x.copy(palm).multiplyScalar(arm.side).normalize();
     y.crossVectors(z, x).normalize();
@@ -502,7 +564,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     level = new Quaternion();
   // The saw hangs from the chest, so it carries the walk and both hands
   // stay on their handles. bite leans it into the fence.
-  function saw(frame, bite, time, limp) {
+  function saw(frame: SceneMesh, bite: number, time: number, limp: boolean) {
     rotate(bones.spine, 0.1 * bite, -0.08 - 0.1 * bite, 0);
     rotate(bones.chest, 0.06 * bite, -0.08 - 0.08 * bite, 0);
     rotate(bones.neck, 0.1 * bite, 0.12 + 0.16 * bite, 0);
@@ -535,7 +597,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
   }
 
   // Right and left points on two upright bars, in the avatar frame.
-  function bars(points, w, effort) {
+  function bars(points: any[], w: number, effort: number) {
     rotate(bones.spine, 0.1 * w - 0.12 * effort, 0, 0);
     rotate(bones.neck, 0.06 * w, 0, 0);
     for (let i = 0; i < 2; i++) {

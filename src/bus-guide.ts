@@ -1,8 +1,10 @@
+import type { busLine } from "./bus-line.ts";
 import { groundY } from "./motion.ts";
 
-const cell = (x, z) => (Math.floor(x / 48) + 256) * 512 + Math.floor(z / 48);
+const cell = (x: number, z: number) =>
+  (Math.floor(x / 48) + 256) * 512 + Math.floor(z / 48);
 
-function wait(call, clock) {
+function wait(call: any, clock: number) {
   const { stop, cars } = call;
   const { interval } = cars[0].line;
   const delta = clock - cars[0].phase - stop.arrival;
@@ -16,7 +18,19 @@ function wait(call, clock) {
   return best;
 }
 
-function boardingPoint(stop) {
+function boardingPoint(stop: {
+  index: any;
+  id: any;
+  route: any;
+  destination: any;
+  name: any;
+  duration: any;
+  hold: number;
+  angle?: any;
+  x?: any;
+  z?: any;
+  sample?: any;
+}) {
   const s = Math.sin(stop.angle),
     c = Math.cos(stop.angle);
   const x = stop.x - c * 1.95 + s * 4.897;
@@ -34,10 +48,20 @@ function boardingPoint(stop) {
 }
 
 export function busGuide() {
-  const routes = [],
-    cells = new Map();
-  function add(line, cars) {
-    let route;
+  const routes: {
+      line: ReturnType<typeof busLine>;
+      number: any;
+      name: any;
+      points: ReturnType<typeof boardingPoint>[];
+    }[] = [],
+    cells = new Map<number, any>();
+  function add(line: ReturnType<typeof busLine>, cars: any) {
+    let route!: {
+      line: ReturnType<typeof busLine>;
+      number: any;
+      name: any;
+      points: ReturnType<typeof boardingPoint>[];
+    };
     for (let i = 0; i < line.stops.length; i++) {
       const stop = line.stops[i],
         point = boardingPoint(stop);
@@ -46,7 +70,7 @@ export function busGuide() {
           line,
           number: stop.route,
           name: stop.destination,
-          points: [],
+          points: [] as ReturnType<typeof boardingPoint>[],
         };
         if (
           !routes.some(
@@ -63,11 +87,11 @@ export function busGuide() {
       cells.get(key).push({ point, stop, cars });
     }
   }
-  function label(player, clock) {
+  function label(player: any, clock: number) {
     if (player.car || player.ion || player.board || player.indoor) return;
     let nearest = 6 ** 2,
       eta = Infinity,
-      chosen;
+      chosen: any;
     for (let i = -1; i <= 1; i++)
       for (let j = -1; j <= 1; j++) {
         const group = cells.get(cell(player.x + 48 * i, player.z + 48 * j));

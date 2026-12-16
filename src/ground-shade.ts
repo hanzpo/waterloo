@@ -1,3 +1,6 @@
+import type { MeshStandardMaterial } from "three";
+import type { Material } from "three";
+import type { Build } from "./build.ts";
 import { textures } from "./build.ts";
 import { axes } from "./plan.ts";
 import { drape } from "./paving.ts";
@@ -6,22 +9,27 @@ import { drape } from "./paving.ts";
 // Project in the original footprint coordinates so the gradient doesn't
 // stretch or restart at the edges of a clipped panel.
 export function groundShade(
-  b,
-  x,
-  z,
-  width,
-  depth,
+  b: Build,
+  x: number,
+  z: number,
+  width: number,
+  depth: number,
   lift = 0.041,
-  draw = drape,
+  draw: any = drape,
   angle = 0,
 ) {
   const { point, local } = axes(x, z, angle);
   const target = Object.create(b);
-  target.face = (points, material, uv, indices) => {
+  target.face = (
+    points: number[][],
+    material: Material,
+    uv: any,
+    indices: number[],
+  ) => {
     b.face(
       points,
       material,
-      points.map(([a, , c]) => {
+      points.map(([a, , c]): [number, number] => {
         const [u, v] = local(a, c);
         return [0.5 + u / width, 0.5 - v / depth];
       }),

@@ -35,8 +35,8 @@ const yard = surveySurface(
   [...x.slice(0, -1), rampEdge, x.at(-1)],
   rows.map((row) => {
     const flat = row[0] === 226 || row[0] === 233;
-    const ratio = (x.at(-1) - rampEdge) / (x.at(-1) - x.at(-2));
-    return [...row.slice(0, -1), row.at(-2) * (flat ? 1 : ratio), row.at(-1)];
+    const ratio = (x.at(-1)! - rampEdge) / (x.at(-1)! - x.at(-2)!);
+    return [...row.slice(0, -1), row.at(-2)! * (flat ? 1 : ratio), row.at(-1)];
   }),
 );
 export const modernCut = [
@@ -94,7 +94,7 @@ export const riseRamp = [
   [8.421, 241.812],
 ];
 export const drawYard = yard.draw;
-export function modernGrade(x, z) {
+export function modernGrade(x: number, z: number) {
   if (
     x < -67.502 ||
     z < 202 ||
@@ -111,6 +111,6 @@ export function modernGrade(x, z) {
   if (onPlan(x, z, riseRamp)) return rampY(z);
   return yard.height(x, z);
 }
-export function rampY(z) {
+export function rampY(z: number) {
   return second + (Math.max(240.584 - z, 0) * (0.171 - second)) / 13.06;
 }

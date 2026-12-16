@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 // Original wall illustrations. The map is drawn in the same order as
 // the successive drops in the Great Lakes water feature beneath it.
 const lakes = [
@@ -56,7 +57,12 @@ const lakes = [
   ],
 ];
 
-function landscape(g, w, h, index) {
+function landscape(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  index: number,
+) {
   const colours = [
     ["#99b4c3", "#637e94", "#38555f", "#24383c", "#d8cfae"],
     ["#d9ab85", "#ab745f", "#814833", "#583523", "#f3ce85"],
@@ -100,11 +106,11 @@ function landscape(g, w, h, index) {
   }
 }
 
-function greatLakes(g, w, h) {
+function greatLakes(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#1c3744";
   g.fillRect(0, 0, w, h);
-  const x = (u) => w * (0.041 + 0.00814 * u),
-    y = (u) => (h * u) / 100;
+  const x = (u: number) => w * (0.041 + 0.00814 * u),
+    y = (u: number) => (h * u) / 100;
   g.strokeStyle = "#3c5362";
   g.lineWidth = 1;
   for (let i = 1; i < 42; i++) {
@@ -139,7 +145,7 @@ function greatLakes(g, w, h) {
     [40, 40, "Huron"],
     [52, 81, "Erie"],
     [62, 34, "Ontario"],
-  ])
+  ] as [number, number, string][])
     g.fillText(name, x(u), y(v));
   g.textAlign = "left";
   g.fillStyle = "#ecd085";
@@ -158,8 +164,8 @@ function greatLakes(g, w, h) {
   );
 }
 
-function assayPanel(title, sub, index) {
-  return (g, w, h) => {
+function assayPanel(title: string, sub: any, index: number) {
+  return (g: CanvasRenderingContext2D, w: number, h: number) => {
     g.fillStyle = "#e2dbbf";
     g.fillRect(0, 0, w, h);
     g.save();
@@ -180,7 +186,7 @@ function assayPanel(title, sub, index) {
 
 // A separate illustration for the upper gallery. Draw in mural units
 // so the outlines and stippling stay in register on smaller textures.
-function mastodon(g, w, h) {
+function mastodon(g: CanvasRenderingContext2D, w: number, h: number) {
   g.save();
   g.scale(w / 960, h / 320);
   const sky = g.createLinearGradient(0, 0, 0, 320);
@@ -194,7 +200,7 @@ function mastodon(g, w, h) {
   g.fillStyle = "#eed7a6";
   g.fill();
   for (const [i, tint] of ["#8a9393", "#616f66", "#435754"].entries()) {
-    const line = (x) =>
+    const line = (x: number) =>
       148 + i * 29 + Math.sin(x * 0.013 + i) * 23 + Math.cos(x * 0.038) * 4;
     g.fillStyle = tint;
     g.beginPath();
@@ -226,7 +232,7 @@ function mastodon(g, w, h) {
       0.68 + (j % 3),
     );
   }
-  function herd(x, y, s, colour) {
+  function herd(x: number, y: number, s: number, colour: string) {
     g.save();
     g.translate(x, y);
     g.scale(s, s);
@@ -291,7 +297,7 @@ function mastodon(g, w, h) {
   g.restore();
 }
 
-export function exhibitArt(b) {
+export function exhibitArt(b: Build) {
   const west = -Math.PI / 2,
     north = Math.PI;
   b.panel(157.394, 3.232, 5.282, 5.293, 1.751, 0, mastodon, 1024);
@@ -423,7 +429,17 @@ export function exhibitArt(b) {
       ["Look up through the", "openings in the floor."],
       1,
     ],
-  ])
+  ] as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    string,
+    string[],
+    number,
+  ][])
     b.panel(x, y, z, w, h, a, assayPanel(title, sub, i), 384);
   for (const [i, title] of [
     "Prospecting",
@@ -451,7 +467,7 @@ export function exhibitArt(b) {
     [158.691, 9.312, -west, "Albertosaurus"],
     [158.289, 7.281, -west, "Dimetrodon"],
     [156.049, 6.112, 0, "Cave bear"],
-  ])
+  ] as [number, number, number, string][])
     b.sign(
       x + 0.021 * Math.sin(a),
       -2.438,

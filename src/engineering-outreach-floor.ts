@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import {
   studyGroup,
@@ -8,7 +9,7 @@ import {
 // 067E7 / 01. The column at the corner of 1302 sits above station 908
 // and a little south of 185. Read across the plan towards the east lobby.
 export const outreach = roomFrame(908, 185, "PSE", 1),
-  outreachSeats = [];
+  outreachSeats: any[] = [];
 const half = Math.PI / 2;
 const glazed = { shopfront: true };
 const single = { single: true };
@@ -44,20 +45,40 @@ for (const [group, z, end] of [
   [junior, 11.753, -1],
   [senior, 18.934, 1],
 ]) {
-  group.table(3.594, z, 4.394, 1.226, true, 6, [-1, 1], [-1, 1], "studio");
-  group.table(7.062, z, 4.394, 1.226, true, 6, [-1, 1], [-1, 1], "studio");
+  (group as any).table(
+    3.594,
+    z,
+    4.394,
+    1.226,
+    true,
+    6,
+    [-1, 1],
+    [-1, 1],
+    "studio",
+  );
+  (group as any).table(
+    7.062,
+    z,
+    4.394,
+    1.226,
+    true,
+    6,
+    [-1, 1],
+    [-1, 1],
+    "studio",
+  );
   for (const s of [-1, 1]) {
     const x = 3.594 + s * 0.331,
-      a = z + 2.493 * end;
+      a = (z as number) + 2.493 * (end as number);
     const approach = [x + s * 0.712, a];
-    group.tables[0].chairs.push(
+    (group as any).tables[0].chairs.push(
       place(
         outreach,
         outreachSeats,
-        group.name + "/end/" + s,
+        (group as any).name + "/end/" + s,
         x,
         a,
-        end > 0 ? Math.PI : 0,
+        (end as number) > 0 ? Math.PI : 0,
         approach,
       ),
     );
@@ -66,8 +87,23 @@ for (const [group, z, end] of [
 export const quiet = studyGroup(outreach, outreachSeats, "E7/1302");
 // Four openings along each bank, with a fifth position at the concrete
 // column. The east-lobby return accommodates two more places.
-export const carrels = [];
-function desk(x, z, depth, span, s, screen) {
+export const carrels: {
+  x: number;
+  z: number;
+  span: number;
+  depth: number;
+  s: number;
+  screen: boolean;
+  c: { x: number; z: any; yaw: number };
+}[] = [];
+function desk(
+  x: number,
+  z: number,
+  depth: number,
+  span: number,
+  s: number,
+  screen: boolean,
+) {
   const a = x + s * (depth / 2 + 0.295);
   const c = place(
     outreach,
@@ -124,7 +160,7 @@ export const atriumBenches = [
   [566, 372],
   [556, 474],
 ];
-export const atriumSeats = [];
+export const atriumSeats: any[] = [];
 for (const [u, v] of atriumBenches) {
   const [x, z] = outreach.local(u, v);
   for (const d of [-0.841, 0, 0.841])
@@ -157,13 +193,17 @@ for (const z of sofas)
       [39.381, z + off],
       0.437,
     );
-export const cafeTables = [];
+export const cafeTables: {
+  x: number;
+  z: number;
+  chairs: { x: number; z: any; yaw: number }[];
+}[] = [];
 for (const [x, z] of [
   [32.338, 33.457],
   [35.587, 33.412],
   [38.637, 33.497],
 ]) {
-  const chairs = [];
+  const chairs: { x: number; z: any; yaw: number }[] = [];
   for (const s of [-1, 1])
     chairs.push(
       place(
@@ -180,7 +220,7 @@ for (const [x, z] of [
   cafeTables.push({ x, z, chairs });
 }
 
-export function outreachLabel(u, v) {
+export function outreachLabel(u: number, v: number) {
   if (u < 436 || u > 1008 || v < 153 || v > 743) return;
   const [x, z] = outreach.local(u, v);
   if (x > 31.484 && x < 40.816 && z > 25.871) return "E7 · Open study · 1414";
@@ -195,11 +235,16 @@ export function outreachLabel(u, v) {
     if (x < 15.81) return "E7 · RoboHub gallery · 1824";
   }
 }
-export function outreachWalls(floor) {
-  function wall(a, b, r = 0.079, full = true) {
-    floor.add(outreach.at(...a), outreach.at(...b), r, full);
+export function outreachWalls(floor: Walls) {
+  function wall(a: number[], b: number[], r = 0.079, full = true) {
+    floor.add(
+      outreach.at(...(a as [number, number])),
+      outreach.at(...(b as [number, number])),
+      r,
+      full,
+    );
   }
-  function run(points, r, full) {
+  function run(points: number[][], r?: number, full?: boolean) {
     for (let i = 1; i < points.length; i++)
       wall(points[i - 1], points[i], r, full);
   }

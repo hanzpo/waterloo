@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 import {
   westFlight,
@@ -16,7 +18,7 @@ import { halfStorey, westTreads } from "./mc-stair.ts";
 const handrail = 0xb3aea7,
   dark = 0x353836,
   enamel = 0xdad3c7;
-function passage(b) {
+function passage(b: Build) {
   // Exposed steel, pressure caps, soffit, glass fins and the roof are in
   // MC.blend. These walking faces follow the three ramps on the drawing.
   for (let j = 1; j < linkProfile.length; j++) {
@@ -77,7 +79,7 @@ function passage(b) {
     [42.434, -73.964, PI / 2, "QNC   /   Quantum Nano Centre"],
     [34.436, -44.062, 0, "MC   /   Mathematics & Computer"],
     [34.436, -44.319, PI, "QNC   2   /   Quantum Nano Centre"],
-  ]) {
+  ] as [number, number, number, string][]) {
     b.sign(
       x,
       (x < 40 ? 4.01 : third) + 2.789,
@@ -90,10 +92,17 @@ function passage(b) {
     );
   }
 }
-export function bridgeAndStairs(b, walls) {
+export function bridgeAndStairs(b: Build, walls: Walls) {
   linkWalls(walls);
   passage(b);
-  function slab(l, r, n, s, y, colour = enamel) {
+  function slab(
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    y: number,
+    colour = enamel,
+  ) {
     b.box((l + r) / 2, y - 0.132, (n + s) / 2, r - l, 0.256, s - n, colour);
     b.floor(
       [
@@ -106,7 +115,15 @@ export function bridgeAndStairs(b, walls) {
       t.tile,
     );
   }
-  function partition(l, r, n, s, bottom, top, c = enamel) {
+  function partition(
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    bottom: number,
+    top: number,
+    c = enamel,
+  ) {
     b.box(
       (l + r) / 2,
       (bottom + top) / 2,
@@ -123,7 +140,7 @@ export function bridgeAndStairs(b, walls) {
   halfStorey(b, upperTurn, "3.5");
   slab(30.39, 32.99, -80.404, -75.383, turn);
   slab(30.39, 32.99, -80.404, -75.383, upperTurn);
-  const top = westLandings.at(-1).y;
+  const top = westLandings.at(-1)!.y;
   partition(30.347, 30.517, -80.394, -75.344, 9.594, top + 3.302);
   partition(30.481, 35.695, -80.462, -80.253, 9.554, top + 3.302);
   partition(30.481, 35.693, -75.541, -75.324, 9.554, top + 3.302);
@@ -286,6 +303,6 @@ export function bridgeAndStairs(b, walls) {
     [38.14, 9.101, -75.148, 0, "3080   /   Stairs to MC 2 & 4"],
     [38.14, 9.101, -75.44, PI, "QNC   ←       MC 3   →"],
     [38.027, 9.101, -80.485, PI, "3080   /   QNC"],
-  ])
+  ] as [number, number, number, number, string][])
     b.sign(x, y, z, 1.923, 0.296, a, name, "#2a2326");
 }

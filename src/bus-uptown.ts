@@ -1,3 +1,4 @@
+import type { Car } from "./types.ts";
 import { campusAspect, campusBars } from "./campus-signals.ts";
 import { kingJunctionBars } from "./king-junction-sites.ts";
 import { junctionAspect, universityEastBars } from "./king-university-signals.ts";
@@ -7,10 +8,10 @@ import { hospital } from "./hospital-platform.ts";
 
 const { point, dx, dz } = hospital;
 
-function king(key, south, north) {
+function king(key: string, south: number[], north: number[]): [(string | number)[], (string | number)[]] {
   return [
-    [key, 0, ...point(...south), dx, dz, 0],
-    [key, 0, ...point(...north), -dx, -dz, 0],
+    [key, 0, ...point(...(south as [number])), dx, dz, 0],
+    [key, 0, ...point(...(north as [number])), -dx, -dz, 0],
   ];
 }
 
@@ -53,22 +54,22 @@ const bars = [
 ];
 
 const reach = 9, size = 64;
-const cell = (x, z) => Math.floor(x / size) + "," + Math.floor(z / size);
-const cells = new Map();
+const cell = (x: number, z: number) => Math.floor(x / size) + "," + Math.floor(z / size);
+const cells = new Map<string, any>();
 for (const bar of bars) {
   const [, , x, z] = bar;
-  const near = new Set();
+  const near = new Set<string>();
   for (const a of [-reach, reach])
-    for (const b of [-reach, reach]) near.add(cell(x + a, z + b));
+    for (const b of [-reach, reach]) near.add(cell((x as number) + a, (z as number) + b));
   for (const key of near) {
     if (!cells.has(key)) cells.set(key, []);
     cells.get(key).push(bar);
   }
 }
 
-const approaches = new WeakMap();
-function locate(line) {
-  const result = [];
+const approaches = new WeakMap<object, { key: any; column: any; at: number; clear: any; depart: any }[]>();
+function locate(line: any) {
+  const result: { key: any; column: any; at: number; clear: any; depart: any }[] = [];
   const { x, z, arc } = line;
   for (let i = 0; i + 1 < x.length; i++) {
     const near = cells.get(cell(x[i], z[i]));
@@ -103,12 +104,12 @@ function locate(line) {
   return result;
 }
 
-function controls(bus, trips) {
+function controls(bus: any, trips: any[]) {
   if (!trips?.[0]?.line?.allenAt) return;
   return approaches.get(bus.line) ?? locate(bus.line);
 }
 
-function light(bar, clock, trips) {
+function light(bar: any, clock: number, trips: any) {
   const state =
     campusAspect(bar.key, clock) ??
     junctionAspect(bar.key, clock) ??
@@ -119,7 +120,7 @@ function light(bar, clock, trips) {
 
 // A player can arrive while a bus due on the far side would still be
 // waiting. Place it at the last approach knot before it becomes visible.
-export function queueUptownBus(bus, clock, trips) {
+export function queueUptownBus(bus: any, clock: number, trips: any) {
   const list = controls(bus, trips);
   if (!list) return;
   bus.stoppingAt = undefined;
@@ -135,11 +136,11 @@ export function queueUptownBus(bus, clock, trips) {
   }
 }
 
-export function uptownBusSpeed(bus, clock, trips) {
+export function uptownBusSpeed(bus: any, clock: number, trips: any) {
   const list = controls(bus, trips);
   if (!list) return Infinity;
   let gap = Infinity,
-    stop;
+    stop: any;
   for (const bar of list) {
     const d = bar.at - bus.travel;
     if (d < -0.1 || d > 68 || d >= gap) continue;

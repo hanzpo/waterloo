@@ -1,9 +1,10 @@
+import type { World } from "./world.ts";
 import { levels, rotation, station } from "./engineering-axes.ts";
 import { installLift } from "./sch-lift.ts";
 
 // Western passenger car. The level 7 lobby wall steps back a little,
 // but the landing tracks run on the same axis as the lower six.
-export function installEngineeringLift(world) {
+export function installEngineeringLift(world: World) {
   const [x, z] = station(723.54, 688.86);
   return installLift(world, {
     title: "Pearl Sullivan Engineering",

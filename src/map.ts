@@ -1,3 +1,9 @@
+import type { Edge } from "./types.ts";
+import type { Vector3 } from "three";
+import type { Car } from "./types.ts";
+import type { Campus } from "./types.ts";
+import type { Player } from "./motion.ts";
+import type { Group } from "three";
 import { scooterGrid } from "./vehicle-grid.ts";
 import "./atlas.css";
 import { censor } from "./moderation.ts";
@@ -17,18 +23,20 @@ import { outlets } from "./directory.ts";
 import { byId, places, iconTowers, distance, counterAction } from "./places.ts";
 import { width } from "./grounds.ts";
 import { tileSize } from "./city-plan.ts";
+export interface City { root: Group; update: (x: number, z: number) => void; tiles: Map<any, any>; chartAt: (key: any) => Promise<any>; detail: (pos: Vector3, phone: boolean) => void }
+
 export function maps(
-  data,
-  player,
-  go,
-  close,
-  notify,
-  peers,
-  actions,
-  preview,
-  tracks,
-  city,
-  busRoutes,
+  data: Campus,
+  player: Player,
+  go: (place: any, exit?: boolean) => void,
+  close: () => void,
+  notify: (msg: any, time?: number) => void,
+  peers: { values: () => Generator<any, void, any> },
+  actions: any,
+  preview: (p: any) => void,
+  tracks: any[],
+  city: City,
+  busRoutes: () => any,
 ) {
   const directory = [
     ...places,
@@ -36,7 +44,7 @@ export function maps(
     ...parkStops,
     ...streetStops,
     ...[...places, byId.SLCB].flatMap((host) =>
-      (outlets[host.id] || []).map((store, counter) => {
+      (outlets[host.id as keyof typeof outlets] || []).map((store, counter) => {
         const zone = host.walkIn && counterAction(actions, host, counter);
         return {
           ...host,
@@ -51,10 +59,10 @@ export function maps(
   const cache = document.createElement("canvas");
   const side = mobileGraphics ? 1152 : 2400;
   cache.width = cache.height = side;
-  const g = cache.getContext("2d");
+  const g = cache.getContext("2d")!;
   g.translate(side / 2, side / 2);
   g.scale(side / 1800, side / 1800);
-  function line(p, c, w = 0) {
+  function line(p: number[][], c: string, w = 0) {
     g.beginPath();
     p.forEach(([x, z]) => g.lineTo(x, z));
     if (w) {
@@ -102,7 +110,7 @@ export function maps(
     }
   }
   for (const rail of tracks) {
-    const path = [];
+    const path: any[] = [];
     for (let s = 0; s < rail.junction; s += 5) {
       const { x, z } = rail.sample(s);
       path.push([x, z]);
@@ -123,10 +131,10 @@ export function maps(
     line(p, id ? "#808884" : "#515d5c"),
   );
   const drawPark = parkChart(mobileGraphics, tracks);
-  const radar = document.querySelector("#radar").getContext("2d");
-  let target = null,
-    selected;
-  function draw(g, x, z, scale, angle, mini, interior, atlas) {
+  const radar = document.querySelector<HTMLCanvasElement>("#radar")!.getContext("2d")!;
+  let target: any = null,
+    selected: any;
+  function draw(g: CanvasRenderingContext2D, x: number, z: number, scale: number, angle: number, mini: boolean, interior?: any, atlas?: any) {
     const { width: w, height: h } = g.canvas;
     g.clearRect(0, 0, w, h);
     g.save();
@@ -138,7 +146,7 @@ export function maps(
     else
       for (const tile of city?.tiles.values() ?? [])
         if (tile.chart)
-          g.drawImage(tile.chart, ...tile.origin, tileSize, tileSize);
+          g.drawImage(tile.chart, ...(tile.origin as [any, any, any, any, any, any]), tileSize, tileSize);
     g.drawImage(cache, -900, -900, 1800, 1800);
     drawPark(g);
     g.strokeStyle = "#75c6df";
@@ -165,7 +173,7 @@ export function maps(
       return;
     }
     const radius = Math.hypot(w, h) / (2 * scale) + 25;
-    function marker(p, label, color, size) {
+    function marker(p: Car, label: string, color: string, size: number) {
       if (Math.abs(p.x - x) > radius || Math.abs(p.z - z) > radius) return;
       g.save();
       g.translate(p.x, p.z);
@@ -214,7 +222,7 @@ export function maps(
     g.fill();
     g.restore();
   }
-  function indoor(g, room, yaw, zone) {
+  function indoor(g: CanvasRenderingContext2D, room: any, yaw: number, zone: any) {
     const size = g.canvas.width,
       scale = (size - 42) / Math.hypot(room.w, room.d);
     g.clearRect(0, 0, size, size);
@@ -232,7 +240,7 @@ export function maps(
         Math.max(w, 2 / scale),
         Math.max(d, 2 / scale),
       );
-    function dot(x, z, color) {
+    function dot(x: number, z: number, color: string) {
       g.beginPath();
       g.arc(x, z, 9 / scale, 0, Math.PI * 2);
       g.fillStyle = color;
@@ -241,7 +249,7 @@ export function maps(
     for (const a of room.actions) dot(a.x, a.z, "#ffd137");
     for (const friend of peers.values())
       if (friend.zone === zone) dot(friend.x, friend.z, "#57ede2");
-    dot(...room.entrance, "#93ebae");
+    dot(...(room.entrance as [any, any]), "#93ebae");
     g.translate(player.x, player.z);
     g.rotate(-player.angle);
     g.scale(1 / scale, 1 / scale);
@@ -255,10 +263,10 @@ export function maps(
     g.fill();
     g.restore();
   }
-  function tick(yaw, interior, room) {
+  function tick(yaw: number, interior: any, room: any) {
     if (interior) indoor(radar, room, yaw, interior.id);
     if (!interior) draw(radar, player.x, player.z, 1.44, yaw, true);
-    const el = document.querySelector("#target");
+    const el = document.querySelector<HTMLElement>("#target")!;
     el.hidden = !target || !!interior;
     if (!el.hidden) {
       const angle =
@@ -278,24 +286,24 @@ export function maps(
       }
     }
   }
-  function open(panel, interior) {
+  function open(panel: any, interior: any) {
     openAtlas(panel, {
       draw,
-      directory,
+      directory: directory as any,
       player,
       interior,
       target,
       city,
       routes: busRoutes?.(),
-      select(p, request) {
+      select(p: any, request: any) {
         selected = p;
         if (request) preview?.(p);
       },
-      pin(p) {
+      pin(p: any) {
         target = target === p ? null : p;
         close();
       },
-      travel(p) {
+      travel(p: any) {
         target = null;
         go(p);
         close();

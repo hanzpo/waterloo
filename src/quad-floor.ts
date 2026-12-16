@@ -31,9 +31,10 @@ export const bank = [
 ];
 export const pit = -1.154,
   lip = 0.042;
-const t = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
-export const tread = (n) => pit + ((lip - pit) * n) / 9;
-export function stations(row) {
+const t = (u: number, a: number, b: number) =>
+  Math.max(0, Math.min(1, (u - a) / (b - a)));
+export const tread = (n: number) => pit + ((lip - pit) * n) / 9;
+export function stations(row: number[]) {
   const [, a, b, c, w] = row;
   return [
     a,
@@ -50,7 +51,7 @@ export function stations(row) {
     c + 3 * w,
   ];
 }
-function profile(z) {
+function profile(z: number) {
   let j = 1;
   while (j < bank.length - 1 && z > bank[j][0]) j++;
   const left = bank[j - 1],
@@ -59,14 +60,14 @@ function profile(z) {
   return left.map((a, i) => a + (right[i] - a) * u);
 }
 // The upper apron runs flush with the north vestibule of Arts Lecture.
-export function lectureApron(x) {
+export function lectureApron(x: number) {
   return 1.639 * t(x, 30.82, 46.313);
 }
 export const apronSections = [
   12, 18.776, 21.5, 26.44, 30.82, 32.006, 33.372, 34.677, 36.37, 40.83, 45.228,
   49.648, 54.141, 57.89,
 ];
-export function survey(x, z) {
+export function survey(x: number, z: number) {
   let level = pit;
   if (z < 224.48) {
     const bank = pit * (1 - t(x, 30.82, 36.37));
@@ -82,7 +83,14 @@ export function survey(x, z) {
   }
   return level * t(x, 12, 21.5);
 }
-function split(x, z, l, r, n, s) {
+function split(
+  x: number,
+  z: number,
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+) {
   const u = (x - l) / (r - l),
     v = (z - n) / (s - n);
   const a = survey(l, n),
@@ -94,7 +102,7 @@ function split(x, z, l, r, n, s) {
 // The apron between the ramp and the first bank row, and the west corner
 // beyond the last row, are drawn as quads split from the north-west to the
 // south-east corner.
-export function quadY(x, z) {
+export function quadY(x: number, z: number) {
   if (x < 12 || x > 57.89 || z < 216 || z > 270.63) return;
   if (z > 224.48 && z < 228.35) {
     let i = 1;

@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 // DC 2577 is a Software Engineering undergraduate room on the second floor,
 // above the library and across the east gallery from 2531. The outline, both
 // entrances and the service shaft follow the June 2024 floor plan.
@@ -41,7 +42,7 @@ export const sofas = [
   [221.25, -62, PI / 2, 3],
   [225.31, -62, -PI / 2, 2],
 ];
-export const sofaWidth = (cushions) => 0.36 + cushions * 0.62;
+export const sofaWidth = (cushions: number) => 0.36 + cushions * 0.62;
 export const sofaDepth = 0.88;
 export const coffeeTable = [223.28, -62.05, 1.15, 0.62];
 export const cabinets = [
@@ -61,7 +62,7 @@ export const beanBags = [
   [229.4, -60, 0.44, 0xd6a436, -1.75],
 ];
 export const fig = [229.5, -55.6];
-export function inLounge(x, z) {
+export function inLounge(x: number, z: number) {
   return (
     x >= lounge.west &&
     z >= lounge.north &&
@@ -71,7 +72,7 @@ export function inLounge(x, z) {
   );
 }
 // Called with the collision layer between the second and third decks.
-export function loungeWalls(layer) {
+export function loungeWalls(layer: Walls) {
   const { west, east, north, south } = lounge;
   const jambs = [-1, 1].map((s) => loungeDoor.z + (s * loungeDoor.width) / 2);
   layer.poly([
@@ -90,9 +91,10 @@ export function loungeWalls(layer) {
     const w = sofaWidth(cushions);
     layer.rect(x, z, along ? sofaDepth : w, along ? w : sofaDepth, false);
   }
-  layer.rect(...coffeeTable, false);
-  for (const [x, z] of cabinets) layer.rect(x, z, ...cabinetSize);
-  layer.rect(...workTable, false);
+  layer.rect(...(coffeeTable as [number, number, number, number]), false);
+  for (const [x, z] of cabinets)
+    layer.rect(x, z, ...(cabinetSize as [number, number]));
+  layer.rect(...(workTable as [number, number, number, number]), false);
   for (const [x, z] of stools) layer.add([x, z], [x, z], 0.2, false);
   for (const [x, z, r] of beanBags) layer.add([x, z], [x, z], r, false);
   layer.add(fig, fig, 0.2, false);

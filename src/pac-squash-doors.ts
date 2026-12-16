@@ -1,13 +1,15 @@
+import type { Group } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import { hingedLeaves } from "./door-joinery.ts";
 
 // The moving panel and the court face of its jamb share one plane.
 // The latch recess leaves the rebound surface free of projecting bars.
-export function squashEntrance(pivot, d) {
+export function squashEntrance(pivot: Group, d: Door) {
   const frame = new Build(Infinity);
   const strip = (d.width - d.clear) / 2;
-  const depth = d.swing < 0 ? 0.144 : 0.122;
-  const z = d.swing * (0.022 - depth / 2);
+  const depth = d.swing! < 0 ? 0.144 : 0.122;
+  const z = d.swing! * (0.022 - depth / 2);
   const face = 0xdddcd5;
   for (const edge of [-1, 1]) {
     frame.box(
@@ -22,7 +24,7 @@ export function squashEntrance(pivot, d) {
     frame.box(
       edge * (d.clear - 0.01) * 0.5,
       1.048,
-      -d.swing * 0.038,
+      -d.swing! * 0.038,
       0.011,
       2.096,
       0.026,
@@ -31,7 +33,7 @@ export function squashEntrance(pivot, d) {
   }
   frame.box(0, 2.143, z, d.width, 0.094, depth, face);
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const leaf = new Build(Infinity);
     const latch = -side * (w - 0.092);
     leaf.box(

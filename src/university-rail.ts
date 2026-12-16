@@ -4,10 +4,10 @@
 export const railYaw = Math.atan2(42.304, 90.612);
 const c = Math.cos(railYaw),
   h = Math.sin(railYaw);
-export function railPoint(r, s) {
+export function railPoint(r: number, s: number): [number, number] {
   return [408.5 + r * c + s * h, 175.36 - r * h + s * c];
 }
-export function railPosition(x, z) {
+export function railPosition(x: number, z: number): [number, number] {
   return [
     (x - 408.5) * c - (z - 175.36) * h,
     (x - 408.5) * h + (z - 175.36) * c,
@@ -28,16 +28,16 @@ export const university = [
 ];
 export const universitySites = [plazaSouth, university];
 export const roadTaper = 1.481;
-export function universityRise(x, z) {
+export function universityRise(x: number, z: number) {
   if (x < 400 || x > 447 || z < 170 || z > 246) return 0;
   const [r, s] = railPosition(x, z);
   const [u, v] =
     s < 24
       ? [r - 0.374, s - 1.492]
-      : [r - 0.216, s - 58.329 - (r - 0.216) * university[6]];
+      : [r - 0.216, s - 58.329 - (r - 0.216) * (university[6] as number)];
   const site = s < 24 ? plazaSouth : university;
-  const edge = site[4] / 2 - Math.abs(u);
-  const side = site[3] / 2 - Math.abs(v);
+  const edge = (site[4] as number) / 2 - Math.abs(u);
+  const side = (site[3] as number) / 2 - Math.abs(v);
   if (edge <= 0 || side <= 0) return 0;
   return (
     0.132 *
@@ -48,7 +48,7 @@ export function universityRise(x, z) {
 // Corners of the two fenced banks. The side next to the retail strip
 // follows the lip of the drain, then splays outward beside the walk.
 // The locations at the north tips are shared with the older bend.
-const line = (...rows) => rows.map(([r, s]) => railPoint(r, s));
+const line = (...rows: number[][]) => rows.map(([r, s]) => railPoint(r, s));
 export const trailSide = [
   [356.743, 76.747],
   ...line(

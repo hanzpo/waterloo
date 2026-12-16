@@ -1,3 +1,8 @@
+import type { Car, CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frame } from "./plan.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
@@ -11,8 +16,8 @@ const images = {
 };
 const dark = 0x363838, steel = 0x747879;
 
-function post(mesh, [x, z], radius, base, height, skin, count = 8) {
-  const rim = [];
+function post(mesh: FrontageMesh, [x, z]: Point, radius: number, base: number, height: number, skin: string | number, count = 8) {
+  const rim: number[][] = [];
   for (let j = 0; j < count; j++) {
     const a = -2 * Math.PI * j / count;
     rim.push([x + radius * Math.cos(a), z + radius * Math.sin(a)]);
@@ -21,13 +26,13 @@ function post(mesh, [x, z], radius, base, height, skin, count = 8) {
   mesh.cap(rim, height, dark);
 }
 
-function volleyball(mesh) {
+function volleyball(mesh: FrontageMesh) {
   const p = axes(-132, -1065, 0.511).point;
   mesh.quad(p(-11, 6.1875), p(11, 6.1875), p(11, -6.1875), p(-11, -6.1875), 0.02, 0.02, "sand");
 
   // The net is skewed slightly relative to the edge of the sand.
-  const along = t => p(0.42 + 0.057 * t, t - 0.14);
-  const top = t => 2.405 + 0.066 * (t / 4.5) ** 2;
+  const along = (t: number) => p(0.42 + 0.057 * t, t - 0.14);
+  const top = (t: number) => 2.405 + 0.066 * (t / 4.5) ** 2;
   for (let i = 0; i < 9; i++) {
     const t = i - 4.5, a = along(t), b = along(t + 1);
     const l = top(t), r = top(t + 1);
@@ -48,9 +53,9 @@ function volleyball(mesh) {
   mesh.collision(along(-4.96), along(4.96), 0.025, -0.05, 2.46);
 }
 
-function patio(mesh, path) {
+function patio(mesh: FrontageMesh, path: GroundSheet) {
   const { point: p } = rtPatio;
-  const slab = (a, b, l, r) => path.polygon([p(a, l), p(b, l), p(b, r), p(a, r)], 0.019);
+  const slab = (a: number, b: number, l: number, r: number) => path.polygon([p(a, l), p(b, l), p(b, r), p(a, r)], 0.019);
   slab(-32.09, -20.99, 5.6, 12.54);
   slab(-20.01, -12.05, 3.6, 14.46);
   slab(-10.98, -3.02, 5.41, 16.48);
@@ -64,13 +69,13 @@ function patio(mesh, path) {
   }
 }
 
-function surface(mesh, point, x, z, y, h, top, trim) {
+function surface(mesh: FrontageMesh, point: (a: number, z: number) => any, x: number, z: number, y: number, h: number, top: string, trim: number | string) {
   const ring = [point(-x, z), point(x, z), point(x, -z), point(-x, -z)];
-  mesh.quad(...ring, y, y, top);
+  mesh.quad(...(ring as [any, any, any, any]), y, y, top);
   for (let i = 0; i < 4; i++) mesh.wall(ring[i], ring[(i + 1) % 4], y - h, y, trim);
 }
 
-function steelTable(mesh, frame) {
+function steelTable(mesh: FrontageMesh, frame: Frame) {
   const p = frame.point;
   surface(mesh, p, 0.405, 0.405, 0.76, 0.051, "weave", dark);
   post(mesh, p(0, 0), 0.084, 0.016, 0.726, dark, 6);
@@ -85,11 +90,11 @@ function steelTable(mesh, frame) {
   }
 }
 
-function parasol(mesh, p) {
+function parasol(mesh: FrontageMesh, p: (u: number, v: number) => Point) {
   mesh.face(p(0, 0), p(1, 0)).box(-0.215, 0.215, -0.02, 0.034, -0.215, 0.215, dark, dark, true);
   post(mesh, p(0, 0), 0.023, 0.016, 2.637, dark);
   mesh.collision(p(0, 0), p(0, 0), 0.026, 0.76, 2.637);
-  function at(i, r) {
+  function at(i: number, r: number) {
     const a = i * Math.PI / 4 + 0.13;
     return p(r * Math.cos(a), r * Math.sin(a));
   }
@@ -101,7 +106,7 @@ function parasol(mesh, p) {
   }
 }
 
-function picnicTable(mesh, { point: p }) {
+function picnicTable(mesh: FrontageMesh, { point: p }: { point: (u: number, v: number) => Point }) {
   surface(mesh, p, 0.93, 0.357, 0.786, 0.047, "planks", "board");
   mesh.collision(p(-0.68, 0), p(0.68, 0), 0.325, -0.04, 0.786);
   for (const s of [-1, 1]) {
@@ -124,8 +129,8 @@ function picnicTable(mesh, { point: p }) {
   parasol(mesh, p);
 }
 
-let material;
-export function rtCommunity(key, data, group, edges, details, road, path) {
+let material: MeshStandardMaterial;
+export function rtCommunity(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-1_-3") return data;
   if (!material) {
     const map = texture("art/RTCommunity");
@@ -137,7 +142,7 @@ export function rtCommunity(key, data, group, edges, details, road, path) {
   patio(mesh, path);
   for (const frame of rtTables) steelTable(mesh, frame);
   for (const frame of rtPicnic) picnicTable(mesh, frame);
-  const court = mesh.finish("R+T Park volleyball, Cora patio and picnic tables");
+  const court = mesh.finish("R+T Park volleyball, Cora patio and picnic tables")!;
   details.push((p, phone) => {
     court.visible = (p.x + 85) ** 2 + (p.z + 1020) ** 2 < (phone ? 231 : 356) ** 2;
   });

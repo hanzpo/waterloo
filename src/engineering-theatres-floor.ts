@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { roomFrame, roomRotation } from "./engineering-axes.ts";
 
 // 067E7 floor 03. Measured from the intersection of the two long
@@ -73,25 +74,43 @@ const rows = [
 export const degree = Math.PI / 180;
 const sx = 0.9846,
   sz = 1.0154;
+export interface Fan {
+  id: string;
+  x: number;
+  z: number;
+  side: number;
+  banks?: any;
+}
+
 export const fans = [
-  { id: "3343", x: 1.844, z: 1.856, side: 1 },
+  { id: "3343", x: 1.844, z: 1.856, side: 1 } as Fan,
   { id: "3353", x: 31.087, z: 1.856, side: -1 },
 ];
 export const edges = [7.182, 8.417, 9.652, 10.887, 12.122];
 export const fronts = [4.403, 5.945, ...edges];
-export function fanPoint(fan, r, a) {
+export function fanPoint(
+  fan: (typeof fans)[number],
+  r: number,
+  a: number,
+): [number, number] {
   return [
     fan.x + fan.side * sx * r * Math.cos(a * degree),
     fan.z + sz * r * Math.sin(a * degree),
   ];
 }
-export function arc(fan, r, a, b, n) {
-  const points = [];
+export function arc(
+  fan: (typeof fans)[number],
+  r: number,
+  a: number,
+  b: number,
+  n: number,
+) {
+  const points: [number, number][] = [];
   for (let k = 0; k <= n; k++)
     points.push(fanPoint(fan, r, a + ((b - a) * k) / n));
   return points;
 }
-export function stepArc(fan, r) {
+export function stepArc(fan: (typeof fans)[number], r: number) {
   const edge = fan.side > 0 ? fan.x : width - fan.x;
   return arc(
     fan,
@@ -101,8 +120,9 @@ export function stepArc(fan, r) {
     25,
   );
 }
-const pointInBlock = (u, v) => u >= 703 && u <= 908 && v >= 103 && v <= 553;
-function height(x, z) {
+const pointInBlock = (u: number, v: number) =>
+  u >= 703 && u <= 908 && v >= 103 && v <= 553;
+function height(x: number, z: number) {
   if (x > 11.83 && x < 21.1 && z >= 13.47) {
     return carpet + 5 * tread * Math.max(0, Math.min(1, (15.402 - z) / 1.555));
   }
@@ -115,10 +135,10 @@ function height(x, z) {
   }
   return y;
 }
-export function theatreSurface(u, v) {
+export function theatreSurface(u: number, v: number) {
   if (pointInBlock(u, v)) return level + height(...local(u, v));
 }
-export function theatreLabel(u, v) {
+export function theatreLabel(u: number, v: number) {
   if (!pointInBlock(u, v)) return;
   const [x, z] = local(u, v);
   if (
@@ -128,7 +148,22 @@ export function theatreLabel(u, v) {
     return "E7 · 3343 / 3353 landing";
   return x < width * 0.5 ? "E7 · 3343" : "E7 · 3353";
 }
-export const theatreSeats = [];
+export const theatreSeats: {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+}[] = [];
+export interface Seat {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach?: number[];
+}
+
 for (const fan of fans) {
   fan.banks = [];
   for (const [row, angles] of rows.entries()) {
@@ -143,14 +178,14 @@ for (const fan of fans) {
         ? branch
           ? 93.6
           : 36.4
-        : bearings.at(-1) + endAllowance;
-      const seats = [];
+        : bearings.at(-1)! + endAllowance;
+      const seats: { px: any; pz: any; yaw: number; theta: number }[] = [];
       for (const [i, theta] of bearings.entries()) {
         const seatRadius = radius + 0.701;
         const [px, pz] = fanPoint(fan, seatRadius, theta);
         const [x, z] = at(px, pz);
         const yaw = Math.atan2(fan.x - px, fan.z - pz);
-        const seat = {
+        const seat: Seat = {
           id: "E7/" + fan.id + "/" + row + "/" + branch + "/" + i,
           x,
           z,
@@ -176,11 +211,16 @@ for (const fan of fans) {
   }
 }
 
-export function theatreWalls(floor) {
-  function wall(p, q, r = 0.105, full = true) {
-    floor.add(at(...p), at(...q), r, full);
+export function theatreWalls(floor: Walls) {
+  function wall(p: number[], q: number[], r = 0.105, full = true) {
+    floor.add(
+      at(...(p as [number, number])),
+      at(...(q as [number, number])),
+      r,
+      full,
+    );
   }
-  function run(pts, r, full) {
+  function run(pts: number[][], r?: number, full?: boolean) {
     for (let i = 1; i < pts.length; i++) wall(pts[i - 1], pts[i], r, full);
   }
   run([
@@ -234,7 +274,7 @@ export function theatreWalls(floor) {
   for (const x of [12.129, 14.749, 15.588, 20.774])
     wall([x, 13.736], [x, 15.51], 0.058);
   for (const fan of fans) {
-    const localX = (k) => (fan.side === 1 ? k : width - k);
+    const localX = (k: number) => (fan.side === 1 ? k : width - k);
     wall([localX(0.062), 3.802], [localX(3.739), 0.027], 0.235);
     wall([localX(3.788), 2.224], [localX(4.565), 1.444], 0.377, false);
     for (const bank of fan.banks) {

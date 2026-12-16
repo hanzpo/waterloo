@@ -12,11 +12,11 @@ export const benches = [
   [32, 3.37, -1], [45.5, 3.37, -1], [59, 3.37, -1],
 ];
 
-export function deckHeight(u) {
+export function deckHeight(u: number) {
   return 0.03 + Math.min(1, (u - 13) / 6, (93 - u) / 6) * 0.315;
 }
 
-export function frederickLevel(x, z) {
+export function frederickLevel(x: number, z: number) {
   if (x < 2991 || z < 4130 || x > 3078 || z > 4213) return;
   const [u, d] = frederick.local(x, z);
   if (u >= 13 && u <= 93 && d >= 1.48 && d <= 4.02) return deckHeight(u);
@@ -27,7 +27,7 @@ export function frederickLevel(x, z) {
   }
 }
 
-export function frederickSeatNear(x, z, y) {
+export function frederickSeatNear(x: number, z: number, y: number) {
   if (x < 2991 || z < 4130 || x > 3078 || z > 4213) return;
   const [u, d] = frederick.local(x, z);
   for (const [a, b, dir] of benches) {

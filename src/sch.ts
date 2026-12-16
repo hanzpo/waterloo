@@ -1,10 +1,11 @@
+import type { Build } from "./build.ts";
 import { schDoors, schLevels, schWalls } from "./sch-floor.ts";
 import { offices } from "./sch-plan.ts";
 import { roomPlates } from "./room-plates.ts";
 import { schLettering } from "./sch-lettering.ts";
 import { outlets } from "./directory.ts";
 
-export function southCampusHall(b) {
+export function southCampusHall(b: Build) {
   schWalls(b.walls);
   schLettering(b);
   // The map indexes these destinations in directory order. Keep the

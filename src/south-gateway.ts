@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { CanvasTexture, Texture } from "three";
 import {
   BufferGeometry,
   DoubleSide,
@@ -11,12 +13,12 @@ import { creekTime } from "./water-surface.ts";
 import { hPoint, hAngle } from "./h-grade.ts";
 import { southGrade } from "./south-grade.ts";
 
-function paint(g, ink, path) {
+function paint(g: CanvasRenderingContext2D, ink: string | CanvasGradient, path: string) {
   g.fillStyle = ink;
   g.fill(new Path2D(path));
 }
 
-function chevron(g, x, y, w, depth, stroke) {
+function chevron(g: CanvasRenderingContext2D, x: number, y: number, w: number, depth: number, stroke: number) {
   const band = new Path2D();
   band.moveTo(x, y + depth);
   band.lineTo(x + w * 0.5, y);
@@ -30,7 +32,7 @@ function chevron(g, x, y, w, depth, stroke) {
   g.stroke(band);
 }
 
-function university(g, crest) {
+function university(g: CanvasRenderingContext2D, crest: boolean) {
   g.fillStyle = "#f0b22e";
   g.fillRect(0, 0, 400, 200);
   chevron(g, 0, 45, 400, 89, 57);
@@ -54,7 +56,7 @@ function university(g, crest) {
 
 // The three freestanding signs are open metal screens. Knock the holes
 // out of the gold sheet. Opaque centres carry lettering on both sides.
-function screen(g, w, h, index, side) {
+function screen(g: CanvasRenderingContext2D, w: number, h: number, index: number, side: number) {
   g.scale(w / 412, h / 1120);
   const brass = g.createLinearGradient(0, 0, 412, 30);
   brass.addColorStop(0, "#bf993f");
@@ -100,7 +102,7 @@ function screen(g, w, h, index, side) {
   g.restore();
 }
 
-function gatewayScreens(b) {
+function gatewayScreens(b: Build) {
   for (const [i, [u, v, h]] of [
     [93.676, 48.713, 4.329],
     [93.597, 51.081, 4.482],
@@ -121,13 +123,13 @@ function gatewayScreens(b) {
         368,
       );
       mesh.userData.range = 127;
-      mesh.material.side = FrontSide;
-      mesh.material.transparent = false;
-      mesh.material.alphaTest = 0.37;
+      (mesh.material as any).side = FrontSide;
+      (mesh.material as any).transparent = false;
+      (mesh.material as any).alphaTest = 0.37;
     }
   }
 }
-function flagCloth(g, w, h) {
+function flagCloth(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 400, h / 600);
   // Ontario ensign
   g.fillStyle = "#bc1e2c";
@@ -141,7 +143,7 @@ function flagCloth(g, w, h) {
   for (const [color, n] of [
     ["#fffaf0", 21],
     ["#b52231", 7],
-  ]) {
+  ] as [string, number][]) {
     g.strokeStyle = color;
     g.lineWidth = n;
     g.stroke(new Path2D("M0 0L188 94M188 0L0 94"));
@@ -149,7 +151,7 @@ function flagCloth(g, w, h) {
   for (const [color, n] of [
     ["#fffaf0", 31],
     ["#b52231", 19],
-  ]) {
+  ] as [string, number][]) {
     g.strokeStyle = color;
     g.lineWidth = n;
     g.stroke(new Path2D("M0 47H188M94 0V94"));
@@ -178,12 +180,12 @@ function flagCloth(g, w, h) {
   university(g, false);
 }
 
-let flagSheet;
-export function campusFlags(b, name, flagpoles, map) {
-  const positions = [],
-    uv = [],
-    gust = [],
-    faces = [];
+let flagSheet: CanvasTexture;
+export function campusFlags(b: Build, name: string, flagpoles: number[][], map?: Texture) {
+  const positions: number[] = [],
+    uv: number[] = [],
+    gust: number[] = [],
+    faces: number[] = [];
   const columns = 16,
     rows = 5;
   for (const [i, [x, z, tip]] of flagpoles.entries()) {
@@ -219,7 +221,7 @@ export function campusFlags(b, name, flagpoles, map) {
   geometry.setIndex(faces);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
-  geometry.boundingSphere.radius += 0.62;
+  geometry.boundingSphere!.radius += 0.62;
   const material = new MeshStandardMaterial({
     map: map ?? (flagSheet ??= canvas(512, 768, flagCloth)),
     side: DoubleSide,
@@ -260,11 +262,11 @@ export function campusFlags(b, name, flagpoles, map) {
   const cloth = new Mesh(geometry, material);
   cloth.name = name;
   cloth.userData.range = 171;
-  cloth.userData.center = geometry.boundingSphere.center;
+  cloth.userData.center = geometry.boundingSphere!.center;
   b.group.add(cloth);
 }
 
-export function southGateway(b) {
+export function southGateway(b: Build) {
   gatewayScreens(b);
   const flagpoles = [
     [70.395, 11.473, 10.586],

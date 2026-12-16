@@ -18,7 +18,16 @@ const black = 0x282b30,
   maple = 0xc99f72;
 const seat = swivelChair();
 
-function finish(b, batch, name, x, y, z, range, enclosed = false) {
+function finish(
+  b: Build,
+  batch: Build,
+  name: string,
+  x: number,
+  y: number,
+  z: number,
+  range: number,
+  enclosed = false,
+) {
   const group = batch.finish();
   group.name = name;
   group.userData.center = new T.Vector3(x, y + 1.28, z);
@@ -31,14 +40,18 @@ function finish(b, batch, name, x, y, z, range, enclosed = false) {
   b.group.add(group);
 }
 
-function chair(b, { x, y, z, angle }, colour) {
+function chair(
+  b: Build,
+  { x, y, z, angle }: { x: number; y: number; z: number; angle: number },
+  colour: number,
+) {
   b.shape(seat, x, y - 0.023, z, 1, 1, 1, colour, angle + PI);
   b.pole(x, y - 0.236, z, 0.062, 0.419, black);
   for (const r of [-0.08, PI / 2 - 0.08])
     b.box(x, y - 0.427, z, 0.463, 0.057, 0.063, steel, r);
 }
 
-function lecture370(b) {
+function lecture370(b: Build) {
   const y = biologyFloors[2];
   const batch = new Build(Infinity);
   for (const row of banks370) {
@@ -88,7 +101,7 @@ function lecture370(b) {
   finish(b, batch, "B1 370 workstations", 46.693, y, 28.933, 19, true);
 }
 
-function meeting(b, room) {
+function meeting(b: Build, room: (typeof gatherings)[number]) {
   const batch = new Build(Infinity),
     { x, y, z, w, d, name } = room;
   const oak = name === "266" ? 0xbc8957 : 0x956c48;
@@ -148,7 +161,7 @@ function meeting(b, room) {
   finish(b, batch, "B1 " + name + " table", x, y, z, 18);
 }
 
-function practical(b, room) {
+function practical(b: Build, room: (typeof biologyPracticals)[number]) {
   const {
     name,
     y,
@@ -207,7 +220,7 @@ function practical(b, room) {
   );
 }
 
-export function biologyClassrooms(b) {
+export function biologyClassrooms(b: Build) {
   lecture370(b);
   for (const room of gatherings) meeting(b, room);
   for (const room of biologyPracticals) practical(b, room);

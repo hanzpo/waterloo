@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import { clubGaps, northClubs, southClubs } from "./stc-clubs.ts";
 import { scienceFloors, biologyFloors } from "./science-levels.ts";
 import { nhBridge } from "./stc-floors.ts";
@@ -6,79 +7,116 @@ const [b, g, m, t, fourth, fifth] = scienceFloors;
 const [, b2] = biologyFloors;
 const roof = fifth + 4.721,
   { PI } = Math;
-export const stcDoors = [],
-  partitions = [],
-  closedRooms = [];
+export const stcDoors: any[] = [],
+  partitions: {
+    a: any;
+    q: any;
+    y: any;
+    top: any;
+    openings: {
+      l: any;
+      r: any;
+      width: any;
+      name: any;
+      kind: string;
+      station: number;
+    }[];
+    face: string;
+  }[] = [],
+  closedRooms: [
+    string | number,
+    number,
+    string | number,
+    number,
+    string | number,
+  ][] = [];
 // These are the same wall intervals removed from the Blender model.
 // Scalar stations are measured along world X or Z. On the diagonal
 // walls, the supplied point is projected onto the centre line.
-function wall(a, q, y, top, gaps = [], face = "ivory") {
+function wall(
+  a: [number | boolean, number | boolean] | number[] | Point,
+  q: number[],
+  y: number,
+  top: number,
+  gaps: any = [],
+  face = "ivory",
+) {
   const [x, z] = a,
-    dx = q[0] - x,
-    dz = q[1] - z;
+    dx = q[0] - (x as number),
+    dz = q[1] - (z as number);
   const length = Math.hypot(dx, dz);
   const openings = gaps
-    .map(([name, p, width, kind = "passage", sign = 1, details = {}]) => {
-      const k =
-        typeof p === "number"
-          ? dx
-            ? (p - x) / dx
-            : (p - z) / dz
-          : ((p[0] - x) * dx + (p[1] - z) * dz) / (length * length);
-      const station = k * length;
-      const angle = Math.atan2(-dz, dx) + (sign < 0 ? PI : 0);
-      if (kind !== "gap") {
-        const single = width < 1.48;
-        stcDoors.push({
-          name,
-          x: x + dx * k,
-          z: z + dz * k,
-          angle,
+    .map(
+      ([name, p, width, kind = "passage", sign = 1, details = {}]: [
+        string,
+        number[],
+        number,
+        string?,
+        number?,
+        any?,
+      ]) => {
+        const k =
+          typeof p === "number"
+            ? dx
+              ? (p - (x as number)) / dx
+              : (p - (z as number)) / dz
+            : ((p[0] - (x as number)) * dx + (p[1] - (z as number)) * dz) /
+              (length * length);
+        const station = k * length;
+        const angle = Math.atan2(-dz, dx) + (sign < 0 ? PI : 0);
+        if (kind !== "gap") {
+          const single = width < 1.48;
+          stcDoors.push({
+            name,
+            x: (x as number) + dx * k,
+            z: (z as number) + dz * k,
+            angle,
+            width,
+            y,
+            internal: true,
+            building: "STC",
+            kind,
+            single,
+            clear: width - (single ? 0.108 : 0.149),
+            ...details,
+          });
+        }
+        const l = (station - width * 0.5) / length,
+          r = (station + width * 0.5) / length;
+        return {
+          l: [(x as number) + dx * l, (z as number) + dz * l],
+          r: [(x as number) + dx * r, (z as number) + dz * r],
           width,
-          y,
-          internal: true,
-          building: "STC",
+          name,
           kind,
-          single,
-          clear: width - (single ? 0.108 : 0.149),
-          ...details,
-        });
-      }
-      const l = (station - width * 0.5) / length,
-        r = (station + width * 0.5) / length;
-      return {
-        l: [x + dx * l, z + dz * l],
-        r: [x + dx * r, z + dz * r],
-        width,
-        name,
-        kind,
-        station,
-      };
-    })
-    .sort((a, b) => a.station - b.station);
+          station,
+        };
+      },
+    )
+    .sort((a: any, b: any) => a.station - b.station);
   partitions.push({ a, q, y, top, openings, face });
 }
-const horizontal = (z, l, r, ...params) => wall([l, z], [r, z], ...params);
-const vertical = (x, n, s, ...params) => wall([x, n], [x, s], ...params);
-function run(y, top, points, face) {
+const horizontal = (z: number, l: number, r: number, ...params: any[]) =>
+  wall([l, z], [r, z], ...(params as [any, any]));
+const vertical = (x: number, n: number, s: number, ...params: any[]) =>
+  wall([x, n], [x, s], ...(params as [any, any]));
+function run(y: number, top: number, points: number[][], face?: string) {
   for (let i = 1; i < points.length; i++)
     wall(points[i - 1], points[i], y, top, [], face);
 }
 const outside = { internal: false, assist: true };
-const pair = (id, p, sign = 1, more = {}) => [
-  id,
-  p,
-  2.045,
-  "lecture",
-  sign,
-  more,
-];
+const pair = (
+  id: string,
+  p: [number, number] | number | Point,
+  sign = 1,
+  more: any = {},
+) => [id, p, 2.045, "lecture", sign, more];
 // 1801 follows the old B2 south wall. The two independent banks on
 // each side of the vestibule have a structural mullion between them.
 for (const [x, outer] of [
   [-18.38, true],
   [-12.795, false],
-]) {
+] as [number, boolean][]) {
   vertical(
     x,
     40.05,
@@ -170,7 +208,7 @@ run(
 for (const [z, outer] of [
   [93.54, true],
   [90.753, false],
-]) {
+] as [number, boolean][]) {
   horizontal(
     z,
     40.493,
@@ -218,8 +256,8 @@ horizontal(84.856, 37.801, 40.549, g, m, [], "slate");
 for (const [s, letter] of [
   [-1, "B"],
   [1, "C"],
-]) {
-  const p = (x, r) => [x, 60.445 + s * r];
+] as [number, string][]) {
+  const p = (x: number, r: number): [number, number] => [x, 60.445 + s * r];
   wall(
     p(-1.021, 6.954),
     p(0.278, 4.975),
@@ -324,7 +362,11 @@ horizontal(81.984, 23.493, 26.734, g, m);
 
 // Five rooms below the concourse. Three follow the diagonal site boundary.
 // The two end rooms are clipped against retaining walls at the corners.
-const lowerLine = (a, q, ...more) => wall(a, q, b, g, ...more);
+const lowerLine = (
+  a: number[] | Point,
+  q: number[] | Point,
+  ...more: string[]
+) => wall(a, q, b, g, ...more);
 for (const room of lowerHalls) {
   const {
     name,
@@ -363,12 +405,12 @@ for (const room of lowerHalls) {
     lowerLine(
       right,
       left,
-      [pair(name, p(0, 5.876 * (name === "0040" ? 1 : -1)), -1)],
+      [pair(name, p(0, 5.876 * (name === "0040" ? 1 : -1)), -1)] as any,
       "board",
     );
     if (end) {
-      lowerLine(right, [25.786, 77.181], [], "acoustic");
-      lowerLine([25.786, 77.181], p(16.281, -7.77), [], "acoustic");
+      lowerLine(right, [25.786, 77.181], [] as any, "acoustic");
+      lowerLine([25.786, 77.181], p(16.281, -7.77), [] as any, "acoustic");
       run(
         b,
         g,
@@ -379,15 +421,15 @@ for (const room of lowerHalls) {
         ],
         "ivory",
       );
-    } else lowerLine(right, p(16.281, -7.77), [], "acoustic");
+    } else lowerLine(right, p(16.281, -7.77), [] as any, "acoustic");
     if (first) {
-      lowerLine(left, [-11.45, 47.077], [], "ivory");
-      lowerLine([-11.45, 47.077], [-17.833, 56.613], [], "acoustic");
+      lowerLine(left, [-11.45, 47.077], [] as any, "ivory");
+      lowerLine([-11.45, 47.077], [-17.833, 56.613], [] as any, "acoustic");
       vertical(-17.833, 56.613, 60.428, b, g, [], "acoustic");
-      lowerLine([-17.833, 60.428], p(16.281, -7.77), [], "oak");
+      lowerLine([-17.833, 60.428], p(16.281, -7.77), [] as any, "oak");
     } else {
-      lowerLine(left, p(16.281, 7.77), [], "acoustic");
-      lowerLine(p(16.281, -7.77), p(16.281, 7.77), [], "oak");
+      lowerLine(left, p(16.281, 7.77), [] as any, "acoustic");
+      lowerLine(p(16.281, -7.77), p(16.281, 7.77), [] as any, "oak");
     }
   }
 }
@@ -475,7 +517,15 @@ for (const [i, y] of [m, t, fourth, fifth].entries()) {
     28.924,
     y,
     next,
-    y === m ? [["2809", 25.838, 2.122, "passage", -1]] : [],
+    y === m
+      ? ([["2809", 25.838, 2.122, "passage", -1]] as [
+          string,
+          number,
+          number,
+          string,
+          number,
+        ][])
+      : [],
     "north",
   );
   vertical(-19.948, 46.08, 51.113, y, next, [], "outside");
@@ -485,7 +535,15 @@ for (const [i, y] of [m, t, fourth, fifth].entries()) {
     51.113,
     y,
     next,
-    y === m ? [["2802", 47.618, 1.345, "passage", -1]] : [],
+    y === m
+      ? ([["2802", 47.618, 1.345, "passage", -1]] as [
+          string,
+          number,
+          number,
+          string,
+          number,
+        ][])
+      : [],
   );
   horizontal(
     51.113,
@@ -493,7 +551,9 @@ for (const [i, y] of [m, t, fourth, fifth].entries()) {
     -12.608,
     y,
     next,
-    y === t || y === fourth ? [[floor + "802", -13.579, 1.295]] : [],
+    y === t || y === fourth
+      ? ([[floor + "802", -13.579, 1.295]] as [string, number, number][])
+      : [],
   );
   horizontal(51.113, -12.608, -11.294, y, next);
   horizontal(46.08, 31.293, 40.536, y, next, [], "slate");
@@ -507,7 +567,15 @@ for (const [i, y] of [m, t, fourth, fifth].entries()) {
     84.224,
     y,
     next,
-    y === m ? [["2826", 80.22, 2.059, "passage", -1]] : [],
+    y === m
+      ? ([["2826", 80.22, 2.059, "passage", -1]] as [
+          string,
+          number,
+          number,
+          string,
+          number,
+        ][])
+      : [],
     y === m ? "blue" : "outside",
   );
   horizontal(88.654, 33.954, 40.565, y, next, [
@@ -587,7 +655,7 @@ for (const [u, label] of [
   [22.775, "2052"],
   [25.597, "2054"],
   [28.359, "2056"],
-]) {
+] as [number, string][]) {
   const x = officeFront[0] + u * 0.8321,
     z = officeFront[1] + u * 0.5546;
   wall([x, z], [x - 3.071, z + 4.613], m, t);
@@ -656,7 +724,12 @@ run(m, t, [
 ]);
 // Third, fourth and fifth floor teaching laboratories. Doors along the
 // hall face the occupants, including the second exits at the outer ends.
-function lab(id, p, sign = 1, w = 1.94) {
+function lab(
+  id: string,
+  p: number,
+  sign = 1,
+  w = 1.94,
+): [string, number, number, string, number, { swing: number }] {
   return [id, p, w, "lecture", sign, { swing: -1 }];
 }
 for (const [y, next, level] of [
@@ -697,7 +770,9 @@ for (const [y, next, level] of [
       0.817,
       y,
       next,
-      level === 3 ? [["NH", -5.895, 3.011, "gap"]] : [],
+      level === 3
+        ? ([["NH", -5.895, 3.011, "gap"]] as [string, number, number, string][])
+        : [],
       "outside",
     );
     run(
@@ -793,7 +868,9 @@ for (const [y, next, level] of [
           lab("4018 west", 11.972, -1, 1.714),
           lab("4018", 18.711, -1, 1.2),
         ]),
-    ...(level === 3 ? [["3100", -6.783, 2.204, "gap"]] : []),
+    ...(level === 3
+      ? ([["3100", -6.783, 2.204, "gap"]] as [string, number, number, string][])
+      : []),
   ]);
   vertical(0.817, 60.83, 64.853, y, next);
   run(y, next, [
@@ -872,12 +949,12 @@ for (const [id, z] of [
   ["5902", 50.491],
   ["5903", 53.143],
   ["5901", 56.591],
-])
+] as [string, number][])
   closedRooms.push([id, 37.123, z, fifth, -PI / 2]);
 for (const [id, z] of [
   ["5906", 57.465],
   ["5904", 58.864],
-])
+] as [string, number][])
   closedRooms.push([id, 35.688, z, fifth, PI / 2]);
 vertical(32.525, 62.892, 83.748, fifth, roof, [
   lab("5002 via 5012", 63.708, -1, 1.098),

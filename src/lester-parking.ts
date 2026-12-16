@@ -3,11 +3,11 @@ import { parkOnSlope } from "./parking-grade.ts";
 
 // First stripe at the fence, then its mate at the aisle. A different
 // orientation on either side of the street follows the two property lines.
-export function lindenRow(i, d) {
+export function lindenRow(i: number, d: number): [number, number] {
   const z = 201.32 + i * 2.71;
   return [777.133 + 0.221 * (z - 201.32) + 5.363 * d, z - 1.161 * d];
 }
-export function walnutRow(i, d) {
+export function walnutRow(i: number, d: number) {
   return walnut.point(30.36 - 5.296 * d, 0.3 + 2.728 * i);
 }
 
@@ -63,6 +63,6 @@ export function lesterBays() {
     [0, 893.596, 196.766, 3.123, pearl],
     [0, 896.85, 197.509, -0.052, black],
   ])
-    parkOnSlope(parking, ...p);
+    parkOnSlope(parking, ...(p as [number, number, number, number, number]));
   return parking;
 }

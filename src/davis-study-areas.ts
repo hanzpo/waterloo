@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import * as T from "three";
 import { PI } from "./build.ts";
 import { basement } from "./davis-basement-floor.ts";
@@ -24,8 +25,8 @@ function seat() {
     [0.809, 0.209, 0.211],
     [0.83, 0.21, 0.188],
   ];
-  const points = [],
-    index = [];
+  const points: number[] = [],
+    index: number[] = [];
   for (const [i, [y, z, w]] of section.entries()) {
     for (const u of [-1, 0, 1])
       points.push(
@@ -53,8 +54,8 @@ const shell = new T.MeshStandardMaterial({
 // Three-sided steel tubing across each frame. All of the cut ends
 // meet either the floor or the plywood underside.
 function chairFrame() {
-  const points = [],
-    index = [];
+  const points: number[] = [],
+    index: number[] = [];
   for (const x of [-0.162, 0.162]) {
     for (const s of [-1, 1]) {
       const start = points.length / 3;
@@ -97,14 +98,27 @@ function chairFrame() {
   return g;
 }
 const frame = chairFrame();
-export function libraryChair(b, x, z, angle, colour = 0x424649) {
+export function libraryChair(
+  b: Build,
+  x: number,
+  z: number,
+  angle: number,
+  colour = 0x424649,
+) {
   b.shape(chairForm, x, 0, z, 1, 1, 1, colour, angle, 0, 0, shell);
   b.shape(frame, x, 0, z, 1, 1, 1, charcoal, angle, 0, 0, shell);
 }
 // Long banks are separate tables with a shared, continuous passage
 // down the centre. The short tables face the perimeter shelves.
-function groupTables(b, actions) {
-  function bank(x, z, n, span, angle = 0, c = ash) {
+function groupTables(b: Build, actions: any) {
+  function bank(
+    x: number,
+    z: number,
+    n: number,
+    span: number,
+    angle = 0,
+    c = ash,
+  ) {
     const cos = Math.cos(angle),
       sin = Math.sin(angle);
     const width = span / n;
@@ -170,8 +184,8 @@ function groupTables(b, actions) {
   b.box(198.526, 0.834, -115.938, 3.313, 0.026, 0.113, 0xb3b1ac);
 }
 
-function studySigns(b) {
-  const plates = [];
+function studySigns(b: Build) {
+  const plates: any[] = [];
   for (const [x, z, a, group] of [
     [201.859, -91.171, PI / 2, 1],
     [208.905, -91.461, PI, 1],
@@ -213,8 +227,8 @@ function screenGeometry() {
     [0.457, 0.347, 1.273],
     [0.433, 0.519, 0.918],
   ];
-  const pts = [],
-    idx = [];
+  const pts: number[] = [],
+    idx: number[] = [];
   for (const [i, [u, v, h]] of profile.entries()) {
     pts.push(
       u,
@@ -242,7 +256,7 @@ function screenGeometry() {
   return g;
 }
 
-function lounge(b, actions) {
+function lounge(b: Build, actions: any) {
   const soft = screenGeometry();
   for (const [z, colour, a] of [
     [-102.766, 0x98af62, 0.087],
@@ -335,7 +349,7 @@ function lounge(b, actions) {
     actions.push({ building: "DC", name: "Study at DC", x, y: basement, z });
   }
 }
-export function studyAreas(b, actions) {
+export function studyAreas(b: Build, actions: any) {
   groupTables(b, actions);
   studySigns(b);
   lounge(b, actions);

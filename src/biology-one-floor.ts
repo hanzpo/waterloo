@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { Flight } from "./levels.ts";
 import {
   biologyClassDoors,
   biologyClassName,
@@ -22,8 +24,16 @@ export const lecture271 = {
   halfBank: 4.537,
 };
 
-function core(names, start, turn, limit, first, second, width) {
-  const flights = [];
+function core(
+  names: string[],
+  start: number,
+  turn: number,
+  limit: number,
+  first: number,
+  second: number,
+  width: number,
+) {
+  const flights: { landing: number; up: Flight; down: Flight }[] = [];
   for (let i = 0; i < 2; i++) {
     const base = biologyFloors[i],
       top = biologyFloors[i + 1];
@@ -42,7 +52,20 @@ export const biologyOneWells = [
   core(["192", "299B", "386"], 56.009, 53.121, 51.673, 83.13, 81.469, 1.554),
 ];
 
-function portal(name, x, z, angle, width, y, options = {}) {
+function portal(
+  name: string,
+  x: number,
+  z: number,
+  angle: number,
+  width: number,
+  y: number,
+  options: {
+    kind?: string;
+    swing?: number;
+    internal?: boolean;
+    assist?: boolean;
+  } = {},
+) {
   return {
     name,
     x,
@@ -89,7 +112,7 @@ export const biologyOneDoors = [
 
 // Avoid treating the outside passage under the ESC bridge as a room.
 // B2 owns the first half of the two east-west halls.
-function contains(x, z) {
+function contains(x: number, z: number) {
   if (z < 9.753 || z > 87.702 || x < 39.712 || x >= 72.716) return false;
   if (z < 17.562) return x >= 47.029;
   if (z < 40.05)
@@ -97,8 +120,8 @@ function contains(x, z) {
   if (z <= 84.352) return x >= 47.048;
   return x >= 53.29 && x < 66.41;
 }
-const nearest = (y) => (y > (m + h) / 2 ? h : y > (g + m) / 2 ? m : g);
-export function biologyOneY(x, z, y) {
+const nearest = (y: number) => (y > (m + h) / 2 ? h : y > (g + m) / 2 ? m : g);
+export function biologyOneY(x: number, z: number, y: number) {
   if (!contains(x, z)) return;
   for (const w of biologyOneWells) {
     const dir = Math.sign(w.turn - w.start);
@@ -130,7 +153,7 @@ export function biologyOneY(x, z, y) {
   return nearest(y);
 }
 
-export function biologyOneName(x, z, y) {
+export function biologyOneName(x: number, z: number, y: number) {
   if (!contains(x, z)) return "";
   const room = biologyClassName(x, z, y);
   if (room) return room;
@@ -155,8 +178,15 @@ export function biologyOneName(x, z, y) {
       return "Biology 1 · Stair " + w.names[i];
   return "Biology 1 · " + ["first floor", "second floor", "third floor"][i];
 }
-function gaps(set, n, s, x, axis, breaks) {
-  const p = (d) => (axis ? [x, d] : [d, x]);
+function gaps(
+  set: Walls,
+  n: number,
+  s: number,
+  x: number,
+  axis: boolean,
+  breaks: number[][],
+) {
+  const p = (d: number): [number, number] => (axis ? [x, d] : [d, x]);
   for (const [at, width] of breaks) {
     if (at - width * 0.5 > n) set.add(p(n), p(at - width * 0.5));
     n = at + width * 0.5;
@@ -164,7 +194,7 @@ function gaps(set, n, s, x, axis, breaks) {
   if (s > n) set.add(p(n), p(s));
 }
 
-export function biologyOneWalls(walls) {
+export function biologyOneWalls(walls: Walls) {
   const solid = walls.between(g - 0.41, h + 2.88);
   solid.poly([
     [47.029, 17.562],
@@ -211,7 +241,7 @@ export function biologyOneWalls(walls) {
   for (const w of biologyOneWells) {
     const center = (w.first + w.second) * 0.5;
     solid.add([w.start, center], [w.turn, center], 0.062, false);
-    const guard = (y, z) =>
+    const guard = (y: number, z: number) =>
       walls
         .between(y - 0.431, y + 1.57)
         .add(

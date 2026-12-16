@@ -1,10 +1,12 @@
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { coraBay, coraRows } from "./cora-city.ts";
 
 const steel = 0xd8d8d1, returnEdge = 0x949a9c;
-const height = v => 5.54 - v * 0.158;
+const height = (v: number) => 5.54 - v * 0.158;
 
-function truss(mesh, at, x) {
-  const p = (u, v) => at(x + u, v);
+function truss(mesh: FrontageMesh, at: (u: number, v: number) => Point, x: number) {
+  const p = (u: number, v: number) => at(x + u, v);
   const base = mesh.face(p(-0.35, 0), p(0.35, 0));
   base.box(0, 0.7, -0.03, 0.39, -1.55, 1.55, "foot", "concrete", true);
   mesh.collision(p(0, -1.52), p(0, 1.52), 0.33, -0.02, 2.7);
@@ -16,7 +18,7 @@ function truss(mesh, at, x) {
   mesh.wall(d, c, low, low + 0.29, steel);
   mesh.wall(b, a, high, high + 0.29, steel);
 
-  function brace(start, bottom, end, top, w) {
+  function brace(start: number, bottom: number, end: number, top: number, w: number) {
     const profile = [[-w, -w], [-w, w], [w, w], [w, -w]];
     for (let i = 0; i < 4; i++) {
       const [u, v] = profile[i], [s, t] = profile[(i + 1) % 4];
@@ -33,7 +35,7 @@ function truss(mesh, at, x) {
   }
 }
 
-export function coraSolar(mesh) {
+export function coraSolar(mesh: FrontageMesh) {
   for (const { point: at } of coraRows) {
     const face = mesh.face(at(-30.58, 0), at(30.58, 0));
     const half = 8.03, north = height(-half), south = height(half);

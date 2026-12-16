@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { railLine } from "./rail.ts";
 import {
   BufferGeometry,
   Color,
@@ -13,9 +15,9 @@ import { crossingRise } from "./east-grade.ts";
 // The car solver and both edges of the rail head use the same arc-length
 // table. An unbroken span on a tangent can be far longer than one in the
 // turn onto University Avenue. Keep its chord within a fraction of a head.
-export function trackSpans(line) {
+export function trackSpans(line: ReturnType<typeof railLine>) {
   const cuts = [0];
-  function split(d, end) {
+  function split(d: number, end: number) {
     const a = line.sample(d),
       c = line.sample(end);
     if (end - d > 0.75) {
@@ -72,7 +74,7 @@ const simple = [
 // West of the island the freight line steps away from the platform.
 // The two diverging rail heads share the same sleepers. Use station chainage
 // rather than world Z so both tapers terminate squarely on the curve.
-export function freightOffset(s) {
+export function freightOffset(s: number) {
   if (s < -11.5 || s > 94) return 0;
   const t = Math.min(1, (s + 11.5) / 12, (94 - s) / 12);
   return -0.39 * t * (2 - t);
@@ -80,7 +82,7 @@ export function freightOffset(s) {
 
 // At Seagram the additional pair is already clear of the passenger
 // running line before the road, and merges beyond the south crossing.
-function freightAt(s, park) {
+function freightAt(s: number, park: boolean) {
   if (park) {
     const t = Math.max(0, Math.min(1, (s + 39) / 13, (99 - s) / 13));
     return -0.39 * t * (2 - t);
@@ -88,7 +90,7 @@ function freightAt(s, park) {
   return freightOffset(s);
 }
 
-function stationAt(line, s) {
+function stationAt(line: ReturnType<typeof railLine>, s: number) {
   let lo = line.station - 82,
     hi = line.station + 102;
   for (let k = 0; k < 18; k++) {
@@ -100,15 +102,19 @@ function stationAt(line, s) {
   return (lo + hi) / 2;
 }
 
-export function trackBed(b, line, west) {
+export function trackBed(
+  b: Build,
+  line: ReturnType<typeof railLine>,
+  west: boolean,
+) {
   const metal = new MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.5,
     metalness: 0.42,
   });
-  let vertices = [],
-    colors = [],
-    indices = [];
+  let vertices: number[] = [],
+    colors: number[] = [],
+    indices: number[] = [];
   const rgb = new Color();
   function finish() {
     if (!indices.length) return;
@@ -126,7 +132,7 @@ export function trackBed(b, line, west) {
     colors = [];
     indices = [];
   }
-  function section(d) {
+  function section(d: number) {
     const p = line.sample(d);
     const forward = line.sample(d + 0.14).sub(line.sample(d - 0.14));
     const span = Math.hypot(forward.x, forward.z);
@@ -141,7 +147,11 @@ export function trackBed(b, line, west) {
           ? d - line.park + parkCentre
           : location(p.x, p.z)[0],
       park: d > line.park - 164,
-      at: (r, y) => [p.x + x * r, p.y + y, p.z + z * r],
+      at: (r: number, y: number): [number, number, number] => [
+        p.x + x * r,
+        p.y + y,
+        p.z + z * r,
+      ],
     };
   }
   const steps = trackSpans(line);
@@ -157,7 +167,15 @@ export function trackBed(b, line, west) {
     if (Math.floor(a.p.z / 75) !== Math.floor(c.p.z / 75)) finish();
     // Z is positive along the track. Walking the section from left to
     // right gives an upward cap and outward web normals on both sides.
-    function strip(l0, h0, l1, h1, color, r0 = l0, r1 = l1) {
+    function strip(
+      l0: number,
+      h0: number,
+      l1: number,
+      h1: number,
+      color: number,
+      r0 = l0,
+      r1 = l1,
+    ) {
       const n = vertices.length / 3;
       vertices.push(
         ...a.at(l0, h0),
@@ -216,7 +234,11 @@ export function trackBed(b, line, west) {
 // Far ties expose only the concrete crown. Close to the stations the two
 // bevels sink into the gravel. No bottoms or end caps are visible from the
 // train, and no ties are drawn beneath the crossing tables or infill.
-export function trackTies(b, lines, stone) {
+export function trackTies(
+  b: Build,
+  lines: ReturnType<typeof railLine>[],
+  stone: MeshStandardMaterial,
+) {
   const m = stone.clone();
   m.color.set(0xb1abaa);
   for (const [side, line] of lines.entries()) {
@@ -237,12 +259,16 @@ export function trackTies(b, lines, stone) {
       const w = 1 / Math.hypot(v.x, v.z);
       const left = -1.258 + (side ? 0 : freightAt(s, park));
       const close = park ? s > -84 && s < 144 : p.z > -211 && p.z < 177;
-      const tiePoint = (r, t, y) => [
+      const tiePoint = (
+        r: number,
+        t: number,
+        y: number,
+      ): [number, number, number] => [
         p.x + v.z * w * r + v.x * t,
         p.y + y + v.y * t,
         p.z - v.x * w * r + v.z * t,
       ];
-      const crown = (start, end, h0, h1) => {
+      const crown = (start: number, end: number, h0: number, h1: number) => {
         const q = [
           tiePoint(left, start, h0),
           tiePoint(left, end, h1),
@@ -267,17 +293,21 @@ export function trackTies(b, lines, stone) {
 // The gravel continues between the two tracks. A single section cuts out
 // the strip of turf that used to show below the centre posts. The shoulder
 // falls away just beyond the ends of the ties.
-export function trackBallast(b, [west, east], material) {
+export function trackBallast(
+  b: Build,
+  [west, east]: ReturnType<typeof railLine>[],
+  material: MeshStandardMaterial,
+) {
   const xs = [west, east].map((line) =>
     trackSpans(line).map((d) => line.sample(d).z),
   );
   const lo = Math.max(xs[0][0], xs[1][0]),
-    hi = Math.min(xs[0].at(-1), xs[1].at(-1));
+    hi = Math.min(xs[0].at(-1)!, xs[1].at(-1)!);
   const stops = xs
     .flat()
     .filter((z) => z >= lo && z <= hi)
     .sort((a, b) => a - b);
-  function rim(line, z, sign) {
+  function rim(line: ReturnType<typeof railLine>, z: number, sign: number) {
     let left = 0,
       right = line.length;
     for (let k = 0; k < 18; k++) {
@@ -295,7 +325,7 @@ export function trackBallast(b, [west, east], material) {
       z,
     ]);
   }
-  let prev;
+  let prev!: number[][];
   for (const z of stops) {
     if (prev && z - prev[0][2] < 0.25 && z !== hi) continue;
     const row = [...rim(west, z, -1).reverse(), ...rim(east, z, 1)];

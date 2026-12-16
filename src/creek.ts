@@ -1,3 +1,8 @@
+import type { Frame } from "./plan.ts";
+import type { Edge } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { textures as t, PI } from "./build.ts";
 import { crossings, shoreWalls } from "./creek-floor.ts";
 import { axes } from "./plan.ts";
@@ -6,13 +11,18 @@ import { site } from "./site.ts";
 const steel = 0xa5adb0,
   coal = 0x232524,
   grout = 0xa39d90;
-const pointAt = ({ point }, u, h, v) => {
+const pointAt = (
+  { point }: { point: (u: any, v: any) => any },
+  u: number,
+  h: number,
+  v: number,
+) => {
   const [x, z] = point(u, v);
   return [x, h, z];
 };
-function banks(b, shore) {
+function banks(b: Build, shore: number[][]) {
   const size = shore.length;
-  const normal = (a, c) => {
+  const normal = (a: number[], c: number[]): [number, number] => {
     const dx = c[0] - a[0],
       dz = c[1] - a[1],
       len = Math.hypot(dx, dz);
@@ -67,11 +77,20 @@ function banks(b, shore) {
   shoreWalls(b.walls, shore);
 }
 
-function span(b, bridge) {
+function span(b: Build, bridge: any) {
   const { length: L, y, half: w, stations } = bridge;
   const { box, quad, slope, point } = site(b, bridge);
-  const anchor = (u, h, v) => pointAt(bridge, u, y(u) + h, v);
-  const strip = (u, k, v, h, s, r, material) => {
+  const anchor = (u: number, h: number, v: number) =>
+    pointAt(bridge, u, y(u) + h, v);
+  const strip = (
+    u: number,
+    k: number,
+    v: number,
+    h: number,
+    s: number,
+    r: number,
+    material: MeshStandardMaterial,
+  ) => {
     const length = Math.hypot(s - v, r - h);
     b.face(
       [anchor(u, h, v), anchor(k, h, v), anchor(k, r, s), anchor(u, r, s)],
@@ -88,7 +107,7 @@ function span(b, bridge) {
   // Thin concrete curb, deep integral fascia and exposed curved soffit.
   // An extra joint halfway between each stanchion keeps the pavers flush
   // to the foot-height curve even at the crown of the arch.
-  const joints = stations.flatMap((u, j) =>
+  const joints = stations.flatMap((u: number, j: number) =>
     j === 0 ? [u] : [(stations[j - 1] + u) / 2, u],
   );
   for (let i = 1; i < joints.length; i++) {
@@ -136,7 +155,8 @@ function span(b, bridge) {
     }
   }
   for (const side of [-1, 1]) {
-    const hand = (u, h) => anchor(u, h, side * (w + 0.036 + 0.239 * h));
+    const hand = (u: number, h: number) =>
+      anchor(u, h, side * (w + 0.036 + 0.239 * h));
     for (const [j, u] of stations.entries()) {
       const pitch = Math.atan2(y(u + 0.01) - y(u - 0.01), 0.02);
       const [px, pz] = point(u, side * (w + 0.18));
@@ -226,7 +246,7 @@ function span(b, bridge) {
     }
   }
 }
-function lamp(b, x, z) {
+function lamp(b: Build, x: number, z: number) {
   b.pole(x, 0.091, z, 0.43, 0.239, grout);
   b.pole(x, 0.263, z, 0.227, 0.148, coal);
   b.pole(x, 2.544, z, 0.093, 4.751, coal);
@@ -244,7 +264,7 @@ function lamp(b, x, z) {
   }
   b.walls.below(5.36).add([x, z], [x, z], 0.106);
 }
-export function laurel(b, data, shore) {
+export function laurel(b: Build, data: Campus, shore: number[][]) {
   banks(b, shore);
   for (const bridge of crossings) span(b, bridge);
   for (const p of [
@@ -255,7 +275,7 @@ export function laurel(b, data, shore) {
     [-73.023, 58.067],
     [-161.409, 252.219],
   ])
-    lamp(b, ...p);
+    lamp(b, ...(p as [number, number]));
   // Smooth out the island of grass between the three west paths.
   b.floor(
     [

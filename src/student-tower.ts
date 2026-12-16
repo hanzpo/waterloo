@@ -1,3 +1,7 @@
+import type { Build } from "./build.ts";
+import type { Walls } from "./motion.ts";
+import type { MeshStandardMaterial } from "three";
+import type { switchback } from "./student-switchback.ts";
 import { PI, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
 import { tower, union, balcony, lounge, mainLevel } from "./student-floor.ts";
@@ -9,7 +13,7 @@ const trim = 0x625e55,
   riser = 0xa39d94,
   hand = 0x61564a;
 const side = PI / 2;
-function pairedFlights(b, f) {
+function pairedFlights(b: Build, f: ReturnType<typeof switchback>) {
   const { east, west, height, half } = f;
   const run = east - west;
   const step = run / 9;
@@ -124,14 +128,24 @@ function pairedFlights(b, f) {
   );
 }
 
-export function stairTower(b, walls) {
-  const floor = (lo, hi) => floorWalls(walls.between(lo, hi), union);
+export function stairTower(b: Build, walls: Walls) {
+  const floor = (lo: number, hi: number) =>
+    floorWalls(walls.between(lo, hi), union);
   const ground = floor(-0.445, 2.607),
     upper = floor(3.337, 6.611),
     top = floor(7.022, 11.676);
   // The two lower doors do not stack exactly. 1519 swings out toward
   // the entrance. On 02 the closet bounds the inward swing of 2508.
-  function wall(layer, a, d, lo, hi, w = 0.182, finish = chalk, m) {
+  function wall(
+    layer: any,
+    a: number[],
+    d: number[],
+    lo: number,
+    hi: number,
+    w = 0.182,
+    finish = chalk,
+    m?: MeshStandardMaterial,
+  ) {
     if (layer) layer.add(a, d, w / 2);
     if (!m) return b.line(a, d, (lo + hi) / 2, w, hi - lo, finish);
     const length = Math.hypot(d[0] - a[0], d[1] - a[1]);
@@ -213,26 +227,68 @@ export function stairTower(b, walls) {
     [ground, -31.262, -18.124, mainLevel, balcony, "1519"],
     [upper, -31.221, -17.713, balcony, lounge, "2508"],
   ]) {
-    const left = u - 0.4945,
-      right = u + 0.4945;
-    wall(layer, [back, z], [left, z], lo, hi, 0.282, 0xffffff, block);
-    wall(layer, [right, z], [-15.796, z], lo, hi, 0.282, 0xffffff, block);
-    wall(null, [left, z], [right, z], lo + 2.206, hi, 0.282, 0xffffff, block);
-    b.line([u, z - 0.092], [u, z + 0.09], lo + 0.009, 0.888, 0.018, trim);
-    plaque(b, left - 0.203, lo + 1.482, z - 0.159, PI, name, "Stairs");
-    const bay = b.raised(lo);
-    privateLeaf(bay, -16.395, z - 0.142, PI, 0.887, 0x946447);
+    const left = (u as number) - 0.4945,
+      right = (u as number) + 0.4945;
+    wall(
+      layer,
+      [back, z as any],
+      [left, z as any],
+      lo as any,
+      hi as any,
+      0.282,
+      0xffffff,
+      block,
+    );
+    wall(
+      layer,
+      [right, z as any],
+      [-15.796, z as any],
+      lo as any,
+      hi as any,
+      0.282,
+      0xffffff,
+      block,
+    );
+    wall(
+      null,
+      [left, z as any],
+      [right, z as any],
+      (lo as number) + 2.206,
+      hi as any,
+      0.282,
+      0xffffff,
+      block,
+    );
+    b.line(
+      [u as any, (z as number) - 0.092],
+      [u as any, (z as number) + 0.09],
+      (lo as number) + 0.009,
+      0.888,
+      0.018,
+      trim,
+    );
+    plaque(
+      b,
+      left - 0.203,
+      (lo as number) + 1.482,
+      (z as number) - 0.159,
+      PI,
+      name,
+      "Stairs",
+    );
+    const bay = b.raised(lo as number);
+    privateLeaf(bay, -16.395, (z as number) - 0.142, PI, 0.887, 0x946447);
     b.sign(
       -16.402,
-      lo + 1.485,
-      z - 0.199,
+      (lo as number) + 1.485,
+      (z as number) - 0.199,
       0.41,
       0.143,
       PI,
       lo === mainLevel ? "1807A" : "2805",
     );
-    b.box(-17.988, hi - 0.359, -29.898, 1.666, 0.022, 2.339, chalk);
-    taskLight(b, -17.981, hi - 0.415, -29.862, 1.294, side);
+    b.box(-17.988, (hi as number) - 0.359, -29.898, 1.666, 0.022, 2.339, chalk);
+    taskLight(b, -17.981, (hi as number) - 0.415, -29.862, 1.294, side);
   }
   wall(
     upper,
@@ -295,7 +351,7 @@ export function stairTower(b, walls) {
   for (const [y, x, z, number] of [
     [balcony, -15.675, -27.308, "2804"],
     [lounge, -15.676, -27.337, "3801"],
-  ]) {
+  ] as [number, number, number, string][]) {
     b.box(x + 0.014, y + 1.144, z, 0.047, 2.288, 1.612, 0x343335);
     for (const s of [-1, 1]) {
       b.box(

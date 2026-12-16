@@ -9,7 +9,7 @@ const gold = "#f6c539",
   serif = "bold @ Georgia, serif",
   thick = "900 @ Arial",
   script = "italic bold @ Georgia,serif";
-function pizzaMenu(g) {
+function pizzaMenu(g: CanvasRenderingContext2D) {
   tile(g, 827, 217, "#dfad32");
   pen(
     g,
@@ -52,7 +52,7 @@ function pizzaMenu(g) {
   word(g, "Hot Sauce", 758, 95, 21, 102, gold, serif);
   word(g, "Pizza Dip", 758, 142, 24, 102, cream, thick);
 }
-function snack(g, i) {
+function snack(g: CanvasRenderingContext2D, i: number) {
   g.save();
   g.rotate(-0.659);
   pen(g, "#c58333", "M-55 -3H-1V3H-55Z");
@@ -78,7 +78,7 @@ function snack(g, i) {
   );
   g.restore();
 }
-function riceMenu(g) {
+function riceMenu(g: CanvasRenderingContext2D) {
   tile(g, 932, 154, "#f1ede4");
   for (const [i, name] of [
     "Original",
@@ -111,7 +111,7 @@ function riceMenu(g) {
     word(g, "CHUNGCHUN", 49 + i * 92, 141, 8, 78, red);
   }
 }
-function festival(g) {
+function festival(g: CanvasRenderingContext2D) {
   // Original paper-cut procession for the painted wall above the upper booths.
   const paper = g.createLinearGradient(0, 0, 0, 236);
   paper.addColorStop(0, "#e2bf96");
@@ -159,7 +159,7 @@ function festival(g) {
     [998, 153, 0.67, "#34614d"],
     [918, 105, 1.06, "#b62e1c"],
     [1084, 162, 0.584, "#b63020"],
-  ]) {
+  ] as [number, number, number, string][]) {
     g.save();
     g.translate(x, y);
     g.scale(s, s);
@@ -196,12 +196,22 @@ function festival(g) {
     serif,
   );
 }
-export function takeawayArt(panel) {
+export function takeawayArt(panel: (...args: any) => any) {
   panel(488.147, L + 2.495, 96.026, 4.163, 1.023, 0, 827, 217, pizzaMenu, 864);
-  panel(488.037, L + 0.719, 96.168, 2.327, 0.262, 0, 522, 62, (g) => {
-    tile(g, 522, 62, gold);
-    word(g, "CAMPUS  PIZZA   747-9888", 261, 32, 36, 494, red, thick);
-  });
+  panel(
+    488.037,
+    L + 0.719,
+    96.168,
+    2.327,
+    0.262,
+    0,
+    522,
+    62,
+    (g: CanvasRenderingContext2D) => {
+      tile(g, 522, 62, gold);
+      word(g, "CAMPUS  PIZZA   747-9888", 261, 32, 36, 494, red, thick);
+    },
+  );
   panel(
     487.195,
     L + 2.066,
@@ -211,7 +221,7 @@ export function takeawayArt(panel) {
     side,
     464,
     46,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 464, 46, red);
       word(
         g,
@@ -237,7 +247,7 @@ export function takeawayArt(panel) {
       -side,
       231,
       265,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         const bg = [gold, "#de4c23", "#f6dbaf"][i];
         tile(g, 231, 265, bg);
         word(
@@ -269,7 +279,7 @@ export function takeawayArt(panel) {
     0,
     175,
     64,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 175, 64, "#271724be");
       g.shadowBlur = 8;
       g.shadowColor = red;
@@ -299,7 +309,7 @@ export function takeawayArt(panel) {
     0,
     340,
     61,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       g.shadowColor = "#4d210d";
       g.shadowBlur = 4;
       g.shadowOffsetY = 3;

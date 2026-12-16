@@ -1,10 +1,17 @@
+import type { Build } from "./build.ts";
 import { PI } from "./build.ts";
 import { groundPoint, southPoint } from "./davis-south.ts";
 import { officeFronts } from "./mc-office-fronts.ts";
 
 // Door centres on the two distinct Plant Operations grids, measured
 // along each corridor. The third number is the hinge on the drawing.
-const first = [
+const first: [
+  number,
+  number,
+  number,
+  number,
+  [number, string | null, number, string?][],
+][] = [
   [
     520,
     1,
@@ -30,7 +37,7 @@ const first = [
     ],
   ],
 ];
-const second = [
+const second: [number, number, number, number, [number, string, number][]][] = [
   // 2836D. Room 2730 is opposite 2733. The two runs end
   // independently where the corridor turns toward 2836.
   [
@@ -93,8 +100,23 @@ const second = [
   [658, -1, 654, 719.6, [[692, "2724", 1]]],
 ];
 
-function corridor(b, at, drawing, level, top, finish) {
-  const starts = [];
+function corridor(
+  b: Build,
+  at: (u: any, v: number) => [number, number],
+  drawing:
+    | [
+        number,
+        number,
+        number,
+        number,
+        [number, string | null, number, (string | undefined)?][],
+      ][]
+    | [number, number, number, number, [number, string, number][]][],
+  level: number,
+  top: number,
+  finish: { paint: number; frame: number; single: number; pair?: number },
+) {
+  const starts: any[] = [];
   for (const [u, face, v0, v1, doors] of drawing) {
     const [x, z] = at(u, v0),
       [, end] = at(u, v1);
@@ -120,7 +142,7 @@ function corridor(b, at, drawing, level, top, finish) {
   }
   officeFronts(b, starts, level, top, finish);
 }
-export function annexFrontages(b) {
+export function annexFrontages(b: Build) {
   corridor(b, groundPoint, first, 0.046, 3.897, {
     paint: 0x1e4267,
     frame: 0x2a373d,

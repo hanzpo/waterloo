@@ -1,3 +1,10 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { Edge } from "./types.ts";
+import type { Bone } from "three";
+import type { MeshStandardMaterial, WebGLProgramParametersWithUniforms } from "three";
+import type { SceneMesh } from "./types.ts";
+import type { Scene } from "three";
+
 import { Color, Group, Matrix4, Object3D, SkinnedMesh, Sphere, Vector3 } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import {
@@ -15,8 +22,8 @@ import { fitCollar, fitOutfit, fitPonytail } from "./wardrobe.ts";
 import { dress } from "./portrait.ts";
 import { swatches } from "./traits.ts";
 
-const finishes = new WeakMap();
-function finish(material, index, apply, source) {
+const finishes = new WeakMap<MeshStandardMaterial, any>();
+function finish(material: MeshStandardMaterial, index: string | number, apply: (tinted: any, index: any, source: any) => void, source?: { colour: string; median: number; ponytail?: boolean; curls?: boolean }) {
   if (!index) return material;
   if (!finishes.has(material)) finishes.set(material, []);
   const variants = finishes.get(material);
@@ -32,14 +39,14 @@ export const clothDye = `
       float folds=dot(vec3(.2126,.7152,.0722),diffuseColor.rgb);
       vec3 cloth=coatTone*clamp(folds*12.25,0.,2.76);
       diffuseColor.rgb=mix(diffuseColor.rgb,cloth,clamp(clothMask,0.,1.)*.936);`;
-function fabric(tinted, index) {
+function fabric(tinted: MeshStandardMaterial, index: number) {
   // Staff uniform swatches are local to their station. Keep the saved
   // and networked profile palette independent of any scripted outfits.
   const dye = new Color(
-    typeof index === "string" ? index : swatches.fabric[index][1],
+    (typeof index === "string" ? index : swatches.fabric[index][1])!,
   );
   tinted.customProgramCacheKey = () => "dyed-outerwear";
-  tinted.onBeforeCompile = (shader) => {
+  tinted.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.uniforms.coatTone = { value: dye };
     shader.vertexShader =
       "attribute float _cloth;\nvarying float clothMask;\n" +
@@ -59,7 +66,7 @@ ${clothDye}`,
 // The curl mesh uses intersecting, double-sided strips. Light both sides
 // from the crown's ellipsoid instead of exposing dark bands on the backs
 // of strips. Use the shared normalized head space before skinning.
-export function curlNormals(shader) {
+export function curlNormals(shader: WebGLProgramParametersWithUniforms) {
   shader.vertexShader = shader.vertexShader.replace(
     "#include <beginnormal_vertex>",
     `#include <beginnormal_vertex>
@@ -72,10 +79,10 @@ export function curlNormals(shader) {
     if (vMapUv.y < 2.0 / 3.0) normal *= faceDirection;`,
   );
 }
-function hair(tinted, index, { median, curls }) {
-  const tint = new Color(hairColours[index][1]);
+function hair(tinted: MeshStandardMaterial, index: number, { median, curls }: { median: any; curls: any }) {
+  const tint = new Color(hairColours[index][1]!);
   tinted.customProgramCacheKey = () => (curls ? "dyed-curls" : "dyed-hair");
-  tinted.onBeforeCompile = (shader) => {
+  tinted.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     if (curls) curlNormals(shader);
     shader.uniforms.hairTint = { value: tint };
     shader.uniforms.hairLight = { value: median };
@@ -94,8 +101,8 @@ function hair(tinted, index, { median, curls }) {
       );
   };
 }
-function parts(scene) {
-  const meshes = [];
+function parts(scene: Object3D) {
+  const meshes: SceneMesh[] = [];
   scene.traverse((o) => {
     if (o.isSkinnedMesh) meshes.push(o);
   });
@@ -106,9 +113,9 @@ function parts(scene) {
 // Only the full models carry the complete animation set. If a saved face
 // is temporarily unavailable, borrow another rig and stream the requested
 // surfaces normally. Prefer an outfit we were going to download anyway.
-export async function loadRig(look, load) {
+export async function loadRig(look: number, load: (a: string) => any) {
   const order = new Set([actorId(look), outfitId(look), ...actors.keys()]);
-  let firstError;
+  let firstError: any;
   for (const id of order) {
     try {
       return { model: await load(actors[id][0]), id };
@@ -122,28 +129,28 @@ export async function loadRig(look, load) {
 // All distance levels share one live skeleton. Replacing only its bound
 // surfaces preserves the current action, foot phase and hand contacts.
 export function actorLibrary(
-  local,
-  original,
-  load,
+  local: GLTF,
+  original: number,
+  load: (filename: string) => any,
   phone = false,
-  portrait,
-  lime,
+  portrait?: Group | null,
+  lime?: GLTF,
 ) {
-  const ready = new Map(),
-    pending = new Map(),
-    delayed = new Map();
-  const queue = [];
+  const ready = new Map<number, SceneMesh[]>(),
+    pending = new Map<number, boolean>(),
+    delayed = new Map<number, any>();
+  const queue: number[] = [];
   let inFlight = 0,
-    register,
-    prepare;
+    register: (root: any) => void,
+    prepare: (group: any) => any;
   const originals = parts(local.scene);
-  const meshCache = new WeakMap();
-  const hairSource = new WeakMap();
-  function accept(id, root) {
+  const meshCache = new WeakMap<SceneMesh, WeakMap<any, any>>();
+  const hairSource = new WeakMap<SceneMesh, { colour: string; median: number; ponytail?: boolean; curls?: boolean }>();
+  function accept(id: number, root: Object3D) {
     const skins = parts(root);
-    const joints = originals[0].skeleton.bones;
+    const joints = originals[0].skeleton!.bones;
     for (const mesh of skins) {
-      const bones = mesh.skeleton.bones;
+      const bones = mesh.skeleton!.bones;
       if (
         joints.length !== bones.length ||
         joints.some((b, i) => bones[i].name !== b.name)
@@ -166,13 +173,13 @@ export function actorLibrary(
   accept(original * 2, local.scene);
   function pump() {
     while (queue.length && inFlight < (phone ? 1 : 2)) {
-      const key = queue.shift();
+      const key = queue.shift()!;
       inFlight++;
       const filename = actors[key >> 1][key & 1];
       Promise.resolve()
         .then(() => load(filename))
-        .then(({ scene }) => accept(key, scene))
-        .catch((error) => {
+        .then(({ scene }: { scene: Object3D }) => accept(key, scene))
+        .catch((error: any) => {
           console.warn(
             "Keeping current outfit until " + filename + " loads",
             error,
@@ -186,7 +193,7 @@ export function actorLibrary(
         });
     }
   }
-  function request(key) {
+  function request(key: number) {
     if (
       ready.has(key) ||
       pending.has(key) ||
@@ -199,8 +206,8 @@ export function actorLibrary(
     pump();
   }
   // Reuse a fitted pair across all colours, room slots and preview changes.
-  const fitted = new Map();
-  function surfaces(look, high, tailor) {
+  const fitted = new Map<number, any>();
+  function surfaces(look: number, high: boolean, tailor: any) {
     const face = actorId(look) * 2 + Number(!high);
     const outfit = outfitId(look) * 2 + Number(!high);
     request(face);
@@ -216,14 +223,14 @@ export function actorLibrary(
     if (tailor) return tailor(ready.get(a), ready.get(b), look, !high);
     const key = a * actors.length * 2 + b;
     if (!fitted.has(key))
-      fitted.set(key, fitOutfit(ready.get(a), ready.get(b), outfitId(look)));
+      fitted.set(key, fitOutfit(ready.get(a), ready.get(b)!, outfitId(look)));
     return fitted.get(key);
   }
-  function make(look, near = false, uniform) {
+  function make(look: number | string, near = false, uniform?: string) {
     const scene = clone(local.scene);
     const cloned = parts(scene);
-    const skeleton = cloned[0].skeleton;
-    const parent = cloned[0].parent;
+    const skeleton = cloned[0].skeleton!;
+    const parent = cloned[0].parent!;
     for (const mesh of cloned) mesh.removeFromParent();
     // SkinnedMesh otherwise caches a sphere from the first rendered pose.
     // Track this rig's joints across outfit and LOD swaps, without skinning
@@ -231,7 +238,7 @@ export function actorLibrary(
     const headBounds = new Sphere(new Vector3(0, 1.6, 0), 0.5);
     const bodyBounds = new Sphere(new Vector3(0, 0.93, 0), 1.32);
     const toLocal = new Matrix4();
-    function updateBounds({ head, hips }) {
+    function updateBounds({ head, hips }: { head: SceneMesh; hips: SceneMesh }) {
       head.updateWorldMatrix(true, false);
       parent.updateWorldMatrix(true, false);
       toLocal.copy(parent.matrixWorld).invert();
@@ -246,38 +253,38 @@ export function actorLibrary(
     // the uploaded joints cancel that motion out, so leave both as they are.
     let resting = false,
       uploaded = false;
-    const held = (o) => {
+    const held = (o: Bone) => {
       const { updateMatrixWorld } = o;
-      return function (force) {
+      return function (this: any, force: any) {
         if (!resting) updateMatrixWorld.call(this, force);
         else if (this.isSkinnedMesh)
           Object3D.prototype.updateMatrixWorld.call(this, force);
       };
     };
     for (const bone of skeleton.bones)
-      if (!bone.parent?.isBone) bone.updateMatrixWorld = held(bone);
+      if (!(bone.parent! as any)?.isBone) bone.updateMatrixWorld = held(bone);
     const { update } = skeleton;
     skeleton.update = function () {
       if (resting && uploaded) return;
       uploaded = true;
       update.call(this);
     };
-    function hold(value) {
+    function hold(value: any) {
       resting = value;
       if (!resting) uploaded = false;
     }
-    let current = null,
-      lastStyle,
-      wardrobe,
+    let current: any = null,
+      lastStyle: string | number,
+      wardrobe: (person: any, outfit: any, style: any, low: any) => any,
       high = near,
-      views = [],
-      spare = null;
+      views: any[] = [],
+      spare: any = null;
     // Cache only the bindings for a live rig. Geometry and materials
     // remain shared even when every pedestrian has a different outfit.
-    function bindings(target, style, custom) {
-      return target.map((source) => {
+    function bindings(target: any, style: number, custom: boolean) {
+      return target.map((source: SceneMesh) => {
         if (!meshCache.has(source)) meshCache.set(source, new WeakMap());
-        const cache = meshCache.get(source);
+        const cache = meshCache.get(source)!;
         let mesh = cache.get(skeleton);
         if (!mesh) {
           mesh = new SkinnedMesh(source.geometry, source.material);
@@ -295,7 +302,7 @@ export function actorLibrary(
           cache.set(skeleton, mesh);
         }
         const m = source.material;
-        if (custom && wardrobe) mesh.material = m;
+        if (custom && (wardrobe as any)) mesh.material = m;
         else if (source.geometry.hasAttribute("_cloth"))
           mesh.material = finish(
             m,
@@ -313,28 +320,28 @@ export function actorLibrary(
         return mesh;
       });
     }
-    function detail(range, style = look) {
+    function detail(range: number, style = look) {
       high = range < (phone ? 8 : 14) + (high ? 3 : 0);
-      const custom = isCustom(style);
+      const custom = isCustom(style as number);
       if (custom && portrait) wardrobe ??= dress(portrait);
-      const target = surfaces(style, high, custom && wardrobe);
+      const target = surfaces(style as number, high, custom && wardrobe);
       if (target === current && lastStyle === style) return false;
       lastStyle = style;
       current = target;
       for (const mesh of views) mesh.removeFromParent();
-      views = bindings(target, style, custom);
+      views = bindings(target, style as number, custom);
       for (const mesh of views) parent.add(mesh);
       register?.(scene);
       return true;
     }
     function warm(style = look) {
       if (!prepare) return;
-      const custom = isCustom(style);
-      const target = surfaces(style, !high, custom && wardrobe);
+      const custom = isCustom(style as number);
+      const target = surfaces(style as number, !high, custom && wardrobe);
       if (target === current || target === spare) return;
       spare = target;
       const group = new Group();
-      for (const mesh of bindings(target, style, custom))
+      for (const mesh of bindings(target, style as number, custom))
         if (!mesh.parent) group.add(mesh);
       register?.(group);
       prepare(group)?.catch?.(() => {});
@@ -355,7 +362,7 @@ export function actorLibrary(
       phone,
     };
   }
-  function loaded(id) {
+  function loaded(id: number) {
     if (ready.has(2 * id) || ready.has(2 * id + 1)) return true;
     request(2 * id + 1);
     return false;
@@ -368,10 +375,10 @@ export function actorLibrary(
     async retryPortrait() {
       portrait = (await load("portrait")).scene;
     },
-    available(look) {
+    available(look: number) {
       return loaded(actorId(look)) && loaded(outfitId(look));
     },
-    bind(fn, compile) {
+    bind(fn: (root: Scene) => void, compile: (group: any) => any) {
       register = fn;
       prepare = compile;
     },

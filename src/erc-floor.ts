@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { onPlan } from "./plan.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { planWalls, stairHeight } from "./plan-walk.ts";
@@ -13,8 +15,18 @@ import {
 import { layers } from "./erc-walls.ts";
 
 export const ercLevels = outline.map(([floor]) => floor);
-const near = (x, z) => x >= 79.3 && x <= 124.1 && z >= -294.1 && z <= -257.45;
-const stairs = climbs.map((args) => flight(...args));
+const near = (x: number, z: number) =>
+  x >= 79.3 && x <= 124.1 && z >= -294.1 && z <= -257.45;
+const stairs = climbs.map((args) =>
+  (flight as any)(
+    ...(args as [
+      number | number[],
+      number | number[],
+      number | number[],
+      number | number[],
+    ] as any),
+  ),
+);
 const seats = roomSeats("ERC", rooms, aisleSeats);
 export const ercDoors = entries.map(([id, x, z, y, angle, width, use]) => {
   const publicEntry = use === "exit" || use === "service";
@@ -44,15 +56,16 @@ export const ercDoors = entries.map(([id, x, z, y, angle, width, use]) => {
     plateOffset: 0.097,
   };
 });
-export function ercLevel(x, z, h = 0) {
+export function ercLevel(x: number, z: number, h: number | Matrix4 = 0) {
   if (!near(x, z)) return;
-  const level = stairHeight(stairs, landings, x, z, h, 0.72);
+  const level = stairHeight(stairs, landings, x, z, h as number, 0.72);
   if (level !== undefined) return level;
   // The one-storey Lot L vestibule ends at the upper return of the lab.
-  const [y, perimeter] = outline[h > 7.22 ? 2 : h > 2.46 ? 1 : 0];
+  const [y, perimeter] =
+    outline[(h as number) > 7.22 ? 2 : (h as number) > 2.46 ? 1 : 0];
   if (onPlan(x, z, perimeter)) return y;
 }
-const names = {
+const names: Record<string, string> = {
   1011: "Photovoltaics",
   1801: "Lot L entrance",
   1803: "South entrance",
@@ -61,7 +74,7 @@ const names = {
   3009: "Solar Thermal Research Lab",
   3023: "Fuel Cell and Green Energy Lab",
 };
-export function ercLocation(x, z, h) {
+export function ercLocation(x: number, z: number, h: number) {
   const y = ercLevel(x, z, h);
   if (y === undefined) return;
   for (const [number, west, north, floor, east, south] of rooms)
@@ -71,10 +84,10 @@ export function ercLocation(x, z, h) {
   if (level < 0) return x < 90 ? "ERC · South stairs" : "ERC · East stairs";
   return "Energy Research Centre · Level " + (level + 1);
 }
-export function ercSeatNear(x, z, y) {
+export function ercSeatNear(x: number, z: number, y: number) {
   if (near(x, z)) return seats(x, z, y);
 }
-export function ercWalls(walls) {
+export function ercWalls(walls: Walls) {
   planWalls(walls, layers);
   for (const stair of stairs) stairEdges(walls, stair);
 }

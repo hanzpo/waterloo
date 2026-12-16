@@ -1,3 +1,5 @@
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { atBoardwalk as at } from "./boardwalk-plan.ts";
 import { lawns, parasols, radial } from "./boardwalk-plaza-plan.ts";
 
@@ -6,16 +8,16 @@ const zinc = 0xadb5ba,
   rope = 0x9a937d,
   cyan = 0x267c9e;
 const turn = 2 * Math.PI;
-const arc = (n, point) => Array.from({ length: n + 1 }, (_, i) => point(i / n));
-function cable(tube, a, b, sag, color = rope, width = 0.019) {
+const arc = (n: number, point: (a: number) => any) => Array.from({ length: n + 1 }, (_, i) => point(i / n));
+function cable(tube: (a: number[][], width: number, color: number, d: number) => void, a: number[], b: number[], sag: number, color = rope, width = 0.019) {
   const mid = a.map((v, i) => (v + b[i]) / 2);
   mid[2] -= sag;
   tube([a, mid, b], width, color, 4);
 }
 
-function dome({ tube, orb, stop, m }) {
+function dome({ tube, orb, stop, m }: { tube: (a: any, b: any, zinc: number, d: number) => void; orb: (...args: any) => any; stop: (...args: any) => any; m: FrontageMesh }) {
   const center = lawns[0];
-  const rib = (i, t) => {
+  const rib = (i: number, t: number): [number, number, number] => {
     const a = 0.796 + (i * turn) / 6;
     return [...radial(a, 3.86 * Math.cos((t * Math.PI) / 2), center), 0.016 + 3.663 * Math.sin((t * Math.PI) / 2)];
   };
@@ -38,7 +40,7 @@ function dome({ tube, orb, stop, m }) {
         7,
       );
     const shade = i % 2 ? cyan : rope;
-    const meshPoint = (s, t) => {
+    const meshPoint = (s: number, t: number) => {
       const a = rib(i, t),
         b = rib(i + 1, t);
       const point = a.map((v, k) => v + (b[k] - v) * s);
@@ -62,7 +64,7 @@ function dome({ tube, orb, stop, m }) {
   }
   const a = rib(5, 0.37);
   const e = radial(0.796 + (5 * turn) / 6, 4.14, center);
-  const ladder = m.face(at(...a), at(...e));
+  const ladder = m.face((at as any)(...a), at(...e));
   for (const side of [-1, 1]) {
     const p = radial(0.796 + (5 * turn) / 6 + Math.PI / 2, 0.217 * side, e);
     tube([[...p, 0.027], [...p, 0.53], a], 0.045, cyan, 5);
@@ -84,10 +86,10 @@ function dome({ tube, orb, stop, m }) {
   stop(a, e, 0.204, 2.14);
 }
 
-function climber({ tube, pole, stop, m, orb }) {
+function climber({ tube, pole, stop, m, orb }: any) {
   const a = [-40.63, 21.95],
     b = [-44.71, 23.78];
-  const run = m.face(at(...a), at(...b));
+  const run = m.face(at(...(a as [number])), at(...(b as [number])));
   const ride = [
     [0, 1.29],
     [0.56, 1.21],
@@ -141,13 +143,13 @@ function climber({ tube, pole, stop, m, orb }) {
     if (i) {
       cable(tube, [...p, 2.38], [...q, 2.38], 0.08, charcoal, 0.032);
       cable(tube, [...p, 1.79], [...q, 1.79], 0.12, charcoal);
-      m.wall(at(...p), at(...q), 1.231, 1.29, charcoal);
+      m.wall(at(...(p as [number])), at(...(q as [number])), 1.231, 1.29, charcoal);
       stop(p, q, 0.05, 2.39);
     }
   }
   for (const sign of [-1, 1]) {
     const origin = [-41.28, 22.75 + sign * 0.813];
-    const ring = (t) => [
+    const ring = (t: number): [number, number, number] => [
       ...radial(-1.125, Math.cos(t * Math.PI) * 3.02, origin),
       0.025 + 2.53 * Math.sin(t * Math.PI),
     ];
@@ -171,13 +173,13 @@ function climber({ tube, pole, stop, m, orb }) {
   ]) {
     const ends = [-1, 1].map((s) => [u + 0.275 * s, v - 0.61 * s]);
     for (const p of ends) pole(...p, 0.026, 0.847, 0.089, charcoal);
-    const pt = (s, d) => [u + 0.275 * s + 0.91 * d, v - 0.61 * s + 0.41 * d];
+    const pt = (s: number, d: number): [number, number] => [u + 0.275 * s + 0.91 * d, v - 0.61 * s + 0.41 * d];
     for (let j = 0; j < 6; j++) {
       const a = j / 3 - 1,
         b = (j + 1) / 3 - 1;
       const shade = 0x475655;
       m.quad(
-        ...[pt(a, -0.124), pt(a, 0.124), pt(b, 0.124), pt(b, -0.124)].map((p) => at(...p)),
+        ...([pt(a, -0.124), pt(a, 0.124), pt(b, 0.124), pt(b, -0.124)].map((p) => at(...p)) as [Point, Point, Point, Point]),
         0.314 + 0.396 * a * a,
         0.314 + 0.396 * b * b,
         shade,
@@ -191,7 +193,7 @@ function climber({ tube, pole, stop, m, orb }) {
   for (let j = 0; j < 4; j++) {
     const a = (j * Math.PI) / 2;
     tube(
-      arc(7, (s) => [
+      arc(7, (s): [number, number, number] => [
         ...radial(a, 0.297 + 0.227 * Math.cos(s * Math.PI), center),
         0.521 + 0.38 * Math.sin(s * Math.PI),
       ]),
@@ -203,17 +205,17 @@ function climber({ tube, pole, stop, m, orb }) {
   stop(center, center, 0.75, 0.917);
 }
 
-function tables({ m, stop, pole, box }) {
+function tables({ m, stop, pole, box }: any) {
   for (const [i, [u, v, a]] of parasols.entries()) {
     const origin = [u, v];
-    const circle = (j, r) => radial(a + (j * Math.PI) / 4, r, origin);
+    const circle = (j: number, r: number) => radial(a + (j * Math.PI) / 4, r, origin);
     pole(u, v, 0.012, 2.914, 0.065, charcoal);
     pole(u, v, 0.026, 0.766, 0.291, charcoal);
     pole(u, v, 0.737, 0.807, 1.193, 0xb7ac95);
     stop(origin, origin, 0.581, 0.809);
     for (let j = 0; j < 8; j++) {
       m.quad(
-        ...[circle(j, 1.628), circle(j + 1, 1.628), circle(j + 1, 0.028), circle(j, 0.028)].map((p) => at(...p)),
+        ...([circle(j, 1.628), circle(j + 1, 1.628), circle(j + 1, 0.028), circle(j, 0.028)].map((p) => at(...p)) as [Point, Point, Point, Point]),
         2.29,
         2.85,
         (i + j) % 3 ? 0xd5da52 : 0xc7d047,
@@ -231,7 +233,7 @@ function tables({ m, stop, pole, box }) {
   }
 }
 
-export function playGardens(kit) {
+export function playGardens(kit: { tube: (a: any, b: any, zinc: number, d: number) => void; orb: (...args: any) => any; stop: (...args: any) => any; m: FrontageMesh }) {
   dome(kit);
   climber(kit);
   tables(kit);

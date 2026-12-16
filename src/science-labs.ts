@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import * as T from "three";
 import { Build, PI } from "./build.ts";
 import { site } from "./site.ts";
@@ -18,7 +19,15 @@ const maple = 0xd5ae7d,
 const white = 0xe6e6df,
   black = 0x282931;
 const chair = swivelChair();
-function finish(b, batch, x, z, y, range, enclosed = false) {
+function finish(
+  b: Build,
+  batch: Build,
+  x: number,
+  z: number,
+  y: number,
+  range: number,
+  enclosed = false,
+) {
   const group = batch.finish();
   group.userData.center = new T.Vector3(x, y + 1.24, z);
   group.userData.range = range;
@@ -29,13 +38,26 @@ function finish(b, batch, x, z, y, range, enclosed = false) {
   for (const part of group.children) part.castShadow = false;
   b.group.add(group);
 }
-function seat(b, [x, z], y, a, c) {
+function seat(
+  b: Build,
+  [x, z]: number[] | Point,
+  y: number,
+  a: number,
+  c: number,
+) {
   b.shape(chair, x, y + 0.448, z, 1, 1, 1, c, a + PI);
   b.pole(x, y + 0.221, z, 0.059, 0.407, ink);
   for (const shift of [-0.523, 1.047])
     b.box(x, y + 0.054, z, 0.467, 0.041, 0.059, silver, a + shift);
 }
-function worktable(s, u, v, y, d, w) {
+function worktable(
+  s: ReturnType<typeof site>,
+  u: number,
+  v: number,
+  y: number,
+  d: number,
+  w: number,
+) {
   s.box(u, y + 0.742, v, d, 0.049, w, maple);
   s.box(u, y + 0.698, v, d - 0.059, 0.053, w - 0.076, ink);
   for (const side of [-1, 1]) {
@@ -44,7 +66,7 @@ function worktable(s, u, v, y, d, w) {
     s.box(u, y + 0.044, x, d - 0.044, 0.059, 0.076, ink);
   }
 }
-function seminar(b, room) {
+function seminar(b: Build, room: (typeof seminars)[number]) {
   const { y, frame, places, span } = room;
   const batch = new Build(Infinity),
     s = site(batch, frame);
@@ -91,7 +113,7 @@ function seminar(b, room) {
   s.box(1.233, y + 0.789, v, 0.17, 0.029, 0.431, ink);
   finish(b, batch, ...frame.point(4.711, 0), y, 14, room.name === "1019");
 }
-function conferenceRoom(b) {
+function conferenceRoom(b: Build) {
   const { x, z, y } = conference;
   const batch = new Build(Infinity),
     s = site(batch, axes(x, z, PI / 2));
@@ -116,27 +138,49 @@ function conferenceRoom(b) {
 // A few fixed fittings identify each work bay. Black counters over
 // pale drawers, exposed silver services and jointed white extractor
 // hoods follow the architect's photographs of the two lab types.
-function island(batch, y, table, index) {
+function island(
+  batch: Build,
+  y: number,
+  table: (string | number)[],
+  index: number,
+) {
   const [x, z, w, d, a, type] = table;
-  const frame = axes(x, z, a),
+  const frame = axes(x as number, z as number, a as number),
     s = site(batch, frame);
   const optics = type === "optics",
     short = type === "bench" || type === "service",
     hood = type === "hood";
-  const n = Math.max(2, Math.round(w / (optics ? 1.431 : 1.076)));
+  const n = Math.max(2, Math.round((w as number) / (optics ? 1.431 : 1.076)));
   const granite = optics ? 0x45484a : 0x25282b;
-  s.box(0, y + 0.079, 0, w - 0.178, 0.15, d - 0.188, shell);
-  s.box(0, y + 0.517, 0, w - 0.057, 0.755, d - 0.093, white);
-  s.box(0, y + 0.919, 0, w, 0.058, d, granite);
-  if (!short) s.box(0, y + 1.152, 0, w - 0.035, 0.415, 0.123, granite);
+  s.box(
+    0,
+    y + 0.079,
+    0,
+    (w as number) - 0.178,
+    0.15,
+    (d as number) - 0.188,
+    shell,
+  );
+  s.box(
+    0,
+    y + 0.517,
+    0,
+    (w as number) - 0.057,
+    0.755,
+    (d as number) - 0.093,
+    white,
+  );
+  s.box(0, y + 0.919, 0, w as number, 0.058, d as number, granite);
+  if (!short)
+    s.box(0, y + 1.152, 0, (w as number) - 0.035, 0.415, 0.123, granite);
   if (hood) {
     for (const q of [-1, 1]) {
-      s.box(q * 1.152, y + 1.706, 0, 1.992, 1.554, d - 0.01, white);
+      s.box(q * 1.152, y + 1.706, 0, 1.992, 1.554, (d as number) - 0.01, white);
       for (const side of [-1, 1]) {
         s.box(
           q * 1.152,
           y + 1.612,
-          side * d * 0.5,
+          side * (d as number) * 0.5,
           1.659,
           1.119,
           0.029,
@@ -145,7 +189,7 @@ function island(batch, y, table, index) {
         s.box(
           q * 1.152,
           y + 1.729,
-          side * (d * 0.5 + 0.019),
+          side * ((d as number) * 0.5 + 0.019),
           1.657,
           0.043,
           0.052,
@@ -154,7 +198,7 @@ function island(batch, y, table, index) {
         s.box(
           q * 1.152,
           y + 1.104,
-          side * (d * 0.5 + 0.031),
+          side * ((d as number) * 0.5 + 0.031),
           1.744,
           0.049,
           0.12,
@@ -166,9 +210,17 @@ function island(batch, y, table, index) {
   }
   for (const side of short ? [1] : [-1, 1]) {
     for (let k = 0; k < n; k++) {
-      const u = w * ((k + 0.5) / n - 0.5);
-      const face = side * (d / 2 - 0.042);
-      s.box(u, y + 0.542, face, w / n - 0.034, 0.706, 0.029, 0xe9eae6);
+      const u = (w as number) * ((k + 0.5) / n - 0.5);
+      const face = side * ((d as number) / 2 - 0.042);
+      s.box(
+        u,
+        y + 0.542,
+        face,
+        (w as number) / n - 0.034,
+        0.706,
+        0.029,
+        0xe9eae6,
+      );
       for (const h of [0.41, 0.769])
         s.box(u, y + h, face + side * 0.046, 0.202, 0.023, 0.044, 0x858d91);
       if (!short)
@@ -204,7 +256,7 @@ function island(batch, y, table, index) {
         (index + k) % 3 === 1
       )
         continue;
-      const v = side * (d * 0.5 + 0.236);
+      const v = side * ((d as number) * 0.5 + 0.236);
       s.pole(u, y + 0.608, v, 0.376, 0.075, ink);
       s.pole(u, y + 0.293, v, 0.053, 0.567, silver);
       s.pole(u, y + 0.038, v, 0.407, 0.049, silver);
@@ -212,13 +264,13 @@ function island(batch, y, table, index) {
     }
   }
   if (!hood && !short && !optics) {
-    const p = (u, v, h) => {
+    const p = (u: number, v: number, h: number): [number, number, number] => {
       const [px, pz] = frame.point(u, v);
       return [px, y + h, pz];
     };
-    const total = Math.max(1, Math.round(w / 3.102));
+    const total = Math.max(1, Math.round((w as number) / 3.102));
     for (let i = 0; i < total; i++) {
-      const u = w * ((i + 0.5) / total - 0.5);
+      const u = (w as number) * ((i + 0.5) / total - 0.5);
       batch.tube(p(u, 0, 3.693), p(u, 0, 2.814), 0.104, white);
       for (const side of [-1, 1]) {
         batch.tube(
@@ -238,7 +290,7 @@ function island(batch, y, table, index) {
     }
   }
 }
-export function teachingRooms(b) {
+export function teachingRooms(b: Build) {
   for (const room of seminars) seminar(b, room);
   conferenceRoom(b);
   for (const { y, tables } of fixtures) {

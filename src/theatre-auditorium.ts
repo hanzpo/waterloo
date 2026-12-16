@@ -9,7 +9,7 @@ export const theatreDoors = [
   theatre.door("WTA", 14.078, stairs[1], Math.PI / 2, 2.17, floor),
 ].map((door) => ({ ...door, hardware: 0x4c4948 }));
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1307 || x > 1344 || z < 227 || z > 294) return;
   const p = theatre.local(x, z);
   const [u, v] = p;
@@ -19,7 +19,7 @@ function site(x, z) {
   if (u >= -15.303 && u <= 18.571 && v <= 23.335) return p;
 }
 
-export function theatreLevel(x, z) {
+export function theatreLevel(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -38,7 +38,7 @@ export function theatreLevel(x, z) {
   return floor;
 }
 
-export function theatreName(x, z) {
+export function theatreName(x: number, z: number) {
   const p = site(x, z);
   if (!p || p[0] >= east || p[1] >= 19.59) return "";
   if (p[1] < -14.061) return "Theatre Auditorium · Foyer";

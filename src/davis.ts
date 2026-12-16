@@ -1,3 +1,4 @@
+import type { Campus } from "./types.ts";
 import { blockchain } from "./davis-blockchain.ts";
 import { seLounge } from "./davis-lounge.ts";
 import { rotunda } from "./davis-rotunda.ts";
@@ -16,7 +17,7 @@ import { readingRoom } from "./davis-library.ts";
 const enamel = 0xe4ded2,
   steel = 0x282e33,
   teal = 0x007773;
-export function davis(b, data) {
+export function davis(b: Build, data: Campus) {
   davisWalls(b.walls);
   blockchain(b);
   seLounge(b);
@@ -186,7 +187,7 @@ export function davis(b, data) {
   b.group.add(group);
 }
 
-function lectureCorridors(b, data) {
+function lectureCorridors(b: Build, data: Campus) {
   const w = b.walls;
   // North cross-corridor. Do not join the rooms to the rotunda.
   for (const [l, r, n, s] of [
@@ -229,18 +230,18 @@ function lectureCorridors(b, data) {
 
 // Floor 02 room numbers follow 2852 westward. The opposite sides skip
 // different numbers, particularly at the stair landing by 2103.
-function directions(b) {
+function directions(b: Build) {
   for (const [z, north, south] of [
     [-99.232, "SOUTH WING   ↑", "LIBRARY   •   DC 1301"],
     [-82.673, "SOUTH WING    ↑", "MAIN HALL    ↑"],
     [-65.705, "E3    •    EIT    ↑", "LIBRARY    ↑"],
     [-52.174, "2835    •    2836    ↑", "2820    •    MAIN HALL"],
     [-36.59, "2835    •    E3    ↑", "2820   •   2808"],
-  ]) {
+  ] as [number, string, string][]) {
     for (const [side, text] of [
       [-1, north],
       [1, south],
-    ]) {
+    ] as [number, string | number][]) {
       const panel = b.sign(
         233.117,
         6.818,
@@ -248,11 +249,11 @@ function directions(b) {
         2.053,
         0.343,
         side === 1 ? 0 : PI,
-        text,
+        text as string,
         "#20252b",
       );
       // Draw the solid wayfinding boards before the tinted gallery glass.
-      panel.material.transparent = false;
+      (panel.material as any).transparent = false;
     }
   }
   b.sign(
@@ -285,12 +286,13 @@ function directions(b) {
     [188.712, "2106", "2107"],
     [190.978, null, "2105"],
     [192.94, "2102", "2103"],
-  ]) {
+  ] as [number, string | null, string | null][]) {
     for (const [id, z, a] of [
       [even, -149.858, PI],
       [odd, -151.603, 0],
-    ]) {
-      if (id) b.sign(x - 0.809, 5.735, z, 0.362, 0.183, a, id, "#153552");
+    ] as [string | number | null, number, number][]) {
+      if (id)
+        b.sign(x - 0.809, 5.735, z, 0.362, 0.183, a, id as string, "#153552");
     }
   }
   for (const [x, z, w, a, label] of [
@@ -302,7 +304,7 @@ function directions(b) {
     [230.459, -128.544, 1.913, PI / 2, "2301 – 2306"],
     [202.273, -150.638, 1.871, -PI / 2, "2310 – 2326"],
     [230.459, -150.638, 1.871, PI / 2, "2310 – 2326"],
-  ]) {
+  ] as [number, number, number, number, string][]) {
     const y = x < 157 ? 8.19 : 6.967;
     b.box(x, y, z, w, 0.323, 0.092, steel, a);
     b.sign(

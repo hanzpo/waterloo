@@ -29,29 +29,66 @@ const mounds = [
   ],
 ];
 
+export interface SetState {
+  x: number;
+  z: number;
+  cos: number;
+  sin: number;
+  width: number;
+  depth: number;
+  run: number;
+  across: number;
+  steps: number;
+  rows?: number[][];
+}
+
 const sets = [
   [502.31, 953.423, 0.032, 6.24, 2.226, 7],
   [486.698, 931.817, 3.7996, 3.41, 3.104, 6],
   [495.235, 931.9, 1.615, 1.7, 1.52, 2],
   [495.43, 935.93, 1.615, 1.7, 1.52, 2],
   [510.929, 945.844, 1.6074, 11.68, 2.83, 4],
-].map(([x, z, angle, width, depth, steps]) => ({
-  x,
-  z,
-  cos: Math.cos(angle),
-  sin: Math.sin(angle),
-  width,
-  depth,
-  run: depth / steps,
-  across: Math.ceil(width / 1.28),
-  steps,
-}));
+].map(
+  ([x, z, angle, width, depth, steps]) =>
+    ({
+      x,
+      z,
+      cos: Math.cos(angle),
+      sin: Math.sin(angle),
+      width,
+      depth,
+      run: depth / steps,
+      across: Math.ceil(width / 1.28),
+      steps,
+    }) as SetState,
+);
 
-function treadHeights({ x, z, width, depth, across, steps, sin, cos }, grade) {
-  const levels = [];
+function treadHeights(
+  {
+    x,
+    z,
+    width,
+    depth,
+    across,
+    steps,
+    sin,
+    cos,
+  }: {
+    x: number;
+    z: number;
+    width: number;
+    depth: number;
+    across: number;
+    steps: number;
+    sin: number;
+    cos: number;
+  },
+  grade: (a: number, b: number) => any,
+) {
+  const levels: number[][] = [];
   for (let i = 0; i <= across; i++) {
     const u = width * (i / across - 0.5);
-    const row = [];
+    const row: number[] = [];
     let h = -Infinity;
     for (let j = 0; j <= steps; j++) {
       const v = depth * (j / steps - 0.5);
@@ -66,7 +103,7 @@ function treadHeights({ x, z, width, depth, across, steps, sin, cos }, grade) {
   return levels;
 }
 
-function turfHeight(loop, x, z) {
+function turfHeight(loop: number[][], x: number, z: number) {
   let nearest = Infinity,
     inside = false;
   for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
@@ -86,7 +123,11 @@ function turfHeight(loop, x, z) {
   return 0.013 + 0.281 * d * (2 - d);
 }
 
-export function bauerLevel(x, z, grade) {
+export function bauerLevel(
+  x: number,
+  z: number,
+  grade: (x: any, z: any) => any,
+) {
   if (z < 914) {
     if (x < 490 || x > 505 || z < 903) return;
     const rise = turfHeight(mounds[x < 500 ? 0 : 1], x, z);

@@ -1,3 +1,5 @@
+import type { Frame } from "./plan.ts";
+import type { Point } from "./types.ts";
 import { ev3Floors } from "./environment-three-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -27,11 +29,11 @@ export const pitches = [
   -74.865, -73.709,
 ];
 export const rise = 0.114;
-export function atDesk(row, column) {
+export function atDesk(row: number, column: number): [number, number] {
   const [dx, dz] = arc[column];
   return [pitches[row] + dx, 290.947 + dz];
 }
-export function lectureHeight(x, z) {
+export function lectureHeight(x: number, z: number) {
   if (x < -85.54 || x > -69.712 || z < 284.368 || z > 297.083) return g;
   const v = z - 290.947;
   return (
@@ -43,9 +45,25 @@ export function lectureHeight(x, z) {
       )
   );
 }
-const seats = [];
-function seat(id, x, z, y, angle, approach) {
-  const s = { id: "EV3/" + id, x, z, angle, y: y + 0.465 };
+const seats: any[] = [];
+export interface Entry {
+  id: string;
+  x: number;
+  z: number;
+  angle: number;
+  y: number;
+  approach?: number[];
+}
+
+function seat(
+  id: string,
+  x: number,
+  z: number,
+  y: number,
+  angle: number,
+  approach?: number[] | Point,
+) {
+  const s: Entry = { id: "EV3/" + id, x, z, angle, y: y + 0.465 };
   if (approach) s.approach = [...approach, y];
   seats.push(s);
   return s;
@@ -53,11 +71,17 @@ function seat(id, x, z, y, angle, approach) {
 export const hallRows = pitches.map((x, i) => {
   const n = i === 0 || i === 9 ? 12 : 15;
   const y = g + i * rise;
-  const chairs = [];
+  const chairs: {
+    id: string;
+    x: number;
+    z: number;
+    angle: number;
+    y: number;
+  }[] = [];
   for (let j = 0; j < n; j++) {
     const [a, z] = atDesk(i, j);
     const yaw = -Math.PI / 2 + Math.atan((z - 290.947) * 0.05336);
-    let approach;
+    let approach!: number[];
     if (j === 0) approach = [a + 0.059, 285.347];
     if (j === n - 1 && n === 15) approach = [a + 0.207, 296.532];
     chairs.push(seat("1408/" + i + "/" + j, a, z, y, yaw, approach));
@@ -66,6 +90,18 @@ export const hallRows = pitches.map((x, i) => {
 });
 // Desks run across the short teaching bays at 3406 and 3408, then turn
 // ninety degrees in the full-depth rooms around the east stair.
+export interface Seminar {
+  id: number;
+  y: number;
+  frame: Frame;
+  depth: number;
+  rows: number[];
+  left: number[];
+  right: number[];
+  pitch: number;
+  tables?: any;
+}
+
 export const seminars = [
   {
     id: 3406,
@@ -76,7 +112,7 @@ export const seminars = [
     left: [3, 3, 3, 3],
     right: [4, 4, 3, 3],
     pitch: 0.691,
-  },
+  } as Seminar,
   {
     id: 3408,
     y: t,
@@ -126,7 +162,11 @@ for (const room of seminars) {
       const n = side === 1 ? room.right[i] : room.left[i];
       const edge = 0.603,
         w = n * room.pitch;
-      const chairs = [];
+      const chairs: {
+        u: number;
+        v: number;
+        chair: { id: string; x: number; z: number; angle: number; y: number };
+      }[] = [];
       for (let k = 0; k < n; k++) {
         const u = side * (edge + (k + 0.5) * room.pitch);
         const [x, z] = room.frame.point(u, v + 0.49);
@@ -194,8 +234,16 @@ export const roofChairs = [
 seat("3229/patio/1", -112.077, 342.082, t, 0.465, [-111.193, 341.696]);
 // Student self-booking rooms. One TV on the east wall of each
 // room. The deeper rooms have space for chairs at the table ends.
+export interface Meeting {
+  room: number;
+  y: number;
+  z: number;
+  ends: number[];
+  chairs?: any;
+}
+
 export const meetings = [
-  { room: 3403, y: t, z: 290.656, ends: [1] },
+  { room: 3403, y: t, z: 290.656, ends: [1] } as Meeting,
   { room: 3401, y: t, z: 295.484, ends: [1, -1] },
   { room: 4407, y: f, z: 289.879, ends: [] },
   { room: 4403, y: f, z: 293.169, ends: [] },
@@ -219,9 +267,9 @@ for (const m of meetings) {
     }
 }
 export const ev3AisleSeats = seats.filter((s) => s.approach);
-export function ev3SeatNear(x, z, y) {
+export function ev3SeatNear(x: number, z: number, y: number) {
   if (x < -113.5 || x > -69 || z < 284 || z > 346.378) return;
-  let best,
+  let best!: { id: string; x: number; z: number; angle: number; y: number },
     limit = 0.56 ** 2;
   for (const s of ev3AisleSeats) {
     const [u, v, h] = s.approach;

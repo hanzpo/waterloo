@@ -1,8 +1,10 @@
+import type { CityTile } from "./types.ts";
+import type { Point } from "./types.ts";
 import { atBoardwalk, onBoardwalk } from "./boardwalk-plan.ts";
 
 // End adjoining OSM ways at the surveyed entrances. Keep the original
 // coordinates outside, including the drive wrapping the east parking lot.
-function inside(u, v, walk) {
+function inside(u: number, v: number, walk: boolean | number) {
   if (v < -86.9 || v > 283) return false;
   if (v < -21) return u >= -7 && u <= 7;
   if (v < 22) return u >= -19 && u <= (Math.abs(v) < 9 ? 66.78 : 17);
@@ -16,23 +18,24 @@ function inside(u, v, walk) {
   return Math.abs(u) < (v < 267 ? 18 : 6);
 }
 
-export function boardwalkClear(x, z) {
+export function boardwalkClear(x: number, z: number) {
   if (x < -3048 || x > -2869 || z < 2725 || z > 3101) return false;
   const [u, v] = onBoardwalk(x, z);
   return inside(u, v, false) || (Math.abs(u) < 12 && v > -80 && v < 220);
 }
 
-export function boardwalkTile(key, data) {
+export function boardwalkTile(key: string, data: CityTile) {
   if (key !== "-8_6" && key !== "-8_7") return data;
   const north = key === "-8_6";
   const z0 = north ? 2400 : 2800;
-  const local = (x, z) => onBoardwalk(x / 10 - 3200, z / 10 + z0);
-  const roads = [];
+  const local = (x: number, z: number) =>
+    onBoardwalk(x / 10 - 3200, z / 10 + z0);
+  const roads: number[][] = [];
   for (const row of data.r) {
     const kind = row[0],
       walk = kind >= 6;
-    let prev,
-      cut,
+    let prev!: Point,
+      cut!: boolean,
       run = [kind];
     for (let i = 1; i < row.length; i += 2) {
       const point = local(row[i], row[i + 1]);
@@ -42,8 +45,8 @@ export function boardwalkTile(key, data) {
           b = cut ? point : prev;
         for (let j = 0; j < 14; j++) {
           const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-          if (inside(...m, walk)) a = m;
-          else b = m;
+          if (inside(...(m as [number, number]), walk)) a = m as any;
+          else b = m as any;
         }
         const [x, z] = atBoardwalk(...a);
         run.push((x + 3200) * 10, (z - z0) * 10);

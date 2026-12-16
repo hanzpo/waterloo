@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { flock, patio, patioSteps } from "./student-floor.ts";
 import { studentLink } from "./student-link.ts";
 import { courtPoint } from "./pac.ts";
@@ -6,10 +7,10 @@ const graphite = 0x2e383e,
   silver = 0xbac2c3,
   white = 0xe3e1d8;
 
-export function slc(b) {
+export function slc(b: Build) {
   b.floor(patio, flock, t.pavers);
   const edge = b.walls.between(-1.404, 1.367);
-  const wall = (a, c) => {
+  const wall = (a: number[], c: number[]) => {
     edge.add(a, c, 0.089);
     b.line(a, c, -0.496, 0.168, 1.208, 0xb7ac99);
     b.line(a, c, 0.083, 0.21, 0.076, 0x736e64);

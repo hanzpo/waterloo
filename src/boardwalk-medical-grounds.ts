@@ -1,4 +1,8 @@
-function benches(m, front) {
+import type { GroundSheet } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frame } from "./plan.ts";
+function benches(m: FrontageMesh, front: Frontage) {
   for (const x of [-8.15, 8.15]) {
     for (const i of [-0.75, 0.75]) {
       front.box(x + i - 0.045, x + i + 0.045, 0, 0.43, 14.96, 15.46, "charcoal", "charcoal", true);
@@ -12,7 +16,7 @@ function benches(m, front) {
 
 // Coordinates follow the edges of the surviving 2.2 m paths. The drive
 // through each canopy remains the original two-way parking aisle.
-function first(pave) {
+function first(pave: (ring: any) => any) {
   pave([
     [-30.35135, 18.15023], [-30.030949, 19.726062], [-29.8313, 19.69865], [-29.83282, 19.5836], [-29.39291, 19.57793],
     [-29.01256, 19.59304], [-28.65092, 19.72828], [-26.15, 17.94], [-18.1, 17.94],
@@ -29,7 +33,7 @@ function first(pave) {
   pave([[6.1, -35.1], [0.8501, -35.1], [0.7679, -28.7513], [6.1, -28.623]]);
 }
 
-function second(pave) {
+function second(pave: (ring: any) => any) {
   pave([
     [10.756951, 23.474698], [10.542539, 21.285158], [10.8, 20.26], [13.8, 19.32],
     [16.45, 17.62], [16.45, 14.4], [-16.45, 14.4], [-16.45, 17.5842],
@@ -47,9 +51,9 @@ function second(pave) {
   pave([[2.8811, -26.7825], [6.1, -26.8553], [6.1, -33.0138], [2.5481, -33.0147]]);
 }
 
-export function medicalGrounds(m, path, { frame, number }) {
+export function medicalGrounds(m: FrontageMesh, path: GroundSheet, { frame, number }: { frame: Frame; number: number }) {
   const { point } = frame;
-  const pave = (ring) => path.polygon(ring.map(([u, v]) => point(u, v)), 0.019);
+  const pave = (ring: number[][]) => path.polygon(ring.map(([u, v]) => point(u, v)), 0.019);
   if (number === 1) first(pave);
   else second(pave);
   benches(m, m.face(point(0, 0), point(1, 0)));

@@ -13,11 +13,11 @@ import {
 import { Player } from "../src/motion.ts";
 import { studentPose } from "../src/pose.ts";
 
-async function load(name) {
+async function load(name: string) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.register((parser) => ({
     name: "shapeOnly",
-    beforeRoot() {
+    beforeRoot(): any {
       parser.loadMaterial = async () => new MeshStandardMaterial();
     },
   }));
@@ -39,11 +39,11 @@ test("A cyclist sits on the saddle with the feet on the turning pedals and the h
   const pose = studentPose(rig, player, () => 0);
   pose(0.2);
   const bones = Object.fromEntries(
-    rig.scene
-      .getObjectByProperty("isSkinnedMesh", true)
-      .skeleton.bones.map((b) => [b.name, b]),
+    (
+      rig.scene.getObjectByProperty("isSkinnedMesh", true)! as any
+    ).skeleton.bones.map((b: any) => [b.name, b]),
   );
-  const point = (n) => bones[n].getWorldPosition(new Vector3());
+  const point = (n: string) => bones[n].getWorldPosition(new Vector3());
   player.board = { x: 0, z: 0, angle: 0, kind: "bike" };
   player.change("ride");
   player.ride = 1;

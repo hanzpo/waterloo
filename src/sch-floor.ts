@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { onPlan } from "./plan.ts";
 import { planWalls, stairHeight } from "./plan-walk.ts";
@@ -14,11 +16,20 @@ import { layers } from "./sch-walls.ts";
 
 export const schLevels = [-2.638, 1.02, 4.678];
 const [lower, main, upper] = schLevels;
-const stairs = climbs.map((args) => flight(...args));
-const inRange = (x, z) =>
+const stairs = climbs.map((args) =>
+  (flight as any)(
+    ...(args as [
+      number | number[],
+      number | number[],
+      number | number[],
+      number | number[],
+    ] as any),
+  ),
+);
+const inRange = (x: number, z: number) =>
   x >= 145.3 && x <= 215.75 && z >= 278.5 && z <= 341.56;
 const chairAt = roomSeats("SCH", rooms, aisleSeats);
-export function schSeatNear(x, z, h) {
+export function schSeatNear(x: number, z: number, h: number) {
   if (inRange(x, z)) return chairAt(x, z, h);
 }
 
@@ -46,8 +57,8 @@ export const schDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
 
 // Lower plaza steps wrap the corner. Take the farther projection of the
 // two nosings so the diagonal approach meets the straight one on the flat.
-const clamp = (t) => Math.max(0, Math.min(1, t));
-function mainStair(x, z) {
+const clamp = (t: number) => Math.max(0, Math.min(1, t));
+function mainStair(x: number, z: number) {
   if (x < 181.518 || x > 188.598 || z < 322.489 || z > 341.56) return;
   if (z < 329.67) {
     if (x <= 186.472 || z > 327.68) return main;
@@ -70,14 +81,14 @@ function mainStair(x, z) {
 
 // The passage drifts north as it rises from the Tatham junction.
 // Only travellers below grade should pick it up under the college walk.
-function passage(x, z, h) {
+function passage(x: number, z: number, h: any) {
   if (h >= 0 || x < 106.409 || x >= 145.346 || z < 320.68 || z > 323.95) return;
   const t = (x - 106.409) / (145.346 - 106.409);
   if (z >= 321.36 - 0.671 * t && z <= 323.95 - 0.525 * t)
     return -2.198 + 0.841 * t;
 }
 
-function floorAt(x, z, h) {
+function floorAt(x: number, z: number, h: any) {
   if (x < 148.506 && z >= 320.682 && z < 323.435)
     return h < 0 ? -1.357 : undefined;
   if (x < 151.7 && z >= 320.42 && z < 323.55 && h > 1.285) return;
@@ -100,13 +111,13 @@ function floorAt(x, z, h) {
     if (y === height && onPlan(x, z, poly)) return y;
 }
 
-export function schLevel(x, z, h = 0) {
+export function schLevel(x: number, z: number, h: number | Matrix4 = 0) {
   if (x < 145.346) return passage(x, z, h);
   if (!inRange(x, z)) return;
   return floorAt(x, z, h) ?? mainStair(x, z);
 }
 
-export function schLocation(x, z, h) {
+export function schLocation(x: number, z: number, h: number) {
   if (x < 145.346) {
     if (passage(x, z, h) !== undefined) return "SCH · Arts tunnel";
     return;
@@ -139,7 +150,7 @@ export function schLocation(x, z, h) {
         : "SCH · Lower level";
 }
 
-export function schWalls(walls) {
+export function schWalls(walls: Walls) {
   planWalls(walls, layers);
   for (const stair of stairs) stairEdges(walls, stair);
 }

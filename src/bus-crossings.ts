@@ -1,3 +1,4 @@
+import type { Car } from "./types.ts";
 import { queueUptownBus, uptownBusSpeed } from "./bus-uptown.ts";
 import { northRoadSignal } from "./ion-north-signals.ts";
 import { tutteCrossing } from "./east-grade.ts";
@@ -5,22 +6,26 @@ import { university } from "./university-rail.ts";
 import { crossingTimes } from "./track-gates.ts";
 import { gateTime, northArrival } from "./ion.ts";
 
-function crossing(site, lines, span) {
+function crossing(
+  site: number[] | (string | number)[],
+  lines: any[],
+  span: number,
+) {
   const [x, z, yaw] = site;
-  const s = Math.sin(yaw),
-    c = Math.cos(yaw);
+  const s = Math.sin(yaw as any),
+    c = Math.cos(yaw as any);
   const south = crossingTimes(site, lines[0]);
   const north = crossingTimes(site, lines[1])
     .reverse()
     .map((t) => -t);
-  function closed(time, [first, last]) {
+  function closed(time: number, [first, last]: number[]) {
     const middle = (first + last) / 2;
     const t = middle + gateTime(time - middle);
     return t >= first - 11.5 && t < last + 6.1;
   }
-  return (bus, clock, dx, dz) => {
-    const a = bus.x - x,
-      b = bus.z - z;
+  return (bus: Car, clock: number, dx: number, dz: number) => {
+    const a = bus.x - (x as number),
+      b = bus.z - (z as number);
     if (Math.abs(a) > 85 || Math.abs(b) > 58) return Infinity;
     const speed = dx * c - dz * s;
     if (Math.abs(speed) < 0.65) return Infinity;
@@ -28,7 +33,8 @@ function crossing(site, lines, span) {
     if (
       gap < -0.25 ||
       gap > 68 ||
-      Math.abs((a + gap * dx) * s + (b + gap * dz) * c) > site[3] / 2 + 3
+      Math.abs((a + gap * dx) * s + (b + gap * dz) * c) >
+        (site[3] as number) / 2 + 3
     )
       return Infinity;
     if (!closed(clock, south) && !closed(clock - northArrival, north))
@@ -37,11 +43,15 @@ function crossing(site, lines, span) {
   };
 }
 
-export function busSignals(track) {
+export interface Bar {
+  distance?: any;
+}
+
+export function busSignals(track: any) {
   const station = crossing(tutteCrossing, track.lines, 10.8);
   const avenue = crossing(university, track.lines, 10);
-  const bar = {};
-  const signal = (bus, clock) => {
+  const bar: Bar = {};
+  const signal = (bus: any, clock: number) => {
     const dx = Math.sin(bus.angle),
       dz = Math.cos(bus.angle);
     let gap = Math.min(station(bus, clock, dx, dz), avenue(bus, clock, dx, dz));
@@ -64,6 +74,7 @@ export function busSignals(track) {
       uptownBusSpeed(bus, clock, track.trips),
     );
   };
-  signal.enter = (bus, clock) => queueUptownBus(bus, clock, track.trips);
+  signal.enter = (bus: Car, clock: number) =>
+    queueUptownBus(bus, clock, track.trips);
   return signal;
 }

@@ -1,10 +1,10 @@
 import { optGrade } from "./opt-site.ts";
 
-export function tompaSheet(Sheet) {
+export function tompaSheet(Sheet: any) {
   return class extends Sheet {
-    point(x, y, z) {
+    point(x: number, y: number, z: number) {
       if (x > 32 && x < 57 && z > -769 && z < -749 && y >= 0.019)
-        y += optGrade(x, z);
+        y += optGrade(x, z)!;
       return super.point(x, y, z);
     }
   };
@@ -12,12 +12,12 @@ export function tompaSheet(Sheet) {
 
 // Keep the campus ribbons up to the two square cuts of the Hagey survey.
 // grounds.ts extends an unmarked walk by .11 of its width at a free end.
-export function tompaApproaches(paths) {
-  const kept = [];
+export function tompaApproaches(paths: [string, number[][]][]) {
+  const kept: (string | (number[] | undefined)[])[][] = [];
   for (const row of paths) {
     const [type, p] = row;
     const [x, z] = p[0];
-    let points;
+    let points!: (number[] | undefined)[] | number[][];
     if (type === "tertiary" && x === 6.62 && z === -767.06)
       points = [[9.32, -667], [9.32, -659], p.at(-1)];
     else if (type === "tertiary" && x === 23.62 && z === -462.38)

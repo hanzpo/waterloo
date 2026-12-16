@@ -20,8 +20,15 @@ export const westDoor = healthDoor(
   cafe,
   "glass",
 );
-const d = (name, u, v, a, width, kind = "passage", options = {}) =>
-  hallmanDoor(name, u, v, a, width, cafe, kind, options);
+const d = (
+  name: string,
+  u: number,
+  v: number,
+  a: number,
+  width: number,
+  kind = "passage",
+  options: { hinge?: number; swing?: number; internal?: boolean } = {},
+) => hallmanDoor(name, u, v, a, width, cafe, kind, options);
 export const southDoors = [
   d("1661 East", -38.946, 0.801, E, 1.004, "glass", { hinge: 1, swing: -1 }),
   d("1661 West", -41.494, 0.801, W, 1.004, "glass", { swing: -1 }),
@@ -173,8 +180,8 @@ const { west, east, back, pitch, drop } = auditorium;
 export const theatreAisles = [west, east].map((u) =>
   flight([u, cafe, back], [u, passage, back + 8 * pitch], 1.077, 16),
 );
-export const rowLevel = (j) => cafe - j * drop;
-function theatreY(u, v) {
+export const rowLevel = (j: number) => cafe - j * drop;
+function theatreY(u: number, v: number) {
   if (v <= back) return cafe;
   if (v >= back + 8 * pitch) return passage;
   const j = (v - back) / pitch;
@@ -182,12 +189,12 @@ function theatreY(u, v) {
   return rowLevel(Math.ceil(j));
 }
 
-function basement(u, v, h) {
+function basement(u: number, v: number, h: number) {
   if (u < -25.391 && onPlan(u, v, porchK)) return passage;
   if (u < -25.391 && onPlan(u, v, lowerK)) return passage;
   if (u > -21.795 && onPlan(u, v, lowerL)) return passage;
 }
-export function southLevel(u, v, h = 0) {
+export function southLevel(u: number, v: any, h = 0) {
   if (u < -74.86 || u > 29.439 || v < -5.58 || v > 38.433) return;
   if (v > 8.985 && v < 22.485 && u > auditorium.x0 && u < auditorium.x1)
     return theatreY(u, v);
@@ -203,7 +210,7 @@ export function southLevel(u, v, h = 0) {
   if (onPlan(u, v, westWing) || onPlan(u, v, spine) || onPlan(u, v, eastWing))
     return cafe;
 }
-export function southName(u, v, h) {
+export function southName(u: number, v: number, h: number) {
   const y = southLevel(u, v, h);
   if (y === undefined || (h < -1.31 && onPlan(u, v, porchK))) return "";
   const p = "Hallman South · ";

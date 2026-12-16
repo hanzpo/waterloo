@@ -1,3 +1,5 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { site } from "./king-south-kit.ts";
 // The oval meets two live 2.2 m wide path ribbons. Their intersections
 // split the new paving into three islands at the same +19 mm grade.
 const court = [
@@ -20,9 +22,9 @@ const court = [
   ],
 ];
 
-function ironwork(mesh, iron, kit) {
+function ironwork(mesh: FrontageMesh, iron: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, block } = kit;
-  function pillar(x, z, wide) {
+  function pillar(x: number, z: number, wide: boolean) {
     const d = wide ? 0.55 : 0.38;
     const h = wide ? 3.22 : 2.39;
     block(x - d, z - d, x + d, z + d, -0.09, h, "brick", 0xf0dbc0, null);
@@ -50,7 +52,7 @@ function ironwork(mesh, iron, kit) {
   }
 }
 
-function flowerBed(mesh, iron, kit, x, z, width, length) {
+function flowerBed(mesh: FrontageMesh, iron: FrontageMesh, kit: ReturnType<typeof site>, x: number, z: number, width: number, length: number) {
   const { p, block } = kit;
   block(x, z, x + width, z + length, -0.08, 0.132, "stone", 0xccb998, "garden");
   const n = Math.round(length / 1.56);
@@ -62,7 +64,7 @@ function flowerBed(mesh, iron, kit, x, z, width, length) {
   }
 }
 
-export function sunGardens(mesh, iron, kit) {
+export function sunGardens(mesh: FrontageMesh, iron: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, block } = kit;
   for (const shape of court) mesh.cap(shape.map(([x, z]) => p(x, z)), 0.019, "stone", 0xf1e5d9);
   for (const k of [-1, 1]) {

@@ -2,7 +2,7 @@
 // width and [run in metres, grade, riser count to the next station].
 // A null height joins the original surveyed grade at that end.
 // prettier-ignore
-export const hageyStations = [
+export const hageyStations: [number, number, number, number, number, number, [number, number | null, number][]][] = [
   [18.356048, 467.987087, 0.695519379, 0.718507337, 2.933, 0.734, [[0, null, 0], [3.949, 0.754, 9], [8.127, -0.764, 0], [16.528, -0.984, 5], [18.352, -1.838, 0], [20.142, -1.917, 12], [24.569, -3.979, 0], [26.018, null, 0]]],
   [88.345845, 412.4605, 0.695519379, 0.718507337, 2.461, 0.658, [[0, null, 0], [3.518, -1.146, 6], [5.67, -2.13, 0], [10.936, -2.24, 6], [13.106, -3.25, 0], [16.326, null, 0]]],
   [-2.489607, 509.283196, 0.695519379, 0.718507337, 2.985, 0.65, [[0, null, 0], [4.321, -1.837, 11], [8.664, -3.664, 0], [10.758, null, 0]]],

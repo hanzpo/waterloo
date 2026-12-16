@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
 import { roadLine } from "./paving.ts";
 import { parkOnSlope } from "./parking-grade.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -10,11 +12,11 @@ const angle = 1.176;
 const c = Math.cos(angle),
   s = Math.sin(angle),
   stall = 2.72;
-const spine = (r, u, v = 0) => [
+const spine = (r: number, u: number, v = 0): [number, number] => [
   (r ? 457.45 : 430.5) + c * u + s * v,
   (r ? 95.45 : 80.45) + s * u - c * v,
 ];
-const wheel = (r, i, d, offset = 0) =>
+const wheel = (r: number, i: number, d: number, offset = 0) =>
   spine(
     r,
     r === 0 ? 2.381 + stall * (i + 0.5) : -1.752 - stall * (i + 0.5),
@@ -81,7 +83,7 @@ const rows = [
   [0, 475.13, 48.246, -1.56, 0x1f354f],
   [1, 475.118, 51.091, 1.581, 0x9e9d9a],
 ];
-export function parkNorth(parking) {
+export function parkNorth(parking: any) {
   for (const [m, x, z, a, paint] of [
     ...stalls.map(([m, u, v, a, c]) => [m, ...north.point(u, v), a, c]),
     ...rows,
@@ -89,9 +91,9 @@ export function parkNorth(parking) {
     parkOnSlope(parking, m, x, z, a, paint);
   }
 }
-export function northLot(world) {
+export function northLot(world: Build) {
   const b = world.raised(p);
-  const path = (pts) => pts.map((pt) => north.point(...pt));
+  const path = (pts: number[][]) => pts.map((pt) => north.point(...(pt as [number])));
   b.floor(
     path([
       [-1.246, -8.409],
@@ -111,9 +113,9 @@ export function northLot(world) {
     t.path,
   );
   // Return and terrace. A separate curb wraps the planted triangle.
-  const stripe = (a, c, paint = 0xbe984c, w = 0.084) =>
+  const stripe = (a: number[] | Point, c: number[] | Point, paint = 0xbe984c, w = 0.084) =>
     roadLine(world, a, c, 0.041, w, 0.007, paint);
-  const curb = (pts) => {
+  const curb = (pts: Point[]) => {
     for (let i = 1; i < pts.length; i++)
       b.line(pts[i - 1], pts[i], 0.089, 0.148, 0.122, 0xaaa090);
   };

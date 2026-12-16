@@ -1,7 +1,7 @@
 // Campus plan coordinates for the bookable rooms above the journals.
 import { levels } from "./library-floor.ts";
 
-const rooms = [
+const rooms: [string, number, number, number, number, number, number][] = [
   ["6A", 6, 59.532, 183.819, 2.256, 3, 58.05],
   ["7A", 7, 59.623, 183.129, 1.694, 2, 58.316],
   ["8A", 8, 59.623, 183.129, 1.694, 2, 58.316],
@@ -11,7 +11,7 @@ const rooms = [
 ];
 
 export const roomTables = rooms.map(([name, n, x, z, width, count, aisle]) => {
-  const chairs = [];
+  const chairs: any[] = [];
   for (const side of [-1, 1])
     for (let i = 0; i < count; i++)
       chairs.push({
@@ -19,7 +19,7 @@ export const roomTables = rooms.map(([name, n, x, z, width, count, aisle]) => {
         number: name,
         x: x + ((i + 0.5) / count - 0.5) * width,
         z: z + side * 0.615,
-        y: levels[n] + 0.462,
+        y: levels[n]! + 0.462,
         angle: side > 0 ? Math.PI : 0,
         form: "sled",
         colour: n === 6 ? 0x456371 : 0x4b3257,
@@ -30,9 +30,9 @@ export const roomTables = rooms.map(([name, n, x, z, width, count, aisle]) => {
 
 export const roomSeats = roomTables.flatMap(({ chairs }) => chairs);
 const aisleSeats = roomSeats.filter((s) => s.approach);
-export function studySeatNear(x, z, y) {
-  if (x < 56 || x > 66 || z < 181 || z > 188 || y < levels[6] - 0.4) return;
-  let best,
+export function studySeatNear(x: number, z: number, y: number) {
+  if (x < 56 || x > 66 || z < 181 || z > 188 || y < levels[6]! - 0.4) return;
+  let best: any,
     nearest = 0.49 ** 2;
   for (const seat of aisleSeats) {
     const [a, b, floor] = seat.approach;

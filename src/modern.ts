@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { plate, partitions, office, stepGuard, sign } from "./health-detail.ts";
 import { textures as t } from "./build.ts";
 import { insetRun } from "./plan.ts";
@@ -24,7 +25,14 @@ const N = Math.PI,
   E = N / 2,
   W = -E,
   S = 0;
-function staff(b, y, a, x, z, n) {
+function staff(
+  b: Build,
+  y: number,
+  a: number,
+  x: number,
+  z: number,
+  n: number | string,
+) {
   office(
     b,
     x + 0.08 * Math.sin(a),
@@ -36,7 +44,7 @@ function staff(b, y, a, x, z, n) {
     0xb18767,
   );
 }
-function lower(b) {
+function lower(b: Build) {
   plate(b, mLow, one, [], 0.213);
   plate(b, theatreFront, one, [], 0.213);
   const { x, z, line } = partitions(b, modernDoors, one, two - 0.254);
@@ -100,7 +108,7 @@ function lower(b) {
   x(-12.207, 237.418, 239.566);
   staff(b, one, S, -13.816, 239.498, "LIFT");
 }
-function upper(b, i, y, h) {
+function upper(b: Build, i: number, y: number, h: number) {
   const top = i === 3;
   const { x, z, line } = partitions(b, modernDoors, y, h);
   plate(b, mHigh, y, top ? [...mCore, mVoids] : mCore, 0.254);
@@ -214,7 +222,7 @@ function upper(b, i, y, h) {
   staff(b, y, E, -1.681, 223.45, top ? 356 : 249);
   staff(b, y, S, -13.799, 239.595, "LIFT");
 }
-function tunnel(b) {
+function tunnel(b: Build) {
   // Keep each mouth open. The short bend aligns the lower floor of ML
   // with 149 at EV1. Arts Lecture Hall owns 002 eastward from x=28.
   const ceiling = one + 2.446;
@@ -260,7 +268,7 @@ function tunnel(b) {
   sign(b, 4.916, one + 1.828, 289.617, S, "Arts Lecture Hall   →", 1.67);
   sign(b, 2.81, one + 2.578, 305.887, N, "EV1  ·  149", 1.091);
 }
-export function modernLanguages(b) {
+export function modernLanguages(b: Build) {
   lower(b);
   upper(b, 2, two, three - 0.254);
   upper(b, 3, three, 8.128);

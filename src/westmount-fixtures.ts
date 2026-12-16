@@ -1,3 +1,5 @@
+import type { WebGLProgramParametersWithUniforms } from "three";
+import type { Build } from "./build.ts";
 import { collegeGrade } from "./college-grade.ts";
 import { PI, textures as t } from "./build.ts";
 import { frame, northStop, post, turn } from "./north-fixtures.ts";
@@ -7,9 +9,15 @@ import { westmountAt } from "./westmount.ts";
 
 const metal = 0x858c8e;
 const dark = 0x464d4f;
-const elevation = (x, z) => collegeGrade(x, z) ?? 0;
+const elevation = (x: number, z: number) => collegeGrade(x, z) ?? 0;
 
-function shaft(b, x, z, h, concrete = false) {
+function shaft(
+  b: Build,
+  x: number,
+  z: number,
+  h: number,
+  concrete = false,
+): [number, number] {
   const r = concrete ? 0.184 : 0.117;
   turn(b, concrete ? t.pebbled : t.zinc, x, 0, z, [
     [-0.112, r],
@@ -20,7 +28,14 @@ function shaft(b, x, z, h, concrete = false) {
   return [x, z];
 }
 
-function luminaire(b, x, z, a, reach, y) {
+function luminaire(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  reach: number,
+  y: number,
+) {
   const at = frame(x, z, a);
   const [u, v] = at(0.747 * reach);
   const [X, Z] = at(reach);
@@ -30,7 +45,15 @@ function luminaire(b, x, z, a, reach, y) {
   b.box(X, y + 1.061, Z, 0.491, 0.038, 0.243, 0xebe4cd, a);
 }
 
-function text(g, w, h, words, y, height, colour = "#fffef6") {
+function text(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  words: string,
+  y: number,
+  height: number,
+  colour = "#fffef6",
+) {
   g.fillStyle = colour;
   g.font = "bold " + h * height + "px Arial";
   g.textAlign = "center";
@@ -38,7 +61,13 @@ function text(g, w, h, words, y, height, colour = "#fffef6") {
   g.fillText(words, w * 0.5, h * y, w * 0.89);
 }
 
-function banner(b, at, angle, side, blue) {
+function banner(
+  b: Build,
+  at: (r: any, v?: number) => any,
+  angle: number,
+  side: number,
+  blue: boolean,
+) {
   const [x, z] = at(side * 0.608);
   for (const y of [3.91, 5.96]) {
     const [u, v] = at(side * 0.536);
@@ -86,7 +115,9 @@ function banner(b, at, angle, side, blue) {
   );
   // Both sides carry the same printing. Reverse the back's UV rather
   // than placing another sheet in exactly the same plane.
-  flag.material.onBeforeCompile = (shader) => {
+  (flag.material as any).onBeforeCompile = (
+    shader: WebGLProgramParametersWithUniforms,
+  ) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <map_fragment>",
       `vec2 ink = gl_FrontFacing ? vMapUv : vec2(1.0 - vMapUv.x, vMapUv.y);
@@ -98,7 +129,7 @@ function banner(b, at, angle, side, blue) {
 // Original map lights occur at the concrete hydro poles, approximately
 // 37 m apart on the grass divider. The LiDAR peaks include the pole top,
 // insulators and three different heights of the suspended conductors.
-function hydro(world, lights) {
+function hydro(world: Build, lights: number[][]) {
   const points = lights
     .filter(
       ([x, z]) =>
@@ -142,7 +173,16 @@ function hydro(world, lights) {
   return new Set(points);
 }
 
-function blade(b, x, y, z, a, label, w = 1.63, h = 0.257) {
+function blade(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  label: string,
+  w = 1.63,
+  h = 0.257,
+) {
   const [u, v] = frame(x, z, a)(0, 0.084);
   b.box(u, y, v, w + 0.034, h + 0.022, 0.031, metal, a);
   const [X, Z] = frame(u, v, a)(0, 0.022);
@@ -162,7 +202,7 @@ function blade(b, x, y, z, a, label, w = 1.63, h = 0.257) {
   );
 }
 
-function corner(b, x, z, a, name) {
+function corner(b: Build, x: number, z: number, a: number, name: string) {
   b.pole(x, 1.539, z, 0.076, 3.084, metal);
   post(b, x, z, 0.05, 3.113, 0);
   for (const d of [0, PI]) {
@@ -171,7 +211,7 @@ function corner(b, x, z, a, name) {
   }
 }
 
-function areaSign(b, x, z, a) {
+function areaSign(b: Build, x: number, z: number, a: number) {
   b.pole(x, 1.26, z, 0.05, 2.55, metal);
   post(b, x, z, 0.036, 2.559, 0);
   b.box(x, 1.918, z, 0.573, 1.054, 0.068, metal, a);
@@ -203,7 +243,7 @@ function areaSign(b, x, z, a) {
 
 // Longfellow has stop control at the side streets, with pedestrian
 // signals across Westmount on the south leg.
-function longfellow(b) {
+function longfellow(b: Build) {
   const a = 0.498;
   const { motor, pedestrian } = signalSet(
     b,
@@ -213,7 +253,7 @@ function longfellow(b) {
   );
   // The curb falls toward Grebel. Keep the signal arms level and
   // locate the base plates and push buttons on each local landing.
-  function mast(s, d, h) {
+  function mast(s: number, d: number, h: number) {
     const p = westmountAt(s, d),
       y = elevation(...p);
     return shaft(b.raised(y), ...p, h - y);
@@ -231,7 +271,7 @@ function longfellow(b) {
   for (const [p, side, ang, label] of [
     [west, 1, a + PI, "Longfellow Dr  →"],
     [east, -1, a, "←  Longfellow Dr"],
-  ]) {
+  ] as [[number, number], number, number, string][]) {
     const [x, z] = p;
     const [u, v] = frame(x, z, a)(side * 1.49);
     b.tube([x, 5.512, z], [u, 5.711, v], 0.079, metal);
@@ -281,7 +321,7 @@ function longfellow(b) {
 
 // On the residential streets the smaller lamps stand on the grass
 // verge. The stop and street signs share the mast on the east corner.
-function residentialLights(world) {
+function residentialLights(world: Build) {
   for (const [x, z, a] of [
     [-639.05, 58.92, -1.56],
     [-695.58, 69.71, 2.85],
@@ -327,7 +367,7 @@ function residentialLights(world) {
       0.312,
       0.493,
       a,
-      (g, w, h) => {
+      (g: CanvasRenderingContext2D, w: number, h: number) => {
         g.fillStyle = "#f5f4ec";
         g.fillRect(0, 0, w, h);
         text(g, w, h, "P", 0.323, 0.427, "#262625");
@@ -345,7 +385,7 @@ function residentialLights(world) {
   }
 }
 
-export function westmountFixtures(b, lights) {
+export function westmountFixtures(b: Build, lights: number[][]) {
   const replaced = hydro(b, lights);
   residentialLights(b);
   longfellow(b);

@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import * as T from "three";
 import { Build, canvas, textures as t } from "./build.ts";
 import {
@@ -23,9 +24,9 @@ const pi = Math.PI,
 // of the pan. One skin and one set of steel legs are shared across all
 // four banks. The five shallow ribs are only about a millimetre deep.
 function chairShell() {
-  const pos = [],
-    uv = [],
-    idx = [];
+  const pos: number[] = [],
+    uv: number[] = [],
+    idx: number[] = [];
   // forward, elevation, half width, bow, turned edge, texture height
   const profile = [
     [0.197, 0.401, 0.189, -0.017, 0, 0.013],
@@ -60,8 +61,8 @@ function chairShell() {
 // One instance per steel underframe. Both ends of the tubes are
 // concealed by the seat cradle and the floor.
 function steelLegs() {
-  const p = [],
-    idx = [];
+  const p: number[] = [],
+    idx: number[] = [];
   for (const x of [-1, 1]) {
     for (const z of [-1, 1]) {
       const start = p.length / 3;
@@ -92,8 +93,11 @@ function steelLegs() {
 }
 const pan = chairShell(),
   legs = steelLegs();
-let plum, vermilion, veneer, outlet;
-function chairMaterial(cafe) {
+let plum: T.MeshStandardMaterial,
+  vermilion: T.MeshStandardMaterial,
+  veneer: T.MeshStandardMaterial,
+  outlet: T.MeshStandardMaterial;
+function chairMaterial(cafe: boolean) {
   const map = canvas(96, 128, (c, w, h) => {
     c.fillStyle = cafe ? "#c22c34" : "#57354c";
     c.fillRect(0, 0, w, h);
@@ -112,7 +116,11 @@ function chairMaterial(cafe) {
     side: T.DoubleSide,
   });
 }
-function chair(b, { x, z, yaw }, cafe = false) {
+function chair(
+  b: Build,
+  { x, z, yaw }: { x: number; z: number; yaw: number },
+  cafe = false,
+) {
   const shell = cafe
     ? (vermilion ??= chairMaterial(true))
     : (plum ??= chairMaterial(false));
@@ -172,10 +180,17 @@ function maple() {
   return veneer;
 }
 const roller = new T.CylinderGeometry(0.046, 0.046, 0.031, 6);
-function wheels(b, x, z) {
+function wheels(b: Build, x: number, z: number) {
   b.shape(roller, x, 0.055, z, 1, 1, 1, 0x434344, 0, 0, pi / 2);
 }
-function bench(b, x, z, w, d, colour) {
+function bench(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  colour: number,
+) {
   b.box(x, 0.757, z, w - 0.006, 0.049, d, 0xffffff, 0, 0, 0, maple());
   b.box(x, 0.707, z, w - 0.136, 0.052, d - 0.098, colour);
   const depth = d / 2 - 0.088;
@@ -215,7 +230,7 @@ function powerPoint() {
 const plate = new T.PlaneGeometry();
 // White suspended power trough, with sloped soffit on both sides.
 // Each meeting of two table ends sits directly under an outlet.
-function power(b, x, z, w) {
+function power(b: Build, x: number, z: number, w: number) {
   b.box(x, 2.541, z, w - 0.376, 0.101, 0.372, white);
   for (const s of [-1, 1]) {
     b.box(
@@ -256,7 +271,18 @@ function power(b, x, z, w) {
     b.box(u + 0.115, 3.067, z, 0.019, 1.002, 0.019, 0x976947);
   }
 }
-function studioTables(b, tables) {
+function studioTables(
+  b: Build,
+  tables: {
+    x: number;
+    z: number;
+    w: number;
+    d: number;
+    turned: boolean;
+    chairs: { x: number; z: any; yaw: number }[];
+    finish: string;
+  }[],
+) {
   for (const { x, z, w, d, chairs } of tables) {
     for (let i = 0; i < Math.round(w / 1.524); i++)
       bench(b, x - w / 2 + 0.762 + 1.524 * i, z, 1.524, d, carbon);
@@ -264,7 +290,7 @@ function studioTables(b, tables) {
     power(b, x, z, w);
   }
 }
-function overhead(b, start, end, ducts) {
+function overhead(b: Build, start: number, end: number, ducts: number[]) {
   // The LED runs float beneath a pair of services. The rows nearest
   // the connecting door end before the folding wall's head track.
   for (const z of [0.927, 3.536, 6.326, 9.167, 12.087, 14.767, 17.133]) {
@@ -282,7 +308,14 @@ function overhead(b, start, end, ducts) {
     }
   }
 }
-function tallCabinets(b, x0, x1, z, n, s = 1) {
+function tallCabinets(
+  b: Build,
+  x0: number,
+  x1: number,
+  z: number,
+  n: number,
+  s = 1,
+) {
   const w = (x1 - x0) / n;
   b.box((x0 + x1) / 2, 0.956, z, x1 - x0, 1.824, 0.486, 0x37363b);
   for (let i = 0; i < n; i++) {
@@ -304,12 +337,12 @@ function tallCabinets(b, x0, x1, z, n, s = 1) {
     b.box(x - w * 0.341, 1.518, z + s * 0.287, 0.081, 0.027, 0.012, 0xbab6a8);
   }
 }
-function tray(b, x, y, z, w, face = 1) {
+function tray(b: Build, x: number, y: number, z: number, w: number, face = 1) {
   b.box(x, y, z, w + 0.065, 1.737, 0.067, aluminium);
   b.box(x, y, z + 0.04 * face, w, 1.662, 0.026, 0xe5e5de, 0, 0, 0, t.painted);
   b.box(x, y - 0.863, z + 0.091 * face, w + 0.044, 0.036, 0.129, 0x9a9998);
 }
-function cart(b, x, z, angle, w = 1.978) {
+function cart(b: Build, x: number, z: number, angle: number, w = 1.978) {
   const sign = Math.sin(angle);
   display(b, x, 1.558, z, angle, w);
   b.box(x - 0.116 * sign, 0.856, z, 0.113, 1.456, 0.094, 0x242426);
@@ -320,7 +353,7 @@ function cart(b, x, z, angle, w = 1.978) {
   b.box(x - 0.115 * sign, 0.16, z, 0.085, 0.059, 1.211, carbon);
   b.contact(x, z, 0.822, 1.536, 0.013);
 }
-function lettering(b) {
+function lettering(b: Build) {
   b.panel(
     7.139,
     1.704,
@@ -357,7 +390,7 @@ function lettering(b) {
     768,
   );
 }
-function mainBay(b) {
+function mainBay(b: Build) {
   b.floor(
     [
       [0.071, 0.009],
@@ -411,7 +444,7 @@ function mainBay(b) {
     b.box(21.803, 1.751, z, 0.289, 3.429, 0.014, 0x6e6860);
   lettering(b);
 }
-function rig(b, x) {
+function rig(b: Build, x: number) {
   // Aluminum extrusions clamped together through vermilion corner plates.
   // Keep each post on the narrow dashed axis beside the open door.
   const red = 0xad3723;
@@ -448,7 +481,7 @@ function rig(b, x) {
   }
   b.box(x, 2.186, 19.889, 0.103, 0.091, 1.256, aluminium, 0, 0, 0, t.zinc);
 }
-function narrowBay(b) {
+function narrowBay(b: Build) {
   b.floor(
     [
       [21.803, 0.009],
@@ -482,7 +515,7 @@ function narrowBay(b) {
   lectern(b, 29.394, 0.009, 7.912, -pi / 2);
   wallClock(b, 21.058, 2.764, 18.654, pi / 2);
 }
-function assemblyRoom(b) {
+function assemblyRoom(b: Build) {
   b.floor(
     [
       [-10.607, -2.955],
@@ -538,12 +571,12 @@ function assemblyRoom(b) {
   }
   wallClock(b, 6.379, 2.579, -0.101, pi);
 }
-export function engineeringGround(world) {
+export function engineeringGround(world: World | Build) {
   for (const [id, draw, x, z, range] of [
     ["1427", mainBay, 10.86, 10.492, 34],
     ["1437", narrowBay, 26.414, 10.734, 38],
     ["1401", assemblyRoom, 0.226, -3.821, 32],
-  ]) {
+  ] as [string, (b: Build) => void, number, number, number][]) {
     const b = new Build(Infinity);
     draw(b);
     addRoom(world, b, lab, "E7 " + id, x, z, range);

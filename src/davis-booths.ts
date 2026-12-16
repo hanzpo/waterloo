@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 import { quietRooms } from "./davis-floor.ts";
 import { pane, vinyl } from "./door-joinery.ts";
@@ -11,11 +12,11 @@ const chalk = 0xe9e7df,
 // The library confirms two places, a whiteboard and power in each.
 // Keep the numbers from the building plan until A–E are individually
 // identified. The window at the end is in 1516, above the worktop.
-export function studyBooths(b, actions) {
+export function studyBooths(b: Build, actions: any) {
   const front = quietRooms[0].z,
     rear = -92.246;
   const left = quietRooms[0].left,
-    right = quietRooms.at(-1).right;
+    right = quietRooms.at(-1)!.right;
   const centre = (left + right) / 2;
   const walls = b.walls;
   const ground = b.raised(0.046);
@@ -28,7 +29,7 @@ export function studyBooths(b, actions) {
     g.textBaseline = "middle";
     quietRooms.forEach(({ name }, i) => g.fillText(name, 64, 32 + 64 * i, 116));
   });
-  function wall(x, z, w, d) {
+  function wall(x: number, z: number, w: number, d: number) {
     b.box(x, 1.955, z, w, 3.825, d, chalk);
     b.box(x, 0.122, z, w + 0.011, 0.151, d + 0.012, edge);
     walls.rect(x, z, w, d);

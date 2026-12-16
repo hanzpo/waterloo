@@ -1,3 +1,8 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { Car, CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { factoryRoof } from "./factory-square-roof.ts";
 import { factoryGrounds, factoryTrees } from "./factory-square-grounds.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
@@ -53,28 +58,28 @@ const eave = 6.19,
   top = 10.82;
 const rim = 0xd3d4cf;
 
-function plans(mesh) {
-  const face = (a, b) => mesh.face(at(...a), at(...b));
-  const wall = (a, b, y, h, skin, tint) => mesh.wall(at(...a), at(...b), y, h, skin, tint);
-  const floor = (ring, y, skin, tint) =>
+function plans(mesh: FrontageMesh) {
+  const face = (a: number[], b: number[]) => mesh.face(at(...(a as [number])), at(...(b as [number])));
+  const wall = (a: number[], b: number[], y: number, h: number, skin: string, tint?: number) => mesh.wall(at(...(a as [number])), at(...(b as [number])), y, h, skin, tint);
+  const floor = (ring: any, y: number, skin: string | number, tint: number) =>
     mesh.cap(
-      ring.map((p) => at(...p)),
+      ring.map((p: any) => at(...(p as [any]))),
       y,
       skin,
       tint,
     );
-  function stop(a, b, height = eave, r = 0.053) {
-    mesh.collision(at(...a), at(...b), r, -0.21, height);
+  function stop(a: any, b: any, height = eave, r = 0.053) {
+    mesh.collision(at(...(a as [any])), at(...(b as [any])), r, -0.21, height);
   }
-  function course(a, b, y, h, skin, w = 7.5, tint) {
+  function course(a: number[], b: number[], y: number, h: number, skin: string, w = 7.5, tint?: number | number[]) {
     const f = face(a, b);
     f.bays(0, f.length, y, h, Math.ceil(f.length / w), 1, skin, 0, tint);
   }
   return { mesh, face, wall, floor, stop, course, at };
 }
 
-function roof({ mesh, at }, outline, h, edge, tint) {
-  const ring = outline.map((p) => at(...p));
+function roof({ mesh, at }: { mesh: FrontageMesh; at: (u: number, v: number) => Point }, outline: number[][], h: number, edge: number, tint?: number) {
+  const ring = outline.map((p) => at(...(p as [number, number])));
   const inner = ring.map(([x, z], i) => {
     const prev = ring[(i + ring.length - 1) % ring.length],
       next = ring[(i + 1) % ring.length];
@@ -91,7 +96,7 @@ function roof({ mesh, at }, outline, h, edge, tint) {
   }
 }
 
-function shell(kit) {
+function shell(kit: ReturnType<typeof plans>) {
   roof(
     kit,
     [
@@ -198,7 +203,7 @@ function shell(kit) {
   wall([26.09, 8.44], [26.09, 0.32], eave, top, "spandrel");
 }
 
-function court({ course, wall, stop, face }) {
+function court({ course, wall, stop, face }: any) {
   const walls = [
     [[61.12, 42.65], [93.56, 42.65], crown, "mural"],
     [[93.56, 42.65], [93.56, 60.05], crown, "ribs"],
@@ -210,8 +215,8 @@ function court({ course, wall, stop, face }) {
     stop(a, b, h);
     wall(a, b, -0.21, 0.18, 0x999797);
     course(a, b, 0.18, 4.44, "sideGlass", 6.1);
-    if (skin === "mural") wall(a, b, 4.44, h, skin);
-    else course(a, b, 4.44, h, skin, 7);
+    if (skin === "mural") wall(a, b, 4.44, h as number, skin);
+    else course(a, b, 4.44, h as number, skin as string, 7);
     const f = face(a, b);
     if (f.length > 30)
       for (const x of [1.5, f.length - 3.76]) f.panel(x, x + 2.25, 0.039, 2.85, "entry", 0.036);
@@ -225,8 +230,8 @@ function court({ course, wall, stop, face }) {
     }
 }
 
-function elevations({ face, course, stop }) {
-  function bays(a, b, count, styles, doors = [], topY = eave) {
+function elevations({ face, course, stop }: ReturnType<typeof plans>) {
+  function bays(a: number[], b: number[], count: number, styles: string[], doors: number[] = [], topY = eave) {
     const f = face(a, b),
       pitch = f.length / count;
     stop(a, b, topY);
@@ -306,7 +311,7 @@ function elevations({ face, course, stop }) {
   course([94.48, 0.32], [59.28, 0.32], eave, crown, "ribs");
 }
 
-function brace(mesh, [a, b, y], [x, z, h], width, color) {
+function brace(mesh: FrontageMesh, [a, b, y]: number[], [x, z, h]: number[], width: number, color: string | number) {
   const t = width / 2,
     r = Math.hypot(1, (x - a) / (h - y)) * t;
   const corners = [
@@ -322,11 +327,11 @@ function brace(mesh, [a, b, y], [x, z, h], width, color) {
   }
 }
 
-export function factoryPlanting(spots, limit) {
+export function factoryPlanting(spots: number[][], limit: number) {
   factoryTrees(spots, limit, at);
 }
-let material, foliage;
-export function factorySquare(key, data, group, edges, details, road) {
+let material: MeshStandardMaterial, foliage: MeshStandardMaterial;
+export function factorySquare(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet) {
   if (key !== "1_-3") return data;
   if (!material) {
     const map = texture("art/FactorySquare");
@@ -347,10 +352,10 @@ export function factorySquare(key, data, group, edges, details, road) {
   factoryRoof(kit, low, mid, high);
   elevations(kit);
   court(kit);
-  factoryEntrances({ ...kit, cut, brace: (...p) => brace(mesh, ...p) });
+  factoryEntrances({ ...kit, cut, brace: (...p: any[]) => brace(mesh, ...(p as [any, any, any, any])) } as any);
   factoryGrounds(kit, cut);
   mesh.finish("Factory Square 451");
-  const garden = cut.finish("Factory Square planting and address");
+  const garden = cut.finish("Factory Square planting and address")!;
   const [x, z] = at(89, 60);
   details.push((p, phone) => {
     garden.visible = (p.x - x) ** 2 + (p.z - z) ** 2 < (phone ? 181 : 253) ** 2;

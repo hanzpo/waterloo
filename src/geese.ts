@@ -1,3 +1,5 @@
+import type { Car } from "./types.ts";
+import type { World } from "./world.ts";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { delta, damp, groundY } from "./motion.ts";
@@ -5,7 +7,7 @@ import { gestureTiming } from "./gesture-timing.ts";
 import { rand } from "./build.ts";
 
 // Dimensions are in metres. Bake the feather patches into shared, vertex-coloured meshes.
-function pieces(parts) {
+function pieces(parts: number[][]) {
   const shapes = parts.map(([color, x, y, z, w, h, d, tilt = 0]) => {
     const g = new T.SphereGeometry(1, 12, 9);
     g.scale(w, h, d);
@@ -73,11 +75,14 @@ function loaf() {
     [0xf1dcb0, 0.012, 0.034, 0.004, 0.036, 0.016, 0.03],
   ]);
 }
-export function geese(world, sound) {
+export function geese(
+  world: World,
+  sound: (f: number, d: number, g?: number, wave?: string) => void,
+) {
   const template = goose(),
     bread = loaf(),
-    crumbs = [],
-    birds = [];
+    crumbs: any[] = [],
+    birds: any[] = [];
   for (const [x, z] of [
     [261, -111.7],
     [264, -113],
@@ -110,19 +115,28 @@ export function geese(world, sound) {
       eat: 0,
     });
   }
-  const drop = (crumb) => {
+  const drop = (crumb: {
+    o: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
+    x: any;
+    z: any;
+    from: any;
+    to: any;
+    time: number;
+    life: number;
+    gone?: any;
+  }) => {
     crumb.gone = true;
     world.group.remove(crumb.o);
     crumbs.splice(crumbs.indexOf(crumb), 1);
   };
-  const update = (dt, p) => {
+  const update = (dt: number, p: any) => {
     for (let i = crumbs.length - 1; i >= 0; i--) {
       const c = crumbs[i],
         { o, from, to } = c;
       c.time += dt;
       o.visible = c.time > 0;
       if (c.time > 0.5) {
-        o.position.set(...to);
+        o.position.set(...(to as [any, any]));
         if ((c.life -= dt) <= 0 && !c.taken) drop(c);
       } else if (c.time > 0) {
         const u = c.time / 0.5;
@@ -171,7 +185,7 @@ export function geese(world, sound) {
             ? Math.atan2(x - o.position.x, z - o.position.z)
             : t * 0.58,
         v = alarm ? 1.39 : Math.sin(t * 0.83) > 0.14 ? 0.37 : 0,
-        peck = null;
+        peck: number | null = null;
       if (bird.eat > 0) {
         facing = o.rotation.y;
         v = 0;
@@ -224,11 +238,11 @@ export function geese(world, sound) {
       );
     }
   };
-  update.near = (p) =>
+  update.near = (p: Car) =>
     birds.some(
       (b) => Math.hypot(b.o.position.x - p.x, b.o.position.z - p.z) < 8,
     );
-  update.toss = (p) => {
+  update.toss = (p: Car) => {
     const o = bread.clone(),
       a = p.angle + (rand() - 0.5) * 0.3,
       reach = 2 + rand() * 0.8,
@@ -246,7 +260,7 @@ export function geese(world, sound) {
         p.z + Math.cos(p.angle) * 0.4,
       ],
       to: [tx, groundY(tx, tz, p.y + 0.3) + 0.01, tz],
-      time: -gestureTiming.toss.contact,
+      time: -gestureTiming.toss.contact!,
       life: 30,
     });
   };

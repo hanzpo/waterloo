@@ -1,3 +1,7 @@
+import type { MeshStandardMaterial } from "three";
+import type { CityTile, GroundSheet } from "./types.ts";
+import type { Group } from "three";
+import type { Detail, Edge } from "./types.ts";
 import { universityCarterFronts } from "./university-carter-fronts.ts";
 import { universityReginaFronts } from "./university-regina-fronts.ts";
 import { kingUniversityFixtures } from "./king-university-fixtures.ts";
@@ -111,7 +115,7 @@ const sections = [
 
 // A section replaces only the rendered blocks. Keep the original outlines
 // for the chart, street compiler and tree clearance.
-export function kingFrontage(key, data, group, edges, details, road, path) {
+export function kingFrontage(key: string, data: CityTile, group: Group, edges: Edge[], details: Detail[], road: any, path: any) {
   frederickCorners(key, road);
   if (key === "6_8") centralStop(group, edges, details, road);
   if (key === "7_10") frederickStation(group, edges);

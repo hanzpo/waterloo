@@ -1,12 +1,13 @@
+import type { GroundSheet } from "./types.ts";
 // The park mesh cuts diagonally across the hotel's drive. These fills follow
 // its surveyed grass triangles and end at its existing asphalt and parking.
-function slope(sheet, ring) {
+function slope(sheet: GroundSheet, ring: number[][]) {
   const start = sheet.position.length;
   sheet.polygon(ring, ring[0][2]);
   for (let i = 1; i < ring.length; i++) sheet.position[start + i * 3 + 1] = ring[i][2];
 }
 
-export function hotelCourt(road, path) {
+export function hotelCourt(road: GroundSheet, path: GroundSheet) {
   path.polygon([
     [774.57125, 1336.27102], [775.63142, 1337.207], [775.91181, 1340.31737], [780.11462, 1340.01809],
     [779.88586, 1336.34115], [781.19669, 1333.2538], [783.86089, 1330.98399], [786.01412, 1329.99431],

@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import * as T from "three";
 import { Build, textures as t, canvas } from "./build.ts";
 import {
@@ -28,7 +29,14 @@ const silver = 0xaaa9a4,
 const casters = new T.CylinderGeometry(0.034, 0.034, 0.031, 6);
 // An inset grey edge on the movable tops. Each foot terminates in
 // a small black roller, with a deeper silver rail on the outer side.
-function desk(b, { x, z, chairs }) {
+function desk(
+  b: Build,
+  {
+    x,
+    z,
+    chairs,
+  }: { x: number; z: number; chairs: { x: number; z: any; yaw: number }[] },
+) {
   b.box(x, 0.742, z, 0.507, 0.036, 1.367, 0xd8d5cb);
   b.box(x, 0.718, z, 0.503, 0.014, 1.362, 0xaca797);
   b.box(x, 0.676, z, 0.056, 0.075, 1.226, silver, 0, 0, 0, t.painted);
@@ -49,9 +57,9 @@ function desk(b, { x, z, chairs }) {
 // Cross sections of the channelled vinyl back and rounded seat cushion.
 // The outer ribs curl round the occupant. The reverse has no seams.
 function upholstery() {
-  const pos = [],
-    indices = [];
-  function section(pan, profiles) {
+  const pos: number[] = [],
+    indices: number[] = [];
+  function section(pan: boolean, profiles: number[][]) {
     const start = pos.length / 3;
     for (const [i, [y, z, w, curl, depth]] of profiles.entries()) {
       const row = start + i * 8;
@@ -116,10 +124,23 @@ function upholstery() {
   return g;
 }
 const pads = upholstery();
-function executive(b, { x, z, yaw }) {
+function executive(
+  b: Build,
+  { x, z, yaw }: { x: number; z: number; yaw: number },
+) {
   const s = Math.sin(yaw),
     c = Math.cos(yaw);
-  function piece(u, y, v, w, h, d, col, m = t.zinc, tilt = 0) {
+  function piece(
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    col: number,
+    m = t.zinc,
+    tilt = 0,
+  ) {
     b.box(
       x + u * c + v * s,
       y,
@@ -175,10 +196,39 @@ function executive(b, { x, z, yaw }) {
   }
   b.contact(x, z, 0.847, 0.859, 0.013);
 }
-function table(b, { id, x, z, len, width, turned, chairs }) {
+function table(
+  b: Build,
+  {
+    id,
+    x,
+    z,
+    len,
+    width,
+    turned,
+    chairs,
+  }: {
+    id: number;
+    x: number;
+    z: number;
+    len: number;
+    width: number;
+    turned: boolean;
+    chairs: any;
+  },
+) {
   const large = id === 7411;
-  const at = (u, v) => (turned ? [x + v, z + u] : [x + u, z + v]);
-  const item = (u, v, y, w, d, h, color, material) => {
+  const at = (u: number, v: number): [number, number] =>
+    turned ? [x + v, z + u] : [x + u, z + v];
+  const item = (
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    d: number,
+    h: number,
+    color: number,
+    material?: T.Material,
+  ) => {
     const [a, c] = at(u, v);
     b.box(a, y, c, w, h, d, color, turned ? turn : 0, 0, 0, material);
   };
@@ -209,7 +259,7 @@ function table(b, { id, x, z, len, width, turned, chairs }) {
       ? [(c - z) / len + 0.5, (a - x) / width + 0.5]
       : [(a - x) / len + 0.5, (c - z) / width + 0.5],
   );
-  const index = [];
+  const index: number[] = [];
   for (let i = 1; i + 1 < profile.length; i++) index.push(0, i + 1, i);
   b.face(
     profile.map(([a, c]) => [a, 0.754, c]),
@@ -276,11 +326,11 @@ function table(b, { id, x, z, len, width, turned, chairs }) {
   );
   for (const c of chairs) executive(b, c);
 }
-function mic(b, x, y, z) {
+function mic(b: Build, x: number, y: number, z: number) {
   b.pole(x, y - 0.014, z, 0.216, 0.026, 0xb9b8b5);
   b.pole(x, y - 0.028, z, 0.183, 0.009, 0x848382);
 }
-function camera(b, x, y, z, a) {
+function camera(b: Build, x: number, y: number, z: number, a: number) {
   const s = Math.sin(a),
     c = Math.cos(a);
   b.box(x, y, z, 0.234, 0.042, 0.184, gunmetal, a);
@@ -299,8 +349,24 @@ function camera(b, x, y, z, a) {
     t.painted,
   );
 }
-function screen(b, x, z, a, w, span, active) {
-  function part(offset, y, width, h, d, color, m) {
+function screen(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  w: number,
+  span: number,
+  active: boolean,
+) {
+  function part(
+    offset: number,
+    y: number,
+    width: number,
+    h: number,
+    d: number,
+    color: number,
+    m?: T.MeshStandardMaterial,
+  ) {
     b.box(
       x + offset * Math.sin(a),
       y,
@@ -324,10 +390,26 @@ function screen(b, x, z, a, w, span, active) {
   part(0.271, 2.988 - h / 2, w, h, 0.012, active ? 0x8da1ce : 0xe5e5e3);
   part(0.263, 2.966 - h, w + 0.097, 0.051, 0.047, gunmetal);
 }
-function cabinet(b, x, z, a, span, sink = false) {
+function cabinet(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  span: number,
+  sink = false,
+) {
   const c = Math.cos(a),
     s = Math.sin(a);
-  function piece(u, v, y, w, d, h, col, m) {
+  function piece(
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    d: number,
+    h: number,
+    col: number,
+    m?: T.MeshStandardMaterial,
+  ) {
     b.box(x + u * c + v * s, y, z + v * c - u * s, w, h, d, col, a, 0, 0, m);
   }
   piece(0, 0, 0.081, span - 0.082, 0.481, 0.141, gunmetal);
@@ -347,7 +429,14 @@ function cabinet(b, x, z, a, span, sink = false) {
     piece(0.331, -0.045, 1.171, 0.031, 0.033, 0.049, silver, t.zinc);
   }
 }
-function carpet(b, l, t0, r, d, h) {
+function carpet(
+  b: Build,
+  l: number,
+  t0: number,
+  r: number,
+  d: number,
+  h: number,
+) {
   b.floor(
     [
       [l, t0],
@@ -360,24 +449,26 @@ function carpet(b, l, t0, r, d, h) {
   );
   ceiling(b, l, t0, r, d, h);
 }
-let portraits;
+let portraits: T.MeshStandardMaterial;
 // Small monochrome studies on the wall to the left of the screens.
 // Share a single strip of subdued tones. They suggest the sitters at
 // room distance without assigning identities to indistinct faces.
-function portrait(b, x, i) {
+function portrait(b: Build, x: number, i: number) {
   if (!portraits) {
     const map = canvas(512, 80, (g) => {
       // Study each picture as tones, from the window side towards the door.
-      for (const [index, [ground, hair, jacket, highlight, turn]] of [
-        ["#514943", "#b2aaa1", "#322f31", "#e6dcd0", -0.096],
-        ["#565451", "#62594e", "#3a3836", "#c9c1ac", 0.122],
-        ["#534f49", "#b0aba3", "#988d7c", "#e6ded1", 0.083],
-        ["#736d65", "#888477", "#4f4a45", "#ded1bc", 0.011],
-        ["#595951", "#a8a299", "#322f31", "#b7a997", -0.085],
-        ["#a39b90", "#ded6c0", "#6f665c", "#e3d9ca", -0.069],
-        ["#635c54", "#585044", "#444039", "#dfd6c9", 0.172],
-        ["#7b7468", "#463f39", "#352f29", "#ddd7c9", 0.027],
-      ].entries()) {
+      for (const [index, [ground, hair, jacket, highlight, turn]] of (
+        [
+          ["#514943", "#b2aaa1", "#322f31", "#e6dcd0", -0.096],
+          ["#565451", "#62594e", "#3a3836", "#c9c1ac", 0.122],
+          ["#534f49", "#b0aba3", "#988d7c", "#e6ded1", 0.083],
+          ["#736d65", "#888477", "#4f4a45", "#ded1bc", 0.011],
+          ["#595951", "#a8a299", "#322f31", "#b7a997", -0.085],
+          ["#a39b90", "#ded6c0", "#6f665c", "#e3d9ca", -0.069],
+          ["#635c54", "#585044", "#444039", "#dfd6c9", 0.172],
+          ["#7b7468", "#463f39", "#352f29", "#ddd7c9", 0.027],
+        ] as [string, string, string, string, number][]
+      ).entries()) {
         g.save();
         g.translate(index * 64, 0);
         g.beginPath();
@@ -391,8 +482,8 @@ function portrait(b, x, i) {
         g.fillRect(0, 0, 64, 80);
         g.translate(31, 34);
         g.rotate(turn);
-        const brush = (path, tint) => {
-          g.fillStyle = tint;
+        const brush = (path: string, tint: string | number) => {
+          g.fillStyle = tint as any;
           g.fill(new Path2D(path));
         };
         brush(
@@ -439,7 +530,7 @@ function portrait(b, x, i) {
     ],
   );
 }
-function facultyHall(b) {
+function facultyHall(b: Build) {
   const h = 3.168;
   b.floor(
     [
@@ -520,7 +611,7 @@ function facultyHall(b) {
   wallClock(b, 18.678, 2.441, 15.367, pi);
   b.box(16.973, 2.438, 14.875, 0.393, 0.176, 0.127, 0x44704e);
 }
-function deansBoardroom(b) {
+function deansBoardroom(b: Build) {
   const h = 3.016;
   b.floor(
     [
@@ -565,7 +656,7 @@ function deansBoardroom(b) {
     mic(b, 55.214, h, z + 0.655);
   }
 }
-function meetingRoom(b) {
+function meetingRoom(b: Build) {
   const h = 3.014;
   carpet(b, -5.916, 4.56, 0.358, 10.913, h);
   cabinet(b, -2.539, 4.917, 0, 3.465);
@@ -578,7 +669,7 @@ function meetingRoom(b) {
   }
   for (const c of spares) executive(b, c);
 }
-function smallRoom(b) {
+function smallRoom(b: Build) {
   const h = 2.882;
   carpet(b, 68.388, 4.991, 71.604, 10.512, h);
   display(b, 68.49, 1.759, 7.934, turn, 1.51);
@@ -586,7 +677,7 @@ function smallRoom(b) {
   for (const z of [6.407, 8.861]) strip(b, 69.989, h - 0.028, z, 1.87);
   diffuser(b, 69.974, h, 7.604);
 }
-function lobby(b) {
+function lobby(b: Build) {
   for (const { x, z, chairs } of windowStudy) {
     b.box(x, 0.224, -6.951, 1.921, 0.425, 0.646, gunmetal);
     b.box(x, 0.466, -6.951, 1.968, 0.078, 0.681, 0xffffff, 0, 0, 0, maple());
@@ -597,8 +688,8 @@ function lobby(b) {
     for (const c of chairs) swivel(b, c.x, 0.009, c.z, c.yaw);
   }
 }
-export function engineeringFaculty(world) {
-  const list = [
+export function engineeringFaculty(world: World | Build) {
+  const list: [number, (b: Build) => void, number, number, number][] = [
     [7303, facultyHall, 21.98, 8.148, 30],
     [7301, lobby, 33.21, -5.16, 39],
     [7411, deansBoardroom, 53.937, 5.613, 23],

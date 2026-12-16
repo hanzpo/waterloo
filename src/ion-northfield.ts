@@ -3,7 +3,7 @@ import { northfield as island, northfieldGrade } from "./ion-north-route.ts";
 const { deck, dx, dz, length, point } = island;
 const toe = 0.13;
 
-export function northfieldRise(s) {
+export function northfieldRise(s: number) {
   return (
     toe + (deck - toe) * Math.max(0, Math.min(1, s / 6.26, (length - s) / 6.58))
   );
@@ -18,7 +18,7 @@ const curve = [
   [-9, 5.55],
 ];
 
-function eastEdge(s) {
+function eastEdge(s: number) {
   for (let j = 1; j < curve.length; j++) {
     const [b, r] = curve[j];
     if (s > b) continue;
@@ -28,7 +28,7 @@ function eastEdge(s) {
   return 5.55;
 }
 
-export function northfieldLevel(x, z) {
+export function northfieldLevel(x: number, z: number) {
   if (x < 1326 || x > 1384 || z < -2653.9 || z > -2530) return;
   const [s, r] = island.location(x, z);
   if (s > 83.24) return;
@@ -49,12 +49,14 @@ export function northfieldLevel(x, z) {
   if (s <= 81.8 && r >= -5.55 && r <= 7.9) return toe;
 }
 
-export const northfieldReaders = [
-  [5.47, -1, false],
-  [68.64, 1, false],
-  [28.032, -1, true],
-  [30.424, 1, true],
-].map(([s, side, machine]) => {
+export const northfieldReaders = (
+  [
+    [5.47, -1, false],
+    [68.64, 1, false],
+    [28.032, -1, true],
+    [30.424, 1, true],
+  ] as [number, number, boolean][]
+).map(([s, side, machine]) => {
   const [x, z] = point(
     s + (machine ? 0 : side * 0.007),
     machine ? side * 0.422 : 0,
@@ -79,7 +81,7 @@ const benches = [
   [54.697, 0.258, 1.936],
 ];
 
-export function northfieldSeatNear(x, z, y) {
+export function northfieldSeatNear(x: number, z: number, y: number) {
   if (
     x < 1356 ||
     x > 1363 ||

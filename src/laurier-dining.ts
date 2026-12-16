@@ -11,19 +11,19 @@ export const diningDoors = [
   dining.door("WDH", 11.428, -1.414, 0, 2.304, upper, true),
 ].map((door) => ({ ...door, hardware: 0x47342b }));
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1214 || x > 1287 || z < 186 || z > 267) return;
   return dining.local(x, z);
 }
 
-function stairs(u, v) {
+function stairs(u: number, v: number) {
   if (u < -18.126 || u > -15.649 || v < 2.21 || v > 10.464) return;
   const step = Math.min(12, Math.floor((v - 2.21) / 0.293) + 1)
     + Math.max(0, Math.min(12, Math.floor((v - 6.948) / 0.293) + 1));
   return main + step * 0.167;
 }
 
-export function diningLevel(x, z, height = 0) {
+export function diningLevel(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -42,7 +42,7 @@ export function diningLevel(x, z, height = 0) {
     return u >= -22.098 && u <= -16.966 && v >= -3.817 ? 0.143 : 0.114;
 }
 
-export function diningName(x, z, height = 0) {
+export function diningName(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return "";
   const [u, v] = p;

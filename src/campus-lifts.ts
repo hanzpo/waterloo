@@ -1,3 +1,6 @@
+import type { libraryLift } from "./library-lift.ts";
+import type { World } from "./world.ts";
+import type { Player } from "./motion.ts";
 import { installEngineeringLift } from "./engineering-lift.ts";
 import { installPacLift } from "./pac-lift.ts";
 import { installDavisLift } from "./davis-lift.ts";
@@ -20,7 +23,13 @@ import {
 
 // Install each shaft once. The game and offline walker must query the same
 // cars for prompts, passenger motion, camera position and cancellation.
-export function installCampusLifts(world, library) {
+export function installCampusLifts(
+  world: World,
+  library: {
+    update: (p: Player) => void;
+    lift: ReturnType<typeof libraryLift>;
+  },
+) {
   const cars = {
     davisLift: installDavisLift(world),
     engineeringLift: installEngineeringLift(world),
@@ -49,10 +58,10 @@ export function installCampusLifts(world, library) {
       for (const car of shafts) if (car.moving) return car;
     },
     // Skips the lift this player is in, which follows their own ride.
-    watch(peers, dt) {
+    watch(peers: any, dt: number) {
       for (const car of shafts) if (!car.moving) car.watch(peers, dt);
     },
-    at(player) {
+    at(player: Player) {
       for (const car of shafts) if (car.at(player)) return car;
     },
   };

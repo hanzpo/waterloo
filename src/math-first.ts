@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { Build } from "./build.ts";
 import { firstClassFinishes, firstClasses } from "./mc-first-classes.ts";
 import {
   officeCeiling,
@@ -11,22 +13,37 @@ import { staircase } from "./staircase.ts";
 
 // South floor on MC 01 and the overlapping 2085 stair on MC 02. The
 // exterior stair at 1109 and the interior ramp at 1107 meet along 1108.
-export function firstFloor(b, walls) {
+export function firstFloor(b: Build, walls: Walls) {
   const g = walls.between(-1.94, 0.361),
     main = walls.between(1.362, 3.997);
   const hw = 0x3c3c3a,
     panel = 0xe5dfd6;
-  const box = (l, r, n, s, y, h, c) =>
-    b.box((l + r) / 2, (y + h) / 2, (n + s) / 2, r - l, h - y, s - n, c);
+  const box = (
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    y: number,
+    h: number,
+    c: number,
+  ) => b.box((l + r) / 2, (y + h) / 2, (n + s) / 2, r - l, h - y, s - n, c);
   // Leave a full return inside the jamb. Only the hidden core is
   // reduced, so the public wall and collision line remain coincident.
-  function block(l, r, n, s, top = 2.453, material = panel, cut = "") {
+  function block(
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    top = 2.453,
+    material = panel,
+    cut = "",
+  ) {
     g.rect((l + r) / 2, (n + s) / 2, r - l, s - n);
     // The short returns at either end of each exposed face finish the
     // corner. This also closes the two walls thinner than the setback.
     const depth = Math.min(0.156, (r - l) * 0.56, (s - n) * 0.56);
     if (cut) {
-      const ends = (lo, hi, from, to) => {
+      const ends = (lo: number, hi: number, from: number, to: number) => {
         box(lo, hi, from, to, f, 2.322, material);
         box(lo - 0.011, hi + 0.011, from - 0.011, to + 0.011, f, f + 0.108, hw);
       };
@@ -55,7 +72,15 @@ export function firstFloor(b, walls) {
     box(l, r, n, s, f - 0.06, top, material);
     box(l - 0.015, r + 0.015, n - 0.015, s + 0.015, f, f + 0.115, hw);
   }
-  const floor = (l, r, n, s, y = f, m = corridorTile(), holes) =>
+  const floor = (
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    y = f,
+    m = corridorTile(),
+    holes?: number[][][],
+  ) =>
     b.floor(
       [
         [l, n],
@@ -67,7 +92,7 @@ export function firstFloor(b, walls) {
       m,
       holes,
     );
-  function light(x, z, a = 0) {
+  function light(x: number, z: number, a = 0) {
     b.box(x, 2.258, z, 1.811, 0.112, 0.337, 0x78746b, a);
     b.box(x, 2.198, z, 1.746, 0.027, 0.306, 0xffffff, a, 0, 0, t.lit);
   }

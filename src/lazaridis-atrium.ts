@@ -16,9 +16,9 @@ export const studyBays = [
   [3, 25.92, 1],
   [3, 13.56, -1],
 ];
-export const baySide = (sign) => (sign > 0 ? -8.25 : 17.18);
+export const baySide = (sign: number) => (sign > 0 ? -8.25 : 17.18);
 
-export function galleryLevel(u, v, h) {
+export function galleryLevel(u: number, v: number, h: number) {
   if (u < -16.62 || u > 38.71 || v < -12.62 || v > 21.03) return;
   if (u > -8.26 && u < -3.1 && v >= -8.25 && v <= 4) {
     for (const step of gallerySteps) {
@@ -40,7 +40,17 @@ export function galleryLevel(u, v, h) {
       return y - 0.023;
 }
 
-export function galleryChairs(chair) {
+export function galleryChairs(
+  chair: (
+    u: number,
+    v: number,
+    y: number,
+    angle: number,
+    a: number,
+    b: number,
+    floor?: number,
+  ) => void,
+) {
   for (const u of [-7.72, -7.04, -6.36])
     chair(u, -2.896, 0.537, Math.PI, u, -3.67);
   for (const [level, center, sign] of studyBays) {

@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { MeshStandardMaterial } from "three";
 import { canvas } from "./build.ts";
 import { villageGrade } from "./village-grade.ts";
@@ -5,7 +6,7 @@ import { villageGrade } from "./village-grade.ts";
 const ochre = new MeshStandardMaterial({ color: 0xcfa75d });
 const post = 0x3c4142;
 
-function access(g) {
+function access(g: CanvasRenderingContext2D) {
   g.fillStyle = "#477988";
   g.fillRect(0, 0, 128, 128);
   g.fillStyle = g.strokeStyle = "#eeeada";
@@ -26,12 +27,18 @@ function access(g) {
   g.stroke();
 }
 
-function stripe(b, [x, z], [a, c], w, mat = ochre) {
+function stripe(
+  b: Build,
+  [x, z]: number[],
+  [a, c]: number[],
+  w: number,
+  mat = ochre,
+) {
   const l = Math.hypot(a - x, c - z),
     steps = Math.ceil(l / 0.75);
   const u = ((z - c) * w) / (2 * l),
     v = ((a - x) * w) / (2 * l);
-  const p = (i, sign) => [
+  const p = (i: number, sign: number): [number, number] => [
     x + ((a - x) * i) / steps + u * sign,
     z + ((c - z) * i) / steps + v * sign,
   ];
@@ -44,7 +51,7 @@ function stripe(b, [x, z], [a, c], w, mat = ochre) {
     );
   }
 }
-function westCourt(b, sign) {
+function westCourt(b: Build, sign: MeshStandardMaterial) {
   // The two accessible spaces sit at the east end of the island.
   // The unloading aisle along the entrance walk stays open.
   for (const side of [-1, 1]) {
@@ -105,7 +112,7 @@ function westCourt(b, sign) {
     b.walls.between(y - 0.54, y + 0.467).add([x, z], [x, z], 0.198, false);
   }
 }
-export function villageFittings(b) {
+export function villageFittings(b: Build) {
   const sign = new MeshStandardMaterial({ map: canvas(128, 128, access) });
   westCourt(b, sign);
 }

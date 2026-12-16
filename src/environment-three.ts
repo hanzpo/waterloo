@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import { commons } from "./environment-three-commons.ts";
 import { teaching } from "./environment-three-teaching.ts";
 import { DoubleSide, MeshStandardMaterial, Vector3 } from "three";
@@ -23,7 +24,7 @@ const [g, m, third, fourth] = ev3Floors;
 const linen = 0xe8e4db,
   steel = 0x484e51,
   aluminium = 0xa3a7a3;
-const wallColour = {
+const wallColour: Record<string, number> = {
   linen,
   ashlar: 0x9c9486,
   oak: 0xdbcdb7,
@@ -31,7 +32,12 @@ const wallColour = {
   citron: 0xc3ba32,
   slats: 0xc79970,
 };
-function plate(b, plaster, slate, n) {
+function plate(
+  b: Build,
+  plaster: MeshStandardMaterial,
+  slate: MeshStandardMaterial,
+  n: number,
+) {
   const y = ev3Floors[n],
     ring = plates[n],
     cap = ceiling[n];
@@ -69,7 +75,7 @@ function plate(b, plaster, slate, n) {
     else finish.color.setRGB(1.918, 2.087, 2.249);
     finish.roughness = 0.503;
     finish.userData.scale = 2.553;
-    cuts.push(inset);
+    cuts.push(inset as any);
     b.floor(inset, y, finish);
   }
   b.floor(ring, y, slate, cuts);
@@ -78,7 +84,7 @@ function plate(b, plaster, slate, n) {
     for (const polygon of [ring, ...openings[n]]) {
       let last = polygon.at(-1);
       for (const p of polygon) {
-        b.line(last, p, y - 0.19, 0.015, 0.364, linen);
+        b.line(last!, p, y - 0.19, 0.015, 0.364, linen);
         last = p;
       }
     }
@@ -119,7 +125,7 @@ function plate(b, plaster, slate, n) {
       );
   }
 }
-function glazing(b, s) {
+function glazing(b: Build, s: any) {
   const { a, d, b: q, y, head, n } = s;
   const [x, z] = a,
     [u, v] = q,
@@ -174,7 +180,7 @@ function glazing(b, s) {
   }
   if (n === 0) b.line(a, q, y + 1.047, 0.123, 0.041, aluminium, t.zinc);
 }
-function divisions(b, n) {
+function divisions(b: Build, n: number) {
   const y = ev3Floors[n],
     top = ceiling[n];
   for (const p of partitions) {
@@ -190,14 +196,17 @@ function divisions(b, n) {
       b.line(...insetRun(a, r, 0.003), y + 0.061, d + 0.015, 0.117, 0x676668);
   }
 }
-function fixedDoors(world, n) {
+function fixedDoors(world: Pick<World, "group">, n: number) {
   const b = new Build(Infinity);
   const y = ev3Floors[n];
   for (const d of seals) {
     if (d.y !== y) continue;
     const { x, z, width, angle, name } = d;
     const lift = name.endsWith("841") || name.endsWith("842");
-    const front = (u) => [x + Math.sin(angle) * u, z + Math.cos(angle) * u];
+    const front = (u: number): [number, number] => [
+      x + Math.sin(angle) * u,
+      z + Math.cos(angle) * u,
+    ];
     if (lift) {
       const [u, v] = front(0.024);
       b.box(x, 1.084, z, width, 2.167, 0.108, steel, angle, 0, 0, t.zinc);
@@ -300,7 +309,7 @@ function fixedDoors(world, n) {
   group.userData.eyeMax = ceiling[n] + 0.37;
   world.group.add(group);
 }
-function fixtures(b) {
+function fixtures(b: Build) {
   // Recessed strips along each occupied gallery. Lamp centres also
   // anchor the indirect illumination in scripts/lighting/envthree.py.
   for (const [n, xs, zs] of [
@@ -346,7 +355,7 @@ function fixtures(b) {
       [312.078, 316.816, 321.482, 326.12, 331.364, 336.092, 340.747, 345.417],
     ],
     [3, [-99.297, -94.655, -90.109, -85.458], [340.097, 348.915]],
-  ])
+  ] as [number, number[], number[]][])
     for (const x of xs)
       for (const z of zs) {
         b.box(x, ceiling[n] - 0.013, z, 1.237, 0.022, 0.329, 0x5e605f);
@@ -365,7 +374,7 @@ function fixtures(b) {
         );
       }
 }
-export function environmentThree(b) {
+export function environmentThree(b: Build) {
   ev3Walls(b.walls);
   const plaster = new MeshStandardMaterial({
     color: 0xe8e6de,

@@ -7,7 +7,7 @@ const a = (4.3 * Math.PI) / 180;
 const c = Math.cos(a);
 const s = Math.sin(a);
 
-function point(u, v) {
+function point(u: number, v: number): [number, number] {
   return [1048 + c * u + s * v, 1580 - s * u + c * v];
 }
 
@@ -47,12 +47,12 @@ const trees = [
   [-78.5,177.5,8.21], [-99.5,180.5,7.98], [-24.5,188.5,11.76],
 ];
 
-export function carolineTrees(out) {
+export function carolineTrees(out: number[][]) {
   for (const [i, [u, v, h]] of trees.entries()) {
     const [x, z] = point(u, v);
     const tree = i % 4 === 0 ? 1 : 0;
     const size = h / (tree ? 17.222 : 17.872);
-    out.push([x, z, tree, size, i * 2.82, streetHeight(x, z) - 0.02]);
+    out.push([x, z, tree, size, i * 2.82, streetHeight(x, z)! - 0.02]);
   }
 }
 
@@ -103,7 +103,7 @@ const bays = [
 ];
 
 export function carolineBays() {
-  const rows = [[], []];
+  const rows = [[] as any[], [] as any[]];
   for (const [u, v, heading, type, paint] of bays) {
     const [x, z] = point(u, v);
     const yaw = a + (heading * Math.PI) / 180;
@@ -114,7 +114,7 @@ export function carolineBays() {
 }
 
 export function carolineHedges() {
-  const poses = [];
+  const poses: (number | null)[][] = [];
   for (const [u, v, du, dv, count, size] of [
     [-54.15, -57.94, 0, 1.36, 21, 1.05],
     [-51.79, -24.8, 1.34, 0, 32, 0.68],
@@ -126,7 +126,7 @@ export function carolineHedges() {
     for (let i = 0; i < count; i++) {
       if (u === -54.15 && i >= 16 && i <= 18) continue;
       const [x, z] = point(u + du * i, v + dv * i);
-      poses.push([x, z, i * 1.87, size, null, streetHeight(x, z) - 0.051]);
+      poses.push([x, z, i * 1.87, size, null, streetHeight(x, z)! - 0.051]);
     }
   }
   return poses;

@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
+import type { Point } from "./types.ts";
 import { lindenRow, walnutRow } from "./lester-parking.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
@@ -14,7 +17,7 @@ import {
 
 // Plate centres and angles in the Linden Village and Lester Towers models.
 // prettier-ignore
-const signs = [
+const signs: [string, number, number, number, number, number, number][] = [
   ["202",846.1221,7.519,246.8956,1.072,0.37,4.9196],
   ["203",806.8958,7.87,196.7686,1.955,0.332,2.5639],
   ["coco",796.1476,6.938,195.8009,1.206,1.26,3.3493],
@@ -51,21 +54,26 @@ const signs = [
   ["teaart",804.7464,11.093,210.0193,0.961,1.192,3.3493],
 ];
 
-const counters = {
+const counters: Record<string, string[]> = {
   tea: ["CoCo", "FRESH TEA & JUICE", "#d95c21"],
   noodles: ["SONG'S", "LA MIAN", "#982721"],
   kitchen: ["Hey Chefz", "KITCHEN", "#452f29"],
   upper: ["foodie fruitie", "SUSHI  •  ROLLS  •  BENTO", "#206345"],
 };
-function lettering(g, w, h, key) {
-  const rect = (colour, x = 0, y = 0, ww = 1, hh = 1) => {
+function lettering(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  key: string,
+) {
+  const rect = (colour: string, x = 0, y = 0, ww = 1, hh = 1) => {
     g.fillStyle = colour;
     g.fillRect(w * x, h * y, w * ww, h * hh);
   };
   function text(
-    label,
-    y,
-    size,
+    label: string,
+    y: number,
+    size: number,
     colour = "#fff",
     width = 0.935,
     x = 0.5,
@@ -77,7 +85,13 @@ function lettering(g, w, h, key) {
     g.font = face + " " + size * h + "px Arial";
     g.fillText(label, x * w, y * h, w * width);
   }
-  function disc(x, y, r, colour, stroke = false) {
+  function disc(
+    x: number,
+    y: number,
+    r: number,
+    colour: string,
+    stroke = false,
+  ) {
     g.beginPath();
     g.arc(w * x, h * y, Math.min(w, h) * r, 0, 2 * Math.PI);
     if (stroke) {
@@ -235,7 +249,7 @@ function lettering(g, w, h, key) {
   }
 }
 
-export function lesterStreet(b, p) {
+export function lesterStreet(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, towers);
   planWalls(b.walls, mall);
   stairEdges(b.walls, lindenStair);
@@ -250,7 +264,24 @@ export function lesterStreet(b, p) {
       (g, W, H) => lettering(g, W, H, key),
       w < 1.29 ? 160 : w > 3.9 ? 448 : 288,
     );
-  const pad = (rim, y = 0.04) => p.slab(rim, t.path, y);
+  const pad = (
+    rim: [
+      number[] | Point,
+      number[] | Point,
+      number[] | Point,
+      number[] | Point,
+      (number[] | Point)?,
+      Point?,
+      (number[] | Point)?,
+      (number[] | Point)?,
+      Point?,
+      Point?,
+      Point?,
+      Point?,
+      Point?,
+    ],
+    y = 0.04,
+  ) => p.slab(rim, t.path, y);
   const l = linden.point,
     d = chamfer.point,
     v = walnut.point,

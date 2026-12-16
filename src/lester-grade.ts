@@ -2,7 +2,7 @@
 // from Columbia, crests beside 275 and drops almost 7 m to University.
 // Keep distinct gutter, crown and boulevard heights, even on the crest.
 export const lesterNorth = -397.53;
-export const lesterAxis = (z) => 811.532 + 0.0347 * z;
+export const lesterAxis = (z: number) => 811.532 + 0.0347 * z;
 const northX = [
   786, 788, 790, 792, 793, 794, 796, 799, 802, 803, 804, 805, 806, 808, 812,
   816,
@@ -56,7 +56,7 @@ const north = [
 // From the Elora service road to 150 University, use the same number
 // of stations as the existing University survey further south.
 // prettier-ignore
-const south = [
+const south: [number, number[]][] = [
  [-35.766,[796,828,1058,1186, 1156,1138,1146,1140,1161,1390]],
  [-27.781,[824,824,1026,1187, 1151,1131,1137,1129,1156,1416]],
  [-21.02,[843,826,1005,1169, 1145,1118,1122,1115,1141,1411]],
@@ -84,7 +84,7 @@ const south = [
  [119.37,[606,604,603,576, 559,544,549,544,555,536]],
 ];
 
-function profile(z) {
+function profile(z: number) {
   const c = lesterAxis(z);
   let j = 1;
   while (south[j][0] < z) j++;
@@ -105,7 +105,7 @@ function profile(z) {
     975,
   ].map((x, i) => [x, i === 10 ? 0 : (a[i] + (b[i] - a[i]) * f) / 100]);
 }
-function sample(points, x) {
+function sample(points: number[][], x: number) {
   let i = 1;
   while (i < points.length - 1 && points[i][0] < x) i++;
   const [a, h] = points[i - 1],
@@ -115,12 +115,15 @@ function sample(points, x) {
 
 // Extend the WCRI / Society terrain rows beyond their old zero-height
 // boundary. Extra columns at the north end keep Columbia's exact section.
-export function lesterHousing({ z, points }, towers) {
-  const base = points.slice(0, towers ? -5 : -1);
-  const dx = 0.0347 * Math.max(0, z - lesterNorth);
+export function lesterHousing(
+  { z, points }: { z?: number; points?: number[][] },
+  towers: boolean,
+) {
+  const base = points!.slice(0, towers ? -5 : -1);
+  const dx = 0.0347 * Math.max(0, z! - lesterNorth);
   const xs = [766, ...northX.map((x) => x + dx), 832 + dx, 867 + dx, 975];
-  if (z < lesterNorth) {
-    const t = Math.max(0, (z + 445) / (lesterNorth + 445));
+  if (z! < lesterNorth) {
+    const t = Math.max(0, (z! + 445) / (lesterNorth + 445));
     const returnEdge = [
       ...columbiaLester.slice(-3),
       [832, 6.92],
@@ -131,16 +134,16 @@ export function lesterHousing({ z, points }, towers) {
       z,
       points: base.concat(
         xs.map((x) => {
-          const y = x >= 832 ? 0 : sample(points, x);
+          const y = x >= 832 ? 0 : sample(points!, x);
           return [x, x < 808 ? y : y + t * (sample(returnEdge, x) - y)];
         }),
       ),
     };
   }
-  if (z >= -38.062) {
-    const edge = profile(Math.max(z, -35.766));
+  if (z! >= -38.062) {
+    const edge = profile(Math.max(z!, -35.766));
     // Retain Phillip Square's entire building court through x787.
-    edge[3] = base.at(-1);
+    edge[3] = base.at(-1)!;
     // Match the columns on either side of the WCRI survey seam. Joining
     // x748 directly to x787 cut a metre-deep trough through the paved
     // court of 265 Lester. Resample the straight 762–787 bank and keep
@@ -166,11 +169,11 @@ export function lesterHousing({ z, points }, towers) {
     return { z, points: base.concat(extra.map((x) => [x, sample(edge, x)])) };
   }
   let i = 1;
-  while (north[i][0] < z) i++;
+  while (north[i][0] < z!) i++;
   const n = north[i - 1],
     s = north[i];
   const [, rear, west, wg, wl, c, el, eg, east, yard, outer] = n.map(
-    (h, k) => h + ((s[k] - h) * (z - n[0])) / (s[0] - n[0]),
+    (h, k) => h + ((s[k] - h) * (z! - n[0])) / (s[0] - n[0]),
   );
   const ys = [rear, west, wg, wl, c, el, eg, east, yard, outer, 0];
   const breakline = [
@@ -191,12 +194,15 @@ export function lesterHousing({ z, points }, towers) {
 }
 
 // Force both grids to interpolate the same surface on the southern tie.
-export function lesterLot(z, west, xs) {
+export function lesterLot(z: number, west: number[], xs: number[]) {
   const section = [west, ...profile(z)];
   return xs.map((x) => [x, sample(section, x)]);
 }
 
-export function lesterApproach(row, housingGrade) {
+export function lesterApproach(
+  row: any,
+  housingGrade: (x: any, z: any) => number | undefined,
+) {
   const { z, points } = row;
   if (z >= 82.316 && z <= 119.37) points.splice(-11, 11, ...profile(z));
   if (z <= 82.316)
@@ -209,24 +215,33 @@ export function lesterApproach(row, housingGrade) {
 // The survey stops east of Lester. Match the two different return banks
 // there before carrying the generated north-south road over the join.
 // Preserve the measured yards and the entire first and last cross section.
-export function sunviewBank(rows) {
-  const north = rows.find((row) => row.z === -80.03);
-  const south = rows.find((row) => row.z === -13.61);
-  const start = north.points.at(-2)[1],
+export function sunviewBank(
+  rows: { z: number | undefined; points: number[][] }[],
+) {
+  const north = rows.find((row) => row.z === -80.03)!;
+  const south = rows.find((row) => row.z === -13.61)!;
+  const start = north.points.at(-2)![1],
     end = sample(south.points, 879);
   return rows.map(({ z, points }) => {
-    const lower = z >= -38.062;
+    const lower = z! >= -38.062;
     const yard = lower ? [846, sample(points, 846)] : points.at(-3);
-    const x = lower ? 879 : points.at(-2)[0];
+    const x = lower ? 879 : points.at(-2)![0];
     const y =
-      z > north.z && z < south.z
-        ? start + (end - start) * ((z - north.z) / (south.z - north.z))
+      z! > north.z! && z! < south.z!
+        ? start + (end - start) * ((z! - north.z!) / (south.z! - north.z!))
         : sample(points, x);
-    const axis = 919.3 + (z - 3.4) * (z < 3.4 ? 2.9 / 190.5 : 4.2 / 174);
-    const ease = Math.min(1, (z - rows[0].z) / 44, (rows.at(-1).z - z) / 44);
+    const axis = 919.3 + (z! - 3.4) * (z! < 3.4 ? 2.9 / 190.5 : 4.2 / 174);
+    const ease = Math.min(
+      1,
+      (z! - rows[0].z!) / 44,
+      (rows.at(-1)!.z! - z!) / 44,
+    );
     const slope = (y / (975 - x)) * (1 - ease) + 0.014 * ease;
     const centre = (y * (975 - axis)) / (975 - x);
-    const shoulder = (d) => [axis + d, centre - slope * d];
+    const shoulder = (d: number): [number, number] => [
+      axis + d,
+      centre - slope * d,
+    ];
     return {
       z,
       points: [

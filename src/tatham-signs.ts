@@ -1,14 +1,24 @@
+import type { Build } from "./build.ts";
 import { tcLevels } from "./tatham-floor.ts";
 
-function lettering(g, x, y, size, width, text, ink, alignment = "center") {
+function lettering(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  width: number,
+  text: string,
+  ink: string,
+  alignment = "center",
+) {
   g.font = "bold " + size + "px Arial";
   g.textBaseline = "middle";
-  g.textAlign = alignment;
+  g.textAlign = alignment as any;
   g.fillStyle = ink;
   g.fillText(text, x, y, width);
 }
 
-function visitors(g, w, h) {
+function visitors(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 768, h / 284);
   g.fillStyle = "#202022";
   g.fillRect(0, 0, 768, 284);
@@ -25,7 +35,7 @@ function visitors(g, w, h) {
   g.stroke(new Path2D("M601 154L635 180L669 154"));
 }
 
-export function tathamSigns(b) {
+export function tathamSigns(b: Build) {
   const [, y] = tcLevels;
   b.panel(101.479, y + 0.515, 282.207, 2.317, 0.898, 0, visitors, 768);
   b.panel(108.774, y + 2.843, 313.435, 2.979, 0.326, Math.PI / 2, (g, w, h) => {

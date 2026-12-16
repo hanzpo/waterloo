@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { chairShell, chairSled } from "./student-chair.ts";
 import { detail } from "./health-detail.ts";
@@ -7,7 +8,7 @@ const black = 0x1b2026,
   aluminum = 0x8c9292,
   base = 0x393e40,
   ivory = 0xf1eee4;
-const seats = {
+const seats: Record<string, number> = {
   loose: 0x334b51,
   seminar: 0x435960,
   studio: 0x26292a,
@@ -16,12 +17,38 @@ const seats = {
   conference: 0x263139,
   commons: 0x636844,
 };
-function station(b, { x, floor: y, z, angle: a, style, room }, i) {
+function station(
+  b: Build,
+  {
+    x,
+    floor: y,
+    z,
+    angle: a,
+    style,
+    room,
+  }: {
+    x: number;
+    floor: number;
+    z: number;
+    angle: number;
+    style: string;
+    room: number;
+  },
+  i: number,
+) {
   const c = Math.cos(a),
     s = Math.sin(a),
     paired = style === "drafting";
-  const box = (u, h, d, w, H, D, m, tilt = 0) =>
-    b.box(x + c * u + s * d, y + h, z - s * u + c * d, w, H, D, m, a, tilt);
+  const box = (
+    u: number,
+    h: number,
+    d: number,
+    w: number,
+    H: number,
+    D: number,
+    m: number,
+    tilt = 0,
+  ) => b.box(x + c * u + s * d, y + h, z - s * u + c * d, w, H, D, m, a, tilt);
   const h = 0.751,
     x0 = paired ? -0.206 : 0;
   box(0, h + 0.013, 0.442, 0.396, 0.024, 0.148, black);
@@ -59,14 +86,27 @@ function station(b, { x, floor: y, z, angle: a, style, room }, i) {
       state === 2 ? 0xffac64 : 0x9fc16d,
     );
   }
-  if (room === "1002A" && i === 0) {
+  if ((room as any) === "1002A" && i === 0) {
     // ETIS' projector switch sits below the first monitor. It faces the
     // leading station beside the drop screen and lectern.
     box(0.167, 0.912, 0.729, 0.138, 0.049, 0.084, 0x636869);
     box(0.211, 0.913, 0.683, 0.014, 0.016, 0.012, 0xda5831);
   }
 }
-function shell(b, seat, i) {
+function shell(
+  b: Build,
+  seat: {
+    floor: number;
+    id: string;
+    room: number;
+    x: number;
+    y: number;
+    z: number;
+    angle: number;
+    style: string;
+  },
+  i: number,
+) {
   const { x, z, angle: a, style, floor: y } = seat;
   const raised = style === "bar",
     computer = style === "workstation" || style === "drafting";
@@ -89,7 +129,24 @@ function shell(b, seat, i) {
   b.contact(x, z, 0.723, 0.726, y + 0.013, a);
   obstacle(b, x, y, z, 0.419, 0.426, 0.801);
 }
-function table(b, { style, x, floor: y, z, w, d }) {
+function table(
+  b: Build,
+  {
+    style,
+    x,
+    floor: y,
+    z,
+    w,
+    d,
+  }: {
+    style: string;
+    x: number;
+    floor: number;
+    z: number;
+    w: number;
+    d: number;
+  },
+) {
   const high = style === "bar",
     power = style === "charge",
     computer = style === "workstation" || style === "drafting";
@@ -113,7 +170,15 @@ function table(b, { style, x, floor: y, z, w, d }) {
     u = vertical ? d : w,
     v = vertical ? w : d,
     angle = vertical ? Math.PI / 2 : 0;
-  const at = (a, k, h, s, H, f, m) =>
+  const at = (
+    a: number,
+    k: number,
+    h: number,
+    s: number,
+    H: number,
+    f: number,
+    m: number,
+  ) =>
     b.box(
       x + (vertical ? k : a),
       h,
@@ -171,10 +236,12 @@ function table(b, { style, x, floor: y, z, w, d }) {
   b.contact(x, z, w + 0.404, d + 0.423, y + 0.005);
   obstacle(b, x, y, z, w, d, top - y);
 }
-export function ev2Furniture(b) {
+export function ev2Furniture(b: Build) {
   for (const room of new Set(ev2Tables.map((d) => d.room))) {
     const tables = ev2Tables.filter((d) => d.room === room);
-    const avg = (k) => tables.reduce((sum, d) => sum + d[k], 0) / tables.length;
+    const avg = (k: string) =>
+      tables.reduce((sum, d) => sum + (d[k as keyof typeof d] as number), 0) /
+      tables.length;
     const h = tables[0].floor;
     const visible = [2069, 2001, 2802, 1014, 1011, "1002A", "2003C"].includes(
       room,

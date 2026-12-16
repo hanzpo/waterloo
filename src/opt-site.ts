@@ -1,22 +1,24 @@
+import type { MeshStandardMaterial } from "three";
+import type { Campus } from "./types.ts";
 import { columns, rows } from "./opt-survey.ts";
 
 const west = columns[0],
-  east = columns.at(-1);
+  east = columns.at(-1)!;
 const north = rows[0][0],
-  south = rows.at(-1)[0];
-export const optCut = [
+  south = rows.at(-1)![0];
+export const optCut: [number | undefined, number][] = [
   [west, north],
   [east, north],
   [east, south],
   [west, south],
 ];
 
-export function optSite(x, z) {
+export function optSite(x: number, z: number) {
   return x >= west && x <= east && z >= north && z <= south;
 }
 
 // The grass and the drive both split each survey cell from NW to SE.
-export function optGrade(x, z) {
+export function optGrade(x: number, z: number) {
   if (!optSite(x, z)) return;
   let i = 0,
     j = 0;
@@ -33,8 +35,12 @@ export function optGrade(x, z) {
   );
 }
 
-export function optGround(b, grass, data) {
-  const point = (row, i) => [columns[i], row[i + 1] - 0.018, row[0]];
+export function optGround(b: any, grass: MeshStandardMaterial, data: Campus) {
+  const point = (row: number[], i: number): [number, number, number] => [
+    columns[i],
+    row[i + 1] - 0.018,
+    row[0],
+  ];
   for (let j = 1; j < rows.length; j++) {
     const a = rows[j - 1],
       c = rows[j];
@@ -110,11 +116,20 @@ const lanes = new Set([
   186.48, 88.82, 122.84, 113.68, 117.99, 51.79, 52.01, 225.43, 206.44, 197.44,
   202.71, 160.02, 284.84,
 ]);
-export function optPath(type, p) {
-  const [x, z] = p[0];
-  if (z > -471 || z < -769 || x < 29 || x > 310) return false;
-  if (type === "service") return lanes.has(x);
-  if (type === "footway") return walks.has(x);
+export function optPath(
+  type: string,
+  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+) {
+  const [x, z] = p[0]!;
+  if (
+    (z as number) > -471 ||
+    (z as number) < -769 ||
+    (x as number) < 29 ||
+    (x as number) > 310
+  )
+    return false;
+  if (type === "service") return lanes.has(x as any);
+  if (type === "footway") return walks.has(x as any);
   if (type === "steps") return x === 43.85 || x === 100.57;
   return type === "path" && x === 52.47;
 }

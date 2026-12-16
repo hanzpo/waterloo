@@ -1,3 +1,5 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { Build } from "./build.ts";
 const east = 0.84,
   west = -58.38,
   back = -49.9;
@@ -7,7 +9,7 @@ const fascia = 0x6d828d,
   shade = 0x454749,
   cap = 0x8498a0;
 
-function pier(f, l, r, h, d, lamp) {
+function pier(f: Frontage, l: number, r: number, h: number, d: number, lamp: number) {
   const mid = (l + r) / 2,
     base = lamp - 0.324,
     high = lamp + 0.324;
@@ -19,7 +21,7 @@ function pier(f, l, r, h, d, lamp) {
   if (h - high < 0.8) f.panel(l, r, high, h, "pier", d, 0xffffff, (h - high) / 1.35);
   else f.bays(l, r, high, h, 1, Math.round((h - high) / 1.35), "pier", d);
 }
-function reveal(g, f, x, d, from, to, y, h, skin) {
+function reveal(g: any, f: Frontage, x: number, d: number, from: number, to: number, y: number, h: number, skin: string) {
   const a = f.point(x, from),
     b = f.point(x, to);
   g.side(
@@ -32,7 +34,7 @@ function reveal(g, f, x, d, from, to, y, h, skin) {
     Math.max(1, Math.round((h - y) / 3.14)),
   );
 }
-function arch(g, f, l, r, side = false) {
+function arch(g: any, f: Frontage, l: number, r: number, side = false) {
   const m = side ? 1.1 : 1.24,
     left = l + m,
     right = r - m;
@@ -68,18 +70,18 @@ function arch(g, f, l, r, side = false) {
   ])
     reveal(g, f, x, sign, -0.09, 0, 8.405, 9.43, "brick");
 }
-function panel(f, l, r) {
+function panel(f: Build, l: number, r: number) {
   f.panel(l, r, 4.55, 4.68, fascia);
-  f.panel(l, r, 4.68, 8.405, "stucco");
+  f.panel(l, r, 4.68, 8.405, "stucco" as any);
   f.box(l === 0 ? 0.21 : l, r, 8.405, 8.76, -0.21, 0.24, "metal", fascia, true);
   f.panel(r, l, 7.05, 8.405, 0x8f887f, -0.09);
 }
-function glazing(f, l, r, skin, tint) {
+function glazing(f: any, l: string | number, r: string | number, skin: string, tint?: any) {
   if (skin !== "entry") f.panel(l, r, -0.06, 0.44, "slab", 0, 0xffe0bd);
   f.panel(l, r, skin === "entry" ? -0.06 : 0.44, 3.66, skin, 0, tint);
   f.panel(l, r, 3.66, 4.55, "metal", 0, 0xd9dee0);
 }
-function front(g) {
+function front(g: any) {
   const f = g.face([east, south], [east, north]);
   for (const [l, r] of [
     [0, 1.4],
@@ -112,7 +114,7 @@ function front(g) {
     [23.28, 25.61, "two"],
     [26.85, 32.9, "four"],
     [33.96, 36.96, "two"],
-  ]) {
+  ] as [number, number, string][]) {
     glazing(f, l, r, skin);
     f.box(l + 0.015, r - 0.015, 3.66, 3.88, 0, 1.29, shade, 0x373b3c);
   }
@@ -141,7 +143,7 @@ function front(g) {
     g.stop(f.point(l, d), f.point(r, d));
   }
 }
-function parkingFace(g) {
+function parkingFace(g: any) {
   const f = g.face([east, north], [west, north]);
   for (const [l, r] of [
     [0, 18.6],
@@ -178,7 +180,7 @@ function parkingFace(g) {
   g.stop([west, north], [east, north], 8.76);
   for (const a of [18.6, 38.5]) g.stop(f.point(a, 0.34), f.point(a + 1.1, 0.34));
 }
-function service(g) {
+function service(g: any) {
   const { deck, stop, unit } = g;
   for (const [a, b] of [
     [
@@ -230,7 +232,7 @@ function service(g) {
   unit(-44.13, 9.95, 7.05, 1.81, 2.39, 0.98);
   g.block(-40.34, 35.78, -39.98, 36.14, 7.05, 13.34, shade, cap);
 }
-export function grocer(g) {
+export function grocer(g: any) {
   front(g);
   parkingFace(g);
   service(g);

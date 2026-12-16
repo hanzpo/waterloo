@@ -8,7 +8,7 @@ const c = Math.cos(bearing), s = Math.sin(bearing);
 
 // The entrance, stairs and ramp follow King. The long window wall turns
 // to follow University, so the rest of the floor uses the survey polygons.
-export function king248Approach(n, t) {
+export function king248Approach(n: number, t: number) {
   return king248.point(c * n - s * t, s * n + c * t);
 }
 
@@ -17,12 +17,12 @@ export const king248Doors = [{
   hardware: 0x7a7b76,
 }];
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1633 || x > 1685 || z < 187 || z > 218) return;
   return king248.local(x, z);
 }
 
-export function king248Level(x, z) {
+export function king248Level(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -43,7 +43,7 @@ export function king248Level(x, z) {
   if (onPlan(u, v, service)) return 0.076;
 }
 
-export function king248Name(x, z) {
+export function king248Name(x: number, z: number) {
   const p = site(x, z);
   return p && onPlan(...p, floor) ? "RBC Royal Bank · King and University" : "";
 }

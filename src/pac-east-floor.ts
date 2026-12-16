@@ -53,7 +53,7 @@ export const eastHigh=flight([32.692,upperEast,-22.012],[27.159,galleryLevel,-22
 export const northHigh=flight([24.761,upperEast,-29.856],[24.761,galleryLevel,-24.767],2.466,17);
 export const flightsEast=[diagonal,eastArm,northArm,eastHigh,northHigh];
 
-function door(portal,u,v,a,w,level,more={}){
+function door(portal: string,u: number,v: number,a: number,w: number,level: number,more: { single?: boolean; blind?: boolean; poolGlass?: boolean; poolColour?: number; banks?: number; post?: number }={}){
  return {...pacFrame.door("PAC",u,v,a,w,level,true),kind:"pool",portal,clear:w-.116,swing:1,kickPlate:true,...more};
 }
 const opaque = { single:true, blind:true };
@@ -74,7 +74,7 @@ export const eastDoors=[
  door("3808c",26.218,-21.34,0,1.149,galleryLevel,{single:true}),
 ];
 
-export function eastLevel(u,v,y) {
+export function eastLevel(u: number,v: number,y: number) {
  if(changingRoom(u,v,y))return courtLevel;
  if(y<-1.07 && u>=23.96 && u<25.853 && v>=-14.48 && v<17.988)return courtLevel;
  if(u<19.94 || u>44.14 || v< -37.49 || v> -14.48)return;
@@ -92,7 +92,7 @@ export function eastLevel(u,v,y) {
  if(y>=-1.07 && onPlan(u,v,middleWing))return upperEast;
  if(y<=-1.07 && onPlan(u,v,lowerWing))return courtLevel;
 }
-export function eastRoom(u,v,y) {
+export function eastRoom(u: number,v: number,y: number) {
  const change=changingRoom(u,v,y);
  if(change)return "PAC "+change+" · Change room";
  const h=eastLevel(u,v,y);
@@ -101,7 +101,7 @@ export function eastRoom(u,v,y) {
    return u>37.82 ? "PAC 3 · 3812":"PAC 3 · East elevator";
  return h>=galleryLevel-.06?"PAC 3 · East gallery":Math.abs(h-upperEast)<.06?"PAC 2 · East foyer":h<courtLevel+.06?"PAC 1 · East":"PAC · East stairs";
 }
-export function eastCap(u,v,y){
+export function eastCap(u: number,v: number,y: number){
  if(changingRoom(u,v,y) || (y < -1.07 && u>=37.82 && u<=44.047 && v<=-17.495 && v>=-23.366))return -.207;
  if(y<-1.07 && u>=23.959 && u<25.853 && v>=-14.5 && v<17.988)return .24;
  if(u<19.95 || u>44.14 || v< -37.474 || v> -14.5)return;

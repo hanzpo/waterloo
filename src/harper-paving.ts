@@ -1,5 +1,6 @@
+import type { GroundSheet } from "./types.ts";
 // Ground sheets share the surveyed drive and walkway edges in world metres.
-export function harperPaving(road, path) {
+export function harperPaving(road: GroundSheet, path: GroundSheet) {
   road.polygon([
     [-1793.48, -1368.5], [-1768.18097, -1365.09825], [-1766.48841, -1364.87425], [-1767.23324, -1368.13047],
     [-1768.38397, -1368.27291], [-1792.54, -1371.62],

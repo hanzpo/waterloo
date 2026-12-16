@@ -1,3 +1,5 @@
+import type { SceneMesh } from "./types.ts";
+import type { CanvasTexture, MeshStandardMaterial } from "three";
 import { FrontSide } from "three";
 import { canvas } from "./build.ts";
 import { maple } from "./door-panels.ts";
@@ -37,7 +39,7 @@ const courses = [
   "dmtgptmdtgmpstdmstpdtsgmdtsmt",
   "tdstmdtmtgdmsdmtmtdmstmdtmdst",
 ];
-const chips = {
+const chips: Record<string, string> = {
   u: "#873433",
   r: "#bd3d2b",
   c: "#9f4734",
@@ -52,8 +54,8 @@ const chips = {
   t: "#0e6061",
   d: "#194a50",
 };
-let enamel;
-function scales(c, w, h) {
+let enamel: CanvasTexture;
+function scales(c: CanvasRenderingContext2D, w: number, h: number) {
   c.fillStyle = "#362b22";
   c.fillRect(0, 0, w, h);
   for (const [j, row] of courses.entries()) {
@@ -81,7 +83,11 @@ function scales(c, w, h) {
   }
 }
 
-export function gatheringFinish(o, name, textures) {
+export function gatheringFinish(
+  o: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   if (name.startsWith("Enamel •")) {
     if (!enamel) {
       enamel = canvas(648, 336, scales);
@@ -92,16 +98,70 @@ export function gatheringFinish(o, name, textures) {
     o.material.envMapIntensity = 0.49;
     return;
   }
-  const finishes = {
-    "Pale yellow cedar": ["cedar", 0.739, 0.69, 0.659, 0.393],
-    "Cedar soffit": ["cedar", 0.766, 0.562, 0.423, 0.365],
-    "Cedar chevron": ["cedar", 0.926, 0.786, 0.595, 0.369],
-    "Crushed clay": ["pebbled", 2.809, 1.149, 0.814, 0.75],
-    "Mulched beds": ["humus", 0.767, 0.621, 0.549, 0.734],
-    "Granite screenings": ["pebbled", 1.981, 1.935, 1.765, 0.76],
-    "Circle asphalt": ["road", 1.238, 1.202, 1.159, 0.475],
-    "Precast pads": ["pebbled", 1.984, 1.938, 2.053, 0.272],
-    Gneiss: ["pebbled", 2.135, 2.262, 2.414, 0.962],
+  const finishes: Record<string, [string, number, number, number, number]> = {
+    "Pale yellow cedar": ["cedar", 0.739, 0.69, 0.659, 0.393] as [
+      string,
+      number,
+      number,
+      number,
+      number,
+    ],
+    "Cedar soffit": ["cedar", 0.766, 0.562, 0.423, 0.365] as [
+      string,
+      number,
+      number,
+      number,
+      number,
+    ],
+    "Cedar chevron": ["cedar", 0.926, 0.786, 0.595, 0.369] as [
+      string,
+      number,
+      number,
+      number,
+      number,
+    ],
+    "Crushed clay": ["pebbled", 2.809, 1.149, 0.814, 0.75] as [
+      string,
+      number,
+      number,
+      number,
+      number,
+    ],
+    "Mulched beds": ["humus", 0.767, 0.621, 0.549, 0.734] as [
+      string,
+      number,
+      number,
+      number,
+      number,
+    ],
+    "Granite screenings": ["pebbled", 1.981, 1.935, 1.765, 0.76] as [
+      string,
+      number,
+      number,
+      number,
+      number,
+    ],
+    "Circle asphalt": ["road", 1.238, 1.202, 1.159, 0.475] as [
+      string,
+      number,
+      number,
+      number,
+      number,
+    ],
+    "Precast pads": ["pebbled", 1.984, 1.938, 2.053, 0.272] as [
+      string,
+      number,
+      number,
+      number,
+      number,
+    ],
+    Gneiss: ["pebbled", 2.135, 2.262, 2.414, 0.962] as [
+      string,
+      number,
+      number,
+      number,
+      number,
+    ],
   };
   const finish = finishes[name];
   if (!finish) return;

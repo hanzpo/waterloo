@@ -1,3 +1,6 @@
+import type { Walls } from "./motion.ts";
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { driveTrees, driveWest } from "./seagram-west.ts";
 import * as T from "three";
 import { parkTrees } from "./park-trees.ts";
@@ -23,35 +26,35 @@ import {
 // All adjoining surfaces share the same vertices. The survey has only
 // the top skin, including the outfields, road cuts and the creek bed.
 // Tinting the shared scans keeps the draw list short in each 210 m cell.
-const surfaces = {
-  grass: ["grass", 1, 1, 1],
-  garden: ["humus", 1.23, 1, 0.82],
-  earth: ["humus", 1.45, 1.55, 2.3],
-  field: ["grass", 0.72, 0.92, 0.88],
-  court: ["pebbled", 1.085, 1.953, 1.923],
-  street: ["road", 0.86, 0.86, 0.87],
-  road: ["road", 1, 1, 1],
-  lot: ["road", 1.23, 1.2, 1.13],
-  trail: ["road", 1.46, 1.49, 1.53],
-  stonedust: ["road", 2.87, 2.73, 2.53],
-  stripe: ["road", 6.8, 4.25, 0.96],
-  paint: ["road", 4.7, 4.8, 5.1],
-  access: ["road", 0.23, 1.23, 3.1],
-  timber: ["wood", 0.94, 1.03, 1.17],
-  path: ["path", 1.37, 1.31, 1.19],
-  walk: ["path", 1, 1, 1],
-  gravel: ["ballast", 2.33, 2.02, 1.66],
-  diamond: ["ballast", 3.24, 2.17, 1.68],
-  clay: ["ballast", 2.59, 1.93, 1.42],
-  sand: ["ballast", 4.45, 3.71, 2.86],
-  cobble: ["streambed", 1.62, 1.61, 1.47],
-  marsh: ["humus", 1.1, 1.13, 0.81],
-  water: ["water", 0.72, 1.35, 2.42],
+const surfaces: Record<string, [string, number, number, number]> = {
+  grass: ["grass", 1, 1, 1] as [string, number, number, number],
+  garden: ["humus", 1.23, 1, 0.82] as [string, number, number, number],
+  earth: ["humus", 1.45, 1.55, 2.3] as [string, number, number, number],
+  field: ["grass", 0.72, 0.92, 0.88] as [string, number, number, number],
+  court: ["pebbled", 1.085, 1.953, 1.923] as [string, number, number, number],
+  street: ["road", 0.86, 0.86, 0.87] as [string, number, number, number],
+  road: ["road", 1, 1, 1] as [string, number, number, number],
+  lot: ["road", 1.23, 1.2, 1.13] as [string, number, number, number],
+  trail: ["road", 1.46, 1.49, 1.53] as [string, number, number, number],
+  stonedust: ["road", 2.87, 2.73, 2.53] as [string, number, number, number],
+  stripe: ["road", 6.8, 4.25, 0.96] as [string, number, number, number],
+  paint: ["road", 4.7, 4.8, 5.1] as [string, number, number, number],
+  access: ["road", 0.23, 1.23, 3.1] as [string, number, number, number],
+  timber: ["wood", 0.94, 1.03, 1.17] as [string, number, number, number],
+  path: ["path", 1.37, 1.31, 1.19] as [string, number, number, number],
+  walk: ["path", 1, 1, 1] as [string, number, number, number],
+  gravel: ["ballast", 2.33, 2.02, 1.66] as [string, number, number, number],
+  diamond: ["ballast", 3.24, 2.17, 1.68] as [string, number, number, number],
+  clay: ["ballast", 2.59, 1.93, 1.42] as [string, number, number, number],
+  sand: ["ballast", 4.45, 3.71, 2.86] as [string, number, number, number],
+  cobble: ["streambed", 1.62, 1.61, 1.47] as [string, number, number, number],
+  marsh: ["humus", 1.1, 1.13, 0.81] as [string, number, number, number],
+  water: ["water", 0.72, 1.35, 2.42] as [string, number, number, number],
 };
-function drawTerrain(b, t) {
+function drawTerrain(b: Build, t: Record<string, T.MeshStandardMaterial>) {
   const { points, faces } = parkTerrain();
-  const sheets = new Map(),
-    materials = new Map();
+  const sheets = new Map<string, any>(),
+    materials = new Map<string, any>();
   for (const [kind, row] of Object.entries(faces)) {
     const [type, r, g, blue] = surfaces[kind];
     let material = materials.get(type);
@@ -118,12 +121,12 @@ function drawTerrain(b, t) {
 
 // Only exposed edges are banks. The deck takes precedence at crossings,
 // so a wall cannot cut through the middle of a footbridge.
-function banks(walls) {
+function banks(walls: Walls) {
   const {
     points,
     faces: { water },
   } = parkTerrain();
-  const boundary = new Map();
+  const boundary = new Map<number, number[]>();
   for (let i = 0; i < water.length; i += 3)
     for (let k = 0; k < 3; k++) {
       const a = water[i + k],
@@ -139,7 +142,7 @@ function banks(walls) {
     const rail =
       parkBallast(x, z) !== undefined || parkBallast(u, v) !== undefined;
     const n = Math.ceil(Math.hypot(u - x, v - z) / (rail ? 0.08 : 0.42));
-    const at = (k) => [x + ((u - x) * k) / n, z + ((v - z) * k) / n];
+    const at = (k: number) => [x + ((u - x) * k) / n, z + ((v - z) * k) / n];
     const bank = walls.below(Math.max(points[i][2], points[j][2]) + 2.6);
     let start = 0;
     for (let k = 0; k < n; k++) {
@@ -153,7 +156,7 @@ function banks(walls) {
   }
 }
 
-export function waterlooPark(b, t, data) {
+export function waterlooPark(b: Build, t: Record<string, T.MeshStandardMaterial>, data: Campus) {
   data.trees = data.trees.filter(([x, z]) => !parkArea(x, z) && !driveWest(x,z));
   data.lights = data.lights.filter(([x, z]) => !parkArea(x, z) && !driveWest(x,z));
   parkTrees(data);
@@ -162,7 +165,7 @@ export function waterlooPark(b, t, data) {
   trailApproaches(b, t);
   banks(b.walls);
   perimeterActions(b.actions, outlets.PI[0]);
-  planWalls(b.walls, parkWalls);
+  planWalls(b.walls, parkWalls as any);
   schoolhouse(b);
   potteryWorkshop(b);
   silverFountains(b.group);
@@ -188,7 +191,7 @@ const tones = {
   court: "#51616b",
   clay: "#5d534a",
 };
-export function parkChart(mobile, tracks) {
+export function parkChart(mobile: boolean, tracks: any) {
   const x = -128,
     z = 548,
     w = 1310,
@@ -197,11 +200,11 @@ export function parkChart(mobile, tracks) {
   const scale = mobile ? 0.64 : 1.33;
   chart.width = Math.round(w * scale);
   chart.height = Math.round(h * scale);
-  const g = chart.getContext("2d");
+  const g = chart.getContext("2d")!;
   g.scale(chart.width / w, chart.height / h);
   g.translate(-x, -z);
   const { points, faces } = parkTerrain();
-  const path = (points, color, width) => {
+  const path = (points: number[][], color: string, width: number) => {
     g.beginPath();
     for (const [x, z] of points) g.lineTo(x, z);
     if (width) {
@@ -228,10 +231,10 @@ export function parkChart(mobile, tracks) {
     g.fillStyle = color;
     g.fill();
   }
-  for (const [a, b, w] of parkBridges) path([a, b], "#978b73", w);
+  for (const [a, b, w] of parkBridges) path([a as any, b as any], "#978b73", w as any);
   for (const walk of boardwalks) path(walk, "#978b73", boardwalkWidth);
   for (const track of tracks) {
-    const line = [];
+    const line: any[] = [];
     for (let d = track.park + 84; d < track.junction; d += 4) {
       const { x, z } = track.sample(d);
       line.push([x, z]);
@@ -240,5 +243,5 @@ export function parkChart(mobile, tracks) {
     line.push([end.x, end.z]);
     path(line, "#75c6df", 2);
   }
-  return (g) => g.drawImage(chart, x, z, w, h);
+  return (g: CanvasRenderingContext2D) => g.drawImage(chart, x, z, w, h);
 }

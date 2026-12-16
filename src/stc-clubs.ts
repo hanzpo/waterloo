@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { axes, floorWalls } from "./plan.ts";
 import { scienceFloors } from "./science-levels.ts";
 
@@ -6,17 +7,37 @@ const east = Math.PI / 2,
   west = -east,
   south = 0,
   north = Math.PI;
-const sofa = (x, z, angle, w, pads, fabric) => ({
-  item: "sofa",
-  x,
-  z,
-  angle,
-  w,
-  d: 0.858,
-  pads,
-  fabric,
-});
-const chair = (x, z, angle, fabric) => ({
+export interface Sofa {
+  item: string;
+  x: number;
+  z: number;
+  angle: number;
+  w: number;
+  d: number;
+  pads: number;
+  fabric: string;
+  side?: any;
+}
+
+const sofa = (
+  x: number,
+  z: number,
+  angle: number,
+  w: number,
+  pads: number,
+  fabric: string,
+) =>
+  ({
+    item: "sofa",
+    x,
+    z,
+    angle,
+    w,
+    d: 0.858,
+    pads,
+    fabric,
+  }) as Sofa;
+const chair = (x: number, z: number, angle: number, fabric: string) => ({
   item: "chair",
   x,
   z,
@@ -26,23 +47,47 @@ const chair = (x, z, angle, fabric) => ({
   pads: 1,
   fabric,
 });
-const cabinet = (x, z, angle, w) => ({
-  item: "cabinet",
-  x,
-  z,
-  angle,
-  w,
-  d: 0.43,
-});
-const work = (x, z, angle, w, item = "desk") => ({
-  item,
-  x,
-  z,
-  angle,
-  w,
-  d: 0.726,
-});
-const task = (x, z, angle, side) => ({
+export interface Cabinet {
+  item: string;
+  x: number;
+  z: number;
+  angle: number;
+  w: number;
+  d: number;
+  pads?: any;
+  side?: any;
+}
+
+const cabinet = (x: number, z: number, angle: number, w: number) =>
+  ({
+    item: "cabinet",
+    x,
+    z,
+    angle,
+    w,
+    d: 0.43,
+  }) as Cabinet;
+export interface Work {
+  item: string;
+  x: number;
+  z: number;
+  angle: number;
+  w: number;
+  d: number;
+  pads?: any;
+  side?: any;
+}
+
+const work = (x: number, z: number, angle: number, w: number, item = "desk") =>
+  ({
+    item,
+    x,
+    z,
+    angle,
+    w,
+    d: 0.726,
+  }) as Work;
+const task = (x: number, z: number, angle: number, side: number) => ({
   item: "task",
   x,
   z,
@@ -52,7 +97,19 @@ const task = (x, z, angle, side) => ({
   pads: 1,
   side,
 });
-const coffee = (x, z, w, d) => ({ item: "coffee", x, z, angle: 0, w, d });
+export interface Coffee {
+  item: string;
+  x: number;
+  z: number;
+  angle: number;
+  w: number;
+  d: number;
+  pads?: any;
+  side?: any;
+}
+
+const coffee = (x: number, z: number, w: number, d: number) =>
+  ({ item: "coffee", x, z, angle: 0, w, d }) as Coffee;
 
 // STC 01. Door hand is from the corridor. The narrow fixed light sits
 // opposite the hinge. The clear space in front of a seat is also the
@@ -74,6 +131,14 @@ export const northClubs = [
       task(24.668, 65.762, west, 1),
       cabinet(28.779, 65.992, west, 2.534),
       cabinet(25.493, 64.723, south, 1.897),
+    ] as [
+      ReturnType<typeof sofa>,
+      ReturnType<typeof work>,
+      ReturnType<typeof task>,
+      ReturnType<typeof work>,
+      ReturnType<typeof task>,
+      ReturnType<typeof cabinet>,
+      ReturnType<typeof cabinet>,
     ],
   },
   {
@@ -92,6 +157,13 @@ export const northClubs = [
       work(31.016, 71.053, north, 2.096),
       task(30.662, 70.391, south, -1),
       coffee(32.291, 67.874, 1.153, 0.526),
+    ] as [
+      ReturnType<typeof sofa>,
+      ReturnType<typeof sofa>,
+      ReturnType<typeof cabinet>,
+      ReturnType<typeof work>,
+      ReturnType<typeof task>,
+      ReturnType<typeof coffee>,
     ],
   },
   {
@@ -109,6 +181,13 @@ export const northClubs = [
       work(38.55, 71.052, north, 2.345),
       task(38.151, 70.381, south, -1),
       coffee(37.221, 67.348, 1.127, 0.596),
+    ] as [
+      ReturnType<typeof sofa>,
+      ReturnType<typeof sofa>,
+      ReturnType<typeof cabinet>,
+      ReturnType<typeof work>,
+      ReturnType<typeof task>,
+      ReturnType<typeof coffee>,
     ],
   },
 ];
@@ -126,6 +205,10 @@ export const southClubs = [
       sofa(27.349, 76.317, east, 1.964, 2, "slate"),
       cabinet(29.774, 76.545, west, 2.214),
       coffee(28.714, 77.511, 1.291, 0.499),
+    ] as [
+      ReturnType<typeof sofa>,
+      ReturnType<typeof cabinet>,
+      ReturnType<typeof coffee>,
     ],
   },
   {
@@ -142,6 +225,11 @@ export const southClubs = [
       work(32.507, 77.498, north, 1.559),
       task(32.669, 76.751, south, -1),
       cabinet(33.226, 75.889, west, 1.536),
+    ] as [
+      ReturnType<typeof sofa>,
+      ReturnType<typeof work>,
+      ReturnType<typeof task>,
+      ReturnType<typeof cabinet>,
     ],
   },
   {
@@ -158,6 +246,12 @@ export const southClubs = [
       chair(34.311, 74.063, south + 0.31, "teal"),
       chair(35.287, 77.474, north, "slate"),
       coffee(35.365, 73.948, 0.592, 0.406),
+    ] as [
+      ReturnType<typeof sofa>,
+      ReturnType<typeof sofa>,
+      ReturnType<typeof chair>,
+      ReturnType<typeof chair>,
+      ReturnType<typeof coffee>,
     ],
   },
   {
@@ -173,11 +267,19 @@ export const southClubs = [
       chair(39.814, 77.217, north + 0.306, "teal"),
       work(39.91, 75.211, west, 1.481),
       task(39.297, 75.468, east, 1),
+    ] as [
+      ReturnType<typeof sofa>,
+      ReturnType<typeof chair>,
+      ReturnType<typeof work>,
+      ReturnType<typeof task>,
     ],
   },
 ];
 export const clubs = [...northClubs, ...southClubs];
-export function clubGaps(rooms, sign) {
+export function clubGaps(
+  rooms: (typeof northClubs)[number][] | (typeof southClubs)[number][],
+  sign: number,
+) {
   return rooms.map(({ number, x, hinge }) => [
     number,
     x,
@@ -187,7 +289,7 @@ export function clubGaps(rooms, sign) {
     { hinge, swing: -1 },
   ]);
 }
-export function clubAt(x, z, y) {
+export function clubAt(x: number, z: number, y: number) {
   if (
     Math.abs(y - g) > 0.76 ||
     z <= 64.384 ||
@@ -203,7 +305,7 @@ export function clubAt(x, z, y) {
   );
   if (room) return room.title + " " + room.number;
 }
-export function clubWalls(walls) {
+export function clubWalls(walls: Walls) {
   const band = walls.between(g - 0.172, g + 1.08);
   for (const { column, fittings } of clubs) {
     if (column) band.add(column, column, 0.305);
@@ -213,9 +315,18 @@ export function clubWalls(walls) {
     }
   }
 }
-export const clubSeats = [];
+export const clubSeats: {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  angle: number;
+  approach: number[];
+}[] = [];
 for (const { number, fittings } of clubs) {
-  for (const [j, { x, z, angle, w, pads, side }] of fittings.entries()) {
+  for (const [j, { x, z, angle, w, pads, side }] of (
+    fittings as any[]
+  ).entries()) {
     if (!pads) continue;
     const frame = axes(x, z, angle);
     for (let i = 0; i < pads; i++) {

@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { parkOnSlope } from "./parking-grade.ts";
@@ -32,7 +34,7 @@ export const crossingHedges=[
  [997.191,-466.593,997.651,-476.175,10,.959],
  [902.412,-488.323,903.995,-471.423,13,1.572],
 ];
-const stallZ = (i) => -463.891 - i * 2.86;
+const stallZ = (i: number) => -463.891 - i * 2.86;
 export function crossingBays() {
   const parked = [[], []];
   const paint = [
@@ -62,11 +64,11 @@ export function crossingBays() {
     [114, 4.192, 3.67, 0x303137, 0],
     [122, 7.455, -0.681, 0xafb4b2, 1],
   ]) {
-    const frame = plots[no];
+    const frame = (plots as any)[no];
     parkOnSlope(
       parked,
       car,
-      ...frame.point(x, z),
+      ...(frame.point(x, z) as [any, any]),
       frame.angle + Math.PI,
       colour,
     );
@@ -74,15 +76,23 @@ export function crossingBays() {
   return parked;
 }
 
-export function crossingGrounds(b, p) {
+export function crossingGrounds(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, layers);
-  const patch = (no, l, r, n, s, m = t.path, h = 0.017) => {
-    const { point } = plots[no];
+  const patch = (
+    no: number,
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    m = t.path,
+    h = 0.017,
+  ) => {
+    const { point } = (plots as any)[no];
     p.slab([point(l, n), point(r, n), point(r, s), point(l, s)], m, h);
   };
-  const drive = (no, l, r, n, m = t.path) => {
-    const frame = plots[no];
-    const tip = (u) =>
+  const drive = (no: number, l: number, r: number, n: number, m = t.path) => {
+    const frame = (plots as any)[no];
+    const tip = (u: number) =>
       frame.point(u, (-452.74 - frame.point(u, 0)[1]) / Math.cos(frame.angle));
     p.slab([frame.point(l, n), frame.point(r, n), tip(r), tip(l)], m, 0.012);
   };

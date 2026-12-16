@@ -1,10 +1,15 @@
+import type { SceneMesh } from "./types.ts";
+import type { World } from "./world.ts";
 import * as T from "three";
 
 // A closed door costs one transform per rail and pane when it is built.
 // The same buffers then serve every entrance in the building, including
 // paired doors. Only moving frames rewrite a range of transforms.
-export function collectDoors(world, frames) {
-  const groups = new Map();
+export function collectDoors(world: World, frames: any[]) {
+  const groups = new Map<
+    string,
+    { root: T.Group; items: Map<any, any>; bounds: T.Box3; level: any }
+  >();
   const local = new T.Matrix4(),
     item = new T.Matrix4(),
     inverse = new T.Matrix4(),
@@ -23,12 +28,12 @@ export function collectDoors(world, frames) {
       });
       world.group.add(root);
     }
-    const { root, items, bounds } = groups.get(id);
+    const { root, items, bounds } = groups.get(id)!;
     bounds.expandByPoint(pivot.position);
     pivot.updateMatrixWorld(true);
-    const labels = [];
+    const labels: SceneMesh[] = [];
     frame.transforms = [];
-    pivot.traverse((o) => {
+    pivot.traverse((o: SceneMesh) => {
       if (!o.isMesh) return;
       if (!o.isInstancedMesh) {
         labels.push(o);
@@ -38,13 +43,13 @@ export function collectDoors(world, frames) {
       if (!items.has(key)) items.set(key, { list: [], source: o });
       const batch = items.get(key);
       const swing = frame.leaves.find(
-        ([group]) => group === o.parent || group === o.parent.parent,
+        ([group]: any[]) => group === o.parent || group === o.parent!.parent,
       )?.[0];
       if (swing) inverse.copy(swing.matrixWorld).invert();
       for (let i = 0; i < o.count; i++) {
-        o.getMatrixAt(i, local);
+        (o as any).getMatrixAt(i, local);
         item.multiplyMatrices(o.matrixWorld, local);
-        o.getColorAt(i, color);
+        (o as any).getColorAt(i, color);
         if (swing)
           frame.transforms.push({
             swing,
@@ -59,7 +64,9 @@ export function collectDoors(world, frames) {
     // lettering stays fixed even when both leaves are open.
     frame.labels = [];
     for (const label of labels) {
-      const swing = frame.leaves.find(([leaf]) => leaf === label.parent)?.[0];
+      const swing = frame.leaves.find(
+        ([leaf]: any[]) => leaf === label.parent,
+      )?.[0];
       if (swing)
         frame.labels.push({ label, swing, local: label.matrix.clone() });
       root.attach(label);
@@ -86,15 +93,15 @@ export function collectDoors(world, frames) {
         mesh.setColorAt(i, color);
       }
       mesh.computeBoundingSphere();
-      mesh.boundingSphere.radius += 3;
+      mesh.boundingSphere!.radius += 3;
       batch.mesh = mesh;
       batch.list = null;
       batch.source = null;
       root.add(mesh);
     }
   }
-  const touched = new Set();
-  function update(frame) {
+  const touched = new Set<any>();
+  function update(frame: any) {
     for (const [leaf] of frame.leaves) leaf.updateMatrixWorld(true);
     for (const { label, swing, local } of frame.labels) {
       label.matrix.multiplyMatrices(swing.matrixWorld, local);
@@ -107,7 +114,7 @@ export function collectDoors(world, frames) {
       touched.add(mesh);
     }
   }
-  function flush(player) {
+  function flush(player: T.Vector3) {
     for (const mesh of touched) mesh.instanceMatrix.needsUpdate = true;
     touched.clear();
     for (const { root, bounds, level } of groups.values())

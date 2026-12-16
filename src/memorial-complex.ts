@@ -1,3 +1,6 @@
+import type { CityTile, Edge } from "./types.ts";
+import type { Object3D } from "three";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -8,7 +11,7 @@ import { pavilion } from "./memorial-complex-pavilion.ts";
 import { swimplex } from "./memorial-complex-pool.ts";
 import { mainEntrance } from "./memorial-complex-entrance.ts";
 
-const images = {
+const images: Record<string, number[]> = {
   white: [31, 31, 1, 1],
   blue: [13, 0, 4.5625, 8],
   court: [22, 0, 10, 8],
@@ -44,30 +47,30 @@ for (let i = 0; i < 3; i++) {
 }
 
 const { x, z, angle, base, point } = memorial;
-let material;
+let material: MeshStandardMaterial;
 
-function parts(mesh, edges) {
-  function stop(a, b, h = 14, r = 0.04) {
-    edges.push([...point(...a), ...point(...b), r, base - 2, base + h]);
+function parts(mesh: FrontageMesh, edges: Edge[]) {
+  function stop(a: number[], b: number[], h = 14, r = 0.04) {
+    edges.push([...point(...(a as [number])), ...point(...(b as [number])), r, base - 2, base + h]);
   }
-  function wall(a, b, y, h, skin, n = 1, rows = 1, tint) {
+  function wall(a: number[], b: number[], y: number, h: number, skin: string, n = 1, rows = 1, tint?: number | number[]) {
     mesh.face(a, b).bays(0, Math.hypot(b[0] - a[0], b[1] - a[1]), y, h, n, rows, skin, 0, tint);
   }
-  function side(a, b, h, skin = "base", y = -1.48, n = 1) {
+  function side(a: number[], b: number[], h: number, skin = "base", y = -1.48, n = 1) {
     wall(a, b, y, h, skin, n);
     if (y < 0.21) stop(a, b, h);
   }
-  function deck(l, t, r, b, h, skin = "roof", n = 1, m = 1) {
+  function deck(l: number, t: any, r: number, b: number, h: number | number[], skin = "roof", n = 1, m = 1) {
     const dx = (r - l) / n,
-      dz = (b - t) / m;
+      dz = (b - (t as any)) / m;
     for (let i = 0; i < n; i++)
       for (let j = 0; j < m; j++) {
         const u = l + i * dx,
-          v = t + j * dz;
+          v = (t as any) + j * dz;
         mesh.quad([u, v + dz], [u + dx, v + dz], [u + dx, v], [u, v], h, h, skin);
       }
   }
-  function block(l, t, r, b, y, h, skin, cap = "roof", closed = false) {
+  function block(l: number, t: number, r: number, b: number, y: number | number[], h: number | number[], skin: string, cap = "roof", closed = false) {
     const f = mesh.face([l, t], [r, t]);
     f.panel(0, r - l, y, h, skin, b - t);
     f.panel(r - l, 0, y, h, skin);
@@ -76,7 +79,7 @@ function parts(mesh, edges) {
     deck(l, t, r, b, h, cap);
     if (closed) deck(l, b, r, t, y, skin);
   }
-  function rail(a, b, h, y, tint) {
+  function rail(a: number[], b: number[], h: number, y: number, tint: string | number) {
     const f = mesh.face(a, b),
       u = f.length;
     const n = Math.ceil(u / 2.28);
@@ -99,7 +102,7 @@ function parts(mesh, edges) {
   return { ...mesh, side, stop, run: wall, deck, block, rail };
 }
 
-export function memorialComplex(key, data, group, edges) {
+export function memorialComplex(key: string, data: CityTile, group: Object3D, edges: Edge[]) {
   if (key !== "1_2") return data;
   if (!material) {
     const map = texture("art/MemorialComplex");
@@ -113,7 +116,7 @@ export function memorialComplex(key, data, group, edges) {
   swimplex(kit);
   mainEntrance(kit);
   pavilion(kit);
-  const object = mesh.finish("Waterloo Memorial Recreation Complex");
+  const object = mesh.finish("Waterloo Memorial Recreation Complex")!;
   object.position.set(x, base, z);
   object.rotation.y = angle;
   object.updateMatrix();

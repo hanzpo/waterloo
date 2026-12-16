@@ -18,11 +18,11 @@ const lobbies=[
   [112,-.146,.061,1.113,-1.731,1.693,-4.001,10.696,1.614,2.512],
   [118,-.936,-.941,1.081,-1.973,.298,-5.372,8.876,.94,2.316]
 ];
-export const crossingLabel = (no) =>
+export const crossingLabel = (no: number) =>
   no === 110 ? "Columbia Crossing" : no + " Columbia Street West";
 export const crossingEntries = lobbies.map(
   ([no, u, v, width, , , , y, r, length]) => {
-    const frame = crossingPlots[no];
+    const frame = (crossingPlots as any)[no];
     return [
       crossingLabel(no),
       ...frame.point(u, v),
@@ -34,10 +34,10 @@ export const crossingEntries = lobbies.map(
     ];
   },
 );
-export function crossingInterior(x, z, level) {
+export function crossingInterior(x: number, z: number, level: boolean) {
   if (x < 890 || x > 986 || z < -468 || z > -460) return;
   for (const [no, , front, , l, r, back, floor] of lobbies) {
-    const [u, v] = crossingPlots[no].local(x, z);
+    const [u, v] = (crossingPlots as any)[no].local(x, z);
     if (l <= u && u <= r && back <= v && v <= front)
       return level ? floor : crossingLabel(no);
   }

@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { planWalls } from "./plan-walk.ts";
 import { onPlan } from "./plan.ts";
 import { rooms, entries, aisleSeats } from "./e2-plan.ts";
@@ -11,16 +13,17 @@ export const floors2 = [-1.68, 2.03, 5.74, 9.45];
 const [one, two, three, four] = floors2;
 const west = -0.204;
 const shop = 1.148;
-const between = (x, a, b) => x >= a && x <= b;
-const slope = (x, a, b, h, k) =>
+const between = (x: number, a: number, b: number) => x >= a && x <= b;
+const slope = (x: number, a: number, b: number, h: number, k: number) =>
   h + (k - h) * Math.min(1, Math.max(0, (x - a) / (b - a)));
-const near = (y, a, b) => (Math.abs(y - a) <= Math.abs(y - b) ? a : b);
+const near = (y: number, a: number, b: number) =>
+  Math.abs(y - a) <= Math.abs(y - b) ? a : b;
 const chairAt = roomSeats("E2", rooms, aisleSeats);
-export function e2SeatNear(x, z, y) {
+export function e2SeatNear(x: number, z: number, y: number) {
   if (x < 198.901 || x > 316.444 || z < 92.43 || z > 221.17) return;
   return chairAt(x, z, y);
 }
-function doorFinish(id) {
+function doorFinish(id: number) {
   if ([1762, 1786, 1728, 1713, 2350, 2340, 1792, 1717].includes(id))
     return 0x456e96;
   if ([1736, 1732, 1737, 1733, 1731, 1779, 1782, 1783, 3356].includes(id))
@@ -45,7 +48,7 @@ export const e2Doors = entries.map(([id, x, z, y, angle, width, usage]) => {
     room: teaching ? id : undefined,
     kind: teaching ? "lecture" : undefined,
     // Corridor blue, green and the occasional wood door from the tour.
-    finish: teaching ? doorFinish(id) : undefined,
+    finish: teaching ? doorFinish(id as number) : undefined,
     storey: teaching ? floors2.indexOf(y) + 1 : undefined,
   };
 });
@@ -59,8 +62,8 @@ e2Doors.push({
   internal: true,
   kind: "workshop",
   name: "E3 workshop passage",
-});
-export function e2Walls(walls) {
+} as any);
+export function e2Walls(walls: Walls) {
   planWalls(walls, layers);
 }
 
@@ -74,16 +77,16 @@ const passage = [
   [199.361, 161.15],
   [202.349, 156.863],
 ];
-function westSteps(x, z, h) {
+function westSteps(x: number, z: number, h: number) {
   // Two stacked switchbacks. The first landing is also an exterior door.
-  const pair = (b, half, t) =>
+  const pair = (b: number, half: number, t: number) =>
     x < 200.639
       ? slope(z, 146.52, 150.267, t, half)
       : slope(z, 146.52, 150.267, b, half);
   return near(h, pair(one, west, two), pair(two, 3.885, three));
 }
 
-function centralSteps(x, z, h) {
+function centralSteps(x: number, z: number, h: number) {
   // The stair from the gallery is straight with a short level pause.
   // Above that it doubles back, leaving a narrow route to the south wing.
   if (x < 261.46 || x > 264.824 || z < 148.682 || z > 157.956) return;
@@ -100,7 +103,7 @@ function centralSteps(x, z, h) {
   return near(h, lower, upper);
 }
 
-function workshopLanding(x, z, h) {
+function workshopLanding(x: number, z: number, h: number) {
   if (!between(x, 255.67, 262.573) || z > 107.54) return;
   if (z <= 95.894 && (x < 261.142 || h > 0.338 || z < 92.434)) return shop;
   if (x >= 261.142) return;
@@ -110,7 +113,7 @@ function workshopLanding(x, z, h) {
   // The bottom corridor passes under the rising end of the ramp.
   return h < 0.3 && z > 101.44 ? one : slope(z, 95.894, 107.541, shop, two);
 }
-function roofSteps(x, z, h) {
+function roofSteps(x: number, z: number, h: number) {
   if (h < 3.51 || !between(z, 141.139, 143.775)) return;
   for (const [left, right] of [
     [257.838, 261.86],
@@ -121,7 +124,7 @@ function roofSteps(x, z, h) {
   }
 }
 
-function wing(x, z, h) {
+function wing(x: number, z: number, h: number) {
   if (between(x, 260.49, 264.93) && between(z, 221.162, 224.336)) {
     const u = slope(x, 261.972, 264.927, 0, z < 222.735 ? -1.855 : 1.855);
     return near(h, 0.175 + u, 3.885 + u);
@@ -138,7 +141,7 @@ function wing(x, z, h) {
   if (h > 0.641 && z > 226.58 && z <= 237.944 && between(x, 264.304, 268.267))
     return near(h, two, three);
 }
-function interior(x, z, h) {
+function interior(x: number, z: number, h: any) {
   if (x < 191.35 || x > 316.447 || z < 91.992 || z > 237.944) return;
   if (x < 198.901) {
     if (h > 4 && between(z, 143.89, 146.44))
@@ -181,11 +184,11 @@ function interior(x, z, h) {
     return four;
   return near(h, near(h, one, two), three);
 }
-export function e2Level(x, z, h = 0) {
+export function e2Level(x: number, z: number, h: number | Matrix4 = 0) {
   if (z < 91.992 && between(x, 259.466, 262.53)) return;
   return interior(x, z, h) ?? e2Grade(x, z);
 }
-export function e2Location(x, z, h = 0) {
+export function e2Location(x: number, z: number, h = 0) {
   const y = interior(x, z, h);
   if (y === undefined) return;
   if (x < 198.901) return "E2 · Physics bridge";

@@ -1,14 +1,17 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 const cream = 0xe2d9c8;
 const coal = 0x3e4243;
 const shadows = [0xaeb5bb, 0xc5c4c1, 0xcacec6, 0xb9c8c9];
 
-function windows(f, count, y, top, skin, inset = 0.32) {
+function windows(f: Frontage, count: number, y: number, top: number, skin: string, inset = 0.32) {
   const step = f.length / count;
   for (let j = 0; j < count; j++)
     f.panel(j * step + inset, (j + 1) * step - inset, y, top, skin, 0.044, shadows[j % 4]);
 }
 
-export function offices({ mesh, p, block, sides }) {
+export interface Options { mesh: FrontageMesh; p: (a: number, b: number) => any; block: (a: number, start: number, c: number, end: number, e: number, f: number, g: string, h: number, v8: string, v9?: boolean, v10?: number) => any; sides: (shell: any, b: number, c: number, d: string, e: number, f: boolean, g: number) => any }
+
+export function offices({ mesh, p, block, sides }: Options) {
   const shell = [
     p(35.72, 0), p(4.24, 0), p(4.24, 3.04), p(0.1, 3.04), p(0.1, 7.22),
     p(-2.25, 7.22), p(-2.25, 13.07), p(-3.06, 13.07), p(-3.06, 26.62),
@@ -34,7 +37,9 @@ export function offices({ mesh, p, block, sides }) {
     block(x, z, x + 1.61, z + 1.35, 3.92, 4.79, "vent", 0xbebcb8, "metal");
 }
 
-export function habilitation({ mesh, p, block, sides }) {
+export interface OptionsParts { mesh: FrontageMesh; p: (a: number, b: number) => any; block: (a: number, b: number, c: number, d: number, e: number, f: number, g: string, h: number | null, v8: string, v9?: boolean) => any; sides: (shape: any, b: number, c: number, d: string, e: number, f: boolean, g: number) => any }
+
+export function habilitation({ mesh, p, block, sides }: OptionsParts) {
   const shape = [
     p(12.78, 10.58), p(-20.39, 10.58), p(-20.39, 31.31), p(-13.88, 31.31),
     p(-7.85, 37.31), p(-0.41, 37.31), p(4.84, 31.4), p(12.78, 31.4),
@@ -58,7 +63,9 @@ export function habilitation({ mesh, p, block, sides }) {
   block(-15.42, 26.38, -13.93, 28.15, 3.41, 4.21, "vent", null, "metal");
 }
 
-export function university119({ mesh, block, rect, sides }) {
+export interface OptionsParts2 { mesh: FrontageMesh; block: (a: number, b: number, c: number, d: number, e: number, f: number, g: string, h: number, v8: null, v9: boolean) => any; rect: (a: number, b: number, c: number, d: number) => any; sides: (eaves: any, b: number, c: number, d: number) => void }
+
+export function university119({ mesh, block, rect, sides }: OptionsParts2) {
   const [front, west, back, east] = block(0, 0, 24.93, 11.12, -0.07, 7.91,
     "clinker", 0xd7c2b3, null, true);
   for (const f of [front, west, back, east]) {
@@ -82,7 +89,7 @@ export function university119({ mesh, block, rect, sides }) {
   mesh.cap(ridge, 9.91, "metal", coal);
 }
 
-function showroom({ block }) {
+function showroom({ block }: { block: (a: number, b: number, c: number, d: number, e: number, f: number, g: string, h: number, v8: string, v9: boolean, v10?: number) => any }) {
   const [, side, front] = block(-3.03, 16.74, 11.51, 23.43, -0.06, 3.66,
     "buff", 0xefdfd6, "roof", true, 0);
   const merch = ["tire", "yoko", "toyo"];
@@ -103,7 +110,7 @@ function showroom({ block }) {
     block(a, 23.59, a + 2.12, 24.18, -0.03, 0.33, "base", 0x918579, "garden", true);
 }
 
-export function marsland(lot) {
+export function marsland(lot: any) {
   const { mesh, p, block, rect, sides } = lot;
   const [, aim] = block(-3.03, 0.76, 11.51, 16.74, -0.06, 4.98, "panel", cream, "roof", true);
   aim.panel(6.95, 14.59, 2.17, 4.61, "tire", 0.048);
@@ -121,7 +128,7 @@ export function marsland(lot) {
     shop.panel(x, x + 2.47, 0.26, 2.69, "shop", 0.042);
     if (x < 44) shop.panel(x + 2.47, x + 4.71, 0.26, 2.69, "glass", 0.047);
   }
-  for (const [x, number] of [[11.02, "n136"], [35.21, "n140"]]) {
+  for (const [x, number] of [[11.02, "n136"], [35.21, "n140"]] as [number, string][]) {
     shop.panel(x, x + 1.59, 0.03, 2.82, "entry", 0.076);
     shop.panel(x + 0.22, x + 1.38, 2.95, 3.48, number, 0.09);
   }

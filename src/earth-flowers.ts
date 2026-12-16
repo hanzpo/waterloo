@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { texture, textures as t } from "./build.ts";
 import { earthGrade } from "./earth-grade.ts";
@@ -6,7 +7,7 @@ import { arcadeBowls } from "./earth-underpass.ts";
 // Two views of the hanging planting, baked from EIT-flowers.blend.
 // Fold the outside along the lip of the pot and tilt the ends back.
 // Keep the central mound closed from the upper floors of Physics.
-export function arcadePlanting(b) {
+export function arcadePlanting(b: Build) {
   const petals = new MeshStandardMaterial({
     name: "Physics Walk planting",
     map: texture("art/Arcade-petunias"),
@@ -17,10 +18,17 @@ export function arcadePlanting(b) {
   });
   // Along a strip, the bottom trail lies against the bowl, the middle
   // leaves spill over the rim and the blossoms turn in towards the crown.
-  function bend({ x, z, base, r }, angle, second, flip, lift, reach) {
-    const pts = [],
-      uv = [],
-      tri = [];
+  function bend(
+    { x, z, base, r }: { x: number; z: number; base: number; r: number },
+    angle: number,
+    second: boolean,
+    flip: boolean,
+    lift: number,
+    reach: number,
+  ) {
+    const pts: number[][] = [],
+      uv: number[][] = [],
+      tri: number[] = [];
     const c = Math.cos(angle),
       s = Math.sin(angle);
     for (const [v, h, depth, span] of [
@@ -73,7 +81,7 @@ export function arcadePlanting(b) {
         [x + d, z + d],
         [x + d, z - d],
         [x - d, z - d],
-      ].map(([a, b]) => [a, earthGrade(a, b) + 0.034, b]),
+      ].map(([a, b]) => [a, earthGrade(a, b)! + 0.034, b]),
       t.contact,
       [
         [0, 0],

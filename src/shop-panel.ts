@@ -1,7 +1,20 @@
+import type { Material } from "three";
+import type { Build } from "./build.ts";
+import type { Frame } from "./plan.ts";
+import type { lowerRegisters } from "./corner-floor.ts";
+import type { eloraRegisters } from "./elora-floor.ts";
+import type { iconRegisters } from "./icon-floor.ts";
+import type { courtRegisters } from "./court-floor.ts";
+import type { westRegisters } from "./west-plaza-floor.ts";
 import { byId } from "./places.ts";
 import { PI } from "./build.ts";
 const white = "#efebe4";
-export function pen(g, colour, path, width) {
+export function pen(
+  g: CanvasRenderingContext2D,
+  colour: string | CanvasGradient,
+  path: string,
+  width?: number,
+) {
   const p = new Path2D(path);
   if (width) {
     g.lineWidth = width;
@@ -15,12 +28,12 @@ export function pen(g, colour, path, width) {
   }
 }
 export function word(
-  g,
-  s,
-  x,
-  y,
-  size,
-  w,
+  g: CanvasRenderingContext2D,
+  s: string,
+  x: number,
+  y: number,
+  size: number,
+  w: number,
   colour = white,
   font = "bold @ Arial",
 ) {
@@ -30,23 +43,40 @@ export function word(
   g.fillStyle = colour;
   g.fillText(s, x, y, w);
 }
-export function tile(g, w, h, c) {
+export function tile(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  c: CanvasGradient | string,
+) {
   g.fillStyle = c;
   g.fillRect(0, 0, w, h);
 }
-export function relief(g) {
+export function relief(g: CanvasRenderingContext2D) {
   g.shadowColor = "#000b";
   g.shadowBlur = 4;
   g.shadowOffsetY = 4;
   g.shadowOffsetX = 2;
 }
-export function circle(g, x, y, r, c) {
+export function circle(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  c: string | CanvasGradient,
+) {
   g.beginPath();
   g.arc(x, y, r, 0, PI * 2);
   g.fillStyle = c;
   g.fill();
 }
-export function meal(g, x, y, r, course = 0) {
+export function meal(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  course = 0,
+) {
   g.save();
   g.translate(x, y);
   g.scale(r * 0.01, r * 0.0071);
@@ -63,7 +93,7 @@ export function meal(g, x, y, r, course = 0) {
     [0.79, "#f6e7d2"],
     [0.91, "#817163"],
     [1, "#dad5cd"],
-  ])
+  ] as [number, string][])
     shine.addColorStop(k, c);
   circle(g, 0, 0, 95, broth ? "#40332b" : shine);
   circle(g, 0, 0, 85, broth ? "#612312" : "#9b7655");
@@ -109,7 +139,7 @@ export function meal(g, x, y, r, course = 0) {
   }
   g.restore();
 }
-export function shopPanels(b, f, registers, y0) {
+export function shopPanels(b: Build, f: Frame, registers: any, y0: number) {
   for (const id of Object.keys(registers)) {
     const [u, v, dir, y = y0] = registers[id];
     const [x, z] = f.point(u, v);
@@ -131,7 +161,18 @@ export function shopPanels(b, f, registers, y0) {
     });
   }
   b = b.raised(y0);
-  return (u, y, v, w, h, a, dw, dh, draw, res = 512) => {
+  return (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    a: number,
+    dw: number,
+    dh: number,
+    draw: (g: any) => void,
+    res = 512,
+  ) => {
     const [x, z] = f.point(u, v);
     const p = b.panel(
       x,
@@ -146,8 +187,8 @@ export function shopPanels(b, f, registers, y0) {
       },
       res,
     );
-    p.material.side = 0;
-    p.material.depthWrite = false;
+    (p.material as any).side = 0;
+    (p.material as any).depthWrite = false;
     p.renderOrder = 3;
     return p;
   };

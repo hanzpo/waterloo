@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { columbiaSite, columbiaTrees } from "./columbia-courts.ts";
 import { lotFences } from "./lot-fence.ts";
 import { icefield } from "./cif.ts";
@@ -93,7 +95,7 @@ const steel = 0x41494c,
   white = 0xd5d4ca,
   cream = 0xb8b1a1;
 const glass = ["E5", "PSE", "STC", "SLC", "EIT", "AHS"];
-function pane(b, a, c, base, h, num, code) {
+function pane(b: Build, a: number[], c: number[], base: number, h: number, num: number, code: string) {
   const [x, z] = a,
     [u, v] = c,
     w = Math.hypot(x - u, z - v);
@@ -117,7 +119,7 @@ function pane(b, a, c, base, h, num, code) {
   for (let i = 0; i <= num; i++)
     b.line(a, c, base + (h * i) / num, 0.24, 0.23, steel);
 }
-function shell(b, p, levels, code, material, base = 0) {
+function shell(b: Build, p: number[][], levels: number, code: string, material: string, base = 0) {
   const h = levels * 3.85,
     full = glass.includes(code),
     isBrick =
@@ -140,7 +142,7 @@ function shell(b, p, levels, code, material, base = 0) {
     const angle = -Math.atan2(dz, dx);
     // Carry the sill and coping past the corner so their ends sit
     // inside the perpendicular trim instead of on the masonry face.
-    const trim = (y, depth, height, colour) =>
+    const trim = (y: number, depth: number, height: number, colour: number) =>
       b.box(
         (a[0] + c[0]) / 2,
         y,
@@ -192,12 +194,12 @@ function shell(b, p, levels, code, material, base = 0) {
     trim(base + h, 0.36, 0.34, steel);
   }
 }
-export function architecture(b, data) {
+export function architecture(b: Build, data: Campus) {
   westmountHouses(b, data);
   lakeVillage(b, data);
   collegeHalls(b, data);
   campusServices(b);
-  planWalls(b.walls, townSquareWalls);
+  planWalls(b.walls, townSquareWalls as any);
   planWalls(b.walls, galleryWalls, gallery.point);
   data.trees.push(...uptownTrees);
   cigiWalls(b.walls, data);
@@ -446,7 +448,7 @@ export function architecture(b, data) {
         Math.min(+levels || { PAC: 3 }[code] || 2, 19),
         code,
         material,
-        eastGrade(...p[0]) ?? 0,
+        eastGrade(...(p[0] as [number, number])) ?? 0,
       );
   }
   b.floor(

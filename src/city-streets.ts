@@ -1,3 +1,6 @@
+import type { Car, GroundSheet } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
+import type { StreetTile } from "./types.ts";
 import { allenPlatform } from "./allen-platform.ts";
 import { wayID } from "./city-plan.ts";
 import { Float32BufferAttribute, ShapeUtils, Vector2 } from "three";
@@ -6,7 +9,7 @@ import keys from "./street-tiles.json" with { type: "json" };
 
 const streets = new Set(keys);
 
-export async function streetTile(key) {
+export async function streetTile(key: string) {
   if (!streets.has(key)) return;
   try {
     const response = await fetch(asset("/city/streets/" + key + ".json"));
@@ -16,34 +19,43 @@ export async function streetTile(key) {
   }
 }
 
-export function streetWidths(rows, detail) {
+export function streetWidths(rows: number[][], detail?: StreetTile) {
   if (!detail) return;
-  const byLine = new Map(detail.ways);
-  return rows.map((r) => (byLine.get(wayID(r)) || 0) / 100);
+  const byLine = new Map(detail.ways as any);
+  return rows.map((r) => ((byLine.get(wayID(r)) || 0) as any) / 100);
 }
 
 // Drop straight-through vertices on the exact survey grid first. Rounding
 // can turn a straight curb into a sliver or flip a narrow parking stripe.
-export function streetFaces(detail, [x, z], draw) {
-  function ring(flat) {
-    const points = [];
+export function streetFaces(
+  detail: StreetTile,
+  [x, z]: number[],
+  draw: (layer: any, points: any, triangles: number[][]) => void,
+) {
+  function ring(flat: number[] | number[][]) {
+    const points: Vector2[] = [];
     for (let i = 0; i < flat.length; i += 2) {
       const u = flat[i],
         v = flat[i + 1];
       const a = i ? i - 2 : flat.length - 2;
       const b = i + 2 === flat.length ? 0 : i + 2;
       if (
-        (u - flat[a]) * (flat[b + 1] - v) ===
-        (v - flat[a + 1]) * (flat[b] - u)
+        ((u as number) - (flat[a] as number)) *
+          ((flat[b + 1] as number) - (v as number)) ===
+        ((v as number) - (flat[a + 1] as number)) *
+          ((flat[b] as number) - (u as number))
       )
         continue;
       points.push(
-        new Vector2(Math.fround(x + u / 50), Math.fround(z + v / 50)),
+        new Vector2(
+          Math.fround(x + (u as number) / 50),
+          Math.fround(z + (v as number) / 50),
+        ),
       );
     }
     return points;
   }
-  for (const [layer, polys] of detail.surfaces.entries()) {
+  for (const [layer, polys] of detail.surfaces!.entries()) {
     for (const poly of polys) {
       const rings = Array.isArray(poly[0]) ? poly.map(ring) : [ring(poly)];
       const triangles = ShapeUtils.triangulateShape(rings[0], rings.slice(1));
@@ -77,46 +89,52 @@ const finish = [
 ];
 
 export function layStreets(
-  detail,
-  origin,
-  Surface,
-  flat,
-  road,
-  path,
-  material,
-  height,
+  detail: any,
+  origin: number[],
+  Surface: any,
+  flat: boolean,
+  road: any,
+  path: any,
+  material: MeshStandardMaterial,
+  height: (x: any, z: any) => any,
 ) {
   const paint = new Surface(material.userData.scale);
-  const colours = [];
-  streetFaces(detail, origin, (layer, points, tris) => {
-    const sheet = layer === 0 ? road : layer === 1 ? path : paint;
-    const [y, r, g, b] = finish[layer];
-    if (flat) {
-      const base = sheet.position.length / 3;
-      for (const [x, z] of points) sheet.point(x, y, z);
-      for (const [i, j, k] of tris)
-        sheet.index.push(base + i, base + k, base + j);
-    } else {
-      for (const [i, j, k] of tris)
-        sheet.polygon([points[i], points[j], points[k]], y);
-    }
-    if (sheet === paint) {
-      const stripe = layer === 4 || layer === 5;
-      const shade =
-        layer === 16
-          ? 0.66 + 0.32 * Math.sin(points[0][0] * 31.1 + points[0][1] * 17.3)
-          : 1;
-      while (colours.length < paint.position.length) {
-        const i = colours.length;
-        const wear = stripe
-          ? 0.91 +
-            0.09 *
-              Math.sin(paint.position[i] * 0.29 + paint.position[i + 2] * 0.23)
-          : shade;
-        colours.push(r * wear, g * wear, b * wear);
+  const colours: number[] = [];
+  streetFaces(
+    detail,
+    origin,
+    (layer: number, points: number[][], tris: number[][]) => {
+      const sheet = layer === 0 ? road : layer === 1 ? path : paint;
+      const [y, r, g, b] = finish[layer];
+      if (flat) {
+        const base = sheet.position.length / 3;
+        for (const [x, z] of points) sheet.point(x, y, z);
+        for (const [i, j, k] of tris)
+          sheet.index.push(base + i, base + k, base + j);
+      } else {
+        for (const [i, j, k] of tris)
+          sheet.polygon([points[i], points[j], points[k]], y);
       }
-    }
-  });
+      if (sheet === paint) {
+        const stripe = layer === 4 || layer === 5;
+        const shade =
+          layer === 16
+            ? 0.66 + 0.32 * Math.sin(points[0][0] * 31.1 + points[0][1] * 17.3)
+            : 1;
+        while (colours.length < paint.position.length) {
+          const i = colours.length;
+          const wear = stripe
+            ? 0.91 +
+              0.09 *
+                Math.sin(
+                  paint.position[i] * 0.29 + paint.position[i + 2] * 0.23,
+                )
+            : shade;
+          colours.push(r * wear, g * wear, b * wear);
+        }
+      }
+    },
+  );
   if (detail.separators)
     cycleSeparators(detail.separators, origin, paint, colours, height);
   if (detail.bollards)
@@ -135,7 +153,13 @@ export function layStreets(
 
 // Both the precast curb and the flexible post taper inwards. Every face
 // has a footprint, so the ground index pass keeps the sides in this batch.
-function cycleSeparators(rows, [ox, oz], sheet, colours, height) {
+function cycleSeparators(
+  rows: number[][],
+  [ox, oz]: number[],
+  sheet: GroundSheet,
+  colours: number[],
+  height: (x: number, z: number) => any,
+) {
   const concrete = [2.24, 2.52, 3.01];
   const post = [4.42, 4.96, 6.03];
   for (const [a, b, c, d, spaced] of rows) {
@@ -149,14 +173,14 @@ function cycleSeparators(rows, [ox, oz], sheet, colours, height) {
     const grade = height(x, z);
     const slope = (height(x + dx, z + dz) - grade) / length;
     function block(
-      begin,
-      end,
-      half,
-      low,
-      high,
-      bevel,
-      tint,
-      shade,
+      begin: number,
+      end: number,
+      half: number,
+      low: number,
+      high: number,
+      bevel: number,
+      tint: number[],
+      shade: number,
       nose = bevel,
     ) {
       const base = sheet.position.length / 3;
@@ -226,7 +250,7 @@ function cycleSeparators(rows, [ox, oz], sheet, colours, height) {
 // Clipping thin stripes to the terrain produces points closer together
 // than one Float32 step at city coordinates. Decide winding in the actual
 // GPU coordinates and drop collapsed faces before computing the normals.
-export function groundIndices(position, indices) {
+export function groundIndices(position: any, indices: number[]) {
   let cursor = 0;
   for (let i = 0; i < indices.length; i += 3) {
     const a = indices[i],
@@ -248,13 +272,27 @@ export function groundIndices(position, indices) {
 
 // Use the same printed bicycle and arrow as the surveyed intersection.
 // Each symbol is a single textured quad following the local road grade.
-export function cyclePrints(stamps, [ox, oz], Sheet, height, material) {
+export function cyclePrints(
+  stamps: number[][],
+  [ox, oz]: number[],
+  Sheet: any,
+  height: (a: number, b: number) => any,
+  material: any,
+) {
   const batch = new Sheet();
   for (const [x, z, dx, dz, raised] of stamps) {
     const length = Math.hypot(dx, dz);
     const u = dx / length,
       v = dz / length;
-    function print(start, end, half, left, top, right, bottom) {
+    function print(
+      start: number,
+      end: number,
+      half: number,
+      left: number,
+      top: number,
+      right: number,
+      bottom: number,
+    ) {
       const first = batch.position.length / 3;
       for (const [along, across, s, t] of [
         [end, -half, left, top],

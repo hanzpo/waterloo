@@ -1,3 +1,8 @@
+import type { Matrix4 } from "three";
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
+import type { ringPaving } from "./ring-paving.ts";
 import { flight } from "./levels.ts";
 import { surveySurface } from "./survey-surface.ts";
 
@@ -42,7 +47,7 @@ export const environmentPavingCuts = [
     [l, b],
   ];
 });
-function inside(x, z) {
+function inside(x: number, z: number) {
   if (
     z < 241 ||
     z > 389 ||
@@ -144,7 +149,7 @@ const east = surveySurface(
   [...eastX.slice(0, column), wall, ...eastX.slice(column)],
   eastRows.map(([z, ...h]) => {
     const row = [west.height(-67.5, z), ...h];
-    const left = row[column - 1], right = row[column];
+    const left = row[column - 1]!, right = row[column]!;
     const f = (wall - eastX[column - 1]) / (eastX[column] - eastX[column - 1]);
     const cover = z >= 281 && z <= 305.976 ? -0.13 : -Infinity;
     row.splice(column, 1, Math.max(cover, left + f * (right - left)), Math.max(cover, right));
@@ -152,10 +157,10 @@ const east = surveySurface(
   }),
 );
 export const site = {
-  height(x, z) {
+  height(x: number, z: number) {
     return (x <= -67.5 ? west : east).height(x, z);
   },
-  draw(b, p, m, holes = [], lift = 0) {
+  draw(b: Build | { face: any }, p: number[][], m: MeshStandardMaterial, holes: number[][][] = [], lift = 0) {
     if (p.some(([x]) => x < -67.5)) west.draw(b, p, m, holes, lift);
     if (p.some(([x]) => x > -67.5)) east.draw(b, p, m, holes, lift);
   },
@@ -196,17 +201,17 @@ export const environmentRing = [
  [389,-141.955,-145.455,-138.455],
 ];
 
-export function ringAt(z, k) {
+export function ringAt(z: number, k: number) {
   let i = 1;
   while (i < environmentRing.length - 1 && environmentRing[i][0] < z) i++;
   const a = environmentRing[i - 1],
     b = environmentRing[i];
   return a[k] + ((b[k] - a[k]) * (z - a[0])) / (b[0] - a[0]);
 }
-const clamp = (t) => Math.max(0, Math.min(1, t));
+const clamp = (t: number) => Math.max(0, Math.min(1, t));
 // Curb reveal falls away at the zebra crossings, sloped driveway and
 // the two grade ties. The road crown only runs between the crossings.
-export function curbRise(z) {
+export function curbRise(z: number) {
   const crossing = Math.max(266 - z, z - 285, 0),
     drive = Math.max(366 - z, z - 385, 0);
   return (
@@ -214,13 +219,13 @@ export function curbRise(z) {
     clamp(Math.min((z - 241) / 16, (389 - z) / 9, crossing / 2, drive / 2))
   );
 }
-export function asphalt(x, z) {
+export function asphalt(x: number, z: number) {
   const ratio = clamp(Math.abs(x - ringAt(z, 1)) / 4.23);
-  return site.height(x, z) - curbRise(z) * (0.72 + 0.28 * ratio);
+  return site.height(x, z)! - curbRise(z) * (0.72 + 0.28 * ratio);
 }
 // Trim the painted line and edging of the original strip at the
 // same z stations used to clip the surveyed paving.
-function ringTrim(a, b) {
+function ringTrim(a: number[], b: number[]): [number[], number[]] | undefined {
   if (
     Math.max(a[0], b[0]) < -182 ||
     Math.min(a[0], b[0]) > -96 ||
@@ -228,7 +233,7 @@ function ringTrim(a, b) {
     Math.min(a[1], b[1]) >= 389
   )
     return [a, b];
-  const cut = (z) => [a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]), z];
+  const cut = (z: number): [number, number] => [a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]), z];
   if (a[1] < 241) return [a, cut(241)];
   if (b[1] < 241) return [cut(241), b];
   if (a[1] > 389) return [a, cut(389)];
@@ -236,7 +241,7 @@ function ringTrim(a, b) {
 }
 
 export const pasRamp = { l: -68.433, r: -62.24, n: 334.366, s: 365.29 };
-export function deckY(z) {
+export function deckY(z: number) {
   return 1.246 + 1.154 * clamp((z - 345.051) / 16.149);
 }
 // From the ML forecourt and the two returns towards HH. These
@@ -246,11 +251,11 @@ export const spurStairs = [
   flight([-20.762, -0.53, 346.64], [-20.762, 0, 350], 2.889, 4),
   flight([9.95, -0.395, 346.23], [14, 0, 346.23], 2.324, 3),
 ];
-export function environmentGrade(x, z, y = 0) {
+export function environmentGrade(x: number, z: number, y: number | Matrix4 = 0) {
   if (x < -182 || x > 20 || z < 241 || (z > 365.29 && x > -81) || z > 389)
     return;
   const { l, r, n, s } = pasRamp;
-  if (x >= l && x <= r && z >= n && z <= s && (z <= 352.582 || y > 0.58))
+  if (x >= l && x <= r && z >= n && z <= s && (z <= 352.582 || (y as number) > 0.58))
     return deckY(z);
   if (!inside(x, z)) return;
   if (x > -24 && (z <= 281 || z >= 344))
@@ -264,8 +269,8 @@ export function environmentGrade(x, z, y = 0) {
 
 // Sweep each continuous remainder once so the unaltered street mitres
 // stay joined on either side of the new kerbs.
-export function environmentCurbs(edge, finish) {
-  let run = [];
+export function environmentCurbs(edge: any[], finish: ReturnType<typeof ringPaving>) {
+  let run: number[][] = [];
   function flush() {
     if (run.length > 1) finish.curb(run, 1);
     run = [];

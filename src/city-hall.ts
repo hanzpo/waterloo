@@ -33,7 +33,7 @@ const lanes = [
   ],
 ];
 
-export function cityHallLevel(u, v) {
+export function cityHallLevel(u: number, v: number) {
   if (u < 102.94 || u > 192.67 || v < -4.72 || v > 106.7) return;
   if (!onPlan(u, v, parcel)) return;
   if (u <= 171.4 && v <= 70.82) {

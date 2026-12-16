@@ -1,11 +1,14 @@
+import type { GroundSheet } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { wesSite } from "./wes-graham-city.ts";
 
 const { point, local } = wesSite;
 const frame = 0x373e43;
 const walk = 0.019;
-const ring = (points) => points.map(([u, v]) => point(u, v));
+const ring = (points: number[][]) => points.map(([u, v]) => point(u, v));
 
-function picnicTable(f, x, v) {
+function picnicTable(f: Frontage, x: number, v: number) {
   for (const side of [-1, 1]) {
     const z = v + side * 0.77;
     f.box(x - 0.97, x + 0.97, 0.41, 0.47, z - 0.14, z + 0.14, "slats", 0xb1a492, true);
@@ -19,19 +22,19 @@ function picnicTable(f, x, v) {
   f.stop(x - 0.45, x + 0.45, v, 0.9, 0, 0.76);
 }
 
-function lamp(f, x, v) {
+function lamp(f: Frontage, x: number, v: number) {
   f.box(x - 0.092, x + 0.092, 0, 0.94, v - 0.092, v + 0.092, "bollard", "bollard", true);
   f.stop(x, x, v, 0.105, 0, 0.94);
 }
 
-function pavers(f, l, r, back, front, cols, rows) {
+function pavers(f: Frontage, l: number, r: number, back: number, front: number, cols: number, rows: number) {
   const dx = (r - l) / cols, dz = (front - back) / rows;
   for (let i = 0; i < cols; i++)
     for (let j = 0; j < rows; j++)
       f.deck(l + dx * i, l + dx * (i + 1), back + dz * j, back + dz * (j + 1), walk, "plaza");
 }
 
-function terrace(f, path) {
+function terrace(f: Frontage, path: GroundSheet) {
   const columns = [-10.5, -5.97, -4.45, -0.84, 2.77, 6.38, 10, 11.626, 16.12];
   for (let i = 1; i < columns.length; i++) {
     const l = columns[i - 1], r = columns[i];
@@ -50,7 +53,7 @@ function terrace(f, path) {
   ]), walk);
 }
 
-function forecourt(m, f, path, road) {
+function forecourt(m: FrontageMesh, f: Frontage, path: GroundSheet, road: GroundSheet) {
   pavers(f, -2.815, 8.255, -2.55, 5.98, 3, 3);
   const left = [[-37.82, 3.51], [-32, 3.9], [-19.65, 4.73], [-9, 6.13], [-2.815, 5.98]];
   const right = [[8.255, 5.98], [14, 6.08], [18, 6.8], [28, 5.21], [33, 4.57]];
@@ -72,7 +75,7 @@ function forecourt(m, f, path, road) {
   for (const [x, v] of [[-22.9, 2.36], [-4.15, 3.44], [9.51, 3.4], [26.42, 2.96]]) lamp(f, x, v);
 }
 
-export function wesGrounds(m, road, path) {
+export function wesGrounds(m: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const f = m.face(point(0, 0), point(1, 0));
   terrace(f, path);
   forecourt(m, f, path, road);

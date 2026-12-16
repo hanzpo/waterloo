@@ -1,5 +1,7 @@
 // The library uses the lower-floor numbering on the public floor maps.
 // Levels 4 and 5 have landings on the two stairs, but no public exits.
+import type { Matrix4 } from "three";
+import type { Flight } from "./levels.ts";
 import { flight } from "./levels.ts";
 export const ground = 1.227;
 export const levels = [
@@ -34,7 +36,7 @@ export const directory = [
 export const portico = [36.06, 163.52, 88.26, 215.72];
 // Door centres are registered to the plans at the stair and lift cores.
 // Floor 3 has a separate corner room, an open study alcove, then five rooms.
-export const studyRooms = [
+export const studyRooms: [string, number, number, number, number][] = [
   ["3A", 42.163, 165.517, 169.536, 168.798],
   ["3B", 42.163, 180.626, 183.334, 182.749],
   ["3C", 41.592, 183.334, 186.099, 185.487],
@@ -127,12 +129,18 @@ export const wells = [
 // inward pairs on the lobby side. Elsewhere the two slots open separately
 // on opposite sides of the landing. The short front stair changes its
 // entrance on all three floors and is open to the main floor.
-export function landingFront(n, k) {
+export function landingFront(n: number, k: number) {
   if (k === 2) return n === 1 ? 201.634 : wells[k].front;
   if (n === 2) return k === 0 ? 185.278 : 185.311;
   return n === 1 ? 186.656 : 186.689;
 }
-function landingOpening(n, k, side, z, pair = false) {
+function landingOpening(
+  n: number,
+  k: number,
+  side: number,
+  z: number,
+  pair = false,
+) {
   const w = wells[k];
   return {
     building: "LIB",
@@ -184,9 +192,9 @@ export const towerStudyDoors = [
   x,
   z,
   angle,
-  y: levels[storey],
+  y: (levels as any)[storey],
   width,
-  clear: width - 0.11,
+  clear: (width as number) - 0.11,
   swing: -1,
   hinge,
 }));
@@ -264,10 +272,10 @@ export const gates = [
   reflectionDoor,
 ];
 export const stairRuns = wells.map((w) => {
-  const turns = [];
+  const turns: { up: Flight; back: Flight; mid: number; n: number }[] = [];
   for (let n = 1; n < w.top; n++) {
-    const y = levels[n],
-      h = levels[n + 1],
+    const y = levels[n]!,
+      h = levels[n + 1]!,
       mid = (y + h) / 2;
     const count = h - y > 4.9 ? 14 : h - y > 4 ? 12 : h - y > 3.7 ? 11 : 10;
     const up = flight(
@@ -288,19 +296,19 @@ export const stairRuns = wells.map((w) => {
 });
 export const liftX = 56.285;
 export const liftSlots = [189.359, 192.314];
-export function closestFloor(y) {
+export function closestFloor(y: any) {
   let floor = 1;
   for (let i = 2; i <= 10; i++)
-    if (Math.abs(levels[i] - y) < Math.abs(levels[floor] - y)) floor = i;
+    if (Math.abs(levels[i]! - y) < Math.abs(levels[floor]! - y)) floor = i;
   return floor;
 }
-export function inWell(x, z) {
+export function inWell(x: number, z: number) {
   return wells.findIndex(
     (w) =>
       Math.abs(x - w.x) < 2.095 && z >= w.front - 0.08 && z < w.end + 0.093,
   );
 }
-export function levelAtLibrary(x, z, y = 0) {
+export function levelAtLibrary(x: number, z: number, y: number | Matrix4 = 0) {
   if (x < 21.74 || x > 92.92 || z < 163.52 || z > 225.68) return;
   // Exterior surfaces are single-level. Allow a spawn directly on a ramp.
   for (const f of approaches) {
@@ -326,7 +334,7 @@ export function levelAtLibrary(x, z, y = 0) {
   const index = inWell(x, z);
   if (index >= 0) {
     const w = wells[index];
-    if (z > w.start && y < levels[w.top] + 0.63) {
+    if (z > w.start && (y as number) < levels[w.top]! + 0.63) {
       const turns = stairRuns[index];
       let best = Infinity;
       for (const turn of turns) {
@@ -336,14 +344,15 @@ export function levelAtLibrary(x, z, y = 0) {
             : x < w.x
               ? turn.up.surface(z - w.start)
               : turn.back.surface(w.turn - z);
-        if (Math.abs(value - y) < Math.abs(best - y)) best = value;
+        if (Math.abs(value - (y as number)) < Math.abs(best - (y as number)))
+          best = value;
       }
       return best;
     }
   }
   return levels[closestFloor(y)];
 }
-export function libraryLocation(x, z, y) {
+export function libraryLocation(x: number, z: number, y: number) {
   if (x < 36.06 || x > 88.26 || z < 163.52 || z > 215.72) return;
   const n = closestFloor(y);
   if (n === 2 && (x < 40.94 || x > 83.38 || z < 168.4 || z > 210.84)) return;

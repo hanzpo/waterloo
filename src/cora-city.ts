@@ -1,9 +1,10 @@
+import type { Point } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const coraRows = [axes(-126.63, -974.37, -0.007), axes(-126.88, -933.73, -0.007)];
-export const coraBay = i => (i - 11) * 2.78;
+export const coraBay = (i: number) => (i - 11) * 2.78;
 
-export function coraLot(x, z) {
+export function coraLot(x: number, z: number) {
   if (x < -159 || x > -4 || z < -1066 || z > -924) return false;
   if (x > -100 && z > -1065 && z < -1003) return true;
   if (x > -13 && z >= -1003 && z < -996) return true;
@@ -11,9 +12,9 @@ export function coraLot(x, z) {
   return x < -94 && (Math.abs(z + 974.37) < 8.85 || Math.abs(z + 933.73) < 8.85);
 }
 
-export function coraParking(colors) {
-  const groups = [0, 1].map(type => ({ type, poses: [] }));
-  function add([x, z], angle, n) {
+export function coraParking(colors: number[]) {
+  const groups = [0, 1].map(type => ({ type, poses: [] as any[] }));
+  function add([x, z]: number[] | Point, angle: number, n: number) {
     groups[n % 2].poses.push([Math.fround(x), Math.fround(z), angle, 1, colors[(5 * n + 4) % colors.length]]);
   }
   for (const [n, row, i, side] of [

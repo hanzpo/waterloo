@@ -16,8 +16,8 @@ try {
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
   });
-  const sessions = [],
-    errors = [];
+  const sessions = [] as URLSearchParams[],
+    errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (message) => {
     if (/Shader Error|GL_INVALID|CONTEXT_LOST_WEBGL/.test(message.text()))
@@ -32,7 +32,7 @@ try {
   url.hash = "room=" + room;
   // Hold both resolutions of the second body until the user switches back.
   const model = /\/(?:walker|player)-2\.glb(?:\?.*)?$/;
-  let release;
+  let release!: (value?: any) => void;
   const delayed = new Promise((resolve) => {
     release = resolve;
   });
@@ -41,18 +41,19 @@ try {
     await route.continue();
   });
   await page.goto(url.href);
-  const button = (name) => page.getByRole("button", { name, exact: true });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
   const name = page.getByLabel("Display name");
-  const tab = (name) => page.getByRole("tab", { name, exact: true });
-  const select = (key) => page.locator("#start select#" + key);
-  const option = (key, index) =>
+  const tab = (name: string) => page.getByRole("tab", { name, exact: true });
+  const select = (key: string) => page.locator("#start select#" + key);
+  const option = (key: string, index: number) =>
     select(key).selectOption({ label: choices[key][index] });
-  const swatch = (key, index) =>
+  const swatch = (key: string, index: number) =>
     page.locator('[data-trait="' + key + '"][data-index="' + index + '"]');
   const readProfile = () =>
     page
       .locator("#start")
-      .evaluate((form) =>
+      .evaluate((form: any) =>
         Object.fromEntries([
           ...[...form.querySelectorAll("select")].map((s) => [
             s.id,
@@ -60,7 +61,10 @@ try {
           ]),
           ...[
             ...form.querySelectorAll('[data-trait][aria-pressed="true"]'),
-          ].map((b) => [b.dataset.trait, Number(b.dataset.index)]),
+          ].map((b) => [
+            (b as HTMLElement).dataset.trait,
+            Number((b as HTMLElement).dataset.index),
+          ]),
         ]),
       );
   const play = button("Play");
@@ -77,13 +81,13 @@ try {
       () =>
         new Promise((resolve) =>
           requestAnimationFrame(() => {
-            const game = document.querySelector("#game");
+            const game = document.querySelector<HTMLCanvasElement>("#game")!;
             const stage = document
-              .querySelector("#start .stage")
+              .querySelector("#start .stage")!
               .getBoundingClientRect();
             const c = document.createElement("canvas");
             c.width = c.height = 48;
-            const ctx = c.getContext("2d"),
+            const ctx = c.getContext("2d")!,
               scale = game.width / innerWidth;
             ctx.drawImage(
               game,
@@ -106,7 +110,7 @@ try {
     );
   assert.deepEqual(await readProfile(), initial);
   assert.ok(await compare.isDisabled());
-  assert.ok((await frame()) > 70, "empty preview");
+  assert.ok(((await frame()) as any) > 70, "empty preview");
   await button("Female").tap();
   assert.equal((await readProfile()).sex, 1);
   await page.locator(".stage [role=status]").waitFor();
@@ -117,7 +121,10 @@ try {
     "the previous body is still being rendered while loading",
   );
   await button("Male").tap();
-  assert.ok((await frame()) > 70, "returning to the loaded body failed");
+  assert.ok(
+    ((await frame()) as any) > 70,
+    "returning to the loaded body failed",
+  );
   const arrived = page.waitForResponse(model);
   release();
   await arrived;
@@ -148,7 +155,7 @@ try {
   ]) {
     await page.setViewportSize({ width, height });
     const r = await play.boundingBox();
-    assert.ok(r.y + r.height <= height + 1, "Play is clipped at " + width);
+    assert.ok(r!.y + r!.height <= height + 1, "Play is clipped at " + width);
     if (width === 375) {
       for (const name of [
         "Face",
@@ -162,7 +169,7 @@ try {
         assert.ok(
           await page
             .locator("#start .fields")
-            .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+            .evaluate((el: any) => el.scrollHeight <= el.clientHeight + 1),
           name + " options should fit at " + width,
         );
       }
@@ -171,7 +178,7 @@ try {
       assert.ok(
         await page
           .locator("#start .fields")
-          .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+          .evaluate((el: any) => el.scrollHeight <= el.clientHeight + 1),
       );
       await option("waist", 0);
       await option("arms", 4);
@@ -188,10 +195,10 @@ try {
     if (width === 320) {
       await tab("Body").tap();
       const pane = page.locator("#start .fields");
-      const { x, y, height: h } = await pane.boundingBox();
-      const swipe = (type, dy) =>
+      const { x, y, height: h } = (await pane.boundingBox()) as any;
+      const swipe = (type: string, dy?: number) =>
         client.send("Input.dispatchTouchEvent", {
-          type,
+          type: type as any,
           touchPoints:
             dy === undefined ? [] : [{ x: x + 40, y: y + h - 25 - dy }],
         });
@@ -199,7 +206,7 @@ try {
       for (let i = 1; i <= 7; i++) await swipe("touchMove", i * 20);
       await swipe("touchEnd");
       await page.waitForFunction(() => {
-        const el = document.querySelector("#start .fields");
+        const el = document.querySelector("#start .fields")!;
         return (
           el.scrollTop > 0 &&
           el.scrollTop + el.clientHeight >= el.scrollHeight - 1
@@ -208,7 +215,7 @@ try {
       await tab("Body").tap();
     }
   }
-  const expected = {
+  const expected: Record<string, number> = {
     ...initial,
     sex: 1,
     face: 4,
@@ -312,18 +319,18 @@ try {
   assert.deepEqual(await readProfile(), { ...expected, sex: 0 });
   await button("Female").tap();
   await page.locator("#start button[type=submit]:enabled").waitFor();
-  assert.ok((await frame()) > 70, "missing custom preview");
+  assert.ok(((await frame()) as any) > 70, "missing custom preview");
   await compare.focus();
   await page.keyboard.down("Space");
   assert.equal(await compare.getAttribute("aria-pressed"), "true");
   assert.ok(await play.isDisabled());
-  assert.ok((await frame()) > 70, "missing original while comparing");
+  assert.ok(((await frame()) as any) > 70, "missing original while comparing");
   await page.keyboard.up("Space");
   assert.equal(await compare.getAttribute("aria-pressed"), "false");
   const position = await compare.boundingBox();
   await page.mouse.move(
-    position.x + position.width / 2,
-    position.y + position.height / 2,
+    position!.x + position!.width / 2,
+    position!.y + position!.height / 2,
   );
   await page.mouse.down();
   assert.equal(await compare.getAttribute("aria-pressed"), "true");
@@ -339,8 +346,8 @@ try {
     .filter({ hasText: /1 (?:of|\/) 8/ })
     .waitFor({ timeout: 12000 });
   assert.equal(sessions.length, 1);
-  assert.equal(sessions[0].get("name"), "Zoë Park");
-  assert.equal(sessions[0].get("room"), room);
+  assert.equal((sessions[0] as any).get("name"), "Zoë Park");
+  assert.equal((sessions[0] as any).get("room"), room);
   const look = customLook(expected);
   assert.equal(
     await page.evaluate(() => localStorage.getItem("playerLook")),
@@ -395,7 +402,7 @@ try {
   // Merely opening the creator must leave the old save in place.
   const legacy = appearance(2, 3, 5, 2);
   await page.evaluate(
-    (id) => localStorage.setItem("playerLook", String(id)),
+    (id: any) => localStorage.setItem("playerLook", String(id)),
     legacy,
   );
   await page.reload();

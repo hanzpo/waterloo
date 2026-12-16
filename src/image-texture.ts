@@ -9,7 +9,7 @@ const ahead =
   !/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 const loader = new TextureLoader();
 
-export function loadTexture(url) {
+export function loadTexture(url: string) {
   if (!ahead) return loader.load(url);
   const texture = new Texture();
   fetch(url)
@@ -18,7 +18,7 @@ export function loadTexture(url) {
       return response.blob();
     })
     .then((blob) =>
-      createImageBitmap(blob, {
+      createImageBitmap(blob as any, {
         imageOrientation: texture.flipY ? "flipY" : "from-image",
         premultiplyAlpha: texture.premultiplyAlpha ? "premultiply" : "none",
         colorSpaceConversion: "none",

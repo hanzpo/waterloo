@@ -1,4 +1,4 @@
-export const images = {
+export const images: Record<string, number[]> = {
   stair: [0, 0, 8, 8], doors: [8, 0, 6, 8], lobby: [14, 0, 8, 8], college: [22, 0, 10, 8],
   library: [0, 8, 4, 8], lab: [4, 8, 4, 8], fins: [8, 8, 8, 8], curtain: [16, 8, 8, 8],
   ribbon: [24, 8, 8, 8], pv: [0, 16, 8, 4], rack: [8, 16, 8, 4],

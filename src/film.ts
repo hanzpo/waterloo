@@ -142,10 +142,10 @@ export function installGrade() {
 }`,
   );
 }
-export function film(renderer, camera, mobile) {
-  function withPrecompile(render, target) {
+export function film(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, mobile: boolean) {
+  function withPrecompile(render: any, target?: T.WebGLRenderTarget) {
     if (renderer.extensions.has("KHR_parallel_shader_compile")) {
-      render.prepare = (group, scene) => {
+      render.prepare = (group: T.Object3D, scene: T.Scene) => {
         const previous = renderer.getRenderTarget();
         if (target) renderer.setRenderTarget(target);
         try {
@@ -158,7 +158,7 @@ export function film(renderer, camera, mobile) {
     return render;
   }
   if (mobile || !renderer.extensions.has("EXT_color_buffer_float"))
-    return withPrecompile((scene) => renderer.render(scene, camera));
+    return withPrecompile((scene: T.Object3D) => renderer.render(scene, camera));
   const hdr = new T.WebGLRenderTarget(1, 1, {
     type: T.HalfFloatType,
     samples: 2,
@@ -215,7 +215,7 @@ export function film(renderer, camera, mobile) {
         depthBuffer: false,
       }),
   );
-  const pass = (fragmentShader, defines = {}, blending = T.NoBlending) =>
+  const pass = (fragmentShader: string, defines: any = {}, blending: T.Blending = T.NoBlending) =>
     new FullScreenQuad(
       new T.ShaderMaterial({
         vertexShader,
@@ -230,18 +230,18 @@ export function film(renderer, camera, mobile) {
   const first = pass(down, { FIRST: "" }),
     shrink = pass(down),
     grow = pass(up, {}, T.AdditiveBlending);
-  const uniforms = composite.material.uniforms;
+  const uniforms = (composite.material as any).uniforms;
   uniforms.glow = { value: chain[0].texture };
   uniforms.bloom = { value: 0.055 };
   uniforms.time = { value: 0 };
-  function draw(quad, source, target) {
-    quad.material.uniforms.src.value = source.texture;
-    quad.material.uniforms.texel.value.set(1 / source.width, 1 / source.height);
+  function draw(quad: FullScreenQuad, source: T.WebGLRenderTarget, target: T.WebGLRenderTarget) {
+    (quad.material as any).uniforms.src.value = source.texture;
+    (quad.material as any).uniforms.texel.value.set(1 / source.width, 1 / source.height);
     renderer.setRenderTarget(target);
     quad.render(renderer);
   }
   renderer.info.autoReset = false;
-  return withPrecompile((scene) => {
+  return withPrecompile((scene: T.Object3D) => {
     renderer.info.reset();
     renderer.getDrawingBufferSize(size);
     if (size.x !== hdr.width || size.y !== hdr.height) {

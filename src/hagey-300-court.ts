@@ -1,9 +1,13 @@
+import type { GroundSheet } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { innoTech, visitorBay } from "./hagey-300-city.ts";
 
 const { point } = innoTech;
 const white = 0xe4e0d4;
 
-function paving(road, path) {
+function paving(road: GroundSheet, path: GroundSheet) {
   const east = [127.01955, -844.95483];
   const lip = point(-31.87, -25.18);
   path.polygon([
@@ -26,7 +30,7 @@ function paving(road, path) {
   ], 0.022);
 }
 
-function markings(f) {
+function markings(f: Frontage) {
   for (const side of [-1, 1]) {
     const row = side < 0 ? 6 : 9;
     for (let i = 0; i <= row; i++) {
@@ -45,24 +49,24 @@ function markings(f) {
   }
 }
 
-function foundationSign(f) {
+function foundationSign(f: Frontage) {
   const graphite = 0x4d575c;
   f.box(-31.65, -15.15, -0.02, 0.52, 24.36, 24.77, "concrete", "concrete", true);
   f.box(-31.66, -22.49, 0.5, 1.62, 24.3, 24.84, graphite, graphite, true);
   f.box(-22.47, -15.14, 0.5, 1.41, 24.31, 24.83, "address", graphite, true);
-  for (const [x, skin] of [[-29.7, "tenant"], [-27.42, 0xa3aaad], [-25.14, "huawei"]])
+  for (const [x, skin] of [[-29.7, "tenant"], [-27.42, 0xa3aaad], [-25.14, "huawei"]] as [number, string | number][])
     f.box(x - 0.88, x + 0.88, 1.02, 3.61, 24.76, 24.97, skin, 0x818889, true);
   f.stop(-31.52, -22.6, 24.6, 0.36, 0, 3.61);
   f.stop(-22.56, -15.29, 24.57, 0.26, 0, 1.62);
 }
 
-function shrubs(m, x, z, a, b, height, angle) {
+function shrubs(m: FrontageMesh, x: number, z: number, a: number, b: number, height: number, angle: number) {
   const dx = Math.cos(angle), dz = Math.sin(angle);
-  const leaves = (i, s) => {
+  const leaves = (i: number, s: number) => {
     const u = Math.cos(i * Math.PI / 5) * a * s, v = -Math.sin(i * Math.PI / 5) * b * s;
     return point(x + u * dx - v * dz, z + v * dx + u * dz);
   };
-  const cap = [];
+  const cap: Point[] = [];
   for (let i = 0; i < 10; i++) {
     const l = leaves(i, 1), r = leaves(i + 1, 1);
     m.quad(l, r, leaves(i + 1, 0.82), leaves(i, 0.82), -0.01, height, "juniper", 0xb3b79d);
@@ -73,8 +77,8 @@ function shrubs(m, x, z, a, b, height, angle) {
     point(x + dx * (a - b), z + dz * (a - b)), b * 0.84, 0, height);
 }
 
-function beds(m, f) {
-  const gravel = (ring, skin = "scree") => m.cap(ring.map(([x, z]) => point(x, z)), 0.013, skin);
+function beds(m: FrontageMesh, f: Frontage) {
+  const gravel = (ring: number[][], skin = "scree") => m.cap(ring.map(([x, z]) => point(x, z)), 0.013, skin);
   gravel([[-51.13, -18.27], [-49.54, -20.26], [-46.81, -18.44], [-43.7, -12.37],
     [-43.61, -2.67], [-37.35, -2.46], [-37.35, 18.31], [-41.17, 18.92], [-48.69, 16.32],
     [-50.46, 12.31]], "mulch");
@@ -86,11 +90,11 @@ function beds(m, f) {
     [-45.81, 5.87, 4.16, 1.79, 1.17, 0.62], [-42.79, 14.73, 3.06, 1.42, 0.68, 0.64],
     [-38.63, 22.1, 1.21, 0.87, 0.49, 0.18], [-34.32, 26.84, 1.12, 0.76, 0.57, 0.68],
     [-27.21, 26.49, 2.61, 0.68, 0.41, -0.13],
-  ]) shrubs(m, ...row);
+  ]) shrubs(m, ...(row as [number, number, number, number, number, number]));
   const wall = [[-47.66, 20.98], [-43.82, 23.93], [-39.4, 25.24], [-36.32, 28.72],
     [-31.58, 29.89], [-26.46, 28.73], [-22.77, 26.23], [-13.96, 25.58]];
   for (let i = 1; i < wall.length; i++) {
-    const edge = m.face(point(...wall[i - 1]), point(...wall[i]));
+    const edge = m.face(point(...(wall[i - 1] as [number])), point(...(wall[i] as [number])));
     const n = Math.round(edge.length / 1.39);
     for (let j = 0; j < n; j++)
       edge.box(edge.length * j / n + (j ? 0.025 : 0.13), edge.length * (j + 1) / n - (j + 1 < n ? 0.025 : 0.13), -0.03,
@@ -100,7 +104,7 @@ function beds(m, f) {
   foundationSign(f);
 }
 
-export function visitorCourt(m, road, path) {
+export function visitorCourt(m: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const f = m.face(point(0, 0), point(1, 0));
   paving(road, path);
   markings(f);

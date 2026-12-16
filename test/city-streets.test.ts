@@ -18,27 +18,29 @@ import { parkTile } from "../src/park-city.ts";
 import { onPlan } from "../src/plan.ts";
 import keys from "../src/street-tiles.json" with { type: "json" };
 
-const read = (name) =>
+const read = (name: string) =>
   JSON.parse(
-    readFileSync(new URL("../public/city/" + name + ".json", import.meta.url)),
+    readFileSync(
+      new URL("../public/city/" + name + ".json", import.meta.url),
+    ) as any,
   );
 const detail = new Map(keys.map((key) => [key, read("streets/" + key)]));
-const origin = (key) => key.split("_").map((v) => +v * tileSize);
+const origin = (key: string) => key.split("_").map((v) => +v * tileSize);
 
-function covered(x, z, layer = 0) {
+function covered(x: number, z: number, layer = 0) {
   const key = Math.floor(x / tileSize) + "_" + Math.floor(z / tileSize);
   if (!detail.has(key)) return false;
   const [u, v] = origin(key);
-  const ring = (flat) =>
+  const ring = (flat: number[]) =>
     Array.from({ length: flat.length / 2 }, (_, i) => [
       u + flat[2 * i] / 50,
       v + flat[2 * i + 1] / 50,
     ]);
-  return detail.get(key).surfaces[layer].some((p) => {
+  return detail.get(key).surfaces[layer].some((p: number[]) => {
     if (!Array.isArray(p[0])) return onPlan(x, z, ring(p));
     return (
       onPlan(x, z, ring(p[0])) &&
-      !p.slice(1).some((hole) => onPlan(x, z, ring(hole)))
+      !p.slice(1).some((hole) => onPlan(x, z, ring(hole as any)))
     );
   });
 }
@@ -51,7 +53,7 @@ test("detailed streets replace only matching city ways, independent of row order
     const before = JSON.stringify(raw);
     const data = cityLayout(key, parkTile(key, raw));
     assert.equal(JSON.stringify(raw), before, key);
-    const widths = streetWidths(data.r, plan);
+    const widths = streetWidths(data.r, plan)!;
     assert.equal(widths.filter(Boolean).length, plan.ways.length, key);
     assert.deepEqual(
       streetWidths([...data.r].reverse(), plan),
@@ -75,20 +77,24 @@ test("detailed streets replace only matching city ways, independent of row order
 test("all compiled road, curb, cycle and paint triangles face upward inside their tile", () => {
   for (const [key, plan] of detail) {
     const [x, z] = origin(key);
-    streetFaces(plan, [x, z], (_, points, triangles) => {
-      for (const [u, v] of points) {
-        assert.ok(
-          u >= x && u <= x + tileSize && v >= z && v <= z + tileSize,
-          key,
-        );
-      }
-      for (const [a, b, c] of triangles) {
-        const [u, v] = points[a],
-          [s, t] = points[b],
-          [m, n] = points[c];
-        assert.ok((s - u) * (n - v) - (m - u) * (t - v) > 1e-6, key);
-      }
-    });
+    streetFaces(
+      plan,
+      [x, z],
+      (_: number, points: number[][], triangles: number[][]) => {
+        for (const [u, v] of points) {
+          assert.ok(
+            u >= x && u <= x + tileSize && v >= z && v <= z + tileSize,
+            key,
+          );
+        }
+        for (const [a, b, c] of triangles) {
+          const [u, v] = points[a],
+            [s, t] = points[b],
+            [m, n] = points[c];
+          assert.ok((s - u) * (n - v) - (m - u) * (t - v) > 1e-6, key);
+        }
+      },
+    );
   }
 });
 
@@ -161,7 +167,7 @@ test("terrain clipping keeps upward winding after float conversion", () => {
 test("King and University crossings keep their paint and have no overlaid path ribbons", () => {
   const key = "4_0";
   const { r } = cityLayout(key, parkTile(key, read("t/" + key)));
-  const widths = streetWidths(r, detail.get(key));
+  const widths = streetWidths(r, detail.get(key))!;
   let crossings = 0;
   for (const [i, [cls, ...line]] of r.entries()) {
     if (cls < 6 || cls > 8) continue;
@@ -186,16 +192,16 @@ test("King and University crossings keep their paint and have no overlaid path r
 
 test("Sunview folds smoothly into the Lester bank and follows the collision surface", () => {
   for (const { points } of cooperative) {
-    assert.ok(points.every(([x], i) => !i || x > points[i - 1][0]));
+    assert.ok(points.every(([x]: any, i) => !i || x > points[i - 1]![0]));
   }
   for (let z = -180; z < 38; z += 0.5) {
     const x = 919.3 + (z - 3.4) * (z < 3.4 ? 2.9 / 190.5 : 4.2 / 174);
     assert.ok(
-      Math.abs(housingGrade(x - 3.7, z) - housingGrade(x + 3.7, z)) < 0.16,
+      Math.abs(housingGrade(x - 3.7, z)! - housingGrade(x + 3.7, z)!) < 0.16,
     );
     for (const u of [x - 3.7, x, x + 3.7]) {
-      const y = housingGrade(u, z);
-      assert.ok(Math.abs(y - housingGrade(u, z + 0.5)) < 0.04, [u, z].join());
+      const y = housingGrade(u, z)!;
+      assert.ok(Math.abs(y - housingGrade(u, z + 0.5)!) < 0.04, [u, z].join());
       assert.equal(groundY(u, z), y);
     }
   }
@@ -219,7 +225,7 @@ test("both King cycle tracks clear the shelter, trees, lampposts and adjacent bu
   assert.equal(tracks.length, 2);
   for (const [level, , , , , ring] of tracks) {
     for (let v = 15; v <= 231; v += 0.25) {
-      const cuts = [];
+      const cuts: number[] = [];
       for (let i = 0; i < ring.length; i++) {
         const [x, z] = ring[i],
           [a, b] = ring[(i + 1) % ring.length];

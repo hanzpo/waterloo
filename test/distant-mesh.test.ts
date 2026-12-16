@@ -26,7 +26,11 @@ test("Leaf indices use their own UVs and stay out of solid and sun passes", () =
   const bytes = packDistance(inputs);
   const parsed = unpackDistance(bytes);
   for (const k of ["solid", "glass", "sun", "leaves", "uv", "positions"])
-    assert.deepEqual([...parsed[k]], inputs[k], k);
+    assert.deepEqual(
+      [...(parsed[k as keyof typeof parsed] as any)],
+      inputs[k as keyof typeof inputs],
+      k,
+    );
   assert.equal(parsed.kind, inputs.kind);
   assert.throws(() => unpackDistance(bytes.slice(0, -2)), /Invalid/);
 });
@@ -36,7 +40,7 @@ test("Shipped trees and perennial beds retain their cutouts at distance", () => 
     ["WBA", leafKinds.canopy],
     ["LAZ", leafKinds.canopy],
     ["KingErb", leafKinds.bed],
-  ]) {
+  ] as [string, number][]) {
     const b = gunzipSync(
       readFileSync(
         new URL("../public/mobile/art/" + code + ".distant", import.meta.url),

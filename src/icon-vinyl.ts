@@ -1,10 +1,19 @@
+import type { Build } from "./build.ts";
 import { DoubleSide, MeshStandardMaterial, PlaneGeometry } from "three";
 import { canvas } from "./build.ts";
 
-let finish;
-const leaves = new Map();
+let finish: MeshStandardMaterial;
+const leaves = new Map<number, PlaneGeometry>();
 
-function label(g, text, x, y, height, width, colour = "#f9f8ef") {
+function label(
+  g: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  height: number,
+  width: number,
+  colour = "#f9f8ef",
+) {
   g.font = "bold " + height + "px Arial";
   g.fillStyle = colour;
   g.textAlign = "center";
@@ -14,7 +23,7 @@ function label(g, text, x, y, height, width, colour = "#f9f8ef") {
 
 // The original clinic panels have a row of round photographs and a pale
 // arch on the right. Use drawings on the actual glass in those positions.
-function clinic(g, right) {
+function clinic(g: CanvasRenderingContext2D, right: boolean) {
   label(g, "330 PHILLIP ST    •    06", 128, 18, 9, 116);
   g.fillStyle = "#d4dcdbdc";
   g.beginPath();
@@ -25,16 +34,16 @@ function clinic(g, right) {
   g.lineTo(0, 143);
   g.fill();
   const badges = right
-    ? [
+    ? ([
         [48, 95, 28, "#865377"],
         [124, 79, 37, "#416777"],
         [197, 91, 29, "#967241"],
-      ]
-    : [
+      ] as [number, number, number, string][])
+    : ([
         [45, 59, 28, "#a64b4d"],
         [120, 69, 33, "#516d83"],
         [190, 62, 26, "#737841"],
-      ];
+      ] as [number, number, number, string][]);
   for (const [i, [x, y, radius, colour]] of badges.entries()) {
     g.save();
     g.translate(x, y);
@@ -79,7 +88,7 @@ function clinic(g, right) {
   );
 }
 
-function print(g) {
+function print(g: CanvasRenderingContext2D) {
   for (const i of [0, 1]) {
     g.save();
     g.translate(i * 256, 0);
@@ -150,7 +159,14 @@ export function iconVinyl() {
   }
   return finish;
 }
-export function clinicLeaf(b, side, x, y, w, h) {
+export function clinicLeaf(
+  b: Build,
+  side: number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
   if (!leaves.has(side)) {
     const plane = new PlaneGeometry();
     const uv = plane.attributes.uv;
@@ -162,6 +178,6 @@ export function clinicLeaf(b, side, x, y, w, h) {
       );
     leaves.set(side, plane);
   }
-  b.shape(leaves.get(side), x, y, 0, w, h, 1, 0xffffff, 0, 0, 0, iconVinyl());
+  b.shape(leaves.get(side)!, x, y, 0, w, h, 1, 0xffffff, 0, 0, 0, iconVinyl());
   return true;
 }

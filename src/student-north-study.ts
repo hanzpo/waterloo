@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { PI } from "./build.ts";
 import { taskLight, partition, desk, chalk, frame } from "./student-room.ts";
 import { plaque } from "./student-lower-room.ts";
@@ -9,8 +10,8 @@ const height = 2.492;
 
 // The two large rooms have their doors in the end of the same partition.
 // The narrow trio around the corner faces 3907 instead of 3906.
-export function northStudyRooms(b) {
-  function wall(x, z, u, v, tint = chalk) {
+export function northStudyRooms(b: Build) {
+  function wall(x: number, z: number, u: number, v: number, tint = chalk) {
     partition(b, [x, z], [u, v], height, tint);
   }
   const a = header(b, "3221", height),
@@ -67,7 +68,7 @@ export function northStudyRooms(b) {
     [-38.258, "3229"],
     [-42.315, "3231"],
     [-44.359, "3233"],
-  ]) {
+  ] as [number, string][]) {
     plaque(b, x, 1.471, -93.127, PI, n, "Study room");
     desk(b, x, -91.145, 1.392, side, 2, 0xdac5ae);
     whiteboard(b, x, -89.506, PI, 1.52);

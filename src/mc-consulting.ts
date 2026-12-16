@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import { Build, PI, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
 import { consulting } from "./mc-four-floor.ts";
@@ -8,7 +9,7 @@ import { pane } from "./door-joinery.ts";
 
 const graphite = 0x3c4651,
   rail = 0x9a9a99;
-function studyScreen(b, l, r, v) {
+function studyScreen(b: Build, l: number, r: number, v: number) {
   const n = Math.round((r - l) / 1.244),
     unit = (r - l) / n;
   b.walls.add([l, v], [r, v], 0.045);
@@ -24,7 +25,7 @@ function studyScreen(b, l, r, v) {
       b.box(u, y, v, w, 0.035, 0.064, rail);
   }
 }
-function cork(b) {
+function cork(b: Build) {
   b.box(-2.419, 1.653, 0.047, 1.448, 1.016, 0.083, 0xc4c1b6);
   b.box(-2.419, 1.653, 0.093, 1.388, 0.956, 0.011, 0x9d8369);
   // Pinned handouts and a timetable are drawn once on the board.
@@ -39,7 +40,7 @@ function cork(b) {
       [114, 229, 0.072, "#f3b88f", "CS 136"],
       [253, 212, -0.17, "#f7ede7", "CONSULTING"],
       [387, 267, -0.109, "#a29bc8", "CS 240"],
-    ]) {
+    ] as [number, number, number, string, string][]) {
       g.save();
       g.translate(x, y);
       g.rotate(a);
@@ -56,10 +57,13 @@ function cork(b) {
     }
   });
 }
-export function csCentre(world) {
+export function csCentre(world: World | Build) {
   const b = new Build(Infinity),
     r = consulting;
-  b.walls = floorWalls(world.walls.between(r.y - 0.271, r.y + 1.76), r.frame);
+  b.walls = floorWalls(
+    world.walls.between(r.y - 0.271, r.y + 1.76),
+    r.frame,
+  ) as any;
   b.floor(
     [
       [-4.53, 0.007],

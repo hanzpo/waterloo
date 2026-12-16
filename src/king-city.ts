@@ -1,8 +1,9 @@
+import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 
 // Keep the source footprints on the map. Trim only the replacements in
 // the 3D city, matching the first vertex in the original decimetre data.
-export function kingTile(key, data) {
+export function kingTile(key: string, data: CityTile) {
   if (key === "2_4")
     return trimTile(key, data, {
       buildings: [

@@ -1,3 +1,5 @@
+import type { Texture } from "three";
+import type { Group } from "three";
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial } from "three";
 import { gateTime, headway, northArrival } from "./ion.ts";
 import { halfLength } from "./rail.ts";
@@ -11,8 +13,8 @@ const side = [0, 2, 0, 1],
   clearSide = [0, 2, 0, 0],
   amberSide = [0, 1, 0, 0];
 
-function junction(south, north, a, b, at) {
-  function pass(trip, v, offset) {
+function junction(south: any, north: any, a: string | number, b: string | number, at: string | number) {
+  function pass(trip: any, v: string | number, offset: number) {
     const { line } = trip;
     return trip.phaseAt(line[at](v) + offset);
   }
@@ -30,8 +32,8 @@ function junction(south, north, a, b, at) {
   return cycle(centre, width);
 }
 
-function cycle(centre, width) {
-  return (clock) => {
+function cycle(centre: number, width: number) {
+  return (clock: number) => {
     const t = gateTime(clock - centre);
     if (t < -width - 15) return side;
     if (t < -width - 7) return clearSide;
@@ -44,7 +46,7 @@ function cycle(centre, width) {
   };
 }
 
-const crossings = [
+const crossings: [string, number, number, string?][] = [
   ["kingJohn", 146, 173, "allenAt"],
   ["kingUnion", 340, 375, "allenAt"],
   ["kingMountHope", -75, -53, "hospitalAt"],
@@ -57,8 +59,8 @@ const crossings = [
   ["kingWellington", 65, 28],
 ];
 const states = Object.fromEntries(crossings.map(([key]) => [key, closed]));
-let version = 0, route, phases, last;
-export function allenSignals(clock, trips) {
+let version = 0, route: any, phases: ((clock: any) => number[])[], last: number;
+export function allenSignals(clock: number, trips: any[]) {
   if (route !== trips) {
     phases = crossings.map(([, a, b, at]) =>
       at ? junction(trips[0], trips[1], a, b, at) : cycle(a, b),
@@ -76,15 +78,15 @@ export function allenSignals(clock, trips) {
   return states;
 }
 
-let lenses;
-export function signalFaces(group, map) {
+let lenses: MeshBasicMaterial;
+export function signalFaces(group: Group, map: Texture) {
   // Each coloured lens or walker occupies an adjacent atlas cell.
   // Keep the faces in a single batch as the tile streams in and out.
-  const positions = [],
-    coords = [],
-    indices = [],
-    heads = [];
-  function lamp(crossing, column, a, b, y, top) {
+  const positions: number[] = [],
+    coords: number[] = [],
+    indices: number[] = [],
+    heads: { crossing: any; column: any; start: number; x: number; w: number }[] = [];
+  function lamp(crossing: any, column: number, a: any[], b: any[], y: number, top: number) {
     const start = positions.length / 3,
       walk = column >= 2;
     const x = walk ? 1154 : 1798,
@@ -106,7 +108,7 @@ export function signalFaces(group, map) {
     lenses ??= new MeshBasicMaterial({ map });
     const mesh = new Mesh(geometry, lenses);
     mesh.name = "King Street signal faces";
-    let shown;
+    let shown: number;
     mesh.onBeforeRender = () => {
       if (shown === version) return;
       shown = version;

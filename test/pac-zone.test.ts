@@ -1,3 +1,4 @@
+import type { Point } from "../src/types.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Raycaster, Vector3 } from "three";
@@ -12,9 +13,9 @@ const { world, doors, elevators, pacLift } = await offlineWorld({
   withBuildings: ["PAC", "SLC"],
 });
 const { walls } = world;
-const at = (u, v, h) => [...courtPoint(u, v), h];
-function walk(y, ...route) {
-  walkBothWays(walls, route.map(q => at(...q, y)), y, doors);
+const at = (u: number, v: number, h: number): [number, number, number] => [...courtPoint(u, v), h];
+function walk(y: number, ...route: number[][]) {
+  walkBothWays(walls, route.map(q => at(...(q as [number, number]), y)), y, doors);
 }
 test("PAC East · All lift landings connect to their floor and leave the passenger clear", () => {
   walk(courtLevel, [24.92,-15.711], [24.92,-18.51], [36.87,-18.51], [36.87,-22.015]);
@@ -27,7 +28,7 @@ test("PAC East · All lift landings connect to their floor and leave the passeng
   const levels = [courtLevel, playing, galleryLevel];
   for (const i of [2,0,1]) {
     assert.equal(elevators.at(p), pacLift);
-    pacLift.call(p, noop, (label,press) => {
+    pacLift.call(p, noop, (label: string,press: () => void) => {
       if (label.startsWith(String(i + 1))) press();
     }, noop, noop);
     assert.ok(pacLift.moving);
@@ -47,7 +48,7 @@ test("PAC 3007 · East gallery and Red South connect through the Warrior Zone", 
   for (const [u,v] of [[25.283,-16.25],[30.932,.713],[25.143,16.431]]) {
     const p = at(u,v,galleryLevel);
     assert.match(pacLocation(...p), /Warrior Zone/);
-    assert.ok(pacCeiling(...p)>galleryLevel+4.81);
+    assert.ok(pacCeiling(...p)!>galleryLevel+4.81);
     assert.equal(groundY(...at(u,v,playing)), playing);
   }
 });
@@ -59,7 +60,7 @@ test("PAC 3007 · Both end apertures and the turf have real geometry matching th
   for (const [u,v] of [[25.15,-17.527],[25.08,-16.97],[32.53,-7.491],[32.1,13.3],[25.08,17.671]]) {
     const [x,z]=courtPoint(u,v);
     const rc = new Raycaster(new Vector3(x, galleryLevel+2.139,z),new Vector3(0,-1,0),0,2.175);
-    const hits = rc.intersectObject(mesh,true);
+    const hits: any[] = rc.intersectObject(mesh,true);
     assert.equal(hits.length,1, "clear above "+u+","+v);
     assert.ok(Math.abs(hits[0].point.y-galleryLevel)<.003);
   }
@@ -83,15 +84,15 @@ test("PAC 1048 · East lift, changing rooms and northeast pool door", () => {
 });
 
 test("PAC 3812 · Opaque window finishes share the sealed corridor wall", () => {
-  const mesh=world.group.getObjectByName("PAC East");
+  const mesh=world.group.getObjectByName("PAC East")!;
   mesh.updateWorldMatrix(true,true);
   for (const u of [36.112,38.534,40.036,42.824]) {
     const [x,z]=courtPoint(u,-18.41);
     const [a,c]=courtPoint(u,-17.5385);
     const rc = new Raycaster(new Vector3(x,5.492,z),new Vector3(a-x,0,c-z).normalize(),0,1.116);
-    const hits = rc.intersectObject(mesh,true);
-    assert.ok(hits.some(({object})=>object.material.polygonOffset && !object.material.transparent));
-    assert.ok(hits.some(({object})=>!object.material.polygonOffset && !object.material.transparent));
+    const hits: any[] = rc.intersectObject(mesh,true);
+    assert.ok(hits.some(({object})=>(object as any).material.polygonOffset && !(object as any).material.transparent));
+    assert.ok(hits.some(({object})=>!(object as any).material.polygonOffset && !(object as any).material.transparent));
     for(const hit of hits)assert.ok(Math.abs(hit.distance-.8715)<.002);
   }
 });

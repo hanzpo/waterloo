@@ -1,3 +1,4 @@
+import type { SceneMesh } from "./types.ts";
 import { Group, InstancedMesh, Matrix4, Color } from "three";
 
 const blue = 0x31557c,
@@ -26,12 +27,12 @@ export const seats = [
 
 // The close-up and the back of the room use the same two instanced
 // surfaces. Keep the export transform, including glTF quantization.
-export function loungeChairs(asset) {
+export function loungeChairs(asset: any) {
   const group = new Group();
   group.name = "MC 3001 · Comfy";
   asset.scene.updateMatrixWorld(true);
   const m = new Matrix4();
-  asset.scene.traverse((o) => {
+  asset.scene.traverse((o: SceneMesh) => {
     if (!o.isMesh) return;
     const cloth = o.material.name === "Welted upholstery";
     const material = o.material;

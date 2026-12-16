@@ -1,8 +1,10 @@
+import type { WebGLProgramParametersWithUniforms } from "three";
+import type { MeshStandardMaterial } from "three";
 export const creekTime = { value: 0 };
 
 // A streamed building may arrive after bounce() has wrapped the creek.
 // Reuse the ripple effect alone so lighting is applied once per material.
-export function waterSurface(source) {
+export function waterSurface(source: MeshStandardMaterial) {
   const surface = source.clone();
   surface.onBeforeCompile = ripples;
   return surface;
@@ -10,7 +12,7 @@ export function waterSurface(source) {
 
 // Mix the shorter wind chop with a slower counter-directional swell.
 // Only the water shader samples it. No extra scene render for reflections.
-export function ripples(shader) {
+export function ripples(shader: WebGLProgramParametersWithUniforms) {
   shader.uniforms.creekTime = creekTime;
   shader.fragmentShader =
     "uniform float creekTime;\n" +

@@ -1,3 +1,6 @@
+import type { GroundSheet } from "./types.ts";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { school, stairs, slope, radial } from "./kci-grade.ts";
 import { kciWalk } from "./kci-walk.ts";
 
@@ -5,9 +8,9 @@ const { point } = school;
 const { width, centre, inner, outer, steps, landing, top } = stairs;
 const metal = 0x363537;
 const curb = 0xab9d8b;
-const axial = (mesh) => mesh.face(point(0, 0), point(1, 0));
+const axial = (mesh: FrontageMesh) => mesh.face(point(0, 0), point(1, 0));
 
-function rail(mesh, a, b, y, end, r = 0.023) {
+function rail(mesh: FrontageMesh, a: Point, b: Point, y: number, end: number, r = 0.023) {
   const f = mesh.face(a, b);
   const u = f.point(0, r), v = f.point(f.length, r);
   const p = f.point(0, -r), q = f.point(f.length, -r);
@@ -18,14 +21,14 @@ function rail(mesh, a, b, y, end, r = 0.023) {
   mesh.quad(v, u, p, q, [end - r, y - r], base, metal);
 }
 
-function post(mesh, x, z, y, h, r = 0.024) {
+function post(mesh: FrontageMesh, x: number, z: number, y: number, h: number, r = 0.024) {
   const f = axial(mesh);
   f.box(x - r, x + r, y - 0.02, h + 0.009, z - r, z + r, metal, metal, true);
 }
 
-function curvedFlight(mesh, fine, side) {
-  const edge = (i, radius) => radial(side, i, radius);
-  const curve = (i, radius) => point(...edge(i, radius));
+function curvedFlight(mesh: FrontageMesh, fine: FrontageMesh, side: number) {
+  const edge = (i: number, radius: number) => radial(side, i, radius);
+  const curve = (i: number, radius: number) => point(...edge(i, radius));
   const rise = (landing - 0.019) / steps;
   for (let i = 0; i < steps; i++) {
     const u = curve(i, inner), v = curve(i, outer);
@@ -56,25 +59,25 @@ function curvedFlight(mesh, fine, side) {
   }
   const corner = edge(steps, outer);
   const end = [side * 13, -12.95];
-  const wall = (a, b, y, h) => mesh.wall(point(...(side > 0 ? a : b)), point(...(side > 0 ? b : a)), -0.04,
+  const wall = (a: number[], b: number[], y: number, h: number) => mesh.wall(point(...((side > 0 ? a : b) as [number])), point(...((side > 0 ? b : a) as [number])), -0.04,
     side > 0 ? [h, y] : [y, h], "retaining");
   wall(corner, end, 3.09, 3.02);
-  mesh.collision(point(...corner), point(...end));
+  mesh.collision(point(...corner), point(...(end as [number])));
   wall(edge(steps, inner - 0.17), edge(steps, inner), 0.26, 0.26);
-  const band = [];
+  const band: number[][] = [];
   for (let i = 0; i <= steps; i++) band.push(edge(i, outer));
   band.push(end);
   for (let i = 0; i < band.length - 1; i++) {
     const a = band[i], b = band[i + 1];
-    const away = ([u, v]) => point(u + 0.17 * side, v - 0.19);
-    const p = point(...a), q = point(...b), l = away(a), r = away(b);
+    const away = ([u, v]: number[]) => point(u + 0.17 * side, v - 0.19);
+    const p = point(...(a as [number])), q = point(...(b as [number])), l = away(a), r = away(b);
     mesh.cap([p, q, r, l], 3.09, "sill");
     mesh.wall(side > 0 ? r : l, side > 0 ? l : r, 2.07, 3.09, "stoneWall");
   }
   return band;
 }
 
-function upperStairs(mesh, fine) {
+function upperStairs(mesh: FrontageMesh, fine: FrontageMesh) {
   const f = axial(mesh), rise = (top - landing) / 10;
   f.deck(-width, width, -18.5, centre - inner, landing, "sill");
   f.panel(-width, width, -0.04, landing + 0.24, "retaining", centre - inner + 0.17);
@@ -122,17 +125,17 @@ function upperStairs(mesh, fine) {
     post(fine, -width + i * width / 32, centre - inner + 0.085, landing + 0.24, landing + 1.03, i % 8 ? 0.011 : 0.034);
 }
 
-function garden(mesh, fine, side) {
+function garden(mesh: FrontageMesh, fine: FrontageMesh, side: number) {
   const band = curvedFlight(mesh, fine, side);
   const edge = side > 0 ? 58.51 : -31.95;
   const back = side > 0 ? -27.12 : -27.2;
   const outer = side > 0 ? [[edge, -12.95]] : [[-22.28, -12.95], [-22.28, -15.29], [edge, -15.29]];
   const lawn = [...band, ...outer, [edge, back], [side * width, back]];
-  mesh.cap(lawn.map((p) => point(...p)), 2.1, "grass");
+  mesh.cap(lawn.map((p) => point(...(p as [number]))), 2.1, "grass");
   const segments = [band.at(-1), ...outer];
   if (side > 0) segments.push([edge, -26.1]);
   for (let i = 0; i < segments.length - 1; ++i) {
-    const a = point(...segments[i]), b = point(...segments[i + 1]);
+    const a = point(...(segments[i] as [any])), b = point(...(segments[i + 1] as [any]));
     const f = mesh.face(side > 0 ? a : b, side > 0 ? b : a);
     const n = Math.ceil(f.length / 3.6);
     f.bays(0, f.length, -0.08, 2.31, n, 1, "stoneWall");
@@ -150,7 +153,7 @@ function garden(mesh, fine, side) {
   }
 }
 
-function ramp(mesh, fine) {
+function ramp(mesh: FrontageMesh, fine: FrontageMesh) {
   for (const [l, r, a, b, y, end] of slope) {
     mesh.quad(point(l, a), point(l, b), point(r, b), point(r, a), [y, end], [end, y], "sill");
   }
@@ -178,7 +181,7 @@ function ramp(mesh, fine) {
   f.stop(-35.55, -33.75, -24.8, 0.05);
 }
 
-export function approach(mesh, fine, path) {
+export function approach(mesh: FrontageMesh, fine: FrontageMesh, path: GroundSheet) {
   kciWalk(path);
   garden(mesh, fine, -1);
   garden(mesh, fine, 1);

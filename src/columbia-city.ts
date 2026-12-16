@@ -1,8 +1,9 @@
+import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 
 // Retain the source outlines on the map. The duplicated canopy boxes,
 // driveways and crosswalks are superseded in the 3D scene only.
-export function columbiaTile(key, data) {
+export function columbiaTile(key: string, data: CityTile) {
   if (key === "1_-2") {
     return trimTile(key, data, {
       buildings: [
@@ -105,7 +106,7 @@ export function columbiaTile(key, data) {
     roads: [
       [982.5, -461.1],
       [967.3, -493.4],
-      [963.2, -443.2, (r) => r[0] === 5],
+      [963.2, -443.2, (r: any[]) => r[0] === 5],
       [900.7, -512.8],
       [920.8, -503.3],
       [967.3, -496.1],
@@ -115,7 +116,7 @@ export function columbiaTile(key, data) {
       [830.8, -469.8],
       [830.7, -482.9],
       [830.8, -463.2],
-      [830.8, -454.8, (r) => r[3] === 308],
+      [830.8, -454.8, (r: any[]) => r[3] === 308],
     ],
   });
   return {

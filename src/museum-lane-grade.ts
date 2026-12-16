@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { flight } from "./levels.ts";
 
 // Looking south from the Davis service drive. The western wheel track
@@ -45,7 +46,7 @@ const profile = [
 export const driveWest = 193.751,
   driveEast = 215.245;
 export const driveStart = profile[0][0],
-  driveEnd = profile.at(-1)[0];
+  driveEnd = profile.at(-1)![0];
 const baseEdge = [
   [-10.231, -1.168],
   [-4.932, -1.351],
@@ -61,7 +62,7 @@ const baseEdge = [
   [61.056, -0.382],
   [71.117, 0],
 ];
-function wallHeight(z) {
+function wallHeight(z: number) {
   let i = 1;
   while (baseEdge[i][0] < z) i++;
   const [a, h] = baseEdge[i - 1],
@@ -103,7 +104,7 @@ export const laneStations = profile.map(
 
 // Interpolate along the same diagonal as the visible paving. This works
 // for the tapered strips on both sides of the driveway as it bends.
-export function museumLaneGrade(x, z) {
+export function museumLaneGrade(x: number, z: number) {
   if (x < driveWest || x > driveEast || z < driveStart || z > driveEnd) return;
   let j = 1;
   while (laneStations[j].z < z) j++;
@@ -142,7 +143,7 @@ export const dockLanding = {
 };
 export const dockEnd = 61.056;
 export const shopStair = flight(
-  [205.627, museumLaneGrade(205.627, 36.321), 36.321],
+  [205.627, museumLaneGrade(205.627, 36.321)!, 36.321],
   [205.627, shopLanding.top, shopLanding.s],
   1.249,
   8,
@@ -156,7 +157,7 @@ export const dockStair = flight(
 
 // The wall drops at the end of the loading platform. Between the stair
 // and the yellow corner post the vehicle apron falls to the side lane.
-export function loadingGrade(x, z) {
+export function loadingGrade(x: number, z: number) {
   if (x < 191.131 || x > 206.344 || z < 32.1 || z > dockEnd) return;
   if (x >= shopLanding.l && z <= shopLanding.s) return shopLanding.top;
   if (x > 198.013) return shopStair.tread(x, z);
@@ -181,7 +182,7 @@ export const laneCycles = [
   [196.224, 24.15, 1.646, 0.962, 0x453d36],
 ];
 
-export function loadingWalls(walls) {
+export function loadingWalls(walls: Walls) {
   const edges = walls.between(-2.046, 2.332);
   // The platforms are solid at grade, with open access from the stair.
   edges.poly([

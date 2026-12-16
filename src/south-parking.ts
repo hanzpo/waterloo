@@ -105,7 +105,14 @@ const serviceCars = [
   [1, 128.428, 349.302, 178.9, silver],
 ];
 
-function vehicle(parking, m, x, z, a, paint) {
+function vehicle(
+  parking: any[],
+  m: number,
+  x: number,
+  z: number,
+  a: number,
+  paint: number,
+) {
   const { slope, height } = axlePlane(x, z, a, southGrade);
   parking[m].push([x, z, a, 0.967, paint, height + 0.032, slope]);
 }

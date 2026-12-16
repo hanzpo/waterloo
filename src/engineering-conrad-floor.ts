@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import {
   place,
@@ -8,14 +9,14 @@ import {
 const pi = Math.PI;
 export const conrad = roomFrame(908, 185, "PSE", 2);
 export const pitch = roomFrame(605, 44, "PSE", 2);
-export const conradSeats = [];
-export const conradDoors = [];
+export const conradSeats: any[] = [];
+export const conradDoors: any[] = [];
 function opening(
-  id,
-  x,
-  z,
-  angle,
-  hinge,
+  id: string,
+  x: number,
+  z: number,
+  angle: number,
+  hinge: number,
   swing = 1,
   width = 1.094,
   veneer = true,
@@ -29,14 +30,37 @@ function opening(
     }),
   );
 }
-function room(id) {
+function room(id: string) {
   return studyGroup(conrad, conradSeats, "E7/" + id);
 }
 export const mbet = [room("2324"), room("2328")];
 export const lecture = room("2317"),
   hub = room("2357"),
   seminar = room("2343");
-export const teamRooms = [];
+export const teamRooms: {
+  id: string;
+  a: number;
+  b: number;
+  lo: number;
+  hi: number;
+  mid: number;
+  group: {
+    name: string;
+    tables: any;
+    table: (
+      x: number,
+      z: number,
+      w: number,
+      d: number,
+      turned: boolean,
+      places: number,
+      sides: number[],
+      approach?: number,
+      finish?: string,
+      omit?: number[],
+    ) => void;
+  };
+}[] = [];
 const northLimits = [0.107, 3.046, 5.989, 9.064, 12.341, 15.757];
 for (const [i, id] of ["2342", "2344", "2346", "2348", "2352"].entries()) {
   const a = northLimits[i],
@@ -115,7 +139,7 @@ for (const [i, [x, z, angle, d]] of pitchChairs.entries()) {
     0.418,
   );
 }
-export function conradLabel(u, v) {
+export function conradLabel(u: number, v: number) {
   if (u < 436 || u > 940 || v < 6 || v > 553) return;
   if (u < 605 && v >= 44 && v < 153) return "E7 · Pitch Space · 2334";
   const [x, z] = conrad.local(u, v);
@@ -143,15 +167,20 @@ export function conradLabel(u, v) {
       if (x > a && x < b) return "E7 · Team room · " + id;
   }
 }
-export function conradWalls(floor) {
-  function wall(a, b, r = 0.088, full = true) {
-    floor.add(conrad.at(...a), conrad.at(...b), r, full);
+export function conradWalls(floor: Walls) {
+  function wall(a: number[], b: number[], r = 0.088, full = true) {
+    floor.add(
+      conrad.at(...(a as [number, number])),
+      conrad.at(...(b as [number, number])),
+      r,
+      full,
+    );
   }
-  function run(points, r, full) {
+  function run(points: number[][], r?: number, full?: boolean) {
     for (let i = 1; i < points.length; i++)
       wall(points[i - 1], points[i], r, full);
   }
-  function box(x, z, w, d) {
+  function box(x: number, z: number, w: number, d: number) {
     const a = x - w / 2,
       b = x + w / 2,
       p = z - d / 2,
@@ -273,8 +302,8 @@ export function conradWalls(floor) {
   ];
   for (let i = 0; i < outline.length; i++)
     floor.add(
-      pitch.at(...outline[i]),
-      pitch.at(...outline[(i + 1) % 4]),
+      pitch.at(...(outline[i] as [number, number])),
+      pitch.at(...(outline[(i + 1) % 4] as [number, number])),
       0.017,
       false,
     );

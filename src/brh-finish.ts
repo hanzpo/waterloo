@@ -1,9 +1,11 @@
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { DoubleSide, RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 
 // Rounded fieldstone of mixed sizes laid in pale mortar. A periodic
 // Voronoi diagram keeps the joints continuous at all four tile edges.
-function rubble(g, w, h) {
+function rubble(g: CanvasRenderingContext2D, w: number, h: number) {
   let seed = 1850;
   const rand = () =>
     (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
@@ -28,9 +30,13 @@ function rubble(g, w, h) {
     rand() * 0.86,
     tones[Math.floor(rand() * tones.length)],
   ]);
-  const at = (x, y) => {
+  const at = (x: number, y: number): [number, number, string | number] => {
     const [u, v, color] = points[((x + nx) % nx) + nx * ((y + ny) % ny)];
-    return [((x + u) * w) / nx, ((y + v) * h) / ny, color];
+    return [
+      ((x + (u as number)) * w) / nx,
+      ((y + (v as number)) * h) / ny,
+      color,
+    ];
   };
   for (let j = -1; j <= ny; j++)
     for (let i = -1; i <= nx; i++) {
@@ -49,8 +55,8 @@ function rubble(g, w, h) {
             dy = (b - y) * 1.62;
           const mid =
             ((a - x) * dx + (b - y) * dy) * 0.5 - 1.974 * Math.hypot(dx, dy);
-          const next = [];
-          let [r, s] = poly.at(-1);
+          const next: number[][] = [];
+          let [r, s] = poly.at(-1)!;
           let previous = r * dx + s * dy - mid;
           for (const [p, q] of poly) {
             const side = p * dx + q * dy - mid;
@@ -66,7 +72,7 @@ function rubble(g, w, h) {
           poly = next;
         }
       g.beginPath();
-      let [r, s] = poly.at(-1);
+      let [r, s] = poly.at(-1)!;
       for (const [u, v] of poly) {
         g.lineTo(x + 0.827 * r + 0.173 * u, y + 0.827 * s + 0.173 * v);
         g.lineTo(x + 0.168 * r + 0.832 * u, y + 0.168 * s + 0.832 * v);
@@ -74,7 +80,7 @@ function rubble(g, w, h) {
         s = v;
       }
       g.closePath();
-      g.fillStyle = color;
+      g.fillStyle = color as any;
       g.fill();
       g.lineWidth = 1.81;
       g.strokeStyle = "#4b3c3373";
@@ -91,17 +97,38 @@ const brown = "#452c1d",
   cream = "#f0e6cd",
   blue = "#293b52",
   gold = "#d6ae68";
-function box(g, x, y, w, h, c) {
+function box(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  c: string,
+) {
   g.fillStyle = c;
   g.fillRect(x, y, w, h);
 }
-function text(g, s, x, y, size, c, w) {
+function text(
+  g: CanvasRenderingContext2D,
+  s: string,
+  x: number,
+  y: number,
+  size: number,
+  c: string,
+  w: number,
+) {
   g.font = "bold " + size + "px Georgia";
   g.textAlign = "center";
   g.fillStyle = c;
   g.fillText(s, x, y, w);
 }
-function disk(g, x, y, r, c) {
+function disk(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  c: string,
+) {
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
   g.fillStyle = c;
@@ -110,10 +137,17 @@ function disk(g, x, y, r, c) {
 
 // The sampler, quilt, clock face, porch tablet and two lecterns use the
 // same eight-by-eight sheet. No imagery is embedded in the model.
-function prints(g, w, h) {
+function prints(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 1024, h / 1024);
   box(g, 0, 0, 1024, 1024, cream);
-  const tile = (x, y, a, b, c, draw) => {
+  const tile = (
+    x: number,
+    y: number,
+    a: number,
+    b: number,
+    c: string,
+    draw: () => void,
+  ) => {
     g.save();
     g.translate(128 * x, 128 * y);
     g.beginPath();
@@ -123,7 +157,7 @@ function prints(g, w, h) {
     draw();
     g.restore();
   };
-  const star = (x, y, r, c) => {
+  const star = (x: number, y: number, r: number, c: string) => {
     g.save();
     g.translate(x, y);
     g.fillStyle = c;
@@ -265,7 +299,7 @@ function prints(g, w, h) {
 }
 
 // Split shakes, tracked across the slope. Each course laps the one below.
-function shakes(g, w, h) {
+function shakes(g: CanvasRenderingContext2D, w: number, h: number) {
   let seed = 2931;
   const random = () => (seed = Math.imul(seed, 48271) >>> 0) / 4294967296;
   const height = h / 12;
@@ -302,7 +336,7 @@ function shakes(g, w, h) {
 
 // The texture follows the folded leaves. Alpha testing keeps the leaf
 // outline and the gaps between petals without extra perimeter triangles.
-function leaves(g, w, h) {
+function leaves(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 512, h / 768);
   const colors = [
     ["#283b17", "#8b9e4c"],
@@ -364,7 +398,11 @@ const timber = new Set([
   "painted planks",
   "board and batten",
 ]);
-export function finishBrh(mesh, name, t) {
+export function finishBrh(
+  mesh: SceneMesh,
+  name: string,
+  t: Record<string, MeshStandardMaterial>,
+) {
   const kind = name.slice(6);
   const m = mesh.material;
   if (kind === "fieldstone" || kind === "museum prints") {

@@ -1,12 +1,14 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { towerFrame } from "./uwp-floor.ts";
 import { layers } from "./uwp-towers-walls.ts";
 
-export function towerApproaches(b, p) {
+export function towerApproaches(b: Build, p: ReturnType<typeof ringPaving>) {
   const { point } = towerFrame;
   planWalls(b.walls, layers, point);
-  const walk = (points, width, y = 0.038) =>
+  const walk = (points: number[][], width: number, y = 0.038) =>
     p.stripe(
       points.map(([u, v]) => point(u, v)),
       width,

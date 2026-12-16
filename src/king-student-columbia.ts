@@ -1,9 +1,11 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Edge } from "./types.ts";
 import { king } from "./king-student-grade.ts";
 
 const silver = 0xcac8c2, graphite = 0x4b4b4e, black = 0x29292b;
 const glazing = [0xd2d5d3, 0x9fa5ad, 0xc2c8ce, 0xb5b9bb];
 
-function windows(f, l, r, y, top, n, skin, color = graphite) {
+function windows(f: Frontage, l: number, r: number, y: number, top: number, n: number, skin: string, color = graphite) {
   f.bays(l, r, y, top, n, 1, skin, 0, glazing);
   for (let i = 0; i <= n; i++) {
     const x = l + (r - l) * i / n;
@@ -11,7 +13,7 @@ function windows(f, l, r, y, top, n, skin, color = graphite) {
   }
 }
 
-function marqFace(g, trim, a, b, height, roof, long) {
+function marqFace(g: FrontageMesh, trim: FrontageMesh, a: number[], b: number[], height: number, roof: number, long: number) {
   const f = g.face(a, b), d = trim.face(a, b);
   const w = f.length, m = w / 2;
   if (long) {
@@ -46,7 +48,7 @@ function marqFace(g, trim, a, b, height, roof, long) {
   f.box(0.38, w - 0.38, roof - 0.1, roof + 0.23, -0.23, 0.18, 0x97999b, graphite, true);
 }
 
-export function marq(g, trim, ring) {
+export function marq(g: FrontageMesh, trim: FrontageMesh, ring: number[][]) {
   const roof = 69.15, base = 7.64;
   const across = g.face(ring[1], ring[0]);
   const southWest = across.point(0, -48.47);
@@ -88,7 +90,7 @@ export function marq(g, trim, ring) {
   }
 }
 
-export function kingColumbia(g, _, ring) {
+export function kingColumbia(g: FrontageMesh, _: number, ring: number[][]) {
   const height = 7.43;
   g.cap(ring, height);
   for (let i = 0; i < 4; i++) {
@@ -129,7 +131,7 @@ export function kingColumbia(g, _, ring) {
   }
 }
 
-export function mcdonalds(g, _, ring) {
+export function mcdonalds(g: FrontageMesh, _: number, ring: any[]) {
   const h = 5.19;
   g.cap(ring, h);
   for (const [i, b] of ring.entries()) {

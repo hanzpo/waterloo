@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial, RepeatWrapping } from "three";
 import { canvas, textures as t, PI } from "./build.ts";
 import { drape } from "./paving.ts";
@@ -32,7 +34,7 @@ const perimeter = [
     [685.573, -171.341],
   ],
 ];
-function lower(b) {
+function lower(b: Build) {
   const dir = PI * 0.5;
   // Express the galvanized infill blades in a single repeating mask.
   const map = canvas(128, 32, (g) => {
@@ -57,7 +59,7 @@ function lower(b) {
       dz = c[1] - a[1],
       w = Math.hypot(dx, dz),
       n = Math.ceil(w / 2.147);
-    const p = (k, y) => [a[0] + k * dx, H + y, a[1] + k * dz];
+    const p = (k: number, y: number): [number, number, number] => [a[0] + k * dx, H + y, a[1] + k * dz];
     const yaw = dx ? 0 : dir;
     b.box(...p(0.5, -1.286), w, 2.546, 0.26, concrete, yaw);
     b.wall(
@@ -103,7 +105,7 @@ function lower(b) {
     }
     if (i < 2) continue;
     for (const side of [-1, 1]) {
-      const q = (sign) => f.at(f.run * sign, (f.width / 2 + 0.029) * side);
+      const q = (sign: number) => f.at(f.run * sign, (f.width / 2 + 0.029) * side);
       const [x, z] = q(0),
         [u, v] = q(1);
       b.tube([x, f.low + 0.971, z], [u, f.high + 0.971, v], 0.069, zinc);
@@ -134,7 +136,7 @@ function lower(b) {
     [-194.041, false],
     [-192.493, true],
     [-190.922, true],
-  ]) {
+  ] as [number, boolean][]) {
     const sections = both
       ? [
           [654.299, 7.139],
@@ -185,7 +187,7 @@ function lower(b) {
   for (const f of gardenStairs.slice(0, 2)) {
     for (const side of [-1, 1]) {
       const v = side * (f.width / 2 - 0.094);
-      const at = (u) => [
+      const at = (u: number): [number, number, number] => [
         u,
         f.surface(u - f.at(0, 0)[0]) + 0.911,
         f.at(0, v)[1],
@@ -229,7 +231,7 @@ function lower(b) {
 }
 // The raised garden is paved in a square grid. The rectangular strip
 // west of the lobby and the smaller elbow at the north are turf.
-function garden(b, data) {
+function garden(b: Build, data: Campus) {
   const grass = t.grass.clone();
   grass.color.setRGB(0.743, 1.641, 0.421);
   const limestone = t.pavers.clone();
@@ -237,7 +239,7 @@ function garden(b, data) {
   const border = t.slateTile.clone();
   border.color.setRGB(0.611, 0.596, 0.54);
   b.floor(podium, H, limestone);
-  const panel = (l, n, r, s, y, mat) =>
+  const panel = (l: number, n: number, r: number, s: number, y: number, mat: MeshStandardMaterial) =>
     b.floor(
       [
         [l, n],
@@ -278,7 +280,7 @@ function garden(b, data) {
   for (let i = 0; i < 8; i++)
     if (i !== 3 && i !== 7) b.walls.below(H + 3.1).add(gazebo[i], gazebo[(i + 1) % 8], 0.087);
   const cedar = 0xe8d8c7;
-  function bed(l, n, r, s, bench) {
+  function bed(l: number, n: number, r: number, s: number, bench: number) {
     const x = (l + r) / 2,
       z = (s + n) / 2,
       w = r - l,
@@ -355,7 +357,7 @@ function garden(b, data) {
     [707.351, -186.202, 709.968, -175.437],
     [710.053, -211.976, 712.197, -202.989],
   ])
-    bed(...params);
+    bed(...(params as [number, number, number, number, number]));
   picnic(b, 665.993, -198.427, H + 0.02, PI / 2);
   picnic(b, 683.873, -204.171, H + 0.02, 0.071);
   for (const [x, z] of [
@@ -382,8 +384,8 @@ function garden(b, data) {
     [688.7, -198.207, 0, 0.246, 1.612],
   );
 }
-function parking(b) {
-  const road = (p) => drape(b, p, 0.009, t.road);
+function parking(b: Build) {
+  const road = (p: number[][]) => drape(b, p, 0.009, t.road);
   // North and south drives meet the single eastern aisle. The dark
   // strip between the two lots in the spring aerial is planted.
   road([
@@ -456,7 +458,7 @@ function parking(b) {
   ]);
   const paint = t.road.clone();
   paint.color.setRGB(7.738, 7.436, 6.841);
-  const stripe = (x, z, w, d) =>
+  const stripe = (x: number, z: number, w: number, d: number) =>
     drape(
       b,
       [
@@ -527,11 +529,11 @@ function parking(b) {
     t.path,
   );
 }
-export function fenwick(b, data) {
+export function fenwick(b: Build, data: Campus) {
   const wall = b.walls.between(3.909, 43.194);
   let last = fenwickWalls.at(-1);
   for (const a of fenwickWalls) {
-    wall.add(last, a, 0.036);
+    wall.add(last!, a, 0.036);
     last = a;
   }
   garden(b, data);

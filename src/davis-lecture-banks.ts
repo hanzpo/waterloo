@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import * as T from "three";
 import { canvas, textures as t } from "./build.ts";
 import {
@@ -13,14 +14,17 @@ import {
 
 // The upper landing is level with row one. Each writing edge follows
 // the arc of a tread. The side aisles terminate at the tapered walls.
-export function lectureSteps(b) {
+export function lectureSteps(b: Build) {
   const rows = [
     [0, 0, true],
     ...seats.map((_, r) => [nosing(r + 1, 0), tier(r), false]),
     [18.26, tier(seats.length), true],
   ];
-  const slice = (station, flat) => {
-    const point = (v) => [station + (flat ? 0 : sweep(v)), v];
+  const slice = (station: number, flat: boolean | number) => {
+    const point = (v: number): [number, number] => [
+      station + (flat ? 0 : sweep(v)),
+      v,
+    ];
     const lip = wing(station + (flat ? 0 : sweep(9.24))) - 0.051;
     return [
       -lip,
@@ -41,22 +45,19 @@ export function lectureSteps(b) {
   };
   let edge = slice(0, true);
   for (const [row, [station, y, flat]] of rows.slice(1).entries()) {
-    const next = slice(station, flat);
+    const next = slice(station as number, flat);
     for (let j = 0; j < next.length - 1; j++) {
       const strip = [edge[j], edge[j + 1], next[j + 1], next[j]];
-      b.face(
-        strip.map(([x, z]) => [x, y, z]),
-        t.broadloom,
-        strip,
-      );
-      if (!flat) b.wall(next[j + 1], next[j], y - rise, rise, t.broadloom);
+      b.face(strip.map(([x, z]) => [x, y, z]) as any, t.broadloom, strip);
+      if (!flat)
+        b.wall(next[j + 1], next[j], (y as number) - rise, rise, t.broadloom);
     }
     edge = next;
     if (flat) continue;
-    const xx = station - 0.014;
+    const xx = (station as number) - 0.014;
     b.box(
       xx,
-      y + 0.004,
+      (y as number) + 0.004,
       0,
       0.037,
       0.009,
@@ -67,10 +68,18 @@ export function lectureSteps(b) {
       0,
       t.zinc,
     );
-    b.box(station + 0.008, y - 0.082, 0, 0.022, 0.095, 0.235, 0x171c1f);
     b.box(
-      station + 0.022,
-      y - 0.082,
+      (station as number) + 0.008,
+      (y as number) - 0.082,
+      0,
+      0.022,
+      0.095,
+      0.235,
+      0x171c1f,
+    );
+    b.box(
+      (station as number) + 0.022,
+      (y as number) - 0.082,
       0,
       0.009,
       0.028,
@@ -86,7 +95,7 @@ export function lectureSteps(b) {
       const x = nosing(row + 1, z);
       b.box(
         x + 0.016,
-        y - 0.082,
+        (y as number) - 0.082,
         z,
         0.038,
         0.086,
@@ -96,7 +105,7 @@ export function lectureSteps(b) {
       );
       b.box(
         x + 0.041,
-        y - 0.082,
+        (y as number) - 0.082,
         z,
         0.016,
         0.025,
@@ -112,9 +121,9 @@ export function lectureSteps(b) {
 }
 
 const steel = 0x5b5e60;
-const points = [],
-  index = [],
-  uv = [];
+const points: number[] = [],
+  index: number[] = [],
+  uv: number[] = [];
 function chair() {
   // Front lip, two different radii across the foam, folded return,
   // and a shorter, concave polypropylene back. The blue back has
@@ -175,7 +184,7 @@ function chair() {
   return g;
 }
 const chairMesh = chair();
-let upholstery;
+let upholstery: T.MeshStandardMaterial;
 function seatMaterial() {
   if (upholstery) return upholstery;
   const map = canvas(128, 128, (ctx, w, h) => {
@@ -213,12 +222,12 @@ const seal = new T.MeshStandardMaterial({
   side: T.DoubleSide,
 });
 const pedestal = new T.CylinderGeometry(0.028, 0.034, 0.732, 6, 1, true);
-export function teachingBanks(b) {
+export function teachingBanks(b: Build) {
   const finish = seatMaterial();
   for (const [row, count] of seats.entries()) {
     const y = tier(row);
     for (const side of [-1, 1]) {
-      const p = (i, depth = 0) => {
+      const p = (i: number, depth = 0): [number, number] => {
         const v = side * (halfAisle + 0.756 * i);
         return [nosing(row, v) + depth, v];
       };

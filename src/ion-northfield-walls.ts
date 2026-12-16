@@ -1,5 +1,5 @@
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-0.45,5.111,0.322,1, [
     [11.7875,0,16.1285,0],
   ]],

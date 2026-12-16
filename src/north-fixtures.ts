@@ -1,8 +1,12 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { canvas, PI, textures as t } from "./build.ts";
 import { northGrade } from "./north-grade.ts";
 import { healthGrade } from "./health-grade.ts";
 
-const ground = (x, z) => northGrade(x, z) ?? healthGrade(x, z) ?? 0;
+const ground = (x: number, z: number) =>
+  northGrade(x, z) ?? healthGrade(x, z) ?? 0;
 const black = 0x15191c,
   steel = 0x959e9f;
 const uv = [
@@ -13,8 +17,16 @@ const uv = [
 ];
 // Horizontal rings, starting with the bottom. The open foot sits
 // below the terrain. The cap is wound upwards.
-export function turn(b, m, x, y, z, rings, n = 8) {
-  let last;
+export function turn(
+  b: Build,
+  m: MeshStandardMaterial,
+  x: number,
+  y: number,
+  z: number,
+  rings: number[][],
+  n = 8,
+) {
+  let last!: number[][];
   for (const [h, r] of rings) {
     const row = Array.from({ length: n }, (_, i) => {
       const a = ((i + 0.5) * 2 * PI) / n;
@@ -27,7 +39,7 @@ export function turn(b, m, x, y, z, rings, n = 8) {
       }
     last = row;
   }
-  const tri = [];
+  const tri: number[] = [];
   for (let i = 2; i < n; i++) tri.push(0, i, i - 1);
   b.face(
     last,
@@ -36,15 +48,34 @@ export function turn(b, m, x, y, z, rings, n = 8) {
     tri,
   );
 }
-export function frame(x, z, a) {
+export function frame(x: number, z: number, a: number) {
   const c = Math.cos(a),
     s = Math.sin(a);
-  return (r, v = 0) => [x + c * r + s * v, z - s * r + c * v];
+  return (r: number, v = 0): [number, number] => [
+    x + c * r + s * v,
+    z - s * r + c * v,
+  ];
 }
-export const post = (b, x, z, r, h = 4.3, y = ground(x, z)) => {
+export const post = (
+  b: Build,
+  x: number,
+  z: number,
+  r: number,
+  h = 4.3,
+  y = ground(x, z),
+) => {
   b.walls.between(y - 0.32, y + h).add([x, z], [x, z], r, false);
 };
-export function board(b, x, z, a, w, h, draw, res = 256) {
+export function board(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  w: number,
+  h: number,
+  draw: (g: any, w: any, h: any) => void,
+  res = 256,
+) {
   const y = ground(x, z),
     at = frame(x, z, a);
   for (const s of [-1, 1]) {
@@ -58,7 +89,13 @@ export function board(b, x, z, a, w, h, draw, res = 256) {
     .between(y - 0.23, y + 1.98)
     .add(at(0.069 - w * 0.5), at(w * 0.5 - 0.069), 0.067, false);
 }
-export function badge(g, x, y, r, color = "#128353") {
+export function badge(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  color = "#128353",
+) {
   g.fillStyle = color;
   g.beginPath();
   g.arc(x, y, r, 0, 2 * PI);
@@ -69,7 +106,7 @@ export function badge(g, x, y, r, color = "#128353") {
   g.textBaseline = "middle";
   g.fillText("P", x, y + r * 0.058);
 }
-function campusSigns(b) {
+function campusSigns(b: Build) {
   // Unlike the short R frame across the street the M identifier is
   // a freestanding dark slab with a tapered band of yellow dots.
   const x = -96.073,
@@ -112,61 +149,83 @@ function campusSigns(b) {
     },
     156,
   );
-  board(b, -91.946, -388.381, 1.426, 2.262, 0.973, (g, w, h) => {
-    g.fillStyle = "#121519";
-    g.fillRect(0, 0, w, h);
-    badge(g, 39, 37, 23, "#626764");
-    g.textAlign = "left";
-    g.fillStyle = "#edbb42";
-    g.font = "bold 20px Arial";
-    g.fillText("R-Lot", 78, 22);
-    g.fillStyle = "#f8f6ed";
-    g.font = "bold 14.6px Arial";
-    g.fillText("Faculty/Staff Permit", 78, 46);
-    g.fillText("Parking", 78, 62);
-    g.font = "11.8px Arial";
-    g.fillText("Visitor Parking", 78, 82);
-    g.fillText("after 4:30pm only", 78, 95);
-    badge(g, 168, 80, 8.4);
-  });
-  board(b, -56.541, -366.416, -1.735, 2.336, 0.964, (g, w, h) => {
-    g.fillStyle = "#121619";
-    g.fillRect(0, 0, w, h);
-    badge(g, 169, 31, 8);
-    badge(g, 169, 91, 8);
-    g.textAlign = "left";
-    g.font = "bold 14px Arial";
-    g.fillText("Ring Rd. - East", 47, 15);
-    g.fillText("Visitor Parking", 47, 32);
-    g.fillText("N", 183, 32);
-    g.fillText("Columbia St. W.", 47, 55);
-    g.fillText("North Campus", 47, 73);
-    g.fillText("Visitor Parking", 47, 91);
-    g.fillText("X", 183, 91);
-    g.fillStyle = "#ffc844";
-    for (const corners of [
-      [
-        [16, 21],
-        [25, 7],
-        [34, 21],
-      ],
-      [
-        [30, 49],
-        [16, 58],
-        [30, 67],
-      ],
-    ]) {
-      g.beginPath();
-      for (const p of corners) g.lineTo(...p);
-      g.closePath();
-      g.fill();
-    }
-  });
+  board(
+    b,
+    -91.946,
+    -388.381,
+    1.426,
+    2.262,
+    0.973,
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
+      g.fillStyle = "#121519";
+      g.fillRect(0, 0, w, h);
+      badge(g, 39, 37, 23, "#626764");
+      g.textAlign = "left";
+      g.fillStyle = "#edbb42";
+      g.font = "bold 20px Arial";
+      g.fillText("R-Lot", 78, 22);
+      g.fillStyle = "#f8f6ed";
+      g.font = "bold 14.6px Arial";
+      g.fillText("Faculty/Staff Permit", 78, 46);
+      g.fillText("Parking", 78, 62);
+      g.font = "11.8px Arial";
+      g.fillText("Visitor Parking", 78, 82);
+      g.fillText("after 4:30pm only", 78, 95);
+      badge(g, 168, 80, 8.4);
+    },
+  );
+  board(
+    b,
+    -56.541,
+    -366.416,
+    -1.735,
+    2.336,
+    0.964,
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
+      g.fillStyle = "#121619";
+      g.fillRect(0, 0, w, h);
+      badge(g, 169, 31, 8);
+      badge(g, 169, 91, 8);
+      g.textAlign = "left";
+      g.font = "bold 14px Arial";
+      g.fillText("Ring Rd. - East", 47, 15);
+      g.fillText("Visitor Parking", 47, 32);
+      g.fillText("N", 183, 32);
+      g.fillText("Columbia St. W.", 47, 55);
+      g.fillText("North Campus", 47, 73);
+      g.fillText("Visitor Parking", 47, 91);
+      g.fillText("X", 183, 91);
+      g.fillStyle = "#ffc844";
+      for (const corners of [
+        [
+          [16, 21],
+          [25, 7],
+          [34, 21],
+        ],
+        [
+          [30, 49],
+          [16, 58],
+          [30, 67],
+        ],
+      ]) {
+        g.beginPath();
+        for (const p of corners) g.lineTo(...(p as [number, number]));
+        g.closePath();
+        g.fill();
+      }
+    },
+  );
 }
 
 // The M exit has one regulatory sign on a narrow concrete return.
 // The galvanized back masks the print from the opposite direction.
-export function northStop(b, x, z, a, grade = ground(x, z)) {
+export function northStop(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  grade = ground(x, z),
+) {
   const at = frame(x, z, a);
   b.box(x, grade + 1.176, z, 0.058, 2.359, 0.052, steel, a);
   const ring = Array.from({ length: 8 }, (_, i) => {
@@ -216,7 +275,16 @@ export function northStop(b, x, z, a, grade = ground(x, z)) {
 // A stone strip protects the R lot reader. These split blocks have
 // independently cut ends and chipped crowns, with a low skirt in the
 // concrete. Keep the gaps between the five pairs.
-function stone(b, x, z, a, w, d, h, flip) {
+function stone(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  w: number,
+  d: number,
+  h: number,
+  flip: number,
+) {
   const at = frame(x, z, a),
     material = t.pebbled;
   const outline = flip
@@ -240,7 +308,7 @@ function stone(b, x, z, a, w, d, h, flip) {
         [-0.183, 0.409, 0.83],
         [-0.466, 0.264, 0.77],
       ];
-  const ring = (scale, dy) =>
+  const ring = (scale: number, dy: (k: number) => any) =>
     outline.map(([u, v, k]) => {
       const [X, Z] = at(w * u * scale, d * v * scale);
       return [X, ground(x, z) + dy(k), Z];
@@ -274,7 +342,14 @@ function stone(b, x, z, a, w, d, h, flip) {
     .between(y - 0.11, y + h)
     .add(at(-w * 0.45 + r), at(w * 0.45 - r), r, false);
 }
-function gateHouse(b, paint) {
+function gateHouse(
+  b: Build,
+  paint: {
+    red: MeshStandardMaterial;
+    gold: MeshStandardMaterial;
+    iron: MeshStandardMaterial;
+  },
+) {
   for (const spec of [
     [-96.913, -386.441, 0.041, 1.81, 0.724, 0.412, 1],
     [-94.726, -387.09, 0.833, 1.575, 0.85, 0.428, 0],
@@ -289,7 +364,7 @@ function gateHouse(b, paint) {
     [-77.925, -394.573, 1.677, 1.353, 0.957, 0.466, 1],
     [-77.849, -397.14, -1.445, 1.62, 0.867, 0.371, 0],
   ])
-    stone(b, ...spec);
+    (stone as any)(b, ...spec);
 
   // No ticket simulation. The two striped arms stand in the raised
   // position, on opposite corners of the island, clear of both cars.
@@ -392,7 +467,7 @@ function gateHouse(b, paint) {
   post(b, cx, cz, 0.422, 1.6);
 }
 
-function sideGates(b) {
+function sideGates(b: Build) {
   for (const [x, z, d] of [
     [-90.487, -359.28, -1],
     [-80.763, -359.503, 1],
@@ -427,7 +502,13 @@ function sideGates(b) {
 }
 // The slim arched brackets on Ring Road are braced back to a tapered
 // concrete pole. The plain parking standards farther in have twin heads.
-export function ringLamp(b, x, z, a, y = ground(x, z)) {
+export function ringLamp(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  y = ground(x, z),
+) {
   const at = frame(x, z, a),
     metal = 0x666962;
   turn(b, t.pebbled, x, y, z, [
@@ -435,7 +516,7 @@ export function ringLamp(b, x, z, a, y = ground(x, z)) {
     [7.047, 0.094],
   ]);
   b.box(x, y + 7.397, z, 0.091, 0.75, 0.084, metal, a);
-  function arm(r, s, u, v, w = 0.056) {
+  function arm(r: number, s: number, u: number, v: number, w = 0.056) {
     const [X, Z] = at((r + u) / 2);
     b.box(
       X,
@@ -463,7 +544,7 @@ export function ringLamp(b, x, z, a, y = ground(x, z)) {
   b.box(cx, y + 7.516, cz, 0.546, 0.041, 0.223, 0xe1e4dd, a, 0, -0.121);
   post(b, x, z, 0.185, 8.11, y);
 }
-function lotLights(b) {
+function lotLights(b: Build) {
   for (const [x, z, a] of [
     [-178.327, -377.62, -1.024],
     [-148.927, -375.174, -1.186],
@@ -490,7 +571,14 @@ function lotLights(b) {
     post(b, x, z, 0.097, 8.042);
   }
 }
-function streetIron(b, paint) {
+function streetIron(
+  b: Build,
+  paint: {
+    red: MeshStandardMaterial;
+    gold: MeshStandardMaterial;
+    iron: MeshStandardMaterial;
+  },
+) {
   for (const [x, z] of [
     [-151.687, -358.634],
     [-61.403, -366.992],
@@ -580,9 +668,10 @@ function streetIron(b, paint) {
 // Trunks are placed explicitly to keep the lawn ridges and the lines
 // of sight on both approaches. Retain the existing tree group
 // on the west side of the University Club loop.
-function planting(data) {
+function planting(data: Campus) {
   const trees = data.trees;
-  const trunk = (x, z, s, h, a) => trees.push([x, z, s, h, a]);
+  const trunk = (x: number, z: number, s: number, h: number, a: number) =>
+    trees.push([x, z, s, h, a]);
   for (const tree of trees) {
     const [x, z] = tree;
     if (x === -123.53 && z === -381.19) tree.splice(0, 2, -123.691, -382.942);
@@ -608,8 +697,8 @@ function planting(data) {
   trunk(-63.417, -427.428, 2, 0.865, 0.512);
   trunk(-43.844, -428.516, 0, 0.614, 1.314);
 }
-export function healthFrontage(b, data) {
-  const color = (c) => {
+export function healthFrontage(b: Build, data: Campus) {
+  const color = (c: number) => {
     const m = t.painted.clone();
     m.color.set(c);
     m.roughness = 0.653;

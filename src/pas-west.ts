@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { textures as t, canvas } from "./build.ts";
 import { atB, ground } from "./pas-plan.ts";
 import {
@@ -14,14 +16,20 @@ import { southGrade } from "./south-grade.ts";
 import { ringPaving, interpolate } from "./ring-paving.ts";
 import { bendStations } from "./south-bend-stations.ts";
 
-const grade = (x, z) => southGrade(x, z) ?? pasGrade(x, z) ?? 0;
+const grade = (x: number, z: number) => southGrade(x, z) ?? pasGrade(x, z) ?? 0;
 const steel = 0x475052;
-const point = (u, v, y) => {
+const point = (u: number, v: number, y: number): [number, number, number] => {
   const [x, z] = atB(u, v);
   return [x, y, z];
 };
-function court(b) {
-  const face = (a, c, d, e, m = t.stone) => {
+function court(b: Build) {
+  const face = (
+    a: [number, number, number],
+    c: [number, number, number],
+    d: [number, number, number],
+    e: [number, number, number],
+    m = t.stone,
+  ) => {
     const w = Math.hypot(...c.map((x, i) => x - a[i])),
       h = Math.hypot(...e.map((x, i) => x - a[i]));
     b.face([a, c, d, e], m, [
@@ -31,7 +39,7 @@ function court(b) {
       [0, h],
     ]);
   };
-  const slab = (l, r, n, s, y) =>
+  const slab = (l: number, r: number, n: number, s: number, y: number) =>
     face(
       point(l, n, y),
       point(l, s, y),
@@ -39,7 +47,7 @@ function court(b) {
       point(r, n, y),
       t.path,
     );
-  const edge = (u, v, w, h, k) =>
+  const edge = (u: number, v: number, w: number, h: number, k: number) =>
     b.walls
       .between(Math.min(h, k) - 0.26, Math.max(h, k) + 1.06)
       .add(atB(u, v), atB(u, w), 0.063, false);
@@ -85,7 +93,14 @@ function court(b) {
   }
   // Return walls continue beyond the top riser. Faces below lawn level
   // hold the bank back along the full flight on each side.
-  const wall = (l, r, n, s, h, k) => {
+  const wall = (
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    h: number,
+    k: number,
+  ) => {
     const toe = ground - 0.15;
     face(point(l, n, toe), point(l, s, toe), point(l, s, k), point(l, n, h));
     face(point(r, n, h), point(r, s, k), point(r, s, toe), point(r, n, toe));
@@ -141,10 +156,10 @@ function court(b) {
     );
   }
 }
-function westWalks(b) {
+function westWalks(b: Build) {
   const { slab } = ringPaving(b, grade);
-  const back = (i) => bendStations[i].slice(6);
-  const pave = (q, m = t.path) => {
+  const back = (i: number) => bendStations[i].slice(6);
+  const pave = (q: number[][], m = t.path) => {
     if (q.some(([x]) => x < -115)) slab(q, m, 0.022);
     if (q.some(([x]) => x > -115)) groundPas(b, q, m, [], 0.022);
   };
@@ -181,7 +196,7 @@ function westWalks(b) {
   );
 }
 
-export function pasWest(b) {
+export function pasWest(b: Build) {
   court(b);
   westWalks(b);
   playGarden(b);
@@ -189,7 +204,7 @@ export function pasWest(b) {
 
 // The chain-link follows the inside of the embankment, with a short
 // dog-leg around the gable shed visible northbound from Ring Road.
-function playGarden(b) {
+function playGarden(b: Build) {
   const wire = canvas(64, 64, (g) => {
     g.strokeStyle = "#252a25";
     g.lineWidth = 2.3;
@@ -233,7 +248,10 @@ function playGarden(b) {
         q = interpolate(a, c, (j + 1) / n);
       const y = grade(...p),
         h = grade(...q);
-      const at = ([x, z], h) => [x, h, z];
+      const at = (
+        [x, z]: [number, number],
+        h: number,
+      ): [number, number, number] => [x, h, z];
       b.box(p[0], y + 0.87, p[1], 0.054, 1.967, 0.055, dark);
       b.tube(at(p, y + 1.782), at(q, h + 1.782), 0.041, dark);
       b.face(
@@ -255,11 +273,21 @@ function playGarden(b) {
     x = -122.778,
     z = 409.322,
     y = grade(x, z);
-  const at = (u, v) => [
+  const at = (u: number, v: number): [number, number] => [
     x + Math.cos(a) * u + Math.sin(a) * v,
     z - Math.sin(a) * u + Math.cos(a) * v,
   ];
-  const box = (u, h, v, w, H, d, c, roll = 0, m) => {
+  const box = (
+    u: number,
+    h: number,
+    v: number,
+    w: number,
+    H: number,
+    d: number,
+    c: number,
+    roll = 0,
+    m?: MeshStandardMaterial,
+  ) => {
     const [X, Z] = at(u, v);
     b.box(X, y + h, Z, w, H, d, c, a, 0, roll, m);
   };

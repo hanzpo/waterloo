@@ -1,3 +1,5 @@
+import type { SceneMesh } from "./types.ts";
+import type { Build } from "./build.ts";
 import * as T from "three";
 import { textures as t, canvas, PI } from "./build.ts";
 import { cupMaterials } from "./paper-cups.ts";
@@ -9,7 +11,7 @@ export const barDetail = {
   z: -106.02,
   radius: 31,
   minY: 0,
-  install(scene, fitUniform) {
+  install(scene: T.Group, fitUniform?: (cap: any) => void) {
     const cap = scene.getObjectByName("CoffeeCap");
     if (cap) {
       cap.removeFromParent();
@@ -28,8 +30,8 @@ export const barDetail = {
 
 // The four suspended monitors in Waterloo's Food on Campus film are close
 // together, on one rail. All four menus share a single lazily printed image.
-function menus(store) {
-  return (g, w, h) => {
+function menus(store: any) {
+  return (g: CanvasRenderingContext2D, w: number, h: number) => {
     const W = w / 4;
     g.fillStyle = "#181719";
     g.fillRect(0, 0, w, h);
@@ -126,7 +128,7 @@ function menus(store) {
 // DC 01, looking from the clock. Counter right is grid west (-X).
 // Counter heights include 46 mm for the hall floor. The stainless cups
 // are held in tilted wells BEHIND the screen, clear of the pickup shelf.
-export function davisCounter(b, store) {
+export function davisCounter(b: Build, store: any) {
   const metal = 0x403c3b,
     stone = 0xd6d6ec,
     cream = 0xeee9de,
@@ -137,7 +139,16 @@ export function davisCounter(b, store) {
   quartz.normalScale?.setScalar(0.127);
   quartz.roughness = 0.41;
   quartz.aoMapIntensity = 0.26;
-  function bay(l, r, lo, hi, n, f, color, mat) {
+  function bay(
+    l: number,
+    r: number,
+    lo: number,
+    hi: number,
+    n: number,
+    f: number,
+    color: number,
+    mat?: T.MeshStandardMaterial,
+  ) {
     b.box(
       (l + r) / 2,
       (hi + lo) / 2,
@@ -232,7 +243,7 @@ export function davisCounter(b, store) {
     );
   }
   // Two quartz-ledged returns, with the deep illuminated showcase between.
-  const cart = (l, r, z, top) => {
+  const cart = (l: number, r: number, z: number, top: number) => {
     const mid = (l + r) / 2;
     bay(l + 0.018, r - 0.018, 0.046, 0.191, z + 0.11, -105.571, 0x292422);
     bay(l, r, 0.19, top - 0.056, z + 0.027, -105.465, 0x585052);
@@ -265,9 +276,9 @@ export function davisCounter(b, store) {
     [210.012, 1.389, 21],
     [210.307, 1.389, 21],
   ]) {
-    const [geometry, material] = cupMaterials(canvas, true, h);
+    const [geometry, material] = cupMaterials(canvas, true, h)!;
     b.shape(
-      geometry,
+      geometry as any,
       x,
       y,
       -105.837,
@@ -278,7 +289,7 @@ export function davisCounter(b, store) {
       0,
       -0.583,
       0.646,
-      material,
+      material as any,
     );
   }
   const guard = new T.PlaneGeometry();
@@ -349,7 +360,7 @@ export function davisCounter(b, store) {
         ["Always", 0.328, "italic bold 107px Georgia"],
         ["FRESH", 0.609, "900 91px Arial"],
         ["Delicious", 0.882, "italic bold 91px Georgia"],
-      ]) {
+      ] as [string, number, string][]) {
         g.font = font;
         g.fillText(s, w / 2, h * y, w * 0.9);
       }

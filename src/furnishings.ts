@@ -1,44 +1,210 @@
+import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 
 // Counter centre, width, left and right fixtures, floor finish and upholstery.
 // The lease lines aren't the same as the usable width behind the counter.
-const plans = {
-  MB: [0.72, -3.31, 6.87, "rail", "pair", "tile", 0xad533c],
-  PX: [-0.15, -3.48, 8.14, "rail", "waiting", "wood", 0x314537],
-  BG: [-0.58, -3.43, 7.22, "four", "cooler", "tile", 0x76332b],
-  UCV: [-0.42, -3.05, 7.37, "cooler", "shelf", "tile", 0x344875],
-  FB: [0.33, -3.42, 7.77, "rail", "booth", "stone", 0x719449],
-  SB: [-0.6, -3.17, 7.16, "pair", "rail", "wood", 0xd59320],
-  DSN: [0.58, -3.88, 7.33, "booth", "four", "stone", 0x9d512a],
-  YR: [0.62, -3.54, 7.02, "pair", "grill", "wood", 0x7b4134],
-  YB: [0.32, -3.16, 7.69, "pair", "cooler", "tile", 0xdca424],
-  FV: [0.57, -3.72, 7.34, "shelf", "rail", "stone", 0x304452],
-  FW: [-0.26, -3.71, 7.91, "grill", "pair", "tile", 0xb63229],
-  MI: [-0.13, -4.01, 8.12, "booth", "rail", "wood", 0x295045],
-  AK: [0.64, -3.83, 7.06, "four", "booth", "stone", 0x8b2b23],
-  SP: [-0.37, -3.42, 7.77, "pair", "four", "wood", 0x754532],
-  RF: [0.08, -3.41, 8.31, "booth", "cooler", "stone", 0xb8301c],
-  TZ: [-0.49, -3.59, 7.28, "four", "pair", "wood", 0x783e2d],
-  UV: [0.84, -3.62, 6.61, "waiting", "shelf", "wood", 0x284457],
-  PPS: [0, -3.29, 8.51, "shelf", "shelf", "stone", 0x393533],
+const plans: Record<
+  string,
+  [number, number, number, string, string, string, number]
+> = {
+  MB: [0.72, -3.31, 6.87, "rail", "pair", "tile", 0xad533c] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  PX: [-0.15, -3.48, 8.14, "rail", "waiting", "wood", 0x314537] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  BG: [-0.58, -3.43, 7.22, "four", "cooler", "tile", 0x76332b] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  UCV: [-0.42, -3.05, 7.37, "cooler", "shelf", "tile", 0x344875] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  FB: [0.33, -3.42, 7.77, "rail", "booth", "stone", 0x719449] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  SB: [-0.6, -3.17, 7.16, "pair", "rail", "wood", 0xd59320] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  DSN: [0.58, -3.88, 7.33, "booth", "four", "stone", 0x9d512a] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  YR: [0.62, -3.54, 7.02, "pair", "grill", "wood", 0x7b4134] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  YB: [0.32, -3.16, 7.69, "pair", "cooler", "tile", 0xdca424] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  FV: [0.57, -3.72, 7.34, "shelf", "rail", "stone", 0x304452] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  FW: [-0.26, -3.71, 7.91, "grill", "pair", "tile", 0xb63229] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  MI: [-0.13, -4.01, 8.12, "booth", "rail", "wood", 0x295045] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  AK: [0.64, -3.83, 7.06, "four", "booth", "stone", 0x8b2b23] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  SP: [-0.37, -3.42, 7.77, "pair", "four", "wood", 0x754532] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  RF: [0.08, -3.41, 8.31, "booth", "cooler", "stone", 0xb8301c] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  TZ: [-0.49, -3.59, 7.28, "four", "pair", "wood", 0x783e2d] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  UV: [0.84, -3.62, 6.61, "waiting", "shelf", "wood", 0x284457] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
+  PPS: [0, -3.29, 8.51, "shelf", "shelf", "stone", 0x393533] as [
+    number,
+    number,
+    number,
+    string,
+    string,
+    string,
+    number,
+  ],
 };
-export function shopFloor(id) {
+export function shopFloor(id: string) {
   return t[plans[id][5]];
 }
 const black = 0x302b29,
   brass = 0x9a7046,
   white = 0xeee6d6,
   steel = 0xa5a19a;
-export function furnish(b, { id, store }, install, layout) {
+export function furnish(
+  b: Build,
+  { id, store }: { id: string; store?: any },
+  install: (s: any, x: number, z: number, w?: number, face?: number) => void,
+  layout: number[][],
+) {
   const [cx, cz, w, left, right, finish, seat] = plans[id];
   const timber = finish === "wood" ? 0x845132 : 0xb58055;
   install(store, cx, cz, w);
-  const reserve = (x, z, W, D, high = false) => {
+  const reserve = (
+    x: number,
+    z: number,
+    W: number,
+    D: number,
+    high = false,
+  ) => {
     b.walls.rect(x, z, W, D, high);
     layout.push([x, z, W, D]);
     b.contact(x, z, W + 1.16, D + 0.81, 0.011);
   };
-  const stool = (x, z, y, c, frame, back = 0) => {
+  const stool = (
+    x: number,
+    z: number,
+    y: number,
+    c: number,
+    frame: number,
+    back = 0,
+  ) => {
     b.box(x, y, z, 0.44, 0.062, 0.415, c);
     for (let u of [-1, 1]) {
       for (let v of [-1, 1])
@@ -68,7 +234,7 @@ export function furnish(b, { id, store }, install, layout) {
         back * 0.085,
       );
   };
-  const lamp = (x, z, lantern) => {
+  const lamp = (x: number, z: number, lantern: boolean) => {
     b.pole(x, 2.98, z, 0.019, 1.28, black);
     if (lantern) {
       for (let j = -4; j <= 4; j++)

@@ -1,3 +1,8 @@
+import type { Edge } from "./types.ts";
+import type { Material } from "three";
+import type { Point } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { lionsX, lionsRows } from "./lions-survey.ts";
 import { resurrectionRows, resurrectionX } from "./resurrection-survey.ts";
 import { collegeGrade, collegeX, collegeRows } from "./college-grade.ts";
@@ -76,10 +81,10 @@ export const gatewayCurbCuts = [
 ];
 // Clip each paving triangle on a surveyed grade break. Keeping the same
 // breaklines in both surfaces prevents the paths vanishing into the hill.
-export function halves(ring, offset) {
+export function halves(ring: any[], offset: (p: any) => any) {
   if (!ring.length) return [[], []];
-  const a = [],
-    b = [];
+  const a: number[][] = [],
+    b: number[][] = [];
   let p = ring.at(-1),
     s = offset(p);
   for (const q of ring) {
@@ -100,16 +105,16 @@ export function halves(ring, offset) {
 }
 // Trim the apron at the four sides of a sunken drive *after* expanding the
 // centreline to its full width. A curved approach can leave two pieces.
-export function outsideCut(points, [[west, north], , [east, south]]) {
+export function outsideCut(points: number[][] | [number, number][] | Point[] | (number[] | Point | undefined)[] | [number[], number[] | Point, number[] | Point, number[] | Point, (number[] | Point | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, ([number, number] | undefined)?], [[west, north], , [east, south]]: any) {
   return outside(points, [
-    ([x]) => x - west,
-    ([x]) => east - x,
-    ([, z]) => z - north,
-    ([, z]) => south - z,
+    ([x]: number[]) => x - west,
+    ([x]: number[]) => east - x,
+    ([, z]: [any, number]) => z - north,
+    ([, z]: [any, number]) => south - z,
   ]);
 }
-function outside(points, boundaries) {
-  const patches = [];
+function outside(points: number[][] | (number[] | Point | undefined)[] | (string | number)[][], boundaries: ((value0: any) => number)[]) {
+  const patches: number[][][] = [];
   let inside = points;
   for (const distance of boundaries) {
     const [next, outer] = halves(inside, distance);
@@ -142,23 +147,23 @@ const g2nCuts = cutPlanes([
   [[262.059, -10.002], [294.955, -10.002], [294.955, 7.83], [262.059, 7.83]],
   [[294.955, -6.228], [299.367, -6.228], [299.367, 7.83], [294.955, 7.83]],
 ]);
-function cutPlanes(rings) {
+function cutPlanes(rings: Point[][] | number[][][] | [Point, Point, Point, Point][] | (number[][] | Point[])[]) {
   return rings.map((ring) =>
     ring.map(([x, z], i) => {
       const [u, v] = ring[(i + 1) % ring.length];
-      return ([a, c]) => (u - x) * (c - z) - (v - z) * (a - x);
+      return ([a, c]: any[]) => (u - x) * (c - z) - (v - z) * (a - x);
     }),
   );
 }
 // An oblique excavation crosses the city lawn, east bank, south bank
 // and Lot A strips. Clip those surfaces in XZ and interpolate each
 // triangle's height exactly at the new edges.
-export function outsideResidence(b) {
+export function outsideResidence(b: Build) {
   const base=Object.create(b);
-  base.face=(p,material,uv,index=[0,1,2,0,2,3])=>{
-    const away=pts=>pts.every(([x])=>x<360)||pts.every(([x])=>x>480)||pts.every(([,,z])=>z<270)||pts.every(([,,z])=>z>379);
+  base.face=(p: number[][],material: Material,uv: number[][],index=[0,1,2,0,2,3])=>{
+    const away=(pts: any)=>pts.every(([x]: number[])=>x<360)||pts.every(([x]: number[])=>x>480)||pts.every(([,,z]: [any, any, number])=>z<270)||pts.every(([,,z]: [any, any, number])=>z>379);
     if(away(p))return b.face(p,material,uv,index);
-    const keep=[];
+    const keep: number[]=[];
     for(let i=0;i<index.length;i+=3){
       const tri=index.slice(i,i+3);
       const pts=tri.map(j=>p[j]);
@@ -166,10 +171,10 @@ export function outsideResidence(b) {
       const ring=pts.map(([x,y,z])=>[x,z,y]);
       let pieces=[ring];
       for(const cut of nrbPlanes)
-        pieces=pieces.flatMap(piece=>cut.some(f=>piece.every(q=>f(q)<=0))?[piece]:outside(piece,cut));
+        pieces=pieces.flatMap(piece=>cut.some((f)=>piece.every(q=>f(q)<=0))?[piece]:outside(piece,cut));
       if(pieces.length===1&&pieces[0]===ring){keep.push(...tri);continue;}
       for(const piece of pieces){
-        const faces=[];
+        const faces: number[]=[];
         for(let j=2;j<piece.length;j++)
           if(faceArea(piece[0],piece[j-1],piece[j])<0)faces.push(0,j-1,j);
         if(faces.length)b.face(piece.map(([x,z,y])=>[x,y,z]),material,piece,faces);
@@ -179,16 +184,16 @@ export function outsideResidence(b) {
   };
   return base;
 }
-export function gradeFace(b, p, material, uv, index, terrain = false) {
+export function gradeFace(b: Build | { floor?: ((p: any, h: any, m: any) => void); face: any }, p: (string | number)[][], material: MeshStandardMaterial, uv: Point[] | (number[] | Point | undefined)[], index: number[], terrain = false) {
   // The Engineering courts take over from the first whole transect
   // south of E3. Clip both triangles at the same x station to preserve
   // the original bank height and texture coordinates along the join.
-  const station = terrain ? pollockLimit(Math.min(...p.map((v) => v[2]))) : e2Limit[0];
-  if (terrain && p.every(([, , z]) => z >= e2Limit[1]) && p.some(([x]) => x < station)) {
-    if (p.every(([x]) => x <= station)) return;
+  const station = terrain ? pollockLimit(Math.min(...(p.map((v) => v[2]) as any))) : e2Limit[0];
+  if (terrain && p.every(([, , z]) => (z as number) >= e2Limit[1]) && p.some(([x]) => (x as number) < station)) {
+    if (p.every(([x]) => (x as number) <= station)) return;
     for (let i = 0; i < index.length; i += 3) {
       const tri = index.slice(i, i + 3).map((k) => p[k]);
-      const [q] = halves(tri, ([x]) => x - station);
+      const [q] = halves(tri, ([x]: number[]) => x - station);
       if (q.length >= 3)
         b.face(q, material, q.map(([x, , z]) => [x, z]),
           q.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]);
@@ -196,27 +201,27 @@ export function gradeFace(b, p, material, uv, index, terrain = false) {
     return;
   }
   const crossesLabs =
-    p.some(([x]) => x > 262.059) && p.some(([x]) => x < 299.367) &&
-    p.some(([, , z]) => z > -10.002) && p.some(([, , z]) => z < 7.83);
+    p.some(([x]) => (x as number) > 262.059) && p.some(([x]) => (x as number) < 299.367) &&
+    p.some(([, , z]) => (z as number) > -10.002) && p.some(([, , z]) => (z as number) < 7.83);
   const crossesPavilion =
-    p.some(([x]) => x >= 387) && p.some(([x]) => x <= 415) &&
-    p.some(([, , z]) => z >= 40) && p.some(([, , z]) => z <= 72);
-  const lobby=p.some(([x])=>x>824)&&p.some(([x])=>x<837)&&p.some(([, ,z])=>z>4)&&p.some(([, ,z])=>z<103);
+    p.some(([x]) => (x as number) >= 387) && p.some(([x]) => (x as number) <= 415) &&
+    p.some(([, , z]) => (z as number) >= 40) && p.some(([, , z]) => (z as number) <= 72);
+  const lobby=p.some(([x])=>(x as number)>824)&&p.some(([x])=>(x as number)<837)&&p.some(([, ,z])=>(z as number)>4)&&p.some(([, ,z])=>(z as number)<103);
   // The ground rises to the second floor at Phillip Street. Excavate
   // the office and studio footprint after triangulating both banks.
-  const hall = p.some(([x]) => x > 453) && p.some(([x]) => x < 576) &&
-    p.some(([, , z]) => z > -118) && p.some(([, , z]) => z < -43);
-  const theatre = terrain && p.some(([x]) => x > 451.97) && p.some(([x]) => x < 466.692) &&
-    p.some(([, , z]) => z > -327.36) && p.some(([, , z]) => z < -318.014);
+  const hall = p.some(([x]) => (x as number) > 453) && p.some(([x]) => (x as number) < 576) &&
+    p.some(([, , z]) => (z as number) > -118) && p.some(([, , z]) => (z as number) < -43);
+  const theatre = terrain && p.some(([x]) => (x as number) > 451.97) && p.some(([x]) => (x as number) < 466.692) &&
+    p.some(([, , z]) => (z as number) > -327.36) && p.some(([, , z]) => (z as number) < -318.014);
   // The eastern corner of EC1 meets parking at almost floor height.
-  const ec1 = p.some(([x]) => x > 476) && p.some(([x]) => x < 560) &&
-    p.some(([, , z]) => z > -417) && p.some(([, , z]) => z < -331);
+  const ec1 = p.some(([x]) => (x as number) > 476) && p.some(([x]) => (x as number) < 560) &&
+    p.some(([, , z]) => (z as number) > -417) && p.some(([, , z]) => (z as number) < -331);
   if (!crossesLabs && !crossesPavilion && !lobby && !ec1 && !hall && !theatre) return b.face(p, material, uv, index);
   const cuts = ec1 ? ec1Bases : hall ? hallCuts : theatre ? theatreCuts : lobby ? lobbyCuts : crossesLabs && crossesPavilion
     ? [...g2nCuts, ...pavilionCuts]
     : crossesLabs ? g2nCuts : pavilionCuts;
   for (let i = 0; i < index.length; i += 3) {
-    const triangle = index.slice(i, i + 3).map((k) => [...uv[k], p[k][1]]);
+    const triangle = index.slice(i, i + 3).map((k) => [...uv[k]!, p[k][1]]);
     let pieces = [triangle];
     for (const cut of cuts)
       pieces = pieces.flatMap((piece) =>
@@ -225,7 +230,7 @@ export function gradeFace(b, p, material, uv, index, terrain = false) {
           : outside(piece, cut),
       );
     for (const piece of pieces) {
-      const tris = [];
+      const tris: number[] = [];
       for (let j = 2; j < piece.length; j++)
         if (faceArea(piece[0], piece[j - 1], piece[j]) < 0)
           tris.push(0, j - 1, j);
@@ -240,7 +245,7 @@ export function gradeFace(b, p, material, uv, index, terrain = false) {
   }
 }
 
-function faceArea(a, c, d) {
+function faceArea(a: any, c: any, d: any) {
   const x = Math.fround(a[0]),
     z = Math.fround(a[1]);
   return (
@@ -250,7 +255,7 @@ function faceArea(a, c, d) {
 }
 // Cut a concave lot back to a surveyed, convex apron. Work triangle by
 // triangle so that a single oblique edge can leave disconnected patches.
-export function drapeOutside(b, points, h, material, apron) {
+export function drapeOutside(b: Build | { floor?: ((p: any, h: any, m: any) => void); face: any }, points: number[][], h: number, material: MeshStandardMaterial, apron: number[][] | Point[]) {
   const [planes] = cutPlanes([apron]);
   for (const face of ShapeUtils.triangulateShape(
     points.map((p) => new Vector2(...p)),
@@ -266,7 +271,7 @@ export function drapeOutside(b, points, h, material, apron) {
 
 // PAC's outer lawn is a set of skewed triangles. Keep each cut on its
 // supporting plane and pass the uncovered part back to the adjoining grid.
-function verge(points) {
+function verge(points: number[][]) {
   const [a, b, c] = points;
   const x = points.map((p) => p[0]),
     z = points.map((p) => p[1]);
@@ -283,11 +288,11 @@ function verge(points) {
     n: Math.min(...z),
     s: Math.max(...z),
     planes: cutPlanes([det > 0 ? points : [a, c, b]])[0],
-    height: (x, z) => a[2] + (x - a[0]) * sx + (z - a[1]) * sz,
+    height: (x: number, z: number) => a[2] + (x - a[0]) * sx + (z - a[1]) * sz,
   };
 }
 const verges = pacVerges.map(verge);
-let approach;
+let approach: any;
 
 // University Avenue continues across the park survey at the west end of Lot H.
 function universityApproach() {
@@ -303,9 +308,9 @@ function universityApproach() {
   return approach;
 }
 
-function layVerge(b, points, h, m, panels) {
+function layVerge(b: Build | { floor?: ((p: any, h: any, m: any) => void); face: any }, points: any, h: number, m: MeshStandardMaterial, panels: ReturnType<typeof verge>[]) {
   const triangles = ShapeUtils.triangulateShape(
-    points.map((p) => new Vector2(...p)),
+    points.map((p: any) => new Vector2(...p)),
     [],
   );
   for (const tri of triangles) {
@@ -319,7 +324,7 @@ function layVerge(b, points, h, m, panels) {
           [top] = halves(top, distance);
           if (top.length < 3) return [piece];
         }
-        const indices = [];
+        const indices: number[] = [];
         for (let i = 2; i < top.length; i++)
           if (faceArea(top[0], top[i - 1], top[i]) > 0)
             indices.push(0, i, i - 1);
@@ -337,52 +342,52 @@ function layVerge(b, points, h, m, panels) {
   }
 }
 
-export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
+export function drape(b: Build | { floor?: (p: any, h: any, m: any) => void; face: any }, points: any, h: number, m?: MeshStandardMaterial, cut?: number[][], clipped = false, offVerge = false) {
   if (cut) {
     for (const patch of outsideCut(points, cut)) drape(b, patch, h, m);
     return;
   }
   const chemistry = points.some(
-    ([x, z]) => x >= 73 && x < 217 && z >= -142 && z <= 73,
+    ([x, z]: number[]) => x >= 73 && x < 217 && z >= -142 && z <= 73,
   );
   const across =
     points.some(
-      ([x, z]) =>
+      ([x, z]: number[]) =>
         x > eastCut[0][0] || (x > tutteWest && z > -211.84 && z < -153.76),
     ) &&
-    points.some(([x, z]) => x < surveyLimit(z)) &&
-    points.some(([, z]) => z > eastCut[0][1]) &&
-    points.some(([, z]) => z < universityEdge[1]);
-  const ring = points.some(([x,z]) => northSector(x,z));
+    points.some(([x, z]: number[]) => x < surveyLimit(z)) &&
+    points.some(([, z]: [any, number]) => z > eastCut[0][1]) &&
+    points.some(([, z]: [any, number]) => z < universityEdge[1]);
+  const ring = points.some(([x,z]: number[]) => northSector(x,z));
   const colleges = !ring && !across && !chemistry &&
-    points.some(([x]) => x < collegeX.at(-1)) && points.some(([x]) => x > collegeX[0]) &&
-    points.some(([,z]) => z < collegeRows.at(-1)[0]) && points.some(([,z]) => z > collegeRows[0][0]);
+    points.some(([x]: number[]) => x < collegeX.at(-1)!) && points.some(([x]: number[]) => x > collegeX[0]) &&
+    points.some(([,z]: [any, number]) => z < collegeRows.at(-1)![0]) && points.some(([,z]: [any, number]) => z > collegeRows[0][0]);
   const resurrection = !ring && !across && !chemistry &&
-    points.some(([x]) => x < resurrectionX.at(-1) - 1e-7) && points.some(([x]) => x > resurrectionX[0]) &&
-    points.some(([,z]) => z < resurrectionRows.at(-1)[0] - 1e-7) && points.some(([,z]) => z > resurrectionRows[0][0]);
+    points.some(([x]: number[]) => x < resurrectionX.at(-1)! - 1e-7) && points.some(([x]: number[]) => x > resurrectionX[0]) &&
+    points.some(([,z]: [any, number]) => z < resurrectionRows.at(-1)![0] - 1e-7) && points.some(([,z]: [any, number]) => z > resurrectionRows[0][0]);
   const lions = !ring && !across && !chemistry &&
-    points.some(([x]) => x < lionsX.at(-1) - 1e-7) && points.some(([x]) => x > lionsX[0]) &&
-    points.some(([,z]) => z < lionsRows.at(-1)[0]) && points.some(([,z]) => z > lionsRows[0][0]);
+    points.some(([x]: number[]) => x < lionsX.at(-1)! - 1e-7) && points.some(([x]: number[]) => x > lionsX[0]) &&
+    points.some(([,z]: [any, number]) => z < lionsRows.at(-1)![0]) && points.some(([,z]: [any, number]) => z > lionsRows[0][0]);
   const contours = lions ? lionsRows : resurrection ? resurrectionRows : colleges ? collegeRows : ring ? northRows : chemistry ? scienceRows : porterRows;
   const transects = lions ? lionsX : resurrection ? resurrectionX : colleges ? collegeX : ring ? northX : chemistry ? earthX : porterX;
   const grade = lions || resurrection || colleges ? collegeGrade : across ? eastGrade : ring ? northGrade : chemistry ? scienceGrade : westGrade;
-  const east = transects.at(-1),
+  const east = transects.at(-1)!,
     west = transects[0],
     north = contours[0][0],
-    south = contours.at(-1)[0];
-  const minX = Math.min(...points.map((p) => p[0])),
-    maxX = Math.max(...points.map((p) => p[0]));
-  const minZ = Math.min(...points.map((p) => p[1])),
-    maxZ = Math.max(...points.map((p) => p[1]));
+    south = contours.at(-1)![0];
+  const minX = Math.min(...points.map((p: any) => p[0])),
+    maxX = Math.max(...points.map((p: any) => p[0]));
+  const minZ = Math.min(...points.map((p: any) => p[1])),
+    maxZ = Math.max(...points.map((p: any) => p[1]));
   if (lions && resurrection && maxX > east + 1e-7) {
-    for (const part of halves(points, ([x]) => x - east))
+    for (const part of halves(points, ([x]: number[]) => x - east))
       if (part.length >= 3) drape(b, part, h, m);
     return;
   }
   // The chapel lawn has denser, irregular survey stations. Split the
   // two shared edges so each side follows its own ground triangles.
   if (resurrection && colleges && (maxX > east + 1e-7 || maxZ > south + 1e-7)) {
-    const side = maxX > east + 1e-7 ? ([x]) => x - east : ([,z]) => z - south;
+    const side = maxX > east + 1e-7 ? ([x]: number[]) => x - east : ([,z]: [any, number]) => z - south;
     for (const part of halves(points, side))
       if (part.length >= 3) drape(b, part, h, m);
     return;
@@ -390,7 +395,7 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
   // Split the long footway at the ridge / east bank join. A vertex on the
   // far bank mustn't flatten the rest of the path through the LHI lawn.
   if (across && ring && minX < east - 1e-7 && maxX > east + 1e-7) {
-    for (const part of halves(points, ([x]) => x - east))
+    for (const part of halves(points, ([x]: number[]) => x - east))
       if (part.length >= 3) drape(b, part, h, m);
     return;
   }
@@ -398,21 +403,21 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
     const panels = verges.filter(
       ({ l, r, n, s }) => minX < r && maxX > l && minZ < s && maxZ > n,
     );
-    if (panels.length) return layVerge(b, points, h, m, panels);
+    if (panels.length) return layVerge(b, points, h, m!, panels);
   }
   for (const cut of surveyedCourts) {
     if (
-      maxX > cut[0][0] + 1e-7 &&
-      minX < cut[2][0] - 1e-7 &&
-      maxZ > cut[0][1] + 1e-7 &&
-      minZ < cut[2][1] - 1e-7
+      maxX > cut[0]![0] + 1e-7 &&
+      minX < cut[2]![0] - 1e-7 &&
+      maxZ > cut[0]![1] + 1e-7 &&
+      minZ < cut[2]![1] - 1e-7
     ) {
       for (const patch of outsideCut(points, cut))
         drape(b, patch, h, m, undefined, clipped);
       return;
     }
   }
-  if (maxZ > 400.36 && minZ < 592 && avenueCut.every(f=>points.some(p=>f(p)>1e-7))) {
+  if (maxZ > 400.36 && minZ < 592 && avenueCut.every(f=>points.some((p: number[])=>f(p)>1e-7))) {
     for(const patch of outside(points,avenueCut)) drape(b,patch,h,m,undefined,clipped);
     return;
   }
@@ -426,9 +431,9 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
   }
   if (!offVerge && minX < 26 && maxX > -106 && minZ < 752.59 && maxZ > 635) {
     const panels = universityApproach().filter(
-      ({ l, r, n, s }) => minX < r && maxX > l && minZ < s && maxZ > n,
+      ({ l, r, n, s }: { l: number; r: number; n: number; s: number }) => minX < r && maxX > l && minZ < s && maxZ > n,
     );
-    if (panels.length) return layVerge(b, points, h, m, panels);
+    if (panels.length) return layVerge(b, points, h, m!, panels);
   }
   if (
     !clipped &&
@@ -441,7 +446,7 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
     // Clip triangles individually. The parking outline wraps around three
     // retail blocks, so a single pass on the ring would join separate lots.
     for (const tri of ShapeUtils.triangulateShape(
-      points.map((p) => new Vector2(...p)),
+      points.map((p: any) => new Vector2(...p)),
       [],
     )) {
       for (const patch of outsideCut(
@@ -461,50 +466,50 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
       maxZ <= north ||
       (minX >= 36.37 && minZ >= 163.803))
   ) {
-    b.floor(points, h, m);
+    b.floor!(points, h, m!);
     return;
   }
-  const sourceHeight = ([x, z]) => [x, (grade(x, z) ?? 0) + h, z];
-  const pieces = [];
-  function patch(poly) {
+  const sourceHeight = ([x, z]: number[]) => [x, (grade(x, z) ?? 0) + h, z];
+  const pieces: any[] = [];
+  function patch(poly: number[][] | (number[] | Point | undefined)[] | [number[], number[] | Point, number[] | Point, number[] | Point, (number[] | Point | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, ([number, number] | undefined)?]) {
     if (poly.length < 3) return;
-    const tris = [];
+    const tris: number[] = [];
     for (let j = 2; j < poly.length; j++) {
       const a = poly[0],
-        c = poly[j - 1],
-        d = poly[j];
+        c = poly[j - 1]!,
+        d = poly[j]!;
       // The vertex buffer uses floats. Remove clipped slivers that
       // collapse or reverse when two points round to the same location.
       if (faceArea(a, c, d) > 0) tris.push(0, j, j - 1);
     }
-    if (tris.length) pieces.push([poly.map(sourceHeight), poly, tris]);
+    if (tris.length) pieces.push([poly.map(sourceHeight as any), poly, tris]);
   }
   // The survey includes sections which are level for many panels, in
   // particular along the station apron and E7. If all the clipped vertices
   // agree with one plane, keeping the original face is exact. Checking only
   // its three corners could bridge an unseen grade break.
-  function emit(ring) {
+  function emit(ring: (number[] | Point | undefined)[]) {
     if (pieces.length > 1) {
-      const p = ring.map(sourceHeight);
-      const [[x, y, z], [u, v, w], [r, s, t]] = p;
+      const p = ring.map(sourceHeight as any);
+      const [[x, y, z], [u, v, w], [r, s, t]] = p as any;
       const det = (u - x) * (t - z) - (w - z) * (r - x);
-      if (det > 1e-7 && faceArea(...ring) > 0) {
+      if (det > 1e-7 && faceArea(...((ring as [(number[] | Point | undefined), (number[] | Point | undefined), (number[] | Point | undefined)]))) > 0) {
         const dx = ((v - y) * (t - z) - (w - z) * (s - y)) / det;
         const dz = ((u - x) * (s - y) - (v - y) * (r - x)) / det;
         if (
           pieces.every(([row]) =>
             row.every(
-              ([a, b, c]) =>
+              ([a, b, c]: number[]) =>
                 Math.abs(b - y - dx * (a - x) - dz * (c - z)) < 1e-7,
             ),
           )
         ) {
-          gradeFace(b, p, m, ring, [0, 2, 1]);
+          gradeFace(b, p as any, m!, ring, [0, 2, 1]);
           return;
         }
       }
     }
-    for (const [poly, uv, index] of pieces) gradeFace(b, poly, m, uv, index);
+    for (const [poly, uv, index] of pieces) gradeFace(b, poly, m!, uv, index);
   }
   // A convex road panel intersected with a triangle remains convex.
   // Clip it once against each surveyed cell. Splitting first creates a
@@ -514,13 +519,13 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
     const turns = [faceArea(a,b0,c), faceArea(b0,c,d), faceArea(c,d,a), faceArea(d,a,b0)];
     if (turns.every(t => t > 0) || turns.every(t => t < 0)) {
       const panel = turns[0] > 0 ? points : [a,d,c,b0];
-      sections(panel, columbiaWestGround);
-      for (const [poly, uv, index] of pieces) gradeFace(b, poly, m, uv, index);
+      sections(panel, columbiaWestGround as any);
+      for (const [poly, uv, index] of pieces) gradeFace(b, poly, m!, uv, index);
       return;
     }
   }
   for (const tri of ShapeUtils.triangulateShape(
-    points.map(([x, z]) => new Vector2(x, z)),
+    points.map(([x, z]: number[]) => new Vector2(x, z)),
     [],
   )) {
     const ring = tri.map((i) => points[i]);
@@ -530,10 +535,10 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
     // only subdivide the paving that actually crosses them.
     let rest = ring;
     if (across && maxX > columbiaStart && minZ < columbiaEnd) {
-      const [lower, upper] = halves(ring, p => p[1] - columbiaEnd);
-      const [street, west] = halves(upper, p => p[0] - columbiaStart);
-      if (street.length >= 3) sections(street, columbiaWestGround);
-      if (west.length >= 3) sections(west, eastern);
+      const [lower, upper] = halves(ring, (p: number[]) => p[1] - columbiaEnd);
+      const [street, west] = halves(upper, (p: number[]) => p[0] - columbiaStart);
+      if (street.length >= 3) sections(street, columbiaWestGround as any);
+      if (west.length >= 3) sections(west, eastern as any);
       rest = lower;
     }
     if (rest.length < 3) {
@@ -541,26 +546,26 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
       continue;
     }
     if (across && maxX > 604 && minZ < housingEnd) {
-      const [south, north] = halves(rest, p => p[1] - housingEnd);
-      const [court, street] = halves(north, p => p[0] - phillipX(p[1]));
-      if(south.length>=3) sections(south,eastern);
-      if(street.length>=3) sections(street,eastern);
+      const [south, north] = halves(rest, (p: number[]) => p[1] - housingEnd);
+      const [court, street] = halves(north, (p: number[]) => p[0] - phillipX(p[1]));
+      if(south.length>=3) sections(south,eastern as any);
+      if(street.length>=3) sections(street,eastern as any);
       if(court.length>=3){
-        const [coop, towers] = halves(court, p => p[1] - housingJoin);
+        const [coop, towers] = halves(court, (p: number[]) => p[1] - housingJoin);
         if(coop.length>=3) sections(coop,cooperative);
-        if(towers.length>=3) sections(towers,towerGround);
+        if(towers.length>=3) sections(towers,towerGround as any);
       }
-    } else sections(rest,eastern);
+    } else sections(rest,eastern as any);
     emit(ring);
   }
-  function sections(ring, eastern) {
+  function sections(ring: number[][] | [number[], number[] | Point, number[] | Point, number[] | Point, (number[] | Point | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, (number[] | undefined)?, ([number, number] | undefined)?] | (number[] | Point | undefined)[], eastern: { z: number | undefined; points: any }[]) {
     let tail = ring;
     const count = across ? eastern.length : contours.length;
     for (let j = 0; j < count && tail.length >= 3; j++) {
       const z = across ? eastern[j].z : contours[j][0];
       if (z < minZ) continue;
-      let row;
-      [tail, row] = halves(tail, (p) => p[1] - z);
+      let row: number[][];
+      [tail, row] = halves(tail, (p: number[]) => p[1] - z);
       if (j === 0) {
         patch(row);
         continue;
@@ -582,17 +587,17 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
           ) > maxX
         )
           break;
-        let slice;
+        let slice: number[][];
         [row, slice] = halves(
           row,
-          (p) => (p[0] - x) * dz - (p[1] - z) * (x - u),
+          (p: number[]) => (p[0] - x) * dz - (p[1] - z) * (x - u),
         );
         if (!i || slice.length < 3) {
           patch(slice);
           continue;
         }
         const dx = x - (across ? a[i - 1][0] : transects[i - 1]);
-        const both = halves(slice, (p) => (p[0] - x) * dz - (p[1] - z) * dx);
+        const both = halves(slice, (p: number[]) => (p[0] - x) * dz - (p[1] - z) * dx);
         patch(both[0]);
         patch(both[1]);
       }
@@ -604,7 +609,7 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
 
 // Subdivide curbs and painted lines where the lane changes slope.
 // A single horizontal box would disappear into the uphill pavement.
-export function roadLine(b, a, c, y, w, h, colour) {
+export function roadLine(b: Build, a: number[], c: number[], y: number, w: number, h: number, colour: number) {
   if (
     Math.max(a[0], c[0]) < eastCut[0][0] ||
     Math.min(a[0], c[0]) > surveyLimit(Math.min(a[1], c[1])) ||
@@ -619,8 +624,8 @@ export function roadLine(b, a, c, y, w, h, colour) {
     len = Math.hypot(dx, dz);
   const mx = (a[0] + c[0]) / 2,
     mz = (a[1] + c[1]) / 2;
-  const l = eastGrade(...a) ?? 0,
-    r = eastGrade(...c) ?? 0;
+  const l = eastGrade(...(a as [number, number])) ?? 0,
+    r = eastGrade(...(c as [number, number])) ?? 0;
   if (
     len > 8 ||
     (len > 0.15 && Math.abs((eastGrade(mx, mz) ?? 0) - (l + r) / 2) > 0.004)

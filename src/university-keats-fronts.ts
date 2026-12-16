@@ -1,3 +1,6 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { kingLots } from "./king-lots.ts";
@@ -32,7 +35,7 @@ const images = {
   white: [31,0,1,1],
 };
 
-const sites = {
+const sites: Record<string, ((number | ((g: FrontageMesh, t: FrontageMesh, leaves: any, road: GroundSheet, path: GroundSheet) => void))[])[]> = {
   "-1_2": [
     [-243.4, 892, westcourt],
     [-287.6, 992.3, outbuilding],
@@ -41,7 +44,7 @@ const sites = {
 
 const tint = [0xfffaf5, 0xf3f3ec, 0xe5ddd3, 0xc2d0d9, 0xeeeae1];
 
-function facade(g, detail, a, b, style, offset, A, B) {
+function facade(g: FrontageMesh, detail: FrontageMesh, a: number[], b: number[], style: string, offset: number, A: number[], B: number[]) {
   const f = g.face(a, b),
     t = detail.face(a, b);
   const w = f.length;
@@ -112,10 +115,10 @@ function facade(g, detail, a, b, style, offset, A, B) {
   f.stop(0, w, 0, 0.047, base, cap);
 }
 
-function westcourt(g, t, leaves, road, path) {
-  const ring = [],
-    styles = [];
-  function corner(x, z, style) {
+function westcourt(g: FrontageMesh, t: FrontageMesh, leaves: FrontageMesh, road: GroundSheet, path: GroundSheet) {
+  const ring: number[][] = [],
+    styles: string[] = [];
+  function corner(x: number, z: number, style: string) {
     ring.push(p(x, z));
     styles.push(style);
   }
@@ -153,7 +156,7 @@ function westcourt(g, t, leaves, road, path) {
     const j = (i + 1) % ring.length;
     facade(g, t, ring[i], ring[j], styles[i], i, inset[i], inset[j]);
   }
-  const sheet = (x, z, r, s, end = r, y = roof) =>
+  const sheet = (x: number, z: number, r: number, s: number, end = r, y = roof) =>
     g.quad(p(x, z), p(x, s), p(end, s), p(r, z), y, y, "roof");
   g.cap(
     [p(0, 0), p(0, 70.34), p(10.81, 70.34), p(14.04, 67.24), p(14.04, 64.08), p(19.13, 64.08), p(19.13, 0)],
@@ -169,8 +172,8 @@ function westcourt(g, t, leaves, road, path) {
   garden(g, leaves);
 }
 
-let facadeMaterial, shrubMaterial;
-export function universityKeatsFronts(key, data, group, edges, details, road, path) {
+let facadeMaterial: MeshStandardMaterial, shrubMaterial: MeshStandardMaterial;
+export function universityKeatsFronts(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (!sites[key]) return data;
   if (!facadeMaterial) {
     const map = texture("art/Westcourt");
@@ -184,11 +187,11 @@ export function universityKeatsFronts(key, data, group, edges, details, road, pa
       alphaTest: 0.4,
     });
   }
-  const mesh = (material) => frontageMesh(group, edges, { images, material });
+  const mesh = (material: MeshStandardMaterial) => frontageMesh(group, edges, { images, material });
   const main = mesh(facadeMaterial),
     close = mesh(facadeMaterial),
     leaves = mesh(shrubMaterial);
-  const result = kingLots(key, data, sites, (draw) => {
+  const result = kingLots(key, data, sites, (draw: (main: FrontageMesh, close: FrontageMesh, leaves: FrontageMesh, road: any, path: any) => void) => {
     const first = edges.length;
     draw(main, close, leaves, road, path);
     main.boundLot(first);
@@ -198,7 +201,7 @@ export function universityKeatsFronts(key, data, group, edges, details, road, pa
   const plants = leaves.finish("Westcourt foundation planting");
   if (trim) {
     trim.geometry.computeBoundingSphere();
-    const { center, radius } = trim.geometry.boundingSphere;
+    const { center, radius } = trim.geometry.boundingSphere!;
     details.push((pos, phone) => {
       const d = center.distanceToSquared(pos);
       trim.visible = d < (radius + (phone ? 38 : 78)) ** 2;

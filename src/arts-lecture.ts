@@ -1,9 +1,10 @@
+import type { Build } from "./build.ts";
 import { outlets } from "./directory.ts";
 import { lectureDoors, lectureLevels, lectureWalls } from "./lecture-floor.ts";
 import { offices } from "./lecture-plan.ts";
 import { roomPlates } from "./room-plates.ts";
 
-export function artsLecture(b) {
+export function artsLecture(b: Build) {
   lectureWalls(b.walls);
   const [store] = outlets.AL;
   b.actions.push({

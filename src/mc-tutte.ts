@@ -1,5 +1,6 @@
 // William Tutte Colloquium Room. The soffit returns behind the inner
 // wall, clear of the 06 ring round the double-height opening.
+import type { World } from "./world.ts";
 import { MeshStandardMaterial } from "three";
 import { Build, PI, canvas, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
@@ -13,7 +14,7 @@ const charcoal = 0x444340,
   nickel = 0xb8b6ae,
   black = 0x29282a;
 
-function teachingWall(b) {
+function teachingWall(b: Build) {
   // Nine full-height sliding boards under one continuous light.
   b.box(0, 1.467, 0.035, 12.243, 2.934, 0.07, charcoal);
   b.box(0, 1.471, 0.097, 11.71, 2.548, 0.069, 0x716f6c, 0, 0, 0, t.zinc);
@@ -119,7 +120,7 @@ function teachingWall(b) {
   b.box(5.785, 1.173, 0.126, 0.181, 0.151, 0.113, black);
 }
 
-function acousticPanels(b) {
+function acousticPanels(b: Build) {
   // Alternating relief columns under the pairs of spots, with short
   // crossbars interrupting the ridges at different heights. The small
   // grooves are carried by the height map shared by all three panels.
@@ -209,7 +210,7 @@ function acousticPanels(b) {
   }
 }
 const steelBlue = 0x5c6166;
-function ceilingGrid(b) {
+function ceilingGrid(b: Build) {
   const cream = 0xbdb6a8,
     rail = 0x5d5b56;
   // The back projects below the open 06 well. Use a lip beyond the
@@ -272,9 +273,12 @@ function ceilingGrid(b) {
   b.pole(0.159, 3.353, 5.396, 0.062, 0.088, 0x171e29, 0, PI / 2);
 }
 
-export function tutteRoom(world) {
+export function tutteRoom(world: World) {
   const b = new Build(Infinity);
-  b.walls = floorWalls(world.walls.between(r.y - 0.27, r.y + 1.736), r.frame);
+  b.walls = floorWalls(
+    world.walls.between(r.y! - 0.27, r.y! + 1.736),
+    r.frame,
+  ) as any;
   const wool = t.broadloom.clone();
   wool.color.setHex(0x776857);
   b.floor(rectangle(-6.123, 6.123, 0, 11.347), 0, wool);

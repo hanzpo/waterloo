@@ -1,9 +1,12 @@
+import type { WebGLProgramParametersWithUniforms } from "three";
+import type { SceneMesh } from "./types.ts";
+import type { CanvasTexture, MeshStandardMaterial, Texture } from "three";
 import { DoubleSide, ClampToEdgeWrapping, RepeatWrapping } from "three";
 import { texture, canvas } from "./build.ts";
 import { creekTime } from "./water-surface.ts";
 
 // One original sheet per block, fetched when the first facade streams in.
-const sheets = new Map();
+const sheets = new Map<string, Texture>();
 function shopfronts(file = "TownSquare-shopfronts") {
   if (!sheets.has(file)) {
     const sheet = texture("art/" + file);
@@ -15,24 +18,64 @@ function shopfronts(file = "TownSquare-shopfronts") {
   return sheets.get(file);
 }
 
-const surfaces = {
-  "plaza sand": ["path", 1.293, 1.271, 1.234],
-  "rose piers": ["stone", 1.58, 0.83, 0.827],
-  "buff screen": ["stone", 2.03, 1.916, 1.782],
-  "warm stone": ["stone", 1.73, 1.61, 1.5],
-  "ash veneer": ["wood", 1.06, 0.55, 0.263],
-  "pew oak": ["wood", 1.62, 1.25, 0.905],
-  "panel oak": ["wood", 0.618, 0.357, 0.213],
-  terrazzo: ["pebbled", 2.471, 2.329, 2.069],
-  limestone: ["stone", 2.08, 1.75, 1.254],
-  "oak counter": ["wood", 0.704, 0.482, 0.311],
-  "corten steel": ["stone", 0.646, 0.261, 0.144],
-  "weathering steel": ["stone", 0.529, 0.213, 0.149],
+const surfaces: Record<string, [string, number, number, number]> = {
+  "plaza sand": ["path", 1.293, 1.271, 1.234] as [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "rose piers": ["stone", 1.58, 0.83, 0.827] as [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "buff screen": ["stone", 2.03, 1.916, 1.782] as [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "warm stone": ["stone", 1.73, 1.61, 1.5] as [string, number, number, number],
+  "ash veneer": ["wood", 1.06, 0.55, 0.263] as [string, number, number, number],
+  "pew oak": ["wood", 1.62, 1.25, 0.905] as [string, number, number, number],
+  "panel oak": ["wood", 0.618, 0.357, 0.213] as [
+    string,
+    number,
+    number,
+    number,
+  ],
+  terrazzo: ["pebbled", 2.471, 2.329, 2.069] as [
+    string,
+    number,
+    number,
+    number,
+  ],
+  limestone: ["stone", 2.08, 1.75, 1.254] as [string, number, number, number],
+  "oak counter": ["wood", 0.704, 0.482, 0.311] as [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "corten steel": ["stone", 0.646, 0.261, 0.144] as [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "weathering steel": ["stone", 0.529, 0.213, 0.149] as [
+    string,
+    number,
+    number,
+    number,
+  ],
 };
 
 // Unlike the horizontal pools the water here moves down a lip. Sample the
 // existing normal texture along the fall and reuse the river animation clock.
-function cascade(shader) {
+function cascade(shader: WebGLProgramParametersWithUniforms) {
   shader.uniforms.creekTime = creekTime;
   shader.fragmentShader =
     "uniform float creekTime;\n" +
@@ -49,7 +92,7 @@ function cascade(shader) {
 }
 
 // Three limestone courses per sheet. Their joints continue through returns.
-let sandstone;
+let sandstone: CanvasTexture;
 function churchCourses() {
   if (!sandstone) {
     sandstone = canvas(384, 384, (g, n) => {
@@ -70,12 +113,16 @@ function churchCourses() {
   return sandstone;
 }
 
-export function finishUptown(o, name, textures) {
+export function finishUptown(
+  o: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   const kind = name.slice("Mall • ".length);
   const m = o.material;
   const erb = kind === "Erb vision" || kind === "Erb lettering";
   if (kind === "Marsland glass") {
-    m.map = m.emissiveMap = shopfronts("Marsland-details");
+    m.map = m.emissiveMap = shopfronts("Marsland-details")!;
     m.color.setScalar(1);
     m.emissive.setScalar(0.079);
     m.envMap = textures.windows.envMap;
@@ -86,7 +133,7 @@ export function finishUptown(o, name, textures) {
     kind === "civic glass" ||
     kind === "BMO enamel"
   ) {
-    m.map = m.emissiveMap = shopfronts("Civic-details");
+    m.map = m.emissiveMap = shopfronts("Civic-details")!;
     m.color.setScalar(1);
     m.emissive.setScalar(kind === "civic glass" ? 0.115 : 0.247);
     if (kind === "civic glass") {
@@ -109,7 +156,7 @@ export function finishUptown(o, name, textures) {
   } else if (
     ["books", "library print", "rubble stone", "library film"].includes(kind)
   ) {
-    m.map = m.emissiveMap = shopfronts("WPL-details");
+    m.map = m.emissiveMap = shopfronts("WPL-details")!;
     m.color.setScalar(1);
     m.emissive.setScalar(kind === "rubble stone" ? 0.08 : 0.34);
     if (kind === "library film") {
@@ -132,7 +179,7 @@ export function finishUptown(o, name, textures) {
     m.side = DoubleSide;
   } else if (erb || ["fitted bays", "enamel signs", "doors"].includes(kind)) {
     const signs = kind === "enamel signs" || kind === "Erb lettering";
-    m.map = m.emissiveMap = shopfronts(erb ? "ErbLot-details" : undefined);
+    m.map = m.emissiveMap = shopfronts(erb ? "ErbLot-details" : undefined)!;
     m.color.setScalar(1);
     m.emissive.setScalar(erb ? 0.115 : signs ? 0.33 : 0.22);
     if (!signs) {
@@ -141,13 +188,13 @@ export function finishUptown(o, name, textures) {
       m.roughness = 0.37;
     }
   } else if (kind === "plantings") {
-    m.map = shopfronts();
+    m.map = shopfronts()!;
     m.color.setScalar(1);
     m.alphaTest = 0.44;
     m.side = DoubleSide;
   } else if (kind === "entry lettering") {
     // One alpha-painted transom. Lettering and glass share the same UVs.
-    m.map = m.emissiveMap = shopfronts();
+    m.map = m.emissiveMap = shopfronts()!;
     m.color.setScalar(1);
     m.emissive.setScalar(0.31);
     m.transparent = true;

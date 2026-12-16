@@ -1,14 +1,22 @@
+import type { Matrix4 } from "three";
+import type { World } from "./world.ts";
+import type { SceneMesh } from "./types.ts";
+import type { BufferAttribute, BufferGeometry, Object3D } from "three";
 import { Box3, DynamicDrawUsage, Vector3 } from "three";
 
 // gltfpack orders neighbouring faces together. Keep that order (including
 // equal-depth draws), but discard entire runs outside the camera frustum.
 // For each mesh only one index buffer is allocated on the GPU.
 const page = 32 * 3;
-const prepared = new WeakMap();
-export function rememberPages(g, boxes) {
+const prepared = new WeakMap<BufferGeometry, any>();
+export function rememberPages(g: BufferGeometry, boxes: any) {
   prepared.set(g, boxes);
 }
-export function pageBounds(positions, indices, matrix) {
+export function pageBounds(
+  positions: BufferAttribute,
+  indices: Uint16Array,
+  matrix: any,
+) {
   if (indices.length < page * 8) return null;
   const p = new Vector3();
   const result = new Float32Array(6 * Math.ceil(indices.length / page));
@@ -32,17 +40,17 @@ export function pageBounds(positions, indices, matrix) {
 // vertex in the mesh. If no plane moved by the margin, no omitted page
 // can have entered the image. Including a little extra is safe even for
 // a camera inside the building or a reversed depth projection.
-function coverage(o, shadow) {
+function coverage(o: SceneMesh, shadow: boolean) {
   const g = o.geometry;
   if (!g.boundingBox) g.computeBoundingBox();
-  const b = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
+  const b = g.boundingBox!.clone().applyMatrix4(o.matrixWorld);
   const centre = b.getCenter(new Vector3()),
     half = b.getSize(new Vector3()).multiplyScalar(0.5);
   const reference = new Float64Array(24);
   // Stagger updates for adjoining materials with the same transform.
   const fraction = 0.013 + (g.id % 11) * 0.0019;
   let margin = 0;
-  function valid(planes) {
+  function valid(planes: any[]) {
     if (!margin) return false;
     for (let i = 0; i < 6; i++) {
       const { normal: n, constant } = planes[i],
@@ -67,7 +75,7 @@ function coverage(o, shadow) {
     }
     return true;
   }
-  return (planes) => {
+  return (planes: any[]) => {
     if (valid(planes)) return 0;
     for (let i = 0; i < 6; i++) {
       const plane = planes[i];
@@ -88,7 +96,7 @@ function coverage(o, shadow) {
 
 // For static, independently indexed meshes on the separate building
 // layer. A shadow camera uses a different frustum and a different mesh.
-export function visiblePages(o, eager = false) {
+export function visiblePages(o: any, eager = false) {
   const shadow = o.layers.mask === 2;
   const g = o.geometry,
     index = g.index;
@@ -113,13 +121,13 @@ export function visiblePages(o, eager = false) {
   let boxes =
       prepared.get(g) ??
       (eager ? pageBounds(g.attributes.position, whole, o.matrixWorld) : null),
-    compact,
+    compact: any,
     count = whole.length;
   let previous = whole,
     offset = 0,
     dirty = false;
   index.setUsage(DynamicDrawUsage);
-  o.intersectsFrustum = function (frustum) {
+  o.intersectsFrustum = function (frustum: any) {
     if (!outer.call(this, frustum)) return false;
     const margin = check(frustum.planes);
     if (!margin) return visible;
@@ -175,7 +183,7 @@ export function visiblePages(o, eager = false) {
   // The renderer binds its element buffer after this hook. Restore the
   // original CPU topology immediately afterwards for floor and camera rays,
   // route verification and the offline light bake.
-  function select() {
+  function select(this: any) {
     const partial = this.frustumCulled && count < whole.length;
     const selected = partial ? compact : whole;
     const size = partial ? count : whole.length;

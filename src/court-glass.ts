@@ -10,7 +10,7 @@ const side = Math.PI / 2,
   yellow = "#ffd051",
   type = "bold @ Georgia,serif",
   brush = "italic 900 @ Georgia,serif";
-function openSign(g) {
+function openSign(g: CanvasRenderingContext2D) {
   tile(g, 174, 78, "#080714b9");
   g.shadowBlur = 10;
   g.shadowColor = "#6d83ff";
@@ -18,7 +18,7 @@ function openSign(g) {
   g.shadowColor = "#e10c1b";
   word(g, "OPEN", 87, 43, 37, 118, "#ff645b", "italic bold @ Arial");
 }
-function xiangWindow(g) {
+function xiangWindow(g: CanvasRenderingContext2D) {
   const back = g.createLinearGradient(0, 0, 0, 480);
   back.addColorStop(0, "#291514");
   back.addColorStop(0.43, "#622322");
@@ -77,7 +77,7 @@ function xiangWindow(g) {
     g.restore();
   }
 }
-function nuriGlass(g) {
+function nuriGlass(g: CanvasRenderingContext2D) {
   const names = [
     "石锅拌饭",
     "铁板牛肉",
@@ -123,7 +123,7 @@ function nuriGlass(g) {
     g.restore();
   }
 }
-function windowPrint(g, i) {
+function windowPrint(g: CanvasRenderingContext2D, i: number) {
   const accent = [rouge, "#ef8c29", rouge, "#2d7583"][i % 4];
   tile(g, 145, 228, "#eee5d8");
   if (i === 2) {
@@ -144,7 +144,20 @@ function windowPrint(g, i) {
       );
   }
 }
-export function glazing(panel) {
+export function glazing(
+  panel: (
+    u: any,
+    y: any,
+    v: any,
+    w: any,
+    h: any,
+    a: any,
+    dw: any,
+    dh: any,
+    draw: any,
+    res?: number,
+  ) => any,
+) {
   for (const [x, z, a, h, w] of [
     [488.088, 99.817, 0, L, 0.565],
     [497.047, 99.824, 0, L, 0.58],
@@ -165,7 +178,7 @@ export function glazing(panel) {
     0,
     783,
     85,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 783, 85, "#ae3522e6");
       for (const [i, t] of ["重", "庆", "我", "家"].entries())
         word(g, t, [44, 145, 637, 734][i], 39, 57, 64, ink, brush);
@@ -191,7 +204,7 @@ export function glazing(panel) {
     0,
     145,
     228,
-    (g) => windowPrint(g, 0),
+    (g: CanvasRenderingContext2D) => windowPrint(g, 0),
     194,
   );
   panel(512.312, L + 0.707, 99.811, 7.213, 0.951, 0, 1326, 169, nuriGlass, 896);
@@ -204,7 +217,7 @@ export function glazing(panel) {
     0,
     199,
     85,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       g.shadowColor = ink;
       g.shadowBlur = 5;
       circle(g, 96, 24, 21, rouge);
@@ -223,7 +236,7 @@ export function glazing(panel) {
     0,
     86,
     377,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 86, 377, "#2d1716");
       for (let j = 0; j < 4; j++) meal(g, 40, 59 + j * 87, 57, j % 2);
     },
@@ -238,7 +251,7 @@ export function glazing(panel) {
     0,
     145,
     228,
-    (g) => windowPrint(g, 1),
+    (g: CanvasRenderingContext2D) => windowPrint(g, 1),
     142,
   );
   // A short row of notices on the clinic's vestibule and board at D Spot.
@@ -251,7 +264,7 @@ export function glazing(panel) {
     0,
     238,
     129,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 238, 129, "#f1e9d2");
       word(g, "AKKILA", 119, 36, 28, 168, "#275775", type);
       word(g, "DENTAL CLINIC", 119, 66, 20, 184, "#245170", type);
@@ -268,7 +281,7 @@ export function glazing(panel) {
     0,
     145,
     228,
-    (g) => windowPrint(g, 2),
+    (g: CanvasRenderingContext2D) => windowPrint(g, 2),
     245,
   );
   panel(
@@ -293,7 +306,7 @@ export function glazing(panel) {
       -side,
       145,
       228,
-      (g) => windowPrint(g, i),
+      (g: CanvasRenderingContext2D) => windowPrint(g, i),
       152,
     );
   panel(
@@ -305,7 +318,7 @@ export function glazing(panel) {
     0,
     413,
     393,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 413, 393, "#dec9a3");
       for (let i = 0; i < 7; i++) {
         pen(
@@ -333,7 +346,7 @@ export function glazing(panel) {
     side,
     104,
     393,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 104, 393, "#ffd86f");
       for (let j = 0; j < 3; j++) {
         word(
@@ -359,7 +372,7 @@ export function glazing(panel) {
     side,
     280,
     280,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 280, 280, "#e6f1e7cc");
       word(g, "青 蔬", 138, 74, 56, 176, "#16412d", type);
       word(g, "麻 辣 烫", 139, 147, 48, 215, rouge, type);

@@ -1,8 +1,9 @@
+import type { Edge } from "./types.ts";
 import * as T from "three";
 import { texture } from "./build.ts";
 import { harper } from "./harper-site.ts";
 
-const images = {
+const images: Record<string, number[]> = {
   steel: [0, 0, 6, 6], deck: [6, 0, 5, 6], green: [11, 0, 5, 6], ceiling: [16, 0, 7, 6],
   silver: [23, 0, 4, 4], concrete: [27, 0, 5, 4], white: [23, 4, 1, 1], vent: [24, 4, 4, 2],
   fans: [28, 4, 4, 2], reading: [0, 6, 9, 6], stacks: [9, 6, 9, 6], pool: [18, 6, 9, 6],
@@ -11,17 +12,17 @@ const images = {
   returns: [17, 19, 5, 6], exit: [22, 19, 5, 6], service: [27, 19, 5, 6],
   planter: [0, 23, 5, 5], wood: [5, 23, 5, 3], handicap: [10, 23, 3, 3], louver: [13, 23, 4, 3],
 };
-let material, detail;
+let material: T.MeshStandardMaterial, detail: T.MeshStandardMaterial;
 
-export function harperMesh(group, edges) {
-  const position = [], uv = [], color = [], index = [];
+export function harperMesh(group: any, edges: Edge[]) {
+  const position: number[] = [], uv: number[] = [], color: number[] = [], index: number[] = [];
   const tone = new T.Color();
 
   // Project folded panels in their own elevations. This keeps the glazing
   // vertical through the raked openings without stretching the mullions.
-  function polygon(vertices, flat, skin, reverse, holes = []) {
+  function polygon(vertices: number[][], flat: T.Vector2Like[], skin: string | number | boolean | number[][] | number[], reverse: any, holes: T.Vector2Like[][] = []) {
     const solid = typeof skin === "number";
-    const [x, y, w, h] = images[solid ? "white" : skin];
+    const [x, y, w, h] = images[(((solid ? "white" : skin))) as any];
     const start = position.length / 3;
     const rect = new T.Box2().setFromPoints(flat);
     const size = rect.getSize(new T.Vector2());
@@ -43,30 +44,30 @@ export function harperMesh(group, edges) {
     }
   }
 
-  const xy = (pts) => pts.map(([x, y]) => new T.Vector2(x, y));
+  const xy = (pts: number[][]) => pts.map(([x, y]) => new T.Vector2(x, y));
 
-  function sheet(outline, height, skin, up = true, holes = []) {
-    const pts = outline.concat(...holes).map(([x, z, h]) =>
+  function sheet(outline: any, height: any, skin: string | number | boolean | number[][], up: boolean | number | number[][] = true, holes: number[][][] = []) {
+    const pts = outline.concat(...holes).map(([x, z, h]: number[]): [number, number, number] =>
       [x, z, h ?? (typeof height === "function" ? height(x, z) : height)]);
     polygon(pts, xy(outline), skin, up, holes.map(xy));
   }
 
-  function edge(a, b, radius = 0.04, top = 300) {
-    edges.push([...harper.point(...a), ...harper.point(...b), radius, -0.1, top]);
+  function edge(a: number[] | string | number | string[], b: number[] | string | number | string[], radius = 0.04, top = 300) {
+    edges.push([...harper.point(...(a as [any])), ...harper.point(...(b as [any])), radius, -0.1, top]);
   }
 
-  function face(a, b) {
-    const w = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const c = (b[0] - a[0]) / w, s = (b[1] - a[1]) / w;
-    const point = (u, d) => [a[0] + c * u - s * d, a[1] + s * u + c * d];
-    function cut(points, skin, d = 0) {
+  function face(a: any, b: any) {
+    const w = Math.hypot((b[0] as number) - a[0], (b[1] as number) - a[1]);
+    const c = ((b[0] as number) - a[0]) / w, s = ((b[1] as number) - a[1]) / w;
+    const point = (u: number, d: number): [number, number] => [a[0] + c * u - s * d, a[1] + s * u + c * d];
+    function cut(points: number[][], skin: string | number | number[], d = 0) {
       polygon(points.map(([x, y]) => [...point(x, d), y]), xy(points), skin, false);
     }
-    function panel(l, r, y, h, skin, d = 0) {
+    function panel(l: number, r: number, y: any, h: any, skin: string | number | number[], d = 0) {
       cut([[l, y[0] ?? y], [r, y[1] ?? y], [r, h[1] ?? h], [l, h[0] ?? h]], skin, d);
     }
-    function bays(y, h, count, skins) {
-      const at = (v, i) => typeof v === "number" ? v : v[0] + (v[1] - v[0]) * i / count;
+    function bays(y: number[] | number, h: any, count: any, skins: string[] | string | number | number[]) {
+      const at = (v: number[] | number, i: number) => typeof v === "number" ? v : v[0] + (v[1] - v[0]) * i / count;
       for (let i = 0; i < count; i++) {
         panel(i * w / count, (i + 1) * w / count, [at(y, i), at(y, i + 1)], [at(h, i), at(h, i + 1)],
           Array.isArray(skins) ? skins[i % skins.length] : skins);
@@ -75,18 +76,18 @@ export function harperMesh(group, edges) {
     return { w, point, cut, panel, bays };
   }
 
-  function wall(a, b, y, h, skin) {
+  function wall(a: number[] | string, b: number[] | string, y: number[] | number, h: number[] | number, skin: string | number | number[]) {
     const f = face(a, b);
     f.panel(0, f.w, y, h, skin);
   }
 
-  function box(l, r, back, front, y, h, skin, lid = skin) {
+  function box(l: number, r: number, back: number, front: number, y: number, h: number, skin: string | number, lid = skin) {
     const p = [[l, back], [l, front], [r, front], [r, back]];
     for (let i = 0; i < 4; i++) wall(p[i], p[(i + 1) % 4], y, h, skin);
     sheet(p, h, lid);
   }
 
-  function finish(name, paint = false) {
+  function finish(name: string, paint = false) {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(position, 3));
     g.setAttribute("color", new T.Uint8BufferAttribute(color, 3, true));

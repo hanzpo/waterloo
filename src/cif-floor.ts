@@ -1,3 +1,5 @@
+import type { Vector3 } from "three";
+import type { Player } from "./motion.ts";
 import { flight } from "./levels.ts";
 import { onPlan } from "./plan.ts";
 import { cifGrade, cifSite } from "./cif-grade.ts";
@@ -22,7 +24,7 @@ export const cifDoors = doors.map(
 );
 
 // Approach the right-hand pair clear of the central mullion.
-const main = cifDoors.find((d) => d.name === "Main doors");
+const main = cifDoors.find((d) => d.name === "Main doors")!;
 export const entrance = [
   main.x + (Math.cos(main.angle) * (main.clear + main.post)) / 4,
   main.z - (Math.sin(main.angle) * (main.clear + main.post)) / 4,
@@ -30,16 +32,23 @@ export const entrance = [
 ];
 
 const flights = slopes.map(([a, b, width, steps, name]) => ({
-  ...flight(a, b, width, steps),
+  ...flight(a as any, b as any, width as any, steps as any),
   name,
 }));
 // Each aisle climbs the left edge of a block of seating. Carry its
 // profile over the benches as well, including the smaller visitors' stand.
-const bleachers = [];
-for (const [[x, y, z], [, high, back], width, , name] of slopes) {
+const bleachers: {
+  left: number;
+  right: number;
+  front: any;
+  back: any;
+  name: string;
+  surface: (v: any) => any;
+}[] = [];
+for (const [[x, y, z], [, high, back], width, , name] of slopes as any[]) {
   const arena = name === "Arena · Gallery";
   if (!arena && name !== "Warrior Field · Grandstand") continue;
-  const left = x - width / 2;
+  const left = x - (width as number) / 2;
   const span = arena ? 10.146 : x < -200 ? 7.233 : 8.381;
   bleachers.push({
     left,
@@ -47,10 +56,11 @@ for (const [[x, y, z], [, high, back], width, , name] of slopes) {
     front: z,
     back,
     name,
-    surface: (v) => y + ((high - y) * (z - Math.max(back, v))) / (z - back),
+    surface: (v: number) =>
+      y + ((high - y) * (z - Math.max(back, v))) / (z - back),
   });
 }
-function standAt(x, z) {
+function standAt(x: number, z: number) {
   if (x < -276 || x > -104 || z < -659 || z > -570) return;
   for (const s of bleachers)
     if (x >= s.left && x < s.right && z >= s.back && z <= s.front) return s;
@@ -58,7 +68,7 @@ function standAt(x, z) {
 
 // Keep the eye above the next bench, even on a seated orbit across the
 // back guard. Leave the angle alone along the footpath behind the stand.
-export function cifCameraFloor(cam, player) {
+export function cifCameraFloor(cam: Vector3, player: Player) {
   if (cam.x < -286 || cam.x > -94 || cam.z < -668 || cam.z > -570) return;
   let stand = standAt(cam.x, cam.z);
   if (!stand) {
@@ -69,7 +79,7 @@ export function cifCameraFloor(cam, player) {
   return stand.surface(cam.z) + 1.169 + guard;
 }
 
-function interior(x, z, label = false) {
+function interior(x: number, z: number, label = false) {
   if (x < -285 || x > -37 || z < -659 || z > -539) return;
   for (const f of flights) {
     const y = f.tread(x, z);
@@ -79,33 +89,36 @@ function interior(x, z, label = false) {
   if (stand) return label ? stand.name : stand.surface(z);
   for (const [name, y, p] of floors) {
     if (
-      typeof p[0] === "number"
-        ? x >= p[0] && z >= p[1] && x <= p[2] && z <= p[3]
-        : onPlan(x, z, p)
+      typeof (p as any)[0] === "number"
+        ? x >= (p as any)[0] &&
+          z >= (p as any)[1] &&
+          x <= (p as any)[2] &&
+          z <= (p as any)[3]
+        : onPlan(x, z, p as any)
     )
       return label ? name : y;
   }
 }
 
-export function cifLevel(x, z) {
+export function cifLevel(x: number, z: number) {
   if (cifSite(x, z)) return interior(x, z) ?? cifGrade(x, z);
 }
 
-export function cifLocation(x, z) {
+export function cifLocation(x: number, z: number) {
   if (!cifSite(x, z)) return "";
   const name = interior(x, z, true);
   if (name) return name.startsWith("Warrior Field") ? name : "CIF · " + name;
   return x > -329 && x < -171 && z > -569.54 && z < -489 ? "Warrior Field" : "";
 }
 
-export function inCif(x, z) {
+export function inCif(x: number, z: number) {
   const name = interior(x, z, true);
   return (
     !!name && !name.startsWith("Lot W ·") && !name.startsWith("Warrior Field ·")
   );
 }
 
-export function cifCeiling(x, z) {
+export function cifCeiling(x: number, z: number) {
   if (x < -172 || x > -37 || z < -659 || z > -548) return;
   const room = interior(x, z, true);
   if (!room || room.startsWith("Lot W ·")) return;
@@ -121,9 +134,16 @@ export function cifCeiling(x, z) {
   return 7.93;
 }
 
-export function cifSeatNear(x, z, h) {
+export function cifSeatNear(x: number, z: number, h: number) {
   if (x < -276 || x > -86 || z < -659 || z > -492) return;
-  let best,
+  let best!: {
+      id: string;
+      x: number;
+      z: number;
+      y: number;
+      angle: number;
+      approach: number[];
+    },
     range = 0.676;
   for (const [i, [sx, sz, y, angle, ax, az, ay]] of seats.entries()) {
     if (Math.abs(h - ay) > 0.312) continue;

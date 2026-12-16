@@ -1,6 +1,9 @@
 // The north end of E6 on p7 of the 2018 UAAC programme. Stations on the
 // 4110px page are relative to (170,2055). The western and eastern stairs
 // wind in opposite directions. Both reach the open gallery above 1802.
+import type { Walls } from "./motion.ts";
+import type { Point } from "./types.ts";
+import type { Flight } from "./levels.ts";
 import { axes, onPlan } from "./plan.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { levels, station, rotation } from "./engineering-floor.ts";
@@ -14,8 +17,10 @@ export const woodbridge = {
 };
 const { x, z, angle, scale } = woodbridge;
 const frame = axes(x, z, angle);
-export const e6Point = (u, v) => frame.point(u * scale, v * scale);
-export const e6Plan = (x, z) => frame.local(x, z).map((m) => m / scale);
+export const e6Point = (u: number, v: number) =>
+  frame.point(u * scale, v * scale);
+export const e6Plan = (x: number, z: number) =>
+  frame.local(x, z).map((m) => m / scale);
 export const e6Levels = [
   levels[0],
   engineeringDatum + 4.372,
@@ -25,7 +30,7 @@ export const e6Levels = [
 ];
 const [entry, , deck] = e6Levels;
 const east = Math.PI / 2;
-const entrance = (name, u, dir, internal = false) => ({
+const entrance = (name: string, u: number, dir: number, internal = false) => ({
   ...frame.door(
     "E6",
     u * scale,
@@ -42,7 +47,8 @@ export const cores = [
   { name: "1804", reverse: false },
   { name: "1808", reverse: true },
 ];
-export const reflect6 = (u, reverse) => (reverse ? 2152 - u : u);
+export const reflect6 = (u: number, reverse: boolean) =>
+  reverse ? 2152 - u : u;
 export const columns6 = [421, 748, 1076, 1404, 1731];
 export const e6Doors = [
   entrance("1801", 117, -east),
@@ -113,11 +119,17 @@ export const bridgePiers = [
   [453.537, -32.363, 0.429],
   [461.86, -32.164, 0.425],
 ];
-const pathSide = (i) => e6Span.map((p) => p[i]);
+const pathSide = (i: number) => e6Span.map((p) => p[i]);
 const bridge = [...pathSide(0), ...pathSide(1).reverse()];
 
-const side = (reverse, u, v) => e6Point(reflect6(u, reverse), v);
-const pt = (reverse, u, v, y) => {
+const side = (reverse: boolean, u: number, v: number) =>
+  e6Point(reflect6(u, reverse), v);
+const pt = (
+  reverse: boolean,
+  u: number,
+  v: number,
+  y: number,
+): [number, number, number] => {
   const [x, z] = side(reverse, u, v);
   return [x, y, z];
 };
@@ -134,8 +146,8 @@ export const pads = [
   [55, 123, 616, 686],
   [55, 123, 438, 506],
 ];
-function stairRuns({ reverse }) {
-  const turns = [];
+function stairRuns({ reverse }: { reverse: boolean }) {
+  const turns: Flight[] = [];
   for (let j = 0; j < e6Levels.length - 1; j++) {
     const low = e6Levels[j],
       step = (e6Levels[j + 1] - low) / 26;
@@ -156,12 +168,12 @@ function stairRuns({ reverse }) {
   return turns;
 }
 export const e6Stairs = cores.map(stairRuns);
-function stairY(index, u, v, h) {
+function stairY(index: number, u: number, v: number, h: number) {
   const flights = e6Stairs[index];
   // Each core has a single walkable surface per turn. Pick the nearest
   // revolution of the stair, including at the edge of a step after a
   // long frame. Choosing a nearby landing here can drop a floor mid-run.
-  let arm, progress;
+  let arm: number, progress: number;
   if (v <= 506) {
     if (u >= 211) return nearest(h);
     arm = 3;
@@ -176,7 +188,7 @@ function stairY(index, u, v, h) {
     arm = 0;
     progress = (v - 506) / 110;
   }
-  let value;
+  let value!: number;
   for (let i = arm; i < flights.length; i += 4) {
     const stair = flights[i];
     const y = stair.surface(stair.run * progress);
@@ -185,9 +197,9 @@ function stairY(index, u, v, h) {
   return value;
 }
 export const westApron = { from: -134, to: 117, left: 166, right: 322 };
-const nearest = (h) =>
+const nearest = (h: number) =>
   e6Levels.reduce((y, a) => (Math.abs(a - h) < Math.abs(y - h) ? a : y));
-function inBridge(x, z, h) {
+function inBridge(x: number, z: number, h: number) {
   return (
     Math.abs(h - deck) < 0.413 &&
     z > -34.4 &&
@@ -195,7 +207,7 @@ function inBridge(x, z, h) {
     onPlan(x, z, bridge)
   );
 }
-export function e6Y(x, z, h) {
+export function e6Y(x: number, z: number, h: any) {
   if (x < 435.59 || x > 504 || z < -36 || z > -20) return;
   if (inBridge(x, z, h)) return deck;
   if (x < 462) return;
@@ -218,7 +230,7 @@ export function e6Y(x, z, h) {
   }
   return nearest(h);
 }
-export function e6Location(x, z, h) {
+export function e6Location(x: number, z: number, h: number) {
   const y = e6Y(x, z, h);
   if (y === undefined) return "";
   if (inBridge(x, z, h)) return "E7 – E6 · Level 3 bridge";
@@ -235,16 +247,21 @@ export function e6Location(x, z, h) {
     : "E6 · Level " + (e6Levels.indexOf(y) + 1);
 }
 
-export function e6Walls(walls) {
-  const top = e6Levels.at(-1);
+export function e6Walls(walls: Walls) {
+  const top = e6Levels.at(-1)!;
   const whole = walls.between(entry - 1.23, top + 1.82);
   const entryWall = walls.between(entry - 1.23, entry + 1.98);
-  const line = (layer, points, high = true, r = 0.046) => {
+  const line = (layer: Walls, points: number[][], high = true, r = 0.046) => {
     for (let i = 1; i < points.length; i++)
-      layer.add(e6Point(...points[i - 1]), e6Point(...points[i]), r, high);
+      layer.add(
+        e6Point(...(points[i - 1] as [number, number])),
+        e6Point(...(points[i] as [number, number])),
+        r,
+        high,
+      );
   };
   for (const [i, { reverse }] of cores.entries()) {
-    const sideLine = (layer, p, ...args) =>
+    const sideLine = (layer: Walls, p: number[][], ...args: boolean[]) =>
       line(
         layer,
         p.map(([u, v]) => [reflect6(u, reverse), v]),

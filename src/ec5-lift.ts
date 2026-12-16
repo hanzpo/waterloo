@@ -1,9 +1,11 @@
+import type { Player } from "./motion.ts";
+import type { World } from "./world.ts";
 import { installLift } from "./sch-lift.ts";
 import { ec5Frame, ec5Levels } from "./ec5-frame.ts";
 
 // The paired lifts in corridor 1808 serve all four floors. Their call
 // zones are separate. Only the occupied car drives the follow camera.
-export function installEc5Lift(world) {
+export function installEc5Lift(world: World) {
   const cars = [20.649, 23.16].map((u, i) => {
     const [x, z] = ec5Frame.point(u, 39.961);
     return installLift(world, {
@@ -24,11 +26,12 @@ export function installEc5Lift(world) {
   });
   const active = () => cars.find((car) => car.moving);
   return {
-    at: (p) => cars.some((car) => car.at(p)),
-    call: (p, ...args) => cars.find((car) => car.at(p))?.call(p, ...args),
-    advance: (p, dt) => active()?.advance(p, dt),
+    at: (p: Player) => cars.some((car) => car.at(p)),
+    call: (p: Player, ...args: any[]) =>
+      cars.find((car) => car.at(p))?.call(p, ...(args as [any, any, any, any])),
+    advance: (p: Player, dt: number) => active()?.advance(p, dt),
     cancel: () => active()?.cancel(),
-    watch(peers, dt) {
+    watch(peers: any, dt: number) {
       for (const car of cars) car.watch(peers, dt);
     },
     get moving() {

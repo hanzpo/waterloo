@@ -3,7 +3,7 @@ import { king } from "./king-student-grade.ts";
 export const stepRun = 0.305;
 export const stepRise = 0.162;
 
-function stoop(u, v, steps, width, depth) {
+function stoop(u: number, v: number, steps: number, width: number, depth: number) {
   const side = Math.sign(u);
   // Use the same Float32 riser edges that the street mesh stores.
   const treads = Array.from({ length: steps }, (_, j) => {
@@ -15,7 +15,7 @@ function stoop(u, v, steps, width, depth) {
   return { u, v, steps, width, depth, side, treads };
 }
 
-export const doors = {
+export const doors: Record<string, ReturnType<typeof stoop>> = {
   342: stoop(20.04, 95.86, 3, 1.95, 1.2),
   338: stoop(15.53, 113.77, 4, 2.06, 1.06),
   336: stoop(19.7, 126.2, 3, 2.18, 1.24),
@@ -33,7 +33,7 @@ export const doors = {
 
 const landings = Object.values(doors);
 
-export function kingHickoryLevel(x, z) {
+export function kingHickoryLevel(x: number, z: number) {
   if (x < 1688 || x > 1818 || z < -310 || z > -64) return;
   const [u, v] = king.local(x, z);
   if (Math.abs(u) < 12 || Math.abs(u) > 22) return;
@@ -47,7 +47,7 @@ export function kingHickoryLevel(x, z) {
   }
 }
 
-export function kingHickoryLot(x, z) {
+export function kingHickoryLot(x: number, z: number) {
   if (x < 1790 || x > 1804 || z < -283 || z > -264) return false;
   const [u, v] = king.local(x, z);
   return u > 7.7 && u < 19.8 && v > 124 && v < 133.5;

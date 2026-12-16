@@ -1,3 +1,8 @@
+import type {
+  MeshStandardMaterial,
+  WebGLProgramParametersWithUniforms,
+} from "three";
+import type { SceneMesh } from "./types.ts";
 import {
   DataTexture,
   LinearFilter,
@@ -28,9 +33,9 @@ function fibreMap() {
   return map;
 }
 
-function closeFinish(material, fibres) {
+function closeFinish(material: MeshStandardMaterial, fibres: DataTexture) {
   material.customProgramCacheKey = () => "break-weather";
-  material.onBeforeCompile = (s) => {
+  material.onBeforeCompile = (s: WebGLProgramParametersWithUniforms) => {
     s.uniforms.fibreMap = { value: fibres };
     s.vertexShader =
       "varying vec2 cutUV;\n" +
@@ -68,12 +73,15 @@ function closeFinish(material, fibres) {
 
 // Travel through each part of the fall is encoded in the mesh. On the
 // airborne section the distance between wavefronts grows with gravity.
-function fallingWater(material, clock) {
+function fallingWater(
+  material: MeshStandardMaterial,
+  clock: { value: number },
+) {
   material.transparent = true;
   material.opacity = 0.76;
   material.depthWrite = false;
   material.customProgramCacheKey = () => "break-rill";
-  material.onBeforeCompile = (s) => {
+  material.onBeforeCompile = (s: WebGLProgramParametersWithUniforms) => {
     s.uniforms.breakTime = clock;
     const common = "uniform float breakTime;\nvarying float travel;\n";
     s.vertexShader =
@@ -111,13 +119,18 @@ function fallingWater(material, clock) {
   };
 }
 
-export function breakDetail(x, y, z, clock) {
+export function breakDetail(
+  x: number,
+  y: number,
+  z: number,
+  clock: { value: number },
+) {
   return {
     file: "Break",
     x,
     z,
     radius: 68,
-    install(scene) {
+    install(scene: SceneMesh) {
       scene.name = "MC · Break";
       scene.position.set(x, y, z);
       const fibres = fibreMap();

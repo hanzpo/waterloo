@@ -1,14 +1,15 @@
 import { westGrade } from "../src/porter-grade.ts";
-const onSlope = (...points) => points.map(([x, z]) => [x, z, westGrade(x, z)]);
+const onSlope = (...points: number[][]) =>
+  points.map(([x, z]) => [x, z, westGrade(x, z)]);
 import { ground, levels, wells } from "../src/library-floor.ts";
-export function throughWell(k, start = 1, end = wells[k].top) {
+export function throughWell(k: number, start = 1, end = wells[k].top) {
   const w = wells[k],
     z = w.start - 0.856;
   const a = w.x - 0.989,
     d = w.x + 0.989;
-  const path = [[a, z, levels[start]]];
+  const path: [number, number, number | null][] = [[a, z, levels[start]]];
   for (let n = start; n < end; n++) {
-    const mid = (levels[n] + levels[n + 1]) / 2;
+    const mid = (levels[n]! + levels[n + 1]!) / 2;
     path.push(
       [a, w.turn + 0.862, mid],
       [d, w.turn + 0.862, mid],
@@ -18,7 +19,10 @@ export function throughWell(k, start = 1, end = wells[k].top) {
   }
   return path;
 }
-export const libraryRoutes = [
+export const libraryRoutes: [
+  string,
+  number[][] | (number | null)[][] | (number | undefined)[][],
+][] = [
   ["LIB west stair lower to 10", throughWell(0)],
   ["LIB east stair lower to 10", throughWell(1)],
   ["LIB front stair lower to 3", throughWell(2)],
@@ -97,7 +101,8 @@ export const libraryRoutes = [
 
 // Paths chosen on the public floor plans. The browser repeats each one
 // backwards with a body collider and a second check against rendered solids.
-const on = (n, ...path) => path.map(([x, z]) => [x, z, levels[n]]);
+const on = (n: number, ...path: number[][]) =>
+  path.map(([x, z]) => [x, z, levels[n]]);
 libraryRoutes.push(
   [
     "LIB entrance to lift",
@@ -270,7 +275,7 @@ libraryRoutes.push(
       [68.473, 203.112],
     ),
   ],
-  ...[6, 7, 8, 9, 10].map((n) => [
+  ...([6, 7, 8, 9, 10].map((n) => [
     "LIB floor " + n + " carrels",
     on(
       n,
@@ -281,7 +286,7 @@ libraryRoutes.push(
       [74.581, 194.917],
       [57.41, 194.766],
     ),
-  ]),
+  ]) as any),
   [
     "LIB reflection room",
     on(

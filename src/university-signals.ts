@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
 import { MeshBasicMaterial } from "three";
 import { railPoint as at, railYaw } from "./university-rail.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -5,7 +7,7 @@ import { eastGrade } from "./east-grade.ts";
 // The pedestrian/cycle crossing to the west is split at the median.
 // Tie both traffic approaches to the simulated rail service so a green
 // never faces a lowered gate. Times are for the game's train headway.
-export function avenueAspect(t, [first, last]) {
+export function avenueAspect(t: number, [first, last]: number[]) {
   if (t >= first - 8.3 && t < last + 6.1) return "red";
   if (t >= first - 11.5 && t < first - 8.3) return "amber";
   return "green";
@@ -13,13 +15,13 @@ export function avenueAspect(t, [first, last]) {
 const zinc = 0x828782,
   shadow = 0x222422,
   amber = 0xe5a039;
-export function universitySignals(b) {
+export function universitySignals(b: any) {
   const lights = ["red", "amber", "green", "walk", "hand"].map((name) => {
     const lamp = new MeshBasicMaterial();
     lamp.name = "University Ave " + name;
     return lamp;
   });
-  const pole = (u, v, h, d = 0.156) => {
+  const pole = (u: number, v: number, h: number, d = 0.156) => {
     const [x, z] = at(u, v),
       y = eastGrade(x, z) ?? 0;
     b.pole(x, y + h / 2, z, d, h, zinc);
@@ -27,15 +29,24 @@ export function universitySignals(b) {
     b.pole(x, y + 0.407, z, d * 1.612, 0.117, 0x71736e);
     b.pole(x, y + h, z, d * 1.27, 0.049, 0xa4a6a5);
     b.walls.between(y - 0.45, y + h).add([x, z], [x, z], d * 0.628);
-    return (a, height, c) => {
+    return (a: number, height: number, c: number) => {
       const [x, z] = at(u + a, v + c);
       return [x, y + height, z];
     };
   };
-  const face = ([x, y, z], a) => {
+  const face = ([x, y, z]: number[], a: number) => {
     const dx = Math.sin(a),
       dz = Math.cos(a);
-    return (u, v, f, w, h, d, c, m) =>
+    return (
+      u: number,
+      v: number,
+      f: number,
+      w: number,
+      h: number,
+      d: number,
+      c: number,
+      m?: MeshBasicMaterial,
+    ) =>
       b.box(
         x + dx * f + dz * u,
         y + v,
@@ -50,7 +61,7 @@ export function universitySignals(b) {
         m,
       );
   };
-  function head([x, y, z], a) {
+  function head([x, y, z]: number[], a: number) {
     const box = face([x, y, z], a);
     box(0, 0, 0, 0.424, 1.248, 0.223, amber);
     box(0, 0, 0.112, 0.359, 1.168, 0.031, shadow);
@@ -80,7 +91,7 @@ export function universitySignals(b) {
     [-26.178, 52.375, -1, false],
     [-11.406, 74.223, 1, false],
     [11.534, 45.926, -1, false],
-  ]) {
+  ] as [number, number, number, boolean][]) {
     const p = pole(u, v, tall ? 10.428 : 6.976, tall ? 0.202 : 0.157);
     if (tall)
       for (const side of [-1, 1]) {
@@ -126,7 +137,7 @@ export function universitySignals(b) {
       );
       box(0, 0, 0, 0.488, 0.536, 0.324, shadow);
       box(0, 0.246, 0.214, 0.477, 0.041, 0.169, shadow);
-      const line = (x, y, w, h, i) =>
+      const line = (x: number, y: number, w: number, h: number, i: number) =>
         box(x, y, 0.175, w, h, 0.009, 0xffffff, lights[i]);
       line(0, -0.039, 0.173, 0.143, 4);
       for (let j = 0; j < 4; j++)
@@ -143,7 +154,12 @@ export function universitySignals(b) {
     }
   }
   let previous = "";
-  return (elapsed, times, north, reverse) => {
+  return (
+    elapsed: number,
+    times: number[],
+    north: number,
+    reverse: number[],
+  ) => {
     const a = avenueAspect(elapsed, times),
       c = reverse ? avenueAspect(north, reverse) : "green";
     const aspect =

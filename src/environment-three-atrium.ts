@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { PI, textures as t, texture } from "./build.ts";
 import { staircase } from "./staircase.ts";
@@ -18,11 +20,18 @@ const ash = 0xe3e1d9,
 // A dark reveal under the drum, two clamp buttons per panel and a
 // narrow cap. The glass extends in front of the plate instead of
 // floating above the edge of the walking surface.
-function rail(b, a, d, y, h = y, bolts = true) {
+function rail(
+  b: Build,
+  a: number[],
+  d: number[],
+  y: number,
+  h = y,
+  bolts = true,
+) {
   const len = Math.hypot(d[0] - a[0], d[1] - a[1]),
     n = Math.max(1, Math.round(len / 1.172));
   const axis = Math.atan2(a[1] - d[1], d[0] - a[0]);
-  const at = (u, v) => [
+  const at = (u: number, v: number): [number, number, number] => [
     a[0] + u * (d[0] - a[0]),
     y + u * (h - y) + v,
     a[1] + u * (d[1] - a[1]),
@@ -61,7 +70,7 @@ function rail(b, a, d, y, h = y, bolts = true) {
       }
   }
 }
-function mainStair(b) {
+function mainStair(b: Build) {
   for (const s of atriumStairs) {
     const { at, angle, width, surface, run, steps } = s;
     const pitch = run / steps,
@@ -150,7 +159,7 @@ function mainStair(b) {
   }
 }
 
-function biowall(b) {
+function biowall(b: Build) {
   const fern = new MeshStandardMaterial({
     map: texture("art/Physics-ivy"),
     color: 0xa3c47e,
@@ -166,9 +175,18 @@ function biowall(b) {
   b.box(-82.298, 1.484, 306.792, 6.11, 7.882, 0.651, deep);
   // Individual pockets are folded across depth and their roots disappear
   // behind neighbouring foliage. The wet return spans the lower tray.
-  function cluster(x, y, w, h, push, tilt, layer = fern, trail = false) {
-    const uv = [],
-      points = [];
+  function cluster(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    push: number,
+    tilt: number,
+    layer = fern,
+    trail = false,
+  ) {
+    const uv: number[][] = [],
+      points: number[][] = [];
     for (const [v, k] of [
       [0, 0.247],
       [0.443, 1],
@@ -267,7 +285,7 @@ function biowall(b) {
     b.box(x, g + 0.224, 305.748, 0.009, 0.426, 0.059, 0x504846);
 }
 
-function truss(b) {
+function truss(b: Build) {
   // Column / chord / diagonal positions are independent of EV2's
   // window projections and stop short of both 02 openings.
   for (const x of [-95.598, -85.721]) {
@@ -321,7 +339,7 @@ function truss(b) {
       );
   }
 }
-export function atrium(b) {
+export function atrium(b: Build) {
   mainStair(b);
   truss(b);
   biowall(b);
@@ -343,7 +361,10 @@ export function atrium(b) {
   ]) {
     const span = Math.hypot(d[0] - a[0], d[1] - a[1]),
       n = Math.round(span / 1.409);
-    const at = (u) => [a[0] + u * (d[0] - a[0]), a[1] + u * (d[1] - a[1])];
+    const at = (u: number): [number, number] => [
+      a[0] + u * (d[0] - a[0]),
+      a[1] + u * (d[1] - a[1]),
+    ];
     b.line(a, d, 6.122, 0.111, 2.359, ash);
     b.line(a, d, 10.521, 0.117, 3.417, ash);
     b.line(a, d, 14.901, 0.118, 2.546, ash);

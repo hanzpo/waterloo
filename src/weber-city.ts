@@ -1,3 +1,4 @@
+import type { CityTile } from "./types.ts";
 import { tileSize, wayID } from "./city-plan.ts";
 import { weberEnds, weberPoint } from "./weber-bridge.ts";
 
@@ -12,10 +13,10 @@ const cuts = new Map([
 ]);
 const span = new Set([3485938763, 3434339079, 2393199887]);
 
-export function weberTile(key, data) {
+export function weberTile(key: string, data: CityTile) {
   if (key !== "2_-6" && key !== "3_-6" && key !== "3_-5") return data;
   const [ox, oz] = key.split("_").map((n) => +n * tileSize);
-  const r = [];
+  const r: number[][] = [];
   for (const row of data.r) {
     const id = wayID(row);
     if (span.has(id)) continue;
@@ -29,7 +30,7 @@ export function weberTile(key, data) {
     const join = [(x - ox) * 10, (z - oz) * 10];
     r.push(
       keep
-        ? [...row.slice(0, keep), ...join]
+        ? [...row.slice(0, keep as any), ...join]
         : [row[0], ...join, ...row.slice(3)],
     );
   }

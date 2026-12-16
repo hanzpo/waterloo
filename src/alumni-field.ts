@@ -6,12 +6,12 @@ const turf = 0.172;
 const apron = 0.13;
 const stands = [-15.827, 15.692];
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1407 || x > 1568 || z < 298 || z > 420) return;
   return alumni.local(x, z);
 }
 
-function standLevel(u, v) {
+function standLevel(u: number, v: number) {
   if (v < 36.938 || v > 41.574) return;
   for (const centre of stands) {
     const width = Math.abs(u - centre);
@@ -22,7 +22,7 @@ function standLevel(u, v) {
   }
 }
 
-export function alumniLevel(x, z) {
+export function alumniLevel(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -38,7 +38,7 @@ export function alumniLevel(x, z) {
   }
 }
 
-export function alumniName(x, z) {
+export function alumniName(x: number, z: number) {
   const p = site(x, z);
   if (!p) return "";
   const [u, v] = p;

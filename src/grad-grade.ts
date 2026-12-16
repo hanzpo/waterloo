@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Campus } from "./types.ts";
 import { surveySurface } from "./survey-surface.ts";
 import { stations, rows } from "./grad-stations.ts";
 import { cut, paving, knoll, northPath } from "./grad-paths.ts";
@@ -7,15 +10,19 @@ import { southBanks } from "./south-grade.ts";
 const hill = surveySurface(stations, rows);
 export const gradGrade = hill.height;
 
-export function graduateGround(b, t, data) {
+export function graduateGround(
+  b: Build,
+  t: Record<string, MeshStandardMaterial>,
+  data: Campus,
+) {
   hill.draw(b, hill.cut, t.grass, cut[0], -0.018);
   for (const [grid, paths] of [
     [hill, paving],
     [wrightCourt, northPath],
     [southBanks[0], knoll],
   ]) {
-    for (const [ring, ...holes] of paths)
-      grid.draw(b, ring, t.path, holes, 0.021);
+    for (const [ring, ...holes] of paths as any)
+      (grid as any).draw(b, ring, t.path, holes, 0.021);
   }
   data.trees = data.trees.filter(([x, z]) => gradGrade(x, z) === undefined);
   // The tall canopy screens the flat kitchen roof. Keep a clear opening

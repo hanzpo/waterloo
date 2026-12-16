@@ -12,8 +12,8 @@ try {
     ...devices["iPhone 15 Pro"],
     viewport: { width: 874, height: 402 },
   });
-  const errors = [];
-  const requests = [];
+  const errors: string[] = [];
+  const requests: string[] = [];
   page.on("crash", () => errors.push("Page crashed"));
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("request", (r) => requests.push(new URL(r.url()).pathname));
@@ -28,13 +28,13 @@ try {
   await page.goto(process.env.URL || "http://127.0.0.1:5173/");
   await startGame(page);
   await page.waitForFunction(() => !!window.debugGame);
-  const travel = (id) =>
-    page.evaluate((id) => debugGame.travel(debugGame.byId[id]), id);
-  const visible = async (code, near = true) =>
+  const travel = (id: string) =>
+    page.evaluate((id: any) => debugGame.travel(debugGame.byId[id]), id);
+  const visible = async (code: string, near = true) =>
     page.waitForFunction(
-      ({ code, near }) => {
+      ({ code, near }: { code: string; near: any }) => {
         const host = debugGame.world.group.getObjectByName(code);
-        const detailed = host?.children.find((o) => o.name === code);
+        const detailed = host?.children.find((o: any) => o.name === code);
         return (
           host?.visible &&
           (near ? detailed?.visible : host.children[0].visible && !detailed)
@@ -45,11 +45,11 @@ try {
     );
   const buffers = () =>
     page.evaluate(() => {
-      const used = new Set();
+      const used = new Set<any>();
       const { renderer, scene } = debugGame;
       if (renderer.getContext().isContextLost())
         throw Error("Lost the WebGL context");
-      scene.traverse((o) => {
+      scene.traverse((o: any) => {
         if (!o.isMesh) return;
         for (const attr of [
           ...Object.values(o.geometry.attributes),
@@ -69,7 +69,7 @@ try {
   assert(!requests.includes("/art/Plaza.glb"));
   const initial = await buffers();
   assert(initial < 80, "unexpected resident geometry at Davis Centre");
-  const retry = page.waitForEvent("console", (m) =>
+  const retry = page.waitForEvent("console", (m: any) =>
     m.text().includes("Showing distant mesh pending retry for Plaza"),
   );
   await travel("LZ");

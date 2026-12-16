@@ -1,6 +1,29 @@
+import type { Walls } from "./motion.ts";
+import type { Point } from "./types.ts";
 // A flight has a run up to each landing. Project the foot point onto the
 // flight and use the same stations for the mesh and collision.
-export function flight(from, to, width, steps, landing = 0) {
+export interface Flight {
+  at(u: number, v: number): Point;
+  tread(x: number, z: number): number | undefined;
+  sample(x: number, z: number, h?: number): number | undefined;
+  surface(u: number): number;
+  steps: number;
+  width: number;
+  landing: number;
+  start: number;
+  run: number;
+  high: number;
+  low: number;
+  angle: number;
+}
+
+export function flight(
+  from: number[],
+  to: number[],
+  width: number,
+  steps: number,
+  landing = 0,
+): Flight {
   const [x, y, z] = from;
   const dx = to[0] - x,
     dz = to[2] - z,
@@ -11,12 +34,15 @@ export function flight(from, to, width, steps, landing = 0) {
   const low = Math.min(y, to[1]),
     high = Math.max(y, to[1]);
   const start = (run - landing) * 0.5;
-  const surface = (u) => {
+  const surface = (u: number) => {
     const climbed = Math.min(start, u) + Math.max(0, u - start - landing);
     return y + rise * Math.max(0, Math.min(1, climbed / (run - landing)));
   };
-  const at = (u, v) => [x + c * u - s * v, z + s * u + c * v];
-  function tread(X, Z) {
+  const at = (u: number, v: number): Point => [
+    x + c * u - s * v,
+    z + s * u + c * v,
+  ];
+  function tread(X: number, Z: number) {
     const u = c * (X - x) + s * (Z - z);
     if (
       u < 0 ||
@@ -26,7 +52,7 @@ export function flight(from, to, width, steps, landing = 0) {
       return;
     return surface(u);
   }
-  function sample(X, Z, h) {
+  function sample(X: number, Z: number, h: number) {
     if (h < low - 0.17 || h > high + 0.17) return;
     const value = tread(X, Z);
     if (value === undefined) return;
@@ -48,7 +74,13 @@ export function flight(from, to, width, steps, landing = 0) {
     angle: -Math.atan2(dz, dx),
   };
 }
-export function levelAt(x, z, h, levels, flights) {
+export function levelAt(
+  x: number,
+  z: number,
+  h: number,
+  levels: number[],
+  flights: Pick<Flight, "sample">[],
+) {
   for (const stair of flights) {
     const y = stair.sample(x, z, h);
     if (y !== undefined) return y;
@@ -60,7 +92,11 @@ export function levelAt(x, z, h, levels, flights) {
 }
 // Individual railing segments only collide at their actual height. This
 // leaves the floor underneath a high flight open for foot traffic.
-export function stairEdges(walls, f, lowRail = true) {
+export function stairEdges(
+  walls: Walls,
+  f: Pick<Flight, "steps" | "run" | "surface" | "width" | "at">,
+  lowRail = true,
+) {
   for (let i = 0; i < f.steps; i++) {
     let u = (f.run * i) / f.steps,
       v = (f.run * (i + 1)) / f.steps;

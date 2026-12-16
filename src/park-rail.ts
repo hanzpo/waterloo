@@ -38,7 +38,7 @@ export const waterSpan = [1016.43, 1047.03];
 
 // The island and both of its crossings stay on the original datum.
 // A shallow vertical curve meets the level decks over Laurel Creek.
-export function lakeRailY(z) {
+export function lakeRailY(z: number) {
   if (z < 642) return;
   const t = Math.min(1, (z - 642) / 334, Math.max(0, (1300.74 - z) / 212));
   const ramp = Math.min(t, 1 - t, 0.17);
@@ -53,8 +53,8 @@ export function lakeRailY(z) {
 const curve = new CatmullRomCurve3(
   lakeApproach.map(([x, z]) => new Vector3(x, 0, z)),
 );
-const west = [],
-  east = [];
+const west: Vector3[] = [],
+  east: Vector3[] = [];
 const steps = (lakeApproach.length - 1) * 8;
 for (let i = 0; i <= steps; i++) {
   const p = curve.getPoint(i / steps);
@@ -63,7 +63,7 @@ for (let i = 0; i <= steps; i++) {
   west.push(new Vector3(p.x - trackSpacing * v.z, 0, p.z + trackSpacing * v.x));
 }
 
-function lateral(line, x, z) {
+function lateral(line: Vector3[], x: number, z: number) {
   let lo = 0,
     hi = line.length - 1;
   while (hi - lo > 1) {
@@ -81,8 +81,8 @@ function lateral(line, x, z) {
 // The terrain continues beneath the rail bridge and dips below the gravel
 // on the approach to Erb. Street outlines are rounded to 5 cm, so overlap
 // the final cut by half a grid cell.
-export function parkBallast(x, z) {
-  if (x < 690 || x > 985 || z < east[0].z || z > east.at(-1).z + 0.025) return;
+export function parkBallast(x: number, z: number) {
+  if (x < 690 || x > 985 || z < east[0].z || z > east.at(-1)!.z + 0.025) return;
   const side = Math.max(lateral(east, x, z), -lateral(west, x, z));
   if (side > toe) {
     if (z >= waterSpan[0] && z <= waterSpan[1] && side <= 3.14)
@@ -90,7 +90,7 @@ export function parkBallast(x, z) {
     return;
   }
   const t = Math.max(0, (side - rim) / (toe - rim));
-  return lakeRailY(z) + top + (bottom - top) * t;
+  return lakeRailY(z)! + top + (bottom - top) * t;
 }
 
 // Clear openings on both sides of the two crossings at the lake inlet.
@@ -98,7 +98,7 @@ export const lakeCrossings = [
   [709.33, 979.01, 0.262, 4.11, 16.75],
   [743.23, 1065.45, 0.506, 4.41, 16.75],
 ];
-export function parkTable(x, z) {
+export function parkTable(x: number, z: number) {
   for (const [a, b, t, w, l] of lakeCrossings) {
     const dx = x - a,
       dz = z - b,
@@ -108,6 +108,6 @@ export function parkTable(x, z) {
       l / 2 - Math.abs(dx * c - dz * s),
       w / 2 - Math.abs(dx * s + dz * c),
     );
-    if (reach > 0) return lakeRailY(b) + 0.132 * Math.min(1, reach / 0.444);
+    if (reach > 0) return lakeRailY(b)! + 0.132 * Math.min(1, reach / 0.444);
   }
 }

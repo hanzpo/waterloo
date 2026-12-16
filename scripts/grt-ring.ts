@@ -8,11 +8,12 @@ const {
   stops,
   vehicles: [bus],
 } = plan;
-const from = road.locate(...start).s,
-  to = road.locate(...end).s + road.length;
+const from = road.locate(...(start as [number, number]))!.s,
+  to = road.locate(...(end as [number, number]))!.s + road.length;
 const samples = [...stops];
 for (let u = from + 6; u < to - 3; u += 6) {
-  if (stops.every((stop) => Math.abs(stop.u - u) > 2)) samples.push({ u });
+  if (stops.every((stop) => Math.abs(stop.u - u) > 2))
+    samples.push({ u } as any);
 }
 const rows = samples
   .sort((a, b) => a.u - b.u)

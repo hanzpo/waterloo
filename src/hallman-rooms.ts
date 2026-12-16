@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t, PI } from "./build.ts";
 import { rect, sign } from "./health-detail.ts";
 import { foldingTable, mobileChair } from "./health-teaching.ts";
@@ -11,11 +12,27 @@ const iron = 0x42444a,
   grey = 0x52565a,
   steel = 0x969793,
   black = 0x242527;
-function board(b, x, y, z, a, w, h, screen = false) {
+function board(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  w: number,
+  h: number,
+  screen = false,
+) {
   const c = Math.cos(a),
     s = Math.sin(a);
-  const panel = (u, v, d, l, H, D, m) =>
-    b.box(x + c * u + s * d, y + v, z - s * u + c * d, l, H, D, m, a);
+  const panel = (
+    u: number,
+    v: number,
+    d: number,
+    l: number,
+    H: number,
+    D: number,
+    m: number,
+  ) => b.box(x + c * u + s * d, y + v, z - s * u + c * d, l, H, D, m, a);
   panel(0, 0, 0, w, h, 0.046, screen ? black : steel);
   panel(0, 0, 0.026, w - 0.063, h - 0.063, 0.013, screen ? 0x1a2027 : 0xebece6);
   if (screen) {
@@ -32,7 +49,14 @@ function board(b, x, y, z, a, w, h, screen = false) {
   }
 }
 
-function ceiling(b, x, y, z, w, d) {
+function ceiling(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+) {
   const n = Math.floor(w / 1.215),
     m = Math.floor(d / 1.215);
   b.box(x, y, z, w, 0.092, d, 0xdfddd5);
@@ -75,15 +99,15 @@ function ceiling(b, x, y, z, w, d) {
   }
 }
 
-function meetingRooms(b) {
+function meetingRooms(b: Build) {
   for (const { room, x, y, z, w, d, a } of northTables) {
     const pine = room === 1701 || room === 3725;
     if (pine) {
-      b.box(x, y + 0.746, z, w, 0.057, d, ash, a);
+      b.box(x, (y as number) + 0.746, z, w, 0.057, d, ash, a);
       for (const sign of [-1, 1]) {
         b.box(
           x + Math.cos(a) * sign * w * 0.391,
-          y + 0.36,
+          (y as number) + 0.36,
           z - Math.sin(a) * sign * w * 0.391,
           0.055,
           0.726,
@@ -92,9 +116,9 @@ function meetingRooms(b) {
           a,
         );
       }
-    } else foldingTable(b, x, y, z, w, d, a, 0x6e6865);
+    } else foldingTable(b, x, y as number, z, w, d, a, 0x6e6865);
     b.walls
-      .between(y - 0.134, y + 1.03)
+      .between((y as number) - 0.134, (y as number) + 1.03)
       .rect(x, z, a ? d : w, a ? w : d, false);
   }
   for (const chair of northChairs) {
@@ -103,7 +127,15 @@ function meetingRooms(b) {
       // Narrow, black mesh backs and open arms on a low five-caster pedestal.
       const c = Math.cos(angle),
         s = Math.sin(angle);
-      const place = (u, h, d, w, H, D, col) =>
+      const place = (
+        u: number,
+        h: number,
+        d: number,
+        w: number,
+        H: number,
+        D: number,
+        col: number,
+      ) =>
         b.box(x + c * u + s * d, y + h, z - s * u + c * d, w, H, D, col, angle);
       place(0, -0.031, 0, 0.427, 0.074, 0.437, 0x303131);
       place(0, 0.243, -0.226, 0.423, 0.372, 0.034, 0x414245);
@@ -291,7 +323,7 @@ function meetingRooms(b) {
   b.box(-12.854, three + 0.929, -53.921, 0.274, 0.068, 3.061, ash);
 }
 
-function gatheringSpace(b) {
+function gatheringSpace(b: Build) {
   const h = three + gatheringRise;
   ceiling(b, 21.962, h + 3.145, -43.011, 5.67, 7.354);
   // A movable circle leaves the entrance from the raised platform clear.
@@ -321,7 +353,7 @@ function gatheringSpace(b) {
   );
 }
 
-function desks(b, h, u, v, n, a = 0) {
+function desks(b: Build, h: number, u: number, v: number, n: number, a = 0) {
   const wall = b.walls.between(h - 0.149, h + 1.241);
   for (let i = 0; i < n; i++) {
     const x = u + i * 1.698;
@@ -339,7 +371,7 @@ function desks(b, h, u, v, n, a = 0) {
   }
 }
 
-export function northRooms(b) {
+export function northRooms(b: Build) {
   meetingRooms(b);
   gatheringSpace(b);
   desks(b, three, -9.938, -46.616, 4, PI);

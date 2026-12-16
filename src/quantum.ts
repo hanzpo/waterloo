@@ -1,3 +1,6 @@
+import type { Campus } from "./types.ts";
+import type { Flight } from "./levels.ts";
+import type { MeshStandardMaterial } from "three";
 import { teachingLabs } from "./quantum-labs.ts";
 import { quantumCourt } from "./quantum-court.ts";
 import { study } from "./quantum-study.ts";
@@ -25,13 +28,18 @@ const white = 0xe7e8e1,
   onyx = 0x17202c,
   champagne = 0xddd2b6,
   oak = 0x925433;
-const rect = (x, z, u, v) => [
+const rect = (
+  x: number,
+  z: number,
+  u: number,
+  v: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [x, z],
   [u, z],
   [u, v],
   [x, v],
 ];
-export function quantum(b, data) {
+export function quantum(b: Build, data: Campus) {
   quantumWalls(b.walls);
   quantumCourt(b, data);
   courses(b);
@@ -40,7 +48,7 @@ export function quantum(b, data) {
   seminar(b);
   institute(b);
   study(b);
-  const teachingWing = (i) => {
+  const teachingWing = (i: number) => {
     const h = qHalls[i];
     const carpet = qSeminars
       .filter((r) => r.y === h.y)
@@ -65,7 +73,7 @@ export function quantum(b, data) {
     [[6.982, -31.106], [6.982, -35.224], up],
     [[19.176, -31.159], [19.176, -33.297], up],
   ])
-    rail(b, a, c, y);
+    rail(b, a, c, y as number);
   b.box(13.076, 5.18, -31.189, 12.123, 0.068, 0.077, steel);
   b.box(13.076, 4.034, -31.15, 12.156, 0.093, 0.094, steel);
   b.box(1.061, -0.14, -23.429, 2.087, 0.254, 11.801, white);
@@ -77,7 +85,7 @@ export function quantum(b, data) {
   b.floor(rect(-7.287, -51.356, 2.707, -35.391), g + 0.014, t.wood);
   b.floor(rect(-41.922, -53.843, -32.167, -40.756), g + 0.012, t.wood);
 }
-function glassStair(b, f) {
+function glassStair(b: Build, f: Flight) {
   // The stair treads float above two steel channels. The nosing, strip
   // lighting and rail all turn horizontal across the intermediate landing.
   const { start, landing, at, surface, run, steps, width } = f;
@@ -101,7 +109,16 @@ function glassStair(b, f) {
   }
   const [x, z] = at(run * 0.5, 0);
   b.box(x, surface(start) - 0.064, z, landing, 0.128, width, 0xc0bfba);
-  const slope = (u, v, h, d, r, w, mat, m) => {
+  const slope = (
+    u: number,
+    v: number,
+    h: number,
+    d: number,
+    r: number,
+    w: number,
+    mat: number,
+    m?: MeshStandardMaterial,
+  ) => {
     const [x, z] = at((u + v) / 2, d),
       dy = surface(v) - surface(u);
     b.box(
@@ -158,7 +175,7 @@ function glassStair(b, f) {
   b.box(13.159, 5.166, -33.326, 11.361, 0.042, 0.064, steel);
   b.box(13.166, 0.093, -33.332, 11.357, 0.062, 0.066, onyx);
 }
-function institute(b) {
+function institute(b: Build) {
   const h = (up + g) / 2;
   for (const f of oakFlight) {
     const { at, run, angle, surface, width, steps, low, high } = f;
@@ -175,7 +192,14 @@ function institute(b) {
         t.wood,
       );
     }
-    const incline = (v, rise, w, depth, c, m) => {
+    const incline = (
+      v: number,
+      rise: number,
+      w: number,
+      depth: number,
+      c: number,
+      m?: MeshStandardMaterial,
+    ) => {
       const [x, z] = at(run / 2, v);
       b.box(
         x,

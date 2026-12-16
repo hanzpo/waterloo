@@ -1,16 +1,23 @@
+import type { Walls } from "./motion.ts";
+import type { Flight } from "./levels.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { physicsLevels } from "./physics-plan.ts";
 
 const [g, two, three, four] = physicsLevels;
-export const rectangle = (l, n, r, s) => [
+export const rectangle = (
+  l: number,
+  n: number,
+  r: number,
+  s: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [l, n],
   [r, n],
   [r, s],
   [l, s],
 ];
-export const inBox = (x, z, [l, n, r, s]) =>
+export const inBox = (x: number, z: number, [l, n, r, s]: number[]) =>
   x >= l && x <= r && z >= n && z <= s;
-export const physicsStairs = [];
+export const physicsStairs: any[] = [];
 
 // The entrance stair comes out from the west glazing, then doubles back
 // over the vending recess. Cuts are given at the inside faces of the rails.
@@ -40,14 +47,14 @@ physicsStairs.push({
 // The two main spine exits differ from the addition. The landing of
 // 125 crosses over a street-level walk from the service yard.
 function alongX(
-  name,
-  low,
-  high,
-  left,
-  right,
-  end,
-  north,
-  south,
+  name: string,
+  low: number,
+  high: number,
+  left: number,
+  right: number,
+  end: number,
+  north: number,
+  south: number,
   reverse = false,
   half = (low + high) / 2,
   steps = 12,
@@ -175,14 +182,14 @@ alongX(
 // The fourth floor only rises out of the centre bay of the long bar.
 // 344 and 304 turn in opposite directions, with separate return doors.
 function alongZ(
-  name,
-  low,
-  high,
-  l,
-  r,
-  start,
-  bend,
-  far,
+  name: string,
+  low: number,
+  high: number,
+  l: number,
+  r: number,
+  start: number,
+  bend: number,
+  far: number,
   reverse = false,
   steps = 11,
   half = (low + high) * 0.5,
@@ -240,7 +247,7 @@ alongZ(
   10,
 );
 
-export function physicsStairLevel(x, z, h) {
+export function physicsStairLevel(x: number, z: number, h: any) {
   for (const { low, high, half, turn, lower, upper } of physicsStairs) {
     if (h < low - 0.19 || h > high + 0.52) continue;
     if (inBox(x, z, turn) && Math.abs(half - h) < 0.74) return half;
@@ -251,7 +258,7 @@ export function physicsStairLevel(x, z, h) {
   }
 }
 
-export function physicsStairWalls(walls) {
+export function physicsStairWalls(walls: Walls) {
   for (const {
     lower,
     upper,

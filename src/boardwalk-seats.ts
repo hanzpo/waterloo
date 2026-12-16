@@ -10,7 +10,7 @@ export const stationBenches = [
   [-16.39, 126.64, 1],
 ];
 
-export function boardwalkSeatNear(x, z, y) {
+export function boardwalkSeatNear(x: number, z: number, y: number) {
   if (x > -2942 || x < -3015 || z < 2890 || z > 3001 || Math.abs(y - platformY) > 0.16) return;
   const [u, v] = onBoardwalk(x, z);
   for (const [i, [a, b, s]] of stationBenches.entries()) {

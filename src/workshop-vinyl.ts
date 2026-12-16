@@ -1,7 +1,8 @@
+import type { WebGLProgramParametersWithUniforms } from "three";
 // The luminous diffusers repeat at the ceiling grid in each of the four
 // passages. Mirror the eye ray in the finish to place their soft reflections.
 // A ray that reaches the side wall first cannot see the next corridor's lights.
-export function workshopVinyl(shader) {
+export function workshopVinyl(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader =
     `
  float fluorescent(vec2 hit, float center, float first, float last, float spacing, float spread){

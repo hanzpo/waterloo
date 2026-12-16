@@ -1,24 +1,25 @@
+import type { Edge } from "./types.ts";
 import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshStandardMaterial } from "three";
 import { texture, textures } from "./build.ts";
 import { harper } from "./harper-site.ts";
 import { harperSkateSurface } from "./harper-skate-grade.ts";
 
-const shades = {
+const shades: Record<string, number> = {
   deck: 0xf4f5f4, ramp: 0xd6c9c6, bank: 0xd5cbca, steel: 0xffffff,
   floor: 0xedf4fc, sand: 0xffedd6, rim: 0xddd5d3, trim: 0xb8aead, wall: 0xe5d8ca,
 };
-let concrete;
+let concrete: MeshStandardMaterial;
 
 function batch() {
-  const positions = [], colors = [], uv = [], index = [];
-  function vertex([x, z, y], color, u, v) {
+  const positions: number[] = [], colors: number[] = [], uv: number[] = [], index: any[] = [];
+  function vertex([x, z, y]: number[], color: Color, u: number, v: number) {
     const [a, b] = harper.point(x, z);
     positions.push(a, y, b);
     if (color) colors.push(color.r, color.g, color.b);
     uv.push(u, v);
     return positions.length / 3 - 1;
   }
-  function finish(group, name, material) {
+  function finish(group: any, name: string, material: MeshStandardMaterial) {
     const g = new BufferGeometry();
     g.setAttribute("position", new Float32BufferAttribute(positions, 3));
     g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
@@ -33,16 +34,16 @@ function batch() {
   return { vertex, index, finish };
 }
 
-function fixtures(body, edges) {
-  function seat(x, z, y, angle, bin) {
+function fixtures(body: ReturnType<typeof batch>, edges: Edge[]) {
+  function seat(x: number, z: number, y: number, angle: number, bin: boolean) {
     const c = Math.cos(angle), s = Math.sin(angle);
-    const local = (u, v, h) => [x + c * u - s * v, z + s * u + c * v, y + h];
+    const local = (u: number, v: number, h: number): [number, number, number] => [x + c * u - s * v, z + s * u + c * v, y + h];
     const dark = 0x23272a;
-    function block(a, b, back, front, bottom, top, tone = dark, slats = false) {
+    function block(a: number, b: number, back: number, front: number, bottom: number, top: number, tone = dark, slats = false) {
       const color = new Color(tone);
       const p = [[a, back], [b, back], [b, front], [a, front]].map(([u, v]) => local(u, v, bottom));
       for (const [u, v] of [[a, back], [b, back], [b, front], [a, front]]) p.push(local(u, v, top));
-      function side(i, j, k, l, slotted = false) {
+      function side(i: number, j: number, k: number, l: number, slotted = false) {
         const head = body.vertex(p[i], color, slotted ? 0.007 : 0.82, 0.96);
         body.vertex(p[j], color, slotted ? 0.007 : 0.82, 0.99);
         body.vertex(p[k], color, slotted ? 0.4 : 0.82, 0.99);
@@ -75,8 +76,8 @@ function fixtures(body, edges) {
       body.index.push(head, head + 1, head + 2, head, head + 2, head + 3);
     }
     block(-0.983, 0.983, -0.406, -0.337, 0.927, 0.965);
-    function obstacle(a, b, r, height) {
-      edges.push([...harper.point(...local(a, 0, 0)), ...harper.point(...local(b, 0, 0)), r, y - 0.12, y + height]);
+    function obstacle(a: number, b: number, r: number, height: number) {
+      edges.push([...(harper.point as any)(...local(a, 0, 0)), ...(harper.point as any)(...local(b, 0, 0)), r, y - 0.12, y + height] as any);
     }
     obstacle(-0.82, 0.82, 0.31, 0.94);
     if (!bin) return;
@@ -94,12 +95,12 @@ function fixtures(body, edges) {
   seat(46.04, 20.28, 0.022, Math.PI / 2, false);
 }
 
-export function harperSkate(group, edges) {
+export function harperSkate(group: any, edges: Edge[]) {
   concrete ??= new MeshStandardMaterial({
     map: texture("art/HarperSkate"), vertexColors: true, side: DoubleSide, roughness: 0.82,
   });
   const { faces } = harperSkateSurface();
-  const body = batch(), grass = batch(), cache = {}, scale = textures.grass.userData.scale;
+  const body = batch(), grass = batch(), cache: Record<string, { ids: Map<any, any>; color: Color | null }> = {}, scale = textures.grass.userData.scale;
   for (const [a, b, c, kind] of faces) {
     const turf = kind === "turf", part = turf ? grass : body;
     const { ids, color } = cache[kind] ??= { ids: new Map(), color: turf ? null : new Color(shades[kind]) };
@@ -107,14 +108,14 @@ export function harperSkate(group, edges) {
       if (!ids.has(p)) {
         let u = ((p[0] - 7) * 23 - 64) / 896, v = 1 - ((p[1] - 3) * 23 - 96) / 716.8;
         if (turf) {
-          const [x, z] = harper.point(...p);
+          const [x, z] = harper.point(...(p as [any]));
           u = x / scale;
           v = z / scale;
         } else if (kind === "steel") {
           v = cache.ramp.ids.has(p) ? 0.053 : 0.012;
           u = 0.5 + Math.sin(0.82 * p[0] + 0.56 * p[1]) * 0.48;
         }
-        ids.set(p, part.vertex(p, color, u, v));
+        ids.set(p, part.vertex(p, color!, u, v));
       }
       part.index.push(ids.get(p));
     }

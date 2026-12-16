@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { universityArcade } from "./university-arcade.ts";
 import { word, tile, circle, relief, shopPanels, meal } from "./shop-panel.ts";
 import {
@@ -20,7 +21,7 @@ const paper = "#f0eadc",
   red = "#bb2c24",
   blue = "#23619b",
   green = "#328450";
-const lettering = {
+const lettering: Record<string, string[]> = {
   ac8: ["A C C O M M O D 8 U   <", "#653368", "#efd2e5"],
   brown: ["Brown Donkatsu", coal, paper],
   bingsu: ["The Bingsu Cafe", paper, "#5a3b30", "@ Georgia"],
@@ -61,7 +62,7 @@ const lettering = {
 };
 // Elevations follow the eave returns, including the U around Burger King
 // and the two diagonally sited clock faces on different street setbacks.
-const fascia = [
+const fascia: [string, number, number, number, number][] = [
   ["nova", S, 157.853, 631.04, 643.02],
   ["ac8", S, 157.853, 643.18, 648.53],
   ["brown", S, 157.853, 648.72, 659.05],
@@ -94,9 +95,16 @@ const fascia = [
   ["central", W, 729.83, 130.93, 141.29],
   ["central", S, 144.216, 732.89, 742.76],
 ];
-function shopFace(g, id, dw) {
-  const text = (s, x, y, h, w, c = paper, f = "bold @ Arial") =>
-    word(g, s, x * dw, y, h, w * dw, c, f);
+function shopFace(g: CanvasRenderingContext2D, id: string, dw: number) {
+  const text = (
+    s: string,
+    x: number,
+    y: number,
+    h: number,
+    w: number,
+    c = paper,
+    f = "bold @ Arial",
+  ) => word(g, s, x * dw, y, h, w * dw, c, f);
   if (id === "bk150" || id === "bkBack") {
     tile(g, dw, 70, "#b8221e");
     g.fillStyle = "#731614";
@@ -155,7 +163,24 @@ function shopFace(g, id, dw) {
       );
   }
 }
-function tower(sign, x, z, y, logo) {
+function tower(
+  sign: (
+    u: any,
+    y: any,
+    v: any,
+    w: any,
+    h: any,
+    a: any,
+    dw: any,
+    dh: any,
+    draw: any,
+    res?: number,
+  ) => any,
+  x: number,
+  z: number,
+  y: number,
+  logo: boolean,
+) {
   const r = -Math.PI / 4,
     offset = 1.52;
   sign(
@@ -167,7 +192,7 @@ function tower(sign, x, z, y, logo) {
     r,
     256,
     265,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 256, 265, logo ? green : blue);
       if (logo) {
         g.strokeStyle = "#c5e7aa";
@@ -199,11 +224,11 @@ function tower(sign, x, z, y, logo) {
       r,
       150,
       72,
-      (g) => word(g, "150", 75, 35, 71, 149, coal),
+      (g: CanvasRenderingContext2D) => word(g, "150", 75, 35, 71, 149, coal),
       128,
     );
 }
-export function campusCourt(b) {
+export function campusCourt(b: Build) {
   campusCourtWalls(b.walls);
   campusCourtPaving(b);
   universityArcade(b);
@@ -228,7 +253,7 @@ export function campusCourt(b) {
       a,
       dw,
       70,
-      (g) => shopFace(g, id, dw),
+      (g: CanvasRenderingContext2D) => shopFace(g, id, dw),
       w > 12 ? 768 : w < 5 ? 320 : 512,
     );
   }
@@ -243,7 +268,7 @@ export function campusCourt(b) {
     S,
     453,
     273,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       circle(g, 226, 68, 44, "#565272");
       word(g, "♨", 226, 66, 52, 63, "#e6ce83");
       word(g, "ONNURI", 226, 165, 89, 427, coal, "900 @ Arial");
@@ -265,7 +290,7 @@ export function campusCourt(b) {
       a,
       580,
       102,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 580, 102, store.paint);
         const list = store.menu;
         if (!list.length) {
@@ -298,7 +323,7 @@ export function campusCourt(b) {
     [109.67, "mizu", 0],
     [113.37, "gols", 1],
     [123.83, "gols", 1],
-  ]) {
+  ] as [number, string, number][]) {
     sign(
       642.762,
       P + 1.462,
@@ -308,7 +333,7 @@ export function campusCourt(b) {
       W,
       170,
       240,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 170, 240, coal);
         meal(g, 85, 141, 81, course);
         word(g, id === "gols" ? "蘭 州" : "御品黄焖鸡", 85, 45, 26, 142);

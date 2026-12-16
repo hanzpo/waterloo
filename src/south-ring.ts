@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { streetPlates, medianPlates } from "./seagram-heads.ts";
 import { platformPoint } from "./south-benches.ts";
 import { southGateway } from "./south-gateway.ts";
@@ -6,7 +7,18 @@ import { layers } from "./south-ring-walls.ts";
 import { hAngle, hPoint } from "./h-grade.ts";
 import { southGrade } from "./south-grade.ts";
 
-function panelH(b, u, v, y, width, h, a, draw, px = 256, offset = 0.044) {
+function panelH(
+  b: Build,
+  u: number,
+  v: number,
+  y: number,
+  width: number,
+  h: number,
+  a: number,
+  draw: (g: any) => void,
+  px = 256,
+  offset = 0.044,
+) {
   const [x, z] = hPoint(u, v);
   const angle = hAngle + a;
   b.panel(
@@ -24,7 +36,15 @@ function panelH(b, u, v, y, width, h, a, draw, px = 256, offset = 0.044) {
   );
 }
 
-function letters(g, text, x, y, size, width, color = "#191c20") {
+function letters(
+  g: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  width: number,
+  color = "#191c20",
+) {
   g.save();
   g.translate(x, y);
   g.fillStyle = color;
@@ -36,7 +56,7 @@ function letters(g, text, x, y, size, width, color = "#191c20") {
   g.restore();
 }
 
-function gateSign(g, exit = true) {
+function gateSign(g: CanvasRenderingContext2D, exit = true) {
   g.fillStyle = "#e0e4dc";
   g.fillRect(0, 0, 0.532, 0.83);
   g.strokeStyle = "#253125";
@@ -55,7 +75,7 @@ function gateSign(g, exit = true) {
   );
   letters(g, exit ? "←   Ring Road" : "Pay at exit", 0.266, 0.736, 0.033, 0.3);
 }
-function visitor(g) {
+function visitor(g: CanvasRenderingContext2D) {
   g.fillStyle = "#14171a";
   g.fillRect(0, 0, 0.941, 2.267);
   g.fillStyle = "#107b56";
@@ -77,7 +97,7 @@ function visitor(g) {
   g.fill();
 }
 
-export function southRing(b) {
+export function southRing(b: Build) {
   planWalls(b.walls, layers);
   southGateway(b);
   junctionSigns(b);
@@ -97,7 +117,7 @@ export function southRing(b) {
       0.758,
       0.758,
       a,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         g.fillStyle = "#ae2018";
         g.strokeStyle = "#fbf6df";
         g.lineWidth = 0.021;
@@ -122,7 +142,7 @@ export function southRing(b) {
     0.779,
     0.354,
     -0.222,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       g.fillStyle = "#e9e4d8";
       g.fillRect(0, 0, 0.779, 0.354);
       letters(g, "CROSS TRAFFIC", 0.39, 0.116, 0.079, 0.654);
@@ -139,7 +159,7 @@ export function southRing(b) {
     0.719,
     0.201,
     -0.222,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       g.fillStyle = "#246342";
       g.fillRect(0, 0, 0.719, 0.201);
       letters(g, "Ring Road", 0.351, 0.11, 0.131, 0.543, "#eeeede");
@@ -172,21 +192,29 @@ export function southRing(b) {
     0.532,
     0.83,
     Math.PI,
-    (g) => gateSign(g, false),
+    (g: CanvasRenderingContext2D) => gateSign(g, false),
     192,
   );
   panelH(b, -161.369, 8.076, 1.294, 0.941, 2.267, Math.PI, visitor, 288, 0.073);
 }
 
-function stopFlag(b, flag, side, id, routes, street, height) {
+function stopFlag(
+  b: Build,
+  flag: number[],
+  side: number,
+  id: string,
+  routes: string,
+  street: string,
+  height: number,
+) {
   panelH(
     b,
-    ...flag,
+    ...(flag as [number, number]),
     height,
     0.485,
     0.916,
     side,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       g.fillStyle = "#e4e2d8";
       g.fillRect(0, 0, 0.485, 0.916);
       g.fillStyle = "#195680";
@@ -209,15 +237,20 @@ function stopFlag(b, flag, side, id, routes, street, height) {
     0.048,
   );
 }
-function restrictionPlate(b, restriction, side, height) {
+function restrictionPlate(
+  b: Build,
+  restriction: number[],
+  side: number,
+  height: number,
+) {
   panelH(
     b,
-    ...restriction,
+    ...(restriction as [number, number]),
     height,
     0.368,
     0.679,
     side,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       g.fillStyle = "#e4e4da";
       g.fillRect(0, 0, 0.369, 0.681);
       letters(g, "P", 0.185, 0.189, 0.221, 0.116);
@@ -238,7 +271,7 @@ function restrictionPlate(b, restriction, side, height) {
     0.048,
   );
 }
-function avenueStop(b, east = false) {
+function avenueStop(b: Build, east = false) {
   const side = (east ? -1 : 1) * Math.PI * 0.5;
   const flag = east ? [149.792, 89.148] : [42.914, 61.467];
   const restriction = east ? [117.452, 88.529] : [44.211, 61.768];
@@ -322,7 +355,7 @@ function avenueStop(b, east = false) {
   }
 }
 
-function junctionSigns(b) {
+function junctionSigns(b: Build) {
   for (const [u, v, h, d, name] of streetPlates) {
     panelH(
       b,
@@ -332,7 +365,7 @@ function junctionSigns(b) {
       1.896,
       0.45,
       (d * Math.PI) / 2,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         g.fillStyle = "#22624d";
         g.fillRect(0, 0, 1.896, 0.45);
         g.strokeStyle = "#d7e4d5";
@@ -361,7 +394,7 @@ function junctionSigns(b) {
       0.681,
       0.91,
       (d * Math.PI) / 2,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         g.fillStyle = "#e3e3db";
         g.fillRect(0, 0, 0.681, 0.91);
         g.fillStyle = "#171714";
@@ -386,7 +419,7 @@ function junctionSigns(b) {
       0.371,
       1.176,
       (d * Math.PI) / 2,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         g.fillStyle = "#d99932";
         g.fillRect(0, 0, 0.371, 1.176);
         g.fillStyle = "#1c1a18";
@@ -405,7 +438,7 @@ function junctionSigns(b) {
   }
 }
 
-function tathamSigns(b) {
+function tathamSigns(b: Build) {
   for (const [x, z, a, w, lines] of [
     [
       125.175,
@@ -425,7 +458,7 @@ function tathamSigns(b) {
       2.172,
       ["J.G. HAGEY HALL", "OF THE HUMANITIES", "HUMANITIES THEATRE"],
     ],
-  ]) {
+  ] as [number, number, number, number, string[]][]) {
     for (const offset of [0, Math.PI]) {
       const rot = a + offset;
       b.panel(

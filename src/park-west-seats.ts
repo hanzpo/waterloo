@@ -114,10 +114,17 @@ export const picnicWalls = tables.map(({ x, z, top, cos, sin }) => {
   ];
 });
 
-export function westParkSeat(x, z, y) {
+export function westParkSeat(x: number, z: number, y: number) {
   if (x < 30 || x > 575 || z < 680 || z > 975) return;
   let best = 0.82,
-    seat;
+    seat!: {
+      id: string;
+      x: number;
+      z: number;
+      y: number;
+      angle: number;
+      approach: number[];
+    };
   for (const table of tables) {
     const dx = x - table.x,
       dz = z - table.z;

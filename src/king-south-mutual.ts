@@ -1,3 +1,4 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { axes } from "./plan.ts";
 import { site, union } from "./king-south-kit.ts";
 import { sunGardens } from "./king-south-gardens.ts";
@@ -6,7 +7,7 @@ const frame = axes(...union.point(-47.4, -47.42), union.angle);
 const limestone = 0xd3c5ac, limestoneLight = 0xe6dac5;
 const shades = [0xf1eee9, 0xced5d3, 0xe1e0d4, 0xc4cbcf, 0xf3ede6];
 
-function tower(mesh, kit) {
+function tower(mesh: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, rect, sides, block } = kit;
   const core = rect(-96.14, -68.92, -56.98, -29.06);
   for (let i = 0; i < core.length; i++) {
@@ -40,7 +41,7 @@ function tower(mesh, kit) {
   block(-70.84, -50.54, -66.29, -37.35, 86.17, 88.64, "pier", 0x948e83, "metal");
 }
 
-function additions(mesh, kit) {
+function additions(mesh: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, sides, block } = kit;
   const plan = [
     [-37.08, -79.89], [-101.8, -79.89], [-101.8, -38.32],
@@ -78,7 +79,7 @@ function additions(mesh, kit) {
   block(-32.32, -67.54, -24.51, -54.8, 14.54, 16.18, "vent", null, "metal");
 }
 
-function portico(mesh, fine, kit) {
+function portico(mesh: FrontageMesh, fine: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, block } = kit;
   const f = mesh.face(p(-0.52, 0), p(-0.52, -1));
   f.panel(-1.38, 1.38, 0.42, 3.38, "oak", 0.08);
@@ -92,7 +93,7 @@ function portico(mesh, fine, kit) {
     const z = k * 3.49;
     block(0.36, z - 1.16, 2.18, z + 1.16, -0.05, 1.74, "base", null, limestone, true);
     for (const axis of [z - 0.59, z + 0.59]) {
-      const base = (d) => Array.from({ length: 10 }, (_, i) => {
+      const base = (d: number) => Array.from({ length: 10 }, (_, i) => {
         const a = -i * Math.PI / 5;
         return p(1.33 + d * Math.cos(a), axis + d * Math.sin(a));
       });
@@ -109,7 +110,7 @@ function portico(mesh, fine, kit) {
   block(-0.52, -4.74, 2.21, 4.74, 10.05, 11.68, "carving", null, null, false, 1);
   block(-0.52, -4.97, 2.41, 4.97, 11.68, 11.97, "metal", 0xfff5dc, limestone, false, 1);
   block(-10.94, -4.04, -0.13, 4.04, 13.42, 14.27, "stone", null, "roof");
-  const front = (u, d = 0) => p(2.36 + d, -u);
+  const front = (u: number, d = 0) => p(2.36 + d, -u);
   mesh.quad(front(-4.87), front(4.87), front(2.62), front(-2.62), 11.97, 13.74, "relief");
   mesh.quad(front(-2.62), front(2.62), front(0.12), front(-0.12), 13.74, 14.64, "stone");
   for (const k of [-1, 1]) {
@@ -128,7 +129,7 @@ function portico(mesh, fine, kit) {
   mesh.cap(kit.rect(-0.8, -0.12, 2.36, 0.12), 14.64, limestoneLight);
 }
 
-function original(mesh, fine, kit) {
+function original(mesh: FrontageMesh, fine: FrontageMesh, kit: ReturnType<typeof site>) {
   const { p, rect, block, sides } = kit;
   const plan = rect(-56.23, -17.24, -0.52, 17.24);
   sides(plan, -0.1, 1.91, "base", 0xe2dccd, true, 3.1);
@@ -174,7 +175,7 @@ function original(mesh, fine, kit) {
   portico(mesh, fine, kit);
 }
 
-export function mutualLife(mesh, fine, iron) {
+export function mutualLife(mesh: FrontageMesh, fine: FrontageMesh, iron: FrontageMesh) {
   const kit = site(mesh, frame);
   tower(mesh, kit);
   additions(mesh, kit);

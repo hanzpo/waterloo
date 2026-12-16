@@ -1,6 +1,9 @@
+import type { Point } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { frontage } from "./king-allen-fronts-kit.ts";
 import { porches, rampEnd } from "./king-allen-fronts-grade.ts";
 
-function cleaners(kit) {
+function cleaners(kit: ReturnType<typeof frontage>) {
   const { mesh, fine, block, rect, sides, windows, p } = kit;
   const base = rect(-42.15, 143.21, -16.19, 151.94);
   sides(base, -0.06, 0.41, "clinker", 0xaf7259, true);
@@ -21,7 +24,7 @@ function cleaners(kit) {
   john.panel(23.25, 25.61, 0.016, 2.99, "cleanersDoor", 0.063);
   king.panel(0.28, 5.81, 0.39, 2.91, "display", 0.062);
   king.panel(6.13, 7.53, 0.014, 2.52, "redDoor", 0.044);
-  for (const [face, a, b] of [[second, 18.61, 25.83], [east, 0.25, 5.94]]) {
+  for (const [face, a, b] of [[second, 18.61, 25.83], [east, 0.25, 5.94]] as [Frontage, number, number][]) {
     face.box(a, b, 3.41, 4.16, 0, 0.31, "cleaners", 0x43434b);
     const strip = fine.face(face.point(a), face.point(b));
     strip.box(-0.04, b - a + 0.04, 4.165, 4.218, 0, 0.34, 0x60595a);
@@ -39,7 +42,7 @@ function cleaners(kit) {
     p(-16.19, 151.9)], 0.019, "stone");
 }
 
-export function cornerShops(kit, id) {
+export function cornerShops(kit: ReturnType<typeof frontage>, id: string) {
   if (id === "cleaners") return cleaners(kit);
   const { shell, pitch, block, windows, paving, canopy } = kit;
   if (id === "northShop") {
@@ -70,7 +73,7 @@ export function cornerShops(kit, id) {
   }
 }
 
-function entrance(kit) {
+function entrance(kit: ReturnType<typeof frontage>) {
   const { mesh, p, block, landing, paving, fine } = kit;
   const { front, wall, b, right, y } = porches.cortes;
   const { t } = porches.cortesNorth;
@@ -82,7 +85,7 @@ function entrance(kit) {
     [wall, close], [front, close], [front, t], [wall, t]);
   mesh.quad(p(wall, b), p(front, b), p(front, close), p(wall, close), y, foot, "stone");
   mesh.wall(p(front, b), p(front, close), -0.04, [foot, y], "base");
-  const glass = (u, t, b, h, end) => {
+  const glass = (u: number, t: number, b: number, h: number, end: number) => {
     const count = Math.round((b - t) / 2.86);
     for (let i = 0; i < count; i++) {
       const v = t + (b - t) * i / count;
@@ -123,7 +126,7 @@ function entrance(kit) {
   }
 }
 
-export function cortes(kit) {
+export function cortes(kit: ReturnType<typeof frontage>) {
   const { p, mesh, block, sides, windows, rect, fine } = kit;
   const l = 15.57, t = 220.42, r = 45.61, b = 261.52;
   const body = rect(l, t, r, b);
@@ -138,7 +141,7 @@ export function cortes(kit) {
   const inside = [portal[0], portal[3], portal[2], portal[1]];
   const garage = sides(inside, -0.06, 3.29, "clinker", 0x86625b, true, 0, 2);
   garage[0].panel(0, 5.65, 0.01, 3.29, "garage", 0.033);
-  mesh.quad(...inside, 3.29, 3.29, 0x272826);
+  mesh.quad(...(inside as [Point, Point, Point, Point]), 3.29, 3.29, 0x272826);
   mesh.cap(inside, 0.019, "asphalt", 0x746f66);
   west.panel(3.89, 6.13, 3.38, 4.52, "number", 0.084);
   for (const [a, z, n] of [[6.96, 11.08, 2], [13.07, 18.94, 3], [23.4, 28.84, 2], [29.38, 39.29, 4]])
@@ -154,7 +157,7 @@ export function cortes(kit) {
   const front = elevations[1];
   front.bays(0, 41.1, 4.69, 17.69, 10, 3, "buff", 0, 0xe1cdba);
   const balconies = [[0.12, 3.04], [17.77, 23.27], [37.63, 41.01]];
-  const glazing = [
+  const glazing: [number, number, string][] = [
     [4.53, 7.84, "high0"], [9.41, 11.39, "high2"], [12.75, 14.69, "high1"],
     [15.56, 17.06, "high3"], [24.16, 25.44, "high3"], [26.47, 28.41, "high1"],
     [29.68, 31.62, "high2"], [33.15, 36.39, "high0"],
@@ -211,7 +214,7 @@ export function cortes(kit) {
     block(x, 234.86, x + 1.94, 241.3, 21.46, 23.29, "vent", 0xd5cebe, "metal");
 }
 
-export function salon(kit) {
+export function salon(kit: ReturnType<typeof frontage>) {
   const { shell, block, pitch, landing, paving, windows, mesh, p } = kit;
   const body = shell(18.43, -83.04, 32.82, -72.41, 6.58, "brick", 0xbb8278);
   pitch(18.43, -83.04, 32.82, -72.41, 6.58, 10.46, 7.42, 0x7a7575, 0xe2c194);

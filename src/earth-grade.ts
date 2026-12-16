@@ -23,10 +23,10 @@ const a = -2.62, // cross passage at Biology 1
   d = -1.911, // sill of the lower lobby
   f = -2.915;
 const rim = laneCut[3][1];
-const north = chemistryRows.at(-1)[0];
+const north = chemistryRows.at(-1)![0];
 // prettier-ignore
 export const earthRows = [
-  [north, 0, 0, 0, ...chemistryRows.at(-1).slice(1), 0, 0, 0, 0, 0],
+  [north, 0, 0, 0, ...chemistryRows.at(-1)!.slice(1), 0, 0, 0, 0, 0],
   // West court and garage / ESC / service road / frontages / eastern lane
   [-20.679,
     0, -.52, -.927, -1.497, -2.603, -2.653, b, b, b, b,
@@ -106,15 +106,15 @@ for (const row of earthRows) {
   if (row[0]<driveStart) continue;
   if(row[0]===61.056) row[joint+1]=-.382;
   for(let i=earthX.indexOf(driveWest);i<earthX.length;i++)
-    row[i+1]=museumLaneGrade(earthX[i],row[0]);
+    row[i+1]=museumLaneGrade(earthX[i],row[0])!;
 }
 const west = earthX[0],
-  east = earthX.at(-1),
-  south = earthRows.at(-1)[0];
-const seam = chemistryX.at(-1);
+  east = earthX.at(-1)!,
+  south = earthRows.at(-1)![0];
+const seam = chemistryX.at(-1)!;
 // One continuous hole prevents a strip of zero-height turf between
 // sections. The small step in plan keeps the DC service-lane cut intact.
-export function scienceCut(eastCut) {
+export function scienceCut(eastCut: number[][]) {
   const joint = eastCut.indexOf(laneCut[0]);
   return [
     ...chemistryCut.slice(0, -2),
@@ -129,7 +129,7 @@ export function scienceCut(eastCut) {
   ];
 }
 export const scienceRows = [...chemistryRows.slice(0, -1), ...earthRows];
-export function earthGrade(x, z) {
+export function earthGrade(x: number, z: number) {
   if (x < west || x > east || z < north || z > south || (x > seam && z < rim))
     return;
   if (x>=driveWest) return museumLaneGrade(x,z);
@@ -147,6 +147,6 @@ export function earthGrade(x, z) {
     (s > t ? left[i + 2] * (s - t) : right[i + 1] * (t - s))
   );
 }
-export function scienceGrade(x, z) {
+export function scienceGrade(x: number, z: number) {
   return z < north ? chemistryGrade(x, z) : earthGrade(x, z);
 }

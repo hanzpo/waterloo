@@ -1,6 +1,6 @@
 // Plate centres in world metres. Width, height and yaw follow each centre.
 // prettier-ignore
-export const signs = [
+export const signs: [string, number, number, number, number, number, number][] = [
   ["MB",497.0289,7.886,55.4273,9.3,0.932,0.0461],
   ["PX",505.6722,7.886,55.0286,7.403,0.932,0.0461],
   ["BG",513.5618,7.886,54.6646,7.839,0.932,0.0461],

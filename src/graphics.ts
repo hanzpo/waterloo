@@ -13,7 +13,8 @@ export const handheld =
 
 // The high texture set does not fit in the memory a phone gives a tab.
 export const choices = ["auto", ...levels.slice(0, handheld ? 2 : 3)];
-const cap = (level) => (handheld && level === "high" ? "medium" : level);
+const cap = (level: string) =>
+  handheld && level === "high" ? "medium" : level;
 
 export const graphics = {
   choice: "auto",
@@ -24,7 +25,14 @@ export const graphics = {
   at: 0,
 };
 
-export function saveGraphics(change) {
+export function saveGraphics(change: {
+  measured?: string;
+  at?: number;
+  scale?: number;
+  choice?: string;
+  ownScale?: boolean;
+  fps?: boolean;
+}) {
   Object.assign(graphics, change);
   try {
     localStorage.setItem(key, JSON.stringify(graphics));
@@ -33,7 +41,7 @@ export function saveGraphics(change) {
 
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(key)) ?? {};
+    const saved = JSON.parse(localStorage.getItem(key)!) ?? {};
     if (choices.includes(saved.choice)) graphics.choice = saved.choice;
     if (saved.scale >= 0.5 && saved.scale <= 1) graphics.scale = saved.scale;
     graphics.ownScale = saved.ownScale === true;
@@ -75,8 +83,8 @@ function gpuSpeed() {
     for (const [type, source] of [
       [gl.VERTEX_SHADER, corners],
       [gl.FRAGMENT_SHADER, shader],
-    ]) {
-      const part = gl.createShader(type);
+    ] as [number, string][]) {
+      const part = gl.createShader(type)!;
       gl.shaderSource(part, source);
       gl.compileShader(part);
       gl.attachShader(program, part);
@@ -87,7 +95,7 @@ function gpuSpeed() {
       pixel = new Uint8Array(4);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
-    const run = (passes) => {
+    const run = (passes: number) => {
       const start = performance.now();
       for (let i = 0; i < passes; i++) {
         gl.uniform1f(seed, i * 0.01);
@@ -151,10 +159,16 @@ function measure() {
   return cap(level);
 }
 
+export interface Change {
+  measured: string;
+  at: number;
+  scale?: number;
+}
+
 if (browser) {
   load();
   if (graphics.choice === "auto" && !graphics.measured) {
-    const change = { measured: measure(), at: Date.now() };
+    const change: Change = { measured: measure(), at: Date.now() };
     if (!graphics.ownScale) change.scale = 1;
     saveGraphics(change);
   }
@@ -174,14 +188,21 @@ export const viewDistance = level === "low" ? 260 : 420;
 // Watches the frames of a game in progress for a device that the test
 // rated too high. Two slow spells in a row count. Fewer pixels help only
 // when the frame waits for the GPU, so a slow CPU gets a lower level.
-export function pacer({ rescale, relevel }) {
-  const gaps = [],
-    works = [];
+export function pacer({
+  rescale,
+  relevel,
+}: {
+  rescale: () => any;
+  relevel: () => void;
+}) {
+  const gaps: number[] = [],
+    works: number[] = [];
   let time = 0,
     slow = 0,
     told = false;
-  const middle = (list) => list.sort((a, b) => a - b)[list.length >> 1];
-  return (gap, work) => {
+  const middle = (list: number[]) =>
+    list.sort((a, b) => a - b)[list.length >> 1];
+  return (gap: number, work: number) => {
     if (graphics.choice !== "auto" || told || !gap || gap > 400) return;
     gaps.push(gap);
     works.push(work);

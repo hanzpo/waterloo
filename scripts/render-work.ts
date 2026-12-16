@@ -17,7 +17,7 @@ try {
           }
         : { viewport: { width: 1334, height: 806 } },
     );
-    const errors = [];
+    const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(String(err)));
     page.on("console", (m) => {
       if (m.type() === "error" || m.text().includes("Keeping full geometry"))
@@ -30,7 +30,7 @@ try {
     );
     const results = await page.evaluate(async () => {
       const { renderer, travel, enter, byId } = debugGame;
-      const results = [];
+      const results: { calls: any; triangles: any; spot: string }[] = [];
       const tick = () => new Promise(requestAnimationFrame);
       for (const spot of [
         "DC",
@@ -51,13 +51,13 @@ try {
         if (spot.endsWith("in")) enter(byId[spot.slice(0, -2)]);
         else travel(byId[spot]);
         for (let f = 0; f < 24; f++) await tick();
-        const samples = [];
+        const samples: any[] = [];
         for (let f = 0; f < 9; f++) {
           await tick();
           const { calls, triangles } = renderer.info.render;
           samples.push({ calls, triangles });
         }
-        samples.sort((a, b) => a.triangles - b.triangles);
+        samples.sort((a: any, b: any) => a.triangles - b.triangles);
         results.push({ spot, ...samples[4] });
       }
       return results;

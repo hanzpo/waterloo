@@ -1,9 +1,12 @@
+import type { WebGLProgramParametersWithUniforms } from "three";
+import type { SceneMesh } from "./types.ts";
+import type { CanvasTexture, MeshStandardMaterial } from "three";
 import { canvas } from "./build.ts";
 
 // Each form liner occupies a different band of U on a common 2.4 m grid.
 // The facing next to the stairs is ribbed, while the cantilevers over the
 // bike courts are flat. Filter the grooves down to their average at a distance.
-function formedConcrete(shader) {
+function formedConcrete(shader: WebGLProgramParametersWithUniforms) {
   shader.fragmentShader = shader.fragmentShader
     .replace(
       "#include <map_fragment>",
@@ -44,7 +47,7 @@ function formedConcrete(shader) {
     );
 }
 
-function aperture(shader, effect) {
+function aperture(shader: WebGLProgramParametersWithUniforms, effect: string) {
   shader.vertexShader =
     "varying vec2 bay;\n" +
     shader.vertexShader.replace(
@@ -61,7 +64,7 @@ function aperture(shader, effect) {
 
 // The integral UVs index individual bays. The fractional part is local to
 // the visible glass inside each gasket, so a blind can't cross a mullion.
-function ribbon(shader) {
+function ribbon(shader: WebGLProgramParametersWithUniforms) {
   aperture(
     shader,
     `
@@ -93,7 +96,7 @@ function ribbon(shader) {
   );
 }
 
-function fabric(shader) {
+function fabric(shader: WebGLProgramParametersWithUniforms) {
   aperture(
     shader,
     `
@@ -108,7 +111,7 @@ function fabric(shader) {
   );
 }
 
-let marker;
+let marker: CanvasTexture;
 function alumniLane() {
   if (marker) return marker;
   marker = canvas(512, 248, (g, w, h) => {
@@ -135,7 +138,7 @@ function alumniLane() {
   return marker;
 }
 
-export function mcConcrete(t) {
+export function mcConcrete(t: Record<string, MeshStandardMaterial>) {
   const face = t.pebbled.clone();
   face.normalScale.setScalar(0.161);
   face.color.setRGB(2.595, 2.777, 3.146);
@@ -144,7 +147,11 @@ export function mcConcrete(t) {
   return face;
 }
 
-export function finishMath(o, name, t) {
+export function finishMath(
+  o: SceneMesh,
+  name: string,
+  t: Record<string, MeshStandardMaterial>,
+) {
   if (name === "Board formed concrete") {
     o.material = mcConcrete(t);
   } else if (name === "Ribbon glazing") {
@@ -165,7 +172,9 @@ export function finishMath(o, name, t) {
   } else if (name === "Brick") {
     o.material = t.brick.clone();
     o.material.normalScale.setScalar(0.317);
-    o.material.onBeforeCompile = (shader) => {
+    o.material.onBeforeCompile = (
+      shader: WebGLProgramParametersWithUniforms,
+    ) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <map_fragment>",
         `#include <map_fragment>

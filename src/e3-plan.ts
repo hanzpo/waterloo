@@ -1,6 +1,6 @@
 // Room, west, north, floor, east and south walls in campus metres.
 // prettier-ignore
-export const rooms = [
+export const rooms: [number | string, number, number, number, number, number][] = [
   [3131,308.243,76.451,1.148,310.217,77.468],
   [3107,298.517,84.743,4.788,300.069,86.601],
   [3131,308.243,82.659,6.045,310.221,84.226],
@@ -290,7 +290,7 @@ export const rooms = [
 
 // Door, X, Z, level, facing, width and optional finish.
 // prettier-ignore
-export const entries = [
+export const entries: [number | string, number, number, number, number, number, string?][] = [
   [3110,245.119,68.01,6.045,1.5708,1.177],
   [3111,247.3,66.244,6.045,0,1.166],
   [3112,251.981,66.244,6.045,0,2.147],
@@ -615,7 +615,7 @@ export const entries = [
 
 // Fixed office fronts with number plates facing the public passage.
 // prettier-ignore
-export const offices = [
+export const offices: [string | number, number, number, number, number][] = [
   ["2104",259.466,62.276,1.148,1.5708],
   [2143,259.466,67.189,1.148,1.5708],
   [2160,259.466,84.31,1.148,1.5708],

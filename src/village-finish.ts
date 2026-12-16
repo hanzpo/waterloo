@@ -1,19 +1,27 @@
+import type { MeshStandardMaterial } from "three";
+import type { CanvasTexture } from "three";
 import { DoubleSide } from "three";
 import { canvas, textures } from "./build.ts";
 
 // A single sealed surface replaces each window and closed door. The Blender
 // UVs reserve a three-pixel gutter around each 128 × 256 cell.
-let sheet;
-function drawBays(g) {
+let sheet: CanvasTexture;
+function drawBays(g: CanvasRenderingContext2D) {
   const dark = "#353738",
     gasket = "#242729",
     metal = "#aba9a1",
     rim = "#dedcd4";
-  function fill(c, x, y, w, h) {
+  function fill(
+    c: string | CanvasGradient,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ) {
     g.fillStyle = c;
     g.fillRect(x, y, w, h);
   }
-  function gradient(top, bottom, y, h) {
+  function gradient(top: string, bottom: string, y: number, h: number) {
     const c = g.createLinearGradient(0, y, 0, y + h);
     c.addColorStop(0, top);
     c.addColorStop(1, bottom);
@@ -29,7 +37,14 @@ function drawBays(g) {
     ["#b7bbb4", "#686d61"],
     ["#92a3a5", "#49575a"],
   ];
-  function pane(x, y, w, h, i, blind) {
+  function pane(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    i: number,
+    blind?: boolean,
+  ) {
     const [sky, sill] = folds[i % 8];
     fill(gasket, x, y, w, h);
     fill(gradient(sky, sill, y, h), x + 2, y + 2, w - 4, h - 4);
@@ -65,7 +80,7 @@ function drawBays(g) {
     fill("#f2f8ff39", x + 2, y + 2, 2, h - 4);
     fill("#17151269", x + 3, y + 2, w - 5, 4);
   }
-  function cell(i, j, paint) {
+  function cell(i: number, j: number, paint: (i: number) => void) {
     g.save();
     g.translate(i * 128, j * 256);
     fill(metal, 0, 0, 128, 256);
@@ -141,7 +156,7 @@ function drawBays(g) {
   });
   cell(6, 3, () => pane(7, 15, 114, 226, 6, true));
 }
-export function villageFinish(material) {
+export function villageFinish(material: MeshStandardMaterial) {
   material.map = sheet ??= canvas(1024, 1024, drawBays);
   material.map.flipY = false;
   // Keep the sheet live while individual wings stream in and out.

@@ -1,9 +1,21 @@
+import type { Point } from "./types.ts";
 import { laz, lazDoors } from "./laurier.ts";
 import { coffeeAngle } from "./lazaridis-cafe.ts";
 
-export function lazaridisWalks(doors) {
+export function lazaridisWalks(
+  doors: Set<any>,
+): [
+  { drink: boolean; counter: number; points: Point[] },
+  { points: number[][] },
+  { points: number[][] },
+  { points: number[][] },
+  { points: number[][] },
+  { h: number; points: Point[] },
+  { h: number; points: Point[] },
+  { h: number; points: Point[] },
+] {
   const p = laz.point;
-  function gate(i, offset = 0) {
+  function gate(i: number, offset = 0) {
     const { x, z, angle } = lazDoors[i];
     const point = [x + Math.cos(angle) * offset, z - Math.sin(angle) * offset];
     doors.add(point);
@@ -37,7 +49,7 @@ export function lazaridisWalks(doors) {
         p(-11.31, -17.32),
         gate(1, -1.14),
         p(-11.42, -31.65),
-      ],
+      ] as [Point, number[], Point, Point, Point, Point, number[], Point],
     },
     {
       points: [
@@ -49,7 +61,7 @@ export function lazaridisWalks(doors) {
         p(-0.22, -11.68),
         p(-1.26, -12.39),
         p(-1.26, -16.92),
-      ],
+      ] as [Point, number[], Point, Point, Point, Point, Point, Point],
     },
     {
       points: [

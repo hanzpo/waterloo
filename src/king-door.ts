@@ -1,5 +1,6 @@
+import type { Build } from "./build.ts";
 // Both sides of the timber doors are seen on the walk through the narthex.
-export function churchLeaf(leaf, width, side) {
+export function churchLeaf(leaf: Build, width: number, side: number) {
   const x = -side * width * 0.5;
   const latch = -side * (width - 0.152);
   const trim = 0x3e2f2a;

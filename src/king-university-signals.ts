@@ -3,7 +3,7 @@ const weber = "universityWeber";
 const marsland = "universityMarsland";
 
 // Served stop lines, inward normals and the distance for an arriving bus to clear.
-export const universityEastBars = [
+export const universityEastBars: [string, number, number, number, number, number, number][] = [
   [regina, 0, 1727.87, 184.08, 0.981, 0.194, 42],
   [regina, 0, 1755.13, 171.08, -0.987, -0.163, 46],
   [weber, 0, 2085.2, 187.6, 0.9998, -0.02, 60],
@@ -15,7 +15,7 @@ export const universityEastBars = [
 
 // The game runs these junctions on the same cycle as the ION.
 // Phase origin, cycle, avenue green, amber, all-red, two pedestrian clearances.
-const timing = {
+const timing: Record<string, number[]> = {
   [regina]: [76, 106, 60, 4, 3, 14, 18],
   [weber]: [29, 106, 51, 4, 4, 20, 22],
   [marsland]: [76, 106, 60, 4, 3, 14, 18],
@@ -33,7 +33,7 @@ const cross = [0, 2, 0, 1], finish = [0, 2, 0, 0], wait = [0, 1, 0, 0];
 const stop = [0, 0, 0, 0];
 let now = 0;
 
-export function setJunctionTime(clock) {
+export function setJunctionTime(clock: number) {
   now = clock;
 }
 
@@ -41,7 +41,7 @@ export function junctionTime() {
   return now;
 }
 
-export function junctionAspect(key, clock = now) {
+export function junctionAspect(key: string, clock = now) {
   const row = timing[key];
   if (!row) return;
   const [offset, period, main, yellow, red, along, across] = row;

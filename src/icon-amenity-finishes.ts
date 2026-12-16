@@ -1,7 +1,8 @@
+import type { Interior } from "./icon-interior.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 
-const images = {
+const images: Record<string, number[]> = {
   mural: [0, 0, 512, 224],
   timber: [0, 224, 256, 144],
   ash: [256, 224, 256, 144],
@@ -12,9 +13,9 @@ const images = {
   wall: [128, 448, 256, 64],
   bands: [384, 432, 128, 80],
 };
-let finish;
+let finish: MeshStandardMaterial;
 
-export function print(b, f, name, u, y, v, w, h, slope = 0) {
+export function print(b: Pick<Interior, "face">, f: any, name: string, u: number, y: number, v: number, w: number, h: number, slope = 0) {
   if (!finish) {
     const map = texture("art/ICON-deck");
     map.flipY = false;

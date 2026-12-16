@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import * as T from "three";
 import { Build, textures as t } from "./build.ts";
 import { pane } from "./door-joinery.ts";
@@ -32,23 +33,33 @@ const whiteLid = new T.MeshStandardMaterial({
   roughness: 0.94,
 });
 const head = 3.543;
-function spans(points, draw) {
+function spans(
+  points: number[][] | (number[] | undefined)[],
+  draw: (a: number[] | undefined, b: number[] | undefined, i: number) => void,
+) {
   for (let i = 1; i < points.length; i++) draw(points[i - 1], points[i], i);
 }
-function strip(b, [x, z], a, w) {
+function strip(b: Build, [x, z]: number[], a: number, w: number) {
   b.box(x, 3.433, z, w + 0.09, 0.089, 0.197, 0x333434, a);
   b.box(x, 3.35, z, w, 0.083, 0.146, 0xeae9e7, a, 0, 0, t.sidelight);
   b.box(x, 3.304, z, w - 0.048, 0.014, 0.117, 0xe7f0f7, a, 0, 0, t.daylight);
 }
-function corridor(b) {
+function corridor(b: Build) {
   for (const points of outerWalls)
     spans(points, (p, q, i) => {
-      const [dx, dz] = [q[0] - p[0], q[1] - p[1]];
+      const [dx, dz] = [q![0] - p![0], q![1] - p![1]];
       const a = -Math.atan2(dz, dx),
         length = Math.hypot(dx, dz);
-      const x = (p[0] + q[0]) / 2,
-        z = (p[1] + q[1]) / 2;
-      const panel = (depth, y, w, h, d, c) =>
+      const x = (p![0] + q![0]) / 2,
+        z = (p![1] + q![1]) / 2;
+      const panel = (
+        depth: number,
+        y: number,
+        w: number,
+        h: number,
+        d: number,
+        c: number,
+      ) =>
         b.box(
           x + Math.sin(a) * depth,
           y,
@@ -80,17 +91,20 @@ function corridor(b) {
       const baffle = i >= 7;
       const high = baffle ? 2.08 : 3.842;
       b.line(
-        p,
-        q,
+        p!,
+        q!,
         high * 0.5,
         baffle ? 0.152 : 0.204,
         high,
         baffle ? 0x4d4846 : 0x6a6865,
       );
-      const dx = q[0] - p[0],
-        dz = q[1] - p[1],
+      const dx = q![0] - p![0],
+        dz = q![1] - p![1],
         inset = 0.015 / Math.hypot(dx, dz);
-      const along = (t) => [p[0] + dx * t, p[1] + dz * t];
+      const along = (t: number): [number, number] => [
+        p![0] + dx * t,
+        p![1] + dz * t,
+      ];
       b.line(
         along(inset),
         along(1 - inset),
@@ -99,7 +113,7 @@ function corridor(b) {
         0.158,
         dark,
       );
-      if (baffle) b.line(p, q, high + 0.025, 0.187, 0.049, 0x282724);
+      if (baffle) b.line(p!, q!, high + 0.025, 0.187, 0.049, 0x282724);
     });
   }
   // Projection booth, visible beyond the top step. Its service leaf and
@@ -161,7 +175,7 @@ function corridor(b) {
     0x474443,
     a,
   );
-  b.line(...spine, 1.514, 0.495, 4.644, 0x62625f);
+  b.line(...(spine as [number[], number[]]), 1.514, 0.495, 4.644, 0x62625f);
   for (const [x, z] of [
     [216.359, -136.213],
     [216.359, -141.206],
@@ -178,10 +192,21 @@ function corridor(b) {
     }
   }
   for (const side of stageWalls)
-    spans(side, (p, q) => b.line(p, q, 1.508, 0.214, 4.678, 0x62615f));
-  b.line(...counterWall, 1.94, 0.187, 3.825, 0x71927f, t.marble);
+    spans(side, (p, q) => b.line(p!, q!, 1.508, 0.214, 4.678, 0x62615f));
+  b.line(
+    ...(counterWall as [number[], number[]]),
+    1.94,
+    0.187,
+    3.825,
+    0x71927f,
+    t.marble,
+  );
 }
-function steppedFloor(b, f, m) {
+function steppedFloor(
+  b: Build,
+  f: (typeof fans)[number],
+  m: T.MeshStandardMaterial,
+) {
   // The rear seats and door thresholds stay level with 01. Only the
   // inner rings drop. Match every perimeter point of the two slab cuts.
   let prev = f.corners.slice().reverse();
@@ -190,7 +215,7 @@ function steppedFloor(b, f, m) {
     const edge = tierEdge(f, r);
     b.floor([...prev, ...edge.slice().reverse()], y, m);
     if (i < f.steps.length) {
-      spans(edge, (p, q) => b.wall(p, q, y, f.rise, m));
+      spans(edge, (p, q) => b.wall(p!, q!, y, f.rise, m));
       const angles =
         f.room === "1302"
           ? [-113.46 + 37 / r, -56.52, -37 / r]
@@ -219,11 +244,21 @@ function steppedFloor(b, f, m) {
   b.floor([...tierEdge(f, 13.707), ...f.corners], head, lid, [], true);
   for (const [r, a] of f.strips) strip(b, fanPoint(r, a), -a * degree, 1.965);
 }
-function presentation(b, f) {
+function presentation(b: Build, f: (typeof fans)[number]) {
   const colloquium = f.room === "1302",
     y = bottom(f),
     a = f.front[2] * degree;
-  const box = (u, h, v, w, tall, d, c, m, tilt = 0) => {
+  const box = (
+    u: number,
+    h: number,
+    v: number,
+    w: number,
+    tall: number,
+    d: number,
+    c: number,
+    m?: T.MeshStandardMaterial,
+    tilt = 0,
+  ) => {
     const [x, z] = frontPoint(f, u, v);
     b.box(x, h + y, z, w, tall, d, c, a, tilt, 0, m);
   };
@@ -352,26 +387,26 @@ function presentation(b, f) {
   box(1.816, 1.34, 1.472, 0.192, 0.049, 0.123, 0xe1e0dc);
   box(2.403, 1.076, 1.512, 0.227, 0.089, 0.161, 0x242326, t.painted, -0.193);
 }
-function glazing(b) {
+function glazing(b: Build) {
   for (const arc of fishbowl)
     spans(arc, (p, q, i) => {
-      const x = (p[0] + q[0]) / 2,
-        z = (p[1] + q[1]) / 2;
-      const w = Math.hypot(q[0] - p[0], q[1] - p[1]);
-      const a = -Math.atan2(q[1] - p[1], q[0] - p[0]);
+      const x = (p![0] + q![0]) / 2,
+        z = (p![1] + q![1]) / 2;
+      const w = Math.hypot(q![0] - p![0], q![1] - p![1]);
+      const a = -Math.atan2(q![1] - p![1], q![0] - p![0]);
       pane(b, x, 1.777, z, w, 3.233, t.insideGlass, 0xffffff, a);
       b.box(x, 0.116, z, w + 0.008, 0.14, 0.112, teal, a);
       b.box(x, 3.562, z, w - 0.004, 0.364, 0.119, teal, a);
       b.box(x, 2.204, z, w, 0.04, 0.058, teal, a);
       b.box(x, 1.066, z, w, 0.027, 0.026, 0xb9cbc3, a);
-      b.box(p[0], 1.781, p[1], 0.087, 3.43, 0.192, teal, a);
+      b.box(p![0], 1.781, p![1], 0.087, 3.43, 0.192, teal, a);
       // Short yellow guards on the inner face of each glazed bay.
-      const inside = ([x, z]) => [
+      const inside = ([x, z]: any): [number, number] => [
         x - (x - 216.359) * 0.01,
         z - (z + 130.198) * 0.01,
       ];
       b.line(inside(p), inside(q), 0.729, 0.043, 0.043, 0xd9a91e, t.painted);
-      const post = (point) => {
+      const post = (point: number[] | undefined) => {
         const [rx, rz] = inside(point);
         b.box(rx, 0.389, rz, 0.048, 0.637, 0.048, 0xd9a91e, a, 0, 0, t.painted);
       };
@@ -379,7 +414,7 @@ function glazing(b) {
       if (i === arc.length - 1) post(q);
     });
   b.floor(
-    [...fishbowl.flat(), ...returns[3], ...returns[2].slice().reverse()],
+    [...fishbowl.flat(), ...returns[3], ...returns[2].slice().reverse()] as any,
     head - 0.009,
     whiteLid,
     [],
@@ -398,8 +433,16 @@ function glazing(b) {
   for (const [u, name, count] of [
     [-1.361, "1301A", 1],
     [3.301, "1301B", 4],
-  ]) {
-    const part = (off, y, v, w, h, d, c) => {
+  ] as [number, string, number][]) {
+    const part = (
+      off: number,
+      y: number,
+      v: number,
+      w: number,
+      h: number,
+      d: number,
+      c: number,
+    ) => {
       const [x, z] = lounge(u + off, v);
       b.box(x, y, z, w, h, d, c, lobbyAngle);
     };
@@ -421,8 +464,14 @@ function glazing(b) {
     b.sign(x, 1.626, z, 0.269, 0.144, lobbyAngle, name);
   }
 }
-export function rotunda(world) {
-  function add(build, name, range, x, z) {
+export function rotunda(world: Pick<World, "group">) {
+  function add(
+    build: Build,
+    name: string,
+    range: number,
+    x: number,
+    z: number,
+  ) {
     const group = build.finish();
     group.name = "DC " + name;
     group.userData.range = range;

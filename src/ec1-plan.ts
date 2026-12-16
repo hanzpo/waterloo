@@ -107,7 +107,7 @@ export const holes = [
 
 // Door, centre, floor, rotation, width, finish.
 // prettier-ignore
-export const entries = [
+export const entries: [string, number, number, number, number, number, string][] = [
   ["North stair",216.5,698.5,4.29,5.497787,1.263,"exit"],
   ["HR egress",238,378,4.29,3.926991,1.176,"exit"],
   ["1021B",632,210,4.29,3.141593,1.249,"exit"],
@@ -269,7 +269,7 @@ export const entries = [
 
 // Room, floor, polygon, primary use.
 // prettier-ignore
-export const rooms = [
+export const rooms: [string, number, number[][], string][] = [
   ["2307",8.415,[[842,486],[878,486],[878,520],[842,520]],""],
   ["2309",8.415,[[842,520],[878,520],[878,558],[842,558]],""],
   ["1801",4.29,[[708,315],[757,315],[757,343],[708,343]],"West vestibule"],
@@ -418,7 +418,7 @@ export const landings = [
 
 // Aisle chair, top, facing, aisle on right, room.
 // prettier-ignore
-export const seats = [
+export const seats: [number, number, number, number, number, string][] = [
   [489.20025,253.21384,4.743,3.141593,1,"1023"],
   [524.79975,253.21384,4.743,3.141593,0,"1023"],
   [547.20025,253.21384,4.743,3.141593,1,"1023"],
@@ -453,7 +453,7 @@ export const seats = [
 
 // Low, high, radius, solid, polylines.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [1.13,8.004,0.107,1,[
     [508.0,622.0,380.0,750.0],
     [380.0,750.0,388.0,758.0],

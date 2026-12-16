@@ -5,10 +5,39 @@ const E = PI / 2,
   W = -E,
   N = PI,
   S = 0;
-export const hallmanSeats = [];
-export const northTables = [],
-  northChairs = [];
-function seat(room, u, v, h, a, approach) {
+export const hallmanSeats: {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach: number[];
+}[] = [];
+export const northTables: {
+    room: number | number[][];
+    x: number;
+    y: number | number[][];
+    z: number;
+    w: number;
+    d: number;
+    a: number;
+  }[] = [],
+  northChairs: {
+    id: string;
+    room: number | number[][];
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+  }[] = [];
+function seat(
+  room: number | number[][],
+  u: number,
+  v: number,
+  h: number,
+  a: number,
+  approach?: number[],
+) {
   const id = "LHN/" + room + "/" + northChairs.length;
   northChairs.push({ id, room, x: u, z: v, y: h + 0.457, angle: a });
   if (!approach) return;
@@ -19,10 +48,18 @@ function seat(room, u, v, h, a, approach) {
     z,
     y: h + 0.457,
     angle: a + hFrame.angle,
-    approach: [...hFrame.point(...approach), h],
+    approach: [...hFrame.point(...(approach as [number])), h],
   });
 }
-function table(room, x, y, z, w, d, a) {
+function table(
+  room: number | number[][],
+  x: number,
+  y: number | number[][],
+  z: number,
+  w: number,
+  d: number,
+  a: number,
+) {
   northTables.push({ room, x, y, z, w, d, a });
 }
 for (const [room, y, west, east, ends] of [
@@ -49,7 +86,7 @@ for (const [room, y, west, east, ends] of [
     ],
     -41.91,
   ],
-]) {
+] as [number, number, number, number[][], number][]) {
   // The side access to each seminar cuts the east leg of the U.
   const dt = (ends - west) / east.length;
   for (const side of [-1, 1]) {
@@ -65,7 +102,7 @@ for (const [room, y, west, east, ends] of [
           z,
           y,
           side === 1 ? W : E,
-          j === 1 ? [x + side * 1.183, z] : null,
+          (j === 1 ? [x + side * 1.183, z] : null)!,
         );
       }
     }
@@ -95,7 +132,7 @@ for (const side of [-1, 1]) {
       -41.558 + side * 1.136,
       one,
       side === 1 ? N : S,
-      side < 0 && i < 3 ? [u, -43.265] : null,
+      (side < 0 && i < 3 ? [u, -43.265] : null)!,
     );
   }
   seat(1701, 21.853 + side * 2.039, -41.558, one, side > 0 ? W : E);
@@ -110,6 +147,6 @@ for (const side of [-1, 1])
       v,
       three,
       side > 0 ? W : E,
-      j === 1 ? [-11.27 + side * 1.293, v] : null,
+      (j === 1 ? [-11.27 + side * 1.293, v] : null)!,
     );
   }

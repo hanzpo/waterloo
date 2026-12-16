@@ -5,19 +5,26 @@ const ink = "#1c1c21",
   gold = "#f6bc1d",
   paper = "#f6f4eb";
 
-function rect(g, x, y, width, height, color) {
+function rect(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  color: string,
+) {
   g.fillStyle = color;
   g.fillRect(x, y, width, height);
 }
 
-function path(g, d, color) {
+function path(g: CanvasRenderingContext2D, d: string, color: string) {
   g.fillStyle = color;
   g.fill(new Path2D(d));
 }
 
 // The large emblem is cut at the south entrance and the vertical slot of
 // vision glass. The remainder of the gold panels share a continuous UV run.
-export function fieldWall(g, w, h) {
+export function fieldWall(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 1000, h / 407);
   rect(g, 0, 0, 1000, 407, "#dba014");
   const brown = "#56341b";
@@ -49,7 +56,12 @@ export function fieldWall(g, w, h) {
   g.restore();
 }
 
-function scoreboard(g, w, h, sport = "hockey") {
+function scoreboard(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  sport = "hockey",
+) {
   const field = sport === "football",
     court = sport === "basketball";
   const middle = w / 2;
@@ -103,7 +115,12 @@ function scoreboard(g, w, h, sport = "hockey") {
   text(g, "1", middle, h * 0.81, 26, h * 0.152, "#ff8054");
 }
 
-function steelDoor(g, width, paint, glazing) {
+function steelDoor(
+  g: CanvasRenderingContext2D,
+  width: number,
+  paint: string,
+  glazing: boolean,
+) {
   const single = width === 100;
   rect(g, 0, 0, width, 200, "#48484a");
   rect(g, 6, 7, width - 12, 193, "#242629");
@@ -132,7 +149,11 @@ function steelDoor(g, width, paint, glazing) {
   }
 }
 
-function cabinet(g, title, trophies) {
+function cabinet(
+  g: CanvasRenderingContext2D,
+  title: string,
+  trophies: boolean,
+) {
   rect(g, 0, 0, 400, 300, "#56524b");
   rect(g, 6, 6, 388, 288, "#e2d4bc");
   rect(g, 13, 14, 374, 267, "#362c26");
@@ -169,7 +190,7 @@ function cabinet(g, title, trophies) {
 }
 
 // Two-tone game-day vinyl for the north and east window bays.
-function athlete(g, basketball) {
+function athlete(g: CanvasRenderingContext2D, basketball: boolean) {
   const light = "#e5dbc7",
     shadow = "#756552";
   rect(g, 0, 0, 150, 200, "#282725");
@@ -299,10 +320,17 @@ function athlete(g, basketball) {
 
 // One sheet for the masonry recesses, arena boards and fixed doors. The
 // Blender meshes use a 16 by 16 layout and a four-pixel bleed at each edge.
-export function lettering(g, w, h) {
+export function lettering(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 1600, h / 1600);
   rect(g, 0, 0, 1600, 1600, ink);
-  function tile(x, y, u, v, color, draw) {
+  function tile(
+    x: number,
+    y: number,
+    u: number,
+    v: number,
+    color: string,
+    draw: (a: number, b: number) => void,
+  ) {
     g.save();
     g.translate(100 * x, 100 * y);
     g.beginPath();
@@ -312,7 +340,7 @@ export function lettering(g, w, h) {
     draw(100 * u, 100 * v);
     g.restore();
   }
-  function label(x, y, u, word, light = false) {
+  function label(x: number, y: number, u: number, word: string, light = false) {
     tile(x, y, u, 1, light ? gold : ink, (span) => {
       rect(g, 7, 85, span - 14, 7, light ? ink : gold);
       text(g, word, span / 2, 46, span * 0.83, 40, light ? ink : paper);
@@ -512,7 +540,7 @@ export function lettering(g, w, h) {
     [0, 4, "WATERLOO"],
     [7, 2, "CIF"],
     [13, 3, "WARRIORS"],
-  ])
+  ] as [number, number, string][])
     tile(x, 15, span, 1, x ? paper : gold, (w) => {
       text(g, word, w * 0.59, 49, w * 0.673, 43, ink);
       shield(g, w * 0.135, 50, w * 0.222);

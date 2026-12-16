@@ -1,6 +1,6 @@
 // Wall runs and aisles in metres relative to the Schlegel Building.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-0.457,3.95,0.048,1,[[8.6827,-16.8325,7.2911,-18.2241],[5.6633,-19.8519,4.6394,-20.8757]]],
   [3.743,13.494,0.141,1,[[8.5487,-16.6985,4.5054,-20.7417]]],
   [-0.62,13.031,0.127,1,[[-20.396,-7.176,-20.396,22.934],[-20.547,22.783,12.278,22.783],[12.278,18.769,17.991,18.769],[17.84,18.92,17.84,-7.4549],[4.7116,-20.7343,-8.9535,-7.0692],[-9.0603,-7.025,-20.547,-7.025]]],
@@ -68,7 +68,7 @@ export const threshold = [[13.68686,-17.43001],[18.3467,-12.77018],[15.5112,-9.9
 export const gradeCut = [[1.988,-2.438],[-7.336,-2.438],[-7.336,8.421],[1.988,8.421]];
 // Name, floor, origin, row direction, depth, width, first row, pitch, tier rise and row count.
 // prettier-ignore
-export const rooms = [
+export const rooms: [string, number, number, number, number, number, number, number, number, number, number, number][] = [
   ["SB103", 0.163, -9.421, -0.619, -1, 0, 10.773, 12.362, 2.86, 1.087, 0.083, 6],
   ["SB105", 0.163, -9.421, 9.883, -1, 0, 10.773, 8.368, 2.86, 1.087, 0.083, 5],
   ["SB106", 0.163, -1.123, 11.195, 0, 1, 11.419, 16.323, 2.86, 1.02625, 0.083, 8],

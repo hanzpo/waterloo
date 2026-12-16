@@ -1,7 +1,7 @@
 // Campus coordinates in metres. Wall centre lines are grouped by height
 // and thickness. Door centres below are measured from the same shell.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-1.2,5.121,0.094,1,[
     [524.5991,344.0361,526.1287,343.3175],
     [524.6405,340.1496,526.0569,339.4842],
@@ -211,7 +211,7 @@ export const layers = [
   ]],
 ];
 // prettier-ignore
-export const entries = [
+export const entries: [string, number, number, number, number, number, number, boolean][] = [
   ["Main lobby",527.00276,0.687,339.03983,3.580793,2.09,2.23,false],
   ["East terrace",579.87498,0.687,376.52098,1.780446,2.09,2.23,false],
   ["South walk",574.47205,0.687,394.21909,0.4392,2.09,2.23,false],

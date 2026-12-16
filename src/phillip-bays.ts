@@ -2,7 +2,7 @@ import { courtPiers, societyFrame, societyPoint } from "./society-floor.ts";
 import { axlePlane } from "./parking-grade.ts";
 
 export function phillipBays() {
-  const parking = [[], []];
+  const parking = [[] as any[], [] as any[]];
   for (const [m, x, z, a, paint] of [
     // Kershaw
     [0, 668.087, -120.898, 3.105, 0x212329],
@@ -114,7 +114,7 @@ export function phillipBays() {
 // The east and west ranks park nose to nose under the open deck. Leave
 // the north and south end aisles clear for walks back to the two lobbies.
 export function societyBays() {
-  const parking = [[], []];
+  const parking = [[] as any[], [] as any[]];
   for (const [row, bay, rank, m, paint] of [
     [0, 1, 1, 0, 0x263349],
     [1, 0, -1, 0, 0xc6c5c2],

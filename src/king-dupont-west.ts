@@ -1,3 +1,7 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -7,7 +11,7 @@ import { westFronts } from "./king-dupont-west-grade.ts";
 
 const { point } = westFronts;
 
-function plant(g, x, z, y, w, d, h) {
+function plant(g: FrontageMesh, x: number, z: number, y: number, w: number, d: number, h: number) {
   const f = g.face(point(x, z + d), point(x, z));
   f.panel(0, d, y, y + h, "mechanical");
   f.deck(0, d, -w, 0, y + h, "roofFan");
@@ -16,7 +20,7 @@ function plant(g, x, z, y, w, d, h) {
   g.wall(point(x - w, z + d), point(x, z + d), y, y + h, "warm");
 }
 
-function ridge(g, f, width, eave, peak, skin) {
+function ridge(g: FrontageMesh, f: Frontage, width: number, eave: number, peak: number, skin: string) {
   const d = width * 0.5, l = f.length;
   for (const u of [0, l]) {
     const a = f.point(u, -width), b = f.point(u), x = f.point(u, -d + 0.025), y = f.point(u, -d - 0.025);
@@ -29,14 +33,14 @@ function ridge(g, f, width, eave, peak, skin) {
   f.box(0, l, eave - 0.16, eave + 0.04, 0, 0.21, "iron");
 }
 
-const doorways = {
-  snow: [0.397, 0.55, 0.174, 0.52, "cladding"],
-  dal: [0.524, 0.666, 0.206, 0.79, "wood"],
-  kinton: [0.773, 0.937, 0.232, 0.64, "graphite"],
-  lv: [0.079, 0.274, 0.239, 0.28, "iron"],
+const doorways: Record<string, [number, number, number, number, string]> = {
+  snow: [0.397, 0.55, 0.174, 0.52, "cladding"] as [number, number, number, number, string],
+  dal: [0.524, 0.666, 0.206, 0.79, "wood"] as [number, number, number, number, string],
+  kinton: [0.773, 0.937, 0.232, 0.64, "graphite"] as [number, number, number, number, string],
+  lv: [0.079, 0.274, 0.239, 0.28, "iron"] as [number, number, number, number, string],
 };
 
-function entrance(g, f, name, h, ceiling) {
+function entrance(g: FrontageMesh, f: Frontage, name: string, h: number, ceiling: number) {
   const [start, end, head, recess, reveal] = doorways[name];
   const l = f.length, a = start * l, b = end * l, y = (1 - head) * h;
   f.panel(0, a, 0, h, name + "Left");
@@ -56,7 +60,7 @@ function entrance(g, f, name, h, ceiling) {
   }
 }
 
-function snowday(g, f, h) {
+function snowday(g: FrontageMesh, f: Frontage, h: number) {
   const l = f.length;
   entrance(g, f, "snow", 3.17, h);
   f.bays(0, l, 3.17, h, 4, 1, "cottage");
@@ -70,13 +74,13 @@ function snowday(g, f, h) {
   ridge(g, f, 8.92, h, 8.19, "cladding");
 }
 
-function princess(g, f, h) {
+function princess(g: any, f: Frontage, h: number) {
   f.panel(0, f.length, 0, 3.17, "nine");
   f.bays(0, f.length, 3.17, h, 3, 1, "cottage");
   f.box(0.02, f.length - 0.02, 3.16, 3.33, 0, 0.17, "iron");
 }
 
-function daldongnae(g, f, h) {
+function daldongnae(g: FrontageMesh, f: Frontage, h: number) {
   const l = f.length;
   entrance(g, f, "dal", 3.98, h);
   f.bays(0, l, 3.98, h, 2, 1, "stucco");
@@ -88,7 +92,7 @@ function daldongnae(g, f, h) {
   g.wall(f.point(l, 0.91), f.point(l), [3.83, 4.51], [4.62, 3.94], "iron");
 }
 
-function pubs(g, f, h) {
+function pubs(g: FrontageMesh, f: Frontage, h: number) {
   const l = f.length, a = 7.06, b = 9.77;
   f.panel(0, a, 0, 4.27, "rabbit");
   f.panel(b, l, 0, 4.27, "hop");
@@ -111,7 +115,7 @@ function pubs(g, f, h) {
   for (const x of [3.34, 10.48]) f.panel(x + 0.02, x + 2.89, 4.77, 6.21, "storey", 0.027);
 }
 
-function kraft(g, f, h) {
+function kraft(g: any, f: Frontage, h: number) {
   const l = f.length;
   f.panel(0, l, 0, 3.5, "stray");
   f.bays(0, l, 3.5, h - 0.34, 2, 2, "kraft");
@@ -129,14 +133,14 @@ function kraft(g, f, h) {
   f.box(l / 2 - 1.63, l / 2 + 1.63, h - 0.59, h - 0.12, 0, 0.16, "inscription", "lime");
 }
 
-function kraftSouth(g, f, h) {
+function kraftSouth(g: any, f: Frontage, h: number) {
   f.bays(0, f.length, 0, 3.32, 4, 1, "buff");
   f.bays(0, f.length, 3.32, h, 7, 2, "loft");
   f.panel(0.76, 1.85, 0, 2.31, "private", 0.028);
   f.box(f.length - 0.49, f.length - 0.02, 0.019, h, 0, 0.092, "lime");
 }
 
-function kinton(g, f, h) {
+function kinton(g: FrontageMesh, f: Frontage, h: number) {
   const l = f.length;
   entrance(g, f, "kinton", 3.8, h);
   f.bays(0, l, 3.8, h - 0.94, 3, 1, "galt");
@@ -148,7 +152,7 @@ function kinton(g, f, h) {
   f.box(0, l, h - 0.12, h + 0.05, 0, 0.125, "iron");
 }
 
-function dupont(g, f, h) {
+function dupont(g: any, f: Frontage, h: number) {
   const l = f.length;
   f.bays(0, l, 0, 3.8, 3, 1, "red");
   f.bays(0, l, 3.8, h - 0.84, 5, 1, "galt");
@@ -158,7 +162,7 @@ function dupont(g, f, h) {
   f.panel(l - 2.96, l - 1.38, 0, 2.61, "private", 0.05);
 }
 
-function cibc(g, f, h) {
+function cibc(g: FrontageMesh, f: Frontage, h: number) {
   const l = f.length, x = l * 0.5;
   f.panel(0, x - 1.59, 0, 4.5, "bankWing");
   f.panel(x - 1.59, x + 1.59, 0, 4.5, "bankMain");
@@ -185,8 +189,8 @@ function cibc(g, f, h) {
   f.box(x - 2.55, x + 2.55, h + 0.29, h + 0.4, -0.34, 0.12, "cream", "cream", true);
 }
 
-function victoria(shop, arch, edge, bays, rows = 1) {
-  return (g, f, h) => {
+function victoria(shop: string, arch: string, edge: string | number, bays: number, rows = 1) {
+  return (g: any, f: Frontage, h: number) => {
     const l = f.length, b = rows === 1 ? 3.92 : 4.04, top = h - 0.57;
     f.panel(0, 0.03, 0, b, edge);
     f.panel(l - 0.03, l, 0, b, edge);
@@ -209,14 +213,14 @@ function victoria(shop, arch, edge, bays, rows = 1) {
   };
 }
 
-function vinyl(g, f, h) {
+function vinyl(g: FrontageMesh, f: Frontage, h: number) {
   entrance(g, f, "lv", 3.89, h);
   f.bays(0, f.length, 3.89, h, 2, 1, "vintage");
   f.box(0.04, f.length - 0.04, 3.86, 4.01, 0, 0.14, "iron");
   ridge(g, f, 7.21, h, 8.04, "cladding");
 }
 
-function nine(g, f, h) {
+function nine(g: any, f: Frontage, h: number) {
   const l = f.length;
   f.panel(0, l, 0, 3.61, "nine");
   f.bays(0, l, 3.61, h - 1.64, 5, 1, "vision");
@@ -227,7 +231,7 @@ function nine(g, f, h) {
   f.box(0, l, h - 0.071, h + 0.019, 0, 0.137, "iron");
 }
 
-function stag(g, f, h) {
+function stag(g: any, f: Frontage, h: number) {
   const l = f.length;
   f.panel(0, l, 0, 3.63, "stag");
   f.panel(0, l, 3.63, h, "graphite");
@@ -236,7 +240,7 @@ function stag(g, f, h) {
   f.box(0.03, l - 0.03, h - 0.14, h + 0.026, 0, 0.118, "iron");
 }
 
-function salon(g, f, h) {
+function salon(g: any, f: Frontage, h: number) {
   const l = f.length, side = l > 10;
   const u = side ? 2.7 : 0, r = l - 0.66, n = side ? 4 : 2;
   f.bays(u, r, 0, 4.27, n, 1, "salon");
@@ -255,7 +259,7 @@ function salon(g, f, h) {
   f.box(0.02, l - 0.02, h - 0.15, h + 0.026, 0, 0.142, "cream");
 }
 
-function salonCorner(g, f, h) {
+function salonCorner(g: FrontageMesh, f: Frontage, h: number) {
   f.panel(0, f.length, 0, 3.74, "salonDoor");
   f.panel(0, f.length, 3.74, 4.96, "salonB");
   f.bays(0, f.length, 4.96, h - 0.77, 1, 2, "salonRoom");
@@ -265,8 +269,8 @@ function salonCorner(g, f, h) {
 }
 
 const recesses = new Set([pubs, snowday, daldongnae, kinton, vinyl]);
-const parcels = [];
-function add(way, front, back, north, south, height, skin, faces = {}, roof, bevel = 0) {
+const parcels: any[] = [];
+function add(way: number, front: number, back: number, north: number, south: number, height: number, skin: string, faces: { front: (g: any, f: any, h: any) => void; north?: (g: any, f: any, h: any) => void; south?: (g: any, f: any, h: any) => void } = ({} as any), roof?: boolean, bevel = 0) {
   parcels.push({ way, front, back, north, south, height, skin, faces, roof, bevel });
 }
 
@@ -296,7 +300,7 @@ add(1241671079, -31.18, -39.45, 948.5, 973, 6.81, "orange");
 add(4124421727, -11.93, -31.18, 956.91, 964.48, 7.63, "graphite", { front: stag });
 add(2561916377, -11.92, -31.18, 964.48, 973.35, 11.77, "cream", { front: salon, south: salon }, undefined, 2.4);
 
-function service(g, f, y, h, skin, side) {
+function service(g: FrontageMesh, f: Frontage, y: number, h: number, skin: string | number, side: string) {
   const w = f.length;
   f.bays(0, w, y, h, Math.ceil(w / 5.8), Math.ceil((h - y) / 4.9), skin);
   if (side !== "back" || y || w < 2.64) return;
@@ -306,11 +310,11 @@ function service(g, f, y, h, skin, side) {
 }
 
 // The party walls change depth and height independently of the lot lines.
-function elevation(g, p, side, opposite, low, high, reverse) {
+function elevation(g: FrontageMesh, p: any, side: string, opposite: string, low: number, high: number, reverse: boolean) {
   const vertical = side === "front" || side === "back";
-  const pos = (s) => vertical ? point(p[side], s) : point(s, p[side]);
-  const face = (a, b) => reverse ? g.face(pos(b), pos(a)) : g.face(pos(a), pos(b));
-  const span = (a, b, y) => {
+  const pos = (s: number) => vertical ? point(p[side], s) : point(s, p[side]);
+  const face = (a: number, b: number) => reverse ? g.face(pos(b), pos(a)) : g.face(pos(a), pos(b));
+  const span = (a: number, b: number, y: number) => {
     if (b <= a || y >= p.height) return;
     const f = face(a, b);
     if (!y && !(side === "front" && recesses.has(p.faces.front)))
@@ -319,13 +323,13 @@ function elevation(g, p, side, opposite, low, high, reverse) {
     else service(g, f, y, p.height, p.skin, side);
   };
   let start = low;
-  const neighbors = [];
+  const neighbors: any[] = [];
   for (const q of parcels) {
     if (q[opposite] !== p[side]) continue;
     const a = Math.max(low, vertical ? q.north : q.back), b = Math.min(high, vertical ? q.south : q.front);
     if (a < b) neighbors.push([a, b, q.height]);
   }
-  for (const [a, b, y] of neighbors.sort((a, b) => a[0] - b[0])) {
+  for (const [a, b, y] of neighbors.sort((a: number[], b: number[]) => a[0] - b[0])) {
     span(start, a, 0);
     span(a, b, y);
     start = b;
@@ -333,7 +337,7 @@ function elevation(g, p, side, opposite, low, high, reverse) {
   span(start, high, 0);
 }
 
-function build(g, p) {
+function build(g: FrontageMesh, p: any) {
   const { front, back, north, south, height, bevel } = p;
   elevation(g, p, "front", "back", north, south - bevel, true);
   elevation(g, p, "back", "front", north, south, false);
@@ -355,9 +359,9 @@ function build(g, p) {
   }
 }
 
-function sidewalks(key, path, road) {
-  const walk = (ring) => path.polygon(ring.map(([r, s]) => point(r, s)), 0.019);
-  const drive = (ring) => road.polygon(ring.map(([r, s]) => point(r, s)), 0.022);
+function sidewalks(key: string, path: GroundSheet, road: GroundSheet) {
+  const walk = (ring: number[][]) => path.polygon(ring.map(([r, s]) => point(r, s)), 0.019);
+  const drive = (ring: number[][]) => road.polygon(ring.map(([r, s]) => point(r, s)), 0.022);
   if (key === "3_2") {
     walk([
       [-37.2296, 801.45], [-35.9878, 801.4146], [-35.9872, 801.2057], [-32.3644, 801.1093],
@@ -411,11 +415,11 @@ function sidewalks(key, path, road) {
 }
 
 const claims = new Set(parcels.map((p) => p.way));
-let material;
+let material: MeshStandardMaterial;
 
-export function kingDupontWest(key, data, group, edges, details, road, path) {
+export function kingDupontWest(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "3_2" && key !== "3_3") return data;
-  const claimed = new Set();
+  const claimed = new Set<number>();
   const b = data.b.filter((row) => {
     const id = wayID(row);
     if (!claims.has(id)) return true;
@@ -429,14 +433,14 @@ export function kingDupontWest(key, data, group, edges, details, road, path) {
     material = new MeshStandardMaterial({ map, vertexColors: true, roughness: 0.74, alphaTest: 0.29 });
   }
   const g = frontageMesh(group, edges, { material, images });
-  g.path = path;
+  (g as any).path = path;
   for (const p of parcels) if (claimed.has(p.way)) build(g, p);
   if (path && road) sidewalks(key, path, road);
   g.finish("King west at Dupont " + key);
   return { ...data, b };
 }
 
-const images = {
+const images: Record<string, number[]> = {
   snow: [0, 0, 5, 3], dal: [5, 0, 5, 3], rabbit: [10, 0, 5, 3],
   room: [15, 0, 5, 3], hop: [20, 0, 5, 3], stray: [25, 0, 5, 3],
   fire: [0, 3, 5, 3], poppy: [5, 3, 5, 3], kinton: [10, 3, 5, 3],

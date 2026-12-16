@@ -1,4 +1,4 @@
-export const counters = [
+export const counters: [string, number, number, number][] = [
   ["Indigo",-144.158,56.945,0],
   ["Levi’s",-101.711,64.545,0],
   ["UNIQLO",-135.979,87.346,3.142],

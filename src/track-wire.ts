@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { railLine } from "./rail.ts";
 import { point, sin, cos } from "./island.ts";
 import { eastGrade, stationDatum } from "./east-grade.ts";
 import { lakeRailY } from "./park-rail.ts";
@@ -25,7 +27,7 @@ const posts = [
   [...parkPoint(69.63), 7.32, "park"],
 ];
 
-function distanceAt(line, z) {
+function distanceAt(line: ReturnType<typeof railLine>, z: number) {
   let lo = 0,
     hi = line.length;
   for (let i = 0; i < 18; i++) {
@@ -35,7 +37,7 @@ function distanceAt(line, z) {
   }
   return (lo + hi) / 2;
 }
-function slim(b, a, c, w, color) {
+function slim(b: Build, a: number[], c: number[], w: number, color: number) {
   const dx = c[0] - a[0],
     dy = c[1] - a[1],
     dz = c[2] - a[2];
@@ -53,11 +55,11 @@ function slim(b, a, c, w, color) {
   );
 }
 
-export function overhead(b, lines) {
+export function overhead(b: Build, lines: ReturnType<typeof railLine>[]) {
   const zinc = 0x656961,
     strap = 0x3e403f;
-  const masts = [];
-  function add(x, z, h, platform) {
+  const masts: { r: number; p: any }[][] = [];
+  function add(x: number, z: number, h: number | string | boolean, platform?: string) {
     // Measured poles are in the centre strip. Reconcile the small
     // eastward displacement of the map's southern bend with this strip.
     const centre =
@@ -80,7 +82,7 @@ export function overhead(b, lines) {
     const scale = Math.hypot(axis.x, axis.z);
     const ux = platform === "park" ? parkCos : platform ? cos : axis.z / scale,
       uz = platform === "park" ? -parkSin : platform ? -sin : -axis.x / scale;
-    const anchor = (r, y) => [x + ux * r, y, z + uz * r];
+    const anchor = (r: number, y: number): [number, number, number] => [x + ux * r, y, z + uz * r];
     const anchors = lines.map((line, i) => {
       const d = distanceAt(line, z + uz * (i === 0 ? -3.4 : 3.4));
       const p = line.sample(d);
@@ -115,7 +117,7 @@ export function overhead(b, lines) {
     const q = west.sample(distanceAt(west, p.z));
     add((p.x + q.x) / 2, p.z, 7.31);
   }
-  for (const p of posts) add(...p);
+  for (const p of posts) (add as any)(...((p as [(string | number | boolean), (string | number | boolean), (string | number | boolean)]) as any));
   masts.sort((a, c) => a[0].p[2] - c[0].p[2]);
 
   for (const side of [0, 1]) {
@@ -126,12 +128,12 @@ export function overhead(b, lines) {
         2,
         Math.round(Math.hypot(a[0] - c[0], a[2] - c[2]) / 9.5),
       );
-      const contact = ([x, y, z]) => [x, y - 0.82, z];
+      const contact = ([x, y, z]: number[]): [number, number, number] => [x, y - 0.82, z];
       slim(b, contact(a), contact(c), 0.022, 0x2d2925);
       let prev = a;
       for (let i = 1; i <= n; i++) {
         const t = i / n;
-        const on = a.map((q, k) => q + (c[k] - q) * t);
+        const on = a.map((q: number, k: number) => q + (c[k] - q) * t);
         const high = [on[0], on[1] - 0.16 - 1.07 * t * (1 - t), on[2]];
         slim(
           b,

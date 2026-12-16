@@ -3,13 +3,26 @@
 const colours = ["#fff3d0", "#f8c262", "#caabf9", "#9ee3cc", "#ff9ab5"];
 const animals = ["rabbit", "duck", "bear", "frog", "cat"];
 
-export function drawPrize(g, x, y, r, type) {
+export function drawPrize(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  type: number,
+) {
   const fill = colours[type],
     ink = "#452f4c";
   g.save();
   g.translate(x, y);
   g.scale(r / 20, r / 20);
-  function oval(x, y, w, h, c, angle = 0) {
+  function oval(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    c: string,
+    angle = 0,
+  ) {
     g.fillStyle = c;
     g.beginPath();
     g.ellipse(x, y, w, h, angle, 0, Math.PI * 2);
@@ -45,10 +58,14 @@ const prizes = [
   [128, 181],
   [248, 178],
 ];
-const sweep = (elapsed, period) =>
+const sweep = (elapsed: number, period: number) =>
   0.5 - 0.5 * Math.cos((elapsed * Math.PI) / period);
 let wins = 0;
-export function playClaw(panel, open, tone) {
+export function playClaw(
+  panel: any,
+  open: (title?: string) => void,
+  tone: (f: number, d: number, g?: number, wave?: string) => void,
+) {
   open("UniClaw");
   const board = document.createElement("canvas");
   board.width = 720;
@@ -63,15 +80,15 @@ export function playClaw(panel, open, tone) {
   const button = document.createElement("button");
   button.className = "gold";
   panel.append(board, prompt, button);
-  const g = board.getContext("2d");
+  const g = board.getContext("2d")!;
   g.scale(2, 2);
   let start = performance.now(),
     phase = 0,
-    x,
-    y,
-    caught,
+    x: number,
+    y: number,
+    caught: number,
     turn = 0,
-    request;
+    request: number;
   function instruction() {
     prompt.textContent =
       phase === 0
@@ -111,7 +128,7 @@ export function playClaw(panel, open, tone) {
     // A finished cabinet is idle until the player starts the next round.
     if (!request) draw(start);
   };
-  function draw(now) {
+  function draw(now: number) {
     if (!panel.open || !board.isConnected) return;
     const elapsed = Math.max(now - start, 0);
     if (!phase) {
@@ -129,11 +146,11 @@ export function playClaw(panel, open, tone) {
       cy = y + (183 - y) * returnTrip;
     const hook = cy - 53 + 47 * (drop - lift);
     const gap = 21 - 12 * lift + 12 * returnTrip;
-    const rect = (x, y, w, h, c) => {
+    const rect = (x: number, y: number, w: number, h: number, c: string) => {
       g.fillStyle = c;
       g.fillRect(x, y, w, h);
     };
-    const line = (p, c, w) => {
+    const line = (p: number[][], c: string, w: number) => {
       g.lineWidth = w;
       g.strokeStyle = c;
       g.beginPath();

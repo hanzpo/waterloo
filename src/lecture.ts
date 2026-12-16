@@ -1,3 +1,4 @@
+import type { Frame } from "./plan.ts";
 import * as T from "three";
 import { Build, textures as t, PI } from "./build.ts";
 import { auditorium, theatres, banks, chairStation } from "./teaching-plan.ts";
@@ -19,8 +20,8 @@ export function swivelChair() {
     [0.386, 0.243, 0.208, 0.027],
     [0.405, 0.243, 0.149, 0.021],
   ];
-  const positions = [],
-    indices = [];
+  const positions: number[] = [],
+    indices: number[] = [];
   for (const [j, [y, z, w, r]] of profile.entries()) {
     // The moulded edge rolls under the seat. Each station describes
     // a closed transverse section rather than a double sided sheet.
@@ -58,7 +59,7 @@ const charcoal = 0x373937,
   maple = 0xe1c18a,
   trim = 0x8d8f90;
 const chair = swivelChair();
-function tables(b, room, i) {
+function tables(b: Build, room: any, i: number) {
   const { frame, base, rise } = room;
   const { box } = site(b, frame);
   const h = base + i * rise;
@@ -68,7 +69,15 @@ function tables(b, room, i) {
       s = Math.sin(a);
     let [cx, cz] = chairStation(row, (count - 1) / 2);
     const span = count * 0.608;
-    function desk(u, y, v, d, t, w, m) {
+    function desk(
+      u: number,
+      y: number,
+      v: number,
+      d: number,
+      t: number,
+      w: number,
+      m: number,
+    ) {
       box(cx + c * u + s * v, h + y, cz - s * u + c * v, d, t, w, m, a);
     }
     desk(-0.456, 0.755, 0, 0.492, 0.027, span - 0.015, maple);
@@ -128,7 +137,7 @@ function tables(b, room, i) {
     }
   }
 }
-function steps(b, room) {
+function steps(b: Build, room: any) {
   const main = room === auditorium;
   const { frame, rows, front, pitch, base, rise } = room;
   const { box, quad, floor } = site(b, frame);
@@ -187,7 +196,13 @@ function steps(b, room) {
     }
   }
 }
-export function podium(b, frame, y, u, v) {
+export function podium(
+  b: Build,
+  frame: Frame,
+  y: number,
+  u: number,
+  v: number,
+) {
   const { box, point } = site(b, frame);
   box(u, y + 0.522, v, 0.821, 1.033, 1.943, 0x595958);
   box(u + 0.416, y + 0.541, v, 0.031, 0.951, 1.861, 0x777874);
@@ -219,14 +234,14 @@ export function podium(b, frame, y, u, v) {
   );
   box(u - 0.169, y + 1.111, v + 0.318, 0.171, 0.033, 0.48, 0x393936);
   box(u - 0.162, y + 1.116, v - 0.049, 0.126, 0.047, 0.066, 0x2d2c2d);
-  const p = (x, h, z) => {
+  const p = (x: number, h: number, z: number): [number, number, number] => {
     const [a, c] = point(u + x, v + z);
     return [a, y + h, c];
   };
   b.tube(p(0.262, 1.096, -0.486), p(0.223, 1.489, -0.444), 0.017, charcoal);
   b.tube(p(0.223, 1.489, -0.444), p(0.046, 1.523, -0.444), 0.036, 0x171819);
 }
-export function lecture(b) {
+export function lecture(b: Build) {
   for (const room of theatres) {
     const batch = new Build(Infinity);
     for (let i = 0; i < room.rows; i++) tables(batch, room, i);

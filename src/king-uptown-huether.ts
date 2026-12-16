@@ -1,3 +1,5 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { hotel, patio } from "./king-uptown-grade.ts";
 import { princessStreet, blade } from "./king-uptown-princess.ts";
 import { barleyWorks, beam } from "./king-uptown-terrace.ts";
@@ -7,7 +9,7 @@ const iron = 0x292529;
 const eave = 11.36, peak = 14.49;
 const end = 43.5, west = 34.16, rear = patio.back;
 
-function dormer(g, f, x) {
+function dormer(g: FrontageMesh, f: Frontage, x: number) {
   const at = f.point;
   const a = x - 0.73, b = x + 0.73;
   f.panel(a, b, eave, 13.54, "dormer", 0.12);
@@ -21,19 +23,19 @@ function dormer(g, f, x) {
   }
 }
 
-function mansard(g, f) {
+function mansard(g: FrontageMesh, f: Frontage) {
   const a = p(west, 0), b = p(end, 0), c = p(end, rear), d = p(west, rear);
   const e = p(west + 1.1, -1.1), h = p(end - 1.1, -1.1);
   const j = p(end - 1.1, rear + 1.1), k = p(west + 1.1, rear + 1.1);
   for (const points of [[a, b, h, e], [b, c, j, h], [c, d, k, j], [d, a, e, k]])
-    g.quad(...points, eave, peak, "shingles");
+    g.quad(...(points as [Point, Point, Point, Point]), eave, peak, "shingles");
   f.deck(west + 1.1, end - 1.1, rear + 1.1, -1.1, peak, "roof");
   for (const z of [-0.21, rear + 0.91])
     f.box(38.14, 38.96, eave - 0.07, 14.97, z - 0.65, z, "buff", "buff", true);
   for (const x of [36.19, 41.07]) dormer(g, f, x);
 }
 
-function awning(g, f, x, width, tall) {
+function awning(g: FrontageMesh, f: Frontage, x: number, width: number, tall: boolean) {
   const arc = [0, 0.68, 0.92, 1, 0.92, 0.68, 0];
   const at = f.point, l = x - width, r = x + width;
   const rise = tall ? 0.85 : 0.58;
@@ -48,7 +50,7 @@ function awning(g, f, x, width, tall) {
   f.deck(l, r, 0.84, 0, 2.58, "canopy", 0x887466);
 }
 
-function kingSide(g, detail) {
+function kingSide(g: FrontageMesh, detail: FrontageMesh) {
   const a = p(end, 0), b = p(end, rear);
   const f = g.face(a, b), t = detail.face(a, b);
   f.bays(0, f.length, -0.08, eave, 7, 4, "buff");
@@ -91,7 +93,7 @@ function kingSide(g, detail) {
   ]) g.quad(q(u, from), q(v, to), q(v), q(u), 0.019, 0.028, "sidewalk");
 }
 
-function fireEscape(g, detail, a, b, onPatio = false) {
+function fireEscape(g: FrontageMesh, detail: FrontageMesh, a: Point, b: Point, onPatio = false) {
   const f = g.face(a, b), t = detail.face(a, b);
   const levels = [3.91, 6.54, 9.24, 11.88];
   if (onPatio) {
@@ -127,7 +129,7 @@ function fireEscape(g, detail, a, b, onPatio = false) {
   }
 }
 
-function hotelEnds(g, detail, f) {
+function hotelEnds(g: FrontageMesh, detail: FrontageMesh, f: Frontage) {
   const a = p(end, rear), b = p(west, rear);
   const north = g.face(a, b);
   f.bays(west, end, -0.08, eave, 3, 4, "buff");
@@ -150,7 +152,7 @@ function hotelEnds(g, detail, f) {
   fireEscape(g, detail, a, b, true);
 }
 
-function brewery(g, f) {
+function brewery(g: FrontageMesh, f: Frontage) {
   const side = g.face(p(0, -24.07), p(0, 0));
   const turn = g.face(p(8.38, rear), p(8.38, -24.07));
   const end = g.face(p(8.38, -24.07), p(0, -24.07));
@@ -177,7 +179,7 @@ function brewery(g, f) {
   f.box(28.34, 30.88, 11.06, 12.86, -9.11, -6.88, "metal", "metal", true);
 }
 
-export function huether(g, detail) {
+export function huether(g: FrontageMesh, detail: FrontageMesh) {
   const f = g.face(p(0, 0), p(end, 0)), t = detail.face(p(0, 0), p(end, 0));
   princessStreet(g, f, t);
   kingSide(g, detail);

@@ -1,6 +1,9 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 // Construct the real scene and collider tables in Node without a renderer.
 // Give the sign painters an empty canvas. Only its dimensions are meaningful
 // here. Never use this fixture to check lettering, pixels or visual quality.
+
+import type { SceneMesh } from "../src/types.ts";
 import { registerHooks } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { Texture, TextureLoader } from "three";
@@ -10,10 +13,10 @@ export async function offlineWorld({
   withBuildings = false,
   withCars = false,
   cityArea,
-} = {}) {
+}: { withBuildings?: boolean | string[]; withCars?: boolean; cityArea?: number[] } = {}) {
   const source = new URL("../src/", import.meta.url).href;
   const hook = registerHooks({
-    resolve(specifier, context, resolve) {
+    resolve(specifier: string, context: any, resolve: any): any {
       if (
         context.parentURL?.startsWith(source) &&
         /^\.\/[\w-]+$/.test(specifier)
@@ -23,22 +26,22 @@ export async function offlineWorld({
     },
   });
   const context = new Proxy(
-    { measureText: (s) => ({ width: s.length * 10 }) },
-    { get: (target, prop) => target[prop] ?? (() => context) },
+    { measureText: (s: any) => ({ width: s.length * 10 }) },
+    { get: (target: any, prop: string) => target[prop as keyof typeof target] ?? (() => context) },
   );
   const originalSelf = globalThis.self;
   const original = TextureLoader.prototype.load;
   globalThis.document = {
-    createElement: () => ({ getContext: () => context }),
-  };
+    createElement: () => (({ getContext: () => context }) as any),
+  } as any;
   globalThis.Path2D = function () {
     return context;
-  };
-  TextureLoader.prototype.load = function (url) {
+  } as any;
+  TextureLoader.prototype.load = function (url: string) {
     const map = new Texture();
     map.name = url;
     return map;
-  };
+  } as any;
   try {
     const { prepare, textures } = await import("../src/build.ts");
     prepare();
@@ -50,7 +53,7 @@ export async function offlineWorld({
     const { installPAC } = await import("../src/pac-hall.ts");
     const { installDoors } = await import("../src/doors.ts");
     const file = new URL("../public/campus.json", import.meta.url);
-    const world = outdoors(campusPlan(JSON.parse(readFileSync(file))), {
+    const world = outdoors(campusPlan(JSON.parse(readFileSync(file) as any)), {
       city: !!cityArea,
     });
     if (cityArea) {
@@ -61,11 +64,11 @@ export async function offlineWorld({
       const [x0, z0, x1, z1] = cityArea;
       if (x0 < -1400 || z0 < -1400 || x1 > 1400 || z1 > 1400)
         world.group.add(outskirts());
-      const json = (file) =>
-        JSON.parse(readFileSync(new URL(file, import.meta.url)));
+      const json = (file: string | URL) =>
+        JSON.parse(readFileSync(new URL(file, import.meta.url)) as any);
       const streets = new Set(json("../src/street-tiles.json"));
       for (const key of json("../public/city/index.json").tiles) {
-        const [x, z] = key.split("_").map((n) => +n * tileSize);
+        const [x, z] = key.split("_").map((n: number) => +n * tileSize);
         if (x > x1 || z > z1 || x + tileSize < x0 || z + tileSize < z0) continue;
         const raw = parkTile(key, json(`../public/city/t/${key}.json`));
         const detail = streets.has(key)
@@ -92,10 +95,10 @@ export async function offlineWorld({
         await import("three/addons/libs/meshopt_decoder.module.js");
       const { loadModels, models } = await import("../src/models.ts");
       const parser = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-      globalThis.self = globalThis;
-      parser.setKTX2Loader({ load: (_, done) => done(new Texture()) });
+      globalThis.self = globalThis as any;
+      parser.setKTX2Loader({ load: (_: any, done: any) => done((new Texture()) as any) } as any);
       const loader = {
-        loadAsync(path) {
+        loadAsync(path: string) {
           const buf = readFileSync(
             new URL("../public" + path, import.meta.url),
           );
@@ -129,7 +132,7 @@ export async function offlineWorld({
       const subset = !withBuildings
         ? {}
         : Array.isArray(withBuildings)
-          ? Object.fromEntries(withBuildings.map((id) => [id, models[id]]))
+          ? Object.fromEntries(withBuildings.map((id) => [id, models[id as keyof typeof models]]))
           : models;
       if (subset.PAC) {
         const { pacMillwork } = await import("../src/pac-service.ts");
@@ -138,7 +141,7 @@ export async function offlineWorld({
         const { arenaDetail } = await import("../src/pac-court.ts");
         for(const item of [pacMillwork,arenaDetail,poolDetail,...exerciseKits]) {
           const file=await loader.loadAsync("/art/"+item.file+".glb");
-          const model=item.install(file.scene);
+          const model=item.install(file.scene as any);
           // High bays, stands and equipment occlude baked light without
           // adding these casters to the moving sun shadow on the phone.
           model.traverse((o)=>{
@@ -162,10 +165,10 @@ export async function offlineWorld({
     return { world, doors, textures, library, elevators, ...elevators.cars };
   } finally {
     hook.deregister();
-    if (originalSelf === undefined) delete globalThis.self;
+    if (originalSelf === undefined) delete (globalThis as any).self;
     else globalThis.self = originalSelf;
-    delete globalThis.document;
-    delete globalThis.Path2D;
+    delete (globalThis as any).document;
+    delete (globalThis as any).Path2D;
     TextureLoader.prototype.load = original;
   }
 }

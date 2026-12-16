@@ -1,4 +1,4 @@
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-0.06,1.645,0.119,0, [
     [2394.8436,-2136.3407,2394.6021,-2134.1822],
     [2396.3392,-2136.1734,2396.0978,-2134.0149],

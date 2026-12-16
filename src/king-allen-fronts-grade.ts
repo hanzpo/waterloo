@@ -2,11 +2,11 @@ import { king, union } from "./king-south-kit.ts";
 
 // The landing runs from front to wall. The opening in the front parapet
 // and the steps below it share the same two station coordinates.
-function porch(front, wall, t, b, left, right, steps, rise) {
+function porch(front: number, wall: number, t: number, b: number, left: number, right: number, steps: number, rise: number) {
   return { front, wall, t, b, left, right, steps, rise, y: 0.019 + steps * rise };
 }
 
-export const porches = {
+export const porches: Record<string, ReturnType<typeof porch>> = {
   afya: porch(21.9, 23.13, 67.71, 69.84, 67.71, 69.84, 5, 0.163),
   carve: porch(23.1, 24.6, 80.7, 82.85, 80.7, 82.85, 2, 0.149),
   green: porch(19.72, 22.93, 113.65, 131.34, 119.1, 121.16, 6, 0.166),
@@ -24,7 +24,7 @@ export const tread = 0.306;
 export const rampEnd = 255.47;
 const row = Object.values(porches);
 
-export function kingAllenLevel(x, z) {
+export function kingAllenLevel(x: number, z: number) {
   if (z < 2001 || z > 2238 || x < 1300 || x > 1434) return;
   const [u, v] = (z > 2200 ? union : king).local(x, z);
   const { cortes } = porches;
@@ -40,7 +40,7 @@ export function kingAllenLevel(x, z) {
   }
 }
 
-export function kingAllenLot(x, z) {
+export function kingAllenLot(x: number, z: number) {
   if (x < 1280 || x > 1520 || z < 1994 || z > 2333) return false;
   if (z > 2200) {
     const [u, v] = union.local(x, z);

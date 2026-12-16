@@ -1,3 +1,5 @@
+import type { Campus } from "./types.ts";
+import type { Flight } from "./levels.ts";
 import { Build, PI, textures as t } from "./build.ts";
 import {
   chemistryWalls,
@@ -17,7 +19,7 @@ const steel = 0x292928,
   aluminium = 0xadb0ad,
   curb = 0xa6a296,
   granite = 0x8e8c84;
-function earth(b) {
+function earth(b: Build) {
   for (let j = 1; j < chemistryRows.length; j++) {
     const a = chemistryRows[j - 1],
       d = chemistryRows[j];
@@ -37,14 +39,21 @@ function earth(b) {
         [l, n],
       ];
       b.face(
-        pts.map(([x, z]) => [x, grade(x, z) - 0.026, z]),
+        pts.map(([x, z]) => [x, grade(x, z)! - 0.026, z]),
         t.grass,
         pts,
         [0, 2, 1, 0, 3, 2],
       );
     }
   }
-  const patch = (l, r, n, s, m = t.court, h = 0.029) =>
+  const patch = (
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    m = t.court,
+    h = 0.029,
+  ) =>
     drape(
       b,
       [
@@ -207,7 +216,7 @@ function earth(b) {
   patch(178.892, 183.207, -63.013, -36.824, t.court, 0.028);
   patch(163.083, 169.78, -75.755, -58.83, t.court, 0.032);
   patch(167.721, 169.65, -58.818, -55.77, t.path, 0.032);
-  const mark = (x, z, u, v) => {
+  const mark = (x: number, z: number, u: number, v: number) => {
     const k = 0.041 / Math.hypot(x - u, z - v),
       a = (z - v) * k,
       c = (u - x) * k;
@@ -286,7 +295,17 @@ function earth(b) {
   patch(107.135, 110.043, -39.606, -38.133, t.court, 0.033);
 }
 
-function rail(b, x, y, z, u, h, v, col = aluminium, count = 4) {
+function rail(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  u: number,
+  h: number,
+  v: number,
+  col = aluminium,
+  count = 4,
+) {
   b.tube([x, y + 0.997, z], [u, h + 0.997, v], 0.051, col);
   for (let i = 0; i <= count; i++) {
     const k = i / count;
@@ -300,7 +319,7 @@ function rail(b, x, y, z, u, h, v, col = aluminium, count = 4) {
     );
   }
 }
-function stair(b, f, col) {
+function stair(b: Build, f: Flight, col: number) {
   for (let i = 0; i < f.steps; i++) {
     const t = f.run / f.steps;
     const [x, z] = f.at(t * (i + 0.5), 0),
@@ -317,7 +336,7 @@ function stair(b, f, col) {
     );
   }
 }
-function furnishings(b, data) {
+function furnishings(b: Build, data: Campus) {
   const w = b.walls.between(-2.924, 0.545);
   stair(b, gardenSteps, curb);
   stair(b, laneSteps, granite);
@@ -333,8 +352,15 @@ function furnishings(b, data) {
     [[163.181, -58.795], [167.819, -58.795], -0.626],
     [[167.819, -55.854], [165.045, -55.854], -0.624],
   ]) {
-    b.line(a, q, (c - 2.983) * 0.5, 0.21, c + 2.983, curb);
-    b.line(a, q, c + 0.027, 0.224, 0.054, granite);
+    b.line(
+      a as any,
+      q as any,
+      ((c as number) - 2.983) * 0.5,
+      0.21,
+      (c as number) + 2.983,
+      curb,
+    );
+    b.line(a as any, q as any, (c as number) + 0.027, 0.224, 0.054, granite);
   }
   for (const [a, q, c] of [
     [[165.015, -55.904], [165.02, -52.441], -0.72],
@@ -343,18 +369,18 @@ function furnishings(b, data) {
     [[164.063, -49.061], [162.613, -46.959], -1.576],
   ]) {
     let j = 0;
-    for (let y = -2.581; y < c; y += 0.21) {
-      const next = Math.min(c, y + 0.21);
+    for (let y = -2.581; y < (c as number); y += 0.21) {
+      const next = Math.min(c as any, y + 0.21);
       b.line(
-        a,
-        q,
+        a as any,
+        q as any,
         (next + y) * 0.5,
         0.331 + 0.009 * (j++ % 2),
         next - y - 0.007,
         granite,
       );
     }
-    b.line(a, q, c + 0.051, 0.395, 0.102, curb);
+    b.line(a as any, q as any, (c as number) + 0.051, 0.395, 0.102, curb);
   }
   rail(b, 151.92, -2.533, -92.964, 155.866, -1.141, -92.964, steel, 2);
   w.add([151.931, -92.964], [155.859, -92.964], 0.034, false);
@@ -410,13 +436,17 @@ function furnishings(b, data) {
     [100.937, -47.652, 0, 4],
     [164.337, -54.992, -1.524, 7],
   ]) {
-    const at = (k, r) => [
+    const at = (k: number, r: number): [number, number] => [
       x + k * Math.cos(axis) + r * Math.sin(axis),
       z - k * Math.sin(axis) + r * Math.cos(axis),
     ];
-    const base = (k, r, h) => {
+    const base = (
+      k: number,
+      r: number,
+      h: number,
+    ): [number, number, number] => {
       const [u, v] = at(k, r);
-      return [u, grade(u, v) + h, v];
+      return [u, grade(u, v)! + h, v];
     };
     b.tube(
       base(-0.262, 0.123, 0.108),
@@ -459,7 +489,7 @@ function furnishings(b, data) {
     [129.642, -48.296, -0.6, 0x285597],
     [130.75, -49.152, 0.093, 0x164680],
   ]) {
-    const y = grade(u, v);
+    const y = grade(u, v)!;
     b.box(u, y + 0.603, v, 0.773, 0.991, 0.771, col, a);
     b.box(u, y + 1.086, v, 0.872, 0.082, 0.883, col, a);
     b.box(
@@ -493,13 +523,13 @@ function furnishings(b, data) {
     [128.814, -46.047],
     [102.017, -43.813],
   ]) {
-    const y = grade(x, z);
+    const y = grade(x, z)!;
     b.box(x, y + 0.031, z, 0.547, 0.035, 0.393, steel);
     for (let i = -4; i <= 4; i++)
       b.box(x + i * 0.054, y + 0.054, z, 0.021, 0.026, 0.386, granite);
   }
   for (const x of [160.727, 162.998]) {
-    const y = grade(x, -84.149);
+    const y = grade(x, -84.149)!;
     for (const s of [-1, 1])
       b.tube(
         [x, y, -84.149 + 0.379 * s],
@@ -511,7 +541,7 @@ function furnishings(b, data) {
   }
   b.box(
     161.941,
-    grade(161.941, -84.15) + 0.444,
+    grade(161.941, -84.15)! + 0.444,
     -84.149,
     3.37,
     0.109,
@@ -528,7 +558,7 @@ function furnishings(b, data) {
     [167.052, -51.864],
     [141.987, -45.707],
   ]) {
-    const y = grade(x, z);
+    const y = grade(x, z)!;
     b.pole(x, y + 0.206, z, 0.437, 0.47, curb);
     b.pole(x, y + 2.334, z, 0.089, 4.54, steel);
     if (x === 167.052) {
@@ -545,7 +575,7 @@ function furnishings(b, data) {
   // Ring seat beneath the west ribbon, on the unit-paver half of the walk.
   const x = 99.473,
     z = -74.274,
-    y = grade(x, z);
+    y = grade(x, z)!;
   b.pole(x, y + 0.189, z, 2.503, 0.487, granite);
   b.pole(x, y + 0.443, z, 2.843, 0.127, curb);
   b.pole(x, y + 0.513, z, 1.784, 0.037, 0x443624);
@@ -589,9 +619,16 @@ function furnishings(b, data) {
   ])
     data.trees.push([u, v, kind, size, turn]);
 }
-function labels(b) {
+function labels(b: Build) {
   const P = PI / 2;
-  const board = (x, y, z, a, w, label) => {
+  const board = (
+    x: number,
+    y: number,
+    z: number,
+    a: number,
+    w: number,
+    label: string,
+  ) => {
     b.box(x, y, z, w, 0.243, 0.07, steel, a);
     for (const s of [-1, 1])
       b.sign(
@@ -625,7 +662,7 @@ function labels(b) {
         "#243533",
       );
   }
-  const plate = (x, y, z, a, label) => {
+  const plate = (x: number, y: number, z: number, a: number, label: string) => {
     b.sign(
       x + 0.117 * Math.sin(a),
       y + 1.472,
@@ -648,7 +685,7 @@ function labels(b) {
     [151.287, -55.57, 0, "066A"],
     [120.559, -85.079, 0, "0010"],
     [123.538, -85.079, 0, "0011"],
-  ])
+  ] as [number, number, number, string][])
     plate(x, B, z, a, label);
   for (const [x, z, a, label] of [
     [107.764, -85.079, 0, "388"],
@@ -669,7 +706,7 @@ function labels(b) {
     [103.846, -68.032, P, "389"],
     [103.846, -64.528, P, "390"],
     [103.846, -60.671, P, "391"],
-  ])
+  ] as [number, number, number, string][])
     plate(x, T, z, a, label);
   for (const [x, y, z, a] of [
     [144.617, F, -86.427, 0],
@@ -690,7 +727,7 @@ function labels(b) {
     );
   }
 }
-export function chemistry(b, data) {
+export function chemistry(b: Build, data: Campus) {
   chemistryWalls(b.walls);
   earth(b);
   const p = new Build(200);

@@ -1,3 +1,7 @@
+import type { GroundSheet } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { tobyBay, tobySite } from "./toby-jenkins-city.ts";
 
 const { point } = tobySite;
@@ -5,10 +9,10 @@ const chalk = 0xe7e3d5, ink = 0x222837;
 const entryBed = [[-38.57, 14.44], [-41.18, 18.57], [-36.1, 20.03], [-33.2, 18.11], [-31.32, 14.44]]
   .map(([u, v]) => point(u, v));
 
-function approaches(road, path) {
+function approaches(road: GroundSheet, path: GroundSheet) {
   road.polygon([[41.84, -992.14], [41.7, -997.8], [42.01919, -996.19692], [41.98081, -991.69708]], 0.022);
   road.polygon([[42.86, -931.873], [42.868515, -929.623], [42.86, -929.62]], 0.022);
-  const north = (x) => [x, -991.69708 + (x - 41.98081) * 0.947 / 111];
+  const north = (x: number): [number, number] => [x, -991.69708 + (x - 41.98081) * 0.947 / 111];
   path.polygon([
     [40.28, -982.28], point(-45.18, -16.39), north(43.08), north(44.8),
     point(-43.47, -22.79), point(-43.47, -11.77), point(-45.18, -11.77),
@@ -35,9 +39,9 @@ function approaches(road, path) {
   ], 0.019);
 }
 
-function parking(m) {
+function parking(m: FrontageMesh) {
   const f = m.face([0, 0], [1, 0]);
-  const line = (x) => f.deck(x - 0.043, x + 0.043, -939.66, -934.56, 0.031, chalk);
+  const line = (x: number) => f.deck(x - 0.043, x + 0.043, -939.66, -934.56, 0.031, chalk);
   for (let i = 0; i <= 20; i++) line(tobyBay(i));
   for (const x of [45.43, 48.07, 49.57, 52.21, 53.71, 56.24, 63.3, 66.49, 67.97, 70.61, 72.04]) line(x);
   for (const x of [48.82, 52.96, 67.23, 71.32]) {
@@ -55,7 +59,7 @@ function parking(m) {
   }
 }
 
-function table(m, f, x, z, angle) {
+function table(m: FrontageMesh, f: Frontage, x: number, z: number, angle: number) {
   const ring = Array.from({ length: 10 }, (_, i) =>
     point(x + Math.cos(i * Math.PI / 5) * 0.66, z - Math.sin(i * Math.PI / 5) * 0.66));
   m.cap(ring, 0.774, "steel");
@@ -70,7 +74,7 @@ function table(m, f, x, z, angle) {
   f.stop(x, x, z, 0.945, 0, 0.775);
 }
 
-function patio(m, f) {
+function patio(m: FrontageMesh, f: Frontage) {
   for (const [x, z, y] of [[-41.45, 21.58, 8.64], [-40.16, 19.66, 11.7], [-37.35, 19.71, 10.53]]) {
     f.box(x - 0.27, x + 0.27, -0.03, y, z - 0.269, z + 0.269, 0x16192b, 0x1e2131, true);
     f.stop(x, x, z, 0.328);
@@ -78,7 +82,7 @@ function patio(m, f) {
   for (const p of [
     [-43.67, 3.28, 0.64], [-46.18, 5.73, 0.19], [-41.82, 5.72, 0.18],
     [-47.05, 9.12, 0.59], [-46.11, 12.21, 0.31], [-43.42, 11.45, 0.5],
-  ]) table(m, f, ...p);
+  ]) table(m, f, ...(p as [number, number, number]));
   const bench = m.face(point(-45.48, 17.95), point(-46.26, 20.73));
   bench.box(0, 1.94, 0.397, 0.485, -0.16, 0.38, "bench", "bench", true);
   for (const x of [0.2, 1.74]) bench.box(x - 0.064, x + 0.064, 0, 0.428, -0.1, 0.3, ink, ink, true);
@@ -96,8 +100,8 @@ function patio(m, f) {
   }
 }
 
-function foundation(m, f) {
-  const bed = (ring) => m.cap(ring.map(([x, z]) => point(x, z)), 0.011, "mulch");
+function foundation(m: FrontageMesh, f: Frontage) {
+  const bed = (ring: number[][]) => m.cap(ring.map(([x, z]) => point(x, z)), 0.011, "mulch");
   bed([[-51.55, -15.51], [-50.18, -21.29], [-45.34, -24.14], [-45.34, -16.55], [-47.6, -16.55]]);
   bed([[-48.39, -9.15], [-45.24, -14.44], [-45.24, -11.61], [-43.47, -11.61], [-43.47, 1.06],
     [-46.3, 3.37], [-49.58, 4.4], [-49.52, 0.41], [-47.89, -5.51]]);
@@ -108,8 +112,8 @@ function foundation(m, f) {
     [-48.74, 1.47, 1.8, 2.39, 0.97], [-37.74, 16.98, 1.53, 1.21, 0.84],
     [-35.48, 16.25, 1.62, 1.49, 0.97], [-33.59, 15.61, 0.94, 1.07, 0.77],
   ]) {
-    const crown = [];
-    const leaf = (i, s) => point(u + a * s * Math.cos(i * Math.PI / 5), v - b * s * Math.sin(i * Math.PI / 5));
+    const crown: Point[] = [];
+    const leaf = (i: number, s: number) => point(u + a * s * Math.cos(i * Math.PI / 5), v - b * s * Math.sin(i * Math.PI / 5));
     for (let i = 0; i < 10; i++) {
       m.quad(leaf(i, 0.89), leaf(i + 1, 0.89), leaf(i + 1, 1), leaf(i, 1), 0, h, "shrub", 0xa8b285);
       crown.push(leaf(i, 1));
@@ -134,9 +138,9 @@ function foundation(m, f) {
   }
 }
 
-function shade(m, f, u, v) {
+function shade(m: FrontageMesh, f: Frontage, u: number, v: number) {
   const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
-  const ring = (i, d) => point(u + d * corners[i][0], v + d * corners[i][1]);
+  const ring = (i: number, d: number) => point(u + d * corners[i][0], v + d * corners[i][1]);
   const top = 3.35;
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;
@@ -150,7 +154,7 @@ function shade(m, f, u, v) {
   f.deck(u - 0.085, u + 0.085, v - 0.085, v + 0.085, top, ink);
 }
 
-function garden(m, f) {
+function garden(m: FrontageMesh, f: Frontage) {
   const rim = [[43.73, -24.27], [43.73, -12.47], [48.38, -11.49], [64.85, -11.49],
     [64.85, -19.93], [64.25, -21.37], [62.11, -23.29], [59.55, -24.27]].map(([u, v]) => point(u, v));
   m.cap(rim, 0.018, "play");
@@ -170,7 +174,7 @@ function garden(m, f) {
   shade(m, f, 58.68, -17.87);
 }
 
-export function tobyCourt(m, road, path) {
+export function tobyCourt(m: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const f = m.face(point(0, 0), point(1, 0));
   approaches(road, path);
   parking(m);

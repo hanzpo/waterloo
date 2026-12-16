@@ -1,3 +1,7 @@
+import type { Object3D } from "three";
+import type { MeshStandardMaterial } from "three";
+import type { WebGLProgramParametersWithUniforms } from "three";
+import type { SceneMesh } from "./types.ts";
 import {
   DataTexture,
   LinearFilter,
@@ -9,13 +13,16 @@ import {
 // above the aisle and front axle. The rear window crops it to x = 5…128.
 const width = 560,
   height = 103;
-const fleets = new WeakMap();
+const fleets = new WeakMap<
+  MeshStandardMaterial,
+  { buses: number; routes: Map<any, any> }
+>();
 
-function pixels(code, destination) {
+function pixels(code: string, destination: string) {
   const plate = document.createElement("canvas");
   plate.width = width;
   plate.height = height;
-  const g = plate.getContext("2d", { willReadFrequently: true });
+  const g = plate.getContext("2d", { willReadFrequently: true })!;
   g.textAlign = "center";
   g.font = "700 88px Jost";
   g.fillText(code, 66.5, 83, Math.min(110, code.length * 39));
@@ -37,12 +44,16 @@ function pixels(code, destination) {
   return map;
 }
 
-function displayMaterial(stock, code, destination) {
+function displayMaterial(
+  stock: MeshStandardMaterial,
+  code: string,
+  destination: string,
+) {
   const material = stock.clone();
   material.name = "GRT " + code + " " + destination;
-  let lights;
+  let lights: DataTexture;
   material.customProgramCacheKey = () => "GRT destination";
-  material.onBeforeCompile = (shader) => {
+  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.uniforms.routeLights = {
       value: (lights ??= pixels(code, destination)),
     };
@@ -75,7 +86,7 @@ function displayMaterial(stock, code, destination) {
   return material;
 }
 
-export function busDisplay(body, interior, far) {
+export function busDisplay(body: any, interior: any, far: any) {
   const stock = body.material;
   let fleet = fleets.get(stock);
   if (!fleet) fleets.set(stock, (fleet = { buses: 0, routes: new Map() }));
@@ -90,10 +101,10 @@ export function busDisplay(body, interior, far) {
     let material = stock;
     if (code !== "30" || name !== "Ring Road") {
       const key = code + " " + name;
-      material = fleet.routes.get(key);
+      material = fleet!.routes.get(key);
       if (!material) {
         material = displayMaterial(stock, code, name);
-        fleet.routes.set(key, material);
+        fleet!.routes.set(key, material);
       }
     }
     body.material = interior.material = far.material = material;

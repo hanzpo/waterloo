@@ -1,9 +1,13 @@
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { balcony } from "./king-south-kit.ts";
 
 const shades = [0xe5e7e8, 0xf5f4ef, 0xcbd5db, 0xffffff, 0xdde0dd];
 const trim = 0x302f32;
 
-export function windows(face, centers, levels, width, height, skin = "paired1", d = 0.043) {
+export function windows(face: any, centers: number[], levels: number[], width: number, height: number, skin = "paired1", d = 0.043) {
   for (let i = 0; i < centers.length; i++) {
     const a = centers[i] - width / 2;
     for (let j = 0; j < levels.length; j++) {
@@ -13,12 +17,14 @@ export function windows(face, centers, levels, width, height, skin = "paired1", 
   }
 }
 
-export function entrance(f, u, number, door = "door0", w = 1.08) {
+export function entrance(f: Build, u: number, number: number, door = "door0", w = 1.08) {
   f.box(u - w / 2, u + w / 2, 0.025, 2.12, 0, 0.073, door, trim);
-  if (number) f.panel(u + w / 2 + 0.08, u + w / 2 + 0.46, 1.48, 1.67, "n" + number, 0.042);
+  if (number) f.panel(u + w / 2 + 0.08, u + w / 2 + 0.46, 1.48, 1.67, ("n" + number) as any, 0.042);
 }
 
-export function macgregor({ mesh, sides, rect, pitch, block }) {
+export interface Options { mesh: FrontageMesh; sides: (ring: Point[], y: any, top: any, skin: string | number, tint: any, solid?: boolean, step?: number, open?: number) => any; rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point]; pitch: (l: number, t: number, r: number, b: number, y: number, top: number, run: number, color: number, gable: number, eave?: number) => void; block: (l: number, t: number, r: any, b: any, y: any, top: any, skin: string | number, tint?: number | null, roof?: string, solid?: boolean, open?: number) => any }
+
+export function macgregor({ mesh, sides, rect, pitch, block }: Options) {
   const ring = rect(0, 0, 27.97, 14.46);
   sides(ring, -0.1, 0.58, "stone", 0x948b7c, true);
   const faces = sides(ring, 0.58, 9.84, "brick", 0xb6a096, false, 5.2);
@@ -45,7 +51,7 @@ export function macgregor({ mesh, sides, rect, pitch, block }) {
   block(19.12, 5.14, 19.9, 6.08, 10.25, 11.87, "buff", 0xa69387, "metal");
 }
 
-function darkBalcony(mesh, f, u, y) {
+function darkBalcony(mesh: FrontageMesh, f: Frontage, u: number, y: number) {
   const a = u - 1.44, b = u + 1.44;
   f.box(a, b, y - 0.16, y, 0, 1.26, trim);
   f.panel(a, b, y, y + 1.03, "balustrade", 1.231);
@@ -53,7 +59,9 @@ function darkBalcony(mesh, f, u, y) {
   mesh.wall(f.point(b, 1.231), f.point(b), y, y + 1.03, "balustrade");
 }
 
-export function walkup({ mesh, rect, block, sides }, id) {
+export interface OptionsParts { mesh: FrontageMesh; rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point]; block: (l: number, t: number, r: any, b: any, y: any, top: any, skin: string | number, tint?: number | null, roof?: string, solid?: boolean, open?: number) => any; sides: (ring: Point[], y: any, top: any, skin: string | number, tint: any, solid?: boolean, step?: number, open?: number) => any }
+
+export function walkup({ mesh, rect, block, sides }: OptionsParts, id: number) {
   const w = id === 1 ? 26.32 : 26.69, b = id === 1 ? 11.6 : 11.8;
   const ring = rect(0, 0, w, b), m = w / 2;
   const faces = sides(ring, -0.08, 7.16, "ivory", null, true, 5);
@@ -96,7 +104,9 @@ export function walkup({ mesh, rect, block, sides }, id) {
   block(13.48, 7.44, 14.76, 8.88, 7.31, 7.64, "vent", 0xa9a9a3, "metal");
 }
 
-export function mayfield({ mesh, rect, sides, pitch }, id) {
+export interface OptionsParts2 { mesh: FrontageMesh; rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point]; sides: (ring: Point[], y: any, top: any, skin: string | number, tint: any, solid?: boolean, step?: number, open?: number) => any; pitch: (l: number, t: number, r: number, b: number, y: number, top: number, run: number, color: number, gable: any, eave?: number) => void }
+
+export function mayfield({ mesh, rect, sides, pitch }: OptionsParts2, id: number) {
   const west = id === 3;
   const w = west ? 33.65 : 19.84, b = west ? 9.8 : 9.89;
   const eaves = west ? 5.55 : 5.2, ring = rect(0, 0, w, b);

@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import {
   BufferGeometry,
   DoubleSide,
@@ -61,7 +62,7 @@ const obsolete = new Set([
   "80.3,-180.01",
   "150.97,-244.64",
 ]);
-export function sitePath(type, path, i) {
+export function sitePath(type: string, path: any, i: number) {
   const [x, z] = path[0];
   if (type === "service")
     return (
@@ -73,13 +74,13 @@ export function sitePath(type, path, i) {
   return (
     obsolete.has(path[0].join(",")) ||
     (x === 26.27 && z === -144.54 && path[1][0] === 30.29 && i > 1) ||
-    (x === 270.15 && z === -185.04 && path[i - 1][0] <= 230.49) ||
-    (x === 126.57 && z === -316.78 && path[i - 1][1] >= -242.64) ||
+    (x === 270.15 && z === -185.04 && (path[i - 1][0] as number) <= 230.49) ||
+    (x === 126.57 && z === -316.78 && (path[i - 1][1] as number) >= -242.64) ||
     (x === 34.73 && z === -203 && i === 2)
   );
 }
 
-function surface(b) {
+function surface(b: Build) {
   // Recess of the central block, the high service wing and the cafe patio.
   // This replaces the turf under the frame, staying outside the DC slab.
   const crush = t.ballast.clone();
@@ -258,7 +259,7 @@ function surface(b) {
   b.contact(98.242, -194.718, 3.22, 3.13);
 }
 
-function fencing(b) {
+function fencing(b: Build) {
   // A single texture carries the welded mesh and short pipe uprights.
   // Use mipmapped coverage so the wires fade smoothly with distance.
   const wire = canvas(256, 192, (g, w, h) => {
@@ -282,10 +283,10 @@ function fencing(b) {
     roughness: 0.51,
     metalness: 0.23,
   });
-  const pos = [],
-    uv = [],
-    rgb = [],
-    index = [];
+  const pos: number[] = [],
+    uv: number[] = [],
+    rgb: number[] = [],
+    index: number[] = [];
   for (const boundary of [north, south]) {
     for (let i = 1; i < boundary.length; i++) {
       const a = boundary[i - 1],
@@ -327,7 +328,7 @@ function fencing(b) {
 
 // Painted in the aspect ratios of the west fence board, the Tutte gate
 // and the two-part project banner seen in the September walkthrough.
-function contractor(g, w, h) {
+function contractor(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#f5f5f2";
   g.fillRect(0, 0, w, h);
   g.fillStyle = "#76ad49";
@@ -344,8 +345,8 @@ function contractor(g, w, h) {
   g.fillText("GILLAM", w * 0.115 + r, h * 0.764, w * 0.816 - r);
 }
 
-function campaign(g, w, h) {
-  const shade = (c, ...p) => {
+function campaign(g: CanvasRenderingContext2D, w: number, h: number) {
+  const shade = (c: string, ...p: number[]) => {
     g.fillStyle = c;
     g.beginPath();
     for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
@@ -369,8 +370,8 @@ function campaign(g, w, h) {
       u = bays[i + 1],
       a = (x - 90) / 388,
       b = (u - 90) / 388;
-    const top = (t) => 112 - 104 * t,
-      low = (t) => 139 - 46 * t;
+    const top = (t: number) => 112 - 104 * t,
+      low = (t: number) => 139 - 46 * t;
     const r = x + (u - x) * 0.53;
     shade(
       i % 3 === 0 ? "#3b6172" : "#657885",
@@ -410,7 +411,7 @@ function campaign(g, w, h) {
       [-0.37, -0.18, "#9a5544"],
       [0.05, -0.53, "#b97a43"],
       [0.36, -0.09, "#b16439"],
-    ]) {
+    ] as [number, number, string][]) {
       g.fillStyle = c;
       g.beginPath();
       g.arc(x + dx * r, y + dy * r, r * 0.684, 0, Math.PI * 2);
@@ -442,7 +443,7 @@ function campaign(g, w, h) {
   g.fillText("M4", 390, 272);
 }
 
-function signs(b) {
+function signs(b: Build) {
   b.panel(84.115, 1.291, -164.018, 3.48, 1.114, -1.602, contractor, 320);
   b.panel(161.777, 1.118, -109.322, 4.203, 2.389, 0.398, campaign);
   b.panel(133.53, 1.619, -176.468, 3.484, 1.119, Math.PI, contractor, 320);
@@ -466,7 +467,7 @@ function signs(b) {
   );
 }
 
-export function m4Site(b) {
+export function m4Site(b: Build) {
   surface(b);
   fencing(b);
   signs(b);

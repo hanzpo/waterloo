@@ -1,3 +1,8 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { Walls } from "./motion.ts";
+import type { World } from "./world.ts";
+import type { Group } from "three";
+import type { Player } from "./motion.ts";
 import { installSixth } from "./mc-sixth.ts";
 import { installFifth } from "./mc-fifth.ts";
 import { installFourth } from "./mc-four.ts";
@@ -16,7 +21,7 @@ import { floorWalls } from "./plan.ts";
 import { studyTable } from "./inside.ts";
 import { fitOut } from "./retail.ts";
 import { Build, textures as t } from "./build.ts";
-export function math(b) {
+export function math(b: Build) {
   // The outer shell in models/MC.blend has openings for the landings below.
   b.walls.below(19.8).rect(60, -150.03, 11.3, 5.74);
   // Cedar marker between the lawn and the brick walk to Alumni Lane.
@@ -65,8 +70,15 @@ const level = 2.52,
   head = 5.931;
 // The entrance floor lives in the outdoor scene. No change of camera,
 // controls, collision space or animation mixer on either side of a sill.
-function hall(b, walls) {
-  function room(l, r, n, s, c = enamel, bottom = 2.421) {
+function hall(b: Build, walls: Walls) {
+  function room(
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    c = enamel,
+    bottom = 2.421,
+  ) {
     const w = r - l,
       d = s - n,
       x = (l + r) / 2,
@@ -75,7 +87,14 @@ function hall(b, walls) {
     b.walls.rect(x, z, w, d);
     b.box(x, 2.625, z, w + 0.04, 0.21, d + 0.04, hardware);
   }
-  function slab(l, r, n, s, y = level, holes = []) {
+  function slab(
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    y = level,
+    holes: number[][][] = [],
+  ) {
     b.floor(
       [
         [l, n],
@@ -102,7 +121,7 @@ function hall(b, walls) {
         [],
         true,
       );
-    const cap = (a, c, t, d) =>
+    const cap = (a: number, c: number, t: number, d: number) =>
       b.box((a + c) / 2, head, (t + d) / 2, c - a, 0.135, d - t, 0xeee8d9);
     if (l < 42.31 && r > 46.21 && n < -70.595 && s > -65.637) {
       cap(l, 42.31, n, s);
@@ -111,11 +130,18 @@ function hall(b, walls) {
       cap(42.31, 46.21, -65.637, s);
     } else cap(l, r, n, s);
   }
-  function label(x, z, a, n, y = level) {
+  function label(x: number, z: number, a: number, n: string, y = level) {
     const c = Math.cos(a),
       s = Math.sin(a);
-    const box = (u, v, r, w, h, d, color) =>
-      b.box(x + u * c + r * s, y + v, z - u * s + r * c, w, h, d, color, a);
+    const box = (
+      u: number,
+      v: number,
+      r: number,
+      w: number,
+      h: number,
+      d: number,
+      color: number,
+    ) => b.box(x + u * c + r * s, y + v, z - u * s + r * c, w, h, d, color, a);
     // The blocked office doors sit in dark, narrow pressed-steel jambs.
     // Keep only the latch and stop proud of the corridor wall.
     box(0, 1.086, 0.014, 1.026, 2.159, 0.068, hardware);
@@ -137,12 +163,12 @@ function hall(b, walls) {
       "#242628",
     );
   }
-  function downlight(x, z, a = 0) {
+  function downlight(x: number, z: number, a = 0) {
     b.box(x, 5.811, z, 2.48, 0.129, 0.395, trim, a);
     b.box(x, 5.728, z, 2.34, 0.04, 0.29, 0xffffff, a, 0, 0, t.lit);
   }
   // 2085, between the two raked lecture theatres.
-  firstFloor(b, walls, label);
+  (firstFloor as any)(b, walls, label);
   b.box(63.45, head, -66.903, 4, 0.133, 14.501, enamel);
   b.box(63.45, 0.046, -61.078, 3.79, 0.018, 2.187, 0x414347);
   b.sign(66.19, 1.438, -58.493, 0.295, 0.124, 0, "MC   2085", "#383937");
@@ -256,7 +282,7 @@ function hall(b, walls) {
     [55.13, "2036A"],
     [64.74, "2037"],
     [76.05, "2042"],
-  ])
+  ] as [number, string][])
     label(x, -125.46, Math.PI, n);
   label(46.64, -79.58, 0, "2003");
   for (const [z, n] of [
@@ -265,7 +291,7 @@ function hall(b, walls) {
     [-104.51, "2018"],
     [-92.82, "2014"],
     [-83.75, "2007"],
-  ])
+  ] as [number, string][])
     label(38.91, z, Math.PI / 2, n);
   for (const [z, n] of [
     [-123.51, "2041"],
@@ -273,7 +299,7 @@ function hall(b, walls) {
     [-104.87, "2052"],
     [-91.61, "2057"],
     [-82.56, "2059"],
-  ])
+  ] as [number, string][])
     label(82.11, z, -Math.PI / 2, n);
   for (const [x, z, a, title] of [
     [63.45, -79.58, 0, "←   2068   /   MC 3   /   Math C&D"],
@@ -281,7 +307,7 @@ function hall(b, walls) {
     [41.45, -144.24, -Math.PI / 2, "MC 2075   /   2072   →"],
     [46.49, -71.38, -Math.PI / 2, "←   2084   /   2093"],
     [63.45, -73.18, Math.PI, "EXIT"],
-  ]) {
+  ] as [number, number, number, string][]) {
     b.box(x, 5.374, z, 3.23, 0.495, 0.148, hardware, a);
     b.sign(
       x + 0.081 * Math.sin(a),
@@ -297,20 +323,28 @@ function hall(b, walls) {
 }
 // Keep the MC 03 drawing frame for the fit-out, and register the entire
 // floor including both shops in campus coordinates.
-function lounges(world) {
+function lounges(world: World) {
   const b = new Build(96),
-    actions = [],
-    layout = [];
+    actions: any[] = [],
+    layout: any[] = [];
   const h = 3.309;
-  const wall = (x, z, w, d, c = 0xebebe2, height = h) => {
+  const wall = (
+    x: number,
+    z: number,
+    w: number,
+    d: number,
+    c = 0xebebe2,
+    height = h,
+  ) => {
     b.box(x, height / 2, z, w, height, d, c);
     b.walls.rect(x, z, w, d, height > 1.61);
     if (height > 2.111)
       b.box(x, 0.061, z, w + 0.031, 0.122, d + 0.031, 0x3b3937);
   };
-  const table = (...p) => studyTable(b, layout, ...p);
-  const zone = (name, x, z) => actions.push({ name, x, z });
-  b.walls = floorWalls(world.walls.between(4.725, 8.772), mcGrid);
+  const table = (...p: any[]) => studyTable(b, layout, ...(p as [any, any]));
+  const zone = (name: string, x: number, z: number) =>
+    actions.push({ name, x, z });
+  b.walls = floorWalls(world.walls.between(4.725, 8.772), mcGrid) as any;
   const warm = t.terrazzo.clone();
   warm.color.setRGB(2.467, 3.171, 3.263);
   warm.roughness = 0.311;
@@ -378,7 +412,7 @@ function lounges(world) {
 
   // Staggered fixtures in the two long galleries, 3084, the west stair
   // and the shop aisles. No lamps above the void at the balcony.
-  const lamp = (x, z, a = 0) =>
+  const lamp = (x: number, z: number, a = 0) =>
     b.box(x, h - 0.051, z, 1.718, 0.093, 0.353, 0xffffff, a, 0, 0, t.lit);
   for (const x of [
     -30.455, -26.19, -21.924, -17.659, -13.394, -9.129, -4.864, -0.6, 3.665,
@@ -418,7 +452,7 @@ function lounges(world) {
   for (const [v, label] of [
     [8.13, "3001   Comfy Lounge"],
     [-11.81, "3002   Math C&D"],
-  ]) {
+  ] as [number, string][]) {
     b.sign(23.458, 2.843, v + 2.3, 3.071, 0.385, 0, label, "#782447");
     b.box(23.458, 2.849, v + 2.239, 3.098, 0.396, 0.111, 0x272726);
     b.sign(
@@ -463,7 +497,11 @@ function lounges(world) {
   group.position.set(x, third, z);
   return group;
 }
-export function installMath(world, loadChairs, register) {
+export function installMath(
+  world: World,
+  loadChairs?: (() => Promise<GLTF>) | undefined,
+  register?: (chairs: any) => void,
+) {
   const b = new Build();
   b.walls = world.walls.between(1.122, 4.016);
   hall(b, world.walls);
@@ -491,15 +529,15 @@ export function installMath(world, loadChairs, register) {
         return { mesh, x, z };
       }),
   );
-  let seats,
+  let seats: Group,
     requested = false;
-  function furnish(asset) {
+  function furnish(asset: GLTF) {
     if (seats) return;
     seats = loungeChairs(asset);
     upper.add(seats);
     register?.(seats);
   }
-  const update = (player) => {
+  const update = (player: Player) => {
     const near = Math.hypot(player.x - 60, player.z + 103) < 85;
     theatres(player);
     lower.visible = near;

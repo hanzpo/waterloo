@@ -1,5 +1,5 @@
 const black = 0x27292b;
-function bench(g, x, z) {
+function bench(g: any, x: number, z: number) {
   const a = [x, z + 0.94],
     b = [x, z - 0.94],
     f = g.face(a, b);
@@ -12,12 +12,12 @@ function bench(g, x, z) {
   }
   g.stop(a, b, 0.82, 0.22);
 }
-function waste(g, x, z) {
+function waste(g: any, x: number, z: number) {
   const f = g.face([x, z + 0.47], [x, z - 0.47]);
   f.box(0, 0.94, 0.02, 1, -0.26, 0.26, "trash", 0x202428, true);
   g.stop([x, z - 0.22], [x, z + 0.22], 1, 0.26);
 }
-function merchandise(g) {
+function merchandise(g: any) {
   for (const [l, n, tint] of [
     [1, 2, 0x7798ae],
     [6.16, 4, 0xc78177],
@@ -40,7 +40,7 @@ function merchandise(g) {
   waste(g, -3.78, 116.77);
   waste(g, -3.78, 82.68);
 }
-function screen(g, a, b, n, lights = 0, end = false) {
+function screen(g: any, a: number[], b: number[], n: number, lights = 0, end = false) {
   const f = g.face(a, b),
     w = f.length / n;
   for (let j = 0; j < n; j++) {
@@ -66,9 +66,9 @@ function screen(g, a, b, n, lights = 0, end = false) {
   if (end) g.block(b[0] - 0.032, b[1] - 0.032, b[0] + 0.032, b[1] + 0.032, 0.018, 1.525, black);
   g.stop(a, b, 1.5, 0.053);
 }
-function parasol(g, x, z, closed) {
+function parasol(g: any, x: number, z: number, closed: number | boolean) {
   g.block(x - 0.034, z - 0.034, x + 0.034, z + 0.034, 0.751, closed ? 2.84 : 2.6, black);
-  const loop = (r) =>
+  const loop = (r: number) =>
     Array.from({ length: 8 }, (_, i) => [
       x + Math.cos((i * Math.PI) / 4) * r,
       z - Math.sin((i * Math.PI) / 4) * r,
@@ -88,7 +88,7 @@ function parasol(g, x, z, closed) {
   }
   g.cap(top, h, black);
 }
-function patio(g) {
+function patio(g: any) {
   screen(g, [-30.67, 135.28], [-30.67, 138.5], 2);
   screen(g, [-30.67, 138.5], [-27.41, 140.52], 2);
   screen(g, [-27.41, 140.52], [-25.79, 140.52], 1, 0, true);
@@ -100,7 +100,7 @@ function patio(g) {
     [-16.47, 138.38, false],
     [-10.98, 138.38, false],
     [-6.68, 138.38, true],
-  ]) {
+  ] as [number, number, boolean][]) {
     g.block(x - 0.09, z - 0.09, x + 0.09, z + 0.09, 0.018, 0.765, black);
     g.block(x - 0.457, z - 0.457, x + 0.457, z + 0.457, 0.734, 0.794, black, "wood");
     g.deck(x - 0.457, z + 0.457, x + 0.457, z - 0.457, 0.734, black);
@@ -115,7 +115,7 @@ function patio(g) {
     g.stop([x, z - 0.6], [x, z + 0.6], 2.81, 0.46);
   }
 }
-function parkingLights(g) {
+function parkingLights(g: any) {
   for (const [x, z] of [
     [14.88, 34.52],
     [14.74, 83.01],
@@ -133,7 +133,7 @@ function parkingLights(g) {
     g.stop([x, z], [x, z], 12.6, 0.22);
   }
 }
-export function furniture(g) {
+export function furniture(g: any) {
   merchandise(g);
   patio(g);
   parkingLights(g);

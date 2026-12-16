@@ -1,3 +1,6 @@
+import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { World } from "./world.ts";
+import type { actorLibrary } from "./actor-library.ts";
 import * as T from "three";
 import { canvas } from "./build.ts";
 import { coffeeCounter } from "./economy.ts";
@@ -10,9 +13,9 @@ import { tapPhase, contactTime } from "./ion-fare.ts";
 import { barDetail } from "./davis-counter.ts";
 import { furnishRoom } from "./room-detail.ts";
 
-export function serving(pack) {
+export function serving(pack: string) {
   const result = new T.Group();
-  const add = (geometry, colour, x, y, z, map) => {
+  const add = (geometry: T.BoxGeometry | T.CylinderGeometry | T.SphereGeometry, colour: number, x: number, y: number, z: number, map?: T.CanvasTexture) => {
     const m = new T.Mesh(
       geometry,
       new T.MeshStandardMaterial({
@@ -113,19 +116,19 @@ export function serving(pack) {
   return result;
 }
 
-function cashier(group, cast, wardrobe) {
+function cashier(group: any, cast: ReturnType<typeof actorLibrary>, wardrobe: Record<string, T.Scene>) {
   const clerk = new Player();
   const actor = cast.make(appearance(2, 3, 3), false);
   const root = new T.Group();
   root.name = "Tim Hortons · counter service";
   root.add(actor.scene);
-  wardrobe.hook = actor.scene.getObjectByName("head");
+  wardrobe.hook = actor.scene.getObjectByName("head") as any;
   if (wardrobe.cap) wardrobe.hook.add(wardrobe.cap);
   group.add(root);
   clerk.place(206.976, -104.93, Math.PI);
   const pose = studentPose(actor, clerk, () => 0.046);
   let last = 0;
-  return (range, order, dt) => {
+  return (range: number, order: any, dt: number) => {
     root.visible = range < 22;
     if (!root.visible) return;
     last += dt;
@@ -161,6 +164,8 @@ function cashier(group, cast, wardrobe) {
   };
 }
 
+export interface Options { world: World; loader: GLTFLoader; cast: ReturnType<typeof actorLibrary>; p: Player; open: (title?: string) => void; panel: HTMLElement; button: (label: string, fn: any, gold?: boolean) => void; close: () => void; tone: (f: number, d: number, g?: number, wave?: string) => void; notify: (msg: any, time?: number) => void; balance: () => any; trouble: () => string | undefined; lacks: (cost: any) => Promise<string | undefined>; pay: (item: any) => Promise<boolean>; waiting: () => any; collect: () => Promise<boolean>; light: (root: any) => void }
+
 export function counterService({
   world,
   loader,
@@ -179,16 +184,16 @@ export function counterService({
   waiting,
   collect,
   light,
-}) {
+}: Options) {
   const store = coffeeCounter,
     till = coffeeTill(store);
-  const orders = new Map();
-  const wardrobe = {};
-  let clerk;
+  const orders = new Map<any, T.Group>();
+  const wardrobe: Record<string, T.Scene> = {};
+  let clerk: (range: any, order: any, dt: any) => void;
   furnishRoom(world, loader, {
     ...barDetail,
-    install(scene) {
-      const room = barDetail.install(scene, (cap) => {
+    install(scene: T.Group) {
+      const room = barDetail.install(scene, (cap: T.Scene) => {
         wardrobe.cap = cap;
         light(cap);
         wardrobe.hook?.add(cap);
@@ -228,16 +233,16 @@ export function counterService({
     }
     till.collect(p);
   }
-  async function contact(pad) {
+  async function contact(pad: { machine: boolean; x: any; z: any; y: number; nx: number; nz: number; item?: any }) {
     const result = till.contact(p, pad, balance());
     if (result === "paid") {
-      const order = till.order;
+      const order = till.order!;
       const delay = order.left;
       order.left = Infinity;
       if (!(await pay(pad.item.title))) return till.cancel(order);
       order.left = delay;
       tone(846, 0.17);
-      notify("Paid for order #" + till.order.number);
+      notify("Paid for order #" + till.order!.number);
     }
     if (result === "picked") {
       if (!(await collect())) return;
@@ -246,7 +251,7 @@ export function counterService({
       notify(pad.item.title + ". You run faster for 60 seconds.");
     }
   }
-  function update(dt) {
+  function update(dt: number) {
     const owed = !till.order && waiting();
     if (owed) till.restore(owed);
     const ready = till.step(dt);
@@ -257,7 +262,7 @@ export function counterService({
     const order = till.order;
     if (ready && range < 20) {
       tone(1220, 0.26, 0.03);
-      notify("Order #" + order.number + " is ready on the left");
+      notify("Order #" + order!.number + " is ready on the left");
     }
     if (range < 19 && !clerk) clerk = cashier(world.group, cast, wardrobe);
     clerk?.(range, order, dt);
@@ -265,14 +270,14 @@ export function counterService({
     if (range > 24) return;
     const hand = p.tap?.reader.collect && tapPhase(p.tap) >= contactTime;
     if (!hand && (!order || order.left > 0.42)) return;
-    const item = hand ? p.tap.reader.item : order.item;
+    const item = hand ? p.tap.reader.item : order!.item;
     if (!orders.has(item.pack)) {
       const pack = serving(item.pack);
       light(pack);
       world.group.add(pack);
       orders.set(item.pack, pack);
     }
-    const pack = orders.get(item.pack);
+    const pack = orders.get(item.pack)!;
     pack.visible = true;
     if (hand) {
       const h = holdOrder(tapPhase(p.tap), p.tap.reader);
@@ -289,7 +294,7 @@ export function counterService({
       );
       pack.rotation.set(h.pitch, p.angle, 0, "YXZ");
     } else {
-      const ready = smoothstep(1 - order.left / 0.42);
+      const ready = smoothstep(1 - order!.left / 0.42);
       pack.scale.setScalar(1);
       pack.rotation.set(0, 0, 0);
       pack.position.set(

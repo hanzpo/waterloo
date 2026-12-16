@@ -1,3 +1,6 @@
+import type { journey } from "./commuters.ts";
+import type { quadLane } from "./laurier-quad-walks.ts";
+import type { Car } from "./types.ts";
 import { damp, delta } from "./motion.ts";
 import { front } from "./coffee-order.ts";
 
@@ -76,19 +79,28 @@ const end = marks.at(-1);
 
 // Leave the opening through the first bend at full width. In the
 // longer stretch, each new student chooses their own stopping distance.
-function stop(rank, offset) {
+function stop(rank: number, offset: number) {
   return marks[till - rank] + (rank > 4 ? offset : 0);
 }
 
-function lane(s, stature) {
+export interface Pos {
+  x: number;
+  y: number;
+  z: number;
+  angle: number;
+  speed: number;
+  stance?: number;
+}
+
+function lane(s: number, stature: number) {
   const side = (Math.random() - 0.5) * 0.309;
   const glance = (Math.random() - 0.5) * 1.245;
   const lean = (Math.random() - 0.5) * 1.5;
   const pace = (1.259 + Math.random() * 0.283) * stature;
-  const pos = { x: 0, y: front.y, z: 0, angle: 0, speed: 0 };
+  const pos: Pos = { x: 0, y: front.y, z: 0, angle: 0, speed: 0 };
   let i = 1,
     idle = Math.random() * 23;
-  function sample(dt) {
+  function sample(dt: number) {
     while (i < path.length - 1 && s > marks[i]) i++;
     const [x, z] = path[i - 1],
       [u, v] = path[i];
@@ -129,7 +141,7 @@ function lane(s, stature) {
       return s;
     },
     at: () => pos,
-    step(dt) {
+    step(dt: number) {
       const left = Math.max(0, track.target - s);
       const goal = Math.min(pace, Math.sqrt(3.6 * left));
       pos.speed = damp(pos.speed, goal, 4.6, dt);
@@ -139,7 +151,7 @@ function lane(s, stature) {
       } else s += pos.speed * dt;
       sample(dt);
     },
-    keep(p, x, z) {
+    keep(p: Car, x: number, z: number) {
       // Preserve lane spacing when somebody passes with a shoulder bag.
       const limit = s >= order - 1 && s <= pickup + 1 ? 0.065 : 0.206;
       p.x = x + Math.max(-limit, Math.min(limit, p.x - x));
@@ -149,13 +161,32 @@ function lane(s, stature) {
   return track;
 }
 
-export const lineCapacity = (phone) => (phone ? 16 : 27);
+export const lineCapacity = (phone: boolean) => (phone ? 16 : 27);
 
-export function davisLine({ phone, free, start, release }) {
-  const customers = [];
+export function davisLine({
+  phone,
+  free,
+  start,
+  release,
+}: {
+  phone: boolean;
+  free: (player: Car) => any;
+  start: (slot: any, kind: string, lane: any) => any;
+  release: (slot: any) => void;
+}) {
+  const customers: {
+    slot: any;
+    track: any;
+    offset: number;
+    across: boolean;
+    leaving: boolean;
+    check: number;
+    time: number;
+    gap: number;
+  }[] = [];
   const limit = lineCapacity(phone);
   let incoming = 0;
-  function arrive(s, player, rank) {
+  function arrive(s: number, player: Car, rank?: number) {
     const slot = free(player);
     if (!slot) return;
     const offset = (Math.random() - 0.5) * 0.31;
@@ -178,7 +209,7 @@ export function davisLine({ phone, free, start, release }) {
       gap: 0.122 + Math.random() * 0.127,
     });
   }
-  return function update(dt, player) {
+  return function update(dt: number, player: Car) {
     if (
       !customers.length &&
       (Math.abs(player.x - 211.2) >= 42 || Math.abs(player.z + 111.8) >= 42)
@@ -241,7 +272,7 @@ export function davisLine({ phone, free, start, release }) {
         const gap = rank === 1 ? 1.32 : customer.gap;
         target = ahead >= next + gap ? next : stop(rank, customer.offset);
       }
-      track.target = Math.min(target, ahead - 0.795);
+      track.target = Math.min(target!, ahead - 0.795);
       ahead = s;
       customer.check = (customer.check + dt) % 15;
       track.cup = customer.leaving || (s === pickup && customer.time <= 0.53);

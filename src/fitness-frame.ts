@@ -1,6 +1,6 @@
 import { middle,weights,cardio } from "./fitness-floor.ts";
 
-export const gymColumns=[];
+export const gymColumns: number[][]=[];
 for(const v of [-4.82,1.041,6.894,12.755]) {
  for(const [u,w] of [[25.983,.54],[30.66,.567],[35.633,.438]]){
    gymColumns.push([u,v,cardio,3.58,w,.349]);
@@ -9,15 +9,15 @@ for(const v of [-4.82,1.041,6.894,12.755]) {
 }
 for(const [u,v] of [[26.132,-10.673],[30.672,-10.673],[35.535,-10.673]])
  gymColumns.push([u,v,middle,.354,.677,.659]);
-for(const [u,axis] of [[36.04,[-8.39,-2.401,3.448,9.547]],[41.617,[-8.39,-2.4,3.452,9.565,15.433]]]){
+for(const [u,axis] of [[36.04,[-8.39,-2.401,3.448,9.547]],[41.617,[-8.39,-2.4,3.452,9.565,15.433]]] as [number, number[]][]){
  for(const v of axis)gymColumns.push([u,v,cardio,3.756,u<37?.317:.473,.49]);
 }
-for(const [u,axis] of [[41.523,[-2.364,3.605,9.612,15.688]],[47.394,[-2.364,3.605]]])
+for(const [u,axis] of [[41.523,[-2.364,3.605,9.612,15.688]],[47.394,[-2.364,3.605]]] as [number, number[]][])
  for(const v of axis)gymColumns.push([u,v,weights,.33,.468,.468]);
 
 // Recessed linear LEDs are parallel to the main run in the two new
 // sections. The old building has a separate suspended lighting track.
-export const gymLights=[];
+export const gymLights: number[][]=[];
 for(const u of [27.258,30.029,33.442,35.466]){
  for(const [v,d] of [[-7.791,4.639],[-1.964,4.877],[3.893,4.838],[9.745,4.848],[15.263,4.593]])
   gymLights.push([u,v,3.249,d]);

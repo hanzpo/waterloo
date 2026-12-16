@@ -18,9 +18,19 @@ import { cleanName } from "./session.ts";
 
 // A new account keeps what the guest had, up to a limit. After that the
 // browser can only change the name and the look.
-export function settle(saved, input, now) {
-  const name = cleanName(input?.name) || saved?.name || "";
-  const look = validLook(input?.look) ? input.look : (saved?.look ?? null);
+export function settle(
+  saved: { name: string; look: number; money: number; at: number } | null,
+  input: {
+    money?: string | number;
+    name?: string;
+    look?: number;
+    site?: string;
+    action?: any;
+  },
+  now: number,
+) {
+  const name = cleanName(input?.name!) || saved?.name || "";
+  const look = validLook(input?.look!) ? input.look : (saved?.look ?? null);
   if (saved) return { ...saved, name, look, at: now };
   const carried = Number(input?.money ?? startingMoney);
   const money =
@@ -28,10 +38,23 @@ export function settle(saved, input, now) {
   return { name, look, money, at: now };
 }
 
-function study(profile, { site }, now) {
+function study(
+  profile: {
+    name: string;
+    look: number;
+    money: number;
+    at: number;
+    studied?: any;
+  },
+  { site }: { site: string },
+  now: number,
+) {
   if (!studySites.has(site)) return { error: "You cannot study here" };
   const here = profile.studied?.[site] ?? -Infinity;
-  const last = Math.max(-Infinity, ...Object.values(profile.studied ?? {}));
+  const last = Math.max(
+    -Infinity,
+    ...(Object.values(profile.studied ?? {}) as any),
+  );
   if (now - here < studyRest || now - last < studyGap)
     return { error: "Take a break and come back in a minute" };
   return {
@@ -46,7 +69,7 @@ function study(profile, { site }, now) {
 
 const tooPoor = "Not enough money. Study in a building to earn $5.";
 
-function order(profile, { store, item }) {
+function order(profile: any, { store, item }: { store: string; item: string }) {
   const cost = priceOf(store, item);
   if (cost === undefined) return { error: "That item is not for sale" };
   const left = cents(profile.money) - cents(cost);
@@ -62,7 +85,7 @@ function order(profile, { store, item }) {
   };
 }
 
-function coffee(profile, { item }) {
+function coffee(profile: any, { item }: { item: string }) {
   if (!coffees.has(item)) return { error: "That item is not for sale" };
   if (coffees.has(profile.coffee))
     return { error: "Pick up your last order first" };
@@ -71,18 +94,18 @@ function coffee(profile, { item }) {
   return { ...paid, profile: { ...paid.profile, coffee: item } };
 }
 
-function collect(profile) {
+function collect(profile: any) {
   const { coffee: item, ...rest } = profile;
   if (!item) return { error: "You already picked up that order" };
   return { profile: rest, item };
 }
 
-function feed(profile) {
+function feed(profile: any) {
   if (!profile.bread) return { error: "You have no bread left" };
   return { profile: { ...profile, bread: profile.bread - 1 } };
 }
 
-function take(profile, { item }) {
+function take(profile: any, { item }: { item: string }) {
   if (!freeItems.has(item)) return { error: "You cannot take that" };
   const items = profile.items ?? [];
   if (items.includes(item)) return { profile };
@@ -96,16 +119,20 @@ const actions = new Map([
   ["collect", collect],
   ["feed", feed],
   ["take", take],
-]);
+] as any);
 
 // The only way money moves. The server runs it for accounts and the browser
 // runs it for guests. An entry describes the change for the payment record.
-export function updateAccount(saved, input, now) {
+export function updateAccount(
+  saved: any,
+  input: { site: string; action?: any },
+  now: number,
+) {
   if (!input?.action) return { profile: settle(saved, input, now) };
   const act = actions.get(input.action);
   if (!act) return { error: "Unknown transaction" };
   const before = saved ?? settle(null, {}, now);
-  const { profile, item = null, error } = act(before, input, now);
+  const { profile, item = null, error } = (act as any)(before, input, now);
   if (error) return { error };
   if (profile === before) return { profile };
   return {
@@ -121,11 +148,11 @@ export function updateAccount(saved, input, now) {
 const signedOut = "You are signed out. Sign in to save your progress.";
 export const notAnswering = "Your account is not answering. Try again soon.";
 
-const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 // Null means the account did not answer. Only the server can say that the
 // player is signed out.
-async function readAccount(waits) {
+async function readAccount(waits: number[]) {
   for (const wait of waits) {
     try {
       const r = await fetch("/account", {
@@ -151,7 +178,18 @@ export async function awaitAccount() {
 
 // Asks until the account answers. Retries reuse the request id, so a lost
 // reply never pays or charges twice.
-async function post(input, late) {
+async function post(
+  input: {
+    action?: string;
+    name?: string;
+    look?: string | number;
+    money?: any;
+    site?: any;
+    item?: string;
+    id?: string;
+  },
+  late: () => void,
+) {
   const body = JSON.stringify(input);
   for (let tries = 1; ; tries++) {
     try {
@@ -173,22 +211,26 @@ async function post(input, late) {
 
 // Until the account answers there is no balance, and nothing can be earned
 // or spent.
-export function wallet(display, expired, notify) {
-  let account = null,
-    profile = null,
+export function wallet(
+  display: (value0: any) => void,
+  expired: () => boolean,
+  notify: (msg: any, time?: number) => void,
+) {
+  let account: any = null,
+    profile: any = null,
     opening = false,
     stuck = false,
     feeding = 0,
     collecting = false,
-    queue = Promise.resolve();
-  const orders = new Set();
+    queue: Promise<string | void> = Promise.resolve();
+  const orders = new Set<string>();
   const show = () =>
     display({
       money: profile?.money ?? null,
       bread: Math.max(0, (profile?.bread ?? 0) - feeding),
       items: profile?.items ?? [],
     });
-  function connect(answer) {
+  function connect(answer: any) {
     account = answer;
     opening = account.signedIn && !account.profile;
     const carried = sessionStorage.getItem("guestMoney");
@@ -198,12 +240,12 @@ export function wallet(display, expired, notify) {
     if (!opening) sessionStorage.removeItem("guestMoney");
     show();
   }
-  function keepOnDevice(input) {
+  function keepOnDevice(input: any) {
     const { profile: next, error } = updateAccount(profile, input, Date.now());
     if (error) return error;
     profile = next;
   }
-  async function keepOnAccount(input) {
+  async function keepOnAccount(input: any): Promise<any> {
     if (opening && input.action) {
       const error = await keepOnAccount({ money: profile.money });
       if (error) return error;
@@ -232,14 +274,28 @@ export function wallet(display, expired, notify) {
     if (opening) sessionStorage.removeItem("guestMoney");
     opening = false;
   }
-  async function submit(input) {
+  async function submit(input: {
+    action?: string;
+    name?: string;
+    look?: string | number;
+    money?: any;
+    site?: any;
+    item?: string;
+  }) {
     const error = await (account.signedIn ? keepOnAccount : keepOnDevice)(
       input,
     );
     show();
     return error;
   }
-  function send(input) {
+  function send(input: {
+    action?: string;
+    name?: string;
+    look?: string | number;
+    money?: any;
+    site?: any;
+    item?: string;
+  }) {
     if (!account || (stuck && input.action))
       return Promise.resolve(notAnswering);
     queue = queue.then(() => submit(input));
@@ -257,13 +313,13 @@ export function wallet(display, expired, notify) {
     show();
   }
   // Another tab or device may have earned money since the last answer.
-  async function lacks(cost) {
+  async function lacks(cost: number) {
     if (!account || stuck) return notAnswering;
     if (profile.money >= cost) return;
     queue = queue.then(refresh);
     return (await queue) || (profile.money < cost ? tooPoor : undefined);
   }
-  async function purchase(input) {
+  async function purchase(input: { action: string; store?: any; item: any }) {
     const key = JSON.stringify(input);
     if (orders.has(key)) return "That order is still on its way";
     orders.add(key);
@@ -294,16 +350,18 @@ export function wallet(display, expired, notify) {
     get trouble() {
       return account && !stuck ? undefined : notAnswering;
     },
-    save: (name, look) => send({ name, look, money: profile?.money }),
-    study: (site) => send({ action: "study", site }),
-    order: (store, item) => purchase({ action: "order", store, item }),
-    buyCoffee: (item) => purchase({ action: "coffee", item }),
+    save: (name: string, look: string | number) =>
+      send({ name, look, money: profile?.money }),
+    study: (site: string) => send({ action: "study", site }),
+    order: (store: string, item: string) =>
+      purchase({ action: "order", store, item }),
+    buyCoffee: (item: any) => purchase({ action: "coffee", item }),
     get coffee() {
       return (!collecting && profile?.coffee) || null;
     },
     collect,
     feed,
-    take: (item) => send({ action: "take", item }),
+    take: (item: string) => send({ action: "take", item }),
     lacks,
   };
 }

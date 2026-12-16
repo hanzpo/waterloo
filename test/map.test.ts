@@ -12,7 +12,7 @@ test("the open map zooms around the pointer and stops at the city limits", () =>
     [483, 190],
   ]) {
     const view = mapView(w, h);
-    view.fit(...districts.Plaza);
+    view.fit(...(districts.Plaza as [number, number, number, number]));
     const anchor = view.at(145, 120);
     view.zoom(2, 145, 120);
     assert.ok(
@@ -35,15 +35,15 @@ test("two-finger zoom pans without selecting a destination on release", () => {
     setPointerCapture() {},
   };
   const view = mapView(480, 300);
-  const picks = [];
+  const picks: any[] = [];
   mapGestures(
     c,
     view,
     () => {},
     (...pt) => picks.push(pt),
   );
-  const send = (type, pointerId, x) =>
-    c["on" + type]({
+  const send = (type: string, pointerId: number, x: number) =>
+    (c[("on" + type) as keyof typeof c] as any)({
       type,
       pointerId,
       clientX: x + 17,

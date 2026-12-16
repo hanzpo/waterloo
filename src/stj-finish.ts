@@ -1,3 +1,5 @@
+import type { SceneMesh } from "./types.ts";
+import type { CanvasTexture, MeshStandardMaterial } from "three";
 import { RepeatWrapping } from "three";
 import { maple } from "./door-panels.ts";
 import { canvas } from "./build.ts";
@@ -5,14 +7,27 @@ import { canvas } from "./build.ts";
 // The two residence halls have different arrangements of the same bedroom
 // lights. Each group includes its metal infill and both blind tracks. The
 // lower rows hold lettering and small details for the public rooms.
-let sheet, leadlights, flutes;
-function joinery(material) {
+let sheet: CanvasTexture, leadlights: CanvasTexture, flutes: CanvasTexture;
+function joinery(material: MeshStandardMaterial) {
   const map = (sheet ??= canvas(1024, 1024, (g) => {
-    function rect(x, y, w, h, color) {
+    function rect(
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      color: string | CanvasGradient,
+    ) {
       g.fillStyle = color;
       g.fillRect(x, y, w, h);
     }
-    const center = (s, x, y, size, width, c) => {
+    const center = (
+      s: string,
+      x: number,
+      y: number,
+      size: number,
+      width: number,
+      c: string,
+    ) => {
       g.fillStyle = c;
       g.font = "bold " + size + "px Arial";
       g.textAlign = "center";
@@ -215,18 +230,18 @@ function joinery(material) {
       g.strokeStyle = "#24292f";
       g.lineWidth = 2.8;
       g.lineJoin = "round";
-      function tile(fill) {
+      function tile(fill: string) {
         g.closePath();
         g.fillStyle = fill;
         g.fill();
         g.stroke();
       }
-      function panel(color, ...points) {
+      function panel(color: string, ...points: number[][]) {
         g.beginPath();
         for (const [x, y] of points) g.lineTo(x, y);
         tile(color);
       }
-      function roundel(x, y, r, color) {
+      function roundel(x: number, y: number, r: number, color: string) {
         g.beginPath();
         g.arc(x, y, r, 0, Math.PI * 2);
         tile(color);
@@ -418,7 +433,11 @@ function joinery(material) {
 }
 
 // The site and hall finish names come from the editable Blender collections.
-export function stjFinish(mesh, name, tx) {
+export function stjFinish(
+  mesh: SceneMesh,
+  name: string,
+  tx: Record<string, MeshStandardMaterial>,
+) {
   if (name === "St Jerome • joinery") return joinery(mesh.material);
   if (name === "St Jerome • maple") {
     mesh.material = maple().clone();
@@ -462,7 +481,13 @@ export function stjFinish(mesh, name, tx) {
   if (name === "St Jerome • russet" || name === "St Jerome • brown") {
     const red = name === "St Jerome • russet";
     const wall = tx.brick.clone();
-    wall.color.setRGB(...(red ? [1.23, 0.98, 1.14] : [0.966, 1.307, 1.287]));
+    wall.color.setRGB(
+      ...((red ? [1.23, 0.98, 1.14] : [0.966, 1.307, 1.287]) as [
+        number,
+        number,
+        number,
+      ]),
+    );
     wall.normalScale.setScalar(0.28);
     mesh.material = wall;
   } else if (name === "St Jerome • asphalt") {

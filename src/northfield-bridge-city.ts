@@ -22,7 +22,7 @@ const replaced = new Set([
   3344225431, 1593590007, 2720002139, 3421249631, 2047231935, 998339375, 1740243927,
 ]);
 
-export function northfieldApproaches(key, rows) {
+export function northfieldApproaches(key: string, rows: number[][]) {
   if (key !== "3_-7" && key !== "4_-7" && key !== "4_-8") return rows;
   const origin = key.split("_").map((n) => tileSize * Number(n));
   return rows.map((row) => {
@@ -31,10 +31,10 @@ export function northfieldApproaches(key, rows) {
     const part = tails.get(id);
     if (!part) return row;
     const [count, pair] = part;
-    const end = pair ? worldPoint(pair[0].map((v, i) => (v + pair[1][i]) / 2))
+    const end = pair ? worldPoint((pair as any)[0].map((v: number, i: number) => (v + (pair as any)[1][i]) / 2))
       .map((v, i) => (v - origin[i]) * 10) : [];
-    return count > 0
-      ? [...row.slice(0, count + 1), ...end]
-      : [row[0], ...end, ...row.slice(count)];
+    return (count as number) > 0
+      ? [...row.slice(0, (count as number) + 1), ...end]
+      : [row[0], ...end, ...row.slice(count as any)];
   });
 }

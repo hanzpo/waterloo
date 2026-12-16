@@ -1,12 +1,25 @@
+import type { Build } from "./build.ts";
 import { biologyFloors } from "./science-levels.ts";
 import { biologyOneWells } from "./biology-one-floor.ts";
 import { outlets } from "./directory.ts";
 
-export function biologyOneSigns(b) {
+export function biologyOneSigns(b: Build) {
   const [g, m, h] = biologyFloors;
   const { PI } = Math;
-  function fascia(x, y, z, a, w, label, c = 0x2c353e) {
-    const p = (d) => [x + Math.sin(a) * d, y, z + Math.cos(a) * d];
+  function fascia(
+    x: number,
+    y: number,
+    z: number,
+    a: number,
+    w: number,
+    label: string,
+    c = 0x2c353e,
+  ) {
+    const p = (d: number): [number, number, number] => [
+      x + Math.sin(a) * d,
+      y,
+      z + Math.cos(a) * d,
+    ];
     b.box(...p(0.017), w, 0.281, 0.037, c, a);
     b.sign(...p(0.039), w - 0.019, 0.251, a, label);
   }

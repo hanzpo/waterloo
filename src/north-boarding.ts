@@ -2,7 +2,7 @@
 // Federation Hall. v increases across the boarding edge onto the sidewalk.
 const c = 0.5298542782272302,
   s = 0.8480887004578597;
-export const clubPoint = (u, v) => [
+export const clubPoint = (u: number, v: number): [number, number] => [
   -201.8 + c * u + s * v,
   -329.89 - s * u + c * v,
 ];
@@ -21,17 +21,17 @@ export const landing = [
   [8.575, 5.499, 8.553, 0.064],
   [10.361, 5.591, 8.655, 0.034],
 ];
-export function clubLandingY(x, z) {
+export function clubLandingY(x: number, z: number) {
   if (x < -205 || x > -187 || z < -337 || z > -309) return;
   const u = (x + 201.8) * c - (z + 329.89) * s;
-  if (u <= landing[0][0] || u >= landing.at(-1)[0]) return;
+  if (u <= landing[0][0] || u >= landing.at(-1)![0]) return;
   const v = (x + 201.8) * s + (z + 329.89) * c;
   let i = 1;
   while (u > landing[i][0]) i++;
   const a = landing[i - 1],
     q = landing[i];
   const t = (u - a[0]) / (q[0] - a[0]);
-  const lerp = (k) => a[k] + t * (q[k] - a[k]);
+  const lerp = (k: number) => a[k] + t * (q[k] - a[k]);
   const verge = lerp(2);
   // Follow the change in level over a shoe-length on either side of a
   // lip. There is uninterrupted concrete under the shelter itself.

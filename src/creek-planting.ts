@@ -1,3 +1,6 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { World } from "./world.ts";
+
 import { towerFlowers } from "./uwp-planting.ts";
 import { unitedFlowers } from "./united-grounds.ts";
 import { clinicBanks } from "./hs-site.ts";
@@ -11,10 +14,10 @@ import { placeCopies } from "./set-dressing.ts";
 
 // Island of sedge and late-summer flowers at the end of each timber rail.
 // The last column is the root elevation on the sloping bank, in metres.
-export function plantBanks(world, [reed, sedge, blooms, berries, rock, brush]) {
+export function plantBanks(world: World, [reed, sedge, blooms, berries, rock, brush]: [...GLTF[], GLTF]) {
   chemistryBeds(world, brush, berries);
   courtPlants(world, [sedge, berries, brush], placeCopies);
-  const set = (model, width, points, range, tint) => {
+  const set = (model: any, width: number, points: number[][], range: number, tint?: number[]) => {
     const batch = placeCopies(
       world,
       model,
@@ -30,7 +33,7 @@ export function plantBanks(world, [reed, sedge, blooms, berries, rock, brush]) {
             : 1,
     );
     batch.userData.range = range;
-    for (const { material, userData } of batch.children) {
+    for (const { material, userData } of batch.children as any[]) {
       if (userData.drawOnly) continue;
       if (tint) material.color.setRGB(...tint);
       if (material.alphaTest)
@@ -336,8 +339,8 @@ export function plantBanks(world, [reed, sedge, blooms, berries, rock, brush]) {
 
 // The low cover stays beneath the sill. At each return there is a
 // taller strip of old ivy and a clipped shrub at the edge of the drive.
-function chemistryBeds(world, brush, berries) {
-  const bed = (model, size, scale, points) => {
+function chemistryBeds(world: World, brush: any, berries: any) {
+  const bed = (model: any, size: number, scale: number, points: number[][]) => {
     const g = placeCopies(
       world,
       model,
@@ -347,7 +350,7 @@ function chemistryBeds(world, brush, berries) {
         a,
         w,
         null,
-        chemistryGrade(x, z) - 0.069,
+        chemistryGrade(x, z)! - 0.069,
       ]),
       size,
       "x",
@@ -392,8 +395,8 @@ function chemistryBeds(world, brush, berries) {
 
 // The water visible on the aerial sits in two pools. The narrower
 // depression to the south of them is almost entirely hidden in scrub.
-function railwayPond(set, brush, reed, sedge, blooms) {
-  const bank = (spots, depth) =>
+function railwayPond(set: (model: any, width: number, points: number[][], range: number, tint?: number[]) => void, brush: any, reed: any, sedge: any, blooms: any) {
+  const bank = (spots: number[][], depth: number) =>
     spots.map(([x, z, a, s]) => [x, z, a, s, eastGrade(x, z) - depth]);
   set(
     reed,

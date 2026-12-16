@@ -16,16 +16,16 @@ import { site, northLot } from "../src/uptown-plan.ts";
 import { axes } from "../src/plan.ts";
 import land from "../src/ion-uptown-land.json" with { type: "json" };
 
-const read = (file) =>
+const read = (file: string) =>
   JSON.parse(
-    readFileSync(new URL("../public/" + file + ".json", import.meta.url)),
+    readFileSync(new URL("../public/" + file + ".json", import.meta.url)) as any,
   );
 const index = read("city/index");
 const tiles = {};
 const west = {};
 const kingNorth = process.argv.includes("--king-north");
 for (const key of index.tiles) {
-  const [x, z] = key.split("_").map((v) => +v * tileSize);
+  const [x, z] = key.split("_").map((v: number) => +v * tileSize);
   // Include the surrounding blocks for joins, even when the tile holding
   // a long approach is well beyond the edge of the detailed street area.
   let target = tiles;
@@ -58,21 +58,21 @@ for (const key of index.tiles) {
   const data = target === west
     ? boardwalkPlazaTile(key, boardwalkTile(key, layout))
     : layout;
-  target[key] = {
+  (target as any)[key] = {
     b: data.b,
     buildings: data.b.map(wayID),
     entrances: cityEntrances(key, data, [x, z]),
     r: data.r,
     ids: data.r.map(wayID),
-    old: raw.b.filter((r) => !data.b.includes(r)),
+    old: raw.b.filter((r: number[]) => !data.b.includes(r)),
   };
 }
 const square = axes(1195.4, 1458.5, -Math.PI / 2 - 0.268);
-const junction = paving.map((r) => r[5].map((p) => kingUniversity.point(...p)));
+const junction = paving.map((r) => r[5].map((p) => kingUniversity.point(...(p as [number]))));
 const reserves = [
   parkBoundary,
   northLot,
-  site.map((p) => square.point(...p)),
+  site.map((p) => square.point(...(p as [number]))),
   ...junction,
   ...land.rings
     .slice(0, land.paving)

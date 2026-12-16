@@ -1,3 +1,5 @@
+import type { Vector3 } from "three";
+import type { Player } from "./motion.ts";
 import {
   basement,
   beneathLibrary,
@@ -7,7 +9,7 @@ import {
 // Both lower flights have a circulation route directly under the upper
 // treads. A ground sample from a camera two metres away can select the
 // wrong floor. Project the arm along the flight the player is actually on.
-export function libraryCamera(p, cam, requested) {
+export function libraryCamera(p: Player, cam: Vector3, requested: number) {
   if (p.y > 0.215 || !beneathLibrary(p.x, p.z)) return;
   for (const f of lowerFlights) {
     const [start, mid] = f.at(0, 0);
@@ -21,7 +23,7 @@ export function libraryCamera(p, cam, requested) {
       continue;
     const expected = f.surface(playerStation);
     if (Math.abs(expected - p.y) > 0.14) continue;
-    const evalDeck = (x) => (x - start) * along;
+    const evalDeck = (x: number) => (x - start) * along;
     const station = evalDeck(cam.x);
     // If the line would go sideways through the edge of the upper slab,
     // draw the camera in before it reaches the side rail.

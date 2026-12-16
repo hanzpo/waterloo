@@ -1,3 +1,7 @@
+import type { Walls } from "./motion.ts";
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { clubs } from "./stc-clubs.ts";
 import { clubPanels } from "./club-posters.ts";
 import { biologyClassrooms } from "./biology-classrooms.ts";
@@ -23,8 +27,21 @@ const silver = 0xafb6b5,
   night = 0x162235,
   timber = 0xb68757;
 
-function label(b, x, y, z, r, w, text, light = false) {
-  const front = (d) => [x + d * Math.sin(r), y, z + d * Math.cos(r)];
+function label(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  w: number,
+  text: string,
+  light = false,
+) {
+  const front = (d: number): [number, number, number] => [
+    x + d * Math.sin(r),
+    y,
+    z + d * Math.cos(r),
+  ];
   b.box(...front(0.008), w, 0.326, 0.069, light ? 0xdddcd6 : night, r);
   b.sign(
     ...front(0.047),
@@ -36,21 +53,21 @@ function label(b, x, y, z, r, w, text, light = false) {
     light ? "#dddcd6" : "#162235",
   );
 }
-export function science(b, data) {
+export function science(b: Build, data: Campus) {
   scienceWalls(b.walls);
   scienceCourt(b, data);
   biologyOneSigns(b);
   biologyClassrooms(b);
   biologySigns(b);
   for (const f of scienceStairs) staircase(b, f);
-  for (const [a, q, y] of rails) rail(b, a, q, y);
+  for (const [a, q, y] of rails) rail(b, a, q, y as number);
   for (const [x, z, r, w] of [
     [-18.503, 43.406, -PI / 2, 4.079],
     [43.85, 93.656, 0, 3.641],
   ]) {
     label(b, x, g + 2.766, z, r, w, "SCIENCE TEACHING COMPLEX");
   }
-  const mat = (x, z, w, d) =>
+  const mat = (x: number, z: number, w: number, d: number) =>
     b.floor(
       [
         [x, z],
@@ -109,7 +126,7 @@ export function science(b, data) {
     }
   }
   for (const [name, x, z, y, r] of closedRooms) {
-    const section = site(b, axes(x, z, r));
+    const section = site(b, axes(x, z as number, r as number));
     section.box(0, y + 1.113, 0, 1.083, 2.225, 0.068, 0x6d6d6b);
     section.box(0, y + 1.081, 0.048, 0.957, 2.132, 0.064, 0xc89b65);
     section.box(0.321, y + 1.062, 0.117, 0.181, 0.026, 0.123, silver);
@@ -123,7 +140,7 @@ export function science(b, data) {
   scienceCoffee(b.raised(scienceDatum), b.walls.between(g - 0.31, g + 2.11));
   exhibits(b, basement);
 }
-function scienceCoffee(b, floor) {
+function scienceCoffee(b: Build, floor: Walls) {
   // Side-facing espresso bar beside the door. The north side is kept clear
   // for the approach from the student club hallway.
   const store = outlets.STC[0];
@@ -140,16 +157,33 @@ function scienceCoffee(b, floor) {
   floor.rect(21.435, 76.405, 3.474, 5.818);
   const scene = axes(20.311, 76.412, -PI / 2);
   const work = site(b, scene);
-  const point = (u, v) => scene.point(0.871 * u, v);
-  const box = (u, y, v, w, h, d, ...more) =>
-    work.box(0.871 * u, y, v, 0.871 * w, h, d, ...more);
-  const pole = (u, y, v, ...more) => work.pole(0.871 * u, y, v, ...more);
+  const point = (u: number, v: number) => scene.point(0.871 * u, v);
+  const box = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    ...more: (number | MeshStandardMaterial)[]
+  ) =>
+    work.box(
+      0.871 * u,
+      y,
+      v,
+      0.871 * w,
+      h,
+      d,
+      ...(more as [number | MeshStandardMaterial]),
+    );
+  const pole = (u: number, y: number, v: number, ...more: number[]) =>
+    work.pole(0.871 * u, y, v, ...(more as [number, number, number]));
   const dark = 0x251e1d,
     dry = 0x4e382c,
     chestnut = 0x865f45,
     milk = 0xe9dfc6,
     green = 0x11604b;
-  const fixture = (u, v, y) => {
+  const fixture = (u: number, v: number, y: number) => {
     pole(u, y, v, 0.169, 0.066, dark);
     const [x, z] = point(u, v);
     b.pole(x, y - 0.038, z, 0.134, 0.021, white, 0, 0, 0, t.lit);
@@ -200,7 +234,7 @@ function scienceCoffee(b, floor) {
   // Shallow bow in plan. Individual enamel letters follow the curve instead
   // of a flat sign that would sit proud at both ends.
   const letters = "STARBUCKS COFFEE";
-  const arc = (u) => 0.783 - 0.029 * u * u;
+  const arc = (u: number) => 0.783 - 0.029 * u * u;
   for (let i = 0; i < letters.length; i++) {
     const u = 0.361 * (i - 7.5),
       a = Math.atan(0.058 * u);
@@ -229,7 +263,7 @@ function scienceCoffee(b, floor) {
     },
     1536,
   );
-  const geo = new label.geometry.constructor(5.019, 0.412, 32, 1);
+  const geo = new (label.geometry.constructor as any)(5.019, 0.412, 32, 1);
   label.geometry.dispose();
   label.geometry = geo;
   const loc = geo.getAttribute("position");

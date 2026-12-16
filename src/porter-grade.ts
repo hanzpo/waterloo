@@ -65,7 +65,7 @@ export const hillCut = [
 ];
 // The two triangles share the NW–SE diagonal. Use that diagonal for
 // interpolation under the character, paths and planting as well.
-export function westGrade(x, z) {
+export function westGrade(x: number, z: number) {
   if (x < 1.87 || x > 94 || z < 119.49 || z > 216 || (x > 36.37 && z > 163.803))
     return;
   let i = 0,

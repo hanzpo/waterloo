@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { furnish } from "./furnishings.ts";
 import * as T from "three";
 import { davisCounter } from "./davis-counter.ts";
@@ -8,15 +9,15 @@ const metal = 0x343335,
   oak = 0xa66e41,
   ivory = 0xede6d6,
   chrome = 0x999ea2;
-const paint = (s) => parseInt(s.paint.slice(1), 16);
-const ink = (s) => parseInt(s.ink.slice(1), 16);
-const base = (s) =>
+const paint = (s: any) => parseInt(s.paint.slice(1), 16);
+const ink = (s: any) => parseInt(s.ink.slice(1), 16);
+const base = (s: any) =>
   s.kind === "tim" || s.kind === "pub"
     ? 0x563928
     : s.kind === "coffee"
       ? 0x957658
       : paint(s);
-const coffee = (s) => ["tim", "tea", "coffee"].includes(s.kind);
+const coffee = (s: any) => ["tim", "tea", "coffee"].includes(s.kind);
 
 // Keep the two former map spellings so their original footprints are
 // suppressed when the shop directory uses the photographed names.
@@ -25,16 +26,24 @@ const names = new Set([
   "Tandoori Zaoka",
   "The Friendly Vapour",
 ]);
-export function plazaShell(name, p) {
+export function plazaShell(name: string, p: number[][]) {
   return p[0][0] > 375 && names.has(name);
 }
-function lettering(g, w, h, s) {
+function lettering(g: CanvasRenderingContext2D, w: number, h: number, s: any) {
   const { name, kind, subtitle, paint, ink } = s;
   g.fillStyle = paint;
   g.fillRect(0, 0, w, h);
   g.textAlign = "center";
   g.textBaseline = "middle";
-  const title = (str, x, y, size, family, color, max = 0.94 * w) => {
+  const title = (
+    str: string,
+    x: number,
+    y: number,
+    size: number,
+    family: string,
+    color: string,
+    max = 0.94 * w,
+  ) => {
     g.fillStyle = color;
     g.font = family.replace("!", size + "px");
     g.fillText(str, w * x, h * y, max);
@@ -116,19 +125,54 @@ function lettering(g, w, h, s) {
   }
 }
 // Counter components use shop-local metres. All counters are approachable on +Z.
-export function counter(b, s, x, z, w, face = 0) {
+export function counter(
+  b: Build,
+  s: any,
+  x: number,
+  z: number,
+  w: number,
+  face = 0,
+) {
   const c = Math.cos(face),
     r = Math.sin(face);
-  const at = (u, d) => [x + u * c + d * r, z - u * r + d * c];
-  function box(u, y, d, W, H, D, col, m) {
+  const at = (u: number, d: number): [number, number] => [
+    x + u * c + d * r,
+    z - u * r + d * c,
+  ];
+  function box(
+    u: number,
+    y: number,
+    d: number,
+    W: number,
+    H: number,
+    D: number,
+    col: number,
+    m?: T.MeshStandardMaterial,
+  ) {
     const [X, Z] = at(u, d);
     b.box(X, y, Z, W, H, D, col, face, 0, 0, m);
   }
-  function pole(u, y, d, D, H, col, m) {
+  function pole(
+    u: number,
+    y: number,
+    d: number,
+    D: number,
+    H: number,
+    col: number,
+    m?: T.MeshStandardMaterial,
+  ) {
     const [X, Z] = at(u, d);
     b.pole(X, y, Z, D, H, col, 0, 0, 0, m);
   }
-  const screen = (u, y, d, W, H, draw, px = 512) => {
+  const screen = (
+    u: number,
+    y: number,
+    d: number,
+    W: number,
+    H: number,
+    draw: (g: any, W: any, H: any) => void,
+    px = 512,
+  ) => {
     const [X, Z] = at(u, d);
     b.panel(X, y, Z, W, H, face, draw, px);
   };
@@ -145,7 +189,8 @@ export function counter(b, s, x, z, w, face = 0) {
     0.475,
     Math.min(w - 0.2, 6.1),
     0.71,
-    (g, W, H) => lettering(g, W, H, s),
+    (g: CanvasRenderingContext2D, W: number, H: number) =>
+      lettering(g, W, H, s),
     768,
   );
   for (const side of [-1, 1]) {
@@ -171,7 +216,7 @@ export function counter(b, s, x, z, w, face = 0) {
       -1.622,
       W - 0.067,
       0.59,
-      (g, W, H) => {
+      (g: CanvasRenderingContext2D, W: number, H: number) => {
         const item = s.menu[i];
         g.fillStyle = tim ? "#fff0cc" : "#211f1c";
         g.fillRect(0, 0, W, H);
@@ -260,14 +305,21 @@ export function counter(b, s, x, z, w, face = 0) {
       box(0, 1.298, 0.565, w - 0.33, 2.57, 0.071, 0x656464);
       for (let j = 1; j < 26; j++)
         box(0, j * 0.098, 0.608, w - 0.37, 0.013, 0.027, 0x424144);
-      screen(0, 1.635, 0.635, 3.4, 0.442, (g, W, H) => {
-        g.fillStyle = "#ffc347";
-        g.fillRect(0, 0, W, H);
-        g.fillStyle = "#181b1b";
-        g.font = "bold 25px Arial";
-        g.textAlign = "center";
-        g.fillText(s.subtitle, W / 2, H * 0.65, W * 0.92);
-      });
+      screen(
+        0,
+        1.635,
+        0.635,
+        3.4,
+        0.442,
+        (g: CanvasRenderingContext2D, W: number, H: number) => {
+          g.fillStyle = "#ffc347";
+          g.fillRect(0, 0, W, H);
+          g.fillStyle = "#181b1b";
+          g.font = "bold 25px Arial";
+          g.textAlign = "center";
+          g.fillText(s.subtitle, W / 2, H * 0.65, W * 0.92);
+        },
+      );
     }
   } else if (s.kind === "retail") {
     for (let j = 0; j < 3; j++) {
@@ -311,9 +363,16 @@ export function counter(b, s, x, z, w, face = 0) {
   b.walls.add(at(-w / 2, -2.52), at(w / 2, -2.52));
   b.contact(x, z, w * 1.26, 2.65, 0.018, face);
 }
-export function fitOut(b, place, actions, layout, table, couch) {
+export function fitOut(
+  b: Build,
+  place: any,
+  actions: { name: string; x: number; z: number }[],
+  layout: number[][],
+  table?: (x: number, z: number) => void,
+  couch?: (x: number, z: number) => void,
+) {
   const { id, store } = place;
-  const install = (s, x, z, w = 6, face = 0) => {
+  const install = (s: any, x: number, z: number, w = 6, face = 0) => {
     counter(b, s, x, z, w, face);
     const sin = Math.sin(face),
       cos = Math.cos(face);
@@ -323,7 +382,7 @@ export function fitOut(b, place, actions, layout, table, couch) {
       Math.abs(cos) * w + Math.abs(sin) * 3,
       Math.abs(sin) * w + Math.abs(cos) * 3,
     ]);
-    actions.push({
+    (actions as any[]).push({
       building: id,
       name: (s.menu.length ? "Order at " : "Visit ") + s.name,
       x: x + sin * 1.31,
@@ -333,7 +392,7 @@ export function fitOut(b, place, actions, layout, table, couch) {
     });
   };
   if (store) return furnish(b, place, install, layout);
-  const list = outlets[id];
+  const list = outlets[id as keyof typeof outlets];
   if (!list) return;
   if (id === "DC") {
     actions.push(davisCounter(b, list[0]));
@@ -346,10 +405,10 @@ export function fitOut(b, place, actions, layout, table, couch) {
     install(list[0], 33.18, -6.969, 5.14, Math.PI);
     install(list[1], -23.955, 5.998, 7.638);
   } else {
-    list.forEach((s, i) =>
+    list.forEach((s, i: number) =>
       install(s, (i - (list.length - 1) / 2) * 7.45, -7.06, 7.21),
     );
-    for (let x of [-8, -4.5, 4.5, 8]) for (let z of [-1, 4]) table(x, z);
-    for (let x of [-9, 9]) couch(x, 7.21);
+    for (let x of [-8, -4.5, 4.5, 8]) for (let z of [-1, 4]) table!(x, z);
+    for (let x of [-9, 9]) couch!(x, 7.21);
   }
 }

@@ -1,8 +1,9 @@
+import type { Matrix4 } from "three";
 // Distances across Northfield are measured from the two-track centreline.
 // The spring 2024 orthophoto supplies the lane lines and ramp radii. The
 // 2018 CanElevation survey puts the deck at 344.45 m and Highway 85 at 337.55.
-export const northfieldZ = (x) => -2660.93 - (x - 1598.1) * (1.62 / 78.85);
-export const worldPoint = ([x, d]) => [x, northfieldZ(x) + d];
+export const northfieldZ = (x: number) => -2660.93 - (x - 1598.1) * (1.62 / 78.85);
+export const worldPoint = ([x, d]: number[]): [number, number] => [x, northfieldZ(x) + d];
 export const westEnd = 1597.2, eastEnd = 1678, northEdge = -18.1, southEdge = 14.4;
 
 // Cross sections meet the full width of each retained OSM way, including
@@ -28,10 +29,10 @@ const rampEnds = [
   [[1772.408658, -42.000345], [1763.591342, -48.758349]],
 ];
 
-export const roads = [], banks = [], ramps = [];
-const terrain = [];
+export const roads: { main: { mid: number; u: number; pair: number[][] }[]; sign: number }[] = [], banks: number[][][][] = [], ramps: number[][][][] = [];
+const terrain: any[] = [];
 const base = -0.018;
-function strip(type, rows, target = terrain) {
+function strip(type: string, rows: [number[][], [number[], number[]]] | number[][][], target = terrain) {
   for (let i = 1; i < rows.length; i++) {
     const [a, b] = rows[i - 1], [c, d] = rows[i];
     for (const [p, q] of [[b, d], [d, c]]) {
@@ -57,9 +58,9 @@ const profile = [
   [131, -1.94, 1621.48, 1645.12], [158, -0.43, 1621.98, 1645.28],
   [178, 0.022, 1622.95, 1645.37],
 ];
-const height = (pair, y) => pair.map(([x, d]) => [x, d, y]);
+const height = (pair: number[][], y: number) => pair.map(([x, d]) => [x, d, y]);
 
-function exit(sign, split) {
+function exit(sign: number, split: number[][]) {
   const west = sign === 1;
   const points = west ? [
     [1611.1, 61, -6.14], [1607.5, 78, -5.34], [1601, 91, -4.54],
@@ -73,14 +74,14 @@ function exit(sign, split) {
     [1757.8, 93.7, -0.13], [1765.1, 84, -0.06], [1769.3, 74.7, -0.04], [1771.4, 63, -0.01], [1770.5, 53, 0.009],
   ];
   const end = height(rampEnds[west ? 0 : 1], 0.022);
-  const centre = ([a, b]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const centre = ([a, b]: number[][]): [number, number] => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const spine = [centre(split), ...points.map(([x, d]) => [x, d * sign]), centre(end)];
-  const run = [split], outside = [], inside = [];
+  const run = [split], outside: [number, number, number][] = [], inside: [number, number, number][] = [];
   for (let i = 0; i < points.length; i++) {
     const [x, d, y] = points[i];
     const dx = spine[i + 2][0] - spine[i][0], dz = spine[i + 2][1] - spine[i][1];
     const len = Math.hypot(dx, dz);
-    const at = (offset, h) => [x - offset * dz / len, sign * d + offset * dx / len, h];
+    const at = (offset: number, h: number): [number, number, number] => [x - offset * dz / len, sign * d + offset * dx / len, h];
     const width = i > 8 && west ? 4.44 : 3.81;
     run.push([at(-width, y), at(width, y)]);
     outside.push(at(width + 0.6 - y * 1.68, base));
@@ -92,12 +93,12 @@ function exit(sign, split) {
   return { run, outside, inside };
 }
 
-function highway(sign) {
+function highway(sign: number) {
   const west = sign === 1;
   const rows = west ? profile : [...profile].reverse();
   const main = rows.map(([d, y, a, b], i) => {
     const mid = west ? a : b, u = sign * d;
-    const at = (n) => [mid - sign * n, d, y];
+    const at = (n: number): [number, number, number] => [mid - sign * n, d, y];
     const outer = u <= -103 ? 6.8 : u <= -78 ? 8.6 : u <= -45 ? 9.2 :
       u <= 15 ? 10.3 : u <= 45 ? 12.25 : 6.4;
     const pair = !i || i === rows.length - 1
@@ -113,7 +114,7 @@ function highway(sign) {
   strip("road", tail);
   roads.push({ main, sign });
   const { run, outside, inside } = exit(sign, [join, start.pair[1]]);
-  const toe = ([x, d, y]) => [x - sign * (1.2 - 1.9 * y), d, base];
+  const toe = ([x, d, y]: number[]): [number, number, number] => [x - sign * (1.2 - 1.9 * y), d, base];
   const before = through.map(([, p]) => [p, toe(p)]);
   const abutment = west ? westEnd : eastEnd;
   const span = before.slice(7, 10).map(([p]) => [p, [abutment, p[1], -1.36]]);
@@ -122,8 +123,8 @@ function highway(sign) {
   for (const j of [7, 9]) before[j][1] = [abutment, before[j][0][1], base];
   strip("grass", before.slice(0, 8));
   strip("grass", before.slice(9));
-  const outsideBank = [[run[0][1], before.at(-1)[1]],
-    ...outside.map((p, j) => [run[j + 1][1], p]), [run.at(-1)[1], [...run.at(-1)[1].slice(0, 2), base]]];
+  const outsideBank = [[run[0][1], before.at(-1)![1]],
+    ...outside.map((p, j) => [run[j + 1][1], p]), [run.at(-1)![1], [...run.at(-1)![1].slice(0, 2), base]]];
   strip("grass", outsideBank);
 
   // The grass in the gore meets both carriageways before the ramp curves
@@ -133,7 +134,7 @@ function highway(sign) {
   strip("grass", gore);
   strip("grass", [gore[3], [fork, fork]]);
   const insideBank = [[run[3][0], fork], ...inside.slice(3).map((p, j) => [run[j + 4][0], p]),
-    [run.at(-1)[0], [...run.at(-1)[0].slice(0, 2), base]]];
+    [run.at(-1)![0], [...run.at(-1)![0].slice(0, 2), base]]];
   const after = [[tail[3][1], fork], ...tail.slice(4).map(([, p]) => [p, toe(p)])];
   strip("grass", insideBank);
   strip("grass", after);
@@ -142,19 +143,19 @@ function highway(sign) {
   return { main, boundary };
 }
 const west = highway(1), east = highway(-1);
-strip("grass", west.main.map(({ pair }, i) => [pair[0], east.main.at(-1 - i).pair[0]]));
+strip("grass", west.main.map(({ pair }, i) => [pair[0], east.main.at(-1 - i)!.pair[0]]));
 export const northfieldCut = [
-  ...west.boundary, ...west.main.at(-1).pair.slice().reverse(), ...east.main[0].pair,
-  ...east.boundary, ...east.main.at(-1).pair.slice().reverse(), ...west.main[0].pair,
+  ...west.boundary, ...west.main.at(-1)!.pair.slice().reverse(), ...east.main[0].pair,
+  ...east.boundary, ...east.main.at(-1)!.pair.slice().reverse(), ...west.main[0].pair,
 ].map(worldPoint);
 export const highwayFaces = terrain;
 
-export const deckFaces = [], walks = [];
+export const deckFaces: any[] = [], walks: number[][][][] = [];
 for (const side of [-1, 1]) {
   const north = side < 0;
   const outer = north ? -15.7 : 12.1, rail = north ? northEdge : southEdge;
-  const lane = (x) => [[x, side * 4.64], [x, outer]];
-  const walk = (x) => [[x, outer], [x, rail]];
+  const lane = (x: number): [[number, number], [number, number]] => [[x, side * 4.64], [x, outer]];
+  const walk = (x: number): [[number, number], [number, number]] => [[x, outer], [x, rail]];
   const road = [north ? joins.westNorth : joins.westSouth, lane(1580), lane(1695),
     north ? joins.eastNorth : joins.eastSouth];
   const path = [north ? joins.westNorthWalk : joins.westSouthWalk, walk(1580), walk(1695),
@@ -171,7 +172,7 @@ const bands = Array.from({ length: 24 }, (_, i) => {
   return terrain.filter((f) => f.max >= start && f.min < start + 16);
 });
 
-function level(faces, x, d) {
+function level(faces: any, x: number, d: number) {
   for (const f of faces) {
     if (d < f.min || d > f.max) continue;
     const dx = x - f.a[0], dz = d - f.a[1];
@@ -183,10 +184,10 @@ function level(faces, x, d) {
   }
 }
 
-export function northfieldLevel(x, z, height = 0) {
+export function northfieldLevel(x: number, z: number, height: number | Matrix4 = 0) {
   if (x < 1500 || x > 1780 || z < -2844 || z > -2479) return;
   const d = z - northfieldZ(x);
-  if (height > -2.6 && x > 1569 && x < 1714 && Math.abs(d) < 21) {
+  if ((height as number) > -2.6 && x > 1569 && x < 1714 && Math.abs(d) < 21) {
     if (x >= 1580 && x <= 1695 && Math.abs(d) >= 4.4 && Math.abs(d) <= 4.64) return 0.173;
     const y = level(deckFaces, x, d);
     if (y !== undefined) return y;

@@ -1,10 +1,12 @@
+import type { Edge } from "./types.ts";
+import type { Build } from "./build.ts";
 import * as T from "three";
 import { canvas, PI, textures as t } from "./build.ts";
 import { roomFront } from "./interior-jambs.ts";
 
 // The steel tags live on the door below the glass line. One sheet
 // supplies the numbers of this floor without per-room text materials.
-function numberSheet(rooms) {
+function numberSheet(rooms: number[]) {
   const across = 8,
     down = Math.ceil(rooms.length / across);
   const map = canvas(128 * across, 48 * down, (g, w, h) => {
@@ -21,7 +23,7 @@ function numberSheet(rooms) {
       g.fillStyle = "#353637";
       g.fillRect(x + 4, y + 4, 120, 40);
       g.fillStyle = "#f2ecdf";
-      g.fillText(room, x + 64, y + 25, 110);
+      g.fillText(room as any, x + 64, y + 25, 110);
     }
   });
   const material = new T.MeshStandardMaterial({
@@ -29,7 +31,7 @@ function numberSheet(rooms) {
     roughness: 0.45,
     side: T.DoubleSide,
   });
-  return (b, room, at) => {
+  return (b: any, room: number, at: (u: number, d: number) => any) => {
     const i = rooms.indexOf(room),
       l = (i % across) / across,
       r = l + 1 / across,
@@ -57,7 +59,9 @@ function numberSheet(rooms) {
 }
 
 const rubber = new T.MeshStandardMaterial({ color: 0x4a4745, roughness: 0.62 });
-let paint, acoustic, terrazzo;
+let paint: T.MeshStandardMaterial,
+  acoustic: T.MeshStandardMaterial,
+  terrazzo: T.MeshStandardMaterial;
 function plaster() {
   if (paint) return paint;
   paint = new T.MeshStandardMaterial({
@@ -108,7 +112,49 @@ export function corridorTile() {
 // Each run is a measured face of a room block. Markers are the
 // individual hinge locations translated to door centres on that run.
 // Draw only solid spans, with a lintel and its separate head return.
-export function officeFronts(b, spans, level, top, style = {}) {
+export function officeFronts(
+  b: Build,
+  spans:
+    | [
+        number | null,
+        number | null,
+        number,
+        number,
+        number,
+        [number, string | null, number, string?][],
+      ][]
+    | (
+        | number
+        | [number, string | null, number, (string | undefined)?][]
+        | (string | number | null)[][]
+        | null
+      )[][]
+    | [number, null, number, number, number, [number, string, number][]][]
+    | [
+        number | null,
+        number | null,
+        number,
+        number,
+        number,
+        [number, string, number][],
+      ][]
+    | [
+        number | null,
+        number | null,
+        number,
+        number,
+        number,
+        [number, string, number, (string | undefined)?][],
+      ][],
+  level: number,
+  top: number,
+  style: {
+    single: number;
+    paint: number;
+    frame: number;
+    pair?: number;
+  } = {} as any,
+) {
   const face = b.raised(level);
   const eggshell = plaster();
   // The measured lines are the partition ends. The lining and rubber
@@ -117,19 +163,29 @@ export function officeFronts(b, spans, level, top, style = {}) {
   const tag = numberSheet([
     ...new Set(
       spans.flatMap(([, , , , , openings]) =>
-        openings.map(([, n]) => n).filter(Boolean),
+        (openings! as any).map(([, n]: [any, number]) => n).filter(Boolean),
       ),
     ),
   ]);
   for (const [x, z, a, lo, hi, openings] of spans) {
-    const alongX = Math.abs(Math.sin(a)) < 0.5;
-    const p = (u) => (alongX ? [u, z] : [x, u]);
-    const direction = alongX ? Math.cos(a) : -Math.sin(a);
-    const span = (u, v, min, max, c, off = finish) => {
+    const alongX = Math.abs(Math.sin(a as any)) < 0.5;
+    const p = (u: number) => (alongX ? [u, z] : [x, u]);
+    const direction = alongX ? Math.cos(a as any) : -Math.sin(a as any);
+    const span = (
+      u: number,
+      v: number,
+      min: number,
+      max: number,
+      c: T.MeshStandardMaterial,
+      off = finish,
+    ) => {
       if (v <= u) return;
-      const edge = (at) => {
+      const edge = (at: number): [number, number] => {
         const [xx, zz] = p(at);
-        return [xx + Math.sin(a) * off, zz + Math.cos(a) * off];
+        return [
+          (xx! as number) + Math.sin(a as any) * off,
+          (zz! as number) + Math.cos(a as any) * off,
+        ];
       };
       face.wall(
         edge(direction > 0 ? u : v),
@@ -139,12 +195,12 @@ export function officeFronts(b, spans, level, top, style = {}) {
         c,
       );
     };
-    const strip = (u, v) => {
+    const strip = (u: any, v: any) => {
       span(u, v, 0.109, top - level, eggshell);
       span(u, v, -0.008, 0.11, rubber, finish + 0.006);
     };
     let current = lo;
-    for (const [u, room, hinge, kind] of openings) {
+    for (const [u, room, hinge, kind] of openings! as any) {
       const double = kind === "pair";
       const width = double
         ? (style.pair ?? 1.912)
@@ -156,7 +212,7 @@ export function officeFronts(b, spans, level, top, style = {}) {
         height = 2.159;
       strip(current, l);
       span(l, r, height, top - level, eggshell);
-      const leaf = (at, w, hand, id) => {
+      const leaf = (at: number, w: number, hand: number, id?: number) => {
         const [xx, zz] = p(at);
         const data = roomFront(face, xx, zz, a, {
           width: w,
@@ -178,7 +234,14 @@ export function officeFronts(b, spans, level, top, style = {}) {
   }
 }
 
-export const firstOffices = [
+export const firstOffices: [
+  number | null,
+  number | null,
+  number,
+  number,
+  number,
+  [number, string, number, string?][],
+][] = [
   // 1098, from the 1096 return to the north-east landing
   [
     null,

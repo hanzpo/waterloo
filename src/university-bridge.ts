@@ -1,15 +1,18 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { nrbFrame } from "./nrb-frame.ts";
 
 // Longitudinal metres from 2814A towards the half landing of CPH 3876.
 // The CPH end is skew to the glazing and cuts both ribbons at z=235.06.
 const skew = 1.534198565 / 65.196188121;
-const point = (s, q) => nrbFrame.point(-s, q - s * skew);
+const point = (s: number, q: number) => nrbFrame.point(-s, q - s * skew);
 const north = 235.06;
 const rise = Math.sin(-nrbFrame.angle) + skew * Math.cos(nrbFrame.angle);
-const end = (q) => (point(0, q)[1] - north) / rise;
+const end = (q: number) => (point(0, q)[1] - north) / rise;
 
-export function bridgeLevel(x, z, h = 0) {
-  if (h < 2.9 || x < 352 || x > 400 || z < north || z > 284.5) return;
+export function bridgeLevel(x: number, z: number, h: number | Matrix4 = 0) {
+  if ((h as number) < 2.9 || x < 352 || x > 400 || z < north || z > 284.5)
+    return;
   const [u, v] = nrbFrame.local(x, z);
   const s = -u;
   if (s < 0.356 || Math.abs(v + s * skew) > 1.4) return;
@@ -21,7 +24,7 @@ export function bridgeLevel(x, z, h = 0) {
   return 3.885;
 }
 
-export function bridgeWalls(walls) {
+export function bridgeWalls(walls: Walls) {
   for (const q of [-1.268, 1.268])
     walls
       .between(3.18, 6.51)

@@ -1,3 +1,6 @@
+import type { Material } from "three";
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
 import { convectors, strips } from "./porter-reading-lights.ts";
 import { furnishWindows } from "./porter-furniture.ts";
 import { LatheGeometry, Vector2 } from "three";
@@ -11,9 +14,18 @@ import { levels, directory, reflectionDoor } from "./library-floor.ts";
 const birch = 0xc48d5a,
   linen = 0xe7e5d7,
   grey = 0x5b5c5c;
-export function monitor(b, x, z, a = 0, y = 0.782) {
+export function monitor(b: Build, x: number, z: number, a = 0, y = 0.782) {
   const p = axes(x, z, a).point;
-  const part = (u, h, v, w, l, d, c, m) => {
+  const part = (
+    u: number,
+    h: number,
+    v: number,
+    w: number,
+    l: number,
+    d: number,
+    c: number,
+    m?: Material,
+  ) => {
     const [x, z] = p(u, v);
     b.box(x, y + h, z, w, l, d, c, a, 0, 0, m);
   };
@@ -26,9 +38,24 @@ export function monitor(b, x, z, a = 0, y = 0.782) {
   part(0, 0.017, 0.316, 0.454, 0.023, 0.144, 0x444444);
   part(0.342, 0.022, 0.322, 0.074, 0.044, 0.087, 0x36363a);
 }
-export function carrel(b, x, z, a, finish = birch) {
+export function carrel(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  finish = birch,
+) {
   const { point } = axes(x, z, a);
-  const part = (u, h, v, w, H, d, c, rx = 0) => {
+  const part = (
+    u: number,
+    h: number,
+    v: number,
+    w: number,
+    H: number,
+    d: number,
+    c: number,
+    rx = 0,
+  ) => {
     const [X, Z] = point(u, v);
     b.box(X, h, Z, w, H, d, c, a, rx);
   };
@@ -49,7 +76,14 @@ export function carrel(b, x, z, a, finish = birch) {
   b.contact(...point(0, 0.268), 1.699, 1.939, 0.016, a);
   b.walls.add(point(-0.342, 0.153), point(0.342, 0.153), 0.417, false);
 }
-function row(b, x, z, length, depth, n) {
+function row(
+  b: Build,
+  x: number,
+  z: number,
+  length: number,
+  depth: number,
+  n: number,
+) {
   const ctr = x + length * 0.5;
   for (let j = 0; j < n; j++) range(b, ctr, z + j * depth, length);
 }
@@ -70,7 +104,7 @@ const cushion = new LatheGeometry(
   ].map(([r, y]) => new Vector2(r, y)),
   12,
 );
-function wellness(b, h) {
+function wellness(b: Build, h: number) {
   b.floor(
     [
       [68.041, 188.24],
@@ -106,9 +140,10 @@ function wellness(b, h) {
     b.walls.add([70.027, z], [70.027, z], 0.219, false);
   }
 }
-function commons(b, n, h) {
+function commons(b: Build, n: number, h: number) {
   // The west room fronts and the east washroom return move on 10.
-  const wall = (x, z, u, v) => partition(b, [x, z], [u, v], h);
+  const wall = (x: number, z: number, u: number, v: number) =>
+    partition(b, [x, z], [u, v], h);
   const tenth = n === 10;
   const end = n === 6 ? 182.223 : 182.15;
   wall(56.902, 176.994, 66.555, 176.994);
@@ -206,7 +241,13 @@ function commons(b, n, h) {
     "#413578",
   );
 }
-export function groupTable(b, x, z, a, seat = 0x364250) {
+export function groupTable(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  seat = 0x364250,
+) {
   const { point } = axes(x, z, a);
   b.box(x, 0.731, z, 1.907, 0.076, 1.04, 0xd6ba8e, a);
   for (const u of [-0.821, 0.821])
@@ -230,7 +271,7 @@ export function groupTable(b, x, z, a, seat = 0x364250) {
   b.walls.add(point(-0.221, 0), point(0.221, 0), 0.813, false);
   b.contact(x, z, 3.061, 2.951, 0.017, a);
 }
-export function tower(b, world, n, h) {
+export function tower(b: Build, world: World, n: number, h: number) {
   // The limestone returns, paint and recessed sash belong to the LIB shell.
   // Below the lights the convector cabinet projects to the study desks.
   commons(b, n, h);

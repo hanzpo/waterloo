@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { parkOnSlope } from "./parking-grade.ts";
@@ -52,13 +54,21 @@ export function bataviaBays() {
     [0, 927.123, -396.838, 1.591, 0x33383b],
     [1, 998.366, -396.72, 1.527, 0xdeddd9],
   ])
-    parkOnSlope(parked, ...row);
+    parkOnSlope(parked, ...(row as [number, number, number, number, number]));
   return parked;
 }
-export function bataviaGrounds(b, p) {
+export function bataviaGrounds(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, layers);
   // The two older garage lanes taper to separate curb crossings.
-  const drive = (l, r, z, left, right, n, m = t.path) =>
+  const drive = (
+    l: number,
+    r: number,
+    z: number,
+    left: number,
+    right: number,
+    n: number,
+    m = t.path,
+  ) =>
     p.slab(
       [
         [l, z],

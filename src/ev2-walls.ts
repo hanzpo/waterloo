@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { Build } from "./build.ts";
 import { ev2Levels, ev2Doors, oldGates } from "./ev2-floor.ts";
 import { partitions, office, sign } from "./health-detail.ts";
 import { pane } from "./door-joinery.ts";
@@ -11,10 +13,10 @@ const gypsum = 0xe3e2d9,
   aluminum = 0x979d9f,
   black = 0x313538;
 const officeColour = 0x536163;
-function rooms(b, i) {
+function rooms(b: Build, i: number) {
   const y = ev2Levels[i];
   const walls = partitions(b, ev2Doors, y, i ? 4.948 : 0.994);
-  const doors = (angle, p, items) => {
+  const doors = (angle: number, p: any, items: number[][]) => {
     const vertical = angle === E || angle === W;
     for (const [room, u, w = 1.018] of items) {
       const x = (vertical ? p : u) + Math.sin(angle) * 0.079;
@@ -34,7 +36,17 @@ function rooms(b, i) {
   };
   return { ...walls, doors };
 }
-function north(b, i, { x, z }) {
+function north(
+  b: Build,
+  i: number,
+  {
+    x,
+    z,
+  }: {
+    x: (a: number, b: number, c: number, d: null, e: number) => void;
+    z: (a: number, tail: number, l: number, d: null, e: number) => void;
+  },
+) {
   const y = ev2Levels[i];
   let tail = -113.257;
   for (const [h, l, r] of oldGates) {
@@ -76,7 +88,7 @@ function north(b, i, { x, z }) {
   z(322.374, -120.512, -113.089, null, 0.269);
   z(322.374, -75.752, -68.493, null, 0.261);
 }
-function shell(b, i, w) {
+function shell(b: Build, i: number, w: ReturnType<typeof rooms>) {
   const { x, z, line } = w;
   north(b, i, w);
   x(-74.067, 306.002, 313.989, null, 0.115);
@@ -118,7 +130,7 @@ function shell(b, i, w) {
   x(-68.585, 336.012, 352.453, null, 0.207);
   z(352.427, -120.471, -68.481, null, 0.261);
 }
-function lower(b, w) {
+function lower(b: Build, w: ReturnType<typeof rooms>) {
   const { x, z, line, doors } = w;
   x(-104.024, 307.705, 315.36);
   x(-100.541, 307.652, 315.419);
@@ -126,7 +138,7 @@ function lower(b, w) {
   z(308.558, -104.024, -102.691);
   z(315.419, -113.105, -76.449);
   doors(E, -104.024, [[1026, 312.468, 1.912]]);
-  doors(W, -100.541, [["1026A", 310.279]]);
+  doors(W, -100.541, [["1026A" as any, 310.279]]);
   doors(S, 315.419, [
     [1032, -89.626, 1.49],
     [1033, -84.04, 1.947],
@@ -156,7 +168,7 @@ function lower(b, w) {
     [1021, 326.77, 1.902],
   ]);
   doors(E, -109.071, [[1024, 316.378]]);
-  doors(S, 317.929, [["1023A", -111.627]]);
+  doors(S, 317.929, [["1023A" as any, -111.627]]);
   // 1801, the stair off the outer vestibule and the 1036 common area.
   x(-114.989, 329.955, 337.366);
   z(337.29, -120.482, -104.825);
@@ -216,19 +228,19 @@ function lower(b, w) {
   line([-79.718, 348.912], [-80.079, 349.249]);
   x(-80.079, 349.224, 352.36);
   doors(E, -82.456, [
-    ["1008B", 342.751],
-    ["1008E", 346.737],
-    ["1008D", 348.037],
+    ["1008B" as any, 342.751],
+    ["1008E" as any, 346.737],
+    ["1008D" as any, 348.037],
   ]);
-  doors(W, -79.24, [["1008A", 342.745]]);
-  doors(N, 348.593, [["1008C", -81.901]]);
+  doors(W, -79.24, [["1008A" as any, 342.745]]);
+  doors(N, 348.593, [["1008C" as any, -81.901]]);
 }
-function etisWindow(b, { line }) {
+function etisWindow(b: Build, { line }: any) {
   const a = [-79.718, 348.912],
     c = [-77.192, 346.338],
     dx = c[0] - a[0],
     dz = c[1] - a[1];
-  const at = (f) => [a[0] + dx * f, a[1] + dz * f];
+  const at = (f: number): [number, number] => [a[0] + dx * f, a[1] + dz * f];
   const angle = Math.atan2(-dz, dx),
     length = Math.hypot(dx, dz);
   line(a, c, null, 0.153);
@@ -266,7 +278,7 @@ function etisWindow(b, { line }) {
     }
   }
 }
-function upper(b, w) {
+function upper(b: any, w: any) {
   const { x, z, line, doors } = w;
   // The north-facing research rooms flank the Knowledge Integration Studio.
   z(320.164, -113.138, -104.113);
@@ -399,7 +411,7 @@ function upper(b, w) {
     [2007, -76.394],
   ]);
 }
-export function ev2Walls(b) {
+export function ev2Walls(b: Build) {
   for (const [i, f] of [lower, upper].entries()) {
     const w = rooms(b, i);
     shell(b, i, w);

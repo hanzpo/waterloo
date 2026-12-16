@@ -1,11 +1,13 @@
+import type { GroundSheet } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { concrete, entry, grade, hip, metal, panes, pave, plane, rect, side } from "./university-sunview-fronts-kit.ts";
 
-const walk = (x) => [x, 164.52 - ((x - 931.08) * 4.16) / 80.88];
-const verge = (z) => [931.08 - ((164.52 - z) * 2.76) / 164.52, z];
+const walk = (x: number): [number, number] => [x, 164.52 - ((x - 931.08) * 4.16) / 80.88];
+const verge = (z: number): [number, number] => [931.08 - ((164.52 - z) * 2.76) / 164.52, z];
 
 // The older brick blocks step downhill toward Albert. Their belt courses
 // stay level across the street frontage, with more foundation to the east.
-function brickBlock(g, detail, x, length, n, s, door, number, base, top, floors, columns) {
+function brickBlock(g: FrontageMesh, detail: FrontageMesh, x: number, length: number, n: number, s: number, door: number, number: string, base: number, top: number, floors: number, columns: number) {
   const r = x + length;
   const a = [x, s],
     b = [r, s],
@@ -40,7 +42,7 @@ function brickBlock(g, detail, x, length, n, s, door, number, base, top, floors,
     [d, a, columns, "small"],
   ]) {
     const w = side(g, p, q, base, "stone");
-    w.bays(0, w.length, base, top, n, floors, mat, 0, panes);
+    w.bays(0, w.length, base, top, n as number, floors, mat as any, 0, panes);
     if (p === c)
       w.panel(
         w.length * (1 - mid) - 0.51,
@@ -53,7 +55,7 @@ function brickBlock(g, detail, x, length, n, s, door, number, base, top, floors,
   }
 }
 
-export function sunview(g, detail, path, road) {
+export function sunview(g: FrontageMesh, detail: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   brickBlock(g, detail, 935.12, 12.26, 141.31, 158.51, 5.4, "n104", 4.63, 14.96, 4, 4);
   hip(g, 934.91, 947.59, 141.09, 158.74, 15.12, 17.77, 0xd9dcdb);
   const p = plane(detail);
@@ -63,7 +65,7 @@ export function sunview(g, detail, path, road) {
   pave(road, [verge(133.17), [948.95, 133.17], [948.95, 141.27], verge(141.27)], 0.025);
 }
 
-export function apartments(g, detail, path, road) {
+export function apartments(g: FrontageMesh, detail: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   brickBlock(g, detail, 953.83, 18.48, 144.06, 158.38, 9.56, "n100", 3.15, 10.96, 3, 3);
   hip(g, 953.58, 972.57, 143.82, 158.62, 11.13, 14.06, 0xc1c3c3);
   const f = g.face([961.77, 158.43], [965.04, 158.43]);
@@ -78,7 +80,7 @@ export function apartments(g, detail, path, road) {
   pave(road, [[949.6, 132.85], [974.27, 132.85], [974.27, 143.97], [953.55, 143.97], walk(953.55), walk(949.6)], 0.025);
 }
 
-export function corner(g, detail, path, road) {
+export function corner(g: FrontageMesh, detail: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   const a = [977.79, 157.06],
     b = [1004.72, 157.06],
     c = [1009.04, 152.54],
@@ -102,13 +104,13 @@ export function corner(g, detail, path, road) {
     [d, e, rear, 9],
     [e, a, west, 7],
   ]) {
-    const t = detail.face(u, v),
-      pitch = f.length / n;
-    f.bays(0, f.length, base, roof, n, 5, "loft", 0, panes);
-    f.box(0, f.length, roof - 0.21, roof + 0.19, 0, 0.19, 0x87827a);
-    for (let i = 0; i < n; i++) {
+    const t = detail.face(u as any, v as any),
+      pitch = (f as any).length / (n as number);
+    (f as any).bays(0, (f as any).length, base, roof, n, 5, "loft", 0, panes);
+    (f as any).box(0, (f as any).length, roof - 0.21, roof + 0.19, 0, 0.19, 0x87827a);
+    for (let i = 0; i < (n as number); i++) {
       const x = (i + 0.5) * pitch;
-      if (f !== rear) f.panel(x - 0.83, x + 0.83, 0.69, 2.76, "sash", 0.037);
+      if (f !== rear) (f as any).panel(x - 0.83, x + 0.83, 0.69, 2.76, "sash", 0.037);
       if (f === rear || f === west) continue;
       t.box(x - 0.93, x + 0.93, 1.43, 1.52, -0.012, 0.102, metal);
       for (let j = 1; j < 5; j++) {
@@ -116,11 +118,11 @@ export function corner(g, detail, path, road) {
         t.box(x - 0.97, x + 0.97, y - 0.72, y - 0.594, -0.01, 0.14, concrete);
       }
     }
-    for (let i = 0; i < n; i += 2) {
+    for (let i = 0; i < (n as number); i += 2) {
       const x = i * pitch;
-      f.box(x + 0.028, x + 0.473, 0.19, roof - 0.36, -0.011, 0.221, "plinth");
+      (f as any).box(x + 0.028, x + 0.473, 0.19, roof - 0.36, -0.011, 0.221, "plinth");
     }
-    t.box(0.011, f.length - 0.011, base - 0.267, base - 0.11, 0, 0.154, 0x97928a);
+    t.box(0.011, (f as any).length - 0.011, base - 0.267, base - 0.11, 0, 0.154, 0x97928a);
   }
   portal.bays(0, portal.length, base, roof, 2, 5, "chamfer", 0, panes);
   portal.box(0, portal.length, roof - 0.2, roof + 0.19, 0, 0.195, 0x87827a);

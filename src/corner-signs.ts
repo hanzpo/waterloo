@@ -1,6 +1,6 @@
 // Plates on the corner shops and restaurant strip, in campus metres.
 // prettier-ignore
-export const signs = [
+export const signs: [string, number, number, number, number, number, number][] = [
   ["AK",539.8435,7.936,122.9983,6.309,1.209,-1.5658],
   ["halal",539.8186,7.955,119.2124,0.791,1.189,-1.5658],
   ["open",542.1093,6.274,121.7534,0.638,0.268,-1.5658],

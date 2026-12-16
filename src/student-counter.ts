@@ -1,3 +1,7 @@
+import type { Painter } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Point } from "./types.ts";
 import { PI, textures as t, canvas } from "./build.ts";
 import { axes } from "./plan.ts";
 import { checkout } from "./student-displays.ts";
@@ -5,7 +9,14 @@ import { nestedCups } from "./paper-cups.ts";
 
 // Graphic faces are painted from the service names shared with the order
 // screen. Use the game prices and keep a single texture per menu bank.
-function food(g, x, y, r, topping, cone) {
+function food(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  topping: string,
+  cone: string,
+) {
   g.save();
   g.translate(x, y);
   g.scale(r, r);
@@ -26,7 +37,7 @@ function food(g, x, y, r, topping, cone) {
       [0.797, "#894526"],
       [0.722, "#db8e42"],
       [0.256, "#eedbc5"],
-    ]) {
+    ] as [number, string][]) {
       g.fillStyle = c;
       g.beginPath();
       g.arc(0, 0, d, 0, 2 * PI);
@@ -102,7 +113,7 @@ function food(g, x, y, r, topping, cone) {
   }
   g.restore();
 }
-function menu(g, w, h, s) {
+function menu(g: CanvasRenderingContext2D, w: number, h: number, s: any) {
   const ice = s.name === "Smarty Pants",
     wrap = s.name === "Chaska",
     tim = s.kind === "tim";
@@ -128,13 +139,13 @@ function menu(g, w, h, s) {
       0.557 * h,
       h * 0.319,
       tim ? "#bc7743" : i % 2 ? "#e5a351" : "#b74826",
-      tim
+      (tim
         ? i < 2
           ? "coffee"
           : "donut"
         : title === "Smash burger"
           ? "burger"
-          : ice,
+          : ice) as string,
     );
     g.fillStyle = wrap
       ? "#252125"
@@ -148,7 +159,7 @@ function menu(g, w, h, s) {
   }
 }
 
-function frontage(g, w, h, s) {
+function frontage(g: CanvasRenderingContext2D, w: number, h: number, s: any) {
   const { name, paint, ink } = s;
   const ice = name === "Smarty Pants",
     wrap = name === "Chaska";
@@ -208,7 +219,7 @@ function frontage(g, w, h, s) {
     g.fillText(name, w * 0.5, h * 0.739, w * 0.924);
   }
 }
-function streetPanels(g, w, h) {
+function streetPanels(g: CanvasRenderingContext2D, w: number, h: number) {
   // Hand-painted lettering blocks and repeated hot colours wrap the two
   // columns and return of Chaska. Keep the ad panels out of the glass.
   const tone = [
@@ -245,13 +256,37 @@ function streetPanels(g, w, h) {
 
 // All service edges use the same coordinate frame as collision. Custom
 // fixtures below replace the universal shop box behind the old SLC bays.
-export function studentCounter(b, s, x, z, w, a) {
+export function studentCounter(
+  b: Build,
+  s: any,
+  x: number,
+  z: number,
+  w: number,
+  a: number,
+) {
   const { point } = axes(x, z, a);
-  const box = (u, y, d, W, H, D, c, m) => {
+  const box = (
+    u: number,
+    y: number,
+    d: number,
+    W: number,
+    H: number,
+    D: number,
+    c: number,
+    m?: MeshStandardMaterial,
+  ) => {
     const [X, Z] = point(u, d);
     b.box(X, y, Z, W, H, D, c, a, 0, 0, m);
   };
-  const label = (u, y, d, W, H, paint, px = 384) => {
+  const label = (
+    u: number,
+    y: number,
+    d: number,
+    W: number,
+    H: number,
+    paint: Painter,
+    px = 384,
+  ) => {
     const [X, Z] = point(u, d);
     b.panel(X, y, Z, W, H, a, paint, px);
   };
@@ -410,7 +445,22 @@ export function studentCounter(b, s, x, z, w, a) {
     box(v, 1.655, 0.087, 1.221, 0.023, 0.445, 0xb7b5a9);
   }
 }
-function bakeryCase(b, point, box, u, a) {
+function bakeryCase(
+  b: Build,
+  point: (u: number, v: number) => Point,
+  box: (
+    u: number,
+    y: number,
+    d: number,
+    W: number,
+    H: number,
+    D: number,
+    c: number,
+    m?: MeshStandardMaterial,
+  ) => void,
+  u: number,
+  a: number,
+) {
   box(u, 1.537, 0.018, 1.844, 0.903, 0.705, 0x252126);
   box(u, 1.537, 0.367, 1.731, 0.852, 0.035, 0x9a7652);
   for (let i = 0; i < 3; i++) {

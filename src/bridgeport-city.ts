@@ -1,10 +1,11 @@
+import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 
-const service = (r) => r[0] === 5;
+const service = (r: any[]) => r[0] === 5;
 
 // Keep the original roads and building outlines on the navigation map.
 // Aisles, trolley walks and the loading court share a single paved surface.
-const cuts = {
+const cuts: any = {
   "4_2": {
     buildings: [[1954.4, 1047.2], [1905.3, 1177.1]],
     areas: [[2000, 1200]],
@@ -18,7 +19,7 @@ const cuts = {
     roads: [
       [1890, 1212.9], [1889.8, 1221.7], [1936.9, 1211.5], [1957.2, 1211.1],
       [1935.1, 1220], [1932.1, 1201.7], [1890.3, 1202.8],
-      [1971.4, 1223, (r) => r[3] === 3708],
+      [1971.4, 1223, (r: any[]) => r[3] === 3708],
     ],
   },
   "5_2": {
@@ -48,13 +49,13 @@ const cuts = {
     roads: [
       [2090.1, 1207], [2187.2, 1222.7], [2205.2, 1200.6], [2166.2, 1223.8],
       [2051.9, 1207.7], [2071.7, 1208.5], [2031.6, 1220.1],
-      [2226.9, 1220.7, (r) => r[0] === 2 && r[3] === 2298],
+      [2226.9, 1220.7, (r: any[]) => r[0] === 2 && r[3] === 2298],
       [2219.8, 1207.8],
     ],
   },
 };
 
-export function bridgeportTile(key, data) {
+export function bridgeportTile(key: string, data: CityTile) {
   if (!cuts[key]) return data;
   const tile = trimTile(key, data, cuts[key]);
   // Weber's two directed approaches are the same undivided road.

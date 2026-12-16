@@ -1,12 +1,14 @@
+import type { Point } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 const roof = 20.8;
 const silver = 0xc8c6c1;
 const reveal = 0x67696b;
 const light = [0xffffff, 0xf4f5f6, 0xe7e9ec];
 const shade = [0xdbdde0, 0xbfc7d0, 0xcbd1d3];
 
-function tower(g, trim, base, back) {
+function tower(g: FrontageMesh, trim: FrontageMesh, base: Frontage, back: number) {
   const near = back + 14.4;
-  const p = (x, z) => base.point(z, -x);
+  const p = (x: number, z: number) => base.point(z, -x);
   const north = 5.3, south = 36.9;
   const top = roof + 19 * 2.92;
   const west = g.face(p(back, north), p(back, south));
@@ -32,7 +34,7 @@ function tower(g, trim, base, back) {
       end.panel(3.18, 6.72, y + 0.25, y + 1.28, "guard", 1.4, 0x8b969e);
       for (const x of [3.18, 6.72]) {
         const a = end.point(x, 0), b = end.point(x, 1.4);
-        g.wall(...(x === 3.18 ? [a, b] : [b, a]), y + 0.25, y + 1.28, "guard", 0x9da5aa);
+        g.wall(...((x === 3.18 ? [a, b] : [b, a]) as [Point, Point]), y + 0.25, y + 1.28, "guard", 0x9da5aa);
       }
       bay.box(3.16, 6.74, y + 1.28, y + 1.33, 1.36, 1.44, 0xe6e2d9, silver, true);
     }
@@ -42,7 +44,7 @@ function tower(g, trim, base, back) {
   west.box(6.3, 9.4, top - 0.16, top + 1.24, -12.5, -10.2, "metal", reveal, true);
 }
 
-function retail(f, l, r, signs, y) {
+function retail(f: Frontage, l: number, r: number, signs: [string | null, string, string?, string?, string?, null?], y: number) {
   const w = (r - l) / signs.length;
   for (const [i, sign] of signs.entries()) {
     const x = l + i * w, end = x + w;
@@ -64,7 +66,7 @@ function retail(f, l, r, signs, y) {
   }
 }
 
-function podiumBays(g, f, l, r, y, top, count) {
+function podiumBays(g: FrontageMesh, f: Frontage, l: number, r: number, y: number, top: number, count: number) {
   const h = (top - y) / count;
   const w = r - l;
   for (let i = 0; i < count; i++) {
@@ -82,7 +84,7 @@ function podiumBays(g, f, l, r, y, top, count) {
   }
 }
 
-function entrance(g, f) {
+function entrance(g: FrontageMesh, f: Frontage) {
   const l = 23.43, r = 27.91, top = 5.76;
   f.panel(l, r, -0.11, top, "kingDoor", -1.07);
   f.panel(l, r, top, 6.79, "kingSign", 0.08);
@@ -97,13 +99,13 @@ function entrance(g, f) {
   f.stop(r, f.length);
 }
 
-function westFront(g, ring) {
+function westFront(g: FrontageMesh, ring: number[][]) {
   const f = g.face(ring[5], ring[4]);
   const end = f.length;
   const course = 4.18;
   f.bays(0, 22.48, -0.11, 5.66, 7, 1, "kingDouble", 0, light);
   f.panel(0, 22.48, 5.66, 6.79, "metal");
-  for (const [x, sign] of [[5.1, "gc"], [12.35, "tut"]]) {
+  for (const [x, sign] of [[5.1, "gc"], [12.35, "tut"]] as [number, string][]) {
     f.panel(x - 1.84, x + 1.84, 5.87, 6.56, sign, 0.05);
     f.panel(x - 1.44, x + 1.44, 0, 2.95, "kingShop", 0.06);
   }
@@ -130,7 +132,7 @@ function westFront(g, ring) {
   return f;
 }
 
-function hickoryFront(f) {
+function hickoryFront(f: Frontage) {
   retail(f, 0, f.length, [null, "egg", "ice", "aca", "puff", null], 4.18);
   const x = f.length;
   for (const [l, r] of [[4.9, 23.9], [30.6, x - 4.95]]) {
@@ -147,11 +149,11 @@ function hickoryFront(f) {
   f.box(23.9, 30.6, roof + 1.11, roof + 1.93, -0.12, 0.26, "copper", 0xb66829, true);
 }
 
-function paving(g, a, b, c, d, across) {
+function paving(g: FrontageMesh, a: number[], b: number[], c: number[], d: number[], across: number) {
   const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3.4);
-  const p = (x, z, f) => [x[0] + (z[0] - x[0]) * f, x[1] + (z[1] - x[1]) * f];
-  const sample = (i, j) => p(p(a, b, i / n), p(d, c, i / n), j / across);
-  const height = (i) => (i ? 0.039 : 0.019);
+  const p = (x: number[], z: number[], f: number): [number, number] => [x[0] + (z[0] - x[0]) * f, x[1] + (z[1] - x[1]) * f];
+  const sample = (i: number, j: number) => p(p(a, b, i / n), p(d, c, i / n), j / across);
+  const height = (i: number) => (i ? 0.039 : 0.019);
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < across; j++) {
       g.quad(
@@ -162,7 +164,7 @@ function paving(g, a, b, c, d, across) {
   }
 }
 
-function bed(g, f, l, r, s, d) {
+function bed(g: FrontageMesh, f: Frontage, l: number, r: number, s: number, d: number) {
   f.box(l, r, 0, 0.15, s, d, 0xbbb5a7, 0xc1bdb5, true);
   f.deck(l + 0.12, r - 0.12, s + 0.12, d - 0.12, 0.161, "soil");
   for (const k of [l + 0.1, r - 0.1]) g.collision(f.point(k, s), f.point(k, d));
@@ -170,7 +172,7 @@ function bed(g, f, l, r, s, d) {
   f.stop(l, r, d);
 }
 
-function bench(f, x, d) {
+function bench(f: Frontage, x: number, d: number) {
   for (const l of [x - 0.83, x + 0.79]) {
     f.box(l, l + 0.04, 0.02, 0.43, d, d + 0.48, 0x595453, 0x353330, true);
     f.box(l, l + 0.04, 0.43, 0.93, d + 0.02, d + 0.06, 0x676360, 0x4a4542, true);
@@ -184,10 +186,10 @@ function bench(f, x, d) {
   f.stop(x - 0.8, x + 0.8, d + 0.25, 0.21);
 }
 
-function plaza(g, detail, ring, king) {
+function plaza(g: FrontageMesh, detail: FrontageMesh, ring: number[][], king: any) {
   const { point, local } = king;
   const north = local(...ring[5])[1], corner = point(9.3, 379);
-  const fade = (s) => (s - north) / (379 - north);
+  const fade = (s: number) => (s - north) / (379 - north);
   const f = g.face(ring[5], ring[4]);
   const end = f.point(f.length * fade(363));
   paving(g, point(9.1 + (north - 324) / 390, north), point(9.2, 363), end, ring[5], 4);
@@ -213,7 +215,7 @@ function plaza(g, detail, ring, king) {
   }
 }
 
-export function hickory(g, trim, ring, king) {
+export function hickory(g: FrontageMesh, trim: FrontageMesh, ring: number[][], king: any) {
   const f = westFront(g, ring);
   hickoryFront(g.face(ring[4], ring[3]));
   for (let i = 0; i < ring.length; i++) {

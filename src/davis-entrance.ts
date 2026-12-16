@@ -1,7 +1,9 @@
+import type { Group, MeshStandardMaterial } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import { pane, rail, vinyl } from "./door-joinery.ts";
 
-function automatic(g, w, h) {
+function automatic(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#f7f5e9";
   g.fillRect(0, 0, w, h);
   g.fillStyle = "#ad3028";
@@ -22,7 +24,7 @@ function automatic(g, w, h) {
 
 // The wheelchair and smoke-free notices share the right moving panel.
 // Their proportions and vertical placement come from the Ring Road photo.
-function notices(g) {
+function notices(g: CanvasRenderingContext2D) {
   g.fillStyle = "#f4f2e9";
   g.fillRect(0, 0, 128, 128);
   g.fillStyle = "#203f74";
@@ -61,11 +63,15 @@ function notices(g) {
   g.fillText("FREE", 28, 217);
 }
 
-let label, access;
-export function davisSliders(pivot, d) {
+let label: MeshStandardMaterial, access: MeshStandardMaterial;
+export function davisSliders(pivot: Group, d: Door) {
   label ??= vinyl(256, 60, automatic);
   access ??= vinyl(128, 240, notices);
-  const leaves = [];
+  const leaves: (
+    | number
+    | Group
+    | { width: number; bank: number; slide: number; depth: number }
+  )[][] = [];
   const width = d.width / 2 - 0.003;
   const casing = 0x474443;
   const fixed = new Build(Infinity);

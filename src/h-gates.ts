@@ -1,3 +1,5 @@
+import type { Car } from "./types.ts";
+import type { World } from "./world.ts";
 import {
   BufferGeometry,
   Color,
@@ -21,18 +23,31 @@ const cos = Math.cos(hAngle),
   sin = Math.sin(hAngle);
 
 function arm() {
-  const xyz = [],
-    rgb = [],
-    indices = [],
+  const xyz: number[] = [],
+    rgb: number[] = [],
+    indices: number[] = [],
     color = new Color();
-  function quad(a, b, c, d, tint) {
+  function quad(
+    a: [number, number, number],
+    b: [number, number, number],
+    c: [number, number, number],
+    d: [number, number, number],
+    tint: number,
+  ) {
     const i = xyz.length / 3;
     xyz.push(...a, ...b, ...c, ...d);
     color.setHex(tint);
     for (let k = 0; k < 4; k++) rgb.push(...color.toArray());
     indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
-  function end(x) {
+  function end(
+    x: number,
+  ): [
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+  ] {
     const r = 0.033 - x * 0.009,
       w = 0.047 - x * 0.015;
     return [
@@ -45,7 +60,15 @@ function arm() {
   const white = 0xf2eede,
     red = 0xad2931;
   let a = end(-0.049);
-  quad(...a.slice().reverse(), white);
+  quad(
+    ...(a.slice().reverse() as [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ]),
+    white,
+  );
   for (let j = -1; j < 11; j++) {
     const b = end((j + 1) / 11);
     for (let i = 0; i < 4; i++) {
@@ -63,7 +86,17 @@ function arm() {
   return g;
 }
 
-function approaching(gate, p) {
+function approaching(
+  gate: {
+    x: number;
+    z: number;
+    base: Matrix4;
+    scale: Vector3;
+    open: number;
+    hold: number;
+  },
+  p: any,
+) {
   const x = p.x - gate.x,
     z = p.z - gate.z;
   const across = cos * x - sin * z,
@@ -74,7 +107,7 @@ function approaching(gate, p) {
   return Math.abs(along) < (vehicle ? 4.36 : 1.48) + 0.71 * lead;
 }
 
-export function installHGates(world) {
+export function installHGates(world: World) {
   const mesh = new InstancedMesh(
     arm(),
     new MeshStandardMaterial({
@@ -92,11 +125,11 @@ export function installHGates(world) {
     const [x, z] = hPoint(u + dir * length * 0.5, hinge);
     const base = new Matrix4()
       .makeRotationY(hAngle + (dir < 0 ? Math.PI : 0))
-      .setPosition(a, hGrade(...hPoint(u, v)) + 0.898, b);
+      .setPosition(a, hGrade(...hPoint(u, v))! + 0.898, b);
     return { x, z, base, scale: new Vector3(length, 1, 1), open: 0, hold: 0 };
   });
   const matrix = new Matrix4();
-  function pose(i) {
+  function pose(i: number) {
     const { base, scale, open } = gates[i];
     const theta = 1.479 * open * open * (3 - 2 * open);
     matrix.makeRotationZ(theta).scale(scale).premultiply(base);
@@ -104,9 +137,9 @@ export function installHGates(world) {
   }
   gates.forEach((_, i) => pose(i));
   mesh.computeBoundingSphere();
-  mesh.boundingSphere.radius += 4;
+  mesh.boundingSphere!.radius += 4;
   world.group.add(mesh);
-  return (p, dt, peers) => {
+  return (p: Car, dt: number, peers: any) => {
     let dirty = false;
     mesh.visible = p.z > 247 && p.z < 714 && p.x > -177 && p.x < 330;
     if (!mesh.visible) return;

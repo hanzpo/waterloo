@@ -1,3 +1,4 @@
+import type { Player } from "./motion.ts";
 import { courtPoint, pacFrame } from "./pac.ts";
 import { arenaHeight, courtLevel, galleryLevel } from "./pac-court-floor.ts";
 import { poolCeiling,poolHeight,poolLocation } from "./pac-pool-floor.ts";
@@ -29,7 +30,7 @@ export const lanes = cabinets.slice(0,-1).flatMap((v,i)=>{
 });
 export const firePairs=[-31.915,-28.346];
 
-export function pacLevel(x,z,y) {
+export function pacLevel(x: number,z: number,y: any) {
   if (x < -155 || x > -9 || z < -277 || z > -129 || y < -4) return;
   const pool=poolHeight(x,z,y);
   if(pool!==undefined)return pool;
@@ -51,7 +52,7 @@ export function pacLevel(x,z,y) {
   const f = v<entryBounds[1]?northSteps:v<entryBounds[2]?ramp:stair;
   return f.surface(f.at(0,0)[0]-u);
 }
-export function pacLocation(x,z,y) {
+export function pacLocation(x: number,z: number,y: number) {
   if(pacLevel(x,z,y)===undefined)return "";
   const [u,v]=pacFrame.local(x,z);
   if(arenaHeight(x,z,y)!==undefined) {
@@ -68,13 +69,13 @@ export function pacLocation(x,z,y) {
     (u>laneU?"PAC East · Athletics & Recreation":"PAC 2 · East foyer");
 }
 
-export function gateReader(p){
+export function gateReader(p: Player){
   if(Math.abs(p.y-playing)>.41 || p.air || p.down || p.seated || p.board || p.car || p.action || p.tap || p.speed>3.3)return;
   const [u,v]=pacFrame.local(p.x,p.z);
   if(u<laneU+.25 || u>laneU+1.829)return;
   for(const lane of lanes)if(v>=lane.v&&v<lane.v+lane.span)return lane.reader;
 }
-export function pacCeiling(x,z,y){
+export function pacCeiling(x: number,z: number,y: number){
   if(x < -155 || x > -9 || z < -277 || z > -129)return;
   const [u,v]=pacFrame.local(x,z);
   const pool=poolCeiling(x,z,y);

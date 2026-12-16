@@ -1,3 +1,5 @@
+import type { Texture } from "three";
+import type { SceneMesh } from "../src/types.ts";
 import { startGame } from "./start-game.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -7,7 +9,7 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage();
-  const errors = [];
+  const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (msg) => {
     if (
@@ -43,16 +45,21 @@ try {
     );
     // A sign may never face the camera on these walks. Exercise every
     // remaining lazy drawing once, releasing each backing store at once.
-    const tested = new Set();
-    g.world.group.traverse((o) => {
+    const tested = new Set<Texture>();
+    g.world.group.traverse((o: SceneMesh) => {
       const m = o.material,
         map = m?.map;
-      if (!map?.isCanvasTexture || map.image || tested.has(map)) return;
-      tested.add(map);
-      m.onBeforeRender();
-      if (!map.image?.width || !map.image.height)
+      if (
+        !(map! as any)?.isCanvasTexture ||
+        map!.image ||
+        tested.has(map as any)
+      )
+        return;
+      tested.add(map as any);
+      (m.onBeforeRender as any)();
+      if (!(map!.image as any)?.width || !(map!.image as any).height)
         throw Error("No sign image at " + o.position.toArray());
-      map.dispose();
+      map!.dispose();
     });
     if (!tested.size) throw Error("No lazy signs found");
     const { walks } = await import("/scripts/walk-routes.ts");
@@ -68,73 +75,85 @@ try {
         g.world.walls.remove(car.edge);
         car.edge = null;
       }
-    const failures = [];
+    const failures: (string | number)[][] = [];
     let visited = 0,
       counters = 0;
-    for (const place of Object.values(g.byId).filter((q) => q.interior)) {
+    for (const place of Object.values(g.byId).filter(
+      (q) => (q as any).interior,
+    )) {
       g.travel(place);
       let near = Infinity;
       for (let i = 0; i < 1620; i++) {
-        const distance = Math.hypot(p.x - place.x, p.z - place.z);
+        const distance = Math.hypot(
+          p.x - (place as any).x,
+          p.z - (place as any).z,
+        );
         near = Math.min(near, distance);
-        if (distance < (place.store ? 2.44 : 3.6)) break;
+        if (distance < ((place as any).store ? 2.44 : 3.6)) break;
         stepThroughDoors();
         p.step(
           1 / 90,
           { x: 0, y: 1, run: true },
-          Math.atan2(p.x - place.x, p.z - place.z),
+          Math.atan2(p.x - (place as any).x, p.z - (place as any).z),
           g.active.walls,
           false,
         );
       }
-      if (near >= (place.store ? 2.44 : 3.6))
-        failures.push([place.id, "door", near]);
+      if (near >= ((place as any).store ? 2.44 : 3.6))
+        failures.push([(place as any).id, "door", near]);
       g.enter(place);
       visited++;
       const stores = g.active.actions.filter(
-        (a) => a.store && (!place.walkIn || a.building === place.id),
+        (a: any) =>
+          a.store &&
+          (!(place as any).walkIn || a.building === (place as any).id),
       );
-      if (stores.length !== (place.store ? 1 : outlets[place.id]?.length || 0))
-        failures.push([place.id, "missing"]);
-      if (place.store) {
+      if (
+        stores.length !==
+        ((place as any).store
+          ? 1
+          : (outlets as any)[(place as any).id]?.length || 0)
+      )
+        failures.push([(place as any).id, "missing"]);
+      if ((place as any).store) {
         const goal = stores[0];
         for (
           let i = 0;
           i < 420 && Math.hypot(p.x - goal.x, p.z - goal.z) > 1.7;
           i++
         ) {
-          if (place.walkIn) stepThroughDoors();
+          if ((place as any).walkIn) stepThroughDoors();
           p.step(
             1 / 90,
             { x: 0, y: 1, run: true },
             Math.atan2(p.x - goal.x, p.z - goal.z),
             g.active.walls,
-            !place.walkIn,
+            !(place as any).walkIn,
           );
         }
         if (Math.hypot(p.x - goal.x, p.z - goal.z) > 2.19)
-          failures.push([place.id, "aisle"]);
+          failures.push([(place as any).id, "aisle"]);
       }
-      stores.forEach((a, i) => {
+      stores.forEach((a: any, i: number) => {
         counters++;
         g.enter(place, i);
         if (
           !document
-            .querySelector("#use")
-            .getAttribute("aria-label")
+            .querySelector("#use")!
+            .getAttribute("aria-label")!
             .includes(a.name)
         )
-          failures.push([place.id, a.name, "prompt"]);
+          failures.push([(place as any).id, a.name, "prompt"]);
         if (
           g.active.walls.resolve(p, 0.31) ||
           g.active.layout.some(
-            ([x, z, w, d, bh]) =>
+            ([x, z, w, d, bh]: number[]) =>
               (bh === undefined || Math.abs(p.y - bh) < 1.81) &&
               Math.abs(x - p.x) < w / 2 &&
               Math.abs(z - p.z) < d / 2,
           )
         )
-          failures.push([place.id, a.name, "obstruction"]);
+          failures.push([(place as any).id, a.name, "obstruction"]);
       });
     }
     // Run the real steering and collision solver through each MC doorway,
@@ -142,57 +161,60 @@ try {
     g.travel(g.byId.MC);
     const { indexRoutes } = await import("/scripts/route-geometry.ts");
     const intersection = indexRoutes(g.world.group);
-    const studentMeshes = g.world.group.children.filter((o) =>
+    const studentMeshes = g.world.group.children.filter((o: any) =>
       o.name.startsWith("SLC"),
     );
     const libraryMeshes = g.world.group.children.filter(
-      (o) => o.name.startsWith("LIB") && o.name !== "LIB Lift",
+      (o: any) => o.name.startsWith("LIB") && o.name !== "LIB Lift",
     );
     for (const [name, route] of walks) {
       const [a, b, startHeight = 0] = route[0];
       p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b), startHeight);
       const models = new Set(
-        name.startsWith("Plaza ")
+        (name as any).startsWith("Plaza ")
           ? ["Plaza", "PH", "West", "Court"]
-          : name.startsWith("PSE") ||
-              name.startsWith("E5 ") ||
-              name.startsWith("E6 ") ||
-              name.startsWith("E3 ") ||
-              name.startsWith("DC 2836B")
+          : (name as any).startsWith("PSE") ||
+              (name as any).startsWith("E5 ") ||
+              (name as any).startsWith("E6 ") ||
+              (name as any).startsWith("E3 ") ||
+              (name as any).startsWith("DC 2836B")
             ? ["PSE", "E5", "E6", "E3"]
-            : name.startsWith("C2")
+            : (name as any).startsWith("C2")
               ? ["C2", "C2 passages", "DC", "MC", "MC 02", "ESC"]
-              : name.startsWith("MC")
+              : (name as any).startsWith("MC")
                 ? ["MC", "QNC", "MC bridge", "MC 02", "MC 03", "SLC"]
-                : name.startsWith("QNC")
+                : (name as any).startsWith("QNC")
                   ? ["QNC", "B2"]
-                  : name.startsWith("STC") || name.startsWith("B2")
+                  : (name as any).startsWith("STC") ||
+                      (name as any).startsWith("B2")
                     ? ["STC", "B2"]
                     : [],
       );
-      const chunks = g.world.group.children.filter((q) => models.has(q.name));
-      if (name.startsWith("DC"))
+      const chunks = g.world.group.children.filter((q: any) =>
+        models.has(q.name),
+      );
+      if ((name as any).startsWith("DC"))
         chunks.push(
           ...g.world.group.children.filter(
-            (o) => o.name === "DC" || o.name === "DC 01",
+            (o: any) => o.name === "DC" || o.name === "DC 01",
           ),
         );
-      if (name.startsWith("SLC")) chunks.push(...studentMeshes);
-      if (name.startsWith("LIB")) chunks.push(...libraryMeshes);
+      if ((name as any).startsWith("SLC")) chunks.push(...studentMeshes);
+      if ((name as any).startsWith("LIB")) chunks.push(...libraryMeshes);
       const studentCheck =
-        name.startsWith("PSE") ||
-        name.startsWith("E3 ") ||
-        name.startsWith("E5 ") ||
-        name.startsWith("E6 ") ||
-        name.startsWith("C2") ||
-        name.startsWith("DC") ||
-        name.startsWith("SLC") ||
-        name.startsWith("LIB");
+        (name as any).startsWith("PSE") ||
+        (name as any).startsWith("E3 ") ||
+        (name as any).startsWith("E5 ") ||
+        (name as any).startsWith("E6 ") ||
+        (name as any).startsWith("C2") ||
+        (name as any).startsWith("DC") ||
+        (name as any).startsWith("SLC") ||
+        (name as any).startsWith("LIB");
       const ray = new g.Raycaster();
-      let last;
+      let last: any;
       for (const [u, v, level] of [
         ...route.slice(1),
-        ...route.slice(0, -1).reverse(),
+        ...(route.slice(0, -1) as any).reverse(),
       ]) {
         if (chunks.length) last = g.camera.position.clone().set(p.x, p.y, p.z);
         for (let i = 0; i < 2000 && Math.hypot(p.x - u, p.z - v) > 0.095; i++) {
@@ -209,7 +231,7 @@ try {
           // still go through an uncut panel in the GLB.
           if (
             chunks.length &&
-            (((name.startsWith("MC") || studentCheck) &&
+            ((((name as any).startsWith("MC") || studentCheck) &&
             (Math.abs(p.y - height) > 0.0005 || Math.abs(p.y - last.y) > 0.0005)
               ? i % 4 === 3
               : i % 31 === 30) ||

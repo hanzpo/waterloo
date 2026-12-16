@@ -1,5 +1,6 @@
 // 2076 on the north side, 2073 through the middle. MC 02 shows independent
 // swings, alcove returns and two cases embedded in the 2076 wall face.
+import type { Build } from "./build.ts";
 import { second, secondTeachingDoors } from "./mc-classrooms.ts";
 import { classroomHeads } from "./mc-first-classes.ts";
 import { textures as t } from "./build.ts";
@@ -34,7 +35,7 @@ export const secondClassFinishes = [
   ],
 ];
 
-export function secondClasses(b) {
+export function secondClasses(b: Build) {
   const m = b.raised(second),
     walls = b.walls,
     h = 5.931 - second;
@@ -46,7 +47,7 @@ export function secondClasses(b) {
   polished.roughness = 0.461;
   polished.userData.scale = 1.219;
   for (const surface of secondClassFinishes) m.floor(surface, 0, polished);
-  function mass(l, r, n, s, colour = paint) {
+  function mass(l: number, r: number, n: number, s: number, colour = paint) {
     const x = (l + r) / 2,
       z = (n + s) / 2,
       w = r - l,
@@ -100,7 +101,7 @@ export function secondClasses(b) {
   ])
     mass(l, r, -129.246, -128.64, concrete);
   // 2076A and E. Pinboard, slim metal case and two overlapping panes.
-  function display(l, r) {
+  function display(l: number, r: number) {
     const x = (l + r) / 2,
       w = r - l;
     walls.add([l, -128.747], [r, -128.747], 0.073);

@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t, PI } from "./build.ts";
 import { rect, sign, office, partitions } from "./health-detail.ts";
 import { mobileChair, screen } from "./health-teaching.ts";
@@ -18,10 +19,22 @@ const stone = 0xbabbaf,
   chrome = 0x999894,
   metal = 0x4c5153,
   white = 0xe9e6e1;
-function brick(b, u, v, width, a, base, top) {
+function brick(
+  b: Build,
+  u: number,
+  v: number,
+  width: number,
+  a: number,
+  base: number,
+  top: number,
+) {
   const c = Math.cos(a),
     s = Math.sin(a);
-  const corner = (d, h) => [u + d * c, h, v - d * s];
+  const corner = (d: number, h: number): [number, number, number] => [
+    u + d * c,
+    h,
+    v - d * s,
+  ];
   b.face(
     [corner(0, base), corner(width, base), corner(width, top), corner(0, top)],
     t.ironspot,
@@ -33,7 +46,15 @@ function brick(b, u, v, width, a, base, top) {
     ],
   );
 }
-function table(b, x, z, w, d, a, finish = maple) {
+function table(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  a: number,
+  finish = maple,
+) {
   const c = Math.cos(a),
     s = Math.sin(a);
   b.box(x, y + 0.755, z, w, 0.044, d, finish, a);
@@ -55,7 +76,16 @@ function table(b, x, z, w, d, a, finish = maple) {
     }
   b.walls.between(y - 0.16, y + 0.776).rect(x, z, a ? d : w, a ? w : d, false);
 }
-function soffit(b, x, z, h, w, d, n, m) {
+function soffit(
+  b: Build,
+  x: number,
+  z: number,
+  h: number,
+  w: number,
+  d: number,
+  n: number,
+  m: number,
+) {
   b.box(x, h + 0.036, z, w, 0.072, d, 0xe6dfd0);
   const dw = w / n,
     dd = d / m;
@@ -72,7 +102,7 @@ function soffit(b, x, z, h, w, d, n, m) {
       b.pole(u, h - 0.046, v, 0.16, 0.031, 0xfff4cc, 0, 0, 0, t.daylight);
     }
 }
-function seminar(b) {
+function seminar(b: Build) {
   b.floor(rect(-19.011, -11.532, -3.877, 2.543), y + 0.012, t.broadloom);
   soffit(b, -15.221, -0.661, 3.126, 7.448, 6.528, 6, 5);
   // The stepped brown brick wall and pair of tall timber cupboards
@@ -88,7 +118,11 @@ function seminar(b) {
     b.box(x, 1.749, -3.491, 0.062, 0.432, 0.026, walnut);
   }
   for (const [j, q] of seminarTables.entries())
-    table(b, ...q, [0xbd8d54, 0xc49456, 0xc69859, 0xd9a668][j % 4]);
+    table(
+      b,
+      ...(q as [number, number, number, number]),
+      [0xbd8d54, 0xc49456, 0xc69859, 0xd9a668][j % 4],
+    );
   for (const { u, v, y, angle } of seminarChairs) {
     mobileChair(b, { x: u, y, z: v, angle }, 0xe6e2d3);
     b.walls.between(y - 0.617, y + 0.347).rect(u, v, 0.423, 0.431, false);
@@ -116,12 +150,26 @@ function seminar(b) {
   b.box(-15.522, 3.027, -0.589, 0.061, 0.206, 0.082, chrome);
   b.pole(-15.349, 2.869, -0.501, 0.071, 0.062, iron, 0, 0, PI / 2);
 }
-function sofa(b, x, z, a, n, cloth) {
+function sofa(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  n: number,
+  cloth: number,
+) {
   const w = 0.662 * n + 0.285,
     c = Math.cos(a),
     s = Math.sin(a);
-  const at = (u, h, v, w, h0, d, m) =>
-    b.box(x + c * u + s * v, y + h, z - s * u + c * v, w, h0, d, m, a);
+  const at = (
+    u: number,
+    h: number,
+    v: number,
+    w: number,
+    h0: number,
+    d: number,
+    m: number,
+  ) => b.box(x + c * u + s * v, y + h, z - s * u + c * v, w, h0, d, m, a);
   at(0, 0.211, 0, w - 0.057, 0.261, 0.817, cloth);
   for (const k of [-1, 1]) {
     at(k * (w / 2 - 0.071), 0.426, 0, 0.131, 0.637, 0.882, cloth);
@@ -153,7 +201,7 @@ function sofa(b, x, z, a, n, cloth) {
       false,
     );
 }
-function lounge(b) {
+function lounge(b: Build) {
   b.floor(rect(-16.351, -11.498, 2.746, 12.548), y + 0.009, t.broadloom);
   soffit(b, -13.909, 7.721, 3.407, 5.138, 9.963, 4, 8);
   brick(b, -15.216, 7.944, 1.867, E, y, 3.384);
@@ -206,7 +254,7 @@ function lounge(b) {
   sign(b, -15.099, 2.224, 7.049, E, "Fireplace Lounge", 1.247);
 }
 
-function kitchen(b) {
+function kitchen(b: Build) {
   b.floor(rect(-0.373, 7.492, 11.975, 17.888), y + 0.012, t.tile);
   soffit(b, 3.543, 14.934, 2.984, 7.887, 6.054, 6, 5);
   b.box(3.181, 0.531, 17.541, 4.469, 0.922, 0.67, 0xa17759);
@@ -246,13 +294,13 @@ function kitchen(b) {
   b.floor(rect(7.57, 10.394, 13.592, 16.611), 0.031, t.court);
 }
 
-export function southRooms(b) {
+export function southRooms(b: Build) {
   seminar(b);
   lounge(b);
   kitchen(b);
 }
 
-function consult(b) {
+function consult(b: Build) {
   // Assessment area of 1606. Leave a full width gait lane between
   // the tables at the consultation end and the two plinths.
   b.floor(rect(-41.022, -31.454, 5.609, 15.003), y + 0.011, t.tile);
@@ -316,7 +364,7 @@ function consult(b) {
       );
   }
 }
-export function gym(b) {
+export function gym(b: Build) {
   trainingEdges(b.walls);
   // Repeated steel open webs run over the cross-training area, with
   // galvanized spiral duct and narrow suspended work lights below.

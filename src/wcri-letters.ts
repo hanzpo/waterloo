@@ -1,3 +1,5 @@
+import type { Group } from "three";
+import type { Door } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial, PlaneGeometry } from "three";
 import { Build, canvas } from "./build.ts";
 import {
@@ -11,7 +13,7 @@ import {
 
 // The lettering is part of the same pane as its clear surround. The last
 // 80 pixels hold the four hood numbers and upper Clayfield nameplates.
-function room(g, n, name) {
+function room(g: CanvasRenderingContext2D, n: number, name: string) {
   g.fillStyle = "#172821be";
   g.fillRect(0, 0, 128, 108);
   g.fillStyle = "#c33120";
@@ -28,7 +30,7 @@ function room(g, n, name) {
   g.fillRect(69, 40, 39, 1);
   g.fillRect(69, 43, 27, 1);
 }
-function rules(g) {
+function rules(g: CanvasRenderingContext2D) {
   g.fillStyle = "#f0eee5";
   g.fillRect(71, 16, 36, 33);
   g.strokeStyle = "#98251d";
@@ -42,7 +44,7 @@ function rules(g) {
   g.fillRect(82, 30, 13, 1);
   g.fillRect(79, 43, 20, 1);
 }
-function marks(g) {
+function marks(g: CanvasRenderingContext2D) {
   g.textAlign = "center";
   g.textBaseline = "middle";
   for (const [row, name] of ["KERSHAW", "CARVER", "CLAYFIELD"].entries()) {
@@ -95,7 +97,7 @@ function marks(g) {
   }
 }
 
-let letters;
+let letters: MeshStandardMaterial;
 export function wcriLetters() {
   if (!letters) {
     const map = canvas(512, 512, marks);
@@ -118,8 +120,8 @@ export function wcriLetters() {
 
 // The two entrances to the office are independent. Both pivot at the
 // outside stile, with separate lower lights below a broad push rail.
-export function officeLeaf(pivot, d, glass) {
-  return hingedLeaves(pivot, d, d, (side, w) => {
+export function officeLeaf(pivot: Group, d: Door, glass: MeshStandardMaterial) {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const b = new Build(Infinity);
     const width = w + 0.035,
       x = (-side * w) / 2,

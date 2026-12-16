@@ -1,7 +1,15 @@
+import type { Build } from "./build.ts";
+import type { Flight } from "./levels.ts";
 import { textures as t, PI } from "./build.ts";
 import { stairEdges } from "./levels.ts";
 import { staircase } from "./staircase.ts";
-import { expFloors, columbia, cafe, exitSouth, gallery } from "./health-levels.ts";
+import {
+  expFloors,
+  columbia,
+  cafe,
+  exitSouth,
+  gallery,
+} from "./health-levels.ts";
 import {
   approachFlights,
   promenadeFlight,
@@ -38,12 +46,12 @@ const plaster = 0xe6e4df,
   stone = 0xbbbbb5,
   dark = 0x434747;
 const [one, two, three, four] = expFloors;
-function cut(s) {
+function cut(s: any) {
   const a = Math.min(s.back, s.head),
     c = Math.max(s.back, s.head);
   return s.axis ? rect(a, c, s.lo, s.hi) : rect(s.lo, s.hi, a, c);
 }
-function cores(b) {
+function cores(b: Build) {
   for (const s of expWells) {
     for (const { mid, rise, back } of s.legs) {
       for (const f of [rise, back]) {
@@ -61,11 +69,12 @@ function cores(b) {
         t.slateTile,
       );
     }
-    const top = s.legs.at(-1).high;
+    const top = s.legs.at(-1)!.high;
     // A fixed landing rail protects the unused half of the last return.
     const from = s.first - (s.hi - s.lo) * 0.232,
       to = s.first + (s.hi - s.lo) * 0.232;
-    const pt = (u, v) => (s.axis ? [v, u] : [u, v]);
+    const pt = (u: number, v: number): [number, number] =>
+      s.axis ? [v, u] : [u, v];
     stepGuard(b, pt(from, s.head), pt(to, s.head), top);
     const outside = b.walls.between(one - 0.24, top + 2.87);
     outside.add(pt(s.lo, s.back), pt(s.hi, s.back), 0.042);
@@ -80,7 +89,7 @@ function cores(b) {
   }
 }
 
-function floors(b) {
+function floors(b: Build) {
   const [a, g, c] = expWells;
   const hall = rect(-57.523, -32.962, -348.531, -327.565);
   const lower = [
@@ -166,7 +175,7 @@ function floors(b) {
   plate(b, rect(-25.387, -19.014, -301.603, -299.724), exitSouth, [], 0.175);
 }
 
-function lowPartitions(b) {
+function lowPartitions(b: Build) {
   const lower = partitions(b, expDoors, one, two);
   const { x, z, layer } = lower;
   z(-350.682, -57.592, -54.727);
@@ -216,7 +225,7 @@ function lowPartitions(b) {
     [-51.039, "1909", 1.811],
     [-45.177, "1907", 1.845],
     [-36.416, "1906", 1.087],
-  ])
+  ] as [number, string, number][])
     office(b, u, one, -325.62, N, label, w);
   x(-28.77, -325.528, -319.544);
   partitions(b, [], one, gallery - 0.203).z(-325.528, -28.77, -25.314);
@@ -249,7 +258,7 @@ function lowPartitions(b) {
     [-47.046, "2696"],
     [-35.577, "2694"],
     [-33.792, "2692"],
-  ])
+  ] as [number, string][])
     office(b, u, two, -350.605, S, label);
   for (const u of [-48.275, -43.434, -34.555]) q.x(u, -357.926, -350.695);
   q.z(-325.528, -57.652, -27.565);
@@ -267,13 +276,13 @@ function lowPartitions(b) {
     [-43.4, "2681"],
     [-40.284, "2679"],
     [-35.986, "2906"],
-  ])
+  ] as [number, string][])
     office(b, u, two, -325.617, N, label);
   liftDoor(b, -29.122, two, -325.624, N);
   fountain(b, -29.722, two, -330.597);
 }
 
-function upperPartitions(b) {
+function upperPartitions(b: Build) {
   const q = partitions(b, expDoors, three, four);
   // Move from Stair A past the three north teaching labs to the study
   // counter, then into the lockers and the School of Anatomy.
@@ -335,14 +344,14 @@ function upperPartitions(b) {
     [-49.231, "4686"],
     [-35.499, "4686"],
     [-26.339, "4689"],
-  ])
+  ] as [number, string][])
     office(b, u, four, -347.647, S, label);
   for (const [v, label] of [
     [-344.689, "4901"],
     [-340.336, "4902"],
     [-338.526, "4903"],
     [-333.425, "4904"],
-  ])
+  ] as [number, string][])
     office(b, -29.49, four, v, E, label);
   office(b, -39.662, four, -326.931, E, "4905");
   fountain(b, -29.47, four, -330.527);
@@ -373,7 +382,7 @@ function upperPartitions(b) {
   }
 }
 
-function promenade(b) {
+function promenade(b: Build) {
   const [north, south, galleryDown, court, under] = approachFlights;
   for (const f of [north, south, galleryDown, court, under, promenadeFlight]) {
     staircase(b, f);
@@ -389,7 +398,7 @@ function promenade(b) {
     [north, [0]],
     [south, [-0.892, 0.892]],
     [under, [-1.081, 1.081]],
-  ])
+  ] as [Flight, number[]][])
     for (const d of offsets)
       stepGuard(b, f.at(0, d), f.at(f.run, d), f.surface(0), f.surface(f.run));
   const first = partitions(b, expDoors, columbia, two);
@@ -433,7 +442,10 @@ function promenade(b) {
     const dx = v[0] - u[0],
       dz = v[1] - u[1],
       n = Math.floor(Math.hypot(dx, dz) / 2.964);
-    const p = (m) => [u[0] + (m * dx) / n, u[1] + (m * dz) / n];
+    const p = (m: number): [number, number] => [
+      u[0] + (m * dx) / n,
+      u[1] + (m * dz) / n,
+    ];
     for (let i = 0; i < n; i++) {
       for (const h of [0.419, 0.481])
         b.line(p(i + 0.219), p(i + 0.771), two - h, 0.202, 0.031, 0x4a4d4a);
@@ -490,7 +502,7 @@ function promenade(b) {
     }
 }
 
-function cafeAndGallery(b) {
+function cafeAndGallery(b: Build) {
   const south = partitions(b, [...expDoors, westDoor], cafe, 3.543);
   south.x(-37.023, -319.419, -300.161, null);
   south.line([-37.023, -300.161], [-36.85, -300.161], null);
@@ -591,7 +603,7 @@ function cafeAndGallery(b) {
   }
 }
 
-function cafeFurniture(b) {
+function cafeFurniture(b: Build) {
   const w = b.walls.between(cafe - 0.183, cafe + 1.656);
   // Perimeter study tables line the low glass. Keep the middle free for
   // the route between Starbucks, the south doors and the BMH link.
@@ -628,16 +640,17 @@ function cafeFurniture(b) {
   }
 }
 
-function wayfinding(b) {
+function wayfinding(b: Build) {
   for (const d of expDoors) {
     const code = d.name.split(" ")[0];
-    let label;
+    let label!: string;
     if (d.kind === "lecture") label = "EXP   " + code;
     else if (
       d.kind === "passage" &&
       ["24", "28", "32"].includes(code.slice(-2))
     )
-      label = "STAIR  " + { 24: "A", 28: "B", 32: "C" }[code.slice(-2)];
+      label =
+        "STAIR  " + ({ 24: "A", 28: "B", 32: "C" } as any)[code.slice(-2)];
     else if (!d.internal) label = "Health Expansion";
     if (label)
       sign(
@@ -680,8 +693,8 @@ function wayfinding(b) {
   for (const z of [-342.162, -343.916])
     b.pole(-25.527, three + 3.42, z, 0.029, 1.048, stone);
 }
-function circulationLighting(b) {
-  const panel = (x, z, h, w, d) => {
+function circulationLighting(b: Build) {
+  const panel = (x: number, z: number, h: number, w: number, d: number) => {
     b.box(x, h - 0.014, z, w + 0.072, 0.037, d + 0.053, 0xb1b7b5);
     b.box(x, h - 0.041, z, w, 0.022, d, 0xf4fafc, 0, 0, 0, t.daylight);
   };
@@ -721,7 +734,7 @@ function circulationLighting(b) {
   sign(b, -23.682, 1.859, -299.826, N, "EXIT", 0.602, 0x226647);
 }
 
-export function expansion(b) {
+export function expansion(b: Build) {
   floors(b);
   cores(b);
   lowPartitions(b);

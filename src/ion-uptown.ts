@@ -5,20 +5,30 @@
 export const streetTrack = -0.118;
 const deck = streetTrack + 0.48;
 
-function platform(name, direction, x, z, azimuth, centre, length, width, toe) {
+function platform(
+  name: string,
+  direction: number,
+  x: number,
+  z: number,
+  azimuth: number,
+  centre: number,
+  length: number,
+  width: number,
+  toe: number,
+) {
   const dx = Math.sin(azimuth);
   const dz = Math.cos(azimuth);
   // Keep the island convention for boarding. r is relative to a line
   // 2.30 m inside the tactile edge. The track is 1.51 m past that edge.
-  const point = (s, r = 0) => [
+  const point = (s: number, r = 0): [number, number] => [
     x + (s - centre) * dx + (r + direction * 3.81) * dz,
     z + (s - centre) * dz - (r + direction * 3.81) * dx,
   ];
-  const location = (u, v) => [
+  const location = (u: number, v: number): [number, number] => [
     centre + (u - x) * dx + (v - z) * dz,
     (u - x) * dz - (v - z) * dx - direction * 3.81,
   ];
-  const rise = (s) =>
+  const rise = (s: number) =>
     toe +
     (deck - toe) * Math.max(0, Math.min(1, s / 6.52, (length - s) / 6.52));
   return {
@@ -61,7 +71,7 @@ export const square = platform(
   0.16,
 );
 
-export function uptownPlatform(x, z) {
+export function uptownPlatform(x: number, z: number) {
   if (x > 1045 && x < 1060 && z > 1586 && z < 1671) return willis;
   if (x > 1140 && x < 1221 && z > 1426 && z < 1457) return square;
 }
@@ -77,7 +87,7 @@ const rear = [
   [54.522, 5.444],
   [54.62, 5.411],
 ];
-export function platformHeight(x, z) {
+export function platformHeight(x: number, z: number) {
   const site = uptownPlatform(x, z);
   if (!site) return;
   const [s, r] = site.location(x, z);

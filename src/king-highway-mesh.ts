@@ -1,3 +1,6 @@
+import type { GroundSheet } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Edge } from "./types.ts";
 import { BufferGeometry, Float32BufferAttribute, Mesh } from "three";
 import { roads, banks, abutments, highwayPoint } from "./king-highway.ts";
 
@@ -7,19 +10,44 @@ const concrete = [1.89, 2.02, 2.26],
 const aluminium = [2.87, 3.15, 3.57],
   stripe = [4.12, 4.56, 5.31],
   amber = [4.2, 2.95, 0.62];
-const lift = ([d, t, y], h) => [d, t, y + h];
-const blend = (a, b, f) => a.map((v, i) => v + f * (b[i] - v));
-function pair(strip, draw) {
-  for (let i = 1; i < strip.length; i++) draw(strip[i - 1], strip[i], i);
+const lift = ([d, t, y]: number[], h: number): [number, number, number] => [
+  d,
+  t,
+  y + h,
+];
+const blend = (a: number[], b: number[], f: number) =>
+  a.map((v, i) => v + f * (b[i] - v));
+function pair(
+  strip:
+    | { u: number; mid: number; merge: number; a: number[]; b: number[] }[]
+    | { a: number[]; b: number[] }[]
+    | ({ a: number[]; b: number[] } | undefined)[]
+    | { a: number[]; b: [number, number, number] }[],
+  draw: (p: any, q: any) => void,
+) {
+  for (let i = 1; i < strip.length; i++)
+    (draw as any)(strip[i - 1], strip[i], i);
 }
 
-export function kingHighway(road, grass, path, material, edges) {
-  const position = [],
-    uv = [],
-    color = [],
-    index = [];
+export function kingHighway(
+  road: any,
+  grass: any,
+  path: any,
+  material: MeshStandardMaterial,
+  edges: Edge[],
+) {
+  const position: number[] = [],
+    uv: number[] = [],
+    color: number[] = [],
+    index: number[] = [];
   const scale = material.userData.scale ?? 3;
-  function face(a, b, c, d, tint) {
+  function face(
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    tint: number[],
+  ) {
     const start = position.length / 3;
     for (const p of [a, b, c, d]) {
       const [x, z] = highwayPoint(p);
@@ -29,7 +57,11 @@ export function kingHighway(road, grass, path, material, edges) {
     }
     index.push(start, start + 1, start + 2, start, start + 2, start + 3);
   }
-  function sheet(surface, p, q) {
+  function sheet(
+    surface: GroundSheet,
+    p: { a: number[]; b: number[] },
+    q: { a: number[]; b: number[] },
+  ) {
     const base = surface.position.length / 3;
     for (const v of [p.a, p.b, q.b, q.a]) {
       const [x, z] = highwayPoint(v);
@@ -37,8 +69,18 @@ export function kingHighway(road, grass, path, material, edges) {
     }
     surface.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
-  function strip(p, q, left, right, tint = stripe, pitch = 0) {
-    const section = ({ a, b }, offset) => {
+  function strip(
+    p: { a: number[]; b: number[]; mid?: any; u?: any },
+    q: { a: number[]; b: number[]; u?: any },
+    left: number,
+    right: number,
+    tint = stripe,
+    pitch = 0,
+  ) {
+    const section = (
+      { a, b }: { a: number[]; b: number[] },
+      offset: number,
+    ) => {
       const width = Math.hypot(a[0] - b[0], a[1] - b[1]);
       return [-0.068, 0.068].map((d) =>
         lift(blend(a, b, (offset + d) / width), 0.012),
@@ -49,7 +91,7 @@ export function kingHighway(road, grass, path, material, edges) {
     if (!p.mid) {
       // The ramp turns as it climbs. Cut each stripe at the same diagonal
       // as the pavement so neither half passes through the road.
-      const cross = (delta) => {
+      const cross = (delta: number) => {
         const u = (left + delta) / Math.hypot(p.a[0] - p.b[0], p.a[1] - p.b[1]);
         const v =
           (right + delta) / Math.hypot(q.a[0] - q.b[0], q.a[1] - q.b[1]);
@@ -74,8 +116,12 @@ export function kingHighway(road, grass, path, material, edges) {
         );
     }
   }
-  function paint(p, q) {
-    const width = ({ a, b }) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  function paint(
+    p: { a: number[]; b: number[]; mid?: any; u?: any; merge?: any },
+    q: { a: number[]; b: number[]; mid?: any; merge?: any },
+  ) {
+    const width = ({ a, b }: { a: number[]; b: number[] }) =>
+      Math.hypot(a[0] - b[0], a[1] - b[1]);
     if (!p.mid) {
       strip(p, q, 2.4, 2.4);
       strip(p, q, width(p) - 2.05, width(q) - 2.05);
@@ -90,11 +136,23 @@ export function kingHighway(road, grass, path, material, edges) {
       strip(p, q, p.merge - Math.abs(p.a[1]), q.merge - Math.abs(q.a[1]));
     if (p.merge || p.u >= 55) strip(p, q, width(p) - 2.05, width(q) - 2.05);
   }
-  function edge(a, b, span) {
+  function edge(a: number[], b: number[], span: boolean) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const inward = Math.sign(a[0] - b[0]);
-    const at = ([d, t, h], offset, y) => [d, t + inward * offset, h + y];
-    function rail(p, q, outer, inner, low, high, tint) {
+    const at = (
+      [d, t, h]: number[],
+      offset: number,
+      y: number,
+    ): [number, number, number] => [d, t + inward * offset, h + y];
+    function rail(
+      p: number[],
+      q: number[],
+      outer: number,
+      inner: number,
+      low: number,
+      high: number,
+      tint: number[],
+    ) {
       const i = at(p, outer, low),
         j = at(q, outer, low),
         k = at(q, outer, high),
@@ -129,27 +187,49 @@ export function kingHighway(road, grass, path, material, edges) {
     ]);
   }
   for (const run of roads)
-    pair(run, (p, q) => {
-      sheet(road, p, q);
-      paint(p, q);
-      if (p.u >= -55 && q.u <= 55) {
-        const span = p.u >= -44 && q.u <= 44;
-        if (span)
-          face(...[p.a, q.a, q.b, p.b].map((v) => lift(v, -1.23)), shade);
-        edge(p.b, q.b, span);
-        edge(q.a, p.a, span);
-      }
-    });
-  for (const run of banks) pair(run, (p, q) => sheet(grass, p, q));
+    pair(
+      run,
+      (
+        p: { a: number[]; b: number[]; u?: any },
+        q: { a: number[]; b: number[]; u?: any },
+      ) => {
+        sheet(road, p, q);
+        paint(p, q);
+        if (p.u >= -55 && q.u <= 55) {
+          const span = p.u >= -44 && q.u <= 44;
+          if (span)
+            face(
+              ...([p.a, q.a, q.b, p.b].map((v) => lift(v, -1.23)) as [
+                [number, number, number],
+                [number, number, number],
+                [number, number, number],
+                [number, number, number],
+              ]),
+              shade,
+            );
+          edge(p.b, q.b, span);
+          edge(q.a, p.a, span);
+        }
+      },
+    );
+  for (const run of banks)
+    pair(
+      run,
+      (p: { a: number[]; b: number[] }, q: { a: number[]; b: number[] }) =>
+        sheet(grass, p, q),
+    );
   for (const run of abutments)
-    pair(run, (p, q) => {
-      sheet(path, p, q);
-      // Stop below the soffit where there is no longer headroom on the bank.
-      const a = blend(p.a, p.b, 0.51),
-        b = blend(q.a, q.b, 0.51);
-      if (p.a[1] * q.a[1] > 0)
-        edges.push([...highwayPoint(a), ...highwayPoint(b), 0.08, -0.1, 5.2]);
-    });
+    pair(
+      run,
+      (p: { a: number[]; b: number[] }, q: { a: number[]; b: number[] }) => {
+        sheet(path, p, q);
+        // Stop below the soffit where there is no longer headroom on the bank.
+        const a = blend(p.a, p.b, 0.51),
+          b = blend(q.a, q.b, 0.51);
+        if (p.a[1] * q.a[1] > 0)
+          edges.push([...highwayPoint(a), ...highwayPoint(b), 0.08, -0.1, 5.2]);
+      },
+    );
   for (const x of [-11.4, 11.95]) {
     for (const t of [-22.1, -15.55, -8.8, 7.4, 14.3, 20.75]) {
       const d = (x + 0.30285 * t) / 0.95304;
@@ -160,7 +240,7 @@ export function kingHighway(road, grass, path, material, edges) {
         t + 0.72 * Math.sin((i * Math.PI) / 6),
         0,
       ]);
-      const top = (v) => lift(v, 5.71 + 0.0075 * v[0]);
+      const top = (v: number[]) => lift(v, 5.71 + 0.0075 * v[0]);
       for (let i = 0; i < 12; i++) {
         const a = ring[i],
           b = ring[(i + 1) % 12];

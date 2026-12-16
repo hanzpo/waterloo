@@ -1,3 +1,6 @@
+import type { Matrix4 } from "three";
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { stjTrees } from "./stj-site.ts";
 import { plan as jerome } from "./stj-plan.ts";
 import { layers as jeromeWalls } from "./stj-walls.ts";
@@ -22,28 +25,58 @@ import { layers as grebelWalls } from "./cgr-walls.ts";
 
 // The affiliate colleges face the creek at different angles. Keep each
 // entrance, sign, stair and collision chain in its own drawing coordinates.
-function hall(code, plan, layers, bounds, hardware) {
-  const frame = axes(...plan.datum);
+export interface Entry {
+  hardware: number;
+  building: string;
+  x: number;
+  z: number;
+  width: number;
+  angle: number;
+  y: number;
+  internal: boolean;
+  name?: string;
+}
+
+function hall(
+  code: string,
+  plan: any,
+  layers: [number, number, number, number, number[][]][],
+  bounds: number[],
+  hardware: number,
+) {
+  const frame = axes(...(plan.datum as [any, any, any]));
   const { point, door } = frame;
-  const xyz = ([u, y, v]) => {
+  const xyz = ([u, y, v]: number[]): [number, number, number] => {
     const [x, z] = point(u, v);
     return [x, y, z];
   };
-  const slopes = plan.climbs.map(([a, b, w, n]) =>
-    flight(xyz(a), xyz(b), w, n),
+  const slopes = plan.climbs.map(
+    ([a, b, w, n]: [number[], number[], number, number]) =>
+      flight(xyz(a), xyz(b), w, n),
   );
-  const doors = plan.doors.map(([u, v, a, w, y, internal, title, kind]) => {
-    const d = { ...door(code, u, v, a, w, y, !!internal), hardware };
-    if (code !== "UTD") return { ...d, kind: title };
-    if (title) d.name = code + " · " + title;
-    if (kind === "aluminium")
-      Object.assign(d, { kind, head: 2.569, clear: w - 0.132 });
-    if (kind === "lecture")
-      Object.assign(d, { kind, hardware: 0x36383a, finish: 0x895833 });
-    return d;
-  });
+  const doors = plan.doors.map(
+    ([u, v, a, w, y, internal, title, kind]: [
+      number,
+      number,
+      number,
+      number,
+      number,
+      any,
+      string,
+      string,
+    ]) => {
+      const d: Entry = { ...door(code, u, v, a, w, y, !!internal), hardware };
+      if (code !== "UTD") return { ...d, kind: title };
+      if (title) d.name = code + " · " + title;
+      if (kind === "aluminium")
+        Object.assign(d, { kind, head: 2.569, clear: w - 0.132 });
+      if (kind === "lecture")
+        Object.assign(d, { kind, hardware: 0x36383a, finish: 0x895833 });
+      return d;
+    },
+  );
   const [w, n, e, s] = bounds;
-  function at(x, z, h, label) {
+  function at(x: number, z: number, h: any, label: boolean) {
     if (x < w || z < n || x > e || z > s) return;
     for (const slope of slopes) {
       const y = slope.tread(x, z);
@@ -55,7 +88,7 @@ function hall(code, plan, layers, bounds, hardware) {
     const [u, v] = frame.local(x, z);
     // The gallery passes above the campus entrance at Grebel.
     let best = Infinity,
-      value;
+      value: any;
     for (const [name, y, polygon] of plan.floors) {
       const d = Math.abs(h - y);
       if (d >= best || !onPlan(u, v, polygon)) continue;
@@ -64,7 +97,7 @@ function hall(code, plan, layers, bounds, hardware) {
     }
     return value;
   }
-  function build(b) {
+  function build(b: Build) {
     planWalls(b.walls, layers, point);
     for (const slope of slopes) if (slope.steps) stairEdges(b.walls, slope);
     for (const [u, y, v, w, h, a, text, bg, fg] of plan.signs) {
@@ -85,7 +118,7 @@ function hall(code, plan, layers, bounds, hardware) {
           g.textBaseline = "middle";
           g.font = "bold " + (H * 0.51) / lines.length + "px Arial";
           g.fillStyle = fg;
-          lines.forEach((line, i) =>
+          lines.forEach((line: string, i: number) =>
             g.fillText(
               line,
               W * 0.5,
@@ -99,7 +132,7 @@ function hall(code, plan, layers, bounds, hardware) {
     }
   }
   const seat = plan.chairs && roomSeats(code, plan.seating, plan.chairs);
-  function seatNear(x, z, h) {
+  function seatNear(x: number, z: number, h: number) {
     if (!seat || x < w || z < n || x > e || z > s) return;
     const spot = seat(...frame.local(x, z), h);
     if (!spot) return;
@@ -158,7 +191,7 @@ for (const d of hs.doors) {
   d.vestibule = 0;
 }
 const sites = [cgr, resurrection, ren, stj, utd, hs];
-export function collegeSeatNear(x, z, h) {
+export function collegeSeatNear(x: number, z: number, h: number) {
   if (x > -120 || x < -658 || z < -65 || z > 489) return;
   for (const hall of sites) {
     const seat = hall.seatNear(x, z, h);
@@ -166,7 +199,7 @@ export function collegeSeatNear(x, z, h) {
   }
 }
 export const collegeDoors = sites.flatMap((h) => h.doors);
-export function collegeHalls(b, data) {
+export function collegeHalls(b: Build, data: Campus) {
   data.trees.push(...renisonTrees);
   data.trees.push(...unitedTrees);
   // Individual crowns in the Westmount grove, terrace garden and the
@@ -198,7 +231,12 @@ export function collegeHalls(b, data) {
   stjTrees(data, stj.frame);
   for (const hall of sites) hall.build(b);
 }
-export function collegeLevel(x, z, h = 0, label = false) {
+export function collegeLevel(
+  x: number,
+  z: number,
+  h: number | Matrix4 = 0,
+  label = false,
+) {
   if (x > -120 || x < -658 || z < -65 || z > 489) return;
   for (const hall of sites) {
     const val = hall.at(x, z, h, label);

@@ -1,3 +1,5 @@
+import type { World } from "./world.ts";
+import type { Door } from "./types.ts";
 import { isLaurier } from "./laurier.ts";
 import {
   bhimasMark,
@@ -51,8 +53,8 @@ import { porterDoors } from "./porter-doors.ts";
 import { windLobby } from "./icon-door.ts";
 import { shopEntrance } from "./shop-entrances.ts";
 
-export function installDoors(world) {
-  const frames = [];
+export function installDoors(world: World) {
+  const frames: { pivot: T.Group; leaves: any; d: any; opening: number }[] = [];
   const shopGlass = t.atrium.clone();
   shopGlass.opacity = 0.435;
   shopGlass.depthWrite = false;
@@ -192,7 +194,7 @@ export function installDoors(world) {
     const posts = new Build(Infinity);
     const count = d.banks ?? 1;
     const width = d.width / count;
-    const leaves = [];
+    const leaves: (number | T.Group | { bank: number; width: number; depth: number })[][] = [];
     for (let bank = 0; bank < count; bank++) {
       const centre = width * (bank + 0.5 - count / 2);
       for (const side of [-1, 1]) {
@@ -415,7 +417,7 @@ export function installDoors(world) {
 
 // One latch-side vision light and a full-width crash bar. Orient the
 // light on the left as seen from DC and on the right outside Stair 3.
-function engineeringStairDoor(leaf, d, w) {
+function engineeringStairDoor(leaf: Build, d: Door, w: number) {
   const third = d.name === "Stair 3",
     dc = d.name === "Davis 2",
     finish = d.floor ? 0xe2d9ca : third ? 0x534e4d : 0x8b8982;
@@ -474,7 +476,7 @@ function engineeringStairDoor(leaf, d, w) {
       0.308,
       0.096,
       0,
-      d.name.toUpperCase(),
+      d.name!.toUpperCase(),
       "#e2d9ca",
       "#171919",
     );

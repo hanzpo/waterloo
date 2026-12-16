@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { TorusGeometry } from "three";
 import { PI, textures as t } from "./build.ts";
 import { taskLight, frame } from "./student-room.ts";
@@ -12,14 +13,14 @@ const wheel = new TorusGeometry(0.331, 0.023, 4, 22);
 
 // Paint the perforations, hooks and hand tools as one board. The worktop,
 // wheel jig and suspended spares keep their real depth in the foreground.
-function pegboard(g, w, h) {
+function pegboard(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#eee4d5";
   g.fillRect(0, 0, w, h);
   g.fillStyle = "#867563";
   for (let x = 4; x < w; x += 8)
     for (let y = 4; y < h; y += 8) g.fillRect(x, y, 1.7, 1.7);
   g.lineCap = "round";
-  function stroke(points, d, c) {
+  function stroke(points: number[][], d: number, c: string) {
     g.strokeStyle = c;
     g.lineWidth = d;
     g.beginPath();
@@ -147,7 +148,7 @@ function pegboard(g, w, h) {
     );
   }
 }
-function rim(b, x, y, z, wall) {
+function rim(b: Build, x: number, y: number, z: number, wall: boolean) {
   const turn = wall ? 0 : side;
   b.shape(wheel, x, y, z, 1, 1, 1, black, 0, turn);
   b.pole(x, y, z, 0.047, 0.109, steel, 0, wall ? side : 0);
@@ -157,7 +158,7 @@ function rim(b, x, y, z, wall) {
     else b.box(x, y, z, 0.627, 0.005, 0.004, steel, angle);
   }
 }
-export function workshop(b) {
+export function workshop(b: Build) {
   // The public bench and service counter sit below the old return of
   // the Ring Road wing. Keep 0501 and the room next door independent.
   b.box(-19.866, 1.559, 27.522, 0.158, 3.168, 6.54, 0xe2dbcb);
@@ -244,7 +245,7 @@ export function workshop(b) {
   }
 }
 
-function thriftWall(g, w, h) {
+function thriftWall(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#aecdb1";
   g.fillRect(0, 0, w, h);
   g.strokeStyle = "#37593e";
@@ -275,7 +276,7 @@ function thriftWall(g, w, h) {
   g.font = "700 " + h * 0.057 + "px Arial";
   g.fillText("SECOND-HAND CLOTHING", w * 0.5, h * 0.817);
 }
-export function thriftDisplay(b) {
+export function thriftDisplay(b: Build) {
   const green = 0x4d6c58;
   b.box(-13.78, 1.63, -10.55, 4.939, 2.696, 0.056, green);
   b.panel(-13.778, 1.621, -10.51, 4.879, 2.622, 0, thriftWall, 512);

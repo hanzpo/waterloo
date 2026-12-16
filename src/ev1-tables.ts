@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { chairShell, chairSled } from "./student-chair.ts";
 import { detail } from "./health-detail.ts";
@@ -6,7 +7,7 @@ import { ev1Chairs, ev1Tables } from "./ev1-floor.ts";
 const ink = 0x242629,
   zinc = 0x999c9a,
   walnut = 0x815534;
-const finishes = {
+const finishes: Record<string, number> = {
   fixed: 0x315750,
   loose: 0x384246,
   lab: 0x282d2d,
@@ -19,7 +20,15 @@ const finishes = {
   graduate: 0x416869,
 };
 // A pair of round ends keeps the collision clear of the circulation aisle.
-export function obstacle(b, x, y, z, w, d, height = 0.776) {
+export function obstacle(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  height = 0.776,
+) {
   const r = Math.min(w, d) * 0.476,
     l = w / 2 - r,
     k = d / 2 - r;
@@ -30,7 +39,20 @@ export function obstacle(b, x, y, z, w, d, height = 0.776) {
   if (Math.min(l, k) > 0.059)
     layer.add([x - l, z + k], [x + l, z - k], r, false);
 }
-function chair(b, item, i) {
+function chair(
+  b: Build,
+  item: {
+    room: number;
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    floor: number;
+    angle: number;
+    type: string;
+  },
+  i: number,
+) {
   const { x, z, floor: y, angle: a, type: k } = item;
   const high = k === "lab",
     fixed = k === "fixed";
@@ -58,7 +80,18 @@ function chair(b, item, i) {
   b.contact(x, z, 0.758, 0.751, y + 0.012, a);
   obstacle(b, x, y, z, 0.411, 0.414, 0.782);
 }
-function table(b, row) {
+function table(
+  b: Build,
+  row: {
+    room: number;
+    floor: number;
+    x: number;
+    z: number;
+    w: number;
+    d: number;
+    finish: string;
+  },
+) {
   const { x, z, floor: y, w, d, finish: k, room } = row;
   const high = k === "lab",
     dark = high || k === "coffee",
@@ -162,7 +195,11 @@ function table(b, row) {
   b.contact(x, z, w + 0.627, d + 0.627, y + 0.007);
   obstacle(b, x, y, z, w, d, height);
 }
-function screen(b, { x, z, floor: y }, i) {
+function screen(
+  b: Build,
+  { x, z, floor: y }: { x: number; z: number; floor: number },
+  i: number,
+) {
   const p = z - 0.761,
     h = y + 0.75;
   b.box(x, h + 0.018, p, 0.24, 0.032, 0.194, zinc);
@@ -181,12 +218,14 @@ function screen(b, { x, z, floor: y }, i) {
   b.box(x, h + 0.012, p + 0.354, 0.393, 0.023, 0.145, ink);
   b.box(x + 0.281, h + 0.018, p + 0.377, 0.061, 0.039, 0.102, ink);
 }
-export function ev1Furniture(b) {
+export function ev1Furniture(b: Build) {
   const rooms = new Set(ev1Tables.map((t) => t.room));
   for (const room of rooms) {
     const tables = ev1Tables.filter((t) => t.room === room);
     const { floor: y } = tables[0];
-    const mid = (key) => tables.reduce((a, t) => a + t[key], 0) / tables.length;
+    const mid = (key: string) =>
+      tables.reduce((a, t) => a + (t[key as keyof typeof t] as number), 0) /
+      tables.length;
     const open = [
       130, 131, 134, 136, 139, 240, 250, 325, 353, 354, 221,
     ].includes(room);

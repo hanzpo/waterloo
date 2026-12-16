@@ -16,16 +16,26 @@ const iron = 0x55585a,
   sheet = 0x3a3e42,
   rust = 0x6d5144;
 
-const frames = {
+const frames: Record<
+  string,
+  {
+    floor: number;
+    nose: number;
+    top: number;
+    half: number;
+    well: number;
+    high: number;
+  }
+> = {
   sedan: { floor: 0.22, nose: 0.78, top: 0.86, half: 0.6, well: 0.33, high: 0 },
   suv: { floor: 0.3, nose: 0.97, top: 1.06, half: 0.65, well: 0.4, high: 0.17 },
 };
 
-function build(layout) {
+function build(layout: string) {
   const { floor, nose, top, half, well, high } = frames[layout];
-  const soft = [],
-    hard = [];
-  const finish = (geometry, color, list) => {
+  const soft: any[] = [],
+    hard: any[] = [];
+  const finish = (geometry: T.BufferGeometry, color: number, list: any) => {
     geometry.deleteAttribute("uv");
     const g = mergeVertices(geometry, 1e-4);
     const n = g.attributes.position.count,
@@ -35,7 +45,14 @@ function build(layout) {
     g.setAttribute("color", new T.BufferAttribute(tint, 3));
     list.push(g);
   };
-  const box = (list, color, [w, h, d], [x, y, z], turn = [0, 0, 0], cut = 1) =>
+  const box = (
+    list: any,
+    color: number,
+    [w, h, d]: number[],
+    [x, y, z]: [number, number, number],
+    turn = [0, 0, 0],
+    cut = 1,
+  ) =>
     finish(
       new T.BoxGeometry(w, h, d, cut, 1, 1)
         .applyMatrix4(
@@ -45,19 +62,40 @@ function build(layout) {
       color,
       list,
     );
-  const block = (list, color, [w, h, d], [x, y, z], r = 0.02, rx = 0) =>
+  const block = (
+    list: any,
+    color: number,
+    [w, h, d]: number[],
+    [x, y, z]: [number, number, number],
+    r = 0.02,
+    rx = 0,
+  ) =>
     finish(
       new RoundedBoxGeometry(w, h, d, 1, r).rotateX(rx).translate(x, y, z),
       color,
       list,
     );
-  const rod = (list, color, r, long, [x, y, z], axis = "x", sides = 14) => {
+  const rod = (
+    list: any,
+    color: number,
+    r: number,
+    long: number,
+    [x, y, z]: [number, number, number],
+    axis = "x",
+    sides = 14,
+  ) => {
     const g = new T.CylinderGeometry(r, r, long, sides);
     if (axis === "x") g.rotateZ(Math.PI / 2);
     if (axis === "z") g.rotateX(Math.PI / 2);
     finish(g.translate(x, y, z), color, list);
   };
-  const hose = (list, color, r, points, steps = 12) =>
+  const hose = (
+    list: any,
+    color: number,
+    r: number,
+    points: number[][],
+    steps = 12,
+  ) =>
     finish(
       new T.TubeGeometry(
         new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p))),
@@ -317,7 +355,7 @@ function build(layout) {
       "y",
       8,
     );
-    const coil = [];
+    const coil: number[][] = [];
     for (let i = 0; i <= 30; i++) {
       const a = (i / 30) * 5 * 2 * Math.PI;
       coil.push([
@@ -369,7 +407,7 @@ function build(layout) {
     box(soft, iron, [0.08, 0.09, 0.14], [x, beam, -2.1]);
   rod(soft, rust, 0.08, 0.46, [0.24, floor + 0.04, -1.8], "x", 10);
 
-  const join = (list) => mergeGeometries(list);
+  const join = (list: T.BufferGeometry[]) => mergeGeometries(list);
   const loose = join(soft),
     fixed = join(hard);
   const bent = loose.attributes.position.count;
@@ -377,8 +415,8 @@ function build(layout) {
   return { geometry, bent };
 }
 
-const made = new Map();
-export function engineBay(layout) {
+const made = new Map<string, { geometry: T.BufferGeometry; bent: number }>();
+export function engineBay(layout: string) {
   if (!made.has(layout)) made.set(layout, build(layout));
   return made.get(layout);
 }

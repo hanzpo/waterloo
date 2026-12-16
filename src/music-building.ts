@@ -8,7 +8,7 @@ export const musicDoors = [
 
 // The passage under the Aird wing keeps the road grade. Reserve its roof
 // and upper storeys when the city scatters trees on the former footprint.
-export function underAird(x, z) {
+export function underAird(x: number, z: number) {
   if (x < 1280 || x > 1367 || z < 212 || z > 259) return false;
   const [u, v] = music.local(x, z);
   return (
@@ -18,7 +18,7 @@ export function underAird(x, z) {
   );
 }
 
-function site(x, z) {
+function site(x: number, z: number): [number, number] | undefined {
   if (x < 1285 || x > 1368 || z < 185 || z > 234) return;
   const [u, v] = music.local(x, z);
   if (u >= -33 && u <= 42.36 && v >= -52.8 && v <= -10.91)
@@ -27,7 +27,7 @@ function site(x, z) {
 
 // The stage is 29 by 40 feet. Two narrow runs at its front meet the
 // level side aisles. Each cross-row tread under the chairs rises 122 mm.
-function recital(u, v) {
+function recital(u: number, v: number) {
   const side = Math.abs(v + 19.68);
   if (u >= -30.05 && u < -21.211 && side < 6.096) return 1.264;
   if (u >= -21.211 && u < -20.368 && Math.abs(side - 5.203) < 0.703)
@@ -37,7 +37,7 @@ function recital(u, v) {
   return 0.72;
 }
 
-export function musicLevel(x, z) {
+export function musicLevel(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -63,7 +63,7 @@ export function musicLevel(x, z) {
   }
 }
 
-export function musicName(x, z) {
+export function musicName(x: number, z: number) {
   const p = site(x, z);
   if (!p) return "";
   const [u, v] = p;

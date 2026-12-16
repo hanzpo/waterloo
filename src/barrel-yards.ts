@@ -1,3 +1,7 @@
+import type { Point } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { CityTile, Edge } from "./types.ts";
+import type { Object3D } from "three";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -21,7 +25,7 @@ const images = {
   sill: [20, 29, 5, 3], access: [25, 29, 7, 3],
 };
 
-let finish;
+let finish: MeshStandardMaterial;
 function material() {
   if (!finish) {
     const map = texture("art/BarrelYards");
@@ -31,22 +35,22 @@ function material() {
   return finish;
 }
 
-function grid(x, z, degrees) {
+function grid(x: number, z: number, degrees: number) {
   const angle = degrees * Math.PI / 180;
   const c = Math.cos(angle), s = Math.sin(angle);
-  return (u, v) => [x + c * u - s * v, z + s * u + c * v];
+  return (u: number, v: number): [number, number] => [x + c * u - s * v, z + s * u + c * v];
 }
 
 const onyx = grid(610.7, 1088.1, -2.5);
 const cooperage = grid(731.5, 1124.2, 43.5);
 const staves = grid(653.4, 1188.8, -3);
 
-function sides(m, p, [l, t, r, b]) {
+function sides(m: FrontageMesh, p: (u: any, v: any) => [number, number], [l, t, r, b]: number[]) {
   const ring = [p(r, t), p(l, t), p(l, b), p(r, b)];
   return ring.map((a, i) => m.face(a, ring[(i + 1) % 4]));
 }
 
-function block(m, p, bounds, base, top, skin, roof = "roof") {
+function block(m: FrontageMesh, p: (u: any, v: any) => [number, number], bounds: number[], base: number, top: number, skin: string[] | string, roof = "roof") {
   const faces = sides(m, p, bounds);
   faces.forEach((f, i) => f.panel(0, f.length, base, top, Array.isArray(skin) ? skin[i] : skin));
   const [l, t, r, b] = bounds;
@@ -54,11 +58,11 @@ function block(m, p, bounds, base, top, skin, roof = "roof") {
   return faces;
 }
 
-function roofUnit(m, p, x, z, y, size) {
+function roofUnit(m: FrontageMesh, p: (u: any, v: any) => [number, number], x: number, z: number, y: number, size: number) {
   block(m, p, [x, z, x + size, z + size], y, y + size * 0.46, "vent", "fan");
 }
 
-function ledge(m, f, l, r, y, depth) {
+function ledge(m: FrontageMesh, f: Frontage, l: number, r: number, y: number, depth: number) {
   const top = y + 1.2;
   f.panel(l, r, y, top, "rail", depth);
   m.wall(f.point(l), f.point(l, depth), y, top, "return");
@@ -68,7 +72,7 @@ function ledge(m, f, l, r, y, depth) {
 }
 
 const tints = [0xfffdf8, 0xf6f8fa, 0xf8f3ee, 0xffffff, 0xf1f1ef];
-function stack(m, f, base, top, floors, strips) {
+function stack(m: FrontageMesh, f: Frontage, base: number, top: number, floors: number, strips: [number, string][] | [number, string, (number | undefined)?, (number | undefined)?][]) {
   const unit = f.length / strips.reduce((n, part) => n + part[0], 0);
   const pitch = (top - base) / floors;
   let l = 0;
@@ -92,20 +96,20 @@ function stack(m, f, base, top, floors, strips) {
   }
 }
 
-function mirror(half, middle) {
+function mirror(half: [number, string, number?, number?][], middle: [number, string, number?, number?]) {
   return [...half, middle, ...half.slice().reverse()];
 }
 
-const ground = (point) => parkGrade(...point) ?? 0;
+const ground = (point: Point) => parkGrade(...point) ?? 0;
 
 // Edges of the three walks abutting the lobbies, in metres along and out from each door.
 const northWalk = [[-2.75, 1.645], [-1.8306, 1.653], [-0.8043, 0.817], [0.2695, 1.9485], [2.75, 1.9485]];
 const southWalk = [[-2.75, 2.0625], [2.3564, 2.0565], [2.75, 2.0785]];
 const stavesWalk = [[-2.75, 2.1697], [2.75, 2.1582]];
 
-function threshold(m, f, l, r, depth, end = depth) {
+function threshold(m: FrontageMesh, f: Frontage, l: number, r: number, depth: number, end = depth) {
   const n = Math.ceil((r - l) / 0.68), count = Math.ceil(Math.max(depth, end) / 0.68);
-  function row(i, j) {
+  function row(i: number, j: number) {
     return f.point(l + (r - l) * i / n, (depth + (end - depth) * i / n) * j / count);
   }
   for (let i = 0; i < n; i++) {
@@ -117,14 +121,14 @@ function threshold(m, f, l, r, depth, end = depth) {
   }
 }
 
-function baseWall(m, f, top, mode, entryDepth = 0) {
+function baseWall(m: FrontageMesh, f: Frontage, top: number, mode: string, entryDepth: number | number[][] = 0) {
   const half = f.length / 2;
   const sections = Math.max(1, Math.round((half - 2.75) / 3.65));
   const bay = (half - 2.75) / sections;
   const lintel = top - (mode === "onyx" ? 4.4 : 6.5);
   const doorHead = ground(f.point(half)) + 3.66;
   f.stop(0, f.length, 0, 0.055, -10);
-  function pane(a, b, lobby = false) {
+  function pane(a: number, b: number, lobby = false) {
     const left = ground(f.point(a)), right = ground(f.point(b));
     const foot = Math.min(left, right, ground(f.point((a + b) / 2)));
     const header = lobby ? doorHead : Math.max(lintel, foot + 2.65);
@@ -142,7 +146,7 @@ function baseWall(m, f, top, mode, entryDepth = 0) {
     pane(l, r);
     pane(f.length - r, f.length - l);
   }
-  pane(half - 2.75, half + 2.75, entryDepth > 0);
+  pane(half - 2.75, half + 2.75, (entryDepth as number) > 0);
   f.panel(0, f.length, top - 0.32, top, "cornice");
   if (entryDepth) {
     const run = typeof entryDepth === "number" ? [[-2.75, entryDepth], [2.75, entryDepth]] : entryDepth;
@@ -150,22 +154,22 @@ function baseWall(m, f, top, mode, entryDepth = 0) {
       const [l, a] = run[j - 1], [r, b] = run[j];
       threshold(m, f, half + l, half + r, a, b);
     }
-    const canopy = Math.min(2.6, run.at(-1)[1] + 0.32);
+    const canopy = Math.min(2.6, run.at(-1)![1] + 0.32);
     f.box(half - 3.18, half + 3.18, doorHead - 0.05, doorHead + 0.4, 0, canopy,
       "cornice", "soffit");
   }
 }
 
-function podium(m, p, bounds, y, kind, landings) {
+function podium(m: FrontageMesh, p: (u: any, v: any) => [number, number], bounds: number[], y: number, kind: string, landings: (number | number[][])[] | number[]) {
   const faces = sides(m, p, bounds);
   faces.forEach((f, i) => baseWall(m, f, y, kind, landings[i]));
   const [l, t, r, b] = bounds;
   faces[2].deck(0, r - l, t - b, 0, y, "roof");
 }
 
-function cooperageTower(m, south) {
+function cooperageTower(m: FrontageMesh, south: boolean) {
   const start = south ? 70.17 : 0;
-  const p = (u, v) => cooperage(start + u, v);
+  const p = (u: number, v: number) => cooperage(start + u, v);
   const y = -6.55;
   const lower = y + 10.5, setback = y + 51.1, attic = y + 60.7;
   podium(m, p, [1.86, 0.44, 31.62, 49.04], lower, "cooperage",
@@ -214,7 +218,7 @@ function cooperageTower(m, south) {
   roofUnit(m, p, south ? 28.1 : 2.56, 14.3, y + 65.27, 2.6);
 }
 
-function liveWork(m) {
+function liveWork(m: FrontageMesh) {
   const y = -6.55;
   const front = m.face(cooperage(72.03, 1.08), cooperage(31.62, 1.08));
   const back = m.face(cooperage(31.62, 15.3), cooperage(72.03, 15.3));
@@ -241,19 +245,19 @@ function liveWork(m) {
   for (const x of [39.8, 62.53]) roofUnit(m, cooperage, x, 7.3, y + 10.82, 2.1);
 }
 
-function onyxTower(m, south) {
-  const p = south ? (u, v) => onyx(48.5 - u, 82 - v) : onyx;
+function onyxTower(m: FrontageMesh, south: boolean) {
+  const p = south ? (u: number, v: number) => onyx(48.5 - u, 82 - v) : onyx;
   const y = south ? -3.25 : -5.95;
   const base = y + 8.55, setback = y + 60.78, crown = y + 76.94;
   podium(m, p, [2.8, 1.46, 31.52, 31.15], base, "onyx",
     south ? [0, 2.08, 0, 0] : [0, 0, 0, 2.4]);
 
   const faces = sides(m, p, [2.91, 1.57, 31.41, 31.04]);
-  const broad = [[4.6, "charcoal"], [4.6, "doors", 1, 1.73], [10.9, "charcoal", 2],
+  const broad: [number, string, number?, number?][] = [[4.6, "charcoal"], [4.6, "doors", 1, 1.73], [10.9, "charcoal", 2],
     [4.6, "doors", 1, 1.73], [4.6, "charcoal"]];
-  const west = [[4.1, "umber"], [3.6, "doors", 1, 1.76], [4.65, "oat"], [6.3, "doors", 1, 1.9],
+  const west: [number, string, number?, number?][] = [[4.1, "umber"], [3.6, "doors", 1, 1.76], [4.65, "oat"], [6.3, "doors", 1, 1.9],
     [3.74, "umber"], [3.55, "balconies"], [3.5, "smoke"]];
-  const end = [[3.6, "doors", 1, 1.59], [24.9, "onyxSide"]];
+  const end: [number, string, number?, number?][] = [[3.6, "doors", 1, 1.59], [24.9, "onyxSide"]];
   const elevations = [end, west, end.slice().reverse(), broad];
   faces.forEach((f, i) => stack(m, f, base, setback, 17, elevations[i]));
   const front = faces[3];
@@ -271,7 +275,7 @@ function onyxTower(m, south) {
   const attic = sides(m, p, [4.01, 1.65, 30.09, 30.85]);
   const topBay = mirror([[5.92, "curtain"], [3.58, "balconies"]], [9.93, "doors", 1, 1.55]);
   attic.forEach((f, i) => {
-    const strips = i % 2 ? topBay : [[1, "onyxTop"]];
+    const strips = i % 2 ? topBay : [[1, "onyxTop"]] as [number, string][];
     stack(m, f, setback, crown, 5, strips);
     f.box(0.04, f.length - 0.04, crown - 0.42, crown + 0.05, 0, 0.21, "slate");
   });
@@ -286,7 +290,7 @@ function onyxTower(m, south) {
   roofUnit(m, p, 21.15, 25.08, y + 80.8, 3.42);
 }
 
-function onyxDeck(m) {
+function onyxDeck(m: FrontageMesh) {
   const y = 2.59;
   const outline = [[2.85, 31.15], [2.85, 43.7], [16.98, 43.7], [16.98, 50.85],
     [41.95, 50.85], [41.95, 31.15], [31.52, 31.15]].map(([u, v]) => onyx(u, v));
@@ -310,7 +314,7 @@ function onyxDeck(m) {
   block(m, onyx, [17.47, 45.9, 31.73, 50.32], y, y + 2.63, "stone");
 }
 
-function theStaves(m) {
+function theStaves(m: FrontageMesh) {
   const base = 9.48, setback = 59.82;
   podium(m, staves, [0, 0.45, 23.97, 49.36], base, "staves", [0, 0, 0, stavesWalk]);
   const main = sides(m, staves, [0.11, 0.58, 23.86, 49.25]);
@@ -330,7 +334,7 @@ function theStaves(m) {
   penthouse.forEach((f, i) => {
     const row = i % 2
       ? mirror([[8.5, "curtain"], [5.4, "balconies"], [3.2, "limestone"]], [9, "doors", 1, 1.32])
-      : [[1, "doors", 1, 1.44], [1, "crown"], [1, "doors", 1, 1.44]];
+      : [[1, "doors", 1, 1.44], [1, "crown"], [1, "doors", 1, 1.44]] as [number, string, number?, number?][];
     stack(m, f, setback, 66.47, 2, row);
   });
   penthouse[2].deck(0, penthouse[2].length, -penthouse[1].length, 0, 66.47, "paver");
@@ -344,7 +348,7 @@ function theStaves(m) {
   for (const z of [25.18, 27.68, 30.18, 32.68]) roofUnit(m, staves, 8.61, z, 70.77, 2.17);
 }
 
-function garage(m) {
+function garage(m: FrontageMesh) {
   const top = 9.41;
   const ring = [[0, -11.04], [-30.13, -11.04], [-29.83, 33.5], [-28.36, 33.5],
     [-28.36, 38.84], [-24.05, 38.84], [-24.05, 44.15], [0, 44.15], [0, 0.45]]
@@ -371,25 +375,25 @@ function garage(m) {
 
 const buildings = {
   "1_2": {
-    3836777605: (m) => onyxTower(m, false),
-    3145814025: (m) => onyxTower(m, true),
+    3836777605: (m: FrontageMesh) => onyxTower(m, false),
+    3145814025: (m: FrontageMesh) => onyxTower(m, true),
     1508892511: onyxDeck,
-    2142510739: (m) => cooperageTower(m, false),
+    2142510739: (m: FrontageMesh) => cooperageTower(m, false),
     3095240033: liveWork,
   },
   "1_3": {
-    1958690087: (m) => cooperageTower(m, true),
+    1958690087: (m: FrontageMesh) => cooperageTower(m, true),
     2786188313: theStaves,
     99796691: garage,
   },
 };
 
-export function barrelYards(key, data, group, edges) {
-  const plots = buildings[key];
+export function barrelYards(key: string, data: CityTile, group: Object3D, edges: Edge[]) {
+  const plots = buildings[key as keyof typeof buildings];
   if (!plots) return data;
   const m = frontageMesh(group, edges, { images, material: material() });
   const b = data.b.filter((row) => {
-    const build = plots[wayID(row)];
+    const build = (plots as any)[wayID(row)];
     if (!build) return true;
     build(m);
     return false;

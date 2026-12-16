@@ -4,12 +4,13 @@ import { axes } from "./plan.ts";
 // promenade. Doors, survey probes and paving share that change of axes.
 const drawing = axes(957, -513, 0.0207);
 const floor = 10.542;
-export const albertPoint = (x, z) => drawing.point(x - 957, z + 513);
+export const albertPoint = (x: number, z: number) =>
+  drawing.point(x - 957, z + 513);
 
 // Lobby, pivot, limits, front, depth. The south row opens north.
 const street = -511.792;
 // prettier-ignore
-const rooms = [
+const rooms: [string, number, number, number, number, number][] = [
   ["365-6 Albert Street",925.123,920.209,926.554,street,-10.166],
   ["365-5 Albert Street",962.853,957.881,964.421,street,-10.256],
   ["365-4 Albert Street",976.874,971.128,978.513,street,-10.334],
@@ -25,7 +26,7 @@ export const albertEntries = rooms.map(([name, x, , , z, depth]) => [
   1.202,
   1.648,
 ]);
-export function albertInterior(x, z, level) {
+export function albertInterior(x: number, z: number, level: boolean) {
   if (z < -525 || z > -492) return;
   const [u, v] = drawing.local(x, z);
   for (const [name, , l, r, f, d] of rooms) {

@@ -4,7 +4,16 @@ const black = "#18171b",
   gold = "#edbc3b",
   white = "#f6f4ec";
 
-function lettering(g, text, x, y, w, h, colour, font = "bold 80px Arial") {
+function lettering(
+  g: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  colour: string,
+  font = "bold 80px Arial",
+) {
   g.save();
   g.fillStyle = colour;
   g.font = font;
@@ -17,7 +26,12 @@ function lettering(g, text, x, y, w, h, colour, font = "bold 80px Arial") {
   g.restore();
 }
 
-function path(g, d, color, width = 0) {
+function path(
+  g: CanvasRenderingContext2D,
+  d: string,
+  color: string,
+  width = 0,
+) {
   const p = new Path2D(d);
   if (width) {
     g.lineWidth = width;
@@ -30,7 +44,12 @@ function path(g, d, color, width = 0) {
 }
 
 // A varsity shield and a swept, angular helmet drawn for the game.
-export function shield(g, x, y, w) {
+export function shield(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+) {
   g.save();
   g.translate(x, y);
   g.scale(w / 100, w / 100);
@@ -76,7 +95,7 @@ export function shield(g, x, y, w) {
 }
 
 // Freehand dedication on the two maple strips outside the volleyball lines.
-function dedication(g, x, y) {
+function dedication(g: CanvasRenderingContext2D, x: number, y: number) {
   g.save();
   g.translate(x, y);
   g.scale(0.0203, 0.0203);
@@ -99,7 +118,15 @@ function dedication(g, x, y) {
   g.restore();
 }
 
-function stripe(g, x, y, endX, endY, color, width = 0.05) {
+function stripe(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  endX: number,
+  endY: number,
+  color: string,
+  width = 0.05,
+) {
   g.strokeStyle = color;
   g.lineWidth = width;
   g.beginPath();
@@ -108,7 +135,7 @@ function stripe(g, x, y, endX, endY, color, width = 0.05) {
   g.stroke();
 }
 
-function basket(g) {
+function basket(g: CanvasRenderingContext2D) {
   g.fillStyle = black;
   g.fillRect(-2.45, -14, 4.9, 5.8);
   g.strokeStyle = black;
@@ -149,7 +176,11 @@ function basket(g) {
   g.restore();
 }
 
-export function floorPaint(g, width, height) {
+export function floorPaint(
+  g: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+) {
   g.translate(width / 2, height / 2);
   g.scale(width / 18, height / 32);
   g.fillStyle = black;
@@ -174,7 +205,7 @@ export function floorPaint(g, width, height) {
   shield(g, 0, 0, 5.531);
 }
 
-function board(g) {
+function board(g: CanvasRenderingContext2D) {
   const amber = "#ffc64e";
   lettering(g, "HOME OF THE", 232, 351, 104, 10, white);
   lettering(g, "WATERLOO WARRIORS", 232, 372, 315, 25, gold);
@@ -194,7 +225,7 @@ function board(g) {
   for (const [x, team] of [
     [148, "HOME"],
     [315, "GUEST"],
-  ]) {
+  ] as [number, string][]) {
     g.fillStyle = "#eaebce";
     g.fillRect(x - 29, 397, 58, 18);
     lettering(g, "WATERLOO", x, 406, 49, 9, black);
@@ -216,7 +247,7 @@ function board(g) {
   );
 }
 
-function pennants(g) {
+function pennants(g: CanvasRenderingContext2D) {
   g.fillStyle = "#ca3329";
   g.fillRect(470, 338, 78, 169);
   g.fillStyle = white;
@@ -237,7 +268,7 @@ function pennants(g) {
   for (const [x, title] of [
     [692.5, "ONTARIO"],
     [773.5, "NATIONAL"],
-  ]) {
+  ] as [number, string][]) {
     g.fillStyle = "#e8dbc2";
     g.fillRect(x - 38, 333, 76, 160);
     lettering(g, title, x, 351, 60, 11, black, "bold 80px Georgia");
@@ -252,7 +283,11 @@ function pennants(g) {
 
 // Each UV island has its own measured margin so the next sign does not
 // creep into it when the GPU chooses a coarser mip level.
-export function arenaGraphics(g, w, h) {
+export function arenaGraphics(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+) {
   g.fillStyle = black;
   g.fillRect(0, 0, w, h);
   for (const [y, tall] of [

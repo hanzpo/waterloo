@@ -1,8 +1,33 @@
+import type { railLine } from "./rail.ts";
 import { CubicBezierCurve3, Vector3 } from "three";
 import { trackSampler } from "./rail.ts";
 import { streetTrack } from "./ion-uptown.ts";
 
-function frame(name, x, z, angle, length, centre) {
+export interface Frame {
+  name: string;
+  x: number;
+  z: number;
+  angle: number;
+  dx: number;
+  dz: number;
+  length: number;
+  centre: number;
+  width: number;
+  offset: number;
+  deck: number;
+  point: (s: number, r?: number) => [number, number];
+  location: (u: number, v: number) => [number, number];
+  direction?: any;
+}
+
+function frame(
+  name: string,
+  x: number,
+  z: number,
+  angle: number,
+  length: number,
+  centre: number,
+) {
   const dx = Math.sin(angle);
   const dz = Math.cos(angle);
   return {
@@ -17,12 +42,15 @@ function frame(name, x, z, angle, length, centre) {
     width: 4.6,
     offset: 3.81,
     deck: 0.48,
-    point: (s, r = 0) => [x + s * dx + r * dz, z + s * dz - r * dx],
-    location: (u, v) => [
+    point: (s: number, r = 0): [number, number] => [
+      x + s * dx + r * dz,
+      z + s * dz - r * dx,
+    ],
+    location: (u: number, v: number): [number, number] => [
       (u - x) * dx + (v - z) * dz,
       (u - x) * dz - (v - z) * dx,
     ],
-  };
+  } as Frame;
 }
 
 export const research = frame(
@@ -42,7 +70,7 @@ export const northfield = frame(
   23.05,
 );
 
-function bed(s) {
+function bed(s: number) {
   return (
     0.024 +
     1.102 * Math.max(0, Math.min(1, (s + 76) / 68)) -
@@ -51,50 +79,72 @@ function bed(s) {
 }
 
 // Conestoga's s increases into the terminal. Its two platforms flank the rails.
-export const conestoga = {
+export interface Conestoga {
+  width: number;
+  offset: number;
+  edge: number;
+  deck: number;
+  rise: (s: number) => number;
+  name: string;
+  x: number;
+  z: number;
+  angle: number;
+  dx: number;
+  dz: number;
+  length: number;
+  centre: number;
+  point: (s: number, r?: number) => [number, number];
+  location: (u: number, v: number) => [number, number];
+  direction?: any;
+}
+
+export const conestoga: Conestoga = {
   ...frame("Conestoga", 2405.85, -2208.75, -0.1114, 81.36, 22.8),
   width: 4.094,
   offset: 2.136,
   edge: 3.65,
   deck: bed(22.8) + 0.352,
-  rise: (s) =>
+  rise: (s: number) =>
     bed(s) + 0.352 * Math.max(0, Math.min(1, s / 5.9, (81.36 - s) / 8.51)),
 };
 
-function ease(u) {
+function ease(u: number) {
   const t = Math.min(1, Math.max(0, u));
   return t * t * (3 - 2 * t);
 }
 
-export function northfieldGrade(s) {
+export function northfieldGrade(s: number) {
   return streetTrack * ease((-s - 9) / 18);
 }
 
-function grade(x, z) {
+function grade(x: number, z: number) {
   if (x < 800) return streetTrack * ease(Math.min(-z - 1434, 1496 + z) / 18);
   if (x < 1400) return northfieldGrade(northfield.location(x, z)[0]);
   return streetTrack * (1 - ease(Math.min(x - 1580, 1695 - x) / 18));
 }
 
-function path(first, initial = 0) {
+function path(first: Vector3, initial = 0) {
   const points = [first],
     distances = [initial];
-  function add(x, z, y = grade(x, z)) {
+  function add(x: number, z: number, y = grade(x, z)) {
     const p = new Vector3(x, y, z);
-    const d = distances.at(-1) - points.at(-1).distanceTo(p);
+    const d = distances.at(-1)! - points.at(-1)!.distanceTo(p);
     distances.push(d);
     points.push(p);
     return d;
   }
   function bend(
-    a,
-    b,
-    c,
-    d,
-    x,
-    z,
-    samples,
-    { rise, origin = points.at(-1) } = {},
+    a: number,
+    b: number,
+    c: number,
+    d: number,
+    x: number,
+    z: number,
+    samples: number,
+    {
+      rise,
+      origin = points.at(-1),
+    }: { rise?: (t: any) => number; origin?: Vector3 } = {},
   ) {
     const curve = new CubicBezierCurve3(
       origin,
@@ -125,12 +175,16 @@ function path(first, initial = 0) {
 
 // Bearings follow the spur away from campus. The running lines spread out
 // before each island, then close to the narrower median on Northfield.
-function spur(run, base, south) {
+function spur(
+  run: ReturnType<typeof path>,
+  base: ReturnType<typeof railLine>,
+  south: boolean,
+) {
   const sign = south ? -1 : 1;
-  const v = run.end.clone().sub(base.sample(0.2)).normalize();
+  const v = run.end!.clone().sub(base.sample(0.2)).normalize();
   let previous = Math.atan2(v.x, -v.z);
-  function fit(x, z, angle) {
-    const p = run.end;
+  function fit(x: number, z: number, angle: number) {
+    const p = run.end!;
     const span = Math.hypot(p.x - x, p.z - z);
     const arm = span / 3;
     run.bend(
@@ -144,11 +198,11 @@ function spur(run, base, south) {
     );
     previous = angle;
   }
-  function tie(x, z, degrees, half) {
+  function tie(x: number, z: number, degrees: number, half: number) {
     const a = (degrees * Math.PI) / 180;
     fit(x + sign * half * Math.cos(a), z + sign * half * Math.sin(a), a);
   }
-  function island(site) {
+  function island(site: ReturnType<typeof frame>) {
     const offset = site.offset * sign;
     fit(...site.point(84, offset), -site.angle);
     const stop = run.add(...site.point(site.centre, offset));
@@ -206,14 +260,14 @@ function spur(run, base, south) {
 
 // Match the 14 spans in king_north.ion_lines. The tangent ends one
 // sample into the S bend, so its control origin stays off the running line.
-function king(run, south) {
+function king(run: ReturnType<typeof path>, south: boolean) {
   const { add, bend } = run;
-  let kingTurn;
+  let kingTurn: number;
   if (south) {
     add(2268.61, -2666.485);
-    const from = run.distance;
+    const from = run.distance!;
     bend(2284.93, -2667.23, 2296.85, -2659.03, 2300.32, -2643.58, 14);
-    kingTurn = (from + run.distance) / 2;
+    kingTurn = (from + run.distance!) / 2;
     add(2311.14, -2595.43);
     add(2322.08, -2549.24);
     bend(2372.65, -2332.37, 2377.87, -2324.29, 2387.49, -2316.09, 14, {
@@ -222,9 +276,9 @@ function king(run, south) {
     bend(2399.85, -2305.55, 2411.19, -2298.91, 2414.771, -2286.75, 14);
   } else {
     add(2268.69, -2662.4);
-    const from = run.distance;
+    const from = run.distance!;
     bend(2282.44, -2663.04, 2293.22, -2655.67, 2296.22, -2642.32, 14);
-    kingTurn = (from + run.distance) / 2;
+    kingTurn = (from + run.distance!) / 2;
     add(2306.97, -2594.48);
     add(2317.91, -2548.29);
     bend(2368.92, -2329.01, 2374.54, -2321.04, 2384.91, -2312.2, 14, {
@@ -234,30 +288,30 @@ function king(run, south) {
   }
   const [x, z] = conestoga.point(-56, (south ? 1 : -1) * conestoga.offset);
   bend(
-    run.end.x + 0.2825 * 7.1,
-    run.end.z + 0.9593 * 7.1,
+    run.end!.x + 0.2825 * 7.1,
+    run.end!.z + 0.9593 * 7.1,
     x - conestoga.dx * 7.2,
     z - conestoga.dz * 7.2,
     x,
     z,
     12,
-    { rise: (t) => streetTrack + (bed(-56) - 0.024) * t },
+    { rise: (t: number) => streetTrack + (bed(-56) - 0.024) * t },
   );
   return kingTurn;
 }
 
-export function northLine(base, south) {
+export function northLine(base: ReturnType<typeof railLine>, south: boolean) {
   const run = path(base.sample(0));
   const segment = spur(run, base, south);
   const kingTurn = king(run, south);
-  const end = run.end;
-  const split = run.distance;
+  const end = run.end!;
+  const split = run.distance!;
   const sample = run.sampler();
-  function terminal(west) {
+  function terminal(west: boolean) {
     const branch = path(end, split);
     const side = west ? -1 : 1;
     const r = conestoga.offset;
-    function mark(s, offset = r) {
+    function mark(s: number, offset = r) {
       return branch.add(...conestoga.point(s, side * offset), bed(s) - 0.142);
     }
     // Follow the scissor crossover on the approach to the far platform.
@@ -280,7 +334,7 @@ export function northLine(base, south) {
       kingTurn,
       conestoga: centre,
       start,
-      sample(d, out) {
+      sample(d: number, out: Vector3) {
         if (d >= 0) return base.sample(d, out);
         return d < split ? approach(d, out) : sample(d, out);
       },

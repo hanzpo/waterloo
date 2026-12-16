@@ -1,9 +1,10 @@
+import type { Build } from "./build.ts";
 import { nrbWalls, nrbDoors, nrbLevels } from "./nrb-floor.ts";
 import { nrbFrame } from "./nrb-frame.ts";
 import { offices } from "./nrb-plan.ts";
 import { roomPlates } from "./room-plates.ts";
 
-export function newResidence(b) {
+export function newResidence(b: Build) {
   const { point, angle } = nrbFrame;
   nrbWalls(b.walls);
   for (const y of nrbLevels) {
@@ -11,11 +12,19 @@ export function newResidence(b) {
     for (const [room, u, v, h, a] of offices)
       if (h === y) {
         const [x, z] = point(u, v);
-        plates.push({ room, x, z, y, angle: a + angle });
+        plates.push({ room, x, z, y, angle: a + angle } as any);
       }
     roomPlates(b, 433, y, 321, plates, 0.577, 0.163);
   }
-  const panel = (u, v, y, w, h, a, words) => {
+  const panel = (
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    a: number,
+    words: string,
+  ) => {
     const [x, z] = point(u, v);
     b.panel(
       x,

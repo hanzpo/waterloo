@@ -1,5 +1,6 @@
 // Window furniture in plan coordinates, m. The two desks in each double
 // bank face in opposite directions. The aisle chair stays on the inner side.
+import type { Point } from "./types.ts";
 import { levels } from "./library-floor.ts";
 import { axes } from "./plan.ts";
 
@@ -22,10 +23,23 @@ const side = [
   194.433, 196.547, 198.692, 200.835, 202.978,
 ];
 
-function readingFloor(n) {
-  const desks = [],
-    seats = [];
-  const at = (kind, x, z, angle, colour, approach) => {
+function readingFloor(n: number) {
+  const desks: {
+      x: number;
+      z: number;
+      a: number;
+      type: string;
+      chairs: any;
+    }[] = [],
+    seats: any[] = [];
+  const at = (
+    kind: string,
+    x: number,
+    z: number,
+    angle: number,
+    colour: any,
+    approach: Point,
+  ) => {
     const seat = {
       id: "LIB/" + n + "/windows/" + seats.length,
       n,
@@ -34,25 +48,38 @@ function readingFloor(n) {
       z,
       angle,
       colour,
-      y: levels[n] + (kind === "lounge" ? 0.453 : 0.448),
+      y: levels[n]! + (kind === "lounge" ? 0.453 : 0.448),
       approach: approach && [...approach, levels[n]],
     };
     seats.push(seat);
     return seat;
   };
 
-  function booth(x, z, a, aisle, approach) {
+  function booth(
+    x: number,
+    z: number,
+    a: number,
+    aisle: number,
+    approach?: number[],
+  ) {
     const { point } = axes(x, z, a);
     const pos = point(0, -0.656);
     const standing =
       approach ?? (aisle ? point(aisle * 0.887, -0.671) : undefined);
-    const chair = at("purple", ...pos, a, violet, standing);
+    const chair = at("purple", ...pos, a, violet, standing as any);
     desks.push({ x, z, a, type: "carrel", chairs: [chair] });
   }
 
-  function table(x, z, a, end, colour = violet, half = false) {
+  function table(
+    x: number,
+    z: number,
+    a: number,
+    end: number,
+    colour = violet,
+    half = false,
+  ) {
     const { point } = axes(x, z, a),
-      chairs = [];
+      chairs: any[] = [];
     for (const s of half ? [-1] : [-1, 1])
       for (const r of [-1, 1]) {
         chairs.push(
@@ -61,14 +88,14 @@ function readingFloor(n) {
             ...point(r * 0.451, s * 0.756),
             a + (s > 0 ? pi : 0),
             colour === blue && s > 0 && r === 1 ? red : colour,
-            r === end ? point(end * 1.309, s * 0.781) : undefined,
+            (r === end ? point(end * 1.309, s * 0.781) : undefined)!,
           ),
         );
       }
     desks.push({ x, z, a, type: "group", chairs });
   }
 
-  function easy(x, z, a, c) {
+  function easy(x: number, z: number, a: number, c: number) {
     const approach = axes(x, z, a).point(0, 0.878);
     at("lounge", x, z, a, c, approach);
   }
@@ -156,13 +183,13 @@ export const reading = [6, 7, 8, 9, 10].map(readingFloor);
 const windowAisles = reading.map(({ seats }) =>
   seats.filter((s) => s.approach),
 );
-export function readingSeatNear(x, z, y) {
-  if (x < 46 || x > 78.2 || z < 173.6 || z > 205.6 || y < levels[6] - 0.4)
+export function readingSeatNear(x: number, z: number, y: number) {
+  if (x < 46 || x > 78.2 || z < 173.6 || z > 205.6 || y < levels[6]! - 0.4)
     return;
-  const index = Math.round((y - levels[6]) / 3.556);
-  if (!windowAisles[index] || Math.abs(y - levels[index + 6]) > 0.4) return;
+  const index = Math.round((y - levels[6]!) / 3.556);
+  if (!windowAisles[index] || Math.abs(y - levels[index + 6]!) > 0.4) return;
   if (x > 50 && x < 74 && z > 177 && z < 203) return;
-  let hit,
+  let hit: any,
     nearest = 0.474 ** 2;
   for (const s of windowAisles[index]) {
     const [a, b] = s.approach;

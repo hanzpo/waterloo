@@ -21,7 +21,7 @@ const steel = 0x323335,
   grey = 0x847f76,
   ink = 0x232728,
   white = 0xecece7;
-function theatreFloor(b) {
+function theatreFloor(b: Build) {
   // Sweep the risers around the chair rows using the same shallow arc
   // as the swing brackets. The two edge strips carry the stepped aisles.
   const stations = [
@@ -30,8 +30,9 @@ function theatreFloor(b) {
   ];
   const carpet = t.broadloom.clone();
   carpet.color.set(0xb2aa99);
-  const curve = (i, z) => -84.88 + 1.1555 * i + 0.02668 * (z - 290.947) ** 2;
-  const a = (i, z) => (i === 0 ? -85.513 : curve(i, z));
+  const curve = (i: number, z: number) =>
+    -84.88 + 1.1555 * i + 0.02668 * (z - 290.947) ** 2;
+  const a = (i: number, z: number) => (i === 0 ? -85.513 : curve(i, z));
 
   for (let i = 0; i < 10; i++) {
     const h = i * rise;
@@ -55,7 +56,7 @@ function theatreFloor(b) {
   b.box(-82.517, 0.603, 296.417, 0.104, 0.053, 1.253, 0x614c41);
   b.box(-70.211, 0.514, 291.185, 0.576, 1.057, 11.792, 0xdad5c8);
 }
-function presenter(b, w, wide = false) {
+function presenter(b: Build, w: number, wide = false) {
   // One low mobile rack, recessed toe and an articulated display.
   b.box(-0.079, 0.44, 0.019, w - 0.046, 0.854, 0.581, 0x94836d);
   b.box(-0.079, 0.453, 0.315, w - 0.166, 0.701, 0.021, 0x222931);
@@ -74,10 +75,10 @@ const deskBand = new MeshStandardMaterial({
   color: 0x645d54,
   roughness: 0.715,
 });
-function tabletop(b, i, y, n) {
+function tabletop(b: any, i: number, y: number, n: number) {
   // The front and rear edges of a table are continuous arcs. Keep the
   // joints coincident as the tangent turns through the seat brackets.
-  const point = (j, d, h) => {
+  const point = (j: number, d: number, h: number): [number, number, number] => {
     const z = -5.204 + 0.6995 * j;
     return [pitches[i] + 0.02668 * z * z + d, y + h, 290.947 + z];
   };
@@ -87,8 +88,14 @@ function tabletop(b, i, y, n) {
     [1, 1],
     [1, 0],
   ];
-  const board = (a, d, c, r, m) => b.face([a, d, c, r], m, uv);
-  let prev;
+  const board = (
+    a: [number, number, number],
+    d: [number, number, number],
+    c: [number, number, number],
+    r: [number, number, number],
+    m: [number, number, number] | MeshStandardMaterial,
+  ) => b.face([a, d, c, r], m, uv);
+  let prev!: [number, number, number][];
   for (let j = 0; j <= n; j++) {
     const row = [
       point(j, -0.741, 0.746),
@@ -96,7 +103,16 @@ function tabletop(b, i, y, n) {
       point(j, -0.194, 0.691),
       point(j, -0.741, 0.691),
     ];
-    if (j === 0) board(...row, deskBand);
+    if (j === 0)
+      board(
+        ...(row as [
+          [number, number, number],
+          [number, number, number],
+          [number, number, number],
+          [number, number, number],
+        ]),
+        deskBand,
+      );
     else {
       for (let k = 0; k < 4; k++) {
         const edge = (k + 1) % 4;
@@ -109,11 +125,20 @@ function tabletop(b, i, y, n) {
         );
       }
     }
-    if (j === n) board(...row.slice().reverse(), deskBand);
+    if (j === n)
+      board(
+        ...(row.slice().reverse() as [
+          [number, number, number],
+          [number, number, number],
+          [number, number, number],
+          [number, number, number],
+        ]),
+        deskBand,
+      );
     prev = row;
   }
 }
-function lecture(b) {
+function lecture(b: Build) {
   const group = new Build(Infinity);
   const local = group.raised(g);
   theatreFloor(local);
@@ -218,7 +243,7 @@ function lecture(b) {
   });
   b.group.add(room);
 }
-function seminar(b, r) {
+function seminar(b: Build, r: any) {
   const { frame, id, y, depth } = r;
   const w = floorWalls(b.walls.between(y - 0.154, y + 1.423), frame);
   const room = new Build(Infinity);
@@ -274,7 +299,7 @@ function seminar(b, r) {
   });
   b.group.add(mesh);
 }
-function fittedLights(b) {
+function fittedLights(b: Build) {
   for (const [y, xs, zs] of [
     [9.998, [-83.867, -80.333], [286.182, 289.389, 292.822, 296.041]],
     [9.998, [-76.074, -72.146], [286.464, 290.515, 294.672]],
@@ -285,14 +310,14 @@ function fittedLights(b) {
     [15.004, [-98.191], [289.411, 292.634, 295.951]],
     [9.998, [-86.942], [289.915, 294.706]],
     [15.004, [-86.942], [289.915, 294.706]],
-  ])
+  ] as [number, number[], number[]][])
     for (const x of xs)
       for (const z of zs) {
         b.box(x, y - 0.074, z, 1.332, 0.053, 0.389, 0x808787);
         b.box(x, y - 0.103, z, 1.266, 0.014, 0.344, 0xfff6e6, 0, 0, 0, t.lit);
       }
 }
-export function teaching(b) {
+export function teaching(b: Build) {
   lecture(b);
   for (const r of seminars) seminar(b, r);
   fittedLights(b);

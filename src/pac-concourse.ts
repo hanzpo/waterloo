@@ -1,3 +1,5 @@
+import type { MeshStandardMaterial } from "three";
+import type { Build } from "./build.ts";
 import { shield } from "./pac-art.ts";
 import { textures as t } from "./build.ts";
 import { balconyVoid, juice } from "./pac-atrium.ts";
@@ -10,7 +12,7 @@ const dark = 0x262528,
   stainless = 0xaaa7a1,
   half = Math.PI / 2;
 
-function menu(g, w, h) {
+function menu(g: CanvasRenderingContext2D, w: number, h: number) {
   const cards = [
     ["CLASSIC SMOOTHIES", "Mango Magic", "Berry Banana", "Peanut Butter"],
     ["GREEN SMOOTHIES", "Green Glow", "Kale Aid", "Tropical Greens"],
@@ -50,7 +52,7 @@ function menu(g, w, h) {
         [74, 27, "#c14087"],
         [105, 35, "#9868ac"],
         [131, 40, "#7ba039"],
-      ]) {
+      ] as [number, number, string][]) {
         g.fillStyle = c;
         g.beginPath();
         g.moveTo(l + x, y);
@@ -69,10 +71,10 @@ function menu(g, w, h) {
 
 // White flush millwork runs into the black-tiled PAC column. The recessed
 // cooler interrupts the ledge, with the register at the opposite end.
-function kiosk(b, tile) {
+function kiosk(b: Build, tile: MeshStandardMaterial) {
   const { u, v, width } = juice;
-  const mid = (a, z) => v + width / 2 - (a + z) / 2;
-  const run = (a, c, front, back, lo, hi, color, material) => {
+  const mid = (a: number, z: number) => v + width / 2 - (a + z) / 2;
+  const run = (a: number, c: number, front: number, back: number, lo: number, hi: number, color: number, material?: MeshStandardMaterial) => {
     b.box(
       u - (front + back) / 2,
       (lo + hi) / 2,
@@ -175,7 +177,7 @@ function kiosk(b, tile) {
   }
 }
 
-export function concourse(b, tile, ceramic) {
+export function concourse(b: Build, tile: MeshStandardMaterial, ceramic: MeshStandardMaterial) {
   kiosk(b, ceramic);
   // The glass rail and the floor share the polygon in student-expansion.
   // The front drops below the joists, with a shadow line at the soffit.
@@ -244,7 +246,7 @@ export function concourse(b, tile, ceramic) {
 
 // A new river illustration for the acknowledgement panel. The original
 // artwork at this location belongs to its artist, Kyle Joedicke.
-function river(g, w, h) {
+function river(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 680, h / 600);
   g.fillStyle = "#201e20";
   g.fillRect(0, 0, 680, 600);
@@ -276,7 +278,7 @@ function river(g, w, h) {
     [47, "#658e86"],
     [32, "#36698b"],
     [5, "#5fa9b2"],
-  ]) {
+  ] as [number, string][]) {
     g.lineWidth = r;
     g.strokeStyle = c;
     g.stroke(path);
@@ -289,7 +291,7 @@ function river(g, w, h) {
   g.fillStyle = "#efe8e1";
   g.textAlign = "center";
   g.font = "600 39px Arial";
-  const ring = (msg, a, l, rad, s) => {
+  const ring = (msg: string, a: number, l: number, rad: number, s: number) => {
     for (let i = 0; i < msg.length; i++) {
       g.save();
       g.translate(452, 302);
@@ -326,7 +328,7 @@ function river(g, w, h) {
   g.fillRect(67, 447, 94, 3);
 }
 
-export function partyWall(b) {
+export function partyWall(b: Build) {
   // UW's PAC tour shows the lift beyond the pair towards the gym.
   // SLC already owns the exterior leaves at u = 53.985.
   b.box(48.391, 2.655, -20.151, 7.803, 5.215, 0.144, chalk);

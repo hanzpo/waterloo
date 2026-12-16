@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { secondLabs } from "./mc-lab-floor.ts";
 import { MeshBasicMaterial, PlaneGeometry } from "three";
 import { canvas, PI, textures as t } from "./build.ts";
 import { chair, computer } from "./mc-workstation.ts";
@@ -6,7 +8,7 @@ import { officeFronts } from "./mc-office-fronts.ts";
 const dark = 0x27282a,
   graphite = 0x454648,
   aluminium = 0x999a99;
-let lockScreen;
+let lockScreen: MeshBasicMaterial;
 const lcd = new PlaneGeometry(0.497, 0.293);
 function displays() {
   if (lockScreen) return lockScreen;
@@ -22,7 +24,7 @@ function displays() {
       [10, 198, "#1460a5"],
       [47, 217, "#0c437e"],
       [93, 233, "#073c7b"],
-    ]) {
+    ] as [number, number, string][]) {
       g.fillStyle = colour;
       g.beginPath();
       g.moveTo(x, y);
@@ -36,7 +38,7 @@ function displays() {
   return lockScreen;
 }
 
-export function deskPlace(b, r, s) {
+export function deskPlace(b: Build, r: (typeof secondLabs)[number], s: any) {
   const a = s.side > 0 ? 0 : PI;
   if (r.computer === "dock" || r.computer === "tutorial") {
     chair(b, s.u, s.v, a, 0x34383a);
@@ -49,7 +51,13 @@ export function deskPlace(b, r, s) {
   }
   const finance = r.computer === "finance",
     dual = finance && s.desk > 7;
-  computer(b, s, r.computer === "iMac", dual, finance ? 0x262627 : undefined);
+  computer(
+    b,
+    s,
+    r.computer === "iMac",
+    dual,
+    (finance ? 0x262627 : undefined)!,
+  );
   if (!finance) return;
   // The desktops hang beneath the tops on the rail. The photograph
   // shows two narrower monitors per place against the charcoal wall.
@@ -77,13 +85,13 @@ export function deskPlace(b, r, s) {
   b.box(s.u + 0.156, 0.752, s.desk - 0.182, 0.033, 0.016, 0.102, 0xa86329);
 }
 
-function whiteboard(b, x, z, w) {
+function whiteboard(b: Build, x: number, z: number, w: number) {
   b.box(x, 1.524, z, w, 1.291, 0.053, aluminium);
   b.box(x, 1.524, z + 0.031, w - 0.063, 1.221, 0.017, 0xf6f5f2);
   b.box(x, 0.862, z + 0.065, w, 0.029, 0.115, 0x909393);
   b.box(x + 0.373, 0.889, z + 0.077, 0.122, 0.021, 0.028, 0x47494a);
 }
-function printer(b, x, z) {
+function printer(b: Build, x: number, z: number) {
   b.box(x, 0.394, z, 0.663, 0.783, 0.608, 0xe1e0db);
   b.box(x, 0.871, z - 0.142, 0.656, 0.217, 0.327, 0x505254);
   b.box(x, 0.977, z, 0.668, 0.094, 0.621, 0xe9e7e1);
@@ -96,7 +104,7 @@ function printer(b, x, z) {
   }
   b.walls.rect(x, z, 0.663, 0.616, false);
 }
-function workstationWall(b, signs) {
+function workstationWall(b: Build, signs: string[][]) {
   b.box(0, 1.52, 0.054, 7.063, 3.026, 0.094, 0x383a3d);
   b.sign(
     0,
@@ -170,7 +178,7 @@ function workstationWall(b, signs) {
   for (const u of [-2.971, 2.971])
     b.box(u, 1.508, 8.075, 3.976, 3.016, 0.047, 0x393b3f);
 }
-function helpDesk(b) {
+function helpDesk(b: Build) {
   // The office door stays shut behind the service counter.
   officeFronts(
     b,
@@ -191,7 +199,7 @@ function helpDesk(b) {
   }
   b.sign(0.04, 0.696, 2.031, 1.517, 0.274, 0, "MFCF HELP CENTRE", "#232528");
 }
-export function westLabEnd(b, r) {
+export function westLabEnd(b: Build, r: (typeof secondLabs)[number]) {
   switch (r.number) {
     case "3017":
       helpDesk(b);

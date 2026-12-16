@@ -1,12 +1,18 @@
+import type { SceneMesh } from "./types.ts";
+import type { CanvasTexture } from "three";
 import { RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 
-let windows, siding, millar, dining, fronts;
+let windows: CanvasTexture,
+  siding: CanvasTexture,
+  millar: CanvasTexture,
+  dining: CanvasTexture,
+  fronts: CanvasTexture;
 
 // One opaque tile per slider group, with rails and frames painted in.
 function sliders() {
   const sheet = canvas(1536, 384, (g) => {
-    const finishes = [
+    const finishes: [string, string, number, number][] = [
       ["#222a2e", "#344043", 0, 0],
       ["#22282b", "#576161", 0, 0.27],
       ["#3d4140", "#626964", 0.32, 0],
@@ -32,8 +38,8 @@ function sliders() {
         for (const [side, fraction] of [
           [0, l],
           [1, r],
-        ]) {
-          for (let x = 0; x < 192 * fraction; x += width * 0.139) {
+        ] as [number, string | number][]) {
+          for (let x = 0; x < 192 * (fraction as number); x += width * 0.139) {
             const start = side ? 192 - x - width * 0.139 : x;
             const cloth = g.createLinearGradient(
               start,
@@ -165,11 +171,24 @@ function diningTiles() {
 // one opaque sheet. Widths above one repeat over a run of six panels.
 function residenceFronts() {
   const sheet = canvas(768, 768, (g) => {
-    const band = (x, y, w, h, color) => {
+    const band = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      color: CanvasGradient | string,
+    ) => {
       g.fillStyle = color;
       g.fillRect(x, y, w, h);
     };
-    const light = (x, y, w, h, tint, base) => {
+    const light = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      tint: string,
+      base: string,
+    ) => {
       const fill = g.createLinearGradient(x, y, x + 0.46 * w, y + h);
       fill.addColorStop(0, tint);
       fill.addColorStop(1, base);
@@ -226,7 +245,7 @@ function residenceFronts() {
   return sheet;
 }
 
-export function apartmentFinish(o, name) {
+export function apartmentFinish(o: SceneMesh, name: string) {
   if (name === "Residence enamel") {
     o.material.map = fronts ??= residenceFronts();
     o.material.color.set(0xffffff);
@@ -247,5 +266,5 @@ export function apartmentFinish(o, name) {
   }
   // The north and south courts share the slider and siding sheets.
   // An evicted model must leave those cached canvases intact.
-  o.material.map.userData.sharedCampus = true;
+  o.material.map!.userData.sharedCampus = true;
 }

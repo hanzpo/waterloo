@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { layers } from "./south-courts-walls.ts";
@@ -6,12 +8,23 @@ import { layers } from "./south-courts-walls.ts";
 // The low brick entries and the courtyard returns have different setbacks.
 const c = Math.cos(0.20965);
 const s = Math.sin(0.20965);
-export const waterloo = (u, v) => [613 + c * u + s * v, 429 - s * u + c * v];
-export const woolwich = (u, v) => [738 + c * u + s * v, 413 - s * u + c * v];
+export const waterloo = (u: number, v: number): [number, number] => [
+  613 + c * u + s * v,
+  429 - s * u + c * v,
+];
+export const woolwich = (u: number, v: number): [number, number] => [
+  738 + c * u + s * v,
+  413 - s * u + c * v,
+];
 
-export function southCourts(b, p) {
+export function southCourts(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, layers);
-  const walk = (frame, points, width, y) =>
+  const walk = (
+    frame: (u: any, v: any) => [number, number],
+    points: number[][],
+    width: number,
+    y: number,
+  ) =>
     p.stripe(
       points.map(([u, v]) => frame(u, v)),
       width,

@@ -1,3 +1,6 @@
+import type { CanvasTexture } from "three";
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { DoubleSide, RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 import { waterSurface } from "./water-surface.ts";
@@ -6,16 +9,31 @@ import { waterSurface } from "./water-surface.ts";
 // following the arch or rectangular jambs around a glazed or panelled leaf.
 function openings() {
   return canvas(1024, 1024, (g) => {
-    function fill(c, x, y, w, h) {
+    function fill(
+      c: string | CanvasGradient,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+    ) {
       g.fillStyle = c;
       g.fillRect(x, y, w, h);
     }
-    function bevel(x, y, w, h, d, light, shadow, face) {
+    function bevel(
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      d: number,
+      light: string,
+      shadow: string,
+      face: string,
+    ) {
       fill(shadow, x, y, w, h);
       fill(light, x + d, y + d, w - d, h - d);
       fill(face, x + d, y + d, w - 2 * d, h - 2 * d);
     }
-    function glass(i, x, y, w, h) {
+    function glass(i: number, x: number, y: number, w: number, h: number) {
       const tone = g.createLinearGradient(x, y, x + 0.21 * w, y + h);
       tone.addColorStop(0, "#435663");
       tone.addColorStop(0.32, "#526569");
@@ -41,7 +59,7 @@ function openings() {
       fill("#24212377", x, y, 1.4, h);
       fill("#9aaab635", x + 0.11 * w, y, w * 0.18, h);
     }
-    function casement(col, row, patio) {
+    function casement(col: number, row: number, patio: boolean) {
       const frame = row === 7 ? "#dfdcd5" : "#ece8db";
       const n = col + 1;
       const border = 6.5 / Math.sqrt(n);
@@ -96,7 +114,7 @@ function openings() {
       "#454341",
       "#e5e2d9",
     ];
-    function garage(col, row, hue) {
+    function garage(col: number, row: number, hue?: string) {
       const face = hue ?? modest[row];
       const dark = hue || row === 6;
       const n = col === 4 ? 4 : 8;
@@ -130,7 +148,7 @@ function openings() {
       fill("#51463f", 3.3, 115.59, 113, 2.13);
       fill("#d6cfc0", 0, 1, 120, 2);
     }
-    function entry(kind) {
+    function entry(kind: number) {
       bevel(1, 1, 118, 117, 3, "#dcd4c4", "#423834", "#e1d9cb");
       const colour = ["#b8ad9a", "#9f998d", "#734137", "#293a43", "#51362a"][
         kind
@@ -236,7 +254,7 @@ function courses() {
 
 // Some facades use a dark ironspot clay, others a taller split-faced
 // block. Keep their mortar beds and the occasional dark stretcher.
-function masonry(stone) {
+function masonry(stone: boolean) {
   return canvas(384, 384, (g) => {
     let seed = 63043;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -329,8 +347,12 @@ function wire() {
   });
 }
 
-const maps = new Map();
-export function finishHouses(mesh, name, tx) {
+const maps = new Map<() => CanvasTexture, CanvasTexture>();
+export function finishHouses(
+  mesh: SceneMesh,
+  name: string,
+  tx: Record<string, MeshStandardMaterial>,
+) {
   if (name === "Old Post • pool") {
     mesh.material = waterSurface(tx.water);
     mesh.material.color.set(0x6fa8ac);
@@ -382,7 +404,7 @@ export function finishHouses(mesh, name, tx) {
     else map.wrapS = map.wrapT = RepeatWrapping;
     maps.set(draw, map);
   }
-  mesh.material.map = maps.get(draw);
+  mesh.material.map = maps.get(draw)!;
   if (draw === openings) mesh.material.color.set(0xffffff);
   if (draw === paleBrick || draw === ironspot || draw === ledgestone) {
     mesh.material.normalMap = tx.buff.normalMap;

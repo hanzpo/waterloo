@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { onPlan } from "./plan.ts";
 import { planWalls, stairHeight } from "./plan-walk.ts";
@@ -18,9 +20,18 @@ import { layers } from "./cph-walls.ts";
 
 export const cphLevels = [...new Set(outline.map(([y]) => y))];
 const [one, two, three, four] = cphLevels;
-const stairs = climbs.map((args) => flight(...args));
+const stairs = climbs.map((args) =>
+  (flight as any)(
+    ...(args as [
+      number | number[],
+      number | number[],
+      number | number[],
+      number | number[],
+    ] as any),
+  ),
+);
 const seats = roomSeats("CPH", rooms, aisleSeats);
-const nearby = (x, z) =>
+const nearby = (x: number, z: number) =>
   x >= 304.19 && x <= 366.65 && z >= 109.34 && z <= 237.76;
 const decks = cphLevels.map((level) => ({
   level,
@@ -28,7 +39,7 @@ const decks = cphLevels.map((level) => ({
   gaps: voids.filter(([h]) => h === level),
 }));
 
-export function cphSeatNear(x, z, h) {
+export function cphSeatNear(x: number, z: number, h: number) {
   if (nearby(x, z)) return seats(x, z, h);
 }
 
@@ -48,7 +59,7 @@ export const cphDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
   finish: !use ? (y === four ? 0x9d3e28 : 0x885535) : undefined,
 }));
 
-function approach(x, z, h) {
+function approach(x: number, z: number, h: any) {
   for (const [ax, az, bx, bz, y, top, width] of ramps) {
     const u = bx - ax,
       v = bz - az;
@@ -63,22 +74,22 @@ function approach(x, z, h) {
     if (Math.abs(level - h) < 2.15 && onPlan(x, z, ring)) return level;
 }
 
-export function cphLevel(x, z, h = 0) {
+export function cphLevel(x: number, z: number, h: number | Matrix4 = 0) {
   const span = bridgeLevel(x, z, h);
   if (span !== undefined) return span;
   if (!nearby(x, z)) return;
-  const tread = stairHeight(stairs, landings, x, z, h, 0.85);
+  const tread = stairHeight(stairs, landings, x, z, h as number, 0.85);
   if (tread !== undefined) return tread;
   const apron = approach(x, z, h);
   if (apron !== undefined) return apron;
   // Below 3817 the lane to DWE remains outdoors. The fourth floor
   // projects over both sides of the narrow third-storey link.
   const index =
-    h < (one + two) / 2
+    (h as number) < (one + two) / 2
       ? 0
-      : h < (two + three) / 2
+      : (h as number) < (two + three) / 2
         ? 1
-        : h < (three + four) / 2
+        : (h as number) < (three + four) / 2
           ? 2
           : 3;
   const { level, contours, gaps } = decks[index];
@@ -89,7 +100,7 @@ export function cphLevel(x, z, h = 0) {
     return level;
 }
 
-export function cphLocation(x, z, h) {
+export function cphLocation(x: number, z: number, h: number) {
   const y = cphLevel(x, z, h);
   if (y === undefined) return;
   if (bridgeLevel(x, z, h) !== undefined)
@@ -110,7 +121,7 @@ export function cphLocation(x, z, h) {
   return "CPH · Stairs";
 }
 
-export function cphWalls(walls) {
+export function cphWalls(walls: Walls) {
   planWalls(walls, layers);
   bridgeWalls(walls);
   for (const stair of stairs) stairEdges(walls, stair);

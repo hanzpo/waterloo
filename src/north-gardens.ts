@@ -1,3 +1,5 @@
+import type { ringPaving } from "./ring-paving.ts";
+import type { Build } from "./build.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { PI, texture, textures as t } from "./build.ts";
 import { post, turn } from "./north-fixtures.ts";
@@ -5,14 +7,14 @@ import { northGrade } from "./north-grade.ts";
 
 // UW primary sign type A1.1-FN. A perforated gold sheet spans the two
 // steel fins. Its upper cut follows the rake, high at the Columbia end.
-function screen(g, w, h) {
+function screen(g: CanvasRenderingContext2D, w: number, h: number) {
   const drop = w * 0.254;
   const field = g.createLinearGradient(0, 0, w * 0.16, h);
   field.addColorStop(0, "#ce9f42");
   field.addColorStop(0.63, "#ab8035");
   field.addColorStop(1, "#c59845");
   g.fillStyle = field;
-  function strip(a, b, d = drop) {
+  function strip(a: number, b: number, d = drop) {
     g.beginPath();
     g.moveTo(0, a);
     g.lineTo(w, a + drop);
@@ -39,7 +41,7 @@ function screen(g, w, h) {
   g.globalCompositeOperation = "source-over";
 }
 
-function mark(g, w, h) {
+function mark(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#eeeae2";
   g.textAlign = "center";
   g.font = "bold " + w * 0.076 + "px Arial";
@@ -114,11 +116,11 @@ function mark(g, w, h) {
     g.fill();
   }
 }
-function pylon(b) {
+function pylon(b: Build) {
   const x = 13.413,
     z = -435.957,
     a = -PI * 0.5;
-  const y = northGrade(x, z) - 0.027;
+  const y = northGrade(x, z)! - 0.027;
   const finish = 0x161a1b;
   const pitch = Math.atan(0.557 / 2.222);
   // Columns, bottom rail and sloping top cap all close against the
@@ -139,8 +141,8 @@ function pylon(b) {
   b.box(x, y + 5.294, z, 2.284, 0.086, 0.146, finish, a, 0, -pitch);
   b.box(x, y + 0.131, z, 2.034, 0.297, 0.126, finish, a);
   const plate = b.panel(x, y + 2.907, z, 2.045, 5.248, a, screen, 224);
-  plate.material.transparent = false;
-  plate.material.alphaTest = 0.47;
+  (plate.material as any).transparent = false;
+  (plate.material as any).alphaTest = 0.47;
   plate.userData.range = 135;
   // The central band is solid. It backs the two faces, blocking the
   // mirrored impression that would show through a transparent sheet.
@@ -173,15 +175,15 @@ function pylon(b) {
     .between(y - 0.52, y + 5.614)
     .add([x, z - 1.074], [x, z + 1.074], 0.084, false);
 }
-function doubleLamp(b, x, z) {
-  const y = northGrade(x, z);
+function doubleLamp(b: Build, x: number, z: number) {
+  const y = northGrade(x, z)!;
   turn(b, t.pebbled, x, y, z, [
     [-0.12, 0.185],
     [7.069, 0.1],
   ]);
   b.box(x, y + 7.41, z, 0.087, 0.791, 0.084, 0x777a78);
   for (const s of [-1, 1]) {
-    function arm(u, v, h, k, w) {
+    function arm(u: number, v: number, h: number, k: number, w: number) {
       b.box(
         x + (s * (u + v)) / 2,
         y + (h + k) / 2,
@@ -228,8 +230,8 @@ function doubleLamp(b, x, z) {
 // The west and east verge each have two beds. On the central island the
 // garden behind the pylon broadens around the light, has a turf break,
 // then ends in a narrower round return around the mature tree.
-function beds(p) {
-  const soil = (pts) => p.slab(pts, t.humus, 0.004);
+function beds(p: ReturnType<typeof ringPaving>) {
+  const soil = (pts: number[][]) => p.slab(pts, t.humus, 0.004);
   soil([
     [12.669, -437.944],
     [14.339, -437.892],
@@ -295,7 +297,7 @@ function beds(p) {
 // Four plant groups baked from the planting arrangements in Hagey.blend.
 // Bend each across the crown. The reverse side and both slopes of the
 // crown meet on the same centre fold, with no hidden horizontal cards.
-function groups(b) {
+function groups(b: Build) {
   const m = new MeshStandardMaterial({
     map: texture("art/Hagey-bed"),
     name: "Hagey perennial beds",
@@ -303,10 +305,20 @@ function groups(b) {
     roughness: 0.913,
     side: DoubleSide,
   });
-  function plant(x, z, w, d, h, a, row, col, shelf) {
-    const pts = [],
-      uv = [],
-      idx = [];
+  function plant(
+    x: number,
+    z: number,
+    w: number,
+    d: number,
+    h: number,
+    a: number,
+    row: number,
+    col: number,
+    shelf: number,
+  ) {
+    const pts: number[][] = [],
+      uv: number[][] = [],
+      idx: number[] = [];
     const c = Math.cos(a),
       s = Math.sin(a);
     const sections = [
@@ -337,10 +349,10 @@ function groups(b) {
       }
     b.face(pts, m, uv, idx);
   }
-  const flowers = (...q) => plant(...q, 1, 0),
-    gold = (...q) => plant(...q, 1, 1),
-    green = (...q) => plant(...q, 0, 0),
-    rust = (...q) => plant(...q, 0, 1);
+  const flowers = (...q: number[]) => (plant as any)(...q, 1, 0),
+    gold = (...q: number[]) => (plant as any)(...q, 1, 1),
+    green = (...q: number[]) => (plant as any)(...q, 0, 0),
+    rust = (...q: number[]) => (plant as any)(...q, 0, 1);
   // The narrow opening at the side of the bus bins shows the soil.
   plant(-4.414, -366.395, 1.189, 0.642, 0.212, 0.018, 1, 0, 0.623);
   plant(5.109, -366.312, 1.173, 0.622, 0.236, PI + 0.063, 1, 0, 0.619);
@@ -406,7 +418,7 @@ function groups(b) {
   rust(33.946, -390.339, 1.97, 1.303, 0.477, -0.276);
   gold(33.274, -389.497, 2.013, 1.105, 0.526, 0.228);
 }
-export function gatewayGardens(b, p) {
+export function gatewayGardens(b: Build, p: ReturnType<typeof ringPaving>) {
   beds(p);
   groups(b);
   pylon(b);

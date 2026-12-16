@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { ec4Frame, ec4Levels, ec4Doors } from "./ec4-frame.ts";
 import { ec4Walls } from "./ec4-floor.ts";
 import { ec4Court } from "./ec4-court.ts";
@@ -10,7 +12,7 @@ const { point, angle } = ec4Frame;
 const [main, upper] = ec4Levels;
 const half = Math.PI / 2;
 
-function project(g, w, h) {
+function project(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#153034";
   g.fillRect(0, 0, w, h);
   g.fillStyle = "#ffcf21";
@@ -34,7 +36,7 @@ function project(g, w, h) {
   }
 }
 
-export function eastCampusFour(b, data) {
+export function eastCampusFour(b: Build, data: Campus) {
   ec4Walls(b.walls);
   ec4Paving(b, textures);
   ec4Court(b, data);
@@ -46,7 +48,15 @@ export function eastCampusFour(b, data) {
     }),
   ];
   roomPlates(b, 497, 7.42, -227, plates);
-  const sign = (u, v, y, w, h, a, text) => {
+  const sign = (
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    a: number,
+    text: string,
+  ) => {
     const [x, z] = point(u, v);
     b.sign(x, y, z, w, h, a + angle, text);
   };

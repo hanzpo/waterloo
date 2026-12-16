@@ -63,12 +63,12 @@ const survey=[
 export const societyStations = survey.map(([z, ...heights], j) => {
   const w = iconEast(z);
   const link =
-    approach[j] ?? iconStations[j - approach.length].points.at(-1)[1];
+    approach[j] ?? iconStations[j - approach.length].points.at(-1)![1];
   const points = offset.map((distance, i) => {
     const x = w + distance;
     let y = heights[i] * 0.01;
     if (x > 751.218 && z > -305.711)
-      y += ((wcriGrade(x, -251.67) - y) * (z + 305.711)) / 54.041;
+      y += ((wcriGrade(x, -251.67)! - y) * (z + 305.711)) / 54.041;
     return [x, y];
   });
   return { z, points: [[w, link], ...points, [832, 0]] };
@@ -77,20 +77,20 @@ const edge = wcriStations[0];
 societyStations.push({
   z: edge.z,
   points: [
-    [...iconStations.at(-1).points.at(-1)],
-    ...edge.points.filter(([x]) => x > iconEast(edge.z) && x < 832),
-    ...[766, 786, 797, 810].map((x) => [x, wcriGrade(x, edge.z)]),
-    [832, 0],
+    [...iconStations.at(-1)!.points.at(-1)!],
+    ...(edge.points.filter(([x]) => x > iconEast(edge.z) && x < 832) as any),
+    ...([766, 786, 797, 810].map((x) => [x, wcriGrade(x, edge.z)]) as any),
+    [832 as any, 0 as any],
   ],
 });
-export function societyGrade(x, z) {
+export function societyGrade(x: number, z: number) {
   if (z < societyNorth || z > -251.67 || x < iconEast(z) || x > 832) return;
   let j = 1;
   while (z > societyStations[j].z) j++;
   const { z: a, points: n } = societyStations[j - 1],
     { z: b, points: s } = societyStations[j];
   const t = (z - a) / (b - a);
-  const at = (i) => n[i][0] * (1 - t) + s[i][0] * t;
+  const at = (i: number) => n[i][0] * (1 - t) + s[i][0] * t;
   let i = 1;
   while (i < n.length - 1 && x > at(i)) i++;
   const [l, lf] = n[i - 1],

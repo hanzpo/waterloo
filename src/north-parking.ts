@@ -1,21 +1,36 @@
+import type { Build } from "./build.ts";
 import { textures as t, PI } from "./build.ts";
 import { healthGrade } from "./health-grade.ts";
 import { interpolate } from "./ring-paving.ts";
 
 // A stall line follows the paving, including the crown down a paired
 // bank. The short runout at its foot keeps the paint off the long line.
-function row(p, a, c, count, dx, dz) {
+function row(
+  p: any,
+  a: number[],
+  c: number[],
+  count: number,
+  dx: number,
+  dz: number,
+) {
   for (let i = 0; i <= count; i++) {
     const [x, z] = interpolate(a, c, i / count);
     p.line([x, z], [x + dx, z + dz], 0.071);
   }
 }
-function bank(p, a, c, n, d) {
+function bank(p: any, a: number[], c: number[], n: number, d: number) {
   p.line(a, c, 0.074);
   for (const k of [-1, 1])
     row(p, [a[0], a[1] + k * 0.048], [c[0], c[1] + k * 0.048], n, 0, k * d);
 }
-function access(p, left, right, z, h, single = false) {
+function access(
+  p: any,
+  left: number,
+  right: number,
+  z: number,
+  h: number,
+  single = false,
+) {
   const end = z + h,
     dir = Math.sign(h);
   for (const x of single
@@ -32,7 +47,7 @@ function access(p, left, right, z, h, single = false) {
 
 // The employee lot has a clipped corner on each side of the long row,
 // two side-facing banks, and concrete noses either side of the reader.
-function lotR(p, { nw, ne }) {
+function lotR(p: any, { nw, ne }: any) {
   const { slab, line, curb, stripe } = p;
   const w = [-128.476, -391.915],
     e = [-20.881, -390.925];
@@ -167,7 +182,7 @@ function lotR(p, { nw, ne }) {
 
 const toLoop = [-157.985, -305.937],
   fromLoop = [-146.879, -295.817];
-function lotM(p, { sw, se }) {
+function lotM(p: any, { sw, se }: any) {
   const { slab, line, curb } = p;
   const nw = [
     sw,
@@ -332,7 +347,7 @@ function lotM(p, { sw, se }) {
   );
 }
 
-function clubLoop(b, p) {
+function clubLoop(b: Build, p: any) {
   const { slab, line, curb } = p;
   const arc = [
     [-202.61, -307.674],
@@ -529,7 +544,7 @@ function clubLoop(b, p) {
 // The existing Health entrance rises from the back of this sidewalk.
 // Follow the same diagonal as the Health bank below it so that the
 // foreground pavers meet the door approach flush at both ends.
-function healthWalk(b) {
+function healthWalk(b: Build) {
   const n = -370.01,
     s = -368.24;
   const fraction = (s - n) / (-365.55 - n);
@@ -546,7 +561,7 @@ function healthWalk(b) {
       [c, n],
     ];
     b.face(
-      ring.map(([u, v]) => [u, healthGrade(u, v) + 0.009, v]),
+      ring.map(([u, v]) => [u, healthGrade(u, v)! + 0.009, v]),
       t.court,
       ring,
       [0, 1, 2, 0, 2, 3, 0, 3, 4],
@@ -587,14 +602,24 @@ function healthWalk(b) {
             [e, v],
           ];
     b.face(
-      ring.map(([u, r]) => [u, healthGrade(u, r) + 0.009, r]),
+      ring.map(([u, r]) => [u, healthGrade(u, r)! + 0.009, r]),
       t.path,
       ring,
       i === 1 ? [0, 1, 4, 1, 2, 4, 2, 3, 4] : undefined,
     );
   }
 }
-export function visitorLots(b, p, j) {
+export interface Kit {
+  nw: number[] | undefined;
+  ne: number[];
+  sw: number[] | undefined;
+  se: number[];
+  left: number[] | undefined;
+  right: number[] | undefined;
+  east: number[];
+}
+
+export function visitorLots(b: Build, p: any, j: Kit) {
   healthWalk(b);
   lotR(p, j);
   lotM(p, j);

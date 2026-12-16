@@ -1,8 +1,9 @@
+import type { Build } from "./build.ts";
 import { repeatPanel } from "./repeat-panel.ts";
 
 // Artwork for the screens and dry-erase board. All the Fred Church stations
 // share the projector's image. One machine by the door has its screen off.
-export function teachingDisplays(b) {
+export function teachingDisplays(b: Build) {
   const church = [[274.428, 8.101, 26.276, 0, 2.86, 1.627]];
   for (const z of [29.376, 31.452, 33.402]) {
     for (const [x, w, count] of [
@@ -47,7 +48,12 @@ export function teachingDisplays(b) {
   ).userData.range = 12;
 }
 
-function line(g, colour, width, path) {
+function line(
+  g: CanvasRenderingContext2D,
+  colour: string,
+  width: number,
+  path: number[][],
+) {
   g.strokeStyle = colour;
   g.lineWidth = width;
   g.beginPath();
@@ -55,7 +61,7 @@ function line(g, colour, width, path) {
   g.stroke();
 }
 
-function curveLab(g, w, h) {
+function curveLab(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 640, h / 356);
   g.fillStyle = "#2c465e";
   g.fillRect(0, 0, 640, 356);
@@ -103,7 +109,7 @@ function curveLab(g, w, h) {
   g.fillRect(16, 341, 112, 7);
 }
 
-function pathSketch(g, w, h) {
+function pathSketch(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 640, h / 171);
   g.rotate(-0.019);
   g.font = "italic 26px cursive";
@@ -142,7 +148,13 @@ function pathSketch(g, w, h) {
   }
 }
 
-function slide(g, w, h, heading, sub) {
+function slide(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  heading: string,
+  sub: string,
+) {
   g.scale(w / 640, h / 368);
   g.fillStyle = "#c3c5c3";
   g.fillRect(0, 0, 640, 368);
@@ -162,7 +174,7 @@ function slide(g, w, h, heading, sub) {
   ]);
 }
 
-function bridge(g, w, h) {
+function bridge(g: CanvasRenderingContext2D, w: number, h: number) {
   slide(
     g,
     w,
@@ -208,7 +220,7 @@ function bridge(g, w, h) {
     ]);
 }
 
-function motionStudy(g, w, h) {
+function motionStudy(g: CanvasRenderingContext2D, w: number, h: number) {
   slide(g, w, h, "Mechanisms and motion", "Seminar     /     Four-bar linkage");
   // Trace a rigid linkage. The coupler and follower meet where two circles intersect.
   for (const [i, a] of [2.367, 1.713, 1.115, 0.436].entries()) {

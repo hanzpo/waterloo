@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { axes, floorWalls } from "./plan.ts";
 import { eastGrade } from "./east-grade.ts";
 
@@ -8,19 +9,21 @@ export const arcadeLevel = 6.001,
   diningLevel = 5.755;
 export const arcadeFrontZ = 155.65;
 const grid = axes(0, 0, 0);
-export const arcadeRooms = {
+export const arcadeRooms: Record<string, number[]> = {
   machi: [744.93, 750.2, arcadeLevel],
   uniclaw: [750.2, 766.69, arcadeLevel],
   bbq: [766.69, 800.18, diningLevel],
 };
-export const arcadeDoors = [
-  ["machi", 744.93, 153.55, west, 1.132, 0x93897a],
-  ["uniclaw", 753.31, arcadeFrontZ, 0, 1.952, 0x232127],
-  ["uniclaw", 759.75, arcadeFrontZ, 0, 1.119, 0x232127],
-  ["bbq", 769.93, arcadeFrontZ, 0, 1.129, 0x192c29],
-  ["bbq", 774.79, arcadeFrontZ, 0, 1.129, 0x192c29],
-  ["bbq", 780.42, arcadeFrontZ, 0, 1.921, 0x293c37],
-].map(([id, x, z, a, width, finish]) => ({
+export const arcadeDoors = (
+  [
+    ["machi", 744.93, 153.55, west, 1.132, 0x93897a],
+    ["uniclaw", 753.31, arcadeFrontZ, 0, 1.952, 0x232127],
+    ["uniclaw", 759.75, arcadeFrontZ, 0, 1.119, 0x232127],
+    ["bbq", 769.93, arcadeFrontZ, 0, 1.129, 0x192c29],
+    ["bbq", 774.79, arcadeFrontZ, 0, 1.129, 0x192c29],
+    ["bbq", 780.42, arcadeFrontZ, 0, 1.921, 0x293c37],
+  ] as [string, number, number, number, number, number][]
+).map(([id, x, z, a, width, finish]) => ({
   ...grid.door(id, x, z, a, width, arcadeRooms[id][2]),
   kind: "shop",
   head: 2.12,
@@ -28,7 +31,7 @@ export const arcadeDoors = [
   finish,
 }));
 
-export function arcadeFront(id) {
+export function arcadeFront(id: string) {
   const d = arcadeDoors.find((p) => p.building === id);
   if (!d) return;
   const { x, z, y, angle } = d;
@@ -42,15 +45,15 @@ export function arcadeFront(id) {
     walkIn: axes(x, z, angle).point(0, -1.52),
   };
 }
-export function arcadeAt(x, z) {
+export function arcadeAt(x: number, z: number) {
   if (x < 744.93 || x > 800.18 || z < 139.75 || z > arcadeFrontZ) return;
   return x < 750.2 ? "machi" : x < 766.69 ? "uniclaw" : "bbq";
 }
 
 // Each pair of stations defines a concrete panel. The west sidewalk
 // falls to University. The fenced terrace stays level beside the drop.
-const edge = (x) => eastGrade(x, 160.38) + 0.035;
-const line = (xs, y) => xs.map((x) => [x, y, edge(x)]);
+const edge = (x: number) => eastGrade(x, 160.38) + 0.035;
+const line = (xs: number[], y: number) => xs.map((x) => [x, y, edge(x)]);
 export const apronBands = [
   line([742.78, 745, 750, 755, 760, 765.55], arcadeLevel).concat(
     line([767.83, 775], diningLevel),
@@ -67,7 +70,7 @@ export const apronBands = [
 ];
 export const apronTop = 157.17,
   apronEnd = 160.38;
-export function arcadeSlab(x, z) {
+export function arcadeSlab(x: number, z: number) {
   if (x < 742.78 || x > 800.96 || z < 139.75 || z > apronEnd) return;
   if (z < apronTop) {
     if (x < 744.93 && z < 145.76)
@@ -76,7 +79,7 @@ export function arcadeSlab(x, z) {
   }
   const t = Math.max(0, (z - apronTop) / (apronEnd - apronTop));
   for (const band of apronBands) {
-    if (x < band[0][0] || x > band.at(-1)[0]) continue;
+    if (x < band[0][0] || x > band.at(-1)![0]) continue;
     for (let i = 1; i < band.length; i++) {
       const [a, h, l] = band[i - 1],
         [b, k, r] = band[i];
@@ -141,12 +144,18 @@ export const railings = [
   [777.68, 160.27, 793.94, 160.27],
   [793.94, 155.76, 793.94, 160.27],
 ];
-export function arcadeWalls(walls) {
+export function arcadeWalls(walls: Walls) {
   const { add, rect } = floorWalls(walls.between(4.59, 9.63), grid);
-  const line = (x, z, u, v, r = 0.092, high = true) =>
-    add([x, z], [u, v], r, high);
-  const cut = (l, r, c, side) => {
-    const point = (u) => (side ? [c, u] : [u, c]);
+  const line = (
+    x: number,
+    z: number,
+    u: number,
+    v: number,
+    r = 0.092,
+    high = true,
+  ) => add([x, z], [u, v], r, high);
+  const cut = (l: number, r: number, c: number, side: boolean) => {
+    const point = (u: number): [number, number] => (side ? [c, u] : [u, c]);
     for (const d of arcadeDoors) {
       if (side !== (d.angle === west)) continue;
       const at = side ? d.z : d.x;

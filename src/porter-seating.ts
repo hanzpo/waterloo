@@ -1,5 +1,6 @@
 // Three designs from the Library and IST photographs. The handhold in the
 // coloured seats is open even against a bright window. Units face +Z.
+import type { Build } from "./build.ts";
 import {
   BufferGeometry,
   Color,
@@ -10,23 +11,23 @@ import { textures as t } from "./build.ts";
 import { chairSled } from "./student-chair.ts";
 import { porterSeats } from "./porter-classes.ts";
 
-function mould(far) {
-  const positions = [],
-    colours = [],
-    indices = [];
+function mould(far: any) {
+  const positions: number[] = [],
+    colours: number[] = [],
+    indices: number[] = [];
   const colour = new Color();
-  function add(x, y, z, finish) {
+  function add(x: number, y: number, z: number, finish: number) {
     colour.set(finish);
     colours.push(colour.r, colour.g, colour.b);
     positions.push(x, y, z);
     return positions.length / 3 - 1;
   }
-  function quad(a, b, c, d) {
+  function quad(a: number, b: number, c: number, d: number) {
     indices.push(a, b, c, a, c, d);
   }
   // Horizontal outlines run from the front left round to the back.
-  function pad(rings, tone = 0xffffff) {
-    let last = null;
+  function pad(rings: number[][], tone = 0xffffff) {
+    let last: number[] | null = null;
     for (const [i, [y, left, right, back, front, r]] of rings.entries()) {
       const profile = far
         ? [
@@ -71,7 +72,7 @@ function mould(far) {
   return { add, quad, pad, finish };
 }
 
-function shell(form, far) {
+function shell(form: string, far: any) {
   const { add, quad, pad, finish } = mould(far);
   const task = form === "task";
   const pan = [
@@ -114,11 +115,11 @@ function shell(form, far) {
         [0.831, 0.159, -0.287],
       ];
   const outline = far ? [rows[0], rows.at(-1)] : rows;
-  let last;
-  for (const [i, [y, w, z, detail]] of outline.entries()) {
+  let last!: { face: number[]; rear: number[] };
+  for (const [i, [y, w, z, detail]] of (outline as any[]).entries()) {
     const slot = detail === 2 ? 0.071 : 0.059;
     const profile = far ? [-w, w] : task ? [-w, 0, w] : [-w, -slot, slot, w];
-    const edge = (back) =>
+    const edge = (back: boolean) =>
       profile.map((x) => {
         const off = task && detail && back ? 0.009 : 0;
         return add(
@@ -158,7 +159,7 @@ function shell(form, far) {
 
 // Rolling teaching chairs have a five-star base. The Sandbox tables use
 // the integrated storage tray and three casters instead.
-function chassis(bin, far) {
+function chassis(bin: boolean, far: any) {
   const { add, quad, pad, finish } = mould(far);
   pad(
     [
@@ -180,9 +181,13 @@ function chassis(bin, far) {
     const a = (i * 2 * Math.PI) / n,
       c = Math.cos(a),
       s = Math.sin(a);
-    const at = (x, y, z, col = 0xa9a8a2) =>
+    const at = (x: number, y: number, z: number, col = 0xa9a8a2) =>
       add(c * x + s * z, y, c * z - s * x, col);
-    const arm = (w, y, z) => [
+    const arm = (
+      w: number,
+      y: number,
+      z: number,
+    ): [number, number, number, number] => [
       at(-w, y, z),
       at(w, y, z),
       at(w, y - 0.034, z),
@@ -196,7 +201,7 @@ function chassis(bin, far) {
     if (far) continue;
     quad(f[2], f[3], b[3], b[2]);
     quad(f[0], f[3], f[2], f[1]);
-    const caster = (y, w) =>
+    const caster = (y: number, w: number) =>
       [
         [-w, 0.314],
         [w, 0.314],
@@ -209,12 +214,12 @@ function chassis(bin, far) {
       const k = (j + 1) % 4;
       quad(low[j], low[k], high[k], high[j]);
     }
-    quad(...high);
+    quad(...(high as [number, number, number, number]));
   }
   return finish();
 }
 
-function lounge(far) {
+function lounge(far: any) {
   const { pad, finish } = mould(far);
   pad(
     [
@@ -259,24 +264,24 @@ function lounge(far) {
   }
   return finish();
 }
-function pair(draw) {
+function pair(draw: (far: any) => BufferGeometry) {
   const near = draw(false);
   near.userData.furnitureLod = draw(true);
   return near;
 }
-const grey = pair((far) => shell("task", far)),
-  bright = pair((far) => shell("node", far)),
-  five = pair((far) => chassis(false, far)),
-  three = pair((far) => chassis(true, far)),
+const grey = pair((far: any) => shell("task", far)),
+  bright = pair((far: any) => shell("node", far)),
+  five = pair((far: any) => chassis(false, far)),
+  three = pair((far: any) => chassis(true, far)),
   leather = pair(lounge);
 const finish = new MeshStandardMaterial({
   vertexColors: true,
   roughness: 0.47,
 });
 
-export function seating(b, seats = porterSeats) {
+export function seating(b: Build, seats = porterSeats) {
   for (const { x, z, form, angle: a, colour } of seats) {
-    const unit = (g, c = 0xffffff, mat = finish) =>
+    const unit = (g: BufferGeometry, c = 0xffffff, mat = finish) =>
       b.shape(g, x, 0, z, 1, 1, 1, c, a, 0, 0, mat);
     if (form === "lounge") unit(leather, colour);
     else if (form === "drum") {

@@ -1,4 +1,5 @@
 // University Plaza signs and counter graphics, drawn in local elevation metres.
+import type { Build } from "./build.ts";
 import {
   north,
   registers,
@@ -26,14 +27,14 @@ const white = "#efebe4",
   navy = "#1b1e25";
 // The proportions below follow the 2024 storefronts, including the narrow
 // script, tapered C and the shoulders of the rooster above the sign box.
-function williams(g) {
+function williams(g: CanvasRenderingContext2D) {
   const ink =
     "M14 40 L33 110 Q37 119 42 106 L63 39 L79 96 C93 59 107 25 133 6 M111 70 Q105 85 108 101 M116 52l-1 4 M148 27Q129 71 132 109 M166 38 Q149 67 152 102 M177 61 L170 99 M181 48l1 -2 M211 57C194 50 181 96 194 98 Q202 101 211 61 Q208 92 218 100 M230 61 Q236 74 235 97 Q239 57 251 61 L254 94 C258 56 270 50 271 68 Q271 87 278 94 M311 49 C294 50 275 76 295 76 C329 72 305 119 274 98";
   const leaf = "M102 124Q95 149 59 139 Q63 110 102 124 M64 136 Q86 136 108 114";
   for (const [delta, c, w] of [
     [5, "#19191c", 16],
     [0, "#f4f1ed", 9],
-  ]) {
+  ] as [number, string, number][]) {
     g.save();
     g.translate(0, delta);
     pen(g, c, ink, w);
@@ -52,7 +53,7 @@ function williams(g) {
     g.restore();
   }
 }
-function rani(g, returnWall = false) {
+function rani(g: CanvasRenderingContext2D, returnWall = false) {
   tile(g, 400, 108, "#191b23");
   relief(g);
   if (returnWall) g.scale(1, 0.88);
@@ -72,7 +73,7 @@ function rani(g, returnWall = false) {
   pen(g, "#e82e2b", "M166 32 C169 17 194 17 197 32Z");
   pen(g, white, "M180 22 C171 17 199 14 179 4", 2);
 }
-function soul(g) {
+function soul(g: CanvasRenderingContext2D) {
   tile(g, 570, 107, "#1b1c23");
   relief(g);
   const bird =
@@ -107,7 +108,7 @@ function soul(g) {
   word(g, "Korean Restaurant", 362, 87, 14, 154);
   word(g, "519.884.6059", 486, 87, 14, 100);
 }
-function potato(g) {
+function potato(g: CanvasRenderingContext2D) {
   tile(g, 510, 90, "#d8d6cf");
   relief(g);
   pen(
@@ -122,7 +123,7 @@ function potato(g) {
   g.shadowColor = "transparent";
   word(g, "POTATO", 288, 49, 78, 406, "#f8c442", "bold @ Georgia,serif");
 }
-function lazeez(g, second) {
+function lazeez(g: CanvasRenderingContext2D, second: boolean) {
   tile(g, 712, 94, "#c93421");
   g.strokeStyle = "#e98153";
   g.lineWidth = 3;
@@ -150,7 +151,7 @@ function lazeez(g, second) {
     second ? 396 : 408,
   );
 }
-function openSign(g) {
+function openSign(g: CanvasRenderingContext2D) {
   g.shadowColor = "#e42121";
   g.shadowBlur = 7;
   word(g, "OPEN", 80, 40, 38, 132, "#ff6852", "italic @ Arial");
@@ -160,7 +161,7 @@ function openSign(g) {
   g.lineWidth = 3;
   g.stroke();
 }
-function ipWindow(g) {
+function ipWindow(g: CanvasRenderingContext2D) {
   // Wood cutouts across the lower glass, with the little fringe of fire.
   for (let i = 0; i < 3; i++) {
     g.fillStyle = ["#ac7440", "#d29758", "#c5814e"][i];
@@ -199,12 +200,20 @@ function ipWindow(g) {
     "900 @ Georgia",
   );
 }
-export function northShops(b) {
+export function northShops(b: Build) {
   northWalls(b.walls);
   const panel = shopPanels(b, north, registers, plazaDatum);
   panel(4.837, 3.357, 1.163, 4.068, 1.049, 0, 400, 108, rani, 640);
-  panel(1.171, 3.203, -0.326, 3.762, 0.764, -PI / 4, 400, 108, (g) =>
-    rani(g, true),
+  panel(
+    1.171,
+    3.203,
+    -0.326,
+    3.762,
+    0.764,
+    -PI / 4,
+    400,
+    108,
+    (g: CanvasRenderingContext2D) => rani(g, true),
   );
   panel(10.005, 3.342, 1.181, 5.796, 1.049, 0, 570, 107, soul, 768);
   panel(15.864, 3.27, 1.179, 4.808, 0.842, 0, 510, 90, potato, 720);
@@ -217,7 +226,7 @@ export function northShops(b) {
     0,
     712,
     94,
-    (g) => lazeez(g, false),
+    (g: CanvasRenderingContext2D) => lazeez(g, false),
     896,
   );
   panel(
@@ -229,7 +238,7 @@ export function northShops(b) {
     0,
     712,
     94,
-    (g) => lazeez(g, true),
+    (g: CanvasRenderingContext2D) => lazeez(g, true),
     896,
   );
   panel(37.248, 4.405, 1.785, 4.068, 2.13, 0, 331, 158, williams, 704);
@@ -244,7 +253,7 @@ export function northShops(b) {
   for (const [x, y, title] of [
     [15.243, 1.818, "NOW OPEN"],
     [17.66, 1.919, "OPENING SPECIAL"],
-  ]) {
+  ] as [number, number, string][]) {
     panel(
       x,
       y,
@@ -254,7 +263,7 @@ export function northShops(b) {
       0,
       160,
       65,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         g.translate(80, 31);
         g.rotate(-0.275);
         word(g, title, 0, 0, 24, 149, "#e7e0d1", "bold @ Georgia");
@@ -276,7 +285,7 @@ export function northShops(b) {
   cafeGraphics(panel);
 }
 
-function poster(g, index) {
+function poster(g: CanvasRenderingContext2D, index: number) {
   tile(g, 180, 270, index === 1 ? "#1f2325" : "#ece4d8");
   if (index === 1) {
     word(g, "SEOUL", 90, 32, 24, 158);
@@ -412,7 +421,7 @@ const boards = [
     "Berry",
   ],
 ];
-function menu(g, n) {
+function menu(g: CanvasRenderingContext2D, n: number) {
   const cafe = n > 5,
     potato = n === 4 || n === 5;
   const accent = cafe
@@ -491,7 +500,7 @@ function menu(g, n) {
           [251, "#d47f29"],
           [317, "#bd3452"],
           [381, "#8aa84b"],
-        ]) {
+        ] as [number, string][]) {
           pen(g, c, "M" + (x - 28) + " 113h56l-5 82h-46Z");
           circle(g, x, 116, 28, "#f0e7d2");
           pen(g, white, "M" + (x - 28) + " 123h56", 5);
@@ -523,10 +532,34 @@ function menu(g, n) {
     word(g, potato ? "WRAPS   •   PLATES" : "SHAWARMA", 282, 207, 18, 171, fg);
   }
 }
-function cafeGraphics(panel) {
+function cafeGraphics(
+  panel: (
+    u: any,
+    y: any,
+    v: any,
+    w: any,
+    h: any,
+    a: any,
+    dw: any,
+    dh: any,
+    draw: any,
+    res?: number,
+  ) => any,
+) {
   // Case screens sit on the actual front edges of the cabinets.
   for (const [i, x] of [19.542, 20.921, 22.301, 23.682].entries())
-    panel(x, 2.133, -8.762, 1.325, 0.741, 0, 420, 238, (g) => menu(g, i), 416);
+    panel(
+      x,
+      2.133,
+      -8.762,
+      1.325,
+      0.741,
+      0,
+      420,
+      238,
+      (g: CanvasRenderingContext2D) => menu(g, i),
+      416,
+    );
   for (const [i, x] of [31.703, 33.087, 34.473, 35.859].entries())
     panel(
       x,
@@ -537,7 +570,7 @@ function cafeGraphics(panel) {
       0,
       420,
       238,
-      (g) => menu(g, 6 + i),
+      (g: CanvasRenderingContext2D) => menu(g, 6 + i),
       416,
     );
   for (const [i, z] of [-8.558, -10.124].entries())
@@ -550,23 +583,33 @@ function cafeGraphics(panel) {
       -PI / 2,
       420,
       238,
-      (g) => menu(g, 4 + i),
+      (g: CanvasRenderingContext2D) => menu(g, 4 + i),
       448,
     );
-  panel(30.877, 2.227, -9.802, 2.735, 0.646, PI / 2, 534, 126, (g) => {
-    tile(g, 534, 126, "#342e2b");
-    word(
-      g,
-      "Fresh every day",
-      261,
-      39,
-      36,
-      491,
-      white,
-      "italic bold @ Georgia",
-    );
-    word(g, "COFFEE       SOUP       SANDWICHES", 267, 95, 20, 484);
-  });
+  panel(
+    30.877,
+    2.227,
+    -9.802,
+    2.735,
+    0.646,
+    PI / 2,
+    534,
+    126,
+    (g: CanvasRenderingContext2D) => {
+      tile(g, 534, 126, "#342e2b");
+      word(
+        g,
+        "Fresh every day",
+        261,
+        39,
+        36,
+        491,
+        white,
+        "italic bold @ Georgia",
+      );
+      word(g, "COFFEE       SOUP       SANDWICHES", 267, 95, 20, 484);
+    },
+  );
   panel(
     23.757,
     2.061,
@@ -576,7 +619,7 @@ function cafeGraphics(panel) {
     0,
     140,
     140,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       const sign = "M8 7H132V90H113L70 134L28 90H8Z";
       pen(g, "#f7f0d8", sign, 8);
       pen(g, "#b52018", sign);
@@ -594,7 +637,7 @@ function cafeGraphics(panel) {
     0,
     200,
     172,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 200, 172, "#dbe09a");
       word(g, "Student", 100, 32, 31, 168, "#842316");
       word(g, "Special", 102, 67, 39, 157, "#c33123", "bold italic @ Georgia");
@@ -612,7 +655,7 @@ function cafeGraphics(panel) {
     -PI / 2,
     1360,
     251,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 1360, 251, "#ae291c");
       g.save();
       for (const [i, title] of [
@@ -652,7 +695,7 @@ function cafeGraphics(panel) {
     PI / 2,
     927,
     151,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 927, 151, "#ece8df");
       word(g, "i POTATO", 453, 67, 68, 764, "#aa3015", "italic bold @ Georgia");
       word(
@@ -671,7 +714,18 @@ function cafeGraphics(panel) {
     [8.171, 2.168, 3],
     [11.556, 1.956, 0],
   ])
-    panel(x, 1.267, -0.546, w, 2.102, 0, 180, 270, (g) => poster(g, i), 320);
+    panel(
+      x,
+      1.267,
+      -0.546,
+      w,
+      2.102,
+      0,
+      180,
+      270,
+      (g: CanvasRenderingContext2D) => poster(g, i),
+      320,
+    );
   for (const [x, dir] of [
     [7.167, PI / 2],
     [12.764, -PI / 2],
@@ -688,7 +742,7 @@ function cafeGraphics(panel) {
         dir,
         180,
         270,
-        (g) => poster(g, i % 3),
+        (g: CanvasRenderingContext2D) => poster(g, i % 3),
         128,
       );
   }
@@ -701,7 +755,7 @@ function cafeGraphics(panel) {
     -PI / 2,
     220,
     124,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 220, 124, navy);
       word(g, "SEOUL", 111, 47, 40, 201);
       word(g, "SOUL", 111, 90, 33, 162, "#e1644d");

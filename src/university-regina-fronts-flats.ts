@@ -1,10 +1,13 @@
+import type { Point } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { GroundSheet } from "./types.ts";
 import { block, plant, shell } from "./university-regina-fronts-site.ts";
 
 const linen = 0xe5dfd4, red = 0x9e2830, charcoal = 0x424448;
 const sandstone = [0xf2eddc, 0xe2e0da, 0xe8e5e0, 0xfefbf2];
 const clay = [0xfff6ed, 0xf0dcd4, 0xf8efeb, 0xe9d8d2];
 
-function apartments(m, ring, y, top, floors, skin, tint, skip = -1) {
+function apartments(m: FrontageMesh, ring: number[][], y: number, top: number, floors: number, skin: string, tint: number[], skip = -1) {
   const walls = shell(m, ring, top, null, y);
   for (let i = 1; i < walls.length; i++) {
     if (i === skip) continue;
@@ -16,7 +19,7 @@ function apartments(m, ring, y, top, floors, skin, tint, skip = -1) {
   return walls;
 }
 
-function balconies(m, trim, f, a, b, y, pitch, n, reach) {
+function balconies(m: FrontageMesh, trim: FrontageMesh, f: Frontage, a: number, b: number, y: number, pitch: number, n: number, reach: number) {
   for (let j = 0; j < n; j++) {
     const h = y + pitch * j;
     f.box(a, b, h - 0.15, h, 0, reach, 0xc7c3bb, 0x99968f);
@@ -28,7 +31,7 @@ function balconies(m, trim, f, a, b, y, pitch, n, reach) {
   }
 }
 
-export function offCampus(m, trim, path, road) {
+export function offCampus(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   const a = [1797.38, 155.59], b = [1809.86, 155.71], c = [1810.43, 154.01];
   const d = [1818.34, 154.09], e = [1824.18, 136.14], rear = [1804.18, 134.64];
   const core = [a, b, [1816.23, 137.22], rear];
@@ -62,7 +65,7 @@ export function offCampus(m, trim, path, road) {
     [1814.4001, 154], [1812.1774, 153.6499]], 0.022);
 }
 
-export function universityPlace(m, trim, path) {
+export function universityPlace(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet) {
   const ring = [[1830.3, 150.9], [1848.5, 156.6], [1852.1, 145.2], [1850.6, 144.7],
     [1853.9, 134], [1855.2, 134.4], [1858.7, 123.2], [1854.1, 121.8], [1855, 118.8],
     [1848.9, 116.9], [1848, 119.8], [1841.1, 117.7], [1840.4, 119.9], [1839, 119.5],
@@ -75,7 +78,7 @@ export function universityPlace(m, trim, path) {
   f.panel(3.47, 7.31, -0.01, 3.07, "lobby", 0.122);
   f.box(7.49, 11.62, 0, 22.72, -2.12, 0.69, "slit", 0xd5d2cb, true);
   const drum = f.point(1.66, 1.58);
-  const arc = (r, n) => Array.from({ length: n }, (_, j) => {
+  const arc = (r: number, n: number) => Array.from({ length: n }, (_, j) => {
     const t = -j * 2 * Math.PI / n;
     return [drum[0] + Math.sin(t) * r, drum[1] - Math.cos(t) * r];
   });
@@ -100,7 +103,7 @@ export function universityPlace(m, trim, path) {
     f.point(7.48), f.point(3.29)], 0.019);
 }
 
-export function collegeResidence(m, trim, path) {
+export function collegeResidence(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet) {
   const ring = [[1972.91, 155.39], [1989.92, 155.59], [1990.06, 134.98],
     [1980.82, 134.88], [1980.73, 140], [1977.71, 140.04], [1976.31, 142.08],
     [1977.74, 143.31], [1977.71, 146.05], [1972.98, 146]];
@@ -117,7 +120,7 @@ export function collegeResidence(m, trim, path) {
     f.point(12.22, 1.85), [1988.35, 157.44]], 0.019);
 }
 
-function hip(m, ring, y, rise, tint) {
+function hip(m: FrontageMesh, ring: [number[], number[], Point, Point], y: number, rise: number, tint: number) {
   const f = m.face(ring[0], ring[1]), d = m.face(ring[1], ring[2]).length;
   const a = f.length / 2, r = Math.min(a - 0.07, d / 2 - 0.1);
   const cap = [f.point(a - 0.05, -r), f.point(a + 0.05, -r),
@@ -130,7 +133,7 @@ function hip(m, ring, y, rise, tint) {
   m.cap(cap, y + rise, charcoal);
 }
 
-export function brickFlats(m, trim, path, road) {
+export function brickFlats(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   const ring = block(m, [1997.1, 154.38], [2005.22, 154.08], 22.04);
   const [f] = apartments(m, ring, -0.016, 10.27, 3, "pair", clay);
   f.panel(0, 2.89, 0, 3.23, "lobby");
@@ -148,7 +151,7 @@ export function brickFlats(m, trim, path, road) {
     [1996.1, 131.86], [1991.89, 131.86]], 0.022);
 }
 
-export function clapboardHouse(m, trim, path, road) {
+export function clapboardHouse(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   const ring = block(m, [2011.77, 151.62], [2021.06, 151.61], 18.29);
   const [f] = shell(m, ring, 5.45, ["clap", "clap", "house", "clap"]);
   const main = block(m, f.point(-0.29, 0.15), f.point(f.length + 0.29, 0.15), 18.82);

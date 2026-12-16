@@ -1,3 +1,7 @@
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { SceneMesh } from "./types.ts";
+import type { Walls } from "./motion.ts";
+import type { CityTile, Detail, Edge, GroundSheet, StreetTile } from "./types.ts";
 import { onPlan } from "./plan.ts";
 import { universityHazelPlanting } from "./university-hazel-fronts.ts";
 import { brickerPlanting } from "./king-bricker.ts";
@@ -73,7 +77,7 @@ import { treeBatches } from "./grounds.ts";
 import { distanceBatches } from "./detail.ts";
 import { groundY } from "./motion.ts";
 
-function tileHeight(x, z) {
+function tileHeight(x: number, z: number) {
   if (x <= -1000 && z <= -400) return lakeGrade(x, z) ?? 0;
   if (z >= 550) return parkGrade(x, z) ?? 0;
   return x > 642 || (x > columbiaStart && z < columbiaEnd)
@@ -84,7 +88,7 @@ function tileHeight(x, z) {
 // Low-detail OpenStreetMap blocks, streets and land cover for the city
 // around campus. Tiles load around the player and leave when far away.
 const reach = { load: 560, drop: 760 };
-function layer(base, order, colour) {
+function layer(base: T.MeshStandardMaterial, order: number, colour?: number) {
   const mat = base.clone();
   if (colour !== undefined) mat.color.set(colour);
   mat.polygonOffset = true;
@@ -94,7 +98,7 @@ function layer(base, order, colour) {
   mat.polygonOffsetUnits = -order;
   return mat;
 }
-let shared;
+let shared: { paint: T.MeshStandardMaterial; ground: T.MeshStandardMaterial; areas: T.MeshStandardMaterial[]; rail: T.MeshStandardMaterial; path: T.MeshStandardMaterial; road: T.MeshStandardMaterial; building: T.MeshStandardMaterial };
 function materials() {
   if (shared) return shared;
   const water = new T.MeshStandardMaterial({
@@ -125,26 +129,27 @@ function materials() {
   return shared;
 }
 
-class Sheet {
-  position = [];
-  uv = [];
-  index = [];
+class Sheet implements GroundSheet {
+  declare scale: number;
+  position: number[] = [];
+  uv: number[] = [];
+  index: number[] = [];
   constructor(scale = 1) {
     this.scale = scale;
   }
-  point(x, y, z) {
+  point(x: number, y: number, z: number) {
     this.position.push(x, y, z);
     this.uv.push(x / this.scale, z / this.scale);
     return this.position.length / 3 - 1;
   }
-  polygon(ring, y) {
+  polygon(ring: number[][], y: number) {
     const flat = ring.map(([x, z]) => new T.Vector2(Math.fround(x), Math.fround(z)));
     const tris = T.ShapeUtils.triangulateShape(flat, []);
     const base = this.position.length / 3;
     for (const [x, z] of ring) this.point(x, y, z);
     for (const [a, b, c] of tris) this.index.push(base + a, base + c, base + b);
   }
-  ribbon(line, half, y) {
+  ribbon(line: number[][], half: number, y: number) {
     for (let i = 0; i < line.length - 1; i++) {
       const [x0, z0] = line[i],
         [x1, z1] = line[i + 1];
@@ -160,7 +165,7 @@ class Sheet {
     }
     for (const [x, z] of line.slice(1, -1)) {
       const centre = this.point(x, y, z),
-        rim = [];
+        rim: number[] = [];
       for (let k = 0; k < 8; k++)
         rim.push(
           this.point(
@@ -173,7 +178,7 @@ class Sheet {
         this.index.push(centre, rim[(k + 1) % 8], rim[k]);
     }
   }
-  mesh(material) {
+  mesh(material: T.Material) {
     if (!this.index.length) return null;
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(this.position, 3));
@@ -190,21 +195,21 @@ class Sheet {
 // Match the same triangles as the terrain on the slope behind Lester.
 // The two original city tiles also contain flat streets beyond this block.
 class UniversitySheet extends Sheet {
-  face(points, material, uv, index) {
+  face(points: number[][], material: any, uv: any, index: any) {
     const base = this.position.length / 3;
     for (const [x,y,z] of points) this.point(x,y,z);
     for (const i of index) this.index.push(i + base);
   }
-  floor(points, height) {
+  floor(points: number[][], height: number) {
     super.polygon(points,height);
   }
-  polygon(outline, height) {
+  polygon(outline: number[][], height: number) {
     if (touchesSlope(outline)) drape(this, outline, height);
     else super.polygon(outline,height);
   }
-  ribbon(line, half, y) {
+  ribbon(line: any, half: number, y: number) {
     if (!touchesSlope(line)) return super.ribbon(line,half,y);
-    const points = line.filter(([x,z],i) => !i ||
+    const points = line.filter(([x,z]: number[],i: number) => !i ||
       x !== line[i-1][0] || z !== line[i-1][1]);
     if (points.length < 2) return;
     const left = offsetLine(points, half), right = offsetLine(points,-half);
@@ -212,7 +217,7 @@ class UniversitySheet extends Sheet {
       this.polygon([left[i-1],left[i],right[i],right[i-1]],y);
   }
 }
-function touchesSlope(points) {
+function touchesSlope(points: number[][]) {
   return points.some(
     ([x, z]) =>
       x < surveyLimit(z) + 8 &&
@@ -222,27 +227,27 @@ function touchesSlope(points) {
   );
 }
 
-const hash = (n) => {
+const hash = (n: number) => {
   n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
   n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
   return (n ^ (n >>> 16)) >>> 0;
 };
-const unpack = (list, [ox, oz]) => {
-  const out = [];
+const unpack = (list: number[], [ox, oz]: number[]) => {
+  const out: number[][] = [];
   for (let i = 0; i < list.length; i += 2)
     out.push([ox + list[i] / 10, oz + list[i + 1] / 10]);
   return out;
 };
 
 const chartTones = ["#22342d", "#1d3028", "#2a3d33", "#3a4644", "#366778"];
-function chart(data, origin, px) {
+function chart(data: CityTile, origin: number[], px: number) {
   const c = document.createElement("canvas");
   c.width = c.height = px;
-  const g = c.getContext("2d");
+  const g = c.getContext("2d")!;
   const k = px / tileSize;
   g.scale(k, k);
   g.translate(-origin[0], -origin[1]);
-  const trace = (flat) => {
+  const trace = (flat: number[]) => {
     g.beginPath();
     for (const [x, z] of unpack(flat, origin)) g.lineTo(x, z);
   };
@@ -280,18 +285,18 @@ const universityRoad = [
 // and out of buildings by a coarse occupancy grid of the tile.
 const cell = 3,
   span = Math.ceil(tileSize / cell) + 2;
-function trees(data, origin, seed, limit, widths, streets) {
+function trees(data: CityTile, origin: number[], seed: number, limit: number, widths: number[], streets: StreetTile) {
   const verge = streets?.verge ?? [];
   const busy = new Uint8Array(span * span);
   // Include the lanes and walks from adjacent ways that entered this tile.
   for (let i = 0; i < verge.length; i += 2)
     busy.fill(1, verge[i], verge[i + 1]);
-  const at = (x, z) => {
+  const at = (x: number, z: number) => {
     const i = Math.floor((x - origin[0]) / cell) + 1,
       j = Math.floor((z - origin[1]) / cell) + 1;
     return i < 0 || j < 0 || i >= span || j >= span ? -1 : i + j * span;
   };
-  const mark = (x, z, r) => {
+  const mark = (x: number, z: number, r: number) => {
     for (let dx = -r; dx <= r; dx += cell)
       for (let dz = -r; dz <= r; dz += cell) {
         const k = at(x + dx, z + dz);
@@ -306,12 +311,12 @@ function trees(data, origin, seed, limit, widths, streets) {
   }
   const lines = data.r.map(([cls, ...flat], i) => [cls, unpack(flat, origin), widths?.[i] || roadWidths[cls]]);
   for (const [cls, line, width] of lines)
-    for (let i = 0; i < line.length - 1; i++) {
-      const [x0, z0] = line[i],
-        [x1, z1] = line[i + 1];
+    for (let i = 0; i < (line as any).length - 1; i++) {
+      const [x0, z0] = (line as any)[i],
+        [x1, z1] = (line as any)[i + 1];
       const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 2);
       for (let k = 0; k <= n; k++)
-        mark(x0 + ((x1 - x0) * k) / n, z0 + ((z1 - z0) * k) / n, width / 2 + 1.5);
+        mark(x0 + ((x1 - x0) * k) / n, z0 + ((z1 - z0) * k) / n, (width as number) / 2 + 1.5);
     }
   for (const [, ...flat] of data.b) {
     const ring = unpack(flat, origin);
@@ -325,7 +330,7 @@ function trees(data, origin, seed, limit, widths, streets) {
   }
   let state = seed || 1;
   const random = () => ((state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>> 0) / 4294967296;
-  const spots = [];
+  const spots: number[][] = [];
   const planted = streets?.mallTrees;
   if (limit && planted)
     for (let i = 0; i < planted.length; i += 3)
@@ -334,7 +339,7 @@ function trees(data, origin, seed, limit, widths, streets) {
         origin[1] + planted[i + 1] / 50,
         planted[i + 2] / 100,
       ]);
-  const plant = (x, z, size, wood = false) => {
+  const plant = (x: number, z: number, size: number, wood = false) => {
     const k = at(x, z);
     if (k < 0 || busy[k] || spots.length >= limit) return;
     // The long Northfield rail way begins in the neighbouring tile.
@@ -360,17 +365,17 @@ function trees(data, origin, seed, limit, widths, streets) {
     if (kingFrontageLot(x, z) || boardwalkClear(x, z) || boardwalkPlazaLevel(x, z) !== undefined) return;
     if (weberLevel(x, z, 10) !== undefined) return;
     busy[k] = 1;
-    spots.push([x, z, size, wood]);
+    spots.push([x, z, size, wood as any]);
   };
   for (const [cls, line, width] of lines) {
-    if (cls < 2 || cls > 5) continue;
-    for (let i = 0; i < line.length - 1; i++) {
-      const [x0, z0] = line[i],
-        [x1, z1] = line[i + 1];
+    if ((cls as number) < 2 || (cls as number) > 5) continue;
+    for (let i = 0; i < (line as any).length - 1; i++) {
+      const [x0, z0] = (line as any)[i],
+        [x1, z1] = (line as any)[i + 1];
       const d = Math.hypot(x1 - x0, z1 - z0);
       const nx = (z1 - z0) / d,
         nz = -(x1 - x0) / d;
-      const off = width / 2 + 3.4;
+      const off = (width as number) / 2 + 3.4;
       for (let t = random() * 6; t < d; t += 9 + random() * 7)
         for (const side of [1, -1]) {
           if (random() < 0.3) continue;
@@ -421,7 +426,7 @@ function trees(data, origin, seed, limit, widths, streets) {
     tibbitsTrees(spots, limit, origin[0] / 400);
   if (limit && origin[0] === -3200 && origin[1] === 2800) boardwalkPlazaPlanting(spots, limit);
   // Street trees are maples and birches. Woods and parks add spruce.
-  const groups = new Map();
+  const groups = new Map<string, any>();
   const up = new T.Vector3(0, 1, 0),
     q = new T.Quaternion(),
     v = new T.Vector3();
@@ -444,13 +449,13 @@ function trees(data, origin, seed, limit, widths, streets) {
 
 const VillageSheet = villageSheet(Sheet);
 const TompaSheet = tompaSheet(Sheet);
-function layRibbon(sheet, key, cls, line, half, height) {
+function layRibbon(sheet: Sheet | { point?: (x: any, y: any, z: any) => any; mesh?: (material: any) => any; ribbon?: (line: any, half: any, y: any) => void; polygon?: (ring: any, y: any) => any }, key: string, cls: number, line: number[][], half: number, height: number) {
   const outline = westRoadOutline(key, cls, line, half);
-  if (outline) sheet.polygon(outline, height);
-  else sheet.ribbon(line, half, height);
+  if (outline) sheet.polygon!(outline, height);
+  else sheet.ribbon!(line, half, height);
 }
 
-export function buildCityTile(key, raw, limit, models, streets) {
+export function buildCityTile(key: string, raw: CityTile, limit: number, models: T.Object3D[] | [...GLTF[], FontFaceSet] | null | undefined, streets?: StreetTile) {
   const data = boardwalkPlazaTile(key, boardwalkTile(key, cityLayout(key, raw)));
   const Surface = key === "0_-2" ? TompaSheet : /^-[34]_-[23]$/.test(key)
     ? VillageSheet
@@ -468,7 +473,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
   const road = new Surface(textures.road.userData.scale),
     path = new Surface(textures.path.userData.scale),
     rail = new Surface(textures.ballast.userData.scale);
-  const frontage = [];
+  const frontage: any[] = [];
   if (key === "3_5") allenWire(group, frontage, ionWayfinding());
   if (key === "4_6") hospitalWire(group, frontage, ionWayfinding());
   if (key === "4_7" || key === "5_7") kciWire(key, group, frontage, ionWayfinding());
@@ -486,18 +491,18 @@ export function buildCityTile(key, raw, limit, models, streets) {
     if (paint) group.add(paint);
   }
   if (streets?.cycles?.length || weber) {
-    mats.cycle ??= new T.MeshStandardMaterial({
+    (mats as any).cycle ??= new T.MeshStandardMaterial({
       alphaTest: 0.38,
       roughness: 0.91,
       map: kingStreetAtlas(),
     });
-    if (streets?.cycles?.length) group.add(cyclePrints(streets.cycles, origin, Sheet, tileHeight, mats.cycle));
-    if (weber) group.add(cyclePrints(weberCycles(), [0, 0], Sheet, weberDeck, mats.cycle));
+    if (streets?.cycles?.length) group.add(cyclePrints(streets.cycles, origin, Sheet, tileHeight, (mats as any).cycle));
+    if (weber) group.add(cyclePrints(weberCycles(), [0, 0], Sheet, weberDeck, (mats as any).cycle));
   }
   const ribbons = farmersMarketLanes(key, northfieldApproaches(key, data.r));
   for (let i = 0; i < ribbons.length; i++) {
     if (!ribbons[i] || widths?.[i]) continue;
-    const [cls, ...flat] = ribbons[i];
+    const [cls, ...flat] = ribbons[i]!;
     if (cls === 9 && northTrackRibbon(data.r[i])) continue;
     const tails = streets?.tails?.[wayID(data.r[i])];
     // The footway follows the Waterloo Spur east of King. Keep the surface
@@ -511,7 +516,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
     } else layRibbon(sheet, key, cls, unpack(flat, origin), half, height);
   }
   westStopPad(key, path);
-  const host = { details: [] };
+  const host: { details: Detail[] } = { details: [] };
   if (key === "3_5" && streets?.allen) allenStation(group, frontage, host.details);
   kingWestShelters(key, group, frontage, host.details);
   if (key === "4_6") hospitalStation(group, frontage, host.details);
@@ -528,14 +533,14 @@ export function buildCityTile(key, raw, limit, models, streets) {
     [path, mats.path],
     [road, mats.road],
   ]) {
-    const m = sheet.mesh(mat);
+    const m = (sheet as any).mesh(mat);
     if (m) group.add(m);
   }
   limitWalls(frontage, group);
   const { mesh, edges } = cityBlocks(key, blocks, origin, tileHeight, mats.building);
   for (const edge of frontage) edges.push(edge);
   if (mesh) group.add(mesh);
-  const grove = trees(data, origin, seed, models ? limit : 0, widths, streets);
+  const grove = trees(data, origin, seed, models ? limit : 0, widths!, streets!);
   for (const batch of models ? treeBatches(grove.groups, models) : []) {
     group.add(batch);
     distanceBatches(host, batch, "tree");
@@ -548,10 +553,10 @@ export function buildCityTile(key, raw, limit, models, streets) {
 }
 
 // Walls without a height end at the top of the model beside them.
-function limitWalls(walls, group) {
-  const open = walls.filter((edge) => !(edge[6] < 300));
+function limitWalls(walls: Edge[], group: T.Group) {
+  const open = walls.filter((edge) => !(edge[6]! < 300));
   if (!open.length) return;
-  const cells = new Map();
+  const cells = new Map<number, Set<any>>();
   const tops = open.map(() => -Infinity);
   open.forEach(([x0, z0, x1, z1], i) => {
     const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 2) || 1;
@@ -562,7 +567,7 @@ function limitWalls(walls, group) {
         for (let c = z - 1; c <= z + 1; c++) {
           const key = a * 65536 + c;
           if (!cells.has(key)) cells.set(key, new Set());
-          cells.get(key).add(i);
+          cells.get(key)!.add(i);
         }
     }
   });
@@ -634,7 +639,7 @@ export function outskirts() {
     uv.setXY(i, p.getX(i) / scale, p.getZ(i) / scale);
   }
   g.computeVertexNormals();
-  if (g.attributes.normal.getY(0) < 0) g.index.array.reverse();
+  if (g.attributes.normal.getY(0) < 0) g.index!.array.reverse();
   g.computeVertexNormals();
   const m = new T.Mesh(g, textures.grass);
   m.receiveShadow = true;
@@ -642,18 +647,18 @@ export function outskirts() {
   return m;
 }
 
-export function city(scene, walls, { mobile = false, trees: models } = {}) {
+export function city(scene: T.Scene, walls: Walls, { mobile = false, trees: models }: { mobile?: boolean; trees: [...GLTF[], FontFaceSet] } = ({} as any)) {
   const root = new T.Group();
   root.name = "City";
   scene.add(root);
   root.add(outskirts());
-  const tiles = new Map();
-  let known = null,
+  const tiles = new Map<string, { key: string; group: null; edges: any; dropped: boolean }>();
+  let known: Set<any> | null = null,
     version = "",
-    last = null;
+    last: number[] | null = null;
   const ready = fetch(asset("/city/index.json"))
     .then((r) => r.json())
-    .then((index) => {
+    .then((index: any) => {
       version = index.v;
       known = new Set(index.tiles);
     })
@@ -661,8 +666,8 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
   const scale = mobile ? 0.8 : 1;
   // Fetch freely, but build at most one tile a frame so walking into a
   // new district does not stall the game.
-  const waiting = [];
-  async function load(key) {
+  const waiting: any[] = [];
+  async function load(key: string) {
     const tile = { key, group: null, edges: [], dropped: false };
     tiles.set(key, tile);
     try {
@@ -675,7 +680,7 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
       tiles.delete(key);
     }
   }
-  function settle([tile, raw, streets]) {
+  function settle([tile, raw, streets]: [any, CityTile, StreetTile]) {
     const data = parkTile(tile.key, raw);
     const { group, edges, details } = buildCityTile(
       tile.key,
@@ -686,7 +691,7 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
     );
     tile.group = group;
     tile.details = details;
-    tile.origin = tile.key.split("_").map((n) => +n * tileSize);
+    tile.origin = tile.key.split("_").map((n: number) => +n * tileSize);
     tile.chart = chart(data, tile.origin, mobile ? 256 : 512);
     group.updateMatrixWorld = updateVisibleBranches;
     root.add(group);
@@ -694,31 +699,31 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
       walls.between(foot, ceiling).add([x0, z0], [x1, z1], r),
     );
   }
-  function drop(tile) {
+  function drop(tile: { key: string; group: null; edges: any; dropped: boolean }) {
     tile.dropped = true;
     tiles.delete(tile.key);
     for (const edge of tile.edges) walls.remove(edge);
     if (!tile.group) return;
-    tile.group.removeFromParent();
-    tile.group.traverse((o) => {
+    (tile.group as any).removeFromParent();
+    (tile.group as any).traverse((o: SceneMesh) => {
       if (o.isInstancedMesh) o.dispose();
       else o.geometry?.dispose();
     });
   }
-  function update(x, z) {
+  function update(x: number, z: number) {
     for (let i = waiting.length - 1; i >= 0; i--)
       if (waiting[i][0].dropped) waiting.splice(i, 1);
     if (waiting.length) {
-      const near = (t) => {
+      const near = (t: any) => {
         const [i, j] = t.key.split("_").map(Number);
         return Math.hypot((i + 0.5) * tileSize - x, (j + 0.5) * tileSize - z);
       };
-      waiting.sort((a, b) => near(b[0]) - near(a[0]));
+      waiting.sort((a: any[], b: any[]) => near(b[0]) - near(a[0]));
       settle(waiting.pop());
     }
     if (!known || (last && Math.hypot(x - last[0], z - last[1]) < 40)) return;
     last = [x, z];
-    const gap = (i, j) =>
+    const gap = (i: number, j: number) =>
       Math.hypot(
         Math.max(0, i * tileSize - x, x - (i + 1) * tileSize),
         Math.max(0, j * tileSize - z, z - (j + 1) * tileSize),
@@ -739,18 +744,18 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
   }
   // The map can look across town without creating distant meshes, trees,
   // and collision bodies. Keep the 3D stream centred on the player.
-  async function chartAt(key) {
+  async function chartAt(key: string) {
     await ready;
-    if (!known.has(key)) return;
+    if (!known!.has(key)) return;
     const tile = tiles.get(key);
-    if (tile?.chart) return tile.chart;
+    if ((tile! as any)?.chart) return (tile as any).chart;
     const raw = await (await fetch(`/city/t/${key}.json?v=${version}`)).json();
     const origin = key.split("_").map((n) => +n * tileSize);
     return chart(parkTile(key, raw), origin, mobile ? 256 : 512);
   }
-  function detail(pos, phone) {
+  function detail(pos: T.Vector3, phone: boolean) {
     for (const tile of tiles.values())
-      for (const select of tile.details ?? []) select(pos, phone);
+      for (const select of (tile as any).details ?? []) select(pos, phone);
   }
   return { root, update, tiles, chartAt, detail };
 }

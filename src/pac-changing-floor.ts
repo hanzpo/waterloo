@@ -18,7 +18,7 @@ export const lockers1058=[
   [40.53,-28.011],[40.53,-25.692],[40.34,-25.692],[40.34,-23.412],
   [37.91,-23.412],[37.91,-23.14],[34.401,-23.14],[34.401,-20.785]
 ];
-export function changingRoom(u,v,y){
+export function changingRoom(u: number,v: number,y: number){
   if(y>=-1.07 || u<22.565 || u>51.04 || v< -38.38 || v> -20.785)return;
   if(onPlan(u,v,lockers1048))return "1048";
   if(onPlan(u,v,lockers1058))return "1058";
@@ -27,7 +27,7 @@ export function changingRoom(u,v,y){
 // x and z centre, direction of the long edge, length, depth and number
 // of nominal 305 mm wide bays. N/S face across the pool on the drawing.
 // Pairs share both a base and a hinged end. Yellow banks face inwards.
-export const lockerBanks = [
+export const lockerBanks: [number, number, string, number, number, number][] = [
   [32.427,-38.102,"S",9.64,.397,32],
   [37.439,-35.33,"W",5.956,.389,20],
   [32.27,-35.012,"NS",6.131,.769,20],

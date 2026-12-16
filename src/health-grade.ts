@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { hFrame } from "./hallman-floor.ts";
 import { columbia, exitSouth, passage } from "./health-levels.ts";
 
@@ -48,7 +50,7 @@ const north = [
   [-348.967, -60.4, -31.83, -15.32, -10.49, -7.54, 0],
   [-348.701, -60.4, -31.83, -15.32, -10.49, -7.54, 0],
 ];
-const stations = (q) =>
+const stations = (q: number[][]) =>
   q === north
     ? q.map(([z, l, a, c, d, r, y]) => {
         // Hide the high edge under the north wall's footprint. The two
@@ -135,15 +137,15 @@ const stations = (q) =>
 const upper = stations(north),
   lower = stations(under);
 export const hallmanCut = [
-  ...lower.map((r) => [r.at(-1)[0], r[0][1]]),
+  ...lower.map((r) => [r.at(-1)![0], r[0][1]]),
   ...lower
     .slice()
     .reverse()
     .map((r) => [r[0][0], r[0][1]]),
 ];
-export function healthPath(type, path, i) {
+export function healthPath(type: string, path: string | (number[] | undefined)[] | (string | number[] | undefined)[], i: number) {
   if (type !== "footway") return false;
-  const [[x], [u, v]] = [path[i - 1], path[i]];
+  const [[x], [u, v]] = [path[i - 1], path[i]] as any;
   return (
     (x === -20.99 && u === -21.87 && v === -299.52) ||
     (x === -21.58 && v === -358.04) ||
@@ -151,7 +153,7 @@ export function healthPath(type, path, i) {
   );
 }
 
-function onTriangle(p, q, r, x, z) {
+function onTriangle(p: number[], q: number[], r: number[], x: number, z: number) {
   const a = q[0] - p[0],
     b = q[1] - p[1],
     c = r[0] - p[0],
@@ -163,7 +165,7 @@ function onTriangle(p, q, r, x, z) {
     return p[2] + u * (q[2] - p[2]) + v * (r[2] - p[2]);
 }
 
-export function healthGrade(x, z) {
+export function healthGrade(x: number, z: number) {
   if (x < -60.4 || x > 5.933 || z < -370.01 || z > -261.19) return;
   const rows = z < -348.7 ? upper : lower;
   if (rows === lower && (x < -47.54 || x > 5.933 || z < -307.24)) return;
@@ -180,8 +182,8 @@ export function healthGrade(x, z) {
     break;
   }
 }
-export function healthGrounds(b, t) {
-  const up = (p, offset = 0) => [p[0], p[2] + offset, p[1]];
+export function healthGrounds(b: Build, t: Record<string, MeshStandardMaterial>) {
+  const up = (p: number[], offset = 0): [number, number, number] => [p[0], p[2] + offset, p[1]];
   for (const rows of [upper, lower]) {
     for (let i = 1; i < rows.length; i++) {
       const n = rows[i - 1],

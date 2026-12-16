@@ -1,3 +1,6 @@
+import type { Car, CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -17,13 +20,13 @@ const images = {
 };
 
 const { point } = school;
-const facade = (mesh, z) => mesh.face(point(0, z), point(1, z));
+const facade = (mesh: FrontageMesh, z: number) => mesh.face(point(0, z), point(1, z));
 const tones = [0xffffff, 0xece5dd, 0xfafaf8, 0xe9e5df, 0xf3f1eb];
 const windows = ["pane0", "pane1", "pane2", "pane0", "pane1", "pane3", "pane0"];
 const width = 13.75;
 const face = -23.83;
 
-function portico(mesh, trim) {
+function portico(mesh: FrontageMesh, trim: FrontageMesh) {
   const f = facade(mesh, face), close = facade(trim, face);
   f.stop(-width, width);
   for (const side of [-1, 1]) {
@@ -82,7 +85,7 @@ function portico(mesh, trim) {
   f.panel(width, -width, 16.3, 18.61, "limestone", -0.15);
 }
 
-function historicWing(mesh, l, r, z, n, blind) {
+function historicWing(mesh: FrontageMesh, l: number, r: number, z: number, n: number, blind: boolean) {
   const f = facade(mesh, z), step = (r - l) / n;
   f.stop(l, r);
   for (let j = 0; j < n; j++) {
@@ -103,7 +106,7 @@ function historicWing(mesh, l, r, z, n, blind) {
   f.panel(r, l, 16.3, 17.06, "sill", -0.09);
 }
 
-function frontages(mesh) {
+function frontages(mesh: FrontageMesh) {
   historicWing(mesh, -35.4, -width, -27.2, 11, false);
   historicWing(mesh, width, 36.9, -27.08, 11, true);
   const right = facade(mesh, -26.1);
@@ -124,9 +127,9 @@ function frontages(mesh) {
   right.box(36.88, 58.54, 15.41, 15.8, -0.17, 0.13, "sill");
 }
 
-function shell(mesh) {
-  const wall = (a, b, h, skin = "brick", side = false, bottom = -0.18) => {
-    const f = mesh.face(point(...a), point(...b));
+function shell(mesh: FrontageMesh) {
+  const wall = (a: number[], b: number[], h: number, skin = "brick", side = false, bottom = -0.18) => {
+    const f = mesh.face(point(...(a as [number])), point(...(b as [number])));
     const n = Math.ceil(f.length / 3.5);
     if (bottom < 0) f.stop(0, f.length);
     if (!side) {
@@ -145,7 +148,7 @@ function shell(mesh) {
     }
     f.bays(0, f.length, 15.23, h, n, 1, "sill");
   };
-  const roof = (ring, h, skin = "roof") => mesh.cap(ring.map((p) => point(...p)), h, skin);
+  const roof = (ring: number[][], h: number, skin = "roof") => mesh.cap(ring.map((p) => point(...(p as [number]))), h, skin);
   for (const side of [-1, 1]) {
     const a = [width * side, face], b = [width * side, side < 0 ? -27.2 : -27.08];
     wall(side < 0 ? b : a, side < 0 ? a : b, 18.6);
@@ -196,8 +199,8 @@ function shell(mesh) {
   }
 }
 
-let material;
-export function kciSchool(key, data, group, edges, details, road, path) {
+let material: MeshStandardMaterial;
+export function kciSchool(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "4_7") return data;
   if (!material) {
     const map = texture("art/Kci");
@@ -211,7 +214,7 @@ export function kciSchool(key, data, group, edges, details, road, path) {
   portico(mesh, fine);
   approach(mesh, fine, path);
   mesh.finish("Kitchener-Waterloo Collegiate");
-  const close = fine.finish("KCI entrance metalwork");
+  const close = fine.finish("KCI entrance metalwork")!;
   details.push((p, mobile) => {
     close.visible = (p.x - 1817) ** 2 + (p.z - 2781) ** 2 < (mobile ? 91 : 170) ** 2;
   });

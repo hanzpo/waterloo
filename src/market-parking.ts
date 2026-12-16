@@ -3,7 +3,7 @@ import { market } from "./market-floor.ts";
 
 // The two accessible spaces at the ends are wider and remain clear.
 // The longer edge behind each car follows the angle of the shop windows.
-export const marketStripe = (i) =>
+export const marketStripe = (i: number) =>
   i === 0 ? 0.942 : i === 28 ? 78.887 : 4.513 + (i - 1) * 2.72;
 
 export function marketBays() {

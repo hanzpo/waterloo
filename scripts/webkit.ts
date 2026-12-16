@@ -8,9 +8,9 @@ try {
     ...devices["iPhone 15 Pro"],
     viewport: { width: 402, height: 874 },
   });
-  const errors = [],
-    textures = new Set(),
-    models = new Set();
+  const errors: string[] = [],
+    textures = new Set<string>(),
+    models = new Set<string>();
   let navigations = 0;
   page.on("crash", () => errors.push("WebKit crashed"));
   page.on("pageerror", (e) => errors.push(e.message));
@@ -43,7 +43,7 @@ try {
   });
   await page.goto(process.env.URL || "http://127.0.0.1:5173/");
   await startGame(page);
-  const wait = (n) => page.waitForTimeout(n);
+  const wait = (n: number) => page.waitForTimeout(n);
   await wait(660);
   await page.setViewportSize({ width: 874, height: 402 });
   await wait(980);
@@ -56,7 +56,7 @@ try {
         Math.atan2(g.camera.position.x - g.p.x, g.camera.position.z - g.p.z)
       );
     });
-  async function turn(name, dx) {
+  async function turn(name: string, dx: number) {
     const from = await heading();
     const x = 437 - dx / 2;
     await page.mouse.move(x, 165);
@@ -71,7 +71,7 @@ try {
         "No camera turn at " + name,
       );
     const stats = await page.evaluate(() => {
-      const canvas = document.querySelector("#game");
+      const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
       const gl = canvas.getContext("webgl2");
       const g = window.debugGame;
       return {
@@ -99,7 +99,7 @@ try {
   assert(!models.has("/art/West.glb"), "Distant shops loaded in full at spawn");
   await turn("DC towards Plaza", -449);
   await turn("DC return", 449);
-  async function travel(label) {
+  async function travel(label: string) {
     await page.locator("#mini").tap();
     await page.locator("#list button").filter({ hasText: label }).first().tap();
     await page.locator("#travel").tap();

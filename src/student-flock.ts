@@ -1,3 +1,6 @@
+import type { BufferGeometry, Color, Material, Matrix4 } from "three";
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
 import { MeshStandardMaterial } from "three";
 import { PI, canvas, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
@@ -26,8 +29,18 @@ const titles = [
   "CORN",
   "ROAST",
 ];
-const stock = new WeakMap();
-function groceries(b) {
+const stock = new WeakMap<
+  Map<
+    string,
+    {
+      g: BufferGeometry;
+      m: Material;
+      list: [Matrix4, string | number | Color | undefined][];
+    }
+  >,
+  MeshStandardMaterial
+>();
+function groceries(b: Build) {
   // A shared sheet for all the bottles, caps and bag fronts. Keep real
   // depth on each shelf and the crimped foil returns at eye height.
   const key = b.instances;
@@ -45,7 +58,7 @@ function groceries(b) {
         [0.21, c],
         [0.75, c],
         [1, "#181818"],
-      ])
+      ] as [number, string][])
         film.addColorStop(u, v);
       g.fillStyle = film;
       g.fillRect(0, 0, 96, 159);
@@ -117,7 +130,17 @@ function groceries(b) {
   stock.set(key, m);
   return m;
 }
-function stockFace(b, point, y, v, u, w, h, id, bottle = false) {
+function stockFace(
+  b: Build,
+  point: (u: number, v: number) => Point,
+  y: number,
+  v: number,
+  u: number,
+  w: number,
+  h: number,
+  id: number,
+  bottle = false,
+) {
   const l = (id + 0.021) / 8,
     r = (id + 0.979) / 8,
     top = bottle ? 0.577 : 0.998,
@@ -145,14 +168,31 @@ function stockFace(b, point, y, v, u, w, h, id, bottle = false) {
       const [X, Z] = point(x, z);
       return [X, y + (i === 2 || i === 3 ? h : 0), Z];
     }),
-    groceries(b),
+    groceries(b)!,
     uv,
     tri,
   );
 }
-export function cooler(b, x, z, a, brand, color, index = 0) {
+export function cooler(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  brand: string | null,
+  color: string | null,
+  index = 0,
+) {
   const { point } = axes(x, z, a);
-  const box = (u, y, v, w, h, d, c, m) => {
+  const box = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+    m?: MeshStandardMaterial,
+  ) => {
     const [X, Z] = point(u, v);
     b.box(X, y, Z, w, h, d, c, a, 0, 0, m);
   };
@@ -183,11 +223,11 @@ export function cooler(b, x, z, a, brand, color, index = 0) {
   box(0, 1.938, 0.499, 0.842, 0.234, 0.302, 0x27262a);
   if (brand) {
     const [X, Z] = point(0, 0.661);
-    b.sign(X, 1.935, Z, 0.78, 0.179, a, brand, color);
+    b.sign(X, 1.935, Z, 0.78, 0.179, a, brand, color!);
   }
   b.walls.add(point(-0.411, 0.518), point(0.411, 0.518), 0.103);
 }
-function shelf(b, x, z, count, a = 0) {
+function shelf(b: Build, x: number, z: number, count: number, a = 0) {
   const width = count * 0.221,
     half = width * 0.5;
   const back = axes(x, z, a).point;
@@ -225,7 +265,7 @@ function shelf(b, x, z, count, a = 0) {
   }
 }
 
-function freezer(b, z, name, bg) {
+function freezer(b: Build, z: number, name: string, bg: number) {
   // Chests sit in the alcove alongside 1502, beyond the shop opening.
   b.box(9.042, 0.433, z, 0.73, 0.845, 0.981, bg);
   b.box(9.041, 0.861, z, 0.765, 0.07, 0.969, chalk);
@@ -268,7 +308,7 @@ function freezer(b, z, name, bg) {
   );
 }
 
-export function shopAisle(hall) {
+export function shopAisle(hall: Build) {
   const b = hall.raised(flock - mainLevel);
   const ceiling = 3.014 + mainLevel - flock;
   b.floor(
@@ -321,7 +361,7 @@ export function shopAisle(hall) {
     2.296,
     0.729,
     side,
-    (g, w, h) => {
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
       g.fillStyle = "#ac2121";
       g.fillRect(0, 0, w, h);
       for (const [i, title] of ["24/7", "Flock Stop", "FAIR TRADE"].entries()) {
@@ -416,7 +456,8 @@ export function shopAisle(hall) {
     1.733,
     1.377,
     side,
-    (g, w, h) => noticeboard(g, w, h, 4, 2, "#423733"),
+    (g: CanvasRenderingContext2D, w: number, h: number) =>
+      noticeboard(g, w, h, 4, 2, "#423733"),
     224,
   );
 }

@@ -83,7 +83,7 @@ const xStops = [
   478.974, 481.29, 491.414, 520.975, 536.491, 546.09, 560.072, 568.097, 572.687,
   578.318, 584.921,
 ];
-function marketPoints(z, start, edge) {
+function marketPoints(z: number, start: number[], edge: number[]) {
   const samples = parkingSections.get(z);
   // Bring the parking aisle samples into line with the south survey.
   // Otherwise the low return at the catch basin projects diagonally across
@@ -111,8 +111,8 @@ function marketPoints(z, start, edge) {
 // retaining line takes the first station and the road meets its kerb cuts.
 // The fifth station picks up the west shoulder of the paved Laurel Trail.
 // Keep the broad flat strip below E3 before the rise to the Plaza tracks.
-function row(z, approach, bed, bank, edge, lot, market) {
-  const last = bank.at(-1);
+function row(z: number, approach: number[][], bed: number[], bank: number[][], edge: number[], lot?: number[], market?: number[]) {
+  const last = bank.at(-1)!;
   const [left, right, h] = bed;
   const aisle = market ?? [
     last[0] * 0.25 + edge[0] * 0.75,
@@ -208,22 +208,22 @@ export const transects = extendUniversity([
  row(205.66,[[301,0],[323,0],[355,0],[379,0]],[409.38,431.85,0],[[434.31,-.14],[438,.04],[458,.22],[486,0],[514,0]],[643,0]),
  row(211.843,[[301,0],[323,0],[355,0],[379,0]],[412.05,435.1,0],[[437.81,0],[443,.017],[462,.096],[492,0],[524,0]],[643,0]),
  row(south,[[301,0],[320,0],[360,0],[392,0]],[423,442,0],[[445,0],[451,0],[478,0],[505,0],[536,0]],[643,0]),
-]).map(row => joinPhillip(lesterApproach(row, housingGrade))).map(profilePhillip);
+]).map(row => joinPhillip(lesterApproach(row, housingGrade))).map(profilePhillip as any);
 
-export const stationPond = stationBasin(transects);
+export const stationPond = stationBasin(transects as any);
 
-function band(z) {
+function band(z: number) {
   let low = 0,
     high = transects.length - 1;
   while (low + 1 < high) {
     const i = (low + high) >> 1;
-    if (z < transects[i].z) high = i;
+    if (z < (transects[i] as any).z) high = i;
     else low = i;
   }
   return low;
 }
 
-export function eastGrade(x, z) {
+export function eastGrade(x: number, z: number) {
   if (x > 1880 && z > 1000) return bridgeportGrade(x, z);
   if (z < -2970 && z > -3120 && x > 2210 && x < 2370) return northlandGrade(x, z);
   if (z < -2680 && x > 2270) return northfieldGrade(x, z);
@@ -243,10 +243,10 @@ export function eastGrade(x, z) {
   const plaza = alleyGrade(x, z);
   if (plaza !== undefined) return plaza;
   const i = band(z);
-  const { z: n, points: a } = transects[i],
-    { z: s, points: b } = transects[i + 1];
+  const { z: n, points: a } = transects[i] as any,
+    { z: s, points: b } = transects[i + 1] as any;
   const f = (z - n) / (s - n);
-  const mix = (k) => a[k][0] + f * (b[k][0] - a[k][0]);
+  const mix = (k: number) => a[k][0] + f * (b[k][0] - a[k][0]);
   if (x < mix(0)) return;
   let j = 0;
   while (j < a.length - 2 && x > mix(j + 1)) j++;
@@ -271,7 +271,7 @@ export const crossings = [
   plazaCrossing,
 ];
 export const bevel = 0.444;
-export function crossingRise(x, z) {
+export function crossingRise(x: number, z: number) {
   if (z > 165) return universityRise(x,z);
   if (x < 297 || x > 357 || z < -188 || z > 42) return 0;
   for (const [cx, cz, a, width, span] of crossings) {

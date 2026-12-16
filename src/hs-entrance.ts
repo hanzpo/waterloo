@@ -1,8 +1,9 @@
+import type { Group, MeshStandardMaterial } from "three";
 import { Build, textures as t } from "./build.ts";
 import { pane, rail, vinyl } from "./door-joinery.ts";
 
-let automatic;
-function decal(g, w, h) {
+let automatic: MeshStandardMaterial;
+function decal(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#faf7ea";
   g.fillRect(0, 0, w, h);
   g.fillStyle = "#bc372d";
@@ -15,11 +16,15 @@ function decal(g, w, h) {
 
 // Separate tracks flank each mat. Fixed glass sits 105 mm behind the doors
 // so each moving leaf can pass the adjacent stile on its own track.
-export function clinicSliders(pivot, door) {
+export function clinicSliders(pivot: Group, door: any) {
   automatic ??= vinyl(192, 44, decal);
   const width = door.width / 2 - 0.003;
   const inside = width - 0.106;
-  const leaves = [];
+  const leaves: (
+    | number
+    | Group
+    | { width: number; bank: number; depth: number; slide: number }
+  )[][] = [];
   for (const side of [-1, 1]) {
     const b = new Build(Infinity);
     for (const edge of [-1, 1]) {

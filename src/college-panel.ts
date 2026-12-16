@@ -1,15 +1,23 @@
+import type { MeshStandardMaterial } from "three";
+import type { CanvasTexture } from "three";
 import { DoubleSide } from "three";
 import { canvas, textures } from "./build.ts";
 
 // All closed parts of the colleges share an opaque sheet. Its UV islands
 // replace sections of the masonry, keeping even the handles in the wall plane.
-let sheet;
-function drawPanels(g) {
-  const fill = (x, y, w, h, c) => {
+let sheet: CanvasTexture;
+function drawPanels(g: CanvasRenderingContext2D) {
+  const fill = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    c: string | CanvasGradient,
+  ) => {
     g.fillStyle = c;
     g.fillRect(x, y, w, h);
   };
-  function dividedLight(i, j) {
+  function dividedLight(i: number, j: number) {
     const rail = j < 4 ? "#d5d1c8" : "#524b44";
     const shade = j < 4 ? "#888987" : "#332f2e";
     const n = [1, 2, 3, 4, 4, 5][i],
@@ -61,7 +69,7 @@ function drawPanels(g) {
     fill(8, 10, 112, 8, "#17181d32");
     fill(5, 119, 118, 3, j < 4 ? "#e2e0d6" : "#817e74");
   }
-  function lockedDoor(double, j) {
+  function lockedDoor(double: boolean, j: number) {
     const leaf = ["#916142", "#c5c1b6", "#674737", "#354242"][j % 4];
     fill(0, 0, 128, 128, "#292929");
     fill(6, 7, 116, 118, "#5e5c58");
@@ -104,7 +112,7 @@ function drawPanels(g) {
     }
 }
 
-export function collegePanel(material) {
+export function collegePanel(material: MeshStandardMaterial) {
   const map = (sheet ??= canvas(1024, 1024, drawPanels));
   // Nearby colleges can stream independently on a phone.
   map.userData.sharedCampus = true;

@@ -1,23 +1,27 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { GroundSheet } from "./types.ts";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { axes } from "./plan.ts";
 import { plant, shell } from "./university-regina-fronts-site.ts";
 
 // From the south-west corner of the podium, in metres across and up Regina.
 const parcel = axes(1701.05, 154.41, -0.3128);
-const p = (x, depth) => parcel.point(x, -depth);
+const p = (x: number, depth: number) => parcel.point(x, -depth);
 const limestone = 0xe2e0db, white = 0xeeeef0, bronze = 0x353638;
 const blue = [0xf7f9fc, 0xd4dce2, 0xeae8e4, 0xdde1e9, 0xceced1];
 const silver = [0xfcfaf7, 0xe6e5e2, 0xf9f8f4, 0xf4efed];
 const width = 30.24, north = 83.35, ramp = 76.45, joint = 44.18;
 const south = [p(0, 0), p(26.72, 8.32), p(width, 11.59)];
-const east = (m, a, b) => m.face(p(width, a), p(width, b));
-const square = (u, d, w, l) => [p(u, d), p(u + w, d), p(u + w, d + l), p(u, d + l)];
+const east = (m: FrontageMesh, a: number, b: number) => m.face(p(width, a), p(width, b));
+const square = (u: number, d: number, w: number, l: number): [Point, Point, Point, Point] => [p(u, d), p(u + w, d), p(u + w, d + l), p(u, d + l)];
 const upper = [...south, p(width, north), p(0, north)];
 
 export const twentyOutline = [...south, p(width, 30.19), p(27.16, 30.19),
   p(27.16, 43.65), p(width, 43.65), p(width, ramp), p(24.21, ramp),
   p(24.21, north), p(0, north)];
 
-function windows(f, count, entry) {
+function windows(f: Frontage, count: number, entry?: number) {
   const span = f.length / count;
   for (let j = 0; j < count; j++) {
     const x = j * span;
@@ -28,7 +32,7 @@ function windows(f, count, entry) {
   f.box(0.185, f.length - 0.185, 3.17, 3.32, 0, 0.175, 0xa2a29d);
 }
 
-function canopy(trim, a, b, count) {
+function canopy(trim: FrontageMesh, a: Point, b: Point, count: number) {
   const f = trim.face(a, b);
   const w = f.length;
   f.box(0, w, 3.23, 3.36, 1.61, 1.73, 0x7b8080, 0xa2a4a3, true);
@@ -39,7 +43,7 @@ function canopy(trim, a, b, count) {
   }
 }
 
-function base(m, trim, path, road) {
+function base(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   const walls = shell(m, twentyOutline, 5.98, null, -0.024, false);
   windows(walls[0], 8, 6);
   windows(walls[1], 2, 0);
@@ -81,21 +85,21 @@ function base(m, trim, path, road) {
   road.polygon([p(24.21, north), p(24.21, ramp), p(width, ramp), ...drive, p(width, north)], 0.022);
 }
 
-function rail(m, f, x, end, y, out, tone = 0xe4e4ec) {
+function rail(m: FrontageMesh, f: Frontage, x: number, end: number, y: number, out: number, tone = 0xe4e4ec) {
   f.box(x, end, y - 0.163, y, 0, out, white, 0xc0bdb9);
   f.panel(x, end, y, y + 1.034, "greyRail", out, tone);
   m.wall(f.point(x), f.point(x, out), y, y + 1.034, "greyRail", tone);
   m.wall(f.point(end, out), f.point(end), y, y + 1.034, "greyRail", tone);
 }
 
-function podium(m, trim) {
+function podium(m: FrontageMesh, trim: FrontageMesh) {
   const [front, corner, side, rear, west] = shell(m, upper, 15.24, null, 5.98, false);
   front.bays(0, front.length, 5.98, 15.24, 9, 3, "loft", 0, blue);
   corner.bays(0, corner.length, 5.98, 15.24, 2, 3, "tower");
   const width = joint - 11.59;
   side.bays(0, width, 5.98, 15.24, 10, 3, "tower", 0, silver);
   for (const [f, w, places] of [[front, front.length, [4.41, 13.73, 22.53]],
-    [side, width, [3.07, 11.26, 19.36]]]) {
+    [side, width, [3.07, 11.26, 19.36]]] as [Frontage, number, number[]][]) {
     for (const mid of places) {
       for (let i = 0; i < 3; i++) rail(m, f, mid - 1.68, mid + 1.68, 6.04 + i * 3, 1.38);
     }
@@ -107,7 +111,7 @@ function podium(m, trim) {
   }
   west.bays(north - joint, north, 5.98, 15.24, 11, 3, "loft", 0, blue);
   m.cap([...south, p(30.24, joint), p(0, joint)], 15.24, "roof");
-  for (const [f, start, end] of [[side, width, side.length], [rear, 0, rear.length], [west, 0, north - joint]]) {
+  for (const [f, start, end] of [[side, width, side.length], [rear, 0, rear.length], [west, 0, north - joint]] as [Frontage, number, number][]) {
     const count = Math.round((end - start) / 6.5);
     f.bays(start, end, 5.98, 18.58, count, 1, "garage");
     for (let j = 0; j <= count; j++) {
@@ -135,7 +139,7 @@ function podium(m, trim) {
   }
 }
 
-function longWall(m, f, west) {
+function longWall(m: FrontageMesh, f: Frontage, west: boolean) {
   const l = west ? 13.857 : 14.871, r = l + 12.457;
   for (const [a, b] of [[0, l], [r, f.length]]) {
     f.bays(a, b, 15.24, 18.48, 5, 1, "tower", 0, silver);
@@ -154,7 +158,7 @@ function longWall(m, f, west) {
   }
 }
 
-function tower(m) {
+function tower(m: FrontageMesh) {
   const podium = 15.24, roof = 71.75;
   const footprint = square(5.88, 10.74, 22.15, 43.164);
   const [front, east, back, west] = shell(m, footprint, roof, null, podium);
@@ -183,7 +187,7 @@ function tower(m) {
   plant(cap[0], 12.68, 1.36, 74.91, 2.84, 2.07, 1.27);
 }
 
-export function twentyUniversity(m, trim, path, road) {
+export function twentyUniversity(m: FrontageMesh, trim: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   base(m, trim, path, road);
   podium(m, trim);
   tower(m);

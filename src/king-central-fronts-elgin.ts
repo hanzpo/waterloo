@@ -1,3 +1,5 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { GroundSheet } from "./types.ts";
 import { point, pads } from "./king-central-fronts-grade.ts";
 import {
   apron,
@@ -14,12 +16,12 @@ import {
   walls,
 } from "./king-central-fronts-kit.ts";
 
-function planter(g, l, r, n, s) {
+function planter(g: FrontageMesh, l: number, r: number, n: number, s: number) {
   plinth(g, l, r, n, s, 0.005, 0.23, "stone", "mulch");
   g.collision(point((l + r) / 2, n + 0.1), point((l + r) / 2, s - 0.1), (r - l) / 2, -0.1, 0.29);
 }
 
-export function elginApartments(g, t, road, path) {
+export function elginApartments(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const [f, a, , b] = walls(g, boxRing(4.62, 15.06, 436.12, 444.78), -0.048, 7.11, "ash");
   const [, c, d, e] = walls(g, boxRing(15.076, 24.66, 434.12, 446.7), -0.048, 7.24, "ash");
   hip(g, 4.62, 15.06, 436.12, 444.78, 7.11, 9.02, 0x8f959c, iron, 0.19);
@@ -44,7 +46,7 @@ export function elginApartments(g, t, road, path) {
   apron(road, pads.elginApartmentsDrive);
 }
 
-export function dentistry(g, t, road, path) {
+export function dentistry(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const ring = [
     [7, 448.33],
     [7, 456.48],
@@ -79,7 +81,7 @@ export function dentistry(g, t, road, path) {
   }
 }
 
-export function kingHouse(g, t, road, path) {
+export function kingHouse(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const [f, a, rear, b] = shell(g, boxRing(4.53, 12.74, 468.74, 478.53), 4.43, "rough");
   gable(g, a, 9.79, 4.43, 7.02, "rough", 0x935f52, 0x614739);
   const [porch] = shell(g, boxRing(2.21, 4.514, 471.09, 476.39), 2.96, "rough");
@@ -104,7 +106,7 @@ export function kingHouse(g, t, road, path) {
   apron(path, pads.kingHouse);
 }
 
-export function applewood(g, t, road, path) {
+export function applewood(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const ring = boxRing(8.97, 26.84, 495.06, 504.94);
   const [f, a, b, c] = walls(g, ring, -0.048, 3.31, "brick");
   const eave = boxRing(8.36, 27.45, 494.45, 505.55);

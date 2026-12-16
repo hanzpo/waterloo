@@ -6,14 +6,40 @@ const N = Math.PI,
   S = 0,
   W = -N / 2,
   E = N / 2;
-export const nhChairs = [],
-  nhTables = [];
-export const nhSeats = [];
-function row(room, u, v, angle, count, pitch, style = "meeting", table = true) {
+export const nhChairs: {
+    room: number;
+    x: number;
+    z: number;
+    id: string;
+    y: number;
+    floor: number;
+    angle: number;
+    style: string;
+  }[] = [],
+  nhTables: {
+    room: number;
+    x: number;
+    z: number;
+    floor: number;
+    style: string;
+    angle: number;
+    width: number;
+  }[] = [];
+export const nhSeats: any[] = [];
+function row(
+  room: number,
+  u: number,
+  v: number,
+  angle: number,
+  count: number,
+  pitch: number,
+  style = "meeting",
+  table = true,
+) {
   const floor = room >= 3000 ? three : room >= 2000 ? two : one;
   const c = Math.cos(angle),
     s = Math.sin(angle);
-  const at = (along, forward) =>
+  const at = (along: number, forward: number) =>
     p(u + c * along + s * forward, v - s * along + c * forward);
   if (table) {
     const modules = style === "exam" ? count : Math.ceil(count / 4);
@@ -76,9 +102,9 @@ row(2447, -5.429, 12.194, N, 8, 0.847);
 for (const v of [5.728, 7.849, 9.97, 12.091])
   row(1441, -6.41, v, N, 4, 1.117, "exam");
 for (const v of [15.207, 17.598]) row(1403, -6.411, v, N, 4, 1.15, "exam");
-export function needlesSeatNear(x, z, y) {
+export function needlesSeatNear(x: number, z: number, y: number) {
   if (x < -47.1 || x > -5.77 || z < 68.622 || z > 109.4) return;
-  let target,
+  let target: any,
     nearest = 0.593 ** 2;
   for (const chair of nhSeats) {
     const [u, v, h] = chair.approach;

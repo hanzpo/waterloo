@@ -5,7 +5,7 @@ import { axes } from "./plan.ts";
 const front = [-33.311, -203.036],
   back = [-35.705, -223.255];
 export const studioSide = axes(
-  ...front,
+  ...(front as [number, number]),
   Math.atan2(back[1] - front[1], front[0] - back[0]),
 );
 export const studioLength = Math.hypot(back[0] - front[0], back[1] - front[1]);
@@ -15,7 +15,7 @@ export const studioEntries = [
 ];
 export const climbingEntry = axes(-36.198, -223.717, -0.754);
 export const climbingWidth = 1.372;
-export function studioDoors(y) {
+export function studioDoors(y: number) {
   return [
     ...studioEntries.map(({ name, offset, width }) => ({
       ...studioSide.door("SLC", -offset, 0, 0, width, y, true),
@@ -33,7 +33,7 @@ export function studioDoors(y) {
     },
   ];
 }
-export function studioName(x, z) {
+export function studioName(x: number, z: number) {
   if (z < -223.255 && x > -37.84) return "SLC 1214 · Climbing wall";
   if (z > -203.036 || x < -35.728) return "";
   const [along, across] = studioSide.local(x, z);

@@ -1,3 +1,6 @@
+import type { Object3D } from "three";
+import type { Edge } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
@@ -21,9 +24,9 @@ const images = {
   tag5: [20, 30, 3, 2],
 };
 
-let finish, paint;
+let finish: MeshStandardMaterial, paint: MeshStandardMaterial;
 
-export function marketBatch(group, edges, stripes = false) {
+export function marketBatch(group: Object3D, edges: Edge[], stripes = false) {
   if (!finish) {
     const map = texture("art/FarmersMarket");
     map.flipY = false;
@@ -33,23 +36,23 @@ export function marketBatch(group, edges, stripes = false) {
     paint.polygonOffsetUnits = -10;
   }
   const mesh = frontageMesh(group, edges, { images, material: stripes ? paint : finish });
-  mesh.at = (u, v, turn = 0) =>
+  (mesh as any).at = (u: number, v: number, turn = 0) =>
     mesh.face(marketPoint(u, v), marketPoint(u + Math.cos(turn * Math.PI / 2), v + Math.sin(turn * Math.PI / 2)));
   return mesh;
 }
 
-export function sides(mesh, f, l, r, y, h, back, front, skin, color) {
+export function sides(mesh: FrontageMesh, f: Frontage, l: number, r: number, y: number, h: number, back: number, front: number, skin: string | number, color?: number) {
   f.panel(l, r, y, h, skin, front, color);
   f.panel(r, l, y, h, skin, back, color);
   mesh.wall(f.point(l, back), f.point(l, front), y, h, skin, color);
   mesh.wall(f.point(r, front), f.point(r, back), y, h, skin, color);
 }
 
-export function post(mesh, f, x, d, half, y, h, skin, color) {
+export function post(mesh: FrontageMesh, f: Frontage, x: number, d: number, half: number, y: number, h: number, skin: number | string, color?: number) {
   sides(mesh, f, x - half, x + half, y, h, d - half, d + half, skin, color);
 }
 
-export function canopy(mesh, f, l, r, back, front, high, low, skin, color) {
+export function canopy(mesh: FrontageMesh, f: Frontage, l: number, r: number, back: number, front: number, high: number, low: number, skin: string, color?: number) {
   mesh.quad(f.point(l, front), f.point(r, front), f.point(r, back), f.point(l, back),
     low, high, skin, color);
 }

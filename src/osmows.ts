@@ -11,12 +11,12 @@ export const osmowsDoors = [
   },
 ].map((door) => ({ ...door, hardware: 0xc3bfb5 }));
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1609 || x > 1645 || z < 309.3 || z > 326.5) return;
   return osmows.local(x, z);
 }
 
-export function osmowsLevel(x, z) {
+export function osmowsLevel(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   if (onPlan(...p, floor)) return level;
@@ -29,7 +29,7 @@ export function osmowsLevel(x, z) {
     return 0.078;
 }
 
-export function osmowsName(x, z) {
+export function osmowsName(x: number, z: number) {
   const p = site(x, z);
   return p && onPlan(...p, floor) ? "Osmow’s Shawarma" : "";
 }

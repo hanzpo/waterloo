@@ -27,25 +27,25 @@ export const cigiDoors = [
   finish: 0x454445,
 }));
 
-function inside(x, z) {
+function inside(x: number, z: number) {
   if (x < 879 || z < 1345 || x > 1031 || z > 1450) return;
   const local = cigi.local(x, z);
   if (onPlan(local[0], local[1], campus)) return local;
 }
 
-function courtyard(u, v) {
+function courtyard(u: number, v: number) {
   return u > -21.95 && u < 14.03 && v > -19.41 && v < 20.1;
 }
 
-function auditorium(u, v) {
+function auditorium(u: number, v: number) {
   return u >= 22.64 && u <= 39.58 && v >= -16.83 && v <= 1.72;
 }
 
-function landing(d) {
+function landing(d: number) {
   return d > 0.46 ? 0.49 : d > 0 ? 0.334 : 0.178;
 }
 
-export function cigiLevel(x, z) {
+export function cigiLevel(x: number, z: number) {
   const local = inside(x, z);
   if (!local) return;
   const [u, v] = local;
@@ -74,7 +74,7 @@ export function cigiLevel(x, z) {
   );
 }
 
-export function cigiName(x, z) {
+export function cigiName(x: number, z: number) {
   const local = inside(x, z);
   if (!local) return;
   const [u, v] = local;

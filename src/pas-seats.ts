@@ -1,13 +1,44 @@
 import { pasLevels, N, S, A, W } from "./pas-plan.ts";
-export const pasChairs = [],
-  pasTables = [],
-  pasSeats = [];
-const at = (x, z, a, u, v) => [
+export const pasChairs: {
+    room: number;
+    x: any;
+    z: any;
+    angle: any;
+    floor: number;
+    y: number;
+    style: any;
+    id: string;
+  }[] = [],
+  pasTables: {
+    room: number;
+    x: any;
+    z: any;
+    angle: any;
+    width: any;
+    depth: any;
+    style: any;
+    floor: number;
+  }[] = [],
+  pasSeats: any[] = [];
+const at = (
+  x: number,
+  z: number,
+  a: number,
+  u: number,
+  v: number,
+): [number, number] => [
   x + u * Math.cos(a) + v * Math.sin(a),
   z - u * Math.sin(a) + v * Math.cos(a),
 ];
-const y = (room) => pasLevels[Math.floor(room / 1000) - 1];
-function chair(room, x, z, angle, style, standing) {
+const y = (room: number) => pasLevels[Math.floor(room / 1000) - 1];
+function chair(
+  room: number,
+  x: number,
+  z: number,
+  angle: number,
+  style: string,
+  standing?: any,
+) {
   const floor = y(room);
   const seat = {
     room,
@@ -22,10 +53,27 @@ function chair(room, x, z, angle, style, standing) {
   pasChairs.push(seat);
   if (standing) pasSeats.push({ ...seat, approach: [...standing, floor] });
 }
-function table(room, x, z, angle, width, depth, style) {
+function table(
+  room: number,
+  x: number,
+  z: number,
+  angle: number,
+  width: number,
+  depth: number,
+  style: string,
+) {
   pasTables.push({ room, x, z, angle, width, depth, style, floor: y(room) });
 }
-function row(room, x, z, angle, n, pitch, style = "seminar", side = 0) {
+function row(
+  room: number,
+  x: number,
+  z: number,
+  angle: number,
+  n: number,
+  pitch: number,
+  style = "seminar",
+  side = 0,
+) {
   const w = n * pitch - 0.029;
   const wide = style === "desktop",
     tight = style === "lecture";
@@ -93,7 +141,14 @@ for (let i = 0; i < 9; i++) {
       -s,
     );
 }
-function meeting(room, x, z, a, count, len) {
+function meeting(
+  room: number,
+  x: number,
+  z: number,
+  a: number,
+  count: number,
+  len: number,
+) {
   table(room, x, z, a, len, 1.352, "board");
   for (let i = 0; i < count; i++) {
     const s = i % 2 ? -1 : 1;
@@ -126,10 +181,10 @@ for (let i = 0; i < 5; i++)
     0.616,
   );
 meeting(4032, -79.499, 462.683, -A * 0.5, 22, 6.688);
-export function pasSeatNear(x, z, h) {
+export function pasSeatNear(x: number, z: number, h: number) {
   if (x < -94 || x > -34 || z < 365 || z > 481) return;
   let best = 0.501 ** 2,
-    chair;
+    chair: any;
   for (const s of pasSeats) {
     const [u, v, y] = s.approach;
     if (Math.abs(h - y) > 0.231) continue;

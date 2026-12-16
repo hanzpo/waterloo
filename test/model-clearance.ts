@@ -1,3 +1,4 @@
+import type { World } from "../src/world.ts";
 import assert from "node:assert/strict";
 import { Raycaster, Vector3 } from "three";
 import { indexRoutes } from "../scripts/route-geometry.ts";
@@ -5,16 +6,19 @@ import { groundY } from "../src/motion.ts";
 
 // Walk the same route over the rendered meshes. Include both buildings at
 // a link so a leftover end cap or a gap between their floors fails the test.
-export function modelClearance(world, codes) {
+export function modelClearance(world: World, codes: string[]) {
   const models = codes.map((code) => {
     const model = world.group.getObjectByName(code);
     assert.ok(model, "Missing building " + code);
     return model;
   });
-  const cast = indexRoutes(world.group);
+  const cast = indexRoutes(world.group as any);
   const down = new Vector3(0, -1, 0),
     up = new Vector3(0, 1, 0);
-  return (path, inside) => {
+  return (
+    path: number[][],
+    inside: (x: any, z: any, h: any) => boolean | string,
+  ) => {
     let y = path[0][2];
     for (let i = 1; i < path.length; i++) {
       const [x0, z0] = path[i - 1],

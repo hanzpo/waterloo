@@ -2,7 +2,7 @@
 // Each layer gives the low and high foot elevations, edge radius,
 // camera obstruction and chains of X/Z points in plan order.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-3.91,7.18,0.067,1, [
     [-73.03,-3.84,-75.52,-6.24,-71.12,-10.87,-68.55,-8.38,-35.69,-8.38,-35.69,-3.93,-33.74,-3.93,-33.74,0.05,-37.52,0.05,-37.52,3.38,-39.11,4.95,-40.74,3.38,-57.87,3.38,-61.17,6.59,-61.17,24.52,-59.36,26.24],
     [-66.42,28.68,-73.03,28.68,-73.03,-3.84],
@@ -17,29 +17,29 @@ export const layers = [
 ];
 
 // prettier-ignore
-export const entries = [
+export const entries: any[] = [
 ];
 
 // prettier-ignore
-export const climbs = [
+export const climbs: any[] = [
 ];
 
 // prettier-ignore
-export const landings = [
+export const landings: any[] = [
 ];
 
 // prettier-ignore
-export const runs = [
+export const runs: any[] = [
 ];
 
 // prettier-ignore
-export const rooms = [
+export const rooms: any[] = [
 ];
 
 // prettier-ignore
-export const chairs = [
+export const chairs: any[] = [
 ];
 
 // prettier-ignore
-export const labels = [
+export const labels: any[] = [
 ];

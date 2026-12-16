@@ -1,3 +1,6 @@
+import type { SceneMesh } from "./types.ts";
+import type { BufferGeometry } from "three";
+import type { Frustum, FrustumArray } from "three";
 import {
   Box3,
   DynamicDrawUsage,
@@ -6,7 +9,7 @@ import {
   Matrix4,
 } from "three";
 
-function readPlanes(view, out) {
+function readPlanes(view: any, out: Float64Array) {
   const planes = view.planes;
   let same = true;
   for (let k = 0; k < 6; k++) {
@@ -28,7 +31,7 @@ function readPlanes(view, out) {
   return same;
 }
 
-function boxInside(p, b, o) {
+function boxInside(p: Float64Array, b: Float32Array, o: number) {
   for (let j = 0; j < 24; j += 4) {
     const nx = p[j],
       ny = p[j + 1],
@@ -48,7 +51,9 @@ function boxInside(p, b, o) {
 // Keep the original layout for route checks and lighting bakes.
 // The camera and directional light each draw their own visible instances.
 // An instance outside the view can still cast a shadow into it.
-export function cullInstances(source) {
+export function cullInstances(
+  source: any,
+): [InstancedMesh, InstancedMesh | null] {
   const n = source.count,
     positions = source.instanceMatrix.array;
   const colours = source.instanceColor?.array;
@@ -60,7 +65,7 @@ export function cullInstances(source) {
     matrix = new Matrix4();
   const box = new Box3();
   const broad = new Box3();
-  let boxes,
+  let boxes: Float32Array,
     layout = 0;
   function update() {
     if (boxes && basis.equals(source.matrixWorld)) return;
@@ -76,7 +81,7 @@ export function cullInstances(source) {
     }
     layout++;
   }
-  function pass(sun) {
+  function pass(sun: boolean) {
     const o = new InstancedMesh(local, source.material, 0);
     o.boundingSphere = source.boundingSphere;
     o.boundingBox = source.boundingBox;
@@ -85,7 +90,7 @@ export function cullInstances(source) {
     o.layers.set(sun ? 1 : 2);
     o.userData.drawOnly = true;
     o.raycast = () => {};
-    let previous,
+    let previous: Int32Array,
       culled = -1;
     const planes = new Float64Array(24).fill(NaN);
     o.intersectsFrustum = function (view) {
@@ -143,7 +148,7 @@ export function cullInstances(source) {
   source.layers.disableAll();
   return [pass(false), source.castShadow ? pass(true) : null];
 }
-function upload(a, first, last) {
+function upload(a: InstancedBufferAttribute, first: number, last: number) {
   a.clearUpdateRanges();
   a.addUpdateRange(first * a.itemSize, (last - first + 1) * a.itemSize);
   a.needsUpdate = true;

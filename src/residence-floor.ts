@@ -1,3 +1,5 @@
+import type { Edge } from "./types.ts";
+import type { Walls } from "./motion.ts";
 import { axes, floorWalls } from "./plan.ts";
 
 // The Blair lower frontage faces Phillip. Its rear entry is one level above
@@ -7,7 +9,7 @@ export const fergus = axes(710.782129, -3.291516, 0.028);
 export const hespeler = axes(711.85856, 35.14241, 0.028 + Math.PI);
 export const blairLevel = 5.112;
 const front = 1.18;
-const tenants = [
+const tenants: [string, number, number, number][] = [
   ["blair-myungga", -30.55, -21.437, -27.422],
   ["blair-ups", -21.437, -12.518, -14.969],
   ["blair-ken", -12.518, 5.454, -1.845],
@@ -25,13 +27,13 @@ export const residenceRegisters = {
   "blair-ups": [-15.655, -3.522, 0],
   "blair-ken": [-1.698, -3.677, 0],
 };
-export function residenceAt(x, z) {
+export function residenceAt(x: number, z: number) {
   if (x < 619 || x > 638 || z < -32 || z > 6) return;
   const [u, v] = blair.local(x, z);
   if (v < -10.042 || v > front) return;
   return tenants.find(([, l, r]) => u > l && u < r)?.[0];
 }
-export function residenceFront(id) {
+export function residenceFront(id: string) {
   const unit = tenants.find(([n]) => n === id);
   if (!unit) return;
   const [, l, r, u] = unit;
@@ -52,7 +54,7 @@ export const residenceFlights = [
   [647.48, 650.02, 16.44808, 2.94, 7.472, 8.66, 7],
   [637.2, 645.1, -33.395, 1.797, 5.096, 8.51, 21],
 ];
-export function residenceLevel(x, z) {
+export function residenceLevel(x: number, z: number) {
   if (x < 619 || x > 651 || z < -35 || z > 18.69) return;
   if (residenceAt(x, z)) return blairLevel;
   for (const [l, r, w, d, y, t] of residenceFlights) {
@@ -61,7 +63,7 @@ export function residenceLevel(x, z) {
   }
 }
 const names = new Set(["Blair House", "Fergus House", "Hespeler House"]);
-export function residenceSite(name, p) {
+export function residenceSite(name: string, p: number[][]) {
   return (
     names.has(name) &&
     p?.length > 0 &&
@@ -73,23 +75,24 @@ export function residenceSite(name, p) {
 }
 // The north driveway (1029) and the long WCRI walk (1457) cross the
 // surveyed border and continue on the original centre lines.
-function onSquare([x, z]) {
+function onSquare([x, z]: number[]) {
   return x >= 607 && x <= 761 && z >= -42.18 && z <= 76.25;
 }
-export function residenceWalks(t, p) {
+export function residenceWalks(t: string, p: any) {
   return (
     (t === "footway" || t === "service" || t === "steps") &&
-    p.some(([x]) => x > 615) &&
+    p.some(([x]: number[]) => x > 615) &&
     p.every(onSquare)
   );
 }
-export function residenceLots(p) {
+export function residenceLots(p: number[][]) {
   return p.length > 0 && p.every(onSquare);
 }
-export function residenceWalls(walls) {
+export function residenceWalls(walls: Walls) {
   const f = floorWalls(walls.below(64.01), blair);
   const furniture = floorWalls(walls.below(10), blair);
-  const wall = (x, z, u, v, r = 0.046) => f.add([x, z], [u, v], r);
+  const wall = (x: number, z: number, u: number, v: number, r = 0.046) =>
+    f.add([x, z], [u, v], r);
   for (const [, l, r, u] of tenants) {
     wall(l, front, u - 0.977, front);
     wall(u + 0.977, front, r, front);

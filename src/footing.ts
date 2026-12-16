@@ -1,3 +1,5 @@
+import type { Car } from "./types.ts";
+import type { Walls } from "./motion.ts";
 import { carPoint, halfWidth } from "./driving.ts";
 import { clamp, delta, groundY, Player } from "./motion.ts";
 
@@ -7,7 +9,7 @@ const gravity = 18;
 const turns = [0, 0.5, 1, 1.5, 2.1];
 
 // Step up and down stairs, and fall from a ledge.
-export function stand(p, floor, dt) {
+export function stand(p: Player, floor: number, dt: number) {
   const { up, down } = Player.leg;
   const rise = floor - p.y;
   if (!dt || Math.abs(rise) > 4) {
@@ -25,7 +27,7 @@ export function stand(p, floor, dt) {
 
 // Where a point is inside the car that this player drives. The other cars
 // have edges in the walls.
-export function inCar(car, x, z, y, room = 0.25) {
+export function inCar(car: Car, x: number, z: number, y: number, room = 0.25) {
   if (!car || Math.abs(car.y - y) > 1.6) return null;
   const dx = x - car.x,
     dz = z - car.z,
@@ -40,7 +42,7 @@ export function inCar(car, x, z, y, room = 0.25) {
 }
 
 // A car that touches a walker moves them to its nearest side.
-export function pushedBy(car, p) {
+export function pushedBy(car: Car, p: Player) {
   const at = inCar(car, p.x, p.z, p.y);
   if (!at) return false;
   const spot =
@@ -60,7 +62,14 @@ export function pushedBy(car, p) {
   return true;
 }
 
-export function byVehicle(walls, car, x, z, y, r = 0.25) {
+export function byVehicle(
+  walls: Walls,
+  car: Car,
+  x: number,
+  z: number,
+  y: number,
+  r = 0.25,
+) {
   if (inCar(car, x, z, y, r)) return true;
   for (const s of walls.near(x, z)) {
     if (!s.vehicle || y < s.lowY || y > s.highY) continue;
@@ -78,19 +87,33 @@ export function byVehicle(walls, car, x, z, y, r = 0.25) {
 // Whether a walker can step from their place to a spot: nothing solid is
 // there, and the ground is neither a wall to climb nor a drop.
 const probe = { x: 0, y: 0, z: 0 };
-export function open(p, x, z, walls, car, r = 0.25, drop = 0.7) {
+export function open(
+  p: Player,
+  x: number,
+  z: number,
+  walls: Walls,
+  car: Car | null,
+  r = 0.25,
+  drop = 0.7,
+) {
   probe.x = x;
   probe.z = z;
   probe.y = p.y;
-  if (walls.blocked(probe, r) || inCar(car, x, z, p.y, r)) return false;
+  if (walls.blocked(probe, r) || inCar(car!, x, z, p.y, r)) return false;
   const rise = groundY(x, z, p.y) - p.y;
   return rise <= Player.leg.up && rise > -drop;
 }
 
 // The heading nearest to the wanted one that has room ahead. The side that
 // was free before is tried first, so a walker follows a wall one way.
-export function wayRound(p, heading, walls, car, reach = 0.9) {
-  const clear = (a) => {
+export function wayRound(
+  p: any,
+  heading: number,
+  walls: Walls,
+  car: Car,
+  reach = 0.9,
+) {
+  const clear = (a: number) => {
     const s = Math.sin(a),
       c = Math.cos(a);
     return (

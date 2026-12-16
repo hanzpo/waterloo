@@ -1,25 +1,26 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { onPlan } from "./plan.ts";
 import paving from "./farmers-market-paving.json" with { type: "json" };
 
 export const marketHeight = 0.032;
 const angle = 0.613, c = Math.cos(angle), s = Math.sin(angle);
 
-export function marketPoint(u, v) {
+export function marketPoint(u: number, v: number): [number, number] {
   return [1198.65 + u * c - v * s, -4355.85 + u * s + v * c];
 }
 
-export function marketLocal(x, z) {
+export function marketLocal(x: number, z: number): [number, number] {
   return [(x - 1198.65) * c + (z + 4355.85) * s, (z + 4355.85) * c - (x - 1198.65) * s];
 }
 
-export function farmersMarketLevel(x, z) {
+export function farmersMarketLevel(x: number, z: number) {
   if (x < 1057 || x > 1264 || z < -4538 || z > -4286) return;
   const [u, v] = marketLocal(x, z);
   for (const ring of paving) if (onPlan(u, v, ring)) return marketHeight;
 }
 
 export const marketSails = [[-17.95, 47.1], [-7.43, -61.35], [-7.43, -51.4]];
-export const marketTables = [];
+export const marketTables: number[][] = [];
 for (const [left, top] of marketSails) {
   const across = top > 0;
   for (let j = 0; j < 2; j++) {
@@ -31,10 +32,10 @@ for (const [left, top] of marketSails) {
 for (const v of [-92.37, -89.56, -86.73, -75.36, -72.32, -69.33])
   marketTables.push([-29.98, v, 0]);
 
-export function farmersMarketSeat(x, z, y) {
+export function farmersMarketSeat(x: number, z: number, y: number) {
   if (Math.abs(y) > 0.25 || x < 1130 || x > 1270 || z < -4460 || z > -4300) return;
   const [a, b] = marketLocal(x, z);
-  let nearest = 1.38, seat;
+  let nearest = 1.38, seat!: { id: string; x: number; z: number; y: number; angle: number; approach: number[] };
   for (let i = 0; i < marketTables.length; i++) {
     const [u, v, turn] = marketTables[i];
     const along = turn ? b - v : a - u, front = turn ? u - a : b - v;

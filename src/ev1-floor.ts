@@ -1,5 +1,7 @@
 // The threshold at 153 is the common survey point between 010 and 034.
 // The three wing floors are independent of the paths at 270 and 271.
+import type { Matrix4 } from "three";
+import type { Flight } from "./levels.ts";
 import { ev1Layout } from "./ev1-seats.ts";
 import { flight } from "./levels.ts";
 import { onPlan } from "./plan.ts";
@@ -10,7 +12,7 @@ const S = 0,
   W = -E;
 export const ev1Levels = [-2.769, 1.246, 5.26];
 const [one, two, three] = ev1Levels;
-function door(name, x, z, angle, width, y, kind = "lecture", opts = {}) {
+function door(name: string, x: number, z: number, angle: number, width: number, y: number, kind = "lecture", opts: { swing?: number; internal?: boolean; single?: boolean; hinge?: number; vestibule?: boolean } = {}) {
   const single = width < 1.421;
   return {
     name,
@@ -30,11 +32,11 @@ function door(name, x, z, angle, width, y, kind = "lecture", opts = {}) {
 export const ev1Link = door("153", -59.355, 326.3165, W, 1.849, one, "glass", {
   swing: 1,
 });
-const westLanding = (name, y) =>
+const westLanding = (name: string, y: number) =>
   door(name, -60.529, 326.3245, W, 1.865, y, "glass", { swing: 1 });
-const eastLanding = (name, z, y) =>
+const eastLanding = (name: string, z: number, y: number) =>
   door(name, 5.2765, z, S, 1.849, y, "glass", { swing: 1 });
-const northSouth = (name, z, a, internal) =>
+const northSouth = (name: string, z: number, a: number, internal: boolean) =>
   [-1, 0, 1].map((i) =>
     door(name, -20.619 + 0.966 * i, z, a, 0.966, two, "glass", {
       internal,
@@ -151,7 +153,7 @@ export const ev1Porches = [
   },
 ];
 export const ev1Centre = -20.619;
-function rect(l, r, n, s) {
+function rect(l: number, r: number, n: number, s: number): [[number, number], [number, number], [number, number], [number, number]] {
   return [
     [l, n],
     [r, n],
@@ -191,9 +193,9 @@ export const ev1Court = rect(-17.876, -3.785, 314.409, 325.913);
 const low = rect(-59.355, 10.839, 305.976, 334.234),
   top = rect(-60.603, 11.816, 305.014, 335.22);
 export const ev1Slabs = [low, top, top];
-function well(id, opening, a, b, span, start, turn) {
-  const point = (u, v, y) => (id === "east" ? [v, y, u] : [u, y, v]);
-  const runs = [];
+function well(id: string, opening: number[][] | [[number, number], [number, number], [number, number], [number, number]], a: number, b: number, span: number, start: number, turn: number) {
+  const point = (u: number, v: number, y: number): [number, number, number] => (id === "east" ? [v, y, u] : [u, y, v]);
+  const runs: { out: Flight; back: Flight; mid: number }[] = [];
   for (const [i, y] of ev1Levels.slice(1).entries()) {
     const h = ev1Levels[i],
       mid = (h + y) / 2;
@@ -250,16 +252,16 @@ export const ev1Stairs = [
     341.345,
   ),
 ];
-export function porchWidth(t) {
+export function porchWidth(t: number) {
   return 2.235 + 1.558 * t;
 }
-export function porchStep(z, p) {
+export function porchStep(z: number, p: (typeof ev1Porches)[number]) {
   return Math.max(0, Math.min(1, (z - p.top) / (p.tip - p.top)));
 }
-function closest(y, a, b) {
+function closest(y: any, a: number, b: number) {
   return Math.abs(y - a) < Math.abs(y - b) ? a : b;
 }
-export function ev1Level(x, z, y = 0) {
+export function ev1Level(x: number, z: number, y: number | Matrix4 = 0) {
   if (x < -68.44 || x > 12.05 || z < 299.71 || z > 343.19) return;
   if (Math.abs(x - ev1Centre) < 3.81)
     for (const p of ev1Porches) {
@@ -270,7 +272,7 @@ export function ev1Level(x, z, y = 0) {
     }
   for (const s of ev1Stairs)
     if (onPlan(x, z, s.opening)) {
-      const step = ({ out, back, mid }) =>
+      const step = ({ out, back, mid }: { out: Flight; back: Flight; mid: number }) =>
         out.tread(x, z) ?? back.tread(x, z) ?? mid;
       return closest(y, step(s.runs[0]), step(s.runs[1]));
     }
@@ -289,13 +291,13 @@ export function ev1Level(x, z, y = 0) {
     x <= 6.201 &&
     z >= 342.93 &&
     z <= 343.18 &&
-    y < 1.24
+    (y as number) < 1.24
   )
     return ev1Stairs[2].runs[0].mid;
   if (z >= 334.226 && onPlan(x, z, east)) return h;
   if (onPlan(x, z, h === one ? low : top)) return h;
 }
-const rooms = [
+const rooms: [number, number, number, number, number, string][] = [
   [one, -48.586, -37.834, 315.189, 325.156, "132 · Classroom"],
   [one, -37.834, -35.312, 323.286, 325.156, "132 · Classroom"],
   [one, -52.671, -42.817, 327.462, 334.234, "134 · Ecology Lab"],
@@ -316,7 +318,7 @@ const rooms = [
   [three, -3.674, 2.811, 314.27, 317.698, "324A · Meeting room"],
   [three, -3.674, 6.641, 317.698, 325.469, "325 · Graduate lounge"],
 ];
-export function ev1Name(x, z, y) {
+export function ev1Name(x: number, z: number, y: number) {
   const h = ev1Level(x, z, y);
   if (h === undefined) return "";
   for (const s of ev1Stairs)
@@ -340,7 +342,7 @@ export function ev1Name(x, z, y) {
           : "Main entrance")
   );
 }
-export function ev1Ceiling(x, z, y) {
+export function ev1Ceiling(x: number, z: number, y: number) {
   const h = ev1Level(x, z, y);
   if (h === undefined) return;
   for (const s of ev1Stairs)

@@ -2,7 +2,7 @@
 // Each layer gives the low and high foot elevations, edge radius,
 // camera obstruction and chains of X/Z points in plan order.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-3.91,8.36,0.067,1, [
     [-28.26,-102.67,-30.78,-105.13,-26.26,-109.59,-23.77,-107.09,9.32,-107.09,9.32,-100.36],
     [9.32,-95.26,-13.19,-95.26,-16.43,-92.04,-16.43,-75.81,-14.88,-74.22,-16.43,-72.61,-19.26,-72.61,-19.26,-67.86,-21.71,-67.86,-21.71,-69.44,-28.26,-69.44,-28.26,-102.67],
@@ -17,31 +17,31 @@ export const layers = [
 ];
 
 // prettier-ignore
-export const entries = [
+export const entries: any[] = [
 ];
 
 // prettier-ignore
-export const climbs = [
+export const climbs: any[] = [
 ];
 
 // prettier-ignore
-export const landings = [
+export const landings: any[] = [
 ];
 
 // prettier-ignore
-export const runs = [
+export const runs: any[] = [
 ];
 
 // prettier-ignore
-export const rooms = [
+export const rooms: any[] = [
 ];
 
 // prettier-ignore
-export const chairs = [
+export const chairs: any[] = [
 ];
 
 // prettier-ignore
-export const labels = [
+export const labels: [number, number, number, number, number, number, string, string, string][] = [
   [40.5493,3.376,-57.1841,1.265,0.356,-0.7806,"WEST QUAD","#e9dfcd","#493c35"],
   [38.4543,3.376,-59.2591,1.265,0.356,-0.7806,"NORTH QUAD","#e9dfcd","#493c35"],
 ];

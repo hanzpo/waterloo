@@ -1,3 +1,5 @@
+import type { SphereGeometry } from "three";
+import type { Build } from "./build.ts";
 import {
   BufferGeometry,
   CatmullRomCurve3,
@@ -17,15 +19,67 @@ import { finish } from "./icon-interior.ts";
 import { smoothstep } from "./ease.ts";
 
 const { PI } = Math;
-const ramp = (from, to, x) => smoothstep((x - from) / (to - from));
+const ramp = (from: number, to: number, x: number) =>
+  smoothstep((x - from) / (to - from));
 // The carpet weave averages 0.28 in linear light.
-const dyed = (cloth, shade = 1) => new Color(cloth).multiplyScalar(2.6 * shade);
+const dyed = (cloth: number, shade = 1) =>
+  new Color(cloth).multiplyScalar(2.6 * shade);
 const cushion = new RoundedBoxGeometry(1, 1, 1, 1, 0.145);
 
-export function loungeSofa(f, cushions, width, depth, cloth) {
+export interface Kit {
+  at: (u: number, v: number) => [number, number];
+  box: (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    colour: number,
+    rx: number | undefined,
+    m: any,
+  ) => void;
+  shape: (
+    g: any,
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    colour: any,
+    rx: number | undefined,
+    m: MeshStandardMaterial,
+  ) => void;
+  pole: (
+    u: number,
+    y: number,
+    v: number,
+    d: number,
+    h: number,
+    colour: number,
+    rx?: number,
+  ) => void;
+}
+
+export function loungeSofa(
+  f: Kit,
+  cushions: number,
+  width: number,
+  depth: number,
+  cloth: number,
+) {
   const { fabric } = finish();
-  const pad = (u, y, v, w, h, d, rx = 0, shade = 1) =>
-    f.shape(cushion, u, y, v, w, h, d, dyed(cloth, shade), rx, fabric);
+  const pad = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    rx = 0,
+    shade = 1,
+  ) => f.shape(cushion, u, y, v, w, h, d, dyed(cloth, shade), rx, fabric);
   const seat = (width - 0.36) / cushions;
   for (const u of [-1, 1])
     for (const v of [-1, 1])
@@ -95,19 +149,25 @@ export const beanBag = (() => {
       .fromBufferAttribute(normal, j)
       .add(new Vector3().fromBufferAttribute(normal, k))
       .normalize();
-    normal.setXYZ(j, ...n);
-    normal.setXYZ(k, ...n);
+    (normal.setXYZ as any)(j, ...(n as any));
+    (normal.setXYZ as any)(k, ...(n as any));
   }
   return g;
 })();
 
 // Half-width of a fiddle-leaf blade from stalk to tip, as a share of its length.
 const blade = [0.03, 0.2, 0.25, 0.285, 0.35, 0.385, 0.32, 0.03];
-function leaf(base, heading, pitch, length, tone) {
-  const p = [],
-    uv = [],
-    colour = [],
-    idx = [];
+function leaf(
+  base: Vector3,
+  heading: number,
+  pitch: number,
+  length: number,
+  tone: number,
+) {
+  const p: number[] = [],
+    uv: number[] = [],
+    colour: number[] = [],
+    idx: number[] = [];
   const out = new Vector3(Math.sin(heading), 0, Math.cos(heading));
   const side = new Vector3(out.z, 0, -out.x);
   const at = base.clone();
@@ -199,7 +259,7 @@ export const planter = new LatheGeometry(
   36,
 );
 
-let foliage;
+let foliage: MeshStandardMaterial;
 function leafMaterial() {
   return (foliage ??= new MeshStandardMaterial({
     map: canvas(256, 512, (g, w, h) => {
@@ -237,7 +297,13 @@ function leafMaterial() {
   }));
 }
 
-export function pottedFig(b, x, y, z, angle) {
+export function pottedFig(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  angle: number,
+) {
   b.shape(planter, x, y, z, 1, 1, 1, 0xd5cfc3, angle);
   b.pole(x, y + 0.331, z, 0.33, 0.012, 0x33271d, 0, 0, 0, t.humus);
   b.shape(figStems, x, y, z, 1, 1, 1, 0x6d5844, angle);
@@ -245,7 +311,15 @@ export function pottedFig(b, x, y, z, angle) {
   b.contact(x, z, 0.72, 0.72, y + 0.012);
 }
 
-export function loungeBeanBag(b, x, y, z, radius, colour, angle) {
+export function loungeBeanBag(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  radius: number,
+  colour: number,
+  angle: number,
+) {
   const s = radius / 0.482;
   b.shape(
     beanBag,

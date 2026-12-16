@@ -1,3 +1,4 @@
+import type { MeshStandardMaterial } from "three";
 import { ShapeUtils, Vector2 } from "three";
 import { halves } from "./paving.ts";
 import { offsetLine } from "./ring-paving.ts";
@@ -10,7 +11,7 @@ import {
   lakeStep,
 } from "./clv-grade.ts";
 
-export function villagePlanting(x, z) {
+export function villagePlanting(x: number, z: number) {
   return (
     (x > -1548 && x < -1173 && z > -980 && z < -696) ||
     (x > -1532 && x < -1113 && z > -617 && z < -484) ||
@@ -22,7 +23,13 @@ export function villagePlanting(x, z) {
 
 // Clip one face into bands at each grade station. Carrying the unused
 // remainder preserves the flat parts of long roads on adjacent tiles.
-function bands(ring, axis, first, last, emit) {
+function bands(
+  ring: number[][],
+  axis: number,
+  first: number,
+  last: number,
+  emit: (previous: any) => void,
+) {
   let rest = ring;
   const values = ring.map((p) => p[axis]);
   const low = Math.max(
@@ -32,17 +39,17 @@ function bands(ring, axis, first, last, emit) {
   const high = Math.max(...values);
   for (let v = low; v <= last && v < high; v += lakeStep) {
     if (rest.length < 3) return;
-    const [inside, previous] = halves(rest, (p) => p[axis] - v);
+    const [inside, previous] = halves(rest, (p: number[]) => p[axis] - v);
     if (previous.length >= 3) emit(previous);
     rest = inside;
   }
   if (rest.length >= 3) emit(rest);
 }
 
-export function villageSheet(Sheet) {
-  const ground = new WeakMap();
+export function villageSheet(Sheet: any) {
+  const ground = new WeakMap<MeshStandardMaterial, MeshStandardMaterial>();
   return class extends Sheet {
-    mesh(material) {
+    mesh(material: MeshStandardMaterial) {
       // At shallow viewing angles the city lawn’s slope bias can hide
       // a courtyard walk. Its surface already follows the same triangles
       // as the paving here. Retain the units bias between lawn layers.
@@ -55,9 +62,10 @@ export function villageSheet(Sheet) {
       }
       return super.mesh(ground.get(material));
     }
-    ribbon(line, half, y) {
+    ribbon(line: any, half: number, y: number) {
       const p = line.filter(
-        ([x, z], i) => !i || x !== line[i - 1][0] || z !== line[i - 1][1],
+        ([x, z]: number[], i: number) =>
+          !i || x !== line[i - 1][0] || z !== line[i - 1][1],
       );
       if (p.length < 2) return;
       const left = offsetLine(p, half),
@@ -65,8 +73,8 @@ export function villageSheet(Sheet) {
       for (let i = 1; i < p.length; i++)
         this.polygon([left[i - 1], left[i], right[i], right[i - 1]], y);
     }
-    polygon(ring, y) {
-      const surface = (points) => {
+    polygon(ring: number[][], y: number) {
+      const surface = (points: number[][]) => {
         const base = this.position.length / 3;
         for (const [x, z] of points)
           this.point(x, (lakeGrade(x, z) ?? 0) + y, z);
@@ -83,7 +91,7 @@ export function villageSheet(Sheet) {
           );
         }
       };
-      const patch = (points) => {
+      const patch = (points: number[][]) => {
         // The northwest-to-southeast split must follow the grass and tyres.
         let cx = 0,
           cz = 0;
@@ -104,7 +112,7 @@ export function villageSheet(Sheet) {
           lakeWest -
           lakeNorth +
           lakeStep * (Math.floor(cx / scale) - Math.floor(cz / scale));
-        for (const p of halves(points, ([u, v]) => u - v - across))
+        for (const p of halves(points, ([u, v]: number[]) => u - v - across))
           if (p.length >= 3) surface(p);
       };
       const xs = ring.map((p) => p[0]),
@@ -119,7 +127,7 @@ export function villageSheet(Sheet) {
       const coords = ring.map(([x, z]) => new Vector2(x, z));
       for (const tri of ShapeUtils.triangulateShape(coords, [])) {
         const p = tri.map((i) => ring[i]);
-        bands(p, 0, lakeWest, lakeEast, (row) =>
+        bands(p, 0, lakeWest, lakeEast, (row: number[][]) =>
           bands(row, 1, lakeNorth, lakeSouth, patch),
         );
       }

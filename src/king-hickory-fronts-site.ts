@@ -1,3 +1,6 @@
+import type { Object3D } from "three";
+import type { Edge } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { king } from "./king-student-grade.ts";
@@ -16,8 +19,8 @@ const galvanized = 0x95978d;
 const ground = 0.032;
 const point = king.point;
 
-function fence(g, a, b, panels, roadside) {
-  const f = g.face(point(...a), point(...b));
+function fence(g: FrontageMesh, a: number[], b: number[], panels: number, roadside: boolean) {
+  const f = g.face(point(...(a as [number])), point(...(b as [number])));
   const width = f.length / panels;
   f.stop(0, f.length, 0, 0.072, -0.1, 2.09);
   f.box(0.027, f.length - 0.027, 1.983, 2.04, -0.025, 0.025, galvanized, galvanized, true);
@@ -33,7 +36,7 @@ function fence(g, a, b, panels, roadside) {
   }
 }
 
-function slab(g, u, v, w, d, h, skin, top) {
+function slab(g: FrontageMesh, u: number, v: number, w: number, d: number, h: number, skin: string | number, top: string | number) {
   const a = point(u, v), b = point(u, v + w), c = point(u + d, v + w), z = point(u + d, v);
   const walls = [a, b, c, z];
   for (let i = 0; i < 4; i++) {
@@ -48,7 +51,7 @@ function slab(g, u, v, w, d, h, skin, top) {
       f.deck(w * i / n, w * (i + 1) / n, -d * (j + 1) / m, -d * j / m, h, top);
 }
 
-function frame(g) {
+function frame(g: FrontageMesh) {
   const rows = [56.86, 59.44, 74.54, 76.67, 78.03, 80.51];
   const columns = [17.23, 22.03, 26.9, 29.14, 33.67, 35.58, 38.44, 41.35];
   const base = 3.28, top = 3.67;
@@ -59,7 +62,7 @@ function frame(g) {
   }
   for (let i = 0; i < columns.length; i++) {
     const u = columns[i], f = g.face(point(u, 0), point(u, 1));
-    const beam = (a, b) => f.box(a + 0.115, b - 0.115, base + 0.05, top, -0.1, 0.1, "girder", steel, true);
+    const beam = (a: number, b: number) => f.box(a + 0.115, b - 0.115, base + 0.05, top, -0.1, 0.1, "girder", steel, true);
     const north = i <= 4 || i === 7;
     if (north) beam(rows[0], rows[1]);
     if (i === 0 || i === 4 || i === 7) beam(rows[1], rows[2]);
@@ -77,8 +80,8 @@ function frame(g) {
 
 // Both old houses were cleared. The city outline and the 2024 aerial capture
 // the unfinished core at 346, with the first steel bays exposed around it.
-let material;
-export function kingConstruction(group, edges) {
+let material: MeshStandardMaterial;
+export function kingConstruction(group: Object3D, edges: Edge[]) {
   if (!material) {
     const map = texture("art/KingHickorySite");
     map.flipY = false;
@@ -101,9 +104,9 @@ export function kingConstruction(group, edges) {
   slab(g, 16.88, 56.61, 25.33, 24.73, 0.083, "slab", "slab");
   const pit = [[17.21, 59.53], [17.05, 81.74], [22.02, 81.77], [22.08, 74.46],
     [33.67, 74.54], [33.72, 67.35], [26.85, 67.3], [26.9, 59.6]];
-  g.cap(pit.map((p) => point(...p)), 0.106, "liner", 0x889d90);
+  g.cap(pit.map((p) => point(...(p as [number]))), 0.106, "liner", 0x889d90);
   for (const [i, p] of pit.entries()) {
-    const f = g.face(point(...p), point(...pit[(i + 1) % pit.length]));
+    const f = g.face(point(...(p as [number])), point(...(pit[(i + 1) % pit.length] as [number])));
     f.box(0.078, f.length - 0.078, 0.062, 0.44, -0.076, 0.076, "slab", 0xaaa495, true);
   }
   slab(g, 25.22, 67.31, 2.93, 8.37, 3.86, "block", "liner");
@@ -116,7 +119,7 @@ export function kingConstruction(group, edges) {
     [22.91, 75.54, 1, 1.09, "tarp"], [30.52, 61.42, 3, 0.98, "crates"],
     [34.62, 61.24, 2, 0.71, "wrap"], [39.9, 83.24, 2, 1.14, "wrap"],
     [41.82, 84.67, 2, 1.52, "tarp"],
-  ]) {
+  ] as [number, number, number, number, string][]) {
     for (let i = 0; i < n; i++) slab(g, u, v + i * 1.34, 1.19, 1.13, h, skin, skin);
   }
   slab(g, 24.88, 87.07, 0.94, 7.91, 0.47, "ply", "ply");

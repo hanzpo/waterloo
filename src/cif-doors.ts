@@ -1,3 +1,5 @@
+import type { Group, MeshStandardMaterial } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import {
   vinyl,
@@ -11,8 +13,8 @@ import {
 
 // The notices occupy a cutout of the upper pane so the ink and the
 // surrounding glass travel together with a single depth at the seam.
-let notice;
-function postedPane(leaf, center, width) {
+let notice: MeshStandardMaterial;
+function postedPane(leaf: Build, center: number, width: number) {
   notice ??= vinyl(128, 160, (g) => {
     g.fillStyle = "#efefe3";
     g.fillRect(0, 0, 128, 160);
@@ -53,7 +55,7 @@ function postedPane(leaf, center, width) {
 
 // The lintel and the fanlight share the same reveal. Both leaf pairs
 // hang from the fixed central post on the diagonal and rink entrances.
-export function icefieldDoors(pivot, d) {
+export function icefieldDoors(pivot: Group, d: Door) {
   const frame = new Build(Infinity);
   const metal = d.dark ? 0x433d37 : 0xc7c7be;
   const width = (d.clear - d.post) / d.banks;
@@ -76,7 +78,7 @@ export function icefieldDoors(pivot, d) {
     rail(frame, x, 2.196, 0, width, 0.084, 0.142, metal);
   }
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, w, bank) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number, bank) => {
     const leaf = new Build(Infinity),
       center = (-side * w) / 2;
     const paint = d.internal && !d.dark ? 0x848582 : metal;

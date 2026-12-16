@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Flight } from "./levels.ts";
 import { flight } from "./levels.ts";
 import { onPlan } from "./plan.ts";
 import {
@@ -16,18 +18,39 @@ import {
 } from "./math-three-plan.ts";
 // A–D turn against the four brick returns. E climbs north in three aligned runs,
 // with the open eastern gallery carrying foot traffic back to the next flight.
-export const m3Turns = [];
-function turn(name, x, z, c, s, width, length, depth, levels) {
-  const p = (u, v) => [x + c * u - s * v, z + s * u + c * v];
-  const quad = (u, v) => [p(u, -width), p(v, -width), p(v, width), p(u, width)];
-  const point = (u, v, y) => {
+export const m3Turns: any[] = [];
+function turn(
+  name: string,
+  x: number,
+  z: number,
+  c: number,
+  s: number,
+  width: number,
+  length: number,
+  depth: number,
+  levels: number[],
+) {
+  const p = (u: number, v: number): [number, number] => [
+    x + c * u - s * v,
+    z + s * u + c * v,
+  ];
+  const quad = (
+    u: number,
+    v: number,
+  ): [number[], number[], number[], number[]] => [
+    p(u, -width),
+    p(v, -width),
+    p(v, width),
+    p(u, width),
+  ];
+  const point = (u: number, v: number, y: number): [number, number, number] => {
     const [a, b] = p(u, v);
     return [a, y, b];
   };
   const mid = (width + 0.033) * 0.5;
   const q = quad(0, length + depth),
     pad = quad(length, length + depth);
-  const runs = [];
+  const runs: { l: number; h: number; m: number; flights: Flight[] }[] = [];
   for (let i = 1; i < levels.length; i++) {
     const l = levels[i - 1],
       h = levels[i],
@@ -65,7 +88,12 @@ export const grand = [
 ];
 const southPad = rect(93.4315, 95.4865, -207.313, -204.341);
 const northPad = rect(93.4315, 95.4865, -219.767, -216.824);
-export const bridges = [
+export const bridges: [
+  [number, number],
+  [number, number],
+  [number, number],
+  [number, number],
+][][] = [
   [],
   [rect(93.4315, 95.4865, -218.238, -216.824), southPad],
   [northPad, southPad],
@@ -83,12 +111,12 @@ export const approaches = [
     flight([79.776, 0.032, z], [81.109, G, z], 2.11, 4),
   ]),
 ];
-export function m3Level(x, z, h = 0) {
+export function m3Level(x: number, z: number, h: number = 0) {
   if (x < 79.74 || x > 126.654 || z < -244.57 || z > -189.9) return;
-  if (h < G + 0.4)
+  if ((h as number) < G + 0.4)
     for (const [pad, f] of approaches) {
-      if (pad && onPlan(x, z, pad)) return G;
-      const u = f.tread(x, z);
+      if (pad && onPlan(x, z, pad as any)) return G;
+      const u = (f! as any).tread(x, z);
       if (u !== undefined) return u;
     }
   for (const f of grand) {
@@ -102,26 +130,31 @@ export function m3Level(x, z, h = 0) {
           const y = f.sample(x, z, h);
           if (y !== undefined) return y;
         }
-        if (Math.abs(h - run.m) < 0.195 && onPlan(x, z, q.pad)) return run.m;
+        if (Math.abs((h as number) - run.m) < 0.195 && onPlan(x, z, q.pad))
+          return run.m;
       }
     }
-  if (h < G + 0.45 && onPlan(x, z, hall)) return hallHeight(x, z);
+  if ((h as number) < G + 0.45 && onPlan(x, z, hall)) return hallHeight(x, z);
   for (let i = 0; i < 4; i++) {
-    if (Math.abs(h - m3Levels[i]) > 2.01 || !onPlan(x, z, m3Plan[i])) continue;
-    if (i && onPlan(x, z, well[i]) && !bridges[i].some((p) => onPlan(x, z, p)))
+    if (
+      Math.abs((h as number) - m3Levels[i]) > 2.01 ||
+      !onPlan(x, z, m3Plan[i])
+    )
+      continue;
+    if (i && onPlan(x, z, well[i]!) && !bridges[i].some((p) => onPlan(x, z, p)))
       return;
     if (i && m3Turns.some((q) => onPlan(x, z, q.q))) return;
     return m3Levels[i];
   }
 }
-export function m3Ceiling(x, z, h) {
+export function m3Ceiling(x: number, z: number, h: number) {
   if (x < 79.96 || x > 126.642 || z < -243.28 || z > -196.58) return;
   if (!m3Plan.some((p) => onPlan(x, z, p))) return;
-  if (onPlan(x, z, well[2]) || m3Turns.some((q) => onPlan(x, z, q.q)))
+  if (onPlan(x, z, well[2]!) || m3Turns.some((q) => onPlan(x, z, q.q)))
     return roof - 0.299;
   return ([L, U, H, roof].find((y) => y > h + 1.796) ?? roof) - 0.285;
 }
-export function m3Name(x, z, y) {
+export function m3Name(x: number, z: number, y: number) {
   if (x < 79.98 || x > 126.647 || z < -243.28 || z > -196.58) return;
   const i = m3Levels.findLastIndex((v) => y >= v - 2);
   if (i < 0 || !onPlan(x, z, m3Plan[i])) return;

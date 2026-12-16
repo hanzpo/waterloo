@@ -1,3 +1,7 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -28,23 +32,23 @@ const images = {
 
 const { point } = shoppingSite;
 const dark = 0x364048, green = 0x1c574c;
-let material;
+let material: MeshStandardMaterial;
 
-function survey(m) {
-  function face(u, v, x, z) {
+function survey(m: FrontageMesh) {
+  function face(u: number, v: number, x: number, z: number) {
     return m.face(point(u, v), point(x, z));
   }
-  function panel(a, b, top, skin, count = 1, rows = 1, base = 0) {
-    const f = face(...a, ...b);
+  function panel(a: number[], b: number[], top: number, skin: string, count = 1, rows = 1, base = 0) {
+    const f = (face as any)(...(a as [number, number, number]), ...(b as [number, number, number]));
     f.bays(0, f.length, base, top, count, rows, skin);
     if (!base) f.stop(0, f.length);
   }
-  function roof(ring, height) {
+  function roof(ring: number[][], height: number) {
     m.cap(ring.map(([x, z]) => point(x, z)), height, "roof");
   }
   const front = face(0, 0, 1, 0);
   const east = face(0, 0, 0, -1);
-  function mechanical(x, z, w, d, y, h) {
+  function mechanical(x: number, z: number, w: number, d: number, y: number, h: number) {
     const p = [point(x, z), point(x, z + d), point(x + w, z + d), point(x + w, z)];
     for (let i = 0; i < 4; i++) m.wall(p[i], p[(i + 1) % 4], y, y + h, "grille");
     front.deck(x, x + w, z, z + d, y + h, "fan");
@@ -52,7 +56,7 @@ function survey(m) {
   return { ...m, front, east, face, panel, roof, mechanical };
 }
 
-function portal(m) {
+function portal(m: ReturnType<typeof survey>) {
   const f = m.front;
   const l = -11.55, r = 10.8, apron = 5.87, inner = 3.51, ceiling = 3.47;
   f.panel(l, r, ceiling, 9.02, "sobeys", apron);
@@ -73,7 +77,7 @@ function portal(m) {
   f.panel(r, l, 6.91, 9.02, "siding", -1.78);
 }
 
-function market(m) {
+function market(m: ReturnType<typeof survey>) {
   const f = m.front;
   const west = -27.48, east = 54.75;
   const ring = [
@@ -86,7 +90,7 @@ function market(m) {
   for (let i = 0; i < 8; i++) {
     const a = ring[i], b = ring[i + 1];
     if (i === 2 || i === 6) {
-      const bay = m.face(...b, ...a);
+      const bay = (m.face as any)(...(b as [number, number, number]), ...(a as [number, number, number]));
       bay.bays(0, bay.length, 0, 4.21, i === 2 ? 3 : 2, 1, "grille");
       bay.bays(0, bay.length, 4.21, 6.91, 2, 1, "block");
       bay.stop(0, bay.length);
@@ -122,7 +126,7 @@ function market(m) {
   ]) m.mechanical(u, v, w, d, 6.91, h);
 }
 
-function lcbo(m) {
+function lcbo(m: ReturnType<typeof survey>) {
   const f = m.front;
   const b = [[-48.47, -43.96], [-36.81, -47.98], [-33.7, -44.78], [-27.48, -50.3]];
   m.roof([...b, [-27.48, -1.19], [-33.32, -1.19], [-33.32, -2.1], [-48.47, -2.1]], 6.13);
@@ -148,7 +152,7 @@ function lcbo(m) {
   for (const z of [-35.9, -18, -10.7]) m.mechanical(-40.9, z, 3.11, 2.91, 6.13, 1.36);
 }
 
-function shop(f, l, r, d, id, pane, top) {
+function shop(f: Frontage, l: number, r: number, d: number, id: string | number, pane: string | number, top: number) {
   if (id) {
     const door = r - Math.min((r - l) * 0.56, 2.87);
     const width = Math.min(7.46, r - l), a = (r + l - width) / 2;
@@ -164,7 +168,7 @@ function shop(f, l, r, d, id, pane, top) {
   f.stop(l, r, d);
 }
 
-function corner(m) {
+function corner(m: ReturnType<typeof survey>) {
   const f = m.front;
   const ring = [
     [-75.9, -28.16], [-48.47, -28.16], [-48.47, -2.1], [-54.13, -2.1],
@@ -175,7 +179,7 @@ function corner(m) {
   m.panel(ring[1], ring[0], 5.67, "block", 4);
   m.panel([-48.47, -27.68], [-48.47, -2.1], 6.13, "block", 3, 1, 5.67);
   shop(f, -54.13, -48.47, -2.1, "subway", "cafe", 5.67);
-  const food = m.face(...ring[4], ...ring[3]);
+  const food = (m.face as any)(...(ring[4] as [number, number, number]), ...(ring[3] as [number, number, number]));
   shop(food, 0, food.length, 0, "shawarma", "cafe", 5.67);
   for (const [a, b] of [[-75.9, -70.1], [-61.64, -59.31]]) {
     f.panel(a, b, 0, 5.67, "red", -7.38);
@@ -190,7 +194,7 @@ function corner(m) {
   m.mechanical(-66.2, -23.9, 2.8, 3.92, 5.67, 1.2);
 }
 
-function arcade(m, start, end, line, roof, piers, crowns) {
+function arcade(m: ReturnType<typeof survey>, start: number, end: number, line: number, roof: number, piers: number[], crowns: number[]) {
   const f = m.east;
   f.deck(-end, -start, line, roof, 5.66, "roof");
   f.deck(-end, -start, roof, line, 5.25, "soffit");
@@ -211,7 +215,7 @@ function arcade(m, start, end, line, roof, piers, crowns) {
   m.panel([line, end], [roof, end], 5.66, "beam", 1, 1, end === 7.85 ? 5.49 : 5.25);
 }
 
-function row(m) {
+function row(m: ReturnType<typeof survey>) {
   const edge = [
     [-75.9, -28.16], [-93.15, -10.58], [-93.15, 27.48], [-96.28, 27.48],
     [-96.28, 34.3], [-97.34, 34.3], [-97.34, 79.7], [-93.05, 84.21], [-76.34, 84.21],
@@ -229,8 +233,8 @@ function row(m) {
     [17.22, "nails", "blind"], [22.46, "baskin", "cafe"], [33.53, "pets", "display"], [38.62, "barber", "blind"],
     [46.88, "dental", "blind"], [51.94, "wok", "cafe"], [57.68, null], [65.27, "buds", "blind"],
     [70.46, "kff", "display"], [75.55, "newtex", "display"], [79.86, "ninja", "blind"], [84.21, "domino", "cafe"],
-  ]) {
-    shop(f, -end, -v, v < 38.62 ? -70.54 : -76.34, id, pane, 5.49);
+  ] as [number, string | null, string?][]) {
+    shop(f, -end, -v, v < 38.62 ? -70.54 : -76.34, id!, pane!, 5.49);
     v = end;
   }
   arcade(m, -7.38, 7.85, -75.9, -72.34, [-6.23, 0.19, 7.24], []);
@@ -240,7 +244,7 @@ function row(m) {
     m.mechanical(-88.35, z, 2.32, 3.02, 5.49, 1.14);
 }
 
-export function laurelShopping(key, data, group, edges, details, road, path) {
+export function laurelShopping(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-5_-2") return data;
   if (!material) {
     const map = texture("art/LaurelShopping");

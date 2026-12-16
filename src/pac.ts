@@ -1,11 +1,12 @@
+import type { Walls } from "./motion.ts";
 import { axes } from "./plan.ts";
 
 // The wings follow the original court grid. PAC 1 extends under the
 // arrival path and the cardio deck steps back from the weight room.
 export const pacFrame = axes(-97, -206, -0.754);
 export const courtPoint = pacFrame.point;
-export function pacWalls(walls) {
-  const boundary = (layer, ...points) =>
+export function pacWalls(walls: Walls) {
+  const boundary = (layer: Walls, ...points: number[][]) =>
     layer.poly(points.map(([u, v]) => courtPoint(u, v)));
   const lower = walls.between(-4.16, -0.671);
   const high = walls.between(-0.671, 5.11);

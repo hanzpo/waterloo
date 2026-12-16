@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { Point } from "./types.ts";
 import { eastGrade } from "./east-grade.ts";
 // University Shops Plaza, west wing. Stations increase from University
 // Avenue towards the glass corner of Sweet Dreams. The storefront, the
@@ -10,7 +12,7 @@ export const lowRow = 2.047,
   bbqLanding = 2.094;
 const L = lowRow,
   H = teaRow;
-export const frontage = [
+export const frontage: [string, number, number, number, number, number][] = [
   ["HN", 2.137, 10.723, 4.351, 1.214, L],
   ["IS", 10.723, 22.974, 18.936, 1.185, L],
   ["FF", 22.974, 35.441, 31.728, 2.028, L],
@@ -45,7 +47,7 @@ export const westPlan = [
   [90.737, 0],
   [2.137, 0],
 ];
-export const westOutline = westPlan.map((p) => strip.point(...p));
+export const westOutline = westPlan.map((p) => strip.point(...(p as [number])));
 // Outside the Hakka dining room, the long roof shelters an open walk.
 // The glass vestibule standing at the other end has its own angle.
 export const cash = axes(-0.41, 12.638, -0.411);
@@ -56,7 +58,7 @@ export const atmPlan = [
   [0.316, -6.011],
   [-5.574, -6.011],
   [-5.574, 0],
-].map((p) => cash.point(...p));
+].map((p) => cash.point(...(p as [number])));
 export const atmDoor = {
   ...strip.door("ATM", ...cash.point(-2.279, 0), cash.angle, 1.187, L),
   kind: "shop",
@@ -105,7 +107,7 @@ export const guards = [
   [89.081, 5.187],
   [89.863, 4.174],
 ];
-export function shopWalk(u) {
+export function shopWalk(u: number) {
   for (let i = 1; i < westWalk.length; i++) {
     const [r, b] = westWalk[i],
       [l, a] = westWalk[i - 1];
@@ -113,7 +115,7 @@ export function shopWalk(u) {
   }
   return H;
 }
-export function westSurface(x, z) {
+export function westSurface(x: number, z: number) {
   if (x < 384 || x > 457 || z < 72 || z > 166) return;
   const [u, v] = strip.local(x, z);
   if (u < 4 && onPlan(u, v, bankApron)) return L;
@@ -149,19 +151,19 @@ export function westSurface(x, z) {
     }
   }
 }
-export function westAt(x, z) {
+export function westAt(x: number, z: number) {
   if (x < 384 || x > 456 || z < 72 || z > 163) return;
   const [u, v] = strip.local(x, z);
   if (v >= 0) return;
   if (!onPlan(u, v, westPlan)) return;
   if (u <= frontage[0][1]) return "HN";
-  if (u >= frontage.at(-1)[2]) return "SD";
+  if (u >= frontage.at(-1)![2]) return "SD";
   return frontage.find(([, l, r]) => u >= l && u < r)?.[0];
 }
-export function westFront(id) {
+export function westFront(id: string) {
   const door = westDoors.find((d) => d.building === id);
   if (!door) return;
-  const [, l, r] = frontage.find((p) => p[0] === id);
+  const [, l, r] = frontage.find((p) => p[0] === id)!;
   const { x, z, u, angle, y } = door;
   return {
     x,
@@ -175,7 +177,7 @@ export function westFront(id) {
 // Front edge of each service counter. Farah, Izna and the clinic
 // face sideways into a queue rather than towards the car park.
 const right = Math.PI / 2;
-export const westRegisters = {
+export const westRegisters: Record<string, number[]> = {
   HN: [4.603, -9.437, 0, L],
   IS: [18.964, -8.771, 0, L],
   FF: [30.902, -3.516, right, L],
@@ -277,10 +279,11 @@ export const welcome = [
   [84.914, 0],
   [90.737, 0],
 ];
-export function westWalls(walls) {
+export function westWalls(walls: Walls) {
   const { add, rect } = floorWalls(walls.between(1.17, 6.28), strip);
-  const line = (a, b, r = 0.079, h = true) => add(a, b, r, h);
-  const path = (p) => {
+  const line = (a: number[], b: number[], r = 0.079, h = true) =>
+    add(a, b, r, h);
+  const path = (p: number[][] | Point[]) => {
     for (let i = 1; i < p.length; i++) line(p[i - 1], p[i]);
   };
   path(westPlan.slice(0, -1));
@@ -368,6 +371,6 @@ export function westWalls(walls) {
   line([89.988, -1.413], [91.416, -6.884], 0.331, false);
   line([85.474, -0.944], [85.474, -9.007], 0.293, false);
 }
-export function inVestibule(x, z) {
+export function inVestibule(x: number, z: number) {
   return onPlan(...strip.local(x, z), atmPlan);
 }

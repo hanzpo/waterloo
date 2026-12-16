@@ -2,7 +2,7 @@
 // Each layer gives the low and high foot elevations, edge radius,
 // camera obstruction and chains of X/Z points in plan order.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-1.45,10.169,0.063,1, [
     [602.3789,380.6211,608.5312,379.3121,609.5552,384.1243,626.222,380.578,630.2304,399.4163,624.3031,400.6775,622.9462,394.3002,607.3552,397.6176],
     [604.2562,389.4436,602.3789,380.6211],
@@ -336,7 +336,7 @@ export const layers = [
 
 // The entrance and seating plans use the UW Place axes.
 // prettier-ignore
-export const entries = [
+export const entries: [string, string, number, number, number, number, number, number, string][] = [
   ["WAN","Waterloo Court North",-17.9465,47.4532,-3.1416,1.262,0.193,2.242,"leaf"],
   ["","Waterloo Court North · Vestibule",-17.9465,49.3842,-3.1416,1.262,0.193,2.242,"leaf"],
   ["","Waterloo Court North · Laundry",-15.3025,49.7482,-1.5708,1.258,0.193,2.173,"veneer"],
@@ -351,7 +351,7 @@ export const entries = [
   ["","Woolwich Court South · Laundry",94.1144,118.1032,0,1.258,0.207,2.173,"veneer"],
 ];
 // prettier-ignore
-export const rooms = [
+export const rooms: [string, number, number, number, number, number][] = [
   ["Waterloo Court North",-24.2145,47.3612,0.193,-15.3805,51.7802],
   ["Waterloo Court North · Laundry",-15.3805,47.3612,0.193,-10.1345,51.7772],
   ["Waterloo Court South",19.4345,121.0022,0.195,34.8435,125.2012],

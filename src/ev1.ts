@@ -1,3 +1,6 @@
+import type { Door } from "./types.ts";
+import type { Flight } from "./levels.ts";
+import type { Group } from "three";
 import { ev1Ecology } from "./ev1-ecology.ts";
 import { studentSpaces } from "./ev1-coffee.ts";
 import { ev1CourtGarden } from "./ev1-courtyard.ts";
@@ -29,7 +32,7 @@ import {
 } from "./door-joinery.ts";
 
 const [one, two, three] = ev1Levels;
-function sideStairs(b, y) {
+function sideStairs(b: Build, y: number) {
   // The plate at the crossing stops at the edge of EV1. The
   // lower landing west of the pair at 153 is in EV2.
   if (y !== one)
@@ -63,7 +66,15 @@ function sideStairs(b, y) {
     y,
   );
 }
-function stair(b, s) {
+export interface Kit {
+  id: string;
+  opening:
+    | number[][]
+    | [[number, number], [number, number], [number, number], [number, number]];
+  runs: { out: Flight; back: Flight; mid: number }[];
+}
+
+function stair(b: Build, s: Kit) {
   const [base, upper] = s.runs;
   const east = s.id === "east";
   const west = s.id === "west";
@@ -100,7 +111,7 @@ function stair(b, s) {
   }
   // The low return is enclosed. A guard across the top flight protects
   // the void but leaves the adjacent down flight clear.
-  const edge = (f, u, k) => f.at(u, (k * f.width) / 2);
+  const edge = (f: Flight, u: number, k: number) => f.at(u, (k * f.width) / 2);
   const a = edge(base.back, base.back.run, -1),
     c = edge(base.back, base.back.run, 1);
   b.line(a, c, one + 1.906, 0.118, 3.799, 0xe3dfd9);
@@ -121,7 +132,7 @@ function stair(b, s) {
     }
   }
 }
-function entryEdges(b) {
+function entryEdges(b: Build) {
   for (const { top, front, foot, tip } of ev1Porches) {
     const layer = b.walls.between(foot - 0.162, two + 1.436);
     for (const k of [-1, 1]) {
@@ -131,7 +142,7 @@ function entryEdges(b) {
     }
   }
 }
-export function environmentOne(b) {
+export function environmentOne(b: Build) {
   for (const [i, p] of ev1Slabs.entries()) {
     const holes = i ? [ev1Stairs[1].opening] : [];
     if (i === 2) holes.push(ev1Court);
@@ -150,7 +161,7 @@ export function environmentOne(b) {
 }
 
 // Each leaf at 270 and 271 has a painted middle rail and two separate lights.
-export function ev1Vestibule(pivot, d) {
+export function ev1Vestibule(pivot: Group, d: Door) {
   const frame = new Build(Infinity);
   const high = 2.152,
     colour = 0xe2e2d8;
@@ -162,7 +173,7 @@ export function ev1Vestibule(pivot, d) {
     returnDepth: 0.155,
   });
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, width) => {
+  return hingedLeaves(pivot, d, d, (side: number, width: number) => {
     const b = new Build(Infinity),
       x = (-side * width) / 2,
       clear = width - 0.223;

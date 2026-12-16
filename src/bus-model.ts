@@ -1,3 +1,4 @@
+import type { actorLibrary } from "./actor-library.ts";
 import {
   DynamicDrawUsage,
   Group,
@@ -26,7 +27,11 @@ const radius = 0.481;
 const cab = seatLayout("lfs");
 const axis = new Vector3(...cab.axis);
 
-function operator(cast, index, parent) {
+function operator(
+  cast: ReturnType<typeof actorLibrary>,
+  index: number,
+  parent: Group,
+) {
   const look = appearance(index ? 0 : 2, 2, 0);
   const state = new Player();
   state.seated = "driver";
@@ -36,8 +41,8 @@ function operator(cast, index, parent) {
   pivot.name = "Operator";
   pivot.position.fromArray(cab.cushion);
   parent.add(pivot);
-  let rig, animate, previous;
-  return (steer) => {
+  let rig: any, animate: (dt: any) => any, previous: number;
+  return (steer: number) => {
     if (!rig) {
       if (!cast.available(look)) return;
       rig = cast.make(look, false, "#273c59");
@@ -55,32 +60,36 @@ function operator(cast, index, parent) {
   };
 }
 
-export function createBus(scene, index = 0, cast) {
+export function createBus(
+  scene: Group,
+  index = 0,
+  cast?: ReturnType<typeof actorLibrary>,
+) {
   const root = new Group(),
     near = new Group();
   root.name = "Bus";
   near.name = index ? "GRT 22210" : "GRT 22226";
   root.add(near);
-  const part = (name) => scene.getObjectByName(name);
-  function rigid(name, parent = near, shadow = true) {
-    const mesh = part(name).clone();
+  const part = (name: string) => scene.getObjectByName(name);
+  function rigid(name: string, parent = near, shadow = true) {
+    const mesh = part(name)!.clone();
     parent.add(mesh);
     mesh.castShadow = shadow;
-    mesh.receiveShadow = !mesh.material.transparent;
+    mesh.receiveShadow = !(mesh as any).material.transparent;
     return mesh;
   }
   // The authoring scene stores pivots on each source mesh. Its local
   // transformation also decodes the 16-bit positions and must be retained.
-  let dented;
+  let dented: any;
   const placement = new Matrix4(),
     rotation = new Matrix4();
-  function batch(name, dynamic = true, shadow = true) {
-    const source = part(name);
+  function batch(name: string, dynamic = true, shadow = true) {
+    const source = part(name)!;
     source.updateMatrix();
     const { anchors } = source.userData;
     const mesh = new InstancedMesh(
-      source.geometry,
-      source.material,
+      (source as any).geometry,
+      (source as any).material,
       anchors.length,
     );
     mesh.name = name;
@@ -93,7 +102,12 @@ export function createBus(scene, index = 0, cast) {
       mesh.boundingSphere = new Sphere(new Vector3(0, 1.4, 0), 6.55);
     }
     near.add(mesh);
-    const reset = (turn, spin) => {
+    const reset = (
+      turn?: (
+        i: number,
+      ) => any | null | null | null | null | null | null | null | null | null,
+      spin?: number,
+    ) => {
       for (let i = 0; i < anchors.length; i++) {
         let [x, y, z, yaw] = anchors[i];
         if (dented) {
@@ -116,16 +130,16 @@ export function createBus(scene, index = 0, cast) {
   far.visible = false;
   const body = rigid("Body");
   const glass = rigid("Glass", near, false);
-  glass.material.depthWrite = false;
-  glass.material.forceSinglePass = true;
+  (glass as any).material.depthWrite = false;
+  (glass as any).material.forceSinglePass = true;
   const interior = rigid("Interior", near, false);
   const display = busDisplay(body, interior, far);
   const number = rigid(index ? "Spare" : "Roster", near, false);
   const tail = rigid("Stop", near, false);
-  tail.material = tail.material.clone();
-  tail.material.emissiveMap = null;
-  tail.material.emissive.set(0xee210a);
-  tail.material.emissiveIntensity = 0.08;
+  (tail as any).material = (tail as any).material.clone();
+  (tail as any).material.emissiveMap = null;
+  (tail as any).material.emissive.set(0xee210a);
+  (tail as any).material.emissiveIntensity = 0.08;
   const chairs = batch("Chair", false, false);
   const front = batch("Steer"),
     back = batch("Dual");
@@ -136,18 +150,18 @@ export function createBus(scene, index = 0, cast) {
     [body, interior, glass, number, tail],
     glass,
     near,
-    (shift) => {
+    (shift: any) => {
       dented = shift;
       chairs();
-      lastOpen = undefined;
+      lastOpen = undefined as any;
     },
   );
   const crushFar = busCrush([far]);
-  let dents,
-    seed,
+  let dents: any,
+    seed: number | undefined,
     stale = false;
   // Only the level of detail that shows is bent.
-  function dent(list, code) {
+  function dent(list?: any, code?: number) {
     [dents, seed, stale] = [list, code, true];
     if (list) return;
     crush.set();
@@ -166,9 +180,9 @@ export function createBus(scene, index = 0, cast) {
   const drive = cast && operator(cast, index, near);
   let lastOpen = 0,
     sweep = 0;
-  const foreAngle = (i) => (i ? sweep : -sweep);
-  const aftAngle = (i) => -foreAngle(i);
-  const paneAngle = (i) => (i === 0 || i === 3 ? sweep : -sweep);
+  const foreAngle = (i: number) => (i ? sweep : -sweep);
+  const aftAngle = (i: number) => -foreAngle(i);
+  const paneAngle = (i: number) => (i === 0 || i === 3 ? sweep : -sweep);
   let lock = 0;
   const steerFront = () => lock;
   const orientation = new Matrix4();
@@ -182,6 +196,16 @@ export function createBus(scene, index = 0, cast) {
     travel = 0,
     brake = false,
     open = 0,
+  }: {
+    x: number;
+    y: number;
+    z: number;
+    angle: number;
+    slope?: Matrix4;
+    steer?: number;
+    travel?: number;
+    brake?: boolean;
+    open?: number;
   }) {
     root.position.set(x, y, z);
     orientation.makeRotationY(angle);
@@ -193,7 +217,7 @@ export function createBus(scene, index = 0, cast) {
     const shift = dented;
     dented = null;
     front(steerFront, spin);
-    back(null, spin);
+    back(null!, spin);
     dented = shift;
     wheel.quaternion.setFromAxisAngle(axis, steeringRotation(lock));
     drive?.(lock);
@@ -205,9 +229,9 @@ export function createBus(scene, index = 0, cast) {
       aft(aftAngle);
       pane(paneAngle);
     }
-    tail.material.emissiveIntensity = brake ? 1.94 : 0.08;
+    (tail as any).material.emissiveIntensity = brake ? 1.94 : 0.08;
   }
-  function detail(d, phone) {
+  function detail(d: number, phone: boolean) {
     const reach = (phone ? 36 : 58) + (near.visible ? 5 : 0);
     if (near.visible !== d < reach) stale = true;
     near.visible = d < reach;
@@ -227,9 +251,9 @@ export function createBus(scene, index = 0, cast) {
       dent();
       root.removeFromParent();
       display.dispose();
-      tail.material.dispose();
+      (tail as any).material.dispose();
       for (const mesh of near.children)
-        if (mesh.isInstancedMesh) mesh.dispose();
+        if ((mesh as any).isInstancedMesh) mesh.dispose();
     },
   };
 }

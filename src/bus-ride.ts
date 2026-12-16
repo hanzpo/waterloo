@@ -1,3 +1,7 @@
+import type { Player } from "./motion.ts";
+import type { Car, SceneMesh } from "./types.ts";
+import type { Walls } from "./motion.ts";
+import type { trafficPlan } from "./traffic.ts";
 import { Matrix4, Vector3 } from "three";
 import { lfs } from "./bus-model.ts";
 import { busDent } from "./bus-crush.ts";
@@ -29,14 +33,14 @@ const aisle = [
   [-1.9, -0.2, 0.2],
   [-4.75, -0.2, 0.2],
 ];
-const passable = (car, z) =>
+const passable = (car: any, z: number) =>
   car.open > 0.8 && doors.some((door) => Math.abs(z - door) < 0.34);
-function floorAt(z) {
+function floorAt(z: number) {
   if (z > -1.85) return floor;
   if (z > -2) return 0.51;
   return z > -2.42 ? 0.675 : 0.83;
 }
-function span(z) {
+function span(z: number): [number, number] {
   let i = 1;
   while (i < aisle.length - 1 && z < aisle[i][0]) i++;
   const [a, lo, hi] = aisle[i - 1],
@@ -52,7 +56,13 @@ const names = {
   2518: "University Club",
   2519: "Hallman",
 };
-const seats = [];
+const seats: {
+  x: number;
+  z: number;
+  y: number;
+  yaw: number;
+  approach: number[];
+}[] = [];
 for (const [x, from] of [
   [0.93, -1.365],
   [-0.93, 0.015],
@@ -65,36 +75,36 @@ for (const [x, from] of [
       yaw: x > 0 ? -Math.PI / 2 : Math.PI / 2,
       approach: [Math.sign(x) * 0.38, z],
     });
-const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
-const mod = (a, n) => ((a % n) + n) % n;
+const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const mod = (a: number, n: number) => ((a % n) + n) % n;
 const at = new Vector3();
 
-function world(car, x, y, z) {
+function world(car: any, x: number, y: number, z: number) {
   const root = car.mesh.root;
   return at.set(x, y, z).applyQuaternion(root.quaternion).add(root.position);
 }
-function local(car, x, z) {
+function local(car: Car, x: number, z: number): [number, number] {
   const s = Math.sin(car.angle),
     c = Math.cos(car.angle);
   const dx = x - car.x,
     dz = z - car.z;
   return [dx * c - dz * s, dx * s + dz * c];
 }
-const remaining = (car) => car.hold - car.dwell;
+const remaining = (car: any) => car.hold - car.dwell;
 
 const rider = cabin({
   key: "bus",
   seats,
   body,
   sill,
-  yaw: (r) => r.car.angle,
-  put: (r, x, y, z) => world(r.car, x, y, z),
-  code: (r) => r.car.code,
+  yaw: (r: any) => r.car.angle,
+  put: (r: any, x: number, y: number, z: number) => world(r.car, x, y, z),
+  code: (r: any) => r.car.code,
   floor: floorAt,
   side: () => -1,
-  passable: (r, z) => passable(r.car, z),
-  lost: (r) => r.car.gone || !r.car.mesh,
-  clamp(r, x, z, p) {
+  passable: (r: any, z: number) => passable(r.car, z),
+  lost: (r: any) => r.car.gone || !r.car.mesh,
+  clamp(r: any, x: number, z: number, p: any): [number, number] {
     if (r.x < -0.98 && passable(r.car, r.z) && !passable(r.car, z)) z = r.z;
     z = clamp(z, p.board ? -1.5 : -4.75, 5.45);
     let [lo, hi] = span(z);
@@ -110,13 +120,17 @@ const rider = cabin({
 });
 const { place } = rider;
 
-export function busActions(plan, buses, walls) {
+export function busActions(
+  plan: ReturnType<typeof trafficPlan>,
+  buses: any,
+  walls: Walls,
+) {
   const { stops } = plan;
   const L = plan.road.length;
 
   // Walls, doors and the push of a moving bus, after each step. The road
   // traffic reports its own hits.
-  function cross(p, fromX, fromZ, dt = 1 / 60) {
+  function cross(p: Player, fromX: number, fromZ: number, dt = 1 / 60) {
     if (p.ion || p.bus || p.indoor || p.car || p.seated || p.tap) return;
     for (const car of buses) {
       if (!car.mesh?.root.visible || car.gone) continue;
@@ -157,14 +171,18 @@ export function busActions(plan, buses, walls) {
   }
 
   // The flat ends need a bar across each corner that the long edge rounds off.
-  function solid(car, p) {
+  function solid(car: any, p: Player) {
     car.shell ??= shell(walls);
-    const at = (x, z) => {
+    const at = (x: number, z: number): [number, number] => {
       const pos = world(car, x, 0, z);
       return [pos.x, pos.z];
     };
     const r = 0.25;
-    const bar = (z) => [at(-body + r, z), at(body - r, z), r];
+    const bar = (z: number): [number[], number[], number] => [
+      at(-body + r, z),
+      at(body - r, z),
+      r,
+    ];
     car.shell.set(
       [
         [at(0, body - end), at(0, end - body), body],
@@ -177,7 +195,7 @@ export function busActions(plan, buses, walls) {
     );
   }
 
-  function ram(own) {
+  function ram(own: Car) {
     let force = 0;
     for (const car of buses) {
       if (!car.shell?.edges.length) continue;
@@ -191,7 +209,10 @@ export function busActions(plan, buses, walls) {
 
   // A car has hit something at this point. If it is a bus, the bus slides,
   // turns, rocks and takes a dent, and the driver stops. Returns the bus.
-  function bump({ at: [x, z, nx, nz], speed }, clock) {
+  function bump(
+    { at: [x, z, nx, nz], speed }: { at: any; speed: number },
+    clock: number,
+  ) {
     if (speed < 2) return;
     for (const car of buses) {
       if (!car.mesh?.root.visible) continue;
@@ -240,7 +261,7 @@ export function busActions(plan, buses, walls) {
   }
 
   // How far the sides of a pushed bus are inside walls and posts.
-  function depth(car, x, z, angle) {
+  function depth(car: any, x: number, z: number, angle: number) {
     const s = Math.sin(angle),
       c = Math.cos(angle),
       r = 0.35;
@@ -268,7 +289,7 @@ export function busActions(plan, buses, walls) {
 
   // Move a bus off its route after a hit. The locked wheels scrub the speed
   // off. When the bus drives on, it steers back to its lane.
-  function slide(car, dt) {
+  function slide(car: any, dt: number) {
     const { push } = car;
     if (!push) return;
     const { x, z, angle } = car;
@@ -319,7 +340,7 @@ export function busActions(plan, buses, walls) {
   // toward it. The lift keeps the wheels out of the road.
   const lean = new Matrix4(),
     axis = new Vector3();
-  function rock(car, dt) {
+  function rock(car: any, dt: number) {
     const { jolt } = car;
     if (!jolt) return;
     for (let left = Math.min(dt, 0.1); left > 0; left -= 1 / 90) {
@@ -346,7 +367,7 @@ export function busActions(plan, buses, walls) {
     car.y += body * Math.abs(Math.sin(roll)) + 3 * Math.abs(Math.sin(pitch));
   }
 
-  function sync(p) {
+  function sync(p: Player) {
     const r = p.bus;
     if (!r) return 0;
     if (!r.car.mesh) return 0;
@@ -356,7 +377,7 @@ export function busActions(plan, buses, walls) {
     return turn;
   }
 
-  function label(p) {
+  function label(p: any) {
     const car = p.bus?.car;
     if (!car) return;
     if (car.line) {
@@ -368,10 +389,18 @@ export function busActions(plan, buses, walls) {
       const here = stops.find(
         (stop) => Math.abs(mod(stop.u - car.u + L / 2, L) - L / 2) < 1,
       );
-      if (here) return names[here.id];
+      if (here) return (names as any)[here.id];
     }
     let best = Infinity,
-      next;
+      next!: {
+        id: number;
+        u: number;
+        depth: number;
+        enter: number;
+        level: number;
+        leave: number;
+        end: number;
+      };
     for (const stop of stops) {
       const gap = mod(stop.u - car.u + (car.served ? -0.75 : 0.75), L);
       if (gap < best) {
@@ -379,10 +408,10 @@ export function busActions(plan, buses, walls) {
         next = stop;
       }
     }
-    return next && "Next stop " + names[next.id];
+    return next && "Next stop " + (names as any)[next.id];
   }
 
-  function camera(p, camera, yaw, pitch) {
+  function camera(p: any, camera: SceneMesh, yaw: number, pitch: number) {
     const r = p.bus;
     const rel = yaw - r.car.angle;
     const sin = Math.sin(rel),
@@ -418,8 +447,8 @@ export function busActions(plan, buses, walls) {
     return visible;
   }
 
-  function carry(o, ride) {
-    const car = buses.find((bus) => bus.code === ride.code);
+  function carry(o: Player, ride: any) {
+    const car = buses.find((bus: any) => bus.code === ride.code);
     if (!car?.mesh?.root.visible) return false;
     place(o, { ...ride, car });
     return true;

@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Flight } from "./levels.ts";
 import { flight } from "./levels.ts";
 import { onPlan } from "./plan.ts";
 import {
@@ -22,18 +24,39 @@ import {
 export { pasDoors } from "./pas-plan.ts";
 // Door landings lie just outside each turn. The same stations cut
 // through the slab and define the side rails on both flights.
-export const pasTurns = [];
-function turn(name, x, z, c, s, width, length, depth, levels) {
-  const p = (u, v) => [x + c * u - s * v, z + s * u + c * v];
-  const quad = (u, v) => [p(u, -width), p(v, -width), p(v, width), p(u, width)];
-  const point = (u, v, y) => {
+export const pasTurns: any[] = [];
+function turn(
+  name: string,
+  x: number,
+  z: number,
+  c: number,
+  s: number,
+  width: number,
+  length: number,
+  depth: number,
+  levels: any,
+) {
+  const p = (u: number, v: number): [number, number] => [
+    x + c * u - s * v,
+    z + s * u + c * v,
+  ];
+  const quad = (
+    u: number,
+    v: number,
+  ): [number[], number[], number[], number[]] => [
+    p(u, -width),
+    p(v, -width),
+    p(v, width),
+    p(u, width),
+  ];
+  const point = (u: number, v: number, y: number): [number, number, number] => {
     const [a, b] = p(u, v);
     return [a, y, b];
   };
   const mid = (width + 0.033) * 0.5;
   const q = quad(0, length + depth),
     pad = quad(length, length + depth);
-  const runs = [];
+  const runs: { l: any; h: any; m: number; flights: Flight[] }[] = [];
   for (let i = 1; i < levels.length; i++) {
     const l = levels[i - 1],
       h = levels[i],
@@ -63,9 +86,20 @@ export const stairCentre = [-75.574, 456.368];
 const [u, v] = stairCentre;
 export const stairPad = oct(u, v, 1.453);
 export const stairHalf = ground + 1.743;
-export const star = [];
-function spoke(c, s, i) {
-  const at = (d, q) => [u + c * d - s * q, v + s * d + c * q];
+export const star: {
+  path: [number, number][];
+  flight: Flight | null;
+  at: (d: number, q: number) => [number, number];
+  low: boolean;
+  next: boolean;
+  start: number;
+  end: number;
+}[] = [];
+function spoke(c: number, s: number, i: number) {
+  const at = (d: number, q: number): [number, number] => [
+    u + c * d - s * q,
+    v + s * d + c * q,
+  ];
   const next = i % 4 === 1,
     low = i % 2 === 0,
     w = 1.115;
@@ -73,7 +107,11 @@ function spoke(c, s, i) {
     end = next ? 5.259 : 4.073;
   const A = at(start, 0),
     B = at(end, 0);
-  const pt = (p, y) => [p[0], y, p[1]];
+  const pt = (p: number[], y: number): [number, number, number] => [
+    p[0],
+    y,
+    p[1],
+  ];
   const flightRun = next
     ? flight(pt(A, stairHalf), pt(B, bridge), w, 13)
     : low
@@ -100,23 +138,29 @@ export const outsideStair = flight(
   1.794,
   12,
 );
-export const activeTurns = (y) =>
-  pasTurns.filter((q) => q.runs.some((r) => r.h === y));
+export const activeTurns = (y: number) =>
+  pasTurns.filter((q) => q.runs.some((r: any) => r.h === y));
 export const gardenDeck = [
   rect(-84.119, -78.154, 414.19, 418.978),
   rect(-54.533, -38.179, 387.237, 403.193),
   rect(-54.533, -40.673, 405.944, 413.68),
 ];
-export function pasLevel(x, z, h = 0) {
+export function pasLevel(x: number, z: number, h: number = 0) {
   if (x < -108 || x > -28.7 || z < 365.288 || z > 486.445) return;
   const out = outsideStair.sample(x, z, h);
   if (out !== undefined) return out;
-  if (x > -82 && x < -69 && z > 450 && z < 462 && h < bridge + 0.182) {
+  if (
+    x > -82 &&
+    x < -69 &&
+    z > 450 &&
+    z < 462 &&
+    (h as number) < bridge + 0.182
+  ) {
     for (const a of star) {
       const y = a.flight?.sample(x, z, h);
       if (y !== undefined) return y;
     }
-    if (Math.abs(h - stairHalf) < 0.31 && onPlan(x, z, stairPad))
+    if (Math.abs((h as number) - stairHalf) < 0.31 && onPlan(x, z, stairPad))
       return stairHalf;
   }
   for (const q of pasTurns) {
@@ -126,29 +170,34 @@ export function pasLevel(x, z, h = 0) {
         const y = f.sample(x, z, h);
         if (y !== undefined) return y;
       }
-      if (Math.abs(h - run.m) < 0.22 && onPlan(x, z, q.pad)) return run.m;
+      if (Math.abs((h as number) - run.m) < 0.22 && onPlan(x, z, q.pad))
+        return run.m;
     }
   }
   if (
-    Math.abs(h - bridge) < 0.326 &&
+    Math.abs((h as number) - bridge) < 0.326 &&
     (onPlan(x, z, patio2) || gardenDeck.some((q) => onPlan(x, z, q)))
   )
     return bridge;
-  if (Math.abs(h - court) < 0.326 && onPlan(x, z, patio3)) return court;
+  if (Math.abs((h as number) - court) < 0.326 && onPlan(x, z, patio3))
+    return court;
   for (let i = 0; i < 4; i++) {
     const y = pasLevels[i];
-    if (Math.abs(y - h) > 1.992 || !onPlan(x, z, pasOutlines[i])) continue;
+    if (Math.abs(y - (h as number)) > 1.992 || !onPlan(x, z, pasOutlines[i]))
+      continue;
     if (i === 1 && onPlan(x, z, starWell)) return;
     if (i === 3 && onPlan(x, z, openCourt)) return;
     if (
       i > 0 &&
-      pasTurns.some((q) => q.runs.some((r) => r.h === y) && onPlan(x, z, q.q))
+      pasTurns.some(
+        (q) => q.runs.some((r: any) => r.h === y) && onPlan(x, z, q.q),
+      )
     )
       return;
     return y;
   }
 }
-export function pasCeiling(x, z, h) {
+export function pasCeiling(x: number, z: number, h: number) {
   const y = pasLevel(x, z, h);
   if (gardenDeck.some((q) => onPlan(x, z, q))) return;
   if (
@@ -165,7 +214,7 @@ export function pasCeiling(x, z, h) {
   const n = pasLevels.indexOf(y);
   if (n !== -1) return pasHeights[n] - 0.297;
 }
-export function pasName(x, z, h) {
+export function pasName(x: number, z: number, h: number) {
   const y = pasLevel(x, z, h);
   if (y === undefined) return;
   if (y === ground) {

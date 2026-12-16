@@ -1,7 +1,7 @@
 // Ground-contact outlines. The covered loading apron in the centre of
 // General Services and the open side shelter at CSB stay on the walkable side.
 // prettier-ignore
-export const serviceOutlines = {
+export const serviceOutlines: Record<string, number[][]> = {
   GSC: [
     [150.99,-245.34],[179.414,-245.34],[179.414,-213.96],[226.72,-213.96],
     [226.72,-245.065],[266.333,-245.065],[266.333,-198.096],
@@ -32,19 +32,22 @@ export const serviceOutlines = {
   ],
 };
 
-export const serviceNames = {
+export const serviceNames: Record<string, string> = {
   GSC: "General Services Complex",
   CSB: "Central Services Building",
   COM: "Commissary · Special Constable Service",
 };
 
-export function servicePath(type, path) {
+export function servicePath(
+  type: string,
+  path: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+) {
   if (type !== "service") return false;
-  const [x, z] = path[0];
+  const [x, z] = path[0]!;
   return (x === 205.57 && z === -255.91) || (x === 200.57 && z === -256.19);
 }
 
-export function serviceLocation(x, z) {
+export function serviceLocation(x: number, z: number) {
   if (x < 129 || x > 271 || z < -296 || z > -185) return;
   if (x >= 206 && z <= -251.8) return serviceNames.COM;
   if (x < 196.5 && z <= -246.9) return serviceNames.CSB;

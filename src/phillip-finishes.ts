@@ -1,9 +1,11 @@
+import type { SceneMesh } from "./types.ts";
+import type { CanvasTexture } from "three";
 import { canvas, textures } from "./build.ts";
 
 // The four window types share one small atlas. Each outline in the tower
 // model has a projecting sill and four real returns. The glazing bars,
 // flyscreens and roller shades are too fine to warrant additional meshes.
-let sashes;
+let sashes: CanvasTexture;
 // On a typical floor the narrow outer casement has its own opening sash.
 // Two pairs share the wide punched openings. Above the lobby the much
 // taller strip has narrow sidelights, opaque spandrels and return air.
@@ -15,7 +17,7 @@ function suiteLights() {
       [71, 33, 7, 7], [0, 3, 92, 81], [14, 21, 82, 107], [87, 87, 9, 9],
       [24, 4], [97, 20], [0, 4, 40, 13], [82, 50, 94, 0],
     ];
-    function paint(c, x, y, w, h) {
+    function paint(c: string | CanvasGradient, x: number, y: number, w: number, h: number) {
       g.fillStyle = c;
       g.fillRect(x, y, w, h);
     }
@@ -69,13 +71,13 @@ function suiteLights() {
   });
 }
 
-const coats = {
+const coats: Record<string, number[]> = {
   "Warm white precast": [2.6, 2.45, 2.25],
   "Oat precast": [2.027, 1.809, 1.574],
   "Pier shadow": [1.47, 1.326, 1.184],
   "Cream return": [2.155, 2.044, 1.827],
 };
-export function phillipFinish(o, name) {
+export function phillipFinish(o: SceneMesh, name: string) {
   if (name === "Phillip windows") {
     if (!sashes) {
       sashes = suiteLights();
@@ -96,7 +98,7 @@ export function phillipFinish(o, name) {
     o.material = m;
   } else if (coats[name]) {
     const m = textures.pebbled.clone();
-    m.color.setRGB(...coats[name]);
+    m.color.setRGB(...(coats[name] as [number, number, number]));
     m.normalScale.setScalar(0.097);
     m.roughness = 0.864;
     o.material = m;

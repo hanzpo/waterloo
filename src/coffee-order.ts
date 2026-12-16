@@ -1,3 +1,4 @@
+import type { Player } from "./motion.ts";
 import { beginReach, contactTime, tapPhase } from "./ion-fare.ts";
 import { smoothstep } from "./ease.ts";
 
@@ -30,7 +31,7 @@ export const front = Object.freeze({
 });
 // The signs at each end used to be outside a radius measured from the
 // midpoint. Limit the transaction to the clear customer side of the main hall.
-export function atCounter(p) {
+export function atCounter(p: Player) {
   return (
     p.x >= 205.534 &&
     p.x < 211.968 &&
@@ -45,20 +46,27 @@ export function atCounter(p) {
     !p.seated
   );
 }
-export function coffeeTill(store) {
-  let order = null;
+export function coffeeTill(store: {
+  name: string;
+  kind: string;
+  paint: string;
+  ink: string;
+  menu: { title: string; cost: number }[];
+  subtitle: string;
+}) {
+  let order: { item: any; number: number; left: number } | null = null;
   let serial = 0;
   return {
     get order() {
       return order;
     },
-    label(p) {
+    label(p: Player) {
       if (!atCounter(p) || p.tap || p.action) return;
       if (!order) return "Order at " + store.name;
       if (order.left > 0) return "Check order #" + order.number;
       return "Pick up " + order.item.title;
     },
-    buy(p, item, balance) {
+    buy(p: Player, item: { title: string; cost: number }, balance: number) {
       if (
         order ||
         !store.menu.includes(item) ||
@@ -70,21 +78,21 @@ export function coffeeTill(store) {
       // or fast travelling before the tap will discard this pending request.
       return beginReach(p, { ...register, item });
     },
-    restore(title) {
+    restore(title: string) {
       const item = store.menu.find((entry) => entry.title === title);
       if (!item) return;
       serial = (serial % 99) + 1;
       order = { item, number: serial, left: 0 };
     },
-    cancel(pending) {
+    cancel(pending: { item: any; number: number; left: number }) {
       if (order === pending) order = null;
     },
-    step(dt) {
+    step(dt: number) {
       if (!order || order.left <= 0) return false;
       order.left = Math.max(0, order.left - dt);
       return !order.left;
     },
-    collect(p) {
+    collect(p: Player) {
       if (!order || order.left > 0 || !atCounter(p)) return false;
       const drink = ["hot", "iced"].includes(order.item.pack);
       return beginReach(p, {
@@ -95,7 +103,21 @@ export function coffeeTill(store) {
         duration: drink ? 2.04 : 1.39,
       });
     },
-    contact(p, pad, balance) {
+    contact(
+      p: Player,
+      pad: {
+        machine: boolean;
+        x: any;
+        z: any;
+        y: number;
+        nx: number;
+        nz: number;
+        item?: any;
+        collect?: any;
+        number?: any;
+      },
+      balance: any,
+    ) {
       if (
         p.tap?.reader !== pad ||
         tapPhase(p.tap) < contactTime - 1e-6 ||
@@ -134,8 +156,9 @@ export function coffeeTill(store) {
 // Grip point relative to the grounded player's feet. During contact the
 // hand and the prop use this exact same curve. Lift clear of the stone,
 // lead with the elbow, bring lid (or straw) to the lips and lower it.
-const blend = (a, b, t) => smoothstep((t - a) / (b - a));
-export function holdOrder(time, target) {
+const blend = (a: number, b: number, t: number) =>
+  smoothstep((t - a) / (b - a));
+export function holdOrder(time: number, target: any) {
   const lift = blend(contactTime, 0.924, time);
   const sip = target.drink
     ? blend(0.88, 1.226, time) * (1 - blend(1.476, 1.812, time))

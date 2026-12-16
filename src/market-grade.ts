@@ -12,7 +12,7 @@ export const mollyStations = [
   [1.09,4.87],[15,4.95],[22.5,4.96],[29,4.99],[35,5.17],
   [42,5.23],[50,5.38],[56,5.41],[60,5.28],[68.837,5.223],
 ];
-export function marketEdge(z) {
+export function marketEdge(z: number) {
   if (z <= mollyStations[0][0]) return mollyStations[0][1];
   for (let i = 1; i < mollyStations.length; i++) {
     const [b, h] = mollyStations[i];
@@ -20,7 +20,7 @@ export function marketEdge(z) {
     const [a, y] = mollyStations[i - 1];
     return y + ((h - y) * (z - a)) / (b - a);
   }
-  return mollyStations.at(-1)[1];
+  return mollyStations.at(-1)![1];
 }
 
 // x = 595 on the service side of the small corner building. The final
@@ -34,7 +34,10 @@ export const popeyesEdge = [
 // The alley surface fills its own opening from 26.02 to 39.64. Stop the
 // ground triangles on the same points at both margins and match x = 560
 // along the lane. The rise between the cross gables continues into the lot.
-const lane = (x, z) => [x, alleyGrade(x, z)];
+const lane = (x: number, z: number): [number, number | undefined] => [
+  x,
+  alleyGrade(x, z),
+];
 const top = [504.66, 511.91, 519.407, 528.331, 538.532, 545.155, 552.5, 560];
 const base = [
   480.937, 488.22, 497.15, 511.91, 519.407, 528.331, 538.532, 545.155, 552.5,
@@ -55,7 +58,7 @@ const survey=new Map([
  [52.36,[west,west,west,4.084,4.349,4.353,4.362,4.371,5.141,5.128,5.16,5.193,5.17,5.297]],
  [64.76,[west,west,west,4.084,4.186,4.181,4.168,4.207,4.817,4.858,4.901,4.957,5.057,5.171]],
 ]);
-export function marketSurvey(row) {
+export function marketSurvey(row: { z: number; points: number[][] }) {
   const { z, points } = row;
   const section = survey.get(z);
   if (section) {
@@ -63,7 +66,7 @@ export function marketSurvey(row) {
     // the patio. Sections are ordered from west to east.
     const start = 25 - section.length;
     for (const [i, p] of section.entries())
-      points[start + i] = Array.isArray(p) ? p : [drive[i], p];
+      points[start + i] = (Array.isArray(p) ? p : [drive[i], p]) as any;
   }
   // Keep the lot against Williams flat right through the west service bays.
   if (z === 45.38) points[12] = [480.937, west];

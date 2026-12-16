@@ -1,3 +1,5 @@
+import type { Group } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures } from "./build.ts";
 import { hingedLeaves, rail } from "./door-joinery.ts";
 import {
@@ -11,7 +13,7 @@ import {
 // The steel leaves between the PAC corridors and sports rooms carry a
 // narrow glazed opening on the latch side. The glass sits inside the cut.
 const vision = panelSection(0.636, 0.807, 0.532, 0.887);
-export function poolEntrance(pivot, d) {
+export function poolEntrance(pivot: Group, d: Door) {
   const frame = new Build(Infinity);
   const colour = d.poolColour ?? 0x303337;
   const high = 2.105;
@@ -25,7 +27,7 @@ export function poolEntrance(pivot, d) {
     glass: textures.insideGlass,
   });
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, profile, (side, width) => {
+  return hingedLeaves(pivot, d, profile, (side: number, width: number) => {
     // The film follows 1804 through a wider, glazed leaf with a
     // horizontal meeting rail. Its aluminium finish continues to the head.
     const b = d.poolGlass

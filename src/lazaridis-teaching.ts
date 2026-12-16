@@ -10,11 +10,15 @@ export const caseRows = [6, 6, 9, 11, 13, 14, 14].map((count, i) => {
   return { r, start, end, count, y: 0.08 + 0.135 * i };
 });
 
-export function casePosition(center, r, angle) {
+export function casePosition(
+  center: number,
+  r: number,
+  angle: number,
+): [number, number] {
   return [center + r * Math.sin(angle), caseFocus - r * Math.cos(angle)];
 }
 
-export function caseLevel(u, v) {
+export function caseLevel(u: number, v: number) {
   if (v <= -28.7 || v >= -13.4 || u < -3.86 || u >= 51.46) return;
   const center = caseRooms[Math.floor((u + 3.86) / 18.44)];
   const dz = caseFocus - v;
@@ -26,7 +30,17 @@ export function caseLevel(u, v) {
   return caseRows[riser - 1].y + 0.135 * up;
 }
 
-export function caseChairs(chair) {
+export function caseChairs(
+  chair: (
+    u: number,
+    v: number,
+    y: number,
+    angle: number,
+    a: number,
+    b: number,
+    floor?: number,
+  ) => void,
+) {
   for (const center of caseRooms) {
     for (const { r, start, end, count, y } of caseRows) {
       const half = (end - start) / (2 * count);

@@ -1,3 +1,5 @@
+import type { Edge } from "./types.ts";
+import type { Build } from "./build.ts";
 import {
   plate,
   partitions,
@@ -46,10 +48,10 @@ const sea = 0x627c77,
   sand = 0xb5a693,
   stucco = 0xe1e0d9,
   brick = 0x9b6650;
-const outlines = (q, fn) =>
-  q.forEach((p, j) => fn(p, q[(j + 1) % q.length], j));
+const outlines = (q: any, fn: (p: any, b: any, j: any) => any) =>
+  q.forEach((p: any, j: number) => fn(p, q[(j + 1) % q.length], j));
 
-function mainSlabs(b) {
+function mainSlabs(b: Build) {
   for (const [i, y] of pasLevels.entries()) {
     const top = pasHeights[i] - 0.266;
     const walls = partitions(b, pasDoors, y, top);
@@ -57,8 +59,13 @@ function mainSlabs(b) {
     if (i === 1) holes.push(starWell);
     if (i === 3) holes.push(openCourt);
     plate(b, pasOutlines[i], y, holes, 0.257, t.terrazzo);
-    outlines(pasOutlines[i], (a, c) => walls.line(a, c, null, 0.239));
-    if (i > 1) outlines(openCourt, (a, c) => walls.line(a, c, null, 0.238));
+    outlines(pasOutlines[i], (a: number[], c: number[]) =>
+      walls.line(a, c, null, 0.239),
+    );
+    if (i > 1)
+      outlines(openCourt, (a: number[], c: number[]) =>
+        walls.line(a, c, null, 0.238),
+      );
     if (i === 0) lower(b, walls);
     else if (i === 1) lectureFloor(b, walls);
     else officeFloors(b, walls, y);
@@ -90,7 +97,7 @@ function mainSlabs(b) {
     );
   }
 }
-function stairwells(b) {
+function stairwells(b: Build) {
   for (const shaft of pasTurns) {
     const { q, pad, levels, runs } = shaft;
     const y0 = levels[0],
@@ -104,7 +111,17 @@ function stairwells(b) {
         stairEdges(b.walls, f, false);
       }
       const [a, c] = pad;
-      b.line(a, c, run.m + 2.67, 0.231, 0.066, 0xfff8d0, 0, 0, t.sidelight);
+      (b.line as any)(
+        a,
+        c,
+        run.m + 2.67,
+        0.231,
+        0.066,
+        0xfff8d0,
+        0,
+        0,
+        t.sidelight,
+      );
     }
   }
   plate(b, stairPad, stairHalf, [], 0.186, t.stone);
@@ -117,7 +134,7 @@ function stairwells(b) {
       // on the aisle side, clear of the panels and their uprights.
       for (const side of [-1, 1]) {
         const v = (f.width / 2) * side;
-        const p = (u, offset) => {
+        const p = (u: number, offset: number): [number, number, number] => {
           const [x, z] = f.at(u, v - side * offset);
           return [x, f.surface(u) + 0.902, z];
         };
@@ -134,10 +151,17 @@ function stairwells(b) {
   }
 }
 // Closed banks of staff suites keep the corridor widths from each plan.
-function block(w, l, r, n, s, m) {
-  outlines(rect(l, r, n, s), (a, c) => w.line(a, c, m));
+function block(
+  w: ReturnType<typeof partitions>,
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+  m?: number,
+) {
+  outlines(rect(l, r, n, s), (a: number[], c: number[]) => w.line(a, c, m));
 }
-function lower(b, w) {
+function lower(b: Build, w: ReturnType<typeof partitions>) {
   const { x, z, line } = w;
   z(368.55, -78.088, -72.611);
   x(-72.611, 365.541, 373.967);
@@ -245,7 +269,7 @@ function lower(b, w) {
   line([-86.413, 468.991], [-82.331, 473.072]);
   sign(b, -54.644, ground + 2.272, 455.394, W, "Lecture rooms   →", 1.709);
 }
-function lectureFloor(b, w) {
+function lectureFloor(b: Build, w: ReturnType<typeof partitions>) {
   const { x, z, line } = w;
   // The Arts Undergraduate Office opens into 2803 at the bridge landing.
   x(-67.547, 367.473, 411.784);
@@ -302,14 +326,14 @@ function lectureFloor(b, w) {
   x(-58.937, 435.997, 439.544);
   x(-41.175, 424.598, 461.235);
   block(w, -58.767, -43.221, 436.057, 461.215);
-  outlines(twoRoom, (a, c) => line(a, c));
+  outlines(twoRoom, (a: number[], c: number[]) => line(a, c));
   // The 2084 and 2085 seminar rooms divide the octagonal footprint.
-  outlines(lanterns[0], (a, c, i) => {
+  outlines(lanterns[0], (a: number[], c: number[], i: number) => {
     if (i !== 7) line(a, c);
   });
   line([-80.687, 450.221], [-73.961, 443.495]);
   x(-72.572, 444.822, 449.006);
-  outlines(lanterns[1], (a, c) => line(a, c));
+  outlines(lanterns[1], (a: number[], c: number[]) => line(a, c));
   z(461.234, -68.355, -64.366);
   x(-58.829, 445.933, 461.387);
   x(-84.243, 430.819, 453.886);
@@ -333,7 +357,7 @@ function lectureFloor(b, w) {
   for (let i = 0; i < 4; i++)
     office(b, -43.146, bridge, 425.531 + i * 2.37, A, String(2231 + i * 2));
 }
-function officeFloors(b, w, y) {
+function officeFloors(b: Build, w: ReturnType<typeof partitions>, y: number) {
   const { x, z, line } = w,
     top = y === upper;
   const n = top ? 4 : 3;
@@ -366,7 +390,7 @@ function officeFloors(b, w, y) {
   z(434.164, -91.408, -86.986);
   x(-91.408, 425.372, 434.183);
   const q = top ? room4032 : colloquium;
-  outlines(q, (a, c) => line(a, c));
+  outlines(q, (a: number[], c: number[]) => line(a, c));
   line([-92.988, 456.224], [-85.911, 463.301]);
   line([-86.24, 469.231], [-78.26, 477.211]);
   for (let j = 0; j < 13; j++) {
@@ -389,7 +413,7 @@ function officeFloors(b, w, y) {
     1.994,
   );
 }
-function terraces(b) {
+function terraces(b: Build) {
   for (const [p, q] of [
     [
       [-84.118, 418.969],
@@ -423,13 +447,13 @@ function terraces(b) {
     [patio3, court, [0, 1, 2, 3, 4, 5, 6, 7]],
   ]) {
     plate(b, q, y, [], 0.265, t.path);
-    outlines(q, (a, c, i) => {
+    outlines(q, (a: number[], c: number[], i: number) => {
       if (
-        !open.includes(i) ||
+        !(open as any).includes(i) ||
         (Math.abs(a[1] - 482.279) < 0.02 && Math.abs(c[1] - 482.279) < 0.02)
       )
         return;
-      stepGuard(b, a, c, y);
+      stepGuard(b, a, c, y as number);
     });
   }
   for (const [n, q] of lanterns.entries()) {
@@ -452,7 +476,7 @@ function terraces(b) {
     }
   }
 }
-export function psychology(b) {
+export function psychology(b: Build) {
   mainSlabs(b);
   stairwells(b);
   terraces(b);

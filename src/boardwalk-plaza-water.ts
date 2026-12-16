@@ -4,29 +4,29 @@ import { atBoardwalk as at } from "./boardwalk-plan.ts";
 import { apron, radial, splash } from "./boardwalk-plaza-plan.ts";
 
 const tau = 2 * Math.PI;
-let enamel;
+let enamel: T.MeshStandardMaterial;
 
 // Swept rings give the arched tubes continuous normals without a cylinder
 // cap and a separate transformation at every bend.
-export function fittings(group) {
-  const positions = [],
-    normals = [],
-    colors = [],
-    index = [];
+export function fittings(group: T.Group) {
+  const positions: number[] = [],
+    normals: number[] = [],
+    colors: number[] = [],
+    index: number[] = [];
   const tone = new T.Color();
-  const vertex = (p, n) => {
+  const vertex = (p: T.Vector3, n: T.Vector3) => {
     positions.push(p.x, p.y, p.z);
     normals.push(n.x, n.y, n.z);
     colors.push(tone.r, tone.g, tone.b);
   };
-  function join(i, count) {
+  function join(i: number, count: number) {
     for (let k = 0; k < count; k++) {
       const a = i + k,
         b = i + ((k + 1) % count);
       index.push(a, b, b + count, a, b + count, a + count);
     }
   }
-  function tube(path, radius, tint, sides = 5) {
+  function tube(path: number[][], radius: any[], tint: number, sides = 5) {
     tone.setHex(tint);
     const points = path.map(([u, v, y]) => {
       const [x, z] = at(u, v);
@@ -51,7 +51,7 @@ export function fittings(group) {
       }
     }
   }
-  function orb(u, v, y, r, height, tint, segments = 16, tilt = 0) {
+  function orb(u: number, v: number, y: number, r: number, height: number, tint: number, segments = 16, tilt = 0) {
     const [x, z] = at(u, v);
     const center = new T.Vector3(x, y, z);
     const rotate = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), tilt);
@@ -103,11 +103,13 @@ export function fittings(group) {
   return { tube, orb, finish };
 }
 
-export function sprayCircle({ tube, orb, stop, pole }, group) {
-  const drops = [],
-    speeds = [],
-    points = [];
-  const stream = (u, v, y, angle, length, rise, count) => {
+export interface Options { tube: (path: any, radius: any, tint: any, sides?: number) => void; orb: (u: any, v: any, y: any, r: any, height: any, tint: any, segments?: number, tilt?: number) => void; stop: (value0: any, value1: any, r: any, top: any) => void; pole: (u: any, v: any, lo: any, hi: any, diameter: any, color: any) => void }
+
+export function sprayCircle({ tube, orb, stop, pole }: Options, group: T.Group) {
+  const drops: number[] = [],
+    speeds: number[] = [],
+    points: number[] = [];
+  const stream = (u: number, v: number, y: number, angle: number, length: number, rise: number, count: number) => {
     const [x, z] = at(u, v),
       [u1, v1] = at(...radial(angle, length, [u, v]));
     const azimuth = Math.atan2(v1 - z, u1 - x);
@@ -159,7 +161,7 @@ export function sprayCircle({ tube, orb, stop, pole }, group) {
     const a = (i * tau) / 6;
     const r = i % 2 ? 2.62 : 3.79;
     const height = i % 2 ? 3.04 : 3.38;
-    const path = [];
+    const path: number[][] = [];
     for (const side of [-1, 1]) {
       for (let j = side < 0 ? 0 : 1; j <= 8; j++) {
         const t = side < 0 ? j / 8 : 1 - j / 8;
@@ -172,20 +174,20 @@ export function sprayCircle({ tube, orb, stop, pole }, group) {
     stop(path[0], path.at(-1), 0.13, 2.41);
     for (let j = 0; j < 4; j++) {
       const p = path[5 + j * 2];
-      stream(...p, a + Math.PI + (j - 1.5) * 0.38, 1.56, 0.012, 20);
+      stream(...(p as [number, number, number]), a + Math.PI + (j - 1.5) * 0.38, 1.56, 0.012, 20);
     }
   }
   for (let i = -1; i <= 1; i++) {
     const u = -38.71 + i * 1.38,
       v = 4.38 - 0.092 * i * i;
-    const path = [];
+    const path: number[][] = [];
     for (let j = 0; j <= 16; j++) {
       const a = (j / 16 - 0.5) * 4.07;
       path.push([u, v + Math.sin(a) * 1.01, apron + (Math.cos(a) + 0.44) * 1.01]);
     }
     tube(path, 0.048, 0x653955, 8);
     stop(path[0], path.at(-1), 0.059, 1.51);
-    for (let j = -1; j <= 1; j++) stream(...path[8 + j * 2], (j * Math.PI) / 2, 0.44, 0, 17);
+    for (let j = -1; j <= 1; j++) stream(...(path[8 + j * 2] as [number, number, number]), (j * Math.PI) / 2, 0.44, 0, 17);
   }
   drawJets(group, "Boardwalk spray", points, speeds, drops);
 }

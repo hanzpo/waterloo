@@ -7,7 +7,15 @@ const ou = "#1e1d22";
 const gold = "#e2af30";
 const pi = Math.PI;
 
-function line(g, x, y, u, v, color, weight) {
+function line(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  u: number,
+  v: number,
+  color: string,
+  weight: number,
+) {
   g.beginPath();
   g.moveTo(x, y);
   g.lineTo(u, v);
@@ -15,12 +23,29 @@ function line(g, x, y, u, v, color, weight) {
   g.lineWidth = weight;
   g.stroke();
 }
-function box(g, x, y, w, h, color, weight) {
+function box(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: string,
+  weight: number,
+) {
   g.strokeStyle = color;
   g.lineWidth = weight;
   g.strokeRect(x, y, w, h);
 }
-function circle(g, x, y, r, color, weight, a = 0, b = 2 * pi) {
+function circle(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  color: string,
+  weight?: number,
+  a = 0,
+  b = 2 * pi,
+) {
   g.beginPath();
   g.arc(x, y, r, a, b);
   if (weight) {
@@ -32,13 +57,29 @@ function circle(g, x, y, r, color, weight, a = 0, b = 2 * pi) {
     g.fill();
   }
 }
-function floor(g, w, h, x, z, color) {
+function floor(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  x: number,
+  z: number,
+  color: string,
+) {
   g.fillStyle = color;
   g.fillRect(0, 0, w, h);
   g.translate(w / 2, h / 2);
   g.scale(w / x, h / z);
 }
-export function text(g, word, x, y, w, h, color, font = "900 80px Arial") {
+export function text(
+  g: CanvasRenderingContext2D,
+  word: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: string,
+  font = "900 80px Arial",
+) {
   g.save();
   g.font = font;
   g.textAlign = "center";
@@ -57,7 +98,7 @@ function sequence() {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 }
 
-export function ice(g, w, h) {
+export function ice(g: CanvasRenderingContext2D, w: number, h: number) {
   floor(g, w, h, 60.96, 25.91, "#e7eff0");
   const red = "#b85455",
     blue = "#5880b6";
@@ -139,7 +180,7 @@ export function ice(g, w, h) {
   }
 }
 
-export function maple(g, w, h) {
+export function maple(g: CanvasRenderingContext2D, w: number, h: number) {
   floor(g, w, h, 30.04, 18.67, "#dbb58a");
   const pick = sequence();
   for (let i = -94; i <= 94; i++) {
@@ -194,7 +235,13 @@ export function maple(g, w, h) {
   }
 }
 
-function grass(g, w, h, length, width) {
+function grass(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  length: number,
+  width: number,
+) {
   floor(g, w, h, length, width, "#376347");
   const pick = sequence();
   for (let x = -length / 2; x < length / 2; x += 4.572) {
@@ -207,7 +254,7 @@ function grass(g, w, h, length, width) {
   }
 }
 
-export function fieldHouse(g, w, h) {
+export function fieldHouse(g: CanvasRenderingContext2D, w: number, h: number) {
   grass(g, w, h, 101.78, 56.52);
   box(g, -45.72, -22.86, 91.44, 45.72, "#d8ded5", 0.18);
   line(g, 0, -22.86, 0, 22.86, ou, 0.152);
@@ -225,7 +272,11 @@ export function fieldHouse(g, w, h) {
   }
 }
 
-export function warriorField(g, w, h) {
+export function warriorField(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+) {
   grass(g, w, h, 150, 73);
   const yard = 0.9144;
   const goal = yard * 55,
@@ -289,7 +340,7 @@ export function warriorField(g, w, h) {
   shield(g, 0, 0, 13.8);
 }
 
-export function lot(g, w, h) {
+export function lot(g: CanvasRenderingContext2D, w: number, h: number) {
   floor(g, w, h, 111, 63, "#827f79");
   g.translate(63.5, 513.5);
   const stripe = "#d8d6bcb8";

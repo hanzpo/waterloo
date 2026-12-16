@@ -1,3 +1,5 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import * as T from "three";
 import { texture } from "./build.ts";
 import { trimTile } from "./city-overlap.ts";
@@ -27,7 +29,7 @@ const images = {
   retail: [5, 24, 5, 1], address: [14, 22, 3, 1], white: [31, 4, 1, 1],
 };
 
-function colby(mesh) {
+function colby(mesh: FrontageMesh) {
   const p = frame(2073.1, -3330.3, 0.975738, -0.218941);
   const [back, king, front, end] = shell(mesh, p, [
     [-39.95, -8.01], [40.06, -7.75], [40.02, 8.01], [-39.99, 7.75],
@@ -55,16 +57,16 @@ function colby(mesh) {
 }
 
 const sites = {
-  "5_-9": [[2112.1, -3347.7, colby]],
-  "5_-7": [[2245.1, -2707.6, plaza], [2242.1, -2705.3], [2188.9, -2782.2, wing]],
-  "5_-6": [[2399.5, -2405.7, starbucks]],
-  "6_-6": [[2401.3, -2366.4, wendys], [2471.4, -2382.9, dollarama]],
-  "6_-7": [[2455.8, -2428.7, northgate]],
+  "5_-9": [[2112.1, -3347.7, colby]] as [number, number, (mesh: FrontageMesh) => void][],
+  "5_-7": [[2245.1, -2707.6, plaza], [2242.1, -2705.3], [2188.9, -2782.2, wing]] as [number, number, ((mesh: FrontageMesh) => void)?][],
+  "5_-6": [[2399.5, -2405.7, starbucks]] as [number, number, (mesh: FrontageMesh) => void][],
+  "6_-6": [[2401.3, -2366.4, wendys], [2471.4, -2382.9, dollarama]] as [number, number, (mesh: FrontageMesh) => void][],
+  "6_-7": [[2455.8, -2428.7, northgate]] as [number, number, (mesh: FrontageMesh) => void][],
 };
 
-let material, markings;
-export function kingBridgeFronts(key, data, group, edges, details, road, path) {
-  const lots = sites[key];
+let material: T.MeshStandardMaterial, markings: T.MeshStandardMaterial;
+export function kingBridgeFronts(key: string, data: CityTile, group: T.Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
+  const lots = sites[key as keyof typeof sites];
   if (!lots) return data;
   if (road && path) bridgePaving(key, road, path);
   if (!material) {
@@ -76,7 +78,7 @@ export function kingBridgeFronts(key, data, group, edges, details, road, path) {
     markings.polygonOffsetUnits = -10;
   }
   const mesh = frontageMesh(group, edges, { images, material });
-  const buildings = [];
+  const buildings: ((number | ((mesh: FrontageMesh) => void))[])[] = [];
   for (const [x, z, draw] of lots) {
     buildings.push([x, z]);
     if (draw) {
@@ -93,11 +95,11 @@ export function kingBridgeFronts(key, data, group, edges, details, road, path) {
     if (stripes) {
       stripes.castShadow = false;
       stripes.geometry.computeBoundingSphere();
-      const { center, radius } = stripes.geometry.boundingSphere;
+      const { center, radius } = stripes.geometry.boundingSphere!;
       details.push((p, phone) => {
         stripes.visible = center.distanceToSquared(p) < (radius + (phone ? 48 : 87)) ** 2;
       });
     }
   }
-  return trimTile(key, data, { buildings });
+  return trimTile(key, data, { buildings: buildings as any });
 }

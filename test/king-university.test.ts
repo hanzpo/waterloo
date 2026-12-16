@@ -5,14 +5,14 @@ import { tileSize } from "../src/city-plan.ts";
 import { kingUniversityLevel, kingUniversityTile } from "../src/king-university.ts";
 
 test("King and University replace only fully covered arterial segments", () => {
-  for (const [key, count] of [["3_0", 6], ["3_1", 2], ["4_0", 5]]) {
-    const tile = JSON.parse(readFileSync(new URL(`../public/city/t/${key}.json`, import.meta.url)));
+  for (const [key, count] of [["3_0", 6], ["3_1", 2], ["4_0", 5]] as [string, number][]) {
+    const tile = JSON.parse(readFileSync(new URL(`../public/city/t/${key}.json`, import.meta.url)) as any);
     const original = tile.r.slice();
     const result = kingUniversityTile(key, tile);
     assert.equal(result.b, tile.b);
     assert.equal(result.a, tile.a);
     assert.deepEqual(tile.r, original);
-    const removed = original.filter((road) => !result.r.includes(road));
+    const removed = original.filter((road: number[]) => !result.r.includes(road));
     assert.equal(removed.length, count);
     const [x, z] = key.split("_").map((v) => Number(v) * tileSize);
     for (const [kind, ...p] of removed) {

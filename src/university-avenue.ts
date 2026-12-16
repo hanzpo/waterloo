@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
+import type { alongRail } from "./laurel-south.ts";
 import { lesterRoad } from "./lester-road.ts";
 import { marketCourt } from "./market-court.ts";
 import { lesterStreet } from "./lester-street.ts";
@@ -46,7 +49,7 @@ const islandB=[
  [6.692,58.114],[6.055,58.144],[5.626,57.891],[5.364,57.457],[5.305,57.116]
 ];
 
-export function universityRoad(b, p, q) {
+export function universityRoad(b: Build, p: ReturnType<typeof ringPaving>, q: ReturnType<typeof alongRail>) {
   const { slab, curb, paint, dashed } = q;
   universityCarriageway(p);
   universityPlace(b,p);
@@ -58,7 +61,7 @@ export function universityRoad(b, p, q) {
   avenueMarkings(p);
   // The first survey point on either side is under the pedestrian bridge.
   slab(
-    [...north, ...south.slice().reverse(), islandA.at(-1), islandA[0]],
+    [...north, ...south.slice().reverse(), islandA.at(-1)!, islandA[0]],
     t.road,
     0.015,
   );
@@ -66,8 +69,8 @@ export function universityRoad(b, p, q) {
     [north, 1, 10],
     [south, -1, 9],
   ]) {
-    curb(edge.slice(0, cut), side);
-    curb(edge.slice(cut), side);
+    curb((edge as any).slice(0, cut), side as number);
+    curb((edge as any).slice(cut), side as number);
   }
   // Looking east the two right-hand returns turn back towards the west.
   // Let the deck cover the couple of centimetres under each median nose.
@@ -348,11 +351,11 @@ export function universityRoad(b, p, q) {
   );
   // Stepped red detectable strips and two white ladders. The paired
   // dashes are the crossride, immediately to the east of the ladders.
-  const X = (u, v) => [
+  const X = (u: number, v: number): [number, number] => [
     -26.002 + 0.95731 * u + 0.28906 * v,
     54.168 - 0.28906 * u + 0.95731 * v,
   ];
-  function crossbar(u, v, w, d, m = p.white, y = 0.035) {
+  function crossbar(u: number, v: number, w: number, d: number, m = p.white, y = 0.035) {
     slab([X(u, v), X(u + w, v), X(u + w, v + d), X(u, v + d)], m, y);
   }
   for (const d of [0.417, 13.51]) {

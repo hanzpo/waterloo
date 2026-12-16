@@ -1,8 +1,9 @@
+import type { Matrix4 } from "three";
 // Local d runs along Highway 85 towards Kitchener. The two decks share
 // a 6.94 m rise above King and a 0.75% grade (CanElevation, Lake Erie 2018).
 const c = 0.81649617,
   s = 0.57735085;
-export function highwayPoint([d, t]) {
+export function highwayPoint([d, t]: number[]): [number, number] {
   return [2217.95 + d * c - t * s, -1647.15 + d * s + t * c];
 }
 
@@ -51,10 +52,16 @@ const north = [
   [8.037456, 15.04, 22.037456, 0, 185.00069, 184.999546],
 ];
 
-export const roads = [],
-  banks = [],
-  abutments = [];
-function direction(sign, rows, curve) {
+export const roads: (
+    | { u: number; mid: number; merge: number; a: number[]; b: number[] }[]
+    | { a: number[]; b: number[] }[]
+  )[] = [],
+  banks: (
+    | { a: number[]; b: number[] }[]
+    | ({ a: number[]; b: number[] } | undefined)[]
+  )[] = [],
+  abutments: { a: number[]; b: [number, number, number] }[][] = [];
+function direction(sign: number, rows: number[][], curve: number[][]) {
   const main = rows.map(([l, mid, r, merge, left, right], i) => {
     const u = stations[i],
       y = grades[sign > 0 ? i : rows.length - 1 - i];
@@ -100,9 +107,13 @@ const west = direction(-1, north, [
 for (const [side, { main, ramp, entry, span }] of [
   [1, east],
   [-1, west],
-]) {
+] as [number, ReturnType<typeof direction>][]) {
   const verge = [...ramp.slice(0, -1), ...span.slice(0, 3)];
-  const foot = ([x, z]) => [Math.sign(x) * 20 + 0.3178 * z, z, 0.014];
+  const foot = ([x, z]: number[]): [number, number, number] => [
+    Math.sign(x) * 20 + 0.3178 * z,
+    z,
+    0.014,
+  ];
   for (const run of [verge, span.slice(4)]) {
     const shoulder = run.map(({ b }, i) => {
       const [x, z, y] = b;
@@ -112,7 +123,7 @@ for (const [side, { main, ramp, entry, span }] of [
       return { a: b, b: [x - (t - q) * f, z + (r - p) * f, 0.014] };
     });
     const end = run === verge ? shoulder.at(-1) : shoulder[0];
-    banks.push(shoulder, [end, { a: end.a, b: foot(end.a) }]);
+    banks.push(shoulder, [end, { a: end!.a, b: foot(end!.a) }]);
   }
   const oppositeEdge = [0, 0, 1, 1, 2, 2, 3, 4];
   banks.push(ramp.map(({ a }, i) => ({ a: entry[oppositeEdge[i]].b, b: a })));
@@ -123,12 +134,12 @@ for (const [side, { main, ramp, entry, span }] of [
   banks.push(main.slice(8).map(({ a }, i) => ({ a, b: opposite[6 - i].a })));
 }
 
-const faces = [];
+const faces: any[] = [];
 for (const strips of [roads, banks, abutments]) {
   for (const strip of strips) {
     for (let i = 1; i < strip.length; i++) {
-      const { a, b } = strip[i - 1],
-        { a: d, b: e } = strip[i];
+      const { a, b } = strip[i - 1]!,
+        { a: d, b: e } = strip[i]!;
       for (const [p, q] of [
         [b, e],
         [e, d],
@@ -158,12 +169,17 @@ for (const strips of [roads, banks, abutments]) {
   }
 }
 
-export function highwayLevel(x, z, height = 0) {
+export function highwayLevel(
+  x: number,
+  z: number,
+  height: number | Matrix4 = 0,
+) {
   if (x < 2015 || x > 2420 || z < -1785 || z > -1510) return;
   const d = (x - 2217.95) * c + (z + 1647.15) * s;
   const t = (z + 1647.15) * c - (x - 2217.95) * s;
   for (const f of faces) {
-    if (d < f.min || d > f.max || (f.bridge && height < 5.3)) continue;
+    if (d < f.min || d > f.max || (f.bridge && (height as number) < 5.3))
+      continue;
     const dx = d - f.a[0],
       dz = t - f.a[1];
     const u = (dx * f.ez - dz * f.ex) / f.det;

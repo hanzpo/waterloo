@@ -1,3 +1,8 @@
+import type { Point } from "./types.ts";
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -6,7 +11,7 @@ import { frontageMesh } from "./king-student-mesh.ts";
 import { medicalGrounds } from "./boardwalk-medical-grounds.ts";
 import { firstCentre, medicalSite } from "./boardwalk-medical-city.ts";
 
-const images = {
+const images: Record<string, number[]> = {
   first: [0, 0, 20, 12], second: [0, 12, 20, 14],
   lobby: [0, 26, 7, 6], store: [7, 26, 7, 6], service: [14, 26, 6, 6],
   canopy1: [20, 0, 12, 2], canopy2: [20, 2, 12, 2],
@@ -25,11 +30,11 @@ const centres = [
   { frame: firstCentre, top: 19.51, roof: 17.68, number: 1, colour: 0xf17a3b },
   { frame: axes(...medicalSite.point(-64.25, -3.2), medicalSite.angle), top: 23.55, roof: 21.78, number: 2, colour: 0xbada47 },
 ];
-let material;
+let material: MeshStandardMaterial;
 
 // Sample a continuous reflection and lettering across the curved glazing.
 // Adjacent strips share the same texel boundary, including at the crest.
-function slices(name, count) {
+function slices(name: string, count: number) {
   const [x, y, w, h] = images[name];
   const width = (w - 0.125) / count;
   for (let i = 0; i < count; i++) images[name + i] = [x + i * width, y, width + 0.125, h];
@@ -39,9 +44,9 @@ slices("second", arcCount);
 slices("canopy1", 8);
 slices("canopy2", 8);
 
-function column(m, face, u, v, radius, top, bollard = false) {
+function column(m: FrontageMesh, face: Frontage, u: number, v: number, radius: number, top: number, bollard = false) {
   const n = bollard ? 6 : 12;
-  const ring = [];
+  const ring: Point[] = [];
   for (let i = 0; i < n; i++) {
     const a = (2 * Math.PI * i) / n;
     ring.push(face.point(u + radius * Math.sin(a), v + radius * Math.cos(a)));
@@ -52,7 +57,7 @@ function column(m, face, u, v, radius, top, bollard = false) {
   m.collision(p, p, radius, 0, top);
 }
 
-function vestibule(m, face, rear, number) {
+function vestibule(m: FrontageMesh, face: Frontage, rear: boolean, number: number) {
   const recess = rear ? half / 4 : half, door = rear ? 17.04 : depth;
   face.panel(-2.15, 2.15, 0, soffit, "lobby", door);
   face.stop(-recess, recess, door);
@@ -61,7 +66,7 @@ function vestibule(m, face, rear, number) {
     face.bays(Math.min(x, far), Math.max(x, far), 0, soffit, rear ? 1 : 3, 1, "store", door);
     if (rear) {
       const a = face.point(far, door), b = face.point(far, bow(far));
-      m.wall(...(s > 0 ? [a, b] : [b, a]), 0, soffit, "mullion");
+      m.wall(...((s > 0 ? [a, b] : [b, a]) as [Point, Point]), 0, soffit, "mullion");
       m.collision(a, b);
     } else {
       for (const pos of [4.8, 14.38]) column(m, face, s * pos, bow(pos) - 0.93, 0.51, soffit);
@@ -75,11 +80,11 @@ function vestibule(m, face, rear, number) {
   }
 }
 
-function bow(u) {
+function bow(u: number) {
   return 19.87 - 4.22 * (u / half) ** 2;
 }
 
-function curtain(m, face, rear, site) {
+function curtain(m: FrontageMesh, face: Frontage, rear: boolean, site: (typeof centres)[number]) {
   const { top, roof, number } = site;
   const name = number === 1 ? "first" : "second";
   const sill = roof - 0.63;
@@ -103,14 +108,14 @@ function curtain(m, face, rear, site) {
   for (const sign of [-1, 1]) {
     const x = sign * half;
     const p = face.point(x, 0), a = face.point(x, bow(x)), b = face.point(x, depth);
-    m.wall(...(sign > 0 ? [a, b] : [b, a]), rear ? 0 : soffit, top, "mullion");
+    m.wall(...((sign > 0 ? [a, b] : [b, a]) as [Point, Point]), rear ? 0 : soffit, top, "mullion");
     if (rear) m.collision(a, b);
-    m.wall(...(sign > 0 ? [b, p] : [p, b]), sill, top, "glass");
+    m.wall(...((sign > 0 ? [b, p] : [p, b]) as [Point, Point]), sill, top, "glass");
   }
   vestibule(m, face, rear, number);
 }
 
-function porteCochere(m, face, { number, colour }) {
+function porteCochere(m: FrontageMesh, face: Frontage, { number, colour }: { number: number; colour: number }) {
   const top = 5.48, base = 4.08, inner = 19.24;
   const width = 6.08;
   for (let i = 0; i < 8; i++) {
@@ -131,10 +136,10 @@ function porteCochere(m, face, { number, colour }) {
 }
 
 // The white stair-step bays sit in front of the aluminium and glass wings.
-function wingBays(m, f, { number, colour, roof }) {
+function wingBays(m: FrontageMesh, f: Frontage, { number, colour, roof }: { number: number; colour: number; roof: number }) {
   for (const sign of [-1, 1]) {
-    const offset = (a, b) => sign === 1 ? [a, b] : [-b, -a];
-    const corner = (x, rear, fore, bottom, top, skin, rows, tint) => {
+    const offset = (a: number, b: number): [number, number] => sign === 1 ? [a, b] : [-b, -a];
+    const corner = (x: number, rear: number, fore: number, bottom: number, top: number, skin: string, rows: number, tint?: number | number[]) => {
       const a = f.point(sign * x, fore), b = f.point(sign * x, rear);
       const face = sign > 0 ? m.face(a, b) : m.face(b, a);
       face.bays(0, face.length, bottom, top, 1, rows, skin, 0, tint);
@@ -166,7 +171,7 @@ function wingBays(m, f, { number, colour, roof }) {
   }
 }
 
-function endWall(face, { number, roof, colour }, west) {
+function endWall(face: Frontage, { number, roof, colour }: { number: number; roof: number; colour: number }, west: boolean) {
   const taller = number === 2;
   const wall = taller ? 38.05 : end;
   const base = taller ? 5.02 : 3.33;
@@ -188,7 +193,7 @@ function endWall(face, { number, roof, colour }, west) {
   face.panel(-w, w, roof - 1.68, roof, "accent", wing, colour);
 }
 
-function mechanical(m, face, { roof, number }) {
+function mechanical(m: FrontageMesh, face: Frontage, { roof, number }: { roof: number; number: number }) {
   const base = roof - 0.63;
   const width = number === 1 ? 14.1 : 11.61, back = number === 1 ? -10.86 : -8.2;
   const top = base + (number === 1 ? 4.99 : 4.45);
@@ -207,7 +212,7 @@ function mechanical(m, face, { roof, number }) {
   }
 }
 
-function centre(m, site) {
+function centre(m: FrontageMesh, site: (typeof centres)[number]) {
   const { point } = site.frame;
   const front = m.face(point(0, 0), point(1, 0));
   const back = m.face(point(0, 0), point(-1, 0));
@@ -221,7 +226,7 @@ function centre(m, site) {
   mechanical(m, front, site);
 }
 
-export function boardwalkMedical(key, data, group, edges, details, road, path) {
+export function boardwalkMedical(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-8_5") return data;
   if (!material) {
     const map = texture("art/BoardwalkMedical");

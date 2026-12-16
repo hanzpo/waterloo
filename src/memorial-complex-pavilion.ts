@@ -3,9 +3,9 @@ const dark = 0x444b50;
 const top = 11.87;
 const parapet = 10.85;
 
-function south(g) {
+function south(g: any) {
   const { wall, stop, block } = g;
-  const face = (z) => g.face([0, z], [1, z]);
+  const face = (z: number) => g.face([0, z], [1, z]);
   const f = face(56.26);
   f.panel(-59.28, -49.9, -1.48, 0.63, "cement");
   f.panel(-44.62, -42.1, -1.48, 0.63, "cement");
@@ -42,8 +42,8 @@ function south(g) {
   for (let i = 1; i < fold.length; i++) {
     const [low, d] = fold[i - 1],
       [high, e] = fold[i];
-    const left = (x) => [-36.18 + x, 59.38],
-      right = (x) => [-23.52 - x, 59.38];
+    const left = (x: number): [number, number] => [-36.18 + x, 59.38],
+      right = (x: number): [number, number] => [-23.52 - x, 59.38];
     g.quad([-36.18, 59.63], left(d), left(e), [-36.18, 59.63], low, high, "gold", 0xa2a2a2);
     g.quad(left(d), [-35.19, 59.38], [-35.19, 59.38], left(e), low, high, "metal");
     g.quad([-24.24, 59.38], right(d), right(e), [-24.24, 59.38], low, high, "metal");
@@ -60,7 +60,7 @@ function south(g) {
   wall([-42.6, 63.26], [-42.6, 56.26], 4.26, 5.04, "metal");
 }
 
-function across(g) {
+function across(g: any) {
   const { deck } = g;
   const a = -23.52,
     b = 1.11;
@@ -83,7 +83,7 @@ function across(g) {
   deck(0.64, 49.2, b, 47.2, 4.63, "metal");
 }
 
-function envelope(g) {
+function envelope(g: any) {
   const { run, wall, side, stop, deck, block } = g;
   const east = -23.52,
     west = -59.28;
@@ -136,7 +136,7 @@ function envelope(g) {
   }
 }
 
-export function pavilion(g) {
+export function pavilion(g: any) {
   envelope(g);
   south(g);
   across(g);

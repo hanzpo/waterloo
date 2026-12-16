@@ -4,7 +4,7 @@ import lot from "./northland-lot.json" with { type: "json" };
 
 // A shop's own horizontal axis runs left to right when facing the door.
 // Parking, footprint cuts and both facades share the Home Depot survey frame.
-function unit(id, number, u, from, to, entrance, depth) {
+function unit(id: string, number: number, u: number, from: number, to: number, entrance: number, depth: number) {
   const side = Math.sign(to - from);
   const angle = -side * Math.PI / 2;
   const frame = axes(u, entrance, angle);
@@ -30,7 +30,7 @@ export const northland = [
   unit("CBK", 622, 15.65, -239.32, -249.15, -240.73, 12.21),
 ];
 
-export function northlandFront(id) {
+export function northlandFront(id: string) {
   const unit = northland.find((q) => q.id === id);
   if (!unit) return;
   const { x, z, angle } = unit.door;
@@ -42,7 +42,7 @@ export function northlandFront(id) {
   };
 }
 
-export function northlandAt(x, z) {
+export function northlandAt(x: number, z: number) {
   if (x < 2220 || x > 2360 || z < -3110 || z > -2990) return;
   for (const unit of northland) {
     const [u, v] = unit.world.local(x, z);
@@ -50,7 +50,7 @@ export function northlandAt(x, z) {
   }
 }
 
-export function northlandGrade(x, z) {
+export function northlandGrade(x: number, z: number) {
   if (northlandAt(x, z)) return depotFloor;
   const [u, v] = depot.local(x, z);
   if (u > 48.85 && u < 56.08 && v > -302.01 && v < -289.06) return 0.019;
@@ -58,7 +58,7 @@ export function northlandGrade(x, z) {
   if (v > -249.24 && v < -218.75 && u > 15.6 && u < 23.77) return u > 17.77 ? .022 : .019;
 }
 
-export function northlandFixtures(unit, add) {
+export function northlandFixtures(unit: any, add: (a: string, b: number, c: number, d: number, e: number) => void) {
   const { id, left, right, depth } = unit;
   if (id === "STP") {
     for (let i = 0; i < 4; i++) add("till", 5.87 + i * 2.78, -7.04, 1.04, 2.85);

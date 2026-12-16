@@ -1,3 +1,4 @@
+import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 import { canvas, textures } from "./build.ts";
 import { pacFrame } from "./pac.ts";
@@ -6,7 +7,12 @@ import { poolWater } from "./pac-pool-water.ts";
 
 // Colour and relief share the same repeat so the glaze stops at the
 // joint. A two-course tile fits the stagger in the upper block walls.
-function joints(material, wide, high, running = false) {
+function joints(
+  material: T.MeshStandardMaterial,
+  wide: number,
+  high: number,
+  running = false,
+) {
   const map = canvas(128, 128, (g) => {
     g.fillStyle = "#a4a59e";
     g.fillRect(0, 0, 128, 128);
@@ -25,7 +31,7 @@ function joints(material, wide, high, running = false) {
   material.map = material.bumpMap = map;
   material.bumpScale = running ? 0.0015 : 0.0007;
 }
-function laneFloats(material) {
+function laneFloats(material: T.MeshStandardMaterial) {
   const map = canvas(256, 4, (g) => {
     for (let i = 0; i < 16; i++) {
       g.fillStyle = i < 8 ? "#1b1c1e" : "#ebbc38";
@@ -47,7 +53,7 @@ export const poolDetail = {
   z,
   radius: 47,
   minY: -3.4,
-  install(scene) {
+  install(scene: SceneMesh) {
     scene.name = "PAC · Pool and studios";
     scene.position.set(x, 0, z);
     scene.rotation.y = pacFrame.angle;
@@ -62,7 +68,7 @@ export const poolDetail = {
       m.color.setRGB(1.163, 0.989, 0.792);
       switch (m.name) {
         case "PAC · lane water":
-          o.material = poolWater();
+          o.material = poolWater() as any;
           break;
         case "PAC · float line":
           laneFloats(m);

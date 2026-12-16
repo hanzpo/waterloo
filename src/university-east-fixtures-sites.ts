@@ -36,7 +36,7 @@ export const sites = {
       [[1755.67, 159.23], ["N", 1750.61, 158.6, 5.94, "avenue"]],
       [[1728.71, 190.98], ["W", 1729.83, 185.25, 6.39], ["S", 1733.83, 190.9, 5.95, "avenue"]],
       [[1749.98, 189.02], ["E", 1751.37, 181.98, 6.27, "regina"], ["S", 1745.3, 188.7, 5.82]],
-    ],
+    ] as [number[], [string, number, number, number, string?], [string, number, number, number, string?]?][],
   },
   "5_0": {
     key: "universityWeber", start: 8, end: 17,
@@ -48,7 +48,7 @@ export const sites = {
       [[2089.61, 203.59], ["S", 2096.25, 203.27, 6.12, "avenue"]],
       [[2119.38, 195.55], ["S", 2118.89, 195.12, 5.74]],
       [[2121.53, 191.81], ["E", 2121.08, 185.82, 6.32, "weber"]],
-    ],
+    ] as [number[], [string, number, number, number, string?], [string, number, number, number, string?]?][],
   },
   "6_0": {
     key: "universityMarsland", start: 17, end: 20,
@@ -62,6 +62,6 @@ export const sites = {
       [[2435.96, 186.58], ["S", 2441.78, 185.68, 5.82, "avenue"]],
       [[2450.53, 183.69], ["S", 2448.69, 183.48, 5.67]],
       [[2461.85, 179.28], ["E", 2460.99, 173.89, 5.95, "marsland"]],
-    ],
+    ] as [number[], [string, number, number, number, string?]][],
   },
 };

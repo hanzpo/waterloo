@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t, PI } from "./build.ts";
 import { rect, sign, fountain } from "./health-detail.ts";
 import { mobileChair, foldingTable, screen } from "./health-teaching.ts";
@@ -21,8 +22,23 @@ const maroon = 0x802851,
   brass = 0x9a7342;
 const print = [0xe4ae37, 0xf9f6e4, 0x74a09a, 0xe99376, 0xeee2c4, 0xa2345d];
 
-function notice(b, x, y, z, a, w = 1.837) {
-  const box = (u, h, r, W, H, D, c) =>
+function notice(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  w = 1.837,
+) {
+  const box = (
+    u: number,
+    h: number,
+    r: number,
+    W: number,
+    H: number,
+    D: number,
+    c: number,
+  ) =>
     b.box(
       x + u * Math.cos(a) + r * Math.sin(a),
       y + h,
@@ -49,8 +65,16 @@ function notice(b, x, y, z, a, w = 1.837) {
     box(p, q + h * 0.426, 0.198, 0.017, 0.017, 0.011, 0xaf333d);
   }
 }
-function sofa(b, x, z, a, w, c) {
-  const part = (u, h, r, W, H, D, m) =>
+function sofa(b: Build, x: number, z: number, a: number, w: number, c: number) {
+  const part = (
+    u: number,
+    h: number,
+    r: number,
+    W: number,
+    H: number,
+    D: number,
+    m: number,
+  ) =>
     b.box(
       x + u * Math.cos(a) + r * Math.sin(a),
       one + h,
@@ -78,7 +102,7 @@ function sofa(b, x, z, a, w, c) {
       false,
     );
 }
-function shop(b) {
+function shop(b: Build) {
   // The 1035A office counter looks back through the glass. The TV
   // belongs to the separate reservable study room alongside it.
   const wall = b.walls.between(one, one + 1.273);
@@ -142,13 +166,13 @@ function shop(b) {
     }
   }
 }
-function lounge(b) {
+function lounge(b: Build) {
   const w = b.walls.between(one, one + 1.034);
   tileCeiling(b, 43.534, one + 3.171, 23.194, 8.194, 1.856, 3);
   tileCeiling(b, 44.783, one + 3.169, 27.934, 11.859, 7.561, 3);
   for (const { x, z, w: width, d } of studyTables) {
-    foldingTable(b, x, one, z, d, width, E, 0xded1ba);
-    w.rect(x, z, width + 0.774, d, false);
+    foldingTable(b, x as number, one, z as number, d, width, E, 0xded1ba);
+    w.rect(x as number, z as number, width + 0.774, d, false);
   }
   for (const s of bmhChairs)
     if (s.room === "1035" || s.room === "1035B")
@@ -170,7 +194,7 @@ function lounge(b) {
   notice(b, 38.615, one, 26.496, E, 1.871);
   shop(b);
 }
-function sanctuary(b) {
+function sanctuary(b: Build) {
   const y = three;
   tileCeiling(b, 53.905, y + 2.926, 33.667, 3.761, 6.476, 1);
   b.floor(rect(52.009, 55.782, 30.418, 36.902), y + 0.012, t.broadloom);
@@ -214,9 +238,9 @@ function sanctuary(b) {
 
 // Parapet lamps and the letter spacing follow the view from the
 // main-floor atrium. The gallery edge here turns 45° with the stairs.
-function atrium(b) {
+function atrium(b: Build) {
   const a = -3 * turn;
-  const at = (r) => [
+  const at = (r: number): [number, number, number] => [
     49.075 + Math.sin(a) * r,
     two - 0.842,
     19.215 + Math.cos(a) * r,
@@ -257,7 +281,7 @@ function atrium(b) {
   fountain(b, 51.897, one, 17.686, W);
   notice(b, 51.981, one, 10.861, W);
 }
-const portalTitles = {
+const portalTitles: Record<string, string> = {
   "1430 Green": "B.C. Matthews Hall",
   "1432 EXP": "BMH",
   "1432 Court": "BMH",
@@ -273,7 +297,7 @@ const portalTitles = {
   3023: "Sanctuary",
   3801: "BMH",
 };
-function plaques(b) {
+function plaques(b: Build) {
   for (const d of matthewsDoors) {
     if (/^(1433|15[012][249]|250[156]|351[09]|3506)$/.test(d.name)) continue;
     const a = d.angle,
@@ -309,11 +333,18 @@ function plaques(b) {
     );
   }
 }
-function strips(b, x, y, z, a = 0, length = 1.231) {
+function strips(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a = 0,
+  length = 1.231,
+) {
   b.box(x, y - 0.051, z, length + 0.074, 0.101, 0.392, 0x898784, a);
   b.box(x, y - 0.113, z, length, 0.031, 0.348, 0xfff9e7, a, 0, 0, t.daylight);
 }
-function passageLights(b, i) {
+function passageLights(b: Build, i: number) {
   const y = hallmanLevels[i],
     h = y + (i === 2 ? 3.639 : i ? 3.46 : 3.48);
   if (i < 2) {
@@ -362,7 +393,7 @@ function passageLights(b, i) {
 }
 // The current plan leaves 2115 open to passage 2502 and the
 // Hallman link. A shallow study counter fits along the west wall.
-function studyCounter(b) {
+function studyCounter(b: Build) {
   const x = 47.846,
     z = 2.702;
   b.box(x, two + 0.776, z, 0.603, 0.059, 4.211, ash);
@@ -380,7 +411,7 @@ function studyCounter(b) {
     b.box(x, two + 0.391, q, 0.592, 0.753, 0.054, iron);
   b.walls.between(two, two + 1.056).rect(x + 0.193, z, 0.883, 4.172, false);
 }
-function west(b) {
+function west(b: Build) {
   for (const [i, y] of [one, two].entries()) {
     for (const [x, z, a] of [
       [3.587, -4.048, N],
@@ -413,8 +444,17 @@ function west(b) {
     );
   }
 }
-export function publicRooms(group) {
-  group("Signs and corridors", [36.412, 5.269, 11.091], 68, (b) => {
+export function publicRooms(
+  group: (
+    name: string,
+    pos: number[],
+    r: number,
+    draw: any,
+    low?: any,
+    high?: any,
+  ) => void,
+) {
+  group("Signs and corridors", [36.412, 5.269, 11.091], 68, (b: Build) => {
     plaques(b);
     studyCounter(b);
     west(b);

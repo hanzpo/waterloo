@@ -8,7 +8,7 @@ export const apronCut = [
   [11.6, 0],
   [11.6, 16.84],
   [-16, 16.84],
-].map((q) => rampFrame.point(...q));
+].map((q) => rampFrame.point(...(q as [number])));
 export const stoneEdge = -2.032,
   stairEnd = 1.814;
 export const stairDepth = 1.512,
@@ -79,9 +79,9 @@ export const driveStations = [
   9.1,
   11.6,
 ];
-export const approach = (u) =>
+export const approach = (u: number) =>
   Math.max(0, Math.min(1, (u + 16) / 13, (11.6 - u) / 7.46));
-export const heightAt = (u, v) => {
+export const heightAt = (u: number, v: number) => {
   const slope = approach(u);
   const rise =
     v < stairDepth
@@ -95,7 +95,7 @@ export const heightAt = (u, v) => {
   );
   return porch * (1 - rise) + (sidewalk - 0.107 * towardsRoad) * slope * rise;
 };
-export function courtSurface(x, z) {
+export function courtSurface(x: number, z: number) {
   if (x < -59 || x > -17 || z < 14 || z > 73) return;
   const [u, v] = rampFrame.local(x, z);
   if (u >= -16 && u <= 11.6 && v >= 0 && v <= 16.84) {

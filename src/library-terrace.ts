@@ -1,13 +1,30 @@
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
+import type { Flight } from "./levels.ts";
 import { axes } from "./plan.ts";
 import { textures as t, PI } from "./build.ts";
-import { entryStair, east, eastReturn, access, ground } from "./library-floor.ts";
+import {
+  entryStair,
+  east,
+  eastReturn,
+  access,
+  ground,
+} from "./library-floor.ts";
 import { rectangle as rect } from "./student-market.ts";
 const alloy = 0xa7a7a0,
   grit = 0xa49d90;
-function guard(b, a, d, y, h = y, pickets = true, side = true) {
+function guard(
+  b: Build,
+  a: number[],
+  d: number[],
+  y: number,
+  h = y,
+  pickets = true,
+  side = true,
+) {
   const w = Math.hypot(a[0] - d[0], a[1] - d[1]);
   const n = Math.ceil(w / 1.54);
-  const at = (u, v) => [
+  const at = (u: number, v: number): [number, number, number] => [
     a[0] + u * (d[0] - a[0]),
     y + (h - y) * u + v,
     a[1] + u * (d[1] - a[1]),
@@ -25,7 +42,7 @@ function guard(b, a, d, y, h = y, pickets = true, side = true) {
   }
   if (side) b.walls.add(a, d, 0.059, false);
 }
-function approach(b, r, section) {
+function approach(b: Build, r: Flight, section: boolean) {
   const { width, steps, run, angle, surface, at, landing, start } = r;
   const rise = (r.high - r.low) / steps;
   const advance = (run - landing) / steps;
@@ -103,7 +120,14 @@ function approach(b, r, section) {
     }
   }
 }
-function slats(b, x, z, rot, w, y = ground) {
+function slats(
+  b: Build,
+  x: number,
+  z: number,
+  rot: number,
+  w: number,
+  y = ground,
+) {
   const { point } = axes(x, z, rot);
   for (let j = -3; j <= 3; j++) {
     const [a, c] = point(0, j * 0.079);
@@ -116,7 +140,7 @@ function slats(b, x, z, rot, w, y = ground) {
   b.contact(x, z, w + 1.3, 1.65, y + 0.019, rot);
   b.walls.add(point(0.183 - w / 2, 0), point(w / 2 - 0.183, 0), 0.297, false);
 }
-export function peristyle(b) {
+export function peristyle(b: Build) {
   const w = b.walls;
   // Offsets below the rail keep a camera on the outer edge out of the plinth.
   for (const p of [
@@ -145,10 +169,10 @@ export function peristyle(b) {
       [88.119, 163.619],
     ],
   ])
-    w.add(...p, 0.059, false);
+    w.add(...(p as [number[], number[]]), 0.059, false);
   for (const f of [entryStair, east, eastReturn]) approach(b, f, false);
   for (const f of access) approach(b, f, true);
-  function slab(a, n, c, s, h = ground) {
+  function slab(a: number, n: number, c: number, s: number, h = ground) {
     b.floor(rect(a, n, c, s), h, t.path);
     b.box(
       (a + c) * 0.5,

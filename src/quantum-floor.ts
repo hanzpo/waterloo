@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { qLabDoors, labEdges, labLocation } from "./quantum-lab-floor.ts";
 import { flight, levelAt, stairEdges } from "./levels.ts";
 import { onPlan } from "./plan.ts";
@@ -120,33 +122,62 @@ export const retractable = flight(
 // Door arcs on the published QNC first-floor plan. Positive swing
 // opens towards the local front of the frame. The 1801 cross-door
 // opens south into the vestibule, opposite the north exit on that axis.
-const iqcDoors = [
-  [-32.013, -39.691, PI / 2, 2.075, "1103A", -1],
-  [-40.09, -40.689, 0, 2.183, "1103", -1],
-].map(([x, z, angle, width, name, hinge]) => ({
-  x,
-  z,
-  angle,
-  width,
-  name,
-  hinge,
-  y: g,
-}));
+export interface IqcDoor {
+  x: number;
+  z: number;
+  angle: number;
+  width: number;
+  name: string;
+  hinge: number;
+  y: number;
+  clear?: any;
+  swing?: any;
+}
+
+const iqcDoors = (
+  [
+    [-32.013, -39.691, PI / 2, 2.075, "1103A", -1],
+    [-40.09, -40.689, 0, 2.183, "1103", -1],
+  ] as [number, number, number, number, string, number][]
+).map(
+  ([x, z, angle, width, name, hinge]) =>
+    ({
+      x,
+      z,
+      angle,
+      width,
+      name,
+      hinge,
+      y: g,
+    }) as IqcDoor,
+);
 export const qDoors = [
-  ...[
-    // Both pairs open toward Ring Road. Keep the dividing mullion fixed.
-    [-26.912, -33.896, -PI / 2, 4.332, g, "1801", false, 1, true],
-    [-22.013, -33.896, -PI / 2, 4.332, g, "1801", true, 1, true],
-    [-24.379, -36.554, PI, 2.137, g, "1801 north", true, -1],
-    [-23.941, -54.319, PI, 2.341, g, "1817", false, 1, true],
-    [35.321, -43.235, PI, 2.199, g, "1841", false, 1, true],
-    [35.321, -35.501, PI, 2.199, g, "1841", true, 1, true],
-    [38.843, 8.107, 0, 2.181, g, "1861", false, 1],
-    [38.843, 4.957, 0, 2.181, g, "1861", true, 1],
-    [38.142, 8.129, 0, 2.238, up, "B2", true, undefined, true],
-    [-1.11, -35.373, 0, 2.077, g, "1826", true, -1],
-    [-1.091, -37.052, 0, 2.052, up, "Gallery", true],
-  ].map(([x, z, angle, width, y, name, internal, swing, assist]) => ({
+  ...(
+    [
+      // Both pairs open toward Ring Road. Keep the dividing mullion fixed.
+      [-26.912, -33.896, -PI / 2, 4.332, g, "1801", false, 1, true],
+      [-22.013, -33.896, -PI / 2, 4.332, g, "1801", true, 1, true],
+      [-24.379, -36.554, PI, 2.137, g, "1801 north", true, -1],
+      [-23.941, -54.319, PI, 2.341, g, "1817", false, 1, true],
+      [35.321, -43.235, PI, 2.199, g, "1841", false, 1, true],
+      [35.321, -35.501, PI, 2.199, g, "1841", true, 1, true],
+      [38.843, 8.107, 0, 2.181, g, "1861", false, 1],
+      [38.843, 4.957, 0, 2.181, g, "1861", true, 1],
+      [38.142, 8.129, 0, 2.238, up, "B2", true, undefined, true],
+      [-1.11, -35.373, 0, 2.077, g, "1826", true, -1],
+      [-1.091, -37.052, 0, 2.052, up, "Gallery", true],
+    ] as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      string,
+      boolean,
+      (number | undefined)?,
+      boolean?,
+    ][]
+  ).map(([x, z, angle, width, y, name, internal, swing, assist]) => ({
     x,
     z,
     angle,
@@ -170,10 +201,10 @@ export const qDoors = [
     banks: 1,
   })),
 ].map((d) => ({ ...d, building: "QNC" }));
-export function atQNC(x, z) {
+export function atQNC(x: number, z: number) {
   return x >= -54.061 && x < 41.199 && z >= -58.411 && z < 11.845;
 }
-export function qHeight(x, z, y = 0) {
+export function qHeight(x: number, z: number, y: number | Matrix4 = 0) {
   if (z < -54.356 && x < -4.16) {
     const walk = northGrade(x, z);
     if (walk !== undefined) return walk;
@@ -184,27 +215,27 @@ export function qHeight(x, z, y = 0) {
     x < -2.163 &&
     z <= -44.504 &&
     z > -46.4 &&
-    y > 1.763 &&
-    y < 2.332
+    (y as number) > 1.763 &&
+    (y as number) < 2.332
   )
     return half;
   if (x < -41.902 && z >= -54.19 && z < -38.385 && x > -53.986) {
     return retractable.surface(x + 48.849);
   }
-  const hall = qHalls[Number(y > g + 2.38)];
+  const hall = qHalls[Number((y as number) > g + 2.38)];
   if (
     x > hall.left &&
     x < hall.right &&
     z > hall.front - 0.62 &&
     z < hall.rear &&
-    y > g - 0.35
+    (y as number) > g - 0.35
   ) {
     return hall.y + hallRise(hall, x, z);
   }
-  if ((y > 1.8 && onPlan(x, z, qUpperPlan)) || onPlan(x, z, qPlan))
-    return levelAt(x, z, y, qLevels, qStairs);
+  if (((y as number) > 1.8 && onPlan(x, z, qUpperPlan)) || onPlan(x, z, qPlan))
+    return levelAt(x, z, y as number, qLevels, qStairs);
 }
-export function qLocation(x, z, y) {
+export function qLocation(x: number, z: number, y: number) {
   if (!atQNC(x, z)) return "";
   if (x < -32.051 && z < -38.4 && onPlan(x, z, qPlan))
     return "QNC · IQC seminar room";
@@ -223,13 +254,20 @@ export function qLocation(x, z, y) {
   if (x > 34.843 && z > -29.17) return "QNC · Rock Garden study corridor";
   return "Quantum Nano Centre · First floor";
 }
-export function quantumWalls(walls) {
+export function quantumWalls(walls: Walls) {
   const low = walls.between(-5, -1.896),
     main = walls.between(-1.898, 1.95),
     high = walls.between(1.986, 6.446);
-  const room = (wall, a, c, d, e) =>
+  const room = (wall: Walls, a: number, c: number, d: number, e: number) =>
     wall.rect((a + d) / 2, (c + e) / 2, d - a, e - c);
-  const bar = (w, x, z, u, v, h = true) => w.add([x, z], [u, v], 0.035, h);
+  const bar = (
+    w: Walls,
+    x: number,
+    z: number,
+    u: number,
+    v: number,
+    h = true,
+  ) => w.add([x, z], [u, v], 0.035, h);
   // West hall. The two thresholds in the wind lobby and the one facing
   // 1103A are independent. Keep the column inside the reception, off the path.
   main.poly([
@@ -414,8 +452,13 @@ const section = [
   [0.034, 0.055, 0.055, 0.055, 0.055, 0.055, 0.055, 0.055, 0.034],
   [0.034, 0.034, 0.055, 0.055, 0.055, 0.055, 0.055, 0.055, 0.034],
 ];
-export function northGrade(x, z) {
-  if (x < northX[0] || x > northX.at(-1) || z < northZ[0] || z > northZ.at(-1))
+export function northGrade(x: number, z: number) {
+  if (
+    x < northX[0] ||
+    x > northX.at(-1)! ||
+    z < northZ[0] ||
+    z > northZ.at(-1)!
+  )
     return;
   const ix = northX.findIndex((v, i) => i > 0 && v >= x) - 1;
   const iz = northZ.findIndex((v, i) => i > 0 && v >= z) - 1;

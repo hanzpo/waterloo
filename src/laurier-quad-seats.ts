@@ -1,3 +1,6 @@
+import type { Frame } from "./plan.ts";
+import type { Walls } from "./motion.ts";
+import type { Point } from "./types.ts";
 import { fncc } from "./fred-nichols.ts";
 import { dining } from "./laurier-dining.ts";
 import { quad } from "./laurier-quad.ts";
@@ -10,7 +13,7 @@ const benches = benchRuns.map(([u, v, s, t]) => {
   return { x, z, angle, sin: Math.sin(angle), cos: Math.cos(angle) };
 });
 
-function lawnBench(x, z, y) {
+function lawnBench(x: number, z: number, y: number) {
   if (Math.abs(y - 0.112) > 0.045) return;
   for (let i = 0; i < benches.length; i++) {
     const b = benches[i];
@@ -31,14 +34,22 @@ function lawnBench(x, z, y) {
   }
 }
 
-const terrace = [],
-  concourse = [],
-  middle = [],
-  wilfs = [],
-  hall = [],
-  solarium = [];
+const terrace: any[] = [],
+  concourse: any[] = [],
+  middle: Point[] = [],
+  wilfs: any[] = [],
+  hall: (number | boolean)[][] = [],
+  solarium: any[] = [];
 
-function table(frame, chairs, top, u, v, half, depth) {
+function table(
+  frame: Frame,
+  chairs: (number | boolean)[][],
+  top: number,
+  u: number,
+  v: number,
+  half: number,
+  depth: number,
+) {
   for (const side of [-1, 1]) {
     for (const end of half ? [-1, 1] : [1]) {
       const [x, z] = frame.point(u + end * half, v + side * depth);
@@ -112,13 +123,13 @@ const diningHall = roomSeats(
   [...hall, ...solarium],
 );
 
-export function quadSeatNear(x, z, y) {
+export function quadSeatNear(x: number, z: number, y: number) {
   if (x < 1190 || x > 1305 || z < 205 || z > 318) return;
   if (z < 250) return diningHall(x, z, y);
   return x > 1260 ? lawnBench(x, z, y) : campusCentre(x, z, y);
 }
 
-export function foodCourtChairs(walls) {
+export function foodCourtChairs(walls: Walls) {
   for (const seats of [terrace, concourse, middle]) {
     const base = seats === terrace ? 0.094 : 4.177;
     const layer = walls.between(base - 0.46, base + 0.916);

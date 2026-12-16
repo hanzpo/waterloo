@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Edge } from "./types.ts";
 import {
   FrontSide,
   PlaneGeometry,
@@ -6,7 +8,16 @@ import {
 } from "three";
 import { outlets } from "./directory.ts";
 
-function text(g, value, x, y, size, width, ink, font = "Arial") {
+function text(
+  g: CanvasRenderingContext2D,
+  value: string,
+  x: number,
+  y: number,
+  size: number,
+  width: number,
+  ink: string,
+  font = "Arial",
+) {
   g.font = "bold " + size + "px " + font;
   g.fillStyle = ink;
   g.textAlign = "center";
@@ -21,7 +32,7 @@ function text(g, value, x, y, size, width, ink, font = "Arial") {
 
 // North window film. It sits just inside the three lights, behind the
 // silver verticals, so the reflections and shadows still reach the glass.
-function storeWindow(g, w, h) {
+function storeWindow(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 800, h / 460);
   g.fillStyle = "#161b26";
   g.fillRect(0, 0, 800, 460);
@@ -46,7 +57,7 @@ function storeWindow(g, w, h) {
 }
 
 // A painted monogram and type on the cheek beside the main flight.
-function roundel(g, w, h) {
+function roundel(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 480, h / 480);
   g.translate(240, 240);
   for (const radius of [217, 152, 142]) {
@@ -69,7 +80,7 @@ function roundel(g, w, h) {
   text(g, "W", 0, 12, 178, 197, "#f2b609", "Georgia");
 }
 
-function welcome(b) {
+function welcome(b: Build) {
   const black = "#191c20";
   b.panel(187.32, 0.94, 330.292, 2.047, 2.047, 0, roundel, 432);
   b.panel(
@@ -116,7 +127,7 @@ function welcome(b) {
   }
 }
 
-function codeBoard(g, w, h) {
+function codeBoard(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 256, h / 548);
   g.fillStyle = "#1c1f23";
   g.fillRect(0, 0, 256, 548);
@@ -140,7 +151,13 @@ function codeBoard(g, w, h) {
   text(g, "→", 129, 461, 82, 114, "#ffcb05");
 }
 
-function script(g, w, h, word, ink) {
+function script(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  word: string,
+  ink: string,
+) {
   g.save();
   g.translate(0.48 * w, 0.505 * h);
   g.transform(1, -0.018, -0.115, 1, 0, 0);
@@ -155,27 +172,29 @@ function script(g, w, h, word, ink) {
     [0.052 * h, "#361b1a"],
     [0.023 * h, "#921215"],
     [0, ink],
-  ]) {
+  ] as [number, string][]) {
     g.fillStyle = c;
     g.fillText(word, 0, offset);
   }
   g.restore();
 }
 
-function coffeeBar(b) {
+function coffeeBar(b: Build) {
   const coffee = outlets.SCH[0];
-  b.panel(
-    190.935,
-    3.636,
-    323.226,
-    2.796,
-    0.532,
-    Math.PI,
-    (g, w, h) => {
-      script(g, w, h, coffee.name, "#ff252a");
-    },
-    640,
-  ).material.side = FrontSide;
+  (
+    b.panel(
+      190.935,
+      3.636,
+      323.226,
+      2.796,
+      0.532,
+      Math.PI,
+      (g, w, h) => {
+        script(g, w, h, coffee.name, "#ff252a");
+      },
+      640,
+    ).material as any
+  ).side = FrontSide;
   b.panel(
     194.363,
     2.863,
@@ -277,7 +296,17 @@ function coffeeBar(b) {
 
 // Bend the type around the chest and cap. Keep the ink on the fabric
 // even when the display is viewed from the side on the way to the café.
-function jersey(b, x, y, z, width, height, ink, legend, cap = false) {
+function jersey(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  width: number,
+  height: number,
+  ink: string,
+  legend: string,
+  cap = false,
+) {
   const radius = cap ? 0.139 : 0.269;
   const centre = cap ? 0.134 : 0.162;
   const map = b.panel(
@@ -314,7 +343,7 @@ function jersey(b, x, y, z, width, height, ink, legend, cap = false) {
     },
     cap ? 96 : 240,
   );
-  map.material.side = FrontSide;
+  (map.material as any).side = FrontSide;
   map.geometry.dispose();
   map.geometry = new PlaneGeometry(width, height, 10, 4);
   const p = map.geometry.attributes.position;
@@ -330,7 +359,7 @@ function jersey(b, x, y, z, width, height, ink, legend, cap = false) {
   map.userData.range = 21;
 }
 
-function shopFront(b) {
+function shopFront(b: Build) {
   const west = -Math.PI / 2;
   jersey(b, 190.619, 2.526, 318.628, 0.389, 0.185, "#fcf6de", "DAD");
   jersey(b, 190.597, 2.876, 318.628, 0.151, 0.051, "#fcf6de", "DAD", true);
@@ -406,7 +435,7 @@ function shopFront(b) {
   for (const [x, y, z, title, sub] of [
     [190.073, 2.141, 317.381, "ON US", "FREE GIFT WRAP"],
     [190.102, 2.264, 303.501, "NEW IN", "DRINKWARE"],
-  ]) {
+  ] as [number, number, number, string, string][]) {
     b.panel(
       x,
       y,
@@ -425,7 +454,7 @@ function shopFront(b) {
     [310.18, "SHOP ONLINE", "WSTORE.CA", "DELIVERY & PICKUP"],
     [311.18, "PAY HERE", "WATCARD", "WELCOME"],
     [312.18, "NEED A HAND?", "RETURNS", "ASK OUR TEAM"],
-  ]) {
+  ] as [number, string, string, string][]) {
     b.panel(
       189.057,
       2.746,
@@ -475,22 +504,16 @@ function shopFront(b) {
     [311.03, "SCHOOL SUPPLIES"],
     [319.697, "COURSE MATERIALS"],
     [324.137, "BOOKS"],
-  ])
+  ] as [number, string][])
     b.sign(201.976, 3.566, z, 2.187, 0.302, west, title, "#19181b", "#fff9e7");
-  b.panel(
-    188.696,
-    2.53,
-    311.183,
-    2.923,
-    1.681,
-    west,
-    storeWindow,
-    544,
-  ).material.side = FrontSide;
+  (
+    b.panel(188.696, 2.53, 311.183, 2.923, 1.681, west, storeWindow, 544)
+      .material as any
+  ).side = FrontSide;
   for (const [z, word] of [
     [316.656, "ENTRANCE"],
     [305.747, "EXIT"],
-  ]) {
+  ] as [number, string][]) {
     b.panel(
       186.179,
       2.467,
@@ -521,7 +544,7 @@ function shopFront(b) {
 
 // The glazed meeting room shares its long whiteboard with the working
 // side of the lab. Draw the small marker annotations on one surface.
-function velocity(b) {
+function velocity(b: Build) {
   const N = Math.PI,
     E = N / 2;
   const black = "#141618",
@@ -540,67 +563,75 @@ function velocity(b) {
   b.sign(208.49, 7.431, 309.731, 1.824, 0.333, N, "VELOCITY", black, field);
   b.sign(186.315, 7.415, 321.716, 1.775, 0.33, -E, "VELOCITY", black, field);
   b.sign(208.531, 7.343, 322.696, 1.801, 0.229, N, "228A    MEETING ROOM");
-  b.panel(
-    196.735,
-    6.325,
-    308.981,
-    5.518,
-    2.119,
-    0,
-    (g, w, h) => {
-      g.scale(w / 960, h / 366);
-      const pencil = "#343736",
-        pen = "#263d86",
-        red = "#a54239";
-      g.font = "italic 19px cursive";
-      g.lineCap = "round";
-      g.lineWidth = 2.1;
-      function draw(ink, ...points) {
-        g.strokeStyle = ink;
+  (
+    b.panel(
+      196.735,
+      6.325,
+      308.981,
+      5.518,
+      2.119,
+      0,
+      (g, w, h) => {
+        g.scale(w / 960, h / 366);
+        const pencil = "#343736",
+          pen = "#263d86",
+          red = "#a54239";
+        g.font = "italic 19px cursive";
+        g.lineCap = "round";
+        g.lineWidth = 2.1;
+        function draw(ink: string, ...points: number[][]) {
+          g.strokeStyle = ink;
+          g.beginPath();
+          for (const [x, y] of points) g.lineTo(x, y);
+          g.stroke();
+        }
+        function note(
+          x: number,
+          y: number,
+          s: string,
+          ink = pencil,
+          r = -0.04,
+        ) {
+          g.save();
+          g.translate(x, y);
+          g.rotate(r);
+          g.fillStyle = ink;
+          g.fillText(s, 0, 0);
+          g.restore();
+        }
+        note(70, 71, "THURS   /   demo", pen);
+        draw(pen, [61, 83], [108, 82], [231, 78]);
+        note(83, 122, "1    power", pencil, 0.023);
+        note(86, 156, "2    mounts");
+        note(83, 195, "3    bring cable!", red);
+        note(87, 228, "4    dry run");
+        draw(pen, [238, 166], [227, 147], [251, 106], [319, 104]);
+        draw(pen, [309, 100], [321, 104], [308, 110]);
+        draw(pencil, [363, 79], [478, 82], [486, 157], [362, 150], [363, 79]);
+        note(374, 122, "base");
+        draw(pencil, [485, 107], [573, 105], [566, 111]);
+        draw(pencil, [470, 141], [549, 181], [662, 175]);
+        draw(pencil, [585, 76], [680, 77], [677, 135], [582, 136], [585, 75]);
+        note(596, 114, "demo");
+        note(663, 187, "v2", red);
+        draw(red, [646, 154], [702, 152], [705, 195], [647, 199], [644, 163]);
+        draw(pen, [781, 73], [774, 284], [901, 284]);
+        g.strokeStyle = pen;
         g.beginPath();
-        for (const [x, y] of points) g.lineTo(x, y);
+        g.moveTo(776, 272);
+        g.bezierCurveTo(795, 241, 864, 250, 898, 88);
         g.stroke();
-      }
-      function note(x, y, s, ink = pencil, r = -0.04) {
-        g.save();
-        g.translate(x, y);
-        g.rotate(r);
-        g.fillStyle = ink;
-        g.fillText(s, 0, 0);
-        g.restore();
-      }
-      note(70, 71, "THURS   /   demo", pen);
-      draw(pen, [61, 83], [108, 82], [231, 78]);
-      note(83, 122, "1    power", pencil, 0.023);
-      note(86, 156, "2    mounts");
-      note(83, 195, "3    bring cable!", red);
-      note(87, 228, "4    dry run");
-      draw(pen, [238, 166], [227, 147], [251, 106], [319, 104]);
-      draw(pen, [309, 100], [321, 104], [308, 110]);
-      draw(pencil, [363, 79], [478, 82], [486, 157], [362, 150], [363, 79]);
-      note(374, 122, "base");
-      draw(pencil, [485, 107], [573, 105], [566, 111]);
-      draw(pencil, [470, 141], [549, 181], [662, 175]);
-      draw(pencil, [585, 76], [680, 77], [677, 135], [582, 136], [585, 75]);
-      note(596, 114, "demo");
-      note(663, 187, "v2", red);
-      draw(red, [646, 154], [702, 152], [705, 195], [647, 199], [644, 163]);
-      draw(pen, [781, 73], [774, 284], [901, 284]);
-      g.strokeStyle = pen;
-      g.beginPath();
-      g.moveTo(776, 272);
-      g.bezierCurveTo(795, 241, 864, 250, 898, 88);
-      g.stroke();
-      note(814, 70, "users", pen);
-      note(342, 289, "Friday →  Feedback", pen);
-      draw(pen, [332, 301], [512, 297], [552, 300]);
-      note(550, 263, "What did we miss?", pencil, 0.05);
-    },
-    672,
-  ).material.side = FrontSide;
+        note(814, 70, "users", pen);
+        note(342, 289, "Friday →  Feedback", pen);
+        draw(pen, [332, 301], [512, 297], [552, 300]);
+        note(550, 263, "What did we miss?", pencil, 0.05);
+      },
+      672,
+    ).material as any
+  ).side = FrontSide;
 }
 
-function wayfinding(b) {
+function wayfinding(b: Build) {
   const north = Math.PI,
     east = north / 2;
   b.sign(153.87, 3.884, 321.978, 1.686, 0.321, east, "ARTS LECTURE HALL");
@@ -762,23 +793,17 @@ function wayfinding(b) {
   );
 }
 
-export function schLettering(b) {
+export function schLettering(b: Build) {
   welcome(b);
   wayfinding(b);
   marketplace(b);
   velocity(b);
   shopFront(b);
   coffeeBar(b);
-  b.panel(
-    184.021,
-    6.325,
-    292.668,
-    4.852,
-    2.721,
-    Math.PI,
-    storeWindow,
-    896,
-  ).material.side = FrontSide;
+  (
+    b.panel(184.021, 6.325, 292.668, 4.852, 2.721, Math.PI, storeWindow, 896)
+      .material as any
+  ).side = FrontSide;
   b.sign(
     184.027,
     3.99,
@@ -903,13 +928,22 @@ export function schLettering(b) {
 // Each group of prints shares a texture and a draw, including the pairs
 // facing in opposite directions. Front faces only, so text cannot mirror
 // through a transom. Trim the outside texel to avoid bleeding at distance.
-function sheet(b, rows, cols, pixelWidth, pixelHeight, draw) {
+function sheet(
+  b: Build,
+  rows:
+    | [number, number, number, number, number, number, string, string?][]
+    | (string | number)[][],
+  cols: number,
+  pixelWidth: number,
+  pixelHeight: number,
+  draw: (g: any, w: any, h: any, value3: any, i: any) => void,
+) {
   const [x, y, z] = rows[0];
   const n = Math.ceil(rows.length / cols);
   const print = b.panel(
-    x,
-    y,
-    z,
+    x as number,
+    y as number,
+    z as number,
     (cols * pixelWidth) / 192,
     (n * pixelHeight) / 192,
     0,
@@ -928,9 +962,9 @@ function sheet(b, rows, cols, pixelWidth, pixelHeight, draw) {
     },
     cols * pixelWidth,
   );
-  const points = [],
-    uv = [],
-    faces = [];
+  const points: number[] = [],
+    uv: number[] = [],
+    faces: number[] = [];
   rows.forEach(([X, Y, Z, w, h, a], i) => {
     const r = Math.floor(i / cols),
       c = i % cols,
@@ -941,11 +975,11 @@ function sheet(b, rows, cols, pixelWidth, pixelHeight, draw) {
       [1, 1],
       [0, 1],
     ]) {
-      const d = w * (u - 0.5);
+      const d = (w as number) * (u - 0.5);
       points.push(
-        X - x + d * Math.cos(a),
-        Y - y + h * (v - 0.5),
-        Z - z - d * Math.sin(a),
+        (X as number) - (x as number) + d * Math.cos(a as any),
+        (Y as number) - (y as number) + (h as number) * (v - 0.5),
+        (Z as number) - (z as number) - d * Math.sin(a as any),
       );
       uv.push((c + 0.004 + u * 0.992) / cols, 1 - (r + 0.992 - v * 0.984) / n);
     }
@@ -957,14 +991,23 @@ function sheet(b, rows, cols, pixelWidth, pixelHeight, draw) {
   geometry.setAttribute("uv", new Float32BufferAttribute(uv, 2));
   geometry.setIndex(faces);
   print.geometry = geometry;
-  print.material.side = FrontSide;
+  (print.material as any).side = FrontSide;
   print.userData.range = 37;
 }
 
-function marketplace(b) {
+function marketplace(b: Build) {
   const north = Math.PI,
     { menu } = outlets.SCH[2];
-  const vendors = [
+  const vendors: [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    string,
+    string,
+  ][] = [
     [175.083, 7.047, 310.396, 2.184, 0.605, 0, "Pizza Pizza", "#dc5816"],
     [177.901, 7.047, 310.396, 2.74, 0.605, 0, "Shawarma Hub", "#8c2820"],
     [180.369, 7.047, 319.178, 2.281, 0.605, north, "The Pasta Lab", "#384f45"],
@@ -979,33 +1022,54 @@ function marketplace(b) {
       "#20536d",
     ],
   ];
-  sheet(b, vendors, 2, 444, 116, (g, w, h, [, , , , , , name, accent], i) => {
-    const item = menu[i];
-    g.fillStyle = "#232327";
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = accent;
-    g.fillRect(0, 0, w, h * 0.567);
-    text(
-      g,
-      name,
-      w * 0.5,
-      h * 0.299,
-      h * 0.456,
-      w * [0.593, 0.698, 0.73, 0.812][i],
-      "#fff8e2",
-      i < 2 ? "Arial" : "Georgia",
-    );
-    text(g, item.title, w * 0.323, h * 0.786, h * 0.237, w * 0.486, "#f9f1dc");
-    text(
-      g,
-      "$" + item.cost.toFixed(2),
-      w * 0.829,
-      h * 0.79,
-      h * 0.265,
-      w * 0.238,
-      "#fadc94",
-    );
-  });
+  sheet(
+    b,
+    vendors,
+    2,
+    444,
+    116,
+    (
+      g: CanvasRenderingContext2D,
+      w: number,
+      h: number,
+      [, , , , , , name, accent]: [any, any, any, any, any, any, string, any],
+      i: number,
+    ) => {
+      const item = menu[i];
+      g.fillStyle = "#232327";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = accent;
+      g.fillRect(0, 0, w, h * 0.567);
+      text(
+        g,
+        name,
+        w * 0.5,
+        h * 0.299,
+        h * 0.456,
+        w * [0.593, 0.698, 0.73, 0.812][i],
+        "#fff8e2",
+        i < 2 ? "Arial" : "Georgia",
+      );
+      text(
+        g,
+        item.title,
+        w * 0.323,
+        h * 0.786,
+        h * 0.237,
+        w * 0.486,
+        "#f9f1dc",
+      );
+      text(
+        g,
+        "$" + item.cost.toFixed(2),
+        w * 0.829,
+        h * 0.79,
+        h * 0.265,
+        w * 0.238,
+        "#fadc94",
+      );
+    },
+  );
   sheet(
     b,
     [
@@ -1045,7 +1109,13 @@ function marketplace(b) {
     1,
     384,
     127,
-    (g, w, h, [, , , , , , title, sub], i) => {
+    (
+      g: CanvasRenderingContext2D,
+      w: number,
+      h: number,
+      [, , , , , , title, sub]: [any, any, any, any, any, any, string, string],
+      i: number,
+    ) => {
       const dark = i === 1 || i >= 3,
         ink = dark ? "#faf5e5" : "#502c18";
       g.fillStyle = dark ? "#222326" : "#f9f0d8";

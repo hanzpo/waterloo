@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { flight, levelAt, stairEdges } from "./levels.ts";
 import { onPlan } from "./plan.ts";
 import { towerY } from "./skywalk-floor.ts";
@@ -26,11 +27,17 @@ export const stairs3 = [
   flight([edge, middle, 14.601], [landing.lower, lower, 14.601], 1.887, 17),
 ];
 export const slope3 = [-5.921, 12.867];
-export const ramp3 = (z) =>
+export const ramp3 = (z: number) =>
   taxiLevel +
   (lower - taxiLevel) *
     Math.min(1, Math.max(0, (z - slope3[0]) / (slope3[1] - slope3[0])));
-const staircase = (x, z, y, name, angle = Math.PI / 2) => ({
+const staircase = (
+  x: number,
+  z: number,
+  y: number,
+  name: string,
+  angle = Math.PI / 2,
+) => ({
   x,
   z,
   y,
@@ -128,7 +135,7 @@ export const lowerRun = [
   [east, 16.45],
   [east, 15.141],
 ];
-export function workshopY(x, z, h) {
+export function workshopY(x: number, z: number, h: any) {
   if (x < west || x > 289.71 || z < -9.869 || z > 92) return;
   if (x < east) {
     if (z < north || z > south) return;
@@ -140,7 +147,7 @@ export function workshopY(x, z, h) {
   if (h > middle && onPlan(x, z, upperRun)) return upper;
   if (onPlan(x, z, lowerRun)) return ramp3(z);
 }
-export function workshopLabel(x, z, h) {
+export function workshopLabel(x: number, z: number, h: number) {
   if (workshopY(x, z, h) === undefined) return "";
   if (x < east) return "E3 · Davis stair";
   if (h > middle) return "E3 · Machine shop passage";
@@ -150,7 +157,7 @@ export function workshopLabel(x, z, h) {
       ? "E3 · Ramp"
       : "E3 · Workshops";
 }
-export function workshopWalls(walls) {
+export function workshopWalls(walls: Walls) {
   const guard = walls.between(-1.73, upper + 1.685);
   guard.poly([
     [west, 14.087],

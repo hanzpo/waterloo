@@ -1,9 +1,11 @@
+import type { MeshStandardMaterial } from "three";
+import type { CanvasTexture } from "three";
 import { canvas } from "./build.ts";
 
 // Each UV island ends inside its own frame. The two residences use the
 // same 1K sheet for their recessed sashes, fixed doors and printed signs.
-let joinery;
-export function kingFinish(material) {
+let joinery: CanvasTexture;
+export function kingFinish(material: MeshStandardMaterial) {
   joinery ??= canvas(1024, 1024, draw);
   joinery.flipY = false;
   joinery.userData.sharedCampus = true;
@@ -11,29 +13,49 @@ export function kingFinish(material) {
   material.color.set(0xffffff);
 }
 
-function draw(g) {
+function draw(g: CanvasRenderingContext2D) {
   const steel = "#babbb6",
     silver = "#dcdfdc",
     graphite = "#303335",
     bronze = "#3e302a";
-  function wash(top, base, y, h) {
+  function wash(top: string, base: string, y: number, h: number) {
     const paint = g.createLinearGradient(0, y, 0, y + h);
     paint.addColorStop(0, top);
     paint.addColorStop(1, base);
     return paint;
   }
-  function fill(col, x, y, w, h) {
+  function fill(
+    col: string | CanvasGradient,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ) {
     g.fillStyle = col;
     g.fillRect(x, y, w, h);
   }
-  function text(s, x, y, width, size, col = "#f4eee3") {
+  function text(
+    s: string,
+    x: number,
+    y: number,
+    width: number,
+    size: number,
+    col = "#f4eee3",
+  ) {
     g.fillStyle = col;
     g.font = "bold " + size + "px Arial";
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(s, x, y, width);
   }
-  function tile(x, y, w, h, col, fn) {
+  function tile(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    col: string,
+    fn: () => void,
+  ) {
     g.save();
     g.translate(x, y);
     g.beginPath();
@@ -47,7 +69,14 @@ function draw(g) {
   }
   const shades = [0, 0.57, 0.9, 0.34, 0.73, 0.64, 0.18, 0.48];
   const sky = ["#738895", "#81949f", "#586d79", "#97a3a8"];
-  function lite(x, y, w, h, i, shade = 0) {
+  function lite(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    i: number,
+    shade = 0,
+  ) {
     fill(graphite, x, y, w, h);
     fill(
       wash(sky[i % 4], i % 3 === 0 ? "#253437" : "#455051", y, h),

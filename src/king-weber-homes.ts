@@ -1,9 +1,10 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { eight, stoop } from "./king-weber-grade.ts";
 import { apron, belt, shell } from "./king-weber-lots.ts";
 
 const shades = [0xe5e3d7, 0xb3b6b8, 0xfffdfa, 0xcccecf, 0xeeeeec];
 
-function pitched(main, width, rear, front, ridge, rearGable = true) {
+function pitched(main: FrontageMesh, width: number, rear: number, front: number, ridge: number, rearGable = true) {
   const p = eight.point;
   const mid = width / 2;
   const h = 6.53;
@@ -17,7 +18,7 @@ function pitched(main, width, rear, front, ridge, rearGable = true) {
   }
 }
 
-function porch(main, front) {
+function porch(main: FrontageMesh, front: Frontage) {
   const { left, right, depth, run, rise, steps } = stoop;
   for (let i = 0; i < steps; i++) {
     const l = i ? right + (i - 1) * run : left;
@@ -33,7 +34,7 @@ function porch(main, front) {
   front.panel(4.12, 5.19, steps * rise, 3.01, "porchDoor", 0.021);
 }
 
-export function columbiaEight(main) {
+export function columbiaEight(main: FrontageMesh) {
   const p = eight.point;
   const ring = [[0, 0], [9.36, 0], [9.36, -2.58], [13.21, -2.58], [13.21, -6],
     [16.04, -6], [16.04, -25.41], [0, -25.41]].map(([u, v]) => p(u, v));
@@ -68,7 +69,7 @@ export function columbiaEight(main) {
   porch(main, main.face(ring[0], ring[1]));
 }
 
-export function highNine(main) {
+export function highNine(main: FrontageMesh) {
   const corners = [[1773.52, -578.1], [1773.7, -555.83], [1787.08, -555.94], [1786.9, -578.21]];
   shell(main, corners, 6.82, "brown");
   main.cap(corners, 6.82);
@@ -103,13 +104,13 @@ export function highNine(main) {
   }
 }
 
-export function highFive(main) {
+export function highFive(main: FrontageMesh) {
   const start = [1848.1, -743.6], end = [1835.2, -702.7];
   const f = main.face(start, end);
   const rear = main.face(f.point(f.length, -9.24), f.point(0, -9.24));
   const half = f.length / 2;
   for (const [x, high] of [[0, 5.64], [half, 6.24]]) {
-    for (const [line, l] of [[f, x], [rear, half - x]]) {
+    for (const [line, l] of [[f, x], [rear, half - x]] as [Frontage, number][]) {
       line.bays(l, l + half, -0.035, high, 6, 2, "buff");
       line.panel(l, l + half, high - 0.54, high, "shingles", 0.043);
       line.stop(l, l + half);

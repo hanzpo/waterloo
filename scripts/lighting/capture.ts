@@ -1,5 +1,6 @@
 // Bake from the complete, unculled scene including the original GLBs.
 // No graphics context, view-dependent LODs, local server or browser needed.
+import type { BufferGeometry, Matrix4 } from "three";
 import { offlineWorld } from "../offline-world.ts";
 import {
   openSync,
@@ -29,11 +30,11 @@ try {
     const v = group.position.clone(),
       mat = group.matrix.clone();
     // Multiple instances in a draw call can be many metres apart.
-    function include(g, matrix) {
+    function include(g: BufferGeometry, matrix: Matrix4) {
       const a = g.getAttribute("position");
       const index = g.index;
       if (!g.boundingBox) g.computeBoundingBox();
-      const { min, max } = g.boundingBox.clone().applyMatrix4(matrix);
+      const { min, max } = g.boundingBox!.clone().applyMatrix4(matrix);
       if (
         min.x > hi[0] + 3 ||
         max.x < lo[0] - 3 ||
@@ -43,7 +44,7 @@ try {
         max.z < lo[2] - 3
       )
         return;
-      const tri = [];
+      const tri: any[] = [];
       for (let i = 0; i < (index?.count ?? a.count); i += 3) {
         for (let j = 0; j < 3; j++)
           v.fromBufferAttribute(a, index ? index.getX(i + j) : i + j)
@@ -78,7 +79,7 @@ try {
       if (o.isInstancedMesh) {
         // The display lists are compacted around the current camera.
         // Baking needs the complete original set even off screen.
-        const matrices = o.userData.bakeMatrices ?? o.instanceMatrix.array;
+        const matrices = o.userData.bakeMatrices ?? o.instanceMatrix!.array;
         for (let i = 0; i < matrices.length; i += 16) {
           mat.fromArray(matrices, i);
           include(o.geometry, mat.premultiply(o.matrixWorld));
@@ -90,7 +91,7 @@ try {
     closeSync(file);
   }
   // Share the fixture locations with the actual ceiling geometry.
-  const emitters = [];
+  const emitters: number[][] = [];
   if (name === "physics") {
     const { physicsLights } = await import("../../src/physics-lighting.ts");
     for (const [x, y, z, w, d, flux] of physicsLights)
@@ -107,7 +108,7 @@ try {
     }
     for(const site of stairCorners){
       const {lights,clean,strips}=cornerLighting(site);
-      function fixture(u,y,v,flux,tint,radius){
+      function fixture(u: number,y: number,v: number,flux: number,tint: number,radius: number){
         const [x,z]=courtPoint(u,v);
         emitters.push([x,y,z,flux,tint,radius]);
       }

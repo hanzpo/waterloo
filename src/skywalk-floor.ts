@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { shopDatum } from "./east-grade.ts";
 import { onPlan } from "./plan.ts";
 import { flight, levelAt, stairEdges } from "./levels.ts";
@@ -135,13 +136,13 @@ export const columns = [
   link.at(32.39, 22.446),
 ];
 
-export function skyWalls(walls) {
+export function skyWalls(walls: Walls) {
   const low = walls.between(-1.7, 3.724);
   for (const [x, z] of columns) low.add([x, z], [x, z], 0.642);
   low.add([305.011, 35.977], [305.011, 37.685], 0.383, false);
   low.add([306.47, 35.46], [307.948, 35.46], 0.32, false);
   low.add([304.517, 41.003], [304.625, 43.706], 0.043);
-  const line = (layer, list, high = true, r = 0.052) => {
+  const line = (layer: Walls, list: number[], high = true, r = 0.052) => {
     for (let i = 2; i < list.length; i += 2)
       layer.add([list[i - 2], list[i - 1]], [list[i], list[i + 1]], r, high);
   };
@@ -199,7 +200,7 @@ export function skyWalls(walls) {
       false,
     );
 }
-export function skyY(x, z, h) {
+export function skyY(x: number, z: number, h: any) {
   if (x < 289.71 || x > 373 || z < 3.38 || z > 40.997) return;
   if (z >= 35.137 && x < 304.53) {
     if (x <= 293.313 && Math.abs(h - shop) > 1.56) return;
@@ -212,7 +213,7 @@ export function skyY(x, z, h) {
   // The hillside, tracks and paths below keep their separate surfaces.
   if (Math.abs(h - deck) < 1.25 && onPlan(x, z, outline)) return deck;
 }
-export function skyLocation(x, z, h) {
+export function skyLocation(x: number, z: number, h: number) {
   if (skyY(x, z, h) === undefined) return "";
   if (z < 35.137) return "Engineering 5 · 3818 Bridge";
   if (Math.abs(h - court) < 0.07) return "E3 · Ring Road lobby";

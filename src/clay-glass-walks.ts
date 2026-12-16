@@ -1,6 +1,6 @@
 import { gallery, galleryY } from "./clay-glass-floor.ts";
 
-function visit(stops, h = galleryY) {
+function visit(stops: number[][], h = galleryY) {
   const points = stops.map(([u, v]) => gallery.point(u, v));
   return {
     points,

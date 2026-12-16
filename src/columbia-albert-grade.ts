@@ -36,10 +36,10 @@ const survey = [
 
 // The east edge tapers onto the flat city. At the south seam, sample
 // the old straight slope exactly at each new point, including its toe.
-export function joinAlbert({ z, points }) {
+export function joinAlbert({ z, points }: { z: number; points: number[][] }) {
   const start = points.slice(0, -1);
-  const [last, height] = start.at(-1);
-  const [toe] = points.at(-1);
+  const [last, height] = start.at(-1)!;
+  const [toe] = points.at(-1)!;
   const i = Math.max(
     1,
     survey.findIndex(([v]) => v >= z),
@@ -47,7 +47,7 @@ export function joinAlbert({ z, points }) {
   const a = survey[i - 1],
     b = survey[i];
   const first = survey[0][0],
-    end = survey.at(-1)[0];
+    end = survey.at(-1)![0];
   const blend = Math.min(
     1,
     (z - columbiaNorth) / (first - columbiaNorth),
@@ -57,7 +57,7 @@ export function joinAlbert({ z, points }) {
     const ground = Math.max(0, (toe - u) / (toe - last)) * height;
     const y =
       z >= end
-        ? survey.at(-1)[j + 1]
+        ? survey.at(-1)![j + 1]
         : z <= first
           ? survey[0][j + 1]
           : a[j + 1] + ((b[j + 1] - a[j + 1]) * (z - a[0])) / (b[0] - a[0]);

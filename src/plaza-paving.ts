@@ -1,11 +1,19 @@
 // The Plaza retaining wall has two surfaces at the same plan station.
 // Clip each finish to the actual lane triangles and interpolate their
 // vertices, preserving both sides of the step and the shared diagonal.
+import type { Build } from "./build.ts";
+import type { Edge } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { drape, halves } from "./paving.ts";
 import { alleyCut, sections, plazaStair } from "./plaza-grade.ts";
 
-export function plazaFace(b, p, h, m) {
-  const faces = [];
+export function plazaFace(
+  b: Build,
+  p: [number, number, number][] | number[][],
+  h: number,
+  m: MeshStandardMaterial,
+) {
+  const faces: number[] = [];
   for (let i = 2; i < p.length; i++) {
     const [x, , z] = p[0],
       [u, , v] = p[i - 1],
@@ -21,7 +29,12 @@ export function plazaFace(b, p, h, m) {
     );
 }
 
-export function plazaSlab(b, ring, h, m) {
+export function plazaSlab(
+  b: Build,
+  ring: [number[], number[], number[], number[]] | [number, number][],
+  h: number,
+  m: MeshStandardMaterial,
+) {
   // Ordinary street draping stops at the cut for the retaining wall.
   drape(b, ring, h, m);
   const x0 = Math.min(...ring.map((p) => p[0])),
@@ -38,12 +51,16 @@ export function plazaSlab(b, ring, h, m) {
   // The applied strips and pads are convex, ordered clockwise on the map.
   const edges = ring.map(([x, z], i) => {
     const [u, v] = ring[(i + 1) % ring.length];
-    return ([a, , c]) => (u - x) * (c - z) - (v - z) * (a - x);
+    return ([a, , c]: number[]) => (u - x) * (c - z) - (v - z) * (a - x);
   });
-  function triangle(a, c, d) {
+  function triangle(
+    a: [number, number, number],
+    c: [number, number, number],
+    d: [number, number, number],
+  ) {
     let p = [a, c, d];
     for (const edge of edges) {
-      [p] = halves(p, edge);
+      [p as any] = halves(p, edge);
       if (p.length < 3) return;
     }
     plazaFace(b, p, h, m);

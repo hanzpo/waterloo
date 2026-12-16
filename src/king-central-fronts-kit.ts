@@ -1,13 +1,15 @@
+import type { GroundSheet } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { point } from "./king-central-fronts-grade.ts";
 
 export const light = 0xe6dfd1;
 export const iron = 0x343333;
 
-export function boxRing(l, r, n, s) {
+export function boxRing(l: number, r: number, n: number, s: number): [number[], number[], number[], number[]] {
   return [point(l, n), point(l, s), point(r, s), point(r, n)];
 }
 
-export function walls(g, ring, y, top, skin, color, solid = true) {
+export function walls(g: FrontageMesh, ring: number[][], y: number, top: number, skin: string, color?: number, solid = true) {
   return ring.map((a, i) => {
     const b = ring[(i + 1) % ring.length],
       f = g.face(a, b);
@@ -17,34 +19,34 @@ export function walls(g, ring, y, top, skin, color, solid = true) {
   });
 }
 
-export function shell(g, ring, top, skin, color) {
+export function shell(g: FrontageMesh, ring: number[][], top: number, skin: string, color?: number) {
   const sides = walls(g, ring, -0.048, top, skin, color);
   g.cap(ring, top, "roof");
   return sides;
 }
 
-export function deck(g, [height, points]) {
+export function deck(g: FrontageMesh, [height, points]: (number | number[][])[]) {
   g.cap(
-    points.map(([r, s]) => point(r, s)),
-    height,
+    (points as any).map(([r, s]: number[]) => point(r, s)),
+    height as number,
     "lot",
   );
 }
 
-export function apron(sheet, [height, points]) {
+export function apron(sheet: GroundSheet, [height, points]: (number | number[][])[]) {
   sheet.polygon(
-    points.map(([r, s]) => point(r, s)),
-    height,
+    (points as any).map(([r, s]: number[]) => point(r, s)),
+    height as number,
   );
 }
 
-export function plinth(g, l, r, n, s, base, top, skin, cap = skin) {
+export function plinth(g: FrontageMesh, l: number, r: number, n: number, s: number, base: number, top: number, skin: string, cap = skin) {
   const ring = boxRing(l, r, n, s);
   walls(g, ring, base, top, skin, undefined, false);
   g.cap(ring, top, cap);
 }
 
-function hipped(g, ring, eave, crest, y, top, color, trim = light) {
+function hipped(g: FrontageMesh, ring: number[][], eave: number[][], crest: number[][], y: number, top: number, color: number, trim = light) {
   const hood = eave.map(([u, s]) => point(u, s));
   const ridge = crest.map(([u, s]) => point(u, s));
   for (let i = 0; i < 4; i++) {
@@ -56,7 +58,7 @@ function hipped(g, ring, eave, crest, y, top, color, trim = light) {
   g.cap(ridge, top, "shingles", color);
 }
 
-export function hip(g, l, r, n, s, y, top, color, trim, over = 0.29) {
+export function hip(g: FrontageMesh, l: number, r: number, n: number, s: number, y: number, top: number, color: number, trim: number, over = 0.29) {
   const mid = (l + r) / 2,
     cross = (n + s) / 2;
   const d = Math.min(r - l, s - n) * 0.46;
@@ -84,7 +86,7 @@ export function hip(g, l, r, n, s, y, top, color, trim, over = 0.29) {
   );
 }
 
-export function gable(g, f, back, y, top, skin, color, trim = light, over = 0.23) {
+export function gable(g: FrontageMesh, f: Frontage, back: number, y: number, top: number, skin: string, color: number, trim = light, over = 0.23) {
   const p = f.point,
     w = f.length,
     m = w / 2;
@@ -114,25 +116,25 @@ export function gable(g, f, back, y, top, skin, color, trim = light, over = 0.23
   g.wall(p(w + over, over), p(w + over, -back - over), y, y + 0.12, trim);
 }
 
-export function sash(f, u, y, w, h, type = "sash", tint, t) {
+export function sash(f: Frontage, u: number, y: number, w: number, h: number, type = "sash", tint?: number, t?: Frontage) {
   const l = u - w / 2,
     r = u + w / 2;
   f.panel(l, r, y, y + h, type, 0.024, tint);
   if (t) t.box(l - 0.072, r + 0.072, y - 0.098, y, 0, 0.117, "stone", light);
 }
 
-export function vents(g, r, s, y) {
+export function vents(g: FrontageMesh, r: number, s: number, y: number) {
   plinth(g, r - 0.86, r + 0.86, s - 0.63, s + 0.63, y - 0.025, y + 0.76, "vents", "fan");
 }
 
-export function bays(f, count, y, height, type, width = 1.06) {
+export function bays(f: Frontage, count: number, y: number, height: number, type: string, width = 1.06) {
   for (let i = 0; i < count; i++) {
     const shade = [0xf8f7f2, 0xeee4d8, 0xded9d4][i % 3];
     sash(f, ((i + 0.5) * f.length) / count, y, width, height, type, shade);
   }
 }
 
-export function rail(f, start, end, y, height = 1.04, color = iron) {
+export function rail(f: Frontage, start: number, end: number, y: number, height = 1.04, color = iron) {
   const n = Math.ceil((end - start) / 2.09);
   for (let i = 0; i <= n; i++) {
     const a = start + ((end - start) * i) / n;

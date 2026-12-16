@@ -1,3 +1,5 @@
+import type { Building } from "./types.ts";
+import type { Edge } from "./types.ts";
 const walkable = new Set([
   "footway",
   "pedestrian",
@@ -7,7 +9,7 @@ const walkable = new Set([
   "service",
 ]);
 
-function inside(x, z, p) {
+function inside(x: number, z: number, p: any) {
   let c = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
     const [xi, zi] = p[i],
@@ -18,16 +20,16 @@ function inside(x, z, p) {
   return c;
 }
 
-function footprints(buildings) {
+function footprints(buildings: number[][] | Building[]) {
   return buildings
     .map((b) => b[4])
-    .filter((p) => p?.length > 2)
+    .filter((p) => (p as any)?.length > 2)
     .map((p) => {
       let x0 = Infinity,
         z0 = Infinity,
         x1 = -Infinity,
         z1 = -Infinity;
-      for (const [x, z] of p) {
+      for (const [x, z] of p as any) {
         x0 = Math.min(x0, x);
         x1 = Math.max(x1, x);
         z0 = Math.min(z0, z);
@@ -37,7 +39,19 @@ function footprints(buildings) {
     });
 }
 
-export function covered(shapes, x, z) {
+export function covered(
+  shapes:
+    | { p: number[][]; x0: number; z0: number; x1: number; z1: number }[]
+    | {
+        p: number | number[][];
+        x0: number;
+        z0: number;
+        x1: number;
+        z1: number;
+      }[],
+  x: number,
+  z: number,
+) {
   for (const s of shapes)
     if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && inside(x, z, s.p))
       return true;
@@ -46,13 +60,17 @@ export function covered(shapes, x, z) {
 
 // One graph of the surveyed walks, split at shared vertices. Segments that
 // run under a building are dropped, so a route never cuts through a hall.
-export function footwayGraph(paths, buildings = [], exclude = () => false) {
+export function footwayGraph(
+  paths: [string, number[][]][],
+  buildings: number[][] | Building[] = [],
+  exclude: any = () => false,
+) {
   const shapes = footprints(buildings);
-  const index = new Map(),
-    xs = [],
-    zs = [],
-    links = [];
-  const node = (x, z) => {
+  const index = new Map<string, any>(),
+    xs: number[] = [],
+    zs: number[] = [],
+    links: any[] = [];
+  const node = (x: number, z: number) => {
     const key = x + "," + z;
     let i = index.get(key);
     if (i === undefined) {
@@ -64,7 +82,7 @@ export function footwayGraph(paths, buildings = [], exclude = () => false) {
     }
     return i;
   };
-  const open = (ax, az, bx, bz) => {
+  const open = (ax: number, az: number, bx: number, bz: number) => {
     for (const f of [0.2, 0.5, 0.8]) {
       const x = ax + (bx - ax) * f,
         z = az + (bz - az) * f;
@@ -72,7 +90,7 @@ export function footwayGraph(paths, buildings = [], exclude = () => false) {
     }
     return true;
   };
-  const join = (u, v, cost) => {
+  const join = (u: number, v: number, cost: number) => {
     links[u].push(v, cost);
     links[v].push(u, cost);
   };
@@ -88,8 +106,9 @@ export function footwayGraph(paths, buildings = [], exclude = () => false) {
     }
   }
   // Close the small survey gaps where a walk stops short of another one.
-  const cells = new Map(),
-    cell = (x, z) => Math.floor(x / 4) + "," + Math.floor(z / 4);
+  const cells = new Map<string, any>(),
+    cell = (x: number, z: number) =>
+      Math.floor(x / 4) + "," + Math.floor(z / 4);
   for (let i = 0; i < xs.length; i++) {
     const key = cell(xs[i], zs[i]);
     if (!cells.has(key)) cells.set(key, []);
@@ -124,7 +143,7 @@ export function footwayGraph(paths, buildings = [], exclude = () => false) {
     group[s] = g;
     let size = 0;
     while (stack.length) {
-      const u = stack.pop();
+      const u = stack.pop()!;
       size++;
       const l = links[u];
       for (let k = 0; k < l.length; k += 2)
@@ -139,10 +158,10 @@ export function footwayGraph(paths, buildings = [], exclude = () => false) {
     }
     g++;
   }
-  const main = [];
+  const main: number[] = [];
   for (let i = 0; i < n; i++) if (group[i] === largest) main.push(i);
 
-  function nearest(x, z) {
+  function nearest(x: number, z: number) {
     let found = -1,
       d = Infinity;
     for (const i of main) {
@@ -154,7 +173,7 @@ export function footwayGraph(paths, buildings = [], exclude = () => false) {
     }
     return found;
   }
-  function tree(source) {
+  function tree(source: number) {
     const dist = new Float64Array(n).fill(Infinity),
       prev = new Int32Array(n).fill(-1);
     const heap = [[0, source]];
@@ -176,9 +195,12 @@ export function footwayGraph(paths, buildings = [], exclude = () => false) {
     return { source, dist, prev };
   }
   // From any node back to the root of a tree, as campus points.
-  function toRoot({ prev, dist }, from) {
+  function toRoot(
+    { prev, dist }: { prev: Int32Array; dist: Float64Array },
+    from: number,
+  ) {
     if (!Number.isFinite(dist[from])) return null;
-    const out = [];
+    const out: number[][] = [];
     for (let i = from; i >= 0; i = prev[i]) out.push([xs[i], zs[i]]);
     return out;
   }
@@ -194,7 +216,7 @@ export function footwayGraph(paths, buildings = [], exclude = () => false) {
   };
 }
 
-function push(heap, item) {
+function push(heap: number[][], item: any) {
   heap.push(item);
   let i = heap.length - 1;
   while (i > 0) {
@@ -205,9 +227,9 @@ function push(heap, item) {
   }
   heap[i] = item;
 }
-function pop(heap) {
+function pop(heap: number[][]) {
   const top = heap[0],
-    last = heap.pop();
+    last = heap.pop()!;
   if (heap.length) {
     let i = 0;
     for (;;) {
@@ -229,7 +251,7 @@ function pop(heap) {
   return top;
 }
 
-export function routeLength(points) {
+export function routeLength(points: number[][]) {
   let d = 0;
   for (let i = 1; i < points.length; i++)
     d += Math.hypot(

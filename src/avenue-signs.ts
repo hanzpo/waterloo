@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { avenueFittings } from "./avenue-fittings.ts";
 import { avenueWalls } from "./avenue-walls.ts";
 import { planWalls } from "./plan-walk.ts";
@@ -9,15 +10,23 @@ const routes = {
   2675: [12, 19, 29, 202],
   3943: [12, 19, 29, 91, 202],
 };
-function lettering(g, label, x, y, w, h, color) {
+function lettering(
+  g: CanvasRenderingContext2D,
+  label: any,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: string,
+) {
   g.fillStyle = color;
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.font = "bold " + h + "px Arial";
   g.fillText(label, x, y, w);
 }
-function flag(id) {
-  return (g, w, h) => {
+function flag(id: number) {
+  return (g: CanvasRenderingContext2D, w: number, h: number) => {
     g.fillStyle = "#edeee8";
     g.fillRect(0, 0, w, h);
     g.fillStyle = "#194378";
@@ -46,7 +55,7 @@ function flag(id) {
       w * 0.115,
       "#1d3453",
     );
-    for (const [i, n] of routes[id].entries()) {
+    for (const [i, n] of (routes as any)[id].entries()) {
       const x = w * (0.099 + 0.422 * (i % 2)),
         y = h * (0.429 + 0.162 * Math.floor(i / 2));
       g.fillStyle = n === 202 ? "#17694a" : "#244e82";
@@ -67,8 +76,8 @@ function flag(id) {
 }
 
 // Original art for the light boxes, in place of dated ad campaigns.
-function boxPoster(trail) {
-  return (g, w, h) => {
+function boxPoster(trail: boolean) {
+  return (g: CanvasRenderingContext2D, w: number, h: number) => {
     g.fillStyle = trail ? "#b1d8d4" : "#1f3848";
     g.fillRect(0, 0, w, h);
     g.fillStyle = trail ? "#f8ca8c" : "#eb9164";
@@ -135,7 +144,7 @@ function boxPoster(trail) {
   };
 }
 
-export function avenueSigns(b) {
+export function avenueSigns(b: Build) {
   planWalls(b.walls, avenueWalls);
   for (const { plates, stations, adverts, stops } of avenueFittings) {
     for (const [x, z, y, d, name] of plates) {

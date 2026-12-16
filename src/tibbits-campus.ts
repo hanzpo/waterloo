@@ -1,3 +1,6 @@
+import type { Object3D } from "three";
+import type { Car, CityTile, Detail, Edge } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
 import { tibbitsCourts } from "./tibbits-campus-court.ts";
 import { wayID } from "./city-plan.ts";
 import { campusMesh, glass, whites } from "./tibbits-campus-mesh.ts";
@@ -10,7 +13,7 @@ const base = -0.18;
 const parapet = 10.32;
 const white = 0xe6e7e5;
 
-function splitGlazing(f, l, r, sill, top, count) {
+function splitGlazing(f: Frontage, l: number, r: number, sill: number, top: number, count: number) {
   const width = (r - l) / count;
   for (let i = 0; i < count; i++) {
     const x = l + width * i;
@@ -19,7 +22,7 @@ function splitGlazing(f, l, r, sill, top, count) {
   }
 }
 
-function wing(f, roof, count, door, skin = "block") {
+function wing(f: Frontage, roof: number, count: number, door?: number | null, skin = "block") {
   const w = f.length;
   f.bays(0, w, 3.5, roof - 0.18, count, 2, skin, 0, whites);
   f.panel(0, w, roof - 0.18, roof, 0x595b5d);
@@ -36,7 +39,7 @@ function wing(f, roof, count, door, skin = "block") {
   }
 }
 
-function courts(m, walls) {
+function courts(m: ReturnType<typeof campusMesh>, walls: Frontage[]) {
   const garden = m.boundary(courtyard, parapet);
   for (const [i, f] of garden.entries()) {
     f.panel(0, f.length, base, 0.28, "slab");
@@ -72,7 +75,7 @@ function courts(m, walls) {
     [115.4, -77], [116.1, -65.25]], parapet, "slab");
 }
 
-function hospitality(m, near, walls) {
+function hospitality(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campusMesh>, walls: Frontage[]) {
   const top = 11.52;
   const back = walls[7];
   back.panel(0, 52.45, base, 0.34, "slab");
@@ -109,7 +112,7 @@ function hospitality(m, near, walls) {
   m.shell(-0.7, -27.1, 51.25, -6.25, top, 17.08, "siding", "roof");
 }
 
-function welcome(m, near, walls) {
+function welcome(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campusMesh>, walls: Frontage[]) {
   const left = walls[13], front = walls[15], right = walls[17];
   for (const f of [left, front, right, walls[14], walls[16]]) {
     f.panel(0, f.length, base, threshold, "slab");
@@ -130,7 +133,7 @@ function welcome(m, near, walls) {
   }
 }
 
-function library(m, walls) {
+function library(m: ReturnType<typeof campusMesh>, walls: Frontage[]) {
   for (const i of [18, 19, 20]) {
     const f = walls[i];
     f.bays(0, f.length, base, threshold, Math.ceil(f.length / 6), 1, "slab");
@@ -149,7 +152,7 @@ function library(m, walls) {
   m.shell(116.35, -35.5, 148.6, -23.85, parapet, 17.85, "siding", "roof");
 }
 
-function learningCentre(m, near, walls) {
+function learningCentre(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campusMesh>, walls: Frontage[]) {
   const front = walls[21], returnWall = walls[22], east = walls[24];
   const crown = 19.95;
   front.panel(0, 8.5, base, parapet, "lobby");
@@ -192,7 +195,7 @@ function learningCentre(m, near, walls) {
   m.cap(bulkhead, 24.57, "roof", 0xebeff1);
 }
 
-function mainBuilding(group, edges, details) {
+function mainBuilding(group: Object3D, edges: Edge[], details: Detail[]) {
   const m = campusMesh(group, edges), trim = campusMesh(group, edges);
   const walls = m.boundary(perimeter, [
     parapet, parapet, 6.2, 6.2, 6.2, parapet, parapet,
@@ -211,7 +214,7 @@ function mainBuilding(group, edges, details) {
   tibbitsCourts(m, trim);
   plant(m);
   m.finish("Conestoga College, John W. Tibbits Campus");
-  const close = trim.finish("Tibbits Campus sunshades and solar canopy lattice");
+  const close = trim.finish("Tibbits Campus sunshades and solar canopy lattice")!;
   details.push((p, mobile) => {
     const dx = Math.max(2175 - p.x, p.x - 2360, 0);
     const dz = Math.max(72 - p.z, p.z - 162, 0);
@@ -219,13 +222,13 @@ function mainBuilding(group, edges, details) {
   });
 }
 
-const replacements = {
+const replacements: Record<string, number[]> = {
   "5_0": [3554581891],
   "5_-1": [3318364907, 1754531377, 683592535],
   "6_-1": [1214321225],
 };
 
-export function tibbitsCampus(key, data, group, edges, details) {
+export function tibbitsCampus(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[]) {
   const ways = replacements[key];
   if (!ways) return data;
   if (key === "5_0") mainBuilding(group, edges, details);

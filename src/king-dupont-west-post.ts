@@ -1,6 +1,8 @@
+import type { Point } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { bistro, towerSteps, westFronts } from "./king-dupont-west-grade.ts";
 
-function planter(g, f, x, d, width, style) {
+function planter(g: FrontageMesh, f: Frontage, x: number, d: number, width: number, style: string) {
   const half = width / 2, top = style === "juniper" ? 0.38 : 0.745;
   f.box(x - half, x + half, 0.012, top, d - half, d + half, "graphite", "graphite", true);
   f.box(x - half - 0.018, x + half + 0.018, top, top + 0.055, d - half - 0.018, d + half + 0.018, "graphite", "graphite", true);
@@ -11,14 +13,14 @@ function planter(g, f, x, d, width, style) {
     const a = (i + 0.12) * Math.PI / 3;
     const u = Math.cos(a), v = Math.sin(a), l = half + 0.088;
     for (const s of [-1, 1]) {
-      const end = (t) => f.point(x + s * (u * t - v * 0.007), d + s * (v * t + u * 0.007));
+      const end = (t: number) => f.point(x + s * (u * t - v * 0.007), d + s * (v * t + u * 0.007));
       g.wall(end(-l), end(l), top - 0.02, high, style);
     }
   }
   f.deck(x - half, x + half, d - half, d + half, top + 0.238, "leaf");
 }
 
-function gable(g, f, x, w, y, h, d, back, skin, trim) {
+function gable(g: FrontageMesh, f: Frontage, x: number, w: number, y: number, h: number, d: number, back: number, skin: string, trim: string) {
   const left = x - w / 2, right = x + w / 2, p = f.point;
   g.quad(p(left, d), p(right, d), p(x + 0.036, d), p(x - 0.036, d), y, h, skin);
   g.quad(p(right, back), p(left, back), p(x - 0.036, back), p(x + 0.036, back), y, h, skin);
@@ -29,7 +31,7 @@ function gable(g, f, x, w, y, h, d, back, skin, trim) {
   f.deck(x - 0.036, x + 0.036, back, d, h, trim);
 }
 
-function attic(g, f, x, h, width, tall) {
+function attic(g: FrontageMesh, f: Frontage, x: number, h: number, width: number, tall: boolean) {
   const w = width / 2, peak = tall ? h + 4.32 : h + 3.13;
   const top = tall ? h + 1.54 : h + 1.91;
   const skin = tall ? "red" : "postSash";
@@ -46,7 +48,7 @@ function attic(g, f, x, h, width, tall) {
   }
 }
 
-function mansard(g, f, h, width) {
+function mansard(g: FrontageMesh, f: Frontage, h: number | number[], width: number) {
   const a = f.length, p = f.point;
   const low = [p(0), p(a), p(a, -width), p(0, -width)];
   const high = [p(1.43, -1.25), p(a - 1.43, -1.25), p(a - 1.43, 1.25 - width), p(1.43, 1.25 - width)];
@@ -57,7 +59,7 @@ function mansard(g, f, h, width) {
   g.cap(high, 13.43, "roof");
 }
 
-function cornice(f, h) {
+function cornice(f: Frontage, h: number) {
   const w = f.length;
   f.box(0.02, w - 0.02, 4.98, 5.146, 0, 0.105, "brown");
   f.box(0.021, w - 0.021, h - 0.41, h - 0.309, 0, 0.137, "brown");
@@ -65,7 +67,7 @@ function cornice(f, h) {
   f.box(0.014, w - 0.014, h - 0.176, h, 0, 0.272, "brown");
 }
 
-function postFront(g, f, h) {
+function postFront(g: FrontageMesh, f: Frontage, h: number) {
   const w = f.length, b = w - 4.15;
   for (const u of [0.57, b + 0.12]) planter(g, f, u, 0.708, 0.67, "juniper");
   f.bays(0, b, 0, 5.04, 3, 1, "postArch");
@@ -85,14 +87,14 @@ function postFront(g, f, h) {
   attic(g, f, (b + w) / 2, 9.57, 4.22, true);
 }
 
-function postSide(g, f, h) {
+function postSide(g: FrontageMesh, f: Frontage, h: number) {
   f.bays(0, f.length, 0, 5.04, 3, 1, "postArch");
   f.bays(0, f.length, 5.04, h, 3, 1, "postSash");
   cornice(f, h);
   attic(g, f, f.length * 0.45, h, 3.97, true);
 }
 
-function postRear(g, f, h) {
+function postRear(g: any, f: Frontage, h: number) {
   const n = Math.max(2, Math.round(f.length / 3.6));
   f.bays(0, f.length, 0, 4.96, n, 1, "postArch");
   f.bays(0, f.length, 4.96, h, n, 1, "red");
@@ -100,11 +102,11 @@ function postRear(g, f, h) {
   f.box(0.015, f.length - 0.015, h - 0.126, h + 0.03, 0, 0.2, "lead");
 }
 
-function stair(g, f, x, run) {
+function stair(g: any, f: Frontage, x: number, run: { count: number; tread: number; landing: number }) {
   const { width, rise, base } = towerSteps;
   const { count: n, tread, landing } = run;
   const a = x - width / 2, b = x + width / 2;
-  const edge = (i) => i ? landing + (i - 1) * tread : 0;
+  const edge = (i: number) => i ? landing + (i - 1) * tread : 0;
   for (let i = 0; i < n; i++) {
     const y = (n - i) * rise + base;
     const start = edge(i), end = edge(i + 1);
@@ -132,7 +134,7 @@ function stair(g, f, x, run) {
   }
 }
 
-function towerBase(g, f, h, side) {
+function towerBase(g: any, f: Frontage, h: number | number[], side: boolean) {
   const run = side ? towerSteps.dupont : towerSteps.king;
   const w = f.length, x = w / 2, y = run.count * towerSteps.rise + towerSteps.base;
   f.panel(0, w, 0, y, "brown");
@@ -145,7 +147,7 @@ function towerBase(g, f, h, side) {
   stair(g, f, x, run);
 }
 
-function tower(g, f, h, depth) {
+function tower(g: FrontageMesh, f: Frontage, h: number | number[], depth: number) {
   const w = f.length, p = f.point;
   const q = [p(0), p(w), p(w, -depth), p(0, -depth)];
   const peak = [p(w / 2 - 0.12, 0.12 - depth / 2), p(w / 2 + 0.12, 0.12 - depth / 2),
@@ -166,13 +168,13 @@ function tower(g, f, h, depth) {
   f.box(w * 0.5 - 0.062, w * 0.5 + 0.062, 21.66, 22.06, -depth / 2 - 0.06, -depth / 2 + 0.06, "iron", "iron", true);
 }
 
-function curtain(f, x, y, w, h, n, depth) {
+function curtain(f: Frontage, x: number, y: number, w: number, h: number, n: number, depth: number) {
   f.bays(x, x + w, y, y + 0.7, n, 1, "spandrel", depth);
   f.bays(x, x + w, y + 0.7, y + h, n, 1, "vision", depth);
   f.box(x, x + w, y + 0.643, y + 0.738, depth, depth + 0.04, "iron");
 }
 
-function frameBar(g, f, x, d, v, low, high, width) {
+function frameBar(g: FrontageMesh, f: Frontage, x: number, d: number, v: number, low: number, high: number, width: number) {
   const r = width / 2, p = f.point;
   const bottom = [p(x - r, d + r), p(x + r, d + r), p(x + r, d - r), p(x - r, d - r)];
   const top = [p(x - r, v + r), p(x + r, v + r), p(x + r, v - r), p(x - r, v - r)];
@@ -182,12 +184,12 @@ function frameBar(g, f, x, d, v, low, high, width) {
   }
 }
 
-function bistroSets(g) {
+function bistroSets(g: FrontageMesh) {
   const base = 0.019, { chair, height } = bistro;
   for (const [i, [r, s]] of bistro.tables.entries()) {
     const f = g.face(westFronts.point(r - 0.5, s), westFronts.point(r + 0.5, s));
     const top = i ? "wood" : "graphite";
-    const rim = [];
+    const rim: Point[] = [];
     for (let j = 0; j < 12; j++) {
       const angle = Math.PI / 6 * j;
       rim.push(f.point(0.5 + 0.334 * Math.sin(angle), 0.334 * Math.cos(angle)));
@@ -221,7 +223,7 @@ function bistroSets(g) {
   }
 }
 
-function addition(g, f, h) {
+function addition(g: FrontageMesh, f: Frontage, h: number) {
   bistroSets(g);
   const w = f.length, p = f.point, depth = 1.53;
   planter(g, f, 3.89, 1.481, 0.88, "flower");
@@ -245,12 +247,12 @@ function addition(g, f, h) {
   f.panel(2.318, 0.984, 2.564, 3.898, "seal", 0.846);
 }
 
-function link(g, f, h) {
+function link(g: any, f: Frontage, h: number) {
   f.bays(0, f.length, 0, h, Math.max(2, Math.round(f.length / 1.65)), 3, "vision");
   for (const y of [4.06, 8.16]) f.box(0.01, f.length - 0.01, y, y + 0.23, 0, 0.076, "iron");
 }
 
-function glassNorth(g, f, h) {
+function glassNorth(g: FrontageMesh, f: Frontage, h: number) {
   const n = 7, width = f.length / n;
   f.bays(0, f.length, 0, h, n, 3, "zinc");
   for (let i = 0; i < n; i++) {
@@ -264,20 +266,20 @@ function glassNorth(g, f, h) {
   }
 }
 
-export function postOffice(add, plant) {
+export function postOffice(add: (way: number, front: number, back: number, north: number, south: number, height: number, skin: string, faces?: any, roof?: any, bevel?: number) => void, plant: (g: FrontageMesh, x: any, z: any, y: any, w: number, d: number, h: number) => void) {
   const office = 3445701879, infill = 1760824693;
   add(infill, -16.72, -50.43, 850.83, 861.25, 13.62, "zinc", { front: addition, north: glassNorth },
-    (g, f, h, width) => {
+    (g: FrontageMesh, f: Frontage, h: number | number[], width: number) => {
       f.deck(0, f.length, -width, 0, h, "roof");
       for (const x of [-24, -29.9, -38.1, -44.6]) plant(g, x, 854.4, h, 2.18, 2.16, 1.14);
     });
-  add(infill, -44.28, -50.43, 861.25, 868.37, 13.62, "zinc", { front: link });
-  add(infill, -18.5, -44.28, 861.25, 863.72, 9.91, "zinc", { front: link }, (g, f, h, width) => {
+  (add as any)(infill, -44.28, -50.43, 861.25, 868.37, 13.62, "zinc", { front: link });
+  add(infill, -18.5, -44.28, 861.25, 863.72, 9.91, "zinc", { front: link }, (g: any, f: Frontage, h: number | number[], width: number) => {
     f.deck(0, f.length, -width, 0, h, "spandrel");
   });
   add(office, -16.22, -28.26, 863.72, 877.34, 9.57, "red", { front: postFront }, mansard);
   add(office, -28.26, -42.2, 863.72, 873.43, 9.57, "red", { back: postSide }, mansard);
-  add(office, -28.26, -42.2, 873.43, 881.91, 5.67, "red", { south: postRear, back: postRear });
+  (add as any)(office, -28.26, -42.2, 873.43, 881.91, 5.67, "red", { south: postRear, back: postRear });
   add(office, -19.55, -28.26, 877.34, 880.57, 9.57, "red", { south: postSide }, mansard);
-  add(office, -14.91, -19.55, 877.34, 882.17, 9.57, "red", { front: towerBase, south: (g, f, h) => towerBase(g, f, h, true) }, tower);
+  add(office, -14.91, -19.55, 877.34, 882.17, 9.57, "red", { front: towerBase, south: (g: any, f: Frontage, h: number | number[]) => towerBase(g, f, h, true) }, tower);
 }

@@ -1,15 +1,17 @@
+import type { Group } from "three";
+import type { Detail, Edge } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { frontageMesh } from "./king-student-mesh.ts";
 import { daniel, shelters } from "./grt-market-seats.ts";
 
-let metal, glass;
+let metal: MeshStandardMaterial, glass: MeshStandardMaterial;
 const images = { white: [0, 0, 1, 1] };
 const profile = [
   [-0.735, 2.317], [-0.472, 2.452], [-0.194, 2.508], [0.194, 2.508],
   [0.472, 2.452], [0.735, 2.317],
 ];
 
-export function roadsideShelters(key, group, edges, details) {
+export function roadsideShelters(key: string, group: Group, edges: Edge[], details: Detail[]) {
   metal ??= new MeshStandardMaterial({ vertexColors: true, roughness: 0.54, metalness: 0.32 });
   glass ??= new MeshStandardMaterial({
     color: 0x8cabb2, roughness: 0.22, transparent: true, opacity: 0.26,
@@ -58,8 +60,8 @@ export function roadsideShelters(key, group, edges, details) {
     frame.wall(point(-end, 0.735), point(end, 0.735), 2.297, 2.317, enamel);
     frame.wall(point(end, -0.735), point(-end, -0.735), 2.297, 2.317, enamel);
   }
-  const structure = frame.finish(long ? "Daniel Avenue shelter" : "Farmers Market Road shelters");
-  const glazing = panels.finish(long ? "Daniel Avenue windbreaks" : "Market windbreaks");
+  const structure = frame.finish(long ? "Daniel Avenue shelter" : "Farmers Market Road shelters")!;
+  const glazing = panels.finish(long ? "Daniel Avenue windbreaks" : "Market windbreaks")!;
   glazing.castShadow = false;
   const [x, z] = long ? daniel.point(0, 0) : [1078, -4300];
   details.push((p, phone) => {

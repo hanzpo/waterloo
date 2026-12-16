@@ -4,22 +4,29 @@
 import { MeshStandardMaterial } from "three";
 import { canvas } from "./build.ts";
 
-function paint(g, w, h) {
+function paint(g: CanvasRenderingContext2D, w: number, h: number) {
   const chalk = "#d7d7d0",
     amber = "#ecd38d",
     sky = "#8db9ca";
   const blue = "#20497c",
     black = "#333437",
     red = "#a1373c";
-  function stroke(colour, width, ...points) {
+  function stroke(colour: string, width: number, ...points: number[][]) {
     g.strokeStyle = colour;
     g.lineWidth = width;
     g.beginPath();
-    g.moveTo(...points[0]);
-    for (let i = 1; i < points.length; i++) g.lineTo(...points[i]);
+    g.moveTo(...(points[0] as [number, number]));
+    for (let i = 1; i < points.length; i++)
+      g.lineTo(...(points[i] as [number, number]));
     g.stroke();
   }
-  function label(text, x, y, colour = chalk, size = 14) {
+  function label(
+    text: string,
+    x: number,
+    y: number,
+    colour = chalk,
+    size = 14,
+  ) {
     g.font = "italic " + size + 'px "Bradley Hand", Georgia, serif';
     g.fillStyle = colour;
     g.fillText(text, x, y);
@@ -86,7 +93,7 @@ function paint(g, w, h) {
   for (const [x, y, word] of [
     [102, 213, "K(s)"],
     [197, 212, "G(s)"],
-  ]) {
+  ] as [number, number, string][]) {
     stroke(
       blue,
       1.45,
@@ -128,9 +135,9 @@ function paint(g, w, h) {
   label("ω(F)  =  2", 339, 406, red, 18);
 }
 
-let sheet;
-function panel(l, r, n, s, chalk) {
-  return (b, x, width) => {
+let sheet: MeshStandardMaterial;
+function panel(l: number, r: number, n: number, s: number, chalk: boolean) {
+  return (b: any, x: number, width: number) => {
     if (!sheet)
       sheet = new MeshStandardMaterial({
         map: canvas(640, 448, paint),

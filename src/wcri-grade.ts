@@ -64,7 +64,7 @@ export const landing = {
   y: 6.014,
 };
 const cross = [44.028, 44.158, 46.763, 48.655, 48.806];
-const rail = [
+const rail: [number, boolean][] = [
   [-194.136, false],
   [landing.north, true],
   [landing.south, true],
@@ -138,14 +138,14 @@ export const wcriStations = rows.map(([z, ...row]) => {
   knots.splice(7, 0, ...extras);
   return { z, points: [[x, phillipGrade(z)], ...knots, [832, 0]] };
 });
-export function wcriGrade(x, z) {
+export function wcriGrade(x: number, z: number) {
   if (z < -251.67 || z > -42.18 || x < phillipX(z) || x > 832) return;
   let j = 1;
   while (z > wcriStations[j].z) j++;
   const n = wcriStations[j - 1],
     s = wcriStations[j],
     t = (z - n.z) / (s.z - n.z);
-  const at = (i) => n.points[i][0] * (1 - t) + s.points[i][0] * t;
+  const at = (i: number) => n.points[i][0] * (1 - t) + s.points[i][0] * t;
   let i = 1;
   while (i < n.points.length - 1 && x > at(i)) i++;
   // Match the mesh's NW to SE diagonal, including the longer taper at

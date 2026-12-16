@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -10,11 +11,17 @@ import { axes } from "./plan.ts";
 // An upholstered tub has a curved front valance joining the arms, small
 // inset feet and two much softer pads. Loft the top and front rolls only.
 // Ring order is clockwise from the front left, seen from above.
-function upholstery(cloth, distant) {
-  const p = [],
-    f = [],
-    uv = [];
-  function loft(x, w, rear, front, rings) {
+function upholstery(cloth: boolean, distant: boolean) {
+  const p: number[] = [],
+    f: number[] = [],
+    uv: number[] = [];
+  function loft(
+    x: number,
+    w: number,
+    rear: number,
+    front: number,
+    rings: number[][],
+  ) {
     const n = distant ? 4 : 8;
     let base = p.length / 3;
     for (const [y, inset, shift = 0] of rings) {
@@ -170,7 +177,7 @@ function woven() {
   return new MeshStandardMaterial({ map, roughness: 0.86 });
 }
 
-function coffeeTable(b, x, z, circular) {
+function coffeeTable(b: Build, x: number, z: number, circular: boolean) {
   const colour = 0x292628;
   if (circular) b.pole(x, 0.437, z, 0.936, 0.039, 0xa59583);
   else b.box(x, 0.437, z, 1.097, 0.039, 0.685, 0xa59583);
@@ -184,9 +191,9 @@ function coffeeTable(b, x, z, circular) {
   b.walls.rect(x, z, circular ? 0.794 : 1.097, circular ? 0.794 : 0.685, false);
 }
 
-export function hallSeating(b, centre) {
+export function hallSeating(b: Build, centre: number) {
   const cloth = woven();
-  function chair(x, z, angle, edge = false) {
+  function chair(x: number, z: number, angle: number, edge = false) {
     const { point } = axes(x, z, angle);
     b.shape(
       tub,

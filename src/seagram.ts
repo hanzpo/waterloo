@@ -1,3 +1,5 @@
+import type { Car } from "./types.ts";
+import type { World } from "./world.ts";
 import {
   BufferGeometry,
   Color,
@@ -11,18 +13,24 @@ import { signals, pedestrians } from "./seagram-heads.ts";
 
 // One draw for all lit lenses. Select an index range when a signal
 // changes so the geometry and the bulbs stay in place on the GPU.
-const campusPoint = (x, z) => [x, z];
+const campusPoint = (x: number, z: number): [number, number] => [x, z];
 function optics({
   name,
   signals,
   pedestrians,
   point = campusPoint,
   angle = 0,
+}: {
+  name: string;
+  signals: any;
+  pedestrians: any;
+  point?: (x: any, z: any) => any;
+  angle?: number;
 }) {
-  const points = [],
-    rgb = [],
-    indices = [],
-    phases = [];
+  const points: number[] = [],
+    rgb: number[] = [],
+    indices: any[] = [],
+    phases: number[][] = [];
   const color = new Color();
   // Group by approach and lamp. University is the longer green.
   const directions = [0, 1].map(() => ({
@@ -32,12 +40,12 @@ function optics({
     walk: [],
     hand: [],
   }));
-  function face([u, v, y, d], depth) {
+  function face([u, v, y, d]: number[], depth: number) {
     const [x, z] = point(u, v);
     const a = angle + d * Math.PI * 0.5;
     const c = Math.cos(a),
       s = Math.sin(a);
-    return (target, tint, shape) => {
+    return (target: any, tint: number, shape: number[][]) => {
       color.setHex(tint);
       const start = points.length / 3;
       for (const [dx, dy] of shape) {
@@ -48,7 +56,7 @@ function optics({
         target.push(start, start + i - 1, start + i);
     };
   }
-  const disc = (x, y, r) =>
+  const disc = (x: number, y: number, r: number) =>
     Array.from({ length: 14 }, (_, i) => [
       x + r * Math.cos((i * Math.PI) / 7),
       y + r * Math.sin((i * Math.PI) / 7),
@@ -63,7 +71,15 @@ function optics({
   for (const box of pedestrians) {
     const paint = face(box, 0.127),
       { walk, hand } = directions[box[3] % 2];
-    function stroke(to, tint, x, y, x1, y1, w) {
+    function stroke(
+      to: any,
+      tint: number,
+      x: number,
+      y: number,
+      x1: number,
+      y1: number,
+      w: number,
+    ) {
       const s = (0.5 * w) / Math.hypot(x1 - x, y1 - y);
       const u = (y1 - y) * s,
         v = (x - x1) * s;
@@ -110,13 +126,13 @@ function optics({
       stroke(walk, white, x, y, a, b, w);
   }
   const [drive, avenue] = directions;
-  function phase(a, b, c, d) {
+  function phase(a: string, b: string, c: string | null, d: string | null) {
     const first = indices.length;
     indices.push(
-      ...drive[a],
-      ...avenue[b],
-      ...(drive[c] ?? []),
-      ...(avenue[d] ?? []),
+      ...drive[a as keyof typeof drive],
+      ...avenue[b as keyof typeof avenue],
+      ...(drive[c! as keyof typeof drive] ?? []),
+      ...(avenue[d! as keyof typeof avenue] ?? []),
     );
     phases.push([first, indices.length - first]);
   }
@@ -142,25 +158,35 @@ function optics({
   return { lens, phases };
 }
 
-export function installSignalHeads(world, layout) {
+export function installSignalHeads(
+  world: World,
+  layout: {
+    name: any;
+    signals: any;
+    pedestrians: any;
+    point?: (x: any, z: any) => any;
+    angle?: number;
+    key?: any;
+  },
+) {
   const { lens, phases } = optics(layout);
   world.group.add(lens);
   let current = -1;
-  const { center } = lens.geometry.boundingSphere;
-  return (p, clock) => {
+  const { center } = lens.geometry.boundingSphere!;
+  return (p: Car, clock: number) => {
     lens.visible =
       Math.abs(p.x - center.x) < 255 && Math.abs(p.z - center.z) < 255;
     if (!lens.visible) return;
     const next = campusPhase(layout.key, clock);
     if (next === current) return;
     current = next;
-    lens.geometry.setDrawRange(...phases[current]);
+    lens.geometry.setDrawRange(...(phases[current] as [number, number]));
   };
 }
 
 // Separate batches allow each intersection to set its own draw range and
 // remain invisible when the player is several blocks away.
-export function installSeagram(world) {
+export function installSeagram(world: World) {
   const seagram = {
     name: "University & Seagram",
     key: "universitySeagram",
@@ -172,7 +198,7 @@ export function installSeagram(world) {
   const updates = [seagram, ...(world.avenueSignals ?? [])].map((layout) =>
     installSignalHeads(world, layout),
   );
-  return (p, clock) => {
+  return (p: Car, clock: number) => {
     for (const update of updates) update(p, clock);
   };
 }

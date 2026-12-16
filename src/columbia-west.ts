@@ -1,3 +1,5 @@
+import type { Material } from "three";
+import type { Build } from "./build.ts";
 import { columbiaCourts } from "./columbia-courts.ts";
 import { textures as t } from "./build.ts";
 import { ringPaving, interpolate, offsetLine } from "./ring-paving.ts";
@@ -10,8 +12,12 @@ import { columbiaFurniture } from "./columbia-fixtures.ts";
 
 // Disable the superseded linework by way and segment. The park walk to EC1,
 // the north service drive and the Society garage continue beyond this strip.
-export function columbiaWalks(type, line, i) {
-  const [x, z] = line[0];
+export function columbiaWalks(
+  type: string,
+  line: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+  i: number,
+) {
+  const [x, z] = line[0] as any;
   if (type === "secondary") return x === 591.25 && i <= 6;
   if (type === "tertiary") return x === 591.25;
   if (type === "residential") return x === 798.29 && i <= 3;
@@ -32,7 +38,7 @@ export function columbiaWalks(type, line, i) {
   if (x === 413.46) return i >= 3;
   if (x === 623.4) return i >= 30;
   if (z === columbiaEnd && (x === 790.035 || x === 806.115)) return true;
-  if (x === 568.31) return z === -424.08 && line.at(-1)[0] === 584.01;
+  if (x === 568.31) return z === -424.08 && line.at(-1)![0] === 584.01;
   return x === 601.18 || x === 564.15 || x === 555.82;
 }
 
@@ -77,11 +83,12 @@ const le = [
 
 // Each ramp returns to a particular sidewalk edge rather than following
 // the radius of the vehicle lane at a constant offset.
-function roads(b, p) {
+function roads(b: Build, p: ReturnType<typeof ringPaving>) {
   const { slab, band, curb } = p;
-  const asphalt = (points) => slab(points, t.road, 0.013);
-  const pavement = (points) => slab(points, t.path, 0.0215);
-  const walk = (points, width) =>
+  const asphalt = (points: (number[] | undefined)[] | number[][]) =>
+    slab(points, t.road, 0.013);
+  const pavement = (points: number[][]) => slab(points, t.path, 0.0215);
+  const walk = (points: (number[] | undefined)[], width: number) =>
     band(points, offsetLine(points, width), t.path, 0.0215);
 
   // The west approach narrows to the existing rail crossing approach.
@@ -233,7 +240,7 @@ function roads(b, p) {
   band(
     upper,
     offsetLine(upper, 1).map(([x, z], i) =>
-      interpolate(upper[i], [x, z], i < 3 ? 2.53 : 2.27),
+      interpolate(upper[i]!, [x, z], i < 3 ? 2.53 : 2.27),
     ),
     t.path,
     0.0215,
@@ -315,9 +322,14 @@ function roads(b, p) {
   ]);
   // The Lester paving has a 49 mm tread. Feather the concrete from
   // the accessible corner to that height before the common section.
-  function lesterWalk(points) {
+  function lesterWalk(points: number[][]) {
     const tie = {
-      face(vertices, material, uv, index) {
+      face(
+        vertices: number[][],
+        material: Material,
+        uv: number[][],
+        index: number[],
+      ) {
         b.face(
           vertices.map(([x, y, z]) => [
             x,
@@ -406,9 +418,9 @@ function roads(b, p) {
   );
 }
 
-function access(p) {
-  const asphalt = (pts) => p.slab(pts, t.road, 0.007);
-  const walk = (pts) => p.slab(pts, t.path, 0.016);
+function access(p: ReturnType<typeof ringPaving>) {
+  const asphalt = (pts: number[][]) => p.slab(pts, t.road, 0.007);
+  const walk = (pts: number[][]) => p.slab(pts, t.path, 0.016);
   walk([
     [554.94, -461.56],
     [564.27, -461.49],
@@ -471,7 +483,7 @@ function access(p) {
   ]);
 }
 
-export function columbiaWest(b) {
+export function columbiaWest(b: Build) {
   const p = ringPaving(b, eastGrade);
   roads(b, p);
   phillipStreet(b, p);
@@ -482,17 +494,17 @@ export function columbiaWest(b) {
   columbiaFurniture(b);
 }
 
-function markings(p) {
+function markings(p: ReturnType<typeof ringPaving>) {
   const { slab, line, stripe, white, yellow } = p;
   const green = white.clone();
   green.color.set(0x83a96a);
   const rust = white.clone();
   rust.color.set(0xa36744);
   function repeated(
-    a,
-    b,
-    n,
-    depth,
+    a: number[],
+    b: number[],
+    n: number,
+    depth: number,
     duty = 0.5,
     material = white,
     height = 0.027,
@@ -506,14 +518,16 @@ function markings(p) {
         height,
       );
   }
-  function foot(a, b, n, side = 1) {
+  function foot(a: number[], b: number[], n: number, side = 1) {
     // White ladder bars sit outside of a separate two-way cycle crossing.
     // The paired square-dot borders are aligned to each curb tangent.
     repeated(a, b, n, 2.42, 0.51);
-    const parallel = (r) => offsetLine([a, b], r * side);
-    for (const k of [-1.29, 1.29]) line(...parallel(k), 0.082);
+    const parallel = (r: number) => offsetLine([a, b], r * side);
+    for (const k of [-1.29, 1.29])
+      (line as any)(...(parallel(k) as any), 0.082);
     const count = Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 0.81);
-    for (const k of [1.73, 5.15]) repeated(...parallel(k), count, 0.414, 0.49);
+    for (const k of [1.73, 5.15])
+      (repeated as any)(...(parallel(k) as any), count, 0.414, 0.49);
   }
   foot([574.36, -457.53], [575.16, -437.69], 16, 1);
   foot([608.23, -457.76], [607.68, -437.94], 16, -1);
@@ -529,8 +543,10 @@ function markings(p) {
     [lw, -1],
     [le, -1],
   ]) {
-    const arc = edge.filter((q) => q[2] && q[2] < 0.05 && q[1] < -421);
-    const warning = offsetLine(arc, side * 0.646);
+    const arc = (edge as any).filter(
+      (q: number[]) => q[2] && q[2] < 0.05 && q[1] < -421,
+    );
+    const warning = offsetLine(arc, (side as number) * 0.646);
     stripe(warning, 0.491, rust, 0.032);
   }
 
@@ -810,15 +826,18 @@ function markings(p) {
 
 // Crop only the bicycle portion of the shared trail stencil. Its two
 // wheel centres sit on the same grade as the marked approach arrow.
-function crossrides(b, p) {
-  function bike(x, z, u, v, arrow = true) {
-    const point = (a, c) => [x + a * u - c * v, z + a * v + c * u];
+function crossrides(b: Build, p: ReturnType<typeof ringPaving>) {
+  function bike(x: number, z: number, u: number, v: number, arrow = true) {
+    const point = (a: number, c: number): [number, number] => [
+      x + a * u - c * v,
+      z + a * v + c * u,
+    ];
     const ink = {
-      face(verts, m, coords, tri) {
+      face(verts: number[][], m: Material, coords: number[][], tri: number[]) {
         b.face(
           verts,
           m,
-          coords.map(([a, c]) => [
+          coords.map(([a, c]): [number, number] => [
             0.7495 + ((a - x) * u + (c - z) * v) * (0.399 / 1.806),
             0.133 + ((a - x) * v - (c - z) * u) * (0.222 / 0.93),
           ]),

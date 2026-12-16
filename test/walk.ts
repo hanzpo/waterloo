@@ -1,6 +1,13 @@
+import type { Walls } from "../src/motion.ts";
+import type { driveDoors } from "../src/door-motion.ts";
 import assert from "node:assert/strict";
 import { Player } from "../src/motion.ts";
-export function walkBothWays(walls, route, initial = 0, doors) {
+export function walkBothWays(
+  walls: Walls,
+  route: number[][],
+  initial = 0,
+  doors?: ReturnType<typeof driveDoors>,
+) {
   const p = new Player();
   const [a, b] = route[0];
   const tolerance = doors ? 0.095 : 0.062;

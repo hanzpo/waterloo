@@ -1,3 +1,6 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
+import type { Flight } from "./levels.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { first } from "./mc-floor.ts";
 import { onAcademicFloor } from "./math-link.ts";
@@ -115,8 +118,8 @@ export const wells = [
   const s = i === 0 ? 1 : -1;
   const a = outer + 0.779 * s,
     b = back - 0.779 * s;
-  const returns = [],
-    flights = [];
+  const returns: number[] = [],
+    flights: Flight[] = [];
   for (let j = from; j < 3; j++) {
     const y = chemistryLevels[j],
       h = chemistryLevels[j + 1],
@@ -129,7 +132,7 @@ export const wells = [
   }
   return { ...well, a, b, s, flights, returns };
 });
-export function wellAt(x, z) {
+export function wellAt(x: number, z: number) {
   return wells.find(
     ({ left, right, outer, back, s }) =>
       (x - left) * s >= 0 &&
@@ -138,7 +141,7 @@ export function wellAt(x, z) {
       (back - z) * s >= 0,
   );
 }
-function stairY(w, x, z, y) {
+function stairY(w: any, x: number, z: number, y: any) {
   for (const f of w.flights) {
     const value = f.sample(x, z, y);
     if (value !== undefined) return value;
@@ -216,18 +219,18 @@ const entryWidths = wells.map((w) => [
   w.start - w.s * 0.047,
   w.back,
 ]);
-function boundaries(level) {
-  const sides = [];
+function boundaries(level: number) {
+  const sides: number[][] = [];
   for (const [l, r, n, s] of halls[level])
     sides.push([l, n, l, s], [r, n, r, s], [l, n, r, n], [l, s, r, s]);
   const gaps = [...portals[level]];
   for (let i = 0; i < wells.length; i++)
     if (level >= wells[i].from) gaps.push(entryWidths[i]);
-  const result = [];
+  const result: [number, number][][] = [];
   for (const edge of sides) {
     const axis = edge[0] === edge[2] ? 1 : 0,
       line = edge[1 - axis];
-    const pos = (u) => (axis ? [line, u] : [u, line]);
+    const pos = (u: number): [number, number] => (axis ? [line, u] : [u, line]);
     let pieces = [[edge[axis], edge[axis + 2]]];
     for (const other of [...sides, ...gaps]) {
       if (
@@ -251,20 +254,20 @@ function boundaries(level) {
 }
 export const corridors = halls.map((_, i) => boundaries(i));
 
-export function inTunnel(x, z, y) {
+export function inTunnel(x: number, z: number, y: any) {
   if (x < 82.097 || x > 110.52 || z < -87.79 || z > -83.591) return false;
   if (x < 89.817) return y < -0.865;
   return y < -4.142;
 }
-function within(x, z, rect) {
+function within(x: number, z: number, rect: number[]) {
   return x >= rect[0] && x <= rect[1] && z >= rect[2] && z <= rect[3];
 }
-function floorIndex(y) {
+function floorIndex(y: any) {
   if (y < -4.464) return 0;
   if (y < -0.566 || y === 0) return 1;
   return y < 3.581 ? 2 : 3;
 }
-export function chemistryY(x, z, y = 0) {
+export function chemistryY(x: number, z: number, y: number | Matrix4 = 0) {
   if (x < 82.097 || x > 183.081 || z < -129.046 || z > -25.529) return;
   if (x > lectureCorner[0] && z < lectureCorner[1]) return;
   if (inTunnel(x, z, y)) return tunnelDown.surface(x - 82.614);
@@ -279,7 +282,7 @@ export function chemistryY(x, z, y = 0) {
     if ((w && n >= w.from) || halls[n].some((rect) => within(x, z, rect)))
       return chemistryLevels[n];
   }
-  if (x >= 155.902 && z >= -84.446 && z <= -82.064 && y > 2.563)
+  if (x >= 155.902 && z >= -84.446 && z <= -82.064 && (y as number) > 2.563)
     return x < 155.99 ? third : undefined;
   // Tie the high landing at the road to the low entrance court.
   if (x >= 163.93 && x <= 167.83 && z >= -58.729 && z <= -55.884)
@@ -289,7 +292,7 @@ export function chemistryY(x, z, y = 0) {
   if (onAcademicFloor(x, z, y)) return;
   return chemistryGrade(x, z);
 }
-export function chemistryLabel(x, z, y) {
+export function chemistryLabel(x: number, z: number, y: number) {
   if (inTunnel(x, z, y)) return "MC – C2 · Pedestrian tunnel";
   if (x < 103.415 || x > 156.33 || z < -88 || z > -37.811) return "";
   const w = wellAt(x, z);
@@ -307,7 +310,7 @@ export function chemistryLabel(x, z, y) {
     "Chemistry 2 · Third floor",
   ][n];
 }
-export function chemistryWalls(walls) {
+export function chemistryWalls(walls: Walls) {
   for (let n = 0; n < 4; n++) {
     const floor = walls.between(
       chemistryLevels[n] - 1.178,

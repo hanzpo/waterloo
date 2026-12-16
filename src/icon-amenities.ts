@@ -1,3 +1,7 @@
+import type { Walls } from "./motion.ts";
+import type { BufferGeometry, Color, Material } from "three";
+import type { MeshStandardMaterial } from "three";
+import type { Frame } from "./plan.ts";
 import { CylinderGeometry, SphereGeometry, Vector3 } from "three";
 import { Build, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
@@ -15,6 +19,8 @@ const spindle = new CylinderGeometry(0.5, 0.5, 1, 7);
 const ball = new SphereGeometry(0.5, 9, 6);
 
 class Deck extends Build {
+  declare rails: { add: (a: number[], b: number[], r?: number, high?: boolean, travel?: number) => { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }; rect: (x: number, z: number, w: number, d: number, high?: boolean) => void };
+  declare above: { add: (a: number[], b: number[], r?: number, high?: boolean, travel?: number) => { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }; rect: (x: number, z: number, w: number, d: number, high?: boolean) => void };
   scale = 1;
   h = low;
   frame = Interior.prototype.frame;
@@ -23,17 +29,17 @@ class Deck extends Build {
   partition = Interior.prototype.partition;
   seats = [];
   actions = [];
-  constructor(walls, frame) {
+  constructor(walls: Walls, frame: Frame) {
     super(Infinity);
     this.datum = 0.008;
-    this.walls = floorWalls(walls.between(23.18, 26.646), frame);
+    this.walls = floorWalls(walls.between(23.18, 26.646), frame) as any;
     this.rails = floorWalls(walls.between(23.18, 30.05), frame);
     this.above = floorWalls(walls.between(26.646, 30.05), frame);
   }
-  block(x, z, w, d, high = false) {
+  block(x: number, z: number, w: number, d: number, high = false) {
     this.walls.rect(x, z, w, d, high);
   }
-  shape(g, x, y, z, w, h, d, color, ry, rx, rz, mat) {
+  shape(g: any, x: number, y: number, z: number, w: number, h: number, d: number, color: string | number | Color, ry: number, rx: number, rz: number, mat: Material) {
     if (g.type === "SphereGeometry" && w < 0.21) g = ball;
     if (g.type === "CylinderGeometry" && w < 0.2 && g.parameters.radialSegments === 12)
       g = spindle;
@@ -41,7 +47,7 @@ class Deck extends Build {
   }
 }
 
-function partition(b, x, h, tint, wood) {
+function partition(b: Deck, x: number, h: number, tint: number, wood: MeshStandardMaterial) {
   const a = -3.197, z = -0.583;
   b.partition(x - 0.08, -8.817, x + 0.08, a, tint, h, wood);
   b.partition(x - 0.08, z, x + 0.08, 9.27, tint, h, wood);
@@ -61,7 +67,7 @@ function partition(b, x, h, tint, wood) {
   }
 }
 
-function envelope(b) {
+function envelope(b: Deck) {
   const { oak } = finish();
   for (const [l, r, front, h, n] of [
     [-36.0678, -23.8848, -8.951, low, 6],
@@ -87,7 +93,7 @@ function envelope(b) {
   b.box(-14.933, 6.511, 9.35, 17.832, 0.076, 0.11, graphite);
   for (const [x, tint] of [[-23.8848, 0x946349], [-5.9712, 0x494849], [5.9712, 0x524943]])
     partition(b, x, high, tint, oak);
-  for (const [x, side, surface] of [[-23.8848, 1, "timber"], [-5.9712, 1, "ash"], [5.9712, -1, "ash"]]) {
+  for (const [x, side, surface] of [[-23.8848, 1, "timber"], [-5.9712, 1, "ash"], [5.9712, -1, "ash"]] as [number, number, string][]) {
     const f = b.frame(x, 0, side * quarter);
     for (const [l, r] of [[-8.815, -3.197], [-0.583, surface === "ash" ? 2.179 : 3.1]]) {
       for (let i = 0; i < 2; i++)
@@ -118,7 +124,7 @@ function envelope(b) {
   for (const x of [-4.405, -2.516, 0, 2.461, 4.75]) b.downlight(x, 3.294);
 }
 
-export function installAmenities(build) {
+export function installAmenities(build: Build) {
   const frame = amenityFrame();
   const b = new Deck(build.walls, frame);
   envelope(b);
@@ -141,12 +147,12 @@ export function installAmenities(build) {
   for (const mesh of group.children) mesh.castShadow = false;
   build.group.add(group);
   for (const p of [...b.seats, ...b.actions]) {
-    [p.x, p.z] = frame.point(p.x, p.z);
-    p.y = amenityLevel + (p.y ?? 0);
-    if (!p.approach) continue;
-    p.angle += frame.angle;
-    p.id = "ICON/8/" + p.id.slice(5);
-    p.approach = [...frame.point(...p.approach), amenityLevel + p.approach[2]];
+    [(p as any).x, (p as any).z] = frame.point((p as any).x, (p as any).z);
+    (p as any).y = amenityLevel + ((p as any).y ?? 0);
+    if (!(p as any).approach) continue;
+    (p as any).angle += frame.angle;
+    (p as any).id = "ICON/8/" + (p as any).id.slice(5);
+    (p as any).approach = [...frame.point(...((p as any).approach as [any])), amenityLevel + (p as any).approach[2]];
   }
   return { group, actions: b.actions, seats: b.seats };
 }

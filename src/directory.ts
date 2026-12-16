@@ -2,7 +2,7 @@ import { conestogaShops } from "./conestoga-shops.ts";
 import { shopFront } from "./plaza-floor.ts";
 // Placements in metres, measured at the frontage. Angles point out of the
 // doorway. Names follow the plaza survey snapshot. Prices are game values.
-function shop(name, kind, paint, ink, menu, subtitle = "") {
+function shop(name: string, kind: string, paint: string, ink: string, menu: [string, number][], subtitle = "") {
   return {
     name,
     kind,
@@ -12,7 +12,7 @@ function shop(name, kind, paint, ink, menu, subtitle = "") {
     subtitle,
   };
 }
-const cafe = (n, c, d, item, s) =>
+const cafe = (n: string, c: string, d: string, item: string, s?: string) =>
   shop(
     n,
     "coffee",
@@ -25,7 +25,7 @@ const cafe = (n, c, d, item, s) =>
     ],
     s,
   );
-const dine = (n, c, d, a, b, s) =>
+const dine = (n: string, c: string, d: string, a: string, b: string, s?: string) =>
   shop(
     n,
     "kitchen",
@@ -38,7 +38,7 @@ const dine = (n, c, d, a, b, s) =>
     ],
     s,
   );
-const retail = (n, c, d, a, b, s) =>
+const retail = (n: string, c: string, d: string, a: string, b: string, s?: string) =>
   shop(
     n,
     "retail",
@@ -50,8 +50,8 @@ const retail = (n, c, d, a, b, s) =>
     ],
     s,
   );
-const desk = (n, c, d, info) => shop(n, "desk", c, d, [], info);
-const tea = (n, c, d, a, b, s) =>
+const desk = (n: string, c: string, d: string, info: string) => shop(n, "desk", c, d, [], info);
+const tea = (n: string, c: string, d: string, a: string, b: string, s: string) =>
   shop(
     n,
     "tea",
@@ -63,7 +63,7 @@ const tea = (n, c, d, a, b, s) =>
     ],
     s,
   );
-const oven = (n, c, d, a, b, s) =>
+const oven = (n: string, c: string, d: string, a: string, b: string, s?: string) =>
   shop(
     n,
     "oven",
@@ -75,7 +75,7 @@ const oven = (n, c, d, a, b, s) =>
     ],
     s,
   );
-const noodle = (n, c, d, a, b, s) =>
+const noodle = (n: string, c: string, d: string, a: string, b: string, s: string) =>
   shop(
     n,
     "noodle",
@@ -87,7 +87,7 @@ const noodle = (n, c, d, a, b, s) =>
     ],
     s,
   );
-const pub = (n, c, d, a, b, s) =>
+const pub = (n: string, c: string, d: string, a: string, b: string, s?: string) =>
   shop(
     n,
     "pub",
@@ -99,8 +99,8 @@ const pub = (n, c, d, a, b, s) =>
     ],
     s,
   );
-const plaza = [];
-function shopUnit(id, store) {
+const plaza: any[] = [];
+function shopUnit(id: string, store: ReturnType<typeof shop>) {
   plaza.push({
     id,
     ...shopFront(id),
@@ -768,7 +768,7 @@ const slc = [
       { title: "Granola bar", cost: 4 },
       { title: "Soda", cost: 2.5 },
       { title: "Bread for the geese", cost: 3, bread: 8 },
-    ],
+    ] as [{ title: string; cost: number }, { title: string; cost: number }, { title: string; cost: number; bread: number }],
   },
   desk("W Print", "231f20", "ffd24c", "Self-serve printing"),
   tea(
@@ -837,9 +837,9 @@ const slc = [
   ),
   desk("Turnkey Desk", "222526", "ffcc36", "Campus information"),
 ];
-function groceries(name, paint, a, b) {
+function groceries(name: string, paint: string, a: string, b: string) {
   const market = retail(name, paint, "ffffff", a, b, "Groceries");
-  market.menu.push({ title: "Bread for the geese", cost: 3, bread: 8 });
+  (market.menu as any[]).push({ title: "Bread for the geese", cost: 3, bread: 8 });
   return market;
 }
 
@@ -907,7 +907,7 @@ export const outlets = {
   MC: [
     cafe("Math C&D", "412437", "ffa2cc", "Chocolate donut", "MathSoc"),
     { ...gear, name: "W Store Essentials" },
-  ],
+  ] as [ReturnType<typeof shop>, { name: string; kind: string; paint: string; ink: string; menu: { title: string; cost: number }[]; subtitle: string }],
   LIB: [
     cafe(
       "Browsers Café",

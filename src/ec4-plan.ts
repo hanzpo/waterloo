@@ -18,7 +18,7 @@ export const climbs = [
 ];
 // Horizontal turns between stair flights.
 // prettier-ignore
-export const landings = [
+export const landings: [number, number[][]][] = [
   [5.565,[[1.391,14.175],[1.391,17.122],[0.107,17.122],[0.107,14.175]]],
   [5.565,[[76.215,17.125],[76.215,14.178],[77.499,14.178],[77.499,17.125]]],
   [4.6523,[[37.435,13.063],[37.435,14.849],[35.689,14.849],[35.689,13.063]]],
@@ -26,7 +26,7 @@ export const landings = [
 ];
 // Door, x, z, level, yaw, clear frame and finish.
 // prettier-ignore
-export const entries = [
+export const entries: [string, number, number, number, number, number, string][] = [
   ["East walk",77.236,12.7205,3.557,2.4034,1.171,"street"],
   ["West walk",0.37,18.5795,3.557,5.545,1.171,"street"],
   ["South hall",41.805,33.15,3.557,0,1.145,"street"],
@@ -67,7 +67,7 @@ export const entries = [
 ];
 // Plates over staff and service doors.
 // prettier-ignore
-export const offices = [
+export const offices: [string, number, number, number, number][] = [
   ["1903",41.105,11.821,3.557,0],
   ["1001",31.048,7.305,3.557,-1.5708],
   ["1101",43.749,8.129,3.557,0],
@@ -160,7 +160,7 @@ export const offices = [
 ];
 // Room, west, north, level, east, south.
 // prettier-ignore
-export const rooms = [
+export const rooms: [string, number, number, number, number, number][] = [
   ["1048",30.252,16.397,3.557,39.798,20.961],
   ["1054",39.809,16.391,3.557,47.071,20.841],
   ["1104",47.072,16.396,3.557,54.848,25.228],

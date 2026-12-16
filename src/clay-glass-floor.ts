@@ -15,7 +15,7 @@ export const galleryDoors = [
 
 // The gallery sits on the transition from Silver Lake to the elevated
 // city tiles. Form one level plinth without changing the rail embankment.
-export function galleryGround(x, z, y) {
+export function galleryGround(x: number, z: number, y: number) {
   if (x < 933 || x > 1036 || z < 1196 || z > 1300) return y;
   const [u, v] = gallery.local(x, z);
   if (u + v * 0.282 < -33.4) return y;
@@ -43,7 +43,7 @@ const towerPlan = [
   [24.9, 7.88],
 ];
 
-function inside(u, v) {
+function inside(u: number, v: number) {
   return (
     (u >= -28.05 && u <= 26.19 && v >= -8.67 && v <= 4.08) ||
     (u >= 6.126 && u <= 26.19 && v >= -9.55 && v < -8.67) ||
@@ -54,7 +54,7 @@ function inside(u, v) {
   );
 }
 
-export function galleryLevel(x, z) {
+export function galleryLevel(x: number, z: number) {
   if (x < 955 || x > 1015 || z < 1210 || z > 1291) return;
   const [u, v] = gallery.local(x, z);
   if (inside(u, v)) return galleryY;
@@ -78,7 +78,7 @@ export function galleryLevel(x, z) {
   }
 }
 
-export function galleryName(x, z) {
+export function galleryName(x: number, z: number) {
   if (x < 955 || x > 1015 || z < 1210 || z > 1291) return;
   const [u, v] = gallery.local(x, z);
   if (!inside(u, v)) return;
@@ -93,7 +93,7 @@ export function galleryName(x, z) {
     : "Keith & Winifred Shantz Gallery";
 }
 
-export function galleryCeiling(x, z) {
+export function galleryCeiling(x: number, z: number) {
   if (x < 955 || x > 1015 || z < 1210 || z > 1291) return;
   const [u, v] = gallery.local(x, z);
   if (u > -20.5 && u < 16.6 && v > 16.2 && v < 20.1) return galleryY + 3.57;
@@ -111,7 +111,7 @@ const benches = [
   [16.762, 18.023, 1],
 ];
 
-export function gallerySeatNear(x, z, y) {
+export function gallerySeatNear(x: number, z: number, y: number) {
   if (
     x < 962 ||
     x > 1007 ||

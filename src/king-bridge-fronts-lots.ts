@@ -1,8 +1,10 @@
+import type { GroundSheet } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { onPlan } from "./plan.ts";
 
 // 2024 Waterloo ortho. Retain the existing access ribbons, sidewalks and
 // parking cores. Only the unpaved gaps between them need new asphalt.
-const paving = {
+const paving: Record<string, { asphalt: number[][][]; walks: number[][][] }> = {
   "5_-6": {
     asphalt: [
       [
@@ -385,21 +387,21 @@ const courts = [
   ],
 ];
 
-export function kingBridgeLot(x, z) {
+export function kingBridgeLot(x: number, z: number) {
   if (z < -3300 && z > -3367 && x > 2020 && x < 2130) return onPlan(x, z, courts[0]);
   if (z < -2676 && z > -2794 && x > 2160 && x < 2270) return onPlan(x, z, courts[1]);
   if (z < -2324 && z > -2436 && x > 2370 && x < 2501) return onPlan(x, z, courts[2]);
   return false;
 }
 
-export function bridgePaving(key, road, path) {
+export function bridgePaving(key: string, road: GroundSheet, path: GroundSheet) {
   const lot = paving[key];
   if (!lot) return;
   for (const ring of lot.asphalt) road.polygon(ring, 0.035);
   for (const ring of lot.walks) path.polygon(ring, 0.043);
 }
 
-const rows = {
+const rows: Record<string, number[][]> = {
   "5_-6": [
     [2392, -2370.62, 2410, -2374.62, 6, -4.72, -0.24],
   ],
@@ -424,7 +426,7 @@ const rows = {
   ],
 };
 
-export function parkingBays(key, paint) {
+export function parkingBays(key: string, paint: FrontageMesh) {
   for (const [x, z, u, v, count, a, b, ...accessible] of rows[key] ?? []) {
     const f = paint.face([x, z], [u, v]), pitch = f.length / count;
     for (let j = 0; j <= count; j++) {

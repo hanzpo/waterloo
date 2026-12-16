@@ -14,7 +14,14 @@ export const courtBenches = [
   places,
 }));
 
-export const gardenSeats = [];
+export const gardenSeats: {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach: (number | undefined)[];
+}[] = [];
 for (const [i, { point, angle, length, places }] of courtBenches.entries()) {
   for (const side of [-1, 1]) {
     for (let j = 0; j < places; j++) {
@@ -36,18 +43,25 @@ for (const [i, { point, angle, length, places }] of courtBenches.entries()) {
   }
 }
 
-export function gardenSeatNear(x, z, y) {
+export function gardenSeatNear(x: number, z: number, y: number) {
   if (
     Math.abs(y - breakPool.deck) > 0.34 ||
     Math.abs(x - breakPool.x) > 5.13 ||
     Math.abs(z - breakPool.z) > 5.13
   )
     return;
-  let nearest;
+  let nearest!: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach: (number | undefined)[];
+  };
   let range = 0.481 ** 2;
   for (const seat of gardenSeats) {
     const [u, v] = seat.approach;
-    const d = (x - u) ** 2 + (z - v) ** 2;
+    const d = (x - u!) ** 2 + (z - v!) ** 2;
     if (d < range) {
       range = d;
       nearest = seat;

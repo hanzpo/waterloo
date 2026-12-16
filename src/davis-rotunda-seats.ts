@@ -38,10 +38,10 @@ const strut = new T.CylinderGeometry(0.035, 0.035, 0.71, 6, 1, true);
 
 // A longitudinal section through the upholstery, with narrower ends and
 // a shallow dish. One indexed shell is instanced for each fixed chair.
-function shell(profile) {
-  const pos = [],
-    uv = [],
-    face = [];
+function shell(profile: number[][]) {
+  const pos: number[] = [],
+    uv: number[] = [],
+    face: number[] = [];
   for (const [i, [z, y, half, wing, lip]] of profile.entries()) {
     for (const side of [-1, 0, 1]) {
       pos.push(side * half, y + (side ? lip : 0), z + (side ? wing : 0));
@@ -121,7 +121,15 @@ const arm = shell([
   [-0.301, 0.196, 0.057, 0, 0],
   [0.223, 0.166, 0.047, 0, 0],
 ]);
-function top(b, r, a, z, count, y, depth = 0.401) {
+function top(
+  b: Build,
+  r: number,
+  a: number,
+  z: number,
+  count: number,
+  y: number,
+  depth = 0.401,
+) {
   // Softened end caps and a continuous charcoal bumper around the worktop.
   const end = 0.051 / (r * degree);
   const outline = [
@@ -141,7 +149,7 @@ function top(b, r, a, z, count, y, depth = 0.401) {
   for (const [i, p] of outline.entries())
     b.wall(p, outline[(i + 1) % outline.length], y + 0.709, 0.042, nose);
 }
-function seating(b, f) {
+function seating(b: Build, f: (typeof fans)[number]) {
   for (const [r, a, z, count] of f.banks) {
     const i = f.steps.filter((h) => h < r + 0.16).length,
       y = bottom(f) + i * f.rise;
@@ -181,8 +189,8 @@ function seating(b, f) {
   }
 }
 const coffeeSlab = new T.CylinderGeometry(0.755, 0.747, 0.042, 24);
-function tables(b) {
-  function chair(x, z, a) {
+function tables(b: Build) {
+  function chair(x: number, z: number, a: number) {
     b.shape(club, x, carpet, z, 1, 1, 1, 0xffffff, a, 0, 0, leather);
     b.box(x, carpet + 0.138, z, 0.599, 0.149, 0.532, 0x211f1c, a);
     for (const side of [-1, 1]) {
@@ -276,7 +284,15 @@ function tables(b) {
     }
   }
 }
-export function rotundaFurnishings(add) {
+export function rotundaFurnishings(
+  add: (
+    build: Build,
+    name: string,
+    range: number,
+    x: number,
+    z: number,
+  ) => void,
+) {
   for (const f of fans) {
     const b = new Build(Infinity);
     seating(b, f);

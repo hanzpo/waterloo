@@ -16,10 +16,10 @@ function door() {
     belt: 0.95,
     pull: [0.9, 0.88, 0.06],
     angle: 0,
-    set(a) {
+    set(a: any) {
       this.angle = a;
     },
-    point(s, y, out) {
+    point(s: number, y: number, out: number) {
       const a = this.angle;
       return {
         x: this.hinge.x + Math.sin(a) * s + Math.cos(a) * out,
@@ -31,21 +31,26 @@ function door() {
 }
 const cushion = [0.37, 0.52, 0.05];
 
-function play(entry) {
+function play(entry: {
+  mode: string;
+  from?: { x: number; z: number; yaw: number };
+}) {
   const d = door(),
     spots = entrySpots(d, cushion),
     length = entryLength(entry, spots),
-    frames = [];
+    frames: any[] = [];
   for (let t = 0; t <= length + 0.2; t += 1 / 240) {
     const pose = entryPose({ ...entry, t }, d, cushion, {});
     frames.push({ ...pose, door: d.angle });
   }
   return { frames, spots, length };
 }
-function phases(frames) {
-  return frames.map((f) => f.phase).filter((p, i, a) => p !== a[i - 1]);
+function phases(frames: any) {
+  return frames
+    .map((f: any) => f.phase)
+    .filter((p: any, i: number, a: any[]) => p !== a[i - 1]);
 }
-function assertSmooth(frames) {
+function assertSmooth(frames: any[]) {
   for (let i = 1; i < frames.length; i++) {
     const a = frames[i - 1],
       b = frames[i];
@@ -59,7 +64,7 @@ function assertSmooth(frames) {
 test("getting in walks to the door, opens it, sits and shuts it", () => {
   const entry = { mode: "in", from: { x: 2.5, z: -1.5, yaw: 2 } };
   const { frames, spots, length } = play(entry);
-  const walk = walkTime(entry, spots);
+  const walk = walkTime(entry, spots as any);
   assert.ok(walk > 0.25 && walk < 1.3);
   assert.ok(Math.abs(length - (walk + 2.9)) < 1e-9);
   assert.deepEqual(phases(frames), ["walk", "open", "step", "sit", "shut"]);

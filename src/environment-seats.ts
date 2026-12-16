@@ -1,3 +1,4 @@
+import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
 import { environmentGrade as grade } from "./environment-grade.ts";
 
@@ -18,7 +19,7 @@ export const greenTables = [
 
 // Three different campus seats. All the slatted benches in the brick
 // forecourt point into the open area in front of 271.
-export const gardenBenches = [
+export const gardenBenches: [number, number, number, string][] = [
   [-137.204, 291.141, -1.145, "wood"],
   [-165.884, 328.613, 1.832, "wood"],
   [-15.354, 297.031, -2.419, "violet"],
@@ -30,8 +31,23 @@ export const gardenBenches = [
   [-41.869, 298.485, -0.176, "slab"],
 ];
 
-export const greenSeats = [];
-function place(frame, u, v, base, angle, step, id) {
+export const greenSeats: {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: string | number;
+  approach: (number | undefined)[];
+}[] = [];
+function place(
+  frame: Frame,
+  u: number,
+  v: number,
+  base: number,
+  angle: number | string,
+  step: number,
+  id: string,
+) {
   const [x, z] = frame.point(u, v);
   const [a, c] = frame.point(u, step);
   greenSeats.push({
@@ -50,7 +66,7 @@ for (const [i, [x, z, a, length]] of timberCircle.entries()) {
       q,
       (j * length) / 5,
       0,
-      grade(x, z),
+      grade(x, z)!,
       a,
       0.846,
       "log/" + i + "/" + (j + 2),
@@ -65,7 +81,7 @@ for (const [i, [x, z, a]] of greenTables.entries()) {
         q,
         0.271 * j,
         0.954,
-        grade(x, z),
+        grade(x, z)!,
         r + Math.PI,
         1.789,
         "table/" + [i, k, j].join("/"),
@@ -79,20 +95,27 @@ for (const [i, [x, z, a]] of gardenBenches.entries()) {
       q,
       0.584 * j,
       0.012,
-      grade(x, z),
+      grade(x, z)!,
       a,
       0.884,
       "bench/" + [i, j].join("/"),
     );
 }
-export function environmentSeatNear(x, z, y) {
+export function environmentSeatNear(x: number, z: number, y: number) {
   if (x > -8 || x < -170 || z < 267 || z > 362) return;
-  let best,
+  let best!: {
+      id: string;
+      x: number;
+      z: number;
+      y: number;
+      angle: string | number;
+      approach: (number | undefined)[];
+    },
     r = 0.423 ** 2;
   for (const chair of greenSeats) {
     const [a, b, h] = chair.approach;
-    if (Math.abs(h - y) > 0.285) continue;
-    const d = (x - a) ** 2 + (z - b) ** 2;
+    if (Math.abs(h! - y) > 0.285) continue;
+    const d = (x - a!) ** 2 + (z - b!) ** 2;
     if (d < r) {
       best = chair;
       r = d;

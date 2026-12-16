@@ -1,16 +1,53 @@
+import type { Car } from "./types.ts";
+import type { Point } from "./types.ts";
 import { smoothstep } from "./ease.ts";
 import { delta } from "./motion.ts";
 import { fnccDoors } from "./fred-nichols.ts";
 import { diningDoors } from "./laurier-dining.ts";
 import { lazaridisWalks } from "./lazaridis-walks.ts";
 
-const sill = (door, offset = 0) => [door.x, door.z + offset];
+const sill = (
+  door: {
+    hardware: number;
+    building: string;
+    x: number;
+    z: number;
+    width: number;
+    angle: number;
+    y: number;
+    internal: boolean;
+  },
+  offset = 0,
+): [number, number] => [door.x, door.z + offset];
 const front = sill(diningDoors[0]),
   north = sill(diningDoors[1]);
 const centre = sill(fnccDoors[0], -1.14),
   south = sill(fnccDoors[0], 1.14);
 const terrace = sill(fnccDoors[1], -1.14);
 const doors = new Set([front, north, centre, south, terrace]);
+
+export interface Walk3 {
+  h: number;
+  points: number[][];
+  gates?: number[][];
+  back?: number[][];
+}
+
+export interface Walk2 {
+  drink: boolean;
+  points: number[][];
+  gates?: number[][];
+  back?: number[][];
+  h?: any;
+}
+
+export interface Walk {
+  counter: number;
+  points: number[][];
+  gates?: number[][];
+  back?: number[][];
+  h?: any;
+}
 
 const walks = [
   ...lazaridisWalks(doors),
@@ -30,7 +67,7 @@ const walks = [
       [1300, 252],
       [1304.72, 251.8],
     ],
-  },
+  } as Walk,
   {
     points: [
       [1264.32, 233.82],
@@ -100,7 +137,7 @@ const walks = [
       [1282.5, 282.88],
       [1289, 283.7],
     ],
-  },
+  } as Walk2,
   {
     counter: 0,
     points: [
@@ -157,7 +194,7 @@ const walks = [
       [1196.4, 298.05],
       [1196.35, 300.64],
     ],
-  },
+  } as Walk3,
   {
     h: 4.177,
     points: [
@@ -200,18 +237,21 @@ const walks = [
 ];
 
 for (const walk of walks) {
-  walk.gates = walk.points.filter((p) => doors.has(p));
-  walk.back = walk.points.slice().reverse();
+  (walk as any).gates = walk.points.filter((p) => doors.has(p as any));
+  (walk as any).back = walk.points.slice().reverse();
 }
 
-function distance([x, z], p) {
+function distance([x, z]: number[], p: Pick<Car, "x" | "z">) {
   return (x - p.x) ** 2 + (z - p.z) ** 2;
 }
 
-export function quadWalks(player) {
+export function quadWalks(player: Car) {
   if (player.x < 1150 || player.x > 1350 || player.z < 38 || player.z > 360)
     return [];
-  const choices = [];
+  const choices: {
+    route: { drink?: boolean; counter?: number; points: any; h?: number };
+    score: number;
+  }[] = [];
   for (const route of walks) {
     let near = Infinity,
       far = 0;
@@ -223,13 +263,55 @@ export function quadWalks(player) {
     if (near > 48 ** 2 || far > 91 ** 2) continue;
     choices.push({
       route,
-      score: near + 9 * ((player.y ?? 0) - (route.h ?? 0)) ** 2,
+      score: near + 9 * ((player.y ?? 0) - ((route as any).h ?? 0)) ** 2,
     });
   }
   return choices.sort((a, b) => a.score - b.score);
 }
 
-export function quadLane(route, stature, player, journey, openDoor) {
+export interface Options {
+  offset?: number;
+  from?: number;
+  rest: boolean;
+  keep?: (p: { x: number; z: number }, x: number, z: number) => void;
+  stop?: boolean;
+  floor?: (x: number, z: number) => number | undefined;
+}
+
+export function quadLane(
+  route: {
+    drink?: boolean;
+    counter?: number;
+    points: any;
+    h?: number;
+    gates?: any;
+    back?: any;
+  },
+  stature: number,
+  player: Car,
+  journey: (
+    points: any,
+    pace: number,
+    options?: Options,
+  ) => {
+    h: number;
+    pace: number;
+    keep:
+      ((p: { x: number; z: number }, x: number, z: number) => void) | undefined;
+    length: number | undefined;
+    done: boolean;
+    left: number;
+    step: (dt: any) => void;
+    at: () => {
+      x: number;
+      z: number;
+      angle: number;
+      speed: number;
+      y: number | undefined;
+    };
+  },
+  openDoor: (n: any) => any,
+) {
   const pace = (1.22 + Math.random() * 0.32) * stature;
   let out = Math.random() < 0.5;
   const leg = (from = 0) =>
@@ -240,11 +322,11 @@ export function quadLane(route, stature, player, journey, openDoor) {
     });
   let walk = leg();
   for (let i = 0; i < 5; i++) {
-    walk = leg(walk.length * Math.random());
+    walk = leg(walk.length! * Math.random());
     const at = walk.at();
     if (
       Math.hypot(player.x - at.x, player.z - at.z) > 4 &&
-      !route.gates.some((gate) => distance(gate, at) < 2 ** 2)
+      !route.gates.some((gate: number[]) => distance(gate, at) < 2 ** 2)
     )
       break;
     if (i === 4) return;
@@ -263,13 +345,15 @@ export function quadLane(route, stature, player, journey, openDoor) {
     },
     h: route.h ?? 0,
     pace,
-    step(dt) {
+    step(dt: number) {
       if (!walk.done) {
         walk.step(dt);
         handle = Math.max(0, handle - dt);
         if (route.gates.length && !handle) {
           const at = walk.at();
-          if (route.gates.some((gate) => distance(gate, at) < 1.44 ** 2)) {
+          if (
+            route.gates.some((gate: number[]) => distance(gate, at) < 1.44 ** 2)
+          ) {
             openDoor(at);
             handle = 1.25;
           }
@@ -294,10 +378,10 @@ export function quadLane(route, stature, player, journey, openDoor) {
           heading +
           delta(heading, face) * smoothstep((pause - wait) / 0.67) +
           delta(face, heading + Math.PI) * smoothstep(1 - wait / 0.88);
-      at.stance = 0;
+      (at as any).stance = 0;
       return at;
     },
-    keep(p, x, z) {
+    keep(p: Car, x: number, z: number) {
       const d = Math.hypot(p.x - x, p.z - z);
       if (d <= 0.14) return;
       p.x = x + ((p.x - x) * 0.14) / d;

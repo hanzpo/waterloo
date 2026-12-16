@@ -1,11 +1,15 @@
+import type { BufferGeometry } from "three";
 import { detailGeometry } from "./gear.ts";
 
 // Sweep the bridge, rims and temples in the portrait's bind coordinates.
-export function eyewear({ sex, glasses }, low) {
-  const metal = [],
-    shade = [],
-    pairs = [],
-    discs = [];
+export function eyewear(
+  { sex, glasses }: { sex?: number; glasses?: number },
+  low: number | boolean,
+): [BufferGeometry, BufferGeometry | null] {
+  const metal: number[] = [],
+    shade: number[] = [],
+    pairs: number[] = [],
+    discs: number[] = [];
   const segments = low ? 12 : 32,
     sides = low ? 4 : 8;
   const round = glasses === 1 || glasses === 7;
@@ -21,10 +25,10 @@ export function eyewear({ sex, glasses }, low) {
         : 0.00255;
   const power =
     round || glasses === 8 ? 1 : glasses === 3 || aviator ? 0.82 : 0.57;
-  const curve = (v) => Math.sign(v) * Math.pow(Math.abs(v), power);
-  function sweep(path, side = 0, loop = false) {
+  const curve = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), power);
+  function sweep(path: number[][], side = 0, loop = false) {
     const first = metal.length / 3;
-    const segment = [];
+    const segment: number[] = [];
     for (const [i, point] of path.entries()) {
       const [x, y, z, dx, dy, temple] = point;
       for (let j = 0; j < sides; j++) {
@@ -59,7 +63,7 @@ export function eyewear({ sex, glasses }, low) {
     pairs.push(...(side > 0 ? segment.reverse() : segment));
   }
   for (const s of [-1, 1]) {
-    const ring = [];
+    const ring: number[][] = [];
     const first = shade.length / 3;
     shade.push(s * 0.034, y, 0.105);
     for (let j = 0; j < segments; j++) {
@@ -116,6 +120,6 @@ export function eyewear({ sex, glasses }, low) {
     ]);
   return [
     detailGeometry(metal, pairs),
-    [4, 6, 7].includes(glasses) ? detailGeometry(shade, discs) : null,
+    [4, 6, 7].includes(glasses!) ? detailGeometry(shade, discs) : null,
   ];
 }

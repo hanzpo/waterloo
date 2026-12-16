@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
+import type { MeshStandardMaterial } from "three";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { layers } from "./columbia-offices-walls.ts";
@@ -41,21 +44,53 @@ export const officeHedges = [
   [689.045,-462.862,693.774,-462.856,6,.774],
 ];
 
-function stoop(b, { x, z, r, landing = r, y, top, run, tread, rise, length }) {
-  const edge = (v, height, half = r) =>
+function stoop(
+  b: Build,
+  {
+    x,
+    z,
+    r,
+    landing = r,
+    y,
+    top,
+    run,
+    tread,
+    rise,
+    length,
+  }: {
+    x: number;
+    z: number;
+    r: number;
+    landing?: number;
+    y: number;
+    top: number;
+    run: number;
+    tread: number;
+    rise: number;
+    length: number;
+  },
+) {
+  const edge = (v: number, height?: number, half = r) =>
     [x - half, x + half].map((u) => [
       u,
       height ?? eastGrade(u, z + v) + 0.053,
       z + v,
     ]);
-  const face = (points, material, uv = points.map(([a, , c]) => [a, c])) =>
-    b.face(points, material, uv, [0, 2, 1, 0, 3, 2]);
-  function panel(a, c) {
+  const face = (
+    points: number[][],
+    material: MeshStandardMaterial,
+    uv = points.map(([a, , c]) => [a, c]),
+  ) => b.face(points, material, uv, [0, 2, 1, 0, 3, 2]);
+  function panel(a: any[], c: any[]) {
     face([a[0], a[1], c[1], c[0]], t.path);
     for (const side of [0, 1]) {
       const i = a[side],
         j = c[side];
-      const low = ([u, , v]) => [u, eastGrade(u, v) - 0.086, v];
+      const low = ([u, , v]: [number, any, number]): [
+        number,
+        number,
+        number,
+      ] => [u, eastGrade(u, v) - 0.086, v];
       const sideWall = [i, j, low(j), low(i)];
       if (!side) sideWall.reverse();
       face(
@@ -69,7 +104,11 @@ function stoop(b, { x, z, r, landing = r, y, top, run, tread, rise, length }) {
   const lip = edge(run, top, landing);
   panel(edge(0, y, landing), lip);
   if (landing > r) {
-    const base = ([u, , v]) => [u, eastGrade(u, v) - 0.086, v];
+    const base = ([u, , v]: any): [number, number, number] => [
+      u,
+      eastGrade(u, v) - 0.086,
+      v,
+    ];
     for (const [a, c] of [
       [lip[0], high[0]],
       [high[1], lip[1]],
@@ -103,7 +142,7 @@ function stoop(b, { x, z, r, landing = r, y, top, run, tread, rise, length }) {
 // A row is shared by the parking line painter and the vehicle batch.
 // The last list identifies occupied spaces from the orthophoto.
 // prettier-ignore
-const lots=[
+const lots: [number, number, number, number, number, number[]][]=[
   [506.521,-503.613,6,2.699,0,[0,2,3,5]],
   [506.521,-509.563,6,2.699,Math.PI,[1,4]],
   [506.521,-520.387,6,2.699,0,[0,2,5]],
@@ -145,10 +184,10 @@ export function officeParking() {
   return parked;
 }
 
-export function officeGrounds(b, p) {
+export function officeGrounds(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, layers);
   for (const entry of columbiaSteps) stoop(b, entry);
-  const pad = (a, c, i, j, path = false) =>
+  const pad = (a: number, c: number, i: number, j: number, path = false) =>
     p.slab(
       [
         [a, i],

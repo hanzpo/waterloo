@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { detail, stepGuard, rect } from "./health-detail.ts";
 import { obstacle } from "./ev1-tables.ts";
@@ -14,7 +15,7 @@ const plaster = 0xe1dfd6,
 
 // Ceiling grids stop at each wall. The glazed commons has longer continuous
 // strips than the teaching rooms. Pendant fixtures in 2069 hang separately.
-function lamp(b, x, y, z, w, d) {
+function lamp(b: Build, x: number, y: number, z: number, w: number, d: number) {
   b.box(x, y + 0.034, z, w, 0.076, d, aluminium);
   b.box(
     x,
@@ -30,7 +31,16 @@ function lamp(b, x, y, z, w, d) {
     t.sidelight,
   );
 }
-function ceiling(b, y, x0, x1, z0, z1, n, m) {
+function ceiling(
+  b: Build,
+  y: number,
+  x0: number,
+  x1: number,
+  z0: number,
+  z1: number,
+  n: number,
+  m: number,
+) {
   const w = x1 - x0,
     d = z1 - z0,
     cx = (x0 + x1) / 2,
@@ -59,7 +69,7 @@ function ceiling(b, y, x0, x1, z0, z1, n, m) {
       b.box(x, h - 0.054, cz + j * 0.061, 0.473, 0.014, 0.032, 0x90948f);
   }
 }
-function classrooms(b, y) {
+function classrooms(b: Build, y: number) {
   const rooms =
     y === one
       ? [
@@ -77,7 +87,12 @@ function classrooms(b, y) {
           [-75.773, -68.701, 348.002, 352.306, 6, 7],
           [-105.389, -98.316, 322.611, 337.286, 6, 19],
         ];
-  for (const room of rooms) ceiling(b, y, ...room);
+  for (const room of rooms)
+    ceiling(
+      b,
+      y,
+      ...(room as [number, number, number, number, number, number]),
+    );
   if (y === two) {
     for (const p of [
       rect(-90.618, -78.379, 323.477, 336.621),
@@ -89,7 +104,15 @@ function classrooms(b, y) {
     }
   }
 }
-function panelRun(b, y, x, z, u, v, n) {
+function panelRun(
+  b: Build,
+  y: number,
+  x: number,
+  z: number,
+  u: number,
+  v: number,
+  n: number,
+) {
   const w = u ? 1.805 : 0.307,
     d = v ? 1.809 : 0.307;
   for (let i = 0; i < n; i++) {
@@ -108,8 +131,9 @@ function panelRun(b, y, x, z, u, v, n) {
       );
   }
 }
-function circulation(b, y) {
-  const run = (...args) => panelRun(b, y, ...args);
+function circulation(b: Build, y: number) {
+  const run = (...args: number[]) =>
+    panelRun(b, y, ...(args as [number, number, number, number, number]));
   if (y === one) {
     run(-117.601, 331.121, 3.811, 0, 5);
     run(-102.55, 309.319, 0, 3.575, 9);
@@ -137,14 +161,23 @@ function circulation(b, y) {
     run(-112.807, 338.379, 2.363, 0, 1);
   }
 }
-function overhead(b, x, y, z, a, text, w, back) {
+function overhead(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  text: string,
+  w: number,
+  back: string,
+) {
   const s = Math.sin(a),
     c = Math.cos(a);
   for (const v of [-0.369, 0.369])
     b.box(x + v * c * w, y + 3.331, z - v * s * w, 0.021, 0.768, 0.021, ink);
   b.box(x, y + 2.761, z, w, 0.407, 0.079, ink, a);
   b.box(x, y + 2.936, z, w + 0.009, 0.063, 0.087, green, a);
-  const label = (k, txt) =>
+  const label = (k: number, txt: string) =>
     b.sign(
       x + 0.046 * s * k,
       y + 2.728,
@@ -159,7 +192,7 @@ function overhead(b, x, y, z, a, text, w, back) {
   label(1, text);
   if (back) label(-1, back);
 }
-function entrances(b) {
+function entrances(b: Build) {
   overhead(
     b,
     -112.263,
@@ -304,7 +337,7 @@ function entrances(b) {
     );
   }
 }
-function payphone(b) {
+function payphone(b: Build) {
   const x = -117.446,
     y = one,
     z = 330.069;
@@ -341,7 +374,7 @@ function payphone(b) {
 }
 const steel = 0x969794,
   base = 0x4d545e;
-function vending(b) {
+function vending(b: Build) {
   for (let k = 0; k < 2; k++) {
     const x = -85.816 + k * 1.091,
       z = 337.196;
@@ -372,7 +405,7 @@ function vending(b) {
     obstacle(b, x, two, z, 1.04, 0.77, 1.904);
   }
 }
-function guards(b) {
+function guards(b: Build) {
   // The top three steps open onto 2811. Horizontal rails protect the
   // edge above the broad intermediate landing and the two lower runs.
   stepGuard(b, [-118.516, 335.253], [-115.059, 335.253], two);
@@ -382,7 +415,7 @@ function guards(b) {
   b.box(-118.39, one + 0.977, 333.718, 3.844, 1.964, 0.125, plaster);
   b.box(-116.485, one + 0.976, 334.617, 0.128, 1.962, 1.862, plaster);
 }
-export function ev2Halls(b) {
+export function ev2Halls(b: Build) {
   for (const y of ev2Levels) {
     detail(
       b,
@@ -438,7 +471,7 @@ export function ev2Halls(b) {
 
 // A small directory inside the first pair of doors. Draw the study-area
 // posters from scratch so they stay legible without any copied plan images.
-function directory(g, w, h) {
+function directory(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 384, h / 336);
   g.fillStyle = "#293936";
   g.fillRect(0, 0, 384, 336);
@@ -467,7 +500,7 @@ function directory(g, w, h) {
     g.fillText(label, 113, y + 5);
   }
 }
-function studyPoster(g, w, h) {
+function studyPoster(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 616, h / 256);
   g.fillStyle = "#e4ddc7";
   g.fillRect(0, 0, 616, 256);
@@ -499,7 +532,7 @@ function studyPoster(g, w, h) {
   g.fillStyle = "#cf9b57";
   g.fill();
 }
-function noticeboards(b) {
+function noticeboards(b: Build) {
   b.box(-116.266, one + 1.537, 330.039, 1.009, 0.901, 0.094, ink);
   b.panel(-116.266, one + 1.537, 330.091, 0.965, 0.844, S, directory, 384);
   b.box(-68.757, two + 1.821, 326.97, 0.073, 1.105, 2.611, 0x766f5e);

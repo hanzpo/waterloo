@@ -1,7 +1,9 @@
+import type { MeshStandardMaterial } from "three";
+import type { WebGLProgramParametersWithUniforms } from "three";
 // The frit is printed on flat insulated glass. Keep sky and grazing
 // reflections continuous between triangles of different ink density.
-export function printedGlass(material) {
-  const densities = {
+export function printedGlass(material: MeshStandardMaterial) {
+  const densities: Record<string, number[]> = {
     "Ceramic • salt": [0xe7e9e6, 0.27],
     "Ceramic • frost": [0xd7dcd9, 0.31],
     "Ceramic • pearl": [0xb5c0c3, 0.36],
@@ -12,7 +14,7 @@ export function printedGlass(material) {
   material.roughness = 0.163;
   material.metalness = metal;
   material.envMapIntensity = 1.192;
-  material.onBeforeCompile = (shader) => {
+  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <color_fragment>",
       `
@@ -41,7 +43,7 @@ export function printedGlass(material) {
 // advance across the full printed module, including pieces cut by jambs.
 // U=0 is unprinted, 1..2 carries the four triangles and 3..4 omits the low
 // triangle at the base of a curtain wall. V in the exported GLB runs down.
-export function visionFrit(shader) {
+export function visionFrit(shader: WebGLProgramParametersWithUniforms) {
   shader.vertexShader =
     "varying vec2 panelCoordinates;\n" +
     shader.vertexShader.replace(

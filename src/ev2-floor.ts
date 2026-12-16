@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { ev2Layout } from "./ev2-seats.ts";
 import { flight } from "./levels.ts";
 import { onPlan } from "./plan.ts";
@@ -7,7 +8,23 @@ const N = Math.PI,
   W = -E;
 export const ev2Levels = [-2.769, 1.246];
 const [ground, up] = ev2Levels;
-function door(name, x, z, angle, width, y, kind = "lecture", opts = {}) {
+function door(
+  name: string,
+  x: number,
+  z: number,
+  angle: number,
+  width: number,
+  y: number,
+  kind = "lecture",
+  opts: {
+    swing: number;
+    internal?: boolean;
+    assist?: boolean;
+    hinge?: number;
+    passagePaint?: number;
+    studioLight?: boolean;
+  } = {} as any,
+) {
   const single = width < 1.425;
   return {
     name,
@@ -110,7 +127,7 @@ const lowerTip = [
   [-66.368, 334.07],
   [-68.433, 336.161],
 ];
-function perimeter(upper) {
+function perimeter(upper: boolean) {
   return [
     [-120.656, 322.232],
     [-113.257, 322.232],
@@ -125,7 +142,7 @@ function perimeter(upper) {
 }
 export const ev2Slabs = [perimeter(false), perimeter(true)];
 // 1807 rises south and west. The last three risers turn east to 2811.
-const y = (n) => ground + ((up - ground) * n) / 23;
+const y = (n: number) => ground + ((up - ground) * n) / 23;
 export const ev2Flights = [
   flight([-115.763, ground, 333.246], [-115.763, y(9), 335.488], 1.34, 9),
   flight([-116.433, y(9), 336.153], [-119.045, y(20), 336.153], 1.33, 11),
@@ -143,8 +160,14 @@ export const westLandings = [
   [-116.433, -115.093, 335.488, 336.818, y(9)],
   [-120.337, -119.045, 333.89, 336.83, y(20)],
 ];
-export function ev2Level(x, z, h = ground) {
-  if (x < -120.67 || x > -59.35 || z < 307.402 || z > 352.583 || h > 3.687)
+export function ev2Level(x: number, z: number, h: number = ground) {
+  if (
+    x < -120.67 ||
+    x > -59.35 ||
+    z < 307.402 ||
+    z > 352.583 ||
+    (h as number) > 3.687
+  )
     return;
   if (x < -114.9 && z > 333.1 && z < 336.963) {
     for (const f of ev2Flights) {
@@ -157,11 +180,11 @@ export function ev2Level(x, z, h = ground) {
         x <= r + 0.004 &&
         z >= n - 0.004 &&
         z <= s + 0.004 &&
-        Math.abs(h - y) < 0.755
+        Math.abs((h as number) - y) < 0.755
       )
         return y;
   }
-  const upper = h > (up + ground) / 2;
+  const upper = (h as number) > (up + ground) / 2;
   // A drop onto the steps inside the stair cut must find the actual
   // treads, even if h is the height of the gallery beside the rail.
   if (
@@ -182,7 +205,7 @@ export function ev2Level(x, z, h = ground) {
   }
   if (onPlan(x, z, ev2Slabs[upper ? 1 : 0])) return upper ? up : ground;
 }
-const lowerRooms = [
+const lowerRooms: [number, number, number, number, string][] = [
   [-113.083, -104.843, 337.29, 352.45, "1002A · Geddes Lab"],
   [-120.534, -112.782, 322.396, 329.898, "1001 · Computer lab"],
   [-75.773, -68.48, 322.38, 329.956, "1014 · Magellan Lab"],
@@ -194,7 +217,7 @@ const lowerRooms = [
   [-104.024, -100.541, 307.403, 315.419, "1809 · Link to Environment 3"],
   [-82.995, -75.506, 315.488, 317.36, "1806A · Courtyard entry"],
 ];
-const upperRooms = [
+const upperRooms: [number, number, number, number, string][] = [
   [-90.694, -78.104, 323.409, 336.687, "2002 · Classroom"],
   [-89.075, -77.928, 339.156, 345.206, "2006 · Classroom"],
   [-96.017, -90.743, 340.513, 346.374, "2022 · Classroom"],
@@ -208,7 +231,7 @@ const upperRooms = [
   [-104.117, -101.804, 307.402, 320.24, "2817 · Environment 3 gallery"],
   [-77.928, -75.612, 307.402, 320.24, "2819 · Environment 3 gallery"],
 ];
-export function ev2Name(x, z, h) {
+export function ev2Name(x: number, z: number, h: number) {
   const y = ev2Level(x, z, h);
   if (y === undefined) return "";
   if (y !== ground && y !== up) return "EV2 1807 · West stair";
@@ -221,7 +244,7 @@ export function ev2Name(x, z, h) {
     if (x >= a && x <= c && z >= n && z <= s) return "EV2 " + label;
   return "Environment 2 · " + (y === ground ? "First floor" : "Second floor");
 }
-export function ev2Ceiling(x, z, h) {
+export function ev2Ceiling(x: number, z: number, h: number) {
   const y = ev2Level(x, z, h);
   if (y === undefined) return;
   return y === ground && !onPlan(x, z, westCut) ? 0.836 : 4.789;

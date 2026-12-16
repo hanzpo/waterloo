@@ -1,3 +1,4 @@
+import type { SceneMesh } from "./types.ts";
 import { Vector3 } from "three";
 import { gateTime } from "./ion.ts";
 
@@ -11,7 +12,7 @@ const closed = [0, 0, 0, 0],
   clearSide = [0, 2, 0, 0],
   amberSide = [0, 1, 0, 0];
 
-function junction(t) {
+function junction(t: number) {
   if (t < -37) return side;
   if (t < -29) return clearSide;
   if (t < -25) return amberSide;
@@ -24,7 +25,7 @@ function junction(t) {
 
 // A turn across the street requires all traffic to stop. Erb has two
 // train movements each cycle, separated by 53 seconds.
-function reservedTurn(t, lead = 0) {
+function reservedTurn(t: number, lead = 0) {
   if (t < -41 || t >= 41 || (t >= -12 - lead && t < 12)) return closed;
   if (t < -24 - lead) return side;
   if (t < -16 - lead) return clearSide;
@@ -34,7 +35,7 @@ function reservedTurn(t, lead = 0) {
 }
 
 // Only a northbound turn interrupts King at the square.
-function crossing(t) {
+function crossing(t: number) {
   if (t < -24) return main;
   if (t < -16) return clearMain;
   if (t < -12) return amberMain;
@@ -43,7 +44,7 @@ function crossing(t) {
 
 // At Allen the northbound lane crosses the through train first.
 // Southbound traffic can continue until the turn from Caroline.
-function allen(t, north) {
+function allen(t: number, north: boolean) {
   if (t < -42) return closed;
   if (t < -29) return side;
   if (t < -21) return clearSide;
@@ -55,7 +56,7 @@ function allen(t, north) {
   return t < amber + 4 ? amberMain : closed;
 }
 
-function approach(x, z) {
+function approach(x: number, z: number) {
   if (z > 1900) {
     if (x < 1220) return "carolineAllen";
     return z < 1966.6 ? "kingAllenNorth" : "kingAllen";
@@ -66,10 +67,10 @@ function approach(x, z) {
   return z < 1490 ? "kingSpur" : "kingWillis";
 }
 
-const aspects = {};
-const signs = { square: -1, willis: -1 };
-let last;
-export function streetSignals(clock, trips) {
+const aspects: Record<string, number[]> = {};
+const signs: Record<string, number> = { square: -1, willis: -1 };
+let last: number;
+export function streetSignals(clock: number, trips: any) {
   const tick = Math.floor(clock * 10);
   if (last === tick) return aspects;
   last = tick;
@@ -99,10 +100,10 @@ export function streetSignals(clock, trips) {
 // adjacent cells on the 2048 × 1024 wayfinding sheet. Index only their
 // corners once at load. Move UVs on phase changes without extra geometry,
 // canvas redraws or a material per signal.
-export function animatedSigns(mesh) {
+export function animatedSigns(mesh: SceneMesh) {
   const { uv, position } = mesh.geometry.attributes;
-  const groups = new Map();
-  function group(key) {
+  const groups = new Map<string, any>();
+  function group(key: string) {
     if (!groups.has(key)) groups.set(key, { corners: [] });
     return groups.get(key).corners;
   }
@@ -129,7 +130,7 @@ export function animatedSigns(mesh) {
     group(key).push({ i, column, x, stride });
   }
   if (!groups.size) return;
-  let seen;
+  let seen: number;
   mesh.material.onBeforeRender = () => {
     if (seen === last || last === undefined) return;
     seen = last;
@@ -141,7 +142,7 @@ export function animatedSigns(mesh) {
       changed = true;
       if (key in signs) {
         for (const { i, v, y } of group.corners)
-          uv.setY(i, (state < 0 ? v : y + state * 98) / 1024);
+          uv.setY(i, ((state as any) < 0 ? v : y + (state as any) * 98) / 1024);
       } else {
         for (const { i, column, x, stride } of group.corners)
           uv.setX(i, (x + stride * state[column]) / 2048);

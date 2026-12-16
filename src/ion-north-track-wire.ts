@@ -1,3 +1,7 @@
+import type { Edge } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Build } from "./build.ts";
+import type { railLine } from "./rail.ts";
 import { research, northfield, northfieldGrade } from "./ion-north-route.ts";
 import { nearest, railSection } from "./ion-north-track-mesh.ts";
 
@@ -90,13 +94,32 @@ const towers = [
   [2411.23, -2288.88, 8.19],
 ];
 
-function raised([x, y, z], h) {
+function raised([x, y, z]: number[], h: number): [number, number, number] {
   return [x, y + h, z];
 }
 
 // Three sides keep a thin wire visible from both platforms, including
 // the view straight up through the front window.
-function wire(mesh, a, c, diameter, color, fine = false) {
+function wire(
+  mesh:
+    | Pick<FrontageMesh, "quad">
+    | {
+        quad: (
+          a: any,
+          b: any,
+          c: any,
+          d: any,
+          tint: any,
+          detail?: boolean,
+        ) => void;
+        finish: () => void;
+      },
+  a: number[],
+  c: number[],
+  diameter: number,
+  color: number,
+  fine = false,
+) {
   const dx = c[0] - a[0],
     dy = c[1] - a[1],
     dz = c[2] - a[2];
@@ -104,14 +127,15 @@ function wire(mesh, a, c, diameter, color, fine = false) {
     length = Math.hypot(span, dy);
   const x = span ? dz / span : 1;
   const z = span ? -dx / span : 0;
-  const point = (u, v) => {
+  const point = (u: number, v: number) => {
     const w = v / length;
     const tx = diameter * (x * u + z * dy * w);
     const ty = diameter * span * w;
     const tz = diameter * (z * u - x * dy * w);
     return [a, c].map(([p, q, r]) => [p + tx, q + ty, r + tz]);
   };
-  const side = ([p, q], [r, s]) => mesh.quad(p, r, s, q, color, fine);
+  const side = ([p, q]: number[][], [r, s]: number[][]) =>
+    mesh.quad(p, r, s, q, color, fine as any);
   const one = point(0, 0.58),
     two = point(-0.5, -0.29),
     three = point(0.5, -0.29);
@@ -120,8 +144,17 @@ function wire(mesh, a, c, diameter, color, fine = false) {
   side(three, one);
 }
 
-function mast(b, mesh, lines, [x, z, height, fixed], index) {
-  const ends = lines.map((line, i) => {
+function mast(
+  b: Build,
+  mesh: {
+    quad: (a: any, b: any, c: any, d: any, tint: any, detail?: boolean) => void;
+    finish: () => void;
+  },
+  lines: any,
+  [x, z, height, fixed]: number[],
+  index: number,
+) {
+  const ends = lines.map((line: any, i: number) => {
     const d =
       x > 2240
         ? nearest(line, x, z, line.start + 88, line.king)
@@ -162,7 +195,15 @@ function mast(b, mesh, lines, [x, z, height, fixed], index) {
   return ends;
 }
 
-function span(mesh, line, a, c) {
+function span(
+  mesh: {
+    quad: (a: any, b: any, c: any, d: any, tint: any, detail?: boolean) => void;
+    finish: () => void;
+  },
+  line: any,
+  a: any,
+  c: { d: number; contact: number[]; high: number[] },
+) {
   const n = Math.max(2, Math.ceil((a.d - c.d) / 8));
   const sag = Math.min(0.31, 0.0048 * (a.d - c.d));
   let prev = a;
@@ -175,7 +216,7 @@ function span(mesh, line, a, c) {
       const contact = [p.x, p.y + 5.71, p.z];
       const high = raised(contact, 0.66 - sag * 4 * t * (1 - t));
       wire(mesh, contact, high, 0.019, 0x3f3e3b, true);
-      next = { contact, high };
+      next = { contact, high } as any;
     }
     wire(mesh, prev.contact, next.contact, 0.028, 0x302a27);
     wire(mesh, prev.high, next.high, 0.022, 0x473e36, true);
@@ -183,13 +224,21 @@ function span(mesh, line, a, c) {
   }
 }
 
-export function northWire(b, lines, mesh, anchors) {
-  let prev = anchors.map((p) => ({
+export function northWire(
+  b: Build,
+  lines: any,
+  mesh: {
+    quad: (a: any, b: any, c: any, d: any, tint: any, detail?: boolean) => void;
+    finish: () => void;
+  },
+  anchors: any,
+) {
+  let prev = anchors.map((p: number[]) => ({
     d: 0,
     contact: raised(p, -0.82),
     high: raised(p, -0.16),
   }));
-  function join(next) {
+  function join(next: { d: number; contact: number[]; high: number[] }[]) {
     for (let i = 0; i < 2; i++) span(mesh, lines[i], prev[i], next[i]);
     prev = next;
   }
@@ -197,7 +246,7 @@ export function northWire(b, lines, mesh, anchors) {
   // The guideway through King is already in the city street tiles. The
   // terminal model supplies both wires from these measured ends onward.
   join(
-    lines.map((line, i) => {
+    lines.map((line: any, i: number) => {
       const [x, z] = i ? [2410.286, -2285.429] : [2414.771, -2286.75];
       return {
         d: nearest(line, x, z, line.start + 88, line.king),

@@ -1,3 +1,4 @@
+import type { streetLine } from "./ion-uptown-route.ts";
 import { QuadraticBezierCurve3, Vector3 } from "three";
 import { streetTrack } from "./ion-uptown.ts";
 import { trackSampler } from "./rail.ts";
@@ -8,11 +9,11 @@ const bearing = Math.atan2(113.4, 241.5);
 const sin = Math.sin(bearing);
 const cos = Math.cos(bearing);
 
-export function kingSouthPoint(v, u = 0) {
+export function kingSouthPoint(v: number, u = 0): [number, number] {
   return [1267.6 + v * sin + u * cos, 1966.6 + v * cos - u * sin];
 }
 
-export function kingSouthLocation(x, z) {
+export function kingSouthLocation(x: number, z: number): [number, number] {
   return [
     (x - 1267.6) * sin + (z - 1966.6) * cos,
     (x - 1267.6) * cos - (z - 1966.6) * sin,
@@ -28,7 +29,25 @@ const dx = Math.sin(angle);
 const dz = Math.cos(angle);
 const [x, z] = kingSouthPoint(40, 0.28 + 37 * slope);
 
-export const allen = {
+export interface Allen {
+  name: string;
+  x: number;
+  z: number;
+  angle: number;
+  dx: number;
+  dz: number;
+  centre: number;
+  length: number;
+  width: number;
+  edge: number;
+  offset: number;
+  deck: number;
+  point: (s: number, r?: number) => [number, number];
+  location: (u: number, v: number) => [number, number];
+  direction?: any;
+}
+
+export const allen: Allen = {
   name: "Allen",
   x,
   z,
@@ -42,8 +61,11 @@ export const allen = {
   edge: 1.88 / scale,
   offset: 3.39 / scale,
   deck: streetTrack + 0.48,
-  point: (s, r = 0) => [x + s * dx + r * dz, z + s * dz - r * dx],
-  location: (u, v) => [
+  point: (s: number, r = 0): [number, number] => [
+    x + s * dx + r * dz,
+    z + s * dz - r * dx,
+  ],
+  location: (u: number, v: number): [number, number] => [
     (u - x) * dx + (v - z) * dz,
     (u - x) * dz - (v - z) * dx,
   ],
@@ -78,11 +100,11 @@ const axes = [
   [395, 28.96, 33.86],
 ];
 
-function steel([x, z]) {
+function steel([x, z]: number[]) {
   return new Vector3(x, streetTrack, z);
 }
 
-export function allenLine(base, south) {
+export function allenLine(base: ReturnType<typeof streetLine>, south: boolean) {
   const start = base.sample(base.length);
   const seam = steel(south ? [1469.925, 2322.11] : [1473.71, 2319.025]);
   const path = [
@@ -96,12 +118,12 @@ export function allenLine(base, south) {
   const points = [start],
     distances = [base.length];
   let length = base.length;
-  function add(p) {
-    length += points.at(-1).distanceTo(p);
+  function add(p: Vector3) {
+    length += points.at(-1)!.distanceTo(p);
     points.push(p);
     distances.push(length);
   }
-  function bend(control, to) {
+  function bend(control: Vector3, to: Vector3) {
     const arc = new QuadraticBezierCurve3(points.at(-1), control, to);
     for (let i = 1; i <= 6; i++) add(arc.getPoint(i / 6));
   }
@@ -128,13 +150,13 @@ export function allenLine(base, south) {
     add(p.clone().addScaledVector(before, -arm));
     bend(p, p.clone().addScaledVector(after, arm));
   }
-  add(path.at(-1));
+  add(path.at(-1)!);
   const sample = trackSampler(points, distances);
   const southChain = points.map((p) => kingSouthLocation(p.x, p.z)[0]);
   const westChain = points.map((p) => hospital.location(p.x, p.z)[0]);
-  const allenAt = (v) => distanceAt(southChain, v);
-  const hospitalAt = (s) => distanceAt(westChain, s);
-  function distanceAt(chain, v) {
+  const allenAt = (v: number) => distanceAt(southChain, v);
+  const hospitalAt = (s: number) => distanceAt(westChain, s);
+  function distanceAt(chain: number[], v: number) {
     let lo = 0,
       hi = chain.length - 1;
     while (hi - lo > 1) {
@@ -156,7 +178,7 @@ export function allenLine(base, south) {
     hospitalAt,
     hospital: hospitalAt(hospital.centre),
     turnback: hospitalAt(349.5),
-    sample(d, out) {
+    sample(d: number, out: Vector3) {
       return d <= base.length ? base.sample(d, out) : sample(d, out);
     },
   };

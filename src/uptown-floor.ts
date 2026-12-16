@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { cigiLevel, cigiName } from "./cigi-floor.ts";
 import { galleryLevel, galleryName } from "./clay-glass-floor.ts";
 import { floorSurvey } from "./uptown-survey.ts";
@@ -23,13 +24,13 @@ const king = axes(1195.4, 1458.5, -Math.PI / 2 - 0.268);
 const sidewalk = 0.16;
 const porch = 1.456;
 
-function inside(x, z) {
+function inside(x: number, z: number) {
   if (x < 1046 || x > 1243 || z < 1396 || z > 1712) return;
   const local = king.local(x, z);
   if (onPlan(local[0], local[1], site)) return local;
 }
 
-function north(x, z) {
+function north(x: number, z: number) {
   return (
     x >= 1043 &&
     x < 1218 &&
@@ -39,7 +40,7 @@ function north(x, z) {
   );
 }
 
-export function inUptown(x, z) {
+export function inUptown(x: number, z: number) {
   return (
     cigiLevel(x, z) !== undefined ||
     (z < 1353 && libraryLevel(x, z, 0) !== undefined) ||
@@ -64,7 +65,7 @@ const driveways = [
     [1174.51, 1343.066],
   ],
 ];
-function northLevel(x, z) {
+function northLevel(x: number, z: number) {
   if (!north(x, z)) return;
   for (const rings of northAsphalt) {
     if (!onPlan(x, z, rings[0])) continue;
@@ -85,7 +86,7 @@ function northLevel(x, z) {
 
 const terrace = floorSurvey(vertices, triangles);
 
-export function uptownLevel(x, z, height = 0) {
+export function uptownLevel(x: number, z: number, height: number | Matrix4 = 0) {
   const campus = cigiLevel(x, z);
   if (campus !== undefined) return campus;
   if (z < 1353) {
@@ -115,7 +116,7 @@ export function uptownLevel(x, z, height = 0) {
   return sidewalk;
 }
 
-export function uptownName(x, z) {
+export function uptownName(x: number, z: number) {
   const campus = cigiName(x, z);
   if (campus) return campus;
   if (z < 1353) {

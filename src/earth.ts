@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { driveWest, driveStart } from "./museum-lane-grade.ts";
 import { museumLane } from "./museum-lane.ts";
 import { arcadePlanting } from "./earth-flowers.ts";
@@ -9,7 +10,7 @@ import { earthX, earthRows, earthGrade as grade } from "./earth-grade.ts";
 import { galleryFloors } from "./earth-floor.ts";
 import { outlets } from "./directory.ts";
 
-export function scienceCourt(b) {
+export function scienceCourt(b: Build) {
   escSigns(b);
   museumSigns(b);
   exhibitArt(b);
@@ -40,14 +41,21 @@ export function scienceCourt(b) {
         [l, s],
       ];
       b.face(
-        quad.map(([x, z]) => [x, grade(x, z) - 0.021, z]),
+        quad.map(([x, z]) => [x, grade(x, z)! - 0.021, z]),
         t.grass,
         quad,
         [0, 2, 1, 0, 3, 2],
       );
     }
   }
-  const apron = (l, r, n, s, material = t.court, raise = 0.031) =>
+  const apron = (
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    material = t.court,
+    raise = 0.031,
+  ) =>
     drape(
       b,
       [
@@ -111,7 +119,7 @@ export function scienceCourt(b) {
     [174.397, 178.438],
     [178.438, 183.098],
   ]) {
-    const z = (x) => -20.88 - ((x - 171.65) * 0.235) / 11.448;
+    const z = (x: number) => -20.88 - ((x - 171.65) * 0.235) / 11.448;
     drape(
       b,
       [
@@ -164,7 +172,16 @@ export function scienceCourt(b) {
   );
 }
 
-function signPair(b, x, y, z, a, w, front, back) {
+function signPair(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  w: number,
+  front: string,
+  back: string,
+) {
   for (const k of [-1, 1]) {
     b.sign(
       x + k * 0.036 * Math.sin(a),
@@ -180,7 +197,7 @@ function signPair(b, x, y, z, a, w, front, back) {
   }
 }
 
-function escSigns(b) {
+function escSigns(b: Build) {
   const side = Math.PI / 2;
   for (const [i, floor] of [-2.546, 1.514, 5.53].entries()) {
     const h = floor + 2.402;
@@ -241,7 +258,7 @@ function escSigns(b) {
     b.sign(x, -0.166, z, 0.489, 0.192, a, "EXIT", "#e8e9dc", "#af3222");
 }
 
-function museumSigns(b) {
+function museumSigns(b: Build) {
   const north = Math.PI,
     side = north / 2;
   signPair(

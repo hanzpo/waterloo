@@ -1,5 +1,6 @@
+import type { WebGLProgramParametersWithUniforms } from "three";
 // 24-inch acoustic panels. Calculate filter widths before testing the face normal.
-export function acousticTile(shader) {
+export function acousticTile(shader: WebGLProgramParametersWithUniforms) {
   shader.vertexShader =
     "varying vec3 ceilingPoint;\n" +
     shader.vertexShader.replace(

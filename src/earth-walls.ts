@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { loadingWalls } from "./museum-lane-grade.ts";
 import { underpassWalls } from "./earth-underpass.ts";
 import { stairEdges } from "./levels.ts";
@@ -31,7 +32,7 @@ export const escSpans = [
   [95.342,41.79,116.086,41.79],
   [119.116,41.79,123.174,41.79],
 ];
-function laboratory(walls) {
+function laboratory(walls: Walls) {
   const grade = walls.between(-3.65, 0.32);
   grade.poly([
     [107.4, -38.198],
@@ -109,7 +110,7 @@ function laboratory(walls) {
   }
 }
 
-export function earthWalls(walls) {
+export function earthWalls(walls: Walls) {
   laboratory(walls);
   collection(walls);
   courtyard(walls);
@@ -127,7 +128,7 @@ export const galleries = {
     [172.849,-11.746,"brick"],[172.849,-5.289,"stone"],
     [172.316,-5.289,"gap"],[167.862,-5.289,"stone"],
     [167.862,-9.371,"gap"],[164.684,-9.371,"brick"],
-  ],
+  ] as [number, number, string][],
   first: [
     [164.684,-.743,"gap"],[166.674,-.743,"brick"],
     [167.862,-.743,"stone"],[167.862,-3.961,"gap"],[172.316,-3.961,"stone"],
@@ -145,16 +146,16 @@ export const galleries = {
     [161.27,15.236,"stone"],[162.262,15.581,"case"],
     [162.262,7.596,"gap"],[162.262,4.976,"stone"],
     [162.262,4.532,"stone"],[164.684,4.532,"stone"],
-  ],
+  ] as [number, number, string][],
   pit: [
     [154.79,4.532,"stone"],[161.27,4.532,"stone"],
     [161.27,4.976,"gap"],[161.27,7.596,"case"],[161.27,15.236,"stone"],
     [154.79,13.087,"stone"],
-  ],
+  ] as [number, number, string][],
   mine: [
     [123.171,38.997,"rock"],[146.616,38.997,"gap"],
     [146.616,41.065,"rock"],[123.171,41.065,"gap"],
-  ],
+  ] as [number, number, string][],
   upper: [
     [123.174,39.255,"wall"],[135.58,39.255,"wall"],[135.58,39.009,"gap"],
     [145.106,39.009,"wall"],[153.469,39.009,"wall"],
@@ -167,7 +168,7 @@ export const galleries = {
     [172.72,37.794,"wall"],[172.72,42.079,"wall"],
     [151.665,42.079,"gap"],[129.05,42.079,"wall"],
     [129.05,41.359,"wall"],[123.174,41.359,"gap"],
-  ],
+  ] as [number, number, string][],
   south: [
     [144.616,42.079,"gap"],[151.665,42.079,"brick"],
     [151.665,49.95,"brick"],[147.929,49.95,"gap"],
@@ -175,12 +176,12 @@ export const galleries = {
     [145.535,50.996,"gap"],[144.616,50.996,"gap"],
     [144.616,48.228,"brick"],[144.616,46.52,"window"],
     [144.616,43.44,"brick"],
-  ],
+  ] as [number, number, string][],
   cafe: [
     [151.872,5.08,"wall"],[169.607,5.08,"gap"],[169.607,7.57,"wall"],
     [161.168,7.57,"wall"],[161.168,12.834,"window"],
     [151.872,12.834,"brick"],
-  ],
+  ] as [number, number, string][],
   third: [
     [123.174,39.255,"window"],[130.329,39.255,"wall"],
     [130.329,39.009,"window"],[143.141,39.009,"wall"],
@@ -191,15 +192,15 @@ export const galleries = {
     [193.812,21.786,"brick"],[172.72,21.786,"brick"],
     [172.72,42.079,"brick"],[130.329,42.079,"wall"],
     [130.329,41.359,"wall"],[123.174,41.359,"gap"],
-  ],
+  ] as [number, number, string][],
   return: [
     [193.812,10.421,"window"],[195.319,10.421,"gap"],[195.319,13.197,"gap"],
     [197.351,13.197,"window"],[197.351,21.786,"stone"],[193.812,21.786,"wall"],
     [193.812,21.442,"gap"],[193.812,19.338,"wall"],
-  ],
+  ] as [number, number, string][],
 };
 
-function collection(walls) {
+function collection(walls: Walls) {
   for (const [key, plan] of Object.entries(galleries)) {
     const y =
       key === "third" || key === "return"
@@ -270,7 +271,7 @@ function collection(walls) {
     stairEdges(walls, f);
 }
 
-function courtyard(walls) {
+function courtyard(walls: Walls) {
   const ground = walls.between(-3.79, 0.977);
   ground.rect(178.595, -12.694, 6.877, 0.942, false);
   ground.poly([

@@ -1,7 +1,13 @@
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial, Texture } from "three";
 import { texture } from "./build.ts";
 
-let atlas;
-export function bridgeportFinish(o, name, textures) {
+let atlas: Texture;
+export function bridgeportFinish(
+  o: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   const key = name.slice("Bridgeport • ".length);
   o.material.color.set(0xffffff);
   if (key === "printing" || key === "storefront") {

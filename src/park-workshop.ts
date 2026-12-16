@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { axes } from "./plan.ts";
 import { planWalls } from "./plan-walk.ts";
 
@@ -6,10 +7,12 @@ const { point, local, door } = frame;
 const floor = 2.029,
   turn = Math.PI / 2;
 
-export const potteryDoors = [
-  ["Waterloo Potters’ Workshop", -7.96, -3.837, -turn, 1.298],
-  ["Veranda", 8.829, 3.352, turn, 1.218],
-].map(([name, u, v, angle, width]) => ({
+export const potteryDoors = (
+  [
+    ["Waterloo Potters’ Workshop", -7.96, -3.837, -turn, 1.298],
+    ["Veranda", 8.829, 3.352, turn, 1.218],
+  ] as [string, number, number, number, number][]
+).map(([name, u, v, angle, width]) => ({
   ...door("FARM", u, v, angle, width, floor),
   name,
   single: true,
@@ -18,7 +21,7 @@ export const potteryDoors = [
   swing: angle > 0 ? -1 : undefined,
 }));
 
-function room(x, z) {
+function room(x: number, z: number) {
   if (x < 873 || x > 895 || z < 831 || z > 849) return;
   const [u, v] = local(x, z);
   if (v < -6.068 || v > 7.737) return;
@@ -28,21 +31,34 @@ function room(x, z) {
     return u > 8.55 ? 4.012 : 4.55;
 }
 
-export function workshopLevel(x, z) {
+export function workshopLevel(x: number, z: number) {
   if (room(x, z) !== undefined) return floor;
 }
-export function workshopCeiling(x, z, y) {
+export function workshopCeiling(x: number, z: number, y: number) {
   if (y > floor - 0.37) return room(x, z);
 }
 
 const wheels = [2.611, 4.432, 6.232];
 const stools = [4.634, 6.045];
-const tables = [
+const tables: [number, number, number, number[], number[]][] = [
   [-11.762, 2.42, 1.994, [1.993, 1.992], [1.993, 1.993]],
   [-1.688, 14.59, 1.205, [1.44, 1.373], [0.93, 0.922]],
 ];
-const seats = [];
-function seat(u, v, angle, height, stand) {
+const seats: {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach: number[];
+}[] = [];
+function seat(
+  u: number,
+  v: number,
+  angle: number,
+  height: number,
+  stand: number,
+) {
   const [x, z] = point(u, v);
   seats.push({
     id: "FARM/" + seats.length,
@@ -64,9 +80,16 @@ for (const [u, v, h, n, s] of tables)
     seat(x, v + 0.707, Math.PI, h + 0.464, s[i]);
   }
 
-export function workshopSeatNear(x, z, y) {
+export function workshopSeatNear(x: number, z: number, y: number) {
   if (x < 869 || x > 891 || z < 840 || z > 857) return;
-  let closest,
+  let closest!: {
+      id: string;
+      x: number;
+      z: number;
+      y: number;
+      angle: number;
+      approach: number[];
+    },
     range = 0.56 ** 2;
   for (const s of seats) {
     const [a, b, h] = s.approach;
@@ -80,7 +103,7 @@ export function workshopSeatNear(x, z, y) {
   return closest;
 }
 
-export function potteryWorkshop(b) {
+export function potteryWorkshop(b: Build) {
   // prettier-ignore
   planWalls(b.walls, [
     [0.76, 6.78, 0.104, 1, [
@@ -110,9 +133,9 @@ export function potteryWorkshop(b) {
     [1.412, 3.074, 0.589, 0, [[4.274,3.688, 6.47,3.688]]],
     [1.382, 2.972, 0.294, 0, wheels.map(v => [-1.197,v, -0.568,v])],
     [1.405, 2.776, 0.204, 0, stools.map(x=>[x,4.71, x,4.71])],
-    ...tables.map(([u,v,h]) => [h-0.87,h+1.09,0.13,0,[
+    ...(tables.map(([u,v,h]) => [h-0.87,h+1.09,0.13,0,[
       [u-0.99,v-0.71, u+0.99,v-0.71, u+0.99,v+0.71, u-0.99,v+0.71, u-0.99,v-0.71],
-    ]]),
+    ]]) as any),
   ],point);
   const [x, z] = point(5.372, 2.648);
   b.actions.push({

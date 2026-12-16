@@ -1,17 +1,19 @@
+import type { CityTile } from "./types.ts";
+import type { Frame } from "./plan.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
 export const medicalSite = axes(-3083.19, 2278.53, 0.1916);
 export const firstCentre = axes(...medicalSite.point(34.23, 24.52), -0.0129);
 
-function tilePoint(frame, u, v) {
+function tilePoint(frame: Frame, u: number, v: number): [number, number] {
   const [x, z] = frame.point(u, v);
   return [(x + 3200) * 10, (z - 2000) * 10];
 }
 
 // Keep the generated way indices. The east wing of 435 replaced a parking
 // aisle, while the three paths at 430 now meet the measured front apron.
-export function boardwalkMedicalTile(key, data) {
+export function boardwalkMedicalTile(key: string, data: CityTile) {
   if (key !== "-8_5") return data;
   const r = data.r.map((row) => {
     const id = wayID(row);

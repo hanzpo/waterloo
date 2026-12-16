@@ -36,8 +36,15 @@ export const meetingDoors = [
 
 export const sideTables = [-44.517, -41.494, -38.313];
 export const spineTables = [-44.949, -43.422, -41.895, -40.368];
-export const meetingSeats = [];
-function taskChair(x, z, angle, approach) {
+export const meetingSeats: {
+  id: string;
+  x: number;
+  z: number;
+  angle: number;
+  y: number;
+  approach: number[] | undefined;
+}[] = [];
+function taskChair(x: number, z: number, angle: number, approach?: number[]) {
   meetingSeats.push({
     id: "DC/1568/" + meetingSeats.length,
     x,
@@ -66,7 +73,7 @@ for (const [i, z] of spineTables.entries()) {
 taskChair(187.903, -39.197, Math.PI + 0.051);
 taskChair(185.671, -46.561, 0.4);
 
-export function meetingLabel(x, z) {
+export function meetingLabel(x: number, z: number) {
   if (z < -47.81 || z > -35.838 || x < 183.15 || x > 194.09) return;
   if (x >= 189.426 && x < 190.374 && z > -38.845)
     return "Davis Centre Library · 1568D";
@@ -79,7 +86,7 @@ export function meetingLabel(x, z) {
   if (z > -40.326 && z < -38.845) return "Davis Centre Library · 1826C";
 }
 
-export function meetingSeatNear(x, z, y) {
+export function meetingSeatNear(x: number, z: number, y: number) {
   if (
     x < 184.5 ||
     x > 190.264 ||
@@ -88,7 +95,14 @@ export function meetingSeatNear(x, z, y) {
     Math.abs(y - 0.046) > 0.19
   )
     return;
-  let seat,
+  let seat!: {
+      id: string;
+      x: number;
+      z: number;
+      angle: number;
+      y: number;
+      approach: number[] | undefined;
+    },
     nearest = 0.447 ** 2;
   for (const chair of meetingSeats) {
     if (!chair.approach) continue;

@@ -3,7 +3,7 @@
 // the same west and south building lines. Heights and radii in metres.
 // Level, rectangles (west, north, east, south).
 // prettier-ignore
-export const footprints = [
+export const footprints: [number, number[][]][] = [
   [2.24,[[337,445,1341,837],[588,288,1341,445],[650,210,1341,288],[1090,132,1341,210],[1341,132,1530,525],[309,496,337,561]]],
   [6.19,[[337,445,504,523],[337,523,713,732],[504,732,546,837]]],
   [4.91,[[1341,132,1530,525],[1237,132,1341,210],[1262,210,1341,288],[1530,328,1554,359]]],
@@ -11,7 +11,7 @@ export const footprints = [
 
 // Door plate, centre, level, normal along X, frame width, leaf.
 // prettier-ignore
-export const entries = [
+export const entries: [string, number, number, number, number, number, string][] = [
   ["1504",337,511,2.24,1,21,"porch"],
   ["1506",337,671,2.24,1,21,"arts"],
   ["129",588,386,2.24,1,13,"service"],
@@ -167,7 +167,7 @@ export const entries = [
 
 // Room number, west, north, elevation, east, south, use.
 // prettier-ignore
-export const rooms = [
+export const rooms: [string, number, number, number, number, number, string][] = [
   ["130",650,445,2.24,676,480,""],
   ["1204",355,523,2.24,385,554,""],
   ["200",1520,328,4.91,1554,359,"Phillip Street entrance"],
@@ -260,7 +260,7 @@ export const rooms = [
 
 // Endpoints, width, tread count.
 // prettier-ignore
-export const climbs = [
+export const climbs: any[] = [
   [[413.25,2.24,560],[413.25,4.215,522.5],16.5,12],
   [[430.75,4.215,522.5],[430.75,6.19,560],16.5,12],
   [[1350.25,2.24,455],[1350.25,3.575,417.5],16.5,9],
@@ -277,7 +277,7 @@ export const landings = [
 
 // Position, seat height, facing, aisle on the right.
 // prettier-ignore
-export const seats = [
+export const seats: [number, number, number, number, boolean][] = [
   [612.825,551.51,2.696,3.1415927,true],
   [635.175,551.51,2.696,3.1415927,false],
   [612.825,563.21,2.696,3.1415927,true],
@@ -332,7 +332,7 @@ export const seats = [
 
 // Low, high, radius, solid, polylines.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [1.8,5.78,0.095,1,[
     [337,445,337,500.5],
     [337,521.5,337,538.425],

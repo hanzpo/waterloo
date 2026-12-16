@@ -1,8 +1,11 @@
+import type { ringPaving } from "./ring-paving.ts";
 import { phillipApron } from "./phillip-profile.ts";
 import { textures as t } from "./build.ts";
 import { zebra } from "./tutte-junction.ts";
 
-export function terminalCourts(p, paint) {
+export interface Paint { across: (x: any, z: any, a: any, divisions: any, lo: any, hi: any) => void; along: (x: any, z: any, a: any, divisions: any, lo: any, hi: any) => void }
+
+export function terminalCourts(p: ReturnType<typeof ringPaving>, paint: Paint) {
   const q = westCourt(p, paint);
   const ec4 = eastCourt(p, paint);
   centralDrive(p, q, ec4);
@@ -10,7 +13,9 @@ export function terminalCourts(p, paint) {
 
 // EC2 fills the centre of a loop. North of it the stalls turn through
 // 45 degrees on either side of two short curved driveways.
-function westCourt(p, { along, across }) {
+export interface Options { along: (a: number, b: number, c: number, d: number[], e: number, f: number) => void; across: (a: number, b: number, c: number, d: number[], e: number, f: number) => void }
+
+function westCourt(p: ReturnType<typeof ringPaving>, { along, across }: Options) {
   const { slab, curb, line, decal, white } = p;
   const west = [325.427, -194.79],
     canopy = [329.09, -195.05],
@@ -416,7 +421,7 @@ function westCourt(p, { along, across }) {
 
 // EC4 has an entrance on each long elevation. The eastern service bay
 // is offset and interrupts the double row opposite the end doors.
-function eastCourt(p, { along, across }) {
+function eastCourt(p: ReturnType<typeof ringPaving>, { along, across }: Options) {
   const { slab, curb, line, decal } = p;
   const sw = [438.01, -196.184],
     k = [456.239, -198.011],
@@ -763,7 +768,7 @@ function eastCourt(p, { along, across }) {
 // A swept three-way junction. The east arm turns into the EC4 drive
 // and crosses the pedestrian route from EC2. The west lawn steps back
 // at the pair of accessible stalls.
-function centralDrive(p, q, ec) {
+function centralDrive(p: ReturnType<typeof ringPaving>, q: ReturnType<typeof westCourt>, ec: ReturnType<typeof eastCourt>) {
   const { slab, line, curb, stripe } = p;
   const { west, n1, n2, corner, apex, swing } = ec;
   const { walk, turn, approach, north } = q;

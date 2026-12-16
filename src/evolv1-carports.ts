@@ -1,8 +1,10 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 const steel = 0xc2c7c8;
 const stripe = 0xe6e3d8;
 const paint = 0.027;
 
-function support(mesh, at, x, z, level, charging) {
+function support(mesh: FrontageMesh, at: (u: number, v: number) => Point, x: number, z: number, level: (d: number) => number, charging: boolean) {
   const a = at(x - 0.31, z - 1.29),
     b = at(x - 0.31, z + 1.29);
   const c = at(x + 0.31, z + 1.29),
@@ -17,7 +19,7 @@ function support(mesh, at, x, z, level, charging) {
   // Protect the clearance at head height where the outward arms rake over the bays.
   mesh.collision(at(x, z - 1.79), at(x, z + 2.37), 0.095, -0.04, 2.54);
 
-  function arm(start, end) {
+  function arm(start: number, end: number) {
     const r = 0.076;
     const lower = [
       [-r, -r],
@@ -53,9 +55,9 @@ function support(mesh, at, x, z, level, charging) {
 
 // A bank of six photovoltaic modules shares one textured surface.
 // Rails and the four raking legs under each bank keep the profile in 3D.
-function array(mesh, at, l, r, z, stalls, first, chargers = []) {
+function array(mesh: FrontageMesh, at: (u: number, v: number) => Point, l: number, r: number, z: number, stalls: number, first: number, chargers: number[] = []) {
   const face = mesh.face(at(l, z), at(r, z));
-  const level = (d) => 5.33 - d * 0.22;
+  const level = (d: number) => 5.33 - d * 0.22;
   const pitch = (r - l) / stalls;
   const a = l - 0.48,
     b = r + 0.48;
@@ -130,7 +132,7 @@ function array(mesh, at, l, r, z, stalls, first, chargers = []) {
   }
 }
 
-export function carports(mesh, at) {
+export function carports(mesh: FrontageMesh, at: (u: number, v: number) => Point) {
   for (const z of [56.54, 73.67]) array(mesh, at, -19.67, 59.22, z, 27, 0);
   array(mesh, at, 77.1, 115.49, 56.54, 14, 1, [1, 4, 7, 10]);
   array(mesh, at, 75.9, 110.66, 73.67, 12, 0, [3, 6, 9]);

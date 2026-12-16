@@ -4,11 +4,18 @@ import { eastGrade } from "./east-grade.ts";
 const up = new Vector3(0, 1, 0);
 // Fit one plane through the four tyre contacts. A single derivative at
 // the centre would tip a car near a change in the asphalt crossfall.
-export function axlePlane(x, z, a, sample = eastGrade, halfBase = 1.35, y = 0) {
+export function axlePlane(
+  x: number,
+  z: number,
+  a: number,
+  sample: any = eastGrade,
+  halfBase = 1.35,
+  y = 0,
+) {
   const s = Math.sin(a),
     c = Math.cos(a),
     halfTrack = 0.786;
-  const foot = (i, j) =>
+  const foot = (i: number, j: number) =>
     sample(
       x + c * i * halfTrack + s * j * halfBase,
       z - s * i * halfTrack + c * j * halfBase,
@@ -37,7 +44,14 @@ export function axlePlane(x, z, a, sample = eastGrade, halfBase = 1.35, y = 0) {
     warp: Math.abs(lf + rr - lr - rf) / 4,
   };
 }
-export function parkOnSlope(parking, m, x, z, a, paint) {
+export function parkOnSlope(
+  parking: any[],
+  m: number,
+  x: number,
+  z: number,
+  a: number,
+  paint: number,
+) {
   const { slope, height } = axlePlane(x, z, a);
   parking[m].push([x, z, a, 0.966, paint, height + 0.032, slope]);
 }

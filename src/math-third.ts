@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { labFronts } from "./mc-lab-fronts.ts";
 import { pane } from "./door-joinery.ts";
 import { commonDoors, mcGrid } from "./math-link.ts";
@@ -6,9 +7,22 @@ import { mcPorch } from "./mc-porch.ts";
 import { PI, textures } from "./build.ts";
 // MC 03, south to the right and the SLC side at the bottom as on the
 // Facilities sheet. The interior is in metres, centred at the lab block.
-export function thirdFloor(b, { wall, table, zone }) {
+export interface Options {
+  wall: (
+    x: number,
+    z: number,
+    w: number,
+    d: number,
+    c?: number,
+    height?: number,
+  ) => void;
+  table: (...p: any) => void;
+  zone: (name: any, x: any, z: any) => number;
+}
+
+export function thirdFloor(b: Build, { wall, table, zone }: Options) {
   const burgundy = 0x7d2b4a;
-  function mass(l, r, t, d) {
+  function mass(l: number, r: number, t: number, d: number) {
     wall((l + r) / 2, (t + d) / 2, r - l, d - t);
   }
   labFronts(b, mass);
@@ -46,7 +60,7 @@ export function thirdFloor(b, { wall, table, zone }) {
   mass(30.66, 35.68, 2.82, 6.43);
   // 3084 has a continuous dark extruded frame, full height along
   // Comfy. Keep the horizontal gaps at the stair and 3084A.
-  function partition(n, s, across) {
+  function partition(n: number, s: number, across?: boolean) {
     const length = s - n;
     const z = (s + n) / 2;
     const count = Math.round(length / 1.428);
@@ -265,7 +279,7 @@ export function thirdFloor(b, { wall, table, zone }) {
     [-9.08, "WiCS", 0x54275e],
     [3.32, "mathNEWS", 0x32313e],
     [11.01, "CSC", 0x25415e],
-  ]) {
+  ] as [number, string, number][]) {
     b.box(x, 1.509, 16.12, 3.12, 1.572, 0.127, 0x5f4436);
     b.box(x, 1.511, 16.04, 3.01, 1.462, 0.064, 0xb48662);
     for (const [u, h, w, paper] of [

@@ -48,7 +48,7 @@ test("display names are short plain text", () => {
     null,
     42 + "&",
   ])
-    assert.equal(cleanName(bad), "");
+    assert.equal(cleanName(bad!), "");
 });
 test("players see others only in the same zone and nearby", () => {
   const p = new Player();
@@ -58,10 +58,10 @@ test("players see others only in the same zone and nearby", () => {
   const b = snapshot(p, "world");
   p.place(80, 80, 0);
   const c = snapshot(p, "world");
-  assert.ok(inSight(a, b));
-  assert.ok(!inSight(a, c));
-  assert.ok(!inSight(a, snapshot(p, "MC")));
-  assert.ok(!inSight(a, null));
+  assert.ok(inSight(a, b as any));
+  assert.ok(!inSight(a, c as any));
+  assert.ok(!inSight(a, snapshot(p, "MC") as any));
+  assert.ok(!inSight(a, null!));
 });
 test("public packets carry only game state, stay bounded and wrap repeated turns", () => {
   const p = new Player();
@@ -84,7 +84,7 @@ test("public packets carry only game state, stay bounded and wrap repeated turns
     [8, "1"],
   ]) {
     const copy = s.slice();
-    copy[i] = value;
+    (copy as any)[i! as any] = value;
     assert.equal(validSnapshot(copy), false);
   }
 });
@@ -106,7 +106,7 @@ test("a doorway event is transient and requires an on-foot world pose", () => {
     ["open", "12345678/0/0/0"],
     ["open", "0/12345678/0/0"],
   ])
-    assert.equal(validDoorRequest(invalid, state), false);
+    assert.equal(validDoorRequest(invalid!, state), false);
   assert.equal(validDoorRequest(request, null), false);
   assert.equal(validDoorRequest(request, snapshot(p, "M3")), false);
   p.state = "mount";
@@ -115,7 +115,7 @@ test("a doorway event is transient and requires an on-foot world pose", () => {
 test("a driver's snapshot carries the car, steering and lamps", () => {
   const p = new Player();
   p.place(10, 20, 1);
-  p.car = { id: 7, brake: true, reverse: true };
+  p.car = { id: 7, brake: true, reverse: true } as any;
   p.steer = -0.4;
   p.change("drive");
   const s = snapshot(p, "world");
@@ -123,13 +123,13 @@ test("a driver's snapshot carries the car, steering and lamps", () => {
   assert.deepEqual(s.slice(11), [7, -0.4, 3]);
   assert.equal(carOf(s), 7);
   assert.ok(validSnapshot(s));
-  assert.equal(states[s[4]], "drive");
-  p.car.entry = { mode: "in" };
+  assert.equal((states as any)[s[4]!], "drive");
+  p.car!.entry = { mode: "in" } as any;
   assert.equal(snapshot(p, "world")[13], 7);
-  p.car.entry = { mode: "out" };
+  p.car!.entry = { mode: "out" } as any;
   assert.equal(snapshot(p, "world")[13], 11);
   assert.ok(validSnapshot(snapshot(p, "world")));
-  p.car.entry = null;
+  p.car!.entry = null;
   for (const bad of [
     [...s.slice(0, 11), 7.5, 0, 0],
     [...s.slice(0, 11), -1, 0, 0],
@@ -144,9 +144,9 @@ test("a driver's snapshot carries the car, steering and lamps", () => {
 });
 
 test("a crowded public room shows each player only the nearest others in sight", () => {
-  const at = (id, x, zone = "world") => ({
+  const at = (id: number, x: number, zone = "world") => ({
     id,
-    known: new Map(),
+    known: new Map<number, number>(),
     state: [zone, x, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   });
   const me = at(0, 0);
@@ -155,16 +155,16 @@ test("a crowded public room shows each player only the nearest others in sight",
   const shown = nearest(me, [me, ...others]);
   assert.equal(shown.length, crowdLimit);
   assert.deepEqual(
-    shown.map((o) => o.id).sort((a, b) => a - b),
+    shown.map((o) => (o as any).id).sort((a: number, b: number) => a - b),
     Array.from({ length: crowdLimit }, (_, i) => i + 1),
   );
   me.known.set(28, 1);
-  assert.ok(nearest(me, others).some((o) => o.id === 28));
-  assert.ok(!nearest(me, others).some((o) => o.id === 31));
+  assert.ok(nearest(me, others).some((o) => (o as any).id === 28));
+  assert.ok(!nearest(me, others).some((o) => (o as any).id === 31));
 });
 
 test("a player anywhere in the city is a valid position and one past its edge is not", () => {
-  const at = (x, z) => ["world", x, z, 0, 0, 0, 0, 0, 0, 0, 0];
+  const at = (x: number, z: number) => ["world", x, z, 0, 0, 0, 0, 0, 0, 0, 0];
   assert.ok(validSnapshot(at(1368, 1515)));
   assert.ok(validSnapshot(at(cityExtent[0], cityExtent[3])));
   assert.ok(!validSnapshot(at(cityExtent[2] + 100, 0)));
@@ -175,17 +175,17 @@ test("a crouch adds up to 0.2 to the jetpack slot, below the jetpack thresholds"
   p.place(0, 0, 0);
   const walls = { resolve() {}, blocked: () => false };
   for (let i = 0; i < 60; i++)
-    p.step(1 / 60, { x: 0, y: 1, crouch: true, run: true }, 0, walls, true);
+    p.step(1 / 60, { x: 0, y: 1, crouch: true, run: true }, 0, walls as any, true);
   const s = snapshot(p, "world");
   assert.ok(validSnapshot(s));
-  assert.ok(Math.abs(s[6] - 0.2) < 0.002 && s[4] < 3);
+  assert.ok(Math.abs((s[6]! as number) - 0.2) < 0.002 && (s[4]! as number) < 3);
   p.jet = true;
-  assert.ok(Math.abs(snapshot(p, "world")[6] - 0.7) < 0.002);
+  assert.ok(Math.abs((snapshot(p, "world")[6]! as number) - 0.7) < 0.002);
   p.jet = false;
   assert.ok(p.speed <= 1.01);
   assert.equal(p.jump(), false);
   for (let i = 0; i < 60; i++)
-    p.step(1 / 60, { x: 0, y: 0 }, 0, walls, true);
-  assert.ok(snapshot(p, "world")[6] < 0.01);
+    p.step(1 / 60, { x: 0, y: 0 }, 0, walls as any, true);
+  assert.ok((snapshot(p, "world")[6]! as number) < 0.01);
   assert.equal(p.jump(), true);
 });

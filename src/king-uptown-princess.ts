@@ -1,9 +1,10 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { portal } from "./king-uptown-grade.ts";
 
 const iron = 0x282429;
 const trim = 0xf1ece0;
 
-export function blade(g, f, x, y, top, out, name, border = iron) {
+export function blade(g: FrontageMesh, f: Frontage, x: number, y: number, top: number, out: number, name: string, border = iron) {
   const l = x - 0.065, r = x + 0.065, p = f.point;
   g.wall(p(l), p(l, out), y, top, name);
   g.wall(p(r, out), p(r), y, top, name);
@@ -12,7 +13,7 @@ export function blade(g, f, x, y, top, out, name, border = iron) {
   f.deck(l, r, out, 0, y, border);
 }
 
-function original(g, t, f) {
+function original(g: FrontageMesh, t: Frontage, f: Frontage) {
   const { left: l, right: r, front, back, step, base, landing } = portal;
   const p = f.point, mid = (base + landing) / 2;
   f.panel(l, r, -0.08, mid, "render", front);
@@ -42,7 +43,7 @@ function original(g, t, f) {
   f.stop(l, r, back);
 }
 
-export function princessStreet(g, f, t) {
+export function princessStreet(g: FrontageMesh, f: Frontage, t: Frontage) {
   const { left: l, right: r } = portal;
   f.stop(0, l);
   f.stop(r, f.length);
@@ -59,7 +60,7 @@ export function princessStreet(g, f, t) {
   original(g, t, f);
   for (const [x, w, name] of [
     [14.54, 0.62, "movieC"], [16.06, 0.89, "movieD"], [17.5, 0.89, "movieA"],
-  ]) f.panel(x, x + w, 0.72, 2.12, name, 0.057);
+  ] as [number, number, string][]) f.panel(x, x + w, 0.72, 2.12, name, 0.057);
   for (const x of [12.54, 19.96, 24.92, 29.82]) {
     f.panel(x - 0.59, x + 0.59, 6.87, 8.65, "shutter", 0.034);
     t.box(x - 0.65, x + 0.65, 6.76, 6.87, 0, 0.12, 0x7f7469);

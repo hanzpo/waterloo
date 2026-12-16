@@ -17,7 +17,11 @@ const hair = [
   "long01",
   "braid01",
 ];
-const tile = (slot) => [(slot % 4) * 512, Math.floor(slot / 4) * 512, 512];
+const tile = (slot: number): [number, number, number] => [
+  (slot % 4) * 512,
+  Math.floor(slot / 4) * 512,
+  512,
+];
 export const parts = hair.map((name, i) => ({
   collection: "hair",
   name,
@@ -42,7 +46,12 @@ for (let n = 1; n <= 12; n++) {
 
 export async function atlas() {
   const tmp = mkdtempSync(join(tmpdir(), "waterloo-hair-"));
-  const composite = [];
+  const composite: {
+    input: any;
+    left: number;
+    top: number;
+    raw: { width: number; height: number; channels: number };
+  }[] = [];
   try {
     for (const {
       collection,
@@ -50,7 +59,7 @@ export async function atlas() {
       map,
       rect: [left, top, width],
     } of parts) {
-      const file = join(process.env.MH_ASSETS, collection, name, map);
+      const file = join(process.env.MH_ASSETS!, collection, name, map);
       const data = await sharp(file)
         .resize(width, width, { fit: "fill" })
         .toColourspace("srgb")
@@ -59,8 +68,8 @@ export async function atlas() {
         .toBuffer();
       // Neutral strands carry lightness only. The player chooses their hue.
       if (collection !== "eyes") {
-        const values = [],
-          grey = [];
+        const values: number[] = [],
+          grey: number[] = [];
         for (let i = 0; i < data.length; i += 4) {
           const value =
             0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];

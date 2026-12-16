@@ -1,5 +1,14 @@
+import type { Door } from "./types.ts";
+import type { Group, MeshStandardMaterial } from "three";
 import { Build, PI, textures as t } from "./build.ts";
-import { hingedLeaves, rail, hinges, pane, vinyl, pull } from "./door-joinery.ts";
+import {
+  hingedLeaves,
+  rail,
+  hinges,
+  pane,
+  vinyl,
+  pull,
+} from "./door-joinery.ts";
 import {
   insetFrame,
   maple,
@@ -14,7 +23,9 @@ const satin = 0xc5c4bf,
 // Arts' walkthrough at 2:44 shows the west bank before, during and
 // after a complete opening cycle. Each screen has its own sensor.
 const frost = 0xe1ded3;
-let automatic, alerts, hours;
+let automatic: MeshStandardMaterial,
+  alerts: MeshStandardMaterial,
+  hours: MeshStandardMaterial;
 function marks() {
   automatic ??= vinyl(192, 48, (g, w, h) => {
     g.fillStyle = "#fbf9ec";
@@ -87,20 +98,20 @@ function marks() {
   });
 }
 
-function welcome(b) {
+function welcome(b: Build) {
   b.panel(-1.35, 1.035, -0.059, 0.643, 1.793, 0, (g, w, h) => {
     const text = (
-      s,
-      x,
-      y,
-      size,
+      s: string,
+      x: number,
+      y: number,
+      size: number,
       ink = "#f4f0e5",
       weight = 700,
       align = "left",
     ) => {
       g.fillStyle = ink;
       g.font = weight + " " + size * h + "px Arial";
-      g.textAlign = align;
+      g.textAlign = align as any;
       g.fillText(s, x * w, y * h, 0.856 * w);
     };
     g.fillStyle = "#f5c02d";
@@ -131,9 +142,13 @@ function welcome(b) {
   });
 }
 
-function terrace(pivot, d) {
+function terrace(pivot: Group, d: Door) {
   marks();
-  const leaves = [],
+  const leaves: (
+      | number
+      | Group
+      | { width: number; bank: number; depth: number; slide: number }
+    )[][] = [],
     frame = new Build(Infinity),
     w = d.width / 2 - 0.003;
   const west = !d.internal && d.x < 62.16;
@@ -203,7 +218,7 @@ function terrace(pivot, d) {
 
 const stairLight = panelSection(0.556, 0.742, 0.527, 0.887);
 const roomLight = panelSection(0.183, 0.817, 0.474, 0.879);
-function panel(side, w, d) {
+function panel(side: number, w: number, d: Door) {
   const b = new Build(Infinity);
   const x = (-side * w) / 2;
   if (d.kind === "stairs" || d.kind === "journals") {
@@ -237,13 +252,13 @@ function panel(side, w, d) {
   for (const f of [-1, 1])
     handle(b, spindle, 0.982, 0.029 * f, f === 1 ? 0 : PI, side * f);
   b.box(spindle, 1.068, 0, 0.036, 0.042, 0.06, 0xbbb4a8, 0, 0, 0, t.zinc);
-  hinges(b, side, d.swing, 0.014, 2.088, satin);
+  hinges(b, side, d.swing!, 0.014, 2.088, satin);
   return b.finish();
 }
 
 // The Learning Lab has a 5.08 m glass front. Set the hinge barrels
 // inside the classroom so the pulls clear the fixed panes when folded.
-function learningLab(pivot, d) {
+function learningLab(pivot: Group, d: Door) {
   const b = new Build(Infinity);
   // At full swing the leaf and sidelight overlap. Keep the two clear
   // panes neutral enough to read through to the window wall.
@@ -312,7 +327,7 @@ function learningLab(pivot, d) {
     }),
   );
   pivot.add(b.finish());
-  return hingedLeaves(pivot, d, d, (side, width) => {
+  return hingedLeaves(pivot, d, d, (side: number, width: number) => {
     const leaf = fullLight(side, width, height, {
       stile: 0.055,
       foot: 0.127,
@@ -322,7 +337,7 @@ function learningLab(pivot, d) {
     });
     for (const f of [-1, 1])
       pull(leaf, -side * (width - 0.034), 1.045, f, 0x787673, 0.384);
-    hinges(leaf, side, d.swing, 0.017, height - 0.01, satin);
+    hinges(leaf, side, d.swing!, 0.017, height - 0.01, satin);
     leaf.box(
       -side * 0.207,
       2.116,
@@ -341,11 +356,11 @@ function learningLab(pivot, d) {
   });
 }
 
-export function porterDoors(pivot, d) {
+export function porterDoors(pivot: Group, d: Door) {
   if (d.name === "323") return learningLab(pivot, d);
   if (d.kind === "slide") return terrace(pivot, d);
   const b = new Build(Infinity);
   insetFrame(b, d, { high: 2.095, crown: 2.18, colour: bronze });
   pivot.add(b.finish());
-  return hingedLeaves(pivot, d, d, (s, w) => panel(s, w, d));
+  return hingedLeaves(pivot, d, d, (s: number, w) => panel(s, w, d));
 }

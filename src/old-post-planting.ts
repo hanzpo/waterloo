@@ -60,7 +60,7 @@ export const oldPostTrees = [
 
 // Low hedging, summer planters and tall evergreen screens along the back gardens.
 // prettier-ignore
-export const oldPostBeds = [
+export const oldPostBeds: [number, number, number, string, number[]][] = [
   [1.733,1.572,1.232,"jjb",[-694.23,16.28,-690.09,15.75,-686.48,15.19]],
   [0.693,0.77,0.68,"jbr",[-694.85,12.13,-694.6,12.01]],
   [1.733,1.572,1.232,"jjb",[-685.01,15.28,-681.09,14.79,-677.7,14.26]],

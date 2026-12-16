@@ -7,8 +7,8 @@ import { groundY } from "../src/motion.ts";
 
 const [x0, z0, x1, z1] = [-700, -900, 1500, 2600];
 const { world } = await offlineWorld();
-const cells = new Map();
-const key = (i, k) => i * 100003 + k;
+const cells = new Map<number, any>();
+const key = (i: number, k: number) => i * 100003 + k;
 const v = [new Vector3(), new Vector3(), new Vector3()];
 const m = new Matrix4();
 world.group.updateMatrixWorld(true);
@@ -22,7 +22,7 @@ world.group.traverse((o) => {
   for (let copy = 0; copy < copies; copy++) {
     m.copy(o.matrixWorld);
     if (o.isInstancedMesh) {
-      o.getMatrixAt(copy, m);
+      (o as any).getMatrixAt(copy, m);
       m.premultiply(o.matrixWorld);
     }
     for (let i = 0; i + 2 < n; i += 3) {
@@ -50,8 +50,8 @@ world.group.traverse((o) => {
   }
 });
 
-function shown(x, z, near) {
-  let best = null;
+function shown(x: number, z: number, near: number) {
+  let best: number | null = null;
   for (const f of cells.get(key(Math.floor(x / 2), Math.floor(z / 2))) ?? []) {
     const d = (f[5] - f[8]) * (f[0] - f[6]) + (f[6] - f[3]) * (f[2] - f[8]);
     const a = ((f[5] - f[8]) * (x - f[6]) + (f[6] - f[3]) * (z - f[8])) / d,
@@ -66,10 +66,10 @@ function shown(x, z, near) {
 }
 
 // The treads along a line, as [start, height] in metres from a point.
-function treads(x, z, ux, uz) {
-  const run = (dir) => {
-    const list = [];
-    let last = null,
+function treads(x: number, z: number, ux: number, uz: number) {
+  const run = (dir: number) => {
+    const list: number[][] = [];
+    let last: number | null = null,
       since = 0;
     for (let i = 0; i < 1500; i++) {
       const l = dir * i * 0.01;
@@ -104,8 +104,16 @@ function treads(x, z, ux, uz) {
   return marks;
 }
 
-const flights = [];
-const covered = (x, z, y) =>
+const flights: {
+  x: number;
+  z: number;
+  ux: number;
+  uz: number;
+  left: number;
+  right: number;
+  marks: number[][];
+}[] = [];
+const covered = (x: number, z: number, y: number) =>
   flights.some((f) => {
     const u = (x - f.x) * f.ux + (z - f.z) * f.uz,
       w = (x - f.x) * -f.uz + (z - f.z) * f.ux;
@@ -113,7 +121,7 @@ const covered = (x, z, y) =>
       w > f.left - 0.1 &&
       w < f.right + 0.1 &&
       u > f.marks[0][0] - 0.1 &&
-      u < f.marks.at(-1)[0] + 0.1 &&
+      u < f.marks.at(-1)![0] + 0.1 &&
       Math.abs(y - f.marks[0][1]) < 12
     );
   });
@@ -132,7 +140,7 @@ for (let x = x0; x < x1; x += 0.8)
     const middles = marks
       .slice(1)
       .map((mark, i) => [(mark[0] + marks[i][0]) / 2, mark[1]]);
-    const reach = (way) => {
+    const reach = (way: number) => {
       let w = 0;
       for (; w < 40; w += 0.1) {
         const side = way * (w + 0.1);
@@ -152,7 +160,7 @@ for (let x = x0; x < x1; x += 0.8)
     flights.push({ x, z, ux, uz, left, right, marks });
   }
 
-const round = (n, k = 1000) => Math.round(n * k) / k;
+const round = (n: number, k = 1000) => Math.round(n * k) / k;
 const data = flights.map((f) => [
   round(f.x),
   round(f.z),

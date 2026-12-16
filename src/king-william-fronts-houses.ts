@@ -1,9 +1,14 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 const ivory = 0xe2e0d9;
 const pine = 0x164a38;
 const lintel = 0x49392f;
 const slate = 0x758089;
 
-function gable({ mesh, rect, sides }, l, t, r, b, eave, peak, end, trim, roof = slate) {
+export interface Options { mesh: FrontageMesh; rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point]; sides: (ring: Point[], y: any, top: any, skin: string | number, tint?: any, solid?: boolean, step?: number, open?: number) => any }
+
+function gable({ mesh, rect, sides }: Options, l: number, t: number, r: number, b: number, eave: number, peak: number, end: number, trim: number, roof = slate) {
   const edge = rect(l, t, r, b), v = (t + b) / 2;
   const ridge = rect(l, v - 0.032, r, v + 0.032);
   sides(edge, eave, eave + 0.16, trim);
@@ -14,12 +19,12 @@ function gable({ mesh, rect, sides }, l, t, r, b, eave, peak, end, trim, roof = 
   mesh.cap(ridge, peak, "shingle", roof);
 }
 
-function sash(f, xs, levels, skin, w, h, offset = 0.037) {
+function sash(f: any, xs: number[], levels: number[], skin: string, w: number, h: number, offset = 0.037) {
   for (const x of xs)
     for (const y of levels) f.panel(x - w / 2, x + w / 2, y, y + h, skin, offset);
 }
 
-function kuntzAlley({ block, pitch }) {
+function kuntzAlley({ block, pitch }: any) {
   const [north, west, south, east] = block(49.74, -229.42, 59.64, -212.5,
     -0.07, 7.86, "clinker", 0xe0cfc4, null, true);
   pitch(49.74, -229.42, 59.64, -212.5, 7.86, 10.44, -6.5, 0x747b85);
@@ -40,7 +45,7 @@ function kuntzAlley({ block, pitch }) {
   block(51.66, -218.14, 52.36, -217.06, 8.26, 11.54, "brick", 0xc4b6ac, "stone");
 }
 
-function eckert({ p, mesh, sides, pitch, block }) {
+function eckert({ p, mesh, sides, pitch, block }: any) {
   const ring = [
     p(60.12, -198.68), p(48.39, -198.68), p(48.39, -194.81), p(47.62, -194.81),
     p(46.6, -193.9), p(46.6, -191.48), p(47.62, -190.4), p(48.39, -190.4),
@@ -77,12 +82,14 @@ function eckert({ p, mesh, sides, pitch, block }) {
   pitch(60.12, -196.52, 66.06, -190.5, 5.4, 6.94, 0.66, slate);
 }
 
-function portico(lot) {
+export interface Lot { p: (u: number, v: number) => Point; rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point]; sides: (ring: Point[], y: any, top: any, skin: string | number, tint: any, solid?: boolean, step?: number, open?: number) => any; block: (l: number, t: number, r: any, b: any, y: any, top: any, skin: string | number, tint: number | null | undefined, roof: any, solid?: boolean, open?: number) => any; pitch: (l: number, t: number, r: number, b: number, y: number, top: number, run: number, color: number, gable: number, eave?: number) => void; mesh: FrontageMesh }
+
+function portico(lot: Lot) {
   const { rect, mesh, block } = lot;
   const [north, west, south] = block(47.44, -183.42, 59.75, -174.32, -0.04, 7.78, ivory, null, null, true);
   gable(lot, 44.4, -183.68, 60.02, -174.06, 7.78, 9.79, 0xe7e4de, 0xc8c4be);
   const ceiling = rect(44.4, -183.66, 47.44, -174.1);
-  mesh.quad(...ceiling.reverse(), 7.78, 7.78, 0xc2b7a6);
+  mesh.quad(...(ceiling.reverse() as [Point, Point, Point, Point]), 7.78, 7.78, 0xc2b7a6);
   for (const f of [north, south]) {
     sash(f, [2.08, 5.87, 10.37], [1.41, 4.78], "greekWindow", 1.19, 2.27);
     f.panel(0.04, f.length - 0.04, 0.05, 0.85, "stone", 0.029, 0x988d81);
@@ -102,7 +109,9 @@ function portico(lot) {
   block(58.28, -185.75, 69.28, -180.6, -0.05, 5.9, "buff", 0xc9bdb2, "roof", true);
 }
 
-function kumpf(lot) {
+export interface LotParts { p: (u: number, v: number) => Point; rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point]; sides: (ring: Point[], y: any, top: any, skin: string | number, tint: any, solid?: boolean, step?: number, open?: number) => any; block: (l: number, t: number, r: any, b: any, y: any, top: any, skin: string | number, tint: number | null | undefined, roof: any, solid?: boolean, open?: number) => any; pitch: (l: number, t: number, r: number, b: number, y: number, top: number, run: number, color: number, gable: any, eave?: number) => void; mesh: FrontageMesh }
+
+function kumpf(lot: LotParts) {
   const { block, pitch } = lot;
   const [north, porch] = block(27.24, -87.98, 43.6, -79.2, -0.04, 6.64, "siding", null, null, true);
   gable(lot, 26.91, -88.32, 43.92, -78.86, 6.64, 8.85, ivory, pine);
@@ -114,7 +123,7 @@ function kumpf(lot) {
       for (let j = 0; j < count; j++)
         sash(f, [(j + 0.5) * f.length / count], [0.67], "kumpf", 1.86, 2.08);
     }
-    pitch(26.98, a, r, b, 3.35, 5.5, (r - 26.98) / 2 - 2, 0x828588);
+    (pitch as any)(26.98, a, r, b, 3.35, 5.5, (r - 26.98) / 2 - 2, 0x828588);
   }
   porch.panel(1.47, 2.71, 0.11, 2.65, "kumpfDoor", 0.045);
   porch.panel(2.93, 3.42, 1.58, 1.83, "n172", 0.033);
@@ -138,14 +147,18 @@ function kumpf(lot) {
   block(30.71, -83.98, 31.42, -83.2, 8.06, 9.89, "brick", 0xa9a7a1, "stone");
 }
 
-export function heritage(lot, id) {
+export interface LotParts2 { p: (u: number, v?: number) => Point; rect: (l: number, t: number, r: number, b: number) => [Point, Point, Point, Point]; sides: (ring: Point[], y: number, top: number, skin: string | number, tint?: number | null, solid?: boolean, step?: number, open?: number) => Frontage[]; block: (l: number, t: number, r: number, b: number, y: number, top: number, skin: string | number, tint?: number | null, roof?: string, solid?: boolean, open?: number) => Frontage[]; pitch: (l: number, t: number, r: number, b: number, y: number, top: number, run: number, color: number, gable?: number, eave?: number) => void; mesh: FrontageMesh }
+
+export function heritage(lot: LotParts2, id: number) {
   if (id === 150) kuntzAlley(lot);
   else if (id === 156) eckert(lot);
   else if (id === 160) portico(lot);
   else kumpf(lot);
 }
 
-function labatt(lot) {
+export interface LotParts3 { p: (u: number, v: number) => Point; rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point]; sides: (ring: Point[], y: any, top: any, skin: string | number, tint: any, solid?: boolean, step?: number, open?: number) => any; block: (l: number, t: number, r: any, b: any, y: any, top: any, skin: string | number, tint: number | null | undefined, roof: any, solid?: boolean, open?: number) => any; pitch: (l: number, t: number, r: number, b: number, y: number, top: number, run: number, color: number, gable?: number, eave?: number) => void; mesh: FrontageMesh }
+
+function labatt(lot: LotParts3) {
   const { block, pitch } = lot;
   const [north, , , east] = block(-50.8, -136.78, -29.4, -126.87, -0.04, 7.2, "buff",
     0xf5dfc5, null, true);
@@ -165,7 +178,9 @@ function labatt(lot) {
     block(x, -132.94, x + 0.81, -131.92, 7.81, 11.13, "buff", null, "stone");
 }
 
-export function erbGood(lot) {
+export interface LotParts4 { p: (u: number, v: number) => Point; rect: (l: any, t: any, r: any, b: any) => [Point, Point, Point, Point]; sides: (ring: Point[], y: any, top: any, skin: string | number, tint: any, solid?: boolean, step?: number, open?: number) => any; block: (l: number, t: number, r: any, b: any, y: any, top: any, skin: string | number, tint: number | null | undefined, roof: any, solid?: boolean, open?: number) => any; pitch: (l: number, t: number, r: number, b: number, y: number, top: number, run: number, color: number, gable?: number, eave?: number) => void; mesh: FrontageMesh }
+
+export function erbGood(lot: LotParts4) {
   const { mesh, block, rect, pitch } = lot;
   labatt(lot);
   block(-13.59, -119.96, -12.44, -105.34, -0.06, 0.114, "stone", 0xc9b798, "garden");
@@ -184,7 +199,7 @@ export function erbGood(lot) {
   const chapel = block(lo, -97.67, hi, -91.64, -0.07, 3.97, "buff", null, null, true);
   const upper = block(lo, -120.78, hi, -91.64, 3.97, 7.42, "buff", 0xf1e1d2, null);
   pitch(lo, -120.78, hi, -91.64, 7.42, 9.43, -5.21, 0x656f76);
-  mesh.quad(...rect(lo, -104.62, hi, -97.67).reverse(), 3.97, 3.97, 0x88837d);
+  mesh.quad(...(rect(lo, -104.62, hi, -97.67).reverse() as [Point, Point, Point, Point]), 3.97, 3.97, 0x88837d);
   for (const f of upper) f.stop(0, f.length, 0, 0.04, 3.97, 7.42);
   for (const f of [entry[2], chapel[0]]) {
     f.bays(1.2, 22.33, 0.89, 3.19, 7, 1, "upper", 0.05);

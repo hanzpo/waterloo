@@ -1,3 +1,4 @@
+import type { CityTile } from "./types.ts";
 import { atBoardwalk, boardwalkAngle, onBoardwalk } from "./boardwalk-plan.ts";
 import { onPlan } from "./plan.ts";
 
@@ -51,16 +52,16 @@ export const aisle = [
   [-69.05186, -2.56],
 ];
 
-export function boardwalkPlazaTile(key, data) {
+export function boardwalkPlazaTile(key: string, data: CityTile) {
   if (key !== "-8_6" && key !== "-8_7") return data;
   const north = key === "-8_6";
-  const point = (x, z) => onBoardwalk(x / 10 - 3200, z / 10 + (north ? 2400 : 2800));
+  const point = (x: number, z: number) => onBoardwalk(x / 10 - 3200, z / 10 + (north ? 2400 : 2800));
   const areas = data.a.filter(([kind, x, z]) => {
     if (kind !== 2) return true;
     const [u, v] = point(x, z);
     return u < -50 || u > -34 || Math.abs(v) > 31;
   });
-  const paths = [];
+  const paths: number[][] = [];
   for (const row of data.r) {
     if (row[0] !== 7) {
       paths.push(row);
@@ -74,17 +75,17 @@ export function boardwalkPlazaTile(key, data) {
   return { ...data, a: areas, r: paths };
 }
 
-export function boardwalkPlazaLevel(x, z) {
+export function boardwalkPlazaLevel(x: number, z: number) {
   if (x < -3063 || x > -2995 || z < 2776 || z > 2869) return;
   const [u, v] = onBoardwalk(x, z);
   if (onPlan(u, v, plaza) || onPlan(u, v, aisle)) return apron;
 }
 
-export function radial(angle, radius, origin = splash) {
+export function radial(angle: number, radius: number, origin = splash): [number, number] {
   return [origin[0] + Math.cos(angle) * radius, origin[1] + Math.sin(angle) * radius];
 }
 
-export const chairs = [];
+export const chairs: number[][] = [];
 export const parasols = [
   [-46.58, -12.28, -0.02],
   [-49.12, -9.74, 0.03],
@@ -99,7 +100,7 @@ for (const sign of [-1, 1]) {
   }
 }
 
-export function boardwalkPlazaSeat(x, z, y) {
+export function boardwalkPlazaSeat(x: number, z: number, y: number) {
   if (x < -3044 || x > -3016 || z < 2807 || z > 2839 || Math.abs(y - apron) > 0.16) return;
   const [u, v] = onBoardwalk(x, z);
   for (let i = 0; i < chairs.length; i++) {
@@ -150,9 +151,9 @@ const trees = [
   [-51.68, 26.52, 0.74],
 ];
 
-export function boardwalkPlazaPlanting(spots, limit) {
+export function boardwalkPlazaPlanting(spots: number[][], limit: number) {
   for (const [u, v, size] of trees) {
     if (spots.length >= limit) return;
-    spots.push([...atBoardwalk(u, v), size, false]);
+    spots.push([...atBoardwalk(u, v), size, false] as any);
   }
 }

@@ -1,19 +1,34 @@
+import type { SceneMesh } from "./types.ts";
+import type { CanvasTexture, MeshStandardMaterial } from "three";
 import { RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 
-let fittings, ribs, ceiling;
+let fittings: CanvasTexture, ribs: CanvasTexture, ceiling: CanvasTexture;
 
 // The upper half of the sheet carries cut-in labels. The lower half
 // textures the insulated units recessed into the closed consulting rooms.
-function panels(g) {
+function panels(g: CanvasRenderingContext2D) {
   const ink = "#222124",
     gold = "#f1c552",
     paper = "#f8f7ef";
-  const paint = (x, y, w, h, c) => {
+  const paint = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    c: string | CanvasGradient,
+  ) => {
     g.fillStyle = c;
     g.fillRect(x, y, w, h);
   };
-  function text(s, x, y, w, h, c = paper) {
+  function text(
+    s: string,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    c = paper,
+  ) {
     g.fillStyle = c;
     g.font = "bold " + h + "px Arial";
     g.fillText(s, x, y, w);
@@ -57,7 +72,7 @@ function panels(g) {
     ["Staff only", 344, 374, 344, 76],
     ["▲   1   ▼", 344, 450, 171, 62],
     ["▲   2   ▼", 515, 450, 173, 62],
-  ]) {
+  ] as [string, number, number, number, number][]) {
     paint(x + 6, y + 6, w - 12, 3, gold);
     text(s, x + w / 2, y + 0.542 * h, w * 0.85, h * 0.47);
   }
@@ -151,7 +166,11 @@ function panels(g) {
   }
 }
 
-export function clinicFinish(mesh, name, tx) {
+export function clinicFinish(
+  mesh: SceneMesh,
+  name: string,
+  tx: Record<string, MeshStandardMaterial>,
+) {
   if (!name.startsWith("HS • ")) return;
   const m = mesh.material;
   if (name === "HS • fittings") {
@@ -203,9 +222,13 @@ export function clinicFinish(mesh, name, tx) {
     m.map = map;
     return;
   }
-  const tint = (material, color, strength) => {
+  const tint = (
+    material: MeshStandardMaterial,
+    color: number[],
+    strength: number,
+  ) => {
     const surface = material.clone();
-    surface.color.setRGB(...color);
+    surface.color.setRGB(...(color as [number, number, number]));
     if (surface.normalMap) surface.normalScale.setScalar(strength);
     mesh.material = surface;
   };

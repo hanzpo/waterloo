@@ -1,7 +1,9 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { canvas } from "./build.ts";
 import { parkGrade } from "./park-grade.ts";
 
-function trailPaint(t) {
+function trailPaint(t: Record<string, MeshStandardMaterial>) {
   const m = t.painted.clone();
   m.alphaTest = 0.44;
   m.roughness = 0.87;
@@ -12,12 +14,12 @@ function trailPaint(t) {
   m.name = "Laurel Trail markings";
   m.map = canvas(512, 256, (g) => {
     g.fillStyle = g.strokeStyle = "#e4e0d5";
-    const disc = (x, y, r) => {
+    const disc = (x: number, y: number, r: number) => {
       g.beginPath();
       g.arc(x, y, r, 0, Math.PI * 2);
       g.fill();
     };
-    const paint = (d) => g.fill(new Path2D(d));
+    const paint = (d: string) => g.fill(new Path2D(d));
     g.save();
     disc(72, 16, 10);
     paint(
@@ -86,13 +88,23 @@ function trailPaint(t) {
   return m;
 }
 
-export function trailMarkings(b, t) {
+export function trailMarkings(
+  b: Build,
+  t: Record<string, MeshStandardMaterial>,
+) {
   const m = trailPaint(t);
-  function stamp(x, z, angle, tile, width, length) {
+  function stamp(
+    x: number,
+    z: number,
+    angle: number,
+    tile: number,
+    width: number,
+    length: number,
+  ) {
     const s = Math.sin(angle),
       c = Math.cos(angle);
     const count = z > 1043 && z < 1048 && x > 753 ? 4 : 1;
-    const point = ([u, v]) => {
+    const point = ([u, v]: number[]): [number, number, number] => {
       const a = x + (c * u * width + s * v * length) * 0.5;
       const d = z + (c * v * length - s * u * width) * 0.5;
       return [a, parkGrade(a, d) - 0.009, d];
@@ -118,8 +130,8 @@ export function trailMarkings(b, t) {
     bike = 1,
     arrow = 2,
     stop = 3;
-  function lane(x, z, a, tile, both = false) {
-    const step = (v, icon, w, l) =>
+  function lane(x: number, z: number, a: number, tile: number, both = false) {
+    const step = (v: number, icon: number, w: number, l: number) =>
       stamp(x + Math.sin(a) * v, z + Math.cos(a) * v, a, icon, w, l);
     step(0, tile, tile === bike ? 1.06 : 1.01, 2.12);
     if (both) step(-2.57, pedestrian, 1.01, 2.12);

@@ -1,3 +1,6 @@
+import type { MeshStandardMaterial } from "three";
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { canvas, textures as t } from "./build.ts";
 import { ec4Frame } from "./ec4-frame.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -5,7 +8,7 @@ import { ringPaving } from "./ring-paving.ts";
 
 const { point, angle } = ec4Frame;
 
-function entranceSign(b) {
+function entranceSign(b: Build) {
   // Wall-mounted directory on the west splay of the glazed lobby.
   const a = angle + Math.PI - Math.atan2(3.171, 2.979);
   const [x, z] = point(34.319, 1.453);
@@ -46,7 +49,19 @@ function entranceSign(b) {
   );
 }
 
-function chargingBays(b, decal) {
+function chargingBays(
+  b: Build,
+  decal: (
+    x: any,
+    z: any,
+    angle: number,
+    w: number,
+    l: number,
+    tile: number,
+    h?: number,
+    atlas?: MeshStandardMaterial,
+  ) => void,
+) {
   // Three Level 2 charging posts and painted plugs at the bus-side curb.
   const ev = t.painted.clone();
   ev.map = canvas(256, 256, (g) => {
@@ -116,9 +131,9 @@ function chargingBays(b, decal) {
   }
 }
 
-export function ec4Court(b, data) {
+export function ec4Court(b: Build, data: Campus) {
   const { slab, decal } = ringPaving(b, eastGrade);
-  const path = (p) =>
+  const path = (p: number[][]) =>
     slab(
       p.map(([u, v]) => point(u, v)),
       t.path,

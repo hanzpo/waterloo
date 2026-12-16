@@ -1,10 +1,11 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 const front = -4.31,
   north = 74.92,
   south = 135.28;
 const roof = 5.69,
   trim = 0xebe6dc,
   night = 0x141922;
-const units = [
+const units: [number, number, string, boolean][] = [
   [north, 83.66, "dentist", true],
   [83.66, 93.86, "pilates", true],
   [93.86, 99.83, "education", true],
@@ -15,7 +16,7 @@ const units = [
   [122.64, 128.14, "cafe", true],
   [128.14, south, "marquee", false],
 ];
-function awning(g, f, l, r) {
+function awning(g: FrontageMesh, f: Frontage, l: number, r: number) {
   const a = f.point(l, 1.03),
     b = f.point(r, 1.03),
     c = f.point(r),
@@ -24,7 +25,7 @@ function awning(g, f, l, r) {
   g.quad(b, a, d, c, 3.05, 4.36, night);
   f.panel(l, r, 2.94, 3.05, night, 1.03);
 }
-function lamp(f, l, r, skin) {
+function lamp(f: Frontage, l: number, r: number, skin: string) {
   const m = (l + r) / 2;
   f.panel(l, r, -0.06, 0.44, "slab");
   f.panel(l, r, 0.44, 2.53, skin);
@@ -33,7 +34,7 @@ function lamp(f, l, r, skin) {
   f.panel(m + 0.21, r, 2.53, 3.24, skin);
   f.panel(l, r, 3.24, 4.36, skin);
 }
-function shops(g) {
+function shops(g: any) {
   const { wall, stop, face } = g;
   for (const [i, [t, b, name, canopy]] of units.entries()) {
     const f = face([front, b], [front, t]);
@@ -78,14 +79,14 @@ function shops(g) {
   }
   f.panel(-north, -south, roof, 6.15, "cream", -2.14);
 }
-function courtyard(g) {
+function courtyard(g: any) {
   const { wall, stop, face } = g;
   for (const [l, r, skin] of [
     [-32.31, -25.36, "solid"],
     [-25.36, -14.49, "cream"],
     [-14.49, -7.63, "marquee"],
     [-7.63, front, "solid"],
-  ]) {
+  ] as [number, number, string][]) {
     const f = face([l, south], [r, south]),
       w = f.length;
     if (r === front) f.panel(0, w, -0.06, 4.11, "solid");
@@ -111,7 +112,7 @@ function courtyard(g) {
   }
   wall([front - 2.14, south - 0.21], [-32.16, south - 0.21], roof, 6.15, 0xa3978e);
 }
-function rear(g) {
+function rear(g: any) {
   const points = [
     [front, north],
     [-25.93, north],
@@ -152,7 +153,7 @@ function rear(g) {
     g.unit(-14.06, v, roof, 2.77, 1.78, 1.17);
   for (const v of [103.79, 114.2, 121.55]) g.unit(-20.88, v, roof, 1.67, 1.82, 0.92);
 }
-export function shopRow(g) {
+export function shopRow(g: FrontageMesh) {
   shops(g);
   courtyard(g);
   rear(g);

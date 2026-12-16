@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { groundShade } from "./ground-shade.ts";
 import { designGear } from "./design-gear.ts";
 import { designTeaching } from "./design-teach.ts";
@@ -31,7 +33,7 @@ const graphite = 0x303a40,
 
 // Surface details below the E3 to E5 overpass. The bridge, tower and
 // piers belong to the E3 model and share a route in skywalk-floor.ts.
-export function skywalk(world) {
+export function skywalk(world: Build) {
   const b = world.raised(shopDatum);
   for (const [x, z] of columns)
     world.contact(x, z, 4.25, 4.25, eastGrade(x, z) + 0.043);
@@ -181,10 +183,10 @@ export function skywalk(world) {
   b.contact(305.114, 36.874, 1.513, 3.677, 0.049);
   b.contact(307.221, 35.759, 2.595, 1.381, 0.049);
   // Diagonal infill on both sides of the Ring Road crossing.
-  function fence(a, c, n) {
+  function fence(a: number[], c: number[], n: number) {
     for (const y of [0.174, 1.076])
       b.tube([a[0], y, a[1]], [c[0], y, c[1]], 0.053, 0x797e79);
-    let start;
+    let start!: number[];
     for (let i = 0; i <= n; i++) {
       const x = a[0] + ((c[0] - a[0]) * i) / n,
         z = a[1] + ((c[1] - a[1]) * i) / n;
@@ -226,7 +228,7 @@ export function skywalk(world) {
       0.608,
       0.361,
       a,
-      (g, w, h) => {
+      (g: CanvasRenderingContext2D, w: number, h: number) => {
         g.fillStyle = "#e5e4df";
         g.fillRect(0, 0, w, h);
         g.fillStyle = "#232226";
@@ -239,45 +241,53 @@ export function skywalk(world) {
       },
       512,
     );
-    b.panel(x + offset, 2.647, z + depth, 0.608, 0.663, a, (g, w, h) => {
-      g.fillStyle = "#e5e4df";
-      g.fillRect(0, 0, w, h);
-      g.lineWidth = 9;
-      g.strokeStyle = "#25262a";
-      g.strokeRect(9, 9, w - 18, h - 18);
-      g.translate(0, 24);
-      g.fillStyle = "#212628";
-      g.beginPath();
-      g.arc(272, 99, 40, 0, PI * 2);
-      g.fill();
-      g.strokeStyle = "#212628";
-      g.lineWidth = 32;
-      g.lineCap = "round";
-      for (const p of [
-        [
-          [185, 417],
-          [234, 277],
-          [278, 157],
-        ],
-        [
-          [244, 272],
-          [328, 405],
-        ],
-        [
-          [145, 247],
-          [263, 167],
-          [358, 265],
-        ],
-        [
-          [92, 448],
-          [414, 448],
-        ],
-      ]) {
+    b.panel(
+      x + offset,
+      2.647,
+      z + depth,
+      0.608,
+      0.663,
+      a,
+      (g: CanvasRenderingContext2D, w: number, h: number) => {
+        g.fillStyle = "#e5e4df";
+        g.fillRect(0, 0, w, h);
+        g.lineWidth = 9;
+        g.strokeStyle = "#25262a";
+        g.strokeRect(9, 9, w - 18, h - 18);
+        g.translate(0, 24);
+        g.fillStyle = "#212628";
         g.beginPath();
-        p.forEach(([u, v]) => g.lineTo(u, v));
-        g.stroke();
-      }
-    });
+        g.arc(272, 99, 40, 0, PI * 2);
+        g.fill();
+        g.strokeStyle = "#212628";
+        g.lineWidth = 32;
+        g.lineCap = "round";
+        for (const p of [
+          [
+            [185, 417],
+            [234, 277],
+            [278, 157],
+          ],
+          [
+            [244, 272],
+            [328, 405],
+          ],
+          [
+            [145, 247],
+            [263, 167],
+            [358, 265],
+          ],
+          [
+            [92, 448],
+            [414, 448],
+          ],
+        ]) {
+          g.beginPath();
+          p.forEach(([u, v]) => g.lineTo(u, v));
+          g.stroke();
+        }
+      },
+    );
   }
   // Red hydrant seen from the Ring Road approach.
   b.pole(330.41, 0.46, 36.74, 0.264, 0.91, 0xb0291d);
@@ -297,14 +307,20 @@ export function skywalk(world) {
   }
 }
 const steel = 0x737b7e;
-export function engineeringWest(world, data) {
+export function engineeringWest(world: Build, data: Campus) {
   designTeaching(world);
   designGear(world);
   const b = world.raised(engineeringDatum);
   const center = (north + south) / 2,
     width = south - north;
   const concrete = 0xc4bcb0;
-  function surface(a, c, d, e, m = t.path) {
+  function surface(
+    a: number[],
+    c: number[],
+    d: number[],
+    e: number[],
+    m = t.path,
+  ) {
     const vertices = [a, c, d, e];
     b.face(
       vertices,
@@ -315,14 +331,14 @@ export function engineeringWest(world, data) {
   // The first line is the edge of the walk. The second follows it across
   // the thickness of the pour. Close the two ends and run the coping across
   // the full section, including where the walk meets a flight.
-  function retaining(line, dx, dz, cap = 0) {
+  function retaining(line: number[][], dx: number, dz: number, cap = 0) {
     const [a, c] = line;
     const reverse = (c[0] - a[0]) * dz > (c[2] - a[2]) * dx;
     const front = line.map(([x, h, z]) => [x, h + cap, z]);
     if (reverse) front.reverse();
     const back = front.map(([x, h, z]) => [x + dx, h, z + dz]);
     const thickness = Math.hypot(dx, dz);
-    function panel([x, h, z], [u, k, v]) {
+    function panel([x, h, z]: number[], [u, k, v]: number[]) {
       const width = Math.hypot(u - x, v - z);
       const bottom =
         Math.min(
@@ -352,16 +368,19 @@ export function engineeringWest(world, data) {
       panel(p, q);
       panel(back[i], back[i - 1]);
       surface(p, q, back[i], back[i - 1], t.pebbled);
-      const mid = ([x, , z]) => [x + dx / 2, z + dz / 2];
+      const mid = ([x, , z]: number[]): [number, number] => [
+        x + dx / 2,
+        z + dz / 2,
+      ];
       const h = Math.max(p[1], q[1]);
       b.walls
         .between(-1.03, h + 0.22)
         .add(mid(p), mid(q), thickness / 2, h > 0.7);
     }
     panel(back[0], front[0]);
-    panel(front.at(-1), back.at(-1));
+    panel(front.at(-1)!, back.at(-1)!);
   }
-  function rail(line, sharedStart = false) {
+  function rail(line: number[][], sharedStart = false) {
     for (let i = 1; i < line.length; i++) {
       const [x, y, z] = line[i - 1],
         [u, k, v] = line[i];
@@ -386,9 +405,9 @@ export function engineeringWest(world, data) {
   // smooth walking profile. The landing meets the cant of the porch.
   const stairX = flights.flat();
   const [toe, low, high, crest] = stairX;
-  const landingEdge = (z) => 365.119 + (z + 32.37) * 0.022806;
-  function tread(a, c, h, edge = false) {
-    const back = edge ? landingEdge : (z) => atFlight(c, z);
+  const landingEdge = (z: number) => 365.119 + (z + 32.37) * 0.022806;
+  function tread(a: number, c: number, h: number, edge = false) {
+    const back = edge ? landingEdge : (z: number) => atFlight(c, z);
     surface(
       [atFlight(a, north), h, north],
       [atFlight(a, south), h, south],
@@ -465,7 +484,7 @@ export function engineeringWest(world, data) {
     0.776,
     t.humus,
   );
-  const sideLine = (z) =>
+  const sideLine = (z: number) =>
     stairX.map((x) => [atFlight(x, z), stairs(atFlight(x, z), z), z]);
   retaining(sideLine(south), 0, 0.183, 0.243);
   for (const z of [north + 0.142, -33.057, -30.246, south]) {
@@ -490,7 +509,7 @@ export function engineeringWest(world, data) {
     0.933,
   );
   const [first, h, edge] = bikePad[0];
-  const [last, , endLip] = bikePad.at(-1);
+  const [last, , endLip] = bikePad.at(-1)!;
   b.wall([last, endLip], [last, bikeWall], -0.125, 0.168, t.pebbled);
   retaining(
     [
@@ -632,7 +651,7 @@ export function engineeringWest(world, data) {
 
   // Keep the landing closed across the full end of the bank. The only
   // opening is the stair continuing south under the E3 link.
-  const end = sections.at(-1);
+  const end = sections.at(-1)!;
   retaining([end[0], [foot(17.1) - 1.71, returnRise, 17.1]], 0, 0.194, 0.127);
   const count = 12,
     going = 18.16 / count;

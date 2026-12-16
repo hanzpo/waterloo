@@ -1,3 +1,5 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { garage, garageEntry as entry } from "./king-uptown-grade.ts";
 import { beam } from "./king-uptown-terrace.ts";
 import { warehousePatios } from "./king-uptown-warehouse.ts";
@@ -7,7 +9,7 @@ const width = 16.46, center = width / 2, depth = 38.78;
 const peak = 9.03, eave = 4.86, parapet = 7.18;
 const iron = 0x292b30, paint = 0xc4d5e5;
 
-function stairs(g, detail, f) {
+function stairs(g: FrontageMesh, detail: FrontageMesh, f: Frontage) {
   const { left: l, right: r, front, back, steps, tread, rise, floor } = entry;
   const top = floor + rise * steps;
   const last = front - tread * steps;
@@ -25,7 +27,7 @@ function stairs(g, detail, f) {
       g.wall(p(r, d), p(r, z), -0.02, y + rise, "granite");
     }
   }
-  for (const [a, b, low, high] of [[p(l, front), p(l, last), floor, top], [p(r, last), p(r, front), top, floor]]) {
+  for (const [a, b, low, high] of [[p(l, front), p(l, last), floor, top], [p(r, last), p(r, front), top, floor]] as [Point, Point, number, number][]) {
     beam(detail.face(a, b), 0, steps * tread, low + 0.88, high + 0.88, 0.048, 0.117, iron);
   }
   const t = detail.face(p(0, 0), p(width, 0));
@@ -41,7 +43,7 @@ function stairs(g, detail, f) {
   f.box(l - 0.12, r + 0.12, 3.58, 5.78, 0, 0.53, "crown", iron);
 }
 
-function elevation(g, detail, f) {
+function elevation(g: FrontageMesh, detail: FrontageMesh, f: Frontage) {
   const t = detail.face(p(0, 0), p(width, 0));
   for (const [l, r] of [[0, entry.left], [entry.right, width]]) {
     f.bays(l, r, -0.07, 1.14, 3, 1, "granite");
@@ -81,7 +83,7 @@ function elevation(g, detail, f) {
   }
 }
 
-function roof(g, detail, f) {
+function roof(g: FrontageMesh, detail: FrontageMesh, f: Frontage) {
   for (const [u, v] of [[0, depth], [width, 0]]) {
     const other = depth - v;
     g.quad(p(u, -v), p(u, -other), p(center, -other), p(center, -v), eave, peak, "roof", 0x575859);
@@ -97,7 +99,7 @@ function roof(g, detail, f) {
     f.box(2.48, 4.94, 8.16, 9.24, -b + 0.19, -a - 0.17, "vents", "metal", true);
   }
   const t = detail.face(p(0, 0), p(width, 0));
-  const y = (u) => eave + (width - u) * (peak - eave) / center + 0.091;
+  const y = (u: number) => eave + (width - u) * (peak - eave) / center + 0.091;
   for (let i = 0; i < 13; i++) {
     const a = -5.56 - i * 2.05;
     g.quad(p(12.33, a), p(12.33, a - 2.05), p(9.09, a - 2.05), p(9.09, a), y(12.33), y(9.09), "solar");
@@ -105,7 +107,7 @@ function roof(g, detail, f) {
   t.box(center - 0.1, center + 0.1, 8.97, 9.086, -depth - 0.04, 0.022, iron, iron, true);
 }
 
-function side(g, detail, south) {
+function side(g: FrontageMesh, detail: FrontageMesh, south: boolean) {
   const a = south ? p(width, 0) : p(0, -depth);
   const b = south ? p(width, -depth) : p(0, 0);
   const f = g.face(a, b), t = detail.face(a, b);
@@ -132,7 +134,7 @@ function side(g, detail, south) {
   }
 }
 
-export function waterlooGarage(g, detail, ring) {
+export function waterlooGarage(g: FrontageMesh, detail: FrontageMesh, ring: any) {
   const f = g.face(p(0, 0), p(width, 0));
   elevation(g, detail, f);
   roof(g, detail, f);

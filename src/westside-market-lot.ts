@@ -1,3 +1,6 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { GroundSheet } from "./types.ts";
+import type { Point } from "./types.ts";
 // The accessible strip turns west at the vacant pad between the two buildings.
 const walk = [
   [-59.4, -1.54],
@@ -83,7 +86,7 @@ const apron = [
 ];
 
 const paint = 0xe2c677;
-function stalls(g) {
+function stalls(g: any) {
   const { deck } = g;
   const level = 0.029;
   for (let i = 0; i <= 31; i++) {
@@ -118,7 +121,7 @@ function stalls(g) {
     g.quad([x, 32.32], [x + 1.6, 36.12], [x + 1.69, 36.12], [x + 0.09, 32.32], level, level, paint);
   }
 }
-function beds(g) {
+function beds(g: FrontageMesh) {
   const rim = 0xc5c2b5;
   for (const [x, z, h] of [
     [4.04, 62.2, 1.23],
@@ -134,7 +137,7 @@ function beds(g) {
     [15.82, 134.23, 4.75],
   ]) {
     const side = h > 2 ? 0.94 : 0.75;
-    const ring = (r) => [
+    const ring = (r: number): [[number, number], [number, number], [number, number], [number, number], [number, number], [number, number], [number, number], [number, number]] => [
       [x - side + r, z - h + 0.61],
       [x - side + r, z + h - 0.61],
       [x - 0.35, z + h - r],
@@ -155,8 +158,8 @@ function beds(g) {
     g.cap(inner, 0.071, "mulch");
   }
 }
-export function marketLot(g, point, road, path) {
-  const world = ([u, v]) => point(u, v);
+export function marketLot(g: any, point: (u: number, v: number) => Point, road: GroundSheet, path: GroundSheet) {
+  const world = ([u, v]: number[]) => point(u, v);
   for (const lot of apron) road?.polygon(lot.map(world), 0.014);
   path?.polygon(walk.map(world), 0.028);
   for (let i = 1; i < 13; i++) {

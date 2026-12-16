@@ -1,9 +1,11 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { mcConcrete } from "./mc-envelope.ts";
 import { textures as t } from "./build.ts";
 import { cycleStair as stair, cycleWell } from "./rock-court-grade.ts";
 
 const rail = 0x8b9090;
-export function cycleReturn(b, cast) {
+export function cycleReturn(b: Build, cast: MeshStandardMaterial) {
   const [[left, north], [right], [, south]] = cycleWell;
   const { steps, run, low, high, width, surface } = stair;
   const base = right - run,
@@ -19,7 +21,14 @@ export function cycleReturn(b, cast) {
   const l = centre - 0.553,
     r = centre + 0.553;
   const fluted = mcConcrete(t);
-  function panel(x1, z1, x2, z2, y0, y1) {
+  function panel(
+    x1: number,
+    z1: number,
+    x2: number,
+    z2: number,
+    y0: number,
+    y1: number,
+  ) {
     const surface = [
       [x1, y0, z1],
       [x2, y0, z2],
@@ -40,8 +49,15 @@ export function cycleReturn(b, cast) {
   panel(left, face, screen, face, -1.327, 2.663);
   panel(screen, face, screen, -79.384, high - 0.094, 2.663);
   panel(left, north - 0.31, left, face, low - 0.114, 2.663);
-  const span = (a, c, y, h, mat, depth = 0.129, d = north - 0.014) =>
-    b.box((a + c) / 2, (y + h) / 2, d, c - a, h - y, depth, mat);
+  const span = (
+    a: number,
+    c: number,
+    y: number,
+    h: number,
+    mat: number,
+    depth = 0.129,
+    d = north - 0.014,
+  ) => b.box((a + c) / 2, (y + h) / 2, d, c - a, h - y, depth, mat);
   span(
     left - 0.037,
     screen + 0.065,
@@ -96,7 +112,7 @@ export function cycleReturn(b, cast) {
       b.box(a + 0.018, y + 0.001, z, 0.036, 0.003, width - 0.023, 0x817b70);
   }
   const edge = top + 0.098;
-  const curb = (x1, v1, x2, v2) => {
+  const curb = (x1: number, v1: number, x2: number, v2: number) => {
     const block = low - 0.169;
     b.line(
       [x1, v1],
@@ -112,7 +128,7 @@ export function cycleReturn(b, cast) {
   curb(left - w / 2, north, left - w / 2, south + w);
   curb(left, south + w / 2, right, south + w / 2);
   curb(screen, north - w / 2, right, north - w / 2);
-  function guard(x1, v1, x2, v2) {
+  function guard(x1: number, v1: number, x2: number, v2: number) {
     const length = Math.hypot(x2 - x1, v2 - v1),
       count = Math.round(length / 0.118);
     b.line([x1, v1], [x2, v2], top + 1.092, 0.039, 0.038, rail, t.zinc);

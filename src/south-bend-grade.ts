@@ -23,8 +23,8 @@ const west = surveySurface(
  ]);
 // Share every vertex of the return at 491, including the two road-side
 // edges of the ramp that descends from the Hagey Theatre service drive.
-export function bendBanks(x, stations) {
-  const at = (z) => {
+export function bendBanks(x: number, stations: number[][]) {
+  const at = (z: number) => {
     const i = stations.findIndex(([w]) => w >= z),
       [b, v] = stations[i];
     if (z === b) return v;

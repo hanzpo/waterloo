@@ -11,7 +11,7 @@ export const porch = {
   rise: 0.165,
 };
 
-export function universitySunviewLevel(x, z) {
+export function universitySunviewLevel(x: number, z: number) {
   const p = porch;
   if (x < p.left || x > p.right || z < p.rear) return;
   if (z <= p.front) return p.deck;

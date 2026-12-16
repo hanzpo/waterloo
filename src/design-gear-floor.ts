@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import {
   place,
@@ -25,12 +26,12 @@ export const gearDoors = [
   gear.door("E5 2814", 21.866, 5.334, 0, 2.164, { shopfront: true, swing: -1 }),
   gear.door("E5 2816", 23.292, 6.88, turn, 0.949, passage),
 ];
-export const gearSeats = [];
+export const gearSeats: any[] = [];
 export const conference = studyGroup(gear, gearSeats, "E5/2103");
 conference.table(2.679, 2.786, 3.94, 1.103, false, 6, [-1, 1]);
 // In the conference room and along the workbenches you can approach
 // from behind the seats without walking through the table beside them.
-function rear(c, distance, offset = 0) {
+function rear(c: any, distance: number, offset = 0) {
   c.approach = [
     c.x - distance * Math.sin(c.angle) + offset * Math.cos(c.angle),
     c.z - distance * Math.cos(c.angle) - offset * Math.sin(c.angle),
@@ -38,10 +39,31 @@ function rear(c, distance, offset = 0) {
   ];
 }
 for (const c of gearSeats) rear(c, 0.674);
-export const commons = { name: "E5/2108", tables: [] };
-function workbench(x, z, w, d, turned, places, sides, laptop = false) {
+export const commons = {
+  name: "E5/2108",
+  tables: [] as {
+    x: number;
+    z: number;
+    w: number;
+    d: number;
+    turned: boolean;
+    places: number;
+    laptop: boolean;
+    chairs: { x: number; z: any; yaw: number }[];
+  }[],
+};
+function workbench(
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  turned: boolean,
+  places: number,
+  sides: number[],
+  laptop = false,
+) {
   const id = commons.name + "/" + commons.tables.length;
-  const chairs = [];
+  const chairs: { x: number; z: any; yaw: number }[] = [];
   for (const s of sides) {
     const yaw = turned ? -turn * s : s > 0 ? Math.PI : 0;
     const r = s * (d / 2 + 0.301);
@@ -79,7 +101,7 @@ workbench(19.921, 7.956, 5.33, 0.712, false, 5, [1], true);
 workbench(17.984, 14.647, 4.446, 1.358, false, 3, [-1, 1], true);
 for (const x of [8.31, 12.51, 16.704])
   workbench(x, 26.363, 2.253, 1.29, true, 3, [-1, 1], true);
-export function gearLabel(u, v) {
+export function gearLabel(u: number, v: number) {
   const [x, z] = gear.local(u, v);
   if (x < 0) return "";
   if (z < 5.427 && x < 5.519) return "E5 2103 · Conference room";
@@ -90,10 +112,16 @@ export function gearLabel(u, v) {
   if (x < 22.974) return "E5 2108 · Magna International Computer Commons";
   return "E5 · 2816";
 }
-export function gearWalls(layer) {
-  const edge = (a, b, r = 0.059, high = true) =>
-    layer.add(gear.at(...a), gear.at(...b), r, high);
-  const line = (a, b, c, d, r) => edge([a, b], [c, d], r);
+export function gearWalls(layer: Walls) {
+  const edge = (a: number[], b: number[], r = 0.059, high = true) =>
+    layer.add(
+      gear.at(...(a as [number, number])),
+      gear.at(...(b as [number, number])),
+      r,
+      high,
+    );
+  const line = (a: number, b: number, c: number, d: number, r?: number) =>
+    edge([a, b], [c, d], r);
   line(-0.094, 3.523, -0.094, 5.38, 0.08);
   line(-0.082, 5.4, 0.756, 5.4);
   line(0.756, 5.427, 3.944, 5.427, 0.033);

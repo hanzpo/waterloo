@@ -1,14 +1,15 @@
+import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 import { maxSteer, seatLayout, steeringRotation } from "./car-layout.ts";
 import { mountDoor } from "./car-door.ts";
 import { crushable } from "./car-crush.ts";
 import { wear } from "./car-damage.ts";
 
-export const bodyPaint = (name) => /^paint(_body)?$|body2/.test(name);
+export const bodyPaint = (name: string) => /^paint(_body)?$|body2/.test(name);
 
 // Parked batches and distant cars keep opaque glass. Close moving cars
 // have a cabin behind the panes and use single-pass alpha blending.
-export function carFinish(source, paint = 0xffffff) {
+export function carFinish(source: T.MeshStandardMaterial, paint = 0xffffff) {
   const mat = source.clone();
   if (bodyPaint(mat.name)) {
     mat.map = null;
@@ -16,8 +17,8 @@ export function carFinish(source, paint = 0xffffff) {
     mat.roughness = 0.29;
     mat.metalness = 0.48;
   }
-  if (mat.transmission) {
-    mat.transmission = 0;
+  if ((mat as any).transmission) {
+    (mat as any).transmission = 0;
     mat.transparent = false;
     mat.opacity = 1;
     const lens = mat.name === "lens" || mat.name === "lens_red";
@@ -38,8 +39,8 @@ export function carFinish(source, paint = 0xffffff) {
   return mat;
 }
 
-const sizes = new WeakMap();
-function dimensions(scene) {
+const sizes = new WeakMap<SceneMesh, { center: T.Vector3; size: T.Vector3 }>();
+function dimensions(scene: SceneMesh) {
   if (sizes.has(scene)) return sizes.get(scene);
   scene.updateMatrixWorld(true);
   const bounds = new T.Box3().setFromObject(scene, true);
@@ -54,9 +55,46 @@ function dimensions(scene) {
 // Both glTFs face +Z. Their left front wheels are on +X. A positive
 // steering angle turns towards the driver's left. The two right wheels
 // already have a half turn in the source, so roll in the axle frame.
-export function createCar(model, { length, paint }) {
+export interface Api {
+  root: T.Group;
+  cabin: any;
+  door: NonNullable<ReturnType<typeof mountDoor>> | null;
+  layout: any;
+  steering: number;
+  wheelbase: number;
+  radius: number;
+  width: number;
+  detail: (distance: number, mobile?: boolean) => void;
+  update: (value0: any) => void;
+  crush: (list?: number[], id?: number) => void;
+  dispose: () => void;
+  setMatrixAt?: any;
+  instanceMatrix?: any;
+}
+
+export interface Options {
+  x: number;
+  y: number;
+  z: number;
+  angle: number;
+  slope: T.Matrix4;
+  steer?: number;
+  travel?: number;
+  brake?: boolean;
+  reverse?: boolean;
+  rig: any;
+  body: any;
+  pitch?: number;
+  roll?: number;
+  heave?: number;
+}
+
+export function createCar(
+  model: any,
+  { length, paint }: { length: number; paint: number },
+) {
   const root = new T.Group();
-  const { center, size } = dimensions(model.scene);
+  const { center, size } = dimensions(model.scene)!;
   const scale = length / size.z;
   root.scale.setScalar(scale);
   const interior = model.scenes?.[2];
@@ -67,18 +105,21 @@ export function createCar(model, { length, paint }) {
   const handwheel = cabin.getObjectByName("handwheel");
   const axis = handwheel && new T.Vector3(...seatLayout(layout).axis);
   cabin.position.sub(center);
-  cabin.traverse((o) => {
+  cabin.traverse((o: SceneMesh) => {
     if (o.isMesh) o.receiveShadow = true;
   });
-  const materials = new Map(),
-    stops = [],
-    reverseLights = [];
-  function assembly(source) {
+  const materials = new Map<
+      string | T.MeshStandardMaterial,
+      T.MeshStandardMaterial
+    >(),
+    stops: T.MeshStandardMaterial[] = [],
+    reverseLights: T.MeshStandardMaterial[] = [];
+  function assembly(source: any) {
     const hull = source.clone();
     hull.position.sub(center);
     hull.updateMatrixWorld(true);
-    const wheels = [];
-    hull.traverse((o) => {
+    const wheels: any[] = [];
+    hull.traverse((o: SceneMesh) => {
       const code = /^wheel_([FR][LR])(?:_\d+)?$/.exec(o.name)?.[1];
       if (code) {
         const pivot = o.getWorldPosition(new T.Vector3());
@@ -108,7 +149,7 @@ export function createCar(model, { length, paint }) {
         if (/^light_rear/.test(mat.name)) stops.push(mat);
         if (mat.name === "reverse") reverseLights.push(mat);
       }
-      o.material = materials.get(key);
+      o.material = materials.get(key)!;
       if (isPane) o.castShadow = false;
     });
     for (const wheel of wheels) {
@@ -122,7 +163,7 @@ export function createCar(model, { length, paint }) {
       wheel.pivot = pivot;
       wheel.rest = pivot.position.clone();
       const local = new T.Matrix3()
-        .setFromMatrix4(pivot.parent.matrixWorld)
+        .setFromMatrix4(pivot.parent!.matrixWorld)
         .invert();
       wheel.up = new T.Vector3(0, 1 / scale, 0).applyMatrix3(local);
       wheel.out = new T.Vector3(1 / scale, 0, 0).applyMatrix3(local);
@@ -140,14 +181,17 @@ export function createCar(model, { length, paint }) {
     far && crushable(root, [far.hull]),
   ];
   const stale = [false, false];
-  let dents,
-    bent,
+  let dents: number[],
+    bent:
+      | { FL: number; FR: number; RL: number; RR: number }
+      | Record<string, number>
+      | null,
     seed = 0;
   // Bend the body to match a list of dents. The level that is out of sight
   // waits until it is needed.
-  function crush(list, id = 0) {
+  function crush(list?: number[], id = 0) {
     if (list === dents) return;
-    dents = list;
+    dents = list!;
     seed = (id * 0.37) % 6.28;
     bent = list?.length ? wear(list).wheels : null;
     stale.fill(true);
@@ -187,7 +231,7 @@ export function createCar(model, { length, paint }) {
     pitch = 0,
     roll: bank = 0,
     heave = 0,
-  }) {
+  }: Options) {
     if (rig !== api) pitch = bank = heave = 0;
     root.position.set(x, y + heave, z);
     orientation.makeRotationY(angle);
@@ -209,9 +253,10 @@ export function createCar(model, { length, paint }) {
           (2 * Math.PI),
         Math.atan2(sweep, side) +
           (bent
-            ? Math.sign(wheel.x) * Math.min(0.2, bent[wheel.code] * 0.5)
+            ? Math.sign(wheel.x) *
+              Math.min(0.2, bent[wheel.code as keyof typeof bent] * 0.5)
             : 0),
-        bent ? Math.min(0.14, bent[wheel.code] * 0.4) : 0,
+        bent ? Math.min(0.14, bent[wheel.code as keyof typeof bent] * 0.4) : 0,
         "YXZ",
       );
     }
@@ -227,14 +272,17 @@ export function createCar(model, { length, paint }) {
           wheel.z * pitch -
             wheel.x * bank -
             heave +
-            (stands?.drop?.[(wheel.code[0] === "F" ? 0 : 2) + (wheel.x > 0)] ??
-              0),
+            (stands?.drop?.[
+              ((wheel.code[0] === "F" ? 0 : 2) as number) +
+                ((wheel.x > 0) as any)
+            ] ?? 0),
         )
         .add(wheel.rest)
         .addScaledVector(
           wheel.out,
           bent
-            ? -Math.sign(wheel.x) * Math.min(0.11, bent[wheel.code] * 0.4)
+            ? -Math.sign(wheel.x) *
+                Math.min(0.11, bent[wheel.code as keyof typeof bent] * 0.4)
             : 0,
         );
     for (const mat of stops) mat.emissiveIntensity = brake ? 2.35 : 0.06;
@@ -243,7 +291,7 @@ export function createCar(model, { length, paint }) {
   if (far)
     for (const wheel of far.wheels)
       wheel.near = near.wheels.find((other) => other.code === wheel.code);
-  function detail(distance, mobile = false) {
+  function detail(distance: number, mobile = false) {
     if (!far) return;
     far.hull.visible =
       distance > (mobile ? 11 : 23) + (far.hull.visible ? -1.25 : 1.25);
@@ -256,7 +304,7 @@ export function createCar(model, { length, paint }) {
     // Only materials are per car. Geometry and texture storage are shared.
     for (const mat of materials.values()) mat.dispose();
   }
-  const api = {
+  const api: Api = {
     root,
     cabin,
     door,

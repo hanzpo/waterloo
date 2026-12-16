@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { catalogue } from "./bookcase.ts";
 import { PI, textures as t } from "./build.ts";
 import { maple } from "./door-panels.ts";
@@ -16,13 +17,33 @@ import { fixedRoom, glassBay, header } from "./student-upper-room.ts";
 
 const side = PI / 2;
 const cap = 3.537;
-function wall(b, u, v, x, z, colour = chalk) {
+function wall(
+  b: Build,
+  u: number,
+  v: number,
+  x: number,
+  z: number,
+  colour = chalk,
+) {
   partition(b, [u, v], [x, z], cap, colour);
 }
 
-export function whiteboard(b, u, v, angle, width) {
+export function whiteboard(
+  b: Build,
+  u: number,
+  v: number,
+  angle: number,
+  width: number,
+) {
   const { point } = axes(u, v, angle);
-  const face = (y, depth, w, h, d, c) => {
+  const face = (
+    y: number,
+    depth: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+  ) => {
     const [x, z] = point(0, depth);
     b.box(x, y, z, w, h, d, c, angle);
   };
@@ -38,7 +59,7 @@ export function whiteboard(b, u, v, angle, width) {
   }
 }
 
-function meetingRooms(b) {
+function meetingRooms(b: Build) {
   for (const name of ["2132", "2133", "2134", "2135", "2136"])
     header(b, name, cap);
   // The doors to 2133 and 2136 are in the returns, not in the long
@@ -74,7 +95,7 @@ function meetingRooms(b) {
     [-3.476, -22.452, "2135"],
     [2.195, -22.452, "2134"],
     [3.929, -24.23, "2133"],
-  ])
+  ] as [number, number, string][])
     plaque(b, x, 1.472, v, PI, n, "Study room");
   plaque(b, 8.537, 1.478, -20.303, side, "2132", "Study room");
   // Folding wall parked inside the rear pocket. The opening between
@@ -122,9 +143,9 @@ function meetingRooms(b) {
 
 // The map labels the west point of 2139B as a library. Shelves radiate
 // from the clipped corner, with the staff counter on the opposite wall.
-function shelves(b, u, v, width, angle) {
+function shelves(b: Build, u: number, v: number, width: number, angle: number) {
   const { point } = axes(u, v, angle);
-  function part(x, h, w, d, tint) {
+  function part(x: number, h: number, w: number, d: number, tint: number) {
     const [X, Z] = point(x, 0);
     b.box(X, h, Z, w, d, 0.307, tint, angle, 0, 0, maple());
   }
@@ -155,7 +176,7 @@ function shelves(b, u, v, width, angle) {
   }
   b.walls.add(point(0.153 - width / 2, 0), point(width / 2 - 0.153, 0), 0.168);
 }
-function clubs(b) {
+function clubs(b: Build) {
   const door = header(b, "2139", cap);
   partition(b, door.right, [-13.588, -48.192], cap);
   partition(b, [-13.588, -48.192], [-13.526, -50.497], cap);
@@ -233,7 +254,7 @@ function clubs(b) {
   b.box(-17.789, 2.954, -47.211, 8.284, 0.124, 4.689, chalk);
 }
 
-function westGallery(b) {
+function westGallery(b: Build) {
   // The nominal functions given for 2141 and 2142 differ between the
   // older schedule and today's map. Keep the room numbers on their doors.
   fixedRoom(b, -11.264, -56.99, side, "2142", "", 0xaa845a, 0.988, cap);
@@ -303,7 +324,7 @@ function westGallery(b) {
   b.box(-16.024, 1.123, -35.527, 0.116, 0.247, 0.064, 0x555550);
   b.sign(-17.038, 2.394, -35.477, 1.137, 0.17, 0, "LIFT   2806");
 }
-export function secondGallery(b) {
+export function secondGallery(b: Build) {
   meetingRooms(b);
   clubs(b);
   westGallery(b);

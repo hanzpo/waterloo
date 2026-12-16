@@ -1,3 +1,6 @@
+import type { Edge } from "./types.ts";
+import type { Player } from "./motion.ts";
+import type { Car } from "./types.ts";
 import { validLook } from "./appearance.ts";
 import { cityExtent } from "./city-extent.ts";
 import { carCount } from "./parking-count.ts";
@@ -9,15 +12,15 @@ import { boardLimit, limeCode, rideLimit, trainCode } from "./ride-code.ts";
 // a display name: letters, digits, spaces and . _ ' - only.
 export const roomKey = /^[0-9a-f]{32}$/;
 export const publicKey = /^public-([0-9]|[1-5][0-9]|6[0-3])$/;
-export const publicRoom = (shard) => "public-" + shard;
-export const roomCapacity = (key) => (publicKey.test(key) ? 100 : 8);
+export const publicRoom = (shard: number) => "public-" + shard;
+export const roomCapacity = (key: string) => (publicKey.test(key) ? 100 : 8);
 export const sightRange = 90;
 export const crowdLimit = 24;
 export const relayTick = 50;
 export const chatLimit = 140;
 export const carReturn = 120;
 export const carSight = 160;
-export function cleanChat(value) {
+export function cleanChat(value: string | number[]) {
   const text = Array.from(
     String(value ?? "")
       .normalize("NFC")
@@ -27,7 +30,7 @@ export function cleanChat(value) {
   );
   return text.slice(0, chatLimit).join("").trim();
 }
-export function validChat(event) {
+export function validChat(event: [string, string | number, string?]) {
   return (
     Array.isArray(event) &&
     event.length === 2 &&
@@ -47,40 +50,58 @@ export const playerNames = [
   "Elm",
   "Willow",
 ];
-export function cleanName(value) {
+export function cleanName(value: string | number[] | number) {
   const name = String(value ?? "")
     .normalize("NFC")
     .replace(/\s+/g, " ")
     .trim();
   return /^[\p{L}\p{M}\p{N} ._'-]{1,16}$/u.test(name) ? name : "";
 }
-export function playerName(id) {
+export function playerName(id: any) {
   const base = playerNames[id % playerNames.length];
   return id < playerNames.length
     ? base
     : base + " " + (Math.floor(id / playerNames.length) + 1);
 }
-export function inSight(a, b) {
+export function inSight(
+  a: (string | number | undefined)[],
+  b: number[] | (string | number)[],
+) {
   return (
     !!a &&
     !!b &&
     a[0] === b[0] &&
-    Math.hypot(a[1] - b[1], a[2] - b[2]) <= sightRange
+    Math.hypot(
+      (a[1]! as number) - (b[1] as number),
+      (a[2]! as number) - (b[2] as number),
+    ) <= sightRange
   );
 }
 // The players a public-room member is sent: the closest ones in sight, with
 // a bias toward those already shown so the set does not churn at its edge.
-export function nearest(self, others, limit = crowdLimit) {
-  const seen = [];
+export function nearest(
+  self: { id: number; known: Map<number, number>; state: (string | number)[] },
+  others: {
+    id: number;
+    known: Map<number, number>;
+    state: (string | number)[];
+  }[],
+  limit = crowdLimit,
+) {
+  const seen: (
+    | number
+    | { id: number; known: Map<number, number>; state: (string | number)[] }
+  )[][] = [];
   for (const other of others) {
     if (other === self || !inSight(self.state, other.state)) continue;
     const d = Math.hypot(
-      self.state[1] - other.state[1],
-      self.state[2] - other.state[2],
+      (self.state[1] as number) - (other.state[1] as number),
+      (self.state[2] as number) - (other.state[2] as number),
     );
     seen.push([self.known.has(other.id) ? d * 0.8 : d, other]);
   }
-  if (seen.length > limit) seen.sort((a, b) => a[0] - b[0]).length = limit;
+  if (seen.length > limit)
+    seen.sort((a, b) => (a[0] as number) - (b[0] as number)).length = limit;
   return seen.map((entry) => entry[1]);
 }
 export const states = [
@@ -97,16 +118,16 @@ export const states = [
   "vault",
   "drive",
 ];
-const round = (x, low = -Infinity, high = Infinity) =>
+const round = (x: number, low = -Infinity, high = Infinity) =>
   Number.isFinite(x) ? Math.round(clamp(x, low, high) * 1000) / 1000 : 0;
-export const holding = (p) =>
+export const holding = (p: Player) =>
   p.item === "chainsaw" && !p.car && !p.board && !p.seated && !p.ion && !p.bus;
 // A driver adds the car, the steering and the brake and reverse lamps.
 // A rider adds the scooter or bike. A chainsaw adds 2, or 3 while it cuts,
 // and pulling bars adds 4.
 // A passenger adds the bus or train, the position and heading inside it,
 // and how far they have sat down, then the scooter or bike they are on.
-export function snapshot(p, zone) {
+export function snapshot(p: Player, zone: string) {
   const state = [
     /^[A-Za-z0-9_-]{1,20}$/.test(zone) ? zone : "world",
     round(p.x, cityExtent[0] - 50, cityExtent[2] + 50),
@@ -154,14 +175,19 @@ export function snapshot(p, zone) {
   else if (p.bending?.pull) state.push(4);
   return state;
 }
-export const carOf = (s) => (s?.length === 14 ? s[11] : -1);
-export const boardOf = (s) =>
-  (s?.length === 12 || s?.length === 18) && s.at(-1) >= limeCode
+export const carOf = (
+  s: (string | number)[] | (string | number | undefined)[],
+) => (s?.length === 14 ? s[11] : -1);
+export const boardOf = (
+  s: Pick<Edge, "length" | "at"> | (number | undefined)[] | Edge,
+) =>
+  (s?.length === 12 || s?.length === 18) && s.at(-1)! >= limeCode
     ? s.at(-1)
     : -1;
-export const vehicleOf = (s) => Math.max(carOf(s), boardOf(s));
+export const vehicleOf = (s: Edge | (number | undefined)[]) =>
+  Math.max(carOf(s) as any, boardOf(s) as any);
 // The same player standing where the vehicle is.
-export const withoutVehicle = (s) => [
+export const withoutVehicle = (s: Edge | (number | undefined)[]) => [
   ...s.slice(0, 4),
   states.indexOf("idle"),
   0,
@@ -172,31 +198,43 @@ export const withoutVehicle = (s) => [
   s[10],
   ...(s.length === 18 ? s.slice(11, 17) : []),
 ];
-const validBoard = (s) =>
+const validBoard = (
+  s:
+    | (string | number)[]
+    | string[]
+    | number[]
+    | number[][]
+    | (string | number | undefined)[],
+) =>
   Number.isInteger(s.at(-1)) &&
-  s.at(-1) >= limeCode &&
-  s.at(-1) < boardLimit &&
-  s[4] >= 3 &&
-  s[4] <= 7;
-export function rideOf(s) {
+  (s.at(-1)! as number) >= limeCode &&
+  (s.at(-1)! as number) < boardLimit &&
+  (s[4] as number) >= 3 &&
+  (s[4] as number) <= 7;
+export function rideOf(
+  s:
+    | Pick<Edge, "length" | "slice">
+    | (string | number)[]
+    | (string | number | undefined)[],
+) {
   if (s?.length !== 17 && s?.length !== 18) return null;
   const [code, x, y, z, heading, seat] = s.slice(11);
   return { code, x, y, z, heading, seat };
 }
-const validRide = (s) =>
+const validRide = (s: any[]) =>
   Number.isInteger(s[11]) &&
-  s[11] >= 0 &&
-  s[11] < rideLimit &&
+  (s[11] as number) >= 0 &&
+  (s[11] as number) < rideLimit &&
   Math.abs(s[12]) <= 4 &&
-  s[13] >= 0 &&
-  s[13] <= 3 &&
+  (s[13] as number) >= 0 &&
+  (s[13] as number) <= 3 &&
   Math.abs(s[14]) <= 16 &&
   Math.abs(s[15]) <= 6.284 &&
-  s[16] >= 0 &&
-  s[16] <= 1;
-const validCar = (id) => Number.isInteger(id) && id >= 0 && id < carCount;
-const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-export function validSnapshot(s) {
+  (s[16] as number) >= 0 &&
+  (s[16] as number) <= 1;
+const validCar = (id: any) => Number.isInteger(id) && id >= 0 && id < carCount;
+const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+export function validSnapshot(s: any[]) {
   return (
     Array.isArray(s) &&
     (s.length === 9 ||
@@ -209,56 +247,62 @@ export function validSnapshot(s) {
           validCar(s[11]) &&
           Math.abs(s[12]) <= 1 &&
           Number.isInteger(s[13]) &&
-          s[13] >= 0 &&
-          s[13] < 16)) &&
-        s[9] >= -20 &&
-        s[9] <= 300)) &&
+          (s[13] as number) >= 0 &&
+          (s[13] as number) < 16)) &&
+        (s[9] as number) >= -20 &&
+        (s[9] as number) <= 300)) &&
     typeof s[0] === "string" &&
     /^[A-Za-z0-9_-]{1,20}$/.test(s[0]) &&
     (s.length < 11 || validLook(s[10])) &&
     s.every((value, i) => i === 0 || i === 10 || Number.isFinite(value)) &&
-    s[1] >= cityExtent[0] - 50 &&
-    s[1] <= cityExtent[2] + 50 &&
-    s[2] >= cityExtent[1] - 50 &&
-    s[2] <= cityExtent[3] + 50 &&
+    (s[1] as number) >= cityExtent[0] - 50 &&
+    (s[1] as number) <= cityExtent[2] + 50 &&
+    (s[2] as number) >= cityExtent[1] - 50 &&
+    (s[2] as number) <= cityExtent[3] + 50 &&
     Math.abs(s[3]) <= 6.284 &&
     Number.isInteger(s[4]) &&
     !!states[s[4]] &&
-    s[5] >= 0 &&
-    s[5] <= 45 &&
-    s[6] >= 0 &&
-    s[6] <= 1 &&
+    (s[5] as number) >= 0 &&
+    (s[5] as number) <= 45 &&
+    (s[6] as number) >= 0 &&
+    (s[6] as number) <= 1 &&
     Math.abs(s[7]) <= 1 &&
     (s[8] === 1 || s[8] === 0)
   );
 }
 
 // Slot 6 carries the jetpack and crouch on foot, so check the state only.
-const onFoot = (state) =>
+const onFoot = (state: (string | number | undefined)[] | (string | number)[]) =>
   validSnapshot(state) &&
-  !(state[4] >= 3 && state[4] <= 7) &&
-  states[state[4]] !== "drive" &&
-  carOf(state) < 0 &&
+  !((state[4]! as number) >= 3 && (state[4]! as number) <= 7) &&
+  (states as any)[state[4]!] !== "drive" &&
+  (carOf(state)! as number) < 0 &&
   !rideOf(state);
 
 // The server supplies the sender's last accepted pose, never a second
 // position in the request. Clients also check reach against their own jamb.
 // Door keys use millimetres. Both axes can pass 1 km at Laurier and Uptown.
-export function validDoorRequest(event, state) {
+export function validDoorRequest(
+  event: string[] | (string | number)[],
+  state: (string | number | undefined)[] | null,
+) {
   return (
     Array.isArray(event) &&
     event.length === 2 &&
     event[0] === "open" &&
     typeof event[1] === "string" &&
     /^-?\d{1,7}\/-?\d{1,7}\/-?\d{1,5}\/\d{1,2}$/.test(event[1]) &&
-    onFoot(state) &&
-    state[0] === "world"
+    onFoot(state!) &&
+    state![0] === "world"
   );
 }
 
 // Only broadcast the sender's animation. A client cannot name another
 // participant or apply a reaction to one through this packet.
-export function validGesture(event, state) {
+export function validGesture(
+  event: any[],
+  state: (string | number | undefined)[],
+) {
   return (
     Array.isArray(event) &&
     event.length === 2 &&
@@ -270,45 +314,52 @@ export function validGesture(event, state) {
 
 // A player on foot asks to take the car another player is sitting in.
 // The server finds the driver and checks they are both at the car.
-export function validSteal(event, state) {
+export function validSteal(
+  event: [string, number | string],
+  state: (string | number)[],
+) {
   return (
     Array.isArray(event) &&
     event.length === 2 &&
     event[0] === "steal" &&
-    validCar(event[1]) &&
+    validCar(event[1] as number) &&
     onFoot(state)
   );
 }
 // Taking a car out of traffic puts the thief in a parked car from far away.
 // The request names both, and the bay the parked car belongs in.
-export function validTraffic(event, state) {
+export function validTraffic(
+  event: number[],
+  state: (string | number)[] | (string | number | undefined)[],
+) {
   return (
     Array.isArray(event) &&
     event.length === 5 &&
-    event[0] === "traffic" &&
+    (event[0] as any) === "traffic" &&
     Number.isInteger(event[1]) &&
     event[1] >= 0 &&
     event[1] < 64 &&
     validCar(event[2]) &&
     Number.isFinite(event[3]) &&
     Number.isFinite(event[4]) &&
-    (onFoot(state) || (validSnapshot(state) && carOf(state) >= 0)) &&
+    (onFoot(state) ||
+      (validSnapshot(state) && (carOf(state)! as number) >= 0)) &&
     state[0] === "world"
   );
 }
-const beside = (state, x, z, reach) =>
+const beside = (state: number[], x: number, z: number, reach: number) =>
   validSnapshot(state) &&
-  state[0] === "world" &&
+  (state[0] as any) === "world" &&
   Math.hypot(state[1] - x, state[2] - z) < reach;
-const numbers = (list, n) =>
+const numbers = (list: Edge | number[], n: number) =>
   Array.isArray(list) && list.length === n && list.every(Number.isFinite);
 // A parked car that someone hit and that now stands somewhere else, with the
 // bay it belongs in.
-export function validShunt(event, state) {
+export function validShunt(event: number[][], state: number[]) {
   return (
     Array.isArray(event) &&
     event.length === 3 &&
-    event[0] === "shunt" &&
+    (event[0] as any) === "shunt" &&
     numbers(event[1], 5) &&
     numbers(event[2], 2) &&
     validCar(event[1][0]) &&
@@ -318,7 +369,15 @@ export function validShunt(event, state) {
     event[1][4] <= 300
   );
 }
-export function validDent(event, state) {
+export function validDent(
+  event: any[],
+  state:
+    | number[]
+    | number[][]
+    | (string | number)[]
+    | string[]
+    | (string | number | undefined)[],
+) {
   return (
     Array.isArray(event) &&
     event.length === 3 &&
@@ -330,14 +389,14 @@ export function validDent(event, state) {
   );
 }
 // One driver ran into another. The server passes it to that driver only.
-export function validHit(event, state) {
+export function validHit(event: number[][], state: number[]) {
   return (
     Array.isArray(event) &&
     event.length === 3 &&
-    event[0] === "hit" &&
+    (event[0] as any) === "hit" &&
     validCar(event[1]) &&
-    carOf(state) >= 0 &&
-    carOf(state) !== event[1] &&
+    (carOf(state)! as number) >= 0 &&
+    (carOf(state) as any) !== event[1] &&
     numbers(event[2], 5) &&
     beside(state, event[2][0], event[2][1], 12) &&
     Math.abs(Math.hypot(event[2][2], event[2][3]) - 1) < 0.05 &&
@@ -347,7 +406,7 @@ export function validHit(event, state) {
 }
 // How late each bus near the sender is, and how fast that changes. A bus
 // on its own is one they no longer have.
-export function validBuses(event, state) {
+export function validBuses(event: any[], state: any[]) {
   return (
     Array.isArray(event) &&
     event.length === 3 &&
@@ -373,7 +432,10 @@ export function validBuses(event, state) {
 }
 // The saw must be running beside a bay the client can reach. Steel bars
 // bend by hand, so a bend needs only reach.
-export function validCut(event, state) {
+export function validCut(
+  event: any[],
+  state: (string | number)[] | (string | number | undefined)[],
+) {
   const bay = Array.isArray(event) && fenceLines().get(event[1]);
   return (
     !!bay &&
@@ -383,12 +445,15 @@ export function validCut(event, state) {
     onFoot(state) &&
     state[0] === "world" &&
     state.length === 12 &&
-    state[11] >= 2 &&
-    state[11] <= 3 &&
+    (state[11]! as number) >= 2 &&
+    (state[11]! as number) <= 3 &&
     bayDistance(bay, state[1], state[2]) < 2.5
   );
 }
-export function validBend(event, state) {
+export function validBend(
+  event: any[],
+  state: (string | number)[] | (string | number | undefined)[],
+) {
   const bay = Array.isArray(event) && fenceLines().get(event[1]);
   return (
     !!bay &&
@@ -400,12 +465,19 @@ export function validBend(event, state) {
     bayDistance(bay, state[1], state[2]) < 2.5
   );
 }
-export function canSteal(thief, driver, car) {
+export function canSteal(
+  thief: (string | number)[],
+  driver: (string | number)[],
+  car: Car,
+) {
   return (
     validSnapshot(driver) &&
-    carOf(driver) === car &&
+    (carOf(driver) as any) === car &&
     driver[0] === thief[0] &&
-    driver[5] < 3 &&
-    Math.hypot(driver[1] - thief[1], driver[2] - thief[2]) < 7
+    (driver[5] as number) < 3 &&
+    Math.hypot(
+      (driver[1] as number) - (thief[1] as number),
+      (driver[2] as number) - (thief[2] as number),
+    ) < 7
   );
 }

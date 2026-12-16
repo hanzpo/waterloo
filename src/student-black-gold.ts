@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { PI, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
 import { maple } from "./door-panels.ts";
@@ -11,12 +13,22 @@ const { point } = axes(-28.687, -161.592, face);
 const oak = 0xe9c99d,
   metal = 0xb8b8b1;
 
-export function blackGold(b) {
-  const box = (u, y, d, w, h, depth, c, m) => {
+export function blackGold(b: Build) {
+  const box = (
+    u: number,
+    y: number,
+    d: number,
+    w: number,
+    h: number,
+    depth: number,
+    c: number,
+    m?: MeshStandardMaterial,
+  ) => {
     const [x, z] = point(u, d);
     b.box(x, y, z, w, h, depth, c, face, 0, 0, m);
   };
-  const foot = (l, r, d = 0) => b.walls.add(point(l, d), point(r, d), 0.102);
+  const foot = (l: number, r: number, d = 0) =>
+    b.walls.add(point(l, d), point(r, d), 0.102);
   const far = 18.27;
   // The upper floor trims only the edge of this double height room.
   // Follow the folding partition with a lower soffit over the track.
@@ -107,7 +119,7 @@ export function blackGold(b) {
   for (let i = 0; i < 8; i++) {
     const t0 = i / 8,
       t1 = (i + 1) / 8;
-    const at = (p) => point(far * p, -10.842 + 1.403 * p);
+    const at = (p: number) => point(far * p, -10.842 + 1.403 * p);
     b.line(at(t0 + 0.003), at(t1 - 0.003), 2.145, 0.043, 3.971, 0x484745);
     b.line(at(t0 + 0.003), at(t1 - 0.003), 0.148, 0.055, 0.034, 0x8f918e);
   }
@@ -122,7 +134,7 @@ export function blackGold(b) {
 
 // Short trapezoidal sides and a cantilevered skid distinguish the chairs
 // outside 2144 from the sled chairs on the desks beyond the corner.
-function seating(b) {
+function seating(b: Build) {
   const x = -24.737;
   const rug = [
     "gggggbbgg",
@@ -142,19 +154,19 @@ function seating(b) {
     "ggbbggyyg",
     "gbbgggbbg",
   ];
-  const tones = {};
+  const tones: Record<string, MeshStandardMaterial> = {};
   for (const [k, r, g, d] of [
     ["g", 1.37, 1.358, 1.372],
     ["y", 3.82, 2.33, 0.169],
     ["b", 0.112, 0.121, 0.112],
-  ]) {
+  ] as [string, number, number, number][]) {
     const m = (tones[k] = t.broadloom.clone());
     m.color.setRGB(r, g, d);
   }
   for (const [i, row] of rug.entries()) {
     let l = x - 2.7;
     const z = -174.121 - i * 0.6;
-    for (const band of row.match(/(.)\1*/g)) {
+    for (const band of row.match(/(.)\1*/g)!) {
       const r = l + band.length * 0.6;
       b.floor(
         [
@@ -179,7 +191,17 @@ function seating(b) {
         const gold = (s === k) !== (i === 1);
         const color = gold ? 0xd2a449 : 0x45474a;
         const { point: p } = axes(u, v, a);
-        const slab = (d, y, h, w, H, D, c, roll = 0, pitch = 0) => {
+        const slab = (
+          d: number,
+          y: number,
+          h: number,
+          w: number,
+          H: number,
+          D: number,
+          c: number,
+          roll = 0,
+          pitch = 0,
+        ) => {
           const [X, Z] = p(d, h);
           b.box(X, y, Z, w, H, D, c, a, pitch, roll);
         };
@@ -204,7 +226,7 @@ function seating(b) {
 
 // Frosted film on the Black & Gold Room's folding glass wall. The
 // illustrated geese are original motifs, drawn in alternating profiles.
-function flockFilm(g, w, h) {
+function flockFilm(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "rgba(223,224,218,.62)";
   g.fillRect(0, 0, w, h);
   for (let r = 0; r < 5; r++)

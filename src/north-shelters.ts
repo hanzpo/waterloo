@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { canvas, PI, textures as t } from "./build.ts";
 import { post, turn } from "./north-fixtures.ts";
@@ -6,7 +7,7 @@ import { post, turn } from "./north-fixtures.ts";
 // windscreen and two openings. The long, north-side one leaves a wider
 // clear end for passengers arriving from the crossing.
 const silver = 0x9b9f9d;
-function finishes(g) {
+function finishes(g: CanvasRenderingContext2D) {
   g.fillStyle = "#e4e5df";
   g.fillRect(0, 0, 256, 224);
   for (const [i, id] of ["3899", "2531"].entries()) {
@@ -75,12 +76,28 @@ function finishes(g) {
   g.fillStyle = "#e5cf58";
   g.fillRect(232, 100, 24, 46);
 }
-const uv = (x, y) => [x / 256, 1 - y / 224];
-const quad = (a, c, u, v) => [uv(a, v), uv(u, v), uv(u, c), uv(a, c)];
+const uv = (x: number, y: number): [number, number] => [x / 256, 1 - y / 224];
+const quad = (
+  a: number,
+  c: number,
+  u: number,
+  v: number,
+): [number[], number[], number[], number[]] => [
+  uv(a, v),
+  uv(u, v),
+  uv(u, c),
+  uv(a, c),
+];
 const roof = quad(234, 2, 253, 42),
   rim = quad(235, 53, 252, 92),
   yellow = quad(236, 104, 251, 142);
-function flag(b, m, x, z, s) {
+function flag(
+  b: Build,
+  m: MeshStandardMaterial,
+  x: number,
+  z: number,
+  s: number,
+) {
   // The narrow plate is perpendicular to the curb, facing the driver.
   b.box(x, 1.558, z, 0.055, 3.076, 0.056, silver);
   b.box(x, 0.103, z, 0.117, 0.155, 0.117, 0x87918e);
@@ -101,7 +118,13 @@ function flag(b, m, x, z, s) {
   }
   post(b, x, z, 0.04, 3.12);
 }
-function bench(b, m, x, z, s) {
+function bench(
+  b: Build,
+  m: MeshStandardMaterial,
+  x: number,
+  z: number,
+  s: number,
+) {
   turn(b, t.zinc, x, 0.034, z, [
     [0, 0.11],
     [0.024, 0.11],
@@ -120,7 +143,7 @@ function bench(b, m, x, z, s) {
     quad(197, 163, 254, 219),
   );
   for (const dx of [-0.499, 0, 0.499]) {
-    let prior;
+    let prior!: number[][];
     for (const [d, y] of [
       [-0.152, 0.468],
       [-0.141, 0.607],
@@ -141,7 +164,14 @@ function bench(b, m, x, z, s) {
     .between(-0.14, 0.607)
     .add([x - 0.384, z], [x + 0.384, z], 0.191, false);
 }
-function cover(b, m, x, z, half, bays) {
+function cover(
+  b: Build,
+  m: MeshStandardMaterial,
+  x: number,
+  z: number,
+  half: number,
+  bays: number,
+) {
   const arc = [
     [-0.891, 2.204],
     [-0.678, 2.341],
@@ -153,8 +183,8 @@ function cover(b, m, x, z, half, bays) {
   ];
   // Shallow cylindrical canopy with flat fascia panels. Each narrow rib
   // follows the crown of the sheet rather than poking through its sides.
-  function skin(a, c, r, trim) {
-    let prior;
+  function skin(a: number, c: number, r: number, trim: number[][]) {
+    let prior!: number[][];
     for (const [d, y] of arc) {
       const q = [
         [a, y + r, z + d],
@@ -180,14 +210,30 @@ function cover(b, m, x, z, half, bays) {
     b.box(end, 2.176, z, 0.063, 0.073, 1.794, 0x848c8a);
   }
 }
-function shelter(b, m, x, z, s, w, n) {
+function shelter(
+  b: Build,
+  m: MeshStandardMaterial,
+  x: number,
+  z: number,
+  s: number,
+  w: number,
+  n: number,
+) {
   const rear = z - s * 0.722,
     front = z + s * 0.722;
   const walls = b.walls.between(-0.04, 2.177);
-  function glass(a, c) {
-    const p = (q, h) => [q[0], h, q[1]];
-    const sheet = (lo, hi, mat, uv) =>
-      b.face([p(a, lo), p(c, lo), p(c, hi), p(a, hi)], mat, uv);
+  function glass(a: number[], c: number[]) {
+    const p = (q: number[], h: number): [number, number, number] => [
+      q[0],
+      h,
+      q[1],
+    ];
+    const sheet = (
+      lo: number,
+      hi: number,
+      mat: MeshStandardMaterial,
+      uv: number[][],
+    ) => b.face([p(a, lo), p(c, lo), p(c, hi), p(a, hi)], mat, uv);
     sheet(0.133, 1.157, t.insideGlass, roof);
     sheet(1.181, 2.149, t.insideGlass, roof);
     sheet(1.157, 1.181, m, yellow);
@@ -227,7 +273,7 @@ function shelter(b, m, x, z, s, w, n) {
     bench(b, m, x + s * shift, rear + s * 0.312, s);
   cover(b, m, x, z, w, n);
 }
-export function columbiaShelters(b) {
+export function columbiaShelters(b: Build) {
   const m = new MeshStandardMaterial({
     map: canvas(256, 224, finishes),
     roughness: 0.56,

@@ -1,5 +1,6 @@
 // MC 03. The porch wraps the two public rooms on the Rock Garden side.
 // The smaller rectangle beside it on the plan is OPEN BELOW, over 2084.
+import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 import { pane } from "./door-joinery.ts";
 import { deckChair } from "./arts-quad.ts";
@@ -8,11 +9,25 @@ import { porchDoors, mcGrid } from "./math-link.ts";
 const bronze = 0x393534;
 const sill = 0x735641;
 const ceiling = 3.309;
-function lite(b, x, z, length, angle, divisions, rail) {
+function lite(
+  b: Build,
+  x: number,
+  z: number,
+  length: number,
+  angle: number,
+  divisions: number[],
+  rail: boolean,
+) {
   const co = Math.cos(angle),
     si = Math.sin(angle);
-  const post = (u, y, w, h, d, c) =>
-    b.box(x + co * u, y, z - si * u, w, h, d, c, angle);
+  const post = (
+    u: number,
+    y: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+  ) => b.box(x + co * u, y, z - si * u, w, h, d, c, angle);
   post(0, 0.046, length, 0.091, 0.108, bronze);
   post(0, ceiling - 0.046, length, 0.091, 0.108, bronze);
   for (const stop of divisions)
@@ -38,7 +53,7 @@ function lite(b, x, z, length, angle, divisions, rail) {
     0.065,
   );
 }
-function plankedTable(b, x, z) {
+function plankedTable(b: Build, x: number, z: number) {
   const top = 0x776e62;
   b.pole(x, 0.425, z, 0.718, 0.059, top);
   b.pole(x, 0.213, z, 0.089, 0.376, 0x514b44);
@@ -53,7 +68,7 @@ function plankedTable(b, x, z) {
   b.walls.add([x, z], [x, z], 0.34, false);
   b.contact(x, z, 1.263, 1.225, 0.045);
 }
-export function mcPorch(b) {
+export function mcPorch(b: Build) {
   // Full-height lights facing the bridge lobby, the well and the porch.
   lite(
     b,

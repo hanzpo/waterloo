@@ -1,10 +1,12 @@
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { DoubleSide, RepeatWrapping } from "three";
 import { facade } from "./clv-facades.ts";
 import { canvas } from "./build.ts";
 
 // The little fabric flags use a single sheet. Draw the fields, crosses and
 // roundels at texture resolution to keep each pennant a single quadrilateral.
-function nations(g) {
+function nations(g: CanvasRenderingContext2D) {
   const r = "#bd3540",
     w = "#f5efe2",
     b = "#1e4b83",
@@ -104,7 +106,7 @@ function nations(g) {
   });
 }
 
-function siding(g) {
+function siding(g: CanvasRenderingContext2D) {
   for (let y = 0; y < 512; y += 32) {
     g.fillStyle = "#ded9ce";
     g.fillRect(0, y, 512, 32);
@@ -117,7 +119,11 @@ function siding(g) {
   }
 }
 
-export function finishLakeVillage(o, name, textures) {
+export function finishLakeVillage(
+  o: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   if (!name.startsWith("Village • ")) return;
   const slot = o.material;
   switch (name.slice(10)) {

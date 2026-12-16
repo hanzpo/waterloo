@@ -1,3 +1,4 @@
+import type { MeshStandardMaterial } from "three";
 import { surveySurface } from "./survey-surface.ts";
 import { hStations } from "./h-stations.ts";
 import { stopStations } from "./sch-stop.ts";
@@ -8,16 +9,16 @@ const length = Math.hypot(13.44, 13.01);
 const cos = 13.44 / length,
   sin = 13.01 / length;
 export const hAngle = Math.atan2(sin, cos);
-export function hPoint(u, v) {
+export function hPoint(u: number, v: number): [number, number] {
   return [123.82 + u * cos + v * sin, 413.4 - u * sin + v * cos];
 }
-export function hPosition(x, z) {
+export function hPosition(x: number, z: number): [number, number] {
   return [
     (x - 123.82) * cos - (z - 413.4) * sin,
     (x - 123.82) * sin + (z - 413.4) * cos,
   ];
 }
-export function southLocation(x, z) {
+export function southLocation(x: number, z: number) {
   if (x < -9.37 || x > 300.11 || z < 319 || z > 592) return;
   const [u, v] = hPosition(x, z);
   if (u > 41 && u < 66.6 && v > -11.55 && v < -6.25)
@@ -57,7 +58,7 @@ export const stopCut = [
 ];
 const [[left, north], [right]] = strips[1].cut;
 const south = strips[2].cut[2][1];
-export function hGrade(x, z) {
+export function hGrade(x: number, z: number) {
   const u = (x - 123.82) * cos - (z - 413.4) * sin;
   if (u < left || u > right) return;
   const v = (x - 123.82) * sin + (z - 413.4) * cos;
@@ -71,8 +72,9 @@ export function hGrade(x, z) {
 
 // Split the original banks at their shared station. The extra strips
 // end on both the old survey rows and their diagonal face boundaries.
-export function besideH([nw, ne, se, sw], west) {
-  const seam = (v) => hPoint(((west ? ne : nw)[0] - 123.82 - v * sin) / cos, v);
+export function besideH([nw, ne, se, sw]: any[], west: boolean) {
+  const seam = (v: number) =>
+    hPoint(((west ? ne : nw)[0] - 123.82 - v * sin) / cos, v);
   return west
     ? [
         nw,
@@ -96,15 +98,15 @@ export function besideH([nw, ne, se, sw], west) {
       ];
 }
 
-export function hGround(b, grass) {
+export function hGround(b: any, grass: MeshStandardMaterial) {
   for (const [stations, rows] of [...hStations, ...stopStations]) {
-    const points = [],
-      uv = [],
-      faces = [];
+    const points: number[][] = [],
+      uv: number[][] = [],
+      faces: number[] = [];
     const n = stations.length;
-    for (const [v, ...ys] of rows) {
+    for (const [v, ...ys] of rows as any[]) {
       for (let i = 0; i < n; i++) {
-        const [x, z] = hPoint(stations[i], v);
+        const [x, z] = hPoint(stations[i] as number, v);
         const j = points.length;
         if (i && j >= n) faces.push(j - n - 1, j, j - n, j - n - 1, j - 1, j);
         points.push([x, ys[i] - 0.018, z]);

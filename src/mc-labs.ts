@@ -1,5 +1,7 @@
 // Computer rooms off 2084. The exposed 2063 pier and both duct enclosures
 // step in different directions. The 2061 rear worktop is inside the return.
+import type { secondLabs } from "./mc-lab-floor.ts";
+import type { World } from "./world.ts";
 import { Build, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
 import { classroomHeads } from "./mc-first-classes.ts";
@@ -14,8 +16,8 @@ const paint = 0xe5e1d6,
   trim = 0x484746,
   concrete = 0xd3d0c6;
 
-export function labPartitions(b, h) {
-  return (l, r, n, s, c = paint) => {
+export function labPartitions(b: Build, h: number) {
+  return (l: number, r: number, n: number, s: number, c = paint) => {
     const x = (l + r) / 2,
       z = (n + s) / 2,
       w = r - l,
@@ -26,7 +28,7 @@ export function labPartitions(b, h) {
   };
 }
 
-export function secondLabWalls(b) {
+export function secondLabWalls(b: Build) {
   const room = b.raised(2.56);
   const h = 3.371,
     mass = labPartitions(room, h);
@@ -83,7 +85,7 @@ export function secondLabWalls(b) {
     h,
     paint,
   );
-  const transfer = secondLabDoors.find((d) => d.angle);
+  const transfer = secondLabDoors.find((d) => d.angle)!;
   room.box(
     transfer.x,
     (2.266 + h) / 2,
@@ -95,7 +97,7 @@ export function secondLabWalls(b) {
   );
 }
 
-function islands(b, r) {
+function islands(b: Build, r: (typeof secondLabs)[number]) {
   const mac =
     r.computer === "iMac" || r.computer === "finance" || r.computer === "dock";
   for (const [l, end, z, count, side] of r.desks) {
@@ -151,7 +153,7 @@ function islands(b, r) {
   }
 }
 
-function lighting(b, r) {
+function lighting(b: Build, r: any) {
   const edge = r.width / 2;
   b.floor(
     [
@@ -196,11 +198,11 @@ function lighting(b, r) {
     b.box(x, 2.958, z, 0.291, 0.019, 0.29, 0xe2ded6);
   }
 }
-function labEnd(b, r) {
+function labEnd(b: Build, r: (typeof secondLabs)[number]) {
   const half = r.width / 2;
   // Narrow wall cabinets near the cable drops. Leave the cross doorway
   // at the north end of 2062 and 2063 clear of the teaching board.
-  const panel = (x, z, w) => {
+  const panel = (x: number, z: number, w: number) => {
     b.box(x, 1.592, z, w, 1.226, 0.043, 0x878683);
     b.box(x, 1.592, z + 0.024, w - 0.053, 1.16, 0.012, 0xf7f6f1);
     b.box(x, 0.958, z + 0.038, w, 0.035, 0.091, 0xb0aeaa);
@@ -224,14 +226,23 @@ function labEnd(b, r) {
 
 // Long side boards leave the high corridor lights and inter-lab openings
 // clear. Keep the last bank in 3003 inside the line of the two end piers.
-function centralLabEnd(b, r) {
+function centralLabEnd(b: Build, r: (typeof secondLabs)[number]) {
   const edge = r.width / 2,
     middle = r.depth / 2;
   const front = r.number === "3027" ? -1 : 1;
-  const xy = (z, y, inset, w, h, d, c, s = front) => {
+  const xy = (
+    z: number,
+    y: number,
+    inset: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+    s = front,
+  ) => {
     b.box(s * (edge - inset), y, z, d, h, w, c);
   };
-  function board(z) {
+  function board(z: number) {
     xy(z, 1.542, 0.043, 3.921, 1.193, 0.082, 0xb2b3ad);
     for (const offset of [-0.966, 0.966]) {
       xy(z + offset, 1.542, 0.088, 1.899, 1.141, 0.021, 0xf9f8f2);
@@ -303,13 +314,13 @@ function centralLabEnd(b, r) {
   }
 }
 
-export function installLabs(world) {
+export function installLabs(world: World) {
   for (const r of labs) {
     const b = new Build(Infinity);
     b.walls = floorWalls(
       world.walls.between(r.y - 0.235, r.y + 1.589),
       r.frame,
-    );
+    ) as any;
     islands(b, r);
     lighting(b, r);
     if (r.number.startsWith("2")) labEnd(b, r);

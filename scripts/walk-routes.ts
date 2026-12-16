@@ -16,9 +16,10 @@ import {
   foyerRamp,
   upperNorth,
 } from "../src/student-floor.ts";
-const sl = (...path) =>
+const sl = (...path: number[][]) =>
   path.map(([u, v, y = mainLevel]) => [...union.point(u, v), y]);
-const hall = (...points) => points.map((q) => fed.point(...q));
+const hall = (...points: number[][]) =>
+  points.map((q) => fed.point(...(q as [number])));
 const { x, z } = mcLanding;
 // The two centred 2085 pairs feed the ramp on the left and the shorter
 // flight on the right. Round the landing before returning to the centre.
@@ -711,7 +712,7 @@ export const walks = [
       [25.383, 54.8],
       [25.383, 45.1],
       [25.383, 38.3],
-    ].map((q) => courtPoint(...q)),
+    ].map((q) => courtPoint(...(q as [number]))),
   ],
   [
     "PAC corner entrance",
@@ -721,7 +722,7 @@ export const walks = [
       [46.157, 45.11],
       [46.157, 30.38],
       [39.4, 30.38],
-    ].map((q) => courtPoint(...q)),
+    ].map((q) => courtPoint(...(q as [number]))),
   ],
   [
     "PAC to SLC Plaza",
@@ -730,7 +731,7 @@ export const walks = [
       [46, 27.38],
       [53.36, 30.93],
       [59.3, 23.4],
-    ].map((q) => courtPoint(...q)),
+    ].map((q) => courtPoint(...(q as [number]))),
   ],
   [
     "PAC service court",

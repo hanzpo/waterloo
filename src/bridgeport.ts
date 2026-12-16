@@ -1,11 +1,12 @@
+import type { Walls } from "./motion.ts";
 import { outlets } from "./directory.ts";
 import { floorWalls } from "./plan.ts";
 import { bridgeport, centre, pads, cartReturns, lotLights, plazaSign, nursery } from "./bridgeport-lot.ts";
 import { marketFloor, marketFurniture, markets } from "./bridgeport-floor.ts";
 
-export function bridgeportPlaza(walls, actions) {
-  const under = (top) => floorWalls(walls.below(top), bridgeport);
-  function loop(ring, top, gaps = []) {
+export function bridgeportPlaza(walls: Walls, actions: any) {
+  const under = (top: number) => floorWalls(walls.below(top), bridgeport);
+  function loop(ring: number[][], top: number, gaps: number[] = []) {
     const { add } = under(top);
     ring.forEach((a, i) => {
       if (!gaps.includes(i)) add(a, ring[(i + 1) % ring.length], 0.038, true);
@@ -15,7 +16,7 @@ export function bridgeportPlaza(walls, actions) {
   pads.forEach((ring, i) => loop(ring, [5.27, 5.22, 7.07, 3.9][i]));
   for (const [u, v] of cartReturns) under(1.96).rect(u, v, 8.73, 2.18);
   for (const [u, v] of lotLights) under(10.67).rect(u, v, 0.47, 0.47);
-  under(7.44).rect(...plazaSign, 4.56, 0.72);
+  under(7.44).rect(...(plazaSign as [number, number]), 4.56, 0.72);
   const { add, rect } = under(8.93);
   for (const [u, width] of nursery) {
     const front = markets[1].frame.point;
@@ -44,11 +45,11 @@ export function bridgeportPlaza(walls, actions) {
       add(frame.point(2.95 * side, -0.06), frame.point(2.95 * side, -door.vestibule), 0.036, true);
     }
   }
-  marketFurniture((building, kind, i, u, v, w, d) => {
+  marketFurniture((building: string, kind: string, i: number, u: number, v: number, w: number, d: number) => {
     under(7.29).rect(u, v, w, d, kind === "aisle");
     if (kind !== "register") return;
     const [x, z] = bridgeport.point(u + w / 2, v + 0.57);
-    const store = outlets[building][0];
+    const store = outlets[building as keyof typeof outlets][0];
     actions.push({
       building, store, name: "Shop at " + store.name, x, z, y: marketFloor,
       face: bridgeport.angle + Math.PI / 2, reach: 1.84, shop: true,

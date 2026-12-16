@@ -1,14 +1,24 @@
+import type { Car } from "./types.ts";
+import type { Build } from "./build.ts";
 import { BufferGeometry, Float32BufferAttribute, FrontSide } from "three";
 
 // One texture and draw for all room numbers in a wing. Each openable door
 // uses the same coordinates for its hinges and its two transom plates.
-export function roomPlates(b, x, y, z, doors, width = 0.562, height = 0.208) {
+export function roomPlates(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  doors: any[],
+  width = 0.562,
+  height = 0.208,
+) {
   const rooms = [...new Set(doors.map((d) => d.room))];
   const cols = Math.ceil(Math.sqrt(rooms.length / 2)),
     rows = Math.ceil(rooms.length / cols);
-  const positions = [],
-    uv = [],
-    faces = [];
+  const positions: number[] = [],
+    uv: number[] = [],
+    faces: number[] = [];
   for (const door of doors) {
     const i = rooms.indexOf(door.room);
     const c = i % cols,
@@ -68,6 +78,6 @@ export function roomPlates(b, x, y, z, doors, width = 0.562, height = 0.208) {
   g.setIndex(faces);
   atlas.geometry.dispose();
   atlas.geometry = g;
-  atlas.material.side = FrontSide;
+  (atlas.material as any).side = FrontSide;
   atlas.userData.range = 74;
 }

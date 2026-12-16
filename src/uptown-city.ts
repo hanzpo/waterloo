@@ -1,3 +1,4 @@
+import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 import { tileSize } from "./city-plan.ts";
 import { inUptown } from "./uptown-floor.ts";
@@ -48,11 +49,11 @@ const overlap = {
   "3_4": {},
 };
 
-export function townSquareTile(key, raw) {
-  if (!overlap[key]) return raw;
-  const data = trimTile(key, raw, overlap[key]);
+export function townSquareTile(key: string, raw: CityTile) {
+  if (!overlap[key as keyof typeof overlap]) return raw;
+  const data = trimTile(key, raw, overlap[key as keyof typeof overlap] as any);
   const [x, z] = key.split("_").map((v) => +v * tileSize);
-  const roads = [];
+  const roads: number[][] = [];
   for (const row of data.r) {
     // These long ways come from north of Dupont. Their midpoints are
     // outside the site, so end them at the actual curb returns.
@@ -87,7 +88,7 @@ export function townSquareTile(key, raw) {
     }
     // A service lane or footway can continue outside the site. Discard
     // only the run through the parcel and preserve the external segments.
-    let run;
+    let run: number[] | undefined;
     for (let j = 1; j + 3 < row.length; j += 2) {
       const midX = x + (row[j] + row[j + 2]) / 20;
       const midZ = z + (row[j + 1] + row[j + 3]) / 20;

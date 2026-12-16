@@ -1,3 +1,5 @@
+import type { Object3D } from "three";
+import type { SceneMesh } from "./types.ts";
 import {
   BufferAttribute,
   BufferGeometry,
@@ -28,10 +30,32 @@ export const ionDoors = [0, 1, 3, 4].map((car) => {
 
 // Four facing rows per bogie. Next to the cab vestibules the outer seat
 // pair narrows to one. The three-seat benches face the accessible bays.
-export const ionSeats = [];
-const seating = [];
-const footwellRise = (i) => (i === 1 || i === 2 ? 0.056 : 0);
-function row(car, x, z, yaw, style, count, rise = 0) {
+export const ionSeats: {
+  car: number;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  approach: number[];
+}[] = [];
+const seating: {
+  car: number;
+  x: number;
+  z: number;
+  yaw: number;
+  style: string;
+  rise: number;
+}[] = [];
+const footwellRise = (i: number) => (i === 1 || i === 2 ? 0.056 : 0);
+function row(
+  car: number,
+  x: number,
+  z: number,
+  yaw: number,
+  style: string,
+  count: number,
+  rise = 0,
+) {
   seating.push({ car, x, z, yaw, style, rise });
   const c = Math.round(Math.cos(yaw)),
     s = Math.round(Math.sin(yaw));
@@ -65,10 +89,11 @@ for (const side of [-1, 1]) {
     row(car, side * 0.95, -side * 1.565, (-side * Math.PI) / 2, "Triple", 3);
 }
 
-const limit = (x, min, max) => Math.max(min, Math.min(x, max));
+const limit = (x: number, min: number, max: number) =>
+  Math.max(min, Math.min(x, max));
 // The cab-end leaves slide in one direction. The centre pairs part at
 // the middle. Use the same clearance for feet crossing in either direction.
-export function throughDoor(z, open) {
+export function throughDoor(z: number, open: number) {
   if (!open) return false;
   const f = limit((open - 0.17) / 0.83, 0, 1);
   for (const { center, width } of ionDoors) {
@@ -84,7 +109,7 @@ export function throughDoor(z, open) {
   }
   return false;
 }
-function clearSpan(x, z, open) {
+function clearSpan(x: number, z: number, open: number) {
   if (throughDoor(z, open)) return 1.71;
   const s = Math.abs(z);
   // Aisle widths here include clearance for an avatar's shoulders.
@@ -103,7 +128,12 @@ function clearSpan(x, z, open) {
   if (s > 2.16) return 0.37;
   return 0.118 + 0.252 * limit((s - 1.685) / 0.475, 0, 1);
 }
-export function clampIon(x, z, plusX = 0, minusX = 0) {
+export function clampIon(
+  x: number,
+  z: number,
+  plusX = 0,
+  minusX = 0,
+): [number, number] {
   z = limit(z, -12.933, 12.933);
   const w = clearSpan(x, z, x < 0 ? minusX : plusX);
   return [limit(x, -w, w), z];
@@ -112,16 +142,16 @@ export function clampIon(x, z, plusX = 0, minusX = 0) {
 // The outer rubber folds, inner lining and flexible floor of all four gangways
 // share one skin. The lips move rigidly with the neighbouring shells. Between
 // them the folds compress on the inside of a bend and spread on the outside.
-function connectGangways(part, cars) {
+function connectGangways(part: any, cars: Bone[]) {
   const source = part.geometry,
     { position, normal, uv } = source.attributes;
   const n = position.count;
-  const p = [],
-    normals = [],
-    coords = [],
-    joints = [],
-    weights = [],
-    index = [];
+  const p: number[] = [],
+    normals: number[] = [],
+    coords: number[] = [],
+    joints: number[] = [],
+    weights: number[] = [],
+    index: number[] = [];
   const v = new Vector3();
   for (let i = 0; i < 4; i++) {
     const offset = ionCenters[i] - ionLengths[i] / 2;
@@ -139,8 +169,12 @@ function connectGangways(part, cars) {
       index.push(i * n + source.index.getX(k));
   }
   const geometry = new BufferGeometry();
-  const attr = (name, values, n, Type = Float32Array) =>
-    geometry.setAttribute(name, new BufferAttribute(new Type(values), n));
+  const attr = (
+    name: string,
+    values: number[],
+    n: number,
+    Type: Float32ArrayConstructor | Uint16ArrayConstructor = Float32Array,
+  ) => geometry.setAttribute(name, new BufferAttribute(new Type(values), n));
   attr("position", p, 3);
   attr("normal", normals, 3);
   attr("uv", coords, 2);
@@ -160,7 +194,7 @@ function connectGangways(part, cars) {
 
 // The GLB is a library of complete components. Each part has a quantization
 // transform which belongs after the component placement, including the doors.
-export function ionModel(scene) {
+export function ionModel(scene: Pick<SceneMesh, "getObjectByName">) {
   const group = new Group();
   group.name = "ION · 504";
   const cars = ionLengths.map((_, i) => {
@@ -169,16 +203,25 @@ export function ionModel(scene) {
     group.add(car);
     return car;
   });
-  const sets = new Map();
-  function put(name, car, x = 0, z = 0, yaw = 0, slide = 0, rise = 0) {
+  const sets = new Map<string, { name: string; part: any; items: any }>();
+  function put(
+    name: string,
+    car: number,
+    x = 0,
+    z = 0,
+    yaw = 0,
+    slide = 0,
+    rise = 0,
+  ) {
     const part = scene.getObjectByName(name);
-    if (!part?.isMesh) throw new Error("Missing ION component " + name);
+    if (!(part! as any)?.isMesh)
+      throw new Error("Missing ION component " + name);
     if (!sets.has(name)) sets.set(name, { name, part, items: [] });
     const local = new Matrix4()
       .makeRotationY(yaw)
       .setPosition(x, rise, z)
-      .multiply(part.matrix);
-    sets.get(name).items.push({ car, local, slide, side: Math.sign(x) });
+      .multiply(part!.matrix);
+    sets.get(name)!.items.push({ car, local, slide, side: Math.sign(x) });
   }
   for (const car of [0, 4]) {
     const yaw = car === 0 ? 0 : Math.PI;
@@ -229,7 +272,7 @@ export function ionModel(scene) {
         }
       }
     }
-  const gangways = connectGangways(scene.getObjectByName("Gangway"), cars);
+  const gangways = connectGangways(scene.getObjectByName("Gangway")!, cars);
   group.add(gangways);
   const bounds = new Sphere(new Vector3(), 17);
   gangways.boundingSphere = bounds;
@@ -253,7 +296,7 @@ export function ionModel(scene) {
   });
   const tmp = new Matrix4(),
     flip = new Matrix4().makeRotationY(Math.PI);
-  function update(joints, plusX = 0, minusX = 0, direction = 1) {
+  function update(joints: Vector3[], plusX = 0, minusX = 0, direction = 1) {
     for (let i = 0; i < 5; i++) {
       const car = cars[i],
         f = joints[i],

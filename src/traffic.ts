@@ -1,3 +1,11 @@
+import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { Player, Walls } from "./motion.ts";
+
+import type { Car } from "./types.ts";
+import type { World } from "./world.ts";
+
+import type { actorLibrary } from "./actor-library.ts";
 import { level } from "./graphics.ts";
 import { bendCentre } from "./south-bend-stations.ts";
 import { environmentRing } from "./environment-grade.ts";
@@ -34,10 +42,11 @@ const lateral = 1.4,
   comfort = 2.6,
   hardest = 8.5;
 
-const mod = (a, n) => ((a % n) + n) % n;
-const signed = (a, n) => mod(a + n / 2, n) - n / 2;
-const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
-const smooth = (t) => t * t * (3 - 2 * t);
+const mod = (a: number, n: number) => ((a % n) + n) % n;
+const signed = (a: number, n: number) => mod(a + n / 2, n) - n / 2;
+const clamp = (x: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, x));
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
 export function ringRoad(points = centre, spacing = 1) {
   const m = points.length;
@@ -93,8 +102,8 @@ export function ringRoad(points = centre, spacing = 1) {
     k[i] = Math.abs(tx[a] * tz[b] - tz[a] * tx[b]) / (2 * ds);
   }
   const cell = 8,
-    grid = new Map();
-  const key = (i, j) => i * 100003 + j;
+    grid = new Map<number, any>();
+  const key = (i: number, j: number) => i * 100003 + j;
   for (let i = 0; i < n; i++)
     for (let a = Math.floor((x[i] - 10) / cell); a <= (x[i] + 10) / cell; a++)
       for (
@@ -106,7 +115,7 @@ export function ringRoad(points = centre, spacing = 1) {
         if (!grid.has(id)) grid.set(id, []);
         grid.get(id).push(i);
       }
-  function point(s) {
+  function point(s: number) {
     const f = mod(s, total) / ds,
       i = Math.floor(f) % n,
       j = (i + 1) % n,
@@ -123,7 +132,7 @@ export function ringRoad(points = centre, spacing = 1) {
   }
   // Station along the centre line and offset to the right of the
   // driving order. Null away from the road.
-  function locate(px, pz) {
+  function locate(px: number, pz: number) {
     const list = grid.get(key(Math.floor(px / cell), Math.floor(pz / cell)));
     if (!list) return null;
     let best = -1,
@@ -158,28 +167,61 @@ export function ringRoad(points = centre, spacing = 1) {
 
 // A lane is the road seen in one direction. Its parameter u grows in the
 // direction of travel and maps to the centre-line station.
-function lane(road, dir) {
+export interface Lane {
+  dir: number;
+  road: ReturnType<typeof ringRoad>;
+  station: (u: number) => number;
+  param: (s: number) => number;
+  bend: (u: number) => number;
+  at: (
+    u: number,
+    offset?: number,
+  ) => { x: number; z: number; fx: number; fz: number };
+  bay?: (u: number) => number;
+  crossings?: ({ u: number; half: number } | null)[];
+}
+
+function lane(road: ReturnType<typeof ringRoad>, dir: number) {
   const { length: L } = road;
-  const station = (u) => (dir > 0 ? mod(u, L) : mod(-u, L));
+  const station = (u: number) => (dir > 0 ? mod(u, L) : mod(-u, L));
   return {
     dir,
     road,
     station,
-    param: (s) => (dir > 0 ? mod(s, L) : mod(-s, L)),
-    bend: (u) => road.bend[Math.round(station(u) / road.ds) % road.n],
-    at(u, offset = 0) {
+    param: (s: number) => (dir > 0 ? mod(s, L) : mod(-s, L)),
+    bend: (u: number) => road.bend[Math.round(station(u) / road.ds) % road.n],
+    at(u: number, offset = 0) {
       const p = road.point(station(u));
       const fx = dir * p.tx,
         fz = dir * p.tz,
         side = laneOffset + offset;
       return { x: p.x - fz * side, z: p.z + fx * side, fx, fz };
     },
-  };
+  } as Lane;
 }
 
 // Speeds and a timetable for one kind of vehicle in one lane. Every
 // client reads the same position from the shared clock.
-function timetable(track, { cruise, accel, stops = [], dwell = 0, bay }) {
+export interface Options {
+  cruise: number;
+  accel: number;
+  stops?: {
+    id: number;
+    u: number;
+    depth: number;
+    enter: number;
+    level: number;
+    leave: number;
+    end: number;
+  }[];
+  dwell?: number;
+  bay?: (u: any) => number;
+}
+
+function timetable(
+  track: ReturnType<typeof lane>,
+  { cruise, accel, stops = [], dwell = 0, bay }: Options,
+) {
   const { road } = track,
     { n, ds } = road;
   const v = new Float64Array(n);
@@ -191,7 +233,18 @@ function timetable(track, { cruise, accel, stops = [], dwell = 0, bay }) {
     );
     if (bay && bay(u) > 0.05) v[j] = Math.min(v[j], 6.5);
   }
-  const stopsAt = new Map();
+  const stopsAt = new Map<
+    number,
+    {
+      id: number;
+      u: number;
+      depth: number;
+      enter: number;
+      level: number;
+      leave: number;
+      end: number;
+    }
+  >();
   for (const stop of stops) {
     const at = Math.round(stop.u / ds) % n;
     stopsAt.set(at, stop);
@@ -210,7 +263,7 @@ function timetable(track, { cruise, accel, stops = [], dwell = 0, bay }) {
     arrive[j + 1] = leave[j] + (2 * ds) / Math.max(0.2, v[j] + v[(j + 1) % n]);
   }
   const lap = arrive[n];
-  function sample(t) {
+  function sample(t: number) {
     const laps = Math.floor(t / lap),
       r = t - laps * lap;
     let lo = 0,
@@ -222,7 +275,7 @@ function timetable(track, { cruise, accel, stops = [], dwell = 0, bay }) {
     }
     const base = laps * road.length;
     if (r < leave[lo])
-      return { u: base + stopsAt.get(lo).u, v: 0, waiting: r - arrive[lo] };
+      return { u: base + stopsAt.get(lo)!.u, v: 0, waiting: r - arrive[lo] };
     const span = arrive[lo + 1] - leave[lo];
     // A bay falls between the metre samples. Both adjoining intervals
     // must meet the same doorway, including a join just after departure.
@@ -233,16 +286,27 @@ function timetable(track, { cruise, accel, stops = [], dwell = 0, bay }) {
       v: (end - start) / span,
     };
   }
-  const speed = (u) => {
+  const speed = (u: number) => {
     const f = mod(u, road.length) / ds,
       i = Math.floor(f) % n;
     return v[i] + (v[(i + 1) % n] - v[i]) * (f - Math.floor(f));
   };
-  const when = (u) => leave[Math.round(mod(u, road.length) / ds) % n];
+  const when = (u: number) => leave[Math.round(mod(u, road.length) / ds) % n];
   return { lap, sample, speed, when, v };
 }
 
-const kinds = {
+const kinds: Record<
+  string,
+  {
+    width: number;
+    cruise: number;
+    accel: number;
+    front: number;
+    rear: number;
+    height: number;
+    length?: number;
+  }
+> = {
   car: {
     width: 1.85,
     cruise: 10.5,
@@ -258,11 +322,61 @@ const kinds = {
   },
 };
 
+export interface TrafficPlan {
+  road: ReturnType<typeof ringRoad>;
+  lanes: ReturnType<typeof lane>[];
+  vehicles: any;
+  stopU: number;
+  stops: {
+    id: number;
+    u: number;
+    depth: number;
+    enter: number;
+    level: number;
+    leave: number;
+    end: number;
+  }[];
+  bay: (u: number) => number;
+  step: (
+    dt: number,
+    clock: number,
+    obstacles?:
+      | {
+          x: number;
+          z: number;
+          vx: number;
+          vz: number;
+          angle: number;
+          r: number;
+        }[]
+      | { x: any; z: any; r: number; still: boolean; player: boolean }[]
+      | { x: any; z: any; r: number; player: boolean }[]
+      | { x: any; z: any; r: number }[]
+      | { x: any; z: any; r: number; car: boolean }[],
+    near?: any,
+    far?: any,
+    unseen?: any,
+  ) => { car: any; type: string; stop?: number; for?: any }[];
+  pose: (car: any) => { x: number; z: number; angle: number; steer: number };
+  settle: (car: any, clock: number) => void;
+  tables: {
+    car: ReturnType<typeof timetable>;
+    back: ReturnType<typeof timetable>;
+    bus: ReturnType<typeof timetable>;
+  };
+  lane?: (car: any) => any;
+}
+
 export function trafficPlan({
   road = ringRoad(),
   cars = 3,
   buses = 2,
   dwell = 14,
+}: {
+  road?: ReturnType<typeof ringRoad>;
+  cars?: number;
+  buses?: number;
+  dwell?: number;
 } = {}) {
   const L = road.length;
   const ahead = lane(road, 1),
@@ -270,9 +384,21 @@ export function trafficPlan({
   // Body centres at the curbs, not the GTFS flag or the shelter roof.
   // The four stations describe the lead-in, level boarding area and return
   // measured along the direction of travel. The steering axle enters first.
-  const stops = [];
-  function berth(id, point, [enter, level, leave, end]) {
-    const site = road.locate(...point);
+  const stops: {
+    id: number;
+    u: number;
+    depth: number;
+    enter: number;
+    level: number;
+    leave: number;
+    end: number;
+  }[] = [];
+  function berth(
+    id: number,
+    point: number[],
+    [enter, level, leave, end]: number[],
+  ) {
+    const site = road.locate(...(point as [number, number]));
     if (!site) return;
     stops.push({
       id,
@@ -291,7 +417,7 @@ export function trafficPlan({
   berth(2518, [-200.586, -322.057], [-20, -4, 0, 16]);
   berth(2519, [4.07, -368.455], [-20, -2.94, 11, 42]);
   const stopU = stops[0]?.u;
-  const bay = (u) => {
+  const bay = (u: number) => {
     for (const stop of stops) {
       const d = signed(u - stop.u, L);
       if (d < stop.enter || d > stop.end) continue;
@@ -302,7 +428,7 @@ export function trafficPlan({
     }
     return 0;
   };
-  function nearby(u) {
+  function nearby(u: number) {
     return stops.find((stop) => Math.abs(signed(stop.u - u, L)) < 150);
   }
   ahead.bay = bay;
@@ -317,8 +443,14 @@ export function trafficPlan({
         return at && { u: track.param(at.s), half };
       })
       .filter(Boolean);
-  const vehicles = [];
-  const add = (kind, track, table, phase, length) =>
+  const vehicles: any[] = [];
+  const add = (
+    kind: string,
+    track: ReturnType<typeof lane>,
+    table: ReturnType<typeof timetable>,
+    phase: number,
+    length?: number,
+  ) =>
     vehicles.push({
       id: vehicles.length,
       kind,
@@ -359,7 +491,7 @@ export function trafficPlan({
   for (let i = 0; i < buses; i++)
     add("bus", ahead, busTable, (i / buses) * busTable.lap);
 
-  function settle(car, clock) {
+  function settle(car: any, clock: number) {
     const s = car.table.sample(clock + car.phase);
     car.u = mod(s.u, L);
     car.v = s.v;
@@ -367,7 +499,7 @@ export function trafficPlan({
     if (car.kind !== "bus") return;
     const berth = nearby(car.u);
     const past = berth && signed(car.u - berth.u, L);
-    car.served = past >= 0 && past < 60 && s.waiting === undefined;
+    car.served = past! >= 0 && past! < 60 && s.waiting === undefined;
     car.dwell = s.waiting ?? 0;
     car.hold = dwell;
     car.open = 0;
@@ -375,7 +507,7 @@ export function trafficPlan({
   // Cars and buses have different lap times. At join time their two
   // timetable samples can coincide. Start in the widest gap, then work
   // back through each queue, including a queue straddling station zero.
-  function startFleet(clock) {
+  function startFleet(clock: number) {
     for (const car of vehicles) {
       settle(car, clock);
       car.started = true;
@@ -383,7 +515,7 @@ export function trafficPlan({
     for (const lane of lanes) {
       const queue = vehicles
         .filter((car) => car.lane === lane)
-        .sort((a, b) => a.u - b.u || a.id - b.id);
+        .sort((a: any, b: any) => a.u - b.u || a.id - b.id);
       const count = queue.length;
       if (count < 2) continue;
       let first = count - 1;
@@ -428,9 +560,9 @@ export function trafficPlan({
   }
   // Where a body stands: front and rear axles follow the lane, and the
   // centre sits between them, so a long bus cuts inside a bend.
-  function pose(car) {
+  function pose(car: any) {
     const { lane: track } = car;
-    const off = (u) => (car.kind === "bus" ? (track.bay?.(u) ?? 0) : 0);
+    const off = (u: number) => (car.kind === "bus" ? (track.bay?.(u) ?? 0) : 0);
     const f = track.at(car.u + car.front, off(car.u + car.front)),
       r = track.at(car.u + car.rear, off(car.u + car.rear));
     const dx = f.x - r.x,
@@ -449,13 +581,27 @@ export function trafficPlan({
       steer: Math.atan2(Math.sin(turn - angle), Math.cos(turn - angle)),
     };
   }
-  function survey(list) {
-    const found = [];
+  function survey(
+    list:
+      | {
+          x: number;
+          z: number;
+          vx: number;
+          vz: number;
+          angle: number;
+          r: number;
+        }[]
+      | { x: any; z: any; r: number; still: boolean; player: boolean }[]
+      | { x: any; z: any; r: number; player: boolean }[]
+      | { x: any; z: any; r: number }[]
+      | { x: any; z: any; r: number; car: boolean }[],
+  ) {
+    const found: any[] = [];
     for (const o of list) {
       const at = road.locate(o.x, o.z);
       if (!at) continue;
-      const vx = o.vx ?? 0,
-        vz = o.vz ?? 0;
+      const vx = (o as any).vx ?? 0,
+        vz = (o as any).vz ?? 0;
       found.push({
         ...o,
         s: at.s,
@@ -463,27 +609,28 @@ export function trafficPlan({
         vlat: vx * -at.tz + vz * at.tx,
         vs: vx * at.tx + vz * at.tz,
         face:
-          o.angle === undefined
+          (o as any).angle === undefined
             ? 0
-            : Math.sin(o.angle) * -at.tz + Math.cos(o.angle) * at.tx,
+            : Math.sin((o as any).angle) * -at.tz +
+              Math.cos((o as any).angle) * at.tx,
       });
     }
     return found;
   }
-  function limit(car, free, lead = 0) {
+  function limit(car: any, free: number, lead = 0) {
     return Math.sqrt(
       Math.max(0, 2 * comfort * free + lead * lead * (comfort / 3.5)),
     );
   }
-  function watch(car, others, seen) {
+  function watch(car: any, others: any, seen: any) {
     const { lane: track } = car,
       dir = track.dir;
     let safe = Infinity,
-      blocker = null,
+      blocker: any = null,
       urgent = false;
     const look = Math.max(20, (car.v * car.v) / (2 * comfort) + 16);
     const centreLat = laneOffset + car.offset;
-    const take = (v, who, sudden) => {
+    const take = (v: number, who: any, sudden: boolean) => {
       if (v < safe) {
         safe = v;
         blocker = who;
@@ -553,12 +700,12 @@ export function trafficPlan({
     if (car.kind === "bus" && !car.served) {
       const berth = nearby(car.u);
       const gap = berth && signed(berth.u - car.u, L);
-      if (gap > -0.6 && gap < 140)
-        take(car.dwell > 0 ? 0 : limit(car, Math.max(0, gap)), null, false);
+      if (gap! > -0.6 && gap! < 140)
+        take(car.dwell > 0 ? 0 : limit(car, Math.max(0, gap!)), null, false);
     }
     return { safe, blocker, urgent };
   }
-  function clearBehind(bus) {
+  function clearBehind(bus: any) {
     for (const o of vehicles) {
       if (o === bus || o.gone || o.lane !== bus.lane || o.offset > 1.5)
         continue;
@@ -568,20 +715,32 @@ export function trafficPlan({
     return true;
   }
   function step(
-    dt,
-    clock,
-    obstacles = [],
+    dt: number,
+    clock: number,
+    obstacles:
+      | {
+          x: number;
+          z: number;
+          vx: number;
+          vz: number;
+          angle: number;
+          r: number;
+        }[]
+      | { x: any; z: any; r: number; still: boolean; player: boolean }[]
+      | { x: any; z: any; r: number; player: boolean }[]
+      | { x: any; z: any; r: number }[]
+      | { x: any; z: any; r: number; car: boolean }[] = [],
     near = () => true,
     far = () => false,
     unseen = () => true,
   ) {
     const seen = survey(obstacles);
-    const events = [];
+    const events: { car: any; type: string; stop?: number; for?: any }[] = [];
     if (vehicles.length && !vehicles[0].started) startFleet(clock);
     const plans = vehicles.map((car) => {
       const s = car.table.sample(clock + car.phase);
       if (car.gone) {
-        if (unseen(car, s.u)) {
+        if ((unseen as any)(car, s.u)) {
           settle(car, clock);
           car.gone = false;
           car.stuck = 0;
@@ -589,21 +748,21 @@ export function trafficPlan({
         return null;
       }
       let e = signed(s.u - car.u, L);
-      const remote = far(car, s.u);
-      if (remote === "snap" && Math.abs(e) > 40) {
+      const remote = (far as any)(car, s.u);
+      if ((remote as any) === "snap" && Math.abs(e) > 40) {
         settle(car, clock);
         e = 0;
       }
       const here = car.table.speed(car.u);
       const top = remote ? 1.7 * here + 1 : Math.min(13, 1.2 * here + 0.6);
       const goal = clamp(s.v + 0.3 * e, 0.6 * here, top);
-      const view = watch(car, vehicles, near(car) ? seen : []);
+      const view = watch(car, vehicles, (near as any)(car) ? seen : []);
       return { goal, waiting: s.waiting, ...view };
     });
     for (let i = 0; i < vehicles.length; i++) {
       if (!plans[i]) continue;
       const car = vehicles[i],
-        { goal, waiting, safe, blocker, urgent } = plans[i];
+        { goal, waiting, safe, blocker, urgent } = plans[i]!;
       const before = car.v,
         target = Math.min(goal, safe);
       if (target >= car.v) car.v = Math.min(target, car.v + car.accel * dt);
@@ -619,7 +778,7 @@ export function trafficPlan({
       if (car.kind === "bus") {
         const berth = nearby(car.u);
         const gap = berth && signed(car.u - berth.u, L);
-        if (!car.served && Math.abs(gap) < 0.7 && car.v < 0.2) {
+        if (!car.served && Math.abs(gap!) < 0.7 && car.v < 0.2) {
           car.v = 0;
           // Hold to the clock when on time. Recover a delay by trimming
           // the wait, never by skipping the opening and closing cycle.
@@ -642,12 +801,12 @@ export function trafficPlan({
           if (car.dwell >= release && clearBehind(car)) {
             car.served = true;
             car.dwell = 0;
-            events.push({ car, type: "depart", stop: berth.id });
+            events.push({ car, type: "depart", stop: berth!.id });
           }
         } else {
           car.dwell = 0;
           car.open = 0;
-          if (car.served && (!berth || gap > 60 || gap < -1))
+          if (car.served && (!berth || gap! > 60 || gap! < -1))
             car.served = false;
         }
       }
@@ -679,7 +838,7 @@ export function trafficPlan({
     pose,
     settle,
     tables: { car: carTable, back: backTable, bus: busTable },
-  };
+  } as TrafficPlan;
 }
 
 const paints = [0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc];
@@ -687,22 +846,33 @@ const paints = [0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc];
 // At the overpass the same X/Z point can be a pedestrian in the
 // gallery or a pedestrian on Ring Road. A new vehicle may also inherit
 // the observer's height until its first tyre samples are available.
-const onOverpass = ({ x, z, y }) => bridgeLevel(x, z, y) !== undefined;
-const roadLevel = (x, z, h) =>
+const onOverpass = ({ x, z, y }: { x: number; z: number; y: number }) =>
+  bridgeLevel(x, z, y) !== undefined;
+const roadLevel = (x: number, z: number, h: number) =>
   weberDeck(x, z) ?? groundY(x, z, bridgeLevel(x, z, h) === undefined ? h : 0);
 
 // The visible fleet. Every client runs the same timetable; yielding to
 // local people only delays a vehicle until it catches up again.
-export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
+export interface OptionsParts {
+  mobile?: boolean;
+  tone: (f: number, d: number, g?: number, wave?: string) => void;
+  hit: (from: any, speed: any, side: any) => void;
+  alarm: (x: any, z: any) => any;
+}
+
+export function roadTraffic(
+  world: World,
+  { mobile = false, tone, hit, alarm }: OptionsParts = {} as any,
+) {
   const plan = trafficPlan();
   const { vehicles } = plan;
   const show = mobile ? (level === "low" ? 75 : 95) : 150,
     sense = 130,
     solid = 70;
-  const nearby = vehicles.filter((car) => car.kind === "bus");
+  const nearby = vehicles.filter((car: any) => car.kind === "bus");
   const share = busShare();
-  let buses, service;
-  function release(car) {
+  let buses: Promise<void>, service: any;
+  function release(car: any) {
     if (car.edge) {
       world.walls.remove(car.edge);
       car.edge = null;
@@ -711,13 +881,16 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     car.mesh.root.visible = false;
     car.push = car.jolt = car.dents = car.halt = car.honk = undefined;
   }
-  update.loadBuses = (loader, cast) =>
+  update.loadBuses = (
+    loader: GLTFLoader | { loadAsync: (path: any) => Promise<GLTF> },
+    cast?: ReturnType<typeof actorLibrary>,
+  ) =>
     (buses ??= Promise.all([
       loader.loadAsync(asset("/art/GRT-LFS.glb")),
       fetch(asset("/grt.json"))
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
-    ]).then(([{ scene }, data]) => {
+    ]).then(([{ scene }, data]: any[]) => {
       let serial = 0;
       const make = () => {
         const model = createBus(scene, serial++ % 2, cast);
@@ -748,7 +921,9 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
           share,
         );
         if (
-          data.lines.some((line) => line.calls.some((call) => call[2] === 30))
+          data.lines.some((line: any) =>
+            line.calls.some((call: any[]) => call[2] === 30),
+          )
         ) {
           // The city block continues off Ring Road through the terminal.
           // The short loop remains available when the street feed is missing.
@@ -758,16 +933,32 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
       }
       for (const car of nearby) car.mesh = make();
     }));
-  const struck = new WeakMap();
-  const people = [];
-  function sound(car, d) {
+  const struck = new WeakMap<Player, any>();
+  const people: {
+    x: any;
+    z: any;
+    r: number;
+    vx: any;
+    vz: any;
+    angle?: any;
+    still?: boolean;
+    player?: boolean;
+    car?: boolean;
+    y?: any;
+  }[] = [];
+  function sound(car: any, d: number) {
     const g = clamp(1 - d / 75, 0, 1);
     if (!tone || g < 0.04) return;
     const [a, b] = car.kind === "bus" ? [311, 370] : [415, 494];
     tone(a, 0.42, 0.05 * g, "sawtooth");
     tone(b, 0.42, 0.04 * g, "sawtooth");
   }
-  function touch(car, pose, target, local) {
+  function touch(
+    car: { width: number; length: number; y: number; v: number },
+    pose: Car,
+    target: Player,
+    local: boolean,
+  ) {
     const s = Math.sin(pose.angle),
       c = Math.cos(pose.angle);
     const dx = target.x - pose.x,
@@ -795,11 +986,11 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     else target.stumble?.(side, from, 2 + closing * 0.4, false);
     alarm?.(target.x, target.z);
   }
-  function update(dt, p, clock, peers) {
+  function update(dt: number, p: Player, clock: number, peers: any) {
     clock ??= Date.now() / 1000;
     const pedestrians = world.group.pedestrians ?? [];
     people.length = 0;
-    const close = (o, r = sense + 20) =>
+    const close = (o: Car, r = sense + 20) =>
       Math.abs(o.x - p.x) < r && Math.abs(o.z - p.z) < r;
     if (!p.ion && !p.bus && !p.car && !p.indoor && !onOverpass(p))
       people.push({
@@ -893,21 +1084,21 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
           });
       }
     }
-    const range = (car) => {
-      const at = plan.lane(car);
+    const range = (car: any) => {
+      const at = plan.lane!(car);
       return Math.hypot(at.x - p.x, at.z - p.z);
     };
     const events = plan.step(
       dt,
       clock,
       people,
-      (car) => range(car) < sense,
-      (car, u) => {
+      (car: any) => range(car) < sense,
+      (car: any, u: number) => {
         if (range(car) < show + 20) return false;
         const at = car.lane.at(u);
         return Math.hypot(at.x - p.x, at.z - p.z) > show + 20 ? "snap" : true;
       },
-      (car, u) => {
+      (car: any, u: number) => {
         const at = car.lane.at(u);
         return Math.hypot(at.x - p.x, at.z - p.z) > show + 20;
       },
@@ -983,8 +1174,8 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
             );
           car.edge.vehicle = true;
           car.edge.owner = car;
-          car.yield ??= (closing) =>
-            closing > 2.5 ? update.struck?.(car) : undefined;
+          car.yield ??= (closing: number) =>
+            closing > 2.5 ? (update as any).struck?.(car) : undefined;
         }
         if (car.v > 1.3) {
           if (!p.ion && !p.bus && !p.car && !p.down && !p.indoor)
@@ -1020,9 +1211,12 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
       if (car.mesh?.root.visible && !car.gone) yield car;
     for (const car of nearby) if (car.line && car.mesh?.root.visible) yield car;
   };
-  plan.lane = (car) => car.lane.at(car.u, car.offset);
-  update.parked = (p, walls) => {
-    let best = null,
+  plan.lane = (car: any) => car.lane.at(car.u, car.offset);
+  update.parked = (
+    p: Player | { x: number; y: number; z: number },
+    walls: Walls,
+  ) => {
+    let best: any = null,
       distance = Infinity;
     for (const car of vehicles) {
       if (car.kind !== "car" || car.gone || !car.mesh?.root.visible) continue;
@@ -1035,7 +1229,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     }
     return best;
   };
-  update.take = (car) => {
+  update.take = (car: any) => {
     car.gone = true;
     car.v = 0;
     car.stuck = 0;
@@ -1045,12 +1239,13 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
   };
   update.plan = plan;
   update.share = share;
-  update.report = (p, clock) => share.report(nearby, clock, p.bus?.car);
+  update.report = (p: any, clock: number) =>
+    share.report(nearby, clock, p.bus?.car);
   const ride = busActions(plan, nearby, world.walls);
   Object.assign(update, ride);
   update.routes = () => service?.routes;
-  update.label = (player) => ride.label(player) ?? service?.label(player);
-  update.models = (sedan, suv) => {
+  update.label = (player: any) => ride.label(player) ?? service?.label(player);
+  update.models = (sedan: any, suv: any) => {
     let i = 0;
     for (const car of vehicles) {
       if (car.kind !== "car") continue;

@@ -1,3 +1,4 @@
+import type { Matrix4 } from "three";
 import { southOpenings, southLevel, southName } from "./hallman-south-floor.ts";
 import {
   hFrame,
@@ -18,7 +19,7 @@ export const healthDoors = [
   ...southOpenings,
   ...matthewsOpenings,
 ];
-export function healthHeight(x, z, y = 0) {
+export function healthHeight(x: number, z: number, y: number = 0) {
   const exp = expLevel(x, z, y);
   if (exp !== undefined) return exp;
   if (z < -334 && x < 35) {
@@ -31,7 +32,7 @@ export function healthHeight(x, z, y = 0) {
   }
   return matthewsLevel(x, z, y) ?? healthGrade(x, z) ?? 0;
 }
-export function healthLocation(x, z, y = 0) {
+export function healthLocation(x: number, z: number, y = 0) {
   if (x < -76.4 || x > 75 || z < -363.67 || z > -260.7) return "";
   return (
     expLocation(x, z, y) ||

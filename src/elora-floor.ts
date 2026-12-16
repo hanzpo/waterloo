@@ -1,16 +1,17 @@
+import type { Walls } from "./motion.ts";
 import { axes, floorWalls } from "./plan.ts";
 import { eloraFloor } from "./phillip-grade.ts";
 
 // Stations run south along the bronze fascia. v=0 is the recessed line of
 // storefront glass, positive v projects out towards Phillip.
 export const elora = axes(623.5841, 0.01058, 0.028 - Math.PI / 2);
-export const eloraUnits = [
+export const eloraUnits: [string, number, number][] = [
   ["HOO", 29.02, 39.323],
   ["HEY", 39.323, 47.15],
   ["HYG", 47.15, 53.48],
   ["TAH", 53.48, 63.77],
 ];
-const entrance = (unit, u, width, finish) => ({
+const entrance = (unit: string, u: number, width: number, finish: number) => ({
   ...elora.door(unit, u, 0, 0, width, eloraFloor),
   kind: "shop",
   head: 2.119,
@@ -33,17 +34,17 @@ export const eloraRegisters = {
   TAH: [60.94, -6.772, 0],
 };
 
-export function eloraFront(id) {
+export function eloraFront(id: string) {
   const unit = eloraUnits.find(([name]) => name === id);
   if (!unit) return;
-  const { x, z, angle, u } = eloraDoors.find(d => d.building === id);
+  const { x, z, angle, u } = eloraDoors.find(d => d.building === id)!;
   return {
     x, z, angle, width: unit[2] - unit[1],
     walkIn: elora.point(u, -1.83), walkHeight: eloraFloor,
   };
 }
 
-export function eloraAt(x, z) {
+export function eloraAt(x: number, z: number) {
   if (x < 624 || x > 638 || z < 28 || z > 64) return;
   const [u, v] = elora.local(x, z);
   if (v > 0 || v < -10.47) return;
@@ -76,10 +77,10 @@ export const eloraPiers = [
 export const flowerBeds = [
   [26.68, 38.916, 5.186, 8.236], [52.505, 63.791, 5.183, 8.21],
 ];
-export function eloraWalls(walls) {
+export function eloraWalls(walls: Walls) {
   const floor = floorWalls(walls.below(64.63), elora);
   const furniture = floorWalls(walls.below(9.6), elora);
-  const wall = (u, v, s, t) => floor.add([u,v],[s,t],0.062);
+  const wall = (u: number, v: number, s: number, t: number) => floor.add([u,v],[s,t],0.062);
   let start = 29.02;
   for (const d of [...eloraDoors].sort((a,b) => a.u - b.u)) {
     wall(start, 0, d.u - d.width/2, 0);
@@ -101,7 +102,7 @@ export function eloraWalls(walls) {
   furniture.rect(39.907,-23.509,1.806,.54,false);
   for (const u of [42.55,50.336]) floor.rect(u,-23.264,.512,.512);
   for (const [u,v] of eloraPiers) floor.rect(u, v, 0.56, 0.56);
-  for (const piece of cafeFurniture) furniture.rect(...piece, false);
+  for (const piece of cafeFurniture) furniture.rect(...(piece as [number, number, number, number]), false);
   for (const [a,b,v,w] of flowerBeds)
     floorWalls(walls.below(5.9), elora).rect((a+b)/2, (v+w)/2, b-a, w-v, false);
 }

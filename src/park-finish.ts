@@ -1,3 +1,4 @@
+import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 import { glazing } from "./glazing.ts";
 import { canvas, texture } from "./build.ts";
@@ -6,58 +7,364 @@ import { waterSurface, creekTime } from "./water-surface.ts";
 
 // Existing scanned materials use metre repeats. The GLBs contain no
 // duplicate texture images, only metres divided by the capture width.
-const palette = {
-  "worn road": ["road", 1.12, 1.103, 1.126, 0.186],
-  "broom finish": ["path", 1.137, 1.089, 1.031, 0.236],
-  "traffic kerb": ["pebbled", 2.352, 2.267, 2.156, 0.237],
-  boulevard: ["grass", 0.719, 0.97, 0.819, 0.273],
-  "rink block": ["stone", 1.584, 1.417, 1.338, 0.219],
-  "rink white": ["pebbled", 3.237, 3.341, 3.579, 0.091],
-  felt: ["road", 0.822, 0.816, 0.81, 0.117],
-  "stadium turf": ["grass", 0.182, 1.064, 1.228, 0.105],
-  endzone: ["pebbled", 0.67, 0.156, 1.19, 0.077],
-  "smooth parge": ["pebbled", 2.28, 2.41, 2.65, 0.168],
-  "arena apron": ["road", 0.884, 0.871, 0.911, 0.213],
-  blacktop: ["road", 0.797, 0.802, 0.816, 0.146],
-  "copper brown": ["brick", 0.934, 0.722, 0.71, 0.236],
-  "charcoal rubber": ["pebbled", 0.46, 0.489, 0.559, 0.197],
-  "moss rubber": ["pebbled", 0.427, 1.113, 0.809, 0.196],
-  "sunflower rubber": ["pebbled", 2.918, 1.874, 0.53, 0.166],
-  corn: ["wood", 1.418, 1.22, 0.681, 0.202],
-  "bronze patina": ["pebbled", 0.33, 0.43, 0.399, 0.65],
-  "artificial grass": ["grass", 0.43, 0.856, 0.858, 0.27],
-  "wet apron": ["road", 0.591, 0.691, 0.847, 0.141],
-  "buff edging": ["stone", 1.486, 0.972, 0.692, 0.308],
-  "shade cloth": ["road", 0.61, 0.59, 0.528, 0.13],
-  hardscape: ["road", 0.86, 0.893, 0.95, 0.19],
-  "ball dirt": ["ballast", 3.24, 2.17, 1.68, 0.14],
-  "muted green": ["pebbled", 0.754, 1.917, 1.386, 0.14],
-  "blue hardcourt": ["pebbled", 0.427, 1.157, 2.299, 0.16],
-  "batting mat": ["grass", 1.007, 0.817, 0.724, 0.213],
-  "teak shingle": ["shingle", 0.64, 0.457, 0.489, 0.291],
-  "tensile white": ["pebbled", 3.231, 3.809, 3.814, 0.065],
-  windscreen: ["pebbled", 0.144, 2.047, 1.73, 0.099],
-  "ivory block": ["stone", 1.853, 1.786, 1.421, 0.211],
-  "butter brick": ["buff", 1.546, 1.635, 1.674, 0.126],
-  "chimney clay": ["clay", 0.821, 0.715, 0.704, 0.328],
-  "terracotta roof": ["shingle", 2.8, 1.62, 1.86, 0.29],
-  "auburn oak": ["wood", 0.811, 0.572, 0.408, 0.418],
-  "enamel green": ["shingle", 0.128, 1.034, 0.917, 0.322],
-  "smoke shingle": ["shingle", 0.398, 0.728, 0.872, 0.31],
-  membrane: ["stone", 0.71, 0.7, 0.67, 0.32],
-  "fine cast": ["stone", 1.69, 1.62, 1.47, 0.43],
-  aggregate: ["pebbled", 2.69, 2.59, 2.34, 0.26],
-  "cut stone": ["stone", 1.1, 1.05, 1.01, 0.64],
-  limestone: ["streambed", 1.94, 1.79, 1.62, 0.44],
-  erratics: ["streambed", 1.51, 1.41, 1.33, 0.36],
-  granite: ["slateTile", 0.49, 0.52, 0.55, 0.26],
-  cedar: ["wood", 1.01, 0.65, 0.44, 0.44],
-  "silvered fir": ["wood", 0.94, 1.03, 1.17, 0.33],
-  "mill oak": ["wood", 0.34, 0.29, 0.27, 0.72],
-  "weathered steel": ["stone", 0.58, 0.254, 0.143, 0.118],
-  "grey bark": ["bark", 0.67, 0.58, 0.48, 0.71],
-  shake: ["shingle", 0.72, 0.52, 0.43, 0.48],
-  pavers: ["pavers", 1.06, 1.01, 0.99, 0.4],
+const palette: Record<string, [string, number, number, number, number]> = {
+  "worn road": ["road", 1.12, 1.103, 1.126, 0.186] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "broom finish": ["path", 1.137, 1.089, 1.031, 0.236] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "traffic kerb": ["pebbled", 2.352, 2.267, 2.156, 0.237] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  boulevard: ["grass", 0.719, 0.97, 0.819, 0.273] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "rink block": ["stone", 1.584, 1.417, 1.338, 0.219] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "rink white": ["pebbled", 3.237, 3.341, 3.579, 0.091] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  felt: ["road", 0.822, 0.816, 0.81, 0.117] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "stadium turf": ["grass", 0.182, 1.064, 1.228, 0.105] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  endzone: ["pebbled", 0.67, 0.156, 1.19, 0.077] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "smooth parge": ["pebbled", 2.28, 2.41, 2.65, 0.168] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "arena apron": ["road", 0.884, 0.871, 0.911, 0.213] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  blacktop: ["road", 0.797, 0.802, 0.816, 0.146] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "copper brown": ["brick", 0.934, 0.722, 0.71, 0.236] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "charcoal rubber": ["pebbled", 0.46, 0.489, 0.559, 0.197] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "moss rubber": ["pebbled", 0.427, 1.113, 0.809, 0.196] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "sunflower rubber": ["pebbled", 2.918, 1.874, 0.53, 0.166] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  corn: ["wood", 1.418, 1.22, 0.681, 0.202] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "bronze patina": ["pebbled", 0.33, 0.43, 0.399, 0.65] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "artificial grass": ["grass", 0.43, 0.856, 0.858, 0.27] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "wet apron": ["road", 0.591, 0.691, 0.847, 0.141] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "buff edging": ["stone", 1.486, 0.972, 0.692, 0.308] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "shade cloth": ["road", 0.61, 0.59, 0.528, 0.13] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  hardscape: ["road", 0.86, 0.893, 0.95, 0.19] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "ball dirt": ["ballast", 3.24, 2.17, 1.68, 0.14] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "muted green": ["pebbled", 0.754, 1.917, 1.386, 0.14] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "blue hardcourt": ["pebbled", 0.427, 1.157, 2.299, 0.16] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "batting mat": ["grass", 1.007, 0.817, 0.724, 0.213] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "teak shingle": ["shingle", 0.64, 0.457, 0.489, 0.291] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "tensile white": ["pebbled", 3.231, 3.809, 3.814, 0.065] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  windscreen: ["pebbled", 0.144, 2.047, 1.73, 0.099] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "ivory block": ["stone", 1.853, 1.786, 1.421, 0.211] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "butter brick": ["buff", 1.546, 1.635, 1.674, 0.126] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "chimney clay": ["clay", 0.821, 0.715, 0.704, 0.328] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "terracotta roof": ["shingle", 2.8, 1.62, 1.86, 0.29] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "auburn oak": ["wood", 0.811, 0.572, 0.408, 0.418] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "enamel green": ["shingle", 0.128, 1.034, 0.917, 0.322] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "smoke shingle": ["shingle", 0.398, 0.728, 0.872, 0.31] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  membrane: ["stone", 0.71, 0.7, 0.67, 0.32] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "fine cast": ["stone", 1.69, 1.62, 1.47, 0.43] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  aggregate: ["pebbled", 2.69, 2.59, 2.34, 0.26] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "cut stone": ["stone", 1.1, 1.05, 1.01, 0.64] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  limestone: ["streambed", 1.94, 1.79, 1.62, 0.44] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  erratics: ["streambed", 1.51, 1.41, 1.33, 0.36] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  granite: ["slateTile", 0.49, 0.52, 0.55, 0.26] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  cedar: ["wood", 1.01, 0.65, 0.44, 0.44] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "silvered fir": ["wood", 0.94, 1.03, 1.17, 0.33] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "mill oak": ["wood", 0.34, 0.29, 0.27, 0.72] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "weathered steel": ["stone", 0.58, 0.254, 0.143, 0.118] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "grey bark": ["bark", 0.67, 0.58, 0.48, 0.71] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  shake: ["shingle", 0.72, 0.52, 0.43, 0.48] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  pavers: ["pavers", 1.06, 1.01, 0.99, 0.4] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
 };
 export const schoolJoinery = new T.MeshStandardMaterial({
   name: "Park • heritage joinery",
@@ -70,7 +377,12 @@ export const workshopJoinery = new T.MeshStandardMaterial({
   roughness: 0.76,
 });
 
-function joinery(o, name, material, file) {
+function joinery(
+  o: SceneMesh,
+  name: string,
+  material: T.MeshStandardMaterial,
+  file: string,
+) {
   if (!material.map) {
     const map = texture(file);
     map.flipY = false;
@@ -90,8 +402,8 @@ function joinery(o, name, material, file) {
 
 // Perforations and narrow pickets are cutouts. They cost two triangles
 // between supports, including the view back through the guard from shore.
-const screens = new Map();
-function screen(label) {
+const screens = new Map<string, T.CanvasTexture>();
+function screen(label: string) {
   if (screens.has(label)) return screens.get(label);
   const pickets = label === "balusters";
   const map = canvas(128, 128, (g, n) => {
@@ -123,8 +435,12 @@ function screen(label) {
   screens.set(label, map);
   return map;
 }
-let pavilion;
-export function finishPark(o, name, t) {
+let pavilion: T.Texture;
+export function finishPark(
+  o: SceneMesh,
+  name: string,
+  t: Record<string, T.MeshStandardMaterial>,
+) {
   const kind = name.slice("Park • ".length);
   const p = palette[kind];
   if (p) {
@@ -175,7 +491,7 @@ export function finishPark(o, name, t) {
     ].includes(kind)
   ) {
     const m = o.material;
-    m.map = screen(kind);
+    m.map = screen(kind)!;
     m.side = T.DoubleSide;
     m.alphaTest = 0.39;
   } else if (kind === "heritage joinery" || kind === "heritage lattice") {
@@ -223,12 +539,21 @@ export function finishPark(o, name, t) {
 
 // Water rises from individual nozzles. A droplet follows a parabola
 // back to the surface. No per-frame CPU updates or extra render passes.
-export function silverFountains(group) {
-  const sprays = (name) => {
-    const p = [],
-      v = [],
-      drop = [];
-    const spray = (x, y, z, h, r, n, heading, fall = 0) => {
+export function silverFountains(group: T.Group) {
+  const sprays = (name: string) => {
+    const p: number[] = [],
+      v: number[] = [],
+      drop: number[] = [];
+    const spray = (
+      x: number,
+      y: number,
+      z: number,
+      h: number,
+      r: number,
+      n: number,
+      heading?: number,
+      fall = 0,
+    ) => {
       const duration =
         Math.sqrt((2 * h) / 9.81) + Math.sqrt((2 * (h + fall)) / 9.81);
       for (let i = 0; i < n; i++) {
@@ -272,7 +597,14 @@ export function silverFountains(group) {
   const cx = 889.77,
     cz = 970.1,
     a = Math.atan2(4.75, 36.8);
-  const jet = (u, y, z, h, r, n) => {
+  const jet = (
+    u: number,
+    y: number,
+    z: number,
+    h: number,
+    r: number,
+    n: number,
+  ) => {
     const x = cx + u * Math.cos(a) + z * Math.sin(a);
     const d = cz - u * Math.sin(a) + z * Math.cos(a);
     lake.spray(x, y, d, h, r, n);
@@ -296,13 +628,19 @@ export function silverFountains(group) {
   }
   lake.add();
 }
-export function drawJets(group, name, p, v, drop) {
+export function drawJets(
+  group: T.Group,
+  name: string,
+  p: number[],
+  v: number[],
+  drop: number[],
+) {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(p, 3));
   geometry.setAttribute("flight", new T.Float32BufferAttribute(v, 4));
   geometry.setAttribute("drop", new T.Float32BufferAttribute(drop, 1));
   geometry.computeBoundingSphere();
-  geometry.boundingSphere.radius += drop.some(Boolean) ? 3.3 : 1.3;
+  geometry.boundingSphere!.radius += drop.some(Boolean) ? 3.3 : 1.3;
   const material = new T.PointsMaterial({
     color: 0xd4e7ec,
     size: 0.081,

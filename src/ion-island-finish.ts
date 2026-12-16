@@ -1,3 +1,5 @@
+import type { Group } from "three";
+import type { Edge } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
@@ -42,10 +44,10 @@ const cells = {
   white: [31, 30, 1, 2],
 };
 
-export function islandBatches(asset, at, deck, extras = {}) {
+export function islandBatches(asset: string, at: (a: any, l: any) => any, deck: number, extras: { blue: number[]; paving: number[]; domes: number[]; kerb: number[] } = ({} as any)) {
   const images = { ...cells, ...extras };
-  let frame, glazing;
-  return (group, edges) => {
+  let frame: MeshStandardMaterial, glazing: MeshStandardMaterial;
+  return (group: Group, edges: Edge[]) => {
     if (!frame) {
       const map = texture(asset);
       map.flipY = false;
@@ -59,10 +61,10 @@ export function islandBatches(asset, at, deck, extras = {}) {
         forceSinglePass: true,
       });
     }
-    const batch = (material) => {
+    const batch = (material: MeshStandardMaterial) => {
       const mesh = frontageMesh(group, edges, { images, material });
       // Faces are ordered west, east, north, south. Heights start at deck level.
-      function box(a, b, l, r, y, h, west, east = west, north = west, south = north, top = north) {
+      function box(a: any, b: any, l: number, r: number, y: number, h: number, west: string | number, east = west, north = west, south = north, top = north) {
         const nw = at(a, l),
           ne = at(a, r),
           se = at(b, r),
@@ -76,11 +78,11 @@ export function islandBatches(asset, at, deck, extras = {}) {
         mesh.quad(ne, nw, sw, se, high, high, top);
         if (y > 0) mesh.quad(nw, ne, se, sw, low, low, top);
       }
-      function panel(a, l, b, r, y, h, skin) {
+      function panel(a: any, l: number, b: any, r: number, y: number, h: number, skin: string | number) {
         mesh.wall(at(a, l), at(b, r), deck + y, deck + h, skin);
       }
-      function post(s, r, y, h, radius, skin, sides = 8) {
-        const ring = [];
+      function post(s: number, r: number, y: number, h: number, radius: number, skin: string | number, sides = 8) {
+        const ring: any[] = [];
         for (let i = 0; i < sides; i++) {
           const t = (i * Math.PI * 2) / sides;
           ring.push(at(s + Math.sin(t) * radius, r + Math.cos(t) * radius));
@@ -91,7 +93,7 @@ export function islandBatches(asset, at, deck, extras = {}) {
           for (let i = 1; i < sides - 1; i += 2)
             mesh.quad(ring[0], ring[i], ring[i + 1], ring[i + 2], deck + y, deck + y, skin);
       }
-      function block(a, b, r, half, h = 2.7, y = 0) {
+      function block(a: any, b: any, r: number, half: number, h = 2.7, y = 0) {
         mesh.collision(at(a, r), at(b, r), half, deck + y - 0.04, deck + h);
       }
       return { ...mesh, box, panel, post, block };

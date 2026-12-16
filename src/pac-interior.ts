@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { Build } from "./build.ts";
 import { sealedPanel } from "./pac-faced.ts";
 import { MeshStandardMaterial } from "three";
 import { floorWalls } from "./plan.ts";
@@ -14,25 +16,25 @@ import { warriorsRelief } from "./pac-relief.ts";
 
 const white=0xf1efe6, chalk=0xe0dcd2, iron=0x252425, metal=0xaaa69f;
 const turn=Math.PI/2;
-const rect=(a,c,l,r)=>[[a,l],[c,l],[c,r],[a,r]];
+const rect=(a: number,c: number,l: number,r: number): [[number, number], [number, number], [number, number], [number, number]]=>[[a,l],[c,l],[c,r],[a,r]];
 
 // Formed concrete, recessed headers, a thin wall base and a single
 // collision contour. All measurements are in PAC plan coordinates.
-export function storey(b,walls,y,ceiling,colour=white){
+export function storey(b: Build,walls: Walls,y: number,ceiling: number,colour=white){
  const layer=floorWalls(walls.between(y-.415,ceiling-.49),pacFrame);
- function wall(a,c,d=.133,paint=colour){
+ function wall(a: number[],c: number[],d=.133,paint=colour){
    layer.add(a,c,d/2);
    b.line(a,c,(ceiling+y)/2,d,ceiling-y,paint);
    b.line(a,c,y+.061,d+.018,.122,iron);
  }
- function run(...points){
+ function run(...points: number[][]){
    for(let i=1;i<points.length;i++)wall(points[i-1],points[i]);
  }
- function head(a,c,high=2.19,d=.138){
+ function head(a: number[],c: number[],high=2.19,d=.138){
    if(ceiling>y+high)b.line(a,c,(ceiling+y+high)/2,d,ceiling-y-high,colour);
  }
- function blade(u,v,angle,w,text){
-   const advance=(d)=>[u+Math.sin(angle)*d,v+Math.cos(angle)*d];
+ function blade(u: number,v: number,angle: number,w: number,text: string){
+   const advance=(d: number): [number, number]=>[u+Math.sin(angle)*d,v+Math.cos(angle)*d];
    const h=y+2.421;
    b.box(u,h,v,w,.301,.05,iron,angle);
    const [x,z]=advance(.028);
@@ -41,7 +43,7 @@ export function storey(b,walls,y,ceiling,colour=white){
  return {wall,run,head,blade,layer};
 }
 
-function stairwell(b,walls) {
+function stairwell(b: Build,walls: Walls) {
  for(const f of flightsEast) {
     stairs(b,f,0xbbb9b6,0x242324);
     for(const sign of [-1,1,0]){
@@ -92,7 +94,7 @@ function stairwell(b,walls) {
 
 // Leave 984 mm for the two telescoping leaves. The call plate, steel
 // reveal and chime indicator surround the shared moving assembly.
-function liftLanding(b,floor,y,north,south,number) {
+function liftLanding(b: Build,floor: ReturnType<typeof storey>,y: number,north: number,south: number,number: string) {
  const [x,z]=pacShaft;
  const edge=.493;
  floor.wall([x,north],[x,z-edge]);
@@ -121,7 +123,7 @@ function liftLanding(b,floor,y,north,south,number) {
  }
 }
 
-function lowerHall(b,walls) {
+function lowerHall(b: Build,walls: Walls) {
  const lobby=storey(b,walls,courtLevel,.394);
  const {wall,run,head,blade}=lobby;
  liftLanding(b,lobby,courtLevel,-23.14,-20.31,"1");
@@ -151,7 +153,7 @@ function lowerHall(b,walls) {
  b.box(35.787,-1.211,-19.472,.354,3.128,.354,chalk);
  floorWalls(walls.between(-3.32,-.572),pacFrame).rect(35.787,-19.472,.354,.354);
 }
-function midHall(b,walls,black) {
+function midHall(b: Build,walls: Walls,black: MeshStandardMaterial) {
  const lobby=storey(b,walls,upperEast,3.478);
  const {wall,run,head,blade,layer}=lobby;
  liftLanding(b,lobby,upperEast,-23.458,-20.316,"2");
@@ -185,7 +187,7 @@ function midHall(b,walls,black) {
  // A short exclusion return separates the two doors at the back of 2814.
  wall([35.071,-20.454],[35.071,-19.959]);
 }
-function thirdLanding(b,walls){
+function thirdLanding(b: Build,walls: Walls){
  const h=galleryLevel;
  const floor=storey(b,walls,h,6.495);
  const {head,wall,run,blade}=floor;
@@ -201,7 +203,7 @@ function thirdLanding(b,walls){
  blade(26.05,-18.649,-turn,1.611,"Elevator");
  blade(26.304,-18.649,turn,1.809,"Warrior Zone");
  b.sign(25.108,6.188,-17.556,1.884,.281,Math.PI,"Warrior Zone","#252326","#f8cf48");
- for(const [u,v,a,id] of [[34.746,-22.721,turn,"3901"],[44.138,-18.222,-turn,"3902"]]){
+ for(const [u,v,a,id] of [[34.746,-22.721,turn,"3901"],[44.138,-18.222,-turn,"3902"]] as [number, number, number, string][]){
    sealedPanel(b,u,v,h+.122,a,id,1.17,2.044);
  }
  // Opaque lights in the wall to the roof above the cardio floor.
@@ -216,7 +218,7 @@ function thirdLanding(b,walls){
    b.box(u,6.386,v,1.077,.023,.382,0xfffaf1,0,0,0,t.lit);
  }
 }
-function upperHall(b,walls) {
+function upperHall(b: Build,walls: Walls) {
  const {run,head,wall,layer}=storey(b,walls,galleryLevel,6.646);
  run([19.95,-20.68],[19.95,-24.067],[22.644,-24.067],[23.185,-23.8]);
  for(let j=0;j<3;j++){
@@ -236,7 +238,7 @@ function upperHall(b,walls) {
  layer.add([26.234,-24.529],[27.105,-23.648],.088);
 
 }
-export function eastInterior(b,walls,tile,black) {
+export function eastInterior(b: Build,walls: Walls,tile: MeshStandardMaterial,black: MeshStandardMaterial) {
  const lid=new MeshStandardMaterial({color:0xebeae3,roughness:.804});
  const service=rect(19.95,22.565,-37.474,-31.576);
  b.floor(rect(19.951,22.561,-37.471,-35.88),-.026,lid,[],true);

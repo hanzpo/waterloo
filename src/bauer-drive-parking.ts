@@ -21,7 +21,7 @@ const bays = [
 ];
 
 export function memorialBays() {
-  const parking = [[], []];
+  const parking = [[] as any[], [] as any[]];
   for (const [m, x, z, a, paint] of bays) {
     const { slope, height } = axlePlane(x, z, a, parkGrade);
     parking[m].push([x, z, a, 0.968, paint, height + 0.032, slope]);

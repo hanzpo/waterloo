@@ -1,6 +1,7 @@
+import type { Frontage } from "./king-student-mesh.ts";
 // Skylights and mechanical bays use the rows visible in the 2024 aerial.
-export function factoryRoof({ face }, low, mid, high) {
-  const housing = (u, v, w, d, y, h, side, lid) => {
+export function factoryRoof({ face }: { face: (a: number[], b: number[]) => Frontage }, low: number, mid: number, high: number) {
+  const housing = (u: number, v: number, w: number, d: number, y: number, h: number, side: string | number, lid: string | number) => {
     const f = face([u + w / 2, v - d / 2], [u - w / 2, v - d / 2]);
     f.panel(0, w, y, y + h, side);
     f.panel(w, 0, y, y + h, side, -d);

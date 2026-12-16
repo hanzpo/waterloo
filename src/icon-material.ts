@@ -1,3 +1,5 @@
+import type { Painter } from "./types.ts";
+import type { CanvasTexture } from "three";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { iconVinyl } from "./icon-vinyl.ts";
 import { visionGlass } from "./vision-glass.ts";
@@ -5,10 +7,18 @@ import { visionGlass } from "./vision-glass.ts";
 // Each tile covers one full storey between adjacent brick piers. Keep
 // the bottom hopper, its hinge line and jambs aligned with the mesh cuts
 // in the lowest floors. A second profile is used on Society's returns.
-export function iconWindows(canvas) {
+export function iconWindows(
+  canvas: (w: number, h: number, draw: Painter) => CanvasTexture,
+) {
   const map = canvas(512, 512, (g) => {
     const shade = [21, 86, 0, 0, 11, 0, 66, 3, 29, 0, 89, 43, 0, 0, 51, 0];
-    const bar = (x, y, w, h, c) => {
+    const bar = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      c: string | CanvasGradient,
+    ) => {
       g.fillStyle = c;
       g.fillRect(x, y, w, h);
     };
@@ -61,7 +71,11 @@ export function iconWindows(canvas) {
     metalness: 0.33,
   });
 }
-export function iconMaterial(name, m, t) {
+export function iconMaterial(
+  name: string,
+  m: MeshStandardMaterial,
+  t: Record<string, MeshStandardMaterial>,
+) {
   if (name === "ICON ivory stone") {
     const stone = t.marble.clone();
     stone.color.setRGB(1.69, 1.72, 1.78);

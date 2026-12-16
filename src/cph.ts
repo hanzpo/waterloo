@@ -1,9 +1,10 @@
+import type { Build } from "./build.ts";
 import { outlets } from "./directory.ts";
 import { cphDoors, cphWalls } from "./cph-floor.ts";
 import { offices } from "./cph-plan.ts";
 import { roomPlates } from "./room-plates.ts";
 
-export function pollock(b) {
+export function pollock(b: Build) {
   cphWalls(b.walls);
   const plates = [
     ...cphDoors.filter((d) => d.room),

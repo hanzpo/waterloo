@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { atZ, interpolate, ringPaving } from "./ring-paving.ts";
 import { quadGrade } from "./quad-ring-grade.ts";
@@ -33,19 +34,27 @@ const links = new Set([
   "-60.47,148.04",
   "-69.31,162.4",
 ]);
-export function quadPath(type, p, i) {
-  const [x, z] = p[0];
+export function quadPath(
+  type: string,
+  p:
+    | number[][]
+    | string
+    | (number[] | undefined)[]
+    | (string | number[] | undefined)[],
+  i: number,
+) {
+  const [x, z] = p[0]!;
   if (x === 11.18 && z === 522.76 && type === "unclassified") return i >= 32;
   if (x === -98.42 && z === -56.55) return i >= 2 && i <= 17;
   if (x === -9.45 && z === 70.15) return i <= 22;
   if (x === -89.94 && z === 198.96) return i <= 2;
   if (x === -163.5 && z === 254.53) return i >= 4;
-  if (x === -69.73 && z === -46.29 && p[1][0] === -57.85) return i === 1;
+  if (x === -69.73 && z === -46.29 && p[1]![0] === -57.85) return i === 1;
   if (x === -55.77 && z === -60.83) return i === 4;
   return links.has(x + "," + z);
 }
-const rev = (p) => p.slice().reverse();
-function quantum(b, p) {
+const rev = (p: number[][]) => p.slice().reverse();
+function quantum(b: Build, p: ReturnType<typeof ringPaving>) {
   const { slab, band, curb, line, stripe, yellow } = p;
   // Angled sections at the SLC become normal to Ring Road at QNC.
   // Each row gives the west curb, centre stripe and east curb.
@@ -65,7 +74,7 @@ function quantum(b, p) {
   const [w, m, e] = [0, 2, 4].map((i) => rows.map((r) => r.slice(i, i + 2)));
   band(w, e);
   stripe([interpolate(m[0], m[1], 0.002), ...m.slice(1)]);
-  const walk = (q) => slab(q, t.court, 0.034);
+  const walk = (q: number[][]) => slab(q, t.court, 0.034);
   // Bike racks straddle the broad apron just north of the black planter.
   walk([
     e[0],
@@ -203,7 +212,8 @@ function quantum(b, p) {
   }
   // Outer multi-use path peels away from the road by the bridge. Keep
   // the two short stubs to the curb either side of the planted strip.
-  const path = (q) => slab(q, t.path, 0.034);
+  const path = (q: number[][] | (number[] | undefined)[]) =>
+    slab(q, t.path, 0.034);
   const verge = [
     [-71.750091, -32.755548],
     [-67.26, -26.54],
@@ -270,9 +280,14 @@ function quantum(b, p) {
   ]);
   return { w: west.at(-1), e: lower.at(-1), u, v };
 }
-function crossing(p, a, c, n) {
+function crossing(
+  p: ReturnType<typeof ringPaving>,
+  a: number[],
+  c: number[],
+  n: number,
+) {
   const len = Math.hypot(c[0] - a[0], c[1] - a[1]);
-  const tip = (t, d) => {
+  const tip = (t: number, d: number): [number, number] => {
     const [x, z] = interpolate(a, c, t);
     return [x + ((c[1] - a[1]) * d) / len, z - ((c[0] - a[0]) * d) / len];
   };
@@ -284,7 +299,10 @@ function crossing(p, a, c, n) {
   }
 }
 
-function needlesApproach(p, { w, e, u, v }) {
+function needlesApproach(
+  p: ReturnType<typeof ringPaving>,
+  { w, e, u, v }: any,
+) {
   const { slab, band, curb, stripe, line, yellow, decal } = p;
   // Between the two NH entrances Ring acquires parallel parking on the
   // creek side and a recessed bus-only lane alongside the older block.
@@ -327,8 +345,8 @@ function needlesApproach(p, { w, e, u, v }) {
     E = [e, ...east];
   band(W, E);
   stripe([[-61.72, 70.43], ...centre]);
-  const set = (edge, z) => {
-    const a = edge.find((q) => q[1] === z);
+  const set = (edge: number[][], z: number) => {
+    const a = edge.find((q) => q[1] === z)!;
     a[2] = 0.046;
   };
   for (const z of [
@@ -340,7 +358,7 @@ function needlesApproach(p, { w, e, u, v }) {
   W.at(-1)[2] = 0.039;
   curb(W, -1);
   curb(E, 1);
-  const walk = (q) => slab(q, t.herring, 0.031);
+  const walk = (q: number[][]) => slab(q, t.herring, 0.031);
   // The west lawn of NH is bounded by the plan cut at x = −58.
   walk([
     ...east.slice(1, 16),
@@ -387,7 +405,10 @@ function needlesApproach(p, { w, e, u, v }) {
     [-68.18, 159.21],
   ]);
   // Separate narrowing painted areas show the two limits of the bay.
-  const bus = (z, offset = 0) => [atZ(east, z)[0] - offset, z];
+  const bus = (z: number, offset = 0): [number, number] => [
+    atZ(east, z)[0] - offset,
+    z,
+  ];
   stripe(
     [
       bus(130.22, 2.392),
@@ -411,7 +432,10 @@ function needlesApproach(p, { w, e, u, v }) {
   }
   decal(...bus(156.06, 1.316), 2.842, 1.672, 3.265, 0);
   decal(...bus(143.83, 1.267), 2.858, 1.693, 3.342, 1);
-  const parking = (z, d) => [atZ(west, z)[0] + d, z];
+  const parking = (z: number, d: number): [number, number] => [
+    atZ(west, z)[0] + d,
+    z,
+  ];
   for (const z of [125.83, 132.51, 139.28, 146.15, 152.93, 159.91, 166.94]) {
     const x = parking(z, 2.393);
     line(parking(z - 0.581, 0.43), x, 0.084, yellow);
@@ -487,7 +511,7 @@ function needlesApproach(p, { w, e, u, v }) {
     ...rev(land.slice(1)),
   ]);
 }
-function quantumFlag(b) {
+function quantumFlag(b: Build) {
   // The flag is in the grass beside the paved landing, set back from
   // the stop lane. Its double-sided blade faces along the direction of travel.
   const x = -47.144,
@@ -532,8 +556,15 @@ function quantumFlag(b) {
     );
   }
   // The refuse station stands on a small pad north of the waiting area.
-  const box = (y, w, h, d, color, offset = 0, face = 0) =>
-    b.box(-46.895 + face, y, 23.53 + offset, w, h, d, color);
+  const box = (
+    y: number,
+    w: number,
+    h: number,
+    d: number,
+    color: number,
+    offset = 0,
+    face = 0,
+  ) => b.box(-46.895 + face, y, 23.53 + offset, w, h, d, color);
   box(0.061, 0.83, 0.046, 2.224, 0xbcb7a6);
   box(0.491, 0.664, 0.871, 1.64, 0x151d20);
   box(0.987, 0.709, 0.134, 1.721, 0x232827);
@@ -554,7 +585,7 @@ function quantumFlag(b) {
     .between(-0.04, 1.08)
     .add([-46.9, 22.943], [-46.9, 24.136], 0.326, false);
 }
-export function quadRoad(b) {
+export function quadRoad(b: Build) {
   const p = ringPaving(b, quadGrade);
   needlesApproach(p, quantum(b, p));
   quantumFlag(b);

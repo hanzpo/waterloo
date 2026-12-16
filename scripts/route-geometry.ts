@@ -1,16 +1,18 @@
 // Test the actual packed walls and fittings as well as the movement
 // colliders. Keep a small spatial index for each building. Looking up
 // two short rays should not require traversing the entire campus.
+import type { SceneMesh } from "../src/types.ts";
+import type { Object3D, Raycaster } from "three";
 import { Box3, Matrix4, Mesh, Vector3 } from "three";
 
-export function indexRoutes(world) {
-  const cache = new Map();
-  const cell = (x) => Math.floor(x / 6);
+export function indexRoutes(world: SceneMesh) {
+  const cache = new Map<Object3D | undefined, Map<any, any>>();
+  const cell = (x: number) => Math.floor(x / 6);
   const scratch = new Vector3(),
     m = new Matrix4();
-  function build(group) {
-    const cells = new Map();
-    function insert(mesh, matrix) {
+  function build(group: Object3D) {
+    const cells = new Map<number, any>();
+    function insert(mesh: SceneMesh, matrix: Matrix4) {
       const { geometry, material } = mesh;
       const n = geometry.index?.count ?? geometry.attributes.position.count;
       const pos = geometry.attributes.position;
@@ -21,10 +23,10 @@ export function indexRoutes(world) {
       // ranges also accelerates a large shell made from one draw call.
       for (let start = 0; start < n; start += page) {
         const count = Math.min(page, n - start);
-        let bounds;
+        let bounds: Box3;
         if (n <= page) {
           if (!geometry.boundingBox) geometry.computeBoundingBox();
-          bounds = geometry.boundingBox.clone().applyMatrix4(matrix);
+          bounds = geometry.boundingBox!.clone().applyMatrix4(matrix);
         } else {
           bounds = new Box3();
           for (let i = start; i < start + count; i++) {
@@ -46,24 +48,24 @@ export function indexRoutes(world) {
       if (!o.isMesh || o.userData.drawOnly || o.userData.range) return;
       if (!o.isInstancedMesh) return insert(o, o.matrixWorld);
       for (let i = 0; i < o.count; i++) {
-        o.getMatrixAt(i, m);
+        (o as any).getMatrixAt(i, m);
         insert(o, m.premultiply(o.matrixWorld));
       }
     });
     return cells;
   }
   world.updateMatrixWorld(true);
-  return (groups, ray) => {
+  return (groups: (Object3D | undefined)[] | Object3D[], ray: Raycaster) => {
     const { origin, direction } = ray.ray;
     const end = scratch.copy(origin).addScaledVector(direction, ray.far);
     const x0 = cell(Math.min(origin.x, end.x)),
       x1 = cell(Math.max(origin.x, end.x));
     const z0 = cell(Math.min(origin.z, end.z)),
       z1 = cell(Math.max(origin.z, end.z));
-    const hits = [];
+    const hits: any[] = [];
     for (const group of groups) {
-      if (!cache.has(group)) cache.set(group, build(group));
-      const cells = cache.get(group);
+      if (!cache.has(group)) cache.set(group, build(group!));
+      const cells = cache.get(group)!;
       for (let x = x0; x <= x1; x++)
         for (let z = z0; z <= z1; z++) {
           const entries = cells.get(x * 65536 + z);

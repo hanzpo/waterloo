@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
+import type { Point } from "./types.ts";
 import { installAmenities } from "./icon-amenities.ts";
 import { installLobbies } from "./icon-lobby.ts";
 import { textures as t } from "./build.ts";
@@ -15,9 +18,9 @@ import {
 } from "./icon-grade.ts";
 import { shopPanels, tile, word, circle, pen, relief } from "./shop-panel.ts";
 
-function tenants(b) {
+function tenants(b: Build) {
   const sign = shopPanels(b, f, iconRegisters, iconFloor);
-  const fascia = (u, v, w, draw) =>
+  const fascia = (u: number, v: number, w: number, draw: (g: any) => void) =>
     sign(u, 3.149, v + 0.008, w, 1.082, 0, 700, 100, draw);
   const red = "#d32a29",
     black = "#191920",
@@ -25,7 +28,7 @@ function tenants(b) {
   for (const [u, text] of [
     [-59.305, "NORTH TOWER"],
     [58.095, "SOUTH TOWER"],
-  ])
+  ] as [number, string][])
     sign(
       u,
       3.577,
@@ -35,7 +38,7 @@ function tenants(b) {
       0,
       300,
       130,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 300, 130, black);
         word(g, "I C O N //", 150, 33, 44, 230);
         word(g, "330 PHILLIP STREET", 150, 78, 16, 244, pale, "@ Arial");
@@ -43,7 +46,7 @@ function tenants(b) {
       },
       256,
     );
-  fascia(-39.769, 27.611, 6.593, (g) => {
+  fascia(-39.769, 27.611, 6.593, (g: CanvasRenderingContext2D) => {
     tile(g, 700, 100, "#dedbd4");
     g.lineCap = "round";
     pen(
@@ -64,7 +67,7 @@ function tenants(b) {
       "#3d4045",
     );
   });
-  fascia(-30.47, 27.611, 7.079, (g) => {
+  fascia(-30.47, 27.611, 7.079, (g: CanvasRenderingContext2D) => {
     tile(g, 700, 100, black);
     relief(g);
     word(
@@ -88,7 +91,7 @@ function tenants(b) {
       "bold @ Georgia",
     );
   });
-  fascia(-21.37, 25.572, 7.41, (g) => {
+  fascia(-21.37, 25.572, 7.41, (g: CanvasRenderingContext2D) => {
     tile(g, 700, 100, "#161620");
     word(g, "KUROKI", 163, 53, 52, 261);
     word(g, "黒木", 352, 46, 63, 128, pale, "italic bold @ Georgia");
@@ -96,7 +99,7 @@ function tenants(b) {
     word(g, "SHABU SHABU", 545, 67, 22, 197);
     word(g, "JAPANESE HOT POT", 545, 37, 15, 215, "#c3926f");
   });
-  fascia(-12.314, 25.572, 7.21, (g) => {
+  fascia(-12.314, 25.572, 7.21, (g: CanvasRenderingContext2D) => {
     tile(g, 700, 100, "#1c1f23");
     relief(g);
     word(g, "ICON DENTAL CLINIC", 307, 52, 62, 493, pale);
@@ -115,13 +118,13 @@ function tenants(b) {
     0,
     176,
     40,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 176, 40, "#af9361");
       word(g, "Washroom", 88, 20, 24, 157, black);
     },
     128,
   );
-  fascia(14.546, 25.572, 5.681, (g) => {
+  fascia(14.546, 25.572, 5.681, (g: CanvasRenderingContext2D) => {
     tile(g, 700, 100, "#202027");
     relief(g);
     pen(g, "#6eb02b", "M30 39L148 6L132 66Z");
@@ -130,19 +133,19 @@ function tenants(b) {
     tileAt(g, 258, 66, 306, 29, "#64a728");
     word(g, "226 • 753 • 4242", 410, 81, 24, 248);
   });
-  fascia(20.6, 25.572, 5.608, (g) => {
+  fascia(20.6, 25.572, 5.608, (g: CanvasRenderingContext2D) => {
     tile(g, 700, 100, "#151818");
     word(g, "T S U J I R I", 350, 43, 51, 355, pale, "@ Georgia");
     word(g, "S I N C E     1 8 6 0", 350, 83, 18, 221);
   });
-  fascia(28.8, 27.611, 6.883, (g) => {
+  fascia(28.8, 27.611, 6.883, (g: CanvasRenderingContext2D) => {
     tile(g, 700, 100, "#242327");
     word(g, "gong cha", 349, 47, 54, 379, pale, "@ Georgia");
     tileAt(g, 484, 20, 26, 61, "#ac2023");
     word(g, "貢", 497, 38, 20, 22);
     word(g, "茶", 497, 66, 20, 22);
   });
-  fascia(38.091, 27.611, 7.869, (g) => {
+  fascia(38.091, 27.611, 7.869, (g: CanvasRenderingContext2D) => {
     tile(g, 700, 100, "#21364a");
     relief(g);
     pen(
@@ -154,7 +157,7 @@ function tenants(b) {
     word(g, "PREMIER OPTICAL", 436, 54, 65, 469);
   });
   // Street menu behind the full-height sidelight left of the pizza entrance.
-  sign(13.362, 1.304, 25.512, 2.847, 1.264, 0, 450, 200, (g) => {
+  sign(13.362, 1.304, 25.512, 2.847, 1.264, 0, 450, 200, (g: CanvasRenderingContext2D) => {
     tile(g, 450, 200, "#af211e");
     word(g, "PICK UP SPECIAL", 120, 34, 27, 205);
     for (const [x, y, r] of [
@@ -184,7 +187,7 @@ function tenants(b) {
     0,
     380,
     200,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 380, 200, "#97211e");
       word(g, "黒木", 190, 86, 116, 236, pale, "bold @ Georgia");
       word(g, "K U R O K I", 190, 168, 29, 251);
@@ -192,12 +195,12 @@ function tenants(b) {
     256,
   );
 }
-function tileAt(g, x, y, w, h, colour) {
+function tileAt(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, colour: string) {
   g.fillStyle = colour;
   g.fillRect(x, y, w, h);
 }
-function walks(b) {
-  const slab = (p, h = 0.006, m = t.path) => drape(b, p, h, m);
+function walks(b: Build) {
+  const slab = (p: [number[], number[] | Point, number[] | Point, number[] | Point, (number[] | Point)?, number[]?] | Point[], h = 0.006, m = t.path) => drape(b, p, h, m);
   slab([
     [phillipX(-387.87), -387.87],
     [612.477, -387.87],
@@ -238,7 +241,7 @@ function walks(b) {
         [r, 26.092],
         [r, 4.111],
         [l, 4.111],
-      ].map((p) => f.point(...p)),
+      ].map((p) => f.point(...(p as [number]))),
       0.024,
     );
   // The north and south buildings meet the forecourt at different setbacks.
@@ -269,7 +272,7 @@ function walks(b) {
         [r, 16.529],
         [r, 3.928],
         [l, 3.928],
-      ].map((p) => f.point(...p)),
+      ].map((p) => f.point(...(p as [number]))),
       0.012,
     );
   }
@@ -287,7 +290,7 @@ function walks(b) {
     [51.148, 29.411, 2.619, 1.648],
   ]) {
     const [x, z] = f.point(u, v),
-      y = iconGrade(x, z);
+      y = iconGrade(x, z)!;
     if (!Number.isFinite(y)) continue;
     b.box(x, y + 0.164, z, w, 0.476, d, 0xc9c6bb, f.angle, 0, 0, t.pebbled);
     b.box(
@@ -308,7 +311,7 @@ function walks(b) {
   for (const u of [-4.283, 3.392])
     for (const v of [27.122, 29.753]) {
       const [x, z] = f.point(u, v),
-        y = iconGrade(x, z);
+        y = iconGrade(x, z)!;
       b.pole(x, y + 0.049, z, 0.164, 0.067, 0x393739);
       b.pole(x, y + 0.49, z, 0.078, 0.817, 0xd25826);
       for (const h of [0.683, 0.806])
@@ -316,7 +319,7 @@ function walks(b) {
       posts.rect(u, v, 0.09, 0.09, false);
     }
 }
-function parking(b) {
+function parking(b: Build) {
   const n = -362.122,
     s = -280.971;
   drape(
@@ -409,7 +412,7 @@ function parking(b) {
       0.181,
       0x393939,
     );
-  const slat = (a, z, d, e) =>
+  const slat = (a: number, z: number, d: number, e: number) =>
     b.face(
       [
         [x - leaf, a, rampNorth + d],
@@ -438,7 +441,7 @@ function parking(b) {
     0.269,
   );
 }
-export function icon(b, data) {
+export function icon(b: Build, data: Campus) {
   // Plant at the soil line in the raised masonry beds.
   data.trees.push(
     [608.893, -373.14, 0, 0.357, 0.08, 4.733],

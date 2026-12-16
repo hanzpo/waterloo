@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { ringPaving } from "./ring-paving.ts";
 import { PI, textures as t } from "./build.ts";
 import { ringGrade } from "./ring-grade.ts";
 import { atZ } from "./ring-paving.ts";
@@ -7,7 +10,14 @@ const steel = 0x929b9d,
 
 // Square galvanized sections. Ends are buried in another section or post.
 // Four open sides take eight triangles, including on the diagonal braces.
-function member(b, metal, a, c, depth, width) {
+function member(
+  b: Build,
+  metal: MeshStandardMaterial,
+  a: number[],
+  c: number[],
+  depth: number,
+  width: number,
+) {
   const dx = c[0] - a[0],
     dz = c[2] - a[2],
     dy = c[1] - a[1];
@@ -16,7 +26,7 @@ function member(b, metal, a, c, depth, width) {
   const u = dx / run,
     v = dz / run,
     k = dy / len;
-  const end = ([x, y, z]) =>
+  const end = ([x, y, z]: number[]) =>
     [
       [-1, -1],
       [1, -1],
@@ -44,11 +54,17 @@ function member(b, metal, a, c, depth, width) {
   }
 }
 
-export function grille(b, metal, a, c, count) {
+export function grille(
+  b: Build,
+  metal: MeshStandardMaterial,
+  a: [number, number],
+  c: [number, number],
+  count: number,
+) {
   const dx = c[0] - a[0],
     dz = c[1] - a[1],
     angle = Math.atan2(dx, dz);
-  const point = (k, rise) => {
+  const point = (k: number, rise: number) => {
     const x = a[0] + (dx * k) / count,
       z = a[1] + (dz * k) / count;
     return [x, (ringGrade(x, z) ?? 0) + rise, z];
@@ -66,25 +82,35 @@ export function grille(b, metal, a, c, count) {
       const lo = Math.max(0, u - 0.183),
         hi = Math.min(1, u + 0.183),
         rise = j % 2 ? 1 : -1;
-      const end = (k) => point(j + k, 0.7355 + rise * (k - u) * 2.493);
+      const end = (k: number) => point(j + k, 0.7355 + rise * (k - u) * 2.493);
       member(b, metal, end(lo), end(hi), 0.033, 0.037);
     }
   }
   b.walls.between(-0.4, 3.18).add(a, c, 0.042, false);
 }
 
-export function trough(b, [x, z], yaw) {
+export function trough(b: Build, [x, z]: [number, number], yaw: number) {
   const h = ringGrade(x, z) ?? 0;
   b.box(x, h + 0.553, z, 0.81, 0.932, 0.651, graphite, yaw);
   b.box(x, h + 1.022, z, 0.714, 0.021, 0.576, 0x523f30, yaw);
   b.walls.below(h + 1.04).add([x, z], [x, z], 0.328);
 }
 
-export function lamp(b, m, x, z, a) {
+export function lamp(
+  b: Build,
+  m: MeshStandardMaterial,
+  x: number,
+  z: number,
+  a: number,
+) {
   const y = ringGrade(x, z) ?? 0,
     c = Math.cos(a),
     s = Math.sin(a);
-  const p = (u, h, v) => [x + c * u + s * v, y + h, z - s * u + c * v];
+  const p = (u: number, h: number, v: number) => [
+    x + c * u + s * v,
+    y + h,
+    z - s * u + c * v,
+  ];
   b.box(x, y + 0.127, z, 0.297, 0.251, 0.299, 0x9c978b, a);
   // Swept elbow shares rings with the tapering post. The base is hidden
   // in the footing and the other end slips into the head.
@@ -97,8 +123,8 @@ export function lamp(b, m, x, z, a) {
     [1.411, 8.456, 0.045],
     [2.491, 8.741, 0.044],
   ];
-  const vertices = [],
-    index = [];
+  const vertices: any[] = [],
+    index: number[] = [];
   for (let i = 0; i < path.length; i++) {
     const [u, h, r] = path[i],
       q = path[i - 1] ?? path[i],
@@ -129,7 +155,7 @@ export function lamp(b, m, x, z, a) {
   b.walls.below(y + 8.88).add([x, z], [x, z], 0.084);
 }
 
-function grate(b, x, z, yaw) {
+function grate(b: Build, x: number, z: number, yaw: number) {
   const h = ringGrade(x, z),
     c = Math.cos(yaw),
     s = Math.sin(yaw);
@@ -140,7 +166,13 @@ function grate(b, x, z, yaw) {
   b.box(x, h + 0.042, z, 0.025, 0.009, 0.581, 0x625d52, yaw);
 }
 
-export function avenueHardware(b, p, east, corner, outer) {
+export function avenueHardware(
+  b: Build,
+  p: ReturnType<typeof ringPaving>,
+  east: [number, number][],
+  corner: number[][],
+  outer: [number, number][],
+) {
   const metal = t.zinc.clone();
   metal.color.set(steel);
   const route = [...east, ...corner, ...outer];
@@ -153,7 +185,7 @@ export function avenueHardware(b, p, east, corner, outer) {
     ],
     [-14.321, -4.847, 5.997, 17.694],
   ]) {
-    function station(z) {
+    function station(z: number): [number, number] {
       const [x] = atZ(route, z);
       return [x + 0.436, z];
     }
@@ -207,7 +239,7 @@ export function avenueHardware(b, p, east, corner, outer) {
     h = ringGrade(x, z);
   b.box(x, h + 1.231, z, 0.044, 2.456, 0.046, 0xb5b8b1, 0.157);
   b.box(x, h + 2.19, z, 0.048, 0.64, 0.436, 0xd3d6cc, 0.157);
-  const sign = (u, v) => [
+  const sign = (u: number, v: number) => [
     x + 0.031 + Math.sin(0.157) * u,
     h + 2.197 + v,
     z - 0.005 + Math.cos(0.157) * u,

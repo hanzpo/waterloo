@@ -6,8 +6,23 @@ import { laz } from "./laurier.ts";
 import { cafeStools, cafeTables } from "./lazaridis-cafe.ts";
 
 function places() {
-  const seats = [];
-  function chair(u, v, y, angle, a, b, floor = 0.08) {
+  const seats: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach: number[];
+  }[] = [];
+  function chair(
+    u: number,
+    v: number,
+    y: number,
+    angle: number,
+    a: number,
+    b: number,
+    floor = 0.08,
+  ) {
     const [x, z] = laz.point(u, v);
     seats.push({
       id: "LAZ/" + seats.length,
@@ -60,9 +75,9 @@ function places() {
 }
 
 const reach = 0.472;
-const cell = (n) => Math.floor(n / 4);
+const cell = (n: number) => Math.floor(n / 4);
 function seatIndex() {
-  const index = new Map();
+  const index = new Map<number, any>();
   for (const chair of places()) {
     const [x, z] = chair.approach;
     for (let i = cell(x - reach); i <= cell(x + reach); i++)
@@ -75,14 +90,14 @@ function seatIndex() {
   return index;
 }
 
-let nearby;
-export function lazSeatNear(x, z, y) {
+let nearby: Map<any, any>;
+export function lazSeatNear(x: number, z: number, y: number) {
   if (x < 1206 || x > 1303 || z < 88 || z > 153) return;
   nearby ??= seatIndex();
   const seats = nearby.get(cell(x) * 64 + cell(z));
   if (!seats) return;
   let nearest = reach ** 2,
-    seat;
+    seat: any;
   for (const chair of seats) {
     const [u, v, h] = chair.approach;
     if (Math.abs(y - h) > 0.18) continue;

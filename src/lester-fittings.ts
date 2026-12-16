@@ -1,15 +1,20 @@
+import type { Build } from "./build.ts";
 import { eastGrade } from "./east-grade.ts";
 
 // The shorter, straight arms are north of the crest. The three poles
 // facing the 246 forecourt carry higher, curved arms and longer heads.
-function lamp(b, x, z, h) {
+function lamp(b: Build, x: number, z: number, h: number) {
   const steel = 0x868887;
   const y = eastGrade(x, z);
   const tall = h > 8;
   const end = tall ? 2.932 : 2.245;
   b.pole(x, y + 0.16, z, 0.257, 0.371, 0x8f8b7f);
   b.pole(x, y + h * 0.482, z, 0.151, h * 0.992, steel);
-  const tip = (d, v) => [x - d, y + h - v, z + 0.035 * d];
+  const tip = (d: number, v: number): [number, number, number] => [
+    x - d,
+    y + h - v,
+    z + 0.035 * d,
+  ];
   b.tube(tip(0, 0.821), tip(0.859, 0.211), 0.072, steel);
   b.tube(tip(0.859, 0.211), tip(end - 0.315, 0.031), 0.069, steel);
   b.tube(tip(0, 0.284), tip(1.114, 0.184), 0.055, steel);
@@ -36,7 +41,7 @@ function lamp(b, x, z, h) {
   b.walls.between(y - 0.17, y + h).add([x, z], [x, z], 0.135, false);
 }
 
-function hydrant(b, x, z, red = false) {
+function hydrant(b: Build, x: number, z: number, red = false) {
   const y = eastGrade(x, z);
   const body = red ? 0xc43b2d : 0xd99116;
   const cap = red ? 0xb62f29 : 0x2a678a;
@@ -102,7 +107,10 @@ export const northLesterTrees=[
  [825.472,-197.771,4.968,0,1.504],
 ];
 
-export function lesterFittings(b, point) {
+export function lesterFittings(
+  b: Build,
+  point: (k: number, z: any, offset?: number) => any,
+) {
   for (const [x, z, h] of [
     [804.322, -372.619, 6.883],
     [805.689, -332.504, 6.958],
@@ -118,7 +126,7 @@ export function lesterFittings(b, point) {
   ])
     lamp(b, x, z, h);
   for (const z of [-343.143, -251.917, -101.867, -82.185, 53.157]) {
-    if (z !== -101.867) hydrant(b, ...point(3, z, -1.281));
+    if (z !== -101.867) hydrant(b, ...(point(3, z, -1.281) as [any, any]));
     // Paired regulatory panels mark each end of the no-parking zone.
     for (const sign of [-1, 1]) {
       const [x, v] = point(3, z + sign * 2.689, -0.744);

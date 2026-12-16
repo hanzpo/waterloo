@@ -1,18 +1,19 @@
+import type { CityTile } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 
-export function tibbitsTile(key, data) {
+export function tibbitsTile(key: string, data: CityTile) {
   if (key !== "5_0" && key !== "6_0") return data;
   const lots = key === "5_0" ? [337294407, 2009561743] : [772109727];
   return { ...data, a: data.a.filter((row) => !lots.includes(wayID(row))) };
 }
 
-export function tibbitsLot(x, z) {
+export function tibbitsLot(x: number, z: number) {
   if (x < 2101 || x > 2429 || z < -52 || z > 168) return false;
   if (x < 2173) return z > 69 && (z < 121 || x > 2151);
   return x > 2300 || z > 61;
 }
 
-export function tibbitsTrees(spots, limit, column) {
+export function tibbitsTrees(spots: number[][], limit: number, column: number) {
   for (const [x, z, size] of [
     [2265.35, 101.68, 0.31], [2270.33, 104.34, 0.36], [2272.46, 110.4, 0.35],
     [2271.33, 116.21, 0.32], [2271.26, 120.76, 0.31],
@@ -29,8 +30,8 @@ export function tibbitsTrees(spots, limit, column) {
 }
 
 // Align visitor cars with the painted bays in tibbits_court.py.
-export function tibbitsParking(colors) {
-  const groups = [0, 1].map((type) => ({ type, poses: [] }));
+export function tibbitsParking(colors: number[]) {
+  const groups = [0, 1].map((type) => ({ type, poses: [] as any[] }));
   let i = 0;
   for (const [x, z, slope, row] of [
     [2320.27, 16.26, -0.004, [2, 9, 14, 21, 27, 30]],
@@ -45,7 +46,7 @@ export function tibbitsParking(colors) {
     [2372.26, 101.62, 0.002, [3, 8]],
     [2372.26, 112.8, 0.007, [2, 4, 6, 9]],
     [2372.26, 118.27, 0.007, [1, 10, 11]],
-  ]) {
+  ] as [number, number, number, number[]][]) {
     for (const bay of row) {
       const offset = (bay + 0.5) * 2.74;
       const angle = (i % 5 < 2 ? Math.PI : 0) - Math.atan(slope);

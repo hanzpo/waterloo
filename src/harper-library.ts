@@ -1,3 +1,4 @@
+import type { Car, CityTile, Detail, Edge, GroundSheet } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { harper } from "./harper-site.ts";
 import { harperSkate } from "./harper-skate.ts";
@@ -6,17 +7,17 @@ import { grounds } from "./harper-approach.ts";
 
 const tip = [-34.1, -16.3], corner = [-43.76, -1.35], bend = [-74.35, 46.28];
 const ridge = 42, west = -71.6;
-const folded = (_, z) => 6 + 0.075 * z;
-const recreation = (_, z) => 9.15 - 0.05 * (z - ridge);
-const branch = (_, z) => 9.15 - 0.155 * (z - ridge);
+const folded = (_: number, z: number) => 6 + 0.075 * z;
+const recreation = (_: number, z: number) => 9.15 - 0.05 * (z - ridge);
+const branch = (_: number, z: number) => 9.15 - 0.155 * (z - ridge);
 
 const parapet = [tip, corner, [west, ridge], bend, [-87, 73], [-87, 75.8], [-67, 75.8], [-67, 73],
   [-12.16, 73], [-12.16, 66], [0, 66], [0, 0]];
 
-function inset(p, fallback) {
+function inset(p: number[], fallback: [number, number]): [number, number] {
   const i = parapet.findIndex(([x, z]) => x === p[0] && z === p[1]);
   if (i < 0) return fallback;
-  const normal = ([x, z], [u, v]) => {
+  const normal = ([x, z]: number[], [u, v]: number[]): [number, number] => {
     const length = Math.hypot(u - x, v - z);
     return [(v - z) / length, (x - u) / length];
   };
@@ -26,19 +27,19 @@ function inset(p, fallback) {
   return [p[0] + (x + u) * radius, p[1] + (z + v) * radius];
 }
 
-function exterior(mesh, a, b, y, roof, solid = true) {
-  const f = mesh.face(a, b), one = roof(...a), two = roof(...b);
+function exterior(mesh: ReturnType<typeof harperMesh>, a: number[], b: number[], y: number[] | number, roof: (_: number, z: number) => number, solid = true) {
+  const f = mesh.face(a, b), one = roof(...(a as [number, number])), two = roof(...(b as [number, number]));
   const count = Math.ceil(f.w / 6.6);
   f.bays(y, [one + 0.32, two + 0.32], count, "steel");
   f.bays([one + 0.32, two + 0.32], [one + 0.415, two + 0.415], count, 0x45484b);
   const l = inset(a, f.point(0, -0.096)), r = inset(b, f.point(f.w, -0.096));
   mesh.wall(r, l, [two - 0.01, one - 0.01], [two + 0.415, one + 0.415], 0x686864);
-  mesh.sheet([a, b, r, l], (x, z) => roof(x, z) + 0.415, 0x797c7f);
+  mesh.sheet([a, b, r, l], (x: number, z: number) => roof(x, z) + 0.415, 0x797c7f);
   if (solid) mesh.edge(a, b);
   return f;
 }
 
-function front(mesh) {
+function front(mesh: ReturnType<typeof harperMesh>) {
   const height = 3.57;
   const soffit = [corner, tip, [0, 0], [0, 10.6], [-0.83, 9.31], [-0.83, 1.12], [-26.69, -11.49],
     [-26.69, 7.23], [-32.05, 7.23], [-32.05, 5.83]];
@@ -76,7 +77,7 @@ function front(mesh) {
   }
 }
 
-function westWing(mesh) {
+function westWing(mesh: ReturnType<typeof harperMesh>) {
   const r = [west, ridge];
   const pool = exterior(mesh, corner, r, -0.09, folded);
   pool.cut([[3.4, 0.33], [21.86, 0.33], [21.86, 3.75], [11.72, 3.75]], "pool", 0.038);
@@ -99,7 +100,7 @@ function westWing(mesh) {
   exterior(mesh, [-67, 75.8], [-67, 73], -0.09, recreation);
 }
 
-function south(mesh) {
+function south(mesh: ReturnType<typeof harperMesh>) {
   const gym = exterior(mesh, [-67, 73], [-35.5, 73], -0.075, recreation);
   gym.cut([[0.12, 3.98], [6.84, 3.44], [10.69, 0.03], [18.47, 0.03],
     [18.47, 3.84], [11.76, 6.44], [0.12, 6.96]], "gym", 0.037);
@@ -128,7 +129,7 @@ function south(mesh) {
   corner.panel(10.38, 12.1, 0.74, 2.79, "office", 0.042);
 }
 
-function east(mesh) {
+function east(mesh: ReturnType<typeof harperMesh>) {
   const office = exterior(mesh, [0, 66], [0, 55.86], -0.065, branch);
   office.cut([[0, 0.74], [4.7, 0.74], [6.71, 1.64], [6.71, 2.79], [0, 2.79]], "office", 0.042);
   exterior(mesh, [0, 55.86], [0, 42], [4.37, 3.61], branch, false);
@@ -147,7 +148,7 @@ function east(mesh) {
   mesh.face([0, 42], [0, 10.6]).bays(-0.042, 3.61, 5, ["stacks", "reading"]);
 }
 
-function roofs(mesh) {
+function roofs(mesh: ReturnType<typeof harperMesh>) {
   const high = (-34.1 - west) / (ridge + 16.3);
   const split = -34.1 - high * 22.82;
   mesh.sheet([tip, [0, 0], [0, 6.52], [-33.23, 6.52]], folded, "deck");
@@ -155,7 +156,7 @@ function roofs(mesh) {
   mesh.sheet([[split, 6.52], [-33.23, 6.52], [-33.23, ridge], [west, ridge]], folded, "deck");
   mesh.sheet([[-18.82, 6.52], [0, 6.52], [0, ridge], [-18.82, ridge]], folded, "deck");
 
-  const shed = (_, z) => z <= 8.6 ? folded(0, z) :
+  const shed = (_: number, z: number) => z <= 8.6 ? folded(0, z) :
     z <= 22.72 ? 6.645 + (z - 8.6) * 0.27 : 9.15 + (42 - z) * (1.3074 / 19.28);
   for (const [a, b] of [[6.52, 8.6], [8.6, 22.72], [22.72, 42]]) {
     mesh.sheet([[-33.23, a], [-33.23, b], [-18.82, b], [-18.82, a]], shed, "green");
@@ -180,11 +181,11 @@ function roofs(mesh) {
     const a = courtyard[(i + 1) % 4], b = courtyard[i];
     const f = mesh.face(a, b);
     f.bays(0.03, 3.54, 2, ["reading", "office"]);
-    f.bays(3.54, [branch(...a), branch(...b)], 2, "sky");
+    f.bays(3.54, [branch(...(a as [number, number])), branch(...(b as [number, number]))], 2, "sky");
   }
 }
 
-function plant(mesh) {
+function plant(mesh: ReturnType<typeof harperMesh>) {
   for (const [a, b] of [
     [[-63.71, 41.2], [-63.71, 54.79]], [[-63.71, 54.79], [-32.29, 54.79]],
     [[-32.29, 54.79], [-32.29, 41.2]], [[-32.29, 41.2], [-63.71, 41.2]],
@@ -200,7 +201,7 @@ function plant(mesh) {
   ]) mesh.box(x, x + w, z, z + d, 8.24, h, "vent", "fans");
 }
 
-export function harperLibrary(key, data, group, edges, details, road, path) {
+export function harperLibrary(key: string, data: CityTile, group: any, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-5_-4") return data;
   const shell = harperMesh(group, edges), fine = harperMesh(group, edges);
   front(shell);

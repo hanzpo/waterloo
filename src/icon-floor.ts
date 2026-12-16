@@ -1,3 +1,5 @@
+import type { Edge } from "./types.ts";
+import type { Walls } from "./motion.ts";
 import { axes, floorWalls } from "./plan.ts";
 import { iconFrame, iconFloor } from "./icon-grade.ts";
 import { amenityHeight } from "./icon-amenity-floor.ts";
@@ -29,7 +31,7 @@ export const iconEntries = [-59.305, 58.095].map((u, i) => {
     arrival: iconFrame.point(u, 28.617),
   };
 });
-export const units = [
+export const units: [string, number, number, number, number, number][] = [
   // id, left, right, storefront, back, entrance
   ["icon-ohime", -44.31, -35.13, 27.611, 18.314, -39.763],
   ["icon-citystyle", -35.13, -25.816, 27.611, 18.314, -30.322],
@@ -54,12 +56,12 @@ for (const { u, id } of iconEntries) {
       kind: "shop",
       head: 2.307,
       finish: 0x26262c,
-    },
+    } as any,
     {
       ...iconFrame.door(id, u, 24.015, 0, 1.71, iconFloor, true),
       kind: "slide",
       vestibule: 0,
-    },
+    } as any,
   );
 }
 export const iconRegisters = {
@@ -71,7 +73,7 @@ export const iconRegisters = {
   "icon-tsujiri": [20.721, 19.889, 0],
   "icon-optical": [35.778, 24.119, Math.PI / 2],
 };
-export function iconAt(x, z) {
+export function iconAt(x: number, z: number) {
   if (x < 606 || x > 636 || z < -370 || z > -273) return;
   const [u, v] = iconFrame.local(x, z);
   // The clinic turns right after the glass vestibule. The hall directly
@@ -79,7 +81,7 @@ export function iconAt(x, z) {
   if (u > -13.471 && u < -11.305 && v < 23.111) return;
   return units.find(([, l, r, d, b]) => u > l && u < r && v > b && v <= d)?.[0];
 }
-export function lobbyAt(x, z, y) {
+export function lobbyAt(x: number, z: number, y: number) {
   if (
     x < 610 ||
     x > 637 ||
@@ -94,7 +96,7 @@ export function lobbyAt(x, z, y) {
   if (Math.abs(u) <= 6.27 && Math.abs(v) <= lobbyDepth) return tower;
 }
 
-export function iconLevel(x, z, y) {
+export function iconLevel(x: number, z: number, y: any) {
   if (y > 22.4) return amenityHeight(x, z, y);
   if (iconAt(x, z)) return iconFloor;
   const tower = lobbyAt(x, z, y);
@@ -105,7 +107,7 @@ export function iconLevel(x, z, y) {
   if (y > galleryHeight - 0.72 && v < 3.661) return galleryHeight;
   return iconFloor;
 }
-export function iconFront(id) {
+export function iconFront(id: string) {
   const p = units.find(([unit]) => unit === id);
   if (!p) return;
   const [, l, r, d, , u] = p;
@@ -119,16 +121,17 @@ export function iconFront(id) {
     walkHeight: iconFloor,
   };
 }
-export const iconSite = (name, p) =>
+export const iconSite = (name: string, p: number[][]) =>
   name === "Icon" && p.length > 0 && p[0][0] > 600 && p[0][1] < -252;
-const onIcon = ([x, z]) => x >= 600 && x <= 681 && z >= -390 && z <= -252;
-export function iconLots(p) {
+const onIcon = ([x, z]: number[]) =>
+  x >= 600 && x <= 681 && z >= -390 && z <= -252;
+export function iconLots(p: number[][]) {
   return p.length > 0 && p.every(onIcon);
 }
-export function iconWalks(t, p) {
+export function iconWalks(t: string, p: any) {
   return (
     (t === "footway" || t === "service") &&
-    p.some(([x]) => x > 612) &&
+    p.some(([x]: number[]) => x > 612) &&
     p.every(onIcon)
   );
 }
@@ -147,9 +150,10 @@ export const iconPiers = [
 // Passage through the arched gateway. The station at either end of
 // each walk is independent of the line of the vehicle bollards.
 export const portal = -0.605;
-export function iconWalls(walls) {
+export function iconWalls(walls: Walls) {
   const f = floorWalls(walls.between(-Infinity, 22.9), iconFrame);
-  const wall = (l, d, r, v) => f.add([l, d], [r, v], 0.045);
+  const wall = (l: number, d: number, r: number, v: number) =>
+    f.add([l, d], [r, v], 0.045);
   for (const [, l, r, d, b, u] of units) {
     wall(l, d, u - 1.0145, d);
     wall(u + 1.0145, d, r, d);

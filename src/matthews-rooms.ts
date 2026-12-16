@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
 import { partitions, liftDoor, office } from "./health-detail.ts";
 import { hallmanLevels } from "./hallman-floor.ts";
@@ -11,14 +12,21 @@ const cream = 0xe7e4dc,
   glass = "glass",
   bronze = 0x55443d,
   oak = 0xc5915c;
-function booth(b, x, y, z, a, label) {
+function booth(
+  b: Build,
+  x: number | string,
+  y: number,
+  z: number | string,
+  a: number,
+  label: number | string,
+) {
   office(b, x, y, z, a, String(label), 0.947);
 }
-function pod(b, x, y, z) {
+function pod(b: Build, x: number, y: number, z: number) {
   b.box(x, y + 1.746, z, 0.369, 3.512, 0.369, cream);
   b.walls.between(y - 0.112, y + 3.496).rect(x, z, 0.371, 0.371);
 }
-export function firstFloor(b, q) {
+export function firstFloor(b: Build, q: ReturnType<typeof partitions>) {
   q.x(47.203, -3.93, 16.366);
   q.x(47.513, -2.266, 2.331);
   q.z(2.337, 47.515, 52.084, glass);
@@ -82,7 +90,7 @@ export function firstFloor(b, q) {
     [26.921, "1056"],
     [30.976, "1054"],
     [32.013, "1052"],
-  ])
+  ] as [number, string][])
     booth(b, 36.415, one, v, E, n);
   for (const r of [28.137, 31.287, 34.302]) q.z(r, 32.576, 36.283);
   q.z(38.023, 36.286, 52.901);
@@ -114,12 +122,12 @@ export function firstFloor(b, q) {
     [53.191, 1033],
     [55.281, ""],
     [56.924, 1121],
-  ])
+  ] as [number, number | string][])
     booth(b, p, one, 20.459, S, id);
   for (const [r, n] of [
     [25.42, "W"],
     [29.358, "M"],
-  ])
+  ] as [number, string][])
     booth(b, 52.105, one, r, W, n);
   q.z(20.34, 52.008, 58.157);
   q.x(58.156, 17.967, 20.353);
@@ -152,7 +160,7 @@ export function firstFloor(b, q) {
     [9.534, "1100A"],
     [13.562, "1100C"],
     [16.111, "1100E"],
-  ])
+  ] as [number, number | string][])
     booth(b, 51.891, one, v, W, id);
   for (const [v, id] of [
     [8.57, 1109],
@@ -165,7 +173,7 @@ export function firstFloor(b, q) {
     booth(b, 67.841, one, v, W, id);
 }
 
-export function secondFloor(b, q) {
+export function secondFloor(b: Build, q: any) {
   // The older staff wing meets 2502 just outside the lift.
   q.z(0.121, 27.471, 47.414);
   q.z(1.493, 27.471, 47.412);
@@ -210,7 +218,7 @@ export function secondFloor(b, q) {
     [9.218, "2117"],
     [11.833, "2108"],
     [15.364, "2101"],
-  ])
+  ] as [number, string][])
     booth(b, 37.161, two, r, W, id);
   // Glass walls on the gallery side of 2216 run to a second
   // corridor. Each of the three seminar rooms has a door on both.
@@ -266,11 +274,11 @@ export function secondFloor(b, q) {
     [43.415, 2301],
     [48.209, "2301A"],
     [49.727, 2510],
-  ])
+  ] as [number, number | string][])
     booth(b, p, two, 29.582, S, id);
 }
 
-export function thirdFloor(b, q) {
+export function thirdFloor(b: Build, q: any) {
   q.x(50.268, 0.24, 18.169);
   q.z(0.246, 47.543, 52.083);
   q.z(5.123, 51.923, 68.523);
@@ -381,7 +389,7 @@ export function thirdFloor(b, q) {
     [39.945, 3036],
     [43.723, 3038],
     [46.159, 3040],
-  ])
+  ] as [number, string | number][])
     booth(b, p, three, 24.422, S, id);
   for (const [p, id] of [
     [38.568, 3041],
@@ -399,7 +407,7 @@ export function thirdFloor(b, q) {
   q.z(22.177, 35.399, 36.331);
   office(b, 35.862, three, 22.258, S, "3035", 0.822);
 }
-export function wings(b, q, i) {
+export function wings(b: Build, q: ReturnType<typeof partitions>, i: number) {
   const y = hallmanLevels[i];
   q.x(47.673, 22.166, 24.031);
   q.x(50.787, 22.175, 24.038);

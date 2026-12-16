@@ -1,3 +1,4 @@
+import type { WallEdge } from "../src/motion.ts";
 import { parseArgs } from "node:util";
 import { offlineWorld } from "./offline-world.ts";
 import { sceneRays } from "./overlaps.ts";
@@ -23,7 +24,7 @@ const { world } = await offlineWorld({
   withBuildings: true,
   cityArea: [x0, z0, x1, z1],
 });
-const rays = sceneRays(world.group, { layers: 0b101 });
+const rays = sceneRays(world.group as any, { layers: 0b101 });
 const nx = Math.floor((x1 - x0) / step) + 1;
 const nz = Math.floor((z1 - z0) / step) + 1;
 const ground = new Float32Array(nx * nz).fill(NaN);
@@ -55,7 +56,14 @@ for (let k = 0; k < nz; k++) {
   }
 }
 
-function pointToSegment(px, pz, ax, az, dx, dz) {
+function pointToSegment(
+  px: number,
+  pz: number,
+  ax: number,
+  az: number,
+  dx: number,
+  dz: number,
+) {
   const t = Math.min(
     1,
     Math.max(0, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1)),
@@ -63,8 +71,8 @@ function pointToSegment(px, pz, ax, az, dx, dz) {
   return Math.hypot(px - ax - dx * t, pz - az - dz * t);
 }
 
-function crossesWall(x, z, u, v, y) {
-  const seen = new Set();
+function crossesWall(x: number, z: number, u: number, v: number, y: number) {
+  const seen = new Set<WallEdge>();
   for (const [cx, cz] of [
     [x, z],
     [u, v],
@@ -141,7 +149,14 @@ for (let c = 0; c < visited.length; c++)
   if (!reached[c] || Math.abs(level[c] - ground[c]) > 0.6) visited[c] = 0;
 
 const seen = new Uint8Array(nx * nz);
-const regions = [];
+const regions: {
+  kind: string;
+  area: number;
+  offset: number | null;
+  box: number[];
+  at: number[];
+  surface: string | null;
+}[] = [];
 for (let start = 0; start < state.length; start++) {
   if (seen[start] || !visited[start] || !state[start]) continue;
   const kind = state[start];

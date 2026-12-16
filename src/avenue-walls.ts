@@ -2,7 +2,7 @@
 // Each row gives the low and high foot elevations, edge radius, camera
 // obstruction and one or more X/Z chains. The shelters are open at front.
 // prettier-ignore
-export const avenueWalls = [
+export const avenueWalls: [number, number, number, number, number[][]][] = [
   // PhillipJunction
   [5.165,14.455,0.205,1, [
     [596.01,163.58,596.01,163.58],

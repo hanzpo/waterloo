@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { meetingDoors, meetingLabel } from "./davis-seminar-floor.ts";
 import {
   rotundaDoors,
@@ -42,13 +44,15 @@ const windLobbies = [
 }));
 // 1512 has the wider bay at the passage. Each opening begins just
 // inside its own return. All five leaves swing into the study rooms.
-export const quietRooms = [
-  ["1512", 239.64, 242.24],
-  ["1513", 242.24, 244.132],
-  ["1514", 244.132, 245.948],
-  ["1515", 245.948, 247.79],
-  ["1516", 247.79, 249.744],
-].map(([name, left, right]) => ({
+export const quietRooms = (
+  [
+    ["1512", 239.64, 242.24],
+    ["1513", 242.24, 244.132],
+    ["1514", 244.132, 245.948],
+    ["1515", 245.948, 247.79],
+    ["1516", 247.79, 249.744],
+  ] as [string, number, number][]
+).map(([name, left, right]) => ({
   name,
   left,
   right,
@@ -121,12 +125,12 @@ export const dcDoors = [
 ].map((d) => ({ building: "DC", y: 0.046, ...d }));
 // 2832 rises towards Chemistry 2. Only feet already above the lane can
 // use this deck. The service path and the library sit immediately below it.
-function onOverpass(x, z, y) {
+function onOverpass(x: number, z: number, y: any) {
   return (
     y > 2.526 && x >= 155.987 && x <= 183.141 && z >= -84.444 && z <= -82.067
   );
 }
-export function inDavis(x, z, y = 0) {
+export function inDavis(x: number, z: number, y = 0) {
   if (onOverpass(x, z, y)) return true;
   if (z >= -35.78 && annex.surface(x, z, y) !== undefined) return true;
   if (z < -156.53 || z > -35.78) return false;
@@ -134,7 +138,7 @@ export function inDavis(x, z, y = 0) {
   if (z < -143.74 && x >= 144.92 && x < 195.075) return true;
   return (x >= 195.075 && x <= 237.404) || lectureSurface(x, z) !== undefined;
 }
-export function davisLocation(x, z, y = 0) {
+export function davisLocation(x: number, z: number, y = 0) {
   if (onOverpass(x, z, y)) return "DC 2832 · Chemistry 2 bridge";
   if (z >= -35.78) return annex.location(x, z, y);
   if (!inDavis(x, z)) return "";
@@ -195,13 +199,13 @@ for (const [, end] of studyBays)
     flight([studyX, decks[1], end - 5.315], [studyX, decks[2], end], 1.218, 24),
   );
 
-function inClub(x, z) {
+function inClub(x: number, z: number) {
   return x >= 237.248 && x <= 242.49 && z >= -50.644 && z <= -40.188;
 }
 
 // Only the strips of actual slab can support a landing. The area inside
 // the footprint also includes two-storey voids and narrower stair landings.
-function onDeck(x, z, third) {
+function onDeck(x: number, z: number, third: boolean) {
   if (x < 195.115)
     return (
       (x >= 145.118 && z >= -151.861 && z <= -149.603) ||
@@ -229,10 +233,10 @@ function onDeck(x, z, third) {
   return false;
 }
 
-export function davisSurface(x, z, y = 0) {
+export function davisSurface(x: number, z: number, y: number | Matrix4 = 0) {
   if (onOverpass(x, z, y))
     return 5.53 - 1.3 * Math.min(1, Math.max(0, (x - 161.191) / 17.639));
-  if (z >= -35.927 && z < -35.78 && y > 3) {
+  if (z >= -35.927 && z < -35.78 && (y as number) > 3) {
     const link = annex.surface(x, z, y);
     if (link !== undefined) return link;
   }
@@ -244,16 +248,16 @@ export function davisSurface(x, z, y = 0) {
   // A player descending from above can land on a tread. Someone beneath
   // the same stair must still be able to walk along the floor below it.
   let floor = decks[0];
-  if (y >= decks[2] - 0.16 && onDeck(x, z, true)) return decks[2];
-  if (y >= decks[1] - 0.16 && onDeck(x, z, false)) floor = decks[1];
+  if ((y as number) >= decks[2] - 0.16 && onDeck(x, z, true)) return decks[2];
+  if ((y as number) >= decks[1] - 0.16 && onDeck(x, z, false)) floor = decks[1];
   for (const f of openFlights) {
-    if (f.low > y + 0.15 || f.high <= floor) continue;
+    if (f.low > (y as number) + 0.15 || f.high <= floor) continue;
     const h = f.tread(x, z);
-    if (h !== undefined && h <= y + 0.15 && h > floor) floor = h;
+    if (h !== undefined && h <= (y as number) + 0.15 && h > floor) floor = h;
   }
   return floor;
 }
-export function davisWalls(walls) {
+export function davisWalls(walls: Walls) {
   annex.walls(walls);
   lowerWalls(walls);
   lectureWalls(walls);
@@ -299,7 +303,7 @@ export function davisWalls(walls) {
     for (const [layer, h] of [
       [mezz, 1],
       [third, 2],
-    ]) {
+    ] as [Walls, number][]) {
       let a = -146.963;
       for (const z of landings) {
         const lo = z + (h === 1 ? -0.71 : 7.358);

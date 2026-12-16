@@ -1,3 +1,6 @@
+import type { ringPaving } from "./ring-paving.ts";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { textures as t } from "./build.ts";
 import { seagramPoint as point } from "./seagram-east.ts";
 import { bayPoint, courtRows } from "./uwp-parking.ts";
@@ -5,18 +8,22 @@ import { bayPoint, courtRows } from "./uwp-parking.ts";
 // Stations are measured along Seagram, then back from its centreline.
 // The three south ends share the actual driveway cuts on SeagramLot and
 // GraniteClub. All the rows north of these returns belong to the courts.
-export function courtDrives(p, accessible) {
-  const path = (pts) => pts.map(([u, v]) => point(u, v));
-  const lane = (pts) => p.slab(path(pts), t.road, 0.017);
-  const walk = (pts, w = 2.29, h = 0.043) => p.stripe(path(pts), w, t.path, h);
-  const edge = (pts, side = 1) =>
+export function courtDrives(
+  p: ReturnType<typeof ringPaving>,
+  accessible: MeshStandardMaterial,
+) {
+  const path = (pts: number[][]) => pts.map(([u, v]) => point(u, v));
+  const lane = (pts: number[][]) => p.slab(path(pts), t.road, 0.017);
+  const walk = (pts: number[][], w = 2.29, h = 0.043) =>
+    p.stripe(path(pts), w, t.path, h);
+  const edge = (pts: number[][], side = 1) =>
     p.curb(
       pts.map(([u, v, h]) => [...point(u, v), h]),
       side,
     );
-  const white = (pts, w = 0.112, h = 0.032) =>
+  const white = (pts: number[][], w = 0.112, h = 0.032) =>
     p.stripe(path(pts), w, p.white, h);
-  const hatch = (u, v, w, h) => {
+  const hatch = (u: number, v: number, w: number, h: number) => {
     const width = 0.091;
     for (let i = 0; i < w + h * 0.47; i += 0.786) {
       const a = Math.max(0, (i - w) / 0.47),
@@ -32,7 +39,7 @@ export function courtDrives(p, accessible) {
         );
     }
   };
-  const badge = (u, v, turn = 0) =>
+  const badge = (u: number, v: number, turn = 0) =>
     p.decal(...point(u, v), 0.20718 + turn, 1.54, 1.759, 0, 0.047, accessible);
 
   // Wilmot loading lane to the rail side of CMH. The two ends of
@@ -220,10 +227,10 @@ export function courtDrives(p, accessible) {
 
 // Asymmetric black parking heads at the south walk and the parking
 // islands. Their small concrete plinths sit on the same ground as cars.
-export function courtFixtures(b, ground) {
+export function courtFixtures(b: Build, ground: (x: any, z: any) => any) {
   const graphite = 0x25272a,
     angle = 0.20718;
-  const post = (u, v) => {
+  const post = (u: number, v: number) => {
     const [x, z] = point(u, v);
     const y = ground(x, z) ?? 0;
     b.walls.between(y - 0.25, y + 3.033).add([x, z], [x, z], 0.128, false);
@@ -300,7 +307,12 @@ export function courtFixtures(b, ground) {
   );
   const [a, Y, d] = post(216.463, -15.961);
   b.box(a, Y + 1.323, d, 0.059, 2.784, 0.059, 0x989c99, angle);
-  const octagon = (g, w, h, front) => {
+  const octagon = (
+    g: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    front: boolean,
+  ) => {
     g.fillStyle = front ? "#d64434" : "#969895";
     g.beginPath();
     for (let i = 0; i < 8; i++) {

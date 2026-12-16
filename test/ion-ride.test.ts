@@ -1,3 +1,5 @@
+import type { Run } from "../src/ion.ts";
+import type { Car } from "../src/types.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -35,21 +37,23 @@ const { world } = await offlineWorld({
 });
 const { track } = world;
 const data = JSON.parse(
-  readFileSync(new URL("../public/campus.json", import.meta.url)),
+  readFileSync(new URL("../public/campus.json", import.meta.url)) as any,
 );
 const lines = [railLine(data.rail, -6.5), railLine(data.rail, 0)];
 const dt = 1 / 60,
   idle = { x: 0, y: 0 };
 const camera = new PerspectiveCamera();
 const oldSelf = globalThis.self;
-globalThis.self = globalThis;
+globalThis.self = globalThis as any;
 try {
   const parser = new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
-    .setKTX2Loader({ load: (_, done) => done(new Texture()) });
+    .setKTX2Loader({
+      load: (_: any, done: any) => done(new Texture() as any),
+    } as any);
   let loads = 0;
   const loader = {
-    loadAsync(path) {
+    loadAsync(path: any) {
       assert.equal(path, "/art/ION-504.glb");
       ++loads;
       const bytes = readFileSync(new URL("../public" + path, import.meta.url));
@@ -73,23 +77,28 @@ const sites = {
   willis,
   square,
 };
-function at(direction, stop) {
+function at(direction: number, stop: string) {
   const uw = direction > 0 ? 0 : northArrival;
   if (stop === "uw") return uw;
   const park = parkTime(lines[direction > 0 ? 0 : 1]);
   const route = stop === "willis" ? 192.5 : stop === "square" ? 162.5 : 0;
   return uw + direction * (park + route);
 }
-function place(direction, stop, door, offset = 0) {
+function place(
+  direction: number,
+  stop: string,
+  door: { car: number; z: number; center: number; width: number },
+  offset = 0,
+) {
   const p = new Player();
-  const site = sites[stop];
+  const site = sites[stop as keyof typeof sites];
   p.place(
     ...site.point(site.centre + door.center + offset, -1.776 * direction),
     0,
   );
   return p;
 }
-function frame(p, t, input = idle, yaw = 0) {
+function frame(p: Player, t: number, input = idle, yaw = 0) {
   track(dt, p, null, t);
   if (p.ion) {
     track.step(p, dt, input, yaw);
@@ -101,13 +110,13 @@ function frame(p, t, input = idle, yaw = 0) {
   }
 }
 const forward = { x: 0, y: 1 };
-function approachYaw(dir, stop) {
-  const locate = sites[stop].point;
+function approachYaw(dir: number, stop: string) {
+  const locate = sites[stop as keyof typeof sites].point;
   const [x, z] = locate(16),
     [u, v] = locate(16, dir);
   return Math.atan2(u - x, v - z);
 }
-function walk(p, t, yaw, input = forward) {
+function walk(p: Player, t: number, yaw: number, input = forward) {
   const { x, y, z } = p;
   if (p.ion) frame(p, t, input, yaw);
   else {
@@ -117,7 +126,13 @@ function walk(p, t, yaw, input = forward) {
   }
   assert.ok(Math.hypot(p.x - x, p.z - z, p.y - y) < 0.048, "sill continuity");
 }
-function board(direction, stop, door, offset = 0, tapped = true) {
+function board(
+  direction: number,
+  stop: string,
+  door: { car: number; z: number; center: number; width: number },
+  offset = 0,
+  tapped = true,
+) {
   const p = place(direction, stop, door, offset);
   const t = at(direction, stop),
     yaw = approachYaw(direction, stop);
@@ -139,12 +154,12 @@ function board(direction, stop, door, offset = 0, tapped = true) {
   return { p, t };
 }
 
-function walkOut(p, t, dir, stop) {
+function walkOut(p: Player, t: number, dir: number, stop: string) {
   const yaw = approachYaw(-dir, stop);
   for (let i = 0; i < 140 && p.ion; i++) walk(p, t, yaw);
   assert.ok(!p.ion, "still on train " + [p.ion?.x, p.ion?.z, dir, stop]);
   assert.ok(p.speed > 0.5 && Math.hypot(p.vx, p.vz) > 0.5);
-  const [, r] = sites[stop].location(p.x, p.z);
+  const [, r] = sites[stop as keyof typeof sites].location(p.x, p.z);
   assert.ok(Math.abs(r + dir * 2.18) < 0.04);
   assert.ok(Math.abs(p.y - groundY(p.x, p.z)) < 1e-5);
   assert.ok(!world.walls.blocked(p, 0.31));
@@ -172,7 +187,7 @@ test("The park island and all Park and Uptown readers use the model datum", () =
         0.17,
       );
       ray.layers.enableAll();
-      const top = ray.intersectObject(asset)[0];
+      const top: any = ray.intersectObject(asset)[0];
       assert.ok(
         top && Math.abs(top.point.y - y) < 0.015,
         [s, k, y, top?.point.y].join(),
@@ -191,10 +206,22 @@ test("The park island and all Park and Uptown readers use the model datum", () =
     assert.ok(tapCard(p, reader));
     let n = 0;
     for (let i = 0; i < 180 && p.tap; i++) {
-      advanceTap(p, dt, groundY, (r) => {
-        track.validate(r);
-        n++;
-      });
+      advanceTap(
+        p,
+        dt,
+        groundY,
+        (r: {
+          machine: boolean;
+          x: any;
+          z: any;
+          y: number;
+          nx: number;
+          nz: number;
+        }) => {
+          track.validate(r);
+          n++;
+        },
+      );
       assert.ok(
         !world.walls.blocked(p, 0.31),
         [reader.x, reader.z, p.x, p.z].join(),
@@ -207,7 +234,7 @@ test("The park island and all Park and Uptown readers use the model datum", () =
 test("All 24 station doorways meet the boarding strips and preserve walking velocity", () => {
   for (const direction of [-1, 1]) {
     for (const stop of ["uw", "park", direction > 0 ? "willis" : "square"]) {
-      const site = sites[stop];
+      const site = sites[stop as keyof typeof sites];
       for (const door of ionDoors) {
         const { p, t } = board(direction, stop, door, 0.179);
         const [x, z] = site.point(site.centre + door.center, -1.99 * direction);
@@ -219,10 +246,10 @@ test("All 24 station doorways meet the boarding strips and preserve walking velo
         const [s, r] = site.location(v.x, v.z);
         assert.ok(Math.abs(s - door.center - site.centre) < 0.002);
         assert.ok(Math.abs(r + 3.81 * direction) < 0.002);
-        if (site.direction) {
+        if ((site as any).direction) {
           const model = world.group.getObjectByName(
             site === willis ? "ION-Willis" : "ION-Square",
-          );
+          )!;
           model.updateWorldMatrix(true, true);
           const ray = new Raycaster(
             new Vector3(x, p.y + 0.07, z),
@@ -233,7 +260,7 @@ test("All 24 station doorways meet the boarding strips and preserve walking velo
           ray.layers.enableAll();
           const hit = ray.intersectObject(model)[0];
           assert.ok(hit && Math.abs(hit.point.y - p.y) < 0.01);
-          assert.equal(hit.object.material.name, "Tactile black");
+          assert.equal((hit.object as any).material.name, "Tactile black");
         }
         walkOut(p, t, direction, stop);
       }
@@ -276,11 +303,11 @@ test("Driving, seated or busy states cannot attach to a train", () => {
   const { x, z } = p;
   frame(p, 0);
   for (const prop of ["car", "down", "tap", "seated", "hop"]) {
-    p[prop] = true;
+    (p as any)[prop] = true;
     [p.x, p.z] = point(boardingCentre + ionDoors[1].center, -2.2);
     track.cross(p, x, z);
     assert.ok(!p.ion);
-    p[prop] = null;
+    (p as any)[prop] = null;
   }
 });
 
@@ -290,10 +317,10 @@ test("Both directions stop, sit, ride the bend, stand and alight on the next pla
     [-1, "park", "uw"],
     [1, "park", "willis"],
     [-1, "square", "park"],
-  ]) {
+  ] as [number, string, string][]) {
     let { p, t } = board(dir, origin, ionDoors[dir > 0 ? 2 : 3]);
     assert.equal(track.prompt(p)?.label, "Sit down");
-    track.prompt(p).use();
+    track.prompt(p)!.use();
     for (let j = 0; j < 168; j++) {
       t += dt;
       frame(p, t);
@@ -313,7 +340,7 @@ test("Both directions stop, sit, ride the bend, stand and alight on the next pla
       assert.equal(p.speed, 0);
     }
     assert.equal(track.prompt(p)?.label, "Stand up");
-    track.prompt(p).use();
+    track.prompt(p)!.use();
     for (let i = 0; i < 46; i++) {
       t += dt;
       frame(p, t);
@@ -337,7 +364,7 @@ test("Both directions stop, sit, ride the bend, stand and alight on the next pla
 
 test("A held landscape stick traverses the gangways and never steps into a moving doorway", () => {
   const { p, t } = board(1, "uw", ionDoors[3]);
-  const seen = new Set();
+  const seen = new Set<number>();
   for (let i = 0; i < 1090; i++) {
     const r = p.ion;
     const car = r.trip.model.cars[2];
@@ -356,7 +383,7 @@ test("Staying aboard crosses each map boundary under blackout and returns to the
   for (const direction of [1, -1]) {
     const stop = direction > 0 ? "park" : "uw";
     let { p, t } = board(direction, stop, ionDoors[1]);
-    const seen = new Set();
+    const seen = new Set<any>();
     const origin = p.ion.trip;
     let turn = 0,
       arrived = false;
@@ -394,7 +421,7 @@ test("Every scheduled trip has coupled sections through the full service cycle",
         assert.ok(
           Math.abs(joints[j].distanceTo(joints[j + 1]) - ionLengths[j]) < 1e-5,
         );
-      if (trip.open > 0) assert.ok(trip.stop);
+      if (trip.open! > 0) assert.ok(trip.stop);
     }
     for (let k = 0; k < trips.length; k++)
       for (let j = k + 2; j < trips.length; j += 2) {
@@ -413,7 +440,7 @@ test("Park crossings have a continuous raised deck up to both ramps and clear wa
   const walker = new Player();
   for (const end of [0, parkLength]) {
     const s = end ? end + 2.861 : -2;
-    let last;
+    let last!: number;
     for (let r = -9.35; r <= 9.35; r += 0.025) {
       const [x, z] = parkPoint(s, r);
       walker.place(x, z, 0);
@@ -508,8 +535,8 @@ test("The closest train controls the model when two same-direction trips are in 
     const trips = track.trips.filter((t) => t.direction === direction);
     const clock = direction > 0 ? phase : northArrival + 2 * headway - phase;
     track(0, null, null, clock);
-    const a = trips.find((t) => Math.abs(t.phase - phase) < 0.01);
-    const b = trips.find((t) => Math.abs(t.phase - phase + headway) < 0.01);
+    const a = trips.find((t) => Math.abs(t.phase - phase) < 0.01)!;
+    const b = trips.find((t) => Math.abs(t.phase - phase + headway) < 0.01)!;
     for (const side of [0.46, 0.54]) {
       const eye = a.position.clone().lerp(b.position, side);
       assert.ok(
@@ -529,12 +556,14 @@ test("Both trains clear William before transferring at the Allen approach", () =
   for (const [trip, t, x, z] of [
     [south, 350 - dt, 1070.45, 1795.12],
     [north, 350 + dt, 1179, 1746],
-  ]) {
+  ] as [Run, number, number, number][]) {
     trip.sample(t);
     assert.equal(trip.fade, 1);
     assert.ok(trip.distance + halfLength <= trip.line.length);
     for (const joint of trip.solve(trip.distance + halfLength)) {
-      assert.ok(Math.hypot(joint.x - x, joint.z - z) > 200);
+      assert.ok(
+        Math.hypot(joint.x - (x as number), joint.z - (z as number)) > 200,
+      );
       assert.equal(groundY(joint.x, joint.z), 0.025);
     }
   }

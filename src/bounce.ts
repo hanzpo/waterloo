@@ -1,3 +1,4 @@
+import type { Car, SceneMesh } from "./types.ts";
 import { asset } from "./asset.ts";
 import * as T from "three";
 import { volumes } from "./light-zones.ts";
@@ -5,12 +6,12 @@ import { volumes } from "./light-zones.ts";
 // A local irradiance field covers the architecture and moving characters.
 // It is streamed on approach. At most two filtered texture lookups, independent of the
 // number of fixtures. Direct light and character shadows are still dynamic.
-async function field(name, { size }) {
+async function field(name: string, { size }: { size: number[] }) {
   const r = await fetch(asset("/art/" + name + ".volume"));
   if (!r.ok) throw Error("missing volume " + name);
   const data = new Uint8Array(
     await new Response(
-      r.body.pipeThrough(new DecompressionStream("gzip")),
+      r.body!.pipeThrough(new DecompressionStream("gzip")),
     ).arrayBuffer(),
   );
   if (data.byteLength !== 2 * size[0] * size[1] * size[2])
@@ -53,8 +54,8 @@ const shading = `
    reflectedLight.indirectSpecular*=mix(1.,min(1.14,light.g)*bounceGain,blend);
  }
 `;
-export function bounce(scene) {
-  const uniforms = { bounceGain: { value: 1 } };
+export function bounce(scene: T.Scene) {
+  const uniforms: any = { bounceGain: { value: 1 } };
   const slots = ["A", "B"].map((id) => {
     const grid = { value: null },
       lo = { value: new T.Vector3() },
@@ -66,8 +67,8 @@ export function bounce(scene) {
     uniforms["weight" + id] = weight;
     return { grid, lo, size, weight, zone: null, fade: 0 };
   });
-  const registered = new WeakSet();
-  const register = (root) =>
+  const registered = new WeakSet<T.MeshStandardMaterial>();
+  const register = (root: T.Scene) =>
     root.traverse((o) => {
       const m = o.material;
       if (!m?.isMeshStandardMaterial || registered.has(m) || o.userData.tree)
@@ -94,7 +95,17 @@ export function bounce(scene) {
     d: 0,
     retry: 0,
   }));
-  function load(slot, zone) {
+  function load(
+    slot: {
+      grid: { value: null };
+      lo: { value: T.Vector3 };
+      size: { value: T.Vector3 };
+      weight: { value: number };
+      zone: null;
+      fade: number;
+    },
+    zone: any,
+  ) {
     slot.zone = zone;
     field(zone.name, zone.bounds)
       .then((grid) => {
@@ -104,19 +115,29 @@ export function bounce(scene) {
         }
         slot.lo.value.fromArray(zone.bounds.lo);
         slot.size.value.fromArray(zone.bounds.hi).sub(slot.lo.value);
-        slot.grid.value = grid;
+        slot.grid.value = grid as any;
       })
-      .catch((e) => {
+      .catch((e: number) => {
         if (slot.zone === zone) slot.zone = null;
         zone.retry = performance.now() + 30000;
         console.warn("Using ambient light in " + zone.name, e);
       });
   }
-  const update = (p, inside, dt) => {
+  const update = (p: Car, inside: any, dt: number) => {
     uniforms.bounceGain.value = 1 / Math.max(0.05, scene.environmentIntensity);
     if (!window.DecompressionStream) return;
-    let closest = null,
-      second = null;
+    let closest: {
+        name: string;
+        bounds: { lo: number[]; hi: number[]; size: number[]; datum?: number };
+        d: number;
+        retry: number;
+      } | null = null,
+      second: {
+        name: string;
+        bounds: { lo: number[]; hi: number[]; size: number[]; datum?: number };
+        d: number;
+        retry: number;
+      } | null = null;
     const now = performance.now();
     for (const zone of zones) {
       const { lo, hi } = zone.bounds;
@@ -138,7 +159,7 @@ export function bounce(scene) {
           : Math.max(0, s.fade - dt * 3.85);
       s.weight.value = inside ? 0 : s.fade;
       if (!used && s.zone && !s.fade) {
-        s.grid.value?.dispose();
+        (s.grid.value as any)?.dispose();
         s.grid.value = null;
         s.zone = null;
       }

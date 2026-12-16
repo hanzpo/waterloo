@@ -1,3 +1,4 @@
+import type { Frame } from "./plan.ts";
 import { axes, onPlan } from "./plan.ts";
 
 // Along Victoria towards King, measured from the Route 6 layover.
@@ -5,7 +6,7 @@ export const central = axes(2398.44, 3482.93, 0.74777405);
 export const seat = [-0.24, 10.76];
 export const deck = 0.11;
 export const drop = 0.034;
-export const kerb = (u) =>
+export const kerb = (u: number) =>
   u < -1.27 ? 1.58593 - 0.010031 * u : 1.58642 - 0.009642 * u;
 
 // Station, building-side edge, elevation. The shelter sits in the recess at 1 Victoria.
@@ -47,9 +48,9 @@ export const link = [
   south.point(kingWalk[0][0], kingWalk[0][2]), south.point(kingWalk[0][0], kingWalk[0][1]),
 ];
 
-function kingLevel(x, z, frame, rows) {
+function kingLevel(x: number, z: number, frame: Frame, rows: number[][]) {
   const [u, d] = frame.local(x, z);
-  if (u < rows[0][0] || u > rows.at(-1)[0]) return;
+  if (u < rows[0][0] || u > rows.at(-1)![0]) return;
   for (let i = 1; i < rows.length; i++) {
     const [b, l, r, h] = rows[i];
     if (u > b) continue;
@@ -60,7 +61,7 @@ function kingLevel(x, z, frame, rows) {
   }
 }
 
-export function centralLevel(x, z) {
+export function centralLevel(x: number, z: number) {
   if (x < 2375 || x > 2455 || z < 3470 || z > 3521) return;
   if (x > 2421) {
     const level = kingLevel(x, z, north, island) ?? kingLevel(x, z, south, kingWalk);
@@ -80,7 +81,7 @@ export function centralLevel(x, z) {
   }
 }
 
-export function centralSeatNear(x, z, y) {
+export function centralSeatNear(x: number, z: number, y: number) {
   if (x < 2403 || x > 2408 || z < 3488 || z > 3493 || Math.abs(y - deck) > 0.1) return;
   const [u, d] = central.local(x, z);
   if (Math.abs(u - seat[0]) > 0.91 || d > seat[1] || d < seat[1] - 1.15) return;

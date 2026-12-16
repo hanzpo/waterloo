@@ -21,7 +21,7 @@ export const patio = {
   base: 0.028, floor: 3.916,
 };
 
-export function kingUptownLevel(x, z, height = 0) {
+export function kingUptownLevel(x: number, z: number, height = 0) {
   if (x < 1273 || x > 1384 || z < 1104 || z > 1229) return;
   if (x > 1336) {
     if (z < 1141 || z > 1188) return;

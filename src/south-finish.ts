@@ -1,3 +1,5 @@
+import type { SceneMesh } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 
@@ -30,7 +32,7 @@ const courses = [
   "121121222211",
   "333333444333",
 ];
-function pathPavers(textures) {
+function pathPavers(textures: Record<string, MeshStandardMaterial>) {
   const palette = ["", "#89827f", "#99958e", "#a7a398", "#b9ac99", "#d5c7ab"];
   const tile = canvas(768, 768, (g) => {
     g.fillStyle = "#6e665a";
@@ -39,7 +41,7 @@ function pathPavers(textures) {
       const x = i * 32;
       for (let j = -1; j < 12; j++) {
         const y = j * 64 + (i % 2) * 32;
-        g.fillStyle = palette[row[(j + 12) % 12]];
+        g.fillStyle = palette[(row as any)[(j + 12) % 12]];
         g.fillRect(x + 1, y + 1, 31, 63);
         g.fillStyle = "rgba(255,245,210,.31)";
         g.fillRect(x + 1, y + 1, 30, 1);
@@ -62,24 +64,126 @@ function pathPavers(textures) {
 // All the paint and paving on this site use a common plane in metres.
 // Keeping the aggregate in register on both sides of the lines makes
 // the underlying texture visible through the faded areas of the paint.
-const ground = {
-  cedar: ["wood", 0.91, 0.873, 0.763, 0.372],
-  road: ["road", 1.17, 1.14, 1.16, 0.38],
-  parking: ["road", 1.518, 1.432, 1.417, 0.37],
-  "dark roll": ["road", 0.833, 0.812, 0.854, 0.413],
-  kerb: ["stone", 2.496, 2.482, 2.863, 0.216],
-  concrete: ["pebbled", 2.954, 3.112, 3.731, 0.26],
-  island: ["pebbled", 2.395, 2.43, 2.965, 0.277],
-  cycleway: ["path", 1.39, 1.39, 1.48, 0.228],
-  walk: ["path", 1.64, 1.789, 1.967, 0.451],
-  formwork: ["pebbled", 2.46, 2.559, 3.028, 0.375],
-  stone: ["pebbled", 2.974, 2.851, 2.871, 0.379],
-  quarried: ["stone", 2.738, 2.782, 3.072, 0.356],
-  split: ["stone", 1.731, 1.662, 1.842, 0.294],
-  square: ["herring", 4.74, 5.23, 6.49, 0.351],
-  gneiss: ["streambed", 1.104, 1.098, 1.08, 0.63],
-  bed: ["humus", 0.823, 0.772, 0.761, 0.596],
-  rough: ["streambed", 1.66, 1.78, 1.853, 0.545],
+const ground: Record<string, [string, number, number, number, number]> = {
+  cedar: ["wood", 0.91, 0.873, 0.763, 0.372] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  road: ["road", 1.17, 1.14, 1.16, 0.38] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  parking: ["road", 1.518, 1.432, 1.417, 0.37] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "dark roll": ["road", 0.833, 0.812, 0.854, 0.413] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  kerb: ["stone", 2.496, 2.482, 2.863, 0.216] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  concrete: ["pebbled", 2.954, 3.112, 3.731, 0.26] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  island: ["pebbled", 2.395, 2.43, 2.965, 0.277] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  cycleway: ["path", 1.39, 1.39, 1.48, 0.228] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  walk: ["path", 1.64, 1.789, 1.967, 0.451] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  formwork: ["pebbled", 2.46, 2.559, 3.028, 0.375] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  stone: ["pebbled", 2.974, 2.851, 2.871, 0.379] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  quarried: ["stone", 2.738, 2.782, 3.072, 0.356] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  split: ["stone", 1.731, 1.662, 1.842, 0.294] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  square: ["herring", 4.74, 5.23, 6.49, 0.351] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  gneiss: ["streambed", 1.104, 1.098, 1.08, 0.63] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  bed: ["humus", 0.823, 0.772, 0.761, 0.596] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
+  rough: ["streambed", 1.66, 1.78, 1.853, 0.545] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+  ],
 };
 const paint = new Set([
   "traffic white",
@@ -91,7 +195,11 @@ const paint = new Set([
   "old parking paint",
 ]);
 
-export function finishSouthRing(mesh, name, textures) {
+export function finishSouthRing(
+  mesh: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   if (name === "Shelter vision") {
     const glass = textures.insideGlass.clone();
     glass.name = name;

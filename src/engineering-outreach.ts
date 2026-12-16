@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import { robohub } from "./engineering-robohub.ts";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import * as T from "three";
@@ -11,7 +12,12 @@ import {
   projector,
   display,
 } from "./engineering-furniture.ts";
-import { studioChair, maple, wheels, powerPoint } from "./engineering-ground.ts";
+import {
+  studioChair,
+  maple,
+  wheels,
+  powerPoint,
+} from "./engineering-ground.ts";
 import { studyTables } from "./engineering-study.ts";
 import {
   outreach,
@@ -29,10 +35,27 @@ const half = Math.PI / 2,
   steel = 0xabaeb0,
   ivory = 0xedece5;
 const plate = new T.PlaneGeometry();
-function outlet(b, x, y, z, a) {
+function outlet(b: Build, x: number, y: number, z: number, a: number) {
   b.shape(plate, x, y, z, 0.121, 0.078, 1, 0xffffff, a, 0, 0, powerPoint());
 }
-function classroom(b, group) {
+export interface Group {
+  name: string;
+  tables: any;
+  table: (
+    x: number,
+    z: number,
+    w: number,
+    d: number,
+    turned: boolean,
+    places: number,
+    sides: number[],
+    approach?: number,
+    finish?: string,
+    omit?: number[],
+  ) => void;
+}
+
+function classroom(b: Build, group: Group) {
   const right = group === senior;
   const s = right ? 1 : -1;
   const z = right ? 19.038 : 11.515;
@@ -133,7 +156,7 @@ function classroom(b, group) {
   );
   b.box(0.267, 0.068, z, 0.038, 0.134, 4.356, 0x555457);
 }
-function study(b) {
+function study(b: Build) {
   // Computer positions in the perimeter carrels. The post, bevel
   // and camera sit on the same side as the user at either end.
   for (const { x, z, span, depth, s, c, screen } of carrels) {
@@ -245,14 +268,14 @@ function study(b) {
   b.sign(12.174, 2.019, 5.413, 0.411, 0.142, 0, "1302");
   wallClock(b, 9.501, 2.119, 3.251, half);
 }
-export function engineeringOutreach(world) {
+export function engineeringOutreach(world: World | Build) {
   for (const [name, draw, x, z, range] of [
-    ["1327", (b) => classroom(b, junior), 4.684, 11.855, 32],
-    ["1331", (b) => classroom(b, senior), 4.684, 18.968, 35],
+    ["1327", (b: Build) => classroom(b, junior), 4.684, 11.855, 32],
+    ["1331", (b: Build) => classroom(b, senior), 4.684, 18.968, 35],
     ["1302", study, 13.449, -1.454, 36],
     ["1414", cafe, 37.617, 28.412, 31],
     ["1339", robohub, 21.411, 17.996, 38],
-  ]) {
+  ] as [string, (b: Build) => void, number, number, number][]) {
     const b = new Build(Infinity);
     draw(b);
     const room = addRoom(world, b, outreach, "E7 " + name, x, z, range);
@@ -262,7 +285,7 @@ export function engineeringOutreach(world) {
 
 const pillow = new RoundedBoxGeometry(1, 1, 1, 1, 0.14);
 // The low backs next to the café window use a red geometric weave.
-let weave;
+let weave: T.MeshStandardMaterial;
 function upholstery() {
   return (weave ??= new T.MeshStandardMaterial({
     map: canvas(384, 64, (g, w, h) => {
@@ -288,7 +311,7 @@ function upholstery() {
   }));
 }
 const oakCafe = new T.CylinderGeometry(0.488, 0.488, 0.041, 24);
-function cafe(b) {
+function cafe(b: Build) {
   // The two broad lounge seats turn away from the café glass. The
   // dark steel base is tucked well in under the upholstered bench.
   for (const z of sofas) {

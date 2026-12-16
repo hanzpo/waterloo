@@ -1,3 +1,7 @@
+import type { Point } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { ringPaving } from "./ring-paving.ts";
 import { PI, textures as t } from "./build.ts";
 import { eastGrade, tutteCrossing } from "./east-grade.ts";
 import { crossingFrame } from "./track-crossings.ts";
@@ -7,10 +11,18 @@ import { interpolate } from "./ring-paving.ts";
 // shared red crossing. Work from the four edges of the actual deck.
 const { at } = crossingFrame(tutteCrossing);
 const half = tutteCrossing[4] / 2;
-export function atDeck(side, v) {
+export function atDeck(side: number, v: number) {
   return at(side * half, v);
 }
-export function zebra(p, a, c, d, e, count, w) {
+export function zebra(
+  p: ReturnType<typeof ringPaving>,
+  a: number[],
+  c: number[],
+  d: number[],
+  e: number[],
+  count: number,
+  w: number,
+) {
   p.line(a, c, 0.092);
   p.line(d, e, 0.092);
   for (let i = 0; i < count; i++) {
@@ -18,12 +30,39 @@ export function zebra(p, a, c, d, e, count, w) {
     p.line(interpolate(a, c, u), interpolate(d, e, u), w, p.white, 0.032);
   }
 }
-const xy = (points) => points.map(([x, z]) => [x, z]);
+const xy = (points: any[]) => points.map(([x, z]) => [x, z]);
 
-export function tutteJunction(b, p, sw, se, startWalk) {
+export function tutteJunction(
+  b: Build,
+  p: ReturnType<typeof ringPaving>,
+  sw: [number, number],
+  se: [number, number],
+  startWalk: [number, number],
+) {
   const { slab, curb, band, line, stripe, yellow } = p;
-  const platform = (q) => slab(q, t.path, 0.037);
-  const brick = (q) => slab(q, t.court, 0.036);
+  const platform = (
+    q:
+      | number[][]
+      | [number, number][]
+      | Point[]
+      | (number[] | undefined)[]
+      | [
+          number[] | Point,
+          number[] | Point,
+          number[] | Point,
+          number[] | Point,
+          (number[] | Point | undefined)?,
+          (Point | undefined)?,
+          (number[] | Point | undefined)?,
+          (number[] | Point | undefined)?,
+          (Point | undefined)?,
+          (Point | undefined)?,
+          (Point | undefined)?,
+          (Point | undefined)?,
+          (Point | undefined)?,
+        ],
+  ) => slab(q, t.path, 0.037);
+  const brick = (q: number[][]) => slab(q, t.court, 0.036);
   // Northern lane. The bus turning area is wider than the road beside
   // General Services, and the painted shoulder stops before the turn.
   const w = [
@@ -132,7 +171,7 @@ export function tutteJunction(b, p, sw, se, startWalk) {
     [265.14, -187.436],
     walk[2],
     [268.122, -191.81],
-    w.at(-1),
+    w.at(-1)!,
     ...xy(nw).slice(0, -1).reverse(),
     [230.614, -182.919],
   ]);
@@ -251,7 +290,7 @@ export function tutteJunction(b, p, sw, se, startWalk) {
     [284.232, -188.928, -1.055, 1.925, dark],
     [286.391, -185.82, -0.529, 1.926, dark],
     [285.781, -172.297, 0.965, 1.719, yellow],
-  ]) {
+  ] as [number, number, number, number, MeshStandardMaterial][]) {
     const dx = l * 0.5 * Math.cos(a),
       dz = -l * 0.5 * Math.sin(a);
     line([x - dx, z - dz], [x + dx, z + dz], 0.494, m, 0.047);
@@ -273,7 +312,7 @@ export function tutteJunction(b, p, sw, se, startWalk) {
     line([x - dx, z - dz], [x + dx, z + dz], 0.483, dark, 0.056);
   }
 }
-function stopPosts(b) {
+function stopPosts(b: Build) {
   // The northern and western approaches use independent poles. Keep the
   // street blades on the far side of the tactile pads.
   for (const [x, z, a, name] of [
@@ -285,7 +324,7 @@ function stopPosts(b) {
     [448.617, -188.131, PI / 2],
     [429.346, -198.15, PI],
     [439.447, -167.209, -0.014],
-  ]) {
+  ] as [number, number, number, string?][]) {
     const y = eastGrade(x, z) ?? 0;
     b.box(x, y + 1.368, z, 0.056, 2.699, 0.053, 0x8e9896, a);
     // Opaque galvanized reverse. The double-sided printed sheet must

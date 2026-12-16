@@ -30,10 +30,17 @@ const seats = [
   });
 });
 
-export function cityHallSeatNear(x, z, y) {
+export function cityHallSeatNear(x: number, z: number, y: number) {
   if (x < 1355 || x > 1375 || z < 1590 || z > 1611 || Math.abs(y - 0.16) > 0.27)
     return;
-  let closest;
+  let closest!: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach: number[];
+  };
   let distance = 0.61 ** 2;
   for (const seat of seats) {
     const [u, v] = seat.approach;

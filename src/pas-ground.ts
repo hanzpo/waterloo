@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { pasWest } from "./pas-west.ts";
 import { ground, bridge, rect } from "./pas-plan.ts";
 import { groundPas, pasGrade, pasCut, courtsOutsideB } from "./pas-grade.ts";
@@ -6,10 +8,21 @@ import { textures as t } from "./build.ts";
 import { stairEdges } from "./levels.ts";
 import { staircase } from "./staircase.ts";
 
-export function pasGround(b, data) {
+export function pasGround(b: Build, data: Campus) {
   groundPas(b, pasCut, t.grass, [courtsOutsideB], -0.025);
   pasWest(b);
-  const slab = (q, h = 0.015, m = t.path) => groundPas(b, q, m, [], h);
+  const slab = (
+    q:
+      | number[][]
+      | [
+          [number, number],
+          [number, number],
+          [number, number],
+          [number, number],
+        ],
+    h = 0.015,
+    m = t.path,
+  ) => groundPas(b, q, m, [], h);
   slab(
     [
       [-108.972, 384.317],

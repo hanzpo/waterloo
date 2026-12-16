@@ -1,3 +1,5 @@
+import type { Campus, Point } from "./types.ts";
+import type { Build } from "./build.ts";
 import {
   drawYard,
   modernCut,
@@ -16,7 +18,13 @@ import { stairEdges } from "./levels.ts";
 const [one, two] = modernLevels;
 const bronze = 0x483b31;
 
-function retain(b, a, c, y, h = y) {
+function retain(
+  b: Build,
+  a: Point | number[],
+  c: Point | number[],
+  y: number,
+  h = y,
+) {
   b.face(
     [
       [...a.slice(0, 1), y - 0.023, a[1]],
@@ -34,7 +42,7 @@ function retain(b, a, c, y, h = y) {
   );
   b.walls.between(-3.177, Math.max(y, h) - 0.051).add(a, c, 0.047);
 }
-function devices(b) {
+function devices(b: Build) {
   for (const f of modernSteps) {
     staircase(b, f, 0.009);
     stairEdges(b.walls, f, false);
@@ -107,7 +115,7 @@ function devices(b) {
     .between(one - 0.145, one + 0.986)
     .add([-15.218, 265.726], [-15.218, 269.273], 0.315, false);
 }
-export function modernGround(b, data) {
+export function modernGround(b: Build, data: Campus) {
   const east = house.findIndex(([x]) => Math.abs(x + 33.849) < 0.001);
   const foundation = [
     ...house.slice(0, east + 1),

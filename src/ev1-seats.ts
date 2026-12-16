@@ -1,25 +1,82 @@
 // Aligned table runs serve both the furnishings and the seat interaction.
 // A place at the end of a close-packed row returns the player to the aisle.
-export function ev1Layout([one, two, three]) {
+export function ev1Layout([one, two, three]: number[]) {
   const { PI } = Math,
     N = PI,
     E = PI / 2,
     W = -E,
     S = 0;
-  const ev1Chairs = [],
-    ev1Tables = [],
-    ev1Seats = [];
-  function chair(room, floor, x, z, angle, type, exit) {
+  const ev1Chairs: {
+      room: number;
+      id: string;
+      x: number;
+      z: number;
+      y: number;
+      floor: number;
+      angle: number;
+      type: string;
+    }[] = [],
+    ev1Tables: {
+      room: number;
+      floor: number;
+      x: number;
+      z: number;
+      w: number;
+      d: number;
+      finish: string;
+    }[] = [],
+    ev1Seats: {
+      id: string;
+      x: number;
+      z: number;
+      y: number;
+      angle: number;
+      approach: any;
+    }[] = [];
+  function chair(
+    room: number,
+    floor: number,
+    x: number,
+    z: number,
+    angle: number,
+    type: string,
+    exit: number[] | number,
+  ) {
     const id = "EV1/" + room + "/" + ev1Chairs.length;
     const y = floor + (type === "lab" ? 0.581 : 0.457);
     const item = { room, id, x, z, y, floor, angle, type };
     ev1Chairs.push(item);
-    if (exit) ev1Seats.push({ id, x, z, y, angle, approach: [...exit, floor] });
+    if (exit)
+      ev1Seats.push({
+        id,
+        x,
+        z,
+        y,
+        angle,
+        approach: [...(exit as any), floor],
+      });
   }
-  function table(room, floor, x, z, w, d, finish) {
+  function table(
+    room: number,
+    floor: number,
+    x: number,
+    z: number,
+    w: number,
+    d: number,
+    finish: string,
+  ) {
     ev1Tables.push({ room, floor, x, z, w, d, finish });
   }
-  function row(room, floor, u, first, n, pitch, type, ends) {
+  function row(
+    room: number,
+    floor: number,
+    u: number,
+    first: number,
+    n: number,
+    pitch: number,
+    type: string,
+    ends: string,
+  ) {
     const north = type === "computer";
     const last = first + pitch * (n - 1),
       m = (first + last) / 2;
@@ -81,21 +138,22 @@ export function ev1Layout([one, two, three]) {
     row(240, two, z, -33.873, 5, 1.104, "computer", "-+");
   }
   function group(
-    room,
-    floor,
-    x,
-    z,
-    w,
-    d,
-    n,
-    finish,
+    room: number | string,
+    floor: number,
+    x: number,
+    z: number,
+    w: number,
+    d: number,
+    n: number,
+    finish: string,
     ends = 0,
     rotated = false,
   ) {
-    table(room, floor, x, z, w, d, finish);
+    table(room as number, floor, x, z, w, d, finish);
     const height = rotated ? w : d,
       width = rotated ? d : w;
-    const point = (u, v) => (rotated ? [x + v, z + u] : [x + u, z + v]);
+    const point = (u: number, v: number): [number, number] =>
+      rotated ? [x + v, z + u] : [x + u, z + v];
     const compact = room === 317 || room === "324A";
     for (const k of [-1, 1]) {
       for (let i = 0; i < n; i++) {
@@ -107,19 +165,19 @@ export function ev1Layout([one, two, three]) {
             : null
           : point(u, v + k * 0.683);
         chair(
-          room,
+          room as number,
           floor,
           ...point(u, v),
           rotated ? (k > 0 ? W : E) : k > 0 ? N : S,
           finish,
-          exit,
+          exit!,
         );
       }
       for (let i = 0; i < ends; i++) {
         const u = k * (width / 2 + 0.264),
           v = (i - (ends - 1) / 2) * 0.638;
         chair(
-          room,
+          room as number,
           floor,
           ...point(u, v),
           k > 0 ? W : E,
@@ -155,7 +213,10 @@ export function ev1Layout([one, two, three]) {
     const z = 320.152;
     table(250, two, x, z, 1.632, 1.632, "round");
     for (const angle of [S, E, N, W]) {
-      const pt = (k) => [x - k * Math.sin(angle), z - k * Math.cos(angle)];
+      const pt = (k: number): [number, number] => [
+        x - k * Math.sin(angle),
+        z - k * Math.cos(angle),
+      ];
       chair(250, two, ...pt(1.037), angle, "round", pt(1.714));
     }
   }
@@ -178,7 +239,7 @@ export function ev1Layout([one, two, three]) {
   ];
   for (const { room, x, y, z, a, width } of ev1Sofas) {
     const k = a === E ? -1 : 1;
-    const point = (u) => [
+    const point = (u: number): [number, number] => [
       x + Math.cos(a) * u + 0.106 * Math.sin(a),
       z - Math.sin(a) * u + 0.106 * Math.cos(a),
     ];
@@ -192,9 +253,16 @@ export function ev1Layout([one, two, three]) {
       approach: [...point(k * (width / 2 + 0.39)), y],
     });
   }
-  function ev1SeatNear(x, z, y) {
+  function ev1SeatNear(x: number, z: number, y: number) {
     if (x < -61 || x > 8 || z < 305 || z > 336) return;
-    let best,
+    let best!: {
+        id: string;
+        x: number;
+        z: number;
+        y: number;
+        angle: number;
+        approach: any;
+      },
       dist = 0.623 ** 2;
     for (const item of ev1Seats) {
       const [u, v, h] = item.approach;

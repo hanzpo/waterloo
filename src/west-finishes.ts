@@ -1,5 +1,10 @@
+import type { SceneMesh } from "./types.ts";
 // Level and colour changes are keyed to actual finishes in West.blend.
-export function finishWest(o, name, finish) {
+export function finishWest(
+  o: SceneMesh,
+  name: string,
+  finish: (m: any, detail: string) => void,
+) {
   if (name === "Linen lap boards") {
     finish(
       o.material,

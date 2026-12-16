@@ -1,3 +1,7 @@
+import type { Material } from "three";
+import type { SceneMesh } from "./types.ts";
+import type { Campus } from "./types.ts";
+import type { Build } from "./build.ts";
 import {
   Matrix4,
   BufferGeometry,
@@ -20,7 +24,7 @@ const pines = [
   [82.921, -41.187, 2, 0.582, 1.883, 4.018],
 ];
 const crowns = [...pines, ...environmentPines];
-export function pineCrown(m, mesh) {
+export function pineCrown(m: Matrix4, mesh: SceneMesh) {
   if (mesh.material.name !== "spruce_needles_lod2") return mesh.matrixWorld;
   const tree = crowns.find(
     ([x, z]) => x === m.elements[12] && z === m.elements[14],
@@ -49,7 +53,15 @@ const grove = [
 
 // A horizontal tree shadow would hang in the air on the lip of the bed.
 // Project the contact mask onto the same clipped triangles as the mulch.
-export function groveContact(b, x, z, w, d, y, a = 0) {
+export function groveContact(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  y: number,
+  a = 0,
+) {
   if (x < 67 || z >= -25.529) {
     b.contact(x, z, w, d, y, a);
     return;
@@ -63,11 +75,16 @@ export function groveContact(b, x, z, w, d, y, a = 0) {
     south = d / 2;
   courtSurface.draw(
     {
-      face(vertices, mat, ring, idx) {
+      face(
+        vertices: number[][],
+        mat: Material,
+        ring: number[][],
+        idx: number[],
+      ) {
         b.face(
           vertices,
           mat,
-          ring.map(([u, v]) => {
+          ring.map(([u, v]): [number, number] => {
             const [p, q] = local(u, v);
             return [0.5 + p / w, 0.5 + q / d];
           }),
@@ -87,23 +104,30 @@ export function groveContact(b, x, z, w, d, y, a = 0) {
   );
 }
 
-function shadow(b, x, z, r) {
+function shadow(b: Build, x: number, z: number, r: number) {
   groveContact(b, x, z, 2 * r, 2 * r, 0.028);
 }
 
 // Fieldstones at the two path bends, distinct from the numbered specimen
 // collection. The facets continue below grade on the downhill side.
-function fieldstone(b, x, z, a, rim, crown) {
+function fieldstone(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  rim: number[][],
+  crown: number[],
+) {
   const point = axes(x, z, a).point,
-    y = grade(x, z);
-  const at = ([u, v, h]) => {
+    y = grade(x, z)!;
+  const at = ([u, v, h]: number[]): [number, number, number] => {
     const [p, q] = point(u, v);
     return [p, y + h, q];
   };
   const top = at(crown);
   for (const [i, p] of rim.entries()) {
     const q = rim[(i + 1) % rim.length];
-    const lower = ([u, v]) => at([u * 1.25, v * 1.12, -0.41]);
+    const lower = ([u, v]: number[]) => at([u * 1.25, v * 1.12, -0.41]);
     b.face([at(p), at(q), top], t.pebbled, [p, q, crown], [0, 2, 1]);
     b.face([at(p), at(q), lower(q), lower(p)], t.pebbled, [
       [p[0], p[1]],
@@ -117,14 +141,14 @@ function fieldstone(b, x, z, a, rim, crown) {
   shadow(b, x, z, 0.86);
 }
 
-export function gardenPlanting(b, data) {
+export function gardenPlanting(b: Build, data: Campus) {
   data.trees.push(...grove);
   for (const [x, z, , , angle, crown] of pines) {
     for (let j = 0; j < 4; j++) {
       const a = angle + 2.33 * j,
         s = Math.sin(a),
         c = Math.cos(a);
-      const y = grade(x, z) + crown - 1.529 + j * 0.448;
+      const y = grade(x, z)! + crown - 1.529 + j * 0.448;
       const d = 0.357 + 0.093 * j;
       b.tube([x, y, z], [x + s * d, y + 0.152, z + c * d], 0.048, 0x6d5140);
     }
@@ -165,18 +189,26 @@ export function gardenPlanting(b, data) {
   );
 }
 
-function cycles(b) {
+function cycles(b: Build) {
   const metal = 0x7c8182;
   for (const [x, z, a, count] of wheelStands) {
     const { point } = axes(x, z, a);
     const d = (count - 1) * 0.39;
-    const at = (u, v, h) => {
+    const at = (u: number, v: number, h: number): [number, number, number] => {
       const [p, q] = point(u, v);
       // The east stand straddles the court and the ESC paving. Its far
       // posts need the next survey's height as well as the shared edge.
-      return [p, chemistryGrade(p, q) + h, q];
+      return [p, chemistryGrade(p, q)! + h, q];
     };
-    const rail = (u, v, h, p, q, k, r = 0.029) => {
+    const rail = (
+      u: number,
+      v: number,
+      h: number,
+      p: number,
+      q: number,
+      k: number,
+      r = 0.029,
+    ) => {
       b.tube(at(u, v, h), at(p, q, k), r, metal);
     };
     for (const side of [-1, 1]) {
@@ -209,7 +241,7 @@ function cycles(b) {
 // Two basket planters sit on the asphalt edge under the link. Hazel
 // supplies the mass of foliage. Short, folded green leaves trail over
 // the concrete rim and a cluster of flowers catches the light on top.
-function planters(b) {
+function planters(b: Build) {
   const leaf = new BufferGeometry();
   leaf.setAttribute(
     "position",
@@ -221,7 +253,7 @@ function planters(b) {
       3,
     ),
   );
-  const idx = [];
+  const idx: number[] = [];
   for (let i = 0; i < 6; i++) idx.push(i, 6, (i + 1) % 6);
   leaf.setIndex(idx);
   leaf.computeVertexNormals();
@@ -229,7 +261,7 @@ function planters(b) {
   const foliage = [0x263e29, 0x38582d, 0x514c32, 0x2d5738, 0x476437];
   const flowers = [0xe5224f, 0xff4967, 0xe7354a, 0xcf3063, 0xfb3665];
   for (const [x, z] of linkPlanters) {
-    const bottom = grade(x, z);
+    const bottom = grade(x, z)!;
     b.pole(x, bottom + 0.206, z, 1.124, 0.583, 0x848178);
     b.pole(x, bottom + 0.464, z, 1.239, 0.084, 0xada798);
     b.pole(x, bottom + 0.506, z, 1.132, 0.024, 0x3a281b);
@@ -286,23 +318,30 @@ function planters(b) {
   // Build's instancing batches both planters together, also on mobile.
 }
 
-function serviceCovers(b) {
+function serviceCovers(b: Build) {
   const rust = 0x504943;
   for (const [x, z, w] of [
     [95.596, -43.602, 0.526],
     [93.834, -41.949, 0.344],
   ]) {
-    const tile = (left, right, front, back, h, colour) => {
+    const tile = (
+      left: number,
+      right: number,
+      front: number,
+      back: number,
+      h: number,
+      colour: number,
+    ) => {
       const [a, c] = [x + (left + right) / 2, z + (front + back) / 2];
       const roll = Math.atan(
-        (grade(x + right, c) - grade(x + left, c)) / (right - left),
+        (grade(x + right, c)! - grade(x + left, c)!) / (right - left),
       );
       const pitch = -Math.atan(
-        (grade(a, z + back) - grade(a, z + front)) / (back - front),
+        (grade(a, z + back)! - grade(a, z + front)!) / (back - front),
       );
       b.box(
         a,
-        grade(a, c) + h,
+        grade(a, c)! + h,
         c,
         right - left,
         0.009,
@@ -333,14 +372,14 @@ function serviceCovers(b) {
   }
   const x = 95.067,
     z = -39.002;
-  const y = grade(x, z);
-  const pitch = -Math.atan((grade(x, z + 0.3) - grade(x, z - 0.3)) / 0.6);
-  const roll = Math.atan((grade(x + 0.3, z) - grade(x - 0.3, z)) / 0.6);
+  const y = grade(x, z)!;
+  const pitch = -Math.atan((grade(x, z + 0.3)! - grade(x, z - 0.3)!) / 0.6);
+  const roll = Math.atan((grade(x + 0.3, z)! - grade(x - 0.3, z)!) / 0.6);
   b.pole(x, y + 0.022, z, 0.578, 0.016, rust, 0, pitch, roll, t.zinc);
   b.pole(x, y + 0.029, z, 0.494, 0.009, 0x6d5a4c, 0, pitch, roll, t.zinc);
 }
 
-export function streetFurniture(b) {
+export function streetFurniture(b: Build) {
   cycles(b);
   planters(b);
   serviceCovers(b);

@@ -1,3 +1,6 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { GroundSheet } from "./types.ts";
 import { point, pads, springSteps, youngSteps } from "./king-central-fronts-grade.ts";
 import {
   apron,
@@ -14,7 +17,7 @@ import {
   walls,
 } from "./king-central-fronts-kit.ts";
 
-function porch(g, t, p, finish, trim) {
+function porch(g: FrontageMesh, t: FrontageMesh, p: typeof springSteps | typeof youngSteps, finish: string, trim: any) {
   const { wall, lip, left: n, right: s, start, end, run, rise, steps } = p;
   const top = 0.031 + steps * rise;
   plinth(g, wall + 0.006, lip, n, s, -0.04, top, finish, trim);
@@ -61,14 +64,14 @@ function porch(g, t, p, finish, trim) {
   return top;
 }
 
-function brackets(f, xs, y) {
+function brackets(f: Frontage, xs: number[], y: number) {
   for (const x of xs) {
     f.box(x - 0.076, x + 0.076, y - 0.51, y - 0.06, 0, 0.138, "cedar");
     f.box(x - 0.1, x + 0.1, y - 0.21, y - 0.008, 0.14, 0.353, "cedar");
   }
 }
 
-export function central(g, t, road, path) {
+export function central(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const ring = boxRing(-29.89, -19.68, 478.43, 490.7);
   const [rear, side, f, north] = walls(g, ring, -0.048, 6.46, "mottle");
   hip(g, -29.89, -19.68, 478.43, 490.7, 6.46, 9.02, 0xbfc3cc, light, 0.4);
@@ -112,7 +115,7 @@ export function central(g, t, road, path) {
   apron(path, pads.centralSide);
 }
 
-export function spring(g, t, road, path) {
+export function spring(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const p = springSteps;
   const [, side, f, side2] = shell(g, boxRing(-35.67, p.wall, 496.33, 503.65), 3.71, "red");
   const top = porch(g, t, p, "cedar", 0x79503f);
@@ -141,7 +144,7 @@ export function spring(g, t, road, path) {
   apron(road, pads.springDrive);
 }
 
-export function young(g, t, road, path) {
+export function young(g: FrontageMesh, t: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   const p = youngSteps;
   const [rear, side, f, north] = walls(g, boxRing(-36.52, p.wall, 589.3, 598.49), -0.048, 7.01, "buff");
   hip(g, -36.52, p.wall, 589.3, 598.49, 7.01, 10.16, 0x915950, 0x9f7866, 0.34);

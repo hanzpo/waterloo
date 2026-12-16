@@ -1,6 +1,6 @@
 // Wall runs and aisles in metres relative to the Student Services Building.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-0.709,7.189,0.141,1,[[8.6205,17.458,8.6205,14.794],[8.6205,8.666,8.6205,6.695],[8.6205,-6.645,8.6205,-8.285]]],
   [-0.71,0.85,0.141,1,[[8.6205,14.794,8.6205,8.666]]],
   [2.455,4.887,0.141,1,[[8.6205,14.794,8.6205,8.666]]],

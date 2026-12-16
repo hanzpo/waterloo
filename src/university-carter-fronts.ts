@@ -1,3 +1,5 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { axes } from "./plan.ts";
@@ -20,7 +22,7 @@ const images = {
   n240: [14, 9, 2, 1], n250: [16, 9, 2, 1], n251: [18, 9, 2, 1], white: [31, 0, 1, 1],
 };
 
-const sites = {
+const sites: Record<string, number[][]> = {
   "6_0": [
     [2632.7, 93.4, 0], [2747.1, 156.4, 1], [2713.8, 160.3, 2], [2787.2, 151.7, 3],
     [2643.9, 167.8, 4], [2654.7, 171.2, 5], [2682.5, 166, 6],
@@ -42,8 +44,8 @@ const buildings = [
   [2894.3, 73.7, 0.183, garage],
 ];
 
-let material;
-export function universityCarterFronts(key, data, group, edges, details, road, path) {
+let material: MeshStandardMaterial;
+export function universityCarterFronts(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (!sites[key]) return data;
   if (!material) {
     const map = texture("art/UniversityCarterFronts");
@@ -51,11 +53,11 @@ export function universityCarterFronts(key, data, group, edges, details, road, p
     material = new MeshStandardMaterial({ map, vertexColors: true, roughness: 0.73 });
   }
   const mesh = frontageMesh(group, edges, { material, images });
-  const rest = kingLots(key, data, sites, (id) => {
+  const rest = kingLots(key, data, sites, (id: number) => {
     const first = edges.length;
     const [x, z, angle, draw] = buildings[id];
-    const kit = site(mesh, axes(x, z, angle));
-    draw({ mesh, ...kit }, id);
+    const kit = site(mesh, axes(x as number, z as number, angle as number));
+    (draw as any)({ mesh, ...kit }, id);
     forecourts(id, mesh, kit, path, road);
     mesh.boundLot(first);
   });

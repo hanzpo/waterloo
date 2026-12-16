@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import { roomFront } from "./interior-jambs.ts";
 import * as T from "three";
 import { Build, PI, textures as t } from "./build.ts";
@@ -25,7 +26,7 @@ const wallFinish = new T.MeshStandardMaterial({
   color: 0xc2beb5,
   side: T.DoubleSide,
 });
-let face;
+let face: T.MeshStandardMaterial;
 function clock() {
   return (face ??= vinyl(128, 128, (g) => {
     g.translate(64, 64);
@@ -51,7 +52,7 @@ const deckFinish = new T.MeshStandardMaterial({
   side: T.DoubleSide,
 });
 
-function vestibules(b, h) {
+function vestibules(b: Build, h: (typeof theatres)[number]) {
   const back = -h.porch;
   // One recessed entrance at each end of the AV booth. The innermost
   // turn opens directly into the high rear landing of the theatre.
@@ -160,7 +161,7 @@ function vestibules(b, h) {
   }
 }
 
-function shell(b) {
+function shell(b: Build) {
   // Staggered inner side walls. The acoustic plaster and the handrail
   // stay horizontal as the lower concrete reveal follows the slope.
   for (const side of [-1, 1]) {
@@ -184,7 +185,10 @@ function shell(b) {
       ],
     );
     // Doors C/D are set in the short diagonals, below the return grilles.
-    const diagonal = (v) => [1.866 * v, side * (8.728 + 3.034 * v)];
+    const diagonal = (v: number): [number, number] => [
+      1.866 * v,
+      side * (8.728 + 3.034 * v),
+    ];
     const da = PI / 2 + side * Math.atan2(1.866, 3.034);
     const [uDoor, vDoor] = diagonal(0.536);
     const span = Math.hypot(1.866, 3.034) * 0.282;
@@ -206,7 +210,11 @@ function shell(b) {
     b.box(0.038, 4.327, side * 6.387, 0.162, 2.855, 7.056, grey);
     b.box(0.137, 1.014, side * 7.797, 0.075, 0.933, 0.883, black);
     b.box(0.181, 1.013, side * 7.797, 0.023, 0.819, 0.741, 0x767671);
-    const rail = (u, y) => [u, y, side * (wing(u) - 0.307)];
+    const rail = (u: number, y: number): [number, number, number] => [
+      u,
+      y,
+      side * (wing(u) - 0.307),
+    ];
     b.tube(rail(1.529, 1.028), rail(4.459, 1.028), 0.042, black);
     b.tube(rail(4.459, 1.028), rail(15.464, -1.115), 0.042, black);
     b.tube(rail(15.464, -1.115), rail(16.97, -1.115), 0.042, black);
@@ -326,7 +334,7 @@ function shell(b) {
   }
 }
 
-function teachingWall(b) {
+function teachingWall(b: Build) {
   const m = -PI / 2;
   const light = 0xbab6a9;
   const y = stage;
@@ -374,7 +382,7 @@ function teachingWall(b) {
   for (const side of [-1, 1]) {
     const x = 18.036,
       dz = side * 2.06;
-    const w = (a) => [x - 0.19 * a, dz + side * a];
+    const w = (a: number): [number, number] => [x - 0.19 * a, dz + side * a];
     b.line(w(0), w(6.566), 1.9735, 0.128, 3.849, light);
     for (const [a, c] of [
       [0, 2.851],
@@ -442,7 +450,13 @@ function teachingWall(b) {
   b.box(16.221, y + 1.037, -2.552, 0.245, 0.042, 0.395, 0xb2aea6);
 }
 
-function add(world, b, h, range, label) {
+function add(
+  world: Pick<World, "group">,
+  b: Build,
+  h: (typeof theatres)[number],
+  range: number,
+  label: string,
+) {
   const group = b.finish();
   group.name = "DC " + h.room + label;
   group.position.set(h.x, 0, axis);
@@ -452,12 +466,12 @@ function add(world, b, h, range, label) {
   group.userData.center = new T.Vector3(x, 0, z);
   group.updateMatrixWorld(true);
   group.traverse((o) => {
-    if (o !== group && o.userData.center)
+    if ((o as any) !== group && o.userData.center)
       o.userData.center = o.getWorldPosition(new T.Vector3());
   });
   world.group.add(group);
 }
-export function lectureHalls(world) {
+export function lectureHalls(world: World | Build) {
   for (const h of theatres) {
     const b = new Build(Infinity);
     vestibules(b, h);

@@ -1,4 +1,7 @@
-export function universityReginaLot(x, z) {
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
+export function universityReginaLot(x: number, z: number) {
   if (x < 1687 || x > 2025 || z < 75 || z > 245) return false;
   if (z > 188) return (x < 1725 && x > 1689) || (x > 1749 && x < 1822 && z < 219);
   if (z >= 165) return false;
@@ -7,13 +10,13 @@ export function universityReginaLot(x, z) {
     (x > 1972 && z > 131 && z < 165);
 }
 
-export function block(m, a, b, depth) {
+export function block(m: FrontageMesh, a: number[], b: number[], depth: number): [number[], number[], Point, Point] {
   const f = m.face(a, b);
   return [a, b, f.point(f.length, -depth), f.point(0, -depth)];
 }
 
-export function shell(m, ring, height, wall, y = -0.024, top = "roof") {
-  const faces = [];
+export function shell(m: FrontageMesh, ring: number[][] | Point[], height: number, wall: [string | null, string, string, string, string?, string?, string?] | string | number | null, y = -0.024, top: any = "roof") {
+  const faces: Frontage[] = [];
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length];
     const f = m.face(a, b);
@@ -26,7 +29,7 @@ export function shell(m, ring, height, wall, y = -0.024, top = "roof") {
   return faces;
 }
 
-export function plant(f, mid, depth, y, width, size, height) {
+export function plant(f: Frontage, mid: number, depth: number, y: number, width: number, size: number, height: number) {
   f.box(mid - width / 2, mid + width / 2, y, y + height, -depth - size,
     -depth, "louvre", 0xafa99c, true);
 }

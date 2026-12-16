@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import {
   pho,
   phoRegisters,
@@ -18,7 +19,7 @@ import {
 } from "./shop-panel.ts";
 const white = "#fff9e7",
   red = "#c5072c";
-function marquee(g) {
+function marquee(g: CanvasRenderingContext2D) {
   // The left of the P curves down into the lower hook. Join the h but
   // keep the tilde well clear of the u on small phone screens.
   const letters =
@@ -40,12 +41,12 @@ function marquee(g) {
   pen(g, top, letters, 7.42);
   g.restore();
 }
-function bakery(g) {
+function bakery(g: CanvasRenderingContext2D) {
   relief(g);
   word(g, "BANH MI SAIGON", 185, 33, 48, 349, red, "bold @ Georgia,serif");
   word(g, "Vietnamese Sub  |  Mini-Baguette", 423, 44, 12.5, 116, "#a41a2d");
 }
-function greeting(g) {
+function greeting(g: CanvasRenderingContext2D) {
   const wall = g.createLinearGradient(0, 0, 187, 319);
   wall.addColorStop(0, "#6c0c1c");
   wall.addColorStop(0.55, "#a61228");
@@ -86,7 +87,7 @@ function greeting(g) {
   );
   word(g, "Hello Waterloo!", 106, 267, 26, 190, white, "bold @ Georgia");
 }
-function sub(g, x, y, k = 0) {
+function sub(g: CanvasRenderingContext2D, x: number, y: number, k = 0) {
   g.save();
   g.translate(x, y);
   g.rotate(-0.13 + 0.1 * Math.sin(k));
@@ -97,7 +98,7 @@ function sub(g, x, y, k = 0) {
     [0.42, "#fed171"],
     [0.82, "#f6c358"],
     [1, "#ad550f"],
-  ])
+  ] as [number, string][])
     crust.addColorStop(h, c);
   relief(g);
   pen(
@@ -136,17 +137,17 @@ function sub(g, x, y, k = 0) {
   );
   g.restore();
 }
-function baguettes(g) {
+function baguettes(g: CanvasRenderingContext2D) {
   tile(g, 212, 331, "#991526");
   for (const [i, y] of [32, 81, 136, 184, 238, 293].entries())
     sub(g, i % 2 ? 48 : 159, y, i);
 }
-function neon(g) {
+function neon(g: CanvasRenderingContext2D) {
   g.shadowColor = "#19b4ff";
   g.shadowBlur = 14;
   word(g, "OPEN", 91, 30, 57, 175, "#c1fdff", "@ Arial");
 }
-function riceBowls(g, i) {
+function riceBowls(g: CanvasRenderingContext2D, i: number) {
   tile(g, 450, 143, "#d3d5cc");
   for (let j = 0; j < 3; j++) meal(g, 78 + j * 145, 54, 62, (j + i) % 2);
   tileStrip(g, i % 2 ? "#eac583" : "#64ada3");
@@ -168,19 +169,29 @@ function riceBowls(g, i) {
     "bold @ Georgia",
   );
 }
-function tileStrip(g, c) {
+function tileStrip(g: CanvasRenderingContext2D, c: string) {
   g.fillStyle = c;
   g.fillRect(0, 106, 450, 37);
 }
-export function phoShops(b) {
+export function phoShops(b: Build) {
   phoWalls(b.walls);
   const panel = shopPanels(b, pho, phoRegisters, diningLevel);
   panel(14.782, 4.759, 3.435, 4.986, 1.079, 0, 510, 109, marquee, 1024);
-  panel(17.656, 3.791, 3.317, 1.098, 0.607, 0, 154, 89, (g) => {
-    relief(g);
-    for (const [i, line] of ["Authentic", "Vietnamese", "Cuisine"].entries())
-      word(g, line, [65, 76, 51][i], 17 + i * 27, 25, 149);
-  });
+  panel(
+    17.656,
+    3.791,
+    3.317,
+    1.098,
+    0.607,
+    0,
+    154,
+    89,
+    (g: CanvasRenderingContext2D) => {
+      relief(g);
+      for (const [i, line] of ["Authentic", "Vietnamese", "Cuisine"].entries())
+        word(g, line, [65, 76, 51][i], 17 + i * 27, 25, 149);
+    },
+  );
   panel(20.72, 3.583, 0.081, 4.818, 0.588, 0, 489, 62, bakery, 1024);
   panel(20.681, 1.874, -0.633, 1.564, 2.417, 0, 212, 331, greeting, 384);
   panel(22.313, 1.874, -0.633, 1.564, 2.417, 0, 212, 331, baguettes, 384);
@@ -199,7 +210,7 @@ export function phoShops(b) {
       0,
       450,
       143,
-      (g) => riceBowls(g, i),
+      (g: CanvasRenderingContext2D) => riceBowls(g, i),
       384,
     );
 
@@ -214,7 +225,7 @@ export function phoShops(b) {
       0,
       84,
       137,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 84, 137, "#44261a");
         word(
           g,
@@ -234,7 +245,16 @@ export function phoShops(b) {
       96,
     ).userData.range = 8.5;
   }
-  function placard(a, b, f, y, d, w, h, draw) {
+  function placard(
+    a: number[],
+    b: number[],
+    f: number,
+    y: number,
+    d: number,
+    w: number,
+    h: number,
+    draw: (g: any) => void,
+  ) {
     const u = b[0] - a[0],
       v = b[1] - a[1],
       angle = Math.atan2(-v, u);
@@ -259,7 +279,7 @@ export function phoShops(b) {
     0.154,
     0.518,
     0.805,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 112, 169, "#f1eee6");
       for (const [i, s] of [
         "PARKING",
@@ -289,7 +309,7 @@ export function phoShops(b) {
     0.19,
     0.261,
     0.394,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 112, 169, "#ebe9e6");
       word(g, "P", 56, 51, 62, 79, "#171b1d");
       g.strokeStyle = red;

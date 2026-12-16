@@ -6,19 +6,33 @@ const gold = "#edc345",
   paper = "#eeeae2",
   ink = "#191b21";
 
-export function poolArt(g) {
-  function block(x, y, w, h, colour) {
+export function poolArt(g: CanvasRenderingContext2D) {
+  function block(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    colour: string | CanvasGradient,
+  ) {
     g.fillStyle = colour;
     g.fillRect(x, y, w, h);
   }
-  function line(x, y, width, size, text, colour, style = "bold") {
+  function line(
+    x: number,
+    y: number,
+    width: number,
+    size: number,
+    text: string,
+    colour: string,
+    style = "bold",
+  ) {
     g.fillStyle = colour;
     g.font = style + " " + size + "px Arial";
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(text, x, y, width);
   }
-  function disk(x, y, r, colour) {
+  function disk(x: number, y: number, r: number, colour: string) {
     g.fillStyle = colour;
     g.beginPath();
     g.arc(x, y, r, 0, 2 * Math.PI);
@@ -198,7 +212,11 @@ export function poolArt(g) {
 
 // Grey patterned broadloom with narrow dashes of yellow between
 // the workstations. Each repeat covers four strips of carpet tile.
-export function loungeCarpet(g, w, h) {
+export function loungeCarpet(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+) {
   g.fillStyle = "#afaea6";
   g.fillRect(0, 0, w, h);
   for (let x = 0; x < w; x += 3) {

@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { textures as t } from "./build.ts";
 import {
   lowerRow,
@@ -26,7 +28,7 @@ const chalk = "#f0ebe1",
   orange = "#f79742",
   blue = "#1d3656",
   script = "bold italic @ Georgia, serif";
-function specs(g, x, y, s, col) {
+function specs(g: CanvasRenderingContext2D, x: number, y: number, s: number, col: string) {
   g.save();
   g.translate(x, y);
   g.scale(s, s);
@@ -38,7 +40,7 @@ function specs(g, x, y, s, col) {
   );
   g.restore();
 }
-function paint(g, W, H, key) {
+function paint(g: CanvasRenderingContext2D, W: number, H: number, key: string) {
   if (key.startsWith("menu") || key === "open" || key === "hours")
     return marketPrint(g, W, H, key);
   const w = (W * 100) / H,
@@ -237,7 +239,7 @@ function paint(g, W, H, key) {
   }
 }
 
-export function cornerCourt(b, p) {
+export function cornerCourt(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, layers);
   shopPanels(b, lowerRow, lowerRegisters, 0);
   shopPanels(b, streetRow, upperRegisters, 0);
@@ -252,8 +254,8 @@ export function cornerCourt(b, p) {
       (g, W, H) => paint(g, W, H, key),
       w > 4 ? 448 : w > 1.3 ? 224 : 112,
     );
-    panel.material.side = 0;
-    panel.material.depthWrite = false;
+    (panel.material as any).side = 0;
+    (panel.material as any).depthWrite = false;
     panel.renderOrder = 3;
   }
   // Lower lot and short west-facing row below the charcoal roof.

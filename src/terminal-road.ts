@@ -1,3 +1,4 @@
+import type { ringPaving } from "./ring-paving.ts";
 import { textures as t } from "./build.ts";
 import { offsetLine } from "./ring-paving.ts";
 import { atDeck, zebra } from "./tutte-junction.ts";
@@ -5,11 +6,11 @@ import { atDeck, zebra } from "./tutte-junction.ts";
 // These two offset platforms and the cross at the car parks are surveyed
 // separately. The north concrete bus pad starts 20 m before the south one.
 // The two farther platforms line up, but the pads taper at different points.
-const xy = (edge) => edge.map(([x, z]) => [x, z]);
-export function terminalRoad(p) {
+const xy = (edge: any[]) => edge.map(([x, z]) => [x, z]);
+export function terminalRoad(p: ReturnType<typeof ringPaving>) {
   const { slab, curb, line, white } = p;
-  const platform = (ring) => slab(ring, t.path, 0.041);
-  const apron = (ring) => slab(ring, t.stone, 0.015);
+  const platform = (ring: number[][] | (number[] | undefined)[]) => slab(ring, t.path, 0.041);
+  const apron = (ring: (number[] | undefined)[]) => slab(ring, t.stone, 0.015);
   // Two tails leave the ION table. One turns around the abutment and
   // the other goes straight along the upper bank of the pond.
   const n = [
@@ -159,7 +160,7 @@ export function terminalRoad(p) {
     t.stone,
     0.015,
   );
-  const quarter = (outside, inside, far, bl, br) => {
+  const quarter = (outside: number[][][], inside: number[][], far: number[][], bl: number[], br: number[]) => {
     const [i, j] = outside;
     const [u, v] = inside;
     slab([...xy(i), u, bl], t.court, 0.034);
@@ -168,22 +169,22 @@ export function terminalRoad(p) {
     platform([bl, u, v, br, ...far]);
   };
   quarter(
-    [nw.slice(0, 3), nw.slice(3, 10)],
+    [nw.slice(0, 3) as any, nw.slice(3, 10) as any],
     [
       [421.531, -192.886],
       [423.664, -192.929],
     ],
-    [nw.at(-1).slice(0, 2), wq],
+    [nw.at(-1)!.slice(0, 2), wq],
     [411.916, -192.688],
     [430.078, -192.923],
   );
   quarter(
-    [sw.slice(0, 3), sw.slice(3, 10)],
+    [sw.slice(0, 3) as any, sw.slice(3, 10) as any],
     [
       [421.902, -171.712],
       [423.962, -171.758],
     ],
-    [sw.at(-1).slice(0, 2), sq],
+    [sw.at(-1)!.slice(0, 2), sq],
     [413.097, -171.504],
     [430.083, -171.924],
   );

@@ -1,9 +1,12 @@
+import type { SceneMesh } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { tcDoors, tcLevels, tcWalls } from "./tatham-floor.ts";
 import { offices } from "./tatham-plan.ts";
 import { roomPlates } from "./room-plates.ts";
 import { tathamSigns } from "./tatham-signs.ts";
 
-export function tatham(b) {
+export function tatham(b: Build) {
   tcWalls(b.walls);
   tathamSigns(b);
   const plates = [
@@ -62,7 +65,13 @@ export function tatham(b) {
 
 // Narrow red and white doors in the interview aisles with a single
 // vertical vision slit and a satin lever beside it.
-export function interviewLeaf(leaf, door, w, side, glass) {
+export function interviewLeaf(
+  leaf: Build,
+  door: any,
+  w: number,
+  side: number,
+  glass: MeshStandardMaterial,
+) {
   const centre = -side * w * 0.5;
   const red = door.angle > 0 && door.room[1] === "2";
   const paint = red ? 0x9d2116 : 0xe7e4d9;
@@ -94,16 +103,65 @@ export function interviewLeaf(leaf, door, w, side, glass) {
   }
 }
 
-const finishes = {
-  "Tatham • ruby brick": ["brick", 1.17, 0.67, 0.61, 0.381, 0.816],
-  "Tatham • pearl": ["terrazzo", 2.36, 2.68, 2.874, 0.038, 0.359],
-  "Tatham • charcoal marl": ["broadloom", 0.554, 0.606, 0.695, 0.121, 0.879],
-  "Tatham • rotary maple": ["wood", 1.624, 1.783, 1.551, 0.126, 0.446],
-  "Tatham • grey gravel": ["pebbled", 1.042, 1.237, 1.342, 0.423, 0.842],
-  "Tatham • precast": ["pebbled", 3.56, 4.01, 4.411, 0.118, 0.824],
+const finishes: Record<
+  string,
+  [string, number, number, number, number, number]
+> = {
+  "Tatham • ruby brick": ["brick", 1.17, 0.67, 0.61, 0.381, 0.816] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "Tatham • pearl": ["terrazzo", 2.36, 2.68, 2.874, 0.038, 0.359] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "Tatham • charcoal marl": [
+    "broadloom",
+    0.554,
+    0.606,
+    0.695,
+    0.121,
+    0.879,
+  ] as [string, number, number, number, number, number],
+  "Tatham • rotary maple": ["wood", 1.624, 1.783, 1.551, 0.126, 0.446] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "Tatham • grey gravel": ["pebbled", 1.042, 1.237, 1.342, 0.423, 0.842] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+  "Tatham • precast": ["pebbled", 3.56, 4.01, 4.411, 0.118, 0.824] as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
 };
 
-export function finishTatham(mesh, name, textures) {
+export function finishTatham(
+  mesh: SceneMesh,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+) {
   const surface = finishes[name];
   if (!surface) return;
   const [sample, r, g, b, normal, roughness] = surface;

@@ -1,11 +1,19 @@
+import type { Group } from "three";
+import type { Door } from "./types.ts";
 import { handle } from "./interior-jambs.ts";
 import { panelSection, flushPanel } from "./door-panels.ts";
 import { Build, textures as t } from "./build.ts";
-import { hingedLeaves, hinges, pane, rail, cautionLabel } from "./door-joinery.ts";
+import {
+  hingedLeaves,
+  hinges,
+  pane,
+  rail,
+  cautionLabel,
+} from "./door-joinery.ts";
 
 const navy = 0x142a54;
 const alloy = 0xb9b6aa;
-function lever(b, s, x, y) {
+function lever(b: Build, s: number, x: number, y: number) {
   for (const f of [-1, 1]) {
     b.box(x, y, f * 0.032, 0.058, 0.237, 0.018, 0x898783, 0, 0, 0, t.zinc);
     b.box(x, y + 0.016, f * 0.059, 0.032, 0.036, 0.052, alloy, 0, 0, 0, t.zinc);
@@ -40,7 +48,7 @@ function lever(b, s, x, y) {
 
 // KWLUG's straight-on 2025 photograph resolves the two narrow blue
 // leaves, individually glazed lower lights and low inset lever sets.
-function libraryLeaf(b, w, s) {
+function libraryLeaf(b: Build, w: number, s: number) {
   const c = (-s * w) / 2,
     gap = w - 0.242,
     mid = (-s * (w - 0.018)) / 2;
@@ -71,7 +79,7 @@ function libraryLeaf(b, w, s) {
 }
 
 const light = panelSection(0.134, 0.835, 0.446, 0.903);
-function studyLeaf(b, w, s, swing) {
+function studyLeaf(b: Build, w: number, s: number, swing: number) {
   const x = (-s * w) / 2;
   flushPanel(b, s, w, 0.016, 2.142, light, 0x152a43, t.painted, 0x0f1821);
   for (const f of [-1, 1]) {
@@ -89,7 +97,7 @@ function studyLeaf(b, w, s, swing) {
   hinges(b, s, swing, 0.016, 2.142, alloy);
 }
 
-export function libraryDoors(pivot, d) {
+export function libraryDoors(pivot: Group, d: Door) {
   const b = new Build(Infinity),
     study = d.kind === "study";
   const width = (d.width - d.clear) / 2;
@@ -115,9 +123,9 @@ export function libraryDoors(pivot, d) {
     );
   }
   pivot.add(b.finish());
-  return hingedLeaves(pivot, d, d, (s, w) => {
+  return hingedLeaves(pivot, d, d, (s: number, w) => {
     const leaf = new Build(Infinity);
-    if (study) studyLeaf(leaf, w, s, d.swing);
+    if (study) studyLeaf(leaf, w, s, d.swing!);
     else libraryLeaf(leaf, w, s);
     return leaf.finish();
   });

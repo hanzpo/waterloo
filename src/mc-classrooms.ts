@@ -1,3 +1,8 @@
+import type { Frame } from "./plan.ts";
+import type { theatres } from "./mc-raked-floor.ts";
+import type { steppedFourth } from "./mc-four-floor.ts";
+import type { centralLabs } from "./mc-lab-floor.ts";
+import type { tutte } from "./mc-seminars.ts";
 import { fifthClasses, sixthClasses, seminarSeats } from "./mc-seminars.ts";
 import { fourthClasses, consulting, treadHeight } from "./mc-four-floor.ts";
 import { mcGrid } from "./mc-grid.ts";
@@ -9,6 +14,36 @@ import { axes } from "./plan.ts";
 // face opposite ways. In each room +v runs away from the chalkboard,
 // and u measures across each writing surface.
 export const first = -1.274;
+export interface FirstClasse2 {
+  number: string;
+  y: number;
+  frame: Frame;
+  width: number;
+  depth: number;
+  rows: number[];
+  banks: number[][];
+  chair: number;
+  free: number[][];
+  lights: number[][];
+  annex?: any;
+  ends?: any;
+}
+
+export interface FirstClasse {
+  number: string;
+  y: number;
+  frame: Frame;
+  width: number;
+  depth: number;
+  rows: number[];
+  banks: number[][];
+  chair: number;
+  loose: boolean;
+  lights: number[][];
+  annex?: any;
+  ends?: any;
+}
+
 export const firstClasses = [
   {
     number: "1056",
@@ -27,7 +62,7 @@ export const firstClasses = [
       [-4.25, -1.42, 1.42, 4.25],
       [1.549, 3.935, 6.324, 8.715],
     ],
-  },
+  } as FirstClasse,
   {
     number: "1085",
     y: first,
@@ -50,10 +85,23 @@ export const firstClasses = [
       [-7.019, -4.204, -1.402, 1.402, 4.204, 7.019],
       [1.406, 3.784, 6.162, 8.54, 10.918],
     ],
-  },
+  } as FirstClasse2,
 ];
 
-export function classDoor(room, side, x, z, angle, width, hinge, swing = 1) {
+export function classDoor(
+  room:
+    | (typeof firstClasses)[number]
+    | (typeof secondClasses)[number]
+    | (typeof secondLabs)[number]
+    | (typeof centralLabs)[number],
+  side: string | number,
+  x: number | string,
+  z: number | string,
+  angle: number | string,
+  width: number,
+  hinge?: number | string,
+  swing = 1,
+) {
   return {
     name: room.number + " " + side,
     classroom: room.number,
@@ -83,6 +131,37 @@ export const firstTeachingDoors = [
 // The three 2076 rooms share transverse walls. The inner pair across
 // 2073 has bearing piers on the rear wall as well as the teaching wall.
 export const second = 2.56;
+export interface SecondClasse2 {
+  number: string;
+  y: number;
+  frame: Frame;
+  width: number;
+  depth: number;
+  rows: number[];
+  banks: number[][];
+  chair: number;
+  loose: boolean;
+  lights: number[][];
+  annex?: any;
+  ends?: any;
+}
+
+export interface SecondClasse {
+  number: string;
+  y: number;
+  frame: Frame;
+  width: number;
+  depth: number;
+  rows: number[];
+  banks: number[][];
+  chair: number;
+  loose: boolean;
+  camera: boolean;
+  lights: number[][];
+  annex?: any;
+  ends?: any;
+}
+
 export const secondClasses = [
   {
     number: "2034",
@@ -102,7 +181,7 @@ export const secondClasses = [
       [-4.25, -1.42, 1.42, 4.25],
       [1.515, 3.912, 6.309, 8.706, 11.103],
     ],
-  },
+  } as SecondClasse,
   {
     number: "2035",
     y: second,
@@ -120,7 +199,7 @@ export const secondClasses = [
       [-4.25, -1.42, 1.42, 4.25],
       [1.385, 3.782, 6.179, 8.576, 10.973],
     ],
-  },
+  } as SecondClasse2,
   {
     number: "2038",
     y: second,
@@ -203,10 +282,10 @@ export const thirdLabHeads = thirdLabs.flatMap((lab) =>
   lab.portals.map((args) => classDoor(lab, ...args)),
 );
 export const thirdLabDoors = thirdLabHeads.map((d) => {
-  const [x, z] = mcGrid.point(d.x, d.z);
-  return { ...d, x, z, angle: d.angle + mcGrid.angle };
+  const [x, z] = mcGrid.point(d.x as number, d.z as any);
+  return { ...d, x, z, angle: (d.angle as number) + mcGrid.angle };
 });
-const teachingSpaces = [
+const teachingSpaces: any[] = [
   ...classrooms,
   ...labs,
   ...fourthClasses,
@@ -215,7 +294,7 @@ const teachingSpaces = [
   ...sixthClasses,
 ];
 
-export function classAt(x, z, y) {
+export function classAt(x: number, z: number, y: number) {
   if (x < 19 || x > 99 || z < -151 || z > -54) return;
   const theatre = theatreAt(x, z, y);
   if (theatre) return theatre;
@@ -230,24 +309,44 @@ export function classAt(x, z, y) {
   }
 }
 
-export function roomSeats(room) {
+export interface Seat {
+  id: string;
+  x: any;
+  z: any;
+  y: any;
+  angle: any;
+  u: any;
+  v: any;
+  approach?: any;
+}
+
+export function roomSeats(room: any) {
   if (room.runs) return upperClassSeats(room);
   if (room.table || room.benches) return seminarSeats(room);
   if (room.tiered) return theatreSeats(room);
   if (room.desks) return labSeats(room);
-  const seats = [];
+  const seats: {
+    id: string;
+    x: any;
+    z: any;
+    y: any;
+    angle: any;
+    u: any;
+    v: any;
+  }[] = [];
   for (const [r, v] of room.rows.entries()) {
     for (const [i, [a, b, n]] of room.banks.entries()) {
       for (let j = 0; j < n; j++) {
         if (
           room.free?.some(
-            ([row, bank, k]) => row === r && bank === i && k === j,
+            ([row, bank, k]: [any, any, number]) =>
+              row === r && bank === i && k === j,
           )
         )
           continue;
         const u = a + ((b - a) * (j + 0.5)) / n;
         const [x, z] = room.frame.point(u, v + room.chair);
-        const seat = {
+        const seat: Seat = {
           id: "MC/" + room.number + "/" + r + "/" + i + "/" + j,
           x,
           z,
@@ -269,10 +368,10 @@ export function roomSeats(room) {
 
 // Only the seats beside a real aisle have a safe stand-up position.
 // Keep that point on the approach side of the same desk after leaving.
-export function mcSeatNear(x, z, y) {
+export function mcSeatNear(x: number, z: number, y: number) {
   const room = classAt(x, z, y);
   if (!room) return;
-  let match,
+  let match: any,
     closest = 0.59 ** 2;
   for (const seat of (room.ends ??= roomSeats(room).filter(
     (s) => s.approach,
@@ -287,15 +386,34 @@ export function mcSeatNear(x, z, y) {
   return match;
 }
 
-function upperClassSeats(room) {
-  const seats = [];
+export interface Entry {
+  id: string;
+  x: any;
+  z: any;
+  y: any;
+  u: any;
+  v: any;
+  angle: any;
+  approach?: any;
+}
+
+function upperClassSeats(room: any) {
+  const seats: {
+    id: string;
+    x: any;
+    z: any;
+    y: any;
+    u: any;
+    v: any;
+    angle: any;
+  }[] = [];
   for (const [r, [v, l, h, n]] of room.runs.entries()) {
     const z0 = v + (room.loose ? 0.423 : 0.51);
     const floor = room.y + treadHeight(room, z0);
     for (let k = 0; k < n; k++) {
       const u = l + ((h - l) * (k + 0.5)) / n;
       const [x, z] = room.frame.point(u, z0);
-      const s = {
+      const s: Entry = {
         id: "MC/" + room.number + "/" + r + "/" + k,
         x,
         z,

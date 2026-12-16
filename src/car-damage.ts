@@ -1,3 +1,4 @@
+import type { Edge } from "./types.ts";
 // What crashes have done to a car, as a short list of dents in its own frame:
 // where, which way the metal went in, and how deep. The list alone decides
 // how the car looks and drives, so players only need to share the list.
@@ -6,9 +7,9 @@
 // tenths of a radian and centimetres.
 export const dentLimit = 8;
 const deepest = 60;
-const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
-export function validDents(list) {
+export function validDents(list: number) {
   return (
     Array.isArray(list) &&
     list.length > 0 &&
@@ -32,8 +33,15 @@ export function validDents(list) {
   );
 }
 
-export function dentsOf(list = []) {
-  const dents = [];
+export function dentsOf(list: number[] = []) {
+  const dents: {
+    x: number;
+    y: number;
+    z: number;
+    nx: number;
+    nz: number;
+    deep: number;
+  }[] = [];
   for (let i = 0; i + 4 < list.length; i += 5) {
     const way = list[i + 3] / 10;
     dents.push({
@@ -50,7 +58,7 @@ export function dentsOf(list = []) {
 
 // Adds a knock to a list and returns the new list, or the same one if the
 // knock was too soft to leave a mark.
-export function dent(list = [], knock) {
+export function dent(list: number[] = [], knock: any) {
   const size = Math.hypot(knock.nx, knock.nz);
   if (size < 0.5) return list;
   const force = knock.speed + Math.min(knock.along * 0.12, 1.6);
@@ -90,11 +98,11 @@ export function dent(list = [], knock) {
 }
 
 // How the damage changes the way the car drives.
-export function wear(list) {
+export function wear(list: number[]) {
   let nose = 0,
     left = 0,
     right = 0;
-  const wheels = { FL: 0, FR: 0, RL: 0, RR: 0 };
+  const wheels: Record<string, number> = { FL: 0, FR: 0, RL: 0, RR: 0 };
   for (const d of dentsOf(list)) {
     if (d.z > 1.2) {
       nose += d.deep * (1 - Math.min(0.6, Math.abs(d.x) * 0.5));
@@ -118,17 +126,31 @@ export function wear(list) {
   };
 }
 
-const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 // A repeatable crease pattern that is the same at the same place, so parts
 // that meet at a seam stay together.
-const crease = (x, y, z) =>
+const crease = (x: number, y: number, z: number) =>
   Math.sin(x * 11.3 + z * 7.1) * Math.sin(y * 13.7 - x * 5.3 + 1.7) +
   0.6 * Math.sin(z * 19.1 + y * 9.4 + x * 3.1);
 
 // Where a point of the body goes. Metal near the knock moves in with it, the
 // metal behind it folds, and the bonnet or boot lid rises as it folds.
-export function crumple(dents, x, y, z, out, seed = 0) {
+export function crumple(
+  dents: {
+    x: number;
+    y: number;
+    z: number;
+    nx: number;
+    nz: number;
+    deep: number;
+  }[],
+  x: number,
+  y: number,
+  z: number,
+  out: any[],
+  seed = 0,
+) {
   let X = x,
     Y = y,
     Z = z,
@@ -176,8 +198,13 @@ export function crumple(dents, x, y, z, out, seed = 0) {
 
 // Which panes a car has lost. A pane cracks first and then falls out.
 export const panes = ["front", "rear", "left", "right"];
-export function glassState(list) {
-  const state = { front: 0, rear: 0, left: 0, right: 0 };
+export function glassState(list: number[]) {
+  const state: Record<string, number> = {
+    front: 0,
+    rear: 0,
+    left: 0,
+    right: 0,
+  };
   for (const d of dentsOf(list)) {
     const strong = d.deep * 100;
     if (d.nz < -0.5 && d.z > 0)

@@ -1,10 +1,11 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
 const silver = 0xb8c1c5,
   jamb = 0x46535c;
 const top = 10.82,
   crown = 9.14;
 
-function phillip({ face, wall, stop, cut, at }) {
-  const front = (u, v) => face([u, v], [u + 1, v]);
+function phillip({ face, wall, stop, cut, at }: any) {
+  const front = (u: number, v: number) => face([u, v], [u + 1, v]);
   const beam = front(156.23, 124.14);
   beam.panel(0, 20.01, crown, top, "tenants");
   beam.panel(0, 1.62, -0.21, crown, "trim");
@@ -54,7 +55,7 @@ function phillip({ face, wall, stop, cut, at }) {
   lane.stop(0, 20.01, 0, 0.055, -0.21, top);
 }
 
-function transit({ face, wall, stop, mesh, at, cut, brace }) {
+function transit({ face, wall, stop, mesh, at, cut, brace }: any) {
   const a = [14.66, -9.88],
     b = [5.14, -3.36],
     c = [5.14, -9.88],
@@ -95,7 +96,7 @@ function transit({ face, wall, stop, mesh, at, cut, brace }) {
   stop([26.09, 0.32], [26.09, -1.96]);
   const soffit = [c, a, b];
   const middle = at((c[0] + a[0] + b[0]) / 3, (c[1] + a[1] + b[1]) / 3);
-  const half = ([x, z], [u, v]) => at((x + u) / 2, (z + v) / 2);
+  const half = ([x, z]: number[], [u, v]: number[]) => at((x + u) / 2, (z + v) / 2);
   for (let i = 0; i < 3; i++) {
     const p = soffit[i];
     mesh.quad(
@@ -128,7 +129,9 @@ function transit({ face, wall, stop, mesh, at, cut, brace }) {
   dock.stop(0, dock.length);
 }
 
-function loading({ face, stop, wall }) {
+export interface Options { face: (a: number[], b: number[]) => any; stop: (a: number[], b: number[]) => void; wall: (a: number[], b: number[], c: number, d: number, e: string, f: number) => void }
+
+function loading({ face, stop, wall }: Options) {
   const edge = face([112.39, -9.9], [94.48, -9.9]);
   edge.panel(0, 18.74, 4.42, 6.19, "panel");
   edge.panel(0, 3.78, -0.21, 4.42, "ribs");
@@ -144,7 +147,7 @@ function loading({ face, stop, wall }) {
     [4.13, 6.19, "block"],
     [6.19, 8.89, "roller"],
     [8.89, 10.64, "block"],
-  ])
+  ] as [number, number, string][])
     back.panel(a, b, -0.21, 3.2, skin, 0, 0x989da3);
   edge.stop(0, 3.78);
   edge.stop(14.42, 18.74);
@@ -153,7 +156,9 @@ function loading({ face, stop, wall }) {
   stop([97.97, -6.26], [97.97, -9.9]);
 }
 
-export function factoryEntrances(kit) {
+export interface Kit { face: (a: number[], b: number[]) => any; stop: (a: number[], b: number[]) => void; wall: (a: number[], b: number[], c: number, d: number, e: string, f: number) => void }
+
+export function factoryEntrances(kit: Kit) {
   phillip(kit);
   transit(kit);
   loading(kit);

@@ -21,7 +21,7 @@ import { conestogaParking } from "./conestoga-parking.ts";
 
 // scripts/city-population.py packs positions in eighths of a metre relative
 // to the owner tile and headings in milliradians. Only decode nearby walks.
-function* placements(group) {
+function* placements(group: number) {
   for (const [key, rows] of Object.entries(data)) {
     const [x, z] = key.split("_").map((v) => +v * tileSize);
     const list = rows[group];
@@ -36,18 +36,18 @@ export function cityScooters() {
 
 // Append these groups after the original fleet. Separate by neighbourhood
 // so the existing instancing and distance culling can skip distant regions.
-export function cityParking(colors) {
-  const groups = new Map();
+export function cityParking(colors: number[]) {
+  const groups = new Map<string, { type: number; poses: any }>();
   let n = 0;
   for (const [x, z, angle] of placements(2)) {
     const type = n % 2;
     const key = Math.floor(x / 3200) + "_" + Math.floor(z / 3200) + "_" + type;
     if (!groups.has(key)) groups.set(key, { type, poses: [] });
     const color = colors[(n * 5 + Math.round(Math.abs(x))) % colors.length];
-    groups.get(key).poses.push([x, z, angle, 1, color]);
+    groups.get(key)!.poses.push([x, z, angle, 1, color]);
     n++;
   }
-  const dealers = [0, 1].map((type) => ({ type, poses: [] }));
+  const dealers = [0, 1].map((type) => ({ type, poses: [] as any[] }));
   for (const [x, z, angle] of kingNorthParking) {
     const color = colors[(n * 5 + Math.round(Math.abs(x))) % colors.length];
     dealers[n++ % 2].poses.push([x, z, angle, 1, color]);
@@ -73,14 +73,14 @@ export function cityParking(colors) {
   ];
 }
 
-const decoded = new Map();
-function* around(x, z, radius) {
+const decoded = new Map<string, { ox: number; oz: number; routes: number[][]; stops: any; bays: any }>();
+function* around(x: number, z: number, radius: number) {
   for (let i = Math.floor((x - radius) / tileSize); i <= Math.floor((x + radius) / tileSize); i++) {
     for (let j = Math.floor((z - radius) / tileSize); j <= Math.floor((z + radius) / tileSize); j++) {
       const key = i + "_" + j;
-      if (!data[key]) continue;
+      if (!data[key as keyof typeof data]) continue;
       if (!decoded.has(key)) {
-        const [walks, stops, bays] = data[key];
+        const [walks, stops, bays] = data[key as keyof typeof data];
         const ox = i * tileSize, oz = j * tileSize;
         const routes = farmersMarketWalks.filter(([a, b]) =>
           a >= ox && a < ox + tileSize && b >= oz && b < oz + tileSize,
@@ -101,11 +101,11 @@ function* around(x, z, radius) {
   }
 }
 
-export function cityWalks({ x, z }) {
-  const choices = [];
+export function cityWalks({ x, z }: { x: number; z: number }) {
+  const choices: { route: any; distance: number }[] = [];
   // The owner is the first endpoint, at most 24 m from the midpoint.
   // The entire shuttle stays inside the crowd's 92 m release radius.
-  for (const { routes } of around(x, z, 93))
+  for (const { routes } of around(x, z, 93) as Iterable<any>)
     for (const route of routes) {
       const [a, b, c, d] = route;
       const distance = (x - (a + c) / 2) ** 2 + (z - (b + d) / 2) ** 2;
@@ -116,11 +116,11 @@ export function cityWalks({ x, z }) {
 
 // Keep planted trees and their colliders out of walks, dismounts and
 // pull-outs. Include the neighbouring owners at tile seams.
-export function reserveCitySpace([x, z], mark) {
+export function reserveCitySpace([x, z]: number[], mark: (x: any, z: any, r: number) => void) {
   const half = tileSize / 2;
-  const near = (a, b, r) =>
+  const near = (a: number, b: number, r: number) =>
     Math.abs(a - x - half) <= half + r && Math.abs(b - z - half) <= half + r;
-  for (const { ox, oz, routes, stops, bays } of around(x + half, z + half, half + 55)) {
+  for (const { ox, oz, routes, stops, bays } of around(x + half, z + half, half + 55) as Iterable<any>) {
     for (const [a, b, c, d] of routes) {
       if (!near(a, b, 55)) continue;
       const steps = Math.ceil(Math.hypot(c - a, d - b) / 2);

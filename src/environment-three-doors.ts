@@ -1,3 +1,5 @@
+import type { Group } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import { exitBar, hingedLeaves, hinges, pull } from "./door-joinery.ts";
 import {
@@ -15,7 +17,7 @@ const stileLight = panelSection(0.648, 0.849, 0.455, 0.856);
 const seminarLight = panelSection(0.122, 0.71, 0.418, 0.887);
 const exitLight = panelSection(0.617, 0.82, 0.477, 0.827);
 const alloy = 0xb6b9b8;
-export function ev3Entrance(pivot, d) {
+export function ev3Entrance(pivot: Group, d: Door) {
   const frame = new Build(Infinity);
   const front = d.kind === "vestibule",
     terrace = d.kind === "terrace";
@@ -61,7 +63,7 @@ export function ev3Entrance(pivot, d) {
     }
   }
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const leaf = glass
       ? fullLight(side, w, high, {
           colour,

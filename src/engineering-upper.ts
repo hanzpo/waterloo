@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import * as T from "three";
 import { Build, textures as t } from "./build.ts";
 import {
@@ -30,7 +31,7 @@ import {
   projector,
 } from "./engineering-furniture.ts";
 
-function finish(color, roughness) {
+function finish(color: number, roughness: number) {
   return new T.MeshStandardMaterial({ color, roughness, side: T.DoubleSide });
 }
 const riser = finish(0x514e4c, 0.87),
@@ -43,14 +44,14 @@ const black = 0x272528,
   steel = 0x474744;
 const carpet = 0.009;
 const pi = Math.PI;
-function rowCurve(h, row) {
+function rowCurve(h: any, row: number) {
   const span = h.offset ? 7.047 : 7.447;
   return [0, ...samples(h.cx - span, h.cx + span, 20), h.w].map((x) => [
     x,
     rowZ(h, row, x),
   ]);
 }
-function tiers(b, h, backLine) {
+function tiers(b: Build, h: any, backLine: number[][]) {
   const {
     cx,
     w,
@@ -96,11 +97,11 @@ function tiers(b, h, backLine) {
 // Miter the bends as one sweep. Shared rings keep the elbows smooth
 // without stacking the caps of seven independent cylinders per rail.
 const iron = new T.MeshStandardMaterial({ color: steel, roughness: 0.48 });
-function rail(b, points, radius, caps) {
-  const path = points.map((p) => new T.Vector3(...p));
-  const pos = [],
-    uv = [],
-    idx = [];
+function rail(b: Build, points: any, radius: number, caps: boolean) {
+  const path = points.map((p: any) => new T.Vector3(...p));
+  const pos: [number, number, number][] = [],
+    uv: number[][] = [],
+    idx: number[] = [];
   const tangent = new T.Vector3(),
     across = new T.Vector3(),
     side = new T.Vector3();
@@ -146,7 +147,7 @@ function rail(b, points, radius, caps) {
   b.face(pos, iron, uv, idx);
 }
 
-function rear(b, h) {
+function rear(b: Build, h: any) {
   // One cut line is shared by the back of the last tier, the angled
   // maple partitions and the four independent runs of stair treads.
   const breaks = new Set([0, h.w]);
@@ -157,7 +158,7 @@ function rear(b, h) {
       breaks.add(r - d);
     }
   }
-  const sparse = [...breaks].sort((a, b) => a - b),
+  const sparse = [...breaks].sort((a: number, b: number) => a - b),
     xs = [0];
   for (let i = 1; i < sparse.length; i++) {
     const x = sparse[i - 1],
@@ -176,8 +177,10 @@ function rear(b, h) {
     const mid = (x1 + x2) * 0.5;
     const a = line[i - 1],
       c = line[i];
-    const vestibule = h.back.find(([, l, r]) => mid > l && mid < r);
-    const opening = h.back.find(([x]) => Math.abs(mid - x) < 1.026);
+    const vestibule = h.back.find(
+      ([, l, r]: [any, number, number]) => mid > l && mid < r,
+    );
+    const opening = h.back.find(([x]: number[]) => Math.abs(mid - x) < 1.026);
     const d = [x1, opening ? roomDepth : returnZ(h, x1)],
       e = [x2, opening ? roomDepth : returnZ(h, x2)];
     let y = level;
@@ -186,7 +189,10 @@ function rear(b, h) {
       const dist = Math.min(mid - l, r - mid);
       const cuts = turnSteps.filter((d) => dist > d).length;
       y = level - cuts * rearRise;
-      const offset = (point, s) => [point[0], point[1] + s];
+      const offset = (point: number[], s: number): [number, number] => [
+        point[0],
+        point[1] + s,
+      ];
       const p = offset(a, -0.072),
         q = offset(c, -0.072),
         s = offset(c, 0.072),
@@ -236,7 +242,7 @@ function rear(b, h) {
       // Retain one black rail along each face of every return, with
       // horizontal overrun above the upper and lower steps.
       for (const front of [true, false]) {
-        const pt = (d, y) => {
+        const pt = (d: number, y: number) => {
           const x = start + d * dir;
           const z = front ? rearZ(h, x) + 0.142 : returnZ(h, x) - 0.093;
           return [x, y, z];
@@ -269,10 +275,10 @@ function rear(b, h) {
   }
   wallClock(b, h.cx + 0.437, 2.838, 15.202, pi);
 }
-function rows(b, h) {
+function rows(b: Build, h: any) {
   for (const { row, y, a, b: end, seats, open, side } of h.banks) {
     const height = carpet + y;
-    const z = (x) => rowZ(h, row, x) - (open ? 0.417 : 0);
+    const z = (x: number) => rowZ(h, row, x) - (open ? 0.417 : 0);
     const start = open ? a + 0.012 * side : a;
     const x = samples(start, end, Math.ceil(Math.abs(start - end) / 0.735));
     worktop(
@@ -293,7 +299,7 @@ function rows(b, h) {
     for (const seat of seats) chair(b, seat.px, height, seat.pz, seat.yaw);
   }
 }
-function classroomCeiling(b, h) {
+function classroomCeiling(b: Build, h: any) {
   ceiling(b, 0, 0, h.w, roomDepth, 3.642);
   const mid = h.w * 0.5;
   for (const z of [1.837, 4.876, 7.923, 10.966, 14.016])
@@ -306,13 +312,13 @@ function classroomCeiling(b, h) {
     }
   }
 }
-function screen(b, x, z, w) {
+function screen(b: Build, x: number, z: number, w: number) {
   b.box(x, 3.151, z, w + 0.176, 0.142, 0.174, metal);
   b.box(x, 2.019, z + 0.063, w + 0.087, 2.125, 0.024, black);
   b.box(x, 2.019, z + 0.081, w, 2.046, 0.019, 0xeeeae4);
   b.box(x, 0.947, z + 0.076, w + 0.131, 0.034, 0.052, 0x302f32);
 }
-function front(b, h) {
+function front(b: Build, h: any) {
   const [l, r] = h.board,
     x = (l + r) * 0.5;
   const width = r - l - 0.486;
@@ -351,7 +357,7 @@ function front(b, h) {
     }
   }
 }
-function taskSpace(b) {
+function taskSpace(b: Build) {
   // The 4th-floor folding wall is drawn closed in this layout. Both
   // panel faces sit on separate planes, fixed below a continuous rail.
   for (const sign of [-1, 1]) {
@@ -427,7 +433,7 @@ function taskSpace(b) {
     wallClock(b, 0.15, 2.741, z - 0.389, pi / 2);
   }
 }
-export function engineeringUpper(world) {
+export function engineeringUpper(world: World | Build) {
   for (const hall of upperHalls) {
     const b = new Build(Infinity);
     rear(b, hall);

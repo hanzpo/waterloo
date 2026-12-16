@@ -1,3 +1,6 @@
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Detail, Edge } from "./types.ts";
 import * as T from "three";
 import { Build, texture, textures as t } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
@@ -18,10 +21,10 @@ const images = {
   stone: [0, 26, 10, 6],
   trim: [10, 26, 12, 6],
 };
-let material, pierced;
+let material: T.MeshStandardMaterial, pierced: T.MeshStandardMaterial;
 const steel = 0x303335,
   iron = 0x454447;
-const points = (p) => p.map(([u, v]) => at(u, v));
+const points = (p: number[][]) => p.map(([u, v]) => at(u, v));
 const beds = [
   [
     [-28.36, -13.11],
@@ -71,9 +74,9 @@ const beds = [
   ],
 ];
 
-function landscape({ b, m, stop }) {
-  const pad = circle(...splash, 64);
-  const fields = lawns.map((l) => circle(...l, 48));
+function landscape({ b, m, stop }: { b: Build; m: FrontageMesh; stop: (value0: any, value1: any, r: any, top: any) => void }) {
+  const pad = circle(...(splash as [number, number]), 64);
+  const fields = lawns.map((l) => circle(...(l as [number, number]), 48));
   const line = m.face(at(-39.76, -15.18), at(-35.3, -14.1));
   const mark = [
     line.point(0, 0.45),
@@ -83,7 +86,7 @@ function landscape({ b, m, stop }) {
   ];
   b.floor(points(plaza), apron, t.path, [points(pad), ...fields.map(points), ...beds.map(points), mark]);
   b.floor(points(aisle), apron, t.path);
-  m.quad(...mark, apron, apron, "line");
+  m.quad(...(mark as [Point, Point, Point, Point]), apron, apron, "line");
   m.cap(points(pad), apron, "water");
   for (const lawn of fields) m.cap(points(lawn), apron, "turf");
 
@@ -105,7 +108,7 @@ function landscape({ b, m, stop }) {
       return [(v - z) / d, (x - u) / d];
     });
     const mitres = normals.map(([x, z], i) => {
-      const [a, b] = normals.at(i - 1);
+      const [a, b] = normals.at(i - 1)!;
       const k = 1 / (1 + a * x + b * z);
       return [(a + x) * k, (b + z) * k];
     });
@@ -113,10 +116,10 @@ function landscape({ b, m, stop }) {
       const next = (j + 1) % border.length;
       const p = border[j],
         q = border[next];
-      const f = m.face(at(...p), at(...q));
+      const f = m.face(at(...(p as [number])), at(...(q as [number])));
       const n = Math.max(1, Math.round(f.length / 1.13));
       const w = f.length / n;
-      const inset = (u, d, axis) => {
+      const inset = (u: number, d: number, axis: number[]) => {
         const t = u / f.length;
         return at(p[0] + (q[0] - p[0]) * t + axis[0] * d, p[1] + (q[1] - p[1]) * t + axis[1] * d);
       };
@@ -146,7 +149,9 @@ function landscape({ b, m, stop }) {
   }
 }
 
-function canopies({ b, m, shade, box, stop }) {
+export interface Options { b: Build; m: FrontageMesh; shade: FrontageMesh; box: (u: any, v: any, lo: any, w: any, hi: any, d: any, color: any, a?: number) => void; stop: (value0: any, value1: any, r: any, top: any) => void }
+
+function canopies({ b, m, shade, box, stop }: Options) {
   for (let i = 0; i < 4; i++) {
     const double = i % 2;
     const span = i === 0 ? 0.951 : 0.758;
@@ -187,7 +192,7 @@ function canopies({ b, m, shade, box, stop }) {
         );
         if (j === n) continue;
         const v = points([radial(a, inner), radial(next, inner), radial(next, outer), radial(a, outer)]);
-        shade.quad(...v, y, top, "lattice");
+        shade.quad(...(v as [Point, Point, Point, Point]), y, top, "lattice");
         if (k === 1) b.line(v[0], v[1], y - 0.014, 0.058, 0.074, iron);
         b.line(v[2], v[3], top - 0.014, 0.066, 0.075, iron);
       }
@@ -217,7 +222,7 @@ function canopies({ b, m, shade, box, stop }) {
   }
 }
 
-function pavilions({ m }) {
+function pavilions({ m }: { m: FrontageMesh }) {
   for (const s of [-1, 1]) {
     const a = Math.PI - s * 0.479;
     const front = radial(a, 17.33);
@@ -246,7 +251,9 @@ function pavilions({ m }) {
   }
 }
 
-function lamps({ tube, orb, pole, stop }) {
+export interface OptionsParts { tube: (path: any, radius: any, tint: any, sides?: number) => void; orb: (u: any, v: any, y: any, r: any, height: any, tint: any, segments?: number, tilt?: number) => void; pole: (u: any, v: any, lo: any, hi: any, diameter: any, color: any) => void; stop: (value0: any, value1: any, r: any, top: any) => void }
+
+function lamps({ tube, orb, pole, stop }: OptionsParts) {
   for (const [u, v, a] of [
     [-49.74, -22.03, 0],
     [-34.2, -22.06, 0],
@@ -277,7 +284,7 @@ function lamps({ tube, orb, pole, stop }) {
   }
 }
 
-export function boardwalkPlaza(group, edges, details) {
+export function boardwalkPlaza(group: T.Group, edges: Edge[], details: Detail[]) {
   if (!material) {
     const map = texture("art/BoardwalkPlaza");
     map.flipY = false;
@@ -298,14 +305,14 @@ export function boardwalkPlaza(group, edges, details) {
     b,
     shade,
     ...gear,
-    stop([u, v], [a, d], r, top) {
+    stop([u, v]: number[], [a, d]: number[], r: number, top: number) {
       m.collision(at(u, v), at(a, d), r, 0, top);
     },
-    pole(u, v, lo, hi, diameter, color) {
+    pole(u: number, v: number, lo: number, hi: number, diameter: number, color: string | number | T.Color) {
       const [x, z] = at(u, v);
       b.pole(x, (lo + hi) / 2, z, diameter, hi - lo, color);
     },
-    box(u, v, lo, w, hi, d, color, a = 0) {
+    box(u: number, v: number, lo: number, w: number, hi: number, d: number, color: string | number | T.Color, a = 0) {
       const [x, z] = at(u, v);
       b.box(x, (lo + hi) / 2, z, w, hi - lo, d, color, boardwalkAngle - a);
     },
@@ -322,7 +329,7 @@ export function boardwalkPlaza(group, edges, details) {
   shade.finish("Central Village shade panels");
   play.add(b.finish());
   group.add(paving.finish(), play, jets);
-  const [x, z] = at(...splash);
+  const [x, z] = at(...(splash as [number]));
   details.push((p, mobile) => {
     const d2 = (p.x - x) ** 2 + (p.z - z) ** 2;
     jets.visible = d2 < (mobile ? 44 : 83) ** 2;

@@ -1,9 +1,10 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { marketSails, marketTables } from "./farmers-market-seats.ts";
 import { post } from "./farmers-market-finish.ts";
 
 const iron = 0x302e2d;
 
-function table(mesh, u, v, turn) {
+function table(mesh: any, u: number, v: number, turn: number) {
   const f = mesh.at(u, v, turn);
   const top = v < -65 ? "counter" : "plank";
   f.box(-1.04, 1.04, 0.736, 0.794, -0.36, 0.36, top, top, true);
@@ -29,7 +30,7 @@ function table(mesh, u, v, turn) {
   }
 }
 
-function pergola(mesh, u, v) {
+function pergola(mesh: any, u: number, v: number) {
   const f = mesh.at(u, v);
   for (let i = 0; i <= 4; i++) {
     const x = i * 3.86;
@@ -63,7 +64,7 @@ function pergola(mesh, u, v) {
   }
 }
 
-function stringLights(mesh, u) {
+function stringLights(mesh: any, u: number) {
   const f = mesh.at(u, -67.2, 1);
   const h = 5.14;
   for (const x of [0, 26.5]) {
@@ -71,7 +72,7 @@ function stringLights(mesh, u) {
     f.stop(x - 0.03, x + 0.03, 0, 0.057, -0.08, h);
     f.deck(x - 0.057, x + 0.057, -0.057, 0.057, h, iron);
   }
-  const y = i => h - 0.055 - 0.69 * (1 - ((i - 10) / 10) ** 2);
+  const y = (i: number) => h - 0.055 - 0.69 * (1 - ((i - 10) / 10) ** 2);
   for (let i = 1; i <= 20; i++) {
     const t = i * 1.325, here = y(i), last = y(i - 1);
     f.panel(t - 1.325, t, [last, here], [here + 0.014, last + 0.014], iron);
@@ -82,11 +83,11 @@ function stringLights(mesh, u) {
   }
 }
 
-function barrels(mesh, u, v) {
+function barrels(mesh: any, u: number, v: number) {
   const f = mesh.at(u, v);
   for (const j of [0, 1]) {
     const x = 0.748 * j, color = j ? 0x373636 : 0x397baf;
-    const rim = [];
+    const rim: any[] = [];
     for (let k = 0; k < 10; k++) {
       const a = Math.PI * k / 5;
       rim.push(f.point(x + Math.cos(a) * 0.308, Math.sin(a) * 0.308));
@@ -98,9 +99,9 @@ function barrels(mesh, u, v) {
   f.stop(0, 0.748, 0, 0.311, -0.05, 0.954);
 }
 
-export function picnicCourts(mesh) {
-  for (const row of marketSails) pergola(mesh, ...row);
-  for (const row of marketTables) table(mesh, ...row);
+export function picnicCourts(mesh: FrontageMesh) {
+  for (const row of marketSails) pergola(mesh, ...(row as [number, number]));
+  for (const row of marketTables) table(mesh, ...(row as [number, number, number]));
   for (const u of [-13.61, -3.58, 6.75]) stringLights(mesh, u);
   for (const [u, v] of [[-19.6, 46.28], [-17.34, -47.32], [-11.42, -63.11], [-32.78, -82.31]])
     barrels(mesh, u, v);

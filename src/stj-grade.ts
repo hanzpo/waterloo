@@ -5,7 +5,7 @@ const campus = axes(-247, 34, -0.594);
 // Cap interpolated ground at the footings. The west end of SJ1 is buried
 // into the hill, whereas its café and chapel doors face the low terrace.
 // Keep the edge at the same height as the public walk to Laurel Creek.
-export function stjGrade(x, z, y) {
+export function stjGrade(x: number, z: number, y: number) {
   if (x < -305 || z < 9 || x > -143 || z > 196) return y;
   // Spread the transition from the old level road surface over the
   // full depth of parking courts B and C, including their crossfalls.

@@ -1,3 +1,6 @@
+import type { Edge } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { textures as t } from "./build.ts";
 import { northGrade } from "./north-grade.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -5,19 +8,29 @@ import { offsetLine, ringPaving } from "./ring-paving.ts";
 import { trailFurniture } from "./north-laurel-trim.ts";
 
 const X = 266.62;
-const grade = (x, z) => eastGrade(x, z) ?? northGrade(x, z) ?? 0;
+const grade = (x: number, z: number) =>
+  eastGrade(x, z) ?? northGrade(x, z) ?? 0;
 // The north and east grids meet exactly on the west edge of the
 // track survey. Split the three ribbons crossing that edge before
 // draping them. Preserve the centre stripe across both grids.
-function bendTools(b, p) {
+function bendTools(b: Build, p: ReturnType<typeof ringPaving>) {
   const road = ringPaving(b, grade);
-  function slab(poly, m, h) {
-    if (!poly.some(([x]) => x < X) || !poly.some(([x]) => x > X))
+  function slab(
+    poly:
+      | (number[] | [number, number, number | undefined])[]
+      | [number, number, number | undefined][]
+      | (number[] | [number, number, number | undefined] | undefined)[]
+      | (number[] | undefined)[]
+      | number[][],
+    m?: MeshStandardMaterial,
+    h?: number,
+  ) {
+    if (!poly.some(([x]: any) => x < X) || !poly.some(([x]: any) => x > X))
       return p.slab(poly, m, h);
-    const west = [],
-      east = [];
-    let [u, v] = poly.at(-1);
-    for (const [x, z] of poly) {
+    const west: number[][] = [],
+      east: number[][] = [];
+    let [u, v] = poly.at(-1)!;
+    for (const [x, z] of poly as any[]) {
       if ((u - X) * (x - X) < 0) {
         const seam = [X, v + ((z - v) * (X - u)) / (x - u)];
         west.push(seam);
@@ -31,18 +44,32 @@ function bendTools(b, p) {
     p.slab(west, m, h);
     p.slab(east, m, h);
   }
-  function band(l, r, m, h) {
+  function band(
+    l: number[][] | (number[] | [number, number, number | undefined])[],
+    r: (number[] | [number, number, number | undefined])[] | number[][],
+    m?: MeshStandardMaterial,
+    h?: number,
+  ) {
     for (let i = 1; i < l.length; i++)
       slab([l[i - 1], l[i], r[i], r[i - 1]], m, h);
   }
-  function stripe(path, width = 0.097, m = p.yellow, h = 0.022) {
+  function stripe(
+    path: (number[] | [number, number, number | undefined])[] | number[][],
+    width = 0.097,
+    m = p.yellow,
+    h = 0.022,
+  ) {
     band(offsetLine(path, -width / 2), offsetLine(path, width / 2), m, h);
   }
   return { ...road, slab, band, stripe };
 }
 const du = 0.77975,
   dz = 0.6261;
-const cross = (u, v, h) => [
+const cross = (
+  u: number,
+  v: number,
+  h?: number,
+): [number, number, number | undefined] => [
   249.696 + du * u - dz * v,
   -358.09 + dz * u + du * v,
   h,
@@ -120,7 +147,12 @@ const lawn = [
   [264.407, -309.297],
 ];
 
-function approach(p, n, m, s) {
+function approach(
+  p: ReturnType<typeof bendTools>,
+  n: number[],
+  m: number[],
+  s: number[],
+) {
   const { band, curb, slab, stripe } = p;
   const left = [
     n,
@@ -244,7 +276,7 @@ function approach(p, n, m, s) {
   curb([...right, g, [248.605, -353.397], ...inner.slice(1)], -1);
   return line;
 }
-function trail(p) {
+function trail(p: ReturnType<typeof bendTools>) {
   const { slab, band, stripe } = p;
   const lo = [
     [290.114958, -428.366596],
@@ -307,7 +339,7 @@ function trail(p) {
   band(l.slice(0, 4), h.slice(0, 4), t.road, 0.021);
   slab([l[3], lo[2], lo[3], lo[4], h[3]], t.road, 0.021);
 }
-function commissary(p) {
+function commissary(p: ReturnType<typeof bendTools>) {
   const { slab, curb, band } = p;
   // Carriageway through both service doors. The solid island between
   // the loading bays is grass, with a separate inset apron to the east.
@@ -455,7 +487,7 @@ function commissary(p) {
     -1,
   );
   curb(east.slice(0, 10), -1);
-  const path = (points) => slab(points, t.path, 0.033);
+  const path = (points: number[][]) => slab(points, t.path, 0.033);
   band(
     [
       [264.566, -301.971],
@@ -488,7 +520,9 @@ function commissary(p) {
     [265.011, -273.105],
     [261.733, -273.083],
   ]);
-  function brick(pts) {
+  function brick(
+    pts: [number[], number[], number[], number[], number[], number[]],
+  ) {
     slab(pts, t.court, 0.036);
   }
   brick([
@@ -500,7 +534,13 @@ function commissary(p) {
     [266.582, -243.407],
   ]);
 }
-export function laurelBend(b, trim, n, m, s) {
+export function laurelBend(
+  b: Build,
+  trim: ReturnType<typeof ringPaving>,
+  n: number[],
+  m: number[],
+  s: number[],
+) {
   const p = bendTools(b, trim);
   approach(p, n, m, s);
   trail(p);

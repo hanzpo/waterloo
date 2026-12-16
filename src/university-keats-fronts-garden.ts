@@ -1,7 +1,9 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { axes } from "./plan.ts";
 import { p, metal, trim, westBays } from "./university-keats-fronts-frame.ts";
 
-function plant(g, point, i, tall) {
+function plant(g: FrontageMesh, point: number[] | Point, i: number, tall: boolean) {
   const k = i * 2.41,
     height = tall ? 2.59 + 0.49 * Math.sin(k) : 0.77 + 0.19 * Math.cos(3 * k);
   const w = tall ? 0.64 : 0.83;
@@ -13,7 +15,7 @@ function plant(g, point, i, tall) {
   else g.quad(q(-w, -w), q(-w, w), q(w, w), q(w, -w), height * 0.48, height * 0.62, "leaf1", color);
 }
 
-export function garden(g, leaves) {
+export function garden(g: FrontageMesh, leaves: FrontageMesh) {
   let k = 0;
   for (const [start, end] of westBays) {
     const mid = (start + end) / 2;
@@ -52,7 +54,7 @@ export function garden(g, leaves) {
   }
 }
 
-export function outbuilding(g, t, leaves) {
+export function outbuilding(g: FrontageMesh, t: FrontageMesh, leaves: FrontageMesh) {
   const point = axes(-296.458, 992.988, 0.098779).point;
   const corners = [point(0, 0), point(0, 8.16), point(9.106, 8.16), point(9.106, 0)];
   const eaves = [point(-0.22, -0.24), point(-0.22, 8.4), point(9.32, 8.4), point(9.32, -0.24)];

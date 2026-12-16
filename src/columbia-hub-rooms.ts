@@ -9,7 +9,7 @@ const recessed = -524.71;
 const facing = -506.12;
 const court = -504.843;
 // prettier-ignore
-const rooms = [
+const rooms: [string, number, number, number, number, number][] = [
   ["130-1 Columbia Street West",807.312,803.228,809.188,street,-10.724],
   ["LK Apartments",813.456,810.194,816.703,street,-8.26],
   ["AMP",819.745,817.581,821.931,street,-7.956],
@@ -27,7 +27,7 @@ const rooms = [
   ["SOHO Studio & Lounge",885.426,880.013,891.213,court,7.271],
   ["The Nail Lounge",894.777,891.782,897.587,facing,9.232],
 ];
-const floor = (z) => (z === street ? 7.038 : 9.575);
+const floor = (z: number) => (z === street ? 7.038 : 9.575);
 export const hubEntries = rooms.map(([name, x, , , z, depth]) => [
   name,
   x,
@@ -51,7 +51,7 @@ export const hubRamps = [
   length,
 }));
 
-export function hubInterior(x, z, level) {
+export function hubInterior(x: number, z: number, level: boolean) {
   if (x < 801 || x > 899 || z > -460) return;
   for (const [name, , left, right, front, depth] of rooms) {
     if (x < left || x > right) continue;

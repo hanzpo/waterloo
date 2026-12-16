@@ -1,3 +1,4 @@
+import type { CityTile, Edge } from "./types.ts";
 import { parkArea, parkBoundary, inWaterlooPark } from "./park-grade.ts";
 import { trimTile } from "./city-overlap.ts";
 import { tileSize } from "./city-plan.ts";
@@ -5,7 +6,7 @@ import { tileSize } from "./city-plan.ts";
 // The apron has a second row of blocks beyond the park. Keep the
 // buildings on that row while replacing the coarse terrain under them.
 // City lines are in local decimetres and may extend beyond their tile.
-export function parkTile(key, data) {
+export function parkTile(key: string, data: CityTile) {
   const [i, j] = key.split("_").map(Number);
   if (i < -1 || i > 2 || j < 1 || j > 3) return data;
   if (key === "1_1") {
@@ -83,13 +84,13 @@ export function parkTile(key, data) {
   }
   const X = i * tileSize,
     Z = j * tileSize;
-  function unpack(row) {
-    const p = [];
+  function unpack(row: number[]) {
+    const p: number[][] = [];
     for (let n = 1; n < row.length; n += 2)
       p.push([X + row[n] / 10, Z + row[n + 1] / 10]);
     return p;
   }
-  function keepBlock(row) {
+  function keepBlock(row: number[]) {
     const p = unpack(row);
     const x = p.reduce((s, v) => s + v[0], 0) / p.length;
     const z = p.reduce((s, v) => s + v[1], 0) / p.length;
@@ -109,14 +110,14 @@ export function parkTile(key, data) {
       (x > 850 && z < 654)
     );
   }
-  const r = [];
+  const r: number[][] = [];
   for (const row of data.r) {
     const p = unpack(row);
     // Two complete ribbons replace the old map lines between the
     // Seagram crossing and the approach to Caroline.
     if (
       row[0] === 9 &&
-      p.at(-1)[1] < 1302 &&
+      p.at(-1)![1] < 1302 &&
       p[0][1] < 1302 &&
       p.some(([x, z]) => x > 540 && z > 488)
     )

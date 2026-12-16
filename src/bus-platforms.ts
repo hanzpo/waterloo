@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
+import type { MeshStandardMaterial } from "three";
 import { textures as t, PI } from "./build.ts";
 import { eastGrade } from "./east-grade.ts";
 
@@ -7,7 +10,7 @@ import { eastGrade } from "./east-grade.ts";
 // parking entrance the two platforms have matching breaks.
 const angle = 0.0236;
 // prettier-ignore
-const roofs=[
+const roofs: [number, number, number, number, number[], number[], number[]][]=[
  // x, z, projected length, platform, freestanding piers, screens, benches
  [329.42,-190.97,40.27,3,[2.226,10.351,26.317,34.588],[18.148],[6.271,30.498]],
  [371.39,-191.98,40.25,3,[4.015,12.05,28.176,36.182],[20.003],[8.046,32.191]],
@@ -17,7 +20,7 @@ const roofs=[
  [459.041,-172.941,40.363,6,[2.314,10.443,26.531,34.582],[18.565],[6.27,30.505]],
  [501.012,-173.942,40.199,6,[3.752,11.798,27.857,35.921],[19.827],[7.814,31.807]],
 ];
-export function busPlatforms(b) {
+export function busPlatforms(b: any) {
   flags(b);
   // The tall standards at the end of each roof cantilever over the
   // concrete pad. Keep the lamps outside the clear pedestrian route.
@@ -49,7 +52,7 @@ export function busPlatforms(b) {
     b.box(x, h + 5.915, z + side * 2.487, 0.349, 0.133, 0.798, 0x434e55);
     b.walls.below(h + 6.1).add([x, z], [x, z], 0.086, false);
   }
-  const paint = (c) => {
+  const paint = (c: number) => {
     const m = t.painted.clone();
     m.color.set(c);
     m.metalness = 0.18;
@@ -64,17 +67,30 @@ export function busPlatforms(b) {
     s = Math.sin(angle);
   for (const [x, z, len, platform, piers, screens, benches] of roofs) {
     const side = platform % 2 ? 1 : -1;
-    const at = (u, v) => [x + c * u + s * v, z - s * u + c * v];
-    const h = (u) => eastGrade(...at(u, 0));
-    const vtx = (u, y, v) => {
+    const at = (u: number, v: number): [number, number] => [
+      x + c * u + s * v,
+      z - s * u + c * v,
+    ];
+    const h = (u: number) => eastGrade(...at(u, 0));
+    const vtx = (u: number, y: number, v: number) => {
       const [X, Z] = at(u, v);
       return [X, y + h(u), Z];
     };
-    const part = (u, y, v, w, H, d, color, m, tilt = 0) => {
+    const part = (
+      u: number,
+      y: number,
+      v: number,
+      w: number,
+      H: number,
+      d: number,
+      color: number,
+      m?: MeshStandardMaterial,
+      tilt = 0,
+    ) => {
       const [X, Y, Z] = vtx(u, y, v);
       b.box(X, Y, Z, w, H, d, color, angle, tilt, 0, m);
     };
-    const block = (u, v, U, V, r) =>
+    const block = (u: number, v: number, U: number, V: number, r: number) =>
       b.walls
         .between(h(u) - 0.36, h(u) + 2.61)
         .add(at(u, v), at(U, V), r, false);
@@ -92,7 +108,12 @@ export function busPlatforms(b) {
       const a = profile[i],
         q = profile[(i + 1) % profile.length];
       b.face(
-        [vtx(0, ...a), vtx(0, ...q), vtx(len, ...q), vtx(len, ...a)],
+        [
+          vtx(0, ...(a as [number, number])),
+          vtx(0, ...(q as [number, number])),
+          vtx(len, ...(q as [number, number])),
+          vtx(len, ...(a as [number, number])),
+        ],
         [trim, fascia, fascia, fascia, trim, gold][i],
         [
           [0, 0],
@@ -121,10 +142,10 @@ export function busPlatforms(b) {
           q = [4.032, 2.243 * v];
         b.face(
           [
-            vtx(u - 0.01, ...a),
-            vtx(u - 0.01, ...q),
-            vtx(u + 0.01, ...q),
-            vtx(u + 0.01, ...a),
+            vtx(u - 0.01, ...(a as [number, number])),
+            vtx(u - 0.01, ...(q as [number, number])),
+            vtx(u + 0.01, ...(q as [number, number])),
+            vtx(u + 0.01, ...(a as [number, number])),
           ],
           trim,
           [
@@ -156,8 +177,14 @@ export function busPlatforms(b) {
       }
       // Full-height glazing returns toward the boarding edge, leaving
       // an open front and a through route on the parking side.
-      const rail = (l, r, y, z, mat, H) =>
-        b.wall(at(u + l, z), at(u + r, z), h(u) + y, H, mat);
+      const rail = (
+        l: number,
+        r: number,
+        y: number,
+        z: number,
+        mat: MeshStandardMaterial,
+        H: number,
+      ) => b.wall(at(u + l, z), at(u + r, z), h(u) + y, H, mat);
       rail(-2.396, 2.396, 0.132, rear, t.atrium, 2.32);
       part(u, 0.092, rear, 4.792, 0.101, 0.12, alu);
       for (const k of [-1.21, 0, 1.21])
@@ -184,7 +211,7 @@ export function busPlatforms(b) {
         2.418,
         0.537,
         angle + (side < 0 ? PI : 0),
-        (g, w, H) => {
+        (g: CanvasRenderingContext2D, w: number, H: number) => {
           g.fillStyle = "#151b1c";
           g.fillRect(0, 0, w, H);
           g.fillStyle = "#f8f8ef";
@@ -237,7 +264,7 @@ export function busPlatforms(b) {
 // GRT uses four platform numbers and five separate boarding stops.
 // GO uses a second flag at the east end of platform 6. The dark bands
 // below the blue flag are kept clear of the shelter labels.
-function flags(b) {
+function flags(b: any) {
   for (const [x, z, id, routes, side] of [
     [330.357, -189.003, "1260", "31   201", 1],
     [371.013, -189.882, "1262", "13", 1],
@@ -245,7 +272,7 @@ function flags(b) {
     [458.583, -191.819, "1264", "30   301R", 1],
     [495.447, -176.429, "1078", "9", -1],
     [540.883, -177.539, "102800", "17   25   30", -1],
-  ]) {
+  ] as [number, number, string, string, number][]) {
     const h = eastGrade(x, z);
     const a = angle + (side * PI) / 2;
     b.box(x, h + 1.565, z, 0.058, 3.087, 0.061, 0x999e9c, a);
@@ -259,7 +286,7 @@ function flags(b) {
       0.505,
       1.015,
       a,
-      (g, w, H) => {
+      (g: CanvasRenderingContext2D, w: number, H: number) => {
         g.fillStyle = "#f3f1e9";
         g.fillRect(0, 0, w, H);
         g.fillStyle = f ? "#368448" : "#14517c";

@@ -10,7 +10,8 @@ test("A replaced building or light field gets a fresh URL even when the size and
   const root = mkdtempSync(join(tmpdir(), "plaza-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "art"));
-  const write = (name, body) => writeFileSync(join(root, name), body);
+  const write = (name: string, body: string) =>
+    writeFileSync(join(root, name), body);
   const model = "/art/PH.glb",
     field = "/art/plaza.volume",
     shell = "/art/PH.distant",

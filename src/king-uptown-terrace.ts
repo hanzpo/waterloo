@@ -1,3 +1,5 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { hotel, patio } from "./king-uptown-grade.ts";
 import { umbrellas } from "./king-uptown-tables.ts";
 
@@ -5,12 +7,12 @@ const steel = 0x272829;
 const p = hotel.point;
 const { floor, base, edge, top, start, back, north, left, leftRail, rightRail } = patio;
 
-export function beam(f, a, b, y, end, h, d, color = steel) {
+export function beam(f: Frontage, a: number, b: number, y: number, end: number, h: number, d: number, color = steel) {
   f.panel(a, b, [y, end], [end + h, y + h], color, d);
   f.panel(b, a, [end, y], [y + h, end + h], color, d - 0.036);
 }
 
-function rail(g, detail, a, b, first, last) {
+function rail(g: FrontageMesh, detail: FrontageMesh, a: Point, b: Point, first: string, last: string) {
   const f = g.face(a, b), t = detail.face(a, b);
   const n = Math.ceil(f.length / 1.72);
   f.stop(0, f.length, 0, 0.053, floor - 0.1, floor + 1.18);
@@ -37,7 +39,7 @@ function rail(g, detail, a, b, first, last) {
   }
 }
 
-function steps(g, detail) {
+function steps(g: FrontageMesh, detail: FrontageMesh) {
   const a = p(start, leftRail), b = p(start, rightRail);
   const f = g.face(a, b), n = patio.steps;
   const run = start - top, w = f.length;
@@ -65,7 +67,7 @@ function steps(g, detail) {
   f.stop(0, w, -run, 0.045, -0.2, floor - 0.22);
 }
 
-function coveredTables(g, f) {
+function coveredTables(g: FrontageMesh, f: Frontage) {
   const ridge = (north + back) / 2;
   for (const x of [21.98, 28.64]) {
     for (const z of [north + 0.2, back - 0.21]) {
@@ -80,11 +82,11 @@ function coveredTables(g, f) {
   }
 }
 
-function setting(g, detail, f, x, d, shade) {
+function setting(g: FrontageMesh, detail: FrontageMesh, f: Frontage, x: number, d: number, shade: number) {
   const t = detail.face(p(0, 0), p(43.5, 0));
   const tip = 6.98, hem = 6.4;
-  const ring = (radius, i) => p(x + radius * Math.cos(i * Math.PI / 4), d + radius * Math.sin(i * Math.PI / 4));
-  const crown = [];
+  const ring = (radius: number, i: number) => p(x + radius * Math.cos(i * Math.PI / 4), d + radius * Math.sin(i * Math.PI / 4));
+  const crown: Point[] = [];
   for (let i = 0; i < 8; i++) {
     const a = ring(1.33, i + 1), b = ring(1.33, i);
     const c = ring(0.105, i), e = ring(0.105, i + 1);
@@ -106,7 +108,7 @@ function setting(g, detail, f, x, d, shade) {
   f.stop(x - 0.68, x + 0.68, d, 0.46, floor - 0.06, floor + 0.92);
 }
 
-export function barleyWorks(g, detail, f) {
+export function barleyWorks(g: FrontageMesh, detail: FrontageMesh, f: Frontage) {
   const below = floor - 0.27;
   f.deck(left, 43.5, north, back, base, "roof", 0x9f9992);
   for (const [a, b, end] of [[north, rightRail, edge], [rightRail, leftRail, top], [leftRail, back, edge]]) {
@@ -118,7 +120,7 @@ export function barleyWorks(g, detail, f) {
     f.deck(top + tread, end, a, b, floor, "walnut");
     f.deck(top, end, b, a, below, "metal");
     g.wall(p(end, b), p(end, a), below, floor, steel);
-    rail(g, detail, p(end, b), p(end, a), b === back && "wall", a === north && "turn");
+    rail(g, detail, p(end, b), p(end, a), (b === back && "wall") as string, (a === north && "turn") as string);
   }
   f.panel(edge, left, below, floor, steel, north);
   g.wall(p(left, north), p(left, back), below, floor, steel);

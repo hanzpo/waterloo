@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { panelsInside } from "./court-prints.ts";
 import { glazing } from "./court-glass.ts";
 import { dessertArt } from "./dessert-art.ts";
@@ -26,7 +28,7 @@ const cream = "#fff8e9",
   block = "900 @ Arial, sans-serif";
 const script = "italic bold @ Georgia,serif";
 const side = Math.PI / 2;
-function riceDog(g) {
+function riceDog(g: CanvasRenderingContext2D) {
   tile(g, 460, 141, "#ebe8de");
   relief(g);
   g.save();
@@ -44,14 +46,14 @@ function riceDog(g) {
   for (const [x, c] of [
     [144, "#ff9b20"],
     [220, "#c72124"],
-  ]) {
+  ] as [number, string][]) {
     circle(g, x, 31, 14, c);
     circle(g, x, 31, 11, c === "#ff9b20" ? "#e97822" : "#db2925");
     pen(g, cream, "M" + (x - 6) + " 31l4 4 8-8", 3);
   }
   word(g, "RICE HOTDOG", 217, 97, 25, 191, "#b4261b", block);
 }
-function campusPizza(g) {
+function campusPizza(g: CanvasRenderingContext2D) {
   tile(g, 463, 144, "#fddd3f");
   g.save();
   g.translate(24, 2);
@@ -62,7 +64,7 @@ function campusPizza(g) {
   for (const [x, h, t, w] of [
     [139, 69, "Campus Pizza", 271],
     [168, 109, "747-9888", 146],
-  ]) {
+  ] as [number, number, string, number][]) {
     word(
       g,
       t,
@@ -85,19 +87,19 @@ function campusPizza(g) {
   word(g, "LATE", 388, 101, 21, 85, "#bb2b26", block);
   word(g, "☎", 93, 101, 24, 26, "#a21816");
 }
-function shinwa(g) {
+function shinwa(g: CanvasRenderingContext2D) {
   tile(g, 652, 104, "#263d4b");
   pen(g, "#be3a32", "M6 7H646V98H6Z");
   word(g, "神和", 52, 52, 49, 78, coal, serif);
   for (const [d, c] of [
     [2, "#f5ceac"],
     [0, "#22262c"],
-  ])
+  ] as [number, string][])
     word(g, "Shinwa Asian Cuisine", 364 + d, 43 + d, 55, 527, c, serif);
   word(g, "S H I N W A", 145, 83, 13, 111, "#f1c397", serif);
   word(g, "L.L.B.O.", 579, 81, 16, 90, "#482328", serif);
 }
-function sandwich(g) {
+function sandwich(g: CanvasRenderingContext2D) {
   tile(g, 882, 135, "#12863a");
   relief(g);
   // Linked arrows with the tips cut into the S and Y.
@@ -112,7 +114,7 @@ function sandwich(g) {
     "M427 31H445V82Q445 87 454 85V31H472V85Q481 87 481 82V31H499V83Q499 103 480 103H447Q427 103 427 83ZM507 102V51Q507 31 530 31H545Q566 31 566 51V102H548V80H525V102ZM525 63H548V53Q548 47 542 47H531Q525 47 525 53ZM574 31H592V50Q592 57 604 57Q615 57 615 50V42Q615 31 627 31H653V21L671 39L653 57V48H635V55Q635 71 614 75V102H595V75Q574 72 574 55Z",
   );
 }
-function nuri(g) {
+function nuri(g: CanvasRenderingContext2D) {
   tile(g, 738, 125, "#f3dd43");
   g.save();
   g.translate(63, 65);
@@ -128,7 +130,7 @@ function nuri(g) {
   word(g, "빌리지", 526, 85, 32, 110, "#292847", block);
   meal(g, 658, 61, 83, 1);
 }
-function clinic(g) {
+function clinic(g: CanvasRenderingContext2D) {
   tile(g, 539, 139, "#1172b3");
   pen(
     g,
@@ -141,7 +143,7 @@ function clinic(g) {
   word(g, "Dental Clinic", 328, 54, 52, 382, "#f8f4da");
   word(g, "519 · 888 · 9989", 327, 103, 30, 312, cream);
 }
-function dessert(g) {
+function dessert(g: CanvasRenderingContext2D) {
   tile(g, 512, 102, "#443537");
   relief(g);
   circle(g, 52, 51, 47, cream);
@@ -150,7 +152,7 @@ function dessert(g) {
   word(g, "spot", 162, 54, 61, 138, "#fff", block);
   word(g, "D E S S E R T S", 364, 56, 38, 261, cream, block);
 }
-function xiang(g) {
+function xiang(g: CanvasRenderingContext2D) {
   const fade = g.createLinearGradient(0, 4, 0, 96);
   fade.addColorStop(0, "#671a22");
   fade.addColorStop(0.4, "#b61e27");
@@ -184,16 +186,33 @@ function xiang(g) {
     "M461 17Q481 21 486 49Q476 33 459 29 M452 84Q491 76 493 51L489 83",
   );
 }
-const lettering = {
-  CC: [460, 141, riceDog],
-  CP: [463, 144, campusPizza],
+const lettering: Record<
+  string,
+  | (number | ((g: any) => void))[]
+  | [number, number, (g: CanvasRenderingContext2D) => void, number?]
+> = {
+  CC: [460, 141, riceDog] as [
+    number,
+    number,
+    (g: CanvasRenderingContext2D) => void,
+  ],
+  CP: [463, 144, campusPizza] as [
+    number,
+    number,
+    (g: CanvasRenderingContext2D) => void,
+  ],
   SW: [652, 104, shinwa],
   SUB: [882, 135, sandwich, 896],
-  NV: [738, 125, nuri, 704],
+  NV: [738, 125, nuri, 704] as [
+    number,
+    number,
+    (g: CanvasRenderingContext2D) => void,
+    number,
+  ],
   YC: [
     462,
     88,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 462, 88, "#2f2226");
       word(g, "重 庆 我 家", 119, 47, 49, 214, cream, "italic @ Georgia,serif");
       word(g, "YUMMY", 329, 32, 24, 159, cream, script);
@@ -203,7 +222,7 @@ const lettering = {
   HG: [
     414,
     85,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 414, 85, "#f0ece6");
       word(g, "家", 23, 25, 32, 31, "#93353a", serif);
       word(g, "園", 23, 57, 32, 31, "#93353a", serif);
@@ -219,7 +238,7 @@ const lettering = {
   KS: [
     485,
     86,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 485, 86, "#161b2c");
       word(g, "Kismet", 130, 45, 68, 225, cream, "italic 900 @ Arial");
       pen(g, "#e8ac37", "M83 24L90 12L99 23L91 32Z");
@@ -238,7 +257,7 @@ const lettering = {
   QS: [
     520,
     87,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 520, 87, "#d6dad6");
       relief(g);
       word(g, "青蔬", 71, 48, 56, 122, "#254037");
@@ -248,11 +267,11 @@ const lettering = {
     },
   ],
 };
-export function courtShops(b, data) {
+export function courtShops(b: Build, data: Campus) {
   courtWalls(b.walls);
   const panel = shopPanels(b, court, courtRegisters, 0);
-  const inside = (...args) => {
-    const mesh = panel(...args);
+  const inside = (...args: any[]) => {
+    const mesh = (panel as any)(...args);
     mesh.userData.range = 22.5;
     return mesh;
   };
@@ -270,17 +289,27 @@ export function courtShops(b, data) {
       w - 0.013,
       h - 0.013,
       angle,
-      ...lettering[id],
+      ...(lettering[id] as [any, any, any]),
     );
   }
   panel(541.573, 7.726, 105.426, 5.685, 0.978, -side, 512, 99, xiang);
   panel(542.177, 10.949, 105.523, 4.794, 0.894, 0, 512, 99, xiang);
-  panel(577.862, 8.914, 101.163, 3.759, 1.39, side, 360, 127, (g) => {
-    relief(g);
-    word(g, "SOUPER", 180, 29, 57, 317, "#f7e49b", block);
-    word(g, "大  铜  锅", 180, 74, 32, 175, "#f3d880", serif);
-    pen(g, "#f1dc8e", "M31 70H60L90 105H269L301 70H328", 5);
-    word(g, "HOT POT & TEA", 180, 97, 15, 172, "#f0d794");
-    word(g, "SOUP IT EVERY DAY", 180, 119, 11, 172, "#f0d794");
-  });
+  panel(
+    577.862,
+    8.914,
+    101.163,
+    3.759,
+    1.39,
+    side,
+    360,
+    127,
+    (g: CanvasRenderingContext2D) => {
+      relief(g);
+      word(g, "SOUPER", 180, 29, 57, 317, "#f7e49b", block);
+      word(g, "大  铜  锅", 180, 74, 32, 175, "#f3d880", serif);
+      pen(g, "#f1dc8e", "M31 70H60L90 105H269L301 70H328", 5);
+      word(g, "HOT POT & TEA", 180, 97, 15, 172, "#f0d794");
+      word(g, "SOUP IT EVERY DAY", 180, 119, 11, 172, "#f0d794");
+    },
+  );
 }

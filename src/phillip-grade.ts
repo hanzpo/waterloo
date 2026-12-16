@@ -1,7 +1,7 @@
 // Joint along the back of the east sidewalk. z increases toward University.
 // Heights relative to Davis, from the NRCan ground returns for the sidewalk,
 // not the older parking surface behind it.
-export const phillipX = (z) => 615 + 0.019 * z;
+export const phillipX = (z: number) => 615 + 0.019 * z;
 
 // [z, back of walk, road near crown]. Keep the actual cross sections through
 // the driveways, where the sidewalk falls towards the curb.
@@ -24,7 +24,7 @@ export const phillipStations = [
   [154.092, 6.00, 5.89], [160.38, 5.94, 5.86],
 ];
 
-export function phillipGrade(z, column = 1) {
+export function phillipGrade(z: number, column = 1) {
   let a = phillipStations[0];
   if (z <= a[0]) return a[column];
   for (let i = 1; i < phillipStations.length; i++) {
@@ -41,8 +41,8 @@ export const eloraFloor = 5.56;
 // Replace the long, extrapolated ends of the plaza sections. The last
 // measured parking bay lies at x584.921. Keep the same number of vertices
 // on every row so that the pavement cutter, bank and walk mesh share edges.
-export function phillipSection(points, z) {
-  const edge = points.pop();
+export function phillipSection(points: number[][], z: number) {
+  const edge = points.pop()!;
   // Columbia owns the northern extension. Keep the unused street
   // stations east of the last aisle, even on the flat boundary.
   const x = phillipX(Math.max(-490, z));
@@ -67,7 +67,10 @@ export function phillipSection(points, z) {
       : z >= -35.766 && z <= 1.09
         ? 4.97
         : walk + 0.055;
-  const street = (offset, y) => [x + offset, y * blend];
+  const street = (offset: number, y: number): [number, number] => [
+    x + offset,
+    y * blend,
+  ];
   points.push(
     street(-16.1, bed + 0.04),
     street(-10, bed),

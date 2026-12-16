@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { Campus } from "./types.ts";
 import { layers as sanctuaryWalls } from "./king-sanctuary-walls.ts";
 import { layers as churchWalls } from "./king-church-walls.ts";
 import { layers as coffeeWalls } from "./king-coffee-walls.ts";
@@ -13,7 +15,7 @@ import { planWalls } from "./plan-walk.ts";
 import { layers as squareWalls } from "./king-square-walls.ts";
 import { king, kingDecks } from "./king-floor.ts";
 
-export function kingStreet(walls, data) {
+export function kingStreet(walls: Walls, data: Campus) {
   planWalls(walls, squareWalls);
   planWalls(walls, erbWalls);
   planWalls(walls, bankWalls);
@@ -142,7 +144,7 @@ export function kingBikes() {
 }
 
 export function kingBays() {
-  const parking = [[], []];
+  const parking = [[] as any[], [] as any[]];
   const rows = [
     [23.23, -49.94],
     [24.12, -21.17],
@@ -176,7 +178,7 @@ export function kingBays() {
 }
 
 export function bankBays() {
-  const parking = [[], []];
+  const parking = [[] as any[], [] as any[]];
   // Four painted rows behind the banks. Keep the transfer aisle and
   // accessible stall beside TD clear.
   // prettier-ignore
@@ -211,7 +213,7 @@ export function bankBays() {
 // The office driveway opens onto William. Three shorter bays of stalls
 // face the service lane. Preserve the turn at the Coach House entrance.
 export function williamBays() {
-  const parking = [[], []];
+  const parking = [[] as any[], [] as any[]];
   // prettier-ignore
   const bays = [
     [28.104,169.314, 1,0,0x424446],
@@ -238,7 +240,7 @@ export function williamBays() {
 // The aisles beside Caroline and the parish hall meet the northern lot
 // at different angles. The first coordinate is a stripe centre in each row.
 export function churchBays() {
-  const parking = [[], []];
+  const parking = [[] as any[], [] as any[]];
   const a = (40.353 * Math.PI) / 180;
   const rows = [
     [-95.161, 212.468, 0.3491, 2.752],

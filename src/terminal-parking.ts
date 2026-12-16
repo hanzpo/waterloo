@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { terminalCourts } from "./terminal-courts.ts";
 import { textures as t } from "./build.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -6,7 +8,7 @@ import { zebra } from "./tutte-junction.ts";
 
 // These old lot outlines have service roads painted on top. On
 // the EC4 side there was no asphalt at all between the service roads.
-export function terminalLot([[x, z]]) {
+export function terminalLot([[x, z]]: number[][]) {
   return (
     (x === 351.99 && z === -164.96) ||
     (x === 564.91 && z === -170.65) ||
@@ -56,7 +58,7 @@ const internal = new Set([
   "444.61,-301.26",
   "478.64,-273.58",
 ]);
-export function inTerminalLot(type, path, i) {
+export function inTerminalLot(type: string, path: any[], i: number) {
   const [x, z] = path[i - 1];
   // Keep the outer lengths toward Phillip Street, E5 and the north
   // end of campus. Their joints coincide with the new aprons.
@@ -90,9 +92,9 @@ const poles = [
   [388.21, -136.37, 388.161, -135.627],
   [435.14, -151.11, 435.033, -151.139],
 ];
-export const terminalLight = (x, z) =>
+export const terminalLight = (x: number, z: number) =>
   poles.some(([u, v]) => u === x && v === z);
-function twinLights(b) {
+function twinLights(b: Build) {
   const metal = 0x494f52;
   for (const [, , x, z] of poles) {
     const y = eastGrade(x, z);
@@ -110,8 +112,13 @@ function twinLights(b) {
 // Row axes follow the individual paint joints. The west and north
 // groups change pitch and angle around the East Campus service bays.
 // Offsets are signed metres from the centre line, along a bay's length.
-function paintRows(p) {
-  const draw = (at, divisions, lo, hi) => {
+function paintRows(p: ReturnType<typeof ringPaving>) {
+  const draw = (
+    at: (k: any, lo: any) => any,
+    divisions: any[],
+    lo: number,
+    hi: number,
+  ) => {
     for (const k of divisions) p.line(at(k, lo), at(k, hi), 0.092);
     if (lo < 0 && hi > 0)
       p.line(
@@ -123,16 +130,40 @@ function paintRows(p) {
       );
   };
   return {
-    across(x, z, a, divisions, lo, hi) {
-      draw((u, v) => [u + a * v, z + v - (u - x) * a], divisions, lo, hi);
+    across(
+      x: number,
+      z: number,
+      a: number,
+      divisions: any,
+      lo: number,
+      hi: number,
+    ) {
+      draw(
+        (u: number, v: number) => [u + a * v, z + v - (u - x) * a],
+        divisions,
+        lo,
+        hi,
+      );
     },
-    along(x, z, a, divisions, lo, hi) {
-      draw((v, u) => [x + u + (v - z) * a, v - a * u], divisions, lo, hi);
+    along(
+      x: number,
+      z: number,
+      a: number,
+      divisions: any,
+      lo: number,
+      hi: number,
+    ) {
+      draw(
+        (v: number, u: number) => [x + u + (v - z) * a, v - a * u],
+        divisions,
+        lo,
+        hi,
+      );
     },
   };
 }
 
-export function terminalParking(b, p) {
+export function terminalParking(b: Build, p: ReturnType<typeof ringPaving>) {
   const paint = paintRows(p);
   const west = engineeringLot(p, paint);
   eastHall(p, paint, west);
@@ -142,7 +173,10 @@ export function terminalParking(b, p) {
 
 // The island beside the west exit has a ramp leading to a zebra,
 // a narrow grass tongue, then a concrete walkway to the bike shelter.
-function engineeringLot(p, { across, along }) {
+function engineeringLot(
+  p: ReturnType<typeof ringPaving>,
+  { across, along }: ReturnType<typeof paintRows>,
+) {
   const { slab, curb, line, decal } = p;
   const north = [350.67, -166.45],
     south = [413.18, -167.99],
@@ -277,7 +311,7 @@ function engineeringLot(p, { across, along }) {
     [
       ...island.slice(0, 3),
       [436.404, -132.66],
-      [...nose[0], 0.046],
+      [...nose[0]!, 0.046],
       [436.51, -129.264, 0.046],
       ...nose.slice(1, 5),
       [428.214, -125.322, 0.045],
@@ -400,7 +434,11 @@ function engineeringLot(p, { across, along }) {
 
 // ECH has a wide truck apron. The two interrupted concrete islands
 // separate the loading bays from the through road to Phillip Street.
-function eastHall(p, { across, along }, west) {
+function eastHall(
+  p: ReturnType<typeof ringPaving>,
+  { across, along }: ReturnType<typeof paintRows>,
+  west: (number[] | undefined)[],
+) {
   const { slab, curb, line, decal } = p;
   const top = [442.257, -159.579];
   const walk = [

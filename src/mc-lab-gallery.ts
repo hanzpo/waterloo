@@ -1,5 +1,6 @@
 // The corridor side of each row stays present while the desks are culled.
 // The bays leave the full swing and latch side of each laboratory door clear.
+import type { Build } from "./build.ts";
 import { MeshStandardMaterial, RepeatWrapping, Vector2 } from "three";
 import { PI, canvas, textures as t } from "./build.ts";
 import { pane } from "./door-joinery.ts";
@@ -9,7 +10,7 @@ import { labPartitions } from "./mc-labs.ts";
 
 const paint = 0xe8e4d8,
   piers = 0xdcd8cf;
-let pressed;
+let pressed: MeshStandardMaterial;
 function bankMaterial() {
   if (pressed) return pressed;
   // Two doors per locker, both pressed into the same charcoal steel face.
@@ -49,7 +50,13 @@ function bankMaterial() {
   return pressed;
 }
 
-export function lockers(b, l, r, v, side) {
+export function lockers(
+  b: Build,
+  l: number,
+  r: number,
+  v: number,
+  side: number,
+) {
   const count = Math.round((r - l - 0.054) / 0.309),
     pitch = (r - l - 0.054) / count;
   const angle = side === 1 ? 0 : PI;
@@ -105,7 +112,7 @@ function floorFinish() {
   return vinyl;
 }
 
-let block;
+let block: MeshStandardMaterial;
 export function blockWall() {
   if (block) return block;
   const blocks = canvas(384, 384, (g) => {
@@ -136,7 +143,7 @@ export function blockWall() {
   return enamel;
 }
 
-function glazing(b, l, r) {
+function glazing(b: Build, l: number, r: number) {
   const x = (l + r) / 2,
     w = r - l,
     z = 3.38;
@@ -154,7 +161,7 @@ function glazing(b, l, r) {
   pane(b, x, 1.697, z, w - 0.127, 1.252, t.insideGlass, 0xb7d7d4);
 }
 
-export function centralLabWalls(b) {
+export function centralLabWalls(b: Build) {
   const mass = labPartitions(b, 3.309);
   // One side of 3022 backs onto the restricted lab. The other is
   // separated from 3027 by a deeper, isolated chase.
@@ -213,8 +220,8 @@ export function centralLabWalls(b) {
   for (const [v, side, first] of [
     [-5.28, -1, true],
     [12.04, 1, false],
-  ]) {
-    const wall = (a, d) =>
+  ] as [number, number, boolean][]) {
+    const wall = (a: number, d: number) =>
       mass(a, d, Math.min(v, v - side * 0.162), Math.max(v, v - side * 0.162));
     if (first) {
       wall(-16.827, -16.015);
@@ -225,7 +232,7 @@ export function centralLabWalls(b) {
     wall(6.861, 7.738);
     wall(8.762, 17.584);
     wall(18.591, 19.55);
-    const pier = (a, d) =>
+    const pier = (a: number, d: number) =>
       mass(
         a,
         d,
@@ -264,7 +271,10 @@ export function centralLabWalls(b) {
 // west buttresses. Each rear recess is a separate full-height bay.
 // Framed locker and noticeboard runs opposite 3003, 3005 and 3007.
 // The spaces on either side of the piers remain available for leaf travel.
-function galleryFittings(b, mass) {
+function galleryFittings(
+  b: Build,
+  mass: (l: number, r: number, n: number, s: number, c?: number) => void,
+) {
   for (const [l, r] of [
     [-26.51, -26.315],
     [-18.436, -18.241],
@@ -321,7 +331,7 @@ export const financeFloor = [
   [7.562, 24.52],
 ];
 
-export function westLabWalls(b) {
+export function westLabWalls(b: Build) {
   const mass = labPartitions(b, 3.309);
   for (const [l, r] of [
     [-28.72, -27.761],

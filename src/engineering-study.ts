@@ -1,8 +1,9 @@
+import type { Build } from "./build.ts";
 import * as T from "three";
 import { canvas, textures as t } from "./build.ts";
 import { chair, leg } from "./engineering-furniture.ts";
 
-let weave;
+let weave: T.MeshStandardMaterial;
 function chairBack() {
   if (weave) return weave;
   const map = canvas(96, 96, (g, w, h) => {
@@ -19,9 +20,9 @@ function chairBack() {
   return weave;
 }
 function net() {
-  const pos = [],
-    uv = [],
-    indices = [];
+  const pos: number[] = [],
+    uv: number[] = [],
+    indices: number[] = [];
   // The shoulders flare up and back. The two outer ribs turn the
   // woven panel into the profile of the arm supports.
   const runs = [
@@ -55,10 +56,19 @@ function net() {
 const web = net(),
   black = 0x252628,
   chrome = 0x858482;
-export function swivel(b, x, y, z, a) {
+export function swivel(b: Build, x: number, y: number, z: number, a: number) {
   const sin = Math.sin(a),
     cos = Math.cos(a);
-  function unit(dx, dz, h, w, d, height, c, tilt = 0) {
+  function unit(
+    dx: number,
+    dz: number,
+    h: number,
+    w: number,
+    d: number,
+    height: number,
+    c: number,
+    tilt = 0,
+  ) {
     b.box(
       x + cos * dx + sin * dz,
       y + h,
@@ -107,12 +117,40 @@ export function swivel(b, x, y, z, a) {
   }
   b.contact(x, z, 0.711, 0.745, y + 0.004, a);
 }
-export function studyTables(b, groups, base = 0.009) {
+export function studyTables(
+  b: Build,
+  groups: {
+    name: string;
+    tables: any;
+    table: (
+      x: number,
+      z: number,
+      w: number,
+      d: number,
+      turned: boolean,
+      places: number,
+      sides: number[],
+      approach?: number,
+      finish?: string,
+      omit?: number[],
+    ) => void;
+  }[],
+  base = 0.009,
+) {
   for (const group of groups) {
     for (const { x, z, w, d, turned, chairs, finish } of group.tables) {
       const a = turned ? -Math.PI / 2 : 0;
-      const at = (u, v = 0) => (turned ? [x - v, z + u] : [x + u, z + v]);
-      const fill = (u, v, y, width, depth, height, color) => {
+      const at = (u: number, v = 0) =>
+        turned ? [x - v, z + u] : [x + u, z + v];
+      const fill = (
+        u: number,
+        v: number,
+        y: number,
+        width: number,
+        depth: number,
+        height: number,
+        color: number,
+      ) => {
         const [p, q] = at(u, v);
         b.box(p, base + y, q, width, height, depth, color, a);
       };

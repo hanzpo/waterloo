@@ -1,3 +1,5 @@
+import type { Campus } from "./types.ts";
+import type { Frame } from "./plan.ts";
 // These survey lines and parking polygons are retained for the map. In the
 // scene the same walks meet the residence steps, arcades and raised terrace.
 const drives = new Set([
@@ -9,8 +11,11 @@ const walks = new Set([
   -157.49, -150.79, -147.25, -146.48, -139.93,
 ]);
 const lots = new Set([-298, -191.37, -251.48, -274.24, -267.55]);
-export function stjPath(type, path) {
-  const [x, z] = path[0];
+export function stjPath(
+  type: string,
+  path: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+) {
+  const [x, z] = path[0] as any;
   if (z < -4 || z > 166) return false;
   return (
     (type === "service" && drives.has(x)) ||
@@ -18,11 +23,11 @@ export function stjPath(type, path) {
     (type === "footway" && walks.has(x))
   );
 }
-export function stjLot(p) {
+export function stjLot(p: number[][]) {
   return lots.has(p[0][0]) && p[0][1] > 0 && p[0][1] < 149;
 }
 
-export function stjTrees(data, frame) {
+export function stjTrees(data: Campus, frame: Frame) {
   // The young tree by SJ2 was mapped on the new sidewalk.
   data.trees = data.trees.filter(([x, z]) => x !== -154.2 || z !== 51.86);
   for (const [u, v, kind, size] of [

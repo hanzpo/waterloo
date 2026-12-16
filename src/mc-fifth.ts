@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
 import { installCourt } from "./mc-court.ts";
 import { tutteRoom } from "./mc-tutte.ts";
 import { seminarArt } from "./mc-seminar-art.ts";
@@ -32,7 +34,7 @@ const slab = [
   [-39.2, 23.652],
 ];
 
-function tutteWay(b) {
+function tutteWay(b: Build) {
   const x = -12.215,
     z = 15.683;
   b.box(x, 1.608, z, 0.489, 1.231, 0.045, 0x969395, 0, 0, 0, t.zinc);
@@ -63,7 +65,7 @@ function tutteWay(b) {
         [0, 2, 1, "#645769"],
         [1, 2, 1, "#716677"],
         [3, 2, 1, "#4e4759"],
-      ]) {
+      ] as [number, number, number, string][]) {
         g.fillStyle = c;
         g.fillRect(20 + i * 53, 259 + j * 53, 52 * n, 52 * n);
       }
@@ -86,7 +88,7 @@ function tutteWay(b) {
       );
 }
 
-function colloquium(h) {
+function colloquium(h: ReturnType<typeof highHall>) {
   const { b, block, alongX, alongZ, xFace, zFace } = h;
   // 5403 and the pair of doors in the short 5819 passage to 5413.
   zFace(-14.618, -36.762, -33.614, PI);
@@ -144,7 +146,7 @@ function colloquium(h) {
   for (const [z, angle, names] of [
     [-14.618, PI, ["5419", "5421", "5423", "5427", "5429", "5431", "5433"]],
     [15.625, 0, ["5477", "5473", "5471", "5469", "5467", "5463", "5461"]],
-  ])
+  ] as [number, number, string[]][])
     zFace(
       z,
       -4.275,
@@ -183,7 +185,7 @@ function colloquium(h) {
   b.walls.add([-3.25, -10.154], [-3.25, 10.897], 0.057);
 }
 
-function sideOffices(h) {
+function sideOffices(h: ReturnType<typeof highHall>) {
   const { xFace, zFace } = h;
   zFace(-25.396, -28.631, 19.339, 0, [
     [-27.246, "5922", -1],
@@ -313,7 +315,7 @@ function sideOffices(h) {
 }
 
 // 5833 returns past 5001 and runs to the short light well at 5837.
-function north(h) {
+function north(h: ReturnType<typeof highHall>) {
   const { xFace, zFace, block, bank } = h;
   xFace(-38.59, -22.034, 22.324, right, [
     [-21.117, "5004", 1],
@@ -378,7 +380,7 @@ function north(h) {
     block(u - 0.237, u + 0.237, v - 0.24, v + 0.24, 0xd5d3cc);
 }
 
-function south(h) {
+function south(h: ReturnType<typeof highHall>) {
   const { xFace, zFace, alongX, alongZ, block, bank } = h;
   xFace(19.339, -25.396, -19.97, left, [
     [-22.811, "5923", -1],
@@ -424,7 +426,7 @@ function south(h) {
       ],
     ],
     [4.467, 7.057, []],
-  ])
+  ] as [number, number, [number, string, number][]][])
     xFace(25.082, n, s, left, op);
   xFace(37.016, -17.565, -11.203, right);
   xFace(37.016, -9.714, 2.95, right, [[-5.649, "5229", 1]]);
@@ -484,7 +486,7 @@ function south(h) {
   xFace(19.542, 25.822, 29.095, right);
 }
 
-const corridorLights = [
+const corridorLights: [number, number[]][] = [
   [
     -24.589,
     [
@@ -518,7 +520,7 @@ const corridorLights = [
   [3.717, [27.574, 31.903, 35.742]],
   [19.57, [24.613, 28.879, 33.194, 36.493]],
 ];
-const branchLights = [
+const branchLights: [number, number[]][] = [
   [
     -37.689,
     [
@@ -538,7 +540,7 @@ const branchLights = [
   ],
 ];
 
-export function installFifth(world) {
+export function installFifth(world: World) {
   const openCourt = rectangle(-3.251, 17.828, -10.154, 10.897);
   const theatre = rectangle(-28.03, -16.681, -5.729, 6.517);
   const h = highHall(

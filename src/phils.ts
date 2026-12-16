@@ -14,7 +14,7 @@ export const philsCut = [
 ].map(([u, v]) => phils.point(u, v));
 
 const flights = [-1.606, 4.988, 12.238];
-function shopWalk(u) {
+function shopWalk(u: number) {
   let y = 0.334;
   for (const start of flights) {
     if (u >= start) y -= Math.min(4, 1 + Math.floor((u - start) / 0.279)) * 0.165;
@@ -31,7 +31,7 @@ const bank = [
   [35.746, -1.646], [38.266, 0.054], [39.122, 0.054],
 ];
 
-function parking(u, v) {
+function parking(u: number, v: number) {
   const t = (v - 8.716) / 3.95;
   for (let i = 1; i < bank.length; i++) {
     const [b, q] = bank[i];
@@ -42,18 +42,18 @@ function parking(u, v) {
   }
 }
 
-function deck(u, v, a, b, c, d) {
+function deck(u: number, v: number, a: number, b: number, c: number, d: number) {
   const edge = Math.max(a - u, u - b, c - v, v - d);
   if (edge <= 0) return floor + 0.351;
   if (edge < 0.294) return floor + 0.171;
 }
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1605 || x > 1702 || z < 279 || z > 316) return;
   return phils.local(x, z);
 }
 
-export function philsLevel(x, z) {
+export function philsLevel(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -80,7 +80,7 @@ export function philsLevel(x, z) {
     ?? floor + 0.008;
 }
 
-export function philsName(x, z) {
+export function philsName(x: number, z: number) {
   const p = site(x, z);
   if (!p) return "";
   const [u, v] = p;

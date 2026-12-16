@@ -1,3 +1,6 @@
+import type { Point } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { stairHoles } from "./grad-paths.ts";
 import { bendBanks } from "./south-bend-grade.ts";
 import { outline as theatreFloors } from "./hagey-plan.ts";
@@ -30,7 +33,7 @@ const lotH = surveySurface(
 export const westRingX = xStations[0];
 // Shared edge at Lot A. Match the bank triangles on both sides of
 // this line, including the measured breakpoints behind the creek.
-const parkRow = sections.find(([z]) => z === 635);
+const parkRow = sections.find(([z]) => z === 635)!;
 export const southParkStations = xStations.map((x, i) => [x, parkRow[i + 1]]);
 export const westRingStations = sections
   .filter(([z]) => z >= 446.34)
@@ -60,7 +63,7 @@ const wallRun = Math.hypot(10.065, 12.645);
 const dx = -10.065 / wallRun,
   dz = 12.645 / wallRun;
 const depth = 5.25;
-function onApron(k, d) {
+function onApron(k: number, d: number): [number, number] {
   return [wallX + dx * k + dz * d, wallZ + dz * k - dx * d];
 }
 const apron = [
@@ -69,17 +72,17 @@ const apron = [
   onApron(wallRun, depth),
   onApron(0, depth),
 ];
-function lowerCourt(x, z) {
+function lowerCourt(x: number, z: number) {
   const k = (x - wallX) * dx + (z - wallZ) * dz;
   const d = (x - wallX) * dz - (z - wallZ) * dx;
   if (k < 0 || k > wallRun || d < 0 || d > depth) return;
   const toe = -2.926 - 0.002 * k;
   const low =
-    toe + ((southBank.height(...onApron(k, depth)) - toe) * d) / depth;
+    toe + ((southBank.height(...onApron(k, depth))! - toe) * d) / depth;
   const fraction = Math.min(1, k / 0.16, (wallRun - k) / 1.67);
-  return fraction * low + (1 - fraction) * southBank.height(x, z);
+  return fraction * low + (1 - fraction) * southBank.height(x, z)!;
 }
-export function southGrade(x, z) {
+export function southGrade(x: number, z: number) {
   if (x <= -67.5 && z >= 189 && z <= 241) return mlBank.height(x, z);
   if (z < -178 && x < -198) return villageBank.height(x, z);
   if (z < sections[0][0]) return;
@@ -121,13 +124,13 @@ export const gatewayCuts = [
 // South of Hagey the outside edge follows University Avenue. A straight
 // east/west cut would slice through both carriageways and the H lot bays.
 export const avenueCut = [
-  ([x]) => x - westRingX,
-  ([x]) => 260.47 - x,
-  ([, z]) => z - 400.36,
-  ([, z]) => 592 - z,
-  ([x, z]) => 656 - 0.925 * x - z,
+  ([x]: any) => x - westRingX,
+  ([x]: any) => 260.47 - x,
+  ([, z]: any) => z - 400.36,
+  ([, z]: any) => 592 - z,
+  ([x, z]: number[]) => 656 - 0.925 * x - z,
 ];
-export function atGateway(x, z) {
+export function atGateway(x: number, z: number) {
   if (z < 242 || z > 592 || x < westRingX || x > 300.11) return false;
   return (
     (x <= 260.47 && z >= 400.36 && z + 0.925 * x <= 656) ||
@@ -139,7 +142,7 @@ export function atGateway(x, z) {
 
 // DWE crosses the north edge twice. The short recess between its two
 // wings leaves a separate paved court at the 1401 entrance.
-function wrightCut(bank, ring, b, t) {
+function wrightCut(bank: { height: (x: any, z: any) => number | undefined; cut: any; draw: (b: any, outline: any, material: any, holes?: any, lift?: number) => void }, ring: any, b: any, t: Record<string, MeshStandardMaterial>) {
   const north = bank.cut[0][1];
   const floor = wrightFloors[0][1];
   for (let i = 1; i < floor.length; i++) {
@@ -147,12 +150,12 @@ function wrightCut(bank, ring, b, t) {
     const edge = [[floor[i][0], north]];
     while (floor[i][1] > north) edge.push(floor[i++]);
     edge.push([floor[i][0], north]);
-    if (edge[0][0] > edge.at(-1)[0]) bank.draw(b, edge, t.path);
+    if (edge[0][0] > edge.at(-1)![0]) bank.draw(b, edge, t.path);
     else ring.splice(1, 0, ...edge);
   }
 }
 
-export function southGround(b, t) {
+export function southGround(b: any, t: Record<string, MeshStandardMaterial>) {
   // Leave turf above the TC basement's buried rooms. The stair openings
   // are all within the outline of the ground floor.
   const tatham = tathamFloors[1][1].slice(0, -1);

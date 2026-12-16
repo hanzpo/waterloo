@@ -1,3 +1,6 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Group } from "three";
+import type { Edge } from "./types.ts";
 import { MeshStandardMaterial } from "three";
 import { canvas } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
@@ -5,7 +8,7 @@ import { atBoardwalk as at, platformY } from "./boardwalk-plan.ts";
 
 // The two curbside flags facing The Boardwalk are separate from the
 // stops for routes 13 and 4 on the parking side of the same buildings.
-const flags = [
+const flags: [number, number, number, [number, string][]][] = [
   [
     4003,
     -34.52,
@@ -31,7 +34,7 @@ const flags = [
   [3908, -9.52, 149.8, [[1, "Fairway Stn"]]],
 ];
 
-const images = {
+const images: Record<string, number[]> = {
   coffee: [0, 10, 22, 3],
   burger: [0, 13, 22, 3],
   nails: [0, 16, 17, 2],
@@ -46,21 +49,21 @@ flags.forEach(([id], i) => {
   images[id] = [4 * i, 0, 4, 9];
 });
 
-function paint(g) {
-  function cell(id, draw) {
+function paint(g: CanvasRenderingContext2D) {
+  function cell(id: number | string, draw: (a: number, b: number) => void) {
     const [x, y, w, h] = images[id].map((n) => n * 32);
     g.save();
     g.translate(x + 2, y + 2);
     draw(w - 4, h - 4);
     g.restore();
   }
-  function rect(x, y, w, h, c) {
+  function rect(x: number, y: number, w: number, h: number, c: string) {
     g.fillStyle = c;
     g.fillRect(x, y, w, h);
   }
-  function label(text, x, y, size, w, c, weight = 600) {
+  function label(text: any, x: number, y: number, size: number, w: number, c: string | number, weight = 600) {
     g.font = weight + " " + size + "px Jost";
-    g.fillStyle = c;
+    g.fillStyle = c as any;
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(text, x, y, w);
@@ -98,7 +101,7 @@ function paint(g) {
       [36, "#d6ad83"],
       [31, "#302623"],
       [23, "#9a5731"],
-    ]) {
+    ] as [number, string][]) {
       g.fillStyle = c;
       g.beginPath();
       g.arc(40, 48, r, 0, Math.PI * 2);
@@ -110,7 +113,7 @@ function paint(g) {
     for (const [s, x, q, c] of [
       ["SOUTH ST.", w * 0.247, w * 0.49, white],
       ["BURGER", w * 0.747, w * 0.49, "#fac81f"],
-    ]) {
+    ] as [string, number, number, string][]) {
       label(s, x + 2, 50, 86, q, "#282420", 800);
       label(s, x, 45, 86, q, c, 800);
     }
@@ -167,8 +170,8 @@ function paint(g) {
   });
 }
 
-let material;
-export function boardwalkSigns(group, edges) {
+let material: MeshStandardMaterial;
+export function boardwalkSigns(group: Group, edges: Edge[]) {
   if (!material) {
     const map = canvas(1024, 1024, paint);
     map.flipY = false;
@@ -177,7 +180,9 @@ export function boardwalkSigns(group, edges) {
   return frontageMesh(group, edges, { images, material });
 }
 
-export function boardwalkFlags({ pole, box, signs, wall }) {
+export interface Options { pole: (u: any, v: any, y: any, d: any, h: any, c: any) => void; box: (u: any, v: any, y: any, w: any, h: any, d: any, c: any) => void; signs: FrontageMesh; wall: (a: any, q: any, r: any, lo: any, hi: any) => number }
+
+export function boardwalkFlags({ pole, box, signs, wall }: Options) {
   for (const [id, u, v] of flags) {
     pole(u, v, platformY, 0.061, 3.178, 0xb3babd);
     pole(u, v, platformY, 0.144, 0.165, 0x8b9293);

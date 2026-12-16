@@ -1,9 +1,10 @@
+import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
 import lot from "./northfield-lot.json" with { type: "json" };
 import northland from "./northland-lot.json" with { type: "json" };
 
 // Occupied stalls counted away from the entrance on each bank of a row.
-const banks = [
+const banks: [number, number, number[]][] = [
   [0, -1, [1, 3, 8, 10, 12, 16, 21, 26, 30]],
   [0, 1, [9, 11, 15, 17, 19, 24, 28]],
   [1, -1, [0, 2, 3, 5, 8, 12, 14, 18]],
@@ -23,9 +24,9 @@ const banks = [
   [10, -1, [0, 4, 8]],
 ];
 
-export function northfieldParking(colors) {
-  const batches = [{ type: 0, poses: [] }, { type: 1, poses: [] }];
-  const site = axes(...lot.frame);
+export function northfieldParking(colors: number[]) {
+  const batches = [{ type: 0, poses: [] as number[][] }, { type: 1, poses: [] }];
+  const site = axes(...(lot.frame as [number, number, number]));
   for (const [row, side, stalls] of banks) {
     const [u, v, end, count] = lot.rows[row];
     for (const i of stalls) {
@@ -51,8 +52,8 @@ const occupied = [
   [0], [1, 2, 3], [0, 2], [2, 5, 8], [1, 3, 4, 6, 10], [4], [], [1, 4],
 ];
 
-function northlandParking(site, colors) {
-  const batches = [{ type: 0, poses: [] }, { type: 1, poses: [] }];
+function northlandParking(site: Frame, colors: number[]) {
+  const batches = [{ type: 0, poses: [] as number[][] }, { type: 1, poses: [] }];
   for (const [row, spaces] of occupied.entries()) {
     const [u, v, endU, endV, count, side] = northland.stalls[row];
     const along = v === endV;

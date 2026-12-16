@@ -7,20 +7,20 @@ const { createCanvas, loadImage, GlobalFonts, Path2D } = createRequire(import.me
 GlobalFonts.registerFromPath("public/fonts/jost.woff2", "Jost");
 const atlas = createCanvas(2048, 2048);
 const page = atlas.getContext("2d");
-const source = {};
+const source: Record<string, any> = {};
 for (const name of ["Evolv1", "WesGraham", "Accelerator", "Kci", "KingStudent", "brown_mud_leaves_01-Diffuse", "granular_concrete-Diffuse"])
-  source[name] = await loadImage("public/art/" + name + ".webp");
+  source[name as keyof typeof source] = await loadImage("public/art/" + name + ".webp");
 
-let seed = 108, ctx;
+let seed = 108, ctx: any;
 function random() {
   seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
   return seed / 4294967296;
 }
-function rect(color, x, y, w, h) {
+function rect(color: string, x: number, y: number, w: number, h: number) {
   ctx.fillStyle = color;
   ctx.fillRect(x, y, w, h);
 }
-function line(color, width, a, b, c, d) {
+function line(color: string, width: number, a: number, b: number, c: number, d: number) {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.beginPath();
@@ -28,19 +28,19 @@ function line(color, width, a, b, c, d) {
   ctx.lineTo(c, d);
   ctx.stroke();
 }
-function sample(name, area, x = 0, y = 0, w = 512, h = 512, alpha = 1) {
-  const src = source[name], scale = src.width / 32;
-  const [a, b, c, d] = area.map((v) => v * scale);
+function sample(name: string | number, area: number[] | (string | number)[], x = 0, y = 0, w = 512, h = 512, alpha = 1) {
+  const src = source[name as keyof typeof source], scale = src.width / 32;
+  const [a, b, c, d] = area.map((v) => (v as number) * scale);
   ctx.globalAlpha = alpha;
   ctx.drawImage(src, a + 4, b + 4, c - 8, d - 8, x, y, w, h);
   ctx.globalAlpha = 1;
 }
-function label(value, x, y, w, font, color) {
+function label(value: string, x: number, y: number, w: number, font: string, color: string) {
   ctx.fillStyle = color;
   ctx.font = font;
   ctx.fillText(value, x, y, w);
 }
-function cell(id, paint, noise = 0) {
+function cell(id: string, paint: () => void, noise = 0) {
   const [x, y, w, h] = images[id].map((n) => n * 64);
   const tile = createCanvas(w - 8, h - 8);
   ctx = tile.getContext("2d");
@@ -70,9 +70,9 @@ for (const [id, name, ...area] of [
   ["pair", "WesGraham", 8.33, 16.65, 4.2, 5.35], ["roof", "Kci", 16, 19, 5, 4],
   ["brick", "Kci", 3, 0, 5, 5], ["slab", "Kci", 12, 0, 5, 5],
   ["white", "KingStudent", 0, 0, 1, 1],
-]) cell(id, () => sample(name, area));
+] as [string, string, number, number, number, number][]) cell(id, () => sample(name, area));
 
-function cladding(n) {
+function cladding(n: number) {
   rect("#e3e5e5", 0, 0, 512, 512);
   const step = 512 / n;
   for (let i = 0; i < n; i++) {
@@ -106,7 +106,7 @@ cell("cowan", () => {
   label("Welcome", 93, 258, 338, "bold 63px Jost", "#172033");
   label("Centre", 148, 301, 228, "bold 57px Jost", "#172033");
 }, 6);
-function courses(color, height) {
+function courses(color: string, height: number) {
   rect("#756c63", 0, 0, 512, 512);
   for (let y = 0; y < 512; y += height) {
     let x = -random() * 106;
@@ -130,7 +130,7 @@ cell("precast", () => {
   rect("#83796f", 0, 0, 2, 512);
   rect("#b2a893", 0, 0, 512, 5);
 }, 10);
-function mullions(n, rows, metal) {
+function mullions(n: number, rows: number[], metal: string) {
   for (let x = 0; x <= n; x++) {
     rect("#243946", x * 512 / n - 3, 0, 5, 512);
     rect(metal, x * 512 / n - 2, 0, 3, 512);

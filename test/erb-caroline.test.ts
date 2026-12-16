@@ -1,3 +1,4 @@
+import type { SceneMesh } from "../src/types.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -12,7 +13,7 @@ import { Walls } from "../src/motion.ts";
 import { railLine } from "../src/rail.ts";
 import { surfaceConflicts } from "../scripts/check-faces.ts";
 
-const asset = (path) =>
+const asset = (path: string) =>
   readFileSync(new URL("../public/" + path, import.meta.url));
 const glb = asset("art/WaterlooSpur.glb");
 const { scene } = await new GLTFLoader()
@@ -24,20 +25,20 @@ const { scene } = await new GLTFLoader()
 const [ox, oz] = models.WaterlooSpur;
 scene.updateMatrixWorld(true);
 const ray = new Raycaster(new Vector3(), new Vector3(0, -1, 0), 0, 0.35);
-const rails = [],
-  street = [];
+const rails: SceneMesh[] = [],
+  street: SceneMesh[] = [];
 scene.traverse((mesh) => {
   if (!mesh.isMesh) return;
   if (mesh.material.name === "Satin stainless") rails.push(mesh);
   if (mesh.material.name.startsWith("Gateway • ")) street.push(mesh);
 });
-function cast(x, z, meshes) {
+function cast(x: number, z: number, meshes: SceneMesh[]) {
   ray.ray.origin.set(x - ox, 0.31, z - oz);
   return ray.intersectObjects(meshes, false)[0]?.point.y;
 }
 
 test("Both ION pairs follow the actual train curves through Erb and the freight turnout", () => {
-  const { rail } = JSON.parse(asset("campus.json"));
+  const { rail } = JSON.parse(asset("campus.json") as any);
   for (const south of [true, false]) {
     const base = railLine(rail, south ? -6.5 : 0);
     const route = streetLine(base, south);
@@ -85,7 +86,7 @@ test("Erb landings match the game floor and the crossing paths clear the signal 
     for (let i = 0; i <= 100; i++) {
       const x = a + ((c - a) * i) / 100,
         z = b + ((d - b) * i) / 100;
-      const y = streetHeight(x, z);
+      const y = streetHeight(x, z)!;
       assert.ok(y >= 0.02 && y < 0.18, `Paving at ${x}, ${z}`);
       assert.equal(
         walls.blocked({ x, y, z }, 0.36),
@@ -105,7 +106,7 @@ test("Erb landings match the game floor and the crossing paths clear the signal 
     [1015.17, 1345.8],
     [1022.55, 1318.6],
   ]) {
-    const y = streetHeight(x, z);
+    const y = streetHeight(x, z)!;
     assert.ok(
       y <= 0.06 && Math.abs(y - cast(x, z, street)) < 0.025,
       `Landing at ${x}, ${z}`,
@@ -118,17 +119,17 @@ test("The packed Waterloo Spur has no overlapping finishes at street or rail dep
 });
 
 test("Cycle stencils sit on the green box or path, clear of the island and lane lines", () => {
-  const surfaces = new Set();
+  const surfaces = new Set<any>();
   scene.traverse((mesh) => {
     if (mesh.material?.name !== "ION • cycle stencil") return;
     const { index, attributes } = mesh.geometry;
     assert.ok(attributes.uv);
-    for (let i = 0; i < index.count; i += 3) {
+    for (let i = 0; i < index!.count; i += 3) {
       const p = new Vector3();
       for (let j = 0; j < 3; j++)
         p.add(
           new Vector3()
-            .fromBufferAttribute(attributes.position, index.getX(i + j))
+            .fromBufferAttribute(attributes.position, index!.getX(i + j))
             .applyMatrix4(mesh.matrixWorld),
         );
       p.divideScalar(3);
@@ -137,7 +138,7 @@ test("Cycle stencils sit on the green box or path, clear of the island and lane 
       assert.ok(hit);
       const gap = p.y - hit.point.y;
       assert.ok(gap > 0.005 && gap < 0.028);
-      surfaces.add(hit.object.material.name);
+      surfaces.add((hit.object as any).material.name);
     }
   });
   assert.deepEqual(

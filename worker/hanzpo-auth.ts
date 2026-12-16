@@ -8,26 +8,26 @@ const enc = new TextEncoder();
 const ALG = { name: "ECDSA", namedCurve: "P-256" };
 const SIG = { name: "ECDSA", hash: "SHA-256" };
 
-function b64urlDecode(s) {
+function b64urlDecode(s: string) {
   const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
   return Uint8Array.from(
     atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4)),
     (c) => c.charCodeAt(0),
   );
 }
-const decodeJson = (s) => JSON.parse(new TextDecoder().decode(b64urlDecode(s)));
+const decodeJson = (s: string) => JSON.parse(new TextDecoder().decode(b64urlDecode(s)));
 
-export function readCookie(header, name) {
+export function readCookie(header: any, name: string) {
   for (const part of (header ?? "").split(";")) {
     const [k, ...v] = part.trim().split("=");
     if (k === name) return v.join("=");
   }
 }
 
-export async function verifyToken(token, getKey, audience, now = Date.now() / 1000) {
+export async function verifyToken(token: string, getKey: (kid: any) => Promise<any>, audience: string, now = Date.now() / 1000) {
   const [h, p, s] = token.split(".");
   if (!h || !p || !s) return null;
-  let head;
+  let head: any;
   try {
     head = decodeJson(h);
   } catch {
@@ -55,14 +55,14 @@ export async function verifyToken(token, getKey, audience, now = Date.now() / 10
   }
 }
 
-let jwks;
-async function remoteKey(kid) {
+let jwks: { keys: Map<any, any>; fetched: number };
+async function remoteKey(kid: any) {
   const now = Date.now();
   if (!jwks || (!jwks.keys.has(kid) && now - jwks.fetched > 60_000)) {
     const res = await fetch(`${AUTH_ORIGIN}/.well-known/jwks.json`);
     if (!res.ok) throw new Error("Sign-in keys unavailable: " + res.status);
     const { keys } = await res.json();
-    const map = new Map();
+    const map = new Map<any, CryptoKey>();
     for (const k of keys)
       map.set(k.kid, await crypto.subtle.importKey("jwk", k, ALG, false, ["verify"]));
     jwks = { keys: map, fetched: now };
@@ -70,27 +70,27 @@ async function remoteKey(kid) {
   return jwks.keys.get(kid);
 }
 
-const isLocal = (host) => host === "localhost" || host === "127.0.0.1";
+const isLocal = (host: string) => host === "localhost" || host === "127.0.0.1";
 
 // Throws when the sign-in keys cannot be fetched.
-export async function findUser(req, devEmail) {
+export async function findUser(req: any, devEmail: string) {
   const host = new URL(req.url).hostname;
   if (devEmail && isLocal(host)) return { sub: "dev", email: devEmail };
   const token = readCookie(req.headers.get("cookie"), COOKIE);
   return token ? verifyToken(token, remoteKey, host) : null;
 }
 
-export const getUser = (req, devEmail) =>
+export const getUser = (req: any, devEmail: string) =>
   findUser(req, devEmail).catch(() => null);
 
-function redirect(location, cookie) {
+function redirect(location: string, cookie: string) {
   return new Response(null, {
     status: 302,
     headers: { location, "set-cookie": cookie, "cache-control": "no-store" },
   });
 }
 
-export async function handleAuth(req) {
+export async function handleAuth(req: any) {
   const url = new URL(req.url);
   if (url.pathname === CALLBACK_PATH && req.method === "POST") {
     const form = await req.formData();

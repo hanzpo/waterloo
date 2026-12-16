@@ -59,13 +59,13 @@ export const crossover = [
   [322, -1.41],
 ];
 
-export function hospitalTrack(south) {
-  const path = [];
+export function hospitalTrack(south: boolean) {
+  const path: number[][] = [];
   for (const [s, west, east] of hospitalRails.slice(1, -1))
     path.push(hospital.point(s, south ? west : east));
   if (!south)
     for (const [s, r] of crossover) path.push(hospital.point(s, r));
-  const [s, r] = hospitalRails.at(-1);
+  const [s, r] = hospitalRails.at(-1)!;
   path.push(hospital.point(s, r));
   return path;
 }

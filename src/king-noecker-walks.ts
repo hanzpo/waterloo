@@ -1,6 +1,6 @@
 // Clipped to the surveyed edges on King, James, Noecker and Elgin.
 // prettier-ignore
-export const walks = {
+export const walks: Record<string, number[][][]> = {
   172: [
     [[1514.74023, 583.52863], [1517.88, 573.62445], [1517.14526, 573.39172], [1514.02527, 583.30219]],
   ],

@@ -1,18 +1,25 @@
+import type { MeshStandardMaterial } from "three";
 import { DoubleSide, RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 
 // South has tall divided lights and a sidelight beside its storm door.
 // North uses a dark, single door and pairs of shorter double-hung sashes.
 // Each rectangle is the back of a cut opening, including the house numbers.
-function windows(g) {
+function windows(g: CanvasRenderingContext2D) {
   const cream = "#ede9dd",
     shade = "#a49f95",
     iron = "#333a3f";
-  function rect(x, y, w, h, colour) {
+  function rect(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    colour: string | CanvasGradient,
+  ) {
     g.fillStyle = colour;
     g.fillRect(x, y, w, h);
   }
-  function glass(x, y, w, h, look) {
+  function glass(x: number, y: number, w: number, h: number, look: number) {
     const tint = g.createLinearGradient(x, y, x + 0.1 * w, y + h);
     tint.addColorStop(0, look === 6 ? "#354348" : "#667689");
     tint.addColorStop(0.47, look === 1 ? "#385065" : "#425662");
@@ -36,11 +43,11 @@ function windows(g) {
     rect(x, y, 3, h, "#161c2736");
     rect(x + w - 2, y, 2, h, "#e6e2cf27");
   }
-  function rail(x, y, w, h) {
+  function rail(x: number, y: number, w: number, h: number) {
     rect(x, y + 1, w + 1, h + 1, shade);
     rect(x, y, w, h, cream);
   }
-  function sash(style, look) {
+  function sash(style: number, look: number) {
     const short = style === 1,
       narrow = style === 7;
     const margin = narrow ? 14 : 10;
@@ -58,7 +65,7 @@ function windows(g) {
       }
     }
   }
-  function door(style, look) {
+  function door(style: number, look: number) {
     const front = style === 4;
     const north = style === 3;
     const x = front ? 41 : 10;
@@ -110,7 +117,7 @@ function windows(g) {
   }
 }
 
-function numbers(g) {
+function numbers(g: CanvasRenderingContext2D) {
   g.fillStyle = "#49352a";
   g.fillRect(0, 0, 1280, 800);
   g.fillStyle = "#f5eee0";
@@ -121,7 +128,7 @@ function numbers(g) {
     g.fillText(String(i), 64 * (i % 20) + 32, 40 * Math.floor(i / 20) + 21, 53);
 }
 
-function boards(g) {
+function boards(g: CanvasRenderingContext2D) {
   for (let i = 0; i < 512; i += 32) {
     g.fillStyle = "#eae6db";
     g.fillRect(i, 0, 32, 512);
@@ -134,8 +141,13 @@ function boards(g) {
 
 // The courts stream independently, so a sheet stays resident while one
 // model unloads and the other still uses it.
-const sheets = new Map();
-export function facade(slot, name, textures, siding) {
+const sheets = new Map<string, any>();
+export function facade(
+  slot: MeshStandardMaterial,
+  name: string,
+  textures: Record<string, MeshStandardMaterial>,
+  siding: (g: CanvasRenderingContext2D) => void,
+) {
   let map = sheets.get(name);
   if (!map) {
     if (name === "number plates") map = canvas(1280, 800, numbers);

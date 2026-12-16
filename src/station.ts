@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
+import type { railLine } from "./rail.ts";
 import { eastGrade } from "./east-grade.ts";
 import * as T from "three";
 import { canvas, PI, textures as t } from "./build.ts";
@@ -10,8 +13,8 @@ import { parkFences } from "./park-corridor.ts";
 import { railFences } from "./university-rail.ts";
 import { railFenceRuns } from "./rail-fence.ts";
 const metal = 0x737d82;
-function routeDiagram(side, index) {
-  return (g, w, h) => {
+function routeDiagram(side: number, index: number) {
+  return (g: CanvasRenderingContext2D, w: number, h: number) => {
     g.fillStyle = "#e8e9e4";
     g.fillRect(0, 0, w, h);
     g.fillStyle = "#0671a2";
@@ -49,12 +52,12 @@ function routeDiagram(side, index) {
   };
 }
 
-export function station(b, world, lines, paths = [], city = false) {
+export function station(b: Build, world: World | Build, lines: ReturnType<typeof railLine>[], paths: [string, number[][]][] = [], city = false) {
   const angle = -Math.atan2(cos, sin);
   // The anchor wall is visible from both sides. Each wayfinding blade
   // identifies the direction of the adjacent running line.
   for (const side of [-1, 1]) {
-    const at = (u, y, r, w, h, draw) => {
+    const at = (u: number, y: number, r: number, w: number, h: number, draw: (g: any, w: any, h: any) => void) => {
       const [x, z] = point(u, r * side);
       b.panel(x, y, z, w, h, angle + (side > 0 ? PI : 0), draw, 768);
     };
@@ -69,7 +72,7 @@ export function station(b, world, lines, paths = [], city = false) {
       angle + (side > 0 ? PI : 0),
       "ⓘ   Information",
     );
-    at(14.17, 4.69, 0.326, 4.29, 0.848, (g, w, h) => {
+    at(14.17, 4.69, 0.326, 4.29, 0.848, (g: CanvasRenderingContext2D, w: number, h: number) => {
       g.textAlign = "center";
       g.shadowBlur = 4;
       g.shadowColor = "#101417";
@@ -84,7 +87,7 @@ export function station(b, world, lines, paths = [], city = false) {
       for (const [name, x] of [
         ["ion", w * 0.092],
         ["GRT", w * 0.91],
-      ]) {
+      ] as [string, number][]) {
         g.strokeText(name, x, 69, 123);
         g.fillStyle = "#0064a8";
         g.fillText(name, x, 69, 123);
@@ -148,7 +151,7 @@ export function station(b, world, lines, paths = [], city = false) {
     [60.837, 60.837, 0.068],
     [64.935, 65.421, 0.312, true],
     [70.871, 70.871, 0.144, true],
-  ])
+  ] as [number, number, number, boolean?][])
     platform.add(point(from), point(to), r, !low);
   for (const u of [20.117, 24.167])
     platform.add(point(u, -1.036), point(u, 1.036), 0.031);
@@ -185,8 +188,8 @@ export function station(b, world, lines, paths = [], city = false) {
   return farePads(b, city ? allReaders : southReaders);
 }
 
-function farePads(b, readers) {
-  const lights = new Map();
+function farePads(b: Build, readers: any[]) {
+  const lights = new Map<{ machine: boolean; x: any; z: any; y: number; nx: number; nz: number }, T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>>();
   for (const r of readers) {
     const pitch = r.machine || r.vertical ? 0 : -Math.atan(1 / 0.71);
     const yaw = Math.atan2(r.nx, r.nz);
@@ -234,16 +237,16 @@ function farePads(b, readers) {
     face.add(light);
     lights.set(r, light);
   }
-  let active,
+  let active: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> | null | undefined,
     seconds = 0;
   return {
-    blink(r) {
+    blink(r: { machine: boolean; x: any; z: any; y: number; nx: number; nz: number }) {
       if (active) active.visible = false;
       active = lights.get(r);
       if (active) active.visible = true;
       seconds = 1.625;
     },
-    step(dt) {
+    step(dt: number) {
       if (active && (seconds -= dt) <= 0) {
         active.visible = false;
         active = null;
@@ -251,7 +254,7 @@ function farePads(b, readers) {
     },
   };
 }
-function approach(b, world, lines, paths) {
+function approach(b: Build, world: any, lines: ReturnType<typeof railLine>[], paths: [string, number[][]][]) {
   const grid = canvas(64, 64, (g) => {
     g.strokeStyle = "#2e3234";
     g.lineWidth = 2.6;
@@ -292,14 +295,14 @@ function approach(b, world, lines, paths) {
   }
   // The fences turn on different radii to clear Laurel Trail and the bank.
   // Leave breaks for the Ring Road steps and the lower E5 approach.
-  const fence = (line,brace=false) => {
+  const fence = (line: [number[], number[], number[], number[]?, number[]?, number[]?] | number[][],brace=false) => {
     for (let j = 1; j < line.length; j++) {
-      const a = line[j - 1],
-        c = line[j],
+      const a = line[j - 1]!,
+        c = line[j]!,
         y = a[2] ?? eastGrade(a[0], a[1]) ?? 0,
         h = c[2] ?? eastGrade(c[0], c[1]) ?? 0;
       const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
-      const at = (f, r) => [
+      const at = (f: number, r: number): [number, number, number] => [
         a[0] + (c[0] - a[0]) * f,
         y + (h - y) * f + r,
         a[1] + (c[1] - a[1]) * f,

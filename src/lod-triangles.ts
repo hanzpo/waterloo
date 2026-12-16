@@ -2,10 +2,10 @@
 // same vertices. The parked models are double sided. Only one copy of a
 // triangle may shade a pixel, even when its two sides use different normal
 // or UV indices. Keep all the artist's attributes on the surviving face.
-export function uniqueTriangles(indices, positions) {
+export function uniqueTriangles(indices: any, positions: any) {
   const n = positions.length;
   const exact = n <= 208063; // n cubed must fit the integer range of Number
-  const seen = new Set();
+  const seen = new Set<any>();
   let write = 0;
   for (let i = 0; i < indices.length; i += 3) {
     let a = positions[indices[i]],

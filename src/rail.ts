@@ -1,3 +1,5 @@
+import type { streetLine } from "./ion-uptown-route.ts";
+import type { Flight } from "./levels.ts";
 import { eastGrade } from "./east-grade.ts";
 import { fitTrack, location, boardingCentre } from "./island.ts";
 import { CatmullRomCurve3, Vector3 } from "three";
@@ -11,7 +13,7 @@ export const campusDwell = 25,
   cruise = 11.7,
   ramp = 12;
 
-export function parkTime(line) {
+export function parkTime(line: ReturnType<typeof railLine>) {
   return (
     (campusDwell + parkDwell) / 2 + ramp + (line.park - line.station) / cruise
   );
@@ -20,7 +22,17 @@ export function parkTime(line) {
 // Build an arc-length table for each *running line*. The source ways have
 // duplicated endpoints and wildly different vertex spacing. Interpolating
 // curve parameter directly makes a short vehicle pulse at every survey point.
-export function railLine(ways, offset) {
+export interface RailLine {
+  sample: (d: number, out?: Vector3) => Vector3;
+  park: number;
+  length: any;
+  station: number;
+  start?: any;
+  king?: any;
+  northfield?: any;
+}
+
+export function railLine(ways: number[][][], offset: number) {
   const points = ways
     .flat()
     .filter(([, z]) => z > -930 && z < 900)
@@ -31,8 +43,8 @@ export function railLine(ways, offset) {
   const center = new CatmullRomCurve3(points);
   center.arcLengthDivisions = 16384;
   const n = Math.ceil(center.getLength() * 4),
-    table = [],
-    distance = [];
+    table: Vector3[] = [],
+    distance: any[] = [];
   for (let i = 0; i <= n; i++) {
     const u = i / n,
       pt = center.getPointAt(u),
@@ -59,11 +71,11 @@ export function railLine(ways, offset) {
     park,
     length: distance[n],
     station,
-  };
+  } as RailLine;
 }
 // Distance is the cumulative length along the rail, in metres.
-export function trackSampler(table, distance) {
-  return function sample(d, out = new Vector3()) {
+export function trackSampler(table: Vector3[], distance: number[]) {
+  return function sample(d: number, out = new Vector3()) {
     let lo = 0,
       hi = table.length - 1;
     while (hi - lo > 1) {
@@ -79,9 +91,9 @@ export function trackSampler(table, distance) {
   };
 }
 
-export function articulated(line) {
+export function articulated(line: ReturnType<typeof streetLine>) {
   const axles = Array.from({ length: 6 }, () => new Vector3());
-  return (d) => {
+  return (d: number) => {
     line.sample(d, axles[0]);
     for (let i = 1; i < axles.length; i++) {
       const prev = axles[i - 1],
@@ -102,7 +114,7 @@ export function articulated(line) {
 }
 // Analytically integrated smooth acceleration. Zero velocity during dwell,
 // zero acceleration at both ends of the ramp.
-export function displacement(time, dwell = campusDwell) {
+export function displacement(time: number, dwell = campusDwell) {
   const t = Math.max(0, Math.abs(time) - dwell / 2),
     u = t / ramp;
   return (

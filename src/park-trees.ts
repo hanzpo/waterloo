@@ -1,3 +1,4 @@
+import type { Campus } from "./types.ts";
 // City tree survey, thinned to the dominant crowns. The wooded creek
 // also uses the canopy peaks in CanElevation. Rows give x, z, species
 // and uniform scale. Use the existing distance batches and trunk solids.
@@ -182,7 +183,7 @@ const trees=[
   [555.72,1066.48,0,0.48],[567.04,1066.96,0,0.53],[572.35,1066.55,0,0.42],[567.69,1082.98,0,0.55],[573.19,1082.74,0,0.48],
   [551.29,1103.14,0,0.35],[552.38,1113.89,0,0.34],
 ];
-export function parkTrees(data) {
+export function parkTrees(data: Campus) {
   for (const [x, z, s, h] of trees)
     data.trees.push([x, z, s, h, (x + z) % 6.28]);
 }

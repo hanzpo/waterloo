@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { onPlan } from "./plan.ts";
 import { planWalls, stairHeight } from "./plan-walk.ts";
@@ -17,8 +19,17 @@ import { layers } from "./hagey-walls.ts";
 export const hageyLevels = outline.slice(0, 3).map(([y]) => y);
 const [one, two, three] = hageyLevels;
 const basement = outline[3][0];
-const flights = climbs.map((args) => flight(...args));
-const indoors = (x, z) =>
+const flights = climbs.map((args) =>
+  (flight as any)(
+    ...(args as [
+      number | number[],
+      number | number[],
+      number | number[],
+      number | number[],
+    ] as any),
+  ),
+);
+const indoors = (x: number, z: number) =>
   x >= -23.1 && x <= 106.409 && z >= 310.17 && z <= 431.64;
 const flatRooms = rooms.filter(([id]) => id !== "1101");
 const seatNear = roomSeats("HH", flatRooms, aisleSeats);
@@ -72,7 +83,7 @@ export const hageyDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
   width,
 }));
 
-function underpass(x, z, h) {
+function underpass(x: number, z: number, h: any) {
   if (h >= -0.26) return;
   // Between the two stair enclosures the asphalt dips below -0.26.
   // The landing under this walk is at -2.769, well below the pavement.
@@ -87,8 +98,8 @@ function underpass(x, z, h) {
 
 // Follow the three banks of the house independently. The orchestra and
 // balcony each rake in three directions and overlap for several rows.
-const unit = (t) => Math.max(0, Math.min(1, t));
-function audience(x, z, h) {
+const unit = (t: number) => Math.max(0, Math.min(1, t));
+function audience(x: number, z: number, h: any) {
   if (h > 4.3) {
     if (!onPlan(x, z, outline[7][1])) return;
     const d = Math.max((449.7 - x - z) / Math.SQRT2, 32.369 - x, 407.569 - z);
@@ -108,7 +119,7 @@ function audience(x, z, h) {
 
 // Both aisle heads open onto 2802. The first three rows break on
 // centre. Behind the cross aisle the rake splits into two stair runs.
-function accounting(x, z) {
+function accounting(x: number, z: number) {
   if (!onPlan(x, z, cpaPerimeter)) return;
   const dx = x - 65.883,
     dz = z - 336.841;
@@ -136,7 +147,7 @@ function accounting(x, z) {
   return one;
 }
 
-export function hageyLevel(x, z, h = 0) {
+export function hageyLevel(x: number, z: number, h: number | Matrix4 = 0) {
   if (!indoors(x, z)) return;
   if (x >= 53.274 && x <= 55.477 && z > 407.487 && z < 410.22) {
     const dx = x - 53.8996,
@@ -144,12 +155,12 @@ export function hageyLevel(x, z, h = 0) {
     if (Math.abs(dx + dz) <= 1.303 && dx - dz >= 0 && dx - dz <= 1.126)
       return one;
   }
-  const tread = stairHeight(flights, landings, x, z, h, 0.862);
+  const tread = stairHeight(flights, landings, x, z, h as number, 0.862);
   if (tread !== undefined) return tread;
   const link = underpass(x, z, h);
   if (link !== undefined) return link;
-  if (h < -0.26 || x > 77.009 || z < 324.941) return;
-  if (h < 8.05) {
+  if ((h as number) < -0.26 || x > 77.009 || z < 324.941) return;
+  if ((h as number) < 8.05) {
     const row =
       z >= 394 && x >= 19 && x <= 56
         ? audience(x, z, h)
@@ -158,11 +169,11 @@ export function hageyLevel(x, z, h = 0) {
           : undefined;
     if (row !== undefined) return row;
   }
-  const level = h < 4.07 ? 0 : h < 7.9 ? 1 : 2;
+  const level = (h as number) < 4.07 ? 0 : (h as number) < 7.9 ? 1 : 2;
   if (onPlan(x, z, outline[level][1])) return hageyLevels[level];
 }
 
-export function hageyLocation(x, z, h) {
+export function hageyLocation(x: number, z: number, h: number) {
   const y = hageyLevel(x, z, h);
   if (y === undefined) return;
   if (y < 0) return z < 324 ? "HH · Arts tunnel" : "Hagey Hall · Lower level";
@@ -209,7 +220,7 @@ export function hageyLocation(x, z, h) {
   return "Hagey Hall · Stairs";
 }
 
-export function hageySeatNear(x, z, h) {
+export function hageySeatNear(x: number, z: number, h: number) {
   if (!indoors(x, z)) return;
   if (h < two && x > 51 && z < 352 && onPlan(x, z, cpaPerimeter)) {
     for (const near of lectureSeats) {
@@ -221,7 +232,7 @@ export function hageySeatNear(x, z, h) {
   return seatNear(x, z, h);
 }
 
-export function hageyWalls(walls) {
+export function hageyWalls(walls: Walls) {
   planWalls(walls, layers);
   for (const step of flights) stairEdges(walls, step);
 }

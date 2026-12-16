@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { ev1Levels } from "./ev1-floor.ts";
 import { detail, fountain } from "./health-detail.ts";
@@ -10,7 +11,15 @@ const N = Math.PI,
   W = -N / 2,
   E = N / 2,
   S = 0;
-function strip(b, x, y, z, w = 1.591, d = 0.249, panels = false) {
+function strip(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  w = 1.591,
+  d = 0.249,
+  panels = false,
+) {
   b.box(x, y + 0.032, z, w, 0.086, d, panels ? 0xadaca4 : paint);
   b.box(
     x,
@@ -28,7 +37,16 @@ function strip(b, x, y, z, w = 1.591, d = 0.249, panels = false) {
 }
 // Suspended tee grid at the lecture rooms, pillared ceilings over the
 // student spaces and strip fixtures along the connecting passages.
-function acoustic(b, x0, x1, z0, z1, y, nx, nz) {
+function acoustic(
+  b: Build,
+  x0: number,
+  x1: number,
+  z0: number,
+  z1: number,
+  y: number,
+  nx: number,
+  nz: number,
+) {
   const w = x1 - x0,
     d = z1 - z0;
   const h = y + (y === three ? 3.051 : 3.25);
@@ -74,7 +92,7 @@ function acoustic(b, x0, x1, z0, z1, y, nx, nz) {
       b.box(x, h - 0.045, z0 + 0.52 + 0.093 * k, 0.559, 0.028, 0.044, 0x747772);
   }
 }
-function classCeilings(b) {
+function classCeilings(b: Build) {
   for (const [y, x0, x1, z0, z1, nx, nz] of [
     [one, -48.476, -37.91, 315.281, 325.069, 10, 9],
     [three, -48.479, -37.67, 315.279, 325.049, 10, 9],
@@ -99,7 +117,15 @@ function classCeilings(b) {
       y + 5.09,
     );
 }
-function overhead(b, x, y, z, a, words, width = 2.099) {
+function overhead(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  words: string,
+  width = 2.099,
+) {
   const u = Math.cos(a),
     v = Math.sin(a);
   for (const k of [-1, 1]) {
@@ -127,7 +153,7 @@ function overhead(b, x, y, z, a, words, width = 2.099) {
     "#eeeeeb",
   );
 }
-function payphone(b) {
+function payphone(b: Build) {
   const x = -18.477,
     z = 313.507;
   b.box(x, two + 1.598, z, 0.224, 1.179, 0.636, 0x3a4762);
@@ -161,7 +187,14 @@ function payphone(b) {
   );
   obstacle(b, x, two, z, 0.361, 0.587, 1.89);
 }
-function lockers(b, x, y, z, count, depth) {
+function lockers(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  count: number,
+  depth: number,
+) {
   const inside = depth < 0 ? N : S;
   const d = Math.sign(depth);
   for (let i = 0; i < count; i++) {
@@ -193,7 +226,7 @@ function lockers(b, x, y, z, count, depth) {
   }
   obstacle(b, x + (0.371 * (count - 1)) / 2, y, z, 0.371 * count, 0.441, 1.881);
 }
-function circulation(b, i) {
+function circulation(b: Build, i: number) {
   const y = ev1Levels[i],
     h = y + 2.961;
   for (const z of [313.938, 326.328]) {
@@ -221,7 +254,7 @@ function circulation(b, i) {
     strip(b, 5.317, h + 1.851, 342.267, 2.148, 0.201);
   }
 }
-export function ev1Halls(b) {
+export function ev1Halls(b: Build) {
   classCeilings(b);
   for (const [i, y] of ev1Levels.entries()) {
     detail(

@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import * as T from "three";
 import { Build, textures as t } from "./build.ts";
 import {
@@ -41,8 +42,8 @@ const leg = new T.CylinderGeometry(0.013, 0.013, 1, 5, 1, true);
 // The chairs in the MME symposium have one continuous shell. The lip
 // rolls down at the front and the back bends forward at the shoulders.
 function stackingChair() {
-  const pts = [],
-    tri = [];
+  const pts: number[] = [],
+    tri: number[] = [];
   for (const [j, [z, h, w, wing, curl]] of [
     [0.194, 0.406, 0.18, -0.022, 0.009],
     [0.222, 0.441, 0.206, -0.022, 0.01],
@@ -70,7 +71,11 @@ function stackingChair() {
   return g;
 }
 const formed = stackingChair();
-export function stackingSeat(b, { x, z, yaw }, y = 0) {
+export function stackingSeat(
+  b: Build,
+  { x, z, yaw }: { x: number; z: number; yaw: number },
+  y = 0,
+) {
   b.shape(formed, x, y, z, 1, 1, 1, 0xffffff, yaw, 0, 0, shell);
   const c = Math.cos(yaw),
     s = Math.sin(yaw);
@@ -100,7 +105,7 @@ export function stackingSeat(b, { x, z, yaw }, y = 0) {
 
 // Three-place and shorter two-place desks are butted together.
 // Each end frame is splayed at the bottom between the two casters.
-function desk(b, x, z, length) {
+function desk(b: Build, x: number, z: number, length: number) {
   b.box(x, 0.741, z, 0.472, 0.03, length, 0xd6d1c7);
   b.box(x, 0.72, z, 0.47, 0.016, length - 0.003, grey);
   b.box(x, 0.683, z, 0.074, 0.062, length - 0.173, enamel);
@@ -126,9 +131,9 @@ function desk(b, x, z, length) {
   }
   b.contact(x, z, 0.903, length + 0.137, 0.004);
 }
-function tables(b, room) {
+function tables(b: Build, room: (typeof teachingRooms)[number]) {
   for (const { x, z, w, chairs } of room.tables) {
-    const count = chairs.length;
+    const count = (chairs as any).length;
     // Keep the centre aisle free of joins where the two banks meet.
     const units =
       count === 10
@@ -146,13 +151,30 @@ function tables(b, room) {
       desk(b, x, left + length / 2, length - 0.009);
       left += length;
     }
-    for (const seat of chairs) stackingSeat(b, seat);
+    for (const seat of chairs as any) stackingSeat(b, seat);
   }
 }
 
-function lectern(b, { id, podium: [x, z], facing: s }) {
+function lectern(
+  b: Build,
+  {
+    id,
+    podium: [x, z],
+    facing: s,
+  }: { id: number; podium: number[]; facing: number },
+) {
   const width = id === 3052 ? 1.342 : 1.728;
-  function piece(u, d, y, w, h, depth, color, tilt = 0, m) {
+  function piece(
+    u: number,
+    d: number,
+    y: number,
+    w: number,
+    h: number,
+    depth: number,
+    color: number,
+    tilt = 0,
+    m?: T.MeshStandardMaterial,
+  ) {
     b.box(x + s * d, y, z + s * u, depth, h, w, color, 0, 0, s * tilt, m);
   }
   piece(0, 0, 0.075, width - 0.075, 0.137, 0.58, enamel);
@@ -184,7 +206,7 @@ function lectern(b, { id, podium: [x, z], facing: s }) {
   piece(0.538, 0.16, 1.474, 0.029, 0.03, 0.048, black);
   b.contact(x, z, 1.364, width + 0.532, 0.006);
 }
-function camera(b, x, y, z, sign) {
+function camera(b: Build, x: number, y: number, z: number, sign: number) {
   b.box(x, y, z, 0.211, 0.049, 0.196, grey);
   b.pole(x, y + 0.089, z, 0.141, 0.145, enamel);
   b.pole(x, y + 0.159, z, 0.125, 0.144, black, turn, turn);
@@ -201,7 +223,7 @@ function camera(b, x, y, z, sign) {
     t.painted,
   );
 }
-function projector(b, x, z, s) {
+function projector(b: Build, x: number, z: number, s: number) {
   b.box(x, 2.878, z, 0.053, 0.563, 0.062, enamel);
   b.box(x, 2.617, z, 0.378, 0.045, 0.371, steel);
   b.box(x, 2.499, z, 0.459, 0.194, 0.512, 0xd4d1ca);
@@ -223,10 +245,10 @@ function projector(b, x, z, s) {
     b.box(x + s * 0.238, 2.498, z + side, 0.014, 0.119, 0.091, 0x757370);
 }
 const chalk = [0xe9dfbd, 0xe9e7d8, 0xd3dce5];
-function teachingWall(b, room) {
+function teachingWall(b: Build, room: (typeof teachingRooms)[number]) {
   const { front, facing: s, id } = room;
   const seminar = id === 3052;
-  const cx = (d) => front - s * d;
+  const cx = (d: number) => front - s * d;
   const [l, r] = seminar
     ? [0.723, 7.051]
     : id === 3102
@@ -273,13 +295,13 @@ function teachingWall(b, room) {
     b.box(cx(0.352), 3.081 - h / 2, z, 0.024, h + 0.029, span + 0.091, enamel);
     b.box(cx(0.37), 3.071 - h / 2, z, 0.013, h, span, 0xeae9e3);
     b.box(cx(0.354), 3.054 - h, z, 0.061, 0.051, span + 0.16, black);
-    projector(b, seminar ? -22.381 : room.beam + s * 0.759, z, s);
+    projector(b, seminar ? -22.381 : room.beam! + s * 0.759, z, s);
   }
   // Repeater displays are suspended aft of the beam. The black bracket
   // remains visible when standing at the board.
   if (!seminar)
     for (const z of [3.943, 13.335]) {
-      const x = room.beam - s * 0.632;
+      const x = room.beam! - s * 0.632;
       b.box(x + s * 0.11, 2.733, z, 0.052, 0.871, 0.052, black);
       b.box(x + s * 0.071, 2.381, z, 0.122, 0.305, 0.428, enamel);
       display(b, x, 2.39, z, -s * turn, 1.203);
@@ -287,7 +309,7 @@ function teachingWall(b, room) {
   if (seminar)
     for (const z of [1.366, 6.37]) display(b, -17.893, 2.057, z, -turn, 1.317);
 }
-function hooks(b, left, right, z, f) {
+function hooks(b: Build, left: number, right: number, z: number, f: number) {
   const mid = (left + right) / 2,
     w = right - left,
     n = Math.round(w / 0.217);
@@ -308,7 +330,14 @@ function hooks(b, left, right, z, f) {
     );
   }
 }
-function service(b, x, z, s, w = 0.96, hand = 1) {
+function service(
+  b: Build,
+  x: number,
+  z: number,
+  s: number,
+  w = 0.96,
+  hand = 1,
+) {
   b.box(x, 1.113, z, w + 0.064, 2.222, 0.062, enamel);
   b.box(x, 1.094, z + s * 0.034, w, 2.159, 0.029, 0x555453);
   b.box(
@@ -325,7 +354,7 @@ function service(b, x, z, s, w = 0.96, hand = 1) {
     t.zinc,
   );
 }
-function seminarStore(b) {
+function seminarStore(b: Build) {
   for (const u of [-24.885, -22.862]) {
     service(b, u - 0.484, 7.016, -1, 0.897);
     service(b, u + 0.484, 7.016, -1, 0.897, -1);
@@ -343,7 +372,7 @@ function seminarStore(b) {
   b.box(-21.167, 1.178, 7.383, 0.034, 0.06, 0.033, steel, 0, 0, 0, t.zinc);
   wallClock(b, -25.931, 2.415, 3.812, turn);
 }
-function hallFinish(b, id) {
+function hallFinish(b: Build, id: number) {
   if (id === 3101) {
     b.box(15.256, 0.08, 17.487, 7.658, 0.147, 0.014, enamel);
     b.box(21.686, 0.08, 17.487, 0.765, 0.147, 0.014, enamel);
@@ -364,7 +393,7 @@ function hallFinish(b, id) {
     service(b, 9.968, 0.009, -1, 0.926);
   }
 }
-function roomCeiling(b, { id }) {
+function roomCeiling(b: Build, { id }: { id: number }) {
   const seminar = id === 3052;
   const [l, r] = seminar
     ? [-25.976, -17.548]
@@ -402,7 +431,7 @@ function roomCeiling(b, { id }) {
     }
   }
 }
-function study(b) {
+function study(b: Build) {
   for (const { x, z, w, d, chairs } of studyBay.tables) {
     b.box(x, 0.752, z, d, 0.047, w, 0xd8d1c1);
     b.box(x, 0.719, z, d - 0.056, 0.033, w - 0.073, 0xa5a39f);
@@ -417,10 +446,10 @@ function study(b) {
 }
 // Cushion fronts roll into the seat pan, the same direction as the
 // inclined backrest. Flat ends are the inset piping on the upholstery.
-function upholstery(section) {
+function upholstery(section: number[][]) {
   const geometry = new T.BufferGeometry(),
-    points = [],
-    index = [];
+    points: number[] = [],
+    index: number[] = [];
   const n = section.length;
   for (const x of [-0.32, 0.32])
     for (const [z, h] of section) points.push(x, h, z);
@@ -456,7 +485,7 @@ const oxblood = new T.MeshStandardMaterial({
   color: 0xad1724,
   roughness: 0.79,
 });
-function gallery(b) {
+function gallery(b: Build) {
   // Laminated wood shells return all the way down to the toe kick.
   for (const [a, c] of galleryBenches) {
     const centre = (a + c) / 2,
@@ -527,7 +556,7 @@ function gallery(b) {
   b.box(16.433, 1.577, 17.59, 0.027, 0.099, 0.034, black);
 }
 
-export function designTeaching(world) {
+export function designTeaching(world: World | Build) {
   for (const room of teachingRooms) {
     const b = new Build(Infinity);
     tables(b, room);

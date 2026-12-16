@@ -1,8 +1,15 @@
+import type { SceneMesh } from "./types.ts";
+import type { WebGLProgramParametersWithUniforms } from "three";
+import type { Edge } from "./types.ts";
+import type { CanvasTexture } from "three";
 import { RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 
 // Streaming a building out releases the canvas behind each map.
-let inscriptions, terrazzo, cladding, frit;
+let inscriptions: CanvasTexture,
+  terrazzo: CanvasTexture,
+  cladding: CanvasTexture,
+  frit: CanvasTexture;
 
 // UVs on the fitted surfaces, from the name above the court to the little
 // switches beside the doors. All the heights below are atlas coordinates.
@@ -11,18 +18,33 @@ function lettering() {
     const steel = "#d5d4d0";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    function fill(color, x, y, w, h) {
+    function fill(
+      color: string | CanvasGradient,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+    ) {
       g.fillStyle = color;
       g.fillRect(x, y, w, h);
     }
-    function type(s, size, color, x, y, max) {
+    function type(
+      s: string,
+      size: number,
+      color: string | CanvasGradient,
+      x: number,
+      y: number,
+      max: number,
+    ) {
       g.fillStyle = color;
       g.font = "900 " + size + "px Arial";
       g.fillText(s, x, y, max);
     }
-    function tint(y, h, colors) {
+    function tint(y: number, h: number, colors: any) {
       const blend = g.createLinearGradient(0, y, 0, y + h);
-      colors.forEach((c, i) => blend.addColorStop(i / (colors.length - 1), c));
+      colors.forEach((c: string, i: number) =>
+        blend.addColorStop(i / (colors.length - 1), c),
+      );
       return blend;
     }
 
@@ -49,7 +71,7 @@ function lettering() {
     for (const [s, y] of [
       ["WATERLOO", 341],
       ["ENGINEERING", 372],
-    ]) {
+    ] as [string, number][]) {
       type(s, 33, "#131315", 238, y + 3, 188);
       type(s, 33, brushed, 240, y, 188);
     }
@@ -113,7 +135,7 @@ function lettering() {
       [0.58, "#d1d0ce"],
       [0.68, "#b7b6b4"],
       [1, "#9a9a9a"],
-    ])
+    ] as [number, string][])
       reflection.addColorStop(v, c);
     fill(reflection, 972, 113, 137, 390);
     for (let i = 0; i < 392; i++)
@@ -123,7 +145,7 @@ function lettering() {
       [1230, "#35353a", "#44434a"],
       [1333, "#bebcb8", "#dfdfdb"],
       [1435, "#d3cfbf", "#dfdcd3"],
-    ]) {
+    ] as [number, string, string][]) {
       fill(tint(776, 244, [top, bottom]), x - 3, 776, 103, 245);
       if (x === 1126)
         for (let i = 0; i < 102; i++) {
@@ -187,7 +209,7 @@ function lettering() {
     for (const [y, colors] of [
       [103, ["#b9b0a1", "#e7e2d0", "#f2efdc", "#ddd8c9", "#b0a899"]],
       [356, ["#afa69c", "#9e9890", "#98918b", "#a49a90", "#c4baa8"]],
-    ]) {
+    ] as [number, string[]][]) {
       fill(tint(y, 248, colors), 1121, y, 415, 248);
       const edge = g.createLinearGradient(1122, 0, 1530, 0);
       for (const [x, c] of [
@@ -195,7 +217,7 @@ function lettering() {
         [0.11, "#fff6e800"],
         [0.9, "#fff6e800"],
         [1, "#6d625781"],
-      ])
+      ] as [number, string][])
         edge.addColorStop(x, c);
       fill(edge, 1122, y, 411, 248);
     }
@@ -214,7 +236,7 @@ function lettering() {
       [0.843, "#ffefdf0d"],
       [0.967, "#ffebc98a"],
       [1, "#fff4d8"],
-    ])
+    ] as [number, string][])
       edges.addColorStop(x, c);
     fill(edges, 1122, 619, 407, 142);
   });
@@ -227,7 +249,7 @@ function lettering() {
 function inlay() {
   const map = canvas(504, 2604, (g) => {
     g.scale(12, 12);
-    const block = (x, y, a, b, c) => {
+    const block = (x: number, y: number, a: number, b: number, c: string) => {
       g.fillStyle = c;
       g.fillRect(x, y, a, b);
     };
@@ -337,7 +359,7 @@ function glassInk() {
   return map;
 }
 
-export function finishEngineering(mesh, name) {
+export function finishEngineering(mesh: SceneMesh, name: string) {
   const m = mesh.material;
   if (name === "PSE signwork" || name === "PSE illuminated panels") {
     m.color.set(0xffffff);
@@ -357,7 +379,7 @@ export function finishEngineering(mesh, name) {
   if (name === "Clear interior glazing") {
     if (!frit?.image) frit = glassInk();
     m.map = frit;
-    m.onBeforeCompile = (shader) => {
+    m.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <map_fragment>",
         `if (vMapUv.x > 0.001) {

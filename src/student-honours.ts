@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { LatheGeometry, Vector2 } from "three";
 import { axes } from "./plan.ts";
 import { textures as t } from "./build.ts";
@@ -12,7 +14,7 @@ const ink = 0x222327,
 
 // The engraved boards have raised metal caps. The lines below the
 // category headings suggest the inscriptions without inventing names.
-function honours(g, w, h) {
+function honours(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 1320, h / 324);
   g.fillStyle = "#222225";
   g.textAlign = "center";
@@ -55,10 +57,19 @@ const cup = new LatheGeometry(
   ].map(([x, y]) => new Vector2(x, y)),
   8,
 );
-function trophies(b) {
+function trophies(b: Build) {
   const a = 0.804;
   const { point } = axes(-39.677, -213.015, a);
-  const part = (l, y, v, w, h, d, c, m) => {
+  const part = (
+    l: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+    m?: MeshStandardMaterial,
+  ) => {
     const [x, z] = point(l, v);
     b.box(x, y, z, w, h, d, c, a, 0, 0, m);
   };
@@ -127,9 +138,18 @@ function trophies(b) {
   b.walls.add(point(-1.352, 0.338), point(1.352, 0.338), 0.305);
 }
 
-export function awardsHall(b) {
+export function awardsHall(b: Build) {
   const { point, angle } = studioSide;
-  const part = (l, y, v, w, h, d, c, m) => {
+  const part = (
+    l: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+    m: MeshStandardMaterial,
+  ) => {
     const [x, z] = point(l, v);
     b.box(x, y, z, w, h, d, c, angle, 0, 0, m);
   };

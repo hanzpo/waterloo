@@ -1,16 +1,20 @@
+import type { GroundSheet } from "./types.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { eastGrade } from "./east-grade.ts";
 
-export const grade = ([x, z]) => eastGrade(x, z) ?? 0;
-export const plane = (g) => g.face([0, 0], [1, 0]);
+export const grade = ([x, z]: any) => eastGrade(x, z) ?? 0;
+export const plane = (g: FrontageMesh) => g.face([0, 0], [1, 0]);
 export const panes = [0xfffdf9, 0xeaeef1, 0xefe8e2, 0xe2e4e8, 0xf8f4ec, 0xf9fcff, 0xd7dbe0, 0xf2eff1];
 export const concrete = 0xb4b1a8;
 export const metal = 0x494844;
 
-export function pave(sheet, ring, height = 0.028) {
+export function pave(sheet: GroundSheet, ring: number[][], height = 0.028) {
   sheet.polygon(ring, height);
 }
 
-export function rect(sheet, l, r, n, s, height) {
+export function rect(sheet: GroundSheet, l: number, r: number, n: number, s: number, height: number) {
   pave(
     sheet,
     [
@@ -23,19 +27,19 @@ export function rect(sheet, l, r, n, s, height) {
   );
 }
 
-export function skin(f, l, r, base, top, surface, tint) {
+export function skin(f: Frontage, l: number, r: number, base: number, top: number, surface: string | number, tint?: number | number[]) {
   if (r - l < 0.003) return;
   f.bays(l, r, base, top, Math.ceil((r - l) / 4.1), Math.ceil((top - base) / 3.45), surface, 0, tint);
 }
 
-export function side(g, a, b, top, material, tint) {
+export function side(g: FrontageMesh, a: any, b: any, top: number, material: string, tint?: number | number[]) {
   const f = g.face(a, b);
   skin(f, 0, f.length, Math.min(grade(a), grade(b)) - 0.57, top, material, tint);
   f.stop(0, f.length);
   return f;
 }
 
-export function bays(g, a, b, y, top, material, n, rows, tint = panes) {
+export function bays(g: FrontageMesh, a: any, b: any, y: number, top: number, material: string, n: number, rows: number, tint = panes) {
   const f = g.face(a, b);
   f.bays(0, f.length, y, top, n, rows, material, 0, tint);
   return f;
@@ -43,11 +47,11 @@ export function bays(g, a, b, y, top, material, n, rows, tint = panes) {
 
 // Recess the door itself, including the collision return and soffit.
 // The narrow bottom rail follows the surveyed crossfall up to the glass.
-export function entry(g, a, b, top, surface, openings, tint) {
+export function entry(g: FrontageMesh, a: number[], b: number[], top: number, surface: number | string, openings: [number, number, string, number, number?][] | [number, number, string, number, (number | undefined)?][], tint?: number) {
   const f = g.face(a, b),
     base = Math.min(grade(a), grade(b)) - 0.76;
   let next = 0;
-  function pier(l, r) {
+  function pier(l: number, r: number) {
     if (r - l < 0.003) return;
     skin(f, l, r, base, top, surface, tint);
     f.stop(l, r);
@@ -72,9 +76,9 @@ export function entry(g, a, b, top, surface, openings, tint) {
   return f;
 }
 
-export function hip(g, l, r, n, s, h, peak, tint) {
+export function hip(g: FrontageMesh, l: number, r: number, n: number, s: number, h: number, peak: number, tint: number) {
   const i = Math.min(r - l, s - n) / 2 - 0.065;
-  const ring = (d) => [
+  const ring = (d: number): [[number, number], [number, number], [number, number], [number, number]] => [
     [l + d, s - d],
     [r - d, s - d],
     [r - d, n + d],
@@ -91,7 +95,7 @@ export function hip(g, l, r, n, s, h, peak, tint) {
   plane(g).deck(l, r, s, n, h - 0.19, 0xa9a297);
 }
 
-export function balcony(g, f, l, r, y, reach, skin = "guard") {
+export function balcony(g: FrontageMesh, f: Frontage, l: number, r: number, y: number, reach: number, skin = "guard") {
   f.box(l, r, y - 0.167, y, -0.035, reach, concrete, 0xaaa69e);
   const d = reach - 0.043;
   f.panel(l, r, y, y + 1.045, skin, d);

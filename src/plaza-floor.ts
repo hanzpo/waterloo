@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { bridgeportAt } from "./bridgeport-floor.ts";
 import { campusCourtAt, campusCourtFront } from "./campus-court-floor.ts";
 import { eloraFront, eloraAt } from "./elora-floor.ts";
@@ -28,18 +29,18 @@ export const rowPlan = [
   [43.386, front],
   [3.242, front],
 ];
-export const rowOutline = rowPlan.map((pt) => north.point(...pt));
+export const rowOutline = rowPlan.map((pt) => north.point(...(pt as [number])));
 export const rowIDs = ["RC", "SS", "IP", "LZ", "WF"];
 // Each counter has its own waiting point and view direction. The long
 // server at iPotato faces west into the narrow aisle.
-export const registers = {
+export const registers: Record<string, number[]> = {
   RC: [3.938, -10.243, 0],
   SS: [9.942, -11.83, 0],
   IP: [15.351, -9.741, -east],
   LZ: [21.475, -7.601, 0],
   WF: [33.694, -10.78, 0],
 };
-const door = (unit, u, v, width, angle = 0) => ({
+const door = (unit: string, u: number, v: number, width: number, angle = 0) => ({
   ...north.door(unit, u, v, angle, width, P),
   single: width < 1.8,
   kind: "shop",
@@ -54,13 +55,13 @@ export const shopDoors = [
   door("WF", 33.615, front, 2.014),
   door("WF", 43.386, -10.339, 2.018, east),
 ];
-export function shopFront(id) {
+export function shopFront(id: string) {
   const northland = northlandFront(id);
   if (northland) return northland;
   const unit = cornerFront(id) ?? marketFront(id) ?? westFront(id) ?? courtFront(id) ?? iconFront(id) ?? societyFront(id) ?? residenceFront(id) ?? eloraFront(id) ?? campusCourtFront(id);
   if (unit) return unit;
   if (id === "PH" || id === "BM") return phoFront(id);
-  const { x, z, angle, u } = shopDoors.find((d) => d.building === id);
+  const { x, z, angle, u } = shopDoors.find((d) => d.building === id)!;
   const i = rowIDs.indexOf(id);
   return {
     x,
@@ -71,7 +72,7 @@ export function shopFront(id) {
     walkHeight: P,
   };
 }
-export function shopAt(x, z) {
+export function shopAt(x: number, z: number) {
   if (x > 1880 && z > 1000) return bridgeportAt(x, z);
   if (z < -2970 && z > -3120 && x > 2210 && x < 2370) return northlandAt(x, z);
   if (z < -2680 && x > 2270) return northfieldAt(x, z);
@@ -143,9 +144,9 @@ export const terrace = [
   [44.811, -16.128],
   [46.897, -16.173],
 ];
-export function northWalls(walls) {
+export function northWalls(walls: Walls) {
   const { add, rect } = floorWalls(walls.between(P - 0.62, P + 3.772), north);
-  const line = (a, b, r = 0.081, high = true) => add(a, b, r, high);
+  const line = (a: number[], b: number[], r = 0.081, high = true) => add(a, b, r, high);
   for (let i = 1; i <= 4; i++) line(rowPlan[i - 1], rowPlan[i]);
   const patio = shopDoors[5];
   line(rowPlan[4], [43.386, patio.v - patio.width / 2]);

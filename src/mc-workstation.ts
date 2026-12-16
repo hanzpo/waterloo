@@ -1,6 +1,7 @@
 // A computer in desk coordinates. The screen faces +Z. The keyboard slopes
 // towards the sitter, with separate key and number pads. The iMac tapers
 // from its glass rim to its rear housing above a bent aluminium foot.
+import type { Build } from "./build.ts";
 import {
   BufferGeometry,
   Color,
@@ -19,7 +20,7 @@ function controls() {
     g.fillRect(0, 0, w, h);
     g.fillStyle = "#444";
     g.fillRect(0, 0, 404, 124);
-    const key = (x, y, width = 1, label = "") => {
+    const key = (x: number, y: number, width = 1, label = "") => {
       g.fillStyle = "#aaa";
       g.fillRect(x + 1, y + 2, width * 20 - 1, 18);
       g.fillStyle = "#fafafa";
@@ -28,7 +29,7 @@ function controls() {
       g.font = "9px Arial";
       g.fillText(label, x + 5, y + 11);
     };
-    const rows = [
+    const rows: [number, string][] = [
       [1, "1234567890-="],
       [1, "1234567890-="],
       [1.5, "QWERTYUIOP[]"],
@@ -83,11 +84,15 @@ cushion.userData.furnitureLod = chairShell.userData.furnitureLod
   .translate(0, -0.432, 0);
 
 function parts() {
-  const vertices = [],
-    faces = [],
-    colours = [],
-    uv = [];
-  const part = (tone, pts, keys) => {
+  const vertices: number[] = [],
+    faces: number[] = [],
+    colours: number[] = [],
+    uv: number[] = [];
+  const part = (
+    tone: number,
+    pts: [number, number, number][] | number[][],
+    keys?: number[],
+  ) => {
     const base = vertices.length / 3,
       c = new Color(tone);
     for (const p of pts) {
@@ -101,7 +106,11 @@ function parts() {
     for (let i = 1; i < pts.length - 1; i++)
       faces.push(base, base + i, base + i + 1);
   };
-  const join = (tone, a, b) => {
+  const join = (
+    tone: number,
+    a: [number, number, number][] | number[][],
+    b: [number, number, number][] | number[][],
+  ) => {
     for (let i = 0; i < a.length; i++) {
       const j = (i + 1) % a.length;
       part(tone, [a[i], b[i], b[j], a[j]]);
@@ -119,14 +128,18 @@ function parts() {
   return { part, join, geometry };
 }
 
-function monitor(mac, far, secondary = false) {
+function monitor(mac: boolean, far: boolean, secondary = false) {
   const { part, join, geometry } = parts();
   const w = mac ? 0.264 : 0.271,
     bot = mac ? 0.084 : 0.147,
     top = mac ? 0.471 : 0.478;
   const trim = mac ? silver : graphite,
-    rim = (x, y, z) => [x, y, z - 0.092 - (y - 0.267) * 0.057];
-  function bezel(w, b, t, z, bevel) {
+    rim = (x: number, y: number, z: number): [number, number, number] => [
+      x,
+      y,
+      z - 0.092 - (y - 0.267) * 0.057,
+    ];
+  function bezel(w: number, b: number, t: number, z: number, bevel: number) {
     const q = bevel;
     return q > 0
       ? [
@@ -167,7 +180,17 @@ function monitor(mac, far, secondary = false) {
   }
   // The stand foot rests directly on the worktop. The stand rises behind
   // the panel, so the keyboard remains clear of it.
-  const post = (w, y, z, h) => [
+  const post = (
+    w: number,
+    y: number,
+    z: number,
+    h: number,
+  ): [
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+  ] => [
     [-w, y, z],
     [w, y, z],
     [w, y + h, z],
@@ -178,7 +201,16 @@ function monitor(mac, far, secondary = false) {
   part(trim, foot);
   join(trim, foot, heel);
   part(trim, heel.reverse());
-  const upright = (w, y, z) => [
+  const upright = (
+    w: number,
+    y: number,
+    z: number,
+  ): [
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+  ] => [
     [-w, y, z],
     [w, y, z],
     [w, y, z - 0.024],
@@ -197,7 +229,7 @@ function monitor(mac, far, secondary = false) {
     part(trim, bed);
     join(trim, bed, rear);
     part(trim, rear.reverse());
-    const cap = (l, r, uv) =>
+    const cap = (l: number, r: number, uv: number[]) =>
       part(
         keys,
         [
@@ -211,7 +243,7 @@ function monitor(mac, far, secondary = false) {
     cap(x - w + 0.009, x + w - 0.088, [0, 300]);
     cap(x + w - 0.074, x + w - 0.008, [320, 400]);
     // Cables follow the desktop, then disappear into the raceway.
-    const lead = (line) => {
+    const lead = (line: number[][]) => {
       for (let i = 1; i < line.length; i++) {
         const [x, z] = line[i - 1],
           [u, v] = line[i];
@@ -241,7 +273,16 @@ function monitor(mac, far, secondary = false) {
       [-0.21, -0.156],
       [-0.155, -0.315],
     ]);
-    const hand = (w, h, z) => [
+    const hand = (
+      w: number,
+      h: number,
+      z: number,
+    ): [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ] => [
       [0.27 - w, 0.002, z],
       [0.27 + w, 0.002, z],
       [0.27 + w * 0.8, h, z],
@@ -260,9 +301,9 @@ function monitor(mac, far, secondary = false) {
 
 // Five offset pairs of wheels on a radial base. The lower edges of the
 // tapered arms sit below the seat and remain hidden from standing height.
-function base(far) {
+function base(far: boolean) {
   const { part, join, geometry } = parts();
-  const ring = (w, y) =>
+  const ring = (w: number, y: number) =>
     Array.from({ length: 5 }, (_, i) => {
       const t = (2 * Math.PI * i) / 5;
       return [w * Math.sin(t), y, w * Math.cos(t)];
@@ -273,7 +314,11 @@ function base(far) {
     const t = (2 * Math.PI * i) / 5,
       c = Math.cos(t),
       s = Math.sin(t);
-    const arm = (x, y, z) => [x * c + z * s, y, z * c - x * s];
+    const arm = (x: number, y: number, z: number): [number, number, number] => [
+      x * c + z * s,
+      y,
+      z * c - x * s,
+    ];
     const a = arm(-0.033, 0.133, 0.026),
       b = arm(0.033, 0.133, 0.026),
       d = arm(-0.019, 0.084, 0.276),
@@ -288,7 +333,7 @@ function base(far) {
     ]);
     part(graphite, [b, e, arm(0.019, 0.046, 0.276), arm(0.033, 0.085, 0.026)]);
     part(graphite, [e, d, arm(-0.019, 0.046, 0.276), arm(0.019, 0.046, 0.276)]);
-    const caster = (z) => [
+    const caster = (z: number): [number[], number[], number[], number[]] => [
       arm(-0.022, 0.002, z),
       arm(0.022, 0.002, z),
       arm(0.022, 0.057, z),
@@ -310,11 +355,23 @@ stand.userData.furnitureLod = base(true);
 aluminium.userData.furnitureLod = monitor(true, true);
 lcd.userData.furnitureLod = monitor(false, true);
 auxiliary.userData.furnitureLod = lcd.userData.furnitureLod;
-export function chair(b, x, z, a, colour = 0x622838) {
+export function chair(
+  b: Build,
+  x: number,
+  z: number,
+  a: number,
+  colour = 0x622838,
+) {
   b.shape(stand, x, 0, z, 1, 1, 1, 0xffffff, a, 0, 0, finish);
   b.shape(cushion, x, 0.424, z, 1.05, 1.276, 1.022, colour, a, 0, 0, cloth);
 }
-export function computer(b, seat, mac, dual = false, colour) {
+export function computer(
+  b: Build,
+  seat: any,
+  mac: boolean,
+  dual = false,
+  colour: number,
+) {
   const a = seat.side > 0 ? 0 : Math.PI;
   b.shape(
     mac ? aluminium : lcd,

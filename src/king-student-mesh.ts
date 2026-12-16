@@ -1,8 +1,9 @@
+import type { Edge, Point } from "./types.ts";
 import * as T from "three";
 import { texture } from "./build.ts";
 
 // Atlas coordinates are in 64 px cells. Each island has an extruded gutter.
-const studentImages = {
+const studentImages: Record<string, number[]> = {
   white: [0, 0, 1, 1], metal: [1, 0, 2, 2], concrete: [3, 0, 2, 2],
   paving: [5, 0, 4, 4], soil: [9, 0, 2, 2], roof: [11, 0, 2, 2],
   brick: [13, 0, 3, 3], louvers: [0, 1, 1, 1], base: [0, 2, 3, 2],
@@ -45,7 +46,7 @@ const studentImages = {
 };
 
 const white = 0xffffff;
-let studentMaterial;
+let studentMaterial: T.MeshStandardMaterial | undefined;
 
 function defaultMaterial() {
   if (!studentMaterial) {
@@ -56,25 +57,52 @@ function defaultMaterial() {
   return studentMaterial;
 }
 
-export function frontageMesh(group, edges, { images = studentImages, material } = {}) {
-  const positions = [], uv = [], index = [], colors = [], normals = [];
+export type Skin = string | number;
+export type Height = number | number[];
+
+export interface Frontage {
+  point(u: number, d?: number): Point;
+  panel(l: number, r: number, y: Height, top: Height, skin: Skin, d?: number, tint?: number, v?: number): void;
+  deck(l: number, r: number, back: number, front: number, y: Height, skin: Skin, tint?: number): void;
+  box(l: number, r: number, y: number, top: number, back: number, front: number, skin: Skin, trim?: Skin, closed?: boolean): void;
+  bays(l: number, r: number, y: number, top: number, n: number, rows: number, skin: Skin, d?: number, tint?: number | number[]): void;
+  stop(l: number, r: number, d?: number, radius?: number, foot?: number, ceiling?: number): void;
+  length: number;
+}
+
+export interface FrontageMesh {
+  wall(a: number[], b: number[], y: Height, top: Height, skin: Skin, tint?: number, v?: number): void;
+  cap(ring: number[][], y: number, skin?: Skin, tint?: number): void;
+  face(a: number[], b: number[]): Frontage;
+  collision(a: number[], b: number[], r?: number, foot?: number, ceiling?: number): void;
+  boundLot(firstEdge: number): void;
+  finish(name: string): T.Mesh | undefined;
+  quad(a: number[], b: number[], c: number[], d: number[], y: Height, top: Height, skin?: Skin, tint?: number, v?: number): void;
+}
+
+export function frontageMesh(
+  group: T.Object3D,
+  edges: Edge[],
+  { images = studentImages, material }: { images?: Record<string, number[]>; material?: T.Material } = {},
+): FrontageMesh {
+  const positions: number[] = [], uv: number[] = [], index: number[] = [], colors: number[] = [], normals: number[] = [];
   const tone = new T.Color();
   const normal = new T.Vector3(), diagonal = new T.Vector3();
   const left = new T.Vector3(), right = new T.Vector3();
 
-  function shade(hex, count) {
+  function shade(hex: number, count: number) {
     tone.setHex(hex).multiplyScalar(65535);
     const r = Math.round(tone.r), g = Math.round(tone.g), b = Math.round(tone.b);
     for (let j = 0; j < count; j++) colors.push(r, g, b);
   }
 
-  function direction(n, count) {
+  function direction(n: T.Vector3, count: number) {
     const scale = 32767 / (n.length() || 1);
     const x = Math.round(n.x * scale), y = Math.round(n.y * scale), z = Math.round(n.z * scale);
     for (let j = 0; j < count; j++) normals.push(x, y, z);
   }
 
-  function quad(a, b, c, d, y, top, skin, tint, v = 1) {
+  function quad(a: number[], b: number[], c: number[], d: number[], y: Height, top: Height, skin: Skin, tint?: number, v = 1) {
     const solid = typeof skin === "number";
     const [x, z, w, h] = images[solid ? "white" : skin];
     const l = (x + 0.0625) / 32, r = (x + w - 0.0625) / 32;
@@ -103,11 +131,11 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
     }
   }
 
-  function wall(a, b, y, top, skin, tint, v) {
+  function wall(a: number[], b: number[], y: Height, top: Height, skin: Skin, tint?: number, v?: number) {
     quad(a, b, b, a, y, top, skin, tint, v);
   }
 
-  function cap(ring, y, skin = "roof", tint) {
+  function cap(ring: number[][], y: number, skin: Skin = "roof", tint?: number) {
     const p = ring.map(([x, z]) => new T.Vector2(x, z));
     const triangles = T.ShapeUtils.triangulateShape(p, []);
     const i = positions.length / 3;
@@ -128,25 +156,25 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
   }
 
   const unbounded = 300;
-  function collision(a, b, r = 0.04, foot = -0.2, ceiling = unbounded) {
-    edges.push([...a, ...b, r, foot, ceiling]);
+  function collision(a: number[], b: number[], r = 0.04, foot = -0.2, ceiling = unbounded) {
+    edges.push([...a, ...b, r, foot, ceiling] as any);
   }
 
   // Read each elevation left to right from the street. A positive
   // projection comes towards the viewer, including on a skewed footprint.
-  function face(a, b) {
+  function face(a: number[], b: number[]): Frontage {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const dx = (b[0] - a[0]) / length, dz = (b[1] - a[1]) / length;
-    function point(u, d = 0) {
+    function point(u: number, d = 0): Point {
       return [a[0] + u * dx - d * dz, a[1] + u * dz + d * dx];
     }
-    function panel(l, r, y, top, skin, d = 0, tint, v) {
+    function panel(l: number, r: number, y: Height, top: Height, skin: Skin, d = 0, tint?: number, v?: number) {
       wall(point(l, d), point(r, d), y, top, skin, tint, v);
     }
-    function deck(l, r, back, front, y, skin, tint) {
+    function deck(l: number, r: number, back: number, front: number, y: Height, skin: Skin, tint?: number) {
       quad(point(l, back), point(l, front), point(r, front), point(r, back), y, y, skin, tint);
     }
-    function box(l, r, y, top, back, front, skin, trim = skin, closed = false) {
+    function box(l: number, r: number, y: number, top: number, back: number, front: number, skin: Skin, trim = skin, closed = false) {
       panel(l, r, y, top, skin, front);
       wall(point(l, back), point(l, front), y, top, trim);
       wall(point(r, front), point(r, back), y, top, trim);
@@ -154,7 +182,7 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
       deck(l, r, front, back, y, trim);
       if (closed) panel(r, l, y, top, trim, back);
     }
-    function bays(l, r, y, top, n, rows, skin, d = 0, tint) {
+    function bays(l: number, r: number, y: number, top: number, n: number, rows: number, skin: Skin, d = 0, tint?: number | number[]) {
       const w = (r - l) / n, h = (top - y) / rows;
       for (let i = 0; i < n; i++) {
         for (let j = 0; j < rows; j++) {
@@ -163,14 +191,14 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
         }
       }
     }
-    function stop(l, r, d = 0, radius, foot, ceiling) {
+    function stop(l: number, r: number, d = 0, radius?: number, foot?: number, ceiling?: number) {
       collision(point(l, d), point(r, d), radius, foot, ceiling);
     }
     return { point, panel, deck, box, bays, stop, length };
   }
 
   let nextY = 1;
-  function boundLot(firstEdge) {
+  function boundLot(firstEdge: number) {
     let top = -Infinity;
     for (; nextY < positions.length; nextY += 3)
       top = Math.max(top, positions[nextY]);
@@ -179,7 +207,7 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
       if (edges[i][6] === unbounded) edges[i][6] = top;
   }
 
-  function finish(name) {
+  function finish(name: string) {
     if (!index.length) return;
     const geometry = new T.BufferGeometry();
     geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));

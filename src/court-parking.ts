@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { plazaSlab } from "./plaza-paving.ts";
 import { groundShade } from "./ground-shade.ts";
 import { roadLine, drape } from "./paving.ts";
@@ -40,10 +42,11 @@ const aisle = [
   [1, 557.232, 72.482, 3.096, 0x252229],
   [0, 562.486, 72.395, 0.057, 0x4c555e],
 ];
-export function parkCourt(parking) {
-  for (const args of aisle) parkOnSlope(parking, ...args);
+export function parkCourt(parking: any) {
+  for (const args of aisle)
+    parkOnSlope(parking, ...(args as [number, number, number, number, number]));
 }
-export function courtAccess(g, c) {
+export function courtAccess(g: CanvasRenderingContext2D, c: string) {
   circle(g, 50, 18, 11, c);
   pen(
     g,
@@ -52,7 +55,22 @@ export function courtAccess(g, c) {
     8,
   );
 }
-export function courtPaving(b, data, panel) {
+export function courtPaving(
+  b: Build,
+  data: Campus,
+  panel: (
+    u: any,
+    y: any,
+    v: any,
+    w: any,
+    h: any,
+    a: any,
+    dw: any,
+    dh: any,
+    draw: any,
+    res?: number,
+  ) => any,
+) {
   // The sidewalk turns up the slope along the south wall. Its raised lip
   // follows sideWalk in the Blender drawing. Fill right up to this lip.
   drape(
@@ -98,7 +116,7 @@ export function courtPaving(b, data, panel) {
     0.024,
     tx.road,
   );
-  const stripe = (a, c, m = 0xda9f38) =>
+  const stripe = (a: number[], c: number[], m = 0xda9f38) =>
     roadLine(b, a, c, 0.046, 0.082, 0.007, m);
   for (const x of [
     488.504, 491.16, 493.897, 496.631, 499.314, 502.027, 504.738, 507.438,
@@ -126,7 +144,7 @@ export function courtPaving(b, data, panel) {
     0,
     125,
     190,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 125, 190, "#f1e7cf");
       pen(g, "#284f79", "M8 8H117V152H8Z");
       courtAccess(g, "#fff");

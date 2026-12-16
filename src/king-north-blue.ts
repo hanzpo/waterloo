@@ -1,8 +1,11 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { Edge } from "./types.ts";
 import { steps } from "./king-north-sites.ts";
 import { board, entrance, gable, glass, monument, pier, plant, porch, shell, strip } from "./king-north-building.ts";
 
-export function clinic(ctx, ring) {
-  const sides = shell(ctx, ring, 4.93, (f, i, y, top) => {
+export function clinic(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 4.93, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, 0.36, "concrete");
     if (i === 1) strip(f, 0.36, top, "clad");
     else {
@@ -26,8 +29,8 @@ export function clinic(ctx, ring) {
   for (const x of [16, 38]) plant(ctx, sides[0], x, 23, 4.93);
 }
 
-export function annex(ctx, ring) {
-  const side = shell(ctx, ring, 4.32, (f, i, y, top) => {
+export function annex(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const side = shell(ctx, ring, 4.32, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, 0.79, "brick");
     if (i === 1) strip(f, 0.79, top, "brick");
     else {
@@ -39,8 +42,8 @@ export function annex(ctx, ring) {
   entrance(side[3], 9, 2.4, 2.73, "door");
 }
 
-export function marios(ctx, ring) {
-  const sides = shell(ctx, ring, 5.56, (f, i, y, top) => {
+export function marios(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 5.56, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, top, "brick", 5.3, 0xdac1a8);
     if ([7, 9, 10, 11, 14, 17].includes(i)) {
       const n = Math.max(1, Math.round(f.length / 4.9));
@@ -51,7 +54,7 @@ export function marios(ctx, ring) {
       }
     }
   });
-  shell(ctx, steps.dining, 8.25, (f, i, y, top) => strip(f, y, top, "clad", 5, 0x363331), 5.56);
+  shell(ctx, steps.dining, 8.25, (f: Frontage, i: number, y: number, top: number) => strip(f, y, top, "clad", 5, 0x363331), 5.56);
   const f = sides[9], c = f.length / 2;
   f.box(c - 2.61, c + 2.61, 3.61, 6.73, -0.65, 0.48, "round", 0x272527, true);
   entrance(f, c, 3.1, 3.16, "door");
@@ -61,7 +64,7 @@ export function marios(ctx, ring) {
   monument(ctx, [2046.94, -1045.82], [2049.89, -1044.88], "round", 3.97, 7.07, 0.48, 0x2c2928);
 }
 
-export function waterford(ctx, ring) {
+export function waterford(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
   const { mesh, trim } = ctx;
   const sides = ring.map((a, i) => {
     const b = ring[(i + 1) % ring.length], f = mesh.face(a, b);
@@ -95,9 +98,9 @@ export function waterford(ctx, ring) {
   mesh.cap([ring[2], ...ring.slice(8), ring[0], ring[1]], 21.5);
   mesh.cap(steps.southWing, 24.27);
   mesh.wall(ring[8], ring[2], 21.5, 24.27, "clad");
-  shell(ctx, steps.waterfordCore, 27.06, (f, i, y, top) =>
+  shell(ctx, steps.waterfordCore, 27.06, (f: Frontage, i: number, y: number, top: number) =>
     strip(f, y, top, "clad", 5, 0xe2dfd6, 2), 21.46);
-  shell(ctx, steps.waterfordLift, 30, (f, i, y, top) =>
+  shell(ctx, steps.waterfordLift, 30, (f: Frontage, i: number, y: number, top: number) =>
     strip(f, y, top, i === 4 || i === 0 ? "louvres" : "metal", 4.2), 27.06);
   const door = sides[7];
   entrance(door, 4, 3.5, 2.67);
@@ -107,15 +110,15 @@ export function waterford(ctx, ring) {
   plant(ctx, sides[5], 42, 5, 24.27, 6.3, 2);
 }
 
-export function residence(ctx, ring) {
-  const sides = shell(ctx, ring, 6.07, (f, i, y, top) => {
+export function residence(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 6.07, (f: Frontage, i: number, y: number, top: number) => {
     if ([7, 9, 12].includes(i)) {
       glass(f, y, 3.24, "bronze");
       strip(f, 3.24, top, "concrete", 5.3);
     } else strip(f, y, top, "suites", 7.4, 0xe4dbcb, 2);
   });
   for (const [outline, high, rows] of [[steps.residence1, 10.41, 1], [steps.residence2, 13.61, 2]])
-    shell(ctx, outline, high, (f, i, y, top) => strip(f, y, top, "suites", 7.45, 0xf4eee3, rows), 6.07);
+    shell(ctx, outline, high as number, (f: Frontage, i: number, y: number, top: number) => strip(f, y, top, "suites", 7.45, 0xf4eee3, rows), 6.07);
   const f = sides[9];
   entrance(f, 18, 3.63, 3.15, "door");
   porch(f, 18, 18.4, 7.8, 3.62, "concrete", 0.81);
@@ -123,13 +126,13 @@ export function residence(ctx, ring) {
   monument(ctx, [2088.24, -1353.59], [2091.96, -1352.42], "residence", 1.29, 2.37, 0.61);
 }
 
-export function manulife(ctx, ring) {
-  const sides = shell(ctx, ring, 16.7, (f, i, y, top) => {
+export function manulife(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 16.7, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, 0.81, "concrete");
     glass(f, 0.81, top, "manulife", 5.7, 4);
   });
   for (const [p, h] of [[steps.manulife1, 21.4], [steps.manulife2, 22.16]]) {
-    shell(ctx, p, h, (f, i, y, top) => {
+    shell(ctx, p, h as number, (f: Frontage, i: number, y: number, top: number) => {
       strip(f, y, y + 1.15, "clad", 6, 0x9ea7aa);
       strip(f, y + 1.15, top - 0.47, "louvres", 5);
       strip(f, top - 0.47, top, "metal");

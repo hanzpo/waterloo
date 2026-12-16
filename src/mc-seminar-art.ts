@@ -1,3 +1,8 @@
+import type { steppedFourth } from "./mc-four-floor.ts";
+import type { firstClasses, secondClasses } from "./mc-classrooms.ts";
+import type { World } from "./world.ts";
+import type { sixthClasses, tutte } from "./mc-seminars.ts";
+import type { Frame } from "./plan.ts";
 import { Build, PI, textures as t } from "./build.ts";
 import { floorWalls } from "./plan.ts";
 import { roomSeats } from "./mc-classrooms.ts";
@@ -20,7 +25,7 @@ import {
 
 const steel = 0x434444,
   warmGrey = 0xb9b2a4;
-function feltTable(b, r) {
+function feltTable(b: Build, r: any) {
   const [x, z, w, d] = r.table;
   const study = r.number === "5437" || r.number === "5459";
   const channels = !study && d > 4;
@@ -90,7 +95,7 @@ function feltTable(b, r) {
   for (const s of roomSeats(r)) deskChair(b, s.u, s.v, true, s.facing - PI);
 }
 
-function classTables(b, r) {
+function classTables(b: Build, r: any) {
   for (const [z, l, h, n] of r.runs) {
     if (r.split) {
       const seam = l + (r.split * (h - l)) / n;
@@ -103,7 +108,13 @@ function classTables(b, r) {
   for (const s of roomSeats(r)) deskChair(b, s.u, s.v, true);
 }
 
-function wipe(b, w, depth = 0, u = 0, notes) {
+function wipe(
+  b: Build,
+  w: number,
+  depth = 0,
+  u = 0,
+  notes?: (b: any, x: any, width: any) => void,
+) {
   const side = depth ? -1 : 1;
   b.box(u, 1.516, depth + 0.053 * side, w, 1.284, 0.062, 0x7a7773);
   if (notes) notes(b, u, w);
@@ -129,14 +140,14 @@ function wipe(b, w, depth = 0, u = 0, notes) {
     b.box(u + x, 0.919, depth + 0.166 * side, 0.144, 0.035, 0.021, c);
 }
 
-function wallControls(b, x) {
+function wallControls(b: Build, x: number) {
   b.box(x, 1.217, 0.036, 0.18, 0.145, 0.044, 0x52504c);
   b.box(x, 1.218, 0.061, 0.141, 0.109, 0.015, 0x242427);
   b.box(x - 0.018, 1.201, 0.072, 0.074, 0.045, 0.008, 0x477797);
   b.box(x - 0.151, 0.446, 0.027, 0.08, 0.124, 0.043, 0xd0cdc4);
 }
 
-function lights(b, r) {
+function lights(b: Build, r: any) {
   const wide = r.width > 7.816;
   const us =
     wide || r.number === "6460"
@@ -176,7 +187,7 @@ function lights(b, r) {
   }
 }
 
-function seminarCamera(b, depth) {
+function seminarCamera(b: Build, depth: number) {
   // Rear pan/tilt head on a shelf between the two door swings.
   const x = 0.368,
     z = depth - 0.238;
@@ -190,7 +201,7 @@ function seminarCamera(b, depth) {
   b.pole(x, 2.437, z - 0.104, 0.068, 0.01, 0x254158, 0, PI / 2 - 0.094);
 }
 
-function fitRoom(b, r) {
+function fitRoom(b: Build, r: any) {
   switch (r.number) {
     case "6029":
       board(b, -1.269, 2.516, flowGraph);
@@ -255,11 +266,32 @@ function fitRoom(b, r) {
   }
   lights(b, r);
 }
-export function seminarArt(world, rooms) {
+export function seminarArt(
+  world: World,
+  rooms:
+    | (typeof sixthClasses)[number][]
+    | (
+        | typeof tutte
+        | {
+            number: string;
+            frame: Frame;
+            width: number;
+            depth: number;
+            table?: number[];
+            annex?: number[];
+            range?: number;
+            runs?: number[][];
+            loose?: boolean;
+          }
+      )[],
+) {
   for (const r of rooms) {
-    if (r.benches) continue;
+    if ((r as any).benches) continue;
     const b = new Build(Infinity);
-    b.walls = floorWalls(world.walls.between(r.y - 0.31, r.y + 1.793), r.frame);
+    b.walls = floorWalls(
+      world.walls.between((r as any).y - 0.31, (r as any).y + 1.793),
+      r.frame,
+    ) as any;
     if (r.table) feltTable(b, r);
     else classTables(b, r);
     fitRoom(b, r);

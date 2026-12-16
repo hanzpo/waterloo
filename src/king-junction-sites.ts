@@ -13,7 +13,7 @@ export const kingJunctions = {
         [[1817.63, -420.29], ["S", 1824.37, -419.35, 6.2]],
         [[1844.08, -423.02], ["S", 1838.36, -423.52, 6.17]],
         [[1852.69, -426.52], ["E", 1853.32, -432.32, 6.22]],
-      ],
+      ] as [number | string, number, number?, number?][][],
     },
   ],
   "4_-1": [
@@ -24,7 +24,7 @@ export const kingJunctions = {
         [[1715.56, -37.78], ["N", 1710.24, -39.52, 5.98], ["E", 1713.16, -32.36, 6.27]],
         [[1686.45, -25.92], ["S", 1691.49, -23.65, 5.96, null, false], ["W", 1687.34, -29.31, 5.78]],
         [[1711.07, -18.84], ["S", 1705.49, -20.13, 6.03], ["E", 1713.15, -24.58, 6.22]],
-      ],
+      ] as [number | string, number, number?, number?, null?, boolean?][][],
     },
   ],
   "3_1": [
@@ -35,7 +35,7 @@ export const kingJunctions = {
         [[1522.28, 547.52], ["N", 1518.93, 546.53, 5.91], ["E", 1521.86, 550.01, 3.5, null, "walk"]],
         [[1502.21, 561.69], ["W", 1503.05, 557.46, 6.07, null, false], ["S", 1506.12, 563.27, 6.28, null, false]],
         [[1515.07, 570], ["S", 1510.62, 568.16, 6.09]],
-      ],
+      ] as [number | string, number, number?, number?, null?, (boolean | string)?][][],
     },
   ],
   "3_2": [
@@ -49,7 +49,7 @@ export const kingJunctions = {
         [[1424.22, 857.51], ["E", 1423.44, 861.55, 5.98, null, false]],
         [[1403.69, 871.12], ["S", 1408.77, 872.63, 6.12, null, false], ["W", 1404.66, 867.86, 3.5, null, "walk"]],
         [[1418.53, 874.91], ["S", 1414.79, 873.8, 6.13, null, false], ["E", 1419.77, 870.37, 6.32]],
-      ],
+      ] as [number | string, number, number?, number?, null?, (boolean | string)?][][],
     },
     {
       key: "kingBridgeport", avenue: 0.29, cross: 1.854,
@@ -62,13 +62,13 @@ export const kingJunctions = {
         [[1334.32, 1095.04], ["W", 1335.65, 1090.22, 6.23]],
         [[1353.24, 1104.42], ["S", 1349.12, 1102.47, 6.2]],
         [[1360.23, 1102.64], ["E", 1360.48, 1100.42, 3.5, null, "walk"]],
-      ],
+      ] as [number | string, number, number?, number?, null?, string?][][],
     },
-  ],
+  ] as [{ key: string; avenue: number; cross: number; supports: [string | number, number, (number | undefined)?, (number | undefined)?, (null | undefined)?, (string | boolean | undefined)?][][] }, { key: string; avenue: number; cross: number; supports: [string | number, number, (number | undefined)?, (number | undefined)?, (null | undefined)?, (string | undefined)?][][] }],
 };
 
 // GRT stop lines, approach unit vectors and clearance distances in metres.
-export const kingJunctionBars = [
+export const kingJunctionBars: [string, number, number, number, number, number, number][] = [
   ["kingColumbia", 1, 1832.9, -454.4, -0.2603, 0.9655, 48],
   ["kingColumbia", 1, 1839.03, -422.57, 0.3269, -0.945, 48],
   ["kingColumbia", 0, 1819.08, -435.06, 0.9998, -0.0219, 48],

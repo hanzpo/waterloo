@@ -1,9 +1,19 @@
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
+import type { Flight } from "./levels.ts";
 import { textures as t } from "./build.ts";
 
 const alloy = 0xb4bbbd,
   nosing = 0xd0d1cb,
   stone = 0x737477;
-export function rail(b, a, c, y, end = y, joined = false) {
+export function rail(
+  b: Build,
+  a: any,
+  c: any,
+  y: number,
+  end = y,
+  joined = false,
+) {
   const length = Math.hypot(a[0] - c[0], a[1] - c[1]);
   const count = Math.ceil(length / 1.31);
   for (let i = joined ? 1 : 0; i <= count; i++) {
@@ -39,7 +49,7 @@ export function rail(b, a, c, y, end = y, joined = false) {
   ])
     b.tube([a[0], y + h, a[1]], [c[0], end + h, c[1]], d, alloy);
 }
-export function staircase(b, f, overhang = 0) {
+export function staircase(b: Build, f: any, overhang = 0) {
   const { steps, landing, start, angle, width, at, surface, run } = f;
   // On retained runs the stair projects just beyond the concrete cheek.
   const tread = width + 2 * overhang;

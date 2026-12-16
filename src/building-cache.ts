@@ -1,7 +1,13 @@
+import type { Group } from "three";
 // Distances are measured to the footprint, including projections of the
 // skywalks. Eight pairs of parallel support lines also handle long diagonal
 // buildings without loading the whole strip from across the parking lot.
-export function planDistance(positions, scale, x0, z0) {
+export function planDistance(
+  positions: Uint16Array,
+  scale: number,
+  x0: number,
+  z0: number,
+) {
   const faces = Array.from({ length: 8 }, (_, i) => {
     const x = Math.cos((i * Math.PI) / 8),
       z = Math.sin((i * Math.PI) / 8);
@@ -14,7 +20,7 @@ export function planDistance(positions, scale, x0, z0) {
     }
     return { x, z, min: min * scale, max: max * scale };
   });
-  return ({ x, z }) => {
+  return ({ x, z }: { x: number; z: number }) => {
     let d = 0;
     for (const f of faces) {
       const s = f.x * (x - x0) + f.z * (z - z0);
@@ -32,8 +38,31 @@ export function planDistance(positions, scale, x0, z0) {
 export const detailRadii = { show: 36, hide: 41, load: 48, unload: 61 };
 
 export const desktopRadii = { show: 80, hide: 86, load: 98, unload: 120 };
+export interface Kit {
+  entry: {
+    code: string;
+    group: Group;
+    caster: Group;
+    distance: (value0: any) => number;
+  };
+  d: number;
+  retry: number;
+  ready: boolean;
+  loading: boolean;
+}
+
+export interface Options {
+  load: (value0: any) => Promise<any>;
+  release: (model: any) => void;
+  attach: (entry: any, model: any) => void;
+  clock?: () => any;
+  warn?: (a: string, e: any) => void;
+  parallel?: number;
+  radii?: typeof detailRadii;
+}
+
 export function buildingCache(
-  entries,
+  entries: any[],
   {
     load,
     release,
@@ -42,11 +71,22 @@ export function buildingCache(
     warn = console.warn,
     parallel = 2,
     radii = detailRadii,
-  },
+  }: Options,
 ) {
   let limit = 0,
-    preview = null;
-  const pending = new Set();
+    preview: {
+      entry: {
+        code: string;
+        group: Group;
+        caster: Group;
+        distance: (value0: any) => number;
+      };
+      d: number;
+      retry: number;
+      ready: boolean;
+      loading: boolean;
+    } | null = null;
+  const pending = new Set<Promise<void>>();
   const tasks = entries.map((entry) => ({
     entry,
     d: Infinity,
@@ -54,12 +94,23 @@ export function buildingCache(
     ready: !!entry.model,
     loading: false,
   }));
-  const wanted = (t) => t.d <= radii.load || preview === t;
+  const wanted = (t: Kit) => t.d <= radii.load || preview === t;
   function pump() {
     const now = clock();
     while (limit < parallel) {
       let score = Infinity,
-        job;
+        job!: {
+          entry: {
+            code: string;
+            group: Group;
+            caster: Group;
+            distance: (value0: any) => number;
+          };
+          d: number;
+          retry: number;
+          ready: boolean;
+          loading: boolean;
+        };
       for (const t of tasks) {
         if (t.loading || t.ready || t.retry > now || !wanted(t)) continue;
         const value = t === preview ? -1 : t.d;
@@ -79,13 +130,13 @@ export function buildingCache(
       });
     }
   }
-  async function run(t) {
-    let mesh;
+  async function run(t: Kit) {
+    let mesh: any;
     try {
       mesh = await load(t.entry);
       if (wanted(t)) {
         attach(t.entry, mesh);
-        t.entry.model = mesh;
+        (t.entry as any).model = mesh;
         t.ready = true;
       } else release(mesh);
     } catch (e) {
@@ -97,7 +148,7 @@ export function buildingCache(
       t.loading = false;
     }
   }
-  function step(p) {
+  function step(p: { x: number; z: number; yaw: number }) {
     preview = null;
     for (const t of tasks) {
       t.d = t.entry.distance(p);
@@ -109,7 +160,7 @@ export function buildingCache(
     }
     pump();
   }
-  function previewPlace(p) {
+  function previewPlace(p: any) {
     let distance = 18;
     preview = null;
     for (const t of tasks) {

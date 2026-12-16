@@ -1,3 +1,5 @@
+import type { CityTile, Detail, Edge } from "./types.ts";
+import type { Object3D } from "three";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -35,8 +37,8 @@ const images = {
   awning: [24, 30, 4, 2], number: [28, 30, 2, 2], lamp: [30, 30, 2, 2],
 };
 
-let material;
-export function kingYoung(key, data, group, edges, details) {
+let material: MeshStandardMaterial;
+export function kingYoung(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[]) {
   if (key !== "3_2") return data;
   if (!material) {
     const map = texture("art/KingYoung");
@@ -57,7 +59,7 @@ export function kingYoung(key, data, group, edges, details) {
   const near = trim.finish("Young Street shop detail");
   if (near) {
     near.geometry.computeBoundingSphere();
-    const { center, radius } = near.geometry.boundingSphere;
+    const { center, radius } = near.geometry.boundingSphere!;
     details.push((p, phone) => {
       near.visible = center.distanceToSquared(p) < (radius + (phone ? 52 : 101)) ** 2;
     });

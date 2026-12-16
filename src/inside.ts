@@ -1,3 +1,4 @@
+import type { Campus } from "./types.ts";
 import { shopFloor } from "./furnishings.ts";
 import { fitOut } from "./retail.ts";
 import { outlets } from "./directory.ts";
@@ -6,13 +7,23 @@ const plaster = 0xd9d5c8,
   blue = 0x25616d,
   metal = 0x343c40,
   wood = 0xba8051;
-export function room(place, data) {
+export function room(
+  place: { id: string; store?: any; name?: any },
+  data: Campus,
+) {
   const { id } = place;
   const b = new Build(),
-    actions = [];
+    actions: { name: string; x: number; z: number }[] = [];
   const [w, d, h] = place.store ? [8.8, 13.8, 3.66] : [25, 23, 4.4];
-  const layout = [];
-  const wall = (x, z, W, D, c = plaster, H = h) => {
+  const layout: number[][] = [];
+  const wall = (
+    x: number,
+    z: number,
+    W: number,
+    D: number,
+    c = plaster,
+    H = h,
+  ) => {
     layout.push([x, z, W, D]);
     b.box(x, H / 2, z, W, H, D, c);
     b.walls.rect(x, z, W, D, H > 1.6);
@@ -27,7 +38,8 @@ export function room(place, data) {
       b.box(x, 2.06, z - 1.52, 0.082, 2.07, 0.074, metal);
     }
   }
-  const zone = (name, x, z) => actions.push({ name, x, z });
+  const zone = (name: string, x: number, z: number) =>
+    actions.push({ name, x, z });
   const entrance = [0, d / 2 - 2];
   const start = [0, d / 2 - 4.4];
   b.floor(
@@ -59,14 +71,15 @@ export function room(place, data) {
   const [ex, ez] = entrance;
   b.box(ex, 1.34, d / 2 - 0.18, 3.4, 2.7, 0.14, blue, 0);
   b.sign(ex, 2.9, d / 2 - 0.27, 1.15, 0.4, PI, "EXIT", "#1d7045");
-  const table = (...a) => studyTable(b, layout, ...a);
-  function couch(x, z) {
+  const table = (...a: number[]) =>
+    studyTable(b, layout, ...(a as [number, number]));
+  function couch(x: number, z: number) {
     wall(x, z, 2.85, 1.08, 0x9e3c38, 0.46);
     b.box(x, 0.79, z - 0.39, 2.85, 0.67, 0.32, 0x8e3432);
     for (const s of [-1, 1])
       b.box(x + s * 1.3, 0.61, z, 0.29, 0.39, 1.08, 0x923e38);
   }
-  if (!place.store && !outlets[id]) {
+  if (!place.store && !outlets[id as keyof typeof outlets]) {
     for (let z = -11; z < 12; z += 5) {
       for (let s of [-1, 1]) {
         table(4 * s, z);
@@ -88,7 +101,13 @@ export function room(place, data) {
     d,
   };
 }
-export function studyTable(b, layout, x, z, lab = false) {
+export function studyTable(
+  b: Build,
+  layout: number[][],
+  x: number,
+  z: number,
+  lab = false,
+) {
   b.contact(x, z + 0.2, 3.91, 2.89, 0.012);
   b.box(x, 0.76, z, 2.4, 0.09, 1.28, wood);
   for (const s of [-1, 1]) {

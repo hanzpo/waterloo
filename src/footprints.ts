@@ -1,3 +1,4 @@
+import type { Campus } from "./types.ts";
 import { serviceOutlines, serviceNames } from "./campus-services-plan.ts";
 import { removeLotBOverlays } from "./lot-b.ts";
 import { courtOutline } from "./court-floor.ts";
@@ -9,7 +10,7 @@ import { b2Outline } from "./biology-two-floor.ts";
 import { physicsOutline } from "./physics-plan.ts";
 // Surveyed polygons include the roofs of several links between buildings.
 // Trim their elevated lobes once, so render geometry, map and collision agree.
-export function groundPlan(code, outline) {
+export function groundPlan(code: string, outline: number[][]) {
   if (serviceOutlines[code]) return serviceOutlines[code];
   const p = outline;
   if (!code && p[0]?.[0] === 480.83 && p[0][1] === 101.52) return courtOutline;
@@ -92,16 +93,16 @@ export function groundPlan(code, outline) {
   return p;
 }
 
-export function campusPlan(geo) {
+export function campusPlan(geo: Campus): Campus {
   removeLotBOverlays(geo);
   geo.buildings = geo.buildings
     .map(([code, name, l, m, p]) => [code, serviceNames[code] || name, l, m, groundPlan(code, p)])
-    .filter((a) => a[4].length > 2);
+    .filter((a) => a[4].length > 2) as any;
   // Separate polygon for the detached southern wing below the service road.
   geo.buildings.push([
     "DC-S",
     "Davis Centre south wing",
-    3,
+    3 as any,
     "glass",
     [
       [215.865, -12.262],

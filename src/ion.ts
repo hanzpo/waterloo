@@ -1,3 +1,14 @@
+import type { Object3D } from "three";
+import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { Bone } from "three";
+import type { SceneMesh } from "./types.ts";
+import type { Player } from "./motion.ts";
+import type { Edge } from "./types.ts";
+
+import type { Group } from "three";
+import type { railLine } from "./rail.ts";
+
 import { Vector3 } from "three";
 import { asset } from "./asset.ts";
 import { streetLine, streetRun, uptownDwell } from "./ion-uptown-route.ts";
@@ -19,14 +30,15 @@ export const headway = 106,
   northArrival = 64;
 // Keep the UW crossing times fixed as the running lines extend beyond Uptown.
 const approach = northArrival / 2 + 3 * headway;
-const mod = (a, n) => a - Math.floor(a / n) * n;
-export const gateTime = (t) => mod(t + headway / 2, headway) - headway / 2;
-const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const mod = (a: number, n: number) => a - Math.floor(a / n) * n;
+export const gateTime = (t: number) =>
+  mod(t + headway / 2, headway) - headway / 2;
+const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 // The integral of a smooth speed change covers the distance at the mean
 // of the endpoint speeds. Fit the open stretches to the schedule, holding
 // the approach speeds fixed through switches, tight curves and UW gates.
-function leg(from, to, marks) {
+function leg(from: number, to: number, marks: any) {
   let slow = 0,
     fast = 22;
   for (let j = 0; j < 40; j++) {
@@ -50,7 +62,7 @@ function leg(from, to, marks) {
     }
     row[2] = t;
   }
-  return (phase) => {
+  return (phase: number) => {
     if (phase <= from) return marks[0][0];
     if (phase >= to) return marks.at(-1)[0];
     let i = 1;
@@ -63,7 +75,7 @@ function leg(from, to, marks) {
   };
 }
 
-function northRun(line, south, start) {
+function northRun(line: any, south: boolean, start: number) {
   // GRT 301 trips 168 and 299. Adjust the King leg for a 36 s cab
   // change without altering the running times either side of Research.
   const research = south ? -127.5 : -122.5;
@@ -106,9 +118,9 @@ function northRun(line, south, start) {
       northfield: [northfield, half],
       research: [research, 10],
     },
-    distance: (t) =>
+    distance: (t: number) =>
       t < northfield ? king(t) : t < research ? spur(t) : campus(t),
-    stop: (t) =>
+    stop: (t: number) =>
       t < northfield - half
         ? "conestoga"
         : t < research - 10
@@ -121,7 +133,12 @@ const cabHold = 4;
 // Every train uses the Conestoga platform beside the mall.
 const mallSide = -1;
 
-function kingRun(line, street, south, end) {
+function kingRun(
+  line: any,
+  street: { start: number; time: number; distance: (phase: any) => any },
+  south: boolean,
+  end: number,
+) {
   const start = street.distance(approach);
   const at = line.allen;
   // Follow the 20 s and 30 s stops on trips 168 and 299. The southbound
@@ -175,13 +192,13 @@ function kingRun(line, street, south, end) {
   return {
     start,
     times: { allen: [time, half], hospital: [visit, 12.5] },
-    stop: (t) => (t < (time + visit) / 2 ? "allen" : "hospital"),
-    distance: (t) =>
+    stop: (t: number) => (t < (time + visit) / 2 ? "allen" : "hospital"),
+    distance: (t: number) =>
       t < time ? arrive(t) : t < visit ? through(t) : reverse(t),
   };
 }
 
-function route(base, south, start, end) {
+function route(base: any, south: boolean, start: number, end: number) {
   const uptown = streetLine(base, south);
   const city = base.conestoga != null;
   const line = city ? allenLine(uptown, south) : uptown;
@@ -207,12 +224,12 @@ function route(base, south, start, end) {
     terminal,
     uptownTime: street.time,
     solve: articulated(line),
-    stop(phase) {
+    stop(phase: number) {
       if (north && phase < -campusDwell / 2) return north.stop(phase);
       if (king && phase >= approach) return king.stop(phase);
       return phase > street.start ? terminal : phase > middle ? "park" : "uw";
     },
-    distance(phase, stop, time, half) {
+    distance(phase: number, stop: string, time: number, half: number) {
       if (north && phase < -campusDwell / 2) return north.distance(phase);
       if (king && phase >= approach) return king.distance(phase);
       if (stop === terminal) return street.distance(phase);
@@ -224,7 +241,56 @@ function route(base, south, start, end) {
   };
 }
 
-function run(route, direction, index, start, end) {
+export interface Run {
+  direction: number;
+  side: number;
+  destination: string;
+  phase: number;
+  parkTime: any;
+  terminal: any;
+  uptownTime: any;
+  position: Vector3;
+  solve: any;
+  line: any;
+  sample: (clock: number) => void;
+  nextStop: () => string | undefined;
+  phaseAt: (distance: number) => any;
+  until: (stop: string, side?: number) => number;
+  wrapped?: boolean;
+  cycle?: number;
+  code?: number;
+  fade?: number;
+  cabTurn?: number;
+  distance?: any;
+  stop?: any;
+  open?: number;
+  seconds?: number;
+  accepting?: boolean;
+  warning?: boolean;
+  returnTrip?: ReturnType<typeof run>;
+  model?: {
+    group: Group;
+    cars: Bone[];
+    update: (
+      joints: Vector3[],
+      plusX?: number,
+      minusX?: number,
+      direction?: number,
+    ) => void;
+  };
+  wasWarning?: any;
+  speed?: number;
+  visible?: boolean;
+  d2?: number;
+}
+
+function run(
+  route: any,
+  direction: number,
+  index: number,
+  start: number,
+  end: number,
+) {
   const { times, north, terminal, parkTime, uptownTime } = route;
   const order = Object.keys(times).sort(
     (a, b) => direction * (times[a][0] - times[b][0]),
@@ -242,15 +308,16 @@ function run(route, direction, index, start, end) {
     position: new Vector3(),
     solve: route.solve,
     line: route.line,
-    sample(clock) {
+    sample(clock: number) {
       const cycle = Math.floor((clock - offset - start) / period);
       const south = clock - offset - cycle * period;
       const phase = direction > 0 ? south : start + end - south;
-      this.wrapped = Math.abs((cycle - this.cycle) % 2) === 1;
+      this.wrapped = Math.abs((cycle - this.cycle!) % 2) === 1;
       this.cycle = cycle;
       // A train runs its return trip after each turn. Number the train, so a
       // passenger or a parked scooter keeps one code for good.
-      this.code = trainCode + 2 * index + (mod(cycle, 2) ^ (direction < 0));
+      this.code =
+        trainCode + 2 * index + (mod(cycle, 2) ^ ((direction < 0) as any));
       this.phase = phase;
       const boundary = Math.min(phase - start, end - phase);
       this.fade = north ? 0 : 1 - ease((boundary - 0.23) / 0.89);
@@ -277,10 +344,10 @@ function run(route, direction, index, start, end) {
         if (direction * (times[stop][0] - this.phase) > 0) return stop;
     },
     // Crossing controllers invert the same motion profile once at setup.
-    phaseAt(distance) {
+    phaseAt(distance: number) {
       if (!north) return;
       const { line } = route;
-      let a, b, section;
+      let a: number, b: number, section: any;
       if (distance >= route.king.start) {
         if (distance === line.allen) return times.allen[0];
         if (distance === line.hospital) return times.hospital[0];
@@ -303,23 +370,25 @@ function run(route, direction, index, start, end) {
       }
       return (a + b) / 2;
     },
-    until(stop, side) {
+    until(stop: string, side?: number) {
       if (!times[stop]) return Infinity;
       const [time, half] = times[stop];
       const wait = direction * (time - this.phase) - half;
       if (stop === "conestoga" && side && side !== mallSide) return Infinity;
       return mod(wait, period);
     },
-  };
+  } as Run;
 }
 
-export function timetable(lines) {
+export function timetable(lines: any) {
   const city = lines[0].conestoga != null;
   const services = city ? 11 : 4;
   const end = city ? approach + 2 * headway : approach;
   const start = end - services * headway;
-  const routes = lines.map((line, i) => route(line, !i, start, end));
-  const trips = [];
+  const routes = lines.map((line: any, i: number) =>
+    route(line, !i, start, end),
+  );
+  const trips: ReturnType<typeof run>[] = [];
   for (let i = 0; i < services; i++) {
     const south = run(routes[0], 1, i, start, end);
     const north = run(routes[1], -1, i, start, end);
@@ -330,12 +399,14 @@ export function timetable(lines) {
   return trips;
 }
 
-export function ionService(lines, group) {
+export function ionService(lines: any, group: Group) {
   const trips = timetable(lines);
   const nearest = [null, null];
-  let loading,
+  let loading: any,
     last = -Infinity;
-  function load(loader) {
+  function load(
+    loader: GLTFLoader | { loadAsync: (path: any) => Promise<GLTF> },
+  ) {
     // One model per track. Both share the same decoded parts and atlases.
     return (loading ??= loader
       .loadAsync(asset("/art/ION-504.glb"))
@@ -349,7 +420,11 @@ export function ionService(lines, group) {
         }
       }));
   }
-  function tick(clock, player, sound) {
+  function tick(
+    clock: number,
+    player: any,
+    sound: (a: number, b: number, c: number) => void,
+  ) {
     const ride = player?.ion;
     for (const trip of trips) {
       trip.wasWarning = trip.warning;
@@ -375,31 +450,36 @@ export function ionService(lines, group) {
       const d2 = (eye.x - position.x) ** 2 + (eye.z - position.z) ** 2;
       if (d2 > 200 ** 2) continue;
       const k = trip.direction > 0 ? 0 : 1;
-      if (nearest[k] && nearest[k].d2 <= d2) continue;
+      if (nearest[k] && (nearest[k] as any).d2 <= d2) continue;
       trip.d2 = d2;
-      nearest[k] = trip;
+      nearest[k] = trip as any;
     }
     for (const trip of nearest) {
       if (!trip) continue;
       const { model, distance, open, direction, side, line, d2 } = trip;
-      trip.visible = model.group.visible = true;
+      (trip as any).visible = (model as any).group.visible = true;
       if (
-        model.distance !== distance ||
-        model.open !== open ||
-        model.line !== line
+        (model as any).distance !== distance ||
+        (model as any).open !== open ||
+        (model as any).line !== line
       ) {
-        const joints = trip.solve(distance + halfLength);
-        model.update(
+        const joints = (trip as any).solve(distance + halfLength);
+        (model as any).update(
           joints,
           side > 0 ? open : 0,
           side < 0 ? open : 0,
           direction,
         );
-        model.distance = distance;
-        model.line = line;
-        model.open = open;
+        (model as any).distance = distance;
+        (model as any).line = line;
+        (model as any).open = open;
       }
-      if (trip.warning && !trip.wasWarning && d2 < 81 ** 2 && sound) {
+      if (
+        (trip as any).warning &&
+        !(trip as any).wasWarning &&
+        d2 < 81 ** 2 &&
+        sound
+      ) {
         sound(810, 0.84, 0.072);
         sound(1215, 0.69, 0.025);
       }

@@ -2,7 +2,7 @@
 // Each layer gives the low and high foot elevations, edge radius,
 // camera obstruction and chains of X/Z points in plan order.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [-1.45,12.38,0.063,1, [
     [507.2757,222.7534,523.8536,219.2261,522.9795,215.118,529.9143,213.6425,531.5292,221.2326,544.8901,218.3897],
     [561.8612,222.375,565.3887,238.9538,569.7511,238.0256,571.2579,245.1071,563.7069,246.7138,566.7995,261.2484,573.0105,259.9268,574.3799,266.3628,555.0232,270.4814,551.4727,253.795,546.9637,254.7544,545.4756,247.7609,553.2613,246.1043,549.944,230.5133,538.6273,232.9213,539.7636,238.2617,532.8191,239.7393,531.1521,231.9047,516.2458,235.0764,517.5673,241.2874],
@@ -447,7 +447,7 @@ export const layers = [
 
 // The entrance and seating plans use the UW Place axes.
 // prettier-ignore
-export const entries = [
+export const entries: [string, string, number, number, number, number, number, number, string][] = [
   ["WIN","Wilmot Court North",-9.9903,-130.9894,3.1416,1.262,3.829,2.242,"leaf"],
   ["","Wilmot Court North · Vestibule",-9.9903,-129.0584,3.1416,1.262,3.829,2.242,"leaf"],
   ["","Wilmot Court North · Lounge",-18.6203,-129.0884,1.5708,1.258,3.829,2.173,"veneer"],
@@ -462,7 +462,7 @@ export const entries = [
   ["","Wellesley Court South · Lounge",69.4502,-44.1324,1.5708,1.258,2.873,2.173,"veneer"],
 ];
 // prettier-ignore
-export const rooms = [
+export const rooms: [string, number, number, number, number, number][] = [
   ["Wilmot Court North",-18.5423,-131.0814,3.829,-4.6433,-127.1234],
   ["Wilmot Court North · Lounge",-25.1223,-134.2184,3.829,-18.5423,-127.1394],
   ["Wilmot Court South",-62.7913,-57.3914,0.471,-54.1573,-52.9024],

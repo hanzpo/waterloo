@@ -1,3 +1,4 @@
+import type { CityTile } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -11,7 +12,7 @@ const drives = new Set([
 ]);
 const lots = new Set([1400613743, 1613974663, 2335713699, 2601718079, 3642874951, 227114663, 2447570223]);
 
-export function harperTile(key, data) {
+export function harperTile(key: string, data: CityTile) {
   if (key !== "-5_-4" && key !== "-5_-3") return data;
   return {
     ...data,
@@ -20,7 +21,7 @@ export function harperTile(key, data) {
   };
 }
 
-export function harperLot(x, z) {
+export function harperLot(x: number, z: number) {
   if (x < -1906 || x > -1667 || z < -1418 || z > -1148) return false;
   const [u, v] = harper.local(x, z);
   if (v > 177 || u > 67 || u < -111) return false;
@@ -33,7 +34,7 @@ export const harperBenches = [
   [-46.31, 76.99, 0], [10.12, 45.99, -1],
 ];
 
-export function harperSeat(x, z, y) {
+export function harperSeat(x: number, z: number, y: number) {
   if (x < -1833 || x > -1757 || z < -1372 || z > -1264 || Math.abs(y) > 0.15) return;
   const [u, v] = harper.local(x, z);
   for (let i = 0; i < harperBenches.length; i++) {
@@ -57,10 +58,10 @@ export const harperRows = [
   [39.31, 50.81, 112.65, 17], [56.33, 61.93, 100.35, 22],
 ];
 
-export function harperParking(colors) {
-  const groups = [0, 1].map((type) => ({ type, poses: [] }));
+export function harperParking(colors: number[]) {
+  const groups = [0, 1].map((type) => ({ type, poses: [] as any[] }));
   let n = 0;
-  function park(u, v, angle) {
+  function park(u: number, v: number, angle: number) {
     const [x, z] = harper.point(u, v);
     const paint = colors[(n * 11 + Math.round(v)) % colors.length];
     groups[n++ % 2].poses.push([x, z, harper.angle + angle, 0.988, paint, 0.04]);
@@ -74,7 +75,7 @@ export function harperParking(colors) {
   for (const [row, slots] of [
     [1, [1, 7]], [2, [0, 1, 9]], [3, [1, 3, 8, 11]], [4, [0, 2, 4, 8, 13]],
     [5, [1, 3, 4, 9]], [6, [1, 8]], [7, [3, 4]], [8, [0, 2]], [9, [4]],
-  ]) {
+  ] as [number, number[]][]) {
     const [a, b, z] = harperRows[row];
     for (const i of slots) {
       const x = b - a > 7 && i % 3 !== 0 ? b - 2.86 : a + 2.82;

@@ -1,3 +1,6 @@
+import type { BufferGeometry } from "three";
+import type { Build } from "./build.ts";
+import type { Point } from "./types.ts";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { PI, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
@@ -12,9 +15,9 @@ const cushion = new RoundedBoxGeometry(1, 1, 1, 2, 0.145);
 
 // Both ends of a partition are read in the floor plan's own axes.
 export function partition(
-  b,
-  a,
-  d,
+  b: Build,
+  a: number[] | Point,
+  d: number[],
   h = 3.32,
   finish = chalk,
   width = 0.146,
@@ -24,9 +27,25 @@ export function partition(
   b.line(a, d, h * 0.5, width, h, finish);
   b.line(a, d, 0.071, width + 0.027, 0.142, trim);
 }
-export function closedBay(b, x, z, w, angle, number, finish = oak) {
+export function closedBay(
+  b: Build,
+  x: number,
+  z: number,
+  w: number,
+  angle: number,
+  number: string,
+  finish = oak,
+) {
   const { point } = axes(x, z, angle);
-  const panel = (u, y, v, width, height, depth, color) => {
+  const panel = (
+    u: number,
+    y: number,
+    v: number,
+    width: number,
+    height: number,
+    depth: number,
+    color: number,
+  ) => {
     const [a, d] = point(u, v);
     b.box(a, y, d, width, height, depth, color, angle);
   };
@@ -41,17 +60,41 @@ export function closedBay(b, x, z, w, angle, number, finish = oak) {
     b.sign(a, 1.486, d, 0.36, 0.167, angle, number);
   }
 }
-export function taskLight(b, x, y, z, w = 1.728, angle = 0) {
+export function taskLight(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  w = 1.728,
+  angle = 0,
+) {
   b.box(x, y, z, w + 0.062, 0.055, 0.216, 0x9d998f, angle);
   b.box(x, y - 0.032, z, w, 0.021, 0.164, white, angle, 0, 0, t.lit);
 }
-export function spot(b, x, y, z) {
+export function spot(b: Build, x: number, y: number, z: number) {
   b.pole(x, y, z, 0.241, 0.04, frame);
   b.pole(x, y - 0.024, z, 0.213, 0.025, white, 0, 0, 0, t.lit);
 }
-export function armchair(b, x, z, angle, color = 0x243446, y = 0.013) {
+export function armchair(
+  b: Build,
+  x: number,
+  z: number,
+  angle: number,
+  color = 0x243446,
+  y = 0.013,
+) {
   const { point } = axes(x, z, angle);
-  const slab = (g, u, h, v, w, H, d, col, pitch = 0) => {
+  const slab = (
+    g: BufferGeometry,
+    u: number,
+    h: number,
+    v: number,
+    w: number,
+    H: number,
+    d: number,
+    col: number,
+    pitch = 0,
+  ) => {
     const [X, Z] = point(u, v);
     b.shape(g, X, y + h, Z, w, H, d, col, angle, pitch);
   };
@@ -67,12 +110,26 @@ export function armchair(b, x, z, angle, color = 0x243446, y = 0.013) {
   }
   b.contact(x, z, 1.439, 1.351, y + 0.007, angle);
 }
-export function studyChair(b, x, z, angle, color = 0x3b4049) {
+export function studyChair(
+  b: Build,
+  x: number,
+  z: number,
+  angle: number,
+  color = 0x3b4049,
+) {
   b.shape(chairShell, x, 0, z, 1, 1, 1, color, angle);
   b.shape(chairSled, x, 0, z, 1, 1, 1, 0xc3c2bd, angle, 0, 0, t.zinc);
   b.contact(x, z, 0.953, 0.962, 0.016, angle);
 }
-export function desk(b, x, z, width, angle = 0, chairs = 3, finish = chalk) {
+export function desk(
+  b: Build,
+  x: number,
+  z: number,
+  width: number,
+  angle = 0,
+  chairs = 3,
+  finish = chalk,
+) {
   const { point } = axes(x, z, angle);
   b.box(x, 0.744, z, width, 0.072, 0.913, finish, angle);
   b.box(x, 0.668, z, width - 0.136, 0.084, 0.797, 0x71706f, angle);
@@ -97,16 +154,16 @@ export function desk(b, x, z, width, angle = 0, chairs = 3, finish = chalk) {
   );
 }
 export function card(
-  b,
-  x,
-  y,
-  z,
-  w,
-  h,
-  a,
-  top,
-  title,
-  bottom,
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  a: number,
+  top: string,
+  title: string,
+  bottom: string,
   paper = "#f2bb25",
   ink = "#171820",
 ) {
@@ -133,7 +190,7 @@ export function card(
         [0, 0, 0.289, ink],
         [0, 0, 0.196, paper],
         [-0.57, 0.27, 0.173, ink],
-      ]) {
+      ] as [number, number, number, string][]) {
         g.fillStyle = c;
         g.beginPath();
         g.arc(dx * W, dy * W, r * W, 0, PI * 2);

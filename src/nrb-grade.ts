@@ -1,29 +1,33 @@
+import type { Material } from "three";
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Campus } from "./types.ts";
 import { asphalt, paving, bands, clay, turf, swale } from "./nrb-site.ts";
 import { surveySurface } from "./survey-surface.ts";
 import { nrbFrame } from "./nrb-frame.ts";
 import { southGrade } from "./south-grade.ts";
 
 const { local, point } = nrbFrame;
-const outer = (x, z) => southGrade(...point(x, z)) ?? 0;
+const outer = (x: number, z: number) => southGrade(...point(x, z)) ?? 0;
 // Grades in the rotated Lot A frame. Stations follow the University
 // sidewalk (u) and perpendicular crosswalks (v) in metres.
 // prettier-ignore
 export const nrbWest=[[245,-2.69],[252,-2.65],[263,-2.42],[270,-2.26],[276,-2.07],[282,-1.95],[286,-1.9],[295.65,-1.9],[302,outer(0,-13.75)]];
 // prettier-ignore
 export const nrbSouth=[[97.5,-2.69],[104,-3.2],[112,-3.16],[118,-2.88],[125,-2.35],[131,-1.6],[137,-.79],[143,0]];
-function interpolate(rows, x) {
+function interpolate(rows: number[][], x: number) {
   for (let i = 1; i < rows.length; i++) {
     const [u, y] = rows[i],
       [p, a] = rows[i - 1];
     if (x <= u) return a + ((y - a) * (x - p)) / (u - p);
   }
-  return rows.at(-1)[1];
+  return rows.at(-1)![1];
 }
 // The survey stops on the avenue's south walk. The outer four metres
 // meet the height of the divided carriageway at each break in the bank.
 const west = -4,
   south = 48.25;
-function survey(x, z) {
+function survey(x: number, z: number) {
   if (x < 0 || z > 43.25) return outer(x, z);
   if (x === 0) return interpolate(nrbWest, 288.25 - z);
   if (z === 43.25) return interpolate(nrbSouth, 97.5 + x);
@@ -112,22 +116,31 @@ const strips = [
     [west, south],
   ],
 ];
-export const nrbCuts = strips.map((r) => r.map((p) => point(...p)));
+export const nrbCuts = strips.map((r) => r.map((p) => point(...(p as [number]))));
 
 // The campus and residence surveys cross the boundary at different stations.
 // Share those edge vertices before conversion to float32 opens hairline seams.
-export function joinResidenceGrass(b, grass) {
+export interface Entry {
+  x: number;
+  z: number;
+  dx: number;
+  dz: number;
+  stations: Map<any, any>;
+  order?: any;
+}
+
+export function joinResidenceGrass(b: Build, grass: MeshStandardMaterial) {
   const edges = nrbCuts.flatMap((ring) =>
     ring.map(([x, z], i) => {
       const [u, v] = ring[(i + 1) % ring.length];
-      return { x, z, dx: u - x, dz: v - z, stations: new Map() };
+      return { x, z, dx: u - x, dz: v - z, stations: new Map() } as Entry;
     }),
   );
-  const batches = [];
+  const batches: { batch: { m: Material; pos: number[]; uv: number[]; idx: number[] }; marks: Map<any, any> }[] = [];
   for (const batch of b.faces.values()) {
     if (batch.m !== grass) continue;
     const { pos } = batch,
-      marks = new Map();
+      marks = new Map<number, any>();
     for (let i = 0; i < pos.length; i += 3) {
       const x = pos[i],
         z = pos[i + 2];
@@ -147,7 +160,7 @@ export function joinResidenceGrass(b, grass) {
     }
     if (marks.size) batches.push({ batch, marks });
   }
-  for (const edge of edges) edge.order = [...edge.stations.keys()].sort((a, c) => a - c);
+  for (const edge of edges) edge.order = [...edge.stations.keys()].sort((a: number, c: number) => a - c);
   for (const {
     batch: { pos, uv, idx },
     marks,
@@ -158,7 +171,7 @@ export function joinResidenceGrass(b, grass) {
           c = idx[i + ((j + 1) % 3)];
         if (!marks.has(a) || !marks.has(c)) continue;
         for (const { edge, t } of marks.get(a)) {
-          const end = marks.get(c).find((m) => m.edge === edge);
+          const end = marks.get(c).find((m: any) => m.edge === edge);
           if (!end) continue;
           const step = Math.sign(end.t - t);
           let k = edge.order.indexOf(t) + step;
@@ -234,13 +247,13 @@ const corner = surveySurface(
     ...across.map((x) => {
       if (x === west) return outer(x, z);
       const a = outer(x, -13.75);
-      const b = (x < 0 ? street : bank).height(x, -11.53);
+      const b = (x < 0 ? street : bank).height(x, -11.53)!;
       return a + ((z + 13.75) * (b - a)) / 2.22;
     }),
   ]),
 );
 
-export function nrbGrade(x, z) {
+export function nrbGrade(x: number, z: number) {
   if (x < 360 || x > 480 || z < 270 || z > 379) return;
   const [a, d] = local(x, z);
   const u = Math.round(a * 1e8) / 1e8,
@@ -254,9 +267,9 @@ export function nrbGrade(x, z) {
   if (v < -11.53) return corner.height(u, v);
   return (u < 0 ? street : bank).height(u, v);
 }
-export function nrbGround(b, t, data) {
+export function nrbGround(b: Build, t: Record<string, MeshStandardMaterial>, data: Campus) {
   const rotated = {
-    face(p, m, uv, index) {
+    face(p: number[][], m: Material, uv: number[][], index: number[]) {
       b.face(
         p.map(([x, y, z]) => {
           const [u, v] = point(x, z);
@@ -268,7 +281,7 @@ export function nrbGround(b, t, data) {
       );
     },
   };
-  function draw(edge, m, holes, lift) {
+  function draw(edge: number[][], m: MeshStandardMaterial | number | number[][][][], holes: number[][][], lift: number) {
     bank.draw(rotated, edge, m, holes, lift);
     if (edge.some(([x]) => x < 0)) street.draw(rotated, edge, m, holes, lift);
     if (edge.some(([, z]) => z < -11.53))
@@ -303,7 +316,7 @@ export function nrbGround(b, t, data) {
     [swale, t.grass, 0.021],
   ];
   for (const [rings, m, lift] of hardscape) {
-    for (const [edge, ...holes] of rings) draw(edge, m, holes, lift);
+    for (const [edge, ...holes] of (rings as any)) draw(edge, m, holes, lift as number);
   }
   const { angle } = nrbFrame;
   data.trees = data.trees.filter(([x, z]) => nrbGrade(x, z) === undefined);
@@ -341,7 +354,7 @@ export function nrbGround(b, t, data) {
     53.26, 55.017, 56.817, 58.602, 60.422, 62.173, 63.963, 65.77,
   ]) {
     const [x, z] = point(u, 19.82),
-      y = bank.height(u, 19.82);
+      y = bank.height(u, 19.82)!;
     b.pole(x, y + 0.461, z, 0.143, 0.934, 0x505258);
     b.pole(x, y + 0.837, z, 0.148, 0.068, 0xded7bd);
     b.walls.below(y + 0.93).add([x, z], [x, z], 0.081);
@@ -359,8 +372,8 @@ export function nrbGround(b, t, data) {
     const c = Math.cos(a),
       s = Math.sin(a);
     const [x, z] = point(u, v),
-      y = bank.height(u, v);
-    const offset = (d) => point(u + c * d, v - s * d);
+      y = bank.height(u, v)!;
+    const offset = (d: number) => point(u + c * d, v - s * d);
     b.box(x, y + 0.49, z, w, 0.108, 0.489, 0xb68c5d, angle + a);
     for (const k of [-1, 1]) {
       const [l, r] = offset(k * (w / 2 - 0.342));
@@ -379,7 +392,7 @@ export function nrbGround(b, t, data) {
       const c = Math.cos(a),
         s = Math.sin(a);
       const [x, z] = point(u + c * i * 0.796, v - s * i * 0.796),
-        y = bank.height(u + c * i * 0.796, v - s * i * 0.796);
+        y = bank.height(u + c * i * 0.796, v - s * i * 0.796)!;
       for (const k of [-1, 1]) {
         const [l, r] = point(
           u + c * i * 0.796 + s * k * 0.408,

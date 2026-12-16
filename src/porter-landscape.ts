@@ -1,12 +1,13 @@
+import type { Build } from "./build.ts";
 import { drape } from "./paving.ts";
 import { textures as t, PI } from "./build.ts";
 import { contours, transects, westGrade } from "./porter-grade.ts";
-function edging(b, line, h = 0.139) {
+function edging(b: Build, line: number[][], h = 0.139) {
   for (let j = 1; j < line.length; j++) {
     const [x, z] = line[j - 1],
       [u, v] = line[j],
       n = Math.ceil(Math.hypot(u - x, v - z) / 1.176);
-    const at = (k) => {
+    const at = (k: number): [number, number, number] => {
       const a = x + ((u - x) * k) / n,
         c = z + ((v - z) * k) / n;
       return [a, westGrade(a, c) ?? 0, c];
@@ -31,8 +32,8 @@ function edging(b, line, h = 0.139) {
     }
   }
 }
-function bin(b, x, z, a, c) {
-  const y = westGrade(x, z);
+function bin(b: Build, x: number, z: number, a: number, c: number) {
+  const y = westGrade(x, z)!;
   b.box(x, y + 0.516, z, 0.598, 0.87, 0.668, c, a);
   b.box(x, y + 0.984, z, 0.667, 0.134, 0.748, 0x43484a, a);
   b.box(x, y + 1.06, z, 0.517, 0.045, 0.607, 0x282b2d, a);
@@ -62,7 +63,7 @@ function bin(b, x, z, a, c) {
     );
   b.walls.below(y + 1.08).add([x, z], [x, z], 0.347, false);
 }
-export function northwest(b) {
+export function northwest(b: Build) {
   // Grass bank, loading yard, west doors, and the foot of the NH walk.
   for (let j = 1; j < contours.length; j++) {
     const a = contours[j - 1],
@@ -77,7 +78,7 @@ export function northwest(b) {
         [x, d[0]],
       ];
       b.face(
-        pts.map(([x, z]) => [x, westGrade(x, z) - 0.028, z]),
+        pts.map(([x, z]) => [x, westGrade(x, z)! - 0.028, z]),
         t.grass,
         pts,
         [0, 2, 1, 0, 3, 2],
@@ -313,7 +314,7 @@ export function northwest(b) {
     [16.901, 181.275],
     [25.994, 157.52],
   ]) {
-    const y = westGrade(x, z);
+    const y = westGrade(x, z)!;
     b.pole(x, y + 2.239, z, 0.126, 4.492, 0x363536);
     b.pole(x, y + 4.508, z, 0.591, 0.162, 0xefede3);
     b.pole(x, y + 4.61, z, 0.745, 0.113, 0x343434);

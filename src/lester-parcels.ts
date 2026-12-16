@@ -2,7 +2,7 @@
 // Each chain uses campus X/Z metres. Storeys with a shared outline use
 // one layer from the footing to the roof.
 // prettier-ignore
-export const lesterWalls = [
+export const lesterWalls: [number, number, number, number, number[][]][] = [
   // LesterEnsuites
   [1,56,0.067,1,[
     [786.5926,-248.5067,786.8644,-238.4423,785.7478,-238.4122,785.9748,-230.0082,788.005,-230.0631,788.345,-217.4757,786.3147,-217.4208,786.5417,-209.0169,787.6583,-209.047,787.9301,-198.9827,779.6981,-198.7604,779.6443,-200.7527,774.7121,-200.6195,774.7659,-198.6272,766.6778,-198.4088,766.3373,-211.0162,767.5949,-211.0501,767.465,-215.8594,766.2075,-215.8254,765.8142,-230.3881,767.0717,-230.4221,766.9403,-235.2873,765.6828,-235.2533,765.3404,-247.9327,773.4284,-248.1511,773.4822,-246.1589,778.4144,-246.2921,778.3606,-248.2843,786.5926,-248.5067],
@@ -830,7 +830,7 @@ export const lesterSteps = [
 // Same layout as the four Lester Court rooms in lester-lobbies.ts,
 // followed by the surveyed outward angle and optional stair count.
 // prettier-ignore
-export const lesterRooms = [
+export const lesterRooms: [string, number, number, number, number, number, number, number, number, number, number, number?][] = [
   ["Nice Haircut Barbershop",816.31091,-204.00223,8.419,4.857,1.2365,1.17,7.936,4.69,1.2365,4.739389],
   ["Fashion Salon",816.43807,-209.44314,8.164,4.877,1.38,1.17,7.235,4.178,1.38,4.739389],
   ["TeaTalk",815.64314,-225.80215,7.798,4.822,3.6335,1.17,8.837,4.094,1.1885,4.739389],

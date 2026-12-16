@@ -1,3 +1,4 @@
+import type { CityTile } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 import { asset } from "./asset.ts";
 import { onPlan } from "./plan.ts";
@@ -33,18 +34,19 @@ const lot = [
   [2391, -2214],
 ];
 
-export const conestogaLot = (x, z) =>
+export const conestogaLot = (x: number, z: number) =>
   x >= 2330 && x <= 2806 && z >= -2343 && z <= -1668 && onPlan(x, z, lot);
 
-export function conestogaTile(key, data) {
+export function conestogaTile(key: string, data: CityTile) {
   if (!/^[567]_-[56]$/.test(key)) return data;
   if (key === "6_-6")
     data = trimTile(key, data, { buildings: [[2471.2, -2074.1]] });
   if (key === "6_-5")
     data = trimTile(key, data, { buildings: [[2563.7, -1897.7]] });
   const [ox, oz] = key.split("_").map((n) => Number(n) * tileSize);
-  const inside = (u, v) => conestogaLot(ox + u / 10, oz + v / 10);
-  function inLot(row) {
+  const inside = (u: number, v: number) =>
+    conestogaLot(ox + u / 10, oz + v / 10);
+  function inLot(row: number[]) {
     let x = 0,
       z = 0;
     for (let i = 1; i < row.length; i += 2) {
@@ -54,9 +56,9 @@ export function conestogaTile(key, data) {
     const n = (row.length - 1) / 2;
     return inside(x / n, z / n);
   }
-  function keepRoad(r) {
+  function keepRoad(r: number[]) {
     if (r[0] !== 5 && r[0] !== 7) return true;
-    const atGate = inside(r[1], r[2]) || inside(r.at(-2), r.at(-1));
+    const atGate = inside(r[1], r[2]) || inside(r.at(-2)!, r.at(-1)!);
     return r[0] === 5 ? !inLot(r) && !atGate : !inLot(r) || !atGate;
   }
   return {
@@ -66,7 +68,7 @@ export function conestogaTile(key, data) {
   };
 }
 
-export async function conestogaPaving(key, street) {
+export async function conestogaPaving(key: string, street: Promise<any>) {
   if (!/^[56]_-[56]$/.test(key) && key !== "7_-5") return street;
   const [roads, lot] = await Promise.all([
     street,
@@ -77,11 +79,11 @@ export async function conestogaPaving(key, street) {
   return mergeMallPaving(roads, lot);
 }
 
-export function mergeMallPaving(roads, lot) {
+export function mergeMallPaving(roads: any, lot: any) {
   if (!lot) return roads;
   if (!roads) return { ...lot, ways: [] };
   const surfaces = roads.surfaces.slice();
-  lot.surfaces.forEach((layer, i) => {
+  lot.surfaces.forEach((layer: any, i: number) => {
     if (layer.length) surfaces[i] = (surfaces[i] ?? []).concat(layer);
   });
   return { ...roads, surfaces, mallTrees: lot.mallTrees };

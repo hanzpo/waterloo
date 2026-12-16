@@ -7,9 +7,11 @@ import { cityLayout } from "../src/city-layout.ts";
 import { parkTile } from "../src/park-city.ts";
 import { tileSize } from "../src/city-plan.ts";
 
-const read = (file) =>
+const read = (file: string) =>
   JSON.parse(
-    readFileSync(new URL("../public/city/" + file + ".json", import.meta.url)),
+    readFileSync(
+      new URL("../public/city/" + file + ".json", import.meta.url),
+    ) as any,
   );
 const material = new MeshBasicMaterial();
 
@@ -17,12 +19,12 @@ test("A generated entrance points toward the road and has the same threshold as 
   const row = [7, 0, 0, 100, 0, 100, 160, 0, 160];
   const data = { b: [row], r: [[4, -50, -85, 200, -85]] };
   const origin = [300, 150],
-    grade = (x, z) => (x - 300) * 0.02 + (z - 150) * 0.03;
-  const [[x, z, nx, nz]] = cityEntrances("sample", data, origin);
+    grade = (x: number, z: number) => (x - 300) * 0.02 + (z - 150) * 0.03;
+  const [[x, z, nx, nz]] = cityEntrances("sample", data as any, origin);
   const { mesh, edges } = cityBlocks("sample", data, origin, grade, material);
   assert.deepEqual([x, z, nx, nz], [305, 150, 0, -1]);
   assert.equal(edges.length, 4);
-  const { position: p, uv, facade } = mesh.geometry.attributes;
+  const { position: p, uv, facade } = mesh!.geometry.attributes;
   assert.equal(facade.getW(0), 1);
   const t = -uv.getY(0) / (uv.getY(1) - uv.getY(0));
   assert.ok(
@@ -30,7 +32,9 @@ test("A generated entrance points toward the road and has the same threshold as 
       1e-5,
   );
   const shifted = { ...data, b: [[3, 200, 0, 250, 0, 250, 50, 200, 50], row] };
-  assert.deepEqual(cityEntrances("sample", shifted, origin), [[x, z, nx, nz]]);
+  assert.deepEqual(cityEntrances("sample", shifted as any, origin), [
+    [x, z, nx, nz],
+  ]);
 });
 
 test("Packed city coordinates preserve every footprint and upward roof panel", () => {
@@ -38,13 +42,13 @@ test("Packed city coordinates preserve every footprint and upward roof panel", (
     b = new Vector3(),
     c = new Vector3();
   for (const key of read("index").tiles) {
-    const origin = key.split("_").map((i) => Number(i) * tileSize);
+    const origin = key.split("_").map((i: number) => Number(i) * tileSize);
     const data = cityLayout(key, parkTile(key, read("t/" + key)));
     if (!data.b.length) continue;
     const { mesh, edges } = cityBlocks(key, data, origin, () => 0, material);
-    const g = mesh.geometry;
+    const g = mesh!.geometry;
     const { position, facade } = g.attributes;
-    const ids = g.index.array;
+    const ids = g.index!.array;
     const area = edges.reduce(
       (sum, [x, z, u, v]) => sum + (x * v - z * u) / 2,
       0,

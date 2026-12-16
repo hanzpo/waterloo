@@ -7,7 +7,12 @@ export const N = Math.PI,
   E = N / 2,
   W = -E,
   S = 0;
-export const rect = (l, r, n, s) => [
+export const rect = (
+  l: number,
+  r: number,
+  n: number,
+  s: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [l, n],
   [r, n],
   [r, s],
@@ -74,18 +79,19 @@ export const hall = rect(101.462, 126.64, -237.102, -203.072);
 // theatre carpet on both inclined wings below the lobby.
 export const m3Cut = hall;
 export const hallZ = -219.934;
-export const wing = (z) => Math.max(0, Math.abs(z - hallZ) - 7.71) * 0.365;
-export const hallHeight = (x, z = hallZ) =>
+export const wing = (z: number) =>
+  Math.max(0, Math.abs(z - hallZ) - 7.71) * 0.365;
+export const hallHeight = (x: number, z = hallZ) =>
   G - Math.max(0, Math.min(1, (x - 103.106 - wing(z)) / 16.389)) * 1.62;
 export const apron = rect(87.451, 96.515, -198.388, -196.66);
-export const m3Doors = [];
+export const m3Doors: any[] = [];
 function door(
-  name,
-  x,
-  z,
-  angle,
-  width,
-  y,
+  name: string | number,
+  x: string | number,
+  z: number,
+  angle: number,
+  width: number,
+  y: number,
   kind = "lecture",
   internal = true,
   swing = -1,
@@ -109,7 +115,7 @@ function door(
 for (const [x, name] of [
   [90.715, "west"],
   [93.205, "east"],
-]) {
+] as [number, string][]) {
   door("1801 " + name, x, -198.388, S, 2.041, G, "glass", false, 1);
   door("1801 inner " + name, x, -201.276, S, 2.041, G, "glass", true, 1);
 }

@@ -1,10 +1,13 @@
+import type { Point } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Edge } from "./types.ts";
 import { gallery, king } from "./king-student-grade.ts";
 
 const black = 0x302c2c, sill = 0xb2aaa1;
 const glass = [0xf7f8fa, 0xd6d9db, 0xcccccb, 0xe5e7e6];
 const wall = [0xffffff, 0xf9f4ec, 0xe4e0d7];
 
-function block(g, ring, top, material, draw) {
+function block(g: FrontageMesh, ring: any[], top: number, material: string, draw: (i: any, f: any, a: any, b: any) => any) {
   g.cap(ring, top);
   for (const [i, b] of ring.entries()) {
     const a = ring[(i + 1) % ring.length];
@@ -18,15 +21,15 @@ function block(g, ring, top, material, draw) {
   }
 }
 
-function apron(g, a, b, boundary, cuts = []) {
+function apron(g: FrontageMesh, a: any, b: any, boundary: (s: number) => any, cuts: number[] = []) {
   const f = g.face(a, b);
   const n = Math.ceil(f.length / 3.8);
-  const edge = (q) => {
+  const edge = (q: Point) => {
     const [, s] = king.local(...q);
     return king.point(boundary(s), s);
   };
   const steps = Array.from({ length: n + 1 }, (_, i) => i / n);
-  const start = king.local(...a)[1], length = king.local(...b)[1] - start;
+  const start = king.local(...(a as [number, number]))[1], length = king.local(...(b as [number, number]))[1] - start;
   for (const cut of cuts) {
     const t = (cut - start) / length;
     if (t > 0.01 && t < 0.99) steps.push(t);
@@ -38,7 +41,7 @@ function apron(g, a, b, boundary, cuts = []) {
   }
 }
 
-function tenants(f, shops, y, top, d = 0) {
+function tenants(f: Frontage, shops: [string, number][], y: number, top: number, d = 0) {
   let l = 0;
   for (const [i, [sign, r]] of shops.entries()) {
     const m = (l + r) / 2, w = Math.min(2.56, (r - l) * 0.43);
@@ -60,12 +63,12 @@ function tenants(f, shops, y, top, d = 0) {
   }
 }
 
-function flight(g, f, near, reverse) {
+function flight(g: FrontageMesh, f: Frontage, near: Frontage, reverse: boolean) {
   const { width, start, landing, end, steps, floor, base, rail, outside } = gallery;
-  const at = (x) => reverse ? width - x : x;
-  const point = (x, d) => f.point(at(x), d);
+  const at = (x: number) => reverse ? width - x : x;
+  const point = (x: number, d: number) => f.point(at(x), d);
   const dy = (floor - base) / steps, dx = (landing - start) / steps;
-  const tread = (a, b, y) => f.deck(Math.min(at(a), at(b)), Math.max(at(a), at(b)),
+  const tread = (a: number, b: number, y: number) => f.deck(Math.min(at(a), at(b)), Math.max(at(a), at(b)),
     rail, outside, y, "concrete");
   for (let i = 0; i < steps; i++) {
     const x = start + i * dx, y = base + i * dy;
@@ -112,11 +115,11 @@ function flight(g, f, near, reverse) {
   }
 }
 
-export function kingGallery(g, trim, ring) {
+export function kingGallery(g: FrontageMesh, trim: FrontageMesh, ring: any[]) {
   const { width: w, floor, base, inside, rail, landing, end } = gallery;
   const f = g.face(ring[3], ring[2]), near = trim.face(ring[3], ring[2]);
   const top = 7.58;
-  block(g, ring, top, "storeBrick", (i) => i === 2);
+  block(g, ring, top, "storeBrick", (i: number) => i === 2);
   apron(g, ring[3], ring[2], (s) => s < 500
     ? 9.6 + (s - 500) * 0.2 / 89
     : s < 533 ? 9.6 + (s - 500) * 0.2 / 33 : 9.8 + (s - 533) * 2.34 / 11.24, [500, 533]);
@@ -146,7 +149,7 @@ export function kingGallery(g, trim, ring) {
   }
   for (const [x, a] of [[0, ring[3]], [w, ring[2]]]) {
     g.collision(a, f.point(x, rail));
-    g.wall(...(x ? [f.point(x, rail), a] : [a, f.point(x, rail)]), 0, top, "storeBrick");
+    (g.wall as any)(...(((x ? [f.point(x, rail), a] : [a, f.point(x, rail)]) as [(number | Point), (number | Point)]) as any), 0, top, "storeBrick");
   }
   f.panel(8.96, 14.41, floor + 0.19, floor + 1.02, "esc", rail + 0.064);
   f.panel(19.24, 27.57, floor + 0.19, floor + 1.02, "health", rail + 0.064);
@@ -161,11 +164,11 @@ export function kingGallery(g, trim, ring) {
   }
 }
 
-export function kingGrill(g, trim, ring) {
+export function kingGrill(g: FrontageMesh, trim: FrontageMesh, ring: any[]) {
   const top = 7.2;
   const f = g.face(ring[3], ring[2]), front = trim.face(ring[3], ring[2]);
   const w = f.length, landing = 0.507;
-  block(g, ring, top, "yellow", (i, side) => {
+  block(g, ring, top, "yellow", (i: number, side: Frontage) => {
     if (i === 2) return true;
     if (i !== 1 && i !== 3) return false;
     const n = Math.round(side.length / 3.6);
@@ -186,7 +189,7 @@ export function kingGrill(g, trim, ring) {
   }
   for (const x of [0, w]) {
     const a = f.point(x), b = f.point(x, 2.16);
-    g.wall(...(x ? [b, a] : [a, b]), -0.14, landing + 0.42, "yellow");
+    g.wall(...((x ? [b, a] : [a, b]) as [Point, Point]), -0.14, landing + 0.42, "yellow");
     g.collision(a, b);
   }
   f.stop(0, w);
@@ -226,7 +229,7 @@ export function kingGrill(g, trim, ring) {
   }
 }
 
-function pylon(g, u, s, width, height, label, h) {
+function pylon(g: FrontageMesh, u: number, s: number, width: number, height: number, label: string, h: number) {
   const a = king.point(u - width * 0.45, s + width * 0.22);
   const b = king.point(u + width * 0.45, s - width * 0.22);
   const sign = g.face(a, b), w = sign.length;
@@ -236,7 +239,7 @@ function pylon(g, u, s, width, height, label, h) {
   sign.stop(w / 2, w / 2, 0, 0.17);
 }
 
-function glazing(f, l, r, n, height, skin, color) {
+function glazing(f: Frontage, l: number, r: number, n: number, height: number, skin: string, color: number) {
   f.bays(l, r, 0.36, height, n, 1, skin, 0.023, glass);
   for (let j = 0; j <= n; j++) {
     const x = l + j * (r - l) / n;
@@ -246,9 +249,9 @@ function glazing(f, l, r, n, height, skin, color) {
   f.panel(l, r, height * 0.74, height * 0.74 + 0.11, color, 0.06);
 }
 
-export function kingBank(g, _, ring) {
+export function kingBank(g: FrontageMesh, _: number, ring: any[]) {
   const h = 6.94;
-  block(g, ring, h, "metal", (i, f, a, b) => {
+  block(g, ring, h, "metal", (i: number, f: Frontage, a: number[], b: number[]) => {
     f.bays(0, f.length, -0.09, h, Math.round(f.length / 2.9), 2, "metal");
     if (i === 0) {
       apron(g, a, b, () => -12.55);
@@ -277,8 +280,8 @@ export function kingBank(g, _, ring) {
   pylon(g, -13.85, 416.18, 1.76, 6.3, "bankID", 1.28);
 }
 
-export function neighbours(g, _, ring) {
-  block(g, ring, 4.39, "concrete", (i, f) => {
+export function neighbours(g: FrontageMesh, _: number, ring: Edge) {
+  block(g, ring, 4.39, "concrete", (i: number, f: Frontage) => {
     if (i !== 1 && i !== 2) return false;
     f.bays(0, f.length, -0.09, 4.39, 4, 1, "concrete");
     glazing(f, 0.7, f.length - 3.04, 4, 2.91, "shop", black);
@@ -292,8 +295,8 @@ export function neighbours(g, _, ring) {
   pylon(g, 14.66, 404.69, 2.33, 5.92, "market", 1.47);
 }
 
-export function sevenEleven(g, _, ring) {
-  block(g, ring, 4.89, "storeBrick", (i, f, a, b) => {
+export function sevenEleven(g: FrontageMesh, _: number, ring: any[]) {
+  block(g, ring, 4.89, "storeBrick", (i: number, f: Frontage, a: number[], b: number[]) => {
     if (i !== 1 && i !== 2) return false;
     const w = f.length;
     f.bays(0, w, -0.051, 3.12, 4, 1, "storeBrick");
@@ -317,9 +320,9 @@ export function sevenEleven(g, _, ring) {
   g.face(ring[2], ring[1]).box(7.68, 10.38, 4.84, 5.71, -8.8, -7.24, "louvers", 0x8c8c85, true);
 }
 
-export function perfectImage(g, _, ring) {
+export function perfectImage(g: FrontageMesh, _: number, ring: any[]) {
   const top = 5.44;
-  block(g, ring, top, "cladding", (i, f) => {
+  block(g, ring, top, "cladding", (i: number, f: Frontage) => {
     if (i < 1 || i > 4) return false;
     const w = f.length;
     f.panel(0, w, -0.16, 3.58, "storeBrick", 0, 0x938f94);

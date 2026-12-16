@@ -9,16 +9,16 @@ export const schlegelDoors = [
 ].map((door) => ({ ...door, hardware: 0x393735 }));
 export const schlegelCut = gradeCut.map(([u, v]) => schlegel.point(u, v));
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1085 || x > 1135 || z < 244 || z > 292) return;
   return schlegel.local(x, z);
 }
 
-function storey(height) {
+function storey(height: number) {
   return height > 6.707 ? third : height > 2.393 ? second : main;
 }
 
-function classroom(u, v, floor) {
+function classroom(u: number, v: number, floor: number) {
   for (const room of rooms) {
     const [name, y, x, z, dx, dz, depth, width, first, pitch, rise, rows] = room;
     if (floor !== y) continue;
@@ -30,7 +30,7 @@ function classroom(u, v, floor) {
 }
 
 const north = -2.362, south = 8.345;
-function stairLevel(v, height) {
+function stairLevel(v: number, height: number) {
   // The open staircase spans the same part of the atrium twice, with
   // a flat landing between the two groups of thirteen treads.
   const step = Math.min(13, Math.floor((south - v) / 0.353) + 1)
@@ -40,7 +40,7 @@ function stairLevel(v, height) {
   return Math.abs(height - lower) < Math.abs(height - upper) ? lower : upper;
 }
 
-export function schlegelLevel(x, z, height = 0) {
+export function schlegelLevel(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -58,7 +58,7 @@ export function schlegelLevel(x, z, height = 0) {
   return classroom(u, v, y)?.y ?? y;
 }
 
-export function schlegelName(x, z, height = 0) {
+export function schlegelName(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p || !onPlan(...p, building)) return "";
   const [u, v] = p;

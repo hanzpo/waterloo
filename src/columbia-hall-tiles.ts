@@ -1,13 +1,14 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import * as T from "three";
 import { texture } from "./build.ts";
 import { hallSite } from "./columbia-hall-city.ts";
 import { roofPlanes } from "./columbia-hall-roof.ts";
 
-let clay;
-export function hallTiles(group, m) {
-  const positions = [], uv = [], index = [];
-  function cover(row) {
-    const contour = [], base = positions.length / 3;
+let clay: T.MeshStandardMaterial;
+export function hallTiles(group: T.Object3D, m: FrontageMesh) {
+  const positions: number[] = [], uv: number[] = [], index: number[] = [];
+  function cover(row: number[]) {
+    const contour: T.Vector2[] = [], base = positions.length / 3;
     for (let i = 0; i < row.length; i += 3) {
       const [x, z] = hallSite.point(row[i], row[i + 1]);
       positions.push(x, row[i + 2], z);
@@ -15,7 +16,7 @@ export function hallTiles(group, m) {
     }
     const faces = T.ShapeUtils.triangulateShape(contour, []);
     const plane = new T.Plane().setFromCoplanarPoints(
-      ...faces[0].map((i) => new T.Vector3().fromArray(row, i * 3)),
+      ...(faces[0].map((i) => new T.Vector3().fromArray(row, i * 3)) as [T.Vector3, T.Vector3, T.Vector3]),
     );
     const n = plane.normal;
     const length = Math.hypot(n.x, n.y);

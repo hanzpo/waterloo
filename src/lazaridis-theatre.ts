@@ -1,4 +1,4 @@
-export const theatrePoint = (r, t) => [
+export const theatrePoint = (r: number, t: number): [number, number] => [
   -44 + r * Math.cos(t),
   4.48 + r * Math.sin(t),
 ];
@@ -14,13 +14,13 @@ export const seatBlocks = [
   [0.32, 0.59],
 ];
 export const aisle = 0.2775;
-const stageEdge = (dz) => -39.14 + 1.622 * (1 - (dz / 6.21) ** 2);
+const stageEdge = (dz: number) => -39.14 + 1.622 * (1 - (dz / 6.21) ** 2);
 
-function ease(d) {
+function ease(d: number) {
   return Math.max(0, Math.min(1, 0.5 + d / 0.27));
 }
 
-export function theatreLevel(u, v) {
+export function theatreLevel(u: number, v: number) {
   const x = u + 44,
     z = v - 4.48;
   if (u < -36.9 && Math.abs(z) < 6.83) {
@@ -44,7 +44,17 @@ export function theatreLevel(u, v) {
   return 0.084 + 0.119 * (riser + ease(r - 10.75 - 1.515 * riser));
 }
 
-export function theatreChairs(chair) {
+export function theatreChairs(
+  chair: (
+    u: number,
+    v: number,
+    y: number,
+    angle: number,
+    a: number,
+    b: number,
+    floor?: number,
+  ) => void,
+) {
   for (const { radius: r, y, wings, middle } of theatreRows) {
     for (const k of [-1, 1]) {
       for (const [a, offset] of [

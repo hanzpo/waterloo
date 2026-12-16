@@ -1,3 +1,4 @@
+import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
 
 const bearing = -Math.atan2(0.512, 1);
@@ -7,9 +8,9 @@ export const shelters = [
 ];
 export const daniel = axes(6402.42, 1433.88, -Math.atan2(4.54, -0.17));
 
-export function marketSeatNear(x, z, y) {
+export function marketSeatNear(x: number, z: number, y: number) {
   if (Math.abs(y) > 0.2) return;
-  let frame, id;
+  let frame: Frame, id: string;
   if (x >= 6400 && x < 6404 && z > 1431 && z < 1437) {
     frame = daniel;
     id = "Daniel Avenue/";

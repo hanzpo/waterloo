@@ -1,3 +1,7 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { Car, CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -28,22 +32,22 @@ const tower = [
   [4.94, 18.41], [4.94, 16.95], [13.08, 16.95], [13.08, 17.45],
 ];
 
-const face = (mesh, a, b) => mesh.face(point(...a), point(...b));
+const face = (mesh: FrontageMesh, a: number[], b: number[]) => mesh.face(point(...(a as [number])), point(...(b as [number])));
 const roomSkins = ["room0", "room1", "room0", "room4", "room2", "room1", "room2", "room3"];
 const tones = [0xfbf9f7, 0xfbfafa, 0xffffff, 0xfbf8f4, 0xfffcf6];
 
-function elevations(mesh, ring, draw) {
+function elevations(mesh: FrontageMesh, ring: number[][], draw: (f: Frontage, b: number, i: number) => void) {
   ring.forEach((a, i) => {
     const f = face(mesh, a, ring[(i + 1) % ring.length]);
     draw(f, f.length, i);
   });
 }
 
-function belt(f, width, count, y, end, skin) {
+function belt(f: Frontage, width: number, count: number, y: number, end: number, skin: string) {
   f.bays(0, width, y, end, count, 1, skin);
 }
 
-function guestrooms(mesh) {
+function guestrooms(mesh: FrontageMesh) {
   const layout = [2, 0, 0, 0, 2, 0, 0, 2, 0, 5, 0, 1, 0, 2, 0, 0, 2, 0, 0, 3, 0, 5, 0, 2, 0, 4];
   elevations(mesh, tower, (f, w, side) => {
     const start = side === 8 ? 9.76 : side >= 5 && side <= 7 ? 8.91 : 4.47;
@@ -87,8 +91,8 @@ function guestrooms(mesh) {
     if (side === 1 || side === 3) f.panel(0, w, 28.205, 29.885, "pier");
   });
   const cutback = [[25.305, 17.45], [25.305, 13.625], [29.38, 13.625]];
-  mesh.cap([...cutback, ...tower.slice(1)].map((p) => point(...p)), 27.67);
-  mesh.cap([...cutback, tower[0]].map((p) => point(...p)), 23.71, "stone");
+  mesh.cap([...cutback, ...tower.slice(1)].map((p) => point(...(p as [number]))), 27.67);
+  mesh.cap([...cutback, tower[0]].map((p) => point(...(p as [number]))), 23.71, "stone");
   for (let i = 0; i < 2; i++) {
     const wall = face(mesh, cutback[i], cutback[i + 1]);
     wall.panel(0, wall.length, 23.71, 26.8, "crown");
@@ -113,7 +117,7 @@ function guestrooms(mesh) {
   ]) terrace.box(x, end, 27.64, h, z, back, "vent", "brushed", true);
 }
 
-function apron(mesh, fine) {
+function apron(mesh: FrontageMesh, fine: FrontageMesh) {
   const corner = [35.18, 11.64], end = [29.38, -3.5];
   const lobby = face(mesh, corner, end);
   const w = lobby.length;
@@ -143,7 +147,7 @@ function apron(mesh, fine) {
   returnWall.panel(0, returnWall.length, 3.61, 4.58, "block");
   returnWall.panel(0, returnWall.length, 4.58, 5.57, "granite");
   returnWall.panel(0, returnWall.length, 5.57, 5.73, "brushed");
-  mesh.cap([[29.38, 13.92], corner, end].map((p) => point(...p)), 5.73);
+  mesh.cap([[29.38, 13.92], corner, end].map((p) => point(...(p as [number]))), 5.73);
 
   const a = lobby.point(5.67), b = lobby.point(w);
   const c = point(43.43, -3.47), d = point(44.67, 3.36);
@@ -155,15 +159,15 @@ function apron(mesh, fine) {
   }
 
   const blade = face(mesh, [43.78, 1.73], [42.8, -0.93]);
-  const pier = (u, v) => blade.point(u, v);
+  const pier = (u: number, v: number) => blade.point(u, v);
   const foot = [[0.72, 0.5], [2.14, 0.5], [2.14, -0.5], [0.72, -0.5]];
   const crown = [[0.11, 0.73], [2.74, 0.73], [2.74, -0.73], [0.11, -0.73]];
   for (let i = 0; i < 4; ++i) {
     const j = (i + 1) % 4;
-    mesh.quad(pier(...foot[i]), pier(...foot[j]), pier(...crown[j]), pier(...crown[i]),
+    mesh.quad(pier(...(foot[i] as [number, number])), pier(...(foot[j] as [number, number])), pier(...(crown[j] as [number, number])), pier(...(crown[i] as [number, number])),
       0.06, 4.96, i % 2 ? "brushed" : "pillar");
   }
-  mesh.cap(crown.map((p) => pier(...p)), 4.96, "brushed");
+  mesh.cap(crown.map((p) => pier(...(p as [number, number]))), 4.96, "brushed");
   blade.box(-1.28, 4.1, -0.72, 0.29, -1.03, 1.03, "stone", "stone", true);
   blade.stop(-0.47, 3.25, 0, 1.05, -0.82);
   const bed = mesh.face(pier(-1.28, -0.02), pier(4.1, -0.02));
@@ -178,11 +182,11 @@ function apron(mesh, fine) {
   pylon.panel(1.55, 0.08, 0.7, 1.79, "monument", -0.235);
 }
 
-function finePanel(fine, f, l, r, y, top, skin) {
+function finePanel(fine: FrontageMesh, f: Frontage, l: number, r: number, y: number, top: number, skin: string) {
   fine.wall(f.point(l, 0.024), f.point(r, 0.024), y, top, skin);
 }
 
-function conference(mesh) {
+function conference(mesh: FrontageMesh) {
   const end = [29.38, -3.5], far = [24.44, -18.33], corner = [4.13, -18.33];
   const returnAt = [4.13, -4.31];
   const front = face(mesh, end, far);
@@ -195,7 +199,7 @@ function conference(mesh) {
   front.panel(8.57, w - 0.98, 2.98, 3.82, "block");
   front.panel(8.57, w - 0.98, -0.25, 2.98, "service", -4.71);
   front.deck(8.57, w - 0.98, 0, -4.71, 2.98, "soffit");
-  const side = (x, d) => front.point(x, d);
+  const side = (x: number, d: number) => front.point(x, d);
   for (const [a, b] of [[side(8.57, 0), side(8.57, -4.71)], [side(w - 0.98, -4.71), side(w - 0.98, 0)]]) {
     mesh.wall(a, b, -0.36, 2.98, "stone");
     mesh.collision(a, b, 0.04, -0.5);
@@ -219,10 +223,10 @@ function conference(mesh) {
     f.panel(f.length, 0, 8.91, 9.76, 0x9c9486);
   }
   mesh.cap([end, far, corner, [4.13, -7.62], [13.03, -7.62], [13.03, -5.7],
-    [29.38, -5.7]].map((p) => point(...p)), 8.91);
+    [29.38, -5.7]].map((p) => point(...(p as [number]))), 8.91);
 }
 
-function base(mesh) {
+function base(mesh: FrontageMesh) {
   const ring = [...tower.slice(9, 15), ...tower.slice(19), tower[0]];
   const front = face(mesh, [0, 0], [1, 0]);
   front.deck(-30.03, -28.59, 12.16, 4.43, 4.47, "stone");
@@ -237,7 +241,7 @@ function base(mesh) {
       f.bays(door + 3.8, w, -0.1, 3.69, 2, 1, "stone");
     } else if (i === 8 || i === 10 || i === 12 || i === 6) {
       const count = i === 8 ? 7 : i === 10 ? 3 : i === 12 ? 5 : 4;
-      const div = (k) => w * k / count - (i === 8 && k > 0 && k < count ? 0.94 : 0);
+      const div = (k: number) => w * k / count - (i === 8 && k > 0 && k < count ? 0.94 : 0);
       for (let j = 0; j < count; j++) {
         const a = div(j), b = div(j + 1);
         const skin = i === 8 && j === 3 ? "restaurant" : i === 12 ? "corner" : j % 2 ? "lounge" : "dining";
@@ -255,7 +259,7 @@ function base(mesh) {
   lobby.panel(0, lobby.length, 3.69, 4.47, "block");
 }
 
-function proof(mesh, fine) {
+function proof(mesh: FrontageMesh, fine: FrontageMesh) {
   const patio = face(mesh, [0, 0], [1, 0]);
   const trim = face(fine, [0, 0], [1, 0]);
   for (const [l, r, z] of [[-15.71, -7.91, 21.88], [-5.07, 4.58, 21.88], [14.42, 26.94, 21.61]]) {
@@ -294,9 +298,9 @@ function proof(mesh, fine) {
   }
 }
 
-let material;
+let material: MeshStandardMaterial;
 
-export function deltaHotel(key, data, group, edges, details, road, path) {
+export function deltaHotel(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "1_3") return data;
   if (!material) {
     const map = texture("art/DeltaWaterloo");
@@ -312,7 +316,7 @@ export function deltaHotel(key, data, group, edges, details, road, path) {
   apron(mesh, fine);
   proof(mesh, fine);
   mesh.finish("Delta Waterloo");
-  const patio = fine.finish("Delta Waterloo patio and entrance details");
+  const patio = fine.finish("Delta Waterloo patio and entrance details")!;
   details.push((p, phone) => {
     patio.visible = (p.x - 750) ** 2 + (p.z - 1334) ** 2 < (phone ? 83 : 139) ** 2;
   });

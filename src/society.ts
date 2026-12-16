@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { textures as t } from "./build.ts";
 import { drape } from "./paving.ts";
 import { floorWalls } from "./plan.ts";
@@ -14,12 +16,22 @@ import {
 import { societyFloor, societyGrade } from "./society-grade.ts";
 import { shopPanels, pen, word, relief, circle, tile } from "./shop-panel.ts";
 
-function entrance(b) {
+function entrance(b: Build) {
   const sign = shopPanels(b, f, { [starbucks]: coffeeRegister }, societyFloor);
-  sign(cafePortal, 3.166, 0.071, 2.978, 0.548, 0, 400, 75, (g) => {
-    relief(g);
-    word(g, "STARBUCKS", 200, 36, 54, 393, "#f5f1eb", "900 @ Arial");
-  });
+  sign(
+    cafePortal,
+    3.166,
+    0.071,
+    2.978,
+    0.548,
+    0,
+    400,
+    75,
+    (g: CanvasRenderingContext2D) => {
+      relief(g);
+      word(g, "STARBUCKS", 200, 36, 54, 393, "#f5f1eb", "900 @ Arial");
+    },
+  );
   sign(
     -9.891,
     3.064,
@@ -29,7 +41,7 @@ function entrance(b) {
     0,
     160,
     160,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       circle(g, 80, 80, 77, "#f1eee2");
       circle(g, 80, 80, 73, "#006345");
       const ink = "#f1eee2";
@@ -60,60 +72,70 @@ function entrance(b) {
     0,
     320,
     52,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       word(g, "145  COLUMBIA  W", 160, 26, 32, 305, "#e6e3d5");
     },
     192,
   );
-  sign(-3.647, 2.633, -10.866, 5.53, 0.728, 0, 836, 110, (g) => {
-    for (const [i, v] of ["ESPRESSO", "COLD BREW", "TEA"].entries()) {
-      const x = 169 * i;
-      tileAt(g, x, 0, 162, 110, "#303735");
-      word(g, v, x + 81, 18, 15, 146);
-      for (const [j, s] of [
-        ["Caffè Latte", "Flat White", "Cappuccino", "Caffè Mocha"],
-        [
-          "Vanilla Sweet Cream",
-          "Iced Coffee",
-          "Nitro Cold Brew",
-          "Iced Espresso",
-        ],
-        ["Matcha Latte", "Chai Tea Latte", "London Fog", "Earl Grey"],
-      ][i].entries())
-        word(g, s, x + 81, 41 + j * 16, 12, 132, "#eedfd3", "@ Arial");
-    }
-    // The last two cards are the pale seasonal drink and bakery prints.
-    g.save();
-    g.translate(507, 0);
-    tile(g, 153, 110, "#f5eedc");
-    word(g, "Iced matcha", 76, 18, 15, 135, "#304744", "bold @ Georgia");
-    pen(g, "#9da85d", "M91 36L85 95L55 95L48 36Z");
-    for (const [x, y] of [
-      [52, 48],
-      [70, 53],
-      [56, 71],
-      [73, 79],
-    ])
-      tileAt(g, x, y, 11, 10, "#c9d993a1");
-    pen(g, "#e6e0bd", "M51 40L53 57Q65 52 89 53L90 40Z");
-    pen(g, "#e5e6d6", "M77 42L89 25", 5);
-    pen(g, "#6d7a63", "M47 39Q69 46 93 39L91 35Q70 30 49 34Z", 2);
-    g.translate(169, 0);
-    tile(g, 153, 110, "#f5eedc");
-    word(g, "Butter croissant", 76, 18, 15, 135, "#402d22", "bold @ Georgia");
-    pen(
-      g,
-      "#8b4821",
-      "M35 74Q23 44 60 42Q107 22 127 62L117 85L104 88L91 74L64 78L44 93Z",
-    );
-    pen(
-      g,
-      "#d98b39",
-      "M30 66L50 44L60 80L45 86Z M51 42L89 34L87 72L64 74Z M97 38Q118 42 124 62L111 79L91 71Z",
-    );
-    pen(g, "#fed790", "M43 57L48 67M61 50Q70 44 78 47M101 46L111 58", 5);
-    g.restore();
-  });
+  sign(
+    -3.647,
+    2.633,
+    -10.866,
+    5.53,
+    0.728,
+    0,
+    836,
+    110,
+    (g: CanvasRenderingContext2D) => {
+      for (const [i, v] of ["ESPRESSO", "COLD BREW", "TEA"].entries()) {
+        const x = 169 * i;
+        tileAt(g, x, 0, 162, 110, "#303735");
+        word(g, v, x + 81, 18, 15, 146);
+        for (const [j, s] of [
+          ["Caffè Latte", "Flat White", "Cappuccino", "Caffè Mocha"],
+          [
+            "Vanilla Sweet Cream",
+            "Iced Coffee",
+            "Nitro Cold Brew",
+            "Iced Espresso",
+          ],
+          ["Matcha Latte", "Chai Tea Latte", "London Fog", "Earl Grey"],
+        ][i].entries())
+          word(g, s, x + 81, 41 + j * 16, 12, 132, "#eedfd3", "@ Arial");
+      }
+      // The last two cards are the pale seasonal drink and bakery prints.
+      g.save();
+      g.translate(507, 0);
+      tile(g, 153, 110, "#f5eedc");
+      word(g, "Iced matcha", 76, 18, 15, 135, "#304744", "bold @ Georgia");
+      pen(g, "#9da85d", "M91 36L85 95L55 95L48 36Z");
+      for (const [x, y] of [
+        [52, 48],
+        [70, 53],
+        [56, 71],
+        [73, 79],
+      ])
+        tileAt(g, x, y, 11, 10, "#c9d993a1");
+      pen(g, "#e6e0bd", "M51 40L53 57Q65 52 89 53L90 40Z");
+      pen(g, "#e5e6d6", "M77 42L89 25", 5);
+      pen(g, "#6d7a63", "M47 39Q69 46 93 39L91 35Q70 30 49 34Z", 2);
+      g.translate(169, 0);
+      tile(g, 153, 110, "#f5eedc");
+      word(g, "Butter croissant", 76, 18, 15, 135, "#402d22", "bold @ Georgia");
+      pen(
+        g,
+        "#8b4821",
+        "M35 74Q23 44 60 42Q107 22 127 62L117 85L104 88L91 74L64 78L44 93Z",
+      );
+      pen(
+        g,
+        "#d98b39",
+        "M30 66L50 44L60 80L45 86Z M51 42L89 34L87 72L64 74Z M97 38Q118 42 124 62L111 79L91 71Z",
+      );
+      pen(g, "#fed790", "M43 57L48 67M61 50Q70 44 78 47M101 46L111 58", 5);
+      g.restore();
+    },
+  );
   sign(
     -9.391,
     2.231,
@@ -123,7 +145,7 @@ function entrance(b) {
     Math.PI * 0.5,
     240,
     213,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       // Botanical print beside the bench, from the coffee-bar photograph.
       tile(g, 240, 213, "#405033");
       pen(g, "#493219", "M-5 171Q101 61 241 22M-5 202Q140 88 244 91", 8);
@@ -174,24 +196,31 @@ function entrance(b) {
     0,
     300,
     90,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 300, 90, "#0e6249");
       word(g, "ORDER HERE", 150, 45, 24, 241);
     },
     256,
   );
 }
-function tileAt(g, x, y, w, h, c) {
+function tileAt(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  c: string,
+) {
   g.fillStyle = c;
   g.fillRect(x, y, w, h);
 }
-export function society(b) {
+export function society(b: Build) {
   societyWalls(b.walls);
   const fence = floorWalls(b.walls.below(6.6), f);
-  const patch = (pts, h = 0.009, m = t.path) =>
+  const patch = (pts: number[][], h = 0.009, m = t.path) =>
     drape(
       b,
-      pts.map((q) => point(...q)),
+      pts.map((q) => point(...(q as [number, number]))),
       h,
       m,
     );
@@ -307,9 +336,18 @@ export function society(b) {
     0.013,
     t.path,
   );
-  const plan = (u, v, w, d, h, off, c, m) => {
+  const plan = (
+    u: number,
+    v: number,
+    w: number,
+    d: number,
+    h: number,
+    off: number,
+    c: number,
+    m: MeshStandardMaterial,
+  ) => {
     const [x, z] = f.point(u, v);
-    b.box(x, societyGrade(x, z) + off, z, w, h, d, c, f.angle, 0, 0, m);
+    b.box(x, societyGrade(x, z)! + off, z, w, h, d, c, f.angle, 0, 0, m);
   };
   const limestone = t.pebbled.clone();
   limestone.color.setRGB(2.632, 2.66, 2.76);
@@ -342,12 +380,12 @@ export function society(b) {
   }
   // The three bicycle hoops stand clear of both vestibules.
   for (const u of [8.581, 9.176, 9.771]) {
-    let prev;
+    let prev!: number[];
     for (let i = 0; i <= 12; i++) {
       const theta = (i * Math.PI) / 12,
         v = 1.833 + 0.428 * Math.cos(theta);
       const [x, z] = f.point(u, v),
-        p = [x, societyGrade(x, z) + 0.84 * Math.sin(theta), z];
+        p = [x, societyGrade(x, z)! + 0.84 * Math.sin(theta), z];
       if (prev) b.tube(prev, p, 0.048, 0xb7bbb9);
       prev = p;
     }

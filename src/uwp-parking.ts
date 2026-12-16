@@ -4,7 +4,7 @@ import { axlePlane, parkOnSlope } from "./parking-grade.ts";
 
 // First divider at the aisle, direction along the row, bay width,
 // number of stalls, signed depth (the shallow row is parallel parking).
-export const uwpRows = {
+export const uwpRows: Record<string, number[]> = {
   rail: [468.05, 240.95, -1.124, 2.642, 36, 5.526],
   parallel: [476.08, 240.48, -1.124, 6.04, 14, -2.352],
   laurel: [478.28, 226.58, 0.451, 2.659, 9, 5.457],
@@ -14,7 +14,11 @@ export const uwpRows = {
   commons: [551.73, 312.32, 0.2, 2.688, 11, 5.746],
 };
 
-export function bayPoint([x, z, a, w], i, d) {
+export function bayPoint(
+  [x, z, a, w]: number[],
+  i: number,
+  d: number,
+): [number, number] {
   return [
     x + i * w * Math.cos(a) + d * Math.sin(a),
     z - i * w * Math.sin(a) + d * Math.cos(a),
@@ -118,11 +122,18 @@ export function uwpBays() {
 // Divider stations in Seagram coordinates. Rows follow the long buildings
 // except for the parking strip between the rail corridor and Waterloo.
 const across = -Math.PI / 2;
-function row(u, v, angle, spacing, n, depth) {
+function row(
+  u: number,
+  v: number,
+  angle: number,
+  spacing: number,
+  n: number,
+  depth: number,
+): [number, number, number, number, number, number] {
   return [...seagramPoint(u, v), angle + 0.20718, spacing, n, depth];
 }
 // prettier-ignore
-export const courtRows = {
+export const courtRows: Record<string, [number, number, number, number, number, number]> = {
   west: row(-27.73,-89.93,-1.322,2.731,24,5.64),
   south: row(44.37,-22.33,0,2.771,9,-5.62),
   gallery: row(70.34,-120.91,across,2.779,13,5.43),
@@ -151,10 +162,10 @@ export const courtRows = {
 // Keep the broad lot northeast of Woolwich empty. The busiest rows are
 // the service side of the Commons, the west walk and the row at Beck.
 export function courtBays() {
-  const cars = [[], []];
+  const cars = [[] as any[], [] as any[]];
   // The University grade ends at z355 on the level Seagram apron.
-  const grade = (x, z) => eastGrade(x, z) ?? 0;
-  const add = (name, indexes) => {
+  const grade = (x: number, z: number) => eastGrade(x, z) ?? 0;
+  const add = (name: string, indexes: number[][]) => {
     const r = courtRows[name];
     for (const [i, paint, body = 0] of indexes) {
       const [x, z] = bayPoint(r, i + 0.5, r[5] * 0.5);

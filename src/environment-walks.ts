@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Point } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { offsetLine } from "./ring-paving.ts";
 import { environmentCut, site, ringAt, lower, spurStairs } from "./environment-grade.ts";
@@ -106,12 +109,12 @@ export const walkToPas = [
   [-86.91, 363.133],
 ];
 
-function hard(b, p, m = t.pavers, h = 0.002, holes = []) {
+function hard(b: Build, p: number[][], m = t.pavers, h = 0.002, holes: number[][][] = []) {
   site.draw(b, p, m, holes, h);
 }
-export function ribbon(b, p, w, m, h) {
+export function ribbon(b: Build, p: number[][], w: number, m: MeshStandardMaterial, h?: number) {
   // The original walks resume at the edge of each height field.
-  const end = ([x, z]) => {
+  const end = ([x, z]: number[]): [number, number] => {
     if (x > -81 && z > 364.65) z = 364.65;
     if (x > -26 && z > 350) x = -26;
     if (x >= -32 && z < 277) x = -32;
@@ -124,7 +127,7 @@ export function ribbon(b, p, w, m, h) {
     hard(b, [a[i - 1], a[i], c[i], c[i - 1]], m, h);
 }
 
-function riverSide(b) {
+function riverSide(b: Build) {
   // Walk on the Laurel Creek bank, linking the two marked crossings.
   const foot = [
     [-112.674, 241],
@@ -247,7 +250,7 @@ export const westPlots = [
     [-126.161, 329.769],
   ],
 ];
-function westFront(b) {
+function westFront(b: Build) {
   const gate = [
     [-108.311, 284.262],
     [-108.311, 293.945],
@@ -311,7 +314,7 @@ function westFront(b) {
   hard(b, north, t.pavers, 0.004);
 }
 
-function lane(b) {
+function lane(b: Build) {
   // Amber-edged path at the rain garden; one side returns to the bus stop.
   const fringe = t.clay;
   ribbon(b, walkToPas, 2.39, fringe, 0.002);
@@ -467,7 +470,7 @@ export const dorney = [
   [-26.237, 298.995],
   [-25.334, 304.597],
 ];
-function northFront(b) {
+function northFront(b: Build) {
   hard(b, drive, t.road, 0.014);
   hard(
     b,
@@ -621,7 +624,7 @@ function northFront(b) {
   );
 }
 
-function ecology(b) {
+function ecology(b: Build) {
   // EV1 south and the continuous asphalt return to the EV2 ramp.
   hard(
     b,
@@ -719,13 +722,13 @@ function ecology(b) {
 
 // Cut from the outside landing toward the court, following the same
 // four corners as the treads. Walk the south flight in reverse.
-function stairNotch({ at, width, run }, south) {
+function stairNotch({ at, width, run }: { at: (u: number, v: number) => Point; width: number; run: number }, south: boolean): [Point, Point, Point, Point] {
   const side = (south ? -width : width) / 2;
   const start = south ? run : 0, end = run - start;
   return [at(start, side), at(end, side), at(end, -side), at(start, -side)];
 }
 
-export function environmentWalks(b) {
+export function environmentWalks(b: Build) {
   // One continuous outer cut in the old lawn. Keep the asphalt and
   // building footprints out of the two separate banks completely.
   const [nw, ...edge] = environmentCut,

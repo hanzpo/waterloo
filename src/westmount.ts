@@ -1,3 +1,4 @@
+import type { ringPaving } from "./ring-paving.ts";
 import { westmountSections as sections } from "./westmount-survey.ts";
 import { interpolate } from "./ring-paving.ts";
 import { strip } from "./street-joins.ts";
@@ -5,14 +6,20 @@ import { strip } from "./street-joins.ts";
 // Positive offsets point to campus. Both carriageways share one set of
 // transverse sections. The surveyed islands can taper down to a nose
 // before opening out for the turn lane or crossing.
-function offset([, x, z, a], d) {
+function offset([, x, z, a]: number[], d: number): [number, number] {
   return [x + d * Math.cos(a), z - d * Math.sin(a)];
 }
-function tangent([, , , a], scale = 1) {
+function tangent([, , , a]: number[], scale = 1): [number, number] {
   return [scale * Math.sin(a), scale * Math.cos(a)];
 }
 
-function lane(ribbons, a, b, low, high) {
+function lane(
+  ribbons: any,
+  a: number[],
+  b: number[],
+  low: number,
+  high: number,
+) {
   const w = a[high] - a[low],
     v = b[high] - b[low];
   const width = Math.max(9, w, v);
@@ -50,7 +57,10 @@ const villageWalk = [
   [-569.71,-79.28],
 ];
 
-export function westmountRoads(ribbons, road) {
+export function westmountRoads(
+  ribbons: any,
+  road: (ribbons: any, p: any, t: any) => void,
+) {
   for (let i = 1; i < sections.length; i++) {
     const a = sections[i - 1],
       b = sections[i];
@@ -86,7 +96,7 @@ export function westmountRoads(ribbons, road) {
 
 // Interpolate along the same edges as the asphalt. The station value
 // keeps the dash pitch continuous through all the short chords of a bend.
-export function westmountAt(s, d) {
+export function westmountAt(s: number, d: number) {
   let k = 1;
   while (k < sections.length - 1 && sections[k][0] < s) k++;
   const a = sections[k - 1],
@@ -94,9 +104,9 @@ export function westmountAt(s, d) {
   return interpolate(offset(a, d), offset(b, d), (s - a[0]) / (b[0] - a[0]));
 }
 
-export function westmountPaint(finish) {
+export function westmountPaint(finish: ReturnType<typeof ringPaving>) {
   const { white, line, stripe, slab } = finish;
-  function run(from, to, d, width = 0.105) {
+  function run(from: number, to: number, d: number, width = 0.105) {
     const points = [westmountAt(from, d)];
     for (const row of sections)
       if (row[0] > from && row[0] < to) points.push(offset(row, d));
@@ -124,7 +134,7 @@ export function westmountPaint(finish) {
         [868, 1051],
       ],
     ],
-  ]) {
+  ] as [number, number[][]][]) {
     for (const [from, to] of intervals) {
       for (let s = from; s < to - 1; s += 12)
         run(s, Math.min(s + 3, to), 7.04 * side);
@@ -154,7 +164,8 @@ export function westmountPaint(finish) {
     [881, 2.69],
   ]) {
     const side = Math.sign(d);
-    const p = (x, z) => westmountAt(s + side * z, d - 0.74 * side * x);
+    const p = (x: number, z: number) =>
+      westmountAt(s + side * z, d - 0.74 * side * x);
     line(p(0, 2.34), p(0, -0.46), 0.215);
     line(p(-0.05, -0.4), p(0.72, -1.04), 0.215);
     slab([p(0.46, -0.24), p(1.21, -1.46), p(0.21, -1.53)], white, 0.025);
@@ -180,5 +191,5 @@ export function westmountPaint(finish) {
     [[-343.87, 460.43], [-341.68, 464.14], 0.132],
     [[-341.54, 459.16], [-339.36, 463.03], 0.132],
   ])
-    line(a, b, w);
+    line(a, b, w as number);
 }

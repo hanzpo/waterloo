@@ -1,7 +1,7 @@
 import { segments } from "./moderation.ts";
 import { chatLimit } from "./session.ts";
 
-function words(text) {
+function words(text: string) {
   const span = document.createElement("span");
   for (const part of segments(text)) {
     if (!part.hidden) span.append(part.text);
@@ -15,15 +15,25 @@ function words(text) {
   return span;
 }
 
-export function chatBox({ say, stop, resume, notify }) {
-  const box = document.getElementById("chat");
-  const log = box.querySelector("ol");
-  const form = box.querySelector("form");
-  const input = form.querySelector("input");
+export function chatBox({
+  say,
+  stop,
+  resume,
+  notify,
+}: {
+  say: (text: any) => string;
+  stop: () => void;
+  resume: () => void;
+  notify: (msg: any, time?: number) => void;
+}) {
+  const box = document.getElementById("chat")!;
+  const log = box.querySelector("ol")!;
+  const form = box.querySelector("form")!;
+  const input = form.querySelector("input")!;
   input.maxLength = chatLimit;
-  let fade;
-  function show(lines) {
-    box.classList.toggle("quiet", !lines && form.hidden);
+  let fade: ReturnType<typeof setTimeout>;
+  function show(lines: boolean) {
+    box.classList.toggle("quiet", (!lines && form.hidden) as boolean);
     clearTimeout(fade);
     if (lines && form.hidden)
       fade = setTimeout(() => box.classList.add("quiet"), 12000);
@@ -43,37 +53,37 @@ export function chatBox({ say, stop, resume, notify }) {
     show(true);
     resume();
   }
-  form.onsubmit = (e) => {
+  form.onsubmit = (e: any) => {
     e.preventDefault();
     const error = input.value.trim() && say(input.value);
     if (error) notify(error);
     close();
   };
-  input.onkeydown = (e) => {
+  input.onkeydown = (e: any) => {
     e.stopPropagation();
     if (e.code === "Escape") {
       e.preventDefault();
       close();
     }
   };
-  input.onkeyup = (e) => e.stopPropagation();
+  input.onkeyup = (e: any) => e.stopPropagation();
   input.onblur = () => {
     if (!form.hidden && !input.value.trim()) close();
   };
-  function append(line) {
+  function append(line: HTMLLIElement) {
     log.append(line);
-    while (log.children.length > 8) log.firstChild.remove();
+    while (log.children.length > 8) log.firstChild!.remove();
     show(true);
     return line;
   }
-  function add(name, text, mine) {
+  function add(name: string, text: string, mine?: any) {
     const line = document.createElement("li");
     const who = words(name);
     who.className = mine ? "name mine" : "name";
     line.append(who, words(text));
     return append(line);
   }
-  function event(text) {
+  function event(text: string) {
     const line = document.createElement("li");
     line.className = "event";
     line.textContent = text;

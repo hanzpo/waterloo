@@ -54,23 +54,23 @@ test("Contacts stop at walls and closed leaves and cannot cross a floor", () => 
 test("Only the nearest visible person reacts, on the correct side", () => {
   const p = new Player(),
     walls = new Walls();
-  const seen = [];
+  const seen: number[][] = [];
   startGesture(p, "punch", -1);
   const crowd = [1.08, 0.81, 0.56].map((z, i) => ({
     x: 0,
     y: 0,
     z,
     object: { visible: i !== 2 },
-    react: (side) => seen.push([i, side]),
+    react: (side: number) => seen.push([i, side]),
   }));
-  assert.ok(touchNearest(p, crowd, walls));
+  assert.ok(touchNearest(p, crowd as any, walls));
   assert.deepEqual(seen, [[1, 1]]);
 });
 
 test("A touch skips someone already reacting, a shove does not", () => {
   const p = new Player(),
     walls = new Walls();
-  const seen = [];
+  const seen: (string | number)[][] = [];
   startGesture(p, "shove", 1);
   const crowd = [0.9, 0.6].map((z, i) => ({
     x: 0,
@@ -79,7 +79,7 @@ test("A touch skips someone already reacting, a shove does not", () => {
     object: { visible: true },
     action: i ? "react" : null,
     react: () => seen.push(["react", i]),
-    stumble: (side, actor, strength) =>
+    stumble: (side: string | number, actor: any, strength: string | number) =>
       seen.push(["stumble", i, side, strength]),
   }));
   assert.ok(touchNearest(p, crowd, walls));
@@ -104,7 +104,7 @@ test("Animation events cannot select another participant, a floor or an arbitrar
     ["hit", 1],
     null,
   ])
-    assert.equal(validGesture(args, s), false);
+    assert.equal(validGesture(args!, s), false);
   p.state = "mount";
   assert.equal(validGesture(["gesture", 1], snapshot(p, "world")), false);
 });

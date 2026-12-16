@@ -25,7 +25,7 @@ export const pedestrians = [
   [106.435, 91.373, -2.04929, 2],
   [106.108, 91.7, -2.04929, 3],
 ];
-export const streetPlates = [
+export const streetPlates: [number, number, number, number, string][] = [
   [80.57546, 60.33444, 0.78248, 0, "University Ave W"],
   [78.29452, 63.05434, 0.98948, 1, "Seagram Dr"],
   [105.26344, 60.87007, 0.85977, 0, "University Ave W"],

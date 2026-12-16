@@ -1,3 +1,6 @@
+import type { Edge } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { curbRun } from "./curb-joins.ts";
 import {
   northRows,
@@ -7,13 +10,13 @@ import {
 } from "./north-grade.ts";
 import { interpolate, offsetLine } from "./ring-paving.ts";
 
-const y = ([x, z]) => northStreetGrade(x, z) ?? 0;
+const y = ([x, z]: [number, number]) => northStreetGrade(x, z) ?? 0;
 const column = northRows.map(([z]) => z);
 
 // Stalls are often only 70 mm wide. Clipping both triangles of each
 // line on every terrain diagonal creates long slivers. Walk the line
 // instead, keeping only the breaks where the surface actually bends.
-function stations(a, c, epsilon) {
+function stations(a: any, c: any, epsilon: number) {
   const [x, z] = a,
     dx = c[0] - x,
     dz = c[1] - z;
@@ -21,7 +24,7 @@ function stations(a, c, epsilon) {
   for (const r of northX) if ((x - r) * (c[0] - r) < 0) cuts.push((r - x) / dx);
   for (const s of column) if ((z - s) * (c[1] - s) < 0) cuts.push((s - z) / dz);
   cuts.sort((u, v) => u - v);
-  const points = [];
+  const points: number[] = [];
   for (let i = 1; i < cuts.length; i++) {
     const lo = cuts[i - 1],
       hi = cuts[i];
@@ -42,10 +45,10 @@ function stations(a, c, epsilon) {
   if (points.length === 2) return points;
   const high = points.map((r) => y(interpolate(a, c, r)));
   const keep = [0];
-  function span(l, r) {
+  function span(l: number, r: number) {
     const slope = (high[r] - high[l]) / (points[r] - points[l]);
     let error = epsilon,
-      split;
+      split!: number;
     for (let k = l + 1; k < r; k++) {
       const e = Math.abs(high[k] - high[l] - (points[k] - points[l]) * slope);
       if (e > error) {
@@ -62,13 +65,13 @@ function stations(a, c, epsilon) {
   return keep;
 }
 
-export function northernTrim(b, p, parking = false) {
-  function line(a, c, w, m = p.white, h = 0.025) {
+export function northernTrim(b: Build, p: any, parking = false) {
+  function line(a: number[], c: number[], w: number, m = p.white, h = 0.025) {
     const cuts = stations(a, c, 0.0028);
     const left = offsetLine([a, c], -w / 2),
       right = offsetLine([a, c], w / 2);
-    const lower = (r) => interpolate(left[0], left[1], r);
-    const upper = (r) => interpolate(right[0], right[1], r);
+    const lower = (r: number) => interpolate(left[0], left[1], r);
+    const upper = (r: number) => interpolate(right[0], right[1], r);
     let q = lower(0),
       r = upper(0);
     for (const u of cuts.slice(1)) {
@@ -84,9 +87,9 @@ export function northernTrim(b, p, parking = false) {
       r = top;
     }
   }
-  function curb(edge, side, back = 0.182) {
+  function curb(edge: any[], side: number, back = 0.182) {
     const closed = edge[0] === edge.at(-1);
-    function outline(d) {
+    function outline(d: number) {
       if (!closed) return offsetLine(edge, d * side);
       const extended = [edge.at(-2), ...edge, edge[1]];
       return offsetLine(extended, d * side).slice(1, -1);
@@ -98,10 +101,10 @@ export function northernTrim(b, p, parking = false) {
       : [-0.272, -0.012, 0.039, back, back + 0.003];
     const offsets = section.map(outline);
     const start = parking ? 1 : 2;
-    function cross(i, u, v) {
+    function cross(i: number, u: number, v: number) {
       const h = (edge[i - 1][2] ?? 0.104) * (1 - u) + (edge[i][2] ?? 0.104) * u;
-      const pts = [],
-        uv = [];
+      const pts: number[][] = [],
+        uv: number[][] = [];
       let s = 0;
       for (let k = 0; k < section.length; k++) {
         const col = offsets[k],
@@ -136,7 +139,7 @@ export function northernTrim(b, p, parking = false) {
       for (let n = 1; n < cuts.length; n++) {
         const u = cuts[n],
           next = cross(i, u, v + u * length);
-        const faces = [];
+        const faces: number[][][][] = [];
         for (let k = 1; k < section.length; k++)
           faces.push([
             [prev.pts[k - 1], next.pts[k - 1], next.pts[k], prev.pts[k]],

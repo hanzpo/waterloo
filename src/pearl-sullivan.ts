@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { groundShade } from "./ground-shade.ts";
 import { plazaSlab } from "./plaza-paving.ts";
 import { drape, roadLine } from "./paving.ts";
@@ -14,7 +16,7 @@ import { station, rotation, levels } from "./engineering-floor.ts";
 import { outlets } from "./directory.ts";
 import { textures } from "./build.ts";
 
-export function pearlSullivan(b, data) {
+export function pearlSullivan(b: Build, data: Campus) {
   engineeringCourts(b.raised(engineeringDatum), data);
   const [ground, second] = levels;
   const [x, z] = station(519, 924);
@@ -33,7 +35,7 @@ export function pearlSullivan(b, data) {
     [552, 707, ground, "Study in the atrium"],
     [488, 887, second, "Study in the Event Space"],
     [820, 655, second, "Study at Conrad"],
-  ]) {
+  ] as [number, number, number, string][]) {
     const [x, z] = station(u, v);
     b.actions.push({ x, z, y, building: "PSE", name });
   }
@@ -44,13 +46,13 @@ export function pearlSullivan(b, data) {
   engineeringConrad(b);
   engineeringTheatres(b);
   engineeringUpper(b);
-  function panel(u, v, y, ang, w, h, draw, res = 512) {
+  function panel(u: number, v: number, y: number, ang: number, w: number, h: number, draw: (g: any, w: any, h: any) => void, res = 512) {
     const [x, z] = station(u, v);
     const mesh = b.panel(x, y, z, w, h, rotation + ang, draw, res);
-    mesh.material.side = T.FrontSide;
+    (mesh.material as any).side = T.FrontSide;
     return mesh;
   }
-  panel(530, 965.39, engineeringDatum + 2.897, 0, 2.548, 0.334, (g, w, h) => {
+  panel(530, 965.39, engineeringDatum + 2.897, 0, 2.548, 0.334, (g: CanvasRenderingContext2D, w: number, h: number) => {
     g.fillStyle = "#412354";
     g.fillRect(0, 0, w, h);
     g.font = "bold 36px Arial";
@@ -65,7 +67,7 @@ export function pearlSullivan(b, data) {
     0,
     2.631,
     1.502,
-    (g, w, h) => {
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
       g.fillStyle = "#171721";
       g.fillRect(0, 0, w, h);
       g.fillStyle = "#2c3144";
@@ -101,9 +103,9 @@ export function pearlSullivan(b, data) {
 }
 // Exterior walks follow the expansion joints, inset beds and two parallel
 // paver strips in the aerial. Keep the road open between E7 and E6.
-function engineeringCourts(b, data) {
+function engineeringCourts(b: Build, data: Campus) {
   const world = b.raised(-engineeringDatum);
-  const rect = (u, r, v, s, h, finish) => {
+  const rect = (u: number, r: number, v: number, s: number, h: number, finish: T.MeshStandardMaterial) => {
     const p = [station(u, v), station(r, v), station(r, s), station(u, s)];
     if (s < 1400) return b.floor(p, h, finish);
     // The broad walk ends at the surveyed bank, where the concrete
@@ -115,7 +117,7 @@ function engineeringCourts(b, data) {
     color: 0x928575,
     roughness: 0.93,
   });
-  const joint = (u, v, a, c, h = 0.038) => {
+  const joint = (u: number, v: number, a: number, c: number, h = 0.038) => {
     const A = station(u, v),
       B = station(a, c);
     if (c < 1400) return b.line(A, B, h, 0.024, 0.004, 0x928575);
@@ -123,7 +125,7 @@ function engineeringCourts(b, data) {
     const dx = B[0] - A[0],
       dz = B[1] - A[1];
     const d = 0.012 / Math.hypot(dx, dz);
-    const offset = ([x, z], s) => [x + s * dz * d, z - s * dx * d];
+    const offset = ([x, z]: number[], s: number): [number, number] => [x + s * dz * d, z - s * dx * d];
     plazaSlab(
       world,
       [offset(A, 1), offset(B, 1), offset(B, -1), offset(A, -1)],
@@ -164,7 +166,7 @@ function engineeringCourts(b, data) {
       [station(r, v), station(r, s)],
       [station(r, s), station(u, s)],
       [station(u, s), station(u, v)],
-    ])
+    ] as [number, number][][])
       if (v > 1400) roadLine(world, a, d, 0.102, 0.183, 0.203, 0xc4bbaa);
       else b.line(a, d, 0.102, 0.183, 0.203, 0xc4bbaa);
   }

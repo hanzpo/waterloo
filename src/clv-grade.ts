@@ -1,3 +1,4 @@
+import type { MeshStandardMaterial } from "three";
 import { villageGrid } from "./clv-survey.ts";
 
 // These stations straddle the seam between campus and the streamed city.
@@ -8,7 +9,7 @@ export const lakeWest = -1600,
   lakeSouth = -400,
   lakeStep = 8;
 
-export function lakeGrade(x, z) {
+export function lakeGrade(x: number, z: number) {
   if (x < lakeWest || x > lakeEast || z < lakeNorth || z > lakeSouth) return;
   const sx = (x - lakeWest) / lakeStep,
     sz = (z - lakeNorth) / lakeStep;
@@ -26,7 +27,7 @@ export function lakeGrade(x, z) {
   );
 }
 
-export function lakeGround(b, grass) {
+export function lakeGround(b: any, grass: MeshStandardMaterial) {
   for (let j = 0; j < villageGrid.length - 1; j++) {
     const a = villageGrid[j],
       c = villageGrid[j + 1];

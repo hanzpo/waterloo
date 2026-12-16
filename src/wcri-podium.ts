@@ -28,13 +28,13 @@ export const gardenStairs = [
     10,
   ),
   flight(
-    [661.365, wcriGrade(661.365, -233.811), -233.811],
+    [661.365, wcriGrade(661.365, -233.811)!, -233.811],
     [661.365, terrace, -230.731],
     2.331,
     11,
   ),
   flight(
-    [679.874, wcriGrade(679.874, -169.992), -169.992],
+    [679.874, wcriGrade(679.874, -169.992)!, -169.992],
     [679.874, terrace, -171.341],
     2.675,
     3,
@@ -44,7 +44,7 @@ export const gazebo = Array.from({ length: 8 }, (_, i) => {
   const a = Math.PI / 8 + (i * Math.PI) / 4;
   return [679.827 + Math.cos(a) * 2.112, -203.687 + Math.sin(a) * 2.112];
 });
-export function podiumLevel(x, z) {
+export function podiumLevel(x: number, z: number) {
   if (x < 654.38 || x > 713.461 || z < -234.016 || z > -169.776) return;
   if (x < 681.392) {
     if (

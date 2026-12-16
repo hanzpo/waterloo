@@ -1,8 +1,10 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Frontage } from "./king-student-mesh.ts";
 import { steps } from "./king-north-sites.ts";
 import { board, entrance, gable, glass, monument, pier, plant, porch, shell, shutters, strip } from "./king-north-building.ts";
 
-export function parkway(ctx, ring) {
-  const sides = shell(ctx, ring, 6.13, (f, i, y, top) => {
+export function parkway(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 6.13, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, 0.27, "concrete");
     if ([12, 14, 15, 16, 18, 19].includes(i)) {
       glass(f, 0.27, 4.54, "silver");
@@ -33,8 +35,8 @@ export function parkway(ctx, ring) {
   monument(ctx, [2043.88, -1204.05], [2048.08, -1202.72], "ford", 6.4, 8.54, 0.62);
 }
 
-export function rover(ctx, ring) {
-  const sides = shell(ctx, ring, 7.78, (f, i, y, top) => {
+export function rover(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 7.78, (f: Frontage, i: number, y: number, top: number) => {
     if (i === 0 || i === 17 || i === 3) {
       glass(f, y, 4.08, "show", 5.11);
       strip(f, 4.08, top, "clad", 6, 0x626972);
@@ -61,8 +63,8 @@ export function rover(ctx, ring) {
   p.stop(0, p.length, 0, 0.15);
 }
 
-export function volvo(ctx, ring) {
-  const sides = shell(ctx, ring, 6.61, (f, i, y, top) => {
+export function volvo(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 6.61, (f: Frontage, i: number, y: number, top: number) => {
     if ([1, 2, 3, 4, 5, 8, 9].includes(i)) glass(f, y, top, "show", 5.55);
     else if (i === 0) {
       f.bays(0, 20.21, y, top, 4, 1, "clad");
@@ -82,8 +84,8 @@ export function volvo(ctx, ring) {
   monument(ctx, [2342.23, -2122.68], [2345.38, -2122.1], "volvo", 4.42, 6.13, 0.67);
 }
 
-export function honda(ctx, ring) {
-  const sides = shell(ctx, ring, 5.41, (f, i, y, top) => {
+export function honda(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 5.41, (f: Frontage, i: number, y: number, top: number) => {
     if (i === 5) {
       glass(f, y, 3.29, "silver", 4.94);
       strip(f, 3.29, top, "clad");
@@ -112,13 +114,13 @@ export function honda(ctx, ring) {
   monument(ctx, [2351.79, -2270.65], [2355.09, -2270.79], "h", 4.54, 7.79, 0.65);
 }
 
-export function suites(ctx, ring) {
-  const sides = shell(ctx, ring, 6.46, (f, i, y, top) => {
+export function suites(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 6.46, (f: Frontage, i: number, y: number, top: number) => {
     if (i === 7) glass(f, y, top, "office", 4.3, 2);
     else if (i === 11 || i === 13) strip(f, y, top, "hotel", 10, undefined, 2);
     else strip(f, y, top, "brick", 5.89);
   });
-  shell(ctx, steps.tower, 18.34, (f, i, y, top) => {
+  shell(ctx, steps.tower, 18.34, (f: Frontage, i: number, y: number, top: number) => {
     if (f.length > 12) strip(f, y, 15.56, "hotel", 9.9, undefined, 3);
     else strip(f, y, 15.56, "brick", 6, undefined, 2);
     strip(f, 15.56, top, "rib", 5.5, 0xe2c198);

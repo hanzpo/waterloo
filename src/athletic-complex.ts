@@ -15,7 +15,7 @@ export const athleticCut = [
   [42.64, -33.55],
 ].map(([u, v]) => athletic.point(u, v));
 
-function site(x, z) {
+function site(x: number, z: number): [number, number] | undefined {
   if (x < 1479 || x > 1621 || z < 190 || z > 285) return;
   const [u, v] = athletic.local(x, z);
   if (u < -54.7 || v < -52.14 || v > 40.14) return;
@@ -25,7 +25,7 @@ function site(x, z) {
   return [u, v];
 }
 
-export function athleticLevel(x, z) {
+export function athleticLevel(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -69,7 +69,7 @@ export function athleticLevel(x, z) {
   if (u >= 30 && v < 0.9 * (u - 29.31) - 52.14) return 0.054;
 }
 
-export function athleticName(x, z) {
+export function athleticName(x: number, z: number) {
   const p = site(x, z);
   if (!p) return "";
   const [u, v] = p;

@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import { iconFrame } from "./icon-grade.ts";
 import { axes } from "./plan.ts";
 
@@ -19,7 +20,7 @@ export const studio = {
   landing: -15.49, top: -13.36, start: -7.36, edge: 1.514, steps: 20,
 };
 
-export function amenityLift(tower) {
+export function amenityLift(tower: string): [number, number, number] {
   const { wall, side } = terraces[tower === "south" ? 1 : 0];
   return [
     ...iconFrame.point(wall + side * 1.79, passage),
@@ -27,7 +28,7 @@ export function amenityLift(tower) {
   ];
 }
 
-export function amenityHeight(x, z, y) {
+export function amenityHeight(x: number, z: number, y: number) {
   if (!(y > 22.4 && y < 31) || x < 608 || x > 638 || z < -365 || z > -279) return;
   const [u, v] = iconFrame.local(x, z);
   if (u < -26.248 || u > 25.085) {
@@ -49,6 +50,6 @@ export function amenityHeight(x, z, y) {
   return amenityLevel;
 }
 
-export function amenitiesAt(x, z, y) {
+export function amenitiesAt(x: number, z: number, y: number) {
   return amenityHeight(x, z, y) !== undefined;
 }

@@ -1,3 +1,4 @@
+import type { Player } from "./motion.ts";
 import { smoothstep } from "./ease.ts";
 import { delta } from "./motion.ts";
 import { point, cos, sin, heightAt } from "./island.ts";
@@ -11,7 +12,13 @@ import { northfieldReaders } from "./ion-northfield.ts";
 
 // The two stainless readers face arriving pedestrians. The central
 // machines are back to back, staggered along the length of the platform.
-function devices(stations, point, heightAt, sin, cos) {
+function devices(
+  stations: [number, number, boolean?][],
+  point: (s: any, r?: number) => [number, number],
+  heightAt: (s: number) => number,
+  sin: number,
+  cos: number,
+) {
   return stations.map(([s, side, machine = false]) => {
     const [x, z] = point(
       s + (machine ? 0 : 0.007 * side),
@@ -79,10 +86,10 @@ export const allReaders = [
 
 export const tapDuration = 0.94,
   contactTime = 0.536;
-export const tapWeight = (t) =>
+export const tapWeight = (t: number) =>
   smoothstep((t - 0.215) / 0.306) * smoothstep((tapDuration - t) / 0.305);
 
-export function readerAt(p, stops = allReaders) {
+export function readerAt(p: Player, stops = allReaders) {
   if (
     p.ion ||
     p.seated ||
@@ -93,7 +100,14 @@ export function readerAt(p, stops = allReaders) {
     p.speed > 3.3
   )
     return;
-  let closest,
+  let closest!: {
+      x: any;
+      z: any;
+      y: number;
+      nx: number;
+      nz: number;
+      machine: boolean;
+    },
     min = 1.44 ** 2;
   for (const r of stops) {
     const dx = p.x - r.x,
@@ -112,14 +126,24 @@ export function readerAt(p, stops = allReaders) {
 // Walk the last few centimetres, face the reader and bring the right
 // hand to the pad. Validate exactly when the card reaches it. Interrupting
 // the approach by travelling away cannot grant a ride or play a chime.
-export function tapCard(p, reader) {
+export function tapCard(
+  p: Player,
+  reader: {
+    machine: boolean;
+    x: number;
+    z: number;
+    y: number;
+    nx: number;
+    nz: number;
+  },
+) {
   if (!reader || readerAt(p, [reader]) !== reader) return false;
   return beginReach(p, reader);
 }
 
 // Callers with a wide accessible aisle can walk the player to a precise
 // point on a counter. Keep the platform's proximity rules in tapCard.
-export function beginReach(p, reader) {
+export function beginReach(p: Player, reader: any) {
   if (p.board || p.car || p.tap || p.action || p.air || p.down || p.seated)
     return false;
   const { nx, nz } = reader;
@@ -150,7 +174,12 @@ export function beginReach(p, reader) {
   return true;
 }
 
-export function advanceTap(p, dt, ground, accept) {
+export function advanceTap(
+  p: Player,
+  dt: number,
+  ground: (x: any, z: any, height?: number) => any,
+  accept: (a: any) => void,
+) {
   const a = p.tap;
   if (!a || dt <= 0) return;
   if (p.down || p.action === "react") {
@@ -192,4 +221,4 @@ export function advanceTap(p, dt, ground, accept) {
   if (old < at && a.t >= at) accept(a.reader);
   if (a.t >= a.span + (a.reader.duration ?? tapDuration) - 0.222) p.tap = null;
 }
-export const tapPhase = (a) => a.t - a.span + 0.222;
+export const tapPhase = (a: any) => a.t - a.span + 0.222;

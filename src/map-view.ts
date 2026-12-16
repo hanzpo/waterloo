@@ -3,7 +3,7 @@ import { cityExtent } from "./city-extent.ts";
 // Trail-side arrivals and the point to look at. These are outdoor
 // destinations, with no door or interior to add to the proximity menu.
 // prettier-ignore
-export const parkStops = [
+export const parkStops = ([
   ["EBY","Eby Farm playground",752.7,885.6,752,876],
   ["VIC","Victorian Gardens",968.9,951.5,970,927],
   ["TEN","Waterloo Tennis Club",852,652,851.7,648],
@@ -22,12 +22,12 @@ export const parkStops = [
   ["MILL","Grist Mill",979,1151,992,1158],
   ["GAZ","West gazebo",175,879,164,876],
   ["SPL","Splash pad",500,922.8,495,910],
-].map(([id, name, x, z, u, v, aliases]) => ({
+] as [string, string, number, number, number, number, string?][]).map(([id, name, x, z, u, v, aliases]) => ({
   id, name, x, z, aliases, angle: Math.atan2(x-u, z-v), parkStop: true,
 }));
 
 // prettier-ignore
-export const streetStops = [
+export const streetStops = ([
   ["KCI","Kitchener-Waterloo Collegiate and Vocational School",1825.9343,2775.2905,1819.706,2780.375,"KCI 787 King Street West Kitchener GRT 7 2542"],
   ["GRH","Grand River Hospital",1616.9023,2621.1128,1590.0889,2620.4614,"WRHN Midtown Waterloo Regional Health Network 835 King Street West Kitchener Mount Hope Pine Street GRT 4 7 16"],
   ["LMC","Landmark Cinemas Waterloo",-3207.90275,2372.67869,-3215.23603,2374.10134,"415 The Boardwalk Waterloo IMAX movie theatre"],
@@ -93,12 +93,12 @@ export const streetStops = [
   ["KNL","King and Northland",2227.437,-3017.617,2276.459,-3045.548,"King Street North Northland Road"],
   ["KBR","King and Bridge",2055.885,-3730.264,2049.273,-3759.528,"King Street North Bridge Street"],
   ["KMG","King and Martin Grove",1988.11,-3991.17,1983.69,-3966.98,"King Street North Martin Grove Road Highway 85 Bridge Street West Woolwich"],
-].map(([id, name, x, z, u, v, aliases]) => ({
+] as [string, string, number, number, number, number, string][]).map(([id, name, x, z, u, v, aliases]) => ({
   id, name, x, z, aliases, angle: Math.atan2(x-u, z-v), streetStop: true,
 }));
 
 // Each frame specifies a centre, width and height in metres.
-export const districts = {
+export const districts: Record<string, number[]> = {
   Campus: [48, -28, 1210, 1170],
   Plaza: [529, 103, 410, 313],
   Park: [572, 867, 1180, 908],
@@ -109,29 +109,35 @@ export const districts = {
   Area: [1030, -614, 4200, 7120],
 };
 
-export function mapView(width, height) {
+export function mapView(width: number, height: number) {
   const view = { width, height, x: 0, z: 0, scale: 1 };
   const [l, n, r, s] = cityExtent;
-  const bound = (v, a, b) => Math.max(a, Math.min(v, b));
+  const bound = (v: number, a: number, b: number) =>
+    Math.max(a, Math.min(v, b));
   function limit() {
     const dx = Math.min(width / (2 * view.scale), (r - l) / 2);
     const dz = Math.min(height / (2 * view.scale), (s - n) / 2);
     view.x = bound(view.x, l + dx, r - dx);
     view.z = bound(view.z, n + dz, s - dz);
   }
-  function fit(x, z, w, h) {
+  function fit(x: number, z: number, w: number, h: number) {
     view.x = x;
     view.z = z;
     view.scale = Math.min(width / w, height / h);
     limit();
   }
-  function at(u, v) {
+  function at(u: number, v: number) {
     return {
       x: view.x + (u - width / 2) / view.scale,
       z: view.z + (v - height / 2) / view.scale,
     };
   }
-  function move(point, u, v, scale = view.scale) {
+  function move(
+    point: { x: number; z: number },
+    u: number,
+    v: number,
+    scale = view.scale,
+  ) {
     view.scale = bound(
       scale,
       Math.min(width / (r - l), height / (s - n)),
@@ -141,7 +147,7 @@ export function mapView(width, height) {
     view.z = point.z - (v - height / 2) / view.scale;
     limit();
   }
-  function zoom(k, u = width / 2, v = height / 2) {
+  function zoom(k: number, u = width / 2, v = height / 2) {
     move(at(u, v), u, v, view.scale * k);
   }
   return Object.assign(view, { fit, at, move, zoom });
@@ -149,13 +155,30 @@ export function mapView(width, height) {
 
 // Pointer positions are CSS pixels. Hold the same map point under the
 // cursor on a wheel zoom, or under the midpoint on a two-finger zoom.
-export function mapGestures(canvas, view, refresh, pick) {
-  const fingers = new Map();
-  const local = (e) => {
+export interface Canvas {
+  getBoundingClientRect: () => { left: number; top: number };
+  setPointerCapture: () => void;
+  onpointerdown?: any;
+  onpointermove?: any;
+  onpointerup?: any;
+  onpointercancel?: any;
+  onlostpointercapture?: any;
+  onwheel?: any;
+  onkeydown?: any;
+}
+
+export function mapGestures(
+  canvas: Canvas,
+  view: any,
+  refresh: () => void,
+  pick: (...args: any[]) => any,
+) {
+  const fingers = new Map<any, [number, number]>();
+  const local = (e: any): [number, number] => {
     const box = canvas.getBoundingClientRect();
     return [e.clientX - box.left, e.clientY - box.top];
   };
-  const span = () => {
+  const span = (): [number, number, number] => {
     const [a, b] = fingers.values();
     return b
       ? [
@@ -165,20 +188,20 @@ export function mapGestures(canvas, view, refresh, pick) {
         ]
       : [...a, 1];
   };
-  let from, point, initial, drag;
+  let from: any, point: any, initial: any, drag: boolean;
   function anchor() {
     from = span();
     point = view.at(...from);
     initial = view.scale;
   }
-  canvas.onpointerdown = (e) => {
+  canvas.onpointerdown = (e: any) => {
     if (e.button !== 0 || fingers.size >= 2) return;
-    canvas.setPointerCapture(e.pointerId);
+    (canvas.setPointerCapture as any)(e.pointerId);
     fingers.set(e.pointerId, local(e));
     drag = fingers.size > 1;
     anchor();
   };
-  canvas.onpointermove = (e) => {
+  canvas.onpointermove = (e: any) => {
     if (!fingers.has(e.pointerId)) return;
     fingers.set(e.pointerId, local(e));
     const [u, v, d] = span();
@@ -190,12 +213,12 @@ export function mapGestures(canvas, view, refresh, pick) {
   canvas.onpointerup =
     canvas.onpointercancel =
     canvas.onlostpointercapture =
-      (e) => {
+      (e: any) => {
         if (!fingers.delete(e.pointerId)) return;
         if (fingers.size) anchor();
         else if (!drag && e.type === "pointerup") pick(...local(e));
       };
-  canvas.onwheel = (e) => {
+  canvas.onwheel = (e: any) => {
     e.preventDefault();
     const delta =
       e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? view.height : 1);
@@ -205,8 +228,8 @@ export function mapGestures(canvas, view, refresh, pick) {
     );
     refresh();
   };
-  canvas.onkeydown = (e) => {
-    const arrows = {
+  canvas.onkeydown = (e: any) => {
+    const arrows: Record<string, number[]> = {
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
       ArrowLeft: [-1, 0],

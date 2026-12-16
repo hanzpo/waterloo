@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Flight } from "./levels.ts";
 import * as T from "three";
 import { acousticTile } from "./acoustic.ts";
 import { PI, textures as t } from "./build.ts";
@@ -23,20 +25,23 @@ const side = PI / 2;
 // A door centred within the short, sometimes oblique, face of a room.
 // Direction A→B makes the added plaque face out into the public passage.
 export function serviceFront(
-  b,
-  a,
-  d,
-  fromA,
-  number,
-  label,
-  height,
+  b: Build,
+  a: number[],
+  d: number[],
+  fromA: number,
+  number: string,
+  label: string,
+  height: number,
   wood = 0xc89265,
   reverse = false,
 ) {
   const du = d[0] - a[0],
     dv = d[1] - a[1],
     w = Math.hypot(du, dv);
-  const at = (t) => [a[0] + (du * t) / w, a[1] + (dv * t) / w];
+  const at = (t: number): [number, number] => [
+    a[0] + (du * t) / w,
+    a[1] + (dv * t) / w,
+  ];
   const left = fromA - 0.497,
     right = fromA + 0.497;
   if (left > 0.001) partition(b, a, at(left), height);
@@ -53,7 +58,7 @@ export function serviceFront(
   );
   if (right < w - 0.001) partition(b, at(right), d, height);
 }
-export function centralHandrail(b, f, walls = b.walls) {
+export function centralHandrail(b: Build, f: Flight, walls = b.walls) {
   const { run, at, surface } = f;
   for (const u of [0.087, run - 0.098]) {
     const [x, z] = at(u, 0);
@@ -69,11 +74,17 @@ export function centralHandrail(b, f, walls = b.walls) {
   );
   walls.add([x, z], [u, v], 0.026, false);
 }
-function sidePanels(b, a, d, bottom, top) {
+function sidePanels(
+  b: Build,
+  a: number[],
+  d: number[],
+  bottom: number,
+  top: number,
+) {
   b.line(a, d, (top + bottom) / 2, 0.086, top - bottom, 0xc5c0b7);
   b.walls.add(a, d, 0.036, false);
 }
-export function servicePassage(b) {
+export function servicePassage(b: Build) {
   // 3808 is a narrow passage behind the small room alongside the lounge.
   // ICSN is in 3203. The return ahead leads past 3207A to the east landing.
   serviceFront(
@@ -148,7 +159,7 @@ export function servicePassage(b) {
   );
   b.walls.add([-27.22, -153.022], [-27.227, -148.64], 0.085);
 }
-export function eastTerrace(b) {
+export function eastTerrace(b: Build) {
   // The straight rails flanking the short flight rise in the opposite
   // direction from the second pair. The two ramps have separate rests.
   for (const f of [nestSteps, studySteps]) {
@@ -239,7 +250,7 @@ export function eastTerrace(b) {
 
 // The two UW views of the Nest look across a long maple counter and
 // black stools. The counter backs onto 3202 and stops before the ramp.
-export function nestCounter(b) {
+export function nestCounter(b: Build) {
   b.box(
     -26.699,
     1.451,

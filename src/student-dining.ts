@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Flight } from "./levels.ts";
 import { MeshStandardMaterial } from "three";
 import { canvas, PI, textures as t } from "./build.ts";
 import { axes } from "./plan.ts";
@@ -10,7 +12,7 @@ const side = PI / 2,
   rise = mainLevel - flock;
 const ash = 0x986844;
 const support = 0x2e2829;
-function room(b, l, n, r, s, height, finish) {
+function room(b: Build, l: number, n: number, r: number, s: number, height: number, finish: number) {
   b.box((l + r) / 2, height / 2, (n + s) / 2, r - l, height, s - n, finish);
   b.walls.rect((l + r) / 2, (n + s) / 2, r - l, s - n);
 }
@@ -18,7 +20,7 @@ function room(b, l, n, r, s, height, finish) {
 // The two entries have a top landing in the Great Hall. A pair of
 // varnished folding screens stack to the sides, with the recessed
 // handrails, document frames and charcoal brick continuing down.
-function passage(b, f) {
+function passage(b: Build, f: Flight) {
   const { width, run, steps } = f,
     [start, v] = f.at(0, 0);
   const d = run / steps,
@@ -55,7 +57,7 @@ function passage(b, f) {
   spot(b, start - 0.354, 3.993, v);
   for (const s of [-1, 1]) {
     const z = v + s * width * 0.5;
-    const at = (h) => [start + 0.165, h, z - 0.108 * s];
+    const at = (h: number): [number, number, number] => [start + 0.165, h, z - 0.108 * s];
     const a = [start + 0.031, z],
       c = [start + run + 0.31, z];
     b.wall(s < 0 ? a : c, s < 0 ? c : a, 0, 4.49, brick);
@@ -152,9 +154,9 @@ function passage(b, f) {
 
 // The Wing 1123 photo shows ebonized slat backs and broad square tops.
 // A stool needs open space below the seat, including between the rungs.
-function highSeat(b, x, z, a) {
+function highSeat(b: Build, x: number, z: number, a: number) {
   const { point } = axes(x, z, a);
-  const slat = (u, y, v, w, h, d, c) => {
+  const slat = (u: number, y: number, v: number, w: number, h: number, d: number, c: number) => {
     const [X, Z] = point(u, v);
     b.box(X, y, Z, w, h, d, c, a);
   };
@@ -169,7 +171,7 @@ function highSeat(b, x, z, a) {
   for (const u of [-0.097, 0, 0.097])
     slat(u, 0.949, -0.185, 0.024, 0.359, 0.025, support);
 }
-function highTable(b, x, z, count) {
+function highTable(b: Build, x: number, z: number, count: number) {
   const span = count * 0.686,
     top = 1.029;
   b.box(x, top - 0.052, z, span + 0.023, 0.097, 1.121, ash);
@@ -199,8 +201,8 @@ function highTable(b, x, z, count) {
 }
 // Closed service entries are opaque artwork flush to their walls. The
 // dedicated sheet includes the frames, room numbers, levers and plates.
-function serviceDoors(b) {
-  const doors = [
+function serviceDoors(b: Build) {
+  const doors: [number, number, number, number, string, number?][] = [
     [14.978, -9.176, 1.044, -side, "1529", rise],
     [14.978, 10.138, 1.037, -side, "1533", rise],
     [20.634, -2.713, 1.027, side, "1812"],
@@ -274,7 +276,7 @@ function serviceDoors(b) {
   }
 }
 
-function lowerSpine(b) {
+function lowerSpine(b: Build) {
   // 1812 / 1813 back onto the hall bulletin wall. Both remain closed.
   // Their plinth drops to the same floor as the passage to 1535.
   b.box(17.806, rise * 0.5, -0.233, 5.656, rise, 13.844, 0xb9ad9b);
@@ -305,7 +307,7 @@ function lowerSpine(b) {
   b.walls.add([14.971, 8.967], [14.971, 12.832]);
 }
 
-function lounge(b) {
+function lounge(b: Build) {
   // Long tables sit to one side of the direct route out to the patio.
   // The east service island returns along the short leg in 1123C.
   const floor = t.wood.clone();
@@ -386,7 +388,7 @@ function lounge(b) {
   b.sign(33.765, 1.927, -14.821, 0.698, 0.208, -side, "EXIT", "#a32921");
 }
 
-function cafe(b) {
+function cafe(b: Build) {
   // The counter on 01 runs across 1124A. Keep both ends of the room
   // connected below it, from the service passage to the east door.
   b.floor(rectangle(18.903, 17.497, 34.836, 28.403), 0.009, t.terrazzo);
@@ -479,7 +481,7 @@ function cafe(b) {
   b.sign(34.715, 2.308, 20.326, 0.602, 0.243, -side, "EXIT", "#a32921");
 }
 
-export function dining(hall) {
+export function dining(hall: Build) {
   const b = hall.raised(flock - mainLevel);
   b.floor(eastPlate, 0, t.quartz);
   lowerSpine(b);

@@ -1,3 +1,6 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
+import type { Flight } from "./levels.ts";
 import { flight } from "./levels.ts";
 import { onPlan } from "./plan.ts";
 import {
@@ -12,7 +15,14 @@ import { lectureHeight } from "./environment-three-seating.ts";
 export { ev3Floors, ev3Doors };
 export { ev3SeatNear } from "./environment-three-seating.ts";
 const [g, m, t, f] = ev3Floors;
-const turf = (x, z, l, n, r, s) => x >= l && x <= r && z >= n && z <= s;
+const turf = (
+  x: number,
+  z: number,
+  l: number,
+  n: number,
+  r: number,
+  s: number,
+) => x >= l && x <= r && z >= n && z <= s;
 // The main stair begins alongside 1403B. Both straight flights are
 // interrupted by a level turn visible under the steel stringers.
 // Only the last storey doubles back across the void, clear of the
@@ -38,8 +48,8 @@ export const bridges = [
 ];
 // Beyond the old brick wall the freestanding egress stair has a blind
 // return opposite EV2 floor 02. It never opens onto that corridor.
-export const escapeStairs = [],
-  escapeDecks = [];
+export const escapeStairs: Flight[] = [],
+  escapeDecks: number[][] = [];
 for (let i = 0; i < 3; i++) {
   const bottom = ev3Floors[i],
     top = ev3Floors[i + 1];
@@ -86,8 +96,14 @@ export const posts = [
   [-85.738, 306.423],
   [-78.691, 306.382],
 ];
-function stairHeight(x, z, y, stairs, decks) {
-  let best,
+function stairHeight(
+  x: number,
+  z: number,
+  y: any,
+  stairs: Flight[],
+  decks: number[][],
+) {
+  let best!: number,
     lim = 0.681;
   for (const p of stairs) {
     const v = p.tread(x, z);
@@ -106,7 +122,7 @@ function stairHeight(x, z, y, stairs, decks) {
     }
   return best;
 }
-function storey(y) {
+function storey(y: any) {
   return y >= (f + t) * 0.5
     ? 3
     : y >= (m + t) * 0.5
@@ -115,14 +131,19 @@ function storey(y) {
         ? 1
         : 0;
 }
-export function ev3Level(x, z, y = 0) {
+export function ev3Level(x: number, z: number, y: number | Matrix4 = 0) {
   if (!turf(x, z, -113.18, 284.102, -69.387, 360.393)) return;
   if (turf(x, z, -76.997, 353.07, -73.401, 360.337)) {
     const level = stairHeight(x, z, y, escapeStairs, escapeDecks);
     if (level !== undefined) return level;
     return ev3Floors[storey(y)];
   }
-  if (y > t - 1.051 && y < t + 1.103 && turf(x, z, ...terrace)) return t;
+  if (
+    (y as number) > t - 1.051 &&
+    (y as number) < t + 1.103 &&
+    turf(x, z, ...(terrace as [number, number, number, number]))
+  )
+    return t;
   if (turf(x, z, -97.1, 300.48, -78.202, 306.113)) {
     const level = stairHeight(x, z, y, atriumStairs, bridges);
     if (level !== undefined) return level;
@@ -133,12 +154,13 @@ export function ev3Level(x, z, y = 0) {
   if (n === 0) return lectureHeight(x, z);
   return ev3Floors[n];
 }
-export function ev3Location(x, z, y = 0) {
+export function ev3Location(x: number, z: number, y = 0) {
   if (ev3Level(x, z, y) === undefined) return;
   if (turf(x, z, -77.074, 353.11, -73.41, 360.353)) return "EV3 · Stair 5";
-  if (turf(x, z, ...terrace)) return "Environment 3 · Green roof";
+  if (turf(x, z, ...(terrace as [number, number, number, number])))
+    return "Environment 3 · Green roof";
   const n = storey(y);
-  let room;
+  let room!: string;
   if (z < 300.479) {
     if (n === 0) {
       if (z < 297.837 && x < -95.627) return "Ev3rgreen Café";
@@ -163,7 +185,7 @@ export function ev3Location(x, z, y = 0) {
     return "Environment 3 · Atrium";
   return "Environment 3 · Floor " + (n + 1);
 }
-function edge(walls, f, sign) {
+function edge(walls: Walls, f: Flight, sign: number) {
   const count = Math.ceil(f.run / 0.65);
   for (let i = 0; i < count; i++) {
     const a = (i / count) * f.run,
@@ -176,7 +198,7 @@ function edge(walls, f, sign) {
       .add(f.at(a, h), f.at(r, h), 0.035);
   }
 }
-export function ev3Walls(walls) {
+export function ev3Walls(walls: Walls) {
   const layers = ev3Floors.map((y, i) =>
     walls.between(y - 0.372, (ev3Floors[i + 1] ?? 16.004) - 0.381),
   );

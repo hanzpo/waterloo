@@ -1,13 +1,14 @@
+import type { Build } from "./build.ts";
 import * as T from "three";
 import { PI, textures as t } from "./build.ts";
 
 // The rose and its lever are one casting in the renderer. A half-turn
 // around the spindle gives the other hand without negative-scale normals.
-function latchSet(far) {
-  const points = [],
-    indices = [];
+function latchSet(far: boolean) {
+  const points: number[] = [],
+    indices: number[] = [];
   const n = far ? 3 : 5;
-  function ring(i, x, y, z) {
+  function ring(i: number, x: number, y: number, z: number) {
     const j = (points.length / 3) % n;
     points.push(x, y, z);
     if (!i) return;
@@ -59,7 +60,7 @@ function latchSet(far) {
   // The rear face of the rose is buried in the door. The distant
   // profile keeps the front disc flush with the shank.
   const sides = far ? 6 : 9;
-  function disc(z) {
+  function disc(z: number) {
     const first = points.length / 3;
     for (let j = 0; j < sides; j++) {
       const angle = (2 * PI * j) / sides;
@@ -93,7 +94,15 @@ function latchSet(far) {
 }
 const leverMesh = latchSet(false);
 leverMesh.userData.furnitureLod = latchSet(true);
-export function handle(b, x, y, z, angle, hand, metal = 0xb8b4ab) {
+export function handle(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  angle: number,
+  hand: number,
+  metal = 0xb8b4ab,
+) {
   b.shape(
     leverMesh,
     x,
@@ -113,7 +122,26 @@ export function handle(b, x, y, z, angle, hand, metal = 0xb8b4ab) {
 // A sealed, non-public room front. x,z lie at the finished wall face.
 // Leave a real clear gap of width × height in the surrounding wall.
 // Doors providing passage use hingedLeaves and their own collision.
-export function roomFront(b, x, z, angle, opts = {}) {
+export interface Opts {
+  width: number;
+  hand?: number;
+  paint: number;
+  frame: number;
+  inset?: number;
+  kick?: boolean;
+  height?: number;
+  exit?: boolean;
+  metal?: number;
+  finish?: T.MeshStandardMaterial;
+}
+
+export function roomFront(
+  b: Build,
+  x: any,
+  z: any,
+  angle: any,
+  opts: Opts = {} as any,
+) {
   const {
     width = 1.013,
     height = 2.159,
@@ -126,11 +154,23 @@ export function roomFront(b, x, z, angle, opts = {}) {
     exit = false,
     room,
     finish = t.painted,
-  } = opts;
+  } = opts as any;
   const left = Math.cos(angle),
     front = Math.sin(angle);
-  const at = (u, d) => [x + left * u + front * d, z - front * u + left * d];
-  const box = (u, y, d, w, h, f, c, m) => {
+  const at = (u: number, d: number): [number, number] => [
+    x + left * u + front * d,
+    z - front * u + left * d,
+  ];
+  const box = (
+    u: number,
+    y: number,
+    d: number,
+    w: number,
+    h: number,
+    f: number,
+    c: number,
+    m?: T.MeshStandardMaterial,
+  ) => {
     const [a, v] = at(u, d);
     b.box(a, y, v, w, h, f, c, angle, 0, 0, m);
   };

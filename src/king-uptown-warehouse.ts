@@ -1,3 +1,5 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { garage, garageEntry } from "./king-uptown-grade.ts";
 import { picnic, warehouseRail } from "./king-uptown-tables.ts";
 import { beam } from "./king-uptown-terrace.ts";
@@ -7,7 +9,7 @@ const floor = garageEntry.floor;
 
 const steel = 0x343232;
 
-function bench(f, t, d, u, terrace) {
+function bench(f: Frontage, t: Frontage, d: number, u: number, terrace: boolean) {
   f.box(d - 1.11, d + 1.11, floor + 0.696, floor + 0.763, u - 0.38, u + 0.38, "table", "table", true);
   f.stop(d - 0.92, d + 0.92, u, 0.347, 0, floor + 0.77);
   for (const v of [u - 0.708, u + 0.708]) {
@@ -26,7 +28,7 @@ function bench(f, t, d, u, terrace) {
   }
 }
 
-function planter(g, a, b) {
+function planter(g: FrontageMesh, a: Point, b: Point) {
   const f = g.face(a, b), n = Math.ceil(f.length / 1.22);
   f.bays(0, f.length, 0.011, 0.85, n, 1, "star", 0.27);
   f.bays(f.length, 0, 0.011, 0.85, n, 1, "table", -0.27);
@@ -38,7 +40,7 @@ function planter(g, a, b) {
   f.stop(0.12, f.length - 0.12, 0, 0.285, 0, 0.91);
 }
 
-function awning(g, f, l, r, back, front, color) {
+function awning(g: FrontageMesh, f: Frontage, l: number, r: number, back: number, front: number, color: number) {
   const top = 3.55, low = 3.19;
   g.quad(p(l, front), p(r, front), p(r, back), p(l, back), low, top, "cloth", color);
   g.quad(p(r, front), p(l, front), p(l, back), p(r, back), low - 0.126, top - 0.126, "cloth", color);
@@ -55,9 +57,9 @@ function awning(g, f, l, r, back, front, color) {
   }
 }
 
-function lights(g, detail, d) {
+function lights(g: FrontageMesh, detail: FrontageMesh, d: number) {
   const f = g.face(p(0, 0), p(1, 0)), t = detail.face(p(0, 0), p(1, 0));
-  const h = (i) => 3.41 + (i - 5) ** 2 * 0.033;
+  const h = (i: number) => 3.41 + (i - 5) ** 2 * 0.033;
   f.box(-15.94, -15.84, floor - 0.02, h(0) + 0.07, d - 0.05, d + 0.05, steel, steel, true);
   f.stop(-15.89, -15.89, d, 0.088);
   for (let i = 0; i < 10; i++) {
@@ -69,7 +71,7 @@ function lights(g, detail, d) {
   }
 }
 
-function terrace(g, detail) {
+function terrace(g: FrontageMesh, detail: FrontageMesh) {
   const a = p(warehouseRail, -4.18), b = p(warehouseRail, -18.84);
   const f = g.face(a, b), t = detail.face(a, b);
   f.box(0, f.length, 1.018, 1.079, -0.034, 0.034, steel, steel, true);
@@ -85,7 +87,7 @@ function terrace(g, detail) {
   }
 }
 
-export function warehousePatios(g, detail, f, ring) {
+export function warehousePatios(g: FrontageMesh, detail: FrontageMesh, f: Frontage, ring: any[]) {
   const a = p(0.9244, 0.48839), b = p(17.09654, 0.72523), c = p(19.62119, 0.76102);
   const end = p(16.46, 0.71591);
   // The original OSM corner clips 1.84 m from the public walk.

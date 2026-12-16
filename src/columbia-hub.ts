@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { ringPaving } from "./ring-paving.ts";
 import { textures as t } from "./build.ts";
 import { planWalls } from "./plan-walk.ts";
 import { layers as south } from "./columbia-hub-walls.ts";
@@ -31,7 +33,7 @@ export const hubHedges = [
 ];
 const pitch = 2.735;
 const rear = -540.083;
-const rowX = (i) => 788.34 + 0.023 * pitch * i;
+const rowX = (i: number) => 788.34 + 0.023 * pitch * i;
 export function hubBays() {
   const parked = [[], []];
   const paint = [
@@ -52,10 +54,17 @@ export function hubBays() {
   return parked;
 }
 
-export function hubGrounds(b, p) {
+export function hubGrounds(b: Build, p: ReturnType<typeof ringPaving>) {
   planWalls(b.walls, south);
   planWalls(b.walls, square);
-  const patch = (l, r, n, s, m = t.path, h = 0.019) =>
+  const patch = (
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    m = t.path,
+    h = 0.019,
+  ) =>
     p.slab(
       [
         [l, n],

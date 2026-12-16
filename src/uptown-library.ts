@@ -14,8 +14,8 @@ const lobby = 0.16;
 const landing = 3.82;
 const collection = 4.544;
 
-let pavement;
-function precinct(x, z) {
+let pavement: (s: number, d: number) => any;
+function precinct(x: number, z: number) {
   if (x < 997 || x > 1296 || z < 1140 || z > 1353) return;
   pavement ??= floorSurvey(
     survey.map(([a, b, y]) => [1000 + a / 200, 1140 + b / 200, y / 1000]),
@@ -34,7 +34,7 @@ function precinct(x, z) {
   );
 }
 
-export function libraryLevel(x, z, height) {
+export function libraryLevel(x: number, z: number, height: any) {
   if (x >= 1110 && x <= 1185 && z >= 1184 && z <= 1229) {
     const [u, v] = library.local(x, z);
     // A short flight from Albert Street is already above the lower lobby.
@@ -63,7 +63,7 @@ export function libraryLevel(x, z, height) {
   return precinct(x, z);
 }
 
-export function libraryName(x, z) {
+export function libraryName(x: number, z: number) {
   if (x >= 1041 && x <= 1081 && z >= 1265 && z <= 1322) {
     const [u, v] = knox.local(x, z);
     if (onPlan(u, v, knoxFloor)) return "Knox Presbyterian Church";

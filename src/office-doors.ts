@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import {
   BufferGeometry,
   DoubleSide,
@@ -11,16 +12,16 @@ import { pane } from "./door-joinery.ts";
 
 // A room schedule may be drawn before or after the corridor. Keep the two
 // together only until Build.finish(), including views with a local datum.
-const schedules = new WeakMap();
+const schedules = new WeakMap<(() => void)[], Map<any, any>>();
 
-function schedule(b, y) {
+function schedule(b: Build, y: number) {
   const key = b.beforeFinish;
   let levels = schedules.get(key);
   if (!levels) {
     schedules.set(key, (levels = new Map()));
     key.push(() => {
       schedules.delete(key);
-      for (const floor of levels.values()) drawFloor(floor);
+      for (const floor of levels!.values()) drawFloor(floor);
     });
   }
   const level = Math.round((y + b.datum) * 1000);
@@ -28,7 +29,14 @@ function schedule(b, y) {
   return levels.get(level);
 }
 
-export function partitionRun(b, A, B, y, thickness, draw) {
+export function partitionRun(
+  b: Build,
+  A: number[],
+  B: number[],
+  y: number,
+  thickness: number,
+  draw: (a: any, c: any, lintel: any) => void,
+) {
   const dx = B[0] - A[0],
     dz = B[1] - A[1];
   const length = Math.hypot(dx, dz);
@@ -45,12 +53,12 @@ export function partitionRun(b, A, B, y, thickness, draw) {
 }
 
 export function office(
-  b,
-  x,
-  y,
-  z,
-  angle,
-  label,
+  b: Build,
+  x: number | string,
+  y: number,
+  z: number | string,
+  angle: number | number[][] | number[],
+  label: string | number | null,
   width = 1.036,
   paint = 0xd3b28c,
 ) {
@@ -62,11 +70,11 @@ const head = 2.234,
 
 // Older survey marks are on the corridor face, some are on the axis.
 // Project them onto an unbroken run, never across a passable doorway.
-function locate(runs, door) {
+function locate(runs: any, door: any) {
   const { x, z, angle, width } = door;
   const c = Math.cos(angle),
     s = Math.sin(angle);
-  let best,
+  let best!: { run: any; d: number },
     error = Infinity;
   for (const run of runs) {
     if (Math.abs(run.u * s + run.v * c) > 0.003) continue;
@@ -82,7 +90,7 @@ function locate(runs, door) {
   return best;
 }
 
-function drawFloor({ runs, doors }) {
+function drawFloor({ runs, doors }: { runs: any; doors: any }) {
   for (const door of doors) {
     const match = locate(runs, door);
     if (!match) {
@@ -94,7 +102,7 @@ function drawFloor({ runs, doors }) {
   }
   for (const run of runs) {
     let start = 0;
-    for (const { door, d } of run.cuts.sort((a, b) => a.d - b.d)) {
+    for (const { door, d } of run.cuts.sort((a: any, b: any) => a.d - b.d)) {
       const left = d - door.width / 2,
         right = d + door.width / 2;
       if (left < start - 0.001) {
@@ -113,16 +121,16 @@ function drawFloor({ runs, doors }) {
 // One folded lining with two stops. The outer faces sit inside the cut,
 // the returns run through to the room and there is no hidden wall panel.
 function lining() {
-  const vertices = [],
-    index = [];
-  const quad = (...p) => {
+  const vertices: number[] = [],
+    index: number[] = [];
+  const quad = (...p: number[][]) => {
     const k = vertices.length / 3;
     for (const a of p) vertices.push(...a);
     index.push(k, k + 1, k + 2, k, k + 2, k + 3);
   };
   for (const side of [-1, 1]) {
     const z = side * 0.493;
-    const rail = (a, c, h, top) =>
+    const rail = (a: number, c: number, h: number, top: number) =>
       quad(
         [a * side, h, z],
         [c * side, h, z],
@@ -153,7 +161,7 @@ const frame = lining();
 const lite = panelSection(0.106, 0.322, 0.519, 0.866);
 lite.g.name = "Office leaf";
 
-let privacy;
+let privacy: MeshStandardMaterial;
 function privacyGlass() {
   if (privacy) return privacy;
   // The rolled bead and gasket share the glass UV rectangle. A narrow
@@ -180,10 +188,33 @@ function privacyGlass() {
   return privacy;
 }
 
-function setDoor({ b, y, angle, width, label, paint }, x, z, depth) {
+function setDoor(
+  {
+    b,
+    y,
+    angle,
+    width,
+    label,
+    paint,
+  }: {
+    b: Build;
+    y: number;
+    angle: number;
+    width: number;
+    label: string;
+    paint: any;
+  },
+  x: number,
+  z: number,
+  depth: number,
+) {
   const c = Math.cos(angle),
     s = Math.sin(angle);
-  const at = (u, h, d) => [x + c * u + s * d, y + h, z - s * u + c * d];
+  const at = (u: number, h: number, d: number): [number, number, number] => [
+    x + c * u + s * d,
+    y + h,
+    z - s * u + c * d,
+  ];
   const lift = label === "LIFT";
   const height = lift ? liftHead : head;
   b.shape(
@@ -254,7 +285,7 @@ function setDoor({ b, y, angle, width, label, paint }, x, z, depth) {
     const paneAt = at(u + side * leaf * (lite.u - 0.5), top * lite.v, offset);
     pane(
       b,
-      ...paneAt,
+      ...(paneAt as [any, any, any]),
       leaf * lite.width,
       top * lite.height,
       privacyGlass(),
@@ -263,13 +294,17 @@ function setDoor({ b, y, angle, width, label, paint }, x, z, depth) {
     );
     handle(
       b,
-      ...at(u - side * leaf * 0.397, 1.002, offset + 0.0215),
+      ...(at(u - side * leaf * 0.397, 1.002, offset + 0.0215) as [
+        any,
+        any,
+        any,
+      ]),
       angle,
       side,
     );
     pane(
       b,
-      ...at(u, 0.124, offset + 0.023),
+      ...(at(u, 0.124, offset + 0.023) as [any, any, any]),
       leaf - 0.017,
       0.195,
       t.zinc,

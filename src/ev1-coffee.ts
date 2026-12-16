@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { outlets } from "./directory.ts";
 import { pane } from "./door-joinery.ts";
 import { textures as t } from "./build.ts";
@@ -11,7 +12,7 @@ const ink = 0x252827,
   cream = 0xefe5d0;
 const E = Math.PI / 2,
   W = -E;
-function chalkMenu(b) {
+function chalkMenu(b: Build) {
   b.box(-54.926, one + 1.939, 313.621, 0.064, 1.156, 2.344, beech);
   b.panel(-54.888, one + 1.941, 313.621, 2.276, 1.102, E, (g, w, h) => {
     g.fillStyle = "#202827";
@@ -38,7 +39,7 @@ function chalkMenu(b) {
     });
   });
 }
-function shop(b) {
+function shop(b: Build) {
   const x = -53.332,
     y = one;
   b.box(-54.991, y + 1.601, 312.716, 0.082, 3.196, 4.572, 0xb9974b);
@@ -136,11 +137,27 @@ function shop(b) {
   obstacle(b, x, y, 312.912, 0.836, 3.991, 1.215);
   obstacle(b, -54.733, y, 312.553, 0.806, 4.347, 1.077);
 }
-function sofa(b, { x, y, z, a, width }) {
+function sofa(
+  b: Build,
+  {
+    x,
+    y,
+    z,
+    a,
+    width,
+  }: { x: number; y: number; z: number; a: number; width: number },
+) {
   const c = Math.cos(a),
     s = Math.sin(a);
-  const box = (u, h, v, w, H, d, m) =>
-    b.box(x + c * u + s * v, y + h, z - s * u + c * v, w, H, d, m, a);
+  const box = (
+    u: number,
+    h: number,
+    v: number,
+    w: number,
+    H: number,
+    d: number,
+    m: number,
+  ) => b.box(x + c * u + s * v, y + h, z - s * u + c * v, w, H, d, m, a);
   box(0, 0.219, 0, width, 0.314, 0.879, 0x222824);
   box(0, 0.588, -0.307, width - 0.018, 0.804, 0.267, 0x252626);
   for (const j of [-1, 1]) {
@@ -175,7 +192,7 @@ function sofa(b, { x, y, z, a, width }) {
     0.883,
   );
 }
-function lounge(b) {
+function lounge(b: Build) {
   b.box(-35.874, one + 1.818, 309.331, 0.046, 3.632, 6.556, 0xb7c17f);
   // Carry the opening through the green finish above the two entrance leaves.
   for (const [l, r, h] of [
@@ -277,7 +294,7 @@ function lounge(b) {
   obstacle(b, -46.096, one, 308.447, 0.829, 2.479, 0.587);
   deskBike(b, -36.447, one, 309.621, Math.PI);
 }
-export function studentSpaces(b) {
+export function studentSpaces(b: Build) {
   const store = outlets.EV1[0];
   b.actions.push({
     building: "EV1",

@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { detail, sign, rect } from "./health-detail.ts";
 import { chairShell, chairSled } from "./student-chair.ts";
@@ -17,12 +18,39 @@ const dark = 0x23282d,
   oak = 0xbf976b,
   cherry = 0x90563c,
   cream = 0xe0d9c9;
-function table(b, { x, z, floor: y, width: w, depth: d, style, angle: a }) {
-  const box = (u, h, v, W, H, D, m) =>
+function table(
+  b: Build,
+  {
+    x,
+    z,
+    floor: y,
+    width: w,
+    depth: d,
+    style,
+    angle: a,
+  }: {
+    x?: number;
+    z?: number;
+    floor?: number;
+    width?: number;
+    depth?: number;
+    style?: string;
+    angle?: number;
+  },
+) {
+  const box = (
+    u: number,
+    h: number,
+    v: number,
+    W: number,
+    H: number,
+    D: number,
+    m: number,
+  ) =>
     b.box(
-      x + u * Math.cos(a) + v * Math.sin(a),
-      y + h,
-      z - u * Math.sin(a) + v * Math.cos(a),
+      x! + u * Math.cos(a!) + v * Math.sin(a!),
+      y! + h,
+      z! - u * Math.sin(a!) + v * Math.cos(a!),
       W,
       H,
       D,
@@ -31,13 +59,13 @@ function table(b, { x, z, floor: y, width: w, depth: d, style, angle: a }) {
     );
   if (style === "pod") {
     for (const side of [-1, 1]) {
-      box(0, 0.745, side * 0.447, w * 0.818, 0.049, 0.873, 0xbfcad1);
+      box(0, 0.745, side * 0.447, w! * 0.818, 0.049, 0.873, 0xbfcad1);
       box(0, 0.374, side * 0.447, 0.174, 0.687, 0.166, dark);
       box(0, 0.059, side * 0.447, 1.175, 0.063, 0.227, dark);
     }
     b.walls
-      .between(y - 0.118, y + 0.762)
-      .add([x - 0.056, z], [x + 0.056, z], 0.861, false);
+      .between(y! - 0.118, y! + 0.762)
+      .add([x! - 0.056, z!], [x! + 0.056, z!], 0.861, false);
     return;
   }
   const board = style === "board",
@@ -49,15 +77,15 @@ function table(b, { x, z, floor: y, width: w, depth: d, style, angle: a }) {
       : board
         ? 0xa67b57
         : oak;
-  box(0, 0.737, 0, w, 0.057, d, top);
-  if (board) box(0, 0.772, 0, w * 0.82, 0.027, 0.136, dark);
+  box(0, 0.737, 0, w!, 0.057, d!, top);
+  if (board) box(0, 0.772, 0, w! * 0.82, 0.027, 0.136, dark);
   if (diner) {
     box(0, 0.38, 0, 0.101, 0.654, 0.107, dark);
     box(0, 0.046, 0, 0.728, 0.086, 0.516, dark);
   } else
     for (const side of [-1, 1]) {
       box(
-        (w / 2 - 0.264) * side,
+        (w! / 2 - 0.264) * side,
         0.375,
         0,
         board ? 0.234 : 0.077,
@@ -65,19 +93,36 @@ function table(b, { x, z, floor: y, width: w, depth: d, style, angle: a }) {
         board ? 0.745 : 0.136,
         aluminium,
       );
-      box((w / 2 - 0.264) * side, 0.046, 0, 0.106, 0.076, d - 0.043, aluminium);
+      box(
+        (w! / 2 - 0.264) * side,
+        0.046,
+        0,
+        0.106,
+        0.076,
+        d! - 0.043,
+        aluminium,
+      );
     }
-  const r = d * 0.485;
+  const r = d! * 0.485;
   b.walls
-    .between(y - 0.133, y + 0.741)
+    .between(y! - 0.133, y! + 0.741)
     .add(
-      [x - (w * 0.5 - r) * Math.cos(a), z + (w * 0.5 - r) * Math.sin(a)],
-      [x + (w * 0.5 - r) * Math.cos(a), z - (w * 0.5 - r) * Math.sin(a)],
+      [x! - (w! * 0.5 - r) * Math.cos(a!), z! + (w! * 0.5 - r) * Math.sin(a!)],
+      [x! + (w! * 0.5 - r) * Math.cos(a!), z! - (w! * 0.5 - r) * Math.sin(a!)],
       r,
       false,
     );
 }
-function chair(b, { x, z, floor: y, angle: a, style }) {
+function chair(
+  b: Build,
+  {
+    x,
+    z,
+    floor: y,
+    angle: a,
+    style,
+  }: { x: number; z: number; floor: number; angle: number; style: string },
+) {
   const dining = style === "diner";
   b.shape(
     chairShell,
@@ -131,7 +176,7 @@ function chair(b, { x, z, floor: y, angle: a, style }) {
     -0.086,
   );
 }
-function lamp(b, x, y, z, w = 1.258, d = 0.497) {
+function lamp(b: Build, x: number, y: number, z: number, w = 1.258, d = 0.497) {
   b.box(x, y + 0.031, z, w, 0.071, d, 0xc4c5be);
   b.box(
     x,
@@ -147,7 +192,15 @@ function lamp(b, x, y, z, w = 1.258, d = 0.497) {
     t.sidelight,
   );
 }
-function screen(b, x, z, y, a, w, paint) {
+function screen(
+  b: Build,
+  x: number,
+  z: number,
+  y: number,
+  a: number,
+  w: number,
+  paint: number,
+) {
   b.box(x, y + 1.685, z, w, 1.444, 0.092, dark, a);
   b.box(
     x + 0.058 * Math.sin(a),
@@ -160,10 +213,17 @@ function screen(b, x, z, y, a, w, paint) {
     a,
   );
 }
-function band(b, y, z, x, count, dz) {
+function band(
+  b: Build,
+  y: number,
+  z: number,
+  x: number,
+  count: number,
+  dz: number,
+) {
   for (let i = 0; i < count; i++) lamp(b, x, y, z + i * dz);
 }
-function mainWing(b) {
+function mainWing(b: Build) {
   for (const [n, s] of [
     [424.262, 437.082],
     [437.426, 449.316],
@@ -237,7 +297,7 @@ function mainWing(b) {
     2.511,
   );
 }
-function auditorium(b) {
+function auditorium(b: Build) {
   const a = lectureAxis;
   for (const [u, m] of [
     [-2.367, 0xf5f2e9],
@@ -266,7 +326,7 @@ function auditorium(b) {
   for (let k = 0; k < 13; k++)
     lamp(b, -66.323, 5.793, 371.923 + k * 3.382, 0.706, 1.114);
 }
-export function pasStudies(b) {
+export function pasStudies(b: Build) {
   for (const [i, y] of pasLevels.entries()) {
     const parts = pasChairs.filter((s) => s.floor === y);
     const zones =
@@ -282,7 +342,18 @@ export function pasStudies(b) {
             ]
           : [[-85.734, 459.119, 31]];
     for (const [j, [x, z, r]] of zones.entries()) {
-      const pick = (k) =>
+      const pick = (k: {
+        room: number;
+        x: any;
+        z: any;
+        angle: any;
+        width?: any;
+        depth?: any;
+        style: any;
+        floor: number;
+        y?: number;
+        id?: string;
+      }) =>
         i === 0
           ? k.room > 1199
             ? j === 0

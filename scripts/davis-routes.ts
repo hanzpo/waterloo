@@ -1,9 +1,9 @@
 const levels = [0.046, 4.23, 8.39];
-export const galleryRoutes = [];
+export const galleryRoutes: (string | number[][])[][] = [];
 for (const [name, x, edge] of [
   ["west", 196.974, 200.062],
   ["east", 235.446, 232.382],
-]) {
+] as [string, number, number][]) {
   for (const z of [-113.143, -138.043]) {
     const mid = [x, z, levels[1]];
     const approach = [
@@ -138,7 +138,7 @@ for (const n of [-1, 1]) {
 for (const [number, end] of [
   ["2827", -41.534],
   ["2828", -77.052],
-]) {
+] as [string, number][]) {
   const start = end - 5.315;
   galleryRoutes.push([
     "DC " + number + " from the reading circles to 3820",

@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { CircleGeometry, CylinderGeometry } from "three";
 import { PI, textures as t } from "./build.ts";
 import { rect, sign } from "./health-detail.ts";
@@ -22,7 +23,16 @@ const dark = 0x25232a,
   white = 0xeee9df,
   oak = 0xb28356,
   bronze = 0x594234;
-export function tileCeiling(b, x, y, z, w, d, n = 2, linear = false) {
+export function tileCeiling(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  n = 2,
+  linear = false,
+) {
   b.box(x, y + 0.055, z, w, 0.094, d, 0xe6e4d8);
   const count = Math.ceil(w / 1.221),
     rows = Math.ceil(d / 1.222);
@@ -60,7 +70,7 @@ export function tileCeiling(b, x, y, z, w, d, n = 2, linear = false) {
     }
   }
 }
-function board(b, x, y, z, w) {
+function board(b: Build, x: number, y: number, z: number, w: number) {
   b.box(x, y + 1.641, z, w, 0.995, 0.043, alloy);
   b.box(x, y + 1.641, z + 0.026, w - 0.062, 0.928, 0.026, 0xeeede3);
   b.box(x, y + 1.154, z + 0.067, w + 0.064, 0.048, 0.146, alloy);
@@ -71,7 +81,7 @@ function board(b, x, y, z, w) {
   ])
     b.box(x - w * 0.5 + k, y + 1.192, z + 0.092, 0.153, 0.028, 0.021, m);
 }
-function clock(b, x, y, z) {
+function clock(b: Build, x: number, y: number, z: number) {
   b.pole(x, y, z, 0.347, 0.059, dark, 0, E);
   b.pole(x, y, z + 0.035, 0.308, 0.021, white, 0, E);
   b.box(
@@ -99,19 +109,38 @@ function clock(b, x, y, z) {
     0.062,
   );
 }
-function projector(b, x, y, z) {
+function projector(b: Build, x: number, y: number, z: number) {
   b.pole(x, y + 0.207, z, 0.056, 0.439, dark);
   b.box(x, y, z, 0.371, 0.149, 0.285, 0x736f66);
   b.box(x, y + 0.009, z - 0.053, 0.381, 0.117, 0.179, white);
   b.pole(x + 0.085, y, z - 0.162, 0.074, 0.048, dark, 0, E);
 }
-function chair(b, s, style) {
+function chair(
+  b: Build,
+  s: {
+    id: string;
+    room: string | number;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+  },
+  style: string,
+) {
   const { x, z, y: h, angle: a } = s;
   const y = h - 0.457,
     c = Math.cos(a),
     v = Math.sin(a);
-  const box = (u, k, g, w, d, l, m, pitch = 0) =>
-    b.box(x + c * u + v * g, y + k, z - v * u + c * g, w, d, l, m, a, pitch);
+  const box = (
+    u: number,
+    k: number,
+    g: number,
+    w: number,
+    d: number,
+    l: number,
+    m: number,
+    pitch = 0,
+  ) => b.box(x + c * u + v * g, y + k, z - v * u + c * g, w, d, l, m, a, pitch);
   const leather = style === "leather",
     task = leather || style === "task";
   const finish = leather ? 0x352b27 : style === "lab" ? 0x53636a : 0x25252a;
@@ -140,7 +169,10 @@ function chair(b, s, style) {
     }
     for (let j = 0; j < 5; j++) {
       const k = a + j * PI * 0.4;
-      const local = (r) => [x + Math.sin(k) * r, z + Math.cos(k) * r];
+      const local = (r: number): [number, number] => [
+        x + Math.sin(k) * r,
+        z + Math.cos(k) * r,
+      ];
       const [p, q] = local(0.129),
         [r, t] = local(0.246);
       b.box(
@@ -158,7 +190,7 @@ function chair(b, s, style) {
     }
   }
 }
-function podium(b, x, y, z) {
+function podium(b: Build, x: number, y: number, z: number) {
   const layer = b.walls.between(y - 0.146, y + 1.458);
   layer.rect(x, z, 0.857, 0.681);
   b.box(x, y + 0.501, z, 0.806, 0.943, 0.614, 0x3b3635);
@@ -181,7 +213,7 @@ function podium(b, x, y, z) {
     -0.458,
   );
 }
-function lectureRoom(b, room) {
+function lectureRoom(b: Build, room: number) {
   const stepped = room === 1016;
   const x = stepped ? 41.459 : 31.611,
     w = stepped ? 11.193 : 8.276;
@@ -264,12 +296,21 @@ function lectureRoom(b, room) {
     sign(b, p, y + 2.729, r, N, "EXIT", 0.428, 0x55403d);
   }
 }
-export function lectureRooms(group) {
+export function lectureRooms(
+  group: (
+    name: string,
+    pos: number[],
+    r: number,
+    draw: any,
+    low: any,
+    high: any,
+  ) => void,
+) {
   group(
     "1005",
     [31.42, 1.563, 12.537],
     22,
-    (b) => lectureRoom(b, 1005),
+    (b: Build) => lectureRoom(b, 1005),
     -0.333,
     4.022,
   );
@@ -277,7 +318,7 @@ export function lectureRooms(group) {
     "1016",
     [41.431, 1.722, 12.533],
     24,
-    (b) => lectureRoom(b, 1016),
+    (b: Build) => lectureRoom(b, 1016),
     -0.333,
     4.022,
   );
@@ -296,8 +337,18 @@ const footprints = {
   2217: [52.029, 56.11, 10.344, 13.423],
   2219: [52.029, 56.11, 7.186, 10.206],
 };
-function meetingRoom(b, { room, x, z, h, w, d }) {
-  const [l, r, n, s] = footprints[room];
+function meetingRoom(
+  b: Build,
+  {
+    room,
+    x,
+    z,
+    h,
+    w,
+    d,
+  }: { room: number; x: number; z: number; h: number; w: number; d: number },
+) {
+  const [l, r, n, s] = (footprints as any)[room];
   const task = room === 2116 || room === 1048;
   const film = room === 1021 || room === 1023 || room >= 2216;
   b.floor(rect(l, r, n, s), h + 0.012, t.broadloom);
@@ -460,7 +511,7 @@ function meetingRoom(b, { room, x, z, h, w, d }) {
   }
 }
 
-function ashton(b) {
+function ashton(b: Build) {
   const [x, z, y] = normAshton;
   b.floor(rect(57.47, 66.204, 12.781, 19.882), y + 0.009, t.broadloom);
   tileCeiling(b, x, y + 2.993, z, 8.727, 7.011, 3);
@@ -480,7 +531,10 @@ function ashton(b) {
   b.pole(x + 0.188, y + 0.883, z + 0.961, 0.074, 0.208, dark);
   b.box(x + 0.188, y + 1.019, z + 0.961, 0.128, 0.121, 0.109, 0x323438);
   const layer = b.walls.between(y - 0.084, y + 1.157);
-  const ring = (a) => [x + 2.657 * Math.sin(a), z + 2.657 * Math.cos(a)];
+  const ring = (a: number): [number, number] => [
+    x + 2.657 * Math.sin(a),
+    z + 2.657 * Math.cos(a),
+  ];
   for (let i = 0; i < 24; i++)
     layer.add(ring((i * PI) / 12), ring(((i + 1) * PI) / 12), 0.037, false);
   for (const c of bmhChairs.filter((c) => c.room === 3119))
@@ -497,7 +551,7 @@ function ashton(b) {
   }
 }
 
-function computing(b) {
+function computing(b: Build) {
   const y = one;
   b.floor(rect(52.933, 58.171, 33.193, 39.497), y + 0.01, t.broadloom);
   tileCeiling(b, 55.529, y + 2.89, 36.161, 5.136, 6.62, 2);
@@ -535,7 +589,7 @@ function computing(b) {
   b.walls.between(y - 0.095, y + 1.26).rect(49.057, 32.693, 1.478, 1.031);
 }
 
-function teachingLabs(b) {
+function teachingLabs(b: Build) {
   const y = two,
     layer = b.walls.between(y - 0.152, y + 1.231);
   tileCeiling(b, 24.122, y + 3.014, 7.376, 6.497, 13.711, 2);
@@ -582,13 +636,22 @@ function teachingLabs(b) {
   for (const c of bmhChairs.filter((c) => c.room === 2402 || c.room === 2420))
     chair(b, c, "lab");
 }
-export function meetingRooms(group) {
+export function meetingRooms(
+  group: (
+    name: string,
+    pos: number[],
+    r: number,
+    draw: any,
+    low: any,
+    high: any,
+  ) => void,
+) {
   for (const r of conferenceTables) {
     group(
       String(r.room),
       [r.x, r.h + 1.57, r.z],
       21,
-      (b) => meetingRoom(b, r),
+      (b: Build) => meetingRoom(b, r),
       r.h - 0.316,
       r.h + 4.008,
     );

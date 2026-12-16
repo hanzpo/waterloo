@@ -6,7 +6,7 @@ import { eastGrade } from "./east-grade.ts";
 // Lester south and the second points out to the sidewalk. Each apron has
 // a different rise since the street falls over five metres here.
 // prettier-ignore
-const entries=[
+const entries: [string, number, number, number, number, number, number, number, number, number][]=[
  ["U Style · 246 Lester",827.2294,96.0213,7.134,5.896,3.059,1.979,6.32,4.31,1.811],
  ["250 Lester Street",828.1318,62.0958,8.58,6.021,3.097,2.008,6.016,5.044,1.636],
  ["Razor King Barbershop",824.958,4.9809,11.137,12.691,4.073,1.79,7.758,4.862,1.669],
@@ -52,12 +52,14 @@ export const lesterLobbies = [...entries, ...lesterRooms].map(
       finish: 0x74787a,
     };
     const apron = axes(door.x, door.z, frame.angle + Math.PI);
-    const footprint = [
-      [0, 0],
-      [0, -d],
-      [w, -d],
-      [w, 0],
-    ].map((pair) => frame.point(...pair));
+    const footprint = (
+      [
+        [0, 0],
+        [0, -d],
+        [w, -d],
+        [w, 0],
+      ] as [number | string, number][]
+    ).map((pair) => (frame.point as any)(...(pair as any)));
     return {
       frame,
       door,
@@ -77,7 +79,7 @@ export const lesterLobbies = [...entries, ...lesterRooms].map(
     };
   },
 );
-export function lesterInterior(x, z, level = false) {
+export function lesterInterior(x: number, z: number, level = false) {
   if (x < 776 || x > 866 || z < -437 || z > 135) return;
   if (level) {
     for (const p of lesterLandings) {

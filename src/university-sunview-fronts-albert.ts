@@ -1,3 +1,6 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { GroundSheet } from "./types.ts";
+import type { Point } from "./types.ts";
 import { axes } from "./plan.ts";
 import { balcony, bays, concrete, entry, panes, pave, plane, skin } from "./university-sunview-fronts-kit.ts";
 
@@ -8,7 +11,7 @@ const terrace = 16.32;
 const eye = 5.57;
 const band = 4.46;
 
-function storefront(g, detail, a, b, units, signs) {
+function storefront(g: FrontageMesh, detail: FrontageMesh, a: number[], b: number[], units: [number, number, string, number, number?][], signs: [number, number, string][]) {
   const front = entry(g, a, b, band, 0x938c82, units);
   front.box(0, front.length, band, eye, 0, 0.273, red);
   const t = detail.face(a, b);
@@ -20,13 +23,13 @@ function storefront(g, detail, a, b, units, signs) {
   return front;
 }
 
-function planter(f, l, r, back, front) {
+function planter(f: Frontage, l: number, r: number, back: number, front: number) {
   f.box(l, r, -0.08, 0.42, back, front, "plinth", "plinth", true);
   f.deck(l + 0.13, r - 0.13, back + 0.13, front - 0.13, 0.429, 0x574939);
   f.stop(l, r, (front + back) / 2, (front - back) / 2, -0.08, 0.43);
 }
 
-function podium(g, detail, path, road) {
+function podium(g: FrontageMesh, detail: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   const sw = [995.7, 232.7],
     se = [1018.14, 228.1],
     end = [1019.89, 226.36];
@@ -123,8 +126,8 @@ function podium(g, detail, path, road) {
     if (l !== patio) f.bays(0, f.length, eye, terrace, Math.ceil(f.length / 4), 3, "dark");
   }
   g.cap([sw, se, end, east, corner, nw, patio, wall], terrace, "slab");
-  const walk = (x) => [x, 191.72 - ((x - 935.1) * 2.64) / 81.98];
-  const fromCurb = ([, z]) => [1022.56 + ((z - 205.72) * 5.1) / 23.9, z];
+  const walk = (x: number): [number, number] => [x, 191.72 - ((x - 935.1) * 2.64) / 81.98];
+  const fromCurb = ([, z]: [any, number]): [number, number] => [1022.56 + ((z - 205.72) * 5.1) / 23.9, z];
   const kerb = address.point(0, 2.49);
   const landing = address.point(23.6, 2.49);
   const forecourt = [1012.46, 200.97];
@@ -188,7 +191,7 @@ function podium(g, detail, path, road) {
   planter(address, 15.49, 21.09, 2.65, 3.62);
 }
 
-export function albert(g, detail, path, road) {
+export function albert(g: FrontageMesh, detail: FrontageMesh, path: GroundSheet, road: GroundSheet) {
   podium(g, detail, path, road);
   const p = axes(1002, 214, 0.22).point;
   const sw = p(-10.12, 16.65),
@@ -225,7 +228,7 @@ export function albert(g, detail, path, road) {
     [0, 2.89, "stair"],
     [2.89, 6.51, "column"],
     [6.51, 10.4, "stair"],
-  ]) {
+  ] as [number, number, string][]) {
     street.bays(l, r, terrace, roof, 1, levels, skin);
     street.box(l + 0.032, l + 0.47, terrace - 0.01, roof + 1.71, -0.012, 0.69, silver);
   }

@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
+import type { World } from "./world.ts";
 import { floorWalls } from "./plan.ts";
 import { iconFloor } from "./icon-grade.ts";
 import {
@@ -24,7 +27,7 @@ import {
   magazine,
 } from "./icon-furniture.ts";
 
-function reception(b, x) {
+function reception(b: Interior, x: number) {
   const f = b.frame(x, 2.77);
   const { stone, oak } = finish();
   f.block(0, -0.844, 5.224, 2.362, true);
@@ -85,14 +88,14 @@ function reception(b, x) {
     -1.84,
     2.497,
     0.713,
-    (g, w, h) => {
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.font = "500 " + h * 1.18 + "px Jost";
       for (const [c, d] of [
         ["#332e2b", 8],
         ["#fff9ef", 0],
-      ]) {
+      ] as [string, number][]) {
         g.fillStyle = c;
         g.fillText("ICON", w / 2 + d, h * 0.53 + d, w * 0.961);
       }
@@ -114,7 +117,7 @@ function reception(b, x) {
 
 const side = 6.27;
 
-function stoneFloor(b, s) {
+function stoneFloor(b: Interior, s: number) {
   const { stone } = finish();
   const X = [-side, -4.39, -3.99, -1.217, -0.806, 2.002, 2.413, side].map(
     (x) => x * s,
@@ -144,7 +147,7 @@ function stoneFloor(b, s) {
     }
 }
 
-function foyer(b, s) {
+function foyer(b: Interior, s: number) {
   const x = 0.2215 * s;
   const { oak, fabric } = finish();
   const frame = b.frame(x, front, PI);
@@ -180,7 +183,7 @@ function foyer(b, s) {
   }
 }
 
-function stair(b, s) {
+function stair(b: Interior, s: number) {
   const x = -5.305 * s;
   const f = b.frame(x, 9.161);
   const step = mezz / 19;
@@ -219,7 +222,7 @@ function stair(b, s) {
 
 const tables = [-1.884, 1.331, 4.542];
 
-function studyWindows(b, s) {
+function studyWindows(b: Interior, s: number) {
   const { oak } = finish();
   const m = b.frame(0, 2.2);
   m.box(0.878 * s, 3.399, -5.478, 10.784, 0.26, 13.964, plaster);
@@ -273,7 +276,7 @@ function studyWindows(b, s) {
   }
 }
 
-function letterboxes(b, s) {
+function letterboxes(b: Interior, s: number) {
   const f = b.frame(4.44 * s, -3.109);
   f.box(0, 1.123, 0.136, 3.448, 2.246, 0.272, graphite, t.painted);
   f.block(0, 0.148, 3.448, 0.329, true);
@@ -283,7 +286,7 @@ function letterboxes(b, s) {
     0.278,
     3.354,
     1.521,
-    (g, w, h) => {
+    (g: CanvasRenderingContext2D, w: number, h: number) => {
       g.scale(w / 1341.6, h / 608.4);
       g.fillStyle = "#25272a";
       g.fillRect(0, 0, 1342, 609);
@@ -317,7 +320,7 @@ function letterboxes(b, s) {
   b.downlight(4.498 * s, -1.112, 3.269);
 }
 
-function lifts(b, s, label) {
+function lifts(b: Interior, s: number, label: string) {
   const liftWall = -4.789 * s;
   for (const z of [-5.613, -7.837]) {
     elevator(b, liftWall, z, s * quarter, label);
@@ -328,19 +331,26 @@ function lifts(b, s, label) {
       z,
       y: b.datum,
       reach: 1.526,
-    });
+    } as any);
   }
   callPanel(b, liftWall + 0.008 * s, -6.725, s * quarter);
 }
 
-function core(b, s, counter) {
+function core(b: Interior, s: number, counter: number) {
   const { oak } = finish();
   const charcoal = 0x474447,
     wood = 0x965e38;
   const passage = s > 0 ? -3.359 : 3.532;
   const mail = 4.495 * s;
   const surround = s > 0 ? wood : charcoal;
-  const wall = (l, n, r, a, color = charcoal, mat) =>
+  const wall = (
+    l: number,
+    n: number,
+    r: number,
+    a: number,
+    color = charcoal,
+    mat?: MeshStandardMaterial,
+  ) =>
     b.partition(
       Math.min(l * s, r * s),
       n,
@@ -348,7 +358,7 @@ function core(b, s, counter) {
       a,
       color,
       3.266,
-      mat,
+      mat!,
     );
   wall(-side, -front, -4.791, 3.291);
   wall(-1.863, -front, 2.625, 0.721);
@@ -358,7 +368,14 @@ function core(b, s, counter) {
   m.box(-s * (side + 0.062), 3.375, 0, 0.124, 6.75, front * 2, charcoal);
   m.box(s * (side - 0.106), 3.375, -3.103, 0.084, 6.75, 14.314, charcoal);
   m.box(0, 3.375, -front - 0.061, 12.54, 6.75, 0.122, charcoal);
-  function opening(x, w, a, c, color, material) {
+  function opening(
+    x: number,
+    w: number,
+    a: number,
+    c: number,
+    color: number,
+    material: MeshStandardMaterial,
+  ) {
     const l = x - w / 2,
       r = x + w / 2;
     for (const [start, end] of [
@@ -446,7 +463,7 @@ function core(b, s, counter) {
   letterboxes(b, s);
 }
 
-function gallery(b, s) {
+function gallery(b: Interior, s: number) {
   const { oak } = finish();
   for (const [l, r] of [
     [-side, -4.221],
@@ -460,7 +477,7 @@ function gallery(b, s) {
     for (const d of [-1, 1]) {
       const chair = b.frame(x + d * 0.744, 2.075, -d * quarter);
       chair.seat(0, 0.463, 0, 0);
-      b.seats.at(-1).approach = [x + d * 0.744, 1.254, mezz];
+      (b.seats.at(-1) as any).approach = [x + d * 0.744, 1.254, mezz];
     }
     b.actions.push({
       kind: "study",
@@ -469,7 +486,7 @@ function gallery(b, s) {
       z: 1.207,
       y: mezz,
       reach: 0.632,
-    });
+    } as any);
   }
   b.partition(
     -side,
@@ -493,18 +510,19 @@ function gallery(b, s) {
   for (const z of [-1.436, -3.411, -5.613, -7.837]) b.downlight(-3.245 * s, z);
 }
 
-function installLobby(world, tower) {
+function installLobby(world: Pick<World, "walls" | "group">, tower: any) {
   const { frame, side: s } = tower;
   const south = s > 0;
   const b = new Interior(side * 2, front * 2, 6.716);
-  const layer = (lo, hi) => floorWalls(world.walls.between(lo, hi), frame);
+  const layer = (lo: number, hi: number) =>
+    floorWalls(world.walls.between(lo, hi), frame);
   const shell = layer(iconFloor - 0.7, iconFloor + 6.72);
   shell.add([-side, front], [-side, -front]);
   shell.add([side, front], [side, -front]);
   shell.add([-side, -front], [side, -front]);
   shell.add([-4.558 * s, 9.161], [-4.558 * s, 3.391], 0.039);
   shell.add([-6.052 * s, 9.161], [-6.052 * s, 3.391], 0.039);
-  b.walls = layer(iconFloor - 0.7, galleryHeight - 0.39);
+  b.walls = layer(iconFloor - 0.7, galleryHeight - 0.39) as any;
   b.walls.add([-side * s, 3.651], [-4.558 * s, 3.651], 0.023);
   const counter = south ? 0.729 : -0.338;
   stoneFloor(b, s);
@@ -532,19 +550,22 @@ function installLobby(world, tower) {
   for (const mesh of group.children) mesh.castShadow = false;
   world.group.add(group);
   for (const point of [...b.actions, ...b.seats]) {
-    [point.x, point.z] = frame.point(point.x, point.z);
-    point.y = iconFloor + (point.y ?? 0);
-    if (point.approach) {
-      const [x, z, y] = point.approach;
-      point.approach = [...frame.point(x, z), iconFloor + y];
-      point.angle += frame.angle;
-      point.id = tower.id + "/" + point.id;
+    [(point as any).x, (point as any).z] = frame.point(
+      (point as any).x,
+      (point as any).z,
+    );
+    (point as any).y = iconFloor + ((point as any).y ?? 0);
+    if ((point as any).approach) {
+      const [x, z, y] = (point as any).approach;
+      (point as any).approach = [...frame.point(x, z), iconFloor + y];
+      (point as any).angle += frame.angle;
+      (point as any).id = tower.id + "/" + (point as any).id;
     }
   }
   return { actions: b.actions, seats: b.seats };
 }
 
-export function installLobbies(world) {
+export function installLobbies(world: World | Build) {
   return Object.fromEntries(
     iconEntries.map((t) => [t.tower, installLobby(world, t)]),
   );

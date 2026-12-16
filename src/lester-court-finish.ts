@@ -3,14 +3,25 @@ import { canvas } from "./build.ts";
 // The six original graphics occupy the upper third of one atlas.
 // Each print ends at the cut edge of its own fascia or pane.
 // prettier-ignore
-const signs = [
+const signs: [string, number, number, number, number, string?][] = [
   ["RK",0,0,512,96,"#3f4548"],["246",512,0,256,96,"#e1ddd2"],
   ["250",768,0,256,96,"#af7846"],["styles0",0,96,288,160],
   ["styles1",288,96,288,160],["lease",576,96,448,160],
 ];
 
-function lettering(g, w, h, key) {
-  const type = (label, c, y, s, font = "Arial") => {
+function lettering(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  key: string,
+) {
+  const type = (
+    label: string,
+    c: string,
+    y: number,
+    s: number,
+    font = "Arial",
+  ) => {
     g.font = "bold " + h * s + "px " + font;
     g.textAlign = "center";
     g.textBaseline = "middle";
@@ -45,7 +56,7 @@ function lettering(g, w, h, key) {
 // Four variants each of the dark brick wing's white sash, the tall blue
 // bays and the glazed strips behind the 250 and 258 balcony guards.
 // prettier-ignore
-const windows = [
+const windows: [string, string, string, number][] = [
  ["#879ca9","#455862","#dedfdc",2],
  ["#71919d","#304858","#ebe6de",2],
  ["#6a8fa9","#30475e","#abb6b8",2],
@@ -71,8 +82,14 @@ export function courtSheet() {
       lettering(g, w, h, key);
       g.restore();
     }
-    const rect = (x, y, w, h, col) => {
-      g.fillStyle = col;
+    const rect = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      col: string | number | CanvasGradient,
+    ) => {
+      g.fillStyle = col as any;
       g.fillRect(x, y, w, h);
     };
     for (let i = 0; i < 32; i++) {

@@ -1,6 +1,9 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 // Aerial measurements follow the long parking face. Keep each grove
 // within the ordinary city-tile tree budget, including on phones.
-export function factoryTrees(spots, limit, at) {
+export function factoryTrees(spots: number[][], limit: number, at: (u: number, v: number) => Point) {
   for (const [u, v, size] of [
     [158.4, 126.1, 0.58],
     [12.91, -14.96, 0.62],
@@ -21,38 +24,40 @@ export function factoryTrees(spots, limit, at) {
   }
 }
 
-export function factoryGrounds({ mesh, face, floor, at, stop }, cut) {
-  const line = (u, v) => face([u, v], [u + 1, v]);
-  function post(x, z, base, h, r, c) {
+export interface Options { mesh: FrontageMesh; face: (a: number[], b: number[]) => Frontage; floor: (ring: any, y: any, skin: any, tint?: any) => void; at: (u: number, v: number) => Point; stop: (a: any, b: any, height?: number, r?: number) => void }
+
+export function factoryGrounds({ mesh, face, floor, at, stop }: Options, cut: FrontageMesh) {
+  const line = (u: number, v: number) => face([u, v], [u + 1, v]);
+  function post(x: number, z: number, base: number, h: number, r: number, c: number) {
     line(x, z).box(-r, r, base, base + h, -r, r, c, c, true);
   }
-  function ring(x, z, r, n = 10) {
+  function ring(x: number, z: number, r: number, n = 10) {
     return Array.from({ length: n }, (_, i) => [
       x + r * Math.cos((2 * Math.PI * i) / n),
       z - r * Math.sin((2 * Math.PI * i) / n),
     ]);
   }
-  function round(x, z, y, b, h, t, c, n = 10) {
+  function round(x: number, z: number, y: number, b: number, h: number, t: number, c: number, n = 10) {
     const lower = ring(x, z, b, n),
       upper = ring(x, z, t, n);
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
-      mesh.quad(at(...lower[i]), at(...lower[j]), at(...upper[j]), at(...upper[i]), y, y + h, c);
+      mesh.quad(at(...(lower[i] as [number, number])), at(...(lower[j] as [number, number])), at(...(upper[j] as [number, number])), at(...(upper[i] as [number, number])), y, y + h, c);
     }
     floor(upper, y + h, c);
     if (y > 0.1)
       for (let i = 0; i < n; i += 2) {
-        mesh.quad(at(x, z), at(...lower[(i + 2) % n]), at(...lower[i + 1]), at(...lower[i]), y, y, c);
+        mesh.quad(at(x, z), at(...(lower[(i + 2) % n] as [number, number])), at(...(lower[i + 1] as [number, number])), at(...(lower[i] as [number, number])), y, y, c);
       }
   }
-  function tuft(x, z, w, h, name = "sedge", y = 0.048, i = 0) {
+  function tuft(x: number, z: number, w: number, h: number, name = "sedge", y = 0.048, i = 0) {
     for (const a of [i, i + 1.552]) {
       const dx = 0.5 * w * Math.cos(a),
         dz = 0.5 * w * Math.sin(a);
       cut.wall(at(x - dx, z - dz), at(x + dx, z + dz), y, y + h, name);
     }
   }
-  function patch(outline, rows) {
+  function patch(outline: number[][], rows: [number[], number[], number, number?][]) {
     floor(outline, 0.052, "soil");
     for (const [a, b, n, width = 1.14] of rows) {
       for (let i = 0; i < n; i++) {
@@ -62,12 +67,12 @@ export function factoryGrounds({ mesh, face, floor, at, stop }, cut) {
       }
     }
   }
-  function planter(x, z) {
+  function planter(x: number, z: number) {
     round(x, z, 0.031, 0.376, 0.993, 0.592, 0x393e43);
     tuft(x, z, 1.29, 0.646, "green", 1.012);
     stop([x, z], [x, z], 1.21, 0.524);
   }
-  function seat(a, b) {
+  function seat(a: number[], b: number[]) {
     const f = face(a, b);
     f.box(0.094, f.length - 0.094, 0.024, 0.351, -0.23, 0.23, 0x949b9a, 0x9b9c99, true);
     f.box(0, f.length, 0.344, 0.49, -0.281, 0.281, "cement", 0xc3c9c8, true);
@@ -124,7 +129,7 @@ export function factoryGrounds({ mesh, face, floor, at, stop }, cut) {
       [[169.74, 129.64], [175.18, 130.63], 7],
     ],
   );
-  function border(a, b, depth, doors) {
+  function border(a: number[], b: number[], depth: number, doors: number[]) {
     const f = face(a, b);
     let l = 0;
     for (const x of doors) {

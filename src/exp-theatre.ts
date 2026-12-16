@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { World } from "./world.ts";
 import { Build, textures as t, PI } from "./build.ts";
 import { Vector3 } from "three";
 import { podium, swivelChair } from "./lecture.ts";
@@ -18,10 +20,13 @@ const [low, high, ceiling] = expFloors;
 const graphite = 0x34373a,
   powder = 0x77797b,
   face = 0xd3d7da;
-const point = (x, d) => [splayX(x, Math.abs(d)), centre + d];
+const point = (x: number, d: number): [number, number] => [
+  splayX(x, Math.abs(d)),
+  centre + d,
+];
 const chair = swivelChair();
 
-function rows(b) {
+function rows(b: Build) {
   for (const {
     y,
     wing: outer,
@@ -34,7 +39,15 @@ function rows(b) {
     at,
     sign,
   } of desks1689) {
-    const box = (u, h, v, d, t, w, m) => {
+    const box = (
+      u: number,
+      h: number,
+      v: number,
+      d: number,
+      t: number,
+      w: number,
+      m: number,
+    ) => {
       const [x, z] = at(u, sign * v);
       b.box(x, y + h, z, d, t, w, m, angle);
     };
@@ -72,8 +85,15 @@ function rows(b) {
   }
 }
 
-function rake(b, walls) {
-  const support = (x, x2, l, r, y, h = rise) => {
+function rake(b: Build, walls: Walls) {
+  const support = (
+    x: number,
+    x2: number,
+    l: number,
+    r: number,
+    y: number,
+    h = rise,
+  ) => {
     const p = [point(x, l), point(x2, l), point(x2, r), point(x, r)];
     b.floor(p, y, t.slateTile);
     b.line(p[0], p[3], y - h / 2, 0.024, h + 0.008, 0xbe7745);
@@ -199,7 +219,7 @@ function rake(b, walls) {
   }
 }
 
-export function lecture1689(world) {
+export function lecture1689(world: Pick<World, "walls" | "group">) {
   const w = world.walls;
   const b = new Build(Infinity);
   const base = low - 0.012;

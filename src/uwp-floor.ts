@@ -30,17 +30,18 @@ export const towerDoors = entries.map(
   }),
 );
 
-function covers(x, z) {
+function covers(x: number, z: number) {
   return x >= 569 && x <= 680 && z >= 313 && z <= 390;
 }
 
 // Eby reaches the link directly. Beck's return turns twice beside its core.
 // Use the occupied outlines, including the recessed wall of the Commons.
-function towerRoom(u, v) {
-  for (const [name, points] of rooms) if (onPlan(u, v, points)) return name;
+function towerRoom(u: number, v: number) {
+  for (const [name, points] of rooms)
+    if (onPlan(u, v, points as any)) return name;
 }
 
-export function towerLevel(x, z) {
+export function towerLevel(x: number, z: number) {
   if (!covers(x, z)) return;
   const [u, v] = towerFrame.local(x, z);
   if (towerRoom(u, v)) return towerFloor;
@@ -53,7 +54,7 @@ export function towerLevel(x, z) {
   }
 }
 
-export function towerLocation(x, z, y) {
+export function towerLocation(x: number, z: number, y: number) {
   if (!covers(x, z) || Math.abs(y - towerFloor) > 1.2) return;
   const [u, v] = towerFrame.local(x, z);
   const room = towerRoom(u, v);
@@ -64,7 +65,7 @@ export function towerLocation(x, z, y) {
   return "UW Place · " + room;
 }
 
-export function towerSeatNear(x, z, y) {
+export function towerSeatNear(x: number, z: number, y: number) {
   if (!covers(x, z)) return;
   const [u, v] = towerFrame.local(x, z);
   if (!towerRoom(u, v)) return;

@@ -6,24 +6,43 @@ const paper = "#f3f1e8",
   darkwood = "#554036",
   turquoise = "#517771";
 
-function rect(g, x, y, w, h, color) {
+function rect(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: string | CanvasGradient,
+) {
   g.fillStyle = color;
   g.fillRect(x, y, w, h);
 }
 
-function disk(g, x, y, r, color) {
+function disk(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  color: string,
+) {
   g.fillStyle = color;
   g.beginPath();
   g.arc(x, y, r, 0, 2 * Math.PI);
   g.fill();
 }
 
-function path(g, d, color) {
+function path(g: CanvasRenderingContext2D, d: string, color: string) {
   g.fillStyle = color;
   g.fill(new Path2D(d));
 }
 
-function eye(g, x, y, scale, color) {
+function eye(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale: number,
+  color: string,
+) {
   g.save();
   g.translate(x, y);
   g.scale(scale, scale);
@@ -36,7 +55,7 @@ function eye(g, x, y, scale, color) {
   g.restore();
 }
 
-function crest(g, x, y, s) {
+function crest(g: CanvasRenderingContext2D, x: number, y: number, s: number) {
   g.save();
   g.translate(x, y);
   g.scale(s, s);
@@ -59,7 +78,13 @@ function crest(g, x, y, s) {
   g.restore();
 }
 
-function chart(g, x, y, w, h) {
+function chart(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
   rect(g, x - w / 2, y, w, h, paper);
   for (const [i, row] of [
     "E",
@@ -83,7 +108,13 @@ function chart(g, x, y, w, h) {
   }
 }
 
-function spectacles(g, x, y, r, color) {
+function spectacles(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  color: string,
+) {
   g.lineWidth = r * 0.108;
   g.strokeStyle = color;
   for (const s of [-1, 1]) {
@@ -94,7 +125,7 @@ function spectacles(g, x, y, r, color) {
   rect(g, x - 0.172 * r, y - 0.087 * r, r * 0.344, r * 0.127, color);
 }
 
-function bindery(g) {
+function bindery(g: CanvasRenderingContext2D) {
   const colours = [
     "#74513d",
     "#556169",
@@ -120,7 +151,7 @@ function bindery(g) {
   }
 }
 
-function history(g) {
+function history(g: CanvasRenderingContext2D) {
   rect(g, 6, 7, 288, 186, "#e7e3d6");
   for (let j = 0; j < 3; j++) {
     rect(g, 12 + j * 95, 11, 86, 178, "#fbf9f1");
@@ -144,7 +175,11 @@ function history(g) {
   }
 }
 
-function doubleDoor(g, glazed, single = false) {
+function doubleDoor(
+  g: CanvasRenderingContext2D,
+  glazed: boolean,
+  single = false,
+) {
   const n = single ? 1 : 2;
   for (let i = 0; i < n; i++) {
     const x = i * 100;
@@ -165,9 +200,16 @@ function doubleDoor(g, glazed, single = false) {
 
 // One registration covers the inscription panels, illuminated lettering,
 // notices, books and cases. All of them are part of the wall or cabinet UVs.
-export function optSheet(g, w, h) {
+export function optSheet(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 1600, h / 1600);
-  const cell = (x, y, w, h, bg, draw) => {
+  const cell = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    bg: string,
+    draw: (a: number, b: number) => void,
+  ) => {
     g.save();
     g.translate(x * 100, y * 100);
     g.beginPath();
@@ -177,7 +219,13 @@ export function optSheet(g, w, h) {
     draw(w * 100, h * 100);
     g.restore();
   };
-  const label = (x, y, w, word, secondary = null) => {
+  const label = (
+    x: number,
+    y: number,
+    w: number,
+    word: string,
+    secondary: string | null = null,
+  ) => {
     cell(x, y, w, 1, ink, (width) => {
       rect(g, 0, 0, width, 9, gold);
       text(

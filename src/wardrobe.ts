@@ -1,3 +1,4 @@
+import type { Edge, SceneMesh } from "./types.ts";
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -10,11 +11,11 @@ import { outerwear } from "./appearance.ts";
 // All eight MakeHuman exports share the same rig, quantization frame and
 // skin atlas. Sleeves end at different heights, so keep the arms, hands
 // and collar with the garment but sample them from the wearer's skin map.
-const prepared = new WeakSet();
+const prepared = new WeakSet<BufferGeometry>();
 // Simplifying the ponytail cap and scalp separately leaves the edges of
 // the coarse triangles crossing each other. Give the cap about 5 mm of
 // clearance, tapering to zero at the tie and nape. Brows share this mesh.
-export function fitPonytail(geometry) {
+export function fitPonytail(geometry: BufferGeometry) {
   if (prepared.has(geometry)) return;
   prepared.add(geometry);
   const { position, uv } = geometry.attributes;
@@ -36,7 +37,7 @@ export function fitPonytail(geometry) {
   }
 }
 
-export function fitCollar(geometry, style) {
+export function fitCollar(geometry: BufferGeometry, style: number) {
   // Give the rear collar room for the neck when the head turns. Apply
   // once per loaded mesh before any shared views or combinations are made.
   if (!geometry.hasAttribute("_cloth") || prepared.has(geometry)) return;
@@ -57,15 +58,20 @@ export function fitCollar(geometry, style) {
   }
 }
 
-function skin(g, head, vertices, triangles) {
+function skin(
+  g: BufferGeometry,
+  head: boolean,
+  vertices: any,
+  triangles: number[],
+) {
   const { position, uv, normal, skinIndex, skinWeight } = g.attributes;
-  const ids = new Map(),
-    ring = [],
-    clothing = [];
+  const ids = new Map<number, number>(),
+    ring: { v: number; angle: number }[] = [],
+    clothing: number[] = [];
   // These planes lie inside the closed part of every exported neck, above
   // the shoulders and below the chin, in normalized mesh coordinates.
   const cut = head ? 0.613 : 0.589;
-  function vertex(i, j = i) {
+  function vertex(i: number, j = i) {
     const y = position.getY(i);
     const t = i === j ? 0 : (cut - y) / (position.getY(j) - y);
     const index = vertices.position.length / 3;
@@ -81,7 +87,7 @@ function skin(g, head, vertices, triangles) {
         vertices.skinWeight.push(skinWeight.getComponent(i, k));
       }
     } else {
-      const weights = new Map();
+      const weights = new Map<number, any>();
       for (const [id, scale] of [
         [i, 1 - t],
         [j, t],
@@ -94,7 +100,9 @@ function skin(g, head, vertices, triangles) {
           );
         }
       }
-      const top = [...weights].sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const top = [...weights]
+        .sort((a: number[], b: number[]) => b[1] - a[1])
+        .slice(0, 4);
       const sum = top.reduce((s, p) => s + p[1], 0);
       for (let k = 0; k < 4; k++) {
         vertices.skinIndex.push(top[k]?.[0] ?? 0);
@@ -103,7 +111,7 @@ function skin(g, head, vertices, triangles) {
     }
     return index;
   }
-  const indices = g.index.array;
+  const indices = g.index!.array;
   for (let n = 0; n < indices.length; n += 3) {
     const a = indices[n],
       b = indices[n + 1],
@@ -115,14 +123,14 @@ function skin(g, head, vertices, triangles) {
       if (!head) clothing.push(a, b, c);
       continue;
     }
-    const polygon = [];
+    const polygon: number[] = [];
     for (let k = 0; k < 3; k++) {
       const i = indices[n + k],
         j = indices[n + ((k + 1) % 3)];
       const above = position.getY(i) > cut;
       if (above === head) {
         if (!ids.has(i)) ids.set(i, vertex(i));
-        polygon.push(ids.get(i));
+        polygon.push(ids.get(i)!);
       }
       const nextAbove = position.getY(j) > cut;
       if (above !== nextAbove) {
@@ -143,10 +151,15 @@ function skin(g, head, vertices, triangles) {
   return { ring, clothing };
 }
 
-export function fitOutfit(person, outfit, style, portrait) {
-  const opaque = (mesh) => mesh.geometry.hasAttribute("_cloth");
+export function fitOutfit(
+  person: any,
+  outfit: SceneMesh[],
+  style: number,
+  portrait?: BufferGeometry,
+) {
+  const opaque = (mesh: any) => mesh.geometry.hasAttribute("_cloth");
   const face = person.find(opaque),
-    body = outfit.find(opaque);
+    body = outfit.find(opaque)!;
   const vertices = {
     position: [],
     normal: [],
@@ -154,7 +167,7 @@ export function fitOutfit(person, outfit, style, portrait) {
     skinIndex: [],
     skinWeight: [],
   };
-  const triangles = [];
+  const triangles: number[] = [];
   const { ring: top } = skin(
     portrait ?? face.geometry,
     true,
@@ -169,8 +182,8 @@ export function fitOutfit(person, outfit, style, portrait) {
   );
   // Stitch the rings in winding order. Each edge participates exactly once
   // even when the head and body have different vertex counts.
-  let high = top.at(-1).v,
-    low = bottom.at(-1).v;
+  let high = top.at(-1)!.v,
+    low = bottom.at(-1)!.v;
   for (let i = 0, j = 0; i < top.length || j < bottom.length;) {
     if (
       j === bottom.length ||
@@ -202,7 +215,7 @@ export function fitOutfit(person, outfit, style, portrait) {
     if (portrait && name === "normal") continue;
     clothes.geometry.setAttribute(
       name,
-      portrait && name !== "position" ? deepCloneAttribute(attr) : attr,
+      portrait && name !== "position" ? deepCloneAttribute(attr as any) : attr,
     );
   }
   clothes.geometry.setIndex(clothing);
@@ -235,5 +248,5 @@ export function fitOutfit(person, outfit, style, portrait) {
     clothes.geometry.computeVertexNormals();
   }
   if (portrait) return [wearer, clothes];
-  return [wearer, clothes, ...person.filter((mesh) => !opaque(mesh))];
+  return [wearer, clothes, ...person.filter((mesh: any) => !opaque(mesh))];
 }

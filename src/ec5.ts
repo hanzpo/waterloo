@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { ec5Frame, ec5Levels, ec5Doors } from "./ec5-frame.ts";
 import { ec5Walls } from "./ec5-floor.ts";
 import { ec5Paving } from "./ec5-approaches.ts";
@@ -11,7 +13,7 @@ const { point } = ec5Frame;
 const [main] = ec5Levels;
 const half = Math.PI / 2;
 
-function projector(g, w, h) {
+function projector(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#142437";
   g.fillRect(0, 0, w, h);
   g.fillStyle = "#fff";
@@ -28,7 +30,7 @@ function projector(g, w, h) {
 }
 
 // The curved counter is in 1023. Orders are collected on the 1024 side.
-function coffeeBar(b) {
+function coffeeBar(b: Build) {
   const [tim] = outlets.EC5;
   const [x, z] = point(36.025, 33.554);
   b.actions.push({
@@ -106,7 +108,7 @@ function coffeeBar(b) {
   });
 }
 
-export function eastCampusFive(b, data) {
+export function eastCampusFive(b: Build, data: Campus) {
   ec5Walls(b.walls);
   ec5Paving(b, textures);
   ec5Court(b, data);
@@ -120,7 +122,15 @@ export function eastCampusFive(b, data) {
     }),
   ];
   roomPlates(b, 471, 11.03, -327, plates);
-  const sign = (u, v, y, w, h, a, text) => {
+  const sign = (
+    u: number,
+    v: number,
+    y: number,
+    w: number,
+    h: number,
+    a: number,
+    text: string,
+  ) => {
     const [x, z] = point(u, v);
     b.sign(x, y, z, w, h, a, text);
   };

@@ -8,12 +8,12 @@ export const mortysDoors = [
   mortys.door("K272", -12.953, -5.256, Math.PI, 2.022, floor),
 ].map((door) => ({ ...door, hardware: 0x643521 }));
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1686 || x > 1741 || z < -2 || z > 46) return;
   return mortys.local(x, z);
 }
 
-export function mortysLevel(x, z) {
+export function mortysLevel(x: number, z: number) {
   const p = site(x, z);
   if (!p) return;
   if (onPlan(...p, pub)) return onPlan(...p, riser) ? 0.389 : floor;
@@ -21,7 +21,7 @@ export function mortysLevel(x, z) {
   if (onPlan(...p, lot)) return 0.081;
 }
 
-export function mortysName(x, z) {
+export function mortysName(x: number, z: number) {
   const p = site(x, z);
   if (!p) return "";
   if (onPlan(...p, pub))

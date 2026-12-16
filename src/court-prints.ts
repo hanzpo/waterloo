@@ -10,7 +10,7 @@ const side = Math.PI / 2,
   script = "italic bold @ Georgia,serif",
   book = "bold @ Georgia,serif";
 
-function bread(g, x, y, s) {
+function bread(g: CanvasRenderingContext2D, x: number, y: number, s: number) {
   g.save();
   g.translate(x, y);
   g.rotate(-0.27);
@@ -35,7 +35,20 @@ function bread(g, x, y, s) {
   pen(g, "#fff0aa", "M-41-29L-30-14M-9-33L-2-17M20-32L29-17", 4);
   g.restore();
 }
-function subwayArt(panel) {
+function subwayArt(
+  panel: (
+    a: number,
+    b: number,
+    z: number,
+    d: number,
+    e: number,
+    side: number,
+    g: number,
+    h: number,
+    v8: (g: any) => void,
+    v9: number,
+  ) => void,
+) {
   for (const [i, z] of [94.106, 95.243, 96.363, 97.448, 98.579].entries()) {
     panel(
       499.725,
@@ -46,7 +59,7 @@ function subwayArt(panel) {
       side,
       118,
       165,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         if (i === 0) bread(g, 59, 85, 0.548);
         if (i === 1) {
           circle(g, 38, 83, 17, white);
@@ -83,7 +96,7 @@ function subwayArt(panel) {
     0,
     960,
     122,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       for (const [i, label] of [
         "CLASSICS",
         "SUBWAY SERIES",
@@ -112,7 +125,7 @@ function subwayArt(panel) {
       0,
       151,
       213,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 151, 213, i === 0 ? "#e9f0d4" : i === 1 ? leaf : "#f9cf4e");
         const fg = i === 1 ? white : leaf;
         word(g, ["FRESH", "NEW", "SUBWAY"][i], 77, 24, 28, 134, fg);
@@ -140,7 +153,7 @@ function subwayArt(panel) {
 }
 // Wall prints, service menus and the freezer cards are hand-lettered at
 // their own aspect ratios. Group adjacent screens into one texture.
-function riceBowl(g, s) {
+function riceBowl(g: CanvasRenderingContext2D, s: number) {
   g.save();
   g.rotate(-s * 0.042);
   meal(g, 0, 0, 73, s % 2);
@@ -154,7 +167,13 @@ function riceBowl(g, s) {
   }
   g.restore();
 }
-function feature(g, i, label, bg, fg) {
+function feature(
+  g: CanvasRenderingContext2D,
+  i: number,
+  label: string,
+  bg: string,
+  fg: string,
+) {
   tile(g, 213, 148, bg);
   word(g, label, 106, 21, 18, 189, fg, book);
   g.save();
@@ -162,7 +181,20 @@ function feature(g, i, label, bg, fg) {
   riceBowl(g, i);
   g.restore();
 }
-function takeawayMenus(panel) {
+function takeawayMenus(
+  panel: (
+    x: number,
+    b: number,
+    c: number,
+    d: number,
+    e: number,
+    f: number,
+    g: number,
+    h: number,
+    v8: (g: any) => void,
+    v9: number,
+  ) => void,
+) {
   for (const [i, x] of [496.825, 497.839, 498.856].entries())
     panel(
       x,
@@ -173,7 +205,7 @@ function takeawayMenus(panel) {
       0,
       213,
       148,
-      (g) =>
+      (g: CanvasRenderingContext2D) =>
         feature(
           g,
           i + 1,
@@ -193,7 +225,7 @@ function takeawayMenus(panel) {
       0,
       130,
       147,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 130, 147, white);
         word(g, "SHINWA", 65, 18, 23, 111, rouge(i));
         if (i !== 1) {
@@ -219,7 +251,7 @@ function takeawayMenus(panel) {
     0,
     900,
     140,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       tile(g, 900, 140, "#321715");
       for (const [i, t] of [
         "麻辣香锅",
@@ -249,7 +281,7 @@ function takeawayMenus(panel) {
       0,
       64,
       217,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         for (let j = 0; j < 4; j++)
           word(
             g,
@@ -282,7 +314,7 @@ function takeawayMenus(panel) {
         x < 520 ? side : -side,
         167,
         208,
-        (g) => {
+        (g: CanvasRenderingContext2D) => {
           tile(g, 167, 208, "#e2c38b");
           word(
             g,
@@ -313,7 +345,7 @@ function takeawayMenus(panel) {
       side,
       148,
       206,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         word(
           g,
           ["雞排", "牛肉麵", "炒飯", "滷肉飯"][i],
@@ -339,7 +371,7 @@ function takeawayMenus(panel) {
       -side,
       213,
       148,
-      (g) =>
+      (g: CanvasRenderingContext2D) =>
         feature(
           g,
           i,
@@ -359,7 +391,7 @@ function takeawayMenus(panel) {
       -side,
       141,
       194,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 141, 194, white);
         word(g, ["비빔밥", "볶음밥", "불고기"][i], 71, 25, 20, 116, ink, book);
         meal(g, 72, 97, 67, i % 2);
@@ -368,10 +400,23 @@ function takeawayMenus(panel) {
       132,
     );
 }
-function rouge(i) {
+function rouge(i: number) {
   return i % 2 ? red : "#853124";
 }
-function clinic(panel) {
+function clinic(
+  panel: (
+    x: number,
+    b: number,
+    c: number,
+    d: number,
+    e: number,
+    f: number,
+    g: number,
+    h: number,
+    v8: (g: any) => void,
+    v9: number,
+  ) => void,
+) {
   for (const [i, x] of [532.798, 533.594, 534.321].entries())
     panel(
       x,
@@ -382,7 +427,7 @@ function clinic(panel) {
       0,
       132,
       176,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 132, 176, "#f5f2ed");
         word(
           g,
@@ -412,13 +457,13 @@ function clinic(panel) {
       94,
     );
 }
-export function panelsInside(panel) {
+export function panelsInside(panel: (...args: any) => any) {
   subwayArt(panel);
   takeawayMenus(panel);
   clinic(panel);
   diningRooms(panel);
 }
-function souper(g, i) {
+function souper(g: CanvasRenderingContext2D, i: number) {
   const c = i === 0 ? "#951828" : i === 1 ? teal : "#ecd2a3";
   tile(g, 241, 220, c);
   if (i === 0) {
@@ -446,7 +491,7 @@ function souper(g, i) {
     }
   }
 }
-function landscape(g, i) {
+function landscape(g: CanvasRenderingContext2D, i: number) {
   const sky = g.createLinearGradient(0, 0, 0, 132);
   sky.addColorStop(0, i % 2 ? "#476782" : "#5784a8");
   sky.addColorStop(0.72, i % 2 ? "#efbd72" : "#ffe2bc");
@@ -482,7 +527,20 @@ function landscape(g, i) {
     );
   }
 }
-function diningRooms(panel) {
+function diningRooms(
+  panel: (
+    a: number,
+    b: number,
+    z: number,
+    d: number,
+    e: number,
+    side: number,
+    g: number,
+    h: number,
+    v8: (g: any) => void,
+    v9: number,
+  ) => void,
+) {
   for (const [i, z] of [91.16, 92.658, 94.15].entries())
     panel(
       567.617,
@@ -493,7 +551,7 @@ function diningRooms(panel) {
       side,
       274,
       123,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 274, 123, white);
         word(
           g,
@@ -529,7 +587,7 @@ function diningRooms(panel) {
       side,
       221,
       141,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 221, 141, i === 1 ? red : teal);
         word(
           g,
@@ -555,7 +613,7 @@ function diningRooms(panel) {
       side,
       241,
       220,
-      (g) => souper(g, i),
+      (g: CanvasRenderingContext2D) => souper(g, i),
       219,
     );
   for (const [i, z] of [80.767, 89.776].entries())
@@ -569,7 +627,7 @@ function diningRooms(panel) {
         i === 0 ? 0 : Math.PI,
         214,
         119,
-        (g) => landscape(g, (i + j) % 2),
+        (g: CanvasRenderingContext2D) => landscape(g, (i + j) % 2),
         245,
       );
     }
@@ -583,7 +641,7 @@ function diningRooms(panel) {
       side,
       120,
       180,
-      (g) => {
+      (g: CanvasRenderingContext2D) => {
         tile(g, 120, 180, white);
         word(g, "Kismet", 60, 23, 23, 103, ink, script);
         meal(g, 60, 84, 58, i % 2);
@@ -609,7 +667,7 @@ function diningRooms(panel) {
     side,
     680,
     165,
-    (g) => {
+    (g: CanvasRenderingContext2D) => {
       const list = [
         ["Starters", "Samosa", "Pakora", "Chaat", "Soup"],
         ["Tandoor", "Chicken tikka", "Paneer", "Kebab", "Tandoori"],

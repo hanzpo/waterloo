@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import {
   couttsWalls,
   couttsDoors,
@@ -6,7 +7,7 @@ import {
 } from "./coutts-floor.ts";
 import { roomPlates } from "./room-plates.ts";
 
-export function coutts(b) {
+export function coutts(b: Build) {
   couttsWalls(b.walls);
   roomPlates(
     b,
@@ -25,7 +26,7 @@ export function coutts(b) {
         ["R C H", 0.127, 0.244],
         ["J.R. COUTTS", 0.165, 0.465],
         ["ENGINEERING LECTURE HALL", 0.144, 0.688],
-      ]) {
+      ] as [string, number, number][]) {
         g.font = "600 " + size * H + "px Arial";
         g.fillText(name, W * 0.5, H * h, W * 0.94);
       }

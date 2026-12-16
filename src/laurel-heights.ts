@@ -1,3 +1,7 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -17,13 +21,13 @@ const images = {
   canopy: [24, 24, 8, 4], side: [24, 28, 8, 4],
 };
 
-const world = ([x, z]) => laurelSchool.point(x, z);
+const world = ([x, z]: number[]) => laurelSchool.point(x, z);
 const foot = -0.15;
-let material;
+let material: MeshStandardMaterial;
 
 // Clockwise roof edges in the school axes. Shared edges meet at the lower
 // roof, so adjoining wings have just one wall above the step.
-const roofs = [
+const roofs: [number, [number, number, string?][]][] = [
   [12.96, [
     [-85.8, 30.9], [-82.1, 30.9], [-82.1, 40, "bay"], [-56.8, 40, "return"],
     [-56.8, 30.9, "well"], [-50.4, 30.9], [-50.4, 40, "bay"], [-25.1, 40, "return"],
@@ -75,7 +79,7 @@ const bands = [
   [3.84, 4.93], [6.55, 9], [10.59, 12.83],
 ];
 
-function bay(f) {
+function bay(f: Frontage) {
   const w = f.length;
   f.bays(0, 3.22, foot, 12.86, 1, 3, "gray");
   f.bays(3.22, 4.82, 3.84, 12.86, 1, 3, "copper", 0, 0xd5cac0);
@@ -85,7 +89,7 @@ function bay(f) {
     f.panel(3.22 + i * dx, 3.22 + (i + 1) * dx, 0.58, 3.84, i % 2 ? "ground" : "groundB");
   }
   for (const [base, top] of bands) f.bays(4.82, w, base, top, 4, 1, "brick");
-  for (const [y, name] of [[4.93, "ribbon"], [9, "ribbonB"]]) {
+  for (const [y, name] of [[4.93, "ribbon"], [9, "ribbonB"]] as [number, string][]) {
     const top = y + (y < 6 ? 1.62 : 1.59);
     f.panel(4.82, 6.21, y, top, "flashing");
     f.panel(6.21, 14.75, y, top, name);
@@ -97,7 +101,7 @@ function bay(f) {
   f.panel(4.82, w, 12.83, 12.96, "flashing");
 }
 
-function bayReturn(f) {
+function bayReturn(f: Frontage) {
   const w = f.length;
   f.bays(2.2, w, foot, 12.83, 1, 4, "brick", 0, 0xede7df);
   f.panel(0, 2.2, foot, 0.58, "concrete");
@@ -108,7 +112,7 @@ function bayReturn(f) {
   f.panel(0, w, 12.83, 12.96, "flashing");
 }
 
-function vestibule(f, kind, base, top) {
+function vestibule(f: Frontage, kind: string, base: number, top: number) {
   const w = f.length;
   if (kind === "door") {
     f.panel(0, w, foot, 3.85, "entrance");
@@ -137,7 +141,7 @@ function vestibule(f, kind, base, top) {
   f.panel(0, w, 12.42, top, "flashing");
 }
 
-function library(f, kind) {
+function library(f: Frontage, kind: string) {
   const w = f.length;
   if (kind === "bronzeSide") {
     f.panel(0, w, foot, 4.1, "tower");
@@ -179,10 +183,10 @@ function library(f, kind) {
   }
 }
 
-function shell(m) {
-  const tops = new Map();
+function shell(m: FrontageMesh) {
+  const tops = new Map<string, number | (string | number)[][]>();
   for (const [y, ring] of roofs) {
-    m.cap(ring, y);
+    m.cap(ring as any, y);
     for (let i = 0; i < ring.length; ++i) {
       const [x, z] = ring[i], [u, v] = ring[(i + 1) % ring.length];
       tops.set([x, z, u, v].join(), y);
@@ -192,7 +196,7 @@ function shell(m) {
     for (let i = 0; i < ring.length; ++i) {
       const [x, z, kind] = ring[i], [u, v] = ring[(i + 1) % ring.length];
       const base = tops.get([u, v, x, z].join()) ?? foot;
-      if (base >= y) continue;
+      if ((base as number) >= y) continue;
       const f = m.face([x, z], [u, v]), w = f.length;
       if (base === foot && kind !== "corner") f.stop(0, w);
       if (kind === "corner") {
@@ -207,11 +211,11 @@ function shell(m) {
       }
       if (kind === "bay") bay(f);
       else if (kind === "return") bayReturn(f);
-      else if (["well", "vestibule", "towerSide", "tower", "door"].includes(kind)) vestibule(f, kind, base, y);
-      else if (["bronzeSide", "name", "corner", "cornerSide"].includes(kind)) library(f, kind);
+      else if (["well", "vestibule", "towerSide", "tower", "door"].includes(kind!)) vestibule(f, kind!, base as number, y);
+      else if (["bronzeSide", "name", "corner", "cornerSide"].includes(kind!)) library(f, kind!);
       else {
         const brick = kind === "brick" || kind === "west";
-        f.bays(0, w, base, y - 0.1, Math.ceil(w / 6.5), Math.ceil((y - base) / (brick ? 3.1 : 4.7)), brick ? "brick" : "gray");
+        f.bays(0, w, base as number, y - 0.1, Math.ceil(w / 6.5), Math.ceil((y - (base as number)) / (brick ? 3.1 : 4.7)), brick ? "brick" : "gray");
         f.panel(0, w, y - 0.1, y, "flashing");
         if (brick && w > 7) {
           for (let h = 1.35; h + 1.55 < y; h += 3.98)
@@ -224,7 +228,7 @@ function shell(m) {
   }
 }
 
-function canopy(m) {
+function canopy(m: FrontageMesh) {
   const f = m.face([0, 40], [1, 40]);
   f.deck(7.4, 15.55, -9.1, 3.91, 4.18, "canopy");
   f.deck(7.4, 15.55, 3.91, -9.1, 3.96, "canopy", 0xcacdd3);
@@ -241,7 +245,7 @@ function canopy(m) {
   }
 }
 
-function roofPlant(m) {
+function roofPlant(m: FrontageMesh) {
   const f = m.face([0, 0], [1, 0]);
   for (const [x, z, w, d] of [[-48.5, 13.33, 2.83, 3.61], [-40.82, 9.1, 6.27, 5.32], [-32.65, 9.1, 6.43, 5.32]])
     f.box(x, x + w, 12.9, 14.83, z, z + d, "vent", "duct", true);
@@ -250,9 +254,9 @@ function roofPlant(m) {
   f.box(43.38, 47.82, 8.5, 11.16, -22.74, -14.04, "vent", "duct", true);
 }
 
-function stoneRings(m) {
+function stoneRings(m: FrontageMesh) {
   for (const [x, z, r] of [[7.52, 47.68, 2.18], [7.56, 54.89, 2.07]]) {
-    const rim = [], bed = [];
+    const rim: number[][] = [], bed: number[][] = [];
     for (let i = 0; i < 12; i++) {
       const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a);
       const radius = r + 0.045 * Math.cos(i * 7.74);
@@ -274,7 +278,7 @@ function stoneRings(m) {
   }
 }
 
-function forecourt(m, road, path) {
+function forecourt(m: FrontageMesh, road: GroundSheet, path: GroundSheet) {
   // Both driveways meet the Float32 back edge of the walk in laurelwood.py.
   const mainWalk = [
     [-96.4787, 42.567], [-95.5692, 41.9484], [-91.92, 41.35], [6.7, 41.35],
@@ -308,7 +312,7 @@ function forecourt(m, road, path) {
     lot.deck(stripe(i) - 0.04, stripe(i) + 0.04, 54.58, 60.1, 0.039, 0xd5d3c7);
 }
 
-export function laurelHeights(key, data, group, edges, details, road, path) {
+export function laurelHeights(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-10_-5") return data;
   const block = data.b.find(row => wayID(row) === 1335943465);
   if (!block) return data;
@@ -317,16 +321,16 @@ export function laurelHeights(key, data, group, edges, details, road, path) {
     map.flipY = false;
     material = new MeshStandardMaterial({ map, vertexColors: true, roughness: 0.76 });
   }
-  const walls = [];
+  const walls: any[] = [];
   const school = frontageMesh(group, walls, { images, material });
   shell(school);
   canopy(school);
   roofPlant(school);
   if (road && path) forecourt(school, road, path);
-  const mesh = school.finish("Laurel Heights Secondary School");
+  const mesh = school.finish("Laurel Heights Secondary School")!;
   const [x0, z0] = laurelSchool.point(0, 0);
   mesh.position.set(x0, 0, z0);
   mesh.rotation.y = laurelSchool.angle;
-  for (const [x, z, u, v, ...range] of walls) edges.push([...world([x, z]), ...world([u, v]), ...range]);
+  for (const [x, z, u, v, ...range] of walls) edges.push([...world([x, z]), ...world([u, v]), ...range] as any);
   return { ...data, b: data.b.filter(row => row !== block) };
 }

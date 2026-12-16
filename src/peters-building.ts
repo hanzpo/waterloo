@@ -9,24 +9,24 @@ export const petersDoors = [
   peters.door("WPE", 17.093, 8.17, 0, 2.14, main),
 ].map((door) => ({ ...door, hardware: 0x393432 }));
 
-function site(x, z) {
+function site(x: number, z: number) {
   if (x < 1045 || x > 1152 || z < 177 || z > 260) return;
   return peters.local(x, z);
 }
 
-function contains(u, v, [y, x0, z0, x1, z1, ring, ...holes]) {
+function contains(u: number, v: number, [y, x0, z0, x1, z1, ring, ...holes]: [number, number, number, number, number, number[][], (number[][] | undefined)?]) {
   return u >= x0 && u <= x1 && v >= z0 && v <= z1 &&
-    onPlan(u, v, ring) && !holes.some((hole) => onPlan(u, v, hole));
+    onPlan(u, v, ring) && !holes.some((hole) => onPlan(u, v, hole!));
 }
 
-function classroom(u, v) {
+function classroom(u: number, v: number) {
   if (u > -25.523 && u < -8.687 && v > -7.314 && v < 6.683) return "P110";
   if (u > -26.11 && u < -9.727 && v > 13.275 && v < 24.686)
     return u < -17.952 ? "P115" : "P120";
   if (u > 0.44 && u < 11.616 && v > -6.473 && v < 3.154) return "P118";
 }
 
-function stairs(u, v, height) {
+function stairs(u: number, v: number, height: number) {
   // The two flights share a footprint on both storeys. Resolve the current
   // pair at the landings, so reversing midway never switches storeys.
   const outbound = u < -5.949;
@@ -37,7 +37,7 @@ function stairs(u, v, height) {
   return outbound ? low + rise : high - rise;
 }
 
-export function petersLevel(x, z, height = 0) {
+export function petersLevel(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p) return;
   const [u, v] = p;
@@ -58,7 +58,7 @@ export function petersLevel(x, z, height = 0) {
   return main;
 }
 
-export function petersName(x, z, height = 0) {
+export function petersName(x: number, z: number, height = 0) {
   const p = site(x, z);
   if (!p || !contains(...p, surfaces[0])) return "";
   const [u, v] = p;

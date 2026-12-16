@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { Flight } from "./levels.ts";
 import {
   biologyClassDoors,
   biologyClassName,
@@ -34,8 +36,18 @@ export const quantumBridge = [
 
 // Entry and return flights sit side by side. There is no public continuation
 // below the first landing. Keep the old down stair behind its own barrier.
-function core(left, right, head, turn, back, upX, downX, width, names) {
-  const flights = [];
+function core(
+  left: number,
+  right: number,
+  head: number,
+  turn: number,
+  back: number,
+  upX: number,
+  downX: number,
+  width: number,
+  names: string[],
+) {
+  const flights: { landing: number; up: Flight; down: Flight }[] = [];
   for (let i = 0; i < 2; i++) {
     const base = biologyFloors[i],
       top = biologyFloors[i + 1];
@@ -64,15 +76,20 @@ export const biologyWells = [
 // Ground-floor 118 exits beside the link. 226 on the second floor opens
 // into the bridge itself. Office 360 occupies the same frontage upstairs.
 function portal(
-  name,
-  x,
-  z,
-  angle,
-  width,
-  y,
+  name: string,
+  x: number,
+  z: number,
+  angle: number,
+  width: number,
+  y: number,
   internal = true,
   kind = "passage",
-  options = {},
+  options: {
+    assist?: boolean;
+    swing?: number;
+    hinge?: number;
+    clear?: number;
+  } = {},
 ) {
   return {
     building: "B2",
@@ -144,10 +161,10 @@ export const seminar350 = [
 ];
 export const studyBays = [24.043, 29.971, 32.53, 35.09];
 
-function nearest(y) {
+function nearest(y: number) {
   return y > (m + h) * 0.5 ? h : y > (g + m) * 0.5 ? m : g;
 }
-export function biologyTwoY(x, z, y) {
+export function biologyTwoY(x: number, z: number, y: number) {
   if (z < 17.562 && y > (m + g) * 0.5 && onPlan(x, z, quantumBridge)) return m;
   if (!onPlan(x, z, b2Outline)) return;
   for (const w of biologyWells) {
@@ -166,7 +183,7 @@ export function biologyTwoY(x, z, y) {
   }
   return nearest(y);
 }
-export function biologyTwoName(x, z, y) {
+export function biologyTwoName(x: number, z: number, y: number) {
   if (y > (g + m) * 0.5 && onPlan(x, z, quantumBridge))
     return "Biology 2 · Quantum Nano Centre link";
   if (!onPlan(x, z, b2Outline)) return "";
@@ -188,7 +205,7 @@ export function biologyTwoName(x, z, y) {
   if (i === 1 && x > 36.4 && z > 22) return "Biology 2 · Study gallery 228";
   return "Biology 2 · " + ["first floor", "second floor", "third floor"][i];
 }
-export function biologyTwoWalls(walls) {
+export function biologyTwoWalls(walls: Walls) {
   const solid = walls.between(g - 0.42, h + 2.89);
   solid.poly([
     [-26.227, 26.118],
@@ -231,7 +248,7 @@ export function biologyTwoWalls(walls) {
       0.089,
       false,
     );
-    const end = (x, y) =>
+    const end = (x: number, y: number) =>
       walls
         .between(y - 0.55, y + 1.45)
         .add(
@@ -272,8 +289,8 @@ export function biologyTwoWalls(walls) {
       for (const [x, z] of seminar350) band.rect(x, z, 1.923, 2.275, false);
       band.rect(-24.959, 24.273, 1.361, 0.675, false);
     }
-    const west = biologyDoors.find((d) => d.name === biologyWells[0].names[i]);
-    const east = biologyDoors.find((d) => d.name === biologyWells[1].names[i]);
+    const west = biologyDoors.find((d) => d.name === biologyWells[0].names[i])!;
+    const east = biologyDoors.find((d) => d.name === biologyWells[1].names[i])!;
     band.add([-26.227, 28.637], [west.x - west.width / 2, 28.637]);
     band.add([west.x + west.width / 2, 28.637], [-22.45, 28.637]);
     if (i === 1) band.add([-22.45, 28.637], [36.445, 28.637]);

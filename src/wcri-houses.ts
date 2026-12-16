@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { PI, textures as t } from "./build.ts";
 import { drape } from "./paving.ts";
 import { phillipX } from "./phillip-grade.ts";
@@ -63,9 +65,9 @@ export const houseDoors = [
   [621.764, -196.131, 4.382, -PI / 2],
   [649.382, -227.463, 5.097, PI],
 ];
-const edge = (z) => [phillipX(z), z];
-function lot(b) {
-  const road = (points) => drape(b, points, 0.009, t.road);
+const edge = (z: number): [number, number] => [phillipX(z), z];
+function lot(b: Build) {
+  const road = (points: number[][]) => drape(b, points, 0.009, t.road);
   // Parking court at the northern drive. The island at the T and the
   // soft oval apron on the dorm side divide the three banks of stalls.
   road([
@@ -196,8 +198,23 @@ function lot(b) {
     t.path,
   );
 }
-function walks(b) {
-  const walk = (p) => drape(b, p, 0.011, t.path);
+function walks(b: Build) {
+  const walk = (
+    p: [
+      number[],
+      number[],
+      number[],
+      number[],
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+      number[]?,
+      [number, number]?,
+    ],
+  ) => drape(b, p, 0.011, t.path);
   // Phillip Street. Two separate paths converge on the lawn, one
   // crosses the green and reaches the green hood below A2.
   walk([
@@ -294,11 +311,11 @@ function walks(b) {
     [652.035, -169.635],
   ]);
 }
-function identity(b) {
+function identity(b: Build) {
   // Hood numbers and the A1 South sign share the fitted lights.
   const x = 616.328,
     z = -232.277,
-    y = wcriGrade(x, z);
+    y = wcriGrade(x, z)!;
   for (const u of [-1.268, 1.268]) {
     b.box(x, y + 0.871, z + u, 0.131, 1.77, 0.133, 0x344848);
     b.walls.below(y + 1.77).add([x, z + u], [x, z + u], 0.077);
@@ -319,12 +336,12 @@ function identity(b) {
   });
   b.walls.below(y + 1.69).add([x, z - 1.329], [x, z + 1.33], 0.09);
 }
-export function houses(b, data) {
+export function houses(b: Build, data: Campus) {
   const walls = b.walls.between(3.281, 16.754);
   for (const corners of houseBounds) {
     let last = corners.at(-1);
     for (const point of corners) {
-      walls.add(last, point, 0.026);
+      walls.add(last!, point, 0.026);
       last = point;
     }
   }

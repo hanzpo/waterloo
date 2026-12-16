@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { ridgeX, ridge } from "./north-ridge.ts";
 import { clubLandingY } from "./north-boarding.ts";
 // Relative to the local landing at Federation Hall. Along the road the
@@ -97,9 +99,9 @@ export const northRows = lotRows.map((r, i) => {
   return [...west, ...ridge[i]];
 });
 const west = northX[0],
-  east = northX.at(-1),
+  east = northX.at(-1)!,
   top = northRows[0][0],
-  foot = northRows.at(-1)[0];
+  foot = northRows.at(-1)![0];
 export const northCut = [
   [west, top],
   [east, top],
@@ -110,7 +112,7 @@ export const northCut = [
   [-60.4, foot],
   [west, foot],
 ];
-export function northSector(x, z) {
+export function northSector(x: number, z: number) {
   return (
     x >= west &&
     x <= east &&
@@ -119,10 +121,10 @@ export function northSector(x, z) {
     (z <= -370.01 || x <= -60.4 || (x >= eastEdge && z <= eastFoot))
   );
 }
-export function northGrade(x, z) {
+export function northGrade(x: number, z: number) {
   return (x < -187 ? clubLandingY(x, z) : undefined) ?? northStreetGrade(x, z);
 }
-export function northStreetGrade(x, z) {
+export function northStreetGrade(x: number, z: number) {
   // Last eight metres of the west approach before the LiDAR grid.
   // Retain the shallow crown where the two sections meet. The Fed Hall
   // ramp has a separate surface and stays outside this transition.
@@ -155,7 +157,10 @@ export function northStreetGrade(x, z) {
     ? a[i] * (1 - u) + a[i + 1] * (u - v) + b[i + 1] * v
     : a[i] * (1 - v) + b[i] * (v - u) + b[i + 1] * u;
 }
-export function northTerrain(b, t) {
+export function northTerrain(
+  b: Build,
+  t: Record<string, MeshStandardMaterial>,
+) {
   for (let j = 1; j < northRows.length; j++) {
     const a = northRows[j - 1],
       r = northRows[j];

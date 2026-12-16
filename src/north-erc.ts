@@ -1,3 +1,6 @@
+import type { ringPaving } from "./ring-paving.ts";
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { permitFixtures } from "./north-permit-trim.ts";
 import { lotN, lotL } from "./north-permits.ts";
@@ -17,10 +20,18 @@ const services = new Set([
   "90.92,-318.36",
   "106.87,-316.57",
 ]);
-export function permitsPath(type, p, i) {
-  const [x, z] = p[0];
+export function permitsPath(
+  type: string,
+  p:
+    | number[][]
+    | string
+    | (number[] | undefined)[]
+    | (string | number[] | undefined)[],
+  i: number,
+) {
+  const [x, z] = p[0] as number[];
   if (type === "unclassified")
-    return x === 24.11 && z === -373.84 && p[1][0] === 39.69 && i <= 23;
+    return x === 24.11 && z === -373.84 && p[1]![0] === 39.69 && i <= 23;
   if (type === "service") {
     if (x === 200.57 && z === -256.19) return i >= 2;
     if (x === 276.83 && z === -248.82) return true;
@@ -51,9 +62,9 @@ export function permitsPath(type, p, i) {
     (x === 261.74 && z === -274.31)
   );
 }
-export const permitsLight = (x, z) =>
+export const permitsLight = (x: number, z: number) =>
   x >= 67 && x < 291 && z < -248.9 && z > -438.3;
-export const permitsLot = (x, z) =>
+export const permitsLot = (x: number, z: number) =>
   (x === 246.12 && z === -423.23) ||
   (x === 195.37 && z === -325.07) ||
   (x === 226.63 && z === -252.13) ||
@@ -164,7 +175,7 @@ const c = [
   [215.02, -372.791],
 ];
 
-function road(p) {
+function road(p: ReturnType<typeof ringPaving>) {
   const { slab, curb, stripe, line } = p;
   // Split the pavement across the mouths, away from the paint. Avoid
   // running a fine fan of faces down the entire eastern straight.
@@ -186,8 +197,9 @@ function road(p) {
   line([92.959, -362.443], [92.922, -358.907], 0.098, p.yellow);
 }
 
-function promenade(p) {
-  const walk = (pts) => p.slab(pts, t.court, 0.031);
+function promenade(p: ReturnType<typeof ringPaving>) {
+  const walk = (pts: (number[] | undefined)[] | number[][]) =>
+    p.slab(pts, t.court, 0.031);
   const a = [
     [68.241702, -367.017812],
     [70.572, -367.423],
@@ -256,12 +268,12 @@ function promenade(p) {
   ]);
   walk([n1[7], n1[8], [118.716, -384.568], [116.134, -384.583]]);
 }
-export function permitApproach(b, p, data) {
+export function permitApproach(b: Build, p: any, data: Campus) {
   const q = northernTrim(b, p, true);
   road(p);
   promenade(p);
-  lotN(b, q, nw.at(-1), n1[0], n1.at(-1), ne[0]);
-  lotL(b, q, sw.at(-1), s1[0], s1.at(-1), se[0]);
+  lotN(b, q, nw.at(-1)!, n1[0], n1.at(-1)!, ne[0]);
+  lotL(b, q, sw.at(-1)!, s1[0], s1.at(-1)!, se[0]);
   permitFixtures(b, p, data);
-  laurelBend(b, p, ne.at(-1), c.at(-1), se.at(-1));
+  laurelBend(b, p, ne.at(-1)!, c.at(-1)!, se.at(-1)!);
 }

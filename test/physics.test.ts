@@ -1,3 +1,5 @@
+import type { Point } from "../src/types.ts";
+import type { Edge } from "../src/types.ts";
 import { walkBothWays } from "./walk.ts";
 import { offlineWorld } from "../scripts/offline-world.ts";
 import { physicsStairs } from "../src/physics-stairs.ts";
@@ -38,12 +40,17 @@ const testModel = modelClearance(world, [
   "PHY lobby",
   ...phyRooms.map((r) => "PHY " + r.id),
 ]);
-function check(label, points, y = -0.25) {
+function check(
+  label: string,
+  points: number[][] | [number, number][],
+  y = -0.25,
+) {
   test("PHY · " + label, () => {
     walkBothWays(world.walls, points, y, doors);
     testModel(
       [[...points[0].slice(0, 2), y], ...points.slice(1)],
-      (x, z, h) => physicsLocation(x, z, h) || (x >= 191.35 && h > 5.5),
+      (x: number, z: number, h: number) =>
+        physicsLocation(x, z, h) || (x >= 191.35 && h > 5.5),
     );
   });
 }
@@ -157,8 +164,8 @@ for (const s of physicsStairs) {
     upper: b,
     turn: [l, n, r, v],
   } = s;
-  let t = (u) => [...a.at(u, 0)],
-    h = (u) => [...b.at(u, 0)];
+  let t = (u: number): [number, number] => [...a.at(u, 0)] as any,
+    h = (u: number): [number, number] => [...b.at(u, 0)] as any;
   const p = [
     [...t(-0.54), s.low],
     t(a.run + 0.54),
@@ -173,7 +180,10 @@ for (const d of physicsDoors) {
     nz = Math.cos(angle);
   for (let i = 0; i < (d.banks ?? 1); i++) {
     const u = d.banks ? (d.clear + d.post) * ((i + 0.5) / d.banks - 0.5) : 0;
-    const a = (v) => [x + u * nz + v * nx, z - u * nx + v * nz];
+    const a = (v: number): [number, number] => [
+      x + u * nz + v * nx,
+      z - u * nx + v * nz,
+    ];
     check(
       "door " + d.name + (d.banks ? " bank " + (i + 1) : ""),
       [a(-0.713), a(0.713)],
@@ -246,29 +256,29 @@ test("Physics survey ties to EIT, E2 and RCH and covers the entire court once", 
   for (let i = 0; i <= count; i++) {
     const x = 95 + (191.35 - 95) * (i / count);
     assert.ok(
-      Math.abs(physicsGrade(x, 71.117) - earthGrade(x, 71.117)) < 1e-7,
+      Math.abs(physicsGrade(x, 71.117)! - earthGrade(x, 71.117)!) < 1e-7,
       x.toString(),
     );
     if (x >= 157)
       assert.ok(
-        Math.abs(physicsGrade(x, 162.6) - courtBase(x, 162.6)) < 0.006,
+        Math.abs(physicsGrade(x, 162.6)! - courtBase(x, 162.6)!) < 0.006,
         x.toString(),
       );
   }
   for (let i = 0; i <= 600; i++) {
     const z = 110.31 + ((162.6 - 110.31) * i) / 600;
     assert.ok(
-      Math.abs(physicsGrade(191.35, z) - e2Grade(191.35, z)) < 1e-7,
+      Math.abs(physicsGrade(191.35, z)! - e2Grade(191.35, z)!) < 1e-7,
       z.toString(),
     );
   }
   let area = 0;
   physicsGround(
     {
-      face(p, m, u, I) {
+      face(p: any[], m: any, u: number, I: Edge) {
         for (let k = 0; k < I.length; k += 3) {
           const [[x, , z], [a, , b], [j, , i]] = I.slice(k, k + 3).map(
-            (q) => p[q],
+            (q) => p[q!],
           );
           const twice = (j - x) * (b - z) - (a - x) * (i - z);
           assert.ok(twice > 0, "flipped court triangle at " + [x, z]);
@@ -284,23 +294,23 @@ test("Physics survey ties to EIT, E2 and RCH and covers the entire court once", 
   );
   for (const [x, z, , , , h] of physicsBikePoses())
     assert.ok(
-      Math.abs(h - groundY(x, z, 0)) < 0.039,
+      Math.abs((h as number) - groundY(x as any, z as any, 0)) < 0.039,
       "floating bicycle at " + [x, z],
     );
 });
 
 // Flood from the physical threshold before selecting a seat. Testing a
 // teleport at the chair alone misses rows cut off by desks or a column.
-function flood([l, n, r, s], y, start) {
+function flood([l, n, r, s]: number[], y: number, start: number[]) {
   const cellSize = 0.075;
   const w = Math.ceil((r - l) / cellSize),
     h = Math.ceil((s - n) / cellSize);
   const cells = new Uint8Array(w * h);
-  const cell = (x, z) =>
+  const cell = (x: number, z: number) =>
     Math.round((x - l) / cellSize) + Math.round((z - n) / cellSize) * w;
-  const queue = [cell(...start)];
+  const queue = [cell(...(start as [number, number]))];
   while (queue.length) {
-    const i = queue.pop();
+    const i = queue.pop()!;
     if (cells[i]) continue;
     const a = i % w,
       b = Math.floor(i / w);
@@ -317,12 +327,12 @@ function flood([l, n, r, s], y, start) {
     cells[i] = 2;
     queue.push(i - 1, i + 1, i - w, i + w);
   }
-  return (x, z) => {
+  return (x: number, z: number) => {
     const i = cell(x, z);
     return [i, i + 1, i - 1, i - w, i + w].some((j) => cells[j] === 2);
   };
 }
-const fromDoor = {
+const fromDoor: Record<string, number[]> = {
   101: [144.2, 132.04],
   143: [141.36, 125.974],
   145: [131.3225, 115.37],
@@ -332,9 +342,9 @@ const fromDoor = {
   235: [163.723, 116.916],
   313: [167.899, 133.946],
 };
-const cast = indexRoutes(world.group);
+const cast = indexRoutes(world.group as any);
 const down = new Vector3(0, -1, 0);
-const capacity = {
+const capacity: Record<string, number[]> = {
   101: [16, 16],
   143: [4, 4],
   145: [109, 28],

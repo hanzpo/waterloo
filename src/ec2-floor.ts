@@ -1,3 +1,5 @@
+import type { Matrix4 } from "three";
+import type { Walls } from "./motion.ts";
 import { axes, onPlan } from "./plan.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { planWalls, stairHeight } from "./plan-walk.ts";
@@ -17,8 +19,18 @@ import { layers } from "./ec2-walls.ts";
 // Use the same frame for the doors, both banks of stairs and the furniture.
 export const ec2Frame = axes(370.485, -260.372, -0.0047);
 export const ec2Levels = outline.map(([y]) => y);
-const stairs = climbs.map((args) => flight(...args));
-const near = (x, z) => x >= 341.3 && x <= 391.95 && z >= -282.7 && z <= -237.08;
+const stairs = climbs.map((args) =>
+  (flight as any)(
+    ...(args as [
+      number | number[],
+      number | number[],
+      number | number[],
+      number | number[],
+    ] as any),
+  ),
+);
+const near = (x: number, z: number) =>
+  x >= 341.3 && x <= 391.95 && z >= -282.7 && z <= -237.08;
 const seats = roomSeats("EC2", rooms, aisleSeats);
 export const ec2Doors = entries.map(([id, u, v, y, angle, width, use]) => {
   const internal = use !== "exit" && use !== "service";
@@ -53,7 +65,7 @@ const walks = pads.map(([[x, y, z], [a, b, c], [d, e, f]]) => {
     ex = d - x,
     ez = f - z;
   const cross = dx * ez - ex * dz;
-  return (u, v) => {
+  return (u: number, v: number) => {
     const px = u - x,
       pz = v - z;
     const i = (px * ez - pz * ex) / cross;
@@ -62,7 +74,7 @@ const walks = pads.map(([[x, y, z], [a, b, c], [d, e, f]]) => {
     if (j >= -0.0003 && i + j <= 1.0003) return y + i * (b - y) + j * (e - y);
   };
 });
-function floorAt(u, v, h) {
+function floorAt(u: number, v: any, h: number) {
   const step = stairHeight(stairs, landings, u, v, h, 0.684);
   if (step !== undefined) return step;
   let best = 0;
@@ -76,10 +88,10 @@ function floorAt(u, v, h) {
       if (y !== undefined) return y;
     }
 }
-export function ec2Level(x, z, h = 0) {
+export function ec2Level(x: number, z: number, h: number = 0) {
   if (near(x, z)) return floorAt(...ec2Frame.local(x, z), h);
 }
-const names = {
+const names: Record<string, string> = {
   1001: "IST",
   1021: "Millennium",
   1801: "Columbia entrance",
@@ -87,7 +99,7 @@ const names = {
   2026: "Space Planning",
   4004: "Institutional Analysis & Planning",
 };
-export function ec2Location(x, z, h) {
+export function ec2Location(x: number, z: number, h: number) {
   if (!near(x, z)) return;
   const [u, v] = ec2Frame.local(x, z);
   const floor = floorAt(u, v, h);
@@ -100,7 +112,7 @@ export function ec2Location(x, z, h) {
     return u < 0 ? "EC2 · Southwest stairs" : "EC2 · Atrium stairs";
   return "East Campus 2 · Level " + (level + 1);
 }
-export function ec2SeatNear(x, z, h) {
+export function ec2SeatNear(x: number, z: number, h: number) {
   if (!near(x, z)) return;
   const seat = seats(...ec2Frame.local(x, z), h);
   if (!seat) return;
@@ -113,11 +125,11 @@ export function ec2SeatNear(x, z, h) {
     approach: [x, z, h],
   };
 }
-export function ec2Walls(walls) {
+export function ec2Walls(walls: Walls) {
   planWalls(walls, layers, ec2Frame.point);
   for (const stair of stairs)
     stairEdges(walls, {
       ...stair,
-      at: (u, v) => ec2Frame.point(...stair.at(u, v)),
+      at: (u, v) => (ec2Frame.point as any)(...stair.at(u, v)),
     });
 }

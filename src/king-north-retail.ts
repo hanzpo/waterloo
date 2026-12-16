@@ -1,8 +1,9 @@
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { steps } from "./king-north-sites.ts";
 import { board, entrance, glass, monument, pier, plant, shell, shutters, strip } from "./king-north-building.ts";
 
-export function moser(ctx, ring) {
-  const sides = shell(ctx, ring, 5.41, (f, i, y, top) => {
+export function moser(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 5.41, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, 0.91, "concrete");
     strip(f, 0.91, top, "rib", 4.7, 0xe4e0d5);
     if (i === 0 || i === 4) shutters(f, 4, 4.06);
@@ -12,8 +13,8 @@ export function moser(ctx, ring) {
   entrance(sides[7], 3.38, 2.02, 2.82, "door");
 }
 
-export function navitas(ctx, ring) {
-  const sides = shell(ctx, ring, 5.76, (f, i, y, top) => {
+export function navitas(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 5.76, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, 0.72, "brick");
     strip(f, 0.72, top, "rib");
     if (i === 6 || i === 5) {
@@ -30,8 +31,8 @@ export function navitas(ctx, ring) {
   plant(ctx, sides[6], 14, 12, 5.76, 4);
 }
 
-export function whitney(ctx, ring) {
-  const sides = shell(ctx, ring, 5.31, (f, i, y, top) => {
+export function whitney(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 5.31, (f: Frontage, i: number, y: number, top: number) => {
     if (i === 5 || i === 0) {
       glass(f, y, 4.38, "mirror", 5.12);
       strip(f, 4.38, top, "louvres", 4.4);
@@ -50,8 +51,8 @@ export function whitney(ctx, ring) {
   plant(ctx, f, 9.3, 13.9, 5.31);
 }
 
-export function titan(ctx, ring) {
-  const sides = shell(ctx, ring, 4.59, (f, i, y, top) => {
+export function titan(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 4.59, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, 3.89, "bulk", 5, 0xf4e2c8);
     strip(f, 3.89, top, "metal", 6, 0xf6f4eb);
     if (i === 0 || i === 1) f.bays(0.85, f.length - 0.88, 0.34, 2.78, 3, 1, "office", 0.033);
@@ -62,8 +63,8 @@ export function titan(ctx, ring) {
   for (const i of [0, 6]) board(sides[i], sides[i].length / 2, 7.3, 3.1, 3.89, "titan");
 }
 
-export function tunnel(ctx, ring) {
-  const sides = shell(ctx, ring, 4.34, (f, i, y, top) => {
+export function tunnel(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 4.34, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, 3.66, "bulk", 4.6, 0xf1e2c9);
     strip(f, 3.66, top, "rib", 5.3, 0x366697);
     if (i === 4 || i === 10) shutters(f, 1, 3.32, "baydoor", 4.71);
@@ -73,7 +74,7 @@ export function tunnel(ctx, ring) {
   board(sides[10], 4.3, 4.28, 3.46, 4.19, "washIn");
 }
 
-function washWing(mesh, trim, f) {
+function washWing(mesh: FrontageMesh, trim: Frontage, f: Frontage) {
   const pitch = f.length / 4, rear = -11.64;
   f.panel(0, f.length, 3.53, 3.77, "concrete");
   f.bays(0, f.length, 3.77, 4.33, 4, 1, "rib", 0, 0x2e598f);
@@ -100,7 +101,7 @@ function washWing(mesh, trim, f) {
   }
 }
 
-export function wash({ mesh, trim }, ring) {
+export function wash({ mesh, trim }: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
   mesh.cap(ring, 4.47);
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length], f = mesh.face(a, b);
@@ -119,7 +120,7 @@ export function wash({ mesh, trim }, ring) {
   }
 }
 
-function fuelIsland(f, x, d) {
+function fuelIsland(f: Frontage, x: number, d: number) {
   f.box(x - 3.54, x + 3.54, -0.04, 0.17, d - 0.92, d + 0.92, "concrete", "concrete", true);
   f.box(x - 0.37, x + 0.37, 0.16, 4.51, d - 0.37, d + 0.37, "metal", "metal", true);
   for (const u of [x - 1.79, x + 1.79]) {
@@ -131,8 +132,8 @@ function fuelIsland(f, x, d) {
   f.stop(x - 2.34, x + 2.34, d, 0.38);
 }
 
-export function petro(ctx, ring) {
-  const sides = shell(ctx, ring, 4.86, (f, i, y, top) => {
+export function petro(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 4.86, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, top, "bulk", 5.1, 0xf4e2c7);
     if (i === 4 || i === 6 || i === 8 || i === 3)
       f.bays(0.52, f.length - 0.52, 0.43, 3.28, Math.ceil(f.length / 5), 1, "show", 0.037);
@@ -157,8 +158,8 @@ export function petro(ctx, ring) {
   monument(ctx, [2293.6, -2572.99], [2296.42, -2573.65], "fuel", 2.48, 6.72, 0.76);
 }
 
-export function bank(ctx, ring) {
-  const sides = shell(ctx, ring, 5.08, (f, i, y, top) => {
+export function bank(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 5.08, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, top, "bulk", 5.6, 0xf6e2c9);
     if (i === 0 || i === 10 || i === 11) {
       f.bays(1.05, f.length - 0.97, 0.67, 3.31, Math.round(f.length / 4.26), 1, "office", 0.028);
@@ -169,8 +170,8 @@ export function bank(ctx, ring) {
   plant(ctx, sides[11], 9.61, 11, 5.08, 3.04);
 }
 
-export function lcbo(ctx, ring) {
-  const sides = shell(ctx, ring, 7.22, (f, i, y, top) => {
+export function lcbo(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 7.22, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, 1.02, "concrete");
     strip(f, 1.02, top, "bulk", 5.36, 0xe7d6ad);
     if (i === 2 || i === 3) return;
@@ -187,8 +188,8 @@ export function lcbo(ctx, ring) {
   plant(ctx, f, 32.68, 12.81, 7.22, 4);
 }
 
-export function coffee(ctx, ring) {
-  const sides = shell(ctx, ring, 5.04, (f, i, y, top) => {
+export function coffee(ctx: { mesh: FrontageMesh; trim: FrontageMesh }, ring: number[][]) {
+  const sides = shell(ctx, ring, 5.04, (f: Frontage, i: number, y: number, top: number) => {
     strip(f, y, top, "bulk", 5.94, 0xfff7dd);
     if (i === 0 || i === 2 || i === 3) {
       const n = i === 3 ? 3 : 1;

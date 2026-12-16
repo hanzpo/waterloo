@@ -27,7 +27,7 @@ export const avenueFittings = [
       [596.1588,169.1907,11.6174,1,"Phillip St"],
       [607.2,187.102,11.3304,2,"University Ave W"],
       [623.5303,181.62,11.7579,3,"Phillip St"],
-    ],
+    ] as [number, number, number, number, string][],
     stations: [
       [659.13,185.96,8.7853,4.7124,3943],
     ],
@@ -51,7 +51,7 @@ export const avenueFittings = [
     plates: [
       [804.2972,171.28,10.4154,1,"Lester St"],
       [830.6285,182.5764,9.6423,3,"Lester St"],
-    ],
+    ] as [number, number, number, number, string][],
     stations: [
       [655.72,165.07,9.123,1.5708,2675],
       [895.67,167.48,6.5562,1.5708,2674],

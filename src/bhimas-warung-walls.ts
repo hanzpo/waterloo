@@ -1,6 +1,6 @@
 // Wall runs and aisles in metres relative to Bhima’s Warung.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [2.971,7.345,0.141,1,[[12.019,-5.217,-13.031,-5.217]]],
   [-0.474,2.958,0.141,1,[[6.39,-5.217,-13.031,-5.217]]],
   [3.012,7.345,0.141,1,[[-13.031,6.503,12.019,6.503]]],

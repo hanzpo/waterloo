@@ -1,3 +1,5 @@
+import type { Group, MeshStandardMaterial } from "three";
+import type { Door } from "./types.ts";
 import { rotundaDoor } from "./davis-rotunda-doors.ts";
 import { Build, PI, textures as t } from "./build.ts";
 import {
@@ -13,7 +15,7 @@ import {
 const dark = 0x131e2c,
   returnRed = 0x8e2732,
   aluminium = 0xadaba6;
-let lettering;
+let lettering: MeshStandardMaterial;
 function notice() {
   return (lettering ??= vinyl(256, 104, (g, w, h) => {
     g.fillStyle = "#fff6e9";
@@ -28,7 +30,7 @@ function notice() {
 
 // Looking from the board, a short red-lined passage turns away from
 // the projector window. The two dark steel pairs open toward the gallery.
-export function theatreDoors(pivot, d) {
+export function theatreDoors(pivot: Group, d: Door) {
   if (d.rotunda) return rotundaDoor(pivot, d);
   const tint = d.entry ? dark : returnRed;
   const metal = new Build(Infinity);
@@ -48,7 +50,7 @@ export function theatreDoors(pivot, d) {
     metal.box(
       (side * (d.clear - 0.015)) / 2,
       1.061,
-      -flip * 0.044,
+      -flip! * 0.044,
       0.015,
       2.122,
       0.037,
@@ -60,11 +62,11 @@ export function theatreDoors(pivot, d) {
   metal.box(0, 2.557, 0, d.width, 0.714, 0.153, d.entry ? 0x183a58 : returnRed);
   if (d.entry) {
     const face = flip === 1 ? 0 : PI;
-    metal.box(0, 2.385, flip * 0.104, 0.667, 0.19, 0.047, 0x15191f);
-    metal.sign(0, 2.385, flip * 0.131, 0.648, 0.174, face, d.name, "#15191f");
+    metal.box(0, 2.385, flip! * 0.104, 0.667, 0.19, 0.047, 0x15191f);
+    metal.sign(0, 2.385, flip! * 0.131, 0.648, 0.174, face, d.name!, "#15191f");
   }
   pivot.add(metal.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const leaf = new Build(Infinity);
     const x = (-side * w) / 2;
     const latch = -side * (w - 0.089);
@@ -72,7 +74,7 @@ export function theatreDoors(pivot, d) {
     leaf.box(
       x,
       0.12,
-      -flip * 0.025,
+      -flip! * 0.025,
       w - 0.027,
       0.181,
       0.006,
@@ -85,7 +87,7 @@ export function theatreDoors(pivot, d) {
     leaf.box(
       latch,
       1.069,
-      flip * 0.026,
+      flip! * 0.026,
       0.081,
       0.447,
       0.008,
@@ -100,7 +102,7 @@ export function theatreDoors(pivot, d) {
         leaf,
         x,
         1.512,
-        flip * 0.028,
+        flip! * 0.028,
         0.261,
         0.11,
         notice(),
@@ -108,12 +110,12 @@ export function theatreDoors(pivot, d) {
         flip === 1 ? 0 : PI,
       );
     pull(leaf, latch, 1.069, flip, aluminium, 0.345);
-    exitBar(leaf, x, 1.026, w, side, -flip);
-    hinges(leaf, side, flip, 0.014, 2.126, aluminium);
+    exitBar(leaf, x, 1.026, w, side, -flip!);
+    hinges(leaf, side, flip!, 0.014, 2.126, aluminium);
     leaf.box(
       -side * 0.213,
       2.047,
-      -flip * 0.055,
+      -flip! * 0.055,
       0.262,
       0.069,
       0.077,
@@ -123,7 +125,7 @@ export function theatreDoors(pivot, d) {
       leaf,
       x,
       1.548,
-      -flip * 0.028,
+      -flip! * 0.028,
       0.25,
       0.105,
       notice(),

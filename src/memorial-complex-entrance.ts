@@ -1,3 +1,4 @@
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { entranceSteps, entranceSpan } from "./memorial-complex-grade.ts";
 
 const ink = 0x353d43;
@@ -21,7 +22,7 @@ const wing = [
   [86.52, 67.09],
 ];
 
-function facade(g) {
+function facade(g: any) {
   for (let i = 1; i < wall.length; i++) {
     const a = wall[i],
       b = wall[i - 1];
@@ -62,7 +63,7 @@ function facade(g) {
 
   g.wall([64.24, 67.09], [76.22, 67.09], 5.89, 7.45, "base");
   g.wall([64.24, 54], [55.45, 54], 7.45, 8.15, "stone");
-  const ring = [];
+  const ring: number[][] = [];
   for (let i = 0; i <= 10; i++) {
     const a = (Math.PI * i) / 10;
     ring.push([57.84 + 4.85 * Math.sin(a), 31 + 4.96 * Math.cos(a)]);
@@ -74,12 +75,12 @@ function facade(g) {
   g.cap(ring, 10.11, 0x73878b);
 }
 
-function poles(g) {
+function poles(g: any) {
   for (let [v, skin, drift] of [
     [35, "ontario", 0.31],
     [42.3, "canada", 0.78],
     [49.62, "city", 1.42],
-  ]) {
+  ] as [number, string, number][]) {
     const x = 77.62;
     g.block(x - 0.065, v - 0.065, x + 0.065, v + 0.065, 0.28, 9.44, steel, steel);
     g.block(x - 0.16, v - 0.16, x + 0.16, v + 0.16, 0.26, 0.51, 0x696f72, 0x808480);
@@ -99,7 +100,7 @@ function poles(g) {
   }
 }
 
-function stairs(g) {
+function stairs(g: any) {
   const [front, back] = entranceSpan;
   for (const [x, end, height] of entranceSteps) {
     const a = [x, back],
@@ -119,7 +120,7 @@ function stairs(g) {
   }
 }
 
-export function mainEntrance(g) {
+export function mainEntrance(g: FrontageMesh) {
   facade(g);
   const inner = [...wall.slice(1), [75.362, 51.23]];
   const outer = inner.map(([x, z], i) => [x + (i === inner.length - 1 ? 1.87 : 2.92), z]);
@@ -129,7 +130,7 @@ export function mainEntrance(g) {
     g.wall(outer[i], outer[i - 1], 3.46, 3.78, "metal");
   }
   g.wall(outer[0], inner[0], 3.46, 3.78, "metal");
-  g.wall(inner.at(-1), outer.at(-1), 3.46, 3.78, "metal");
+  g.wall(inner.at(-1)!, outer.at(-1)!, 3.46, 3.78, "metal");
   poles(g);
   stairs(g);
 }

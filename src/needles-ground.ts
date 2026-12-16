@@ -1,3 +1,6 @@
+import type { Point } from "./types.ts";
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { needlesCut, yardFace } from "./needles-grade.ts";
 import { nhPlates, nhRamps, nhLandings, nhStairs } from "./needles-floor.ts";
 import { textures as t } from "./build.ts";
@@ -5,7 +8,7 @@ import { plate } from "./health-detail.ts";
 import { staircase } from "./staircase.ts";
 import { stairEdges } from "./levels.ts";
 
-function gradeRail(b, a, c, y, h) {
+function gradeRail(b: Build, a: any, c: any, y: number, h: number) {
   const l = Math.hypot(c[0] - a[0], c[1] - a[1]);
   const n = Math.ceil(l / 1.72);
   for (let i = 0; i <= n; i++) {
@@ -25,7 +28,7 @@ function gradeRail(b, a, c, y, h) {
     .between(Math.min(y, h) - 0.077, Math.max(y, h) + 0.997)
     .add(a, c, 0.036, false);
 }
-function abutment(b, a, c, y, h) {
+function abutment(b: Build, a: number[], c: number[], y: number, h: number) {
   const l = Math.hypot(c[0] - a[0], c[1] - a[1]);
   b.face(
     [
@@ -44,7 +47,7 @@ function abutment(b, a, c, y, h) {
   );
   b.walls.between(-3.56, Math.max(y, h) - 0.18).add(a, c, 0.038);
 }
-function outside(b) {
+function outside(b: Build) {
   for (const { q, y, t: top, l, r } of nhRamps) {
     b.face(
       q.map(([x, z]) => [x, x === l ? y : top, z]),
@@ -68,8 +71,8 @@ function outside(b) {
         [0, 1],
         [3, 2],
       ]) {
-        gradeRail(b, q[i], q[j], y, y);
-        if (q[0][0] >= 0) abutment(b, q[i], q[j], y, y);
+        gradeRail(b, q[i]!, q[j]!, y, y);
+        if (q[0][0] >= 0) abutment(b, q[i]!, q[j]!, y, y);
       }
     }
   }
@@ -107,23 +110,29 @@ function outside(b) {
     [[-0.009, 166.835], [1.639, 166.835], 1.677],
     [[1.639, 166.84], [1.639, 163.443], 1.677],
   ]) {
-    gradeRail(b, a, c, y, y);
-    const inset = y === 0.839 ? Math.sign(145.428 - a[1]) * 0.02 : 0;
-    abutment(b, [a[0], a[1] + inset], [c[0], c[1] + inset], y, y);
+    gradeRail(b, a, c, y as number, y as number);
+    const inset = y === 0.839 ? Math.sign(145.428 - (a as any)[1]) * 0.02 : 0;
+    abutment(
+      b,
+      [(a as any)[0], (a as any)[1] + inset],
+      [(c as any)[0], (c as any)[1] + inset],
+      y as number,
+      y as number,
+    );
   }
 }
 // The parking slab is drawn as part of B1. Exclude it from the field
 // and run the last triangle of the driveway to the column centre line.
-export function needlesGround(b, data) {
+export function needlesGround(b: Build, data: Campus) {
   const foundation = nhPlates[0].q;
-  const at = (a, c, z = 95.803) => [
+  const at = (a: number[], c: number[], z = 95.803): [number, number] => [
     a[0] + ((c[0] - a[0]) * (z - a[1])) / (c[1] - a[1]),
     z,
   ];
   const notch = [
     at(foundation[1], foundation[2]),
     ...foundation.slice(2, -2),
-    at(foundation.at(-2), foundation.at(-3)),
+    at(foundation.at(-2)!, foundation.at(-3)!),
   ];
   yardFace(b, needlesCut, t.grass, [notch], -0.019);
   yardFace(

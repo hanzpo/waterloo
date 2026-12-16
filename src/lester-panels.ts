@@ -1,3 +1,5 @@
+import type { SceneMesh } from "./types.ts";
+import type { CanvasTexture } from "three";
 import { DoubleSide, RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
 import { courtSheet } from "./lester-court-finish.ts";
@@ -6,7 +8,7 @@ import { courtSheet } from "./lester-court-finish.ts";
 // the structural bays and around the sides. Ground-level reveals use
 // the centre crop, with separate masonry cut to the outside of the frame.
 // prettier-ignore
-const finishes = [
+const finishes: [string, string, number][] = [
   ["#ac543e", "#ce9c80", 2], // 295, fired clay
   ["#d1c3a8", "#968671", 2], // 321, limestone courses
   ["#747e8c", "#404956", 2], // steel between the red towers
@@ -25,12 +27,25 @@ const finishes = [
   ["#49484c", "#2f3032", 2], // dark spandrels
 ];
 
-function paint(g) {
-  const rect = (x, y, w, h, colour) => {
-    g.fillStyle = colour;
+function paint(g: CanvasRenderingContext2D) {
+  const rect = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    colour: CanvasGradient | string | number,
+  ) => {
+    g.fillStyle = colour as any;
     g.fillRect(x, y, w, h);
   };
-  function pane(x, y, w, h, i, blinds = true) {
+  function pane(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    i: number,
+    blinds = true,
+  ) {
     const colour = g.createLinearGradient(x, y, x + w * 0.21, y + h);
     colour.addColorStop(0, ["#72869a", "#5f6f7b", "#8a9ba8", "#617777"][i % 4]);
     colour.addColorStop(0.57, ["#3d505e", "#43525c", "#526370"][i % 3]);
@@ -48,7 +63,13 @@ function paint(g) {
     rect(x, y, w, 4, "#16181940");
     rect(x, y, 2, h, "#14161742");
   }
-  function courses(w, h, size, mortar, seed) {
+  function courses(
+    w: number,
+    h: number,
+    size: number,
+    mortar: string | number,
+    seed: number,
+  ) {
     for (let j = 0; j < h / size; j++) {
       rect(0, j * size, w, 0.67, mortar);
       const stride = size * 3;
@@ -222,8 +243,18 @@ const legends = [
 
 // Window prints occupy bounded regions of each pane. The back of each
 // print is visible from the restaurant, as it is on the street.
-function poster(g, rect, i) {
-  const disc = (x, y, r, fill) => {
+function poster(
+  g: CanvasRenderingContext2D,
+  rect: (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    colour: string | number | CanvasGradient,
+  ) => void,
+  i: number,
+) {
+  const disc = (x: number, y: number, r: number, fill: string) => {
     g.fillStyle = fill;
     g.beginPath();
     g.arc(x, y, r, 0, 2 * Math.PI);
@@ -297,7 +328,25 @@ function poster(g, rect, i) {
 
 // Cells 0–4 are shared by the small transoms, residential sash and
 // carriage doors. A sash is a single sealed sheet in a masonry reveal.
-function residential(g, rect, pane, id) {
+function residential(
+  g: CanvasRenderingContext2D,
+  rect: (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    colour: string | number | CanvasGradient,
+  ) => void,
+  pane: (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    i: number,
+    blinds?: boolean,
+  ) => void,
+  id: number,
+) {
   if (id === 0) {
     const plates = [
       ["343 Lester", "#353032", "#eeeae0"],
@@ -701,7 +750,11 @@ function entries() {
   return image;
 }
 
-function masonry(finish, mottled = false, ashlar = false) {
+function masonry(
+  finish?: string[] | (string | number)[],
+  mottled = false,
+  ashlar = false,
+) {
   const map = canvas(192, 192, (g) => {
     const { rect, courses } = paint(g);
     const [base, mortar] = finish ?? ["#fff", "#c8c7c5"];
@@ -745,7 +798,7 @@ function masonry(finish, mottled = false, ashlar = false) {
   return map;
 }
 
-function sheets(siding, seam = false) {
+function sheets(siding: boolean, seam = false) {
   const tex = canvas(192, 192, (g) => {
     const { rect } = paint(g);
     rect(0, 0, 192, 192, "#edebe7");
@@ -772,7 +825,7 @@ function sheets(siding, seam = false) {
   return tex;
 }
 
-function tiles(granite, rough = false) {
+function tiles(granite: boolean, rough = false) {
   const tex = canvas(192, 192, (g) => {
     const { rect } = paint(g);
     rect(0, 0, 192, 192, "#fffcf8");
@@ -803,7 +856,7 @@ function tiles(granite, rough = false) {
   return tex;
 }
 
-const brickRows = {
+const brickRows: Record<string, number> = {
   "Lester brick • iron oxide": 0,
   "Lester brick • chestnut": 11,
   "Lester brick • manganese": 3,
@@ -811,7 +864,7 @@ const brickRows = {
   "Lester brick • sandstock": 8,
   "Lester brick • mottled": 12,
 };
-const masonryMaps = [];
+const masonryMaps: any[] = [];
 function leafClusters() {
   const tex = canvas(128, 128, (g) => {
     const { rect } = paint(g);
@@ -839,9 +892,20 @@ function leafClusters() {
   return tex;
 }
 
-let wall, entry, stone, blind, siding, shingles, leaves;
-let tile, granite, boulder, seam, court, ashlar;
-export function lesterPanel(mesh, name) {
+let wall: CanvasTexture,
+  entry: CanvasTexture,
+  stone: CanvasTexture,
+  blind: CanvasTexture,
+  siding: CanvasTexture,
+  shingles: CanvasTexture,
+  leaves: CanvasTexture;
+let tile: CanvasTexture,
+  granite: CanvasTexture,
+  boulder: CanvasTexture,
+  seam: CanvasTexture,
+  court: CanvasTexture,
+  ashlar: CanvasTexture;
+export function lesterPanel(mesh: SceneMesh, name: string) {
   const m = mesh.material;
   if (name.startsWith("Lester elevations")) {
     m.map = wall ??= walls();

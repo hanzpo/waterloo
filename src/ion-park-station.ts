@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { World } from "./world.ts";
+import type { MeshBasicMaterial, MeshStandardMaterial } from "three";
 import {
   parkPoint as at,
   parkSin,
@@ -8,11 +11,19 @@ import { offsetLine } from "./ring-paving.ts";
 
 // These placements refer to the matching sections of ION-Park.blend. Keep
 // the wide opening in the anchor and the staggered reader faces accessible.
-function furniture(b, routeDiagram) {
+function furniture(b: any, routeDiagram: (side: number, b: number) => any) {
   const angle = -Math.atan2(parkCos, parkSin);
   for (const side of [-1, 1]) {
     const yaw = angle + (side > 0 ? Math.PI : 0);
-    function panel(s, y, depth, w, h, draw, px = 512) {
+    function panel(
+      s: number,
+      y: number,
+      depth: number,
+      w: number,
+      h: number,
+      draw: (g: any, w: any, h: any) => void,
+      px = 512,
+    ) {
       const [x, z] = at(s, side * depth);
       b.panel(x, y, z, w, h, yaw, draw, px);
     }
@@ -22,7 +33,7 @@ function furniture(b, routeDiagram) {
       0.326,
       4.32,
       0.959,
-      (g, w, h) => {
+      (g: CanvasRenderingContext2D, w: number, h: number) => {
         g.textAlign = "center";
         g.shadowBlur = 4;
         g.shadowColor = "#151616";
@@ -38,7 +49,7 @@ function furniture(b, routeDiagram) {
         for (const [name, x] of [
           ["ion", 78],
           ["GRT", w - 78],
-        ]) {
+        ] as [string, number][]) {
           g.strokeText(name, x, 71, 114);
           g.fillText(name, x, 71, 114);
         }
@@ -46,30 +57,37 @@ function furniture(b, routeDiagram) {
       768,
     );
     panel(28.708, 1.56, 0.097, 1.318, 1.853, routeDiagram(side, 4), 768);
-    panel(45.872, 1.68, 0.116, 1.729, 1.564, (g, w, h) => {
-      g.fillStyle = "#eef1eb";
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = "#005986";
-      g.fillRect(0, 0, w, 98);
-      g.fillStyle = "white";
-      g.font = "bold 49px Arial";
-      g.fillText("Waterloo Park", 36, 67);
-      g.fillStyle = "#006e69";
-      g.font = "bold 30px Arial";
-      g.fillText("Laurel Trail", 37, 169);
-      g.fillText("Seagram Drive", 37, 269);
-      g.fillText("Waterloo Park", 37, 370);
-      g.fillStyle = "#233139";
-      g.font = "23px Arial";
-      g.fillText("University of Waterloo", 38, 203);
-      g.fillText("Wilfrid Laurier University", 38, 303);
-      g.fillText("Uptown Waterloo", 38, 404);
-      g.font = "54px Arial";
-      const north = side > 0 ? "←" : "→";
-      g.fillText(north, w - 98, 188);
-      g.fillText(north, w - 98, 288);
-      g.fillText(side > 0 ? "→" : "←", w - 98, 388);
-    });
+    panel(
+      45.872,
+      1.68,
+      0.116,
+      1.729,
+      1.564,
+      (g: CanvasRenderingContext2D, w: number, h: number) => {
+        g.fillStyle = "#eef1eb";
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = "#005986";
+        g.fillRect(0, 0, w, 98);
+        g.fillStyle = "white";
+        g.font = "bold 49px Arial";
+        g.fillText("Waterloo Park", 36, 67);
+        g.fillStyle = "#006e69";
+        g.font = "bold 30px Arial";
+        g.fillText("Laurel Trail", 37, 169);
+        g.fillText("Seagram Drive", 37, 269);
+        g.fillText("Waterloo Park", 37, 370);
+        g.fillStyle = "#233139";
+        g.font = "23px Arial";
+        g.fillText("University of Waterloo", 38, 203);
+        g.fillText("Wilfrid Laurier University", 38, 303);
+        g.fillText("Uptown Waterloo", 38, 404);
+        g.font = "54px Arial";
+        const north = side > 0 ? "←" : "→";
+        g.fillText(north, w - 98, 188);
+        g.fillText(north, w - 98, 288);
+        g.fillText(side > 0 ? "→" : "←", w - 98, 388);
+      },
+    );
     for (const [s, y, r, w, h, text] of [
       [
         10.221,
@@ -100,7 +118,7 @@ function furniture(b, routeDiagram) {
         side < 0 ? "301   Fairway" : "301   Conestoga",
       ],
       [28.708, 2.71, 0.103, 1.84, 0.215, "ⓘ   Information"],
-    ]) {
+    ] as [number, number, number, number, number, string][]) {
       const [x, z] = at(s, side * r);
       b.sign(
         x,
@@ -153,13 +171,19 @@ function furniture(b, routeDiagram) {
     [60.837,60.837,0.069],
     [64.94,65.42,0.312,true],
     [70.81,70.81,0.146,true],
-  ]) platform.add(at(lo),at(hi),r,!low);
+  ] as [number, number, number, boolean?][]) platform.add(at(lo),at(hi),r,!low);
   b.walls.below(1.72).add(at(12.572, -0.564), at(14.67, -0.564), 0.225, false);
   for (const s of [19.597, 23.647])
     platform.add(at(s, -1.036), at(s, 1.036), 0.031);
 }
 
-function fence(b, mesh, start, end, r) {
+function fence(
+  b: any,
+  mesh: MeshBasicMaterial,
+  start: number,
+  end: number,
+  r: number,
+) {
   const a = at(start, r),
     z = at(end, r);
   b.wall(a, z, 0.089, 1.241, mesh);
@@ -172,7 +196,7 @@ function fence(b, mesh, start, end, r) {
   b.walls.below(1.382).add(a, z, 0.053, false).top = 1.382;
 }
 
-export function parkTrees(trees) {
+export function parkTrees(trees: number[][]) {
   // Individual crowns along the east fork, the west field and Seagram.
   // prettier-ignore
   for (const [s,r,k,scale,angle] of [
@@ -194,7 +218,15 @@ export function parkTrees(trees) {
   ]) trees.push([...at(s,r), k,scale,angle]);
 }
 
-export function parkScenery(b, t, mesh, routeDiagram) {
+export function parkScenery(
+  b: World | Build,
+  t: Record<string, MeshStandardMaterial>,
+  mesh: MeshBasicMaterial,
+  routeDiagram: (
+    side: number,
+    index: number,
+  ) => (g: any, w: any, h: any) => void,
+) {
   furniture(b, routeDiagram);
   // prettier-ignore
   for (const [start,end,r] of [
@@ -207,8 +239,8 @@ export function parkScenery(b, t, mesh, routeDiagram) {
 
 // Work in the island coordinates. The road crosses at a skew, with a
 // shallow S bend beside the southwest curb. The rail slots remain straight.
-function parkPaving(b, t) {
-  const weathered = (hex) => {
+function parkPaving(b: any, t: Record<string, MeshStandardMaterial>) {
+  const weathered = (hex: number) => {
     const m = t.painted.clone();
     m.color.set(hex);
     m.roughness = 0.866;
@@ -217,13 +249,26 @@ function parkPaving(b, t) {
   };
   const yellow = weathered(0xe9bd53),
     rubber = weathered(0x33302e);
-  const slab = (points, material, y = 0.028) =>
+  const slab = (
+    points: number[][],
+    material: MeshStandardMaterial,
+    y = 0.028,
+  ) =>
     b.floor(
       points.map(([s, r]) => at(s, r)),
       y,
       material,
     );
-  function quad(r0, s0, e0, r1, s1, e1, mat, dy = 0) {
+  function quad(
+    r0: number,
+    s0: number,
+    e0: number,
+    r1: number,
+    s1: number,
+    e1: number,
+    mat: MeshStandardMaterial,
+    dy = 0,
+  ) {
     const pts = [
       [r0, s0],
       [r0, e0],
@@ -242,7 +287,7 @@ function parkPaving(b, t) {
   }
   // SeagramBend and SeagramLot meet these slabs at the two abutments.
   const limits = [-9.4, -5.85, 5.85, 9.4];
-  const grooves = [];
+  const grooves: number[] = [];
   for (const track of [-3.81, 3.81])
     for (const k of track < 0
       ? [-1.107, -0.717, 0.327, 0.717]
@@ -251,8 +296,8 @@ function parkPaving(b, t) {
       limits.push(track + k - 0.091, track + k + 0.091);
     }
   limits.sort((a, c) => a - c);
-  const centre = (r) => -11.38 + 0.19 * r;
-  const north = (r) => -22.4 + 0.139 * r;
+  const centre = (r: number) => -11.38 + 0.19 * r;
+  const north = (r: number) => -22.4 + 0.139 * r;
   for (let i = 1; i < limits.length; i++) {
     const a = limits[i - 1],
       c = limits[i];
@@ -324,7 +369,11 @@ function parkPaving(b, t) {
     [-0.31, -52.16, -1],
     [92.83, -49.831, 1],
   ]) {
-    const frame = (u, h, v) => {
+    const frame = (
+      u: number,
+      h: number,
+      v: number,
+    ): [number, number, number] => {
       const [x, z] = at(s + u * dir, r + v);
       return [x, h, z];
     };

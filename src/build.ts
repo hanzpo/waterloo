@@ -1,3 +1,6 @@
+import type { Edge } from "./types.ts";
+import type { World } from "./world.ts";
+import type { Painter } from "./types.ts";
 import { loadTexture } from "./image-texture.ts";
 import { iconWindows } from "./icon-material.ts";
 import { wcriCasements } from "./wcri-material.ts";
@@ -14,12 +17,15 @@ import { glazing } from "./glazing.ts";
 import * as T from "three";
 import { Walls } from "./motion.ts";
 export const PI = Math.PI;
-export const mid = (p) =>
-  p.reduce(([x, z], [u, v]) => [x + u / p.length, z + v / p.length], [0, 0]);
-export const bounds = (p) =>
+export const mid = (p: Edge) =>
+  p.reduce(
+    ([x, z], [u, v]: any) => [x + u / p.length, z + v / p.length],
+    [0, 0],
+  );
+export const bounds = (p: any) =>
   [0, 1].flatMap((i) => [
-    Math.min(...p.map((v) => v[i])),
-    Math.max(...p.map((v) => v[i])),
+    Math.min(...p.map((v: any[]) => v[i])),
+    Math.max(...p.map((v: any[]) => v[i])),
   ]);
 let seed = 19237;
 export function rand() {
@@ -30,26 +36,26 @@ export const signs = panelCache((mobileGraphics ? 4 : 24) * 1024 * 1024);
 // A shared texture may have multiple copies in the scene. Test the
 // individual sign's transform so the closest copy determines its priority.
 class PrintedPanel extends T.Mesh {
-  intersectsFrustum(view) {
+  intersectsFrustum(view: T.Frustum | T.FrustumArray) {
     return (
       super.intersectsFrustum(view) &&
-      signs.request(this.material.map, this.matrixWorld)
+      signs.request((this.material as any).map, this.matrixWorld)
     );
   }
 }
-function raster(w, h, draw, panel) {
+function raster(w: number, h: number, draw: Painter, panel: boolean) {
   const c = document.createElement("canvas");
   const [width, height] = panel
     ? panelSize(w, h, mobileGraphics)
     : bitmapSize(w, h, mobileGraphics);
   c.width = width;
   c.height = height;
-  const context = c.getContext("2d");
+  const context = c.getContext("2d")!;
   context.scale(width / w, height / h);
   draw(context, w, h);
   return c;
 }
-export function canvas(w, h, draw) {
+export function canvas(w: number, h: number, draw: Painter) {
   const tx = new T.CanvasTexture(raster(w, h, draw, false));
   tx.colorSpace = T.SRGBColorSpace;
   tx.anisotropy = 4;
@@ -61,7 +67,7 @@ const quad = new T.PlaneGeometry(),
   mat = new T.MeshStandardMaterial({ roughness: 0.77 }),
   white = 0xffffff;
 const temp = new T.Object3D();
-export const texture = (name) => {
+export const texture = (name: string | number) => {
   const t = loadTexture(materialPath(name));
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
@@ -69,7 +75,7 @@ export const texture = (name) => {
   return t;
 };
 // The junction signs and generated cycle lanes share a single atlas.
-let kingAtlas;
+let kingAtlas: T.Texture;
 export function kingStreetAtlas() {
   if (!kingAtlas) {
     kingAtlas = texture("art/KingUniversity");
@@ -77,13 +83,13 @@ export function kingStreetAtlas() {
   }
   return kingAtlas;
 }
-export const textures = {};
-function linear(n) {
+export const textures: Record<string, T.MeshStandardMaterial> = {};
+function linear(n: string) {
   const t = texture("art/" + n);
   t.colorSpace = T.NoColorSpace;
   return t;
 }
-function surface(id, n, scale) {
+function surface(id: string, n: string | number, scale: string | number) {
   const alt = [
     "pebbled",
     "terrazzo",
@@ -139,7 +145,7 @@ export function prepare() {
     ["path", "concrete_pavement", 1.8],
     ["stone", "concrete_wall_004", 2],
     ["brick", "red_brick_03", 1],
-  ]) {
+  ] as [string, string, number][]) {
     textures[id] = surface(id, n, scale);
   }
   textures.wcriCasements = wcriCasements(canvas);
@@ -159,7 +165,7 @@ export function prepare() {
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
-  });
+  }) as any;
   textures.ballast.color.set(0x858c95);
   textures.terrazzo.normalScale.setScalar(0.084);
   textures.terrazzo.color.setRGB(1.91, 2.635, 3.586);
@@ -319,7 +325,7 @@ void main() {`,
     [11, ["wood", "railtop"]],
     [12, ["broadloom"]],
     [13, ["glass", "windows", "atrium", "insideGlass"]],
-  ])
+  ] as [number, string[]][])
     for (const id of ids)
       Object.assign(textures[id], {
         polygonOffset: true,
@@ -328,40 +334,79 @@ void main() {`,
       });
 }
 export class Build {
+  declare edges?: Walls;
+  declare size: number;
+  declare faceSize?: number;
+  declare actions: any[];
+  declare layout: any[];
+  declare icon: World["icon"];
   group = new T.Group();
   walls = new Walls();
-  beforeFinish = [];
-  instances = new Map();
-  faces = new Map();
+  beforeFinish: (() => void)[] = [];
+  instances = new Map<
+    string,
+    {
+      g: T.BufferGeometry;
+      m: T.Material;
+      list: [T.Matrix4, T.ColorRepresentation | undefined][];
+    }
+  >();
+  faces = new Map<
+    string,
+    { m: T.Material; pos: number[]; uv: number[]; idx: number[] }
+  >();
   constructor(size = 120) {
     this.size = size;
   }
   // Use a local vertical datum for a complete building or an apron.
   // Preserve spatial batches, including signs and colliders on upper floors.
   datum = 0;
-  raised(y) {
+  raised(y: number) {
     const view = Object.create(this);
     view.datum = this.datum + y;
     const walls = Object.create(this.walls);
-    walls.between = (lo, hi) => this.walls.between(lo + y, hi + y);
+    walls.between = (lo: number, hi: number) =>
+      this.walls.between(lo + y, hi + y);
     view.walls = walls;
     return view;
   }
-  key(x, z) {
+  key(x: number, z: number) {
     return Math.floor(x / this.size) + "," + Math.floor(z / this.size);
   }
-  shape(g, x, y, z, w, h, d, color, ry = 0, rx = 0, rz = 0, m = mat, slope) {
+  shape(
+    g: T.BufferGeometry,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    color?: T.ColorRepresentation,
+    ry: number | T.MeshStandardMaterial = 0,
+    rx: number = 0,
+    rz = 0,
+    m: T.Material = mat,
+    slope?: T.Matrix4,
+  ) {
     const key = this.key(x, z) + "/" + g.id + "/" + m.id;
     if (!this.instances.has(key)) this.instances.set(key, { g, m, list: [] });
     temp.position.set(x, y + this.datum, z);
-    temp.rotation.set(rx, ry, rz, "YXZ");
+    temp.rotation.set(rx, ry as any, rz, "YXZ");
     if (slope)
       temp.quaternion.premultiply(surfaceRotation.setFromRotationMatrix(slope));
     temp.scale.set(w, h, d);
     temp.updateMatrix();
-    this.instances.get(key).list.push([temp.matrix.clone(), color]);
+    this.instances.get(key)!.list.push([temp.matrix.clone(), color]);
   }
-  contact(x, z, w, d, y = 0.041, angle = 0, slope) {
+  contact(
+    x: number,
+    z: number,
+    w: number,
+    d: number,
+    y = 0.041,
+    angle = 0,
+    slope?: T.Matrix4,
+  ) {
     this.shape(
       quad,
       x,
@@ -378,13 +423,44 @@ export class Build {
       slope,
     );
   }
-  box(x, y, z, w, h, d, c, ry = 0, rx = 0, rz = 0, m) {
-    this.shape(cube, x, y, z, w, h, d, c, ry, rx, rz, m);
+  box(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    c?: T.ColorRepresentation,
+    ry: number | T.MeshStandardMaterial = 0,
+    rx: number | boolean = 0,
+    rz = 0,
+    m?: T.Material,
+  ) {
+    this.shape(cube, x, y, z, w, h, d, c, ry, rx as number, rz, m);
   }
-  pole(x, y, z, d, h, c, ry = 0, rx = 0, rz = 0, m) {
+  pole(
+    x: number,
+    y: number,
+    z: number,
+    d: number,
+    h: number,
+    c?: T.ColorRepresentation,
+    ry: number | T.MeshStandardMaterial = 0,
+    rx = 0,
+    rz = 0,
+    m?: T.Material,
+  ) {
     this.shape(cyl, x, y, z, d, h, d, c, ry, rx, rz, m);
   }
-  line(a, b, y, w, h, c, m) {
+  line(
+    a: number[],
+    b: number[],
+    y: number,
+    w: number,
+    h: number,
+    c?: T.ColorRepresentation,
+    m?: T.Material,
+  ) {
     const dx = b[0] - a[0],
       dz = b[1] - a[1];
     this.box(
@@ -401,7 +477,7 @@ export class Build {
       m,
     );
   }
-  tube(a, b, d, c) {
+  tube(a: number[], b: number[], d: number, c?: T.ColorRepresentation) {
     const v = new T.Vector3(...b).sub(new T.Vector3(...a)),
       e = new T.Euler().setFromQuaternion(
         new T.Quaternion().setFromUnitVectors(
@@ -422,7 +498,12 @@ export class Build {
       e.z,
     );
   }
-  face(p, m, uv, index = [0, 1, 2, 0, 2, 3]) {
+  face(
+    p: number[][],
+    m: T.Material,
+    uv: number[][],
+    index = [0, 1, 2, 0, 2, 3],
+  ) {
     // Campus paths, roads and walls contain few triangles per block.
     // Keep the finer grid for repeated three-dimensional props.
     const size = this.faceSize ?? this.size;
@@ -435,19 +516,25 @@ export class Build {
     if (!this.faces.has(key))
       this.faces.set(key, { m, pos: [], uv: [], idx: [] });
     let f = this.faces.get(key),
-      n = f.pos.length / 3;
-    f.idx.push(...index.map((i) => i + n));
+      n = f!.pos.length / 3;
+    f!.idx.push(...index.map((i) => i + n));
     for (let i = 0; i < p.length; i++) {
-      f.pos.push(p[i][0], p[i][1] + this.datum, p[i][2]);
-      f.uv.push(
+      f!.pos.push(p[i][0], p[i][1] + this.datum, p[i][2]);
+      f!.uv.push(
         uv[i][0] / (m.userData.scale || 1),
         uv[i][1] / (m.userData.scale || 1),
       );
     }
   }
-  floor(p, h, m, holes = [], underside = false) {
+  floor(
+    p: number[][],
+    h: number,
+    m: T.Material,
+    holes: number[][][] = [],
+    underside = false,
+  ) {
     if (p.length < 3) return;
-    const ring = (q) => q.map(([x, z]) => new T.Vector2(x, z));
+    const ring = (q: number[][]) => q.map(([x, z]) => new T.Vector2(x, z));
     const pts = ring(p),
       cuts = holes.map(ring);
     const triangles = T.ShapeUtils.triangulateShape(pts, cuts);
@@ -463,7 +550,7 @@ export class Build {
         : triangles.flatMap(([a, b, c]) => [a, c, b]),
     );
   }
-  wall(a, b, base, h, m) {
+  wall(a: number[], b: number[], base: number, h: number, m: T.Material) {
     const [x, z] = a,
       [u, v] = b,
       w = Math.hypot(u - x, v - z);
@@ -483,11 +570,20 @@ export class Build {
       ],
     );
   }
-  panel(x, y, z, w, h, rot, draw, px = 512) {
+  panel(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    rot?: number,
+    draw?: Painter,
+    px = 512,
+  ) {
     const height = Math.max(48, Math.round((px * h) / w));
     // The tiny live floor display in the DP elevators is edited in place.
     const lazy = px > 128 || height > 128;
-    const map = lazy ? new T.CanvasTexture(null) : canvas(px, height, draw);
+    const map = lazy ? new T.CanvasTexture(null) : canvas(px, height, draw!);
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = mobileGraphics ? 2 : 4;
     const mesh = new PrintedPanel(
@@ -501,20 +597,30 @@ export class Build {
       }),
     );
     if (lazy) {
-      const create = () => raster(px, height, draw, true);
+      const create = () => raster(px, height, draw!, true);
       const [width, rows] = panelSize(px, height, mobileGraphics);
       signs.register(map, create, width * rows);
       // Keep the non-culling path available for offline art inspection.
-      mesh.material.onBeforeRender = () => signs.use(map, create);
+      (mesh.material as any).onBeforeRender = () => signs.use(map, create);
     }
-    mesh.rotation.y = rot;
+    mesh.rotation.y = rot!;
     mesh.position.set(x, y + this.datum, z);
     mesh.userData.range = Math.min(160, 36 + w * 17);
     mesh.userData.center = mesh.position;
     this.group.add(mesh);
     return mesh;
   }
-  sign(x, y, z, w, h, rot, label, bg = "#191d21", fg = "#fff") {
+  sign(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    rot: number,
+    label: string,
+    bg = "#191d21",
+    fg = "#fff",
+  ) {
     return this.panel(x, y, z, w, h, rot, (g, W, H) => {
       g.fillStyle = bg;
       g.fillRect(0, 0, W, H);
@@ -560,7 +666,7 @@ export class Build {
         textures.insideGlass,
         textures.road,
         textures.water,
-      ].includes(m);
+      ].includes(m as any);
       mesh.receiveShadow = true;
       this.group.add(mesh);
     }

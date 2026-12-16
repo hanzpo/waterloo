@@ -1,8 +1,10 @@
+import type { GroundSheet } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { deck, visitorStart, visitorWidth } from "./open-text-parking-grade.ts";
 
 const { point } = deck;
 
-function paint(mesh, f) {
+function paint(mesh: FrontageMesh, f: Frontage) {
   for (let i = 0; i < 17; i++) {
     const u = -96.84 + 0.87 * i, v = 17.27 + i * 0.099;
     mesh.quad(point(u, v + 1.82), point(u + 0.35, v + 1.86),
@@ -23,9 +25,9 @@ function paint(mesh, f) {
   }
 }
 
-export function parkingAprons(mesh, f, road, path) {
-  const drive = ring => road.polygon(ring.map(q => point(...q)), 0.016);
-  const walk = ring => path.polygon(ring.map(q => point(...q)), 0.019);
+export function parkingAprons(mesh: FrontageMesh, f: Frontage, road: GroundSheet, path: GroundSheet) {
+  const drive = (ring: number[][]) => road.polygon(ring.map(q => point(...(q as [number]))), 0.016);
+  const walk = (ring: number[][]) => path.polygon(ring.map(q => point(...(q as [number]))), 0.019);
   drive([
     [-55.46721, -22.01461], [-54.06724, -22.09513], [-54.78897, -25.4461],
   ]);

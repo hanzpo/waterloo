@@ -1,10 +1,11 @@
+import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import { place, furnitureWalls } from "./engineering-study-floor.ts";
 
 // Third floor on the E5 Facilities sheet. The short side of the lift core
 // is the datum. +x goes to E3 and +z to the west window.
 export const mme = roomFrame(337, 793, "E5", 3);
-const leaf = (id, x, z, w, hinged = false) =>
+const leaf = (id: number, x: number, z: number, w: number, hinged = false) =>
   mme.door("E5 " + id, x, z, 0, w, {
     mme: true,
     single: hinged,
@@ -19,7 +20,7 @@ export const mmeDoors = [
   leaf(3052, -24.796, 1.019, 1.99),
 ];
 const turn = Math.PI / 2;
-export const mmeSeats = [];
+export const mmeSeats: any[] = [];
 export const teachingRooms = [
   {
     id: 3101,
@@ -82,7 +83,7 @@ for (const room of teachingRooms) {
       const edge = aisle[side < 0 ? 0 : 1],
         w = count * pitch;
       const z = edge + (side * w) / 2,
-        chairs = [];
+        chairs: { x: number; z: any; yaw: number }[] = [];
       for (let j = 0; j < count; j++) {
         const sx = x - facing * 0.493,
           sz = edge + side * pitch * (j + 0.5);
@@ -105,19 +106,35 @@ for (const room of teachingRooms) {
           ),
         );
       }
-      tables.push({ x, z, w, d: 0.472, turned: true, chairs });
+      (tables as any[]).push({
+        x,
+        z,
+        w,
+        d: 0.472,
+        turned: true,
+        chairs,
+      } as any);
     }
   }
 }
 
-export const studyBay = { tables: [] };
+export const studyBay = {
+  tables: [] as {
+    x: number;
+    z: number;
+    w: number;
+    d: number;
+    turned: boolean;
+    chairs: { x: number; z: any; yaw: number }[];
+  }[],
+};
 for (const [x, start] of [
   [-8.436, 19.834],
   [-5.915, 20.437],
   [-3.406, 20.437],
 ]) {
   const end = 22.02,
-    chairs = [];
+    chairs: { x: number; z: any; yaw: number }[] = [];
   for (const side of [-1, 1]) {
     const sx = x + side * 0.853;
     for (const z of [20.856, 21.594]) {
@@ -136,7 +153,7 @@ for (const [x, start] of [
       );
     }
   }
-  studyBay.tables.push({
+  (studyBay.tables as any[]).push({
     x,
     z: (start + end) / 2,
     w: end - start,
@@ -167,10 +184,15 @@ for (const [i, [a, b, n]] of galleryBenches.entries()) {
 for (const x of [17.216, 17.89])
   place(mme, mmeSeats, "E5/3812/sofa/" + x, x, 17.988, 0, [x, 18.823]);
 
-export function mmeWalls(layer) {
-  const line = (a, b, r = 0.073, tall = true) =>
-    layer.add(mme.at(...a), mme.at(...b), r, tall);
-  function run(...p) {
+export function mmeWalls(layer: Walls) {
+  const line = (a: number[], b: number[], r = 0.073, tall = true) =>
+    layer.add(
+      mme.at(...(a as [number, number])),
+      mme.at(...(b as [number, number])),
+      r,
+      tall,
+    );
+  function run(...p: number[]) {
     for (let i = 2; i < p.length; i += 2)
       line([p[i - 2], p[i - 1]], [p[i], p[i + 1]]);
   }
@@ -235,7 +257,7 @@ export function mmeWalls(layer) {
   run(21.274, 17.408, 22.152, 17.408);
   run(11.331, 0.078, 11.331, 16.489);
   run(0.157, 15.26, 0.157, 17.408, 8.438, 17.408, 8.438, 16.489);
-  const pier = (x, z) => line([x, z], [x, z], 0.357);
+  const pier = (x: number, z: number) => line([x, z], [x, z], 0.357);
   pier(-25.995, 0.327);
   pier(7.015, 0.327);
   for (const x of [7.015, 15.637]) pier(x, 15.008);
@@ -252,7 +274,7 @@ export function mmeWalls(layer) {
   line([17.05, 17.913], [18.061, 17.913], 0.377, false);
   furnitureWalls(line, [...teachingRooms, studyBay]);
 }
-export function mmeLabel(u, v) {
+export function mmeLabel(u: number, v: number) {
   const [x, z] = mme.local(u, v);
   if (
     x >= -26.035 &&

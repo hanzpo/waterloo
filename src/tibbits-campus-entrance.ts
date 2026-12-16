@@ -1,3 +1,4 @@
+import type { campusMesh } from "./tibbits-campus-mesh.ts";
 import { threshold, tibbits } from "./tibbits-campus-plan.ts";
 import { beds, curb, flights, half, porch, ramp, rise, risers, soilEdge, toe, walk } from "./tibbits-campus-grade.ts";
 
@@ -7,10 +8,10 @@ const cap = 0xd5d2c8;
 
 const joints = [ramp.east, ramp.end, flights[0][0], 96.7, 102.15, ...flights[1]];
 
-function pad(m, l, r, n, s, y, end = y) {
+function pad(m: ReturnType<typeof campusMesh>, l: number, r: number, n: number, s: number, y: number, end = y) {
   // One continuous expansion strip meets the municipal sidewalk.
-  const edge = [];
-  const inset = (x) => 0.38 + 0.48 * (x - l) * (r - x) / (r - l) ** 2;
+  const edge: number[][] = [];
+  const inset = (x: number) => 0.38 + 0.48 * (x - l) * (r - x) / (r - l) ** 2;
   const lines = [l, ...joints.filter((x) => x > l && x < r), r];
   for (let j = 1; j < lines.length; j++) {
     const start = lines[j - 1], width = lines[j] - start;
@@ -36,17 +37,17 @@ function pad(m, l, r, n, s, y, end = y) {
   }
 }
 
-function planter(m, l, r, island = false) {
+function planter(m: ReturnType<typeof campusMesh>, l: number, r: number, island = false) {
   const n = island ? ramp.inner : porch, s = island ? ramp.outer : toe;
   const d = soilEdge;
-  const lip = (x, z) => curb(x, z, island);
+  const lip = (x: number, z: number) => curb(x, z, island);
   const corners = [[l, n], [l, s], [r, s], [r, n]];
   const inside = [[l + d, n + d], [l + d, s - d], [r - d, s - d], [r - d, n + d]];
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;
     const a = corners[i], b = corners[j], p = inside[i], q = inside[j];
     const f = m.face(a, b);
-    const y = lip(...a), h = lip(...b);
+    const y = lip(...(a as [number, number])), h = lip(...(b as [number, number]));
     if (!island || i !== 2) {
       const segments = Math.ceil(f.length / 2.75);
       for (let k = 0; k < segments; k++) {
@@ -56,11 +57,11 @@ function planter(m, l, r, island = false) {
       }
       f.stop(0, f.length, -d / 2, d / 2, -0.12, Math.max(y, h));
     }
-    m.quad(point(...a), point(...b), point(...q), point(...p), [y, h], [lip(...q), lip(...p)], cap);
-    m.wall(point(...q), point(...p), [lip(...q) - 0.072, lip(...p) - 0.072], [lip(...p), lip(...q)], 0x8c877f);
+    m.quad(point(...(a as [number])), point(...(b as [number])), point(...(q as [number])), point(...(p as [number])), [y, h], [lip(...(q as [number, number])), lip(...(p as [number, number]))], cap);
+    m.wall(point(...(q as [number])), point(...(p as [number])), [lip(...(q as [number, number])) - 0.072, lip(...(p as [number, number])) - 0.072], [lip(...(p as [number, number])), lip(...(q as [number, number]))], 0x8c877f);
   }
   const count = Math.ceil((r - l) / 5.6);
-  const soil = (x, z) => lip(x, z) - 0.072;
+  const soil = (x: number, z: number) => lip(x, z) - 0.072;
   for (let i = 0; i < count; i++) {
     const a = l + d + (r - l - 2 * d) * i / count;
     const b = l + d + (r - l - 2 * d) * (i + 1) / count;
@@ -69,7 +70,7 @@ function planter(m, l, r, island = false) {
   }
 }
 
-function stairs(m, near, l, r) {
+function stairs(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campusMesh>, l: number, r: number) {
   pad(m, l, r, risers[0], toe, walk);
   for (let i = 0; i < risers.length; i++) {
     const v = risers[i], h = walk + rise * (i + 1);
@@ -93,7 +94,7 @@ function stairs(m, near, l, r) {
   }
 }
 
-function guard(m, near, l, r, v, from, to) {
+function guard(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campusMesh>, l: number, r: number, v: number, from: number, to: number) {
   const count = Math.ceil((r - l) / 1.58);
   const high = Math.max(from, to) + 1.04;
   m.collision(point(l, v), point(r, v), 0.046, 0, high);
@@ -106,7 +107,7 @@ function guard(m, near, l, r, v, from, to) {
   }
 }
 
-function switchback(m, near) {
+function switchback(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campusMesh>) {
   const { turn, west, east, end, inner, outer } = ramp;
   pad(m, turn, west, porch, toe, half);
   pad(m, west, east, outer, toe, half, walk);
@@ -123,7 +124,7 @@ function switchback(m, near) {
   guard(m, near, turn, east, porch - 0.055, threshold, threshold);
 }
 
-export function tibbitsEntrance(m, near) {
+export function tibbitsEntrance(m: ReturnType<typeof campusMesh>, near: ReturnType<typeof campusMesh>) {
   pad(m, 59.9, 116.1, toe, toe + 0.43, walk);
   pad(m, 59.9, 116.1, toe + 0.43, 0.65, walk);
   pad(m, 59.9, 96.7, -15.35, -12.45, threshold);

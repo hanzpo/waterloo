@@ -11,7 +11,7 @@ import {
 
 const road = ringRoad();
 const L = road.length;
-const gap = (a, b) => (((b.u - a.u) % L) + L) % L;
+const gap = (a: any, b: any) => (((b.u - a.u) % L) + L) % L;
 const clock = 1.8e9;
 const dt = 1 / 30;
 
@@ -21,7 +21,12 @@ function lone() {
   plan.step(dt, clock);
   return { plan, car };
 }
-function place(plan, car, u, v = 10) {
+function place(
+  plan: ReturnType<typeof trafficPlan>,
+  car: any,
+  u: number,
+  v = 10,
+) {
   car.u = u;
   car.v = v;
   car.phase = car.table.when(u) - clock;
@@ -31,15 +36,15 @@ test("Every vehicle keeps to its own lane around the whole loop", () => {
   const plan = trafficPlan({ road });
   assert.ok(L > 2500 && L < 2800);
   for (const car of plan.vehicles.filter(
-    (c, i, all) =>
-      all.findIndex((o) => o.lane === c.lane && o.kind === c.kind) === i,
+    (c: any, i: number, all: any) =>
+      all.findIndex((o: any) => o.lane === c.lane && o.kind === c.kind) === i,
   )) {
     const { dir } = car.lane;
     for (let u = 0; u < L; u += 2) {
       car.u = u;
       car.offset = car.kind === "bus" ? plan.bay(u) : 0;
       const pose = plan.pose(car);
-      const at = road.locate(pose.x, pose.z);
+      const at = road.locate(pose.x, pose.z)!;
       const lat = dir * at.lat - car.offset;
       assert.ok(
         Math.abs(lat - laneOffset) < 0.45,
@@ -96,7 +101,7 @@ test("Two clients that step at different rates see the same traffic", () => {
     b = trafficPlan({ road });
   for (let t = 0; t < 300; t += 1 / 60) a.step(1 / 60, clock + t);
   for (let t = 0; t < 300; t += 1 / 24) b.step(1 / 24, clock + t);
-  a.vehicles.forEach((car, i) => {
+  a.vehicles.forEach((car: any, i: number) => {
     const other = b.vehicles[i];
     const d = Math.abs(((car.u - other.u + L / 2) % L) - L / 2);
     assert.ok(d < 1.5, `${car.kind} ${i} differs by ${d.toFixed(2)} m`);
@@ -105,11 +110,11 @@ test("Two clients that step at different rates see the same traffic", () => {
 
 test("A car stops before a crossing while someone walks over it", () => {
   const { plan, car } = lone();
-  const site = road.locate(320.3, 30);
+  const site = road.locate(320.3, 30)!;
   const u = car.lane.param(site.s);
-  const half = crossings.find(([x]) => x === 320.3)[2];
+  const half = crossings.find(([x]) => x === 320.3)![2];
   place(plan, car, u - 60);
-  const walker = (t) => ({
+  const walker = (t: number) => ({
     x: 320.3 + 1.1 * t - 3,
     z: 30,
     vx: 1.1,
@@ -136,7 +141,7 @@ test("A car pulls up for a player standing in the lane and honks", () => {
   place(plan, car, 900);
   const at = car.lane.at(950);
   const player = { x: at.x, z: at.z, r: 0.35, still: true, player: true };
-  const horns = [];
+  const horns: number[] = [];
   for (let i = 0; i < 12 * 30; i++)
     for (const e of plan.step(dt, clock + i * dt, [player]))
       if (e.type === "horn") horns.push(i * dt);
@@ -176,7 +181,7 @@ test("Someone in the other lane does not stop traffic, but a stopped car does", 
       { x: block.x, z: block.z, r: 0.95, car: true },
     ]);
   assert.ok(car.v === 0);
-  const free = car.lane.param(road.locate(block.x, block.z).s) - car.u;
+  const free = car.lane.param(road.locate(block.x, block.z)!.s) - car.u;
   assert.ok(free > car.length / 2 + 0.95 + 1.5);
 });
 
@@ -187,8 +192,8 @@ test("A new client separates coincident timetable samples on either side of lap 
     [582, 582, 582],
   ]) {
     const plan = trafficPlan({ road, cars: 2, buses: 1 });
-    const queue = plan.vehicles.filter((v) => v.lane === plan.lanes[0]);
-    queue.forEach((v, i) => {
+    const queue = plan.vehicles.filter((v: any) => v.lane === plan.lanes[0]);
+    queue.forEach((v: any, i: number) => {
       v.phase = v.table.when(seats[i]);
     });
     for (let frame = 0; frame < 120; frame++) {
@@ -206,8 +211,8 @@ test("A new client separates coincident timetable samples on either side of lap 
 test("Route 30 serves every bay twice without rolling with a door open", () => {
   const plan = trafficPlan({ road, cars: 0, buses: 1 });
   const [bus] = plan.vehicles;
-  const counts = new Map(),
-    doors = new Map();
+  const counts = new Map<number | undefined, any>(),
+    doors = new Map<number, boolean>();
   let lastClosed = 0;
   for (let frame = 0; frame < (2 * plan.tables.bus.lap) / dt; frame++) {
     const events = plan.step(dt, frame * dt);
@@ -223,8 +228,8 @@ test("Route 30 serves every bay twice without rolling with a door open", () => {
     for (const e of events)
       if (e.type === "depart") {
         assert.ok(lastClosed >= 0.3);
-        assert.ok(doors.get(e.stop));
-        doors.delete(e.stop);
+        assert.ok(doors.get(e.stop!));
+        doors.delete(e.stop!);
         counts.set(e.stop, (counts.get(e.stop) ?? 0) + 1);
       }
   }
@@ -262,7 +267,7 @@ test("A car stuck behind a parked car leaves, then returns out of sight", () => 
   place(plan, car, 1500);
   const block = car.lane.at(1540);
   const parked = [{ x: block.x, z: block.z, r: 0.95, car: true }];
-  const events = [];
+  const events: { car: any; type: string; stop?: number; for?: any }[] = [];
   let t = 0,
     seen = false;
   for (; t < 40 * 30; t++)

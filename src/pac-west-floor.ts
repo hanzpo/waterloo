@@ -20,7 +20,16 @@ export const hallFlights = [courtLevel, upper].map((y) =>
 );
 
 const side = Math.PI / 2;
-function door(portal, u, v, angle, width, y, swing, hinge) {
+function door(
+  portal: string,
+  u: number,
+  v: number,
+  angle: number,
+  width: number,
+  y: number,
+  swing: number,
+  hinge?: number,
+) {
   return {
     ...pacFrame.door("PAC", u, v, angle, width, y, true),
     portal,
@@ -41,7 +50,7 @@ export const hallDoors = [
 
 // 1012 and 1015 have direct rear entry. At 1013A and 1014A the back
 // wall is glass and the player turns the corner to enter at the side.
-function court(id, v, international = false) {
+function court(id: string, v: number, international = false) {
   const y = courtLevel - (international ? drop : 0);
   const width = international ? 6.4 : 5.64;
   const back = international ? -24.951 : courtBack;
@@ -82,7 +91,7 @@ export const westDoors = [
   ),
 ];
 
-function westCourt(u, v) {
+function westCourt(u: number, v: number) {
   for (const c of squash) {
     if (u >= c.front && v >= c.start && v <= c.end) return c;
     if (
@@ -95,7 +104,7 @@ function westCourt(u, v) {
   }
 }
 
-function corridor(v, level) {
+function corridor(v: number, level: number) {
   const [n, s] = hallFlights[level];
   const y = level ? upper : courtLevel;
   if (v <= runs[0][0] || v >= runs[1][0]) return y;
@@ -104,7 +113,7 @@ function corridor(v, level) {
   return y - drop;
 }
 
-export function westLevel(u, v, y) {
+export function westLevel(u: number, v: number, y: number) {
   if (u < -34.71 || u > -19.05 || v < north || v > south) return;
   if (y >= 2.346) {
     if (u >= -30.55) return galleryLevel;
@@ -114,18 +123,18 @@ export function westLevel(u, v, y) {
   if (y < -1.123) return westCourt(u, v)?.y;
 }
 
-export function westName(u, v, y) {
+export function westName(u: number, v: number, y: number) {
   if (westLevel(u, v, y) === undefined) return "";
   if (y >= 2.346) return "PAC 3 · Activity Area";
   if (y >= -1.123) return "PAC 2 · Squash gallery";
   if (u >= hallWall) return "PAC 1 · Squash courts";
-  const c = westCourt(u, v);
+  const c = westCourt(u, v)!;
   if (c.sideDoor && (u > c.back || v < c.start))
     return "PAC 1 · Squash viewing area " + c.id;
   return "PAC 1 · Squash " + c.id + (c.sideDoor ? "A" : "");
 }
 
-export function westCeiling(u, v, y) {
+export function westCeiling(u: number, v: number, y: number) {
   if (westLevel(u, v, y) === undefined) return;
   if (y >= 2.346) return 8.977 + (u + 30.55) * 0.115;
   if (y >= -1.123 || u < hallWall) return 3.392;

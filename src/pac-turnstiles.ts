@@ -1,3 +1,6 @@
+import type { Player } from "./motion.ts";
+import type { Build } from "./build.ts";
+import type { Walls } from "./motion.ts";
 import {
   BoxGeometry,
   BufferAttribute,
@@ -46,12 +49,12 @@ function etched() {
 
 // A single dynamic buffer lets the two leaves sample opposite halves
 // of one continuous etch. Only the moving pairs need vertex updates.
-function hingedGlass(group, count) {
+function hingedGlass(group: Group, count: number) {
   const geometry = new BufferGeometry();
   const position = new BufferAttribute(new Float32Array(count * 12), 3);
   const normal = new BufferAttribute(new Float32Array(count * 12), 3);
   const uv = new BufferAttribute(new Float32Array(count * 8), 2);
-  const indices = [];
+  const indices: number[] = [];
   for (let i = 0; i < count; i++) {
     const k = i * 4;
     indices.push(k, k + 1, k + 2, k, k + 2, k + 3);
@@ -67,7 +70,7 @@ function hingedGlass(group, count) {
   const mesh = new Mesh(geometry, etched());
   mesh.frustumCulled = false;
   group.add(mesh);
-  return (i, v, du, dv, width) => {
+  return (i: number, v: number, du: number, dv: number, width: number) => {
     const k = i * 4;
     const low = playing + 0.143;
     const high = playing + 1.09;
@@ -107,12 +110,14 @@ function insert() {
 
 // Two pivoting panes per lane, with the head and safety stripe bonded to
 // the glass. Reuse the same three draw calls for all of the entrances.
-export function turnstiles(b, walls) {
+export interface Gate { turn: number; hold: number; angle: number; hinges: { edge: { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }; v: number; side: number; width: number; index: number }[]; v: number; middle: number; span: number; reader: any }
+
+export function turnstiles(b: Build, walls: Walls) {
   const group = new Group();
   group.name = "PAC East · WatCard";
   const count = lanes.length * 2,
     box = new BoxGeometry();
-  const batch = (shape, mat, n = count) => {
+  const batch = (shape: BoxGeometry | RingGeometry, mat: MeshStandardMaterial | MeshBasicMaterial, n = count) => {
     const mesh = new InstancedMesh(shape, mat, n);
     mesh.frustumCulled = false;
     group.add(mesh);
@@ -170,7 +175,7 @@ export function turnstiles(b, walls) {
       // Set the sloped reader insert just proud of the steel. The two
       // sides face opposite ways along the bank.
       for (const side of [-1, 1]) {
-        const point = (d, h) => [u - sign * d, playing + h, v + side * 0.0635];
+        const point = (d: number, h: number): [number, number, number] => [u - sign * d, playing + h, v + side * 0.0635];
         const p = [point(0, 0.894), point(0.261, 0.894), point(0.369, 1.007), point(0, 1.007)];
         const uv = [[0,0],[0.71,0],[1,1],[0,1]];
         if (side === sign) { p.reverse(); uv.reverse(); }
@@ -219,7 +224,7 @@ export function turnstiles(b, walls) {
       t.zinc,
     );
   }
-  function pose(gate) {
+  function pose(gate: Gate) {
     for (const { side, edge, width, v, index } of gate.hinges) {
       const du = width * Math.sin(gate.angle);
       const dv = -side * width * Math.cos(gate.angle);
@@ -239,24 +244,24 @@ export function turnstiles(b, walls) {
       halos.setColorAt(index, gate.hold > 0 ? passed : available);
     }
     stripes.instanceMatrix.needsUpdate = true;
-    halos.instanceColor.needsUpdate = true;
+    halos.instanceColor!.needsUpdate = true;
   }
   for (const gate of gates) pose(gate);
   let moving = false;
-  function release(gate, direction, seconds) {
+  function release(gate: Gate, direction: number, seconds: number) {
     if (!gate.angle) gate.turn = direction;
     gate.hold = seconds;
     moving = true;
     pose(gate);
   }
-  const byReader = (reader) => gates.find((g) => g.reader === reader);
-  function accept(reader) {
+  const byReader = (reader: any) => gates.find((g) => g.reader === reader);
+  function accept(reader: any) {
     const gate = byReader(reader);
     if (!gate) return false;
     release(gate, -1, 3.5);
     return true;
   }
-  function step(p, dt) {
+  function step(p: any, dt: number) {
     const [u, v] = pacFrame.local(p.x, p.z);
     const distance = u - laneU;
     const nearby =
@@ -282,12 +287,12 @@ export function turnstiles(b, walls) {
       moving ||= !!g.turn;
     }
   }
-  function reader(p) {
+  function reader(p: Player) {
     const r = gateReader(p);
-    if (r && !byReader(r).turn) return r;
+    if (r && !byReader(r)!.turn) return r;
   }
-  function tap(p, r) {
-    return reader(p) === r && beginReach(p, r);
+  function tap(p: Player, r: number) {
+    return (reader(p) as any) === r && beginReach(p, r);
   }
   return { group, step, reader, tap, accept };
 }

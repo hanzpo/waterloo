@@ -1,13 +1,24 @@
 const cruise = 13.2,
   acceleration = 1.1,
   braking = 1.55;
-const mod = (x, n) => x - n * Math.floor(x / n);
-const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const mod = (x: number, n: number) => x - n * Math.floor(x / n);
+const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 // Bake a centripetal Catmull-Rom path into short chords once. Every stop is
 // a knot so the stationary bus retains the exact door clearance at the kerb.
-function path(points, stops) {
-  const knots = [];
+function path(
+  points: number[],
+  stops: {
+    index: any;
+    id: any;
+    route: any;
+    destination: any;
+    name: any;
+    duration: any;
+    hold: number;
+  }[],
+) {
+  const knots: any[] = [];
   let stop = 0;
   for (let i = 0; i < points.length; i += 2) {
     const x = points[i] / 100,
@@ -23,8 +34,11 @@ function path(points, stops) {
   }
   const n = knots.length;
   let size = 0;
-  const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-  function tangent(a, b, c, u, v) {
+  const distance = (
+    a: { x: number; z: number; here: any },
+    b: { x: number; z: number; here: any },
+  ) => Math.hypot(a.x - b.x, a.z - b.z);
+  function tangent(a: number, b: number, c: number, u: number, v: number) {
     return (b - a) / u - (c - a) / (u + v) + (c - b) / v;
   }
   for (let i = 0; i < n; i++) {
@@ -70,9 +84,17 @@ function path(points, stops) {
   return { x: xs, z: zs, angle: angles };
 }
 
-export function busLine({ points, calls, interval, offset }, names) {
-  const stops = [];
-  let route, destination;
+export function busLine(
+  {
+    points,
+    calls,
+    interval,
+    offset,
+  }: { points: number[]; calls: number[][]; interval: number; offset: number },
+  names: any[],
+) {
+  const stops: any = [];
+  let route!: number, destination!: number;
   for (const [index, id, number, to, duration] of calls) {
     if (number) {
       route = number;
@@ -140,7 +162,7 @@ export function busLine({ points, calls, interval, offset }, names) {
   }
   // The vehicle changes destination at rest. Match the running times
   // between terminals while preserving each door position at the kerb.
-  const legs = stops.filter((s) => s.duration);
+  const legs = stops.filter((s: any) => s.duration);
   let clock = 0;
   for (let i = 0; i < legs.length; i++) {
     const start = legs[i],
@@ -165,7 +187,7 @@ export function busLine({ points, calls, interval, offset }, names) {
   lap = clock;
   const count = lap / interval;
 
-  function at(t) {
+  function at(t: number) {
     let lo = 0,
       hi = n;
     while (hi - lo > 1) {
@@ -176,7 +198,7 @@ export function busLine({ points, calls, interval, offset }, names) {
     return lo;
   }
 
-  function sample(car, clock) {
+  function sample(car: any, clock: number) {
     const t = mod(clock - car.phase - car.delay, lap);
     const i = at(t),
       j = (i + 1) % n;

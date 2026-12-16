@@ -1,3 +1,4 @@
+import type { CityTile } from "./types.ts";
 import { axes } from "./plan.ts";
 import { wayID } from "./city-plan.ts";
 
@@ -8,16 +9,16 @@ export const stairs = {
   bend: 0.993, steps: 15, landing: 2.51, top: 4.25,
 };
 
-export function radial(side, i, radius) {
+export function radial(side: number, i: number, radius: number): [number, number] {
   const a = stairs.bend * i / stairs.steps;
   return [side * (stairs.width + radius * Math.sin(a)), stairs.centre - radius * Math.cos(a)];
 }
 
 // Match the exact float vertices used by the treads at each riser.
-function line(p, q) {
-  const [x, z] = school.point(...p).map(Math.fround);
-  const [u, v] = school.point(...q).map(Math.fround);
-  return (a, b) => (u - x) * (b - z) > (v - z) * (a - x);
+function line(p: number[], q: number[]) {
+  const [x, z] = school.point(...(p as [number])).map(Math.fround);
+  const [u, v] = school.point(...(q as [number])).map(Math.fround);
+  return (a: number, b: number) => (u - x) * (b - z) > (v - z) * (a - x);
 }
 
 const straight = Array.from({ length: 10 }, (_, i) => {
@@ -31,7 +32,7 @@ const curved = [-1, 1].map((side) => Array.from({ length: stairs.steps }, (_, i)
 }));
 const [endX, endZ] = radial(1, stairs.steps, stairs.outer);
 
-function flight(x, z, edges, from, to) {
+function flight(x: number, z: number, edges: ((a: any, b: any) => boolean)[], from: number, to: number) {
   let n = 0;
   while (n < edges.length && edges[n](x, z)) n++;
   return from + n * (to - from) / edges.length;
@@ -48,7 +49,7 @@ export const slope = [
 ];
 
 const entrance = new Set([882373843, 456308819, 276002115, 172743407, 2172055219, 3121062623]);
-export function kciTile(key, data) {
+export function kciTile(key: string, data: CityTile) {
   if (key === "4_6") return { ...data, r: data.r.filter((row) => !entrance.has(wayID(row))) };
   if (key !== "4_7") return data;
   const r = data.r.map((row) => {
@@ -59,13 +60,13 @@ export function kciTile(key, data) {
   return { ...data, r };
 }
 
-export function kciLot(x, z) {
+export function kciLot(x: number, z: number) {
   if (x < 1695 || x > 1853 || z < 2710 || z > 2885) return false;
   const [u, v] = school.local(x, z);
   return u > -38 && u < 59.5 && v > -47 && v < -11.99;
 }
 
-export function kciLevel(x, z) {
+export function kciLevel(x: number, z: number) {
   if (x < 1740 || x > 1851 || z < 2727 || z > 2830) return;
   const [u, v] = school.local(x, z);
   if (u < -37.35 || u > 58.51 || v < -28.8 || v > -12.75) return;

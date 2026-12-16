@@ -1,3 +1,7 @@
+import type { PlanDoor } from "./plan.ts";
+import type { Car } from "./types.ts";
+import type { Frame } from "./plan.ts";
+import type { mountDoor } from "./car-door.ts";
 import { clamp, delta } from "./motion.ts";
 import { lerp, smoothstep as ease } from "./ease.ts";
 
@@ -6,9 +10,23 @@ import { lerp, smoothstep as ease } from "./ease.ts";
 // other way and ends with a push that swings the door closed.
 // Every position is in the car's glTF frame, +X the driver's side.
 const wide = 0.95;
-const turn = (a, b, u) => a + delta(a, b) * u;
+const turn = (a: number, b: number, u: number) => a + delta(a, b) * u;
 
-export function entrySpots(door, cushion) {
+export function entrySpots(
+  door:
+    | NonNullable<ReturnType<typeof mountDoor>>
+    | {
+        hinge: { x: number; z: number };
+        rear: number;
+        length: number;
+        belt: number;
+        pull: number[];
+        angle: number;
+        set: (a: any) => void;
+        point: (s: any, y: any, out: any) => { x: number; y: any; z: number };
+      },
+  cushion: number[],
+) {
   const x = door.hinge.x;
   return {
     door: { x: x + 0.4, z: door.rear - 0.25, yaw: -0.75 },
@@ -17,7 +35,7 @@ export function entrySpots(door, cushion) {
   };
 }
 // A box edge strictly between the two points, with the box as [x0, z0, x1, z1].
-function crosses(a, b, [x0, z0, x1, z1]) {
+function crosses(a: Car, b: Car, [x0, z0, x1, z1]: number[]) {
   let t0 = 0,
     t1 = 1;
   for (const [p, d, lo, hi] of [
@@ -39,7 +57,11 @@ function crosses(a, b, [x0, z0, x1, z1]) {
 }
 // The shortest walk from the driver's start to the door that keeps clear
 // of the body, around the nearer end of the car when it is in the way.
-export function entryPath(from, door, body) {
+export function entryPath(
+  from: { x: number; z: number; yaw: number },
+  door: any,
+  body: any,
+) {
   if (!body) return [from, door];
   const [x0, z0, x1, z1] = body;
   const solid = [
@@ -75,26 +97,42 @@ export function entryPath(from, door, body) {
     }
   }
   if (back[1] < 0) return [from, door];
-  const path = [];
+  const path: any[] = [];
   for (let i = 1; i >= 0; i = back[i]) path.unshift(nodes[i]);
   return path;
 }
-const pathLength = (path) =>
+const pathLength = (path: any[]) =>
   path.reduce(
-    (sum, b, i) =>
+    (sum: number, b: Car, i: number) =>
       i ? sum + Math.hypot(b.x - path[i - 1].x, b.z - path[i - 1].z) : sum,
     0,
   );
-const route = (entry, spots) =>
-  (entry.path ??= entryPath(entry.from, spots.door, entry.body));
-export function walkTime(entry, spots) {
+const route = (
+  entry: {
+    mode: string;
+    from: { x: number; z: number; yaw: number };
+    path?: any;
+    body?: any;
+  },
+  spots: Frame,
+) => (entry.path ??= entryPath(entry.from, spots.door, entry.body));
+export function walkTime(
+  entry: { mode: string; from: { x: number; z: number; yaw: number } },
+  spots: Frame,
+) {
   if (!entry.from) return 0;
   const path = route(entry, spots);
   const d = pathLength(path);
   return path.length > 2 ? clamp(d / 1.6, 1, 8) : clamp(d / 1.5, 0.25, 1.3);
 }
 // The door point nearest a reaching shoulder, slightly inside or outside.
-function grab(door, shoulder, y, out, from = 0.35) {
+function grab(
+  door: any,
+  shoulder: Pick<Car, "x" | "z">,
+  y: number,
+  out: number,
+  from = 0.35,
+) {
   const a = door.angle,
     dx = Math.sin(a),
     dz = -Math.cos(a);
@@ -105,15 +143,15 @@ function grab(door, shoulder, y, out, from = 0.35) {
   );
   return door.point(s, y, out);
 }
-const innerHandle = (door, [cx, , cz]) =>
+const innerHandle = (door: any, [cx, , cz]: number[]) =>
   grab(door, { x: cx + 0.2, z: cz + 0.1 }, door.belt - 0.14, -0.06);
-function hand(pose, side, w, point) {
+function hand(pose: any, side: number, w: number, point: () => any) {
   if (w > 0) pose.reach = { side, point: point(), w };
 }
-function seated(pose, [x, y, z]) {
+function seated(pose: any, [x, y, z]: number[]) {
   Object.assign(pose, { x, y, z, yaw: 0, seat: 1 });
 }
-function move(pose, a, b, k) {
+function move(pose: Car, a: Car, b: Car, k: number) {
   pose.x = lerp(a.x, b.x, k);
   pose.z = lerp(a.z, b.z, k);
 }
@@ -122,7 +160,16 @@ function move(pose, a, b, k) {
 // over the sill first while the other one carries the weight. The hips drop
 // below the roof and slide across, then the last foot follows. Getting out
 // runs the same way backwards. Feet stand at fixed points beside the car.
-function settle(u, yaw, { spots: { gap }, door, cushion: [cx, cy, cz] }, pose) {
+function settle(
+  u: number,
+  yaw: number,
+  {
+    spots: { gap },
+    door,
+    cushion: [cx, cy, cz],
+  }: { spots: any; door: any; cushion: any },
+  pose: any,
+) {
   door.set(wide);
   const down = ease((u - 0.15) / 0.5),
     over = ease((u - 0.27) / 0.45);
@@ -147,7 +194,19 @@ const phases = {
     {
       name: "walk",
       duration: walkTime,
-      pose(u, { entry, spots, door }, pose) {
+      pose(
+        u: number,
+        {
+          entry,
+          spots,
+          door,
+        }: {
+          entry: { mode: string; from: { x: number; z: number; yaw: number } };
+          spots: Frame;
+          door: any;
+        },
+        pose: any,
+      ) {
         const { from } = entry;
         const path = route(entry, spots);
         const total = pathLength(path);
@@ -173,7 +232,7 @@ const phases = {
           pose.yaw =
             u < 0.6
               ? turn(from.yaw, heading, ease(u / 0.3))
-              : turn(heading, spots.door.yaw, ease((u - 0.6) / 0.4));
+              : turn(heading, (spots.door as any).yaw, ease((u - 0.6) / 0.4));
         else {
           const before =
             i === 1
@@ -181,7 +240,7 @@ const phases = {
               : Math.atan2(a.x - path[i - 2].x, a.z - path[i - 2].z);
           pose.yaw =
             last && k > 0.6
-              ? turn(heading, spots.door.yaw, ease((k - 0.6) / 0.4))
+              ? turn(heading, (spots.door as any).yaw, ease((k - 0.6) / 0.4))
               : turn(before, heading, ease(k / (i === 1 ? 0.3 : 0.25)));
         }
         pose.speed =
@@ -195,7 +254,7 @@ const phases = {
     {
       name: "open",
       duration: 0.6,
-      pose(u, { spots, door }, pose) {
+      pose(u: number, { spots, door }: { spots: Frame; door: any }, pose: any) {
         Object.assign(pose, spots.door, { y: 0, seat: 0 });
         door.set(
           u < 0.7
@@ -210,7 +269,7 @@ const phases = {
     {
       name: "step",
       duration: 0.45,
-      pose(u, { spots, door }, pose) {
+      pose(u: number, { spots, door }: { spots: any; door: any }, pose: any) {
         door.set(wide);
         const k = ease(u);
         move(pose, spots.door, spots.gap, k);
@@ -223,14 +282,18 @@ const phases = {
     {
       name: "sit",
       duration: 1.3,
-      pose(u, scene, pose) {
+      pose(u: number, scene: any, pose: any) {
         settle(u, 0, scene, pose);
       },
     },
     {
       name: "shut",
       duration: 0.55,
-      pose(u, { door, cushion }, pose) {
+      pose(
+        u: number,
+        { door, cushion }: { door: any; cushion: number[] },
+        pose: any,
+      ) {
         seated(pose, cushion);
         door.set(wide * (1 - ease((u - 0.25) / 0.65) ** 1.6));
         hand(pose, 1, Math.min(ease(u / 0.3), 1 - ease((u - 0.65) / 0.3)), () =>
@@ -243,7 +306,11 @@ const phases = {
     {
       name: "open",
       duration: 0.5,
-      pose(u, { door, cushion }, pose) {
+      pose(
+        u: number,
+        { door, cushion }: { door: any; cushion: number[] },
+        pose: any,
+      ) {
         seated(pose, cushion);
         door.set(
           u < 0.8
@@ -258,14 +325,14 @@ const phases = {
     {
       name: "rise",
       duration: 1.2,
-      pose(u, scene, pose) {
+      pose(u: number, scene: any, pose: any) {
         settle(1 - u, 0.4, scene, pose);
       },
     },
     {
       name: "step",
       duration: 0.55,
-      pose(u, { spots, door }, pose) {
+      pose(u: number, { spots, door }: { spots: any; door: any }, pose: any) {
         door.set(wide);
         const k = ease(u);
         move(pose, spots.gap, spots.out, k);
@@ -278,7 +345,7 @@ const phases = {
     {
       name: "shut",
       duration: 0.5,
-      pose(u, { spots, door }, pose) {
+      pose(u: number, { spots, door }: { spots: any; door: any }, pose: any) {
         Object.assign(pose, spots.out, { y: 0, seat: 0 });
         door.set(wide * (1 - ease(u / 0.85) ** 1.4));
         hand(
@@ -291,20 +358,52 @@ const phases = {
     },
   ],
 };
-const span = (phase, entry, spots) =>
+const span = (
+  phase: any,
+  entry: {
+    mode: string;
+    t?: number;
+    start?: { x: number; z: number; angle: number };
+    remote?: boolean;
+    from?: { x: number; z: number; yaw: number };
+  },
+  spots: {
+    door: { x: any; z: number; yaw: number };
+    gap: { x: any; z: number };
+    out: { x: any; z: number; yaw: number };
+  },
+) =>
   typeof phase.duration === "function"
     ? phase.duration(entry, spots)
     : phase.duration;
 
-export function entryLength(entry, spots) {
-  return phases[entry.mode].reduce(
+export function entryLength(
+  entry: {
+    mode: string;
+    t?: number;
+    start?: { x: number; z: number; angle: number };
+    remote?: boolean;
+    from?: { x: number; z: number; yaw: number };
+  },
+  spots: ReturnType<typeof entrySpots>,
+) {
+  return phases[entry.mode as keyof typeof phases].reduce(
     (sum, phase) => sum + span(phase, entry, spots),
     0,
   );
 }
 // The current phase and its progress. The last phase holds at u = 1.
-function phaseAt(entry, spots) {
-  const list = phases[entry.mode];
+function phaseAt(
+  entry: {
+    mode: string;
+    t: number;
+    start?: { x: number; z: number; angle: number };
+    remote?: boolean;
+    from?: { x: number; z: number; yaw: number };
+  },
+  spots: ReturnType<typeof entrySpots>,
+) {
+  const list = phases[entry.mode as keyof typeof phases];
   let time = entry.t;
   for (const phase of list) {
     const d = span(phase, entry, spots);
@@ -316,13 +415,35 @@ function phaseAt(entry, spots) {
 
 // Fill `pose` for the entry at its current time: phase name, root position
 // and yaw, seat blend, door angle, stepping speed and an optional hand target.
-export function entryPose(entry, door, cushion, pose) {
+export function entryPose(
+  entry: {
+    mode: string;
+    t: number;
+    start?: { x: number; z: number; angle: number };
+    remote?: boolean;
+    from?: { x: number; z: number; yaw: number };
+  },
+  door:
+    | NonNullable<ReturnType<typeof mountDoor>>
+    | {
+        hinge: { x: number; z: number };
+        rear: number;
+        length: number;
+        belt: number;
+        pull: number[];
+        angle: number;
+        set: (a: any) => void;
+        point: (s: any, y: any, out: any) => { x: number; y: any; z: number };
+      },
+  cushion: number[],
+  pose: any,
+) {
   const spots = entrySpots(door, cushion);
-  const [phase, u] = phaseAt(entry, spots);
-  pose.phase = phase.name;
+  const [phase, u] = phaseAt(entry, spots)!;
+  pose.phase = (phase as any).name;
   pose.reach = null;
   pose.steps = null;
   pose.speed = 0;
-  phase.pose(u, { entry, spots, door, cushion }, pose);
+  (phase as any).pose(u, { entry, spots, door, cushion }, pose);
   return pose;
 }

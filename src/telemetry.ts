@@ -1,12 +1,13 @@
+import type { WebGLRenderer } from "three";
 const session = Math.random().toString(36).slice(2, 10);
-const round = (x) => Math.round(x);
+const round = (x: number) => Math.round(x);
 
-function gpuName(gl) {
+function gpuName(gl: WebGL2RenderingContext | WebGLRenderingContext) {
   const info = gl?.getExtension("WEBGL_debug_renderer_info");
   return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "";
 }
 
-function script(s) {
+function script(s: any) {
   return {
     ms: round(s.duration),
     fn: s.sourceFunctionName || "",
@@ -17,11 +18,37 @@ function script(s) {
   };
 }
 
-export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
+export interface EventState {
+  build: string | undefined;
+  graphics: string;
+  scale: number;
+  zone: any;
+  at: number[];
+  mode: string;
+  players: number;
+  shown: number;
+  type: string;
+  frame: number;
+  gap: number;
+  outside: number;
+  phases: Record<string, number>;
+  programs: number;
+  newPrograms: number;
+  geometries: number;
+  textures: number;
+  calls: number;
+  triangles: number;
+  heap: number;
+  uptime: number;
+  focused: boolean;
+  frames?: { start: number; end: number; ms: number; render: number; style: number; blocking: number; scripts: ReturnType<typeof script>[] }[];
+}
+
+export function hitches(renderer: WebGLRenderer, context: () => { build: string | undefined; graphics: string; scale: number; zone: any; at: number[]; mode: string; players: number; shown: number }, { limit = 400, cap = 40 }: { limit?: number; cap?: number } = {}) {
   const gl = renderer.getContext();
   const gpu = gpuName(gl);
-  const frames = [];
-  const marks = [];
+  const frames: { start: number; end: number; ms: number; render: number; style: number; blocking: number; scripts: ReturnType<typeof script>[] }[] = [];
+  const marks: any[] = [];
   let start = 0,
     last = 0,
     previous = 0,
@@ -33,7 +60,7 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
   const alive = "alive:";
   let worst = 0,
     lastFrame = 0;
-  function post(event) {
+  function post(event: any) {
     const kind = /error|rejection/.test(event.type) ? "error" : "other";
     if (budget[kind] <= 0) return;
     budget[kind]--;
@@ -58,16 +85,16 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
           end: e.startTime + e.duration,
           ms: round(e.duration),
           render: round(
-            e.renderStart ? e.startTime + e.duration - e.renderStart : 0,
+            (e as any).renderStart ? e.startTime + e.duration - (e as any).renderStart : 0,
           ),
           style: round(
-            e.styleAndLayoutStart
-              ? e.startTime + e.duration - e.styleAndLayoutStart
+            (e as any).styleAndLayoutStart
+              ? e.startTime + e.duration - (e as any).styleAndLayoutStart
               : 0,
           ),
-          blocking: round(e.blockingDuration ?? 0),
-          scripts: [...e.scripts]
-            .sort((a, b) => b.duration - a.duration)
+          blocking: round((e as any).blockingDuration ?? 0),
+          scripts: [...(e as any).scripts]
+            .sort((a: any, b: any) => b.duration - a.duration)
             .slice(0, 4)
             .map(script),
         });
@@ -77,9 +104,9 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
   for (let i = localStorage.length; i--; ) {
     const key = localStorage.key(i);
     if (!key?.startsWith(alive)) continue;
-    let note;
+    let note: any;
     try {
-      note = JSON.parse(localStorage.getItem(key));
+      note = JSON.parse(localStorage.getItem(key)!);
     } catch {}
     if (note && Date.now() - note.time < 15000 && !note.hidden) continue;
     localStorage.removeItem(key);
@@ -129,8 +156,8 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
   addEventListener("blur", leave);
   addEventListener("pagehide", leave);
   document.addEventListener("visibilitychange", leave);
-  const seen = new Map();
-  function failure(type, message, error, where = {}) {
+  const seen = new Map<string, { count: number; first: any; last: any; reported: number }>();
+  function failure(type: string, message: string, error: any, where: { file: string; line: number; column: number } = ({} as any)) {
     const key = type + message + where.line + ":" + where.column;
     const now = performance.now();
     const known = seen.get(key);
@@ -166,7 +193,7 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
   }, 5000);
   addEventListener("error", (e) =>
     failure("error", String(e.message), e.error, {
-      file: String(e.filename).split("/").pop().split("?")[0],
+      file: String(e.filename).split("/").pop()!.split("?")[0],
       line: e.lineno,
       column: e.colno,
     }),
@@ -179,7 +206,7 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
       last = 0;
       previous = 0;
     },
-    begin(now) {
+    begin(now: number) {
       if (!loaded) {
         loaded = true;
         post({ type: "start", ...context() });
@@ -196,10 +223,10 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
       programs = renderer.info.programs?.length ?? 0;
       return gap;
     },
-    lap(name) {
+    lap(name: string) {
       marks.push([name, performance.now()]);
     },
-    end(gap) {
+    end(gap: number) {
       const done = performance.now();
       const work = done - start;
       lastFrame = done;
@@ -209,14 +236,14 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
       if (work < limit && gap - before < limit) return;
       if (done - lastSent < 3000) return;
       lastSent = done;
-      const phases = {};
+      const phases: Record<string, number> = {};
       let from = start;
       for (const [name, at] of marks) {
         phases[name] = round(at - from);
         from = at;
       }
       const { memory, render } = renderer.info;
-      const event = {
+      const event: EventState = {
         type: work >= limit ? "slow-frame" : "stall",
         frame: round(work),
         gap: round(gap),

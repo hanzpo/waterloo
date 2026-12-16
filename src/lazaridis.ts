@@ -1,10 +1,11 @@
+import type { Build } from "./build.ts";
 import { baySide, galleryLevels, studyBays } from "./lazaridis-atrium.ts";
 import { caseRooms } from "./lazaridis-teaching.ts";
 import { outlets } from "./directory.ts";
 import { laz } from "./laurier.ts";
 import { coffeeAngle, coffeeBar } from "./lazaridis-cafe.ts";
 
-function coffeeMenu(g, w, h) {
+function coffeeMenu(g: CanvasRenderingContext2D, w: number, h: number) {
   const store = outlets.LAZ[0];
   g.fillStyle = store.paint;
   g.fillRect(0, 0, w, h);
@@ -26,12 +27,12 @@ function coffeeMenu(g, w, h) {
   });
 }
 
-function study(b, u, v, name, y = 0.08) {
+function study(b: Build, u: number, v: number, name: string, y = 0.08) {
   const [x, z] = laz.point(u, v);
   b.actions.push({ building: "LAZ", x, z, y, name, reach: 1.35 });
 }
 
-export function lazaridis(b) {
+export function lazaridis(b: Build) {
   for (const [level, center, sign] of studyBays)
     study(
       b,
@@ -79,14 +80,14 @@ export function lazaridis(b) {
   b.panel(u, 2.662, v, 3.32, 1.027, face, coffeeMenu, 768);
 }
 
-const classes = [
+const classes: [string, string, string, [string, (t: number) => number][]][] = [
   [
     "Market equilibrium",
     "Price",
     "Quantity",
     [
-      ["Demand", (t) => 0.92 - 0.84 * t],
-      ["Supply", (t) => 0.12 + 0.73 * t],
+      ["Demand", (t: number) => 0.92 - 0.84 * t],
+      ["Supply", (t: number) => 0.12 + 0.73 * t],
     ],
   ],
   [
@@ -94,8 +95,8 @@ const classes = [
     "Dollars",
     "Sales volume",
     [
-      ["Revenue", (t) => 0.95 * t],
-      ["Costs", (t) => 0.32 + 0.44 * t],
+      ["Revenue", (t: number) => 0.95 * t],
+      ["Costs", (t: number) => 0.32 + 0.44 * t],
     ],
   ],
   [
@@ -103,14 +104,14 @@ const classes = [
     "Minutes per unit",
     "Units produced",
     [
-      ["Process A", (t) => 0.84 / Math.sqrt(1 + 7 * t)],
-      ["Process B", (t) => 0.73 / Math.sqrt(1 + 12 * t)],
+      ["Process A", (t: number) => 0.84 / Math.sqrt(1 + 7 * t)],
+      ["Process B", (t: number) => 0.73 / Math.sqrt(1 + 12 * t)],
     ],
   ],
 ];
 
-function lecture(i) {
-  return (g, w, h) => {
+function lecture(i: number) {
+  return (g: CanvasRenderingContext2D, w: number, h: number) => {
     const [topic, vertical, horizontal, series] = classes[i];
     g.scale(w / 900, h / 420);
     g.fillStyle = "#f1f0e9";
@@ -146,7 +147,7 @@ function lecture(i) {
   };
 }
 
-function lectureNotes(g, w, h) {
+function lectureNotes(g: CanvasRenderingContext2D, w: number, h: number) {
   g.scale(w / 384, h / 437);
   g.fillStyle = "#f7f5ec";
   g.fillRect(0, 0, 384, 437);
@@ -163,7 +164,7 @@ function lectureNotes(g, w, h) {
   for (const [start, end, color] of [
     [382, 194, "#25658d"],
     [301, 241, "#944746"],
-  ]) {
+  ] as [number, number, string][]) {
     g.strokeStyle = color;
     g.lineWidth = 4;
     g.beginPath();
@@ -175,7 +176,7 @@ function lectureNotes(g, w, h) {
   g.fillText("125 units", 181, 416);
 }
 
-function caseFinals(g, w, h) {
+function caseFinals(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = "#e3e2db";
   g.fillRect(0, 0, w, h);
   g.scale(w / 1024, h / 341);

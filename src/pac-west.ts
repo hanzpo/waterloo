@@ -1,3 +1,5 @@
+import type { Walls } from "./motion.ts";
+import type { Build } from "./build.ts";
 import { MeshStandardMaterial, SphereGeometry } from "three";
 import { textures as t } from "./build.ts";
 import { pane } from "./door-joinery.ts";
@@ -26,15 +28,31 @@ const silver = 0xa6a8a3,
   wine = 0xab2730;
 const ceiling = 3.577;
 const inner = -19.05;
-const layer = (walls, lo, hi) => floorWalls(walls.between(lo, hi), pacFrame);
-const rectangle = (l, r, a, b) => [
+const layer = (walls: Walls, lo: number, hi: number) =>
+  floorWalls(walls.between(lo, hi), pacFrame);
+const rectangle = (
+  l: number,
+  r: number,
+  a: number,
+  b: number,
+): [[number, number], [number, number], [number, number], [number, number]] => [
   [l, a],
   [r, a],
   [r, b],
   [l, b],
 ];
 
-function block(b, l, r, a, c, base, top, paint = white, material) {
+function block(
+  b: Build,
+  l: number,
+  r: number,
+  a: number,
+  c: number,
+  base: number,
+  top: number,
+  paint = white,
+  material?: MeshStandardMaterial,
+) {
   b.box(
     (l + r) / 2,
     (base + top) / 2,
@@ -49,16 +67,39 @@ function block(b, l, r, a, c, base, top, paint = white, material) {
     material,
   );
 }
-function strip(b, x, y, v, w, d) {
+function strip(
+  b: Build,
+  x: number,
+  y: number,
+  v: number,
+  w: number,
+  d: number,
+) {
   b.box(x, y + 0.045, v, w + 0.048, 0.092, d + 0.048, 0x8a8b85);
   b.box(x, y, v, w, 0.018, d, 0xe1e0dc, 0, 0, 0, t.daylight);
 }
-function fixedDoor(b, x, v, y, angle, count = 1, w = 0.926) {
-  const offset = (u, d) => [
+function fixedDoor(
+  b: Build,
+  x: number,
+  v: number,
+  y: number,
+  angle: number,
+  count = 1,
+  w = 0.926,
+) {
+  const offset = (u: number, d: number): [number, number] => [
     x + u * Math.cos(angle) + d * Math.sin(angle),
     v - u * Math.sin(angle) + d * Math.cos(angle),
   ];
-  const patch = (u, h, d, width, height, depth, colour) => {
+  const patch = (
+    u: number,
+    h: number,
+    d: number,
+    width: number,
+    height: number,
+    depth: number,
+    colour: number,
+  ) => {
     const [a, c] = offset(u, d);
     b.box(a, y + h, c, width, height, depth, colour, angle, 0, 0, t.painted);
   };
@@ -75,10 +116,10 @@ function fixedDoor(b, x, v, y, angle, count = 1, w = 0.926) {
 
 // One stair profile supplies the lower finish, the upper soffit and
 // the handrail above each of the four seven-riser flights.
-function corridors(b, walls) {
+function corridors(b: Build, walls: Walls) {
   const low = layer(walls, -4.126, -1.123);
   const high = layer(walls, -1.123, 2.346);
-  const wall = (v, d) => {
+  const wall = (v: number, d: any) => {
     const [u] = pacFrame.local(d.x, d.z);
     const start = u - d.width / 2,
       end = u + d.width / 2;
@@ -135,8 +176,8 @@ function corridors(b, walls) {
       // The stair builder expects an ascent.
       const run = {
         ...f,
-        at: (u, v) => f.at(f.run - u, -v),
-        surface: (u) => f.surface(f.run - u),
+        at: (u: number, v: number) => f.at(f.run - u, -v),
+        surface: (u: number) => f.surface(f.run - u),
         angle: f.angle + Math.PI,
       };
       stairs(b, run, 0xa4a3a1, iron);
@@ -275,7 +316,7 @@ function corridors(b, walls) {
     [14.985, courtLevel, "1008", 1],
     [-14.423, upper, "2012", 2],
     [15.027, upper, "2912", 1],
-  ]) {
+  ] as [number, number, string, number][]) {
     fixedDoor(b, hallWall, v, y, side, leaves, 0.884);
     b.sign(hallWall + 0.044, y + 2.302, v, 0.431, 0.174, side, id);
   }
@@ -307,7 +348,27 @@ function corridors(b, walls) {
 // Each international court has four fixed glass plates, stiffened by
 // three perpendicular fins. The route to the white leaf runs behind
 // the side wall. The floor on the spectator side remains clear.
-function viewingRoom(b, c, low, finish) {
+export interface Low {
+  add: (
+    a: number[],
+    b: number[],
+    r?: number,
+    high?: boolean,
+    travel?: number,
+  ) => {
+    x: number;
+    z: number;
+    dx: number;
+    dz: number;
+    r: number;
+    high: boolean;
+    lowY: number;
+    highY: number;
+  };
+  rect: (x: number, z: number, w: number, d: number, high?: boolean) => void;
+}
+
+function viewingRoom(b: Build, c: any, low: Low, finish: MeshStandardMaterial) {
   const { y, back, start, end, v, width } = c;
   const wall = start - 1.173;
   const passage = back - 1.927;
@@ -400,7 +461,33 @@ function viewingRoom(b, c, low, finish) {
   }
 }
 
-function playingCourt(b, low, c, maple, finish) {
+export interface LowParts {
+  add: (
+    a: number[],
+    b: number[],
+    r?: number,
+    high?: boolean,
+    travel?: number,
+  ) => {
+    x: number;
+    z: number;
+    dx: number;
+    dz: number;
+    r: number;
+    high: boolean;
+    lowY: number;
+    highY: number;
+  };
+  rect: (x: number, z: number, w: number, d: number, high?: boolean) => void;
+}
+
+function playingCourt(
+  b: Build,
+  low: LowParts,
+  c: any,
+  maple: MeshStandardMaterial,
+  finish: MeshStandardMaterial,
+) {
   const { front, back, start, end, width, v, y, sideDoor } = c;
   b.floor(rectangle(front, back, start, end), y, maple);
   block(b, front - 0.123, front, start, end, y, ceiling, chalk);
@@ -428,7 +515,8 @@ function playingCourt(b, low, c, maple, finish) {
   // The back service boxes and the short line meet without overlap.
   const outside = sideDoor ? 4.57 : 4.876;
   const rear = sideDoor ? 2.13 : 2.134;
-  const mark = (l, r, a, c) => block(b, l, r, a, c, y + 0.001, y + 0.004, wine);
+  const mark = (l: number, r: number, a: number, c: number) =>
+    block(b, l, r, a, c, y + 0.001, y + 0.004, wine);
   const short = back - (sideDoor ? 4.26 : 4.267);
   const service = sideDoor ? 1.6 : 1.372;
   mark(short - 0.025, short + 0.025, start, end);
@@ -504,7 +592,7 @@ function playingCourt(b, low, c, maple, finish) {
   if (sideDoor) strip(b, -22.714, ceiling - 0.13, v, 0.226, 1.92);
 }
 
-export function westInterior(b, walls) {
+export function westInterior(b: Build, walls: Walls) {
   const maple = t.wood.clone();
   maple.color.setRGB(2.109, 2.14, 2.245);
   maple.roughness = 0.421;
@@ -521,12 +609,46 @@ export function westInterior(b, walls) {
 
 // View of the club set-up, along the line of tables. The two tops
 // meet at the net and fold onto independent caster rails.
-function matchTable(b, layer, x, v, index, mesh) {
+export interface Layer {
+  add: (
+    a: number[],
+    b: number[],
+    r?: number,
+    high?: boolean,
+    travel?: number,
+  ) => {
+    x: number;
+    z: number;
+    dx: number;
+    dz: number;
+    r: number;
+    high: boolean;
+    lowY: number;
+    highY: number;
+  };
+  rect: (x: number, z: number, w: number, d: number, high?: boolean) => void;
+}
+
+function matchTable(
+  b: Build,
+  layer: Layer,
+  x: number,
+  v: number,
+  index: number,
+  mesh: MeshStandardMaterial,
+) {
   const y = galleryLevel;
   const paint = index % 3 === 1 ? silver : 0x902929;
   const top = [0x445960, 0x51657a, 0x464c5a][index % 3];
-  const box = (x0, h, z, w, t, d, colour) =>
-    b.box(x + x0, y + h, v + z, w, t, d, colour);
+  const box = (
+    x0: number,
+    h: number,
+    z: number,
+    w: number,
+    t: number,
+    d: number,
+    colour: number,
+  ) => b.box(x + x0, y + h, v + z, w, t, d, colour);
   box(0, 0.74, 0, 2.74, 0.04, 1.525, top);
   box(0, 0.763, 0, 2.701, 0.004, 0.006, white);
   for (const s of [-1, 1]) {
@@ -579,12 +701,12 @@ function matchTable(b, layer, x, v, index, mesh) {
   layer.rect(x, v, 2.74, 1.622);
 }
 
-function activity(b, walls, finish) {
+function activity(b: Build, walls: Walls, finish: MeshStandardMaterial) {
   const y = galleryLevel;
   const wall = layer(walls, 2.346, 11.281);
   const left = -30.55,
     right = -19.54;
-  const roof = (u) => 9.176 + (u - left) * 0.115;
+  const roof = (u: number) => 9.176 + (u - left) * 0.115;
   const lid = t.stone.clone();
   lid.color.setRGB(2.214, 2.102, 1.952);
   lid.normalScale.setScalar(0.1);

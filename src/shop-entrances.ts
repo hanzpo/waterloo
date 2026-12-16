@@ -1,3 +1,5 @@
+import type { Group, MeshStandardMaterial } from "three";
+import type { Door } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import { officeLeaf } from "./wcri-letters.ts";
 import { clinicLeaf } from "./icon-vinyl.ts";
@@ -5,11 +7,13 @@ import { phillipLeaf } from "./phillip-glass.ts";
 import { hingedLeaves, pane, rail, vinyl } from "./door-joinery.ts";
 
 const bearing = 0.025;
-let notice, lazeez, teashop;
+let notice: MeshStandardMaterial,
+  lazeez: MeshStandardMaterial,
+  teashop: MeshStandardMaterial;
 
 // Small paper cards stay legible without a stack of thin backing plates.
 // Opening hours and other details that vary are suggested with short rules.
-function placard(b, x, shop, w) {
+function placard(b: Build, x: number, shop: string, w: number) {
   if (shop === "SD") {
     teashop ??= vinyl(160, 144, (g) => {
       g.strokeStyle = "#eae6ce";
@@ -64,11 +68,19 @@ function placard(b, x, shop, w) {
 
 // Keep the far end of the push bar short of the hinge. A low backing
 // plate bridges from the stile to the first bracket, clear of the jamb.
-function fittings(b, x, side, w) {
+function fittings(b: Build, x: number, side: number, w: number) {
   const latch = x - side * (w / 2 - 0.047);
   const hinge = x + side * (w / 2 - 0.213);
   const bar = (hinge + latch) / 2;
-  function part(u, y, z, width, height, depth, colour) {
+  function part(
+    u: number,
+    y: number,
+    z: number,
+    width: number,
+    height: number,
+    depth: number,
+    colour: number,
+  ) {
     b.box(u, y, z, width, height, depth, colour, 0, 0, 0, t.zinc);
   }
   for (const y of [0.896, 1.307])
@@ -81,7 +93,11 @@ function fittings(b, x, side, w) {
   part(bar, 1.072, -0.099, w - 0.318, 0.05, 0.019, 0xbdb9b1);
 }
 
-export function shopEntrance(pivot, d, glass) {
+export function shopEntrance(
+  pivot: Group,
+  d: Door,
+  glass: MeshStandardMaterial,
+) {
   if (d.building === "wcri-office") return officeLeaf(pivot, d, glass);
   const frame = new Build(Infinity);
   const colour = d.finish ?? (d.building === "WF" ? 0x504943 : 0x292825);
@@ -111,39 +127,44 @@ export function shopEntrance(pivot, d, glass) {
   // Set the hinge inside the stile. Its corner sweeps a 35 mm radius in
   // either direction. Keep the meeting line at the centre of the opening.
   const profile = { clear: d.width - left - right - 0.071, meeting: -shift };
-  const leaves = hingedLeaves(pivot, d, profile, (side, width) => {
-    const w = width + (d.single ? 2 : 1) * bearing;
-    const leaf = new Build(Infinity);
-    const x = side * (bearing - w / 2);
-    const clear = w - 2 * 0.076;
-    const foot = d.head ? 0.126 : 0.278,
-      top = head - 0.117,
-      base = 0.016,
-      high = head - 0.006;
-    for (const s of [-1, 1])
-      rail(
-        leaf,
-        x + (s * (w - 0.076)) / 2,
-        (base + high) / 2,
-        0,
-        0.076,
-        high - base,
-        0.049,
-        colour,
-      );
-    rail(leaf, x, (base + foot) / 2, 0, clear, foot - base, 0.049, colour);
-    rail(leaf, x, (high + top) / 2, 0, clear, high - top, 0.049, colour);
-    const lightY = (top + foot) / 2;
-    const printed =
-      d.building === "icon-dental"
-        ? clinicLeaf(leaf, side, x, lightY, clear, top - foot)
-        : side === 1 &&
-          phillipLeaf(leaf, d.building, x, lightY, clear, top - foot);
-    if (!printed) pane(leaf, x, lightY, 0, clear, top - foot, glass);
-    fittings(leaf, x, side, w);
-    if (!printed && (!d.head || side === 1)) placard(leaf, x, d.building, w);
-    return leaf.finish();
-  });
+  const leaves = hingedLeaves(
+    pivot,
+    d,
+    profile,
+    (side: number, width: number) => {
+      const w = width + (d.single ? 2 : 1) * bearing;
+      const leaf = new Build(Infinity);
+      const x = side * (bearing - w / 2);
+      const clear = w - 2 * 0.076;
+      const foot = d.head ? 0.126 : 0.278,
+        top = head - 0.117,
+        base = 0.016,
+        high = head - 0.006;
+      for (const s of [-1, 1])
+        rail(
+          leaf,
+          x + (s * (w - 0.076)) / 2,
+          (base + high) / 2,
+          0,
+          0.076,
+          high - base,
+          0.049,
+          colour,
+        );
+      rail(leaf, x, (base + foot) / 2, 0, clear, foot - base, 0.049, colour);
+      rail(leaf, x, (high + top) / 2, 0, clear, high - top, 0.049, colour);
+      const lightY = (top + foot) / 2;
+      const printed =
+        d.building === "icon-dental"
+          ? clinicLeaf(leaf, side, x, lightY, clear, top - foot)
+          : side === 1 &&
+            phillipLeaf(leaf, d.building, x, lightY, clear, top - foot);
+      if (!printed) pane(leaf, x, lightY, 0, clear, top - foot, glass);
+      fittings(leaf, x, side, w);
+      if (!printed && (!d.head || side === 1)) placard(leaf, x, d.building, w);
+      return leaf.finish();
+    },
+  );
   for (const [leaf] of leaves) leaf.position.x += shift;
   return leaves;
 }

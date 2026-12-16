@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { ringPaving } from "./ring-paving.ts";
 import { paintLotB } from "./lot-b.ts";
 import { FrontSide, MeshStandardMaterial } from "three";
@@ -33,7 +35,12 @@ const prints = [
   "7132415660327",
   "4012273564105",
 ];
-function composite(g, w, h, k) {
+function composite(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  k: number,
+) {
   g.save();
   g.fillStyle = k % 3 === 2 ? "#d4d1c8" : "#e2dfdb";
   g.fillRect(0, 0, w, h);
@@ -89,8 +96,8 @@ function composite(g, w, h, k) {
   }
   g.restore();
 }
-function display(b, list) {
-  const [x, z] = e6Point((list[0] + list.at(-1)) / 2, 392.35);
+function display(b: Build, list: number[]) {
+  const [x, z] = e6Point((list[0] + list.at(-1)!) / 2, 392.35);
   const pitch = 64 * woodbridge.scale;
   const w = (list.length - 1) * pitch + 1.023;
   const group = b.panel(
@@ -113,9 +120,9 @@ function display(b, list) {
     },
     2048,
   );
-  const print = group.material.map;
-  const preparePrint = group.material.onBeforeRender;
-  group.material.dispose();
+  const print = (group.material as any).map;
+  const preparePrint = (group.material as any).onBeforeRender;
+  (group.material as any).dispose();
   group.material = new MeshStandardMaterial({
     map: print,
     side: FrontSide,
@@ -125,7 +132,7 @@ function display(b, list) {
   group.material.onBeforeRender = preparePrint;
   group.userData.range = 29;
 }
-export function woodbridgeHall(b, data) {
+export function woodbridgeHall(b: Build, data: Campus) {
   display(b, [454, 518, 582, 646, 710]);
   display(b, [1243, 1307, 1371, 1435, 1499, 1563, 1627, 1691]);
   for (const u of [557, 893, 1239, 1564]) {
@@ -144,15 +151,16 @@ export function woodbridgeHall(b, data) {
 
 // The north walk is under the third-floor bridge. At the parking bays the
 // walk makes a T into the garden and lines up with the southern crosswalk.
-function forecourt(b, data) {
+function forecourt(b: Build, data: Campus) {
   const curb = 0xb5afa5,
     paint = 0xe9e6d9,
     yellow = 0xd9b575,
     post = 0x737677;
   const h = 0.032;
-  const mark = (a, c, w = 0.106, m = paint) => b.line(a, c, 0.051, w, 0.006, m);
-  const slab = (p, m = t.path, level = h) => b.floor(p, level, m);
-  const edge = (p, d = 0.115) => {
+  const mark = (a: number[], c: number[], w = 0.106, m = paint) =>
+    b.line(a, c, 0.051, w, 0.006, m);
+  const slab = (p: number[][], m = t.path, level = h) => b.floor(p, level, m);
+  const edge = (p: number[][], d = 0.115) => {
     for (let i = 1; i < p.length; i++)
       b.line(p[i - 1], p[i], 0.083, d, 0.133, curb);
   };
@@ -275,13 +283,13 @@ function forecourt(b, data) {
       0.022,
     );
   // Wheelchair pavement stencil built flat, on the same surface as the lines.
-  const access = (x, z, angle = 0) => {
+  const access = (x: number, z: number, angle = 0) => {
     b.box(x, 0.045, z, 1.267, 0.007, 1.219, 0x42638b, angle);
-    const p = (u, v) => [
+    const p = (u: number, v: number): [number, number] => [
       x + u * Math.cos(angle) + v * Math.sin(angle),
       z + v * Math.cos(angle) - u * Math.sin(angle),
     ];
-    const fig = (u, v, l, r, w = 0.066) =>
+    const fig = (u: number, v: number, l: number, r: number, w = 0.066) =>
       b.line(p(u, v), p(l, r), 0.056, w, 0.008, paint);
     for (const d of [-0.551, 0.551]) {
       fig(-0.579, d, 0.579, d, 0.046);
@@ -303,7 +311,10 @@ function forecourt(b, data) {
       [-0.302, 0.055],
       [-0.199, -0.029],
     ]) {
-      fig(...prev, ...pos);
+      (fig as any)(
+        ...(prev as [number, number, number]),
+        ...(pos as [number, number, number]),
+      );
       prev = pos;
     }
   };
@@ -395,7 +406,7 @@ function forecourt(b, data) {
 
   utilityCourt(b);
 }
-function utilityCourt(b) {
+function utilityCourt(b: Build) {
   for (const [x, z] of [
     [473.31, 23.4],
     [472.858, 23.958],

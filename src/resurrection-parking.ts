@@ -38,7 +38,7 @@ const bays = [
 ];
 
 export function resurrectionBays() {
-  const lots = [[], []];
+  const lots = [[] as any[], [] as any[]];
   for (const [model, x, z, angle, paint] of bays) {
     const { slope, height } = axlePlane(x, z, angle, collegeGrade);
     lots[model].push([x, z, angle, 0.968, paint, height + 0.032, slope]);
@@ -89,8 +89,8 @@ const drives = [
 ];
 
 export function lionsBays() {
-  const lots = [[], []];
-  const lawn = (x, z) => collegeGrade(x, z) ?? 0;
+  const lots = [[] as any[], [] as any[]];
+  const lawn = (x: number, z: number) => collegeGrade(x, z) ?? 0;
   for (const [model, x, z, angle, paint] of drives) {
     const { slope, height } = axlePlane(x, z, angle, lawn);
     lots[model].push([x, z, angle, 0.955, paint, height + 0.02, slope]);

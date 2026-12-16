@@ -25,7 +25,7 @@ export const outerwear = [
   { name: "Crew tee", colour: "#bcbea4", collar: 0.014, lift: 0.011 },
 ];
 export const fabrics = swatches.fabric.slice(0, 6);
-export const hairColours = [
+export const hairColours: [string, string | null][] = [
   ["Natural", null],
   ["Espresso", "#251918"],
   ["Copper", "#944528"],
@@ -49,29 +49,32 @@ const block = actors.length * dyes,
 // Preserve the original preset and v1 numeric ranges.
 export const presetCount = outfits * hairColours.length;
 export const lookCount = presetCount + combinations;
-export const validLook = (n) =>
-  (Number.isSafeInteger(n) && n >= 0 && n < lookCount) || validProfile(n);
-export const isCustom = (look) =>
+export const validLook = (n: any) =>
+  (Number.isSafeInteger(n) &&
+    (n as number) >= 0 &&
+    (n as number) < lookCount) ||
+  validProfile(n);
+export const isCustom = (look: number) =>
   typeof look === "string" || look >= presetCount;
-export function customLook(traits) {
+export function customLook(traits: any) {
   const value = pack(traits);
   return typeof value === "string" ? value : presetCount + value;
 }
-export function actorId(look) {
+export function actorId(look: number | string | undefined) {
   if (typeof look === "string") return profileIndex(look, "sex");
-  if (look < presetCount) return Math.floor((look % block) / dyes);
+  if (look! < presetCount) return Math.floor((look! % block) / dyes);
   // Each sex uses one base atlas. Sculpting a new face keeps skin
   // colour consistent and requires no additional download.
-  return (look - presetCount) % 2;
+  return (look! - presetCount) % 2;
 }
-export function outfitId(look) {
+export function outfitId(look: number) {
   if (typeof look === "string") return profileIndex(look, "outfit");
   return look < presetCount
     ? (actorId(look) + Math.floor(look / block)) % outerwear.length
     : Math.floor((look - presetCount) / 6) % outerwear.length;
 }
-export const hairId = (look) => Math.floor(look / outfits);
-export function traitsOf(look) {
+export const hairId = (look: number) => Math.floor(look / outfits);
+export function traitsOf(look: number) {
   if (typeof look === "string") return unpack(look);
   if (look >= presetCount) return unpack(look - presetCount);
   const id = actorId(look);
@@ -87,7 +90,12 @@ export function traitsOf(look) {
     fabric: look % dyes,
   };
 }
-export function appearance(actor, outfit, dye, hair = 0) {
+export function appearance(
+  actor: number,
+  outfit: number,
+  dye: number,
+  hair = 0,
+) {
   return (
     hair * outfits +
     ((outfit - actor + outerwear.length) % outerwear.length) * block +
@@ -107,18 +115,29 @@ export function randomLook(previous = -1, random = Math.random) {
   );
 }
 
+export interface SavedProfile {
+  name: string;
+  look: string | number | null;
+  fresh: boolean;
+  shown?: boolean;
+}
+
 export function savedProfile() {
   let name = "",
-    look = null;
+    look: number | string | null = null;
   try {
     name = localStorage.getItem("playerName") ?? "";
     look = localStorage.getItem("playerLook");
   } catch {}
   if (look !== null && /^\d+$/.test(look)) look = Number(look);
-  const fresh = !validLook(look);
-  return { name, look: fresh ? customLook(starter()) : look, fresh };
+  const fresh = !validLook(look!);
+  return {
+    name,
+    look: fresh ? customLook(starter()) : look,
+    fresh,
+  } as SavedProfile;
 }
-export function saveProfile(name, look) {
+export function saveProfile(name: string, look: string | number) {
   try {
     localStorage.setItem("playerName", name);
     localStorage.setItem("playerLook", String(look));
@@ -127,8 +146,12 @@ export function saveProfile(name, look) {
 
 // Never make two neighbours in a group wear the same look. Keep each
 // group varied even if this is the only corner visible on a small screen.
-export function crowdLooks(count, player, random = Math.random) {
-  const result = [];
+export function crowdLooks(
+  count: number,
+  player: number | string | undefined,
+  random = Math.random,
+) {
+  const result: number[] = [];
   let previous = player;
   while (result.length < count) {
     const cast = Array.from(actors.keys());

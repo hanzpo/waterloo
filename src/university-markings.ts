@@ -1,3 +1,5 @@
+import type { MeshStandardMaterial } from "three";
+import type { ringPaving } from "./ring-paving.ts";
 import { canvas, textures as t } from "./build.ts";
 import { interpolate, offsetLine } from "./ring-paving.ts";
 import { railPoint as at } from "./university-rail.ts";
@@ -12,7 +14,7 @@ function stencils() {
   mat.map = canvas(512, 1024, (g) => {
     g.fillStyle = g.strokeStyle = "#e8e5db";
     // Left, shared left and through, and straight arrows.
-    const fill = (d) => g.fill(new Path2D(d));
+    const fill = (d: string) => g.fill(new Path2D(d));
     fill("M154 479V238Q154 150 98 145V235L21 128L98 18V94Q207 99 207 238V479Z");
     g.save();
     g.translate(256, 0);
@@ -43,7 +45,7 @@ function stencils() {
   });
   return mat;
 }
-function pigment(hex) {
+function pigment(hex: number) {
   const mat = t.painted.clone();
   mat.metalness = 0;
   mat.roughness = 0.93;
@@ -51,7 +53,14 @@ function pigment(hex) {
   return mat;
 }
 
-function skip(p, edge, on, off, width = 0.116, m = p.white) {
+function skip(
+  p: ReturnType<typeof ringPaving>,
+  edge: number[][],
+  on: number,
+  off: number,
+  width = 0.116,
+  m = p.white,
+) {
   let phase = 0;
   for (let i = 1; i < edge.length; i++) {
     const a = edge[i - 1],
@@ -73,18 +82,29 @@ function skip(p, edge, on, off, width = 0.116, m = p.white) {
   }
 }
 
-export function avenueMarkings(p) {
+export function avenueMarkings(p: ReturnType<typeof ringPaving>) {
   const stencil = stencils(),
     green = pigment(0x679c65),
     red = pigment(0x995846);
-  const paint = (pts, w = 0.123, m = p.white, h = 0.033) =>
+  const paint = (pts: number[][], w = 0.123, m = p.white, h = 0.033) =>
     p.stripe(pts, w, m, h);
-  const bar = (a, b, w = 0.403, m = p.white, h = 0.035) =>
+  const bar = (a: number[], b: number[], w = 0.403, m = p.white, h = 0.035) =>
     p.line(a, b, w, m, h);
-  const dash = (pts, on = 3.4, off = 6.9, width, m) =>
-    skip(p, pts, on, off, width, m);
-  const mark = (x, z, a, tile = 0, w = 1.74, l = 3.52) =>
-    p.decal(x, z, a, w, l, tile, 0.041, stencil);
+  const dash = (
+    pts: number[][],
+    on = 3.4,
+    off = 6.9,
+    width?: number,
+    m?: MeshStandardMaterial,
+  ) => skip(p, pts, on, off, width, m);
+  const mark = (
+    x: number,
+    z: number,
+    a: number,
+    tile = 0,
+    w = 1.74,
+    l = 3.52,
+  ) => p.decal(x, z, a, w, l, tile, 0.041, stencil);
   const east = Math.PI / 2,
     west = -east;
   // The yellow lines diverge twice. The eastbound left pocket serves
@@ -265,7 +285,7 @@ export function avenueMarkings(p) {
 
   // Crossing paint is drawn as short strips across each change of grade.
   // Green crossrides have a dashed outline on both long edges.
-  function zebra(a, b, w, n) {
+  function zebra(a: number[], b: number[], w: number, n: number) {
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const dx = ((b[1] - a[1]) / d) * w * 0.5,
       dz = ((a[0] - b[0]) / d) * w * 0.5;
@@ -276,7 +296,7 @@ export function avenueMarkings(p) {
     for (const offset of [-w * 0.5, w * 0.5])
       paint(offsetLine([a, b], offset), 0.101);
   }
-  function crossride(a, b, w = 1.49) {
+  function crossride(a: number[], b: number[], w = 1.49) {
     bar(a, b, w, green, 0.034);
     for (const side of [-w * 0.5, w * 0.5])
       dash(offsetLine([a, b], side), 0.51, 0.64, 0.18);

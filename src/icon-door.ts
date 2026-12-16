@@ -1,7 +1,8 @@
+import type { Group } from "three";
 import { Build, textures as t } from "./build.ts";
 import { pane, rail, cautionLabel } from "./door-joinery.ts";
 
-export function windLobby(pivot, door) {
+export function windLobby(pivot: Group, door: any) {
   const width = door.width / 2 - 0.003;
   return [-1, 1].map((side) => {
     const b = new Build(Infinity);

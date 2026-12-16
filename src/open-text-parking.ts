@@ -1,3 +1,6 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -16,7 +19,7 @@ const images = {
 for (const rect of Object.values(images))
   for (let i = 0; i < 4; i++) rect[i] = 2 * rect[i] + (i < 2 ? 0.0625 : -0.125);
 
-function surfaces(mesh) {
+function surfaces(mesh: FrontageMesh) {
   const spans = [left, returnX, rampLeft, rampRight, 25.96, right];
   const runs = [north, -46.54, toe, -30.91, -22.59, -14.28, -5.95, 2.41,
     10.82, crest, returnZ, 25.57, 33.93, 39.54, 46.07, south];
@@ -41,7 +44,7 @@ function surfaces(mesh) {
   }
 }
 
-function rim(mesh) {
+function rim(mesh: FrontageMesh) {
   const w = 0.265;
   const outline = [
     [returnX, south, w, -w], [right, south, -w, -w], [right, north, -w, w],
@@ -61,7 +64,7 @@ function rim(mesh) {
   }
 }
 
-function ramp(mesh, f) {
+function ramp(mesh: FrontageMesh, f: Frontage) {
   const thick = 0.32;
   for (const x of [rampLeft, rampRight]) {
     const a = x - thick / 2, b = x + thick / 2;
@@ -79,7 +82,7 @@ function ramp(mesh, f) {
   f.stop(a, b, crest - 0.11, 0.11, -0.04, roof);
 }
 
-function structure(mesh, f) {
+function structure(mesh: FrontageMesh, f: Frontage) {
   for (const x of [left + 0.48, returnX + 0.47, rampLeft, rampRight, 25.96, right - 0.48]) {
     const middle = x === rampLeft || x === rampRight;
     const short = x < returnX, end = short ? returnZ : south;
@@ -102,7 +105,7 @@ function structure(mesh, f) {
   }
 }
 
-function stairs(mesh, f, l, r, a, b, door) {
+function stairs(mesh: FrontageMesh, f: Frontage, l: number, r: number, a: number, b: number, door: number) {
   const bounds = [p(l, b), p(r, b), p(r, a), p(l, a)];
   for (let i = 0; i < 4; i++) {
     const face = mesh.face(bounds[i], bounds[(i + 1) % 4]);
@@ -115,7 +118,7 @@ function stairs(mesh, f, l, r, a, b, door) {
   f.deck(l, r, a, b, 7.14, "roof");
 }
 
-function equipment(mesh, f) {
+function equipment(mesh: FrontageMesh, f: Frontage) {
   stairs(mesh, f, 7.78, 11.61, -51.91, -45.47, 0);
   stairs(mesh, f, -43.4, -37.08, 13.49, 16.92, 2);
   stairs(mesh, f, 36.86, 43.18, 48.04, 51.43, 2);
@@ -140,8 +143,8 @@ function equipment(mesh, f) {
   }
 }
 
-let material;
-export function openTextParking(key, data, group, edges, details, road, path) {
+let material: MeshStandardMaterial;
+export function openTextParking(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-1_-3") return data;
   if (!material) {
     const map = texture("art/OpenTextDeck");

@@ -1,7 +1,10 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 export const asphalt = 0.035;
 export const apron = 0.051;
 
-export function stalls(detail, a, b, n, depth = 5.1, y = asphalt) {
+export function stalls(detail: FrontageMesh, a: any, b: any, n: number, depth = 5.1, y = asphalt) {
   const f = detail.face(a, b);
   for (let i = 0; i <= n; i++) {
     const x = (f.length * i) / n;
@@ -9,14 +12,14 @@ export function stalls(detail, a, b, n, depth = 5.1, y = asphalt) {
   }
 }
 
-export function belt(main, ring, rim, bottom, top, skin, tint) {
+export function belt(main: FrontageMesh, ring: number[][] | Point[], rim: number[][] | Point[], bottom: number, top: number, skin: string, tint?: number) {
   for (let i = 0; i < ring.length; i++) {
     const j = (i + 1) % ring.length;
     main.quad(ring[i], ring[j], rim[j], rim[i], bottom, top, skin, tint);
   }
 }
 
-export function shell(main, ring, height, skin, tint) {
+export function shell(main: FrontageMesh, ring: number[][], height: number, skin: string, tint?: number) {
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length];
     const f = main.face(a, b);
@@ -25,7 +28,7 @@ export function shell(main, ring, height, skin, tint) {
   }
 }
 
-export function pylon(main, a, b, low, high, skin, frame = 0x282725) {
+export function pylon(main: FrontageMesh, a: number[], b: number[], low: number, high: number, skin: string, frame = 0x282725) {
   const f = main.face(a, b);
   for (const x of [0, f.length]) {
     f.box(x - 0.069, x + 0.069, -0.04, high + 0.055, -0.08, 0.08, frame, undefined, true);
@@ -37,7 +40,7 @@ export function pylon(main, a, b, low, high, skin, frame = 0x282725) {
   f.deck(0.069, f.length - 0.069, 0.076, -0.076, low, frame);
 }
 
-export function storefront(f, l, r, high, count, door, d = 0.024) {
+export function storefront(f: Frontage, l: number, r: number, high: number, count: number, door: number, d = 0.024) {
   const step = (r - l) / count;
   for (let i = 0; i < count; i++) {
     const a = l + step * i;

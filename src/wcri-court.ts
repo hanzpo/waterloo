@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import {
   DoubleSide,
   MeshStandardMaterial,
@@ -15,10 +17,10 @@ const black = 0x2c3132,
   grain = 0xbda582;
 const fence = 0x876a55;
 const globe = new SphereGeometry(0.5, 10, 6);
-function surface(b, p, m = t.path, h = 0.009) {
+function surface(b: Build, p: number[][], m = t.path, h = 0.009) {
   drape(b, p, h, m);
 }
-function shelterEnds(b) {
+function shelterEnds(b: Build) {
   // Two islands at the turns. The short rack is diagonal to leave
   // enough room to pass on the south side.
   const islands = [
@@ -50,8 +52,8 @@ function shelterEnds(b) {
     surface(b, p, t.grass, 0.016);
     for (const [j, [x, z]] of p.entries()) {
       const [u, v] = p[(j + 1) % p.length],
-        h = wcriGrade(x, z),
-        k = wcriGrade(u, v);
+        h = wcriGrade(x, z)!,
+        k = wcriGrade(u, v)!;
       const run = Math.hypot(u - x, v - z);
       b.box(
         (x + u) * 0.5,
@@ -75,7 +77,10 @@ function shelterEnds(b) {
   ]) {
     const c = Math.cos(yaw),
       s = Math.sin(yaw);
-    const at = (u, v) => [x + c * u + s * v, z - s * u + c * v];
+    const at = (u: number, v: number): [number, number] => [
+      x + c * u + s * v,
+      z - s * u + c * v,
+    ];
     for (const a of [-1, 1])
       for (const b of [-1, 1]) {
         const p = at((l - 0.297) * a, (d - 0.265) * b);
@@ -84,7 +89,7 @@ function shelterEnds(b) {
     posts.add(at(-slot, 0), at(slot, 0), 0.414, false);
   }
 }
-function paving(b) {
+function paving(b: Build) {
   // Two asymmetrical drive aprons. The north and south parking aisles
   // follow the splay of the housing blocks. Both finish at the same
   // strip along the toe of the Clayfield retaining wall.
@@ -285,7 +290,7 @@ function paving(b) {
       continue;
     }
     const inner = e.side === e.row.court;
-    let end;
+    let end: number;
     if (e.row.name === "Kershaw")
       end = inner ? -102.231 + (x - 627) * 0.036 : -119.829 + (x - 630) * 0.036;
     else
@@ -303,10 +308,14 @@ function paving(b) {
     );
   }
 }
-export function picnic(b, x, z, h, yaw) {
+export function picnic(b: Build, x: number, z: number, h: number, yaw: number) {
   const c = Math.cos(yaw),
     s = Math.sin(yaw);
-  const at = (u, y, v) => [x + c * u + s * v, h + y, z - s * u + c * v];
+  const at = (u: number, y: number, v: number): [number, number, number] => [
+    x + c * u + s * v,
+    h + y,
+    z - s * u + c * v,
+  ];
   for (const u of [-0.381, -0.19, 0, 0.19, 0.381])
     b.box(...at(u, 0.758, 0), 0.182, 0.053, 1.927, grain, yaw, 0, 0, t.wood);
   for (const side of [-1, 1]) {
@@ -345,11 +354,14 @@ export function picnic(b, x, z, h, yaw) {
     [-0.839, -0.933],
   ];
   for (let i = 1; i < p.length; i++) {
-    const point = ([u, v]) => [x + c * u + s * v, z - s * u + c * v];
+    const point = ([u, v]: number[]): [number, number] => [
+      x + c * u + s * v,
+      z - s * u + c * v,
+    ];
     w.add(point(p[i - 1]), point(p[i]), 0.016, false);
   }
 }
-function pergola(b) {
+function pergola(b: Build) {
   const h = 6.524;
   // Trellis behind the benches. One clipped repeating mesh map keeps
   // the diamond openings legible without modelling each crossing.
@@ -412,7 +424,11 @@ function pergola(b) {
     ],
   ]) {
     const len = Math.hypot(a[0] - c[0], a[1] - c[1]);
-    const xyz = (p, y) => [p[0], y + h, p[1]];
+    const xyz = (p: number[], y: number): [number, number, number] => [
+      p[0],
+      y + h,
+      p[1],
+    ];
     b.face(
       [xyz(a, 0.078), xyz(c, 0.078), xyz(c, 2.316), xyz(a, 2.316)],
       slats,
@@ -441,7 +457,7 @@ function pergola(b) {
   );
   b.walls.below(h + 0.5).rect(663.86, -97.739, 8.536, 0.572, false);
 }
-function light(b, x, z, h) {
+function light(b: Build, x: number, z: number, h: number) {
   b.pole(x, h + 1.213, z, 0.072, 2.448, black);
   b.pole(x, h + 2.424, z, 0.204, 0.143, black);
   b.shape(
@@ -460,7 +476,7 @@ function light(b, x, z, h) {
   );
   b.walls.below(h + 2.88).add([x, z], [x, z], 0.056);
 }
-function flags(b) {
+function flags(b: Build) {
   const map = canvas(256, 384, (g) => {
     g.fillStyle = "#efede6";
     g.fillRect(0, 0, 256, 384);
@@ -513,7 +529,7 @@ function flags(b) {
     [1, 720.657, -95.972],
     [2, 719.588, -90.538],
   ]) {
-    const y = wcriGrade(x, z);
+    const y = wcriGrade(x, z)!;
     b.pole(x, y + 3.71, z, 0.085, 7.42, 0xbfc2bf, 0, 0, 0, t.zinc);
     b.shape(globe, x, y + 7.47, z, 0.112, 0.112, 0.112, 0xac8b4e);
     b.walls.below(y + 7.53).add([x, z], [x, z], 0.047);
@@ -531,12 +547,18 @@ function flags(b) {
       [1.304, 0.386, 0.427, 0.853],
       [1.489, 0.505, 0.47, 1],
     ];
-    const corner = ([dx, dy, dz, f], j) => [
+    const corner = (
+      [dx, dy, dz, f]: number[],
+      j: number,
+    ): [number, number, number] => [
       x - dx + j * f * 0.183,
       y + 7.332 - 0.897 * j - dy * (1 + 0.163 * i) - j * f * 0.048,
       z + dz * (0.78 + 0.25 * i) + f * j * 0.125,
     ];
-    const uv = ([, , , u], j) => [u, 1 - (i + 0.006 + 0.988 * j) / 3];
+    const uv = ([, , , u]: number[], j: number): [number, number] => [
+      u,
+      1 - (i + 0.006 + 0.988 * j) / 3,
+    ];
     for (let j = 1; j < edge.length; j++) {
       const a = edge[j - 1],
         c = edge[j];
@@ -548,7 +570,7 @@ function flags(b) {
     }
   }
 }
-export function court(b, data) {
+export function court(b: Build, data: Campus) {
   paving(b);
   shelterEnds(b);
   pergola(b);
@@ -597,7 +619,7 @@ export function court(b, data) {
     [642.163, -87.003],
     [624.543, -86.779],
   ])
-    light(b, x, z, wcriGrade(x, z));
+    light(b, x, z, wcriGrade(x, z)!);
   // Preserve the trees marking the ends of the court. Shift the two
   // points that otherwise stand inside the open walk to its planting bed.
   for (let i = 0; i < data.trees.length; i++) {

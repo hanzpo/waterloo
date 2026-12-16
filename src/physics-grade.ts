@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { surveySurface } from "./survey-surface.ts";
 import { e2Grade, westStations } from "./e2-grade.ts";
 import { earthGrade, earthX } from "./earth-grade.ts";
@@ -41,23 +43,23 @@ const base = surveySurface(
 // Include both sets of break points at the common edge. The two sections
 // agree between samples as well as at the ten original laser stations.
 const grid = [...new Set([...westStations, ...stations.map(([v]) => v)])].sort(
-  (a, b) => a - b,
+  (a, b) => a! - b!,
 );
 const yard = surveySurface(
   x,
   grid.map((z) => [
     z,
-    ...x.slice(0, -1).map((u) => base.height(u, z)),
-    e2Grade(191.35, z) ?? 0,
+    ...x.slice(0, -1).map((u) => base.height(u, z!)),
+    e2Grade(191.35, z!) ?? 0,
   ]),
 );
 // The north boundary follows the EIT survey, whose grade changes fall
 // between the Physics stations. Subdivide just this one strip.
-const turn = stations[1][0];
+const turn = stations[1][0]!;
 const rim = [
   ...new Set([...x, ...earthX.filter((u) => u > 95 && u < 191.35)]),
 ].sort((a, b) => a - b);
-const top = stations[0][0];
+const top = stations[0][0]!;
 const north = surveySurface(rim, [
   [top, ...rim.map((u) => earthGrade(u, top))],
   [turn, ...rim.map((u) => yard.height(u, turn))],
@@ -65,19 +67,24 @@ const north = surveySurface(rim, [
 const south = surveySurface(
   x,
   grid
-    .filter((z) => z >= turn)
-    .map((z) => [z, ...x.map((u) => yard.height(u, z))]),
+    .filter((z) => z! >= turn)
+    .map((z) => [z, ...x.map((u) => yard.height(u, z!))]),
 );
-export function physicsGrade(u, v) {
+export function physicsGrade(u: number, v: number) {
   return (v < turn ? north : south).height(u, v);
 }
 // Short fixtures (benches and bicycles) straddle the north grade break.
-export function physicsFinish(b, points, lift, material) {
+export function physicsFinish(
+  b: any,
+  points: number[][],
+  lift: number,
+  material: any,
+) {
   north.draw(b, points, material, [], lift);
   south.draw(b, points, material, [], lift);
 }
 export const physicsCut = yard.cut;
-export function joinPhysics(cut) {
+export function joinPhysics(cut: number[][]) {
   return cut.flatMap(([u, v]) => {
     if (u === 191.35 && v === 162.6)
       return [yard.cut[3], yard.cut[0], yard.cut[1]];
@@ -85,10 +92,29 @@ export function joinPhysics(cut) {
   });
 }
 
-export function physicsGround(b, t) {
-  const cover = (...args) => {
-    north.draw(b, ...args);
-    south.draw(b, ...args);
+export function physicsGround(
+  b: Build | { face: (p: any, m: any, u: any, I: any) => void },
+  t: Record<string, MeshStandardMaterial>,
+) {
+  const cover = (
+    ...args: (
+      number[][] | MeshStandardMaterial | number | (number[] | undefined)[]
+    )[]
+  ) => {
+    north.draw(
+      b,
+      ...(args as [
+        number | MeshStandardMaterial | number[][] | (number[] | undefined)[],
+        number | MeshStandardMaterial | number[][] | (number[] | undefined)[],
+      ]),
+    );
+    south.draw(
+      b,
+      ...(args as [
+        number | MeshStandardMaterial | number[][] | (number[] | undefined)[],
+        number | MeshStandardMaterial | number[][] | (number[] | undefined)[],
+      ]),
+    );
   };
   // A separate pedestrian fork crosses the lawn south of the old library.
   // The grass island left of the stoop rises in the middle. The two paths

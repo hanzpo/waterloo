@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
 import { axes, floorWalls } from "./plan.ts";
 
 // Skén:nen Tsi Nón:we Tewaya’taróroks. The frame follows the two entrances,
@@ -26,12 +28,15 @@ const lights = [
 
 // Leave the map and the continuation of each through path in place. The
 // clay, asphalt, gravel spurs and planting beds meet edge to edge in Blender.
-export function gatheringPath(p, i) {
-  const [x, z] = p[0];
+export function gatheringPath(
+  p: string | (number[] | undefined)[] | (string | number[] | undefined)[],
+  i: number,
+) {
+  const [x, z] = p[0] as number[];
   return (
     (x === 79.27 && z === -314.22 && i >= 14 && i <= 17) ||
     (x === -24.61 && z === -254.63) ||
-    (x === -28.93 && z === -247.32 && p[1][0] === -24.61) ||
+    (x === -28.93 && z === -247.32 && p[1]![0] === -24.61) ||
     (x === -20.99 && z === -260.74 && p.length === 3) ||
     (x === -20.01 && z === -246.33 && i === 1) ||
     (x === 4.78 && z === -228.96) ||
@@ -41,7 +46,28 @@ export function gatheringPath(p, i) {
   );
 }
 
-export function gatheringGrounds(b, data, shade) {
+export function gatheringGrounds(
+  b: Build,
+  data: Campus,
+  shade: (
+    b: any,
+    x: number,
+    z: number,
+    width: number,
+    depth: number,
+    lift?: number,
+    draw?: (
+      b: any,
+      points: any,
+      h: any,
+      m: any,
+      cut: any,
+      clipped?: boolean,
+      offVerge?: boolean,
+    ) => void,
+    angle?: number,
+  ) => void,
+) {
   // Register individual posts, including the taller one beside the east
   // entrance. Between each pair the path is open in both directions.
   const posts = floorWalls(b.walls.between(-0.3, 4.69), frame);
@@ -51,7 +77,7 @@ export function gatheringGrounds(b, data, shade) {
         for (const r of [4.278, 7.744]) {
           const p = [u * r * Math.cos(a), v * r * Math.sin(a)];
           posts.add(p, p, 0.211);
-          b.contact(...frame.point(...p), 1.311, 1.175, 0.046);
+          b.contact(...frame.point(...(p as [number])), 1.311, 1.175, 0.046);
         }
       }
   const pole = frame.point(10.826, -1.581);
@@ -130,10 +156,17 @@ const seats = tables.flatMap((table, i) =>
     }),
   ),
 );
-export function pavilionSeatNear(x, z, y) {
+export function pavilionSeatNear(x: number, z: number, y: number) {
   if (Math.abs(y) > 0.27 || Math.abs(x - 8) > 9 || Math.abs(z + 206) > 9)
     return;
-  let nearest;
+  let nearest!: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach: number[];
+  };
   let range = 0.478 ** 2;
   for (const seat of seats) {
     const [u, v] = seat.approach;
@@ -148,8 +181,18 @@ export function pavilionSeatNear(x, z, y) {
 
 // Low plugs sit in groups alongside the screenings, out of the two arcs
 // of accessible paving. These are the same two meshes as the creek bank.
-export function gatheringPlanting(set, sedge, blooms) {
-  function placed(points) {
+export function gatheringPlanting(
+  set: (
+    model: any,
+    width: number,
+    points: number[][],
+    range: number,
+    tint?: number[],
+  ) => void,
+  sedge: any,
+  blooms: any,
+) {
+  function placed(points: number[][]) {
     return points.map(([u, v, a, size]) => [
       ...frame.point(u, v),
       a,

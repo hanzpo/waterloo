@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 import { Build, textures as t, PI } from "./build.ts";
 import { floorWalls } from "./plan.ts";
 import { staircase } from "./staircase.ts";
@@ -37,21 +38,22 @@ const [one, two, three] = hallmanLevels;
 // Render and collide in the same frame. The door pivots live separately
 // in campus coordinates, so the adjacent wings can share a threshold.
 export function hallmanGroup(
-  world,
-  name,
-  center,
-  radius,
-  draw,
-  low,
-  high,
+  world: Pick<World, "walls" | "group">,
+  name: string,
+  center: number[],
+  radius: number,
+  draw: (b: Build) => void,
+  low?: number,
+  high?: number,
   frame = hFrame,
 ) {
   const b = new Build(Infinity);
   const walls = world.walls;
   b.walls = {
     ...floorWalls(walls, frame),
-    between: (lo, hi) => floorWalls(walls.between(lo, hi), frame),
-  };
+    between: (lo: any, hi: any) =>
+      floorWalls(walls.between(lo, hi), frame) as any,
+  } as any;
   draw(b);
   const group = b.finish();
   const [x, z] = frame.point(center[0], center[2]);
@@ -65,7 +67,7 @@ export function hallmanGroup(
   world.group.add(group);
 }
 
-function landings(b) {
+function landings(b: Build) {
   for (const [i, y] of hallmanLevels.entries()) {
     const outline = northPlates[i];
     // The east stair well reaches the north wall. Cut the notch before
@@ -218,7 +220,7 @@ function landings(b) {
   }
 }
 
-function stairD(b) {
+function stairD(b: Build) {
   // A short exterior door on the north-facing side of 1816 reaches the
   // level landing in the EXP ramp. The inner leaf opens beside 1814.
   plate(b, northLink, hallmanLanding, [], 0.242, t.terrazzo);
@@ -336,7 +338,7 @@ function stairD(b) {
   }
   stepGuard(b, [-12.637, -45.464], [-10.99, -45.464], three);
 }
-function stairE(b) {
+function stairE(b: Build) {
   for (const { em, E: legs } of northStairs) {
     for (const f of legs) {
       staircase(b, f);
@@ -361,12 +363,19 @@ function stairE(b) {
     sign(b, 22.932, h + 1.686, -53.055, W, "E   ·   " + (i + 1), 0.596);
   }
 }
-function panel(b, x, y, z, w, d) {
+function panel(
+  b: Build,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+) {
   b.box(x, y - 0.031, z, w + 0.062, 0.061, d + 0.062, 0xc8cecb);
   b.box(x, y - 0.066, z, w, 0.029, d, 0xefefea, 0, 0, 0, t.daylight);
 }
 
-function outerOffices(b, i, q) {
+function outerOffices(b: Build, i: number, q: ReturnType<typeof partitions>) {
   const y = hallmanLevels[i],
     z = i === 1 ? -53.51 : -52.276;
   // Office numbers and bays change between plans. The middle floor
@@ -422,7 +431,7 @@ function outerOffices(b, i, q) {
   }
 }
 
-function firstPartitions(b) {
+function firstPartitions(b: Build) {
   const q = partitions(b, northDoors, one, two - 0.229);
   outerOffices(b, 0, q);
   q.x(18.154, -52.276, -50.388);
@@ -476,7 +485,7 @@ function firstPartitions(b) {
     panel(b, x, two - 0.308, -45.521, 1.581, 0.228);
 }
 
-function upperPartitions(b) {
+function upperPartitions(b: Build) {
   const q = partitions(b, northDoors, two, three - 0.206);
   outerOffices(b, 1, q);
   q.z(-51.576, -11.017, -4.944);
@@ -562,7 +571,7 @@ function upperPartitions(b) {
     panel(b, u, 11.254, -45.846, 2.061, 0.295);
 }
 
-export function hallmanNorth(b) {
+export function hallmanNorth(b: Build) {
   hallmanGroup(b, "Hallman North", [10.581, 5.438, -49.372], 76, (q) => {
     landings(q);
     stairD(q);

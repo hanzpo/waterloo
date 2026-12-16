@@ -22,7 +22,14 @@ import {
 // Reach from the open side of each bank only. Keep the origin of the
 // sit/stand transition on the same tread as the seat being used.
 function bankEnds() {
-  const places = [];
+  const places: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach: number[] | [number, number, number | undefined];
+  }[] = [];
   for (const f of fans) {
     for (const [i, [r, a, b, count]] of f.banks.entries()) {
       const radius = r + 0.692;
@@ -77,7 +84,11 @@ function bankEnds() {
             angle:
               (h.s * Math.PI) / 2 +
               Math.atan(0.044 * side * (Math.abs(cross) - halfAisle)),
-            approach: [a, b, lectureSurface(a, b)],
+            approach: [a, b, lectureSurface(a, b)] as [
+              number,
+              number,
+              number | undefined,
+            ],
           });
         }
       }
@@ -86,15 +97,22 @@ function bankEnds() {
   return places;
 }
 export const davisSeats = bankEnds();
-export function davisSeatNear(x, z, y) {
+export function davisSeatNear(x: number, z: number, y: number) {
   if (z > -48) return meetingSeatNear(x, z, y);
   if (y > 0.336 || y < -2.411 || x < 175 || x > 257 || z < -145 || z > -115)
     return;
-  let nearest,
+  let nearest!: {
+      id: string;
+      x: number;
+      z: number;
+      y: number;
+      angle: number;
+      approach: number[] | [number, number, number | undefined];
+    },
     distance = 0.514 ** 2;
   for (const seat of davisSeats) {
     const [u, v, h] = seat.approach;
-    if (Math.abs(y - h) > 0.218) continue;
+    if (Math.abs(y - h!) > 0.218) continue;
     const d = (u - x) ** 2 + (v - z) ** 2;
     if (d < distance) {
       distance = d;

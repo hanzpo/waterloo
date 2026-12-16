@@ -3,12 +3,15 @@
 export const busLease = 2.6;
 
 export function busShare() {
-  const records = new Map();
-  const sent = new Map();
-  const freed = new Set();
+  const records = new Map<
+    any,
+    { owner: number; clock: number; delay: any; rate: any }
+  >();
+  const sent = new Map<any, { clock: number; delay: number; rate: number }>();
+  const freed = new Set<string>();
   let me = -1,
     next = 0;
-  const other = (code, clock) => {
+  const other = (code: string, clock: number) => {
     const rec = records.get(code);
     return rec && rec.owner !== me && Math.abs(clock - rec.clock) < busLease
       ? rec
@@ -16,35 +19,35 @@ export function busShare() {
   };
   return {
     records,
-    reset(slot) {
+    reset(slot: number) {
       me = slot;
       records.clear();
       sent.clear();
       freed.clear();
     },
-    hear(groups) {
+    hear(groups: number[][]) {
       for (const [owner, clock, list] of groups)
-        for (const [code, delay, rate] of list)
+        for (const [code, delay, rate] of list as any)
           if (delay === undefined) records.delete(code);
           else records.set(code, { owner, clock, delay, rate });
     },
     // The delay to follow, or undefined for a bus this player has.
-    follow(code, clock) {
+    follow(code: string, clock: number) {
       const rec = other(code, clock);
       return rec
         ? Math.max(0, rec.delay + rec.rate * (clock - rec.clock))
         : undefined;
     },
-    rate: (code) => records.get(code)?.rate ?? 0,
-    free(code) {
+    rate: (code: string) => records.get(code)?.rate ?? 0,
+    free(code: string) {
       if (sent.delete(code)) freed.add(code);
     },
     // What to tell the others now. A bus is repeated once a second, and at
     // once when its delay is no longer what they would work out.
-    report(active, clock, rider) {
+    report(active: any, clock: number, rider: any) {
       if (Math.abs(clock - next) > 1) next = clock;
       if (clock < next) return null;
-      const list = [];
+      const list: string[][] = [];
       for (const code of freed) list.push([code]);
       freed.clear();
       for (const bus of active) {
@@ -61,7 +64,7 @@ export function busShare() {
         } else if (
           age >= 0 &&
           age < 0.95 &&
-          Math.abs(last.delay + last.rate * age - bus.delay) < 0.12
+          Math.abs(last!.delay + last!.rate * age - bus.delay) < 0.12
         )
           continue;
         const delay = Math.round(Math.max(0, bus.delay) * 100) / 100,

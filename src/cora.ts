@@ -1,3 +1,8 @@
+import type { CityTile, Detail, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Edge } from "./types.ts";
+import type { Point } from "./types.ts";
+import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -40,18 +45,18 @@ const zinc = 0xbcc3c4, bronze = 0x525d64;
 const glass = [0xf0f1f3, 0xffffff, 0xd5e0e1, 0xeaebeb, 0xe3e8ee, 0xdfdfda];
 const left = 7.96, right = 75.76, width = 74.12, depth = 15.94, overhang = 2.69;
 
-function masonry(f, l, r, skin = "brick", y = ground, h = soffit) {
+function masonry(f: Frontage, l: number, r: number, skin = "brick", y = ground, h = soffit) {
   f.bays(l, r, y, h, Math.ceil((r - l) / 5), 1, skin);
 }
 
-function glazing(f, l, r, count) {
+function glazing(f: Frontage, l: number, r: number, count: number) {
   masonry(f, l, r, "brick", ground, 0.44);
   f.panel(l, r, 0.44, 0.55, "foot");
   f.bays(l, r, 0.55, 3.79, count, 1, "ground", 0, glass);
   f.panel(l, r, 3.79, soffit, "spandrel", 0, 0x757773);
 }
 
-function pillar(mesh, center, radius, low, high, skin, sides = 8) {
+function pillar(mesh: FrontageMesh, center: number[] | Point, radius: number, low: number, high: number, skin: string | number, sides = 8) {
   const ring = Array.from({ length: sides }, (_, i) => {
     const a = -2 * Math.PI * i / sides;
     return [center[0] + radius * Math.cos(a), center[1] + radius * Math.sin(a)];
@@ -61,7 +66,7 @@ function pillar(mesh, center, radius, low, high, skin, sides = 8) {
   return ring;
 }
 
-function entrance(mesh, f) {
+function entrance(mesh: FrontageMesh, f: Frontage) {
   const l = 27.1, r = 35.68, recess = -1.28;
   masonry(f, 0, 5.17);
   glazing(f, 5.17, 23.11, 3);
@@ -91,10 +96,10 @@ function entrance(mesh, f) {
   f.deck(width, right, 0, -depth, soffit, "soffit");
 }
 
-function curtain(f, side) {
+function curtain(f: Frontage, side: boolean) {
   const n = side ? 4 : 11, l = side ? 0 : left, r = side ? f.length : right;
   const d = side ? 0 : overhang;
-  function row(y, h, skin) {
+  function row(y: number, h: number, skin: string) {
     f.bays(l, r, y, h, n, 1, skin, d, skin === "spandrel" ? 0xffffff : glass);
   }
   row(soffit, 5.95, "spandrel");
@@ -123,7 +128,7 @@ function curtain(f, side) {
   }
 }
 
-function ribbons(f, start, end, y = soffit) {
+function ribbons(f: Frontage, start: number, end: number, y = soffit) {
   if (end - start < 4.35) return masonry(f, start, end, "silver", y, parapet);
   const n = Math.ceil((end - start) / 8.9);
   if (y < 5.87) {
@@ -136,7 +141,7 @@ function ribbons(f, start, end, y = soffit) {
   f.bays(start, end, 12.98, parapet, n, 1, "silver");
 }
 
-function wings(mesh, front) {
+function wings(mesh: FrontageMesh, front: Frontage) {
   const east = mesh.face(front.point(width), front.point(width, -23.94));
   const a = east.point(east.length), b = [-14.36, -1048.93], c = [-23.42, -1054.95];
   const d = [-33.93, -1065.75], e = [-53.08, -1059.67], f = [-55.95, -1053.36];
@@ -210,8 +215,8 @@ function wings(mesh, front) {
   roof(mesh, [sw, se, a, b, c, d, e, f, g, h, i], top, parapet, 0.32);
 }
 
-function roof(mesh, ring, y, high, thickness) {
-  const normals = ring.map(([x, z], i) => {
+function roof(mesh: FrontageMesh, ring: [Point, Point, Point, number[], number[], number[], number[], number[], number[], number[], number[]] | number[][], y: number, high: number, thickness: number) {
+  const normals = ring.map(([x, z], i): [number, number] => {
     const [a, b] = ring[(i + 1) % ring.length], d = Math.hypot(a - x, b - z);
     return [(b - z) / d, (x - a) / d];
   });
@@ -228,7 +233,7 @@ function roof(mesh, ring, y, high, thickness) {
   }
 }
 
-function equipment(mesh) {
+function equipment(mesh: FrontageMesh) {
   const ring = [
     [-75.43, -1042.3], [-75.48, -1031.93], [-71.59, -1021.74], [-25.26, -1021.43],
     [-25.09, -1041.7], [-31.11, -1046.45], [-61.09, -1046.66],
@@ -251,7 +256,7 @@ function equipment(mesh) {
   mesh.face([-52.15, -1033.8], [-46.96, -1033.8]).box(0, 5.19, 15.51, 17.41, -3.4, 4.2, "silver", "roof", true);
 }
 
-function arrival(mesh, f, path, road) {
+function arrival(mesh: FrontageMesh, f: Frontage, path: GroundSheet, road: GroundSheet) {
   path.polygon([[-7, -1037.03], [-10.21, -1037.03], [-10.21, -1034.83], [-7, -1034.83]], 0.019);
   path.polygon([
     [-7, -1005.83], [-38.94, -1005.83], [-44.83, -1008.63], f.point(40.1, -0.12),
@@ -276,7 +281,7 @@ function arrival(mesh, f, path, road) {
   ], 0.022);
   const walk = mesh.face([-109.2, -1046.9], [-102.8, -1026.4]);
   path.polygon([walk.point(7.4, -1.1), walk.point(15.1, -1.1), [-94.61, -1031.61], [-97, -1039.04]], 0.019);
-  const bollard = (x, z) => mesh.cap(pillar(mesh, [x, z], 0.105, 0.006, 1.08, 0x3c4444, 6), 1.08, 0x4a5456);
+  const bollard = (x: number, z: number) => mesh.cap(pillar(mesh, [x, z], 0.105, 0.006, 1.08, 0x3c4444, 6), 1.08, 0x4a5456);
   bollard(-57.51, -1008.54);
   bollard(-48.35, -1007.49);
 
@@ -291,7 +296,7 @@ function arrival(mesh, f, path, road) {
   sign.box(0, sign.length, -0.05, 0.54, -0.24, 0.12, "foot", "concrete", true);
   sign.box(0.023, sign.length - 0.023, 0.53, 2.5, -0.22, 0.096, "directory", 0x727778, true);
   sign.stop(0, sign.length, 0, 0.18, -0.1, 2.51);
-  for (const [x, z, skin] of [[-9.87, -997.78, "flag"], [-7.05, -997.9, "tenant"]]) {
+  for (const [x, z, skin] of [[-9.87, -997.78, "flag"], [-7.05, -997.9, "tenant"]] as [number, number, string][]) {
     mesh.cap(pillar(mesh, [x, z], 0.27, -0.05, 0.39, "foot"), 0.39, "steel");
     mesh.cap(pillar(mesh, [x, z], 0.065, 0.38, 9.84, "steel", 6), 9.84, zinc);
     mesh.wall([x + 0.052, z], [x + 1.97, z + 0.44], [8.42, 8.04], [9.13, 9.63], skin);
@@ -299,8 +304,8 @@ function arrival(mesh, f, path, road) {
   }
 }
 
-let material;
-export function cora(key, data, group, edges, details, road, path) {
+let material: MeshStandardMaterial;
+export function cora(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "-1_-3") return data;
   if (!material) {
     const map = texture("art/CoraHagey");

@@ -1,8 +1,9 @@
+import type { Edge } from "./types.ts";
 import { offsetLine } from "./ring-paving.ts";
 
 // Consecutive OSM ways on King West and the southern bus loops. The tangent beyond
 // each cut keeps both asphalt edges identical even across streamed tiles.
-const runs = [
+const runs: [number, number[], number[], number[], number[]?, number[]?, number[]?][] = [
   [2, [2166.703, 3172.13], [2189.7, 3199.1], [2197.6, 3209.4], [2236.3, 3256.1], [2250.1, 3269.3], [2270.8, 3292.8]],
   [2, [2177.273, 3163.507], [2203.6, 3196.6], [2257.2, 3262.8], [2410, 3446.9]],
   [7, [2213.9, 3237.8], [2234.3, 3263.5], [2250.5, 3281.7]],
@@ -18,27 +19,27 @@ const runs = [
 ];
 
 const tiles = new Set(["1_16", "1_17", "2_16", "2_17", "4_19", "5_19", "6_19", "5_7", "5_8", "6_8"]);
-const joins = new Map();
-const id = (kind, p, q) =>
-  kind + "/" + [...p, ...q].map((v) => Math.round(v * 10)).join("/");
+const joins = new Map<string, number | number[]>();
+const id = (kind: number, p: number[], q: number[] | undefined) =>
+  kind + "/" + [...p, ...(q as any)].map((v) => Math.round(v * 10)).join("/");
 for (const [kind, ...road] of runs) {
   for (let i = 1; i < road.length - 1; i++) {
-    const a = road[i - 1],
-      b = road[i],
-      c = road[i + 1];
+    const a = road[i - 1]!,
+      b = road[i]!,
+      c = road[i + 1]!;
     joins.set(id(kind, b, a), c);
     joins.set(id(kind, b, c), a);
   }
 }
 
-export function westRoadOutline(key, kind, line, half) {
+export function westRoadOutline(key: string, kind: number, line: number[][], half: number) {
   if ((kind < 2 || kind > 4) && !(kind === 7 && key === "5_8")) return;
   if (!tiles.has(key) || line.length < 2) return;
   const head = joins.get(id(kind, line[0], line[1]));
-  const tail = joins.get(id(kind, line.at(-1), line.at(-2)));
+  const tail = joins.get(id(kind, line.at(-1)!, line.at(-2)));
   if (!head && !tail) return;
   const path = [head, ...line, tail].filter(Boolean);
   const i = head ? 1 : 0;
-  const edge = (d) => offsetLine(path, d).slice(i, i + line.length);
+  const edge = (d: number) => offsetLine(path, d).slice(i, i + line.length);
   return [...edge(half), ...edge(-half).reverse()];
 }

@@ -2,7 +2,7 @@
 // Each layer gives the low and high foot elevations, edge radius,
 // camera obstruction and chains of X/Z points in plan order.
 // prettier-ignore
-export const layers = [
+export const layers: [number, number, number, number, number[][]][] = [
   [0,10.78,0.3,1, [
     [754.8723,207.9287,754.9754,208.3975],
     [755.7938,212.1185,755.8969,212.5873],

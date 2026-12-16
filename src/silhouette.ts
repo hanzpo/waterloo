@@ -1,15 +1,15 @@
 // Combine static building surfaces for the sun and the far side of campus.
 // Work exclusively from the final packed triangles. No inferred floor plates,
 // filled windows or alternative building footprints.
-export function silhouette(parts, phone = false, shadowOnly = false) {
+export function silhouette(parts: any, phone = false, shadowOnly = false) {
   // Phone shadows have a 62.5 mm texel. Fine bevels which cannot
   // fill even a third of one are still present in the camera pass.
   const areaLimit = (phone ? 0.007 : 0.003) ** 2;
   const heightLimit = (phone ? 0.018 : 0.009) ** 2;
-  const positions = [],
-    colours = [],
-    lit = [],
-    shade = [];
+  const positions: any[] = [],
+    colours: any[] = [],
+    lit: number[] = [],
+    shade: number[] = [];
   for (const {
     vertices,
     indices,
@@ -20,7 +20,7 @@ export function silhouette(parts, phone = false, shadowOnly = false) {
     cast,
   } of parts) {
     const ids = new Int32Array(vertices.length / stride).fill(-1);
-    function resolve(i) {
+    function resolve(i: number) {
       if (ids[i] >= 0) return ids[i];
       const a = i * stride + offset,
         x = vertices[a],
@@ -86,9 +86,9 @@ export function silhouette(parts, phone = false, shadowOnly = false) {
 // A building often grazes just the edge of the shadow map. Partition
 // the indices, preserving the vertices exactly. Use the union of all
 // three corners, even where a long slab spans more than one cell.
-function splitShadows(shade, xyz) {
+function splitShadows(shade: number[], xyz: any[]) {
   if (shade.length < 30000) return new Float32Array(0);
-  const cells = new Map();
+  const cells = new Map<number, any>();
   for (let i = 0; i < shade.length; i += 3) {
     const a = shade[i] * 3,
       b = shade[i + 1] * 3,
@@ -125,7 +125,10 @@ function splitShadows(shade, xyz) {
 
 // Depth passes can share exact positions split by baked UVs and hard
 // normals. Leave the bin boundaries and triangle order untouched.
-export function compactShadow(mesh, representative) {
+export function compactShadow(
+  mesh: ReturnType<typeof silhouette>,
+  representative: any[],
+) {
   const { points, shade } = mesh;
   const remap = new Int32Array(representative.length).fill(-1);
   let count = 0;

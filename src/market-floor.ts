@@ -1,3 +1,5 @@
+import type { Point } from "./types.ts";
+import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
 
 // Local U runs along the windows towards Phillip. V points into the lot.
@@ -11,7 +13,7 @@ const lower = 4.535,
 
 // Lease line, door centre, leaf width, counter and optional rotation.
 // prettier-ignore
-const units = [
+const units: [string, number, number, number, number, number, number?][] = [
   ["MB",0,8.64,1.18,8.625,-7.379],
   ["PX",11.61,14.8,1.183,13.13,-5.793],
   ["BG",19.36,24.86,1.239,24.547,-6.728],
@@ -24,10 +26,27 @@ const units = [
   ["FV",68.34,71.4,1.137,71.367,-4.938],
   ["FW",73.49,77.94,1.241,77.968,-6.924],
 ];
-export const marketRegisters = {};
+export const marketRegisters: Record<string, (string | number)[]> = {};
 export const mollyRegisters = { MI: [3.102, -9.78, 0, pub] };
-const fronts = new Map();
-function shop(frame, id, u, leaf, span, y) {
+const fronts = new Map<
+  string | number,
+  {
+    x: number;
+    z: number;
+    angle: number;
+    width: number;
+    walkIn: Point;
+    walkHeight: number;
+  }
+>();
+function shop(
+  frame: Frame,
+  id: string,
+  u: number,
+  leaf: number,
+  span: number,
+  y: number,
+) {
   const door = frame.door(id, u, 0, 0, leaf, y);
   const { x, z, angle } = door;
   fronts.set(id, {
@@ -46,11 +65,12 @@ export const marketDoors = units.map(([id, start, u, leaf, x, z, a = 0], i) => {
   return shop(market, id, u, leaf, (units[i + 1]?.[1] ?? 80.68) - start, y);
 });
 marketDoors.push(shop(molly, "MI", 3.14, 1.26, 12.412, pub));
-export const marketFront = (id) => fronts.get(id);
+export const marketFront = (id: string) => fronts.get(id);
 
-const outside = (x, z) => x < 485 || x > 590 || z < 34 || z > 58;
+const outside = (x: number, z: number) =>
+  x < 485 || x > 590 || z < 34 || z > 58;
 
-export function marketAt(x, z) {
+export function marketAt(x: number, z: number) {
   if (outside(x, z)) return;
   if (x > 575) {
     const [u, v] = molly.local(x, z);
@@ -63,7 +83,7 @@ export function marketAt(x, z) {
       if (u >= units[i][1]) return units[i][0];
   }
 }
-export function marketSurface(x, z) {
+export function marketSurface(x: number, z: number) {
   if (outside(x, z)) return;
   if (x > 575) {
     const [u, v] = molly.local(x, z);
@@ -90,7 +110,7 @@ export function marketSurface(x, z) {
 // Use the same small clipped shrub as the Williams patio. One instanced
 // batch covers the two patio beds and the pots below the roof columns.
 export function marketFoliage() {
-  const plants = [];
+  const plants: (number | null)[][] = [];
   for (const [u, start, n] of [
     [1.143, 3.816, 4],
     [12.538, 0.886, 7],
@@ -116,7 +136,7 @@ export function marketFoliage() {
         u + offset,
         0.363 + offset * 0.081,
         null,
-        marketSurface(x, z) + 0.416,
+        marketSurface(x, z)! + 0.416,
       ]);
     }
   }

@@ -2,10 +2,10 @@ import { parkGrade } from "./park-grade.ts";
 
 // Reuse the photographed campus ground cover on the lake. The rill pots
 // rise with the three stairs, so roots there use the cedar rim height.
-export function lakeBeds(set, reed, sedge, flowers, brush) {
+export function lakeBeds(set: (model: any, width: number, points: number[][], range: number, tint?: number[]) => void, reed: any, sedge: any, flowers: any, brush: any) {
   // The Seagram entrance has three clipped beds between the sign
   // and the field house. The shrubs sit behind the low granite kerb.
-  const island = ([u, v, a, size]) => [
+  const island = ([u, v, a, size]: number[]): [number, number, number, number, number] => [
     978.935 + 0.982862 * u + 0.18434 * v,
     444.55 - 0.18434 * u + 0.982862 * v,
     a,
@@ -34,8 +34,8 @@ export function lakeBeds(set, reed, sedge, flowers, brush) {
     [979.93,488.46,.82,1.02],[981.18,488.35,.14,.97],
     [982.52,488.33,.61,1.11],[983.8,488.28,-.97,.96],
   ], 68);
-  const grass = [],
-    beds = [];
+  const grass: any[] = [],
+    beds: number[][] = [];
   const t = Math.atan2(4.75, 36.8),
     c = Math.cos(t),
     s = Math.sin(t);
@@ -49,7 +49,7 @@ export function lakeBeds(set, reed, sedge, flowers, brush) {
         [2.25, -0.79, 0.64, 0.91, true],
         [2.46, 0.18, -0.92, 0.86, false],
         [2.02, 0.91, 0.33, 0.95, true],
-      ]) {
+      ] as [number, number, number, number, boolean][]) {
         (f ? beds : grass).push([
           889.77 + side * x * c + (v + z) * s,
           970.1 - side * x * s + (v + z) * c,
@@ -93,7 +93,7 @@ export function lakeBeds(set, reed, sedge, flowers, brush) {
   set(sedge, 0.87, grass, 69);
   set(flowers, 1.01, beds, 74, [1.57, 1.14, 0.98]);
 
-  const roots = (list, drop) =>
+  const roots = (list: number[][], drop: number) =>
     list.map(([x, z, a, w]) => [x, z, a, w, parkGrade(x, z) - drop]);
   // Victorian Gardens. The four rectangular inner hedges run across
   // the axis. The drifts of perennials stop at the limestone walks.
@@ -123,7 +123,7 @@ export function lakeBeds(set, reed, sedge, flowers, brush) {
     [973.1,930.8,1.17,.95],[969.1,933.3,-.33,.74],[967,932.2,.33,.85],
   ],.126), 94, [1.98,1.08,1.09]);
   // Water-facing beds just below the Perimeter Institute screen.
-  const office = ([x, z, a, w]) => [
+  const office = ([x, z, a, w]: number[]): [number, number, number, number] => [
     833 + 0.899488 * x - 0.436946 * z,
     1133.54 + 0.436946 * x + 0.899488 * z,
     a,

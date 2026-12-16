@@ -11,8 +11,15 @@ const carPaint = [
   0, 0xe2e1db, 0x262729, 0x637186, 0xa6302c, 0xb7bdc2, 0x213445, 0x827e74,
 ];
 export function seagramBays() {
-  const sets = [[], []];
-  function row(u, v, dx, dz, heading, occupied) {
+  const sets = [[] as any[], [] as any[]];
+  function row(
+    u: number,
+    v: number,
+    dx: number,
+    dz: number,
+    heading: number,
+    occupied: number[],
+  ) {
     occupied.forEach((paint, i) => {
       if (!paint) return;
       const [x, z] = seagramPoint(u + i * dx, v + i * dz);
@@ -109,7 +116,7 @@ export function seagramBays() {
 }
 
 export function fieldHouseBays() {
-  const sets = [[], []];
+  const sets = [[] as any[], [] as any[]];
   for (const [u, v, a, m, paint] of [
     [888.122, 503.61, 0.222, 0, 2],
     [893.567, 502.47, 3.32, 0, 1],
@@ -134,8 +141,16 @@ export function fieldHouseBays() {
 // is concentrated near University, with much lighter use by the creek.
 // The central cross aisles, new residence and work trailers stay clear.
 export function campusLotBays() {
-  const rows = [[], []];
-  function bank(u, v, step, skew, start, side, marks) {
+  const rows = [[] as any[], [] as any[]];
+  function bank(
+    u: number,
+    v: number,
+    step: number,
+    skew: number,
+    start: number,
+    side: number,
+    marks: string,
+  ) {
     const d = 2.67 * side;
     for (const [i, ch] of [...marks].entries()) {
       if (ch === ".") continue;
@@ -150,17 +165,24 @@ export function campusLotBays() {
         x,
         z,
         angle,
-        (x, z) => southGrade(x, z) ?? 0,
+        (x: number, z: number) => southGrade(x, z) ?? 0,
       );
       const finish = carPaint[Math.abs(paint)];
       const size = Math.abs(paint) === 3 || Math.abs(paint) === 6 ? 1 : 0;
       rows[size].push([x, z, angle, 0.96, finish, height + 0.033, slope]);
     }
   }
-  function c(u, v, start, side, marks) {
+  function c(u: number, v: number, start: number, side: number, marks: string) {
     bank(u, v, 2.713, 0.0221, start, side, marks);
   }
-  function a(u, v, start, side, marks, step = 2.609) {
+  function a(
+    u: number,
+    v: number,
+    start: number,
+    side: number,
+    marks: string,
+    step = 2.609,
+  ) {
     bank(u, v, step, 0.022, start, side, marks);
   }
   // C, from the mature trees on University to the trail by Laurel Creek.

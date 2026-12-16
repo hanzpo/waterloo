@@ -1,3 +1,4 @@
+import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import { detail } from "./health-detail.ts";
 import { obstacle } from "./ev1-tables.ts";
@@ -12,14 +13,26 @@ const ink = 0x202628,
   white = 0xedede8,
   walnut = 0x8b623f;
 
-function mount(b, x, y, z, a) {
+function mount(b: Build, x: number, y: number, z: number, a: number) {
   const c = Math.cos(a),
     s = Math.sin(a);
-  const at = (u, h, r) => [x + c * u + s * r, y + h, z - s * u + c * r];
-  function box(u, h, r, w, H, d, m) {
+  const at = (u: number, h: number, r: number): [number, number, number] => [
+    x + c * u + s * r,
+    y + h,
+    z - s * u + c * r,
+  ];
+  function box(
+    u: number,
+    h: number,
+    r: number,
+    w: number,
+    H: number,
+    d: number,
+    m: number,
+  ) {
     b.box(...at(u, h, r), w, H, d, m, a);
   }
-  function board(mid, w, green = false) {
+  function board(mid: number, w: number, green = false) {
     box(mid, 1.636, 0.051, w, 1.359, 0.087, steel);
     const n = Math.ceil(w / 2.9);
     for (let i = 0; i < n; i++)
@@ -42,7 +55,7 @@ function mount(b, x, y, z, a) {
     }
     box(mid + w * 0.361, 1.013, 0.161, 0.172, 0.049, 0.07, 0x62584e);
   }
-  function screen(mid, w, drop) {
+  function screen(mid: number, w: number, drop: number) {
     box(mid, 2.787, 0.157, w + 0.23, 0.158, 0.257, white);
     box(mid, 2.709, 0.197, w + 0.052, 0.044, 0.109, ink);
     box(mid, 2.693 - drop * 0.5, 0.196, w, drop, 0.02, 0x242b2c);
@@ -65,7 +78,7 @@ function mount(b, x, y, z, a) {
   }
   return { at, box, board, screen, projector };
 }
-function lectern(b, x, z) {
+function lectern(b: Build, x: number, z: number) {
   const { at, box } = mount(b, x, two, z, W);
   box(0, 0.054, 0, 1.048, 0.108, 0.669, ink);
   box(0, 0.498, 0, 1.016, 0.812, 0.651, walnut);
@@ -89,7 +102,7 @@ function lectern(b, x, z) {
   obstacle(b, x, two, z, 0.677, 1.043, 1.359);
 }
 const baseColor = 0x656c6f;
-function classroom(b) {
+function classroom(b: Build) {
   // Both aisles meet the teaching station below the west projection wall.
   const front = mount(b, -90.615, two, 330.025, E);
   front.board(0, 10.961, true);
@@ -107,7 +120,7 @@ function classroom(b) {
     b.box(-78.461, two + 0.733, z, 0.061, 0.056, 1.419, 0x716f69);
   }
 }
-function seminars(b) {
+function seminars(b: Build) {
   const f = mount(b, -89.003, two, 342.213, E);
   f.box(0.011, 1.786, 0.033, 4.523, 2.14, 0.052, white);
   f.box(0.013, 2.903, 0.081, 4.723, 0.066, 0.064, 0x707670);
@@ -136,8 +149,8 @@ function seminars(b) {
   );
   mount(b, -73.459, two, 347.992, S).board(0, 2.413);
 }
-function conceptMap(g, w, h) {
-  const labels = [
+function conceptMap(g: CanvasRenderingContext2D, w: number, h: number) {
+  const labels: [string, number, number][] = [
     ["Systems", 0.486, 0.398],
     ["model", 0.228, 0.285],
     ["data", 0.694, 0.176],
@@ -146,8 +159,8 @@ function conceptMap(g, w, h) {
   ];
   const scale = w / 512;
   g.scale(scale, h / 225);
-  const X = (i) => labels[i][1] * 512,
-    Y = (i) => labels[i][2] * 225;
+  const X = (i: number) => labels[i][1] * 512,
+    Y = (i: number) => labels[i][2] * 225;
   g.lineWidth = 1.7;
   g.strokeStyle = "#363d44";
   for (const [i, j] of [
@@ -183,7 +196,7 @@ function conceptMap(g, w, h) {
     g.fillText(title, X(i), Y(i));
   });
 }
-function studio(b) {
+function studio(b: Build) {
   // Adjustable desks, long strip lights and hanging flags in the UW
   // Knowledge Integration photo. Both sides of each flag are modelled.
   const front = mount(b, -90.632, two, 313.951, E);
@@ -195,7 +208,7 @@ function studio(b) {
   for (const [x, z, cross] of [
     [-84.891, 312.18, true],
     [-84.892, 315.493, false],
-  ]) {
+  ] as [number, number, boolean][]) {
     const { box } = mount(b, x, two, z, E);
     box(0, 3.167, 0, 1.278, 0.823, 0.016, cross ? 0xbb2733 : 0xc62727);
     box(0, 3.588, 0, 1.298, 0.029, 0.028, steel);
@@ -238,7 +251,7 @@ function studio(b) {
         b.box(x, two + 3.495, z + 0.552 * s, 0.019, 0.382, 0.019, steel);
     }
 }
-function labs(b) {
+function labs(b: Build) {
   const front = mount(b, -109.243, one, 337.366, S);
   front.board(1.603, 3.76);
   front.screen(-1.357, 2.925, 1.598);
@@ -262,7 +275,7 @@ function labs(b) {
   }
 }
 const blackPlastic = 0x262b2c;
-function helpDesk(b) {
+function helpDesk(b: Build) {
   // The short side return lets visitors use the other entrance without
   // crossing the counter. The printer alcove is behind the angled glass.
   const x = -81.102,
@@ -286,7 +299,7 @@ function helpDesk(b) {
   );
   obstacle(b, x, one, z, 0.764, 1.816, 1.008);
 }
-export function ev2Teaching(b) {
+export function ev2Teaching(b: Build) {
   detail(
     b,
     "EV2 2002 · teaching wall",

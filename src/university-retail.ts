@@ -1,3 +1,4 @@
+import type { Frame } from "./plan.ts";
 import { columbiaInterior } from "./columbia-rooms.ts";
 import { lesterInterior } from "./lester-lobbies.ts";
 import { flight } from "./levels.ts";
@@ -11,7 +12,7 @@ export const pizzaAprons = [
   [13.23, 16.14],
 ];
 
-export function entryHeight(plot, u, v, floor, length) {
+export function entryHeight(plot: Frame, u: number, v: number, floor: number, length: number) {
   const grade = (eastGrade(...plot.point(u, -length)) ?? 0) + 0.053;
   return floor + ((floor - grade) * Math.min(v, 0)) / length;
 }
@@ -26,7 +27,7 @@ export const porch = axes(...walnut.point(0, 45.4), walnut.angle + Math.PI / 2);
 
 const lower = 5.04,
   upper = 9.16;
-function stairPoint(u, y) {
+function stairPoint(u: number, y: number): [number, number, number] {
   const [x, z] = linden.point(u, 8.152);
   return [x, y, z];
 }
@@ -38,7 +39,7 @@ export const lindenStair = flight(
   1.392,
 );
 
-function inLinden(u, v) {
+function inLinden(u: number, v: number) {
   return (
     u >= -1.514 &&
     u <= 21.11 &&
@@ -47,7 +48,7 @@ function inLinden(u, v) {
     u - v <= 14.688
   );
 }
-function lindenFloor(x, z, h) {
+function lindenFloor(x: number, z: number, h: number) {
   const [u, v] = linden.local(x, z);
   if (inLinden(u, v)) {
     const stair = lindenStair.tread(x, z);
@@ -66,7 +67,7 @@ function lindenFloor(x, z, h) {
   if (u > 14.688 && v < 0 && v >= -2.519 && d >= -3.562) return lower;
   if (u > 21.11 && u <= 23.629 && v <= 9.362 && d >= -3.562) return lower;
 }
-function walnutFloor(x, z) {
+function walnutFloor(x: number, z: number) {
   const [u, v] = porch.local(x, z);
   if (u >= 18.964 && u <= 26.486 && v >= -4.163 && v <= 0) return 3.51;
   if (u >= 21.309 && u <= 24.135 && v >= -5.164 && v < -4.163)
@@ -78,7 +79,7 @@ function walnutFloor(x, z) {
 
 // Shared local coordinates with UniversityResidences.blend. The apartment
 // lobby and the smaller retail unit open through two separate door pairs.
-export function retailLevel(x, z, h) {
+export function retailLevel(x: number, z: number, h: any) {
   if (z < 135) return lesterInterior(x, z, true);
   if (x >= 785 && x <= 817 && z >= 189 && z < 215) return lindenFloor(x, z, h);
   if (x >= 842 && x < 854 && z > 236 && z < 254) return walnutFloor(x, z);
@@ -89,7 +90,7 @@ export function retailLevel(x, z, h) {
       return entryHeight(pizzaPlot, u, v, pizzaFloor, 3.16);
   }
 }
-export function retailRoom(x, z, h) {
+export function retailRoom(x: number, z: number, h: number) {
   if (z < -390) return columbiaInterior(x, z);
   if(z<103)return lesterInterior(x,z);
   if (x >= 785 && x <= 817 && z >= 189 && z < 215) {

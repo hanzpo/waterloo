@@ -1,3 +1,8 @@
+import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { Object3D } from "three";
+import type { Frontage } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { wayID } from "./city-plan.ts";
@@ -27,11 +32,11 @@ const perimeter = [
   [14.96, 24], [24.1, 14.86], [42.43, 14.86], [42.43, -22.79],
 ];
 const annex = [perimeter[2], [-42.81, 10.2], [-38.57, 14.44], perimeter[4]];
-let material;
+let material: MeshStandardMaterial;
 
-function roofLine(m, ring, y, top) {
+function roofLine(m: FrontageMesh, ring: Point[], y: number, top: number) {
   const inner = ring.map(([x, z], i) => {
-    const normal = ([u, v]) => {
+    const normal = ([u, v]: Point): [number, number] => {
       const d = Math.hypot(u - x, v - z);
       return [(z - v) / d, (u - x) / d];
     };
@@ -48,8 +53,8 @@ function roofLine(m, ring, y, top) {
   }
 }
 
-function drum(m, f, centre) {
-  const p = [];
+function drum(m: FrontageMesh, f: Frontage, centre: number) {
+  const p: Point[] = [];
   for (let i = 0; i <= 8; i++) {
     const angle = (i - 4) * Math.PI / 8;
     p.push(f.point(centre + 1.25 * Math.sin(angle), 1.25 * Math.cos(angle)));
@@ -61,12 +66,12 @@ function drum(m, f, centre) {
   m.cap(p, 3.04, "steel");
 }
 
-function entrance(m, f, top) {
+function entrance(m: FrontageMesh, f: Frontage, top: number) {
   const centre = f.length * 0.5;
   f.panel(0, f.length, 0, top, "entry");
   drum(m, f, centre - 0.36);
   const l = 1.04, r = 7.91, reach = 5.91;
-  const rise = (d) => 4.87 + 0.43 * d - 0.046 * d * d;
+  const rise = (d: number) => 4.87 + 0.43 * d - 0.046 * d * d;
   for (let i = 0; i < 9; i++) {
     const a = reach * i / 9, b = reach * (i + 1) / 9;
     const y = rise(a), z = rise(b);
@@ -86,12 +91,12 @@ function entrance(m, f, top) {
   }
 }
 
-function service(f, x, depth) {
+function service(f: Frontage, x: number, depth: number) {
   f.panel(x - 0.91, x + 0.91, 0, 2.94, "service", 0.029);
   f.box(x - 1.66, x + 1.66, 3.03, 3.31, 0, depth, "trim", "steel");
 }
 
-function ribbons(f, n, l = 0, r = f.length) {
+function ribbons(f: Frontage, n: number, l = 0, r = f.length) {
   const pier = 1.82;
   const w = (r - l - (n + 1) * pier) / n;
   for (let i = 0; i <= n; i++) {
@@ -101,7 +106,7 @@ function ribbons(f, n, l = 0, r = f.length) {
   }
 }
 
-function walls(m) {
+function walls(m: FrontageMesh) {
   const ring = perimeter.map(([x, z]) => point(x, z));
   const low = annex.map(([x, z]) => point(x, z));
   roofLine(m, ring, roof, high);
@@ -147,14 +152,14 @@ function walls(m) {
   }
 }
 
-function plant(m) {
+function plant(m: FrontageMesh) {
   const f = m.face(point(0, 0), point(1, 0));
   for (const wall of [
     [[-12.65, 5.63], [-26.81, 5.63], [-31.21, 1.23], [-31.21, -13.3], [-12.65, -13.3]],
     [[14.76, -13.3], [33.91, -13.3], [33.91, 5.63], [14.76, 5.63]],
   ]) {
     const skin = wall.map(([x, z], i) => {
-      const direction = ([a, b]) => Math.atan2(b - z, a - x);
+      const direction = ([a, b]: number[]) => Math.atan2(b - z, a - x);
       const a = i > 0 ? direction(wall[i - 1]) + Math.PI : direction(wall[1]);
       const b = i + 1 < wall.length ? direction(wall[i + 1]) : a;
       const d = 0.078 / (1 + Math.cos(a - b));
@@ -168,7 +173,7 @@ function plant(m) {
       m.wall(d, b, roof, 10.04, "trim");
       m.quad(b, a, c, d, 10.04, 10.04, silver);
     }
-    m.wall(...skin.at(-1), roof, 10.04, "trim");
+    m.wall(...(skin.at(-1)! as [any, any]), roof, 10.04, "trim");
   }
   for (const [x, z, w, d, y] of [
     [-6.42, 0.92, 2.89, 4.69, 10.38], [7.74, 0.92, 2.89, 4.69, 10.38],
@@ -185,7 +190,7 @@ function plant(m) {
   f.box(-27.17, 28, roof - 0.03, roof + 0.21, -3.39, -3.03, silver, silver, true);
 }
 
-export function tobyJenkins(key, data, group, edges, details, road, path) {
+export function tobyJenkins(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[], road: GroundSheet, path: GroundSheet) {
   if (key !== "0_-3") return data;
   if (!material) {
     const map = texture("art/TobyJenkins");

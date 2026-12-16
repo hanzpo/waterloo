@@ -7,59 +7,59 @@ const wide = { bays: 5, half: 2.025, wide: true };
 const east = boardwalkAngle + Math.PI / 2;
 const west = boardwalkAngle - Math.PI / 2;
 
-function stop(id, x, z, angle, roof, seat = roof ? [0, -0.292] : [0, 0], bin) {
+function stop(id: number | string, x: number, z: number, angle: number, roof?: { bays: number; half: number; wide?: boolean; dark?: boolean; tint?: number; narrow?: boolean } | null, seat: number[] | null = roof ? [0, -0.292] : [0, 0], bin?: number[]) {
   const frame = axes(x, z, angle);
-  const bench = seat && axes(...frame.point(...seat), angle);
+  const bench = seat && axes(...frame.point(...(seat as [number])), angle);
   return { id, x, z, ...frame, roof, bench, bin };
 }
 
 // Local positive depth points out of the shelter. The bench at 3905
 // stands beyond the south end of the canopy, on the same pad as the bin.
-export const shelterGroups = {
+export const shelterGroups: Record<string, [string, ReturnType<typeof stop>[]][]> = {
   "-8_5": [
     ["Thorndale bus shelters", [
       stop(3904, ...atBoardwalk(121.8, -732.9), east, short, undefined, [-4.14, 0.31]),
       stop(3903, ...atBoardwalk(150.03, -730.51), west, { bays: 4, half: 2.327 }, undefined, [5.66, -0.58]),
     ]],
     ["Medical Centre bench", [stop(1034, ...atBoardwalk(-8.64, -551.94), east)]],
-  ],
+  ] as [string, ReturnType<typeof stop>[]][],
   "-8_6": [
     ["330 The Boardwalk bus shelter", [
       stop(3901, ...atBoardwalk(-8.304, -191.64), east, wide, [0, -0.356]),
     ]],
-  ],
+  ] as [string, ReturnType<typeof stop>[]][],
   "-8_3": [
     ["Ira Needles at Erb", [
       stop(3906, ...atBoardwalk(37.019, -1248.199), east - 0.026, long),
       stop(3905, ...atBoardwalk(63.559, -1250.835), west - 0.026, long, [4.429, -0.301], [3.09, -0.153]),
     ]],
     ["Westside Marketplace east bench", [stop(3689, -3197.68, 1346.075, -1.47)]],
-  ],
+  ] as [string, ReturnType<typeof stop>[]][],
   "-8_2": [
     ["Brandenburg and Royal Beech shelters", [
       stop(4237, -3064.304, 978.808, 2.3395, { bays: 3, half: 1.53, wide: true }, null),
       stop(3690, -2996.452, 947.295, -2.3089, short),
     ]],
-  ],
+  ] as [string, ReturnType<typeof stop>[]][],
   "-7_3": [
     ["Erb at Erbsville Court", [
       stop(1983, -2748.5, 1492.55, Math.PI - 0.02, long, undefined, [7.62, 0.918]),
       stop(3687, -2662.97, 1469.293, -0.04, long, undefined, [9.073, -0.827]),
     ]],
-  ],
+  ] as [string, ReturnType<typeof stop>[]][],
   "-9_-5": [
     ["Laurelwood at Erbsville", [
       stop(1107, -3488.149, -1791.981, Math.PI + 0.206,
         { bays: 3, half: 1.553, dark: true }, null, [2.02, 0.23]),
     ]],
-  ],
-  "-7_6": [["Baker bench", [stop(3662, ...atBoardwalk(277.1, 23.88), boardwalkAngle + 0.289)]]],
-  "-7_7": [["Countrystone bench", [stop(3663, ...atBoardwalk(275.85, 43.35), boardwalkAngle + 0.235 + Math.PI)]]],
-  "-9_3": [["Westside Marketplace west bench", [stop(3685, -3225.062, 1261.821, 1.464)]]],
-  "-8_1": [["Erbsville Court path bench", [stop(3691, -2896.554, 757.402, -1.809)]]],
+  ] as [string, ReturnType<typeof stop>[]][],
+  "-7_6": [["Baker bench", [stop(3662, ...atBoardwalk(277.1, 23.88), boardwalkAngle + 0.289)]]] as [string, ReturnType<typeof stop>[]][],
+  "-7_7": [["Countrystone bench", [stop(3663, ...atBoardwalk(275.85, 43.35), boardwalkAngle + 0.235 + Math.PI)]]] as [string, ReturnType<typeof stop>[]][],
+  "-9_3": [["Westside Marketplace west bench", [stop(3685, -3225.062, 1261.821, 1.464)]]] as [string, ReturnType<typeof stop>[]][],
+  "-8_1": [["Erbsville Court path bench", [stop(3691, -2896.554, 757.402, -1.809)]]] as [string, ReturnType<typeof stop>[]][],
 };
 
-const streetStops = [
+const streetStops: [string, ReturnType<typeof stop>[]][] = [
   ["University at Regina", [
     stop(2786, 1778.5, 190.39, -0.018, null, null, [0, 0]),
     stop(2671, 1791.44, 167.33, -0.015, null, null, [0, 0]),
@@ -126,7 +126,7 @@ const streetStops = [
   ]],
 ];
 
-function tile(x, z) {
+function tile(x: number, z: number) {
   return Math.floor(x / 400) + "_" + Math.floor(z / 400);
 }
 
@@ -135,13 +135,13 @@ for (const group of streetStops) {
   (shelterGroups[tile(x, z)] ??= []).push(group);
 }
 
-const seatTiles = {};
+const seatTiles: Record<string, any> = {};
 for (const [key, groups] of Object.entries(shelterGroups)) {
   const [x, z] = key.split("_");
-  (seatTiles[x] ??= {})[z] = groups;
+  (seatTiles[x as keyof typeof seatTiles] ??= {})[z] = groups;
 }
 
-export function boardwalkShelterSeatNear(x, z, y) {
+export function boardwalkShelterSeatNear(x: number, z: number, y: number) {
   if (Math.abs(y - 0.019) > 0.13) return;
   const groups = seatTiles[Math.floor(x / 400)]?.[Math.floor(z / 400)];
   if (!groups) return;

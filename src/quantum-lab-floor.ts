@@ -1,13 +1,23 @@
 // Facilities 050QNC 01 and 02. The three north doors are recessed
 // behind the line of columns. The four larger rooms open south of
 // the crosshall, with a separate return beside the freight lift.
+import type { Walls } from "./motion.ts";
 import { qLevels } from "./quantum-levels.ts";
 const [, one, two] = qLevels;
 const S = 0,
   N = Math.PI,
   E = N / 2,
   W = -E;
-const front = (name, x, z, angle, width, hinge = -1, swing = -1, y = two) => ({
+const front = (
+  name: string,
+  x: number,
+  z: number,
+  angle: number,
+  width: number,
+  hinge = -1,
+  swing = -1,
+  y = two,
+) => ({
   name,
   x,
   z,
@@ -33,15 +43,21 @@ export const qLabDoors = [
 ];
 // Room runs use the same cuts for collision and the exported shell.
 // A square corner reaches the centreline of its neighbour.
-export const qLabWalls = [];
-function plan(y) {
-  function wall(axis, p, start, end, w = 0.178) {
+export const qLabWalls: number[][] = [];
+function plan(y: number) {
+  function wall(
+    axis: string,
+    p: number,
+    start: number,
+    end: number,
+    w = 0.178,
+  ) {
     const strips = qLabDoors
       .filter((d) => d.y === y && (axis === "x" ? d.x : d.z) === p)
       .map((d) => [axis === "x" ? d.z : d.x, d.width])
       .filter(([m]) => m > start && m < end)
       .sort((a, b) => a[0] - b[0]);
-    function span(i, j, h = 0) {
+    function span(i: number, j: number, h = 0) {
       if (j - i < 0.002) return;
       qLabWalls.push(
         axis === "x"
@@ -57,7 +73,10 @@ function plan(y) {
     }
     span(a, end);
   }
-  return { x: (...a) => wall("x", ...a), z: (...a) => wall("z", ...a) };
+  return {
+    x: (...a: number[]) => wall("x", ...(a as [number, number, number])),
+    z: (...a: number[]) => wall("z", ...(a as [number, number, number])),
+  };
 }
 {
   const { x, z } = plan(two);
@@ -135,7 +154,7 @@ function plan(y) {
     x(p, 4.192, 7.831);
   x(37.117, 4.427, 7.841);
 }
-export function labEdges(main, high) {
+export function labEdges(main: Walls, high: Walls) {
   for (const [l, r, n, s, y, h] of qLabWalls)
     if (h === 0)
       (y === one ? main : high).rect((l + r) / 2, (n + s) / 2, r - l, s - n);
@@ -143,7 +162,7 @@ export function labEdges(main, high) {
   high.add([35.373, 1.681], [35.373, 4.346]);
   high.add([36.631, 1.717], [36.631, 8.134]);
 }
-export function labLocation(x, z, y) {
+export function labLocation(x: number, z: number, y: number) {
   if (z < -16.594 || z > 8.114 || x < 0 || x > 37.251) return;
   if (Math.abs(y - two) < 0.405) {
     if (z < -9.251 && x > 4.774 && x < 27.47)
@@ -159,10 +178,49 @@ export function labLocation(x, z, y) {
 
 // The teaching labs have movable stools. Only a clear side of an
 // island or bench can offer a seat and a place to step back from it.
-export const labSeats = [];
-export const labTables = [];
-function island(room, x, z, width, depth, n, rows, teaching = false) {
-  const places = [];
+export const labSeats: {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  approach: number[];
+}[] = [];
+export const labTables: {
+  room: number;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  n: number;
+  places: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach: number[];
+  }[];
+  teaching: boolean;
+}[] = [];
+function island(
+  room: number,
+  x: number,
+  z: number,
+  width: number,
+  depth: number,
+  n: number,
+  rows: number[],
+  teaching = false,
+) {
+  const places: {
+    id: string;
+    x: number;
+    z: number;
+    y: number;
+    angle: number;
+    approach: number[];
+  }[] = [];
   labTables.push({ room, x, z, width, depth, n, places, teaching });
   for (const side of rows) {
     for (let j = 0; j < n; j++) {
@@ -191,8 +249,15 @@ island(2506, 6.704, -12.274, 1.102, 3.747, 3, [-1, 1], true);
 island(2506, 11.304, -12.274, 1.102, 3.747, 3, [-1, 1], true);
 island(2507, 17.623, -12.143, 1.195, 3.609, 3, [-1, 1]);
 island(2509, 24.391, -12.107, 1.362, 3.594, 3, [-1, 1], true);
-export function labSeatNear(x, z, y) {
-  let pick,
+export function labSeatNear(x: number, z: number, y: number) {
+  let pick!: {
+      id: string;
+      x: number;
+      z: number;
+      y: number;
+      angle: number;
+      approach: number[];
+    },
     r2 = 0.497 ** 2;
   for (const s of labSeats) {
     const [u, v, h] = s.approach;

@@ -1,3 +1,6 @@
+import type { SceneMesh } from "./types.ts";
+import type { World } from "./world.ts";
+import type { Player } from "./motion.ts";
 import * as T from "three";
 import { actorId, dyes, fabrics, naturalHair } from "./appearance.ts";
 import { clothDye, curlNormals } from "./actor-library.ts";
@@ -24,13 +27,13 @@ mat4 getBoneMatrix(const in float i) {
 
 // Four shared walking outfits. A body and its matching hair read the
 // same row. Preserve the normal clothing dye mask and interior lighting.
-function material(source, poses, curls) {
+function material(source: SceneMesh, poses: T.DataTexture, curls: boolean) {
   const m = source.material.clone();
   const cloth = source.geometry.hasAttribute("_cloth");
   m.defines = { ...m.defines, USE_SKINNING: "" };
   m.customProgramCacheKey = () =>
     "DC students " + (cloth ? "cloth" : curls ? "curls" : "hair");
-  m.onBeforeCompile = (shader) => {
+  m.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
     shader.uniforms.poses = { value: poses };
     shader.vertexShader = shader.vertexShader.replace(
       "#include <skinning_pars_vertex>",
@@ -55,31 +58,41 @@ function material(source, poses, curls) {
   return m;
 }
 
-export function davisCrowd(world, { camera, light }, phone) {
+export function davisCrowd(
+  world: any,
+  {
+    camera,
+    light,
+  }: { camera: T.PerspectiveCamera; light: (mesh: T.InstancedMesh) => void },
+  phone: boolean,
+) {
   const group = new T.Group();
   group.name = "Davis Centre · coffee queue";
   world.add(group);
-  const batches = new Map();
+  const batches = new Map<
+    any,
+    { poses: T.DataTexture; meshes: any; body: any }
+  >();
   const view = new T.Frustum();
   const matrix = new T.Matrix4();
   const bounds = new T.Sphere(new T.Vector3(), 1.138);
-  const colours = fabrics.map(([, c], i) => new T.Color(i ? c : 0));
+  const colours = fabrics.map(([, c], i) => new T.Color((i ? c : 0)!));
   const capacity = lineCapacity(phone);
   const cloth = [
     0x28303a, 0x242427, 0x7d4740, 0x395777, 0x59644f, 0xa47b52,
   ].map((c) => new T.Color(c));
-  const jointsByBody = new WeakMap();
+  const jointsByBody = new WeakMap<object, any>();
   const cupPin = new T.Matrix4()
     .makeRotationX(Math.PI / 2)
     .setPosition(-0.039, 0.086, -0.066);
   const cupMatrix = new T.Matrix4(),
     bagMatrix = new T.Matrix4();
   let ready = false,
-    contacts,
-    phones,
-    packs,
-    cups;
-  function instances(source, finish = source.material) {
+    contacts: T.InstancedMesh,
+    phones: T.InstancedMesh,
+    packs: T.InstancedMesh,
+    cups: { mesh: T.InstancedMesh; local: T.Matrix4 }[];
+  function instances(source: any, finish = source.material) {
     const mesh = new T.InstancedMesh(source.geometry, finish, capacity);
     mesh.count = 0;
     mesh.frustumCulled = false;
@@ -88,7 +101,7 @@ export function davisCrowd(world, { camera, light }, phone) {
     group.add(mesh);
     return mesh;
   }
-  function create(surfaces, look) {
+  function create(surfaces: any[], look: number) {
     const size = surfaces[0].skeleton.bones.length;
     const poses = new T.DataTexture(
       new Float32Array(size * 16 * capacity),
@@ -97,13 +110,13 @@ export function davisCrowd(world, { camera, light }, phone) {
       T.RGBAFormat,
       T.FloatType,
     );
-    const meshes = surfaces.map((source) => {
-      const m = material(source, poses, naturalHair[actorId(look)].curls);
+    const meshes = surfaces.map((source: SceneMesh) => {
+      const m = material(source, poses, naturalHair[actorId(look)].curls!);
       const mesh = instances(source, m);
       light?.(mesh);
       return mesh;
     });
-    const body = meshes.find((mesh) => mesh.geometry.hasAttribute("_cloth"));
+    const body = meshes.find((mesh) => mesh.geometry.hasAttribute("_cloth"))!;
     const batch = { poses, meshes, body };
     batches.set(body.geometry, batch);
     return batch;
@@ -112,7 +125,7 @@ export function davisCrowd(world, { camera, light }, phone) {
     ready = false;
     for (const mesh of group.children) mesh.count = 0;
   }
-  function inView(n) {
+  function inView(n: Player) {
     if (!camera) return true;
     if (!ready) {
       camera.updateMatrixWorld();
@@ -130,13 +143,21 @@ export function davisCrowd(world, { camera, light }, phone) {
     bounds.center.set(n.x, n.y + 0.927, n.z);
     return view.intersectsSphere(bounds);
   }
-  function add(n, outfit, shadow, handset, lane, close, animated) {
+  function add(
+    n: any,
+    outfit: any,
+    shadow: SceneMesh,
+    handset: SceneMesh,
+    lane: any,
+    close: any,
+    animated: any,
+  ) {
     const root = n.object;
     const look = n.appearance;
     const bag = lane.bag;
     const cup = lane.cup && n.reach?.w > 0.61;
     const surfaces = outfit.surfaces;
-    const source = surfaces.find((mesh) =>
+    const source = surfaces.find((mesh: SceneMesh) =>
       mesh.geometry.hasAttribute("_cloth"),
     );
     const individual =
@@ -192,7 +213,7 @@ export function davisCrowd(world, { camera, light }, phone) {
     // If this rig previously wore a full-detail outfit, Three padded its
     // joint data to a square texture. Copy just the active bone matrices.
     const stride = source.skeleton.bones.length * 16;
-    poses.image.data.set(
+    poses.image.data!.set(
       data.length === stride ? data : data.subarray(0, stride),
       body.count * stride,
     );
@@ -209,12 +230,13 @@ export function davisCrowd(world, { camera, light }, phone) {
   function finish() {
     let visible = false;
     for (const mesh of group.children) {
-      mesh.visible = mesh.count > 0;
+      mesh.visible = mesh.count! > 0;
       if (!mesh.visible) continue;
       visible = true;
-      if (!mesh.geometry.hasAttribute("skinIndex"))
-        mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      if (!(mesh as T.Mesh).geometry.hasAttribute("skinIndex"))
+        (mesh as any).instanceMatrix.needsUpdate = true;
+      if ((mesh as any).instanceColor)
+        (mesh as any).instanceColor.needsUpdate = true;
     }
     for (const { body, poses } of batches.values())
       if (body.count) {

@@ -1,5 +1,7 @@
 // Bake the far view directly from each shipped Blender export. Keep
 // silhouettes, openings, colour groups, winding and glass separate.
+import type { MeshStandardMaterial } from "three";
+import type { Group } from "three";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
@@ -39,7 +41,7 @@ const diffusers = new Set([
   "Conrad LED",
   "Amber troffers",
 ]);
-const finish = {
+const finish: Record<string, number> = {
   ...paint,
   "Heather brown shingles": 0x594838,
   "Linen lap boards": 0xb4a38f,
@@ -60,7 +62,7 @@ const finish = {
   "Honed column": 0xb8aea2,
   "Davis broadloom": 0x574342,
 };
-function tone(code, m) {
+function tone(code: string, m: MeshStandardMaterial) {
   const key = m.name;
   let tint = finish[key];
   if (key === "Brick" && code === "MC") tint = 0x8f7767;
@@ -75,7 +77,7 @@ function tone(code, m) {
         .add(m.emissive.clone().multiplyScalar(m.emissiveIntensity));
   return c.toArray().map((v) => Math.min(255, Math.round(v * 255)));
 }
-function encode(code, scene, hash) {
+function encode(code: string, scene: Group, hash: Buffer) {
   scene.updateMatrixWorld(true);
   const bounds = new Box3().setFromObject(scene, true);
   const lower = bounds.min.toArray(),
@@ -85,18 +87,18 @@ function encode(code, scene, hash) {
   // the last code point. Requantizing even a millimetre off this grid
   // can move mullion shadows between texels.
   const scale = Math.max(d.x, d.y, d.z) / 65535;
-  const shared = new Map(),
-    positions = [],
-    colours = [],
-    solid = [],
-    glass = [],
-    sun = [];
+  const shared = new Map<string, Map<any, any>>(),
+    positions: number[] = [],
+    colours: number[] = [],
+    solid: any[] = [],
+    glass: any[] = [],
+    sun: any[] = [];
   // Keep masked triangles out of the opaque pass and its occlusion bake.
   // Welding them by position would lose UV seams along crossed cards.
-  const leafPositions = [],
-    leafColours = [],
-    leaves = [],
-    uv = [];
+  const leafPositions: number[] = [],
+    leafColours: number[] = [],
+    leaves: number[] = [],
+    uv: number[] = [];
   let kind = 0;
   const a = new Vector3(),
     b = new Vector3(),
@@ -139,8 +141,8 @@ function encode(code, scene, hash) {
     const casts = group === solid && !diffusers.has(o.material.name);
     const key = rgb.join(",");
     if (!shared.has(key)) shared.set(key, new Map());
-    const verts = shared.get(key);
-    function emit(p) {
+    const verts = shared.get(key)!;
+    function emit(p: Vector3) {
       const x = Math.round((p.x - lower[0]) / scale),
         y = Math.round((p.y - lower[1]) / scale),
         z = Math.round((p.z - lower[2]) / scale);
@@ -154,7 +156,7 @@ function encode(code, scene, hash) {
       }
       return idx;
     }
-    const point = (p, i) =>
+    const point = (p: Vector3, i: number) =>
       p
         .fromBufferAttribute(pos, g.index ? g.index.getX(i) : i)
         .applyMatrix4(o.matrixWorld);
@@ -191,8 +193,8 @@ function encode(code, scene, hash) {
     console.log(code, before[0], solid.length / 3, before[1], sun.length / 3);
   // A vertex referenced by both passes shares its quantized position.
   const map = new Int32Array(positions.length / 3).fill(-1);
-  const verts = [],
-    rgb = [];
+  const verts: number[] = [],
+    rgb: number[] = [];
   for (const indices of [solid, glass, sun]) {
     for (let i = 0; i < indices.length; i++) {
       const v = indices[i];
@@ -243,7 +245,7 @@ for (const code of Object.keys(models)) {
   h.update(JSON.stringify([models[code], baseOf(code)]));
   const hash = h.digest().subarray(0, 20);
   const path = dest + "/" + code + ".distant";
-  let bytes, compressed;
+  let bytes: ArrayBuffer | null, compressed!: Buffer;
   try {
     compressed = await readFile(path);
     const prev = gunzipSync(compressed);

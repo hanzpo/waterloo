@@ -1,6 +1,8 @@
 // The stalls between Campus Pizza and the University driveway. Coordinates
 // are the stripe centres in the spring 2024 orthophoto, in campus metres.
 // The paired rows skew slightly relative to each other at the west end.
+import type { ringPaving } from "./ring-paving.ts";
+import type { Point } from "./types.ts";
 import { axes } from "./plan.ts";
 import { parkOnSlope } from "./parking-grade.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -17,17 +19,28 @@ const walk = [110.50,113.18,115.98,118.7,121.43,124.2,126.96,129.59,132.37,135.2
 
 // Each stroke starts at the head of the stall and ends at the aisle.
 // Keep the paint and both sets of wheel contacts on the same axes.
-function row(stations, at, angle, depth) {
+function row(
+  stations: number[],
+  at: (u: number, b: number) => any,
+  angle: number,
+  depth: number,
+) {
   return {
     stripes: stations.map((u) => [at(u, 0), at(u, depth)]),
-    centre(i) {
+    centre(i: number) {
       const u = (stations[i] + stations[i + 1]) * 0.5;
       return [...at(u, depth * 0.5), angle];
     },
   };
 }
-const atNorth = (x, d) => [x - 0.011 * d, 122.86 + 0.003 * (x - 492) + d];
-const atSouth = (x, d) => [x - 0.017 * d, 140.83 + 0.014 * (x - 492) + d];
+const atNorth = (x: number, d: number): [number, number] => [
+  x - 0.011 * d,
+  122.86 + 0.003 * (x - 492) + d,
+];
+const atSouth = (x: number, d: number): [number, number] => [
+  x - 0.017 * d,
+  140.83 + 0.014 * (x - 492) + d,
+];
 const rows = [
   row(north, atNorth, Math.PI - 0.011, -5.25),
   row(north, atNorth, -0.011, 5.22),
@@ -86,8 +99,9 @@ rows.push(
 // Pair beside the conifers behind Campus Pizza.
 const turn = axes(475.234, 81.071, 0.634);
 rows.push(row([0, 2.731, 5.457], turn.point, turn.angle + Math.PI, -5.166));
-export function plazaRows(p) {
-  const line = (a, c, w = 0.09, h = 0.047) => p.line(a, c, w, p.yellow, h);
+export function plazaRows(p: ReturnType<typeof ringPaving>) {
+  const line = (a: Point, c: [number, number], w = 0.09, h = 0.047) =>
+    p.line(a, c, w, p.yellow, h);
   for (const { stripes } of rows) for (const [a, c] of stripes) line(a, c);
   for (const i of [0, 2]) {
     const bars = rows[i].stripes;
@@ -108,13 +122,13 @@ export function plazaRows(p) {
     for (let i = 0; i < n; i++) {
       const t = (i + 0.15) / n,
         r = (i + 0.85) / n;
-      const at = ([a, b], s) => [
+      const at = ([a, b]: Point[], s: number): [number, number] => [
         a[0] + s * (b[0] - a[0]),
         a[1] + s * (b[1] - a[1]),
       ];
       line(at(start, t), at(next, r), 0.08);
     }
-    start = bars.at(-1);
+    start = bars.at(-1)!;
   }
 }
 
@@ -161,7 +175,7 @@ export function plazaBays() {
 // Clusters in the mulched pockets. The two gaps midway down the row are
 // the public walks. Reuse the clipped shrubs already on Molly's patio.
 export function plazaShrubs() {
-  const plants = [];
+  const plants: any[] = [];
   // prettier-ignore
   const hedges = [
     [470.96,78.37,472.68,79.86,3,.64],

@@ -8,24 +8,24 @@ import {
 // Shoulder straps and both pockets share the bag shell's dye. Model the
 // soft sides in the chest joint's frame so they follow turns and breathing.
 export function studentPack() {
-  const positions = [],
-    tones = [],
-    indices = [];
-  function point(x, y, z, tone) {
+  const positions: number[] = [],
+    tones: number[] = [],
+    indices: any = [];
+  function point(x: number, y: number, z: number, tone: number) {
     positions.push(x, y, z);
     tones.push(tone, tone, tone);
   }
-  function join(n, count) {
+  function join(n: number, count: number) {
     for (let i = 0; i < count; i++) {
       const a = n + i,
         b = n + ((i + 1) % count);
       indices.push(a, b, b + count, a, b + count, a + count);
     }
   }
-  function pocket(profile, count) {
-    const round = (n) => Math.sign(n) * Math.pow(Math.abs(n), 0.62);
+  function pocket(profile: number[][], count: number) {
+    const round = (n: number) => Math.sign(n) * Math.pow(Math.abs(n), 0.62);
     const start = positions.length / 3;
-    let base;
+    let base!: number;
     for (const [y, z, w, d, tint] of profile) {
       base = positions.length / 3;
       for (let i = 0; i < count; i++) {

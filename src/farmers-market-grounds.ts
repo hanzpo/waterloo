@@ -1,3 +1,5 @@
+import type { Object3D } from "three";
+import type { Car, CityTile, Detail, Edge } from "./types.ts";
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, ShapeUtils, Vector2 } from "three";
 import { texture } from "./build.ts";
 import { marketBatch } from "./farmers-market-finish.ts";
@@ -8,18 +10,18 @@ import { wayID } from "./city-plan.ts";
 import { marketHeight, marketLocal, marketPoint } from "./farmers-market-seats.ts";
 
 // Service ways become part of the continuous paving on market days.
-const aisles = {
+const aisles: Record<string, Set<number>> = {
   "2_-11": new Set([3988621479, 3199169731, 2988473779, 2065111543, 676004943, 638334851]),
   "2_-12": new Set([2381741763, 2564186379, 2913427327, 3007985959]),
   "3_-12": new Set([3184595087, 1303060267]),
 };
 
-export function farmersMarketLanes(key, rows) {
+export function farmersMarketLanes(key: string, rows: (number[] | null)[]) {
   const mask = aisles[key];
   return mask ? rows.map(row => row && mask.has(wayID(row)) ? null : row) : rows;
 }
 
-export function farmersMarketLot(x, z) {
+export function farmersMarketLot(x: number, z: number) {
   if (x < 1010 || x > 1320 || z < -4568 || z > -4220) return false;
   const [u, v] = marketLocal(x, z);
   if (u < -131 || v < -132 || v > 101) return false;
@@ -28,13 +30,13 @@ export function farmersMarketLot(x, z) {
   return u < -22 && v < 84 - 0.14 * u;
 }
 
-let asphalt;
+let asphalt: MeshStandardMaterial;
 
-function apron(group) {
+function apron(group: Object3D) {
   asphalt ??= new MeshStandardMaterial({
     map: texture("art/FarmersMarketPaving"), roughness: 0.96, polygonOffset: true, polygonOffsetUnits: -6,
   });
-  const positions = [], index = [], uv = [];
+  const positions: number[] = [], index: number[] = [], uv: number[] = [];
   for (const ring of paving) {
     const first = positions.length / 3;
     for (const [u, v] of ring) {
@@ -57,7 +59,7 @@ function apron(group) {
   group.add(plaza);
 }
 
-function stripes(group) {
+function stripes(group: Object3D) {
   const paint = marketBatch(group, [], true);
   const crossing = paint.face(marketPoint(-17.47, 101.96), marketPoint(-15.86, 114.16));
   for (let i = 0; i < 8; i++) {
@@ -66,9 +68,9 @@ function stripes(group) {
   }
 
   // Faded pitch outlines and the blue arrows at the hall doors.
-  const f = paint.at(0, 0);
+  const f = (paint as any).at(0, 0);
   const yellow = 0xffdf7e;
-  function line(l, r, a, b) {
+  function line(l: number, r: number, a: number, b: number) {
     f.deck(l, r, a, b, 0.046, "scuff", yellow);
   }
   for (const [u, side, a, b] of [
@@ -93,7 +95,7 @@ function stripes(group) {
     if (v > -54) line(-108.04, -95.26, v, v + 0.084);
   }
   for (const [u, v, turn] of [[-26.9, -6.3, 3], [-26.9, 7.3, 1], [-49.4, 1.64, 0], [-49.4, -1.14, 2]]) {
-    const arrow = paint.at(u, v, turn), p = arrow.point;
+    const arrow = (paint as any).at(u, v, turn), p = arrow.point;
     arrow.deck(-0.84, 0.28, -0.11, 0.11, 0.047, "scuff", 0x82ccdc);
     paint.quad(p(0.28, 0.46), p(0.95, 0.024), p(0.95, -0.024), p(0.28, -0.46),
       0.047, 0.047, "scuff", 0x82ccdc);
@@ -101,27 +103,27 @@ function stripes(group) {
   for (const [u, a, b] of [[-22.6, -39, 36], [-34.7, -15, 32.2], [-43.64, -25, 16], [-79.78, -15, 49]])
     f.deck(u, u + 0.088, a, b, 0.041, "dirt", 0xc9c2bc);
   const markings = paint.finish("St. Jacobs pitch lines and crossing");
-  markings.castShadow = false;
+  markings!.castShadow = false;
   return markings;
 }
 
-const replaced = {
+const replaced: Record<string, number[]> = {
   "2_-11": [1136343773], "2_-12": [76771145, 2361166397], "3_-12": [3533601355],
 };
 
-export function farmersMarketGrounds(key, data, group, edges, details) {
+export function farmersMarketGrounds(key: string, data: CityTile, group: Object3D, edges: Edge[], details: Detail[]) {
   const rows = replaced[key];
   if (!rows) return data;
   if (key === "2_-11") {
     apron(group);
-    const markings = stripes(group);
+    const markings = stripes(group)!;
     const frame = marketBatch(group, edges);
     marketSheds(frame);
     marketDay(frame, group, edges, details);
-    const shells = frame.finish("St. Jacobs outdoor market");
+    const shells = frame.finish("St. Jacobs outdoor market")!;
     const court = marketBatch(group, edges);
     picnicCourts(court);
-    const picnic = court.finish("St. Jacobs shaded picnic courts");
+    const picnic = court.finish("St. Jacobs shaded picnic courts")!;
     const [x, z] = marketPoint(-52, -14);
     details.push((p, phone) => {
       const d = (p.x - x) ** 2 + (p.z - z) ** 2;

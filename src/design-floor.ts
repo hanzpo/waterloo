@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { gearDoors, gearWalls, gearLabel } from "./design-gear-floor.ts";
 import { mmeDoors, mmeWalls, mmeLabel } from "./design-teach-floor.ts";
 import { drawing, station, levels, rotation } from "./engineering-floor.ts";
@@ -9,7 +10,7 @@ const [, lobby] = levels;
 export const westGates = [581.43, 619.76, 667.13],
   insideGates = [581.281, 619.865, 667.403],
   jointGates = [568.85, 600.88, 632.91, 664.96];
-const porch = [
+const porch: [string, number, number[], number][] = [
   ["West steps", 67.38, westGates, 1.882],
   ["West lobby", 98.67, insideGates, 1.908],
   ["Pitch and Event", 402.471, jointGates, 1.789],
@@ -41,7 +42,7 @@ export const e5Doors = [
 
 // All four black stairs rise to the east. Walk around the well to
 // start the next flight. Its exposed mid-landing spans 35 drawing units.
-const point = (u, y) => {
+const point = (u: number, y: number): [number, number, number] => {
   const [x, z] = station(u, 622);
   return [x, y, z];
 };
@@ -57,7 +58,7 @@ export const blackStairs = levels
     ),
   );
 
-export function e5Y(u, v, x, z, h) {
+export function e5Y(u: number, v: number, x: number, z: number, h: any) {
   if (u < 35 || u >= 436 || v < -66 || v > 1097 || h < levels[0] + 1.941)
     return;
   // Over workbays 1102 and 1103 there is no floor at level 2.
@@ -71,21 +72,61 @@ export function e5Y(u, v, x, z, h) {
   return levels[Math.max(1, Math.min(5, Math.round((h - levels[0]) / 4.33)))];
 }
 
-export function e5Walls(walls) {
-  const line = (layer, path, high = true, r = 0.057) => {
+export function e5Walls(walls: Walls) {
+  const line = (
+    layer: Walls,
+    path:
+      | [
+          number | string | number[],
+          number,
+          number | string | number[],
+          number,
+          number?,
+          number?,
+          number?,
+          number?,
+          number?,
+          number?,
+          number?,
+          number?,
+          number?,
+          number?,
+          number?,
+          number?,
+          number?,
+          number?,
+          number?,
+          number?,
+        ]
+      | number[],
+    high = true,
+    r = 0.057,
+  ) => {
     for (let i = 2; i < path.length; i += 2)
       layer.add(
-        station(path[i - 2], path[i - 1]),
-        station(path[i], path[i + 1]),
+        station(path[i - 2]! as number, path[i - 1]! as number),
+        station(path[i]! as number, path[i + 1]! as number),
         r,
         high,
       );
   };
-  const barrier = (layer, l, r, n, s, high = false) =>
-    line(layer, [l, n, r, n, r, s, l, s, l, n], high);
-  const post = (layer, u, v, r = 0.361) =>
+  const barrier = (
+    layer: Walls,
+    l: number,
+    r: number,
+    n: number,
+    s: number,
+    high = false,
+  ) => line(layer, [l, n, r, n, r, s, l, s, l, n], high);
+  const post = (layer: Walls, u: number, v: number, r = 0.361) =>
     layer.add(station(u, v), station(u, v), r);
-  const bank = (u, n, s, centres, width) => {
+  const bank = (
+    u: string | number | number[],
+    n: number,
+    s: number,
+    centres: any,
+    width: number,
+  ) => {
     const half = width / 0.1463;
     let start = n;
     for (const v of centres) {
@@ -135,7 +176,7 @@ export function e5Walls(walls) {
   for (let level = 3; level <= 6; level++) {
     const y = levels[level - 1],
       floor = walls.between(y - 0.823, y + 1.083);
-    const wall = (...points) => line(floor, points);
+    const wall = (...points: number[]) => line(floor, points);
     // The vertical wall on the east side is punctured by all three links.
     wall(35, -66, 436, -66, 436, 153, 366, 153, 366, 42, 337, 42);
     // The corridor wraps past the stair core to the glass opposite E7.
@@ -171,7 +212,7 @@ export function e5Walls(walls) {
           [91, 107, 575, 608],
           [65, 85, 578, 601],
         ])
-          barrier(floor, ...r);
+          barrier(floor, ...(r as [number, number, number, number]));
       } else {
         wall(135, 185, 337, 185, 337, 549, 135, 549, 135, 185);
         wall(35, 552, 107, 552, 107, 1040, 366, 1040, 366, 1003);
@@ -200,7 +241,7 @@ export function e5Walls(walls) {
   for (const f of blackStairs) stairEdges(walls, f);
 }
 
-export function e5Location(x, z, y) {
+export function e5Location(x: number, z: number, y: number) {
   if (x < 363 || x > 397 || z < -83 || z > 7 || y < levels[0] + 2.041)
     return "";
   const [u, v] = drawing(x, z);

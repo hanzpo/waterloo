@@ -1,11 +1,15 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { BufferGeometry, Mesh } from "three";
 const ground = -0.06;
 const flashing = 0x555657;
 const hues = [0xffffff, 0xe6e5e5, 0xebeeef, 0xf6f4f6];
-const skin = (name) => (face, y, top) =>
-  face.panel(0, face.length, y, top, name);
+const skin =
+  (name: string) =>
+  (face: Frontage, y: number | number[], top: number | number[]) =>
+    face.panel(0, face.length, y, top, name);
 
-function wards(count, rows = 7, window = "ward") {
-  return (f, y, top, i) => {
+function wards(count: number, rows = 7, window = "ward") {
+  return (f: Frontage, y: number, top: number, i: number) => {
     const n = count || Math.round(f.length / 5.2) || 1;
     const bay = f.length / n,
       rise = (top - y - 0.22) / rows;
@@ -39,9 +43,53 @@ function wards(count, rows = 7, window = "ward") {
   };
 }
 
-function mainTower(g) {
+export interface Kit {
+  face: (a: any, b: any) => Frontage;
+  cap: (ring: any, y: any, skin: any, tint: any) => void;
+  quad: (
+    a: any,
+    b: any,
+    c: any,
+    d: any,
+    y: any,
+    top: any,
+    skin: any,
+    tint: any,
+  ) => void;
+  block: (
+    ring: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof: any,
+    solid?: boolean,
+  ) => void;
+  box: (
+    r: any,
+    s: any,
+    right: any,
+    back: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof: any,
+  ) => void;
+  post: (
+    r: any,
+    s: any,
+    y: any,
+    top: any,
+    radius: any,
+    skin: any,
+    solid?: boolean,
+    n?: number,
+  ) => void;
+  finish: (name: string) => Mesh | undefined;
+}
+
+function mainTower(g: Kit) {
   const h = 24.65;
-  const end = (f, y, top) => {
+  const end = (f: Frontage, y: number, top: number) => {
     const side = 0.45 * f.length;
     f.bays(0, side, y, top - 0.23, 1, 7, "slot", 0, hues);
     f.bays(side, side + 5.51, y, top - 0.23, 1, 7, "twin", 0, hues);
@@ -50,11 +98,15 @@ function mainTower(g) {
   };
   const pair = wards(2);
   const curve = wards(1, 7, "curve");
-  const arc = (a) => [-100.2 + 8.1 * Math.sin(a), 94 - 8.1 * Math.cos(a)];
-  const front = [];
+  const arc = (a: number): [number, number] => [
+    -100.2 + 8.1 * Math.sin(a),
+    94 - 8.1 * Math.cos(a),
+  ];
+  const front: (number | ((f: any, y: any, top: any, i: any) => void))[][] = [];
   for (let i = -2.5; i < 2.5; i++)
     front.push([...arc((i * Math.PI) / 10), curve]);
-  const corner = [];
+  const corner: (number | ((f: any, y: any, top: any, i: any) => void))[][] =
+    [];
   for (let i = 4; i > 0; i--) {
     const a = (i * Math.PI) / 16;
     corner.push([
@@ -63,7 +115,7 @@ function mainTower(g) {
       curve,
     ]);
   }
-  g.block(
+  (g.block as any)(
     [
       [-107.25, 68.97, wards(4)],
       [-129.96, 91, end],
@@ -122,7 +174,51 @@ function mainTower(g) {
   }
 }
 
-function northWings(g) {
+export interface KitParts {
+  face: (a: any, b: any) => Frontage;
+  cap: (ring: any, y: any, skin: any, tint: any) => void;
+  quad: (
+    a: any,
+    b: any,
+    c: any,
+    d: any,
+    y: any,
+    top: any,
+    skin: any,
+    tint: any,
+  ) => void;
+  block: (
+    ring: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof?: string,
+    solid?: boolean,
+  ) => void;
+  box: (
+    r: any,
+    s: any,
+    right: any,
+    back: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof?: any,
+  ) => void;
+  post: (
+    r: any,
+    s: any,
+    y: any,
+    top: any,
+    radius: any,
+    skin: any,
+    solid?: boolean,
+    n?: number,
+  ) => void;
+  finish: (name: string) => Mesh | undefined;
+}
+
+function northWings(g: KitParts) {
   const high = wards(0, 6),
     vertical = wards(0, 5, "pier");
   g.block(
@@ -245,8 +341,52 @@ function northWings(g) {
   g.box(-91.13, 32.21, -41.11, 51.2, ground, 6.87, "erBlue");
 }
 
-function emergency(g) {
-  const glass = (f, y, top, i) => {
+export interface KitParts2 {
+  face: (a: any, b: any) => Frontage;
+  cap: (ring: any, y: any, skin: any, tint: any) => void;
+  quad: (
+    a: any,
+    b: any,
+    c: any,
+    d: any,
+    y: any,
+    top: any,
+    skin: any,
+    tint?: any,
+  ) => void;
+  block: (
+    ring: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof?: string,
+    solid?: boolean,
+  ) => void;
+  box: (
+    r: any,
+    s: any,
+    right: any,
+    back: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof?: any,
+  ) => void;
+  post: (
+    r: any,
+    s: any,
+    y: any,
+    top: any,
+    radius: any,
+    skin: any,
+    solid?: boolean,
+    n?: number,
+  ) => void;
+  finish: (name: string) => Mesh | undefined;
+}
+
+function emergency(g: KitParts2) {
+  const glass = (f: Frontage, y: number, top: number, i: number) => {
     const count = Math.max(1, Math.round(f.length / 4.52));
     f.bays(0, f.length, y, 4.13, count, 1, "erBlue", 0, hues);
     f.bays(
@@ -262,7 +402,7 @@ function emergency(g) {
     );
     f.panel(0, f.length, top - 0.18, top, "steel");
   };
-  const opening = (f, y, top) => {
+  const opening = (f: Frontage, y: number | number[], top: number) => {
     f.panel(0, f.length, 4.13, top, "er");
     f.panel(0, 1.63, y, 4.13, "brick");
     f.panel(1.63, f.length, 3.39, 4.13, "siding");
@@ -272,7 +412,7 @@ function emergency(g) {
     f.panel(x - 1.57, x + 1.57, 3.38, 4.01, "badge", 0.031);
     f.box(1.38, f.length - 0.14, top - 1.17, top - 1.04, 0, 0.51, "steel");
   };
-  const curve = [];
+  const curve: (number | ((f: any, y: any, top: any, i: any) => void))[][] = [];
   for (let i = 1; i <= 5; i++) {
     const a = (i * Math.PI) / 20;
     curve.push([
@@ -320,7 +460,7 @@ function emergency(g) {
     "wrhn",
     0.022,
   );
-  const garage = (f, y, top) => {
+  const garage = (f: Frontage, y: number | number[], top: number) => {
     f.panel(0, f.length, y, 1.87, "siding");
     f.bays(
       0,
@@ -365,8 +505,8 @@ function emergency(g) {
   );
 }
 
-function cancerCentre(g) {
-  const frame = (f, y, top) => {
+function cancerCentre(g: KitParts) {
+  const frame = (f: Frontage, y: number | number[], top: number) => {
     const n = Math.max(1, Math.round(f.length / 4.1));
     f.panel(0, f.length, y, 0.35, "stone");
     f.bays(0, f.length, 0.35, 4.25, n, 1, "shop");
@@ -460,16 +600,104 @@ function cancerCentre(g) {
   }
 }
 
-export function hospitalWings(g) {
+export interface KitParts3 {
+  face: (a: any, b: any) => Frontage;
+  cap: (ring: any, y: any, skin: any, tint: any) => void;
+  quad: (
+    a: any,
+    b: any,
+    c: any,
+    d: any,
+    y: any,
+    top: any,
+    skin: any,
+    tint: any,
+  ) => void;
+  block: (
+    ring: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof?: string,
+    solid?: boolean,
+  ) => void;
+  box: (
+    r: any,
+    s: any,
+    right: any,
+    back: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof: any,
+  ) => void;
+  post: (
+    r: any,
+    s: any,
+    y: any,
+    top: any,
+    radius: any,
+    skin: any,
+    solid?: boolean,
+    n?: number,
+  ) => void;
+  finish: (name: string) => Mesh | undefined;
+}
+
+export function hospitalWings(g: KitParts3) {
   northWings(g);
   mainTower(g);
   emergency(g);
   cancerCentre(g);
 }
 
-export function parkingDeck(g) {
+export interface KitParts4 {
+  face: (a: any, b: any) => Frontage;
+  cap: (ring: any, y: any, skin: any, tint?: any) => void;
+  quad: (
+    a: any,
+    b: any,
+    c: any,
+    d: any,
+    y: any,
+    top: any,
+    skin: any,
+    tint: any,
+  ) => void;
+  block: (
+    ring: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof?: string,
+    solid?: boolean,
+  ) => void;
+  box: (
+    r: any,
+    s: any,
+    right: any,
+    back: any,
+    y: any,
+    top: any,
+    skin: any,
+    roof?: any,
+  ) => void;
+  post: (
+    r: any,
+    s: any,
+    y: any,
+    top: any,
+    radius: any,
+    skin: any,
+    solid?: boolean,
+    n?: number,
+  ) => void;
+  finish: (name: string) => Mesh | undefined;
+}
+
+export function parkingDeck(g: KitParts4) {
   const level = 3.21;
-  const deck = (f, y, top) => {
+  const deck = (f: Frontage, y: number, top: number) => {
     const n = Math.max(1, Math.round(f.length / 8.1));
     for (let k = 0; k < 4; k++) {
       const a = y + k * level;

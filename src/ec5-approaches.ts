@@ -1,3 +1,5 @@
+import type { Build } from "./build.ts";
+import type { MeshStandardMaterial } from "three";
 import { eastGrade } from "./east-grade.ts";
 import { axes } from "./plan.ts";
 import { ec5Doors } from "./ec5-frame.ts";
@@ -5,10 +7,17 @@ import { ec5Doors } from "./ec5-frame.ts";
 // Carry the six thresholds to the existing terminal court. The north
 // landing has side rails. The others flare back into the paths so a
 // player entering from the side can walk onto the raised apron.
-function approach(name, width, landing, end, flare = 0, wing = 0.65) {
-  const { x, z, y, angle } = ec5Doors.find((d) => d.name === name);
+function approach(
+  name: string,
+  width: number,
+  landing: number,
+  end: number,
+  flare = 0,
+  wing = 0.65,
+) {
+  const { x, z, y, angle } = ec5Doors.find((d) => d.name === name)!;
   const { point, local } = axes(x, z, angle);
-  const strips = [];
+  const strips: { v: number; cuts: number[]; verts: any }[] = [];
   const n = Math.ceil((end - landing) / 1.32);
   const outer = width / 2 + flare;
   for (let i = -1; i <= n; i++) {
@@ -37,16 +46,16 @@ const aprons = [
   approach("Receiving", 2.24, 0.86, 3.13, 0, 0.392),
 ];
 
-export function ec5Approach(x, z) {
+export function ec5Approach(x: number, z: number) {
   for (const { local, strips } of aprons) {
     const [u, v] = local(x, z);
-    if (v < -0.01 || v > strips.at(-1).v) continue;
+    if (v < -0.01 || v > strips.at(-1)!.v) continue;
     for (let i = 1; i < strips.length; i++) {
       const a = strips[i - 1],
         b = strips[i];
       if (v > b.v) continue;
       const t = Math.max(0, (v - a.v) / (b.v - a.v));
-      const at = (j) => a.cuts[j] * (1 - t) + b.cuts[j] * t;
+      const at = (j: number) => a.cuts[j] * (1 - t) + b.cuts[j] * t;
       if (u < at(0)) break;
       // Interpolate on the same diagonal as the paving triangles.
       for (let j = 1; j < a.cuts.length; j++) {
@@ -65,10 +74,14 @@ export function ec5Approach(x, z) {
   }
 }
 
-export function ec5Paving(b, tx) {
-  const bottom = ([x, , z]) => [x, eastGrade(x, z) - 0.06, z];
+export function ec5Paving(b: Build, tx: Record<string, MeshStandardMaterial>) {
+  const bottom = ([x, , z]: number[]): [number, number, number] => [
+    x,
+    eastGrade(x, z) - 0.06,
+    z,
+  ];
   const indices = [0, 2, 1, 0, 3, 2];
-  const skirt = (a, c) =>
+  const skirt = (a: number[], c: number[]) =>
     b.face(
       [a, c, bottom(c), bottom(a)],
       tx.stone,

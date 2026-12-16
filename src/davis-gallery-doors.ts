@@ -1,3 +1,5 @@
+import type { Door } from "./types.ts";
+import type { Group, MeshStandardMaterial } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import {
   hingedLeaves,
@@ -20,7 +22,7 @@ const ivory = 0xd3d1c7,
   stairBlue = 0x152f4f;
 const slot = panelSection(0.691, 0.811, 0.35, 0.889);
 const study = panelSection(0.244, 0.786, 0.449, 0.879);
-let sticker;
+let sticker: MeshStandardMaterial;
 function glassNotice() {
   return (sticker ??= vinyl(64, 112, (g, w, h) => {
     g.fillStyle = "#f8f5e4";
@@ -46,7 +48,7 @@ function glassNotice() {
 
 // A straight grip on small standoffs. It follows the height of the
 // horizontal framing in the adjacent windows of 2840A.
-function railPull(b, x, w, face) {
+function railPull(b: Build, x: number, w: number, face: number) {
   const y = 1.011;
   for (const s of [-1, 1])
     b.box(
@@ -65,7 +67,7 @@ function railPull(b, x, w, face) {
   b.box(x, y, 0.091 * face, w - 0.087, 0.033, 0.035, alloy, 0, 0, 0, t.zinc);
 }
 
-function stairPair(pivot, d) {
+function stairPair(pivot: Group, d: Door) {
   const outside = !d.internal;
   const high = 2.137;
   const b = new Build(Infinity);
@@ -84,7 +86,7 @@ function stairPair(pivot, d) {
     returnDepth: 0.092,
   });
   pivot.add(b.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const leaf = new Build(Infinity);
     const x = (-side * w) / 2;
     if (outside) {
@@ -117,7 +119,7 @@ function stairPair(pivot, d) {
       leaf.box(
         x,
         0.117,
-        -d.swing * 0.027,
+        -d.swing! * 0.027,
         w - 0.03,
         0.184,
         0.009,
@@ -132,7 +134,7 @@ function stairPair(pivot, d) {
     leaf.box(
       -side * 0.18,
       high - 0.067,
-      -d.swing * 0.061,
+      -d.swing! * 0.061,
       0.226,
       0.066,
       0.08,
@@ -146,7 +148,7 @@ function stairPair(pivot, d) {
   });
 }
 
-function annexLobby(pivot, d) {
+function annexLobby(pivot: Group, d: Door) {
   const b = new Build(Infinity);
   b.box(
     (d.width + d.returnWidth) / 2,
@@ -165,7 +167,7 @@ function annexLobby(pivot, d) {
     returnDepth: 0.129,
   });
   pivot.add(b.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const leaf = new Build(Infinity);
     flushPanel(
       leaf,
@@ -196,7 +198,7 @@ function annexLobby(pivot, d) {
   });
 }
 
-function clubDoor(pivot, d) {
+function clubDoor(pivot: Group, d: Door) {
   const b = new Build(Infinity);
   const navy = 0x111d2a;
   // The slab and its narrow casing sit flush with the hall wall.
@@ -204,9 +206,9 @@ function clubDoor(pivot, d) {
     b.box(side * 0.4795, 1.065, -0.052, 0.019, 2.13, 0.164, navy);
   b.box(0, 2.114, -0.052, 0.94, 0.03, 0.164, navy);
   pivot.add(b.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const leaf = new Build(Infinity);
-    const from = (u) => -side * u;
+    const from = (u: number) => -side * u;
     leaf.box(
       from(w / 2),
       1.056,
@@ -246,7 +248,7 @@ function clubDoor(pivot, d) {
   });
 }
 
-export function galleryDoors(pivot, d) {
+export function galleryDoors(pivot: Group, d: Door) {
   if (d.kind === "club") return clubDoor(pivot, d);
   if (d.kind === "stair") return stairPair(pivot, d);
   if (d.name === "1830") return annexLobby(pivot, d);
@@ -309,7 +311,7 @@ export function galleryDoors(pivot, d) {
       );
   }
   pivot.add(frame.finish());
-  return hingedLeaves(pivot, d, d, (side, w) => {
+  return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const leaf = fullLight(side, w, high, {
       glass,
       colour,

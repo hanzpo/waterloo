@@ -1,3 +1,7 @@
+import type { Frontage } from "./king-student-mesh.ts";
+import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Group } from "three";
+import type { Detail, Edge } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
 import { frontageMesh } from "./king-student-mesh.ts";
@@ -8,17 +12,17 @@ const images = {
   dark: [12, 14, 4, 4], pane: [16, 14, 6, 8], arch: [0, 22, 8, 8],
   slats: [16, 26, 12, 4], trash: [28, 22, 4, 4], lamp: [26, 5, 6, 3],
 };
-let aluminium, glass;
+let aluminium: MeshStandardMaterial, glass: MeshStandardMaterial;
 
 const highBacks = new Set([
   1100, 1102, 1106, 1111, 1115, 2670, 2787, 3392, 3453, 3454, 3456, 3662, 3663, 3890,
   3905, 4017, 4026, 4076, 4082, 4086, 4087, "Cavendish",
 ]);
 
-function bench(mesh, { id, bench: { point } }) {
+function bench(mesh: FrontageMesh, { id, bench: { point } }: { id: string | number; bench: any }) {
   const highBack = highBacks.has(id);
   const f = mesh.face(point(0, 0), point(1, 0));
-  const box = (l, r, y, top, back, front, skin) =>
+  const box = (l: number, r: number, y: number, top: number, back: number, front: number, skin: string) =>
     f.box(l, r, y, top, back, front, skin, skin, true);
   box(-0.92, 0.92, 0.419, 0.474, -0.201, 0.22, "slats");
   const height = highBack ? 1.023 : 0.808;
@@ -35,7 +39,7 @@ function bench(mesh, { id, bench: { point } }) {
   f.stop(-0.75, 0.75, 0, 0.222, -0.04, height);
 }
 
-function canopy(mesh, f, { bays, half, wide, dark, narrow, tint }, eave, post) {
+function canopy(mesh: FrontageMesh, f: Frontage, { bays, half, wide, dark, narrow, tint }: { bays: number; half: number; wide: any; dark: any; narrow: any; tint: number }, eave: number, post: number) {
   const depth = wide ? 1.059 : narrow ? 0.612 : 0.82;
   const rise = wide ? 0.295 : dark ? 0.244 : 0.136;
   const skin = dark ? "dark" : "arch";
@@ -68,7 +72,7 @@ function canopy(mesh, f, { bays, half, wide, dark, narrow, tint }, eave, post) {
   f.panel(half, -half, rim, eave, "alu", -depth);
 }
 
-function shelter(mesh, panels, stop) {
+function shelter(mesh: FrontageMesh, panels: FrontageMesh, stop: any) {
   const { point, roof } = stop;
   const { bays, half, wide } = roof;
   const f = mesh.face(point(0, 0), point(1, 0));
@@ -99,14 +103,14 @@ function shelter(mesh, panels, stop) {
   }
 }
 
-function bin(mesh, { point, bin: [u, v] }) {
+function bin(mesh: FrontageMesh, { point, bin: [u, v] }: { point: (u: any, v: any) => any; bin: any }) {
   const f = mesh.face(point(u, v), point(u + 1, v));
   f.box(-0.263, 0.263, 0.013, 0.971, -0.253, 0.253, "trash", "dark", true);
   f.box(-0.281, 0.281, 0.967, 1.008, -0.269, 0.269, "steel", "steel", true);
   f.stop(-0.076, 0.076, 0, 0.275, -0.04, 1.01);
 }
 
-function cluster(group, edges, details, name, stops) {
+function cluster(group: Group, edges: Edge[], details: Detail[], name: string, stops: any[]) {
   const mesh = frontageMesh(group, edges, { images, material: aluminium });
   const panels = frontageMesh(group, edges, { images, material: glass });
   for (const stop of stops) {
@@ -114,7 +118,7 @@ function cluster(group, edges, details, name, stops) {
     if (stop.bench) bench(mesh, stop);
     if (stop.bin) bin(mesh, stop);
   }
-  const body = mesh.finish(name);
+  const body = mesh.finish(name)!;
   const panes = panels.finish(name + " glazing");
   if (panes) panes.castShadow = false;
   const a = stops[0], b = stops.at(-1);
@@ -127,7 +131,7 @@ function cluster(group, edges, details, name, stops) {
   });
 }
 
-export function boardwalkShelters(key, group, edges, details) {
+export function boardwalkShelters(key: string, group: Group, edges: Edge[], details: Detail[]) {
   const groups = shelterGroups[key];
   if (!groups) return;
   if (!aluminium) {

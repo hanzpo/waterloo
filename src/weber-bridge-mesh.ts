@@ -1,3 +1,6 @@
+import type { GroundSheet } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
+import type { Edge } from "./types.ts";
 import { BufferGeometry, Float32BufferAttribute, Mesh } from "three";
 import {
   joint,
@@ -11,10 +14,15 @@ const concrete = [2.31, 2.43, 2.68],
   granite = [1.89, 1.97, 2.14],
   white = [4.38, 4.96, 5.88],
   yellow = [4.49, 3.02, 0.63];
-const lift = ([d, t, y], h) => [d, t, y + h];
-const along = (a, b, u) => a.map((n, i) => n + (b[i] - n) * u);
+const lift = ([d, t, y]: number[], h: number): [number, number, number] => [
+  d,
+  t,
+  y + h,
+];
+const along = (a: number[], b: number[], u: number) =>
+  a.map((n, i) => n + (b[i] - n) * u);
 
-function paint(face) {
+function paint(face: (a: any, b: any, c: any, d: any, tint: number[]) => void) {
   for (let i = 1; i < weberSections.length; i++) {
     const p = weberSections[i - 1],
       q = weberSections[i];
@@ -22,7 +30,15 @@ function paint(face) {
     const bridge = p.d >= -25.3 && q.d <= 25.3;
     const start = p.d + (Math.abs(p.d) === joint ? 0.22 : 0);
     const end = q.d - (Math.abs(q.d) === joint ? 0.22 : 0);
-    function stripe(a, b, c, d, lo, hi, tint) {
+    function stripe(
+      a: [number, number, number],
+      b: [number, number, number],
+      c: [number, number, number],
+      d: [number, number, number],
+      lo: number,
+      hi: number,
+      tint: number[],
+    ) {
       const u = (lo - p.d) / (q.d - p.d),
         v = (hi - p.d) / (q.d - p.d);
       face(
@@ -34,9 +50,28 @@ function paint(face) {
       );
     }
     for (let k = 0; k < 2; k++) {
-      const half = (section, m, h = 0.014) =>
-        lift(along(section.crown, section.sides[k].curb, m), h);
-      function band(l, r, tint, lo = start, hi = end) {
+      const half = (
+        section: {
+          d: number;
+          crown: number[];
+          sides: {
+            sign: number;
+            curb: number[];
+            front: number[];
+            back: number[];
+            toe: number[];
+          }[];
+        },
+        m: number,
+        h = 0.014,
+      ) => lift(along(section.crown, section.sides[k].curb, m), h);
+      function band(
+        l: number,
+        r: number,
+        tint: number[],
+        lo = start,
+        hi = end,
+      ) {
         stripe(half(p, l), half(p, r), half(q, l), half(q, r), lo, hi, tint);
       }
       band(0, 0.0083, yellow);
@@ -50,8 +85,20 @@ function paint(face) {
           b = Math.min(end, dash + 2.7);
         if (b > a) band(0.492, 0.508, white, a, b);
       }
-      const path = (section, f) =>
-        lift(along(section.sides[k].front, section.sides[k].back, f), 0.012);
+      const path = (
+        section: {
+          d: number;
+          crown: number[];
+          sides: {
+            sign: number;
+            curb: number[];
+            front: number[];
+            back: number[];
+            toe: number[];
+          }[];
+        },
+        f: number,
+      ) => lift(along(section.sides[k].front, section.sides[k].back, f), 0.012);
       if (!bridge)
         stripe(
           path(p, 0.484),
@@ -72,7 +119,7 @@ function paint(face) {
         concrete,
       );
       if (!bridge) continue;
-      function jointStrip(lo, hi, tint) {
+      function jointStrip(lo: number, hi: number, tint: number[]) {
         stripe(half(p, 0), half(p, 1), half(q, 0), half(q, 1), lo, hi, tint);
         stripe(path(p, 0), path(p, 1), path(q, 0), path(q, 1), lo, hi, tint);
       }
@@ -99,7 +146,7 @@ function paint(face) {
 }
 
 export function weberCycles() {
-  const stamps = [];
+  const stamps: number[][] = [];
   for (const section of weberSections) {
     if (Math.abs(section.d) !== 31) continue;
     for (const { front, back } of section.sides) {
@@ -116,13 +163,26 @@ export function weberCycles() {
   return stamps;
 }
 
-export function weberBridge(road, grass, path, ballast, material, edges) {
-  const position = [],
-    uv = [],
-    color = [],
-    index = [];
+export function weberBridge(
+  road: any,
+  grass: any,
+  path: any,
+  ballast: any,
+  material: MeshStandardMaterial,
+  edges: Edge[],
+) {
+  const position: number[] = [],
+    uv: number[] = [],
+    color: number[] = [],
+    index: number[] = [];
   const scale = material.userData.scale ?? 2.4;
-  function face(a, b, c, d, tint) {
+  function face(
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    tint: number[],
+  ) {
     const n = position.length / 3;
     for (const p of [a, b, c, d]) {
       const [x, z] = weberPoint(p);
@@ -132,14 +192,20 @@ export function weberBridge(road, grass, path, ballast, material, edges) {
     }
     index.push(n, n + 1, n + 2, n, n + 2, n + 3);
   }
-  function paving(a, b, c, d, tint) {
+  function paving(
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+    tint: number[],
+  ) {
     const side = b[1] - a[1] || c[1] - d[1] || a[1];
     if (side < 0) face(a, d, c, b, tint);
     else face(a, b, c, d, tint);
   }
   const surfaces = { road, grass, concrete: path, bank: ballast };
   for (const { kind, a, b, c, d } of weberPanels) {
-    const surface = surfaces[kind];
+    const surface = surfaces[kind as keyof typeof surfaces];
     if (!surface) {
       paving(a, b, c, d, kind === "path" ? [1.12, 1.1, 1.12] : concrete);
       continue;

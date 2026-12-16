@@ -1,3 +1,4 @@
+import type { Walls } from "./motion.ts";
 import { clubAt, clubWalls } from "./stc-clubs.ts";
 import {
   biologyOneY,
@@ -50,16 +51,16 @@ export {
 };
 export const scienceDoors = [...stcDoors, ...biologyDoors, ...biologyOneDoors];
 const [b, g, m, t, fourth, fifth] = scienceFloors;
-export function inScienceArea(x, z) {
+export function inScienceArea(x: number, z: number) {
   return x >= -28.35 && x <= 72.716 && z >= 8.042 && z < 96.24;
 }
-export function scienceY(x, z, h) {
+export function scienceY(x: number, z: number, h: any) {
   const older = biologyTwoY(x, z, h) ?? biologyOneY(x, z, h);
   if (older !== undefined) return older;
   if (z < 40.05 || x < -20.091 || x > 53.32) return 0;
   return teachingY(x, z, h) ?? 0;
 }
-export function scienceLocation(x, z, y) {
+export function scienceLocation(x: number, z: number, y: number) {
   if (!inScienceArea(x, z)) return "";
   if (y > biologyFloors[1] - 1.2 && onPlan(x, z, quantumBridge))
     return "Biology 2 · Quantum Nano Centre link";
@@ -95,7 +96,7 @@ export function scienceLocation(x, z, y) {
     : "Science Teaching Complex · first floor";
 }
 
-function teachingWalls(walls) {
+function teachingWalls(walls: Walls) {
   clubWalls(walls);
   for (const { a, q, y, top, openings } of partitions) {
     const band = walls.between(y - 0.242, top - 0.253);
@@ -108,7 +109,7 @@ function teachingWalls(walls) {
   }
   for (const flight of scienceStairs) stairEdges(walls, flight, false);
   for (const [a, q, y] of rails)
-    walls.between(y - 0.354, y + 1.088).add(a, q, 0.04);
+    walls.between((y as number) - 0.354, (y as number) + 1.088).add(a, q, 0.04);
   // Columns alongside the atrium and sloping café elevation.
   const lobby = walls.between(g - 0.144, m - 0.356);
   for (const p of [
@@ -192,22 +193,22 @@ function teachingWalls(walls) {
   for (const { y, tables } of workBays) {
     const band = walls.between(y - 0.302, y + 1.399);
     for (const [x, z, w, d, a, type] of tables) {
-      const row = floorWalls(band, axes(x, z, a));
+      const row = floorWalls(band, axes(x as number, z as number, a as number));
       row.rect(
         0,
         0,
-        w,
-        d +
-          (type === "hood" || type === "service"
+        w as number,
+        (d as number) +
+          ((type === "hood" || type === "service"
             ? 0.116
             : type === "optics"
               ? 0.194
-              : 0.472),
+              : 0.472) as number),
       );
     }
   }
 }
-export function scienceWalls(walls) {
+export function scienceWalls(walls: Walls) {
   biologyOneWalls(walls);
   biologyTwoWalls(walls);
   teachingWalls(walls);

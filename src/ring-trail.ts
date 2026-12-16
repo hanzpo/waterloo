@@ -1,3 +1,6 @@
+import type { Build } from "./build.ts";
+import type { Campus } from "./types.ts";
+import type { MeshStandardMaterial } from "three";
 import { ringRoad } from "./ring-road.ts";
 import { textures as t, PI } from "./build.ts";
 import { drape } from "./paving.ts";
@@ -5,18 +8,18 @@ import { eastGrade as grade, ringSteps } from "./east-grade.ts";
 const concrete = 0x999487,
   charcoal = 0x28292b,
   galvanized = 0x858c8b;
-export function trailEntrance(b, data) {
+export function trailEntrance(b: Build, data: Campus) {
   const { toe, crest, low, high, north, south, treads } = ringSteps;
-  const add = (p, m, h = 0.034) => drape(b, p, h, m);
+  const add = (p: number[][], m: MeshStandardMaterial, h = 0.034) => drape(b, p, h, m);
   const { white, yellow, line } = ringRoad(b);
-  const bars = (a, c, width, n) => {
+  const bars = (a: number[], c: number[], width: number[], n: number) => {
     line(
       [a[0] + width[0], a[1] + width[1]],
       [c[0] + width[0], c[1] + width[1]],
       0.12,
     );
     line(a, c, 0.115);
-    const lerp = (u) => [a[0] + u * (c[0] - a[0]), a[1] + u * (c[1] - a[1])];
+    const lerp = (u: number): [number, number] => [a[0] + u * (c[0] - a[0]), a[1] + u * (c[1] - a[1])];
     for (let j = 0; j < n; j++) {
       const p = lerp((j + 0.5) / n);
       line(p, [p[0] + width[0], p[1] + width[1]], 0.512, white, 0.033);
@@ -68,7 +71,7 @@ export function trailEntrance(b, data) {
     t.path,
     0.039,
   );
-  const rad = (x, z) => grade(x, z);
+  const rad = (x: number, z: number) => grade(x, z);
   for (const [x, z] of [
     [307.27, -36.625],
     [308.384, -31.754],
@@ -106,9 +109,9 @@ export function trailEntrance(b, data) {
     b.box(x + 0.041, h + 0.003, center, 0.049, 0.009, width - 0.02, 0x8d897b);
     b.box(x + 0.015, h - 0.025, center, 0.029, 0.033, width - 0.018, 0xa7a392);
   }
-  const ride = (x) =>
+  const ride = (x: number) =>
     low + (high - low) * Math.max(0, Math.min(1, (x - toe) / (crest - toe)));
-  const wall = (a, c, k) => b.walls.between(0.04, 3).add(a, c, k, false);
+  const wall = (a: number[], c: number[], k: number) => b.walls.between(0.04, 3).add(a, c, k, false);
   // Bent tubular rails return horizontally at both landings.
   for (const z of [-32.699, -30.524, -28.349]) {
     const a = [toe - 0.461, low + 0.979, z],
@@ -129,7 +132,7 @@ export function trailEntrance(b, data) {
     wall([a[0], z], [c[0], z], 0.031);
   }
   // Ribbed retaining cheeks and low enclosure for the planting strip.
-  function parapet(z, a, c, start, end, w) {
+  function parapet(z: number, a: number, c: number, start: number, end: number, w: number) {
     const bottom = 0.29;
     const p = [
       [a, bottom, z],
@@ -245,27 +248,27 @@ export function trailEntrance(b, data) {
 
 // At the two ends of the stop the glass turns under the roof. Keep the
 // platform and the gap between the seat and the kerb open.
-function trailFurniture(b) {
+function trailFurniture(b: Build) {
   const frame = 0x96a6a0;
-  function fixture(x, z, a) {
+  function fixture(x: number, z: number, a: number): [(u: number, y: number, v?: number, w?: number, t?: number, d?: number, m?: number, material?: MeshStandardMaterial, tilt?: number) => void, (u: number, v: number, m?: number, n?: number, r?: number) => { x: number; z: number; dx: number; dz: number; r: number; high: boolean; lowY: number; highY: number }, (u: number, v: number) => [number, number]] {
     const c = Math.cos(a),
       s = Math.sin(a),
       h = grade(x, z);
-    function p(u, v) {
+    function p(u: number, v: number): [number, number] {
       return [x + u * c + v * s, z - u * s + v * c];
     }
-    function box(u, y, v, w, t, d, m, material, tilt = 0) {
-      const [X, Z] = p(u, v);
-      b.box(X, y + h, Z, w, t, d, m, a, 0, tilt, material);
+    function box(u: number, y: number, v?: number, w?: number, t?: number, d?: number, m?: number, material?: MeshStandardMaterial, tilt = 0) {
+      const [X, Z] = p(u, v!);
+      b.box(X, y + h, Z, w!, t!, d!, m, a, 0, tilt, material);
     }
-    const wall = (u, v, m, n, r = 0.048) =>
-      b.walls.between(h - 0.22, h + 2.536).add(p(u, v), p(m, n), r);
+    const wall = (u: number, v: number, m?: number, n?: number, r = 0.048) =>
+      b.walls.between(h - 0.22, h + 2.536).add(p(u, v), p(m!, n!), r);
     return [box, wall, p];
   }
   const [shelter, block, p] = fixture(283.48, -63.523, 0.293);
   const clear = t.atrium.clone();
   clear.opacity = 0.148;
-  const glass = (u, y, v, w, h, d) =>
+  const glass = (u: number, y: number, v: number, w: number, h: number, d: number) =>
     shelter(u, y, v, w, h, d, 0xb5e8d1, clear);
   shelter(0.187, 0.012, 0, 2.543, 0.178, 6.879, 0xb7b6aa);
   for (const v of [-3.246, 0, 3.246]) {

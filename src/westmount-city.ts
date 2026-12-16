@@ -1,8 +1,9 @@
+import type { CityTile, Edge } from "./types.ts";
 import { trimTile } from "./city-overlap.ts";
 
 // Keep the tile chart and surrounding residential blocks. Old Post Road,
 // the Village walk and the divided street now join the campus paving.
-export function westmountTile(key, data) {
+export function westmountTile(key: string, data: CityTile) {
   if (key === "-3_-1") return trimTile(key, data, { roads: [[-890, -11.6]] });
   if (key === "-3_0") {
     return trimTile(key, data, {

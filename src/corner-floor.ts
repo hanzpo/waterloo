@@ -1,3 +1,5 @@
+import type { Point } from "./types.ts";
+import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
 import { eastGrade } from "./east-grade.ts";
 
@@ -20,8 +22,26 @@ export const upperRegisters = {
   UV: [8.067, -4.642, 0, high],
   PPS: [18.724, -6.044, 0, high],
 };
-const fronts = new Map();
-function entrance(frame, id, u, span, width, y, primary = true) {
+const fronts = new Map<
+  string,
+  {
+    x: number;
+    z: number;
+    angle: number;
+    width: number;
+    walkIn: Point;
+    walkHeight: number;
+  }
+>();
+function entrance(
+  frame: Frame,
+  id: string,
+  u: number,
+  span: number,
+  width: number,
+  y: number,
+  primary = true,
+) {
   const door = frame.door(id, u, 0, 0, width, y);
   if (primary) {
     const { x, z, angle } = door;
@@ -48,20 +68,20 @@ export const cornerDoors = [
   entrance(upperRow, "UV", 10.533, 6.767, 1.211, high, false),
   entrance(upperRow, "PPS", 5.617, 7.504, 1.211, high, false),
 ];
-export const cornerFront = (id) => fronts.get(id);
+export const cornerFront = (id: string) => fronts.get(id);
 
-function lowerAt(u, v) {
+function lowerAt(u: number, v: number) {
   if (u < 0 || u > 36.821 || v > 0 || v < (u < 7.6 ? -15.242 : -20.847)) return;
   return u < 7.6 ? "AK" : u < 11.75 ? "CLK" : u < 23.24 ? "SP" : "RF";
 }
-export function cornerAt(x, z) {
+export function cornerAt(x: number, z: number) {
   if (x < 538 || x > 594 || z < 118 || z > 156) return;
   if (x < 565) return lowerAt(...lowerRow.local(x, z));
   const [u, v] = streetRow.local(x, z);
   if (u >= 0 && u <= 20.75 && v >= -9.718 && v <= 0)
     return u < 6.479 ? "TZ" : u < 13.246 ? "UV" : "PPS";
 }
-export function cornerSurface(x, z) {
+export function cornerSurface(x: number, z: number) {
   if (x < 537 || x > 595.34 || z < 118 || z > 160.38) return;
   if (x < 565) {
     const [u, v] = lowerRow.local(x, z);
