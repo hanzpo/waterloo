@@ -58,9 +58,8 @@ export function installCampusLifts(
     moving() {
       for (const car of shafts) if (car.moving) return car;
     },
-    // Skips the lift this player is in, which follows their own ride.
     watch(peers: Peer[], dt: number) {
-      for (const car of shafts) if (!car.moving) car.watch(peers, dt);
+      for (const car of shafts) car.watch(peers, dt);
     },
     at(player: Player) {
       for (const car of shafts) if (car.at(player)) return car;

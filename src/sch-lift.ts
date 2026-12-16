@@ -1,4 +1,4 @@
-import type { Tone } from "./lift-trip.ts";
+import type { LiftMenu, LiftRide, LiftSample } from "./lift-trip.ts";
 import type { Car } from "./types.ts";
 import type { Group } from "three";
 import type { World } from "./world.ts";
@@ -12,7 +12,13 @@ import { cphLevels } from "./cph-floor.ts";
 import { dweLevels } from "./dwe-floor.ts";
 import { tcLevels } from "./tatham-floor.ts";
 import { schLevels } from "./sch-floor.ts";
-import { followRiders, trip, walkPassenger } from "./lift-trip.ts";
+import {
+  canRide,
+  followRiders,
+  liftRide,
+  trip,
+  walkPassenger,
+} from "./lift-trip.ts";
 
 const steel = 0xb1b0a7,
   black = 0x282525;
@@ -309,16 +315,6 @@ export function installLift(
   assembly.userData.range = 44;
   assembly.userData.center = assembly.position;
   world.group.add(assembly);
-  let ride:
-    | {
-        from: number;
-        to: number;
-        path: ReturnType<typeof trip>;
-        time: number;
-        tone: Tone;
-        camera?: ReturnType<ReturnType<typeof trip>["at"]>;
-      }
-    | undefined;
   function floor(p: Player) {
     return levels.findIndex((h) => Math.abs(p.y - h) < 0.095);
   }
@@ -336,11 +332,8 @@ export function installLift(
   function at(p: Player) {
     const i = floor(p);
     return (
-      !ride &&
-      !p.board &&
-      !p.car &&
-      !p.seated &&
-      !p.air &&
+      !lift.ride &&
+      canRide(p) &&
       i >= 0 &&
       distance(p, i) > 0 &&
       distance(p, i) < 1.57 &&
@@ -348,13 +341,7 @@ export function installLift(
       across(p) < 0.93
     );
   }
-  function call(
-    p: Player,
-    open: (title: string) => void,
-    button: (label: string, press: () => void) => void,
-    close: () => void,
-    tone: Tone,
-  ) {
+  function call(p: Player, ...[open, button, close, tone]: LiftMenu) {
     if (!at(p)) return;
     const from = floor(p);
     open(title + " · Elevator");
@@ -371,42 +358,39 @@ export function installLift(
           levels[to],
           0.866,
         );
-        ride = { from, to, path, time: 0, tone };
-        p.speed = p.vx = p.vz = p.lean = p.waving = 0;
-        p.change("idle");
-        tone(695, 0.139);
+        lift.start(p, { from, to, path, tone }, 695, 0.139);
       });
     }
     button("Cancel", close);
   }
-  function cancel() {
-    if (!ride) return;
-    slides[ride.from](0);
-    slides[ride.to](0);
-    car.slide(0);
-    car.rear?.(0);
-    car.mesh.visible = false;
-    ride = undefined;
-  }
-  function advance(p: Player, dt: number) {
-    const s = ride;
-    const time = (s!.time += dt);
-    const a = s!.path.at(time);
-    if (time - dt < s!.path.stop && time >= s!.path.stop) s!.tone(868, 0.241);
-    slides[s!.from](a.origin);
-    slides[s!.to](a.destination);
+  const shaft = followRiders(
+    levels,
+    (p, i): [number, number] => [
+      i < 0 ? Math.max(along(p), -1) : distance(p, i),
+      across(p),
+    ],
+    (i, amount) => slides[i](amount),
+    (y, amount, i) => {
+      car.mesh.visible = y !== null;
+      if (y !== null) car.mesh.position.y = y;
+      car.slide(back(i) ? 0 : amount);
+      car.rear?.(back(i) ? amount : 0);
+    },
+  );
+  function pose({ from, to }: LiftRide, a: LiftSample, p: Player, dt: number) {
+    slides[from](a.origin);
+    slides[to](a.destination);
     car.mesh.visible = true;
     car.mesh.position.y = a.y;
-    if (car.rear && back(s!.from) !== back(s!.to)) {
+    if (car.rear && back(from) !== back(to)) {
       // Align and board from the chosen landing. Shift to the opposite
       // doorway while the car is moving and both sets of leaves are shut.
-      const fraction =
-        (a.y - levels[s!.from]) / (levels[s!.to] - levels[s!.from]);
-      const rear = back(s!.from) ? 1 - fraction : fraction;
+      const fraction = (a.y - levels[from]) / (levels[to] - levels[from]);
+      const rear = back(from) ? 1 - fraction : fraction;
       a.u -= rear * (through + 2 * a.u);
-      a.heading = ((back(s!.from) ? 1 : -1) * Math.PI) / 2;
-      car.rear(back(s!.from) ? a.origin : a.destination);
-      car.slide(back(s!.to) ? a.origin : a.destination);
+      a.heading = ((back(from) ? 1 : -1) * Math.PI) / 2;
+      car.rear(back(from) ? a.origin : a.destination);
+      car.slide(back(to) ? a.origin : a.destination);
     } else {
       car.rear?.(0);
       car.slide(a.door);
@@ -421,37 +405,29 @@ export function installLift(
       z - a.u * sine + mirror * a.v * c,
       a,
     );
-    s!.camera = a;
-    if (time >= s!.path.duration) cancel();
   }
-  const watch = followRiders(
-    levels,
-    (p, i): [number, number] => [
-      i < 0 ? Math.max(along(p), -1) : distance(p, i),
-      across(p),
-    ],
-    (i, amount) => slides[i](amount),
-    (y, amount, i) => {
-      car.mesh.visible = y !== null;
-      if (y !== null) car.mesh.position.y = y;
-      car.slide(back(i) ? 0 : amount);
-      car.rear?.(back(i) ? amount : 0);
-    },
-  );
+  function shut({ from, to }: LiftRide) {
+    slides[from](0);
+    slides[to](0);
+    car.slide(0);
+    car.rear?.(0);
+    car.mesh.visible = false;
+  }
+  const lift = liftRide([868, 0.241], pose, shut, [shaft]);
   return {
     at,
     call,
-    cancel,
-    advance,
-    watch,
+    advance: lift.advance,
+    cancel: lift.cancel,
+    watch: lift.watch,
     get moving() {
-      return !!ride;
+      return !!lift.ride;
     },
     get camera() {
-      return ride?.camera;
+      return lift.camera;
     },
     get destination() {
-      return names[ride?.to!];
+      return lift.ride ? names[lift.ride.to] : undefined;
     },
   };
 }

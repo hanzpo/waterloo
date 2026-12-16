@@ -1,4 +1,4 @@
-import type { Tone } from "./lift-trip.ts";
+import type { LiftRide, Tone } from "./lift-trip.ts";
 import type { CanvasTexture, MeshBasicMaterial } from "three";
 // ELV 1819 and 0819 occupy the same shaft opposite circulation. Its
 // opening is offset toward the west. Both panels stack at the long jamb.
@@ -7,7 +7,13 @@ import type { World } from "./world.ts";
 import { Build, PI, textures as t } from "./build.ts";
 import { basement, liftCut } from "./davis-basement-floor.ts";
 import { decks } from "./davis-floor.ts";
-import { followRiders, trip, walkPassenger } from "./lift-trip.ts";
+import {
+  canRide,
+  followRiders,
+  liftRide,
+  trip,
+  walkPassenger,
+} from "./lift-trip.ts";
 
 const x = 225.284,
   z = -91.306,
@@ -417,43 +423,10 @@ export function installDavisLift(world: World) {
   world.walls
     .between(basement - 0.3, 2.39)
     .rect((left + right) / 2, (z + rear) / 2, right - left, rear - z);
-  let ride:
-    | {
-        from: number;
-        to: number;
-        destination: string;
-        tone: Tone;
-        time: number;
-        path: {
-          duration: number;
-          stop: number;
-          at: (time: number) => {
-            u: number;
-            v: number;
-            y: number;
-            origin: number;
-            destination: number;
-            door: number;
-            heading: number;
-            inside: number;
-          };
-        };
-        camera?: {
-          u: number;
-          v: number;
-          y: number;
-          origin: number;
-          destination: number;
-          door: number;
-          heading: number;
-          inside: number;
-        };
-      }
-    | undefined;
   function at(p: Player) {
     if (
-      ride ||
-      p.board ||
+      lift.ride ||
+      !canRide(p) ||
       p.z > z ||
       p.z < z - 2.01 ||
       p.x < x - 0.925 ||
@@ -468,40 +441,10 @@ export function installDavisLift(world: World) {
     if (!destination) return;
     const from = p.y < -1 ? 0 : 1,
       to = 1 - from;
-    ride = {
-      from,
-      to,
-      destination,
-      tone,
-      time: 0,
-      path: trip(z - p.z, p.x - x, floors[from], floors[to]),
-    };
-    p.speed = p.vx = p.vz = p.lean = p.waving = 0;
-    p.change("idle");
-    tone(621, 0.139);
+    const path = trip(z - p.z, p.x - x, floors[from], floors[to]);
+    lift.start(p, { from, to, destination, tone, path }, 621, 0.139);
   }
-  function cancel() {
-    if (!ride) return;
-    landings.forEach((s) => s.open(0));
-    car.mesh.visible = false;
-    ride = undefined;
-  }
-  function advance(p: Player, dt: number) {
-    const s = ride;
-    const time = (s!.time += dt);
-    const a = s!.path.at(time);
-    if (time - dt < s!.path.stop && time >= s!.path.stop) s!.tone(778, 0.192);
-    landings[s!.from].open(a.origin);
-    landings[s!.to].open(a.destination);
-    car.move(a.y, a.door, +(a.y > (basement + decks[0]) / 2));
-    // Rotate the common lift ride from the east-facing Porter lift to
-    // this north-facing landing, including the passenger's turn inside.
-    a.heading += PI / 2;
-    walkPassenger(p, dt, x + a.v, z - a.u, a);
-    s!.camera = a;
-    if (time >= s!.path.duration) cancel();
-  }
-  const watch = followRiders(
+  const shaft = followRiders(
     floors,
     (p): [number, number] => [z - p.z, p.x - x],
     (i, amount) => landings[i].open(amount),
@@ -510,20 +453,37 @@ export function installDavisLift(world: World) {
       else car.move(y, amount, +(y > (basement + decks[0]) / 2));
     },
   );
+  const lift = liftRide<LiftRide & { destination: string }>(
+    [778, 0.192],
+    (ride, a, p, dt) => {
+      landings[ride.from].open(a.origin);
+      landings[ride.to].open(a.destination);
+      car.move(a.y, a.door, +(a.y > (basement + decks[0]) / 2));
+      // Rotate the common lift ride from the east-facing Porter lift to
+      // this north-facing landing, including the passenger's turn inside.
+      a.heading += PI / 2;
+      walkPassenger(p, dt, x + a.v, z - a.u, a);
+    },
+    () => {
+      for (const landing of landings) landing.open(0);
+      car.mesh.visible = false;
+    },
+    [shaft],
+  );
   return {
     at,
     call,
-    advance,
-    cancel,
-    watch,
+    advance: lift.advance,
+    cancel: lift.cancel,
+    watch: lift.watch,
     get moving() {
-      return !!ride;
+      return !!lift.ride;
     },
     get destination() {
-      return ride?.destination;
+      return lift.ride?.destination;
     },
     get camera() {
-      return ride?.camera;
+      return lift.camera;
     },
   };
 }

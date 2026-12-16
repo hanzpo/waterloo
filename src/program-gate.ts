@@ -2,58 +2,25 @@ import type {
   BufferGeometry,
   Camera,
   DirectionalLight,
-  InstancedBufferAttribute,
   Light,
   Material,
-  MeshStandardMaterial,
   Object3D,
   OrthographicCamera,
   Scene,
-  Texture,
   WebGLRenderTarget,
   WebGLRenderer,
 } from "three";
+import type { Drawn, Look, Program, Slot, State } from "./program-gate-keys.ts";
 import { Group } from "three";
+import { layout, pipelineKey, shapeOf, stateOf } from "./program-gate-keys.ts";
 
-// What three.js keeps for a material and a program, outside its public types.
-interface Program {
-  isReady(): boolean;
-  getUniforms(): unknown;
-  getAttributes(): unknown;
-}
+// What three.js keeps for a material, outside its public types.
 interface Kept {
   programs?: Map<string, Program>;
   currentProgram?: Program;
 }
-// The state that an object last drew with.
-interface Drew {
-  material?: Material | null;
-  geometry?: BufferGeometry;
-  surface?: number;
-  version?: number;
-  side?: number;
-  map?: Texture | null;
-  alphaMap?: Texture | null;
-  alphaTest?: number;
-  colour?: InstancedBufferAttribute | null;
-  program?: Program;
-}
-type Slot = "_shadowDraw" | "_sceneDraw";
-type Drawn = Object3D &
-  Partial<Record<Slot, Drew>> & {
-    geometry: BufferGeometry;
-    material: Material | Material[];
-    isSkinnedMesh?: boolean;
-    isInstancedMesh?: boolean;
-    isBatchedMesh?: boolean;
-    instanceColor?: InstancedBufferAttribute | null;
-    morphTexture?: Texture | null;
-  };
-// The material state that changes the program.
-type Look = Material &
-  Partial<Pick<MeshStandardMaterial, "map" | "alphaMap" | "displacementMap">>;
 // A draw that waits for its program: material, object, geometry and state.
-type Waiting = [Look, Drawn, BufferGeometry, unknown[]];
+type Waiting = [Look, Drawn, BufferGeometry, State];
 type Queue = Map<WebGLRenderTarget | null, Map<string, Waiting>>;
 
 // Two costs hide behind the first draw of a new look. WebGL must link the
@@ -67,83 +34,14 @@ type Queue = Map<WebGLRenderTarget | null, Map<string, Waiting>>;
 // lookup run only at the start of a frame, and only once a fence shows the
 // GPU process has caught up. Then a few new pipelines are allowed per
 // frame. Only the game scene is gated. Its shadow passes run inside it.
-function kind(o: Drawn, screen: boolean) {
-  return (
-    (screen ? 32 : 0) |
-    (o.isSkinnedMesh ? 1 : 0) |
-    (o.isInstancedMesh ? 2 : 0) |
-    (o.instanceColor ? 4 : 0) |
-    (o.isBatchedMesh ? 8 : 0) |
-    (o.morphTexture ? 16 : 0)
-  );
-}
-
-// Geometry and material state that change the program. The renderer's
-// shadow pass reuses one depth material for many casters and resets its
-// side and maps before each draw, so this must be read at draw time.
-const features = new WeakMap<BufferGeometry, number>();
-function geometryBits(g: BufferGeometry) {
-  let bits = features.get(g);
-  if (bits === undefined) {
-    const a = g.attributes;
-    bits =
-      (a.uv1 ? 1 : 0) |
-      (a.uv2 ? 2 : 0) |
-      (a.uv3 ? 4 : 0) |
-      (a.color?.itemSize === 4 ? 8 : 0) |
-      (a.tangent ? 16 : 0) |
-      (g.morphAttributes.position ? 32 : 0) |
-      (g.morphAttributes.normal ? 64 : 0) |
-      (g.morphAttributes.color ? 128 : 0);
-    features.set(g, bits);
-  }
-  return bits;
-}
-function shapeOf(o: Drawn, screen: boolean, g: BufferGeometry, m: Look) {
-  return (
-    kind(o, screen) +
-    64 * geometryBits(g) +
-    16384 *
-      (m.side +
-        4 * (m.map ? 1 : 0) +
-        8 * (m.alphaMap ? 1 : 0) +
-        16 * (m.alphaTest > 0 ? 1 : 0) +
-        32 * (m.displacementMap ? 1 : 0) +
-        64 * (m.vertexColors ? 1 : 0) +
-        128 * (m.clippingPlanes?.length ?? 0))
-  );
-}
-const swapped = [
-  "side",
-  "map",
-  "alphaMap",
-  "alphaTest",
-  "displacementMap",
-] as const;
-
-const layouts = new WeakMap<BufferGeometry, string>();
-function layout(geometry: BufferGeometry, object: Drawn) {
-  let sig = layouts.get(geometry);
-  if (sig === undefined) {
-    sig = "";
-    for (const [name, a] of Object.entries(geometry.attributes))
-      sig +=
-        name + a.itemSize + (a.array?.constructor.name ?? "") + a.normalized;
-    layouts.set(geometry, sig);
-  }
-  return object.isInstancedMesh
-    ? sig + (object.instanceColor ? "#ic" : "#i")
-    : sig;
-}
-
 export function programGate(
   renderer: WebGLRenderer,
   scene: Scene,
   lights: DirectionalLight[] = [],
 ) {
-  const gl = renderer.getContext();
+  const gl = renderer.getContext() as WebGL2RenderingContext;
   const parallel = renderer.extensions.has("KHR_parallel_shader_compile");
-  const { properties } = renderer;
+  let { properties } = renderer;
   const known = new WeakMap<Material, Set<number>>(),
     strikes = new WeakMap<Object3D, { frame: number; seen: Set<Material> }>(),
     verified = new WeakMap<Material, number>(),
@@ -170,6 +68,17 @@ export function programGate(
       materials: Set<Material>;
       done: (value?: Object3D | PromiseLike<Object3D>) => void;
     }[] = [];
+  // Stand in for an object, without its children and whether or not it is shown.
+  function enlist(o: Object3D) {
+    const proxy: Drawn = Object.create(o);
+    proxy.children = [];
+    proxy.visible = true;
+    batch.children.push(proxy);
+    return proxy;
+  }
+  const raise = () => {
+    fence ??= gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  };
   function mark(material: Material, object: Drawn, screen: boolean) {
     let shapes = known.get(material);
     if (!shapes) known.set(material, (shapes = new Set()));
@@ -196,14 +105,9 @@ export function programGate(
   // Sync status is cached between tasks, so this never waits.
   function settle() {
     if (!fence) return true;
-    if (
-      (gl as WebGL2RenderingContext).getSyncParameter(
-        fence,
-        (gl as WebGL2RenderingContext).SYNC_STATUS,
-      ) !== (gl as WebGL2RenderingContext).SIGNALED
-    )
+    if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED)
       return false;
-    (gl as WebGL2RenderingContext).deleteSync(fence);
+    gl.deleteSync(fence);
     fence = null;
     return true;
   }
@@ -253,10 +157,15 @@ export function programGate(
     }
     return boundId;
   }
-  const pipelineKey = (surface: number, material: Material) =>
-    surface * 64 +
-    (material.transparent ? material.blending * 2 + 1 : 0) +
-    (material.colorWrite ? 0 : 32);
+  // The blend states and targets that a program drew this vertex layout with.
+  function drawnWith(program: Program, geometry: BufferGeometry, o: Drawn) {
+    let byLayout = pipelines.get(program);
+    if (!byLayout) pipelines.set(program, (byLayout = new Map()));
+    const sig = layout(geometry, o);
+    let seen = byLayout.get(sig);
+    if (!seen) byLayout.set(sig, (seen = new Set()));
+    return seen;
+  }
   // The pipeline is new unless this program already drew this vertex
   // layout with this blend state into this target.
   function unseen(
@@ -266,11 +175,7 @@ export function programGate(
     object: Drawn,
     surface: WebGLRenderTarget | null,
   ) {
-    let byLayout = pipelines.get(program);
-    if (!byLayout) pipelines.set(program, (byLayout = new Map()));
-    const sig = layout(geometry, object);
-    let seen = byLayout.get(sig);
-    if (!seen) byLayout.set(sig, (seen = new Set()));
+    const seen = drawnWith(program, geometry, object);
     const key = pipelineKey(surfaceId(surface), material);
     if (seen.has(key)) return false;
     if (!calm || fresh >= 2) return true;
@@ -282,7 +187,7 @@ export function programGate(
     camera: Camera,
     target: Scene | null,
     geometry: BufferGeometry,
-    material: Material,
+    material: Look,
     object: Drawn,
   ) {
     const surface = renderer.getRenderTarget();
@@ -295,12 +200,7 @@ export function programGate(
         if (!list) pass.set(surface, (list = new Map()));
         const key = material.id + "/" + shape;
         if (!list.has(key))
-          list.set(key, [
-            material,
-            object,
-            geometry,
-            swapped.map((k) => (material as Look)[k]),
-          ]);
+          list.set(key, [material, object, geometry, stateOf(material)]);
         return hold(camera);
       }
     }
@@ -346,12 +246,9 @@ export function programGate(
   ) {
     const { currentProgram } = properties.get(material) as Kept;
     if (!currentProgram) return;
-    let byLayout = pipelines.get(currentProgram);
-    if (!byLayout) pipelines.set(currentProgram, (byLayout = new Map()));
-    const sig = layout(geometry, object);
-    let seen = byLayout.get(sig);
-    if (!seen) byLayout.set(sig, (seen = new Set()));
-    seen.add(pipelineKey(surface, material));
+    drawnWith(currentProgram, geometry, object).add(
+      pipelineKey(surface, material),
+    );
     if (!ready(material) && !admitted.has(currentProgram)) return;
     const e = (object[slot] ??= {});
     e.material = material;
@@ -441,12 +338,7 @@ export function programGate(
           renderer.info.programs!.length - programs < 8 &&
           performance.now() - start < 6
         ) {
-          for (const o of objects.slice(next, (next += 32))) {
-            const proxy: typeof o = Object.create(o);
-            proxy.children = [];
-            proxy.visible = true;
-            batch.children.push(proxy);
-          }
+          for (const o of objects.slice(next, (next += 32))) enlist(o);
           for (const m of compile.call(renderer, batch, camera, scope as Scene))
             materials.add(m);
           if (scope === scene)
@@ -456,16 +348,20 @@ export function programGate(
           batch.children.length = 0;
         }
         renderer.setRenderTarget(previous);
-        if (!fence)
-          fence = (gl as WebGL2RenderingContext).fenceSync(
-            (gl as WebGL2RenderingContext).SYNC_GPU_COMMANDS_COMPLETE,
-            0,
-          );
+        raise();
         setTimeout(step, 20);
       };
       step();
     });
   };
+  // A lost context takes its fences and programs with it. Forget them, or the
+  // gate waits for them for ever.
+  renderer.domElement.addEventListener("webglcontextrestored", () => {
+    ({ properties } = renderer);
+    fence = null;
+    pending.clear();
+    for (const { done } of compiles.splice(0)) done();
+  });
   // Keep admitting while the game scene is not drawn, as on the start screen.
   setInterval(() => {
     if ((pending.size || compiles.length) && performance.now() - lastAdmit > 60)
@@ -481,7 +377,7 @@ export function programGate(
       while (rest.length) {
         const later: Waiting[] = [],
           used = new Set<Material>(),
-          restore: [Look, unknown[]][] = [];
+          restore: [Look, State][] = [];
         for (const entry of rest) {
           const [material, object, geometry, state] = entry;
           if (used.has(material)) {
@@ -489,17 +385,11 @@ export function programGate(
             continue;
           }
           used.add(material);
-          restore.push([material, swapped.map((k) => material[k])]);
-          swapped.forEach(
-            (k, i) =>
-              ((material as unknown as Record<string, unknown>)[k] = state[i]),
-          );
-          const proxy: typeof object = Object.create(object);
+          restore.push([material, stateOf(material)]);
+          Object.assign(material, state);
+          const proxy = enlist(object);
           proxy.material = material;
           proxy.geometry = geometry;
-          proxy.children = [];
-          proxy.visible = true;
-          batch.children.push(proxy);
         }
         compile.call(renderer, batch, camera, target as Scene);
         for (const proxy of batch.children)
@@ -509,11 +399,7 @@ export function programGate(
             surface === null,
           );
         batch.children.length = 0;
-        for (const [material, state] of restore)
-          swapped.forEach(
-            (k, i) =>
-              ((material as unknown as Record<string, unknown>)[k] = state[i]),
-          );
+        for (const [material, state] of restore) Object.assign(material, state);
         rest = later;
       }
     }
@@ -537,11 +423,7 @@ export function programGate(
       });
       build(shadowQueue, bare, camera);
     }
-    if (!fence)
-      fence = (gl as WebGL2RenderingContext).fenceSync(
-        (gl as WebGL2RenderingContext).SYNC_GPU_COMMANDS_COMPLETE,
-        0,
-      );
+    raise();
   }
   const render = renderer.render;
   renderer.render = function (target, camera) {
