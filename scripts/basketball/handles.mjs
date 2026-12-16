@@ -41,41 +41,80 @@ function faceCourt(body, heading) {
   steadyHead(body);
 }
 
-function steadyHead(body, spin = false) {
+function steadyHead(body, facing) {
   const head = body.bones.head;
   const bind = body.bind.get(head);
   const view = rotation(head).multiply(bind.clone().invert());
   const look = new Euler().setFromQuaternion(view, "YXZ");
-  look.z *= 0.27;
-  if (spin) look.x *= 0.38;
+  look.z *= facing ? 0.1 : 0.27;
+  if (facing) {
+    const heading = Math.atan2(facing.x, facing.z);
+    const offset = look.y - heading;
+    const turn = Math.atan2(Math.sin(offset), Math.cos(offset));
+    look.y = heading + 0.8 * Math.tanh(turn / 0.98);
+    look.x *= 0.26;
+  }
   orient(head, view.setFromEuler(look).multiply(bind));
 }
 
-export function balanceTurn(body, take, ready) {
+// Redistribute part of the spin by the distance the shoulders turn.
+// Move the contact marks with the capture, leaving the exit time intact.
+export function paceTurn(body, { poses, contacts, meta }) {
+  const n = Math.min(
+    poses.length - 1,
+    Math.round(contacts.at(-1)[0] * meta.fps),
+  );
+  const arc = [0];
+  let last;
+  for (const pose of poses.slice(0, n + 1)) {
+    body.write(pose);
+    const shoulders = point(body.bones.upperarm_L)
+      .sub(point(body.bones.upperarm_R))
+      .setY(0);
+    if (last) arc.push(arc.at(-1) + last.angleTo(shoulders));
+    last = shoulders;
+  }
+  const clock = arc.map((a, i) => lerp(i, (n * a) / arc[n], 0.42));
+  for (const mark of contacts) {
+    const frame = mark[0] * meta.fps;
+    if (frame < n)
+      mark[0] =
+        lerp(clock[Math.floor(frame)], clock[Math.ceil(frame)], frame % 1) /
+        meta.fps;
+  }
+  let j = 0;
+  const paced = clock.map((_, i) => {
+    while (clock[j + 1] < i) j++;
+    return sample(poses, j + (i - clock[j]) / (clock[j + 1] - clock[j]));
+  });
+  poses.splice(0, paced.length, ...paced);
+}
+
+export function balanceTurn(body, take, ready, drive) {
   const { chest, spine, head, neck } = body.bones;
   const bind = body.bind.get(chest).clone().invert();
-  body.write(ready[0]);
+  body.write(drive);
   const reference = point(head).sub(point(spine));
-  const pitch = Math.atan2(reference.z, reference.y);
+  const pitch = Math.atan2(reference.z, reference.y) * 0.88;
   const arms = body.parts
     .map((b, i) => [b, ready[0].joints[i]])
     .filter(([b]) => /^(shoulder|upperarm|forearm|hand)/.test(b.name));
   for (const pose of take.poses) {
     body.write(pose);
-    steadyHead(body, true);
-    const gaze = rotation(head);
     const facing = front
       .clone()
       .applyQuaternion(rotation(chest).multiply(bind))
       .setY(0)
       .normalize();
+    steadyHead(body, facing);
+    const gaze = rotation(head);
     const axis = point(head).sub(point(spine)).normalize();
     const target = up
       .clone()
       .addScaledVector(facing, Math.tan(pitch))
       .normalize();
     const tilt = new Quaternion().setFromUnitVectors(axis, target);
-    orient(spine, tilt.multiply(rotation(spine)), 0.68);
+    orient(spine, tilt.multiply(rotation(spine)), 0.82);
     const eyes = gaze.clone().multiply(rotation(head).invert());
     orient(neck, eyes.multiply(rotation(neck)), 0.57);
     orient(head, gaze);
