@@ -46,21 +46,21 @@ export function steer(p, dt, speed, squared = false) {
 export function readTurn(p, time) {
   if (p.turnPlan || Math.hypot(p.dx, p.dz) < 0.55) return;
   const heading = Math.atan2(p.dx, p.dz);
-  const motion = p.sweep;
-  if (!motion || time - motion.start > 0.34) {
-    p.sweep = { start: time, heading, angle: 0 };
+  const path = (p.sweep ??= []);
+  while (path.length && time - path[0].time > 0.34) path.shift();
+  const last = path.at(-1);
+  const delta = last ? difference(heading, last.heading) : 0;
+  if (!last || Math.abs(delta) > 2.05) {
+    path.length = 0;
+    path.push({ time, heading, arc: 0 });
     return;
   }
-  const delta = difference(heading, motion.heading);
   if (Math.abs(delta) < 0.18) return;
-  motion.heading = heading;
-  if (Math.abs(delta) > 2.05 || motion.angle * delta < 0) {
-    motion.start = time;
-    motion.angle = 0;
-    if (Math.abs(delta) > 2.05) return;
-  }
-  motion.angle += delta;
-  if (Math.abs(motion.angle) < Math.PI - 0.12) return;
-  p.turnPlan = motion.angle < 0 ? "102_11" : "102_15";
+  if ((last.arc - path[0].arc) * delta < 0) path.splice(0, path.length - 1);
+  const arc = last.arc + delta;
+  path.push({ time, heading, arc });
+  const turn = arc - path[0].arc;
+  if (Math.abs(turn) < Math.PI - 0.12) return;
+  p.turnPlan = turn < 0 ? "102_11" : "102_15";
   p.sweep = null;
 }

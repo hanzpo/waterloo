@@ -510,6 +510,10 @@ export class PickupGame {
     }
     return "chest";
   }
+  spin(p) {
+    if (p.left === (p.turnPlan === "102_15")) this.handle(p, p.turnPlan, 0);
+    else this.handle(p, "quick", p.left ? 1 : 0);
+  }
   handle(p, id, i, auto = false) {
     const track = tracks[id];
     const start = track.spin ? 0 : track.contacts[i][0];
@@ -829,10 +833,7 @@ export class PickupGame {
     if (p.mode === "handle" && p.t >= a.end) {
       p.left = a.left;
       p.mode = "";
-      if (p.turnPlan) {
-        this.handle(p, p.turnPlan, 0);
-        return;
-      }
+      if (p.turnPlan) return this.spin(p);
       if (track.spin && speedOf(p) > 0.5) {
         p.heading = Math.atan2(p.vx, p.vz);
         p.stride = p.left ? 0 : stride / 2;
@@ -912,11 +913,7 @@ export class PickupGame {
               ? 2.72
               : 4.12;
     const braking = p.vx * p.dx + p.vz * p.dz < 0;
-    if (own && p.turnPlan && !p.queue && inHand(p)) {
-      if (p.left === (p.turnPlan === "102_15")) this.handle(p, p.turnPlan, 0);
-      else this.handle(p, "quick", p.left ? 1 : 0);
-      return;
-    }
+    if (own && p.turnPlan && !p.queue && inHand(p)) return this.spin(p);
     if (
       own &&
       pushing &&
