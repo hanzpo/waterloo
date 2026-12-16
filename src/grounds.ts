@@ -1152,7 +1152,7 @@ export function outdoors(
   for (let x = 244; x < 255; x += 1.5) b.contact(x, -113.41, 2.9, 2.66);
   for (let x = 244; x < 249; x += 1.5) b.contact(x, -102.86, 2.2, 2.7);
   for (let x = 254; x < 257; x++) b.contact(x, -99, 2.8, 2.44);
-  for (let [x, z] of [
+  for (const tree of [
     // Keep the trees along the west and south edges of the work yard.
     [97.31, -123.94],
     [100.92, -117.99],
@@ -1172,7 +1172,8 @@ export function outdoors(
     [-121.44, -164.7],
     [-129.07, -169.33],
   ]) {
-    data.trees.push([x, z]);
+    const [x, z] = tree;
+    data.trees.push(tree);
     if (x === -25.51 && z === -90.04) b.contact(x, z, 1.53, 4.22, 0.006);
     else if (scienceGrade(x, z) !== undefined || eastGrade(x, z) !== undefined)
       groundShade(b, x, z, 5.8, 5.35);
