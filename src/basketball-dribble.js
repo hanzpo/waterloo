@@ -6,6 +6,10 @@ const gravity = 9.81;
 const loss = 0.766;
 const round = (n) => Math.round(n * 1000) / 1000;
 
+export function impactSpeed(height, seconds) {
+  return (height - ballRadius) / seconds + (gravity * seconds) / 2;
+}
+
 // Solve a single impulse at the end of the push. The rising ball has to
 // meet the next palm after the floor absorbs some of its speed.
 export function pushBall(player, beat, now, rate) {
@@ -21,12 +25,11 @@ export function pushBall(player, beat, now, rate) {
     vz = player.vz * scale;
   const x = (a, b, t) => player.x + a * cos + b * sin + vx * (t - elapsed);
   const z = (a, b, t) => player.z + b * cos - a * sin + vz * (t - elapsed);
-  const impact = (y, t) => (y - ballRadius) / t + (gravity * t) / 2;
   let lo = 0,
     hi = span;
   for (let i = 0; i < 12; i++) {
     const t = (lo + hi) / 2;
-    if (loss * impact(ay, t) > impact(cy, span - t)) lo = t;
+    if (loss * impactSpeed(ay, t) > impactSpeed(cy, span - t)) lo = t;
     else hi = t;
   }
   const hit = (lo + hi) / 2;

@@ -14,7 +14,7 @@ import { loadBasketball, copyPose, blendPose } from "./basketball-motion.js";
 import { basketballMesh } from "./basketball-mesh.js";
 import { basketballSound } from "./basketball-sound.js";
 import { transition } from "./basketball-blend.js";
-import { followBounce } from "./basketball-dribble.js";
+import { followBounce, impactSpeed } from "./basketball-dribble.js";
 import { steps } from "./basketball-steps.js";
 import { courtById } from "./basketball-courts.js";
 
@@ -255,7 +255,7 @@ function dancer(lib, rig) {
         else blendPose(pose, previous, weight);
         elapsed += dt;
       }
-      if (held && !changed && clipData.bounces) {
+      if (held && !changed && clipData.spin && clipData.bounces) {
         for (let i = 0; i < clipData.bounces.length; i++) {
           const b = clipData.bounces[i];
           if (b <= t && (b > last.t || last.t > t))
@@ -389,7 +389,10 @@ export async function courtView(scene, audio) {
       frame.time <= prior.time ||
       frame.time - prior.time > 0.22 ||
       (frame.phase === "check" && prior.phase !== "check");
-    if (fresh) view.actors.clear();
+    if (fresh) {
+      view.actors.clear();
+      view.clock = frame.time;
+    }
     const next = { ...frame, players: frame.players.map(unpack) };
     for (const [i, p] of next.players.entries()) {
       if (p.clip !== "runFree") continue;
@@ -428,6 +431,7 @@ export async function courtView(scene, audio) {
         0,
         1,
       );
+      const time = lerp(a.time, b.time, u);
       let count = 0,
         visible = false,
         dribbling = false,
@@ -513,7 +517,6 @@ export async function courtView(scene, audio) {
           local.copy(hand);
           local.x += state.x;
           local.z += state.z;
-          const time = lerp(a.time, b.time, u);
           const bounce =
             b.bounce && time >= b.bounce[0]
               ? b.bounce
@@ -521,6 +524,9 @@ export async function courtView(scene, audio) {
                 ? a.bounce
                 : null;
           if (dribbling && bounce) {
+            const hit = bounce[1];
+            if (mine && view.clock < hit && time >= hit)
+              sound("floor", impactSpeed(bounce[4], hit - bounce[0]));
             followBounce(local, offset, bounce, time);
             actor.finishBounce(local, state);
           }
@@ -539,6 +545,7 @@ export async function courtView(scene, audio) {
           markers.setColorAt(count++, to.team ? blue : gold);
         }
       }
+      view.clock = time;
       markers.count = count;
       markers.visible = !!count;
       if (count) {
