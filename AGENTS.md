@@ -6,6 +6,7 @@ A multiplayer WebGL 2 game of the University of Waterloo and the streets around 
 
 - `src/` is flat. Files for one place share a prefix: `davis*` is the Davis Centre, `e3*` is Engineering 3. Suffixes: `-floor` walkable floors, doors and stairs; `-walls` collision lines; `-plan` room data; `-grade` outdoor ground height.
 - Many areas pass through these files. Keep edits small: `src/main.ts`, `src/architecture.ts`, `src/grounds.ts`, `src/model-list.ts`, `src/places.ts`, `src/build.ts`.
+- The code is strict TypeScript. Node and Vite strip the types, so use only syntax that erases: no enums and no parameter properties. Import with the full file name, such as `./plan.ts`. Shared types are in `src/types.ts`, `src/world.ts` and `worker/env.ts`.
 - `worker/` is the server. `models/` has the Blender scenes. `references/` has floor plans. `.refs/` is local scratch for downloads.
 - The city outside the hand-made area is generated from OpenStreetMap. A hand-made place replaces the generated one.
 
@@ -27,7 +28,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 ## Checks
 
 - Do not write new tests unless the user asks. Do not add back the per-building tests.
-- Before a merge, run `npm run build` and the check for the change: `npm run overlaps` for new geometry (coplanar faces), `npm run ground` for ground heights. CI runs `npm test`, `npm run overlaps` and `npm run build`.
+- Before a merge, run `npm run typecheck`, `npm run build` and the check for the change: `npm run overlaps` for new geometry (coplanar faces), `npm run ground` for ground heights. CI runs `npm run typecheck`, `npm test`, `npm run overlaps` and `npm run build`.
 - Do not open a browser or take screenshots to test unless the user asks. Think through the change, or write a short script against the scene. The user tests on staging.
 - Do not spend time on merge conflicts in tests.
 
