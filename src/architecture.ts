@@ -1,5 +1,5 @@
 import type { Build } from "./build.ts";
-import type { Campus } from "./types.ts";
+import type { Building, Campus } from "./types.ts";
 import { columbiaSite, columbiaTrees } from "./columbia-courts.ts";
 import { lotFences } from "./lot-fence.ts";
 import { icefield } from "./cif.ts";
@@ -66,7 +66,7 @@ import { northShops } from "./north-shops.ts";
 import { rowOutline } from "./plaza-floor.ts";
 import { woodbridgeHall } from "./woodbridge.ts";
 import { workshops } from "./workshops.ts";
-import { eastGrade, shopDatum, engineeringDatum } from "./east-grade.ts";
+import { eastGrade, shopDatum } from "./east-grade.ts";
 import { perimeter as studentPerimeter } from "./student-floor.ts";
 import { chemistry } from "./chemistry.ts";
 import { scienceCourt } from "./earth.ts";
@@ -90,58 +90,12 @@ import { textures as tx } from "./build.ts";
 const steel = 0x41494c,
   white = 0xd5d4ca,
   cream = 0xb8b1a1;
-const glass = ["E5", "PSE", "STC", "SLC", "EIT", "AHS"];
-function pane(
-  b: Build,
-  a: number[],
-  c: number[],
-  base: number,
-  h: number,
-  num: number,
-  code: string,
-) {
-  const [x, z] = a,
-    [u, v] = c,
-    w = Math.hypot(x - u, z - v);
-  if (w < 0.2) return;
-  const angle = -Math.atan2(v - z, u - x);
-  b.wall(a, c, base, h, tx.windows);
-  const n = Math.max(1, Math.round(w / 1.85));
-  for (let i = 0; i < n; i++) {
-    const k = i / n;
-    b.box(
-      x + (u - x) * k,
-      base + h / 2,
-      z + (v - z) * k,
-      0.09,
-      h,
-      code === "SLC" ? 0.46 : 0.19,
-      white,
-      angle,
-    );
-  }
-  for (let i = 0; i <= num; i++)
-    b.line(a, c, base + (h * i) / num, 0.24, 0.23, steel);
-}
-function shell(
-  b: Build,
-  p: number[][],
-  levels: number,
-  code: string,
-  material: string,
-  base = 0,
-) {
-  const h = levels * 3.85,
-    full = glass.includes(code),
-    isBrick =
-      material === "brick" ||
-      (!full &&
-        material !== "concrete" &&
-        code !== "DC" &&
-        code !== "LIB" &&
-        code !== "PAC");
-  if (code !== "SLC" && code !== "PAC")
-    b.walls.between(-Infinity, base + h + 0.17).poly(p);
+const storey = 3.85;
+
+// A plain brick block for a mapped building with no model of its own.
+function shell(b: Build, p: number[][], levels: number, base: number) {
+  const h = levels * storey;
+  b.walls.between(-Infinity, base + h + 0.17).poly(p);
   b.floor(p, base + h, tx.stone);
   for (let i = 1; i < p.length; i++) {
     const a = p[i - 1],
@@ -150,61 +104,219 @@ function shell(
       dz = c[1] - a[1],
       w = Math.hypot(dx, dz);
     if (w < 0.06) continue;
-    const angle = -Math.atan2(dz, dx);
+    const angle = -Math.atan2(dz, dx),
+      mx = (a[0] + c[0]) / 2,
+      mz = (a[1] + c[1]) / 2;
     // Carry the sill and coping past the corner so their ends sit
     // inside the perpendicular trim instead of on the masonry face.
     const trim = (y: number, depth: number, height: number, colour: number) =>
-      b.box(
-        (a[0] + c[0]) / 2,
-        y,
-        (a[1] + c[1]) / 2,
-        w + 0.024,
-        height,
-        depth,
-        colour,
-        angle,
-      );
-    if (full && w > 3) {
-      pane(b, a, c, base, h, levels * 2, code);
-    } else {
-      b.wall(a, c, base, h, isBrick ? tx.brick : tx.stone);
-      if (w >= 2.6) {
-        const n = Math.ceil(w / 5);
-        for (let j = 0; j < levels; j++) {
-          const y = base + 2.12 + 3.85 * j;
-
-          b.box(
-            (a[0] + c[0]) / 2,
-            y,
-            (a[1] + c[1]) / 2,
-            w - 0.8,
-            1.96,
-            0.17,
-            0x819ba9,
-            angle,
-            0,
-            0,
-            tx.windows,
-          );
-          trim(y - 1, 0.31, 0.12, cream);
-        }
-        const postHeight = h - 0.1;
-        for (let k = 1; k < n; k++)
-          b.box(
-            a[0] + (dx * k) / n,
-            base + postHeight / 2,
-            a[1] + (dz * k) / n,
-            0.2,
-            postHeight,
-            0.24,
-            steel,
-            angle,
-          );
+      b.box(mx, y, mz, w + 0.024, height, depth, colour, angle);
+    b.wall(a, c, base, h, tx.brick);
+    if (w >= 2.6) {
+      for (let j = 0; j < levels; j++) {
+        const y = base + 2.12 + storey * j;
+        b.box(
+          mx,
+          y,
+          mz,
+          w - 0.8,
+          1.96,
+          0.17,
+          0x819ba9,
+          angle,
+          0,
+          0,
+          tx.windows,
+        );
+        trim(y - 1, 0.31, 0.12, cream);
       }
+      const bays = Math.ceil(w / 5),
+        post = h - 0.1;
+      for (let k = 1; k < bays; k++)
+        b.box(
+          a[0] + (dx * k) / bays,
+          base + post / 2,
+          a[1] + (dz * k) / bays,
+          0.2,
+          post,
+          0.24,
+          steel,
+          angle,
+        );
     }
     trim(base + h, 0.36, 0.34, steel);
   }
 }
+
+type Construct = (b: Build, data: Campus, outline: number[][]) => void;
+
+const halls: Record<string, Construct> = {
+  OPT: (b) => optWalls(b.walls),
+  CIF: icefield,
+  EC1: eastCampusOne,
+  EC2: eastCampusTwo,
+  EC4: eastCampusFour,
+  EC5: eastCampusFive,
+  ECH: eastCampusHall,
+  PHY: physics,
+  E2: engineeringTwo,
+  E3: engineeringThree,
+  E5(b, data) {
+    engineeringWest(b, data);
+    engineeringWalls(b.walls);
+  },
+  E6: woodbridgeHall,
+  GH: gradHouse,
+  AL: artsLecture,
+  HH: hagey,
+  CPH: pollock,
+  DWE: douglasWright,
+  RCH: coutts,
+  C2(b, data) {
+    chemistry(b, data);
+    earthWalls(b.walls);
+    scienceCourt(b);
+  },
+  STC: science,
+  FED: federation,
+  PAS: psychology,
+  ERC: energyResearch,
+  M3: mathematicsThree,
+  ML: modernLanguages,
+  NH: needlesHall,
+  EV1: environmentOne,
+  EV2: environmentTwo,
+  EV3: environmentThree,
+  BMH: health,
+  TC: tatham,
+  SCH(b) {
+    southCampusHall(b);
+    southRing(b);
+  },
+  PSE: pearlSullivan,
+  QNC: quantum,
+  MC(b, _, outline) {
+    mathPerimeter(b.walls.between(-1.36, 3.927), outline);
+    math(b);
+  },
+  SLC(b) {
+    studentPerimeter(b.walls);
+    slc(b);
+  },
+  PAC: (b) => pacWalls(b.walls),
+  DC: davis,
+};
+
+// The lower labs have their own wall runs. The overpass outline
+// on the footprint is clear at street level.
+function engineeringThree(b: Build, _: Campus, p: number[][]) {
+  const layer = b.walls.between(-1.96, 2.163);
+  workshops(b);
+  const taxi = p.findIndex(([x, z]) => x === 260.62 && z === -10.1);
+  const west = p.findIndex(([x, z]) => x === 257.71 && z === 18.19);
+  layer.poly([...p.slice(west, taxi), [257.914, -9.867]]);
+  layer.poly([[263.392, -9.867], ...p.slice(taxi + 1, taxi + 4)]);
+}
+
+const plaza = new Map<number[][], Construct>([
+  [courtOutline, courtShops],
+  [westOutline, westShops],
+  [phoOutline, phoShops],
+  [rowOutline, northShops],
+]);
+
+// Footprints that another part of the scene builds.
+const builtCodes = new Set([
+  ...Object.keys(serviceOutlines),
+  ...["DC-S", "REN", "UTD", "B1", "B2", "LIB", "EIT", "ESC", "HS", "AHS"],
+  "LHI",
+]);
+const builtNames = new Set([
+  "Resurrection College",
+  "OpenText Building 2",
+  "Bright Starts Co-operative Early Learning Centre",
+  "Feridun Hamdullahpur Field House",
+  "Conrad Grebel University College",
+  "Elora House",
+  "Claudette Millar Hall",
+  "Eby Hall",
+  "UW Place Grand Commons",
+  "Wilmot Court",
+  "Wellesley Court",
+]);
+const builtStarts = [
+  [-230.36],
+  [-404.5], // The matching board shed
+  // The two construction footprints include the former bridge envelope.
+  [399.47],
+  [458.44],
+  // Old bus stops and the small service cabinet on Laurel Trail are
+  // tagged as buildings. Their open sides matter on foot.
+  [283.45, -66.94],
+  [-201.4, -310.88],
+  [320.69, -45.46],
+  [153.63, 371.29],
+];
+
+function builtElsewhere(code: string, name: string, p: number[][]) {
+  const [x, z] = p[0];
+  return (
+    builtCodes.has(code) ||
+    builtNames.has(name) ||
+    name.startsWith("United College") ||
+    name.startsWith("St. Jerome's ") ||
+    builtStarts.some(([u, v = z]) => u === x && v === z) ||
+    villageShell(code, name, p[0]) ||
+    columbiaSite(p[0]) ||
+    wcriSite(name, p) ||
+    iconSite(name, p) ||
+    societySite(name, p) ||
+    residenceSite(name, p) ||
+    (!code &&
+      (privateHouse(p) ||
+        lesterSite(p) ||
+        // The surveyed shop walls and doors are registered by marketCourt.
+        // A second perimeter here seals both the arcade and the covered walk.
+        plazaShell(name, p) ||
+        (x >= 630 && x <= 728 && z >= 97.5 && z <= 156)))
+  );
+}
+
+function building(b: Build, data: Campus, [code, name, levels, , p]: Building) {
+  const construct = plaza.get(p) ?? halls[code];
+  if (construct) construct(b, data, p);
+  else if (name === "Brubacher House") brhWalls(b.walls);
+  else if (name === "Univ of Waterloo Interlocking")
+    b.walls.below(4.98).poly(p);
+  else if (models[code]) b.walls.poly(p);
+  else
+    shell(b, p, Math.min(+levels || 2, 19), eastGrade(p[0][0], p[0][1]) ?? 0);
+}
+
+// The one link between buildings that no model owns.
+function footbridge(b: Build, path: number[][]) {
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1],
+      c = path[i];
+    b.line(a, c, 7.6, 3.7, 4.2, 0xb4d1dc, tx.windows);
+    for (const h of [5.5, 9.7]) b.line(a, c, h, 4, 0.28, white);
+    const dx = c[0] - a[0],
+      dz = c[1] - a[1],
+      n = Math.ceil(Math.hypot(dx, dz) / 2);
+    for (let j = 0; j < n; j++)
+      b.box(
+        a[0] + (dx * j) / n,
+        7.6,
+        a[1] + (dz * j) / n,
+        0.1,
+        4.2,
+        3.96,
+        white,
+        -Math.atan2(dz, dx),
+      );
+  }
+}
+
 export function architecture(b: Build, data: Campus) {
   westmountHouses(b, data);
   lakeVillage(b, data);
@@ -235,243 +347,10 @@ export function architecture(b: Build, data: Campus) {
     [701.124, -437.895, 0, 0.253, 1.142],
     [696.352, -437.79, 0, 0.289, 4.948],
   );
-  for (const [code, name, levels, material, footprint] of data.buildings) {
-    const p = footprint;
-    if (!p.length || code === "DC-S" || serviceOutlines[code]) continue;
-    if (name === "Resurrection College" || (!code && privateHouse(p))) continue;
-    if (code === "REN") continue;
-    if (code === "OPT") {
-      optWalls(b.walls);
-      continue;
-    }
-    if (name === "OpenText Building 2") continue;
-    if (name === "Bright Starts Co-operative Early Learning Centre") continue;
-    if (code === "CIF") {
-      icefield(b);
-      continue;
-    }
-    if (name === "Feridun Hamdullahpur Field House" || p[0][0] === -230.36)
-      continue;
-    if (code === "UTD" || name?.startsWith("United College")) continue;
-    if (name === "Brubacher House") {
-      brhWalls(b.walls);
-      continue;
-    }
-    if (p[0][0] === -404.5) continue; // The matching board shed
-    if (name === "Conrad Grebel University College") continue;
-    if (villageShell(code, name, p[0])) continue;
-    if (name.startsWith("St. Jerome's ")) continue;
-    // The two construction footprints include the former bridge envelope.
-    if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;
-    if (columbiaSite(p[0])) continue;
-    if (!code && lesterSite(p)) continue;
-    if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p))
-      continue;
-    if (
-      !code &&
-      p[0][0] >= 630 &&
-      p[0][0] <= 728 &&
-      p[0][1] >= 97.5 &&
-      p[0][1] <= 156
-    )
-      continue;
-    if (name === "Elora House" || residenceSite(name, p)) continue;
-    if (name === "Claudette Millar Hall") continue;
-    if (name === "Eby Hall" || name === "UW Place Grand Commons") continue;
-    if (name === "Wilmot Court" || name === "Wellesley Court") continue;
-    if (p === courtOutline) {
-      courtShops(b, data);
-      continue;
-    }
-    if (p === westOutline) {
-      westShops(b);
-      continue;
-    }
-    if (p === phoOutline) {
-      phoShops(b);
-      continue;
-    }
-    if (p === rowOutline) {
-      northShops(b);
-      continue;
-    }
-    // Old bus stops and the small service cabinet on Laurel Trail are
-    // tagged as buildings. Their open sides matter on foot.
-    if (
-      !code &&
-      ((p[0][0] === 283.45 && p[0][1] === -66.94) ||
-        (p[0][0] === -201.4 && p[0][1] === -310.88) ||
-        (p[0][0] === 320.69 && p[0][1] === -45.46) ||
-        (p[0][0] === 153.63 && p[0][1] === 371.29))
-    )
-      continue;
-    if (code === "B1" || code === "B2" || code === "LIB") continue;
-    if (code === "EC2") {
-      eastCampusTwo(b, data);
-      continue;
-    }
-    if (code === "EC4") {
-      eastCampusFour(b, data);
-      continue;
-    }
-    if (code === "ECH") {
-      eastCampusHall(b, data);
-      continue;
-    }
-    if (code === "EC1") {
-      eastCampusOne(b, data);
-      continue;
-    }
-    if (code === "PHY") {
-      physics(b);
-      continue;
-    }
-    if (code === "E2") {
-      engineeringTwo(b);
-      continue;
-    }
-    if (code === "GH") {
-      gradHouse(b);
-      continue;
-    }
-    if (code === "AL") {
-      artsLecture(b);
-      continue;
-    }
-    if (code === "HH") {
-      hagey(b);
-      continue;
-    }
-    if (code === "EC5") {
-      eastCampusFive(b, data);
-      continue;
-    }
-    if (code === "CPH") {
-      pollock(b);
-      continue;
-    }
-    if (code === "DWE") {
-      douglasWright(b);
-      continue;
-    }
-    if (code === "RCH") {
-      coutts(b);
-      continue;
-    }
-    if (code === "E6") {
-      woodbridgeHall(b, data);
-      continue;
-    }
-    if (code === "EIT" || code === "ESC") continue;
-    if (code === "C2") {
-      chemistry(b, data);
-      earthWalls(b.walls);
-      scienceCourt(b);
-      continue;
-    }
-    if (code === "STC") {
-      science(b, data);
-      continue;
-    }
-    if (code === "FED") {
-      federation(b, data);
-      continue;
-    }
-    if (code === "PAS") {
-      psychology(b);
-      continue;
-    }
-    if (code === "ERC") {
-      energyResearch(b, data);
-      continue;
-    }
-    if (code === "M3") {
-      mathematicsThree(b);
-      continue;
-    }
-    if (code === "ML") {
-      modernLanguages(b);
-      continue;
-    }
-    if (code === "NH") {
-      needlesHall(b);
-      continue;
-    }
-    if (code === "EV1") {
-      environmentOne(b);
-      continue;
-    }
-    if (code === "EV2") {
-      environmentTwo(b);
-      continue;
-    }
-    if (code === "EV3") {
-      environmentThree(b);
-      continue;
-    }
-    if (code === "HS") continue;
-    if (code === "BMH") {
-      health(b, data);
-      continue;
-    }
-    if (code === "AHS" || code === "LHI") continue;
-    if (code === "TC") {
-      tatham(b);
-      continue;
-    }
-    if (code === "SCH") {
-      southCampusHall(b);
-      southRing(b);
-      continue;
-    }
-    if (code === "E3") {
-      // The lower labs have their own wall runs. The overpass outline
-      // on the footprint is clear at street level.
-      const layer = b.walls.between(-1.96, 2.163);
-      workshops(b);
-      const taxi = p.findIndex(([x, z]) => x === 260.62 && z === -10.1);
-      const west = p.findIndex(([x, z]) => x === 257.71 && z === 18.19);
-      layer.poly([...p.slice(west, taxi), [257.914, -9.867]]);
-      layer.poly([[263.392, -9.867], ...p.slice(taxi + 1, taxi + 4)]);
-      continue;
-    }
-    if (code === "E5") {
-      engineeringWest(b, data);
-      engineeringWalls(b.walls);
-      continue;
-    }
-    if (code === "PSE") {
-      pearlSullivan(b, data);
-      continue;
-    }
-    if (code === "QNC") {
-      quantum(b, data);
-      continue;
-    }
-    // The surveyed shop walls and doors are registered by marketCourt.
-    // A second perimeter here seals both the arcade and the covered walk.
-    if (!code && plazaShell(name, p)) continue;
-    if (name === "Univ of Waterloo Interlocking") {
-      b.walls.below(4.98).poly(p);
-      continue;
-    }
-    if (code === "MC") mathPerimeter(b.walls.between(-1.36, 3.927), p);
-    else if (code === "SLC") studentPerimeter(b.walls);
-    else if (code === "PAC") pacWalls(b.walls);
-    else if (code !== "DC" && models[code]) b.walls.poly(p);
-    if (code === "SLC") slc(b);
-    if (code === "MC") math(b);
-    else if (code === "DC") {
-      davis(b, data);
-    } else if (!models[code])
-      shell(
-        b,
-        p,
-        Math.min(+levels || { PAC: 3 }[code] || 2, 19),
-        code,
-        material,
-        eastGrade(...(p[0] as [number, number])) ?? 0,
-      );
+  for (const item of data.buildings) {
+    const [code, name, , , outline] = item;
+    if (outline.length && !builtElsewhere(code, name, outline))
+      building(b, data, item);
   }
   b.floor(
     [
@@ -486,45 +365,5 @@ export function architecture(b: Build, data: Campus) {
     tx.path,
   );
   skywalk(b);
-  for (const path of [
-    ...data.bridges.filter(
-      // The E2 model owns its two high-level links to PHY and DWE.
-      (path) =>
-        path[0][0] !== 399.42 && // Lot A bridge
-        path[0][0] !== 469.25 && // glazed E7–E6 link
-        path[0][0] !== 33.16 &&
-        path[0][0] !== -6.05 &&
-        path[0][0] !== 155.91 &&
-        path[0][0] !== 109.65 &&
-        path[0][0] !== -85.61 &&
-        path[0][0] !== -22.92 && // Hallman 1653 over the lower walk
-        path[0][0] !== 191.34 &&
-        path[0][0] !== 266.81 &&
-        !(
-          path[0][0] > 369 &&
-          path[0][0] < 371 &&
-          path[0][1] > 7 &&
-          path[0][1] < 9
-        ),
-    ),
-  ])
-    for (let i = 1; i < path.length; i++) {
-      const a = path[i - 1],
-        c = path[i];
-      const datum = a[0] > 400 ? engineeringDatum : 0;
-      b.line(a, c, datum + 7.6, 3.7, 4.2, 0xb4d1dc, tx.windows);
-      for (const h of [5.5, 9.7]) b.line(a, c, h + datum, 4, 0.28, white);
-      const n = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 2);
-      for (let j = 0; j < n; j++)
-        b.box(
-          a[0] + ((c[0] - a[0]) * j) / n,
-          datum + 7.6,
-          a[1] + ((c[1] - a[1]) * j) / n,
-          0.1,
-          4.2,
-          3.96,
-          white,
-          -Math.atan2(c[1] - a[1], c[0] - a[0]),
-        );
-    }
+  for (const path of data.bridges) if (path[0][0] === 288) footbridge(b, path);
 }
