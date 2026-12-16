@@ -55,7 +55,7 @@ import { townWalls } from "./grounds-walls.ts";
 import { vergeTrees } from "./grounds-trees.ts";
 import { distanceFilter } from "./grounds-visibility.ts";
 export { width } from "./grounds-roads.ts";
-export { forest, treeBatches } from "./grounds-trees.ts";
+export { forest } from "./grounds-trees.ts";
 
 function streets(b: Build, paths: Campus["paths"]) {
   const finish = ringPaving(

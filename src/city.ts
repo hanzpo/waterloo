@@ -8,20 +8,8 @@ import type {
   StreetTile,
 } from "./types.ts";
 import type { Walls } from "./motion.ts";
-import { onPlan } from "./plan.ts";
-import { universityHazelPlanting } from "./university-hazel-fronts.ts";
-import { brickerPlanting } from "./king-bricker.ts";
-import { tibbitsTrees } from "./tibbits-city.ts";
-import { rtStationPlanting } from "./rt-station-site.ts";
-import { tobyJenkinsPlanting } from "./toby-jenkins-city.ts";
-import { rtCommunityGround, rtCommunityPlanting } from "./rt-community-city.ts";
-import { wesGrahamPlanting } from "./wes-graham-city.ts";
-import { columbiaHallPlanting } from "./columbia-hall-city.ts";
-import { evolv1Planting } from "./evolv1.ts";
-import { factoryPlanting } from "./factory-square.ts";
-import { midtownPlanting } from "./midtown-hospital-city.ts";
+import { rtCommunityGround } from "./rt-community-city.ts";
 import { updateVisibleBranches } from "./render-budget.ts";
-import { reserveCitySpace } from "./city-population.ts";
 import {
   cyclePrints,
   groundIndices,
@@ -29,7 +17,7 @@ import {
   streetTile,
   streetWidths,
 } from "./city-streets.ts";
-import { boardwalkTile, boardwalkClear } from "./boardwalk-city.ts";
+import { boardwalkTile } from "./boardwalk-city.ts";
 import { allenStation } from "./allen-station.ts";
 import { kingWestShelters } from "./king-west-shelters.ts";
 import { hospitalStation } from "./hospital-station.ts";
@@ -39,25 +27,16 @@ import { ionWayfinding } from "./ion-uptown-finish.ts";
 import { boardwalkStation } from "./boardwalk-station.ts";
 import { boardwalkShelters } from "./boardwalk-shelters.ts";
 import { boardwalkPlaza } from "./boardwalk-plaza.ts";
-import {
-  boardwalkPlazaLevel,
-  boardwalkPlazaPlanting,
-  boardwalkPlazaTile,
-} from "./boardwalk-plaza-plan.ts";
+import { boardwalkPlazaTile } from "./boardwalk-plaza-plan.ts";
 import { cityLayout } from "./city-layout.ts";
 import { northTrackRibbon } from "./ion-north-track-city.ts";
-import { kingUniversityLevel } from "./king-university.ts";
 import { philsCut } from "./phils.ts";
-import { underAird } from "./music-building.ts";
 import { athleticCut } from "./athletic-complex.ts";
-import { laurierLevel } from "./laurier.ts";
-import { villageGrade } from "./village-grade.ts";
 import { surveyLimit } from "./university-grade.ts";
 import * as T from "three";
 import { asset } from "./asset.ts";
 import { cityBlocks, cityBuildingMaterial } from "./city-buildings.ts";
-import { kingFrontageLot } from "./king-frontage-grade.ts";
-import { weberDeck, weberLevel } from "./weber-bridge.ts";
+import { weberDeck } from "./weber-bridge.ts";
 import { weberBridge, weberCycles } from "./weber-bridge-mesh.ts";
 import { bauerDrive } from "./bauer-drive.ts";
 import { kingFrontage } from "./king-frontage.ts";
@@ -68,33 +47,25 @@ import { texture, kingStreetAtlas, textures } from "./build.ts";
 import { tileSize, roadWidths, wayID } from "./city-plan.ts";
 import { lakeGrade } from "./clv-grade.ts";
 import { tompaSheet } from "./hagey-tompa.ts";
-import { villagePlanting, villageSheet } from "./clv-city.ts";
-import { conestogaLot, conestogaPaving } from "./conestoga-city.ts";
+import { villageSheet } from "./clv-city.ts";
+import { conestogaPaving } from "./conestoga-city.ts";
 import { cityExtent } from "./city-extent.ts";
-import { inUptown } from "./uptown-floor.ts";
 import { eastGrade } from "./east-grade.ts";
 import { columbiaNorth, columbiaEnd } from "./columbia-ties.ts";
 import { columbiaStart } from "./columbia-west-grade.ts";
 import { drape } from "./paving.ts";
 import { offsetLine } from "./ring-paving.ts";
-import { seagramPlanting } from "./seagram-east.ts";
 import { kingHighway } from "./king-highway-mesh.ts";
-import { highwayLevel } from "./king-highway.ts";
 import { harperSkateCuts } from "./harper-skate-grade.ts";
-import { northfieldCut, northfieldLevel } from "./northfield-bridge.ts";
-import {
-  farmersMarketLanes,
-  farmersMarketLot,
-} from "./farmers-market-grounds.ts";
+import { northfieldCut } from "./northfield-bridge.ts";
+import { farmersMarketLanes } from "./farmers-market-grounds.ts";
 import { northfieldApproaches } from "./northfield-bridge-city.ts";
 import { northfieldBridge } from "./northfield-bridge-mesh.ts";
-import { kingGrade } from "./king-floor.ts";
-import { streetHeight } from "./ion-uptown-city.ts";
 import { parkTile } from "./park-city.ts";
-import { parkArea, parkGrade } from "./park-grade.ts";
-import { treeBatches } from "./grounds.ts";
+import { parkGrade } from "./park-grade.ts";
+import { treeBatches } from "./grounds-trees.ts";
+import { cityTrees, unpack } from "./city-trees.ts";
 import { distanceBatches } from "./detail.ts";
-import { groundY } from "./motion.ts";
 
 function tileHeight(x: number, z: number) {
   if (x <= -1000 && z <= -400) return lakeGrade(x, z) ?? 0;
@@ -265,13 +236,6 @@ const hash = (n: number) => {
   n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
   return (n ^ (n >>> 16)) >>> 0;
 };
-const unpack = (list: number[], [ox, oz]: number[]) => {
-  const out: number[][] = [];
-  for (let i = 0; i < list.length; i += 2)
-    out.push([ox + list[i] / 10, oz + list[i + 1] / 10]);
-  return out;
-};
-
 const chartTones = ["#22342d", "#1d3028", "#2a3d33", "#3a4644", "#366778"];
 function chart(data: CityTile, origin: number[], px: number) {
   const c = document.createElement("canvas");
@@ -303,254 +267,6 @@ function chart(data: CityTile, origin: number[], px: number) {
     g.fill();
   }
   return c;
-}
-
-// University Avenue crosses tile boundaries. The neighbouring tile can own
-// the road, so keep the curbs clear even without its detailed street data.
-const universityRoad = [
-  [1022, 163],
-  [1190, 163],
-  [1510, 164],
-  [1690, 164],
-  [1890, 168],
-  [2100, 165],
-  [2345, 169],
-  [2550, 147],
-  [2690, 131],
-  [2800, 117],
-  [2985, 89],
-  [2985, 104],
-  [2860, 131],
-  [2600, 166],
-  [2445, 184],
-  [2360, 190],
-  [2020, 190],
-  [1740, 189],
-  [1490, 188],
-  [1022, 188],
-];
-
-// Street trees along the verges and in woods and parks, kept off roads
-// and out of buildings by a coarse occupancy grid of the tile.
-const cell = 3,
-  span = Math.ceil(tileSize / cell) + 2;
-function trees(
-  data: CityTile,
-  origin: number[],
-  seed: number,
-  limit: number,
-  widths: number[],
-  streets: StreetTile,
-) {
-  const verge = streets?.verge ?? [];
-  const busy = new Uint8Array(span * span);
-  // Include the lanes and walks from adjacent ways that entered this tile.
-  for (let i = 0; i < verge.length; i += 2)
-    busy.fill(1, verge[i], verge[i + 1]);
-  const at = (x: number, z: number) => {
-    const i = Math.floor((x - origin[0]) / cell) + 1,
-      j = Math.floor((z - origin[1]) / cell) + 1;
-    return i < 0 || j < 0 || i >= span || j >= span ? -1 : i + j * span;
-  };
-  const mark = (x: number, z: number, r: number) => {
-    for (let dx = -r; dx <= r; dx += cell)
-      for (let dz = -r; dz <= r; dz += cell) {
-        const k = at(x + dx, z + dz);
-        if (k >= 0) busy[k] = 1;
-      }
-  };
-  reserveCitySpace(origin, mark);
-  // Rebuilt Laurel Trail forks at Research & Technology station.
-  if (origin[0] === 400 && origin[1] === -1200) {
-    mark(422.16, -1132.4, 3);
-    mark(414.45, -1067.99, 3);
-  }
-  const lines = data.r.map(([cls, ...flat], i) => [
-    cls,
-    unpack(flat, origin),
-    widths?.[i] || roadWidths[cls],
-  ]);
-  for (const [, line, width] of lines)
-    for (let i = 0; i < (line as number[][]).length - 1; i++) {
-      const [x0, z0] = (line as number[][])[i],
-        [x1, z1] = (line as number[][])[i + 1];
-      const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 2);
-      for (let k = 0; k <= n; k++)
-        mark(
-          x0 + ((x1 - x0) * k) / n,
-          z0 + ((z1 - z0) * k) / n,
-          (width as number) / 2 + 1.5,
-        );
-    }
-  for (const [, ...flat] of data.b) {
-    const ring = unpack(flat, origin);
-    const xs = ring.map((p) => p[0]),
-      zs = ring.map((p) => p[1]);
-    for (let x = Math.min(...xs) - 1.5; x <= Math.max(...xs) + 1.5; x += cell)
-      for (
-        let z = Math.min(...zs) - 1.5;
-        z <= Math.max(...zs) + 1.5;
-        z += cell
-      ) {
-        const k = at(x, z);
-        if (k >= 0) busy[k] = 1;
-      }
-  }
-  let state = seed || 1;
-  const random = () =>
-    ((state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>>
-      0) /
-    4294967296;
-  const spots: number[][] = [];
-  const planted = streets?.mallTrees;
-  if (limit && planted)
-    for (let i = 0; i < planted.length; i += 3)
-      spots.push([
-        origin[0] + planted[i] / 50,
-        origin[1] + planted[i + 1] / 50,
-        planted[i + 2] / 100,
-      ]);
-  const plant = (x: number, z: number, size: number, wood = false) => {
-    const k = at(x, z);
-    if (k < 0 || busy[k] || spots.length >= limit) return;
-    // The long Northfield rail way begins in the neighbouring tile.
-    if (x >= 1598 && x < 2230.4 && z >= -2669 && z <= -2657) return;
-    if (x >= 453 && x < 1024 && z > -559 && z < columbiaEnd) return;
-    // The avenue has individual tree pits along the measured curbs.
-    if (x > 642 && x < 1022 && z > 147 && z < 212) return;
-    if (
-      x >= 1022 &&
-      x < 2985 &&
-      z > 88 &&
-      z < 191 &&
-      onPlan(x, z, universityRoad)
-    )
-      return;
-    // Access lanes east of Marsland and behind the Carter walk-ups.
-    if (x > 2451 && x < 2458 && z > 117 && z < 138) return;
-    if (x > 2708 && x < 2744 && z > 171 && z < 189) return;
-    if (x > 675 && x < 785 && z >= 212 && z < 294) return;
-    if (x >= 785 && x < 916 && z >= 212 && z < 278) return;
-    if (highwayLevel(x, z, 8) !== undefined) return;
-    if (streetHeight(x, z) !== undefined) return;
-    if (inUptown(x, z)) return;
-    if (northfieldLevel(x, z) !== undefined) return;
-    if (underAird(x, z) || laurierLevel(x, z) !== undefined) return;
-    if (
-      conestogaLot(x, z) ||
-      parkArea(x, z) ||
-      seagramPlanting(x, z) ||
-      villagePlanting(x, z)
-    )
-      return;
-    if (villageGrade(x, z) !== undefined) return;
-    if (
-      kingGrade(x, z) !== undefined ||
-      kingUniversityLevel(x, z) !== undefined
-    )
-      return;
-    if (farmersMarketLot(x, z)) return;
-    if (
-      kingFrontageLot(x, z) ||
-      boardwalkClear(x, z) ||
-      boardwalkPlazaLevel(x, z) !== undefined
-    )
-      return;
-    if (weberLevel(x, z, 10) !== undefined) return;
-    busy[k] = 1;
-    spots.push([x, z, size, +wood]);
-  };
-  for (const [cls, line, width] of lines) {
-    if ((cls as number) < 2 || (cls as number) > 5) continue;
-    for (let i = 0; i < (line as number[][]).length - 1; i++) {
-      const [x0, z0] = (line as number[][])[i],
-        [x1, z1] = (line as number[][])[i + 1];
-      const d = Math.hypot(x1 - x0, z1 - z0);
-      const nx = (z1 - z0) / d,
-        nz = -(x1 - x0) / d;
-      const off = (width as number) / 2 + 3.4;
-      for (let t = random() * 6; t < d; t += 9 + random() * 7)
-        for (const side of [1, -1]) {
-          if (random() < 0.3) continue;
-          const x = x0 + ((x1 - x0) * t) / d + nx * side * off,
-            z = z0 + ((z1 - z0) * t) / d + nz * side * off;
-          plant(x, z, 0.8 + random() * 0.5);
-        }
-    }
-  }
-  for (const [kind, ...flat] of data.a) {
-    if (kind > 1) continue;
-    const ring = unpack(flat, origin);
-    const xs = ring.map((p) => p[0]),
-      zs = ring.map((p) => p[1]);
-    const [ax, az, bx, bz] = [
-      Math.min(...xs),
-      Math.min(...zs),
-      Math.max(...xs),
-      Math.max(...zs),
-    ];
-    const count = ((bx - ax) * (bz - az)) / (kind === 1 ? 45 : 700);
-    for (let n = 0; n < count; n++) {
-      const x = ax + random() * (bx - ax),
-        z = az + random() * (bz - az);
-      let inside = false;
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const [xi, zi] = ring[i],
-          [xj, zj] = ring[j];
-        if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi)
-          inside = !inside;
-      }
-      if (inside) plant(x, z, 0.9 + random() * 0.6, true);
-    }
-  }
-  if (limit && origin[0] === 0 && origin[1] === -1200) {
-    evolv1Planting(spots, limit);
-    tobyJenkinsPlanting(spots, limit);
-    rtStationPlanting(spots, limit, 0);
-  }
-  if (limit && origin[0] === 400 && origin[1] === -1200) {
-    factoryPlanting(spots, limit);
-    rtStationPlanting(spots, limit, 1);
-  }
-  if (limit && origin[0] === -400 && origin[1] === -1200) {
-    wesGrahamPlanting(spots, limit);
-    rtCommunityPlanting(spots, limit);
-  }
-  if (limit && origin[0] === 1200 && origin[1] === 400)
-    brickerPlanting(spots, limit);
-  if (limit && origin[0] === -2400 && origin[1] === -800)
-    columbiaHallPlanting(spots, limit);
-  if (limit && origin[0] === 1600 && origin[1] === 2400)
-    midtownPlanting(spots, limit);
-  if (limit && origin[1] === 0 && (origin[0] === 800 || origin[0] === 1200))
-    universityHazelPlanting(spots, limit, origin[0]);
-  if (limit && origin[1] === 0 && (origin[0] === 2000 || origin[0] === 2400))
-    tibbitsTrees(spots, limit, origin[0] / 400);
-  if (limit && origin[0] === -3200 && origin[1] === 2800)
-    boardwalkPlazaPlanting(spots, limit);
-  // Street trees are maples and birches. Woods and parks add spruce.
-  const groups = new Map<string, T.Matrix4[]>();
-  const up = new T.Vector3(0, 1, 0),
-    q = new T.Quaternion(),
-    v = new T.Vector3();
-  const heights = spots.map(([x, z]) => groundY(x, z));
-  for (const [i, [x, z, size, wood]] of spots.entries()) {
-    const pick = random();
-    const species =
-      pick < (wood ? 0.4 : 0.6) ? 0 : pick < (wood ? 0.6 : 1) ? 1 : 2;
-    const key = Math.floor(x / 100) + "," + Math.floor(z / 100) + "," + species;
-    if (!groups.has(key)) groups.set(key, []);
-    groups
-      .get(key)!
-      .push(
-        new T.Matrix4().compose(
-          v.set(x, heights[i], z),
-          q.setFromAxisAngle(up, random() * Math.PI * 2),
-          new T.Vector3().setScalar(size * 0.72),
-        ),
-      );
-  }
-  return { groups, spots, heights };
 }
 
 const VillageSheet = villageSheet(Sheet);
@@ -707,13 +423,13 @@ export function buildCityTile(
   );
   for (const edge of frontage) edges.push(edge);
   if (mesh) group.add(mesh);
-  const grove = trees(
+  const grove = cityTrees(
     data,
     origin,
     seed,
     models ? limit : 0,
-    widths!,
-    streets!,
+    widths,
+    streets,
   );
   for (const batch of models ? treeBatches(grove.groups, models) : []) {
     group.add(batch);
