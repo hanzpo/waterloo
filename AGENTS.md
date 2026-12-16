@@ -5,7 +5,8 @@ A multiplayer WebGL 2 game of the University of Waterloo and the streets around 
 ## Layout
 
 - `src/` is flat. Files for one place share a prefix: `davis*` is the Davis Centre, `e3*` is Engineering 3. Suffixes: `-floor` walkable floors, doors and stairs; `-walls` collision lines; `-plan` room data; `-grade` outdoor ground height.
-- Many areas pass through these files. Keep edits small: `src/main.js`, `src/architecture.js`, `src/grounds.js`, `src/model-list.js`, `src/places.js`, `src/build.js`.
+- Many areas pass through these files. Keep edits small: `src/main.ts`, `src/architecture.ts`, `src/grounds.ts`, `src/model-list.ts`, `src/places.ts`, `src/build.ts`.
+- The code is strict TypeScript. Node and Vite strip the types, so use only syntax that erases: no enums and no parameter properties. Import with the full file name, such as `./plan.ts`. Shared types are in `src/types.ts`, `src/world.ts` and `worker/env.ts`.
 - `worker/` is the server. `models/` has the Blender scenes. `references/` has floor plans. `.refs/` is local scratch for downloads.
 - The city outside the hand-made area is generated from OpenStreetMap. A hand-made place replaces the generated one.
 
@@ -27,7 +28,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 ## Checks
 
 - Do not write new tests unless the user asks. Do not add back the per-building tests.
-- Before a merge, run `npm run build` and the check for the change: `npm run overlaps` for new geometry (coplanar faces), `npm run ground` for ground heights. CI runs `npm test`, `npm run overlaps` and `npm run build`.
+- Before a merge, run `npm run typecheck`, `npm run build` and the check for the change: `npm run overlaps` for new geometry (coplanar faces), `npm run ground` for ground heights. CI runs `npm run typecheck`, `npm test`, `npm run overlaps` and `npm run build`.
 - Do not open a browser or take screenshots to test unless the user asks. Think through the change, or write a short script against the scene. The user tests on staging.
 - Do not spend time on merge conflicts in tests.
 
@@ -48,7 +49,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - Never add or suggest TAA or any other temporal method.
 - The character randomizer gives different and normal looks.
 
-- Car crashes: `drive` in `src/driving.js` records each knock, `src/car-damage.js` turns knocks into a short list of dents, and the list alone sets how the car looks and drives. Share the list, never the mesh. The game of the driver, or of the player who hit a parked car, decides.
+- Car crashes: `drive` in `src/driving.ts` records each knock, `src/car-damage.ts` turns knocks into a short list of dents, and the list alone sets how the car looks and drives. Share the list, never the mesh. The game of the driver, or of the player who hit a parked car, decides.
 
 ## UI and copy
 
@@ -59,9 +60,9 @@ More than one agent works in this repo at the same time (Claude and one or two C
 
 ## Economy
 
-- Money changes only in `updateAccount` in `src/account.js`. The `Profile` Durable Object runs it for accounts, and the browser runs it for guests.
-- The browser sends what the player did, never a price or a balance. Prices are in the menus in `src/directory.js`. Pay and limits are in `src/economy.js`.
-- To add something to earn or buy, add an action to `actions` in `src/account.js`. `Profile` writes it to the `payments` table by itself.
+- Money changes only in `updateAccount` in `src/account.ts`. The `Profile` Durable Object runs it for accounts, and the browser runs it for guests.
+- The browser sends what the player did, never a price or a balance. Prices are in the menus in `src/directory.ts`. Pay and limits are in `src/economy.ts`.
+- To add something to earn or buy, add an action to `actions` in `src/account.ts`. `Profile` writes it to the `payments` table by itself.
 
 ## Live game
 
@@ -72,10 +73,10 @@ More than one agent works in this repo at the same time (Claude and one or two C
 ## Data rebuilds
 
 - Campus map: download the OSM bbox `-80.5535,43.464,-80.535,43.477` to `.refs/osm`, then run `python3 scripts/map.py`.
-- City tiles: use osmium to make `.refs/city.geojsonseq` from the Geofabrik Ontario extract (bbox `-80.625,43.415,-80.465,43.535`), run `node scripts/city.mjs .refs/city.geojsonseq`, then run `python3 scripts/city-streets.py`.
-- Outdoor steps: after you change outdoor stairs, run `node --max-old-space-size=12000 scripts/stair-steps.mjs`. Cars and walkers stand on the steps in `src/stair-steps.json`.
-- Street signs: after you add, move or remove a sign on a thin post, run `node --max-old-space-size=20000 scripts/street-signs.mjs`, then `scripts/sign-check.mjs` the same way. Cars can knock down only the signs in `src/street-signs.json`.
-- Characters: `npm install --no-save --no-package-lock --prefix scripts/characters @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@1.3.0 sharp@0.35.6`, then `node scripts/characters/build.mjs`.
+- City tiles: use osmium to make `.refs/city.geojsonseq` from the Geofabrik Ontario extract (bbox `-80.625,43.415,-80.465,43.535`), run `node scripts/city.ts .refs/city.geojsonseq`, then run `python3 scripts/city-streets.py`.
+- Outdoor steps: after you change outdoor stairs, run `node --max-old-space-size=12000 scripts/stair-steps.ts`. Cars and walkers stand on the steps in `src/stair-steps.json`.
+- Street signs: after you add, move or remove a sign on a thin post, run `node --max-old-space-size=20000 scripts/street-signs.ts`, then `scripts/sign-check.ts` the same way. Cars can knock down only the signs in `src/street-signs.json`.
+- Characters: `npm install --no-save --no-package-lock --prefix scripts/characters @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@1.3.0 sharp@0.35.6`, then `node scripts/characters/build.ts`.
 
 ## Talking to the user
 

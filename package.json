@@ -3,21 +3,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node scripts/mobile-campus.mjs",
+    "predev": "node scripts/mobile-campus.ts",
     "dev": "vite",
-    "prebuild": "node scripts/mobile-campus.mjs",
+    "prebuild": "node scripts/mobile-campus.ts",
     "build": "vite build",
+    "typecheck": "tsc",
+    "format": "prettier --write \"**/*.ts\"",
     "test": "node --test",
-    "inventory": "node scripts/asset-inventory.mjs",
-    "overlaps": "node scripts/overlaps.mjs --baseline scripts/overlaps-baseline.json",
-    "ground": "node scripts/ground-check.mjs",
+    "inventory": "node scripts/asset-inventory.ts",
+    "overlaps": "node scripts/overlaps.ts --baseline scripts/overlaps-baseline.json",
+    "ground": "node scripts/ground-check.ts",
     "deploy": "cf deploy",
-    "play": "node scripts/play.mjs",
-    "mobile": "node scripts/mobile.mjs",
-    "stream": "node scripts/stream.mjs",
-    "verify": "node scripts/verify.mjs",
-    "friends": "node scripts/friends.mjs",
-    "creator": "node scripts/creator.mjs"
+    "play": "node scripts/play.ts",
+    "mobile": "node scripts/mobile.ts",
+    "stream": "node scripts/stream.ts",
+    "verify": "node scripts/verify.ts",
+    "friends": "node scripts/friends.ts",
+    "creator": "node scripts/creator.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
@@ -26,9 +28,13 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.0.3",
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@types/node": "^24.19.5",
+    "@types/three": "^0.187.0",
     "cf": "^1.1.0",
     "playwright": "^1.66.0",
     "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
     "vite": "^8.4.2"
   }
 }

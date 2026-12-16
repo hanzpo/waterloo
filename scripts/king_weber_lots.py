@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def mask():
     rings = json.loads(subprocess.check_output([
         "node", "--input-type=module", "-e",
-        'import { lots, walks, slopes } from "./src/king-weber-grade.js";'
+        'import { lots, walks, slopes } from "./src/king-weber-grade.ts";'
         'console.log(JSON.stringify([...Object.values(lots), ...Object.values(walks),'
         'slopes.map(q => q[0])]))',
     ], cwd=ROOT))

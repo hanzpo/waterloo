@@ -1,0 +1,135 @@
+import type { Board, Car } from "./types.ts";
+import type { LoopVehicle } from "./road-types.ts";
+import { game, p } from "./game.ts";
+import { censor } from "./moderation.ts";
+import { releasePads } from "./pads.ts";
+import { followVehicle } from "./player-camera.ts";
+import { notify } from "./toast.ts";
+import { tone } from "./tones.ts";
+
+function whenReady(act: () => void) {
+  if (game.network.ready()) act();
+  else notify("Connecting to the server");
+}
+
+function takeWheel() {
+  releasePads();
+  followVehicle();
+  game.network.flush();
+  tone(154, 0.2, 0.032, "triangle");
+}
+
+export const drive = (car: Car) =>
+  whenReady(() => {
+    if (game.world.fleet.enter(p, car)) takeWheel();
+  });
+
+export const ride = (board: Board) =>
+  whenReady(() => {
+    p.mount(board);
+    if (p.board !== board) return;
+    game.network.flush();
+    tone(760, 0.22);
+    if (board.kind === "bike" && !board.moved) {
+      board.moved = true;
+      board.batch!.userData.setParked?.(board.index, false);
+    }
+  });
+
+// Turns a car in the traffic into a car that a player can drive.
+function claimTraffic(
+  car: LoopVehicle,
+  claim: (others: ReturnType<typeof everyoneOutside>) => Car | null | undefined,
+) {
+  const { network, traffic } = game;
+  traffic.take(car);
+  const mine = claim(everyoneOutside());
+  if (mine) network.stealTraffic(traffic.plan.vehicles.indexOf(car), mine);
+  else car.gone = false;
+  return mine;
+}
+const everyoneOutside = () => [...game.network.everyone.values()];
+
+export const stealTraffic = (parked: LoopVehicle) =>
+  whenReady(() => {
+    if (
+      claimTraffic(parked, (others) =>
+        game.world.fleet.hijack(p, parked, others),
+      )
+    )
+      takeWheel();
+  });
+// The player's own car hit this one, so it becomes a car in the fleet.
+export const knockTraffic = (car: LoopVehicle) =>
+  claimTraffic(car, (others) => game.world.fleet.swap(p, car, others));
+
+// The server decides who has a vehicle. This is the one that the player
+// asked for and has no answer about yet.
+let asked = -1;
+export const steal = (car: Car) =>
+  whenReady(() => {
+    asked = car.id;
+    game.network.steal(car.id);
+  });
+
+// True if this player had to get off.
+export function refused(id: number) {
+  const riding = p.car?.id === id || p.board?.code === id;
+  if (riding || asked === id) notify("Someone else has it");
+  asked = -1;
+  if (!riding) return false;
+  if (p.car) game.world.fleet.leave(p, true);
+  else p.place(p.x, p.z, p.angle, p.y);
+  releasePads();
+  return true;
+}
+export function yours(id: number) {
+  const { fleet } = game.world;
+  asked = -1;
+  if (!fleet.snatch(p, fleet.cars[id])) return false;
+  takeWheel();
+  return true;
+}
+export function stolen(name: string, id: number) {
+  if (p.car?.id !== id) return;
+  game.world.fleet.leave(p, true);
+  releasePads();
+  notify(censor(name) + " stole your car");
+}
+
+// Like GTA, asking to get out while moving brakes first and then gets out.
+// The brake stays on until the vehicle stands still.
+let exit: "none" | "braking" | "stopping" = "none";
+
+const slowEnough = () => p.speed < (p.car ? 0.45 : 1.5);
+
+function leave() {
+  if (!p.car) return p.park();
+  game.network.flush();
+  if (!game.world.fleet.leave(p))
+    return notify("The door is blocked. Park somewhere open.");
+  releasePads();
+  tone(117, 0.12, 0.049, "triangle");
+}
+export function getOut() {
+  if (slowEnough()) leave();
+  else exit = "braking";
+}
+// Returns true while the vehicle must brake for the player.
+export function brakeToLeave() {
+  if (exit === "braking") {
+    if (!p.car && !p.board) exit = "none";
+    else if (slowEnough()) {
+      exit = "stopping";
+      leave();
+    }
+  }
+  if (p.speed < 0.1 && exit === "stopping") exit = "none";
+  return exit !== "none";
+}
+
+export function horn() {
+  if (!p.car || p.car.entry) return;
+  tone(392, 0.32, 0.05, "sawtooth");
+  tone(466, 0.32, 0.04, "sawtooth");
+}

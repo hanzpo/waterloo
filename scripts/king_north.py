@@ -632,7 +632,7 @@ def approaches(scene, result):
 
 
 def apply(district, result, encode):
-    scene = json.loads(subprocess.check_output(["node", "scripts/street-source.mjs", "--king-north"]))
+    scene = json.loads(subprocess.check_output(["node", "scripts/street-source.ts", "--king-north"]))
     king_highway.apply(scene, result)
     approaches(scene, result)
     detail().apply(scene, district, result, encode)
