@@ -1,5 +1,6 @@
 import {
   Vector3,
+  Quaternion,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -57,6 +58,26 @@ function dancer(lib, rig) {
     horizontal = new Vector3();
   const firstArm = lib.bones.indexOf("shoulder_L"),
     lastArm = lib.bones.indexOf("hand_R");
+  const running = lib.clips.get("runFree"),
+    firstLeg = lib.bones.indexOf("thigh_L"),
+    turn = new Quaternion(),
+    pelvis = new Quaternion();
+  function stride(state, held) {
+    const { step, heading, speed } = state;
+    const w = smoothstep(speed, 0.35, 2.1);
+    if (!w) return;
+    lib.sample(reserve, running, step % running.duration, false, null, heading);
+    const q = pose.joints;
+    // Keep the chest and hands facing the pass as the hips follow the cut.
+    pelvis.copy(q[0]).slerp(reserve.joints[0], w);
+    turn.copy(pelvis).invert().multiply(q[0]);
+    q[1].premultiply(turn);
+    q[0].copy(pelvis);
+    for (let i = firstLeg; i < q.length; i++) q[i].slerp(reserve.joints[i], w);
+    const lift = w * (reserve.root.y - pose.root.y);
+    pose.root.y += lift;
+    if (held) pose.ball.y += lift * smoothstep(pose.ball.y, 0.13, 0.6);
+  }
   function center(out, data, t, angle) {
     if (data.speed) {
       horizontal
@@ -93,12 +114,15 @@ function dancer(lib, rig) {
             ? carryDribble(last, t, source, clipData)
             : null;
         footwork =
+          state.step == null &&
           !clipData.speed &&
           !clipData.travel &&
           !(clipData.spin && source?.speed) &&
           mode !== "jump";
         impact = clipData.bounces?.find((time) => time >= t) ?? Infinity;
         blend = last ? blendTime(clipData, mode) : 0;
+        if (mode === "receive")
+          blend = Math.min(blend, Math.max(0.06, clipData.receive - t - 0.035));
         elapsed = 0;
       }
       lib.sample(pose, clipData, Math.max(0, t), flip, null, angle);
@@ -160,6 +184,7 @@ function dancer(lib, rig) {
             sound("floor", clipData.impacts[i]);
         }
       }
+      if (state.step != null) stride(state, held);
       last = state;
       const [wx, wz] = court.point(x, z);
       rig.root.position.set(wx, court.y, wz);
@@ -173,8 +198,38 @@ function dancer(lib, rig) {
 }
 
 export function unpack(row) {
-  const [id, team, number, x, z, angle, clip, t, flip, mode, seq] = row;
-  return { id, team, number, x, z, angle, clip, t, flip: !!flip, mode, seq };
+  const [
+    id,
+    team,
+    number,
+    x,
+    z,
+    angle,
+    clip,
+    t,
+    flip,
+    mode,
+    seq,
+    step,
+    heading,
+    speed,
+  ] = row;
+  return {
+    id,
+    team,
+    number,
+    x,
+    z,
+    angle,
+    clip,
+    t,
+    flip: !!flip,
+    mode,
+    seq,
+    step,
+    heading,
+    speed,
+  };
 }
 
 export async function courtView(scene, audio) {
@@ -290,6 +345,13 @@ export async function courtView(scene, audio) {
           state.angle =
             from.angle + u * Math.atan2(Math.sin(delta), Math.cos(delta));
           if (from.seq === to.seq) {
+            if (from.step != null && to.step != null) {
+              state.step = lerp(from.step, to.step, u);
+              state.speed = lerp(from.speed, to.speed, u);
+              const yaw = to.heading - from.heading;
+              state.heading =
+                from.heading + u * Math.atan2(Math.sin(yaw), Math.cos(yaw));
+            }
             if (to.t >= from.t) state.t = lerp(from.t, to.t, u);
             else {
               const length = lib.clips.get(to.clip).duration;

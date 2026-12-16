@@ -101,7 +101,10 @@ export function pickup({
   }
   function action(key, number) {
     if (!match || panel.open || match.phase !== "live") return;
-    if (shootKeys.includes(key) && match.owner === network.id()) {
+    if (
+      shootKeys.includes(key) &&
+      (match.owner === network.id() || match.pass === network.id())
+    ) {
       if (held) return;
       pressed = performance.now();
       held = key;
@@ -227,7 +230,7 @@ export function pickup({
             board = scoreboard(me, action, release, pause);
           }
           match = data;
-          if (data.owner !== me) held = "";
+          if (data.owner !== me && data.pass !== me) held = "";
           lastFrame = now;
           board.update(data, player);
         }
