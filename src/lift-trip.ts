@@ -89,6 +89,7 @@ export function walkPassenger(
   p.stride += (p.speed * dt) / Player.strideLength(p.speed);
   p.time += dt;
   p.boost = Math.max(0, p.boost - dt);
+  p.pushX = p.pushZ = 0;
   const focus = p.speed > 0.22 ? Math.atan2(p.vx, p.vz) : sample.heading;
   p.angle += delta(p.angle, focus) * (1 - Math.exp(-dt * 12));
   p.change(p.speed > 0.08 ? "walk" : "idle");

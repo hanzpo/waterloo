@@ -1,7 +1,6 @@
 import type { Peer } from "./multiplayer.ts";
 import type { CanvasTexture, Group, MeshBasicMaterial } from "three";
 import type { Tone } from "./lift-trip.ts";
-import { clamp } from "./scalar.ts";
 import type { Player } from "./motion.ts";
 import type { World } from "./world.ts";
 import { Build, textures as t, PI } from "./build.ts";
@@ -13,8 +12,7 @@ import {
   publicFloors,
   directory,
 } from "./library-floor.ts";
-import { canRide, followRiders, trip } from "./lift-trip.ts";
-import { delta } from "./motion.ts";
+import { canRide, followRiders, trip, walkPassenger } from "./lift-trip.ts";
 const steel = 0xb1aca6,
   jamb = 0x756d64;
 function car() {
@@ -245,20 +243,7 @@ export function libraryLift(world: World) {
     doors[from][slot](a.origin);
     doors[to][slot](a.destination);
     cabin.move(a.y, z, a.door, closestFloor(a.y));
-    const x = liftX + a.u;
-    p.vx = (x - p.x) / dt;
-    p.vz = (z + a.v - p.z) / dt;
-    p.x = x;
-    p.z = z + a.v;
-    p.y = a.y;
-    p.speed = Math.hypot(p.vx, p.vz);
-    p.stride += (p.speed * dt) / 1.58;
-    p.time += dt;
-    p.boost = Math.max(0, p.boost - dt);
-    p.angle +=
-      delta(p.angle, p.speed > 0.24 ? Math.atan2(p.vx, p.vz) : a.heading) *
-      clamp(dt * 12, 0, 1);
-    p.change(p.speed > 0.08 ? "walk" : "idle");
+    walkPassenger(p, dt, liftX + a.u, z + a.v, a);
     s!.camera = a;
     if (s!.time >= path.duration) cancel();
   }
