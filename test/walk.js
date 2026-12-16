@@ -18,7 +18,7 @@ export function walkBothWays(walls, route, initial = 0, doors) {
       }
       p.step(
         1 / 90,
-        { x: 0, y: 5.1 / 7.2, run: true },
+        { x: 0, y: 1, run: true },
         Math.atan2(p.x - x, p.z - z),
         walls,
         false,
