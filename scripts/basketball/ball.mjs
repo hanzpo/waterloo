@@ -109,7 +109,7 @@ function frameOf(body, pose) {
   };
 }
 
-function secure(meta, frame, time, hands) {
+function secure(meta, frame, time, hands, gather) {
   const { release, receive, group } = meta;
   const id = meta.finish ?? meta.id;
   const shootingHand = meta.shootingHand ?? "R";
@@ -132,6 +132,8 @@ function secure(meta, frame, time, hands) {
     : smoothstep(time, receive - 0.19, receive - 0.02);
   const hold = receive == null && release == null ? 1 : exit;
   const center = mid(L, R).lerp(frame[shootingHand], one);
+  const scoop =
+    id === "scoop" ? 1 - smoothstep(Math.abs(time - receive), 0.02, 0.34) : 0;
   const high = smoothstep(center.y, head.y - 0.06, head.y + 0.35);
   center
     .addScaledVector(face, 0.131 - high * 0.042)
@@ -146,6 +148,18 @@ function secure(meta, frame, time, hands) {
       0.91,
     );
   }
+  if (scoop)
+    center.lerp(
+      frame.root
+        .clone()
+        .addScaledVector(face, 0.44)
+        .setY(radius + 0.085),
+      scoop,
+    );
+  if (gather && time >= gather.at) {
+    const drop = smoothstep(time, gather.at, meta.landing + 0.27);
+    center.copy(gather.high).lerp(gather.low, drop).add(frame.root);
+  }
   if (dunk) {
     center.z = Math.max(center.z, frame.root.z + 0.416 * force);
     center.z -= high * (1 - force) * 0.054;
@@ -155,7 +169,8 @@ function secure(meta, frame, time, hands) {
   const body = chest.clone().lerp(head, level);
   const projection = center.clone().sub(body).dot(face);
   const separation =
-    0.285 * (1 - smoothstep(center.y, head.y + 0.13, head.y + 0.32));
+    (0.285 - 0.19 * scoop) *
+    (1 - smoothstep(center.y, head.y + 0.13, head.y + 0.32));
   if (projection < separation)
     center.addScaledVector(face, separation - projection);
   const jump = id === "jumper" || id === "pullup";
@@ -560,6 +575,21 @@ export function solveBall(body, take) {
   meta.ball = true;
   const hands = sides.map((s) => handRig(body, s));
   const frames = poses.map((pose) => frameOf(body, pose));
+  let gather;
+  if (meta.rebound) {
+    // Bring the ball into the chest as the legs absorb the landing.
+    // A straight arm sweep sends it through the entire arc of the wrists.
+    const peak = Math.round(((meta.takeoff + meta.landing) * meta.fps) / 2);
+    const offset = (i) => {
+      body.write(poses[i]);
+      return secure(meta, frames[i], i / meta.fps, hands).sub(frames[i].root);
+    };
+    gather = {
+      at: peak / meta.fps,
+      high: offset(peak),
+      low: offset(poses.length - 1),
+    };
+  }
   const track = contacts?.length ? dribble(take, frames) : null;
   poses.forEach((pose, i) => {
     body.write(pose);
@@ -573,7 +603,7 @@ export function solveBall(body, take) {
         )
       : 1;
     let center;
-    if (!track || free < 1) center = secure(meta, frame, time, hands);
+    if (!track || free < 1) center = secure(meta, frame, time, hands, gather);
     if (track && free > 0) {
       const before = free < 1 ? body.read() : null;
       if (before) body.write(pose);

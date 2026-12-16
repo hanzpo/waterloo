@@ -198,7 +198,7 @@ function dancer(lib, rig) {
           mode !== "jump";
         impact = clipData.bounces?.find((time) => time >= t) ?? Infinity;
         blend = last ? blendTime(clipData, mode) : 0;
-        if (mode === "receive")
+        if (mode === "receive" || mode === "recover")
           blend = Math.min(blend, Math.max(0.06, clipData.receive - t - 0.035));
         if (
           held &&

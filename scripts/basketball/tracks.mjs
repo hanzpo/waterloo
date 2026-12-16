@@ -51,6 +51,8 @@ for (const id of [
   "bounce",
   "overhead",
   "catch",
+  "catchLow",
+  "scoop",
   "catchLead",
   "catchTurn",
   "catchRun",

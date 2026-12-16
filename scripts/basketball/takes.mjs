@@ -123,6 +123,16 @@ export const film = [
     pass: true,
   },
   {
+    id: "catchLow",
+    title: "Gather a bounce pass",
+    source: "s5",
+    first: 12,
+    receive: 25,
+    last: 38,
+    heading: -51,
+    pass: true,
+  },
+  {
     id: "catchLead",
     title: "Catch on the lead step",
     source: "s8",

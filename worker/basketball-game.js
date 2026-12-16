@@ -19,6 +19,8 @@ const speedOf = (p) => Math.hypot(p.vx, p.vz);
 const stride = tracks.runFree.duration;
 const gaitTime = (clip, t) => t + (clip.endsWith("R") ? stride / 2 : 0);
 const passes = ["pass", "chest", "bounce", "overhead"];
+const gatherLead = 0.25;
+const slowReach = (t) => (1 - Math.exp(-14 * t)) / 14;
 const handles = ["skill", "quick", "switch", "wrap", "split", "102_11"];
 const shots = ["shoot", "bank", "layup", "dunk", "pullup"];
 
@@ -196,6 +198,7 @@ export class PickupGame {
   score = [0, 0];
   ball = new Vector3();
   palm = new Vector3();
+  future = new Vector3();
   sounds = [];
   constructor(court, roster, practice = false) {
     this.court = court;
@@ -274,15 +277,18 @@ export class PickupGame {
       vz = running ? to.vz : 0;
     const heading = running ? Math.atan2(vx, vz) : face(to, this.rim(to.team));
     const side = wrap(face(to, from) - heading);
-    const clip = running
-      ? side > 0.35
-        ? "catchLead"
-        : "catchRun"
-      : side < -0.1 || type === "overhead"
-        ? "catchHigh"
-        : side > 1.04
-          ? "catchTurn"
-          : "catch";
+    const clip =
+      type === "bounce"
+        ? "catchLow"
+        : running
+          ? side > 0.35
+            ? "catchLead"
+            : "catchRun"
+          : side < -0.1 || type === "overhead"
+            ? "catchHigh"
+            : side > 1.04
+              ? "catchTurn"
+              : "catch";
     const grip = tracks[clip].hand;
     const target = { clip };
     let flight;
@@ -360,6 +366,7 @@ export class PickupGame {
     this.side = p.team;
     if (reason) this.say(reason);
     this.sounds.push(["catch"]);
+    if (p.mode === "recover") p.mode = "receive";
     if (p.mode === "receive") return;
     if (p.mode === "jump") {
       if (p.clip === "rebound") p.mode = "board";
@@ -699,6 +706,22 @@ export class PickupGame {
     p.t += dt;
     const track = tracks[p.clip];
     const a = p.action;
+    if (p.mode === "recover") {
+      if (this.owner || this.flight?.to || before > track.receive + 0.06) {
+        p.mode = "";
+        p.action = null;
+        this.locomotion(p, dt);
+        return;
+      }
+      const turn = wrap(a.facing - p.angle);
+      const rate = turnRate(turn) * dt;
+      p.angle += clamp(turn, -rate, rate);
+      p.x += slowReach(dt) * p.vx;
+      p.z += slowReach(dt) * p.vz;
+      p.vx *= Math.exp(-14 * dt);
+      p.vz *= Math.exp(-14 * dt);
+      return;
+    }
     if (p.mode === "jump" || p.mode === "board" || p.mode === "reach") {
       const planted =
         p.mode === "reach" || before < track.takeoff || before >= track.landing;
@@ -1050,6 +1073,12 @@ export class PickupGame {
     if (f.t < 0.24 || (this.ball.y > y && this.ball.y > 1.6)) return;
     let best = null,
       distance = Infinity;
+    let gather = null,
+      miss = Infinity;
+    const predicted = flight.sample(this.future, f.t + gatherLead);
+    const low =
+      predicted.y < 0.61 ? "scoop" : predicted.y < 1.02 ? "catchLow" : "catch";
+    const grip = tracks[low].hand;
     for (const p of this.players) {
       const jump = jumpHeight(p);
       const d = gap(p, this.ball);
@@ -1057,14 +1086,47 @@ export class PickupGame {
         p.mode &&
         p.mode !== "jump" &&
         p.mode !== "reach" &&
+        p.mode !== "recover" &&
         !(p.mode === "shot" && p.t > tracks[p.clip].landing)
       )
         continue;
-      const active = jump > 0 || p.mode === "reach";
-      if (active) {
-        if (palm(this.palm, p).distanceTo(this.ball) > 0.51) continue;
-      } else if (d > 0.57 || this.ball.y > 1.42) continue;
-      const rank = d - (active ? 0.4 : 0);
+      let rank;
+      if (jump > 0 || p.mode === "reach") {
+        const contact = palm(this.palm, p).distanceTo(this.ball);
+        if (contact > 0.34) continue;
+        rank = contact - 0.4;
+      } else if (p.mode === "recover") {
+        if (p.t < tracks[p.clip].receive) continue;
+        rank = hand(p).distanceTo(this.ball);
+        if (rank > 0.39) continue;
+      } else {
+        // Reach for the projected bounce. The ball stays live until
+        // a hand actually gets there, so a jumper can still win it.
+        if (
+          p.mode === "jump" ||
+          d > 2.45 ||
+          predicted.y > 1.46 ||
+          f.t + gatherLead >= flight.duration
+        )
+          continue;
+        const target = {
+          clip: low,
+          x: p.x + p.vx * slowReach(gatherLead),
+          z: p.z + p.vz * slowReach(gatherLead),
+        };
+        if (gap(target, predicted) > 0.85) continue;
+        const delta = wrap(
+          face(target, predicted) - Math.atan2(grip[0], grip[2]) - p.angle,
+        );
+        const bound = turnRate(delta) * gatherLead;
+        target.angle = p.angle + clamp(delta, -bound, bound);
+        const error = hand(target).distanceTo(predicted);
+        if (error < 0.34 && error < miss) {
+          gather = { player: p, facing: target.angle };
+          miss = error;
+        }
+        continue;
+      }
       if (rank >= distance) continue;
       best = p;
       distance = rank;
@@ -1074,6 +1136,11 @@ export class PickupGame {
         best,
         f.loose && f.points == null ? "Recovery" : "Rebound",
       );
+    else if (gather && !this.players.some((p) => p.mode === "recover")) {
+      const { player, facing } = gather;
+      play(player, low, tracks[low].receive - gatherLead, false, "recover");
+      player.action = { facing };
+    }
   }
   step(dt) {
     this.time += dt;

@@ -168,6 +168,12 @@ export function videoTakes(body, moves, passStep) {
         }
       }
       poseFromVideo(body, p, move);
+      if (id === "dunk") {
+        const across = point(body.bones.thigh_L).sub(point(body.bones.thigh_R));
+        body.bones.hips.quaternion.premultiply(
+          yaw(0.79 * Math.atan2(across.z, across.x)),
+        );
+      }
       const hip = body.bones.hips.position;
       hip.y = -floor(body);
       const feet = mid(point(body.bones.foot_L), point(body.bones.foot_R));

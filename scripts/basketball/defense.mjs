@@ -108,5 +108,34 @@ export function defense(body, takes) {
       poses,
     };
   }
-  return [reach("L"), reach("R"), jump("L"), jump("R"), jump()];
+  function scoop() {
+    const low = get("102_28"),
+      reach = get("102_21");
+    const poses = [];
+    for (let i = 0; i <= 60; i++) {
+      const p = faceForward(body, sample(low.poses, 60 + i - 23));
+      const hands = faceForward(body, sample(reach.poses, 169 + i - 23));
+      const target = at(hold, i / fps);
+      const secure = smoothstep(i, 23, 58);
+      p.root.y = lerp(target.root.y, p.root.y, 1.59 * (1 - secure));
+      p.joints.forEach((q, j) => {
+        const name = body.parts[j].name;
+        if (arm.test(name)) q.copy(hands.joints[j]);
+        else if (/^(spine|chest)/.test(name)) q.slerp(hands.joints[j], 0.48);
+        q.slerp(target.joints[j], secure);
+      });
+      poses.push(p);
+    }
+    return {
+      meta: {
+        id: "scoop",
+        title: "Recover a loose ball",
+        group: "Defense",
+        fps,
+        receive: 23 / fps,
+      },
+      poses,
+    };
+  }
+  return [reach("L"), reach("R"), jump("L"), jump("R"), jump(), scoop()];
 }

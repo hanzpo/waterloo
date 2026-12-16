@@ -132,6 +132,53 @@ const plays = [
       [4.65, "jump"],
     ],
   },
+  {
+    name: "Bounce pass",
+    end: 3.7,
+    who: 2,
+    angle: 2.1,
+    ref: "s5",
+    offset: -0.7,
+    positions: { 0: [2, -1], 2: [-4, 1] },
+    keys: [[0.14, "bounce", 0]],
+  },
+  {
+    name: "Sprint into a dunk",
+    end: 4.1,
+    angle: 1.57,
+    ref: "s5",
+    offset: -1.14,
+    positions: { 0: [-0.52, 4.5] },
+    keys: [
+      [0.2, "sprint"],
+      [1.28, "shoot"],
+      [1.95, "release"],
+      [2.45, "stop"],
+    ],
+  },
+  {
+    name: "Recover a loose ball",
+    end: 4.75,
+    who: 2,
+    angle: 1.15,
+    positions: { 0: [-1, 4.7], 2: [-3.38, 7.36] },
+    keys: [
+      [0.3, "shoot", 0],
+      [0.95, "release", 0],
+    ],
+  },
+  {
+    name: "Two-hand rebound",
+    end: 4.3,
+    who: 2,
+    angle: 1.15,
+    positions: { 0: [-1, 4.7], 2: [-2.18, 9.15] },
+    keys: [
+      [0.3, "shoot", 0],
+      [0.95, "release", 0],
+      [2.58, "jump"],
+    ],
+  },
 ];
 const goals = {
   back: [0, -1],
@@ -168,6 +215,10 @@ async function record(path, version) {
     return bone;
   });
   for (const [index, { end, who = 0, keys, positions }] of plays.entries()) {
+    let seed = 37;
+    const random = Math.random;
+    const roll = () =>
+      (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
     const game = new PickupGame(court, roster);
     game.phase = "live";
     const start = [
@@ -195,7 +246,9 @@ async function record(path, version) {
           );
       }
       if (i % 4 === 0) game.input(who, "move", ...goal);
+      Math.random = roll;
       game.step(1 / fps);
+      Math.random = random;
       if (i % 3 === 0) view.push(game.frame(), t * 1000, true);
       view.update(1 / fps, t * 1000, who, rig, peers, false);
       const player = game.players[who];

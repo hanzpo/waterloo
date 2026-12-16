@@ -75,7 +75,9 @@ function makePlay(
   const launch = passer.at(clip.release).ball.clone();
   play.events.push({ time: clip.release, type: "release" });
   if (clip.group === "Passing") {
-    const receive = library.clips.get(catchId ?? "catch");
+    const receive = library.clips.get(
+      catchId ?? (id === "bounce" ? "catchLow" : "catch"),
+    );
     const stance = receiveStance(to, from, rim, live ? undefined : !flip);
     const receiver = take(
       library,
@@ -225,7 +227,12 @@ export class Basketball {
     }
     this.begin(
       {
-        id: clip.receive ? "chest" : id,
+        id:
+          id === "catchLow" || id === "scoop"
+            ? "bounce"
+            : clip.receive
+              ? "chest"
+              : id,
         catchId: clip.receive ? id : undefined,
         from,
         to,
