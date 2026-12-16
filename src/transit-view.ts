@@ -1,99 +1,12 @@
 import type { Bus } from "./road-types.ts";
 import type { BusRide, TrainRide } from "./types.ts";
-import { clamp } from "./scalar.ts";
 import type { Walls, Player } from "./motion.ts";
 import type { PerspectiveCamera } from "three";
 import { Vector3 } from "three";
+import { clamp } from "./scalar.ts";
 import { damp, delta } from "./motion.ts";
 import { ionLengths } from "./ion-model.ts";
-import { highwayLevel, highwayPoint } from "./king-highway.ts";
-import { bridgeLevel } from "./university-bridge.ts";
-import { skyY } from "./skywalk-floor.ts";
-import { weberDeck, weberPoint } from "./weber-bridge.ts";
-
-// Leave enough distance to line up with the road or tracks before the
-// vehicle goes under a low span, even with a long side view in portrait.
-function approach(
-  point: (value0: number[]) => [number, number],
-  allowance: number,
-) {
-  const [x, z] = point([0, 0]);
-  const [u, v] = point([0, 1]);
-  const dx = u - x,
-    dz = v - z;
-  return (a: number, b: number) => {
-    const along = (a - x) * dz - (b - z) * dx;
-    if (Math.abs(along) > 85) return Infinity;
-    return Math.abs((a - x) * dx + (b - z) * dz) - allowance;
-  };
-}
-const weberApproach = approach(weberPoint, 51);
-const highwayApproach = approach(highwayPoint, 48);
-
-function approachGap({ x, z }: { x: number; z: number }, bus: Bus | undefined) {
-  if (z < -1400) return bus ? highwayApproach(x, z) : weberApproach(x, z);
-  if (x < 210 || x > 480 || z < -110 || z > 406) return Infinity;
-  return bus
-    ? Math.hypot(x - 376, z - 260) - 29
-    : Math.hypot(x - 340, z - 22) - 57;
-}
-
-function ceiling(origin: Vector3, sin: number, cos: number, reach: number) {
-  const { x, y, z } = origin;
-  let deck: (x: number, z: number, h: number) => number | undefined;
-  if (z < -1820 && x > 965 && x < 1515) deck = weberDeck;
-  else if (z < -1400 && x > 1900 && x < 2530) deck = highwayLevel;
-  else if (z > -105 && z < 390 && x > 185 && x < 510)
-    deck = z > 135 ? bridgeLevel : skyY;
-  else return Infinity;
-  let maximum = Infinity;
-  for (let d = -14; d < reach + 14; d += 0.5) {
-    const level = deck(x + sin * d, z + cos * d, 10);
-    if (level! > y + 1.6) {
-      const gap = Math.max(0, -d, d - reach);
-      maximum = Math.min(maximum, level! - y - 1.4 + 0.031 * gap * gap);
-    }
-  }
-  return maximum;
-}
-
-// Small posts can pass through the line of sight without pulling the
-// camera forward. Keep the eye itself clear of them.
-function clearReach(
-  walls: Walls,
-  origin: Vector3,
-  sin: number,
-  cos: number,
-  span: number,
-  rise: number,
-) {
-  for (let d = 0.5; d < span + 0.5; d += 0.7) {
-    const x = origin.x + sin * d,
-      z = origin.z + cos * d;
-    const y = origin.y + (rise * d) / span;
-    for (const wall of walls.near(x, z)) {
-      if (
-        !wall.high ||
-        wall.water ||
-        wall.vehicle ||
-        y < wall.lowY ||
-        y > wall.highY
-      )
-        continue;
-      const length = wall.dx * wall.dx + wall.dz * wall.dz;
-      if (length < 0.0001 && wall.r < 0.8) continue;
-      const u = x - wall.x,
-        v = z - wall.z;
-      const t = clamp((u * wall.dx + v * wall.dz) / (length || 1), 0, 1);
-      if (
-        (u - t * wall.dx) ** 2 + (v - t * wall.dz) ** 2 <
-        (wall.r + 0.42) ** 2
-      )
-        return Math.max(0.1, d - 0.67);
-    }
-  }
-  return span;
-}
+import { approachGap, ceiling, clearReach, roofAt } from "./transit-sight.ts";
 
 export function transitView() {
   const focus = new Vector3();
@@ -104,6 +17,18 @@ export function transitView() {
   const eye = { x: 0, y: 0, z: 0, overCars: true };
   const aim = new Vector3(),
     offset = new Vector3();
+  // The line of sight that the last sweep settled on.
+  const shot = {
+    n: 0,
+    sin: 0,
+    cos: 0,
+    clear: 0,
+    span: 0,
+    rise: 0,
+    limit: 0,
+    horizontal: 0,
+    vertical: 0,
+  };
   let ride: BusRide | TrainRide | null,
     yaw: number | undefined,
     pitch: number,
@@ -223,11 +148,7 @@ export function transitView() {
       eye.x = focus.x + distance * flat * sin;
       eye.y = focus.y + distance * up;
       eye.z = focus.z + distance * flat * cos;
-      const roof =
-        weberDeck(eye.x, eye.z) ??
-        highwayLevel(eye.x, eye.z, 10) ??
-        bridgeLevel(eye.x, eye.z, 10) ??
-        skyY(eye.x, eye.z, 10);
+      const roof = roofAt(eye.x, eye.z);
       if (roof! > focus.y + 1.6 && eye.y > roof! - 1.38) return;
       if (
         near &&
@@ -278,6 +199,140 @@ export function transitView() {
     return (360 / Math.PI) * Math.atan(Math.tan((base * Math.PI) / 360) * zoom);
   }
 
+  // Point the view at the middle of the vehicle. Returns its heading.
+  function centre(p: Player, bus: Bus | undefined) {
+    if (bus) {
+      focus.copy(bus.mesh!.root.position);
+      focus.y += 1.7;
+      return bus.angle;
+    }
+    const { direction, model } = p.ion!.trip;
+    const { cars } = model!;
+    const a = cars[0].position,
+      b = cars[4].position;
+    focus.set(0, 0, 0);
+    for (const car of cars) focus.add(car.position);
+    focus.divideScalar(cars.length);
+    focus.y += 1.95;
+    return Math.atan2(a.x - b.x, a.z - b.z) + (direction < 0 ? Math.PI : 0);
+  }
+
+  // Project each section separately. The cabs swing out on the King bend.
+  function outline(p: Player, bus: Bus | undefined) {
+    const cars = p.ion?.trip.model!.cars!;
+    let n = 0;
+    for (let i = 0; i < (bus ? 1 : cars.length); i++) {
+      const body = bus ? bus.mesh!.root : cars[i];
+      const end = (bus ? bus.length : ionLengths[i]) / 2;
+      const side = bus ? bus.width / 2 : 1.335;
+      const roof = bus?.height ?? 3.86;
+      for (let j = 0; j < 8; j++) {
+        const corner = bounds[n++];
+        corner.set(j & 1 ? side : -side, j & 2 ? roof : 0, j & 4 ? end : -end);
+        corner.applyQuaternion(body.quaternion).add(body.position).sub(focus);
+      }
+    }
+    return n;
+  }
+
+  // Use both halves of the cab change to turn. A narrow screen needs
+  // more clearance over the buildings when all five cars are broadside.
+  function wantedPitch(
+    trip: TrainRide["trip"] | undefined,
+    swing: number,
+    aspect: number,
+  ) {
+    if (!trip) return 0.33;
+    if (!swing) return 0.245;
+    const arc = Math.sin(Math.min(Math.abs(swing) * 1.65, Math.PI / 2));
+    const rise = trip.stop === "conestoga" ? 0.15 : 1.1;
+    return 0.245 + arc * clamp(2.6 - aspect * 1.33, 0, rise);
+  }
+
+  // Turn toward the view from behind. A view that the player let go of is
+  // free until it is back there.
+  function swingBehind(behind: number, elevation: number, dt: number) {
+    const pan = 1.45 * dt;
+    const turn = delta(yaw!, behind);
+    yaw! += clamp(turn * (1 - Math.exp(-6 * dt)), -pan, pan);
+    pitch = damp(pitch, elevation, 4, dt);
+    return Math.abs(turn) > 0.02 || Math.abs(pitch - elevation) > 0.02;
+  }
+
+  // Move the eye in along the boom until nothing is around it.
+  function pullIn(
+    walls: Walls,
+    sin: number,
+    cos: number,
+    clear: number,
+    height: number,
+  ) {
+    eye.y = focus.y + height;
+    do {
+      eye.x = focus.x + sin * clear;
+      eye.z = focus.z + cos * clear;
+      clear -= 0.32;
+    } while (clear > 0.1 && walls.resolve(eye, 0.25, true));
+  }
+
+  // The player aims the view. Walls only shorten the arm, so the view stays on
+  // the cursor.
+  function holdView(
+    walls: Walls,
+    from: number | undefined,
+    manual: boolean,
+    dt: number,
+  ) {
+    const { n, span, rise, limit } = shot;
+    let { sin, cos, clear } = shot,
+      open = clear / span;
+    if (!manual && open < arm - 1.6 * dt) {
+      // Come in close before swinging past the corner of a building.
+      yaw = from;
+      sin = Math.sin(yaw!);
+      cos = Math.cos(yaw!);
+      clear = clearReach(walls, focus, sin, cos, span, rise);
+      arm = open = Math.min(arm - 1.6 * dt, clear / span);
+    }
+    arm = Math.min(open, damp(arm, open, manual ? 8 : 3, dt));
+    clear = span * arm;
+    const height = Math.min(limit, rise * arm);
+    const over = roofOver(n, sin * clear, cos * clear) - height;
+    raise = damp(raise, Math.max(0, over), 12, dt);
+    pullIn(walls, sin, cos, clear, Math.min(limit, height + raise));
+    aim.copy(eye).sub(focus);
+    lift = aim.y;
+    reach = Math.hypot(aim.x, aim.z);
+    near = true;
+  }
+
+  // The view follows on its own. Where the arm is short, look down from higher
+  // so that the vehicle still fits.
+  function trail(walls: Walls, follow: boolean, close: boolean, dt: number) {
+    const { n, sin, cos, span, rise, limit, horizontal, vertical } = shot;
+    const clear = Math.min(
+      shot.clear,
+      damp(reach ?? shot.clear, shot.clear, 8, dt),
+    );
+    reach = clear;
+    let height = rise;
+    if (clear < span * (follow ? 0.8 : 0.96) && limit > rise) {
+      for (let i = 0; i < 5; i++) {
+        const d = Math.hypot(clear, height);
+        const min = range(n, sin, cos, height / d, horizontal, vertical);
+        if (d >= min) break;
+        height = Math.sqrt(min * min - clear * clear);
+      }
+    }
+    lift = Math.min(
+      limit,
+      Math.max(height, damp(lift ?? height, height, 5, dt)),
+    );
+    if (!follow || close || clear !== span || lift !== rise)
+      pullIn(walls, sin, cos, clear, lift);
+    aim.copy(eye).sub(focus);
+  }
+
   function update(
     p: Player,
     camera: PerspectiveCamera,
@@ -293,72 +348,31 @@ export function transitView() {
       yaw = undefined;
       return false;
     }
-    const bus = p.bus?.car;
-    const cars = p.ion?.trip.model!.cars!;
-    let heading: number;
-    if (bus) {
-      focus.copy(bus.mesh!.root.position);
-      focus.y += 1.7;
-      heading = bus.angle;
-    } else {
-      const a = cars[0].position,
-        b = cars[4].position;
-      heading = Math.atan2(a.x - b.x, a.z - b.z);
-      if (p.ion!.trip.direction < 0) heading += Math.PI;
-      focus.set(0, 0, 0);
-      for (const car of cars) focus.add(car.position);
-      focus.divideScalar(cars.length);
-      focus.y += 1.95;
-    }
+    const bus = p.bus?.car,
+      trip = p.ion?.trip;
+    const heading = centre(p, bus);
+    const turned = trip?.fade === 1;
 
     const manual = held && (dragging || now - last <= 2400);
-    if (!manual && p.ion?.trip.fade === 1) held = false;
+    if (!manual && turned) held = false;
     const free = held,
       from = yaw;
     const gap =
       steering || free ? Math.max(0, approachGap(focus, bus)) : Infinity;
     const follow = !free && gap >= 36;
     if (distance !== undefined && !follow) steering = true;
-    const pan = 1.45 * dt;
     const rear = heading + Math.PI;
-    // Use both halves of the cab change to turn. A narrow screen needs
-    // more clearance over the buildings when all five cars are broadside.
-    const swing = (p.ion?.trip.cabTurn || 0) * Math.PI;
+    const swing = (trip?.cabTurn || 0) * Math.PI;
     const behind = rear + (bus ? 0.32 : 0.25) - swing;
-    let elevation = bus ? 0.33 : 0.245;
-    if (swing && follow) {
-      const arc = Math.sin(Math.min(Math.abs(swing) * 1.65, Math.PI / 2));
-      const rise = p.ion!.trip.stop === "conestoga" ? 0.15 : 1.1;
-      elevation += arc * clamp(2.6 - camera.aspect * 1.33, 0, rise);
-    }
-    if (yaw === undefined || (follow && p.ion?.trip.fade === 1)) {
+    const elevation = wantedPitch(trip, follow ? swing : 0, camera.aspect);
+    if (yaw === undefined || (follow && turned)) {
       yaw = behind;
       pitch = elevation;
-    } else if (follow) {
-      const turn = delta(yaw, behind);
-      yaw += clamp(turn * (1 - Math.exp(-6 * dt)), -pan, pan);
-      pitch = damp(pitch, elevation, 4, dt);
-    } else if (free && !manual && gap >= 36) {
-      const turn = delta(yaw, behind);
-      yaw += clamp(turn * (1 - Math.exp(-6 * dt)), -pan, pan);
-      pitch = damp(pitch, elevation, 4, dt);
-      held = Math.abs(turn) > 0.02 || Math.abs(pitch - elevation) > 0.02;
-    }
+    } else if (follow) swingBehind(behind, elevation, dt);
+    else if (free && !manual && gap >= 36)
+      held = swingBehind(behind, elevation, dt);
 
-    let n = 0;
-    // Project each section separately. The cabs swing out on the King bend.
-    for (let i = 0; i < (bus ? 1 : cars.length); i++) {
-      const body = bus ? bus.mesh!.root : cars[i];
-      const end = (bus ? bus.length : ionLengths[i]) / 2;
-      const side = bus ? bus.width / 2 : 1.335;
-      const roof = bus?.height ?? 3.86;
-      for (let j = 0; j < 8; j++) {
-        const corner = bounds[n++];
-        corner.set(j & 1 ? side : -side, j & 2 ? roof : 0, j & 4 ? end : -end);
-        corner.applyQuaternion(body.quaternion).add(body.position).sub(focus);
-      }
-    }
-
+    const n = outline(p, bus);
     const vertical =
       Math.tan((Math.min(camera.fov, base) * Math.PI) / 360) * 0.775;
     const horizontal = vertical * camera.aspect;
@@ -377,12 +391,14 @@ export function transitView() {
     // Check both sides of the requested view before bringing the eye in.
     const turn = Math.abs(correction);
     const direction = Math.sign(correction) || 1;
-    const outside = follow ? Math.min(pan + 0.035, Math.PI / 2 - turn) : 0;
+    const outside = follow
+      ? Math.min(1.45 * dt + 0.035, Math.PI / 2 - turn)
+      : 0;
     let step = 0,
       side = direction;
     for (;;) {
       const angle = yaw + side * step;
-      let sin = Math.sin(angle),
+      const sin = Math.sin(angle),
         cos = Math.cos(angle);
       const fit = range(n, sin, cos, up, horizontal, vertical);
       const wanted = Math.max(fit, bus ? 14.2 : 27.4) * Math.min(1, zoom);
@@ -392,7 +408,7 @@ export function transitView() {
       const rise =
         follow && lift! < target ? damp(lift!, target, 5, dt) : target;
       const span = Math.sqrt(radius * radius - rise * rise);
-      let clear = clearReach(walls, focus, sin, cos, span, rise);
+      const clear = clearReach(walls, focus, sin, cos, span, rise);
       // Under a low deck, look along the vehicle instead of lifting
       // through the road. In open streets only steer the automatic view.
       const constrained = limit < 0.7 * radius;
@@ -421,65 +437,23 @@ export function transitView() {
       }
       distance = radius;
       yaw = angle;
-      if (free) {
-        // Walls only shorten the arm, so the view stays on the cursor.
-        let open = clear / span;
-        if (!manual && open < arm - 1.6 * dt) {
-          // Come in close before swinging past the corner of a building.
-          yaw = from;
-          sin = Math.sin(yaw!);
-          cos = Math.cos(yaw!);
-          clear = clearReach(walls, focus, sin, cos, span, rise);
-          arm = open = Math.min(arm - 1.6 * dt, clear / span);
-        }
-        arm = Math.min(open, damp(arm, open, manual ? 8 : 3, dt));
-        clear = span * arm;
-        const height = Math.min(limit, rise * arm);
-        const over = roofOver(n, sin * clear, cos * clear) - height;
-        raise = damp(raise, Math.max(0, over), 12, dt);
-        do {
-          eye.x = focus.x + sin * clear;
-          eye.y = focus.y + Math.min(limit, height + raise);
-          eye.z = focus.z + cos * clear;
-          clear -= 0.32;
-        } while (clear > 0.1 && walls.resolve(eye, 0.25, true));
-        aim.copy(eye).sub(focus);
-        lift = aim.y;
-        reach = Math.hypot(aim.x, aim.z);
-        near = true;
-        break;
-      }
-      clear = Math.min(clear, damp(reach ?? clear, clear, 8, dt));
-      reach = clear;
-      let height = rise;
-      if (clear < span * (follow ? 0.8 : 0.96) && limit > rise) {
-        for (let i = 0; i < 5; i++) {
-          const d = Math.hypot(clear, height);
-          const min = range(n, sin, cos, height / d, horizontal, vertical);
-          if (d >= min) break;
-          height = Math.sqrt(min * min - clear * clear);
-        }
-      }
-      lift = Math.min(
-        limit,
-        Math.max(height, damp(lift ?? height, height, 5, dt)),
-      );
-      if (!follow || close || clear !== span || lift !== rise) {
-        eye.y = focus.y + lift;
-        do {
-          eye.x = focus.x + sin * clear;
-          eye.z = focus.z + cos * clear;
-          clear -= 0.32;
-        } while (clear > 0.1 && walls.resolve(eye, 0.25, true));
-      }
-      aim.copy(eye).sub(focus);
+      shot.n = n;
+      shot.sin = sin;
+      shot.cos = cos;
+      shot.clear = clear;
+      shot.span = span;
+      shot.rise = rise;
+      shot.limit = limit;
+      shot.horizontal = horizontal;
+      shot.vertical = vertical;
+      if (free) holdView(walls, from, manual, dt);
+      else trail(walls, follow, close, dt);
       break;
     }
-
     if (steering && follow) {
-      const aligned = now - last > 7700 && Math.abs(delta(yaw!, behind)) < 0.05;
+      const aligned = now - last > 7700 && Math.abs(delta(yaw, behind)) < 0.05;
       if (
-        p.ion?.trip.fade === 1 ||
+        turned ||
         (aligned &&
           aim.distanceToSquared(offset) < (dt * aim.length() * 1.6) ** 2)
       )
@@ -489,7 +463,7 @@ export function transitView() {
       steer(walls, dt, bus, n, horizontal, vertical);
       if (!follow) {
         const actual = Math.atan2(aim.x, aim.z);
-        yaw = actual + clamp(delta(actual, yaw!), -0.42, 0.42);
+        yaw = actual + clamp(delta(actual, yaw), -0.42, 0.42);
       }
     }
     offset.copy(aim);
