@@ -44,7 +44,20 @@ function receiveStance(at, passer, rim, mirror) {
 
 function makePlay(
   library,
-  { id, from, to, angle, flip, rim, normal, start = 0, live, end, bank },
+  {
+    id,
+    from,
+    to,
+    angle,
+    flip,
+    rim,
+    normal,
+    start = 0,
+    live,
+    end,
+    bank,
+    catchId,
+  },
 ) {
   const clip = library.clips.get(id);
   const passer = take(library, clip, from.clone(), angle, flip, start);
@@ -54,10 +67,11 @@ function makePlay(
       play.events.push({ time: t, type: "floor", speed: clip.impacts[i] });
   });
   if (!clip.release) return play;
-  if (id === "dunk" || id === "layup") {
+  const type = clip.finish ?? id;
+  if (type === "dunk" || type === "layup") {
     const reach = passer.at(clip.release).ball;
     const destination = ground(rim);
-    if (id === "layup") {
+    if (type === "layup") {
       destination.addScaledVector(normal, -0.87);
       destination.addScaledVector(
         new Vector3().crossVectors(up, normal),
@@ -69,7 +83,7 @@ function makePlay(
   const launch = passer.at(clip.release).ball.clone();
   play.events.push({ time: clip.release, type: "release" });
   if (clip.group === "Passing") {
-    const receive = library.clips.get("catch");
+    const receive = library.clips.get(catchId ?? "catch");
     const stance = receiveStance(to, from, rim, live ? undefined : !flip);
     const receiver = take(
       library,
@@ -89,17 +103,17 @@ function makePlay(
     play.events.push({ time: play.arrival, type: "catch" });
   } else {
     const aim = shotAim(
-      id,
+      type,
       launch,
       rim,
-      live && (id === "jumper" || id === "pullup"),
+      live && (type === "jumper" || type === "pullup"),
     );
     play.halfWindow = aim.half;
     play.cue = clip.release - 0.095;
     play.shoot = (error) => {
       play.error = error;
       play.flight = shotFlight(
-        id,
+        type,
         launch,
         rim,
         normal,
@@ -189,7 +203,7 @@ export class Basketball {
 
   review(id, flip = false) {
     this.live = false;
-    this.owner = id === "catch" ? 1 : 0;
+    this.owner = this.lib.clips.get(id).receive ? 1 : 0;
     this.next = null;
     this.result = null;
     const clip = this.lib.clips.get(id);
@@ -199,9 +213,19 @@ export class Basketball {
       from.addScaledVector(this.normal, -2.4);
       to.addScaledVector(this.normal, -2.4);
     } else if (clip.release) {
-      const d = { jumper: 4.25, pullup: 6.85, layup: 3.32, dunk: 2.34 }[id];
+      const d = {
+        jumper: 4.25,
+        pullup: 6.85,
+        layup: 3.32,
+        dunk: 2.34,
+        strideLeft: 3.02,
+        strideRight: 3.16,
+        insideLeft: 1.4,
+        insideRight: 2.2,
+        turnShot: 4.8,
+      }[id];
       from.copy(this.rim).setY(0).addScaledVector(this.normal, -d);
-      if (id === "layup")
+      if ((clip.finish ?? id) === "layup")
         from.addScaledVector(
           new Vector3().crossVectors(up, this.normal),
           flip ? 0.52 : -0.52,
@@ -209,7 +233,8 @@ export class Basketball {
     }
     this.begin(
       {
-        id: id === "catch" ? "chest" : id,
+        id: clip.receive ? "chest" : id,
+        catchId: clip.receive ? id : undefined,
         from,
         to,
         angle: Math.atan2(this.normal.x, this.normal.z),
@@ -293,6 +318,7 @@ export class Basketball {
       normal: this.normal,
       live: this.live,
       bank: action.bank,
+      catchId: action.catchId,
       start,
       end,
     });

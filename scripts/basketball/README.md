@@ -41,7 +41,7 @@ for id in IPZ92KCs-6E 15ppuGJR4pM now1shR3YWg XyedloCdzoE I63mA-CDbVY; do
     -f 'bv[height<=720][ext=mp4]/b[height<=720][ext=mp4]' \
     -o '.refs/film/%(id)s.%(ext)s' "https://www.youtube.com/watch?v=$id"
 done
-for i in 1 3 5 9; do
+for i in 1 2 3 4 5 6 7 8 9; do
   curl -fsSL "https://journals.plos.org/plosone/article/file?type=supplementary&id=10.1371/journal.pone.0128885.s00$i" -o ".refs/film/s$i.mp4"
 done
 ```

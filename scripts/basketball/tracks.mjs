@@ -46,9 +46,18 @@ for (const id of [
   "bounce",
   "overhead",
   "catch",
+  "catchLead",
+  "catchTurn",
+  "catchRun",
+  "catchHigh",
   "jumper",
   "pullup",
   "layup",
+  "strideLeft",
+  "strideRight",
+  "insideLeft",
+  "insideRight",
+  "turnShot",
   "dunk",
 ]) {
   const clip = lib.clips.get(id);
@@ -58,6 +67,7 @@ for (const id of [
     base: clip.base,
     left: clip.left,
     spin: clip.spin,
+    finish: clip.finish,
     speed: clip.speed
       ? round(clip.speed)
       : clip.travel

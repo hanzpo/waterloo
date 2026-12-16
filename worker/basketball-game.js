@@ -144,11 +144,25 @@ function leadTime(t) {
   return t < 0.55 ? t : 0.55 + 0.24 * (1 - Math.exp(-(t - 0.55) / 0.24));
 }
 
-function move(p, x, z) {
-  const c = Math.cos(p.angle),
-    s = Math.sin(p.angle);
+function move(p, x, z, facing = p.angle) {
+  const c = Math.cos(facing),
+    s = Math.sin(facing);
   p.x += c * x + s * z;
   p.z += c * z - s * x;
+}
+
+function squareUp(p, target) {
+  const a = p.action;
+  a.turn = wrap(target - p.angle);
+  a.facing = p.angle + a.turn;
+  a.start = p.t;
+  const track = tracks[p.clip];
+  const beforeLift = (track.takeoff ?? track.release) - p.t - 0.04;
+  a.plant = clamp(
+    0.14 + 0.12 * Math.abs(a.turn),
+    0.1,
+    Math.max(0.1, beforeLift),
+  );
 }
 
 function planted(p) {
@@ -239,7 +253,18 @@ export class PickupGame {
     const vx = running ? to.vx : 0,
       vz = running ? to.vz : 0;
     const heading = running ? Math.atan2(vx, vz) : face(to, this.rim(to.team));
-    const target = { clip: "catch" };
+    const side = wrap(face(to, from) - heading);
+    const clip = running
+      ? side > 0.35
+        ? "catchLead"
+        : "catchRun"
+      : side < -0.1 || type === "overhead"
+        ? "catchHigh"
+        : side > 1.04
+          ? "catchTurn"
+          : "catch";
+    const grip = tracks[clip].hand;
+    const target = { clip };
     let flight;
     // Solve for a point the receiver can reach during the flight. Once
     // released, neither the path nor the meeting point follows the input.
@@ -249,17 +274,16 @@ export class PickupGame {
       target.z = to.z + vz * lead;
       this.bound(target);
       const turn = wrap(face(target, from) - heading);
-      target.flip = turn < 0;
-      const chest = turn + (target.flip ? 0.56 : -0.56);
+      const chest = wrap(turn - Math.atan2(grip[0], grip[2]));
       target.angle = heading + (running ? clamp(chest, -0.98, 0.98) : chest);
       flight = passFlight(type, from, hand(target));
     }
     to.angle = target.angle;
     to.queue = to.action = null;
-    play(to, "catch", 0, target.flip, "receive");
+    play(to, clip, 0, false, "receive");
     to.vx = vx;
     to.vz = vz;
-    to.t = tracks.catch.receive - flight.duration;
+    to.t = tracks[clip].receive - flight.duration;
     this.owner = null;
     this.flight = {
       flight,
@@ -468,13 +492,21 @@ export class PickupGame {
     }
     if (to) {
       if (to.mode) return;
-      p.angle = face(p, to);
+      const angle = face(p, to);
       play(p, key === "pass" ? this.passType(p, to) : key, 0, false, "pass");
-      p.action = { to, running: speedOf(p) > 1.2 };
+      p.action = {
+        to,
+        running: speedOf(p) > 1.2 && Math.abs(wrap(angle - p.angle)) < 1.6,
+      };
+      squareUp(p, angle);
       return;
     }
-    const sprint = Math.hypot(p.vx, p.vz) > 3;
-    const close = forward > 0.26 && d >= 0.8;
+    const angle = face(p, rim);
+    const pace = speedOf(p);
+    const approach = p.vx * Math.sin(angle) + p.vz * Math.cos(angle);
+    const sprint = pace > 3 && approach > 1.6;
+    const close = forward > 0.12 && d >= 0.58;
+    const left = Math.abs(p.x) > 0.58 ? p.x * dir > 0 : p.left;
     let clip = "jumper";
     if (
       close &&
@@ -482,17 +514,26 @@ export class PickupGame {
       (key === "dunk" || (sprint && p.run && key === "shoot"))
     )
       clip = "dunk";
-    else if (close && d <= 3.7 && key !== "bank") clip = "layup";
-    else if ((key === "pullup" || sprint) && d > 4.15 && forward > 1.95)
+    else if (close && d <= 3.7 && key !== "bank") {
+      if (d < 1.8 || (!sprint && d < 2.42))
+        clip = left ? "insideLeft" : "insideRight";
+      else if (left) clip = "strideLeft";
+      else clip = sprint || p.clip === "catchLead" ? "strideRight" : "layup";
+    } else if ((key === "pullup" || sprint) && d > 4.15 && forward > 1.95)
       clip = "pullup";
-    p.angle = face(p, rim);
+    else if (
+      p.clip === "catchTurn" ||
+      (pace > 1.65 && Math.abs(wrap(angle - p.angle)) > 0.62)
+    )
+      clip = "turnShot";
     const track = tracks[clip];
+    const type = track.finish ?? clip;
     let start = 0;
     const a = {
       cue: track.release - 0.095,
       delay: this.time - pressed,
       half: shotWindow(
-        clip,
+        type,
         Math.max(0, d - root(clip, track.release, 1) - track.hand[2]),
       ),
       error: early ? -0.24 : null,
@@ -501,8 +542,8 @@ export class PickupGame {
       dz: 0,
       points: 2,
     };
-    if (clip === "layup" || clip === "dunk") {
-      const distance = clip === "layup" ? d - 0.82 : d;
+    if (type === "layup" || type === "dunk") {
+      const distance = type === "layup" ? Math.max(0.16, d - 0.82) : d;
       while (
         start < track.release - 0.38 &&
         root(clip, track.release, 1) - root(clip, start, 1) + track.hand[2] >
@@ -516,16 +557,15 @@ export class PickupGame {
         root(clip, start, 1);
       a.dx =
         -track.hand[0] - root(clip, track.release, 0) + root(clip, start, 0);
+      if (type === "layup") {
+        a.dx = 0;
+        a.dz = clamp(a.dz, -0.35, 0.42);
+      }
     }
     a.start = start;
-    play(
-      p,
-      clip,
-      start,
-      (clip === "layup" || clip === "dunk") && p.x * dir > 0,
-      "shot",
-    );
+    play(p, clip, start, false, "shot");
     p.action = a;
+    squareUp(p, angle);
   }
   launch(p) {
     const a = p.action;
@@ -554,7 +594,8 @@ export class PickupGame {
           clamp((1.8 - distance) / 1.35, 0, 1) * (0.56 + height),
         );
       }
-      const aim = shotAim(p.clip, from, rim, true);
+      const type = tracks[p.clip].finish ?? p.clip;
+      const aim = shotAim(type, from, rim, true);
       const error = a.error ?? 0.16;
       const quality = Math.abs(error) / aim.half;
       const timing =
@@ -569,7 +610,7 @@ export class PickupGame {
       const miss = aim.offset(error);
       miss.multiplyScalar(1 + contest * 1.65);
       if (p.clip === "dunk" && quality <= 1.6) miss.multiplyScalar(0.19);
-      const flight = shotFlight(p.clip, from, rim, normal, miss, a.bank, true);
+      const flight = shotFlight(type, from, rim, normal, miss, a.bank, true);
       this.flight = { flight, from: p, points: a.points, t: 0 };
     }
     this.ball.copy(from);
@@ -585,7 +626,7 @@ export class PickupGame {
       const goal = face(p, this.rim(p.team));
       p.angle += clamp(wrap(goal - p.angle), -3.5 * dt, 3.5 * dt);
     }
-    if (p.mode === "receive" && p.moving) {
+    if (p.mode === "receive" && (p.moving || p.dx || p.dz)) {
       this.continueRun(p, dt, 3.72);
       if (p.t >= track.receive + 0.125 && (p.dx || p.dz)) {
         p.mode = "";
@@ -595,6 +636,10 @@ export class PickupGame {
       }
     }
     if (p.mode === "shot" || p.mode === "pass" || track.spin) {
+      if (!track.spin) {
+        const u = clamp((p.t - a.start) / a.plant, 0, 1);
+        p.angle = a.facing - a.turn * (1 - u * u * (3 - 2 * u));
+      }
       const t = track.release && !a.sent ? Math.min(p.t, track.release) : p.t;
       let dx = root(p.clip, t, 0) - root(p.clip, before, 0);
       let dz = root(p.clip, t, 1) - root(p.clip, before, 1);
@@ -613,7 +658,7 @@ export class PickupGame {
         move(p, dx * entry * exit, dz * entry * exit);
         p.vx = (p.x - x) / dt;
         p.vz = (p.z - z) / dt;
-      } else move(p, p.flip ? -dx : dx, dz);
+      } else move(p, dx, dz, a.facing);
       if (before < track.takeoff && p.t >= track.takeoff && this.outsideArc(p))
         a.points = 3;
       if (track.release && !a.sent && p.t >= track.release) {
@@ -827,7 +872,7 @@ export class PickupGame {
     for (const e of flight.events)
       if (e.time > last && e.time <= f.t) this.sounds.push([e.type, e.speed]);
     if (to) {
-      to.t = tracks.catch.receive + f.t - flight.duration;
+      to.t = tracks[to.clip].receive + f.t - flight.duration;
       if (f.lead) {
         const { x, z, target, total } = f.lead;
         const u = Math.min(1, leadTime(f.t) / total);

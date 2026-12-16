@@ -78,7 +78,9 @@ function frameOf(body, pose) {
 }
 
 function secure(meta, frame, time, hands) {
-  const { id, release, receive, group } = meta;
+  const { release, receive, group } = meta;
+  const id = meta.finish ?? meta.id;
+  const shootingHand = meta.shootingHand ?? "R";
   const { L, R, out, face, head, chest } = frame;
   const finish = group === "Finishing",
     dunk = id === "dunk";
@@ -97,7 +99,7 @@ function secure(meta, frame, time, hands) {
     ? 1 - smoothstep(time, release, release + 0.125)
     : smoothstep(time, receive - 0.19, receive - 0.02);
   const hold = receive == null && release == null ? 1 : exit;
-  const center = mid(L, R).lerp(R, one);
+  const center = mid(L, R).lerp(frame[shootingHand], one);
   const high = smoothstep(center.y, head.y - 0.06, head.y + 0.35);
   center
     .addScaledVector(face, 0.131 - high * 0.042)
@@ -134,7 +136,7 @@ function secure(meta, frame, time, hands) {
     center.z = chest.z + 0.39 - 0.078 * rise + 0.135 * extension;
   }
   const grasps = hands.map((hand) => {
-    const shooting = hand.side === "R" && shot;
+    const shooting = hand.side === shootingHand && shot;
     const side = sign(hand.side);
     const normal = out
       .clone()

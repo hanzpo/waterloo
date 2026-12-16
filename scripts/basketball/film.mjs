@@ -209,6 +209,8 @@ export function videoTakes(body, moves, passStep) {
       fps,
       group: pass ? "Passing" : release ? "Finishing" : "Handles",
       loop: move.loop,
+      finish: move.finish,
+      shootingHand: move.shootingHand,
     };
     if (release) meta.release = clock(release);
     if (flight) {
@@ -296,7 +298,7 @@ function shootingPlane(body, p, weight) {
 export function recover(body, { meta, poses }, ready, pivot) {
   const { id, fps, release } = meta;
   const end = poses.length - 1;
-  if (id === "jumper" || id === "pullup") {
+  if (id === "jumper" || id === "pullup" || meta.finish === "pullup") {
     // Let the guide arm fall first, using its own descent from the recording.
     for (const [side, lead] of [
       ["L", id === "jumper" ? 0.51 : 0.21],
