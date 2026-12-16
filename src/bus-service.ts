@@ -155,9 +155,12 @@ export function busService(
     bus.rate = rate;
   }
   function tick(clock: number, player: Player, objects: Obstacle[]) {
-    if (clock < now - 0.5 || clock - now > 0.4) {
+    const back = clock < now - 0.5;
+    if (back || clock - now > 0.4) {
       const restart = !share || clock < now || clock - now > 3;
       for (const bus of active) {
+        // These are times on the old clock. They could be hours ahead now.
+        if (back) bus.halt = bus.honk = undefined;
         if (!bus.line) continue;
         const delay = share?.follow(bus.code, clock);
         bus.delay = delay ?? (restart ? 0 : bus.delay);
