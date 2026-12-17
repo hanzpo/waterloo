@@ -1,5 +1,3 @@
-import type { Point } from "./types.ts";
-import type { Flight } from "./levels.ts";
 import { rect } from "./plan.ts";
 import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
@@ -116,20 +114,10 @@ function stairs(b: Build) {
     });
   }
   for (const [pad, f] of approaches) {
-    if (pad) plate(b, pad as number[][], G, [], G + 0.048, t.painted);
-    if ((f! as Flight).steps === 1) ramp(b, f as Flight);
-    else staircase(b, f as Flight);
-    stairEdges(
-      b.walls,
-      f as {
-        at: (u: number, v: number) => Point;
-        width: number;
-        steps: number;
-        run: number;
-        surface: (u: number) => number;
-      },
-      false,
-    );
+    if (pad) plate(b, pad, G, [], G + 0.048, t.painted);
+    if (f.steps === 1) ramp(b, f);
+    else staircase(b, f);
+    stairEdges(b.walls, f, false);
   }
   for (const x of [87.471, 96.489]) {
     const a = [x, -198.388],

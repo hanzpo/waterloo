@@ -14,12 +14,12 @@ export const conditioning: {
     y: number;
   }[] = [],
   strengthTraining: {
-    part: string | number;
-    u: string | number;
-    v: string | number;
-    angle: string | number;
-    width: string | number;
-    depth: string | number;
+    part: string;
+    u: number;
+    v: number;
+    angle: number;
+    width: number;
+    depth: number;
     y: number;
   }[] = [];
 const { PI } = Math;
@@ -49,25 +49,15 @@ export function trainingEdges(walls: Walls) {
     ...conditioning,
     ...strengthTraining,
   ]) {
-    const c = Math.cos(a as number),
-      s = Math.sin(a as number);
+    const c = Math.cos(a),
+      s = Math.sin(a);
     const p = (x: number, z: number): [number, number] => [
-      (u as number) + c * x + s * z,
-      (v as number) - s * x + c * z,
+      u + c * x + s * z,
+      v - s * x + c * z,
     ];
     for (const k of [-1, 1]) {
-      layer.add(
-        p((k * (w as number)) / 2, -d / 2),
-        p((k * (w as number)) / 2, (d as number) / 2),
-        0,
-        false,
-      );
-      layer.add(
-        p(-w / 2, (k * (d as number)) / 2),
-        p((w as number) / 2, (k * (d as number)) / 2),
-        0,
-        false,
-      );
+      layer.add(p((k * w) / 2, -d / 2), p((k * w) / 2, d / 2), 0, false);
+      layer.add(p(-w / 2, (k * d) / 2), p(w / 2, (k * d) / 2), 0, false);
     }
   }
 }

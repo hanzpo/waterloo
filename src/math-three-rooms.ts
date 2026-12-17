@@ -123,7 +123,7 @@ function desk(
     style,
   }: {
     x: number;
-    y: string | number;
+    y: number;
     z: number;
     a: number;
     width: number;
@@ -141,7 +141,7 @@ function desk(
     m: number,
   ) => {
     const [X, Z] = offset(x, z, a, u, v);
-    b.box(X, (y as number) + h, Z, W, H, D, m, a);
+    b.box(X, y + h, Z, W, H, D, m, a);
   };
   const fixed = style === "fixed",
     meeting = style === "meeting";
@@ -150,7 +150,7 @@ function desk(
   for (let i = 0; i < count; i++) {
     const u = (w - 0.354) * (i / (count - 1) - 0.5),
       [X, Z] = offset(x, z, a, u, 0);
-    const diff = fixed ? hallHeight(X, Z) - (y as number) : 0;
+    const diff = fixed ? hallHeight(X, Z) - y : 0;
     box(u, 0.392 + 0.5 * diff, 0, 0.076, 0.668 - diff, 0.152, iron);
     box(u, 0.039 + diff, 0, 0.092, 0.063, 0.497, iron);
     if (fixed && i) box(u - 0.56, 0.777, -0.01, 0.162, 0.039, 0.079, iron);
@@ -161,9 +161,7 @@ function desk(
   }
   const A = offset(x, z, a, -w * 0.5 + 0.269, 0),
     B = offset(x, z, a, w * 0.5 - 0.269, 0);
-  b.walls
-    .between((y as number) - 0.214, (y as number) + 0.738)
-    .add(A, B, d * 0.49, false);
+  b.walls.between(y - 0.214, y + 0.738).add(A, B, d * 0.49, false);
 }
 function chair(
   b: Build,
@@ -176,7 +174,7 @@ function chair(
   }: {
     x: number;
     z: number;
-    floor: string | number;
+    floor: number;
     style: string;
     angle: number;
   },
@@ -185,7 +183,7 @@ function chair(
   b.shape(
     fixed ? chairShell.userData.furnitureLod : chairShell,
     x,
-    (y as number) + 0.01,
+    y + 0.01,
     z,
     1,
     1,
@@ -193,15 +191,15 @@ function chair(
     fixed ? 0x686967 : style === "computer" ? 0x3e616c : 0x616364,
     a,
   );
-  if (fixed) b.box(x, (y as number) + 0.268, z, 0.075, 0.364, 0.096, iron, a);
-  else b.shape(chairSled, x, (y as number) + 0.01, z, 1, 1, 1, iron, a);
+  if (fixed) b.box(x, y + 0.268, z, 0.075, 0.364, 0.096, iron, a);
+  else b.shape(chairSled, x, y + 0.01, z, 1, 1, 1, iron, a);
   if (style === "computer") {
     const [u, v] = offset(x, z, a, 0, 0.838);
-    b.box(u, (y as number) + 0.947, v, 0.075, 0.375, 0.058, iron, a);
-    b.box(u, (y as number) + 1.119, v, 0.471, 0.317, 0.037, iron, a);
+    b.box(u, y + 0.947, v, 0.075, 0.375, 0.058, iron, a);
+    b.box(u, y + 1.119, v, 0.471, 0.317, 0.037, iron, a);
     b.box(
       u - 0.025 * Math.sin(a),
-      (y as number) + 1.12,
+      y + 1.12,
       v - 0.025 * Math.cos(a),
       0.433,
       0.278,

@@ -16,7 +16,7 @@ export const m3Seats: M3Seat[] = [],
     x: number;
     z: number;
     a: number;
-    y: string | number;
+    y: number;
     width: number;
     style: string;
     depth: number;
