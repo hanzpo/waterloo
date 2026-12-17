@@ -10,6 +10,8 @@ import { campusRect, tileSize, wayID } from "../src/city-plan.ts";
 import { replacedTracks } from "../src/ion-north-track-city.ts";
 import { models } from "../src/model-list.ts";
 import { parkTile } from "../src/park-city.ts";
+import { northfieldApproaches } from "../src/northfield-bridge-city.ts";
+import { farmersMarketLanes } from "../src/farmers-market-grounds.ts";
 
 const read = <V>(file: string): V =>
   JSON.parse(
@@ -27,7 +29,9 @@ for (const key of read<{ tiles: string[] }>("index").tiles) {
   );
   tiles[key] = {
     b: data.b.map((row) => [wayID(row), ...row]),
-    r: data.r.map((row) => [wayID(row), ...row]),
+    r: farmersMarketLanes(key, northfieldApproaches(key, data.r)).flatMap(
+      (row, i) => (row ? [[wayID(data.r[i]), ...row]] : []),
+    ),
     a: data.a,
     changed: {
       b: raw.b.length - data.b.length,

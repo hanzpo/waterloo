@@ -1,7 +1,7 @@
 """Read the streets of OpenStreetMap as lanes, junctions and traffic control."""
 
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import json
 from math import hypot
 from pathlib import Path as File
@@ -192,6 +192,7 @@ class Edge:
     control: list = field(default_factory=lambda: ["", ""])
     cut: list = field(default_factory=lambda: [0., 0.])
     stop: list = field(default_factory=lambda: [None, None])
+    divided: bool = False
 
     def extents(self, stations):
         p = self.profile
@@ -241,6 +242,7 @@ class Network:
             elif highway in ("pedestrian", "footway", "path", "cycleway", "bridleway"):
                 self.walks.append(item)
         self.edges(urban)
+        self.halves(urban)
         self.controls()
         self.joins()
         self.approaches()
@@ -278,6 +280,53 @@ class Network:
                     self.arms[edge.ends[end]].append((edge, end))
         print(len(self.all), "street edges,", sum(e.open for e in self.all), "open,",
               round(sum(e.path.length for e in self.all if e.open) / 1000), "km")
+
+    def halves(self, urban):
+        """The two halves of a divided road meet at a narrow median, unless the map leaves a wide one."""
+        found = [e for e in self.all if e.profile.oneway and not e.profile.round and not e.profile.link
+                 and e.profile.kind <= 4 and e.path.length > 8]
+        axes = geo.STRtree([geo.LineString(e.path.points) for e in found])
+        rails = geo.STRtree([geo.LineString(i["p"]) for i in json.loads((SOURCE / "rails.json").read_text())])
+        widened = 0
+        self.widened = []
+        measured = []
+        for edge in found:
+            gaps = []
+            for s in np.linspace(.2, .8, 4) * edge.path.length:
+                spot, f = edge.path.point(s), edge.path.forward(s)
+                for j in axes.query(geo.Point(spot), predicate="dwithin", distance=40):
+                    other = found[j]
+                    if other is edge or edge.name and other.name and other.name != edge.name:
+                        continue
+                    t, off = other.path.locate(spot)
+                    if .5 < t < other.path.length - .5 and f @ other.path.forward(t) < -.9 and off < 0:
+                        gaps.append(-off)
+                        break
+            if len(gaps) < 3:
+                continue
+            measured.append((edge, float(np.median(gaps))))
+        # Some maps give each half of a divided road the lanes of the whole road.
+        whole = {edge.way for edge, gap in measured
+                 if edge.profile.lanes >= 2 and gap < edge.profile.lanes * edge.profile.lane * .8}
+        for edge in self.all:
+            if edge.way in whole and edge.profile.oneway:
+                tags = dict(edge.tags, lanes=str(max(1, edge.profile.lanes // 2)))
+                tags.pop("turn:lanes", None)
+                edge.profile = profile(tags, urban(edge.path.points))
+        print(len(whole), "divided roads count lanes for both halves")
+        for edge, gap in measured:
+            edge.divided = True
+            p = edge.profile
+            target = gap / 2 - 1.2
+            # A gap far wider than the road is a planted median.
+            between = geo.LineString(edge.path.shifted(edge.path.stations(step=12), -gap / 2))
+            if len(rails.query(between, predicate="dwithin", distance=gap / 2 - 1)):
+                continue
+            if p.left < target < p.left + 7:
+                self.widened.append((edge.name, round(gap, 1), [round(v) for v in edge.path.point(edge.path.length / 2)]))
+                edge.profile = replace(p, left=target)
+                widened += 1
+        print(widened, "halves of divided roads meet their median")
 
     def onward(self, edge, end):
         """The street that carries on past this end, if one does."""
