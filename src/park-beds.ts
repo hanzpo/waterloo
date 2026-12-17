@@ -68,7 +68,7 @@ export function lakeBeds(
         [2.25, -0.79, 0.64, 0.91, true],
         [2.46, 0.18, -0.92, 0.86, false],
         [2.02, 0.91, 0.33, 0.95, true],
-      ] as [number, number, number, number, boolean][]) {
+      ] satisfies [number, number, number, number, boolean][]) {
         (f ? beds : grass).push([
           889.77 + side * x * c + (v + z) * s,
           970.1 - side * x * s + (v + z) * c,

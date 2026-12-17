@@ -90,7 +90,7 @@ function sub(g: CanvasRenderingContext2D, x: number, y: number, k = 0) {
     [0.42, "#fed171"],
     [0.82, "#f6c358"],
     [1, "#ad550f"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     crust.addColorStop(h, c);
   relief(g);
   pen(

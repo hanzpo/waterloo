@@ -68,7 +68,7 @@ export interface PhysicsDoor {
   clear: number;
   single: boolean;
   hinge: undefined | number;
-  swing: number;
+  swing: undefined | number;
   banks: undefined | number;
   post: undefined | number;
   parallel: undefined | boolean;
@@ -93,16 +93,10 @@ const open = (
   properties: {
     outside?: boolean;
     banks?: number;
-    swing: number;
+    swing?: number;
     parallel?: boolean;
     hinge?: number;
-  } = {} as {
-    outside?: boolean;
-    banks?: number;
-    swing: number;
-    parallel?: boolean;
-    hinge?: number;
-  },
+  } = {},
 ) => ({ name, centre, width, kind, direction, ...properties });
 const fixed = (name: string, centre: number, width = 0.942, direction = 1) =>
   open(name, centre, width, "fixed", direction);
@@ -116,16 +110,10 @@ const lobby = (
   extra: {
     outside?: boolean;
     banks?: number;
-    swing: number;
+    swing?: number;
     parallel?: boolean;
     hinge?: number;
-  } = {} as {
-    outside?: boolean;
-    banks?: number;
-    swing: number;
-    parallel?: boolean;
-    hinge?: number;
-  },
+  } = {},
 ) => open(name, centre, width, "lobby", direction, extra);
 function line(
   across: boolean,
@@ -176,11 +164,20 @@ function line(
     });
   }
 }
-function eastWest(...args: (ReturnType<typeof open>[] | number | string)[]) {
-  line(true, ...(args as [number, number, number, number, string]));
+type Run = [
+  y: number,
+  at: number,
+  start: number,
+  end: number,
+  surface: string,
+  gaps?: ReturnType<typeof open>[],
+  thickness?: number,
+];
+function eastWest(...args: Run) {
+  line(true, ...args);
 }
-function northSouth(...args: (number | string | ReturnType<typeof open>[])[]) {
-  line(false, ...(args as [number, number, number, number, string]));
+function northSouth(...args: Run) {
+  line(false, ...args);
 }
 
 // The pale columns and pointed concrete heads stand in front of an

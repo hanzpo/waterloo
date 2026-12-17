@@ -324,7 +324,7 @@ export const aisleSeats = [
 ];
 
 // prettier-ignore
-export const climbs = [
+export const climbs: [number[], number[], number, number, number][] = [
   [[45.704,-1.711,287.18],[41.226,0.801,287.18],1.22,15,0],
   [[41.226,0.801,288.405],[47.393,4.873,288.405],1.22,23,0],
   [[43.395,0.801,290.299],[44.614,1.675,290.299],2.556,5,0],

@@ -51,9 +51,9 @@ function chairBack() {
         dy = v * Math.sin(a),
         c = Math.cos(x * 2.1),
         s = Math.sin(x * 2.1);
-      const p = [x + c * dx - s * dy, y + s * dx + c * dy];
-      if (j === 0) hole.moveTo(...(p as [number, number]));
-      else hole.lineTo(...(p as [number, number]));
+      const p: [number, number] = [x + c * dx - s * dy, y + s * dx + c * dy];
+      if (j === 0) hole.moveTo(...p);
+      else hole.lineTo(...p);
     }
     back.holes.push(hole);
   }
@@ -309,7 +309,7 @@ function vending(b: Build, collider: Walls) {
   for (const [z, w, h, isRed] of [
     [127.414, 1.107, 1.839, false],
     [128.597, 0.996, 2.013, true],
-  ] as [number, number, number, boolean][]) {
+  ] satisfies [number, number, number, boolean][]) {
     b.box(
       155.34,
       h * 0.5 + 0.047,

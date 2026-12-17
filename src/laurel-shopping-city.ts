@@ -105,8 +105,8 @@ export const stallWidth = 2.78,
   stallDepth = 5.42;
 
 export function laurelShoppingParking(colors: number[]) {
-  const batches = [
-    { type: 0, poses: [] as number[][] },
+  const batches: { type: number; poses: number[][] }[] = [
+    { type: 0, poses: [] },
     { type: 1, poses: [] },
   ];
   for (const [row, side, i, type, color] of [

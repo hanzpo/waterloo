@@ -24,7 +24,7 @@ const front = sill(diningDoors[0]),
 const centre = sill(fnccDoors[0], -1.14),
   south = sill(fnccDoors[0], 1.14);
 const terrace = sill(fnccDoors[1], -1.14);
-const doors = new Set([front, north, centre, south, terrace]);
+const doors = new Set<number[]>([front, north, centre, south, terrace]);
 
 export interface Walk {
   points: number[][];
@@ -223,7 +223,7 @@ const walks: Walk[] = [
 ];
 
 for (const walk of walks) {
-  walk.gates = walk.points.filter((p) => doors.has(p as [number, number]));
+  walk.gates = walk.points.filter((p) => doors.has(p));
   walk.back = walk.points.slice().reverse();
 }
 

@@ -40,7 +40,7 @@ export function optWalls(walls: Walls) {
 }
 
 const flights = slopes.map(([a, b, w, n, name]) => ({
-  ...flight(a as number[], b as number[], w as number, n as number),
+  ...flight(a, b, w, n),
   name,
 }));
 

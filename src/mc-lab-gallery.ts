@@ -214,7 +214,7 @@ export function centralLabWalls(b: Build) {
   for (const [v, side, first] of [
     [-5.28, -1, true],
     [12.04, 1, false],
-  ] as [number, number, boolean][]) {
+  ] satisfies [number, number, boolean][]) {
     const wall = (a: number, d: number) =>
       mass(a, d, Math.min(v, v - side * 0.162), Math.max(v, v - side * 0.162));
     if (first) {

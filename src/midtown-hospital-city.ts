@@ -71,7 +71,10 @@ export const hospitalRows = [
 ];
 
 export function midtownParking(colors: number[]) {
-  const batches = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
+  const batches = [0, 1].map((type): { type: number; poses: number[][] } => ({
+    type,
+    poses: [],
+  }));
   let seed = 835;
   const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   for (const [r, s, dx, dz, count] of hospitalRows) {

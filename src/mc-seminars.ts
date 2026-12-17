@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { Landing } from "./mc-grid.ts";
 import type { McRoom, McSeat } from "./mc-room.ts";
 // Teaching rooms round the MC courtyard. Centre lines and jambs from
@@ -113,7 +114,7 @@ export function seminarSeats(r: McRoom) {
     u: number,
     v: number,
     facing: number,
-    stand: number[] | undefined,
+    stand: Point | undefined,
     bench = false,
   ) {
     const [x, z] = r.frame.point(u, v);
@@ -128,7 +129,7 @@ export function seminarSeats(r: McRoom) {
       angle: r.frame.angle + facing,
       bench,
     };
-    if (stand) seat.approach = [...r.frame.point(...(stand as [number])), r.y];
+    if (stand) seat.approach = [...r.frame.point(...stand), r.y];
     seats.push(seat);
   }
   if (r === tutte) {
@@ -136,7 +137,7 @@ export function seminarSeats(r: McRoom) {
       for (const side of [-1, 1])
         for (let j = 0; j < n; j++) {
           const u = side * (0.964 + j * 0.789);
-          let stand: number[] | undefined;
+          let stand: Point | undefined;
           if (!j) stand = [side * 0.245, v];
           else if (j === n - 1) stand = [u + side * 0.744, v];
           chair(u, v, PI, stand);

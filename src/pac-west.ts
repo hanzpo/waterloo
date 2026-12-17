@@ -305,7 +305,7 @@ function corridors(b: Build, walls: Walls) {
     [14.985, courtLevel, "1008", 1],
     [-14.423, upper, "2012", 2],
     [15.027, upper, "2912", 1],
-  ] as [number, number, string, number][]) {
+  ] satisfies [number, number, string, number][]) {
     fixedDoor(b, hallWall, v, y, side, leaves, 0.884);
     b.sign(hallWall + 0.044, y + 2.302, v, 0.431, 0.174, side, id);
   }

@@ -137,11 +137,11 @@ export function officeFronts(
   level: number,
   top: number,
   style: {
-    single: number;
-    paint: number;
-    frame: number;
+    single?: number;
+    paint?: number;
+    frame?: number;
     pair?: number;
-  } = {} as { single: number; paint: number; frame: number; pair?: number },
+  } = {},
 ) {
   const face = b.raised(level);
   const eggshell = plaster();

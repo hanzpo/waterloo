@@ -26,18 +26,15 @@ export function footPlacement(
   floor: (x: number, z: number, height?: number) => number,
 ) {
   const { reach } = limbSolver();
-  const legs = ["L", "R"].map(
-    (side, i) =>
-      ({
-        hip: bones["thigh_" + side],
-        knee: bones["calf_" + side],
-        ankle: bones["foot_" + side],
-        toe: bones["toe_" + side],
-        pole: new Vector3(i ? -0.095 : 0.095, 0, 1),
-        anchor: null,
-        elevation: 0,
-      }) as Leg,
-  );
+  const legs = ["L", "R"].map((side, i): Leg => ({
+    hip: bones["thigh_" + side],
+    knee: bones["calf_" + side],
+    ankle: bones["foot_" + side],
+    toe: bones["toe_" + side],
+    pole: new Vector3(i ? -0.095 : 0.095, 0, 1),
+    anchor: null,
+    elevation: 0,
+  }));
   // Store the two ends of each sole relative to their actual bind joints.
   for (const leg of legs) {
     const { ankle, toe } = leg;

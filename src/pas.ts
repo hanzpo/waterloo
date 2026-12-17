@@ -441,7 +441,7 @@ function terraces(b: Build) {
   for (const [q, y, open] of [
     [patio2, bridge, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
     [patio3, court, [0, 1, 2, 3, 4, 5, 6, 7]],
-  ] as [number[][], number, number[]][]) {
+  ] satisfies [number[][], number, number[]][]) {
     plate(b, q, y, [], 0.265, t.path);
     outlines(q, (a: number[], c: number[], i: number) => {
       if (

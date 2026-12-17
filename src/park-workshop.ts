@@ -12,7 +12,7 @@ export const potteryDoors = (
   [
     ["Waterloo Potters’ Workshop", -7.96, -3.837, -turn, 1.298],
     ["Veranda", 8.829, 3.352, turn, 1.218],
-  ] as [string, number, number, number, number][]
+  ] satisfies [string, number, number, number, number][]
 ).map(([name, u, v, angle, width]) => ({
   ...door("FARM", u, v, angle, width, floor),
   name,

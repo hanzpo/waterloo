@@ -164,7 +164,7 @@ function lectureNotes(g: CanvasRenderingContext2D, w: number, h: number) {
   for (const [start, end, color] of [
     [382, 194, "#25658d"],
     [301, 241, "#944746"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     g.strokeStyle = color;
     g.lineWidth = 4;
     g.beginPath();

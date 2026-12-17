@@ -16,9 +16,7 @@ import { layers } from "./lecture-walls.ts";
 export const lectureLevels = outline.slice(0, 3).map(([y]) => y);
 const [basement, concourse, upstairs] = lectureLevels;
 const foyer = outline[3][0];
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const entry = (x: number, z: number) =>
   x >= 28 && x <= 74.611 && z >= 270.942 && z <= 310.17;
 const unit = (d: number) => Math.max(0, Math.min(1, d));

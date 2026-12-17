@@ -38,7 +38,7 @@ export const floors: [string, number, [number[] | number, number[] | number, num
 
 // From and to in XYZ order, clear width, risers and location.
 // prettier-ignore
-export const slopes = [
+export const slopes: [number[], number[], number, number, string][] = [
   [[125.73,3.92,-524.47],[117.83,7.58,-524.47],2.408,22,"Optometry · Upper stair"],
   [[161.62,0.26,-522.334],[154.03,3.92,-522.334],2.444,22,"WEI · Gallery stair"],
   [[100.28,0.26,-497.32],[100.28,3.92,-505.66],2.358,22,"Optometry · Commons stair"],

@@ -263,7 +263,7 @@ function bay(f: Frontage) {
   for (const [y, name] of [
     [4.93, "ribbon"],
     [9, "ribbonB"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     const top = y + (y < 6 ? 1.62 : 1.59);
     f.panel(4.82, 6.21, y, top, "flashing");
     f.panel(6.21, 14.75, y, top, name);
@@ -361,7 +361,7 @@ function library(f: Frontage, kind: string) {
 }
 
 function shell(m: FrontageMesh) {
-  const tops = new Map<string, number | (string | number)[][]>();
+  const tops = new Map<string, number>();
   for (const [y, ring] of roofs) {
     m.cap(ring as number[][], y);
     for (let i = 0; i < ring.length; ++i) {
@@ -375,7 +375,7 @@ function shell(m: FrontageMesh) {
       const [x, z, kind] = ring[i],
         [u, v] = ring[(i + 1) % ring.length];
       const base = tops.get([u, v, x, z].join()) ?? foot;
-      if ((base as number) >= y) continue;
+      if (base >= y) continue;
       const f = m.face([x, z], [u, v]),
         w = f.length;
       if (base === foot && kind !== "corner") f.stop(0, w);
@@ -395,7 +395,7 @@ function shell(m: FrontageMesh) {
       else if (
         ["well", "vestibule", "towerSide", "tower", "door"].includes(kind!)
       )
-        vestibule(f, kind!, base as number, y);
+        vestibule(f, kind!, base, y);
       else if (["bronzeSide", "name", "corner", "cornerSide"].includes(kind!))
         library(f, kind!);
       else {
@@ -403,10 +403,10 @@ function shell(m: FrontageMesh) {
         f.bays(
           0,
           w,
-          base as number,
+          base,
           y - 0.1,
           Math.ceil(w / 6.5),
-          Math.ceil((y - (base as number)) / (brick ? 3.1 : 4.7)),
+          Math.ceil((y - base) / (brick ? 3.1 : 4.7)),
           brick ? "brick" : "gray",
         );
         f.panel(0, w, y - 0.1, y, "flashing");
@@ -638,6 +638,6 @@ export function laurelHeights(
   mesh.position.set(x0, 0, z0);
   mesh.rotation.y = laurelSchool.angle;
   for (const [x, z, u, v, ...range] of walls)
-    edges.push([...world([x, z]), ...world([u, v]), ...range] as Edge);
+    edges.push([...world([x, z]), ...world([u, v]), ...range] satisfies Edge);
   return { ...data, b: data.b.filter((row) => row !== block) };
 }

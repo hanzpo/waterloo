@@ -13,8 +13,8 @@ export function laurelHeightsLot(x: number, z: number) {
 }
 
 export function laurelHeightsParking(colors: number[]) {
-  const batches = [
-    { type: 0, poses: [] as number[][] },
+  const batches: { type: number; poses: number[][] }[] = [
+    { type: 0, poses: [] },
     { type: 1, poses: [] },
   ];
   for (const i of [0, 2, 4, 6, 9]) {

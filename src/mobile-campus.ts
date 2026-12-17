@@ -235,22 +235,21 @@ export async function loadCampus(
       )
         return;
       materials.add(o.material);
-      const map = o.material.map;
+      const map = o.material
+        .map as T.CanvasTexture<HTMLCanvasElement | null> | null;
       // The pavilion blossoms, lamp weave and engineering snack labels
       // are painted for a particular mesh when its GLB is opened.
       if (
-        (map as T.CanvasTexture | null)?.isCanvasTexture &&
-        map!.image &&
-        !map!.userData.sharedCampus &&
-        !sharedImages.has(map!.source) &&
-        !images.has(map!.source)
+        map?.isCanvasTexture &&
+        map.image &&
+        !map.userData.sharedCampus &&
+        !sharedImages.has(map.source) &&
+        !images.has(map.source)
       ) {
-        images.add(map!.source);
-        map!.dispose();
-        (map!.image as HTMLCanvasElement).width = (
-          map!.image as HTMLCanvasElement
-        ).height = 0;
-        map!.image = null;
+        images.add(map.source);
+        map.dispose();
+        map.image.width = map.image.height = 0;
+        map.image = null;
       }
       o.material.dispose();
     });

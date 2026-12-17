@@ -18,14 +18,13 @@ function unit(
   const frame = axes(u, entrance, angle);
   const world = axes(...depot.point(u, entrance), depot.angle + angle);
   const wide = id === "STP";
-  const door = depot.door(
-    id,
-    u,
-    entrance,
-    angle,
-    wide ? 2.68 : 1.27,
-    depotFloor,
-  );
+  const door: ReturnType<typeof depot.door> & {
+    kind?: string;
+    vestibule?: number;
+    single?: boolean;
+    head?: number;
+    finish?: number;
+  } = depot.door(id, u, entrance, angle, wide ? 2.68 : 1.27, depotFloor);
   if (wide) Object.assign(door, { kind: "slide", vestibule: 2.84 });
   else
     Object.assign(door, {

@@ -294,17 +294,14 @@ function balcony(f: Frontage) {
 function mainBlock(m: FrontageMesh) {
   const low = -7.82,
     high = low + width;
-  const ring = [
+  const ring: [number, number][] = [
     [low, low],
     [low, high],
     [high, high],
     [high, low],
   ];
   for (let i = 0; i < ring.length; i++) {
-    const f = m.face(
-      point(...(ring[i] as [number])),
-      point(...(ring[(i + 1) % ring.length] as [number])),
-    );
+    const f = m.face(point(...ring[i]), point(...ring[(i + 1) % ring.length]));
     const bays = i === 3 ? [0, wing, width - wing] : [0, width - wing];
     for (const l of bays) {
       const r = l + (l === wing ? span : wing);

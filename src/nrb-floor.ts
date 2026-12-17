@@ -17,9 +17,7 @@ import { layers } from "./nrb-walls.ts";
 const { angle, point, local } = nrbFrame;
 export const nrbLevels = outline.map(([level]) => level);
 const near = (x: number, z: number) => x > 395 && x < 473 && z > 277 && z < 365;
-const stairs = climbs.map((row) =>
-  flight(...(row as [number[], number[], number, number])),
-);
+const stairs = climbs.map((row) => flight(...row));
 const seating = roomSeats("NRB", rooms, aisleSeats);
 export const nrbDoors = entries.map(([name, u, v, y, a, width, use]) => ({
   ...nrbFrame.door("NRB", u, v, a, width, y, use !== "exit"),

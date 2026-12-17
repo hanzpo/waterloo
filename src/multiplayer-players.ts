@@ -52,10 +52,11 @@ interface Rig {
 }
 
 // A peer between two samples.
+const unset: PlayerState = ["", 0, 0, 0, 0, 0, 0, 0, 0];
 const moment = {
-  a: null! as PlayerState,
-  b: null! as PlayerState,
-  packet: null! as PlayerState,
+  a: unset,
+  b: unset,
+  packet: unset,
   t: 0,
   carried: false,
   moved: 0,
@@ -104,13 +105,15 @@ export function hearState(peer: Peer, data: PlayerState, name?: string) {
   if (peer.samples.length > 6) peer.samples.shift();
 }
 
-function blend({ a, b, t }: Moment, i: number) {
-  const from = a[i] as number;
-  return from + ((b[i] as number) - from) * t;
+type Blended = 1 | 2 | 3 | 5 | 6 | 7 | 12 | 13 | 14 | 15 | 16;
+
+function blend({ a, b, t }: Moment, i: Blended) {
+  const from = a[i];
+  return from + (b[i] - from) * t;
 }
 
-const turned = ({ a, b, t }: Moment, i: number) =>
-  (a[i] as number) + delta(a[i] as number, b[i] as number) * t;
+const turned = ({ a, b, t }: Moment, i: Blended) =>
+  a[i] + delta(a[i], b[i]) * t;
 
 // A passenger is drawn in the local copy of the vehicle, which can be a
 // moment away from the one on their own screen.

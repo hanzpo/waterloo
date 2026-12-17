@@ -17,6 +17,13 @@ export interface McSeat {
   approach?: number[];
 }
 
+export type DeskSeat = McSeat & {
+  u: number;
+  v: number;
+  desk: number;
+  side: number;
+};
+
 // One teaching room on any floor of MC. The layout decides which of the
 // furniture fields it has.
 export interface McRoom {

@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import { galleryGround } from "./clay-glass-floor.ts";
 import { seagramName, seagramHeight } from "./seagram-east.ts";
 import { memorialHeight } from "./memorial-complex-grade.ts";
@@ -212,7 +213,7 @@ export const parkBridges = [
   [[735.47, 1009.42], [748.63, 1043.95], 4.53, -7.915],
   [[741.78, 1007.01], [754.94, 1041.54], 4.31, -7.915],
   [[997.29, 1170.93], [1033.98, 1172.13], 3.43, -8.101],
-] as [number[], number[], number, number][];
+] satisfies [Point, Point, number, number][];
 // prettier-ignore
 export const boardwalks = [
  [[769.25,1052.46],[782.06,1046.46],[795.23,1047.03],[807.6,1049.72],[813.12,1056.42],[818.12,1057.72],[832.51,1054.26],[837.6,1055.63],[849.92,1061.53],[858.79,1070.18],[862.79,1086.55]],
@@ -349,12 +350,7 @@ export function parkLevel(x: number, z: number) {
   }
   if (x >= 257 && x <= 1040 && z > 664 && z < 1176) {
     for (const [a, b, w, y] of parkBridges) {
-      if (
-        x <
-          Math.min((a as [number, number])[0], (b as [number, number])[0]) -
-            w ||
-        x > Math.max((a as [number, number])[0], (b as [number, number])[0]) + w
-      )
+      if (x < Math.min(a[0], b[0]) - w || x > Math.max(a[0], b[0]) + w)
         continue;
       if (onDeck(x, z, a, b, w / 2)) return y;
     }

@@ -79,7 +79,7 @@ function passage(b: Build) {
     [42.434, -73.964, PI / 2, "QNC   /   Quantum Nano Centre"],
     [34.436, -44.062, 0, "MC   /   Mathematics & Computer"],
     [34.436, -44.319, PI, "QNC   2   /   Quantum Nano Centre"],
-  ] as [number, number, number, string][]) {
+  ] satisfies [number, number, number, string][]) {
     b.sign(
       x,
       (x < 40 ? 4.01 : third) + 2.789,
@@ -303,6 +303,6 @@ export function bridgeAndStairs(b: Build, walls: Walls) {
     [38.14, 9.101, -75.148, 0, "3080   /   Stairs to MC 2 & 4"],
     [38.14, 9.101, -75.44, PI, "QNC   ←       MC 3   →"],
     [38.027, 9.101, -80.485, PI, "3080   /   QNC"],
-  ] as [number, number, number, number, string][])
+  ] satisfies [number, number, number, number, string][])
     b.sign(x, y, z, 1.923, 0.296, a, name, "#2a2326");
 }

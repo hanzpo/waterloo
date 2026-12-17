@@ -52,8 +52,8 @@ function mansard(g: FrontageMesh, f: Frontage) {
     [b, c, j, h],
     [c, d, k, j],
     [d, a, e, k],
-  ])
-    g.quad(...(points as [Point, Point, Point, Point]), eave, peak, "shingles");
+  ] satisfies [Point, Point, Point, Point][])
+    g.quad(...points, eave, peak, "shingles");
   f.deck(west + 1.1, end - 1.1, rear + 1.1, -1.1, peak, "roof");
   for (const z of [-0.21, rear + 0.91])
     f.box(38.14, 38.96, eave - 0.07, 14.97, z - 0.65, z, "buff", "buff", true);

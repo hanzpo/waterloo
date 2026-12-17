@@ -1,9 +1,10 @@
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { young } from "./king-young-grade.ts";
 
 export const p = young.point;
-export const face = (g: FrontageMesh, a: number[], b: number[]) =>
-  g.face(p(...(a as [number])), p(...(b as [number])));
+export const face = (g: FrontageMesh, a: Point, b: Point) =>
+  g.face(p(...a), p(...b));
 export const plane = (g: FrontageMesh) => g.face(p(0, 0), p(1, 0));
 
 export function split(
@@ -30,8 +31,8 @@ export function split(
 
 export function wall(
   g: FrontageMesh,
-  a: number[],
-  b: number[],
+  a: Point,
+  b: Point,
   top: number,
   skin: string,
   base = -0.07,
@@ -61,12 +62,11 @@ export function cap(
 // Each opening cuts the street wall all the way back to the glazed surface.
 export function shop(
   g: FrontageMesh,
-  a: number[],
-  b: number[],
+  a: Point,
+  b: Point,
   top: number,
   skin: string,
-  openings:
-    [number, number, string, number, number, number?][] | (string | number)[][],
+  openings: [number, number, string, number, number, number?][],
 ) {
   const f = face(g, a, b);
   let end = 0;
@@ -76,58 +76,23 @@ export function shop(
     f.stop(l, r);
   }
   for (const [l, r, glass, sill, head, depth = 0.089] of openings) {
-    pier(end, l as number);
+    pier(end, l);
     const y = sill || 0.031;
-    f.panel(
-      l as number,
-      r as number,
-      y as number | number[],
-      head as number | number[],
-      glass,
-      -depth,
-    );
-    split(f, l as number, r as number, head as number, top, skin);
-    g.wall(
-      f.point(l as number),
-      f.point(l as number, -depth),
-      y as number | number[],
-      head as number | number[],
-      skin,
-      0xb1a89f,
-    );
-    g.wall(
-      f.point(r as number, -depth),
-      f.point(r as number),
-      y as number | number[],
-      head as number | number[],
-      skin,
-      0xb1a89f,
-    );
-    f.deck(
-      l as number,
-      r as number,
-      0,
-      -depth,
-      head as number | number[],
-      0x473e35,
-    );
-    f.deck(
-      l as number,
-      r as number,
-      -depth,
-      0,
-      y as number | number[],
-      sill ? "steel" : "walk",
-    );
+    f.panel(l, r, y, head, glass, -depth);
+    split(f, l, r, head, top, skin);
+    g.wall(f.point(l), f.point(l, -depth), y, head, skin, 0xb1a89f);
+    g.wall(f.point(r, -depth), f.point(r), y, head, skin, 0xb1a89f);
+    f.deck(l, r, 0, -depth, head, 0x473e35);
+    f.deck(l, r, -depth, 0, y, sill ? "steel" : "walk");
     if (sill) {
-      f.panel(l as number, r as number, -0.07, y as number | number[], skin);
-      f.stop(l as number, r as number);
+      f.panel(l, r, -0.07, y, skin);
+      f.stop(l, r);
     } else {
-      f.stop(l as number, r as number, -depth);
-      g.collision(f.point(l as number), f.point(l as number, -depth));
-      g.collision(f.point(r as number, -depth), f.point(r as number));
+      f.stop(l, r, -depth);
+      g.collision(f.point(l), f.point(l, -depth));
+      g.collision(f.point(r, -depth), f.point(r));
     }
-    end = r as number;
+    end = r;
   }
   pier(end, f.length);
   return f;

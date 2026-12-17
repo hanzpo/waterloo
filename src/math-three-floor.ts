@@ -98,14 +98,14 @@ export const bridges: [
   [northPad, southPad],
   [northPad],
 ];
-export const approaches = [
+export const approaches: [number[][] | null, Flight][] = [
   [apron, flight([91.09, 0.026, -195.263], [91.09, G, -196.66], 7.278, 4)],
   [null, flight([95.636, 0.025, -189.919], [95.636, G, -196.66], 1.746, 1)],
   [
     rect(84.955, 87.031, -243.223, -241.597),
     flight([85.993, 0.025, -244.565], [85.993, G, -243.223], 2.076, 4),
   ],
-  ...[-235.426, -204.531].map((z) => [
+  ...[-235.426, -204.531].map((z): [number[][], Flight] => [
     rect(81.109, 82.829, z - 1.055, z + 1.055),
     flight([79.776, 0.032, z], [81.109, G, z], 2.11, 4),
   ]),
@@ -114,8 +114,8 @@ export function m3Level(x: number, z: number, h: number = 0) {
   if (x < 79.74 || x > 126.654 || z < -244.57 || z > -189.9) return;
   if (h < G + 0.4)
     for (const [pad, f] of approaches) {
-      if (pad && onPlan(x, z, pad as number[][])) return G;
-      const u = (f! as Flight).tread(x, z);
+      if (pad && onPlan(x, z, pad)) return G;
+      const u = f.tread(x, z);
       if (u !== undefined) return u;
     }
   for (const f of grand) {
