@@ -152,7 +152,8 @@ function step(input: Input) {
       world.fleet.step(p, input, fixed);
       break;
     default:
-      walk(input);
+      if (game.basketball.active) p.recover(fixed);
+      else walk(input);
   }
   gesture();
   world.fleet.roll(fixed, p);
@@ -204,8 +205,8 @@ function movePlayer(input: Input) {
 }
 
 function act(dt: number) {
-  const { world, network } = game,
-    afoot = !riding(p);
+  const { world, network, basketball } = game,
+    afoot = !riding(p) && !basketball.active;
   stepBodies(dt, {
     walls: world.walls,
     vehicles: onRoad(),
@@ -244,7 +245,7 @@ function stageCampus(dt: number, now: number) {
   doors.flush(p);
   world.hGates(p, dt, network.peers);
   world.seagram(p, network.clock());
-  walkers!(dt, p);
+  walkers(dt, p);
   flock(dt, p);
 }
 
@@ -262,6 +263,7 @@ function play(dt: number, now: number, menu: boolean) {
   game.avatar.detail(0, p.appearance);
   behind += dt;
   const input = readInput(menu);
+  game.basketball.tick(input, now);
   moveWorld(dt);
   hitch.lap("world");
   movePlayer(input);
@@ -270,6 +272,7 @@ function play(dt: number, now: number, menu: boolean) {
   movePeers(dt, now);
   hitch.lap("players");
   game.pose(dt);
+  game.basketball.render(dt, now);
   if (world.bikes)
     (bikeStands ??= parkedBikes(scene, world.bikes))(p, camera.position);
   game.coffee.update(dt);
@@ -301,8 +304,8 @@ function frame(now: number) {
   if (now - last < 11) return;
   const dt = Math.min(0.1, (now - last) * 0.001);
   last = now;
-  const menu = panel.open,
-    { screen } = game;
+  const { screen, basketball } = game,
+    menu = panel.open && !basketball.active;
   const stopped = menu && !underway();
   if (document.hidden || screen || stopped) loop.hitch.pause();
   if (document.hidden || (menu && screen)) return;

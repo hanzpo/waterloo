@@ -62,7 +62,6 @@ interface RoadVehicle extends Spot {
 
 // Cars and buses on Ring Road follow one lane and a timetable for the lap.
 interface OnLoop extends RoadVehicle {
-  y: number;
   id: number;
   lane: ReturnType<typeof lane>;
   table: ReturnType<typeof timetable>;

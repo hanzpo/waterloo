@@ -127,8 +127,8 @@ function follow(dt: number, now: number) {
   const rate = 1 - Math.exp(-6 * dt);
   shiftX += ((seat ? seat.elements[12] - p.x : 0) - shiftX) * rate;
   shiftZ += ((seat ? seat.elements[14] - p.z : 0) - shiftZ) * rate;
-  const fx = p.x + shiftX,
-    fz = p.z + shiftZ;
+  const fx = p.x + shiftX + p.aside * Math.cos(p.angle),
+    fz = p.z + shiftZ - p.aside * Math.sin(p.angle);
   const trip = steer(dt, now, driving, pace);
   const { yaw, pitch, zoom } = look;
   const sin = Math.sin(yaw),
@@ -184,7 +184,7 @@ function follow(dt: number, now: number) {
 }
 
 export function updateView(dt: number, now: number) {
-  const { camera, world } = game;
+  const { camera, world, basketball } = game;
   const fov = innerWidth < 680 ? 63 : 54;
   const outside = rideView.update(
     p,
@@ -195,7 +195,8 @@ export function updateView(dt: number, now: number) {
     dragging(),
     fov,
   );
-  const inside = outside ? 0 : follow(dt, now);
+  const inside = outside || basketball.active ? 0 : follow(dt, now);
+  if (basketball.active) basketball.cameraView(dt);
   if (outside) game.pose.avatar.visible = true;
   if (p.ion) {
     const fade = world.track.fade(p);
@@ -207,7 +208,11 @@ export function updateView(dt: number, now: number) {
     : Math.min(p.speed * 0.8, 6);
   camera.fov = damp(
     camera.fov,
-    outside ? rideView.fieldOfView(fov) : fov + rush + inside * 18,
+    outside
+      ? rideView.fieldOfView(fov)
+      : basketball.active
+        ? Math.max(fov, 63)
+        : fov + rush + inside * 18,
     5,
     dt,
   );

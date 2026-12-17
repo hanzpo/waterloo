@@ -35,7 +35,7 @@ function makeRenderer() {
 }
 
 function describeGame() {
-  const peers = [...(game.network?.peers.values() ?? [])];
+  const peers = [...(game.early("network")?.peers.values() ?? [])];
   const now = activity();
   return {
     build: import.meta.url.split("/").pop(),
@@ -54,17 +54,15 @@ function describeGame() {
 
 // Sets up the renderer, the empty scene and the light.
 export function startEngine() {
-  const renderer = (game.renderer = makeRenderer());
-  const scene = (game.scene = new T.Scene());
+  const renderer = game.set("renderer", makeRenderer());
+  const scene = game.set("scene", new T.Scene());
   installAtmosphere();
   installGrade();
   scene.fog = new T.FogExp2(0xffffff, 0.0021);
-  const camera = (game.camera = new T.PerspectiveCamera(
-    54,
-    1,
-    0.16,
-    viewDistance,
-  ));
+  const camera = game.set(
+    "camera",
+    new T.PerspectiveCamera(54, 1, 0.16, viewDistance),
+  );
   camera.layers.enable(2);
   resize();
   addEventListener("resize", resize);
@@ -77,7 +75,7 @@ export function startEngine() {
     .setKTX2Loader(new KTX2Loader().setWorkerLimit(2).detectSupport(renderer))
     .setMeshoptDecoder(MeshoptDecoder);
   prepare();
-  const draw = (game.draw = film(renderer, camera, mobileGraphics));
+  const draw = game.set("draw", film(renderer, camera, mobileGraphics));
   listShown(renderer, scene);
   const gate = programGate(renderer, scene, light.lights);
   cacheShadows(renderer, light.near, gate);

@@ -21,9 +21,9 @@ import type { Ragdoll } from "./ragdoll.ts";
 import type { Look } from "./appearance.ts";
 import { scooterGrid } from "./vehicle-grid.ts";
 import { cityExtent } from "./city-extent.ts";
-import { smoothstep } from "./ease.ts";
+import { lerp, smoothstep } from "./ease.ts";
 import { limeLayout } from "./lime-layout.ts";
-import { bikeLayout } from "./bike-layout.ts";
+import { besideBike, bikeLayout, bikeOffset } from "./bike-layout.ts";
 export const damp = (a: number, b: number, k: number, dt: number) =>
   a + (b - a) * (1 - Math.exp(-k * dt));
 export const delta = (a: number, b: number) =>
@@ -232,6 +232,7 @@ export interface Steering {
   brake?: boolean | number;
   up?: number | boolean;
 }
+export type Solid = { resolve(p: Body, r: number): unknown };
 const still: Steering = { x: 0, y: 0 };
 
 export class Player {
@@ -353,9 +354,18 @@ export class Player {
     launch: 2.2,
     power: 8,
     roll: 0.3,
-    foot: 0.4,
-    radius: 1.4,
-    bank: 0.85,
+    // A foot on the ground holds the bike still on a hill.
+    foot: 2.6,
+    radius: 1.6,
+    // The most that a rider leans into a corner, in m/s2.
+    corner: 6.2,
+    yaw: 8,
+    // Turning on the spot and going back, both on foot.
+    pivot: 0.9,
+    back: 0.9,
+    rest: 0.07,
+    mount: 1.1,
+    dismount: 0.95,
   };
   // Cycles are retimed to start at left heel strike. The distances below
   // are one complete stride in metres, including both footfalls.
@@ -384,6 +394,10 @@ export class Player {
   stride = 0.26;
   turn = 0;
   lean = 0;
+  // The side of a bike that the rider's foot goes down on: 1 is the left.
+  footing = 1;
+  // How far the body is to the left of a board that it gets off.
+  aside = 0;
   boost = 0;
   vy = 0;
   air = false;
@@ -442,6 +456,8 @@ export class Player {
       seatBlend: 0,
       steer: 0,
       lean: 0,
+      footing: 1,
+      aside: 0,
       waving: 0,
       action: null,
       actionTime: 0,
@@ -597,13 +613,40 @@ export class Player {
     this.calm += dt;
     if (this.calm > 5) this.health = Math.min(100, this.health + 10 * dt);
   }
-  mount(board: Board) {
+  // The side of a bike with room to stand, and the near side if both have it.
+  openSide({ x, z, angle }: Board, walls: Solid) {
+    const room = (side: number) => {
+      const spot = {
+        x: x + side * besideBike * Math.cos(angle),
+        y: this.y,
+        z: z - side * besideBike * Math.sin(angle),
+      };
+      const { x: u, z: v } = spot;
+      walls.resolve(spot, 0.25);
+      return Math.hypot(spot.x - u, spot.z - v) < 0.12;
+    };
+    const { footing } = this;
+    return !room(footing) && room(-footing) ? -footing : footing;
+  }
+  mount(board: Board, walls?: Walls) {
     if (this.board || this.speed > 3) return;
     if (this.air || this.leap || this.hop || this.down) return;
     this.board = board;
     this.mountStart = { x: this.x, z: this.z, angle: this.angle };
+    const { x, z, angle } = board;
+    let aside = 0;
+    if (board.kind === "bike") {
+      const across =
+        (this.x - x) * Math.cos(angle) - (this.z - z) * Math.sin(angle);
+      this.footing = across < 0 ? -1 : 1;
+      if (walls) this.footing = this.openSide(board, walls);
+      aside = this.footing * besideBike;
+    }
     this.mountWalk = clamp(
-      Math.hypot(board.x - this.x, board.z - this.z) / 1.5,
+      Math.hypot(
+        x + aside * Math.cos(angle) - this.x,
+        z - aside * Math.sin(angle) - this.z,
+      ) / 1.5,
       0.2,
       1.4,
     );
@@ -611,10 +654,18 @@ export class Player {
     this.change("mount");
     this.vx = this.vz = this.speed = 0;
   }
+  get slowToLeave() {
+    return this.board?.kind === "bike" ? 0.6 : 1.5;
+  }
   park() {
     // Not in a doorway.
     if ((this.ion ?? this.bus)?.sill) return;
-    if (this.board && this.state !== "mount" && this.speed < 1.5) {
+    if (
+      this.board &&
+      this.state !== "mount" &&
+      this.state !== "dismount" &&
+      this.speed < this.slowToLeave
+    ) {
       this.speed = this.vx = this.vz = 0;
       this.change("dismount");
     }
@@ -628,8 +679,9 @@ export class Player {
   // drop deeper than its axle and climbs no more than its own height.
   get stepLimit() {
     if (!this.board) return Player.leg;
-    const axle =
-      this.board.kind === "bike" ? bikeLayout.front : limeLayout.frontAxle[1];
+    if (this.board.kind === "bike")
+      return { down: bikeLayout.axles.radii[0], up: 0.4 };
+    const axle = limeLayout.frontAxle[1];
     return { down: axle, up: 2 * axle };
   }
   grade(fx: number, fz: number) {
@@ -645,7 +697,9 @@ export class Player {
     brake: boolean | number | undefined,
     flat = false,
   ) {
-    const lime = this.board?.kind === "bike" ? Player.bike : Player.lime;
+    if (this.board?.kind === "bike")
+      return this.pedal(dt, steer, throttle, brake, flat);
+    const { lime } = Player;
     const rolling =
       this.vx * Math.sin(this.angle) + this.vz * Math.cos(this.angle);
     // Below walking pace, holding back pushes the deck backwards with the feet.
@@ -703,6 +757,87 @@ export class Player {
       stop && Math.abs(forward) > 0.1 ? "brake" : gas ? "ride" : "coast",
     );
   }
+  // The back wheel of a bike follows the frame and the front wheel steers it,
+  // so it leans into a corner and only slides after a knock. Below walking
+  // pace the rider pushes with the feet, back or around on the spot.
+  pedal(
+    dt: number,
+    steer: number,
+    throttle: number,
+    brake: boolean | number | undefined,
+    flat: boolean,
+  ) {
+    const { bike } = Player,
+      rear = -bikeLayout.axles.rear;
+    const sin = Math.sin(this.angle),
+      cos = Math.cos(this.angle);
+    let forward = this.vx * sin + this.vz * cos,
+      slip = this.vx * cos - this.vz * sin - this.turn * rear;
+    const rolling = !this.air;
+    const back = rolling && throttle < 0 && !brake && forward < 0.3;
+    const gas = rolling ? clamp(throttle, 0, 1) : 0,
+      stop = back || !rolling ? 0 : brake ? 1 : clamp(-throttle, 0, 1);
+    const pace = Math.abs(forward);
+    if (rolling) {
+      const curve = Math.min(
+        pace / (bike.radius + bike.widen * pace * pace),
+        bike.corner / Math.max(pace, 0.1),
+      );
+      const onFoot = bike.pivot * (gas ? 0.35 : 1) * (1 - pace / 1.2);
+      const way = back || forward < -0.05 ? -1 : 1;
+      const want = -clamp(steer, -1, 1) * way * Math.max(curve, onFoot);
+      this.turn = damp(this.turn, want, bike.yaw, dt);
+    }
+    this.angle += this.turn * dt;
+    const fx = Math.sin(this.angle),
+      fz = Math.cos(this.angle);
+    // Nobody pedals through a hard lean.
+    const easy = 1 - 0.6 * smoothstep((Math.abs(this.lean) - 0.28) / 0.2);
+    const motor =
+      gas *
+      easy *
+      Math.min(bike.launch, bike.power / Math.max(pace, 0.1)) *
+      clamp((bike.top - forward) / bike.governor, 0, 1);
+    if (rolling)
+      forward += (motor - 9.81 * (flat ? 0 : this.grade(fx, fz))) * dt;
+    if (back) {
+      const target = bike.back * throttle;
+      forward += clamp(target - forward, -bike.walk * dt, bike.walk * dt);
+    } else if (rolling) {
+      const foot = gas || forward > 0.5 ? 0 : bike.foot;
+      const resist =
+        bike.roll + bike.drag * forward * forward + stop * bike.brake + foot;
+      forward =
+        Math.sign(forward) *
+        Math.min(bike.limit, Math.max(0, Math.abs(forward) - resist * dt));
+    }
+    slip = Math.sign(slip) * Math.max(0, Math.abs(slip) - bike.grip * dt);
+    const side = slip + this.turn * rear;
+    this.vx = forward * fx + side * fz;
+    this.vz = forward * fz - side * fx;
+    if (Math.abs(forward) > 1.2) this.footing = this.turn < -0.5 ? -1 : 1;
+    const still = 1 - smoothstep(Math.abs(forward) / 0.8);
+    const lean =
+      -Math.atan((forward * this.turn) / 9.81) * 0.9 -
+      this.footing * bike.rest * still;
+    this.lean = damp(this.lean, lean, 9, dt);
+    this.change(
+      stop && Math.abs(forward) > 0.1 ? "brake" : gas ? "ride" : "coast",
+    );
+  }
+  // Both ends of a bike meet the walls, and a scooter is one disc.
+  fitBoard(body: Body, walls: Solid, angle = this.angle) {
+    if (this.board?.kind !== "bike") return walls.resolve(body, 0.44);
+    for (const along of [0.5, -0.5]) {
+      const dx = along * Math.sin(angle),
+        dz = along * Math.cos(angle);
+      body.x += dx;
+      body.z += dz;
+      walls.resolve(body, 0.34);
+      body.x -= dx;
+      body.z -= dz;
+    }
+  }
   roll(dt: number, walls: Walls) {
     const dx = this.vx + this.pushX,
       dz = this.vz + this.pushZ;
@@ -712,7 +847,7 @@ export class Player {
       this.z += ((this.vz + this.pushZ) * dt) / n;
       const px = this.x,
         pz = this.z;
-      walls.resolve(this, 0.44);
+      this.fitBoard(this, walls);
       this.bounce(px, pz, Player.lime.bounce);
     }
   }
@@ -740,13 +875,15 @@ export class Player {
   // Walk up to the deck, take the bars, then step on one foot at a time.
   // Getting off steps down to the side the same way.
   boarding(dt: number, walls: Walls) {
-    this.lean = damp(this.lean, 0, 11, dt);
     this.turn = damp(this.turn, 0, 11, dt);
     if (this.state === "mount") this.stepOn(dt, walls);
-    else this.stepOff(walls);
+    else this.stepOff(dt, walls);
     this.y = groundY(this.x, this.z, this.y);
   }
-  stepOn(dt: number, walls: { resolve(p: Body, r: number): unknown }) {
+  stepOn(dt: number, walls: Solid) {
+    const bike = this.board!.kind === "bike";
+    this.restLean(dt);
+    if (bike) return this.swingOn(dt, walls);
     const { time, mountWalk: walk, mountStart: start, board } = this;
     this.ride = smoothstep((time - walk!) / 0.5);
     const k = smoothstep(time / walk!);
@@ -756,12 +893,56 @@ export class Player {
       start!.angle +
       delta(start!.angle, board!.angle) * smoothstep(time / (walk! + 0.15));
     walls.resolve(this, 0.44);
+    this.walkUp(dt, 1.45);
+    if (time < walk! + 0.5) return;
+    this.change("coast");
+    this.gaitSpeed = undefined;
+  }
+  // Step up to the bike for mountWalk seconds, at a peak speed.
+  walkUp(dt: number, peak: number) {
+    const { time, mountWalk: walk } = this;
     const gait =
-      time < walk! ? 1.45 * Math.sqrt(Math.sin((Math.PI * time) / walk!)) : 0;
+      time < walk! ? peak * Math.sqrt(Math.sin((Math.PI * time) / walk!)) : 0;
     this.gaitSpeed = gait;
     if (gait > 0.05)
       this.stride = (this.stride + (dt * gait) / Player.strideLength(gait)) % 1;
-    if (time < walk! + 0.5) return;
+  }
+  // A bike tips onto the foot that is down while nobody pedals.
+  restLean(dt: number) {
+    const tip =
+      this.board!.kind === "bike"
+        ? -this.footing * Player.bike.rest * smoothstep((this.ride - 0.7) / 0.3)
+        : 0;
+    this.lean = damp(this.lean, tip, 11, dt);
+  }
+  // Walk up beside the bike, take the bars and swing a leg over the saddle.
+  // The bike stays where it stands, unless its ends are in a wall. Then it
+  // rolls clear once the rider is astride.
+  swingOn(dt: number, walls: Solid) {
+    const { time, mountWalk: walk, mountStart: start, board } = this;
+    const { x, z, angle } = board!;
+    this.ride = clamp((time - walk!) / Player.bike.mount, 0, 1);
+    const clear = { x, y: this.y, z };
+    this.fitBoard(clear, walls, angle);
+    const free = smoothstep((this.ride - 0.6) / 0.4),
+      aside = this.footing * bikeOffset(this.ride);
+    const u = lerp(x, clear.x, free) + aside * Math.cos(angle),
+      v = lerp(z, clear.z, free) - aside * Math.sin(angle);
+    const k = smoothstep(time / walk!);
+    this.x = lerp(start!.x, u, k);
+    this.z = lerp(start!.z, v, k);
+    const dx = u - start!.x,
+      dz = v - start!.z,
+      far = Math.hypot(dx, dz);
+    let heading = start!.angle;
+    if (far > 0.5 && time < walk!)
+      heading += delta(heading, Math.atan2(dx, dz)) * smoothstep(time / 0.25);
+    else if (far > 0.5) heading = Math.atan2(dx, dz);
+    const settle = smoothstep((time - walk! + 0.35) / 0.4);
+    this.angle = heading + delta(heading, angle) * settle;
+    this.walkUp(dt, Math.min(1.45, (1.6 * far) / walk!));
+    if (this.ride < 1) return;
+    this.angle = angle;
     this.change("coast");
     this.gaitSpeed = undefined;
   }
@@ -779,16 +960,25 @@ export class Player {
   fallOff() {
     if (this.state === "mount") this.board = null;
     else this.dropBoard();
-    this.ride = this.lean = 0;
+    this.ride = this.lean = this.aside = 0;
     this.gaitSpeed = undefined;
     this.change("idle");
   }
-  stepOff(walls: { resolve(p: Body, r: number): unknown }) {
-    this.ride = 1 - smoothstep(this.time / 0.7);
-    if (this.time < 0.7) return;
+  stepOff(dt: number, walls: Solid) {
+    const bike = this.board!.kind === "bike";
+    this.restLean(dt);
+    const duration = bike ? Player.bike.dismount : 0.7;
+    if (bike && this.ride === 1) this.footing = this.openSide(this, walls);
+    const t = Math.min(1, this.time / duration);
+    this.ride = bike ? 1 - t : 1 - smoothstep(t);
+    this.aside = bike
+      ? this.footing * bikeOffset(this.ride)
+      : 0.58 * (1 - this.ride);
+    if (t < 1) return;
     this.dropBoard();
-    this.x += 0.58 * Math.cos(this.angle);
-    this.z -= 0.58 * Math.sin(this.angle);
+    this.x += this.aside * Math.cos(this.angle);
+    this.z -= this.aside * Math.sin(this.angle);
+    this.aside = 0;
     walls.resolve(this, 0.31);
     this.change("idle");
     this.gaitSpeed = undefined;
@@ -959,18 +1149,39 @@ export class Player {
     this.air = false;
     this.vy = 0;
   }
+  // Whether the leading wheel of a bike meets a step that it cannot climb.
+  hitsStep() {
+    const sin = Math.sin(this.angle),
+      cos = Math.cos(this.angle),
+      { front, rear, radii } = bikeLayout.axles;
+    const back = this.vx * sin + this.vz * cos < 0,
+      axle = back ? rear : front,
+      edge = axle + 0.95 * (back ? -radii[1] : radii[0]);
+    const ground = (along: number) =>
+      groundY(this.x + along * sin, this.z + along * cos, this.y) - this.y;
+    const under = ground(axle),
+      ahead = ground(edge);
+    const tall = (rise: number, most: number) => rise > most && rise < 1.5;
+    return (
+      tall(under, this.stepLimit.up) || tall(ahead - Math.max(under, 0), 0.32)
+    );
+  }
   // Rolls over small changes of grade and curbs without a vertical snap.
   // "a" and "b" are the place before this step.
   followFloor(dt: number, a: number, b: number) {
     const floor = groundY(this.x, this.z, this.y);
     const rise = floor - this.y;
     const { down, up } = this.stepLimit;
+    const blocked =
+      this.board?.kind === "bike"
+        ? this.hitsStep()
+        : !!this.board && rise > up && rise < 1.5;
     if (rise < -down && rise > -3) {
       // Walk or roll off a ledge, such as a platform edge, and fall.
       this.air = true;
       this.base = floor;
       this.vy = 0;
-    } else if (this.board && rise > up && rise < 1.5) {
+    } else if (blocked) {
       // Wheels cannot climb one.
       const px = this.x,
         pz = this.z;

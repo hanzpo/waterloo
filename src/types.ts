@@ -123,6 +123,8 @@ export interface Board extends Spot {
   code?: number;
   kind?: string;
   paint?: number;
+  // The scale of a bike in its rack.
+  size?: number;
   index?: number;
   batch?: Group;
   held?: boolean;

@@ -26,8 +26,11 @@ import {
 
 type PoseFn = ReturnType<typeof human>;
 
-// Another player as the server last described them.
-export interface Peer extends Omit<Player, "board"> {
+const body = () => ({ ...new Player() });
+
+// Another player as the server last described them: the data of a player,
+// without the methods.
+export interface Peer extends Omit<ReturnType<typeof body>, "board"> {
   name: string;
   samples: { at: number; data: PlayerState }[];
   zone: string | null;
@@ -68,13 +71,17 @@ const handsOf = (s: PlayerState) =>
   s.length === 12 && boardOf(s) < 0 ? s[11] : -1;
 const ridingOf = (s: PlayerState) => s[4] >= 3 && s[4] <= 7;
 
-export function newPeer(name: string) {
+export function newPeer(name: string): Peer {
   return {
-    ...new Player(),
+    ...body(),
     name,
     samples: [],
     zone: null,
-  } as unknown as Peer;
+    last: -Infinity,
+    board: false,
+    started: -Infinity,
+    shift: null,
+  };
 }
 
 export function hearState(peer: Peer, data: PlayerState, name?: string) {
@@ -137,8 +144,11 @@ function follow(
   m.t = clamp((at - from.at) / Math.max(1, to.at - from.at), 0, 1);
   m.packet = m.t > 0.5 ? m.b : m.a;
   const { x, y, z, aboard: seat } = p;
-  p.x = blend(m, 1);
-  p.z = blend(m, 2);
+  // A rider who steps off a board stands beside it from one sample to the
+  // next, and the pose has already moved the body there.
+  const steppedOff = boardOf(m.a) >= 0 && boardOf(m.b) < 0;
+  p.x = steppedOff ? m.packet[1] : blend(m, 1);
+  p.z = steppedOff ? m.packet[2] : blend(m, 2);
   p.y = (m.a[9] ?? 0) * (1 - m.t) + (m.b[9] ?? 0) * m.t;
   p.angle = turned(m, 3);
   const ride = seatIn(m);

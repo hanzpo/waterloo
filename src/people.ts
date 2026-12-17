@@ -107,6 +107,7 @@ export function human(
   update(0);
   update.root = root;
   update.avatar = body;
+  update.bounds = gltf.updateBounds;
   return update;
 }
 

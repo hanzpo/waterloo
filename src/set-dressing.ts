@@ -452,17 +452,19 @@ export function dress(world: World, models: GLTF[]) {
   world.bikes = [];
   for (const rack of racks.values()) {
     const batch = placeCopies(world, models[0], rack, 1.75);
-    (rack as ParkedPose[]).forEach(([x, z, angle, , paint, y = 0.033], index) =>
-      world.bikes.push({
-        x,
-        z,
-        angle,
-        y,
-        paint: paint!,
-        kind: "bike",
-        batch,
-        index,
-      }),
+    (rack as ParkedPose[]).forEach(
+      ([x, z, angle, size, paint, y = 0.033], index) =>
+        world.bikes.push({
+          size,
+          x,
+          z,
+          angle,
+          y,
+          paint: paint!,
+          kind: "bike",
+          batch,
+          index,
+        }),
     );
   }
 
