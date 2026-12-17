@@ -189,14 +189,14 @@ test("a crouch adds up to 0.2 to the jetpack slot, below the jetpack thresholds"
     );
   const s = snapshot(p);
   assert.ok(validSnapshot(s));
-  assert.ok(Math.abs((s[6] as number) - 0.2) < 0.002 && (s[4] as number) < 3);
+  assert.ok(Math.abs(s[6] - 0.2) < 0.002 && s[4] < 3);
   p.jet = true;
-  assert.ok(Math.abs((snapshot(p)[6] as number) - 0.7) < 0.002);
+  assert.ok(Math.abs(snapshot(p)[6] - 0.7) < 0.002);
   p.jet = false;
   assert.ok(p.speed <= 1.01);
   assert.equal(p.jump(), false);
   for (let i = 0; i < 60; i++)
     p.step(1 / 60, { x: 0, y: 0 }, 0, walls as unknown as Walls);
-  assert.ok((snapshot(p)[6] as number) < 0.01);
+  assert.ok(snapshot(p)[6] < 0.01);
   assert.equal(p.jump(), true);
 });

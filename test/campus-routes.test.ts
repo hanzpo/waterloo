@@ -139,7 +139,7 @@ for (const [name, route] of walks)
     // Return every closer to rest between independent routes. The walk
     // itself turns around straight away to catch a still-moving panel.
     for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
-    walkBothWays(world.walls, route, route[0][2] as number | undefined, doors);
+    walkBothWays(world.walls, route, route[0][2], doors);
   });
 
 test("Walking straight from PAC fast travel crosses a single pair of SLC doors", () => {

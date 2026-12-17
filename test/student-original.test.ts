@@ -32,7 +32,7 @@ for (const [title, path] of walks.filter(([name]) =>
   ),
 )) {
   test(title + " with original hall furnishings", () => {
-    walkBothWays(world.walls, path, path[0][2] as number | undefined, doors);
+    walkBothWays(world.walls, path, path[0][2], doors);
   });
 }
 test("1504 has level turns, no gap in the ramp and clearance under the joinery", () => {
