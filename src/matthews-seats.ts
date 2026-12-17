@@ -257,8 +257,8 @@ add(1037, 48.998, 32.961, one, N, [50.197, 32.926]);
 // Two study islands in the lounge plus the bookable room through
 // its rear door. The central path from 1502 continues east to 1517.
 export const studyTables: {
-  x: string | number;
-  z: string | number;
+  x: number;
+  z: number;
   w: number;
   d: number;
 }[] = [];

@@ -298,12 +298,14 @@ function skip(b: Build, x: number, z: number, yaw: number, open: boolean) {
   }
   piece(-0.334, 0.697, h * 0.71, 0.34, 0.014, 0.215, 0xbcb8ad);
   piece(0.268, 0.697, h * 0.76, 0.216, 0.017, 0.072, 0xd29234);
-  const p = [
-    [-1, -0.71],
-    [1, -0.71],
-    [1, 0.71],
-    [-1, 0.71],
-  ].map((a) => f.point(...(a as [number])));
+  const p = (
+    [
+      [-1, -0.71],
+      [1, -0.71],
+      [1, 0.71],
+      [-1, 0.71],
+    ] satisfies [number, number][]
+  ).map((a) => f.point(...a));
   b.walls.below(y + h + 0.2).poly([...p, p[0]]);
 }
 

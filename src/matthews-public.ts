@@ -170,8 +170,8 @@ function lounge(b: Build) {
   tileCeiling(b, 43.534, one + 3.171, 23.194, 8.194, 1.856, 3);
   tileCeiling(b, 44.783, one + 3.169, 27.934, 11.859, 7.561, 3);
   for (const { x, z, w: width, d } of studyTables) {
-    foldingTable(b, x as number, one, z as number, d, width, E, 0xded1ba);
-    w.rect(x as number, z as number, width + 0.774, d, false);
+    foldingTable(b, x, one, z, d, width, E, 0xded1ba);
+    w.rect(x, z, width + 0.774, d, false);
   }
   for (const s of bmhChairs)
     if (s.room === "1035" || s.room === "1035B")
