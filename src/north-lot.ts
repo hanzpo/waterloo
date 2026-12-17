@@ -96,8 +96,7 @@ export function parkNorth(
 }
 export function northLot(world: Build) {
   const b = world.raised(p);
-  const path = (pts: number[][]) =>
-    pts.map((pt) => north.point(...(pt as [number])));
+  const path = (pts: [number, number][]) => pts.map((pt) => north.point(...pt));
   b.floor(
     path([
       [-1.246, -8.409],
