@@ -143,7 +143,7 @@ function anchor(geometry: BufferGeometry, fx: number, fy: number) {
 export function jewellery(
   head: BufferGeometry,
   { earrings, piercing }: { earrings?: number; piercing?: number },
-  low: boolean | number,
+  low: boolean,
   add: (g: BufferGeometry, b: number) => number | void,
 ) {
   const jewel = (g: BufferGeometry) => add(g, 7);
@@ -151,18 +151,10 @@ export function jewellery(
     if (!earrings) break;
     const [x, y, z] = anchor(head, -s * 69.9, -17.9);
     if (earrings === 1 || earrings === 4)
-      jewel(ball([x + s * 0.001, y, z + 0.0014], 0.004, low as boolean));
+      jewel(ball([x + s * 0.001, y, z + 0.0014], 0.004, low));
     if ([2, 3, 5].includes(earrings)) {
       const r = earrings === 3 ? 0.021 : 0.009;
-      jewel(
-        hoop(
-          [x + s * 0.002, y - r + 0.001, z],
-          r,
-          0.00175,
-          s * 0.82,
-          low as boolean,
-        ),
-      );
+      jewel(hoop([x + s * 0.002, y - r + 0.001, z], r, 0.00175, s * 0.82, low));
       if (earrings === 5)
         jewel(
           hoop(
@@ -170,7 +162,7 @@ export function jewellery(
             0.007,
             0.0014,
             s * 0.95,
-            low as boolean,
+            low,
           ),
         );
     }
@@ -181,26 +173,20 @@ export function jewellery(
           0.008,
           0.00115,
           s * 0.48,
-          low as boolean,
+          low,
         ),
       );
-      jewel(
-        ball([x + s * 0.001, y - 0.021, z + 0.001], 0.0049, low as boolean),
-      );
+      jewel(ball([x + s * 0.001, y - 0.021, z + 0.001], 0.0049, low));
     }
   }
   if (piercing === 1 || piercing === 2) {
     const [x, y, z] = anchor(head, 5.1, -16.2);
-    if (piercing === 1)
-      jewel(ball([x - 0.001, y, z + 0.0007], 0.0029, low as boolean));
-    else
-      jewel(
-        hoop([x, y - 0.004, z - 0.0008], 0.0058, 0.0012, -0.72, low as boolean),
-      );
+    if (piercing === 1) jewel(ball([x - 0.001, y, z + 0.0007], 0.0029, low));
+    else jewel(hoop([x, y - 0.004, z - 0.0008], 0.0058, 0.0012, -0.72, low));
   }
   if (piercing === 3) {
     const [x, y, z] = anchor(head, 0, -12.95);
-    jewel(hoop([x, y - 0.004, z + 0.002], 0.006, 0.00135, 0, low as boolean));
+    jewel(hoop([x, y - 0.004, z + 0.002], 0.006, 0.00135, 0, low));
   }
   if (piercing === 4 || piercing === 5) {
     for (const s of [-1, 1]) {
@@ -208,7 +194,7 @@ export function jewellery(
         piercing === 4
           ? anchor(head, s * 6.25, 7.8)
           : anchor(head, -22 + s * 0.75, -43 + s * 2.15);
-      jewel(ball([x, y, z + 0.00165], 0.0026, low as boolean));
+      jewel(ball([x, y, z + 0.00165], 0.0026, low));
     }
   }
 }
@@ -340,7 +326,7 @@ function headphones(
   { sex }: { sex?: number },
   low: boolean,
   add: (arch: BufferGeometry, b: number) => void,
-  hair: BufferGeometry | undefined,
+  hair?: BufferGeometry | null,
 ) {
   const n = low ? 12 : 28;
   const width = sex ? 0.106 : 0.111;
@@ -397,7 +383,7 @@ function headphones(
           [0.125, 0],
         ],
       ],
-    ] as [number, number[][]][]) {
+    ] satisfies [number, number[][]][]) {
       add(
         shell(low ? 10 : 24, rings.length, (j, a): [number, number, number] => {
           const [d, r] = rings[j];
@@ -427,12 +413,12 @@ export function headwear(
         sex?: number;
         hat?: number;
       },
-  low: boolean | number,
+  low: boolean,
   add: (hat: BufferGeometry, b: number) => void,
   hair?: BufferGeometry | null,
 ) {
   if (!t.hat) return;
-  if (t.hat === 5) return headphones(t, low as boolean, add, hair!);
+  if (t.hat === 5) return headphones(t, low, add, hair);
   const b = band(t);
   const knit = t.hat === 3,
     bucket = t.hat === 4;
@@ -493,7 +479,7 @@ export function headwear(
   );
   add(hat, 5);
   if (!knit && !bucket) {
-    add(peak(b, t.hat === 2, low as boolean), 5);
-    add(ball([0, b.height + 0.095, b.center], 0.006, low as boolean), 5);
+    add(peak(b, t.hat === 2, low), 5);
+    add(ball([0, b.height + 0.095, b.center], 0.006, low), 5);
   }
 }

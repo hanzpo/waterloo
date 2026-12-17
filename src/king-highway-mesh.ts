@@ -14,8 +14,8 @@ const aluminium = [2.87, 3.15, 3.57],
   amber = [4.2, 2.95, 0.62];
 const blend = (a: number[], b: number[], f: number) =>
   a.map((v, i) => v + f * (b[i] - v));
-function pair(strip: (Rib | undefined)[], draw: (p: Rib, q: Rib) => void) {
-  for (let i = 1; i < strip.length; i++) draw(strip[i - 1]!, strip[i]!);
+function pair(strip: Rib[], draw: (p: Rib, q: Rib) => void) {
+  for (let i = 1; i < strip.length; i++) draw(strip[i - 1], strip[i]);
 }
 
 export function kingHighway(

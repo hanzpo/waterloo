@@ -34,7 +34,7 @@ const whiteLid = new T.MeshStandardMaterial({
 const head = 3.543;
 function spans(
   points: number[][],
-  draw: (a: number[] | undefined, b: number[] | undefined, i: number) => void,
+  draw: (a: number[], b: number[], i: number) => void,
 ) {
   for (let i = 1; i < points.length; i++) draw(points[i - 1], points[i], i);
 }
@@ -46,11 +46,11 @@ function strip(b: Build, [x, z]: number[], a: number, w: number) {
 function corridor(b: Build) {
   for (const points of outerWalls)
     spans(points, (p, q, i) => {
-      const [dx, dz] = [q![0] - p![0], q![1] - p![1]];
+      const [dx, dz] = [q[0] - p[0], q[1] - p[1]];
       const a = -Math.atan2(dz, dx),
         length = Math.hypot(dx, dz);
-      const x = (p![0] + q![0]) / 2,
-        z = (p![1] + q![1]) / 2;
+      const x = (p[0] + q[0]) / 2,
+        z = (p[1] + q[1]) / 2;
       const panel = (
         depth: number,
         y: number,
@@ -90,19 +90,19 @@ function corridor(b: Build) {
       const baffle = i >= 7;
       const high = baffle ? 2.08 : 3.842;
       b.line(
-        p!,
-        q!,
+        p,
+        q,
         high * 0.5,
         baffle ? 0.152 : 0.204,
         high,
         baffle ? 0x4d4846 : 0x6a6865,
       );
-      const dx = q![0] - p![0],
-        dz = q![1] - p![1],
+      const dx = q[0] - p[0],
+        dz = q[1] - p[1],
         inset = 0.015 / Math.hypot(dx, dz);
       const along = (t: number): [number, number] => [
-        p![0] + dx * t,
-        p![1] + dz * t,
+        p[0] + dx * t,
+        p[1] + dz * t,
       ];
       b.line(
         along(inset),
@@ -112,7 +112,7 @@ function corridor(b: Build) {
         0.158,
         dark,
       );
-      if (baffle) b.line(p!, q!, high + 0.025, 0.187, 0.049, 0x282724);
+      if (baffle) b.line(p, q, high + 0.025, 0.187, 0.049, 0x282724);
     });
   }
   // Projection booth, visible beyond the top step. Its service leaf and
@@ -174,7 +174,7 @@ function corridor(b: Build) {
     0x474443,
     a,
   );
-  b.line(...(spine as [number[], number[]]), 1.514, 0.495, 4.644, 0x62625f);
+  b.line(...spine, 1.514, 0.495, 4.644, 0x62625f);
   for (const [x, z] of [
     [216.359, -136.213],
     [216.359, -141.206],
@@ -191,15 +191,8 @@ function corridor(b: Build) {
     }
   }
   for (const side of stageWalls)
-    spans(side, (p, q) => b.line(p!, q!, 1.508, 0.214, 4.678, 0x62615f));
-  b.line(
-    ...(counterWall as [number[], number[]]),
-    1.94,
-    0.187,
-    3.825,
-    0x71927f,
-    t.marble,
-  );
+    spans(side, (p, q) => b.line(p, q, 1.508, 0.214, 4.678, 0x62615f));
+  b.line(...counterWall, 1.94, 0.187, 3.825, 0x71927f, t.marble);
 }
 function steppedFloor(
   b: Build,
@@ -214,7 +207,7 @@ function steppedFloor(
     const edge = tierEdge(f, r);
     b.floor([...prev, ...edge.slice().reverse()], y, m);
     if (i < f.steps.length) {
-      spans(edge, (p, q) => b.wall(p!, q!, y, f.rise, m));
+      spans(edge, (p, q) => b.wall(p, q, y, f.rise, m));
       const angles =
         f.room === "1302"
           ? [-113.46 + 37 / r, -56.52, -37 / r]
@@ -389,35 +382,31 @@ function presentation(b: Build, f: (typeof fans)[number]) {
 function glazing(b: Build) {
   for (const arc of fishbowl)
     spans(arc, (p, q, i) => {
-      const x = (p![0] + q![0]) / 2,
-        z = (p![1] + q![1]) / 2;
-      const w = Math.hypot(q![0] - p![0], q![1] - p![1]);
-      const a = -Math.atan2(q![1] - p![1], q![0] - p![0]);
+      const x = (p[0] + q[0]) / 2,
+        z = (p[1] + q[1]) / 2;
+      const w = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const a = -Math.atan2(q[1] - p[1], q[0] - p[0]);
       pane(b, x, 1.777, z, w, 3.233, t.insideGlass, 0xffffff, a);
       b.box(x, 0.116, z, w + 0.008, 0.14, 0.112, teal, a);
       b.box(x, 3.562, z, w - 0.004, 0.364, 0.119, teal, a);
       b.box(x, 2.204, z, w, 0.04, 0.058, teal, a);
       b.box(x, 1.066, z, w, 0.027, 0.026, 0xb9cbc3, a);
-      b.box(p![0], 1.781, p![1], 0.087, 3.43, 0.192, teal, a);
+      b.box(p[0], 1.781, p[1], 0.087, 3.43, 0.192, teal, a);
       // Short yellow guards on the inner face of each glazed bay.
       const inside = ([x, z]: number[]): [number, number] => [
         x - (x - 216.359) * 0.01,
         z - (z + 130.198) * 0.01,
       ];
-      b.line(inside(p!), inside(q!), 0.729, 0.043, 0.043, 0xd9a91e, t.painted);
-      const post = (point: number[] | undefined) => {
-        const [rx, rz] = inside(point!);
+      b.line(inside(p), inside(q), 0.729, 0.043, 0.043, 0xd9a91e, t.painted);
+      const post = (point: number[]) => {
+        const [rx, rz] = inside(point);
         b.box(rx, 0.389, rz, 0.048, 0.637, 0.048, 0xd9a91e, a, 0, 0, t.painted);
       };
       if (i % 2 === 1) post(p);
       if (i === arc.length - 1) post(q);
     });
   b.floor(
-    [
-      ...fishbowl.flat(),
-      ...returns[3],
-      ...returns[2].slice().reverse(),
-    ] as number[][],
+    [...fishbowl.flat(), ...returns[3], ...returns[2].slice().reverse()],
     head - 0.009,
     whiteLid,
     [],
@@ -436,7 +425,7 @@ function glazing(b: Build) {
   for (const [u, name, count] of [
     [-1.361, "1301A", 1],
     [3.301, "1301B", 4],
-  ] as [number, string, number][]) {
+  ] satisfies [number, string, number][]) {
     const part = (
       off: number,
       y: number,

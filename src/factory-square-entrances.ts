@@ -82,7 +82,7 @@ function transit({ face, wall, stop, mesh, at, cut, brace }: FactoryKit) {
     [4.87, 6.46, "glass"],
     [6.46, 8.57, "entry"],
     [8.57, s.length, "glass"],
-  ] as [number, number, string][])
+  ] satisfies [number, number, string][])
     s.panel(
       l,
       r,
@@ -162,7 +162,7 @@ function loading({ face, stop, wall }: FactoryKit) {
     [4.13, 6.19, "block"],
     [6.19, 8.89, "roller"],
     [8.89, 10.64, "block"],
-  ] as [number, number, string][])
+  ] satisfies [number, number, string][])
     back.panel(a, b, -0.21, 3.2, skin, 0, 0x989da3);
   edge.stop(0, 3.78);
   edge.stop(14.42, 18.74);

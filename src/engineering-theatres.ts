@@ -120,7 +120,7 @@ function stair(b: Build) {
   for (const [x, z, angle, id] of [
     [-0.129, 1.971, -pi / 2, "3327"],
     [30.071, -0.13, pi, "3303"],
-  ] as [number, number, number, string][]) {
+  ] satisfies [number, number, number, string][]) {
     b.sign(x, 1.563, z, 0.291, 0.149, angle, id);
   }
   ceiling(b, 11.721, 11.011, 21.201, 15.473, 3.675);

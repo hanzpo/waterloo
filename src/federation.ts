@@ -246,9 +246,14 @@ export function federation(b: Build, data: Campus) {
   sign(21.195, 2.739, 33.276, 1.92, 0.258, -PI / 2 + 0.086, "EXIT", "#255443");
   sign(-4.027, 2.043, 31.784, 1.121, 0.204, -0.197, "Westmount");
   // Ramped sidewalk and cheek walls from the two street paths.
-  const side = (a: number[], c: number[], h0: number, h1: number) => {
-    const [x, z] = point(...(a as [number])),
-      [u, v] = point(...(c as [number]));
+  const side = (
+    a: [number, number],
+    c: [number, number],
+    h0: number,
+    h1: number,
+  ) => {
+    const [x, z] = point(...a),
+      [u, v] = point(...c);
     const len = Math.hypot(x - u, z - v);
     b.face(
       [

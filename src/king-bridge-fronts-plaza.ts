@@ -247,12 +247,12 @@ export function wing(mesh: FrontageMesh) {
   east.box(40.18, 44.04, -0.12, 5.94, -0.05, 2.26, "brick", "brick");
   east.panel(40.98, 43.24, 0.008, 2.89, "entry", 2.32);
   east.panel(40.65, 43.57, 3.17, 4.62, "bayGlass", 2.32);
-  const base = [
-    p(0.96, -16.39),
-    p(10.56, -16.39),
-    p(10.56, -5.68),
-    p(0.96, -5.68),
-  ];
+  const base: [
+    [number, number],
+    [number, number],
+    [number, number],
+    [number, number],
+  ] = [p(0.96, -16.39), p(10.56, -16.39), p(10.56, -5.68), p(0.96, -5.68)];
   const upper = [
     p(4.23, -13.81),
     p(9.37, -13.81),
@@ -264,17 +264,7 @@ export function wing(mesh: FrontageMesh) {
     mesh.wall(base[j], base[i], 5.36, 5.99, blue);
     mesh.quad(base[j], base[i], upper[i], upper[j], 5.99, 8.04, "seam");
   }
-  mesh.quad(
-    ...(base as [
-      [number, number],
-      [number, number],
-      [number, number],
-      [number, number],
-    ]),
-    5.36,
-    5.36,
-    bronze,
-  );
+  mesh.quad(...base, 5.36, 5.36, bronze);
   mesh.cap(upper, 8.04, blue);
   east.stop(40.18, 44.04, 2.26);
   for (const x of [40.18, 44.04])

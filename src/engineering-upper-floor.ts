@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { outreachDoors } from "./engineering-outreach-floor.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame, roomRotation } from "./engineering-axes.ts";
@@ -86,7 +87,7 @@ function auditorium(
     id,
     n,
     frame: roomFrame(908, plan.v, "PSE", n),
-    banks: [] as {
+    banks: [] satisfies {
       row: number;
       y: number;
       seats: { px: number; pz: number; yaw: number }[];
@@ -387,15 +388,10 @@ for (const room of workshops) {
 }
 export function upperWalls(floor: Walls, n: number) {
   function helpers(frame: ReturnType<typeof roomFrame>) {
-    function wall(a: number[], b: number[], r = 0.104, full = true) {
-      floor.add(
-        frame.at(...(a as [number, number])),
-        frame.at(...(b as [number, number])),
-        r,
-        full,
-      );
+    function wall(a: Point, b: Point, r = 0.104, full = true) {
+      floor.add(frame.at(...a), frame.at(...b), r, full);
     }
-    function run(points: number[][], r?: number, full?: boolean) {
+    function run(points: Point[], r?: number, full?: boolean) {
       for (let i = 1; i < points.length; i++)
         wall(points[i - 1], points[i], r, full);
     }

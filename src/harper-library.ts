@@ -1,5 +1,5 @@
 import type { Group } from "three";
-import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { CityTile, Detail, Edge, GroundSheet, Point } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { harper } from "./harper-site.ts";
 import { harperSkate } from "./harper-skate.ts";
@@ -282,7 +282,7 @@ function south(mesh: ReturnType<typeof harperMesh>) {
     [[-35.5, 73], [-35.5, 70.3], "hall"],
     [[-35.5, 70.3], [-28.94, 70.3], "parking"],
     [[-28.94, 70.3], [-28.94, 73], "hall"],
-  ] as [number[], number[], string][]) {
+  ] satisfies [number[], number[], string][]) {
     mesh.wall(a, b, -0.025, 3.17, skin);
     mesh.edge(a, b);
   }
@@ -480,7 +480,7 @@ function roofs(mesh: ReturnType<typeof harperMesh>) {
     "green",
   );
 
-  const courtyard = [
+  const courtyard: Point[] = [
     [-28.94, 42],
     [-28.94, 53.84],
     [-19.15, 53.84],
@@ -492,12 +492,7 @@ function roofs(mesh: ReturnType<typeof harperMesh>) {
       b = courtyard[i];
     const f = mesh.face(a, b);
     f.bays(0.03, 3.54, 2, ["reading", "office"]);
-    f.bays(
-      3.54,
-      [branch(...(a as [number, number])), branch(...(b as [number, number]))],
-      2,
-      "sky",
-    );
+    f.bays(3.54, [branch(...a), branch(...b)], 2, "sky");
   }
 }
 

@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { rotundaCuts, rotundaLamps } from "./davis-rotunda-floor.ts";
 
@@ -99,13 +100,8 @@ export function lectureWalls(walls: Walls) {
   const w = walls.between(stage - 0.7, 2.35);
   for (const h of theatres) {
     const p = (u: number, v: number) => ft(h, u, v);
-    const wall = (a: number[], b: number[], r = 0.056, high = true) =>
-      w.add(
-        p(...(a as [number, number])),
-        p(...(b as [number, number])),
-        r,
-        high,
-      );
+    const wall = (a: Point, b: Point, r = 0.056, high = true) =>
+      w.add(p(...a), p(...b), r, high);
     const back = -h.porch;
     wall([back, -4.289], [back, 4.276]);
     wall([0, -2.989], [0, 2.989]);

@@ -50,17 +50,17 @@ function hardware() {
 
 function tube(
   g: FrontageMesh,
-  a: number[] | (string | number)[],
+  a: number[],
   y: number,
-  b: number[] | (string | number)[],
+  b: number[],
   top: number,
   r: number,
   skin: string | number,
   n = 4,
   tip = r,
 ) {
-  const dx = (b[0] as number) - (a[0] as number),
-    dz = (b[1] as number) - (a[1] as number),
+  const dx = b[0] - a[0],
+    dz = b[1] - a[1],
     dy = top - y;
   const run = Math.hypot(dx, dz),
     length = Math.hypot(run, dy);
@@ -74,8 +74,8 @@ function tube(
       v = Math.sin(t) / length;
     const x = ux * u + uz * dy * v,
       z = uz * u - ux * dy * v;
-    const p = [(a[0] as number) + x * r, (a[1] as number) + z * r];
-    const q = [(b[0] as number) + x * tip, (b[1] as number) + z * tip];
+    const p = [a[0] + x * r, a[1] + z * r];
+    const q = [b[0] + x * tip, b[1] + z * tip];
     const rise = run * v;
     if (i) {
       g.quad(
@@ -101,7 +101,7 @@ type Boom = [
   u: number,
   v: number,
   y: number,
-  blade?: string,
+  blade?: string | null,
   mode?: string | false,
 ];
 
@@ -244,20 +244,8 @@ export interface Site {
   avenue: number;
   cross: number;
   supports:
-    | [
-        number[],
-        [string, number, number, number, (string | undefined)?],
-        ([string, number, number, number, (string | undefined)?] | undefined)?,
-      ][]
-    | [number[], [string, number, number, number, (string | undefined)?]][]
-    | [
-        string | number,
-        number,
-        (number | undefined)?,
-        (number | undefined)?,
-        (null | undefined)?,
-        (string | boolean | undefined)?,
-      ][][];
+    | [base: number[], ...booms: Boom[]][]
+    | [base: number[], first: Boom, second?: Boom][];
 }
 
 function junction(
@@ -274,27 +262,22 @@ function junction(
   for (const [[x, z, timber], ...booms] of site.supports) {
     const p = [x, z];
     if (!timber) {
-      const top =
-        Math.max(...(booms.map((boom) => boom![3]) as number[])) + 0.83;
+      const top = Math.max(...booms.map((boom) => boom![3])) + 0.83;
       tube(g, p, -0.02, p, 0.14, 0.211, 0x969488, 8, 0.204);
       tube(g, p, 0.119, p, 0.22, 0.178, iron, 8);
       tube(g, p, 0.2, p, top, 0.134, "metal", 8, 0.084);
-      g.collision(p as number[], p as number[], 0.18, -0.05, top);
+      g.collision(p, p, 0.18, -0.05, top);
     }
     for (const [direction, u, v, y, blade, mode] of booms as Boom[]) {
       const column = direction === "W" || direction === "E" ? 0 : 1;
       const angle = angles[direction as keyof typeof angles],
         nx = Math.cos(angle),
         nz = Math.sin(angle);
-      const face = ([r, s]: (string | number)[] | Point) =>
-        g.face(
-          [r as number, s as number],
-          [(r as number) + nz, (s as number) - nx],
-        );
+      const face = ([r, s]: number[]) => g.face([r, s], [r + nz, s - nx]);
       const head = [u, v],
         frame = face(p);
-      const side = Math.sign((u - (x as number)) * nz - (v - z) * nx);
-      const run = Math.hypot(u - (x as number), v - z);
+      const side = Math.sign((u - x) * nz - (v - z) * nx);
+      const run = Math.hypot(u - x, v - z);
       const root = y - 0.063 * run;
       if (mode !== "walk") {
         tube(g, p, root, head, y, 0.094, steel, 6, 0.055);
@@ -303,11 +286,8 @@ function junction(
       if (blade) {
         const half = blade === "avenue" ? 1.17 : 0.95;
         const t = (half + 0.44) / run;
-        const a = blend(head, p as number[], t);
-        const sign = g.face(a, [
-          a[0] + side * (u - (x as number)),
-          a[1] + side * (v - z),
-        ]);
+        const a = blend(head, p, t);
+        const sign = g.face(a, [a[0] + side * (u - x), a[1] + side * (v - z)]);
         const h = y + (root - y) * t;
         for (const d of [-0.58, 0.58]) {
           const height = h + d * side * 0.063;
@@ -368,32 +348,42 @@ type Panel = [a: number[], b: number[], low: number, high: number];
 // Put the animated panels at the end of each mesh for a single short UV upload.
 function signals(g: FrontageMesh, groups: { key: string; rows: Panel[][] }[]) {
   let count = 0;
-  const panels = groups.map(({ key, rows }) => {
-    const sizes = rows.map((row, i) => {
-      for (const [a, b, low, high] of row)
-        g.wall(a, b, low, high, i < 2 ? "head" : "ped");
-      count += row.length * 4;
-      return row.length * 4;
-    });
-    return { key, sizes, end: count, seen: null as Aspect | null };
-  });
-  const mesh = g.finish(groups[0].key + "Fixtures");
-  const uv = mesh!.geometry.attributes.uv,
+  const panels = groups.map(
+    ({
+      key,
+      rows,
+    }): {
+      key: string;
+      sizes: number[];
+      end: number;
+      seen: Aspect | null;
+    } => {
+      const sizes = rows.map((row, i) => {
+        for (const [a, b, low, high] of row)
+          g.wall(a, b, low, high, i < 2 ? "head" : "ped");
+        count += row.length * 4;
+        return row.length * 4;
+      });
+      return { key, sizes, end: count, seen: null };
+    },
+  );
+  const mesh = g.finish(groups[0].key + "Fixtures")!;
+  const uv = mesh.geometry.attributes.uv,
     first = uv.count - count;
   function change() {
     let start = first,
       dirty = false;
     for (const group of panels) {
-      const state = junctionAspect(group.key);
+      const state = junctionAspect(group.key)!;
       if (state === group.seen) {
         start = first + group.end;
         continue;
       }
       for (let i = 0; i < 4; i++) {
         const end = start + group.sizes[i];
-        if (start < end && state![i] !== group.seen?.[i]) {
+        if (start < end && state[i] !== group.seen?.[i]) {
           const [x, , w] = i < 2 ? images.head : images.ped;
-          const u = x + state![i] * w;
+          const u = x + state[i] * w;
           const l = (u + 0.0625) / 32,
             r = (u + w - 0.0625) / 32;
           for (let j = start; j < end; j += 4)
@@ -405,15 +395,15 @@ function signals(g: FrontageMesh, groups: { key: string; rows: Panel[][] }[]) {
         }
         start = end;
       }
-      group.seen = state!;
+      group.seen = state;
     }
     if (!dirty) return;
     (uv as BufferAttribute).clearUpdateRanges();
     (uv as BufferAttribute).addUpdateRange(first * 2, count * 2);
     uv.needsUpdate = true;
   }
-  mesh!.castShadow = false;
-  mesh!.onBeforeRender = change;
+  mesh.castShadow = false;
+  mesh.onBeforeRender = change;
   change();
   return mesh;
 }
@@ -426,18 +416,18 @@ export function kingUniversityFixtures(
   details: Detail[],
 ) {
   const east = sites[key as keyof typeof sites],
-    north = kingJunctions[key as keyof typeof kingJunctions];
+    north = kingJunctions[key];
   if (!east && !north) return data;
   const g = frontageMesh(group, edges, { images, material: hardware() });
   if (east) {
     for (let i = east.start; i < east.end; i++) span(g, i);
   }
   const groups = (east ? [east] : north).map((site) => {
-    const rows = [[], [], [], []];
+    const rows: Panel[][] = [[], [], [], []];
     junction(g, rows, site);
     return { key: site.key, rows };
   });
-  const mesh = signals(g, groups)!;
+  const mesh = signals(g, groups);
   mesh.geometry.computeBoundingSphere();
   const { center, radius } = mesh.geometry.boundingSphere!;
   details.push((p, phone) => {
@@ -459,8 +449,8 @@ export function bindKingUniversitySignals(scene: SceneMesh | Group) {
   const { geometry, matrixWorld } = envelope;
   const { position, uv } = geometry.attributes;
   const { array } = geometry.index!;
-  const university = [[], [], [], []],
-    crossing = [[], [], [], []];
+  const university: Panel[][] = [[], [], [], []],
+    crossing: Panel[][] = [[], [], [], []];
   const keep: number[] = [];
   const point = (i: number) =>
     new Vector3()
@@ -485,12 +475,7 @@ export function bindKingUniversitySignals(scene: SceneMesh | Group) {
       top = point(c);
     const rows = l.z > 0 ? crossing : university;
     const column = motor ? (u === 6 ? 1 : 0) : u === 496 ? 3 : 2;
-    (rows[column] as [number[], number[], number, number][]).push([
-      [l.x, l.z],
-      [r.x, r.z],
-      l.y,
-      top.y,
-    ]);
+    rows[column].push([[l.x, l.z], [r.x, r.z], l.y, top.y]);
   }
   if (array.length - keep.length !== 24 * 6) return;
   geometry.setIndex(keep);

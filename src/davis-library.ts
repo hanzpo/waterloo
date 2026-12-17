@@ -126,7 +126,7 @@ function libraryGraphics() {
       [2.228, 2.875, "#e37b24"],
       [4.949, 2.824, blue],
       [7.59, 2.685, cyan],
-    ] as [number, number, string][]) {
+    ] satisfies [number, number, string][]) {
       g.strokeStyle = c;
       g.lineWidth = 0.187;
       g.beginPath();
@@ -454,7 +454,7 @@ export function readingRoom(b: Build, actions: Action[]) {
   for (const [x, z, id] of [
     [194.08, -85.14, "1554"],
     [194.106, -58.46, "Circulation Services"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     b.box(x, 1.363, z, 0.124, 2.583, 1.105, oak);
     b.sign(x + 0.08, 2.913, z, 0.108 * id.length + 0.356, 0.312, PI / 2, id);
   }

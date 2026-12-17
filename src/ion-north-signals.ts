@@ -3,7 +3,6 @@ import type { Run } from "./ion.ts";
 import type { Build } from "./build.ts";
 import type { Vector3 } from "three";
 import type { Player } from "./motion.ts";
-import type { World } from "./world.ts";
 import { halfLength } from "./rail.ts";
 import { armTravel } from "./track-gates.ts";
 import { northLamps } from "./ion-north-lights.ts";
@@ -182,7 +181,7 @@ export function northRoadSignal(
   return undefined;
 }
 
-export function northSignals(world: World | Build) {
+export function northSignals(world: Build) {
   const update = northLamps(world, bars);
   return (
     clock: number,

@@ -325,7 +325,7 @@ export function readingWindows(hall: Build, actions: Action[]) {
   for (const [label, fit, x, z, r] of [
     ["1509", quiet, 244.76, -98.416, 46],
     ["1533", laneTables, 221.409, -37.797, 69],
-  ] as [
+  ] satisfies [
     string,
     (b: Build, actions: Action[]) => void,
     number,

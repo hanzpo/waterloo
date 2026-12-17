@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { mbet } from "./engineering-conrad-floor.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
@@ -45,7 +46,7 @@ export const junior = studyGroup(outreach, outreachSeats, "E7/1327"),
 for (const [group, z, end] of [
   [junior, 11.753, -1],
   [senior, 18.934, 1],
-] as [(typeof mbet)[number], number, number][]) {
+] satisfies [(typeof mbet)[number], number, number][]) {
   group.table(3.594, z, 4.394, 1.226, true, 6, [-1, 1], [-1, 1], "studio");
   group.table(7.062, z, 4.394, 1.226, true, 6, [-1, 1], [-1, 1], "studio");
   for (const s of [-1, 1]) {
@@ -218,15 +219,10 @@ export function outreachLabel(u: number, v: number) {
   return undefined;
 }
 export function outreachWalls(floor: Walls) {
-  function wall(a: number[], b: number[], r = 0.079, full = true) {
-    floor.add(
-      outreach.at(...(a as [number, number])),
-      outreach.at(...(b as [number, number])),
-      r,
-      full,
-    );
+  function wall(a: Point, b: Point, r = 0.079, full = true) {
+    floor.add(outreach.at(...a), outreach.at(...b), r, full);
   }
-  function run(points: number[][], r?: number, full?: boolean) {
+  function run(points: Point[], r?: number, full?: boolean) {
     for (let i = 1; i < points.length; i++)
       wall(points[i - 1], points[i], r, full);
   }

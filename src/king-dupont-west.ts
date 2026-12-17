@@ -63,28 +63,28 @@ function ridge(
 }
 
 const doorways: Record<string, [number, number, number, number, string]> = {
-  snow: [0.397, 0.55, 0.174, 0.52, "cladding"] as [
+  snow: [0.397, 0.55, 0.174, 0.52, "cladding"] satisfies [
     number,
     number,
     number,
     number,
     string,
   ],
-  dal: [0.524, 0.666, 0.206, 0.79, "wood"] as [
+  dal: [0.524, 0.666, 0.206, 0.79, "wood"] satisfies [
     number,
     number,
     number,
     number,
     string,
   ],
-  kinton: [0.773, 0.937, 0.232, 0.64, "graphite"] as [
+  kinton: [0.773, 0.937, 0.232, 0.64, "graphite"] satisfies [
     number,
     number,
     number,
     number,
     string,
   ],
-  lv: [0.079, 0.274, 0.239, 0.28, "iron"] as [
+  lv: [0.079, 0.274, 0.239, 0.28, "iron"] satisfies [
     number,
     number,
     number,

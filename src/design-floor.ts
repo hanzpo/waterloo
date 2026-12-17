@@ -73,39 +73,11 @@ export function e5Y(u: number, v: number, x: number, z: number, h: number) {
 }
 
 export function e5Walls(walls: Walls) {
-  const line = (
-    layer: Walls,
-    path:
-      | [
-          number | string | number[],
-          number,
-          number | string | number[],
-          number,
-          number?,
-          number?,
-          number?,
-          number?,
-          number?,
-          number?,
-          number?,
-          number?,
-          number?,
-          number?,
-          number?,
-          number?,
-          number?,
-          number?,
-          number?,
-          number?,
-        ]
-      | number[],
-    high = true,
-    r = 0.057,
-  ) => {
+  const line = (layer: Walls, path: number[], high = true, r = 0.057) => {
     for (let i = 2; i < path.length; i += 2)
       layer.add(
-        station(path[i - 2]! as number, path[i - 1]! as number),
-        station(path[i]! as number, path[i + 1]! as number),
+        station(path[i - 2], path[i - 1]),
+        station(path[i], path[i + 1]),
         r,
         high,
       );
@@ -121,7 +93,7 @@ export function e5Walls(walls: Walls) {
   const post = (layer: Walls, u: number, v: number, r = 0.361) =>
     layer.add(station(u, v), station(u, v), r);
   const bank = (
-    u: string | number | number[],
+    u: number,
     n: number,
     s: number,
     centres: number[],
@@ -211,8 +183,8 @@ export function e5Walls(walls: Walls) {
           [44, 58, 571, 613],
           [91, 107, 575, 608],
           [65, 85, 578, 601],
-        ])
-          barrier(floor, ...(r as [number, number, number, number]));
+        ] satisfies [number, number, number, number][])
+          barrier(floor, ...r);
       } else {
         wall(135, 185, 337, 185, 337, 549, 135, 549, 135, 185);
         wall(35, 552, 107, 552, 107, 1040, 366, 1040, 366, 1003);

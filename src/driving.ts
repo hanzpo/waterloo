@@ -46,7 +46,7 @@ export function carPoint(
     x: car.x + c * across + s * along,
     y: car.y!,
     z: car.z - s * across + c * along,
-  } as CarPoint;
+  } satisfies CarPoint;
 }
 
 export function parkCollider(
@@ -465,8 +465,8 @@ function place(
     !Number.isFinite(pose.y) ||
     (ease?.deep ? sunk(pose, walls) > ease.deep : !clearRoad(pose, walls))
   )
-    return { ...pose, blocked: true } as Place;
-  return { ...pose, on, roll } as Place;
+    return { ...pose, blocked: true } satisfies Place;
+  return { ...pose, on, roll } satisfies Place;
 }
 
 // The outward push from every wall the body discs overlap, and the

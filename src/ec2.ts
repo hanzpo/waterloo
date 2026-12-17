@@ -124,15 +124,15 @@ function southBays(b: Build) {
   // Keep the cutouts between the bay heads clear for people on the walk.
   for (const x of [370.681, 376.198, 381.642]) {
     const z = -237.712 + (x - 370.681) * 0.01;
-    const y = eastGrade(x, z);
-    b.box(x, y! + 0.532, z, 0.164, 1.099, 0.134, 0x767971);
-    b.box(x, y! + 1.264, z, 0.257, 0.498, 0.238, 0x323635);
-    b.box(x, y! + 1.345, z + 0.124, 0.198, 0.147, 0.019, 0x8eb8bd);
-    b.box(x, y! + 1.526, z, 0.268, 0.049, 0.261, 0x4f8b57);
+    const y = eastGrade(x, z)!;
+    b.box(x, y + 0.532, z, 0.164, 1.099, 0.134, 0x767971);
+    b.box(x, y + 1.264, z, 0.257, 0.498, 0.238, 0x323635);
+    b.box(x, y + 1.345, z + 0.124, 0.198, 0.147, 0.019, 0x8eb8bd);
+    b.box(x, y + 1.526, z, 0.268, 0.049, 0.261, 0x4f8b57);
     for (const side of [-1, 1])
       b.pole(
         x + side * 0.151,
-        y! + 0.845,
+        y + 0.845,
         z,
         0.039,
         0.718,
@@ -141,20 +141,20 @@ function southBays(b: Build) {
         0,
         -side * 0.104,
       );
-    b.pole(x, y! + 0.498, z, 0.039, 0.263, 0x161819, 0, 0, Math.PI / 2);
-    b.walls.below(y! + 1.55).add([x, z], [x, z], 0.15, false);
+    b.pole(x, y + 0.498, z, 0.039, 0.263, 0x161819, 0, 0, Math.PI / 2);
+    b.walls.below(y + 1.55).add([x, z], [x, z], 0.15, false);
   }
   for (const [x, z, a] of [
     [388.33, -237.545, 0],
     [344.97, -268.134, -Math.PI / 2],
     [344.82, -255.127, -Math.PI / 2],
   ]) {
-    const y = eastGrade(x, z);
-    b.pole(x, y! + 0.53, z, 0.481, 1.13, 0xbeb8a9);
-    b.box(x, y! + 3.501, z, 0.117, 5.045, 0.124, 0x4b4c4a, a);
+    const y = eastGrade(x, z)!;
+    b.pole(x, y + 0.53, z, 0.481, 1.13, 0xbeb8a9);
+    b.box(x, y + 3.501, z, 0.117, 5.045, 0.124, 0x4b4c4a, a);
     b.box(
       x + 0.438 * Math.sin(a),
-      y! + 5.988,
+      y + 5.988,
       z + 0.438 * Math.cos(a),
       0.285,
       0.169,
@@ -164,7 +164,7 @@ function southBays(b: Build) {
     );
     b.box(
       x + 0.68 * Math.sin(a),
-      y! + 5.887,
+      y + 5.887,
       z + 0.68 * Math.cos(a),
       0.256,
       0.061,
@@ -175,7 +175,7 @@ function southBays(b: Build) {
       0,
       textures.lit,
     );
-    b.walls.below(y! + 6.08).add([x, z], [x, z], 0.236);
+    b.walls.below(y + 6.08).add([x, z], [x, z], 0.236);
   }
 }
 

@@ -290,7 +290,7 @@ function universityShops(
     [farah[2], farah[3], 3.55],
     [pharmacy[2], pharmacy[3], 4.07],
     [pizza[2], pizza[3], 7.74],
-  ] as [Point, Point, number][]) {
+  ] satisfies [Point, Point, number][]) {
     const f = facade(m, a, b, y);
     f.bays(
       0,

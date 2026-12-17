@@ -65,18 +65,18 @@ function shell() {
 const back = shell();
 export function mobileChair(
   b: Build,
-  { x, z, angle: a, y }: { x?: number; z?: number; angle?: number; y?: number },
+  { x, z, angle: a, y }: { x: number; z: number; angle: number; y: number },
   colour = 0xbabbb9,
 ) {
-  const h = y! - 0.456;
-  b.box(x!, h + 0.428, z!, 0.443, 0.049, 0.451, colour, a);
-  b.shape(back, x!, h + 0.424, z!, 1, 1, 1, colour, a! + PI);
-  const u = Math.cos(a!),
-    v = Math.sin(a!);
+  const h = y - 0.456;
+  b.box(x, h + 0.428, z, 0.443, 0.049, 0.451, colour, a);
+  b.shape(back, x, h + 0.424, z, 1, 1, 1, colour, a + PI);
+  const u = Math.cos(a),
+    v = Math.sin(a);
   for (const i of [-0.192, 0.192])
     for (const j of [-0.159, 0.159]) {
-      const px = x! + i * u + j * v,
-        pz = z! - i * v + j * u;
+      const px = x + i * u + j * v,
+        pz = z - i * v + j * u;
       b.box(px, h + 0.228, pz, 0.024, 0.378, 0.024, 0x949699, a);
       b.box(px, h + 0.024, pz, 0.044, 0.046, 0.058, 0x404345, a);
     }

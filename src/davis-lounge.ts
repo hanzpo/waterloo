@@ -458,7 +458,7 @@ export function seLounge(world: Pick<World, "group">) {
     midZ = (north + south) / 2,
     wide = east - west,
     long = south - north;
-  const jamb = [loungeDoor.z - 0.489, loungeDoor.z + 0.489];
+  const jamb: [number, number] = [loungeDoor.z - 0.489, loungeDoor.z + 0.489];
   const carpet = t.broadloom.clone();
   carpet.color.set(0xa9b6bc);
   b.floor(
@@ -500,7 +500,7 @@ export function seLounge(world: Pick<World, "group">) {
   wall(west, skin, south, south + 0.12);
   wall(east, skin, north, jamb[0]);
   wall(east, skin, jamb[1], south);
-  wall(east, skin, ...(jamb as [number]), plaster, 2.13);
+  wall(east, skin, ...jamb, plaster, 2.13);
   for (const [l, r, n, s] of partitions) wall(l, r, n, s);
   // Navy reveals carry the door casing through the thick wall.
   const casing = loungeDoor.x - 0.134;

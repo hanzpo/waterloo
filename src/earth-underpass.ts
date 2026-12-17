@@ -59,7 +59,7 @@ export function coveredLevel(x: number, z: number, y: number) {
 }
 
 export function passagePaving(b: Build, material: MeshStandardMaterial) {
-  approach.draw(b, approach.cut as number[][], material);
+  approach.draw(b, approach.cut, material);
 }
 
 export function underpassWalls(walls: Walls) {

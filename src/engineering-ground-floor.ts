@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
 import { studyGroup, furnitureWalls } from "./engineering-study-floor.ts";
@@ -99,15 +100,10 @@ export function labLabel(u: number, v: number) {
   return undefined;
 }
 export function labWalls(floor: Walls) {
-  function wall(a: number[], b: number[], r = 0.083, full = true) {
-    floor.add(
-      lab.at(...(a as [number, number])),
-      lab.at(...(b as [number, number])),
-      r,
-      full,
-    );
+  function wall(a: Point, b: Point, r = 0.083, full = true) {
+    floor.add(lab.at(...a), lab.at(...b), r, full);
   }
-  function run(points: number[][], r?: number, full?: boolean) {
+  function run(points: Point[], r?: number, full?: boolean) {
     for (let i = 1; i < points.length; i++)
       wall(points[i - 1], points[i], r, full);
   }

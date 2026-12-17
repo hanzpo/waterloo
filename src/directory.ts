@@ -1135,7 +1135,7 @@ const slc = [
       { title: "Granola bar", cost: 4 },
       { title: "Soda", cost: 2.5 },
       { title: "Bread for the geese", cost: 3, bread: 8 },
-    ] as [
+    ] satisfies [
       { title: string; cost: number },
       { title: string; cost: number },
       { title: string; cost: number; bread: number },
@@ -1296,7 +1296,7 @@ export const outlets = {
   MC: [
     cafe("Math C&D", "412437", "ffa2cc", "Chocolate donut", "MathSoc"),
     { ...gear, name: "W Store Essentials" },
-  ] as [
+  ] satisfies [
     ReturnType<typeof shop>,
     {
       name: string;

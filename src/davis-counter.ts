@@ -360,7 +360,7 @@ export function davisCounter(b: Build, store: Store) {
         ["Always", 0.328, "italic bold 107px Georgia"],
         ["FRESH", 0.609, "900 91px Arial"],
         ["Delicious", 0.882, "italic bold 91px Georgia"],
-      ] as [string, number, string][]) {
+      ] satisfies [string, number, string][]) {
         g.font = font;
         g.fillText(s, w / 2, h * y, w * 0.9);
       }

@@ -106,7 +106,7 @@ export function kingCentralFronts(
   for (const [batch, street] of [
     [north, "Central"],
     [south, "Spring"],
-  ] as [FrontageMesh, string][]) {
+  ] satisfies [FrontageMesh, string][]) {
     const mesh = batch.finish(street + " frontage trim");
     if (!mesh) continue;
     mesh.geometry.computeBoundingSphere();

@@ -13,27 +13,26 @@ const S = 0,
   N = Math.PI,
   E = N / 2,
   W = -E;
-const eastEntrance = [33.754, -40.061];
+const eastEntrance: [number, number] = [33.754, -40.061];
 export function hallmanDoor(
   name: string,
   u: number,
   v: number,
   a: number,
   w: number,
-  y: number | string,
+  y: number,
   kind:
     | string
     | { building: string; internal: boolean; assist: boolean } = "lecture",
-  options:
-    | number
-    | {
-        internal?: boolean;
-        hinge?: number;
-        swing?: number;
-        assist?: boolean;
-      } = {},
+  options: {
+    internal?: boolean;
+    hinge?: number;
+    swing?: number;
+    assist?: boolean;
+    building?: string;
+  } = {},
 ) {
-  return healthDoor("LHI", name, u, v, a, w, y as number, kind, options);
+  return healthDoor("LHI", name, u, v, a, w, y, kind, options);
 }
 export const hallmanWorld = (d: ReturnType<typeof healthDoor>) => {
   const [x, z] = hFrame.point(d.x, d.z);
@@ -85,7 +84,7 @@ export const northDoors = [
   ),
   d(
     "1801 Columbia",
-    ...(eastEntrance as [number]),
+    ...eastEntrance,
     2.389 - hFrame.angle,
     2.478,
     one,

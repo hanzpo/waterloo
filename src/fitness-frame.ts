@@ -20,14 +20,14 @@ for (const [u, v] of [
 for (const [u, axis] of [
   [36.04, [-8.39, -2.401, 3.448, 9.547]],
   [41.617, [-8.39, -2.4, 3.452, 9.565, 15.433]],
-] as [number, number[]][]) {
+] satisfies [number, number[]][]) {
   for (const v of axis)
     gymColumns.push([u, v, cardio, 3.756, u < 37 ? 0.317 : 0.473, 0.49]);
 }
 for (const [u, axis] of [
   [41.523, [-2.364, 3.605, 9.612, 15.688]],
   [47.394, [-2.364, 3.605]],
-] as [number, number[]][])
+] satisfies [number, number[]][])
   for (const v of axis) gymColumns.push([u, v, weights, 0.33, 0.468, 0.468]);
 
 // Recessed linear LEDs are parallel to the main run in the two new

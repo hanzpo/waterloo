@@ -27,9 +27,9 @@ function approach(
     const cuts = wing ? [-r - wing, -r, r, r + wing] : [-r, r];
     const verts = cuts.map((u) => {
       const [x, z] = point(u, v);
-      const toe = eastGrade(...point(Math.sign(u) * outer, end));
+      const toe = eastGrade(...point(Math.sign(u) * outer, end))!;
       const height =
-        Math.abs(u) > r ? eastGrade(x, z)! + 0.054 : y + t * (toe! + 0.054 - y);
+        Math.abs(u) > r ? eastGrade(x, z)! + 0.054 : y + t * (toe + 0.054 - y);
       return [x, height, z];
     });
     strips.push({ v, cuts, verts });

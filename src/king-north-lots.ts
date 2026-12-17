@@ -5,7 +5,10 @@ import { onPlan } from "./plan.ts";
 import { northSites } from "./king-north-sites.ts";
 import paving from "./king-north-paving.json" with { type: "json" };
 
-const clearance: Record<string, (number | number[][])[][]> = {};
+const clearance: Record<
+  string,
+  [number, number, number, number, number[][]][]
+> = {};
 for (const [key, { asphalt, concrete }] of Object.entries(paving)) {
   const buildings = northSites[key]?.map((site) => site[3]) ?? [];
   clearance[key] = [...asphalt, ...concrete, ...buildings].map((ring) => {
@@ -29,11 +32,7 @@ export function kingNorthPavement(x: number, z: number) {
     !!lots &&
     lots.some(
       ([l, r, a, b, ring]) =>
-        x >= (l as number) &&
-        x <= (r as number) &&
-        z >= (a as number) &&
-        z <= (b as number) &&
-        onPlan(x, z, ring as number[][]),
+        x >= l && x <= r && z >= a && z <= b && onPlan(x, z, ring),
     )
   );
 }

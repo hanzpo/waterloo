@@ -132,8 +132,8 @@ function panelRun(
   }
 }
 function circulation(b: Build, y: number) {
-  const run = (...args: number[]) =>
-    panelRun(b, y, ...(args as [number, number, number, number, number]));
+  const run = (...args: [number, number, number, number, number]) =>
+    panelRun(b, y, ...args);
   if (y === one) {
     run(-117.601, 331.121, 3.811, 0, 5);
     run(-102.55, 309.319, 0, 3.575, 9);

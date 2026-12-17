@@ -208,7 +208,7 @@ function studio(b: Build) {
   for (const [x, z, cross] of [
     [-84.891, 312.18, true],
     [-84.892, 315.493, false],
-  ] as [number, number, boolean][]) {
+  ] satisfies [number, number, boolean][]) {
     const { box } = mount(b, x, two, z, E);
     box(0, 3.167, 0, 1.278, 0.823, 0.016, cross ? 0xbb2733 : 0xc62727);
     box(0, 3.588, 0, 1.298, 0.029, 0.028, steel);

@@ -77,6 +77,7 @@ export function davisCrowd(
   const group = new T.Group();
   group.name = "Davis Centre · coffee queue";
   world.add(group);
+  const parts: T.InstancedMesh[] = [];
   const batches = new Map<T.BufferGeometry, Batch>();
   const view = new T.Frustum();
   const matrix = new T.Matrix4();
@@ -110,6 +111,7 @@ export function davisCrowd(
     mesh.receiveShadow = source.receiveShadow;
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
     group.add(mesh);
+    parts.push(mesh);
     return mesh;
   }
   function create(surfaces: SceneMesh[], look: number) {
@@ -134,7 +136,7 @@ export function davisCrowd(
   }
   function reset() {
     ready = false;
-    for (const mesh of group.children) mesh.count = 0;
+    for (const mesh of parts) mesh.count = 0;
   }
   function inView(n: Player) {
     if (!camera) return true;
@@ -240,14 +242,13 @@ export function davisCrowd(
   }
   function finish() {
     let visible = false;
-    for (const mesh of group.children) {
-      mesh.visible = mesh.count! > 0;
+    for (const mesh of parts) {
+      mesh.visible = mesh.count > 0;
       if (!mesh.visible) continue;
       visible = true;
-      if (!(mesh as T.Mesh).geometry.hasAttribute("skinIndex"))
-        (mesh as T.InstancedMesh).instanceMatrix.needsUpdate = true;
-      if ((mesh as T.InstancedMesh).instanceColor)
-        (mesh as T.InstancedMesh).instanceColor!.needsUpdate = true;
+      if (!mesh.geometry.hasAttribute("skinIndex"))
+        mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
     for (const { body, poses } of batches.values())
       if (body.count) {

@@ -114,7 +114,7 @@ function bankStrip(b: GroundTarget, eastern: Transect[], residential = false) {
           [a[i], n],
           [c[i], s],
           [c[i - 1], s],
-        ] as [number[], number][]
+        ] satisfies [number[], number][]
       ).map(([[x, y], z]) => [x, y - 0.018, z]);
       const bank =
         !residential && i > 6 && i <= 11 && s >= -161.08 && s <= -42.18;
@@ -159,14 +159,10 @@ export function campusLawn(b: Build, shore: number[][]) {
       ...lectureCuts,
       joinArts(
         joinWright(
-          joinUniversity(
-            joinPhysics(
-              joinEngineering(scienceCut(eastCut)) as number[][],
-            ) as number[][],
-          ),
-          joinSouthPark(southCut as number[][]),
+          joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))),
+          joinSouthPark(southCut),
         ),
-        joinLanguages(environmentCut, modernCut) as number[][],
+        joinLanguages(environmentCut, modernCut),
         hillCut,
       ),
       m3Cut,

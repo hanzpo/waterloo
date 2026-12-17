@@ -56,7 +56,7 @@ export const northfieldReaders = (
     [68.64, 1, false],
     [28.032, -1, true],
     [30.424, 1, true],
-  ] as [number, number, boolean][]
+  ] satisfies [number, number, boolean][]
 ).map(([s, side, machine]) => {
   const [x, z] = point(
     s + (machine ? 0 : side * 0.007),
