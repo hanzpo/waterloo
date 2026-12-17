@@ -139,7 +139,7 @@ for (const seat of scienceSeats) {
     for (let j = tile(z - reach); j <= tile(z + reach); j++) {
       const key = i * 1000 + j;
       if (!grid.has(key)) grid.set(key, []);
-      grid.get(key)!.push!(seat)!;
+      grid.get(key)!.push(seat);
     }
 }
 export function scienceSeatNear(x: number, z: number, y: number) {

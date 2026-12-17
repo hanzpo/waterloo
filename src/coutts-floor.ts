@@ -206,6 +206,7 @@ function roomAt(u: number, v: number, y: number) {
     if (d > 8.179 && u < -5.359) return v < 0 ? 308 : 306;
     if (d > 8.179 && u > -1.706) return v < 0 ? 309 : 305;
   }
+  return undefined;
 }
 export function couttsLocation(x: number, z: number, h = 0) {
   if (x < 169 || x > 234 || z < 164.9 || z > 218.1) return;

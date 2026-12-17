@@ -34,9 +34,11 @@ export function societyAt(x: number, z: number) {
   const [u, v] = societyFrame.local(x, z);
   const [l, r, back] = cafeBoundary;
   if (u > l && u < r && v <= 0 && v > -back) return starbucks;
+  return undefined;
 }
 export function societyLevel(x: number, z: number) {
   if (societyAt(x, z)) return societyFloor;
+  return undefined;
 }
 export const societySite = (name: string, p: number[][]) =>
   name === "Society 145" && p[0]?.[0] > 670;

@@ -68,7 +68,7 @@ export function crossingBays() {
     parkOnSlope(
       parked,
       car,
-      ...(frame.point(x, z) as [number, number]),
+      ...frame.point(x, z),
       frame.angle + Math.PI,
       colour,
     );

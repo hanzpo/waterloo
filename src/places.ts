@@ -1157,6 +1157,7 @@ export function counterAction(actions: Action[], host: Place, index: number) {
   const store = outlets[host.id as keyof typeof outlets]?.[index];
   if (store)
     return actions.find((a) => a.building === host.id && a.store === store);
+  return undefined;
 }
 
 // The normal points from the counter towards the waiting customer.

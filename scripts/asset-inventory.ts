@@ -161,8 +161,7 @@ export function inspectGlb(name: string | Buffer, buf: Buffer) {
           primitives++;
           triangles += faces;
           const mat = json.materials?.[p.material!]?.name ?? "(default)";
-          materials[mat as keyof typeof materials] =
-            (materials[mat as keyof typeof materials] ?? 0) + faces;
+          materials[mat] = (materials[mat] ?? 0) + faces;
         }
       }
       for (const child of node.children ?? []) visit(child);
@@ -231,7 +230,7 @@ export function inventory() {
   const seen = new Map<string, (string | Buffer)[]>();
   for (const t of textures) {
     if (!seen.has(t.hash)) seen.set(t.hash, []);
-    seen.get(t.hash)!.push!(t.name)!;
+    seen.get(t.hash)!.push(t.name);
   }
   const duplicates = [...seen.values()].filter((group) => group.length > 1);
   return { meshes, textures, distant, fields, duplicates };

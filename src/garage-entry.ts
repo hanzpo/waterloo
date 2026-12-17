@@ -1,5 +1,5 @@
 import type { EntryPose } from "./car-entry.ts";
-import type { Car, Driving, SceneMesh } from "./types.ts";
+import type { Car, SceneMesh } from "./types.ts";
 import * as T from "three";
 import { entryLength, entryPose, entrySpots } from "./car-entry.ts";
 import { maxSteer, seatLayout } from "./car-layout.ts";
@@ -68,7 +68,7 @@ export function seatDriver(car: Car, driver: Player) {
     ...(seatLayout(car.mesh.layout).cushion as [number, number, number]),
   );
   Object.assign(driver, {
-    seated: "driver" as Driving,
+    seated: "driver",
     seatBlend: 1,
     seatFrame: new T.Matrix4(),
     carLayout: car.mesh.layout,

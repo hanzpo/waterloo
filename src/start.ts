@@ -197,7 +197,7 @@ export function startScreen(
     word = find(".word")!,
     title = word.textContent;
   const preview = studio(game, stage!);
-  const original = traitsOf(look as number);
+  const original = traitsOf(look);
   const before = customLook(original);
   const edited = new Set<string | undefined>();
   let current: Record<string, number> = { ...original },

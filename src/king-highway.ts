@@ -197,4 +197,5 @@ export function highwayLevel(x: number, z: number, height: number = 0) {
     if (v < -1e-6 || u + v > 1.000001) continue;
     return f.a[2] + u * (f.p[2] - f.a[2]) + v * (f.q[2] - f.a[2]);
   }
+  return undefined;
 }

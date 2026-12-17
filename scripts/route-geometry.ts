@@ -101,5 +101,6 @@ export function indexRoutes(world: Object3D) {
           }
         }
     }
+    return undefined;
   };
 }

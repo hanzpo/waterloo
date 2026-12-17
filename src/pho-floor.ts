@@ -54,6 +54,7 @@ export function phoAt(x: number, z: number) {
   if (x < 386 || x > 416 || z < 39 || z > 72) return;
   const [u, v] = pho.local(x, z);
   if (onPlan(u, v, pavilion)) return u < partition ? "PH" : "BM";
+  return undefined;
 }
 export const phoDoors = (
   [

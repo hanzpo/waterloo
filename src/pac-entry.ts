@@ -141,6 +141,7 @@ export function gateReader(p: Player) {
   if (u < laneU + 0.25 || u > laneU + 1.829) return;
   for (const lane of lanes)
     if (v >= lane.v && v < lane.v + lane.span) return lane.reader;
+  return undefined;
 }
 export function pacCeiling(x: number, z: number, y: number) {
   if (x < -155 || x > -9 || z < -277 || z > -129) return;
@@ -171,4 +172,5 @@ export function pacCeiling(x: number, z: number, y: number) {
     v <= entryBounds[3]
   )
     return 3.169;
+  return undefined;
 }

@@ -82,6 +82,7 @@ export function marketAt(x: number, z: number) {
     for (let i = units.length - 1; i >= 0; i--)
       if (u >= units[i][1]) return units[i][0];
   }
+  return undefined;
 }
 export function marketSurface(x: number, z: number) {
   if (outside(x, z)) return;

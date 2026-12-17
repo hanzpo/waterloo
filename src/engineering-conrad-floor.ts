@@ -152,6 +152,7 @@ export function conradLabel(u: number, v: number) {
     for (const { id, a, b } of teamRooms)
       if (x > a && x < b) return "E7 · Team room · " + id;
   }
+  return undefined;
 }
 export function conradWalls(floor: Walls) {
   function wall(a: number[], b: number[], r = 0.088, full = true) {

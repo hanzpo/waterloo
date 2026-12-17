@@ -79,7 +79,7 @@ export function ringRoad(points = centre, spacing = 1) {
       ) {
         const id = key(a, b);
         if (!grid.has(id)) grid.set(id, []);
-        grid.get(id)!.push!(i)!;
+        grid.get(id)!.push(i);
       }
   function point(s: number) {
     const f = mod(s, total) / ds,

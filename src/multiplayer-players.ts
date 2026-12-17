@@ -6,7 +6,7 @@ import type { garage } from "./garage.ts";
 import type { Pull, Walls } from "./motion.ts";
 import type { PlayerState } from "./protocol.ts";
 import type { remoteParking } from "./multiplayer-parking.ts";
-import type { Aboard, Driving, Sitting } from "./types.ts";
+import type { Aboard, Sitting } from "./types.ts";
 import { dyes } from "./appearance.ts";
 import { inReach, startGesture, tickGesture } from "./gestures.ts";
 import { fenceBayAt, pullBars } from "./lot-fence.ts";
@@ -361,7 +361,7 @@ export function remotePlayers({
       // Let automatic doors anticipate an approaching friend even when
       // their character is outside the current visibility radius.
       p.car = fleet.cars[carOf(m.packet)] ?? null;
-      p.seated = p.car ? ("driver" as Driving) : null;
+      p.seated = p.car ? "driver" : null;
       p.vx = Math.sin(p.angle) * p.speed;
       p.vz = Math.cos(p.angle) * p.speed;
       takeBlow(p, dt, now);

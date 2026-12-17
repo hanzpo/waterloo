@@ -135,9 +135,9 @@ function northDriveways(p: ReturnType<typeof ringPaving>) {
 // The centre lines remain available for the campus chart. Cut only the
 // segments now covered by the surveyed curb returns or raised platforms.
 export function avenueReplaces(type: string, path: number[][], i: number) {
-  const [u, v] = path[0] as number[];
-  const x = ((path[i - 1]![0] as number) + (path[i]![0] as number)) * 0.5;
-  const z = ((path[i - 1]![1] as number) + (path[i]![1] as number)) * 0.5;
+  const [u, v] = path[0];
+  const x = (path[i - 1][0] + path[i][0]) * 0.5;
+  const z = (path[i - 1][1] + path[i][1]) * 0.5;
   if (x < 433 || x > 820 || z < 130 || z > 222) return false;
   if (type === "secondary") return x >= 470.71;
   if (type === "tertiary") return u === 609.5 && i >= 2;
@@ -156,7 +156,7 @@ export function avenueReplaces(type: string, path: number[][], i: number) {
   if (type !== "footway") return false;
   if (u === 262.58) return i >= 13;
   if (u === 806.26) return i <= 4;
-  if (u === 623.4 && (path.at(-1)![1] as number) < 0) return i <= 5;
+  if (u === 623.4 && path.at(-1)![1] < 0) return i <= 5;
   if (u === 695.64) return i === 8;
   if (u === 688.03) return false;
   if (u === 477.71 || u === 453.82 || u === 474.98) return true;

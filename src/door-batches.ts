@@ -75,7 +75,7 @@ export function collectDoors(world: World, frames: DoorFrame[]) {
     for (const label of labels) {
       const swing = frame.leaves.find(([leaf]) => leaf === label.parent)?.[0];
       if (swing)
-        frame.labels!.push({ label, swing, local: label.matrix.clone() });
+        frame.labels.push({ label, swing, local: label.matrix.clone() });
       root.attach(label);
     }
   }

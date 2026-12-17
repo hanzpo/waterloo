@@ -93,4 +93,5 @@ export function hospitalHeight(u: number, v: number) {
         ? 0.16
         : slab;
   }
+  return undefined;
 }

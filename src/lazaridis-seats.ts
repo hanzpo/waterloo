@@ -85,7 +85,7 @@ function seatIndex() {
       for (let j = cell(z - reach); j <= cell(z + reach); j++) {
         const key = i * 64 + j;
         if (!index.has(key)) index.set(key, []);
-        index.get(key)!.push!(chair)!;
+        index.get(key)!.push(chair);
       }
   }
   return index;

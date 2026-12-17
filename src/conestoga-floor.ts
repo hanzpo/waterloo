@@ -29,6 +29,7 @@ export function conestogaLevel(x: number, z: number) {
   const [u, v] = conestoga.local(x, z);
   if (onPlan(u, v, mallOutline) || onPlan(u, v, cinemaOutline))
     return conestogaSlab;
+  return undefined;
 }
 
 export function conestogaName(x: number, z: number) {

@@ -378,13 +378,13 @@ function reception(b: Build, blackTile: MeshStandardMaterial) {
     [cabinets[4], cabinets[5]],
     [cabinets.at(-1), -26.529],
   ] as number[][]) {
-    b.walls.add([laneU, v!], [laneU, to], 0.018, false);
+    b.walls.add([laneU, v], [laneU, to], 0.018, false);
     pane(
       b,
       laneU,
       playing + 0.51,
-      (v! + to) / 2,
-      Math.abs(to - v!),
+      (v + to) / 2,
+      Math.abs(to - v),
       0.927,
       t.insideGlass,
       0xffffff,
@@ -393,10 +393,10 @@ function reception(b: Build, blackTile: MeshStandardMaterial) {
     b.box(
       laneU,
       playing + 0.983,
-      (v! + to) / 2,
+      (v + to) / 2,
       0.037,
       0.038,
-      Math.abs(to - v!),
+      Math.abs(to - v),
       steel,
       0,
       0,

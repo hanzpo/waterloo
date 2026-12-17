@@ -57,4 +57,5 @@ export function crossingInterior(x: number, z: number, level?: boolean) {
     if (l <= u && u <= r && back <= v && v <= front)
       return level ? floor : crossingLabel(no);
   }
+  return undefined;
 }

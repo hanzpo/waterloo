@@ -32,6 +32,7 @@ const chairAt = roomSeats("E3", rooms, aisleSeats);
 
 export function e3SeatNear(x: number, z: number, y: number) {
   if (within(x, z)) return chairAt(x, z, y);
+  return undefined;
 }
 
 export const e3Doors = entries.map(([id, x, z, y, angle, width, usage]) => ({

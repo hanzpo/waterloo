@@ -54,7 +54,7 @@ export function startOpening({ profile, gate, talk, redrawFar }: Options) {
     $("loading").style.opacity = "0";
     setTimeout(() => $("loading").remove(), 400);
   }
-  compileAll().then(() => {
+  void compileAll().then(() => {
     primeShadows(redrawFar);
     compiled = true;
     turn = missed = 0;
@@ -62,7 +62,7 @@ export function startOpening({ profile, gate, talk, redrawFar }: Options) {
 
   async function play(name: string, look: Look) {
     choose(name, look);
-    remember();
+    void remember();
     warmSpawn(false);
     resumeLock();
     game.screen = () => {};
@@ -93,9 +93,14 @@ export function startOpening({ profile, gate, talk, redrawFar }: Options) {
     gate.paused = true;
     setTimeout(() => (gate.paused = false), 1200);
     profile.shown = true;
-    game.screen = startScreen(profile, { renderer, cast, avatar, pose }, play, {
-      signIn: me.email || funds.trouble ? undefined : signInLink,
-    });
+    game.screen = startScreen(
+      profile,
+      { renderer, cast, avatar, pose },
+      (name, look) => void play(name, look),
+      {
+        signIn: me.email || funds.trouble ? undefined : signInLink,
+      },
+    );
   }
   const orbit = homeScreen(new Vector3(p.x, p.y + 8, p.z), create);
 

@@ -40,6 +40,7 @@ function classroom(u: number, v: number, floor: number) {
     );
     return { name, y: y + 0.012 + tier * rise };
   }
+  return undefined;
 }
 
 const north = -2.362,

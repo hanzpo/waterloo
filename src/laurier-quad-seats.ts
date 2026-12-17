@@ -32,6 +32,7 @@ function lawnBench(x: number, z: number, y: number) {
       approach: [x, z, y],
     };
   }
+  return undefined;
 }
 
 const terrace: (number | boolean)[][] = [],

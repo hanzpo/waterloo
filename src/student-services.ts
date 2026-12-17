@@ -39,6 +39,7 @@ export function servicesLevel(x: number, z: number, height = 0) {
     return stairs(u, v) ?? (height > 2.16 ? upper : lounge);
   if (onPlan(u, v, patio))
     return u <= 9.283 && v >= -0.694 && v <= 1.743 ? 0.151 : 0.126;
+  return undefined;
 }
 
 export function servicesName(x: number, z: number, height = 0) {

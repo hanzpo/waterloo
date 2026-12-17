@@ -131,7 +131,7 @@ export function house(
       const w = side(g, p, q, ledge, "red");
       if (w.length > 4.8) w.panel(1.32, 2.64, 5.45, 6.61, "sash", 0.031);
     }
-    bays(g, p, q, ledge, roof, "row", n as number, 1);
+    bays(g, p, q, ledge, roof, "row", n, 1);
   }
   hip(g, 843.83, 853.83, 145.57, 158.63, roof + 0.18, 12.42, 0xc59d84);
   hip(g, 844.48, 856.46, 151.33, 159.21, roof + 0.185, 11.82, 0xc59d84);
@@ -242,21 +242,11 @@ export function vip(g: FrontageMesh, detail: FrontageMesh, path: GroundSheet) {
     [p, a, 8],
   ] as [number[], number[], number][]) {
     const f = side(g, u, v, base, "plinth");
-    if ((count as number) < 3)
+    if (count < 3)
       skin(f, 0, f.length, base, roof, count === 2 ? "red" : "pale");
     else {
-      f.bays(
-        0,
-        f.length,
-        base,
-        roof - 3.04,
-        count as number,
-        5,
-        "vipSide",
-        0,
-        panes,
-      );
-      f.bays(0, f.length, roof - 3.04, roof, count as number, 1, "lightBrick");
+      f.bays(0, f.length, base, roof - 3.04, count, 5, "vipSide", 0, panes);
+      f.bays(0, f.length, roof - 3.04, roof, count, 1, "lightBrick");
     }
   }
   g.cap([a, b, c, d, e, h, j, k, l, m, n, p], roof);

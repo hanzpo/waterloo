@@ -27,6 +27,7 @@ import { Build } from "./build.ts";
 
 export function approachGrade(x: number, z: number) {
   if (x >= -106 && x <= 26 && z >= 635 && z <= 752.59) return parkGrade(x, z);
+  return undefined;
 }
 
 function bench(b: Build, x: number, z: number) {

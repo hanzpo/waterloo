@@ -31,11 +31,11 @@ const lights = [
 // Leave the map and the continuation of each through path in place. The
 // clay, asphalt, gravel spurs and planting beds meet edge to edge in Blender.
 export function gatheringPath(p: number[][], i: number) {
-  const [x, z] = p[0] as number[];
+  const [x, z] = p[0];
   return (
     (x === 79.27 && z === -314.22 && i >= 14 && i <= 17) ||
     (x === -24.61 && z === -254.63) ||
-    (x === -28.93 && z === -247.32 && p[1]![0] === -24.61) ||
+    (x === -28.93 && z === -247.32 && p[1][0] === -24.61) ||
     (x === -20.99 && z === -260.74 && p.length === 3) ||
     (x === -20.01 && z === -246.33 && i === 1) ||
     (x === 4.78 && z === -228.96) ||

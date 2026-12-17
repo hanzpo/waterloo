@@ -230,6 +230,7 @@ function level(x: number, z: number, height: number, street: boolean) {
     if (b < -1e-6 || a + b > 1.000001) continue;
     return Math.max(0, f.a[2] + a * f.dy + b * f.ey);
   }
+  return undefined;
 }
 export function weberLevel(x: number, z: number, height: number = 0) {
   return level(x, z, height, false);

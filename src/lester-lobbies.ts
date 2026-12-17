@@ -127,4 +127,5 @@ export function lesterInterior(x: number, z: number, level = false) {
     const toe = eastGrade(...room.frame.point(u, room.length))! + 0.053;
     return room.y + ((toe - room.y) * v) / room.length;
   }
+  return undefined;
 }

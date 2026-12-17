@@ -147,6 +147,7 @@ function height(x: number, z: number) {
 }
 export function theatreSurface(u: number, v: number) {
   if (pointInBlock(u, v)) return level + height(...local(u, v));
+  return undefined;
 }
 export function theatreLabel(u: number, v: number) {
   if (!pointInBlock(u, v)) return;

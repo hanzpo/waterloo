@@ -301,4 +301,5 @@ export function mmeLabel(u: number, v: number) {
     return "E5 · 3101";
   if (x > -10.311 && x < -2.086 && z > 19.508) return "E5 · 3812A Study";
   if (x > -2.086 && z > 17.41) return "E5 · 3812 · E3 bridge approach";
+  return undefined;
 }

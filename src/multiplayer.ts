@@ -10,7 +10,6 @@ import type {
   ClientMessage,
   FenceMode,
   PlayerState,
-  PlayerUpdate,
   ServerEvent,
 } from "./protocol.ts";
 import type { Peer } from "./multiplayer-players.ts";
@@ -123,7 +122,7 @@ export function multiplayer({
     name: () => self,
     heard(packet) {
       const [name, ...data] = packet;
-      if (typeof name === "number") update(...(packet as PlayerUpdate));
+      if (typeof name === "number") update(...packet);
       else
         (handlers[name] as ((...data: unknown[]) => void) | undefined)?.(
           ...data,

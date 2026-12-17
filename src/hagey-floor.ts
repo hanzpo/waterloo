@@ -86,6 +86,7 @@ function underpass(x: number, z: number, h: number) {
     return basement - 0.487 * Math.min(1, Math.max(0, (x - 60) / 18));
   if (onPlan(x, z, outline[3][1]) || onPlan(x, z, outline[4][1]))
     return basement;
+  return undefined;
 }
 
 // Follow the three banks of the house independently. The orchestra and
@@ -107,6 +108,7 @@ function audience(x: number, z: number, h: number) {
     );
     return 0.701 + 1.434 * unit(d);
   }
+  return undefined;
 }
 
 // Both aisle heads open onto 2802. The first three rows break on
@@ -163,6 +165,7 @@ export function hageyLevel(x: number, z: number, h: number = 0) {
   }
   const level = h < 4.07 ? 0 : h < 7.9 ? 1 : 2;
   if (onPlan(x, z, outline[level][1])) return hageyLevels[level];
+  return undefined;
 }
 
 export function hageyLocation(x: number, z: number, h: number) {

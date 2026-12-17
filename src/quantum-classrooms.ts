@@ -208,6 +208,7 @@ export function teachingName(x: number, z: number, y: number) {
     if (Math.abs(u) < s.half && v >= 0 && v <= s.depth)
       return "QNC · Classroom " + s.name;
   }
+  return undefined;
 }
 
 export function arcBanks(r: (typeof qHalls)[number]) {

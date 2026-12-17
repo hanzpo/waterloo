@@ -70,6 +70,7 @@ function centre(
     // The paved roof above the common rooms also connects to the high lawn.
     for (const [y, points] of decks)
       if (Math.abs(y - height) < 0.82 && onPlan(u, v, points)) return y;
+    return undefined;
   }
   function location(x: number, z: number, y: number) {
     if (!covers(x, z)) return;
@@ -80,6 +81,7 @@ function centre(
     const floor = entries[0][3];
     if (Math.abs(y - floor) < 1.02 && level(x, z, floor) === floor)
       return name + " · Community centre";
+    return undefined;
   }
   function furnish(b: Build) {
     for (const section of [plan, ...wings]) {

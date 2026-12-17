@@ -79,7 +79,7 @@ export class Deck extends Build {
   downlight = Interior.prototype.downlight;
   partition = Interior.prototype.partition;
   seats: IconSeat[] = [];
-  actions: Action[] = [];
+  override actions: Action[] = [];
   constructor(walls: Walls, frame: Frame) {
     super(Infinity);
     this.datum = 0.008;
@@ -90,7 +90,7 @@ export class Deck extends Build {
   block(x: number, z: number, w: number, d: number, high = false) {
     this.walls.rect(x, z, w, d, high);
   }
-  shape(
+  override shape(
     g: BufferGeometry,
     x: number,
     y: number,

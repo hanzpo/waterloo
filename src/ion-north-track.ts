@@ -15,7 +15,7 @@ function sections(lines: NorthLine[]) {
     site: typeof research,
     s: number,
     t = s,
-  ) => lines.map((line, i) => line[name]! + (i ? t : s) - site.centre);
+  ) => lines.map((line, i) => line[name] + (i ? t : s) - site.centre);
   const nf = (s: number) => station("northfield", northfield, s);
   const rt = (s: number, t?: number) => station("research", research, s, t);
   const across = (x: number, z: number, a = x, b = z) =>

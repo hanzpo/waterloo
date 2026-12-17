@@ -247,6 +247,7 @@ export function classAt(x: number, z: number, y: number) {
       if (u >= l && u <= r && v >= n && v <= s) return room;
     }
   }
+  return undefined;
 }
 
 export function roomSeats(room: McRoom | Theatre) {
@@ -277,7 +278,7 @@ export function roomSeats(room: McRoom | Theatre) {
         };
         if (j === 0 || j === n - 1) {
           const side = j === 0 ? a - 0.539 : b + 0.539;
-          seat.approach = [...room.frame.point(side, seat.v!), room.y];
+          seat.approach = [...room.frame.point(side, seat.v), room.y];
         }
         seats.push(seat);
       }

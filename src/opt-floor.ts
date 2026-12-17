@@ -111,6 +111,7 @@ function roomAt(x: number, z: number, h: number, label = false) {
 
 export function optLevel(x: number, z: number, h: number) {
   if (optSite(x, z)) return roomAt(x, z, h) ?? optGrade(x, z);
+  return undefined;
 }
 
 export function optLocation(x: number, z: number, h: number) {
@@ -120,6 +121,7 @@ export function optLocation(x: number, z: number, h: number) {
 export function optCameraFloor(x: number, z: number) {
   const y = theatre(x, z) ?? spiral(x, z);
   if (y !== undefined) return y + 1.095;
+  return undefined;
 }
 
 export function optCeiling(x: number, z: number, h: number) {

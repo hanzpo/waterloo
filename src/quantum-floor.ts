@@ -233,6 +233,7 @@ export function qHeight(x: number, z: number, y: number = 0) {
   }
   if ((y > 1.8 && onPlan(x, z, qUpperPlan)) || onPlan(x, z, qPlan))
     return levelAt(x, z, y, qLevels, qStairs);
+  return undefined;
 }
 export function qLocation(x: number, z: number, y: number) {
   if (!atQNC(x, z)) return "";

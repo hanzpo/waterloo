@@ -50,16 +50,16 @@ for (const [group, z, end] of [
   group.table(7.062, z, 4.394, 1.226, true, 6, [-1, 1], [-1, 1], "studio");
   for (const s of [-1, 1]) {
     const x = 3.594 + s * 0.331,
-      a = (z as number) + 2.493 * (end as number);
+      a = z + 2.493 * end;
     const approach = [x + s * 0.712, a];
-    (group as (typeof mbet)[number]).tables[0].chairs.push(
+    group.tables[0].chairs.push(
       place(
         outreach,
         outreachSeats,
-        (group as typeof junior).name + "/end/" + s,
+        group.name + "/end/" + s,
         x,
         a,
-        (end as number) > 0 ? Math.PI : 0,
+        end > 0 ? Math.PI : 0,
         approach,
       ),
     );
@@ -215,6 +215,7 @@ export function outreachLabel(u: number, v: number) {
       return "E7 · Engineering Outreach · " + (z < 15.237 ? "1327" : "1331");
     if (x < 15.81) return "E7 · RoboHub gallery · 1824";
   }
+  return undefined;
 }
 export function outreachWalls(floor: Walls) {
   function wall(a: number[], b: number[], r = 0.079, full = true) {

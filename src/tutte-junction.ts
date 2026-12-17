@@ -39,7 +39,7 @@ export function tutteJunction(
   startWalk: [number, number],
 ) {
   const { slab, curb, band, line, stripe, yellow } = p;
-  const platform = (q: number[][]) => slab(q!, t.path, 0.037);
+  const platform = (q: number[][]) => slab(q, t.path, 0.037);
   const brick = (q: number[][]) => slab(q, t.court, 0.036);
   // Northern lane. The bus turning area is wider than the road beside
   // General Services, and the painted shoulder stops before the turn.

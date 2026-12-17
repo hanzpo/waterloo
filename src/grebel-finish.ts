@@ -437,4 +437,5 @@ export function grebelFinish(
       return;
     }
   }
+  return undefined;
 }

@@ -40,6 +40,7 @@ export function nrbLevel(x: number, z: number, h: number = 0) {
   if (tread !== undefined) return tread;
   const [floor, ring] = outline[h > 1.095 ? 1 : 0];
   if (onPlan(u, v, ring)) return floor;
+  return undefined;
 }
 const names: Record<string, string> = {
   1814: "Bridge vestibule",
@@ -88,6 +89,6 @@ export function nrbWalls(walls: Walls) {
   for (const stair of stairs)
     stairEdges(walls, {
       ...stair,
-      at: (u, v) => point(...(stair.at(u, v) as [number, number])),
+      at: (u, v) => point(...stair.at(u, v)),
     });
 }

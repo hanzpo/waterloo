@@ -74,7 +74,7 @@ export function busShare() {
           continue;
         const delay = Math.round(Math.max(0, bus.delay) * 100) / 100,
           rate = bus.step ? Math.round((1 - bus.rate) * 100) / 100 : 0;
-        sent.set(code, { clock, delay, rate: rate! });
+        sent.set(code, { clock, delay, rate: rate });
         list.push([code, delay, rate]);
       }
       if (!list.length) return null;

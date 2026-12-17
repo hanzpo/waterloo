@@ -23,6 +23,7 @@ function readCookie(header: string | null, name: string) {
     const [k, ...v] = part.trim().split("=");
     if (k === name) return v.join("=");
   }
+  return undefined;
 }
 
 async function verifyToken(

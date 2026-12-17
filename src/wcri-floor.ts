@@ -234,6 +234,7 @@ export function wcriLevel(x: number, z: number) {
     )
       return 11.561;
   }
+  return undefined;
 }
 export function wcriLocation(x: number, z: number) {
   if (!inside(x, z, 610, -249.44, 747, -51.1)) return;

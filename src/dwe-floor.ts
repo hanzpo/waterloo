@@ -26,6 +26,7 @@ const inRange = (x: number, z: number) =>
 
 export function dweSeatNear(x: number, z: number, h: number) {
   if (inRange(x, z)) return seats(x, z, h);
+  return undefined;
 }
 
 export const dweDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
@@ -69,6 +70,7 @@ export function dweLevel(x: number, z: number, h: number = 0) {
     h < (low + main) / 2 ? 0 : h < (main + high) / 2 ? 1 : x < 292 ? 2 : 3;
   const [level, boundary] = outline[i];
   if (onPlan(x, z, boundary)) return level;
+  return undefined;
 }
 
 export function dweLocation(x: number, z: number, h: number) {

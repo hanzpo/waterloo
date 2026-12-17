@@ -611,7 +611,7 @@ function elevation(
     const f = face(a, b);
     if (!y && !(side === "front" && recesses.has(p.faces.front!)))
       f.stop(0, f.length, 0, 0.045, -0.25, p.height);
-    if (p.faces[side] && !y) p.faces[side]!(g, f, p.height);
+    if (p.faces[side] && !y) p.faces[side](g, f, p.height);
     else service(g, f, y, p.height, p.skin, side);
   };
   let start = low;

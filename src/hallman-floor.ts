@@ -262,6 +262,7 @@ export function northLevel(u: number, v: number, h = 0) {
   }
   const i = hallmanLevels.indexOf(cur);
   if (onPlan(u, v, northPlates[i]) || onPlan(u, v, junction)) return cur;
+  return undefined;
 }
 export const northPlates = [northFloor, upperNorth(1), upperNorth(2)];
 export function northLocation(u: number, v: number, h: number) {

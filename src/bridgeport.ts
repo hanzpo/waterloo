@@ -85,7 +85,7 @@ export function bridgeportPlaza(walls: Walls, actions: Action[]) {
       actions.push({
         building,
         store,
-        name: "Shop at " + store!.name,
+        name: "Shop at " + store.name,
         x,
         z,
         y: marketFloor,

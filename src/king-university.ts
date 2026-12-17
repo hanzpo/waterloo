@@ -14,6 +14,7 @@ export function kingUniversityLevel(x: number, z: number) {
     if (u < row[1] || v < row[2] || u > row[3] || v > row[4]) continue;
     if (onPlan(u, v, row[5])) return row[0];
   }
+  return undefined;
 }
 
 // Match only the centre lines replaced by the new road. Side streets,

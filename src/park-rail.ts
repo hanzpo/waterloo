@@ -109,4 +109,5 @@ export function parkTable(x: number, z: number) {
     );
     if (reach > 0) return lakeRailY(b)! + 0.132 * Math.min(1, reach / 0.444);
   }
+  return undefined;
 }

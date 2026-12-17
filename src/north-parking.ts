@@ -133,7 +133,7 @@ function lotR(p: Pen, { nw, ne }: Kit) {
     [-77.027, -409.717],
     [-77.118, -386.339],
   ];
-  slab(wPad!, t.path, 0.057);
+  slab(wPad, t.path, 0.057);
   slab(ePad, t.path, 0.057);
   curb([wPad[2], ...wPad.slice(3), nw], -1, 0.154);
   curb([ne, ...ePad.slice(1, 8)], -1, 0.154);

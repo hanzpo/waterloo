@@ -50,6 +50,7 @@ export function gradLevel(x: number, z: number, h: number = 0) {
   const top = h > (one + two) / 2;
   for (const [y, shape] of outline)
     if (top === (y === two) && onPlan(u, v, shape)) return y;
+  return undefined;
 }
 export function gradLocation(x: number, z: number, h: number) {
   if (!interior(x, z)) return;
@@ -84,6 +85,6 @@ export function gradWalls(walls: Walls) {
   for (const step of floors)
     stairEdges(walls, {
       ...step,
-      at: (u, v) => point(...(step.at(u, v) as [number, number])),
+      at: (u, v) => point(...step.at(u, v)),
     });
 }

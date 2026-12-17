@@ -37,13 +37,7 @@ const straight = (
   ...rest: (
     number | string | { assist?: boolean; internal?: boolean; hinge?: number }
   )[]
-) =>
-  door(
-    name,
-    ...(inM(u, v) as [number, number]),
-    a - turn,
-    ...(rest as [number, number]),
-  );
+) => door(name, ...inM(u, v), a - turn, ...(rest as [number, number]));
 function globalDoor(d: ReturnType<typeof healthDoor>) {
   const [x, z] = mFrame.point(d.x, d.z);
   return { ...d, x, z, angle: d.angle + mFrame.angle };
@@ -393,6 +387,7 @@ export function matthewsLevel(x: number, z: number, y: number = one) {
       );
     return hallmanLevels[i];
   }
+  return undefined;
 }
 export function matthewsName(x: number, z: number, y: number) {
   const h = matthewsLevel(x, z, y);

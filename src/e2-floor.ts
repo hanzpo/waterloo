@@ -121,6 +121,7 @@ function roofSteps(x: number, z: number, h: number) {
     if (!between(x, left, right)) continue;
     return slope(x, left + 1.249, right, 7.595, z > 142.457 ? three : four);
   }
+  return undefined;
 }
 
 function wing(x: number, z: number, h: number) {
@@ -139,6 +140,7 @@ function wing(x: number, z: number, h: number) {
   }
   if (h > 0.641 && z > 226.58 && z <= 237.944 && between(x, 264.304, 268.267))
     return near(h, two, three);
+  return undefined;
 }
 function interior(x: number, z: number, h: number) {
   if (x < 191.35 || x > 316.447 || z < 91.992 || z > 237.944) return;

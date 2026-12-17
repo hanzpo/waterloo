@@ -27,6 +27,7 @@ export function osmowsLevel(x: number, z: number) {
   if (onPlan(...p, rear)) return 0.106;
   if (p[0] >= -22.365 && p[0] <= -16.397 && Math.abs(p[1]) <= 1.014)
     return 0.078;
+  return undefined;
 }
 
 export function osmowsName(x: number, z: number) {

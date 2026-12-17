@@ -112,7 +112,7 @@ export const approaches = [
 ];
 export function m3Level(x: number, z: number, h: number = 0) {
   if (x < 79.74 || x > 126.654 || z < -244.57 || z > -189.9) return;
-  if ((h as number) < G + 0.4)
+  if (h < G + 0.4)
     for (const [pad, f] of approaches) {
       if (pad && onPlan(x, z, pad as number[][])) return G;
       const u = (f! as Flight).tread(x, z);
@@ -129,22 +129,18 @@ export function m3Level(x: number, z: number, h: number = 0) {
           const y = f.sample(x, z, h);
           if (y !== undefined) return y;
         }
-        if (Math.abs((h as number) - run.m) < 0.195 && onPlan(x, z, q.pad))
-          return run.m;
+        if (Math.abs(h - run.m) < 0.195 && onPlan(x, z, q.pad)) return run.m;
       }
     }
-  if ((h as number) < G + 0.45 && onPlan(x, z, hall)) return hallHeight(x, z);
+  if (h < G + 0.45 && onPlan(x, z, hall)) return hallHeight(x, z);
   for (let i = 0; i < 4; i++) {
-    if (
-      Math.abs((h as number) - m3Levels[i]) > 2.01 ||
-      !onPlan(x, z, m3Plan[i])
-    )
-      continue;
+    if (Math.abs(h - m3Levels[i]) > 2.01 || !onPlan(x, z, m3Plan[i])) continue;
     if (i && onPlan(x, z, well[i]!) && !bridges[i].some((p) => onPlan(x, z, p)))
       return;
     if (i && m3Turns.some((q) => onPlan(x, z, q.q))) return;
     return m3Levels[i];
   }
+  return undefined;
 }
 export function m3Ceiling(x: number, z: number, h: number) {
   if (x < 79.96 || x > 126.642 || z < -243.28 || z > -196.58) return;

@@ -82,6 +82,7 @@ export function boardwalkPlazaLevel(x: number, z: number) {
   if (x < -3063 || x > -2995 || z < 2776 || z > 2869) return;
   const [u, v] = onBoardwalk(x, z);
   if (onPlan(u, v, plaza) || onPlan(u, v, aisle)) return apron;
+  return undefined;
 }
 
 export function radial(
@@ -158,6 +159,7 @@ export function boardwalkPlazaSeat(x: number, z: number, y: number) {
       approach: [x, z, y],
     };
   }
+  return undefined;
 }
 
 const trees = [

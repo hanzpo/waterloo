@@ -201,6 +201,7 @@ export function parkGrade(x: number, z: number) {
     if (q >= -1e-7 && p + q <= d + 1e-7)
       return h + ((y - h) * p + (w - h) * q) / d;
   }
+  return undefined;
 }
 
 export const parkBridges = [
@@ -351,13 +352,11 @@ export function parkLevel(x: number, z: number) {
       if (
         x <
           Math.min((a as [number, number])[0], (b as [number, number])[0]) -
-            (w as number) ||
-        x >
-          Math.max((a as [number, number])[0], (b as [number, number])[0]) +
-            (w as number)
+            w ||
+        x > Math.max((a as [number, number])[0], (b as [number, number])[0]) + w
       )
         continue;
-      if (onDeck(x, z, a, b, (w as number) / 2)) return y;
+      if (onDeck(x, z, a, b, w / 2)) return y;
     }
     if (x >= 759 && x <= 981 && z >= 1045 && z <= 1154)
       for (const walk of boardwalks)

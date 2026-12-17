@@ -94,6 +94,7 @@ function triangle(
     const r = ((pz - z) * du - (px - x) * dv) / den;
     if (l >= -0.0001 && r >= -0.0001 && l + r <= 1.0001)
       return y + (h - y) * l + (b - y) * r;
+    return undefined;
   };
 }
 const surfaces = sections.flatMap(({ p: [a, b, c, d] }) => [
@@ -105,6 +106,7 @@ export function approachHeight(x: number, z: number) {
     const y = surface(x, z);
     if (y !== undefined) return y;
   }
+  return undefined;
 }
 
 export function ec1Approaches(

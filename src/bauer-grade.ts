@@ -148,4 +148,5 @@ export function bauerLevel(
       j = Math.min(set.steps - 1, Math.floor(v / run));
     return rows[i][j] + (rows[i + 1][j] - rows[i][j]) * (t - i);
   }
+  return undefined;
 }

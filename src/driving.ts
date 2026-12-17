@@ -160,6 +160,7 @@ function refuge(car: Car, body: CarBody, walls: Walls, sample: Sample) {
         )
           return { x: pose.x, z: pose.z, angle: pose.angle };
       }
+  return undefined;
 }
 
 // Count how long the car has pushed without success each way. Returns whether
@@ -303,6 +304,7 @@ export function alight(car: Car, walls: Walls, sample = groundY) {
         }
       }
     }
+  return undefined;
 }
 
 // The motion of a car that stands still.

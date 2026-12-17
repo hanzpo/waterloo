@@ -47,6 +47,7 @@ function classroom(u: number, v: number) {
   if (u > -26.11 && u < -9.727 && v > 13.275 && v < 24.686)
     return u < -17.952 ? "P115" : "P120";
   if (u > 0.44 && u < 11.616 && v > -6.473 && v < 3.154) return "P118";
+  return undefined;
 }
 
 function stairs(u: number, v: number, height: number) {

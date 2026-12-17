@@ -371,4 +371,5 @@ export function boardwalkShelterSeatNear(x: number, z: number, y: number) {
       };
     }
   }
+  return undefined;
 }

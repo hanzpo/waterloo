@@ -92,6 +92,7 @@ export function kingCentralLevel(x: number, z: number) {
     if (station >= a.from && station <= a.to && onPlan(r, station, a.ring))
       return a.y;
   }
+  return undefined;
 }
 
 function stepLevel(r: number, station: number) {
@@ -101,4 +102,5 @@ function stepLevel(r: number, station: number) {
   if (station < p.start || station > p.end) return;
   const step = Math.ceil((r - p.lip) / p.run);
   if (step < p.steps) return 0.031 + (p.steps - step) * p.rise;
+  return undefined;
 }

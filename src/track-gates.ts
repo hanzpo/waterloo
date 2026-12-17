@@ -514,7 +514,7 @@ export function trackGates(
       world as Build,
       site,
       spec,
-      baseOf!,
+      baseOf,
       site === rampCrossing ? 0 : 2,
     );
     updates.push((uwSouth, player, uwNorth, parkSouth, parkNorth) => {

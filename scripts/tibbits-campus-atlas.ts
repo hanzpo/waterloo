@@ -30,9 +30,7 @@ for (const name of [
   "brown_mud_leaves_01-Diffuse",
   "granular_concrete-Diffuse",
 ])
-  source[name as keyof typeof source] = await loadImage(
-    "public/art/" + name + ".webp",
-  );
+  source[name] = await loadImage("public/art/" + name + ".webp");
 
 let seed = 108,
   ctx: CanvasRenderingContext2D;

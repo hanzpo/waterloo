@@ -40,7 +40,7 @@ export function service(b: Build, world: World, building = "SLC") {
     const [x, z] = union.point(...point(0, front));
     world.actions.push({
       building,
-      name: (store!.menu.length ? "Order at " : "Visit ") + store!.name,
+      name: (store.menu.length ? "Order at " : "Visit ") + store.name,
       store,
       x,
       y: level,

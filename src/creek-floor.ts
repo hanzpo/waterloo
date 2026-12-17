@@ -51,6 +51,7 @@ export function deckHeight(x: number, z: number) {
     if (u >= 0 && u <= bridge.length && Math.abs(v) < bridge.half + 0.15)
       return bridge.y(u);
   }
+  return undefined;
 }
 export const isCreekSpan = (a: number[], c: number[]) =>
   crossings.some(({ local, length }) => {

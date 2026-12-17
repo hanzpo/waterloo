@@ -3,7 +3,7 @@ export function courtAudio(button: HTMLElement) {
   let audio: AudioContext | undefined,
     effect: ReturnType<typeof basketballSound>,
     enabled = false;
-  button.addEventListener("click", async () => {
+  async function toggle() {
     if (!audio) {
       audio = new AudioContext();
       effect = basketballSound(audio);
@@ -12,7 +12,8 @@ export function courtAudio(button: HTMLElement) {
     enabled = !enabled;
     button.textContent = enabled ? "Sound on" : "Sound off";
     button.setAttribute("aria-pressed", String(enabled));
-  });
+  }
+  button.addEventListener("click", () => void toggle());
   return (type: string, speed?: number) => {
     if (enabled && audio!.state === "running") effect(type, speed);
   };

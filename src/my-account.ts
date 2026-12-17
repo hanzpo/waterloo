@@ -68,7 +68,7 @@ export async function claimItems() {
 export function own(item: string) {
   owned.add(item);
   localStorage.setItem("items", JSON.stringify([...owned]));
-  claimItems();
+  void claimItems();
 }
 
 // The creator may open before the account answers. A character that the
@@ -88,8 +88,8 @@ function meet(saved: AccountAnswer, profile: Profile) {
     }
     p.appearance = profile.look;
   }
-  claimItems();
-  if (me.name) remember();
+  void claimItems();
+  if (me.name) void remember();
 }
 
 export async function openAccount(profile: Profile) {
@@ -97,7 +97,7 @@ export async function openAccount(profile: Profile) {
   p.appearance = profile.look;
   if (saved) return meet(saved, profile);
   me.unsaved = false;
-  awaitAccount().then((late) => meet(late, profile));
+  void awaitAccount().then((late) => meet(late, profile));
 }
 
 export function choose(name: string, look: Look) {

@@ -38,6 +38,7 @@ export function allenHeight(x: number, z: number) {
     if (u >= left && u <= right) return y;
     return;
   }
+  return undefined;
 }
 
 export function allenPlatform(sheet: GroundSheet, colours: number[]) {

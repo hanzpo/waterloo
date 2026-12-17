@@ -8,6 +8,7 @@ import { lesterAxis, lesterNorth } from "./lester-grade.ts";
 type Row = [limit: number, name: string];
 function along(v: number, rows: Row[]) {
   for (const [limit, name] of rows) if (v < limit) return name;
+  return undefined;
 }
 const street = (name: string, rows: [number, string][]): Row[] =>
   rows.map(([limit, number]) => [limit, number + " " + name]);
@@ -74,6 +75,7 @@ function batavia(x: number, z: number) {
   if (x > 1001 && x < 1024 && z >= -559 && z < -460) return "Albert Street";
   if (x >= 785 && x <= 1001 && z >= -546 && z <= (x > 843 ? -493 : -460))
     return "The Hub";
+  return undefined;
 }
 
 function columbiaRoad(x: number) {
@@ -91,6 +93,7 @@ function southOfColumbia(x: number, z: number) {
   if (z > -402.8 && x > 751 && x < 788) return "343 Lester Street";
   if (x >= 604 && x <= 645.5) return "Petro-Canada";
   if (x > 645.5 && x < 678) return "Mr. Mechanic";
+  return undefined;
 }
 function northOfColumbia(x: number, z: number) {
   if (x < 505) return "160 Columbia Street West";
@@ -100,6 +103,7 @@ function northOfColumbia(x: number, z: number) {
   if (z <= -522) return;
   if (x > 730 && x < 761) return "134B Columbia Street West";
   if (x >= 761 && x < 785) return "134A Columbia Street West";
+  return undefined;
 }
 function columbia(x: number, z: number) {
   if (z < -259 && z >= -435 && x >= (z > -281 ? 703 : 715) && x < 749)
@@ -114,6 +118,7 @@ function columbia(x: number, z: number) {
 function lesterWest(x: number, z: number) {
   if (z < -310) return x < 785 ? along(z, westOfLester) : undefined;
   if (z <= 1 ? x > 756 : x > 759) return along(z, westMiddle);
+  return undefined;
 }
 function lesterEast(x: number, z: number) {
   if (z < -277) return x < 842 ? along(z, eastOfLester) : undefined;
@@ -125,6 +130,7 @@ function lesterEast(x: number, z: number) {
   if (z < -72) return "280 Lester Street";
   if (z >= 1) return along(z, eastEnd);
   if (x < 855) return along(z, eastSouth);
+  return undefined;
 }
 function lester(x: number, z: number) {
   if (z < lesterNorth || z >= 164.1 || x <= 751 || x >= 917) return;
@@ -141,6 +147,7 @@ function phillip(x: number, z: number) {
   if (z < -397.53 || z >= 161 || x <= 582 || x >= 618) return;
   const [trail, , , gutter] = phillipAt(z);
   if (x >= trail && x <= gutter + 1.03) return "Phillip Street";
+  return undefined;
 }
 
 const universityCentre = (x: number) =>
@@ -162,6 +169,7 @@ function villages(x: number, z: number) {
   if (x < 704 && z < 247) return "139 University Avenue West";
   if (x < 773 && z >= 241 && z < 294) return "Avenue Apartments";
   if (x > 742 && x < 778 && z < 235) return "131 University Avenue West";
+  return undefined;
 }
 function universityPlace(x: number, z: number) {
   // The four entrance codes also identify the ramps outside the lobbies.

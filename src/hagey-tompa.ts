@@ -4,7 +4,7 @@ import { optGrade } from "./opt-site.ts";
 
 export function tompaSheet(Sheet: typeof CitySheet) {
   return class extends Sheet {
-    point(x: number, y: number, z: number) {
+    override point(x: number, y: number, z: number) {
       if (x > 32 && x < 57 && z > -769 && z < -749 && y >= 0.019)
         y += optGrade(x, z)!;
       return super.point(x, y, z);

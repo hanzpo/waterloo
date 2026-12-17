@@ -57,6 +57,7 @@ export function kingAllenLevel(x: number, z: number) {
     if (distance < a.steps * tread && v >= a.left && v <= a.right)
       return a.y - Math.floor(distance / tread) * a.rise;
   }
+  return undefined;
 }
 
 export function kingAllenLot(x: number, z: number) {

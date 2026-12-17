@@ -9,8 +9,8 @@ import { atDeck, zebra } from "./tutte-junction.ts";
 const xy = (edge: number[][]) => edge.map(([x, z]) => [x, z]);
 export function terminalRoad(p: ReturnType<typeof ringPaving>) {
   const { slab, curb, line, white } = p;
-  const platform = (ring: number[][]) => slab(ring!, t.path, 0.041);
-  const apron = (ring: number[][]) => slab(ring!, t.stone, 0.015);
+  const platform = (ring: number[][]) => slab(ring, t.path, 0.041);
+  const apron = (ring: number[][]) => slab(ring, t.stone, 0.015);
   // Two tails leave the ION table. One turns around the abutment and
   // the other goes straight along the upper bank of the pond.
   const n = [
@@ -388,8 +388,8 @@ export function terminalRoad(p: ReturnType<typeof ringPaving>) {
     0.021,
   );
   p.decal(592.232, -163.239, Math.PI + 0.045, 1.312, 3.386, 3);
-  curb(n2!, 1);
-  curb(s2!, -1);
+  curb(n2, 1);
+  curb(s2, -1);
   p.stripe(
     [
       [456.613, -183.543],

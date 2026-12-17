@@ -55,10 +55,7 @@ export const slopes = toe.map((a, i) => {
 });
 
 function cross(a: number[], b: number[], x: number, z: number) {
-  return (
-    (x - (a[0] as number)) * ((b[1] as number) - (a[1] as number)) -
-    (z - (a[1] as number)) * ((b[0] as number) - (a[0] as number))
-  );
+  return (x - a[0]) * (b[1] - a[1]) - (z - a[1]) * (b[0] - a[0]);
 }
 
 function ratio(a: number[], b: number[], c: number[], x: number, z: number) {
@@ -86,6 +83,7 @@ export function kingWeberLevel(x: number, z: number) {
     if (down !== undefined) return lobby * (1 - down);
   }
   if (onPlan(x, z, crest)) return lobby;
+  return undefined;
 }
 
 // prettier-ignore

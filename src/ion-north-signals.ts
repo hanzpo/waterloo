@@ -179,6 +179,7 @@ export function northRoadSignal(
     if (out) out.distance = Math.max(0, d);
     return bar.side ? site.side : site.main;
   }
+  return undefined;
 }
 
 export function northSignals(world: World | Build) {

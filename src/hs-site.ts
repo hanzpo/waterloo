@@ -7,7 +7,7 @@ import { plan } from "./hs-plan.ts";
 // The service circle and forecourt are joined surfaces in the HS mesh.
 // Keep the draped ends of both approaches on the fluctuating survey grade.
 export function clinicApproach(type: string, p: number[][]) {
-  const [x, z] = p[0]!;
+  const [x, z] = p[0];
   if (type === "service" && x === -196.98 && z === -42.17) return p.slice(-3);
   if (type !== "footway") return p;
   if (x === -153.11 && z === 10.34) return [p[0], [-150.62, 6.86]];

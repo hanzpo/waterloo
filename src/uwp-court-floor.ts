@@ -141,6 +141,7 @@ function roomAt(rooms: (string | number)[][], u: number, v: number) {
     )
       return room;
   }
+  return undefined;
 }
 
 export function uwpCourtLevel(x: number, z: number) {
@@ -167,6 +168,7 @@ export function uwpCourtLevel(x: number, z: number) {
       );
     }
   }
+  return undefined;
 }
 
 export function uwpCourtRoom(x: number, z: number, y: number) {
@@ -176,6 +178,7 @@ export function uwpCourtRoom(x: number, z: number, y: number) {
     if (room && Math.abs((room[3] as number) - y) < 1.12)
       return "UW Place · " + room[0];
   }
+  return undefined;
 }
 
 export function uwpCourtSeat(x: number, z: number, y: number) {
@@ -188,4 +191,5 @@ export function uwpCourtSeat(x: number, z: number, y: number) {
     spot.approach = [x, z, y];
     return spot;
   }
+  return undefined;
 }

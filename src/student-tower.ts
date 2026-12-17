@@ -235,68 +235,26 @@ export function stairTower(b: Build, walls: Walls) {
     number,
     string,
   ][]) {
-    const left = (u as number) - 0.4945,
-      right = (u as number) + 0.4945;
-    wall(
-      layer,
-      [back, z as number],
-      [left, z as number],
-      lo as number,
-      hi as number,
-      0.282,
-      0xffffff,
-      block,
-    );
-    wall(
-      layer,
-      [right, z as number],
-      [-15.796, z as number],
-      lo as number,
-      hi as number,
-      0.282,
-      0xffffff,
-      block,
-    );
-    wall(
-      null,
-      [left, z as number],
-      [right, z as number],
-      (lo as number) + 2.206,
-      hi as number,
-      0.282,
-      0xffffff,
-      block,
-    );
-    b.line(
-      [u as number, (z as number) - 0.092],
-      [u as number, (z as number) + 0.09],
-      (lo as number) + 0.009,
-      0.888,
-      0.018,
-      trim,
-    );
-    plaque(
-      b,
-      left - 0.203,
-      (lo as number) + 1.482,
-      (z as number) - 0.159,
-      PI,
-      name,
-      "Stairs",
-    );
-    const bay = b.raised(lo as number);
-    privateLeaf(bay, -16.395, (z as number) - 0.142, PI, 0.887, 0x946447);
+    const left = u - 0.4945,
+      right = u + 0.4945;
+    wall(layer, [back, z], [left, z], lo, hi, 0.282, 0xffffff, block);
+    wall(layer, [right, z], [-15.796, z], lo, hi, 0.282, 0xffffff, block);
+    wall(null, [left, z], [right, z], lo + 2.206, hi, 0.282, 0xffffff, block);
+    b.line([u, z - 0.092], [u, z + 0.09], lo + 0.009, 0.888, 0.018, trim);
+    plaque(b, left - 0.203, lo + 1.482, z - 0.159, PI, name, "Stairs");
+    const bay = b.raised(lo);
+    privateLeaf(bay, -16.395, z - 0.142, PI, 0.887, 0x946447);
     b.sign(
       -16.402,
-      (lo as number) + 1.485,
-      (z as number) - 0.199,
+      lo + 1.485,
+      z - 0.199,
       0.41,
       0.143,
       PI,
       lo === mainLevel ? "1807A" : "2805",
     );
-    b.box(-17.988, (hi as number) - 0.359, -29.898, 1.666, 0.022, 2.339, chalk);
-    taskLight(b, -17.981, (hi as number) - 0.415, -29.862, 1.294, side);
+    b.box(-17.988, hi - 0.359, -29.898, 1.666, 0.022, 2.339, chalk);
+    taskLight(b, -17.981, hi - 0.415, -29.862, 1.294, side);
   }
   wall(
     upper,

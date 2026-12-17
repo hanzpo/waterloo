@@ -255,8 +255,7 @@ export function parkChart(
     g.fillStyle = color;
     g.fill();
   }
-  for (const [a, b, w] of parkBridges)
-    path([a as number[], b as number[]], "#978b73", w as number);
+  for (const [a, b, w] of parkBridges) path([a, b], "#978b73", w);
   for (const walk of boardwalks) path(walk, "#978b73", boardwalkWidth);
   for (const track of tracks) {
     const line: number[][] = [];

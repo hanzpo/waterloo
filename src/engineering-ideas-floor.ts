@@ -163,6 +163,7 @@ export function ideasLabel(u: number, v: number) {
       if (x > l && x < r) return "E7 · Breakout room · " + id;
   }
   if (z >= 15.571 && z <= 17.752 && x < 15.936) return "E7 · 2849";
+  return undefined;
 }
 export function ideasWalls(floor: Walls) {
   function wall(a: number[], b: number[], r = 0.074, full = true) {

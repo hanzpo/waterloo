@@ -219,11 +219,11 @@ export function davisCrowd(
     if (individual) return false;
     const { body, meshes, poses } =
       batches.get(source.geometry) ?? create(surfaces, look);
-    if (refresh) source.skeleton!.update();
-    const data = source.skeleton!.boneMatrices!;
+    if (refresh) source.skeleton.update();
+    const data = source.skeleton.boneMatrices!;
     // If this rig previously wore a full-detail outfit, Three padded its
     // joint data to a square texture. Copy just the active bone matrices.
-    const stride = source.skeleton!.bones.length * 16;
+    const stride = source.skeleton.bones.length * 16;
     poses.image.data!.set(
       data.length === stride ? data : data.subarray(0, stride),
       body.count * stride,

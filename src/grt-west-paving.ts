@@ -67,7 +67,7 @@ export function westRoadOutline(
   if ((kind < 2 || kind > 4) && !(kind === 7 && key === "5_8")) return;
   if (!tiles.has(key) || line.length < 2) return;
   const head = joins.get(id(kind, line[0], line[1]));
-  const tail = joins.get(id(kind, line.at(-1)!, line.at(-2)!));
+  const tail = joins.get(id(kind, line.at(-1)!, line.at(-2)));
   if (!head && !tail) return;
   const path = [head, ...line, tail].filter(Boolean) as number[][];
   const i = head ? 1 : 0;

@@ -355,7 +355,7 @@ function planOf(
     skin,
     ridge,
     hip,
-  } as PlanOf;
+  };
 }
 
 // Split the outline at the ridge once. Roof panels and the upper edges of
@@ -680,10 +680,10 @@ export function cityBlocks(
       const first = position.length / 3;
       for (const p of panel)
         vertex(
-          p!,
-          roof.level(p!)!,
-          roof.along(p!) / 4.6,
-          roof.cross(p!) / 2.8,
+          p,
+          roof.level(p)!,
+          roof.along(p) / 4.6,
+          roof.cross(p) / 2.8,
           tile,
           0,
           ROOF,

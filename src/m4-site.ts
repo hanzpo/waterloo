@@ -74,8 +74,8 @@ export function sitePath(type: string, path: number[][], i: number) {
   return (
     obsolete.has(path[0].join(",")) ||
     (x === 26.27 && z === -144.54 && path[1][0] === 30.29 && i > 1) ||
-    (x === 270.15 && z === -185.04 && (path[i - 1][0] as number) <= 230.49) ||
-    (x === 126.57 && z === -316.78 && (path[i - 1][1] as number) >= -242.64) ||
+    (x === 270.15 && z === -185.04 && path[i - 1][0] <= 230.49) ||
+    (x === 126.57 && z === -316.78 && path[i - 1][1] >= -242.64) ||
     (x === 34.73 && z === -203 && i === 2)
   );
 }

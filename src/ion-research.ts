@@ -24,6 +24,7 @@ export function researchLevel(x: number, z: number) {
     if (w <= 5.55) return toe;
     if (w <= 8.55) return toe - (w - 5.55) * 0.041;
   }
+  return undefined;
 }
 
 export const researchReaders = (

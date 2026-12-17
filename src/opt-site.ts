@@ -118,16 +118,10 @@ const lanes = new Set([
   202.71, 160.02, 284.84,
 ]);
 export function optPath(type: string, p: number[][]) {
-  const [x, z] = p[0]!;
-  if (
-    (z as number) > -471 ||
-    (z as number) < -769 ||
-    (x as number) < 29 ||
-    (x as number) > 310
-  )
-    return false;
-  if (type === "service") return lanes.has(x as number);
-  if (type === "footway") return walks.has(x as number);
+  const [x, z] = p[0];
+  if (z > -471 || z < -769 || x < 29 || x > 310) return false;
+  if (type === "service") return lanes.has(x);
+  if (type === "footway") return walks.has(x);
   if (type === "steps") return x === 43.85 || x === 100.57;
   return type === "path" && x === 52.47;
 }

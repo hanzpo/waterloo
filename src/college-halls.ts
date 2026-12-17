@@ -190,6 +190,7 @@ export function collegeSeatNear(x: number, z: number, h: number) {
     const seat = hall.seatNear(x, z, h);
     if (seat) return seat;
   }
+  return undefined;
 }
 export const collegeDoors = sites.flatMap((h) => h.doors);
 export function collegeHalls(b: Build, data: Campus) {
@@ -241,4 +242,5 @@ export function collegeLevel(x: number, z: number, h = 0, label = false) {
     const val = hall.at(x, z, h, label);
     if (val !== undefined) return val;
   }
+  return undefined;
 }

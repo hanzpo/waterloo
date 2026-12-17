@@ -546,7 +546,7 @@ function onLanding(x: number, z: number, y: number) {
     if (!l.outer && Math.abs(y - l.y) > 1.3) continue;
     if (l.outer && l.y > 2.01 && y < l.y - 2.1 && x < 1.89) continue;
     if (
-      onPlan(x, z, l.q as number[][]) &&
+      onPlan(x, z, l.q) &&
       (best === undefined || Math.abs(y - l.y) < Math.abs(y - best))
     )
       best = l.y;
@@ -615,4 +615,5 @@ export function needlesCeiling(x: number, z: number, y: number) {
   if (z > 146 && z < 158 && x > -35 && x < -24) return;
   const h = y < two - 0.17 ? two : y < three - 0.17 ? three : 13.446;
   if (h - y > 2.432) return h - 0.295;
+  return undefined;
 }

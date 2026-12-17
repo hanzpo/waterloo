@@ -26,6 +26,7 @@ export function marslandLevel(x: number, z: number) {
     if (Math.abs(u + 7.582 + 2.731 * run) < 1.134) return deck - rise * run;
   }
   if (onPlan(u, v, outline)) return deck;
+  return undefined;
 }
 
 export function marslandName(x: number, z: number) {
@@ -34,6 +35,7 @@ export function marslandName(x: number, z: number) {
   if (u > -41 && u < -11.1 && v > -20 && v < 8.3)
     return "Waterloo Memorial Park";
   if (onPlan(u, v, outline)) return "Marsland Centre";
+  return undefined;
 }
 
 export const memorialFlags = [

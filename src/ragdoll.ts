@@ -215,20 +215,14 @@ export function ragdollRig(bones: Record<string, SceneMesh>) {
   const rest: Record<string, Vector3> = {},
     turn: Record<string, Quaternion> = {};
   for (const name in bones) {
-    rest[name as keyof typeof rest] = bones[name].getWorldPosition(
-      new Vector3(),
-    );
-    turn[name as keyof typeof turn] = bones[name].getWorldQuaternion(
-      new Quaternion(),
-    );
+    rest[name] = bones[name].getWorldPosition(new Vector3());
+    turn[name] = bones[name].getWorldQuaternion(new Quaternion());
   }
   const spot = (v: Place): Vector3 =>
     typeof v === "string"
-      ? rest[v as keyof typeof rest].clone()
+      ? rest[v].clone()
       : typeof v[0] === "string"
-        ? rest[v[0] as keyof typeof rest]
-            .clone()
-            .lerp(rest[v[1] as keyof typeof rest], 0.5)
+        ? rest[v[0]].clone().lerp(rest[v[1] as keyof typeof rest], 0.5)
         : new Vector3(...(v as number[]));
   const solids = parts.map(([, bone, mass, from, to, radius]) => {
     const p = spot(from),
@@ -950,9 +944,9 @@ export class Ragdoll {
       { i, r } = this.rig.balls[n];
     const l = this.press(
       i,
-      x[j] - nx * (r as number) * size,
-      x[j + 1] - ny * (r as number) * size,
-      x[j + 2] - nz * (r as number) * size,
+      x[j] - nx * r * size,
+      x[j + 1] - ny * r * size,
+      x[j + 2] - nz * r * size,
       nx,
       ny,
       nz,
@@ -973,9 +967,7 @@ export class Ragdoll {
     this.down = 0;
     for (let n = 0; n < count; n++) {
       const depth =
-        this.floor[n] +
-        (this.rig.balls[n].r as number) * this.size -
-        this.x[n * 3 + 1];
+        this.floor[n] + this.rig.balls[n].r * this.size - this.x[n * 3 + 1];
       if (depth <= 0) continue;
       this.touch(n, 0, 1, 0, depth, 0.8);
       if (heavy[n]) this.down++;
@@ -1179,7 +1171,7 @@ export class Ragdoll {
     const { ends } = this,
       { i, r } = this.rig.bars[n],
       j = n * 6,
-      out = (r as number) * this.size;
+      out = r * this.size;
     this.press(
       i,
       ends[j] + (ends[j + 3] - ends[j]) * share - nx * out,

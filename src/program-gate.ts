@@ -276,10 +276,7 @@ export function programGate(
     const slot = target === null ? "_shadowDraw" : "_sceneDraw",
       surface = currentSurface(),
       known = cleared(slot, surface, geometry, material, object as Drawn);
-    if (
-      !known &&
-      blocked(camera, target as Scene, geometry, material, object as Drawn)
-    )
+    if (!known && blocked(camera, target, geometry, material, object as Drawn))
       return;
     draw.call(this, camera, target, geometry, material, object, group);
     if (!known) clear(slot, surface, geometry, material, object as Drawn);
@@ -298,8 +295,8 @@ export function programGate(
         const m = o.material;
         if (!m) return;
         if (Array.isArray(m))
-          for (const each of m as Material[]) mark(each, o as Drawn, screen);
-        else mark(m, o as Drawn, screen);
+          for (const each of m as Material[]) mark(each, o, screen);
+        else mark(m, o, screen);
       });
     }
     return materials;

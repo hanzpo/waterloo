@@ -57,6 +57,7 @@ function parking(u: number, v: number) {
     const s = Math.max(0, (u - a) / (b - a));
     return p + (0.054 - p) * t + Math.max(0, s - t) * (q - p);
   }
+  return undefined;
 }
 
 function deck(
@@ -70,6 +71,7 @@ function deck(
   const edge = Math.max(a - u, u - b, c - v, v - d);
   if (edge <= 0) return floor + 0.351;
   if (edge < 0.294) return floor + 0.171;
+  return undefined;
 }
 
 function site(x: number, z: number) {

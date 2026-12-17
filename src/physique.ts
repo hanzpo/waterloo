@@ -23,7 +23,7 @@ export function fitBody(g: BufferGeometry, t: Record<string, number>) {
   const { position, _cloth } = g.attributes;
   const output = new Float32Array(position.count * 3);
   const [fit, upper, lower] = proportions[t.build];
-  const step = (key: string) => t[key as keyof typeof t] - standardFit[key];
+  const step = (key: string) => t[key] - standardFit[key];
   const female = t.sex,
     delta = female - Number(t.outfit === 1);
   const shoulders = 0.012 * step("shoulders"),

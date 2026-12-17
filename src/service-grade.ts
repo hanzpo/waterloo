@@ -158,4 +158,5 @@ export function taxiGrade(x: number, z: number) {
       )
     );
   }
+  return undefined;
 }

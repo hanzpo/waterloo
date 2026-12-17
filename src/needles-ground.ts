@@ -70,8 +70,8 @@ function outside(b: Build) {
         [0, 1],
         [3, 2],
       ]) {
-        gradeRail(b, q[i]!, q[j]!, y, y);
-        if (q[0][0] >= 0) abutment(b, q[i]!, q[j]!, y, y);
+        gradeRail(b, q[i], q[j], y, y);
+        if (q[0][0] >= 0) abutment(b, q[i], q[j], y, y);
       }
     }
   }
@@ -109,15 +109,14 @@ function outside(b: Build) {
     [[-0.009, 166.835], [1.639, 166.835], 1.677],
     [[1.639, 166.84], [1.639, 163.443], 1.677],
   ] as [number[], number[], number][]) {
-    gradeRail(b, a, c, y as number, y as number);
-    const inset =
-      y === 0.839 ? Math.sign(145.428 - (a as number[])[1]) * 0.02 : 0;
+    gradeRail(b, a, c, y, y);
+    const inset = y === 0.839 ? Math.sign(145.428 - a[1]) * 0.02 : 0;
     abutment(
       b,
       [(a as [number, number])[0], (a as [number, number])[1] + inset],
-      [(c as number[])[0], (c as number[])[1] + inset],
-      y as number,
-      y as number,
+      [c[0], c[1] + inset],
+      y,
+      y,
     );
   }
 }
@@ -134,7 +133,7 @@ export function needlesGround(b: Build, data: Campus) {
     ...foundation.slice(2, -2),
     at(foundation.at(-2)!, foundation.at(-3)!),
   ];
-  yardFace(b, needlesCut! as number[][], t.grass, [notch], -0.019);
+  yardFace(b, needlesCut as number[][], t.grass, [notch], -0.019);
   yardFace(
     b,
     [

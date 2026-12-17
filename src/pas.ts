@@ -445,11 +445,11 @@ function terraces(b: Build) {
     plate(b, q, y, [], 0.265, t.path);
     outlines(q, (a: number[], c: number[], i: number) => {
       if (
-        !(open as number[]).includes(i) ||
+        !open.includes(i) ||
         (Math.abs(a[1] - 482.279) < 0.02 && Math.abs(c[1] - 482.279) < 0.02)
       )
         return;
-      stepGuard(b, a, c, y as number);
+      stepGuard(b, a, c, y);
     });
   }
   for (const [n] of lanterns.entries()) {

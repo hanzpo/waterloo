@@ -30,7 +30,7 @@ export function classroomLintels(
       }
       g.fillStyle = i ? "#fbf8f1" : "#fff1d8";
       g.font = i ? "bold 35px Arial" : "bold 49px Arial";
-      g.fillText(name as string, x + 96, y + 42, 164);
+      g.fillText(name, x + 96, y + 42, 164);
     }
   });
   const signs = new MeshStandardMaterial({

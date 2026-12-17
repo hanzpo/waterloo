@@ -90,17 +90,7 @@ function brickBlock(
     [d, a, columns, "small"],
   ] as [number[], number[], number, string][]) {
     const w = side(g, p, q, base, "stone");
-    w.bays(
-      0,
-      w.length,
-      base,
-      top,
-      n as number,
-      floors,
-      mat as string | number,
-      0,
-      panes,
-    );
+    w.bays(0, w.length, base, top, n, floors, mat, 0, panes);
     if (p === c)
       w.panel(
         w.length * (1 - mid) - 0.51,
@@ -246,7 +236,7 @@ export function corner(
       pitch = f.length / n;
     f.bays(0, f.length, base, roof, n, 5, "loft", 0, panes);
     f.box(0, f.length, roof - 0.21, roof + 0.19, 0, 0.19, 0x87827a);
-    for (let i = 0; i < (n as number); i++) {
+    for (let i = 0; i < n; i++) {
       const x = (i + 0.5) * pitch;
       if (f !== rear) f.panel(x - 0.83, x + 0.83, 0.69, 2.76, "sash", 0.037);
       if (f === rear || f === west) continue;
@@ -256,7 +246,7 @@ export function corner(
         t.box(x - 0.97, x + 0.97, y - 0.72, y - 0.594, -0.01, 0.14, concrete);
       }
     }
-    for (let i = 0; i < (n as number); i += 2) {
+    for (let i = 0; i < n; i += 2) {
       const x = i * pitch;
       f.box(x + 0.028, x + 0.473, 0.19, roof - 0.36, -0.011, 0.221, "plinth");
     }

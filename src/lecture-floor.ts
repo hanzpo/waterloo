@@ -51,6 +51,7 @@ function theatre(x: number, z: number) {
     if (inside(x, z, 6)) return "124";
     if (inside(x, z, 7)) return "105";
   }
+  return undefined;
 }
 function rake(id: string, x: number, z: number) {
   if (id === "116" && x >= 70.462 && z >= 287.031) return basement;
@@ -77,6 +78,7 @@ export function lectureLevel(x: number, z: number, h: number = 0) {
   if (h < -0.37 && inside(x, z, 0)) return basement;
   if (inside(x, z, 3)) return foyer;
   if (inside(x, z, 1)) return concourse;
+  return undefined;
 }
 
 export function lectureLocation(x: number, z: number, h: number) {

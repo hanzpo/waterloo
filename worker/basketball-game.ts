@@ -694,7 +694,7 @@ export class PickupGame {
       if (p.clip === "rebound") p.mode = "board";
       else play(p, "rebound", p.t, false, "board");
     } else {
-      play(p, "catch", tracks.catch.receive!, false, "receive");
+      play(p, "catch", tracks.catch.receive, false, "receive");
     }
   }
   input(id: number, key: string, a?: unknown, b?: unknown, c?: unknown) {

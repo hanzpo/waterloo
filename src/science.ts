@@ -59,7 +59,7 @@ export function science(b: Build, data: Campus) {
   biologyClassrooms(b);
   biologySigns(b);
   for (const f of scienceStairs) staircase(b, f);
-  for (const [a, q, y] of rails) rail(b, a, q, y as number);
+  for (const [a, q, y] of rails) rail(b, a, q, y);
   for (const [x, z, r, w] of [
     [-18.503, 43.406, -PI / 2, 4.079],
     [43.85, 93.656, 0, 3.641],

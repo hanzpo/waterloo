@@ -109,7 +109,7 @@ world.group.traverse((o) => {
       .applyMatrix4(matrix);
   if (o.isInstancedMesh) {
     if (!g.boundingBox) g.computeBoundingBox();
-    for (let i = 0; i < o.count!; i++) {
+    for (let i = 0; i < o.count; i++) {
       o.getMatrixAt!(i, m);
       m.premultiply(o.matrixWorld);
       b.copy(g.boundingBox!).applyMatrix4(m);
@@ -337,6 +337,7 @@ parts.forEach((p, seed) => {
   )
     return refuse("furniture");
   signs.push({ box, posts, plates, items, roof });
+  return undefined;
 });
 const outside = new Set(["", "HDP", "Bridgeport", "Court"]);
 const kept = signs.filter(

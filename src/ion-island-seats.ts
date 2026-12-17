@@ -65,4 +65,5 @@ export function islandSeat(
       approach: [x, z, y],
     };
   }
+  return undefined;
 }

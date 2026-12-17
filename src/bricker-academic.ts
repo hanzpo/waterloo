@@ -51,6 +51,7 @@ function theatre(u: number, v: number) {
     )
       return { name: hall.name, depth };
   }
+  return undefined;
 }
 
 export function brickerLevel(x: number, z: number) {
@@ -74,6 +75,7 @@ export function brickerLevel(x: number, z: number) {
       );
     return row[0];
   }
+  return undefined;
 }
 
 export function brickerName(x: number, z: number) {

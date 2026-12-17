@@ -102,4 +102,5 @@ export function courtSurface(x: number, z: number) {
     return heightAt(u, v);
   }
   if (onPlan(x, z, plazaOutline)) return porch;
+  return undefined;
 }

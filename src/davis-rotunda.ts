@@ -86,7 +86,7 @@ function corridor(b: Build) {
       panel(0.108, 0.129, length - 0.011, 0.169, 0.035, dark);
     });
   for (const [i, points] of returns.entries()) {
-    spans(points!, (p, q) => {
+    spans(points, (p, q) => {
       const baffle = i >= 7;
       const high = baffle ? 2.08 : 3.842;
       b.line(

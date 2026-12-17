@@ -293,9 +293,9 @@ function junction(
         );
       const head = [u, v],
         frame = face(p);
-      const side = Math.sign((u! - (x as number)) * nz - (v! - z) * nx);
-      const run = Math.hypot(u! - (x as number), v! - z);
-      const root = y! - 0.063 * run;
+      const side = Math.sign((u - (x as number)) * nz - (v - z) * nx);
+      const run = Math.hypot(u - (x as number), v - z);
+      const root = y - 0.063 * run;
       if (mode !== "walk") {
         tube(g, p, root, head, y, 0.094, steel, 6, 0.055);
         casing(g, rows, column, face(head), y);
@@ -305,10 +305,10 @@ function junction(
         const t = (half + 0.44) / run;
         const a = blend(head, p as number[], t);
         const sign = g.face(a, [
-          a[0] + side * (u! - (x as number)),
-          a[1] + side * (v! - z),
+          a[0] + side * (u - (x as number)),
+          a[1] + side * (v - z),
         ]);
-        const h = y! + (root - y!) * t;
+        const h = y + (root - y) * t;
         for (const d of [-0.58, 0.58]) {
           const height = h + d * side * 0.063;
           sign.box(

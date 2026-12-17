@@ -274,7 +274,7 @@ export function installLift(
   const slides = levels.map((y, i) => {
     b.panel(
       back(i) ? -through - 0.149 : 0.149,
-      (y as number) + 2.516,
+      y + 2.516,
       0,
       0.275,
       0.153,
@@ -294,11 +294,7 @@ export function installLift(
       },
       96,
     );
-    const slide = doors(
-      b.group,
-      back(i) ? 0.028 - through : -0.028,
-      y as number,
-    );
+    const slide = doors(b.group, back(i) ? 0.028 - through : -0.028, y);
     slide(0);
     return slide;
   });

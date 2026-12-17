@@ -72,6 +72,7 @@ export function ec5Approach(x: number, z: number) {
       break;
     }
   }
+  return undefined;
 }
 
 export function ec5Paving(b: Build, tx: Record<string, MeshStandardMaterial>) {

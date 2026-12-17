@@ -239,4 +239,5 @@ export function advanceSeat(
 export function gatheringName(x: number, z: number) {
   if ((x - 8) ** 2 + (z + 206) ** 2 <= 8.601 ** 2)
     return "Skén:nen Tsi Nón:we Tewaya’taróroks";
+  return undefined;
 }

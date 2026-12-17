@@ -8,11 +8,7 @@ import paving from "./king-north-paving.json" with { type: "json" };
 const clearance: Record<string, (number | number[][])[][]> = {};
 for (const [key, { asphalt, concrete }] of Object.entries(paving)) {
   const buildings = northSites[key]?.map((site) => site[3]) ?? [];
-  clearance[key as keyof typeof clearance] = [
-    ...asphalt,
-    ...concrete,
-    ...buildings,
-  ].map((ring) => {
+  clearance[key] = [...asphalt, ...concrete, ...buildings].map((ring) => {
     const xs = ring.map((p) => p[0]),
       zs = ring.map((p) => p[1]);
     return [
@@ -28,7 +24,7 @@ for (const [key, { asphalt, concrete }] of Object.entries(paving)) {
 export function kingNorthPavement(x: number, z: number) {
   if (x < 1848 || x > 2446 || z > -962 || z < -2652) return false;
   const k = Math.floor(x / tileSize) + "_" + Math.floor(z / tileSize);
-  const lots = clearance[k as keyof typeof clearance];
+  const lots = clearance[k];
   return (
     !!lots &&
     lots.some(

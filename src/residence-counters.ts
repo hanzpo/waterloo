@@ -21,7 +21,7 @@ export function residenceCounters(b: Build) {
       y,
       z,
       face,
-      name: "Order at " + store!.name,
+      name: "Order at " + store.name,
     });
   }
   counter("V1", 0, [-409.87, -275.105], 0.774, 0);

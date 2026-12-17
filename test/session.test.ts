@@ -67,7 +67,7 @@ test("players see others only in the same zone and nearby", () => {
   assert.ok(inSight(a, b));
   assert.ok(!inSight(a, c));
   assert.ok(!inSight(a, elsewhere(p, "MC")));
-  assert.ok(!inSight(a, null!));
+  assert.ok(!inSight(a, null));
 });
 test("public packets carry only game state, stay bounded and wrap repeated turns", () => {
   const p = new Player();
@@ -129,13 +129,13 @@ test("a driver's snapshot carries the car, steering and lamps", () => {
   assert.deepEqual(s.slice(11), [7, -0.4, 3]);
   assert.equal(carOf(s), 7);
   assert.ok(validSnapshot(s));
-  assert.equal(states[s[4]!], "drive");
-  p.car!.entry = { mode: "in", remote: true, t: 0 };
+  assert.equal(states[s[4]], "drive");
+  p.car.entry = { mode: "in", remote: true, t: 0 };
   assert.equal(snapshot(p)[13], 7);
-  p.car!.entry = { mode: "out", remote: true, t: 0 };
+  p.car.entry = { mode: "out", remote: true, t: 0 };
   assert.equal(snapshot(p)[13], 11);
   assert.ok(validSnapshot(snapshot(p)));
-  p.car!.entry = null;
+  p.car.entry = null;
   for (const bad of [
     [...s.slice(0, 11), 7.5, 0, 0],
     [...s.slice(0, 11), -1, 0, 0],
@@ -189,14 +189,14 @@ test("a crouch adds up to 0.2 to the jetpack slot, below the jetpack thresholds"
     );
   const s = snapshot(p);
   assert.ok(validSnapshot(s));
-  assert.ok(Math.abs((s[6]! as number) - 0.2) < 0.002 && (s[4]! as number) < 3);
+  assert.ok(Math.abs((s[6] as number) - 0.2) < 0.002 && (s[4] as number) < 3);
   p.jet = true;
-  assert.ok(Math.abs((snapshot(p)[6]! as number) - 0.7) < 0.002);
+  assert.ok(Math.abs((snapshot(p)[6] as number) - 0.7) < 0.002);
   p.jet = false;
   assert.ok(p.speed <= 1.01);
   assert.equal(p.jump(), false);
   for (let i = 0; i < 60; i++)
     p.step(1 / 60, { x: 0, y: 0 }, 0, walls as unknown as Walls);
-  assert.ok((snapshot(p)[6]! as number) < 0.01);
+  assert.ok((snapshot(p)[6] as number) < 0.01);
   assert.equal(p.jump(), true);
 });

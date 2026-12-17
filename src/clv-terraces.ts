@@ -38,7 +38,7 @@ function terraces(
       for (let j = grid(Math.min(...vs) - margin); j <= bottom; j++) {
         const key = bucket(i, j);
         if (!cells.has(key)) cells.set(key, []);
-        cells.get(key)!.push!(height)!;
+        cells.get(key)!.push(height);
       }
     }
   }
@@ -65,6 +65,7 @@ function terraces(
         const y = height(u, v);
         if (y !== undefined) return y;
       }
+      return undefined;
     },
     build(
       b: Build,

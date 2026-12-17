@@ -52,19 +52,10 @@ export const pacCut = [
 // These map centrelines have been replaced by fitted walks, landings
 // and steps. A second flat strip would hover above the sunken paving.
 export function pacPath(type: string, path: number[][], i: number) {
-  const [x, z] = path[i]!,
-    [a, c] = path[i - 1]!;
-  if (
-    (x as number) < -216 ||
-    (x as number) > 0 ||
-    (z as number) < -305 ||
-    (z as number) > -115
-  )
-    return false;
-  const [u, v] = site.local(
-    ((x as number) + (a as number)) * 0.5,
-    ((z as number) + (c as number)) * 0.5,
-  );
+  const [x, z] = path[i],
+    [a, c] = path[i - 1];
+  if (x < -216 || x > 0 || z < -305 || z > -115) return false;
+  const [u, v] = site.local((x + a) * 0.5, (z + c) * 0.5);
   if (type === "service") {
     if (u > -17 && u < -13.62 && v > -77 && v < -42) return true;
     return u > -43 && u < 0 && v > -43 && v < -37;
@@ -129,7 +120,7 @@ function triangle(
     ) {
       const key = i * 64 + j;
       if (!cells.has(key)) cells.set(key, []);
-      cells.get(key)!.push!(surface)!;
+      cells.get(key)!.push(surface);
     }
   }
   if (material) panels.push([material, det > 0 ? [a, c, b] : [a, b, c]]);
@@ -141,7 +132,7 @@ function quad(
   d: number[],
   m: string | number | null,
 ) {
-  triangle(a, b, c, m!);
+  triangle(a, b, c, m);
   triangle(c, d, a, m);
 }
 function patch(
@@ -176,6 +167,7 @@ export function pacGrade(x: number, z: number) {
     if (t >= -1e-7 && s + t <= 1.0000001)
       return parking + f.y + s * f.h1 + t * f.h2;
   }
+  return undefined;
 }
 const lobby = 3.527;
 

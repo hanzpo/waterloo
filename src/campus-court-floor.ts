@@ -252,6 +252,7 @@ export function campusCourtAt(x: number, z: number) {
     if (x >= l && x <= r && z >= n && z <= s) return id;
   for (const [id, l, n, r, s] of annex)
     if (x >= l && x <= r && z >= n && z <= s) return id;
+  return undefined;
 }
 export function campusCourtFront(id: string) {
   const d = campusCourtDoors.find((p) => p.building === id);
@@ -303,6 +304,7 @@ export function courtSlab(x: number, z: number) {
       );
     }
   }
+  return undefined;
 }
 const tableRuns: [string, number, number, number, number][] = [
   // Individual window, bench and twin-top positions. Centres, width, depth.

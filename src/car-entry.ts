@@ -379,6 +379,7 @@ function phaseAt(entry: Entry, spots: Spots) {
       return [phase, clamp(time / d, 0, 1)] as const;
     time -= d;
   }
+  return undefined;
 }
 
 // Fill `pose` for the entry at its current time: phase name, root position

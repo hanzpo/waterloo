@@ -1,4 +1,3 @@
-import type { Transect } from "./types.ts";
 import { joinAlbert } from "./columbia-albert-grade.ts";
 import { towerGround, columbiaTowers } from "./phillip-courts.ts";
 import { northLotRows } from "./columbia-north-grade.ts";
@@ -68,9 +67,9 @@ const petro = [
   [3.89,3.99,4.41], [3.86,4.05,4.59], [3.88,4.11,4.66],
   [3.87,4.09,4.73], [4.01,4.23,4.94], [4.07,4.26,4.92],
 ];
-const cap = (
-  towerGround.find((row) => (row as Transect).z === columbiaEnd)! as Transect
-).points.filter(([x], i) => i && x < 832);
+const cap = towerGround
+  .find((row) => row.z === columbiaEnd)!
+  .points.filter(([x], i) => i && x < 832);
 function section([z, ...y]: number[], i: number) {
   const heights = across[i].slice(1);
   // The two fuel courts drain independently of the higher garage.
@@ -145,11 +144,9 @@ export function columbiaWestGrade(x: number, z: number) {
   }
   const [u, h] = a.points[i],
     [v, d] = c.points[j],
-    k = u! * (1 - f) + v! * f;
+    k = u * (1 - f) + v * f;
   const p = x > k ? a.points : c.points;
   return (
-    h! * (1 - f) +
-    d! * f +
-    ((x - k) * (p[j][1]! - p[i][1]!)) / (p[j][0]! - p[i][0]!)
+    h * (1 - f) + d * f + ((x - k) * (p[j][1] - p[i][1])) / (p[j][0] - p[i][0])
   );
 }

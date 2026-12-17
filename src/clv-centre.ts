@@ -49,6 +49,7 @@ export function lakeLevel(x: number, z: number, label = false) {
     if (!onPlan(u, v, polygon)) continue;
     return label ? (name ? "CLV · " + name : undefined) : y;
   }
+  return undefined;
 }
 
 function lettering(lines: string[], bg: string, fg: string | number) {

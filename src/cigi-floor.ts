@@ -31,6 +31,7 @@ function inside(x: number, z: number) {
   if (x < 879 || z < 1345 || x > 1031 || z > 1450) return;
   const local = cigi.local(x, z);
   if (onPlan(local[0], local[1], campus)) return local;
+  return undefined;
 }
 
 function courtyard(u: number, v: number) {

@@ -375,8 +375,8 @@ const court = surveySurface(
     ]),
 );
 function drawLectureCourt(b: Build, t: Record<string, MeshStandardMaterial>) {
-  rise.draw(b, rise.cut! as number[][], t.path);
-  court.draw(b, court.cut! as number[][], t.grass, [lecture[1][1]], -0.018);
+  rise.draw(b, rise.cut as number[][], t.path);
+  court.draw(b, court.cut as number[][], t.grass, [lecture[1][1]], -0.018);
   function walk(x: number, z: number, u: number, v: number, finish = t.path) {
     court.draw(
       b,

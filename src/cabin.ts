@@ -448,6 +448,7 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
           }
         },
       };
+    return undefined;
   }
 
   // A ramp at the sill lets wheels in wherever a person can step up, and a

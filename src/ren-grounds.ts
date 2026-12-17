@@ -9,7 +9,7 @@ const paths = new Set([
 ]);
 export function renisonPath(p: number[][], i: number) {
   const x = p[0][0];
-  if ((x as number) < -425 || (x as number) > -306) return false;
+  if (x < -425 || x > -306) return false;
   if (x === -354.48) return i <= 3;
   if (x === -359.08 || x === -374.98) return i >= 3;
   return paths.has(x);

@@ -31,6 +31,7 @@ export function king232Level(x: number, z: number, height = 0) {
     if (v < -2.436) return 0.032;
     return u > -28.309 && v > 1.587 ? 0.077 : 0.064;
   }
+  return undefined;
 }
 
 export function king232Name(x: number, z: number, height = 0) {

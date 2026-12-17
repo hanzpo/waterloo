@@ -338,7 +338,7 @@ export function readingWindows(hall: Build, actions: Action[]) {
     const g = b.finish();
     g.name = "DC · " + label;
     g.userData.range = r;
-    g.userData.center = g.position.clone().set(x as number, 1, z as number);
+    g.userData.center = g.position.clone().set(x, 1, z);
     hall.group.add(g);
   }
 }

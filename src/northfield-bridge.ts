@@ -382,6 +382,7 @@ function level(faces: Facet[], x: number, d: number) {
     if (b < -1e-6 || a + b > 1.000001) continue;
     return f.a[2] + a * (f.p[2] - f.a[2]) + b * (f.q[2] - f.a[2]);
   }
+  return undefined;
 }
 
 export function northfieldLevel(x: number, z: number, height: number = 0) {

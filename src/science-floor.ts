@@ -97,7 +97,7 @@ function teachingWalls(walls: Walls) {
   }
   for (const flight of scienceStairs) stairEdges(walls, flight, false);
   for (const [a, q, y] of rails)
-    walls.between((y as number) - 0.354, (y as number) + 1.088).add(a, q, 0.04);
+    walls.between(y - 0.354, y + 1.088).add(a, q, 0.04);
   // Columns alongside the atrium and sloping café elevation.
   const lobby = walls.between(g - 0.144, m - 0.356);
   for (const p of [

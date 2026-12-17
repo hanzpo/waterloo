@@ -76,6 +76,7 @@ export function galleryLevel(x: number, z: number) {
     const i = Math.min(7, Math.floor((t - n * 4.6) / 0.39));
     return -0.273 - (n * 7 + i) * 0.165;
   }
+  return undefined;
 }
 
 export function galleryName(x: number, z: number) {
@@ -102,6 +103,7 @@ export function galleryCeiling(x: number, z: number) {
     return galleryY + 2.21;
   if (v > 5.57) return galleryY + 2.917;
   if ((u - 3.01) ** 2 + (v - 1.67) ** 2 < 13.3) return galleryY + 2.48;
+  return undefined;
 }
 
 const benches = [
@@ -136,4 +138,5 @@ export function gallerySeatNear(x: number, z: number, y: number) {
       approach: [x, z, y],
     };
   }
+  return undefined;
 }

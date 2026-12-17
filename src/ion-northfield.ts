@@ -47,6 +47,7 @@ export function northfieldLevel(x: number, z: number) {
     if (Math.hypot(s - 81.8, r) <= 1.44) return toe;
   }
   if (s <= 81.8 && r >= -5.55 && r <= 7.9) return toe;
+  return undefined;
 }
 
 export const northfieldReaders = (
@@ -107,4 +108,5 @@ export function northfieldSeatNear(x: number, z: number, y: number) {
       approach: [x, z, y],
     };
   }
+  return undefined;
 }

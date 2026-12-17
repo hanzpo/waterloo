@@ -184,7 +184,7 @@ function partBatch(
   let full = near.castShadow;
   let reduced = parked;
   if (!castOnly && !reduced)
-    reduce(geometry, leaves).then((g) => {
+    void reduce(geometry, leaves).then((g) => {
       reduced = g;
     });
   const split = vegetation && full && n > 1;
@@ -373,7 +373,7 @@ function transportShadow(
     );
     silhouettes.set(base.geometry, promise);
   }
-  promise.then((geometry) => {
+  void promise.then((geometry) => {
     const proxy = new T.InstancedMesh(
       geometry,
       depthMaterial,

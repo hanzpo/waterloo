@@ -295,14 +295,14 @@ for (const [s, letter] of [
 }
 vertical(1.302, 54.813, 66.077, g, t, [], "board");
 vertical(19.981, 49.328, 71.562, g, g + 2.967, [], "concrete");
-vertical(27.214, 53.867, 67.023, m, t, [pair("1012 rear", 60.445, -1)!], "oak");
+vertical(27.214, 53.867, 67.023, m, t, [pair("1012 rear", 60.445, -1)], "oak");
 horizontal(
   53.867,
   27.214,
   29.543,
   m,
   t,
-  [pair("1012 upper N", 28.384, 1)!],
+  [pair("1012 upper N", 28.384, 1)],
   "oak",
 );
 horizontal(
@@ -311,7 +311,7 @@ horizontal(
   29.543,
   m,
   t,
-  [pair("1012 upper S", 28.384, -1)!],
+  [pair("1012 upper S", 28.384, -1)],
   "oak",
 );
 vertical(
@@ -321,9 +321,9 @@ vertical(
   m,
   t,
   [
-    pair("2012 N", 57.771, -1)!,
-    pair("2012", 60.445, -1)!,
-    pair("2012 S", 63.119, -1)!,
+    pair("2012 N", 57.771, -1),
+    pair("2012", 60.445, -1),
+    pair("2012 S", 63.119, -1),
   ],
   "walnut",
 );
@@ -394,7 +394,7 @@ for (const room of lowerHalls) {
       z + 7.77,
       b,
       g,
-      [pair(name, z - 6.705, 1)!],
+      [pair(name, z - 6.705, 1)],
       "board",
     );
     horizontal(z - 7.77, 28.163, 44.551, b, g, [], "acoustic");

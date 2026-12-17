@@ -32,6 +32,7 @@ export function northfieldShops(walls: Walls, actions: Action[]) {
       add([side, v], [side, v + vestibule], 0.034, true);
       add([side, v + vestibule], [jamb, v + vestibule], 0.047, true);
     }
+    return undefined;
   });
   for (let i = 1; i + 1 < garden.length; i++)
     fence.add(garden[i], garden[i + 1], 0.056, true);

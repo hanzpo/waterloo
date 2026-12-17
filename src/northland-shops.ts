@@ -89,7 +89,7 @@ export function northlandShops(walls: Walls, actions: Action[]) {
         face: world.angle,
         shop: true,
         store,
-        name: (kind === "order" ? "Order at " : "Shop at ") + store!.name,
+        name: (kind === "order" ? "Order at " : "Shop at ") + store.name,
         reach: 1.92,
       });
     });

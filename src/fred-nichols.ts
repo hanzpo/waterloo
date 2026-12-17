@@ -50,6 +50,7 @@ export function fnccLevel(x: number, z: number, height = 0) {
     if (v >= edge) return 0.067;
   }
   if (u > 29.127 && u <= 33.629 && v > 4.601 && v <= 17.769) return 0.056;
+  return undefined;
 }
 
 export function fnccName(x: number, z: number, height = 0) {

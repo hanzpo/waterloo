@@ -39,4 +39,5 @@ export function boardwalkSeatNear(x: number, z: number, y: number) {
       approach: [x, z, y],
     };
   }
+  return undefined;
 }

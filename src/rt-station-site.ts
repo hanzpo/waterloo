@@ -32,6 +32,7 @@ export function rtStationLevel(x: number, z: number) {
     const [start, h] = profile[i - 1];
     return h + ((y - h) * (r - start)) / (end - start);
   }
+  return undefined;
 }
 
 export const stones = [
@@ -66,6 +67,7 @@ export function rtStationSeat(x: number, z: number, y: number) {
       approach: [x, z, y],
     };
   }
+  return undefined;
 }
 
 export const gardenTrees = [

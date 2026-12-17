@@ -837,6 +837,7 @@ export class Player {
       body.x -= dx;
       body.z -= dz;
     }
+    return undefined;
   }
   roll(dt: number, walls: Walls) {
     const dx = this.vx + this.pushX,

@@ -89,7 +89,7 @@ async function check({
   }
   for (let i = 0; i < 14; i++) await new Promise(requestAnimationFrame);
   if (x !== undefined) {
-    camera.position.set(x!, y!, z!);
+    camera.position.set(x, y!, z);
     camera.fov = 66;
     camera.lookAt(u!, v!, w!);
   }

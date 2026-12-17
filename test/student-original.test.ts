@@ -28,29 +28,24 @@ const visible = ["SLC", "SLC Great Hall", "SLC Market", "SLC Brubakers"].map(
 
 for (const [title, path] of walks.filter(([name]) =>
   /^SLC (Ring Road|ramp to Flock|1502|1503|1534|Bomber|1510 and multipurpose|Marketplace to Great|1124)/.test(
-    name as string,
+    name,
   ),
 )) {
   test(title + " with original hall furnishings", () => {
-    walkBothWays(
-      world.walls,
-      path as number[][],
-      path[0][2]! as number | undefined,
-      doors,
-    );
+    walkBothWays(world.walls, path, path[0][2] as number | undefined, doors);
   });
 }
 test("1504 has level turns, no gap in the ramp and clearance under the joinery", () => {
   for (const [name, route] of walks.filter(([name]) =>
-    /^SLC (ramp to Flock|1502)/.test(name as string),
+    /^SLC (ramp to Flock|1502)/.test(name),
   )) {
     for (let i = 1; i < route.length; i++) {
       const [a, b] = route[i - 1],
         [u, v] = route[i];
-      const count = Math.ceil(Math.hypot(u! - a!, v! - b!) / 0.18);
+      const count = Math.ceil(Math.hypot(u - a, v - b) / 0.18);
       for (let j = 0; j <= count; j++) {
-        const x = a! + ((u! - a!) * j) / count,
-          z = b! + ((v! - b!) * j) / count;
+        const x = a + ((u - a) * j) / count,
+          z = b + ((v - b) * j) / count;
         const y = studentLevel(x, z, flock);
         if (y === undefined) continue;
         const origin = new Vector3(x, y + 0.24, z);

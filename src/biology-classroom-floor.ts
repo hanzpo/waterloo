@@ -322,6 +322,7 @@ export function biologyClassName(x: number, z: number, y: number) {
     )
       return "Biology " + building[1] + " · Lab " + name;
   }
+  return undefined;
 }
 
 // Open the recessed door jambs through the full wall thickness.

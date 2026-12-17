@@ -54,7 +54,7 @@ for (const [[x, y, z], [, high, back], width, , name] of slopes as [
 ][]) {
   const arena = name === "Arena · Gallery";
   if (!arena && name !== "Warrior Field · Grandstand") continue;
-  const left = x - (width as number) / 2;
+  const left = x - width / 2;
   const span = arena ? 10.146 : x < -200 ? 7.233 : 8.381;
   bleachers.push({
     left,
@@ -70,6 +70,7 @@ function standAt(x: number, z: number) {
   if (x < -276 || x > -104 || z < -659 || z > -570) return;
   for (const s of bleachers)
     if (x >= s.left && x < s.right && z >= s.back && z <= s.front) return s;
+  return undefined;
 }
 
 // Keep the eye above the next bench, even on a seated orbit across the
@@ -106,10 +107,12 @@ function interior(x: number, z: number, label = false) {
     )
       return label ? name : y;
   }
+  return undefined;
 }
 
 export function cifLevel(x: number, z: number) {
   if (cifSite(x, z)) return interior(x, z) ?? cifGrade(x, z);
+  return undefined;
 }
 
 export function cifLocation(x: number, z: number) {

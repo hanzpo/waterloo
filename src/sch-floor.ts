@@ -23,6 +23,7 @@ const inRange = (x: number, z: number) =>
 const chairAt = roomSeats("SCH", rooms, aisleSeats);
 export function schSeatNear(x: number, z: number, h: number) {
   if (inRange(x, z)) return chairAt(x, z, h);
+  return undefined;
 }
 
 export const schDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
@@ -78,6 +79,7 @@ function passage(x: number, z: number, h: number) {
   const t = (x - 106.409) / (145.346 - 106.409);
   if (z >= 321.36 - 0.671 * t && z <= 323.95 - 0.525 * t)
     return -2.198 + 0.841 * t;
+  return undefined;
 }
 
 function floorAt(x: number, z: number, h: number) {
@@ -101,6 +103,7 @@ function floorAt(x: number, z: number, h: number) {
     h < (lower + main) / 2 ? lower : h < (main + upper) / 2 ? main : upper;
   for (const [height, poly] of outline)
     if (y === height && onPlan(x, z, poly)) return y;
+  return undefined;
 }
 
 export function schLevel(x: number, z: number, h: number = 0) {

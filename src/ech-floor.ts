@@ -166,13 +166,9 @@ export function echWalls(walls: Walls) {
   ] as [number, number | number[][]][]) {
     const [[x, , v], , w] = climbs[i];
     const edge = walls.between((hi as number) - 0.39, (hi as number) + 0.919);
-    edge.add(
-      echPoint(x - (w as number) / 2, v),
-      echPoint(x + (w as number) / 2, v),
-      0.04,
-    );
+    edge.add(echPoint(x - w / 2, v), echPoint(x + w / 2, v), 0.04);
     if (i === 4)
-      for (const u of [x - (w as number) / 2, x + (w as number) / 2])
+      for (const u of [x - w / 2, x + w / 2])
         edge.add(echPoint(u, v), echPoint(u, climbs[i][1][2]), 0.044);
   }
   for (const f of stairs)

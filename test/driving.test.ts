@@ -285,7 +285,7 @@ test("Every outdoor parking bay can be approached, driven out of and returned to
     assert.ok(clearRoad(car, walls, car.edge), why);
     const spot = alight(car, walls);
     assert.ok(spot, why);
-    p.place(spot.x, spot.z, spot.angle! + Math.PI, spot.y);
+    p.place(spot.x, spot.z, spot.angle + Math.PI, spot.y);
     assert.equal(fleet.nearest(p)?.id, id, why);
     assert.ok(fleet.enter(p, car), why);
     assert.ok(car.entry, why);
@@ -315,7 +315,7 @@ test("Every outdoor parking bay can be approached, driven out of and returned to
   assert.ok(sedan > 0 && suv > 0);
   const car = fleet.cars.find((o) => o.x === 508.683);
   const spot = alight(car!, walls)!;
-  p.place(spot.x, spot.z, spot.angle! + Math.PI, spot.y);
+  p.place(spot.x, spot.z, spot.angle + Math.PI, spot.y);
   assert.ok(fleet.enter(p, car!));
   settle(car!);
   for (let i = 0; i < 108; i++) fleet.step(p, { x: 0, y: 1 }, dt);

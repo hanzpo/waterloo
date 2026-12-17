@@ -212,6 +212,7 @@ export function mathUpperHeight(x: number, z: number, y: number) {
     return first;
   }
   if (y >= 5.81 && x >= 26.08 && z <= -58.56) return third;
+  return undefined;
 }
 export function upperLabel(x: number, z: number, y: number) {
   if (inWestStair(x, z)) return "MC · West stair";

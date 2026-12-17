@@ -421,7 +421,7 @@ test("Every scheduled trip has coupled sections through the full service cycle",
         assert.ok(
           Math.abs(joints[j].distanceTo(joints[j + 1]) - ionLengths[j]) < 1e-5,
         );
-      if (trip.open! > 0) assert.ok(trip.stop);
+      if (trip.open > 0) assert.ok(trip.stop);
     }
     for (let k = 0; k < trips.length; k++)
       for (let j = k + 2; j < trips.length; j += 2) {
@@ -561,9 +561,7 @@ test("Both trains clear William before transferring at the Allen approach", () =
     assert.equal(trip.fade, 1);
     assert.ok(trip.distance + halfLength <= trip.line.length);
     for (const joint of trip.solve(trip.distance + halfLength)) {
-      assert.ok(
-        Math.hypot(joint.x - (x as number), joint.z - (z as number)) > 200,
-      );
+      assert.ok(Math.hypot(joint.x - x, joint.z - z) > 200);
       assert.equal(groundY(joint.x, joint.z), 0.025);
     }
   }

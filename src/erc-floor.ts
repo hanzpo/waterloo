@@ -55,6 +55,7 @@ export function ercLevel(x: number, z: number, h: number = 0) {
   // The one-storey Lot L vestibule ends at the upper return of the lab.
   const [y, perimeter] = outline[h > 7.22 ? 2 : h > 2.46 ? 1 : 0];
   if (onPlan(x, z, perimeter)) return y;
+  return undefined;
 }
 const names: Record<string, string> = {
   1011: "Photovoltaics",
@@ -77,6 +78,7 @@ export function ercLocation(x: number, z: number, h: number) {
 }
 export function ercSeatNear(x: number, z: number, y: number) {
   if (near(x, z)) return seats(x, z, y);
+  return undefined;
 }
 export function ercWalls(walls: Walls) {
   planWalls(walls, layers);

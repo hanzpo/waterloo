@@ -147,7 +147,7 @@ export function campusUploads({
     root.removeFromParent();
     for (const job of jobs) if (job.root === root) jobs.delete(job);
     const pending = compiling.get(root);
-    if (pending) pending.then(() => dispose(root));
+    if (pending) void pending.then(() => dispose(root));
     else dispose(root);
   }
   return { group, stage, seed, begin, finish, retire };

@@ -181,4 +181,5 @@ export function columbiaInterior(x: number, z: number, level = false) {
     const toe = eastGrade(...apron.point(u, -length))! + 0.053;
     return y + ((y - toe) * v) / length;
   }
+  return undefined;
 }

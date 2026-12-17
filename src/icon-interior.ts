@@ -72,9 +72,9 @@ export class Interior extends Build {
   declare d: number;
   declare h: number;
   declare scale: number;
-  layout: number[][] = [];
+  override layout: number[][] = [];
   seats: IconSeat[] = [];
-  actions: Action[] = [];
+  override actions: Action[] = [];
   constructor(
     w: number,
     d: number,
@@ -112,7 +112,7 @@ export class Interior extends Build {
   }
   block(x: number, z: number, w: number, d: number, high = false) {
     const rect = [x, z, w, d].map((v) => v * this.scale);
-    this.layout.push(rect as number[]);
+    this.layout.push(rect);
     this.walls.rect(...(rect as [number, number, number, number]), high);
   }
   partition(

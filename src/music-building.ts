@@ -22,6 +22,7 @@ function site(x: number, z: number): [number, number] | undefined {
   if (x < 1285 || x > 1368 || z < 185 || z > 234) return;
   const [u, v] = music.local(x, z);
   if (u >= -33 && u <= 42.36 && v >= -52.8 && v <= -10.91) return [u, v];
+  return undefined;
 }
 
 // The stage is 29 by 40 feet. Two narrow runs at its front meet the
@@ -60,6 +61,7 @@ export function musicLevel(x: number, z: number) {
     if (u < -17.34 && v < -39.38) return 0.016;
     return 0.054;
   }
+  return undefined;
 }
 
 export function musicName(x: number, z: number) {

@@ -311,13 +311,13 @@ function engineeringLot(
     [
       ...island.slice(0, 3),
       [436.404, -132.66],
-      [...nose[0]!, 0.046],
+      [...nose[0], 0.046],
       [436.51, -129.264, 0.046],
       ...nose.slice(1, 5),
       [428.214, -125.322, 0.045],
       [427.341, -125.623, 0.045],
       ...nose.slice(7),
-    ]!,
+    ],
     -1,
   );
   curb(
@@ -473,7 +473,7 @@ function eastHall(
     t.path,
     0.037,
   );
-  slab([...inlet, walk[2], ...outer, ...west.slice(0, 5).reverse()]!);
+  slab([...inlet, walk[2], ...outer, ...west.slice(0, 5).reverse()]);
   curb([...inlet.slice(0, -1), [447.677, -157.128, 0.052], walk[2]], 1);
 
   slab(
@@ -535,10 +535,10 @@ function eastHall(
   ];
   // The west boundary follows the two grass noses and the paver court.
   slab([
-    ...west.slice(4)!,
-    ...elbow!,
-    ...dock.slice(0, 3).reverse()!,
-    ...spur.slice(1, 6)!,
+    ...west.slice(4),
+    ...elbow,
+    ...dock.slice(0, 3).reverse(),
+    ...spur.slice(1, 6),
     outer.at(-1)!,
   ]);
   curb(spur.slice(0, 6), 1);
@@ -571,9 +571,9 @@ function eastHall(
     spur[6],
     spur[5],
   ];
-  slab([...street, ...crossing]!);
-  curb([...outer.slice(2), ...street.slice(1, 6)]!, 1);
-  curb(street.slice(6)!, 1);
+  slab([...street, ...crossing]);
+  curb([...outer.slice(2), ...street.slice(1, 6)], 1);
+  curb(street.slice(6), 1);
   // ECH walk ties the two gaps in the truck apron to the loading doors.
   slab(
     [

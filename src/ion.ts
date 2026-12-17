@@ -332,6 +332,7 @@ function run(
     nextStop() {
       for (const stop of order)
         if (direction * (times[stop][0] - this.phase) > 0) return stop;
+      return undefined;
     },
     // Crossing controllers invert the same motion profile once at setup.
     phaseAt(distance: number) {
@@ -341,8 +342,8 @@ function run(
         b: number,
         section: { distance: (phase: number) => number };
       if (distance >= route.king!.start) {
-        if (distance === line.allen) return times.allen![0];
-        if (distance === line.hospital) return times.hospital![0];
+        if (distance === line.allen) return times.allen[0];
+        if (distance === line.hospital) return times.hospital[0];
         a = approach;
         b = end;
         section = route.king!;

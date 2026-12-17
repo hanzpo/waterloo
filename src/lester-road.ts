@@ -579,7 +579,7 @@ export function lesterRoad(b: Build, p: ReturnType<typeof ringPaving>) {
 // Keep the campus chart intact. Only the old visual road ribbons and
 // their curbs stop at the shared Columbia approach.
 export function lesterPath(type: string, path: number[][]) {
-  const [x, z] = path[0]!;
+  const [x, z] = path[0];
   if (type === "residential" && x === 798.29 && z === -446.03)
     return [...path.slice(0, 3), [797.94, lesterNorth]];
   if (type === "footway") {

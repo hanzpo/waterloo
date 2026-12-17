@@ -33,6 +33,7 @@ const decks = cphLevels.map((level) => ({
 
 export function cphSeatNear(x: number, z: number, h: number) {
   if (nearby(x, z)) return seats(x, z, h);
+  return undefined;
 }
 
 export const cphDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
@@ -64,6 +65,7 @@ function approach(x: number, z: number, h: number) {
   }
   for (const [level, ring] of aprons)
     if (Math.abs(level - h) < 2.15 && onPlan(x, z, ring)) return level;
+  return undefined;
 }
 
 export function cphLevel(x: number, z: number, h: number = 0) {
@@ -90,6 +92,7 @@ export function cphLevel(x: number, z: number, h: number = 0) {
     !gaps.some(([, p]) => onPlan(x, z, p))
   )
     return level;
+  return undefined;
 }
 
 export function cphLocation(x: number, z: number, h: number) {

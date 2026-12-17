@@ -35,13 +35,13 @@ const links = new Set([
   "-69.31,162.4",
 ]);
 export function quadPath(type: string, p: number[][], i: number) {
-  const [x, z] = p[0]!;
+  const [x, z] = p[0];
   if (x === 11.18 && z === 522.76 && type === "unclassified") return i >= 32;
   if (x === -98.42 && z === -56.55) return i >= 2 && i <= 17;
   if (x === -9.45 && z === 70.15) return i <= 22;
   if (x === -89.94 && z === 198.96) return i <= 2;
   if (x === -163.5 && z === 254.53) return i >= 4;
-  if (x === -69.73 && z === -46.29 && p[1]![0] === -57.85) return i === 1;
+  if (x === -69.73 && z === -46.29 && p[1][0] === -57.85) return i === 1;
   if (x === -55.77 && z === -60.83) return i === 4;
   return links.has(x + "," + z);
 }
@@ -145,7 +145,7 @@ function quantum(b: Build, p: ReturnType<typeof ringPaving>) {
     plazaOutline[1],
     plazaOutline[0],
   ];
-  slab(lane!, t.road);
+  slab(lane, t.road);
   const west = [
     w.at(-1)!,
     [-58.83, 12.82],
@@ -168,7 +168,7 @@ function quantum(b: Build, p: ReturnType<typeof ringPaving>) {
     [-57.61, 70.97],
   ];
   slab([...west, ...rev(lower), ...rev(south), e.at(-1)!]);
-  curb(entrance!, 1);
+  curb(entrance, 1);
   curb(south, 1);
   // Continue both paver walks on the two sides of the D parking ramp.
   const gate = rampFrame.point(-16, 16.84);
@@ -204,7 +204,7 @@ function quantum(b: Build, p: ReturnType<typeof ringPaving>) {
   }
   // Outer multi-use path peels away from the road by the bridge. Keep
   // the two short stubs to the curb either side of the planted strip.
-  const path = (q: number[][]) => slab(q!, t.path, 0.034);
+  const path = (q: number[][]) => slab(q, t.path, 0.034);
   const verge = [
     [-71.750091, -32.755548],
     [-67.26, -26.54],
@@ -235,7 +235,7 @@ function quantum(b: Build, p: ReturnType<typeof ringPaving>) {
   path([w[0], w[1], w[2], w[3], w[4], verge[1], verge[0]]);
   path([verge[7], [-58.42, 8.73], [-58.68, 11.27], verge[8]]);
   const start = [...w, ...west.slice(1)];
-  curb(start!, -1);
+  curb(start, -1);
   // Three zebras leave a clear central box. The side crossing links the
   // bike line on the north to the narrow sidewalk on the south.
   crossing(p, [-62.31, 45.18], [-53.29, 46.481], 6);

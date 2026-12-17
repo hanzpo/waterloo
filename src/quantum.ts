@@ -62,7 +62,7 @@ export function quantum(b: Build, data: Campus) {
     [[6.982, -31.106], [6.982, -35.224], up],
     [[19.176, -31.159], [19.176, -33.297], up],
   ] as [number[], number[], number][])
-    rail(b, a, c, y as number);
+    rail(b, a, c, y);
   b.box(13.076, 5.18, -31.189, 12.123, 0.068, 0.077, steel);
   b.box(13.076, 4.034, -31.15, 12.156, 0.093, 0.094, steel);
   b.box(1.061, -0.14, -23.429, 2.087, 0.254, 11.801, white);

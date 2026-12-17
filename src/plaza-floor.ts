@@ -106,6 +106,7 @@ export function shopAt(x: number, z: number) {
   if (x > 465 || z < 40 || z > 61) return;
   const [u, v] = north.local(x, z);
   if (onPlan(u, v, rowPlan)) return rowIDs[sides.findIndex((r) => u < r) - 1];
+  return undefined;
 }
 // Table edges, chairs and fixed cabinets. Positions in the drawing also
 // drive the furniture in the Blender scene.

@@ -52,6 +52,7 @@ export function hageyBank(
         const h = path(x, z);
         if (h !== undefined) return h;
       }
+      return undefined;
     },
   };
 }

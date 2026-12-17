@@ -149,6 +149,7 @@ export function westSurface(x: number, z: number) {
       return h + ((eastGrade(x, z)! - h) * nearest) / run;
     }
   }
+  return undefined;
 }
 export function westAt(x: number, z: number) {
   if (x < 384 || x > 456 || z < 72 || z > 163) return;

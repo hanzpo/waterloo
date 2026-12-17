@@ -106,12 +106,12 @@ test("Shop destinations face the right counter from a clear position", () => {
       id as keyof typeof outlets
     ].entries()) {
       const zone = counterAction(world.actions, byId[id], index);
-      assert.equal(zone?.store, store, store!.name);
-      const view = counterArrival(zone!);
+      assert.equal(zone?.store, store, store.name);
+      const view = counterArrival(zone);
       const p = new Player();
       p.place(view.x, view.z, view.yaw + Math.PI, view.y);
-      assert.ok(!world.walls.blocked(p, 0.31), store!.name);
-      if (store!.name === "Bike Centre") assert.ok(!doors.nearby(p));
+      assert.ok(!world.walls.blocked(p, 0.31), store.name);
+      if (store.name === "Bike Centre") assert.ok(!doors.nearby(p));
     }
   }
 });
@@ -139,12 +139,7 @@ for (const [name, route] of walks)
     // Return every closer to rest between independent routes. The walk
     // itself turns around straight away to catch a still-moving panel.
     for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
-    walkBothWays(
-      world.walls,
-      route as number[][],
-      route[0][2]! as number | undefined,
-      doors,
-    );
+    walkBothWays(world.walls, route, route[0][2] as number | undefined, doors);
   });
 
 test("Walking straight from PAC fast travel crosses a single pair of SLC doors", () => {
@@ -292,7 +287,7 @@ test("Lazaridis Hall public entrances, atrium and lecture room aisles connect", 
 test("Laurier Athletic Complex connects both entrances with the gallery, gym and weights", () => {
   const { x, z } = arrival(byId.WAC);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...athletic.point(u, v), y!]);
+    points.map(([u, v, y]) => [...athletic.point(u, v), y]);
   const door = [[x, z], byId.WAC.walkIn!];
   const lobby = path([-13.62, 5.27, 0.08], [-13.62, -4.62], [0, -4.62]);
   for (const route of [
@@ -336,7 +331,7 @@ test("Laurier Athletic Complex connects both entrances with the gallery, gym and
 test("Laurier music lobby, performance areas and covered drive stay connected", () => {
   const { x, z } = arrival(byId.SCM);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...music.point(u, v), y!]);
+    points.map(([u, v, y]) => [...music.point(u, v), y]);
   const entry = [[x, z], byId.SCM.walkIn!, ...path([-1.76, -33.02, 0.086])];
   const hall = [
     ...entry,
@@ -410,7 +405,7 @@ test("King Street Residence connects both doors, the lounge, laundry and sample 
 test("Laurier Library routes cross above and below the bridge and reach level three", () => {
   const { x, z } = arrival(byId.WLL);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...wll.point(u, v), y!]);
+    points.map(([u, v, y]) => [...wll.point(u, v), y]);
   const lobby = [[x, z], byId.WLL.walkIn!, ...path([-1.36, -2.581, 1.6])];
   const stairs = path(
     [-1.36, -11.38],
@@ -468,7 +463,7 @@ test("Laurier Library routes cross above and below the bridge and reach level th
 test("Fred Nichols Campus Centre connects the quad, Terrace, Concourse and Wilf’s stage", () => {
   const { x, z } = arrival(byId.FNCC);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...fncc.point(u, v), y!]);
+    points.map(([u, v, y]) => [...fncc.point(u, v), y]);
   const lobby = [[x, z], byId.FNCC.walkIn!];
   const upstairs = [
     ...lobby,
@@ -509,7 +504,7 @@ test("Fred Nichols Campus Centre connects the quad, Terrace, Concourse and Wilf�
 test("Phil’s has a continuous basement route below the stepped shop walk", () => {
   const { x, z } = arrival(byId.PHIL);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...phils.point(u, v), y!]);
+    points.map(([u, v, y]) => [...phils.point(u, v), y]);
   const club = [
     [x, z],
     byId.PHIL.walkIn!,
@@ -559,7 +554,7 @@ test("Phil’s has a continuous basement route below the stepped shop walk", () 
 test("Laurier Quad descends to the lawn and meets the Dining Hall across five tiers", () => {
   const { x, z } = arrival(byId.WQD);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...quad.point(u, v), y!]);
+    points.map(([u, v, y]) => [...quad.point(u, v), y]);
   const centre = [0.682, 0.481, -0.693];
   const lawn = [x, z, 0.112];
   for (const route of [
@@ -602,7 +597,7 @@ test("Laurier Quad descends to the lawn and meets the Dining Hall across five ti
 test("Dining Hall connects the quad, north doors, food line and Solarium above the walk", () => {
   const { x, z } = arrival(byId.WDH);
   const route = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...dining.point(u, v), y!]);
+    points.map(([u, v, y]) => [...dining.point(u, v), y]);
   const entry = [[x, z], byId.WDH.walkIn!];
   const lobby = [...entry, ...route([0.076, 0.071, 0.154])];
   const west = [...lobby, ...route([-16.891, 0.071])];
@@ -650,7 +645,7 @@ test("Dining Hall connects the quad, north doors, food line and Solarium above t
 test("Schlegel connects Peters, Service Laurier and seven classrooms around the sunken atrium", () => {
   const { x, z } = arrival(byId.WSB);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...schlegel.point(u, v), y!]);
+    points.map(([u, v, y]) => [...schlegel.point(u, v), y]);
   const entrance = [[x, z], byId.WSB.walkIn!, ...path([5.579, -10.814, 0.163])];
   const main = [...entrance, ...path([5.579, -4.421, 0.163])];
   const along = path([5.579, 9.724], [3.229, 9.724]);
@@ -731,7 +726,7 @@ test("Schlegel connects Peters, Service Laurier and seven classrooms around the 
 test("Peters links the Welcome Centre, seven classrooms and three exterior entrances", () => {
   const { x, z } = arrival(byId.WPE);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...peters.point(u, v), y!]);
+    points.map(([u, v, y]) => [...peters.point(u, v), y]);
   const entrance = [
     [x, z],
     byId.WPE.walkIn!,
@@ -792,7 +787,7 @@ test("Peters links the Welcome Centre, seven classrooms and three exterior entra
 test("192 King connects both entrance stairs, the resource lounge and the upper Co-op floor", () => {
   const { x, z } = arrival(byId.K192);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...king192.point(u, v), y!]);
+    points.map(([u, v, y]) => [...king192.point(u, v), y]);
   const entry = [[x, z], byId.K192.walkIn!, ...path([-3.62, -8.061, 0.996])];
   const lobby = [...entry, ...path([-3.62, 8.331, 0.996])];
   const upper = [
@@ -856,7 +851,7 @@ test("192 King connects both entrance stairs, the resource lounge and the upper 
 test("232 King connects the street entrance and Community Hub without crossing floors", () => {
   const { x, z } = arrival(byId.K232);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...king232.point(u, v), y!]);
+    points.map(([u, v, y]) => [...king232.point(u, v), y]);
   const entry = [[x, z], byId.K232.walkIn!, ...path([-14.159, -0.4695, 0.084])];
   const hall = [
     ...entry,
@@ -892,7 +887,7 @@ test("232 King connects the street entrance and Community Hub without crossing f
 
 test("King and University crossings, median opening and both stops stay walkable", () => {
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...kingUniversity.point(u, v), y!]);
+    points.map(([u, v, y]) => [...kingUniversity.point(u, v), y]);
   const king = (s: number, t: number): [number, number] => [s - 0.315 * t, t];
   for (const route of [
     path(
@@ -1006,7 +1001,7 @@ test("248 King approaches the lobby from both the steps and the side ramp", () =
 test("Laurier Science links Bricker, the north walk and all three raked theatres", () => {
   const { x, z } = arrival(byId.WSC);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...science.point(u, v), y!]);
+    points.map(([u, v, y]) => [...science.point(u, v), y]);
   const south = [[x, z], byId.WSC.walkIn!, ...path([25.036, 2.131])];
   const north = path([25.036, -26.224], [25.036, -4.747], [25.036, 2.131]);
   const cross = path([13.543, 2.131], [-14.182, 2.131], [-37.92, 2.131]);
@@ -1035,7 +1030,7 @@ test("Laurier Science links Bricker, the north walk and all three raked theatres
     const aisle = path(
       [25.036, v],
       [30.042, v],
-      arc(6.511, side * 72)!,
+      arc(6.511, side * 72),
       arc(6.511, side * 54),
       arc(6.511, angle, 0.268),
       arc(12.697, angle, 1.113),
@@ -1060,7 +1055,7 @@ test("Laurier Science links Bricker, the north walk and all three raked theatres
 test("Bricker Academic connects its lowered entrances, lecture wing, classrooms and lab", () => {
   const { x, z } = arrival(byId.WBA);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...bricker.point(u, v), y!]);
+    points.map(([u, v, y]) => [...bricker.point(u, v), y]);
   const entry = [[x, z], byId.WBA.walkIn!, ...path([2.464, -1.323, -0.493])];
   const routes = [
     [...entry, ...path([2.464, -15.11], [2.464, -22.23, 0.067])],
@@ -1077,7 +1072,7 @@ test("Bricker Academic connects its lowered entrances, lecture wing, classrooms 
       y!,
     ];
     const aisle = path(
-      at(1.118, side * 3.109)!,
+      at(1.118, side * 3.109),
       at(3.327, side * 3.109),
       at(3.327, 0, -0.493),
       at(9.016, 0, 0.162),
@@ -1165,7 +1160,7 @@ test("Ansley Alumni Field has open gates, two climbable stands and clear sidelin
 test("Morty’s patio gate, dining aisle, raised bar and north doors connect in both directions", () => {
   const { x, z } = arrival(byId.K272);
   const route = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...mortys.point(u, v), y!]);
+    points.map(([u, v, y]) => [...mortys.point(u, v), y]);
   const entry = [[x, z], ...route([-17.08, -1.789, 0.164]), byId.K272.walkIn!];
   for (const path of [
     [...entry, ...route([-12.953, -6.558, 0.164], [-12.953, -8.754, 0.081])],
@@ -1192,7 +1187,7 @@ test("Morty’s patio gate, dining aisle, raised bar and north doors connect in 
 test("Theatre Auditorium connects the music box office, Midcampus steps, rake and stage", () => {
   const { x, z } = arrival(byId.WTA);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...theatre.point(u, v), y!]);
+    points.map(([u, v, y]) => [...theatre.point(u, v), y]);
   const foyer = [[x, z], byId.WTA.walkIn!];
   const house = [...foyer, ...path([9.674, -18.923], [9.674, -3.516, 0.72])];
   const centre = [...house, ...path([0.721, -3.516, 0.72])];
@@ -1298,7 +1293,7 @@ test("DAWB links Lot 42 and the Library side to the Concourse and all 11 classro
 test("Student Services links the Quad patio, graduate lounge, Wellness Centre and Solarium", () => {
   const { x, z } = arrival(byId.WSS);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...services.point(u, v), y!]);
+    points.map(([u, v, y]) => [...services.point(u, v), y]);
   const entry = [[x, z], byId.WSS.walkIn!, ...path([2.401, 0.529, 0.158])];
   const desk = [
     ...entry,
@@ -1342,7 +1337,7 @@ test("Student Services links the Quad patio, graduate lounge, Wellness Centre an
 test("Macdonald House connects the Quad to laundry, shared lounges and doubles on both floors", () => {
   const { x, z } = arrival(byId.WMD);
   const path = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...macdonald.point(u, v), y!]);
+    points.map(([u, v, y]) => [...macdonald.point(u, v), y]);
   const hall = [[x, z], byId.WMD.walkIn!, ...path([-1.548, 0, 0.174])];
   const first = [...hall, ...path([-1.548, 2.741], [8.463, 2.741, 3.414])];
   const second = [...first, ...path([8.463, 4.918], [-1.548, 4.918, 6.438])];
@@ -1365,14 +1360,8 @@ test("Macdonald House connects the Quad to laundry, shared lounges and doubles o
   ] as [number[][], number, number][]) {
     const landing = [...start, ...path([u, 0, y])];
     for (const room of [-5.568, -1.548, 2.472])
-      routes.push([
-        ...landing,
-        ...path([room, 0, y as number], [room, -4.39, y as number]),
-      ]);
-    routes.push([
-      ...landing,
-      ...path([-6.954, 0], [-6.954, 8.573, y as number]),
-    ]);
+      routes.push([...landing, ...path([room, 0, y], [room, -4.39, y])]);
+    routes.push([...landing, ...path([-6.954, 0], [-6.954, 8.573, y])]);
   }
   for (const route of routes) {
     for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
@@ -1391,7 +1380,7 @@ test("Macdonald House connects the Quad to laundry, shared lounges and doubles o
 test("Bhima’s Warung connects King to the patio and dining room, with separate stairs to the shop", () => {
   const { x, z } = arrival(byId.K262);
   const route = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...bhimas.point(u, v), y!]);
+    points.map(([u, v, y]) => [...bhimas.point(u, v), y]);
   const entry = [
     [x, z],
     ...route([-19.77, -1.519, 0.234], [-15.08, -1.519, 0.369]),
@@ -1437,7 +1426,7 @@ test("Bhima’s Warung connects King to the patio and dining room, with separate
 test("Osmow’s connects King Street and the north court through the dining room", () => {
   const { x, z } = arrival(byId.K210);
   const route = (...points: number[][]) =>
-    points.map(([u, v, y]) => [...osmows.point(u, v), y!]);
+    points.map(([u, v, y]) => [...osmows.point(u, v), y]);
   const counter = route([-2.11, 0], [0.071, 0.32, 0.164]);
   for (const path of [
     [[x, z], ...route([-15.3, 0, 0.135]), byId.K210.walkIn!, ...counter],

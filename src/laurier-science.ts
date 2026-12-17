@@ -22,6 +22,7 @@ function surface(u: number, v: number) {
     }
     return row[0];
   }
+  return undefined;
 }
 
 function tiers(distance: number, pitch: number) {

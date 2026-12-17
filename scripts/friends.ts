@@ -94,15 +94,15 @@ try {
       (look) => {
         const peer = Array.from(debugGame.network.peers.values())[0];
         if (
-          peer!?.name !== "Alex" ||
-          peer!.samples.at(-1)?.data[10] !== look ||
-          !peer!.pose?.root.visible ||
-          peer!.z >= -58.5
+          peer?.name !== "Alex" ||
+          peer.samples.at(-1)?.data[10] !== look ||
+          !peer.pose?.root.visible ||
+          peer.z >= -58.5
         )
           return false;
         let parts = 0,
           custom = false;
-        peer!.pose.avatar.traverse((o: SceneMesh) => {
+        peer.pose.avatar.traverse((o: SceneMesh) => {
           if (o.isSkinnedMesh) {
             parts++;
             const regions = o.geometry.getAttribute("_region")?.array;

@@ -27,7 +27,7 @@ export const signs = panelCache((mobileGraphics ? 4 : 24) * 1024 * 1024);
 // A shared texture may have multiple copies in the scene. Test the
 // individual sign's transform so the closest copy determines its priority.
 class PrintedPanel extends T.Mesh {
-  intersectsFrustum(view: T.Frustum | T.FrustumArray) {
+  override intersectsFrustum(view: T.Frustum | T.FrustumArray) {
     return (
       super.intersectsFrustum(view) &&
       signs.request(

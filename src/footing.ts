@@ -101,7 +101,7 @@ export function open(
   probe.x = x;
   probe.z = z;
   probe.y = p.y;
-  if (walls.blocked(probe, r) || inCar(car!, x, z, p.y, r)) return false;
+  if (walls.blocked(probe, r) || inCar(car, x, z, p.y, r)) return false;
   const rise = groundY(x, z, p.y) - p.y;
   return rise <= Player.leg.up && rise > -drop;
 }

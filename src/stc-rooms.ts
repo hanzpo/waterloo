@@ -263,4 +263,5 @@ export function roomAt(x: number, z: number, y: number) {
     z < 75.973
   )
     return "Meeting room 2062";
+  return undefined;
 }

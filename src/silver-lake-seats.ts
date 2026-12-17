@@ -83,4 +83,5 @@ export function lakeSeatNear(x: number, z: number, y: number) {
       approach: [x, z, y],
     };
   }
+  return undefined;
 }

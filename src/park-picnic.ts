@@ -66,6 +66,7 @@ function tableSeat(x: number, z: number, y: number) {
     }
     if (Math.abs(y - seats[slot].approach[2]) < 0.25) return seats[slot];
   }
+  return undefined;
 }
 
 export function picnicSeatNear(x: number, z: number, y: number) {
@@ -78,4 +79,5 @@ export function picnicSeatNear(x: number, z: number, y: number) {
     if (Math.abs(y - h) < 0.28 && (x - a) ** 2 + (z - b) ** 2 < 0.49 ** 2)
       return seat;
   }
+  return undefined;
 }

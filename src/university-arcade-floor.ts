@@ -89,6 +89,7 @@ export function arcadeSlab(x: number, z: number) {
       return h + (k - h) * s + (l - h) * t + (r - k - l + h) * Math.min(s, t);
     }
   }
+  return undefined;
 }
 
 export const arcadeRegisters = {

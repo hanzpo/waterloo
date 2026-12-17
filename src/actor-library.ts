@@ -58,7 +58,7 @@ function finish<K extends string | number>(
   if (!index) return material;
   if (!finishes.has(material)) finishes.set(material, {});
   const variants = finishes.get(material)!;
-  if (variants[index]) return variants[index]!;
+  if (variants[index]) return variants[index];
   const tinted = material.clone();
   apply(tinted, index, source!);
   variants[index] = tinted;
@@ -368,7 +368,7 @@ export function actorLibrary(
     }
     function detail(range: number, style = look) {
       high = range < (phone ? 8 : 14) + (high ? 3 : 0);
-      const custom = isCustom(style as number);
+      const custom = isCustom(style);
       if (custom && portrait) wardrobe ??= dress(portrait);
       const target = surfaces(style as number, high, custom && wardrobe);
       if (target === current && lastStyle === style) return false;
@@ -382,7 +382,7 @@ export function actorLibrary(
     }
     function warm(style = look) {
       if (!prepare) return;
-      const custom = isCustom(style as number);
+      const custom = isCustom(style);
       const target = surfaces(style as number, !high, custom && wardrobe);
       if (target === current || target === spare) return;
       spare = target;

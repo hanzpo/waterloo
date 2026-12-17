@@ -55,6 +55,7 @@ export function conradLevel(x: number, z: number) {
   const [u, v] = conrad.local(x, z);
   for (const [y, ring] of paving) if (onPlan(u, v, ring)) return y;
   if (u >= -53 && u <= 51) return 0;
+  return undefined;
 }
 
 export function conradName(x: number, z: number) {
