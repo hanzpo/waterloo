@@ -5,7 +5,12 @@ import type {
   ShotInAir,
   Spot,
 } from "./basketball-game.ts";
-import { tracks } from "./basketball-tracks.ts";
+import {
+  palmTracks,
+  rebound,
+  releaseTracks,
+  tracks,
+} from "./basketball-tracks.ts";
 
 const { random, hypot, abs, min, max, sin, cos, sign, sqrt } = Math;
 const clamp = (x: number, lo: number, hi: number) => max(lo, min(hi, x));
@@ -97,13 +102,13 @@ const jumpTimes = [0.3, 0.4, 0.5, 0.6, 0.7];
 const jumpers = new Set(["jumper", "pullup", "turnShot"]);
 
 function reboundReach(t: number) {
-  const keys = tracks.rebound.palm!;
+  const keys = rebound.palm;
   const i = min(Math.round(t * 30), keys.length / 3 - 1) * 3;
   return [keys[i] / 1000, keys[i + 1] / 1000, keys[i + 2] / 1000];
 }
 
 function swipe(side: "L" | "R") {
-  const keys = tracks["reach" + side].palm!;
+  const keys = palmTracks["reach" + side].palm;
   return [0.2, 0.27, 0.34, 0.41].map((t) => {
     const i = Math.round(t * 30) * 3;
     return [t, keys[i] / 1000, keys[i + 1] / 1000, keys[i + 2] / 1000];
@@ -1114,7 +1119,7 @@ export class CourtCPU {
   challenge(m: Mind, seen: Seen, near: number) {
     const { game } = this,
       { p } = m;
-    const left = tracks[seen.clip].release! - seen.t - m.reaction;
+    const left = releaseTracks[seen.clip].release - seen.t - m.reaction;
     const rim = this.rims[1 - p.team];
     if (!jumpers.has(seen.clip))
       this.go(m, toward(rim, seen, min(0.9, gap(seen, rim) * 0.6)), true);

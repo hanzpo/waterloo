@@ -286,7 +286,7 @@ async function main() {
       }
       if (play.shoot)
         $("sweet").style.width =
-          (168 * play.halfWindow!) / (play.cue! - play.start) + "%";
+          (168 * play.halfWindow) / (play.cue - play.start) + "%";
       $<HTMLInputElement>("seek").max = String(game.duration);
       for (const [id, row] of actionRows) {
         mark(
