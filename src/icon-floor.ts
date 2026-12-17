@@ -1,3 +1,5 @@
+import type { PlanDoor } from "./plan.ts";
+import type { Door } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { axes, floorWalls } from "./plan.ts";
 import { iconFrame, iconFloor } from "./icon-grade.ts";
@@ -40,7 +42,11 @@ const units: [string, number, number, number, number, number][] = [
   ["icon-tsujiri", 17.584, 23.764, 25.572, 15.744, 22.011],
   ["icon-optical", 33.812, 43.074, 27.611, 18.314, 38.011],
 ];
-export const iconDoors = units.map(([id, , , front, , u]) => ({
+type IconDoor = PlanDoor &
+  Pick<Door, "kind" | "head" | "finish" | "swing" | "vestibule"> & {
+    u?: number;
+  };
+export const iconDoors: IconDoor[] = units.map(([id, , , front, , u]) => ({
   ...iconFrame.door(id, u, front, 0, 2.029, iconFloor),
   u,
   kind: "shop",
@@ -55,12 +61,12 @@ for (const { u, id } of iconEntries) {
       kind: "shop",
       head: 2.307,
       finish: 0x26262c,
-    } as unknown as (typeof iconDoors)[number],
+    },
     {
       ...iconFrame.door(id, u, 24.015, 0, 1.71, iconFloor, true),
       kind: "slide",
       vestibule: 0,
-    } as unknown as (typeof iconDoors)[number],
+    },
   );
 }
 export const iconRegisters = {

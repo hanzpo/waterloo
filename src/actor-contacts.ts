@@ -5,7 +5,9 @@ import { holdOrder } from "./coffee-order.ts";
 import { tapPhase, tapWeight } from "./ion-fare.ts";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { limeGrip, limeLayout } from "./lime-layout.ts";
-import { bikeGrip, bikeLayout, bikePedal } from "./bike-model.ts";
+import { bikeGrip, bikeLayout } from "./bike-model.ts";
+import { bikeRider } from "./bike-rider.ts";
+import type { Roll } from "./lime-rider.ts";
 import { maxSteer, seatLayout, steeringRotation } from "./car-layout.ts";
 import { smoothstep } from "./ease.ts";
 
@@ -119,6 +121,8 @@ export interface Options {
     t: number,
   ) => void;
 }
+
+export type ContactLimb = ReturnType<typeof contactLimb>;
 
 export function actorContacts(
   bones: Record<string, SceneMesh>,
@@ -272,14 +276,21 @@ export function actorContacts(
     axis: limeLayout.axis,
     grip: limeGrip,
     radius: limeLayout.gripRadius,
+    elbow: 0.67,
   };
-  const bikeBar = { axis: bikeLayout.axis, grip: bikeGrip, radius: 0.016 };
+  const bikeBar = {
+    axis: bikeLayout.axis,
+    grip: bikeGrip,
+    radius: 0.016,
+    elbow: 0.36,
+  };
   function gripBar(
     arm: ReturnType<typeof contactLimb>,
     steer: number,
     brake: number,
     w: number,
     bar = limeBar,
+    seat: Roll["seat"] = null,
   ) {
     const side = arm.side;
     axis.fromArray(bar.axis);
@@ -293,8 +304,13 @@ export function actorContacts(
       .grip(side, steer, target)
       .addScaledVector(x, -side * (bar.radius + 0.026))
       .addScaledVector(y, -0.072);
+    if (seat) {
+      target.applyMatrix4(seat);
+      y.transformDirection(seat);
+      z.transformDirection(seat);
+    }
     target.y += Math.sin(w * Math.PI) * 0.115;
-    pole.set(side * 0.67, -1, -0.485);
+    pole.set(side * bar.elbow, -1, -0.485);
     reach(arm.arm, arm.elbow, arm.wrist, target, pole, w);
     orientHand(arm, w);
     // Index and middle cover the brake. Ring and little finger stay wrapped
@@ -309,75 +325,18 @@ export function actorContacts(
       bone.quaternion.slerp(rotation, w);
   }
 
-  let legLength = 0;
-  function rideBike(
-    body: Group | Object3D,
-    p: Player,
-    drive: { steer: number; brake: number; crank?: number },
-  ) {
-    const t = p.ride;
-    const approach =
-      p.state === "mount" && p.mountWalk! > 0
-        ? smoothstep((p.time - p.mountWalk! + 0.19) / 0.19)
-        : 1;
-    if ((!t && !approach) || !bikeLayout.ready) return;
-    const { steer, brake, crank = 0 } = drive;
-    bikeBar.axis = bikeLayout.axis;
-    const hand = smoothstep(
-      (t + (p.state === "mount" ? approach * 0.15 : 0)) / 0.68,
-    );
-    const leaving = p.state === "dismount";
-    for (const leg of limbs) leg.foot.getWorldPosition(leg.sole);
-    if (!legLength) {
-      const [leg] = limbs;
-      leg.thigh.getWorldPosition(target);
-      leg.knee.getWorldPosition(pole);
-      legLength = target.distanceTo(pole) + pole.distanceTo(leg.sole);
-    }
-    const dip = Math.sin(t * Math.PI);
-    if (leaving) body.position.x = 0.58 * (1 - t);
-    const [, seat, back] = bikeLayout.saddle;
-    const [, cy, cz] = bikeLayout.crank,
-      [, py, pz] = bikeLayout.pedals[0];
-    const low = cy - Math.hypot(py, pz) + 0.075,
-      reachable = Math.sqrt(
-        Math.max(0, (legLength * 0.97) ** 2 - (back + 0.04 - cz) ** 2),
-      );
-    target.set(0, Math.min(seat + 0.09, low + reachable), back - 0.02);
-    bones.hips.position.lerp(target, t);
-    bones.hips.position.y += dip * 0.05;
-    rotate(
-      bones.spine,
-      (0.3 - 0.06 * brake) * t + dip * 0.1,
-      0.12 * steer * t,
-      0,
-    );
-    rotate(bones.neck, -0.2 * t, 0.21 * steer * t, 0);
-    for (const leg of limbs) {
-      const side = leg.side;
-      const w = smoothstep((t - (side > 0 !== leaving ? 0 : 0.5)) * 2);
-      bikePedal(side, crank, target);
-      target.y += 0.075;
-      target.z -= 0.06;
-      if (leaving) leg.sole.x += 0.58;
-      else leg.sole.lerp(ankle.set(side * 0.17, 0.088, 0), approach);
-      target.lerp(leg.sole, 1 - w);
-      target.y += 0.3 * Math.sin(w * Math.PI);
-      pole.set(side * 0.2, 0.3, 1);
-      reach(leg.thigh, leg.knee, leg.foot, target, pole, 1);
-      leg.knee.getWorldQuaternion(parent).invert();
-      q.copy(leg.soleRotation).premultiply(parent);
-      leg.foot.quaternion.slerp(q, leaving ? w : approach);
-      leg.toe.quaternion.slerp(leg.toeRotation, leaving ? w : approach);
-      gripBar(leg, steer, brake, hand, bikeBar);
-    }
-  }
+  const rideBike = bikeRider(
+    bones,
+    limbs,
+    reach,
+    rotate,
+    (arm, steer, brake, w, seat) => {
+      bikeBar.axis = bikeLayout.axis;
+      gripBar(arm, steer, brake, w, bikeBar, seat);
+    },
+  );
 
-  function ride(
-    body: Group | Object3D,
-    p: Player,
-    drive: { steer: number; brake: number; crank?: number },
-  ) {
+  function ride(body: Group | Object3D, p: Player, drive: Roll) {
     if (p.board?.kind === "bike") return rideBike(body, p, drive);
     const t = p.ride;
     const approach =

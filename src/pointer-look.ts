@@ -53,7 +53,12 @@ export function bindLook({ turn, click, grab }: Look) {
     press.x = last.x = e.clientX;
     press.y = last.y = e.clientY;
     press.at = performance.now();
-    canvas.setPointerCapture(finger);
+    // The capture fails while the browser locks the cursor.
+    try {
+      canvas.setPointerCapture(finger);
+    } catch {
+      stopDrag();
+    }
   };
   canvas.onlostpointercapture = stopDrag;
   canvas.addEventListener("pointerup", (e) => {

@@ -129,7 +129,7 @@ export function startOpening({ profile, gate, talk, redrawFar }: Options) {
     }
     creekTime.value = performance.now() * 0.001;
     game.traffic(dt, p, game.network.clock(), game.network.peers);
-    game.walkers!(dt, p);
+    game.walkers(dt, p);
     game.world.sight(mobileGraphics, focus, true);
     beginUploads();
     game.draw(game.scene);

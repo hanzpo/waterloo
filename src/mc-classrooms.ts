@@ -249,10 +249,10 @@ export function classAt(x: number, z: number, y: number) {
   }
 }
 
-export function roomSeats(room: McRoom) {
+export function roomSeats(room: McRoom | Theatre) {
+  if (room.tiered) return theatreSeats(room);
   if (room.runs) return upperClassSeats(room as RunRoom);
   if (room.table || room.benches) return seminarSeats(room);
-  if (room.tiered) return theatreSeats(room as unknown as Theatre);
   if (room.desks) return labSeats(room as LabRoom);
   const seats: McSeat[] = [];
   for (const [r, v] of (room as FlatRoom).rows.entries()) {
@@ -289,7 +289,7 @@ export function roomSeats(room: McRoom) {
 // Only the seats beside a real aisle have a safe stand-up position.
 // Keep that point on the approach side of the same desk after leaving.
 export function mcSeatNear(x: number, z: number, y: number) {
-  const room = classAt(x, z, y) as McRoom | undefined;
+  const room = classAt(x, z, y);
   if (!room) return;
   let match: AisleSeat | undefined,
     closest = 0.59 ** 2;

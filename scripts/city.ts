@@ -19,6 +19,7 @@ type Outline =
   | { type: "Polygon"; coordinates: number[][][] }
   | { type: "MultiPolygon"; coordinates: number[][][][] }
   | { type: "LineString"; coordinates: number[][] };
+type GeoJSON = Outline | { type: "Point"; coordinates: number[] };
 type Tile = CityTile;
 
 // A building that can touch its neighbours, with its ring in decimetres.
@@ -539,15 +540,100 @@ function joinCorners(tiles: Map<string, Tile>) {
   }
 }
 
+// The rows of a tile have no room for tags. Keep them, the full geometry and
+// the identity of each row for scripts/town.
+interface Trace {
+  t: Tags;
+  p: number[][];
+  ids?: [tile: string, id: number, from?: number, to?: number][];
+}
+const traces: Record<string, Trace[]> = {
+  ways: [],
+  rails: [],
+  buildings: [],
+  areas: [],
+  points: [],
+  lines: [],
+};
+const exact = (points: number[][]) =>
+  points.map((p) => project(p).map((v) => Math.round(v * 100) / 100));
+const pointTags = [
+  "highway",
+  "railway",
+  "barrier",
+  "power",
+  "natural",
+  "amenity",
+  "traffic_calming",
+  "emergency",
+  "leisure",
+  "man_made",
+];
+function trace(g: GeoJSON, t: Tags) {
+  if (g.type === "Point") {
+    if (pointTags.some((k) => t[k]))
+      traces.points.push({ t, p: exact([g.coordinates]) });
+  } else if (
+    g.type === "LineString" &&
+    !t.highway &&
+    (["fence", "wall", "retaining_wall", "hedge", "guard_rail"].includes(
+      t.barrier!,
+    ) ||
+      t.natural === "tree_row" ||
+      t.power === "line" ||
+      t.power === "minor_line")
+  )
+    traces.lines.push({ t, p: exact(g.coordinates) });
+  else if (
+    g.type !== "LineString" &&
+    !t.building &&
+    (t.landuse ||
+      t.natural ||
+      t.leisure ||
+      t.amenity ||
+      t.water ||
+      t.waterway ||
+      t.highway ||
+      t["area:highway"])
+  )
+    for (const rings of g.type === "Polygon" ? [g.coordinates] : g.coordinates)
+      traces.areas.push({
+        t: rings.length > 1 ? { ...t, holes: "" + (rings.length - 1) } : t,
+        p: rings.flatMap((ring, i) => [
+          ...(i ? [[NaN, NaN]] : []),
+          ...exact(ring),
+        ]),
+      });
+}
+
+// Cut a way where it enters another tile.
+function lay(full: Point[], cls: number) {
+  const line = simplify(full, 0.4),
+    ids: [string, number, number, number][] = [];
+  for (let i = 0; i < line.length - 1;) {
+    const k = key(...line[i]);
+    let j = i + 1;
+    while (j < line.length - 1 && key(...line[j]) === k) j++;
+    const row = [cls, ...pack(line.slice(i, j + 1), origin(k))];
+    tile(k).r.push(row);
+    ids.push([k, wayID(row), full.indexOf(line[i]), full.lastIndexOf(line[j])]);
+    i = j;
+  }
+  return ids;
+}
+
 const lines = createInterface({ input: createReadStream(source) });
 for await (const line of lines) {
   const text = line.replace(/^\x1e/, "").trim();
   if (!text) continue;
   const {
-    geometry: g,
+    geometry: shape,
     properties: t,
-  }: { geometry: Outline; properties: Tags } = JSON.parse(text);
-  if (!g) continue;
+  }: { geometry: GeoJSON; properties: Tags } = JSON.parse(text);
+  if (!shape) continue;
+  trace(shape, t);
+  if (shape.type === "Point") continue;
+  const g = shape;
   if (
     t.building &&
     !["no", "roof", "bridge", "construction"].includes(t.building) &&
@@ -567,10 +653,12 @@ for await (const line of lines) {
       if (area < 8) continue;
       ring.forEach(grow);
       const k = key(...c);
-      tile(k).b.push([
+      const row = [
         Math.round(buildingHeight(t, area) * 10) / 10,
         ...pack(ring, origin(k)),
-      ]);
+      ];
+      tile(k).b.push(row);
+      traces.buildings.push({ t, p: exact(raw), ids: [[k, wayID(row)]] });
     }
     continue;
   }
@@ -582,30 +670,20 @@ for await (const line of lines) {
     t.tunnel !== "yes" &&
     t.indoor !== "yes"
   ) {
-    const line = simplify(g.coordinates.map(project), 0.4);
+    const full = g.coordinates.map(project),
+      line = simplify(full, 0.4);
     if (onCampus(centroid(line))) continue;
-    for (let i = 0; i < line.length - 1;) {
-      const k = key(...line[i]);
-      let j = i + 1;
-      while (j < line.length - 1 && key(...line[j]) === k) j++;
-      tile(k).r.push([cls, ...pack(line.slice(i, j + 1), origin(k))]);
-      i = j;
-    }
+    traces.ways.push({ t, p: exact(g.coordinates), ids: lay(full, cls) });
     line.forEach(grow);
     counts.roads++;
     continue;
   }
   if (t.railway === "rail" || t.railway === "light_rail") {
     if (g.type !== "LineString") continue;
-    const line = simplify(g.coordinates.map(project), 0.4);
+    const full = g.coordinates.map(project),
+      line = simplify(full, 0.4);
     if (onCampus(centroid(line))) continue;
-    for (let i = 0; i < line.length - 1;) {
-      const k = key(...line[i]);
-      let j = i + 1;
-      while (j < line.length - 1 && key(...line[j]) === k) j++;
-      tile(k).r.push([9, ...pack(line.slice(i, j + 1), origin(k))]);
-      i = j;
-    }
+    traces.rails.push({ t, p: exact(g.coordinates), ids: lay(full, 9) });
     continue;
   }
   const kind = areaKind(t);
@@ -645,7 +723,7 @@ for await (const line of lines) {
 for (const t of tiles.values())
   t.b = [...new Map(t.b.map((row) => [row.join(), row])).values()];
 joinCorners(tiles);
-rmSync(out, { recursive: true, force: true });
+rmSync(out + "/t", { recursive: true, force: true });
 mkdirSync(out + "/t", { recursive: true });
 const index: string[] = [],
   digest = createHash("sha256");
@@ -669,6 +747,10 @@ writeFileSync(
 );
 writeFileSync(
   "src/city-extent.ts",
-  `// Written by scripts/city.ts from the OpenStreetMap extract.\nexport const cityExtent = ${JSON.stringify(extent)};\n`,
+  `// Written by scripts/city.ts from the OpenStreetMap extract.\nexport const cityExtent = [${extent.join(", ")}];\n`,
 );
 console.log(counts, index.length, "tiles", extent);
+
+mkdirSync(".refs/town", { recursive: true });
+for (const [name, rows] of Object.entries(traces))
+  writeFileSync(`.refs/town/${name}.json`, JSON.stringify(rows));

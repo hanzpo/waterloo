@@ -1,4 +1,5 @@
 import type { Look } from "./appearance.ts";
+import type { HoopsEvent, HoopsRequest } from "./basketball-protocol.ts";
 
 // Every message is JSON text: an array that starts with its name. A player's
 // own state and the updates about others have no name, to keep them short.
@@ -79,7 +80,8 @@ export type ClientMessage =
   | ShuntRequest
   | DentRequest
   | HitRequest
-  | BusesRequest;
+  | BusesRequest
+  | HoopsRequest;
 
 export type PlayerUpdate = [
   id: number,
@@ -111,6 +113,7 @@ export type ServerEvent =
   | ["open", use: [door: string, state: PlayerState]]
   | ["gesture", move: [id: number, hand: number]]
   | ["chat", line: [id: number, name: string, text: string]]
-  | ["gone", id: number];
+  | ["gone", id: number]
+  | ["hoops", event: HoopsEvent];
 
 export type ServerMessage = ServerEvent | PlayerUpdate;

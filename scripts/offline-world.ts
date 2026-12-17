@@ -6,16 +6,23 @@ import type { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { existsSync, readFileSync } from "node:fs";
 import { Texture, TextureLoader } from "three";
 import type { Group } from "three";
-import type { CityTile, SceneMesh, StreetTile } from "../src/types.ts";
+import type {
+  CityTile,
+  SceneMesh,
+  StreetTile,
+  TownTile,
+} from "../src/types.ts";
 import { campusPlan } from "../src/footprints.ts";
 
 export async function offlineWorld({
   withBuildings = false,
   withCars = false,
+  withTown = true,
   cityArea,
 }: {
   withBuildings?: boolean | string[];
   withCars?: boolean;
+  withTown?: boolean;
   cityArea?: number[];
 } = {}) {
   const context = new Proxy(
@@ -85,7 +92,16 @@ export async function offlineWorld({
         const roads = existsSync(mall)
           ? mergeMallPaving(detail!, json<StreetTile>(mall))
           : detail;
-        const { group, edges } = buildCityTile(key, raw, 0, null, roads);
+        const { group, edges } = buildCityTile(
+          key,
+          raw,
+          0,
+          null,
+          roads,
+          withTown
+            ? json<TownTile>(`../public/city/town/${key}.json`)
+            : undefined,
+        );
         world.group.add(group);
         for (const [a, b, c, d, r = 0.04, bottom = -0.2, top = 300] of edges)
           world.walls.between(bottom, top).add([a, b], [c, d], r);
