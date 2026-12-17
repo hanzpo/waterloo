@@ -1,5 +1,6 @@
 import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import type { Avatar, actorLibrary } from "./actor-library.ts";
+import type { pickup } from "./basketball-pickup.ts";
 import type { installCampusLifts } from "./campus-lifts.ts";
 import type { counterService } from "./davis-service.ts";
 import type { driveDoors } from "./door-motion.ts";
@@ -35,6 +36,7 @@ export interface Game {
   coffee: ReturnType<typeof counterService>;
   flock: ReturnType<typeof geese>;
   walkers?: ReturnType<typeof crowd>;
+  basketball: ReturnType<typeof pickup>;
   map: ReturnType<typeof maps>;
   cast: ReturnType<typeof actorLibrary>;
   avatar: Avatar;

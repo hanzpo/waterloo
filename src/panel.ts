@@ -1,3 +1,4 @@
+import { game } from "./game.ts";
 import { $, plain } from "./page.ts";
 import { freeCursor, resumeLock } from "./pointer-look.ts";
 import { releaseControls } from "./pads.ts";
@@ -5,6 +6,7 @@ import { releaseControls } from "./pads.ts";
 export const panel = $("panel") as HTMLDialogElement;
 
 export function close() {
+  game.basketball?.closing();
   panel.close();
   releaseControls();
   resumeLock();

@@ -3,6 +3,7 @@ import type { actorLibrary } from "./actor-library.ts";
 import type { boardFleet } from "./board-fleet.ts";
 import type { busShare } from "./bus-share.ts";
 import type { garage } from "./garage.ts";
+import type { HoopsEvent, HoopsMessage } from "./basketball-protocol.ts";
 import type { Player, Walls } from "./motion.ts";
 import type {
   BusReport,
@@ -66,6 +67,8 @@ export interface Options {
   buses: ReturnType<typeof busShare>;
   walls: Walls;
   paused: () => boolean;
+  // The server moves the player during a basketball game.
+  playing: () => boolean;
   carry: (peer: Peer, ride: Aboard) => unknown;
   on: {
     joined: () => void;
@@ -86,6 +89,7 @@ export interface Options {
     refused: (id: number) => boolean;
     yours: (id: number) => boolean;
     stolen: (name: string, id: number) => void;
+    hoops: (event: HoopsEvent) => void;
   };
 }
 
@@ -98,6 +102,7 @@ export function multiplayer({
   buses,
   walls,
   paused,
+  playing,
   carry,
   on,
 }: Options) {
@@ -130,6 +135,7 @@ export function multiplayer({
       guests.clear();
       lastSent = "";
       nextSend = 0;
+      on.hoops({ kind: "disconnect" });
     },
     changed: refresh,
   });
@@ -279,6 +285,7 @@ export function multiplayer({
       const spot = parking.take(id);
       if (!on.yours(id) && spot) fleet.parkAt(spot);
     },
+    hoops: on.hoops,
   };
 
   // Others see a player who looks at a menu stand still.
@@ -297,7 +304,7 @@ export function multiplayer({
     return state;
   }
   function send(now: number) {
-    if (now < nextSend || !link.open(true)) return;
+    if (playing() || now < nextSend || !link.open(true)) return;
     const state = snapshot(player);
     const message = JSON.stringify(paused() ? atRest(state) : state);
     if (message === lastSent) return;
@@ -360,6 +367,7 @@ export function multiplayer({
         for (const [id, friend] of far) if (!peers.has(id)) yield friend;
       },
     },
+    id: () => link.slot,
     online: () => link.online,
     ready: () => link.online || link.ended,
     clock: () => (performance.now() + offset) / 1000,
@@ -415,6 +423,7 @@ export function multiplayer({
         ],
       ]);
     },
+    hoops: (...message: HoopsMessage) => report(["hoops", ...message]),
     sendBuses(clock: number, list: BusReport[] | null) {
       if (list) report(["buses", Math.round(clock * 100) / 100, list], true);
     },

@@ -54,6 +54,7 @@ const pressed: Record<string, () => void> = {
 
 function bindKeys(talk: ReturnType<typeof chat>) {
   addEventListener("keydown", (e) => {
+    if (!game.screen && game.basketball.keydown(e)) return;
     if (e.code === "Tab" && !isTyping(e)) {
       e.preventDefault();
       if (!e.repeat && !game.screen && !panel.open) wheel.open();
@@ -85,11 +86,13 @@ function bindKeys(talk: ReturnType<typeof chat>) {
     pressed[e.code]?.();
   });
   addEventListener("keyup", (e) => {
+    game.basketball.keyup(e.code);
     keys.delete(e.code);
     if (e.key === "Meta") keys.clear();
     if (e.code === "Tab") wheel.close();
   });
   addEventListener("blur", () => {
+    game.basketball.release();
     wheel.close(false);
     releaseControls();
   });

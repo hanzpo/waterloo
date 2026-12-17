@@ -206,8 +206,10 @@ function choose(): Answer {
   // Complete the reach before offering a second interaction. A player on
   // the ground gets up first.
   if (p.tap || p.down) return none;
+  let offer = game.basketball.offer();
+  if (offer !== undefined) return offer;
   const coffee = game.coffee.label();
-  let offer = cabinOffer() ?? (inCabin(p) ? none : seatOffer());
+  offer = cabinOffer() ?? (inCabin(p) ? none : seatOffer());
   if (offer !== undefined) return offer;
   if (coffee) return { name: coffee, run: game.coffee.interact };
   offer = readerOffer();

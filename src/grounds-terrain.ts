@@ -10,7 +10,9 @@ import { cifCut, cifGround } from "./cif-grade.ts";
 import { optCut, optGround, optSite } from "./opt-site.ts";
 import { brhCut, brhGround } from "./brh-site.ts";
 import { collegeCut, collegeGround } from "./college-grade.ts";
-import { villageCut, villageGround } from "./village-grade.ts";
+import { villageCut, villageGrade, villageGround } from "./village-grade.ts";
+import { outdoorHoops, revPaint } from "./residence-court.ts";
+import { courtById } from "./basketball-courts.ts";
 import { columbiaWest } from "./columbia-west.ts";
 import { columbiaStart, columbiaWestGround } from "./columbia-west-grade.ts";
 import { columbiaEnd } from "./columbia-ties.ts";
@@ -192,7 +194,8 @@ export function campusLawn(b: Build, shore: number[][]) {
 
 export function collegeLand(b: Build, lawn: Build, data: Campus) {
   collegeGround(lawn, tx.grass);
-  villageGround(b, tx);
+  villageGround(b, tx, revPaint());
+  outdoorHoops(b, courtById.get("rev")!, villageGrade);
   cifGround(lawn, tx.grass, data);
   lakeGround(lawn, tx.grass);
   optGround(lawn, tx.grass, data);

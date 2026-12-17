@@ -80,6 +80,7 @@ function accountButtons() {
 }
 
 export function pause() {
+  if (game.basketball.active) return game.basketball.pause();
   open("Paused");
   button("Resume", close, true);
   button("Controls", () => {

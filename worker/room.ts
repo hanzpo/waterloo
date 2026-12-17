@@ -51,6 +51,7 @@ import {
   withoutVehicle,
 } from "../src/session.ts";
 import { Buses } from "./buses.ts";
+import { hoopsRequest, PickupRooms, type Lobby } from "./pickup.ts";
 import { runCommand } from "./commands.ts";
 import { Vehicles } from "./vehicles.ts";
 
@@ -86,6 +87,10 @@ export interface Client {
   reaction?: number;
   rejected?: number;
   claim?: { id: number; until: number } | null;
+  hoops?: number;
+  played?: number;
+  invited?: number;
+  pickup?: Lobby | null;
 }
 
 // What survives while the room sleeps.
@@ -168,6 +173,7 @@ export class CampusRoom extends DurableObject {
   waiting = false;
   timer: Timer | null = null;
   buses = new Buses();
+  pickup = new PickupRooms(this);
   busNews: BusNews[] = [];
   busTimer: Timer | null = null;
   busSent = 0;
@@ -363,6 +369,7 @@ export class CampusRoom extends DurableObject {
       ["buses", this.buses.list(now)],
     ]);
     this.census();
+    this.pickup.refresh();
     return upgrade(pair[0]);
   }
   webSocketClose(ws: Socket) {
@@ -375,6 +382,8 @@ export class CampusRoom extends DurableObject {
       this.post(target, gone);
     }
     this.clients.delete(ws);
+    this.pickup.leave(ws, peer);
+    this.pickup.refresh();
     this.tell(["left", [peer.id, peer.name]]);
     if (vehicleOf(peer.state) >= 0) this.park(peer.state!);
     this.shareBuses([peer.id, Date.now() / 1000, this.buses.leave(peer.id)]);
@@ -401,6 +410,15 @@ export class CampusRoom extends DurableObject {
     if (peer.credit < -2000) return ws.close(1008, "Too many packets");
     const packet = parse(message),
       sender = { ws, peer, now };
+    if (hoopsRequest(packet)) {
+      const credit = (peer.hoops ?? 25) + (now - (peer.played ?? now)) * 0.025;
+      peer.hoops = Math.min(25, credit) - 1;
+      peer.played = now;
+      if (peer.hoops < 0 && packet[1] !== "leave") return;
+      peer.active = now;
+      return this.pickup.message(ws, peer, packet, now);
+    }
+    if (peer.pickup && !validChat(packet)) return;
     if (validBuses(packet, peer.state)) return this.late(sender, packet);
     // A stalled connection can deliver a burst. The newest state always
     // counts. Only events have an allowance.
@@ -498,6 +516,9 @@ export class CampusRoom extends DurableObject {
       const shown = crowd
         ? nearest(me, live)
         : live.filter((other) => other !== me);
+      if (crowd && me.pickup?.game)
+        for (const { peer } of me.pickup.members)
+          if (peer !== me && !shown.includes(peer)) shown.push(peer);
       const news = this.news(me, shown);
       if (news.length) this.post(target, "[" + news.join(",") + "]");
     }

@@ -1,3 +1,4 @@
+import type { revPaint } from "./residence-court.ts";
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import survey from "./village-survey.json" with { type: "json" };
@@ -87,20 +88,23 @@ export function villageGrade(x: number, z: number) {
 export function villageGround(
   b: Build,
   tx: Record<string, MeshStandardMaterial>,
+  rev: ReturnType<typeof revPaint>,
 ) {
   const pos = points.map(([x, z, y]) => [x, y - 0.018, z]);
   for (const [kind, indices] of surfaces) {
     // The community floor and courtyard stairs replace this cut in the lawn.
     if (kind === "inside") continue;
-    const mat = kind === "shore" ? tx.ballast : tx[kind];
+    const paint = kind === "pickup";
+    const mat = paint ? rev.material : kind === "shore" ? tx.ballast : tx[kind];
     for (let n = 0; n < indices.length; n += 3) {
       const a = indices[n],
         c = indices[n + 1],
         d = indices[n + 2];
+      const corners = [points[a], points[c], points[d]];
       b.face(
         [pos[a], pos[c], pos[d]],
         mat,
-        [points[a], points[c], points[d]],
+        paint ? corners.map(rev.uv) : corners,
         [0, 2, 1],
       );
     }
