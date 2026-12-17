@@ -241,7 +241,7 @@ function directions(b: Build) {
     for (const [side, text] of [
       [-1, north],
       [1, south],
-    ] satisfies [number, string | number][]) {
+    ] satisfies [number, string][]) {
       const panel = b.sign(
         233.117,
         6.818,
@@ -249,7 +249,7 @@ function directions(b: Build) {
         2.053,
         0.343,
         side === 1 ? 0 : PI,
-        text as string,
+        text,
         "#20252b",
       );
       // Draw the solid wayfinding boards before the tinted gallery glass.
@@ -290,9 +290,8 @@ function directions(b: Build) {
     for (const [id, z, a] of [
       [even, -149.858, PI],
       [odd, -151.603, 0],
-    ] satisfies [string | number | null, number, number][]) {
-      if (id)
-        b.sign(x - 0.809, 5.735, z, 0.362, 0.183, a, id as string, "#153552");
+    ] satisfies [string | null, number, number][]) {
+      if (id) b.sign(x - 0.809, 5.735, z, 0.362, 0.183, a, id, "#153552");
     }
   }
   for (const [x, z, w, a, label] of [

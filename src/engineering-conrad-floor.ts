@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { outreachDoors } from "./engineering-outreach-floor.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
@@ -155,15 +156,10 @@ export function conradLabel(u: number, v: number) {
   return undefined;
 }
 export function conradWalls(floor: Walls) {
-  function wall(a: number[], b: number[], r = 0.088, full = true) {
-    floor.add(
-      conrad.at(...(a as [number, number])),
-      conrad.at(...(b as [number, number])),
-      r,
-      full,
-    );
+  function wall(a: Point, b: Point, r = 0.088, full = true) {
+    floor.add(conrad.at(...a), conrad.at(...b), r, full);
   }
-  function run(points: number[][], r?: number, full?: boolean) {
+  function run(points: Point[], r?: number, full?: boolean) {
     for (let i = 1; i < points.length; i++)
       wall(points[i - 1], points[i], r, full);
   }

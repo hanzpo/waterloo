@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { mbet } from "./engineering-conrad-floor.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
@@ -218,15 +219,10 @@ export function outreachLabel(u: number, v: number) {
   return undefined;
 }
 export function outreachWalls(floor: Walls) {
-  function wall(a: number[], b: number[], r = 0.079, full = true) {
-    floor.add(
-      outreach.at(...(a as [number, number])),
-      outreach.at(...(b as [number, number])),
-      r,
-      full,
-    );
+  function wall(a: Point, b: Point, r = 0.079, full = true) {
+    floor.add(outreach.at(...a), outreach.at(...b), r, full);
   }
-  function run(points: number[][], r?: number, full?: boolean) {
+  function run(points: Point[], r?: number, full?: boolean) {
     for (let i = 1; i < points.length; i++)
       wall(points[i - 1], points[i], r, full);
   }

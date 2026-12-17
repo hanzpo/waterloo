@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { McSeat } from "./mc-room.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
@@ -114,13 +115,8 @@ export function gearLabel(u: number, v: number) {
   return "E5 · 2816";
 }
 export function gearWalls(layer: Walls) {
-  const edge = (a: number[], b: number[], r = 0.059, high = true) =>
-    layer.add(
-      gear.at(...(a as [number, number])),
-      gear.at(...(b as [number, number])),
-      r,
-      high,
-    );
+  const edge = (a: Point, b: Point, r = 0.059, high = true) =>
+    layer.add(gear.at(...a), gear.at(...b), r, high);
   const line = (a: number, b: number, c: number, d: number, r?: number) =>
     edge([a, b], [c, d], r);
   line(-0.094, 3.523, -0.094, 5.38, 0.08);

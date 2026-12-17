@@ -15,9 +15,13 @@ import {
 // The upper landing is level with row one. Each writing edge follows
 // the arc of a tread. The side aisles terminate at the tapered walls.
 export function lectureSteps(b: Build) {
-  const rows = [
+  const rows: [number, number, boolean][] = [
     [0, 0, true],
-    ...seats.map((_, r) => [nosing(r + 1, 0), tier(r), false]),
+    ...seats.map((_, r): [number, number, boolean] => [
+      nosing(r + 1, 0),
+      tier(r),
+      false,
+    ]),
     [18.26, tier(seats.length), true],
   ];
   const slice = (station: number, flat: boolean | number) => {
@@ -45,23 +49,22 @@ export function lectureSteps(b: Build) {
   };
   let edge = slice(0, true);
   for (const [row, [station, y, flat]] of rows.slice(1).entries()) {
-    const next = slice(station as number, flat);
+    const next = slice(station, flat);
     for (let j = 0; j < next.length - 1; j++) {
       const strip = [edge[j], edge[j + 1], next[j + 1], next[j]];
       b.face(
-        strip.map(([x, z]) => [x, y, z]) as number[][],
+        strip.map(([x, z]) => [x, y, z]),
         t.broadloom,
         strip,
       );
-      if (!flat)
-        b.wall(next[j + 1], next[j], (y as number) - rise, rise, t.broadloom);
+      if (!flat) b.wall(next[j + 1], next[j], y - rise, rise, t.broadloom);
     }
     edge = next;
     if (flat) continue;
-    const xx = (station as number) - 0.014;
+    const xx = station - 0.014;
     b.box(
       xx,
-      (y as number) + 0.004,
+      y + 0.004,
       0,
       0.037,
       0.009,
@@ -72,18 +75,10 @@ export function lectureSteps(b: Build) {
       0,
       t.zinc,
     );
+    b.box(station + 0.008, y - 0.082, 0, 0.022, 0.095, 0.235, 0x171c1f);
     b.box(
-      (station as number) + 0.008,
-      (y as number) - 0.082,
-      0,
-      0.022,
-      0.095,
-      0.235,
-      0x171c1f,
-    );
-    b.box(
-      (station as number) + 0.022,
-      (y as number) - 0.082,
+      station + 0.022,
+      y - 0.082,
       0,
       0.009,
       0.028,
@@ -99,7 +94,7 @@ export function lectureSteps(b: Build) {
       const x = nosing(row + 1, z);
       b.box(
         x + 0.016,
-        (y as number) - 0.082,
+        y - 0.082,
         z,
         0.038,
         0.086,
@@ -109,7 +104,7 @@ export function lectureSteps(b: Build) {
       );
       b.box(
         x + 0.041,
-        (y as number) - 0.082,
+        y - 0.082,
         z,
         0.016,
         0.025,

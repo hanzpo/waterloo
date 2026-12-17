@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { McSeat } from "./mc-room.ts";
 import type { mbet } from "./engineering-conrad-floor.ts";
 import type { labDoors } from "./engineering-ground-floor.ts";
@@ -166,15 +167,10 @@ export function ideasLabel(u: number, v: number) {
   return undefined;
 }
 export function ideasWalls(floor: Walls) {
-  function wall(a: number[], b: number[], r = 0.074, full = true) {
-    floor.add(
-      clinic.at(...(a as [number, number])),
-      clinic.at(...(b as [number, number])),
-      r,
-      full,
-    );
+  function wall(a: Point, b: Point, r = 0.074, full = true) {
+    floor.add(clinic.at(...a), clinic.at(...b), r, full);
   }
-  function run(points: number[][], r?: number) {
+  function run(points: Point[], r?: number) {
     for (let i = 1; i < points.length; i++) wall(points[i - 1], points[i], r);
   }
   // The two recessed doors sit back from their corridors by different
