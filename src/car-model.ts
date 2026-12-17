@@ -28,7 +28,7 @@ export function carFinish(source: T.MeshStandardMaterial, paint = 0xffffff) {
     mat.metalness = lens ? 0.27 : 0.58;
     mat.roughness = lens ? 0.23 : 0.19;
   }
-  if (mat.name === "light_cover") {
+  if (mat.name === "light_cover" || mat.name === "glass_smoke") {
     mat.transparent = true;
     mat.depthWrite = false;
     mat.forceSinglePass = true;
@@ -182,7 +182,12 @@ export function createCar(
         if (mat.name === "reverse") reverseLights.push(mat);
       }
       o.material = materials.get(key)!;
-      if (isPane || original.name === "light_cover") o.castShadow = false;
+      if (
+        isPane ||
+        original.name === "light_cover" ||
+        original.name === "glass_smoke"
+      )
+        o.castShadow = false;
     });
     for (const wheel of wheels) {
       const { object, pivot, spin } = wheel;

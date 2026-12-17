@@ -368,7 +368,7 @@ function shape(
   let { index } = base;
   const geometry = new T.BufferGeometry();
   const broken: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>[] = [];
-  if (name === "glass") {
+  if (name === "glass" || name === "glass_smoke") {
     const keep: number[] = [];
     const faces = {
       front: [] as number[][],
