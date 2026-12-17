@@ -12,11 +12,11 @@ export function ev2Layout([one, two]: number[]) {
       z: number;
       angle: number;
       id: string;
-      room: number;
+      room: number | string;
       approach: number[];
     }[] = [],
     ev2Tables: {
-      room: number;
+      room: number | string;
       floor: number;
       x: number;
       z: number;
@@ -27,7 +27,7 @@ export function ev2Layout([one, two]: number[]) {
     ev2Chairs: {
       floor: number;
       id: string;
-      room: number;
+      room: number | string;
       x: number;
       y: number;
       z: number;
@@ -35,15 +35,14 @@ export function ev2Layout([one, two]: number[]) {
       style: string;
     }[] = [];
   function seat(
-    room: number,
+    room: number | string,
     x: number,
     z: number,
     angle: number,
     style: string,
     standing: number[] | null,
   ) {
-    const floor =
-      room < 2000 || (room as number | string) === "1002A" ? one : two;
+    const floor = +room < 2000 || room === "1002A" ? one : two;
     const id = "EV2/" + room + "/" + ev2Chairs.length,
       y = floor + (style === "bar" ? 0.611 : 0.457);
     ev2Chairs.push({ floor, id, room, x, y, z, angle, style });
@@ -59,15 +58,14 @@ export function ev2Layout([one, two]: number[]) {
       });
   }
   function desk(
-    room: number,
+    room: number | string,
     x: number,
     z: number,
     w: number,
     d: number,
     style: string,
   ) {
-    const floor =
-      room < 2000 || (room as number | string) === "1002A" ? one : two;
+    const floor = +room < 2000 || room === "1002A" ? one : two;
     ev2Tables.push({ room, floor, x, z, w, d, style });
   }
   // Offset along the teaching wall followed by a row perpendicular to it.
@@ -97,14 +95,7 @@ export function ev2Layout([one, two]: number[]) {
         lab ? 0.583 : 0.47,
       );
       const piece = span / parts - 0.012;
-      desk(
-        room as number,
-        u,
-        v,
-        right ? depth : piece,
-        right ? piece : depth,
-        style,
-      );
+      desk(room, u, v, right ? depth : piece, right ? piece : depth, style);
     }
     for (let i = 0; i < n; i++) {
       const p = (i - (n - 1) / 2) * pitch;
@@ -116,7 +107,7 @@ export function ev2Layout([one, two]: number[]) {
             : 0;
       const [u, v] = point(p, 0);
       seat(
-        room as number,
+        room,
         u,
         v,
         angle,
@@ -154,7 +145,7 @@ export function ev2Layout([one, two]: number[]) {
     style: string,
     ends = "-+",
   ) => {
-    desk(room as number, x, z, w, d, style);
+    desk(room, x, z, w, d, style);
     for (let j = 0; j < count; j++)
       for (const side of [-1, 1]) {
         const xx = x + pitch * (j - (count - 1) / 2),
@@ -166,7 +157,7 @@ export function ev2Layout([one, two]: number[]) {
               ? 1
               : 0;
         seat(
-          room as number,
+          room,
           xx,
           zz,
           side === 1 ? N : S,
@@ -244,7 +235,7 @@ export function ev2Layout([one, two]: number[]) {
         z: number;
         angle: number;
         id: string;
-        room: number;
+        room: number | string;
         approach: number[];
       },
       nearest = 0.628 ** 2;
