@@ -3,7 +3,6 @@ import type { Vector3 } from "three";
 import type { Player } from "./motion.ts";
 import type { Car } from "./types.ts";
 import type { railLine } from "./rail.ts";
-import type { World } from "./world.ts";
 import {
   BufferGeometry,
   CircleGeometry,
@@ -485,7 +484,7 @@ export function crossingEquipment(
 }
 
 export function trackGates(
-  world: World | Build,
+  world: Build,
   line: ReturnType<typeof railLine>,
   east: ReturnType<typeof railLine>,
 ) {
@@ -498,8 +497,7 @@ export function trackGates(
   ) => void)[] = [];
   for (const [site, spec] of sites) {
     const times = crossingTimes(site, line);
-    const signal =
-      site === university ? universitySignals(world as Build) : null;
+    const signal = site === university ? universitySignals(world) : null;
     const park = site[5] === "park";
     const baseOf = park ? parkHeight : eastGrade;
     // The short ramp walk touches the west running line only. On the
@@ -511,7 +509,7 @@ export function trackGates(
             .map((t) => -t)
         : null;
     const crossing = crossingEquipment(
-      world as Build,
+      world,
       site,
       spec,
       baseOf,

@@ -1,6 +1,5 @@
 import type { Reader } from "./types.ts";
 import type { Build } from "./build.ts";
-import type { World } from "./world.ts";
 import type { railLine } from "./rail.ts";
 import { eastGrade } from "./east-grade.ts";
 import * as T from "three";
@@ -55,7 +54,7 @@ function routeDiagram(side: number, index: number) {
 
 export function station(
   b: Build,
-  world: World | Build,
+  world: Build,
   lines: ReturnType<typeof railLine>[],
   paths: [string, number[][]][] = [],
   city = false,
@@ -203,9 +202,9 @@ export function station(
     b.tube([x, 0.88, -81.17], [x, 0.88, -81.96], 0.054, metal);
     b.walls.below(0.91).add([x, -81.17], [x, -81.96], 0.036, false);
   }
-  approach(b, world as Build, lines, paths);
+  approach(b, world, lines, paths);
   uptownWalls(world);
-  busPlatforms(world as Build);
+  busPlatforms(world);
   return farePads(b, city ? allReaders : southReaders);
 }
 

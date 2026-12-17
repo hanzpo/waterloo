@@ -119,7 +119,7 @@ interface Facet {
   deck: boolean;
   street: boolean;
 }
-const bins = Array.from({ length: 49 }, () => [] as Facet[]);
+const bins = Array.from({ length: 49 }, (): Facet[] => []);
 function panel(
   kind: string,
   a: number[],

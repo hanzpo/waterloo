@@ -19,7 +19,7 @@ const bays = [
 ];
 
 export function westsideBays() {
-  const parking = [[], [] as number[][]];
+  const parking: number[][][] = [[], []];
   for (const [type, u, v, angle, paint] of bays)
     parking[type].push([
       ...marketFrame.point(u, v).map(Math.fround),
