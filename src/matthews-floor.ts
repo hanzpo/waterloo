@@ -34,10 +34,13 @@ const straight = (
   u: number,
   v: number,
   a: number,
-  ...rest: (
-    number | string | { assist?: boolean; internal?: boolean; hinge?: number }
-  )[]
-) => door(name, ...inM(u, v), a - turn, ...(rest as [number, number]));
+  ...rest: [
+    width: number,
+    y: number,
+    kind?: string,
+    options?: { assist?: boolean; internal?: boolean; hinge?: number },
+  ]
+) => door(name, ...inM(u, v), a - turn, ...rest);
 function globalDoor(d: ReturnType<typeof healthDoor>) {
   const [x, z] = mFrame.point(d.x, d.z);
   return { ...d, x, z, angle: d.angle + mFrame.angle };
@@ -241,11 +244,11 @@ const direct = (u: number, v: number): [number, number] => [u, v];
 function well(
   name: string,
   point: (u: number, v: number) => Point,
-  a: number[],
-  b: number[],
-  c: number[],
-  d: number[],
-  outline: number[][],
+  a: Point,
+  b: Point,
+  c: Point,
+  d: Point,
+  outline: Point[],
   count = 2,
   steps = 11,
   width = 1.16,
@@ -259,8 +262,8 @@ function well(
       m = (h + y) / 2;
     runs.push({
       mid: m,
-      out: stair(point(...(a as Point)), y, point(...(b as Point)), m),
-      back: stair(point(...(c as Point)), m, point(...(d as Point)), h),
+      out: stair(point(...a), y, point(...b), m),
+      back: stair(point(...c), m, point(...d), h),
     });
   }
   // Reduce to a single hole per well, reaching the outside
@@ -279,7 +282,7 @@ function well(
   const hole: number[][] = [
     first,
     side(out, out.run, back.at(0, 0)),
-    ...outline.map((p) => point(...(p as Point))),
+    ...outline.map((p) => point(...p)),
     side(back, 0, out.at(out.run, 0)),
     second,
   ];

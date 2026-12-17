@@ -274,17 +274,15 @@ export function frontages(b: Build, h: number) {
     [journalDoors[1], "Geospatial Centre"],
     [journalDoors[2], "EdTech Sandbox"],
     [journalDoors[3], "Sims Reading Room"],
-  ])
+  ] satisfies [(typeof journalDoors)[number], string][])
     b.sign(
-      (d as (typeof journalDoors)[number]).x +
-        Math.sin((d as (typeof journalDoors)[number]).angle) * 0.08,
+      d.x + Math.sin(d.angle) * 0.08,
       2.397,
-      (d as (typeof journalDoors)[number]).z +
-        Math.cos((d as (typeof journalDoors)[number]).angle) * 0.08,
-      (d as (typeof journalDoors)[number]).width - 0.029,
+      d.z + Math.cos(d.angle) * 0.08,
+      d.width - 0.029,
       0.184,
-      (d as (typeof journalDoors)[number]).angle,
-      label as string,
+      d.angle,
+      label,
       "#40336c",
     );
 }
