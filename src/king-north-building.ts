@@ -8,11 +8,11 @@ export function strip(
   skin: string,
   pitch = 6,
   tint?: number[] | number,
-  rows: number | number[][] = 1,
+  rows: number = 1,
   offset = 0,
 ) {
   const count = Math.max(1, Math.round(f.length / pitch));
-  f.bays(0, f.length, low, high, count, rows as number, skin, offset, tint);
+  f.bays(0, f.length, low, high, count, rows, skin, offset, tint);
 }
 
 export function shell(
