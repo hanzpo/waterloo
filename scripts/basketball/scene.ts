@@ -150,7 +150,7 @@ export async function courtStage(
       update(pose: Pose) {
         actor.detail(0, look);
         write(pose);
-        actor.updateBounds(bones as { head: T.Object3D; hips: T.Object3D });
+        actor.updateBounds(bones);
       },
     };
   });
