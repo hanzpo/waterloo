@@ -19,19 +19,24 @@ function section(
   height?: number,
 ) {
   const [x, z] = centre;
-  return [-width / 2, width / 2].map((d) => {
+  return [-width / 2, width / 2].map((d): [number, number, number] => {
     const u = x + d * Math.cos(angle),
       v = z - d * Math.sin(angle);
     return [u, height ?? eastGrade(u, v)! + 0.023, v];
   });
 }
-function connect(a: number[][], b: number[][], rail = false, treads = 0) {
+function connect(
+  a: [number, number, number][],
+  b: [number, number, number][],
+  rail = false,
+  treads = 0,
+) {
   sections.push({
     p: [
-      a[0] as [number, number, number],
-      a[1] as [number, number, number],
-      b[1] as [number, number, number],
-      b[0] as [number, number, number],
+      a[0],
+      a[1],
+      b[1],
+      b[0],
     ],
     rail,
     treads,
