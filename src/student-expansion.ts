@@ -294,7 +294,7 @@ function nest(n: Build) {
     ["b", 0.092, 0.113, 0.112],
     ["y", 3.16, 1.895, 0.17],
     ["g", 1.046, 1.142, 1.107],
-  ] as [string, number, number, number][]) {
+  ] satisfies [string, number, number, number][]) {
     const tile = t.broadloom.clone();
     tile.color.setRGB(r, g, b);
     carpet[shade] = tile;
@@ -710,7 +710,7 @@ export function expansion(b: Build, world: World) {
     [-23.529, -146.993, nestLevel, "in the Nest"],
     [-26.868, -178.375, upperNorth, "by Black & Gold"],
     [-40.513, -197.438, upperNorth, "above the PAC atrium"],
-  ] as [number, number, number, string][])
+  ] satisfies [number, number, number, string][])
     world.actions.push({
       building: "SLC",
       x,

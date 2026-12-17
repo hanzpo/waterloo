@@ -166,7 +166,7 @@ export function panelCache(
       const image = create();
       map.image = image;
       map.needsUpdate = true;
-      entry = { area: image.width * image.height } as Entry;
+      entry = { area: image.width * image.height, frame };
       pixels += entry.area;
       map.addEventListener("dispose", drop);
     } else if (entry.frame === frame) return;

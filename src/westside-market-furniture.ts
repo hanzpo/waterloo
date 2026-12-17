@@ -151,7 +151,7 @@ function patio(g: MarketKit) {
     [-16.47, 138.38, false],
     [-10.98, 138.38, false],
     [-6.68, 138.38, true],
-  ] as [number, number, boolean][]) {
+  ] satisfies [number, number, boolean][]) {
     g.block(x - 0.09, z - 0.09, x + 0.09, z + 0.09, 0.018, 0.765, black);
     g.block(
       x - 0.457,

@@ -68,7 +68,7 @@ export function northStudyRooms(b: Build) {
     [-38.258, "3229"],
     [-42.315, "3231"],
     [-44.359, "3233"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     plaque(b, x, 1.471, -93.127, PI, n, "Study room");
     desk(b, x, -91.145, 1.392, side, 2, 0xdac5ae);
     whiteboard(b, x, -89.506, PI, 1.52);

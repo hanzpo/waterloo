@@ -23,53 +23,73 @@ function shopfronts(file = "TownSquare-shopfronts") {
 }
 
 const surfaces: Record<string, [string, number, number, number]> = {
-  "plaza sand": ["path", 1.293, 1.271, 1.234] as [
+  "plaza sand": ["path", 1.293, 1.271, 1.234] satisfies [
     string,
     number,
     number,
     number,
   ],
-  "rose piers": ["stone", 1.58, 0.83, 0.827] as [
+  "rose piers": ["stone", 1.58, 0.83, 0.827] satisfies [
     string,
     number,
     number,
     number,
   ],
-  "buff screen": ["stone", 2.03, 1.916, 1.782] as [
+  "buff screen": ["stone", 2.03, 1.916, 1.782] satisfies [
     string,
     number,
     number,
     number,
   ],
-  "warm stone": ["stone", 1.73, 1.61, 1.5] as [string, number, number, number],
-  "ash veneer": ["wood", 1.06, 0.55, 0.263] as [string, number, number, number],
-  "pew oak": ["wood", 1.62, 1.25, 0.905] as [string, number, number, number],
-  "panel oak": ["wood", 0.618, 0.357, 0.213] as [
+  "warm stone": ["stone", 1.73, 1.61, 1.5] satisfies [
     string,
     number,
     number,
     number,
   ],
-  terrazzo: ["pebbled", 2.471, 2.329, 2.069] as [
+  "ash veneer": ["wood", 1.06, 0.55, 0.263] satisfies [
     string,
     number,
     number,
     number,
   ],
-  limestone: ["stone", 2.08, 1.75, 1.254] as [string, number, number, number],
-  "oak counter": ["wood", 0.704, 0.482, 0.311] as [
+  "pew oak": ["wood", 1.62, 1.25, 0.905] satisfies [
     string,
     number,
     number,
     number,
   ],
-  "corten steel": ["stone", 0.646, 0.261, 0.144] as [
+  "panel oak": ["wood", 0.618, 0.357, 0.213] satisfies [
     string,
     number,
     number,
     number,
   ],
-  "weathering steel": ["stone", 0.529, 0.213, 0.149] as [
+  terrazzo: ["pebbled", 2.471, 2.329, 2.069] satisfies [
+    string,
+    number,
+    number,
+    number,
+  ],
+  limestone: ["stone", 2.08, 1.75, 1.254] satisfies [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "oak counter": ["wood", 0.704, 0.482, 0.311] satisfies [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "corten steel": ["stone", 0.646, 0.261, 0.144] satisfies [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "weathering steel": ["stone", 0.529, 0.213, 0.149] satisfies [
     string,
     number,
     number,

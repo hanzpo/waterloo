@@ -344,11 +344,16 @@ export function trafficPlan({
       Math.max(0, 2 * comfort * free + lead * lead * (comfort / 3.5)),
     );
   }
-  function watch(car: LoopVehicle, others: LoopVehicle[], seen: Seen[]) {
+  interface Sight {
+    safe: number;
+    blocker: LoopVehicle | Seen | null;
+    urgent: boolean;
+  }
+  function watch(car: LoopVehicle, others: LoopVehicle[], seen: Seen[]): Sight {
     const { lane: track } = car,
       dir = track.dir;
     let safe = Infinity,
-      blocker = null as LoopVehicle | Seen | null,
+      blocker: LoopVehicle | Seen | null = null,
       urgent = false;
     const look = Math.max(20, (car.v * car.v) / (2 * comfort) + 16);
     const centreLat = laneOffset + car.offset;
@@ -440,7 +445,6 @@ export function trafficPlan({
     }
     return true;
   }
-  type Sight = ReturnType<typeof watch>;
   interface Intent extends Sight {
     goal: number;
     waiting?: number | undefined;

@@ -22,7 +22,7 @@ export const arcadeDoors = (
     ["bbq", 769.93, arcadeFrontZ, 0, 1.129, 0x192c29],
     ["bbq", 774.79, arcadeFrontZ, 0, 1.129, 0x192c29],
     ["bbq", 780.42, arcadeFrontZ, 0, 1.921, 0x293c37],
-  ] as [string, number, number, number, number, number][]
+  ] satisfies [string, number, number, number, number, number][]
 ).map(([id, x, z, a, width, finish]) => ({
   ...grid.door(id, x, z, a, width, arcadeRooms[id][2]),
   kind: "shop",

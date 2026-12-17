@@ -278,7 +278,7 @@ export function marsland(lot: Lot) {
   for (const [x, number] of [
     [11.02, "n136"],
     [35.21, "n140"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     shop.panel(x, x + 1.59, 0.03, 2.82, "entry", 0.076);
     shop.panel(x + 0.22, x + 1.38, 2.95, 3.48, number, 0.09);
   }

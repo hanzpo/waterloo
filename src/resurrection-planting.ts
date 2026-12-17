@@ -111,7 +111,7 @@ export function resurrectionPlanting(
     ["j", 1.54, [0.94, 0.91, 0.89]],
     ["b", 1.23, [1.44, 1.19, 1.08]],
     ["r", 1.34, [3.577, 0.384, 0.683]],
-  ] as [string, number, number[]][]) {
+  ] satisfies [string, number, number[]][]) {
     const material = (hazel.scene as SceneMesh).material.clone();
     material.color.setRGB(...(rgb as [number, number, number]));
     material.emissiveMap = material.map;

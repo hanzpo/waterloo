@@ -849,7 +849,7 @@ export class Ragdoll {
       for (const [k, end] of [
         [0, bar.p],
         [3, bar.q],
-      ] as [number, Vector3][]) {
+      ] satisfies [number, Vector3][]) {
         this.aim(bar.i, end);
         ends[n * 6 + k] = at[j] + ox * size;
         ends[n * 6 + k + 1] = at[j + 1] + oy * size;

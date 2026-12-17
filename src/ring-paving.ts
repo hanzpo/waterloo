@@ -59,7 +59,7 @@ function markings() {
     for (const [x, text] of [
       [64, "BUS"],
       [192, "ONLY"],
-    ] as [number, string][])
+    ] satisfies [number, string][])
       g.fillText(text, x, 74, 116);
     g.fillStyle = "#f5efe1";
     g.fillRect(4, 132, 120, 120);

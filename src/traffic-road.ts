@@ -147,7 +147,7 @@ interface Lane {
   crossings: { u: number; half: number }[];
 }
 
-export function lane(road: ReturnType<typeof ringRoad>, dir: number) {
+export function lane(road: ReturnType<typeof ringRoad>, dir: number): Lane {
   const { length: L } = road;
   const station = (u: number) => (dir > 0 ? mod(u, L) : mod(-u, L));
   return {
@@ -163,5 +163,6 @@ export function lane(road: ReturnType<typeof ringRoad>, dir: number) {
         side = laneOffset + offset;
       return { x: p.x - fz * side, z: p.z + fx * side, fx, fz };
     },
-  } as Lane;
+    crossings: [],
+  };
 }

@@ -154,7 +154,7 @@ const leaf = (
     y: room.y,
     name: room.name,
     swing: facing ? 1 : -1,
-  }) as Leaf;
+  }) satisfies Leaf;
 export const qLectureDoors = [
   ...qHalls.flatMap((r) =>
     r.entries.map((s, i) => leaf(r, s, true, i ? -1 : 1)),

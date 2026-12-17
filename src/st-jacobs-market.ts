@@ -866,7 +866,7 @@ function peddlersVillage(m: FrontageMesh, block: number[]) {
   for (const [f, start, finish] of [
     [north, w - wing, w],
     [south, wing, 0],
-  ] as [Frontage, number, number][]) {
+  ] satisfies [Frontage, number, number][]) {
     const a = f.point(start),
       b = f.point(finish);
     const u = start < finish ? a : b,
@@ -962,17 +962,17 @@ function peddlersVillage(m: FrontageMesh, block: number[]) {
 }
 
 const blocks = {
-  "3_-11": [3331878743, peddlersVillage, "Peddler’s Village"] as [
+  "3_-11": [3331878743, peddlersVillage, "Peddler’s Village"] satisfies [
     number,
     (m: FrontageMesh, block: number[]) => void,
     string,
   ],
-  "2_-12": [2735050947, marketTent, "Market Tent"] as [
+  "2_-12": [2735050947, marketTent, "Market Tent"] satisfies [
     number,
     (m: FrontageMesh) => void,
     string,
   ],
-  "2_-11": [2928370375, hall, "Market Building"] as [
+  "2_-11": [2928370375, hall, "Market Building"] satisfies [
     number,
     (m: FrontageMesh) => void,
     string,
@@ -1009,6 +1009,6 @@ export function stJacobsMarket(
   mesh.rotation.y = -0.613;
   mesh.position.set(1198.65, 0, -4355.85);
   for (const [x, z, u, v, ...range] of walls)
-    edges.push([...world(x, z), ...world(u, v), ...range] as Edge);
+    edges.push([...world(x, z), ...world(u, v), ...range] satisfies Edge);
   return { ...data, b: data.b.filter((row) => row !== block) };
 }

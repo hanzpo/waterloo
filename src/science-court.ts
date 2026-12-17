@@ -480,7 +480,7 @@ function details(b: Build) {
           [157, "#a71522"],
           [150, "#f9f6f3"],
           [142, "#a51621"],
-        ] as [number, string][]) {
+        ] satisfies [number, string][]) {
           g.beginPath();
           for (let i = 0; i < 8; i++) {
             const ang = PI * (0.125 + i * 0.25);

@@ -31,14 +31,14 @@ const surfaces: Record<
   string,
   [string, number, number, number, number, number]
 > = {
-  "South • Ironspot": ["ironspot", 0.924, 0.738, 0.711, 0.354, 0.873] as [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
+  "South • Ironspot": [
+    "ironspot",
+    0.924,
+    0.738,
+    0.711,
+    0.354,
+    0.873,
+  ] satisfies [string, number, number, number, number, number],
   "South • prefinished fascia": [
     "pebbled",
     4.421,
@@ -46,8 +46,48 @@ const surfaces: Record<
     5.572,
     0.051,
     0.686,
-  ] as [string, number, number, number, number, number],
-  "South • exposed aggregate": ["pebbled", 2.11, 2.394, 2.69, 0.346, 0.807] as [
+  ] satisfies [string, number, number, number, number, number],
+  "South • exposed aggregate": [
+    "pebbled",
+    2.11,
+    2.394,
+    2.69,
+    0.346,
+    0.807,
+  ] satisfies [string, number, number, number, number, number],
+  "South • red quarry": [
+    "terrazzo",
+    1.13,
+    0.622,
+    0.451,
+    0.045,
+    0.351,
+  ] satisfies [string, number, number, number, number, number],
+  "South • contract vinyl": [
+    "terrazzo",
+    2.137,
+    2.486,
+    2.946,
+    0.026,
+    0.361,
+  ] satisfies [string, number, number, number, number, number],
+  "South • white vinyl": [
+    "terrazzo",
+    2.617,
+    3.396,
+    4.251,
+    0.013,
+    0.366,
+  ] satisfies [string, number, number, number, number, number],
+  "South • limestone": [
+    "terrazzo",
+    1.964,
+    2.221,
+    2.571,
+    0.041,
+    0.343,
+  ] satisfies [string, number, number, number, number, number],
+  "South • cedar seat": ["wood", 1.36, 1.102, 0.764, 0.24, 0.476] satisfies [
     string,
     number,
     number,
@@ -55,7 +95,7 @@ const surfaces: Record<
     number,
     number,
   ],
-  "South • red quarry": ["terrazzo", 1.13, 0.622, 0.451, 0.045, 0.351] as [
+  "South • birch ply": ["wood", 1.77, 2.09, 2.082, 0.137, 0.491] satisfies [
     string,
     number,
     number,
@@ -63,7 +103,7 @@ const surfaces: Record<
     number,
     number,
   ],
-  "South • contract vinyl": ["terrazzo", 2.137, 2.486, 2.946, 0.026, 0.361] as [
+  "South • table grain": ["wood", 1.129, 1.24, 1.341, 0.098, 0.508] satisfies [
     string,
     number,
     number,
@@ -71,7 +111,7 @@ const surfaces: Record<
     number,
     number,
   ],
-  "South • white vinyl": ["terrazzo", 2.617, 3.396, 4.251, 0.013, 0.366] as [
+  "South • maple strip": ["wood", 1.784, 1.965, 1.737, 0.072, 0.41] satisfies [
     string,
     number,
     number,
@@ -79,7 +119,15 @@ const surfaces: Record<
     number,
     number,
   ],
-  "South • limestone": ["terrazzo", 1.964, 2.221, 2.571, 0.041, 0.343] as [
+  "South • grey check": [
+    "broadloom",
+    0.506,
+    0.542,
+    0.57,
+    0.111,
+    0.886,
+  ] satisfies [string, number, number, number, number, number],
+  "South • walnut": ["wood", 0.853, 0.814, 0.836, 0.145, 0.537] satisfies [
     string,
     number,
     number,
@@ -87,7 +135,7 @@ const surfaces: Record<
     number,
     number,
   ],
-  "South • cedar seat": ["wood", 1.36, 1.102, 0.764, 0.24, 0.476] as [
+  "South • membrane": ["pebbled", 1.064, 1.274, 1.49, 0.432, 0.811] satisfies [
     string,
     number,
     number,
@@ -95,55 +143,7 @@ const surfaces: Record<
     number,
     number,
   ],
-  "South • birch ply": ["wood", 1.77, 2.09, 2.082, 0.137, 0.491] as [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-  "South • table grain": ["wood", 1.129, 1.24, 1.341, 0.098, 0.508] as [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-  "South • maple strip": ["wood", 1.784, 1.965, 1.737, 0.072, 0.41] as [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-  "South • grey check": ["broadloom", 0.506, 0.542, 0.57, 0.111, 0.886] as [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-  "South • walnut": ["wood", 0.853, 0.814, 0.836, 0.145, 0.537] as [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-  "South • membrane": ["pebbled", 1.064, 1.274, 1.49, 0.432, 0.811] as [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-  "South • felt cap": ["pebbled", 3.723, 4.112, 4.686, 0.126, 0.787] as [
+  "South • felt cap": ["pebbled", 3.723, 4.112, 4.686, 0.126, 0.787] satisfies [
     string,
     number,
     number,

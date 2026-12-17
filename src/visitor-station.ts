@@ -229,7 +229,7 @@ function roof(mesh: FrontageMesh) {
     [northFace, bay - east, bay - west],
     [eastFace, -4.4, 4.4],
     [westFace, -2.12, 6.68],
-  ] as [Frontage, number, number][]) {
+  ] satisfies [Frontage, number, number][]) {
     hip(mesh, f, l, r);
     if (f === westFace) {
       f.panel(2.12, r, soffit, eave, "beam");

@@ -458,7 +458,7 @@ function tathamSigns(b: Build) {
       2.172,
       ["J.G. HAGEY HALL", "OF THE HUMANITIES", "HUMANITIES THEATRE"],
     ],
-  ] as [number, number, number, number, string[]][]) {
+  ] satisfies [number, number, number, number, string[]][]) {
     for (const offset of [0, Math.PI]) {
       const rot = a + offset;
       b.panel(

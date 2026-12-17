@@ -107,7 +107,7 @@ export function station(
         for (const [name, x] of [
           ["ion", w * 0.092],
           ["GRT", w * 0.91],
-        ] as [string, number][]) {
+        ] satisfies [string, number][]) {
           g.strokeText(name, x, 69, 123);
           g.fillStyle = "#0064a8";
           g.fillText(name, x, 69, 123);
@@ -172,7 +172,7 @@ export function station(
     [60.837, 60.837, 0.068],
     [64.935, 65.421, 0.312, true],
     [70.871, 70.871, 0.144, true],
-  ] as [number, number, number, boolean?][])
+  ] satisfies [number, number, number, boolean?][])
     platform.add(point(from), point(to), r, !low);
   for (const u of [20.117, 24.167])
     platform.add(point(u, -1.036), point(u, 1.036), 0.031);

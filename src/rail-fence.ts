@@ -75,7 +75,7 @@ export function railFenceRuns(
   for (const [side, line] of [
     [-1, lines[0]],
     [1, lines[1]],
-  ] as [number, ReturnType<typeof railLine>][]) {
+  ] satisfies [number, ReturnType<typeof railLine>][]) {
     const samples: {
       d: number;
       bed: number;

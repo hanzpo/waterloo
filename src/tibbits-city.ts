@@ -61,7 +61,7 @@ export function tibbitsParking(colors: number[]) {
     [2372.26, 101.62, 0.002, [3, 8]],
     [2372.26, 112.8, 0.007, [2, 4, 6, 9]],
     [2372.26, 118.27, 0.007, [1, 10, 11]],
-  ] as [number, number, number, number[]][]) {
+  ] satisfies [number, number, number, number[]][]) {
     for (const bay of row) {
       const offset = (bay + 0.5) * 2.74;
       const angle = (i % 5 < 2 ? Math.PI : 0) - Math.atan(slope);

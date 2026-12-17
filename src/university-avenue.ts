@@ -75,7 +75,7 @@ export function universityRoad(
   for (const [edge, side, cut] of [
     [north, 1, 10],
     [south, -1, 9],
-  ] as [number[][], number, number][]) {
+  ] satisfies [number[][], number, number][]) {
     curb(edge.slice(0, cut), side);
     curb(edge.slice(cut), side);
   }

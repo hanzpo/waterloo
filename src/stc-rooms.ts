@@ -121,7 +121,7 @@ export const labs = [
     tables: [
       [36.737, 64.04, 5.58, 1.571, 0, "island"],
       [36.737, 68.576, 5.58, 1.571, 0, "island"],
-    ] as [number, number, number, number, number, string][],
+    ] satisfies [number, number, number, number, number, string][],
   },
   {
     name: "4029",
@@ -142,7 +142,7 @@ export const labs = [
     tables: [
       [5.174, 61.385, 6.824, 0.71, 0, "service"],
       single(68.561, 4.722, 6.73),
-    ] as [
+    ] satisfies [
       [number, number, number, number, number, string],
       (string | number)[],
     ],
@@ -202,7 +202,7 @@ export const fixtures = [
       [31.978, 66.267, 2.463, 0.668, Math.PI / 2, "service"],
       [39.116, 78.311, 2.347, 0.684, 0, "service"],
       [14.496, 66.397, 6.839, 0.758, Math.PI / 2, "service"],
-    ] as [number, number, number, number, number, string][],
+    ] satisfies [number, number, number, number, number, string][],
   },
   {
     y: fourth,
@@ -214,7 +214,7 @@ export const fixtures = [
       [1.437, 62.886, 2.214, 0.795, Math.PI / 2, "service"],
       [6.238, 70.624, 8.397, 0.748, 0, "service"],
       [26.307, 83.374, 4.101, 0.701, 0, "service"],
-    ] as [number, number, number, number, number, string][],
+    ] satisfies [number, number, number, number, number, string][],
   },
   {
     y: fifth,
@@ -225,7 +225,7 @@ export const fixtures = [
       [38.164, 79.664, 6.937, 0.776, Math.PI / 2, "service"],
       [35.61, 83.231, 3.913, 0.729, 0, "service"],
       [35.13, 65.504, 4.275, 0.781, 0, "service"],
-    ] as [number, number, number, number, number, string][],
+    ] satisfies [number, number, number, number, number, string][],
   },
 ];
 export const workBays = [...labs, ...fixtures];

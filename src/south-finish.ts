@@ -65,119 +65,119 @@ function pathPavers(textures: Record<string, MeshStandardMaterial>) {
 // Keeping the aggregate in register on both sides of the lines makes
 // the underlying texture visible through the faded areas of the paint.
 const ground: Record<string, [string, number, number, number, number]> = {
-  cedar: ["wood", 0.91, 0.873, 0.763, 0.372] as [
+  cedar: ["wood", 0.91, 0.873, 0.763, 0.372] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  road: ["road", 1.17, 1.14, 1.16, 0.38] as [
+  road: ["road", 1.17, 1.14, 1.16, 0.38] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  parking: ["road", 1.518, 1.432, 1.417, 0.37] as [
+  parking: ["road", 1.518, 1.432, 1.417, 0.37] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  "dark roll": ["road", 0.833, 0.812, 0.854, 0.413] as [
+  "dark roll": ["road", 0.833, 0.812, 0.854, 0.413] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  kerb: ["stone", 2.496, 2.482, 2.863, 0.216] as [
+  kerb: ["stone", 2.496, 2.482, 2.863, 0.216] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  concrete: ["pebbled", 2.954, 3.112, 3.731, 0.26] as [
+  concrete: ["pebbled", 2.954, 3.112, 3.731, 0.26] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  island: ["pebbled", 2.395, 2.43, 2.965, 0.277] as [
+  island: ["pebbled", 2.395, 2.43, 2.965, 0.277] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  cycleway: ["path", 1.39, 1.39, 1.48, 0.228] as [
+  cycleway: ["path", 1.39, 1.39, 1.48, 0.228] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  walk: ["path", 1.64, 1.789, 1.967, 0.451] as [
+  walk: ["path", 1.64, 1.789, 1.967, 0.451] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  formwork: ["pebbled", 2.46, 2.559, 3.028, 0.375] as [
+  formwork: ["pebbled", 2.46, 2.559, 3.028, 0.375] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  stone: ["pebbled", 2.974, 2.851, 2.871, 0.379] as [
+  stone: ["pebbled", 2.974, 2.851, 2.871, 0.379] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  quarried: ["stone", 2.738, 2.782, 3.072, 0.356] as [
+  quarried: ["stone", 2.738, 2.782, 3.072, 0.356] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  split: ["stone", 1.731, 1.662, 1.842, 0.294] as [
+  split: ["stone", 1.731, 1.662, 1.842, 0.294] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  square: ["herring", 4.74, 5.23, 6.49, 0.351] as [
+  square: ["herring", 4.74, 5.23, 6.49, 0.351] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  gneiss: ["streambed", 1.104, 1.098, 1.08, 0.63] as [
+  gneiss: ["streambed", 1.104, 1.098, 1.08, 0.63] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  bed: ["humus", 0.823, 0.772, 0.761, 0.596] as [
+  bed: ["humus", 0.823, 0.772, 0.761, 0.596] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  rough: ["streambed", 1.66, 1.78, 1.853, 0.545] as [
+  rough: ["streambed", 1.66, 1.78, 1.853, 0.545] satisfies [
     string,
     number,
     number,

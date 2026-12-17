@@ -613,7 +613,7 @@ function imprint(b: Build) {
       [151, 114, "#993e34", "MARKET", 0.028],
       [261, 127, "#436a68", "STUDY", 0.072],
       [379, 118, "#d0b84c", "WUSA", 0],
-    ] as [number, number, string, string, number][]) {
+    ] satisfies [number, number, string, string, number][]) {
       g.save();
       g.translate(x, y);
       g.rotate(r);
@@ -760,7 +760,7 @@ export function lowerAtrium(
   for (const [x, z, a, c, text] of [
     [-2.139, -43.212, 0.411, "#efbd22", "WUSA"],
     [1.903, -37.841, -0.655, "#353431", "Cᴰ"],
-  ] as [number, number, number, string, string][]) {
+  ] satisfies [number, number, number, string, string][]) {
     b.box(x, 0.974, z, 0.693, 1.639, 0.071, frame, a);
     b.box(x, 0.072, z, 0.854, 0.091, 0.39, frame, a);
     b.walls.add([x, z], [x, z], 0.347, false);

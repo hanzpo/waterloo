@@ -221,7 +221,7 @@ export function studyRug() {
       [41, 324, 25, "#e2c7a7"],
       [295, 329, 44, "#c2ab94"],
       [357, 275, 16, "#baa288"],
-    ] as [number, number, number, string][]) {
+    ] satisfies [number, number, number, string][]) {
       g.fillStyle = tone;
       g.fillRect(i, j, span, span);
       if (span < 37) continue;

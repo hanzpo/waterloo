@@ -187,7 +187,7 @@ class Solid {
     for (const [c, t] of [
       [a, r],
       [b, s],
-    ] as [Point, number][])
+    ] satisfies [Point, number][])
       for (let i = 0; i < sides; i++) {
         const k = (i / sides) * Math.PI * 2;
         const p = Math.cos(k) * t,

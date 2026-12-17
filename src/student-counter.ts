@@ -37,7 +37,7 @@ function food(
       [0.797, "#894526"],
       [0.722, "#db8e42"],
       [0.256, "#eedbc5"],
-    ] as [number, string][]) {
+    ] satisfies [number, string][]) {
       g.fillStyle = c;
       g.beginPath();
       g.arc(0, 0, d, 0, 2 * PI);
