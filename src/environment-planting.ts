@@ -1,4 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
+import type { BikePose } from "./types.ts";
 import { axes } from "./plan.ts";
 import { site } from "./environment-grade.ts";
 
@@ -111,7 +112,7 @@ export const campusRacks: [number, number, number, number[]][] = [
 const paint = [
   0x363734, 0x285284, 0x5c2935, 0xaab1ac, 0x232525, 0x802e2a, 0x7e9d27,
 ];
-export function environmentBikes() {
+export function environmentBikes(): BikePose[] {
   return campusRacks.flatMap(([x, z, a, slots], i) => {
     const { point } = axes(x, z, a);
     return slots.map((j) => {

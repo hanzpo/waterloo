@@ -34,6 +34,16 @@ export type SceneMesh = Mesh<BufferGeometry, MeshStandardMaterial> &
 
 export type Point = [x: number, z: number];
 
+export type BikePose = [
+  x: number,
+  z: number,
+  angle: number,
+  scale: number,
+  paint: number,
+  y: number,
+  normal: Vector3,
+];
+
 export type TreeSpot = [
   x: number,
   z: number,

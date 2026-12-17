@@ -1,4 +1,5 @@
 import { Vector3, Matrix4, Quaternion } from "three";
+import type { BikePose } from "./types.ts";
 import { gardenGrade as grade } from "./rock-court-grade.ts";
 
 // Wheel stands at MC return around the projecting corner column. A short
@@ -36,7 +37,7 @@ const cycles = [
 
 // Place the centre midway between the two wheel contacts. Avoid a floating
 // tyre where the rack crosses a change of slope.
-export function courtBikePoses() {
+export function courtBikePoses(): BikePose[] {
   return cycles.map(([x, z, a, scale, paint]) => {
     const wheel = 0.583 * scale;
     const u = Math.sin(a),

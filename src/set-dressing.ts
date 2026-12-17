@@ -399,7 +399,7 @@ export function dress(world: World, models: GLTF[]) {
     ...physicsBikePoses(),
     ...courtBikePoses(),
     ...environmentBikes(),
-  ] as [number, number, number, number, number, number, T.Vector3][]) {
+  ]) {
     const slope = new T.Matrix4().makeRotationFromQuaternion(
       new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), normal),
     );
