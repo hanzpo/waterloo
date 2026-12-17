@@ -48,7 +48,28 @@ interface Cut {
   left: boolean;
   duration: number;
 }
-const noAction = {
+interface Act {
+  turn: number;
+  facing: number;
+  start: number;
+  plant: number;
+  sent: boolean;
+  end: number;
+  left: boolean;
+  entry: number;
+  auto: boolean;
+  to: Athlete | null;
+  running: boolean;
+  cue: number;
+  delay: number;
+  half: number;
+  error: number | null;
+  bank: boolean;
+  dx: number;
+  dz: number;
+  points: number;
+}
+const noAction: Act = {
   // The turn to the basket or to the receiver.
   turn: 0,
   facing: 0,
@@ -61,19 +82,18 @@ const noAction = {
   entry: 0,
   auto: false,
   // A pass.
-  to: null as Athlete | null,
+  to: null,
   running: false,
   // A shot. The error is null until the player lets go.
   cue: 0,
   delay: 0,
   half: 0,
-  error: null as number | null,
+  error: null,
   bank: false,
   dx: 0,
   dz: 0,
   points: 2,
 };
-type Act = typeof noAction;
 const act = (part: Partial<Act>): Act => ({ ...noAction, ...part });
 
 export interface Athlete extends Runner, Dribbler, Wish {
@@ -1638,7 +1658,7 @@ export class PickupGame {
         q.seq,
         ...((q.moving
           ? [round(q.stride), round(q.heading), round(speedOf(q))]
-          : []) as [number?, number?, number?]),
+          : []) satisfies [number?, number?, number?]),
       ]),
     };
   }

@@ -138,18 +138,15 @@ const iqcDoors = (
     [-32.013, -39.691, PI / 2, 2.075, "1103A", -1],
     [-40.09, -40.689, 0, 2.183, "1103", -1],
   ] as [number, number, number, number, string, number][]
-).map(
-  ([x, z, angle, width, name, hinge]) =>
-    ({
-      x,
-      z,
-      angle,
-      width,
-      name,
-      hinge,
-      y: g,
-    }) as IqcDoor,
-);
+).map(([x, z, angle, width, name, hinge]): IqcDoor => ({
+  x,
+  z,
+  angle,
+  width,
+  name,
+  hinge,
+  y: g,
+}));
 export const qDoors = [
   ...(
     [

@@ -482,7 +482,7 @@ export function stjFinish(
     const red = name === "St Jerome • russet";
     const wall = tx.brick.clone();
     wall.color.setRGB(
-      ...((red ? [1.23, 0.98, 1.14] : [0.966, 1.307, 1.287]) as [
+      ...((red ? [1.23, 0.98, 1.14] : [0.966, 1.307, 1.287]) satisfies [
         number,
         number,
         number,
