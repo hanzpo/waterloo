@@ -203,6 +203,8 @@ export interface Frontage {
   length: number;
 }
 
+type RoofPoint = number[] | [x: number, z: number, kind?: string];
+
 export interface FrontageMesh {
   wall(
     a: number[],
@@ -213,7 +215,7 @@ export interface FrontageMesh {
     tint?: number,
     v?: number,
   ): void;
-  cap(ring: number[][], y: number, skin?: Skin, tint?: number): void;
+  cap(ring: RoofPoint[], y: number, skin?: Skin, tint?: number): void;
   face(a: number[], b: number[]): Frontage;
   collision(
     a: number[],
@@ -341,7 +343,7 @@ export function frontageMesh(
   }
 
   function cap(
-    ring: number[][],
+    ring: RoofPoint[],
     y: number,
     skin: Skin = "roof",
     tint?: number,

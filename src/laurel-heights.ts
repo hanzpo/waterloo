@@ -363,7 +363,7 @@ function library(f: Frontage, kind: string) {
 function shell(m: FrontageMesh) {
   const tops = new Map<string, number>();
   for (const [y, ring] of roofs) {
-    m.cap(ring as number[][], y);
+    m.cap(ring, y);
     for (let i = 0; i < ring.length; ++i) {
       const [x, z] = ring[i],
         [u, v] = ring[(i + 1) % ring.length];
