@@ -1,4 +1,4 @@
-import * as entrypoint from "./worker/index.js" with { type: "cf-worker" };
+import * as entrypoint from "./worker/index.ts" with { type: "cf-worker" };
 import { defineConfig, exports } from "cf/config";
 export default defineConfig({
   worker: {

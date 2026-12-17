@@ -157,7 +157,7 @@ class Network:
                       interline(9, 13), thirteen,
                       toward, erbsville.south, b13, erbsville.north, away,
                       lake, interline(13, 19), up)
-        ring = json.loads(subprocess.check_output(["node", "scripts/grt-ring.mjs"]))
+        ring = json.loads(subprocess.check_output(["node", "scripts/grt-ring.ts"]))
         for outward, inward, code, label, terminus in [
                 (190039, 190041, "19A", "St. Jacobs Market", 3833),
                 (190040, 190042, "19B", "Northfield", 3323)]:

@@ -1,7 +1,7 @@
 """Interior fittings registered to MC 01–05."""
 def lights():
     # Recessed 2 by 4 troffers in the two older teaching bays. Centres
-    # follow firstClasses in src/mc-classrooms.js, at the lower ceiling.
+    # follow firstClasses in src/mc-classrooms.ts, at the lower ceiling.
     for x in [-4.25,-1.42,1.42,4.25]:
         for v in [1.549,3.935,6.324,8.715]:
             yield (47.8615-x,1.529,-115.66-v,5.922,.279,.831)
