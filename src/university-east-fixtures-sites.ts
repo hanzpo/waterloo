@@ -1,3 +1,4 @@
+import type { Site } from "./king-university-fixtures.ts";
 // 2018 CanElevation poles, corrected to the 2024 sidewalks. The last two
 // ordinates are the top of timber and the luminaire height, where present.
 export const hydro = [
@@ -53,11 +54,7 @@ export const sites = {
         ["E", 1751.37, 181.98, 6.27, "regina"],
         ["S", 1745.3, 188.7, 5.82],
       ],
-    ] satisfies [
-      number[],
-      [string, number, number, number, string?],
-      [string, number, number, number, string?]?,
-    ][],
+    ] satisfies Site["supports"],
   },
   "5_0": {
     key: "universityWeber",
@@ -92,11 +89,7 @@ export const sites = {
         [2121.53, 191.81],
         ["E", 2121.08, 185.82, 6.32, "weber"],
       ],
-    ] satisfies [
-      number[],
-      [string, number, number, number, string?],
-      [string, number, number, number, string?]?,
-    ][],
+    ] satisfies Site["supports"],
   },
   "6_0": {
     key: "universityMarsland",
@@ -134,6 +127,6 @@ export const sites = {
         [2461.85, 179.28],
         ["E", 2460.99, 173.89, 5.95, "marsland"],
       ],
-    ] satisfies [number[], [string, number, number, number, string?]][],
+    ] satisfies Site["supports"],
   },
 };

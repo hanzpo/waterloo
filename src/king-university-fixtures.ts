@@ -243,9 +243,7 @@ export interface Site {
   end?: number;
   avenue: number;
   cross: number;
-  supports:
-    | [base: number[], ...booms: Boom[]][]
-    | [base: number[], first: Boom, second?: Boom][];
+  supports: [base: number[], ...booms: Boom[]][];
 }
 
 function junction(
@@ -262,13 +260,13 @@ function junction(
   for (const [[x, z, timber], ...booms] of site.supports) {
     const p = [x, z];
     if (!timber) {
-      const top = Math.max(...booms.map((boom) => boom![3])) + 0.83;
+      const top = Math.max(...booms.map((boom) => boom[3])) + 0.83;
       tube(g, p, -0.02, p, 0.14, 0.211, 0x969488, 8, 0.204);
       tube(g, p, 0.119, p, 0.22, 0.178, iron, 8);
       tube(g, p, 0.2, p, top, 0.134, "metal", 8, 0.084);
       g.collision(p, p, 0.18, -0.05, top);
     }
-    for (const [direction, u, v, y, blade, mode] of booms as Boom[]) {
+    for (const [direction, u, v, y, blade, mode] of booms) {
       const column = direction === "W" || direction === "E" ? 0 : 1;
       const angle = angles[direction as keyof typeof angles],
         nx = Math.cos(angle),
