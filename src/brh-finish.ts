@@ -25,18 +25,17 @@ function rubble(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillRect(0, 0, w, h);
   const nx = 10,
     ny = 14;
-  const points = Array.from({ length: nx * ny }, () => [
-    rand() * 0.86,
-    rand() * 0.86,
-    tones[Math.floor(rand() * tones.length)],
-  ]);
-  const at = (x: number, y: number): [number, number, string | number] => {
+  const points = Array.from(
+    { length: nx * ny },
+    (): [number, number, string] => [
+      rand() * 0.86,
+      rand() * 0.86,
+      tones[Math.floor(rand() * tones.length)],
+    ],
+  );
+  const at = (x: number, y: number): [number, number, string] => {
     const [u, v, color] = points[((x + nx) % nx) + nx * ((y + ny) % ny)];
-    return [
-      ((x + (u as number)) * w) / nx,
-      ((y + (v as number)) * h) / ny,
-      color,
-    ];
+    return [((x + u) * w) / nx, ((y + v) * h) / ny, color];
   };
   for (let j = -1; j <= ny; j++)
     for (let i = -1; i <= nx; i++) {
@@ -80,7 +79,7 @@ function rubble(g: CanvasRenderingContext2D, w: number, h: number) {
         s = v;
       }
       g.closePath();
-      g.fillStyle = color as string | CanvasGradient | CanvasPattern;
+      g.fillStyle = color;
       g.fill();
       g.lineWidth = 1.81;
       g.strokeStyle = "#4b3c3373";

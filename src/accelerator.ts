@@ -47,7 +47,7 @@ for (const rect of Object.values(images)) {
 const tone = [
   0xf3f4f5, 0xeaecef, 0xf6f3ef, 0xfafbfc, 0xe0e5e6, 0xffffff, 0xebeaea,
 ];
-const slab = [
+const slab: [number, number][] = [
   [-38.45, 20.96],
   [38.88, 20.96],
   [38.88, 19.63],
@@ -185,7 +185,7 @@ function groundFloor(mesh: FrontageMesh) {
     [10.69, 15.03, "brick"],
     [15.03, 31.64, "office"],
     [31.64, 34.95, "brick"],
-  ] as [number, number, string][])
+  ] satisfies [number, number, string][])
     wall(north, a, b, skin);
   north.stop(-34.98, 34.95);
   entrance(mesh, north, 2.32, 8.5, "entry");
@@ -198,7 +198,7 @@ function groundFloor(mesh: FrontageMesh) {
     [10.46, 15.09, "brick"],
     [15.09, 30.86, "office"],
     [30.86, 34.98, "brick"],
-  ] as [number, number, string][])
+  ] satisfies [number, number, string][])
     wall(south, a, b, skin);
   south.stop(-34.95, 34.98);
   wall(west, -18.05, -12.66, "office");
@@ -275,7 +275,7 @@ function shades(mesh: FrontageMesh, f: Frontage) {
 }
 
 function envelope(mesh: FrontageMesh) {
-  const outer = slab.map((p) => point(...(p as [number])));
+  const outer = slab.map((p) => point(...p));
   const inner = slab.map(([u, v]) =>
     point(u - Math.sign(u) * 0.246, v - Math.sign(v) * 0.246),
   );
@@ -386,9 +386,9 @@ function foreground(mesh: FrontageMesh) {
       [40.7, 19.13],
       [38.09, 17.97],
     ],
-  ])
+  ] satisfies [number, number][][])
     mesh.cap(
-      patch.map((p) => point(...(p as [number]))),
+      patch.map((p) => point(...p)),
       0.015,
       "stone",
     );

@@ -46,17 +46,14 @@ export function setBikeModel(gltf: GLTF, length: number) {
     .multiply(
       new T.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z),
     );
-  const node = (name: string) => root.getObjectByName(name);
+  const node = (name: string) => root.getObjectByName(name)!;
   const at = (name: string) =>
-    node(name)!
-      .getWorldPosition(new T.Vector3())
-      .applyMatrix4(frame!)
-      .toArray();
+    node(name).getWorldPosition(new T.Vector3()).applyMatrix4(frame!).toArray();
   const bar = node("handlebar");
   bikeLayout.pivot = at("handlebar");
   bikeLayout.axis = axisY
     .clone()
-    .applyQuaternion(bar!.getWorldQuaternion(new T.Quaternion()))
+    .applyQuaternion(bar.getWorldQuaternion(new T.Quaternion()))
     .normalize()
     .toArray();
   const crank = at("cranks");

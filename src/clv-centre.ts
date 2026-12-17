@@ -9,14 +9,14 @@ import { northTerraces, southTerraces } from "./clv-terraces.ts";
 import { villageLines } from "./clv-power.ts";
 import { lakeTrees } from "./clv-grounds.ts";
 
-export const lakeFrame = axes(...(plan.datum as [number, number, number]));
+export const lakeFrame = axes(...plan.datum);
 const { point, door } = lakeFrame;
 function xyz([u, y, v]: number[]) {
   const [x, z] = point(u, v);
   return [x, y, z];
 }
 const ramps = plan.climbs.map(([start, end, w]) =>
-  flight(xyz(start as number[]), xyz(end as number[]), w as number, 0),
+  flight(xyz(start), xyz(end), w, 0),
 );
 
 export const lakeDoors = plan.doors.map(([u, v, a, w, y]) => ({
@@ -52,7 +52,7 @@ export function lakeLevel(x: number, z: number, label = false) {
   return undefined;
 }
 
-function lettering(lines: string[], bg: string, fg: string | number) {
+function lettering(lines: string[], bg: string, fg: string) {
   return (g: CanvasRenderingContext2D, w: number, h: number) => {
     const row = h / lines.length;
     const directions = lines[0].includes("North Village");
@@ -76,8 +76,7 @@ function lettering(lines: string[], bg: string, fg: string | number) {
         }
       }
       if (monument && i === 1) font = 0.88;
-      g.fillStyle = (monument && i === lines.length - 1 ? "#f2d032" : fg) as
-        string | CanvasGradient | CanvasPattern;
+      g.fillStyle = monument && i === lines.length - 1 ? "#f2d032" : fg;
       g.font = "bold " + font * row + "px Arial";
       g.fillText(
         directions ? text.slice(1).trim() : text,

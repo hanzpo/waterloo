@@ -20,11 +20,11 @@ function stop(
     tint?: number;
     narrow?: boolean;
   } | null,
-  seat: number[] | null = roof ? [0, -0.292] : [0, 0],
+  seat: [number, number] | null = roof ? [0, -0.292] : [0, 0],
   bin?: number[],
 ) {
   const frame = axes(x, z, angle);
-  const bench = seat && axes(...frame.point(...(seat as [number])), angle);
+  const bench = seat && axes(...frame.point(...seat), angle);
   return { id, x, z, ...frame, roof, bench, bin };
 }
 
@@ -62,13 +62,13 @@ export const shelterGroups: Record<
       "Medical Centre bench",
       [stop(1034, ...atBoardwalk(-8.64, -551.94), east)],
     ],
-  ] as [string, ReturnType<typeof stop>[]][],
+  ] satisfies [string, ReturnType<typeof stop>[]][],
   "-8_6": [
     [
       "330 The Boardwalk bus shelter",
       [stop(3901, ...atBoardwalk(-8.304, -191.64), east, wide, [0, -0.356])],
     ],
-  ] as [string, ReturnType<typeof stop>[]][],
+  ] satisfies [string, ReturnType<typeof stop>[]][],
   "-8_3": [
     [
       "Ira Needles at Erb",
@@ -88,7 +88,7 @@ export const shelterGroups: Record<
       "Westside Marketplace east bench",
       [stop(3689, -3197.68, 1346.075, -1.47)],
     ],
-  ] as [string, ReturnType<typeof stop>[]][],
+  ] satisfies [string, ReturnType<typeof stop>[]][],
   "-8_2": [
     [
       "Brandenburg and Royal Beech shelters",
@@ -104,7 +104,7 @@ export const shelterGroups: Record<
         stop(3690, -2996.452, 947.295, -2.3089, short),
       ],
     ],
-  ] as [string, ReturnType<typeof stop>[]][],
+  ] satisfies [string, ReturnType<typeof stop>[]][],
   "-7_3": [
     [
       "Erb at Erbsville Court",
@@ -121,7 +121,7 @@ export const shelterGroups: Record<
         stop(3687, -2662.97, 1469.293, -0.04, long, undefined, [9.073, -0.827]),
       ],
     ],
-  ] as [string, ReturnType<typeof stop>[]][],
+  ] satisfies [string, ReturnType<typeof stop>[]][],
   "-9_-5": [
     [
       "Laurelwood at Erbsville",
@@ -137,13 +137,13 @@ export const shelterGroups: Record<
         ),
       ],
     ],
-  ] as [string, ReturnType<typeof stop>[]][],
+  ] satisfies [string, ReturnType<typeof stop>[]][],
   "-7_6": [
     [
       "Baker bench",
       [stop(3662, ...atBoardwalk(277.1, 23.88), boardwalkAngle + 0.289)],
     ],
-  ] as [string, ReturnType<typeof stop>[]][],
+  ] satisfies [string, ReturnType<typeof stop>[]][],
   "-7_7": [
     [
       "Countrystone bench",
@@ -155,16 +155,16 @@ export const shelterGroups: Record<
         ),
       ],
     ],
-  ] as [string, ReturnType<typeof stop>[]][],
+  ] satisfies [string, ReturnType<typeof stop>[]][],
   "-9_3": [
     [
       "Westside Marketplace west bench",
       [stop(3685, -3225.062, 1261.821, 1.464)],
     ],
-  ] as [string, ReturnType<typeof stop>[]][],
+  ] satisfies [string, ReturnType<typeof stop>[]][],
   "-8_1": [
     ["Erbsville Court path bench", [stop(3691, -2896.554, 757.402, -1.809)]],
-  ] as [string, ReturnType<typeof stop>[]][],
+  ] satisfies [string, ReturnType<typeof stop>[]][],
 };
 
 const streetStops: [string, ReturnType<typeof stop>[]][] = [

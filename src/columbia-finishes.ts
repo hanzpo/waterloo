@@ -6,77 +6,77 @@ import { canvas, texture, textures } from "./build.ts";
 // The geometry uses metre-based UVs for shared finishes and a separate
 // atlas for each block's printed panels, windows and fixed doors.
 const finishes: Record<string, [string, number, number, number, number]> = {
-  limestone: ["buff", 1.295, 1.307, 1.468, 0.193] as [
+  limestone: ["buff", 1.295, 1.307, 1.468, 0.193] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  fieldstone: ["ironspot", 2.293, 2.124, 2.092, 0.232] as [
+  fieldstone: ["ironspot", 2.293, 2.124, 2.092, 0.232] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  "graphite shingle": ["shingle", 0.616, 1.812, 3.916, 0.264] as [
+  "graphite shingle": ["shingle", 0.616, 1.812, 3.916, 0.264] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  "grey brick": ["buff", 0.467, 0.651, 0.839, 0.228] as [
+  "grey brick": ["buff", 0.467, 0.651, 0.839, 0.228] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  "red brick": ["brick", 1.337, 0.926, 0.861, 0.233] as [
+  "red brick": ["brick", 1.337, 0.926, 0.861, 0.233] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  "honey brick": ["buff", 0.983, 0.994, 0.881, 0.254] as [
+  "honey brick": ["buff", 0.983, 0.994, 0.881, 0.254] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  "buff brick": ["buff", 1.094, 1.214, 1.292, 0.235] as [
+  "buff brick": ["buff", 1.094, 1.214, 1.292, 0.235] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  roofing: ["shingle", 0.957, 2.538, 4.34, 0.318] as [
+  roofing: ["shingle", 0.957, 2.538, 4.34, 0.318] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  "mansard shake": ["shingle", 0.731, 1.933, 3.211, 0.387] as [
+  "mansard shake": ["shingle", 0.731, 1.933, 3.211, 0.387] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  splitface: ["ironspot", 2.336, 2.766, 3.185, 0.195] as [
+  splitface: ["ironspot", 2.336, 2.766, 3.185, 0.195] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  "cream stucco": ["pebbled", 4.354, 4.197, 3.872, 0.096] as [
+  "cream stucco": ["pebbled", 4.354, 4.197, 3.872, 0.096] satisfies [
     string,
     number,
     number,

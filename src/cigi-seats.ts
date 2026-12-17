@@ -1,6 +1,7 @@
 import { cigi } from "./cigi-floor.ts";
 
-const seats: (number | boolean)[][] = [];
+const seats: [u: number, v: number, angle: number, y: number, rear: boolean][] =
+  [];
 function chair(u: number, v: number, angle: number, y: number, rear = false) {
   seats.push([u, v, angle, y, rear]);
 }
@@ -62,16 +63,16 @@ export function cigiSeatNear(x: number, z: number, y: number) {
     let best = 1.215;
     for (let i = 0; i < seats.length; i++) {
       const [a, b, angle, floor, rear] = seats[i];
-      if (Math.abs(y - (floor as number)) > 0.06) continue;
-      const dx = u - (a as number),
-        dz = v - (b as number);
+      if (Math.abs(y - floor) > 0.06) continue;
+      const dx = u - a,
+        dz = v - b;
       const d = dx * dx + dz * dz;
       if (d >= best) continue;
       const front = angle === 0 ? dz : angle === Math.PI ? -dz : dx;
       const across = angle === Math.PI / 2 ? dz : dx;
       if ((rear ? -front : front) < 0.464 || Math.abs(across) > 0.641) continue;
       best = d;
-      target = [a, b, angle, floor, i + 250] as number[];
+      target = [a, b, angle, floor, i + 250];
     }
   }
   if (!target) return;

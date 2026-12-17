@@ -69,7 +69,11 @@ function path(points: number[], stops: Stop[]) {
         x: x + (dx * j) / pieces,
         z: z + (dz * j) / pieces,
         here,
-      } as Knot);
+        count: 0,
+        t: 0,
+        tx: 0,
+        tz: 0,
+      });
     }
   }
   const n = knots.length;

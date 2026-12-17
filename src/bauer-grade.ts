@@ -48,20 +48,17 @@ const sets = [
   [495.235, 931.9, 1.615, 1.7, 1.52, 2],
   [495.43, 935.93, 1.615, 1.7, 1.52, 2],
   [510.929, 945.844, 1.6074, 11.68, 2.83, 4],
-].map(
-  ([x, z, angle, width, depth, steps]) =>
-    ({
-      x,
-      z,
-      cos: Math.cos(angle),
-      sin: Math.sin(angle),
-      width,
-      depth,
-      run: depth / steps,
-      across: Math.ceil(width / 1.28),
-      steps,
-    }) as SetState,
-);
+].map(([x, z, angle, width, depth, steps]): SetState => ({
+  x,
+  z,
+  cos: Math.cos(angle),
+  sin: Math.sin(angle),
+  width,
+  depth,
+  run: depth / steps,
+  across: Math.ceil(width / 1.28),
+  steps,
+}));
 
 function treadHeights(
   {

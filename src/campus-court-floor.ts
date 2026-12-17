@@ -51,8 +51,7 @@ const shopWindows: [
   number,
   number,
   number,
-  number?,
-  number?,
+  ...number[],
 ][] = [
   ["nova", S, 155.71, 630.67, 635.26, 0.46, 2.52, 631.97],
   ["nova", S, 155.71, 635.98, 642.72, 0.48, 2.51],
@@ -221,7 +220,7 @@ export interface CampusCourtDoor {
   single: boolean;
   head: number;
   finish: number;
-  u: undefined | number;
+  u: number;
   building: string;
   x: number;
   z: number;
@@ -236,11 +235,11 @@ for (const [id, a, c, , , , , ...doors] of shopWindows) {
     const w = id === "central" && u === 140.47 ? 1.96 : 1.11;
     const [x, z] = Math.abs(a) === E ? [c, u] : [u, c];
     campusCourtDoors.push({
-      ...courtGrid.door(id, x!, z!, a, w, level(x!)),
+      ...courtGrid.door(id, x, z, a, w, level(x)),
       kind: "shop",
       single: w < 1.5,
       head: 2.118,
-      finish: x! > 696 ? 0x8b8981 : 0xa62c27,
+      finish: x > 696 ? 0x8b8981 : 0xa62c27,
       u,
     });
   }
@@ -446,9 +445,9 @@ export function campusCourtWalls(walls: Walls) {
       .filter((d) =>
         v ? d.x === x && d.z > z && d.z < z1 : d.z === z && d.x > x && d.x < x1,
       )
-      .sort((p, q) => p.u! - q.u!)) {
-      add(a(l), a(d.u! - d.width / 2), 0.067);
-      l = d.u! + d.width / 2;
+      .sort((p, q) => p.u - q.u)) {
+      add(a(l), a(d.u - d.width / 2), 0.067);
+      l = d.u + d.width / 2;
     }
     add(a(l), [x1, z1], 0.085);
   }

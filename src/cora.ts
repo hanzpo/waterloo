@@ -452,7 +452,7 @@ function arrival(
   for (const [x, z, skin] of [
     [-9.87, -997.78, "flag"],
     [-7.05, -997.9, "tenant"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     mesh.cap(pillar(mesh, [x, z], 0.27, -0.05, 0.39, "foot"), 0.39, "steel");
     mesh.cap(pillar(mesh, [x, z], 0.065, 0.38, 9.84, "steel", 6), 9.84, zinc);
     mesh.wall(

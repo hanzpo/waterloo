@@ -63,7 +63,7 @@ export function busGuide() {
           line,
           number: stop.route,
           name: stop.destination,
-          points: [] as ReturnType<typeof boardingPoint>[],
+          points: [],
         };
         if (
           !routes.some(

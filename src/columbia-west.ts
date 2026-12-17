@@ -542,11 +542,11 @@ function markings(p: ReturnType<typeof ringPaving>) {
     [se, -1],
     [lw, -1],
     [le, -1],
-  ]) {
-    const arc = (edge as number[][]).filter(
+  ] satisfies [number[][], number][]) {
+    const arc = edge.filter(
       (q: number[]) => q[2] && q[2] < 0.05 && q[1] < -421,
     );
-    const warning = offsetLine(arc, (side as number) * 0.646);
+    const warning = offsetLine(arc, side * 0.646);
     stripe(warning, 0.491, rust, 0.032);
   }
 

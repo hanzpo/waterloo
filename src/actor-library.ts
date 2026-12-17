@@ -29,6 +29,7 @@ import {
   outfitId,
   isCustom,
   traitsOf,
+  type Look,
 } from "./appearance.ts";
 import { fitCollar, fitOutfit, fitPonytail } from "./wardrobe.ts";
 import { dress } from "./portrait.ts";
@@ -148,10 +149,7 @@ function parts(scene: Object3D) {
 // Only the full models carry the complete animation set. If a saved face
 // is temporarily unavailable, borrow another rig and stream the requested
 // surfaces normally. Prefer an outfit we were going to download anyway.
-export async function loadRig(
-  look: number,
-  load: (a: string) => Promise<GLTF>,
-) {
+export async function loadRig(look: Look, load: (a: string) => Promise<GLTF>) {
   const order = new Set([actorId(look), outfitId(look), ...actors.keys()]);
   let firstError: unknown;
   for (const id of order) {

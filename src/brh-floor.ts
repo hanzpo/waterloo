@@ -12,7 +12,7 @@ export const museumDoors = (
     ["Front porch", -1.713, -5.112, Math.PI, main, -1],
     ["Rear gallery", -1.416, 5.112, 0, main, 1],
     ["Event room", 1.432, 5.112, 0, cellar, -1],
-  ] as [string, number, number, number, number, number][]
+  ] satisfies [string, number, number, number, number, number][]
 ).map(([name, u, v, a, y, hinge]) => ({
   ...door("BRH", u, v, a, 1.128, y),
   name,

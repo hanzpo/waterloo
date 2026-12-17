@@ -53,8 +53,8 @@ export function bataviaBays() {
     [0, 925.416, -416.802, -1.556, 0x494348],
     [0, 927.123, -396.838, 1.591, 0x33383b],
     [1, 998.366, -396.72, 1.527, 0xdeddd9],
-  ])
-    parkOnSlope(parked, ...(row as [number, number, number, number, number]));
+  ] satisfies [number, number, number, number, number][])
+    parkOnSlope(parked, ...row);
   return parked;
 }
 export function bataviaGrounds(b: Build, p: ReturnType<typeof ringPaving>) {

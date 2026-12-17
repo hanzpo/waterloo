@@ -433,7 +433,7 @@ export function buildCityTile(
     [rail, mats.rail],
     [path, mats.path],
     [road, mats.road],
-  ] as [Sheet, T.Material][]) {
+  ] satisfies [Sheet, T.Material][]) {
     const m = sheet.mesh(mat);
     if (m) group.add(m);
   }

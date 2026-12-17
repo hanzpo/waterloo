@@ -11,7 +11,7 @@ import { tile, pen, circle } from "./shop-panel.ts";
 import { eastGrade } from "./east-grade.ts";
 import { arcadeLevel } from "./court-floor.ts";
 
-const aisle = [
+const aisle: [number, number, number, number, number][] = [
   [0, 492.533, 105.729, 0.045, 0x343948],
   [1, 495.16, 105.806, 3.182, 0xd2cdce],
   [0, 500.534, 105.615, 0.024, 0x132247],
@@ -45,8 +45,7 @@ const aisle = [
   [0, 562.486, 72.395, 0.057, 0x4c555e],
 ];
 export function parkCourt(parking: (number | Matrix4)[][][]) {
-  for (const args of aisle)
-    parkOnSlope(parking, ...(args as [number, number, number, number, number]));
+  for (const args of aisle) parkOnSlope(parking, ...args);
 }
 export function courtAccess(g: CanvasRenderingContext2D, c: string) {
   circle(g, 50, 18, 11, c);
@@ -242,10 +241,10 @@ export function courtPaving(
     [537.22, 75.252],
     [566.822, 74.677],
   ]) {
-    const y = eastGrade(x, z);
-    b.pole(x, y! + 2.115, z, 0.051, 4.23, 0x413830);
-    b.box(x, y! + 4.15, z, 0.427, 0.208, 0.691, 0x463b33);
-    b.box(x, y! + 4.042, z, 0.383, 0.052, 0.616, 0xddd7cf);
-    b.walls.below(y! + 4.26).add([x, z], [x, z], 0.078);
+    const y = eastGrade(x, z)!;
+    b.pole(x, y + 2.115, z, 0.051, 4.23, 0x413830);
+    b.box(x, y + 4.15, z, 0.427, 0.208, 0.691, 0x463b33);
+    b.box(x, y + 4.042, z, 0.383, 0.052, 0.616, 0xddd7cf);
+    b.walls.below(y + 4.26).add([x, z], [x, z], 0.078);
   }
 }

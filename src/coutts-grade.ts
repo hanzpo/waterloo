@@ -191,8 +191,10 @@ const lawns = [
     [251.08, 195.11],
   ],
 ];
-const south = [195.54, 210.84, 204.13, 216.39],
-  north = [205.19, 163.798, 210.1, 170.924];
+const south: [number, number, number, number] = [
+    195.54, 210.84, 204.13, 216.39,
+  ],
+  north: [number, number, number, number] = [205.19, 163.798, 210.1, 170.924];
 function strip(
   x: number,
   z: number,
@@ -225,11 +227,11 @@ export function couttsGround(
     couttsCut[2],
     ...lawns[0].slice(0, 5).reverse(),
   ];
-  apron.draw(b, plaza as number[][], tx.path, [
+  apron.draw(b, plaza, tx.path, [
     shell,
     ...lawns.slice(1),
-    strip(...(south as [number, number, number, number])),
-    strip(...(north as [number, number, number, number])),
+    strip(...south),
+    strip(...north),
   ]);
   for (const lawn of lawns) apron.draw(b, lawn, tx.grass);
   function rail(A: number[], B: number[]) {
