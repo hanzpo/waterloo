@@ -6,7 +6,7 @@ import { lerp, smoothstep as ease } from "./ease.ts";
 // gap, put one leg in, sit, bring the other leg in and pull the door shut. Getting out runs the
 // other way and ends with a push that swings the door closed.
 // Every position is in the car's glTF frame, +X the driver's side.
-const wide = 0.95;
+const wide = (door: CarDoor) => door.swing ?? 0.95;
 const turn = (a: number, b: number, u: number) => a + delta(a, b) * u;
 
 interface Spot {
@@ -35,6 +35,7 @@ interface CarDoor {
   belt: number;
   pull: number[];
   angle: number;
+  swing?: number;
   set(angle: number): void;
   point(s: number, y: number, out: number): Point;
 }
@@ -190,7 +191,7 @@ function settle(
   { spots: { gap }, door, cushion: [cx, cy, cz] }: Scene,
   pose: EntryPose,
 ) {
-  door.set(wide);
+  door.set(wide(door));
   const down = ease((u - 0.15) / 0.5),
     over = ease((u - 0.27) / 0.45);
   pose.x = lerp(gap.x, cx, over);
@@ -267,7 +268,7 @@ const phases: Record<string, Phase[]> = {
         door.set(
           u < 0.7
             ? 0.45 * ease((u - 0.25) / 0.45)
-            : lerp(0.45, wide, ease((u - 0.7) / 0.3)),
+            : lerp(0.45, wide(door), ease((u - 0.7) / 0.3)),
         );
         hand(pose, 1, Math.min(ease(u / 0.25), 1 - ease((u - 0.7) / 0.2)), () =>
           door.point(...(door.pull as [number, number, number])),
@@ -278,7 +279,7 @@ const phases: Record<string, Phase[]> = {
       name: "step",
       duration: 0.45,
       pose(u: number, { spots, door }: Scene, pose: EntryPose) {
-        door.set(wide);
+        door.set(wide(door));
         const k = ease(u);
         move(pose, spots.door, spots.gap, k);
         pose.y = 0;
@@ -299,7 +300,7 @@ const phases: Record<string, Phase[]> = {
       duration: 0.55,
       pose(u: number, { door, cushion }: Scene, pose: EntryPose) {
         seated(pose, cushion);
-        door.set(wide * (1 - ease((u - 0.25) / 0.65) ** 1.6));
+        door.set(wide(door) * (1 - ease((u - 0.25) / 0.65) ** 1.6));
         hand(pose, 1, Math.min(ease(u / 0.3), 1 - ease((u - 0.65) / 0.3)), () =>
           innerHandle(door, cushion),
         );
@@ -315,7 +316,7 @@ const phases: Record<string, Phase[]> = {
         door.set(
           u < 0.8
             ? 0.5 * ease((u - 0.3) / 0.5)
-            : lerp(0.5, wide, ease((u - 0.8) / 0.2)),
+            : lerp(0.5, wide(door), ease((u - 0.8) / 0.2)),
         );
         hand(pose, 1, Math.min(ease(u / 0.3), 1 - ease((u - 0.8) / 0.2)), () =>
           innerHandle(door, cushion),
@@ -333,7 +334,7 @@ const phases: Record<string, Phase[]> = {
       name: "step",
       duration: 0.55,
       pose(u: number, { spots, door }: Scene, pose: EntryPose) {
-        door.set(wide);
+        door.set(wide(door));
         const k = ease(u);
         move(pose, spots.gap, spots.out, k);
         pose.y = 0;
@@ -347,7 +348,7 @@ const phases: Record<string, Phase[]> = {
       duration: 0.5,
       pose(u: number, { spots, door }: Scene, pose: EntryPose) {
         Object.assign(pose, spots.out, { y: 0, seat: 0 });
-        door.set(wide * (1 - ease(u / 0.85) ** 1.4));
+        door.set(wide(door) * (1 - ease(u / 0.85) ** 1.4));
         hand(
           pose,
           -1,
