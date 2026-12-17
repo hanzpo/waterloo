@@ -44,13 +44,17 @@ export const sofas = [
 ];
 export const sofaWidth = (cushions: number) => 0.36 + cushions * 0.62;
 export const sofaDepth = 0.88;
-export const coffeeTable = [223.28, -62.05, 1.15, 0.62];
+export const coffeeTable: [number, number, number, number] = [
+  223.28, -62.05, 1.15, 0.62,
+];
 export const cabinets = [
   [223.2, -54.45, PI, 0],
   [224.1, -54.45, PI, 1],
 ];
-const cabinetSize = [0.68, 0.82];
-export const workTable = [226.7, -56, 1.5, 0.8];
+const cabinetSize: [number, number] = [0.68, 0.82];
+export const workTable: [number, number, number, number] = [
+  226.7, -56, 1.5, 0.8,
+];
 export const stools = [
   [226.25, -56.68, 0.12],
   [227.15, -56.68, -0.1],
@@ -91,10 +95,9 @@ export function loungeWalls(layer: Walls) {
     const w = sofaWidth(cushions);
     layer.rect(x, z, along ? sofaDepth : w, along ? w : sofaDepth, false);
   }
-  layer.rect(...(coffeeTable as [number, number, number, number]), false);
-  for (const [x, z] of cabinets)
-    layer.rect(x, z, ...(cabinetSize as [number, number]));
-  layer.rect(...(workTable as [number, number, number, number]), false);
+  layer.rect(...coffeeTable, false);
+  for (const [x, z] of cabinets) layer.rect(x, z, ...cabinetSize);
+  layer.rect(...workTable, false);
   for (const [x, z] of stools) layer.add([x, z], [x, z], 0.2, false);
   for (const [x, z, r] of beanBags) layer.add([x, z], [x, z], r, false);
   layer.add(fig, fig, 0.2, false);

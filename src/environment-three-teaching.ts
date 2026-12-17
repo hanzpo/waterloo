@@ -98,22 +98,18 @@ function tabletop(b: Build, i: number, y: number, n: number) {
   ) => b.face([a, d, c, r], m, uv);
   let prev!: [number, number, number][];
   for (let j = 0; j <= n; j++) {
-    const row = [
+    const row: [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ] = [
       point(j, -0.741, 0.746),
       point(j, -0.194, 0.746),
       point(j, -0.194, 0.691),
       point(j, -0.741, 0.691),
     ];
-    if (j === 0)
-      board(
-        ...(row as [
-          [number, number, number],
-          [number, number, number],
-          [number, number, number],
-          [number, number, number],
-        ]),
-        deskBand,
-      );
+    if (j === 0) board(...row, deskBand);
     else {
       for (let k = 0; k < 4; k++) {
         const edge = (k + 1) % 4;

@@ -277,7 +277,7 @@ export function conradWalls(floor: Walls) {
   for (const [x, z] of pitchChairs)
     floor.add(pitch.at(x, z), pitch.at(x, z), 0.457, false);
   const [x, z] = ping;
-  const outline = [
+  const outline: [number, number][] = [
     [x - 0.762, z - 1.37],
     [x + 0.762, z - 1.37],
     [x + 0.762, z + 1.37],
@@ -285,8 +285,8 @@ export function conradWalls(floor: Walls) {
   ];
   for (let i = 0; i < outline.length; i++)
     floor.add(
-      pitch.at(...(outline[i] as [number, number])),
-      pitch.at(...(outline[(i + 1) % 4] as [number, number])),
+      pitch.at(...outline[i]),
+      pitch.at(...outline[(i + 1) % 4]),
       0.017,
       false,
     );

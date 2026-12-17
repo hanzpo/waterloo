@@ -293,10 +293,15 @@ export function cortes(kit: ReturnType<typeof frontage>) {
   west.bays(6.21, 41.1, -0.09, 4.69, 14, 2, "metal", 0, 0x515968);
   west.stop(6.21, 41.1);
   const portal = rect(l, t + 0.56, 19.95, t + 6.21);
-  const inside = [portal[0], portal[3], portal[2], portal[1]];
+  const inside: [Point, Point, Point, Point] = [
+    portal[0],
+    portal[3],
+    portal[2],
+    portal[1],
+  ];
   const garage = sides(inside, -0.06, 3.29, "clinker", 0x86625b, true, 0, 2);
   garage[0].panel(0, 5.65, 0.01, 3.29, "garage", 0.033);
-  mesh.quad(...(inside as [Point, Point, Point, Point]), 3.29, 3.29, 0x272826);
+  mesh.quad(...inside, 3.29, 3.29, 0x272826);
   mesh.cap(inside, 0.019, "asphalt", 0x746f66);
   west.panel(3.89, 6.13, 3.38, 4.52, "number", 0.084);
   for (const [a, z, n] of [
