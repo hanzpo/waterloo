@@ -244,7 +244,7 @@ function stageCampus(dt: number, now: number) {
   doors.flush(p);
   world.hGates(p, dt, network.peers);
   world.seagram(p, network.clock());
-  walkers!(dt, p);
+  walkers(dt, p);
   flock(dt, p);
 }
 
