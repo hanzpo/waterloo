@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .refs/
+scripts/basketball/.replays/
 .cloudflare/
 .wrangler/
 .playwright-cli/

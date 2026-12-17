@@ -15,6 +15,8 @@
     "ground": "node scripts/ground-check.ts",
     "deploy": "cf deploy",
     "play": "node scripts/play.ts",
+    "basketball": "vite --config scripts/basketball/vite.config.ts",
+    "basketball:record": "node scripts/basketball/record.ts",
     "mobile": "node scripts/mobile.ts",
     "stream": "node scripts/stream.ts",
     "verify": "node scripts/verify.ts",
