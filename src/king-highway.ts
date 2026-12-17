@@ -152,8 +152,8 @@ const faces: Face[] = [];
 for (const strips of [roads, banks, abutments]) {
   for (const strip of strips) {
     for (let i = 1; i < strip.length; i++) {
-      const { a, b } = strip[i - 1]!,
-        { a: d, b: e } = strip[i]!;
+      const { a, b } = strip[i - 1],
+        { a: d, b: e } = strip[i];
       for (const [p, q] of [
         [b, e],
         [e, d],
