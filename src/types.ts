@@ -705,6 +705,14 @@ export interface Campus {
   benches: number[][];
   bridges: number[][][];
   dc: [id: string, name: string, ring: number[][]][];
+  oneway?: [
+    x: number,
+    z: number,
+    u: number,
+    v: number,
+    lanes: number,
+    bike: number,
+  ][];
 }
 
 // One parked copy of a model.

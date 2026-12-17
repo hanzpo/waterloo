@@ -27,7 +27,7 @@ import { trailEntrance } from "./ring-trail.ts";
 import { westGrade } from "./porter-grade.ts";
 import { drape, gatewayCurbCuts } from "./paving.ts";
 import { ringGrade } from "./ring-grade.ts";
-import { ringPaving } from "./ring-paving.ts";
+import { interpolate, ringPaving } from "./ring-paving.ts";
 import { joinStreets } from "./street-joins.ts";
 import { scienceGrade } from "./earth-grade.ts";
 import { libraryGarden } from "./arts-quad.ts";
@@ -57,7 +57,7 @@ import { distanceFilter } from "./grounds-visibility.ts";
 export { width } from "./grounds-roads.ts";
 export { forest } from "./grounds-trees.ts";
 
-function streets(b: Build, paths: Campus["paths"]) {
+function streets(b: Build, paths: Campus["paths"], oneway: Campus["oneway"]) {
   const finish = ringPaving(
     b,
     (x, z) =>
@@ -69,7 +69,7 @@ function streets(b: Build, paths: Campus["paths"]) {
       westGrade(x, z) ??
       0,
   );
-  joinStreets(streetPlan(paths), {
+  joinStreets(streetPlan(paths, oneway), {
     curbCuts: [...gatewayCurbCuts, ...lionsCurbCuts],
     surface(p: number[][], asphalt: boolean, cut?: number[][]) {
       drape(b, p, asphalt ? 0.012 : 0.023, asphalt ? tx.road : tx.path, cut);
@@ -77,6 +77,34 @@ function streets(b: Build, paths: Campus["paths"]) {
     curb: (edge: number[][]) => environmentCurbs(edge, finish),
     paint: (edge: number[][]) =>
       finish.stripe(edge, 0.09, finish.yellow, 0.021),
+    mark(edge, style) {
+      if (style !== "dash")
+        return finish.stripe(
+          edge,
+          0.1,
+          style === "yellow" ? finish.yellow : finish.white,
+          0.021,
+        );
+      let phase = 0;
+      for (let i = 1; i < edge.length; i++) {
+        const a = edge[i - 1],
+          c = edge[i],
+          length = Math.hypot(c[0] - a[0], c[1] - a[1]);
+        for (let d = -phase; d < length; d += 9) {
+          const start = Math.max(0, d),
+            end = Math.min(d + 3, length);
+          if (end - start > 0.05)
+            finish.line(
+              interpolate(a, c, start / length),
+              interpolate(a, c, end / length),
+              0.1,
+              finish.white,
+              0.021,
+            );
+        }
+        phase = (phase + length) % 9;
+      }
+    },
   });
   westmountPaint(finish);
 }
@@ -108,7 +136,7 @@ export function outdoors(
   foodCourtChairs(b.walls);
   campusLand(b, data, shore);
   lots(lawn, data);
-  streets(lawn, city ? tompaApproaches(data.paths) : data.paths);
+  streets(lawn, city ? tompaApproaches(data.paths) : data.paths, data.oneway);
   drape(
     b,
     [
