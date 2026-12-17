@@ -3,6 +3,7 @@ dist/
 .refs/
 .cloudflare/
 .wrangler/
+.vite/
 .playwright-cli/
 .DS_Store
 .env*
