@@ -10,14 +10,14 @@ const grey = 0xc6c5c5,
 
 function wing(
   k: ReturnType<typeof site>,
-  rect: number[],
+  rect: [number, number, number, number],
   h: number,
   skin: string,
   windows: string,
   open = -1,
   tint = bone,
 ) {
-  const ring = k.rect(...(rect as [number, number, number, number]));
+  const ring = k.rect(...rect);
   const faces = k.sides(ring, -0.12, 0.49, "stone", grey, true);
   for (const [i, f] of faces.entries()) {
     if (i === open) continue;
@@ -112,11 +112,11 @@ export function marshall(
 ) {
   const k = site(m, king);
   if (number === 172) {
-    const rect = [2.94, -129.41, 10.29, -118.71];
+    const rect: [number, number, number, number] = [2.94, -129.41, 10.29, -118.71];
     const face = wing(k, rect, 5.46, "siding", "sash", 1, 0xd0c7b9)[1];
     front(face, 172, 5.46, "siding", "sash", 7.51, 3.14, 0xd0c7b9);
     k.pitch(
-      ...(rect as [number, number]),
+      ...rect,
       5.46,
       8.11,
       -4.98,
@@ -249,8 +249,8 @@ export function sophia(m: FrontageMesh, detail: FrontageMesh, number: number) {
     k.pitch(...rect, 6.86, 8.48, 2.66, grey);
     return;
   }
-  const rect = [1.49, 1.2, 10.21, 15.52];
-  const ring = k.rect(...(rect as [number, number, number, number]));
+  const rect: [number, number, number, number] = [1.49, 1.2, 10.21, 15.52];
+  const ring = k.rect(...rect);
   const faces = k.sides(ring, -0.11, 0.68, "stone", grey, true);
   faces.forEach((f, i) => {
     const w = f.length;
@@ -264,7 +264,7 @@ export function sophia(m: FrontageMesh, detail: FrontageMesh, number: number) {
     } else f.bays(0, w, 0.68, 5.79, i === 0 ? 2 : 4, 1, "arches");
   });
   k.pitch(
-    ...(rect as [number, number]),
+    ...rect,
     5.79,
     9.59,
     -7.22,
@@ -399,11 +399,11 @@ function doubleEntry(
 export function homes(m: FrontageMesh, detail: FrontageMesh, number: number) {
   const k = site(m, king);
   if (number === 150) {
-    const rect = [4.38, 11.46, 15.76, 19.92];
+    const rect: [number, number, number, number] = [4.38, 11.46, 15.76, 19.92];
     const f = wing(k, rect, 5.68, "siding", "sash", 1, 0xc1b7a9)[1];
     front(f, 150, 5.68, "siding", "sash", 5.87, 3.11, 0xc1b7a9);
     k.pitch(
-      ...(rect as [number, number]),
+      ...rect,
       5.68,
       8.61,
       5.75,
@@ -462,15 +462,15 @@ export function homes(m: FrontageMesh, detail: FrontageMesh, number: number) {
     back.stop(11.84, back.length);
     gable(m, k, rear, 5.32, 8.62, "siding", 0.18);
   } else {
-    const north = [6.57, 49.01, 12.21, 57.06];
-    const south = [6.05, 61.28, 21.84, 69.06];
+    const north: [number, number, number, number] = [6.57, 49.01, 12.21, 57.06];
+    const south: [number, number, number, number] = [6.05, 61.28, 21.84, 69.06];
     const middle: [number, number, number, number] = [
       12.21, 52.38, 30.14, 61.28,
     ];
     const n = wing(k, north, 6.61, "brick", "rustPair", 1)[1];
     front(n, 140, 6.61, "brick", "rustPair", 5.97, 3.21);
     k.pitch(
-      ...(north as [number, number]),
+      ...north,
       6.61,
       8.26,
       -3.88,
@@ -497,7 +497,7 @@ export function homes(m: FrontageMesh, detail: FrontageMesh, number: number) {
     f.bays(0, f.length, 0.49, 3.15, 2, 1, "rustPair");
     f.bays(0, f.length, 3.15, 6.54, 2, 1, "rustPair");
     k.pitch(
-      ...(south as [number, number]),
+      ...south,
       6.54,
       9.97,
       6.24,
