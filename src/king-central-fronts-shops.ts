@@ -16,18 +16,15 @@ import { loungePatio, roadhousePatio } from "./king-central-fronts-patios.ts";
 
 function sign(
   g: FrontageMesh,
-  a: number[],
-  b: number[],
+  a: [number, number],
+  b: [number, number],
   base: number,
   high: number,
   panel: string,
   metal: number,
   pair = false,
 ) {
-  const f = g.face(
-    point(...(a as [number, number])),
-    point(...(b as [number, number])),
-  );
+  const f = g.face(point(...a), point(...b));
   for (const u of pair ? [0.23, f.length - 0.23] : [f.length / 2]) {
     f.box(u - 0.079, u + 0.079, -0.04, base, -0.082, 0.082, metal, metal, true);
     f.stop(u, u, 0, 0.1, -0.09, high);
@@ -46,14 +43,16 @@ export function ethels(
 ) {
   const cream = 0xe4d7af,
     red = 0xaa2620;
-  const ring = [
-    [4.32, 521.86],
-    [4.32, 535.81],
-    [17.21, 535.81],
-    [17.21, 538.85],
-    [25.78, 538.85],
-    [25.78, 522.08],
-  ].map((p) => point(...(p as [number, number])));
+  const ring = (
+    [
+      [4.32, 521.86],
+      [4.32, 535.81],
+      [17.21, 535.81],
+      [17.21, 538.85],
+      [25.78, 538.85],
+      [25.78, 522.08],
+    ] satisfies [number, number][]
+  ).map((p) => point(...p));
   const [f, a, b, c, back, north] = shell(g, ring, 3.725, "buff");
   f.box(-0.08, 13.97, 3.695, 4.196, -0.56, 0.176, "red", red, true);
   f.panel(0.54, 10.95, 2.77, 3.981, "ethWall", 0.21);
@@ -140,18 +139,20 @@ export function coffee(
   road: GroundSheet,
   path: GroundSheet,
 ) {
-  const ring = [
-    [-34.81, 538.31],
-    [-34.81, 549.83],
-    [-30.28, 549.83],
-    [-30.28, 551.3],
-    [-23.64, 551.3],
-    [-22.15, 549.85],
-    [-21.06, 549.85],
-    [-20.04, 548.8],
-    [-20.04, 539.37],
-    [-21.32, 538.31],
-  ].map((p) => point(...(p as [number, number])));
+  const ring = (
+    [
+      [-34.81, 538.31],
+      [-34.81, 549.83],
+      [-30.28, 549.83],
+      [-30.28, 551.3],
+      [-23.64, 551.3],
+      [-22.15, 549.85],
+      [-21.06, 549.85],
+      [-20.04, 548.8],
+      [-20.04, 539.37],
+      [-21.32, 538.31],
+    ] satisfies [number, number][]
+  ).map((p) => point(...p));
   const sides = shell(g, ring, 4.52, "brick", 0xd1b6a4);
   for (const [i, face] of sides.entries()) {
     const w = face.length;
@@ -216,14 +217,16 @@ export function kentucky(
   road: GroundSheet,
   path: GroundSheet,
 ) {
-  const ring = [
-    [-49.04, 561.17],
-    [-49.04, 581.61],
-    [-18.51, 581.61],
-    [-18.51, 575.22],
-    [-39.86, 575.22],
-    [-39.86, 561.17],
-  ].map((p) => point(...(p as [number, number])));
+  const ring = (
+    [
+      [-49.04, 561.17],
+      [-49.04, 581.61],
+      [-18.51, 581.61],
+      [-18.51, 575.22],
+      [-39.86, 575.22],
+      [-39.86, 561.17],
+    ] satisfies [number, number][]
+  ).map((p) => point(...p));
   const [rear, side, f, patio, courtyard, north] = shell(
     g,
     ring,

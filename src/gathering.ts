@@ -57,9 +57,12 @@ export function gatheringGrounds(
     for (const v of [-1, 1])
       for (const a of rakes) {
         for (const r of [4.278, 7.744]) {
-          const p = [u * r * Math.cos(a), v * r * Math.sin(a)];
+          const p: [number, number] = [
+            u * r * Math.cos(a),
+            v * r * Math.sin(a),
+          ];
           posts.add(p, p, 0.211);
-          b.contact(...frame.point(...(p as [number])), 1.311, 1.175, 0.046);
+          b.contact(...frame.point(...p), 1.311, 1.175, 0.046);
         }
       }
   const pole = frame.point(10.826, -1.581);

@@ -220,7 +220,7 @@ function beds(m: FrontageMesh, f: Frontage) {
     [-27.21, 26.49, 2.61, 0.68, 0.41, -0.13],
   ] satisfies [number, number, number, number, number, number][])
     shrubs(m, ...row);
-  const wall = [
+  const wall: [number, number][] = [
     [-47.66, 20.98],
     [-43.82, 23.93],
     [-39.4, 25.24],
@@ -231,10 +231,7 @@ function beds(m: FrontageMesh, f: Frontage) {
     [-13.96, 25.58],
   ];
   for (let i = 1; i < wall.length; i++) {
-    const edge = m.face(
-      point(...(wall[i - 1] as [number])),
-      point(...(wall[i] as [number])),
-    );
+    const edge = m.face(point(...wall[i - 1]), point(...wall[i]));
     const n = Math.round(edge.length / 1.39);
     for (let j = 0; j < n; j++)
       edge.box(

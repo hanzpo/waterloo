@@ -256,12 +256,14 @@ function walks(b: Build) {
     [2.88, 6.441],
   ])
     slab(
-      [
-        [l, 26.092],
-        [r, 26.092],
-        [r, 4.111],
-        [l, 4.111],
-      ].map((p) => f.point(...(p as [number]))),
+      (
+        [
+          [l, 26.092],
+          [r, 26.092],
+          [r, 4.111],
+          [l, 4.111],
+        ] satisfies [number, number][]
+      ).map((p) => f.point(...p)),
       0.024,
     );
   // The north and south buildings meet the forecourt at different setbacks.
@@ -287,12 +289,14 @@ function walks(b: Build) {
     [34.418, 40.457],
   ]) {
     slab(
-      [
-        [l, 16.529],
-        [r, 16.529],
-        [r, 3.928],
-        [l, 3.928],
-      ].map((p) => f.point(...(p as [number]))),
+      (
+        [
+          [l, 16.529],
+          [r, 16.529],
+          [r, 3.928],
+          [l, 3.928],
+        ] satisfies [number, number][]
+      ).map((p) => f.point(...p)),
       0.012,
     );
   }

@@ -36,7 +36,7 @@ function seat(
   v: number,
   h: number,
   a: number,
-  approach?: number[],
+  approach?: [number, number],
 ) {
   const id = "LHN/" + room + "/" + northChairs.length;
   northChairs.push({ id, room, x: u, z: v, y: h + 0.457, angle: a });
@@ -48,7 +48,7 @@ function seat(
     z,
     y: h + 0.457,
     angle: a + hFrame.angle,
-    approach: [...hFrame.point(...(approach as [number])), h],
+    approach: [...hFrame.point(...approach), h],
   });
 }
 function table(

@@ -224,11 +224,11 @@ export function clinicFinish(
   }
   const tint = (
     material: MeshStandardMaterial,
-    color: number[],
+    color: [number, number, number],
     strength: number,
   ) => {
     const surface = material.clone();
-    surface.color.setRGB(...(color as [number, number, number]));
+    surface.color.setRGB(...color);
     if (surface.normalMap) surface.normalScale.setScalar(strength);
     mesh.material = surface;
   };

@@ -394,12 +394,14 @@ export function eloraHouse(b: Build) {
   const pave = (l: number, r: number, v: number, w: number) =>
     drape(
       b,
-      [
-        [l, v],
-        [r, v],
-        [r, w],
-        [l, w],
-      ].map((p) => elora.point(...(p as [number]))),
+      (
+        [
+          [l, v],
+          [r, v],
+          [r, w],
+          [l, w],
+        ] satisfies [number, number][]
+      ).map((p) => elora.point(...p)),
       0.009,
       tx.path,
     );
