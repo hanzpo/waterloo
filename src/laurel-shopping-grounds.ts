@@ -130,7 +130,7 @@ function bays(
   v: number,
   count: number,
   side: number,
-  access: number | boolean,
+  access?: boolean,
 ) {
   const l = side > 0 ? u : u - stallDepth,
     r = side < 0 ? u : u + stallDepth;
@@ -191,8 +191,7 @@ export function shoppingGrounds(
 ) {
   entrances(road, path);
   const f = m.front;
-  for (const row of shoppingRows)
-    bays(f, ...(row as [number, number, number, number, number | boolean]));
+  for (const row of shoppingRows) bays(f, ...row);
   for (const z of [8.14, 13.89])
     f.deck(-4.65, 6.41, z, z + 0.17, paint, yellow);
   for (let x = -4.41; x < 6; x += 0.99)

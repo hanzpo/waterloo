@@ -62,7 +62,7 @@ export function lesterBays() {
     [1, 877.065, 198.638, -0.035, black],
     [0, 893.596, 196.766, 3.123, pearl],
     [0, 896.85, 197.509, -0.052, black],
-  ])
-    parkOnSlope(parking, ...(p as [number, number, number, number, number]));
+  ] satisfies [number, number, number, number, number][])
+    parkOnSlope(parking, ...p);
   return parking;
 }

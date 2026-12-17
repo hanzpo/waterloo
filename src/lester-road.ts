@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { Build } from "./build.ts";
 
 import type { ringPaving } from "./ring-paving.ts";
@@ -53,10 +54,10 @@ function point(k: number, z: number, offset = 0): [number, number] {
     z,
   ];
 }
-function run(k: number, a: number, c: number, end?: number[]) {
+function run(k: number, a: number, c: number, end?: Point) {
   const line = [point(k, a)];
   for (const [z] of plan) if (z > a && z < c) line.push(point(k, z));
-  line.push((end ?? point(k, c)) as [number, number]);
+  line.push(end ?? point(k, c));
   return line;
 }
 
@@ -90,7 +91,7 @@ function approaches(
   start: number,
   end: number,
   drives: number[][],
-  first?: number,
+  first?: number[],
   last?: number[],
 ) {
   const side = k === 3 ? -1 : 1;
@@ -104,7 +105,7 @@ function approaches(
   function stretch(z1: number, z2: number) {
     for (const [z] of plan) if (z > z1 && z < z2) push(z);
   }
-  edge.push((first ?? at(start)) as number[]);
+  edge.push(first ?? at(start));
   let prev = start;
   const drop = 0.621,
     rise = 0.619;
@@ -356,8 +357,8 @@ function walks(p: ReturnType<typeof ringPaving>) {
     k: number,
     a: number,
     end: number,
-    first?: number[],
-    last?: number[],
+    first?: Point,
+    last?: Point,
   ) => {
     const left = run(k, a, end, first),
       right = run(k + 1, a, end, last);
@@ -533,8 +534,8 @@ function parking(p: ReturnType<typeof ringPaving>) {
 }
 
 export function lesterRoad(b: Build, p: ReturnType<typeof ringPaving>) {
-  const endW = [810.93, 140.73],
-    endE = [819.95, 140.51];
+  const endW: Point = [810.93, 140.73],
+    endE: Point = [819.95, 140.51];
   p.band(
     run(3, lesterNorth, 140.73, endW),
     run(4, lesterNorth, 140.73, endE),
