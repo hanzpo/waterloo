@@ -301,18 +301,23 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
       p.mountStart = { x: r.x, z: r.z, angle: r.heading };
     }
     r.vx = r.vz = 0;
-    p.board = { x: spot.x, z: spot.z, angle: spot.heading };
+    p.board = {
+      x: spot.x,
+      z: spot.z,
+      angle: spot.heading,
+      kind: board.kind,
+    };
     lend(p, r, () => p.stepOn(dt, open));
     p.board = board;
     if (p.state === "mount") return;
     r.mounting = false;
     board.aboard = null;
   }
-  function dismounting(p: Player, r: R) {
+  function dismounting(p: Player, r: R, dt: number) {
     r.vx = r.vz = 0;
     const board = p.board!;
     const { x, z, heading } = r;
-    lend(p, r, () => p.stepOff(open));
+    lend(p, r, () => p.stepOff(dt, open));
     if (p.board) return;
     board.aboard = { code: it.code(r)!, x, y: it.floor(z), z, heading };
     [r.x, r.z] = it.clamp(r, r.x, r.z, p);
@@ -357,7 +362,7 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
     if (now === "sitting") seating(p, dt, input);
     else {
       if (now === "mounting") mounting(p, r, dt);
-      else if (now === "dismounting") dismounting(p, r);
+      else if (now === "dismounting") dismounting(p, r, dt);
       else if (now === "to a seat") transfer(p, dt);
       else {
         if (now === "rolling") roll(p, r, input, dt);

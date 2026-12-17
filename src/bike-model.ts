@@ -4,6 +4,7 @@ import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import * as T from "three";
 import { bodyPaint } from "./car-model.ts";
 import { bikeLayout } from "./bike-layout.ts";
+import { rollWheels } from "./wheel-contact.ts";
 
 export { bikeLayout };
 
@@ -64,8 +65,14 @@ export function setBikeModel(gltf: GLTF, length: number) {
     const p = at(side > 0 ? "pedal_L_mesh" : "pedal_R_mesh");
     return [p[0], p[1] - crank[1], p[2] - crank[2]];
   });
-  bikeLayout.front = at("wheel_F")[1];
-  bikeLayout.rear = at("wheel_R")[1];
+  const [, frontRadius, front] = at("wheel_F"),
+    [, rearRadius, rear] = at("wheel_R");
+  bikeLayout.axles = {
+    front,
+    rear,
+    radii: [frontRadius, rearRadius],
+    belly: bikeLayout.axles.belly,
+  };
   const grips = [
     [0, 0, 0, 0],
     [0, 0, 0, 0],
@@ -173,10 +180,14 @@ export function createBike(paint = 0x294150) {
       .multiply(turn.setFromAxisAngle(axisY, steer));
     front.o.quaternion
       .copy(front.base)
-      .multiply(spin.setFromAxisAngle(axisX, travel / bikeLayout.front));
+      .multiply(
+        spin.setFromAxisAngle(axisX, travel / bikeLayout.axles.radii[0]),
+      );
     rear.o.quaternion
       .copy(rear.base)
-      .multiply(spin.setFromAxisAngle(axisX, travel / bikeLayout.rear));
+      .multiply(
+        spin.setFromAxisAngle(axisX, travel / bikeLayout.axles.radii[1]),
+      );
     cranks.o.quaternion
       .copy(cranks.base)
       .multiply(spin.setFromAxisAngle(axisX, crank));
@@ -195,7 +206,10 @@ export function createBike(paint = 0x294150) {
 
 // Bikes ridden away from a rack stay where their rider left them.
 export function parkedBikes(scene: T.Scene, bikes: Board[]) {
-  const shown = new Map<Board, ReturnType<typeof createBike>>();
+  const shown = new Map<
+    Board,
+    NonNullable<ReturnType<typeof createBike>> & { spot?: string }
+  >();
   return (p: Player, eye: { x: number; z: number }, range = 80) => {
     for (const bike of bikes) {
       const keep =
@@ -210,14 +224,26 @@ export function parkedBikes(scene: T.Scene, bikes: Board[]) {
         continue;
       }
       if (!rig) {
-        rig = createBike(bike.paint);
-        if (!rig) return;
+        const made = createBike(bike.paint);
+        if (!made) return;
+        rig = made;
         shown.set(bike, rig);
         scene.add(rig.root);
       }
       rig.root.visible = true;
-      rig.root.position.set(bike.x, bike.y!, bike.z);
-      rig.root.rotation.set(0, bike.angle, 0);
+      if (bike.aboard) {
+        rig.root.position.set(bike.x, bike.y!, bike.z);
+        rig.root.rotation.set(0, bike.angle, 0);
+        rig.spot = undefined;
+        continue;
+      }
+      const spot = [bike.x, bike.y, bike.z, bike.angle].join();
+      if (rig.spot === spot) continue;
+      rig.spot = spot;
+      const { x, z, angle } = bike;
+      const on = rollWheels(null, x, z, angle, bike.y!, bikeLayout.axles, 0);
+      rig.root.position.set(x, on.y, z);
+      rig.root.rotation.set(on.pitch, angle, 0, "YXZ");
     }
   };
 }

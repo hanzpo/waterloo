@@ -26,7 +26,7 @@ export const drive = (car: Car) =>
 
 export const ride = (board: Board) =>
   whenReady(() => {
-    p.mount(board);
+    p.mount(board, game.world.walls);
     if (p.board !== board) return;
     game.network.flush();
     tone(760, 0.22);
@@ -101,7 +101,7 @@ export function stolen(name: string, id: number) {
 // The brake stays on until the vehicle stands still.
 let exit: "none" | "braking" | "stopping" = "none";
 
-const slowEnough = () => p.speed < (p.car ? 0.45 : 1.5);
+const slowEnough = () => p.speed < (p.car ? 0.45 : p.slowToLeave);
 
 function leave() {
   if (!p.car) return p.park();
