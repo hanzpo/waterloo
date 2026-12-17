@@ -31,7 +31,7 @@ The camera faces the hoop under attack. In full court it turns around the player
 
 ### CPU players
 
-The host adds a CPU in any empty roster slot, or fills every slot with **Fill with CPUs**. `worker/basketball-cpu.js` runs them on the server. CPUs have negative player IDs and play through `PickupGame.input`, so the same speed, turning, shot timing and ball contact rules apply to them and to people.
+The host adds a CPU in any empty roster slot, or fills every slot with **Fill with CPUs**. `worker/basketball-cpu.ts` runs them on the server. CPUs have negative player IDs and play through `PickupGame.input`, so the same speed, turning, shot timing and ball contact rules apply to them and to people.
 
 Each CPU decides every 120–200 ms and corrects its path every 50 ms. It sees opponents about 0.2 s late and reads only their position, speed and clip, never their keys. `mind` sets the differences between players: reaction, shooting touch, range, patience, cushion and appetite for steals. `worth` estimates the points from a shot, and `need` is the value a shot must have as the clock runs down. `assign` matches each defender to one opponent, `helper` sends one more to stop a drive, and `space` spreads the players without the ball.
 
@@ -58,7 +58,7 @@ Run `npm run basketball` and open [the PAC practice court](http://127.0.0.1:5191
 
 Practice starts with a relaxed dribble. After a catch, the receiver holds the ball in triple threat. A dribble or drive starts from there on input. Picking up an active dribble leaves the player with a pass or a jump shot. Walking covers two strides toward the hoop, shortened near the basket.
 
-`src/basketball.js` runs the practice possession in court-local metres. Supply two starting points, the rim centre and the unit vector pointing from the court to the backboard. Bind the two poses to the actors with `library.bind`. The controller works without the viewer or a WebGL renderer. Pickup uses the same motion pack in `src/basketball-view.js`. The Worker reads only the timing, travel and contact data in `worker/basketball-tracks.json`. Baking regenerates both files.
+`src/basketball.ts` runs the practice possession in court-local metres. Supply two starting points, the rim centre and the unit vector pointing from the court to the backboard. Bind the two poses to the actors with `library.bind`. The controller works without the viewer or a WebGL renderer. Pickup uses the same motion pack in `src/basketball-view.ts`. The Worker reads only the timing, travel and contact data in `worker/basketball-tracks.json`. Baking regenerates both files.
 
 For automatic pressure, pass an array of opponents’ positions as `defenders` and update them in court-local metres. Do not include the passing partner. The controller sizes up inside 3 m and protects the ball inside 1.55 m. The defender must back off beyond 1.85 m and 3.35 m to unwind those changes. A user command takes priority over an automatic stance change. Practice has two teammates and no opponent, so J, Y and N let you try the three stances directly.
 
@@ -98,20 +98,20 @@ uv venv .refs/bball --python 3.12
 uv pip install --python .refs/bball/bin/python mediapipe==0.10.21 'numpy<2' scipy opencv-contrib-python==4.11.0.86
 .refs/bball/bin/python scripts/basketball/capture.py
 .refs/bball/bin/python scripts/basketball/filter.py
-node scripts/basketball/bake.mjs
+node scripts/basketball/bake.ts
 ```
 
-Pass individual take names to `capture.py` to retrack only those recordings. Rerun the filter after changing a recording. Changes to `takes.mjs`, grip constraints or foot planting only require a rebake.
+Pass individual take names to `capture.py` to retrack only those recordings. Rerun the filter after changing a recording. Changes to `takes.ts`, grip constraints or foot planting only require a rebake.
 
 ## Timing and contact
 
-`takes.mjs` records zero-based frame numbers on each source clock. Positive dribble contacts are right-handed and negative contacts are left-handed. Extra beats outside the cut carry the bounce through a clip boundary. The pack uses seconds for playback events. Ball flight after a pass or shot is computed from the destination, so the same motion can serve different court positions.
+`takes.ts` records zero-based frame numbers on each source clock. Positive dribble contacts are right-handed and negative contacts are left-handed. Extra beats outside the cut carry the bounce through a clip boundary. The pack uses seconds for playback events. Ball flight after a pass or shot is computed from the destination, so the same motion can serve different court positions.
 
 The stationary dribbles combine each side of the two-ball drill with same-hand CMU 102 dribbles, the lead step from 102_20 and the weight shift from 102_29. The free arm follows the student's idle and stroll recordings in open space. Under pressure it uses the start of the catch and the guard from the pivot. Practice selects a different sequence at each loop. Moves plays every sequence of the selected stance in order.
 
-`locomotion.mjs` aligns the dribble contacts with the student's sprint cycle. Open runs and drives share one stride clock. The lower driving posture uses 102_13 and 102_14. The free arm shields the ball when a defender closes from that side. The two spins use 102_11 and 102_15. The bake redistributes time according to shoulder rotation and moves the hand contacts with it. Defensive footwork comes from 102_26–28. The bake finds alternating support intervals in each shuffle. The client keeps the supporting shoe in court coordinates through a change of direction.
+`locomotion.ts` aligns the dribble contacts with the student's sprint cycle. Open runs and drives share one stride clock. The lower driving posture uses 102_13 and 102_14. The free arm shields the ball when a defender closes from that side. The two spins use 102_11 and 102_15. The bake redistributes time according to shoulder rotation and moves the hand contacts with it. Defensive footwork comes from 102_26–28. The bake finds alternating support intervals in each shuffle. The client keeps the supporting shoe in court coordinates through a change of direction.
 
-The palm slows the ball into each apex and pushes it back out. The bake records the grip intervals and release points. During pickup, `basketball-dribble.js` uses the current stride, gravity and floor restitution to solve the flight between contacts. The Worker and client share that curve. A spin keeps its recorded ball path. Court audio follows the impact time and speed.
+The palm slows the ball into each apex and pushes it back out. The bake records the grip intervals and release points. During pickup, `basketball-dribble.ts` uses the current stride, gravity and floor restitution to solve the flight between contacts. The Worker and client share that curve. A spin keeps its recorded ball path. Court audio follows the impact time and speed.
 
 The overhead pass recording supplies the stride for all three passes, synced to each release. CMU 102_30 supplies the lower body where the far leg is hidden. S1, S2, S5 and S6 supply the stationary, high, low and turning catches. S7 and S8 supply the moving catches and opposite-side running finishes. A moving receiver keeps the stride clock while the upper body follows the pass. The target stays fixed after release.
 
