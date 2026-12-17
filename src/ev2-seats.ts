@@ -40,7 +40,7 @@ export function ev2Layout([one, two]: number[]) {
     z: number,
     angle: number,
     style: string,
-    standing: number[],
+    standing: number[] | null,
   ) {
     const floor =
       room < 2000 || (room as number | string) === "1002A" ? one : two;
@@ -121,7 +121,7 @@ export function ev2Layout([one, two]: number[]) {
         v,
         angle,
         style,
-        (side ? point(side * (span / 2 + 0.432), 0) : null)!,
+        side ? point(side * (span / 2 + 0.432), 0) : null,
       );
     }
   }
@@ -171,7 +171,7 @@ export function ev2Layout([one, two]: number[]) {
           zz,
           side === 1 ? N : S,
           style,
-          (free ? [x + free * (w / 2 + 0.376), zz] : null)!,
+          free ? [x + free * (w / 2 + 0.376), zz] : null,
         );
       }
   };
@@ -195,7 +195,7 @@ export function ev2Layout([one, two]: number[]) {
   desk(2001, -72.139, 322.832, 6.766, 0.533, "bar");
   for (let j = 0; j < 9; j++) {
     const x = -75.214 + j * 0.768;
-    seat(2001, x, 323.409, N, "bar", (j < 6 ? [x, 324.087] : null)!);
+    seat(2001, x, 323.409, N, "bar", j < 6 ? [x, 324.087] : null);
   }
   for (const z of [325.549, 328.343]) {
     desk(2001, -69.677, z, 2.028, 1.21, "charge");
@@ -207,7 +207,7 @@ export function ev2Layout([one, two]: number[]) {
           z + 0.844 * s,
           s === 1 ? N : S,
           "charge",
-          (x === -69.673 ? [-70.971, z + 0.844 * s] : null)!,
+          x === -69.673 ? [-70.971, z + 0.844 * s] : null,
         );
       }
   }

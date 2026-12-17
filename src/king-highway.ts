@@ -60,7 +60,7 @@ export interface Rib {
   merge?: number;
 }
 export const roads: Rib[][] = [],
-  banks: (Rib | undefined)[][] = [],
+  banks: Rib[][] = [],
   abutments: Rib[][] = [];
 function direction(sign: number, rows: number[][], curve: number[][]) {
   const main = rows.map(([l, mid, r, merge, left, right], i) => {
@@ -123,8 +123,8 @@ for (const [side, { main, ramp, entry, span }] of [
       const f = (y * 1.55) / Math.hypot(r - p, t - q);
       return { a: b, b: [x - (t - q) * f, z + (r - p) * f, 0.014] };
     });
-    const end = run === verge ? shoulder.at(-1) : shoulder[0];
-    banks.push(shoulder, [end, { a: end!.a, b: foot(end!.a) }]);
+    const end = run === verge ? shoulder.at(-1)! : shoulder[0];
+    banks.push(shoulder, [end, { a: end.a, b: foot(end.a) }]);
   }
   const oppositeEdge = [0, 0, 1, 1, 2, 2, 3, 4];
   banks.push(ramp.map(({ a }, i) => ({ a: entry[oppositeEdge[i]].b, b: a })));

@@ -143,7 +143,7 @@ function anchor(geometry: BufferGeometry, fx: number, fy: number) {
 export function jewellery(
   head: BufferGeometry,
   { earrings, piercing }: { earrings?: number; piercing?: number },
-  low: boolean | number,
+  low: boolean,
   add: (g: BufferGeometry, b: number) => number | void,
 ) {
   const jewel = (g: BufferGeometry) => add(g, 7);
@@ -340,7 +340,7 @@ function headphones(
   { sex }: { sex?: number },
   low: boolean,
   add: (arch: BufferGeometry, b: number) => void,
-  hair: BufferGeometry | undefined,
+  hair?: BufferGeometry | null,
 ) {
   const n = low ? 12 : 28;
   const width = sex ? 0.106 : 0.111;
@@ -427,12 +427,12 @@ export function headwear(
         sex?: number;
         hat?: number;
       },
-  low: boolean | number,
+  low: boolean,
   add: (hat: BufferGeometry, b: number) => void,
   hair?: BufferGeometry | null,
 ) {
   if (!t.hat) return;
-  if (t.hat === 5) return headphones(t, low as boolean, add, hair!);
+  if (t.hat === 5) return headphones(t, low, add, hair);
   const b = band(t);
   const knit = t.hat === 3,
     bucket = t.hat === 4;
