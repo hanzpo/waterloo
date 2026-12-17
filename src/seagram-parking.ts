@@ -142,9 +142,9 @@ export function fieldHouseBays() {
 // is concentrated near University, with much lighter use by the creek.
 // The central cross aisles, new residence and work trailers stay clear.
 export function campusLotBays() {
-  const rows = [
+  const rows: [number, number, number, number, number, number, Matrix4][][] = [
     [],
-    [] as [number, number, number, number, number, number, Matrix4][],
+    [],
   ];
   function bank(
     u: number,

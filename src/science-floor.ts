@@ -187,11 +187,11 @@ function teachingWalls(walls: Walls) {
         0,
         w,
         d +
-          ((type === "hood" || type === "service"
+          (type === "hood" || type === "service"
             ? 0.116
             : type === "optics"
               ? 0.194
-              : 0.472) as number),
+              : 0.472),
       );
     }
   }

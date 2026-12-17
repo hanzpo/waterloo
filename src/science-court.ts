@@ -434,7 +434,7 @@ function details(b: Build) {
       const [a, c] = point(u, 0);
       return [a, y, c];
     };
-    const elbow = [
+    const elbow: [number, number][] = [
       [0, 0.12],
       [0, 7.585],
       [0.028, 7.915],
@@ -446,12 +446,7 @@ function details(b: Build) {
       [2.856, 8.814],
     ];
     for (let i = 1; i < elbow.length; i++)
-      b.tube(
-        at(...(elbow[i - 1] as [number, number])),
-        at(...(elbow[i] as [number, number])),
-        0.152 - 0.007 * i,
-        grey,
-      );
+      b.tube(at(...elbow[i - 1]), at(...elbow[i]), 0.152 - 0.007 * i, grey);
     b.pole(x, 0.085, z, 0.538, 0.201, curb);
     b.pole(x, 0.23, z, 0.27, 0.162, grey);
     const [a, c] = point(3.019, 0);
