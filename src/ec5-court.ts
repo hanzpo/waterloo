@@ -11,17 +11,17 @@ function terminalSign(b: Build) {
   const x = 446.588,
     z = -311.541,
     a = -0.8422;
-  const y = eastGrade(x, z);
+  const y = eastGrade(x, z)!;
   const { point } = axes(x, z, a);
-  b.box(x, y! + 1.218, z, 1.089, 2.564, 0.136, 0x29282a, a);
-  b.box(x, y! + 0.144, z, 1.196, 0.34, 0.283, 0x87817c, a);
+  b.box(x, y + 1.218, z, 1.089, 2.564, 0.136, 0x29282a, a);
+  b.box(x, y + 0.144, z, 1.196, 0.34, 0.283, 0x87817c, a);
   b.walls
-    .between(y! - 0.526, y! + 2.511)
+    .between(y - 0.526, y + 2.511)
     .add(point(-0.45, 0), point(0.45, 0), 0.112);
   const [u, v] = point(0, 0.081);
   b.panel(
     u,
-    y! + 1.413,
+    y + 1.413,
     v,
     1.054,
     2.121,
@@ -57,14 +57,14 @@ function terminalSign(b: Build) {
 }
 
 function light(b: Build, x: number, z: number) {
-  const y = eastGrade(x, z);
+  const y = eastGrade(x, z)!;
   const c = 0x383637;
-  b.pole(x, y! + 0.218, z, 0.322, 0.494, c);
-  b.pole(x, y! + 2.035, z, 0.119, 3.738, c);
-  b.pole(x, y! + 3.829, z, 0.397, 0.112, c);
-  b.pole(x, y! + 4.004, z, 0.526, 0.286, 0xeee7d1);
-  b.pole(x, y! + 4.171, z, 0.574, 0.084, c);
-  b.walls.between(y! - 0.487, y! + 4.021).add([x, z], [x, z], 0.146);
+  b.pole(x, y + 0.218, z, 0.322, 0.494, c);
+  b.pole(x, y + 2.035, z, 0.119, 3.738, c);
+  b.pole(x, y + 3.829, z, 0.397, 0.112, c);
+  b.pole(x, y + 4.004, z, 0.526, 0.286, 0xeee7d1);
+  b.pole(x, y + 4.171, z, 0.574, 0.084, c);
+  b.walls.between(y - 0.487, y + 4.021).add([x, z], [x, z], 0.146);
 }
 
 export function ec5Court(b: Build, data: Campus) {

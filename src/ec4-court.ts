@@ -159,16 +159,16 @@ export function ec4Court(b: Build, data: Campus) {
   ]);
   for (const x of [18.963, 27.812, 49.781, 58.71]) {
     const [u, v] = point(x, 1.711),
-      y = eastGrade(u, v);
-    b.box(u, y! + 0.102, v, 2.986, 0.285, 2.33, 0xa49788, angle);
-    b.box(u, y! + 0.26, v, 2.735, 0.047, 2.11, 0x564435, angle);
+      y = eastGrade(u, v)!;
+    b.box(u, y + 0.102, v, 2.986, 0.285, 2.33, 0xa49788, angle);
+    b.box(u, y + 0.26, v, 2.735, 0.047, 2.11, 0x564435, angle);
     data.trees.push([
       u,
       v,
       x < 30 ? 0 : 1,
       x === 49.781 ? 0.43 : 0.391,
       x % 6.28,
-      y! + 0.237,
+      y + 0.237,
     ]);
   }
   for (const [u, v, type, scale] of [
