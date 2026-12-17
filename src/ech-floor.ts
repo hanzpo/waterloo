@@ -19,9 +19,9 @@ const inHall = (x: number, z: number) =>
   x >= 453 && x <= 578 && z >= -118 && z <= -43;
 const stairs = climbs.map(([a, b, w, n]) => flight(a, b, w, n));
 const exitStyles = new Set(["arts", "porch", "service", "glass"]);
-export const echDoors = entries.map(([key, u, v, y, vertical, w, finish]) => {
+export const echDoors = entries.map(([key, u, v, y, vertical, w, paint]) => {
   const [x, z] = echPoint(u, v);
-  const internal = !exitStyles.has(finish) || key === "201";
+  const internal = !exitStyles.has(paint) || key === "201";
   const width = w * echScale;
   const angle =
     echFrame.angle +
@@ -41,7 +41,7 @@ export const echDoors = entries.map(([key, u, v, y, vertical, w, finish]) => {
           : undefined,
     y,
     internal,
-    finish,
+    paint,
     name: "ECH " + key,
     building: "ECH",
     room: internal ? key : undefined,

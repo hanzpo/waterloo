@@ -24,9 +24,7 @@ export type DeskSeat = McSeat & {
   side: number;
 };
 
-// One teaching room on any floor of MC. The layout decides which of the
-// furniture fields it has.
-export interface McRoom {
+interface Room {
   number: string;
   y: number;
   frame: Frame;
@@ -36,34 +34,63 @@ export interface McRoom {
   annex?: number[];
   // The seats next to an aisle, found on first use.
   ends?: AisleSeat[];
-  rows?: number[] | number[][];
-  banks?: number[][];
-  free?: number[][];
-  chair?: number;
-  runs?: number[][];
-  breaks?: number[];
-  rise?: number;
-  loose?: boolean;
-  split?: number;
-  desks?: number[][];
-  portals?: [string, number, number, number, number, number][];
-  computer?: string;
-  lamps?: number[][];
-  table?: number[];
-  pieces?: number;
-  benches?: number[];
-  lights?: number[][];
-  luminaires?: number[];
-  camera?: boolean;
   range?: number;
   tiered?: undefined;
 }
+// The fields that tell the layouts apart. Each layout has one of them.
+type Layout = "runs" | "table" | "benches" | "desks";
+type Without<K extends Layout> = { [P in K]?: undefined };
 
-export type FlatRoom = Omit<McRoom, "rows"> & {
+// Fixed rows of desks in banks, on the first and second floors.
+export interface FlatRoom extends Room, Without<Layout> {
   rows: number[];
   banks: number[][];
   chair: number;
   lights: number[][];
-};
-export type RunRoom = McRoom & { runs: number[][]; lights: number[][] };
-export type LabRoom = McRoom & { desks: number[][] };
+  free?: number[][];
+  loose?: boolean;
+  camera?: boolean;
+}
+export interface LabRoom extends Room, Without<"runs" | "table" | "benches"> {
+  desks: number[][];
+  portals?: [string, number, number, number, number, number][];
+  computer?: string;
+  lamps?: number[][];
+}
+// Runs of tables, some on low tiers.
+interface Runs extends Room, Without<"table" | "benches" | "desks"> {
+  runs: number[][];
+  lights?: number[][];
+  luminaires?: number[];
+  loose?: boolean;
+  split?: number;
+}
+export type RunRoom = Runs &
+  (
+    | { breaks: number[]; rise: number }
+    | { breaks?: undefined; rise?: undefined }
+  );
+// One table, and the chairs along each edge clockwise from the front.
+export type Table = [
+  x: number,
+  z: number,
+  width: number,
+  depth: number,
+  front: number,
+  right: number,
+  back: number,
+  left: number,
+];
+export interface TableRoom extends Room, Without<"runs" | "benches" | "desks"> {
+  table: Table;
+  luminaires?: number[];
+  pieces?: number;
+}
+// Rows of chairs either side of a centre aisle, and benches on one wall.
+export interface BenchRoom extends Room, Without<"runs" | "table" | "desks"> {
+  rows: [number, number][];
+  benches: number[];
+}
+export type SeminarRoom = TableRoom | RunRoom | BenchRoom;
+// One teaching room on any floor of MC.
+export type McRoom = FlatRoom | LabRoom | SeminarRoom;

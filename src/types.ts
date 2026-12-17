@@ -602,14 +602,14 @@ export interface Destination extends Place {
 }
 
 export interface Door {
-  building: string;
+  building?: string;
   x: number;
   y: number;
   z: number;
   angle: number;
   width: number;
   // The opening between the jambs.
-  clear: number;
+  clear?: number;
   nx: number;
   nz: number;
   name?: string;
@@ -625,8 +625,7 @@ export interface Door {
   single?: boolean;
   hinge?: number;
   head?: number;
-  // A colour, or the name of a paint.
-  finish?: number | string;
+  finish?: number;
   style?: string;
   hardware?: number;
   parallel?: boolean;
@@ -646,6 +645,8 @@ export interface Door {
   // How far the gap between two leaves is off the centre.
   meeting?: number;
   mme?: boolean;
+  // The name of a paint on the Engineering Central Hall doors.
+  paint?: string;
   passagePaint?: number;
   poolColour?: number;
   poolGlass?: boolean;
@@ -662,6 +663,9 @@ export interface Door {
   wellness?: boolean;
   well?: number;
 }
+
+// A door whose maker reads these fields.
+export type DoorWith<K extends keyof Door> = Door & Required<Pick<Door, K>>;
 
 // What a ground pass draws into: a whole Build, or only its two surface calls.
 export type GroundTarget = Pick<Build, "face"> & Partial<Pick<Build, "floor">>;

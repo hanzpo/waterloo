@@ -1,5 +1,5 @@
 import type { Group } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import {
   fullLight,
@@ -69,7 +69,7 @@ export function heldPair(b: Build, v: number) {
 
 // Three separate pairs on the cut-off corners, independent panic hardware
 // and one fixed post between each pair. The tall transoms live on the GLB.
-export function pacEntrance(pivot: Group, d: Door) {
+export function pacEntrance(pivot: Group, d: DoorWith<"clear">) {
   const frame = new Build(Infinity);
   insetFrame(frame, d, {
     colour: finish,

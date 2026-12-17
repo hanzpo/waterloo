@@ -119,7 +119,8 @@ for (const id of [
       );
     });
   }
-  if (contacts && !clip.spin) {
+  if (clip.contacts && !clip.spin) {
+    const { contacts, touch, bounces } = clip;
     function relative(t: number) {
       const { ball, root } = at(t);
       if (id.startsWith("102_")) ball.sub(root.setY(0));
@@ -128,9 +129,9 @@ for (const id of [
     }
     track.beats = contacts.slice(1).map(([next], i) => {
       const t = contacts[i][0];
-      const down = t + clip.touch![i][1];
-      const up = next - clip.touch![i + 1][0];
-      const floor = clip.bounces!.find((b) => b >= t && b < next)!;
+      const down = t + touch[i][1];
+      const up = next - touch[i + 1][0];
+      const floor = bounces.find((b) => b >= t && b < next)!;
       const [x, , z] = relative(floor);
       const pose = at(t);
       const support =
@@ -153,8 +154,9 @@ for (const id of [
       const { x, z } = at(i / 20).root;
       path.push(Math.round(x * 1000), Math.round(z * 1000));
     }
-    if (release || receive) {
-      const { ball, root } = at((release ?? receive)!);
+    const hold = release ?? receive;
+    if (hold) {
+      const { ball, root } = at(hold);
       track.hand = ball
         .toArray()
         .map((v, i) => round(i === 1 ? v : v - root.getComponent(i)));

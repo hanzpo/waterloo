@@ -4,7 +4,12 @@ import { Vector3, Quaternion, MeshBasicMaterial } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { rig, type Skeleton } from "./retarget.ts";
-import type { Move } from "../../src/basketball-motion.ts";
+import type {
+  Clip,
+  Dribble as Bounces,
+  Move,
+  Timings,
+} from "../../src/basketball-motion.ts";
 
 export type Side = "L" | "R";
 export type Contact = [time: number, hand: Side];
@@ -15,7 +20,9 @@ export interface BodyPose {
   // Where the head looks.
   heading?: number;
 }
-export type Meta = Pick<Move, "id" | "title" | "group" | "fps"> & Partial<Move>;
+// A move while it is made. Any field can still be missing.
+export type Meta = Pick<Move, "id" | "title" | "group" | "fps"> &
+  Partial<Clip & Bounces & Timings>;
 export interface Take {
   meta: Meta;
   poses: BodyPose[];

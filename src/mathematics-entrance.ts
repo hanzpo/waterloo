@@ -1,4 +1,4 @@
-import type { Door } from "./types.ts";
+import type { Door, DoorWith } from "./types.ts";
 import type { Group } from "three";
 import { SphereGeometry } from "three";
 import { Build, textures as t } from "./build.ts";
@@ -364,7 +364,7 @@ function tutteDoor(b: Build, p: Profile, w: number, s: number) {
   }
 }
 
-export function mathEntrance(pivot: Group, d: Door) {
+export function mathEntrance(pivot: Group, d: DoorWith<"name">) {
   const tutte = d.classroom === "5501";
   const recipe: Recipe = tutte
     ? { sill: 0.009, crown: 2.266, fire: true, colour: 0x2c2827 }
@@ -378,7 +378,7 @@ export function mathEntrance(pivot: Group, d: Door) {
         }
       : d.meeting
         ? { sill: 0.012, crown: 3.307, colour: 0x312e2c, meeting: d.meeting }
-        : profiles[d.name!];
+        : profiles[d.name];
   const profile: Profile = {
     colour: bronze,
     clear: d.clear ?? d.width - 0.128,

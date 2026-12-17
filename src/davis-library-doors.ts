@@ -1,5 +1,5 @@
 import type { Group } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import { handle } from "./interior-jambs.ts";
 import { panelSection, flushPanel } from "./door-panels.ts";
 import { Build, textures as t } from "./build.ts";
@@ -97,7 +97,7 @@ function studyLeaf(b: Build, w: number, s: number, swing: number) {
   hinges(b, s, swing, 0.016, 2.142, alloy);
 }
 
-export function libraryDoors(pivot: Group, d: Door) {
+export function libraryDoors(pivot: Group, d: DoorWith<"clear" | "swing">) {
   const b = new Build(Infinity),
     study = d.kind === "study";
   const width = (d.width - d.clear) / 2;
@@ -125,7 +125,7 @@ export function libraryDoors(pivot: Group, d: Door) {
   pivot.add(b.finish());
   return hingedLeaves(pivot, d, d, (s: number, w) => {
     const leaf = new Build(Infinity);
-    if (study) studyLeaf(leaf, w, s, d.swing!);
+    if (study) studyLeaf(leaf, w, s, d.swing);
     else libraryLeaf(leaf, w, s);
     return leaf.finish();
   });

@@ -199,8 +199,8 @@ export async function setup(canvas: HTMLCanvasElement, lib: Library) {
     ball.visible = !!clip.ball;
     ball.position.copy(engine.ball);
     const free =
-      clock > clip.release!
-        ? Math.min(clock - clip.release!, play.flight!.duration)
+      play.flight && clock > play.clip.release
+        ? Math.min(clock - play.clip.release, play.flight.duration)
         : 0;
     axis.set(1, 0, 0).applyAxisAngle(up, play.passer.angle);
     if (play !== lastPlay) {
@@ -221,11 +221,12 @@ export async function setup(canvas: HTMLCanvasElement, lib: Library) {
         engine.time * spin - (play.receiver ? 9.6 : 16.5) * free,
       )
       .multiply(orientation);
-    const net = clock - clip.release! - play.flight?.score!;
+    const net =
+      play.flight && play.flight.score != null
+        ? clock - play.clip.release - play.flight.score
+        : NaN;
     ripple.value =
-      play.flight?.score != null && net > 0 && net < 0.67
-        ? Math.sin(net * 22) * Math.exp(-net * 5.1)
-        : 0;
+      net > 0 && net < 0.67 ? Math.sin(net * 22) * Math.exp(-net * 5.1) : 0;
     const { clientWidth: w, clientHeight: h } = canvas.parentElement!;
     if (!w || !h) return;
     if (size.x !== w || size.y !== h) {

@@ -1,5 +1,5 @@
 import type { Group, MeshStandardMaterial } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import { rotundaDoor } from "./davis-rotunda-doors.ts";
 import { Build, PI, textures as t } from "./build.ts";
 import {
@@ -30,12 +30,15 @@ function notice() {
 
 // Looking from the board, a short red-lined passage turns away from
 // the projector window. The two dark steel pairs open toward the gallery.
-export function theatreDoors(pivot: Group, d: Door) {
+export function theatreDoors(
+  pivot: Group,
+  d: DoorWith<"clear" | "swing" | "name">,
+) {
   if (d.rotunda) return rotundaDoor(pivot, d);
   const tint = d.entry ? dark : returnRed;
   const metal = new Build(Infinity);
   const jamb = (d.width - d.clear) / 2;
-  const flip = d.swing!;
+  const flip = d.swing;
   for (const side of [-1, 1]) {
     rail(
       metal,
@@ -63,7 +66,7 @@ export function theatreDoors(pivot: Group, d: Door) {
   if (d.entry) {
     const face = flip === 1 ? 0 : PI;
     metal.box(0, 2.385, flip * 0.104, 0.667, 0.19, 0.047, 0x15191f);
-    metal.sign(0, 2.385, flip * 0.131, 0.648, 0.174, face, d.name!, "#15191f");
+    metal.sign(0, 2.385, flip * 0.131, 0.648, 0.174, face, d.name, "#15191f");
   }
   pivot.add(metal.finish());
   return hingedLeaves(pivot, d, d, (side: number, w: number) => {
