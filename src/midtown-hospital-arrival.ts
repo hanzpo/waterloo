@@ -294,12 +294,12 @@ function dropOff(
     [[-107.49, 165.63], [-102.92, 165.63], 4],
     [[-56, 145.22], [-56, 152.79], 7],
     [[-42.61, 153.19], [-37.3, 161.76], 8],
-  ]) {
-    const dx = ((b as number[])[0] - (a as number[])[0]) / (n as number),
-      dz = ((b as number[])[1] - (a as number[])[1]) / (n as number);
-    for (let i = 0; i <= (n as number); i++) {
-      const x = (a as number[])[0] + i * dx,
-        s = (a as number[])[1] + i * dz;
+  ] satisfies [number[], number[], number][]) {
+    const dx = (b[0] - a[0]) / n,
+      dz = (b[1] - a[1]) / n;
+    for (let i = 0; i <= n; i++) {
+      const x = a[0] + i * dx,
+        s = a[1] + i * dz;
       stripe([x - dz, s + dx], [x + dz, s - dx], 0.15, paint);
     }
   }

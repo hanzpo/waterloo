@@ -133,7 +133,7 @@ export function theatreSeats(t: Theatre) {
     x: number,
     z: number,
     angle: number,
-    approach: number,
+    approach: number | undefined,
   ) {
     const s: McSeat = {
       id: "MC/" + t.number + "/" + row + "/" + bank + "/" + col,
@@ -159,7 +159,7 @@ export function theatreSeats(t: Theatre) {
         (a + c) / 2 + (k - 6.5) * chairWidth,
         z,
         0,
-        (k === 0 ? a - 0.471 : k === 13 ? c + 0.471 : undefined)!,
+        k === 0 ? a - 0.471 : k === 13 ? c + 0.471 : undefined,
       );
     }
     for (const side of [-1, 1]) {
