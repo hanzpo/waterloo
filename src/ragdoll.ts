@@ -373,12 +373,12 @@ interface Vehicle {
 type Bar = NonNullable<ReturnType<typeof ragdollRig>>["bars"][number];
 
 export class Ragdoll {
-  declare edges?: Side[][] | undefined;
   declare quick: number;
   declare owner: Player;
   declare size: number;
   declare rig: NonNullable<ReturnType<typeof ragdollRig>>;
   declare from: Record<string, QuaternionLike>;
+  edges: Side[][] = balls.map(() => []);
   // Middle, turn, speed and spin of each part, and where the step began.
   at = new Float64Array(total * 3);
   q = new Float64Array(total * 4);
@@ -616,14 +616,7 @@ export class Ragdoll {
       ry = iw * ky - ix * kz + iy * kw + iz * kx,
       rz = iw * kz + ix * ky - iy * kx + iz * kw,
       rw = iw * kw - ix * kx - iy * ky - iz * kz;
-    let angle =
-      2 *
-      Math.atan2(
-        rx * spin.x +
-          ry * spin.y +
-          rz * spin.z,
-        rw,
-      );
+    let angle = 2 * Math.atan2(rx * spin.x + ry * spin.y + rz * spin.z, rw);
     if (angle > Math.PI) angle -= 2 * Math.PI;
     else if (angle < -Math.PI) angle += 2 * Math.PI;
     const over =
@@ -656,8 +649,7 @@ export class Ragdoll {
     let most = cone;
     if (range) {
       const f = a.x / (a.x < 0 ? range[0] : range[1]),
-        s =
-          a[side!] / (a[side!] < 0 ? range[2] : range[3]);
+        s = a[side!] / (a[side!] < 0 ? range[2] : range[3]);
       most = 1 / Math.hypot(f, s);
     }
     if (open <= most!) return;
@@ -1292,7 +1284,7 @@ export class Ragdoll {
   }
   survey(walls: Walls) {
     const { x, floor } = this;
-    const edges = (this.edges ??= balls.map(() => []));
+    const { edges } = this;
     for (let i = 0; i < count; i++) {
       const j = i * 3;
       const y = groundY(x[j], x[j + 2], floor[i]);
@@ -1394,18 +1386,18 @@ export class Ragdoll {
       owner.y = groundY(owner.x, owner.z, owner.y);
     }
     bodies.delete(this);
-    const kept = Object.entries(bones).map(([name, bone]): [SceneMesh, Quaternion] => [
-      bone,
-      bone.quaternion.clone(),
-    ]);
+    const kept = Object.entries(bones).map(
+      ([name, bone]): [SceneMesh, Quaternion] => [
+        bone,
+        bone.quaternion.clone(),
+      ],
+    );
     const root = bones.hips.position.clone();
     this.shown = 1;
     this.pose(0);
     const limp = kept.map(([bone]) => bone.quaternion.clone()),
       low = bones.hips.position.clone();
-    kept.forEach(([bone, q]) =>
-      bone.quaternion.copy(q),
-    );
+    kept.forEach(([bone, q]) => bone.quaternion.copy(q));
     bones.hips.position.copy(root);
     return { bones: kept.map(([bone]) => bone), limp, low, hips: bones.hips };
   }
@@ -1424,9 +1416,7 @@ export function handover(
   const w = 1 - clamp(time / length, 0, 1);
   if (w <= 0) return false;
   const k = w * w * (3 - 2 * w);
-  saved.bones.forEach((bone, i) =>
-    bone.quaternion.slerp(saved.limp[i], k),
-  );
+  saved.bones.forEach((bone, i) => bone.quaternion.slerp(saved.limp[i], k));
   saved.hips.position.lerp(saved.low, k);
   return true;
 }
@@ -1633,7 +1623,7 @@ function solve(
       body.place();
       body.people(people);
       body.vehicles(moving, back);
-      body.walls(body.edges!);
+      body.walls(body.edges);
       body.ground();
       body.join();
       body.learn();
