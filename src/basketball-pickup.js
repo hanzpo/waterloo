@@ -1,4 +1,6 @@
-import { MathUtils, Vector3 } from "three";
+import { Group, MathUtils, Vector3 } from "three";
+import { appearance } from "./appearance.js";
+import { personShadow } from "./people.js";
 import { courtAt, courtById, attackEnd } from "./basketball-courts.js";
 import {
   invitation,
@@ -33,6 +35,7 @@ export function pickup({
   p,
   scene,
   pose,
+  cast,
   camera,
   panel,
   open,
@@ -66,10 +69,18 @@ export function pickup({
     playing = new Map();
   const send = network.hoops;
   const menu = () => ({ panel, open, close, send, me: network.id() });
+  function cpuRig(team, number) {
+    const face = (number + team * 2) % 4;
+    const look = appearance(face, number % 2 ? 3 : 1, 0, number === 5 ? 2 : 0);
+    const actor = cast.make(look, false, team ? "#3166b5" : "#e6ac2a");
+    const root = new Group();
+    root.add(actor.scene, personShadow());
+    return { root, avatar: actor.scene, bounds: actor.updateBounds, detail: actor.detail };
+  }
   function preload() {
     if (view || loading) return;
     loading = import("./basketball-view.js")
-      .then((module) => module.courtView(scene, audio))
+      .then((module) => module.courtView(scene, audio, cpuRig))
       .then((result) => {
         view = result;
         for (const data of pending.values()) view.push(...data);

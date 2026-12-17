@@ -67,7 +67,9 @@ export function rosterPanel({ panel, open, close, send, me }, lobby, summary) {
   for (let n = 1; n <= 5; n++) {
     const choose = button(n + "v" + n, () => send("size", n));
     choose.dataset.focus = "size" + n;
-    choose.disabled = !owner || n * 2 < roster.length;
+    choose.disabled = !owner || [0, 1].some(
+      (team) => roster.filter((p) => p.team === team).length > n,
+    );
     choose.setAttribute("aria-pressed", n === size);
     sizes.append(choose);
   }
@@ -75,14 +77,18 @@ export function rosterPanel({ panel, open, close, send, me }, lobby, summary) {
   for (let team = 0; team < 2; team++) {
     const side = el("section", "bb-team bb-team-" + team);
     const players = roster.filter((p) => p.team === team);
-    side.append(el("h3", null, teams[team]));
+    const heading = el("h3", null, teams[team]);
+    if (owner && self.team !== team && players.length < size)
+      heading.append(button("Join", () => send("team", team)));
+    side.append(heading);
     for (let i = 0; i < size; i++) {
       const p = players[i];
       if (p) {
+        const name = p.id < 0 ? "CPU " + (i + 1) : censor(p.name);
         const row = el("div", "bb-slot");
         const who = el("div");
         who.append(
-          el("strong", null, censor(p.name)),
+          el("strong", null, name),
           el(
             "small",
             p.ready ? "bb-ready" : "",
@@ -98,17 +104,18 @@ export function rosterPanel({ panel, open, close, send, me }, lobby, summary) {
         row.append(who);
         if (owner && p.id !== me)
           row.append(
-            icon("Remove " + censor(p.name), () => send("remove", p.id)),
+            icon("Remove " + name + " from " + teams[team], () => send("remove", p.id)),
           );
         side.append(row);
       } else {
-        const join = button(
-          self.team === team ? "Open" : "Join " + teams[team],
-          () => send("team", team),
+        const slot = button(
+          owner ? "Add CPU" : self.team === team ? "Open" : "Join " + teams[team],
+          () => send(owner ? "cpu" : "team", team),
           "bb-slot bb-open",
         );
-        join.disabled = self.team === team;
-        side.append(join);
+        slot.disabled = !owner && self.team === team;
+        if (owner) slot.setAttribute("aria-label", "Add CPU to " + teams[team]);
+        side.append(slot);
       }
     }
     sides.append(side);
@@ -130,6 +137,8 @@ export function rosterPanel({ panel, open, close, send, me }, lobby, summary) {
   if (!online.length)
     list.append(el("p", null, "No other players in this room."));
   right.append(list);
+  if (owner && size > 1 && roster.length < size * 2 - 1)
+    right.append(button("Fill with CPUs", () => send("cpu", "fill")));
   body.append(left, right);
   const footer = el("div", "bb-foot");
   const leave = button("Leave", close);

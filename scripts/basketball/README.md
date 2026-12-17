@@ -20,6 +20,12 @@ Moving across the dribbling hand can trigger a crossover. A quick circular sweep
 
 F reads the lane to the predicted catch point and chooses a chest, bounce or overhead pass. A player can hold Space during an incoming pass to gather straight into a shot. The timing mark includes the time spent waiting for the catch or the next dribble contact. A loose ball stays live until a player reaches it.
 
+### CPU players
+
+The host adds a CPU in any empty roster slot, or fills every slot with **Fill with CPUs**. `worker/basketball-cpu.js` runs them on the server. CPUs have negative player IDs and play through `PickupGame.input`, so the same speed, turning, shot timing and ball contact rules apply to them and to people.
+
+Each CPU decides every 120–200 ms and corrects its path every 50 ms. It sees opponents about 0.2 s late and reads only their position, speed and clip, never their keys. `mind` sets the differences between players: reaction, shooting touch, range, patience, cushion and appetite for steals. `worth` estimates the points from a shot, and `need` is the value a shot must have as the clock runs down. `assign` matches each defender to one opponent, `helper` sends one more to stop a drive, and `space` spreads the players without the ball.
+
 ## Standalone practice and Moves
 
 Run `npm run basketball` and open [the PAC practice court](http://127.0.0.1:5191). Practice is local. You control the player with the ball, and a pass transfers control to the person catching it. Practice resets after the first floor bounce of a shot. To play for rebounds, join a game on a court in Waterloo. Use **Moves** for repeat playback, slow motion, mirroring and scrubbing. Drag to orbit and scroll to zoom.

@@ -348,7 +348,7 @@ export function unpack(row) {
   };
 }
 
-export async function courtView(scene, audio) {
+export async function courtView(scene, audio, cpuRig) {
   const lib = await loadBasketball();
   const template = basketballMesh();
   const ring = new RingGeometry(0.39, 0.431, 32).rotateX(-Math.PI / 2);
@@ -358,6 +358,27 @@ export async function courtView(scene, audio) {
     local = new Vector3(),
     offset = new Vector3();
   const games = new Map();
+  const spares = new Map();
+  function opponent(view, player, observer) {
+    let rig = view.cpus.get(player.id);
+    if (!rig) {
+      const slot = player.team * 5 + player.number;
+      rig = spares.get(slot)?.pop() ?? cpuRig(player.team, player.number);
+      rig.slot = slot;
+      view.cpus.set(player.id, rig);
+      scene.add(rig.root);
+    }
+    rig.detail(rig.root.position.distanceTo(observer.root.position));
+    return rig;
+  }
+  function releaseCPUs(view) {
+    for (const rig of view.cpus.values()) {
+      scene.remove(rig.root);
+      if (!spares.has(rig.slot)) spares.set(rig.slot, []);
+      spares.get(rig.slot).push(rig);
+    }
+    view.cpus.clear();
+  }
   const contact = lib.makePose();
   function handAt(clip, time, from, to) {
     const u = clamp((time - from.t) / (to.t - from.t || 1), 0, 1);
@@ -385,11 +406,12 @@ export async function courtView(scene, audio) {
       }),
     );
     scene.add(ball, markers, shadow);
-    return { ball, markers, shadow, court, actors: new Map(), clock: 0 };
+    return { ball, markers, shadow, court, actors: new Map(), cpus: new Map(), clock: 0 };
   }
   function clear(id) {
     const view = games.get(id);
     if (!view) return;
+    releaseCPUs(view);
     scene.remove(view.ball, view.markers, view.shadow);
     view.shadow.material.dispose();
     view.markers.dispose();
@@ -406,6 +428,7 @@ export async function courtView(scene, audio) {
       frame.time - prior.time > 0.22 ||
       (frame.phase === "check" && prior.phase !== "check");
     if (fresh) {
+      releaseCPUs(view);
       view.actors.clear();
       view.clock = frame.time;
     }
@@ -460,7 +483,9 @@ export async function courtView(scene, audio) {
       for (let i = 0; i < b.players.length; i++) {
         const to = b.players[i],
           from = a.players[i];
-        const rig = to.id === me ? pose : peers.get(to.id)?.pose;
+        const rig = to.id < 0
+          ? opponent(view, to, pose)
+          : to.id === me ? pose : peers.get(to.id)?.pose;
         if (!rig?.root.visible) continue;
         let actor = actors.get(to.id);
         if (!actor || actor.rig !== rig) {

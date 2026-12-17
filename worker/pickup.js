@@ -4,6 +4,16 @@ import { PickupGame } from "./basketball-game.js";
 const inviteLife = 45000;
 const tick = 50;
 
+function lineup(lobby) {
+  return lobby.members.concat(lobby.cpus);
+}
+
+function addCPU(lobby, team) {
+  let id = -1;
+  while (lobby.cpus.some((p) => p.id === id)) id--;
+  lobby.cpus.push({ id, team, ready: true });
+}
+
 export class PickupRooms {
   courts = new Map();
   invites = new Map();
@@ -26,7 +36,7 @@ export class PickupRooms {
     if (!this.courts.size) return;
     for (const lobby of this.courts.values()) {
       if (lobby.game) continue;
-      const roster = lobby.members.map(({ id, name, team, ready }) => ({
+      const roster = lineup(lobby).map(({ id, name, team, ready }) => ({
         id,
         name,
         team,
@@ -79,21 +89,22 @@ export class PickupRooms {
   }
   join(ws, peer, lobby, now) {
     const { members, size } = lobby;
-    if (!peer.state || lobby.game || members.length === size * 2) {
+    const roster = lineup(lobby);
+    if (!peer.state || lobby.game || roster.length >= size * 2) {
       this.cancel(ws);
       this.post(ws, "notice", { text: "Court full" });
       return;
     }
     this.cancel(ws);
     const team =
-      members.filter((p) => p.team === 0).length > members.length / 2 ? 1 : 0;
+      roster.filter((p) => p.team === 0).length > roster.length / 2 ? 1 : 0;
     peer.pickup = lobby;
     peer.team = team;
     peer.ready = false;
     peer.ws = ws;
     members.push(peer);
     lobby.active = now;
-    if (members.length === 2 * size) this.cancelAll(lobby);
+    if (roster.length + 1 === 2 * size) this.cancelAll(lobby);
     this.place(peer, lobby.court, {
       x: (team ? 1 : -1) * 1.55,
       z: (Math.ceil(members.length / 2) - 3) * 1.5,
@@ -143,7 +154,7 @@ export class PickupRooms {
           return this.post(ws, "notice", { text: "Step onto the court first" });
         let open = this.courts.get(court.id);
         if (!open) {
-          open = { court, size: 1, members: [], game: null };
+          open = { court, size: 1, members: [], cpus: [], game: null };
           this.courts.set(court.id, open);
         }
         this.join(ws, peer, open, now);
@@ -159,7 +170,9 @@ export class PickupRooms {
     }
     const { members, size } = lobby;
     const host = members[0] === peer;
-    if (key === "invite" && members.length < size * 2) {
+    const roster = lineup(lobby);
+    const count = (team) => roster.filter((p) => p.team === team).length;
+    if (key === "invite" && roster.length < size * 2) {
       for (const [target, p] of this.room.clients) {
         if (p.id !== a || p.pickup || this.invites.has(target) || !p.state)
           continue;
@@ -181,40 +194,50 @@ export class PickupRooms {
       a >= 1 &&
       a <= 5
     ) {
-      if (
-        members.some((p) => members.filter((q) => q.team === p.team).length > a)
-      )
+      if (count(0) > a || count(1) > a)
         return this.post(ws, "notice", {
           text: "Move a player to the other team first",
         });
       lobby.size = a;
       for (const p of members) p.ready = false;
-      if (members.length === a * 2) this.cancelAll(lobby);
+    } else if (key === "cpu" && host) {
+      if (a !== 0 && a !== 1 && a !== "fill") return;
+      for (const team of [0, 1]) {
+        if (a === "fill") {
+          for (let i = count(team); i < size; i++) addCPU(lobby, team);
+        } else if (team === a && count(team) < size) addCPU(lobby, team);
+      }
+      if (roster.length === members.length + lobby.cpus.length) return;
+      for (const p of members) p.ready = false;
     } else if (
       key === "team" &&
       (a === 0 || a === 1) &&
       a !== peer.team &&
-      members.filter((p) => p.team === a).length < size
+      count(a) < size
     ) {
       peer.team = a;
       peer.ready = false;
     } else if (key === "remove" && host) {
-      const p = members.find((p) => p.id === a && p !== peer);
-      if (p) this.leave(p.ws, p, "Removed from roster");
-      return;
+      const p = roster.find((p) => p.id === a && p !== peer);
+      if (!p) return;
+      if (p.id >= 0) return this.leave(p.ws, p, "Removed from roster");
+      lobby.cpus.splice(lobby.cpus.indexOf(p), 1);
+      for (const member of members) member.ready = false;
     } else if (key === "ready" && typeof a === "boolean") {
       peer.ready = a;
-      if (members.length === 2 * size && members.every((p) => p.ready))
+      if (roster.length === 2 * size && members.every((p) => p.ready))
         this.start(lobby, now);
-    } else if (key === "practice" && host && members.length === 1) {
+    } else if (key === "practice" && host && roster.length === 1) {
       this.start(lobby, now, true);
     } else return;
+    if (members.length + lobby.cpus.length === 2 * lobby.size)
+      this.cancelAll(lobby);
     lobby.active = now;
     this.refresh();
   }
   start(lobby, now, practice = false) {
     this.cancelAll(lobby);
-    lobby.game = new PickupGame(lobby.court, lobby.members, practice);
+    lobby.game = new PickupGame(lobby.court, lineup(lobby), practice);
     lobby.last = now;
     lobby.moved = 0;
     this.broadcast(lobby, now);
@@ -244,7 +267,7 @@ export class PickupRooms {
     const { game, court } = lobby;
     if (now - lobby.moved >= 100) {
       lobby.moved = now;
-      for (let i = 0; i < game.players.length; i++)
+      for (let i = 0; i < lobby.members.length; i++)
         this.place(lobby.members[i], court, game.players[i]);
       this.room.roster(now);
     }

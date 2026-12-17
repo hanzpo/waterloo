@@ -107,6 +107,16 @@ dialog.bb-lobby {
 }
 .bb-team h3 {
   color: var(--team);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bb-team h3 button {
+  color: inherit;
+  background: transparent;
+  font-size: 14px;
+  padding: 0 5px;
+  line-height: 1.2;
 }
 .bb-slot,
 .bb-sheet .bb-open {

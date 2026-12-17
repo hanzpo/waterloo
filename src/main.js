@@ -2793,7 +2793,7 @@ async function init() {
   studioCast = cast;
   pose = human(scene, avatar, p, scooters, camera);
   basketball = pickup({
-    network, p, scene, pose, camera, panel, open, close, notify,
+    network, p, scene, pose, cast, camera, panel, open, close, notify,
     audio: () => muted ? null : audio,
     arrive(court, team, z) {
       talk.close();

@@ -19,7 +19,7 @@ import { chainsaw } from "./chainsaw.js";
 import { holding } from "./session.js";
 
 let shadowTemplate;
-function shadow() {
+export function personShadow() {
   if (shadowTemplate) return shadowTemplate.clone();
   const map = canvas(128, 128, (g) => {
     const r = g.createRadialGradient(64, 64, 9, 64, 64, 64);
@@ -40,7 +40,7 @@ function shadow() {
 export function human(scene, gltf, p, parked = scooters, camera) {
   const body = gltf.scene,
     root = new T.Group(),
-    contact = shadow(),
+    contact = personShadow(),
     bikes = limeRigs(scene, root, gltf, parked === scooters ? scooterGrid : parked, camera);
   root.add(body, contact);
   scene.add(root);
@@ -544,7 +544,7 @@ export function pedestrian(look, height = 0.939 + rand() * 0.111) {
       outfit = library.make(look, close);
       animate = studentPose(outfit, p);
       p.object = new T.Group();
-      contact = shadow();
+      contact = personShadow();
       p.object.add(outfit.scene, contact);
       world.add(p.object);
       elapsed = 0.26;
