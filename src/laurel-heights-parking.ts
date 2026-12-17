@@ -1,3 +1,4 @@
+import type { ParkedGroup } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const laurelSchool = axes(-3657, -1843, 0.213);
@@ -13,7 +14,7 @@ export function laurelHeightsLot(x: number, z: number) {
 }
 
 export function laurelHeightsParking(colors: number[]) {
-  const batches: { type: number; poses: number[][] }[] = [
+  const batches: ParkedGroup[] = [
     { type: 0, poses: [] },
     { type: 1, poses: [] },
   ];

@@ -1,3 +1,4 @@
+import type { ParkedGroup } from "./types.ts";
 import { marslandCampusParking } from "./marsland-campus-city.ts";
 import { tibbitsParking } from "./tibbits-city.ts";
 import { tobyJenkinsParking } from "./toby-jenkins-city.ts";
@@ -36,8 +37,8 @@ export function cityScooters() {
 
 // Append these groups after the original fleet. Separate by neighbourhood
 // so the existing instancing and distance culling can skip distant regions.
-export function cityParking(colors: number[]) {
-  const groups = new Map<string, { type: number; poses: number[][] }>();
+export function cityParking(colors: number[]): ParkedGroup[] {
+  const groups = new Map<string, ParkedGroup>();
   let n = 0;
   for (const [x, z, angle] of placements(2)) {
     const type = n % 2;
@@ -47,7 +48,7 @@ export function cityParking(colors: number[]) {
     groups.get(key)!.poses.push([x, z, angle, 1, color]);
     n++;
   }
-  const dealers: { type: number; poses: number[][] }[] = [0, 1].map((type) => ({
+  const dealers: ParkedGroup[] = [0, 1].map((type) => ({
     type,
     poses: [],
   }));

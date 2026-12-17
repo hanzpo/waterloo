@@ -1,4 +1,4 @@
-import type { CityTile, TreeSpot } from "./types.ts";
+import type { CityTile, TreeSpot, ParkedGroup } from "./types.ts";
 import { axes } from "./plan.ts";
 import { wayID } from "./city-plan.ts";
 
@@ -71,7 +71,7 @@ export const hospitalRows = [
 ];
 
 export function midtownParking(colors: number[]) {
-  const batches = [0, 1].map((type): { type: number; poses: number[][] } => ({
+  const batches = [0, 1].map((type): ParkedGroup => ({
     type,
     poses: [],
   }));

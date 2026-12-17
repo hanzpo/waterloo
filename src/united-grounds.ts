@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { axes } from "./plan.ts";
 import { plan } from "./utd-plan.ts";
@@ -61,7 +62,7 @@ function rooted(
   return [x, z, angle, size, collegeGrade(x, z)! - sink * size];
 }
 
-export function unitedShrubs() {
+export function unitedShrubs(): ParkedPose[] {
   // prettier-ignore
   const hedge = [
     [17.39,47.09,1.72,.674],[17.77,48.34,2.75,.83],

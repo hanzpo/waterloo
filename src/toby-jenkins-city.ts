@@ -1,4 +1,4 @@
-import type { TreeSpot } from "./types.ts";
+import type { TreeSpot, ParkedGroup } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const tobySite = axes(88.1, -965.6, -0.0064);
@@ -24,7 +24,7 @@ export function tobyJenkinsPlanting(spots: TreeSpot[], limit: number) {
 }
 
 export function tobyJenkinsParking(colors: number[]) {
-  const groups = [0, 1].map((type): { type: number; poses: number[][] } => ({
+  const groups = [0, 1].map((type): ParkedGroup => ({
     type,
     poses: [],
   }));

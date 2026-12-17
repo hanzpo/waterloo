@@ -1,4 +1,4 @@
-import type { CityTile, TreeSpot } from "./types.ts";
+import type { CityTile, TreeSpot, ParkedGroup } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 
 export function tibbitsTile(key: string, data: CityTile) {
@@ -46,7 +46,7 @@ export function tibbitsTrees(spots: TreeSpot[], limit: number, column: number) {
 
 // Align visitor cars with the painted bays in tibbits_court.py.
 export function tibbitsParking(colors: number[]) {
-  const groups = [0, 1].map((type): { type: number; poses: number[][] } => ({
+  const groups = [0, 1].map((type): ParkedGroup => ({
     type,
     poses: [],
   }));

@@ -285,7 +285,7 @@ test("Physics survey ties to EIT, E2 and RCH and covers the entire court once", 
   );
   for (const [x, z, , , , h] of physicsBikePoses())
     assert.ok(
-      Math.abs((h as number) - groundY(x as number, z as number, 0)) < 0.039,
+      Math.abs(h - groundY(x, z, 0)) < 0.039,
       "floating bicycle at " + [x, z],
     );
 });

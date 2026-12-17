@@ -1,4 +1,4 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, ParkedGroup } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -83,7 +83,7 @@ export const harperRows = [
 ];
 
 export function harperParking(colors: number[]) {
-  const groups = [0, 1].map((type): { type: number; poses: number[][] } => ({
+  const groups = [0, 1].map((type): ParkedGroup => ({
     type,
     poses: [],
   }));

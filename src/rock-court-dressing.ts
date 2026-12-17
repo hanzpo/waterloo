@@ -1,5 +1,5 @@
 import { Vector3, Matrix4, Quaternion } from "three";
-import type { BikePose } from "./types.ts";
+import type { BikePose, ParkedPose } from "./types.ts";
 import { gardenGrade as grade } from "./rock-court-grade.ts";
 
 // Wheel stands at MC return around the projecting corner column. A short
@@ -55,7 +55,7 @@ export const linkPlanters = [
   [97.898, -40.598],
 ];
 
-export function courtShrubs() {
+export function courtShrubs(): ParkedPose[] {
   const hedge = [
     [70.543, -49.833, -0.96, 0.781],
     [72.408, -50.437, 0.361, 1.01],
@@ -78,7 +78,7 @@ export function courtShrubs() {
     [84.512, -30.704, 1.307, 0.673],
     [84.434, -29.444, -1.388, 0.684],
     [84.361, -27.827, -1.415, 0.878],
-  ].map(([x, z, a, scale]) => {
+  ].map(([x, z, a, scale]): ParkedPose => {
     const d = scale * 0.9;
     const n = new Vector3(
       grade(x - d, z)! - grade(x + d, z)!,

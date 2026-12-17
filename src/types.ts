@@ -703,4 +703,7 @@ export type ParkedPose = [
   y?: number,
   slope?: Matrix4,
 ];
-export type PoseRow = (number | Matrix4 | null | undefined)[];
+export interface ParkedGroup {
+  type: number;
+  poses: ParkedPose[];
+}

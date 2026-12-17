@@ -1,3 +1,4 @@
+import type { ParkedGroup } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const deck = {
@@ -77,7 +78,7 @@ export const visitorStart = 9.64,
   visitorWidth = 2.83;
 
 export function openTextVisitorParking(colors: number[]) {
-  const groups = [0, 1].map((type): { type: number; poses: number[][] } => ({
+  const groups = [0, 1].map((type): ParkedGroup => ({
     type,
     poses: [],
   }));

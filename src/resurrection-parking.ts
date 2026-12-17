@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import type { Matrix4 } from "three";
 import { axlePlane } from "./parking-grade.ts";
 import { collegeGrade } from "./college-grade.ts";
@@ -52,7 +53,7 @@ export function resurrectionBays() {
 
 // Two groups of visitor spaces along Old Post and a third on Westmount.
 // Keep this batch separate to preserve the Resurrection vehicle IDs.
-export function oldPostBays() {
+export function oldPostBays(): ParkedPose[][] {
   const sedan = [
     [-667.92, -29.153, -0.633, 0x263049],
     [-647.476, -58.532, 0.88, 0x842938],

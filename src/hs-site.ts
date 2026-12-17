@@ -1,6 +1,6 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Build } from "./build.ts";
-import type { Campus } from "./types.ts";
+import type { Campus, ParkedPose } from "./types.ts";
 import { axes } from "./plan.ts";
 import { plan } from "./hs-plan.ts";
 
@@ -45,7 +45,7 @@ export function clinicTrees(b: Build, data: Campus) {
   }
 }
 
-export function clinicCycles() {
+export function clinicCycles(): ParkedPose[] {
   return [0, 2].map((slot, i) => {
     const x = 8.783 + 0.817 * (slot - 1.5) + 0.123;
     return [
@@ -59,7 +59,7 @@ export function clinicCycles() {
 }
 
 export function clinicShrubs() {
-  const poses: (number | null)[][] = [];
+  const poses: ParkedPose[] = [];
   function bed(
     x: number,
     z: number,

@@ -1,6 +1,6 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Group } from "three";
-import type { Campus } from "./types.ts";
+import type { Campus, ParkedPose } from "./types.ts";
 import type { World } from "./world.ts";
 import { southGrade } from "./south-grade.ts";
 import { hPoint, hPosition } from "./h-grade.ts";
@@ -147,13 +147,13 @@ export function driveBrush(
   place: (
     world: World,
     model: GLTF,
-    poses: (number | null)[][],
+    poses: ParkedPose[],
     length: number,
     axis?: string,
     heightScale?: number,
   ) => Group,
 ) {
-  const poses = brush.map(([x, z, scale]) => [
+  const poses = brush.map(([x, z, scale]): ParkedPose => [
     x,
     z,
     (x - z) % 6.283,

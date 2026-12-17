@@ -1,3 +1,4 @@
+import type { ParkedGroup } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const coraRows = [
@@ -17,7 +18,7 @@ export function coraLot(x: number, z: number) {
 }
 
 export function coraParking(colors: number[]) {
-  const groups: { type: number; poses: number[][] }[] = [0, 1].map((type) => ({
+  const groups: ParkedGroup[] = [0, 1].map((type) => ({
     type,
     poses: [],
   }));

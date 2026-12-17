@@ -1,5 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
-import type { BikePose } from "./types.ts";
+import type { BikePose, ParkedPose } from "./types.ts";
 import { axes } from "./plan.ts";
 import { site } from "./environment-grade.ts";
 
@@ -217,7 +217,7 @@ const beds = [
     [-43.915, 348.814, -0.569, 0.682],
   ],
 ];
-export function environmentShrubs() {
+export function environmentShrubs(): ParkedPose[][] {
   const grade = site.height;
   return beds.map((plot) =>
     plot.map(([x, z, a, k]) => {
