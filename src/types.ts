@@ -261,8 +261,8 @@ export type Sitting = CampusSitting | CabinSitting | Passenger | Driving;
 
 export interface FenceBay {
   id: string;
-  a: number[];
-  c: number[];
+  a: Point;
+  c: Point;
   kind: string;
   lot: number;
   index: number;
