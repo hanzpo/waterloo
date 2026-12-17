@@ -239,6 +239,14 @@ const home: Screen = {
       run: leave(() => openComputer("bank")),
     },
     {
+      label: "WaterlooWorks",
+      colour: "#1b1b1b",
+      icon: picture(
+        '<path d="M3 8h18v12H3ZM9 8V5h6v3M3 13h18M12 12v3" stroke="#fed34c"/>',
+      ),
+      run: leave(() => openComputer("works")),
+    },
+    {
       label: "Internet",
       colour: "#2878b8",
       icon: picture(

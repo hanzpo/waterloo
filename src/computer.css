@@ -192,6 +192,13 @@ dialog.computer[open] {
 .site.bank header {
   background: #5a3d8a;
 }
+.computer .banner.works {
+  background: #1b1b1b;
+}
+.computer .banner.label,
+.site.label header {
+  background: #2b4a8f;
+}
 .computer .banner.shops,
 .site.shops header {
   background: #b03a2e;
@@ -266,34 +273,34 @@ dialog.computer[open] {
 .transfer input {
   width: 120px;
 }
-.site table {
+.site.bank table {
   width: 100%;
   border-collapse: collapse;
   font-size: 16px;
 }
-.site caption {
+.site.bank caption {
   text-align: left;
 }
-.site td {
+.site.bank td {
   padding: 11px 12px 11px 0;
   border-bottom: 1px solid #d3d8db;
 }
-.site td:nth-child(2) {
+.site.bank td:nth-child(2) {
   width: 100%;
   overflow-wrap: anywhere;
 }
-.site td:not(:nth-child(2)) {
+.site.bank td:not(:nth-child(2)) {
   white-space: nowrap;
 }
-.site td:nth-child(n + 3) {
+.site.bank td:nth-child(n + 3) {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.site td.in {
+.site.bank td.in {
   color: #1c7048;
   font-weight: 600;
 }
-.site td:last-child {
+.site.bank td:last-child {
   padding-right: 0;
   color: #5d686f;
 }

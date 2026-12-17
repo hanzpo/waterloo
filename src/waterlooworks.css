@@ -1,0 +1,360 @@
+@font-face {
+  font-family: "Open Sans";
+  src: url("/fonts/open-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+.site.works {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: #f0f0f0;
+  color: #333;
+  font:
+    400 13px/1.45 "Open Sans",
+    sans-serif;
+}
+.works > header {
+  flex-wrap: nowrap;
+  padding: 11px 22px 11px 8px;
+  background: #1b1b1b;
+  color: white;
+}
+.works > header strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+.works .mark {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 0.95;
+}
+.works .mark svg {
+  width: 20px;
+  stroke-width: 1.2;
+}
+.works .mark small {
+  display: block;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.works .columns {
+  display: flex;
+  flex: 1;
+}
+.works .side {
+  flex: 0 0 194px;
+  padding: 4px 13px 40px 3px;
+  background: #666;
+}
+.works .side button {
+  width: 100%;
+  padding: 5px 9px;
+  border-radius: 0;
+  background: none;
+  color: white;
+  font-size: 12px;
+  text-align: left;
+}
+.works .side button.sub {
+  width: calc(100% - 8px);
+  margin-left: 8px;
+}
+.works .side button:hover,
+.works .side button.on {
+  background: #999;
+}
+.works .body {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 22px 50px;
+}
+.works :is(h2, h3, h4) {
+  margin: 0;
+  font-family: inherit;
+  line-height: 1.35;
+}
+.works h2 {
+  margin-bottom: 12px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.works h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+.works h4 {
+  margin: -8px 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.works p {
+  margin: 0 0 12px;
+  color: inherit;
+  line-height: 1.5;
+}
+.works .heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.works .actions {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.works button.blue {
+  padding: 5px 11px;
+  border-radius: 2px;
+  background: #0061ad;
+  color: white;
+  font-size: 12px;
+}
+.works button.blue:hover {
+  background: #004b87;
+}
+.works button.plain {
+  flex: none;
+  padding: 5px 11px;
+  border: 1px solid #ccc;
+  background: white;
+  font-size: 12px;
+}
+.works button.plain:hover {
+  background: #e8e8e8;
+}
+.works button.link {
+  display: inline;
+  padding: 0;
+  background: none;
+  color: #005a9c;
+  text-align: left;
+}
+.works button.link:hover {
+  text-decoration: underline;
+}
+.works .tabs {
+  display: flex;
+  gap: 3px;
+  padding-left: 1px;
+}
+.works .tabs > * {
+  padding: 7px 12px;
+  border: 1px solid #d5d8dc;
+  border-bottom: 0;
+  border-radius: 0;
+  background: #eef0f3;
+  font-size: 12px;
+}
+.works .tabs > .on {
+  position: relative;
+  border-top: 2px solid #f90;
+  background: white;
+}
+.works .sheet {
+  margin-bottom: 18px;
+  padding: 16px;
+  background: white;
+}
+.works .sheet:not(.tabs + *) {
+  border-bottom: 1px solid #ccc;
+}
+.works .halves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
+}
+.works .box {
+  margin-bottom: 16px;
+  padding: 0;
+  border: 1px solid #ddd;
+}
+.works .box > h3 {
+  padding: 8px 11px;
+  border-bottom: 1px solid #ddd;
+  background: #f5f5f5;
+  font-size: 12px;
+}
+.works .box > div {
+  padding: 11px;
+}
+.works .box .box {
+  margin-bottom: 11px;
+}
+.works .box p:last-child,
+.works .box .box:last-child {
+  margin-bottom: 0;
+}
+.works .note {
+  padding: 9px 11px;
+  background: #d9edf7;
+  font-weight: 700;
+}
+.works .matched {
+  padding: 12px 14px;
+  border: 1px solid #d0e6be;
+  background: #dff0d8;
+  font-weight: 700;
+}
+.works .facts {
+  width: 100%;
+  margin-bottom: 12px;
+  border-collapse: collapse;
+}
+.works .facts :is(th, td) {
+  padding: 5px 8px;
+  border: 1px solid #ddd;
+  text-align: left;
+  vertical-align: top;
+}
+.works .facts th {
+  width: 210px;
+  font-weight: 700;
+}
+.works .wide {
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+.works .grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.works .grid :is(th, td) {
+  padding: 6px;
+  border: 1px solid #ddd;
+  text-align: left;
+  vertical-align: top;
+}
+.works .grid th {
+  color: #17406d;
+  font-weight: 700;
+}
+.works .grid tbody tr:nth-child(odd) {
+  background: #f9f9f9;
+}
+.works input[type="search"] {
+  width: min(100%, 320px);
+  margin-bottom: 14px;
+  padding: 7px 10px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font-size: 13px;
+}
+.works .total {
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.works .total b {
+  margin-left: 4px;
+  padding: 2px 9px;
+  border-radius: 10px;
+  background: #3a87ad;
+  color: white;
+}
+.works select {
+  padding: 5px 8px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font: inherit;
+}
+.works select:disabled {
+  background: #eee;
+  color: #777;
+}
+.works .rules {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  background: #f5f5f5;
+}
+.works .rules ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.works .problem {
+  margin: 10px 0 0;
+  color: #b3261e;
+  font-weight: 700;
+}
+.works .interview {
+  max-width: 760px;
+}
+.works .count {
+  margin-bottom: 8px;
+}
+.works .clock {
+  height: 6px;
+  margin-bottom: 18px;
+  background: #ddd;
+}
+.works .clock i {
+  display: block;
+  height: 100%;
+  background: #0061ad;
+}
+.works pre {
+  margin: 14px 0 0;
+  padding: 14px;
+  border: 1px solid #ddd;
+  background: #f9f9f9;
+  font:
+    14px/1.5 Menlo,
+    Consolas,
+    monospace;
+  overflow-x: auto;
+}
+.works .choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.works .choices button {
+  padding: 12px 14px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  background: white;
+  font-size: 14px;
+  text-align: left;
+}
+.works .choices button:hover:enabled {
+  background: #eaf3fa;
+}
+.works .choices button:disabled {
+  opacity: 1;
+}
+.works .choices .right {
+  border-color: #3c763d;
+  background: #dff0d8;
+}
+.works .choices .wrong {
+  border-color: #a94442;
+  background: #f2dede;
+}
+@media (max-width: 730px) {
+  .works .columns {
+    display: block;
+  }
+  .works .side {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 4px;
+  }
+  .works .side button,
+  .works .side button.sub {
+    width: auto;
+    margin: 0;
+    padding: 8px;
+  }
+  .works .body {
+    padding: 12px 10px 40px;
+  }
+  .works .facts th {
+    width: 42%;
+  }
+}

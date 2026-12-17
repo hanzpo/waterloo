@@ -6,10 +6,13 @@ import { studyPay } from "./economy.ts";
 import { game, p } from "./game.ts";
 import { censor } from "./moderation.ts";
 import { funds, me, pay, signInLink } from "./my-account.ts";
-import { dollars, plain } from "./page.ts";
+import { add, dollars, plain } from "./page.ts";
 import { close } from "./panel.ts";
 import { distance } from "./places.ts";
+import { stopName } from "./gig-names.ts";
 import { siteName, studySpots } from "./study-spots.ts";
+import { drawLabel } from "./labelling.ts";
+import { drawWorks } from "./waterlooworks.ts";
 import { guideTo } from "./waypoint.ts";
 
 export interface Drawn {
@@ -17,7 +20,8 @@ export interface Drawn {
   // False after the player leaves the page.
   live: () => boolean;
 }
-type Name = "home" | "search" | "bank" | "shops" | "shop" | "study";
+type Name =
+  "home" | "search" | "bank" | "shops" | "shop" | "study" | "works" | "label";
 export type Visit = (name: Name, query?: string) => void;
 export interface Page {
   title: string;
@@ -25,19 +29,6 @@ export interface Page {
   draw: (drawn: Drawn, visit: Visit, query?: string) => void;
 }
 type Shop = MapPlace & { store: Store };
-
-function add<K extends keyof HTMLElementTagNameMap>(
-  parent: HTMLElement,
-  tag: K,
-  className = "",
-  text = "",
-) {
-  const el = document.createElement(tag);
-  el.className = className;
-  el.textContent = text;
-  parent.append(el);
-  return el;
-}
 
 const metres = (place: MapPlace) => {
   const away = distance(place, p);
@@ -106,6 +97,8 @@ function finder(
 }
 
 const sites: [name: Name, className: string, title: string, about: string][] = [
+  ["works", "works", "WaterlooWorks", "Find a co-op job"],
+  ["label", "label", "Honk Data", "Label scans for pay"],
   ["bank", "bank", "WatCard", "Balance and payments"],
   ["shops", "shops", "Waterloo Eats", "Food and shops near you"],
   ["study", "study", "Study spots", "Earn " + dollars(studyPay) + " each time"],
@@ -226,6 +219,12 @@ function describe({ kind, item }: Payment) {
   if (kind === "send") return "To " + censor(item!);
   if (kind === "receive") return "From " + censor(item!);
   if (kind === "coffee") return item!;
+  if (kind === "payday") return "Pay from " + item;
+  if (kind === "label") return "Honk Data";
+  if (kind === "dropoff") {
+    const [gig, to] = item!.split("/");
+    return (gig === "ride" ? "Uber to " : "Uber Eats to ") + stopName(to);
+  }
   const cut = item?.lastIndexOf("/") ?? -1;
   return cut < 0 ? kind : item!.slice(cut + 1) + ", " + item!.slice(0, cut);
 }
@@ -332,5 +331,11 @@ export const pages: Record<Name, Page> = {
     address: "waterlooeats.info",
     draw: drawShop,
   },
+  works: {
+    title: "WaterlooWorks",
+    address: "waterlooworks.info",
+    draw: drawWorks,
+  },
+  label: { title: "Honk Data", address: "honkdata.info", draw: drawLabel },
   study: { title: "Study spots", address: "studyspots.info", draw: drawStudy },
 };

@@ -14,6 +14,26 @@ import {
   studyRest,
   studySites,
 } from "./economy.ts";
+import type { Application, WorkTerm } from "./coop.ts";
+import type { Trip } from "./gigs.ts";
+import {
+  applyLimit,
+  interviewLength,
+  interviewTime,
+  jobs,
+  matchJob,
+  payPeriods,
+  payReady,
+} from "./coop.ts";
+import {
+  fare,
+  labelLimit,
+  labelPay,
+  labelRest,
+  leastTime,
+  tipFor,
+  tripLength,
+} from "./gigs.ts";
 import { cleanName } from "./session.ts";
 
 export interface AccountProfile {
@@ -25,6 +45,10 @@ export interface AccountProfile {
   bread?: number;
   coffee?: string;
   items?: string[];
+  applied?: Record<string, Application>;
+  term?: WorkTerm;
+  trip?: Trip;
+  labelled?: number;
 }
 
 // What the browser sends. It names what the player did, never a price.
@@ -41,6 +65,14 @@ export interface AccountRequest {
   to?: number;
   payee?: string;
   amount?: number;
+  job?: string;
+  score?: number;
+  ranks?: Record<string, number>;
+  kind?: string;
+  from?: string;
+  dropoff?: string;
+  stars?: number;
+  count?: number;
 }
 
 export interface Payment {
@@ -63,6 +95,14 @@ type Details = {
   item: string;
   payee: string;
   amount: number;
+  job: string;
+  score: number;
+  ranks: Record<string, unknown>;
+  kind: string;
+  from: string;
+  dropoff: string;
+  stars: number;
+  count: number;
 };
 type Outcome =
   | { profile: AccountProfile; item?: string; error?: undefined }
@@ -160,6 +200,136 @@ function send(profile: AccountProfile, { payee, amount }: Details): Outcome {
   return { profile: { ...profile, money: left / 100 }, item: payee };
 }
 
+const earn = (profile: AccountProfile, dollars: number) =>
+  Math.min(maxMoney, cents(profile.money + dollars) / 100);
+
+function apply(
+  profile: AccountProfile,
+  { job }: Details,
+  now: number,
+): Outcome {
+  const { applied = {}, term } = profile;
+  if (!jobs.has(job)) return { error: "That job is not posted" };
+  if (term) return { error: "You already have a job for this work term" };
+  if (Object.hasOwn(applied, job)) return { error: "You already applied" };
+  if (Object.keys(applied).length >= applyLimit)
+    return { error: "You can apply to " + applyLimit + " jobs each cycle" };
+  return {
+    profile: { ...profile, applied: { ...applied, [job]: { at: now } } },
+    item: job,
+  };
+}
+
+function interview(
+  profile: AccountProfile,
+  { job, score }: Details,
+  now: number,
+): Outcome {
+  const { applied = {} } = profile,
+    entry = Object.hasOwn(applied, job) ? applied[job] : undefined;
+  if (!entry || entry.score !== undefined)
+    return { error: "You have no interview for that job" };
+  if (
+    !Number.isInteger(score) ||
+    score < 0 ||
+    score > interviewLength ||
+    now - entry.at < interviewTime
+  )
+    return { error: "That interview did not count" };
+  return {
+    profile: {
+      ...profile,
+      applied: { ...applied, [job]: { ...entry, score } },
+    },
+    item: job,
+  };
+}
+
+// Ends the cycle, with a job or without one.
+function rank(
+  profile: AccountProfile,
+  { ranks }: Details,
+  now: number,
+): Outcome {
+  const { applied = {}, ...rest } = profile;
+  if (!Object.values(applied).some(({ score }) => score !== undefined))
+    return { error: "Do an interview first" };
+  const job = matchJob(applied, Object(ranks), now);
+  return {
+    profile: job ? { ...rest, term: { job, at: now, paid: 0 } } : rest,
+    item: job,
+  };
+}
+
+function payday(profile: AccountProfile, _: Details, now: number): Outcome {
+  const { term, ...rest } = profile,
+    ready = term ? payReady(term, now) : 0;
+  if (!term || ready < 1) return { error: "Your pay is not ready" };
+  const paid = term.paid + ready,
+    { pay, org } = jobs.get(term.job)!;
+  return {
+    profile: {
+      ...rest,
+      money: earn(profile, ready * pay),
+      ...(paid < payPeriods && { term: { ...term, paid } }),
+    },
+    item: org,
+  };
+}
+
+function startTrip(
+  profile: AccountProfile,
+  { kind, from, dropoff: to }: Details,
+  now: number,
+): Outcome {
+  if (tripLength(kind, from, to) === undefined)
+    return { error: "That trip is not available" };
+  return {
+    profile: {
+      ...profile,
+      trip: { kind: kind as Trip["kind"], from, to, at: now },
+    },
+    item: from,
+  };
+}
+
+function endTrip(
+  profile: AccountProfile,
+  { stars }: Details,
+  now: number,
+): Outcome {
+  const { trip, ...rest } = profile,
+    metres = trip && tripLength(trip.kind, trip.from, trip.to);
+  if (!trip || metres === undefined) return { error: "You have no trip" };
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5)
+    return { error: "That trip did not count" };
+  if (now - trip.at < leastTime(metres))
+    return { error: "That trip was too fast to count" };
+  const pay = fare(trip.kind, metres);
+  return {
+    profile: { ...rest, money: earn(profile, pay + tipFor(pay, stars)) },
+    item: trip.kind + "/" + trip.to,
+  };
+}
+
+function label(
+  profile: AccountProfile,
+  { count }: Details,
+  now: number,
+): Outcome {
+  if (!Number.isInteger(count) || count < 1 || count > labelLimit)
+    return { error: "That batch did not count" };
+  if (now - (profile.labelled ?? -Infinity) < labelRest)
+    return { error: "The next batch is not ready yet" };
+  return {
+    profile: {
+      ...profile,
+      labelled: now,
+      money: earn(profile, count * labelPay),
+    },
+  };
+}
+
 const actions = new Map<
   string,
   (profile: AccountProfile, input: Details, now: number) => Outcome
@@ -171,6 +341,13 @@ const actions = new Map<
   ["feed", feed],
   ["take", take],
   ["send", send],
+  ["apply", apply],
+  ["interview", interview],
+  ["rank", rank],
+  ["payday", payday],
+  ["pickup", startTrip],
+  ["dropoff", endTrip],
+  ["label", label],
 ]);
 
 // The only way money moves. The server runs it for accounts and the browser
@@ -433,6 +610,10 @@ export function wallet(
     get money() {
       return profile?.money ?? null;
     },
+    // What the account holds now. Only the actions can change it.
+    get held(): Readonly<AccountProfile> | null {
+      return profile;
+    },
     get trouble() {
       return account && !stuck ? undefined : notAnswering;
     },
@@ -448,6 +629,16 @@ export function wallet(
     collect,
     feed,
     take: (item: string) => send({ action: "take", item }),
+    apply: (job: string) => purchase({ action: "apply", job }),
+    interview: (job: string, score: number) =>
+      send({ action: "interview", job, score }),
+    rank: (ranks: Record<string, number>) =>
+      purchase({ action: "rank", ranks }),
+    payday: () => purchase({ action: "payday" }),
+    pickup: (kind: string, from: string, dropoff: string) =>
+      send({ action: "pickup", kind, from, dropoff }),
+    dropoff: (stars: number) => send({ action: "dropoff", stars }),
+    label: (count: number) => send({ action: "label", count }),
     give: (room: string, to: number, payee: string, amount: number) =>
       account?.signedIn
         ? purchase({ action: "send", room, to, payee, amount })
