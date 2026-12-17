@@ -148,8 +148,8 @@ export function transitView() {
       eye.x = focus.x + distance * flat * sin;
       eye.y = focus.y + distance * up;
       eye.z = focus.z + distance * flat * cos;
-      const roof = roofAt(eye.x, eye.z);
-      if (roof! > focus.y + 1.6 && eye.y > roof! - 1.38) return;
+      const roof = roofAt(eye.x, eye.z)!;
+      if (roof > focus.y + 1.6 && eye.y > roof - 1.38) return;
       if (
         near &&
         distance * up < roofOver(count, eye.x - focus.x, eye.z - focus.z)

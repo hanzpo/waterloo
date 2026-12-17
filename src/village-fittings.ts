@@ -76,14 +76,14 @@ function westCourt(b: Build, sign: MeshStandardMaterial) {
       [0, 2, 1, 0, 3, 2],
     );
     const s = z - side * 0.322;
-    const y = villageGrade(x, s);
-    b.pole(x, y! + 0.9, s, 0.062, 1.92, post);
-    b.box(x, y! + 1.7, s, 0.372, 0.54, 0.051, 0xe6e6dc);
+    const y = villageGrade(x, s)!;
+    b.pole(x, y + 0.9, s, 0.062, 1.92, post);
+    b.box(x, y + 1.7, s, 0.372, 0.54, 0.051, 0xe6e6dc);
     const u = s + 0.044 * side;
     b.face(
       corners.map(([a, c]) => [
         x + side * a * 0.157,
-        y! + 1.744 + c * 0.157,
+        y + 1.744 + c * 0.157,
         u,
       ]),
       sign,
@@ -94,7 +94,7 @@ function westCourt(b: Build, sign: MeshStandardMaterial) {
         [0, 1],
       ],
     );
-    b.walls.between(y! - 0.46, y! + 1.5).add([x, s], [x, s], 0.068);
+    b.walls.between(y - 0.46, y + 1.5).add([x, s], [x, s], 0.068);
     for (let i = 0; i < 6; i++) {
       const a = i === 5 ? x : -517.423 + i * 3.036;
       const c = z + side * 0.61;
@@ -111,9 +111,9 @@ function westCourt(b: Build, sign: MeshStandardMaterial) {
     [-488.11, -270.42],
     [-522.84, -295.78],
   ]) {
-    const y = villageGrade(x, z);
-    b.pole(x, y! + 0.39, z, 0.392, 0.807, 0x747578);
-    b.walls.between(y! - 0.54, y! + 0.467).add([x, z], [x, z], 0.198, false);
+    const y = villageGrade(x, z)!;
+    b.pole(x, y + 0.39, z, 0.392, 0.807, 0x747578);
+    b.walls.between(y - 0.54, y + 0.467).add([x, z], [x, z], 0.198, false);
   }
 }
 export function villageFittings(b: Build) {
