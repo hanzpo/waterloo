@@ -48,11 +48,7 @@ export function finishE2(
     const finish = tx.terrazzo.clone();
     finish.normalScale.setScalar(0.045);
     finish.color.setRGB(
-      ...((inset ? [0.293, 0.411, 0.532] : [1.725, 2.49, 2.984]) as [
-        number,
-        number,
-        number,
-      ]),
+      ...((inset ? [0.293, 0.411, 0.532] : [1.725, 2.49, 2.984]) satisfies [number, number, number]),
     );
     finish.roughness = 0.372;
     finish.envMapIntensity = 0.153;

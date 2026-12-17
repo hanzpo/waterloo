@@ -21,14 +21,13 @@ export const room1686 = [9, 9, 8, 8, 8, 8].map((n, i) => {
   const x = -51.172 + i * 1.54;
   const chairs = Array.from(
     { length: n },
-    (_, j) =>
-      ({
+    (_, j): Chair => ({
         id: "EXP/1686/" + i + "/" + j,
         x: x + 0.548 + 0.025 * Math.sin(i + 3 * j),
         z: -352.191 - 0.593 * j,
         y: one + 0.459,
         angle: -PI / 2 + 0.074 * Math.cos(7 * i + 4 * j),
-      }) as Chair,
+      }),
   );
   chairs[0].approach = [x + 0.507, -351.443, one];
   return { x, chairs };

@@ -161,12 +161,12 @@ export function campusLawn(b: Build, shore: number[][]) {
         joinWright(
           joinUniversity(
             joinPhysics(
-              joinEngineering(scienceCut(eastCut)) as number[][],
-            ) as number[][],
+              joinEngineering(scienceCut(eastCut)),
+            ),
           ),
-          joinSouthPark(southCut as number[][]),
+          joinSouthPark(southCut),
         ),
-        joinLanguages(environmentCut, modernCut) as number[][],
+        joinLanguages(environmentCut, modernCut),
         hillCut,
       ),
       m3Cut,

@@ -15,7 +15,7 @@ export function graduateGround(
   t: Record<string, MeshStandardMaterial>,
   data: Campus,
 ) {
-  hill.draw(b, hill.cut as number[][], t.grass, cut[0], -0.018);
+  hill.draw(b, hill.cut, t.grass, cut[0], -0.018);
   for (const [grid, paths] of [
     [hill, paving],
     [wrightCourt, northPath],

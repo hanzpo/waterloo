@@ -64,7 +64,7 @@ export const returns = [
     [214.893, -142.435],
   ],
 ];
-export const spine = [
+export const spine: [number[], number[]] = [
   [216.359, -143.888],
   [216.359, -134.275],
 ];
@@ -80,7 +80,7 @@ export const stageWalls = [
     [227.792, -135.389],
   ],
 ];
-export const counterWall = [
+export const counterWall: [number[], number[]] = [
   [212.546, -128.99],
   [221.292, -132.547],
 ];

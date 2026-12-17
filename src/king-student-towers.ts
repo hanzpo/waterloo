@@ -110,7 +110,7 @@ function landing(
       b = f.point(x, d);
     g.collision(a, b, 0.036);
     g.wall(
-      ...((x === l ? [a, b] : [b, a]) as [Point, Point]),
+      ...(x === l ? ([a, b] as const) : ([b, a] as const)),
       0,
       y + 0.07,
       "stone",

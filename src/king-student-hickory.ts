@@ -74,7 +74,7 @@ function tower(
         const a = end.point(x, 0),
           b = end.point(x, 1.4);
         g.wall(
-          ...((x === 3.18 ? [a, b] : [b, a]) as [Point, Point]),
+          ...(x === 3.18 ? ([a, b] as const) : ([b, a] as const)),
           y + 0.25,
           y + 1.28,
           "guard",

@@ -425,7 +425,7 @@ export function kingGrill(
     const a = f.point(x),
       b = f.point(x, 2.16);
     g.wall(
-      ...((x ? [b, a] : [a, b]) as [Point, Point]),
+      ...(x ? ([b, a] as const) : ([a, b] as const)),
       -0.14,
       landing + 0.42,
       "yellow",
