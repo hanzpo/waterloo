@@ -1,3 +1,4 @@
+import type { flight } from "./levels.ts";
 // East Campus 4. Plan metres from the northwest parapet, heights in campus metres.
 // Floor perimeters for the two storeys.
 // prettier-ignore
@@ -7,7 +8,7 @@ export const outline = [
 ];
 // Stair runs between landings, in XYZ order.
 // prettier-ignore
-export const climbs = [
+export const climbs: Parameters<typeof flight>[] = [
   [[4.149,3.557,16.425],[1.391,5.565,16.425],1.189,11],
   [[1.391,5.565,14.894],[4.149,7.573,14.894],1.213,11],
   [[73.457,3.557,14.875],[76.215,5.565,14.875],1.189,11],

@@ -21,9 +21,7 @@ const interior = (x: number, z: number) =>
   x >= 149.78 && x <= 172.523 && z >= 225.34 && z <= 249.324;
 const house = (x: number, z: number) =>
   interior(x, z) || (x > 210 && x < 226 && z > 269 && z < 277);
-const floors = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const floors = climbs.map((args) => flight(...args));
 const seating = roomSeats(
   "GH",
   [...rooms, ["Patio", -0.155, 0, two, 5.841, 10.378]],

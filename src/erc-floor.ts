@@ -16,9 +16,7 @@ import { layers } from "./erc-walls.ts";
 export const ercLevels = outline.map(([floor]) => floor);
 const near = (x: number, z: number) =>
   x >= 79.3 && x <= 124.1 && z >= -294.1 && z <= -257.45;
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const seats = roomSeats("ERC", rooms, aisleSeats);
 export const ercDoors = entries.map(([id, x, z, y, angle, width, use]) => {
   const publicEntry = use === "exit" || use === "service";

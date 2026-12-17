@@ -18,9 +18,7 @@ import { layers } from "./hagey-walls.ts";
 export const hageyLevels = outline.slice(0, 3).map(([y]) => y);
 const [one, two, three] = hageyLevels;
 const basement = outline[3][0];
-const flights = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const flights = climbs.map((args) => flight(...args));
 const indoors = (x: number, z: number) =>
   x >= -23.1 && x <= 106.409 && z >= 310.17 && z <= 431.64;
 const flatRooms = rooms.filter(([id]) => id !== "1101");

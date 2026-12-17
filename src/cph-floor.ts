@@ -19,9 +19,7 @@ import { layers } from "./cph-walls.ts";
 
 export const cphLevels = [...new Set(outline.map(([y]) => y))];
 const [one, two, three, four] = cphLevels;
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const seats = roomSeats("CPH", rooms, aisleSeats);
 const nearby = (x: number, z: number) =>
   x >= 304.19 && x <= 366.65 && z >= 109.34 && z <= 237.76;

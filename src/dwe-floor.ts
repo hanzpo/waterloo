@@ -17,9 +17,7 @@ import { layers } from "./dwe-walls.ts";
 // The process wing reaches CPH from the upper landing of stair 3807.
 export const dweLevels = outline.slice(0, 3).map(([level]) => level);
 const [low, main, high] = dweLevels;
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const seats = roomSeats("DWE", rooms, aisleSeats);
 const inRange = (x: number, z: number) =>
   x >= 188.894 && x <= 347.905 && z >= 218.09 && z <= 303.502;

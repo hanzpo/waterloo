@@ -18,9 +18,7 @@ import { layers } from "./ec2-walls.ts";
 // Use the same frame for the doors, both banks of stairs and the furniture.
 export const ec2Frame = axes(370.485, -260.372, -0.0047);
 export const ec2Levels = outline.map(([y]) => y);
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const near = (x: number, z: number) =>
   x >= 341.3 && x <= 391.95 && z >= -282.7 && z <= -237.08;
 const seats = roomSeats("EC2", rooms, aisleSeats);

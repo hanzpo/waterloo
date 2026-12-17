@@ -16,14 +16,7 @@ const campus = ([u, y, v]: number[]) => {
   const [x, z] = point(u, v);
   return [x, y, z];
 };
-const stairs = climbs.map(([a, b, w, n]) =>
-  flight(
-    campus(a as number[]),
-    campus(b as number[]),
-    w as number,
-    n as number,
-  ),
-);
+const stairs = climbs.map(([a, b, w, n]) => flight(campus(a), campus(b), w, n));
 
 export function ec4Level(x: number, z: number, h: number = 0) {
   if (!nearby(x, z)) return;

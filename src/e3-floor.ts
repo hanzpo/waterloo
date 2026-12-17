@@ -23,9 +23,7 @@ const [lower, upper] = towerY;
 const court = -1.68,
   annex = 4.788,
   fourth = 10.125;
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const within = (x: number, z: number) =>
   x >= 202.83 && x <= 334.238 && z >= -10.002 && z <= 110.35;
 const chairAt = roomSeats("E3", rooms, aisleSeats);

@@ -25,7 +25,7 @@ export function bridgeportPlaza(walls: Walls, actions: Action[]) {
   pads.forEach((ring, i) => loop(ring, [5.27, 5.22, 7.07, 3.9][i]));
   for (const [u, v] of cartReturns) under(1.96).rect(u, v, 8.73, 2.18);
   for (const [u, v] of lotLights) under(10.67).rect(u, v, 0.47, 0.47);
-  under(7.44).rect(...(plazaSign as [number, number]), 4.56, 0.72);
+  under(7.44).rect(...plazaSign, 4.56, 0.72);
   const { add, rect } = under(8.93);
   for (const [u, width] of nursery) {
     const front = markets[1].frame.point;

@@ -1,3 +1,4 @@
+import type { flight } from "./levels.ts";
 // Room, west, north, floor, east and south walls in local metres.
 // prettier-ignore
 export const rooms: [string, number, number, number, number, number][] = [
@@ -95,7 +96,7 @@ export const aisleSeats = [
 ];
 
 // prettier-ignore
-export const climbs = [
+export const climbs: Parameters<typeof flight>[] = [
   [[6.666,3.982,7.468],[6.666,4.9203,6.407],1.088,4,0],
   [[7.212,4.9203,5.854],[8.917,6.3277,5.854],1.088,6,0],
   [[9.443,6.3277,6.407],[9.443,7.266,7.448],1.046,4,0],

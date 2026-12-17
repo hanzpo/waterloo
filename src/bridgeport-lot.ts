@@ -143,7 +143,7 @@ export const lotLights = [
   [203.7, -21.1],
   [174, -21.3],
 ];
-export const plazaSign = [261.6, -7.2];
+export const plazaSign: [number, number] = [261.6, -7.2];
 export const nursery = [
   [-5.1, 3.32],
   [5.33, 2.33],
