@@ -1,5 +1,5 @@
 import { censor } from "./moderation.js";
-import { attackEnd, courtById } from "./basketball-courts.js";
+import { courtById } from "./basketball-courts.js";
 import "./basketball.css";
 
 const teams = ["Gold", "Blue"];
@@ -67,12 +67,24 @@ export function rosterPanel({ panel, open, close, send, me }, lobby, summary) {
   for (let n = 1; n <= 5; n++) {
     const choose = button(n + "v" + n, () => send("size", n));
     choose.dataset.focus = "size" + n;
-    choose.disabled = !owner || [0, 1].some(
-      (team) => roster.filter((p) => p.team === team).length > n,
-    );
+    choose.disabled =
+      !owner ||
+      [0, 1].some((team) => roster.filter((p) => p.team === team).length > n);
     choose.setAttribute("aria-pressed", n === size);
     sizes.append(choose);
   }
+  const area = el("div", "bb-area");
+  for (const [text, half] of [
+    ["Half court", true],
+    ["Full court", false],
+  ]) {
+    const choose = button(text, () => send("half", half));
+    choose.dataset.focus = text;
+    choose.disabled = !owner;
+    choose.setAttribute("aria-pressed", half === lobby.half);
+    area.append(choose);
+  }
+  area.hidden = !!court.single;
   const sides = el("div", "bb-sides");
   for (let team = 0; team < 2; team++) {
     const side = el("section", "bb-team bb-team-" + team);
@@ -104,12 +116,18 @@ export function rosterPanel({ panel, open, close, send, me }, lobby, summary) {
         row.append(who);
         if (owner && p.id !== me)
           row.append(
-            icon("Remove " + name + " from " + teams[team], () => send("remove", p.id)),
+            icon("Remove " + name + " from " + teams[team], () =>
+              send("remove", p.id),
+            ),
           );
         side.append(row);
       } else {
         const slot = button(
-          owner ? "Add CPU" : self.team === team ? "Open" : "Join " + teams[team],
+          owner
+            ? "Add CPU"
+            : self.team === team
+              ? "Open"
+              : "Join " + teams[team],
           () => send(owner ? "cpu" : "team", team),
           "bb-slot bb-open",
         );
@@ -120,7 +138,7 @@ export function rosterPanel({ panel, open, close, send, me }, lobby, summary) {
     }
     sides.append(side);
   }
-  left.append(sizes, sides);
+  left.append(sizes, area, sides);
   const right = el("section", "bb-side");
   right.append(el("h3", null, "Players online"));
   const list = el("div", "bb-players");
@@ -178,6 +196,7 @@ export function gameMenu({ panel, open, close, send }, practice) {
     ["Bank shot", "G"],
     ["Drive for a layup", "Space near rim"],
     ["Dunk", "Sprint + Space"],
+    ["Check the ball", "F"],
     ["Pass toward a teammate", "F"],
     ["Hesitate or spin on the move", "Q"],
     ["Steal", "E"],
@@ -198,15 +217,15 @@ export function gameMenu({ panel, open, close, send }, practice) {
 function courtMap(board, frame, player) {
   const court = courtById.get(frame.court);
   const { width: w, length: l, rim, single } = court;
-  const dir = -attackEnd(court, player.team);
+  const { half } = frame;
   const map = el("div", "bb-court");
   map.setAttribute("aria-hidden", "true");
   const end = `<path d="M-2.45 ${-l}v5.8h4.9v-5.8 M${-court.arc} ${-rim}a${court.arc} ${court.arc} 0 0 0 ${2 * court.arc} 0"/>
     <circle cy="${-rim}" r=".35" stroke="white"/>`;
-  map.innerHTML = `<svg viewBox="${-w - 1} ${-l - 1} ${w * 2 + 2} ${l * 2 + 2}">
+  map.innerHTML = `<svg viewBox="${-w - 1} ${-l - 1} ${w * 2 + 2} ${half ? l + 2 : l * 2 + 2}">
     <g stroke="#ffffff69" stroke-width=".14" fill="none">
-      <rect x="${-w}" y="${-l}" width="${w * 2}" height="${l * 2}"/>${end}
-      ${single ? "" : `<path d="M${-w} 0H${w}"/><circle r="1.8"/><g transform="rotate(180)">${end}</g>`}
+      <rect x="${-w}" y="${-l}" width="${w * 2}" height="${half ? l : l * 2}"/>${end}
+      ${single || half ? "" : `<path d="M${-w} 0H${w}"/><circle r="1.8"/><g transform="rotate(180)">${end}</g>`}
     </g>
     ${frame.players
       .map(
@@ -221,7 +240,8 @@ function courtMap(board, frame, player) {
   board.append(map);
   const dots = map.firstElementChild.children;
   const ball = map.firstElementChild.lastElementChild;
-  return ({ players, owner, ball: pos }) => {
+  return ({ players, owner, ball: pos }, direction) => {
+    const dir = -direction;
     let bx, bz;
     for (let i = 0; i < players.length; i++) {
       const [id, , , x, z] = players[i];
@@ -269,20 +289,29 @@ export function scoreboard(me, action, release, menu) {
     keys.replaceChildren();
     touch.replaceChildren();
     const offense = mode === "attack" || mode === "practice";
-    const items = offense
-      ? [
-          ["Space", "Shoot", "shoot"],
-          ...(mode === "practice" ? [] : [["F", "Pass", "pass"]]),
-          ["Q", "Skill", "skill"],
-        ]
-      : [
-          [
-            "Space",
-            mode === "board" ? "Rebound" : mode === "cut" ? "Jump" : "Block",
-            "jump",
-          ],
-          ...(mode === "defend" ? [["E", "Steal", "reach"]] : []),
-        ];
+    const items =
+      mode === "wait"
+        ? []
+        : mode === "check" || mode === "inbound"
+          ? [["F", mode === "check" ? "Check ball" : "Pass in", "pass"]]
+          : offense
+            ? [
+                ["Space", "Shoot", "shoot"],
+                ...(mode === "practice" ? [] : [["F", "Pass", "pass"]]),
+                ["Q", "Skill", "skill"],
+              ]
+            : [
+                [
+                  "Space",
+                  mode === "board"
+                    ? "Rebound"
+                    : mode === "cut"
+                      ? "Jump"
+                      : "Block",
+                  "jump",
+                ],
+                ...(mode === "defend" ? [["E", "Steal", "reach"]] : []),
+              ];
     for (const [code, name, key] of items) {
       const label = el("span");
       label.append(el("kbd", null, code), document.createTextNode(name));
@@ -300,22 +329,28 @@ export function scoreboard(me, action, release, menu) {
     options.prepend(el("kbd", null, "Esc"));
     keys.append(options);
   }
-  function update(frame, player) {
+  function update(frame, player, direction) {
     const practice = frame.clock === null;
     const own = me === frame.owner;
     const loose = frame.owner === null && frame.pass === undefined;
     map ??= courtMap(board, frame, player);
-    map(frame);
+    map(frame, direction);
     actions(
-      own
-        ? practice
-          ? "practice"
-          : "attack"
-        : loose
-          ? "board"
-          : player.team === frame.side
-            ? "cut"
-            : "defend",
+      frame.check === me
+        ? "check"
+        : frame.inbound === me
+          ? "inbound"
+          : frame.phase === "reset" || frame.phase === "check"
+            ? "wait"
+            : own
+              ? practice
+                ? "practice"
+                : "attack"
+              : loose
+                ? "board"
+                : player.team === frame.side
+                  ? "cut"
+                  : "defend",
     );
     score.classList.toggle("bb-solo", practice);
     gold.classList.toggle("bb-on", frame.side === 0);
@@ -337,6 +372,7 @@ export function scoreboard(me, action, release, menu) {
         frame.time < 3 && frame.clock !== null
           ? "Starting in " + Math.ceil(frame.wait)
           : "Check ball";
+    else if (frame.inbound === me && !word) word = "Pass it in";
     else if (!word && frame.clear) word = "Clear the arc";
     label(banner, word);
     banner.hidden = !word;

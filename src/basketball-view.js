@@ -406,7 +406,15 @@ export async function courtView(scene, audio, cpuRig) {
       }),
     );
     scene.add(ball, markers, shadow);
-    return { ball, markers, shadow, court, actors: new Map(), cpus: new Map(), clock: 0 };
+    return {
+      ball,
+      markers,
+      shadow,
+      court,
+      actors: new Map(),
+      cpus: new Map(),
+      clock: 0,
+    };
   }
   function clear(id) {
     const view = games.get(id);
@@ -423,10 +431,7 @@ export async function courtView(scene, audio, cpuRig) {
     const view = games.get(id);
     const prior = view.latest;
     const fresh =
-      !prior ||
-      frame.time <= prior.time ||
-      frame.time - prior.time > 0.22 ||
-      (frame.phase === "check" && prior.phase !== "check");
+      !prior || frame.time <= prior.time || frame.time - prior.time > 0.22;
     if (fresh) {
       releaseCPUs(view);
       view.actors.clear();
@@ -483,9 +488,12 @@ export async function courtView(scene, audio, cpuRig) {
       for (let i = 0; i < b.players.length; i++) {
         const to = b.players[i],
           from = a.players[i];
-        const rig = to.id < 0
-          ? opponent(view, to, pose)
-          : to.id === me ? pose : peers.get(to.id)?.pose;
+        const rig =
+          to.id < 0
+            ? opponent(view, to, pose)
+            : to.id === me
+              ? pose
+              : peers.get(to.id)?.pose;
         if (!rig?.root.visible) continue;
         let actor = actors.get(to.id);
         if (!actor || actor.rig !== rig) {

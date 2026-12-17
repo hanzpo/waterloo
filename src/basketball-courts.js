@@ -13,7 +13,19 @@ function court(
   width = 7.5,
   arc = 6.75,
 ) {
-  return { id, name, x, z, ...axes(x, z, angle), y, rim, length, width, arc };
+  return {
+    id,
+    name,
+    x,
+    z,
+    ...axes(x, z, angle),
+    y,
+    rim,
+    length,
+    near: -length,
+    width,
+    arc,
+  };
 }
 
 const pac = axes(-97, -206, -0.754);
@@ -100,6 +112,8 @@ export const courts = [
   },
 ];
 
+export const halfCourt = (court) =>
+  court.single ? court : { ...court, single: true, near: 0 };
 export const courtById = new Map(courts.map((c) => [c.id, c]));
 export const attackEnd = (court, team) => (court.single || team === 0 ? 1 : -1);
 

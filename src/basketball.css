@@ -72,15 +72,25 @@ dialog.bb-lobby {
   touch-action: pan-y;
 }
 .bb-size,
+.bb-area,
 .bb-sides {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 6px;
 }
+.bb-area {
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 6px;
+}
+.bb-area[hidden] {
+  display: none;
+}
+.bb-area button,
 .bb-size button {
   padding: 9px 3px;
   font-variant-numeric: tabular-nums;
 }
+.bb-area [aria-pressed="true"],
 .bb-size [aria-pressed="true"] {
   background: #f2f4f3;
   color: #151c21;

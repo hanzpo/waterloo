@@ -12,6 +12,7 @@ Step onto a court and press F. Choose solo practice or invite players and ready 
 | Dunk | Sprint toward the rim and use Space in range |
 | Pass | F toward a teammate, or 1–5 for a numbered chest pass |
 | Hesitate or spin on the move | Q |
+| Check the ball or pass it in | F |
 | Steal | E |
 | Contest or rebound | Space without the ball |
 | See the other controls | Esc |
@@ -19,6 +20,14 @@ Step onto a court and press F. Choose solo practice or invite players and ready 
 Moving across the dribbling hand can trigger a crossover. A quick circular sweep such as D, S, A requests a spin. The ball has to come back to the hand first. If the spin needs the opposite hand, the player changes hands on a bounce. Movement after the turn follows the direction still held.
 
 F reads the lane to the predicted catch point and chooses a chest, bounce or overhead pass. A player can hold Space during an incoming pass to gather straight into a shot. The timing mark includes the time spent waiting for the catch or the next dribble contact. A loose ball stays live until a player reaches it.
+
+### Courts and restarts
+
+The host picks half court or full court. Courts with one hoop are always half court. `halfCourt` cuts the court at the centre line, and both teams use the same hoop.
+
+In half court and in every 1v1, play restarts with a check after a basket, a ball out of bounds or a shot clock violation. The players walk to the top, the defender holds the ball and F passes it to the offence. A defender who waits 4 s checks it automatically. After a steal or a defensive rebound in half court, the ball must leave the arc before a shot. In full-court team games, one player takes the ball out of bounds and has 5 s to pass it in.
+
+The camera faces the hoop under attack. In full court it turns around the player when possession changes, and the keys keep their old direction until the player changes the input.
 
 ### CPU players
 

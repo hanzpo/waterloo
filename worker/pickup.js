@@ -1,4 +1,4 @@
-import { courtAt } from "../src/basketball-courts.js";
+import { courtAt, halfCourt } from "../src/basketball-courts.js";
 import { PickupGame } from "./basketball-game.js";
 
 const inviteLife = 45000;
@@ -54,6 +54,7 @@ export class PickupRooms {
       const data = {
         court: lobby.court.id,
         size: lobby.size,
+        half: lobby.half,
         host: roster[0].id,
         roster,
         online,
@@ -154,7 +155,14 @@ export class PickupRooms {
           return this.post(ws, "notice", { text: "Step onto the court first" });
         let open = this.courts.get(court.id);
         if (!open) {
-          open = { court, size: 1, members: [], cpus: [], game: null };
+          open = {
+            court,
+            size: 1,
+            half: true,
+            members: [],
+            cpus: [],
+            game: null,
+          };
           this.courts.set(court.id, open);
         }
         this.join(ws, peer, open, now);
@@ -200,6 +208,10 @@ export class PickupRooms {
         });
       lobby.size = a;
       for (const p of members) p.ready = false;
+    } else if (key === "half" && host && typeof a === "boolean") {
+      if (lobby.half === a || lobby.court.single) return;
+      lobby.half = a;
+      for (const p of members) p.ready = false;
     } else if (key === "cpu" && host) {
       if (a !== 0 && a !== 1 && a !== "fill") return;
       for (const team of [0, 1]) {
@@ -237,7 +249,9 @@ export class PickupRooms {
   }
   start(lobby, now, practice = false) {
     this.cancelAll(lobby);
-    lobby.game = new PickupGame(lobby.court, lineup(lobby), practice);
+    const court =
+      lobby.half && !practice ? halfCourt(lobby.court) : lobby.court;
+    lobby.game = new PickupGame(court, lineup(lobby), practice);
     lobby.last = now;
     lobby.moved = 0;
     this.broadcast(lobby, now);

@@ -60,7 +60,13 @@ export function pickup({
     pressed = 0,
     held = "",
     direction = 1,
-    side = 1;
+    side = 1,
+    swing = 0,
+    guarding = 0,
+    orbit = null,
+    bends = [0, 0],
+    latch = null;
+  const trail = [0, 0];
   const focus = new Vector3(),
     eye = new Vector3(),
     look = new Vector3(),
@@ -75,7 +81,12 @@ export function pickup({
     const actor = cast.make(look, false, team ? "#3166b5" : "#e6ac2a");
     const root = new Group();
     root.add(actor.scene, personShadow());
-    return { root, avatar: actor.scene, bounds: actor.updateBounds, detail: actor.detail };
+    return {
+      root,
+      avatar: actor.scene,
+      bounds: actor.updateBounds,
+      detail: actor.detail,
+    };
   }
   function preload() {
     if (view || loading) return;
@@ -111,7 +122,9 @@ export function pickup({
     held = "";
   }
   function action(key, number) {
-    if (!match || panel.open || match.phase !== "live") return;
+    if (!match || panel.open) return;
+    const checking = match.check === network.id() && key === "pass";
+    if (match.phase !== "live" && !checking) return;
     if (
       shootKeys.includes(key) &&
       (match.owner === network.id() || match.pass === network.id())
@@ -237,13 +250,22 @@ export function pickup({
           if (!match) {
             if (panel.open) panel.close();
             panel.removeAttribute("aria-label");
-            direction = attackEnd(ownCourt, player.team);
+            direction = data.half ? 1 : attackEnd(ownCourt, data.side);
+            swing = 0;
+            guarding = +(data.side !== player.team);
+            latch = null;
             board = scoreboard(me, action, release, pause);
+          }
+          const end = data.half ? 1 : attackEnd(ownCourt, data.side);
+          if (end !== direction) {
+            latch = { direction, x: null, y: null };
+            direction = end;
+            swing = 1;
           }
           match = data;
           if (data.owner !== me && data.pass !== me) held = "";
           lastFrame = now;
-          board.update(data, player);
+          board.update(data, player, direction);
         }
         if (view) view.push(data, now, mine);
         else {
@@ -292,8 +314,20 @@ export function pickup({
       return;
     }
     const quantize = (x) => Math.round(clamp(x, -1, 1) * 32) / 32;
-    const dx = panel.open ? 0 : quantize(-direction * input.x);
-    const dz = panel.open ? 0 : quantize(direction * input.y);
+    if (latch) {
+      latch.x ??= input.x;
+      latch.y ??= input.y;
+      const { x, y } = latch;
+      if (
+        x * input.x + y * input.y <
+          0.9 * Math.hypot(x, y) * Math.hypot(input.x, input.y) ||
+        !Math.hypot(input.x, input.y)
+      )
+        latch = null;
+    }
+    const facing = latch?.direction ?? direction;
+    const dx = panel.open ? 0 : quantize(-facing * input.x);
+    const dz = panel.open ? 0 : quantize(facing * input.y);
     const next = [dx, dz, input.run].join();
     if ((next !== lastInput && now - lastSent >= 60) || now - lastSent >= 300) {
       send("move", dx, dz, input.run);
@@ -310,26 +344,79 @@ export function pickup({
   }
   function cameraView(dt) {
     const court = ownCourt;
-    const depth = player.z * direction;
+    const defending = match.clock !== null && match.side !== player.team;
+    guarding += (+defending - guarding) * (1 - Math.exp(-dt * 3.5));
+    const carrier = match.players.find(
+      ([id]) => id === (match.owner ?? match.pass),
+    );
+    const bx = carrier ? carrier[3] : (match.ball?.[0] ?? player.x);
+    const bz = carrier ? carrier[4] : (match.ball?.[2] ?? player.z);
+    const drift = match.time < 0.3 ? 1 : 1 - Math.exp(-dt * 3.5);
+    trail[0] += (bx - trail[0]) * drift;
+    trail[1] += (bz - trail[1]) * drift;
+    const own = player.z * direction;
+    const depth = own + guarding * clamp(trail[1] * direction - own, -4.6, 0);
+    const middle =
+      player.x + guarding * clamp((trail[0] - player.x) * 0.5, -2.2, 2.2);
     const end = court.length;
     const pos = Math.max(depth - 6.9, -end + 0.47);
-    if (Math.abs(player.x) > 0.7) side = Math.sign(player.x);
+    if (Math.abs(middle) > 0.7) side = Math.sign(middle);
     const lane = court.single ? 0 : smoothstep(-depth, 5.8, 9);
+    const reach = Math.sqrt(Math.max(0, 9.6 - Math.max(0, own - pos) ** 2));
+    const wide = Math.abs(player.x) + reach < court.width;
     const x =
-      player.x * 0.88 +
-      side * Math.max(0, 2.85 - Math.abs(player.x) * 0.52) * lane;
-    const [cx, cz] = court.point(x, pos * direction);
-    const [tx, tz] = court.point(
-      player.x * 0.8 + (x - player.x) * lane * 0.47,
-      (depth + Math.min(2.25, Math.max(1.35, (depth - pos) * 0.48))) *
-        direction,
+      middle * 0.88 +
+      ((wide ? side : -side) * reach + player.x - middle * 0.88) *
+        smoothstep(reach, 0, 3.1);
+    const aim = [
+      [x - player.x, pos * direction - player.z],
+      [
+        middle * 0.8 + (x - middle) * lane * 0.47 - player.x,
+        (depth +
+          Math.min(2.25, Math.max(1.35, (depth - pos) * 0.48)) +
+          (own - depth) * 0.5) *
+          direction -
+          player.z,
+      ],
+    ];
+    if (swing === 1) {
+      bends = [0, 0];
+      orbit = [camera.position, focus].map((p) => {
+        const [u, v] = court.local(p.x, p.z);
+        return [u - player.x, v - player.z];
+      });
+    }
+    swing = Math.max(0, swing - dt / 0.85);
+    if (swing > 0) {
+      const t = smoothstep(1 - swing, 0, 1);
+      const from = Math.atan2(...orbit[0]);
+      const unwrap = (angle, near) =>
+        near + Math.atan2(Math.sin(angle - near), Math.cos(angle - near));
+      const turn = unwrap(Math.atan2(...aim[0]) - from, bends[0]);
+      const start = Math.atan2(...orbit[1]);
+      const size = orbit.map((p, i) =>
+        MathUtils.lerp(Math.hypot(...p), Math.hypot(...aim[i]), t),
+      );
+      const bend = unwrap(
+        Math.atan2(...aim[1]) - start,
+        swing > 0.97 ? turn : bends[1],
+      );
+      bends = [turn, bend];
+      for (const [i, angle] of [from + turn * t, start + bend * t].entries())
+        aim[i] = [Math.sin(angle) * size[i], Math.cos(angle) * size[i]];
+    }
+    const [[cx, cz], [tx, tz]] = aim.map(([ox, oz]) =>
+      court.point(
+        clamp(player.x + ox, -court.width, court.width),
+        clamp(player.z + oz, 0.47 - end, end - 0.47),
+      ),
     );
     const h = court.y;
     const altitude = court.single ? 5.1 : 5.8;
     eye.set(cx, h + altitude, cz);
     look.set(tx, h + 1.39, tz);
     const snap =
-      match.phase === "check" || camera.position.distanceToSquared(eye) > 160;
+      match.time < 0.3 || camera.position.distanceToSquared(eye) > 160;
     const w = snap ? 1 : 1 - Math.exp(-dt * 10);
     camera.position.lerp(eye, w);
     focus.lerp(look, w);

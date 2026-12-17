@@ -161,7 +161,7 @@ export class CourtCPU {
     const { game } = this;
     this.remember(dt);
     if (game.phase !== "live") {
-      if (game.phase === "check") this.reset();
+      if (game.phase !== "end") this.reset();
       return;
     }
     const holder = game.owner ?? game.flight?.to ?? null;
@@ -240,10 +240,10 @@ export class CourtCPU {
   }
 
   go(m, goal, run = false, hard = false) {
-    const { width, length } = this.game.court;
+    const { width, length, near } = this.game.court;
     m.goal = {
       x: clamp(goal.x, 0.45 - width, width - 0.45),
-      z: clamp(goal.z, 0.45 - length, length - 0.45),
+      z: clamp(goal.z, near + 0.45, length - 0.45),
     };
     m.run = run;
     m.hard = hard;
@@ -285,7 +285,8 @@ export class CourtCPU {
     }
     const speed = m.run ? 5.65 : 3.8;
     const amount = m.hard ? 1 : clamp(d / (speed * 0.16), 0.3, 1) * m.slow;
-    game.input(p.id, "move", x * amount, z * amount, m.run);
+    const turning = pace(p) < 0.6 && x * sin(p.angle) + z * cos(p.angle) < -0.2;
+    game.input(p.id, "move", x * amount, z * amount, m.run && !turning);
   }
 
   decide(m) {
@@ -403,6 +404,37 @@ export class CourtCPU {
     this.game.input(m.p.id, key);
   }
 
+  throwIn(m) {
+    const { game } = this,
+      { p } = m;
+    m.goal = null;
+    const { ready, since } = game.inbound;
+    if (!ready || p.mode || p.queue) return;
+    const waited = game.time - since;
+    if (waited < 0.35) return;
+    let best = -Infinity,
+      to = null;
+    for (const q of this.teams[p.team]) {
+      if (q === p || q.mode) continue;
+      const [near] = this.nearest(m.foes, q);
+      const value =
+        min(near, 3) - 2.4 * this.lane(p, q, m.foes) - 0.16 * gap(p, q);
+      if (value > best) {
+        best = value;
+        to = q;
+      }
+    }
+    if (to && (best > 1.1 || waited > 2)) this.give(m, to);
+  }
+  outletSpot(p, from) {
+    const side = sign(p.x - from.x || 1);
+    const end = sign(from.z || 1);
+    return {
+      x: from.x * 0.4 + side * 1.4,
+      z: from.z - end * 4.2,
+    };
+  }
+
   receive(m) {
     const { game } = this,
       { p } = m;
@@ -427,6 +459,7 @@ export class CourtCPU {
   handle(m) {
     const { game } = this,
       { p } = m;
+    if (game.inbound) return this.throwIn(m);
     const rim = this.rims[p.team];
     const { arc } = game.court;
     const d = gap(p, rim);
@@ -543,6 +576,7 @@ export class CourtCPU {
         out &&
         (out.v > max(shot, need) + 0.08 ||
           (held > 1.2 * m.patience && out.v > 0.58 && random() < 0.2) ||
+          (held > 0.5 && out.risk < 0.2 && out.v > 0.5 && random() < 0.14) ||
           (near < 1 && out.v > 0.6 && random() < 0.2)) &&
         this.give(m, out.q)
       )
@@ -651,7 +685,7 @@ export class CourtCPU {
   probeLane(m, amount, run) {
     const { p, foes } = m;
     const rim = this.rims[p.team];
-    const { width, length } = this.game.court;
+    const { width, length, near } = this.game.court;
     const d = gap(p, rim);
     const reach = min(2.5, d);
     const aim = Math.atan2(rim.x - p.x, rim.z - p.z);
@@ -661,7 +695,8 @@ export class CourtCPU {
       const h = aim + k * 0.27;
       const at = { x: p.x + sin(h) * reach, z: p.z + cos(h) * reach };
       const wall =
-        max(0, abs(at.x) - width + 0.6) + max(0, abs(at.z) - length + 0.6);
+        max(0, abs(at.x) - width + 0.6) +
+        max(0, at.z - length + 0.6, near + 0.6 - at.z);
       const score =
         (d - gap(at, rim)) / reach -
         1.25 * this.blocked(p, at, foes, reach + 0.3) -
@@ -757,6 +792,13 @@ export class CourtCPU {
       this.nextSpots[team] = game.time + between(0.7, 1.3);
       this.space(team);
     }
+    if (game.inbound?.p === holder) {
+      const mates = this.order(team, holder).filter((q) => q !== holder);
+      if (mates.find((q) => this.byPlayer.has(q)) === p) {
+        const spot = this.outletSpot(p, holder);
+        return this.go(m, spot, gap(p, spot) > 3);
+      }
+    }
     const front = { x: 0.75 * (m.cutSide ?? 1), z: rim.z - 0.9 * sign(rim.z) };
     if (game.time < m.cutUntil) {
       if (gap(p, front) < 0.9) m.cutUntil = 0;
@@ -851,7 +893,7 @@ export class CourtCPU {
     const deep = game.court.arc + 3.5;
     const closing =
       (seen.vx * (rim.x - at.x) + seen.vz * (rim.z - at.z)) / (d || 1);
-    const room = clamp(0.4 * (d - 1.6), 0.55, closing > 4 ? 2.9 : 1.6);
+    const room = clamp(0.4 * (d - 1.6), 0.55, 1.2 + 0.45 * max(0, closing));
     if (d > deep && !(on && closing > 4 && gap(p, at) < 5)) {
       const back = toward(rim, at, deep - (on ? 2.4 : 4));
       return this.go(m, back, gap(p, back) > 2.4);
@@ -873,13 +915,19 @@ export class CourtCPU {
     const { arc } = game.court;
     const speed = pace(seen);
     let space =
-      d > arc + 2.2 || game.clear ? 2.1 : d > 3.2 ? 1.5 + m.cushion : 1.05;
+      d > arc + 2.2 || game.clear
+        ? 2.1
+        : d > arc - 0.5
+          ? 1.8 + m.cushion
+          : d > 3.2
+            ? 1.5 + m.cushion
+            : 1.05;
     if (seen.clip === "hold") space = min(space, 1.05);
     if (speed > 3) space += 0.3;
     const goal = toward(at, rim, min(space, max(0.4, d - 0.35)));
     const off = gap(p, goal);
     const front = gap(p, rim) < d - 0.7 && this.blocked(at, rim, [p], d) > 0.55;
-    if (closing > 2.4 && front)
+    if (closing > (d > 4 ? 1.1 : 2.4) && front)
       return this.go(m, toward(at, rim, room), true, true);
     if (closing > 2.6 && d > 1.2) {
       const block = this.cutOff(p, at, rim, speed, d);
@@ -1002,6 +1050,7 @@ export class CourtCPU {
     m.cutUntil = 0;
     const team = p.team;
     if (shot.scored) {
+      if (game.checks) return (m.goal = null);
       if (shot.from.team === team) {
         const mark = this.marks.get(p);
         if (mark) return this.guard(m, mark, 1 - team);
