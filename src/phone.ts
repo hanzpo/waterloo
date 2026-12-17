@@ -4,8 +4,19 @@ import type { Thread } from "./texts.ts";
 import { asset } from "./asset.ts";
 import { openComputer } from "./computer.ts";
 import { activity, game, p } from "./game.ts";
+import type { GigKind } from "./gigs.ts";
+import {
+  currentGig,
+  gigNames,
+  offers,
+  onShift,
+  startName,
+  stopWork,
+  take,
+} from "./gig-work.ts";
 import { handset } from "./handset.ts";
 import { saveProgress, settings, showMap } from "./menus.ts";
+import { stopName } from "./gig-names.ts";
 import { censor } from "./moderation.ts";
 import { funds, me, pay } from "./my-account.ts";
 import { $, dollars } from "./page.ts";
@@ -161,6 +172,40 @@ const texts: Screen = {
   ],
 };
 
+const trips = (kind: GigKind): Screen => ({
+  title: gigNames[kind],
+  items: () =>
+    onShift() === kind
+      ? [
+          {
+            label: currentGig() ? "Cancel trip" : "Stop work",
+            run() {
+              stopWork();
+              phone.draw();
+            },
+          },
+        ]
+      : offers(kind).map((offer) => ({
+          label: startName(offer),
+          about: "to " + stopName(offer.to),
+          note: dollars(offer.pay),
+          run() {
+            if (onShift()) stopWork();
+            take(offer);
+            phone.close();
+          },
+        })),
+  empty: () => "No trips near you",
+});
+const gigs: Screen = {
+  title: "Side gigs",
+  items: () => [
+    { label: gigNames.ride, run: () => phone.show(trips("ride")) },
+    { label: gigNames.food, run: () => phone.show(trips("food")) },
+    { label: "Data annotation", run: leave(() => openComputer("label")) },
+  ],
+};
+
 function paint() {
   const name = phoneSettings.wallpaper;
   $("phone").style.setProperty(
@@ -245,6 +290,14 @@ const home: Screen = {
         '<path d="M3 8h18v12H3ZM9 8V5h6v3M3 13h18M12 12v3" stroke="#fed34c"/>',
       ),
       run: leave(() => openComputer("works")),
+    },
+    {
+      label: "Side gigs",
+      colour: "#20694a",
+      icon: picture(
+        '<path d="M4 16v-4l2-5h12l2 5v4ZM4 12h16"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>',
+      ),
+      run: () => phone.show(gigs),
     },
     {
       label: "Internet",

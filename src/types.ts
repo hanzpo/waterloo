@@ -194,6 +194,8 @@ export interface CabinSitting extends Seated {
 
 interface Passenger {
   kind: "passenger";
+  // The cabin of a car. A bus or train has none.
+  layout?: string;
   t?: undefined;
   leaving?: undefined;
   target?: undefined;

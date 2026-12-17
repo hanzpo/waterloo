@@ -13,6 +13,7 @@ import { activity, boards, game, p } from "./game.ts";
 import { shoveNearest, tickGesture, touchNearest } from "./gestures.ts";
 import { pacer } from "./graphics.ts";
 import { drawHealth, drawHud, due } from "./hud.ts";
+import { moveGig, tickGig } from "./gig-work.ts";
 import { advanceTap } from "./ion-fare.ts";
 import { fenceTick } from "./lot-fence.ts";
 import { damp, type Player } from "./motion.ts";
@@ -247,6 +248,7 @@ function stageCampus(dt: number, now: number) {
   world.hGates(p, dt, network.peers);
   world.seagram(p, network.clock());
   walkers!(dt, p);
+  moveGig(dt);
   flock(dt, p);
 }
 
@@ -284,6 +286,7 @@ function play(dt: number, now: number, menu: boolean) {
     drawHud();
     phone.tick(now);
     collectPay();
+    tickGig();
     refreshVisibility();
   }
   hitch.lap("hud");

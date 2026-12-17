@@ -62,6 +62,8 @@ More than one agent works in this repo at the same time (Claude and one or two C
 
 - The up arrow opens the phone on foot. `src/handset.ts` draws the screens and reads the keys. `src/phone.ts` has the apps.
 - The computer fills the screen in `#panel`. To add a site, add a page to `pages` in `src/computer-pages.ts`.
+- WaterlooWorks copies the real site, so it uses Open Sans and its own colours (`src/waterlooworks.ts`). The jobs, the match and the pay are in `src/coop.ts`.
+- Side gigs: `src/gig-work.ts` runs Uber and Uber Eats, `src/bystander.ts` moves the rider or the customer, and `src/gigs.ts` has the fares. `src/labelling.ts` is data annotation.
 
 ## Economy
 
@@ -81,6 +83,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - Campus map: download the OSM bbox `-80.5535,43.464,-80.535,43.477` to `.refs/osm`, then run `python3 scripts/map.py`.
 - City tiles: use osmium to make `.refs/city.geojsonseq` from the Geofabrik Ontario extract (bbox `-80.625,43.415,-80.465,43.535`), run `node scripts/city.ts .refs/city.geojsonseq`, then run `python3 scripts/city-streets.py`.
 - Outdoor steps: after you change outdoor stairs, run `node --max-old-space-size=12000 scripts/stair-steps.ts`. Cars and walkers stand on the steps in `src/stair-steps.json`.
+- Gig stops: after a street, an entrance or a shop counter moves, run `node --max-old-space-size=12000 scripts/gig-stops.ts`. The server sets fares from `src/gig-stops.json`.
 - Street signs: after you add, move or remove a sign on a thin post, run `node --max-old-space-size=20000 scripts/street-signs.ts`, then `scripts/sign-check.ts` the same way. Cars can knock down only the signs in `src/street-signs.json`.
 - Characters: `npm install --no-save --no-package-lock --prefix scripts/characters @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@1.3.0 sharp@0.35.6`, then `node scripts/characters/build.ts`.
 

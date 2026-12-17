@@ -6,6 +6,8 @@ import "./phone.css";
 export interface Item {
   label: string;
   note?: string;
+  // A second line under the label.
+  about?: string;
   icon?: string;
   colour?: string;
   badge?: number;
@@ -75,7 +77,11 @@ function entry(item: Item, grid: boolean) {
     el.append(icon);
   }
   if (grid) el.ariaLabel = item.label;
-  else el.append(part("span", "label", item.label));
+  else {
+    const label = part("span", "label", item.label);
+    if (item.about) label.append(part("small", "", item.about));
+    el.append(label);
+  }
   if (item.note) el.append(part("span", "note", item.note));
   if (item.badge) el.append(part("span", "badge", String(item.badge)));
   return el;

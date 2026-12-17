@@ -239,6 +239,8 @@ export class Player {
   declare turned?: number;
   declare actionSide?: number;
   declare bread?: number;
+  // Carries a bag of food to a customer.
+  declare bag?: boolean;
   declare seatFrame: Matrix4 | null;
   declare saw?: { position: Vector3; quaternion: Quaternion };
   declare range?: number;

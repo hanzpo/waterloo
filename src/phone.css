@@ -150,6 +150,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+#phone .label small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  opacity: 0.75;
+}
 #phone .note {
   opacity: 0.7;
 }

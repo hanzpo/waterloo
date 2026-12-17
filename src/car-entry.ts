@@ -95,7 +95,7 @@ function crosses(a: Spot, b: Spot, [x0, z0, x1, z1]: number[]) {
 }
 // The shortest walk from the driver's start to the door that keeps clear
 // of the body, around the nearer end of the car when it is in the way.
-function entryPath(from: Spot, door: Spot, body?: number[] | null): Spot[] {
+export function entryPath(from: Spot, door: Spot, body?: number[] | null): Spot[] {
   if (!body) return [from, door];
   const [x0, z0, x1, z1] = body;
   const solid = [

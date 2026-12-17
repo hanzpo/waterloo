@@ -7,6 +7,7 @@ import { dweLocation } from "./dwe-floor.ts";
 import { feed } from "./encounters.ts";
 import { atFence, startBend, startCut, startSqueeze } from "./fence-work.ts";
 import { activity, boards, game, p } from "./game.ts";
+import { gigOffer } from "./gig-work.ts";
 import { iconActions } from "./icon-actions.ts";
 import { readerAt, tapCard } from "./ion-fare.ts";
 import { fenceBayAt } from "./lot-fence.ts";
@@ -220,7 +221,7 @@ function choose(): Answer {
   offer = liftOffer();
   if (offer) return offer;
   if (now === "board") return boardExit();
-  offer = fenceOffer();
+  offer = gigOffer() ?? fenceOffer();
   if (offer !== undefined) return offer;
   return doorOffer() ?? icon() ?? deskOffer() ?? vehicleOffer();
 }
@@ -233,6 +234,7 @@ const shortNames: Record<string, string> = {
   Take: "Rest",
   Work: "Study",
   Pick: "Pick up",
+  Hand: "Give",
 };
 function shortName(label: string) {
   const [verb] = label.split(" ");

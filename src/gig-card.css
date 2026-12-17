@@ -1,0 +1,66 @@
+#gig {
+  position: absolute;
+  left: calc(40px + clamp(138px, 13.7vw, 209px));
+  bottom: 40px;
+  width: 200px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #000b;
+  text-shadow: none;
+}
+#gig strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+#gig p {
+  margin: 2px 0 8px;
+  font-size: 16px;
+  line-height: 1.25;
+}
+#gig div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+#gig span {
+  display: flex;
+  margin-left: auto;
+}
+#gig svg {
+  width: 14px;
+  fill: #fff4;
+  stroke: none;
+}
+#gig svg.on {
+  fill: var(--gold);
+}
+@media (any-pointer: coarse), (max-width: 730px) {
+  #gig {
+    left: var(--left);
+    bottom: auto;
+    top: calc(var(--top) + 75px + clamp(84px, 22dvh, 108px));
+    width: 150px;
+    padding: 7px 9px;
+  }
+  #gig p {
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+  #gig div {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    font-size: 13px;
+  }
+  #gig span {
+    margin-left: 0;
+  }
+}
+@media (orientation: landscape) and (any-pointer: coarse),
+  (orientation: landscape) and (max-width: 730px) {
+  #gig {
+    top: var(--top);
+    left: calc(var(--left) + clamp(78px, 22dvh, 107px) + 10px);
+  }
+}

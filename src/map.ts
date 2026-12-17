@@ -174,13 +174,16 @@ export function maps({
   function guide(place: MapPlace) {
     target = place;
   }
+  function endGig() {
+    if (target?.quiet) target = null;
+  }
 
   function tick(yaw: number) {
     drawRadar(yaw);
     arrow.hidden = !target;
     if (!target) return;
     arrow.textContent = directions(target, player, yaw);
-    if (!reached(target, player)) return;
+    if (target.quiet || !reached(target, player)) return;
     notify("Reached " + target.name);
     target = null;
   }
@@ -208,5 +211,5 @@ export function maps({
       },
     });
   }
-  return { tick, open, guide, directory };
+  return { tick, open, guide, endGig, directory };
 }
