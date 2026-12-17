@@ -114,7 +114,7 @@ export function busService(
       );
       if (key !== next) {
         key = next;
-        span = { from: line.time[i], cars, step: line.interval } as Span;
+        span = { from: line.time[i], to: 0, cars, step: line.interval };
         if (!cells.has(key)) cells.set(key, []);
         cells.get(key)!.push(span);
       }

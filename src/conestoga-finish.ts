@@ -3,41 +3,56 @@ import type { Texture, MeshStandardMaterial } from "three";
 import { ClampToEdgeWrapping, DoubleSide, FrontSide } from "three";
 
 const finishes: Record<string, [string, number, number, number]> = {
-  "Pale terrazzo": ["terrazzo", 1, 1, 1] as [string, number, number, number],
-  "Graphite tile": ["slateTile", 0.247, 0.258, 0.285] as [
+  "Pale terrazzo": ["terrazzo", 1, 1, 1] satisfies [
     string,
     number,
     number,
     number,
   ],
-  "Split stone": ["stone", 0.36, 0.362, 0.384] as [
+  "Graphite tile": ["slateTile", 0.247, 0.258, 0.285] satisfies [
     string,
     number,
     number,
     number,
   ],
-  Limestone: ["pebbled", 1.64, 1.45, 1.167] as [string, number, number, number],
-  "Ribbed panels": ["shingle", 1.39, 1.53, 1.62] as [
+  "Split stone": ["stone", 0.36, 0.362, 0.384] satisfies [
     string,
     number,
     number,
     number,
   ],
-  Masonry: ["ironspot", 1.225, 0.79, 0.56] as [string, number, number, number],
-  Wood: ["wood", 1.13, 0.646, 0.375] as [string, number, number, number],
-  Broadloom: ["broadloom", 0.49, 0.334, 0.412] as [
+  Limestone: ["pebbled", 1.64, 1.45, 1.167] satisfies [
     string,
     number,
     number,
     number,
   ],
-  "Built-up roof": ["path", 0.906, 0.937, 0.933] as [
+  "Ribbed panels": ["shingle", 1.39, 1.53, 1.62] satisfies [
     string,
     number,
     number,
     number,
   ],
-  "Brushed alloy": ["zinc", 0.71, 0.748, 0.757] as [
+  Masonry: ["ironspot", 1.225, 0.79, 0.56] satisfies [
+    string,
+    number,
+    number,
+    number,
+  ],
+  Wood: ["wood", 1.13, 0.646, 0.375] satisfies [string, number, number, number],
+  Broadloom: ["broadloom", 0.49, 0.334, 0.412] satisfies [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "Built-up roof": ["path", 0.906, 0.937, 0.933] satisfies [
+    string,
+    number,
+    number,
+    number,
+  ],
+  "Brushed alloy": ["zinc", 0.71, 0.748, 0.757] satisfies [
     string,
     number,
     number,

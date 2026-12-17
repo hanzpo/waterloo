@@ -38,8 +38,8 @@ function sliders() {
         for (const [side, fraction] of [
           [0, l],
           [1, r],
-        ] as [number, string | number][]) {
-          for (let x = 0; x < 192 * (fraction as number); x += width * 0.139) {
+        ] satisfies [number, string | number][]) {
+          for (let x = 0; x < 192 * fraction; x += width * 0.139) {
             const start = side ? 192 - x - width * 0.139 : x;
             const cloth = g.createLinearGradient(
               start,

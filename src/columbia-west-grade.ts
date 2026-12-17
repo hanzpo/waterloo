@@ -87,7 +87,7 @@ function section([z, ...y]: number[], i: number) {
   if (z <= -434.921) edge[1] = [466, 3.1];
   const old = columbiaTowers.find((r) => r.z === z)?.points;
   const sample = [
-    [westX.at(-1), y.at(-1)],
+    [westX.at(-1)!, y.at(-1)!],
     ...acrossX.map((x, k) => [x, heights[k]]),
   ];
   const points = cap.map(([u], k) => {
@@ -95,13 +95,13 @@ function section([z, ...y]: number[], i: number) {
     if (z === -430 && k === 0) return [x, 3.945];
     if (z >= -434.921 && x > 640 && x < 643) return [x, heights[1] + 0.015];
     if (z >= -437.713 && x >= 676 && x <= 712) return old![k + 1];
-    const j = sample.findIndex(([v]) => v! >= x);
+    const j = sample.findIndex(([v]) => v >= x);
     const [a, h] = sample[j - 1],
       [b, d] = sample[j];
-    return [x, h! + ((d! - h!) * (x - a!)) / (b! - a!)];
+    return [x, h + ((d - h) * (x - a)) / (b - a)];
   });
   // Add the final three measured stations and return to the flat city edge.
-  return { z, points: [...edge, ...points, ...sample.slice(-5)] as number[][] };
+  return { z, points: [...edge, ...points, ...sample.slice(-5)] };
 }
 const rows = west.map(section);
 export const columbiaWestGround = [

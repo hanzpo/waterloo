@@ -3,8 +3,8 @@ import { atBoardwalk, boardwalkAngle, onBoardwalk } from "./boardwalk-plan.ts";
 import { onPlan } from "./plan.ts";
 
 export const apron = 0.038;
-export const splash = [-38.75, -0.91, 8.84];
-export const lawns = [
+export const splash: [number, number, number] = [-38.75, -0.91, 8.84];
+export const lawns: [number, number, number][] = [
   [-42.02, -22.37, 6.99],
   [-41.83, 20.9, 6.98],
 ];
@@ -88,7 +88,7 @@ export function boardwalkPlazaLevel(x: number, z: number) {
 export function radial(
   angle: number,
   radius: number,
-  origin = splash,
+  origin: number[] = splash,
 ): [number, number] {
   return [
     origin[0] + Math.cos(angle) * radius,

@@ -917,15 +917,12 @@ function welcome(b: Build) {
     const l = lift(x, z),
       r = lift(u, v),
       len = Math.hypot(u - x, v - z);
-    const mid = [(x + u) / 2, (z + v) / 2];
+    const mid: [number, number] = [(x + u) / 2, (z + v) / 2];
     if ((z - seam) * (v - seam) < 0) {
       const join = [x + ((u - x) * (seam - z)) / (v - z), seam];
-      edging(a, join as number[], y, w, h, color);
-      edging(join as number[], c, y, w, h, color);
-    } else if (
-      len > 0.18 &&
-      Math.abs(lift(...(mid as [number, number])) - (l + r) / 2) > 0.002
-    ) {
+      edging(a, join, y, w, h, color);
+      edging(join, c, y, w, h, color);
+    } else if (len > 0.18 && Math.abs(lift(...mid) - (l + r) / 2) > 0.002) {
       edging(a, mid, y, w, h, color);
       edging(mid, c, y, w, h, color);
     } else {
@@ -1016,8 +1013,8 @@ function welcome(b: Build) {
     [97.14, 234.304, -0.343],
     [104.18, 233.594, -0.346],
     [99.19, 238.527, -0.346],
-  ])
-    parasol(b, ...(row as [number, number, number]));
+  ] satisfies [number, number, number][])
+    parasol(b, ...row);
   for (const pos of [
     [96.053, 232.624, 0.325],
     [95.451, 233.704, 1.294],
@@ -1037,8 +1034,8 @@ function welcome(b: Build) {
     [102.423, 240.223, -0.88],
     [101.903, 241.253, 1.462],
     [96.193, 239.561, -0.076],
-  ])
-    deckChair(b, ...(pos as [number, number, number]));
+  ] satisfies [number, number, number][])
+    deckChair(b, ...pos);
 }
 function inlaidBrick() {
   const mat = t.pavers.clone();

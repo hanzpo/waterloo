@@ -67,11 +67,11 @@ function paint(g: CanvasRenderingContext2D) {
     y: number,
     size: number,
     w: number,
-    c: string | number,
+    c: string,
     weight = 600,
   ) {
     g.font = weight + " " + size + "px Jost";
-    g.fillStyle = c as string | CanvasGradient | CanvasPattern;
+    g.fillStyle = c;
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(String(text), x, y, w);
@@ -109,7 +109,7 @@ function paint(g: CanvasRenderingContext2D) {
       [36, "#d6ad83"],
       [31, "#302623"],
       [23, "#9a5731"],
-    ] as [number, string][]) {
+    ] satisfies [number, string][]) {
       g.fillStyle = c;
       g.beginPath();
       g.arc(40, 48, r, 0, Math.PI * 2);
@@ -121,7 +121,7 @@ function paint(g: CanvasRenderingContext2D) {
     for (const [s, x, q, c] of [
       ["SOUTH ST.", w * 0.247, w * 0.49, white],
       ["BURGER", w * 0.747, w * 0.49, "#fac81f"],
-    ] as [string, number, number, string][]) {
+    ] satisfies [string, number, number, string][]) {
       label(s, x + 2, 50, 86, q, "#282420", 800);
       label(s, x, 45, 86, q, c, 800);
     }

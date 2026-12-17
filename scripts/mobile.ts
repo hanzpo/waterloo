@@ -42,8 +42,8 @@ try {
     await wait(400);
   };
   const centre = async (id: string, index = 1) => {
-    const r = await page.locator(id).boundingBox();
-    return { id: index, x: r!.x + r!.width / 2, y: r!.y + r!.height / 2 };
+    const r = (await page.locator(id).boundingBox())!;
+    return { id: index, x: r.x + r.width / 2, y: r.y + r.height / 2 };
   };
   const push = async (dx: number, dy: number, far = 45) => {
     const from = await centre("#stick");

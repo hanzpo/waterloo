@@ -74,7 +74,7 @@ export function allenPlatform(sheet: GroundSheet, colours: number[]) {
       [a, j],
       [b, j],
       [b, i],
-    ] as [
+    ] satisfies [
       [
         [number, number, number],
         [number, number, number],

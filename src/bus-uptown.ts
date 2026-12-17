@@ -12,10 +12,14 @@ import { hospital } from "./hospital-platform.ts";
 
 const { point, dx, dz } = hospital;
 
-function king(key: string, south: number[], north: number[]): Bar[] {
+function king(
+  key: string,
+  south: [number, number],
+  north: [number, number],
+): Bar[] {
   return [
-    [key, 0, ...point(...(south as [number])), dx, dz, 0],
-    [key, 0, ...point(...(north as [number])), -dx, -dz, 0],
+    [key, 0, ...point(...south), dx, dz, 0],
+    [key, 0, ...point(...north), -dx, -dz, 0],
   ];
 }
 

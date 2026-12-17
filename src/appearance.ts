@@ -52,9 +52,10 @@ export type Look = number | string;
 export const presetCount = outfits * hairColours.length;
 export const lookCount = presetCount + combinations;
 export const validLook = (n: unknown): n is Look =>
-  (Number.isSafeInteger(n) &&
-    (n as number) >= 0 &&
-    (n as number) < lookCount) ||
+  (typeof n === "number" &&
+    Number.isSafeInteger(n) &&
+    n >= 0 &&
+    n < lookCount) ||
   validProfile(n);
 export const isCustom = (look: Look) =>
   typeof look === "string" || look >= presetCount;
@@ -62,12 +63,12 @@ export function customLook(traits: Record<string, number>) {
   const value = pack(traits);
   return typeof value === "string" ? value : presetCount + value;
 }
-export function actorId(look: Look | undefined) {
+export function actorId(look: Look) {
   if (typeof look === "string") return profileIndex(look, "sex");
-  if (look! < presetCount) return Math.floor((look! % block) / dyes);
+  if (look < presetCount) return Math.floor((look % block) / dyes);
   // Each sex uses one base atlas. Sculpting a new face keeps skin
   // colour consistent and requires no additional download.
-  return (look! - presetCount) % 2;
+  return (look - presetCount) % 2;
 }
 export function outfitId(look: Look) {
   if (typeof look === "string") return profileIndex(look, "outfit");
@@ -124,7 +125,7 @@ interface SavedProfile {
   shown?: boolean;
 }
 
-export function savedProfile() {
+export function savedProfile(): SavedProfile {
   let name = "",
     look: Look | null = null;
   try {
@@ -132,12 +133,8 @@ export function savedProfile() {
     look = localStorage.getItem("playerLook");
   } catch {}
   if (look !== null && /^\d+$/.test(look)) look = Number(look);
-  const fresh = !validLook(look);
-  return {
-    name,
-    look: fresh ? customLook(starter()) : look,
-    fresh,
-  } as SavedProfile;
+  if (validLook(look)) return { name, look, fresh: false };
+  return { name, look: customLook(starter()), fresh: true };
 }
 export function saveProfile(name: string, look: Look) {
   try {
@@ -158,7 +155,7 @@ export function crowdLooks(
   while (result.length < count) {
     const cast = Array.from(actors.keys());
     while (cast.length && result.length < count) {
-      const avoid = actorId(previous);
+      const avoid = previous === undefined ? -1 : actorId(previous);
       let index = Math.floor(random() * cast.length);
       if (cast[index] === avoid && cast.length > 1)
         index = (index + 1) % cast.length;

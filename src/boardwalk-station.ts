@@ -135,13 +135,13 @@ function paving(b: Build, m: FrontageMesh) {
   ]);
 
   const stripe = (
-    a: number[],
-    q: number[],
+    a: Point,
+    q: Point,
     w: number,
     tint = ice,
     height = 0.043,
   ) => {
-    const f = m.face(at(...(a as [number])), at(...(q as [number])));
+    const f = m.face(at(...a), at(...q));
     f.deck(0, f.length, -w / 2, w / 2, height, tint);
   };
   const zebra = (

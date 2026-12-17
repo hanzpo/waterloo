@@ -47,7 +47,10 @@ export function cityParking(colors: number[]) {
     groups.get(key)!.poses.push([x, z, angle, 1, color]);
     n++;
   }
-  const dealers = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
+  const dealers: { type: number; poses: number[][] }[] = [0, 1].map((type) => ({
+    type,
+    poses: [],
+  }));
   for (const [x, z, angle] of kingNorthParking) {
     const color = colors[(n * 5 + Math.round(Math.abs(x))) % colors.length];
     dealers[n++ % 2].poses.push([x, z, angle, 1, color]);

@@ -52,7 +52,7 @@ export function split(
     fine?: number;
     wanted?: (parts: Record<string, Part>, a: number, b: number) => boolean;
   } = {},
-) {
+): Split {
   for (let pass = 0; pass < passes; pass++) {
     const { data } = parts.position;
     const middles = new Map<number, number[]>();
@@ -95,7 +95,7 @@ export function split(
     }
     index = next;
   }
-  return { parts, index } as Split;
+  return { parts, index };
 }
 
 function baseOf(geometry: T.BufferGeometry, matrix: T.Matrix4, dense: boolean) {
@@ -113,7 +113,7 @@ function baseOf(geometry: T.BufferGeometry, matrix: T.Matrix4, dense: boolean) {
   const index = geometry.index
     ? Array.from(geometry.index.array)
     : Array.from({ length: geometry.attributes.position.count }, (_, i) => i);
-  const base = dense ? split({ parts, index }) : { parts, index };
+  const base: Split = dense ? split({ parts, index }) : { parts, index };
   base.inverse = matrix.clone().invert();
   bases.set(geometry, base);
   return base;
@@ -370,11 +370,11 @@ function shape(
   const broken: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>[] = [];
   if (name === "glass") {
     const keep: number[] = [];
-    const faces = {
-      front: [] as number[][],
-      rear: [] as number[][],
-      left: [] as number[][],
-      right: [] as number[][],
+    const faces: Record<"front" | "rear" | "left" | "right", number[][]> = {
+      front: [],
+      rear: [],
+      left: [],
+      right: [],
     };
     for (let i = 0; i < index.length; i += 3) {
       const t = [index[i], index[i + 1], index[i + 2]];

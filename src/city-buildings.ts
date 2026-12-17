@@ -176,7 +176,7 @@ function nearest(x: number, z: number, streets: Street[]) {
 // Prefer a mapped entrance. Otherwise choose an outward-facing edge with
 // enough width for a door, favouring public streets over service drives.
 function entrance(
-  ring: number[][],
+  ring: Point[],
   lengths: number[],
   road: ReturnType<typeof nearest>,
   hints: Profile | undefined,
@@ -221,7 +221,7 @@ function skinFor(
 }
 
 interface PlanOf {
-  ring: number[][];
+  ring: Point[];
   lengths: number[];
   bays: number[];
   front: number;
@@ -240,7 +240,7 @@ interface PlanOf {
   ridge: number;
   hip: boolean;
   visible?: (number[] | undefined)[];
-  splits?: { t: number; p: number[] }[][];
+  splits?: { t: number; p: Point }[][];
 }
 
 function planOf(
@@ -251,9 +251,9 @@ function planOf(
   grade: Grade,
 ): PlanOf | undefined {
   const h = row[0],
-    ring: number[][] = [];
+    ring: Point[] = [];
   for (let j = 1; j < row.length; j += 2) {
-    const p = [origin[0] + row[j] / 10, origin[1] + row[j + 1] / 10];
+    const p: Point = [origin[0] + row[j] / 10, origin[1] + row[j + 1] / 10];
     if (!ring.length || distance(ring.at(-1)!, p) > 0.03) ring.push(p);
   }
   if (ring.length > 1 && distance(ring[0], ring.at(-1)!) < 0.03) ring.pop();
@@ -298,7 +298,7 @@ function planOf(
   );
   const door = clamp(Math.floor(fraction * bays[front]), 0, bays[front] - 1);
   const entry = mix(a, b, (door + 0.5) / bays[front]);
-  const ground = ring.map((p) => grade(...(p as Point)));
+  const ground = ring.map((p) => grade(...p));
   const foot = Math.min(0, ...ground) - 0.2;
   const datum = grade(...entry) + 0.017;
   const top = Math.max(
@@ -367,7 +367,7 @@ function roofOf({
   top,
   hip,
 }: {
-  ring: number[][];
+  ring: Point[];
   ridge: number;
   eave: number;
   top: number;
@@ -382,17 +382,17 @@ function roofOf({
   const cross = ([x, z]: number[]) => (z - a[1]) * dx - (x - a[0]) * dz;
   const along = ([x, z]: number[]) => (x - a[0]) * dx + (z - a[1]) * dz;
   const height = new Map<[number, number], number>();
-  const cuts = new Map<number, { t: number; r: number[] }>();
+  const cuts = new Map<number, { t: number; r: Point }>();
   const flat = () => {
     height.clear();
     cuts.clear();
     return { panels: [ring], cuts, level: () => top, along, cross, eave: top };
   };
   if (top - eave < 0.28) return flat();
-  for (const p of ring) height.set(p as [number, number], eave);
+  for (const p of ring) height.set(p, eave);
   const result = {
     cuts,
-    level: (p: number[]) => height.get(p as [number, number]),
+    level: (p: Point) => height.get(p),
     along,
     cross,
     eave,
@@ -424,7 +424,7 @@ function roofOf({
           [b, c, q],
           [c, d, p, q],
           [d, a, p],
-        ] as number[][][],
+        ] satisfies number[][][],
       };
     }
   }
@@ -444,12 +444,9 @@ function roofOf({
       j = (i + 1) % n,
       u = signed[i],
       v = signed[j];
-    height.set(
-      p as [number, number],
-      top - (Math.abs(u) * (top - eave) * 2) / (hi - lo),
-    );
-    if (u <= 0) left.push(p as [number, number]);
-    if (u >= 0) right.push(p as [number, number]);
+    height.set(p, top - (Math.abs(u) * (top - eave) * 2) / (hi - lo));
+    if (u <= 0) left.push(p);
+    if (u >= 0) right.push(p);
     if (!u) joins++;
     if (u * v < 0) {
       const t = u / (u - v),
@@ -464,7 +461,7 @@ function roofOf({
   // Multiple disconnected lobes need separate ridges. A level cap avoids
   // drawing a roof across an open yard in those cases.
   if (joins !== 2 || left.length < 3 || right.length < 3) return flat();
-  return { ...result, panels: [left, right] as number[][][] };
+  return { ...result, panels: [left, right] satisfies number[][][] };
 }
 
 // The city and street compilers need the same roof type and bay centres.
@@ -610,7 +607,7 @@ export function cityBlocks(
     } = plan;
     const roof = roofOf(plan);
     if (plan.splits) {
-      const panel: number[][] = [];
+      const panel: Point[] = [];
       ring.forEach((p, i) => {
         panel.push(p);
         const cuts = plan.splits![i];

@@ -232,7 +232,7 @@ export function sprayCircle(
     const a = (i * tau) / 6;
     const r = i % 2 ? 2.62 : 3.79;
     const height = i % 2 ? 3.04 : 3.38;
-    const path: number[][] = [];
+    const path: [number, number, number][] = [];
     for (const side of [-1, 1]) {
       for (let j = side < 0 ? 0 : 1; j <= 8; j++) {
         const t = side < 0 ? j / 8 : 1 - j / 8;
@@ -248,19 +248,13 @@ export function sprayCircle(
     stop(path[0], path.at(-1)!, 0.13, 2.41);
     for (let j = 0; j < 4; j++) {
       const p = path[5 + j * 2];
-      stream(
-        ...(p as [number, number, number]),
-        a + Math.PI + (j - 1.5) * 0.38,
-        1.56,
-        0.012,
-        20,
-      );
+      stream(...p, a + Math.PI + (j - 1.5) * 0.38, 1.56, 0.012, 20);
     }
   }
   for (let i = -1; i <= 1; i++) {
     const u = -38.71 + i * 1.38,
       v = 4.38 - 0.092 * i * i;
-    const path: number[][] = [];
+    const path: [number, number, number][] = [];
     for (let j = 0; j <= 16; j++) {
       const a = (j / 16 - 0.5) * 4.07;
       path.push([
@@ -272,13 +266,7 @@ export function sprayCircle(
     tube(path, 0.048, 0x653955, 8);
     stop(path[0], path.at(-1)!, 0.059, 1.51);
     for (let j = -1; j <= 1; j++)
-      stream(
-        ...(path[8 + j * 2] as [number, number, number]),
-        (j * Math.PI) / 2,
-        0.44,
-        0,
-        17,
-      );
+      stream(...path[8 + j * 2], (j * Math.PI) / 2, 0.44, 0, 17);
   }
   drawJets(group, "Boardwalk spray", points, speeds, drops);
 }

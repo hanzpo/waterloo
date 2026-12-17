@@ -6,8 +6,8 @@ import {
 } from "./bridgeport-lot.ts";
 
 export function bridgeportParking(colors: number[]) {
-  const batches = [
-    { type: 0, poses: [] as number[][] },
+  const batches: { type: number; poses: number[][] }[] = [
+    { type: 0, poses: [] },
     { type: 1, poses: [] },
   ];
   // The aerial shows heavy use by Walmart and a much quieter rear court.

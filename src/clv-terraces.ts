@@ -19,7 +19,7 @@ function terraces(
   layers: [number, number, number, number, number[][]][],
   trees: number[][],
 ) {
-  const frame = axes(...(plan.datum as [number, number, number]));
+  const frame = axes(...plan.datum);
   const cells = new Map<number, Grade[]>();
   const bucket = (u: number, v: number) => u + 128 * v;
   const grid = (u: number) => Math.floor(u / 8);
@@ -45,11 +45,11 @@ function terraces(
   for (const [a, b, w] of plan.climbs) {
     add(
       [
-        [(a as number[])[0], (a as number[])[2]],
-        [(b as number[])[0], (b as [number, number, number])[2]],
+        [a[0], a[2]],
+        [b[0], b[2]],
       ],
-      (w as number) / 2 + 0.01,
-      flight(a as number[], b as number[], w as number, 0).tread,
+      w / 2 + 0.01,
+      flight(a, b, w, 0).tread,
     );
   }
   for (const [, y, outline] of plan.floors)
@@ -73,7 +73,7 @@ function terraces(
       lettering: (
         lines: string[],
         bg: string,
-        fg: string | number,
+        fg: string,
       ) => (g: CanvasRenderingContext2D, w: number, h: number) => void,
     ) {
       data.trees.push(...trees);

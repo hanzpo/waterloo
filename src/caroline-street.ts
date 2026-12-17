@@ -104,9 +104,9 @@ const bays = [
 ];
 
 export function carolineBays() {
-  const rows = [
+  const rows: [number, number, number, number, number, number, Matrix4][][] = [
     [],
-    [] as [number, number, number, number, number, number, Matrix4][],
+    [],
   ];
   for (const [u, v, heading, type, paint] of bays) {
     const [x, z] = point(u, v);

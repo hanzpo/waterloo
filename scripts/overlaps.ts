@@ -727,7 +727,13 @@ export interface OverlapArea {
   sides?: number;
 }
 
-function overlapArea(a: TriSet, i: number, b: TriSet, j: number, gap: number) {
+function overlapArea(
+  a: TriSet,
+  i: number,
+  b: TriSet,
+  j: number,
+  gap: number,
+): OverlapArea | null {
   const nx = a.n[i * 3],
     ny = a.n[i * 3 + 1],
     nz = a.n[i * 3 + 2];
@@ -786,7 +792,7 @@ function overlapArea(a: TriSet, i: number, b: TriSet, j: number, gap: number) {
     corner,
     apart,
     n: [nx, ny, nz],
-  } as OverlapArea;
+  };
 }
 
 function sides(material: MeshStandardMaterial, facing: number) {

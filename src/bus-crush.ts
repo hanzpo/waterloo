@@ -30,14 +30,15 @@ export function busDent(
 ) {
   if (speed < 3) return dents;
   const side = Math.abs(nx) > Math.abs(nz);
-  const d = {
+  const d: BusDent = {
     x: side ? -Math.sign(nx) * body : clamp(x, -body, body),
     y: 0.8,
     z: side ? clamp(z, -end, end) : -Math.sign(nz) * end,
     nx: side ? Math.sign(nx) : 0,
     nz: side ? 0 : Math.sign(nz),
     speed,
-  } as BusDent;
+    deep: 0,
+  };
   const next = dents.slice();
   const old = next.findIndex(
     (o) => o.nx === d.nx && Math.hypot(o.x - d.x, o.z - d.z) < 0.7,
@@ -168,16 +169,16 @@ function panesOf(base: Base) {
       ids.set(key, up.length);
       up.push(up.length);
     }
-    return ids.get(key);
+    return ids.get(key)!;
   };
   const spots = base.index.map(at);
   for (let i = 0; i < spots.length; i += 3) {
-    up[root(spots[i]!)] = root(spots[i + 1]!);
-    up[root(spots[i + 1]!)] = root(spots[i + 2]!);
+    up[root(spots[i])] = root(spots[i + 1]);
+    up[root(spots[i + 1])] = root(spots[i + 2]);
   }
   const boxes = new Map<number, T.Box3>();
   spots.forEach((spot, i) => {
-    const r = root(spot!);
+    const r = root(spot);
     if (!boxes.has(r)) boxes.set(r, new T.Box3());
     boxes
       .get(r)!

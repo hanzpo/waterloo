@@ -35,7 +35,7 @@ function entry(
   angle: number,
   width: number,
   internal = false,
-) {
+): Entry {
   const [x, z] = couttsPoint(u, v);
   return {
     building: "RCH",
@@ -48,7 +48,7 @@ function entry(
     internal,
     // Both the gallery and stage must see the level-one discharge doors.
     storey: y === first ? undefined : couttsFloors.indexOf(y) + 1,
-  } as Entry;
+  };
 }
 function lecture(
   room: number,

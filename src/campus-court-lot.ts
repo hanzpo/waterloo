@@ -8,7 +8,7 @@ import { word, tile } from "./shop-panel.ts";
 
 // These centres preserve the two opposing banks on both sides of the
 // pizza building, staggered to clear the bike pad and the accessible bays.
-const occupied = [
+const occupied: [number, number, number, number, number][] = [
   [1, 624.52, 82.84, 0.027, 0xf2f0de],
   [1, 627.26, 82.81, 3.119, 0x393b42],
   [0, 629.94, 82.87, 3.2, 0xc6c5ba],
@@ -57,8 +57,7 @@ const occupied = [
 ];
 export function foodCourtBays() {
   const batches = [[], []];
-  for (const args of occupied)
-    parkOnSlope(batches, ...(args as [number, number, number, number, number]));
+  for (const args of occupied) parkOnSlope(batches, ...args);
   return batches;
 }
 export function campusCourtPaving(b: Build) {
@@ -149,12 +148,14 @@ export function campusCourtPaving(b: Build) {
     [740.05, 150.11],
   ]);
   for (const { frame, half, run, top, toe, farToe } of curbReturns) {
-    const corners = [
-      [-half, 0],
-      [-half, run],
-      [half, run],
-      [half, 0],
-    ].map((p) => frame.point(...(p as [number])));
+    const corners = (
+      [
+        [-half, 0],
+        [-half, run],
+        [half, run],
+        [half, 0],
+      ] satisfies [number, number][]
+    ).map((p) => frame.point(...p));
     const points = corners.map(([x, z], i) => [
       x,
       i === 1 ? toe : i === 2 ? farToe : top,
