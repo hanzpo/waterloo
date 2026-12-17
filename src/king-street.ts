@@ -144,7 +144,7 @@ export function kingBikes() {
 }
 
 export function kingBays() {
-  const parking = [[] as number[][], []];
+  const parking: number[][][] = [[], []];
   const rows = [
     [23.23, -49.94],
     [24.12, -21.17],
@@ -178,7 +178,7 @@ export function kingBays() {
 }
 
 export function bankBays() {
-  const parking = [[], [] as number[][]];
+  const parking: number[][][] = [[], []];
   // Four painted rows behind the banks. Keep the transfer aisle and
   // accessible stall beside TD clear.
   // prettier-ignore
@@ -213,7 +213,7 @@ export function bankBays() {
 // The office driveway opens onto William. Three shorter bays of stalls
 // face the service lane. Preserve the turn at the Coach House entrance.
 export function williamBays() {
-  const parking = [[] as number[][], []];
+  const parking: number[][][] = [[], []];
   // prettier-ignore
   const bays = [
     [28.104,169.314, 1,0,0x424446],
@@ -240,7 +240,7 @@ export function williamBays() {
 // The aisles beside Caroline and the parish hall meet the northern lot
 // at different angles. The first coordinate is a stripe centre in each row.
 export function churchBays() {
-  const parking = [[] as number[][], []];
+  const parking: number[][][] = [[], []];
   const a = (40.353 * Math.PI) / 180;
   const rows = [
     [-95.161, 212.468, 0.3491, 2.752],
