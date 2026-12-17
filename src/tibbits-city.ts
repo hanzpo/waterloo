@@ -46,7 +46,10 @@ export function tibbitsTrees(spots: number[][], limit: number, column: number) {
 
 // Align visitor cars with the painted bays in tibbits_court.py.
 export function tibbitsParking(colors: number[]) {
-  const groups = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
+  const groups = [0, 1].map((type): { type: number; poses: number[][] } => ({
+    type,
+    poses: [],
+  }));
   let i = 0;
   for (const [x, z, slope, row] of [
     [2320.27, 16.26, -0.004, [2, 9, 14, 21, 27, 30]],

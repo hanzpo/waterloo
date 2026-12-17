@@ -803,12 +803,12 @@ export function marketplace(b: Build, walls: Walls) {
   for (const [plate, height] of [
     [nestDeck, nestLevel],
     [studyDeck, studyLevel],
-  ]) {
-    const points = (plate as number[][]).map((p: number[]) =>
+  ] satisfies [number[][], number][]) {
+    const points = plate.map((p: number[]) =>
       union.local(...(p as [number, number])),
     );
-    b.floor(points, height as number, t.broadloom);
-    b.floor(points, (height as number) - 0.351, t.path, [], true);
+    b.floor(points, height, t.broadloom);
+    b.floor(points, height - 0.351, t.path, [], true);
   }
   balconyRail(b, walls, eye, mainLevel, -2.919, -1.157);
   // 1520 stops at 02. Leave the landing side open, with a continuous
@@ -916,14 +916,8 @@ export function marketplace(b: Build, walls: Walls) {
     [westApproach, [eye], mainLevel],
     [secondDeck, [upperEye, stairOpening, ...meetingWells], balcony],
     [unionThird, [stairOpening], lounge],
-  ]) {
-    b.floor(
-      loop as number[][],
-      (y as number) - 0.352,
-      soffit,
-      holes as number[][][],
-      true,
-    );
+  ] satisfies [number[][], number[][][], number][]) {
+    b.floor(loop, y - 0.352, soffit, holes, true);
   }
   for (const [height, width] of [
     [mainLevel, 1.081],
