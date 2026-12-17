@@ -50,7 +50,7 @@ export function warriorsRelief(b: Build) {
   // Draw the relief as pieces with cutouts and a common veneer, so the
   // projecting edge still reads in profile from either upper flight.
   function cut(
-    profile: number[][] | number | number[][][],
+    profile: number[][],
     holes: number[][][] = [],
     x = 0,
     y = 0,
@@ -59,7 +59,7 @@ export function warriorsRelief(b: Build) {
   ) {
     const loop = (p: number[][]) =>
       p.map(([u, v]: number[]) => new Vector2(x + u * sx, y + v * sy));
-    const outline = loop(profile as number[][]);
+    const outline = loop(profile);
     const counters = holes.map(loop);
     const triangles = ShapeUtils.triangulateShape(outline, counters);
     const vertices = [outline, ...counters].flat();
@@ -101,15 +101,17 @@ export function warriorsRelief(b: Build) {
   }
   // Four distinct walnut inlays leave dark, tapered reveals through
   // the plume and at the neck. The crest has no printed backing.
-  function curved(start: number[], parts: number[][]) {
+  function curved(
+    start: [number, number],
+    parts: (
+      [number, number] | [number, number, number, number, number, number]
+    )[],
+  ) {
     const shape = new Shape();
-    shape.moveTo(...(start as [number, number]));
+    shape.moveTo(...start);
     for (const p of parts) {
-      if (p.length === 2) shape.lineTo(...(p as [number, number]));
-      else
-        shape.bezierCurveTo(
-          ...(p as [number, number, number, number, number, number]),
-        );
+      if (p.length === 2) shape.lineTo(...p);
+      else shape.bezierCurveTo(...p);
     }
     cut(
       shape.getPoints(6).map((p) => [p.x, p.y]),
@@ -171,7 +173,10 @@ export function warriorsRelief(b: Build) {
     [0.905, 0.065],
     [0.713, 0],
   ];
-  const letters: Record<string, (number | number[][][] | number[][])[]> = {
+  const letters: Record<
+    string,
+    [width: number, outline: number[][], holes?: number[][][]]
+  > = {
     W: [
       1.372,
       [
@@ -308,18 +313,11 @@ export function warriorsRelief(b: Build) {
     ] satisfies [number, number[][]],
   };
   const word = [..."WARRIORS"].map((ch) => letters[ch]);
-  const total = word.reduce((w, [d]) => w + (d as number), 0) + 7 * 0.247;
+  const total = word.reduce((w, [d]) => w + d, 0) + 7 * 0.247;
   const scale = 4.517 / total;
   let x = -2.2585;
   for (const [w, p, h] of word) {
-    cut(
-      p,
-      h as number[][][] | undefined,
-      x,
-      -0.164,
-      scale * (w as number),
-      0.907,
-    );
-    x += ((w as number) + 0.247) * scale;
+    cut(p, h, x, -0.164, scale * w, 0.907);
+    x += (w + 0.247) * scale;
   }
 }

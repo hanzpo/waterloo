@@ -32,7 +32,9 @@ export const directory = [
   "NK4000 – PR6067",
   "PR6068 – ZZ",
 ];
-export const portico = [36.06, 163.52, 88.26, 215.72];
+export const portico: [number, number, number, number] = [
+  36.06, 163.52, 88.26, 215.72,
+];
 // Door centres are registered to the plans at the stair and lift cores.
 // Floor 3 has a separate corner room, an open study alcove, then five rooms.
 export const studyRooms: [string, number, number, number, number][] = [
@@ -188,10 +190,18 @@ type StudyRow = [
 ];
 export const towerStudyDoors = (
   [
-    ...[7, 8, 9].map((n) => [n + "A", n, 57.489, 184.106, 0, 1.016, -1]),
+    ...[7, 8, 9].map((n): StudyRow => [
+      n + "A",
+      n,
+      57.489,
+      184.106,
+      0,
+      1.016,
+      -1,
+    ]),
     ["10A", 10, 57.373, 184.703, -Math.PI / 4, 0.94, 1],
     ["10B", 10, 60.135, 186.419, -Math.PI / 2, 1.016, 1],
-  ] as StudyRow[]
+  ] satisfies StudyRow[]
 ).map(([name, storey, x, z, angle, width, hinge]) => ({
   building: "LIB",
   kind: "study",

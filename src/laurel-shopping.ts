@@ -79,15 +79,15 @@ function survey(m: FrontageMesh) {
     return m.face(point(u, v), point(x, z));
   }
   function panel(
-    a: number[],
-    b: number[],
+    a: [number, number],
+    b: [number, number],
     top: number,
     skin: string,
     count = 1,
     rows = 1,
     base = 0,
   ) {
-    const f = face(...(a as [number]), ...(b as [number, number, number]));
+    const f = face(...a, ...b);
     f.bays(0, f.length, base, top, count, rows, skin);
     if (!base) f.stop(0, f.length);
   }
@@ -170,7 +170,7 @@ function market(m: ShoppingKit) {
   const f = m.front;
   const west = -27.48,
     east = 54.75;
-  const ring = [
+  const ring: [number, number][] = [
     [west, -50.3],
     [4.65, -61.22],
     [6.14, -56.62],
@@ -196,10 +196,7 @@ function market(m: ShoppingKit) {
     const a = ring[i],
       b = ring[i + 1];
     if (i === 2 || i === 6) {
-      const bay = m.face(
-        ...(b as [number]),
-        ...(a as [number, number, number]),
-      );
+      const bay = m.face(...b, ...a);
       bay.bays(0, bay.length, 0, 4.21, i === 2 ? 3 : 2, 1, "grille");
       bay.bays(0, bay.length, 4.21, 6.91, 2, 1, "block");
       bay.stop(0, bay.length);
@@ -251,7 +248,7 @@ function market(m: ShoppingKit) {
 
 function lcbo(m: ShoppingKit) {
   const f = m.front;
-  const b = [
+  const b: [number, number][] = [
     [-48.47, -43.96],
     [-36.81, -47.98],
     [-33.7, -44.78],
@@ -319,7 +316,7 @@ function shop(
 
 function corner(m: ShoppingKit) {
   const f = m.front;
-  const ring = [
+  const ring: [number, number][] = [
     [-75.9, -28.16],
     [-48.47, -28.16],
     [-48.47, -2.1],
@@ -335,10 +332,7 @@ function corner(m: ShoppingKit) {
   m.panel(ring[1], ring[0], 5.67, "block", 4);
   m.panel([-48.47, -27.68], [-48.47, -2.1], 6.13, "block", 3, 1, 5.67);
   shop(f, -54.13, -48.47, -2.1, "subway", "cafe", 5.67);
-  const food = m.face(
-    ...(ring[4] as [number]),
-    ...(ring[3] as [number, number, number]),
-  );
+  const food = m.face(...ring[4], ...ring[3]);
   shop(food, 0, food.length, 0, "shawarma", "cafe", 5.67);
   for (const [a, b] of [
     [-75.9, -70.1],
@@ -463,7 +457,7 @@ function arcade(
 }
 
 function row(m: ShoppingKit) {
-  const edge = [
+  const edge: [number, number][] = [
     [-75.9, -28.16],
     [-93.15, -10.58],
     [-93.15, 27.48],
