@@ -183,14 +183,14 @@ export function ec4Court(b: Build, data: Campus) {
   }
   // Standby cabinet in the screened pad at the southwest corner.
   const [x, z] = point(12.833, 35.431);
-  const y = eastGrade(x, z);
-  b.box(x, y! + 0.037, z, 4.184, 0.334, 3.54, 0x817d76, angle);
-  b.box(x, y! + 0.864, z, 3.036, 1.368, 1.438, 0xd1c5a7, angle);
-  b.box(x, y! + 1.583, z, 3.109, 0.082, 1.504, 0xebe0bf, angle);
+  const y = eastGrade(x, z)!;
+  b.box(x, y + 0.037, z, 4.184, 0.334, 3.54, 0x817d76, angle);
+  b.box(x, y + 0.864, z, 3.036, 1.368, 1.438, 0xd1c5a7, angle);
+  b.box(x, y + 1.583, z, 3.109, 0.082, 1.504, 0xebe0bf, angle);
   for (let i = 0; i < 7; i++)
     b.box(
       x - 0.844,
-      y! + 0.496 + 0.13 * i,
+      y + 0.496 + 0.13 * i,
       z + 0.734,
       0.896,
       0.078,
@@ -198,7 +198,7 @@ export function ec4Court(b: Build, data: Campus) {
       0x4d473e,
     );
   b.walls
-    .between(y! - 0.624, y! + 1.535)
+    .between(y - 0.624, y + 1.535)
     .add(point(11.679, 35.43), point(13.968, 35.43), 0.796);
   entranceSign(b);
   chargingBays(b, decal);
