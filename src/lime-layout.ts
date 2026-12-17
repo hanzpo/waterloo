@@ -1,4 +1,5 @@
 import type { Vector3 } from "three";
+import type { Axles } from "./wheel-contact.ts";
 // Metres in the glTF frame. Positive X is the rider's left, Z points ahead.
 const rise = 1 / Math.hypot(1, 0.172);
 export const limeLayout = {
@@ -11,6 +12,12 @@ export const limeLayout = {
   deckHeight: 0.145,
   deckWidth: 0.16,
   mat: [-0.322, 0.12],
+};
+export const limeAxles: Axles = {
+  front: limeLayout.frontAxle[2],
+  rear: limeLayout.rearAxle[2],
+  radii: [limeLayout.frontAxle[1], limeLayout.rearAxle[1]],
+  belly: 0.07,
 };
 
 export function limeSteer(angle: number) {

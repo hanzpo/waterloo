@@ -137,8 +137,11 @@ function follow(
   m.t = clamp((at - from.at) / Math.max(1, to.at - from.at), 0, 1);
   m.packet = m.t > 0.5 ? m.b : m.a;
   const { x, y, z, aboard: seat } = p;
-  p.x = blend(m, 1);
-  p.z = blend(m, 2);
+  // A rider who steps off a board stands beside it from one sample to the
+  // next, and the pose has already moved the body there.
+  const steppedOff = boardOf(m.a) >= 0 && boardOf(m.b) < 0;
+  p.x = steppedOff ? m.packet[1] : blend(m, 1);
+  p.z = steppedOff ? m.packet[2] : blend(m, 2);
   p.y = (m.a[9] ?? 0) * (1 - m.t) + (m.b[9] ?? 0) * m.t;
   p.angle = turned(m, 3);
   const ride = seatIn(m);

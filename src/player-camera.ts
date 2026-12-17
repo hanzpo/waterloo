@@ -127,8 +127,8 @@ function follow(dt: number, now: number) {
   const rate = 1 - Math.exp(-6 * dt);
   shiftX += ((seat ? seat.elements[12] - p.x : 0) - shiftX) * rate;
   shiftZ += ((seat ? seat.elements[14] - p.z : 0) - shiftZ) * rate;
-  const fx = p.x + shiftX,
-    fz = p.z + shiftZ;
+  const fx = p.x + shiftX + p.aside * Math.cos(p.angle),
+    fz = p.z + shiftZ - p.aside * Math.sin(p.angle);
   const trip = steer(dt, now, driving, pace);
   const { yaw, pitch, zoom } = look;
   const sin = Math.sin(yaw),
