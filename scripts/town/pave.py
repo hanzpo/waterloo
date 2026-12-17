@@ -7,7 +7,7 @@ import shapely as geo
 
 import lots
 from network import number
-from shapes import Path, clean, combine, lines, meet, minus, opened, plus, ribbon, solid, strip
+from shapes import Path, clean, combine, curved, lines, meet, minus, opened, plus, ribbon, solid, strip
 from place import box
 
 STREET, WALK, YARD, DRIVE, SLAB, PAVERS, TRAIL, GRAVEL, DIRT, MEDIAN, SAND, CLAY, COURT, HARD, MULCH = range(15)
@@ -190,7 +190,7 @@ class Ground:
             homes = self.town.serves_home(points)
             wide = lane_width(tags, homes)
             for a, b in runs:
-                line = geo.LineString(points[a:b + 1])
+                line = geo.LineString(curved(points[a:b + 1]))
                 if line.length < .3:
                     continue
                 self.service.append(strip(line, wide, "round" if wide < 5 else "square"))
@@ -205,7 +205,7 @@ class Ground:
             kind, wide = walk_kind(tags), walk_width(tags)
             side = tags.get("footway") == "sidewalk"
             for a, b in runs:
-                line = geo.LineString(points[a:b + 1])
+                line = geo.LineString(curved(points[a:b + 1]))
                 if line.length < .2:
                     continue
                 self.walks.append(strip(line, wide, "square"))

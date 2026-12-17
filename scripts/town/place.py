@@ -30,6 +30,13 @@ def box(key, margin=0):
     return geo.box(x - margin, z - margin, x + TILE + margin, z + TILE + margin)
 
 
+def campus(half):
+    """The rectangle that the base tiles leave to the modelled campus."""
+    a, b = half
+    corners = [((.894 * u - .447 * v), (.447 * u + .894 * v)) for u, v in ((-a, -b), (a, -b), (a, b), (-a, b))]
+    return geo.Polygon(corners)
+
+
 class Hand:
     """The 2 m cells that modelled places use."""
 
@@ -38,10 +45,10 @@ class Hand:
         self.x, self.z, self.size = head["x"], head["z"], head["size"]
         self.grid = np.fromfile(TOWN / "hand.bin", np.uint8).reshape(head["deep"], head["wide"])
 
-    def at(self, x, z, r=0):
+    def at(self, x, z, r=0, bits=3):
         i, j = int((x - self.x) // self.size), int((z - self.z) // self.size)
         n = int(np.ceil(r / self.size))
-        return bool(self.grid[max(0, j - n):max(0, j + n + 1), max(0, i - n):max(0, i + n + 1)].any())
+        return bool((self.grid[max(0, j - n):max(0, j + n + 1), max(0, i - n):max(0, i + n + 1)] & bits).any())
 
     def shape(self, region, bits=3):
         """The cells in a region: 1 is any object, 2 is ground."""
@@ -85,6 +92,10 @@ class Survey:
                 shape = geo.Polygon(rings[0], rings[1:])
                 shapes.append(shape if shape.is_valid else solid(shape.buffer(0)))
         return combine(shapes)
+
+    def yellow(self, key):
+        """The yellow paint of a tile, in the order that the game joins its files."""
+        return [poly for data in self.tiles.get(key, ()) if len(data["surfaces"]) > 5 for poly in data["surfaces"][5]]
 
     @lru_cache(None)
     def bed(self, key):

@@ -20,7 +20,8 @@ from homes import Homes, is_house
 from network import Network
 from paint import Paint
 from pave import TRAIL, WALK, Ground, walkable
-from place import Hand, Survey, area, key_of
+from place import Hand, Survey, area, campus, key_of, removed
+from shapes import combine, lines, minus, polygons
 import tile as tiles
 from things import Things
 
@@ -34,6 +35,8 @@ class Town:
         self.source = json.loads((TOWN / "tiles.json").read_text())
         self.tiles = self.source["tiles"]
         self.hand, self.survey = Hand(), Survey()
+        self.campus = campus(self.source["campus"])
+        geo.prepare(self.campus)
         self.load_buildings()
         self.load_areas()
         self.load_sidewalks()
@@ -141,20 +144,26 @@ class Town:
             if not shape.is_empty and shape.area > 4:
                 self.areas.append((item["t"], shape))
         self.area_index = geo.STRtree([s for _, s in self.areas])
-        self.lots = [s for t, s in self.areas if t.get("amenity") == "parking" and
-                     t.get("parking") not in ("underground", "multi-storey")]
+        lots = [s for t, s in self.areas if t.get("amenity") == "parking" and
+                t.get("parking") not in ("underground", "multi-storey")]
+        # Modelled sites lay their own car parks.
+        gone = [shape for key, tile in self.tiles.items() if tile["changed"]["a"] > 0
+                for kind, shape in removed(key, tile) if kind == 3]
+        gone = combine([self.campus, *gone])
+        self.lots = [p for lot in lots for p in polygons(minus(lot, gone) if lot.intersects(gone) else lot) if p.area > 30]
         self.lot_index = geo.STRtree(self.lots)
 
     def load_sidewalks(self):
         self.sidewalks = []
         for info, line in opendata.features("waterloo-sidewalks"):
             if info["STATUS"] == "Active" and len(line) > 1:
-                self.sidewalks.append((geo.LineString(line), 1.6, WALK))
+                self.sidewalks += [(q, 1.6, WALK) for q in lines(geo.LineString(line).difference(self.campus))]
         for info, line in opendata.features("kitchener-sidewalks"):
             if info["STATUS"] == "ACTIVE" and len(line) > 1:
                 wide = info["WIDTH_M"] or 1.5
                 kind = TRAIL if "ASPHALT" in (info["SURFACE_MATERIAL"] or "") else WALK
-                self.sidewalks.append((geo.LineString(line), min(4, max(1.5, wide)), kind))
+                self.sidewalks += [(q, min(4, max(1.5, wide)), kind)
+                                   for q in lines(geo.LineString(line).difference(self.campus))]
         self.sidewalk_index = geo.STRtree([line for line, _, _ in self.sidewalks])
 
     def load_rails(self):

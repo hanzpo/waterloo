@@ -29,7 +29,7 @@ def mixed(n):
 class Homes:
     def __init__(self, town):
         self.town = town
-        self.drives, self.kinds, self.fronts = [], [], []
+        self.drives, self.kinds, self.fronts, self.yards = [], [], [], []
         shapes, tags = town.buildings, town.building_tags
         areas = geo.area(shapes)
         index = town.building_index
@@ -58,8 +58,9 @@ class Homes:
             if not found:
                 counts["skipped"] += 1
                 continue
-            kind, strip = found
+            kind, strip, spot = found
             counts[kind] += 1
+            self.yards.append((i, spot))
             self.drives.append(strip)
             pick = mixed(i * 7 + int(abs(c.x) * 10)) % 100
             self.kinds.append(DRIVE if pick < 66 else SLAB if pick < 84 else PAVERS)
@@ -92,6 +93,9 @@ class Homes:
             if front - half < 2.5 or front - half > 46:
                 continue
 
+            slip = mixed(i * 31 + 7)
+            yard = q + f * (lo + (hi - lo) * (slip % 100) / 100) + v * (w.max() + 3.5 + slip // 100 % 60 / 10)
+
             def clear(a, b, depth, own=False):
                 strip = geo.Polygon([q + f * a + v * (half - .4), q + f * b + v * (half - .4),
                                      q + f * b + v * depth, q + f * a + v * depth])
@@ -118,7 +122,7 @@ class Homes:
                     continue
                 strip = clear(a, b, gw.min() + .1)
                 if strip is not None and gw.min() - half < 48:
-                    return "garage", strip
+                    return "garage", strip, yard
             width = hi - lo
             wide = 5.4 if width > 10.5 else 3.3 if width > 6.2 else 2.8
             wide = min(wide, width - 1.2)
@@ -141,5 +145,5 @@ class Homes:
             for depth, a, b in ends:
                 strip = clear(a, b, depth + .05, own=True)
                 if strip is not None:
-                    return "front", strip
+                    return "front", strip, yard
         return None

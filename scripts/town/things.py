@@ -1,14 +1,15 @@
 """Street furniture, rail crossings and the real trees."""
 
 from collections import defaultdict
-from math import atan2, hypot
+from math import atan2, cos, hypot, sin
 
 import numpy as np
 import shapely as geo
 
 import opendata
-from network import middle, node
-from paint import RAIL_CROSS, WHITE
+from homes import mixed
+from network import middle
+from paint import RAIL_CROSS
 from place import key_of
 from shapes import GRID, lines
 
@@ -34,6 +35,10 @@ class Things:
         self.trees = defaultdict(list)
         self.inventories()
         self.lamps()
+        self.yards()
+        # A phone draws only the first trees of a tile, so mix the streets.
+        for rows in self.trees.values():
+            rows.sort(key=lambda r: (r[0] * 7.13 + r[1] * 3.77) % 1)
         self.junctions()
         self.rail_crossings()
         ground = town.ground
@@ -50,7 +55,10 @@ class Things:
 
     def add(self, kind, spot, forward, *extra):
         """A thing at a spot that looks along `forward`."""
-        if self.town.hand.at(spot[0], spot[1], 2.5):
+        near = 12 if kind == SIGNAL else 8 if kind in (STOP, YIELD, RAIL_SIGNAL, RAIL_SIGN) else 6 if kind == LAMP else 2.5
+        if self.town.hand.at(spot[0], spot[1], near, 1) or self.town.hand.at(spot[0], spot[1], 1):
+            return False
+        if kind in (LAMP, HYDRANT) and self.town.campus.contains(geo.Point(spot)):
             return False
         self.items[key_of(*spot)].append((kind, spot[0], spot[1], atan2(forward[0], forward[1]), *extra))
         return True
@@ -60,11 +68,9 @@ class Things:
         for name, status, genus, size in (("waterloo-trees", "Existing", "LATIN_NAME", "DBH_CM"),
                                           ("kitchener-trees", "ACTIVE", "SPECIES_GENUS", "MAP_DBH_CM")):
             for info, (x, z) in opendata.features(name):
-                if (info["STATUS"] or "").lower() == status.lower() and not hand.at(x, z, 1):
+                if (info["STATUS"] or "").lower() == status.lower() and not hand.at(x, z, 1) and \
+                        not self.town.campus.contains(geo.Point(x, z)):
                     self.trees[key_of(x, z)].append((x, z, tree_size(info[size]), tree_kind(info[genus])))
-        # A phone draws only the first trees of a tile, so mix the streets.
-        for rows in self.trees.values():
-            rows.sort(key=lambda r: (r[0] * 7.13 + r[1] * 3.77) % 1)
         for name in ("waterloo-hydrants", "kitchener-hydrants"):
             for info, (x, z) in opendata.features(name):
                 state = (info.get("LIFECYCLESTATUS") or info.get("STATUS") or "").upper()
@@ -72,6 +78,20 @@ class Things:
                     q, f = self.kerbside(np.array([x, z]), 14, .9)
                     if q is not None:
                         self.add(HYDRANT, q, f)
+
+    def yards(self):
+        """Behind most houses stands one tree that no city counts."""
+        town = self.town
+        for i, (x, z) in town.homes.yards:
+            pick = mixed(i * 13 + 5)
+            if pick % 100 >= 60:
+                continue
+            spot = geo.Point(x, z)
+            if len(town.building_index.query(spot, predicate="dwithin", distance=2.6)) or town.hand.at(x, z, 4) or \
+                    town.lanes_near(spot, 4) or len(town.paint.index.query(spot, predicate="dwithin", distance=9)):
+                continue
+            kind = (0, 0, 0, 1, 2)[pick // 100 % 5]
+            self.trees[key_of(x, z)].append((x, z, .7 + pick // 1000 % 60 / 100, kind))
 
     def kerbside(self, spot, reach, gap):
         """Move a spot off the street, and look at the street from there."""
@@ -128,6 +148,10 @@ class Things:
                 side = (1 if k % 2 else -1) if both else (1 if edge.way % 2 else -1)
                 if p.oneway:
                     side = 1
+                if edge.ends[0] == edge.ends[1]:
+                    ring = geo.Polygon(edge.path.points)
+                    side = -1 if ring.exterior.is_ccw else 1
+                    side = side if not ring.contains(geo.Point(edge.path.shifted(np.array([s]), side * 2.)[0])) else -side
                 left, right = (float(v[0]) for v in edge.extents(np.array([s])))
                 f = edge.path.forward(s)
                 n = np.array([-f[1], f[0]]) * side
@@ -196,9 +220,9 @@ class Things:
             for cluster in clusters:
                 _, edge, along, _ = cluster[0]
                 tags = {}
-                for p, t in zip(edge.path.points, edge.path.at):
-                    if node(p) in town.net.rails and cluster[0][0] - 3 < t < cluster[-1][0] + 3:
-                        tags.update(town.net.rails[node(p)])
+                for key, t in edge.marks:
+                    if key in town.net.rails and cluster[0][0] - 3 < t < cluster[-1][0] + 3:
+                        tags.update(town.net.rails[key])
                 tram = all(light for *_, light in cluster)
                 barrier = tags.get("crossing:barrier") in ("yes", "half", "full", "double_half")
                 lights = barrier or tags.get("crossing:light") == "yes"
@@ -213,7 +237,7 @@ class Things:
 
     def crossing(self, edge, first, last, along, lights, barrier):
         p = edge.profile
-        paint = self.town.paint
+        town, paint = self.town, self.town.paint
         sin = max(.35, abs(edge.path.forward(first)[0] * along[1] - edge.path.forward(first)[1] * along[0]))
         for end in (0, 1):
             if p.oneway and end == 0:
@@ -242,19 +266,28 @@ class Things:
                 wide = hypot(*(b - a))
                 if wide > 1.5:
                     paint.comb(0, a, (b - a) / wide, 1, b - a, .45)
-            mark = s - sign * 24
-            if 3 < mark < edge.path.length - 3 and p.marked and p.kind <= 3 and edge.open:
-                g = edge.path.forward(mark) * sign
+            for distance in (24, 55):
+                found = town.net.follow(edge, s, -sign, distance)
+                if not found or p.kind > 4:
+                    continue
+                other, spot, way = found
+                w = other.profile
+                g = -other.path.forward(spot) * way
                 m = np.array([-g[1], g[0]])
-                lanes = p.ahead if end else p.back
-                for k in range(lanes):
-                    x = inner + (k + .5) * (half - inner) / lanes
-                    paint.stamps.append((RAIL_CROSS, edge.path.point(mark) + m * x, g))
-            ahead = s - sign * 55
-            if 0 < ahead < edge.path.length and p.kind <= 4:
-                g = edge.path.forward(ahead) * sign
-                m = np.array([-g[1], g[0]])
-                self.add(RAIL_AHEAD, edge.path.point(ahead) + m * (half + 1.4), -g)
+                along_way = way < 0
+                if w.oneway and not along_way:
+                    continue
+                left, right = (float(v[0]) for v in other.extents(np.array([spot])))
+                reach = right if along_way else left
+                if distance == 55:
+                    self.add(RAIL_AHEAD, other.path.point(spot) + m * (reach + 1.4), -g)
+                elif w.marked and other.open:
+                    c = middle(w)
+                    start = -left if w.oneway else c if along_way else -c
+                    lanes = w.ahead if along_way else w.back
+                    for k in range(lanes):
+                        x = start + (k + .5) * (reach - start) / lanes
+                        paint.stamps.append((RAIL_CROSS, other.path.point(spot) + m * x, g))
 
     def tracks(self, key, region, bed, at):
         rows = []
@@ -278,6 +311,18 @@ class Things:
                     rows.append([spans, np.vstack((q[:1], np.diff(q, axis=0))).ravel().tolist()])
         return rows
 
+    def clear(self, kind, x, z, angle, extra, busy):
+        """Step away from the street where a round corner is in the way."""
+        look = np.array([sin(angle), cos(angle)])
+        side = np.array([look[1], -look[0]])
+        ways = [-look] if kind in (LAMP, HYDRANT) else [side, -side] if kind == SIGNAL and not extra[0] else [side]
+        for step in np.arange(0, 4.4, .6):
+            for way in ways:
+                p = np.array([x, z]) + way * step
+                if not busy(geo.Point(p)) and not self.town.hand.at(p[0], p[1], 2, 1):
+                    return p
+        return None
+
     def build(self, key, bed, survey, houses, taken):
         at = np.array([int(v) * 400 for v in key.split("_")], dtype=float)
         shut = houses.buffer(.9) if not houses.is_empty else houses
@@ -296,8 +341,9 @@ class Things:
                     trees += [round((row[0] - at[0]) * 10), round((row[1] - at[1]) * 10), round(row[2] * 100), row[3]]
         things = []
         for kind, x, z, angle, *extra in self.items.get(key, ()):
-            spot = geo.Point(x, z)
-            if shut.contains(spot) or bed.contains(spot):
+            spot = self.clear(kind, x, z, angle, extra, lambda p: shut.contains(p) or bed.contains(p))
+            if spot is None:
                 continue
+            x, z = spot
             things.append([kind, round((x - at[0]) * 50), round((z - at[1]) * 50), round(angle * 100), *extra])
         return trees, things

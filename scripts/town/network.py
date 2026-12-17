@@ -11,7 +11,7 @@ import numpy as np
 import shapely as geo
 
 import opendata
-from shapes import Path, TILE
+from shapes import Path, curved
 
 SOURCE = File(".refs/town")
 CITY = File("public/city")
@@ -184,8 +184,10 @@ class Edge:
     tags: dict
     profile: Profile
     open: bool
+    alive: bool
     bridge: bool
     # Where a neighbour is wider, the extents at each end and the taper.
+    marks: list = field(default_factory=list)
     join: list = field(default_factory=lambda: [None, None])
     control: list = field(default_factory=lambda: ["", ""])
     cut: list = field(default_factory=lambda: [0., 0.])
@@ -256,16 +258,21 @@ class Network:
             shape = profile(tags, urban(points))
             if tags.get("oneway") == "-1":
                 points, runs = points[::-1], [(len(points) - 1 - b, len(points) - 1 - a) for a, b in runs]
+            standing = [(u, v) for key, row, u, v in pieces if row in self.alive[key]]
+            if tags.get("oneway") == "-1":
+                standing = [(len(points) - 1 - v, len(points) - 1 - u) for u, v in standing]
             cuts = [0] + [k for k in range(1, len(points) - 1) if uses[node(points[k])] > 1]
             cuts += [c for run in runs for c in run]
             cuts = sorted(set(cuts) | {len(points) - 1})
             for a, b in zip(cuts, cuts[1:]):
-                path = Path(points[a:b + 1])
+                path = Path(curved(points[a:b + 1]))
                 if path.length < .05:
                     continue
                 free = any(u <= a and b <= v for u, v in runs)
-                edge = Edge(way, tags.get("name", ""), path, (node(points[a]), node(points[b])), tags, shape, free,
+                living = any(u <= a and b <= v for u, v in standing)
+                edge = Edge(way, tags.get("name", ""), path, (node(points[a]), node(points[b])), tags, shape, free, living,
                             tags.get("bridge") not in (None, "no"))
+                edge.marks = [(node(p), path.locate(p)[0]) for p in points[a:b + 1]]
                 self.all.append(edge)
                 for end in (0, 1):
                     self.arms[edge.ends[end]].append((edge, end))
@@ -338,13 +345,11 @@ class Network:
         seen = set()
         while edge is not None and id(edge) not in seen:
             seen.add(id(edge))
-            points, at = edge.path.points, edge.path.at
-            order = range(len(points)) if end == 0 else range(len(points) - 1, -1, -1)
-            for k in order:
-                s = total + (at[k] if end == 0 else edge.path.length - at[k])
+            for key, at in edge.marks if end == 0 else edge.marks[::-1]:
+                s = total + (at if end == 0 else edge.path.length - at)
                 if s > reach:
                     return
-                yield node(points[k]), s, edge, end
+                yield key, s, edge, end
             total += edge.path.length
             last = 1 - end
             key = edge.ends[last]
@@ -425,9 +430,35 @@ class Network:
                 if i in found and 3 < (found[i][1] or 0) < e.path.length and not everyone:
                     e.stop[k] = found[i][1]
 
+    def divides(self, arms):
+        """True where a road splits into its two halves."""
+        halves = [(e, k) for e, k in arms if e.profile.oneway]
+        if len(arms) != 3 or len(halves) != 2 or {k for _, k in halves} != {0, 1}:
+            return False
+        (a, p), (b, q) = halves
+        return float(a.away(p, 14) @ b.away(q, 14)) > .5
+
+    def follow(self, edge, s, sign, distance):
+        """Move along the street, past the points where it changes."""
+        s += sign * distance
+        for _ in range(12):
+            end = 0 if s < 0 else 1
+            if 0 <= s <= edge.path.length:
+                return edge, s, sign
+            over = -s if end == 0 else s - edge.path.length
+            found = self.onward(edge, end)
+            if not found:
+                return None
+            edge, k = found
+            sign = 1 if k == 0 else -1
+            s = over if k == 0 else edge.path.length - over
+        return None
+
     def minor(self, arms):
         """Without a mapped sign, the lesser street stops for the greater one."""
         if len(arms) < 3 or any(e.profile.link or e.profile.kind == 0 for e, _ in arms):
+            return {}
+        if self.divides(arms) or any(e.ends[0] == e.ends[1] for e, _ in arms):
             return {}
         rank = [(e.profile.kind, 0) for e, _ in arms]
         best = min(range(len(arms)), key=lambda i: rank[i])

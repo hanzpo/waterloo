@@ -76,6 +76,29 @@ def opened(shape, r):
     return shape.buffer(-r, join_style="mitre").buffer(r, join_style="mitre")
 
 
+def curved(points):
+    """Round the bends that the map draws as corners, by less than a metre."""
+    points = np.asarray(points, dtype=float)
+    out = [points[0]]
+    for a, b, c in zip(points, points[1:], points[2:]):
+        u, v = b - a, c - b
+        p, q = hypot(*u), hypot(*v)
+        if min(p, q) < 1:
+            out.append(b)
+            continue
+        u, v = u / p, v / q
+        bend = float(np.arccos(np.clip(u @ v, -1, 1)))
+        if not .05 < bend < .75:
+            out.append(b)
+            continue
+        t = min(.46 * p, .46 * q, 1.8 / np.sin(bend / 2) * .9)
+        start, end = b - u * t, b + v * t
+        for k in np.linspace(0, 1, max(3, int(bend / .07) + 2)):
+            out.append(start * (1 - k) ** 2 + b * 2 * k * (1 - k) + end * k ** 2)
+    out.append(points[-1])
+    return np.array(out)
+
+
 class Path:
     """A polyline with distances along it."""
 

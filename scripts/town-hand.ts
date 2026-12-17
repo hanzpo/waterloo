@@ -48,10 +48,10 @@ function mark() {
     high = Math.max(a.y, b.y, c.y);
   const ground = groundY((l + r) / 2, (s + t) / 2);
   if (high < ground - 0.4 || low > ground + 5) return;
-  // A broad face that lies on the ground is ground.
+  // Bit 2 is ground: a broad face that lies on it. Bit 1 is any other object.
   const area = Math.abs((b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z));
   const bit =
-    high - low < 0.12 && Math.abs(low - ground) < 0.3 && area > 0.6 ? 3 : 1;
+    high - low < 0.12 && Math.abs(low - ground) < 0.3 && area > 0.6 ? 2 : 1;
   const steps = Math.ceil(
     Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) / (size * 0.7),
   );

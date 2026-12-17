@@ -13,7 +13,7 @@ import shapely as geo
 
 from network import Network, middle, node
 from place import key_of
-from shapes import Path
+from shapes import Path, lines
 
 YELLOW, YELLOW_BROKEN, WHITE, WHITE_BROKEN, WHITE_WIDE, WHITE_DOTTED = range(6)
 LEFT, THROUGH, RIGHT, LEFT_THROUGH, THROUGH_RIGHT, LEFT_RIGHT, RAIL_CROSS = range(7)
@@ -111,8 +111,8 @@ class Paint:
                 self.crosswalks.append(walk)
         # Some crossings are only a node on the street.
         for i, edge in enumerate(self.net.all):
-            for p, s in zip(edge.path.points, edge.path.at):
-                tags = self.net.crossings.get(node(p))
+            for key, s in edge.marks:
+                tags = self.net.crossings.get(key)
                 mark = (tags or {}).get("crossing:markings")
                 if not tags or mark in (None, "no") or any(abs(s - o.at) < 4 for o in near[i]):
                     continue
@@ -273,17 +273,34 @@ class Paint:
             self.lanes(edge, p, half, c)
         fast = p.speed >= 70 and p.kind <= 3 and p.marked
         if fast or p.kind == 0:
+            first = len(self.lines)
             self.line(edge, half + .05, WHITE, edge.cut[0] * .5, length - edge.cut[1] * .5)
-            if p.oneway:
-                self.line(edge, -half - .05, YELLOW, edge.cut[0] * .5, length - edge.cut[1] * .5)
-            else:
-                self.line(edge, -half - .05, WHITE, edge.cut[0] * .5, length - edge.cut[1] * .5)
+            self.line(edge, -half - .05, YELLOW if p.oneway else WHITE, edge.cut[0] * .5, length - edge.cut[1] * .5)
+            self.lines[first:] = self.outside(edge, self.lines[first:])
         for side, wide, park in ((-1, p.cycle_left, p.park_left), (1, p.cycle_right, p.park_right)):
             if wide and p.marked:
                 self.line(edge, side * half, WHITE)
                 if p.buffered:
                     self.line(edge, side * (half + .5), WHITE)
                 self.cycle_lane(edge, side, half + wide / 2 + (.25 if p.buffered else 0))
+
+    def outside(self, edge, rows):
+        """Stop the edge line of a ramp where it meets the lanes of another road."""
+        axis = geo.LineString(edge.path.points)
+        beds = []
+        for i in self.index.query(axis, predicate="dwithin", distance=16):
+            other = self.net.all[i]
+            if other is not edge and not other.bridge and not edge.bridge:
+                beds.append(self.axes[i].buffer(other.profile.lanes * other.profile.lane / 2 - .1, cap_style="flat"))
+        if not beds:
+            return rows
+        beds = geo.union_all(beds)
+        kept = []
+        for style, points in rows:
+            for part in lines(geo.LineString(points).difference(beds)):
+                if part.length > 3:
+                    kept.append((style, np.array(part.coords)))
+        return kept
 
     def lanes(self, edge, p, half, c):
         length = edge.path.length
@@ -375,7 +392,7 @@ class Paint:
                     break
                 s -= edge.path.length
                 edge, end = next((e, k) for e, k in self.net.arms[key] if not (e is edge and k == 1 - end))
-            if not edge.open or s > edge.path.length or edge.profile.oneway and end == 0:
+            if not edge.alive or s > edge.path.length or edge.profile.oneway and end == 0:
                 continue
             p = edge.profile
             if not p.marked and wait.control != "signal":
@@ -393,7 +410,9 @@ class Paint:
             if wide < 1.5:
                 continue
             across = (b - a) / wide
-            if wait.control == "yield":
+            if not edge.open:
+                pass
+            elif wait.control == "yield":
                 n = max(2, int(wide / .9))
                 self.comb(0, a + across * .25, across * wide / n, n, across * .5, .6)
             else:

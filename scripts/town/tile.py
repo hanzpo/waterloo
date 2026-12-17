@@ -40,29 +40,28 @@ def near(index, shapes, region):
 
 def trim(shape, width=.12):
     """Drop slivers that are too thin to see."""
-    return solid(clean(opened(shape, width / 2)))
+    return meet(opened(shape, width / 2), shape)
 
 
 def yellow_errors(town, key):
     """Surveyed yellow paint between lanes that drive the same way."""
     at = origin(key)
     fixed, gone = [], []
-    for data in town.survey.tiles.get(key, ()):
-        for i, poly in enumerate(data["surfaces"][5] if len(data["surfaces"]) > 5 else ()):
-            ring = poly[0] if isinstance(poly[0], list) else poly
-            shape = geo.Polygon(np.array(ring).reshape(-1, 2) * GRID + at).buffer(0)
-            if shape.is_empty:
-                continue
-            spot = shape.representative_point()
-            edge = town.net.all[town.paint.index.query_nearest(spot)[0]]
-            p = edge.profile
-            if not p.oneway or p.round:
-                continue
-            s, off = edge.path.locate(np.array([spot.x, spot.y]))
-            if not -p.left + 1 < off < p.right - .6:
-                continue
-            gone.append(i)
-            fixed.append((edge, shape))
+    for i, poly in enumerate(town.survey.yellow(key)):
+        ring = poly[0] if isinstance(poly[0], list) else poly
+        shape = geo.Polygon(np.array(ring).reshape(-1, 2) * GRID + at).buffer(0)
+        if shape.is_empty:
+            continue
+        spot = shape.representative_point()
+        edge = town.net.all[town.paint.index.query_nearest(spot)[0]]
+        p = edge.profile
+        if not p.oneway or p.round:
+            continue
+        s, off = edge.path.locate(np.array([spot.x, spot.y]))
+        if not -p.left + 1 < off < p.right - .6:
+            continue
+        gone.append(i)
+        fixed.append((edge, shape))
     merged = {}
     for edge, shape in fixed:
         merged.setdefault(id(edge), (edge, []))[1].append(shape)
