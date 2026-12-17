@@ -107,7 +107,7 @@ export const matthewsOpenings = matthewsDoors.map(globalDoor);
 
 // Outline the common envelope from west to east. The two short
 // diagonal edges share vertices with the existing Hallman link.
-const [lhnA, lhnB] = linkWall.map((a) => inM(...(a as [number, number])));
+const [lhnA, lhnB] = linkWall.map((a) => inM(...a));
 const fCorner = [
   [52.122, -0.504],
   [54.02, -2.402],
