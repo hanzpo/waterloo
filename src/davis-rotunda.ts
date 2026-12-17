@@ -174,7 +174,7 @@ function corridor(b: Build) {
     0x474443,
     a,
   );
-  b.line(...(spine), 1.514, 0.495, 4.644, 0x62625f);
+  b.line(...spine, 1.514, 0.495, 4.644, 0x62625f);
   for (const [x, z] of [
     [216.359, -136.213],
     [216.359, -141.206],
@@ -192,14 +192,7 @@ function corridor(b: Build) {
   }
   for (const side of stageWalls)
     spans(side, (p, q) => b.line(p, q, 1.508, 0.214, 4.678, 0x62615f));
-  b.line(
-    ...(counterWall),
-    1.94,
-    0.187,
-    3.825,
-    0x71927f,
-    t.marble,
-  );
+  b.line(...counterWall, 1.94, 0.187, 3.825, 0x71927f, t.marble);
 }
 function steppedFloor(
   b: Build,
@@ -413,11 +406,7 @@ function glazing(b: Build) {
       if (i === arc.length - 1) post(q);
     });
   b.floor(
-    [
-      ...fishbowl.flat(),
-      ...returns[3],
-      ...returns[2].slice().reverse(),
-    ],
+    [...fishbowl.flat(), ...returns[3], ...returns[2].slice().reverse()],
     head - 0.009,
     whiteLid,
     [],

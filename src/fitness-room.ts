@@ -45,7 +45,11 @@ export function fitnessFlooring(light: boolean) {
   const base = t.pebbled.clone();
   base.side = FrontSide;
   base.color.setRGB(
-    ...((light ? [3.757, 3.662, 3.271] : [1.792, 1.741, 1.576]) satisfies [number, number, number]),
+    ...((light ? [3.757, 3.662, 3.271] : [1.792, 1.741, 1.576]) satisfies [
+      number,
+      number,
+      number,
+    ]),
   );
   base.normalScale.setScalar(0.044);
   base.aoMapIntensity = 0.317;

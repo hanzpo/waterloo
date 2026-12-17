@@ -165,7 +165,9 @@ export function frederickStation(group: Group, edges: Edge[]) {
       mesh.wall(deck[3], deck[0], -0.02, 0.102, "curb");
       const lip = (x: number) => point(x, edge(x) - 0.152 * dir);
       mesh.quad(
-        ...(dir > 0 ? ([lip(u), l, r, lip(v)] as const) : ([l, lip(u), lip(v), r] as const)),
+        ...(dir > 0
+          ? ([lip(u), l, r, lip(v)] as const)
+          : ([l, lip(u), lip(v), r] as const)),
         0.111,
         0.111,
         "alu",

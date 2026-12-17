@@ -159,11 +159,7 @@ export function campusLawn(b: Build, shore: number[][]) {
       ...lectureCuts,
       joinArts(
         joinWright(
-          joinUniversity(
-            joinPhysics(
-              joinEngineering(scienceCut(eastCut)),
-            ),
-          ),
+          joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))),
           joinSouthPark(southCut),
         ),
         joinLanguages(environmentCut, modernCut),
