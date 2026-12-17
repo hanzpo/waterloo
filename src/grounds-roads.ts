@@ -3,7 +3,7 @@ import { laneCut } from "./service-grade.ts";
 import { lesterPath } from "./lester-road.ts";
 import { outsideVillage } from "./village-grade.ts";
 import { replacesSegment, replacesWay } from "./grounds-replaced.ts";
-import { strip, type Strip } from "./street-joins.ts";
+import { strip, type Mark, type Strip } from "./street-joins.ts";
 import type { Campus } from "./types.ts";
 import { westmountRoads } from "./westmount.ts";
 
@@ -195,7 +195,71 @@ function fillet(a: Segment, b: Segment, w: number) {
   }
   return { start, end, points, dirs };
 }
-function road(ribbons: Strip[], line: number[][], type: string) {
+// A one-way carriageway has white lines between its lanes and no centre
+// line. Yellow marks its left edge only where the other half of a divided
+// road runs beside it the other way. Room left over on the right is a
+// bike lane or a shoulder behind a solid white line.
+function laneMarks(w: number, [lanes, bike]: number[], divided: boolean) {
+  const left = w / 2 - 0.3,
+    room = w - 0.6 - (bike ? 1.5 : 0);
+  const n = Math.max(1, Math.min(lanes || Infinity, Math.floor(room / 2.9)));
+  const lane = Math.min(3.7, room / n),
+    edge = left - n * lane;
+  const marks: Mark[] = [];
+  if (divided) marks.push([left, "yellow"]);
+  for (let k = 1; k < n; k++) marks.push([left - k * lane, "dash"]);
+  if (edge + w / 2 > 1.5) marks.push([edge, "white"]);
+  return marks;
+}
+
+function divided(oneway: [type: string, line: number[][]][]) {
+  const found = new Set<number[][]>();
+  for (const [type, p] of oneway) {
+    const w = width(type);
+    let hits = 0,
+      tries = 0;
+    for (let i = 1; i < p.length; i++) {
+      const [x0, z0] = p[i - 1],
+        [x1, z1] = p[i];
+      const len = Math.hypot(x1 - x0, z1 - z0);
+      if (len < 2) continue;
+      const dx = (x1 - x0) / len,
+        dz = (z1 - z0) / len,
+        mx = (x0 + x1) / 2,
+        mz = (z0 + z1) / 2;
+      tries++;
+      search: for (const [, q] of oneway) {
+        if (q === p) continue;
+        for (let j = 1; j < q.length; j++) {
+          const [u0, v0] = q[j - 1],
+            [u1, v1] = q[j];
+          const l = Math.hypot(u1 - u0, v1 - v0);
+          if (l < 0.5) continue;
+          const ex = (u1 - u0) / l,
+            ez = (v1 - v0) / l;
+          if (dx * ex + dz * ez > -0.9) continue;
+          const along = (mx - u0) * ex + (mz - v0) * ez;
+          if (along < 0 || along > l) continue;
+          const gap = (u0 + ex * along - mx) * dz - (v0 + ez * along - mz) * dx;
+          if (gap > w * 0.6 && gap < w + 12) {
+            hits++;
+            break search;
+          }
+        }
+      }
+    }
+    if (tries && hits * 2 >= tries) found.add(p);
+  }
+  return found;
+}
+
+function road(
+  ribbons: Strip[],
+  line: number[][],
+  type: string,
+  oneway?: number[],
+  pair = false,
+) {
   let p = trimApproaches(type, line);
   if (p.length < 2 || replacesWay(type, p)) return;
   if (type === "secondary" && p[0][0] === -661.31)
@@ -231,6 +295,10 @@ function road(ribbons: Strip[], line: number[][], type: string) {
   ) {
     const part = strip(a, c, da, dc, w, s.lines, asphalt, s.cut);
     if (survey) part.paint = false;
+    else if (oneway) {
+      part.paint = false;
+      part.marks = laneMarks(w, oneway, pair);
+    }
     ribbons.push(part);
   }
   for (let i = 1; i <= last; i++) {
@@ -263,8 +331,19 @@ function road(ribbons: Strip[], line: number[][], type: string) {
   }
 }
 
-export function streetPlan(paths: Campus["paths"]) {
+export function streetPlan(
+  paths: Campus["paths"],
+  oneway: Campus["oneway"] = [],
+) {
   const ribbons: Strip[] = [];
-  for (const [type, p] of paths) road(ribbons, p, type);
+  const tags = new Map(
+    oneway.map(([x, z, u, v, ...rest]) => [`${x},${z},${u},${v}`, rest]),
+  );
+  const find = ([[x, z], [u, v]]: number[][]) =>
+    tags.get(`${x},${z},${u},${v}`);
+  const halves = divided(
+    paths.filter(([type, p]) => find(p) && width(type) >= 7),
+  );
+  for (const [type, p] of paths) road(ribbons, p, type, find(p), halves.has(p));
   return ribbons;
 }
