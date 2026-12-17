@@ -190,15 +190,7 @@ function mmeDoor(pivot: Group, d: Door) {
   rail(frame, 0, 2.154, 0, d.width, 0.064, 0.164, enamel);
   frame.box(0, 0.005, 0, d.clear - 0.018, 0.009, 0.161, zinc, 0, 0, 0, t.zinc);
   frame.box(0, 2.357, s * 0.086, 0.499, 0.184, 0.044, black);
-  frame.sign(
-    0,
-    2.357,
-    s * 0.109,
-    0.473,
-    0.151,
-    s === 1 ? 0 : Math.PI,
-    d.name!,
-  );
+  frame.sign(0, 2.357, s * 0.109, 0.473, 0.151, s === 1 ? 0 : Math.PI, d.name!);
   frame.box(0, 2.343, -s * 0.133, 0.347, 0.168, 0.122, 0x4b4141);
   frame.sign(
     0,
