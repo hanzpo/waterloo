@@ -27,7 +27,7 @@ const door = (
   width: number,
   y: number,
   kind = "passage",
-  options: number | { swing?: number; internal?: boolean; hinge?: number } = {},
+  options: { swing?: number; internal?: boolean; hinge?: number } = {},
 ) => healthDoor("BMH", name, p, q, a, width, y, kind, options);
 const straight = (
   name: string,
