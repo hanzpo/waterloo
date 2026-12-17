@@ -781,8 +781,8 @@ export function pacGrounds(
   for (const [material, points] of panels) {
     b.face(
       points.map((q) => p3(...q)),
-      tx[material as string],
-      points as number[][],
+      tx[material],
+      points,
       [0, 1, 2],
     );
   }

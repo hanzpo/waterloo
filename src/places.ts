@@ -1135,7 +1135,7 @@ export const scooters = [
   [834.9, 917.1, -2.99],
   [136.04, 737.51, -1.19],
 ]
-  .map(([x, z, angle]) => ({ x, z, angle }) as Entry)
+  .map(([x, z, angle]): Entry => ({ x, z, angle }))
   .concat(cityScooters());
 for (const scooter of scooters) scooterGrid.add(scooter);
 

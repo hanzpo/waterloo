@@ -173,7 +173,7 @@ export function theatreSeats(t: Theatre) {
           lip + side * offset,
           z + wingSlope * offset,
           -side * yaw,
-          (k === 0 ? lip - side * 0.471 : undefined)!,
+          k === 0 ? lip - side * 0.471 : undefined,
         );
       }
     }
