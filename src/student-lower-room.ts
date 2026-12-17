@@ -52,10 +52,10 @@ export function lowerBay(name: string) {
 }
 
 export function lowerHeaders(b: Build) {
-  for (const d of studentDoors) {
-    if (d.y !== flex || !d.internal) continue;
-    const low = d.name!.startsWith("01") ? 2.593 : 2.224;
-    const { left, right } = lowerBay(d.name!);
+  for (const { y, internal, name } of studentDoors) {
+    if (y !== flex || !internal || name === undefined) continue;
+    const low = name.startsWith("01") ? 2.593 : 2.224;
+    const { left, right } = lowerBay(name);
     b.line(left, right, (ceiling + low) / 2, 0.156, ceiling - low, chalk);
   }
 }

@@ -1,5 +1,5 @@
 import type { Group } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import {
   cautionLabel,
@@ -13,10 +13,10 @@ import {
 
 // The masonry and transom stop at the opening. Keep the hinges, panes and
 // closing edges together on the same two pivots used by door motion.
-export function renisonDoor(pivot: Group, d: Door) {
+export function renisonDoor(pivot: Group, d: DoorWith<"clear" | "hardware">) {
   const jamb = (d.width - d.clear) * 0.5;
   const timber = d.kind === "chapel";
-  const finish = timber ? 0x433e36 : d.hardware!;
+  const finish = timber ? 0x433e36 : d.hardware;
   const frame = new Build(Infinity);
   for (const side of [-1, 1]) {
     const u = (side * (d.clear + jamb)) / 2;

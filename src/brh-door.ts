@@ -1,11 +1,11 @@
 import type { Group } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import { hinges, hingedLeaves } from "./door-joinery.ts";
 
 // Painted, mortise-and-tenon doors. The stiles run through the entire
 // leaf and the six thin panels stop inside them, leaving each reveal clear.
-export function museumDoor(pivot: Group, d: Door) {
+export function museumDoor(pivot: Group, d: DoorWith<"clear">) {
   const frame = new Build(Infinity);
   const paint = d.y < 0 ? 0x923f31 : 0xe7e1d4;
   const jamb = (d.width - d.clear) * 0.5;

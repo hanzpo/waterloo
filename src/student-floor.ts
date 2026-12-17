@@ -437,9 +437,10 @@ export const studentDoors = (
   clear: door.clear ?? door.width - 0.138,
   assist:
     door.assist ||
-    ["1501", "1502", "Garden", "Green", "PAC", "1510", "1510 inner"].includes(
-      door.name!,
-    ),
+    (door.name !== undefined &&
+      ["1501", "1502", "Garden", "Green", "PAC", "1510", "1510 inner"].includes(
+        door.name,
+      )),
   ...(door.banks === 2 ? { post: 0.092 } : {}),
 }));
 const l = (...xz: [number, number]) => union.local(...xz);

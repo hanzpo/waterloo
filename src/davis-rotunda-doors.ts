@@ -1,5 +1,5 @@
 import type { Group } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import {
   rail,
@@ -15,7 +15,7 @@ const dark = 0x182833,
   kick = 0x969796;
 // All seven public auditorium leaves swing towards the cross-corridors.
 // The two on the smaller, glazed curve are entrances to the Fishbowl.
-export function rotundaDoor(pivot: Group, d: Door) {
+export function rotundaDoor(pivot: Group, d: DoorWith<"clear" | "name">) {
   const glass = d.rotunda === "1301",
     frame = glass ? teal : dark;
   const b = new Build(Infinity),
@@ -45,7 +45,7 @@ export function rotundaDoor(pivot: Group, d: Door) {
     b.sign(0, 2.282, -0.21, 0.349, 0.158, Math.PI, "EXIT", "#096946");
   }
   b.box(0, 2.299, 0.106, 0.585, 0.175, 0.041, dark);
-  b.sign(0, 2.299, 0.129, 0.567, 0.16, 0, d.name!, "#121f2b");
+  b.sign(0, 2.299, 0.129, 0.567, 0.16, 0, d.name, "#121f2b");
   pivot.add(b.finish());
   return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const leaf = new Build(Infinity),

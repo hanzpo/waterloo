@@ -1,5 +1,5 @@
 import type { Group } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import {
   cautionLabel,
@@ -11,7 +11,7 @@ import {
   rail,
 } from "./door-joinery.ts";
 
-export function lakeDoor(pivot: Group, d: Door) {
+export function lakeDoor(pivot: Group, d: DoorWith<"clear">) {
   const jamb = (d.width - d.clear) * 0.5;
   const finish = 0xd5d3ca;
   const frame = new Build(Infinity);
