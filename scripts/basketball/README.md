@@ -9,10 +9,10 @@ Step onto a court and press F. Choose solo practice or invite players and ready 
 | Move and change direction | WASD |
 | Sprint | Hold Shift while moving |
 | Shoot, lay up or finish inside | Hold Space and release at the mark |
-| Dunk | Sprint toward the rim and use Space in range |
+| Dunk | Sprint toward the rim and press Space; no release timing |
 | Pass | F toward a teammate, or 1–5 for a numbered chest pass |
 | Hesitate or spin on the move | Q |
-| Check the ball or pass it in | F |
+| Check up or pass it in | F |
 | Steal | E |
 | Contest or rebound | Space without the ball |
 | See the other controls | Esc |

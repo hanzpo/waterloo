@@ -545,7 +545,7 @@ export class CourtCPU {
         (m.pull || this.blocked(p, rim, foes, d) > 0.4) &&
         random() < 0.45
       )
-        return this.fire(m);
+        return this.fire(m, "pullup");
       const score = this.probeLane(m, 1, true);
       m.stall = score < 0.16 ? m.stall + 1 : max(0, m.stall - 1);
       if (
@@ -563,7 +563,8 @@ export class CourtCPU {
       }
       if (m.stall > 2 || game.time > m.until) {
         if (free && out && out.v > need - 0.2 && this.give(m, out.q)) return;
-        if (free && shot > need - 0.22) return this.fire(m);
+        if (free && shot > need - 0.22)
+          return this.fire(m, d > 3.7 ? "pullup" : "shoot");
         m.plan = "probe";
         m.stall = 0;
         m.until = game.time + between(0.4, 1.1) * m.patience;

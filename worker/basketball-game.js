@@ -23,6 +23,7 @@ const gaitTime = (clip, t) => t + (clip.endsWith("R") ? stride / 2 : 0);
 const passes = ["pass", "chest", "bounce", "overhead"];
 const gatherLead = 0.25;
 const apron = 0.4;
+const dunkRange = 5.2;
 const slowReach = (t) => (1 - Math.exp(-14 * t)) / 14;
 const handles = ["skill", "quick", "switch", "wrap", "split", "102_11"];
 const shots = ["shoot", "bank", "layup", "dunk", "pullup"];
@@ -679,9 +680,17 @@ export class PickupGame {
     };
     p.nextCut = this.time + end - start + 0.29;
   }
+  runUp(p, rim) {
+    const { key } = p.queue;
+    if (!p.run || p.mode || (key !== "shoot" && key !== "dunk")) return false;
+    const d = gap(p, rim);
+    const approach = (p.vx * (rim.x - p.x) + p.vz * (rim.z - p.z)) / (d || 1);
+    return approach > 2.6 && d > 2.69 && d < dunkRange;
+  }
   begin(p) {
     const { key, to, early, pressed } = p.queue;
     const rim = this.rim(p.team);
+    if (this.runUp(p, rim)) return;
     let angle = face(p, rim),
       pass = key;
     if (to) {
@@ -772,7 +781,7 @@ export class PickupGame {
         type,
         Math.max(0, d - root(clip, track.release, 1) - track.hand[2]),
       ),
-      error: early ? -0.24 : null,
+      error: clip === "dunk" ? 0 : early ? -0.24 : null,
       bank: key === "bank",
       dx: 0,
       dz: 0,
@@ -836,14 +845,15 @@ export class PickupGame {
         quality < 1
           ? "Perfect release"
           : (quality < 2 ? "Slightly " : "") + (error < 0 ? "early" : "late");
-      this.say(
-        timing[0].toUpperCase() +
-          timing.slice(1) +
-          (contest > 0.42 ? " under pressure" : ""),
-      );
+      if (p.clip !== "dunk")
+        this.say(
+          timing[0].toUpperCase() +
+            timing.slice(1) +
+            (contest > 0.42 ? " under pressure" : ""),
+        );
       const miss = aim.offset(error);
       miss.multiplyScalar(1 + contest * 1.65);
-      if (p.clip === "dunk" && quality <= 1.6) miss.multiplyScalar(0.19);
+      if (p.clip === "dunk") miss.multiplyScalar(0.19 + 1.3 * contest);
       const flight = shotFlight(type, from, rim, normal, miss, a.bank, true);
       this.flight = { flight, from: p, points: a.points, t: 0 };
     }
@@ -1435,7 +1445,7 @@ export class PickupGame {
       note: this.hide > this.time ? this.message : "",
       sounds: this.sounds.splice(0),
       meter:
-        a && !a.sent
+        a && !a.sent && p.clip !== "dunk"
           ? [round(a.cue - a.start + a.delay), round(a.half), a.error]
           : null,
       players: this.players.map((q) => [

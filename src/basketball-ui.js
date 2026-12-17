@@ -196,7 +196,7 @@ export function gameMenu({ panel, open, close, send }, practice) {
     ["Bank shot", "G"],
     ["Drive for a layup", "Space near rim"],
     ["Dunk", "Sprint + Space"],
-    ["Check the ball", "F"],
+    ["Check up", "F"],
     ["Pass toward a teammate", "F"],
     ["Hesitate or spin on the move", "Q"],
     ["Steal", "E"],
@@ -293,7 +293,7 @@ export function scoreboard(me, action, release, menu) {
       mode === "wait"
         ? []
         : mode === "check" || mode === "inbound"
-          ? [["F", mode === "check" ? "Check ball" : "Pass in", "pass"]]
+          ? [["F", mode === "check" ? "Check up" : "Pass in", "pass"]]
           : offense
             ? [
                 ["Space", "Shoot", "shoot"],
@@ -371,7 +371,7 @@ export function scoreboard(me, action, release, menu) {
       word =
         frame.time < 3 && frame.clock !== null
           ? "Starting in " + Math.ceil(frame.wait)
-          : "Check ball";
+          : "Check up";
     else if (frame.inbound === me && !word) word = "Pass it in";
     else if (!word && frame.clear) word = "Clear the arc";
     label(banner, word);
