@@ -46,8 +46,6 @@ export { timetable } from "./traffic-timetable.ts";
 export { trafficPlan };
 export type { RoadEvent } from "./traffic-plan.ts";
 
-const paints = [0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc];
-
 const roadLevel = (x: number, z: number, h: number) =>
   weberDeck(x, z) ?? groundY(x, z, bridgeLevel(x, z, h) === undefined ? h : 0);
 
@@ -167,7 +165,7 @@ export function roadTraffic(
       s = Math.sin(car.angle),
       c = Math.cos(car.angle);
     const edge = (car.edge = world.walls
-      .between(car.y - 0.38, car.y + car.height)
+      .between(car.y! - 0.38, car.y! + car.height)
       .add(
         [car.x - s * end, car.z - c * end],
         [car.x + s * end, car.z + c * end],
@@ -331,19 +329,15 @@ export function roadTraffic(
   update.label = (player: Player) =>
     ride.label(player) ?? service?.label(player);
   update.models = (sedan: CarModel, suv: CarModel) => {
-    let i = 0;
     for (const car of vehicles) {
       if (car.kind !== "car") continue;
-      const model = car.length > 4.7 ? suv : sedan;
-      car.paint = paints[i % paints.length];
-      car.label = car.length > 4.7 ? "SUV" : "sedan";
+      const model = car.label === "SUV" ? suv : sedan;
       car.mesh = createCar(
         { scene: model.scene, scenes: [model.scene, model.scenes?.[1]] },
         { length: car.length, paint: car.paint },
       );
       car.mesh.root.visible = false;
       world.group.add(car.mesh.root);
-      i++;
     }
   };
   return update as typeof update &

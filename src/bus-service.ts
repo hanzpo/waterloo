@@ -1,7 +1,13 @@
 import type { Player } from "./motion.ts";
 import type { busSignals } from "./bus-crossings.ts";
 import type { BusRoute } from "./bus-line.ts";
-import type { Bus, BusModel, LineBus, Obstacle } from "./road-types.ts";
+import type {
+  Bus,
+  BusLine,
+  BusModel,
+  LineBus,
+  Obstacle,
+} from "./road-types.ts";
 import type { createBus } from "./bus-model.ts";
 import type { busShare } from "./bus-share.ts";
 import { busGuide } from "./bus-guide.ts";
@@ -31,6 +37,45 @@ export interface BusData {
 }
 
 type Place = { x: number; z: number };
+
+// A bus that is not on the road yet. Its line puts it in place.
+const newBus = (line: BusLine, code: number, phase: number): LineBus => ({
+  ...lfs,
+  kind: "bus",
+  code,
+  line,
+  phase,
+  delay: 0,
+  active: false,
+  index: 0,
+  x: 0,
+  z: 0,
+  angle: 0,
+  dx: 0,
+  dz: 0,
+  steer: 0,
+  v: 0,
+  travel: 0,
+  brake: false,
+  open: 0,
+  hold: 0,
+  dwell: 0,
+  served: false,
+  stop: null,
+  next: line.stops[0],
+  route: line.stops[0].route,
+  destination: line.stops[0].destination,
+  last: 0,
+  rate: 1,
+  step: 0,
+  nominal: 0,
+  cap: Infinity,
+  blocked: Infinity,
+  poses: [],
+  distances: [],
+  reach: 0,
+  n: 0,
+});
 type Signal = ReturnType<typeof busSignals>;
 
 export function busService(
@@ -56,16 +101,9 @@ export function busService(
   }
   for (const [index, row] of data.lines.entries()) {
     const line = busLine(row, data.names);
-    const cars = Array.from({ length: line.count }, (_, i) => ({
-      ...lfs,
-      kind: "bus",
-      code: busCode(index, i),
-      line,
-      phase: line.offset + i * line.interval,
-      delay: 0,
-      v: 0,
-      active: false,
-    })) as unknown as LineBus[];
+    const cars = Array.from({ length: line.count }, (_, i) =>
+      newBus(line, busCode(index, i), line.offset + i * line.interval),
+    );
     guide.add(line, cars);
     for (const bus of cars) fleet.set(bus.code, bus);
     let key!: number, span!: Span;
@@ -88,8 +126,8 @@ export function busService(
   function told(bus: LineBus, clock: number) {
     const delay = share?.follow(bus.code, clock);
     if (delay === undefined) return null;
-    const { line, phase, code, kind } = bus;
-    const real = (bus.real ??= { ...lfs, kind, code, line, phase } as LineBus);
+    const { line, phase, code } = bus;
+    const real = (bus.real ??= newBus(line, code, phase));
     real.delay = delay;
     line.sample(real, clock);
     real.v *= 1 - share.rate(code);

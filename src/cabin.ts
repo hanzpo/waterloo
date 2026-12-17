@@ -10,7 +10,7 @@ import type {
 } from "./types.ts";
 import type { Peer } from "./multiplayer.ts";
 import { Vector3 } from "three";
-import type { Walls } from "./motion.ts";
+import type { Solid } from "./motion.ts";
 import { delta, Player } from "./motion.ts";
 import { groundY } from "./ground-height.ts";
 
@@ -20,7 +20,7 @@ import { groundY } from "./ground-height.ts";
 // cabin: where a local point is, how far the walls are and which door is open.
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const indoorTop = 2.4;
-const open = { resolve() {} } as unknown as Walls;
+const open: Solid = { resolve() {} };
 
 function halt(p: Player) {
   p.vx = p.vz = p.turn = p.lean = p.speed = p.pushX = p.pushZ = p.waving = 0;

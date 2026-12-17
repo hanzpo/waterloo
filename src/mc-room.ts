@@ -49,7 +49,7 @@ export interface McRoom {
   luminaires?: number[];
   camera?: boolean;
   range?: number;
-  tiered?: boolean;
+  tiered?: undefined;
 }
 
 export type FlatRoom = Omit<McRoom, "rows"> & {

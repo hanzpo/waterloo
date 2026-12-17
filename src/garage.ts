@@ -36,7 +36,8 @@ const still = { x: 0, y: 0, run: false, brake: true };
 const limp = { x: 0, y: 0, brake: true, locked: true };
 
 // A car of the game that a player takes or hits.
-type Target = Pick<Car, "x" | "z" | "angle" | "y"> & {
+type Target = Pick<Car, "x" | "z" | "angle"> & {
+  y?: number;
   label?: string;
   paint?: number;
   v?: number;
