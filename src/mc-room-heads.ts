@@ -77,21 +77,15 @@ export function classroomLintels(
   for (const d of heads) {
     const { x, z, angle: a, width: w } = d,
       rise = d.y - base;
-    const at = (h: number, back: number) => [
+    const at = (h: number, back: number): [number, number, number] => [
       x + Math.sin(a) * back,
       h + rise,
       z + Math.cos(a) * back,
     ];
     const cap = top - 2.266 - rise;
-    b.box(...(at(2.266 + cap / 2, 0) as [number]), w, cap, 0.138, paint, a);
-    b.box(...(at(2.406, -0.105) as [number]), 0.422, 0.215, 0.091, 0x4a4845, a);
-    plaque(
-      0,
-      ...(at(2.406, -0.158) as [number, number, number]),
-      0.401,
-      0.184,
-      a + PI,
-    );
+    b.box(...at(2.266 + cap / 2, 0), w, cap, 0.138, paint, a);
+    b.box(...at(2.406, -0.105), 0.422, 0.215, 0.091, 0x4a4845, a);
+    plaque(0, ...at(2.406, -0.158), 0.401, 0.184, a + PI);
     if (d.classroom === "5501") {
       // Faculty film, 309.3 s. The steel tag is left of the pair,
       // at eye level on the room side of the deep reveals.
@@ -120,20 +114,10 @@ export function classroomLintels(
       );
       continue;
     }
-    b.box(
-      ...(at(2.415, 0.086) as [number, number, number]),
-      0.546,
-      0.214,
-      0.044,
-      0xb4aea4,
-      a,
-      0,
-      0,
-      t.zinc,
-    );
+    b.box(...at(2.415, 0.086), 0.546, 0.214, 0.044, 0xb4aea4, a, 0, 0, t.zinc);
     plaque(
       names.indexOf("MC  " + d.classroom),
-      ...(at(2.415, 0.116) as [number, number, number]),
+      ...at(2.415, 0.116),
       0.522,
       0.193,
       a,

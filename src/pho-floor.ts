@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 // Both doors are under the projecting entrance, behind the patio. The
 // glazing turns onto the two clipped sides of the restaurant.
 import type { Walls } from "./motion.ts";
@@ -7,7 +8,7 @@ export const pho = axes(398.74, 71.28, 0.795);
 export const diningLevel = 3.302,
   face = -0.675,
   partition = 16.372;
-const pavilion = [
+const pavilion: Point[] = [
   [-0.265, face],
   [-6.437, -6.527],
   [-6.437, -9.534],
@@ -22,7 +23,7 @@ const pavilion = [
   [23.129, face],
   [-0.265, face],
 ];
-export const phoOutline = pavilion.map((a) => pho.point(...(a as [number])));
+export const phoOutline = pavilion.map((a) => pho.point(...a));
 const deck = [
   [0.77, face],
   [7.47, 7.323],

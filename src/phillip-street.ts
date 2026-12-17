@@ -354,15 +354,15 @@ function westDrives(p: ReturnType<typeof ringPaving>) {
     for (const [ramp, side] of [
       [l, 1],
       [r, -1],
-    ]) {
-      const curb = (ramp as number[][])
+    ] satisfies [number[][], number][]) {
+      const curb = ramp
         .slice(ramp === lotS ? 1 : 0, -1)
         .filter(([x, z]: number[]) => x < phillipAt(z)[0] - 0.28);
       if (curb.length > 1) {
         const last = curb.length - 1;
         curb[last] = [...curb[last], 0.043];
         if (ramp === lotN) {
-          p.curb([curb[0], [536.75, -45.59, 0.045]], side as number);
+          p.curb([curb[0], [536.75, -45.59, 0.045]], side);
           // Break on the gallery bank to keep the gutter just above
           // the asphalt on either side of the grade change.
           p.curb(
@@ -382,9 +382,9 @@ function westDrives(p: ReturnType<typeof ringPaving>) {
               [567.23, -45.62],
               ...curb.slice(3),
             ],
-            side as number,
+            side,
           );
-        } else p.curb(curb, side as number);
+        } else p.curb(curb, side);
       }
     }
   }
