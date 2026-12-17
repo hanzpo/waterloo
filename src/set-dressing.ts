@@ -122,6 +122,14 @@ export function mergeParts(root: T.Object3D) {
     part.applyMatrix4(o.matrixWorld);
     groups.get(o.material)!.push(part);
   });
+  // A parked car's unlit projectors can share its vertex-coloured trim.
+  const materials = [...groups.keys()];
+  const emitters = materials.find((m) => m.name === "light_front");
+  const trim = materials.find((m) => m.name === "trim");
+  if (emitters && trim) {
+    groups.get(trim)!.push(...groups.get(emitters)!);
+    groups.delete(emitters);
+  }
   const parts = Array.from(groups, ([material, list]) => ({
     material,
     geometry: list.length === 1 ? list[0] : mergeGeometries(list),
@@ -217,6 +225,8 @@ export function placeCopies(
       lod.set(material.name, geometry);
   }
   for (const o of parts) {
+    // The close parked-car pass draws the clear lenses with the cabin.
+    if (car && o.material.name === "light_cover") continue;
     const painted = bodyPaint(o.material.name);
     const mat =
       car || painted || (o.material as T.MeshPhysicalMaterial).transmission
@@ -232,8 +242,7 @@ export function placeCopies(
       mesh.setMatrixAt(i, m);
       if (painted) mesh.setColorAt(i, new T.Color(poses[i][4] as number));
     });
-    mesh.castShadow = mat.name !== "light_cover";
-    mesh.receiveShadow = true;
+    mesh.castShadow = mesh.receiveShadow = true;
     batch.add(mesh);
   }
   batch.userData.center = new T.Box3()

@@ -5,9 +5,9 @@ import type { Car } from "./types.ts";
 const projector: Record<string, [number, number, number]> = {
   sedan: [0.647, 0.71, 2.29],
   suv: [0.683, 0.88, 2.31],
-  electric: [0.626, 0.628, 2.238],
+  electric: [0.596, 0.625, 2.236],
   sport: [0.647, 0.679, 2.227],
-  supercar: [0.627, 0.47, 2.051],
+  supercar: [0.59, 0.485, 2.044],
 };
 
 // Keep the light count fixed so entering a car never recompiles the city.
