@@ -80,6 +80,27 @@ export interface StreetTile {
   allen?: boolean;
 }
 
+// Written by scripts/town. Lists hold steps on a 2 cm grid from the corner
+// of the tile, and rows of marks hold centimetres.
+export interface TownTile {
+  ways: number[];
+  wrong?: number[];
+  ground?: Record<string, (number[] | number[][])[]>;
+  drives?: [kind: number, tone: number, ring: number[]][];
+  curbs?: number[][];
+  paint?: number[][];
+  combs?: number[][];
+  arrows?: number[][];
+  cycles?: number[][];
+  stalls?: number[][];
+  track?: [spans: number[], line: number[]][];
+  trees?: number[];
+  things?: number[][];
+  verge?: number[];
+  houses?: number[][];
+  homes?: Record<string, { use?: string; floors?: number }>;
+}
+
 export interface Spot {
   x: number;
   z: number;

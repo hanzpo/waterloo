@@ -1,4 +1,4 @@
-import type { CityTile, StreetTile } from "./types.ts";
+import type { CityTile, StreetTile, TownTile } from "./types.ts";
 import { onPlan } from "./plan.ts";
 import { universityHazelPlanting } from "./university-hazel-fronts.ts";
 import { brickerPlanting } from "./king-bricker.ts";
@@ -199,7 +199,7 @@ function occupied(
   data: CityTile,
   origin: number[],
   ways: Way[],
-  verge?: number[],
+  verge: number[] = [],
 ) {
   const grid = occupancy(origin, verge);
   reserveCitySpace(origin, grid.mark);
@@ -292,8 +292,8 @@ function stand(spots: number[][], heights: number[], random: () => number) {
     q = new T.Quaternion(),
     v = new T.Vector3(),
     scale = new T.Vector3();
-  for (const [i, [x, z, size, wood]] of spots.entries()) {
-    const kind = species(random(), wood);
+  for (const [i, [x, z, size, wood, known]] of spots.entries()) {
+    const kind = known ?? species(random(), wood);
     const key = Math.floor(x / 100) + "," + Math.floor(z / 100) + "," + kind;
     if (!groups.has(key)) groups.set(key, []);
     groups
@@ -318,13 +318,17 @@ export function cityTrees(
   limit: number,
   widths: number[] | undefined,
   streets: StreetTile | undefined,
+  town?: TownTile,
 ) {
   const ways = data.r.map(([kind, ...flat], i) => ({
     kind,
     line: unpack(flat, origin),
     width: widths?.[i] || roadWidths[kind],
   }));
-  const grid = occupied(data, origin, ways, streets?.verge);
+  const grid = occupied(data, origin, ways, [
+    ...(streets?.verge ?? []),
+    ...(town?.verge ?? []),
+  ]);
   let state = seed || 1;
   const random = () =>
     ((state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>>
@@ -339,12 +343,22 @@ export function cityTrees(
         origin[1] + planted[i + 1] / 50,
         planted[i + 2] / 100,
       ]);
+  // The cities count each street tree. Keep them where no model stands.
+  const counted = town?.trees;
+  if (limit && counted)
+    for (let i = 0; i < counted.length && spots.length < limit; i += 4) {
+      const x = origin[0] + counted[i] / 10,
+        z = origin[1] + counted[i + 1] / 10;
+      if (reserved(x, z)) continue;
+      grid.mark(x, z, 3);
+      spots.push([x, z, counted[i + 2] / 100, 0, counted[i + 3]]);
+    }
   const plant: Plant = (x, z, size, wood = false) => {
     if (spots.length >= limit || !grid.free(x, z) || reserved(x, z)) return;
     grid.take(x, z);
     spots.push([x, z, size, +wood]);
   };
-  plantVerges(ways, random, plant);
+  if (!counted) plantVerges(ways, random, plant);
   plantWoods(data.a, origin, random, plant);
   if (limit)
     for (const site of sites[origin.map((v) => v / tileSize).join("_")] ?? [])
