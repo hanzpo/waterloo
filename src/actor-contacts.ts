@@ -340,8 +340,8 @@ export function actorContacts(
     if (p.board?.kind === "bike") return rideBike(body, p, drive);
     const t = p.ride;
     const approach =
-      p.state === "mount" && p.mountWalk! > 0
-        ? smoothstep((p.time - p.mountWalk! + 0.19) / 0.19)
+      p.state === "mount" && p.mountWalk > 0
+        ? smoothstep((p.time - p.mountWalk + 0.19) / 0.19)
         : 1;
     if (!t && !approach) return;
     const { steer, brake } = drive;
