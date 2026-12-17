@@ -33,7 +33,7 @@ interface CarDoor {
   rear: number;
   length: number;
   belt: number;
-  pull: number[];
+  pull: [number, number, number];
   angle: number;
   set(angle: number): void;
   point(s: number, y: number, out: number): Point;
@@ -270,7 +270,7 @@ const phases: Record<string, Phase[]> = {
             : lerp(0.45, wide, ease((u - 0.7) / 0.3)),
         );
         hand(pose, 1, Math.min(ease(u / 0.25), 1 - ease((u - 0.7) / 0.2)), () =>
-          door.point(...(door.pull as [number, number, number])),
+          door.point(...door.pull),
         );
       },
     },
