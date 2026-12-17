@@ -555,6 +555,7 @@ export function cityBlocks(
   origin: number[],
   grade: Grade,
   material: T.MeshStandardMaterial | T.MeshBasicMaterial,
+  known?: Record<string, Profile>,
 ) {
   const position: number[] = [],
     uv: number[] = [],
@@ -585,8 +586,10 @@ export function cityBlocks(
     );
   }
   const hints = (profiles as Profiles)[key];
-  const makePlan = (row: number[]) =>
-    planOf(row, origin, streets, hints?.[wayID(row)], grade);
+  const makePlan = (row: number[]) => {
+    const id = wayID(row);
+    return planOf(row, origin, streets, hints?.[id] ?? known?.[id], grade);
+  };
   const plans =
     data.walls || data.seams || data.joints ? joinPlans(data, makePlan) : null;
   for (const row of data.b) {

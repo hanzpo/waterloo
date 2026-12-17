@@ -6,6 +6,7 @@ import type {
   Edge,
   GroundSheet,
   StreetTile,
+  TownTile,
 } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { rtCommunityGround } from "./rt-community-city.ts";
@@ -17,6 +18,9 @@ import {
   streetTile,
   streetWidths,
 } from "./city-streets.ts";
+import { layTown, townTile } from "./town.ts";
+import { townThings } from "./town-things.ts";
+import { groundY } from "./ground-height.ts";
 import { boardwalkTile } from "./boardwalk-city.ts";
 import { allenStation } from "./allen-station.ts";
 import { kingWestShelters } from "./king-west-shelters.ts";
@@ -290,6 +294,7 @@ export function buildCityTile(
   limit: number,
   models: GLTF[] | null | undefined,
   streets?: StreetTile,
+  town?: TownTile,
 ) {
   const data = boardwalkPlazaTile(
     key,
@@ -332,12 +337,26 @@ export function buildCityTile(
     if (m) group.add(m);
   });
   const widths = streetWidths(data.r, streets);
+  const even = Surface === Sheet || Surface === TompaSheet;
+  if (streets && town?.wrong) {
+    const wrong = new Set(town.wrong);
+    streets = {
+      ...streets,
+      surfaces: streets.surfaces!.map((polys, i) =>
+        i === 5 ? polys.filter((_, j) => !wrong.has(j)) : polys,
+      ),
+    };
+  }
+  if (town) {
+    const laid = layTown(town, origin, Surface, even, road, path, mats.paint);
+    if (laid) group.add(laid);
+  }
   if (streets) {
     const paint = layStreets(
       streets,
       origin,
       Surface,
-      Surface === Sheet || Surface === TompaSheet,
+      even,
       road,
       path,
       mats.paint,
@@ -345,7 +364,7 @@ export function buildCityTile(
     );
     if (paint) group.add(paint);
   }
-  if (streets?.cycles?.length || weber) {
+  if (streets?.cycles?.length || town?.cycles?.length || weber) {
     mats.cycle ??= new T.MeshStandardMaterial({
       alphaTest: 0.38,
       roughness: 0.91,
@@ -354,6 +373,10 @@ export function buildCityTile(
     if (streets?.cycles?.length)
       group.add(
         cyclePrints(streets.cycles, origin, Sheet, tileHeight, mats.cycle!),
+      );
+    if (town?.cycles?.length)
+      group.add(
+        cyclePrints(town.cycles, origin, Sheet, tileHeight, mats.cycle!),
       );
     if (weber)
       group.add(
@@ -367,8 +390,9 @@ export function buildCityTile(
       );
   }
   const ribbons = farmersMarketLanes(key, northfieldApproaches(key, data.r));
+  const paved = new Set(town?.ways);
   for (let i = 0; i < ribbons.length; i++) {
-    if (!ribbons[i] || widths?.[i]) continue;
+    if (!ribbons[i] || widths?.[i] || paved.has(wayID(data.r[i]))) continue;
     const [cls, ...flat] = ribbons[i]!;
     if (cls === 9 && northTrackRibbon(data.r[i])) continue;
     const tails = streets?.tails?.[wayID(data.r[i])];
@@ -416,11 +440,17 @@ export function buildCityTile(
   limitWalls(frontage, group);
   const { mesh, edges } = cityBlocks(
     key,
-    blocks,
+    town?.houses ? { ...blocks, b: [...blocks.b, ...town.houses] } : blocks,
     origin,
     tileHeight,
     mats.building,
+    town?.homes,
   );
+  if (town?.things) {
+    const things = townThings(town, origin, groundY);
+    group.add(things.group);
+    for (const edge of things.edges) edges.push(edge);
+  }
   for (const edge of frontage) edges.push(edge);
   if (mesh) group.add(mesh);
   const grove = cityTrees(
@@ -430,6 +460,7 @@ export function buildCityTile(
     models ? limit : 0,
     widths,
     streets,
+    town,
   );
   for (const batch of models ? treeBatches(grove.groups, models) : []) {
     group.add(batch);
@@ -567,34 +598,37 @@ export function city(
     on: TileEvents = {};
   let known: Set<string> | null = null,
     version = "",
+    townVersion = "",
     last: number[] | null = null;
   const ready = fetch(asset("/city/index.json"))
     .then((r) => r.json())
-    .then((index: { v: string; tiles: string[] }) => {
+    .then((index: { v: string; town?: string; tiles: string[] }) => {
       version = index.v;
+      townVersion = index.town ?? "";
       known = new Set(index.tiles);
     })
     .catch(() => (known = new Set()));
   const scale = mobile ? 0.8 : 1;
   // Fetch freely, but build at most one tile a frame so walking into a
   // new district does not stall the game.
-  const waiting: [Tile, CityTile, StreetTile][] = [];
+  const waiting: [Tile, CityTile, StreetTile, TownTile | undefined][] = [];
   async function load(key: string) {
     const tile: Tile = { key, group: null, edges: [], dropped: false };
     tiles.set(key, tile);
     try {
-      const [data, streets] = await Promise.all([
+      const [data, streets, town] = await Promise.all([
         fetch(`/city/t/${key}.json?v=${version}`).then((r): Promise<CityTile> =>
           r.json(),
         ),
         conestogaPaving(key, streetTile(key)),
+        townTile(key, townVersion),
       ]);
-      if (!tile.dropped) waiting.push([tile, data, streets]);
+      if (!tile.dropped) waiting.push([tile, data, streets, town]);
     } catch {
       tiles.delete(key);
     }
   }
-  function settle([tile, raw, streets]: [Tile, CityTile, StreetTile]) {
+  function settle([tile, raw, streets, town]: (typeof waiting)[number]) {
     const data = parkTile(tile.key, raw);
     const { group, edges, details } = buildCityTile(
       tile.key,
@@ -602,6 +636,7 @@ export function city(
       mobile ? 400 : 1400,
       models,
       streets,
+      town,
     );
     tile.group = group;
     tile.details = details;
