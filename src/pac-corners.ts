@@ -729,9 +729,9 @@ export function cornerRooms(
   b.floor(site.ground, 0.356, m.ceiling, [], true);
   b.floor(site.crosshall, 3.484, m.ceiling, [], true);
   b.floor(site.lobby, 3.416, m.ceiling, [], true);
-  for (const [p, q] of [[site.top.at(-1), site.top[0]]]) {
-    if (Math.hypot(p![0] - q![0], p![1] - q![1]) < 0.06) continue;
-    b.line(p!, q!, high - 0.095, 0.127, 0.178, concrete);
+  for (const [p, q] of [[site.top.at(-1)!, site.top[0]]]) {
+    if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.06) continue;
+    b.line(p, q, high - 0.095, 0.127, 0.178, concrete);
   }
   if (site === north) northWalls(b, walls);
   else {
