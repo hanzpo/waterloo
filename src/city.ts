@@ -384,7 +384,7 @@ export function buildCityTile(
           weberCycles(),
           [0, 0],
           Sheet,
-          weberDeck as (x: number, z: number) => number,
+          (x, z) => weberDeck(x, z)!,
           mats.cycle,
         ),
       );

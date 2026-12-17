@@ -251,8 +251,7 @@ export function startScreen(
   // Preview the saved settings on the same rig, at the current turn and
   // zoom. Comparing never changes the controls or what Play will save.
   function compareOriginal(active: boolean) {
-    if (active && (compare.disabled || !game.cast.available(before as number)))
-      return;
+    if (active && (compare.disabled || !game.cast.available(before))) return;
     comparing = active;
     compare.setAttribute("aria-pressed", String(active));
     word.textContent = active ? "Original" : title;
@@ -319,7 +318,7 @@ export function startScreen(
       }))
         find('[data-field="' + key + '"]').hidden = !needed;
     }
-    loading.hidden = game.cast.available(look as number);
+    loading.hidden = game.cast.available(look);
     wait = 0;
     loading.textContent = "Loading character…";
     compareOriginal(false);
@@ -476,7 +475,7 @@ export function startScreen(
     input.focus({ preventScroll: true });
   return (dt: number) => {
     if (!loading.hidden) {
-      if (game.cast.available(look as number)) {
+      if (game.cast.available(look)) {
         loading.hidden = true;
         validate();
       } else {

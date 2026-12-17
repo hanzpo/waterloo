@@ -419,7 +419,7 @@ export function actorLibrary(
     async retryPortrait() {
       portrait = (await load("portrait")).scene;
     },
-    available(look: number) {
+    available(look: Look) {
       return loaded(actorId(look)) && loaded(outfitId(look));
     },
     bind(
