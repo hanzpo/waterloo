@@ -1,7 +1,6 @@
 import type { Item, Screen } from "./handset.ts";
 import type { Contact } from "./multiplayer.ts";
 import type { Thread } from "./texts.ts";
-import { asset } from "./asset.ts";
 import { openComputer } from "./computer.ts";
 import { activity, game, p } from "./game.ts";
 import type { GigKind } from "./gigs.ts";
@@ -38,15 +37,6 @@ import { guideTo } from "./waypoint.ts";
 
 type Person = Pick<Contact, "id" | "name">;
 
-const wallpapers: Record<string, string> = {
-  library: "Dana Porter",
-  dc: "Davis Centre",
-  e7: "Engineering 7",
-  qnc: "Quantum Nano",
-  sch: "South Campus",
-  station: "ION station",
-  laurier: "Laurier",
-};
 const picture = (paths: string) => `<svg viewBox="0 0 24 24">${paths}</svg>`;
 
 const find = ({ id, name }: Person) => game.network.contact(id, name);
@@ -206,30 +196,9 @@ const gigs: Screen = {
   ],
 };
 
-function paint() {
-  const name = phoneSettings.wallpaper;
-  $("phone").style.setProperty(
-    "--wallpaper",
-    `url("${asset("/loading/" + name + "-small.webp")}")`,
-  );
-}
-const wallpaper: Screen = {
-  title: "Wallpaper",
-  items: () =>
-    Object.entries(wallpapers).map(([id, label]) => ({
-      label,
-      note: phoneSettings.wallpaper === id ? "✓" : "",
-      run() {
-        savePhone({ wallpaper: id });
-        paint();
-        phone.draw();
-      },
-    })),
-};
 const options: Screen = {
   title: "Settings",
   items: () => [
-    { label: "Wallpaper", run: () => phone.show(wallpaper) },
     {
       label: "Text alerts",
       note: phoneSettings.alerts ? "On" : "Off",
@@ -325,7 +294,6 @@ export const phone = handset($("hud"), home, {
   online: () => game.network.online(),
   vehicle: inVehicle,
 });
-paint();
 
 export function hearText(id: number, name: string, text: string) {
   if (isBlocked(name)) return;

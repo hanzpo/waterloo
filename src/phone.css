@@ -33,13 +33,17 @@
   gap: 7px;
   padding: 4px 8px;
   border-radius: 6px 6px 0 0;
-  background: #000;
+  background: white;
+  color: #171d21;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 #phone .status time {
   flex: 1;
   text-align: center;
+}
+#phone .status svg {
+  stroke: #171d21;
 }
 #phone .signal {
   width: 17px;
@@ -53,13 +57,15 @@
   width: 22px;
 }
 #phone .charge {
-  fill: white;
+  fill: #171d21;
   stroke: none;
 }
 #phone h2 {
   margin: 0;
   padding: 5px 10px;
-  background: #5b6f7c;
+  border-bottom: 1px solid #e3e6e8;
+  background: white;
+  color: #171d21;
   font-size: 19px;
   font-weight: 500;
   line-height: 1.3;
@@ -84,10 +90,7 @@
   justify-items: center;
   gap: 18px 0;
   padding: 20px 8px;
-  background: #2c5566;
-}
-#phone.lit .page.grid {
-  background: #2c5566 var(--wallpaper) center / cover;
+  background: white;
 }
 #phone .app {
   position: relative;
@@ -107,7 +110,7 @@
 }
 #phone .app.on .icon {
   transform: scale(1.16);
-  outline: 2px solid white;
+  outline: 2px solid #171d21;
 }
 #phone .badge {
   min-width: 20px;
@@ -200,8 +203,9 @@
 }
 #phone nav {
   display: flex;
+  border-top: 1px solid #e3e6e8;
   border-radius: 0 0 6px 6px;
-  background: #000;
+  background: white;
 }
 #phone nav button {
   flex: 1;
@@ -215,10 +219,10 @@
   stroke-width: 2.4;
 }
 #phone .select svg {
-  stroke: #54b4ea;
+  stroke: #2878b8;
 }
 #phone .back svg {
-  stroke: #ee5a52;
+  stroke: #d0202a;
 }
 @media (any-pointer: coarse), (max-width: 730px) {
   #phone {

@@ -197,7 +197,7 @@ export function handset(
     if (!box.inert || !allowed()) return;
     stack = [{ screen: home, at: 0 }];
     box.inert = false;
-    box.classList.add("up", "lit");
+    box.classList.add("up");
     tone(520, 0.08, 0.025);
     enter();
   }

@@ -8,14 +8,12 @@ export interface Thread {
 }
 
 interface Saved {
-  wallpaper: string;
   alerts: boolean;
   blocked: string[];
 }
 const limit = 60;
 
 export const phoneSettings: Saved = {
-  wallpaper: "library",
   alerts: true,
   blocked: [],
   ...JSON.parse(localStorage.getItem("phone") || "{}"),
