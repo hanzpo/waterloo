@@ -164,10 +164,10 @@ function path(first: Vector3, initial = 0) {
     add,
     bend,
     get end() {
-      return points.at(-1);
+      return points.at(-1)!;
     },
     get distance() {
-      return distances.at(-1);
+      return distances.at(-1)!;
     },
     sampler: () => trackSampler(points.reverse(), distances.reverse()),
   };
@@ -181,10 +181,10 @@ function spur(
   south: boolean,
 ) {
   const sign = south ? -1 : 1;
-  const v = run.end!.clone().sub(base.sample(0.2)).normalize();
+  const v = run.end.clone().sub(base.sample(0.2)).normalize();
   let previous = Math.atan2(v.x, -v.z);
   function fit(x: number, z: number, angle: number) {
-    const p = run.end!;
+    const p = run.end;
     const span = Math.hypot(p.x - x, p.z - z);
     const arm = span / 3;
     run.bend(
@@ -254,7 +254,7 @@ function spur(
     research: stop,
     northfield: north,
     northfieldTurn: turn,
-    king: run.distance!,
+    king: run.distance,
   };
 }
 
@@ -265,9 +265,9 @@ function king(run: ReturnType<typeof path>, south: boolean) {
   let kingTurn: number;
   if (south) {
     add(2268.61, -2666.485);
-    const from = run.distance!;
+    const from = run.distance;
     bend(2284.93, -2667.23, 2296.85, -2659.03, 2300.32, -2643.58, 14);
-    kingTurn = (from + run.distance!) / 2;
+    kingTurn = (from + run.distance) / 2;
     add(2311.14, -2595.43);
     add(2322.08, -2549.24);
     bend(2372.65, -2332.37, 2377.87, -2324.29, 2387.49, -2316.09, 14, {
@@ -276,9 +276,9 @@ function king(run: ReturnType<typeof path>, south: boolean) {
     bend(2399.85, -2305.55, 2411.19, -2298.91, 2414.771, -2286.75, 14);
   } else {
     add(2268.69, -2662.4);
-    const from = run.distance!;
+    const from = run.distance;
     bend(2282.44, -2663.04, 2293.22, -2655.67, 2296.22, -2642.32, 14);
-    kingTurn = (from + run.distance!) / 2;
+    kingTurn = (from + run.distance) / 2;
     add(2306.97, -2594.48);
     add(2317.91, -2548.29);
     bend(2368.92, -2329.01, 2374.54, -2321.04, 2384.91, -2312.2, 14, {
@@ -288,8 +288,8 @@ function king(run: ReturnType<typeof path>, south: boolean) {
   }
   const [x, z] = conestoga.point(-56, (south ? 1 : -1) * conestoga.offset);
   bend(
-    run.end!.x + 0.2825 * 7.1,
-    run.end!.z + 0.9593 * 7.1,
+    run.end.x + 0.2825 * 7.1,
+    run.end.z + 0.9593 * 7.1,
     x - conestoga.dx * 7.2,
     z - conestoga.dz * 7.2,
     x,
@@ -306,8 +306,8 @@ export function northLine(base: ReturnType<typeof railLine>, south: boolean) {
   const run = path(base.sample(0));
   const segment = spur(run, base, south);
   const kingTurn = king(run, south);
-  const end = run.end!;
-  const split = run.distance!;
+  const end = run.end;
+  const split = run.distance;
   const sample = run.sampler();
   function terminal(west: boolean) {
     const branch = path(end, split);
