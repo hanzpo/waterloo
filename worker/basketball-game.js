@@ -10,6 +10,7 @@ import {
 } from "../src/basketball-flight.js";
 import tracks from "./basketball-tracks.json" with { type: "json" };
 import { readTurn, steer, turnRate } from "./basketball-stride.js";
+import { CourtCPU } from "./basketball-cpu.js";
 
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const round = (x) => Math.round(x * 1000) / 1000;
@@ -224,6 +225,7 @@ export class PickupGame {
       rest: 0,
     }));
     this.check();
+    if (this.players.some((p) => p.id < 0)) this.cpu = new CourtCPU(this);
   }
   rim(team) {
     return new Vector3(
@@ -1166,6 +1168,7 @@ export class PickupGame {
   }
   step(dt) {
     this.time += dt;
+    this.cpu?.step(dt);
     if (this.phase !== "live") {
       this.wait -= dt;
       if (this.phase === "end") {
