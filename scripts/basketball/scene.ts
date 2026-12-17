@@ -126,7 +126,7 @@ export async function courtStage(
   const load = (name: string) => loader.loadAsync("/" + name + ".glb");
   const first = newLook();
   const [model, portrait, arena] = await Promise.all([
-    loadRig(first as number, load),
+    loadRig(first, load),
     load("portrait"),
     load("art/PAC-Court"),
   ]);

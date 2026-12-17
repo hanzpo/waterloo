@@ -119,7 +119,7 @@ const choices = {
     { "head/head-round": 0.84, "*cheek/cheek-volume-incr": 0.36 },
     { "head/head-square": 0.95 },
     { "head/head-diamond": 0.87, "*cheek/cheek-bones-incr": 0.42 },
-  ] as [
+  ] satisfies [
     { "head/head-oval": number },
     { "head/head-round": number; "*cheek/cheek-volume-incr": number },
     { "head/head-square": number },
@@ -130,7 +130,7 @@ const choices = {
     { "chin/chin-width-incr": 0.9, "chin/chin-bones-incr": 0.9 },
     { "chin/chin-height-incr": 0.62, "chin/chin-prominent-incr": 0.65 },
     { "chin/chin-height-decr": 0.7, "chin/chin-bones-decr": 0.5 },
-  ] as [
+  ] satisfies [
     { "chin/chin-width-decr": number; "chin/chin-triangle": number },
     { "chin/chin-width-incr": number; "chin/chin-bones-incr": number },
     { "chin/chin-height-incr": number; "chin/chin-prominent-incr": number },
@@ -149,7 +149,7 @@ const choices = {
       "nose/nose-scale-depth-incr": 0.4,
     },
     { "nose/nose-scale-vert-decr": 0.67, "nose/nose-scale-depth-decr": 0.69 },
-  ] as [
+  ] satisfies [
     {
       "nose/nose-scale-horiz-decr": number;
       "nose/nose-point-width-decr": number;
@@ -181,7 +181,7 @@ const choices = {
       "mouth/mouth-lowerlip-height-decr": 0.77,
       "mouth/mouth-scale-horiz-decr": 0.36,
     },
-  ] as [
+  ] satisfies [
     { "mouth/mouth-scale-horiz-incr": number; "mouth/mouth-angles-up": number },
     {
       "mouth/mouth-lowerlip-height-incr": number;
@@ -199,7 +199,7 @@ const choices = {
     { "*eyes/eye-height2-decr": 0.65, "*eyes/eye-height1-decr": 0.4 },
     { "*eyes/eye-corner1-up": 0.84, "*eyes/eye-corner2-down": 0.42 },
     { "*eyes/eye-corner1-down": 0.77, "*eyes/eye-corner2-up": 0.34 },
-  ] as [
+  ] satisfies [
     { "*eyes/eye-height2-incr": number; "*eyes/eye-height1-incr": number },
     { "*eyes/eye-height2-decr": number; "*eyes/eye-height1-decr": number },
     { "*eyes/eye-corner1-up": number; "*eyes/eye-corner2-down": number },

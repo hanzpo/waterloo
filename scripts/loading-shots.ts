@@ -51,7 +51,7 @@ for (const [name, id, turn] of shots) {
         g.p.place(cx + Math.sin(a) * 4, cz + Math.cos(a) * 4, 0);
         return { x, z, cx, cz };
       },
-      [id, turn] as [string, number],
+      [id, turn] satisfies [string, number],
     );
     await page.waitForTimeout(4000);
     const files = await page.evaluate((spot) => {
