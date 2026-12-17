@@ -1,3 +1,4 @@
+import type { SeatChair } from "./room-seats.ts";
 import type { flight } from "./levels.ts";
 // East Campus 5. Plan metres from the northwest parapet, heights in campus metres.
 // Floor perimeters for the entrance and the three upper floors.
@@ -248,7 +249,7 @@ export const rooms: [string, number, number, number, number, number][] = [
 ];
 // Chair anchors on the aisle, with facing and side.
 // prettier-ignore
-export const aisleSeats = [
+export const aisleSeats: SeatChair[] = [
   [12.4085,29.377,4.439,1.4151,1],
   [12.4085,36.157,4.439,1.7265,0],
   [13.374,29.6595,4.229,1.4282,1],

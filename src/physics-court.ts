@@ -1,5 +1,5 @@
 import type { Walls } from "./motion.ts";
-import type { Campus } from "./types.ts";
+import type { BikePose, Campus } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial, Vector3 } from "three";
 import { Build, texture, textures as t } from "./build.ts";
 import { groundShade } from "./ground-shade.ts";
@@ -40,7 +40,7 @@ const physicsCycles = [
   [152.269, 144.119, 1.438, 0x2a4552],
   [152.967, 147.318, 1.859, 0x3a3029],
 ];
-export const physicsBikePoses = () => {
+export const physicsBikePoses = (): BikePose[] => {
   return physicsCycles.map(([x, z, a, color]) => {
     const h = grade(x, z);
     const u = Math.sin(a) * 0.553,

@@ -251,7 +251,7 @@ export class Player {
   declare carLayout?: string | undefined;
   declare waving: number;
   declare mountStart?: { x: number; z: number; angle: number } | undefined;
-  declare mountWalk?: number | undefined;
+  mountWalk = 0;
   declare vault?: boolean | undefined;
   declare lift?: number | undefined;
   declare serve?: number | undefined;
@@ -898,16 +898,16 @@ export class Player {
     this.restLean(dt);
     if (bike) return this.swingOn(dt, walls);
     const { time, mountWalk: walk, mountStart: start, board } = this;
-    this.ride = smoothstep((time - walk!) / 0.5);
-    const k = smoothstep(time / walk!);
+    this.ride = smoothstep((time - walk) / 0.5);
+    const k = smoothstep(time / walk);
     this.x = start!.x * (1 - k) + board!.x * k;
     this.z = start!.z * (1 - k) + board!.z * k;
     this.angle =
       start!.angle +
-      delta(start!.angle, board!.angle) * smoothstep(time / (walk! + 0.15));
+      delta(start!.angle, board!.angle) * smoothstep(time / (walk + 0.15));
     walls.resolve(this, 0.44);
     this.walkUp(dt, 1.45);
-    if (time < walk! + 0.5) return;
+    if (time < walk + 0.5) return;
     this.change("coast");
     this.gaitSpeed = undefined;
   }
@@ -915,7 +915,7 @@ export class Player {
   walkUp(dt: number, peak: number) {
     const { time, mountWalk: walk } = this;
     const gait =
-      time < walk! ? peak * Math.sqrt(Math.sin((Math.PI * time) / walk!)) : 0;
+      time < walk ? peak * Math.sqrt(Math.sin((Math.PI * time) / walk)) : 0;
     this.gaitSpeed = gait;
     if (gait > 0.05)
       this.stride = (this.stride + (dt * gait) / Player.strideLength(gait)) % 1;
@@ -934,26 +934,26 @@ export class Player {
   swingOn(dt: number, walls: Solid) {
     const { time, mountWalk: walk, mountStart: start, board } = this;
     const { x, z, angle } = board!;
-    this.ride = clamp((time - walk!) / Player.bike.mount, 0, 1);
+    this.ride = clamp((time - walk) / Player.bike.mount, 0, 1);
     const clear = { x, y: this.y, z };
     this.fitBoard(clear, walls, angle);
     const free = smoothstep((this.ride - 0.6) / 0.4),
       aside = this.footing * bikeOffset(this.ride);
     const u = lerp(x, clear.x, free) + aside * Math.cos(angle),
       v = lerp(z, clear.z, free) - aside * Math.sin(angle);
-    const k = smoothstep(time / walk!);
+    const k = smoothstep(time / walk);
     this.x = lerp(start!.x, u, k);
     this.z = lerp(start!.z, v, k);
     const dx = u - start!.x,
       dz = v - start!.z,
       far = Math.hypot(dx, dz);
     let heading = start!.angle;
-    if (far > 0.5 && time < walk!)
+    if (far > 0.5 && time < walk)
       heading += delta(heading, Math.atan2(dx, dz)) * smoothstep(time / 0.25);
     else if (far > 0.5) heading = Math.atan2(dx, dz);
-    const settle = smoothstep((time - walk! + 0.35) / 0.4);
+    const settle = smoothstep((time - walk + 0.35) / 0.4);
     this.angle = heading + delta(heading, angle) * settle;
-    this.walkUp(dt, Math.min(1.45, (1.6 * far) / walk!));
+    this.walkUp(dt, Math.min(1.45, (1.6 * far) / walk));
     if (this.ride < 1) return;
     this.angle = angle;
     this.change("coast");

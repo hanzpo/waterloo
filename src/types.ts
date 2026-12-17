@@ -34,6 +34,34 @@ export type SceneMesh = Mesh<BufferGeometry, MeshStandardMaterial> &
 
 export type Point = [x: number, z: number];
 
+export type CrossingSite = [
+  x: number,
+  z: number,
+  angle: number,
+  width: number,
+  span: number,
+  kind?: string | null,
+  skew?: number,
+];
+
+export type BikePose = [
+  x: number,
+  z: number,
+  angle: number,
+  scale: number,
+  paint: number,
+  y: number,
+  normal: Vector3,
+];
+
+export type TreeSpot = [
+  x: number,
+  z: number,
+  size: number,
+  wood?: number | boolean,
+  kind?: number,
+];
+
 export type Painter = (
   g: CanvasRenderingContext2D,
   w: number,
@@ -233,8 +261,8 @@ export type Sitting = CampusSitting | CabinSitting | Passenger | Driving;
 
 export interface FenceBay {
   id: string;
-  a: number[];
-  c: number[];
+  a: Point;
+  c: Point;
   kind: string;
   lot: number;
   index: number;
@@ -685,4 +713,7 @@ export type ParkedPose = [
   y?: number,
   slope?: Matrix4,
 ];
-export type PoseRow = (number | Matrix4 | null | undefined)[];
+export interface ParkedGroup {
+  type: number;
+  poses: ParkedPose[];
+}

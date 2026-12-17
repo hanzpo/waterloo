@@ -1,4 +1,4 @@
-import type { Campus, PoseRow, SceneMesh } from "./types.ts";
+import type { Campus, ParkedPose, SceneMesh } from "./types.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Group } from "three";
 import type { World } from "./world.ts";
@@ -318,7 +318,7 @@ export function southPlanting(
   place: (
     world: World,
     model: GLTF,
-    poses: PoseRow[],
+    poses: ParkedPose[],
     length: number,
     axis: string | undefined,
     heightScale: number,
@@ -330,7 +330,7 @@ export function southPlanting(
     [shelterRow, 0.675],
     [receivingBank, 0.826],
   ] satisfies [number[][], number][]) {
-    const poses = bed.map(([u, v, w, yaw]): PoseRow => {
+    const poses = bed.map(([u, v, w, yaw]): ParkedPose => {
       const [x, z] = hPoint(u, v);
       return [x, z, yaw, w, null, southGrade(x, z)! - 0.087];
     });
@@ -350,7 +350,7 @@ export function southFlowers(
     width: number,
     points: number[][],
     range: number,
-    tint?: number[],
+    tint?: [number, number, number],
   ) => void,
   sedge: GLTF,
   blooms: GLTF,

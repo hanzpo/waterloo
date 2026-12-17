@@ -5,7 +5,7 @@ import { fncc } from "./fred-nichols.ts";
 import { dining } from "./laurier-dining.ts";
 import { quad } from "./laurier-quad.ts";
 import { benchRuns } from "./laurier-quad-walls.ts";
-import { roomSeats } from "./room-seats.ts";
+import { roomSeats, type SeatChair } from "./room-seats.ts";
 
 const benches = benchRuns.map(([u, v, s, t]) => {
   const [x, z] = quad.point((u + s) / 2, (v + t) / 2);
@@ -35,16 +35,16 @@ function lawnBench(x: number, z: number, y: number) {
   return undefined;
 }
 
-const terrace: (number | boolean)[][] = [],
-  concourse: (number | boolean)[][] = [],
+const terrace: SeatChair[] = [],
+  concourse: SeatChair[] = [],
   middle: Point[] = [],
-  wilfs: (number | boolean)[][] = [],
-  hall: (number | boolean)[][] = [],
-  solarium: (number | boolean)[][] = [];
+  wilfs: SeatChair[] = [],
+  hall: SeatChair[] = [],
+  solarium: SeatChair[] = [];
 
 function table(
   frame: Frame,
-  chairs: (number | boolean)[][],
+  chairs: SeatChair[],
   top: number,
   u: number,
   v: number,
@@ -134,7 +134,6 @@ export function foodCourtChairs(walls: Walls) {
   for (const seats of [terrace, concourse, middle]) {
     const base = seats === terrace ? 0.094 : 4.177;
     const layer = walls.between(base - 0.46, base + 0.916);
-    for (const [x, z] of seats as number[][])
-      layer.add([x, z], [x, z], 0.205, false);
+    for (const [x, z] of seats) layer.add([x, z], [x, z], 0.205, false);
   }
 }

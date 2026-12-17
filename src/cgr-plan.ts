@@ -36,4 +36,4 @@ export const plan = {
     [8.0406,2.426,104.4587,2.611,0.438,-2.3549,"Reception","#273535","#fcf8f2"],
     [8.632,2.48,94.39,2.404,0.317,1.5708,"←  Dining Room   •   Reception   →","#273535","#fcf8f2"],
   ] satisfies HallPlan["signs"],
-};
+} satisfies HallPlan;

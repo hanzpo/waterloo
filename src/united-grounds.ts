@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { axes } from "./plan.ts";
 import { plan } from "./utd-plan.ts";
@@ -32,7 +33,7 @@ export function unitedWalk(t: string, p: number[][]) {
   );
 }
 
-const { point } = axes(...(plan.datum as [number, number, number]));
+const { point } = axes(...plan.datum);
 
 // Individual crown peaks from the 2018 laser survey, checked against
 // the later grass and pavilion edges. Omit the old trees under the court.
@@ -61,7 +62,7 @@ function rooted(
   return [x, z, angle, size, collegeGrade(x, z)! - sink * size];
 }
 
-export function unitedShrubs() {
+export function unitedShrubs(): ParkedPose[] {
   // prettier-ignore
   const hedge = [
     [17.39,47.09,1.72,.674],[17.77,48.34,2.75,.83],
@@ -93,7 +94,7 @@ export function unitedFlowers(
     width: number,
     points: number[][],
     range: number,
-    tint?: number[],
+    tint?: [number, number, number],
   ) => void,
   sedge: GLTF,
   blooms: GLTF,

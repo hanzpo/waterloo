@@ -1,7 +1,7 @@
 // The short south-west path from the ION terminal and the diagonal
 // path from EC1 both reach an entrance on the same level.
 import type { Build } from "./build.ts";
-import type { Campus } from "./types.ts";
+import type { Campus, ParkedPose } from "./types.ts";
 import { textures as t } from "./build.ts";
 import { ringPaving, interpolate, offsetLine } from "./ring-paving.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -303,7 +303,7 @@ export function ec5Court(b: Build, data: Campus) {
 // Low planting follows the curve below the studio and office windows.
 // The two gaps keep the vestibule and east service path clear.
 export function ec5Planting() {
-  const shrubs: (number | null)[][] = [];
+  const shrubs: ParkedPose[] = [];
   function shrub(x: number, z: number, i: number) {
     shrubs.push([
       x,

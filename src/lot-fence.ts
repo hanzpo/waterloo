@@ -351,10 +351,7 @@ function install(
     bay.kind = kind;
     Object.assign(bay, wall);
     bay.walls = b.walls.below(
-      Math.max(
-        eastGrade(...(bay.a as [number, number])) ?? 0,
-        eastGrade(...(bay.c as [number, number])) ?? 0,
-      ) + bay.top,
+      Math.max(eastGrade(...bay.a) ?? 0, eastGrade(...bay.c) ?? 0) + bay.top,
     );
     bay.edge = bay.walls.add(bay.a, bay.c, bay.r, bay.high);
     bay.edge.top = bay.top;

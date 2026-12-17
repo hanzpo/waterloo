@@ -1,4 +1,4 @@
-import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { CityTile, Detail, Edge, GroundSheet, TreeSpot } from "./types.ts";
 import type { Object3D } from "three";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { approaches, site } from "./evolv1-walks.ts";
@@ -412,7 +412,7 @@ export function evolv1(
   return { ...data, b: data.b.filter((row) => wayID(row) !== 977456623) };
 }
 
-export function evolv1Planting(spots: number[][], limit: number) {
+export function evolv1Planting(spots: TreeSpot[], limit: number) {
   for (let i = spots.length - 1; i >= 0; i--) {
     const [x, z] = local(spots[i][0], spots[i][1]);
     if (x > -21 && x < 122 && z > 2 && z < 92) spots.splice(i, 1);

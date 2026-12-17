@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import type { Matrix4 } from "three";
 import { axlePlane } from "./parking-grade.ts";
 import { streetHeight } from "./ion-uptown-city.ts";
@@ -118,7 +119,7 @@ export function carolineBays() {
 }
 
 export function carolineHedges() {
-  const poses: (number | null)[][] = [];
+  const poses: ParkedPose[] = [];
   for (const [u, v, du, dv, count, size] of [
     [-54.15, -57.94, 0, 1.36, 21, 1.05],
     [-51.79, -24.8, 1.34, 0, 32, 0.68],

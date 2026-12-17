@@ -1,4 +1,4 @@
-import type { Matrix4 } from "three";
+import type { ParkedPose } from "./types.ts";
 import { axlePlane } from "./parking-grade.ts";
 import { libraryLevel } from "./uptown-library.ts";
 
@@ -232,7 +232,7 @@ const knox = [
 ];
 
 function parkingFor(spaces: number[][], grade: number) {
-  const parking: number[][][] = [[], []];
+  const parking: ParkedPose[][] = [[], []];
   for (const [i, x, z, angle, paint] of spaces)
     parking[i].push([x, z, angle, 0.968, paint, grade + 0.032]);
   return parking;
@@ -242,7 +242,7 @@ export const uptownBays = () => parkingFor(bays, 0.025);
 export const erbBays = () => parkingFor(north, 0.048);
 
 function gradedParking(spaces: number[][]) {
-  const parking: (number | Matrix4)[][][] = [[], []];
+  const parking: ParkedPose[][] = [[], []];
   for (const [i, x, z, angle, paint, y] of spaces) {
     if (x < 1095 && z < 1284) {
       const { slope, height } = axlePlane(x, z, angle, libraryLevel);

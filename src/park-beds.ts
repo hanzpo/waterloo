@@ -9,7 +9,7 @@ export function lakeBeds(
     width: number,
     points: number[][],
     range: number,
-    tint?: number[],
+    tint?: [number, number, number],
   ) => void,
   reed: GLTF,
   sedge: GLTF,

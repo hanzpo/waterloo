@@ -11,6 +11,8 @@ export const westEnd = 1597.2,
   northEdge = -18.1,
   southEdge = 14.4;
 
+export type Pair = [number[], number[]];
+
 // Cross sections meet the full width of each retained OSM way, including
 // its skew at the join. The road and path surface heights are unchanged.
 export const joins = {
@@ -46,8 +48,8 @@ export const joins = {
     [1713.293023, 12.699952],
     [1713.306977, 15.700206],
   ],
-};
-export const carriageways = [
+} satisfies Record<string, Pair>;
+export const carriageways: Pair[] = [
   [
     [1637.872465, -177.626939],
     [1623.87998, -178.373061],
@@ -65,7 +67,7 @@ export const carriageways = [
     [1663.102074, -177.70602],
   ],
 ];
-const rampEnds = [
+const rampEnds: Pair[] = [
   [
     [1505.729446, 63.863846],
     [1516.670554, 65.225374],
@@ -77,11 +79,11 @@ const rampEnds = [
 ];
 
 export const roads: {
-    main: { mid: number; u: number; pair: number[][] }[];
+    main: { mid: number; u: number; pair: Pair }[];
     sign: number;
   }[] = [],
   banks: number[][][][] = [],
-  ramps: number[][][][] = [];
+  ramps: Pair[][] = [];
 interface Facet {
   type: string;
   a: number[];
@@ -150,9 +152,12 @@ const profile = [
   [158, -0.43, 1621.98, 1645.28],
   [178, 0.022, 1622.95, 1645.37],
 ];
-const height = (pair: number[][], y: number) => pair.map(([x, d]) => [x, d, y]);
+const height = ([[x0, d0], [x1, d1]]: Pair, y: number): Pair => [
+  [x0, d0, y],
+  [x1, d1, y],
+];
 
-function exit(sign: number, split: number[][]) {
+function exit(sign: number, split: Pair) {
   const west = sign === 1;
   const points = west
     ? [
@@ -185,7 +190,7 @@ function exit(sign: number, split: number[][]) {
         [1770.5, 53, 0.009],
       ];
   const end = height(rampEnds[west ? 0 : 1], 0.022);
-  const centre = ([a, b]: number[][]): [number, number] => [
+  const centre = ([a, b]: Pair): [number, number] => [
     (a[0] + b[0]) / 2,
     (a[1] + b[1]) / 2,
   ];
@@ -194,7 +199,7 @@ function exit(sign: number, split: number[][]) {
     ...points.map(([x, d]) => [x, d * sign]),
     centre(end),
   ];
-  const run = [split],
+  const run: Pair[] = [split],
     outside: [number, number, number][] = [],
     inside: [number, number, number][] = [];
   for (let i = 0; i < points.length; i++) {
@@ -237,7 +242,7 @@ function highway(sign: number) {
               : u <= 45
                 ? 12.25
                 : 6.4;
-    const pair =
+    const pair: Pair =
       !i || i === rows.length - 1
         ? height(carriageways[(west ? 0 : 2) + (i ? 1 : 0)], y)
         : [at(-5.2), at(outer)];
@@ -247,7 +252,10 @@ function highway(sign: number) {
   const start = main[i],
     join = [start.mid - sign * 5, ...start.pair[0].slice(1)];
   const through = main.slice(0, i + 1).map((r) => r.pair);
-  const tail = [[start.pair[0], join], ...main.slice(i + 1).map((r) => r.pair)];
+  const tail: Pair[] = [
+    [start.pair[0], join],
+    ...main.slice(i + 1).map((r) => r.pair),
+  ];
   strip("road", through);
   strip("road", tail);
   roads.push({ main, sign });

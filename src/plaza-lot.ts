@@ -2,7 +2,7 @@
 // are the stripe centres in the spring 2024 orthophoto, in campus metres.
 // The paired rows skew slightly relative to each other at the west end.
 import type { ringPaving } from "./ring-paving.ts";
-import type { Point } from "./types.ts";
+import type { Point, ParkedPose } from "./types.ts";
 import { axes } from "./plan.ts";
 import { parkOnSlope } from "./parking-grade.ts";
 import { eastGrade } from "./east-grade.ts";
@@ -175,7 +175,7 @@ export function plazaBays() {
 // Clusters in the mulched pockets. The two gaps midway down the row are
 // the public walks. Reuse the clipped shrubs already on Molly's patio.
 export function plazaShrubs() {
-  const plants = [];
+  const plants: ParkedPose[] = [];
   // prettier-ignore
   const hedges = [
     [470.96,78.37,472.68,79.86,3,.64],

@@ -1,7 +1,6 @@
 import type { repeatPanel } from "./repeat-panel.ts";
-import type { Matrix4 } from "three";
 import type { Build } from "./build.ts";
-import type { Campus } from "./types.ts";
+import type { Campus, ParkedPose } from "./types.ts";
 import { plazaSlab } from "./plaza-paving.ts";
 import { groundShade } from "./ground-shade.ts";
 import { roadLine, drape } from "./paving.ts";
@@ -44,7 +43,7 @@ const aisle: [number, number, number, number, number][] = [
   [1, 557.232, 72.482, 3.096, 0x252229],
   [0, 562.486, 72.395, 0.057, 0x4c555e],
 ];
-export function parkCourt(parking: (number | Matrix4)[][][]) {
+export function parkCourt(parking: ParkedPose[][]) {
   for (const args of aisle) parkOnSlope(parking, ...args);
 }
 export function courtAccess(g: CanvasRenderingContext2D, c: string) {

@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import type { Matrix4 } from "three";
 import { collegeGrade } from "./college-grade.ts";
 import { stj as college } from "./college-halls.ts";
@@ -76,7 +77,7 @@ export function stjBays() {
 }
 
 export function stjCycles() {
-  const poses: (number | Matrix4)[][] = [];
+  const poses: ParkedPose[] = [];
   function rack(
     u: number,
     v: number,
@@ -109,7 +110,7 @@ export function stjCycles() {
 }
 
 export function stjShrubs() {
-  const specimens: (number | null)[][] = [];
+  const specimens: ParkedPose[] = [];
   function bed(
     u: number,
     v: number,

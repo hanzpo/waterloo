@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import { axes, onPlan } from "./plan.ts";
 
 const site = axes(1154.93, 1309.89, 0.071);
@@ -88,7 +89,7 @@ export function marslandSeatNear(x: number, z: number, y: number) {
   return closest;
 }
 
-export const marslandShrubs = [
+export const marslandShrubs: ParkedPose[] = [
   [2.644, 0.856, 0.39, deck + 0.5],
   [12.113, 0.898, 0.41, deck + 0.5],
   [20.454, 0.912, 0.4, deck + 0.5],

@@ -1,5 +1,5 @@
 import type { Group, Object3D } from "three";
-import type { SceneMesh } from "./types.ts";
+import type { SceneMesh, ParkedPose } from "./types.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { World } from "./world.ts";
 import { axes } from "./plan.ts";
@@ -16,7 +16,7 @@ export function towerShrubs(
   placeCopies: (
     world: World,
     model: { scene: Object3D },
-    poses: (number | null)[][],
+    poses: ParkedPose[],
     length: number,
     axis?: string,
     heightScale?: number,
@@ -30,7 +30,13 @@ export function towerShrubs(
     [-3.522, -16.91, 1.164, 1.127],
     [-6.881, -16.827, 2.797, 0.907],
     [-7.517, -16.97, 0.198, 0.936],
-  ].map(([u, v, angle, width]) => [...entry(u, v), angle, width, null, -0.116]);
+  ].map(([u, v, angle, width]): ParkedPose => [
+    ...entry(u, v),
+    angle,
+    width,
+    null,
+    -0.116,
+  ]);
   const planting = placeCopies(world, hazel, hedge, 1, "z", 1.058);
   for (const { material } of planting.children as SceneMesh[]) {
     material.color.setRGB(1.22, 1.16, 0.932);
@@ -45,7 +51,7 @@ export function towerFlowers(
     width: number,
     points: number[][],
     range: number,
-    tint?: number[],
+    tint?: [number, number, number],
   ) => void,
   sedge: GLTF,
   blooms: GLTF,
@@ -82,7 +88,7 @@ export function towerFlowers(
 
 // Distances from the centre of each entrance to occupied hoop gaps.
 export function courtCycles() {
-  const poses: number[][] = [];
+  const poses: ParkedPose[] = [];
   for (const [id, centre, depth, offsets] of [
     ["WAN", 6.257, 1.106, [-0.637, 0.637]],
     ["WAS", 7.182, 1.137, [0.637]],

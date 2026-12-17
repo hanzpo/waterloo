@@ -9,7 +9,7 @@ import * as south from "./revsouth-plan.ts";
 import { flight } from "./levels.ts";
 import { axes, onPlan } from "./plan.ts";
 import { planWalls, stairHeight } from "./plan-walk.ts";
-import { roomSeats } from "./room-seats.ts";
+import { roomSeats, type SeatChair } from "./room-seats.ts";
 
 // V1 was drawn in campus metres. All three REV exports use the same rotated
 // survey frame, even though their mesh origins differ for distance streaming.
@@ -18,14 +18,26 @@ export const revFrame = axes(-776, -271, (14.6 * Math.PI) / 180);
 interface Plan {
   layers: [number, number, number, number, number[][]][];
   entries: [string, number, number, number, number, number][];
-  climbs: (number | number[])[][];
+  climbs: Parameters<typeof flight>[];
   landings: number[][];
   runs?: unknown;
   rooms: [string, number, number, number, number, number][];
-  chairs: number[][];
-  labels: (number | string)[][];
-  decks?: (number | number[])[][];
+  chairs: SeatChair[];
+  labels: Label[];
+  decks?: [y: number, ...ring: number[][]][];
 }
+
+type Label = [
+  u: number,
+  y: number,
+  v: number,
+  width: number,
+  height: number,
+  angle: number,
+  text: string,
+  background: string,
+  ink: string,
+];
 
 function centre(
   building: string,
@@ -37,12 +49,11 @@ function centre(
 ) {
   const [west, north, east, south] = bounds;
   const { entries, climbs, landings, rooms, chairs } = plan;
-  const decks = (plan.decks ?? []).map(
-    ([y, ...poly]) => [y, poly] as [number, number[][]],
-  );
-  const stairs = climbs.map(([a, b, w, n]) =>
-    flight(a as number[], b as number[], w as number, n as number),
-  );
+  const decks = (plan.decks ?? []).map(([y, ...poly]): [number, number[][]] => [
+    y,
+    poly,
+  ]);
+  const stairs = climbs.map(([a, b, w, n]) => flight(a, b, w, n));
   const seat = roomSeats(building, rooms, chairs);
   const covers = (x: number, z: number) =>
     x >= west && x <= east && z >= north && z <= south;
@@ -87,16 +98,8 @@ function centre(
     for (const section of [plan, ...wings]) {
       planWalls(b.walls, section.layers, frame.point);
       for (const [u, y, v, w, h, a, ...art] of section.labels) {
-        const [x, z] = frame.point(u as number, v as number | undefined);
-        b.sign(
-          x,
-          y as number,
-          z,
-          w as number,
-          h as number,
-          (a as number) + frame.angle,
-          ...(art as [string]),
-        );
+        const [x, z] = frame.point(u, v);
+        b.sign(x, y, z, w, h, a + frame.angle, ...art);
       }
     }
   }

@@ -31,4 +31,4 @@ export const plan = {
     [94.0029,3.8192,-31.1862,1.641,0.21,1.9898,"WESTMOUNT RD N","#205440","#fcf8f2"],
     [93.9426,3.8192,-31.1593,1.641,0.21,5.1314,"WESTMOUNT RD N","#205440","#fcf8f2"],
   ] satisfies HallPlan["signs"],
-};
+} satisfies HallPlan;

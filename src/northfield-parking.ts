@@ -1,3 +1,4 @@
+import type { ParkedGroup } from "./types.ts";
 import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
 import lot from "./northfield-lot.json" with { type: "json" };
@@ -25,7 +26,7 @@ const banks: [number, number, number[]][] = [
 ];
 
 export function northfieldParking(colors: number[]) {
-  const batches: { type: number; poses: number[][] }[] = [
+  const batches: ParkedGroup[] = [
     { type: 0, poses: [] },
     { type: 1, poses: [] },
   ];
@@ -74,7 +75,7 @@ const occupied = [
 ];
 
 function northlandParking(site: Frame, colors: number[]) {
-  const batches: { type: number; poses: number[][] }[] = [
+  const batches: ParkedGroup[] = [
     { type: 0, poses: [] },
     { type: 1, poses: [] },
   ];

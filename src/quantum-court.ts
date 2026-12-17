@@ -1,7 +1,7 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import type { Group, Matrix4 } from "three";
+import type { Group } from "three";
 import type { Build } from "./build.ts";
-import type { Campus } from "./types.ts";
+import type { Campus, ParkedPose } from "./types.ts";
 import type { World } from "./world.ts";
 import { PI, textures as t } from "./build.ts";
 import { northGrade, northX, northZ } from "./quantum-floor.ts";
@@ -194,7 +194,7 @@ function west(b: Build) {
     b.box(x, 1.014, 0.12, 0.389, 0.138, 0.111, 0xaa2820);
   b.walls.below(1.26).add([-37.173, 0.116], [-32.139, 0.116], 0.096, false);
 }
-const lot = [
+const lot: ParkedPose[] = [
   [-40.216, -23.813, 1.593, 1.003, 0x273241, 0.042],
   [-40.174, -18.256, -1.583, 1.01, 0x848980, 0.042],
   [-40.101, -15.476, 1.593, 0.977, 0x34363a, 0.042],
@@ -283,7 +283,7 @@ function mathCourt(b: Build) {
   b.contact(39.337, -57.615, 9.881, 3.33, 0.063);
   b.contact(51.309, -57.553, 13.614, 3.643, 0.062);
 }
-const gardenBikes = [
+const gardenBikes: [number, number, number, number, number][] = [
   [32.374, -64.091, 1.633, 0.964, 0x202323],
   [32.395, -63.508, -1.576, 0.918, 0x586974],
   [32.447, -62.888, 1.644, 0.993, 0x9b2023],
@@ -412,7 +412,7 @@ export function courtTransport(
   place: (
     world: World,
     model: GLTF,
-    poses: number[][],
+    poses: ParkedPose[],
     length: number,
     axis?: string,
     heightScale?: number,
@@ -420,13 +420,13 @@ export function courtTransport(
   vehicles: (
     world: World,
     model: GLTF,
-    poses: number[][] | (number | Matrix4)[][],
+    poses: ParkedPose[],
     length: number,
   ) => void,
 ) {
   vehicles(world, models[1], [lot[0], lot[2], lot[4]], 4.618);
   vehicles(world, models[2], [lot[1], lot[3]], 4.784);
-  const racks = [
+  const racks: [number, number, number, number, number][] = [
     [-42.294, -29.879, 0.127, 0.991, 0x293c50],
     [-41.389, -29.971, 3.017, 0.989, 0x884225],
     [-40.433, -29.823, 0.116, 1.001, 0x262629],
@@ -464,7 +464,7 @@ export function courtPlants(
   place: (
     world: World,
     model: GLTF,
-    poses: (number | null)[][],
+    poses: ParkedPose[],
     length: number,
     axis?: string,
     heightScale?: number,

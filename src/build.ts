@@ -328,7 +328,6 @@ void main() {`,
       });
 }
 export class Build {
-  declare edges?: Walls;
   declare size: number;
   declare faceSize?: number;
   declare actions: Action[];

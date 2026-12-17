@@ -1,4 +1,4 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, TreeSpot } from "./types.ts";
 import { atBoardwalk, boardwalkAngle, onBoardwalk } from "./boardwalk-plan.ts";
 import { onPlan } from "./plan.ts";
 
@@ -175,9 +175,9 @@ const trees = [
   [-51.68, 26.52, 0.74],
 ];
 
-export function boardwalkPlazaPlanting(spots: number[][], limit: number) {
+export function boardwalkPlazaPlanting(spots: TreeSpot[], limit: number) {
   for (const [u, v, size] of trees) {
     if (spots.length >= limit) return;
-    spots.push([...atBoardwalk(u, v), size, false] as number[]);
+    spots.push([...atBoardwalk(u, v), size, false]);
   }
 }

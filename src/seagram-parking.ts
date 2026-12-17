@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import type { Matrix4 } from "three";
 import { hPoint } from "./h-grade.ts";
 import { southGrade } from "./south-grade.ts";
@@ -12,7 +13,7 @@ const carPaint = [
   0, 0xe2e1db, 0x262729, 0x637186, 0xa6302c, 0xb7bdc2, 0x213445, 0x827e74,
 ];
 export function seagramBays() {
-  const sets: number[][][] = [[], []];
+  const sets: ParkedPose[][] = [[], []];
   function row(
     u: number,
     v: number,
@@ -117,7 +118,7 @@ export function seagramBays() {
 }
 
 export function fieldHouseBays() {
-  const sets: number[][][] = [[], []];
+  const sets: ParkedPose[][] = [[], []];
   for (const [u, v, a, m, paint] of [
     [888.122, 503.61, 0.222, 0, 2],
     [893.567, 502.47, 3.32, 0, 1],

@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import { axes, onPlan } from "./plan.ts";
 import { flight } from "./levels.ts";
 import { cafe, gallery, healthDoor, rampPoint } from "./health-levels.ts";
@@ -153,7 +154,7 @@ export const junction = [
   [35.156, -38.675],
   [32.087, -35.241],
 ];
-export const linkWall = [
+export const linkWall: Point[] = [
   [32.087, -35.241],
   [35.156, -38.675],
 ];

@@ -1,3 +1,4 @@
+import type { SeatChair } from "./room-seats.ts";
 // Collision centre lines in campus metres.
 // Each layer gives the low and high foot elevations, edge radius,
 // camera obstruction and chains of X/Z points in plan order.
@@ -473,7 +474,7 @@ export const rooms: [string, number, number, number, number, number][] = [
   ["Wellesley Court South · Lounge",62.9782,-46.7634,2.873,69.5282,-39.3844],
 ];
 // prettier-ignore
-export const chairs = [
+export const chairs: SeatChair[] = [
   [-6.2973,-130.5304,4.291,0,1],
   [-7.0593,-130.5304,4.291,0,0],
   [-14.2153,-130.4204,4.291,0,1],

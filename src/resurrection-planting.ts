@@ -1,5 +1,5 @@
 import type { Group, Object3D } from "three";
-import type { PoseRow, SceneMesh } from "./types.ts";
+import type { ParkedPose, SceneMesh } from "./types.ts";
 import type { World } from "./world.ts";
 import { lionsBeds } from "./lions-planting.ts";
 import { oldPostBeds } from "./old-post-planting.ts";
@@ -58,7 +58,7 @@ export function resurrectionPlanting(
   placeCopies: (
     world: World,
     model: { scene: Mesh },
-    poses: (null | number)[][] | PoseRow[],
+    poses: ParkedPose[],
     length: number,
     axis?: string,
     heightScale?: number,
@@ -66,7 +66,7 @@ export function resurrectionPlanting(
 ) {
   let seed = 1926;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const poses: Record<"j" | "b" | "r", (number | null)[][]> = {
+  const poses: Record<"j" | "b" | "r", ParkedPose[]> = {
     j: [],
     b: [],
     r: [],

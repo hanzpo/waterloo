@@ -1,3 +1,4 @@
+import type { CrossingSite } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { railLine } from "./rail.ts";
 import type { MeshStandardMaterial } from "three";
@@ -21,7 +22,7 @@ import {
 
 // The crossing is not normal to the track. The saw cuts, tapers and outer
 // edges are square to the walk. Only the flangeways follow the rails.
-export function crossingFrame([x, z, a, , , , skew = 0]: number[]) {
+export function crossingFrame([x, z, a, , , , skew = 0]: CrossingSite) {
   const c = Math.cos(a),
     s = Math.sin(a);
   return {
@@ -71,8 +72,8 @@ export function crossingDecks(
   red.color.set(0xb95e53);
   const iron = 0x704d34;
   for (const site of [...crossings, ...universitySites, ...lakeCrossings]) {
-    const [x, z, theta, width, span] = site as number[];
-    const { at, local } = crossingFrame(site as number[]);
+    const [x, z, theta, width, span] = site;
+    const { at, local } = crossingFrame(site);
     const base = lakeRailY(z) ?? eastGrade(x, z) ?? 0;
     const b = world.raised(base);
     const u = span / 2,
@@ -209,7 +210,7 @@ export function crossingDecks(
     if (
       site === e5Crossing ||
       site === plazaCrossing ||
-      lakeCrossings.includes(site as number[])
+      lakeCrossings.includes(site)
     ) {
       for (const s of [-1, 1]) {
         const [x, z] = at(s * (u - 0.862), 0);

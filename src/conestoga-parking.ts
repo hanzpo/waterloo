@@ -1,3 +1,4 @@
+import type { ParkedGroup } from "./types.ts";
 const bays = [
   [-1535, -15632, 2663],
   [-4270, -12804, 2653],
@@ -133,7 +134,7 @@ const bays = [
 ];
 
 export function conestogaParking(colors: number[]) {
-  const cars: { type: number; poses: number[][] }[] = [
+  const cars: ParkedGroup[] = [
     { type: 0, poses: [] },
     { type: 1, poses: [] },
   ];

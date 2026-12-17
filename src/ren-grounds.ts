@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import { collegeGrade } from "./college-grade.ts";
 import { axlePlane } from "./parking-grade.ts";
 
@@ -85,7 +86,7 @@ export const renisonTrees = [
 ];
 
 // prettier-ignore
-export const renisonShrubs = [
+export const renisonShrubs: ParkedPose[] = [
   [-342.335,91.506,4.194,1.088,1,2.686],
   [-342.932,91.972,1.535,0.914,1,2.687],
   [-343.695,92.571,3.266,0.687,1,2.688],
@@ -303,7 +304,7 @@ const paint = [
 function grade(x: number, z: number) {
   return collegeGrade(x, z) ?? 0;
 }
-export function renisonBays() {
+export function renisonBays(): ParkedPose[][] {
   return [saloon, utility].map((row) =>
     row.map(([x, z, a, body]) => {
       const { height, slope } = axlePlane(x, z, a, grade);

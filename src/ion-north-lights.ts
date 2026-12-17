@@ -240,7 +240,7 @@ export function northLamps(
   const gates = {
     bearinger: crossingEquipment(
       world,
-      [680.14, -1465.06, -0.63695, 25, 18, null!, 0.094],
+      [680.14, -1465.06, -0.63695, 25, 18, null, 0.094],
       [
         [-7.02, 5.73, 5.69],
         [5.65, -6.96, 6.92],
@@ -253,7 +253,7 @@ export function northLamps(
     ),
     trail: crossingEquipment(
       world,
-      [746.9, -1552.4, -0.695, 6, 24, null!, -0.81],
+      [746.9, -1552.4, -0.695, 6, 24, null, -0.81],
       [
         [-11.59, -2.71, 5.02],
         [12.36, -2.84, 4.73],
@@ -262,7 +262,7 @@ export function northLamps(
     ),
     oldAlbert: crossingEquipment(
       world,
-      [926.97, -1726.3, -0.87983, 8, 14, null!, 0.88],
+      [926.97, -1726.3, -0.87983, 8, 14, null, 0.88],
       [
         [-6.94, 3.57, 5.45],
         [7.39, -1.97, 6.11],

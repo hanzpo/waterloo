@@ -27,7 +27,7 @@ const door = (
   width: number,
   y: number,
   kind = "passage",
-  options: number | { swing?: number; internal?: boolean; hinge?: number } = {},
+  options: { swing?: number; internal?: boolean; hinge?: number } = {},
 ) => healthDoor("BMH", name, p, q, a, width, y, kind, options);
 const straight = (
   name: string,
@@ -107,7 +107,7 @@ export const matthewsOpenings = matthewsDoors.map(globalDoor);
 
 // Outline the common envelope from west to east. The two short
 // diagonal edges share vertices with the existing Hallman link.
-const [lhnA, lhnB] = linkWall.map((a) => inM(...(a as [number, number])));
+const [lhnA, lhnB] = linkWall.map((a) => inM(...a));
 const fCorner = [
   [52.122, -0.504],
   [54.02, -2.402],
