@@ -35,13 +35,7 @@ export const stcDoors: StcDoor[] = [],
     }[];
     face: string;
   }[] = [],
-  closedRooms: [
-    string | number,
-    number,
-    string | number,
-    number,
-    string | number,
-  ][] = [];
+  closedRooms: [string, number, number, number, number][] = [];
 // These are the same wall intervals removed from the Blender model.
 // Scalar stations are measured along world X or Z. On the diagonal
 // walls, the supplied point is projected onto the centre line.
