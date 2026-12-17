@@ -2,7 +2,7 @@ import type { Walls } from "./motion.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { onPlan } from "./plan.ts";
 import { planWalls, stairHeight } from "./plan-walk.ts";
-import { roomSeats } from "./room-seats.ts";
+import { roomSeats, type SeatChair } from "./room-seats.ts";
 import {
   rooms,
   entries,
@@ -104,7 +104,7 @@ const flatSeats = roomSeats(
 );
 const banks = new Map<
   string,
-  { row: number[][]; seat: ReturnType<typeof roomSeats> }
+  { row: SeatChair[]; seat: ReturnType<typeof roomSeats> }
 >();
 for (const [id, w, n, , e, s] of rooms.slice(5)) {
   const row = aisleSeats.filter(

@@ -1,3 +1,4 @@
+import type { SeatChair } from "./room-seats.ts";
 import type { flight } from "./levels.ts";
 // Room, west, north, floor, east and south walls in local metres.
 // prettier-ignore
@@ -36,7 +37,7 @@ export const offices: [string, number, number, number, number][] = [
 
 // End chairs, position, cushion height, facing and handedness.
 // prettier-ignore
-export const aisleSeats = [
+export const aisleSeats: SeatChair[] = [
   [11.694,12.209,4.448,0,1],
   [12.554,12.209,4.448,0,1],
   [11.694,13.527,4.448,3.1416,1],

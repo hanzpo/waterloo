@@ -1,3 +1,4 @@
+import type { SeatChair } from "./room-seats.ts";
 import type { flight } from "./levels.ts";
 // Village collision centre lines in campus metres.
 // Each layer gives the low and high foot elevations, edge radius,
@@ -500,7 +501,7 @@ export const rooms: [string, number, number, number, number, number][] = [
 ];
 
 // prettier-ignore
-export const chairs = [
+export const chairs: SeatChair[] = [
   [-441.4991,-255.915,1.241,0,0],
   [-439.0009,-255.915,1.241,0,1],
   [-441.4991,-254.365,1.241,3.1416,1],

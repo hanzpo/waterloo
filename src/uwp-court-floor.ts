@@ -1,6 +1,6 @@
 import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
-import { roomSeats } from "./room-seats.ts";
+import { roomSeats, type SeatChair } from "./room-seats.ts";
 import { towerFrame } from "./uwp-floor.ts";
 import * as north from "./uwp-walls.ts";
 import * as south from "./south-courts-walls.ts";
@@ -24,7 +24,7 @@ const pairs: [
       string,
     ][];
     rooms: Room[];
-    chairs: number[][];
+    chairs: SeatChair[];
     aprons: number[][];
     stairs: number[][];
   },

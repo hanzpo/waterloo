@@ -9,7 +9,7 @@ import * as south from "./revsouth-plan.ts";
 import { flight } from "./levels.ts";
 import { axes, onPlan } from "./plan.ts";
 import { planWalls, stairHeight } from "./plan-walk.ts";
-import { roomSeats } from "./room-seats.ts";
+import { roomSeats, type SeatChair } from "./room-seats.ts";
 
 // V1 was drawn in campus metres. All three REV exports use the same rotated
 // survey frame, even though their mesh origins differ for distance streaming.
@@ -22,7 +22,7 @@ interface Plan {
   landings: number[][];
   runs?: unknown;
   rooms: [string, number, number, number, number, number][];
-  chairs: number[][];
+  chairs: SeatChair[];
   labels: Label[];
   decks?: [y: number, ...ring: number[][]][];
 }
