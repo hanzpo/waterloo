@@ -128,8 +128,8 @@ for (const room of teachingRooms) {
   }
 }
 
-export const studyBay = {
-  tables: [] as Omit<StudyTable, "finish">[],
+export const studyBay: { tables: Omit<StudyTable, "finish">[] } = {
+  tables: [],
 };
 for (const [x, start] of [
   [-8.436, 19.834],

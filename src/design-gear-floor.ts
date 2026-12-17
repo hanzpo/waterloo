@@ -41,9 +41,9 @@ function rear(c: McSeat, distance: number, offset = 0) {
   ];
 }
 for (const c of gearSeats) rear(c, 0.674);
-export const commons = {
-  name: "E5/2108",
-  tables: [] as {
+export const commons: {
+  name: string;
+  tables: {
     x: number;
     z: number;
     w: number;
@@ -52,7 +52,10 @@ export const commons = {
     places: number;
     laptop: boolean;
     chairs: { x: number; z: number; yaw: number }[];
-  }[],
+  }[];
+} = {
+  name: "E5/2108",
+  tables: [],
 };
 function workbench(
   x: number,

@@ -190,8 +190,9 @@ function partBatch(
   const split = vegetation && full && n > 1;
   if (!source.boundingBox) source.computeBoundingBox();
   if (!source.boundingSphere) source.computeBoundingSphere();
-  const parts = ([near, far].filter(Boolean) as T.InstancedMesh[]).map(
-    (mesh) => {
+  const parts = [near, far]
+    .filter((m) => m !== null)
+    .map((mesh) => {
       mesh.boundingBox = source.boundingBox;
       mesh.boundingSphere = source.boundingSphere;
       const chosen = new Int32Array(n);
@@ -212,7 +213,7 @@ function partBatch(
         light.boundingSphere = mesh.boundingSphere;
         mesh.add(light);
       }
-      function install(target: T.Object3D | T.InstancedMesh) {
+      function install(target: T.InstancedMesh) {
         const slots = new Int32Array(n).fill(-1);
         let revision = 0;
         target.intersectsFrustum = function (frustum) {
@@ -239,12 +240,12 @@ function partBatch(
             if (slots[count] !== i) {
               slots[count] = i;
               changed = true;
-              (this as T.InstancedMesh).instanceMatrix.array.set(
+              this.instanceMatrix.array.set(
                 matrices.subarray(i * 16, i * 16 + 16),
                 count * 16,
               );
-              if ((this as T.InstancedMesh).instanceColor)
-                (this as T.InstancedMesh).instanceColor!.array.set(
+              if (this.instanceColor)
+                this.instanceColor.array.set(
                   colours!.subarray(i * 3, i * 3 + 3),
                   count * 3,
                 );
@@ -253,9 +254,8 @@ function partBatch(
           }
           this.count = count;
           if (changed) {
-            (this as T.InstancedMesh).instanceMatrix.needsUpdate = true;
-            if ((this as T.InstancedMesh).instanceColor)
-              (this as T.InstancedMesh).instanceColor!.needsUpdate = true;
+            this.instanceMatrix.needsUpdate = true;
+            if (this.instanceColor) this.instanceColor.needsUpdate = true;
           }
           return visible;
         };
@@ -279,8 +279,7 @@ function partBatch(
           pending = 0;
         },
       };
-    },
-  );
+    });
   function match(p: T.Vector3, range: number, first: number, shadow: number) {
     if (reduced) far!.geometry = reduced;
     for (let i = 0; i < n; i++) {
