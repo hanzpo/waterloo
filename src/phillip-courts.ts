@@ -123,7 +123,7 @@ export const cooperative = sunviewBank(
     ...residenceStations,
     ...terrace,
     { z: housingEnd, points: lot },
-  ].map((row) => lesterHousing(row!, false)),
+  ].map((row) => lesterHousing(row, false)),
 );
 
 export function housingGrade(x: number, z: number) {
