@@ -1,3 +1,4 @@
+import type { CrossingSite } from "./types.ts";
 import type { Vector3 } from "three";
 // Laurier–Waterloo Park island. Local s follows the tactile edge south from
 // the Seagram crossing, r points east towards the university parking lot.
@@ -24,7 +25,7 @@ export const parkBands = [
   [26.42, 28.62],
   [34.11, 35.99],
 ];
-export const parkCrossings = [
+export const parkCrossings: CrossingSite[] = [
   [
     ...parkPoint(-11.38),
     Math.atan2(parkSin, parkCos) - Math.atan(0.19),

@@ -1,3 +1,4 @@
+import type { CrossingSite } from "./types.ts";
 import type { Run } from "./ion.ts";
 import type { TrackLine } from "./rail.ts";
 import type { LineBus } from "./road-types.ts";
@@ -8,14 +9,10 @@ import { university } from "./university-rail.ts";
 import { crossingTimes } from "./track-gates.ts";
 import { gateTime, northArrival } from "./ion.ts";
 
-function crossing(
-  site: number[] | (string | number)[],
-  lines: TrackLine[],
-  span: number,
-) {
+function crossing(site: CrossingSite, lines: TrackLine[], span: number) {
   const [x, z, yaw] = site;
-  const s = Math.sin(yaw as number),
-    c = Math.cos(yaw as number);
+  const s = Math.sin(yaw),
+    c = Math.cos(yaw);
   const south = crossingTimes(site, lines[0]);
   const north = crossingTimes(site, lines[1])
     .reverse()
@@ -26,8 +23,8 @@ function crossing(
     return t >= first - 11.5 && t < last + 6.1;
   }
   return (bus: LineBus, clock: number, dx: number, dz: number) => {
-    const a = bus.x - (x as number),
-      b = bus.z - (z as number);
+    const a = bus.x - x,
+      b = bus.z - z;
     if (Math.abs(a) > 85 || Math.abs(b) > 58) return Infinity;
     const speed = dx * c - dz * s;
     if (Math.abs(speed) < 0.65) return Infinity;
@@ -35,8 +32,7 @@ function crossing(
     if (
       gap < -0.25 ||
       gap > 68 ||
-      Math.abs((a + gap * dx) * s + (b + gap * dz) * c) >
-        (site[3] as number) / 2 + 3
+      Math.abs((a + gap * dx) * s + (b + gap * dz) * c) > site[3] / 2 + 3
     )
       return Infinity;
     if (!closed(clock, south) && !closed(clock - northArrival, north))

@@ -1,7 +1,7 @@
 import type { Build } from "./build.ts";
 import type { Vector3 } from "three";
 import type { Player } from "./motion.ts";
-import type { Car } from "./types.ts";
+import type { Car, CrossingSite } from "./types.ts";
 import type { railLine } from "./rail.ts";
 import {
   BufferGeometry,
@@ -162,10 +162,10 @@ function timeAt(d: number, dwell: number) {
   return (a + c) / 2;
 }
 export function crossingTimes(
-  site: (string | number)[],
+  site: CrossingSite,
   line: ReturnType<typeof railLine>,
 ): [number, number] {
-  const { local } = crossingFrame(site as number[]);
+  const { local } = crossingFrame(site);
   const park = site[5] === "park",
     stop = park ? line.park : line.station,
     dwell = park ? parkDwell : undefined;
@@ -181,7 +181,7 @@ export function crossingTimes(
     return (a + c) * 0.5 - stop;
   }
   const half = halfLength;
-  const reach = (site[3] as number) * 0.5 + 1;
+  const reach = site[3] * 0.5 + 1;
   return [
     timeAt(edge(-reach) - half, dwell!),
     timeAt(edge(reach) + half, dwell!),
@@ -201,7 +201,7 @@ function nearPass(time: number, [first, last]: number[]) {
 // mechanism is left of the E5 stairs and right of the walk to the Plaza.
 // William Tutte Way has two separate traffic lanes. There is no road
 // barrier at the short walk off the south end of the island.
-const sites: [site: (string | number)[], spec: number[][]][] = [
+const sites: [site: CrossingSite, spec: number[][]][] = [
   [
     plazaSouth,
     [
@@ -270,13 +270,13 @@ const sites: [site: (string | number)[], spec: number[][]][] = [
 
 export function crossingEquipment(
   world: Build,
-  site: (string | number)[],
+  site: CrossingSite,
   spec: number[][],
   baseOf: (x: number, z: number) => number | undefined,
   tracks = 2,
 ) {
   const [x, z, a] = site;
-  const { at, local } = crossingFrame(site as number[]);
+  const { at, local } = crossingFrame(site);
   const lights = [0, 1].map(() => new MeshBasicMaterial({ color: 0x51101a }));
   const arms: {
     mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
@@ -302,12 +302,8 @@ export function crossingEquipment(
   assembly.name = "ION crossing";
   assembly.userData.center = assembly.position;
   assembly.userData.range = 178;
-  assembly.position.set(
-    x as number,
-    baseOf(x as number, z as number) ?? 0,
-    z as number,
-  );
-  assembly.rotation.y = a as number;
+  assembly.position.set(x, baseOf(x, z) ?? 0, z);
+  assembly.rotation.y = a;
   if (spec[0][2]) world.group.add(assembly);
   for (const [u, v, length, direction] of spec) {
     const side = Math.sign(u),
@@ -326,7 +322,7 @@ export function crossingEquipment(
       rx = 0,
     ) => {
       const [px, pz] = at(u + r, v + q);
-      b.box(px, y, pz, w, h, d, color, a as number, rx);
+      b.box(px, y, pz, w, h, d, color, a, rx);
     };
     const round = (
       r: number,
@@ -338,7 +334,7 @@ export function crossingEquipment(
       m?: MeshBasicMaterial,
     ) => {
       const [px, pz] = at(u + r, v + q);
-      b.pole(px, y, pz, d, w, c, a as number, 0, halfTurn / 2, m);
+      b.pole(px, y, pz, d, w, c, a, 0, halfTurn / 2, m);
     };
     b.pole(X, 1.89, Z, 0.112, 3.775, post);
     b.pole(X, 0.128, Z, 0.457, 0.263, 0x8f8e82);
@@ -383,7 +379,7 @@ export function crossingEquipment(
         pz,
         0.492,
         0.276,
-        (a as number) + (side * halfTurn) / 2,
+        a + (side * halfTurn) / 2,
         (g: CanvasRenderingContext2D, w: number, h: number) => {
           g.fillStyle = "#ecebe2";
           g.fillRect(0, 0, w, h);
@@ -406,7 +402,7 @@ export function crossingEquipment(
     if (!beams.has(length)) beams.set(length, beam(length));
     const mesh = new Mesh(beams.get(length), beamFinish);
     mesh.castShadow = mesh.receiveShadow = true;
-    const along = v + ((site[6] ?? 0) as number) * (u + heel);
+    const along = v + (site[6] ?? 0) * (u + heel);
     mesh.position.set(u + heel, base + 1.103 - assembly.position.y, along);
     const markers = new InstancedMesh(lens, lights[side === 1 ? 0 : 1], 6);
     let i = 0;
@@ -460,7 +456,7 @@ export function crossingEquipment(
       const [u, v] = local(player.x, player.z);
       const outside = Math.max(arms[0].u - u, u - arms[1].u);
       const clearance = 0.44 + arms[0].wall.r;
-      if (Math.abs(v) > (site[3] as number) / 2 + 0.8 || outside >= clearance)
+      if (Math.abs(v) > site[3] / 2 + 0.8 || outside >= clearance)
         exiting = false;
       else if (outside <= 0) exiting = true;
     }

@@ -68,7 +68,7 @@ export function railFenceRuns(
     ...universitySites,
     ...lakeCrossings,
     ...parkCrossings,
-  ].map((site) => ({ site, local: crossingFrame(site as number[]).local }));
+  ].map((site) => ({ site, local: crossingFrame(site).local }));
   const fixed = barriers(walls);
   const ends = fixed.flat();
   const runs: number[][][] = [];
@@ -140,8 +140,7 @@ export function railFenceRuns(
           sites.some(({ site, local }) => {
             const [u, v] = local(x, z);
             return (
-              Math.abs(u) < (site[4] as number) / 2 + 4 &&
-              Math.abs(v) < (site[3] as number) / 2 + 1.2
+              Math.abs(u) < site[4] / 2 + 4 && Math.abs(v) < site[3] / 2 + 1.2
             );
           }) ||
           near.some(([a, b]: number[][]) => cross(s.from, s.reach, a, b))

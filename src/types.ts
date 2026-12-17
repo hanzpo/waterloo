@@ -34,6 +34,16 @@ export type SceneMesh = Mesh<BufferGeometry, MeshStandardMaterial> &
 
 export type Point = [x: number, z: number];
 
+export type CrossingSite = [
+  x: number,
+  z: number,
+  angle: number,
+  width: number,
+  span: number,
+  kind?: string | null,
+  skew?: number,
+];
+
 export type BikePose = [
   x: number,
   z: number,

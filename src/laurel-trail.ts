@@ -1,3 +1,4 @@
+import type { CrossingSite } from "./types.ts";
 import type { ringPaving } from "./ring-paving.ts";
 import { textures as t, PI } from "./build.ts";
 import {
@@ -11,7 +12,10 @@ import { interpolate } from "./ring-paving.ts";
 
 // Use the corners of the actual sloping crossing tables. The four
 // approaches run on different bearings from the railway and each other.
-export function landing(site: number[], side: number): [number[], number[]] {
+export function landing(
+  site: CrossingSite,
+  side: number,
+): [number[], number[]] {
   const { at } = crossingFrame(site);
   const u = (side * site[4]) / 2;
   return [at(u, -site[3] / 2), at(u, site[3] / 2)];

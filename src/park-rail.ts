@@ -1,3 +1,4 @@
+import type { CrossingSite } from "./types.ts";
 import { CatmullRomCurve3, Vector3 } from "three";
 
 // The east running rail bends around the end of Silver Lake before
@@ -93,7 +94,7 @@ export function parkBallast(x: number, z: number) {
 }
 
 // Clear openings on both sides of the two crossings at the lake inlet.
-export const lakeCrossings = [
+export const lakeCrossings: CrossingSite[] = [
   [709.33, 979.01, 0.262, 4.11, 16.75],
   [743.23, 1065.45, 0.506, 4.41, 16.75],
 ];

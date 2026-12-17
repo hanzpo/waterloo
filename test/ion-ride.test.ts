@@ -452,7 +452,7 @@ test("Park crossings have a continuous raised deck up to both ramps and clear wa
     }
   }
   const [road] = parkCrossings;
-  const { at: locate } = crossingFrame(road as number[]);
+  const { at: locate } = crossingFrame(road);
   for (const dir of [-1, 1]) {
     const line = lines[dir > 0 ? 0 : 1];
     const [first, last] = crossingTimes(road, line);
