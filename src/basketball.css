@@ -258,7 +258,6 @@ dialog.bb-lobby {
   }
 }
 .bb-score,
-.bb-caption,
 .bb-banner,
 .bb-keys,
 .bb-meter {
@@ -308,17 +307,11 @@ dialog.bb-lobby {
 .bb-score.bb-solo .bb-team-1 {
   display: none;
 }
-.bb-caption,
 .bb-banner {
   background: #10161bea;
   color: white;
   border-radius: 5px;
-  padding: 4px 12px;
-  top: calc(var(--pad) + 51px);
-  font-size: 14px;
-}
-.bb-banner {
-  top: calc(var(--pad) + 87px);
+  top: calc(var(--pad) + 54px);
   font-size: 19px;
   font-weight: 600;
   padding: 6px 16px;
@@ -552,11 +545,8 @@ dialog.bb-lobby {
     padding: 0 7px;
     min-width: 40px;
   }
-  .bb-caption {
-    top: 52px;
-  }
   .bb-banner {
-    top: 82px;
+    top: 54px;
     font-size: 16px;
   }
 }

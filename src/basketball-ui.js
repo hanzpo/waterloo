@@ -268,12 +268,11 @@ export function scoreboard(me, action, release, menu) {
   <div class="bb-score">
     <div class="bb-team-0">${teams[0]} <b>0</b></div><strong>24</strong><div class="bb-team-1"><b>0</b> ${teams[1]}</div>
   </div>
-  <div class="bb-caption"></div>
   <div class="bb-banner" role="status" hidden></div>
   <div class="bb-meter" hidden><i></i><b></b></div>
   <div class="bb-keys"></div><div class="bb-touch"></div>`;
   hud.append(board);
-  const [score, caption, banner, meter, keys, touch] = board.children;
+  const [score, banner, meter, keys, touch] = board.children;
   const [gold, clock, blue] = score.children;
   const numbers = Array.from({ length: 5 }, () => {
     const mark = el("div", "bb-number");
@@ -359,12 +358,6 @@ export function scoreboard(me, action, release, menu) {
     label(blue.firstElementChild, frame.score[1]);
     label(clock, practice ? "Practice" : frame.clock);
     clock.classList.toggle("bb-short", !practice && frame.clock <= 5);
-    label(
-      caption,
-      practice
-        ? courtById.get(frame.court).name
-        : teams[player.team] + " #" + player.number,
-    );
     let word = frame.note;
     if (frame.phase === "end") word = teams[frame.side] + " wins";
     else if (frame.phase === "check" && !word)
