@@ -19,6 +19,14 @@ export const filler = [
   "Our team is small, so you'll wear many hats. Mostly mine.",
   "We just had a reorg. I'm not sure what team I'm on.",
   "The commute is fine. The parking is a different story.",
+  "We have standups every morning. Most of us sit.",
+  "Our values are on the wall. I think one of them is synergy.",
+  "The last person in this role got promoted. To a different company.",
+  "We're hybrid. You come in on the days nobody else does.",
+  "Lunch is a team thing. The team is usually just me.",
+  "We use the latest tools. The latest from 2009.",
+  "Our office has a nap pod. It's mostly used for storage.",
+  "Everyone here is very passionate. Some of it is about the thermostat.",
 ];
 
 export const nods = [
@@ -26,6 +34,8 @@ export const nods = [
   "Sound good?",
   "Still with me?",
   "Make sense so far?",
+  "You follow?",
+  "With me so far?",
 ];
 
 export const jokes = [
@@ -42,6 +52,7 @@ export const asks: [ask: string, reply: string][] = [
   ["Could you say something so I know your mic works?", "Testing, one, two."],
   ["Sorry, what was that?", "I said that sounds great."],
   ["Can you say your name for the notes?", "{name}."],
+  ["Any questions so far?", "No, that all sounds good."],
 ];
 
 export const noises = [
@@ -80,13 +91,26 @@ export const misses = {
     "Sorry, what is that noise?",
     "Is someone else there?",
     "I think your mic is picking something up.",
+    "Wow, that's loud. Anyway.",
   ],
   unmute: [
     "Hello? I'll take that as a yes.",
     "I think you're on mute. Never mind.",
+    "Did your connection drop? Okay.",
+    "I'll put that down as no comment.",
   ],
-  like: ["I'll take silence as a yes.", "Okay. Moving on, I guess."],
-  laugh: ["That was a joke.", "Tough crowd."],
+  like: [
+    "I'll take silence as a yes.",
+    "Okay. Moving on, I guess.",
+    "Hello? Are you still there?",
+    "No reaction. Noted.",
+  ],
+  laugh: [
+    "That was a joke.",
+    "Tough crowd.",
+    "I thought that one was funny.",
+    "Nobody ever laughs at that one.",
+  ],
 };
 
 export const interviewers = [

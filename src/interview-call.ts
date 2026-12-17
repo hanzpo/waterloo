@@ -13,7 +13,7 @@ import {
   popups,
 } from "./interview-lines.ts";
 import { accepted, funds, me } from "./my-account.ts";
-import { add, pick } from "./page.ts";
+import { add, shuffled } from "./page.ts";
 import { panel } from "./panel.ts";
 import { tone } from "./tones.ts";
 
@@ -136,6 +136,13 @@ function startCall(
   live: () => boolean,
   after: (saved: boolean) => void,
 ) {
+  // Each line comes up once in a call.
+  const decks = new Map<unknown[], unknown[]>();
+  const pick = <V>(list: V[]): V => {
+    let deck = decks.get(list) as V[] | undefined;
+    if (!deck?.length) decks.set(list, (deck = shuffled(list)));
+    return deck.pop()!;
+  };
   const started = performance.now(),
     self = me.name || "You",
     fill = (text: string) =>
@@ -311,7 +318,7 @@ function startCall(
         "laugh",
         "close",
       ].filter((need) => need !== last) as Need[];
-      last = pick(choices);
+      last = choices[Math.floor(Math.random() * choices.length)];
       await play(
         last,
         slowest - ((slowest - fastest) * i) / (interviewLength - 1),
