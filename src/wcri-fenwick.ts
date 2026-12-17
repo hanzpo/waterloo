@@ -141,7 +141,7 @@ function lower(b: Build) {
     [-194.041, false],
     [-192.493, true],
     [-190.922, true],
-  ] as [number, boolean][]) {
+  ] satisfies [number, boolean][]) {
     const sections = both
       ? [
           [654.299, 7.139],

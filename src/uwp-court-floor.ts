@@ -7,12 +7,23 @@ import * as south from "./south-courts-walls.ts";
 
 // The courtyard wings turn by quarter turns. The public plans and seat
 // rows have already been rotated onto the long axis of Grand Commons.
+type Room = [string, number, number, number, number, number];
 const pairs: [
   string,
   {
-    layers: (number | number[][])[][];
-    entries: (string | number)[][];
-    rooms: (string | number)[][];
+    layers: [number, number, number, number, number[][]][];
+    entries: [
+      string,
+      string,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      string,
+    ][];
+    rooms: Room[];
     chairs: number[][];
     aprons: number[][];
     stairs: number[][];
@@ -57,7 +68,7 @@ type Step = [
 const access: {
   covers: (x: number, z: number) => boolean;
   seat: ReturnType<typeof roomSeats>;
-  rooms: (string | number)[][];
+  rooms: Room[];
   aprons: number[][];
   steps: Step[];
 }[] = [];
@@ -71,29 +82,21 @@ for (const [building, plan, x0, z0, x1, z1] of pairs) {
             veneer: true,
             swing: -1,
             hinge: -1,
-            clear: (width as number) - 0.122,
+            clear: width - 0.122,
           }
         : {
             kind: "aluminium",
             hardware: 0xb8b8b1,
-            hinge: (name as string).startsWith("Wilmot Court") ? 1 : -1,
-            clear: (width as number) - 0.132,
+            hinge: name.startsWith("Wilmot Court") ? 1 : -1,
+            clear: width - 0.132,
           };
     doors.push({
-      ...towerFrame.door(
-        building,
-        u as number,
-        v as number,
-        angle as number,
-        width as number,
-        y as number,
-        !id,
-      ),
+      ...towerFrame.door(building, u, v, angle, width, y, !id),
       ...options,
       single: true,
-      name: name as string,
-      head: head as number,
-      court: id as string,
+      name: name,
+      head: head,
+      court: id,
     });
   }
   access.push({
@@ -130,16 +133,10 @@ export const courtArrivals = doors
     walkHeight: y,
   }));
 
-function roomAt(rooms: (string | number)[][], u: number, v: number) {
+function roomAt(rooms: Room[], u: number, v: number) {
   for (const room of rooms) {
     const [, west, north, , east, south] = room;
-    if (
-      u >= (west as number) &&
-      v >= (north as number) &&
-      u <= (east as number) &&
-      v <= (south as number)
-    )
-      return room;
+    if (u >= west && v >= north && u <= east && v <= south) return room;
   }
   return undefined;
 }
@@ -149,7 +146,7 @@ export function uwpCourtLevel(x: number, z: number) {
     if (!covers(x, z)) continue;
     const [u, v] = towerFrame.local(x, z);
     const room = roomAt(rooms, u, v);
-    if (room) return room[3] as number;
+    if (room) return room[3];
     for (const [l, n, r, s, a, b, across] of aprons) {
       if (u < l || v < n || u > r || v > s) continue;
       const t = across ? (u - l) / (r - l) : (v - n) / (s - n);
@@ -175,8 +172,7 @@ export function uwpCourtRoom(x: number, z: number, y: number) {
   for (const { covers, rooms } of access) {
     if (!covers(x, z)) continue;
     const room = roomAt(rooms, ...towerFrame.local(x, z));
-    if (room && Math.abs((room[3] as number) - y) < 1.12)
-      return "UW Place · " + room[0];
+    if (room && Math.abs(room[3] - y) < 1.12) return "UW Place · " + room[0];
   }
   return undefined;
 }

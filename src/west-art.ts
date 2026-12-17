@@ -193,11 +193,11 @@ function clinicWindow(g: CanvasRenderingContext2D, i: number) {
           [49, 68, 27, "#362221", "#c4886b"],
           [137, 79, 26, "#4d372c", "#da9a73"],
           [95, 108, 21, "#6b422a", "#e7a686"],
-        ] as [number, number, number, string, string][])
+        ] satisfies [number, number, number, string, string][])
       : ([
           [91, 66, 37, "#9f9b88", "#cc976e"],
           [161, 73, 32, "#453632", "#ebb591"],
-        ] as [number, number, number, string, string][])) {
+        ] satisfies [number, number, number, string, string][])) {
       g.save();
       g.translate(x, y);
       g.scale(r / 30, r / 30);
@@ -305,7 +305,7 @@ export function foodWindows(
     [6.859, "LUNCH"],
     [8.528, "SPECIALS"],
     [9.924, "HAKKA"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     panel(
       x,
       L + 1.879,
@@ -389,7 +389,7 @@ export function foodWindows(
     [64.284, H, "#b9ffb7"],
     [72.639, H, "#ff514a"],
     [80.242, H, "#f21521"],
-  ] as [number, number, string][])
+  ] satisfies [number, number, string][])
     panel(
       u,
       h + 2.313,

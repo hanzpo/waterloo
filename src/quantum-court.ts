@@ -20,7 +20,7 @@ const northPaving = (b: Build) => {
       if (j === 3 || (i === 5 && j < 3)) material = t.herring;
       if ((i === 5 && j > 3) || (i >= 2 && i <= 4 && j >= 5)) material = t.path;
       b.face(
-        p.map(([x, z]) => [x, northGrade(x, z), z]) as number[][],
+        p.map(([x, z]) => [x, northGrade(x, z)!, z]),
         material,
         p,
         [0, 2, 1, 0, 3, 2],

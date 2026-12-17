@@ -53,7 +53,7 @@ export const sites = {
         ["E", 1751.37, 181.98, 6.27, "regina"],
         ["S", 1745.3, 188.7, 5.82],
       ],
-    ] as [
+    ] satisfies [
       number[],
       [string, number, number, number, string?],
       [string, number, number, number, string?]?,
@@ -92,7 +92,7 @@ export const sites = {
         [2121.53, 191.81],
         ["E", 2121.08, 185.82, 6.32, "weber"],
       ],
-    ] as [
+    ] satisfies [
       number[],
       [string, number, number, number, string?],
       [string, number, number, number, string?]?,
@@ -134,6 +134,6 @@ export const sites = {
         [2461.85, 179.28],
         ["E", 2460.99, 173.89, 5.95, "marsland"],
       ],
-    ] as [number[], [string, number, number, number, string?]][],
+    ] satisfies [number[], [string, number, number, number, string?]][],
   },
 };

@@ -153,7 +153,7 @@ for (const [row, counts] of [
       [0, 0, 0, 0],
     ],
   ],
-] as [row: (typeof rows)[number], counts: number[][]][]) {
+] satisfies [row: (typeof rows)[number], counts: number[][]][]) {
   for (const [k, side] of [row.court, -row.court].entries()) {
     for (const [i, [, , u, h, v]] of row.bays.entries()) {
       if (row === rows[2] && k === 1) continue;

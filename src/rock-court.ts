@@ -75,14 +75,14 @@ function plank(
 ) {
   const w = 0.053,
     h = pool.deck + 0.432;
-  const corners = [
+  const corners: [number, number][] = [
     [-half, offset - w],
     [half, offset - w],
     [half, offset + w],
     [-half, offset + w],
   ];
   const vertex = (i: number, y: number): [number, number, number] => {
-    const [x, z] = point(...(corners[i] as [number, number]));
+    const [x, z] = point(...corners[i]);
     return [x, y, z];
   };
   b.face(

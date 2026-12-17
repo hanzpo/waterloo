@@ -97,15 +97,15 @@ export const terminalLight = (x: number, z: number) =>
 function twinLights(b: Build) {
   const metal = 0x494f52;
   for (const [, , x, z] of poles) {
-    const y = eastGrade(x, z);
-    b.pole(x, y! + 0.259, z, 0.522, 0.552, 0xadaaa0);
-    b.box(x, y! + 4.482, z, 0.144, 7.92, 0.144, metal);
-    b.box(x, y! + 8.281, z, 1.076, 0.087, 0.083, metal);
+    const y = eastGrade(x, z)!;
+    b.pole(x, y + 0.259, z, 0.522, 0.552, 0xadaaa0);
+    b.box(x, y + 4.482, z, 0.144, 7.92, 0.144, metal);
+    b.box(x, y + 8.281, z, 1.076, 0.087, 0.083, metal);
     for (const s of [-1, 1]) {
-      b.box(x + 0.686 * s, y! + 8.296, z, 0.468, 0.113, 0.314, metal);
-      b.box(x + 0.686 * s, y! + 8.229, z, 0.414, 0.028, 0.257, 0xe0d8ba);
+      b.box(x + 0.686 * s, y + 8.296, z, 0.468, 0.113, 0.314, metal);
+      b.box(x + 0.686 * s, y + 8.229, z, 0.414, 0.028, 0.257, 0xe0d8ba);
     }
-    b.walls.below(y! + 8.36).add([x, z], [x, z], 0.261);
+    b.walls.below(y + 8.36).add([x, z], [x, z], 0.261);
   }
 }
 

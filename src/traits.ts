@@ -102,7 +102,7 @@ export const swatches: Record<string, string[][] | [string, string | null][]> =
       ["Fuchsia", "#c82c78"],
       ["Cocoa", "#6e3730"],
       ["Onyx", "#231e26"],
-    ] as [string, string | null][],
+    ],
     fabric: [
       ["Original", null],
       ["Chestnut", "#693e32"],
@@ -124,7 +124,7 @@ export const swatches: Record<string, string[][] | [string, string | null][]> =
       ["Scarlet", "#ae2332"],
       ["Rose", "#ce8298"],
       ["Lilac", "#927cb1"],
-    ] as [string, string | null][],
+    ],
     pants: [
       ["Original", null],
       ["Black", "#242328"],
@@ -136,7 +136,7 @@ export const swatches: Record<string, string[][] | [string, string | null][]> =
       ["Slate", "#4b515a"],
       ["Moss", "#414d33"],
       ["Oxblood", "#652736"],
-    ] as [string, string | null][],
+    ],
     shoes: [
       ["Original", null],
       ["Black", "#27262a"],
@@ -148,7 +148,7 @@ export const swatches: Record<string, string[][] | [string, string | null][]> =
       ["Lilac", "#8564b4"],
       ["Cobalt", "#305dc0"],
       ["Jade", "#217469"],
-    ] as [string, string | null][],
+    ],
     tips: accents,
     shadow: [
       ["None", null],
@@ -161,7 +161,7 @@ export const swatches: Record<string, string[][] | [string, string | null][]> =
       ["Cobalt", "#1d4ba5"],
       ["Turquoise", "#147876"],
       ["Emerald", "#124728"],
-    ] as [string, string | null][],
+    ],
     hatColour: [
       ["Black", "#191b21"],
       ["Cream", "#e4daca"],
@@ -185,7 +185,7 @@ export const swatches: Record<string, string[][] | [string, string | null][]> =
       ["Sapphire", "#294d95"],
       ["Emerald", "#126856"],
       ["Pearl", "#e9dfce"],
-    ] as [string, string | null][],
+    ],
     accent: accents,
   };
 const width = ["Very narrow", "Narrow", "Default", "Wide", "Very wide"];

@@ -1,6 +1,6 @@
 import type { AisleSeat } from "./types.ts";
 import type { Walls } from "./motion.ts";
-import { axes, floorWalls } from "./plan.ts";
+import { axes, floorWalls, type Frame } from "./plan.ts";
 
 import { qLevels } from "./quantum-levels.ts";
 import { labSeatNear } from "./quantum-lab-floor.ts";
@@ -64,7 +64,19 @@ export function hallRise(room: (typeof qHalls)[number], x: number, z: number) {
 // movable desks are laid out in pairs of banks. The 02 room is shorter,
 // with a front corner return and its main leaf at the back of the right bank.
 // v runs towards the back of the room, u along the front wall.
-export const qSeminars = [
+interface Seminar {
+  name: string;
+  y: number;
+  frame: Frame;
+  half: number;
+  depth: number;
+  rows: number[];
+  banks: number[][];
+  chairsPerBank?: number;
+  lectern: [number, number];
+  entry: number[];
+}
+export const qSeminars: Seminar[] = [
   {
     name: "1506",
     y: g,
@@ -154,7 +166,7 @@ const leaf = (
     y: room.y,
     name: room.name,
     swing: facing ? 1 : -1,
-  }) as Leaf;
+  }) satisfies Leaf;
 export const qLectureDoors = [
   ...qHalls.flatMap((r) =>
     r.entries.map((s, i) => leaf(r, s, true, i ? -1 : 1)),
@@ -255,7 +267,7 @@ export function teachingWalls(walls: Walls, main: Walls, high: Walls) {
     for (const v of r.rows)
       for (const [left, right] of r.banks)
         w.rect((left + right) / 2, v + 0.173, right - left, 0.928, false);
-    w.rect(...(r.lectern as [number, number]), 0.93, 0.704, false);
+    w.rect(...r.lectern, 0.93, 0.704, false);
   }
 }
 

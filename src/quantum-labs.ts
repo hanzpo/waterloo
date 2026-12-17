@@ -1,4 +1,3 @@
-import type { World } from "./world.ts";
 import { Vector3 } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import { qLevels } from "./quantum-levels.ts";
@@ -433,24 +432,15 @@ function displayCase(b: Build, x: number, z: number, a: number, k: number) {
   put(-0.037, 0.417, 0.266, 0.103, 0.066, 0.019, aluminium);
   put(0, 0.068, 0.252, 0.171, 0.038, 0.015, k ? 0x1d6383 : 0x789692);
 }
-function room(
-  b: Build,
-  {
-    number,
-    l,
-    r,
-    n,
-    s,
-    lights,
-  }: {
-    number: number;
-    l: number;
-    r: number;
-    n: number;
-    s: number;
-    lights: number[];
-  },
-) {
+interface LabRoom {
+  number: number;
+  l: number;
+  r: number;
+  n: number;
+  s: number;
+  lights: [number, number];
+}
+function room(b: Build, { number, l, r, n, s, lights }: LabRoom) {
   const x = (l + r) / 2,
     z = (n + s) / 2;
   b.floor(
@@ -463,7 +453,7 @@ function room(
     two + 0.011,
     t.quartz,
   );
-  ceiling(b, x, z, r - l, s - n, ...(lights as [number, number]));
+  ceiling(b, x, z, r - l, s - n, ...lights);
   if (number < 2600) {
     b.box(x, two + 3.197, -9.352, r - l, 0.095, 0.723, 0xdedbd1);
     b.floor(
@@ -530,7 +520,7 @@ function room(
       break;
   }
 }
-const rooms = [
+const rooms: LabRoom[] = [
   { number: 2506, l: 4.819, r: 14.106, n: -16.552, s: -9.711, lights: [3, 3] },
   { number: 2507, l: 14.319, r: 20.268, n: -16.552, s: -9.711, lights: [2, 3] },
   { number: 2509, l: 20.511, r: 27.424, n: -16.552, s: -9.711, lights: [2, 3] },
@@ -615,10 +605,10 @@ function halls(b: Build) {
     );
   }
 }
-export function teachingLabs(world: World | Build) {
+export function teachingLabs(world: Build) {
   for (const r of rooms) {
     booth(
-      world as Build,
+      world,
       r.number,
       (r.l + r.r) / 2,
       two,
@@ -628,7 +618,7 @@ export function teachingLabs(world: World | Build) {
     );
   }
   booth(
-    world as Build,
+    world,
     "2853 · Laboratory entrances",
     17.669,
     two,
@@ -637,7 +627,7 @@ export function teachingLabs(world: World | Build) {
     laboratorySigns,
   );
   booth(
-    world as Build,
+    world,
     "1866 · Vending and the teaching corridor",
     20.771,
     one,

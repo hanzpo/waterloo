@@ -181,17 +181,17 @@ function teachingWalls(walls: Walls) {
   for (const { y, tables } of workBays) {
     const band = walls.between(y - 0.302, y + 1.399);
     for (const [x, z, w, d, a, type] of tables) {
-      const row = floorWalls(band, axes(x as number, z as number, a as number));
+      const row = floorWalls(band, axes(x, z, a));
       row.rect(
         0,
         0,
-        w as number,
-        (d as number) +
-          ((type === "hood" || type === "service"
+        w,
+        d +
+          (type === "hood" || type === "service"
             ? 0.116
             : type === "optics"
               ? 0.194
-              : 0.472) as number),
+              : 0.472),
       );
     }
   }

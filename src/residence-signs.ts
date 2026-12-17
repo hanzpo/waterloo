@@ -104,7 +104,7 @@ export function residenceSigns(b: Build) {
   for (const [f, y, label, number] of [
     [fergus, 8.464, "F E R G U S   H O U S E", "2 5 4"],
     [hespeler, 8.264, "H E S P E L E R   H O U S E", "2 5 2"],
-  ] as [Frame, number, string, string][]) {
+  ] satisfies [Frame, number, string, string][]) {
     const court = shopPanels(b, f, {}, y);
     court(
       0.066,

@@ -38,7 +38,7 @@ export function rtCommunityPlanting(spots: number[][], limit: number) {
     [-150.29, -1078.27, 0.81, true],
     [-150.48, -1055.61, 0.62, true],
     [-30.42, -983.91, 0.58],
-  ] as [number, number, number, boolean?][]) {
+  ] satisfies [number, number, number, boolean?][]) {
     if (spots.length >= limit) break;
     spots.push(tree as number[]);
   }

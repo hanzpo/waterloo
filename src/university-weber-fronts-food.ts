@@ -109,7 +109,7 @@ export function weberShops(lot: Lot) {
   for (const [f, a, b] of [
     [shops, 7.86, 18.48],
     [west, 0, 8.11],
-  ] as [Frontage, number, number][]) {
+  ] satisfies [Frontage, number, number][]) {
     f.box(
       a,
       b,

@@ -15,9 +15,7 @@ import { layers } from "./tatham-walls.ts";
 
 export const tcLevels = outline.map(([level]) => level);
 const [basement, main, second, third] = tcLevels;
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const seats = roomSeats("TC", rooms, aisleSeats);
 const inRange = (x: number, z: number) =>
   x >= 87.73 && x <= 110.6 && z >= 254.388 && z <= 345.93;

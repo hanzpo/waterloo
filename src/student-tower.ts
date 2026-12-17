@@ -227,7 +227,7 @@ export function stairTower(b: Build, walls: Walls) {
   for (const [layer, z, u, lo, hi, name] of [
     [ground, -31.262, -18.124, mainLevel, balcony, "1519"],
     [upper, -31.221, -17.713, balcony, lounge, "2508"],
-  ] as [
+  ] satisfies [
     ReturnType<typeof floorWalls>,
     number,
     number,
@@ -317,7 +317,7 @@ export function stairTower(b: Build, walls: Walls) {
   for (const [y, x, z, number] of [
     [balcony, -15.675, -27.308, "2804"],
     [lounge, -15.676, -27.337, "3801"],
-  ] as [number, number, number, string][]) {
+  ] satisfies [number, number, number, string][]) {
     b.box(x + 0.014, y + 1.144, z, 0.047, 2.288, 1.612, 0x343335);
     for (const s of [-1, 1]) {
       b.box(

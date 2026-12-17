@@ -219,7 +219,7 @@ export function terminalRoad(p: ReturnType<typeof ringPaving>) {
     [sw, -1],
     [en, 1],
     [es, -1],
-  ] as [number[][], number][])
+  ] satisfies [number[][], number][])
     curb(q, side);
   platform([
     [423.663, -196.301],

@@ -152,7 +152,7 @@ export function sortingStation(b: Build, x: number, z: number, a: number) {
         [0, "LANDFILL", "#373739"],
         [1, "CONTAINERS", "#35749b"],
         [2, "PAPER", "#ce9330"],
-      ] as [number, string, string][]) {
+      ] satisfies [number, string, string][]) {
         const x = (w * (i + 0.5)) / 3;
         g.fillStyle = c;
         g.fillRect(x - w * 0.153, 0, w * 0.306, h);

@@ -15,9 +15,7 @@ import { layers } from "./sch-walls.ts";
 
 export const schLevels = [-2.638, 1.02, 4.678];
 const [lower, main, upper] = schLevels;
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const inRange = (x: number, z: number) =>
   x >= 145.3 && x <= 215.75 && z >= 278.5 && z <= 341.56;
 const chairAt = roomSeats("SCH", rooms, aisleSeats);

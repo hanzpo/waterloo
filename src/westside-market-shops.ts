@@ -110,7 +110,7 @@ function courtyard(g: MarketKit) {
     [-25.36, -14.49, "cream"],
     [-14.49, -7.63, "marquee"],
     [-7.63, front, "solid"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     const f = face([l, south], [r, south]),
       w = f.length;
     if (r === front) f.panel(0, w, -0.06, 4.11, "solid");

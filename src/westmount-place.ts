@@ -515,7 +515,7 @@ function entrance(
   for (const [v, left] of [
     [22, true],
     [46.94, false],
-  ] as [number, boolean][]) {
+  ] satisfies [number, boolean][]) {
     const a = point(3.16, v),
       b = point(-1.74, v),
       c = point(-4.12, v);

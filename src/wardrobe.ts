@@ -164,7 +164,7 @@ export function fitOutfit(
   portrait?: BufferGeometry,
 ) {
   const opaque = (mesh: Mesh) => mesh.geometry.hasAttribute("_cloth");
-  const face = person.find(opaque),
+  const face = person.find(opaque)!,
     body = outfit.find(opaque)!;
   const vertices: Vertices = {
     position: [],
@@ -175,7 +175,7 @@ export function fitOutfit(
   };
   const triangles: number[] = [];
   const { ring: top } = skin(
-    portrait ?? face!.geometry,
+    portrait ?? face.geometry,
     true,
     vertices,
     triangles,
@@ -202,7 +202,7 @@ export function fitOutfit(
       low = bottom[j++].v;
     }
   }
-  const wearer = face!.clone(false),
+  const wearer = face.clone(false),
     clothes = body.clone(false);
   wearer.geometry = new BufferGeometry();
   for (const [name, values] of Object.entries(vertices)) {
@@ -210,7 +210,7 @@ export function fitOutfit(
       name === "skinIndex" ? Uint8BufferAttribute : Float32BufferAttribute;
     wearer.geometry.setAttribute(
       name,
-      new Attribute(values, face!.geometry.attributes[name].itemSize),
+      new Attribute(values, face.geometry.attributes[name].itemSize),
     );
   }
   wearer.geometry.setIndex(triangles);

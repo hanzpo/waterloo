@@ -8,7 +8,7 @@ import { parkPoint, parkSin, parkCos, parkDeck } from "./ion-park.ts";
 // Centre posts and spans from the 2018 point cloud. The two island posts
 // rise through the deck. Adjacent ones stand between the running lines,
 // leaving the view from either platform edge unobstructed.
-const posts = [
+const posts: [number, number, number, (true | "park")?][] = [
   [301.54, -312.66, 7.82],
   [299.99, -277.5, 7.93],
   [300.38, -242.14, 7.88],
@@ -59,7 +59,7 @@ export function overhead(b: Build, lines: ReturnType<typeof railLine>[]) {
   const zinc = 0x656961,
     strap = 0x3e403f;
   const masts: { r: number; p: number[] }[][] = [];
-  function add(x: number, z: number, h: number, platform?: string) {
+  function add(x: number, z: number, h: number, platform?: true | "park") {
     // Measured poles are in the centre strip. Reconcile the small
     // eastward displacement of the map's southern bend with this strip.
     const centre =
@@ -117,7 +117,7 @@ export function overhead(b: Build, lines: ReturnType<typeof railLine>[]) {
     const q = west.sample(distanceAt(west, p.z));
     add((p.x + q.x) / 2, p.z, 7.31);
   }
-  for (const p of posts) add(...(p as [number, number, number]));
+  for (const p of posts) add(...p);
   masts.sort((a, c) => a[0].p[2] - c[0].p[2]);
 
   for (const side of [0, 1]) {

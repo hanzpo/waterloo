@@ -242,7 +242,7 @@ export const uptownDoors = ([
   ["TownSquare", 1114.7614, 1427.6068, -3.573599, 0.16],
   ["TownSquare", 1119.1969, 1432.0832, -3.535081, 0.16],
   ["WillisWay", 1189.5291, 1618.6819, 0.517398, 0.16],
-] as [string, number, number, number, number][]).map(([building, x, z, angle, y]) => ({
+] satisfies [string, number, number, number, number][]).map(([building, x, z, angle, y]) => ({
   building, x, z, angle, y,
   kind: "shop",
   width: 2.03,

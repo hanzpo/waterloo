@@ -59,12 +59,18 @@ export function seminarRows(room: (typeof seminars)[number]) {
 // Each bank is centred on the outline of an island drawn on the plan.
 // Long teaching counters carry equipment between the work surfaces.
 // The microscope rooms instead have two short tables per island.
-function microscope(xs: number[]) {
+export type LabTable = [number, number, number, number, number, string];
+function microscope(xs: number[]): LabTable[] {
   return xs.flatMap((x) =>
     [49.11, 51.235, 55.224].map((z) => [x, z, 2.867, 1.661, 0, "optics"]),
   );
 }
-function counter(xs: number[], z: number, d: number, type = "island") {
+function counter(
+  xs: number[],
+  z: number,
+  d: number,
+  type = "island",
+): LabTable[] {
   return xs.map((x) => [x, z, d, 1.476, Math.PI / 2, type]);
 }
 function single(
@@ -121,7 +127,7 @@ export const labs = [
     tables: [
       [36.737, 64.04, 5.58, 1.571, 0, "island"],
       [36.737, 68.576, 5.58, 1.571, 0, "island"],
-    ] as [number, number, number, number, number, string][],
+    ] satisfies LabTable[],
   },
   {
     name: "4029",
@@ -142,10 +148,7 @@ export const labs = [
     tables: [
       [5.174, 61.385, 6.824, 0.71, 0, "service"],
       single(68.561, 4.722, 6.73),
-    ] as [
-      [number, number, number, number, number, string],
-      (string | number)[],
-    ],
+    ] satisfies LabTable[],
   },
   {
     name: "4018",
@@ -181,14 +184,9 @@ export const labs = [
     name: "5002",
     y: fifth,
     bounds: [19.843, 60.988, 32.525, 83.887],
-    tables: [66.073, 69.243, 72.406, 75.568, 78.739, 81.91].map((z) => [
-      26.16,
-      z,
-      7.612,
-      1.527,
-      0,
-      "hood",
-    ]),
+    tables: [66.073, 69.243, 72.406, 75.568, 78.739, 81.91].map(
+      (z): LabTable => [26.16, z, 7.612, 1.527, 0, "hood"],
+    ),
   },
 ];
 // Secondary banks and stores visible from the lab passages. The
@@ -202,7 +200,7 @@ export const fixtures = [
       [31.978, 66.267, 2.463, 0.668, Math.PI / 2, "service"],
       [39.116, 78.311, 2.347, 0.684, 0, "service"],
       [14.496, 66.397, 6.839, 0.758, Math.PI / 2, "service"],
-    ] as [number, number, number, number, number, string][],
+    ] satisfies LabTable[],
   },
   {
     y: fourth,
@@ -214,7 +212,7 @@ export const fixtures = [
       [1.437, 62.886, 2.214, 0.795, Math.PI / 2, "service"],
       [6.238, 70.624, 8.397, 0.748, 0, "service"],
       [26.307, 83.374, 4.101, 0.701, 0, "service"],
-    ] as [number, number, number, number, number, string][],
+    ] satisfies LabTable[],
   },
   {
     y: fifth,
@@ -225,7 +223,7 @@ export const fixtures = [
       [38.164, 79.664, 6.937, 0.776, Math.PI / 2, "service"],
       [35.61, 83.231, 3.913, 0.729, 0, "service"],
       [35.13, 65.504, 4.275, 0.781, 0, "service"],
-    ] as [number, number, number, number, number, string][],
+    ] satisfies LabTable[],
   },
 ];
 export const workBays = [...labs, ...fixtures];

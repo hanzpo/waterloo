@@ -3,12 +3,14 @@ import { axes, onPlan } from "./plan.ts";
 // Align u with the line of parked bikes and v down the steps toward D lot.
 // All the heights return to the surrounding campus grade at the far edges.
 export const rampFrame = axes(-29.18, 52.27, -0.421);
-export const apronCut = [
-  [-16, 0],
-  [11.6, 0],
-  [11.6, 16.84],
-  [-16, 16.84],
-].map((q) => rampFrame.point(...(q as [number])));
+export const apronCut = (
+  [
+    [-16, 0],
+    [11.6, 0],
+    [11.6, 16.84],
+    [-16, 16.84],
+  ] satisfies [number, number][]
+).map((q) => rampFrame.point(...q));
 export const stoneEdge = -2.032,
   stairEnd = 1.814;
 export const stairDepth = 1.512,

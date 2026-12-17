@@ -126,7 +126,7 @@ export function house(
     [d, e, 1],
     [e, h, 3],
     [h, a, 4],
-  ] as [number[], number[], number][]) {
+  ] satisfies [number[], number[], number][]) {
     if (p !== a) {
       const w = side(g, p, q, ledge, "red");
       if (w.length > 4.8) w.panel(1.32, 2.64, 5.45, 6.61, "sash", 0.031);
@@ -202,12 +202,12 @@ export function vip(g: FrontageMesh, detail: FrontageMesh, path: GroundSheet) {
           [0, 3.68, "ribs", "vipStair"],
           [3.68, 5.14, "smoked", "smoked"],
           [5.14, L, "vipRed", "vipRed"],
-        ] as [number, number, string, string][])
+        ] satisfies [number, number, string, string][])
       : ([
           [0, 8.29, "vipRed", "vipStair"],
           [8.29, 9.61, "red", "smoked"],
           [9.61, L, "vipSide", "vipPale"],
-        ] as [number, number, string, string][])) {
+        ] satisfies [number, number, string, string][])) {
       const wide = hi - lo > 6;
       f.bays(lo, hi, base, mid, wide ? 2 : 1, 2, low, 0, panes);
       f.bays(lo, hi, mid, roof - 3.06, wide ? 2 : 1, 3, high, 0, panes);
@@ -240,7 +240,7 @@ export function vip(g: FrontageMesh, detail: FrontageMesh, path: GroundSheet) {
     [m, n, 2],
     [n, p, 3],
     [p, a, 8],
-  ] as [number[], number[], number][]) {
+  ] satisfies [number[], number[], number][]) {
     const f = side(g, u, v, base, "plinth");
     if (count < 3)
       skin(f, 0, f.length, base, roof, count === 2 ? "red" : "pale");

@@ -431,8 +431,8 @@ export const studentDoors = (
       banks: 2,
     })),
     { ...path3.door("SLC", 16.124, 0, 0, 3.35, mainLevel), banks: 2 },
-  ] as StudentEntry[]
-).map((door): StudentDoor => ({
+  ] satisfies StudentEntry[]
+).map((door: StudentEntry): StudentDoor => ({
   ...door,
   clear: door.clear ?? door.width - 0.138,
   assist:
@@ -442,7 +442,7 @@ export const studentDoors = (
     ),
   ...(door.banks === 2 ? { post: 0.092 } : {}),
 }));
-const l = (...xz: number[]) => union.local(...(xz as [number, number]));
+const l = (...xz: [number, number]) => union.local(...xz);
 const northHalf = [
   [-20.18, -34.724],
   l(-63.06, -144.96),

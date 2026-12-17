@@ -88,7 +88,7 @@ function brickBlock(
     [b, c, columns, "small"],
     [c, d, Math.ceil(length / 3.75), "brick"],
     [d, a, columns, "small"],
-  ] as [number[], number[], number, string][]) {
+  ] satisfies [number[], number[], number, string][]) {
     const w = side(g, p, q, base, "stone");
     w.bays(0, w.length, base, top, n, floors, mat, 0, panes);
     if (p === c)
@@ -231,7 +231,7 @@ export function corner(
     [c, d, east, 6],
     [d, e, rear, 9],
     [e, a, west, 7],
-  ] as [number[], number[], Frontage, number][]) {
+  ] satisfies [number[], number[], Frontage, number][]) {
     const t = detail.face(u, v),
       pitch = f.length / n;
     f.bays(0, f.length, base, roof, n, 5, "loft", 0, panes);

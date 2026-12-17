@@ -9,7 +9,7 @@ import { collegeGrade } from "./college-grade.ts";
 // Height, spread, spacing and planting mix followed by each bed's centre
 // line in campus metres. The raised chapel bed carries the red euonymus.
 // prettier-ignore
-const beds = [
+const beds: [number, number, number, string, number[]][] = [
   [1.11,2.27,1.63,"bjj",[-583.05,105.67,-583.44,96.41,-582.44,88.51]],
   [1.66,2.49,1.09,"bj",[-582.46,89.67,-581.56,82.43,-578.55,80.45]],
   [1.93,2.61,1.28,"r",[-583.81,100.02,-583.95,92.51]],
@@ -66,34 +66,21 @@ export function resurrectionPlanting(
 ) {
   let seed = 1926;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const poses = {
-    j: [] as (number | null)[][],
-    b: [] as (number | null)[][],
-    r: [] as (number | null)[][],
+  const poses: Record<"j" | "b" | "r", (number | null)[][]> = {
+    j: [],
+    b: [],
+    r: [],
   };
   for (const [h, w, spacing, mix, path] of beds) {
-    for (let i = 2; i < (path as string).length; i += 2) {
-      const dx = (path as number[])[i] - (path as number[])[i - 2],
-        dz = (path as number[])[i + 1] - (path as number[])[i - 1];
-      const count = Math.max(
-        1,
-        Math.round(Math.hypot(dx, dz) / (spacing as number)),
-      );
+    for (let i = 2; i < path.length; i += 2) {
+      const dx = path[i] - path[i - 2],
+        dz = path[i + 1] - path[i - 1];
+      const count = Math.max(1, Math.round(Math.hypot(dx, dz) / spacing));
       for (let k = i === 2 ? 0 : 1; k <= count; k++) {
-        const x =
-          (path as number[])[i - 2] +
-          (dx * k) / count +
-          0.363 * (random() - 0.5);
-        const z =
-          (path as number[])[i - 1] +
-          (dz * k) / count +
-          0.363 * (random() - 0.5);
-        const kind = (mix as string)[
-          Math.floor(random() * (mix as string).length)
-        ];
-        const width =
-          (0.65 * (w as number) + 0.756 * (h as number)) *
-          (0.98 + 0.15 * random());
+        const x = path[i - 2] + (dx * k) / count + 0.363 * (random() - 0.5);
+        const z = path[i - 1] + (dz * k) / count + 0.363 * (random() - 0.5);
+        const kind = mix[Math.floor(random() * mix.length)];
+        const width = (0.65 * w + 0.756 * h) * (0.98 + 0.15 * random());
         poses[kind as keyof typeof poses].push([
           x,
           z,
@@ -111,19 +98,12 @@ export function resurrectionPlanting(
     ["j", 1.54, [0.94, 0.91, 0.89]],
     ["b", 1.23, [1.44, 1.19, 1.08]],
     ["r", 1.34, [3.577, 0.384, 0.683]],
-  ] as [string, number, number[]][]) {
+  ] satisfies ["j" | "b" | "r", number, [number, number, number]][]) {
     const material = (hazel.scene as SceneMesh).material.clone();
-    material.color.setRGB(...(rgb as [number, number, number]));
+    material.color.setRGB(...rgb);
     material.emissiveMap = material.map;
     material.emissive.copy(material.color).multiplyScalar(0.093);
     const foliage = new Mesh((hazel.scene as SceneMesh).geometry, material);
-    placeCopies(
-      world,
-      { scene: foliage },
-      poses[kind as keyof typeof poses],
-      1,
-      "z",
-      height,
-    );
+    placeCopies(world, { scene: foliage }, poses[kind], 1, "z", height);
   }
 }

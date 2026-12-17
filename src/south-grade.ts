@@ -164,7 +164,7 @@ function wrightCut(
     const edge = [[floor[i][0], north]];
     while (floor[i][1] > north) edge.push(floor[i++]);
     edge.push([floor[i][0], north]);
-    if (edge[0][0] > edge.at(-1)![0]) bank.draw(b, edge as number[][], t.path);
+    if (edge[0][0] > edge.at(-1)![0]) bank.draw(b, edge, t.path);
     else ring.splice(1, 0, ...edge);
   }
 }
@@ -227,9 +227,9 @@ export function southGround(b: Build, t: Record<string, MeshStandardMaterial>) {
     const outline =
       bank !== southBank && bank !== lotH
         ? bank.cut
-        : besideH(bank.cut as number[][], bank === lotH);
+        : besideH(bank.cut, bank === lotH);
     if (bank === southBank) {
-      wrightCut(bank, outline as number[][], b, t);
+      wrightCut(bank, outline, b, t);
       // Northern edge joins the Graduate House terrain at the old farm walk.
       outline.splice(
         1,
@@ -265,7 +265,7 @@ export function southGround(b: Build, t: Record<string, MeshStandardMaterial>) {
         : bank === lotH
           ? westStairs.cuts
           : [];
-    bank.draw(b, outline as number[][], t.grass, holes, -0.018);
+    bank.draw(b, outline, t.grass, holes, -0.018);
   }
   hGround(b, t.grass);
 }

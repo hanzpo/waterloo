@@ -329,7 +329,7 @@ export function southPlanting(
     [beds, 0.56],
     [shelterRow, 0.675],
     [receivingBank, 0.826],
-  ] as [number[][], number][]) {
+  ] satisfies [number[][], number][]) {
     const poses = bed.map(([u, v, w, yaw]): PoseRow => {
       const [x, z] = hPoint(u, v);
       return [x, z, yaw, w, null, southGrade(x, z)! - 0.087];

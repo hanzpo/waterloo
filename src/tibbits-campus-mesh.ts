@@ -110,7 +110,7 @@ export function campusMesh(group: Object3D, edges: Edge[]) {
     if (Math.abs(axis.y) > 0.98) h.set(1, 0, 0);
     const cross = new Vector3().crossVectors(axis, h).normalize();
     h.crossVectors(cross, axis);
-    const corners: (number | Point)[][] = [];
+    const corners: [Point, Point, number][] = [];
     for (let i = 0; i < 3; i++) {
       const t = (2 * Math.PI * i) / 3;
       const v = h
@@ -126,15 +126,7 @@ export function campusMesh(group: Object3D, edges: Edge[]) {
     for (let i = 0; i < 3; i++) {
       const [p, q, y] = corners[i],
         [s, t, dy] = corners[(i + 1) % 3];
-      mesh.quad(
-        p as number[],
-        s as number[],
-        t as number[],
-        q as number[],
-        [a[1] + (y as number), a[1] + (dy as number)],
-        [b[1] + (dy as number), b[1] + (y as number)],
-        skin,
-      );
+      mesh.quad(p, s, t, q, [a[1] + y, a[1] + dy], [b[1] + dy, b[1] + y], skin);
     }
   }
   return { ...mesh, face, side, cap, rect, boundary, shell, post, beam };

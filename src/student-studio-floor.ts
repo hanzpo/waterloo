@@ -2,10 +2,10 @@ import { axes } from "./plan.ts";
 
 // 1208 and 1212 share a folding partition. Both entrances turn with
 // the corridor, while the climbing centre faces straight down its end.
-const front = [-33.311, -203.036],
+const front: [number, number] = [-33.311, -203.036],
   back = [-35.705, -223.255];
 export const studioSide = axes(
-  ...(front as [number, number]),
+  ...front,
   Math.atan2(back[1] - front[1], front[0] - back[0]),
 );
 export const studioLength = Math.hypot(back[0] - front[0], back[1] - front[1]);
