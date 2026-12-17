@@ -232,7 +232,7 @@ export interface Steering {
   brake?: boolean | number;
   up?: number | boolean;
 }
-type Solid = { resolve(p: Body, r: number): unknown };
+export type Solid = { resolve(p: Body, r: number): unknown };
 const still: Steering = { x: 0, y: 0 };
 
 export class Player {

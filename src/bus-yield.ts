@@ -3,8 +3,7 @@ import type { Ahead, Bus, LineBus, Obstacle } from "./road-types.ts";
 // straight through a turn can strand the bus opposite an unobstructed lane.
 function preview(bus: LineBus) {
   const { x, z, angle, arc, length } = bus.line;
-  const poses = (bus.poses ??= []);
-  const distance = (bus.distances ??= []);
+  const { poses, distances: distance } = bus;
   // Give an express bus catching up to a queue its full braking distance.
   bus.reach = Math.max(56, 6 + (bus.v * bus.v) / 3.6);
   let n = 1;

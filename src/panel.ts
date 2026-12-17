@@ -6,7 +6,7 @@ import { releaseControls } from "./pads.ts";
 export const panel = $("panel") as HTMLDialogElement;
 
 export function close() {
-  game.basketball?.closing();
+  game.early("basketball")?.closing();
   panel.close();
   releaseControls();
   resumeLock();

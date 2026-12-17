@@ -30,10 +30,13 @@ export function installRoadSigns({
   models,
 }: Partial<LoadedCampus> & Pick<LoadedCampus, "buildings">) {
   const { world } = game;
-  const signs = (game.signs = breakableSigns(world, (sign, hit) => {
-    game.network.sign(hit);
-    clang(sign, hit[2]);
-  }));
+  const signs = game.set(
+    "signs",
+    breakableSigns(world, (sign, hit) => {
+      game.network.sign(hit);
+      clang(sign, hit[2]);
+    }),
+  );
   signs.register(world.group, {
     skip: shells && new Set<Object3D>(buildings),
   });

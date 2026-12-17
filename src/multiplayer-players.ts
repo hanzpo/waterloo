@@ -26,8 +26,11 @@ import {
 
 type PoseFn = ReturnType<typeof human>;
 
-// Another player as the server last described them.
-export interface Peer extends Omit<Player, "board"> {
+const body = () => ({ ...new Player() });
+
+// Another player as the server last described them: the data of a player,
+// without the methods.
+export interface Peer extends Omit<ReturnType<typeof body>, "board"> {
   name: string;
   samples: { at: number; data: PlayerState }[];
   zone: string | null;
@@ -68,13 +71,17 @@ const handsOf = (s: PlayerState) =>
   s.length === 12 && boardOf(s) < 0 ? s[11] : -1;
 const ridingOf = (s: PlayerState) => s[4] >= 3 && s[4] <= 7;
 
-export function newPeer(name: string) {
+export function newPeer(name: string): Peer {
   return {
-    ...new Player(),
+    ...body(),
     name,
     samples: [],
     zone: null,
-  } as unknown as Peer;
+    last: -Infinity,
+    board: false,
+    started: -Infinity,
+    shift: null,
+  };
 }
 
 export function hearState(peer: Peer, data: PlayerState, name?: string) {

@@ -116,7 +116,7 @@ export function separate(dt: number) {
 export function struck(knocked: boolean) {
   tone(knocked ? 70 : 120, knocked ? 0.35 : 0.12, 0.06, "triangle");
   if (knocked) notify("Knocked down");
-  game.walkers?.alarm(p.x, p.z, 10);
+  game.early("walkers")?.alarm(p.x, p.z, 10);
 }
 function takeHit(
   from: { x: number; z: number },

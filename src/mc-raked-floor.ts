@@ -29,7 +29,7 @@ const pair = (
 
 export interface Theatre {
   number: string;
-  tiered: boolean;
+  tiered: true;
   west: number;
   east: number;
   centre: number;
@@ -41,7 +41,7 @@ export interface Theatre {
   ends?: AisleSeat[];
 }
 
-export const theatres = [
+export const theatres: Theatre[] = [
   {
     number: "2065",
     tiered: true,
@@ -57,7 +57,7 @@ export const theatres = [
     left: 67.595,
     right: 77.67,
     booth: [70.422, 75.297],
-  } as Theatre,
+  },
   {
     number: "2066",
     tiered: true,
@@ -122,7 +122,7 @@ export function theatreAt(x: number, z: number, y: number) {
 const wingSlope = 0.488,
   yaw = Math.atan(wingSlope);
 const chairWidth = 0.545;
-export function theatreSeats(t: (typeof theatres)[number]) {
+export function theatreSeats(t: Theatre) {
   const list: McSeat[] = [];
   const a = t.left + aisleWidth,
     c = t.right - aisleWidth;

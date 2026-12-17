@@ -22,18 +22,18 @@ const stuckLimit = 30;
 const comfort = 2.6,
   hardest = 8.5;
 
-const kinds: Record<
-  string,
-  {
-    width: number;
-    cruise: number;
-    accel: number;
-    front: number;
-    rear: number;
-    height: number;
-    length?: number;
-  }
-> = {
+const paints = [0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc];
+
+interface Size {
+  width: number;
+  length: number;
+  height: number;
+  front: number;
+  rear: number;
+  cruise: number;
+  accel: number;
+}
+const kinds = {
   car: {
     width: 1.85,
     cruise: 10.5,
@@ -169,52 +169,64 @@ export function trafficPlan({
       })
       .filter(Boolean) as { u: number; half: number }[];
   const vehicles: LoopVehicle[] = [];
-  const add = (
-    kind: string,
+  const ready = (
+    { length, ...size }: Size,
     track: ReturnType<typeof lane>,
     table: ReturnType<typeof timetable>,
     phase: number,
-    length?: number,
-  ) =>
+  ) => ({
+    ...size,
+    length,
+    id: vehicles.length,
+    lane: track,
+    table,
+    phase,
+    x: 0,
+    z: 0,
+    angle: 0,
+    steer: 0,
+    open: 0,
+    hold: 0,
+    u: 0,
+    v: 0,
+    offset: 0,
+    travel: 0,
+    wait: 0,
+    stuck: 0,
+    gone: false,
+    dwell: 0,
+    served: false,
+    brake: false,
+    hard: false,
+    started: false,
+  });
+  function addCar(
+    track: ReturnType<typeof lane>,
+    table: ReturnType<typeof timetable>,
+    i: number,
+    late: number,
+    long: number,
+  ) {
+    const length = 4.62 + 0.16 * long;
     vehicles.push({
-      id: vehicles.length,
-      kind,
-      lane: track,
-      table,
-      phase,
-      length: length ?? kinds[kind].length,
-      ...kinds[kind],
-      u: 0,
-      v: 0,
-      offset: 0,
-      travel: 0,
-      wait: 0,
-      stuck: 0,
-      gone: false,
-      dwell: 0,
-      served: false,
-      brake: false,
-      hard: false,
-      started: false,
-    } as unknown as LoopVehicle);
-  for (let i = 0; i < cars; i++)
-    add(
-      "car",
-      ahead,
-      carTable,
-      ((i + 0.37) / cars) * carTable.lap,
-      4.62 + 0.16 * (i % 2),
-    );
-  for (let i = 0; i < cars; i++)
-    add(
-      "car",
-      back,
-      backTable,
-      ((i + 0.12) / cars) * backTable.lap,
-      4.62 + 0.16 * ((i + 1) % 2),
-    );
+      ...ready(
+        { ...kinds.car, length },
+        track,
+        table,
+        ((i + late) / cars) * table.lap,
+      ),
+      kind: "car",
+      paint: paints[vehicles.length % paints.length],
+      label: length > 4.7 ? "SUV" : "sedan",
+    });
+  }
+  for (let i = 0; i < cars; i++) addCar(ahead, carTable, i, 0.37, i % 2);
+  for (let i = 0; i < cars; i++) addCar(back, backTable, i, 0.12, (i + 1) % 2);
   for (let i = 0; i < buses; i++)
-    add("bus", ahead, busTable, (i / buses) * busTable.lap);
+    vehicles.push({
+      ...ready(kinds.bus, ahead, busTable, (i / buses) * busTable.lap),
+      kind: "bus",
+    });
 
   function settle(car: LoopVehicle, clock: number) {
     const s = car.table.sample(clock + car.phase);
