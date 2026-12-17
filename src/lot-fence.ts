@@ -481,12 +481,12 @@ export function lotFences(b: Build) {
   });
   const h = steel.height + 0.06;
   for (const run of icon)
-    for (const p of [...bays(run, steel.pitch).map(([a]) => a), run.at(-1)]) {
-      const y = ground(p!);
+    for (const p of [...bays(run, steel.pitch).map(([a]) => a), run.at(-1)!]) {
+      const y = ground(p);
       b.box(
-        p![0],
+        p[0],
         y + (h - 0.3) / 2,
-        p![1],
+        p[1],
         steel.post,
         h + 0.3,
         steel.post,
@@ -497,9 +497,9 @@ export function lotFences(b: Build) {
         t.zinc,
       );
       b.box(
-        p![0],
+        p[0],
         y + h + 0.01,
-        p![1],
+        p[1],
         steel.post + 0.016,
         0.02,
         steel.post + 0.016,
@@ -509,7 +509,7 @@ export function lotFences(b: Build) {
         0,
         t.zinc,
       );
-      b.walls.below(y + h).add(p!, p!, 0.05, false).top = h;
+      b.walls.below(y + h).add(p, p, 0.05, false).top = h;
     }
 }
 

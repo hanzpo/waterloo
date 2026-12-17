@@ -1,4 +1,3 @@
-import type { BufferGeometry } from "three";
 import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 import {
@@ -100,7 +99,7 @@ function details(
   const add = (g: T.BufferGeometry, region: number) =>
     items.push(attach(g, bones, region));
   const cut = cuts[t.hair][1];
-  const hair = cut && sculpt(get(cut)! as SceneMesh, t);
+  const hair = cut ? sculpt(get(cut)! as SceneMesh, t) : null;
   if (hair) {
     fitHair(hair, t);
     add(hair, 0);
@@ -118,7 +117,7 @@ function details(
     add(frames, 3);
     if (lenses) add(lenses, 4);
   }
-  headwear(t, low, add, hair as BufferGeometry | null);
+  headwear(t, low, add, hair);
   jewellery(head, t, low, add);
   return mergeGeometries(items);
 }

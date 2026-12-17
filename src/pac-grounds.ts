@@ -12,42 +12,44 @@ const { point, angle } = site;
 // One hole through the original campus lawn. It includes the occupied
 // lower storey, the incised lane to the pool and the two parking courts.
 // Keep the east edge just inside the Bike Centre's separate dock cut.
-export const pacCut = [
-  [-34.06, -40],
-  [-21.55, -40],
-  [-21.55, -59.82],
-  [-25.331, -59.82],
-  [-25.331, -70.723],
-  [-16.912, -70.723],
-  [-13.62, -70.723],
-  [-13.62, -75.18],
-  [17.98, -75.18],
-  [17.98, -49.014],
-  [20.624, -49.014],
-  [20.624, -40.06],
-  [38.01, -40.06],
-  [38.01, -34.51],
-  [51.24, -34.51],
-  [51.24, -28.51],
-  [59.54, -28.51],
-  [59.54, -19.95],
-  [55.3, -19.95],
-  [55.3, 21.36],
-  [54.104, 21.36],
-  [54.104, 55.105],
-  [35.555, 55.105],
-  [35.555, 87.7],
-  [-25.701, 87.7],
-  [-34.06, 65.175],
-  [-34.06, 19.04],
-  [-32.2, 19.04],
-  [-32.2, 8.633],
-  [-35.405, 8.633],
-  [-35.405, -7.524],
-  [-32.2, -7.524],
-  [-32.2, -18.03],
-  [-34.06, -18.03],
-].map((p) => point(...(p as [number])));
+export const pacCut = (
+  [
+    [-34.06, -40],
+    [-21.55, -40],
+    [-21.55, -59.82],
+    [-25.331, -59.82],
+    [-25.331, -70.723],
+    [-16.912, -70.723],
+    [-13.62, -70.723],
+    [-13.62, -75.18],
+    [17.98, -75.18],
+    [17.98, -49.014],
+    [20.624, -49.014],
+    [20.624, -40.06],
+    [38.01, -40.06],
+    [38.01, -34.51],
+    [51.24, -34.51],
+    [51.24, -28.51],
+    [59.54, -28.51],
+    [59.54, -19.95],
+    [55.3, -19.95],
+    [55.3, 21.36],
+    [54.104, 21.36],
+    [54.104, 55.105],
+    [35.555, 55.105],
+    [35.555, 87.7],
+    [-25.701, 87.7],
+    [-34.06, 65.175],
+    [-34.06, 19.04],
+    [-32.2, 19.04],
+    [-32.2, 8.633],
+    [-35.405, 8.633],
+    [-35.405, -7.524],
+    [-32.2, -7.524],
+    [-32.2, -18.03],
+    [-34.06, -18.03],
+  ] satisfies [number, number][]
+).map((p) => point(...p));
 
 // These map centrelines have been replaced by fitted walks, landings
 // and steps. A second flat strip would hover above the sunken paving.
@@ -88,20 +90,14 @@ interface Slope {
   h1: number;
   h2: number;
 }
-const panels: (
-    string | number | (number[] | [string | number, number, number])[]
-  )[][] = [],
+type Corner = [u: number, v: number, y: number];
+const panels: [material: string, tri: Corner[]][] = [],
   cells = new Map<number, Slope[]>();
 const bin = (x: number) => Math.floor(x / 8);
 const address = (u: number, v: number) => bin(u) * 64 + bin(v);
 
-function triangle(
-  a: number[] | [string | number, number, number],
-  b: number[],
-  c: number[],
-  material: string | number | null,
-) {
-  const [u, v, y] = a as number[];
+function triangle(a: Corner, b: Corner, c: Corner, material: string | null) {
+  const [u, v, y] = a;
   const x1 = b[0] - u,
     z1 = b[1] - v,
     x2 = c[0] - u,
@@ -125,13 +121,7 @@ function triangle(
   }
   if (material) panels.push([material, det > 0 ? [a, c, b] : [a, b, c]]);
 }
-function quad(
-  a: number[],
-  b: number[],
-  c: number[],
-  d: number[],
-  m: string | number | null,
-) {
+function quad(a: Corner, b: Corner, c: Corner, d: Corner, m: string | null) {
   triangle(a, b, c, m);
   triangle(c, d, a, m);
 }
@@ -140,7 +130,7 @@ function patch(
   r: number,
   t: number,
   b: number,
-  m: string | number | null,
+  m: string | null,
   nw: number,
   ne = nw,
   se = ne,
@@ -445,7 +435,7 @@ patch(-25.331, -19.673, -49.154, -47.388, turf, 3.57, 3.211, lobby, 3.561);
 patch(-19.673, -16.912, -58.108, -49.154, turf, 2.15, 1.516, 0.752, 0.752);
 const bend = 1.516 + ((2.324 - 1.516) * (59.82 - 58.108)) / (64.991 - 58.108);
 patch(-19.673, -16.912, -59.82, -58.108, turf, 2.74, bend, 1.516, 2.15);
-const poolBank = [
+const poolBank: Corner[] = [
   [-16.912, -75.18, 3.386],
   [-16.912, -70.723, 2.945],
   [-16.912, -64.991, 2.324],
@@ -551,11 +541,11 @@ quad(
 // Facing the climbing windows, the broad pool crossing fans out into
 // three walks. The higher branch runs north to BMH. The concrete strip
 // heading east meets the asphalt loop just before the first bollard.
-const corner = [17.98, -82.94, 3.077],
-  green = [17.98, -86.75, 2.988],
-  split = [25.838, -86.75, 3.006],
-  shoulder = [16.838, -91.294, outside + 0.037],
-  landing = [18.995, -92.627, outside + 0.037];
+const corner: Corner = [17.98, -82.94, 3.077],
+  green: Corner = [17.98, -86.75, 2.988],
+  split: Corner = [25.838, -86.75, 3.006],
+  shoulder: Corner = [16.838, -91.294, outside + 0.037],
+  landing: Corner = [18.995, -92.627, outside + 0.037];
 quad(
   [11.811, -82.94, outside],
   corner,
@@ -574,10 +564,10 @@ quad(
   split,
   turf,
 );
-const bridge = [22.23, -82.94, 3.019],
-  inside = [27.211, -82.94, 3.011],
-  apronCorner = [30.89, -82.94, 3.013],
-  bottom = [48.791, -82.94, outside + 0.039];
+const bridge: Corner = [22.23, -82.94, 3.019],
+  inside: Corner = [27.211, -82.94, 3.011],
+  apronCorner: Corner = [30.89, -82.94, 3.013],
+  bottom: Corner = [48.791, -82.94, outside + 0.039];
 quad(green, split, bridge, corner, paving);
 triangle(split, inside, bridge, paving);
 triangle(split, apronCorner, inside, paving);
@@ -585,9 +575,9 @@ quad(split, [48.791, -86.75, outside + 0.039], bottom, apronCorner, paving);
 quad(corner, bridge, [22.23, -77.695, 3.122], [17.98, -77.695, 3.228], paving);
 triangle(bridge, inside, [22.23, -77.695, 3.122], paving);
 triangle(inside, [29.92, -77.695, 3.167], [22.23, -77.695, 3.122], paving);
-const nib = [35.683, -73.143, outside + 0.059],
-  lawn = [37.81, -74.819, outside + 0.059],
-  fold = [33.539, -73.145, outside + 0.057];
+const nib: Corner = [35.683, -73.143, outside + 0.059],
+  lawn: Corner = [37.81, -74.819, outside + 0.059],
+  fold: Corner = [33.539, -73.145, outside + 0.057];
 quad(inside, apronCorner, lawn, nib, paving);
 quad(
   nib,
@@ -614,19 +604,13 @@ triangle([29.92, -75.18, 3.163], fold, [29.92, -69.869, 3.162], turf);
 export const pacVerges = panels
   .filter(
     ([m, tri]) =>
-      (m === turf &&
-        (tri as number[][]).some(
-          ([u, v]: number[]) => u < -44 || v <= -73.08,
-        )) ||
+      (m === turf && tri.some(([u, v]: number[]) => u < -44 || v <= -73.08)) ||
       ((m === road || m === concrete) &&
-        (tri as number[][]).some(
-          ([u, v]: number[]) => u < -38 && v <= -73.08,
-        )) ||
-      ((m === turf || m === paving) &&
-        (tri as number[][]).every(([, v]) => v >= 52.148)),
+        tri.some(([u, v]: number[]) => u < -38 && v <= -73.08)) ||
+      ((m === turf || m === paving) && tri.every(([, v]) => v >= 52.148)),
   )
   .map(([, tri]) =>
-    (tri as number[][]).map(([u, v, y]: number[]): [number, number, number] => [
+    tri.map(([u, v, y]: number[]): [number, number, number] => [
       ...point(u, v),
       y + parking,
     ]),
@@ -796,10 +780,7 @@ export function pacGrounds(
   northBench(b, data);
   for (const [material, points] of panels) {
     b.face(
-      (points as (number[] | [string | number, number, number])[]).map(
-        (q: number[] | [string | number, number, number]) =>
-          p3(...(q as [number, number, number])),
-      ),
+      points.map((q) => p3(...q)),
       tx[material as string],
       points as number[][],
       [0, 1, 2],
@@ -859,12 +840,8 @@ export function pacGrounds(
     forecourt.add(point(u, 54.241), point(u, 54.241), 0.315);
   for (const u of [24.684, 28.735, 32.756, 36.77, 40.778])
     forecourt.add(point(u, 51.116), point(u, 51.116), 0.043, false);
-  const wall = (...args: number[]) =>
-    retainingWall(
-      b,
-      tx,
-      ...(args as [number, number, number, number, number, number]),
-    );
+  const wall = (...args: [number, number, number, number, number, number]) =>
+    retainingWall(b, tx, ...args);
   const planter = [
     [49.137, 1.068],
     [53.459, 2.654],
@@ -994,10 +971,8 @@ export function pacGrounds(
       [-19.701, -39.142],
       [-19.701, -35.526],
     ],
-  ])
-    b.walls
-      .below(16.8)
-      .add(point(...(a as [number])), point(...(c as [number])), 0.073);
+  ] satisfies [number, number][][])
+    b.walls.below(16.8).add(point(...a), point(...c), 0.073);
   const [doorX, doorZ] = point(26.985, -48.239);
   b.sign(
     doorX,

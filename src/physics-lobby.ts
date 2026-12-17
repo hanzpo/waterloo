@@ -51,9 +51,9 @@ function chairBack() {
         dy = v * Math.sin(a),
         c = Math.cos(x * 2.1),
         s = Math.sin(x * 2.1);
-      const p = [x + c * dx - s * dy, y + s * dx + c * dy];
-      if (j === 0) hole.moveTo(...(p as [number, number]));
-      else hole.lineTo(...(p as [number, number]));
+      const p: [number, number] = [x + c * dx - s * dy, y + s * dx + c * dy];
+      if (j === 0) hole.moveTo(...p);
+      else hole.lineTo(...p);
     }
     back.holes.push(hole);
   }

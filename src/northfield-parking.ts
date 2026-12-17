@@ -25,8 +25,8 @@ const banks: [number, number, number[]][] = [
 ];
 
 export function northfieldParking(colors: number[]) {
-  const batches = [
-    { type: 0, poses: [] as number[][] },
+  const batches: { type: number; poses: number[][] }[] = [
+    { type: 0, poses: [] },
     { type: 1, poses: [] },
   ];
   const site = axes(...(lot.frame as [number, number, number]));
@@ -74,8 +74,8 @@ const occupied = [
 ];
 
 function northlandParking(site: Frame, colors: number[]) {
-  const batches = [
-    { type: 0, poses: [] as number[][] },
+  const batches: { type: number; poses: number[][] }[] = [
+    { type: 0, poses: [] },
     { type: 1, poses: [] },
   ];
   for (const [row, spaces] of occupied.entries()) {
