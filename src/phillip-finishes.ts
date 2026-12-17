@@ -89,7 +89,7 @@ function suiteLights() {
   });
 }
 
-const coats: Record<string, number[]> = {
+const coats: Record<string, [number, number, number]> = {
   "Warm white precast": [2.6, 2.45, 2.25],
   "Oat precast": [2.027, 1.809, 1.574],
   "Pier shadow": [1.47, 1.326, 1.184],
@@ -116,7 +116,7 @@ export function phillipFinish(o: SceneMesh, name: string) {
     o.material = m;
   } else if (coats[name]) {
     const m = textures.pebbled.clone();
-    m.color.setRGB(...(coats[name] as [number, number, number]));
+    m.color.setRGB(...coats[name]);
     m.normalScale.setScalar(0.097);
     m.roughness = 0.864;
     o.material = m;

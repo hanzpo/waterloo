@@ -15,17 +15,17 @@ function film(g: CanvasRenderingContext2D) {
     g.ellipse(x, y, rx, ry, 0, 0, 2 * PI);
     g.fill();
   }
-  function ribbon(fill: string, points: number[][]) {
+  function ribbon(fill: string, points: [number, number][]) {
     g.fillStyle = fill;
     g.beginPath();
-    g.moveTo(...(points[0] as [number, number]));
+    g.moveTo(...points[0]);
     for (const [x, y] of points.slice(1)) g.lineTo(x, y);
     g.closePath();
     g.fill();
   }
-  function line(points: number[][]) {
+  function line(points: [number, number][]) {
     g.beginPath();
-    g.moveTo(...(points[0] as [number, number]));
+    g.moveTo(...points[0]);
     for (const [x, y] of points.slice(1)) g.lineTo(x, y);
     g.stroke();
   }
