@@ -47,6 +47,7 @@ export function carSound(audio: AudioContext) {
     high.connect(highMix).connect(tone);
     tone.connect(gain).connect(out);
     let pull = 0;
+    let previous: Car | undefined;
     return (car: Car | null | undefined, volume: number, dt: number) => {
       const t = audio.currentTime;
       if (!car || volume < 0.001) {
@@ -54,14 +55,58 @@ export function carSound(audio: AudioContext) {
         return;
       }
       const turn = engineSpeed(car);
+      const layout = car.spec?.layout;
+      const electric = layout === "electric";
+      const ten = layout === "supercar";
+      if (car !== previous) {
+        previous = car;
+        pull = 0;
+        body.type = electric ? "sine" : "sawtooth";
+        low.type = electric ? "sine" : ten ? "triangle" : "square";
+        high.type = electric
+          ? "sine"
+          : layout === "sport"
+            ? "triangle"
+            : "sawtooth";
+        lowMix.gain.setTargetAtTime(
+          electric ? 0.25 : ten ? 0.68 : 0.55,
+          t,
+          0.04,
+        );
+        highMix.gain.setTargetAtTime(
+          ten ? 0.42 : electric ? 0.09 : 0.22,
+          t,
+          0.04,
+        );
+      }
       const load = car.brake ? 0 : clamp((car.load ?? 0) / 4, 0, 1);
       pull += (load - pull) * Math.min(1, dt * 9);
+      if (electric) {
+        const hz = 122 + 785 * turn;
+        body.frequency.setTargetAtTime(hz, t, 0.045);
+        low.frequency.setTargetAtTime(hz * 0.503, t, 0.045);
+        high.frequency.setTargetAtTime(hz * 2, t, 0.055);
+        tone.frequency.setTargetAtTime(hz * 1.4, t, 0.045);
+        gain.gain.setTargetAtTime(
+          volume *
+            Math.min(1, turn * 18) *
+            (0.004 + 0.008 * pull + (car.brake ? 0.002 : 0)),
+          t,
+          0.07,
+        );
+        return;
+      }
       // A damaged engine misses beats.
       const rough = 1 - 0.14 * (car.smoke ?? 0) * Math.random();
-      const pitch = (21 + 168 * turn) * rough;
+      const pitch =
+        (ten
+          ? 35 + 387 * turn
+          : layout === "sport"
+            ? 24 + 242 * turn
+            : 21 + 168 * turn) * rough;
       body.frequency.setTargetAtTime(pitch, t, 0.035);
       low.frequency.setTargetAtTime(pitch / 2, t, 0.035);
-      high.frequency.setTargetAtTime(pitch * 1.505, t, 0.035);
+      high.frequency.setTargetAtTime(pitch * (ten ? 2.003 : 1.505), t, 0.035);
       tone.frequency.setTargetAtTime(
         190 + 900 * turn + 1250 * pull * turn,
         t,

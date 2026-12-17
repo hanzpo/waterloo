@@ -32,7 +32,6 @@ const frames: Record<
 };
 
 function build(layout: string) {
-  const { floor, nose, top, half, well, high } = frames[layout];
   const soft: T.BufferGeometry[] = [],
     hard: T.BufferGeometry[] = [];
   const finish = (
@@ -111,6 +110,90 @@ function build(layout: string) {
       list,
     );
 
+  function assemble() {
+    const loose = mergeGeometries(soft);
+    const geometry = mergeGeometries([loose, mergeGeometries(hard)]);
+    return { geometry, bent: loose.attributes.position.count };
+  }
+
+  if (layout === "electric" || layout === "sport" || layout === "supercar") {
+    const mid = layout === "supercar";
+    const electric = layout === "electric";
+    const beam = mid ? 0.29 : 0.39;
+    const front = mid ? 1.83 : 2.01;
+    const rear = mid ? -1.99 : -2.1;
+    for (const z of [front, rear])
+      box(soft, cast, [1.28, 0.11, 0.064], [0, beam, z], [0, 0, 0], 10);
+    for (const side of [-1, 1]) {
+      for (const end of [-1, 1])
+        box(soft, iron, [0.08, 0.12, 0.96], [side * 0.46, beam, end * 1.48]);
+      box(soft, sheet, [0.055, 0.32, 0.82], [side * 0.53, 0.42, 1.42]);
+    }
+    box(
+      soft,
+      black,
+      [1.01, mid ? 0.17 : 0.28, 0.08],
+      [0, beam + 0.038, front - 0.07],
+    );
+    for (let i = 0; i < (mid ? 6 : 10); i++)
+      box(
+        soft,
+        cast,
+        [0.89, 0.009, 0.02],
+        [0, beam - 0.041 + i * 0.022, front - 0.022],
+      );
+    if (electric) {
+      box(hard, sheet, [1.31, 0.066, 2.11], [0, 0.194, 0]);
+      for (const z of [1.5, -1.37]) {
+        rod(hard, cast, 0.124, 0.43, [0, 0.34, z], "x", 12);
+        box(hard, plastic, [0.32, 0.091, 0.24], [0, 0.485, z]);
+        for (const x of [-0.139, -0.09])
+          hose(
+            hard,
+            0xdc5b21,
+            0.017,
+            [
+              [x, 0.478, z],
+              [x - 0.16, 0.422, z],
+              [x - 0.16, 0.23, z * 0.67],
+            ],
+            6,
+          );
+      }
+    } else {
+      const z = mid ? -1.38 : 1.361;
+      const count = mid ? 5 : 3;
+      block(hard, iron, [0.53, 0.33, 0.76], [0, 0.42, z]);
+      for (const side of [-1, 1]) {
+        block(hard, plastic, [0.216, 0.11, 0.68], [side * 0.169, 0.603, z]);
+        for (let i = 0; i < count; i++) {
+          const l = z + (i / (count - 1) - 0.5) * 0.535;
+          box(hard, bright, [0.144, 0.012, 0.034], [side * 0.167, 0.661, l]);
+          hose(
+            hard,
+            cast,
+            0.033,
+            [
+              [side * 0.25, 0.55, l],
+              [side * 0.362, 0.494, l],
+              [side * 0.356, 0.328, l],
+              [side * 0.32, 0.303, z - 0.34],
+            ],
+            5,
+          );
+        }
+      }
+    }
+    if (mid || electric)
+      block(
+        hard,
+        black,
+        [0.87, mid ? 0.15 : 0.113, 0.58],
+        [0, mid ? 0.42 : 0.61, 1.377],
+      );
+    return assemble();
+  }
+  const { floor, nose, top, half, well, high } = frames[layout];
   // Engine across the car, gearbox on the driver's side.
   const e = floor + 0.1 + high * 0.5,
     head = top - 0.1;
@@ -411,12 +494,7 @@ function build(layout: string) {
     box(soft, iron, [0.08, 0.09, 0.14], [x, beam, -2.1]);
   rod(soft, rust, 0.08, 0.46, [0.24, floor + 0.04, -1.8], "x", 10);
 
-  const join = (list: T.BufferGeometry[]) => mergeGeometries(list);
-  const loose = join(soft),
-    fixed = join(hard);
-  const bent = loose.attributes.position.count;
-  const geometry = join([loose, fixed]);
-  return { geometry, bent };
+  return assemble();
 }
 
 const made = new Map<string, { geometry: T.BufferGeometry; bent: number }>();

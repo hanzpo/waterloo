@@ -42,7 +42,8 @@ interface Standing {
   length: number;
   clearance: number;
   wheelbase: number;
-  mesh?: { radius: number } | null;
+  spec?: Car["spec"];
+  mesh?: { radius: number; axles?: Car["mesh"]["axles"] } | null;
 }
 export type Sample = (x: number, z: number, height: number) => number;
 type Touch = ReturnType<typeof touch>;
@@ -71,15 +72,21 @@ export function touch(
 ) {
   const s = Math.sin(angle),
     c = Math.cos(angle);
-  const r = tyre(car),
-    half = car.wheelbase / 2;
+  const half = car.wheelbase / 2;
+  const axles = car.spec && car.mesh?.axles;
+  const front = axles?.front,
+    rear = axles?.rear;
+  const offset = front && rear ? (front.z + rear.z) / 2 : 0;
+  const span = front && rear ? (front.x + rear.x) / 2 : track;
   const ground = (a: number, l: number) =>
     sample(x + c * a + s * l, z - s * a + c * l, car.y);
   let step = 0;
   const raw: number[] = [];
   const wheels = corners.map(([i, j]) => {
-    const a = i * track,
-      l = j * half;
+    const axle = j > 0 ? front : rear;
+    const a = i * (axle?.x ?? track),
+      l = offset + j * half,
+      r = axle?.y ?? tyre(car);
     const middle = ground(a, l),
       ahead = ground(a, l + 0.85 * r),
       behind = ground(a, l - 0.85 * r);
@@ -96,15 +103,18 @@ export function touch(
     return top;
   });
   const [lf, rf, lr, rr] = wheels;
+  const p = (lf + rf - lr - rr) / (4 * half);
   return {
     half,
+    offset,
+    span,
     wheels,
     raw,
     step,
     under: floor.map(([a, l]) => ground(a, l * car.length)),
-    h: (lf + rf + lr + rr) / 4,
-    p: (lf + rf - lr - rr) / (4 * half),
-    q: (rf + rr - lf - lr) / (4 * track),
+    h: (lf + rf + lr + rr) / 4 - p * offset,
+    p,
+    q: (rf + rr - lf - lr) / (4 * span),
     warp: Math.abs(lf + rr - lr - rf) / 4,
   };
 }
@@ -159,7 +169,8 @@ const sinks = (car: Standing, body: Plane, on: Touch, slack: number) => {
 const even = (body: Plane, on: Touch, slack: number) =>
   corners.every(
     ([i, j], k) =>
-      Math.abs(on.wheels[k] - at(body, i * track, j * on.half)) < slack,
+      Math.abs(on.wheels[k] - at(body, i * on.span, on.offset + j * on.half)) <
+      slack,
   );
 
 // How far the ground at a pose is past what the car can climb, coming from
@@ -171,7 +182,10 @@ export function excess(car: Car, body: CarBody, on: Touch, roll: number) {
   for (const [k, [i, j]] of corners.entries())
     most = Math.max(
       most,
-      on.raw[k] - at(body, i * track, j * on.half) - reach - 0.35 * roll,
+      on.raw[k] -
+        at(body, i * on.span, on.offset + j * on.half) -
+        reach -
+        0.35 * roll,
     );
   // A bumper stops at a step that is higher than the gap under it.
   for (let i = 0; i < 4; i++) {
@@ -198,7 +212,7 @@ export function settle(
   dt: number,
   speed = 0,
 ) {
-  const { half } = on;
+  const { half, span, offset } = on;
   const r = tyre(car);
   const slack = 0.02 + 0.6 * roll;
   const keep = (
@@ -222,7 +236,11 @@ export function settle(
         grade: grade(on),
         warp: on.warp,
         drop: corners.map(([i, j], k) =>
-          clamp(on.wheels[k] - at(next, i * track, j * half), -0.1, 0.12),
+          clamp(
+            on.wheels[k] - at(next, i * span, offset + j * half),
+            -0.1,
+            0.12,
+          ),
         ),
       },
     };
@@ -247,7 +265,9 @@ export function settle(
       at(next, a, l) + Math.max(0, gap - 0.1) + Math.min(gap, 0.1) * ease,
     ]);
   };
-  corners.forEach(([i, j], k) => hold(i * track, j * half, on.wheels[k], 22));
+  corners.forEach(([i, j], k) =>
+    hold(i * span, offset + j * half, on.wheels[k], 22),
+  );
   floor.forEach(([a, l], i) =>
     hold(a, l * car.length, on.under[i] - 0.45 * r, 90),
   );

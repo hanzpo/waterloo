@@ -77,6 +77,7 @@ interface Api {
   steering: number;
   wheelbase: number;
   radius: number;
+  axles: { front: Wheel; rear: Wheel };
   width: number;
   detail: (distance: number, mobile?: boolean) => void;
   update: (pose: Options) => void;
@@ -207,7 +208,7 @@ export function createCar(
     if (list === dents) return;
     dents = list!;
     seed = (id * 0.37) % 6.28;
-    bent = list?.length ? wear(list).wheels : null;
+    bent = list?.length ? wear(list, layout, api.axles).wheels : null;
     stale.fill(true);
     reshape();
   }
@@ -257,13 +258,14 @@ export function createCar(
     steering = steeringRotation(steer);
     if (handwheel) handwheel.quaternion.setFromAxisAngle(axis!, steering);
     const curve = Math.tan(steer) / wheelbase;
-    const roll = (travel - last) / radius;
+    const distance = travel - last;
     last = travel;
     for (const wheel of near.wheels) {
       const side = 1 - curve * wheel.x;
       const sweep = wheel.code[0] === "F" ? curve * wheelbase : 0;
       wheel.pivot.rotation.set(
-        (wheel.pivot.rotation.x + roll * Math.hypot(side, sweep)) %
+        (wheel.pivot.rotation.x +
+          (distance / wheel.y) * Math.hypot(side, sweep)) %
           (2 * Math.PI),
         Math.atan2(sweep, side) +
           (bent
@@ -326,6 +328,7 @@ export function createCar(
     },
     wheelbase,
     radius,
+    axles: { front: front!, rear: rear! },
     width: size.x * scale,
     detail,
     update,

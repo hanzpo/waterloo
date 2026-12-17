@@ -65,6 +65,7 @@ import { northBays } from "./north-bays.ts";
 import { terminalBays } from "./terminal-parking.ts";
 import { lotBCars } from "./lot-b.ts";
 import { bodyPaint, carFinish } from "./car-model.ts";
+import { rareCarAt, rareCars } from "./rare-cars.ts";
 import { setBikeModel } from "./bike-model.ts";
 import { axlePlane, parkOnSlope } from "./parking-grade.ts";
 import { parkCourt } from "./court-parking.ts";
@@ -245,11 +246,64 @@ export function placeCopies(
   distanceBatches(world, batch, bike ? "bike" : car ? "car" : "shrub");
   return batch;
 }
-function vehicles(world: World, model: GLTF, poses: PoseRow[], length: number) {
+export async function loadFurniture(load: (name: string) => Promise<GLTF>) {
+  const models = await Promise.all([
+    load("city-bicycle"),
+    load("family-sedan-v1"),
+    load("suv-v1"),
+    load("hazel-shrub"),
+    ...rareCars.map(({ layout }) =>
+      load(layout + "-v1").catch((error: unknown) => {
+        console.error("Unable to load " + layout, error);
+        return undefined;
+      }),
+    ),
+  ]);
+  return models.filter((model) => model !== undefined);
+}
+
+function parkBatch(
+  world: World,
+  model: GLTF,
+  poses: PoseRow[],
+  length: number,
+) {
   const batch = placeCopies(world, model, poses, length);
   world.fleet.register(model, poses as ParkedPose[], length, batch);
 }
 export function dress(world: World, models: GLTF[]) {
+  const variants = new Map(
+    models.map((model) => [model.scenes?.[2]?.userData.layout, model]),
+  );
+  // Split only the affected batches, in place. Registration order is the
+  // multiplayer car ID, including when a car is stolen or returned.
+  function vehicles(
+    world: World,
+    model: GLTF,
+    poses: PoseRow[],
+    length: number,
+  ) {
+    let start = 0;
+    for (let i = 0; i < poses.length; i++) {
+      const [x, z, angle, , , y, slope] = poses[i] as ParkedPose;
+      const choice = rareCarAt(x, z);
+      if (!choice) continue;
+      const { spec, paint } = choice;
+      const variant = variants.get(spec.layout);
+      if (!variant) continue;
+      if (start < i) parkBatch(world, model, poses.slice(start, i), length);
+      parkBatch(
+        world,
+        variant,
+        [[x, z, angle, 1, paint, y, slope]],
+        spec.length,
+      );
+      start = i + 1;
+    }
+    if (start === 0) parkBatch(world, model, poses, length);
+    else if (start < poses.length)
+      parkBatch(world, model, poses.slice(start), length);
+  }
   courtTransport(world, models, placeCopies, vehicles);
   const colors = [
     0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc, 0x233b53,
