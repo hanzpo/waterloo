@@ -15,6 +15,7 @@ import {
 import { accepted, funds, me } from "./my-account.ts";
 import { add, pick } from "./page.ts";
 import { panel } from "./panel.ts";
+import { tone } from "./tones.ts";
 
 type Need = "mute" | "unmute" | "like" | "laugh" | "close";
 type Act = "mic" | "like" | "laugh" | "close";
@@ -81,9 +82,54 @@ function control(parent: HTMLElement, className: string, label: string) {
   return el;
 }
 
+const keys: Record<string, Act> = {
+  KeyM: "mic",
+  KeyL: "like",
+  KeyH: "laugh",
+  KeyX: "close",
+};
+const tips: [icon: keyof typeof icons, text: string, key: string][] = [
+  ["micOff", "Mute when there's noise in your room", "M"],
+  ["mic", "Unmute when they ask you something", "M"],
+  ["like", "Like when they ask if it makes sense", "L"],
+  ["laugh", "Laugh when they laugh at their own joke", "H"],
+  ["close", "Close messages that pop up on your shared screen", "X"],
+];
+
+// The screen before the call says what can go wrong and how to fix it.
+export function joinCall(
+  call: HTMLElement,
+  job: Job,
+  host: string,
+  live: () => boolean,
+  after: (saved: boolean) => void,
+) {
+  call.replaceChildren();
+  const lobby = add(call, "div", "lobby");
+  add(lobby, "h2", "", "Interview: " + job.title);
+  add(lobby, "p", "with", job.org + " with " + host);
+  const card = add(lobby, "div", "tips");
+  add(card, "h3", "", "Interview tips");
+  add(
+    card,
+    "p",
+    "",
+    "Things will go wrong on this call. Fix each one before the bar runs out.",
+  );
+  const list = add(card, "ul");
+  for (const [name, text, key] of tips) {
+    const row = add(list, "li");
+    add(row, "span", "icon").innerHTML = icons[name];
+    add(row, "span", "", text);
+    add(row, "kbd", "", key);
+  }
+  add(lobby, "button", "join", "Join now").onclick = () =>
+    startCall(call, job, host, live, after);
+}
+
 // An online interview where things keep going wrong. The score is the number
 // of moments the player handled in time.
-export function joinCall(
+function startCall(
   call: HTMLElement,
   job: Job,
   host: string,
@@ -95,6 +141,7 @@ export function joinCall(
     fill = (text: string) =>
       text.replaceAll("{org}", job.org).replaceAll("{name}", self);
   let score = 0,
+    handled = 0,
     ended = false,
     muted = true,
     // The moment that waits for the player, with what settles it.
@@ -114,6 +161,8 @@ export function joinCall(
     time = add(bar, "span", "time", "00:00");
   add(bar, "span", "title", "Interview: " + job.title);
   add(bar, "span", "presenting", "You're presenting");
+  const pips = add(bar, "div", "pips");
+  for (let i = 0; i < interviewLength; i++) add(pips, "i");
   const controls = add(bar, "div", "controls"),
     likeButton = control(controls, "like", "Like"),
     laughButton = control(controls, "laugh", "Laugh"),
@@ -126,6 +175,7 @@ export function joinCall(
     mineMic = add(mine.label, "i"),
     toast = add(stage, "div", "toast");
   toast.hidden = true;
+  const timer = add(add(call, "div", "timer"), "i");
   const captions = add(call, "div", "captions");
 
   function setMuted(on: boolean) {
@@ -167,6 +217,13 @@ export function joinCall(
   laughButton.onclick = () => act("laugh");
   micButton.onclick = () => act("mic");
   leave.onclick = () => end();
+  const onKey = (e: KeyboardEvent) => {
+    if (!keys[e.code] || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!e.repeat) act(keys[e.code]);
+  };
+  addEventListener("keydown", onKey, true);
 
   const watch = setInterval(() => {
     if (!live() || !panel.open) return end();
@@ -179,9 +236,18 @@ export function joinCall(
       const settle = (right: boolean) => {
         if (open?.settle !== settle) return;
         open = null;
+        timer.parentElement!.classList.remove("on");
+        pips.children[handled++]?.classList.add(right ? "hit" : "miss");
+        tone(right ? 780 : 220, right ? 0.12 : 0.2, 0.03);
         done(right);
       };
       open = { need, settle };
+      timer.style.transition = "none";
+      timer.style.transform = "scaleX(1)";
+      timer.parentElement!.classList.add("on");
+      void timer.offsetWidth;
+      timer.style.transition = "transform " + time + "ms linear";
+      timer.style.transform = "scaleX(0)";
       later(time, () => settle(false));
     });
   }
@@ -262,6 +328,7 @@ export function joinCall(
     if (ended) return;
     ended = true;
     clearInterval(watch);
+    removeEventListener("keydown", onKey, true);
     for (const id of timers) clearTimeout(id);
     open = null;
     const length = clockText(performance.now() - started);
@@ -269,8 +336,16 @@ export function joinCall(
     const done = add(call, "div", "ended");
     add(done, "h3", "", "You left the meeting");
     add(done, "p", "", length);
+    done.append(pips);
+    add(done, "p", "", score + " of " + interviewLength + " handled");
     const saved = await accepted(funds.interview(job.id, score));
-    if (live()) after(saved);
+    if (!live()) return;
+    add(
+      done,
+      "button",
+      "join",
+      saved ? "Go to Rankings" : "Back to Interviews",
+    ).onclick = () => after(saved);
   }
 
   run();

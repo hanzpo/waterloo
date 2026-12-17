@@ -489,6 +489,115 @@
   font-size: 12px;
   font-weight: 600;
 }
+.works.call .pips {
+  display: flex;
+  gap: 4px;
+}
+.works.call .pips i {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #8a8a8a;
+  border-radius: 50%;
+}
+.works.call .pips .hit {
+  border-color: #92c353;
+  background: #92c353;
+}
+.works.call .pips .miss {
+  border-color: #c4314b;
+  background: #c4314b;
+}
+.works.call .timer {
+  height: 4px;
+  margin: 0 8px;
+  background: #333;
+  visibility: hidden;
+}
+.works.call .timer.on {
+  visibility: visible;
+}
+.works.call .timer i {
+  display: block;
+  height: 100%;
+  background: #7f85f5;
+  transform-origin: left;
+}
+.works.call .lobby {
+  width: min(560px, 100% - 32px);
+  margin: auto;
+  padding: 24px 0;
+}
+.works.call .lobby h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.works.call .with {
+  margin: 4px 0 18px;
+  color: #adadad;
+}
+.works.call .tips {
+  padding: 16px 18px;
+  border-radius: 6px;
+  background: #292929;
+}
+.works.call .tips h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.works.call .tips p {
+  margin: 0 0 12px;
+  color: #d6d6d6;
+}
+.works.call .tips ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.works.call .tips li {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+.works.call .tips .icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: #3d3d3d;
+}
+.works.call kbd {
+  min-width: 24px;
+  padding: 2px 6px;
+  border: 1px solid #5c5c5c;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+.works.call button.join {
+  margin: 18px 0 0 auto;
+  padding: 8px 22px;
+  border-radius: 4px;
+  background: #5b5fc7;
+  color: white;
+  font-weight: 600;
+}
+.works.call button.join:hover {
+  background: #4f52b2;
+}
+.works.call .ended .pips {
+  justify-content: center;
+  margin-top: 16px;
+}
+.works.call .ended .join {
+  margin: 18px auto 0;
+}
 .works.call .ended {
   margin: auto;
   text-align: center;
@@ -499,7 +608,7 @@
   font-weight: 600;
 }
 .works.call .ended p {
-  margin: 0;
+  margin: 6px 0 0;
   color: #adadad;
 }
 @media (max-width: 730px) {
@@ -509,5 +618,11 @@
   }
   .works.call .bar {
     justify-content: space-between;
+  }
+  .works.call .controls button {
+    min-width: 40px;
+  }
+  .works.call .controls button:not(.leave) span {
+    display: none;
   }
 }
