@@ -111,13 +111,7 @@ function outside(b: Build) {
   ] satisfies [number[], number[], number][]) {
     gradeRail(b, a, c, y, y);
     const inset = y === 0.839 ? Math.sign(145.428 - a[1]) * 0.02 : 0;
-    abutment(
-      b,
-      [(a as [number, number])[0], (a as [number, number])[1] + inset],
-      [c[0], c[1] + inset],
-      y,
-      y,
-    );
+    abutment(b, [a[0], a[1] + inset], [c[0], c[1] + inset], y, y);
   }
 }
 // The parking slab is drawn as part of B1. Exclude it from the field

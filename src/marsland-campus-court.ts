@@ -243,8 +243,8 @@ function verge(m: FrontageMesh, f: Frontage) {
     [-11.47, 22.79, 1.63, 1.77, 0.83],
     [-10.19, 28.58, 1.31, 1.84, 0.6],
     [-1.91, 33.77, 0.92, 1.18, 0.56],
-  ])
-    shrubs(m, ...(row as [number, number, number, number, number]));
+  ] satisfies [number, number, number, number, number][])
+    shrubs(m, ...row);
   hydrant(m, f, -12.51, 10.44);
   const board = m.face(point(-12.75, 9.15), point(-10.64, 9.86));
   board.box(0, board.length, 0, 0.43, -0.185, 0.165, "stone", "stone", true);

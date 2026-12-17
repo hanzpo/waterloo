@@ -12,13 +12,16 @@ function paint(g: CanvasRenderingContext2D, w: number, h: number) {
   const blue = "#20497c",
     black = "#333437",
     red = "#a1373c";
-  function stroke(colour: string, width: number, ...points: number[][]) {
+  function stroke(
+    colour: string,
+    width: number,
+    ...points: [number, number][]
+  ) {
     g.strokeStyle = colour;
     g.lineWidth = width;
     g.beginPath();
-    g.moveTo(...(points[0] as [number, number]));
-    for (let i = 1; i < points.length; i++)
-      g.lineTo(...(points[i] as [number, number]));
+    g.moveTo(...points[0]);
+    for (let i = 1; i < points.length; i++) g.lineTo(...points[i]);
     g.stroke();
   }
   function label(
@@ -54,8 +57,8 @@ function paint(g: CanvasRenderingContext2D, w: number, h: number) {
   }
 
   // 6029. A planar graph with two unsplit flows sharing one edge.
-  const a = [119, 94],
-    b = [204, 93];
+  const a: [number, number] = [119, 94],
+    b: [number, number] = [204, 93];
   stroke("#a9acacd1", 1.2, [52, 52], [117, 34], [203, 36], [265, 50]);
   stroke("#a9acacd1", 1.1, [55, 138], [118, 151], [204, 149], [267, 142]);
   stroke("#aaadadcb", 1.2, [117, 34], a, [118, 151]);

@@ -3,10 +3,8 @@ import { axlePlane } from "./parking-grade.ts";
 import { optGrade } from "./opt-site.ts";
 
 export function optBays() {
-  const parking = [
-    [] as [number, number, number, number, number, number, Matrix4][],
-    [],
-  ];
+  const parking: [number, number, number, number, number, number, Matrix4][][] =
+    [[], []];
   const colours = [
     0x5b6061, 0x38393d, 0xd8d9d6, 0x863f35, 0x9c9485, 0x364463, 0xb1b2b6,
     0xedeae4,

@@ -26,11 +26,7 @@ const nh = (
   width: number,
   y: number,
   kind = "glass",
-  extra: { assist?: boolean; swing: number; internal?: boolean } = {} as {
-    assist?: boolean;
-    swing: number;
-    internal?: boolean;
-  },
+  extra: { assist?: boolean; swing?: number; internal?: boolean } = {},
 ) => {
   const single = width < 1.425;
   return {

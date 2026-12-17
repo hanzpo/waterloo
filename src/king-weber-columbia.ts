@@ -417,11 +417,11 @@ export function columbiaPlace(main: WeberMesh, detail: FrontageMesh) {
 }
 
 export function bianca(main: WeberMesh, detail: FrontageMesh) {
-  const front = [
+  const front: [number[], number[]] = [
     [1797.4, -470],
     [1805.6, -494.45],
   ];
-  const f = main.face(...(front as [number[], number[]]));
+  const f = main.face(...front);
   const wall = [...front, [1785.8, -494.3], [1780.3, -470.4]];
   const eaves = [
     f.point(-1.04, 1.24),
