@@ -107,54 +107,12 @@ const finishes: Record<
   string,
   [string, number, number, number, number, number]
 > = {
-  "Tatham • ruby brick": ["brick", 1.17, 0.67, 0.61, 0.381, 0.816] satisfies [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-  "Tatham • pearl": ["terrazzo", 2.36, 2.68, 2.874, 0.038, 0.359] satisfies [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-  "Tatham • charcoal marl": [
-    "broadloom",
-    0.554,
-    0.606,
-    0.695,
-    0.121,
-    0.879,
-  ] satisfies [string, number, number, number, number, number],
-  "Tatham • rotary maple": [
-    "wood",
-    1.624,
-    1.783,
-    1.551,
-    0.126,
-    0.446,
-  ] satisfies [string, number, number, number, number, number],
-  "Tatham • grey gravel": [
-    "pebbled",
-    1.042,
-    1.237,
-    1.342,
-    0.423,
-    0.842,
-  ] satisfies [string, number, number, number, number, number],
-  "Tatham • precast": ["pebbled", 3.56, 4.01, 4.411, 0.118, 0.824] satisfies [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
+  "Tatham • ruby brick": ["brick", 1.17, 0.67, 0.61, 0.381, 0.816],
+  "Tatham • pearl": ["terrazzo", 2.36, 2.68, 2.874, 0.038, 0.359],
+  "Tatham • charcoal marl": ["broadloom", 0.554, 0.606, 0.695, 0.121, 0.879],
+  "Tatham • rotary maple": ["wood", 1.624, 1.783, 1.551, 0.126, 0.446],
+  "Tatham • grey gravel": ["pebbled", 1.042, 1.237, 1.342, 0.423, 0.842],
+  "Tatham • precast": ["pebbled", 3.56, 4.01, 4.411, 0.118, 0.824],
 };
 
 export function finishTatham(

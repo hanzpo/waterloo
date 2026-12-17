@@ -581,7 +581,7 @@ export function dress(world: World, models: GLTF[]) {
     [207.213, 7.239, PI - 0.031, 0xbfc7cb],
   ].map(([x, z, a, paint]) => {
     const { slope, height } = axlePlane(x, z, a, museumLaneGrade);
-    return [x, z, a, 0.986, paint, height + 0.033, slope] satisfies ParkedPose;
+    return [x, z, a, 0.986, paint, height + 0.033, slope];
   });
   vehicles(world, models[2], serviceBays, 4.76);
   northBays().forEach((p, i) =>
