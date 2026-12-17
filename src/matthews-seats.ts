@@ -266,7 +266,7 @@ for (const [room, x, z, n] of [
   ["1035B", 40.658, 33.721, 3],
   ["1035", 41.208, 25.811, 3],
   ["1035", 46.182, 25.942, 2],
-] as [string, number, number, number][]) {
+] satisfies [string, number, number, number][]) {
   const w = 1.182,
     d = 0.733 * n;
   studyTables.push({ x, z, w, d });

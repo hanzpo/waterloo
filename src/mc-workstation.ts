@@ -1,4 +1,4 @@
-import type { McSeat } from "./mc-room.ts";
+import type { DeskSeat } from "./mc-room.ts";
 // A computer in desk coordinates. The screen faces +Z. The keyboard slopes
 // towards the sitter, with separate key and number pads. The iMac tapers
 // from its glass rim to its rear housing above a bent aluminium foot.
@@ -360,17 +360,17 @@ export function chair(
 }
 export function computer(
   b: Build,
-  seat: McSeat,
+  seat: DeskSeat,
   mac: boolean,
   dual = false,
-  colour: number,
+  colour?: number,
 ) {
-  const a = seat.side! > 0 ? 0 : Math.PI;
+  const a = seat.side > 0 ? 0 : Math.PI;
   b.shape(
     mac ? aluminium : lcd,
-    seat.u! - (dual ? 0.28 * seat.side! : 0),
+    seat.u - (dual ? 0.28 * seat.side : 0),
     0.745,
-    seat.desk!,
+    seat.desk,
     1,
     1,
     1,
@@ -383,9 +383,9 @@ export function computer(
   if (dual)
     b.shape(
       auxiliary,
-      seat.u! + 0.28 * seat.side!,
+      seat.u + 0.28 * seat.side,
       0.745,
-      seat.desk!,
+      seat.desk,
       1,
       1,
       1,
@@ -395,5 +395,5 @@ export function computer(
       0,
       finish,
     );
-  chair(b, seat.u!, seat.v!, a, colour);
+  chair(b, seat.u, seat.v, a, colour);
 }

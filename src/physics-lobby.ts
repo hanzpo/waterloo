@@ -309,7 +309,7 @@ function vending(b: Build, collider: Walls) {
   for (const [z, w, h, isRed] of [
     [127.414, 1.107, 1.839, false],
     [128.597, 0.996, 2.013, true],
-  ] as [number, number, number, boolean][]) {
+  ] satisfies [number, number, number, boolean][]) {
     b.box(
       155.34,
       h * 0.5 + 0.047,

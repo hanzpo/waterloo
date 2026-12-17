@@ -60,7 +60,7 @@ export const phoDoors = (
   [
     ["PH", 12.463, 2.026],
     ["BM", 17.153, 1.184],
-  ] as [string, number, number][]
+  ] satisfies [string, number, number][]
 ).map(([id, u, w]) => ({
   ...pho.door(id, u, face, 0, w, diningLevel),
   u,

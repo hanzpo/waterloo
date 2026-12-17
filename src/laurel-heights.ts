@@ -263,7 +263,7 @@ function bay(f: Frontage) {
   for (const [y, name] of [
     [4.93, "ribbon"],
     [9, "ribbonB"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     const top = y + (y < 6 ? 1.62 : 1.59);
     f.panel(4.82, 6.21, y, top, "flashing");
     f.panel(6.21, 14.75, y, top, name);
@@ -638,6 +638,6 @@ export function laurelHeights(
   mesh.position.set(x0, 0, z0);
   mesh.rotation.y = laurelSchool.angle;
   for (const [x, z, u, v, ...range] of walls)
-    edges.push([...world([x, z]), ...world([u, v]), ...range] as Edge);
+    edges.push([...world([x, z]), ...world([u, v]), ...range] satisfies Edge);
   return { ...data, b: data.b.filter((row) => row !== block) };
 }

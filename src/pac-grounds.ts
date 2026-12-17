@@ -957,7 +957,7 @@ export function pacGrounds(
     [-22.6, -36.332, Math.PI, "PAC  North"],
     [-23.27, 37.998, 0, "PAC  West"],
     [26.482, 38.349, 0, "PAC  South"],
-  ] as [number, number, number, string][]) {
+  ] satisfies [number, number, number, string][]) {
     const [x, z] = point(u, v);
     b.sign(
       x,

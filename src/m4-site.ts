@@ -411,7 +411,7 @@ function campaign(g: CanvasRenderingContext2D, w: number, h: number) {
       [-0.37, -0.18, "#9a5544"],
       [0.05, -0.53, "#b97a43"],
       [0.36, -0.09, "#b16439"],
-    ] as [number, number, string][]) {
+    ] satisfies [number, number, string][]) {
       g.fillStyle = c;
       g.beginPath();
       g.arc(x + dx * r, y + dy * r, r * 0.684, 0, Math.PI * 2);

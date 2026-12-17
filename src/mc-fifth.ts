@@ -67,7 +67,7 @@ function tutteWay(b: Build) {
         [0, 2, 1, "#645769"],
         [1, 2, 1, "#716677"],
         [3, 2, 1, "#4e4759"],
-      ] as [number, number, number, string][]) {
+      ] satisfies [number, number, number, string][]) {
         g.fillStyle = c;
         g.fillRect(20 + i * 53, 259 + j * 53, 52 * n, 52 * n);
       }
@@ -148,7 +148,7 @@ function colloquium(h: ReturnType<typeof highHall>) {
   for (const [z, angle, names] of [
     [-14.618, PI, ["5419", "5421", "5423", "5427", "5429", "5431", "5433"]],
     [15.625, 0, ["5477", "5473", "5471", "5469", "5467", "5463", "5461"]],
-  ] as [number, number, string[]][])
+  ] satisfies [number, number, string[]][])
     zFace(
       z,
       -4.275,
@@ -428,7 +428,7 @@ function south(h: ReturnType<typeof highHall>) {
       ],
     ],
     [4.467, 7.057, []],
-  ] as [number, number, [number, string, number][]][])
+  ] satisfies [number, number, [number, string, number][]][])
     xFace(25.082, n, s, left, op);
   xFace(37.016, -17.565, -11.203, right);
   xFace(37.016, -9.714, 2.95, right, [[-5.649, "5229", 1]]);

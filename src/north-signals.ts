@@ -427,7 +427,7 @@ function lights(b: Build, poles: number[][]) {
     [northeast, -2.64, 0.017, 7.74],
     [west, 0.079, 3.088, 8.179],
     [east, 0.021, -3.299, 8.191],
-  ] as [number[], number, number, number][]) {
+  ] satisfies [number[], number, number, number][]) {
     const [x, z] = foot,
       u = x + dx,
       v = z + dz;

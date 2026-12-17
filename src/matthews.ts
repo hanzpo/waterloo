@@ -75,7 +75,7 @@ function slabs(b: Build) {
     for (const [f, u, h] of [
       [runs[0].back, runs[0].back.run, one],
       [runs.at(-1)!.out, 0, hallmanLevels[runs.length]],
-    ] as [Flight, number, number][]) {
+    ] satisfies [Flight, number, number][]) {
       const a = f.at(u, -f.width / 2),
         c = f.at(u, f.width / 2);
       b.line(a, c, h + 0.532, 0.093, 1.054, matching);
@@ -107,7 +107,7 @@ function landingWalls(b: Build, q: ReturnType<typeof partitions>, i: number) {
       i ? E : N,
     ],
     ["G", 59.004, 22.077, N],
-  ] as [string, number, number, number][]) {
+  ] satisfies [string, number, number, number][]) {
     sign(b, x, y + 2.771, z, a, "Stair " + letter + "    " + (i + 1), 0.933);
   }
   // Fire compartment doors are separate from the narrow stair lights.
@@ -216,7 +216,7 @@ function west(b: Build, q: ReturnType<typeof partitions>, i: number) {
       [16.212, -4.136, N, 1403],
       [21.287, -6.703, S, "1401A"],
       [26.644, -6.704, S, "1401B"],
-    ] as [number, number, number, number | string][])
+    ] satisfies [number, number, number, number | string][])
       notice(x, v, a, String(name));
     for (const [p, r, a, name] of [
       [4.278, -10.033, S, 1406],
@@ -280,7 +280,7 @@ function west(b: Build, q: ReturnType<typeof partitions>, i: number) {
       [2.698, "2406"],
       [5.554, "2403"],
       [8.542, "2405"],
-    ] as [number, string][])
+    ] satisfies [number, string][])
       office(b, 19.625, y, v, E, name);
   }
 }

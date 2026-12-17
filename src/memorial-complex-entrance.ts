@@ -80,7 +80,7 @@ function poles(g: MemorialKit) {
     [35, "ontario", 0.31],
     [42.3, "canada", 0.78],
     [49.62, "city", 1.42],
-  ] as [number, string, number][]) {
+  ] satisfies [number, string, number][]) {
     const x = 77.62;
     g.block(
       x - 0.065,

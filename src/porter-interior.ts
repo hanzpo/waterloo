@@ -150,7 +150,7 @@ export function journalGround(
     [entry, learning, 2.855],
     [sandbox, sand, 2.866],
     [sims, reading, 2.871],
-  ] as [number[][], MeshStandardMaterial, number][]) {
+  ] satisfies [number[][], MeshStandardMaterial, number][]) {
     b.floor(room, 0, finish);
     b.floor(room, height, tile, [], true);
   }

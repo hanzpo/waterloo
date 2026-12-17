@@ -124,10 +124,11 @@ export class Walls {
     const { x, z, dx, dz, r } = edge;
     eachCell(x, z, x + dx, z + dz, 1 + r, (key) => {
       const edges = this.cells.get(key);
-      const at = edges?.indexOf(edge) ?? -1;
+      if (!edges) return;
+      const at = edges.indexOf(edge);
       if (at < 0) return;
-      edges!.splice(at, 1);
-      if (!edges!.length) this.cells.delete(key);
+      edges.splice(at, 1);
+      if (!edges.length) this.cells.delete(key);
     });
   }
   // Put back an edge that was removed.

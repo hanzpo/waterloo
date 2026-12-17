@@ -29,7 +29,7 @@ for (const [part, xs, v, a, width, depth] of [
   ["AirBike", [-47.37, -46.12, -44.87], 10.219, PI, 0.691, 1.378],
   ["RowErg", [-70.087, -68.791], 8.899, PI, 0.624, 2.438],
   ["AirBike", [-64.684, -62.913], 2.768, 0, 0.689, 1.376],
-] as [string, number[], number, number, number, number][]) {
+] satisfies [string, number[], number, number, number, number][]) {
   for (const u of xs)
     conditioning.push({ part, u, v, angle: a, width, depth, y: cafe + 0.021 });
 }
@@ -41,7 +41,7 @@ for (const [part, u, v, angle, width, depth] of [
   ["ChestPress", -59.271, 6.938, PI / 2, 1.252, 1.661],
   ["ChestPress", -59.272, 9.174, PI / 2, 1.254, 1.661],
   ["FlatBench", -71.604, 3.605, PI / 2, 0.511, 1.413],
-] as [string, number, number, number, number, number][])
+] satisfies [string, number, number, number, number, number][])
   strengthTraining.push({ part, u, v, angle, width, depth, y: cafe + 0.021 });
 export function trainingEdges(walls: Walls) {
   const layer = walls.between(cafe - 0.215, cafe + 1.418);

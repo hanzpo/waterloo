@@ -87,7 +87,7 @@ export function princessStreet(g: FrontageMesh, f: Frontage, t: Frontage) {
     [14.54, 0.62, "movieC"],
     [16.06, 0.89, "movieD"],
     [17.5, 0.89, "movieA"],
-  ] as [number, number, string][])
+  ] satisfies [number, number, string][])
     f.panel(x, x + w, 0.72, 2.12, name, 0.057);
   for (const x of [12.54, 19.96, 24.92, 29.82]) {
     f.panel(x - 0.59, x + 0.59, 6.87, 8.65, "shutter", 0.034);

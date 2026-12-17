@@ -408,7 +408,7 @@ function walks(p: ReturnType<typeof ringPaving>) {
   [-38.182,1.869,4.214],[-17.172,4.193,1.052,true],[9.687,1.583,2.914],
   [24.454,1.742,7.409],[47.557,2.159,3.513,true],[88.47,6.602,.275],
   [135.74,1.734,17.536],
- ] as [number, number, number, boolean?][])link(1,z,w,d,both);
+ ] satisfies [number, number, number, boolean?][])link(1,z,w,d,both);
   // prettier-ignore
   for (const [z,w,d,both] of [
   [-372.73,1.74,10.05],[-354.62,2,9.04],[-338.84,1.84,9.64],
@@ -421,7 +421,7 @@ function walks(p: ReturnType<typeof ringPaving>) {
   [20.108,1.494,6.167],[26.895,3.79,6.082,true],[31.097,2.082,6.155],
   [51.89,1.978,8.734],[66.742,2.814,8.553],[99.314,1.941,7.533],
   [115.128,1.331,6.212],
- ] as [number, number, number, boolean?][])link(6,z,w,d,both);
+ ] satisfies [number, number, number, boolean?][])link(6,z,w,d,both);
   // The glass fronts at both Hickory corners meet a wide concrete walk.
   // Keep the planting beds outside the residential railings at 308.
   for (const [a, c, d, width] of [

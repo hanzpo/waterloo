@@ -135,7 +135,7 @@ function directoryPost(
   east: boolean,
 ) {
   const frame = axes(x, z, angle),
-    floor = eastGrade(x, z);
+    floor = eastGrade(x, z)!;
   const width = east ? 1.93 : 3.81;
   const headHeight = east ? 3.93 : 3.58;
   const lower = top - headHeight;
@@ -150,7 +150,7 @@ function directoryPost(
       return [X, y, Z];
     });
   }
-  const foot = corners(floor! - 0.3, 0.51, 0.34);
+  const foot = corners(floor - 0.3, 0.51, 0.34);
   const neck = corners(lower - 0.86, 0.54, 0.34);
   const shoulder = corners(lower + 0.04, width * 0.427, 0.365);
   for (const [a, c] of [
@@ -216,9 +216,9 @@ function directoryPost(
 function pathLamp(b: Build) {
   const x = 479.294,
     z = 73.323,
-    y = eastGrade(x, z);
-  b.pole(x, y! + 0.31, z, 0.412, 0.653, 0xc0ae93);
-  b.pole(x, (10.47 + y!) * 0.5, z, 0.119, 10.47 - y!, dark);
+    y = eastGrade(x, z)!;
+  b.pole(x, y + 0.31, z, 0.412, 0.653, 0xc0ae93);
+  b.pole(x, (10.47 + y) * 0.5, z, 0.119, 10.47 - y, dark);
   b.box(x + 0.236, 10.427, z, 0.674, 0.097, 0.248, dark);
   b.box(x + 0.316, 10.365, z, 0.433, 0.037, 0.204, 0xf8f0dc);
   b.walls.below(10.48).add([x, z], [x, z], 0.21);
@@ -227,7 +227,7 @@ function pathLamp(b: Build) {
     axes(x, z, Math.PI),
     0,
     0.081,
-    y! + 2.353,
+    y + 2.353,
     0.478,
     0.638,
     0.052,
@@ -239,12 +239,12 @@ function pathLamp(b: Build) {
 function lotLamp(b: Build) {
   const x = 510.876,
     z = 140.451,
-    y = eastGrade(x, z),
+    y = eastGrade(x, z)!,
     top = 16.238;
   const paint = 0x524336;
-  b.pole(x, y! + 0.511, z, 0.692, 1.122, 0xb7a894);
-  b.pole(x, y! + 1.103, z, 0.491, 0.146, 0x726454);
-  b.box(x, (top + y! + 1.03) * 0.5, z, 0.199, top - y! - 1.03, 0.199, paint);
+  b.pole(x, y + 0.511, z, 0.692, 1.122, 0xb7a894);
+  b.pole(x, y + 1.103, z, 0.491, 0.146, 0x726454);
+  b.box(x, (top + y + 1.03) * 0.5, z, 0.199, top - y - 1.03, 0.199, paint);
   for (const a of [0, Math.PI, -Math.PI / 2]) {
     const f = axes(x, z, a);
     const [u, v] = f.point(0.331, 0),
@@ -258,7 +258,7 @@ function lotLamp(b: Build) {
     axes(x, z, -0.251),
     0,
     0.127,
-    y! + 2.59,
+    y + 2.59,
     0.598,
     0.823,
     0.059,
@@ -272,7 +272,7 @@ function lotLamp(b: Build) {
 // lids and the other's shorter open face reveals a dark interior.
 function skip(b: Build, x: number, z: number, yaw: number, open: boolean) {
   const f = axes(x, z, yaw);
-  const y = eastGrade(x, z),
+  const y = eastGrade(x, z)!,
     green = 0x205034;
   function piece(
     u: number,
@@ -285,7 +285,7 @@ function skip(b: Build, x: number, z: number, yaw: number, open: boolean) {
     tilt = 0,
   ) {
     const [a, c] = f.point(u, v);
-    b.box(a, y! + h, c, w, height, d, col, yaw, tilt);
+    b.box(a, y + h, c, w, height, d, col, yaw, tilt);
   }
   const h = open ? 1.04 : 1.432;
   piece(0, 0, h / 2, 1.931, 1.391, h, green);
@@ -304,7 +304,7 @@ function skip(b: Build, x: number, z: number, yaw: number, open: boolean) {
     [1, 0.71],
     [-1, 0.71],
   ].map((a) => f.point(...(a as [number])));
-  b.walls.below(y! + h + 0.2).poly([...p, p[0]]);
+  b.walls.below(y + h + 0.2).poly([...p, p[0]]);
 }
 
 // The black-and-gold café blade is still visible from the service lane.

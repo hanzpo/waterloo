@@ -108,7 +108,7 @@ function outside(b: Build) {
     [[-55.26, 147.796], [-53.588, 147.796], 0.839],
     [[-0.009, 166.835], [1.639, 166.835], 1.677],
     [[1.639, 166.84], [1.639, 163.443], 1.677],
-  ] as [number[], number[], number][]) {
+  ] satisfies [number[], number[], number][]) {
     gradeRail(b, a, c, y, y);
     const inset = y === 0.839 ? Math.sign(145.428 - a[1]) * 0.02 : 0;
     abutment(
@@ -133,7 +133,7 @@ export function needlesGround(b: Build, data: Campus) {
     ...foundation.slice(2, -2),
     at(foundation.at(-2)!, foundation.at(-3)!),
   ];
-  yardFace(b, needlesCut as number[][], t.grass, [notch], -0.019);
+  yardFace(b, needlesCut, t.grass, [notch], -0.019);
   yardFace(
     b,
     [

@@ -200,7 +200,7 @@ function landings(
   for (const [f, s] of [
     [far, -dir * bank],
     [near, dir * bank],
-  ] as [Flight, number][]) {
+  ] satisfies [Flight, number][]) {
     const x = f.width * 0.5 * s;
     const p = f.at(0, x),
       q = f.at(f.run, x);

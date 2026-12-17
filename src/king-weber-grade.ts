@@ -51,7 +51,10 @@ export const slopes = toe.map((a, i) => {
     crest[next],
     crest[i],
     i === 5 ? "asphalt" : "grass",
-  ] as [...corners: [number[], number[], number[], number[]], finish: string];
+  ] satisfies [
+    ...corners: [number[], number[], number[], number[]],
+    finish: string,
+  ];
 });
 
 function cross(a: number[], b: number[], x: number, z: number) {

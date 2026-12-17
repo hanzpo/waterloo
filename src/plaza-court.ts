@@ -494,7 +494,7 @@ function pavementAtlas(p: ReturnType<typeof ringPaving>) {
       [60, "#807867"],
       [54, "#423f37"],
       [50, "#72695b"],
-    ] as [number, string][]) {
+    ] satisfies [number, string][]) {
       g.fillStyle = c;
       g.beginPath();
       g.arc(192, 64, r, 0, Math.PI * 2);

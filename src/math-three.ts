@@ -386,23 +386,21 @@ function perimeter(
         : null,
     ],
   ] as [number[], number, number, number[] | null][]) {
-    const open = (rooms as number[]).indexOf(2008);
-    for (let k = 0; k <= (rooms as number[]).length; k++) {
-      const Z = breaks
-        ? breaks[k]
-        : -236.914 + (k * 33.816) / (rooms as number[]).length;
+    const open = rooms.indexOf(2008);
+    for (let k = 0; k <= rooms.length; k++) {
+      const Z = breaks ? breaks[k] : -236.914 + (k * 33.816) / rooms.length;
       const side =
         a === W ? 123.399 : Z >= -221.33 && Z <= -211.82 ? 80.299 : 81.463;
       p.z(Z, Math.min(X, side), Math.max(X, side), white, 0.118);
-      if (k === (rooms as number[]).length || k === open) continue;
-      const r = (rooms as number[])[k],
+      if (k === rooms.length || k === open) continue;
+      const r = rooms[k],
         end = breaks
           ? breaks[k + 1]
-          : -236.914 + ((k + 1) * 33.816) / (rooms as number[]).length;
+          : -236.914 + ((k + 1) * 33.816) / rooms.length;
       p.x(X, Z, end);
       office(
         b,
-        (X as number) + 0.084 * Math.sin(a),
+        X + 0.084 * Math.sin(a),
         y,
         k % 2 ? Z + 0.813 : end - 0.83,
         a,

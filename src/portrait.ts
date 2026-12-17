@@ -178,9 +178,9 @@ export function dress(kit: T.Group) {
       return last.views;
     }
 
-    const source = person.find((o) => o.geometry.hasAttribute("_cloth"));
+    const source = person.find((o) => o.geometry.hasAttribute("_cloth"))!;
     const bones = ["head", "neck", "chest"].map((name) =>
-      source!.skeleton!.bones.findIndex((b) => b.name === name),
+      source.skeleton!.bones.findIndex((b) => b.name === name),
     );
     const get = (name: string) =>
       kit.getObjectByName((low ? "low_" : "") + name);
@@ -193,7 +193,7 @@ export function dress(kit: T.Group) {
       clothes.geometry.computeVertexNormals();
     }
     if (trimChanged) {
-      trim = source!.clone(false);
+      trim = source.clone(false);
       trim.geometry = details(get, t, bones, low, wearer.geometry);
       trim.material = (get("high-poly")! as SceneMesh).material;
     }

@@ -132,13 +132,13 @@ function tower(main: FrontageMesh, detail: FrontageMesh) {
           q = f.point(x, -1.72);
         const r = f.point(x + sign * 6.4, -1.72);
         main.wall(
-          ...((sign > 0 ? [q, p] : [p, q]) as [Point, Point]),
+          ...((sign > 0 ? [q, p] : [p, q]) satisfies [Point, Point]),
           lobby,
           first - 0.16,
           "flutes",
         );
         main.wall(
-          ...((sign > 0 ? [r, q] : [q, r]) as [Point, Point]),
+          ...((sign > 0 ? [r, q] : [q, r]) satisfies [Point, Point]),
           lobby,
           first - 0.16,
           "concrete",
@@ -469,7 +469,7 @@ export function bianca(main: WeberMesh, detail: FrontageMesh) {
   for (const [l, r, skin] of [
     [8.3, 17.36, "pizza"],
     [18.1, 24.65, "boutique"],
-  ] as [number, number, string][])
+  ] satisfies [number, number, string][])
     main.quad(
       f.point(l, 0.41),
       f.point(r, 0.41),

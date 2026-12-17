@@ -505,7 +505,7 @@ function row(m: ShoppingKit) {
     [75.55, "newtex", "display"],
     [79.86, "ninja", "blind"],
     [84.21, "domino", "cafe"],
-  ] as [number, string | null, string?][]) {
+  ] satisfies [number, string | null, string?][]) {
     shop(f, -end, -v, v < 38.62 ? -70.54 : -76.34, id!, pane!, 5.49);
     v = end;
   }

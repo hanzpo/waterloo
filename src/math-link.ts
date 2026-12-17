@@ -98,7 +98,7 @@ export const commonDoors = (
     ["3002 west", -8.173, -1],
     ["3001 east", 3.949, 1],
     ["3001 west", 11.435, -1],
-  ] as [string, number, number][]
+  ] satisfies [string, number, number][]
 ).map(([name, v, side]) => {
   const [x, z] = mcGrid.point(26.03, v);
   return {

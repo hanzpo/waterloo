@@ -189,7 +189,7 @@ export function warriorsRelief(b: Build) {
         [0.382, 0],
         [0.18, 0],
       ],
-    ] as [number, number[][]],
+    ] satisfies [number, number[][]],
     A: [
       1.052,
       [
@@ -209,7 +209,7 @@ export function warriorsRelief(b: Build) {
           [0.497, 0.708],
         ],
       ],
-    ] as [number, number[][], number[][][]],
+    ] satisfies [number, number[][], number[][][]],
     R: [
       1.02,
       [
@@ -237,7 +237,7 @@ export function warriorsRelief(b: Build) {
           [0.278, 0.837],
         ],
       ],
-    ] as [number, number[][], number[][][]],
+    ] satisfies [number, number[][], number[][][]],
     I: [
       0.363,
       [
@@ -246,7 +246,7 @@ export function warriorsRelief(b: Build) {
         [0.93, 1],
         [0.93, 0],
       ],
-    ] as [number, number[][]],
+    ] satisfies [number, number[][]],
     O: [
       1.023,
       [
@@ -305,7 +305,7 @@ export function warriorsRelief(b: Build) {
         [0.082, 0.071],
         [0, 0.168],
       ],
-    ] as [number, number[][]],
+    ] satisfies [number, number[][]],
   };
   const word = [..."WARRIORS"].map((ch) => letters[ch]);
   const total = word.reduce((w, [d]) => w + (d as number), 0) + 7 * 0.247;

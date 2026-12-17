@@ -41,7 +41,7 @@ function cork(b: Build) {
       [114, 229, 0.072, "#f3b88f", "CS 136"],
       [253, 212, -0.17, "#f7ede7", "CONSULTING"],
       [387, 267, -0.109, "#a29bc8", "CS 240"],
-    ] as [number, number, number, string, string][]) {
+    ] satisfies [number, number, number, string, string][]) {
       g.save();
       g.translate(x, y);
       g.rotate(a);
@@ -99,16 +99,16 @@ export function csCentre(world: World | Build) {
     b.contact(-0.155, v, 5.04, 3.947, 0.013);
   }
   for (const s of labSeats(r)) {
-    if (s.side! > 0) deskChair(b, s.u!, s.v!, true);
+    if (s.side > 0) deskChair(b, s.u, s.v, true);
     else {
-      b.box(s.u!, 0.448, s.v!, 0.421, 0.053, 0.421, graphite);
-      b.box(s.u!, 0.678, s.v! - 0.206, 0.416, 0.424, 0.041, 0x898985, 0, 0.114);
+      b.box(s.u, 0.448, s.v, 0.421, 0.053, 0.421, graphite);
+      b.box(s.u, 0.678, s.v - 0.206, 0.416, 0.424, 0.041, 0x898985, 0, 0.114);
       for (const i of [-1, 1])
         for (const j of [-1, 1])
           b.box(
-            s.u! + i * 0.177,
+            s.u + i * 0.177,
             0.23,
-            s.v! + j * 0.165,
+            s.v + j * 0.165,
             0.027,
             0.461,
             0.031,

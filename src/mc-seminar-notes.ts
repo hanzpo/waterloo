@@ -94,7 +94,7 @@ function paint(g: CanvasRenderingContext2D, w: number, h: number) {
   for (const [x, y, word] of [
     [102, 213, "K(s)"],
     [197, 212, "G(s)"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     stroke(
       blue,
       1.45,

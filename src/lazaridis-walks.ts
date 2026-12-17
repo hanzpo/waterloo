@@ -49,7 +49,16 @@ export function lazaridisWalks(
         p(-11.31, -17.32),
         gate(1, -1.14),
         p(-11.42, -31.65),
-      ] as [Point, number[], Point, Point, Point, Point, number[], Point],
+      ] satisfies [
+        Point,
+        number[],
+        Point,
+        Point,
+        Point,
+        Point,
+        number[],
+        Point,
+      ],
     },
     {
       points: [
@@ -61,7 +70,7 @@ export function lazaridisWalks(
         p(-0.22, -11.68),
         p(-1.26, -12.39),
         p(-1.26, -16.92),
-      ] as [Point, number[], Point, Point, Point, Point, Point, Point],
+      ] satisfies [Point, number[], Point, Point, Point, Point, Point, Point],
     },
     {
       points: [

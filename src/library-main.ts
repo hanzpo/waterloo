@@ -198,7 +198,7 @@ function welcome(b: Build, h: number) {
         [803, 268, -0.486, "#c78164"],
         [640, 108, -0.872, "#3d394c"],
         [548, 176, 0.58, "#31424f"],
-      ] as [number, number, number, string][]) {
+      ] satisfies [number, number, number, string][]) {
         g.save();
         g.translate(x, y);
         g.rotate(a);

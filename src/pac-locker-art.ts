@@ -20,7 +20,7 @@ export function lockerEnamel(
       [0.64, "#58524a"],
       [0.93, "#afa18d"],
       [1, "#302921"],
-    ] as [number, string][])
+    ] satisfies [number, string][])
       rim.addColorStop(at, colour);
     g.fillStyle = rim;
     g.fillRect(-18, -46, 36, 86);
@@ -38,7 +38,7 @@ export function lockerEnamel(
       [13.2, "#0c0c0e"],
       [11, rim],
       [8, "#282525"],
-    ] as [number, string | CanvasGradient][]) {
+    ] satisfies [number, string | CanvasGradient][]) {
       g.beginPath();
       g.arc(0, 9, radius, 0, Math.PI * 2);
       g.fillStyle = colour;
