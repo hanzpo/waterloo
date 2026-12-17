@@ -232,7 +232,8 @@ export function placeCopies(
       mesh.setMatrixAt(i, m);
       if (painted) mesh.setColorAt(i, new T.Color(poses[i][4] as number));
     });
-    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.castShadow = mat.name !== "light_cover";
+    mesh.receiveShadow = true;
     batch.add(mesh);
   }
   batch.userData.center = new T.Box3()

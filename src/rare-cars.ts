@@ -3,7 +3,7 @@ export const rareCars = [
   {
     layout: "electric",
     label: "electric sedan",
-    length: 4.695,
+    length: 4.724,
     paints: [0xe7e8e9, 0x3e4852, 0x9e1723, 0xf2f3f5],
     gears: [0, 42],
     launch: 8.85,
@@ -20,7 +20,7 @@ export const rareCars = [
   {
     layout: "sport",
     label: "sport sedan",
-    length: 4.71,
+    length: 4.72,
     paints: [0x154794, 0xb9bcc0, 0x932325, 0x272d36],
     gears: [0, 9.7, 15.8, 22, 27.9, 33.4, 38, 42, 49],
     launch: 5.9,

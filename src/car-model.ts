@@ -28,6 +28,15 @@ export function carFinish(source: T.MeshStandardMaterial, paint = 0xffffff) {
     mat.metalness = lens ? 0.27 : 0.58;
     mat.roughness = lens ? 0.23 : 0.19;
   }
+  if (mat.name === "light_cover") {
+    mat.transparent = true;
+    mat.depthWrite = false;
+    mat.forceSinglePass = true;
+  }
+  if (mat.name === "light_front") {
+    mat.emissive.set(0xe4f1ff);
+    mat.emissiveIntensity = 0;
+  }
   if (/^light_rear/.test(mat.name)) {
     mat.emissive.set(0xff2110);
     mat.emissiveIntensity = 0.06;
@@ -95,6 +104,8 @@ export interface Options {
   travel?: number;
   brake?: boolean;
   reverse?: boolean;
+  driver?: object | null;
+  lamps?: boolean;
   rig?: object | null;
   body?: { drop?: number[] } | null;
   pitch?: number;
@@ -125,6 +136,7 @@ export function createCar(
       string | T.MeshStandardMaterial,
       T.MeshStandardMaterial
     >(),
+    headlights: T.MeshStandardMaterial[] = [],
     stops: T.MeshStandardMaterial[] = [],
     reverseLights: T.MeshStandardMaterial[] = [];
   function assembly(source: T.Object3D) {
@@ -163,11 +175,12 @@ export function createCar(
           mat.forceSinglePass = true;
         }
         materials.set(key, mat);
+        if (mat.name === "light_front") headlights.push(mat);
         if (/^light_rear/.test(mat.name)) stops.push(mat);
         if (mat.name === "reverse") reverseLights.push(mat);
       }
       o.material = materials.get(key)!;
-      if (isPane) o.castShadow = false;
+      if (isPane || original.name === "light_cover") o.castShadow = false;
     });
     for (const wheel of wheels) {
       const { object, pivot } = wheel;
@@ -241,6 +254,8 @@ export function createCar(
     travel = 0,
     brake = false,
     reverse = false,
+    driver,
+    lamps = !!driver,
     rig,
     body: stands,
     pitch = 0,
@@ -299,7 +314,9 @@ export function createCar(
                 Math.min(0.11, bent[wheel.code as keyof typeof bent] * 0.4)
             : 0,
         );
-    for (const mat of stops) mat.emissiveIntensity = brake ? 2.35 : 0.06;
+    for (const mat of headlights) mat.emissiveIntensity = lamps ? 3.15 : 0;
+    for (const mat of stops)
+      mat.emissiveIntensity = brake ? 2.35 : lamps ? 0.39 : 0.06;
     for (const mat of reverseLights) mat.emissiveIntensity = reverse ? 1.43 : 0;
   }
   if (far)
