@@ -170,6 +170,11 @@ export function maps({
     g.restore();
   }
 
+  // Guides the player to a place that another menu chose.
+  function guide(place: MapPlace) {
+    target = place;
+  }
+
   function tick(yaw: number) {
     drawRadar(yaw);
     arrow.hidden = !target;
@@ -203,5 +208,5 @@ export function maps({
       },
     });
   }
-  return { tick, open };
+  return { tick, open, guide, directory };
 }

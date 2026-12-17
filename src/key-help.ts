@@ -11,6 +11,7 @@ const controlList = {
     ["G", "Wave"],
     ["J", "Jetpack"],
     ["Tab", "Items"],
+    ["↑", "Phone"],
     ["/", "Chat"],
     ["M", "Map"],
     ["Esc", "Unlock cursor or pause"],

@@ -12,6 +12,7 @@ import type {
   ShuntRequest,
   SignRequest,
   StealRequest,
+  TextRequest,
   TrafficRequest,
 } from "./protocol.ts";
 import { clamp } from "./scalar.ts";
@@ -54,6 +55,16 @@ export function validChat(event: unknown): event is ChatRequest {
     typeof event[1] === "string" &&
     event[1].length <= chatLimit * 2 &&
     !!cleanChat(event[1])
+  );
+}
+export function validText(event: unknown): event is TextRequest {
+  return (
+    Array.isArray(event) &&
+    event.length === 4 &&
+    event[0] === "text" &&
+    Number.isInteger(event[1]) &&
+    typeof event[2] === "string" &&
+    validChat(["chat", event[3]])
   );
 }
 const playerNames = [

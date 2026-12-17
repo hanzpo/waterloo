@@ -46,6 +46,17 @@ export async function remember() {
     await accepted(funds.save(me.name, p.appearance!));
 }
 
+// Sends money to a player in the room. Returns what went wrong.
+export function pay(
+  person: { id: number; name: string },
+  amount: number,
+): Promise<string | undefined> {
+  const { network } = game,
+    to = network.contact(person.id, person.name);
+  if (!to) return Promise.resolve("That player is not in the game");
+  return funds.give(network.room(), to.id, to.name, amount);
+}
+
 // The page can load again and give the money back to a guest.
 function keepGuestMoney() {
   if (funds.money !== null)

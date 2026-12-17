@@ -37,6 +37,18 @@ export interface AccountRequest {
   site?: string;
   store?: string;
   item?: string;
+  room?: string;
+  to?: number;
+  payee?: string;
+  amount?: number;
+}
+
+export interface Payment {
+  at: number;
+  kind: string;
+  item: string | null;
+  cents: number;
+  balance: number;
 }
 
 export interface AccountAnswer {
@@ -45,7 +57,13 @@ export interface AccountAnswer {
   profile?: AccountProfile | null;
 }
 
-type Details = { site: string; store: string; item: string };
+type Details = {
+  site: string;
+  store: string;
+  item: string;
+  payee: string;
+  amount: number;
+};
 type Outcome =
   | { profile: AccountProfile; item?: string; error?: undefined }
   | { error: string; profile?: undefined; item?: undefined };
@@ -134,6 +152,14 @@ function take(profile: AccountProfile, { item }: Details): Outcome {
   return { profile: { ...profile, items: [...items, item] }, item };
 }
 
+function send(profile: AccountProfile, { payee, amount }: Details): Outcome {
+  if (!Number.isInteger(amount) || amount < 1)
+    return { error: "Send a whole number of dollars" };
+  const left = cents(profile.money) - cents(amount);
+  if (left < 0) return { error: tooPoor };
+  return { profile: { ...profile, money: left / 100 }, item: payee };
+}
+
 const actions = new Map<
   string,
   (profile: AccountProfile, input: Details, now: number) => Outcome
@@ -144,6 +170,7 @@ const actions = new Map<
   ["collect", collect],
   ["feed", feed],
   ["take", take],
+  ["send", send],
 ]);
 
 // The only way money moves. The server runs it for accounts and the browser
@@ -174,6 +201,34 @@ export function updateAccount(
       cents: cents(profile.money) - cents(before.money),
     },
   };
+}
+
+// The other half of "send". Only the server may run it, so it is not an action
+// that a browser can name.
+export function receiveMoney(
+  saved: AccountProfile | null,
+  from: string,
+  amount: number,
+  now: number,
+) {
+  const before = saved ?? settle(null, {}, now);
+  const total = cents(before.money) + cents(amount);
+  return {
+    profile: { ...before, money: total / 100 },
+    entry: { kind: "receive", item: from, cents: cents(amount) },
+  };
+}
+
+export async function readPayments(): Promise<Payment[] | null> {
+  try {
+    const r = await fetch("/account/payments", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
 }
 
 const signedOut = "You are signed out. Sign in to save your progress.";
@@ -349,7 +404,10 @@ export function wallet(
   }
   async function purchase(input: AccountRequest) {
     const key = JSON.stringify(input);
-    if (orders.has(key)) return "That order is still on its way";
+    if (orders.has(key))
+      return input.action === "send"
+        ? "That payment is still on its way"
+        : "That order is still on its way";
     orders.add(key);
     const error = await send(input);
     orders.delete(key);
@@ -390,6 +448,14 @@ export function wallet(
     collect,
     feed,
     take: (item: string) => send({ action: "take", item }),
+    give: (room: string, to: number, payee: string, amount: number) =>
+      account?.signedIn
+        ? purchase({ action: "send", room, to, payee, amount })
+        : Promise.resolve(account ? "Sign in to send money" : notAnswering),
+    refresh() {
+      if (account) queue = queue.then(refresh);
+      return queue;
+    },
     lacks,
   };
 }

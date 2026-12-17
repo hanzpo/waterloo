@@ -58,10 +58,16 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - A place name shows for a short time when you enter, then fades.
 - No code comments unless they are necessary.
 
+## Phone
+
+- The up arrow opens the phone on foot. `src/handset.ts` draws the screens and reads the keys. `src/phone.ts` has the apps.
+- The computer fills the screen in `#panel`. To add a site, add a page to `pages` in `src/computer-pages.ts`.
+
 ## Economy
 
 - Money changes only in `updateAccount` in `src/account.ts`. The `Profile` Durable Object runs it for accounts, and the browser runs it for guests.
 - The browser sends what the player did, never a price or a balance. Prices are in the menus in `src/directory.ts`. Pay and limits are in `src/economy.ts`.
+- Players send money with the `send` action. The server finds the other account through the room, and `Profile` delivers the money with `receiveMoney`. A browser cannot ask for `receiveMoney`.
 - To add something to earn or buy, add an action to `actions` in `src/account.ts`. `Profile` writes it to the `payments` table by itself.
 
 ## Live game

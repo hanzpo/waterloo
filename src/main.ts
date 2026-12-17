@@ -52,6 +52,7 @@ import { button, close, open, panel } from "./panel.ts";
 import { crowd, human } from "./people.ts";
 import { byId, firstArrival, scooters } from "./places.ts";
 import { look, updateView } from "./player-camera.ts";
+import { getPaid, hearText, missText } from "./phone.ts";
 import { bindPrompts } from "./prompts.ts";
 import { mobileGraphics, updateVisibleBranches } from "./render-budget.ts";
 import { trainCode } from "./ride-code.ts";
@@ -217,6 +218,9 @@ function connect(talk: () => ReturnType<typeof chat>) {
       struck,
       chat: (name, text, mine) => talk().add(name, text, mine),
       notice: (text) => talk().event(text),
+      text: hearText,
+      missed: missText,
+      paid: getPaid,
       fence(id, side, age, late, mode) {
         if (age >= mendTime) return;
         const bay = fenceById(id);

@@ -45,6 +45,7 @@ export type Blow = [
 
 export type GestureRequest = ["gesture", hand: number];
 export type ChatRequest = ["chat", text: string];
+export type TextRequest = ["text", to: number, name: string, text: string];
 export type StealRequest = ["steal", car: number];
 export type TrafficRequest = [
   "traffic",
@@ -70,6 +71,7 @@ export type ClientMessage =
   | PlayerState
   | GestureRequest
   | ChatRequest
+  | TextRequest
   | StealRequest
   | TrafficRequest
   | OpenRequest
@@ -111,6 +113,10 @@ export type ServerEvent =
   | ["open", use: [door: string, state: PlayerState]]
   | ["gesture", move: [id: number, hand: number]]
   | ["chat", line: [id: number, name: string, text: string]]
+  | ["text", line: [id: number, name: string, text: string]]
+  // A text that did not reach the player with this name.
+  | ["missed", name: string]
+  | ["paid", gift: [name: string, amount: number]]
   | ["gone", id: number];
 
 export type ServerMessage = ServerEvent | PlayerUpdate;

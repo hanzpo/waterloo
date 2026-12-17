@@ -15,6 +15,7 @@ import type {
   ShuntRequest,
   SignRequest,
   StealRequest,
+  TextRequest,
   TrafficRequest,
 } from "../src/protocol.ts";
 import type { Env, ServerRequest, Socket, State } from "./env.ts";
@@ -46,6 +47,7 @@ import {
   validSign,
   validSnapshot,
   validSteal,
+  validText,
   validTraffic,
   vehicleOf,
   withoutVehicle,
@@ -77,6 +79,8 @@ export interface Client {
   state: PlayerState | null;
   name: string;
   admin: boolean;
+  // The account of a player who signed in.
+  account: string | null;
   tab: string | null;
   active: number;
   joined: number;
@@ -90,7 +94,7 @@ export interface Client {
 
 // What survives while the room sleeps.
 type Saved = Pick<Client, "id" | "state" | "name" | "tab"> &
-  Partial<Pick<Client, "admin" | "active" | "joined">>;
+  Partial<Pick<Client, "admin" | "account" | "active" | "joined">>;
 
 interface Sender {
   ws: Socket;
@@ -101,6 +105,7 @@ interface Sender {
 const events = new Set<unknown>([
   "gesture",
   "chat",
+  "text",
   "steal",
   "traffic",
   "open",
@@ -120,7 +125,7 @@ const pack = (message: ServerMessage | ServerEvent[]) =>
 const apart = (a: PlayerState, b: PlayerState) =>
   Math.hypot(a[1] - b[1], a[2] - b[2]);
 const longest = (message: string) =>
-  message.startsWith('["chat"')
+  /^\["(chat|text)"/.test(message)
     ? 600
     : message.startsWith('["buses"')
       ? 1600
@@ -143,6 +148,7 @@ function client(saved: Saved): Client {
   const now = Date.now();
   return {
     admin: false,
+    account: null,
     active: now,
     joined: now,
     ...saved,
@@ -251,8 +257,17 @@ export class CampusRoom extends DurableObject {
   }
 
   attach(ws: Socket, peer: Client) {
-    const { id, state, name, admin, tab, active, joined } = peer;
-    const saved: Saved = { id, state, name, admin, tab, active, joined };
+    const { id, state, name, admin, account, tab, active, joined } = peer;
+    const saved: Saved = {
+      id,
+      state,
+      name,
+      admin,
+      account,
+      tab,
+      active,
+      joined,
+    };
     ws.serializeAttachment({ key: this.key, ...saved });
   }
   note(kind: string, peer: Pick<Client, "id" | "name">, text?: string) {
@@ -286,6 +301,18 @@ export class CampusRoom extends DurableObject {
         doing: state && (carOf(state) >= 0 ? "drive" : states[state[4]]),
       }),
     );
+  }
+  named(id: number, name: string) {
+    for (const entry of this.clients)
+      if (entry[1].id === id && entry[1].name === name) return entry;
+  }
+  // Undefined if that player is not here, and null for a guest.
+  accountOf(id: number, name: string) {
+    return this.named(id, name)?.[1].account;
+  }
+  paid(account: string, from: string, amount: number) {
+    for (const [ws, peer] of this.clients)
+      if (peer.account === account) this.post(ws, ["paid", [from, amount]]);
   }
   reject(peer: Client, reason: string, message: string) {
     peer.rejected = (peer.rejected ?? 0) + 1;
@@ -348,6 +375,7 @@ export class CampusRoom extends DurableObject {
       state: null,
       name: cleanName(searchParams.get("name")) || playerName(id),
       admin: request.headers.get("x-admin") === "1",
+      account: request.headers.get("x-account"),
     });
     this.clients.set(ws, peer);
     this.attach(ws, peer);
@@ -417,6 +445,7 @@ export class CampusRoom extends DurableObject {
     const { state } = sender.peer;
     if (validGesture(packet, state)) this.gesture(sender, packet);
     else if (validChat(packet)) this.chat(sender, packet);
+    else if (validText(packet)) this.text(sender, packet);
     else if (validSteal(packet, state)) this.steal(sender, packet);
     else if (validTraffic(packet, state)) this.stealTraffic(sender, packet);
     else if (validShunt(packet, state)) this.shunt(sender, packet);
@@ -579,12 +608,24 @@ export class CampusRoom extends DurableObject {
       ]);
       return;
     }
-    peer.words = Math.min(5, peer.words + (now - peer.spoke) / 2000);
-    peer.spoke = now;
-    if (peer.words < 1) return;
-    peer.words--;
+    if (!this.maySpeak(peer, now)) return;
     this.note("chat", peer, text);
     this.tell(["chat", [peer.id, peer.name, text]], ws);
+  }
+  maySpeak(peer: Client, now: number) {
+    peer.words = Math.min(5, peer.words + (now - peer.spoke) / 2000);
+    peer.spoke = now;
+    if (peer.words < 1) return false;
+    peer.words--;
+    return true;
+  }
+  // The name guards against a new player who took the slot of the last one.
+  text({ ws, peer, now }: Sender, [, to, name, line]: TextRequest) {
+    peer.active = now;
+    const target = this.maySpeak(peer, now) && this.named(to, name);
+    if (target)
+      this.post(target[0], ["text", [peer.id, peer.name, cleanChat(line)]]);
+    else this.post(ws, ["missed", name]);
   }
 
   steal({ ws, peer, now }: Sender, [, id]: StealRequest) {

@@ -18,6 +18,38 @@ const json = (data: object | null, status = 200) =>
     },
   });
 
+// Pays another player in the room. The request names them by slot and name.
+async function sendMoney(input: AccountRequest, sender: string, ctx: Context) {
+  const { room, to, payee, amount, id } = input;
+  if (!validRoom(room) || typeof to !== "number" || typeof payee !== "string")
+    return new Response(null, { status: 400 });
+  const purse = ctx.exports.Profile.getByName(sender);
+  if (typeof id === "string" && (await purse.paid(id)))
+    return json(await purse.load());
+  const campus = ctx.exports.CampusRoom.getByName(room);
+  const account = await campus.accountOf(to, payee);
+  if (account === undefined)
+    return json({ error: "That player is not in the game" }, 409);
+  if (account === null)
+    return json(
+      { error: payee + " plays as a guest and cannot get money" },
+      409,
+    );
+  if (account === sender)
+    return json({ error: "You cannot send money to yourself" }, 409);
+  const { profile, sent, error } = await purse.send(input, account);
+  if (error) return json({ error, profile }, 409);
+  if (sent) await campus.paid(account, profile!.name, amount!).catch(() => {});
+  return json(profile);
+}
+
+async function payments(request: ServerRequest, env: Env, ctx: Context) {
+  if (request.method !== "GET") return new Response(null, { status: 405 });
+  const user = await getUser(request, env.DEV_EMAIL);
+  if (!user) return json({ error: "Sign in first" }, 401);
+  return json(await ctx.exports.Profile.getByName(user.sub).payments());
+}
+
 async function account(request: ServerRequest, env: Env, ctx: Context) {
   let user: Awaited<ReturnType<typeof findUser>>;
   try {
@@ -42,6 +74,7 @@ async function account(request: ServerRequest, env: Env, ctx: Context) {
   } catch {
     return new Response(null, { status: 400 });
   }
+  if (input?.action === "send") return sendMoney(input, user.sub, ctx);
   const result = await ctx.exports.Profile.getByName(user.sub).save(input);
   return json(result, result && "error" in result ? 409 : 200);
 }
@@ -130,6 +163,8 @@ export default {
     const auth = await handleAuth(request);
     if (auth) return auth;
     if (url.pathname === "/account") return account(request, env, ctx);
+    if (url.pathname === "/account/payments")
+      return payments(request, env, ctx);
     if (url.pathname === "/telemetry") return telemetry(request);
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/"))
       return admin(request, env, ctx);
@@ -143,8 +178,10 @@ export default {
     if (!validRoom(key)) return new Response(null, { status: 400 });
     const headers = new Headers(request.headers);
     headers.delete("x-admin");
-    if (isAdmin(await getUser(request, env.DEV_EMAIL)))
-      headers.set("x-admin", "1");
+    headers.delete("x-account");
+    const user = await getUser(request, env.DEV_EMAIL);
+    if (user) headers.set("x-account", user.sub);
+    if (isAdmin(user)) headers.set("x-admin", "1");
     return ctx.exports.CampusRoom.getByName(key).fetch(
       new Request(request, { headers }),
     );

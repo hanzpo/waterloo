@@ -20,6 +20,7 @@ import { groundY } from "./ground-height.ts";
 import { brakeToLeave } from "./my-vehicle.ts";
 import { readPads } from "./pads.ts";
 import { panel } from "./panel.ts";
+import { phone } from "./phone.ts";
 import { heading, look, updateView } from "./player-camera.ts";
 import { updatePrompt } from "./prompts.ts";
 import { stepBodies } from "./ragdoll.ts";
@@ -280,6 +281,7 @@ function play(dt: number, now: number, menu: boolean) {
   hitch.lap("campus");
   if (due(now)) {
     drawHud();
+    phone.tick(now);
     refreshVisibility();
   }
   hitch.lap("hud");
