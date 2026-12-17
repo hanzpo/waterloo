@@ -8,7 +8,7 @@ export function campusServices(b: Build) {
   const wall = b.walls.between(-1.1, 7.7);
   const line = (points: number[][], radius = 0.075) => {
     for (let i = 1; i < points.length; i++)
-      wall.add(points[i - 1]!, points[i]!, radius, true);
+      wall.add(points[i - 1], points[i], radius, true);
   };
   for (const outline of Object.values(serviceOutlines)) line(outline);
   // Boiler stack, switchgear screen, exterior stair and shelter columns.

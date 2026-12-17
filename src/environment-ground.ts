@@ -227,20 +227,20 @@ function roadDetail(b: Build) {
     [-140.129, 320.292],
     [-145.302, 347.605],
     [-148.384, 367.099],
-  ])
-    lamp(b, ...(p as [number, number]), "ring");
+  ] satisfies [number, number][])
+    lamp(b, ...p, "ring");
   for (const p of [
     [-113.735, 286.712],
     [-123.685, 317.91],
     [-133.15, 349.407],
-  ])
-    lamp(b, ...(p as [number, number]), "flag");
+  ] satisfies [number, number][])
+    lamp(b, ...p, "flag");
   for (const p of [
     [-120.057, 357.445],
     [-97.295, 363.791],
     [-129.961, 368.18],
-  ])
-    lamp(b, ...(p as [number, number]), "walk");
+  ] satisfies [number, number][])
+    lamp(b, ...p, "walk");
   directory(b, -116.35, 306.434, -1.37, 2.106, "ENVIRONMENT 3", true);
   directory(b, -125.508, 340.222, 2.754, 1.952, "ENVIRONMENT 2");
   marker(b, -110.865, 285.268, -2.049);
@@ -256,8 +256,8 @@ function gardenDetail(b: Build) {
     [-33.832, 349.698],
     [11.055, 342.916],
     [-40.128, 340.057],
-  ])
-    lamp(b, ...(p as [number, number]), "walk");
+  ] satisfies [number, number][])
+    lamp(b, ...p, "walk");
   firePlug(b, -43.08, 292.959);
   bin(b, -14.13, 296.88);
   directory(b, -36.501, 293.196, Math.PI, 1.32, "DORNEY GARDEN");

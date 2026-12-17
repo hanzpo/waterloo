@@ -39,7 +39,7 @@ function riceDog(g: CanvasRenderingContext2D) {
   for (const [x, c] of [
     [144, "#ff9b20"],
     [220, "#c72124"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     circle(g, x, 31, 14, c);
     circle(g, x, 31, 11, c === "#ff9b20" ? "#e97822" : "#db2925");
     pen(g, cream, "M" + (x - 6) + " 31l4 4 8-8", 3);
@@ -57,7 +57,7 @@ function campusPizza(g: CanvasRenderingContext2D) {
   for (const [x, h, t, w] of [
     [139, 69, "Campus Pizza", 271],
     [168, 109, "747-9888", 146],
-  ] as [number, number, string, number][]) {
+  ] satisfies [number, number, string, number][]) {
     word(
       g,
       t,
@@ -87,7 +87,7 @@ function shinwa(g: CanvasRenderingContext2D) {
   for (const [d, c] of [
     [2, "#f5ceac"],
     [0, "#22262c"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     word(g, "Shinwa Asian Cuisine", 364 + d, 43 + d, 55, 527, c, serif);
   word(g, "S H I N W A", 145, 83, 13, 111, "#f1c397", serif);
   word(g, "L.L.B.O.", 579, 81, 16, 90, "#482328", serif);
@@ -187,7 +187,7 @@ const lettering: Record<
   CP: [463, 144, campusPizza],
   SW: [652, 104, shinwa],
   SUB: [882, 135, sandwich, 896],
-  NV: [738, 125, nuri, 704] as [
+  NV: [738, 125, nuri, 704] satisfies [
     number,
     number,
     (g: CanvasRenderingContext2D) => void,

@@ -279,7 +279,7 @@ export function thirdFloor(b: Build, { wall, table, zone }: Options) {
     [-9.08, "WiCS", 0x54275e],
     [3.32, "mathNEWS", 0x32313e],
     [11.01, "CSC", 0x25415e],
-  ] as [number, string, number][]) {
+  ] satisfies [number, string, number][]) {
     b.box(x, 1.509, 16.12, 3.12, 1.572, 0.127, 0x5f4436);
     b.box(x, 1.511, 16.04, 3.01, 1.462, 0.064, 0xb48662);
     for (const [u, h, w, paper] of [

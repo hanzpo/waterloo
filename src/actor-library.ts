@@ -29,6 +29,7 @@ import {
   outfitId,
   isCustom,
   traitsOf,
+  type Look,
 } from "./appearance.ts";
 import { fitCollar, fitOutfit, fitPonytail } from "./wardrobe.ts";
 import { dress } from "./portrait.ts";
@@ -58,7 +59,7 @@ function finish<K extends string | number>(
   if (!index) return material;
   if (!finishes.has(material)) finishes.set(material, {});
   const variants = finishes.get(material)!;
-  if (variants[index]) return variants[index]!;
+  if (variants[index]) return variants[index];
   const tinted = material.clone();
   apply(tinted, index, source!);
   variants[index] = tinted;
@@ -148,10 +149,7 @@ function parts(scene: Object3D) {
 // Only the full models carry the complete animation set. If a saved face
 // is temporarily unavailable, borrow another rig and stream the requested
 // surfaces normally. Prefer an outfit we were going to download anyway.
-export async function loadRig(
-  look: number,
-  load: (a: string) => Promise<GLTF>,
-) {
+export async function loadRig(look: Look, load: (a: string) => Promise<GLTF>) {
   const order = new Set([actorId(look), outfitId(look), ...actors.keys()]);
   let firstError: unknown;
   for (const id of order) {
@@ -283,7 +281,7 @@ export function actorLibrary(
     const headBounds = new Sphere(new Vector3(0, 1.6, 0), 0.5);
     const bodyBounds = new Sphere(new Vector3(0, 0.93, 0), 1.32);
     const toLocal = new Matrix4();
-    function updateBounds({ head, hips }: { head: Object3D; hips: Object3D }) {
+    function updateBounds({ head, hips }: Record<string, Object3D>) {
       head.updateWorldMatrix(true, false);
       parent.updateWorldMatrix(true, false);
       toLocal.copy(parent.matrixWorld).invert();
@@ -368,7 +366,7 @@ export function actorLibrary(
     }
     function detail(range: number, style = look) {
       high = range < (phone ? 8 : 14) + (high ? 3 : 0);
-      const custom = isCustom(style as number);
+      const custom = isCustom(style);
       if (custom && portrait) wardrobe ??= dress(portrait);
       const target = surfaces(style as number, high, custom && wardrobe);
       if (target === current && lastStyle === style) return false;
@@ -382,7 +380,7 @@ export function actorLibrary(
     }
     function warm(style = look) {
       if (!prepare) return;
-      const custom = isCustom(style as number);
+      const custom = isCustom(style);
       const target = surfaces(style as number, !high, custom && wardrobe);
       if (target === current || target === spare) return;
       spare = target;
@@ -421,7 +419,7 @@ export function actorLibrary(
     async retryPortrait() {
       portrait = (await load("portrait")).scene;
     },
-    available(look: number) {
+    available(look: Look) {
       return loaded(actorId(look)) && loaded(outfitId(look));
     },
     bind(

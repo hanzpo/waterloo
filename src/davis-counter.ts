@@ -276,9 +276,9 @@ export function davisCounter(b: Build, store: Store) {
     [210.012, 1.389, 21],
     [210.307, 1.389, 21],
   ]) {
-    const [geometry, material] = cupMaterials(canvas, true, h)!;
+    const [geometry, material] = cupMaterials(canvas, true, h);
     b.shape(
-      geometry as T.BufferGeometry,
+      geometry,
       x,
       y,
       -105.837,
@@ -289,7 +289,7 @@ export function davisCounter(b: Build, store: Store) {
       0,
       -0.583,
       0.646,
-      material as T.Material,
+      material,
     );
   }
   const guard = new T.PlaneGeometry();
@@ -360,7 +360,7 @@ export function davisCounter(b: Build, store: Store) {
         ["Always", 0.328, "italic bold 107px Georgia"],
         ["FRESH", 0.609, "900 91px Arial"],
         ["Delicious", 0.882, "italic bold 91px Georgia"],
-      ] as [string, number, string][]) {
+      ] satisfies [string, number, string][]) {
         g.font = font;
         g.fillText(s, w / 2, h * y, w * 0.9);
       }

@@ -19,10 +19,10 @@ const dark = 0x31292a,
   milk = 0xe4e0d1;
 
 export function mcphails(g: FrontageMesh, detail: FrontageMesh) {
-  const a = [9.51, 616.27],
-    b = [9.51, 633.94],
-    c = [25.38, 633.94],
-    d = [25.38, 616.27];
+  const a: Point = [9.51, 616.27],
+    b: Point = [9.51, 633.94],
+    c: Point = [25.38, 633.94],
+    d: Point = [25.38, 616.27];
   const f = shop(g, a, b, 6.97, "red", [
     [0.42, 4.1, "mcShow", 0.36, 2.96],
     [4.45, 8.21, "mcShow", 0.36, 2.96],
@@ -183,18 +183,18 @@ function bistro(
 
 function terrace(g: FrontageMesh, detail: FrontageMesh) {
   const { north, south, west, east, y } = caesar;
-  const a = [west, north],
-    b = [west, south - 0.99],
-    c = [west + 0.99, south];
-  const d = [east, south],
-    e = [east, north];
+  const a: Point = [west, north],
+    b: Point = [west, south - 0.99],
+    c: Point = [west + 0.99, south];
+  const d: Point = [east, south],
+    e: Point = [east, north];
   cap(g, [a, b, c, d, e], y, "deck", 0xf4debd);
   for (const [u, v] of [
     [a, b],
     [b, c],
     [c, d],
     [d, e],
-  ]) {
+  ] satisfies [Point, Point][]) {
     const f = face(g, u, v);
     f.panel(0, f.length, -0.053, y, "black");
     const start = u === a ? 1.38 : 0,
@@ -233,15 +233,15 @@ function terrace(g: FrontageMesh, detail: FrontageMesh) {
     [17.66, 645.02, false],
     [11.88, 647.12, false],
     [17.54, 647.12, false],
-  ] as [number, number, boolean][])
+  ] satisfies [number, number, boolean][])
     bistro(g, detail, x, s, canopy);
 }
 
 export function caesarBar(g: FrontageMesh, detail: FrontageMesh) {
-  const a = [5.57, 633.94],
-    b = [5.57, 643.58],
-    c = [34.19, 643.58],
-    d = [34.19, 633.94];
+  const a: Point = [5.57, 633.94],
+    b: Point = [5.57, 643.58],
+    c: Point = [34.19, 643.58],
+    d: Point = [34.19, 633.94];
   const f = shop(g, a, b, 4.92, "black", [
     [0.45, 5.12, "barRoll", 0.26, 2.98],
     [5.49, 7.53, "barEntry", 0, 3.01, 0.42],
@@ -262,21 +262,15 @@ export function caesarBar(g: FrontageMesh, detail: FrontageMesh) {
   const rear = wall(g, c, d, 3.78, "red");
   rear.panel(5.63, 6.84, 0.02, 2.33, "service", 0.037);
   cap(g, [a, b, c, d], 3.78, "shingles");
-  const k = [18.49, 643.58],
-    l = [18.49, 633.94];
-  g.wall(p(...(b as [number])), p(...(k as [number])), 3.78, 4.82, "cedar");
-  g.wall(
-    p(...(k as [number])),
-    p(...(l as [number])),
-    3.78,
-    [3.841, 4.82],
-    "cedar",
-  );
+  const k: Point = [18.49, 643.58],
+    l: Point = [18.49, 633.94];
+  g.wall(p(...b), p(...k), 3.78, 4.82, "cedar");
+  g.wall(p(...k), p(...l), 3.78, [3.841, 4.82], "cedar");
   g.quad(
-    p(...(a as [number])),
-    p(...(b as [number])),
-    p(...(k as [number])),
-    p(...(l as [number])),
+    p(...a),
+    p(...b),
+    p(...k),
+    p(...l),
     [3.841, 4.82],
     [4.82, 3.841],
     "shingles",
@@ -323,12 +317,12 @@ export function caesarBar(g: FrontageMesh, detail: FrontageMesh) {
 }
 
 export function midnightRun(g: FrontageMesh, detail: FrontageMesh) {
-  const a = [8.3, 655.68],
-    b = [8.3, 672.31],
-    c = [25.42, 672.31],
-    d = [25.42, 662.2];
-  const e = [37.58, 662.2],
-    k = [37.58, 655.68];
+  const a: Point = [8.3, 655.68],
+    b: Point = [8.3, 672.31],
+    c: Point = [25.42, 672.31],
+    d: Point = [25.42, 662.2];
+  const e: Point = [37.58, 662.2],
+    k: Point = [37.58, 655.68];
   const f = shop(g, a, b, 4.49, "divider", [
     [0.37, 2.45, "frost", 0.35, 2.77],
     [2.7, 3.93, "shopDoor", 0, 2.78, 0.29],
@@ -343,7 +337,7 @@ export function midnightRun(g: FrontageMesh, detail: FrontageMesh) {
     [0.34, 4.06, "art"],
     [7.85, 12.45, "midnight"],
     [12.64, 16.25, "fratello"],
-  ] as [number, number, string][])
+  ] satisfies [number, number, string][])
     f.panel(l, r, 2.96, 3.89, skin, 0.061);
   const t = face(detail, a, b);
   awning(g, f, 7.85, 12.43, 2.714, 2.967, 0.68, "awning", "awning", 0.133);
@@ -357,39 +351,19 @@ export function midnightRun(g: FrontageMesh, detail: FrontageMesh) {
   wall(g, e, k, 4.49, "red");
   wall(g, k, a, 4.49, "red");
   cap(g, [a, b, c, d, e, k], 4.49, "roof");
-  const i = [8.77, 657.86],
-    j = [8.77, 666.98],
-    m = [25.42, 666.98],
-    n = [25.42, 657.86];
+  const i: Point = [8.77, 657.86],
+    j: Point = [8.77, 666.98],
+    m: Point = [25.42, 666.98],
+    n: Point = [25.42, 657.86];
   const upperFace = wall(g, i, j, 8.72, "siding", 4.49);
   const trim = face(detail, i, j);
   for (const x of [1.26, 3.47, 5.68, 7.89])
     upper(upperFace, trim, x, 1.24, 5.13, 7.36, "house", milk);
   trim.box(-0.043, 9.17, 8.31, 8.72, -0.033, 0.17, 0x783832);
-  g.wall(
-    p(...(j as [number])),
-    p(...(m as [number])),
-    4.49,
-    [6.96, 8.72],
-    "siding",
-  );
-  g.wall(
-    p(...(n as [number])),
-    p(...(i as [number])),
-    4.49,
-    [8.72, 6.96],
-    "siding",
-  );
+  g.wall(p(...j), p(...m), 4.49, [6.96, 8.72], "siding");
+  g.wall(p(...n), p(...i), 4.49, [8.72, 6.96], "siding");
   wall(g, m, n, 6.96, "siding", 4.49);
-  g.quad(
-    p(...(i as [number])),
-    p(...(j as [number])),
-    p(...(m as [number])),
-    p(...(n as [number])),
-    8.72,
-    6.96,
-    "roof",
-  );
+  g.quad(p(...i), p(...j), p(...m), p(...n), 8.72, 6.96, "roof");
   plane(g).box(16.48, 17.17, 4.45, 7.92, 667.12, 667.81, "buff", "buff", true);
   paving(g, [
     [655.68, 4.92, 8.3],
@@ -519,14 +493,14 @@ function coveredPorch(g: FrontageMesh, detail: FrontageMesh) {
 }
 
 export function rebel(g: FrontageMesh, detail: FrontageMesh) {
-  const a = [17.82, 677.77],
-    b = [17.82, 690.19],
-    c = [26.45, 690.19];
-  const d = [26.45, 691.39],
-    e = [43.51, 691.39],
-    j = [43.51, 681.58];
-  const k = [30.16, 681.58],
-    m = [30.16, 677.77];
+  const a: Point = [17.82, 677.77],
+    b: Point = [17.82, 690.19],
+    c: Point = [26.45, 690.19];
+  const d: Point = [26.45, 691.39],
+    e: Point = [43.51, 691.39],
+    j: Point = [43.51, 681.58];
+  const k: Point = [30.16, 681.58],
+    m: Point = [30.16, 677.77];
   const front = wall(g, a, b, 7.54, "siding"),
     t = face(detail, a, b);
   for (const x of [1.45, 4.57, 8.12, 10.96]) {

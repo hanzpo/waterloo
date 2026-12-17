@@ -1,5 +1,5 @@
 import type { Group, MeshStandardMaterial } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import { Build, textures } from "./build.ts";
 import {
   exitBar,
@@ -39,7 +39,7 @@ function safetyStrip() {
 
 // The aperture is empty in the architectural mesh. The fixed frame ends
 // at the outside face and both the pulls and seals sit within its reveal.
-export function aluminiumEntrance(pivot: Group, d: Door) {
+export function aluminiumEntrance(pivot: Group, d: DoorWith<"clear">) {
   const frame = new Build(Infinity);
   const finish = d.hardware ?? 0xa9a89f;
   const high = 2.146,

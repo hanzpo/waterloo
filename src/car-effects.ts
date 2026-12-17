@@ -30,7 +30,7 @@ interface Moving {
   size: number;
 }
 interface Puff extends Moving {
-  color: number[];
+  color: [number, number, number];
   alpha: number;
   grow?: number;
   drag?: number;
@@ -193,7 +193,7 @@ void main(){
       place.setXYZ(n, q.x, q.y, q.z);
       tint.setXYZW(
         n,
-        ...(q.color as [number, number, number]),
+        ...q.color,
         q.alpha * Math.min(1, k * 8) * (1 - k) * (2 - k) * 0.5,
       );
       shape.setXY(n, q.size + (q.grow ?? 0) * k, q.spark ? -1 : q.seed);

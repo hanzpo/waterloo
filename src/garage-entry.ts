@@ -1,5 +1,5 @@
 import type { EntryPose } from "./car-entry.ts";
-import type { Car, Driving, SceneMesh } from "./types.ts";
+import type { Car, SceneMesh } from "./types.ts";
 import * as T from "three";
 import { entryLength, entryPose, entrySpots } from "./car-entry.ts";
 import { maxSteer, seatLayout } from "./car-layout.ts";
@@ -16,14 +16,14 @@ interface Stand {
 // this game walks to the door from `start`, which moves into the cabin frame
 // at the first sync, and ends on foot at `end`. A remote driver starts at the
 // door and waits beside it until their own game has parked the car.
-export type Entry = { t: number; length?: number } & (
+export type Entry = { t: number; length?: number | undefined } & (
   | {
       mode: "in";
       remote: false;
       start: Stand | null;
-      from?: { x: number; z: number; yaw: number };
-      body?: number[] | null;
-      path?: { x: number; z: number }[];
+      from?: { x: number; z: number; yaw: number } | undefined;
+      body?: number[] | null | undefined;
+      path?: { x: number; z: number }[] | undefined;
     }
   | { mode: "in"; remote: true }
   | { mode: "out"; remote: false; end: Stand & { y: number } }
@@ -68,7 +68,7 @@ export function seatDriver(car: Car, driver: Player) {
     ...(seatLayout(car.mesh.layout).cushion as [number, number, number]),
   );
   Object.assign(driver, {
-    seated: "driver" as Driving,
+    seated: "driver",
     seatBlend: 1,
     seatFrame: new T.Matrix4(),
     carLayout: car.mesh.layout,

@@ -54,6 +54,7 @@ export function stationBasin(transects: Transect[]) {
       if (f >= -1e-8 && g >= -1e-8 && f + g <= d + 1e-8)
         return a[1] + ((b[1] - a[1]) * f + (c[1] - a[1]) * g) / d;
     }
+    return undefined;
   }
   function draw(b: GroundTarget, t: Record<string, MeshStandardMaterial>) {
     const patch = (p: number[][], m: MeshStandardMaterial) =>

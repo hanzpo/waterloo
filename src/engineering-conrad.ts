@@ -409,7 +409,7 @@ export function engineeringConrad(world: World | Build) {
     ["2324 / 2328", northRooms, -7.54, 7.78],
     ["2317 / 2357", hall, 13.52, 4.91],
     ["2343 / Team rooms", meeting, 7.87, 16.67],
-  ] as [string, (b: Build) => void, number, number][]) {
+  ] satisfies [string, (b: Build) => void, number, number][]) {
     const b = new Build(Infinity);
     draw(b);
     addRoom(world, b, conrad, "E7 " + label, x, z, 31);

@@ -1,21 +1,16 @@
 import type { Build } from "./build.ts";
 import type { Frame } from "./plan.ts";
 import type { MeshStandardMaterial } from "three";
+import type { Point } from "./types.ts";
 // Place built-in geometry and the matching collision edges in drawing metres.
 export function site(b: Build, frame: Frame, roof = Infinity) {
   const { point, angle } = frame;
-  const points = (list: number[][]) =>
-    list.map((q) => point(...(q as [number])));
-  const barrier = (a: number[], c: number[], r = 0, high = true, top = roof) =>
-    b.walls
-      .below(top)
-      .add(point(...(a as [number])), point(...(c as [number])), r, high);
-  const path = (...ps: number[][]) => b.walls.below(roof).poly(points(ps));
-  const floor = (
-    outline: number[][],
-    y: number,
-    material: MeshStandardMaterial,
-  ) => b.floor(points(outline), y, material);
+  const points = (list: Point[]) => list.map((q) => point(...q));
+  const barrier = (a: Point, c: Point, r = 0, high = true, top = roof) =>
+    b.walls.below(top).add(point(...a), point(...c), r, high);
+  const path = (...ps: Point[]) => b.walls.below(roof).poly(points(ps));
+  const floor = (outline: Point[], y: number, material: MeshStandardMaterial) =>
+    b.floor(points(outline), y, material);
   const quad = (
     l: number,
     r: number,
@@ -76,10 +71,10 @@ export function site(b: Build, frame: Frame, roof = Infinity) {
     w: number,
     h: number,
     rot: number,
-    ...args: (string | number)[]
+    ...args: [label: string, background?: string, ink?: string]
   ) => {
     const [x, z] = point(u, v);
-    b.sign(x, y, z, w, h, angle + rot, ...(args as [string]));
+    b.sign(x, y, z, w, h, angle + rot, ...args);
   };
   return { point, points, path, barrier, floor, quad, slope, box, pole, sign };
 }

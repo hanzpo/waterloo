@@ -80,7 +80,9 @@ export const guards = [
   [-79.674, 304.361, -78.258, 304.361, f],
   [-99.711, 306.032, -78.229, 306.032, f],
 ];
-const terrace = [-113.117, 333.02, -105.911, 346.079];
+const terrace: [number, number, number, number] = [
+  -113.117, 333.02, -105.911, 346.079,
+];
 export const posts = [
   [-105.412, 284.682],
   [-95.596, 284.701],
@@ -137,12 +139,7 @@ export function ev3Level(x: number, z: number, y: number = 0) {
     if (level !== undefined) return level;
     return ev3Floors[storey(y)];
   }
-  if (
-    y > t - 1.051 &&
-    y < t + 1.103 &&
-    turf(x, z, ...(terrace as [number, number, number, number]))
-  )
-    return t;
+  if (y > t - 1.051 && y < t + 1.103 && turf(x, z, ...terrace)) return t;
   if (turf(x, z, -97.1, 300.48, -78.202, 306.113)) {
     const level = stairHeight(x, z, y, atriumStairs, bridges);
     if (level !== undefined) return level;
@@ -156,8 +153,7 @@ export function ev3Level(x: number, z: number, y: number = 0) {
 export function ev3Location(x: number, z: number, y = 0) {
   if (ev3Level(x, z, y) === undefined) return;
   if (turf(x, z, -77.074, 353.11, -73.41, 360.353)) return "EV3 · Stair 5";
-  if (turf(x, z, ...(terrace as [number, number, number, number])))
-    return "Environment 3 · Green roof";
+  if (turf(x, z, ...terrace)) return "Environment 3 · Green roof";
   const n = storey(y);
   let room!: string;
   if (z < 300.479) {

@@ -1,3 +1,4 @@
+import type { flight } from "./levels.ts";
 // East Campus 1. Local stations share the lobby pivot. Floor heights,
 // clearance radii and door widths are metres. Angles are in radians.
 // The two wing grids turn by 45° either side of the centre corridor.
@@ -399,7 +400,7 @@ export const rooms: [string, number, number[][], string][] = [
 
 // Endpoints, width, tread count.
 // prettier-ignore
-export const climbs = [
+export const climbs: Parameters<typeof flight>[] = [
   [[764,4.29,398],[764,6.352499999999999,436],20,12],
   [[786,6.352499999999999,436],[786,8.415,398],20,12],
   [[228.92000000000002,4.29,669.0799999999999],[207.92000000000002,6.352499999999999,648.0799999999999],17.67766952966369,11],
@@ -410,7 +411,7 @@ export const climbs = [
 
 // Turn polygon and height.
 // prettier-ignore
-export const landings = [
+export const landings: [number[][], number][] = [
   [[[754,436],[796,436],[796,454],[754,454]],6.352499999999999],
   [[[206,632],[178,660],[187,669],[215,641]],6.352499999999999],
   [[[1344,632],[1372,660],[1363,669],[1335,641]],6.352499999999999],

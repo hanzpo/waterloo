@@ -12,7 +12,7 @@ export const potteryDoors = (
   [
     ["Waterloo Potters’ Workshop", -7.96, -3.837, -turn, 1.298],
     ["Veranda", 8.829, 3.352, turn, 1.218],
-  ] as [string, number, number, number, number][]
+  ] satisfies [string, number, number, number, number][]
 ).map(([name, u, v, angle, width]) => ({
   ...door("FARM", u, v, angle, width, floor),
   name,
@@ -30,13 +30,16 @@ function room(x: number, z: number) {
     if (u >= -7.96 && u <= 8.829) return 4.112;
   } else if (u >= -2.39 && (u <= 8.829 || (v > -1.061 && u <= 10.81)))
     return u > 8.55 ? 4.012 : 4.55;
+  return undefined;
 }
 
 export function workshopLevel(x: number, z: number) {
   if (room(x, z) !== undefined) return floor;
+  return undefined;
 }
 export function workshopCeiling(x: number, z: number, y: number) {
   if (y > floor - 0.37) return room(x, z);
+  return undefined;
 }
 
 const wheels = [2.611, 4.432, 6.232];

@@ -102,6 +102,7 @@ export function courtAt(x: number, z: number) {
   if (x >= 555.7) return upperLeases.find(([, a, b]) => z >= a && z < b)?.[0];
   if (x >= 543.982) return "XI";
   if (z < S) return leases.find(([, a, b]) => x >= a && x < b)?.[0];
+  return undefined;
 }
 export const pizzaStair = {
   foot: 473.81,
@@ -143,6 +144,7 @@ export function courtSurface(x: number, z: number) {
     const d = Math.hypot(Math.max(l - x, 0, x - r), Math.max(a - z, 0, z - b));
     if (d < 0.464)
       return d === 0 ? h : h + ((eastGrade(x, z)! - h) * d) / 0.464;
+    return undefined;
   };
   if (x <= 559.99) {
     if (x <= 488.538 && z >= S && x >= 480.142 && z <= 109.468) return L;
@@ -157,6 +159,7 @@ export function courtSurface(x: number, z: number) {
   if (z >= 108.313 && x <= 577.51)
     return apron(559.99, 577.51, 108.313, 109.977, riseAlong(x));
   if (x >= E) return apron(E, 578.334, 80.103, 109.977, H);
+  return undefined;
 }
 export function courtFront(id: string) {
   const d = courtDoors.find((p) => p.building === id);

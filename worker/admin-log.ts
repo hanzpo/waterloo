@@ -30,7 +30,7 @@ export class Admin extends DurableObject {
     kind: string;
     player: number;
     name: string;
-    text?: string;
+    text?: string | undefined;
   }) {
     this.sql.exec(
       "INSERT INTO events VALUES (?, ?, ?, ?, ?, ?)",

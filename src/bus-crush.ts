@@ -30,14 +30,15 @@ export function busDent(
 ) {
   if (speed < 3) return dents;
   const side = Math.abs(nx) > Math.abs(nz);
-  const d = {
+  const d: BusDent = {
     x: side ? -Math.sign(nx) * body : clamp(x, -body, body),
     y: 0.8,
     z: side ? clamp(z, -end, end) : -Math.sign(nz) * end,
     nx: side ? Math.sign(nx) : 0,
     nz: side ? 0 : Math.sign(nz),
     speed,
-  } as BusDent;
+    deep: 0,
+  };
   const next = dents.slice();
   const old = next.findIndex(
     (o) => o.nx === d.nx && Math.hypot(o.x - d.x, o.z - d.z) < 0.7,
@@ -141,9 +142,7 @@ function baseOf(mesh: SceneMesh) {
   const spans = new Float32Array(index.length * 2);
   for (let i = 0; i < index.length; i += 3)
     for (let k = 0; k < 3; k++) {
-      const [a, b, c] = [0, 1, 2].map(
-        (n) => data[(index[i + n] as number) * 3 + k],
-      );
+      const [a, b, c] = [0, 1, 2].map((n) => data[index[i + n] * 3 + k]);
       spans[i * 2 + k * 2] = Math.min(a, b, c);
       spans[i * 2 + k * 2 + 1] = Math.max(a, b, c);
     }
@@ -153,7 +152,7 @@ function baseOf(mesh: SceneMesh) {
     spans,
     inverse: mesh.matrix.clone().invert(),
   };
-  bases.set(geometry, base as Base);
+  bases.set(geometry, base);
   return base;
 }
 
@@ -170,16 +169,16 @@ function panesOf(base: Base) {
       ids.set(key, up.length);
       up.push(up.length);
     }
-    return ids.get(key);
+    return ids.get(key)!;
   };
   const spots = base.index.map(at);
   for (let i = 0; i < spots.length; i += 3) {
-    up[root(spots[i]!)] = root(spots[i + 1]!);
-    up[root(spots[i + 1]!)] = root(spots[i + 2]!);
+    up[root(spots[i])] = root(spots[i + 1]);
+    up[root(spots[i + 1])] = root(spots[i + 2]);
   }
   const boxes = new Map<number, T.Box3>();
   spots.forEach((spot, i) => {
-    const r = root(spot!);
+    const r = root(spot);
     if (!boxes.has(r)) boxes.set(r, new T.Box3());
     boxes
       .get(r)!

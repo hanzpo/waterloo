@@ -1,4 +1,4 @@
-import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { CityTile, Detail, Edge, GroundSheet, TreeSpot } from "./types.ts";
 import type { Object3D } from "three";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { approaches, site } from "./evolv1-walks.ts";
@@ -310,18 +310,22 @@ function roof(mesh: FrontageMesh) {
     y: number,
     h: number,
   ) {
-    const rim = [
-      [l, t],
-      [l, b],
-      [r, b],
-      [r, t],
-    ].map((p) => at(...(p as [number])));
-    const inner = [
-      [l + 0.2, t + 0.2],
-      [l + 0.2, b - 0.2],
-      [r - 0.2, b - 0.2],
-      [r - 0.2, t + 0.2],
-    ].map((p) => at(...(p as [number])));
+    const rim = (
+      [
+        [l, t],
+        [l, b],
+        [r, b],
+        [r, t],
+      ] satisfies [number, number][]
+    ).map((p) => at(...p));
+    const inner = (
+      [
+        [l + 0.2, t + 0.2],
+        [l + 0.2, b - 0.2],
+        [r - 0.2, b - 0.2],
+        [r - 0.2, t + 0.2],
+      ] satisfies [number, number][]
+    ).map((p) => at(...p));
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
       mesh.quad(rim[i], rim[j], inner[j], inner[i], h, h, 0xe0e3e0);
@@ -408,7 +412,7 @@ export function evolv1(
   return { ...data, b: data.b.filter((row) => wayID(row) !== 977456623) };
 }
 
-export function evolv1Planting(spots: number[][], limit: number) {
+export function evolv1Planting(spots: TreeSpot[], limit: number) {
   for (let i = spots.length - 1; i >= 0; i--) {
     const [x, z] = local(spots[i][0], spots[i][1]);
     if (x > -21 && x < 122 && z > 2 && z < 92) spots.splice(i, 1);

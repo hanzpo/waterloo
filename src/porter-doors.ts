@@ -1,5 +1,6 @@
 import type { DoorLeaf } from "./door-motion.ts";
-import type { Door } from "./types.ts";
+import type { Door, DoorWith } from "./types.ts";
+import { need } from "./door-fields.ts";
 import type { Group, MeshStandardMaterial } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import {
@@ -215,7 +216,7 @@ function terrace(pivot: Group, d: Door) {
 
 const stairLight = panelSection(0.556, 0.742, 0.527, 0.887);
 const roomLight = panelSection(0.183, 0.817, 0.474, 0.879);
-function panel(side: number, w: number, d: Door) {
+function panel(side: number, w: number, d: DoorWith<"swing">) {
   const b = new Build(Infinity);
   const x = (-side * w) / 2;
   if (d.kind === "stairs" || d.kind === "journals") {
@@ -249,13 +250,13 @@ function panel(side: number, w: number, d: Door) {
   for (const f of [-1, 1])
     handle(b, spindle, 0.982, 0.029 * f, f === 1 ? 0 : PI, side * f);
   b.box(spindle, 1.068, 0, 0.036, 0.042, 0.06, 0xbbb4a8, 0, 0, 0, t.zinc);
-  hinges(b, side, d.swing!, 0.014, 2.088, satin);
+  hinges(b, side, d.swing, 0.014, 2.088, satin);
   return b.finish();
 }
 
 // The Learning Lab has a 5.08 m glass front. Set the hinge barrels
 // inside the classroom so the pulls clear the fixed panes when folded.
-function learningLab(pivot: Group, d: Door) {
+function learningLab(pivot: Group, d: DoorWith<"clear" | "swing">) {
   const b = new Build(Infinity);
   // At full swing the leaf and sidelight overlap. Keep the two clear
   // panes neutral enough to read through to the window wall.
@@ -334,7 +335,7 @@ function learningLab(pivot: Group, d: Door) {
     });
     for (const f of [-1, 1])
       pull(leaf, -side * (width - 0.034), 1.045, f, 0x787673, 0.384);
-    hinges(leaf, side, d.swing!, 0.017, height - 0.01, satin);
+    hinges(leaf, side, d.swing, 0.017, height - 0.01, satin);
     leaf.box(
       -side * 0.207,
       2.116,
@@ -353,9 +354,11 @@ function learningLab(pivot: Group, d: Door) {
   });
 }
 
-export function porterDoors(pivot: Group, d: Door) {
-  if (d.name === "323") return learningLab(pivot, d);
-  if (d.kind === "slide") return terrace(pivot, d);
+export function porterDoors(pivot: Group, door: Door) {
+  if (door.name === "323")
+    return learningLab(pivot, need(door, "clear", "swing"));
+  if (door.kind === "slide") return terrace(pivot, door);
+  const d = need(door, "clear", "swing");
   const b = new Build(Infinity);
   insetFrame(b, d, { high: 2.095, crown: 2.18, colour: bronze });
   pivot.add(b.finish());

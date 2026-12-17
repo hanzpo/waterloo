@@ -67,4 +67,5 @@ export function podiumLevel(x: number, z: number) {
     return terrace + 0.188 * Math.min(1, (2.497 - rx) / 0.427);
   }
   if (onPlan(x, z, podium)) return terrace;
+  return undefined;
 }

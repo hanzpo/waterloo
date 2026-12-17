@@ -10,23 +10,26 @@ function fieldstone() {
     pitch = 512 / count;
   let seed = 265;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const rocks = Array.from({ length: count * count }, () => [
-    random() * 0.85,
-    random() * 0.85,
-    [
-      "#736c6b",
-      "#978877",
-      "#aa8d7b",
-      "#988073",
-      "#625658",
-      "#a68e7b",
-      "#787171",
-    ][Math.floor(random() * 7)],
-  ]);
-  function rock(i: number, j: number): [number, number, string | number] {
+  const rocks = Array.from(
+    { length: count * count },
+    (): [number, number, string] => [
+      random() * 0.85,
+      random() * 0.85,
+      [
+        "#736c6b",
+        "#978877",
+        "#aa8d7b",
+        "#988073",
+        "#625658",
+        "#a68e7b",
+        "#787171",
+      ][Math.floor(random() * 7)],
+    ],
+  );
+  function rock(i: number, j: number): [number, number, string] {
     const [u, v, c] =
       rocks[((i + count) % count) + count * ((j + count) % count)];
-    return [(i + (u as number)) * pitch, (j + (v as number)) * pitch, c];
+    return [(i + u) * pitch, (j + v) * pitch, c];
   }
   return canvas(512, 512, (g) => {
     g.fillStyle = "#d6c8b0";
@@ -50,12 +53,12 @@ function fieldstone() {
             const gap = ([p, q]: number[]) =>
               p * dx + q * dy - (dx * dx + dy * dy) / 2;
             const next: number[][] = [];
-            let p = rim.at(-1);
+            let p = rim.at(-1)!;
             for (const q of rim) {
-              const l = gap(p!),
+              const l = gap(p),
                 r = gap(q);
               if (l * r < 0)
-                next.push(p!.map((d, k) => d + ((q[k] - d) * l) / (l - r)));
+                next.push(p.map((d, k) => d + ((q[k] - d) * l) / (l - r)));
               if (r <= 0) next.push(q);
               p = q;
             }
@@ -78,7 +81,7 @@ function fieldstone() {
         g.stroke();
         const tone = g.createLinearGradient(x - 20, y - 31, x + 16, y + 28);
         tone.addColorStop(0, "#836f66");
-        tone.addColorStop(0.51, c as string);
+        tone.addColorStop(0.51, c);
         tone.addColorStop(1, "#b39a84");
         g.fillStyle = tone;
         g.fill();

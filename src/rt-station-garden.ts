@@ -139,7 +139,7 @@ function smoothStones({
       continue;
     const key = p.x + "/" + p.y + "/" + p.z;
     if (!byPoint.has(key)) byPoint.set(key, []);
-    byPoint.get(key)!.push!(i)!;
+    byPoint.get(key)!.push(i);
   }
   for (const points of byPoint.values()) {
     p.setScalar(0);

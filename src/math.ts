@@ -282,7 +282,7 @@ function hall(b: Build, walls: Walls) {
     [55.13, "2036A"],
     [64.74, "2037"],
     [76.05, "2042"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     label(x, -125.46, Math.PI, n);
   label(46.64, -79.58, 0, "2003");
   for (const [z, n] of [
@@ -291,7 +291,7 @@ function hall(b: Build, walls: Walls) {
     [-104.51, "2018"],
     [-92.82, "2014"],
     [-83.75, "2007"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     label(38.91, z, Math.PI / 2, n);
   for (const [z, n] of [
     [-123.51, "2041"],
@@ -299,7 +299,7 @@ function hall(b: Build, walls: Walls) {
     [-104.87, "2052"],
     [-91.61, "2057"],
     [-82.56, "2059"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     label(82.11, z, -Math.PI / 2, n);
   for (const [x, z, a, title] of [
     [63.45, -79.58, 0, "←   2068   /   MC 3   /   Math C&D"],
@@ -307,7 +307,7 @@ function hall(b: Build, walls: Walls) {
     [41.45, -144.24, -Math.PI / 2, "MC 2075   /   2072   →"],
     [46.49, -71.38, -Math.PI / 2, "←   2084   /   2093"],
     [63.45, -73.18, Math.PI, "EXIT"],
-  ] as [number, number, number, string][]) {
+  ] satisfies [number, number, number, string][]) {
     b.box(x, 5.374, z, 3.23, 0.495, 0.148, hardware, a);
     b.sign(
       x + 0.081 * Math.sin(a),
@@ -453,7 +453,7 @@ function lounges(world: World) {
   for (const [v, label] of [
     [8.13, "3001   Comfy Lounge"],
     [-11.81, "3002   Math C&D"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     b.sign(23.458, 2.843, v + 2.3, 3.071, 0.385, 0, label, "#782447");
     b.box(23.458, 2.849, v + 2.239, 3.098, 0.396, 0.111, 0x272726);
     b.sign(

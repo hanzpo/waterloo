@@ -6,7 +6,11 @@ import { tileSize } from "./city-plan.ts";
 // of the ordering in the tile. Optional predicates disambiguate shared
 // endpoints. Filter a copy so the map still has its original footprints.
 // The anchor of a row to remove, with a test where two rows share one.
-export type Removal = [x: number, z: number, test?: (row: number[]) => boolean];
+export type Removal = [
+  x: number,
+  z: number,
+  test?: ((row: number[]) => boolean) | undefined,
+];
 export type Removals = Partial<
   Record<"buildings" | "roads" | "areas", Removal[]>
 >;

@@ -258,6 +258,7 @@ export function physicsStairLevel(x: number, z: number, h: number) {
       if (y !== undefined && Math.abs(h - y) < 0.644) return y;
     }
   }
+  return undefined;
 }
 
 export function physicsStairWalls(walls: Walls) {

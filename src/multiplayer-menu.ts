@@ -39,15 +39,14 @@ export function roomMenu({
   section.append(hint, input);
   button(
     "Copy invite link",
-    async () => {
-      try {
-        await navigator.clipboard.writeText(location.href);
-        hint.textContent = "Invite link copied.";
-      } catch {
-        input.select();
-        hint.textContent = "Copy the selected invite link.";
-      }
-    },
+    () =>
+      void navigator.clipboard.writeText(location.href).then(
+        () => (hint.textContent = "Invite link copied."),
+        () => {
+          input.select();
+          hint.textContent = "Copy the selected invite link.";
+        },
+      ),
     true,
   );
   button("Leave private room", move(""));

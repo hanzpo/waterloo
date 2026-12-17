@@ -33,7 +33,7 @@ export interface AccountRequest {
   id?: string;
   name?: string;
   look?: Look | null;
-  money?: number | string | null;
+  money?: number | string | null | undefined;
   site?: string;
   store?: string;
   item?: string;
@@ -284,6 +284,7 @@ export function wallet(
     const { profile: next, error } = updateAccount(profile, input, Date.now());
     if (!next) return error;
     profile = next;
+    return undefined;
   }
   async function keepOnAccount(
     input: AccountRequest,
@@ -315,6 +316,7 @@ export function wallet(
     profile = saved;
     if (opening) sessionStorage.removeItem("guestMoney");
     opening = false;
+    return undefined;
   }
   async function submit(input: AccountRequest) {
     const error = await (account!.signedIn ? keepOnAccount : keepOnDevice)(
@@ -339,6 +341,7 @@ export function wallet(
     }
     profile = latest.profile ?? profile;
     show();
+    return undefined;
   }
   // Another tab or device may have earned money since the last answer.
   async function lacks(cost: number) {

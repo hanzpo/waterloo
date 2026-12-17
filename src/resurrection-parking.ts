@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import type { Matrix4 } from "three";
 import { axlePlane } from "./parking-grade.ts";
 import { collegeGrade } from "./college-grade.ts";
@@ -39,9 +40,9 @@ const bays = [
 ];
 
 export function resurrectionBays() {
-  const lots = [
+  const lots: [number, number, number, number, number, number, Matrix4][][] = [
     [],
-    [] as [number, number, number, number, number, number, Matrix4][],
+    [],
   ];
   for (const [model, x, z, angle, paint] of bays) {
     const { slope, height } = axlePlane(x, z, angle, collegeGrade);
@@ -52,7 +53,7 @@ export function resurrectionBays() {
 
 // Two groups of visitor spaces along Old Post and a third on Westmount.
 // Keep this batch separate to preserve the Resurrection vehicle IDs.
-export function oldPostBays() {
+export function oldPostBays(): ParkedPose[][] {
   const sedan = [
     [-667.92, -29.153, -0.633, 0x263049],
     [-647.476, -58.532, 0.88, 0x842938],
@@ -93,8 +94,8 @@ const drives = [
 ];
 
 export function lionsBays() {
-  const lots = [
-    [] as [number, number, number, number, number, number, Matrix4][],
+  const lots: [number, number, number, number, number, number, Matrix4][][] = [
+    [],
     [],
   ];
   const lawn = (x: number, z: number) => collegeGrade(x, z) ?? 0;

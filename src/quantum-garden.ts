@@ -40,7 +40,7 @@ const gardenTrees = [
 // individual stones, bronze plaques, pergola timbers and cedar seating.
 // Each entry gives centre x and z, width, depth, height and yaw in radians.
 // The optional last value is the signed base height baked into both meshes.
-const specimens = [
+const specimens: [number, number, number, number, number, number, number?][] = [
   // 1
   [47.823, -34.401, 1.65, 1.02, 1.12, -1.29],
   [47.94, -33.274, 1.01, 0.762, 0.65, -1.84],
@@ -174,8 +174,7 @@ export function rockGarden(b: Build, data: Campus) {
   data.trees.push(...gardenTrees);
   for (const [x, z, , size] of gardenTrees)
     groveContact(b, x, z, size * 6, size * 5.7, 0.012);
-  for (const rock of specimens)
-    footprint(b, ...(rock as [number, number, number, number, number, number]));
+  for (const rock of specimens) footprint(b, ...rock);
   for (const [x, z, a] of seats) {
     footprint(b, x, z, 2.05, 0.747, 0.94, a);
     const dx = Math.cos(a) * 1.314,

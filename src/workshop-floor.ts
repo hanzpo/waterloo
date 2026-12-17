@@ -146,6 +146,7 @@ export function workshopY(x: number, z: number, h: number) {
   }
   if (h > middle && onPlan(x, z, upperRun)) return upper;
   if (onPlan(x, z, lowerRun)) return ramp3(z);
+  return undefined;
 }
 export function workshopLabel(x: number, z: number, h: number) {
   if (workshopY(x, z, h) === undefined) return "";

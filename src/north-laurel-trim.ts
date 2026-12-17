@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { Pen } from "./north-trim.ts";
 import type { Build } from "./build.ts";
 import { PI, textures as t } from "./build.ts";
@@ -16,7 +17,7 @@ function rails(
   const rail = offsetLine(edge, 0.379);
   // Number of panels between surveyed joints, starting at the crosswalk.
   const bays = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 4, 3];
-  const points = [[...interpolate(rail[0], rail[1], 0.261)]];
+  const points: Point[] = [[...interpolate(rail[0], rail[1], 0.261)]];
   for (let i = 0; i < bays.length; i++)
     for (let j = 1; j <= bays[i]; j++)
       points.push(interpolate(rail[i], rail[i + 1], j / bays[i]));
@@ -85,9 +86,9 @@ function rails(
   // Square bypass around the service hatch by the COM entrance.
   const front = points[20],
     back = points[22];
-  const right = [283.764, -291.059],
-    left = [283.589, -284.16];
-  const pocket = [front, right, [283.686, -287.68], left, back];
+  const right: Point = [283.764, -291.059],
+    left: Point = [283.589, -284.16];
+  const pocket: Point[] = [front, right, [283.686, -287.68], left, back];
   p.slab([front, right, left, back], t.pebbled, 0.072);
   for (let j = 0; j < 4; j++) {
     if (j === 1 || j === 2) panel(pocket[j], pocket[j + 1], j === 1 ? -1 : 1);
@@ -98,7 +99,7 @@ function rails(
       for (const h of [0.201, 1.069]) b.line(a, c, y + h, 0.046, 0.049, zinc);
       b.walls.between(y - 0.19, y + 1.109).add(a, c, 0.033, false);
     }
-    leg(...(pocket[j + 1] as [number, number]), 0);
+    leg(...pocket[j + 1], 0);
   }
   for (let i = 1; i < points.length; i++) {
     if (i === 21 || i === 22) continue;
@@ -109,10 +110,10 @@ function rails(
     const previous = [5, 10, 14, 17, 20, 24, 28, 32].includes(i);
     const start = previous ? interpolate(a, c, 0.119) : a;
     const end = terminal ? interpolate(a, c, 0.879) : c;
-    if (i === 1 || previous) leg(...(start as [number, number]), angle);
+    if (i === 1 || previous) leg(...start, angle);
     panel(start, end, i % 2 ? -1 : 1);
-    leg(...(end as [number, number]), angle);
-    if (terminal) basket(...(c as [number, number]), angle);
+    leg(...end, angle);
+    if (terminal) basket(...c, angle);
   }
 }
 export function crossingSign(

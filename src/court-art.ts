@@ -160,7 +160,7 @@ function festival(g: CanvasRenderingContext2D) {
     [998, 153, 0.67, "#34614d"],
     [918, 105, 1.06, "#b62e1c"],
     [1084, 162, 0.584, "#b63020"],
-  ] as [number, number, number, string][]) {
+  ] satisfies [number, number, number, string][]) {
     g.save();
     g.translate(x, y);
     g.scale(s, s);

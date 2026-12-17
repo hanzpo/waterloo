@@ -165,7 +165,7 @@ function flagCloth(g: CanvasRenderingContext2D, w: number, h: number) {
   for (const [color, n] of [
     ["#fffaf0", 21],
     ["#b52231", 7],
-  ] as [string, number][]) {
+  ] satisfies [string, number][]) {
     g.strokeStyle = color;
     g.lineWidth = n;
     g.stroke(new Path2D("M0 0L188 94M188 0L0 94"));
@@ -173,7 +173,7 @@ function flagCloth(g: CanvasRenderingContext2D, w: number, h: number) {
   for (const [color, n] of [
     ["#fffaf0", 31],
     ["#b52231", 19],
-  ] as [string, number][]) {
+  ] satisfies [string, number][]) {
     g.strokeStyle = color;
     g.lineWidth = n;
     g.stroke(new Path2D("M0 47H188M94 0V94"));

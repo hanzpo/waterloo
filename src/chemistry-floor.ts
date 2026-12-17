@@ -147,6 +147,7 @@ function stairY(w: (typeof wells)[number], x: number, z: number, y: number) {
   }
   if ((x - w.turn) * w.s >= -0.001)
     for (const mid of w.returns) if (Math.abs(y - mid) < 0.16) return mid;
+  return undefined;
 }
 // Measured circulation outline of C2 03. The short bay to 3006 is
 // offset from the long west corridor. The central passage is 3013.

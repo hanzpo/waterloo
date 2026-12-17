@@ -1,3 +1,4 @@
+import type { CrossingSite } from "./types.ts";
 import { profilePhillip } from "./phillip-profile.ts";
 import { stationBasin } from "./station-pond.ts";
 import { joinPhillip, columbiaEnd, columbiaNorth } from "./columbia-ties.ts";
@@ -275,10 +276,14 @@ export function eastGrade(x: number, z: number) {
 // [centre x, centre z, yaw, width along the tracks, span across them].
 // The south ramp crosses only the west line. William Tutte Way carries
 // two pedestrian/cycle walks and the bus lane in a single paved table.
-export const plazaCrossing = [347.42, 36.37, 0.185, 4.76, 15.32];
-export const e5Crossing = [330.38, -31.79, 0.016, 6.414, 15.32];
-export const rampCrossing = [317.889, -78.744, 0.1478, 3.38, 5.876];
-export const tutteCrossing = [307.93, -179.34, 0.0248, 14.996, 19.44];
+export const plazaCrossing: CrossingSite = [347.42, 36.37, 0.185, 4.76, 15.32];
+export const e5Crossing: CrossingSite = [330.38, -31.79, 0.016, 6.414, 15.32];
+export const rampCrossing: CrossingSite = [
+  317.889, -78.744, 0.1478, 3.38, 5.876,
+];
+export const tutteCrossing: CrossingSite = [
+  307.93, -179.34, 0.0248, 14.996, 19.44,
+];
 export const crossings = [
   tutteCrossing,
   rampCrossing,

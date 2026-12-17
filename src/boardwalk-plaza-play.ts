@@ -98,9 +98,9 @@ function dome({ tube, orb, stop, m }: PlazaKit) {
 }
 
 function climber({ tube, pole, stop, m, orb }: PlazaKit) {
-  const a = [-40.63, 21.95],
-    b = [-44.71, 23.78];
-  const run = m.face(at(...(a as [number])), at(...(b as [number])));
+  const a: Point = [-40.63, 21.95],
+    b: Point = [-44.71, 23.78];
+  const run = m.face(at(...a), at(...b));
   const ride = [
     [0, 1.29],
     [0.56, 1.21],
@@ -136,7 +136,7 @@ function climber({ tube, pole, stop, m, orb }: PlazaKit) {
     );
   }
   run.stop(0.05, 3.31, 0, 0.324, 0, 1.41);
-  const deck = [
+  const deck: Point[] = [
     [-40.68, 21.39],
     [-40.19, 22.49],
     [-39.14, 23.43],
@@ -149,18 +149,12 @@ function climber({ tube, pole, stop, m, orb }: PlazaKit) {
   );
   for (const [i, p] of deck.entries()) {
     const q = deck[(i + 1) % deck.length];
-    pole(...(p as Point), 0.021, 2.46, 0.112, i < 2 ? charcoal : zinc);
+    pole(...p, 0.021, 2.46, 0.112, i < 2 ? charcoal : zinc);
     stop(p, p, 0.095, 2.49);
     if (i) {
       cable(tube, [...p, 2.38], [...q, 2.38], 0.08, charcoal, 0.032);
       cable(tube, [...p, 1.79], [...q, 1.79], 0.12, charcoal);
-      m.wall(
-        at(...(p as [number])),
-        at(...(q as [number])),
-        1.231,
-        1.29,
-        charcoal,
-      );
+      m.wall(at(...p), at(...q), 1.231, 1.29, charcoal);
       stop(p, q, 0.05, 2.39);
     }
   }
@@ -194,8 +188,8 @@ function climber({ tube, pole, stop, m, orb }: PlazaKit) {
     [-46.11, 18.23],
     [-44.28, 17.58],
   ]) {
-    const ends = [-1, 1].map((s) => [u + 0.275 * s, v - 0.61 * s]);
-    for (const p of ends) pole(...(p as Point), 0.026, 0.847, 0.089, charcoal);
+    const ends = [-1, 1].map((s): Point => [u + 0.275 * s, v - 0.61 * s]);
+    for (const p of ends) pole(...p, 0.026, 0.847, 0.089, charcoal);
     const pt = (s: number, d: number): [number, number] => [
       u + 0.275 * s + 0.91 * d,
       v - 0.61 * s + 0.41 * d,
@@ -215,9 +209,9 @@ function climber({ tube, pole, stop, m, orb }: PlazaKit) {
     }
     stop(...(ends as [Point, Point]), 0.135, 0.86);
   }
-  const center = [-39.53, 18.37];
-  pole(...(center as Point), 0.025, 0.281, 0.278, charcoal);
-  orb(...(center as Point), 0.39, 0.764, 0.181, 0xc8c0af, 14);
+  const center: Point = [-39.53, 18.37];
+  pole(...center, 0.025, 0.281, 0.278, charcoal);
+  orb(...center, 0.39, 0.764, 0.181, 0xc8c0af, 14);
   for (let j = 0; j < 4; j++) {
     const a = (j * Math.PI) / 2;
     tube(

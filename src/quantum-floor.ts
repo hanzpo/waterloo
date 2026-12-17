@@ -137,19 +137,16 @@ const iqcDoors = (
   [
     [-32.013, -39.691, PI / 2, 2.075, "1103A", -1],
     [-40.09, -40.689, 0, 2.183, "1103", -1],
-  ] as [number, number, number, number, string, number][]
-).map(
-  ([x, z, angle, width, name, hinge]) =>
-    ({
-      x,
-      z,
-      angle,
-      width,
-      name,
-      hinge,
-      y: g,
-    }) as IqcDoor,
-);
+  ] satisfies [number, number, number, number, string, number][]
+).map(([x, z, angle, width, name, hinge]): IqcDoor => ({
+  x,
+  z,
+  angle,
+  width,
+  name,
+  hinge,
+  y: g,
+}));
 export const qDoors = [
   ...(
     [
@@ -165,7 +162,7 @@ export const qDoors = [
       [38.142, 8.129, 0, 2.238, up, "B2", true, undefined, true],
       [-1.11, -35.373, 0, 2.077, g, "1826", true, -1],
       [-1.091, -37.052, 0, 2.052, up, "Gallery", true],
-    ] as [
+    ] satisfies [
       number,
       number,
       number,
@@ -190,7 +187,7 @@ export const qDoors = [
       ? { banks: 2, clear: 3.94, post: 0.124 }
       : { banks: 1, clear: name === "1817" ? 1.882 : 1.929 }),
   })),
-  ...[...iqcDoors, ...qLectureDoors, ...qLabDoors].map((d) => ({
+  ...[...iqcDoors, ...qLectureDoors, ...qLabDoors].map((d: IqcDoor) => ({
     ...d,
     clear: d.clear ?? 0.958,
     kind: "lecture",
@@ -233,6 +230,7 @@ export function qHeight(x: number, z: number, y: number = 0) {
   }
   if ((y > 1.8 && onPlan(x, z, qUpperPlan)) || onPlan(x, z, qPlan))
     return levelAt(x, z, y, qLevels, qStairs);
+  return undefined;
 }
 export function qLocation(x: number, z: number, y: number) {
   if (!atQNC(x, z)) return "";

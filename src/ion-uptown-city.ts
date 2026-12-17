@@ -112,6 +112,7 @@ export function streetHeight(x: number, z: number) {
   const base = inside(west, x, z) ? carolineRise(x, z) : 0;
   if (inside(walks, x, z)) return base + erbWalk(x, z);
   if (base || inside(streets, x, z)) return base + 0.025;
+  return undefined;
 }
 
 // A map way can cross the entire junction between two vertices. Split it

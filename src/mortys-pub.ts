@@ -19,6 +19,7 @@ export function mortysLevel(x: number, z: number) {
   if (onPlan(...p, pub)) return onPlan(...p, riser) ? 0.389 : floor;
   if (onPlan(...p, terrace)) return 0.164;
   if (onPlan(...p, lot)) return 0.081;
+  return undefined;
 }
 
 export function mortysName(x: number, z: number) {

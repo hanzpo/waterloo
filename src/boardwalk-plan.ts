@@ -80,6 +80,7 @@ export function boardwalkLevel(x: number, z: number) {
       return onPlan(u, v, beds[i]) ? 0.27 : 0.097;
     }
   }
+  return undefined;
 }
 
 export const circle = (u: number, v: number, radius: number, n = 32) =>

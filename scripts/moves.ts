@@ -59,10 +59,7 @@ for (const s of sides) {
     }
 }
 for (const map of [unreal, rigify])
-  for (const k in map)
-    map[k as keyof typeof map] = T.PropertyBinding.sanitizeNodeName(
-      map[k as keyof typeof map],
-    );
+  for (const k in map) map[k] = T.PropertyBinding.sanitizeNodeName(map[k]);
 // The bone each target bone points at, for matching the two rest poses.
 const aim: Record<string, string> = {
   hips: "spine",
@@ -212,16 +209,8 @@ for (const pack of packs) {
   target.scene.updateMatrixWorld(true);
   for (const b of order) {
     const child = aim[b.name];
-    if (
-      !child ||
-      !map[b.name as keyof typeof map] ||
-      !map[child as keyof typeof map] ||
-      !tb[child]
-    )
-      continue;
-    const want = worldPos(sb[map[child as keyof typeof map]]).sub(
-      worldPos(sb[map[b.name as keyof typeof map]]),
-    );
+    if (!child || !map[b.name] || !map[child] || !tb[child]) continue;
+    const want = worldPos(sb[map[child]]).sub(worldPos(sb[map[b.name]]));
     const have = worldPos(tb[child]).sub(worldPos(b));
     if (want.lengthSq() < 1e-10 || have.lengthSq() < 1e-10) continue;
     const turn = new T.Quaternion().setFromUnitVectors(
@@ -235,21 +224,13 @@ for (const pack of packs) {
   }
   const offset = new Map<SceneMesh, T.Quaternion>();
   for (const b of order)
-    if (map[b.name as keyof typeof map])
-      offset.set(
-        b,
-        worldRot(sb[map[b.name as keyof typeof map]])
-          .invert()
-          .multiply(worldRot(b)),
-      );
+    if (map[b.name])
+      offset.set(b, worldRot(sb[map[b.name]]).invert().multiply(worldRot(b)));
   const restHips = worldPos(sb[map.hips]);
   const rootBone = sb.root;
   const restRoot = rootBone ? worldPos(rootBone) : new T.Vector3();
 
-  for (const [name, clipName] of Object.entries(pack.clips) as [
-    string,
-    string,
-  ][]) {
+  for (const [name, clipName] of Object.entries<string>(pack.clips)) {
     const clip = source.animations.find((a) => a.name === clipName);
     if (!clip) throw new Error("missing " + clipName);
     const frames = Math.max(2, Math.round(clip.duration * fps) + 1);
@@ -262,10 +243,8 @@ for (const pack of packs) {
       for (const b of order) b.quaternion.copy(bindLocal.get(b)!);
       target.scene.updateMatrixWorld(true);
       for (const b of order) {
-        if (map[b.name as keyof typeof map]) {
-          const world = worldRot(sb[map[b.name as keyof typeof map]]).multiply(
-            offset.get(b)!,
-          );
+        if (map[b.name]) {
+          const world = worldRot(sb[map[b.name]]).multiply(offset.get(b)!);
           b.quaternion.copy(
             worldRot(b.parent as SceneMesh)
               .invert()

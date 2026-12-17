@@ -159,7 +159,7 @@ function seating(b: Build) {
     ["g", 1.37, 1.358, 1.372],
     ["y", 3.82, 2.33, 0.169],
     ["b", 0.112, 0.121, 0.112],
-  ] as [string, number, number, number][]) {
+  ] satisfies [string, number, number, number][]) {
     const m = (tones[k] = t.broadloom.clone());
     m.color.setRGB(r, g, d);
   }

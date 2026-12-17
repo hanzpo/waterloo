@@ -295,7 +295,7 @@ try {
       try {
         await page
           .locator("#location")
-          .filter({ hasText: place.interior })
+          .filter(place.interior ? { hasText: place.interior } : {})
           .waitFor({ timeout: 18000 });
       } finally {
         await page.keyboard.up("w");

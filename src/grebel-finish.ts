@@ -176,7 +176,7 @@ function elevations(g: CanvasRenderingContext2D) {
     [901, "Reception"],
     [942, "Main campus   →"],
     [983, "Servery"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     const w = y === 860 ? 512 : y === 901 ? 170 : 256;
     rect(0, y, w, 41, ink);
     type(w / 2, y + 21, w - 13, y === 860 ? 27 : 24, text);
@@ -186,7 +186,7 @@ function elevations(g: CanvasRenderingContext2D) {
     [342, 901, 170, "Chapel"],
     [256, 942, 256, "←  Dining Room"],
     [256, 983, 256, "Reception   →"],
-  ] as [number, number, number, string][]) {
+  ] satisfies [number, number, number, string][]) {
     rect(x, y, w, 41, ink);
     type(x + w * 0.5, y + 21, w - 13, 23, text);
   }
@@ -437,4 +437,5 @@ export function grebelFinish(
       return;
     }
   }
+  return undefined;
 }

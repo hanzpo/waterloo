@@ -43,9 +43,9 @@ export function boardwalkTile(key: string, data: CityTile) {
         let a = cut ? prev : point,
           b = cut ? point : prev;
         for (let j = 0; j < 14; j++) {
-          const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-          if (inside(...(m as [number, number]), walk)) a = m as Point;
-          else b = m as Point;
+          const m: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          if (inside(...m, walk)) a = m;
+          else b = m;
         }
         const [x, z] = atBoardwalk(...a);
         run.push((x + 3200) * 10, (z - z0) * 10);

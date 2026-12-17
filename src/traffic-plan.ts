@@ -15,7 +15,7 @@ import { timetable } from "./traffic-timetable.ts";
 
 // The Davis Centre stop: bus centre beside the shelter, with the bay
 // taper inside the painted BUS ONLY lane.
-const busStop = [288.27, -68.53];
+const busStop: [number, number] = [288.27, -68.53];
 
 const roadHalf = 4.2;
 const stuckLimit = 30;
@@ -120,10 +120,10 @@ export function trafficPlan({
   const stops: Berth[] = [];
   function berth(
     id: number,
-    point: number[],
+    point: [number, number],
     [enter, level, leave, end]: number[],
   ) {
-    const site = road.locate(...(point as [number, number]));
+    const site = road.locate(...point);
     if (!site) return;
     stops.push({
       id,
@@ -344,11 +344,16 @@ export function trafficPlan({
       Math.max(0, 2 * comfort * free + lead * lead * (comfort / 3.5)),
     );
   }
-  function watch(car: LoopVehicle, others: LoopVehicle[], seen: Seen[]) {
+  interface Sight {
+    safe: number;
+    blocker: LoopVehicle | Seen | null;
+    urgent: boolean;
+  }
+  function watch(car: LoopVehicle, others: LoopVehicle[], seen: Seen[]): Sight {
     const { lane: track } = car,
       dir = track.dir;
     let safe = Infinity,
-      blocker = null as LoopVehicle | Seen | null,
+      blocker: LoopVehicle | Seen | null = null,
       urgent = false;
     const look = Math.max(20, (car.v * car.v) / (2 * comfort) + 16);
     const centreLat = laneOffset + car.offset;
@@ -440,10 +445,9 @@ export function trafficPlan({
     }
     return true;
   }
-  type Sight = ReturnType<typeof watch>;
   interface Intent extends Sight {
     goal: number;
-    waiting?: number;
+    waiting?: number | undefined;
   }
   // The speed that the timetable and the road ahead ask for. One that left the
   // road comes back where nobody can see it.

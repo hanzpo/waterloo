@@ -17,9 +17,7 @@ import { layers } from "./nrb-walls.ts";
 const { angle, point, local } = nrbFrame;
 export const nrbLevels = outline.map(([level]) => level);
 const near = (x: number, z: number) => x > 395 && x < 473 && z > 277 && z < 365;
-const stairs = climbs.map((row) =>
-  flight(...(row as [number[], number[], number, number])),
-);
+const stairs = climbs.map((row) => flight(...row));
 const seating = roomSeats("NRB", rooms, aisleSeats);
 export const nrbDoors = entries.map(([name, u, v, y, a, width, use]) => ({
   ...nrbFrame.door("NRB", u, v, a, width, y, use !== "exit"),
@@ -40,6 +38,7 @@ export function nrbLevel(x: number, z: number, h: number = 0) {
   if (tread !== undefined) return tread;
   const [floor, ring] = outline[h > 1.095 ? 1 : 0];
   if (onPlan(u, v, ring)) return floor;
+  return undefined;
 }
 const names: Record<string, string> = {
   1814: "Bridge vestibule",
@@ -88,6 +87,6 @@ export function nrbWalls(walls: Walls) {
   for (const stair of stairs)
     stairEdges(walls, {
       ...stair,
-      at: (u, v) => point(...(stair.at(u, v) as [number, number])),
+      at: (u, v) => point(...stair.at(u, v)),
     });
 }

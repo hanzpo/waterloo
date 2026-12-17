@@ -91,6 +91,7 @@ export function ksrLevel(x: number, z: number) {
   if (v >= -24 && v <= 29.85 && d >= -0.989 && d <= 4.23) return 0.062;
   // The wing tips stand on columns, leaving a lower path underneath.
   if (onPlan(u, v, northEnd) || onPlan(u, v, southEnd)) return 0.056;
+  return undefined;
 }
 
 export function ksrName(x: number, z: number) {

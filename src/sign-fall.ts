@@ -129,7 +129,7 @@ export function settleFall(fall: Fall, pieces: Group[]) {
     for (const o of piece.children as SceneMesh[])
       if (!o.isInstancedMesh) measure(o, o.matrix);
       else
-        for (let i = 0; i < o.count!; i++) {
+        for (let i = 0; i < o.count; i++) {
           o.getMatrixAt!(i, place);
           measure(o, place.premultiply(o.matrix));
         }

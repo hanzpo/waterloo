@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { axes } from "./plan.ts";
 
@@ -5,17 +6,14 @@ import { axes } from "./plan.ts";
 // outside the rail ends so the foot and wheel contact stays on the paving.
 function crossing(
   name: string,
-  a: number[],
-  c: number[],
+  a: Point,
+  c: Point,
   half: number,
   camber: number,
   stations: number[],
 ) {
   const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
-  const frame = axes(
-    ...(a as [number, number]),
-    Math.atan2(a[1] - c[1], c[0] - a[0]),
-  );
+  const frame = axes(...a, Math.atan2(a[1] - c[1], c[0] - a[0]));
   const y = (u: number) => 0.028 + camber * (1 - ((2 * u) / length - 1) ** 2);
   return { ...frame, name, length, half, y, stations };
 }
@@ -51,6 +49,7 @@ export function deckHeight(x: number, z: number) {
     if (u >= 0 && u <= bridge.length && Math.abs(v) < bridge.half + 0.15)
       return bridge.y(u);
   }
+  return undefined;
 }
 export const isCreekSpan = (a: number[], c: number[]) =>
   crossings.some(({ local, length }) => {

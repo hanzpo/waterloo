@@ -1,4 +1,4 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, TreeSpot, ParkedGroup } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 
 export function tibbitsTile(key: string, data: CityTile) {
@@ -13,7 +13,7 @@ export function tibbitsLot(x: number, z: number) {
   return x > 2300 || z > 61;
 }
 
-export function tibbitsTrees(spots: number[][], limit: number, column: number) {
+export function tibbitsTrees(spots: TreeSpot[], limit: number, column: number) {
   for (const [x, z, size] of [
     [2265.35, 101.68, 0.31],
     [2270.33, 104.34, 0.36],
@@ -46,7 +46,10 @@ export function tibbitsTrees(spots: number[][], limit: number, column: number) {
 
 // Align visitor cars with the painted bays in tibbits_court.py.
 export function tibbitsParking(colors: number[]) {
-  const groups = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
+  const groups = [0, 1].map((type): ParkedGroup => ({
+    type,
+    poses: [],
+  }));
   let i = 0;
   for (const [x, z, slope, row] of [
     [2320.27, 16.26, -0.004, [2, 9, 14, 21, 27, 30]],
@@ -61,7 +64,7 @@ export function tibbitsParking(colors: number[]) {
     [2372.26, 101.62, 0.002, [3, 8]],
     [2372.26, 112.8, 0.007, [2, 4, 6, 9]],
     [2372.26, 118.27, 0.007, [1, 10, 11]],
-  ] as [number, number, number, number[]][]) {
+  ] satisfies [number, number, number, number[]][]) {
     for (const bay of row) {
       const offset = (bay + 0.5) * 2.74;
       const angle = (i % 5 < 2 ? Math.PI : 0) - Math.atan(slope);

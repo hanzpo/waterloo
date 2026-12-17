@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { roomFrame } from "./engineering-axes.ts";
 import { roomRotation } from "./engineering-axes.ts";
 
@@ -101,12 +102,12 @@ export function studyGroup(
   return { name, tables, table };
 }
 export function furnitureWalls(
-  wall: (a: number[], b: number[], gap: number, d: boolean) => void,
+  wall: (a: Point, b: Point, gap: number, d: boolean) => void,
   groups: { tables: Omit<StudyTable, "finish">[] }[],
 ) {
   for (const group of groups) {
     for (const { x, z, w, d, turned, chairs } of group.tables) {
-      const p = (u: number, v: number) =>
+      const p = (u: number, v: number): Point =>
         turned ? [x + v, z + u] : [x + u, z + v];
       const gap = Math.min(0.256, d / 2);
       const width = w / 2 - gap;

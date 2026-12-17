@@ -127,7 +127,7 @@ function editCharacter() {
     (name: string, look: Look) => {
       game.screen = null;
       choose(name, look);
-      remember();
+      void remember();
       resumeLock();
     },
     { editing: true },

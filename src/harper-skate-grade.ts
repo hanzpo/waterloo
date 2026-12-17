@@ -403,4 +403,5 @@ export function harperSkateLevel(x: number, z: number) {
     if (a >= -1e-7 && b >= -1e-7 && a + b <= 1.0000001)
       return y0 + a * y1 + b * y2;
   }
+  return undefined;
 }

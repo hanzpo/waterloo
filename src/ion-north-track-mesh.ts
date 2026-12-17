@@ -118,11 +118,11 @@ export function nearest(
   hi = 0,
 ) {
   for (let i = 0; i < 24; i++) {
-    const d = (lo! + hi) / 2;
+    const d = (lo + hi) / 2;
     const p = line.sample(d);
     const q = line.sample(d + 0.1);
     if ((q.x - p.x) * (x - p.x) + (q.z - p.z) * (z - p.z) > 0) lo = d;
     else hi = d;
   }
-  return (lo! + hi) / 2;
+  return (lo + hi) / 2;
 }

@@ -208,11 +208,11 @@ class UniversitySheet extends Sheet {
   floor(points: number[][], height: number) {
     super.polygon(points, height);
   }
-  polygon(outline: number[][], height: number) {
+  override polygon(outline: number[][], height: number) {
     if (touchesSlope(outline)) drape(this, outline, height);
     else super.polygon(outline, height);
   }
-  ribbon(line: number[][], half: number, y: number) {
+  override ribbon(line: number[][], half: number, y: number) {
     if (!touchesSlope(line)) return super.ribbon(line, half, y);
     const points = line.filter(
       ([x, z]: number[], i: number) =>
@@ -372,11 +372,11 @@ export function buildCityTile(
     });
     if (streets?.cycles?.length)
       group.add(
-        cyclePrints(streets.cycles, origin, Sheet, tileHeight, mats.cycle!),
+        cyclePrints(streets.cycles, origin, Sheet, tileHeight, mats.cycle),
       );
     if (town?.cycles?.length)
       group.add(
-        cyclePrints(town.cycles, origin, Sheet, tileHeight, mats.cycle!),
+        cyclePrints(town.cycles, origin, Sheet, tileHeight, mats.cycle),
       );
     if (weber)
       group.add(
@@ -384,8 +384,8 @@ export function buildCityTile(
           weberCycles(),
           [0, 0],
           Sheet,
-          weberDeck as (x: number, z: number) => number,
-          mats.cycle!,
+          (x, z) => weberDeck(x, z)!,
+          mats.cycle,
         ),
       );
   }
@@ -433,7 +433,7 @@ export function buildCityTile(
     [rail, mats.rail],
     [path, mats.path],
     [road, mats.road],
-  ] as [Sheet, T.Material][]) {
+  ] satisfies [Sheet, T.Material][]) {
     const m = sheet.mesh(mat);
     if (m) group.add(m);
   }
@@ -687,7 +687,7 @@ export function city(
       for (let j = cj - r; j <= cj + r; j++) {
         const key = i + "_" + j;
         if (known.has(key) && !tiles.has(key) && gap(i, j) < reach.load * scale)
-          load(key);
+          void load(key);
       }
     for (const tile of [...tiles.values()]) {
       const [i, j] = tile.key.split("_").map(Number);

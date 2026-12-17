@@ -58,6 +58,7 @@ export function flight(
     if (value === undefined) return;
     // The same spot can have walkable floor both above and below it.
     if (Math.abs(h - value) < 0.145) return value;
+    return undefined;
   }
   return {
     at,

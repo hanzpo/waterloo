@@ -359,6 +359,7 @@ export function turnstiles(b: Build, walls: Walls) {
   function reader(p: Player) {
     const r = gateReader(p);
     if (r && !byReader(r)!.turn) return r;
+    return undefined;
   }
   function tap(p: Player, r: Reader) {
     return reader(p) === r && beginReach(p, r);

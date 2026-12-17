@@ -4,14 +4,8 @@ import type { MeshStandardMaterial } from "three";
 // the vestibule. Replace the old stubs and their joins as one continuous
 // court, leaving the Lot L stair, M3 entrance steps and east lane intact.
 export function ercWalk(type: string, points: number[][]) {
-  const [x, z] = points[0]!;
-  if (
-    (x as number) < 85 ||
-    (x as number) > 127 ||
-    (z as number) < -300 ||
-    (z as number) > -245
-  )
-    return false;
+  const [x, z] = points[0];
+  if (x < 85 || x > 127 || z < -300 || z > -245) return false;
   if (type === "path") return x === 87.9 && z === -298.48;
   if (type === "steps") return x === 85.57 && z === -252.01;
   return (

@@ -84,4 +84,5 @@ export function kingUptownLevel(x: number, z: number, height = 0) {
     return t.base + ((t.floor - t.base) * step) / t.steps;
   }
   if (u <= t.edge) return height > 2.3 ? t.floor : t.base;
+  return undefined;
 }

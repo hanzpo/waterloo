@@ -7,8 +7,8 @@ import { signalSet } from "./north-signals.ts";
 
 const iron = 0x797f80;
 function footprint(b: Build, x: number, z: number, r: number, h: number) {
-  const y = grade(x, z);
-  b.walls.between(y! - 0.15, y! + h).add([x, z], [x, z], r, false);
+  const y = grade(x, z)!;
+  b.walls.between(y - 0.15, y + h).add([x, z], [x, z], r, false);
 }
 function shaft(
   b: Build,
@@ -17,12 +17,12 @@ function shaft(
   h: number,
   wood = false,
 ): [number, number] {
-  const y = grade(x, z);
+  const y = grade(x, z)!;
   turn(
     b,
     wood ? t.pebbled : t.zinc,
     x,
-    y!,
+    y,
     z,
     wood
       ? [
@@ -35,7 +35,7 @@ function shaft(
           [h, 0.081],
         ],
   );
-  if (!wood) b.box(x, y! + 0.058, z, 0.376, 0.145, 0.376, 0x8a8b80);
+  if (!wood) b.box(x, y + 0.058, z, 0.376, 0.145, 0.376, 0x8a8b80);
   footprint(b, x, z, wood ? 0.169 : 0.14, h);
   return [x, z];
 }
@@ -77,13 +77,13 @@ function phillipSignals(b: Build) {
     [2, ne, 609.99, -459.64],
     [3, sw, 578.17, -433.58],
     [3, se, 606.74, -435.01],
-  ] as [number, number[], number, number][])
-    pedestrian(dir, at, [x, z], grade(...(at as [number, number]))! + 3.06);
+  ] satisfies [number, [number, number], number, number][])
+    pedestrian(dir, at, [x, z], grade(...at)! + 3.06);
   const [u, v] = sw,
-    h = grade(u, v);
-  b.tube([u, h! + 9.84, v], [u + 0.19, h! + 9.99, v], 0.059, iron);
-  b.tube([u + 0.19, h! + 9.99, v], [u + 0.34, h! + 9.86, v], 0.059, iron);
-  b.pole(u + 0.345, h! + 9.79, v, 0.132, 0.15, 0x4f5251);
+    h = grade(u, v)!;
+  b.tube([u, h + 9.84, v], [u + 0.19, h + 9.99, v], 0.059, iron);
+  b.tube([u + 0.19, h + 9.99, v], [u + 0.34, h + 9.86, v], 0.059, iron);
+  b.pole(u + 0.345, h + 9.79, v, 0.132, 0.15, 0x4f5251);
   for (const [x, z] of [sw, se, nw, ne]) {
     const f = frame(x, z, Math.atan2(592 - x, -448 - z));
     const [a, c] = f(0, 0.169),
@@ -124,8 +124,8 @@ export function utilitySpan(b: Build, elevation = grade) {
       const z = a[1] + k * (c[1] - a[1]) + Math.cos(dir) * offset;
       const y =
         h +
-        elevation(...(a as [number, number]))! * (1 - k) +
-        elevation(...(c as [number, number]))! * k -
+        elevation(a[0], a[1])! * (1 - k) +
+        elevation(c[0], c[1])! * k -
         sag * 4 * k * (1 - k);
       const pair = [
         [x, y, z],
@@ -180,10 +180,10 @@ function utilities(
     pole(825.74, -434.41),
   ];
   for (const [x, z] of north) {
-    const y = grade(x, z);
-    b.box(x, y! + 12.16, z, 0.128, 0.113, 2.17, 0x80705c);
+    const y = grade(x, z)!;
+    b.box(x, y + 12.16, z, 0.128, 0.113, 2.17, 0x80705c);
     for (const v of [-0.91, 0, 0.91])
-      b.pole(x, y! + 12.32, z + v, 0.105, 0.207, 0x696960);
+      b.pole(x, y + 12.32, z + v, 0.105, 0.207, 0x696960);
   }
   for (let i = 1; i < north.length; i++) {
     for (const v of [-0.91, 0, 0.91])
@@ -200,9 +200,9 @@ function utilities(
   for (const i of [0, 1, 3, 5, 7]) lamp(b, ...north[i], 3.74, 8.76);
   for (const i of [1, 2, 3, 4, 5, 6]) lamp(b, ...south[i], -3.89, 8.41);
   for (const [x, z] of [north[0], north[3], north[7], south[1]]) {
-    const y = grade(x, z);
-    b.pole(x + 0.363, y! + 9.08, z, 0.57, 0.894, 0x989b92);
-    b.pole(x + 0.363, y! + 9.556, z, 0.63, 0.06, 0x626662);
+    const y = grade(x, z)!;
+    b.pole(x + 0.363, y + 9.08, z, 0.57, 0.894, 0x989b92);
+    b.pole(x + 0.363, y + 9.556, z, 0.63, 0.06, 0x626662);
   }
   // The short mast at the mouth of Lester carries its own arm.
   shaft(b, 805.03, -433.81, 8.81, true);
@@ -210,11 +210,11 @@ function utilities(
 }
 
 function hydrant(b: Build, x: number, z: number) {
-  const y = grade(x, z);
-  b.pole(x, y! + 0.379, z, 0.221, 0.778, 0xd7a01e);
-  b.pole(x, y! + 0.719, z, 0.286, 0.081, 0xe9b525);
-  b.pole(x, y! + 0.809, z, 0.171, 0.129, 0x24476b);
-  b.pole(x, y! + 0.55, z, 0.132, 0.373, 0x244769, 0, 0, PI / 2);
+  const y = grade(x, z)!;
+  b.pole(x, y + 0.379, z, 0.221, 0.778, 0xd7a01e);
+  b.pole(x, y + 0.719, z, 0.286, 0.081, 0xe9b525);
+  b.pole(x, y + 0.809, z, 0.171, 0.129, 0x24476b);
+  b.pole(x, y + 0.55, z, 0.132, 0.373, 0x244769, 0, 0, PI / 2);
   footprint(b, x, z, 0.137, 0.897);
 }
 
@@ -240,9 +240,9 @@ function westShelter(b: Build) {
   const back = -460.88,
     front = -459.55,
     z = (back + front) / 2;
-  const sill = grade(mid, z),
-    y = sill! + 2.105;
-  const walls = b.walls.between(sill! - 0.26, y + 0.19);
+  const sill = grade(mid, z)!,
+    y = sill + 2.105;
+  const walls = b.walls.between(sill - 0.26, y + 0.19);
   function panel(a: number[], c: number[]) {
     const side = (v: number[], h: number): [number, number, number] => [
       v[0],
@@ -250,7 +250,7 @@ function westShelter(b: Build) {
       v[1],
     ];
     b.face(
-      [side(a, sill! + 0.147), side(c, sill! + 0.147), side(c, y), side(a, y)],
+      [side(a, sill + 0.147), side(c, sill + 0.147), side(c, y), side(a, y)],
       t.insideGlass,
       [
         [0, 0],
@@ -259,19 +259,19 @@ function westShelter(b: Build) {
         [0, 1],
       ],
     );
-    b.line(a, c, sill! + 1.211, 0.026, 0.035, 0xd0b370);
-    b.line(a, c, sill! + 0.143, 0.061, 0.065, iron);
+    b.line(a, c, sill + 1.211, 0.026, 0.035, 0xd0b370);
+    b.line(a, c, sill + 0.143, 0.061, 0.065, iron);
     walls.add(a, c, 0.035);
   }
   const slat = 0xa4a39b;
   for (const x of [left, mid, right]) {
-    const base = grade(x, back);
-    b.box(x, (y + base!) / 2, back, 0.061, y - base! + 0.119, 0.062, slat);
+    const base = grade(x, back)!;
+    b.box(x, (y + base) / 2, back, 0.061, y - base + 0.119, 0.062, slat);
     b.box(x, y, z, 0.065, 0.095, 1.41, slat);
   }
   for (const x of [left, right]) {
-    const base = grade(x, front);
-    b.box(x, (y + base!) / 2, front, 0.073, y - base! + 0.12, 0.077, slat);
+    const base = grade(x, front)!;
+    b.box(x, (y + base) / 2, front, 0.073, y - base + 0.12, 0.077, slat);
     panel([x, back], [x, front]);
   }
   panel([left, back], [mid, back]);
@@ -281,13 +281,13 @@ function westShelter(b: Build) {
   b.box(mid, y + 0.079, z, 5.54, 0.088, 1.471, 0xb9b9af);
   const seat = mid - 0.18;
   for (const x of [seat - 1.46, seat, seat + 1.46]) {
-    b.box(x, sill! + 0.268, back + 0.361, 0.064, 0.431, 0.085, iron);
-    b.box(x, sill! + 0.682, back + 0.158, 0.053, 0.511, 0.041, iron, 0, -0.159);
+    b.box(x, sill + 0.268, back + 0.361, 0.064, 0.431, 0.085, iron);
+    b.box(x, sill + 0.682, back + 0.158, 0.053, 0.511, 0.041, iron, 0, -0.159);
   }
-  b.box(seat, sill! + 0.487, back + 0.36, 3.43, 0.052, 0.409, 0x767e74);
+  b.box(seat, sill + 0.487, back + 0.36, 3.43, 0.052, 0.409, 0x767e74);
   b.box(
     seat,
-    sill! + 0.806,
+    sill + 0.806,
     back + 0.133,
     3.43,
     0.255,
@@ -304,12 +304,12 @@ function westShelter(b: Build) {
   );
   const x = 563.32,
     bin = -459.61,
-    h = grade(x, bin);
+    h = grade(x, bin)!;
   turn(
     b,
     t.zinc,
     x,
-    h!,
+    h,
     bin,
     [
       [-0.02, 0.257],
@@ -319,8 +319,8 @@ function westShelter(b: Build) {
     ],
     10,
   );
-  b.pole(x, h! + 0.748, bin, 0.441, 0.111, 0x303437);
-  b.pole(x, h! + 0.823, bin, 0.515, 0.046, 0x636964);
+  b.pole(x, h + 0.748, bin, 0.441, 0.111, 0x303437);
+  b.pole(x, h + 0.823, bin, 0.515, 0.046, 0x636964);
   footprint(b, x, bin, 0.258, 0.88);
 }
 
@@ -332,14 +332,14 @@ export function transitFlag(
   stop: string,
   route: string[] | string,
 ) {
-  const y = grade(x, z);
+  const y = grade(x, z)!;
   const at = frame(x, z, heading),
     [u, v] = at(0, 0.197);
-  b.box(u, y! + 2.421, v, 0.331, 0.731, 0.025, 0xc3c7bd, heading);
+  b.box(u, y + 2.421, v, 0.331, 0.731, 0.025, 0xc3c7bd, heading);
   const [r, s] = at(0, 0.214);
   b.panel(
     r,
-    y! + 2.421,
+    y + 2.421,
     s,
     0.314,
     0.707,
@@ -377,10 +377,10 @@ function markers(b: Build) {
   transitFlag(b, 521.95, -460.31, 1.314, "1093", "9");
   const sx = 574.16,
     sz = -429.35,
-    sy = grade(sx, sz),
+    sy = grade(sx, sz)!,
     a = -0.582;
   const plinth = frame(sx, sz, a);
-  b.box(sx, sy! + 1.677, sz, 1.255, 3.441, 0.232, 0x191d20, a);
+  b.box(sx, sy + 1.677, sz, 1.255, 3.441, 0.232, 0x191d20, a);
   for (const [angle, off] of [
     [a, 0.119],
     [a + PI, -0.119],
@@ -388,7 +388,7 @@ function markers(b: Build) {
     const [x, z] = plinth(0, off);
     b.panel(
       x,
-      sy! + 1.735,
+      sy + 1.735,
       z,
       1.21,
       3.18,
@@ -423,7 +423,7 @@ function markers(b: Build) {
     );
   }
   b.walls
-    .between(sy! - 0.15, sy! + 3.401)
+    .between(sy - 0.15, sy + 3.401)
     .add(plinth(-0.565), plinth(0.565), 0.121, false);
   function street(
     x: number,

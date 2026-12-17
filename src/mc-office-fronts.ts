@@ -120,7 +120,7 @@ export type Opening = [
   at: number,
   room: string | null,
   hinge: number,
-  kind?: string,
+  kind?: string | undefined,
 ];
 // One straight wall. x or z is null for the axis that it runs along.
 export type OfficeFront = [
@@ -137,11 +137,11 @@ export function officeFronts(
   level: number,
   top: number,
   style: {
-    single: number;
-    paint: number;
-    frame: number;
+    single?: number;
+    paint?: number;
+    frame?: number;
     pair?: number;
-  } = {} as { single: number; paint: number; frame: number; pair?: number },
+  } = {},
 ) {
   const face = b.raised(level);
   const eggshell = plaster();

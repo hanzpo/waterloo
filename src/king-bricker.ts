@@ -1,4 +1,11 @@
-import type { CityTile, Detail, Edge, GroundSheet, Point } from "./types.ts";
+import type {
+  CityTile,
+  Detail,
+  Edge,
+  GroundSheet,
+  Point,
+  TreeSpot,
+} from "./types.ts";
 import type { Object3D } from "three";
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
 import { MeshStandardMaterial } from "three";
@@ -290,7 +297,7 @@ function universityShops(
     [farah[2], farah[3], 3.55],
     [pharmacy[2], pharmacy[3], 4.07],
     [pizza[2], pizza[3], 7.74],
-  ] as [Point, Point, number][]) {
+  ] satisfies [Point, Point, number][]) {
     const f = facade(m, a, b, y);
     f.bays(
       0,
@@ -1029,7 +1036,7 @@ function universityView173(m: FrontageMesh, path: GroundSheet) {
   );
 }
 
-export function brickerPlanting(spots: number[][], limit: number) {
+export function brickerPlanting(spots: TreeSpot[], limit: number) {
   // Clear the south return of 185, preserving the seeded tree on its lawn.
   for (const tree of spots) {
     if (tree[0] > 1485 && tree[0] < 1494.5 && tree[1] > 534 && tree[1] < 536.3)

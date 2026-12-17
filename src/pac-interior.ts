@@ -441,7 +441,7 @@ function thirdLanding(b: Build, walls: Walls) {
   for (const [u, v, a, id] of [
     [34.746, -22.721, turn, "3901"],
     [44.138, -18.222, -turn, "3902"],
-  ] as [number, number, number, string][]) {
+  ] satisfies [number, number, number, string][]) {
     sealedPanel(b, u, v, h + 0.122, a, id, 1.17, 2.044);
   }
   // Opaque lights in the wall to the roof above the cardio floor.

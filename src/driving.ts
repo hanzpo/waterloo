@@ -36,7 +36,7 @@ interface CarPoint {
 }
 
 export function carPoint(
-  car: { x: number; y?: number; z: number; angle: number },
+  car: { x: number; y?: number | undefined; z: number; angle: number },
   across: number,
   along: number,
 ) {
@@ -46,7 +46,7 @@ export function carPoint(
     x: car.x + c * across + s * along,
     y: car.y!,
     z: car.z - s * across + c * along,
-  } as CarPoint;
+  } satisfies CarPoint;
 }
 
 export function parkCollider(
@@ -160,6 +160,7 @@ function refuge(car: Car, body: CarBody, walls: Walls, sample: Sample) {
         )
           return { x: pose.x, z: pose.z, angle: pose.angle };
       }
+  return undefined;
 }
 
 // Count how long the car has pushed without success each way. Returns whether
@@ -236,10 +237,10 @@ export function accessDistance(
   person: { x: number; y: number; z: number; angle: number },
   car: {
     x: number;
-    y?: number;
+    y?: number | undefined;
     z: number;
     angle: number;
-    edge?: Car["edge"];
+    edge?: Car["edge"] | undefined;
   },
   walls: Walls,
 ) {
@@ -303,6 +304,7 @@ export function alight(car: Car, walls: Walls, sample = groundY) {
         }
       }
     }
+  return undefined;
 }
 
 // The motion of a car that stands still.
@@ -463,8 +465,8 @@ function place(
     !Number.isFinite(pose.y) ||
     (ease?.deep ? sunk(pose, walls) > ease.deep : !clearRoad(pose, walls))
   )
-    return { ...pose, blocked: true } as Place;
-  return { ...pose, on, roll } as Place;
+    return { ...pose, blocked: true } satisfies Place;
+  return { ...pose, on, roll } satisfies Place;
 }
 
 // The outward push from every wall the body discs overlap, and the
@@ -513,7 +515,10 @@ interface Hit {
   point: { x: number; z: number };
   nx: number;
   nz: number;
-  edge?: { lowY?: number; highY?: number; owner?: Struck } | null;
+  edge?:
+    | { lowY?: number; highY?: number; owner?: Struck | undefined }
+    | null
+    | undefined;
 }
 
 // The car's own record of a knock: where on the body, which way it pushed

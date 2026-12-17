@@ -46,6 +46,7 @@ export function frederickLevel(x: number, z: number) {
     if ((d - b.back) * b.dir >= 0 && (b.curb + b.slope * u - d) * b.dir >= 0)
       return 0.102;
   }
+  return undefined;
 }
 
 export function frederickSeatNear(x: number, z: number, y: number) {
@@ -67,4 +68,5 @@ export function frederickSeatNear(x: number, z: number, y: number) {
       approach: [x, z, y],
     };
   }
+  return undefined;
 }

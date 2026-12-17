@@ -211,6 +211,7 @@ export function eastLevel(u: number, v: number, y: number) {
   // A three-metre-high floor change is never triggered by a jump.
   if (y >= -1.07 && onPlan(u, v, middleWing)) return upperEast;
   if (y <= -1.07 && onPlan(u, v, lowerWing)) return courtLevel;
+  return undefined;
 }
 export function eastRoom(u: number, v: number, y: number) {
   const change = changingRoom(u, v, y);
@@ -246,4 +247,5 @@ export function eastCap(u: number, v: number, y: number) {
     return 6.045;
   if (eastLevel(u, v, y) !== undefined)
     return y < -1.074 ? 0.325 : y < 2.317 ? 3.312 : 6.112;
+  return undefined;
 }

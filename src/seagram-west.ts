@@ -1,6 +1,6 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Group } from "three";
-import type { Campus } from "./types.ts";
+import type { Campus, ParkedPose } from "./types.ts";
 import type { World } from "./world.ts";
 import { southGrade } from "./south-grade.ts";
 import { hPoint, hPosition } from "./h-grade.ts";
@@ -48,9 +48,10 @@ export function westName(x: number, z: number) {
   if (v <= 270 && u > 74.1 && u < 102.4) return "Seagram Drive";
   if (u > 117 && v >= 143 && v < 285.2) return "University of Waterloo · Lot A";
   if (u < 74.1 && v < 261.42) return "University of Waterloo · Lot C";
+  return undefined;
 }
 export function westPath(type: string, path: number[][], i: number) {
-  const x = path[0]![0];
+  const x = path[0][0];
   // Retain Laurel Trail and the two connections through the woodlot.
   if (type === "cycleway" && x === 428.8) return false;
   if (x === 56.14 || x === 111.01) return false;
@@ -63,12 +64,9 @@ export function westPath(type: string, path: number[][], i: number) {
   if (type === "path" && (x === 457.79 || x === 384.96)) return true;
   if (type === "footway" && (x === 420.9 || x === 366.15)) return true;
   if (type === "path" && x === 254.37 && i === 1) return true;
-  const [a, b] = path[i - 1]!,
-    [c, d] = path[i]!;
-  return driveWest(
-    ((a as number) + (c as number)) * 0.5,
-    ((b as number) + (d as number)) * 0.5,
-  );
+  const [a, b] = path[i - 1],
+    [c, d] = path[i];
+  return driveWest((a + c) * 0.5, (b + d) * 0.5);
 }
 // Mature conifers between the outer parking banks and the two concrete
 // walks. Entries are local u, v, species and fraction of a mature crown.
@@ -149,13 +147,13 @@ export function driveBrush(
   place: (
     world: World,
     model: GLTF,
-    poses: (number | null)[][],
+    poses: ParkedPose[],
     length: number,
     axis?: string,
     heightScale?: number,
   ) => Group,
 ) {
-  const poses = brush.map(([x, z, scale]) => [
+  const poses = brush.map(([x, z, scale]): ParkedPose => [
     x,
     z,
     (x - z) % 6.283,

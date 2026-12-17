@@ -24,7 +24,7 @@ import { pedestrian, shuttle } from "./people-walker.ts";
 
 export function human(
   scene: T.Scene,
-  gltf: Rig & { lime?: GLTF; phone?: boolean },
+  gltf: Rig & { lime?: GLTF | undefined; phone?: boolean },
   p: Player,
   parked = scooters,
   camera?: T.PerspectiveCamera,
@@ -118,7 +118,7 @@ export interface Campus {
   buildings: Building[];
   trips: Trip[];
   clock: () => number;
-  openDoor: (n: { x: number; y?: number; z: number }) => unknown;
+  openDoor: (n: { x: number; y?: number | undefined; z: number }) => unknown;
 }
 
 export function crowd(

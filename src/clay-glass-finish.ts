@@ -4,28 +4,28 @@ import { ClampToEdgeWrapping, DoubleSide } from "three";
 import { texture } from "./build.ts";
 
 const finishes: Record<string, [string, number, number, number, number]> = {
-  "Gallery vermilion": ["clay", 1.43, 0.823, 0.672, 0.32] as [
+  "Gallery vermilion": ["clay", 1.43, 0.823, 0.672, 0.32] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  "Gallery limewash": ["buff", 1.91, 1.92, 1.978, 0.117] as [
+  "Gallery limewash": ["buff", 1.91, 1.92, 1.978, 0.117] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  "Gallery paving": ["herring", 1.169, 1.03, 0.908, 0.255] as [
+  "Gallery paving": ["herring", 1.169, 1.03, 0.908, 0.255] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  "Gallery sapele": ["wood", 1.039, 0.461, 0.176, 0.156] as [
+  "Gallery sapele": ["wood", 1.039, 0.461, 0.176, 0.156] satisfies [
     string,
     number,
     number,

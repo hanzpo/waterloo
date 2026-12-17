@@ -169,6 +169,7 @@ function onTriangle(
     v = ((z - p[1]) * a - (x - p[0]) * b) / det;
   if (u >= -1e-6 && v >= -1e-6 && u + v <= 1.000001)
     return p[2] + u * (q[2] - p[2]) + v * (r[2] - p[2]);
+  return undefined;
 }
 
 export function healthGrade(x: number, z: number) {
@@ -187,6 +188,7 @@ export function healthGrade(x: number, z: number) {
     }
     break;
   }
+  return undefined;
 }
 export function healthGrounds(
   b: Build,

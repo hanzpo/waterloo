@@ -1,4 +1,4 @@
-import type { Door, SceneMesh } from "./types.ts";
+import type { DoorWith, SceneMesh } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { MeshStandardMaterial } from "three";
 import { tcDoors, tcLevels, tcWalls } from "./tatham-floor.ts";
@@ -67,13 +67,13 @@ export function tatham(b: Build) {
 // vertical vision slit and a satin lever beside it.
 export function interviewLeaf(
   leaf: Build,
-  door: Pick<Door, "angle" | "room">,
+  door: Pick<DoorWith<"room">, "angle" | "room">,
   w: number,
   side: number,
   glass: MeshStandardMaterial,
 ) {
   const centre = -side * w * 0.5;
-  const red = door.angle > 0 && door.room![1] === "2";
+  const red = door.angle > 0 && door.room[1] === "2";
   const paint = red ? 0x9d2116 : 0xe7e4d9;
   const slit = -side * (w - 0.183);
   leaf.box(centre, 0.388, 0, w, 0.776, 0.074, paint);
@@ -107,54 +107,12 @@ const finishes: Record<
   string,
   [string, number, number, number, number, number]
 > = {
-  "Tatham • ruby brick": ["brick", 1.17, 0.67, 0.61, 0.381, 0.816] as [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-  "Tatham • pearl": ["terrazzo", 2.36, 2.68, 2.874, 0.038, 0.359] as [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-  "Tatham • charcoal marl": [
-    "broadloom",
-    0.554,
-    0.606,
-    0.695,
-    0.121,
-    0.879,
-  ] as [string, number, number, number, number, number],
-  "Tatham • rotary maple": ["wood", 1.624, 1.783, 1.551, 0.126, 0.446] as [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-  "Tatham • grey gravel": ["pebbled", 1.042, 1.237, 1.342, 0.423, 0.842] as [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
-  "Tatham • precast": ["pebbled", 3.56, 4.01, 4.411, 0.118, 0.824] as [
-    string,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ],
+  "Tatham • ruby brick": ["brick", 1.17, 0.67, 0.61, 0.381, 0.816],
+  "Tatham • pearl": ["terrazzo", 2.36, 2.68, 2.874, 0.038, 0.359],
+  "Tatham • charcoal marl": ["broadloom", 0.554, 0.606, 0.695, 0.121, 0.879],
+  "Tatham • rotary maple": ["wood", 1.624, 1.783, 1.551, 0.126, 0.446],
+  "Tatham • grey gravel": ["pebbled", 1.042, 1.237, 1.342, 0.423, 0.842],
+  "Tatham • precast": ["pebbled", 3.56, 4.01, 4.411, 0.118, 0.824],
 };
 
 export function finishTatham(

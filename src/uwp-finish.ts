@@ -27,7 +27,7 @@ export function finishUWPlace(
     mesh.material.color.setRGB(
       ...((name.endsWith("vinyl tile")
         ? [1.786, 2.051, 2.461]
-        : [1.017, 1.172, 1.445]) as [number, number, number]),
+        : [1.017, 1.172, 1.445]) satisfies [number, number, number]),
     );
   }
   if (name === "UWP • Island turf") mesh.material = textures.grass;
@@ -44,7 +44,7 @@ export function finishUWPlace(
     mesh.material = textures.terrazzo.clone();
     const kitchen = name.endsWith("tile");
     mesh.material.color.setRGB(
-      ...((kitchen ? [0.41, 0.536, 0.702] : [1.574, 2.12, 2.824]) as [
+      ...((kitchen ? [0.41, 0.536, 0.702] : [1.574, 2.12, 2.824]) satisfies [
         number,
         number,
         number,

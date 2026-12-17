@@ -215,8 +215,8 @@ function patio(m: FrontageMesh, f: Frontage) {
     [-47.05, 9.12, 0.59],
     [-46.11, 12.21, 0.31],
     [-43.42, 11.45, 0.5],
-  ])
-    table(m, f, ...(p as [number, number, number]));
+  ] satisfies [number, number, number][])
+    table(m, f, ...p);
   const bench = m.face(point(-45.48, 17.95), point(-46.26, 20.73));
   bench.box(0, 1.94, 0.397, 0.485, -0.16, 0.38, "bench", "bench", true);
   for (const x of [0.2, 1.74])

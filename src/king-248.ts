@@ -53,6 +53,7 @@ export function king248Level(x: number, z: number) {
     for (const [i, pad] of landing.entries())
       if (onPlan(u, v, pad)) return i === 3 ? lobby : 0.184 + 0.079 * i;
   if (onPlan(u, v, service)) return 0.076;
+  return undefined;
 }
 
 export function king248Name(x: number, z: number) {

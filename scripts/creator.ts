@@ -18,7 +18,7 @@ try {
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
   });
-  const sessions = [] as URLSearchParams[],
+  const sessions: URLSearchParams[] = [],
     errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (message) => {
@@ -156,8 +156,8 @@ try {
     [1240, 760],
   ]) {
     await page.setViewportSize({ width, height });
-    const r = await play.boundingBox();
-    assert.ok(r!.y + r!.height <= height + 1, "Play is clipped at " + width);
+    const r = (await play.boundingBox())!;
+    assert.ok(r.y + r.height <= height + 1, "Play is clipped at " + width);
     if (width === 375) {
       for (const name of [
         "Face",
@@ -332,10 +332,10 @@ try {
   );
   await page.keyboard.up("Space");
   assert.equal(await compare.getAttribute("aria-pressed"), "false");
-  const position = await compare.boundingBox();
+  const position = (await compare.boundingBox())!;
   await page.mouse.move(
-    position!.x + position!.width / 2,
-    position!.y + position!.height / 2,
+    position.x + position.width / 2,
+    position.y + position.height / 2,
   );
   await page.mouse.down();
   assert.equal(await compare.getAttribute("aria-pressed"), "true");

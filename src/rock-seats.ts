@@ -61,7 +61,7 @@ export function gardenSeatNear(x: number, z: number, y: number) {
   let range = 0.481 ** 2;
   for (const seat of gardenSeats) {
     const [u, v] = seat.approach;
-    const d = (x - u!) ** 2 + (z - v!) ** 2;
+    const d = (x - u) ** 2 + (z - v) ** 2;
     if (d < range) {
       range = d;
       nearest = seat;

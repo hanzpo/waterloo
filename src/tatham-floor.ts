@@ -15,15 +15,14 @@ import { layers } from "./tatham-walls.ts";
 
 export const tcLevels = outline.map(([level]) => level);
 const [basement, main, second, third] = tcLevels;
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const seats = roomSeats("TC", rooms, aisleSeats);
 const inRange = (x: number, z: number) =>
   x >= 87.73 && x <= 110.6 && z >= 254.388 && z <= 345.93;
 
 export function tcSeatNear(x: number, z: number, h: number) {
   if (inRange(x, z)) return seats(x, z, h);
+  return undefined;
 }
 
 export const tcDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
@@ -63,6 +62,7 @@ function apron(x: number, z: number) {
     ((z >= 319.06 && z <= 320.77) || (z >= 338.27 && z <= 339.97))
   )
     return main - (0.049 * Math.max(0, 92.69 - x)) / 1.708;
+  return undefined;
 }
 
 function floorAt(x: number, z: number, h: number) {
@@ -78,6 +78,7 @@ function floorAt(x: number, z: number, h: number) {
           : 3;
   const [level, boundary] = outline[i];
   if (onPlan(x, z, boundary)) return level;
+  return undefined;
 }
 
 export function tcLevel(x: number, z: number, h: number = 0) {

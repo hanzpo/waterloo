@@ -24,6 +24,7 @@ export function researchLevel(x: number, z: number) {
     if (w <= 5.55) return toe;
     if (w <= 8.55) return toe - (w - 5.55) * 0.041;
   }
+  return undefined;
 }
 
 export const researchReaders = (
@@ -32,7 +33,7 @@ export const researchReaders = (
     [73.81, 1],
     [48.296, -1, true],
     [50.688, 1, true],
-  ] as [number, number, boolean?][]
+  ] satisfies [number, number, boolean?][]
 ).map(([s, sign, machine = false]) => {
   const [x, z] = point(
     s + (machine ? 0 : 0.007 * sign),

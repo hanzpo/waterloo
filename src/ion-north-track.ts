@@ -15,7 +15,7 @@ function sections(lines: NorthLine[]) {
     site: typeof research,
     s: number,
     t = s,
-  ) => lines.map((line, i) => line[name]! + (i ? t : s) - site.centre);
+  ) => lines.map((line, i) => line[name] + (i ? t : s) - site.centre);
   const nf = (s: number) => station("northfield", northfield, s);
   const rt = (s: number, t?: number) => station("research", research, s, t);
   const across = (x: number, z: number, a = x, b = z) =>
@@ -133,22 +133,19 @@ function steel(
       color,
     );
     for (const sign of [-1, 1]) {
-      const points = [
+      const points: [
+        [number, number, number],
+        [number, number, number],
+        number[],
+        number[],
+      ] = [
         a.at(l + sign * 0.049, low),
         b.at(r + sign * 0.049, low),
         b.at(r + sign * w, h),
         a.at(l + sign * 0.035, h),
       ];
       if (sign > 0) points.reverse();
-      mesh.quad(
-        ...(points as [
-          [number, number, number],
-          [number, number, number],
-          number[],
-          number[],
-        ]),
-        0x724732,
-      );
+      mesh.quad(...points, 0x724732);
     }
     if (inset)
       mesh.quad(
@@ -251,22 +248,19 @@ function platform(
   if (mode === "island") mesh.quad(p, q, u, v, 0x373331);
   else face(b, t.path, p, q, u, v);
   const edge = sign * 1.74;
-  const points = [
+  const points: [
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+  ] = [
     a.at(edge, 0.005),
     c.at(edge, 0.005),
     c.at(edge, height),
     a.at(edge, height),
   ];
   if (sign > 0) points.reverse();
-  mesh.quad(
-    ...(points as [
-      [number, number, number],
-      [number, number, number],
-      [number, number, number],
-      [number, number, number],
-    ]),
-    0x605950,
-  );
+  mesh.quad(...points, 0x605950);
 }
 
 function guideway(

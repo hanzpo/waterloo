@@ -233,13 +233,13 @@ function marquee(
   const top = eave + Math.min(w, d) * (kind === 5 ? 0.469 : 0.59);
   const head = Math.max(0.078, w - d + 0.078);
   const z = Math.max(0.078, d - w + 0.078);
-  const outer = [
+  const outer: [number, number][] = [
     [-w, d],
     [w, d],
     [w, -d],
     [-w, -d],
   ];
-  const peak = [
+  const peak: [number, number][] = [
     [-head, z],
     [head, z],
     [head, -z],
@@ -247,18 +247,9 @@ function marquee(
   ];
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4,
-      a = p(...(outer[i] as [number, number])),
-      b = p(...(outer[j] as [number, number]));
-    mesh.quad(
-      a,
-      b,
-      p(...(peak[j] as [number, number])),
-      p(...(peak[i] as [number, number])),
-      eave,
-      top,
-      "fabric",
-      color,
-    );
+      a = p(...outer[i]),
+      b = p(...outer[j]);
+    mesh.quad(a, b, p(...peak[j]), p(...peak[i]), eave, top, "fabric", color);
     mesh.wall(
       a,
       b,
@@ -556,8 +547,8 @@ export function marketDay(
     [-60.43, -84.57, 1],
     [-65.34, -95.18, 1],
     [-47.59, -95.23, 1],
-  ])
-    trailer(mesh, ...(p as [number, number, number]));
+  ] satisfies [number, number, number][])
+    trailer(mesh, ...p);
   redRow(mesh, south);
   for (const [v, bake, kind] of [
     [-16.09, false, 4],
@@ -571,7 +562,7 @@ export function marketDay(
     [25.81, false, 3],
     [45.82, false, 4],
     [49.17, false, 6],
-  ] as [number, boolean, number][])
+  ] satisfies [number, boolean, number][])
     kiosk(mesh, south, -31.57, v, 3, bake, kind);
 
   // The white split tents and the coloured pop-ups leave the measured cross aisles clear.
@@ -660,7 +651,7 @@ export function marketDay(
   for (const [batch, v] of [
     [south, 1],
     [north, -79],
-  ] as [MarketMesh, number][]) {
+  ] satisfies [MarketMesh, number][]) {
     const displays = batch.finish("St. Jacobs market goods")!;
     const [x, z] = marketPoint(-70, v);
     details.push((p, phone) => {

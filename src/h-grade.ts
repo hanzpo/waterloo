@@ -45,6 +45,7 @@ export function southLocation(x: number, z: number) {
     return "Ring Road";
   if (u > 72.74 && u < 157.67 && Math.abs(v - 0.92 - 0.39 * (u - 72.74)) < 5.18)
     return "Ring Road";
+  return undefined;
 }
 
 const strips = hStations.map(([us, rows]) => surveySurface(us, rows));
@@ -55,20 +56,21 @@ export const stopCut = [
   hPoint(lo, top),
   hPoint(hi, top),
   hPoint(hi, bottom),
-  hPoint(lo!, bottom!),
+  hPoint(lo, bottom),
 ];
 const [[left, north], [right]] = strips[1].cut;
 const south = strips[2].cut[2][1];
 export function hGrade(x: number, z: number) {
   const u = (x - 123.82) * cos - (z - 413.4) * sin;
-  if (u < left! || u > right!) return;
+  if (u < left || u > right) return;
   const v = (x - 123.82) * sin + (z - 413.4) * cos;
-  if (v > south!) return;
-  if (v < north! && (v < top! || v > bottom! || u < lo! || u > hi!)) return;
-  for (const strip of v < north! ? terrace : strips) {
+  if (v > south) return;
+  if (v < north && (v < top || v > bottom || u < lo || u > hi)) return;
+  for (const strip of v < north ? terrace : strips) {
     const y = strip.height(u, v);
     if (y !== undefined) return y;
   }
+  return undefined;
 }
 
 // Split the original banks at their shared station. The extra strips
@@ -80,10 +82,10 @@ export function besideH([nw, ne, se, sw]: number[][], west: boolean) {
     ? [
         nw,
         ne,
-        seam(north!),
-        hPoint(left!, north!),
-        hPoint(left!, south!),
-        seam(south!),
+        seam(north),
+        hPoint(left, north),
+        hPoint(left, south),
+        seam(south),
         se,
         sw,
       ]
@@ -92,10 +94,10 @@ export function besideH([nw, ne, se, sw]: number[][], west: boolean) {
         ne,
         se,
         sw,
-        seam(south!),
-        hPoint(right!, south!),
-        hPoint(right!, north!),
-        seam(north!),
+        seam(south),
+        hPoint(right, south),
+        hPoint(right, north),
+        seam(north),
       ];
 }
 
@@ -105,9 +107,9 @@ export function hGround(b: Build, grass: MeshStandardMaterial) {
       uv: number[][] = [],
       faces: number[] = [];
     const n = stations.length;
-    for (const [v, ...ys] of rows as number[][]) {
+    for (const [v, ...ys] of rows) {
       for (let i = 0; i < n; i++) {
-        const [x, z] = hPoint(stations[i] as number, v);
+        const [x, z] = hPoint(stations[i], v);
         const j = points.length;
         if (i && j >= n) faces.push(j - n - 1, j, j - n, j - n - 1, j - 1, j);
         points.push([x, ys[i] - 0.018, z]);

@@ -34,6 +34,34 @@ export type SceneMesh = Mesh<BufferGeometry, MeshStandardMaterial> &
 
 export type Point = [x: number, z: number];
 
+export type CrossingSite = [
+  x: number,
+  z: number,
+  angle: number,
+  width: number,
+  span: number,
+  kind?: string | null,
+  skew?: number,
+];
+
+export type BikePose = [
+  x: number,
+  z: number,
+  angle: number,
+  scale: number,
+  paint: number,
+  y: number,
+  normal: Vector3,
+];
+
+export type TreeSpot = [
+  x: number,
+  z: number,
+  size: number,
+  wood?: number | boolean,
+  kind?: number,
+];
+
 export type Painter = (
   g: CanvasRenderingContext2D,
   w: number,
@@ -68,16 +96,16 @@ export interface CityTile {
 }
 
 export interface StreetTile {
-  ways?: [id: number, width: number][];
-  surfaces?: (number[] | number[][])[][];
-  verge?: number[];
-  tails?: Record<string, number[][]>;
-  cycles?: number[][];
-  separators?: number[][];
-  bollards?: number[][];
-  mallTrees?: number[];
-  highway?: boolean;
-  allen?: boolean;
+  ways?: [id: number, width: number][] | undefined;
+  surfaces?: (number[] | number[][])[][] | undefined;
+  verge?: number[] | undefined;
+  tails?: Record<string, number[][]> | undefined;
+  cycles?: number[][] | undefined;
+  separators?: number[][] | undefined;
+  bollards?: number[][] | undefined;
+  mallTrees?: number[] | undefined;
+  highway?: boolean | undefined;
+  allen?: boolean | undefined;
 }
 
 // Written by scripts/town. Lists hold steps on a 2 cm grid from the corner
@@ -105,7 +133,7 @@ export interface Spot {
   x: number;
   z: number;
   angle: number;
-  y?: number;
+  y?: number | undefined;
 }
 
 // A place inside a bus or train, in its own frame.
@@ -115,23 +143,23 @@ export interface Aboard {
   y: number;
   z: number;
   heading: number;
-  seat?: number;
+  seat?: number | undefined;
 }
 
 // A scooter or a bike.
 export interface Board extends Spot {
-  code?: number;
-  kind?: string;
-  paint?: number;
+  code?: number | undefined;
+  kind?: string | undefined;
+  paint?: number | undefined;
   // The scale of a bike in its rack.
-  size?: number;
-  index?: number;
-  batch?: Group;
-  held?: boolean;
-  away?: boolean;
-  moved?: boolean;
-  home?: Spot;
-  aboard?: Aboard | null;
+  size?: number | undefined;
+  index?: number | undefined;
+  batch?: Group | undefined;
+  held?: boolean | undefined;
+  away?: boolean | undefined;
+  moved?: boolean | undefined;
+  home?: Spot | undefined;
+  aboard?: Aboard | null | undefined;
 }
 
 export interface CabinSeat {
@@ -141,7 +169,7 @@ export interface CabinSeat {
   yaw: number;
   approach: number[];
   // The train section that the seat is in.
-  car?: number;
+  car?: number | undefined;
 }
 
 export interface CabinWalk {
@@ -156,7 +184,7 @@ export interface CabinWalk {
   t: number;
   length: number;
   duration: number;
-  target?: CabinSeat;
+  target?: CabinSeat | undefined;
 }
 
 // A player inside a vehicle, in the frame of that vehicle.
@@ -169,8 +197,8 @@ export interface Ride {
   vz: number;
   side: number;
   sill: { x: number; y: number; z: number } | null;
-  walk?: CabinWalk | null;
-  mounting?: boolean;
+  walk?: CabinWalk | null | undefined;
+  mounting?: boolean | undefined;
 }
 
 export interface BusRide extends Ride {
@@ -180,7 +208,7 @@ export interface BusRide extends Ride {
 
 export interface TrainRide extends Ride {
   trip: Run;
-  validated?: boolean;
+  validated?: boolean | undefined;
 }
 
 // A seat that a player can take, and where to stand first.
@@ -233,8 +261,8 @@ export type Sitting = CampusSitting | CabinSitting | Passenger | Driving;
 
 export interface FenceBay {
   id: string;
-  a: number[];
-  c: number[];
+  a: Point;
+  c: Point;
   kind: string;
   lot: number;
   index: number;
@@ -248,7 +276,7 @@ export interface FenceBay {
   cut?: boolean;
   bent?: boolean;
   pull: number;
-  slot?: number;
+  slot?: number | undefined;
   side: number;
   tilt: number;
   lying: Matrix4;
@@ -277,7 +305,7 @@ export interface Knock {
   speed: number;
   along: number;
   at: number[];
-  other?: Struck;
+  other?: Struck | undefined;
 }
 
 // The glTF scenes of one car: the body, its cabin and its details.
@@ -307,11 +335,11 @@ export interface CarBody {
   bed: number;
   grade: number;
   warp: number;
-  drop?: number[];
-  x?: number;
-  y?: number;
-  z?: number;
-  angle?: number;
+  drop?: number[] | undefined;
+  x?: number | undefined;
+  y?: number | undefined;
+  z?: number | undefined;
+  angle?: number | undefined;
 }
 
 // How long a wedged car has pushed each way.
@@ -321,7 +349,7 @@ interface Jam {
   ahead: number;
   back: number;
   reach: number;
-  out?: boolean;
+  out?: boolean | undefined;
 }
 
 // Parked and driven cars share one record. The driving state is only
@@ -386,8 +414,8 @@ export interface Car extends Pose {
   trail: { x: number; z: number; angle: number }[];
   offset: Pose | null;
   knocks: Knock[];
-  dents?: number[];
-  shaped?: number[];
+  dents?: number[] | undefined;
+  shaped?: number[] | undefined;
   crushed: number;
   power: number;
   bent: number;
@@ -406,7 +434,7 @@ export interface Person {
 // A player, a friend or a parked scooter that a bus or a train carries.
 export interface Carried {
   x: number;
-  y?: number;
+  y?: number | undefined;
   z: number;
   angle: number;
   base?: number;
@@ -415,7 +443,7 @@ export interface Carried {
 // Where a walker is now and where it looks.
 export interface LanePose {
   x: number;
-  y?: number;
+  y?: number | undefined;
   z: number;
   angle: number;
   speed: number;
@@ -429,16 +457,16 @@ export interface Reader {
   z: number;
   nx: number;
   nz: number;
-  machine?: boolean;
-  vertical?: boolean;
-  offset?: number;
-  duration?: number;
-  pac?: boolean;
-  collect?: boolean;
-  flat?: boolean;
-  drink?: boolean;
-  number?: number;
-  item?: Store["menu"][number];
+  machine?: boolean | undefined;
+  vertical?: boolean | undefined;
+  offset?: number | undefined;
+  duration?: number | undefined;
+  pac?: boolean | undefined;
+  collect?: boolean | undefined;
+  flat?: boolean | undefined;
+  drink?: boolean | undefined;
+  number?: number | undefined;
+  item?: Store["menu"][number] | undefined;
 }
 
 // A player who steps to a reader and puts the card on it.
@@ -452,8 +480,8 @@ export interface Tap {
   da: number;
   t: number;
   span: number;
-  inward?: number;
-  outward?: number;
+  inward?: number | undefined;
+  outward?: number | undefined;
 }
 
 // The way that a walker goes: a pavement, a queue or a walk to a train.
@@ -463,7 +491,8 @@ export interface Lane {
   step(dt: number): void;
   at(): LanePose;
   // Holds a walker who steps aside within the free space around x and z.
-  keep?(p: { x: number; z: number }, x: number, z: number): void;
+  keep?:
+    ((p: { x: number; z: number }, x: number, z: number) => void) | undefined;
   done?: boolean;
   left?: number;
   length?: number;
@@ -509,7 +538,12 @@ export interface Store {
   kind: string;
   paint: string;
   ink: string;
-  menu: { title: string; cost: number; bread?: number; pack?: string }[];
+  menu: {
+    title: string;
+    cost: number;
+    bread?: number | undefined;
+    pack?: string | undefined;
+  }[];
   subtitle: string;
 }
 
@@ -520,7 +554,7 @@ export interface Action {
   x: number;
   y?: number | null;
   z: number;
-  store?: Store;
+  store?: Store | undefined;
   face?: number;
   reach?: number;
   shop?: boolean;
@@ -543,18 +577,18 @@ export interface Place {
   id: string;
   name: string;
   x: number;
-  y?: number;
+  y?: number | undefined;
   z: number;
   angle: number;
-  aliases?: string;
-  interior?: string;
-  store?: Store;
-  walkIn?: number[];
-  walkHeight?: number;
-  walkAngle?: number;
-  exitOffset?: number;
-  tower?: string;
-  arrival?: number[];
+  aliases?: string | undefined;
+  interior?: string | undefined;
+  store?: Store | undefined;
+  walkIn?: number[] | undefined;
+  walkHeight?: number | undefined;
+  walkAngle?: number | undefined;
+  exitOffset?: number | undefined;
+  tower?: string | undefined;
+  arrival?: number[] | undefined;
 }
 
 // A place on the map. Shops inside a building have that building as host.
@@ -568,14 +602,14 @@ export interface Destination extends Place {
 }
 
 export interface Door {
-  building: string;
+  building?: string;
   x: number;
   y: number;
   z: number;
   angle: number;
   width: number;
   // The opening between the jambs.
-  clear: number;
+  clear?: number;
   nx: number;
   nz: number;
   name?: string;
@@ -591,8 +625,7 @@ export interface Door {
   single?: boolean;
   hinge?: number;
   head?: number;
-  // A colour, or the name of a paint.
-  finish?: number | string;
+  finish?: number;
   style?: string;
   hardware?: number;
   parallel?: boolean;
@@ -612,6 +645,8 @@ export interface Door {
   // How far the gap between two leaves is off the centre.
   meeting?: number;
   mme?: boolean;
+  // The name of a paint on the Engineering Central Hall doors.
+  paint?: string;
   passagePaint?: number;
   poolColour?: number;
   poolGlass?: boolean;
@@ -628,6 +663,9 @@ export interface Door {
   wellness?: boolean;
   well?: number;
 }
+
+// A door whose maker reads these fields.
+export type DoorWith<K extends keyof Door> = Door & Required<Pick<Door, K>>;
 
 // What a ground pass draws into: a whole Build, or only its two surface calls.
 export type GroundTarget = Pick<Build, "face"> & Partial<Pick<Build, "floor">>;
@@ -679,4 +717,7 @@ export type ParkedPose = [
   y?: number,
   slope?: Matrix4,
 ];
-export type PoseRow = (number | Matrix4 | null | undefined)[];
+export interface ParkedGroup {
+  type: number;
+  poses: ParkedPose[];
+}

@@ -19,9 +19,9 @@ const inHall = (x: number, z: number) =>
   x >= 453 && x <= 578 && z >= -118 && z <= -43;
 const stairs = climbs.map(([a, b, w, n]) => flight(a, b, w, n));
 const exitStyles = new Set(["arts", "porch", "service", "glass"]);
-export const echDoors = entries.map(([key, u, v, y, vertical, w, finish]) => {
+export const echDoors = entries.map(([key, u, v, y, vertical, w, paint]) => {
   const [x, z] = echPoint(u, v);
-  const internal = !exitStyles.has(finish) || key === "201";
+  const internal = !exitStyles.has(paint) || key === "201";
   const width = w * echScale;
   const angle =
     echFrame.angle +
@@ -41,7 +41,7 @@ export const echDoors = entries.map(([key, u, v, y, vertical, w, finish]) => {
           : undefined,
     y,
     internal,
-    finish,
+    paint,
     name: "ECH " + key,
     building: "ECH",
     room: internal ? key : undefined,
@@ -163,16 +163,12 @@ export function echWalls(walls: Walls) {
     [0, west],
     [2, east],
     [4, west],
-  ] as [number, number | number[][]][]) {
+  ] satisfies [number, number | number[][]][]) {
     const [[x, , v], , w] = climbs[i];
-    const edge = walls.between((hi as number) - 0.39, (hi as number) + 0.919);
-    edge.add(
-      echPoint(x - (w as number) / 2, v),
-      echPoint(x + (w as number) / 2, v),
-      0.04,
-    );
+    const edge = walls.between(hi - 0.39, hi + 0.919);
+    edge.add(echPoint(x - w / 2, v), echPoint(x + w / 2, v), 0.04);
     if (i === 4)
-      for (const u of [x - (w as number) / 2, x + (w as number) / 2])
+      for (const u of [x - w / 2, x + w / 2])
         edge.add(echPoint(u, v), echPoint(u, climbs[i][1][2]), 0.044);
   }
   for (const f of stairs)

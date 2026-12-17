@@ -74,6 +74,7 @@ export const square = platform(
 export function uptownPlatform(x: number, z: number) {
   if (x > 1045 && x < 1060 && z > 1586 && z < 1671) return willis;
   if (x > 1140 && x < 1221 && z > 1426 && z < 1457) return square;
+  return undefined;
 }
 
 // The rear edge slopes into the square. Keep the same survey breaks and
@@ -114,6 +115,7 @@ export function platformHeight(x: number, z: number) {
               t -
               (depth - site.width - t * (b - site.width)) / (a - site.width));
   }
+  return undefined;
 }
 
 // Each enclosure has a validator at each approach and an inward-facing

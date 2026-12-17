@@ -231,7 +231,16 @@ export function settle(
   if (even(body, on, slack) && even(on, on, 0.12) && !sinks(car, on, on, 0.06))
     return keep({ h, p, q, vh: 0, vp: 0, vq: 0, calm: true, air: false });
 
-  const next = { h: body.h, p: body.p, q: body.q } as CarBody;
+  const next: Parameters<typeof keep>[0] = {
+    h: body.h,
+    p: body.p,
+    q: body.q,
+    vh: 0,
+    vp: 0,
+    vq: 0,
+    calm: false,
+    air: false,
+  };
   const vh = body.vh - gravity * dt;
   next.h += vh * dt;
   next.p += body.vp * dt;

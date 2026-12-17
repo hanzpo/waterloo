@@ -128,7 +128,7 @@ export function surfaceConflicts(
         material,
         lo,
         hi,
-        points: [u.toArray(), w.toArray(), t.toArray()] as [
+        points: [u.toArray(), w.toArray(), t.toArray()] satisfies [
           number,
           number,
           number,

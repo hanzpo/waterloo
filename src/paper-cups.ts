@@ -1,4 +1,4 @@
-import type { CanvasTexture, Material } from "three";
+import type { CanvasTexture } from "three";
 import type { Build } from "./build.ts";
 import type { Painter } from "./types.ts";
 import {
@@ -74,47 +74,48 @@ function paperStack(count = 15) {
   }
   return mesh;
 }
-const stacks = new Map<number, (BufferGeometry | MeshStandardMaterial)[]>();
+const stacks = new Map<number, [BufferGeometry, MeshStandardMaterial]>();
 export function cupMaterials(
   canvas: (w: number, h: number, draw: Painter) => CanvasTexture,
   tim: boolean,
   count = 15,
 ) {
   const key = count * 2 + Number(tim);
-  if (!stacks.has(key)) {
-    const h = paperHeight + lipPitch * (count - 1);
-    const map = canvas(256, 256, (g, w, H) => {
-      const y = H / h,
-        top = paperHeight * y;
-      g.fillStyle = tim ? "#ad2329" : "#ede1c9";
-      g.fillRect(0, 0, w, H);
-      g.fillStyle = tim ? "#80151a" : "#c4ac8b";
-      g.fillRect(0, top * 0.12, w, 4);
-      g.fillStyle = "#fff2de";
-      g.fillRect(0, 0, w, y * 0.006);
-      for (let i = 0; i < count; i++) {
-        const v = top + i * lipPitch * y;
-        g.fillStyle = tim ? "#671b1e" : "#a08b6b";
-        g.fillRect(0, v - y * 0.0065, w, y * 0.002);
-        g.fillStyle = "#fff8ed";
-        g.fillRect(0, v - y * 0.0047, w, y * 0.0037);
-      }
-      g.translate(0, top * 0.567);
-      g.scale(-1, -1);
-      g.font = "bold italic 23px Georgia";
-      g.fillStyle = tim ? "#fff8ed" : "#735332";
-      g.textAlign = "center";
-      for (const u of [-64, -192]) {
-        g.fillText(tim ? "Tims" : "CAFÉ", u, 0, 83);
-        g.fillRect(u - 23, 7, 46, 1.8);
-      }
-    });
-    stacks.set(key, [
-      paperStack(count),
-      new MeshStandardMaterial({ map, roughness: 0.67 }),
-    ]);
-  }
-  return stacks.get(key);
+  const known = stacks.get(key);
+  if (known) return known;
+  const h = paperHeight + lipPitch * (count - 1);
+  const map = canvas(256, 256, (g, w, H) => {
+    const y = H / h,
+      top = paperHeight * y;
+    g.fillStyle = tim ? "#ad2329" : "#ede1c9";
+    g.fillRect(0, 0, w, H);
+    g.fillStyle = tim ? "#80151a" : "#c4ac8b";
+    g.fillRect(0, top * 0.12, w, 4);
+    g.fillStyle = "#fff2de";
+    g.fillRect(0, 0, w, y * 0.006);
+    for (let i = 0; i < count; i++) {
+      const v = top + i * lipPitch * y;
+      g.fillStyle = tim ? "#671b1e" : "#a08b6b";
+      g.fillRect(0, v - y * 0.0065, w, y * 0.002);
+      g.fillStyle = "#fff8ed";
+      g.fillRect(0, v - y * 0.0047, w, y * 0.0037);
+    }
+    g.translate(0, top * 0.567);
+    g.scale(-1, -1);
+    g.font = "bold italic 23px Georgia";
+    g.fillStyle = tim ? "#fff8ed" : "#735332";
+    g.textAlign = "center";
+    for (const u of [-64, -192]) {
+      g.fillText(tim ? "Tims" : "CAFÉ", u, 0, 83);
+      g.fillRect(u - 23, 7, 46, 1.8);
+    }
+  });
+  const stack: [BufferGeometry, MeshStandardMaterial] = [
+    paperStack(count),
+    new MeshStandardMaterial({ map, roughness: 0.67 }),
+  ];
+  stacks.set(key, stack);
+  return stack;
 }
 export function nestedCups(
   b: Build,
@@ -126,19 +127,6 @@ export function nestedCups(
   tim: boolean,
   count = 15,
 ) {
-  const [geometry, material] = cupMaterials(canvas, tim, count)!;
-  b.shape(
-    geometry as BufferGeometry,
-    x,
-    base,
-    z,
-    1,
-    1,
-    1,
-    0xffffff,
-    angle,
-    0,
-    0,
-    material as Material,
-  );
+  const [geometry, material] = cupMaterials(canvas, tim, count);
+  b.shape(geometry, x, base, z, 1, 1, 1, 0xffffff, angle, 0, 0, material);
 }

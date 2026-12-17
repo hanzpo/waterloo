@@ -39,7 +39,7 @@ export function gradHouse(b: Build) {
   for (const y of [3.982, 7.266]) {
     const plates = gradDoors
       .filter((d) => d.room && d.y === y)
-      .map((d) => ({ ...d }) as Plate);
+      .map((d): Plate => ({ ...d }));
     for (const [room, u, v, h, a] of offices)
       if (h === y) {
         const [x, z] = point(u, v);

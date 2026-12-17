@@ -1,9 +1,9 @@
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
-import type { Point } from "./types.ts";
+import type { Point, TreeSpot } from "./types.ts";
 // Aerial measurements follow the long parking face. Keep each grove
 // within the ordinary city-tile tree budget, including on phones.
 export function factoryTrees(
-  spots: number[][],
+  spots: TreeSpot[],
   limit: number,
   at: (u: number, v: number) => Point,
 ) {
@@ -57,7 +57,7 @@ export function factoryGrounds(
     line(x, z).box(-r, r, base, base + h, -r, r, c, c, true);
   }
   function ring(x: number, z: number, r: number, n = 10) {
-    return Array.from({ length: n }, (_, i) => [
+    return Array.from({ length: n }, (_, i): Point => [
       x + r * Math.cos((2 * Math.PI * i) / n),
       z - r * Math.sin((2 * Math.PI * i) / n),
     ]);
@@ -77,10 +77,10 @@ export function factoryGrounds(
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
       mesh.quad(
-        at(...(lower[i] as [number, number])),
-        at(...(lower[j] as [number, number])),
-        at(...(upper[j] as [number, number])),
-        at(...(upper[i] as [number, number])),
+        at(...lower[i]),
+        at(...lower[j]),
+        at(...upper[j]),
+        at(...upper[i]),
         y,
         y + h,
         c,
@@ -91,9 +91,9 @@ export function factoryGrounds(
       for (let i = 0; i < n; i += 2) {
         mesh.quad(
           at(x, z),
-          at(...(lower[(i + 2) % n] as [number, number])),
-          at(...(lower[i + 1] as [number, number])),
-          at(...(lower[i] as [number, number])),
+          at(...lower[(i + 2) % n]),
+          at(...lower[i + 1]),
+          at(...lower[i]),
           y,
           y,
           c,

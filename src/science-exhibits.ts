@@ -212,7 +212,7 @@ export function exhibits(b: Build, y: number) {
       [257, 135, "#e21320"],
       [180, 249, "#15de43"],
       [316, 249, "#2144e3"],
-    ] as [number, number, string][]) {
+    ] satisfies [number, number, string][]) {
       ctx.fillStyle = c;
       ctx.beginPath();
       ctx.arc(x, z, 111, 0, 2 * PI);

@@ -289,7 +289,7 @@ export function passengerActions(trips: Run[], walls: Walls) {
       let hull = shells.get(trip.model!);
       if (!trip.model || !trip.visible) continue;
       if (!hull) shells.set(trip.model, (hull = shell(walls)));
-      const { cars } = trip.model!;
+      const { cars } = trip.model;
       const ends = (i: number, z: number): [number, number] => {
         pos.set(0, 0, z).applyMatrix4(cars[i].matrix);
         return [pos.x, pos.z];

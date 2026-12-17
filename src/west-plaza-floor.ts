@@ -33,7 +33,7 @@ export const westDoors = frontage.map(([id, , , u, width, y]) => ({
   single: width < 1.8,
 }));
 
-const westPlan = [
+const westPlan: [number, number][] = [
   [2.137, 0],
   [2.137, -1.467],
   [-1.748, -3.193],
@@ -46,18 +46,20 @@ const westPlan = [
   [90.737, 0],
   [2.137, 0],
 ];
-export const westOutline = westPlan.map((p) => strip.point(...(p as [number])));
+export const westOutline = westPlan.map((p) => strip.point(...p));
 // Outside the Hakka dining room, the long roof shelters an open walk.
 // The glass vestibule standing at the other end has its own angle.
 export const cash = axes(-0.41, 12.638, -0.411);
-const atmPlan = [
-  [-5.574, 0],
-  [0, 0],
-  [0, -3.882],
-  [0.316, -6.011],
-  [-5.574, -6.011],
-  [-5.574, 0],
-].map((p) => cash.point(...(p as [number])));
+const atmPlan = (
+  [
+    [-5.574, 0],
+    [0, 0],
+    [0, -3.882],
+    [0.316, -6.011],
+    [-5.574, -6.011],
+    [-5.574, 0],
+  ] satisfies [number, number][]
+).map((p) => cash.point(...p));
 export const atmDoor = {
   ...strip.door("ATM", ...cash.point(-2.279, 0), cash.angle, 1.187, L),
   kind: "shop",
@@ -149,6 +151,7 @@ export function westSurface(x: number, z: number) {
       return h + ((eastGrade(x, z)! - h) * nearest) / run;
     }
   }
+  return undefined;
 }
 export function westAt(x: number, z: number) {
   if (x < 384 || x > 456 || z < 72 || z > 163) return;

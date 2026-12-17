@@ -1,5 +1,6 @@
 import type { Group } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
+import { need } from "./door-fields.ts";
 import { Build, textures as t } from "./build.ts";
 import {
   rail,
@@ -15,7 +16,7 @@ const silver = 0xa4a59c;
 const seal = 0x32302d;
 const height = 2.137;
 
-export function physicsDoor(pivot: Group, d: Door) {
+export function physicsDoor(pivot: Group, d: DoorWith<"clear">) {
   const frame = new Build(Infinity);
   const trim = (d.width - d.clear) / 2;
   const steel = d.style === "lobby" || d.style === "glazed";
@@ -41,18 +42,20 @@ export function physicsDoor(pivot: Group, d: Door) {
       seal,
     );
   }
-  if (d.banks)
+  if (d.banks) {
+    const { post } = need(d, "post");
     for (let i = 1; i < d.banks; i++)
       rail(
         frame,
-        (d.clear + d.post!) * (i / d.banks - 0.5),
+        (d.clear + post) * (i / d.banks - 0.5),
         height / 2,
         0,
-        d.post!,
+        post,
         height,
         0.126,
         finish,
       );
+  }
   rail(frame, 0, height + 0.032, 0, d.width, 0.064, 0.164, finish);
   frame.box(
     0,

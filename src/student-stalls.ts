@@ -7,7 +7,11 @@ import { studentCounter } from "./student-counter.ts";
 
 // Counter coordinates are measured to the service edge. Keep the approach
 // and collision in that same frame, including the oblique Brubakers bays.
-export function service(b: Build, world: World, building = "SLC") {
+export function service(
+  b: Build,
+  world: World,
+  building: keyof typeof outlets = "SLC",
+) {
   const y = building === "SLC" ? mainLevel : flex;
   return (
     index: number,
@@ -18,7 +22,7 @@ export function service(b: Build, world: World, building = "SLC") {
     front = 1.31,
     level = y,
   ) => {
-    const store = outlets[building as keyof typeof outlets][index];
+    const store = outlets[building][index];
     const { point } = axes(u, v, face);
     if (w) {
       studentCounter(
@@ -29,18 +33,20 @@ export function service(b: Build, world: World, building = "SLC") {
         w,
         face,
       );
-      const box = [
-        [-w / 2, -2.551],
-        [w / 2, -2.551],
-        [w / 2, 0.496],
-        [-w / 2, 0.496],
-      ].map((q) => point(...(q as [number])));
+      const box = (
+        [
+          [-w / 2, -2.551],
+          [w / 2, -2.551],
+          [w / 2, 0.496],
+          [-w / 2, 0.496],
+        ] satisfies [number, number][]
+      ).map((q) => point(...q));
       box.forEach((p, i) => b.walls.add(p, box[(i + 1) % 4]));
     }
     const [x, z] = union.point(...point(0, front));
     world.actions.push({
       building,
-      name: (store!.menu.length ? "Order at " : "Visit ") + store!.name,
+      name: (store.menu.length ? "Order at " : "Visit ") + store.name,
       store,
       x,
       y: level,

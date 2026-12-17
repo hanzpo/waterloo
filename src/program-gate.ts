@@ -5,7 +5,6 @@ import type {
   Light,
   Material,
   Object3D,
-  OrthographicCamera,
   Scene,
   WebGLRenderTarget,
   WebGLRenderer,
@@ -52,7 +51,9 @@ export function programGate(
     queued: Queue = new Map(),
     shadowQueue: Queue = new Map(),
     stale = new Set<DirectionalLight>(),
-    owners = new Map(lights.map((l) => [l.shadow.camera, l]));
+    owners = new Map<Camera, DirectionalLight>(
+      lights.map((l) => [l.shadow.camera, l]),
+    );
   const batch = new Group(),
     bare = new Group();
   let active = false,
@@ -86,7 +87,7 @@ export function programGate(
   }
   function hold(camera: Camera) {
     held++;
-    const light = owners.get(camera as OrthographicCamera);
+    const light = owners.get(camera);
     if (light && !light.shadow.autoUpdate) stale.add(light);
     return true;
   }
@@ -276,10 +277,7 @@ export function programGate(
     const slot = target === null ? "_shadowDraw" : "_sceneDraw",
       surface = currentSurface(),
       known = cleared(slot, surface, geometry, material, object as Drawn);
-    if (
-      !known &&
-      blocked(camera, target as Scene, geometry, material, object as Drawn)
-    )
+    if (!known && blocked(camera, target, geometry, material, object as Drawn))
       return;
     draw.call(this, camera, target, geometry, material, object, group);
     if (!known) clear(slot, surface, geometry, material, object as Drawn);
@@ -297,9 +295,8 @@ export function programGate(
       root.traverse((o) => {
         const m = o.material;
         if (!m) return;
-        if (Array.isArray(m))
-          for (const each of m as Material[]) mark(each, o as Drawn, screen);
-        else mark(m, o as Drawn, screen);
+        if (Array.isArray(m)) for (const each of m) mark(each, o, screen);
+        else mark(m, o, screen);
       });
     }
     return materials;

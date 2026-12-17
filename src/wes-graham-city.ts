@@ -1,4 +1,4 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, TreeSpot } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -20,7 +20,7 @@ export function wesGrahamLot(x: number, z: number) {
   return v < 7.3 && u > -54;
 }
 
-export function wesGrahamPlanting(spots: number[][], limit: number) {
+export function wesGrahamPlanting(spots: TreeSpot[], limit: number) {
   for (const [u, v, size] of [
     [-31.9, 1.79, 0.81],
     [-23.75, 1.77, 1.03],

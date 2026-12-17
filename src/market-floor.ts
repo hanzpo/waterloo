@@ -1,4 +1,4 @@
-import type { Point } from "./types.ts";
+import type { Point, ParkedPose } from "./types.ts";
 import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
 
@@ -82,6 +82,7 @@ export function marketAt(x: number, z: number) {
     for (let i = units.length - 1; i >= 0; i--)
       if (u >= units[i][1]) return units[i][0];
   }
+  return undefined;
 }
 export function marketSurface(x: number, z: number) {
   if (outside(x, z)) return;
@@ -110,7 +111,7 @@ export function marketSurface(x: number, z: number) {
 // Use the same small clipped shrub as the Williams patio. One instanced
 // batch covers the two patio beds and the pots below the roof columns.
 export function marketFoliage() {
-  const plants: (number | null)[][] = [];
+  const plants: ParkedPose[] = [];
   for (const [u, start, n] of [
     [1.143, 3.816, 4],
     [12.538, 0.886, 7],

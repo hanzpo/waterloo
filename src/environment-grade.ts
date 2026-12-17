@@ -252,6 +252,7 @@ function ringTrim(a: number[], b: number[]): [number[], number[]] | undefined {
   if (b[1] < 241) return [cut(241), b];
   if (a[1] > 389) return [a, cut(389)];
   if (b[1] > 389) return [cut(389), b];
+  return undefined;
 }
 
 export const pasRamp = { l: -68.433, r: -62.24, n: 334.366, s: 365.29 };

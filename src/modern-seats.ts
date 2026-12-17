@@ -98,7 +98,7 @@ function row(
       ...at(x, z, angle, p, 0),
       angle,
       style,
-      (side ? at(x, z, angle, p + side * (pitch / 2 + 0.53), 0) : undefined)!,
+      side ? at(x, z, angle, p + side * (pitch / 2 + 0.53), 0) : undefined,
     );
   }
 }

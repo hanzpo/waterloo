@@ -215,7 +215,7 @@ export function highFive(main: FrontageMesh) {
     for (const [line, l] of [
       [f, x],
       [rear, half - x],
-    ] as [Frontage, number][]) {
+    ] satisfies [Frontage, number][]) {
       line.bays(l, l + half, -0.035, high, 6, 2, "buff");
       line.panel(l, l + half, high - 0.54, high, "shingles", 0.043);
       line.stop(l, l + half);

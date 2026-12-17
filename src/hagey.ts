@@ -49,7 +49,7 @@ export function hagey(b: Build) {
       [-5, 390, (d) => d.x < 15],
       [53, 348, (d) => d.x >= 15 && d.z < 368],
       [29, 392, (d) => d.x >= 15 && d.z >= 368],
-    ] as [number, number, (d: { x: number; z: number }) => boolean][]) {
+    ] satisfies [number, number, (d: { x: number; z: number }) => boolean][]) {
       const level = plates.filter((d) => d.y === y && group(d));
       if (level.length) roomPlates(b, u, y, v, level, 0.421, 0.126);
     }

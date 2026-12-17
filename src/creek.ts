@@ -1,7 +1,7 @@
 import type { eastDoor } from "./ech-floor.ts";
 import type { MeshStandardMaterial } from "three";
 import type { Build } from "./build.ts";
-import type { Campus } from "./types.ts";
+import type { Campus, Point } from "./types.ts";
 import { textures as t, PI } from "./build.ts";
 import { crossings, shoreWalls } from "./creek-floor.ts";
 import { axes } from "./plan.ts";
@@ -273,8 +273,8 @@ export function laurel(b: Build, data: Campus, shore: number[][]) {
     [-101.214, 40.141],
     [-73.023, 58.067],
     [-161.409, 252.219],
-  ])
-    lamp(b, ...(p as [number, number]));
+  ] satisfies Point[])
+    lamp(b, ...p);
   // Smooth out the island of grass between the three west paths.
   b.floor(
     [

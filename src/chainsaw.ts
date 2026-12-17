@@ -37,26 +37,13 @@ function model(): Part[] {
   const rear = new T.CylinderGeometry(0.018, 0.018, 0.258, 10)
     .rotateX(Math.atan2(0.21, 0.15))
     .translate(0, -0.125, -0.235);
-  const paint = (
-    color: number,
-    list: [
-      T.BoxGeometry | T.CylinderGeometry,
-      T.BoxGeometry?,
-      T.CylinderGeometry?,
-      T.CylinderGeometry?,
-      T.CylinderGeometry?,
-      T.BoxGeometry?,
-      T.BoxGeometry?,
-      T.BoxGeometry?,
-      T.CylinderGeometry?,
-    ],
-  ) =>
+  const paint = (color: number, list: T.BufferGeometry[]) =>
     list.map((g) => {
       const c = new T.Color(color),
-        n = g!.attributes.position.count;
+        n = g.attributes.position.count;
       const rgb = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) c.toArray(rgb, i * 3);
-      g!.setAttribute("color", new T.BufferAttribute(rgb, 3));
+      g.setAttribute("color", new T.BufferAttribute(rgb, 3));
       return g;
     });
   const plastic = mergeGeometries([
@@ -75,11 +62,11 @@ function model(): Part[] {
       box(0.06, 0.05, 0.06, 0.09, -0.13, -0.07),
       tube(0.024, 0.02, -0.083, -0.14, 0.04, "x"),
     ]),
-  ] as T.BufferGeometry[]);
+  ]);
   const steel = mergeGeometries([
     ...paint(0xa7abaf, [box(0.018, 0.075, 0.47, 0, -0.18, 0.39)]),
     ...paint(0x3b3c3e, [box(0.013, 0.088, 0.49, 0, -0.18, 0.392)]),
-  ] as T.BufferGeometry[]);
+  ]);
   parts = [
     [
       plastic,

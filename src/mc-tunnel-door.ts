@@ -1,12 +1,12 @@
 import type { Group } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import { pull, hingedLeaves, hinges, rail } from "./door-joinery.ts";
 
 // UW's route 3 film, approaching from Chemistry, resolves the light
 // casing, plain leaves and the brushed vertical plates. The 2024
 // mathNEWS account records the dark brown finish and small sign.
-export function tunnelPair(pivot: Group, d: Door) {
+export function tunnelPair(pivot: Group, d: DoorWith<"clear">) {
   const frame = new Build(Infinity);
   const ivory = 0xd4cec1,
     metal = 0xbcb7aa;

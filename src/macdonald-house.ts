@@ -52,6 +52,7 @@ export function macdonaldLevel(x: number, z: number, height = 0) {
   if (v >= -9.389 && v < -6.643 && u >= -5.766 && u <= 3.201) return lobby;
   if (onPlan(u, v, paths)) return 0.123;
   if (onPlan(u, v, planting)) return 0.084;
+  return undefined;
 }
 
 export function macdonaldName(x: number, z: number, height = 0) {

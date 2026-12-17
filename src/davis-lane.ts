@@ -71,7 +71,7 @@ export function serviceLane(b: Build) {
                         ? t.herring
                         : t.grass;
       const h = m === t.grass && !(x < 215.245 && j >= 7) ? -0.011 : 0.013;
-      strip([at(a, j, h), at(c, j, h), at(c, j + 1, h), at(a, j + 1, h)], m!);
+      strip([at(a, j, h), at(c, j, h), at(c, j + 1, h), at(a, j + 1, h)], m);
     }
     // The taxi stand sits below the courtyard datum. Close the return
     // to the grass behind the tower without covering the rising passage.

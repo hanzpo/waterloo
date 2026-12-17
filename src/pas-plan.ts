@@ -264,11 +264,7 @@ function door(
   width: number,
   y: number,
   kind = "lecture",
-  opts: { internal?: boolean; swing?: number; assist: boolean } = {} as {
-    internal?: boolean;
-    swing?: number;
-    assist: boolean;
-  },
+  opts: { internal?: boolean; swing?: number; assist?: boolean } = {},
 ) {
   const single = width < 1.408;
   pasDoors.push({

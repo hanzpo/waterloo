@@ -34,9 +34,11 @@ export function societyAt(x: number, z: number) {
   const [u, v] = societyFrame.local(x, z);
   const [l, r, back] = cafeBoundary;
   if (u > l && u < r && v <= 0 && v > -back) return starbucks;
+  return undefined;
 }
 export function societyLevel(x: number, z: number) {
   if (societyAt(x, z)) return societyFloor;
+  return undefined;
 }
 export const societySite = (name: string, p: number[][]) =>
   name === "Society 145" && p[0]?.[0] > 670;
@@ -91,14 +93,13 @@ export const courtPiers = [
 ];
 export function societyWalls(walls: Walls) {
   const under = (top: number) => floorWalls(walls.below(top), societyFrame);
-  const line = (a: number[], b: number[], top: number | number[][] = 66.63) =>
-    under(top as number).add([a[0], -a[1]], [b[0], -b[1]], 0.046);
+  const line = (a: number[], b: number[], top = 66.63) =>
+    under(top).add([a[0], -a[1]], [b[0], -b[1]], 0.046);
   for (const [run, top] of [
     [wingCorners, 66.63],
     [southWing, 75.58],
-  ])
-    for (let i = 1; i < (run as number[][]).length; i++)
-      line((run as [number, number][])[i - 1], (run as number[][])[i], top);
+  ] satisfies [number[][], number][])
+    for (let i = 1; i < run.length; i++) line(run[i - 1], run[i], top);
   const [l, r, d] = cafeBoundary,
     w = societyDoors[0].width * 0.5;
   line([l, 0], [cafePortal - w, 0]);

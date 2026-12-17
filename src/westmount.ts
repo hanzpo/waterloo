@@ -134,7 +134,7 @@ export function westmountPaint(finish: ReturnType<typeof ringPaving>) {
         [868, 1051],
       ],
     ],
-  ] as [number, number[][]][]) {
+  ] satisfies [number, number[][]][]) {
     for (const [from, to] of intervals) {
       for (let s = from; s < to - 1; s += 12)
         run(s, Math.min(s + 3, to), 7.04 * side);
@@ -190,6 +190,6 @@ export function westmountPaint(finish: ReturnType<typeof ringPaving>) {
     [[-369.29, 471.13], [-366.56, 477.28], 0.132],
     [[-343.87, 460.43], [-341.68, 464.14], 0.132],
     [[-341.54, 459.16], [-339.36, 463.03], 0.132],
-  ] as [number[], number[], number][])
+  ] satisfies [number[], number[], number][])
     line(a, b, w);
 }

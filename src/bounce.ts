@@ -56,7 +56,7 @@ const shading = `
 export function bounce(scene: T.Scene) {
   const uniforms: Record<string, T.IUniform> = { bounceGain: { value: 1 } };
   const slots = ["A", "B"].map((id) => {
-    const grid = { value: null as T.Texture | null },
+    const grid: { value: T.Texture | null } = { value: null },
       lo = { value: new T.Vector3() },
       size = { value: new T.Vector3() },
       weight = { value: 0 };

@@ -7,7 +7,11 @@ import { journey } from "./commuter-lanes.ts";
 import { routeLength } from "./footway-routes.ts";
 
 const rand = Math.random;
-type OpenDoor = (n: { x: number; y?: number; z: number }) => unknown;
+type OpenDoor = (n: {
+  x: number;
+  y?: number | undefined;
+  z: number;
+}) => unknown;
 
 function pace(n: Player, rush: number) {
   if (rush > 0.3 && rand() < 0.12) return (2.25 + rand() * 0.45) * n.stature!;

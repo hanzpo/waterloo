@@ -98,7 +98,7 @@ export const commonDoors = (
     ["3002 west", -8.173, -1],
     ["3001 east", 3.949, 1],
     ["3001 west", 11.435, -1],
-  ] as [string, number, number][]
+  ] satisfies [string, number, number][]
 ).map(([name, v, side]) => {
   const [x, z] = mcGrid.point(26.03, v);
   return {
@@ -212,6 +212,7 @@ export function mathUpperHeight(x: number, z: number, y: number) {
     return first;
   }
   if (y >= 5.81 && x >= 26.08 && z <= -58.56) return third;
+  return undefined;
 }
 export function upperLabel(x: number, z: number, y: number) {
   if (inWestStair(x, z)) return "MC · West stair";

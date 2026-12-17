@@ -1,3 +1,4 @@
+import type { SeatChair } from "./room-seats.ts";
 // Collision centre lines in metres along the UW Place axes.
 // Each layer gives the low and high foot elevations, edge radius,
 // camera obstruction and chains of X/Z points in plan order.
@@ -356,7 +357,7 @@ export const zones: [string, number, number, number, number, number][] = [
 ];
 
 // prettier-ignore
-export const chairs = [
+export const chairs: SeatChair[] = [
   [-8.803,-10.399,0.762,1.5708,0],
   [-8.803,-8.581,0.762,1.5708,0],
   [-5.313,-11.193,0.762,-0.242,1],

@@ -540,7 +540,7 @@ export function lettering(g: CanvasRenderingContext2D, w: number, h: number) {
     [0, 4, "WATERLOO"],
     [7, 2, "CIF"],
     [13, 3, "WARRIORS"],
-  ] as [number, number, string][])
+  ] satisfies [number, number, string][])
     tile(x, 15, span, 1, x ? paper : gold, (w) => {
       text(g, word, w * 0.59, 49, w * 0.673, 43, ink);
       shield(g, w * 0.135, 50, w * 0.222);

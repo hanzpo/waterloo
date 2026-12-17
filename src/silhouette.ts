@@ -7,7 +7,7 @@ export interface ShadowSource {
   offset: number;
   indices: ArrayLike<number>;
   transform: number[];
-  color?: number[];
+  color?: number[] | undefined;
   cast: boolean;
 }
 export interface Silhouette {

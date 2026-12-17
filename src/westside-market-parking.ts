@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const marketFrame = axes(-3450, 1245, 0.0078);
@@ -19,14 +20,17 @@ const bays = [
 ];
 
 export function westsideBays() {
-  const parking = [[], [] as number[][]];
-  for (const [type, u, v, angle, paint] of bays)
+  const parking: ParkedPose[][] = [[], []];
+  for (const [type, u, v, angle, paint] of bays) {
+    const [x, z] = marketFrame.point(u, v);
     parking[type].push([
-      ...marketFrame.point(u, v).map(Math.fround),
+      Math.fround(x),
+      Math.fround(z),
       marketFrame.angle + angle,
       0.97,
       paint,
       0.032,
     ]);
+  }
   return parking;
 }

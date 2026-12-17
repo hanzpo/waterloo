@@ -18,14 +18,13 @@ function unit(
   const frame = axes(u, entrance, angle);
   const world = axes(...depot.point(u, entrance), depot.angle + angle);
   const wide = id === "STP";
-  const door = depot.door(
-    id,
-    u,
-    entrance,
-    angle,
-    wide ? 2.68 : 1.27,
-    depotFloor,
-  );
+  const door: ReturnType<typeof depot.door> & {
+    kind?: string;
+    vestibule?: number;
+    single?: boolean;
+    head?: number;
+    finish?: number;
+  } = depot.door(id, u, entrance, angle, wide ? 2.68 : 1.27, depotFloor);
   if (wide) Object.assign(door, { kind: "slide", vestibule: 2.84 });
   else
     Object.assign(door, {
@@ -71,6 +70,7 @@ export function northlandAt(x: number, z: number) {
     if (u > unit.left && u < unit.right && v <= 0 && v >= -unit.depth)
       return unit.id;
   }
+  return undefined;
 }
 
 export function northlandGrade(x: number, z: number) {
@@ -81,6 +81,7 @@ export function northlandGrade(x: number, z: number) {
     return u < 53.67 ? 0.022 : 0.019;
   if (v > -249.24 && v < -218.75 && u > 15.6 && u < 23.77)
     return u > 17.77 ? 0.022 : 0.019;
+  return undefined;
 }
 
 export function northlandFixtures(

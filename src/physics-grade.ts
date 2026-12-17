@@ -182,5 +182,5 @@ export function physicsGround(
   cover([...fork.slice(0, 7).reverse(), ...lawn.slice(1)], t.grass, [], -0.019);
   cover(fork, t.path);
   for (const patch of [island, western]) cover(patch, t.grass, [], -0.019);
-  cover(way!, t.path);
+  cover(way, t.path);
 }

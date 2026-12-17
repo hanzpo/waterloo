@@ -4,7 +4,9 @@ import {
   blendPose,
   type Library,
   type Move,
+  type Pass,
   type Pose,
+  type Shot,
 } from "./basketball-motion.ts";
 import { steps } from "./basketball-steps.ts";
 import { transition } from "./basketball-blend.ts";
@@ -21,7 +23,7 @@ type Take = ReturnType<typeof take>;
 // What a key or a button asks for. A cut is the time when it starts.
 interface Request {
   id: string;
-  flip?: boolean;
+  flip?: boolean | undefined;
   timed?: boolean;
   bank?: boolean;
   automatic?: boolean;
@@ -34,38 +36,57 @@ interface Action extends Request {
   angle?: number;
   spot?: Vector3;
   start?: number;
-  catchId?: string;
+  catchId?: string | undefined;
 }
 interface Setup {
   id: string;
   from: Vector3;
   to: Vector3;
   angle: number;
-  flip?: boolean;
+  flip?: boolean | undefined;
   rim: Vector3;
   normal: Vector3;
   start?: number;
   live: boolean;
   end: number;
-  bank?: boolean;
-  catchId?: string;
+  bank?: boolean | undefined;
+  catchId?: string | undefined;
 }
 // A clip on the court. A pass has a receiver and a shot has a cue.
-export interface Play {
+interface Course {
   clip: Move;
   passer: Take;
   start: number;
   end: number;
   events: FlightEvent[];
-  receiver?: Take;
-  flight?: Flight;
-  arrival?: number;
-  catchStart?: number;
-  halfWindow?: number;
-  cue?: number;
-  error?: number;
-  shoot?(error: number): void;
 }
+interface Still extends Course {
+  receiver?: undefined;
+  flight?: undefined;
+  arrival?: undefined;
+  catchStart?: undefined;
+  shoot?: undefined;
+}
+interface PassPlay extends Course {
+  clip: Move & Pass;
+  receiver: Take;
+  flight: Flight;
+  arrival: number;
+  catchStart: number;
+  shoot?: undefined;
+}
+interface ShotPlay extends Course {
+  clip: Move & Shot;
+  flight: Flight;
+  halfWindow: number;
+  cue: number;
+  error: number;
+  shoot(error: number): void;
+  receiver?: undefined;
+  arrival?: undefined;
+  catchStart?: undefined;
+}
+export type Play = Still | PassPlay | ShotPlay;
 export interface Result {
   made: boolean;
   error: number;
@@ -90,8 +111,8 @@ function take(
   const shift = new Vector3();
   const sample = (out: Pose, t: number) => {
     library.sample(out, clip, t, flip, origin, angle);
-    if (shift.lengthSq() > 0) {
-      const u = smoothstep(t, start, clip.release!);
+    if (shift.lengthSq() > 0 && clip.release !== undefined) {
+      const u = smoothstep(t, start, clip.release);
       out.root.addScaledVector(shift, u);
       out.ball.addScaledVector(shift, u);
     }
@@ -133,24 +154,25 @@ function makePlay(
     bank,
     catchId,
   }: Setup,
-) {
+): Play {
   const clip = library.clips.get(id)!;
   const passer = take(library, clip, from.clone(), angle, flip, start);
-  const play: Play = { clip, passer, start, end, events: [] };
-  clip.bounces?.forEach((t, i) => {
-    if (t > start && t <= end)
-      play.events.push({ time: t, type: "floor", speed: clip.impacts![i] });
-  });
-  if (!clip.release) return play;
+  const events: FlightEvent[] = [];
+  if (clip.bounces)
+    clip.bounces.forEach((t, i) => {
+      if (t > start && t <= end)
+        events.push({ time: t, type: "floor", speed: clip.impacts[i] });
+    });
+  if (!clip.release) return { clip, passer, start, end, events };
   const type = clip.finish ?? id;
   if (type === "dunk") {
     const reach = passer.at(clip.release).ball;
     passer.shift.copy(rim).sub(reach).setY(0);
   }
   const launch = passer.at(clip.release).ball.clone();
-  play.events.push({ time: clip.release, type: "release" });
+  events.push({ time: clip.release, type: "release" });
   if (clip.group === "Passing") {
-    const receive = library.clips.get(
+    const receive = library.catches.get(
       catchId ?? (id === "bounce" ? "catchLow" : "catch"),
     )!;
     const stance = receiveStance(to, from, rim, live ? undefined : !flip);
@@ -161,42 +183,55 @@ function makePlay(
       stance.angle,
       stance.flip,
     );
-    const hands = receiver.at(receive.receive!).ball.clone();
-    play.receiver = receiver;
-    play.flight = passFlight(id, launch, hands);
-    play.arrival = clip.release + play.flight.duration;
-    play.catchStart = play.arrival - receive.receive!;
-    play.end = play.catchStart + receive.duration;
-    for (const e of play.flight.events)
-      play.events.push({ ...e, time: e.time + clip.release });
-    play.events.push({ time: play.arrival, type: "catch" });
-  } else {
-    const aim = shotAim(
-      type,
-      launch,
-      rim,
-      live && (type === "jumper" || type === "pullup"),
-    );
-    play.halfWindow = aim.half;
-    const release = clip.release;
-    play.cue = release - 0.095;
-    play.shoot = (error) => {
-      play.error = error;
-      play.flight = shotFlight(
-        type,
-        launch,
-        rim,
-        normal,
-        aim.offset(error),
-        bank,
-      );
-      play.end = release + play.flight.duration;
-      play.events.length = 1;
-      for (const e of play.flight.events)
-        play.events.push({ ...e, time: e.time + release });
+    const hands = receiver.at(receive.receive).ball.clone();
+    const flight = passFlight(id, launch, hands);
+    const arrival = clip.release + flight.duration;
+    const catchStart = arrival - receive.receive;
+    for (const e of flight.events)
+      events.push({ ...e, time: e.time + clip.release });
+    events.push({ time: arrival, type: "catch" });
+    return {
+      clip,
+      passer,
+      start,
+      end: catchStart + receive.duration,
+      events,
+      receiver,
+      flight,
+      arrival,
+      catchStart,
     };
-    play.shoot(0);
   }
+  const aim = shotAim(
+    type,
+    launch,
+    rim,
+    live && (type === "jumper" || type === "pullup"),
+  );
+  const release = clip.release;
+  const fly = (error: number) =>
+    shotFlight(type, launch, rim, normal, aim.offset(error), bank);
+  const play: ShotPlay = {
+    clip,
+    passer,
+    start,
+    end,
+    events,
+    halfWindow: aim.half,
+    cue: release - 0.095,
+    error: 0,
+    flight: fly(0),
+    shoot: (error) => land(error, fly(error)),
+  };
+  function land(error: number, flight: Flight) {
+    play.error = error;
+    play.flight = flight;
+    play.end = release + flight.duration;
+    play.events.length = 1;
+    for (const e of flight.events)
+      play.events.push({ ...e, time: e.time + release });
+  }
+  land(0, play.flight);
   return play;
 }
 
@@ -276,7 +311,10 @@ export class Basketball {
     return this.clock - this.play.start;
   }
   get carrier() {
-    return this.play.arrival! <= this.clock ? 1 - this.owner : this.owner;
+    const { arrival } = this.play;
+    return arrival !== undefined && arrival <= this.clock
+      ? 1 - this.owner
+      : this.owner;
   }
   get hand() {
     let side = this.clip.contacts?.[0]?.[1] ?? "R";
@@ -393,9 +431,9 @@ export class Basketball {
       const room = ground(from).distanceTo(ground(this.rim)) - 0.85;
       const travel = clip.travel;
       end =
-        clip.contacts!.findLast(
+        clip.contacts.findLast(
           ([t]) => t > 0 && (travel * t) / clip.duration <= room,
-        )?.[0] ?? clip.contacts![1][0];
+        )?.[0] ?? clip.contacts[1][0];
     }
     const caught = blend && this.play.receiver;
     // A pivot shifts the hips without moving the player's spot on court.
@@ -508,12 +546,13 @@ export class Basketball {
     if (held) return this.startAction(action);
     const min = Math.max(this.play.start + (move.loop ? 0 : 0.23), now);
     let cut = this.play.end;
-    for (const [i, [t]] of (move.contacts ?? []).entries()) {
-      const [receive, push] = move.touch![i];
-      if (t + 0.52 * push < min || t > this.play.end) continue;
-      cut = Math.max(min, t - receive * 0.65);
-      break;
-    }
+    if (move.contacts)
+      for (const [i, [t]] of move.contacts.entries()) {
+        const [receive, push] = move.touch[i];
+        if (t + 0.52 * push < min || t > this.play.end) continue;
+        cut = Math.max(min, t - receive * 0.65);
+        break;
+      }
     if (cut <= now + 0.001) this.startAction(action);
     else this.next = { ...action, cut };
   }
@@ -568,6 +607,7 @@ export class Basketball {
     }
     let start = 0;
     if (id === "dunk" || id === "layup") {
+      const { release } = this.lib.clip(id, "release");
       const approach = take(
         this.lib,
         clip,
@@ -577,7 +617,7 @@ export class Basketball {
       );
       const reach = id === "dunk" ? 2.34 : 3.32;
       while (
-        start < clip.release! - 0.31 &&
+        start < release - 0.31 &&
         ground(approach.at(start).root).distanceTo(from) < reach - d - 0.06
       )
         start += 1 / clip.fps;
@@ -586,12 +626,9 @@ export class Basketball {
   }
 
   get meter() {
-    if (!this.timed) return null;
-    return clamp(
-      (this.clock - this.play.start) / (this.play.cue! - this.play.start),
-      0,
-      1.18,
-    );
+    const { play } = this;
+    if (!this.timed || !play.shoot) return null;
+    return clamp((this.clock - play.start) / (play.cue - play.start), 0, 1.18);
   }
 
   releaseShot() {
@@ -600,20 +637,21 @@ export class Basketball {
       this.next.early = true;
       return;
     }
-    const { shoot, clip } = this.play;
-    if (!this.timed || !shoot || this.clock >= clip.release!) return;
+    const { play } = this;
+    if (!this.timed || !play.shoot || this.clock >= play.clip.release) return;
     this.timed = false;
-    shoot(clamp(this.clock - this.play.cue!, -0.24, 0.16));
+    play.shoot(clamp(this.clock - play.cue, -0.24, 0.16));
   }
 
   complete() {
-    const { arrival, shoot, clip, flight } = this.play;
+    const { play } = this;
+    const { arrival, clip } = play;
     if (arrival) this.owner = 1 - this.owner;
-    if (shoot) {
+    if (play.shoot) {
       const result = {
-        made: flight!.score !== null,
-        error: this.play.error!,
-        halfWindow: this.play.halfWindow!,
+        made: play.flight.score !== null,
+        error: play.error,
+        halfWindow: play.halfWindow,
       };
       const next = this.next;
       this.reset();
@@ -651,8 +689,9 @@ export class Basketball {
       this.waitClock = (this.waitClock + step) % this.ready.duration;
       if (Math.abs(stop - this.clock) < 1e-7) this.clock = stop;
       dt -= step;
-      if (this.timed && this.clock >= this.clip.release!) {
-        this.play.shoot!(0.16);
+      const { play } = this;
+      if (this.timed && play.shoot && this.clock >= play.clip.release) {
+        play.shoot(0.16);
         this.timed = false;
       }
       this.render();
@@ -686,19 +725,20 @@ export class Basketball {
   }
 
   render() {
-    const { passer, clip, flight, receiver, catchStart, arrival } = this.play;
+    const { play } = this;
+    const { passer, clip } = play;
     const a = this.players[this.owner],
       b = this.players[1 - this.owner];
     const t = this.clock;
     let motionTime = t;
     if (clip.landing && t > clip.landing) {
       // Match the recovery to the rebound without retiming the jump or release.
-      const u = (t - clip.landing) / (this.play.end - clip.landing);
+      const u = (t - clip.landing) / (play.end - clip.landing);
       motionTime = MathUtils.lerp(clip.landing, clip.duration, u);
     }
     passer.sample(a, motionTime);
     if (this.showPartner) {
-      if (receiver && t > clip.release! + 0.105) {
+      if (play.receiver && t > play.clip.release + 0.105) {
         this.lib.sample(
           this.reserve,
           this.ready,
@@ -707,10 +747,10 @@ export class Basketball {
           this.spot,
           this.recovery,
         );
-        const recovery = smoothstep(t, clip.release! + 0.105, this.play.end);
+        const recovery = smoothstep(t, play.clip.release + 0.105, play.end);
         this.step(a, this.reserve, recovery);
       }
-      if (!receiver || t < catchStart! + 0.17) {
+      if (!play.receiver || t < play.catchStart + 0.17) {
         this.lib.sample(
           b,
           this.ready,
@@ -720,17 +760,17 @@ export class Basketball {
           this.partner,
         );
       }
-      if (receiver && t >= catchStart!) {
-        const dt = t - catchStart!;
+      if (play.receiver && t >= play.catchStart) {
+        const dt = t - play.catchStart;
         if (dt < 0.17) copyPose(this.reserve, b);
-        receiver.sample(b, dt);
+        play.receiver.sample(b, dt);
         if (dt < 0.17) blendPose(b, this.reserve, 1 - smoothstep(dt, 0, 0.17));
       }
     }
-    if (!flight || t < clip.release!) this.ball.copy(a.ball);
-    else if (receiver && t >= arrival!) this.ball.copy(b.ball);
-    else flight.sample(this.ball, t - clip.release!);
-    const elapsed = t - this.play.start;
+    if (!play.flight || t < play.clip.release) this.ball.copy(a.ball);
+    else if (play.receiver && t >= play.arrival) this.ball.copy(b.ball);
+    else play.flight.sample(this.ball, t - play.clip.release);
+    const elapsed = t - play.start;
     if (elapsed < this.blendTime) {
       const amount = 1 - smoothstep(elapsed, 0, this.blendTime);
       this.transition(

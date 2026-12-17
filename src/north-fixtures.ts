@@ -363,11 +363,8 @@ function gateHouse(
     [-77.984, -392.132, 1.284, 1.74, 0.763, 0.364, 1],
     [-77.925, -394.573, 1.677, 1.353, 0.957, 0.466, 1],
     [-77.849, -397.14, -1.445, 1.62, 0.867, 0.371, 0],
-  ])
-    stone(
-      b,
-      ...(spec as [number, number, number, number, number, number, number]),
-    );
+  ] satisfies [number, number, number, number, number, number, number][])
+    stone(b, ...spec);
 
   // No ticket simulation. The two striped arms stand in the raised
   // position, on opposite corners of the island, clear of both cars.

@@ -97,6 +97,7 @@ function kingLevel(x: number, z: number, frame: Frame, rows: number[][]) {
       return y + f * (h - y);
     return;
   }
+  return undefined;
 }
 
 export function centralLevel(x: number, z: number) {
@@ -118,6 +119,7 @@ export function centralLevel(x: number, z: number) {
     if (d <= left + t * (right - left)) return y + t * (top - y);
     return;
   }
+  return undefined;
 }
 
 export function centralSeatNear(x: number, z: number, y: number) {

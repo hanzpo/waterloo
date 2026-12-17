@@ -2,7 +2,7 @@
 // Inclines run low to high. A step count of zero marks a ramp.
 // prettier-ignore
 export const plan = {
-  datum: [-1346.2, -632.8, 0.5767],
+  datum: [-1346.2, -632.8, 0.5767] satisfies [number, number, number],
   floors: [
     ["Community Centre",4.736,[[0.348,-16.241],[13.592,-16.241],[13.592,-1.718],[10.824,1.05],[0.348,1.05]]],
     ["Lounge",4.736,[[13.592,-23.582],[13.592,-16.241],[0.348,-16.241],[0.348,-23.582]]],
@@ -10,7 +10,7 @@ export const plan = {
     ["Laundry",4.736,[[-7.051,-24.771],[-7.051,-15.731],[-15.306,-15.731],[-15.306,-24.771]]],
     ["Laundry",4.736,[[-15.306,-23.443],[-15.306,-17.268],[-18.857,-17.268],[-18.857,-23.443]]],
     ["",4.736,[[9.6603,1.0498],[10.8242,1.0498],[13.5918,-1.7178],[13.5918,-2.8817],[17.0283,0.5548],[13.0968,4.4863]]],
-  ] as [string, number, number[][]][],
+  ] satisfies [string, number, number[][]][],
   doors: [
     [12.208,-0.334,0.7854,2.048,4.736,0],
     [0.348,-11.195,-1.5708,2.076,4.736,0],
@@ -21,7 +21,7 @@ export const plan = {
     [[17.7312,4.5876,-3.5733],[15.3157,4.736,-1.1578],2.786,0],
     [[-4.155,4.2942,-11.195],[0.348,4.736,-11.195],3.745,0],
     [[-17.113,4.2648,-13.515],[-17.113,4.736,-17.268],3.096,0],
-  ],
+  ] satisfies [number[], number[], number, number][],
   signs: [
     [-6.926,7.073,-21.006,1.622,0.161,1.5708,"LAUNDRY","#26363d","#f7f5f1"],
     [15.0746,8.558,2.5326,1.8787,0.505,0.7854,"COMMUNITY|CENTRE","transparent","#f7f5f1"],
@@ -47,5 +47,5 @@ export const plan = {
     [-56.6612,7.1352,143.088,0.685,0.314,2.5649,"STOP","transparent","#f7f5f1"],
     [-52.9152,6.2757,139.406,2.06,0.964,-0.5387,"UNIVERSITY OF WATERLOO|COLUMBIA LAKE VILLAGE","#1b212b","#fffcfa"],
     [-32.824,5.637,80.3424,1.316,1.838,0.8443,"UNIVERSITY OF|WATERLOO||Campus Housing||Columbia Lake Village|South||CLV-South","#1b212b","#fffcfa"],
-  ] as [number, number, number, number, number, number, string, string, string][],
+  ] satisfies [number, number, number, number, number, number, string, string, string][],
 };

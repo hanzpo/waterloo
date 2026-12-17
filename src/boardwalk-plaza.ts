@@ -32,7 +32,7 @@ let material: T.MeshStandardMaterial, pierced: T.MeshStandardMaterial;
 const steel = 0x303335,
   iron = 0x454447;
 const points = (p: number[][]) => p.map(([u, v]) => at(u, v));
-const beds = [
+const beds: [number, number][][] = [
   [
     [-28.36, -13.11],
     [-22.78, -11.98],
@@ -82,10 +82,10 @@ const beds = [
 ];
 
 function landscape({ b, m, stop }: Pick<PlazaKit, "b" | "m" | "stop">) {
-  const pad = circle(...(splash as [number, number]), 64);
-  const fields = lawns.map((l) => circle(...(l as [number, number]), 48));
+  const pad = circle(...splash, 64);
+  const fields = lawns.map((l) => circle(...l, 48));
   const line = m.face(at(-39.76, -15.18), at(-35.3, -14.1));
-  const mark = [
+  const mark: [Point, Point, Point, Point] = [
     line.point(0, 0.45),
     line.point(line.length, 0.45),
     line.point(line.length, -0.45),
@@ -98,7 +98,7 @@ function landscape({ b, m, stop }: Pick<PlazaKit, "b" | "m" | "stop">) {
     mark,
   ]);
   b.floor(points(aisle), apron, t.path);
-  m.quad(...(mark as [Point, Point, Point, Point]), apron, apron, "line");
+  m.quad(...mark, apron, apron, "line");
   m.cap(points(pad), apron, "water");
   for (const lawn of fields) m.cap(points(lawn), apron, "turf");
 
@@ -140,7 +140,7 @@ function landscape({ b, m, stop }: Pick<PlazaKit, "b" | "m" | "stop">) {
       const next = (j + 1) % border.length;
       const p = border[j],
         q = border[next];
-      const f = m.face(at(...(p as [number])), at(...(q as [number])));
+      const f = m.face(at(...p), at(...q));
       const n = Math.max(1, Math.round(f.length / 1.13));
       const w = f.length / n;
       const inset = (u: number, d: number, axis: number[]) => {
@@ -413,7 +413,7 @@ export function boardwalkPlaza(
   shade.finish("Central Village shade panels");
   play.add(b.finish());
   group.add(paving.finish(), play, jets);
-  const [x, z] = at(...(splash as [number]));
+  const [x, z] = at(splash[0], splash[1]);
   details.push((p, mobile) => {
     const d2 = (p.x - x) ** 2 + (p.z - z) ** 2;
     jets.visible = d2 < (mobile ? 44 : 83) ** 2;

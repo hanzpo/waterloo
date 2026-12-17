@@ -40,21 +40,22 @@ export const phyRooms = [
   },
 ];
 export const phyBanks: { room: string; points: number[][] }[] = [];
-export const phySeats: {
+interface PhySeat {
   x: number;
   z: number;
   y: number;
   angle: number;
   id: string;
   room: string;
-  approach: number[];
-}[] = [];
+  approach: number[] | undefined;
+}
+export const phySeats: PhySeat[] = [];
 function chair(
   room: string,
   x: number,
   z: number,
   angle: number,
-  approach: number[],
+  approach: number[] | undefined,
 ) {
   const { base } = phyRooms.find((r) => r.id === room)!;
   phySeats.push({
@@ -87,7 +88,7 @@ function curvedRow(l: number, r: number, z: number, n: number) {
     const sx = x + 0.489 * Math.sin(a),
       sz = z + curve145(x) + 0.489 * Math.cos(a);
     const end = i === 0 ? l - 0.486 : i === n - 1 ? r + 0.486 : null;
-    chair("145", sx, sz, Math.PI + a, (end === null ? undefined : [end, sz])!);
+    chair("145", sx, sz, Math.PI + a, end === null ? undefined : [end, sz]);
   }
 }
 curvedRow(131.419, 135.313, 105.929, 6);
@@ -118,11 +119,11 @@ for (const x of [
         x + 0.469,
         l + ((r - l) * (i + 0.5)) / n,
         -Math.PI / 2,
-        (i === 0
+        i === 0
           ? [x + 0.469, l - 0.472]
           : i === n - 1
             ? [x + 0.469, r + 0.444]
-            : undefined)!,
+            : undefined,
       );
   }
 }
@@ -146,11 +147,11 @@ for (const z of [
         l + ((r - l) * (i + 0.5)) / 5,
         z + 0.467,
         Math.PI,
-        (i === 0
+        i === 0
           ? [l - 0.49, z + 0.467]
           : i === 4
             ? [r + 0.49, z + 0.467]
-            : undefined)!,
+            : undefined,
       );
   }
 }
@@ -202,17 +203,20 @@ for (const [id, x, z, w, d, n] of studyTables) {
         x + ((i + 0.5 - n / 2) * w) / n,
         v,
         edge === 1 ? Math.PI : 0,
-        (i === 0
+        i === 0
           ? [x - w / 2 - 0.459, v]
           : i === n - 1
             ? [x + w / 2 + 0.459, v]
-            : undefined)!,
+            : undefined,
       );
     }
 }
 const active = phyRooms.map((room) => ({
   ...room,
-  targets: phySeats.filter((s) => s.room === room.id && s.approach),
+  targets: phySeats.filter(
+    (s): s is PhySeat & { approach: number[] } =>
+      s.room === room.id && s.approach !== undefined,
+  ),
 }));
 export function physicsSeatNear(x: number, z: number, y: number) {
   if (x < 114 || x > 178 || z < 101 || z > 144) return;

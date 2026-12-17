@@ -105,7 +105,7 @@ function signage() {
         [20, "SCHOOL OF ACCOUNTING AND FINANCE"],
         [21, "Founders Hall", "HH 1042"],
         [23, "HUMANITIES THEATRE", "Orchestra    •    Balcony"],
-      ] as [number, string, string?][]
+      ] satisfies [number, string, string?][]
     ).forEach(([i, title, detail]) => {
       tile(i, ink);
       text(title, 192, detail ? 45 : 68, detail ? 47 : 80, 350);
@@ -203,7 +203,7 @@ function arts() {
       ["R", 109, 245],
       ["T", 17, 319],
       ["S", 113, 393],
-    ] as [string, number, number][])
+    ] satisfies [string, number, number][])
       g.fillText(letter, x, y, 119);
   });
   image.flipY = false;

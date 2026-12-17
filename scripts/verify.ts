@@ -1,5 +1,5 @@
 import type { CanvasTexture, Texture, Vector3 } from "three";
-import type { Action, SceneMesh } from "../src/types.ts";
+import type { SceneMesh } from "../src/types.ts";
 import { startGame } from "./start-game.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -100,7 +100,7 @@ try {
         failures.push([place.id, "door", near]);
       g.enter(place);
       visited++;
-      const stores = (g.world.actions as Action[]).filter(
+      const stores = g.world.actions.filter(
         (a) => a.store && (!place.walkIn || a.building === place.id),
       );
       if (
@@ -163,12 +163,7 @@ try {
     );
     for (const [name, route] of walks) {
       const [a, b, startHeight = 0] = route[0];
-      p.place(
-        a,
-        b,
-        Math.atan2(route[1][0]! - a!, route[1][1]! - b!),
-        startHeight,
-      );
+      p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b), startHeight);
       const models = new Set(
         name.startsWith("Plaza ")
           ? ["Plaza", "PH", "West", "Court"]
@@ -210,20 +205,16 @@ try {
       let last!: Vector3;
       for (const [u, v, level] of [
         ...route.slice(1),
-        ...(route.slice(0, -1) as number[][]).reverse(),
+        ...route.slice(0, -1).reverse(),
       ]) {
         if (chunks.length) last = g.camera.position.clone().set(p.x, p.y, p.z);
-        for (
-          let i = 0;
-          i < 2000 && Math.hypot(p.x - u!, p.z - v!) > 0.095;
-          i++
-        ) {
+        for (let i = 0; i < 2000 && Math.hypot(p.x - u, p.z - v) > 0.095; i++) {
           const height = p.y;
           stepThroughDoors();
           p.step(
             1 / 90,
             { x: 0, y: 1, run: true },
-            Math.atan2(p.x - u!, p.z - v!),
+            Math.atan2(p.x - u, p.z - v),
             g.world.walls,
           );
           // Check the exported models too. A clear collision path can
@@ -234,7 +225,7 @@ try {
             (Math.abs(p.y - height) > 0.0005 || Math.abs(p.y - last.y) > 0.0005)
               ? i % 4 === 3
               : i % 31 === 30) ||
-              Math.hypot(p.x - u!, p.z - v!) <= 0.095)
+              Math.hypot(p.x - u, p.z - v) <= 0.095)
           ) {
             const delta = g.camera.position
               .clone()
@@ -265,9 +256,9 @@ try {
             break;
           }
         }
-        if (level !== undefined && Math.abs(level! - p.y) > 0.064)
+        if (level !== undefined && Math.abs(level - p.y) > 0.064)
           failures.push([name, "wrong floor", p.y, level]);
-        if (Math.hypot(p.x - u!, p.z - v!) > 0.1) {
+        if (Math.hypot(p.x - u, p.z - v) > 0.1) {
           failures.push([name, "passage", u, v, p.x, p.z]);
           break;
         }

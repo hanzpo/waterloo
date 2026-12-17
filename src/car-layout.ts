@@ -16,9 +16,9 @@ const layouts: Record<
 for (const [name, y, z, floor] of [
   ["sedan", 0, 0.277, 0.3],
   ["suv", 0.15, 0.361, 0.36],
-] as [string, number, number, number][]) {
+] satisfies [string, number, number, number][]) {
   layouts[name] = {
-    offset: [0, y, z] as [number, string | number, string | number],
+    offset: [0, y, z] satisfies [number, string | number, string | number],
     cushion: [0.37, 0.425 + y, -0.44 + z],
     wheel: [0.37, 0.92 + y, -0.015 + z],
     axis: [0, 0.3420201433, -0.9396926208],

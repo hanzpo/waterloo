@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import { axes, onPlan } from "./plan.ts";
 
 export const eight = axes(1753.48, -459.69, Math.atan2(-1.7, 9.2));
@@ -14,7 +15,7 @@ export const lobby = 2.78;
 
 // Paired contours of Columbia Place's podium, including the drop-off lane.
 // The rendering and the player's ground use the same diagonal in every quad.
-const toe = [
+const toe: Point[] = [
   [1756.5, -555],
   [1758.2, -494],
   [1777, -493.8],
@@ -28,7 +29,7 @@ const toe = [
   [1830, -552],
   [1813, -555],
 ];
-const crest = [
+const crest: Point[] = [
   [1765, -548],
   [1765, -502],
   [1777, -502],
@@ -51,21 +52,18 @@ export const slopes = toe.map((a, i) => {
     crest[next],
     crest[i],
     i === 5 ? "asphalt" : "grass",
-  ] as [...corners: [number[], number[], number[], number[]], finish: string];
+  ] satisfies [...corners: [Point, Point, Point, Point], finish: string];
 });
 
 function cross(a: number[], b: number[], x: number, z: number) {
-  return (
-    (x - (a[0] as number)) * ((b[1] as number) - (a[1] as number)) -
-    (z - (a[1] as number)) * ((b[0] as number) - (a[0] as number))
-  );
+  return (x - a[0]) * (b[1] - a[1]) - (z - a[1]) * (b[0] - a[0]);
 }
 
-function ratio(a: number[], b: number[], c: number[], x: number, z: number) {
+function ratio(a: Point, b: Point, c: Point, x: number, z: number) {
   const t = cross(a, b, x, z);
   if (t < -1e-8 || cross(b, c, x, z) < -1e-8 || cross(c, a, x, z) < -1e-8)
     return;
-  return Math.max(0, Math.min(1, t / cross(a, b, ...(c as [number, number]))));
+  return Math.max(0, Math.min(1, t / cross(a, b, ...c)));
 }
 
 export function kingWeberLevel(x: number, z: number) {
@@ -86,6 +84,7 @@ export function kingWeberLevel(x: number, z: number) {
     if (down !== undefined) return lobby * (1 - down);
   }
   if (onPlan(x, z, crest)) return lobby;
+  return undefined;
 }
 
 // prettier-ignore

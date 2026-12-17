@@ -66,6 +66,7 @@ function seatOffer(): Answer {
       ? none
       : { name: "Stand up", run: () => leaveSeat(p) };
   if (seatNear(p)) return { name: "Sit down", run: () => takeSeat(p) };
+  return undefined;
 }
 
 function readerOffer(): Answer {
@@ -76,6 +77,7 @@ function readerOffer(): Answer {
       name: "Tap WatCard",
       run: () => (gate ? game.athletics.tap(p, gate) : tapCard(p, reader)),
     };
+  return undefined;
 }
 
 // Davis has two stops. Other buildings use the floor chooser.
@@ -94,6 +96,7 @@ function liftOffer(): Answer {
       name: "Use elevator",
       run: () => lift.call(p, open, button, close, tone),
     };
+  return undefined;
 }
 
 function fenceOffer(): Answer {
@@ -111,11 +114,12 @@ function fenceOffer(): Answer {
   if (holding(p)) return;
   bay = fenceBayAt(p.x, p.z, 1.1, (b) => b.kind === "steel");
   if (!bay) return;
-  if (!bay.bent) return { name: "Bend bars", run: () => startBend(bay!) };
+  if (!bay.bent) return { name: "Bend bars", run: () => startBend(bay) };
   const [ax, az] = bay.a,
     [cx, cz] = bay.c;
   if (Math.hypot(p.x - (ax + cx) / 2, p.z - (az + cz) / 2) < 1.3)
-    return { name: "Squeeze through", run: () => startSqueeze(bay!) };
+    return { name: "Squeeze through", run: () => startSqueeze(bay) };
+  return undefined;
 }
 
 function doorOffer(): Answer {
@@ -129,6 +133,7 @@ function doorOffer(): Answer {
         if (key) game.network.openDoor(key);
       },
     };
+  return undefined;
 }
 
 // The point of these buildings works only from inside its own room.
@@ -160,7 +165,7 @@ function visit(zone: Action) {
   else if (zone.balance) showBalance();
   else if (zone.building === "LZ") orderShawarma();
   else if (zone.store) visitStore(zone.store);
-  else study(zone.building!);
+  else void study(zone.building!);
 }
 function deskOffer(): Answer {
   let best: Action | undefined,
@@ -172,6 +177,7 @@ function deskOffer(): Answer {
     closest = away;
   }
   if (best) return { name: best.name, run: () => visit(best) };
+  return undefined;
 }
 
 function vehicleOffer(): Answer {

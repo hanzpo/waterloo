@@ -98,22 +98,18 @@ function tabletop(b: Build, i: number, y: number, n: number) {
   ) => b.face([a, d, c, r], m, uv);
   let prev!: [number, number, number][];
   for (let j = 0; j <= n; j++) {
-    const row = [
+    const row: [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ] = [
       point(j, -0.741, 0.746),
       point(j, -0.194, 0.746),
       point(j, -0.194, 0.691),
       point(j, -0.741, 0.691),
     ];
-    if (j === 0)
-      board(
-        ...(row as [
-          [number, number, number],
-          [number, number, number],
-          [number, number, number],
-          [number, number, number],
-        ]),
-        deskBand,
-      );
+    if (j === 0) board(...row, deskBand);
     else {
       for (let k = 0; k < 4; k++) {
         const edge = (k + 1) % 4;
@@ -311,7 +307,7 @@ function fittedLights(b: Build) {
     [15.004, [-98.191], [289.411, 292.634, 295.951]],
     [9.998, [-86.942], [289.915, 294.706]],
     [15.004, [-86.942], [289.915, 294.706]],
-  ] as [number, number[], number[]][])
+  ] satisfies [number, number[], number[]][])
     for (const x of xs)
       for (const z of zs) {
         b.box(x, y - 0.074, z, 1.332, 0.053, 0.389, 0x808787);

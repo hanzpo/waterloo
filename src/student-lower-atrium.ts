@@ -418,7 +418,7 @@ function studyLounge(b: Build) {
     [12.113, -34.622],
     [14.937, -33.86],
   ];
-  const back = [14.471, -44.528],
+  const back: [number, number] = [14.471, -44.528],
     end = [19.377, -39.786];
   fixedLight(b, [7.737, -37.833], d.left, whiteMetal, 1, 0.317);
   for (let i = 1; i < front.length; i++)
@@ -436,7 +436,7 @@ function studyLounge(b: Build) {
   plaque(b, x, 1.481, z, d.angle, "0134", "Student\nLounge");
   // Keep the back alcove, upholstery and soffit in the same rotated
   // frame. The room sign in the UW gallery identifies 0134.
-  const room = axes(...(back as [number, number]), -0.769);
+  const room = axes(...back, -0.769);
   const { point } = room;
   const set = (
     u: number,
@@ -613,7 +613,7 @@ function imprint(b: Build) {
       [151, 114, "#993e34", "MARKET", 0.028],
       [261, 127, "#436a68", "STUDY", 0.072],
       [379, 118, "#d0b84c", "WUSA", 0],
-    ] as [number, number, string, string, number][]) {
+    ] satisfies [number, number, string, string, number][]) {
       g.save();
       g.translate(x, y);
       g.rotate(r);
@@ -760,7 +760,7 @@ export function lowerAtrium(
   for (const [x, z, a, c, text] of [
     [-2.139, -43.212, 0.411, "#efbd22", "WUSA"],
     [1.903, -37.841, -0.655, "#353431", "Cᴰ"],
-  ] as [number, number, number, string, string][]) {
+  ] satisfies [number, number, number, string, string][]) {
     b.box(x, 0.974, z, 0.693, 1.639, 0.071, frame, a);
     b.box(x, 0.072, z, 0.854, 0.091, 0.39, frame, a);
     b.walls.add([x, z], [x, z], 0.347, false);

@@ -117,7 +117,7 @@ export function buildingCache<E extends CacheEntry>(
       job.loading = true;
       const task = run(job);
       pending.add(task);
-      task.finally(() => {
+      void task.finally(() => {
         pending.delete(task);
         pump();
       });

@@ -89,7 +89,7 @@ function survey(x: number, z: number) {
 }
 // The cut stops on the west shoulder of the Laurel Trail. Splitting it into
 // convex pieces also lets the old parking and access strips end on the slope.
-const strips = [
+const strips: [number, number][][] = [
   [
     [west, -13.75],
     [68.5, -13.75],
@@ -115,9 +115,7 @@ const strips = [
     [west, south],
   ],
 ];
-export const nrbCuts = strips.map((r) =>
-  r.map((p) => point(...(p as [number]))),
-);
+export const nrbCuts = strips.map((r) => r.map((p) => point(...p)));
 
 // The campus and residence surveys cross the boundary at different stations.
 // Share those edge vertices before conversion to float32 opens hairline seams.
@@ -132,14 +130,21 @@ interface Entry {
   dx: number;
   dz: number;
   stations: Map<number, number[]>;
-  order?: number[];
+  order: number[];
 }
 
 export function joinResidenceGrass(b: Build, grass: MeshStandardMaterial) {
   const edges = nrbCuts.flatMap((ring) =>
-    ring.map(([x, z], i) => {
+    ring.map(([x, z], i): Entry => {
       const [u, v] = ring[(i + 1) % ring.length];
-      return { x, z, dx: u - x, dz: v - z, stations: new Map() } as Entry;
+      return {
+        x,
+        z,
+        dx: u - x,
+        dz: v - z,
+        stations: new Map(),
+        order: [],
+      };
     }),
   );
   const batches: {
@@ -186,12 +191,12 @@ export function joinResidenceGrass(b: Build, grass: MeshStandardMaterial) {
           const end = marks.get(c)!.find((m) => m.edge === edge);
           if (!end) continue;
           const step = Math.sign(end.t - t);
-          let k = edge.order!.indexOf(t) + step;
-          if (!step || edge.order![k] === end.t) continue;
+          let k = edge.order.indexOf(t) + step;
+          if (!step || edge.order[k] === end.t) continue;
           let last = a;
           const third = idx[i + ((j + 2) % 3)];
-          for (; edge.order![k] !== end.t; k += step) {
-            const p = edge.order![k],
+          for (; edge.order[k] !== end.t; k += step) {
+            const p = edge.order[k],
               f = (p - t) / (end.t - t);
             const [x, z] = edge.stations.get(p)!;
             const v = pos.length / 3;
@@ -336,7 +341,7 @@ export function nrbGround(
     [bands, t.tile, 0.028],
     [turf, t.grass, 0.014],
     [swale, t.grass, 0.021],
-  ] as [number[][][][], MeshStandardMaterial, number][];
+  ] satisfies [number[][][][], MeshStandardMaterial, number][];
   for (const [rings, m, lift] of hardscape) {
     for (const [edge, ...holes] of rings) draw(edge, m, holes, lift);
   }

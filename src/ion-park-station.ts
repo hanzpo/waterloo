@@ -1,5 +1,4 @@
 import type { Build } from "./build.ts";
-import type { World } from "./world.ts";
 import type { MeshBasicMaterial, MeshStandardMaterial } from "three";
 import {
   parkPoint as at,
@@ -55,7 +54,7 @@ function furniture(
         for (const [name, x] of [
           ["ion", 78],
           ["GRT", w - 78],
-        ] as [string, number][]) {
+        ] satisfies [string, number][]) {
           g.strokeText(name, x, 71, 114);
           g.fillText(name, x, 71, 114);
         }
@@ -124,7 +123,7 @@ function furniture(
         side < 0 ? "301   Fairway" : "301   Conestoga",
       ],
       [28.708, 2.71, 0.103, 1.84, 0.215, "ⓘ   Information"],
-    ] as [number, number, number, number, number, string][]) {
+    ] satisfies [number, number, number, number, number, string][]) {
       const [x, z] = at(s, side * r);
       b.sign(
         x,
@@ -177,7 +176,7 @@ function furniture(
     [60.837,60.837,0.069],
     [64.94,65.42,0.312,true],
     [70.81,70.81,0.146,true],
-  ] as [number, number, number, boolean?][]) platform.add(at(lo),at(hi),r,!low);
+  ] satisfies [number, number, number, boolean?][]) platform.add(at(lo),at(hi),r,!low);
   b.walls.below(1.72).add(at(12.572, -0.564), at(14.67, -0.564), 0.225, false);
   for (const s of [19.597, 23.647])
     platform.add(at(s, -1.036), at(s, 1.036), 0.031);
@@ -225,7 +224,7 @@ export function parkTrees(trees: number[][]) {
 }
 
 export function parkScenery(
-  b: World | Build,
+  b: Build,
   t: Record<string, MeshStandardMaterial>,
   mesh: MeshBasicMaterial,
   routeDiagram: (
@@ -233,14 +232,14 @@ export function parkScenery(
     index: number,
   ) => (g: CanvasRenderingContext2D, w: number, h: number) => void,
 ) {
-  furniture(b as Build, routeDiagram);
+  furniture(b, routeDiagram);
   // prettier-ignore
   for (const [start,end,r] of [
     [-93.6,-24.59,6.925],[-92.3,-25.86,-6.81],
     [2.55,78.119,6.971],[1.23,77.928,-6.753],
     [87.12,121.44,-6.683],[87.03,118.14,7.037]
-  ]) fence(b as Build,mesh,start,end,r);
-  parkPaving(b as Build, t);
+  ]) fence(b,mesh,start,end,r);
+  parkPaving(b, t);
 }
 
 // Work in the island coordinates. The road crosses at a skew, with a

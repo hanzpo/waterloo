@@ -1,9 +1,9 @@
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import * as T from "three";
 import { hingedLeaves } from "./door-joinery.ts";
 import { schoolJoinery, workshopJoinery } from "./park-finish.ts";
 
-export function parkDoor(pivot: T.Group, d: Door) {
+export function parkDoor(pivot: T.Group, d: DoorWith<"clear">) {
   const school = d.building === "SH";
   const material = school ? schoolJoinery : workshopJoinery;
   const [front, back, top, w, h] = school

@@ -93,9 +93,9 @@ function landingRail(b: Build, wood: MeshStandardMaterial, path: number[][]) {
       [0.061, 0.112, 0.089, 0.203],
       [0.061, 0.112, 0.492, 0.636],
       [-0.082, 0.124, 1.014, 1.076],
-    ]) {
-      const a = joint(i, ...(profile as [number, number, number, number])),
-        end = joint(i + 1, ...(profile as [number, number, number, number]));
+    ] satisfies [number, number, number, number][]) {
+      const a = joint(i, ...profile),
+        end = joint(i + 1, ...profile);
       board(a, end, length, plank++, i === 0);
       if (i === runs.length - 1)
         b.face(end, wood, [

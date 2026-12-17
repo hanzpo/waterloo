@@ -166,8 +166,8 @@ function rear(b: Build, h: Auditorium) {
       y = sparse[i];
     xs.push(...samples(x, y, Math.ceil((y - x) / 0.834)).slice(1));
   }
-  const line = xs.map((x) => [x, rearZ(h!, x)]);
-  tiers(b, h!, line);
+  const line = xs.map((x) => [x, rearZ(h, x)]);
+  tiers(b, h, line);
   const [pierX, pierZ, pierW, pierD] = h.pier;
   if (h.reverse) b.box(pierX, 1.784, pierZ, pierW, 3.568, pierD, 0xb2aca1);
   const level = carpet + topLevel;
@@ -243,7 +243,7 @@ function rear(b: Build, h: Auditorium) {
       for (const front of [true, false]) {
         const pt = (d: number, y: number) => {
           const x = start + d * dir;
-          const z = front ? rearZ(h!, x) + 0.142 : returnZ(h, x) - 0.093;
+          const z = front ? rearZ(h, x) + 0.142 : returnZ(h, x) - 0.093;
           return [x, y, z];
         };
         const a = pt(-0.127, 1.577),

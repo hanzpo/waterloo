@@ -163,9 +163,9 @@ export const courtRows: Record<string, [number, number, number, number, number, 
 // Keep the broad lot northeast of Woolwich empty. The busiest rows are
 // the service side of the Commons, the west walk and the row at Beck.
 export function courtBays() {
-  const cars = [
+  const cars: [number, number, number, number, number, number, Matrix4][][] = [
     [],
-    [] as [number, number, number, number, number, number, Matrix4][],
+    [],
   ];
   // The University grade ends at z355 on the level Seagram apron.
   const grade = (x: number, z: number) => eastGrade(x, z) ?? 0;

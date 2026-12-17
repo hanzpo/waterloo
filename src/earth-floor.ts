@@ -182,6 +182,7 @@ function museumLanding(x: number, z: number, y: number) {
     }
     return storey(y);
   }
+  return undefined;
 }
 const eastLanding = flight(
   [123.131, low, -12.581],
@@ -209,6 +210,7 @@ function terrace(x: number, z: number, y: number) {
       return;
     return coveredLevel(x, z, y);
   }
+  return undefined;
 }
 
 function escFloor(x: number, z: number) {

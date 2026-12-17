@@ -22,35 +22,58 @@ export function e2SeatNear(x: number, z: number, y: number) {
   if (x < 198.901 || x > 316.444 || z < 92.43 || z > 221.17) return;
   return chairAt(x, z, y);
 }
-function doorFinish(id: number) {
-  if ([1762, 1786, 1728, 1713, 2350, 2340, 1792, 1717].includes(id))
-    return 0x456e96;
-  if ([1736, 1732, 1737, 1733, 1731, 1779, 1782, 1783, 3356].includes(id))
-    return 0xc1cd83;
-  if ([2347, 2343, 3347, 3324, 3321, 2318, 2323, 4402, 4404].includes(id))
-    return 0xb69165;
+const blue: (number | string)[] = [
+  1762, 1786, 1728, 1713, 2350, 2340, 1792, 1717,
+];
+const green: (number | string)[] = [
+  1736, 1732, 1737, 1733, 1731, 1779, 1782, 1783, 3356,
+];
+const wood: (number | string)[] = [
+  2347, 2343, 3347, 3324, 3321, 2318, 2323, 4402, 4404,
+];
+function doorFinish(id: number | string) {
+  if (blue.includes(id)) return 0x456e96;
+  if (green.includes(id)) return 0xc1cd83;
+  if (wood.includes(id)) return 0xb69165;
   return 0x76b4c0;
 }
-export const e2Doors = entries.map(([id, x, z, y, angle, width, usage]) => {
-  const teaching = !usage;
-  const single = width < 1.7;
-  return {
-    x,
-    z,
-    y,
-    angle,
-    width,
-    single,
-    name: teaching ? "E2 " + id : id,
-    building: "E2",
-    internal: usage !== "street",
-    room: teaching ? id : undefined,
-    kind: teaching ? "lecture" : undefined,
-    // Corridor blue, green and the occasional wood door from the tour.
-    finish: teaching ? doorFinish(id as number) : undefined,
-    storey: teaching ? floors2.indexOf(y) + 1 : undefined,
-  };
-});
+interface E2Door {
+  x: number;
+  z: number;
+  y: number;
+  angle: number;
+  width: number;
+  single?: boolean;
+  name: string | number;
+  building: string;
+  internal: boolean;
+  room?: string | number | undefined;
+  kind?: string | undefined;
+  finish?: number | undefined;
+  storey?: number | undefined;
+}
+export const e2Doors: E2Door[] = entries.map(
+  ([id, x, z, y, angle, width, usage]) => {
+    const teaching = !usage;
+    const single = width < 1.7;
+    return {
+      x,
+      z,
+      y,
+      angle,
+      width,
+      single,
+      name: teaching ? "E2 " + id : id,
+      building: "E2",
+      internal: usage !== "street",
+      room: teaching ? id : undefined,
+      kind: teaching ? "lecture" : undefined,
+      // Corridor blue, green and the occasional wood door from the tour.
+      finish: teaching ? doorFinish(id) : undefined,
+      storey: teaching ? floors2.indexOf(y) + 1 : undefined,
+    };
+  },
+);
 e2Doors.push({
   building: "E2",
   x: 260.998,
@@ -61,7 +84,7 @@ e2Doors.push({
   internal: true,
   kind: "workshop",
   name: "E3 workshop passage",
-} as (typeof e2Doors)[number]);
+});
 export function e2Walls(walls: Walls) {
   planWalls(walls, layers);
 }
@@ -121,6 +144,7 @@ function roofSteps(x: number, z: number, h: number) {
     if (!between(x, left, right)) continue;
     return slope(x, left + 1.249, right, 7.595, z > 142.457 ? three : four);
   }
+  return undefined;
 }
 
 function wing(x: number, z: number, h: number) {
@@ -139,6 +163,7 @@ function wing(x: number, z: number, h: number) {
   }
   if (h > 0.641 && z > 226.58 && z <= 237.944 && between(x, 264.304, 268.267))
     return near(h, two, three);
+  return undefined;
 }
 function interior(x: number, z: number, h: number) {
   if (x < 191.35 || x > 316.447 || z < 91.992 || z > 237.944) return;

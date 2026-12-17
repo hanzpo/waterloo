@@ -18,7 +18,7 @@ export function parkFences(
   for (const [side, first, line] of [
     [-1, parkPoint(121.44, -6.683), lines[0]],
     [1, parkPoint(118.14, 7.037), lines[1]],
-  ] as [number, [number, number], ReturnType<typeof railLine>][]) {
+  ] satisfies [number, [number, number], ReturnType<typeof railLine>][]) {
     function point(z: number): [number, number] {
       if (z === first[1]) return first;
       let lo = line.park,

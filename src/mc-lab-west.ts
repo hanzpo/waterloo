@@ -1,4 +1,4 @@
-import type { McSeat } from "./mc-room.ts";
+import type { DeskSeat } from "./mc-room.ts";
 import type { Build } from "./build.ts";
 import type { secondLabs } from "./mc-lab-floor.ts";
 import { MeshBasicMaterial, PlaneGeometry } from "three";
@@ -25,7 +25,7 @@ function displays() {
       [10, 198, "#1460a5"],
       [47, 217, "#0c437e"],
       [93, 233, "#073c7b"],
-    ] as [number, number, string][]) {
+    ] satisfies [number, number, string][]) {
       g.fillStyle = colour;
       g.beginPath();
       g.moveTo(x, y);
@@ -39,56 +39,38 @@ function displays() {
   return lockScreen;
 }
 
-export function deskPlace(b: Build, r: (typeof secondLabs)[number], s: McSeat) {
-  const a = s.side! > 0 ? 0 : PI;
+export function deskPlace(
+  b: Build,
+  r: (typeof secondLabs)[number],
+  s: DeskSeat,
+) {
+  const a = s.side > 0 ? 0 : PI;
   if (r.computer === "dock" || r.computer === "tutorial") {
-    chair(b, s.u!, s.v!, a, 0x34383a);
+    chair(b, s.u, s.v, a, 0x34383a);
     if (r.computer === "dock") {
-      b.box(s.u!, 0.768, s.desk! - s.side! * 0.177, 0.251, 0.046, 0.109, dark);
-      b.box(
-        s.u!,
-        0.771,
-        s.desk! - s.side! * 0.12,
-        0.204,
-        0.022,
-        0.009,
-        aluminium,
-      );
-      b.box(
-        s.u!,
-        0.771,
-        s.desk! - s.side! * 0.114,
-        0.151,
-        0.014,
-        0.006,
-        0x1a1a1b,
-      );
+      b.box(s.u, 0.768, s.desk - s.side * 0.177, 0.251, 0.046, 0.109, dark);
+      b.box(s.u, 0.771, s.desk - s.side * 0.12, 0.204, 0.022, 0.009, aluminium);
+      b.box(s.u, 0.771, s.desk - s.side * 0.114, 0.151, 0.014, 0.006, 0x1a1a1b);
     }
     return;
   }
   const finance = r.computer === "finance",
-    dual = finance && s.desk! > 7;
-  computer(
-    b,
-    s,
-    r.computer === "iMac",
-    dual,
-    (finance ? 0x262627 : undefined)!,
-  );
+    dual = finance && s.desk > 7;
+  computer(b, s, r.computer === "iMac", dual, finance ? 0x262627 : undefined);
   if (!finance) return;
   // The desktops hang beneath the tops on the rail. The photograph
   // shows two narrower monitors per place against the charcoal wall.
-  const x = s.u! - s.side! * (dual ? 0.438 : 0.322);
-  b.box(x, 0.449, s.desk!, 0.123, 0.381, 0.333, 0x242326);
-  b.box(x, 0.252, s.desk!, 0.149, 0.023, 0.356, graphite);
-  b.box(x, 0.487, s.desk! + 0.171 * s.side!, 0.086, 0.229, 0.012, 0x1b1c1c);
+  const x = s.u - s.side * (dual ? 0.438 : 0.322);
+  b.box(x, 0.449, s.desk, 0.123, 0.381, 0.333, 0x242326);
+  b.box(x, 0.252, s.desk, 0.149, 0.023, 0.356, graphite);
+  b.box(x, 0.487, s.desk + 0.171 * s.side, 0.086, 0.229, 0.012, 0x1b1c1c);
   if (!dual) return;
   for (const dx of [-0.28, 0.28]) {
     b.shape(
       lcd,
-      s.u! + dx,
+      s.u + dx,
       1.056,
-      s.desk! - s.side! * 0.089,
+      s.desk - s.side * 0.089,
       1,
       1,
       1,
@@ -99,7 +81,7 @@ export function deskPlace(b: Build, r: (typeof secondLabs)[number], s: McSeat) {
       displays(),
     );
   }
-  b.box(s.u! + 0.156, 0.752, s.desk! - 0.182, 0.033, 0.016, 0.102, 0xa86329);
+  b.box(s.u + 0.156, 0.752, s.desk - 0.182, 0.033, 0.016, 0.102, 0xa86329);
 }
 
 function whiteboard(b: Build, x: number, z: number, w: number) {

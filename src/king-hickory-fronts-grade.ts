@@ -51,6 +51,7 @@ export function kingHickoryLevel(x: number, z: number) {
       if ((x - a) * dz > (z - b) * dx) return 0.025 + (e.steps - j) * stepRise;
     }
   }
+  return undefined;
 }
 
 export function kingHickoryLot(x: number, z: number) {

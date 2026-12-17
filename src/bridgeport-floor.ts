@@ -85,6 +85,7 @@ export function bridgeportGrade(x: number, z: number) {
   if (markets.some((m) => onPlan(u, v, m.plan))) return marketFloor;
   if (onPlan(u, v, apron)) return 0.019;
   if (onPlan(u, v, forecourt)) return 0.022;
+  return undefined;
 }
 
 export function marketFurniture(

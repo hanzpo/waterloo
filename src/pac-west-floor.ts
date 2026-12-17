@@ -102,6 +102,7 @@ function westCourt(u: number, v: number) {
     )
       return c;
   }
+  return undefined;
 }
 
 function corridor(v: number, level: number) {
@@ -121,6 +122,7 @@ export function westLevel(u: number, v: number, y: number) {
   }
   if (u >= hallWall) return corridor(v, y < -1.123 ? 0 : 1);
   if (y < -1.123) return westCourt(u, v)?.y;
+  return undefined;
 }
 
 export function westName(u: number, v: number, y: number) {

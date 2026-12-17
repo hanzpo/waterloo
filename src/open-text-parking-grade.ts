@@ -1,3 +1,4 @@
+import type { ParkedGroup } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const deck = {
@@ -77,7 +78,10 @@ export const visitorStart = 9.64,
   visitorWidth = 2.83;
 
 export function openTextVisitorParking(colors: number[]) {
-  const groups = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
+  const groups = [0, 1].map((type): ParkedGroup => ({
+    type,
+    poses: [],
+  }));
   for (const [i, bay] of [0, 3, 5, 9, 11].entries()) {
     const [x, z] = deck.point(visitorStart + (bay + 0.5) * visitorWidth, 60.12);
     const angle = deck.angle + (i % 3 ? Math.PI : 0);

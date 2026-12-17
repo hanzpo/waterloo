@@ -361,6 +361,7 @@ export function expLevel(x: number, z: number, h: number = 0) {
     return x < -25.386
       ? cafe
       : rampPoint(-301.603, -303.404, exitSouth, cafe, z);
+  return undefined;
 }
 export function expLocation(x: number, z: number, h = 0) {
   if (x < -58 || x > -7 || z < -359.25 || z > -299.4) return "";

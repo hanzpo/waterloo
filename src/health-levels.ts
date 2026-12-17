@@ -27,14 +27,12 @@ export function healthDoor(
   kind:
     | string
     | { building: string; internal: boolean; assist: boolean } = "lecture",
-  options:
-    | number
-    | {
-        internal?: boolean;
-        assist?: boolean;
-        swing?: number;
-        hinge?: number;
-      } = {},
+  options: {
+    internal?: boolean;
+    assist?: boolean;
+    swing?: number;
+    hinge?: number;
+  } = {},
 ) {
   const single = width < 1.39;
   return {
@@ -49,6 +47,6 @@ export function healthDoor(
     single,
     clear: width - (single ? 0.109 : 0.146),
     internal: true,
-    ...(options as object),
+    ...options,
   };
 }

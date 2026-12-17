@@ -35,7 +35,7 @@ function williams(g: CanvasRenderingContext2D) {
   for (const [delta, c, w] of [
     [5, "#19191c", 16],
     [0, "#f4f1ed", 9],
-  ] as [number, string, number][]) {
+  ] satisfies [number, string, number][]) {
     g.save();
     g.translate(0, delta);
     pen(g, c, ink, w);
@@ -254,7 +254,7 @@ export function northShops(b: Build) {
   for (const [x, y, title] of [
     [15.243, 1.818, "NOW OPEN"],
     [17.66, 1.919, "OPENING SPECIAL"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     panel(
       x,
       y,
@@ -501,7 +501,7 @@ function menu(g: CanvasRenderingContext2D, n: number) {
           [251, "#d47f29"],
           [317, "#bd3452"],
           [381, "#8aa84b"],
-        ] as [number, string][]) {
+        ] satisfies [number, string][]) {
           pen(g, c, "M" + (x - 28) + " 113h56l-5 82h-46Z");
           circle(g, x, 116, 28, "#f0e7d2");
           pen(g, white, "M" + (x - 28) + " 123h56", 5);

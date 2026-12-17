@@ -38,7 +38,7 @@ function index() {
       for (let k = cell(z + Math.min(0, v, t)); k <= south; k++) {
         const key = i * 64 + k;
         if (!cells.has(key)) cells.set(key, []);
-        cells.get(key)!.push!(triangle)!;
+        cells.get(key)!.push(triangle);
       }
   }
 }
@@ -56,6 +56,7 @@ export function conestogaLevel(x: number, z: number) {
     if (q >= -1e-8 && p + q <= 1.00000001)
       return origin[2] + (h + p * y + q * w) * scale;
   }
+  return undefined;
 }
 
 export function conestogaSeatNear(x: number, z: number, y: number) {
@@ -81,4 +82,5 @@ export function conestogaSeatNear(x: number, z: number, y: number) {
       approach: [x, z, y],
     };
   }
+  return undefined;
 }

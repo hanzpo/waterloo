@@ -18,6 +18,7 @@ import {
   loadBasketball,
   copyPose,
   blendPose,
+  type Dribble,
   type Library,
   type Move,
   type Pose,
@@ -37,7 +38,7 @@ const gold = new Color(0xfed34c),
 export interface Body {
   root: Object3D;
   avatar: Object3D;
-  bounds?(joints: Record<string, Object3D>): void;
+  bounds?: ((joints: Record<string, Object3D>) => void) | undefined;
 }
 export interface CourtRig extends Body {
   detail: (distance: number) => void;
@@ -72,13 +73,18 @@ function blendTime(clip: Move, mode: string) {
 }
 
 // A bounce must keep moving while the feet change from running to planted.
-function carryDribble(from: State, t: number, source: Move, next: Move) {
-  const marks = source.contacts!;
+function carryDribble(
+  from: State,
+  t: number,
+  source: Move & Dribble,
+  next: Move & Dribble,
+) {
+  const marks = source.contacts;
   const i = marks.findIndex(([time]) => time > from.t);
   if (i < 1) return null;
   const start = marks[i - 1][0];
   const length = marks[i][0] - start;
-  const rate = length / next.contacts![1][0];
+  const rate = length / next.contacts[1][0];
   const offset = from.t - t * rate;
   return { source, flip: from.flip, angle: from.angle, rate, offset };
 }
@@ -321,7 +327,7 @@ function dancer(lib: Library, rig: Body) {
         for (let i = 0; i < clipData.bounces.length; i++) {
           const b = clipData.bounces[i];
           if (b <= t && (b > last.t || last.t > t))
-            sound("floor", clipData.impacts![i]);
+            sound("floor", clipData.impacts[i]);
         }
       }
       if (state.step != null) stride(state, held, clipData);
@@ -407,6 +413,7 @@ export async function courtView(
   cpuRig: (team: number, number: number) => CourtRig,
 ) {
   const lib = await loadBasketball();
+  const runFree = lib.clip("runFree", "speed");
   const template = basketballMesh();
   const ring = new RingGeometry(0.39, 0.431, 32).rotateX(-Math.PI / 2);
   const circle = new CircleGeometry(1, 24).rotateX(-Math.PI / 2);
@@ -508,7 +515,7 @@ export async function courtView(
       p.speed =
         from && from.id === p.id
           ? Math.hypot(p.x - from.x, p.z - from.z) / (frame.time - prior!.time)
-          : lib.clips.get("runFree")!.speed!;
+          : runFree.speed;
     }
     view.previous = fresh ? next : prior;
     view.latest = next;

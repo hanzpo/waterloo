@@ -276,7 +276,7 @@ export function engineeringOutreach(world: World | Build) {
     ["1302", study, 13.449, -1.454, 36],
     ["1414", cafe, 37.617, 28.412, 31],
     ["1339", robohub, 21.411, 17.996, 38],
-  ] as [string, (b: Build) => void, number, number, number][]) {
+  ] satisfies [string, (b: Build) => void, number, number, number][]) {
     const b = new Build(Infinity);
     draw(b);
     const room = addRoom(world, b, outreach, "E7 " + name, x, z, range);

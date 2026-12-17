@@ -223,7 +223,7 @@ export function hospitalEntrances(g: Kit) {
   for (const [r, s, style] of [
     [-16.07, 88.83, "emergency"],
     [-16.7, 148.39, "directory"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     const f = g.face([r - 1.19, s - 0.22], [r + 1.19, s + 0.22]);
     f.box(0, f.length, 0.16, 4.24, -0.16, 0.16, style, 0x384950);
     f.panel(f.length, 0, 0.16, 4.24, style + "Back", -0.16);

@@ -1,4 +1,3 @@
-import type { Car } from "../src/types.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { offlineWorld } from "../scripts/offline-world.ts";
@@ -31,7 +30,7 @@ test("Stealing a traffic car puts the player in a matching car where it stood", 
         z = pose.z - s * across + c * 0.16;
       p.place(x, z, Math.atan2(pose.x - x, pose.z - z), groundY(x, z, 0));
       const probe = { ...target, edge: null };
-      if (Number.isFinite(accessDistance(p, probe as Car, walls))) {
+      if (Number.isFinite(accessDistance(p, probe, walls))) {
         placed = true;
         break;
       }
@@ -71,7 +70,7 @@ test("A player on foot can take the car another player is sitting in", async () 
     driver.place(car.x, car.z, car.angle, car.y);
     fleet.remote(driver, car.id, 0, 0, 10);
     assert.equal(car.driver, driver);
-    thief.place(spot.x, spot.z, spot.angle! + Math.PI, spot.y);
+    thief.place(spot.x, spot.z, spot.angle + Math.PI, spot.y);
     if (fleet.held(thief) !== car) {
       fleet.release(driver);
       continue;

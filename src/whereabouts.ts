@@ -69,6 +69,7 @@ function first(list: Locate[], { x, y, z }: Spot) {
     const name = locate(x, z, y);
     if (name) return name;
   }
+  return undefined;
 }
 
 // These walk-in buildings share a ceiling limit. Keep the room label and
