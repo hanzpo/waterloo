@@ -47,7 +47,7 @@ function lookOf(o: SceneMesh) {
   return [
     [o.material].flat().map((m) => m.id),
     Object.entries(attributes).map(([name, a]) => name + a.itemSize),
-    Object.entries(morphAttributes).map(([name, a]) => name + a.length),
+    Object.entries(morphAttributes).map(([name, a]) => name + (a?.length ?? 0)),
     o.type,
     drawn.isSkinnedMesh,
     drawn.isInstancedMesh,

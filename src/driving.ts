@@ -36,7 +36,7 @@ interface CarPoint {
 }
 
 export function carPoint(
-  car: { x: number; y?: number; z: number; angle: number },
+  car: { x: number; y?: number | undefined; z: number; angle: number },
   across: number,
   along: number,
 ) {
@@ -237,10 +237,10 @@ export function accessDistance(
   person: { x: number; y: number; z: number; angle: number },
   car: {
     x: number;
-    y?: number;
+    y?: number | undefined;
     z: number;
     angle: number;
-    edge?: Car["edge"];
+    edge?: Car["edge"] | undefined;
   },
   walls: Walls,
 ) {
@@ -515,7 +515,10 @@ interface Hit {
   point: { x: number; z: number };
   nx: number;
   nz: number;
-  edge?: { lowY?: number; highY?: number; owner?: Struck } | null;
+  edge?:
+    | { lowY?: number; highY?: number; owner?: Struck | undefined }
+    | null
+    | undefined;
 }
 
 // The car's own record of a knock: where on the body, which way it pushed

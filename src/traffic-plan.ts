@@ -443,7 +443,7 @@ export function trafficPlan({
   type Sight = ReturnType<typeof watch>;
   interface Intent extends Sight {
     goal: number;
-    waiting?: number;
+    waiting?: number | undefined;
   }
   // The speed that the timetable and the road ahead ask for. One that left the
   // road comes back where nobody can see it.

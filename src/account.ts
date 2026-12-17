@@ -33,7 +33,7 @@ export interface AccountRequest {
   id?: string;
   name?: string;
   look?: Look | null;
-  money?: number | string | null;
+  money?: number | string | null | undefined;
   site?: string;
   store?: string;
   item?: string;

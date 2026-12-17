@@ -162,7 +162,7 @@ export interface Options {
   free: () => WalkerSlot | undefined;
   start: (slot: WalkerSlot, kind: string, lane: Lane) => void;
   release: (slot: WalkerSlot) => void;
-  openDoor: (n: { x: number; y?: number; z: number }) => unknown;
+  openDoor: (n: { x: number; y?: number | undefined; z: number }) => unknown;
 }
 
 export function teaLine({ phone, free, start, release, openDoor }: Options) {

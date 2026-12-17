@@ -88,7 +88,12 @@ function prepare(walls: Walls, frame: DoorFrame) {
 export type DoorLeaf = [
   leaf: Object3D,
   side: number,
-  shape: { width: number; bank?: number; depth: number; slide?: number },
+  shape: {
+    width: number;
+    bank?: number;
+    depth: number;
+    slide?: number | undefined;
+  },
 ];
 
 // A doorway with its leaves in place.
@@ -121,7 +126,7 @@ export interface Bank {
   speed: number;
   hold: number;
   direction: number;
-  rush?: boolean;
+  rush?: boolean | undefined;
 }
 
 type Visitor = { x: number; y: number; z: number } & Partial<
@@ -342,7 +347,7 @@ export function driveDoors(
   function use(
     p: {
       x: number;
-      y?: number;
+      y?: number | undefined;
       z: number;
       board?: unknown;
       zone?: string | null;

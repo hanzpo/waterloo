@@ -143,7 +143,7 @@ interface Lane {
     u: number,
     offset?: number,
   ) => { x: number; z: number; fx: number; fz: number };
-  bay?: (u: number) => number;
+  bay?: ((u: number) => number) | undefined;
   crossings: { u: number; half: number }[];
 }
 

@@ -145,7 +145,10 @@ export function startScreen(
     pose: Human;
   },
   done: (name: string, look: string | number) => void,
-  { editing, signIn }: { editing?: boolean; signIn?: () => string } = {},
+  {
+    editing,
+    signIn,
+  }: { editing?: boolean; signIn?: (() => string) | undefined } = {},
 ) {
   const entryLook = look;
   const form = document.createElement("form");

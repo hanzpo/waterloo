@@ -127,7 +127,7 @@ export interface ShotInAir {
   t: number;
   to?: undefined;
   from: Athlete;
-  points?: number;
+  points?: number | undefined;
   loose?: boolean;
   scored?: boolean;
 }

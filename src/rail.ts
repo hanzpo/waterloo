@@ -29,23 +29,25 @@ interface RailLine {
 
 // A whole running line. The parts past the campus are set when it has them.
 export interface TrackLine extends RailLine {
-  uptown?: number;
-  junction?: number;
-  allen?: number;
-  hospital?: number;
-  turnback?: number;
-  allenAt?: (s: number) => number;
-  hospitalAt?: (s: number) => number;
-  conestoga?: number;
-  northfield?: number;
-  research?: number;
-  kingTurn?: number;
-  northfieldTurn?: number;
-  start?: number;
-  king?: number;
+  uptown?: number | undefined;
+  junction?: number | undefined;
+  allen?: number | undefined;
+  hospital?: number | undefined;
+  turnback?: number | undefined;
+  allenAt?: ((s: number) => number) | undefined;
+  hospitalAt?: ((s: number) => number) | undefined;
+  conestoga?: number | undefined;
+  northfield?: number | undefined;
+  research?: number | undefined;
+  kingTurn?: number | undefined;
+  northfieldTurn?: number | undefined;
+  start?: number | undefined;
+  king?: number | undefined;
 }
 
-export type CityLine = Required<TrackLine>;
+export type CityLine = {
+  [K in keyof TrackLine]-?: Exclude<TrackLine[K], undefined>;
+};
 
 export function railLine(ways: number[][][], offset: number): TrackLine {
   const points = ways

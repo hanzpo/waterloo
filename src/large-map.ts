@@ -20,7 +20,7 @@ export interface MapPlace extends Omit<Partial<Destination>, "stop" | "y"> {
   name: string;
   x: number;
   z: number;
-  y?: number | null;
+  y?: number | null | undefined;
   stop?: string | number;
   route?: BusRoute;
   nearest?: BusRoute["points"][number];
@@ -51,7 +51,7 @@ export interface Options {
 // of routes, "route" is the chosen one.
 type Mode =
   | { kind: "places" }
-  | { kind: "routes"; route?: BusRoute }
+  | { kind: "routes"; route?: BusRoute | undefined }
   | { kind: "stops"; route: BusRoute };
 
 const zoomStep = 1.65;

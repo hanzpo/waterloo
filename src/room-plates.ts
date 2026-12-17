@@ -9,9 +9,9 @@ interface PlateDoor {
   y: number;
   z: number;
   angle: number;
-  room?: string | number;
+  room?: string | number | undefined;
   plateOffset?: number;
-  plateHeight?: number;
+  plateHeight?: number | undefined;
 }
 
 export function roomPlates(

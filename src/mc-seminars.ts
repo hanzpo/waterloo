@@ -100,14 +100,12 @@ const commons = [
     table: [0, 1.965, 2.254, 1.031, 3, 1, 3, 1],
   },
 ];
-export const fifthClasses = [
-  boardroom,
-  ...pureMath,
-  ...maths,
-  tutte,
-  ...commons,
-] as McRoom[];
-for (const r of fifthClasses) r.y = fifth;
+export const fifthClasses: McRoom[] = (
+  [boardroom, ...pureMath, ...maths, tutte, ...commons] satisfies Omit<
+    McRoom,
+    "y"
+  >[]
+).map((r) => Object.assign(r, { y: fifth }));
 
 export function seminarSeats(r: McRoom) {
   const seats: McSeat[] = [];
@@ -227,65 +225,66 @@ fifthDoors.push(westLandings[1]);
 // MC 06, May 2023. The 6029 desks sit between two side aisles at
 // the rear doors, while 6460 has a group of three either side of
 // a central passage. 6483 faces across the short dimension.
-export const sixthClasses = [
-  {
-    number: "6029",
-    frame: mcRoom(-34.545, -2.142),
-    width: 5.849,
-    depth: 9.682,
-    luminaires: [1.221, 3.628, 6.052, 8.442],
-    runs: [2.273, 3.297, 4.321, 5.345, 6.369, 7.393].map((v) => [
-      v,
-      -1.917,
-      1.917,
-      5,
-    ]),
-    loose: true,
-    split: 2,
-  },
-  {
-    number: "6201",
-    frame: mcRoom(24.229, 12.133),
-    width: 4.858,
-    depth: 6.314,
-    luminaires: [1.538, 4.778],
-    table: [0, 3.199, 1.416, 3.129, 1, 4, 1, 4],
-  },
-  {
-    number: "6460",
-    frame: mcRoom(3.368, -21.667),
-    width: 7.848,
-    depth: 7.54,
-    luminaires: [1.289, 3.774, 6.265],
-    runs: [1.797, 2.832, 3.867, 4.902, 5.937].flatMap((v) => [
-      [v, -2.886, -0.636, 3],
-      [v, 0.636, 2.886, 3],
-    ]),
-    loose: true,
-  },
-  {
-    number: "6483",
-    frame: mcRoom(-19.5, -8.537, left),
-    width: 6.134,
-    depth: 5.768,
-    luminaires: [1.47, 4.287],
-    runs: [1.638, 2.692, 3.746].map((v) => [v, -1.919, 1.919, 5]),
-    loose: true,
-    split: 3,
-  },
-  {
-    number: "6487",
-    frame: mcRoom(-26.916, -11.164),
-    width: 3.103,
-    depth: 5.627,
-    luminaires: [1.445, 4.194],
-    // The department's own tutorial-room schedule lists five places
-    // and two tables, with no AV. Keep more space on the entrance side.
-    table: [0.366, 2.858, 0.768, 2.42, 0, 2, 1, 2],
-    pieces: 2,
-  },
-] as McRoom[];
-for (const r of sixthClasses) r.y = sixth;
+export const sixthClasses: McRoom[] = (
+  [
+    {
+      number: "6029",
+      frame: mcRoom(-34.545, -2.142),
+      width: 5.849,
+      depth: 9.682,
+      luminaires: [1.221, 3.628, 6.052, 8.442],
+      runs: [2.273, 3.297, 4.321, 5.345, 6.369, 7.393].map((v) => [
+        v,
+        -1.917,
+        1.917,
+        5,
+      ]),
+      loose: true,
+      split: 2,
+    },
+    {
+      number: "6201",
+      frame: mcRoom(24.229, 12.133),
+      width: 4.858,
+      depth: 6.314,
+      luminaires: [1.538, 4.778],
+      table: [0, 3.199, 1.416, 3.129, 1, 4, 1, 4],
+    },
+    {
+      number: "6460",
+      frame: mcRoom(3.368, -21.667),
+      width: 7.848,
+      depth: 7.54,
+      luminaires: [1.289, 3.774, 6.265],
+      runs: [1.797, 2.832, 3.867, 4.902, 5.937].flatMap((v) => [
+        [v, -2.886, -0.636, 3],
+        [v, 0.636, 2.886, 3],
+      ]),
+      loose: true,
+    },
+    {
+      number: "6483",
+      frame: mcRoom(-19.5, -8.537, left),
+      width: 6.134,
+      depth: 5.768,
+      luminaires: [1.47, 4.287],
+      runs: [1.638, 2.692, 3.746].map((v) => [v, -1.919, 1.919, 5]),
+      loose: true,
+      split: 3,
+    },
+    {
+      number: "6487",
+      frame: mcRoom(-26.916, -11.164),
+      width: 3.103,
+      depth: 5.627,
+      luminaires: [1.445, 4.194],
+      // The department's own tutorial-room schedule lists five places
+      // and two tables, with no AV. Keep more space on the entrance side.
+      table: [0.366, 2.858, 0.768, 2.42, 0, 2, 1, 2],
+      pieces: 2,
+    },
+  ] satisfies Omit<McRoom, "y">[]
+).map((r) => Object.assign(r, { y: sixth }));
 export const sixthHeads = seminarHeads(sixth, [
   ["6029", "6835", -37.518, 7.005, left, 1.071, 1, -1],
   ["6029", "6831", -31.555, 7.005, right, 1.071, -1, -1],

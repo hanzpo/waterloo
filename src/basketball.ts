@@ -21,7 +21,7 @@ type Take = ReturnType<typeof take>;
 // What a key or a button asks for. A cut is the time when it starts.
 interface Request {
   id: string;
-  flip?: boolean;
+  flip?: boolean | undefined;
   timed?: boolean;
   bank?: boolean;
   automatic?: boolean;
@@ -34,21 +34,21 @@ interface Action extends Request {
   angle?: number;
   spot?: Vector3;
   start?: number;
-  catchId?: string;
+  catchId?: string | undefined;
 }
 interface Setup {
   id: string;
   from: Vector3;
   to: Vector3;
   angle: number;
-  flip?: boolean;
+  flip?: boolean | undefined;
   rim: Vector3;
   normal: Vector3;
   start?: number;
   live: boolean;
   end: number;
-  bank?: boolean;
-  catchId?: string;
+  bank?: boolean | undefined;
+  catchId?: string | undefined;
 }
 // A clip on the court. A pass has a receiver and a shot has a cue.
 export interface Play {

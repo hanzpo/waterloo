@@ -19,11 +19,11 @@ interface Point extends Spot {
 interface Entry {
   mode: string;
   t?: number;
-  length?: number;
+  length?: number | undefined;
   start?: { x: number; z: number; angle: number } | null;
-  from?: { x: number; z: number; yaw: number };
-  body?: number[] | null;
-  path?: { x: number; z: number }[];
+  from?: { x: number; z: number; yaw: number } | undefined;
+  body?: number[] | null | undefined;
+  path?: { x: number; z: number }[] | undefined;
 }
 type Spots = ReturnType<typeof entrySpots>;
 

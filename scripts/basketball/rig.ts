@@ -11,7 +11,7 @@ export type Contact = [time: number, hand: Side];
 export interface BodyPose {
   root: Vector3;
   joints: Quaternion[];
-  ball?: Vector3;
+  ball?: Vector3 | undefined;
   // Where the head looks.
   heading?: number;
 }
@@ -19,12 +19,12 @@ export type Meta = Pick<Move, "id" | "title" | "group" | "fps"> & Partial<Move>;
 export interface Take {
   meta: Meta;
   poses: BodyPose[];
-  contacts?: Contact[];
+  contacts?: Contact[] | undefined;
   // The player holds the ball until this time.
-  hold?: number;
-  plants?: Plant[];
+  hold?: number | undefined;
+  plants?: Plant[] | undefined;
   // The travel of the left foot in a pass.
-  stride?: { forward: number; up: number }[];
+  stride?: { forward: number; up: number }[] | undefined;
   step?: Vector3[];
 }
 export interface Dribble extends Take {

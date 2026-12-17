@@ -273,7 +273,7 @@ interface Near {
 export function limeRigs(
   scene: Scene,
   root: Group,
-  { lime, phone }: { lime?: GLTF; phone?: boolean },
+  { lime, phone }: { lime?: GLTF | undefined; phone?: boolean | undefined },
   parked: Board[] | Near,
   camera?: PerspectiveCamera | { position: Vector3 },
 ) {

@@ -21,7 +21,7 @@ export interface Shell {
     person: Person,
   ): void;
   clear(): void;
-  person?: Person;
+  person?: Person | undefined;
 }
 
 export function shell(walls: Walls) {

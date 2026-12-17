@@ -208,7 +208,7 @@ export function createBike(paint = 0x294150) {
 export function parkedBikes(scene: T.Scene, bikes: Board[]) {
   const shown = new Map<
     Board,
-    NonNullable<ReturnType<typeof createBike>> & { spot?: string }
+    NonNullable<ReturnType<typeof createBike>> & { spot?: string | undefined }
   >();
   return (p: Player, eye: { x: number; z: number }, range = 80) => {
     for (const bike of bikes) {

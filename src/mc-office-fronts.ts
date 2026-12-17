@@ -120,7 +120,7 @@ export type Opening = [
   at: number,
   room: string | null,
   hinge: number,
-  kind?: string,
+  kind?: string | undefined,
 ];
 // One straight wall. x or z is null for the axis that it runs along.
 export type OfficeFront = [

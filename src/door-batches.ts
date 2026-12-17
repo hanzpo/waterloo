@@ -17,7 +17,12 @@ interface Batch {
 export function collectDoors(world: World, frames: DoorFrame[]) {
   const groups = new Map<
     string,
-    { root: T.Group; items: Map<string, Batch>; bounds: T.Box3; level?: number }
+    {
+      root: T.Group;
+      items: Map<string, Batch>;
+      bounds: T.Box3;
+      level?: number | undefined;
+    }
   >();
   const local = new T.Matrix4(),
     item = new T.Matrix4(),

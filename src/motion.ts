@@ -57,23 +57,23 @@ export interface WallEdge {
   high: boolean;
   lowY: number;
   highY: number;
-  top?: number;
-  vehicle?: boolean;
-  owner?: Struck;
-  water?: boolean;
-  contact?: (p: Body, reach: number) => boolean | void;
+  top?: number | undefined;
+  vehicle?: boolean | undefined;
+  owner?: Struck | undefined;
+  water?: boolean | undefined;
+  contact?: ((p: Body, reach: number) => boolean | void) | undefined;
   // A car breaks this edge. Returns false if it is already broken.
-  snap?: (speed: number, way: number) => boolean;
+  snap?: ((speed: number, way: number) => boolean) | undefined;
 }
 
 // Anything that the walls can stop.
 export interface Body {
   x: number;
   z: number;
-  y?: number;
-  vault?: boolean;
-  lift?: number;
-  overCars?: boolean;
+  y?: number | undefined;
+  vault?: boolean | undefined;
+  lift?: number | undefined;
+  overCars?: boolean | undefined;
 }
 
 export class Walls {
@@ -236,67 +236,75 @@ export type Solid = { resolve(p: Body, r: number): unknown };
 const still: Steering = { x: 0, y: 0 };
 
 export class Player {
-  declare stance?: number;
-  declare turned?: number;
-  declare actionSide?: number;
-  declare bread?: number;
+  declare stance?: number | undefined;
+  declare turned?: number | undefined;
+  declare actionSide?: number | undefined;
+  declare bread?: number | undefined;
   declare seatFrame: Matrix4 | null;
-  declare saw?: { position: Vector3; quaternion: Quaternion };
-  declare range?: number;
-  declare seen?: boolean;
+  declare saw?: { position: Vector3; quaternion: Quaternion } | undefined;
+  declare range?: number | undefined;
+  declare seen?: boolean | undefined;
   declare seatBlend: number;
-  declare gaitSpeed?: number;
+  declare gaitSpeed?: number | undefined;
   declare steer: number;
-  declare carLayout?: string;
+  declare carLayout?: string | undefined;
   declare waving: number;
-  declare mountStart?: { x: number; z: number; angle: number };
-  declare mountWalk?: number;
-  declare vault?: boolean;
-  declare lift?: number;
-  declare serve?: number;
-  declare brave?: boolean;
-  declare stature?: number;
-  declare phoneOut?: boolean;
-  declare reset?: (next: Lane) => Player;
-  declare inLine?: boolean;
-  declare provoked?: boolean;
-  declare fighting?: boolean;
-  declare move?: (
-    dt: number,
-    player?: Player,
-    walls?: Walls,
-    hit?: (side: number, from: Player) => void,
-  ) => void;
-  declare react?: (
-    side?: number,
-    damage?: number,
-    from?: { x: number; z: number } | null,
-    force?: number,
-  ) => boolean;
-  declare provoke?: () => void;
+  declare mountStart?: { x: number; z: number; angle: number } | undefined;
+  declare mountWalk?: number | undefined;
+  declare vault?: boolean | undefined;
+  declare lift?: number | undefined;
+  declare serve?: number | undefined;
+  declare brave?: boolean | undefined;
+  declare stature?: number | undefined;
+  declare phoneOut?: boolean | undefined;
+  declare reset?: ((next: Lane) => Player) | undefined;
+  declare inLine?: boolean | undefined;
+  declare provoked?: boolean | undefined;
+  declare fighting?: boolean | undefined;
+  declare move?:
+    | ((
+        dt: number,
+        player?: Player,
+        walls?: Walls,
+        hit?: (side: number, from: Player) => void,
+      ) => void)
+    | undefined;
+  declare react?:
+    | ((
+        side?: number,
+        damage?: number,
+        from?: { x: number; z: number } | null,
+        force?: number,
+      ) => boolean)
+    | undefined;
+  declare provoke?: (() => void) | undefined;
   declare actionTime: number;
-  declare alarm?: () => void;
-  declare greet?: () => boolean;
-  declare free?: () => boolean;
-  declare stumble?: (
-    side: number,
-    from: { x: number; z: number },
-    strength: number,
-    deliberate: boolean,
-  ) => boolean;
-  declare object?: Group;
-  declare render?: (
-    world: Group,
-    library: ReturnType<typeof actorLibrary>,
-    dt: number,
-    range: number,
-    close: boolean,
-    batch: ReturnType<typeof davisCrowd>,
-    seen?: boolean,
-  ) => void;
-  declare remote?: boolean;
-  declare cutting?: boolean;
-  declare ionPass?: boolean;
+  declare alarm?: (() => void) | undefined;
+  declare greet?: (() => boolean) | undefined;
+  declare free?: (() => boolean) | undefined;
+  declare stumble?:
+    | ((
+        side: number,
+        from: { x: number; z: number },
+        strength: number,
+        deliberate: boolean,
+      ) => boolean)
+    | undefined;
+  declare object?: Group | undefined;
+  declare render?:
+    | ((
+        world: Group,
+        library: ReturnType<typeof actorLibrary>,
+        dt: number,
+        range: number,
+        close: boolean,
+        batch: ReturnType<typeof davisCrowd>,
+        seen?: boolean,
+      ) => void)
+    | undefined;
+  declare remote?: boolean | undefined;
+  declare cutting?: boolean | undefined;
+  declare ionPass?: boolean | undefined;
   declare car: Car | null;
   declare ion: TrainRide | null;
   declare bus: BusRide | null;
@@ -310,15 +318,18 @@ export class Player {
     near: CarStep;
     last: CarStep;
   } | null;
-  declare reach?: {
-    side: number;
-    point: Vector3;
-    w: number;
-    prop?: string | null;
-  } | null;
-  declare appearance?: Look;
-  declare name?: string;
-  declare item?: string | null;
+  declare reach?:
+    | {
+        side: number;
+        point: Vector3;
+        w: number;
+        prop?: string | null | undefined;
+      }
+    | null
+    | undefined;
+  declare appearance?: Look | undefined;
+  declare name?: string | undefined;
+  declare item?: string | null | undefined;
   declare action: string | null;
   static downTime = 4.6;
   static riseTime = 1.53;
@@ -423,7 +434,7 @@ export class Player {
     climb: boolean;
     speed: number;
   } | null = null;
-  declare aboard?: Aboard | null;
+  declare aboard?: Aboard | null | undefined;
   limp: Ragdoll | null = null;
   pushX = 0;
   pushZ = 0;

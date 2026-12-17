@@ -326,7 +326,9 @@ test("Both directions stop, sit, ride the bend, stand and alight on the next pla
       frame(p, t);
     }
     assert.equal(p.seatBlend, 1);
-    const seat = (p.seated as CabinSitting).local as Required<CabinSeat>;
+    const seat = (p.seated as CabinSitting).local as CabinSeat & {
+      car: number;
+    };
     for (; t < at(dir, destination); t += 1 / 15) {
       frame(p, t);
       const car = p.ion!.trip.model!.cars[seat.car];

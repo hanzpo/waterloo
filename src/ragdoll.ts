@@ -311,13 +311,13 @@ export interface Options {
   i: number;
   k: number;
   line: Vector3;
-  hinge?: "" | Vector3;
-  turn?: number[];
+  hinge?: "" | Vector3 | undefined;
+  turn?: number[] | undefined;
   centre: Vector3;
-  cone?: number;
-  swing?: number[];
-  side?: string;
-  twist?: number;
+  cone?: number | undefined;
+  swing?: number[] | undefined;
+  side?: string | undefined;
+  twist?: number | undefined;
 }
 
 // A wall near the body, and a vehicle that moves through this step.
@@ -327,7 +327,7 @@ interface Side {
   dx: number;
   dz: number;
   high?: boolean;
-  top?: number;
+  top?: number | undefined;
   r: number;
 }
 interface Moving {
@@ -357,7 +357,7 @@ interface Push {
 }
 interface Vehicle {
   x: number;
-  y?: number;
+  y?: number | undefined;
   z: number;
   angle: number;
   length: number;
@@ -373,7 +373,7 @@ interface Vehicle {
 type Bar = NonNullable<ReturnType<typeof ragdollRig>>["bars"][number];
 
 export class Ragdoll {
-  declare edges?: Side[][];
+  declare edges?: Side[][] | undefined;
   declare quick: number;
   declare owner: Player;
   declare size: number;

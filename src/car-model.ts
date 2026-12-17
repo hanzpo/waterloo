@@ -66,7 +66,7 @@ interface Wheel {
   up: T.Vector3;
   out: T.Vector3;
   // The same wheel on the close model.
-  near?: Wheel;
+  near?: Wheel | undefined;
 }
 
 interface Api {
@@ -95,7 +95,7 @@ export interface Options {
   brake?: boolean;
   reverse?: boolean;
   rig?: object | null;
-  body?: { drop?: number[] } | null;
+  body?: { drop?: number[] | undefined } | null;
   pitch?: number;
   roll?: number;
   heave?: number;

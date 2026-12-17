@@ -3,17 +3,17 @@ import data from "./basketball-tracks.json" with { type: "json" };
 // The timing of one clip. The scripts in scripts/basketball write the data.
 export interface Track {
   duration: number;
-  speed?: number;
-  facing?: number;
-  left?: string;
-  base?: string;
-  finish?: string;
-  spin?: boolean;
-  release?: number;
-  receive?: number;
-  takeoff?: number;
-  landing?: number;
-  contacts?: [time: number, hand: string][];
+  speed?: number | undefined;
+  facing?: number | undefined;
+  left?: string | undefined;
+  base?: string | undefined;
+  finish?: string | undefined;
+  spin?: boolean | undefined;
+  release?: number | undefined;
+  receive?: number | undefined;
+  takeoff?: number | undefined;
+  landing?: number | undefined;
+  contacts?: [time: number, hand: string][] | undefined;
   beats?: number[][];
   support?: number[];
   hand?: number[];

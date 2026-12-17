@@ -33,7 +33,7 @@ export const levels = localLevels.map((y) => engineeringDatum + y);
 export const roomRotation = rotation - Math.PI / 2;
 export interface Options {
   single?: boolean;
-  hinge?: number | string;
+  hinge?: number | string | undefined;
   y?: number;
   swing?: number;
   veneer?: boolean;

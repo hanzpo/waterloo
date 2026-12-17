@@ -20,10 +20,10 @@ export interface Drew {
   surface?: number;
   version?: number;
   side?: number;
-  map?: Texture | null;
-  alphaMap?: Texture | null;
+  map?: Texture | null | undefined;
+  alphaMap?: Texture | null | undefined;
   alphaTest?: number;
-  colour?: InstancedBufferAttribute | null;
+  colour?: InstancedBufferAttribute | null | undefined;
   program?: Program;
 }
 export type Slot = "_shadowDraw" | "_sceneDraw";
@@ -88,10 +88,9 @@ export function shapeOf(o: Drawn, screen: boolean, g: BufferGeometry, m: Look) {
 }
 
 // The state that the shadow pass resets before each draw.
-export type State = Pick<
-  Look,
-  "side" | "map" | "alphaMap" | "alphaTest" | "displacementMap"
->;
+export type State = {
+  [K in "side" | "map" | "alphaMap" | "alphaTest" | "displacementMap"]: Look[K];
+};
 export const stateOf = (m: Look): State => ({
   side: m.side,
   map: m.map,

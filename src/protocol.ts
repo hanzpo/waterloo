@@ -17,7 +17,7 @@ export type PlayerState = [
   lean: number,
   waving: number,
   y?: number,
-  look?: Look,
+  look?: Look | undefined,
   ...rest: number[],
 ];
 
@@ -33,7 +33,8 @@ export type Parked = [
   inside?: number[],
 ];
 
-export type BusReport = [code: number, delay?: number, rate?: number];
+export type BusReport =
+  [code: number] | [code: number, delay: number, rate: number];
 export type BusNews = [owner: number, clock: number, list: BusReport[]];
 export type FenceMode = "cut" | "bend";
 export type Blow = [

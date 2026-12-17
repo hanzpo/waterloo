@@ -18,15 +18,15 @@ export interface Move {
   offset: number;
   ball?: boolean;
   held?: boolean;
-  loop?: boolean;
+  loop?: boolean | undefined;
   spin?: boolean;
   planted?: boolean;
   rebound?: boolean;
   left?: string;
   base?: string;
-  finish?: string;
+  finish?: string | undefined;
   defend?: string;
-  shootingHand?: string;
+  shootingHand?: string | undefined;
   speed?: number;
   travel?: number;
   facing?: number;

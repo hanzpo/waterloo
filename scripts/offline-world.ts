@@ -15,7 +15,7 @@ export async function offlineWorld({
   cityArea,
 }: {
   withBuildings?: boolean | string[];
-  withCars?: boolean;
+  withCars?: boolean | undefined;
   withTown?: boolean;
   cityArea?: number[];
 } = {}) {

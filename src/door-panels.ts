@@ -156,7 +156,7 @@ export interface Kit {
   high: number;
   crown: number;
   colour: number;
-  backing?: number;
+  backing?: number | undefined;
   returnDepth?: number;
   glass?: T.MeshStandardMaterial;
   sidelights?: boolean;
@@ -337,7 +337,7 @@ export function fullLight(
     stile: number;
     foot: number;
     top: number;
-    label?: boolean;
+    label?: boolean | undefined;
     sill?: number;
   },
 ) {

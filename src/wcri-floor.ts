@@ -121,7 +121,7 @@ export const entrances: {
   row: (typeof rows)[number];
   side: number;
   n: number;
-  stair?: Flight;
+  stair?: Flight | undefined;
   at: (offset: number) => Point;
   angle: number;
   height: number;

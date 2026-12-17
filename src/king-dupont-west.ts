@@ -447,7 +447,9 @@ interface Parcel {
   skin: string;
   faces: Partial<Record<Side, Face>>;
   roof?:
-    boolean | ((g: StreetMesh, f: Frontage, h: number, width: number) => void);
+    | boolean
+    | ((g: StreetMesh, f: Frontage, h: number, width: number) => void)
+    | undefined;
   bevel: number;
 }
 export type AddParcel = (

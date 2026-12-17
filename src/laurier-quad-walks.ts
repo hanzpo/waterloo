@@ -29,7 +29,7 @@ const doors = new Set([front, north, centre, south, terrace]);
 export interface Walk {
   points: number[][];
   drink?: boolean;
-  counter?: number;
+  counter?: number | undefined;
   h?: number;
   // The points that are at a door, and the same way back.
   gates?: number[][];

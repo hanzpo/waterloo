@@ -16,14 +16,14 @@ interface Stand {
 // this game walks to the door from `start`, which moves into the cabin frame
 // at the first sync, and ends on foot at `end`. A remote driver starts at the
 // door and waits beside it until their own game has parked the car.
-export type Entry = { t: number; length?: number } & (
+export type Entry = { t: number; length?: number | undefined } & (
   | {
       mode: "in";
       remote: false;
       start: Stand | null;
-      from?: { x: number; z: number; yaw: number };
-      body?: number[] | null;
-      path?: { x: number; z: number }[];
+      from?: { x: number; z: number; yaw: number } | undefined;
+      body?: number[] | null | undefined;
+      path?: { x: number; z: number }[] | undefined;
     }
   | { mode: "in"; remote: true }
   | { mode: "out"; remote: false; end: Stand & { y: number } }

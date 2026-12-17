@@ -37,7 +37,7 @@ const gold = new Color(0xfed34c),
 export interface Body {
   root: Object3D;
   avatar: Object3D;
-  bounds?(joints: Record<string, Object3D>): void;
+  bounds?: ((joints: Record<string, Object3D>) => void) | undefined;
 }
 export interface CourtRig extends Body {
   detail: (distance: number) => void;

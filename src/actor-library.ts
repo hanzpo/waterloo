@@ -283,7 +283,7 @@ export function actorLibrary(
     const headBounds = new Sphere(new Vector3(0, 1.6, 0), 0.5);
     const bodyBounds = new Sphere(new Vector3(0, 0.93, 0), 1.32);
     const toLocal = new Matrix4();
-    function updateBounds({ head, hips }: { head: Object3D; hips: Object3D }) {
+    function updateBounds({ head, hips }: Record<string, Object3D>) {
       head.updateWorldMatrix(true, false);
       parent.updateWorldMatrix(true, false);
       toLocal.copy(parent.matrixWorld).invert();

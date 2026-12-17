@@ -268,11 +268,11 @@ export interface Run {
   accepting: boolean;
   warning: boolean;
   returnTrip: Run;
-  model?: TrainModel;
-  wasWarning?: boolean;
+  model?: TrainModel | undefined;
+  wasWarning?: boolean | undefined;
   speed: number;
-  visible?: boolean;
-  d2?: number;
+  visible?: boolean | undefined;
+  d2?: number | undefined;
 }
 
 function run(

@@ -27,7 +27,7 @@ interface Profile extends Recipe {
   colour: number;
   clear: number;
   post: number;
-  inside?: boolean;
+  inside?: boolean | undefined;
   direction: number;
   high: number;
 }
