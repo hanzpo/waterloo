@@ -1,4 +1,4 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, TreeSpot } from "./types.ts";
 import { axes } from "./plan.ts";
 import { wayID } from "./city-plan.ts";
 
@@ -44,7 +44,7 @@ export function midtownHospitalLot(x: number, z: number) {
   return r < -11.95 && r > -125 && s > -56 && s < 179;
 }
 
-export function midtownPlanting(spots: number[][], limit: number) {
+export function midtownPlanting(spots: TreeSpot[], limit: number) {
   for (const [r, s, size] of [
     [-91, 133, 1.03],
     [-85, 149, 1.08],

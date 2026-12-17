@@ -1,3 +1,4 @@
+import type { TreeSpot } from "./types.ts";
 import { axes } from "./plan.ts";
 
 export const hummock = {
@@ -70,7 +71,7 @@ export function rtStationSeat(x: number, z: number, y: number) {
   return undefined;
 }
 
-export const gardenTrees = [
+export const gardenTrees: TreeSpot[] = [
   [363.7, -1090.55, 0.47],
   [366, -1083.4, 0.54],
   [370.8, -1077.2, 0.49],
@@ -87,7 +88,7 @@ export const gardenTrees = [
 ];
 
 export function rtStationPlanting(
-  spots: number[][],
+  spots: TreeSpot[],
   limit: number,
   column: number,
 ) {

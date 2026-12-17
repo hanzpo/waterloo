@@ -34,6 +34,14 @@ export type SceneMesh = Mesh<BufferGeometry, MeshStandardMaterial> &
 
 export type Point = [x: number, z: number];
 
+export type TreeSpot = [
+  x: number,
+  z: number,
+  size: number,
+  wood?: number | boolean,
+  kind?: number,
+];
+
 export type Painter = (
   g: CanvasRenderingContext2D,
   w: number,

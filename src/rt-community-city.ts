@@ -1,3 +1,4 @@
+import type { TreeSpot } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -31,7 +32,7 @@ export function rtCommunityLot(x: number, z: number) {
   );
 }
 
-export function rtCommunityPlanting(spots: number[][], limit: number) {
+export function rtCommunityPlanting(spots: TreeSpot[], limit: number) {
   for (const tree of [
     [-161.61, -1078.47, 0.74, true],
     [-155.53, -1070.63, 1.07, true],
@@ -40,7 +41,7 @@ export function rtCommunityPlanting(spots: number[][], limit: number) {
     [-30.42, -983.91, 0.58],
   ] satisfies [number, number, number, boolean?][]) {
     if (spots.length >= limit) break;
-    spots.push(tree as number[]);
+    spots.push(tree);
   }
 }
 
