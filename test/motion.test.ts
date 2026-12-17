@@ -109,7 +109,7 @@ test("scooter requires braking before parking and leaves the deck behind", () =>
   const { p, advance } = session();
   const deck = { x: 0.5, z: -0.5, angle: Math.PI };
   p.mount(deck);
-  advance(p.mountWalk!);
+  advance(p.mountWalk);
   assert.ok(p.ride < 0.05 && Math.hypot(p.x - deck.x, p.z - deck.z) < 0.05);
   advance(0.25);
   assert.ok(p.ride > 0.4 && p.ride < 0.6);
@@ -142,7 +142,7 @@ function scooter(x = 0, z = 0, angle = Math.PI, dt = 1 / 90) {
     for (let i = 0; i < Math.round(n / dt); i++)
       p.step(dt, { x: 0, y: 0, ...input }, 0, walls);
   };
-  advance(p.mountWalk! + 0.5);
+  advance(p.mountWalk + 0.5);
   return { p, walls, advance };
 }
 test("fast riding bounces off a thin barrier without tunnelling", () => {
@@ -529,7 +529,7 @@ test("a rider turns to the deck's heading while walking up to a Lime", () => {
   const { p, advance } = session();
   const deck = { x: 1.2, z: 0, angle: Math.PI / 2 };
   p.mount(deck);
-  advance(p.mountWalk! + 0.55);
+  advance(p.mountWalk + 0.55);
   assert.equal(p.state, "coast");
   assert.ok(Math.abs(Math.sin(p.angle - deck.angle)) < 0.01);
   assert.ok(Math.hypot(p.x - deck.x, p.z - deck.z) < 0.01);
