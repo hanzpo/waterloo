@@ -1,9 +1,10 @@
+import type { WallLayer } from "./plan-walk.ts";
 import { picnicWalls } from "./park-west-seats.ts";
 
 // Wall, railing and seating chains in campus metres. One height band
 // per group with low, high, radius and camera solidity. See planWalls.
 // prettier-ignore
-export const parkWalls=[
+export const parkWalls: WallLayer[] = [
 // SilverLake
   [-7.943,-6.298,0.03,0, [
     [885.2494,977.0257,885.5497,979.3524],

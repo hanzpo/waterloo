@@ -49,7 +49,7 @@ function barriers(walls: Walls) {
     [s.x + s.dx, s.z + s.dz],
   ]);
   for (const [, , , , chains] of parkWalls)
-    for (const chain of chains as number[][])
+    for (const chain of chains)
       for (let i = 2; i < chain.length; i += 2)
         list.push([
           [chain[i - 2], chain[i - 1]],

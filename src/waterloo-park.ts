@@ -183,10 +183,7 @@ export function waterlooPark(
   trailApproaches(b, t);
   banks(b.walls);
   perimeterActions(b.actions, outlets.PI[0]);
-  planWalls(
-    b.walls,
-    parkWalls as [number, number, number, number, number[][]][],
-  );
+  planWalls(b.walls, parkWalls);
   schoolhouse(b);
   potteryWorkshop(b);
   silverFountains(b.group);
