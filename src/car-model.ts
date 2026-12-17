@@ -71,6 +71,7 @@ interface Wheel {
   y: number;
   z: number;
   pivot: T.Group;
+  spin: T.Group;
   rest: T.Vector3;
   up: T.Vector3;
   out: T.Vector3;
@@ -155,6 +156,7 @@ export function createCar(
           y: pivot.y * scale,
           z: pivot.z * scale,
           pivot: new T.Group(),
+          spin: new T.Group(),
           rest: new T.Vector3(),
           up: new T.Vector3(),
           out: new T.Vector3(),
@@ -183,12 +185,20 @@ export function createCar(
       if (isPane || original.name === "light_cover") o.castShadow = false;
     });
     for (const wheel of wheels) {
-      const { object, pivot } = wheel;
+      const { object, pivot, spin } = wheel;
       pivot.name = "axle_" + wheel.code;
       pivot.position.copy(object.position);
       object.position.set(0, 0, 0);
       object.parent!.add(pivot);
-      pivot.add(object);
+      // The caliper follows the steering knuckle. Only the hub, disc
+      // and tyre rotate about the axle as the car travels.
+      pivot.add(spin);
+      spin.add(object);
+      const caliper = hull.getObjectByName("caliper_" + wheel.code);
+      if (caliper) {
+        caliper.position.sub(pivot.position);
+        pivot.add(caliper);
+      }
       wheel.rest.copy(pivot.position);
       const local = new T.Matrix3()
         .setFromMatrix4(pivot.parent!.matrixWorld)
@@ -236,6 +246,7 @@ export function createCar(
   }
   const front = near.wheels.find((wheel) => wheel.code === "FL");
   const rear = near.wheels.find((wheel) => wheel.code === "RL");
+  const wheels = far ? [...near.wheels, ...far.wheels] : near.wheels;
   const wheelbase = front!.z - rear!.z;
   const radius = front!.y;
   const orientation = new T.Matrix4(),
@@ -278,10 +289,12 @@ export function createCar(
     for (const wheel of near.wheels) {
       const side = 1 - curve * wheel.x;
       const sweep = wheel.code[0] === "F" ? curve * wheelbase : 0;
-      wheel.pivot.rotation.set(
-        (wheel.pivot.rotation.x +
+      wheel.spin.rotation.x =
+        (wheel.spin.rotation.x +
           (distance / wheel.y) * Math.hypot(side, sweep)) %
-          (2 * Math.PI),
+        (2 * Math.PI);
+      wheel.pivot.rotation.set(
+        0,
         Math.atan2(sweep, side) +
           (bent
             ? Math.sign(wheel.x) *
@@ -293,10 +306,12 @@ export function createCar(
     }
     // Keep the pivots in phase across both distance levels.
     if (far)
-      for (const wheel of far.wheels)
+      for (const wheel of far.wheels) {
         wheel.pivot.rotation.copy(wheel.near!.pivot.rotation);
+        wheel.spin.rotation.x = wheel.near!.spin.rotation.x;
+      }
     // The body leans on its springs while the tyres stay on the road.
-    for (const wheel of far ? [...near.wheels, ...far.wheels] : near.wheels)
+    for (const wheel of wheels)
       wheel.pivot.position
         .copy(wheel.up)
         .multiplyScalar(
