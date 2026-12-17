@@ -172,7 +172,7 @@ export function gatheringPlanting(
     width: number,
     points: number[][],
     range: number,
-    tint?: number[],
+    tint?: [number, number, number],
   ) => void,
   sedge: GLTF,
   blooms: GLTF,
