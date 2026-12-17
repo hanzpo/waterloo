@@ -40,7 +40,7 @@ export function ev1Layout([one, two, three]: number[]) {
     z: number,
     angle: number,
     type: string,
-    exit: number[] | number,
+    exit: number[] | 0 | null,
   ) {
     const id = "EV1/" + room + "/" + ev1Chairs.length;
     const y = floor + (type === "lab" ? 0.581 : 0.457);
@@ -53,7 +53,7 @@ export function ev1Layout([one, two, three]: number[]) {
         z,
         y,
         angle,
-        approach: [...(exit as number[]), floor],
+        approach: [...exit, floor],
       });
   }
   function table(
@@ -170,7 +170,7 @@ export function ev1Layout([one, two, three]: number[]) {
           ...point(u, v),
           rotated ? (k > 0 ? W : E) : k > 0 ? N : S,
           finish,
-          exit!,
+          exit,
         );
       }
       for (let i = 0; i < ends; i++) {

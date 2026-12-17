@@ -9,7 +9,7 @@ const east = Math.PI / 2,
 export const strength = [],
   aerobic = [];
 interface Gear {
-  part: string | number;
+  part: string;
   u: number;
   y: number;
   v: number;
@@ -17,7 +17,7 @@ interface Gear {
   width: number;
   depth: number;
   bar?: {
-    part: string | number;
+    part: string;
     u: number;
     y: number;
     v: number;
@@ -26,7 +26,7 @@ interface Gear {
     depth: number;
   };
   bench?: {
-    part: string | number;
+    part: string;
     u: number;
     y: number;
     v: number;
@@ -38,7 +38,7 @@ interface Gear {
 
 function place(
   list: Gear[],
-  part: string | number,
+  part: string,
   u: number,
   y: number,
   v: number,
@@ -54,7 +54,7 @@ function groupAt(u: number, y: number, v: number, angle: number) {
   const c = Math.cos(angle),
     s = Math.sin(angle);
   return (
-    part: string | number,
+    part: string,
     x: number,
     h: number,
     z: number,
@@ -89,7 +89,7 @@ const stands: [number, number, number, string, string?][] = [
   [46.642, 7.58, back, "WarriorBar", "FlatBench"],
 ];
 const platforms: {
-  part: string | number;
+  part: string;
   u: number;
   y: number;
   v: number;
@@ -105,7 +105,7 @@ for (const [u, v, a, bar, bench] of stands) {
   platforms.push(gear);
 }
 const bridges: {
-  part: string | number;
+  part: string;
   u: number;
   y: number;
   v: number;
@@ -175,7 +175,7 @@ for (const [u, y, a, indices, part] of [
 ] satisfies [number, number, number, number[], string][])
   for (const v of indices) place(strength, part, u, y, v, a, 1.271, 1.018);
 
-const sizes: Record<string, number[]> = {
+const sizes: Record<string, [number, number]> = {
   Treadmill: [0.867, 2.12],
   RowErg: [0.585, 2.402],
   SkiErg: [0.586, 1.224],
@@ -195,7 +195,7 @@ function row(part: string, u: number, angle: number, stations: number[]) {
       cardio,
       v,
       angle,
-      ...(sizes[part] as [number, number]),
+      ...sizes[part],
     );
 }
 // The manual treadmills in the Warrior Zone face the glass above
@@ -208,7 +208,7 @@ for (const v of [-8.05, -6.63, -5.21, -3.79])
     galleryLevel,
     v,
     east,
-    ...(sizes.SDrive as [number, number]),
+    ...sizes.SDrive,
   );
 // Frames facing the SLC windows and their staggered boarding space.
 // The central strip below the four skylights stays clear.

@@ -65,7 +65,7 @@ function shell() {
 const back = shell();
 export function mobileChair(
   b: Build,
-  { x, z, angle: a, y }: { x?: number; z?: number; angle?: number; y?: number },
+  { x, z, angle: a, y }: { x: number; z: number; angle: number; y: number },
   colour = 0xbabbb9,
 ) {
   const h = y! - 0.456;

@@ -1,4 +1,4 @@
-import type { SceneMesh } from "./types.ts";
+import type { Point, SceneMesh } from "./types.ts";
 import { cifCardio, cifStrength } from "./cif-kit.ts";
 import { axes } from "./plan.ts";
 import { Group, InstancedMesh, Matrix4 } from "three";
@@ -30,10 +30,10 @@ function fittings(
         y: number;
       }[],
   frame = pacFrame,
-  center = [36.5, 1],
+  center: Point = [36.5, 1],
   radius = 45,
 ) {
-  const [x, z] = frame.point(...(center as [number]));
+  const [x, z] = frame.point(...center);
   const [originX, originZ] = frame.point(0, 0);
   return {
     file,
