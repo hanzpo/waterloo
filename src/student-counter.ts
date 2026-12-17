@@ -144,13 +144,15 @@ function menu(
       0.557 * h,
       h * 0.319,
       tim ? "#bc7743" : i % 2 ? "#e5a351" : "#b74826",
-      (tim
+      tim
         ? i < 2
           ? "coffee"
           : "donut"
         : title === "Smash burger"
           ? "burger"
-          : ice) as string,
+          : ice
+            ? "cone"
+            : "",
     );
     g.fillStyle = wrap
       ? "#252125"
