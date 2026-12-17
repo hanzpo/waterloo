@@ -7,7 +7,11 @@ import { studentCounter } from "./student-counter.ts";
 
 // Counter coordinates are measured to the service edge. Keep the approach
 // and collision in that same frame, including the oblique Brubakers bays.
-export function service(b: Build, world: World, building = "SLC") {
+export function service(
+  b: Build,
+  world: World,
+  building: keyof typeof outlets = "SLC",
+) {
   const y = building === "SLC" ? mainLevel : flex;
   return (
     index: number,
@@ -18,7 +22,7 @@ export function service(b: Build, world: World, building = "SLC") {
     front = 1.31,
     level = y,
   ) => {
-    const store = outlets[building as keyof typeof outlets][index];
+    const store = outlets[building][index];
     const { point } = axes(u, v, face);
     if (w) {
       studentCounter(

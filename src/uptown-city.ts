@@ -6,7 +6,7 @@ import { inUptown } from "./uptown-floor.ts";
 
 // Keep the OSM plan for the atlas. The buildings, lot outlines and
 // services within this parcel now have their own ground and walls.
-const overlap = {
+const overlap: Record<string, Partial<Record<string, Removal[]>>> = {
   "2_2": {},
   "3_2": {
     areas: [
@@ -51,12 +51,8 @@ const overlap = {
 };
 
 export function townSquareTile(key: string, raw: CityTile) {
-  if (!overlap[key as keyof typeof overlap]) return raw;
-  const data = trimTile(
-    key,
-    raw,
-    overlap[key as keyof typeof overlap] as Partial<Record<string, Removal[]>>,
-  );
+  if (!overlap[key]) return raw;
+  const data = trimTile(key, raw, overlap[key]);
   const [x, z] = key.split("_").map((v) => +v * tileSize);
   const roads: number[][] = [];
   for (const row of data.r) {

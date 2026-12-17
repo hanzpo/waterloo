@@ -7,13 +7,13 @@ import { utd } from "./college-halls.ts";
 // each point at the customer edge and face it out into the queue.
 export function residenceCounters(b: Build) {
   function counter(
-    building: string,
+    building: keyof typeof outlets,
     index: number,
     [x, z]: number[],
     y: number,
     face: number,
   ) {
-    const store = outlets[building as keyof typeof outlets][index];
+    const store = outlets[building][index];
     b.actions.push({
       building,
       store,
