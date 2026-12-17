@@ -303,7 +303,7 @@ function forecourt(b: Build, data: Campus) {
     fig(0.221, 0.064, 0.329, 0.331);
     fig(0.305, 0.344, 0.433, 0.299);
     fig(-0.08, -0.124, 0.185, -0.124);
-    let prev = [0.076, 0.228];
+    let prev: [number, number] = [0.076, 0.228];
     for (const pos of [
       [0.003, 0.361],
       [-0.144, 0.396],
@@ -311,8 +311,8 @@ function forecourt(b: Build, data: Campus) {
       [-0.334, 0.204],
       [-0.302, 0.055],
       [-0.199, -0.029],
-    ]) {
-      fig(...(prev as [number]), ...(pos as [number, number, number]));
+    ] satisfies [number, number][]) {
+      fig(...prev, ...pos);
       prev = pos;
     }
   };
