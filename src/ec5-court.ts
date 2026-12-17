@@ -97,7 +97,7 @@ export function ec5Court(b: Build, data: Campus) {
     const z = -352.692 + i * 2.77;
     line([434.97, z - 0.052], [440.683, z], 0.093, white, 0.03);
   }
-  const edge = [
+  const edge: [number[], number[]][] = [
     [
       [435.187, -325.373],
       [440.683, -325.681],
@@ -136,8 +136,8 @@ export function ec5Court(b: Build, data: Campus) {
   }
   for (let i = 0; i < 6; i++) {
     line(
-      interpolate(...(edge[2] as [number[], number[]]), 0.014 + i * 0.151),
-      interpolate(...(edge[3] as [number[], number[]]), 0.193 + i * 0.151),
+      interpolate(...edge[2], 0.014 + i * 0.151),
+      interpolate(...edge[3], 0.193 + i * 0.151),
       0.095,
       yellow,
       0.033,
@@ -295,8 +295,8 @@ export function ec5Court(b: Build, data: Campus) {
     [490.442, -343.885],
     [446.045, -310.756],
     [453.626, -303.212],
-  ])
-    light(b, ...(p as [number, number]));
+  ] satisfies [number, number][])
+    light(b, ...p);
   terminalSign(b);
 }
 
