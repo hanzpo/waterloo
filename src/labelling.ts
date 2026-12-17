@@ -3,9 +3,8 @@ import { codePairs } from "./code-pairs.ts";
 import { cowPhotos, type Cow, type CowKind } from "./cow-photos.ts";
 import { asset } from "./asset.ts";
 import { labelLimit, labelPay } from "./gigs.ts";
-import { shuffled } from "./interview-questions.ts";
 import { accepted, funds } from "./my-account.ts";
-import { add, dollars } from "./page.ts";
+import { add, dollars, shuffled } from "./page.ts";
 import { tone } from "./tones.ts";
 import "./labelling.css";
 

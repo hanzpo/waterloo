@@ -282,60 +282,6 @@
   color: #b3261e;
   font-weight: 700;
 }
-.works .interview {
-  max-width: 760px;
-}
-.works .count {
-  margin-bottom: 8px;
-}
-.works .clock {
-  height: 6px;
-  margin-bottom: 18px;
-  background: #ddd;
-}
-.works .clock i {
-  display: block;
-  height: 100%;
-  background: #0061ad;
-}
-.works pre {
-  margin: 14px 0 0;
-  padding: 14px;
-  border: 1px solid #ddd;
-  background: #f9f9f9;
-  font:
-    14px/1.5 Menlo,
-    Consolas,
-    monospace;
-  overflow-x: auto;
-}
-.works .choices {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
-}
-.works .choices button {
-  padding: 12px 14px;
-  border: 1px solid #ccc;
-  border-radius: 3px;
-  background: white;
-  font-size: 14px;
-  text-align: left;
-}
-.works .choices button:hover:enabled {
-  background: #eaf3fa;
-}
-.works .choices button:disabled {
-  opacity: 1;
-}
-.works .choices .right {
-  border-color: #3c763d;
-  background: #dff0d8;
-}
-.works .choices .wrong {
-  border-color: #a94442;
-  background: #f2dede;
-}
 @media (max-width: 730px) {
   .works .columns {
     display: block;
@@ -356,5 +302,212 @@
   }
   .works .facts th {
     width: 42%;
+  }
+}
+.site.works.call {
+  height: 100%;
+  min-height: 0;
+  background: #1f1f1f;
+  color: white;
+  font-size: 14px;
+}
+.works.call .bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 6px 14px;
+  background: #292929;
+}
+.works.call .time {
+  color: #d6d6d6;
+  font-variant-numeric: tabular-nums;
+}
+.works.call .title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.works.call .presenting {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #3d3d3d;
+  font-size: 12px;
+}
+.works.call .controls {
+  display: flex;
+  gap: 4px;
+}
+.works.call .controls button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 54px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: transparent;
+  color: white;
+  font-size: 11px;
+}
+.works.call .controls button:hover {
+  background: #3d3d3d;
+}
+.works.call svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.works.call .controls .leave {
+  flex-direction: row;
+  gap: 6px;
+  margin-left: 6px;
+  padding: 0 14px;
+  background: #c4314b;
+  font-size: 13px;
+  font-weight: 600;
+}
+.works.call .controls .leave:hover {
+  background: #a72037;
+}
+.works.call .stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 8px;
+}
+.works.call .tile {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: #333;
+}
+.works.call .host {
+  inset: 0;
+}
+.works.call .me {
+  right: 12px;
+  bottom: 12px;
+  width: min(28%, 220px);
+  aspect-ratio: 16 / 9;
+  border: 1px solid #1f1f1f;
+  background: #474747;
+}
+.works.call .speaking {
+  outline: 2px solid #7f85f5;
+  outline-offset: -2px;
+}
+.works.call .face {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #242424;
+  font-size: 34px;
+  font-weight: 600;
+}
+.works.call .me .face {
+  width: 40px;
+  font-size: 15px;
+}
+.works.call .name {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.6);
+  font-size: 12px;
+}
+.works.call .name svg {
+  width: 14px;
+  height: 14px;
+}
+.works.call .react {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #5b5fc7;
+}
+.works.call .toast {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 10px;
+  width: min(300px, 60%);
+  padding: 10px 8px 10px 14px;
+  border-radius: 6px;
+  background: #f5f5f5;
+  color: #242424;
+}
+.works.call .toast[hidden] {
+  display: none;
+}
+.works.call .toast span {
+  grid-column: 1;
+}
+.works.call .toast button {
+  grid-area: 1 / 2 / 3;
+  align-self: start;
+  padding: 4px;
+  border-radius: 4px;
+  background: transparent;
+}
+.works.call .toast button:hover {
+  background: #e0e0e0;
+}
+.works.call .captions {
+  min-height: 92px;
+  padding: 6px max(16px, calc(50% - 380px)) 14px;
+}
+.works.call .captions p {
+  margin: 6px 0 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.works.call .captions b {
+  display: block;
+  color: #adadad;
+  font-size: 12px;
+  font-weight: 600;
+}
+.works.call .ended {
+  margin: auto;
+  text-align: center;
+}
+.works.call .ended h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+}
+.works.call .ended p {
+  margin: 0;
+  color: #adadad;
+}
+@media (max-width: 730px) {
+  .works.call .title,
+  .works.call .presenting {
+    display: none;
+  }
+  .works.call .bar {
+    justify-content: space-between;
   }
 }

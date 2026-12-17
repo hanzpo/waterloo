@@ -1,14 +1,8 @@
 import type { Drawn, Visit } from "./computer-pages.ts";
 import type { Application, Job } from "./coop.ts";
-import {
-  applyLimit,
-  employerRank,
-  interviewLength,
-  jobs,
-  payPeriod,
-  payPeriods,
-} from "./coop.ts";
-import { interviewFor } from "./interview-questions.ts";
+import { applyLimit, jobs, payPeriod, payPeriods } from "./coop.ts";
+import { joinCall } from "./interview-call.ts";
+import { interviewers } from "./interview-lines.ts";
 import { accepted, funds, me } from "./my-account.ts";
 import { add, dollars } from "./page.ts";
 import { panel } from "./panel.ts";
@@ -277,94 +271,36 @@ function drawInterviews(sheet: Sheet) {
     action(page, "Go to Rankings", () => go("rankings"));
 }
 
-const reviewTime = 900;
-// Harder jobs leave less time for each answer.
-const answerTime = ({ rival }: Job) => 7000 + rival * 1800;
+const interviewer = (job: Job, { at }: Application) =>
+  interviewers[(at + Number(job.id)) % interviewers.length];
 
-function drawInterview({ body, go, live }: Sheet, job: Job) {
+function drawInterview({ body, go }: Sheet, job: Job) {
   add(body, "h2", "", "Interview for " + job.title + " (" + job.id + ")");
-  const page = add(body, "div", "sheet interview"),
+  const page = add(body, "div", "sheet"),
     entry = funds.held?.applied?.[job.id];
   if (!entry || entry.score !== undefined) return go("interviews");
   facts(page, [
     ["Organization:", job.org],
     ["Interview Method:", "Online"],
-    ["Questions:", String(interviewLength)],
-    ["Time for each answer:", Math.round(answerTime(job) / 1000) + " seconds"],
+    ["Interviewer:", interviewer(job, entry)],
+    ["Length:", "1 minute"],
   ]);
-  action(page, "Start Interview", begin);
+  action(page, "Join Interview", () => go("call " + job.id));
+}
 
-  function begin() {
-    const questions = interviewFor(job.field, interviewLength);
-    let at = 0,
-      score = 0,
-      ends = 0,
-      answered = false;
-    // Someone who leaves the interview keeps the answers so far.
-    const watch = setInterval(() => {
-      if (!live() || !panel.open) return finish();
-      if (answered) return;
-      const left = Math.max(0, ends - performance.now());
-      clock.style.width = (100 * left) / answerTime(job) + "%";
-      if (!left) answer();
-    }, 100);
-    page.replaceChildren();
-    const count = add(page, "p", "count"),
-      clock = add(add(page, "div", "clock"), "i"),
-      text = add(page, "h3"),
-      figure = add(page, "pre"),
-      choices = add(page, "div", "choices");
-    ask();
-
-    function ask() {
-      const question = questions[at];
-      answered = false;
-      ends = performance.now() + answerTime(job);
-      count.textContent = "Question " + (at + 1) + " of " + questions.length;
-      text.textContent = question.text;
-      figure.textContent = question.figure ?? "";
-      figure.hidden = !question.figure;
-      choices.replaceChildren();
-      for (const option of question.options) {
-        const button = action(choices, option, () => answer(button), "");
-      }
-    }
-    function answer(chosen?: HTMLButtonElement) {
-      if (answered) return;
-      answered = true;
-      const right = chosen?.textContent === questions[at].answer;
-      score += Number(right);
-      tone(right ? 780 : 220, 0.14, 0.03);
-      for (const el of choices.querySelectorAll("button")) {
-        el.disabled = true;
-        if (el.textContent === questions[at].answer) el.className = "right";
-        else if (el === chosen) el.className = "wrong";
-      }
-      setTimeout(() => {
-        if (!live() || !panel.open) return;
-        if (++at < questions.length) ask();
-        else finish();
-      }, reviewTime);
-    }
-    async function finish() {
-      clearInterval(watch);
-      page.replaceChildren();
-      add(page, "p", "", "Saving your interview");
-      const saved = await accepted(funds.interview(job.id, score));
-      if (!live()) return;
-      page.replaceChildren();
-      add(page, "h3", "", score + " of " + questions.length + " right");
-      if (saved) action(page, "Go to Rankings", () => go("rankings"));
-      else action(page, "Go to Interviews", () => go("interviews"));
-    }
-  }
+function drawCall(root: HTMLElement, job: Job, go: Go, live: () => boolean) {
+  const entry = funds.held?.applied?.[job.id];
+  if (!entry || entry.score !== undefined) return go("interviews");
+  root.classList.add("call");
+  joinCall(root, job, interviewer(job, entry), live, (saved) =>
+    go(saved ? "rankings" : "interviews"),
+  );
 }
 
 const notes: Record<number, string> = {
   0: "Thanks so much for taking the time to interview with us! We encourage you to apply to our postings again next term.",
   1: "Great interview. We would love to have you on the team!",
   2: "You were one of our top candidates.",
-  4: "",
 };
 
 function rankChoice(cell: HTMLElement, id: string) {
@@ -393,7 +329,8 @@ function drawRankings(sheet: Sheet) {
   const rules = add(add(page, "div", "rules"), "ul");
   for (const rule of [
     'All positions must be ranked (leave none as "Pending")',
-    "The lowest sum of both rankings makes the match",
+    "An Offer that you rank 1 is a match",
+    "A Ranked job may or may not match",
     "Saving ends the cycle and withdraws your other applications",
   ])
     add(rules, "li", "", rule);
@@ -409,9 +346,8 @@ function drawRankings(sheet: Sheet) {
     "My Ranking",
   ]);
   const ranked: string[] = [];
-  for (const [id, { score }] of list) {
+  for (const [id, { rank: given = 0 }] of list) {
     const job = jobs.get(id)!,
-      given = employerRank(score),
       row = add(rows, "tr"),
       name = add(row, "td");
     jobLink(name, "(" + id + ") " + job.title, job, go);
@@ -505,11 +441,13 @@ function drawRecord(sheet: Sheet) {
 export function drawWorks({ root, live }: Drawn, visit: Visit, query = "") {
   const [view, id] = query.split(" "),
     job = jobs.get(id);
+  const go: Go = (to = "") => visit("works", to);
+  if (view === "call" && job && funds.held)
+    return drawCall(root, job, go, live);
   const bar = add(root, "header");
   add(bar, "strong", "", "WaterlooWorks");
   const mark = add(bar, "div", "mark");
   mark.innerHTML = crest + "<span><small>UNIVERSITY OF</small>WATERLOO</span>";
-  const go: Go = (to = "") => visit("works", to);
   const columns = add(root, "div", "columns"),
     side = add(columns, "nav", "side"),
     body = add(columns, "div", "body");

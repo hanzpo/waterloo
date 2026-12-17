@@ -18,6 +18,7 @@ import type { Application, WorkTerm } from "./coop.ts";
 import type { Trip } from "./gigs.ts";
 import {
   applyLimit,
+  employerRank,
   interviewLength,
   interviewTime,
   jobs,
@@ -239,7 +240,14 @@ function interview(
   return {
     profile: {
       ...profile,
-      applied: { ...applied, [job]: { ...entry, score } },
+      applied: {
+        ...applied,
+        [job]: {
+          ...entry,
+          score,
+          rank: employerRank(score, jobs.get(job)!, Math.random()),
+        },
+      },
     },
     item: job,
   };
@@ -254,7 +262,7 @@ function rank(
   const { applied = {}, ...rest } = profile;
   if (!Object.values(applied).some(({ score }) => score !== undefined))
     return { error: "Do an interview first" };
-  const job = matchJob(applied, Object(ranks), now);
+  const job = matchJob(applied, Object(ranks), Math.random);
   return {
     profile: job ? { ...rest, term: { job, at: now, paid: 0 } } : rest,
     item: job,
