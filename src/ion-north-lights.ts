@@ -227,7 +227,7 @@ function gantry(b: Build, lights: MeshBasicMaterial[]) {
 }
 
 export function northLamps(
-  world: World | Build,
+  world: Build,
   bars: {
     bearinger: number[][];
     northfield: number[][];
@@ -239,7 +239,7 @@ export function northLamps(
   const level = () => 0;
   const gates = {
     bearinger: crossingEquipment(
-      world as Build,
+      world,
       [680.14, -1465.06, -0.63695, 25, 18, null!, 0.094],
       [
         [-7.02, 5.73, 5.69],
@@ -252,7 +252,7 @@ export function northLamps(
       level,
     ),
     trail: crossingEquipment(
-      world as Build,
+      world,
       [746.9, -1552.4, -0.695, 6, 24, null!, -0.81],
       [
         [-11.59, -2.71, 5.02],
@@ -261,7 +261,7 @@ export function northLamps(
       level,
     ),
     oldAlbert: crossingEquipment(
-      world as Build,
+      world,
       [926.97, -1726.3, -0.87983, 8, 14, null!, 0.88],
       [
         [-6.94, 3.57, 5.45],
@@ -270,7 +270,7 @@ export function northLamps(
       level,
     ),
     northfield: crossingEquipment(
-      world as Build,
+      world,
       [...northfield.point(-38.75), northfield.angle, 23, 28],
       [
         [-12.01, 10.06, 4.09],
@@ -281,7 +281,7 @@ export function northLamps(
       3,
     ),
   };
-  gantry(world as Build, gates.northfield.lights);
+  gantry(world, gates.northfield.lights);
   const researchNorth = island(world, [
     [-3.98, -6.95],
     [-3.98, 6.95],
@@ -289,7 +289,7 @@ export function northLamps(
   const researchSouth = island(world, [[83.86, -6.95]]);
   const arms = Object.entries(gates);
   const roads = (["colby", "king", "mall"] as const).map(
-    (name) => [name, junction(world as Build, bars[name])] as const,
+    (name) => [name, junction(world, bars[name])] as const,
   );
   return (
     states: Record<string, Site>,

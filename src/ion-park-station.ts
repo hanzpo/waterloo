@@ -1,5 +1,4 @@
 import type { Build } from "./build.ts";
-import type { World } from "./world.ts";
 import type { MeshBasicMaterial, MeshStandardMaterial } from "three";
 import {
   parkPoint as at,
@@ -225,7 +224,7 @@ export function parkTrees(trees: number[][]) {
 }
 
 export function parkScenery(
-  b: World | Build,
+  b: Build,
   t: Record<string, MeshStandardMaterial>,
   mesh: MeshBasicMaterial,
   routeDiagram: (
@@ -233,14 +232,14 @@ export function parkScenery(
     index: number,
   ) => (g: CanvasRenderingContext2D, w: number, h: number) => void,
 ) {
-  furniture(b as Build, routeDiagram);
+  furniture(b, routeDiagram);
   // prettier-ignore
   for (const [start,end,r] of [
     [-93.6,-24.59,6.925],[-92.3,-25.86,-6.81],
     [2.55,78.119,6.971],[1.23,77.928,-6.753],
     [87.12,121.44,-6.683],[87.03,118.14,7.037]
-  ]) fence(b as Build,mesh,start,end,r);
-  parkPaving(b as Build, t);
+  ]) fence(b,mesh,start,end,r);
+  parkPaving(b, t);
 }
 
 // Work in the island coordinates. The road crosses at a skew, with a
