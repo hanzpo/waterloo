@@ -74,8 +74,8 @@ function plan(y: number) {
     span(a, end);
   }
   return {
-    x: (...a: number[]) => wall("x", ...(a as [number, number, number])),
-    z: (...a: number[]) => wall("z", ...(a as [number, number, number])),
+    x: (...a: [number, number, number, number?]) => wall("x", ...a),
+    z: (...a: [number, number, number, number?]) => wall("z", ...a),
   };
 }
 {
