@@ -54,10 +54,7 @@ export function shell(
   return sides;
 }
 
-export function deck(
-  g: FrontageMesh,
-  [height, points]: [number, number[][]],
-) {
+export function deck(g: FrontageMesh, [height, points]: [number, number[][]]) {
   g.cap(
     points.map(([r, s]) => point(r, s)),
     height,

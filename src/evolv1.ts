@@ -310,18 +310,22 @@ function roof(mesh: FrontageMesh) {
     y: number,
     h: number,
   ) {
-    const rim = ([
-      [l, t],
-      [l, b],
-      [r, b],
-      [r, t],
-    ] satisfies [number, number][]).map((p) => at(...p));
-    const inner = ([
-      [l + 0.2, t + 0.2],
-      [l + 0.2, b - 0.2],
-      [r - 0.2, b - 0.2],
-      [r - 0.2, t + 0.2],
-    ] satisfies [number, number][]).map((p) => at(...p));
+    const rim = (
+      [
+        [l, t],
+        [l, b],
+        [r, b],
+        [r, t],
+      ] satisfies [number, number][]
+    ).map((p) => at(...p));
+    const inner = (
+      [
+        [l + 0.2, t + 0.2],
+        [l + 0.2, b - 0.2],
+        [r - 0.2, b - 0.2],
+        [r - 0.2, t + 0.2],
+      ] satisfies [number, number][]
+    ).map((p) => at(...p));
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
       mesh.quad(rim[i], rim[j], inner[j], inner[i], h, h, 0xe0e3e0);

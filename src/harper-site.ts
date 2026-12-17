@@ -84,9 +84,9 @@ export const harperRows = [
 
 export function harperParking(colors: number[]) {
   const groups = [0, 1].map((type): { type: number; poses: number[][] } => ({
-  type,
-  poses: [],
-}));
+    type,
+    poses: [],
+  }));
   let n = 0;
   function park(u: number, v: number, angle: number) {
     const [x, z] = harper.point(u, v);

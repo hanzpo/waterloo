@@ -492,12 +492,7 @@ function roofs(mesh: ReturnType<typeof harperMesh>) {
       b = courtyard[i];
     const f = mesh.face(a, b);
     f.bays(0.03, 3.54, 2, ["reading", "office"]);
-    f.bays(
-      3.54,
-      [branch(...a), branch(...b)],
-      2,
-      "sky",
-    );
+    f.bays(3.54, [branch(...a), branch(...b)], 2, "sky");
   }
 }
 

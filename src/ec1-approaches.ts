@@ -32,12 +32,7 @@ function connect(
   treads = 0,
 ) {
   sections.push({
-    p: [
-      a[0],
-      a[1],
-      b[1],
-      b[0],
-    ],
+    p: [a[0], a[1], b[1], b[0]],
     rail,
     treads,
   });

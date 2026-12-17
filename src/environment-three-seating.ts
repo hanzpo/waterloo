@@ -239,8 +239,8 @@ export interface Meeting {
   chairs?: Entry[];
 }
 
-export const meetings = [
-  { room: 3403, y: t, z: 290.656, ends: [1] } as Meeting,
+export const meetings: Meeting[] = [
+  { room: 3403, y: t, z: 290.656, ends: [1] },
   { room: 3401, y: t, z: 295.484, ends: [1, -1] },
   { room: 4407, y: f, z: 289.879, ends: [] },
   { room: 4403, y: f, z: 293.169, ends: [] },

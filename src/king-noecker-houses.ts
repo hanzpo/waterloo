@@ -112,18 +112,12 @@ export function marshall(
 ) {
   const k = site(m, king);
   if (number === 172) {
-    const rect: [number, number, number, number] = [2.94, -129.41, 10.29, -118.71];
+    const rect: [number, number, number, number] = [
+      2.94, -129.41, 10.29, -118.71,
+    ];
     const face = wing(k, rect, 5.46, "siding", "sash", 1, 0xd0c7b9)[1];
     front(face, 172, 5.46, "siding", "sash", 7.51, 3.14, 0xd0c7b9);
-    k.pitch(
-      ...rect,
-      5.46,
-      8.11,
-      -4.98,
-      0x8e8a87,
-      0xe7dcce,
-      0.19,
-    );
+    k.pitch(...rect, 5.46, 8.11, -4.98, 0x8e8a87, 0xe7dcce, 0.19);
     k.block(
       10.29,
       -129.38,
@@ -263,15 +257,7 @@ export function sophia(m: FrontageMesh, detail: FrontageMesh, number: number) {
       f.panel(w - 2.37, w, 0.68, 5.79, "brick");
     } else f.bays(0, w, 0.68, 5.79, i === 0 ? 2 : 4, 1, "arches");
   });
-  k.pitch(
-    ...rect,
-    5.79,
-    9.59,
-    -7.22,
-    0xc0c2b8,
-    0x967564,
-    0.17,
-  );
+  k.pitch(...rect, 5.79, 9.59, -7.22, 0xc0c2b8, 0x967564, 0.17);
   const entry = k.rect(-0.59, 11.34, 2.59, 15.83);
   const drum = k.sides(entry, -0.09, 7.74, "brick", undefined, true, 0, 1);
   const f = drum[1];
@@ -402,15 +388,7 @@ export function homes(m: FrontageMesh, detail: FrontageMesh, number: number) {
     const rect: [number, number, number, number] = [4.38, 11.46, 15.76, 19.92];
     const f = wing(k, rect, 5.68, "siding", "sash", 1, 0xc1b7a9)[1];
     front(f, 150, 5.68, "siding", "sash", 5.87, 3.11, 0xc1b7a9);
-    k.pitch(
-      ...rect,
-      5.68,
-      8.61,
-      5.75,
-      0x938e90,
-      0xd0ae91,
-      0.22,
-    );
+    k.pitch(...rect, 5.68, 8.61, 5.75, 0x938e90, 0xd0ae91, 0.22);
     porch(m, f, 4.36, 7.78, 1.86, 3.18, "siding");
     k.block(
       8.04,
@@ -469,15 +447,7 @@ export function homes(m: FrontageMesh, detail: FrontageMesh, number: number) {
     ];
     const n = wing(k, north, 6.61, "brick", "rustPair", 1)[1];
     front(n, 140, 6.61, "brick", "rustPair", 5.97, 3.21);
-    k.pitch(
-      ...north,
-      6.61,
-      8.26,
-      -3.88,
-      0xaf9990,
-      bone,
-      0.13,
-    );
+    k.pitch(...north, 6.61, 8.26, -3.88, 0xaf9990, bone, 0.13);
     const mid = k.sides(
       k.rect(...middle),
       -0.11,
@@ -496,15 +466,7 @@ export function homes(m: FrontageMesh, detail: FrontageMesh, number: number) {
     f.box(0.57, 7.23, 3.15, 3.57, 0, 1.51, "metal");
     f.bays(0, f.length, 0.49, 3.15, 2, 1, "rustPair");
     f.bays(0, f.length, 3.15, 6.54, 2, 1, "rustPair");
-    k.pitch(
-      ...south,
-      6.54,
-      9.97,
-      6.24,
-      0x93837e,
-      bone,
-      0.21,
-    );
+    k.pitch(...south, 6.54, 9.97, 6.24, 0x93837e, bone, 0.21);
     k.block(13.35, 53.58, 15.9, 56.07, 8.06, 8.87, "louver");
   }
 }

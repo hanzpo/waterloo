@@ -188,28 +188,12 @@ const sizes: Record<string, [number, number]> = {
 };
 function row(part: string, u: number, angle: number, stations: number[]) {
   for (const v of stations)
-    place(
-      aerobic,
-      part,
-      u,
-      cardio,
-      v,
-      angle,
-      ...sizes[part],
-    );
+    place(aerobic, part, u, cardio, v, angle, ...sizes[part]);
 }
 // The manual treadmills in the Warrior Zone face the glass above
 // the home bench. Leave a clear path between them and the free weights.
 for (const v of [-8.05, -6.63, -5.21, -3.79])
-  place(
-    aerobic,
-    "SDrive",
-    25.47,
-    galleryLevel,
-    v,
-    east,
-    ...sizes.SDrive,
-  );
+  place(aerobic, "SDrive", 25.47, galleryLevel, v, east, ...sizes.SDrive);
 // Frames facing the SLC windows and their staggered boarding space.
 // The central strip below the four skylights stays clear.
 row(

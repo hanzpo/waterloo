@@ -32,11 +32,7 @@ export function kingNorthPavement(x: number, z: number) {
     !!lots &&
     lots.some(
       ([l, r, a, b, ring]) =>
-        x >= l &&
-        x <= r &&
-        z >= a &&
-        z <= b &&
-        onPlan(x, z, ring),
+        x >= l && x <= r && z >= a && z <= b && onPlan(x, z, ring),
     )
   );
 }
