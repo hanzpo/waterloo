@@ -1,6 +1,6 @@
 import type { Point } from "./types.ts";
 import type { Landing } from "./mc-grid.ts";
-import type { McRoom, McSeat } from "./mc-room.ts";
+import type { BenchRoom, McSeat, SeminarRoom, TableRoom } from "./mc-room.ts";
 // Teaching rooms round the MC courtyard. Centre lines and jambs from
 // the December 2023 plan. The east stairs are at the top of the drawing.
 
@@ -8,6 +8,9 @@ import { mcGrid, mcRoom, fifth, sixth, westLandings } from "./mc-grid.ts";
 const PI = Math.PI;
 const left = -PI / 2,
   right = PI / 2;
+
+// The rooms before the floor height is set.
+type Unplaced<R = SeminarRoom> = R extends SeminarRoom ? Omit<R, "y"> : never;
 
 // Number of chairs along each edge of the rectangular table, clockwise
 // from the front. The two study tables have individual chairs drawn.
@@ -18,7 +21,7 @@ const boardroom = {
   depth: 8.119,
   annex: [2.729, 4.258, 5.217, 8.119],
   table: [0.087, 4.095, 1.715, 4.786, 2, 7, 2, 7],
-};
+} satisfies Unplaced;
 const pureMath = [
   {
     number: "5403",
@@ -34,7 +37,7 @@ const pureMath = [
     depth: 12.234,
     table: [0, 5.87, 1.084, 7.913, 1, 11, 1, 11],
   },
-];
+] satisfies Unplaced[];
 const maths = [
   {
     number: "5417",
@@ -66,8 +69,9 @@ const maths = [
   },
 ];
 
-export const tutte = {
+export const tutte: BenchRoom = {
   number: "5501",
+  y: fifth,
   frame: mcRoom(-28.028, 0.395, right),
   width: 12.246,
   depth: 11.347,
@@ -82,7 +86,7 @@ export const tutte = {
     [8.064, 3],
   ],
   benches: [2.311, 5.554, 8.807],
-} as McRoom & { rows: number[][]; benches: number[] };
+};
 const commons = [
   {
     number: "5437",
@@ -100,15 +104,12 @@ const commons = [
     depth: 3.822,
     table: [0, 1.965, 2.254, 1.031, 3, 1, 3, 1],
   },
-];
-export const fifthClasses: McRoom[] = (
-  [boardroom, ...pureMath, ...maths, tutte, ...commons] satisfies Omit<
-    McRoom,
-    "y"
-  >[]
+] satisfies Unplaced[];
+export const fifthClasses: SeminarRoom[] = (
+  [boardroom, ...pureMath, ...maths, tutte, ...commons] satisfies Unplaced[]
 ).map((r) => Object.assign(r, { y: fifth }));
 
-export function seminarSeats(r: McRoom) {
+export function seminarSeats(r: TableRoom | BenchRoom) {
   const seats: McSeat[] = [];
   function chair(
     u: number,
@@ -132,8 +133,8 @@ export function seminarSeats(r: McRoom) {
     if (stand) seat.approach = [...r.frame.point(...stand), r.y];
     seats.push(seat);
   }
-  if (r === tutte) {
-    for (const [v, n] of r.rows as number[][]) {
+  if (r.benches) {
+    for (const [v, n] of r.rows) {
       for (const side of [-1, 1])
         for (let j = 0; j < n; j++) {
           const u = side * (0.964 + j * 0.789);
@@ -143,13 +144,13 @@ export function seminarSeats(r: McRoom) {
           chair(u, v, PI, stand);
         }
     }
-    for (const z of r.benches!)
+    for (const z of r.benches)
       for (const offset of [-0.833, -0.278, 0.278, 0.833]) {
         const v = z + offset;
         chair(-5.691, v, right, [-4.891, v], true);
       }
   } else {
-    const [cx, cz, w, d, n, e, s, a] = r.table!;
+    const [cx, cz, w, d, n, e, s, a] = r.table;
     const l = cx - w / 2,
       near = cz - d / 2,
       far = cz + d / 2;
@@ -226,7 +227,7 @@ fifthDoors.push(westLandings[1]);
 // MC 06, May 2023. The 6029 desks sit between two side aisles at
 // the rear doors, while 6460 has a group of three either side of
 // a central passage. 6483 faces across the short dimension.
-export const sixthClasses: McRoom[] = (
+export const sixthClasses: SeminarRoom[] = (
   [
     {
       number: "6029",
@@ -284,7 +285,7 @@ export const sixthClasses: McRoom[] = (
       table: [0.366, 2.858, 0.768, 2.42, 0, 2, 1, 2],
       pieces: 2,
     },
-  ] satisfies Omit<McRoom, "y">[]
+  ] satisfies Unplaced[]
 ).map((r) => Object.assign(r, { y: sixth }));
 export const sixthHeads = seminarHeads(sixth, [
   ["6029", "6835", -37.518, 7.005, left, 1.071, 1, -1],

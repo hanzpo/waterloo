@@ -1,4 +1,4 @@
-import type { LabRoom, McRoom, RunRoom } from "./mc-room.ts";
+import type { LabRoom, RunRoom } from "./mc-room.ts";
 // MC 04. Dimensions in the orientation of the Facilities drawing. In
 // each teaching room z runs from the chalkboard towards the rear wall.
 import type { Landing } from "./mc-grid.ts";
@@ -72,7 +72,10 @@ const runs45 = [
   [13.726, 0.99, 3.59, 4],
 ];
 
-export const steppedFourth: RunRoom[] = [
+// The fourth-floor rooms have ceiling panels in a grid.
+export type FourthRoom = RunRoom & { lights: number[][] };
+
+export const steppedFourth: FourthRoom[] = [
   {
     number: "4021",
     y: fourth,
@@ -155,7 +158,7 @@ function mobile(
   rows: number[],
   banks: number[][],
   lights: number[][],
-): RunRoom {
+): FourthRoom {
   return {
     number,
     y: fourth,
@@ -380,8 +383,8 @@ export const fourthDoors: Landing[] = fourthHeads.map((d) => {
   const [x, z] = mcGrid.point(d.x, d.z);
   return { ...d, x, z, angle: d.angle + mcGrid.angle };
 });
-export const treadHeight = (room: McRoom, z: number) =>
-  room.breaks ? room.breaks.filter((v) => v <= z).length * room.rise! : 0;
+export const treadHeight = (room: RunRoom, z: number) =>
+  room.breaks ? room.breaks.filter((v) => v <= z).length * room.rise : 0;
 export function fourthGrade(x: number, z: number) {
   const [u, v] = mcGrid.local(x, z);
   // Three treads lead up from 4126. Three more rise from 4129 to the
@@ -398,7 +401,7 @@ export function fourthGrade(x: number, z: number) {
     if (Math.abs(i) > room.width / 2 || j < 0 || j > room.depth) continue;
     let y = fourth;
     for (const at of room.breaks)
-      y += room.rise! * Math.max(0, Math.min(1, (j - at) / 0.231 + 0.5));
+      y += room.rise * Math.max(0, Math.min(1, (j - at) / 0.231 + 0.5));
     return y;
   }
   return fourth;
