@@ -5,7 +5,7 @@ import shapely as geo
 
 import lots
 from homes import mixed
-from network import SKIP
+from network import SKIP, middle
 from pave import MEDIAN, STREET, WALK, YARD
 from place import box, key_of, neighbours, origin
 from shapes import GRID, clean, combine, lines, meet, minus, opened, plus, polygons, solid, valid
@@ -43,6 +43,23 @@ def trim(shape, width=.12):
     return meet(opened(shape, width / 2), shape)
 
 
+def between_lanes(town, spot):
+    """The one-way street with lanes on both sides of a spot, unless a two-way street has its centre there."""
+    found = None
+    for i in town.paint.index.query(spot, predicate="dwithin", distance=12):
+        edge = town.net.all[i]
+        p = edge.profile
+        s, off = edge.path.locate(np.array([spot.x, spot.y]))
+        if p.round or not .5 < s < edge.path.length - .5:
+            continue
+        half = p.lanes * p.lane / 2
+        if not p.oneway and abs(off - middle(p)) < 1.6:
+            return None
+        if p.oneway and p.lanes > 1 and -half + .6 < off < half - .6:
+            found = edge
+    return found
+
+
 def yellow_errors(town, key):
     """Surveyed yellow paint between lanes that drive the same way."""
     at = origin(key)
@@ -52,16 +69,10 @@ def yellow_errors(town, key):
         shape = geo.Polygon(np.array(ring).reshape(-1, 2) * GRID + at).buffer(0)
         if shape.is_empty:
             continue
-        spot = shape.representative_point()
-        edge = town.net.all[town.paint.index.query_nearest(spot)[0]]
-        p = edge.profile
-        if not p.oneway or p.round:
-            continue
-        s, off = edge.path.locate(np.array([spot.x, spot.y]))
-        if not -p.left + 1 < off < p.right - .6:
-            continue
-        gone.append(i)
-        fixed.append((edge, shape))
+        edge = between_lanes(town, shape.representative_point())
+        if edge:
+            gone.append(i)
+            fixed.append((edge, shape))
     merged = {}
     for edge, shape in fixed:
         merged.setdefault(id(edge), (edge, []))[1].append(shape)
@@ -144,7 +155,8 @@ def build(town, key):
         if rows:
             tile["ground"][str(kind)] = rows
     if key in SKIP:
-        return {"ways": []}
+        gone, fixes = yellow_errors(town, key)
+        return {"ways": [], "wrong": gone, "paint": [[style, *encode_line(points, at)] for style, points in fixes]}
     drives = []
     parked = geo.Polygon()
     homes = town.homes

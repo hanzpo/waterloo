@@ -271,6 +271,8 @@ class Paint:
                 self.line(edge, c, YELLOW)
         if p.marked and not stub:
             self.lanes(edge, p, half, c)
+        if edge.divided and p.marked and not (p.speed >= 70 or p.kind == 0):
+            self.line(edge, -max(half + .05, p.left - .3), YELLOW, edge.cut[0], length - edge.cut[1])
         fast = p.speed >= 70 and p.kind <= 3 and p.marked
         if fast or p.kind == 0:
             first = len(self.lines)
