@@ -29,12 +29,14 @@ export function service(b: Build, world: World, building = "SLC") {
         w,
         face,
       );
-      const box = [
-        [-w / 2, -2.551],
-        [w / 2, -2.551],
-        [w / 2, 0.496],
-        [-w / 2, 0.496],
-      ].map((q) => point(...(q as [number])));
+      const box = (
+        [
+          [-w / 2, -2.551],
+          [w / 2, -2.551],
+          [w / 2, 0.496],
+          [-w / 2, 0.496],
+        ] satisfies [number, number][]
+      ).map((q) => point(...q));
       box.forEach((p, i) => b.walls.add(p, box[(i + 1) % 4]));
     }
     const [x, z] = union.point(...point(0, front));

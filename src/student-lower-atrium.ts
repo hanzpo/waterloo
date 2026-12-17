@@ -418,7 +418,7 @@ function studyLounge(b: Build) {
     [12.113, -34.622],
     [14.937, -33.86],
   ];
-  const back = [14.471, -44.528],
+  const back: [number, number] = [14.471, -44.528],
     end = [19.377, -39.786];
   fixedLight(b, [7.737, -37.833], d.left, whiteMetal, 1, 0.317);
   for (let i = 1; i < front.length; i++)
@@ -436,7 +436,7 @@ function studyLounge(b: Build) {
   plaque(b, x, 1.481, z, d.angle, "0134", "Student\nLounge");
   // Keep the back alcove, upholstery and soffit in the same rotated
   // frame. The room sign in the UW gallery identifies 0134.
-  const room = axes(...(back as [number, number]), -0.769);
+  const room = axes(...back, -0.769);
   const { point } = room;
   const set = (
     u: number,

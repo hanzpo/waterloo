@@ -200,7 +200,7 @@ export function southRing(b: Build) {
 
 function stopFlag(
   b: Build,
-  flag: number[],
+  flag: [number, number],
   side: number,
   id: string,
   routes: string,
@@ -209,7 +209,7 @@ function stopFlag(
 ) {
   panelH(
     b,
-    ...(flag as [number, number]),
+    ...flag,
     height,
     0.485,
     0.916,
@@ -239,13 +239,13 @@ function stopFlag(
 }
 function restrictionPlate(
   b: Build,
-  restriction: number[],
+  restriction: [number, number],
   side: number,
   height: number,
 ) {
   panelH(
     b,
-    ...(restriction as [number, number]),
+    ...restriction,
     height,
     0.368,
     0.679,
@@ -273,8 +273,10 @@ function restrictionPlate(
 }
 function avenueStop(b: Build, east = false) {
   const side = (east ? -1 : 1) * Math.PI * 0.5;
-  const flag = east ? [149.792, 89.148] : [42.914, 61.467];
-  const restriction = east ? [117.452, 88.529] : [44.211, 61.768];
+  const flag: [number, number] = east ? [149.792, 89.148] : [42.914, 61.467];
+  const restriction: [number, number] = east
+    ? [117.452, 88.529]
+    : [44.211, 61.768];
   stopFlag(
     b,
     flag,

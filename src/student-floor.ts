@@ -442,7 +442,7 @@ export const studentDoors = (
     ),
   ...(door.banks === 2 ? { post: 0.092 } : {}),
 }));
-const l = (...xz: number[]) => union.local(...(xz as [number, number]));
+const l = (...xz: [number, number]) => union.local(...xz);
 const northHalf = [
   [-20.18, -34.724],
   l(-63.06, -144.96),
