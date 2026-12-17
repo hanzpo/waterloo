@@ -1,10 +1,26 @@
 .label header strong {
   font-size: 20px;
 }
-.site.label .rule {
-  margin: 0 0 18px;
-  color: inherit;
-  font-size: 18px;
+.label .jobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.computer .label .job {
+  padding: 22px 20px;
+  background: #2b4a8f;
+  color: white;
+  text-align: left;
+}
+.computer .label .job:hover {
+  outline: 3px solid #1b2226;
+}
+.label .job :is(strong, span) {
+  display: block;
+}
+.label .job strong {
+  font-size: 24px;
+  font-weight: 700;
 }
 .label .sum {
   margin: 0 0 14px;
@@ -12,18 +28,110 @@
   font-size: 52px;
   font-weight: 700;
 }
-.label .scan {
-  display: block;
-  width: min(100%, calc((100dvh - 260px) * 44 / 26));
-  margin: 0 auto;
-  cursor: crosshair;
-  touch-action: none;
-}
 .label .bar {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-top: 14px;
+  margin: 14px 0;
   font-size: 18px;
+}
+.computer .label .pick {
+  padding: 10px 22px;
+  border: 3px solid transparent;
+  background: #e6e9eb;
+  font-weight: 600;
+}
+.computer .label .pick[aria-pressed="true"] {
+  border-color: #1b2226;
+}
+.label .pick.cow::before,
+.label .pick.calf::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border: 3px solid var(--tint);
+}
+.label .cow {
+  --tint: #ffd137;
+}
+.label .calf {
+  --tint: #34c3f0;
+}
+.label .photo {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+.label .photo img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 300px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.label .photo i {
+  position: absolute;
+  border: 3px solid var(--tint);
+  pointer-events: none;
+}
+.label .photo i.right {
+  border-color: #5fd07a;
+}
+.label .photo i.wrong {
+  border-color: #f0604d;
+}
+.label .photo i.missed {
+  border-style: dashed;
+  border-color: white;
+}
+.site.label .prompt {
+  margin: 0 0 16px;
+  color: inherit;
+  font-size: 19px;
+  font-weight: 600;
+}
+.label .sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+.label .answer {
+  border: 3px solid #d3d8db;
+}
+.label .answer.right {
+  border-color: #5fd07a;
+}
+.label .answer.wrong {
+  border-color: #f0604d;
+}
+.label .answer strong {
+  display: block;
+  padding: 8px 12px;
+  background: #eef0f1;
+}
+.label pre {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  font:
+    14px/1.5 Menlo,
+    Consolas,
+    monospace;
+}
+.label pre span {
+  display: block;
+}
+.label pre .bug {
+  background: #fbd9d4;
+}
+.site.label .why {
+  margin: 0;
+  color: inherit;
+  font-size: 17px;
+  text-align: center;
 }

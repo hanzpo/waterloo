@@ -98,7 +98,7 @@ function finder(
 
 const sites: [name: Name, className: string, title: string, about: string][] = [
   ["works", "works", "WaterlooWorks", "Find a co-op job"],
-  ["label", "label", "Honk Data", "Label scans for pay"],
+  ["label", "label", "Honk Data", "Label data for pay"],
   ["bank", "bank", "WatCard", "Balance and payments"],
   ["shops", "shops", "Waterloo Eats", "Food and shops near you"],
   ["study", "study", "Study spots", "Earn " + dollars(studyPay) + " each time"],

@@ -1,184 +1,273 @@
 import type { Drawn, Visit } from "./computer-pages.ts";
-import type { Box, Scan } from "./scan.ts";
-import { game } from "./game.ts";
+import { codePairs } from "./code-pairs.ts";
+import { cowPhotos, type Cow, type CowKind } from "./cow-photos.ts";
+import { asset } from "./asset.ts";
 import { labelLimit, labelPay } from "./gigs.ts";
+import { shuffled } from "./interview-questions.ts";
 import { accepted, funds } from "./my-account.ts";
 import { add, dollars } from "./page.ts";
-import { grade, makeScans, scanHeight, scanWidth } from "./scan.ts";
 import { tone } from "./tones.ts";
 import "./labelling.css";
 
-const batch = 5,
-  density = 24,
-  smallest = 0.8;
+type Box = Cow["box"];
+interface Drawing {
+  kind: CowKind;
+  box: Box;
+}
+const photoBatch = 5,
+  codeBatch = 6,
+  // A right pick of code is worth this many boxes.
+  codeWorth = 2,
+  goodFit = 0.5,
+  smallest = 0.02;
+const kinds: [CowKind, string][] = [
+  ["cow", "Big cow"],
+  ["calf", "Baby cow"],
+];
+
+const area = ({ x0, y0, x1, y1 }: Box) =>
+  Math.max(0, x1 - x0) * Math.max(0, y1 - y0);
+function overlap(a: Box, b: Box) {
+  const both = area({
+    x0: Math.max(a.x0, b.x0),
+    y0: Math.max(a.y0, b.y0),
+    x1: Math.min(a.x1, b.x1),
+    y1: Math.min(a.y1, b.y1),
+  });
+  return both / (area(a) + area(b) - both || 1);
+}
+// Each box finds at most one animal of its own kind.
+function grade(drawn: Drawing[], cows: Cow[]) {
+  const right = new Set<Drawing>(),
+    found = new Set<Cow>();
+  for (const cow of cows)
+    for (const box of drawn)
+      if (
+        !right.has(box) &&
+        box.kind === cow.kind &&
+        overlap(box.box, cow.box) >= goodFit
+      ) {
+        right.add(box);
+        found.add(cow);
+        break;
+      }
+  return { right, found, score: Math.max(0, 2 * right.size - drawn.length) };
+}
 
 export function drawLabel({ root, live }: Drawn, visit: Visit) {
   const head = add(root, "header");
   add(head, "h1", "", "Honk Data");
   const count = add(head, "strong"),
     body = add(root, "section");
+  let total = 0;
   intro();
 
-  function button(text: string, run: () => unknown) {
-    const el = add(body, "button", "main", text);
+  function button(parent: HTMLElement, text: string, run: () => unknown) {
+    const el = add(parent, "button", "main", text);
     el.onclick = run;
     return el;
   }
 
   function intro() {
-    add(
-      body,
-      "p",
-      "rule",
-      "Drag a box around each car. " +
+    const jobs = add(body, "div", "jobs");
+    const job = (title: string, about: string, run: () => void) => {
+      const el = add(jobs, "button", "job");
+      add(el, "strong", "", title);
+      add(el, "span", "", about);
+      el.onclick = run;
+    };
+    job(
+      "Cow boxes",
+      "Box each big cow and baby cow. " +
         dollars(labelPay) +
-        " for each right box, less for each wrong one.",
+        " for each right box, less for each wrong one",
+      () => photos(shuffled(cowPhotos).slice(0, photoBatch)),
     );
-    button("Start batch", () => {
-      const { fleet, walls } = game.world,
-        scans = makeScans(fleet.cars, walls, batch);
-      if (scans.length) work(scans);
-      else {
-        body.replaceChildren();
-        add(body, "p", "rule", "No scans are ready. Try again later.");
-      }
-    });
+    job(
+      "Code review",
+      "Pick the answer with no bug. " +
+        dollars(labelPay * codeWorth) +
+        " for each right pick",
+      () => reviews(shuffled(codePairs).slice(0, codeBatch)),
+    );
   }
 
-  function work(scans: Scan[]) {
-    let at = 0,
-      total = 0;
+  function photos(list: typeof cowPhotos) {
+    let at = 0;
     next();
 
     function next() {
-      const { points, cars } = scans[at],
-        boxes: Box[] = [];
-      let draft: Box | undefined, checked: ReturnType<typeof grade> | undefined;
-      count.textContent = "Scan " + (at + 1) + " of " + scans.length;
+      const { file, cows } = list[at],
+        boxes: Drawing[] = [];
+      let kind: CowKind = "cow",
+        draft: Drawing | undefined,
+        checked: ReturnType<typeof grade> | undefined;
+      count.textContent = "Photo " + (at + 1) + " of " + list.length;
       body.replaceChildren();
-      const canvas = add(body, "canvas", "scan"),
-        g = canvas.getContext("2d")!,
+      const tools = add(body, "div", "bar"),
+        picks = kinds.map(([id, label]) => {
+          const el = add(tools, "button", "pick " + id, label);
+          el.onclick = () => {
+            kind = id;
+            picks.forEach(
+              (pick, i) => (pick.ariaPressed = String(kinds[i][0] === id)),
+            );
+          };
+          el.ariaPressed = String(id === kind);
+          return el;
+        });
+      const frame = add(body, "div", "photo"),
+        image = add(frame, "img"),
+        layer = add(frame, "div"),
         bar = add(body, "div", "bar");
-      canvas.width = scanWidth * density;
-      canvas.height = scanHeight * density;
+      image.src = asset("/cows/" + file + ".webp");
+      image.alt = "";
+      image.draggable = false;
 
-      const outline = (box: Box, colour: string, dash: number[] = []) => {
-        g.strokeStyle = colour;
-        g.lineWidth = 3;
-        g.setLineDash(dash);
-        g.strokeRect(
-          box.x0 * density,
-          box.y0 * density,
-          (box.x1 - box.x0) * density,
-          (box.y1 - box.y0) * density,
-        );
+      const outline = (box: Box, className: string) => {
+        const el = add(layer, "i", className);
+        el.style.left = box.x0 * 100 + "%";
+        el.style.top = box.y0 * 100 + "%";
+        el.style.width = (box.x1 - box.x0) * 100 + "%";
+        el.style.height = (box.y1 - box.y0) * 100 + "%";
       };
       function draw() {
-        g.fillStyle = "#0d1114";
-        g.fillRect(0, 0, canvas.width, canvas.height);
-        g.fillStyle = "#b9d7e6";
-        for (let i = 0; i < points.length; i += 2)
-          g.fillRect(
-            points[i] * density - 1,
-            points[i + 1] * density - 1,
-            2.4,
-            2.4,
-          );
+        layer.replaceChildren();
         for (const box of boxes)
           outline(
-            box,
-            !checked
-              ? "#ffd137"
-              : checked.right.has(box)
-                ? "#5fd07a"
-                : "#f0604d",
+            box.box,
+            box.kind +
+              (!checked ? "" : checked.right.has(box) ? " right" : " wrong"),
           );
-        if (draft) outline(draft, "#ffd137");
+        if (draft) outline(draft.box, draft.kind);
         if (checked)
-          for (const car of cars)
-            if (!checked.found.has(car)) outline(car, "#ffffff", [10, 8]);
+          for (const cow of cows)
+            if (!checked.found.has(cow)) outline(cow.box, cow.kind + " missed");
         undo.disabled = !boxes.length || !!checked;
       }
       const spot = (e: PointerEvent) => {
-        const view = canvas.getBoundingClientRect();
+        const view = frame.getBoundingClientRect();
         return [
-          ((e.clientX - view.left) / view.width) * scanWidth,
-          ((e.clientY - view.top) / view.height) * scanHeight,
-        ].map((v, i) => Math.min(i ? scanHeight : scanWidth, Math.max(0, v)));
+          (e.clientX - view.left) / view.width,
+          (e.clientY - view.top) / view.height,
+        ].map((v) => Math.min(1, Math.max(0, v)));
       };
       let from: number[] | undefined;
-      canvas.onpointerdown = (e) => {
+      frame.onpointerdown = (e) => {
         if (checked || e.button) return;
-        canvas.setPointerCapture(e.pointerId);
+        frame.setPointerCapture(e.pointerId);
         from = spot(e);
       };
-      canvas.onpointermove = (e) => {
+      frame.onpointermove = (e) => {
         if (!from) return;
         const [x, y] = spot(e);
         draft = {
-          x0: Math.min(x, from[0]),
-          y0: Math.min(y, from[1]),
-          x1: Math.max(x, from[0]),
-          y1: Math.max(y, from[1]),
+          kind,
+          box: {
+            x0: Math.min(x, from[0]),
+            y0: Math.min(y, from[1]),
+            x1: Math.max(x, from[0]),
+            y1: Math.max(y, from[1]),
+          },
         };
         draw();
       };
-      canvas.onpointerup = () => {
-        if (
-          draft &&
-          draft.x1 - draft.x0 > smallest &&
-          draft.y1 - draft.y0 > smallest
-        ) {
-          boxes.push(draft);
+      frame.onpointerup = () => {
+        const box = draft?.box;
+        if (box && box.x1 - box.x0 > smallest && box.y1 - box.y0 > smallest) {
+          boxes.push(draft!);
           tone(700, 0.05, 0.02);
         }
         from = draft = undefined;
         draw();
       };
-      canvas.onpointercancel = () => {
+      frame.onpointercancel = () => {
         from = draft = undefined;
         draw();
       };
 
-      const undo = add(bar, "button", "main", "Undo");
-      undo.onclick = () => {
+      const undo = button(bar, "Undo", () => {
         boxes.pop();
         draw();
-      };
-      const submit = add(bar, "button", "main", "Submit");
-      submit.onclick = () => {
+      });
+      const submit = button(bar, "Submit", () => {
         if (!checked) {
-          checked = grade(boxes, cars);
+          checked = grade(boxes, cows);
           total += checked.score;
-          tone(checked.found.size === cars.length ? 780 : 260, 0.15, 0.03);
+          tone(checked.found.size === cows.length ? 780 : 260, 0.15, 0.03);
           result.textContent =
-            checked.found.size + " of " + cars.length + " cars";
-          submit.textContent = at + 1 < scans.length ? "Next" : "Finish";
+            checked.found.size + " of " + cows.length + " found";
+          submit.textContent = at + 1 < list.length ? "Next" : "Finish";
+          tools.hidden = true;
           draw();
-        } else if (++at < scans.length) next();
+        } else if (++at < list.length) next();
         else finish();
-      };
+      });
       const result = add(bar, "strong");
       draw();
     }
+  }
 
-    function finish() {
-      const right = Math.min(total, labelLimit);
-      count.textContent = "";
+  function reviews(list: typeof codePairs) {
+    let at = 0;
+    next();
+
+    function next() {
+      const pair = list[at],
+        goodFirst = Math.random() < 0.5,
+        answers = goodFirst ? [pair.good, pair.bad] : [pair.bad, pair.good];
+      count.textContent = "Task " + (at + 1) + " of " + list.length;
       body.replaceChildren();
-      add(body, "p", "sum", dollars(right * labelPay));
-      if (!right) {
-        button("New batch", () => visit("label"));
-        return;
-      }
-      const collect = button("Collect pay", async () => {
-        collect.disabled = true;
-        const paid = await accepted(funds.label(right));
-        if (!live()) return;
-        if (!paid) return void (collect.disabled = false);
-        tone(880, 0.2, 0.03);
-        visit("label");
+      add(body, "p", "prompt", pair.prompt);
+      const sides = add(body, "div", "sides"),
+        bar = add(body, "div", "bar"),
+        result = add(body, "p", "why");
+      const panes = answers.map((code, i) => {
+        const pane = add(sides, "div", "answer");
+        add(pane, "strong", "", "Response " + "AB"[i]);
+        const pre = add(pane, "pre");
+        code.split("\n").forEach((text) => add(pre, "span", "", text + "\n"));
+        return pane;
       });
+      const choices = answers.map((_, i) =>
+        button(bar, "Response " + "AB"[i] + " is better", () => choose(i)),
+      );
+      function choose(i: number) {
+        const right = (i === 0) === goodFirst,
+          bad = goodFirst ? 1 : 0;
+        if (right) total += codeWorth;
+        tone(right ? 780 : 260, 0.15, 0.03);
+        choices.forEach((el) => el.remove());
+        panes[1 - bad].classList.add("right");
+        panes[bad].classList.add("wrong");
+        panes[bad]
+          .querySelectorAll("span")
+          [pair.line - 1]?.classList.add("bug");
+        result.textContent = (right ? "Right. " : "Wrong. ") + pair.why;
+        button(bar, at + 1 < list.length ? "Next" : "Finish", () =>
+          ++at < list.length ? next() : finish(),
+        );
+      }
     }
+  }
+
+  function finish() {
+    const right = Math.min(total, labelLimit);
+    total = 0;
+    count.textContent = "";
+    body.replaceChildren();
+    add(body, "p", "sum", dollars(right * labelPay));
+    if (!right) {
+      button(body, "New batch", () => visit("label"));
+      return;
+    }
+    const collect = button(body, "Collect pay", async () => {
+      collect.disabled = true;
+      const paid = await accepted(funds.label(right));
+      if (!live()) return;
+      if (!paid) return void (collect.disabled = false);
+      tone(880, 0.2, 0.03);
+      visit("label");
+    });
   }
 }
