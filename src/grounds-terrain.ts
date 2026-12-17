@@ -114,7 +114,7 @@ function bankStrip(b: GroundTarget, eastern: Transect[], residential = false) {
           [a[i], n],
           [c[i], s],
           [c[i - 1], s],
-        ] as [number[], number][]
+        ] satisfies [number[], number][]
       ).map(([[x, y], z]) => [x, y - 0.018, z]);
       const bank =
         !residential && i > 6 && i <= 11 && s >= -161.08 && s <= -42.18;

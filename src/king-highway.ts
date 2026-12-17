@@ -108,7 +108,7 @@ const west = direction(-1, north, [
 for (const [side, { main, ramp, entry, span }] of [
   [1, east],
   [-1, west],
-] as [number, ReturnType<typeof direction>][]) {
+] satisfies [number, ReturnType<typeof direction>][]) {
   const verge = [...ramp.slice(0, -1), ...span.slice(0, 3)];
   const foot = ([x, z]: number[]): [number, number, number] => [
     Math.sign(x) * 20 + 0.3178 * z,

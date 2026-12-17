@@ -172,7 +172,7 @@ function westHall(b: Build) {
     [-40.954, -1.827, S, "1661"],
     [-31.258, 10.808, E, "1606"],
     [-29.583, 26.613, W, "1653"],
-  ] as [number, number, number, string][])
+  ] satisfies [number, number, number, string][])
     sign(b, u, cafe + 2.758, v, a, name, 0.974);
   // Orientation plaques face the long sightline down 1651.
   sign(b, -30.426, 2.622, 29.428, N, "Stair K     ↓", 1.165);
@@ -305,7 +305,7 @@ function below(b: Build) {
     ["0618", -11.743, 20.106, S],
     ["0607", -11.535, 25.85, E],
     ["0620", -9.692, 23.278, W],
-  ] as [string, number, number, number][])
+  ] satisfies [string, number, number, number][])
     office(b, u, passage, v, a, label, 0.927);
   sign(b, -16.349, passage + 2.041, 21.294, S, "0608", 1.008);
   sign(b, -8.734, cafe + 2.537, 22.579, S, "1620  •  Lift", 1.059);

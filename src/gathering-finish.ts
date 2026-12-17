@@ -99,63 +99,63 @@ export function gatheringFinish(
     return;
   }
   const finishes: Record<string, [string, number, number, number, number]> = {
-    "Pale yellow cedar": ["cedar", 0.739, 0.69, 0.659, 0.393] as [
+    "Pale yellow cedar": ["cedar", 0.739, 0.69, 0.659, 0.393] satisfies [
       string,
       number,
       number,
       number,
       number,
     ],
-    "Cedar soffit": ["cedar", 0.766, 0.562, 0.423, 0.365] as [
+    "Cedar soffit": ["cedar", 0.766, 0.562, 0.423, 0.365] satisfies [
       string,
       number,
       number,
       number,
       number,
     ],
-    "Cedar chevron": ["cedar", 0.926, 0.786, 0.595, 0.369] as [
+    "Cedar chevron": ["cedar", 0.926, 0.786, 0.595, 0.369] satisfies [
       string,
       number,
       number,
       number,
       number,
     ],
-    "Crushed clay": ["pebbled", 2.809, 1.149, 0.814, 0.75] as [
+    "Crushed clay": ["pebbled", 2.809, 1.149, 0.814, 0.75] satisfies [
       string,
       number,
       number,
       number,
       number,
     ],
-    "Mulched beds": ["humus", 0.767, 0.621, 0.549, 0.734] as [
+    "Mulched beds": ["humus", 0.767, 0.621, 0.549, 0.734] satisfies [
       string,
       number,
       number,
       number,
       number,
     ],
-    "Granite screenings": ["pebbled", 1.981, 1.935, 1.765, 0.76] as [
+    "Granite screenings": ["pebbled", 1.981, 1.935, 1.765, 0.76] satisfies [
       string,
       number,
       number,
       number,
       number,
     ],
-    "Circle asphalt": ["road", 1.238, 1.202, 1.159, 0.475] as [
+    "Circle asphalt": ["road", 1.238, 1.202, 1.159, 0.475] satisfies [
       string,
       number,
       number,
       number,
       number,
     ],
-    "Precast pads": ["pebbled", 1.984, 1.938, 2.053, 0.272] as [
+    "Precast pads": ["pebbled", 1.984, 1.938, 2.053, 0.272] satisfies [
       string,
       number,
       number,
       number,
       number,
     ],
-    Gneiss: ["pebbled", 2.135, 2.262, 2.414, 0.962] as [
+    Gneiss: ["pebbled", 2.135, 2.262, 2.414, 0.962] satisfies [
       string,
       number,
       number,

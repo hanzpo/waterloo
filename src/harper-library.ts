@@ -282,7 +282,7 @@ function south(mesh: ReturnType<typeof harperMesh>) {
     [[-35.5, 73], [-35.5, 70.3], "hall"],
     [[-35.5, 70.3], [-28.94, 70.3], "parking"],
     [[-28.94, 70.3], [-28.94, 73], "hall"],
-  ] as [number[], number[], string][]) {
+  ] satisfies [number[], number[], string][]) {
     mesh.wall(a, b, -0.025, 3.17, skin);
     mesh.edge(a, b);
   }

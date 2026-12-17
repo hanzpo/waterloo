@@ -50,7 +50,7 @@ function frame(
       (u - x) * dx + (v - z) * dz,
       (u - x) * dz - (v - z) * dx,
     ],
-  } as Frame;
+  } satisfies Frame;
 }
 
 export const research = frame(

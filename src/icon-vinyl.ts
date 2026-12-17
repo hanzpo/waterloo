@@ -38,12 +38,12 @@ function clinic(g: CanvasRenderingContext2D, right: boolean) {
         [48, 95, 28, "#865377"],
         [124, 79, 37, "#416777"],
         [197, 91, 29, "#967241"],
-      ] as [number, number, number, string][])
+      ] satisfies [number, number, number, string][])
     : ([
         [45, 59, 28, "#a64b4d"],
         [120, 69, 33, "#516d83"],
         [190, 62, 26, "#737841"],
-      ] as [number, number, number, string][]);
+      ] satisfies [number, number, number, string][]);
   for (const [i, [x, y, radius, colour]] of badges.entries()) {
     g.save();
     g.translate(x, y);

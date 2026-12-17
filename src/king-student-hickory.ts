@@ -230,7 +230,7 @@ function westFront(g: FrontageMesh, ring: number[][]) {
   for (const [x, sign] of [
     [5.1, "gc"],
     [12.35, "tut"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     f.panel(x - 1.84, x + 1.84, 5.87, 6.56, sign, 0.05);
     f.panel(x - 1.44, x + 1.44, 0, 2.95, "kingShop", 0.06);
   }

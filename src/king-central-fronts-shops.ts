@@ -244,7 +244,7 @@ export function kentucky(
   for (const [face, n] of [
     [patio, 6],
     [courtyard, 4],
-  ] as [Frontage, number][]) {
+  ] satisfies [Frontage, number][]) {
     for (let i = 0; i < n; i++) {
       const dx = face.length / n;
       face.panel(

@@ -65,7 +65,7 @@ function hardware() {
       [248, 192, 144, "#df9468"],
       [101, 225, 132, "#302b47"],
       [218, 237, 155, "#213551"],
-    ] as [number, number, number, string][]) {
+    ] satisfies [number, number, number, string][]) {
       g.beginPath();
       g.arc(x, y, r, 0, 2 * Math.PI);
       g.fillStyle = c;

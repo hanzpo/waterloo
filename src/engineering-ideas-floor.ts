@@ -85,7 +85,7 @@ for (const [id, l, r, lo, hinge, other, offset] of [
   ["2458", -0.076, 4.305, 0.174, 1, null, 0],
   ["2456", 4.305, 7.271, 5.979, -1, 5.996, -0.249],
   ["2454", 7.271, 10.231, 8.936, -1, 7.473, 0.263],
-] as [string, number, number, number, number, number | null, number][]) {
+] satisfies [string, number, number, number, number, number | null, number][]) {
   const width = 1.058;
   entry(id, lo + width / 2, 17.752, width, pi, hinge, -1);
   if (other !== null)

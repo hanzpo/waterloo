@@ -86,7 +86,7 @@ function auditorium(
     id,
     n,
     frame: roomFrame(908, plan.v, "PSE", n),
-    banks: [] as {
+    banks: [] satisfies {
       row: number;
       y: number;
       seats: { px: number; pz: number; yaw: number }[];

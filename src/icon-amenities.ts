@@ -185,7 +185,7 @@ function envelope(b: Deck) {
     [-23.8848, 1, "timber"],
     [-5.9712, 1, "ash"],
     [5.9712, -1, "ash"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     const f = b.frame(x, 0, side * quarter);
     for (const [l, r] of [
       [-8.815, -3.197],

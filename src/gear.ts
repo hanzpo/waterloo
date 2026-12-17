@@ -397,7 +397,7 @@ function headphones(
           [0.125, 0],
         ],
       ],
-    ] as [number, number[][]][]) {
+    ] satisfies [number, number[][]][]) {
       add(
         shell(low ? 10 : 24, rings.length, (j, a): [number, number, number] => {
           const [d, r] = rings[j];

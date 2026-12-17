@@ -156,7 +156,7 @@ for (const [u, y, v, a, type] of [
   [32.291, middle, -13.319, 0.11, "FlatBench"],
   [31.831, cardio, 15.418, back - 0.147, "FlatBench"],
   [34.413, cardio, 15.326, back + 0.082, "InclineBench"],
-] as [number, number, number, number, string][])
+] satisfies [number, number, number, number, string][])
   place(strength, type, u, y, v, a, 0.575, 1.287);
 
 for (const [u, y, a, indices, part] of [
@@ -172,7 +172,7 @@ for (const [u, y, a, indices, part] of [
   [31.491, middle, west, [-6.056, 4.868, 10.734], "LegExtension"],
   [25.161, cardio, east, [-8.789, -6.816, -3.31, 9.314, 11.174], "ChestPress"],
   [25.08, cardio, east, [-1.13, 4.596, 6.474, 14.194], "LegExtension"],
-] as [number, number, number, number[], string][])
+] satisfies [number, number, number, number[], string][])
   for (const v of indices) place(strength, part, u, y, v, a, 1.271, 1.018);
 
 const sizes: Record<string, number[]> = {

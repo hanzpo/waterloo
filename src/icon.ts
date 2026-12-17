@@ -31,7 +31,7 @@ function tenants(b: Build) {
   for (const [u, text] of [
     [-59.305, "NORTH TOWER"],
     [58.095, "SOUTH TOWER"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     sign(
       u,
       3.577,

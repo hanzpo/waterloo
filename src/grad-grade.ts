@@ -20,7 +20,7 @@ export function graduateGround(
     [hill, paving],
     [wrightCourt, northPath],
     [southBanks[0], knoll],
-  ] as [ReturnType<typeof surveySurface>, number[][][][]][]) {
+  ] satisfies [ReturnType<typeof surveySurface>, number[][][][]][]) {
     for (const [ring, ...holes] of paths)
       grid.draw(b, ring, t.path, holes, 0.021);
   }

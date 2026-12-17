@@ -237,11 +237,11 @@ function directions(b: Build) {
     [-65.705, "E3    •    EIT    ↑", "LIBRARY    ↑"],
     [-52.174, "2835    •    2836    ↑", "2820    •    MAIN HALL"],
     [-36.59, "2835    •    E3    ↑", "2820   •   2808"],
-  ] as [number, string, string][]) {
+  ] satisfies [number, string, string][]) {
     for (const [side, text] of [
       [-1, north],
       [1, south],
-    ] as [number, string | number][]) {
+    ] satisfies [number, string | number][]) {
       const panel = b.sign(
         233.117,
         6.818,
@@ -286,11 +286,11 @@ function directions(b: Build) {
     [188.712, "2106", "2107"],
     [190.978, null, "2105"],
     [192.94, "2102", "2103"],
-  ] as [number, string | null, string | null][]) {
+  ] satisfies [number, string | null, string | null][]) {
     for (const [id, z, a] of [
       [even, -149.858, PI],
       [odd, -151.603, 0],
-    ] as [string | number | null, number, number][]) {
+    ] satisfies [string | number | null, number, number][]) {
       if (id)
         b.sign(x - 0.809, 5.735, z, 0.362, 0.183, a, id as string, "#153552");
     }
@@ -304,7 +304,7 @@ function directions(b: Build) {
     [230.459, -128.544, 1.913, PI / 2, "2301 – 2306"],
     [202.273, -150.638, 1.871, -PI / 2, "2310 – 2326"],
     [230.459, -150.638, 1.871, PI / 2, "2310 – 2326"],
-  ] as [number, number, number, number, string][]) {
+  ] satisfies [number, number, number, number, string][]) {
     const y = x < 157 ? 8.19 : 6.967;
     b.box(x, y, z, w, 0.323, 0.092, steel, a);
     b.sign(

@@ -55,7 +55,7 @@ function furniture(
         for (const [name, x] of [
           ["ion", 78],
           ["GRT", w - 78],
-        ] as [string, number][]) {
+        ] satisfies [string, number][]) {
           g.strokeText(name, x, 71, 114);
           g.fillText(name, x, 71, 114);
         }
@@ -124,7 +124,7 @@ function furniture(
         side < 0 ? "301   Fairway" : "301   Conestoga",
       ],
       [28.708, 2.71, 0.103, 1.84, 0.215, "ⓘ   Information"],
-    ] as [number, number, number, number, number, string][]) {
+    ] satisfies [number, number, number, number, number, string][]) {
       const [x, z] = at(s, side * r);
       b.sign(
         x,
@@ -177,7 +177,7 @@ function furniture(
     [60.837,60.837,0.069],
     [64.94,65.42,0.312,true],
     [70.81,70.81,0.146,true],
-  ] as [number, number, number, boolean?][]) platform.add(at(lo),at(hi),r,!low);
+  ] satisfies [number, number, number, boolean?][]) platform.add(at(lo),at(hi),r,!low);
   b.walls.below(1.72).add(at(12.572, -0.564), at(14.67, -0.564), 0.225, false);
   for (const s of [19.597, 23.647])
     platform.add(at(s, -1.036), at(s, 1.036), 0.031);

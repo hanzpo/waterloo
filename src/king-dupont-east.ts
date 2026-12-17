@@ -69,7 +69,7 @@ function pitch(
   for (const [x, m, y] of [
     [b, r, c],
     [d, l, a],
-  ] as [Point, number[], Point][]) {
+  ] satisfies [Point, number[], Point][]) {
     g.wall(x, m, eave, [peak, eave + 0.001], skin);
     g.wall(m, y, eave, [eave + 0.001, peak], skin);
   }
@@ -465,7 +465,7 @@ function comics(g: FrontageMesh, path: GroundSheet) {
   for (const [face, l, r] of [
     [f, 12.26, f.length],
     [side, 0, 5.23],
-  ] as [Frontage, number, number][]) {
+  ] satisfies [Frontage, number, number][]) {
     face.bays(l, r, -0.035, 2.78, 2, 1, "tiled", 0.026);
     face.panel(l, r, 2.78, 3.71, "bead", 0.045, 0xb9a79c);
     frontShop(face, l + 0.12, r - 0.16, 2.78, 0.65, "comics", wood);
@@ -493,7 +493,7 @@ function comics(g: FrontageMesh, path: GroundSheet) {
     [corner, [2.05]],
     [side, [2.34, 5.37, 8.41, 11.4, 14.37, 17.44]],
     [rear, [2.19, 5.58, 8.96]],
-  ] as [Frontage, number[]][]) {
+  ] satisfies [Frontage, number[]][]) {
     for (const x of row) {
       glazing(face, x, face === corner ? 1.68 : 0.98, 4.66, 2.37, "pale");
       glazing(face, x, 1.04, 9.074, 1.92, "pale");
@@ -506,7 +506,7 @@ function comics(g: FrontageMesh, path: GroundSheet) {
     [f, 15.3, f.length],
     [side, 0, 5.27],
     [side, 8.08, 13.51],
-  ] as [Frontage, number, number][]) {
+  ] satisfies [Frontage, number, number][]) {
     const t = l > 7 && face === side ? 2.33 : h;
     face.box(l, r, t - 0.126, t, 0, 0.98, iron);
     face.stop(l, r, 0.937, 0.042, t - 0.125, t + 1);

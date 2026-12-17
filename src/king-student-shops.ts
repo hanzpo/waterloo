@@ -339,7 +339,7 @@ export function kingGallery(
   for (const [x, a] of [
     [0, ring[3]],
     [w, ring[2]],
-  ] as [number, number[]][]) {
+  ] satisfies [number, number[]][]) {
     g.collision(a, f.point(x, rail));
     g.wall(
       ...((x ? [f.point(x, rail), a] : [a, f.point(x, rail)]) as [

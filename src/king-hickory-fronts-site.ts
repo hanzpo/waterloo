@@ -274,7 +274,7 @@ export function kingConstruction(group: Object3D, edges: Edge[]) {
     [34.62, 61.24, 2, 0.71, "wrap"],
     [39.9, 83.24, 2, 1.14, "wrap"],
     [41.82, 84.67, 2, 1.52, "tarp"],
-  ] as [number, number, number, number, string][]) {
+  ] satisfies [number, number, number, number, string][]) {
     for (let i = 0; i < n; i++)
       slab(g, u, v + i * 1.34, 1.19, 1.13, h, skin, skin);
   }

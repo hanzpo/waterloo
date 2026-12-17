@@ -27,7 +27,7 @@ function cleaners(kit: ReturnType<typeof frontage>) {
   for (const [face, a, b] of [
     [second, 18.61, 25.83],
     [east, 0.25, 5.94],
-  ] as [Frontage, number, number][]) {
+  ] satisfies [Frontage, number, number][]) {
     face.box(a, b, 3.41, 4.16, 0, 0.31, "cleaners", 0x43434b);
     const strip = fine.face(face.point(a), face.point(b));
     strip.box(-0.04, b - a + 0.04, 4.165, 4.218, 0, 0.34, 0x60595a);

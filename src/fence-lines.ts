@@ -53,7 +53,7 @@ export function fenceLines() {
     ["lester", lester, "board"],
     ["society", societyRear, "board"],
     ["icon-0", icon[0], "steel"],
-  ] as [string, number[][], string][])
+  ] satisfies [string, number[][], string][])
     bays(line).forEach(([a, c], i) => lines.set(name + "-" + i, [a, c, kind]));
   return lines;
 }

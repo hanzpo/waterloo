@@ -86,7 +86,7 @@ for (const [room, y, west, east, ends] of [
     ],
     -41.91,
   ],
-] as [number, number, number, number[][], number][]) {
+] satisfies [number, number, number, number[][], number][]) {
   // The side access to each seminar cuts the east leg of the U.
   const dt = (ends - west) / east.length;
   for (const side of [-1, 1]) {

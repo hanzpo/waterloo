@@ -265,7 +265,7 @@ function pitch(
   for (const [l, r, apex, side] of [
     [a, b, near, f],
     [c, d, far, g.face(p(w, -depth), p(0, -depth))],
-  ] as [Point, Point, Point, Frontage][]) {
+  ] satisfies [Point, Point, Point, Frontage][]) {
     const left = side.point(0),
       right = side.point(w),
       centre = side.point(x);

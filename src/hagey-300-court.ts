@@ -123,7 +123,7 @@ function foundationSign(f: Frontage) {
     [-29.7, "tenant"],
     [-27.42, 0xa3aaad],
     [-25.14, "huawei"],
-  ] as [number, string | number][])
+  ] satisfies [number, string | number][])
     f.box(x - 0.88, x + 0.88, 1.02, 3.61, 24.76, 24.97, skin, 0x818889, true);
   f.stop(-31.52, -22.6, 24.6, 0.36, 0, 3.61);
   f.stop(-22.56, -15.29, 24.57, 0.26, 0, 1.62);

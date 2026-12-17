@@ -571,7 +571,7 @@ export function marketDay(
     [25.81, false, 3],
     [45.82, false, 4],
     [49.17, false, 6],
-  ] as [number, boolean, number][])
+  ] satisfies [number, boolean, number][])
     kiosk(mesh, south, -31.57, v, 3, bake, kind);
 
   // The white split tents and the coloured pop-ups leave the measured cross aisles clear.
@@ -660,7 +660,7 @@ export function marketDay(
   for (const [batch, v] of [
     [south, 1],
     [north, -79],
-  ] as [MarketMesh, number][]) {
+  ] satisfies [MarketMesh, number][]) {
     const displays = batch.finish("St. Jacobs market goods")!;
     const [x, z] = marketPoint(-70, v);
     details.push((p, phone) => {

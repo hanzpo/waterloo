@@ -78,7 +78,7 @@ function signs(b: Build) {
   for (const [y, left, right] of [
     [first, "HUMAN RESOURCES", "GAMES INSTITUTE"],
     [second, "WORK-INTEGRATED LEARNING", "ADVANCEMENT"],
-  ] as [number, string, string][]) {
+  ] satisfies [number, string, string][]) {
     sign(
       775,
       347.14,
@@ -104,7 +104,7 @@ function signs(b: Build) {
   for (const [u, v, key, type] of [
     [628, 396.96, "1004", "OHD TRAINING"],
     [547, 323.06, "1023", "HR TRAINING"],
-  ] as [number, number, string, string][]) {
+  ] satisfies [number, number, string, string][]) {
     sign(
       u,
       v,

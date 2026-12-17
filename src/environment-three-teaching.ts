@@ -311,7 +311,7 @@ function fittedLights(b: Build) {
     [15.004, [-98.191], [289.411, 292.634, 295.951]],
     [9.998, [-86.942], [289.915, 294.706]],
     [15.004, [-86.942], [289.915, 294.706]],
-  ] as [number, number[], number[]][])
+  ] satisfies [number, number[], number[]][])
     for (const x of xs)
       for (const z of zs) {
         b.box(x, y - 0.074, z, 1.332, 0.053, 0.389, 0x808787);

@@ -467,7 +467,7 @@ function portrait(b: Build, x: number, i: number) {
           ["#a39b90", "#ded6c0", "#6f665c", "#e3d9ca", -0.069],
           ["#635c54", "#585044", "#444039", "#dfd6c9", 0.172],
           ["#7b7468", "#463f39", "#352f29", "#ddd7c9", 0.027],
-        ] as [string, string, string, string, number][]
+        ] satisfies [string, string, string, string, number][]
       ).entries()) {
         g.save();
         g.translate(index * 64, 0);

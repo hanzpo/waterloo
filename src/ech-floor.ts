@@ -163,7 +163,7 @@ export function echWalls(walls: Walls) {
     [0, west],
     [2, east],
     [4, west],
-  ] as [number, number | number[][]][]) {
+  ] satisfies [number, number | number[][]][]) {
     const [[x, , v], , w] = climbs[i];
     const edge = walls.between((hi as number) - 0.39, (hi as number) + 0.919);
     edge.add(echPoint(x - w / 2, v), echPoint(x + w / 2, v), 0.04);

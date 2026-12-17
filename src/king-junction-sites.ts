@@ -39,7 +39,7 @@ export const kingJunctions = {
           [1852.69, -426.52],
           ["E", 1853.32, -432.32, 6.22],
         ],
-      ] as [number | string, number, number?, number?][][],
+      ] satisfies [number | string, number, number?, number?][][],
     },
   ],
   "4_-1": [
@@ -68,7 +68,7 @@ export const kingJunctions = {
           ["S", 1705.49, -20.13, 6.03],
           ["E", 1713.15, -24.58, 6.22],
         ],
-      ] as [number | string, number, number?, number?, null?, boolean?][][],
+      ] satisfies [number | string, number, number?, number?, null?, boolean?][][],
     },
   ],
   "3_1": [
@@ -96,7 +96,7 @@ export const kingJunctions = {
           [1515.07, 570],
           ["S", 1510.62, 568.16, 6.09],
         ],
-      ] as [
+      ] satisfies [
         number | string,
         number,
         number?,
@@ -144,7 +144,7 @@ export const kingJunctions = {
           ["S", 1414.79, 873.8, 6.13, null, false],
           ["E", 1419.77, 870.37, 6.32],
         ],
-      ] as [
+      ] satisfies [
         number | string,
         number,
         number?,
@@ -190,9 +190,9 @@ export const kingJunctions = {
           [1360.23, 1102.64],
           ["E", 1360.48, 1100.42, 3.5, null, "walk"],
         ],
-      ] as [number | string, number, number?, number?, null?, string?][][],
+      ] satisfies [number | string, number, number?, number?, null?, string?][][],
     },
-  ] as [
+  ] satisfies [
     {
       key: string;
       avenue: number;

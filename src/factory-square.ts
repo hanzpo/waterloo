@@ -250,7 +250,7 @@ function court({ course, wall, stop, face }: ReturnType<typeof plans>) {
     [[93.56, 60.05], [93.56, 78.91], eave, "ribs"],
     [[93.56, 78.91], [61.12, 78.91], eave, "ribs"],
     [[61.12, 78.91], [61.12, 42.65], eave, "ribs"],
-  ] as [number[], number[], number, string][];
+  ] satisfies [number[], number[], number, string][];
   for (const [a, b, h, skin] of walls) {
     stop(a, b, h);
     wall(a, b, -0.21, 0.18, 0x999797);

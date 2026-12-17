@@ -45,7 +45,7 @@ export const junior = studyGroup(outreach, outreachSeats, "E7/1327"),
 for (const [group, z, end] of [
   [junior, 11.753, -1],
   [senior, 18.934, 1],
-] as [(typeof mbet)[number], number, number][]) {
+] satisfies [(typeof mbet)[number], number, number][]) {
   group.table(3.594, z, 4.394, 1.226, true, 6, [-1, 1], [-1, 1], "studio");
   group.table(7.062, z, 4.394, 1.226, true, 6, [-1, 1], [-1, 1], "studio");
   for (const s of [-1, 1]) {

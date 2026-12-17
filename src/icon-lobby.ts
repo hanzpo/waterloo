@@ -99,7 +99,7 @@ function reception(b: Interior, x: number) {
       for (const [c, d] of [
         ["#332e2b", 8],
         ["#fff9ef", 0],
-      ] as [string, number][]) {
+      ] satisfies [string, number][]) {
         g.fillStyle = c;
         g.fillText("ICON", w / 2 + d, h * 0.53 + d, w * 0.961);
       }
