@@ -91,9 +91,9 @@ function elevation(mesh: FrontageMesh, trackside: boolean) {
   wall(mesh, p(left), p(-1.65));
   wall(mesh, p(1.65), p(right));
   for (const i of [-1, 1]) {
-    const ends = [p(0.99 * i, 0.68), p(1.65 * i)];
+    const ends: [Point, Point] = [p(0.99 * i, 0.68), p(1.65 * i)];
     if (i < 0) ends.reverse();
-    const cheek = wall(mesh, ...(ends as [Point, Point]));
+    const cheek = wall(mesh, ...ends);
     glazing(
       cheek,
       cheek.length / 2,

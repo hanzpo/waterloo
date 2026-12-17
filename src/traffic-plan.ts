@@ -15,7 +15,7 @@ import { timetable } from "./traffic-timetable.ts";
 
 // The Davis Centre stop: bus centre beside the shelter, with the bay
 // taper inside the painted BUS ONLY lane.
-const busStop = [288.27, -68.53];
+const busStop: [number, number] = [288.27, -68.53];
 
 const roadHalf = 4.2;
 const stuckLimit = 30;
@@ -120,10 +120,10 @@ export function trafficPlan({
   const stops: Berth[] = [];
   function berth(
     id: number,
-    point: number[],
+    point: [number, number],
     [enter, level, leave, end]: number[],
   ) {
-    const site = road.locate(...(point as [number, number]));
+    const site = road.locate(...point);
     if (!site) return;
     stops.push({
       id,
