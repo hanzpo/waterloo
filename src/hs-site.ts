@@ -16,7 +16,7 @@ export function clinicApproach(type: string, p: number[][]) {
   return p;
 }
 
-const { point, angle } = axes(...(plan.datum as [number, number, number]));
+const { point, angle } = axes(...plan.datum);
 
 export function clinicTrees(b: Build, data: Campus) {
   // Fit the existing campus tree to the small island between the paths.

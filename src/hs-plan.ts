@@ -22,4 +22,4 @@ export const plan = {
   ] satisfies HallPlan["climbs"],
   signs: [
   ],
-};
+} satisfies HallPlan;

@@ -156,4 +156,4 @@ export const plan = {
     [49.3438,5.5744,102.2847,1.92,0.19,0.371,"RENISON UNIVERSITY COLLEGE","#225541","#f6f4e8"],
     [49.3438,5.0574,102.2847,1.92,0.787,0.371,"Chapel  ←|The Link  →","#e9e7dd","#295a45"],
   ] satisfies HallPlan["signs"],
-};
+} satisfies HallPlan;

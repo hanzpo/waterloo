@@ -49,7 +49,7 @@ function hall(
   bounds: number[],
   hardware: number,
 ) {
-  const frame = axes(...(plan.datum as [number, number, number]));
+  const frame = axes(...plan.datum);
   const { point, door } = frame;
   const xyz = ([u, y, v]: number[]): [number, number, number] => {
     const [x, z] = point(u, v);

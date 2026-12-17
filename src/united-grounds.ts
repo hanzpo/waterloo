@@ -33,7 +33,7 @@ export function unitedWalk(t: string, p: number[][]) {
   );
 }
 
-const { point } = axes(...(plan.datum as [number, number, number]));
+const { point } = axes(...plan.datum);
 
 // Individual crown peaks from the 2018 laser survey, checked against
 // the later grass and pavilion edges. Omit the old trees under the court.

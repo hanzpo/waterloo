@@ -19,7 +19,7 @@ export interface Frame {
 
 // One affiliated college, in the coordinates of its own drawing.
 export interface HallPlan {
-  datum: number[];
+  datum: [x: number, z: number, angle: number];
   climbs: [from: number[], to: number[], width: number, steps: number][];
   doors: [
     u: number,

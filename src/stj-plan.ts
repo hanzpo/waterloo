@@ -133,4 +133,4 @@ export const plan = {
     [67.9792,-1.1351,-55.6819,2.461,0.447,1.275,"ST. JEROME’S|U N I V E R S I T Y","#eee4d5","#175044"],
     [94.2186,-2.5002,68.2532,1.128,0.317,-0.314,"St. Jerome’s University","#e6ddc9","#333332"],
   ] satisfies HallPlan["signs"],
-};
+} satisfies HallPlan;
