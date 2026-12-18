@@ -6,6 +6,7 @@ import { bringCar, bringing } from "./chauffeur.ts";
 import { stock } from "./car-mods.ts";
 import { funds } from "./my-account.ts";
 import { routeTo } from "./road-route.ts";
+import { ownCars } from "./own-cars.ts";
 import { sparesOf } from "./spare-cars.ts";
 import { notify } from "./toast.ts";
 import { tone } from "./tones.ts";
@@ -117,6 +118,8 @@ export async function summonCar(kind: string) {
   const y = groundY(stop.x, stop.z, p.y + 2) + car.clearance,
     online = game.network.online();
   fleet.dress(car.id, style);
+  ownCars.add(car);
+  myCars.set(kind, car.id);
   if (online)
     game.network.summon(
       [car.id, stop.x, stop.z, stop.angle, y],

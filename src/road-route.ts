@@ -7,7 +7,8 @@ export interface Route {
 }
 type Stop = { x: number; z: number; angle: number };
 type Line = { cls: number; src: number; pts: number[][] };
-type Edge = { a: number; b: number; cls: number };
+// `way` is 1 for one-way from a to b, -1 for one-way from b to a.
+type Edge = { a: number; b: number; cls: number; way?: number };
 interface Graph {
   xs: number[];
   zs: number[];
@@ -29,6 +30,7 @@ const reach = 450,
   approach = 15;
 
 let campus: Line[] = [];
+let oneways: Promise<Map<string, number[][]>> | null = null;
 let index: Promise<{ v: string; tiles: Set<string> }> | null = null;
 const tileRows = new Map<string, Promise<number[][]>>(),
   graphs = new Map<string, Graph>();
@@ -57,6 +59,73 @@ function tileIndex() {
       return { v: "", tiles: new Set<string>() };
     });
   return index;
+}
+
+// One-way street pieces as [x, z, dx, dz] in grid cells of 10 m.
+function oneWays() {
+  oneways ??= fetch(asset("/city/oneway.json"))
+    .then((r) => r.json())
+    .then((lines: number[][]) => {
+      const grid = new Map<string, number[][]>();
+      for (const flat of lines)
+        for (let i = 0; i + 3 < flat.length; i += 2) {
+          const [x, z, u, w] = flat.slice(i, i + 4),
+            d = Math.hypot(u - x, w - z);
+          if (d < 0.01) continue;
+          const piece = [x, z, u, w];
+          const seen = new Set<string>();
+          for (let k = 0; k <= Math.ceil(d / cell); k++) {
+            const t = Math.min(1, (k * cell) / d),
+              key =
+                Math.floor((x + (u - x) * t) / cell) +
+                "," +
+                Math.floor((z + (w - z) * t) / cell);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const list = grid.get(key);
+            if (list) list.push(piece);
+            else grid.set(key, [piece]);
+          }
+        }
+      return grid;
+    })
+    .catch(() => {
+      oneways = null;
+      return new Map<string, number[][]>();
+    });
+  return oneways;
+}
+
+// Which way a road piece may be driven, from the one-way street that runs
+// along it.
+function wayOf(
+  ax: number,
+  az: number,
+  bx: number,
+  bz: number,
+  grid: Map<string, number[][]>,
+) {
+  const mx = (ax + bx) / 2,
+    mz = (az + bz) / 2,
+    l = Math.hypot(bx - ax, bz - az) || 1,
+    fx = (bx - ax) / l,
+    fz = (bz - az) / l;
+  const cx = Math.floor(mx / cell),
+    cz = Math.floor(mz / cell);
+  let best = 0,
+    near = 2;
+  for (let i = cx - 1; i <= cx + 1; i++)
+    for (let j = cz - 1; j <= cz + 1; j++)
+      for (const [x, z, u, w] of grid.get(i + "," + j) ?? []) {
+        const at = project(mx, mz, x, z, u, w),
+          d = Math.hypot(u - x, w - z),
+          dot = (fx * (u - x) + fz * (w - z)) / d;
+        if (at.d < near && Math.abs(dot) > 0.8) {
+          near = at.d;
+          best = Math.sign(dot);
+        }
+      }
+  return best;
 }
 
 function rows(key: string, v: string) {
@@ -111,7 +180,7 @@ function project(
   return { t, x, z, d: Math.hypot(px - x, pz - z) };
 }
 
-function build(lines: Line[]): Graph {
+function build(lines: Line[], ones: Map<string, number[][]>): Graph {
   const xs: number[] = [],
     zs: number[] = [],
     ids = new Map<string, number>();
@@ -228,10 +297,14 @@ function build(lines: Line[]): Graph {
   });
   edges.push(...extra);
   const links: Graph["links"] = Array.from({ length: xs.length }, () => []);
-  for (const { a, b, cls } of edges) {
-    const c = Math.hypot(xs[b] - xs[a], zs[b] - zs[a]) * cost(cls);
-    links[a].push([b, c, cls]);
-    links[b].push([a, c, cls]);
+  // The search runs back from the stop, so a link from b to a is a way to
+  // drive from a to b.
+  for (const edge of edges) {
+    const { a, b, cls } = edge,
+      c = Math.hypot(xs[b] - xs[a], zs[b] - zs[a]) * cost(cls);
+    edge.way = wayOf(xs[a], zs[a], xs[b], zs[b], ones);
+    if (edge.way <= 0) links[a].push([b, c, cls]);
+    if (edge.way >= 0) links[b].push([a, c, cls]);
   }
   return { xs, zs, edges, links };
 }
@@ -243,7 +316,10 @@ async function graphAt(x: number, z: number) {
   const known = graphs.get(id);
   if (known) return known;
   const lines = campus.slice();
-  const loaded = await Promise.all(keys.map((key) => rows(key, v)));
+  const [ones, loaded] = await Promise.all([
+    oneWays(),
+    Promise.all(keys.map((key) => rows(key, v))),
+  ]);
   keys.forEach((key, k) => {
     const [ox, oz] = key.split("_").map((n) => +n * tileSize);
     for (const [cls, ...flat] of loaded[k]) {
@@ -254,7 +330,7 @@ async function graphAt(x: number, z: number) {
       lines.push({ cls, src: 1, pts });
     }
   });
-  const graph = build(lines);
+  const graph = build(lines, ones);
   if (graphs.size > 2) graphs.delete(graphs.keys().next().value!);
   graphs.set(id, graph);
   return graph;
@@ -332,8 +408,8 @@ export async function routeTo(
     zs[target.b] - zs[target.a],
   );
   for (const [id, d] of [
-    [target.a, hit.t * length],
-    [target.b, (1 - hit.t) * length],
+    [target.a, target.way === -1 ? Infinity : hit.t * length],
+    [target.b, target.way === 1 ? Infinity : (1 - hit.t) * length],
   ]) {
     const c = d * cost(target.cls);
     if (c < dist[id]) {
@@ -358,7 +434,7 @@ export async function routeTo(
   let start = -1,
     far = -1;
   for (let i = 0; i < n; i++) {
-    if (dist[i] < 170 || dist[i] > 320) continue;
+    if (dist[i] < 90 || dist[i] > 160) continue;
     const d = Math.hypot(xs[i] - avoid.x, zs[i] - avoid.z);
     if (d > far) {
       far = d;
@@ -368,7 +444,7 @@ export async function routeTo(
   if (start < 0)
     for (let i = 0; i < n; i++)
       if (
-        dist[i] >= 60 &&
+        dist[i] >= 40 &&
         dist[i] !== Infinity &&
         (start < 0 || dist[i] > dist[start])
       )

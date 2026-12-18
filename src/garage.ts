@@ -426,8 +426,10 @@ export function garage(
         on.shunt(car);
       }
     }
-    const own = p?.car;
-    if (own) {
+    // This game decides the crashes of its player's car and of a car that
+    // its driver brings.
+    for (const own of [p?.car, ...brought]) {
+      if (!own) continue;
       for (const set of [active, loose.keys()])
         for (const car of set)
           if (
@@ -436,7 +438,7 @@ export function garage(
             Math.abs(car.z - own.z) < 7
           )
             meet(own, car);
-      damage.feel(own, true);
+      damage.feel(own, own === p?.car);
     }
     for (const car of loose.keys()) damage.feel(car, false);
   }

@@ -10,7 +10,7 @@ import { clamp } from "./scalar.ts";
 import { notify } from "./toast.ts";
 import { tone } from "./tones.ts";
 
-const cruise = 11,
+const cruise = 14,
   slowing = 2.6,
   walkSpeed = 1.35;
 
@@ -117,8 +117,31 @@ function pointAt(t: Trip, s: number) {
   return points[i];
 }
 
-// Follows the lane with a point ahead of the car, and slows for bends and
-// for the stop.
+// How far the car can go before it reaches a vehicle or a person in its
+// path.
+function room(car: Car) {
+  const s = Math.sin(car.angle),
+    c = Math.cos(car.angle);
+  let free = Infinity;
+  const look = (o: { x: number; z: number }, size: number) => {
+    const dx = o.x - car.x,
+      dz = o.z - car.z,
+      along = dx * s + dz * c,
+      across = dz * s - dx * c;
+    if (along <= 0 || along > 40 || Math.abs(across) > 1.2 + size * 0.5) return;
+    free = Math.min(free, along - car.length / 2 - size - 2);
+  };
+  for (const o of game.traffic.obstacles())
+    look(o, ((o as { length?: number }).length ?? 4.5) / 2);
+  for (const other of game.world.fleet.moving())
+    if (other !== car) look(other, other.length / 2);
+  for (const peer of game.network.peers.values()) look(peer, 0.4);
+  look(p, 0.4);
+  return free;
+}
+
+// Follows the lane with a point ahead of the car, and slows for bends, for
+// traffic and for the stop.
 function steerFor(t: Trip) {
   const { car, points, lengths } = t,
     speed = Math.abs(car.velocity ?? 0);
@@ -139,17 +162,20 @@ function steerFor(t: Trip) {
         Math.atan2(ahead.x - car.x, ahead.z - car.z),
       ),
     );
-  const target = Math.min(
-    cruise,
-    Math.max(2.5, cruise - bend * 24),
-    Math.sqrt(2 * slowing * Math.max(0, left - 0.6)),
-  );
+  const clear = room(car),
+    target = Math.min(
+      cruise,
+      Math.max(2.5, cruise - bend * 24),
+      Math.sqrt(2 * slowing * Math.max(0, left - 0.6)),
+      Math.sqrt(2 * 4 * Math.max(0, clear)),
+    );
   return {
     left,
+    waiting: clear < 1,
     input: {
       x: clamp(-angle / limit, -1, 1),
       y: speed < target - 0.3 ? clamp((target - speed) * 0.5, 0.2, 1) : 0,
-      brake: speed > target + 1.2 || left < 0.6,
+      brake: speed > target + 1.2 || left < 0.6 || clear < 0.5,
     },
   };
 }
@@ -164,9 +190,11 @@ export function stepChauffeur(dt: number) {
     { fleet } = game.world;
   t.time += dt;
   if (driver.car === car) {
-    const { left, input } = steerFor(t);
+    game.world.track.ram(car);
+    game.traffic.ram(car);
+    const { left, input, waiting } = steerFor(t);
     const speed = Math.abs(car.velocity ?? 0);
-    t.stuck = speed < 0.4 && left > 2 ? t.stuck + dt : 0;
+    t.stuck = speed < 0.4 && left > 2 && !waiting ? t.stuck + dt : 0;
     if (t.stuck > 5 || t.time > 100) return jump(t);
     if (left > 1.2 || speed > 0.3) return fleet.step(driver, input, dt);
     if (!car.entry) {

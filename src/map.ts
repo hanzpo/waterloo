@@ -16,6 +16,7 @@ import { parkStops, streetStops } from "./map-view.ts";
 import { byId, counterAction, distance, iconTowers, places } from "./places.ts";
 import { campus } from "./session.ts";
 import { scooterGrid } from "./vehicle-grid.ts";
+import { carIcon, carsOut } from "./own-cars.ts";
 
 export type City = ReturnType<typeof city>;
 const radarScale = 1.44,
@@ -119,6 +120,14 @@ export function maps({
       player,
       peers,
     });
+    for (const car of carsOut(player.car)) {
+      g.save();
+      g.translate(car.x, car.z);
+      g.rotate(-car.angle);
+      g.scale(ratio / scale, ratio / scale);
+      carIcon(g, 22);
+      g.restore();
+    }
     g.restore();
   }
 
@@ -168,6 +177,26 @@ export function maps({
     g.scale(1 / radarScale, 1 / radarScale);
     playerArrow(g, [18, 13, 7], { ink: "#141618", width: 5, fill: "#ffca0b" });
     g.restore();
+    // The player's car stays on the edge when it is out of range.
+    const edge = Math.min(w, h) / 2 - 16,
+      c = Math.cos(yaw),
+      s = Math.sin(yaw);
+    for (const car of carsOut(player.car)) {
+      const dx = (car.x - x) * radarScale,
+        dz = (car.z - z) * radarScale;
+      let u = dx * c - dz * s,
+        v = dx * s + dz * c;
+      const d = Math.hypot(u, v);
+      if (d > edge) {
+        u *= edge / d;
+        v *= edge / d;
+      }
+      g.save();
+      g.translate(w / 2 + u, h / 2 + v);
+      g.rotate(yaw - car.angle);
+      carIcon(g, 24);
+      g.restore();
+    }
   }
 
   // Guides the player to a place that another menu chose.

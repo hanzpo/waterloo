@@ -5,6 +5,7 @@ import { boards, game, p } from "./game.ts";
 import { censor } from "./moderation.ts";
 import { isSpare, kindOf } from "./spare-cars.ts";
 import { cancelCar } from "./chauffeur.ts";
+import { ownCars } from "./own-cars.ts";
 import { releasePads } from "./pads.ts";
 import { followVehicle } from "./player-camera.ts";
 import { notify } from "./toast.ts";
@@ -101,6 +102,8 @@ export function styled(id: number, style: number[], yours: boolean) {
   fleet.dress(id, style);
   if (car) car.locked = !yours;
   if (yours) myCars.set(kindOf(id), id);
+  if (car && yours) ownCars.add(car);
+  else if (car) ownCars.delete(car);
 }
 
 // True if this player had to get off.

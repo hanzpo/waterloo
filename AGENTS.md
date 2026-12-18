@@ -84,6 +84,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 
 - Campus map: download the OSM bbox `-80.5535,43.464,-80.535,43.477` to `.refs/osm`, then run `python3 scripts/map.py`.
 - City tiles: use osmium to make `.refs/city.geojsonseq` from the Geofabrik Ontario extract (bbox `-80.625,43.415,-80.465,43.535`), run `node scripts/city.ts .refs/city.geojsonseq`, then run `python3 scripts/city-streets.py`.
+- One-way streets: download the car ways with `oneway` or `junction=roundabout` in the city bbox from Overpass (`out tags geom`) to `.refs/oneway/ways.json`, then run `node scripts/oneway.ts`. The drivers of the game read `public/city/oneway.json`.
 - Outdoor steps: after you change outdoor stairs, run `node --max-old-space-size=12000 scripts/stair-steps.ts`. Cars and walkers stand on the steps in `src/stair-steps.json`.
 - Gig stops: after a street, an entrance or a shop counter moves, run `node --max-old-space-size=12000 scripts/gig-stops.ts`. The server sets fares from `src/gig-stops.json`.
 - Street signs: after you add, move or remove a sign on a thin post, run `node --max-old-space-size=20000 scripts/street-signs.ts`, then `scripts/sign-check.ts` the same way. Cars can knock down only the signs in `src/street-signs.json`.
