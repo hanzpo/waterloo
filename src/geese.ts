@@ -281,7 +281,7 @@ export function geese(
   };
   update.near = (p: Person) =>
     birds.some(
-      (b) => Math.hypot(b.o.position.x - p.x, b.o.position.z - p.z) < 8,
+      (b) => Math.hypot(b.o.position.x - p.x, b.o.position.z - p.z) < 4,
     );
   update.toss = (p: Person) => {
     const o = bread.clone(),
