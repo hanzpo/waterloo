@@ -16,7 +16,7 @@ import {
 } from "./economy.ts";
 import type { Application, WorkTerm } from "./coop.ts";
 import type { Trip } from "./gigs.ts";
-import { carLot } from "./directory.ts";
+import { carLot, carMods } from "./directory.ts";
 import {
   applyLimit,
   cycleGap,
@@ -54,6 +54,8 @@ export interface AccountProfile {
   trip?: Trip;
   labelled?: number;
   cars?: string[];
+  // The choice for each part of carMods, for each car kind.
+  mods?: Record<string, number[]>;
 }
 
 // What the browser sends. It names what the player did, never a price.
@@ -278,6 +280,33 @@ function buyCar(profile: AccountProfile, { item }: Details): Outcome {
   };
 }
 
+// Changes one part of a car. Paying for a car you do not own changes nothing
+// in the world, so only the price is checked.
+function modCar(
+  profile: AccountProfile,
+  { kind, item, count }: Details,
+): Outcome {
+  if (!carLot.some((car) => car.kind === kind))
+    return { error: "That car is not for sale" };
+  const index = carMods.findIndex(({ part }) => part === item),
+    option = carMods[index]?.options[count];
+  if (!option || !Number.isInteger(count))
+    return { error: "That part is not for sale" };
+  const style = carMods.map((_, i) => profile.mods?.[kind]?.[i] ?? 0);
+  if (style[index] === count) return { error: "Your car already has this" };
+  const left = cents(profile.money) - cents(option.cost);
+  if (left < 0) return { error: "Not enough money" };
+  style[index] = count;
+  return {
+    profile: {
+      ...profile,
+      money: left / 100,
+      mods: { ...profile.mods, [kind]: style },
+    },
+    item: [kind, item, option.name].join("/"),
+  };
+}
+
 // The CHEAT setting gives a local test account all of this on each load.
 export function everything(profile: AccountProfile): AccountProfile {
   const { cycle: _, ...rest } = profile;
@@ -394,6 +423,7 @@ const actions = new Map<
   ["rank", rank],
   ["payday", payday],
   ["car", buyCar],
+  ["mod", modCar],
   ["pickup", startTrip],
   ["dropoff", endTrip],
   ["label", label],
@@ -685,6 +715,8 @@ export function wallet(
       purchase({ action: "rank", ranks }),
     payday: () => purchase({ action: "payday" }),
     buyCar: (kind: string) => purchase({ action: "car", item: kind }),
+    modCar: (kind: string, part: string, choice: number) =>
+      purchase({ action: "mod", kind, item: part, count: choice }),
     pickup: (kind: string, from: string, dropoff: string) =>
       send({ action: "pickup", kind, from, dropoff }),
     dropoff: (stars: number) => send({ action: "dropoff", stars }),

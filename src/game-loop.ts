@@ -33,6 +33,7 @@ import { tone } from "./tones.ts";
 import { respawn } from "./travel.ts";
 import { focus, refreshVisibility } from "./visibility.ts";
 import { warmFrame } from "./warm-up.ts";
+import { showChauffeur, stepChauffeur } from "./chauffeur.ts";
 
 type Engine = ReturnType<typeof startEngine>;
 export interface Loop extends Pick<Engine, "light" | "gate" | "hitch"> {
@@ -158,6 +159,7 @@ function step(input: Input) {
   }
   gesture();
   world.fleet.roll(fixed, p);
+  stepChauffeur(fixed);
 }
 
 function readInput(menu: boolean) {
@@ -217,6 +219,7 @@ function act(dt: number) {
   if (afoot) separate(dt);
   drawHealth();
   if (p.car) world.fleet.sync(p.car);
+  showChauffeur(dt);
   if (!network.online()) world.fleet.restock(p);
   footsteps();
   driveNoise(dt);
@@ -239,7 +242,12 @@ function movePeers(dt: number, now: number) {
 function stageCampus(dt: number, now: number) {
   const { world, network, camera, doors, walkers, flock } = game;
   world.fleet.stage(camera.position, now);
-  loop.light.headlights(camera.position, p.car, world.fleet.active, game.traffic);
+  loop.light.headlights(
+    camera.position,
+    p.car,
+    world.fleet.active,
+    game.traffic,
+  );
   driveSmoke(dt);
   creekTime.value = now * 0.001;
   for (const update of loop.halls) update(p);

@@ -4,6 +4,7 @@ import { maxSteer, seatLayout, steeringRotation } from "./car-layout.ts";
 import { mountDoor } from "./car-door.ts";
 import { crushable } from "./car-crush.ts";
 import { wear } from "./car-damage.ts";
+import { fit, type Style } from "./car-mods.ts";
 
 export const bodyPaint = (name: string) => /^paint(_body)?$|body2/.test(name);
 
@@ -116,7 +117,7 @@ export interface Options {
 
 export function createCar(
   model: CarModel,
-  { length, paint }: { length: number; paint: number },
+  { length, paint, style }: { length: number; paint: number; style?: Style },
 ) {
   const root = new T.Group();
   const { center, size } = dimensions(model.scene)!;
@@ -176,6 +177,7 @@ export function createCar(
           mat.depthWrite = false;
           mat.forceSinglePass = true;
         }
+        fit(mat, style);
         materials.set(key, mat);
         if (mat.name === "light_front") headlights.push(mat);
         if (/^light_rear/.test(mat.name)) stops.push(mat);

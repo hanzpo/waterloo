@@ -12,3 +12,5 @@ export const sparesOf = (kind: string) => {
   const first = carCount + spareKinds.indexOf(kind) * sparesEach;
   return Array.from({ length: sparesEach }, (_, i) => first + i);
 };
+export const kindOf = (id: number) =>
+  isSpare(id) ? spareKinds[Math.floor((id - carCount) / sparesEach)] : "";

@@ -5,6 +5,10 @@ import { carReturn, carSight, rideOf, vehicleOf } from "../src/session.ts";
 import { isSpare } from "../src/spare-cars.ts";
 
 const claimTime = 3000;
+// A car that a signed-in player owns stays where they left it for a day.
+const ownedStay = 24 * 3600 * 1000;
+
+export const ownerOf = (peer: Client) => peer.account ?? "guest " + peer.id;
 
 type Vehicle = [
   id: number,
@@ -25,6 +29,8 @@ type Vehicle = [
 export class Vehicles {
   records = new Map<number, Vehicle>();
   dents = new Map<number, number[]>();
+  owners = new Map<number, string>();
+  styles = new Map<number, number[]>();
   declare kv: SyncKvStorage;
   constructor(kv: SyncKvStorage) {
     this.kv = kv;
@@ -32,10 +38,39 @@ export class Vehicles {
       this.records.set(record[0], record);
     for (const [key, list] of kv.list<number[]>({ prefix: "dent:" }))
       this.dents.set(Number(key.slice(5)), list);
+    for (const [key, owner] of kv.list<string>({ prefix: "owner:" }))
+      this.owners.set(Number(key.slice(6)), owner);
+    for (const [key, style] of kv.list<number[]>({ prefix: "style:" }))
+      this.styles.set(Number(key.slice(6)), style);
   }
   clear() {
     this.records.clear();
     this.dents.clear();
+    this.owners.clear();
+    this.styles.clear();
+  }
+  // A player's own car, in their paint and parts.
+  own(id: number, owner: string, style: number[]) {
+    this.owners.set(id, owner);
+    this.styles.set(id, style);
+    this.kv.put("owner:" + id, owner);
+    this.kv.put("style:" + id, style);
+  }
+  lockedFor(id: number, peer: Client) {
+    const owner = this.owners.get(id);
+    return owner !== undefined && owner !== ownerOf(peer);
+  }
+  carsOf(owner: string) {
+    return [...this.owners].filter(([, o]) => o === owner).map(([id]) => id);
+  }
+  // The owned cars, and for this player which are theirs.
+  styled(peer: Client): [number, number[], number][] {
+    const me = ownerOf(peer);
+    return [...this.styles].map(([id, style]) => [
+      id,
+      style,
+      +(this.owners.get(id) === me),
+    ]);
   }
   // A crash moved a car that nobody sits in.
   move(
@@ -60,6 +95,8 @@ export class Vehicles {
     if (!this.records.delete(id)) return false;
     this.kv.delete("car:" + id);
     if (this.dents.delete(id)) this.kv.delete("dent:" + id);
+    if (this.owners.delete(id)) this.kv.delete("owner:" + id);
+    if (this.styles.delete(id)) this.kv.delete("style:" + id);
     return true;
   }
   keep(record: Vehicle) {
@@ -115,8 +152,14 @@ export class Vehicles {
     const riding = new Set(peers.map(({ state }) => rideOf(state)?.code));
     for (const [id, [, x, z, , , at, hx, hz, inside]] of this.records) {
       const seen = inside ? riding.has(inside[0]) : !unseen(x, z),
-        spare = isSpare(id);
-      if (now - at < carReturn * 1000 || seen || (!spare && !unseen(hx, hz)))
+        spare = isSpare(id),
+        owner = this.owners.get(id),
+        stay = owner && !owner.startsWith("guest ") ? ownedStay : 0;
+      if (
+        now - at < Math.max(stay, carReturn * 1000) ||
+        seen ||
+        (!spare && !unseen(hx, hz))
+      )
         continue;
       if (this.taken(id, null, peers, now)) continue;
       let clear = true;

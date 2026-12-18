@@ -310,6 +310,13 @@ export interface Car extends Pose {
   spec?: RareCar;
   // A new car for the phone, which waits out of the world.
   spare?: boolean;
+  // A spare that a player owns: their choice of each mod, the paint it had
+  // before, and the engine power the mods give.
+  style?: number[];
+  stock?: number;
+  tune?: number;
+  // Another player owns it, so only they can drive it.
+  locked?: boolean;
   id: number;
   index: number;
   kind: string;

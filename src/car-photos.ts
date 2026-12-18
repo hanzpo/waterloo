@@ -2,6 +2,7 @@ import * as T from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { carFinish } from "./car-model.ts";
+import { fit, type Style } from "./car-mods.ts";
 
 const models = new Map<string, T.Object3D>();
 const photos = new Map<string, string>();
@@ -15,15 +16,21 @@ export function showroom(list: GLTF[]) {
 
 // A three-quarter view of each car, drawn once with its own small renderer so
 // the game's renderer keeps its state. Cars not loaded yet have no picture.
-export function carPhotos(list: { kind: string; paint: number }[]) {
+type Shot = { kind: string; paint: number; style?: Style };
+const keyOf = ({ kind, style }: Shot) =>
+  style ? kind + "/" + style.join(".") : kind;
+
+export function carPhotos(list: Shot[]) {
   const missing = list.filter(
-    ({ kind }) => !photos.has(kind) && models.has(kind),
+    (shot) => !photos.has(keyOf(shot)) && models.has(shot.kind),
   );
   if (missing.length) shoot(missing);
   return photos;
 }
+// One car in an owner's paint and parts.
+export const carPhoto = (shot: Shot) => carPhotos([shot]).get(keyOf(shot));
 
-function shoot(list: { kind: string; paint: number }[]) {
+function shoot(list: Shot[]) {
   const renderer = new T.WebGLRenderer({
     antialias: true,
     alpha: true,
@@ -41,13 +48,17 @@ function shoot(list: { kind: string; paint: number }[]) {
   sun.position.set(4, 8, 6);
   scene.add(sun);
   const camera = new T.PerspectiveCamera(26, 16 / 9, 0.1, 100);
-  for (const { kind, paint } of list) {
-    const car = models.get(kind)!.clone(),
+  for (const shot of list) {
+    const { kind, paint, style } = shot,
+      car = models.get(kind)!.clone(),
       made: T.Material[] = [];
     car.traverse((o) => {
       const mesh = o as T.Mesh;
       if (!mesh.isMesh) return;
-      const mat = carFinish(mesh.material as T.MeshStandardMaterial, paint);
+      const mat = fit(
+        carFinish(mesh.material as T.MeshStandardMaterial, paint),
+        style,
+      );
       made.push(mat);
       mesh.material = mat;
     });
@@ -60,7 +71,7 @@ function shoot(list: { kind: string; paint: number }[]) {
     camera.position.set(far * 0.62, size.y * 1.25, far * 0.78);
     camera.lookAt(0, size.y * 0.42, 0);
     renderer.render(scene, camera);
-    photos.set(kind, renderer.domElement.toDataURL("image/png"));
+    photos.set(keyOf(shot), renderer.domElement.toDataURL("image/png"));
     scene.remove(car);
     for (const mat of made) mat.dispose();
   }

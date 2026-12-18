@@ -1,9 +1,11 @@
-import type { Car } from "./types.ts";
 import { activity, boards, game, p } from "./game.ts";
-import { carPoint, clearRoad, halfWidth } from "./driving.ts";
 import { groundY } from "./ground-height.ts";
 import { carLot } from "./directory.ts";
-import { call, mine } from "./my-vehicle.ts";
+import { call, mine, myCars } from "./my-vehicle.ts";
+import { bringCar, bringing } from "./chauffeur.ts";
+import { stock } from "./car-mods.ts";
+import { funds } from "./my-account.ts";
+import { routeTo } from "./road-route.ts";
 import { sparesOf } from "./spare-cars.ts";
 import { notify } from "./toast.ts";
 import { tone } from "./tones.ts";
@@ -43,24 +45,6 @@ function open(x: number, z: number) {
 const level = (points: { x: number; z: number }[], y: number, most: number) =>
   points.every(({ x, z }) => Math.abs(groundY(x, z, p.y) - y) < most);
 
-function carSpot(car: Car): Spot | undefined {
-  for (const { x, z, bearing } of around([7, 10, 13, 17, 22, 28]))
-    for (const angle of [bearing + Math.PI / 2, bearing]) {
-      const y = groundY(x, z, p.y),
-        place = { x, z, y, angle, length: car.length },
-        ends = car.length / 2;
-      if (Math.abs(y - p.y) > 1.2) continue;
-      const corners = [-1, 1].flatMap((side) =>
-        [-1, 1].map((end) => carPoint(place, side * halfWidth, end * ends)),
-      );
-      if (
-        level(corners, y, 0.3) &&
-        clearRoad(place, game.world.walls, car.edge)
-      )
-        return { x, z, angle, y: y + car.clearance };
-    }
-}
-
 function bikeSpot(): Spot | undefined {
   const angle = p.angle;
   for (const { x, z } of around([1.6, 2.4, 3.4, 4.6])) {
@@ -96,26 +80,53 @@ function pick(kind: string) {
         car &&
         !car.driver &&
         !car.held &&
+        !car.locked &&
         car.x === car.origin.x &&
         car.z === car.origin.z,
     );
 }
 
-export function summonCar(kind: string) {
+// The player's own car of this kind if it is free, or a new one. A driver
+// brings it along the streets to the nearest curb.
+export async function summonCar(kind: string) {
   const problem = ready();
   if (problem) return notify(problem);
+  if (bringing()) return notify("Your driver is on the way");
   const title = carLot.find((car) => car.kind === kind)!.title.toLowerCase(),
-    car = pick(kind);
+    { fleet } = game.world,
+    own = fleet.cars[myCars.get(kind) ?? -1],
+    free = own && !own.driver && !own.loose && !own.locked,
+    car = free ? own : pick(kind);
   if (!car) return notify("Every " + title + " is in use");
-  const spot = carSpot(car);
-  if (!spot) return notify("There is no room for a car here");
   last = performance.now();
-  call(
-    [car.id, spot.x, spot.z, spot.angle, spot.y],
-    [car.origin.x, car.origin.z],
-  );
-  tone(659, 0.16, 0.03);
-  notify("Your " + title + " is here");
+  const found = await routeTo(p.x, p.z, p);
+  if (!found) {
+    last = -gap;
+    return notify("Walk closer to a road");
+  }
+  const { route, stop } = found,
+    style = funds.held?.mods?.[kind] ?? stock();
+  if (
+    free &&
+    String(car.style) === String(style) &&
+    car.x !== car.origin.x &&
+    Math.hypot(car.x - stop.x, car.z - stop.z) < 30
+  )
+    return notify("Your " + title + " is already here");
+  if (car.driver || bringing() || activity() !== "foot") return;
+  const y = groundY(stop.x, stop.z, p.y + 2) + car.clearance,
+    online = game.network.online();
+  fleet.dress(car.id, style);
+  if (online)
+    game.network.summon(
+      [car.id, stop.x, stop.z, stop.angle, y],
+      [car.origin.x, car.origin.z],
+      style,
+    );
+  if (!bringCar(car, route, title, online))
+    return notify("There is no room for a car here");
+  tone(523, 0.12, 0.03);
+  notify("Your driver is bringing your " + title);
 }
 
 export function summonBike() {

@@ -3,7 +3,8 @@ import type { LoopVehicle } from "./road-types.ts";
 import type { SummonRequest } from "./protocol.ts";
 import { boards, game, p } from "./game.ts";
 import { censor } from "./moderation.ts";
-import { isSpare } from "./spare-cars.ts";
+import { isSpare, kindOf } from "./spare-cars.ts";
+import { cancelCar } from "./chauffeur.ts";
 import { releasePads } from "./pads.ts";
 import { followVehicle } from "./player-camera.ts";
 import { notify } from "./toast.ts";
@@ -92,8 +93,19 @@ export const call = (spot: SummonRequest[1], home: SummonRequest[2]) =>
     else boards.parkAt(spot);
   });
 
+// The server says which owned cars are this player's. The others are locked.
+export const myCars = new Map<string, number>();
+export function styled(id: number, style: number[], yours: boolean) {
+  const { fleet } = game.world,
+    car = fleet.cars[id];
+  fleet.dress(id, style);
+  if (car) car.locked = !yours;
+  if (yours) myCars.set(kindOf(id), id);
+}
+
 // True if this player had to get off.
 export function refused(id: number) {
+  cancelCar(id);
   const riding = p.car?.id === id || p.board?.code === id;
   if (riding || asked === id) notify("Someone else has it");
   asked = -1;

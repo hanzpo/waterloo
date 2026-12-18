@@ -42,7 +42,7 @@ import { groundY } from "./ground-height.ts";
 import { loadMoves } from "./moves.ts";
 import { multiplayer } from "./multiplayer.ts";
 import { accepted, funds, openAccount } from "./my-account.ts";
-import { knockTraffic, refused, stolen, yours } from "./my-vehicle.ts";
+import { knockTraffic, refused, stolen, styled, yours } from "./my-vehicle.ts";
 import { trackOcclusion } from "./occlusion.ts";
 import { startOpening } from "./opening.ts";
 import { installPAC } from "./pac-hall.ts";
@@ -69,6 +69,7 @@ import { roadTraffic } from "./traffic.ts";
 import { enter, spawn, travel } from "./travel.ts";
 import { focus, refreshVisibility } from "./visibility.ts";
 import "./style.css";
+import { roadPaths } from "./road-route.ts";
 
 const art = (loader: GLTFLoader, ids: string[]) =>
   Promise.all(ids.map((id) => loader.loadAsync(asset("/art/" + id + ".glb"))));
@@ -234,6 +235,7 @@ function connect(talk: () => ReturnType<typeof chat>) {
       refused,
       yours,
       stolen,
+      styled,
     },
   }));
   Object.assign(world.fleet.on, {
@@ -289,6 +291,7 @@ function buildPeople(loader: GLTFLoader, { rig, portrait, lime }: Parts) {
 
 function fillCampus({ data }: Parts, { wash }: Loop) {
   const { world, cast, camera, network, doors } = game;
+  roadPaths(data.paths);
   game.walkers = crowd(
     world.group,
     cast,

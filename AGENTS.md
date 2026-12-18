@@ -71,7 +71,8 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - The browser sends what the player did, never a price or a balance. Prices are in the menus in `src/directory.ts`. Pay and limits are in `src/economy.ts`.
 - Players send money with the `send` action. The server finds the other account through the room, and `Profile` delivers the money with `receiveMoney`. A browser cannot ask for `receiveMoney`.
 - To add something to earn or buy, add an action to `actions` in `src/account.ts`. `Profile` writes it to the `payments` table by itself.
-- A bought car is a kind (`carLot` in `src/directory.ts`), not one car. The Vehicles app on the phone brings a new car of that kind (`src/summon.ts`). New cars are numbered after the parked cars (`src/spare-cars.ts`) and wait below the ground until called. Calling one sends the player's last new car home. The admin account owns every kind. `CHEAT=1` in `.dev.vars` gives the local test user everything.
+- A bought car is a kind (`carLot` in `src/directory.ts`). New cars are numbered after the parked cars (`src/spare-cars.ts`) and wait below the ground until called. The Vehicles app (`src/summon.ts`) calls the player's own car of that kind, or a new one, and a driver (`src/chauffeur.ts`) drives it from a few streets away along `src/road-route.ts` to the nearest curb. The room keeps an owner and a style for each called car (`worker/vehicles.ts`). Only the owner can drive it, and a signed-in owner's car stays where it was left for a day. A player has one own car out at a time. The admin account owns every kind. `CHEAT=1` in `.dev.vars` gives the local test user everything.
+- Car mods are in `carMods` in `src/directory.ts`. A car's style is one choice for each part, saved in the profile under `mods`. `src/car-mods.ts` turns a style into paint, wheel and glass finishes and engine power.
 
 ## Live game
 

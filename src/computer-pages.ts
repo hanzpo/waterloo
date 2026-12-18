@@ -235,6 +235,11 @@ function describe({ kind, item }: Payment) {
   if (kind === "label") return "Honk Data";
   if (kind === "car")
     return carLot.find((car) => car.kind === item)?.title ?? "Car";
+  if (kind === "mod") {
+    const [car, part, option] = item!.split("/");
+    const title = carLot.find(({ kind }) => kind === car)?.title ?? "Car";
+    return title + " " + part + ", " + option.toLowerCase();
+  }
   if (kind === "dropoff") {
     const [gig, to] = item!.split("/");
     return (gig === "ride" ? "Uber to " : "Uber Eats to ") + stopName(to);

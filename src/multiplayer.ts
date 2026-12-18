@@ -36,6 +36,7 @@ import {
   states,
   validSnapshot,
 } from "./session.ts";
+import { validStyle } from "./car-mods.ts";
 export type { Peer } from "./multiplayer-players.ts";
 
 // What the map shows of each player in the room.
@@ -91,6 +92,7 @@ export interface Options {
     refused: (id: number) => boolean;
     yours: (id: number) => boolean;
     stolen: (name: string, id: number) => void;
+    styled: (id: number, style: number[], mine: boolean) => void;
   };
 }
 
@@ -277,6 +279,10 @@ export function multiplayer({
         if (player.car?.id !== car && validDents(dents))
           fleet.setDents(car, dents, settled);
     },
+    styles(list) {
+      for (const [id, style, mine] of list)
+        if (validStyle(style)) on.styled(id, style, !!mine);
+    },
     hit([by, blow]) {
       if (player.car) fleet.struck(player.car, by, blow);
     },
@@ -441,8 +447,11 @@ export function multiplayer({
         [round(origin.x), round(origin.z)],
       ]);
     },
-    summon: (spot: SummonRequest[1], home: SummonRequest[2]) =>
-      act(["summon", spot, home]),
+    summon: (
+      spot: SummonRequest[1],
+      home: SummonRequest[2],
+      style?: number[],
+    ) => act(style ? ["summon", spot, home, style] : ["summon", spot, home]),
     dent: (id: number, dents: number[]) => report(["dent", id, dents]),
     hit(car: Car, { at, speed }: Pick<Knock, "at" | "speed">) {
       const [x, z, nx, nz] = at;

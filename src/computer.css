@@ -366,3 +366,72 @@ dialog.computer[open] {
   background: #e3e6e8;
   color: #5f6b73;
 }
+.garage {
+  display: grid;
+  max-width: 760px;
+  gap: 16px;
+}
+.computer .garage .back {
+  justify-self: start;
+  padding: 0;
+  background: none;
+  color: #2878b8;
+  font-size: 16px;
+}
+.garage h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+}
+.garage .shot {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: #eef0f1;
+}
+.garage .part {
+  padding-top: 14px;
+  border-top: 1px solid #dfe2e4;
+}
+.garage h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.garage :is(.swatches, .options) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.computer .garage .swatches button {
+  width: 34px;
+  height: 34px;
+  border: 2px solid #dfe2e4;
+  border-radius: 50%;
+}
+.computer .garage .swatches .picked {
+  border: 3px solid #1b2226;
+}
+.computer .garage .options button {
+  padding: 8px 14px;
+  border: 1px solid #c9ced2;
+  background: white;
+  font-size: 15px;
+}
+.computer .garage .options .picked {
+  border-color: #1b2226;
+  background: #1b2226;
+  color: white;
+}
+.garage .choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-top: 10px;
+  color: #5f6b73;
+  font-size: 16px;
+}
+.computer .garage .choice .main {
+  padding: 9px 20px;
+}

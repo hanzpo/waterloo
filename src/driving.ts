@@ -331,6 +331,8 @@ const standardGears = [0, 8.5, 14, 20, 27, 40];
 const shiftTime = 0.16;
 const grip = 11.4;
 const drag = 97 / topSpeed ** 3;
+// A tuned engine also raises the top speed a little.
+const reach = (car: Car) => Math.cbrt(car.tune ?? 1);
 
 export function engineSpeed(car: Car) {
   const speed = Math.abs(car.velocity ?? 0);
@@ -358,14 +360,18 @@ function engine(car: Car, speed: number, throttle: number, dt: number) {
   const spec = car.spec;
   if (spec) {
     const torque = Math.min(spec.launch, spec.power / Math.max(speed, 1));
-    const taper = clamp((spec.limit - speed) / 3, 0, 1);
+    const taper = clamp((spec.limit * reach(car) - speed) / 3, 0, 1);
     const cut = car.shifting ? (spec.layout === "supercar" ? 0.68 : 0.45) : 1;
     return (
-      (torque - spec.drag * speed * speed) * taper * cut * (car.power ?? 1)
+      (torque - spec.drag * speed * speed) *
+      taper *
+      cut *
+      (car.power ?? 1) *
+      (car.tune ?? 1)
     );
   }
   const pull = Math.min(6.9, 105 / Math.max(speed, 1)) - drag * speed * speed;
-  return pull * (car.shifting ? 0.45 : 1) * (car.power ?? 1);
+  return pull * (car.shifting ? 0.45 : 1) * (car.power ?? 1) * (car.tune ?? 1);
 }
 
 // How much of its grip a tyre uses at a slip angle. It peaks near seven
@@ -778,8 +784,8 @@ function rollTyres(
   if (stop) u = Math.sign(u) * Math.max(0, Math.abs(u) - stop * dt);
   const least = -reverseSpeed * (hill < 0 ? 1.5 : 1),
     most = spec
-      ? spec.limit + (hill > 0 ? 1 : 0)
-      : topSpeed * (hill > 0 ? 1.15 : 1);
+      ? spec.limit * reach(car) + (hill > 0 ? 1 : 0)
+      : topSpeed * reach(car) * (hill > 0 ? 1.15 : 1);
   if (u > most) u = Math.max(most, u - 6 * dt);
   if (u < least && start <= 0) u = Math.min(least, u + 8 * dt);
   flow.u = u;

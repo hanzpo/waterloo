@@ -32,6 +32,7 @@ import {
   rideLimit,
   trainCode,
 } from "./ride-code.ts";
+import { validStyle } from "./car-mods.ts";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
 // a display name: letters, digits, spaces and . _ ' - only.
@@ -392,10 +393,11 @@ export function validSummon(
 ): event is SummonRequest {
   if (
     !Array.isArray(event) ||
-    event.length !== 3 ||
+    (event.length !== 3 && event.length !== 4) ||
     event[0] !== "summon" ||
     !numbers(event[1], 5) ||
-    !numbers(event[2], 2)
+    !numbers(event[2], 2) ||
+    (event.length === 4 && !validStyle(event[3]))
   )
     return false;
   const [id, x, z, angle, y] = event[1] as number[];
@@ -403,7 +405,7 @@ export function validSummon(
     (isSpare(id) ||
       (Number.isInteger(id) && id >= bikeCode && id < boardLimit)) &&
     onFoot(state) &&
-    beside(state, x, z, 40) &&
+    beside(state, x, z, 60) &&
     Math.abs(angle) < 1000 &&
     y >= -20 &&
     y <= 300

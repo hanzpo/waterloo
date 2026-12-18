@@ -32,6 +32,8 @@ import { carReturn, states } from "./session.ts";
 import { stepY } from "./stair-steps.ts";
 import { vehicleGrid } from "./vehicle-grid.ts";
 import { rareCars } from "./rare-cars.ts";
+import { paintOf, tuneOf, type Style } from "./car-mods.ts";
+import { kindOf } from "./spare-cars.ts";
 
 const still = { x: 0, y: 0, run: false, brake: true };
 const limp = { x: 0, y: 0, brake: true, locked: true };
@@ -110,7 +112,9 @@ export function garage(
     // Cars that are not in their own bay.
     moved = new Set<Car>(),
     // What the server said about a car before the cars were there.
-    waiting = new Map<number, Parked | null>();
+    waiting = new Map<number, Parked | null>(),
+    // Cars that a driver of the game is bringing to their owner.
+    brought = new Set<Car>();
   const on: GarageEvents = {
     dent() {},
     shunt() {},
@@ -147,6 +151,7 @@ export function garage(
         model,
         batch,
         paint,
+        stock: paint,
         length: length * scale,
         origin,
         base: base.multiply(placement),
@@ -200,7 +205,10 @@ export function garage(
       moved.delete(car);
       damage.repair(car);
       looks.mend(car);
-      if (car.spare) return hide(car);
+      if (car.spare) {
+        dress(car.id, null);
+        return hide(car);
+      }
     } else {
       moved.add(car);
       car.left = Date.now();
@@ -253,6 +261,7 @@ export function garage(
   }
   function vacate(car: Car) {
     if (!car.driver) return;
+    brought.delete(car);
     active.delete(car);
     car.shunt = () => shunt(car);
     looks.empty(car);
@@ -288,7 +297,7 @@ export function garage(
     let selected: Car | undefined,
       distance = Infinity;
     for (const car of parked.near(p)) {
-      if (car.loose) continue;
+      if (car.loose || car.locked) continue;
       const d = accessDistance(p, car, walls);
       if (d < distance) {
         selected = car;
@@ -304,7 +313,12 @@ export function garage(
     let selected: Car | undefined,
       distance = Infinity;
     for (const car of active) {
-      if (car.driver === p || car.entry || Math.abs(car.velocity ?? 0) > 2)
+      if (
+        car.driver === p ||
+        car.entry ||
+        car.locked ||
+        Math.abs(car.velocity ?? 0) > 2
+      )
         continue;
       const d = accessDistance(p, car, walls);
       if (d < distance) {
@@ -445,7 +459,7 @@ export function garage(
     const [id, x, z, angle, y, age = 0] = packet;
     if (!looks.ready()) return void waiting.set(id, packet);
     const car = cars[id];
-    if (!car || loose.has(car)) return;
+    if (!car || loose.has(car) || brought.has(car)) return;
     const was =
       !car.driver &&
       !car.held &&
@@ -513,6 +527,29 @@ export function garage(
       park(car, home);
     }
   }
+  // An owned car in its owner's paint and parts.
+  function dress(id: number, style: Style | null) {
+    const car = cars[id];
+    if (!car?.spare) return;
+    car.style = style ?? undefined;
+    if (!style) car.locked = false;
+    car.paint = style ? paintOf(kindOf(id), style) : car.stock!;
+    car.tune = tuneOf(style);
+    car.batch.userData.setPaint?.(car.index, car.paint);
+    if (!car.driver) looks.refresh(car);
+  }
+  // A driver of the game brings a car. It starts at the wheel, out of sight.
+  function bring(driver: Player, id: number, at: Spot & { y: number }) {
+    const car = cars[id];
+    if (!car || car.driver || loose.has(car) || !looks.ready()) return null;
+    park(car, settled(car, at));
+    take(car, driver);
+    follow(driver, car);
+    driver.change(states.includes("drive") ? "drive" : "idle");
+    brought.add(car);
+    sync(car);
+    return car;
+  }
   function goHome(id: number) {
     if (!looks.ready()) waiting.delete(id);
     else if (cars[id]) park(cars[id], cars[id].origin);
@@ -551,6 +588,8 @@ export function garage(
     release,
     hold,
     goHome,
+    dress,
+    bring,
     roll,
     moving,
     swap,
