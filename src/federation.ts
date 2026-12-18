@@ -387,7 +387,6 @@ export function federation(b: Build, data: Campus) {
     [36.86, 4.941, 0.283],
     [30.223, 10.93, 0.989],
     [20.722, 44.915, 0.781],
-    [-17.49, 42.35, 0.543],
   ]) {
     data.trees.push([...point(u, v), 0, s]);
   }

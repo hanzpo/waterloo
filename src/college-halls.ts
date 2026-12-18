@@ -218,7 +218,7 @@ export function collegeHalls(b: Build, data: Campus) {
     [52.593, 116.376, 0, 0.974, 3.685],
     [47.009, 135.259, 1, 0.79, 2.921],
     [10.504, 118.533, 0, 0.38, 0.042],
-    [-15.719, 135.966, 1, 0.29, 4.787],
+    [-16.02, 135.013, 1, 0.29, 4.787],
   ])
     data.trees.push([...cgr.frame.point(u, v), kind, size, angle]);
   clinicTrees(b, data);

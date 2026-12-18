@@ -176,7 +176,14 @@ export function outdoors(
   const track = train(b, data, city);
   joinResidenceGrass(b, tx.grass);
   if (city)
-    data.trees = data.trees.filter(([x, z]) => x !== 28.78 || z !== -697.68);
+    data.trees = data.trees.filter(
+      ([x, z]) =>
+        !(x === 28.78 && z === -697.68) &&
+        !(x === 29.19 && z === 255.29) &&
+        !(x === -175.62 && z === -286.02) &&
+        !(x === 340.84 && z === 58.23) &&
+        !(x === 343.28 && z === 62.19),
+    );
   const flags = city ? grtFlags(b) : null;
   const group = b.finish();
   const visibility = distanceFilter(group, flags);
