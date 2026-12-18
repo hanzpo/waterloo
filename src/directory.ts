@@ -1458,3 +1458,12 @@ export const outlets = {
     oven("Bakeshop", "8c6525", "fff8df", "Blueberry muffin", "Cinnamon bun"),
   ],
 };
+
+// Honk Motors sells one of each kind of car in the game.
+export const carLot = [
+  { kind: "sedan", title: "Sedan", cost: 28000, paint: 0x697378 },
+  { kind: "suv", title: "SUV", cost: 42000, paint: 0x233b53 },
+  { kind: "electric", title: "Electric sedan", cost: 55000, paint: 0x9e1723 },
+  { kind: "sport", title: "Sport sedan", cost: 62000, paint: 0x154794 },
+  { kind: "supercar", title: "Supercar", cost: 330000, paint: 0xf5ac0a },
+];

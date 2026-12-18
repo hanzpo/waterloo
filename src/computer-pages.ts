@@ -11,6 +11,8 @@ import { close } from "./panel.ts";
 import { distance } from "./places.ts";
 import { stopName } from "./gig-names.ts";
 import { siteName, studySpots } from "./study-spots.ts";
+import { drawCars } from "./car-dealer.ts";
+import { carLot } from "./directory.ts";
 import { drawLabel } from "./labelling.ts";
 import { drawWorks } from "./waterlooworks.ts";
 import { guideTo } from "./waypoint.ts";
@@ -21,7 +23,15 @@ export interface Drawn {
   live: () => boolean;
 }
 type Name =
-  "home" | "search" | "bank" | "shops" | "shop" | "study" | "works" | "label";
+  | "home"
+  | "search"
+  | "bank"
+  | "shops"
+  | "shop"
+  | "study"
+  | "works"
+  | "label"
+  | "cars";
 export type Visit = (name: Name, query?: string) => void;
 export interface Page {
   title: string;
@@ -99,6 +109,7 @@ function finder(
 const sites: [name: Name, className: string, title: string, about: string][] = [
   ["works", "works", "WaterlooWorks", "Find a co-op job"],
   ["label", "label", "Honk Data", "Label data for pay"],
+  ["cars", "cars", "Honk Motors", "Buy a car"],
   ["bank", "bank", "WatCard", "Balance and payments"],
   ["shops", "shops", "Waterloo Eats", "Food and shops near you"],
   ["study", "study", "Study spots", "Earn " + dollars(studyPay) + " each time"],
@@ -221,6 +232,8 @@ function describe({ kind, item }: Payment) {
   if (kind === "coffee") return item!;
   if (kind === "payday") return "Pay from " + item;
   if (kind === "label") return "Honk Data";
+  if (kind === "car")
+    return carLot.find((car) => car.kind === item)?.title ?? "Car";
   if (kind === "dropoff") {
     const [gig, to] = item!.split("/");
     return (gig === "ride" ? "Uber to " : "Uber Eats to ") + stopName(to);
@@ -337,5 +350,6 @@ export const pages: Record<Name, Page> = {
     draw: drawWorks,
   },
   label: { title: "Honk Data", address: "honkdata.info", draw: drawLabel },
+  cars: { title: "Honk Motors", address: "honkmotors.info", draw: drawCars },
   study: { title: "Study spots", address: "studyspots.info", draw: drawStudy },
 };

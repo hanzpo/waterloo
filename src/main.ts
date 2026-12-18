@@ -60,6 +60,7 @@ import { installRoadSigns, signDown } from "./road-signs.ts";
 import { installBreak } from "./rock-court.ts";
 import { installSeagram } from "./seagram.ts";
 import { dress, loadFurniture } from "./set-dressing.ts";
+import { showroom } from "./car-photos.ts";
 import { installStudent } from "./student-centre.ts";
 import { beginSigns, finishUploads, surface } from "./surface.ts";
 import { notify } from "./toast.ts";
@@ -119,6 +120,7 @@ function furnish(loader: GLTFLoader) {
   furniture
     .then((models) => {
       dress(world, models);
+      showroom(models);
       boards.bikes(world.bikes);
       surface.precompile?.(world.fleet.cabins)?.catch(() => {});
       traffic.models(models[1], models[2]);

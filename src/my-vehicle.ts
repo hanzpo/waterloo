@@ -14,18 +14,21 @@ function whenReady(act: () => void) {
   else notify("Connecting to the server");
 }
 
-// The last car and bike this player used are theirs to call from the phone.
+// The car of each kind that this player called last, and the last bike they
+// rode, come first when they call one from the phone.
 export const mine = {
-  car: Number(localStorage.getItem("myCar") ?? -1),
+  cars: JSON.parse(localStorage.getItem("myCars") || "{}") as Record<
+    string,
+    number
+  >,
   bike: Number(localStorage.getItem("myBike") ?? -1),
 };
-function own(kind: keyof typeof mine, id: number) {
-  mine[kind] = id;
-  localStorage.setItem(kind === "car" ? "myCar" : "myBike", String(id));
+export function keepCar(kind: string, id: number) {
+  mine.cars[kind] = id;
+  localStorage.setItem("myCars", JSON.stringify(mine.cars));
 }
 
 function takeWheel() {
-  if (p.car) own("car", p.car.id);
   releasePads();
   followVehicle();
   game.network.flush();
@@ -41,7 +44,10 @@ export const ride = (board: Board) =>
   whenReady(() => {
     p.mount(board);
     if (p.board !== board) return;
-    if (board.kind === "bike") own("bike", board.code!);
+    if (board.kind === "bike") {
+      mine.bike = board.code!;
+      localStorage.setItem("myBike", String(mine.bike));
+    }
     game.network.flush();
     tone(760, 0.22);
     if (board.kind === "bike" && !board.moved) {

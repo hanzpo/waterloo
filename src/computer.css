@@ -318,3 +318,51 @@ dialog.computer[open] {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   }
 }
+.site.cars header {
+  background: #14181b;
+}
+.computer .banner.cars {
+  background: #14181b;
+}
+.site.cars .balance {
+  color: #c9ced2;
+  font-size: 17px;
+}
+.lot {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+.lot .car {
+  overflow: hidden;
+  border: 1px solid #dfe2e4;
+  border-radius: 8px;
+  background: white;
+}
+.lot :is(img, .blank) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #eef0f1;
+}
+.lot .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px 18px;
+}
+.lot h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+}
+.lot p {
+  margin: 2px 0 0;
+  color: #5f6b73;
+  font-size: 16px;
+}
+.computer .lot .main:disabled {
+  background: #e3e6e8;
+  color: #5f6b73;
+}

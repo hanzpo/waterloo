@@ -2,7 +2,8 @@ import type { Car } from "./types.ts";
 import { activity, boards, game, p } from "./game.ts";
 import { carPoint, clearRoad, halfWidth } from "./driving.ts";
 import { groundY } from "./ground-height.ts";
-import { call, mine } from "./my-vehicle.ts";
+import { carLot } from "./directory.ts";
+import { call, keepCar, mine } from "./my-vehicle.ts";
 import { notify } from "./toast.ts";
 import { tone } from "./tones.ts";
 import { isIndoors } from "./whereabouts.ts";
@@ -84,24 +85,46 @@ function ready() {
     return "Wait a moment before you call again";
 }
 
-export function summonCar() {
+export const kindOf = (car: Car) =>
+  car.model.scenes?.[2]?.userData.layout as string | undefined;
+
+// The car this player called last, if it is free, or else a free one of the
+// same kind that nobody can see go.
+function pick(kind: string) {
+  const { cars } = game.world.fleet,
+    free = (car?: Car) =>
+      !!car && !car.driver && !car.held && !car.loose && kindOf(car) === kind;
+  const last = cars[mine.cars[kind]];
+  if (free(last)) return last;
+  const watchers = [p, ...game.network.everyone.values()];
+  let found: Car | undefined;
+  for (const car of cars) {
+    if (!free(car)) continue;
+    found = car;
+    if (watchers.every((o) => Math.hypot(o.x - car.x, o.z - car.z) > 160))
+      break;
+  }
+  return found;
+}
+
+export function summonCar(kind: string) {
   const problem = ready();
   if (problem) return notify(problem);
-  const car = game.world.fleet.cars[mine.car];
-  if (!car)
-    return notify("You have no car yet. The last car you drive is yours.");
-  if (car.driver || car.held) return notify("Someone else has it");
+  const title = carLot.find((car) => car.kind === kind)!.title.toLowerCase(),
+    car = pick(kind);
+  if (!car) return notify("Every " + title + " is in use");
   if (Math.hypot(car.x - p.x, car.z - p.z) < 30)
-    return notify("Your car is already here");
+    return notify("Your " + title + " is already here");
   const spot = carSpot(car);
   if (!spot) return notify("There is no room for a car here");
   last = performance.now();
+  keepCar(kind, car.id);
   call(
     [car.id, spot.x, spot.z, spot.angle, spot.y],
     [car.origin.x, car.origin.z],
   );
   tone(659, 0.16, 0.03);
-  notify("Your " + car.label + " is here");
+  notify("Your " + title + " is here");
 }
 
 export function summonBike() {
@@ -124,5 +147,3 @@ export function summonBike() {
   notify("Your bike is here");
 }
 
-export const carName = () => game.world.fleet.cars[mine.car]?.label;
-export const hasBike = () => !!boards.get(mine.bike);

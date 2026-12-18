@@ -16,6 +16,7 @@ import {
 } from "./economy.ts";
 import type { Application, WorkTerm } from "./coop.ts";
 import type { Trip } from "./gigs.ts";
+import { carLot } from "./directory.ts";
 import {
   applyLimit,
   cycleGap,
@@ -52,6 +53,7 @@ export interface AccountProfile {
   cycle?: number;
   trip?: Trip;
   labelled?: number;
+  cars?: string[];
 }
 
 // What the browser sends. It names what the player did, never a price.
@@ -89,6 +91,7 @@ export interface Payment {
 export interface AccountAnswer {
   signedIn: boolean;
   email?: string;
+  admin?: boolean;
   profile?: AccountProfile | null;
 }
 
@@ -258,6 +261,23 @@ function interview(
   };
 }
 
+function buyCar(profile: AccountProfile, { item }: Details): Outcome {
+  const car = carLot.find(({ kind }) => kind === item);
+  if (!car) return { error: "That car is not for sale" };
+  if (profile.cars?.includes(car.kind))
+    return { error: "You already own this car" };
+  const left = cents(profile.money) - cents(car.cost);
+  if (left < 0) return { error: "Not enough money" };
+  return {
+    profile: {
+      ...profile,
+      money: left / 100,
+      cars: [...(profile.cars ?? []), car.kind],
+    },
+    item: car.kind,
+  };
+}
+
 // Ends the cycle, with a job or without one.
 function rank(
   profile: AccountProfile,
@@ -361,6 +381,7 @@ const actions = new Map<
   ["interview", interview],
   ["rank", rank],
   ["payday", payday],
+  ["car", buyCar],
   ["pickup", startTrip],
   ["dropoff", endTrip],
   ["label", label],
@@ -651,6 +672,7 @@ export function wallet(
     rank: (ranks: Record<string, number>) =>
       purchase({ action: "rank", ranks }),
     payday: () => purchase({ action: "payday" }),
+    buyCar: (kind: string) => purchase({ action: "car", item: kind }),
     pickup: (kind: string, from: string, dropoff: string) =>
       send({ action: "pickup", kind, from, dropoff }),
     dropoff: (stars: number) => send({ action: "dropoff", stars }),

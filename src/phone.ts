@@ -15,7 +15,9 @@ import {
 } from "./gig-work.ts";
 import { handset } from "./handset.ts";
 import { saveProgress, settings, showMap } from "./menus.ts";
-import { carName, hasBike, summonBike, summonCar } from "./summon.ts";
+import { summonBike, summonCar } from "./summon.ts";
+import { ownedCars } from "./car-dealer.ts";
+import { carLot } from "./directory.ts";
 import { stopName } from "./gig-names.ts";
 import { censor } from "./moderation.ts";
 import { funds, me, pay } from "./my-account.ts";
@@ -200,18 +202,16 @@ const gigs: Screen = {
 const vehicles: Screen = {
   title: "Vehicles",
   items() {
-    const car = carName();
+    const owned = ownedCars();
     return [
-      {
-        label: "Bring my car",
-        about: car ? car[0].toUpperCase() + car.slice(1) : "None yet",
-        run: leave(summonCar),
-      },
-      {
-        label: "Bring my bike",
-        about: hasBike() ? "Bike" : "None yet",
-        run: leave(summonBike),
-      },
+      ...carLot
+        .filter(({ kind }) => owned.includes(kind))
+        .map(({ kind, title }) => ({
+          label: "Bring my " + title.toLowerCase(),
+          run: leave(() => summonCar(kind)),
+        })),
+      { label: "Bring my bike", run: leave(summonBike) },
+      { label: "Buy a car", run: leave(() => openComputer("cars")) },
     ];
   },
 };

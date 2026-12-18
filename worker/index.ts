@@ -60,7 +60,12 @@ async function account(request: ServerRequest, env: Env, ctx: Context) {
   if (request.method === "GET") {
     if (!user) return json({ signedIn: false });
     const profile = await ctx.exports.Profile.getByName(user.sub).load();
-    return json({ signedIn: true, email: user.email, profile });
+    return json({
+      signedIn: true,
+      email: user.email,
+      admin: isAdmin(user),
+      profile,
+    });
   }
   if (request.method !== "POST") return new Response(null, { status: 405 });
   if (!user) return json({ error: "Sign in first" }, 401);

@@ -14,6 +14,8 @@ export const me = {
   name: "",
   // The address of the account, for a player who signed in.
   email: null as string | null | undefined,
+  // The owner of the game, who has every car.
+  admin: false,
   // The account does not have the character of this page yet.
   unsaved: true,
 };
@@ -89,6 +91,7 @@ function meet(saved: AccountAnswer, profile: Profile) {
   $("save").hidden = saved.signedIn;
   if (!saved.signedIn) return;
   me.email = saved.email;
+  me.admin = !!saved.admin;
   if (!saved.profile) me.unsaved = true;
   else if (!profile.shown) {
     me.unsaved = true;
