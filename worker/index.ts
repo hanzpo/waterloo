@@ -59,11 +59,13 @@ async function account(request: ServerRequest, env: Env, ctx: Context) {
   }
   if (request.method === "GET") {
     if (!user) return json({ signedIn: false });
-    const profile = await ctx.exports.Profile.getByName(user.sub).load();
+    const purse = ctx.exports.Profile.getByName(user.sub),
+      cheat = !!env.CHEAT && isLocal(request);
+    const profile = cheat ? await purse.cheat() : await purse.load();
     return json({
       signedIn: true,
       email: user.email,
-      admin: isAdmin(user),
+      admin: cheat || isAdmin(user),
       profile,
     });
   }
@@ -107,6 +109,8 @@ async function telemetry(request: ServerRequest) {
   return new Response(null, { status: 204 });
 }
 
+const isLocal = (request: Request) =>
+  ["localhost", "127.0.0.1"].includes(new URL(request.url).hostname);
 const isAdmin = (user: { email: string } | null) =>
   user?.email?.toLowerCase() === "hanznathanpo@gmail.com";
 

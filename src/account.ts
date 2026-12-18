@@ -278,6 +278,18 @@ function buyCar(profile: AccountProfile, { item }: Details): Outcome {
   };
 }
 
+// The CHEAT setting gives a local test account all of this on each load.
+export function everything(profile: AccountProfile): AccountProfile {
+  const { cycle: _, ...rest } = profile;
+  return {
+    ...rest,
+    money: maxMoney,
+    bread: Math.max(profile.bread ?? 0, 50),
+    items: [...new Set([...(profile.items ?? []), ...freeItems])],
+    cars: carLot.map(({ kind }) => kind),
+  };
+}
+
 // Ends the cycle, with a job or without one.
 function rank(
   profile: AccountProfile,

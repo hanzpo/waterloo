@@ -226,6 +226,7 @@ function drawStudy({ root }: Drawn) {
 
 function describe({ kind, item }: Payment) {
   if (kind === "opening") return "Opening balance";
+  if (kind === "cheat") return "Test money";
   if (kind === "study") return "Studied at " + plain(siteName(item!));
   if (kind === "send") return "To " + censor(item!);
   if (kind === "receive") return "From " + censor(item!);

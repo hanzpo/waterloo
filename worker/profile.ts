@@ -6,7 +6,7 @@ import type {
 } from "../src/account.ts";
 import type { Env, State } from "./env.ts";
 import { DurableObject } from "cloudflare:workers";
-import { receiveMoney, updateAccount } from "../src/account.ts";
+import { everything, receiveMoney, updateAccount } from "../src/account.ts";
 import { cents } from "../src/economy.ts";
 
 const requestId = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -29,6 +29,22 @@ export class Profile extends DurableObject {
   }
   load() {
     return this.ctx.storage.kv.get<AccountProfile>("profile") ?? null;
+  }
+  cheat() {
+    const saved = this.load();
+    if (!saved) return null;
+    const profile = everything(saved);
+    this.commit(
+      crypto.randomUUID(),
+      profile,
+      {
+        kind: "cheat",
+        item: null,
+        cents: cents(profile.money) - cents(saved.money),
+      },
+      Date.now(),
+    );
+    return profile;
   }
   paid(id: string) {
     const rows = this.sql.exec("SELECT 1 FROM payments WHERE id = ?", id);
