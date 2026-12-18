@@ -126,6 +126,7 @@ export function garage(
     poses: ParkedPose[],
     length: number,
     batch: T.Group,
+    spare = false,
   ) {
     const part = batch.children[0] as T.InstancedMesh,
       placement = new T.Matrix4();
@@ -151,6 +152,7 @@ export function garage(
         base: base.multiply(placement),
         clearance: Math.max(0.018, Math.min(0.046, y - groundY(x, z, y))),
         spec,
+        spare,
         label: spec?.label ?? (layout === "suv" ? "SUV" : "sedan"),
         ...origin,
       } as Car;
@@ -162,6 +164,7 @@ export function garage(
   }
   function finish() {
     looks.finish();
+    for (const car of cars) if (car.spare) hide(car);
     for (const [id, packet] of waiting)
       if (packet) parkAt(packet);
       else hold(id);
@@ -197,6 +200,7 @@ export function garage(
       moved.delete(car);
       damage.repair(car);
       looks.mend(car);
+      if (car.spare) return hide(car);
     } else {
       moved.add(car);
       car.left = Date.now();
@@ -467,7 +471,7 @@ export function garage(
     let pick: Car | null = null;
     for (const car of cars) {
       if (car.driver || car.held || car.loose || moved.has(car)) continue;
-      if (car.label !== target.label) continue;
+      if (car.spare || car.label !== target.label) continue;
       if (Math.hypot(car.x - p.x, car.z - p.z) < sight) continue;
       if (others.some((o) => Math.hypot(car.x - o.x, car.z - o.z) < sight))
         continue;

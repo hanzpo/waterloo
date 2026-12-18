@@ -308,6 +308,8 @@ interface Jam {
 // meaningful once someone takes the wheel or a crash sets the car loose.
 export interface Car extends Pose {
   spec?: RareCar;
+  // A new car for the phone, which waits out of the world.
+  spare?: boolean;
   id: number;
   index: number;
   kind: string;

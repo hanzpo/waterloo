@@ -3,7 +3,7 @@ import type { LoopVehicle } from "./road-types.ts";
 import type { SummonRequest } from "./protocol.ts";
 import { boards, game, p } from "./game.ts";
 import { censor } from "./moderation.ts";
-import { carCount } from "./parking-count.ts";
+import { isSpare } from "./spare-cars.ts";
 import { releasePads } from "./pads.ts";
 import { followVehicle } from "./player-camera.ts";
 import { notify } from "./toast.ts";
@@ -14,19 +14,8 @@ function whenReady(act: () => void) {
   else notify("Connecting to the server");
 }
 
-// The car of each kind that this player called last, and the last bike they
-// rode, come first when they call one from the phone.
-export const mine = {
-  cars: JSON.parse(localStorage.getItem("myCars") || "{}") as Record<
-    string,
-    number
-  >,
-  bike: Number(localStorage.getItem("myBike") ?? -1),
-};
-export function keepCar(kind: string, id: number) {
-  mine.cars[kind] = id;
-  localStorage.setItem("myCars", JSON.stringify(mine.cars));
-}
+// The last bike this player rode comes when they call it from the phone.
+export const mine = { bike: Number(localStorage.getItem("myBike") ?? -1) };
 
 function takeWheel() {
   releasePads();
@@ -99,7 +88,7 @@ export const call = (spot: SummonRequest[1], home: SummonRequest[2]) =>
     if (game.network.online()) {
       asked = spot[0];
       game.network.summon(spot, home);
-    } else if (spot[0] < carCount) game.world.fleet.parkAt(spot);
+    } else if (isSpare(spot[0])) game.world.fleet.parkAt(spot);
     else boards.parkAt(spot);
   });
 

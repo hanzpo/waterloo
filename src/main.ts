@@ -119,7 +119,7 @@ function furnish(loader: GLTFLoader) {
   );
   furniture
     .then((models) => {
-      dress(world, models);
+      dress(world, models, true);
       showroom(models);
       boards.bikes(world.bikes);
       surface.precompile?.(world.fleet.cabins)?.catch(() => {});

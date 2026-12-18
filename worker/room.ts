@@ -57,6 +57,7 @@ import {
 import { Buses } from "./buses.ts";
 import { runCommand } from "./commands.ts";
 import { Vehicles } from "./vehicles.ts";
+import { isSpare } from "../src/spare-cars.ts";
 
 type Timer = ReturnType<typeof setTimeout>;
 type Cut = [side: number, at: number, mode: FenceMode];
@@ -88,6 +89,8 @@ export interface Client {
   joined: number;
   stole?: number;
   summoned?: number;
+  // The new car that this player called last.
+  spare?: number;
   sawed?: number;
   swing?: number;
   reaction?: number;
@@ -493,7 +496,7 @@ export class CampusRoom extends DurableObject {
     }
     return state;
   }
-  taken(id: number, peer: Client, now: number) {
+  taken(id: number, peer: Client | null, now: number) {
     return this.vehicles.taken(id, peer, this.clients.values(), now);
   }
   park(state: PlayerState) {
@@ -666,10 +669,21 @@ export class CampusRoom extends DurableObject {
     this.tell(["park", this.vehicles.move(spot, now, home)], ws);
   }
   summon({ ws, peer, now }: Sender, [, spot, home]: SummonRequest) {
-    const [id] = spot;
+    const [id] = spot,
+      spare = isSpare(id),
+      last = peer.spare;
     if (now - (peer.summoned ?? 0) < summonGap) return;
-    if (this.taken(id, peer, now)) return this.post(ws, ["refused", id]);
+    if (this.taken(id, peer, now) || (spare && this.vehicles.records.has(id)))
+      return this.post(ws, ["refused", id]);
     peer.summoned = now;
+    if (spare) peer.spare = id;
+    if (
+      spare &&
+      last !== undefined &&
+      !this.taken(last, null, now) &&
+      this.vehicles.retire(last)
+    )
+      this.tell(["home", last]);
     this.tell(["park", this.vehicles.move(spot, now, home)]);
   }
   dent({ ws, peer, now }: Sender, [, id, dents]: DentRequest) {

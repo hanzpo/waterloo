@@ -71,7 +71,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - The browser sends what the player did, never a price or a balance. Prices are in the menus in `src/directory.ts`. Pay and limits are in `src/economy.ts`.
 - Players send money with the `send` action. The server finds the other account through the room, and `Profile` delivers the money with `receiveMoney`. A browser cannot ask for `receiveMoney`.
 - To add something to earn or buy, add an action to `actions` in `src/account.ts`. `Profile` writes it to the `payments` table by itself.
-- A bought car is a kind (`carLot` in `src/directory.ts`), not one car. The Vehicles app on the phone moves a free parked car of that kind to the player (`src/summon.ts`). The admin account owns every kind.
+- A bought car is a kind (`carLot` in `src/directory.ts`), not one car. The Vehicles app on the phone brings a new car of that kind (`src/summon.ts`). New cars are numbered after the parked cars (`src/spare-cars.ts`) and wait below the ground until called. Calling one sends the player's last new car home. The admin account owns every kind. `CHEAT=1` in `.dev.vars` gives the local test user everything.
 
 ## Live game
 

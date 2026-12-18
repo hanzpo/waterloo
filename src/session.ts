@@ -21,6 +21,7 @@ import type { Player } from "./motion.ts";
 import { validLook } from "./appearance.ts";
 import { cityExtent } from "./city-extent.ts";
 import { carCount } from "./parking-count.ts";
+import { isSpare, spareCount } from "./spare-cars.ts";
 import { validDents } from "./car-damage.ts";
 import { bayDistance, fenceLines } from "./fence-lines.ts";
 import { signById } from "./sign-list.ts";
@@ -242,7 +243,9 @@ const validRide = (s: number[]) =>
   s[16] >= 0 &&
   s[16] <= 1;
 const validCar = (id: unknown): id is number =>
-  Number.isInteger(id) && (id as number) >= 0 && (id as number) < carCount;
+  Number.isInteger(id) &&
+  (id as number) >= 0 &&
+  (id as number) < carCount + spareCount;
 export function validSnapshot(s: unknown): s is PlayerState {
   return (
     Array.isArray(s) &&
@@ -382,7 +385,7 @@ export function validShunt(
     event[1][4] <= 300
   );
 }
-// A player on foot calls their own car or bike to stand beside them.
+// A player on foot calls a new car or their own bike to stand beside them.
 export function validSummon(
   event: unknown,
   state: State,
@@ -397,7 +400,7 @@ export function validSummon(
     return false;
   const [id, x, z, angle, y] = event[1] as number[];
   return (
-    (validCar(id) ||
+    (isSpare(id) ||
       (Number.isInteger(id) && id >= bikeCode && id < boardLimit)) &&
     onFoot(state) &&
     beside(state, x, z, 40) &&

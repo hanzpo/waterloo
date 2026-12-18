@@ -66,6 +66,7 @@ import { terminalBays } from "./terminal-parking.ts";
 import { lotBCars } from "./lot-b.ts";
 import { bodyPaint, carFinish } from "./car-model.ts";
 import { rareCarAt, rareCars } from "./rare-cars.ts";
+import { sparesEach, spareKinds } from "./spare-cars.ts";
 import { setBikeModel } from "./bike-model.ts";
 import { axlePlane, parkOnSlope } from "./parking-grade.ts";
 import { parkCourt } from "./court-parking.ts";
@@ -256,6 +257,34 @@ export function placeCopies(
   distanceBatches(world, batch, bike ? "bike" : car ? "car" : "shrub");
   return batch;
 }
+// Below the ground, in a row, until the server puts one in the world. A kind
+// whose model did not load uses the sedan so that the numbers stay the same.
+function spareCars(
+  world: World,
+  models: GLTF[],
+  variants: Map<unknown, GLTF>,
+  colors: number[],
+) {
+  spareKinds.forEach((kind, k) => {
+    const spec = rareCars.find((car) => car.layout === kind),
+      model = kind === "suv" ? models[2] : (variants.get(kind) ?? models[1]),
+      paints = spec?.paints ?? colors,
+      poses: PoseRow[] = [];
+    for (let i = 0; i < sparesEach; i++)
+      poses.push([
+        i * 6,
+        k * 8,
+        0,
+        1,
+        paints[i % paints.length],
+        -40,
+      ] as PoseRow);
+    const length = spec?.length ?? (kind === "suv" ? 4.76 : 4.62),
+      batch = placeCopies(world, model, poses, length);
+    world.fleet.register(model, poses as ParkedPose[], length, batch, true);
+  });
+}
+
 export async function loadFurniture(load: (name: string) => Promise<GLTF>) {
   const models = await Promise.all([
     load("city-bicycle"),
@@ -281,7 +310,7 @@ function parkBatch(
   const batch = placeCopies(world, model, poses, length);
   world.fleet.register(model, poses as ParkedPose[], length, batch);
 }
-export function dress(world: World, models: GLTF[]) {
+export function dress(world: World, models: GLTF[], spares = false) {
   const variants = new Map(
     models.map((model) => [model.scenes?.[2]?.userData.layout, model]),
   );
@@ -713,6 +742,7 @@ export function dress(world: World, models: GLTF[]) {
   }
   for (const { type, poses } of cityParking(colors))
     vehicles(world, models[1 + type], poses, 4.62 + type * 0.14);
+  if (spares) spareCars(world, models, variants, colors);
   world.fleet.finish();
   placeCopies(world, models[3], renisonShrubs, 1.425);
   placeCopies(world, models[3], lakeShrubs, 1.299);
