@@ -329,6 +329,17 @@ export function cityTrees(
     ...(streets?.verge ?? []),
     ...(town?.verge ?? []),
   ]);
+  const lots = data.a
+    .filter(([kind]) => kind === 3)
+    .map(([, ...flat]) => {
+      const ring = unpack(flat, origin);
+      return { ring, box: bounds(ring) };
+    });
+  const paved = (x: number, z: number) =>
+    lots.some(
+      ({ ring, box: [x0, z0, x1, z1] }) =>
+        x > x0 && x < x1 && z > z0 && z < z1 && inside(x, z, ring),
+    );
   let state = seed || 1;
   const random = () =>
     ((state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>>
@@ -349,12 +360,18 @@ export function cityTrees(
     for (let i = 0; i < counted.length && spots.length < limit; i += 4) {
       const x = origin[0] + counted[i] / 10,
         z = origin[1] + counted[i + 1] / 10;
-      if (reserved(x, z)) continue;
+      if (reserved(x, z) || paved(x, z)) continue;
       grid.mark(x, z, 3);
       spots.push([x, z, counted[i + 2] / 100, 0, counted[i + 3]]);
     }
   const plant: Plant = (x, z, size, wood = false) => {
-    if (spots.length >= limit || !grid.free(x, z) || reserved(x, z)) return;
+    if (
+      spots.length >= limit ||
+      !grid.free(x, z) ||
+      reserved(x, z) ||
+      paved(x, z)
+    )
+      return;
     grid.take(x, z);
     spots.push([x, z, size, +wood]);
   };

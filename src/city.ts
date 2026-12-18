@@ -462,7 +462,7 @@ export function buildCityTile(
     streets,
     town,
   );
-  for (const batch of models ? treeBatches(grove.groups, models) : []) {
+  for (const batch of models?.length ? treeBatches(grove.groups, models) : []) {
     group.add(batch);
     distanceBatches(host, batch, "tree");
   }
@@ -470,7 +470,7 @@ export function buildCityTile(
     const y = grove.heights[i];
     edges.push([x, z, x, z, 0.16 * size, y - 0.2, y + 4 * size]);
   });
-  return { group, edges, details: host.details };
+  return { group, edges, details: host.details, trees: grove.spots };
 }
 
 // Walls without a height end at the top of the model beside them.

@@ -239,7 +239,8 @@ def build(town, key):
                 tile["stalls"].append([*np.round(q * 100).astype(int).tolist(), row.count])
 
     tile["track"] = town.things.tracks(key, region, bed, at)
-    tile["trees"], tile["things"] = town.things.build(key, whole, survey, houses, taken)
+    paved = combine([surfaces[YARD], parked])
+    tile["trees"], tile["things"] = town.things.build(key, whole, survey, houses, taken, paved)
     tile["verge"] = verge(combine([taken, combine(near(homes.index, homes.drives, wide))]), at)
     tile["houses"], tile["homes"] = town.houses.get(key), town.homes_known.get(key)
     return {k: v for k, v in tile.items() if v or k == "ways"}
