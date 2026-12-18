@@ -1,4 +1,5 @@
-// The gear limits and road speeds are in metres per second.
+// The gear limits and road speeds are in metres per second. The supercar
+// matches a Huracan EVO: 0 to 100 km/h in 2.9 s, 0 to 200 in 9 s, 325 top.
 export const rareCars = [
   {
     layout: "electric",
@@ -8,6 +9,7 @@ export const rareCars = [
     gears: [0, 42],
     launch: 8.85,
     power: 195,
+    drag: 0.00135,
     shift: 0,
     limit: 41,
     grip: 11.9,
@@ -25,6 +27,7 @@ export const rareCars = [
     gears: [0, 9.7, 15.8, 22, 27.9, 33.4, 38, 42, 49],
     launch: 5.9,
     power: 129,
+    drag: 0.00135,
     shift: 0.16,
     limit: 39,
     grip: 11.7,
@@ -39,11 +42,12 @@ export const rareCars = [
     label: "supercar",
     length: 4.459,
     paints: [0xf5ac0a, 0xee5416, 0xe9b312, 0xf6ae12],
-    gears: [0, 12.5, 19.4, 26, 31.5, 37, 43, 50],
-    launch: 9.55,
-    power: 272,
+    gears: [0, 22, 35, 47, 60, 72, 83, 93],
+    launch: 10.2,
+    power: 220,
+    drag: 0.00029,
     shift: 0.075,
-    limit: 44.5,
+    limit: 90.3,
     grip: 13.2,
     brake: 13.4,
     steering: 11.5,

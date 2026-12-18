@@ -360,7 +360,9 @@ function engine(car: Car, speed: number, throttle: number, dt: number) {
     const torque = Math.min(spec.launch, spec.power / Math.max(speed, 1));
     const taper = clamp((spec.limit - speed) / 3, 0, 1);
     const cut = car.shifting ? (spec.layout === "supercar" ? 0.68 : 0.45) : 1;
-    return (torque - 0.00135 * speed * speed) * taper * cut * (car.power ?? 1);
+    return (
+      (torque - spec.drag * speed * speed) * taper * cut * (car.power ?? 1)
+    );
   }
   const pull = Math.min(6.9, 105 / Math.max(speed, 1)) - drag * speed * speed;
   return pull * (car.shifting ? 0.45 : 1) * (car.power ?? 1);
@@ -776,7 +778,7 @@ function rollTyres(
   if (stop) u = Math.sign(u) * Math.max(0, Math.abs(u) - stop * dt);
   const least = -reverseSpeed * (hill < 0 ? 1.5 : 1),
     most = spec
-      ? Math.min(45, spec.limit + (hill > 0 ? 1 : 0))
+      ? spec.limit + (hill > 0 ? 1 : 0)
       : topSpeed * (hill > 0 ? 1.15 : 1);
   if (u > most) u = Math.max(most, u - 6 * dt);
   if (u < least && start <= 0) u = Math.min(least, u + 8 * dt);
