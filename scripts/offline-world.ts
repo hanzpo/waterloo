@@ -130,14 +130,12 @@ export async function offlineWorld({
       };
       if (withCars) {
         const { garage } = await import("../src/garage.ts");
-        const { dress } = await import("../src/set-dressing.ts");
+        const { dress, loadFurniture } = await import("../src/set-dressing.ts");
         world.fleet = garage(world, textures.contact);
         dress(
           world,
-          await Promise.all(
-            ["city-bicycle", "family-sedan-v1", "suv-v1", "hazel-shrub"].map(
-              (name) => loader.loadAsync("/art/" + name + ".glb"),
-            ),
+          await loadFurniture((name) =>
+            loader.loadAsync("/art/" + name + ".glb"),
           ),
         );
       }

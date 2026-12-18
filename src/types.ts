@@ -14,6 +14,7 @@ import type { Entry } from "./garage-entry.ts";
 import type { Run } from "./ion.ts";
 import type { Bus } from "./road-types.ts";
 import type { createCar } from "./car-model.ts";
+import type { RareCar } from "./rare-cars.ts";
 import type { Player, WallEdge, Walls, Struck } from "./motion.ts";
 
 // What traversing a loaded scene yields once "isMesh" has been checked.
@@ -306,6 +307,7 @@ interface Jam {
 // Parked and driven cars share one record. The driving state is only
 // meaningful once someone takes the wheel or a crash sets the car loose.
 export interface Car extends Pose {
+  spec?: RareCar;
   id: number;
   index: number;
   kind: string;
@@ -371,6 +373,7 @@ export interface Car extends Pose {
   power: number;
   bent: number;
   smoke: number;
+  fumeEnd?: number;
   shunt: (() => void) | null;
 }
 

@@ -31,7 +31,9 @@ export function trace(
   if (Math.abs(along) > 6) car.velocity = car.slide = car.yaw = 0;
   else if (gap > 0) {
     const rate = Math.min(1, gap * 8);
-    car.velocity += (clamp(along / gap, -42, 42) - (car.velocity ?? 0)) * rate;
+    car.velocity +=
+      (clamp(along / gap, -42, car.spec ? 45 : 42) - (car.velocity ?? 0)) *
+      rate;
     car.yaw = (car.yaw ?? 0) + (clamp(swing / gap, -4, 4) - car.yaw) * rate;
     const slide = across / gap - car.yaw * car.wheelbase * 0.5;
     car.slide =

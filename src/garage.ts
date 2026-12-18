@@ -31,6 +31,7 @@ import { groundY } from "./ground-height.ts";
 import { carReturn, states } from "./session.ts";
 import { stepY } from "./stair-steps.ts";
 import { vehicleGrid } from "./vehicle-grid.ts";
+import { rareCars } from "./rare-cars.ts";
 
 const still = { x: 0, y: 0, run: false, brake: true };
 const limp = { x: 0, y: 0, brake: true, locked: true };
@@ -69,6 +70,8 @@ function settled(
       length: car.length,
       clearance: car.clearance,
       wheelbase: car.wheelbase ?? 2.75,
+      spec: car.spec,
+      mesh: car.spec && car.mesh,
     },
     stepY,
   );
@@ -126,6 +129,8 @@ export function garage(
   ) {
     const part = batch.children[0] as T.InstancedMesh,
       placement = new T.Matrix4();
+    const layout = model.scenes?.[2]?.userData.layout;
+    const spec = rareCars.find((s) => s.layout === layout);
     // Keep the exact glTF floor offset and scale for a round trip to
     // the parked batch, independent of the driver's suspension.
     for (let i = 0; i < poses.length; i++) {
@@ -145,7 +150,8 @@ export function garage(
         origin,
         base: base.multiply(placement),
         clearance: Math.max(0.018, Math.min(0.046, y - groundY(x, z, y))),
-        label: model.scenes?.[2]?.userData.layout === "suv" ? "SUV" : "sedan",
+        spec,
+        label: spec?.label ?? (layout === "suv" ? "SUV" : "sedan"),
         ...origin,
       } as Car;
       fence(car);

@@ -464,7 +464,8 @@ export function actorContacts(
     for (const leg of limbs) leg.foot.getWorldPosition(leg.sole);
     seatRoot.set(0, layout ? 0.094 : 0.109, 0);
     bones.hips.position.lerp(seatRoot, blend);
-    const pitch = (layout ? -0.214 : 0.116) * blend + 0.41 * lean;
+    const recline = cabin === "supercar" ? -0.355 : -0.214;
+    const pitch = (layout ? recline : 0.116) * blend + 0.41 * lean;
     rotate(bones.spine, pitch * 0.69, 0, 0);
     rotate(bones.spine1, pitch * 0.31, 0, 0);
     rotate(bones.neck, -pitch * (steps ? 0.35 : 0.7), angle * 0.093 * blend, 0);

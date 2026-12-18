@@ -239,6 +239,7 @@ function movePeers(dt: number, now: number) {
 function stageCampus(dt: number, now: number) {
   const { world, network, camera, doors, walkers, flock } = game;
   world.fleet.stage(camera.position, now);
+  loop.light.headlights(camera.position, p.car, world.fleet.active, game.traffic);
   driveSmoke(dt);
   creekTime.value = now * 0.001;
   for (const update of loop.halls) update(p);

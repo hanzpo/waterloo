@@ -59,7 +59,7 @@ import { trainCode } from "./ride-code.ts";
 import { installRoadSigns, signDown } from "./road-signs.ts";
 import { installBreak } from "./rock-court.ts";
 import { installSeagram } from "./seagram.ts";
-import { dress } from "./set-dressing.ts";
+import { dress, loadFurniture } from "./set-dressing.ts";
 import { installStudent } from "./student-centre.ts";
 import { beginSigns, finishUploads, surface } from "./surface.ts";
 import { notify } from "./toast.ts";
@@ -113,12 +113,9 @@ type Parts = Awaited<ReturnType<typeof loadParts>>;
 // Small things that appear after the first picture.
 function furnish(loader: GLTFLoader) {
   const { world, traffic } = game;
-  const furniture = art(loader, [
-    "city-bicycle",
-    "family-sedan-v1",
-    "suv-v1",
-    "hazel-shrub",
-  ]);
+  const furniture = loadFurniture((name) =>
+    loader.loadAsync(asset("/art/" + name + ".glb")),
+  );
   furniture
     .then((models) => {
       dress(world, models);
