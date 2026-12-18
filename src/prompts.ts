@@ -9,6 +9,7 @@ import { atFence, startBend, startCut, startSqueeze } from "./fence-work.ts";
 import { activity, boards, game, p } from "./game.ts";
 import { gigOffer } from "./gig-work.ts";
 import { iconActions } from "./icon-actions.ts";
+import { lotOffer } from "./lot-actions.ts";
 import { readerAt, tapCard } from "./ion-fare.ts";
 import { fenceBayAt } from "./lot-fence.ts";
 import { study } from "./my-account.ts";
@@ -241,7 +242,7 @@ function choose(): Answer {
   if (now === "board") return boardExit();
   offer = gigOffer() ?? fenceOffer();
   if (offer !== undefined) return offer;
-  return doorOffer() ?? icon() ?? deskOffer() ?? vehicleOffer();
+  return doorOffer() ?? icon() ?? deskOffer() ?? lotOffer() ?? vehicleOffer();
 }
 
 const waveIcon =

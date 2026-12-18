@@ -72,6 +72,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - Players send money with the `send` action. The server finds the other account through the room, and `Profile` delivers the money with `receiveMoney`. A browser cannot ask for `receiveMoney`.
 - To add something to earn or buy, add an action to `actions` in `src/account.ts`. `Profile` writes it to the `payments` table by itself.
 - A bought car is a kind (`carLot` in `src/directory.ts`). New cars are numbered after the parked cars (`src/spare-cars.ts`) and wait below the ground until called. The Vehicles app (`src/summon.ts`) calls the player's own car of that kind, or a new one, and a driver (`src/chauffeur.ts`) drives it from a few streets away along `src/road-route.ts` to the nearest curb. The room keeps an owner and a style for each called car (`worker/vehicles.ts`). Only the owner can drive it, and a signed-in owner's car stays where it was left for a day. A player has one own car out at a time. The admin account owns every kind. `CHEAT=1` in `.dev.vars` gives the local test user everything.
+- Every generated house, shop and office can be bought, like in GTA Online: many players can own the same one. `src/property.ts` holds the price rule, the limits and the business earnings. A city tile lists its lots (`src/lots.ts`), and `src/lot-interior.ts` builds the rooms of one lot when a player goes in. The server prices a lot only from `worker/property-index.json`.
 - Ring Road traffic (`src/traffic.ts`) runs on one timetable for all players. The city streets have their own traffic (`src/town-traffic.ts`): a small pool of cars for each player that appears out of sight near the player and follows `src/road-route.ts`. It is not shared. A crash or a theft turns one into a fleet car, which is shared.
 - Car mods are in `carMods` in `src/directory.ts`. A car's style is one choice for each part, saved in the profile under `mods`. `src/car-mods.ts` turns a style into paint, wheel and glass finishes and engine power.
 
@@ -91,6 +92,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - Gig stops: after a street, an entrance or a shop counter moves, run `node --max-old-space-size=12000 scripts/gig-stops.ts`. The server sets fares from `src/gig-stops.json`.
 - Street signs: after you add, move or remove a sign on a thin post, run `node --max-old-space-size=20000 scripts/street-signs.ts`, then `scripts/sign-check.ts` the same way. Cars can knock down only the signs in `src/street-signs.json`.
 - Characters: `npm install --no-save --no-package-lock --prefix scripts/characters @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@1.3.0 sharp@0.35.6`, then `node scripts/characters/build.ts`.
+- Lots for sale: after a change to the city tiles, the town tiles or `src/property.ts`, run `node scripts/properties.ts`.
 
 ## Talking to the user
 

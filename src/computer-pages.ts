@@ -12,6 +12,8 @@ import { distance } from "./places.ts";
 import { stopName } from "./gig-names.ts";
 import { siteName, studySpots } from "./study-spots.ts";
 import { drawCars } from "./car-dealer.ts";
+import { drawRealty } from "./realty.ts";
+import { lotKind, lotTitle } from "./lots.ts";
 import { carLot } from "./directory.ts";
 import { drawLabel } from "./labelling.ts";
 import { drawWorks } from "./waterlooworks.ts";
@@ -31,7 +33,8 @@ type Name =
   | "study"
   | "works"
   | "label"
-  | "cars";
+  | "cars"
+  | "realty";
 export type Visit = (name: Name, query?: string) => void;
 export interface Page {
   title: string;
@@ -110,6 +113,7 @@ const sites: [name: Name, className: string, title: string, about: string][] = [
   ["works", "works", "WaterlooWorks", "Find a co-op job"],
   ["label", "label", "Honk Data", "Label data for pay"],
   ["cars", "cars", "Honk Motors", "Buy a car"],
+  ["realty", "realty", "Keystone Realty", "Buy a house or a business"],
   ["bank", "bank", "WatCard", "Balance and payments"],
   ["shops", "shops", "Waterloo Eats", "Food and shops near you"],
   ["study", "study", "Study spots", "Earn " + dollars(studyPay) + " each time"],
@@ -240,6 +244,12 @@ function describe({ kind, item }: Payment) {
     const title = carLot.find(({ kind }) => kind === car)?.title ?? "Car";
     return title + " " + part + ", " + option.toLowerCase();
   }
+  if (kind === "lot" || kind === "sell" || kind === "earnings") {
+    const title = lotTitle(lotKind(item!) ?? "house");
+    if (kind === "lot") return "Bought " + title.toLowerCase();
+    if (kind === "sell") return "Sold " + title.toLowerCase();
+    return "Earnings from " + title.toLowerCase();
+  }
   if (kind === "dropoff") {
     const [gig, to] = item!.split("/");
     return (gig === "ride" ? "Uber to " : "Uber Eats to ") + stopName(to);
@@ -357,5 +367,10 @@ export const pages: Record<Name, Page> = {
   },
   label: { title: "Honk Data", address: "honkdata.info", draw: drawLabel },
   cars: { title: "Honk Motors", address: "honkmotors.info", draw: drawCars },
+  realty: {
+    title: "Keystone Realty",
+    address: "keystonerealty.info",
+    draw: drawRealty,
+  },
   study: { title: "Study spots", address: "studyspots.info", draw: drawStudy },
 };

@@ -44,6 +44,7 @@ import { weberDeck } from "./weber-bridge.ts";
 import { weberBridge, weberCycles } from "./weber-bridge-mesh.ts";
 import { bauerDrive } from "./bauer-drive.ts";
 import { kingFrontage } from "./king-frontage.ts";
+import { clearLots, placeLots } from "./lots.ts";
 import { roadsideShelters } from "./grt-market.ts";
 import { westStopPad } from "./grt-west-pads.ts";
 import { westRoadOutline } from "./grt-west-paving.ts";
@@ -438,7 +439,7 @@ export function buildCityTile(
     if (m) group.add(m);
   }
   limitWalls(frontage, group);
-  const { mesh, edges } = cityBlocks(
+  const { mesh, edges, lots } = cityBlocks(
     key,
     town?.houses ? { ...blocks, b: [...blocks.b, ...town.houses] } : blocks,
     origin,
@@ -470,7 +471,7 @@ export function buildCityTile(
     const y = grove.heights[i];
     edges.push([x, z, x, z, 0.16 * size, y - 0.2, y + 4 * size]);
   });
-  return { group, edges, details: host.details, trees: grove.spots };
+  return { group, edges, lots, details: host.details, trees: grove.spots };
 }
 
 // Walls without a height end at the top of the model beside them.
@@ -630,7 +631,7 @@ export function city(
   }
   function settle([tile, raw, streets, town]: (typeof waiting)[number]) {
     const data = parkTile(tile.key, raw);
-    const { group, edges, details } = buildCityTile(
+    const { group, edges, lots, details } = buildCityTile(
       tile.key,
       data,
       mobile ? 400 : 1400,
@@ -648,12 +649,14 @@ export function city(
       ([x0, z0, x1, z1, r = 0.04, foot = -0.2, ceiling = 300]) =>
         walls.between(foot, ceiling).add([x0, z0], [x1, z1], r),
     );
+    placeLots(tile.key, lots);
     on.built?.(group, tile.edges);
   }
   function drop(tile: Tile) {
     tile.dropped = true;
     tiles.delete(tile.key);
     for (const edge of tile.edges) walls.remove(edge);
+    clearLots(tile.key);
     if (!tile.group) return;
     on.dropped?.(tile.group, tile.edges);
     tile.group.removeFromParent();

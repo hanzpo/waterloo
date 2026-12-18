@@ -1,3 +1,4 @@
+import { insideFloor } from "./inside.ts";
 import { westStopLevel } from "./grt-west-pads.ts";
 import { boardwalkLevel } from "./boardwalk-plan.ts";
 import { boardwalkPlazaLevel } from "./boardwalk-plaza-plan.ts";
@@ -255,6 +256,7 @@ const eastSide = (x: number, z: number, height: number): Height =>
 // storey: it is where the feet are now.
 export function groundY(x: number, z: number, height = 0) {
   return (
+    insideFloor(x, z, height) ??
     outskirts(x, z, height) ??
     northWest(x, z, height) ??
     buildings(x, z, height) ??
