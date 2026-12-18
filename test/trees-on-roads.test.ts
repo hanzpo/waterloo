@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Vector3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.ts";
+import type { WallEdge } from "../src/motion.ts";
 
 const cell = 8;
 const key = (x: number, z: number) =>
@@ -106,7 +107,7 @@ function modelTrunks(meshes: Mesh[]) {
   return out;
 }
 
-test("no tree stands on a road or a car park", async () => {
+const scene = (async () => {
   const { world, trees: planted } = await offlineWorld({
     cityArea: [-1e5, -1e5, 1e5, 1e5],
     withTrees: true,
@@ -119,7 +120,66 @@ test("no tree stands on a road or a car park", async () => {
     if (mesh.isMesh && !(mesh as { isInstancedMesh?: boolean }).isInstancedMesh)
       meshes.push(mesh);
   });
-  const trees = [...planted, ...modelTrunks(meshes)];
+  // Model parts at trunk height by 0.5 m cell, to tell a post at a trunk
+  // from a lost one.
+  const bark = new Map<string, number[][]>();
+  const v = new Vector3();
+  for (const mesh of meshes) {
+    const name = String(mesh.userData.surface ?? "");
+    if (!name || name.endsWith(" • foliage")) continue;
+    const position = mesh.geometry.attributes.position;
+    const used = mesh.geometry.index
+      ? new Set(mesh.geometry.index.array)
+      : Array.from({ length: position.count }, (_, i) => i);
+    for (const i of used) {
+      v.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+      const k = Math.floor(v.x * 2) + "," + Math.floor(v.z * 2);
+      const list = bark.get(k) ?? [];
+      list.push([v.x, v.y, v.z]);
+      bark.set(k, list);
+    }
+  }
+  const trunk = (x: number, z: number, ground: number) => {
+    for (let i = Math.floor(x * 2) - 1; i <= Math.floor(x * 2) + 1; i++)
+      for (let j = Math.floor(z * 2) - 1; j <= Math.floor(z * 2) + 1; j++)
+        for (const [u, y, w] of bark.get(i + "," + j) ?? [])
+          if (
+            Math.hypot(u - x, w - z) < 0.35 &&
+            y > ground + 1.2 &&
+            y < ground + 6
+          )
+            return true;
+    return false;
+  };
+  const posts = new Set<WallEdge>();
+  for (const edges of world.walls.cells.values())
+    for (const edge of edges)
+      if (!edge.dx && !edge.dz && edge.r === 0.107 && edge.lowY === -0.65)
+        posts.add(edge);
+  return { meshes, planted, trunks: modelTrunks(meshes), posts, trunk };
+})();
+
+// The wall files of the models hold a thin post for each trunk. A post
+// with no trunk left is an invisible wall.
+test("every trunk post has a tree", async () => {
+  const { posts, trunk } = await scene;
+  const lost = [...posts]
+    .filter(({ x, z, lowY }) => !trunk(x, z, lowY + 0.65))
+    .map(({ x, z }) => `${x.toFixed(1)},${z.toFixed(1)}`);
+  assert.deepEqual(
+    lost,
+    [],
+    `${lost.length} posts stand where no tree is: ${lost.join(" ")}`,
+  );
+});
+
+test("no tree stands on a road or a car park", async () => {
+  const { meshes, planted, trunks, posts } = await scene;
+  const trees = [
+    ...planted,
+    ...trunks,
+    ...[...posts].map(({ x, z }) => [x, z]),
+  ];
   // The models share the landscape maps, even for mulch and tree grilles,
   // so their surfaces count by name.
   const paved = (m: Material | undefined, mesh: Mesh) =>
