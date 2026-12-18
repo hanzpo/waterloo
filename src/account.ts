@@ -37,6 +37,14 @@ import {
   tripLength,
 } from "./gigs.ts";
 import { cleanName } from "./session.ts";
+import type { Deed, Listing } from "./property.ts";
+import {
+  businessLimit,
+  earnings,
+  homeLimit,
+  listings,
+  resale,
+} from "./property.ts";
 
 export interface AccountProfile {
   name: string;
@@ -56,6 +64,8 @@ export interface AccountProfile {
   cars?: string[];
   // The choice for each part of carMods, for each car kind.
   mods?: Record<string, number[]>;
+  // Houses, shops and offices, by lot.
+  lots?: Record<string, Deed>;
 }
 
 // What the browser sends. It names what the player did, never a price.
@@ -307,6 +317,72 @@ function modCar(
   };
 }
 
+type Find = (id: string) => Listing | undefined;
+
+function buyLot(
+  profile: AccountProfile,
+  { item }: Details,
+  now: number,
+  find: Find,
+): Outcome {
+  const listing = typeof item === "string" ? find(item) : undefined;
+  if (!listing) return { error: "That is not for sale" };
+  const lots = profile.lots ?? {};
+  if (Object.hasOwn(lots, item)) return { error: "You already own this" };
+  const owned = Object.values(lots).filter((d) => d.use === listing.use);
+  if (listing.use === "home" && owned.length >= homeLimit)
+    return { error: "You can own " + homeLimit + " homes" };
+  if (listing.use === "business" && owned.length >= businessLimit)
+    return { error: "You can own " + businessLimit + " businesses" };
+  const left = cents(profile.money) - cents(listing.price);
+  if (left < 0) return { error: "Not enough money" };
+  const deed: Deed = { use: listing.use, price: listing.price, at: now };
+  return {
+    profile: { ...profile, money: left / 100, lots: { ...lots, [item]: deed } },
+    item,
+  };
+}
+
+// A sale pays part of the price back, and what a business earned.
+function sellLot(
+  profile: AccountProfile,
+  { item }: Details,
+  now: number,
+): Outcome {
+  const lots = profile.lots ?? {};
+  if (typeof item !== "string" || !Object.hasOwn(lots, item))
+    return { error: "You do not own this" };
+  const { [item]: deed, ...rest } = lots;
+  if (!deed) return { error: "You do not own this" };
+  const back = Math.round(deed.price * resale);
+  const earned = deed.use === "business" ? earnings(deed, now) : 0;
+  return {
+    profile: { ...profile, money: earn(profile, back + earned), lots: rest },
+    item,
+  };
+}
+
+function collectEarnings(
+  profile: AccountProfile,
+  { item }: Details,
+  now: number,
+): Outcome {
+  const lots = profile.lots ?? {},
+    deed = Object.hasOwn(lots, item) ? lots[item] : undefined;
+  if (deed?.use !== "business")
+    return { error: "You do not own this business" };
+  const amount = earnings(deed, now);
+  if (amount < 1) return { error: "Nothing to collect yet" };
+  return {
+    profile: {
+      ...profile,
+      money: earn(profile, amount),
+      lots: { ...lots, [item]: { ...deed, collected: now } },
+    },
+    item,
+  };
+}
+
 // The CHEAT setting gives a local test account all of this on each load.
 export function everything(profile: AccountProfile): AccountProfile {
   const { cycle: _, ...rest } = profile;
@@ -409,7 +485,7 @@ function label(
 
 const actions = new Map<
   string,
-  (profile: AccountProfile, input: Details, now: number) => Outcome
+  (profile: AccountProfile, input: Details, now: number, find: Find) => Outcome
 >([
   ["study", study],
   ["order", order],
@@ -427,6 +503,9 @@ const actions = new Map<
   ["pickup", startTrip],
   ["dropoff", endTrip],
   ["label", label],
+  ["lot", buyLot],
+  ["sell", sellLot],
+  ["earnings", collectEarnings],
 ]);
 
 // The only way money moves. The server runs it for accounts and the browser
@@ -435,6 +514,7 @@ export function updateAccount(
   saved: AccountProfile | null,
   input: AccountRequest,
   now: number,
+  find: Find = (id) => listings.get(id),
 ):
   | {
       profile: AccountProfile;
@@ -446,7 +526,11 @@ export function updateAccount(
   const act = actions.get(input.action);
   if (!act) return { error: "Unknown transaction" };
   const before = saved ?? settle(null, {}, now);
-  const { profile, item = null, error } = act(before, input as Details, now);
+  const {
+    profile,
+    item = null,
+    error,
+  } = act(before, input as Details, now, find);
   if (!profile) return { error };
   if (profile === before) return { profile };
   return {
@@ -718,6 +802,9 @@ export function wallet(
       purchase({ action: "rank", ranks }),
     payday: () => purchase({ action: "payday" }),
     buyCar: (kind: string) => purchase({ action: "car", item: kind }),
+    buyLot: (id: string) => purchase({ action: "lot", item: id }),
+    sellLot: (id: string) => purchase({ action: "sell", item: id }),
+    collectLot: (id: string) => purchase({ action: "earnings", item: id }),
     modCar: (kind: string, part: string, choice: number) =>
       purchase({ action: "mod", kind, item: part, count: choice }),
     pickup: (kind: string, from: string, dropoff: string) =>

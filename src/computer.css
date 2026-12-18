@@ -435,3 +435,58 @@ dialog.computer[open] {
 .computer .garage .choice .main {
   padding: 9px 20px;
 }
+.site.realty header,
+.computer .banner.realty {
+  background: #7a4a1f;
+}
+.site.realty .balance {
+  color: #f0e2d2;
+  font-size: 17px;
+}
+.site.realty h2 {
+  margin: 8px 0 14px;
+  font-size: 22px;
+  font-weight: 600;
+}
+.listings {
+  display: grid;
+  max-width: 760px;
+  margin-bottom: 30px;
+}
+.listing {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid #d3d8db;
+}
+.listing h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.site.realty .listing h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.listing p {
+  margin: 2px 0 0;
+  color: #5f6b73;
+  font-size: 15px;
+}
+.listing .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.computer .listing .plain {
+  padding: 12px 4px;
+  background: none;
+  color: #2878b8;
+  font-weight: 600;
+}
+.computer .listing .main:disabled {
+  background: #e3e6e8;
+  color: #5f6b73;
+}

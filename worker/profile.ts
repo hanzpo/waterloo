@@ -7,6 +7,7 @@ import type {
 import type { Env, State } from "./env.ts";
 import { DurableObject } from "cloudflare:workers";
 import { everything, receiveMoney, updateAccount } from "../src/account.ts";
+import { findLot } from "./lots.ts";
 import { cents } from "../src/economy.ts";
 
 const requestId = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -58,7 +59,7 @@ export class Profile extends DurableObject {
       if (this.paid(input.id)) return saved;
     }
     const now = Date.now();
-    const { profile, entry, error } = updateAccount(saved, input, now);
+    const { profile, entry, error } = updateAccount(saved, input, now, findLot);
     if (!profile) return { error, profile: saved };
     if (profile === saved) return saved;
     this.commit(input.id, profile, entry, now);

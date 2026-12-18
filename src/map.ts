@@ -5,6 +5,8 @@ import type { Player } from "./motion.ts";
 import type { Friend } from "./multiplayer.ts";
 import type { Action, Campus, Destination } from "./types.ts";
 import type { parkChart } from "./waterloo-park.ts";
+import { lotIcon, ownedSpots } from "./lots.ts";
+import { funds } from "./my-account.ts";
 import "./atlas.css";
 import { atlasLabels } from "./atlas-labels.ts";
 import { drawBusRoute } from "./bus-map.ts";
@@ -55,6 +57,8 @@ function directions(target: MapPlace, player: Player, yaw: number) {
 const reached = (target: MapPlace, player: Player) =>
   distance(target, player) < 5 &&
   Math.abs((target.y ?? player.y) - player.y) <= 1.85;
+
+const ownedLots = () => ownedSpots(Object.keys(funds.held?.lots ?? {}));
 
 export function maps({
   data,
@@ -120,6 +124,13 @@ export function maps({
       player,
       peers,
     });
+    for (const lot of ownedLots()) {
+      g.save();
+      g.translate(lot.x, lot.z);
+      g.scale(ratio / scale, ratio / scale);
+      lotIcon(g, 22, lot.kind);
+      g.restore();
+    }
     for (const car of carsOut(player.car)) {
       g.save();
       g.translate(car.x, car.z);
@@ -169,6 +180,15 @@ export function maps({
       if (p && (p.store || p.host)) place(p);
     for (const s of scooterGrid.near({ x, z }, radius))
       if (s !== player.board) marker(s, "●", "#a6ed45", 22);
+    for (const lot of ownedLots())
+      if (Math.abs(lot.x - x) < radius && Math.abs(lot.z - z) < radius) {
+        g.save();
+        g.translate(lot.x, lot.z);
+        g.rotate(-yaw);
+        g.scale(1 / radarScale, 1 / radarScale);
+        lotIcon(g, 21, lot.kind);
+        g.restore();
+      }
     if (target?.pin) marker(target, "◆", gold, 24);
     for (const friend of peers.values())
       if (friend.zone === campus) marker(friend, "◆", "#57ede2", 24);
