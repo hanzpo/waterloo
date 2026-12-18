@@ -13,7 +13,12 @@ export function shuffled<V>(list: V[]) {
 }
 export const pick = <V>(list: V[]) =>
   list[Math.floor(Math.random() * list.length)];
-export const dollars = (amount: number) => "$" + amount.toFixed(2);
+export const dollars = (amount: number) =>
+  "$" +
+  amount.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 export function add<K extends keyof HTMLElementTagNameMap>(
   parent: HTMLElement,
   tag: K,

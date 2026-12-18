@@ -1,12 +1,12 @@
 import type { Drawn, Visit } from "./computer-pages.ts";
 import type { Application, Job } from "./coop.ts";
-import { applyLimit, jobs, payPeriod, payPeriods } from "./coop.ts";
+import { applyLimit, cycleGap, jobs, payStub, termMonths } from "./coop.ts";
 import { joinCall } from "./interview-call.ts";
 import { interviewers } from "./interview-lines.ts";
 import { accepted, funds, me } from "./my-account.ts";
 import { add, dollars } from "./page.ts";
-import { panel } from "./panel.ts";
 import { tone } from "./tones.ts";
+import { workTerm } from "./work-term.ts";
 import "./waterlooworks.css";
 
 const crest =
@@ -35,6 +35,17 @@ const applied = () => Object.entries(funds.held?.applied ?? {});
 const interviewed = () =>
   applied().filter(([, { score }]) => score !== undefined);
 const waiting = () => applied().filter(([, { score }]) => score === undefined);
+const employed = () => {
+  const held = funds.held?.term;
+  return held && !held.done ? jobs.get(held.job) : undefined;
+};
+const opens = () => (funds.held?.cycle ?? 0) + cycleGap;
+const when = (at: number) =>
+  new Date(at).toLocaleString("en-US", {
+    weekday: "long",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 
 // Waterloo has three terms a year, and a job starts in the next one.
 function term(ahead: number) {
@@ -132,8 +143,7 @@ function drawDashboard(sheet: Sheet) {
     }
   }
   const sequence = box(right, "Co-op Sequence Summary"),
-    held = funds.held?.term,
-    job = held && jobs.get(held.job);
+    job = employed();
   add(box(sequence, "Term: " + term(0)), "p", "note").textContent = job
     ? "Student is on a 'Work' Term at " + job.org
     : "Student is on a 'Study' Term";
@@ -148,12 +158,24 @@ function drawDashboard(sheet: Sheet) {
 function drawJobs({ body, go }: Sheet) {
   add(body, "h2", "", "Full-Cycle Service");
   const page = add(body, "div", "sheet");
-  if (funds.held?.term) {
+  if (employed()) {
     add(
       page,
       "p",
       "note",
       "You are employed for this work term. The job board opens again when it ends.",
+    );
+    action(page, "View Work Term Record", () => go("record"));
+    return;
+  }
+  if (Date.now() < opens()) {
+    add(
+      page,
+      "p",
+      "note",
+      "You are on a school term. The next job cycle opens " +
+        when(opens()) +
+        ".",
     );
     action(page, "View Work Term Record", () => go("record"));
     return;
@@ -222,7 +244,7 @@ function drawJob({ body, go, redraw }: Sheet, job: Job) {
     ["Job Posting Status:", "Active"],
     ["Application Status:", statusOf(entry) || "Not applied"],
   ]);
-  if (!entry && !funds.held?.term) {
+  if (!entry && !employed() && Date.now() >= opens()) {
     const button = action(state, "Apply", async () => {
       button.disabled = true;
       await accepted(funds.apply(job.id));
@@ -383,10 +405,12 @@ function drawRankings(sheet: Sheet) {
     );
     if (!ok) return void (save.disabled = false);
     for (const id of Object.keys(ranks)) delete ranks[id];
-    const job = jobs.get(funds.held?.term?.job ?? "");
+    const job = employed();
     message = job
       ? "You have been matched with " + job.org + " as " + job.title + "."
-      : "You were not matched this cycle. New applications are open.";
+      : "You were not matched this cycle. The next cycle opens " +
+        when(opens()) +
+        ".";
     tone(job ? 880 : 233, 0.3, 0.04);
     if (live()) go(job ? "record" : "");
   });
@@ -395,47 +419,44 @@ function drawRankings(sheet: Sheet) {
 }
 
 function drawRecord(sheet: Sheet) {
-  const { body, go, live, redraw } = sheet;
+  const { body, go, redraw } = sheet;
   add(body, "h2", "", "Work Term Record");
   const page = drawTabs(sheet, "record"),
-    held = funds.held?.term;
-  if (!held) {
+    held = funds.held?.term,
+    job = held && jobs.get(held.job);
+  if (!held || !job) {
     add(page, "p", "", "You have no job for this work term.");
     action(page, "Search Jobs", () => go("jobs"));
     return;
   }
-  const job = jobs.get(held.job)!;
-  add(page, "p", "matched", "You have been matched with " + job.org);
-  const details = box(page, "Employment Details");
-  facts(details, [
-    ["Organization:", job.org + " - " + job.division],
-    ["Job Title:", job.title],
-    ["Location:", job.city],
-    ["Work Term Duration:", "4 month work term"],
-    ["Monthly pay:", dollars(job.pay)],
-    ["Months paid:", held.paid + " of " + payPeriods],
-  ]);
-  const next = add(details, "p");
-  const timer = setInterval(update, 1000);
-  function update() {
-    if (!live() || !panel.open) return clearInterval(timer);
-    const now = funds.held?.term;
-    if (now?.paid !== held!.paid) {
-      clearInterval(timer);
-      return redraw();
-    }
-    const left = Math.max(
-      0,
-      held!.at + (held!.paid + 1) * payPeriod - Date.now(),
-    );
-    const seconds = Math.ceil(left / 1000);
-    next.textContent =
-      "Next pay in " +
-      Math.floor(seconds / 60) +
-      ":" +
-      String(seconds % 60).padStart(2, "0");
+  if (!held.done) {
+    add(page, "p", "matched", "You have been matched with " + job.org);
+    const details = box(page, "Employment Details");
+    facts(details, [
+      ["Organization:", job.org + " - " + job.division],
+      ["Job Title:", job.title],
+      ["Location:", job.city],
+      ["Work Term Duration:", termMonths + " month work term"],
+      ["Hourly pay:", dollars(job.pay)],
+    ]);
+    const start = action(details, "Start Work Term", async () => {
+      start.disabled = true;
+      await workTerm(job);
+      redraw();
+    });
+    return;
   }
-  update();
+  add(page, "p", "", "Work term complete at " + job.org + ".");
+  const { lines, net } = payStub(job),
+    stub = add(box(page, "Pay Stub"), "table", "facts stub");
+  for (const [name, amount] of [...lines, ["Net pay", net] as const]) {
+    const row = add(stub, "tr");
+    add(row, "th", "", name);
+    add(row, "td", "", (amount < 0 ? "-" : "") + dollars(Math.abs(amount)));
+  }
+  if (Date.now() < opens())
+    add(page, "p", "note", "The next job cycle opens " + when(opens()) + ".");
+  else action(page, "Search Jobs", () => go("jobs"));
 }
 
 export function drawWorks({ root, live }: Drawn, visit: Visit, query = "") {

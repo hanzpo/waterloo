@@ -18,13 +18,13 @@ import type { Application, WorkTerm } from "./coop.ts";
 import type { Trip } from "./gigs.ts";
 import {
   applyLimit,
+  cycleGap,
   employerRank,
   interviewLength,
   interviewTime,
   jobs,
   matchJob,
-  payPeriods,
-  payReady,
+  payStub,
 } from "./coop.ts";
 import {
   fare,
@@ -48,6 +48,8 @@ export interface AccountProfile {
   items?: string[];
   applied?: Record<string, Application>;
   term?: WorkTerm;
+  // When the last job cycle ended.
+  cycle?: number;
   trip?: Trip;
   labelled?: number;
 }
@@ -211,7 +213,10 @@ function apply(
 ): Outcome {
   const { applied = {}, term } = profile;
   if (!jobs.has(job)) return { error: "That job is not posted" };
-  if (term) return { error: "You already have a job for this work term" };
+  if (term && !term.done)
+    return { error: "You already have a job for this work term" };
+  if (now - (profile.cycle ?? 0) < cycleGap)
+    return { error: "The next job cycle is not open yet" };
   if (Object.hasOwn(applied, job)) return { error: "You already applied" };
   if (Object.keys(applied).length >= applyLimit)
     return { error: "You can apply to " + applyLimit + " jobs each cycle" };
@@ -259,29 +264,32 @@ function rank(
   { ranks }: Details,
   now: number,
 ): Outcome {
-  const { applied = {}, ...rest } = profile;
+  const { applied = {}, term: _, ...rest } = profile;
   if (!Object.values(applied).some(({ score }) => score !== undefined))
     return { error: "Do an interview first" };
   const job = matchJob(applied, Object(ranks), Math.random);
   return {
-    profile: job ? { ...rest, term: { job, at: now, paid: 0 } } : rest,
+    profile: {
+      ...rest,
+      cycle: now,
+      ...(job && { term: { job, at: now } }),
+    },
     item: job,
   };
 }
 
-function payday(profile: AccountProfile, _: Details, now: number): Outcome {
-  const { term, ...rest } = profile,
-    ready = term ? payReady(term, now) : 0;
-  if (!term || ready < 1) return { error: "Your pay is not ready" };
-  const paid = term.paid + ready,
-    { pay, org } = jobs.get(term.job)!;
+// The whole work term passes at once and pays what is left after costs.
+function payday(profile: AccountProfile): Outcome {
+  const { term } = profile;
+  if (!term || term.done) return { error: "You have no work term to start" };
+  const job = jobs.get(term.job)!;
   return {
     profile: {
-      ...rest,
-      money: earn(profile, ready * pay),
-      ...(paid < payPeriods && { term: { ...term, paid } }),
+      ...profile,
+      money: earn(profile, payStub(job).net),
+      term: { ...term, done: true },
     },
-    item: org,
+    item: job.org,
   };
 }
 

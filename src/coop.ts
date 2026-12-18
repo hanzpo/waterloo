@@ -11,7 +11,7 @@ export interface Job {
   level: string;
   openings: number;
   applications: number;
-  // Dollars an hour. A paycheque is one hour of pay.
+  // Dollars an hour.
   pay: number;
   summary: string;
   skills: string;
@@ -26,7 +26,7 @@ export interface Application {
 export interface WorkTerm {
   job: string;
   at: number;
-  paid: number;
+  done?: boolean;
 }
 
 const post = (
@@ -84,8 +84,11 @@ export const jobs = new Map([
 export const applyLimit = 3;
 export const interviewLength = 8;
 export const interviewTime = 15000;
-export const payPeriod = 300000;
-export const payPeriods = 4;
+// A work term is 16 weeks of 40 hours. A new cycle opens a day after the last
+// one ended.
+export const termHours = 640;
+export const termMonths = 4;
+export const cycleGap = 86400000;
 
 // The chance to get a job that many students want, from the applications for
 // each opening.
@@ -124,6 +127,37 @@ export function matchJob(
     if (rank === 1 || roll() < odds(jobs.get(id)!)) return id;
 }
 
-// The paycheques that are ready and not collected yet.
-export const payReady = ({ at, paid }: WorkTerm, now: number) =>
-  Math.min(payPeriods, Math.floor((now - at) / payPeriod)) - paid;
+// Monthly rent near each job.
+const rents: Record<string, number> = {
+  "Mountain View": 3300,
+  "Palo Alto": 3500,
+  Toronto: 1900,
+  Ottawa: 1500,
+  Brampton: 1300,
+  Waterloo: 1100,
+  Kitchener: 1000,
+  Cambridge: 950,
+};
+const above = (amount: number, floor: number, rate: number) =>
+  Math.round(Math.max(0, amount - floor) * rate * 100) / 100;
+
+// What the term pays, less Ontario tax, CPP, EI and the rent for each month.
+export function payStub({ pay, city }: Job) {
+  const gross = pay * termHours,
+    tax = above(gross, 16129, 0.15) + above(gross, 12747, 0.0505),
+    cpp = above(gross, 3500, 0.0595),
+    ei = above(gross, 0, 0.0164),
+    rent = rents[city] ?? 1500,
+    net = Math.round((gross - tax - cpp - ei - rent * termMonths) * 100) / 100;
+  return {
+    lines: [
+      ["Gross pay", gross],
+      ["Income tax", -tax],
+      ["CPP", -cpp],
+      ["EI", -ei],
+      ["Rent", -rent * termMonths],
+    ] as [string, number][],
+    rent,
+    net,
+  };
+}

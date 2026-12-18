@@ -21,7 +21,6 @@ import { groundY } from "./ground-height.ts";
 import { brakeToLeave } from "./my-vehicle.ts";
 import { readPads } from "./pads.ts";
 import { panel } from "./panel.ts";
-import { collectPay } from "./payday.ts";
 import { phone } from "./phone.ts";
 import { heading, look, updateView } from "./player-camera.ts";
 import { updatePrompt } from "./prompts.ts";
@@ -285,7 +284,6 @@ function play(dt: number, now: number, menu: boolean) {
   if (due(now)) {
     drawHud();
     phone.tick(now);
-    collectPay();
     tickGig();
     refreshVisibility();
   }

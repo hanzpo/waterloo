@@ -216,6 +216,13 @@
   width: 210px;
   font-weight: 700;
 }
+.works .stub td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.works .stub tr:last-child :is(th, td) {
+  font-weight: 700;
+}
 .works .wide {
   margin-bottom: 14px;
   overflow-x: auto;

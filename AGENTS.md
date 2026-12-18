@@ -62,7 +62,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 
 - The up arrow opens the phone on foot. `src/handset.ts` draws the screens and reads the keys. `src/phone.ts` has the apps.
 - The computer fills the screen in `#panel`. To add a site, add a page to `pages` in `src/computer-pages.ts`.
-- WaterlooWorks copies the real site, so it uses Open Sans and its own colours (`src/waterlooworks.ts`). The jobs, the match and the pay are in `src/coop.ts`. The interview is a video call game in `src/interview-call.ts`, and the employer ranking and the match are random draws on the server.
+- WaterlooWorks copies the real site, so it uses Open Sans and its own colours (`src/waterlooworks.ts`). The jobs, the match and the pay are in `src/coop.ts`. The interview is a video call game in `src/interview-call.ts`, and the employer ranking and the match are random draws on the server. A work term pays once, after tax and rent (`payStub`), while `src/work-term.ts` shows the four months pass. The next job cycle opens a day after the last one ended.
 - Side gigs: `src/gig-work.ts` runs Uber and Uber Eats, `src/bystander.ts` moves the rider or the customer, and `src/gigs.ts` has the fares. `src/labelling.ts` is data annotation.
 
 ## Economy
