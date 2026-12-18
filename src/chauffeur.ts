@@ -131,6 +131,7 @@ function room(car: Car) {
     if (along <= 0 || along > 40 || Math.abs(across) > 1.2 + size * 0.5) return;
     free = Math.min(free, along - car.length / 2 - size - 2);
   };
+  for (const o of game.town?.obstacles() ?? []) look(o, o.length / 2);
   for (const o of game.traffic.obstacles())
     look(o, ((o as { length?: number }).length ?? 4.5) / 2);
   for (const other of game.world.fleet.moving())

@@ -191,6 +191,7 @@ function moveWorld(dt: number) {
   // frame.
   world.track(dt, p, tone, clock);
   traffic(dt, p, clock, network.peers);
+  game.town?.(dt, p, clock, game.camera, game.world.group.pedestrians ?? []);
   if (network.online()) network.sendBuses(clock, traffic.report(p, clock));
   world.city.update(p.x, p.z);
 }

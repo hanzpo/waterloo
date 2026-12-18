@@ -456,6 +456,8 @@ export function garage(
     yield* active;
     yield* loose.keys();
   }
+  // Cars that someone left away from their bays, such as in a street.
+  const strays = () => moved.values();
 
   function parkAt(packet: Parked) {
     const [id, x, z, angle, y, age = 0] = packet;
@@ -594,6 +596,7 @@ export function garage(
     bring,
     roll,
     moving,
+    strays,
     swap,
     setDents(id: number, list: number[], quiet: boolean) {
       if (cars[id]) damage.reported(cars[id], list, quiet);

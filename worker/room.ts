@@ -662,7 +662,7 @@ export class CampusRoom extends DurableObject {
     if (this.taken(id, peer, now)) return this.post(ws, ["refused", id]);
     this.vehicles.claim(peer, id, now);
     this.vehicles.start(id, peer.state!, now, [x, z]);
-    this.tell(["traffic", vehicle], ws);
+    if (vehicle >= 0) this.tell(["traffic", vehicle], ws);
   }
   shunt({ ws, peer, now }: Sender, [, spot, home]: ShuntRequest) {
     const [id] = spot;

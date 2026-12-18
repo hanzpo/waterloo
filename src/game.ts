@@ -11,6 +11,7 @@ import type { installPAC } from "./pac-hall.ts";
 import type { crowd, human } from "./people.ts";
 import type { breakableSigns } from "./street-signs.ts";
 import type { roadTraffic } from "./traffic.ts";
+import type { townTraffic } from "./town-traffic.ts";
 import type { World } from "./world.ts";
 import { activityOf } from "./activity.ts";
 import { boardFleet } from "./board-fleet.ts";
@@ -27,6 +28,7 @@ export interface Game {
   draw: ReturnType<typeof film>;
   world: World;
   traffic: ReturnType<typeof roadTraffic>;
+  town?: ReturnType<typeof townTraffic>;
   network: ReturnType<typeof multiplayer>;
   lifts: ReturnType<typeof installCampusLifts>;
   doors: ReturnType<typeof driveDoors>;

@@ -8,12 +8,14 @@ export interface Route {
 type Stop = { x: number; z: number; angle: number };
 type Line = { cls: number; src: number; pts: number[][] };
 // `way` is 1 for one-way from a to b, -1 for one-way from b to a.
-type Edge = { a: number; b: number; cls: number; way?: number };
-interface Graph {
+type Edge = { a: number; b: number; cls: number; src: number; way?: number };
+export interface Graph {
   xs: number[];
   zs: number[];
   edges: Edge[];
   links: [to: number, cost: number, cls: number][][];
+  // The roads a car may drive on from each point: [next point, edge].
+  ahead: [to: number, edge: number][][];
 }
 
 const campusClass: Record<string, number> = {
@@ -36,7 +38,7 @@ const tileRows = new Map<string, Promise<number[][]>>(),
   graphs = new Map<string, Graph>();
 
 const cost = (cls: number) => (cls === 5 ? 1.4 : 1);
-const lane = (cls: number) => (cls === 5 ? 0 : roadWidths[cls] / 4);
+export const lane = (cls: number) => (cls === 5 ? 0 : roadWidths[cls] / 4);
 
 export function roadPaths(paths: [string, number[][]][]) {
   campus = [];
@@ -206,7 +208,7 @@ function build(lines: Line[], ones: Map<string, number[][]>): Graph {
   }
   const uses = new Int32Array(xs.length);
   for (const w of ways) for (const id of w.ids) uses[id]++;
-  const segs: (Edge & { src: number })[] = [],
+  const segs: Edge[] = [],
     grid = new Map<string, number[]>();
   for (const w of ways)
     for (let k = 1; k < w.ids.length; k++) {
@@ -281,19 +283,20 @@ function build(lines: Line[], ones: Map<string, number[][]>): Graph {
         if (list) list.push({ t: hit.t, id: target });
         else splits.set(best, [{ t: hit.t, id: target }]);
       }
-      if (target !== end) extra.push({ a: end, b: target, cls: seg.cls });
+      if (target !== end)
+        extra.push({ a: end, b: target, cls: seg.cls, src: w.src });
     }
   const edges: Edge[] = [];
   segs.forEach((seg, s) => {
     const list = splits.get(s);
-    if (!list) return edges.push({ a: seg.a, b: seg.b, cls: seg.cls });
+    if (!list) return edges.push({ ...seg });
     list.sort((p, q) => p.t - q.t);
     let from = seg.a;
     for (const { id } of list) {
-      if (id !== from) edges.push({ a: from, b: id, cls: seg.cls });
+      if (id !== from) edges.push({ ...seg, a: from, b: id });
       from = id;
     }
-    if (from !== seg.b) edges.push({ a: from, b: seg.b, cls: seg.cls });
+    if (from !== seg.b) edges.push({ ...seg, a: from });
   });
   edges.push(...extra);
   const links: Graph["links"] = Array.from({ length: xs.length }, () => []);
@@ -306,10 +309,15 @@ function build(lines: Line[], ones: Map<string, number[][]>): Graph {
     if (edge.way <= 0) links[a].push([b, c, cls]);
     if (edge.way >= 0) links[b].push([a, c, cls]);
   }
-  return { xs, zs, edges, links };
+  const ahead: Graph["ahead"] = Array.from({ length: xs.length }, () => []);
+  edges.forEach(({ a, b, way }, e) => {
+    if (way! >= 0) ahead[a].push([b, e]);
+    if (way! <= 0) ahead[b].push([a, e]);
+  });
+  return { xs, zs, edges, links, ahead };
 }
 
-async function graphAt(x: number, z: number) {
+export async function graphAt(x: number, z: number) {
   const { v, tiles } = await tileIndex(),
     keys = nearKeys(x, z, tiles),
     id = keys.join("|") + "#" + campus.length;

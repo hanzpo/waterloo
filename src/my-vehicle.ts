@@ -1,5 +1,6 @@
 import type { Board, Car } from "./types.ts";
 import type { LoopVehicle } from "./road-types.ts";
+import type { TownCar } from "./town-traffic.ts";
 import type { SummonRequest } from "./protocol.ts";
 import { boards, game, p } from "./game.ts";
 import { censor } from "./moderation.ts";
@@ -73,6 +74,24 @@ export const stealTraffic = (parked: LoopVehicle) =>
 // The player's own car hit this one, so it becomes a car in the fleet.
 export const knockTraffic = (car: LoopVehicle) =>
   claimTraffic(car, (others) => game.world.fleet.swap(p, car, others));
+
+// A car of the town streets becomes a car of the fleet when the player
+// hits it or takes it.
+export function knockTown(car: TownCar) {
+  const pick = game.world.fleet.swap(p, car, everyoneOutside());
+  if (!pick) return pick;
+  game.town?.retire(car);
+  game.network.stealTraffic(-1, pick);
+  return pick;
+}
+export const stealTown = (car: TownCar) =>
+  whenReady(() => {
+    const pick = game.world.fleet.hijack(p, car, everyoneOutside());
+    if (!pick) return;
+    game.town?.retire(car);
+    game.network.stealTraffic(-1, pick);
+    takeWheel();
+  });
 
 // The server decides who has a vehicle. This is the one that the player
 // asked for and has no answer about yet.

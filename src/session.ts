@@ -352,7 +352,7 @@ export function validTraffic(
     event.length === 5 &&
     event[0] === "traffic" &&
     Number.isInteger(event[1]) &&
-    event[1] >= 0 &&
+    event[1] >= -1 &&
     event[1] < 64 &&
     validCar(event[2]) &&
     Number.isFinite(event[3]) &&

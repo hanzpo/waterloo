@@ -42,7 +42,15 @@ import { groundY } from "./ground-height.ts";
 import { loadMoves } from "./moves.ts";
 import { multiplayer } from "./multiplayer.ts";
 import { accepted, funds, openAccount } from "./my-account.ts";
-import { knockTraffic, refused, stolen, styled, yours } from "./my-vehicle.ts";
+import {
+  knockTown,
+  knockTraffic,
+  refused,
+  stolen,
+  styled,
+  yours,
+} from "./my-vehicle.ts";
+import { townTraffic } from "./town-traffic.ts";
 import { trackOcclusion } from "./occlusion.ts";
 import { startOpening } from "./opening.ts";
 import { installPAC } from "./pac-hall.ts";
@@ -125,6 +133,7 @@ function furnish(loader: GLTFLoader) {
       boards.bikes(world.bikes);
       surface.precompile?.(world.fleet.cabins)?.catch(() => {});
       traffic.models(models[1], models[2]);
+      game.town?.models(models);
     })
     .catch(console.error);
   const herbs = art(loader, [
@@ -164,6 +173,19 @@ function buildWorld(
   });
   world.traffic = game.traffic = traffic;
   traffic.struck = knockTraffic;
+  game.town = townTraffic(world, {
+    mobile: mobileGraphics,
+    hit: hitByVehicle,
+    alarm: (x, z) => game.walkers?.alarm(x, z, 12),
+    *others() {
+      yield* traffic.obstacles();
+      yield* world.fleet.moving();
+      yield* world.fleet.strays();
+      yield* game.network.peers.values();
+      yield* world.group.pedestrians ?? [];
+    },
+  });
+  game.town.events.struck = knockTown;
   const math = installMath(
     world,
     () => loader.loadAsync(asset("/art/comfy-chair.glb")),
