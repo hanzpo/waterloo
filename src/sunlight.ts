@@ -1,5 +1,6 @@
 import * as T from "three";
 import { shadowGrid, sunDirection } from "./daylight.ts";
+import { carBeams } from "./car-lights.ts";
 import { smallShadows } from "./graphics.ts";
 import { mobileGraphics } from "./render-budget.ts";
 
@@ -78,6 +79,7 @@ export function sunlight(scene: T.Scene) {
   if (far) scene.add(far, far.target);
   return {
     near,
+    headlights: carBeams(scene, mobileGraphics),
     lights: far ? [near, far] : [near],
     redrawFar() {
       if (far) far.shadow.needsUpdate = true;

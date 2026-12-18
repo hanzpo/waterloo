@@ -38,7 +38,7 @@ export function drawHud() {
     busy = riding(p);
   $("rideCamera").hidden = !aboard;
   if (!aboard) $("rideCamera").ariaPressed = "false";
-  for (const id of ["jump", "crouch", "items"]) $(id).hidden = busy;
+  for (const id of ["jump", "crouch", "items", "cell"]) $(id).hidden = busy;
   $("strike").hidden = busy || activity() === "lift" || holding(p);
   $("brake").hidden = $("speed").hidden = !driving;
   if (driving)

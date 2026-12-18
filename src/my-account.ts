@@ -14,6 +14,8 @@ export const me = {
   name: "",
   // The address of the account, for a player who signed in.
   email: null as string | null | undefined,
+  // The owner of the game, who has every car.
+  admin: false,
   // The account does not have the character of this page yet.
   unsaved: true,
 };
@@ -44,6 +46,17 @@ export async function remember() {
     );
   if (me.email && me.unsaved)
     await accepted(funds.save(me.name, p.appearance!));
+}
+
+// Sends money to a player in the room. Returns what went wrong.
+export function pay(
+  person: { id: number; name: string },
+  amount: number,
+): Promise<string | undefined> {
+  const { network } = game,
+    to = network.contact(person.id, person.name);
+  if (!to) return Promise.resolve("That player is not in the game");
+  return funds.give(network.room(), to.id, to.name, amount);
 }
 
 // The page can load again and give the money back to a guest.
@@ -78,6 +91,7 @@ function meet(saved: AccountAnswer, profile: Profile) {
   $("save").hidden = saved.signedIn;
   if (!saved.signedIn) return;
   me.email = saved.email;
+  me.admin = !!saved.admin;
   if (!saved.profile) me.unsaved = true;
   else if (!profile.shown) {
     me.unsaved = true;

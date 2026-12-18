@@ -227,6 +227,7 @@ export function roadTraffic(
       steer: pose.steer,
       travel: car.travel,
       brake: car.brake,
+      lamps: car.kind === "car",
       open: car.open,
     });
     if (d >= solid) return;

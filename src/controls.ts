@@ -13,6 +13,7 @@ import {
 } from "./pads.ts";
 import { $, touchUI } from "./page.ts";
 import { close, panel } from "./panel.ts";
+import { phone } from "./phone.ts";
 import { changeRideView, turnView, zoomView } from "./player-camera.ts";
 import {
   bindLook,
@@ -58,6 +59,10 @@ function bindKeys(talk: ReturnType<typeof chat>) {
     if (e.code === "Tab" && !isTyping(e)) {
       e.preventDefault();
       if (!e.repeat && !game.screen && !panel.open) wheel.open();
+      return;
+    }
+    if (!e.metaKey && !game.screen && !panel.open && phone.key(e)) {
+      e.preventDefault();
       return;
     }
     // A key that goes down with Cmd belongs to the browser, and a Mac
@@ -117,9 +122,15 @@ function bindMouse() {
   canvas.addEventListener("mousedown", (e) => {
     if (!locked()) return;
     if (wheel.shown) wheel.close();
-    else if (e.button === 0) punch();
+    else if (phone.shown) {
+      e.preventDefault();
+      phone.click(e.button);
+    } else if (e.button === 0) punch();
   });
-  canvas.onwheel = (e) => zoomView(e.deltaY);
+  canvas.onwheel = (e) => {
+    if (phone.shown && locked()) phone.scroll(e.deltaY);
+    else zoomView(e.deltaY);
+  };
   addEventListener("contextmenu", (e) => {
     if (touchUI.matches || locked()) e.preventDefault();
   });
@@ -141,6 +152,7 @@ function bindButtons(talk: ReturnType<typeof chat>) {
     if (wheel.shown) wheel.close(false);
     else if (!panel.open) wheel.open();
   });
+  onPress("cell", phone.open);
   onPress("use", () => {
     if (interact()) standUp();
     else wave();

@@ -47,6 +47,7 @@ export type Blow = [
 
 export type GestureRequest = ["gesture", hand: number];
 export type ChatRequest = ["chat", text: string];
+export type TextRequest = ["text", to: number, name: string, text: string];
 export type StealRequest = ["steal", car: number];
 export type TrafficRequest = [
   "traffic",
@@ -64,6 +65,12 @@ export type ShuntRequest = [
   spot: [id: number, x: number, z: number, angle: number, y: number],
   home: [x: number, z: number],
 ];
+export type SummonRequest = [
+  "summon",
+  spot: [id: number, x: number, z: number, angle: number, y: number],
+  home: [x: number, z: number],
+  style?: number[],
+];
 export type DentRequest = ["dent", car: number, dents: number[]];
 export type HitRequest = ["hit", car: number, blow: Blow];
 export type BusesRequest = ["buses", clock: number, list: BusReport[]];
@@ -72,6 +79,7 @@ export type ClientMessage =
   | PlayerState
   | GestureRequest
   | ChatRequest
+  | TextRequest
   | StealRequest
   | TrafficRequest
   | OpenRequest
@@ -79,6 +87,7 @@ export type ClientMessage =
   | BendRequest
   | SignRequest
   | ShuntRequest
+  | SummonRequest
   | DentRequest
   | HitRequest
   | BusesRequest
@@ -95,6 +104,7 @@ export type ServerEvent =
   | ["parked", list: Parked[]]
   | ["held", ids: number[]]
   | ["dents", list: [car: number, dents: number[]][]]
+  | ["styles", list: [car: number, style: number[], mine: number][]]
   | ["cuts", list: [bay: string, side: number, age: number, mode: FenceMode][]]
   | ["signs", list: [id: string, way: number, speed: number, age: number][]]
   | ["buses", news: BusNews[]]
@@ -114,6 +124,10 @@ export type ServerEvent =
   | ["open", use: [door: string, state: PlayerState]]
   | ["gesture", move: [id: number, hand: number]]
   | ["chat", line: [id: number, name: string, text: string]]
+  | ["text", line: [id: number, name: string, text: string]]
+  // A text that did not reach the player with this name.
+  | ["missed", name: string]
+  | ["paid", gift: [name: string, amount: number]]
   | ["gone", id: number]
   | ["hoops", event: HoopsEvent];
 

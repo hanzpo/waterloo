@@ -13,8 +13,10 @@ import type {
   ServerEvent,
   ServerMessage,
   ShuntRequest,
+  SummonRequest,
   SignRequest,
   StealRequest,
+  TextRequest,
   TrafficRequest,
 } from "../src/protocol.ts";
 import type { Env, ServerRequest, Socket, State } from "./env.ts";
@@ -43,9 +45,11 @@ import {
   validGesture,
   validHit,
   validShunt,
+  validSummon,
   validSign,
   validSnapshot,
   validSteal,
+  validText,
   validTraffic,
   vehicleOf,
   withoutVehicle,
@@ -53,7 +57,8 @@ import {
 import { Buses } from "./buses.ts";
 import { hoopsRequest, PickupRooms, type Lobby } from "./pickup.ts";
 import { runCommand } from "./commands.ts";
-import { Vehicles } from "./vehicles.ts";
+import { Vehicles, ownerOf } from "./vehicles.ts";
+import { isSpare } from "../src/spare-cars.ts";
 
 type Timer = ReturnType<typeof setTimeout>;
 type Cut = [side: number, at: number, mode: FenceMode];
@@ -78,10 +83,13 @@ export interface Client {
   state: PlayerState | null;
   name: string;
   admin: boolean;
+  // The account of a player who signed in.
+  account: string | null;
   tab: string | null;
   active: number;
   joined: number;
   stole?: number;
+  summoned?: number;
   sawed?: number;
   swing?: number;
   reaction?: number;
@@ -95,7 +103,7 @@ export interface Client {
 
 // What survives while the room sleeps.
 type Saved = Pick<Client, "id" | "state" | "name" | "tab"> &
-  Partial<Pick<Client, "admin" | "active" | "joined">>;
+  Partial<Pick<Client, "admin" | "account" | "active" | "joined">>;
 
 interface Sender {
   ws: Socket;
@@ -106,6 +114,7 @@ interface Sender {
 const events = new Set<unknown>([
   "gesture",
   "chat",
+  "text",
   "steal",
   "traffic",
   "open",
@@ -113,19 +122,21 @@ const events = new Set<unknown>([
   "bend",
   "sign",
   "shunt",
+  "summon",
   "dent",
   "hit",
 ]);
 const rosterGap = 2000;
 const busGap = 200;
 const reach = 120;
+const summonGap = 10000;
 
 const pack = (message: ServerMessage | ServerEvent[]) =>
   JSON.stringify(message);
 const apart = (a: PlayerState, b: PlayerState) =>
   Math.hypot(a[1] - b[1], a[2] - b[2]);
 const longest = (message: string) =>
-  message.startsWith('["chat"')
+  /^\["(chat|text)"/.test(message)
     ? 600
     : message.startsWith('["buses"')
       ? 1600
@@ -149,6 +160,7 @@ function client(saved: Saved): Client {
   const now = Date.now();
   return {
     admin: false,
+    account: null,
     active: now,
     joined: now,
     ...saved,
@@ -258,8 +270,17 @@ export class CampusRoom extends DurableObject {
   }
 
   attach(ws: Socket, peer: Client) {
-    const { id, state, name, admin, tab, active, joined } = peer;
-    const saved: Saved = { id, state, name, admin, tab, active, joined };
+    const { id, state, name, admin, account, tab, active, joined } = peer;
+    const saved: Saved = {
+      id,
+      state,
+      name,
+      admin,
+      account,
+      tab,
+      active,
+      joined,
+    };
     ws.serializeAttachment({ key: this.key, ...saved });
   }
   note(kind: string, peer: Pick<Client, "id" | "name">, text?: string) {
@@ -293,6 +314,19 @@ export class CampusRoom extends DurableObject {
         doing: state && (carOf(state) >= 0 ? "drive" : states[state[4]]),
       }),
     );
+  }
+  named(id: number, name: string) {
+    for (const entry of this.clients)
+      if (entry[1].id === id && entry[1].name === name) return entry;
+    return undefined;
+  }
+  // Undefined if that player is not here, and null for a guest.
+  accountOf(id: number, name: string) {
+    return this.named(id, name)?.[1].account;
+  }
+  paid(account: string, from: string, amount: number) {
+    for (const [ws, peer] of this.clients)
+      if (peer.account === account) this.post(ws, ["paid", [from, amount]]);
   }
   reject(peer: Client, reason: string, message: string) {
     peer.rejected = (peer.rejected ?? 0) + 1;
@@ -355,6 +389,7 @@ export class CampusRoom extends DurableObject {
       state: null,
       name: cleanName(searchParams.get("name")) || playerName(id),
       admin: request.headers.get("x-admin") === "1",
+      account: request.headers.get("x-account"),
     });
     this.clients.set(ws, peer);
     this.attach(ws, peer);
@@ -365,6 +400,7 @@ export class CampusRoom extends DurableObject {
       ["parked", parked],
       ["held", held],
       ["dents", [...this.vehicles.dents]],
+      ["styles", this.vehicles.styled(peer)],
       ["cuts", this.cuts(now)],
       ["signs", this.signs(now)],
       ["buses", this.buses.list(now)],
@@ -436,9 +472,11 @@ export class CampusRoom extends DurableObject {
     const { state } = sender.peer;
     if (validGesture(packet, state)) this.gesture(sender, packet);
     else if (validChat(packet)) this.chat(sender, packet);
+    else if (validText(packet)) this.text(sender, packet);
     else if (validSteal(packet, state)) this.steal(sender, packet);
     else if (validTraffic(packet, state)) this.stealTraffic(sender, packet);
     else if (validShunt(packet, state)) this.shunt(sender, packet);
+    else if (validSummon(packet, state)) this.summon(sender, packet);
     else if (validDent(packet, state)) this.dent(sender, packet);
     else if (validHit(packet, state)) this.hit(sender, packet);
     else if (validCut(packet, state)) this.cut(sender, packet);
@@ -466,7 +504,9 @@ export class CampusRoom extends DurableObject {
     const had = vehicleOf(peer.state),
       want = vehicleOf(state);
     if (want === had) return state;
-    const refused = want >= 0 && this.taken(want, peer, now);
+    const refused =
+      want >= 0 &&
+      (this.taken(want, peer, now) || this.vehicles.lockedFor(want, peer));
     if (refused) this.post(ws, ["refused", want]);
     if (had >= 0) this.park(peer.state!);
     if (refused) return withoutVehicle(state);
@@ -477,7 +517,7 @@ export class CampusRoom extends DurableObject {
     }
     return state;
   }
-  taken(id: number, peer: Client, now: number) {
+  taken(id: number, peer: Client | null, now: number) {
     return this.vehicles.taken(id, peer, this.clients.values(), now);
   }
   park(state: PlayerState) {
@@ -601,17 +641,31 @@ export class CampusRoom extends DurableObject {
       ]);
       return;
     }
-    peer.words = Math.min(5, peer.words + (now - peer.spoke) / 2000);
-    peer.spoke = now;
-    if (peer.words < 1) return;
-    peer.words--;
+    if (!this.maySpeak(peer, now)) return;
     this.note("chat", peer, text);
     this.tell(["chat", [peer.id, peer.name, text]], ws);
+  }
+  maySpeak(peer: Client, now: number) {
+    peer.words = Math.min(5, peer.words + (now - peer.spoke) / 2000);
+    peer.spoke = now;
+    if (peer.words < 1) return false;
+    peer.words--;
+    return true;
+  }
+  // The name guards against a new player who took the slot of the last one.
+  text({ ws, peer, now }: Sender, [, to, name, line]: TextRequest) {
+    peer.active = now;
+    const target = this.maySpeak(peer, now) && this.named(to, name);
+    if (target)
+      this.post(target[0], ["text", [peer.id, peer.name, cleanChat(line)]]);
+    else this.post(ws, ["missed", name]);
   }
 
   steal({ ws, peer, now }: Sender, [, id]: StealRequest) {
     if (now - (peer.stole ?? 0) < 1000) return;
     peer.stole = now;
+    if (this.vehicles.lockedFor(id, peer))
+      return this.post(ws, ["refused", id]);
     for (const [target, other] of this.clients) {
       if (other === peer || !canSteal(peer.state, other.state, id)) continue;
       this.park(other.state!);
@@ -631,7 +685,7 @@ export class CampusRoom extends DurableObject {
     if (this.taken(id, peer, now)) return this.post(ws, ["refused", id]);
     this.vehicles.claim(peer, id, now);
     this.vehicles.start(id, peer.state!, now, [x, z]);
-    this.tell(["traffic", vehicle], ws);
+    if (vehicle >= 0) this.tell(["traffic", vehicle], ws);
   }
   shunt({ ws, peer, now }: Sender, [, spot, home]: ShuntRequest) {
     const [id] = spot;
@@ -639,6 +693,34 @@ export class CampusRoom extends DurableObject {
     const [, x, z] = this.vehicles.records.get(id) ?? [id, ...home];
     if (Math.hypot(x - peer.state![1], z - peer.state![2]) > reach) return;
     this.tell(["park", this.vehicles.move(spot, now, home)], ws);
+  }
+  // A player has one own car out at a time. Calling another sends the last
+  // one home.
+  summon({ ws, peer, now }: Sender, [, spot, home, style]: SummonRequest) {
+    const [id] = spot,
+      spare = isSpare(id),
+      owner = ownerOf(peer),
+      mine = this.vehicles.owners.get(id) === owner;
+    if (now - (peer.summoned ?? 0) < summonGap) return;
+    if (
+      this.taken(id, peer, now) ||
+      this.vehicles.lockedFor(id, peer) ||
+      (spare && !mine && this.vehicles.records.has(id))
+    )
+      return this.post(ws, ["refused", id]);
+    peer.summoned = now;
+    if (spare)
+      for (const last of this.vehicles.carsOf(owner))
+        if (last !== id && !this.taken(last, null, now)) {
+          this.vehicles.retire(last);
+          this.tell(["home", last]);
+        }
+    if (spare && style) {
+      this.vehicles.own(id, owner, style);
+      this.post(ws, ["styles", [[id, style, 1]]]);
+      this.tell(["styles", [[id, style, 0]]], ws);
+    }
+    this.tell(["park", this.vehicles.move(spot, now, home)]);
   }
   dent({ ws, peer, now }: Sender, [, id, dents]: DentRequest) {
     if (carOf(peer.state) !== id) {

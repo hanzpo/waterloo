@@ -241,6 +241,8 @@ export class Player {
   declare turned?: number | undefined;
   declare actionSide?: number | undefined;
   declare bread?: number | undefined;
+  // Carries a bag of food to a customer.
+  declare bag?: boolean | undefined;
   declare seatFrame: Matrix4 | null;
   declare saw?: { position: Vector3; quaternion: Quaternion } | undefined;
   declare range?: number | undefined;

@@ -125,6 +125,7 @@ interface Cars {
   coarse: Uint8Array;
   select: (p: T.Vector3, fine: number) => void;
   include?: (moved: { center: T.Vector3Like; radius: number }) => void;
+  paints?: ArrayLike<number>[];
 }
 type Batch = T.InstancedMesh<T.BufferGeometry, T.MeshStandardMaterial>;
 interface Part {
@@ -146,6 +147,7 @@ function partBatch(
   const matrices =
     cars?.matrices ?? (source.instanceMatrix.array.slice() as Float32Array);
   const colours = source.instanceColor?.array.slice();
+  if (cars && colours) (cars.paints ??= []).push(colours);
   if (!castOnly && source.castShadow) source.userData.bakeMatrices = matrices;
   const material = source.material;
   const leaves =
@@ -434,6 +436,14 @@ function parkedCars(batch: T.Group, originals: Batch[]) {
       cars.revision++;
       cars.include!(spheres[index]);
     }
+  };
+  batch.userData.setPaint = (index: number, colour: number) => {
+    const rgb = new T.Color(colour).toArray();
+    for (const list of cars.paints ?? [])
+      (list as Float32Array).set(rgb, index * 3);
+    for (const part of originals)
+      if (part.instanceColor) part.setColorAt(index, new T.Color(colour));
+    cars.revision++;
   };
   const cars: Cars = {
     revision: 0,

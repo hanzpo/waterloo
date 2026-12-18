@@ -14,6 +14,7 @@ import type { Entry } from "./garage-entry.ts";
 import type { Run } from "./ion.ts";
 import type { Bus } from "./road-types.ts";
 import type { createCar } from "./car-model.ts";
+import type { RareCar } from "./rare-cars.ts";
 import type { Player, WallEdge, Walls, Struck } from "./motion.ts";
 
 // What traversing a loaded scene yields once "isMesh" has been checked.
@@ -245,6 +246,8 @@ export interface CabinSitting extends Seated {
 
 interface Passenger {
   kind: "passenger";
+  // The cabin of a car. A bus or train has none.
+  layout?: string;
   t?: undefined;
   leaving?: undefined;
   target?: undefined;
@@ -355,6 +358,16 @@ interface Jam {
 // Parked and driven cars share one record. The driving state is only
 // meaningful once someone takes the wheel or a crash sets the car loose.
 export interface Car extends Pose {
+  spec?: RareCar;
+  // A new car for the phone, which waits out of the world.
+  spare?: boolean;
+  // A spare that a player owns: their choice of each mod, the paint it had
+  // before, and the engine power the mods give.
+  style?: number[];
+  stock?: number;
+  tune?: number;
+  // Another player owns it, so only they can drive it.
+  locked?: boolean;
   id: number;
   index: number;
   kind: string;
@@ -420,6 +433,7 @@ export interface Car extends Pose {
   power: number;
   bent: number;
   smoke: number;
+  fumeEnd?: number;
   shunt: (() => void) | null;
 }
 

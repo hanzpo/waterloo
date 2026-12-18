@@ -408,9 +408,12 @@ export function actorContacts(
 
   function sit(p: Player, blend: number) {
     const driver = p.seated === "driver";
-    const layout = driver
-      ? (seatLayout(p.carLayout!) ?? seatLayout("sedan"))
-      : null;
+    const cabin = driver
+      ? p.carLayout!
+      : p.seated && p.seated !== "driver" && p.seated.kind === "passenger"
+        ? p.seated.layout
+        : undefined;
+    const layout = cabin ? (seatLayout(cabin) ?? seatLayout("sedan")) : null;
     const angle = driver ? steeringRotation((p.steer || 0) * maxSteer) : 0;
     if (layout) cushion.fromArray(layout.cushion);
     const floor = layout ? layout.floor - cushion.y : -0.445;
@@ -418,9 +421,10 @@ export function actorContacts(
     const lean = Math.sin(Math.PI * blend) * (steps ? 1.7 : 1);
     // Capture standing ankle transforms before changing the pelvis height.
     for (const leg of limbs) leg.foot.getWorldPosition(leg.sole);
-    seatRoot.set(0, driver ? 0.094 : 0.109, 0);
+    seatRoot.set(0, layout ? 0.094 : 0.109, 0);
     bones.hips.position.lerp(seatRoot, blend);
-    const pitch = (driver ? -0.214 : 0.116) * blend + 0.41 * lean;
+    const recline = cabin === "supercar" ? -0.355 : -0.214;
+    const pitch = (layout ? recline : 0.116) * blend + 0.41 * lean;
     rotate(bones.spine, pitch * 0.69, 0, 0);
     rotate(bones.spine1, pitch * 0.31, 0, 0);
     rotate(bones.neck, -pitch * (steps ? 0.35 : 0.7), angle * 0.093 * blend, 0);
@@ -432,8 +436,8 @@ export function actorContacts(
         target.x += 0.008;
         target.y = floor + 0.111;
         target.z -= 0.124;
-      } else if (driver) {
-        target.set(0.163, floor + 0.085, 0.665);
+      } else if (layout) {
+        target.set(driver ? 0.163 : side * 0.12, floor + 0.085, 0.665);
       } else target.set(side * 0.155, floor + 0.082, 0.422 + side * 0.047);
       let planted = blend;
       if (steps) {

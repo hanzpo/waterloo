@@ -207,7 +207,9 @@ function footing({ x, y, z, yaw, steps }: EntryPose, [cx, cy, cz]: number[]) {
 }
 
 // The body footprint in the cabin frame, for walking around the car.
-function bodyBox(mesh: Car["mesh"]): null | [number, number, number, number] {
+export function bodyBox(
+  mesh: Car["mesh"],
+): null | [number, number, number, number] {
   const box = new T.Box3(),
     part = new T.Box3(),
     local = new T.Matrix4();

@@ -24,6 +24,8 @@ export interface MapPlace extends Omit<Partial<Destination>, "stop" | "y"> {
   stop?: string | number;
   route?: BusRoute;
   nearest?: BusRoute["points"][number];
+  // A gig clears this waypoint itself, so arriving says nothing.
+  quiet?: boolean;
 }
 
 export interface Atlas {

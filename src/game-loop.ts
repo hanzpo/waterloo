@@ -13,6 +13,7 @@ import { activity, boards, game, p } from "./game.ts";
 import { shoveNearest, tickGesture, touchNearest } from "./gestures.ts";
 import { pacer } from "./graphics.ts";
 import { drawHealth, drawHud, due } from "./hud.ts";
+import { moveGig, tickGig } from "./gig-work.ts";
 import { advanceTap } from "./ion-fare.ts";
 import { fenceTick } from "./lot-fence.ts";
 import { damp, type Player } from "./motion.ts";
@@ -20,6 +21,7 @@ import { groundY } from "./ground-height.ts";
 import { brakeToLeave } from "./my-vehicle.ts";
 import { readPads } from "./pads.ts";
 import { panel } from "./panel.ts";
+import { phone } from "./phone.ts";
 import { heading, look, updateView } from "./player-camera.ts";
 import { updatePrompt } from "./prompts.ts";
 import { stepBodies } from "./ragdoll.ts";
@@ -31,6 +33,7 @@ import { tone } from "./tones.ts";
 import { respawn } from "./travel.ts";
 import { focus, refreshVisibility } from "./visibility.ts";
 import { warmFrame } from "./warm-up.ts";
+import { showChauffeur, stepChauffeur } from "./chauffeur.ts";
 
 type Engine = ReturnType<typeof startEngine>;
 export interface Loop extends Pick<Engine, "light" | "gate" | "hitch"> {
@@ -160,6 +163,7 @@ function step(input: Input) {
   }
   gesture();
   world.fleet.roll(fixed, p);
+  stepChauffeur(fixed);
 }
 
 function readInput(menu: boolean) {
@@ -191,6 +195,13 @@ function moveWorld(dt: number) {
   // frame.
   world.track(dt, p, tone, clock);
   traffic(dt, p, clock, network.peers);
+  game.early("town")?.(
+    dt,
+    p,
+    clock,
+    game.camera,
+    game.world.group.pedestrians ?? [],
+  );
   if (network.online()) network.sendBuses(clock, traffic.report(p, clock));
   world.city.update(p.x, p.z);
 }
@@ -219,6 +230,7 @@ function act(dt: number) {
   if (afoot) separate(dt);
   drawHealth();
   if (p.car) world.fleet.sync(p.car);
+  showChauffeur(dt);
   if (!network.online()) world.fleet.restock(p);
   footsteps();
   driveNoise(dt);
@@ -241,6 +253,12 @@ function movePeers(dt: number, now: number) {
 function stageCampus(dt: number, now: number) {
   const { world, network, camera, doors, walkers, flock } = game;
   world.fleet.stage(camera.position, now);
+  loop.light.headlights(
+    camera.position,
+    p.car,
+    world.fleet.active,
+    game.traffic,
+  );
   driveSmoke(dt);
   creekTime.value = now * 0.001;
   for (const update of loop.halls) update(p);
@@ -249,6 +267,7 @@ function stageCampus(dt: number, now: number) {
   world.hGates(p, dt, network.peers);
   world.seagram(p, network.clock());
   walkers(dt, p);
+  moveGig(dt);
   flock(dt, p);
 }
 
@@ -286,6 +305,8 @@ function play(dt: number, now: number, menu: boolean) {
   hitch.lap("campus");
   if (due(now)) {
     drawHud();
+    phone.tick(now);
+    tickGig();
     refreshVisibility();
   }
   hitch.lap("hud");

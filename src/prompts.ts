@@ -7,12 +7,20 @@ import { dweLocation } from "./dwe-floor.ts";
 import { feed } from "./encounters.ts";
 import { atFence, startBend, startCut, startSqueeze } from "./fence-work.ts";
 import { activity, boards, game, p } from "./game.ts";
+import { gigOffer } from "./gig-work.ts";
 import { iconActions } from "./icon-actions.ts";
 import { readerAt, tapCard } from "./ion-fare.ts";
 import { fenceBayAt } from "./lot-fence.ts";
 import { study } from "./my-account.ts";
 import { takeSaw } from "./my-items.ts";
-import { drive, getOut, ride, steal, stealTraffic } from "./my-vehicle.ts";
+import {
+  drive,
+  getOut,
+  ride,
+  steal,
+  stealTown,
+  stealTraffic,
+} from "./my-vehicle.ts";
 import { $, plain } from "./page.ts";
 import { button, close, open, panel } from "./panel.ts";
 import { distance } from "./places.ts";
@@ -188,6 +196,9 @@ function vehicleOffer(): Answer {
   const parked = traffic.parked(p, world.walls);
   if (parked)
     return { name: "Steal " + parked.label, run: () => stealTraffic(parked) };
+  const stopped = game.early("town")?.stopped(p);
+  if (stopped)
+    return { name: "Steal " + stopped.label, run: () => stealTown(stopped) };
   const taken = fleet.held(p);
   if (taken) return { name: "Steal " + taken.label, run: () => steal(taken) };
   if (p.speed > 3 || p.air || p.hop || p.down) return;
@@ -228,7 +239,7 @@ function choose(): Answer {
   offer = liftOffer();
   if (offer) return offer;
   if (now === "board") return boardExit();
-  offer = fenceOffer();
+  offer = gigOffer() ?? fenceOffer();
   if (offer !== undefined) return offer;
   return doorOffer() ?? icon() ?? deskOffer() ?? vehicleOffer();
 }
@@ -241,6 +252,7 @@ const shortNames: Record<string, string> = {
   Take: "Rest",
   Work: "Study",
   Pick: "Pick up",
+  Hand: "Give",
 };
 function shortName(label: string) {
   const [verb] = label.split(" ");

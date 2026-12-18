@@ -11,6 +11,7 @@ import type {
   FenceMode,
   PlayerState,
   ServerEvent,
+  SummonRequest,
 } from "./protocol.ts";
 import type { Peer } from "./multiplayer-players.ts";
 import type { SignHit } from "./street-signs.ts";
@@ -35,10 +36,12 @@ import {
   states,
   validSnapshot,
 } from "./session.ts";
+import { validStyle } from "./car-mods.ts";
 export type { Peer } from "./multiplayer-players.ts";
 
 // What the map shows of each player in the room.
 export type Friend = Pick<Peer, "name" | "zone" | "x" | "z">;
+export type Contact = Pick<Friend, "name" | "x" | "z"> & { id: number };
 
 type Arguments<E, Name> = E extends [infer Names, ...infer Rest]
   ? Name extends Names
@@ -75,6 +78,9 @@ export interface Options {
     struck: (knocked: boolean) => void;
     chat: (name: string, text: string, mine: boolean) => void;
     notice: (text: string) => void;
+    text: (id: number, name: string, text: string) => void;
+    missed: (name: string) => void;
+    paid: (name: string, amount: number) => void;
     fence: (
       id: string,
       side: number,
@@ -89,6 +95,7 @@ export interface Options {
     yours: (id: number) => boolean;
     stolen: (name: string, id: number) => void;
     hoops: (event: HoopsEvent) => void;
+    styled: (id: number, style: number[], mine: boolean) => void;
   };
 }
 
@@ -244,6 +251,12 @@ export function multiplayer({
       const line = cleanChat(text);
       if (line && id !== link.slot) on.chat(nameOf(id, name), line, false);
     },
+    text([id, name, text]) {
+      const line = cleanChat(text);
+      if (line) on.text(id, nameOf(id, name), line);
+    },
+    missed: on.missed,
+    paid: ([name, amount]) => on.paid(cleanName(name), amount),
     open([key, state]) {
       if (validSnapshot(state) && state[0] === "world" && state[4] < 3)
         on.door({ x: state[1], z: state[2], y: state[9] ?? 0 }, key);
@@ -270,6 +283,10 @@ export function multiplayer({
       for (const [car, dents] of list)
         if (player.car?.id !== car && validDents(dents))
           fleet.setDents(car, dents, settled);
+    },
+    styles(list) {
+      for (const [id, style, mine] of list)
+        if (validStyle(style)) on.styled(id, style, !!mine);
     },
     hit([by, blow]) {
       if (player.car) fleet.struck(player.car, by, blow);
@@ -326,18 +343,44 @@ export function multiplayer({
   }
   const gesture = (hand: number) => act(["gesture", hand], true);
 
-  function say(text: string) {
-    text = cleanChat(text);
-    if (!text || !link.open(true)) return "Not connected";
-    // The server has the same limit and drops what is over it.
+  // Returns why the player cannot send a message now. The server has the same
+  // limit and drops what is over it.
+  function silenced() {
+    if (!link.open(true)) return "Not connected";
     const now = performance.now();
     words = Math.min(chatBurst, words + (now - spoke) / 2100);
     spoke = now;
     if (words < 1) return "Wait a moment before your next message";
     words--;
+    return "";
+  }
+  function say(text: string) {
+    text = cleanChat(text);
+    const problem = text ? silenced() : "Not connected";
+    if (problem) return problem;
     link.send(["chat", text]);
     on.chat(self, text, true);
     return "";
+  }
+
+  // Everyone else in the room, near or far.
+  function contacts() {
+    const list = new Map<number, Contact>();
+    for (const [id, { name, x, z }] of [...far, ...peers])
+      list.set(id, { id, name, x, z });
+    return [...list.values()];
+  }
+  // A player who lost the connection can come back with another slot.
+  function contact(id: number, name: string) {
+    const list = contacts().filter((other) => other.name === name);
+    return list.find((other) => other.id === id) ?? list[0];
+  }
+  function text(id: number, name: string, line: string) {
+    const to = contact(id, name);
+    if (!to) return "That player is not in the game";
+    const problem = silenced();
+    if (!problem) link.send(["text", to.id, name, line]);
+    return problem;
   }
 
   function select(key: string) {
@@ -367,6 +410,10 @@ export function multiplayer({
       },
     },
     id: () => link.slot,
+    contacts,
+    contact,
+    text,
+    room: () => link.room,
     online: () => link.online,
     ready: () => link.online || link.ended,
     clock: () => (performance.now() + offset) / 1000,
@@ -407,6 +454,11 @@ export function multiplayer({
         [round(origin.x), round(origin.z)],
       ]);
     },
+    summon: (
+      spot: SummonRequest[1],
+      home: SummonRequest[2],
+      style?: number[],
+    ) => act(style ? ["summon", spot, home, style] : ["summon", spot, home]),
     dent: (id: number, dents: number[]) => report(["dent", id, dents]),
     hit(car: Car, { at, speed }: Pick<Knock, "at" | "speed">) {
       const [x, z, nx, nz] = at;
