@@ -19,11 +19,11 @@ interface Point extends Spot {
 interface Entry {
   mode: string;
   t?: number;
-  length?: number;
+  length?: number | undefined;
   start?: { x: number; z: number; angle: number } | null;
-  from?: { x: number; z: number; yaw: number };
-  body?: number[] | null;
-  path?: { x: number; z: number }[];
+  from?: { x: number; z: number; yaw: number } | undefined;
+  body?: number[] | null | undefined;
+  path?: { x: number; z: number }[] | undefined;
 }
 type Spots = ReturnType<typeof entrySpots>;
 
@@ -33,7 +33,7 @@ interface CarDoor {
   rear: number;
   length: number;
   belt: number;
-  pull: number[];
+  pull: [number, number, number];
   angle: number;
   set(angle: number): void;
   point(s: number, y: number, out: number): Point;
@@ -270,7 +270,7 @@ const phases: Record<string, Phase[]> = {
             : lerp(0.45, wide, ease((u - 0.7) / 0.3)),
         );
         hand(pose, 1, Math.min(ease(u / 0.25), 1 - ease((u - 0.7) / 0.2)), () =>
-          door.point(...(door.pull as [number, number, number])),
+          door.point(...door.pull),
         );
       },
     },
@@ -379,6 +379,7 @@ function phaseAt(entry: Entry, spots: Spots) {
       return [phase, clamp(time / d, 0, 1)] as const;
     time -= d;
   }
+  return undefined;
 }
 
 // Fill `pose` for the entry at its current time: phase name, root position

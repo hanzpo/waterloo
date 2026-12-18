@@ -16,19 +16,21 @@ export class Buses {
     riding: (id: number, code: number) => boolean,
   ) {
     const out: BusReport[] = [];
-    for (const [code, delay, rate] of list) {
+    for (const report of list) {
+      const code = report[0];
       const held = this.records.get(code);
       const mine = held?.owner === id;
-      if (delay === undefined) {
+      if (report.length === 1) {
         if (!mine) continue;
         this.records.delete(code);
         out.push([code]);
         continue;
       }
+      const [, delay, rate] = report;
       const live = held && now - held.at < busLease * 1000;
       if (live && !mine && (riding(held.owner, code) || !riding(id, code)))
         continue;
-      this.records.set(code, { owner: id, clock, delay, rate: rate!, at: now });
+      this.records.set(code, { owner: id, clock, delay, rate, at: now });
       out.push([code, delay, rate]);
     }
     return out;

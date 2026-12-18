@@ -312,7 +312,7 @@ export function ringRoad(b: Build) {
 }
 
 function davisWalk({ slab, band }: ReturnType<typeof ringPaving>) {
-  const pave = (p: number[][]) => slab(p!, t.court, 0.036);
+  const pave = (p: number[][]) => slab(p, t.court, 0.036);
   // Under the barrel vault the bicycle racks and the entrance apron
   // share a continuous field of pavers. The opening faces the curb.
   pave([

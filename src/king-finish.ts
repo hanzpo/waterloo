@@ -8,63 +8,63 @@ import { loadTexture } from "./image-texture.ts";
 // The GLBs carry the target diffuse colours. Compensate for the mean
 // albedo of each shared scan while preserving its mortar and surface wear.
 const scans: Record<string, [string, number, number, number, number]> = {
-  timber: ["wood", 4.598, 8.487, 17.976, 0.17] as [
+  timber: ["wood", 4.598, 8.487, 17.976, 0.17] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  buff: ["buff", 2.25, 3.13, 4.94, 0.24] as [
+  buff: ["buff", 2.25, 3.13, 4.94, 0.24] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  clay: ["clay", 3.18, 5.88, 9.19, 0.28] as [
+  clay: ["clay", 3.18, 5.88, 9.19, 0.28] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  brick: ["brick", 5.71, 8.83, 10.52, 0.21] as [
+  brick: ["brick", 5.71, 8.83, 10.52, 0.21] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  stone: ["stone", 4.73, 4.93, 6.82, 0.13] as [
+  stone: ["stone", 4.73, 4.93, 6.82, 0.13] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  road: ["road", 7.73, 7.87, 8.84, 0.18] as [
+  road: ["road", 7.73, 7.87, 8.84, 0.18] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  walk: ["path", 3.92, 4.86, 6.49, 0.22] as [
+  walk: ["path", 3.92, 4.86, 6.49, 0.22] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  kerb: ["pebbled", 5.38, 6.15, 8.16, 0.23] as [
+  kerb: ["pebbled", 5.38, 6.15, 8.16, 0.23] satisfies [
     string,
     number,
     number,
     number,
     number,
   ],
-  slate: ["shingle", 7.25, 21.5, 29.3, 0.27] as [
+  slate: ["shingle", 7.25, 21.5, 29.3, 0.27] satisfies [
     string,
     number,
     number,

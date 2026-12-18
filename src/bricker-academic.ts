@@ -14,7 +14,7 @@ const halls = (
   [
     ["BA101", -21.324, 4.366, 0.078],
     ["BA102", -20.461, -5.08, 0.242],
-  ] as [string, number, number, number][]
+  ] satisfies [string, number, number, number][]
 ).map(([name, u, v, a]) => ({ name, c: Math.cos(a), s: Math.sin(a), u, v }));
 
 function site(x: number, z: number) {
@@ -51,6 +51,7 @@ function theatre(u: number, v: number) {
     )
       return { name: hall.name, depth };
   }
+  return undefined;
 }
 
 export function brickerLevel(x: number, z: number) {
@@ -74,6 +75,7 @@ export function brickerLevel(x: number, z: number) {
       );
     return row[0];
   }
+  return undefined;
 }
 
 export function brickerName(x: number, z: number) {

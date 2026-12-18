@@ -147,17 +147,17 @@ export function partitions(
     segment(start, w);
   }
   const x = (
-    x: number | number[],
+    x: number,
     n: number,
     s: number,
     ...args: (number | string | null)[]
-  ) => line([x as number, n], [x as number, s], ...args);
+  ) => line([x, n], [x, s], ...args);
   const z = (
-    z: number | number[][],
+    z: number,
     l: number,
     r: number,
     ...args: (number | string | null)[]
-  ) => line([l, z as number], [r, z as number], ...args);
+  ) => line([l, z], [r, z], ...args);
   return { x, z, line, layer };
 }
 
@@ -209,10 +209,10 @@ export function stepGuard(
   a: number[],
   c: typeof eastDoor | number[] | [number, number],
   low: number,
-  high: number | number[] = low,
+  high: number = low,
   glass = false,
 ) {
-  const h = (high as number) - low;
+  const h = high - low;
   const p = (u: number, y: number): [number, number, number] => [
     a[0] + (c[0] - a[0]) * u,
     low + h * u + y,

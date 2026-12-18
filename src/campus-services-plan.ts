@@ -40,7 +40,7 @@ export const serviceNames: Record<string, string> = {
 
 export function servicePath(type: string, path: number[][]) {
   if (type !== "service") return false;
-  const [x, z] = path[0]!;
+  const [x, z] = path[0];
   return (x === 205.57 && z === -255.91) || (x === 200.57 && z === -256.19);
 }
 
@@ -49,4 +49,5 @@ export function serviceLocation(x: number, z: number) {
   if (x >= 206 && z <= -251.8) return serviceNames.COM;
   if (x < 196.5 && z <= -246.9) return serviceNames.CSB;
   if (x > 147 && z > -245.6) return serviceNames.GSC;
+  return undefined;
 }

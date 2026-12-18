@@ -26,7 +26,7 @@ for (const [part, u, start, n, spacing, width, depth] of [
   ["Elliptical", -42.99, -591.44, 6, 1.203, 0.661, 1.99],
   ["AirBike", -46.731, -591.698, 6, 1.143, 0.684, 1.339],
   ["RowErg", -50.427, -591.527, 5, 1.177, 0.585, 2.402],
-] as [string, number, number, number, number, number, number][]) {
+] satisfies [string, number, number, number, number, number, number][]) {
   for (let i = 0; i < n; i++)
     cifCardio.push({
       part,

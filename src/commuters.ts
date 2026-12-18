@@ -18,7 +18,7 @@ export interface OptionsParts {
   clock?: () => number;
   phone: boolean;
   people: Player[];
-  openDoor?: (n: { x: number; y?: number; z: number }) => unknown;
+  openDoor?: (n: { x: number; y?: number | undefined; z: number }) => unknown;
 }
 
 export function commuters({

@@ -454,7 +454,7 @@ function communityWall(b: Build) {
     [-4.492, 4.948, "#292b2c"],
     [-0.095, 3.632, "#9a7650"],
     [4.071, 4.316, "#c29c31"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     b.box(14.873, 1.664, v, 0.174, 1.404, w + 0.086, 0x353435);
     b.panel(
       14.775,

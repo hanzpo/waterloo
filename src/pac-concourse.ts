@@ -52,7 +52,7 @@ function menu(g: CanvasRenderingContext2D, w: number, h: number) {
         [74, 27, "#c14087"],
         [105, 35, "#9868ac"],
         [131, 40, "#7ba039"],
-      ] as [number, number, string][]) {
+      ] satisfies [number, number, string][]) {
         g.fillStyle = c;
         g.beginPath();
         g.moveTo(l + x, y);
@@ -301,7 +301,7 @@ function river(g: CanvasRenderingContext2D, w: number, h: number) {
     [47, "#658e86"],
     [32, "#36698b"],
     [5, "#5fa9b2"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     g.lineWidth = r;
     g.strokeStyle = c;
     g.stroke(path);

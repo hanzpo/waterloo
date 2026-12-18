@@ -29,7 +29,7 @@ function optics({
   const points: number[] = [],
     rgb: number[] = [],
     indices: number[] = [],
-    phases: number[][] = [];
+    phases: [number, number][] = [];
   const color = new Color();
   // Group by approach and lamp. University is the longer green.
   const directions = [0, 1].map(
@@ -127,13 +127,18 @@ function optics({
       stroke(walk, white, x, y, a, b, w);
   }
   const [drive, avenue] = directions;
-  function phase(a: string, b: string, c: string | null, d: string | null) {
+  function phase(
+    a: keyof typeof drive,
+    b: keyof typeof avenue,
+    c: keyof typeof drive | null,
+    d: keyof typeof avenue | null,
+  ) {
     const first = indices.length;
     indices.push(
-      ...drive[a as keyof typeof drive],
-      ...avenue[b as keyof typeof avenue],
-      ...(drive[c! as keyof typeof drive] ?? []),
-      ...(avenue[d! as keyof typeof avenue] ?? []),
+      ...drive[a],
+      ...avenue[b],
+      ...(drive[c!] ?? []),
+      ...(avenue[d!] ?? []),
     );
     phases.push([first, indices.length - first]);
   }
@@ -174,7 +179,7 @@ function installSignalHeads(world: World, layout: Avenue) {
     const next = campusPhase(layout.key, clock);
     if (next === current) return;
     current = next;
-    lens.geometry.setDrawRange(...(phases[current] as [number, number]));
+    lens.geometry.setDrawRange(...phases[current]);
   };
 }
 

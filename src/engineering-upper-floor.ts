@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { outreachDoors } from "./engineering-outreach-floor.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame, roomRotation } from "./engineering-axes.ts";
@@ -86,7 +87,7 @@ function auditorium(
     id,
     n,
     frame: roomFrame(908, plan.v, "PSE", n),
-    banks: [] as {
+    banks: [] satisfies {
       row: number;
       y: number;
       seats: { px: number; pz: number; yaw: number }[];
@@ -175,10 +176,12 @@ function hallAt(u: number, v: number, n: number) {
   if (u < 703 || u > 908 || v < 82.33 || v > 1055.4) return;
   if (v < 553) return upperHalls[(n === 5 ? 3 : 0) + (v < 317.67 ? 0 : 1)];
   if (n === 4 && v >= 830) return upperHalls[2];
+  return undefined;
 }
 export function upperSurface(u: number, v: number, n: number) {
   const hall = hallAt(u, v, n);
   if (hall) return hall.frame.level + yAt(hall, ...hall.frame.local(u, v));
+  return undefined;
 }
 export function upperLabel(u: number, v: number, n: number) {
   const hall = hallAt(u, v, n);
@@ -197,6 +200,7 @@ export function upperLabel(u: number, v: number, n: number) {
       return;
     return "E7 · " + (z < partition ? "4433" : "4437");
   }
+  return undefined;
 }
 const short = [1.042, 1.747, 2.43, 3.12],
   five = [1.042, 1.566, 2.244, 2.769, 3.445];
@@ -384,15 +388,10 @@ for (const room of workshops) {
 }
 export function upperWalls(floor: Walls, n: number) {
   function helpers(frame: ReturnType<typeof roomFrame>) {
-    function wall(a: number[], b: number[], r = 0.104, full = true) {
-      floor.add(
-        frame.at(...(a as [number, number])),
-        frame.at(...(b as [number, number])),
-        r,
-        full,
-      );
+    function wall(a: Point, b: Point, r = 0.104, full = true) {
+      floor.add(frame.at(...a), frame.at(...b), r, full);
     }
-    function run(points: number[][], r?: number, full?: boolean) {
+    function run(points: Point[], r?: number, full?: boolean) {
       for (let i = 1; i < points.length; i++)
         wall(points[i - 1], points[i], r, full);
     }

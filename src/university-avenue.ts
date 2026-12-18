@@ -75,9 +75,9 @@ export function universityRoad(
   for (const [edge, side, cut] of [
     [north, 1, 10],
     [south, -1, 9],
-  ] as [number[][], number, number][]) {
-    curb(edge.slice(0, cut), side as number);
-    curb(edge.slice(cut), side as number);
+  ] satisfies [number[][], number, number][]) {
+    curb(edge.slice(0, cut), side);
+    curb(edge.slice(cut), side);
   }
   // Looking east the two right-hand returns turn back towards the west.
   // Let the deck cover the couple of centimetres under each median nose.

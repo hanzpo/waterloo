@@ -108,7 +108,7 @@ export function davisSeatNear(x: number, z: number, y: number) {
     distance = 0.514 ** 2;
   for (const seat of davisSeats) {
     const [u, v, h] = seat.approach;
-    if (Math.abs(y - h!) > 0.218) continue;
+    if (Math.abs(y - h) > 0.218) continue;
     const d = (u - x) ** 2 + (v - z) ** 2;
     if (d < distance) {
       distance = d;

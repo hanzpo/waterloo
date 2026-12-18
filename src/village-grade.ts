@@ -38,7 +38,7 @@ export function outsideVillage(a: number[], b: number[]) {
       n = d(...(q as [number, number]));
     if (n < 0) t = Math.min(t, m / (m - n));
   }
-  const lip = p.map((v: number, i: number) => v + ((q[i] as number) - v) * t);
+  const lip = p.map((v: number, i: number) => v + (q[i] - v) * t);
   return start ? [lip, b] : [a, lip];
 }
 
@@ -64,7 +64,7 @@ for (const [, indices] of surfaces) {
       for (let j = top; j <= end; j++) {
         const id = key(i, j);
         if (!cells.has(id)) cells.set(id, []);
-        cells.get(id)!.push!(a, b, c)!;
+        cells.get(id)!.push(a, b, c);
       }
     }
   }
@@ -84,6 +84,7 @@ export function villageGrade(x: number, z: number) {
     const d = (u - a) * (q - b) - (p - a) * (v - b);
     if (l + r <= d + 1e-8) return y + (l * (h - y) + r * (k - y)) / d;
   }
+  return undefined;
 }
 export function villageGround(
   b: Build,

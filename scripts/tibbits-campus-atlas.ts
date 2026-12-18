@@ -30,9 +30,7 @@ for (const name of [
   "brown_mud_leaves_01-Diffuse",
   "granular_concrete-Diffuse",
 ])
-  source[name as keyof typeof source] = await loadImage(
-    "public/art/" + name + ".webp",
-  );
+  source[name] = await loadImage("public/art/" + name + ".webp");
 
 let seed = 108,
   ctx: CanvasRenderingContext2D;
@@ -132,7 +130,7 @@ for (const [id, name, ...area] of [
   ["brick", "Kci", 3, 0, 5, 5],
   ["slab", "Kci", 12, 0, 5, 5],
   ["white", "KingStudent", 0, 0, 1, 1],
-] as [string, string, number, number, number, number][])
+] satisfies [string, string, number, number, number, number][])
   cell(id, () => sample(name, area));
 
 function cladding(n: number) {

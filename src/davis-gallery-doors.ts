@@ -1,4 +1,5 @@
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
+import { need } from "./door-fields.ts";
 import type { Group, MeshStandardMaterial } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import {
@@ -67,7 +68,7 @@ function railPull(b: Build, x: number, w: number, face: number) {
   b.box(x, y, 0.091 * face, w - 0.087, 0.033, 0.035, alloy, 0, 0, 0, t.zinc);
 }
 
-function stairPair(pivot: Group, d: Door) {
+function stairPair(pivot: Group, d: DoorWith<"clear" | "swing">) {
   const outside = !d.internal;
   const high = 2.137;
   const b = new Build(Infinity);
@@ -119,7 +120,7 @@ function stairPair(pivot: Group, d: Door) {
       leaf.box(
         x,
         0.117,
-        -d.swing! * 0.027,
+        -d.swing * 0.027,
         w - 0.03,
         0.184,
         0.009,
@@ -134,7 +135,7 @@ function stairPair(pivot: Group, d: Door) {
     leaf.box(
       -side * 0.18,
       high - 0.067,
-      -d.swing! * 0.061,
+      -d.swing * 0.061,
       0.226,
       0.066,
       0.08,
@@ -148,13 +149,13 @@ function stairPair(pivot: Group, d: Door) {
   });
 }
 
-function annexLobby(pivot: Group, d: Door) {
+function annexLobby(pivot: Group, d: DoorWith<"clear" | "returnWidth">) {
   const b = new Build(Infinity);
   b.box(
-    (d.width + d.returnWidth!) / 2,
+    (d.width + d.returnWidth) / 2,
     1.918,
     0,
-    d.returnWidth!,
+    d.returnWidth,
     3.836,
     0.129,
     ivory,
@@ -198,7 +199,7 @@ function annexLobby(pivot: Group, d: Door) {
   });
 }
 
-function clubDoor(pivot: Group, d: Door) {
+function clubDoor(pivot: Group, d: DoorWith<"clear" | "swing">) {
   const b = new Build(Infinity);
   const navy = 0x111d2a;
   // The slab and its narrow casing sit flush with the hall wall.
@@ -248,10 +249,10 @@ function clubDoor(pivot: Group, d: Door) {
   });
 }
 
-export function galleryDoors(pivot: Group, d: Door) {
+export function galleryDoors(pivot: Group, d: DoorWith<"clear" | "swing">) {
   if (d.kind === "club") return clubDoor(pivot, d);
   if (d.kind === "stair") return stairPair(pivot, d);
-  if (d.name === "1830") return annexLobby(pivot, d);
+  if (d.name === "1830") return annexLobby(pivot, need(d, "returnWidth"));
   const north = d.kind === "north",
     court = d.kind === "court",
     bridge = d.name === "2835" || d.name === "3835",

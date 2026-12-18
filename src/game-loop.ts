@@ -75,7 +75,10 @@ function underway() {
 }
 
 function acceptPass(reader: Reader) {
-  if (reader.item) return game.coffee.contact(reader);
+  if (reader.item) {
+    void game.coffee.contact(reader);
+    return;
+  }
   if (reader.pac) {
     if (!game.athletics.accept(reader)) return;
     tone(962, 0.158, 0.043);

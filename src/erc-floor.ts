@@ -16,9 +16,7 @@ import { layers } from "./erc-walls.ts";
 export const ercLevels = outline.map(([floor]) => floor);
 const near = (x: number, z: number) =>
   x >= 79.3 && x <= 124.1 && z >= -294.1 && z <= -257.45;
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const seats = roomSeats("ERC", rooms, aisleSeats);
 export const ercDoors = entries.map(([id, x, z, y, angle, width, use]) => {
   const publicEntry = use === "exit" || use === "service";
@@ -55,6 +53,7 @@ export function ercLevel(x: number, z: number, h: number = 0) {
   // The one-storey Lot L vestibule ends at the upper return of the lab.
   const [y, perimeter] = outline[h > 7.22 ? 2 : h > 2.46 ? 1 : 0];
   if (onPlan(x, z, perimeter)) return y;
+  return undefined;
 }
 const names: Record<string, string> = {
   1011: "Photovoltaics",
@@ -77,6 +76,7 @@ export function ercLocation(x: number, z: number, h: number) {
 }
 export function ercSeatNear(x: number, z: number, y: number) {
   if (near(x, z)) return seats(x, z, y);
+  return undefined;
 }
 export function ercWalls(walls: Walls) {
   planWalls(walls, layers);

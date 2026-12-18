@@ -12,11 +12,11 @@ export function ev2Layout([one, two]: number[]) {
       z: number;
       angle: number;
       id: string;
-      room: number;
+      room: number | string;
       approach: number[];
     }[] = [],
     ev2Tables: {
-      room: number;
+      room: number | string;
       floor: number;
       x: number;
       z: number;
@@ -27,7 +27,7 @@ export function ev2Layout([one, two]: number[]) {
     ev2Chairs: {
       floor: number;
       id: string;
-      room: number;
+      room: number | string;
       x: number;
       y: number;
       z: number;
@@ -35,15 +35,14 @@ export function ev2Layout([one, two]: number[]) {
       style: string;
     }[] = [];
   function seat(
-    room: number,
+    room: number | string,
     x: number,
     z: number,
     angle: number,
     style: string,
-    standing: number[],
+    standing: number[] | null,
   ) {
-    const floor =
-      room < 2000 || (room as number | string) === "1002A" ? one : two;
+    const floor = +room < 2000 || room === "1002A" ? one : two;
     const id = "EV2/" + room + "/" + ev2Chairs.length,
       y = floor + (style === "bar" ? 0.611 : 0.457);
     ev2Chairs.push({ floor, id, room, x, y, z, angle, style });
@@ -59,15 +58,14 @@ export function ev2Layout([one, two]: number[]) {
       });
   }
   function desk(
-    room: number,
+    room: number | string,
     x: number,
     z: number,
     w: number,
     d: number,
     style: string,
   ) {
-    const floor =
-      room < 2000 || (room as number | string) === "1002A" ? one : two;
+    const floor = +room < 2000 || room === "1002A" ? one : two;
     ev2Tables.push({ room, floor, x, z, w, d, style });
   }
   // Offset along the teaching wall followed by a row perpendicular to it.
@@ -97,14 +95,7 @@ export function ev2Layout([one, two]: number[]) {
         lab ? 0.583 : 0.47,
       );
       const piece = span / parts - 0.012;
-      desk(
-        room as number,
-        u,
-        v,
-        right ? depth : piece,
-        right ? piece : depth,
-        style,
-      );
+      desk(room, u, v, right ? depth : piece, right ? piece : depth, style);
     }
     for (let i = 0; i < n; i++) {
       const p = (i - (n - 1) / 2) * pitch;
@@ -116,12 +107,12 @@ export function ev2Layout([one, two]: number[]) {
             : 0;
       const [u, v] = point(p, 0);
       seat(
-        room as number,
+        room,
         u,
         v,
         angle,
         style,
-        (side ? point(side * (span / 2 + 0.432), 0) : null)!,
+        side ? point(side * (span / 2 + 0.432), 0) : null,
       );
     }
   }
@@ -154,7 +145,7 @@ export function ev2Layout([one, two]: number[]) {
     style: string,
     ends = "-+",
   ) => {
-    desk(room as number, x, z, w, d, style);
+    desk(room, x, z, w, d, style);
     for (let j = 0; j < count; j++)
       for (const side of [-1, 1]) {
         const xx = x + pitch * (j - (count - 1) / 2),
@@ -166,12 +157,12 @@ export function ev2Layout([one, two]: number[]) {
               ? 1
               : 0;
         seat(
-          room as number,
+          room,
           xx,
           zz,
           side === 1 ? N : S,
           style,
-          (free ? [x + free * (w / 2 + 0.376), zz] : null)!,
+          free ? [x + free * (w / 2 + 0.376), zz] : null,
         );
       }
   };
@@ -195,7 +186,7 @@ export function ev2Layout([one, two]: number[]) {
   desk(2001, -72.139, 322.832, 6.766, 0.533, "bar");
   for (let j = 0; j < 9; j++) {
     const x = -75.214 + j * 0.768;
-    seat(2001, x, 323.409, N, "bar", (j < 6 ? [x, 324.087] : null)!);
+    seat(2001, x, 323.409, N, "bar", j < 6 ? [x, 324.087] : null);
   }
   for (const z of [325.549, 328.343]) {
     desk(2001, -69.677, z, 2.028, 1.21, "charge");
@@ -207,7 +198,7 @@ export function ev2Layout([one, two]: number[]) {
           z + 0.844 * s,
           s === 1 ? N : S,
           "charge",
-          (x === -69.673 ? [-70.971, z + 0.844 * s] : null)!,
+          x === -69.673 ? [-70.971, z + 0.844 * s] : null,
         );
       }
   }
@@ -244,7 +235,7 @@ export function ev2Layout([one, two]: number[]) {
         z: number;
         angle: number;
         id: string;
-        room: number;
+        room: number | string;
         approach: number[];
       },
       nearest = 0.628 ** 2;

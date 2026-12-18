@@ -164,18 +164,12 @@ export function pasLevel(x: number, z: number, h: number = 0) {
   if (x < -108 || x > -28.7 || z < 365.288 || z > 486.445) return;
   const out = outsideStair.sample(x, z, h);
   if (out !== undefined) return out;
-  if (
-    x > -82 &&
-    x < -69 &&
-    z > 450 &&
-    z < 462 &&
-    (h as number) < bridge + 0.182
-  ) {
+  if (x > -82 && x < -69 && z > 450 && z < 462 && h < bridge + 0.182) {
     for (const a of star) {
       const y = a.flight?.sample(x, z, h);
       if (y !== undefined) return y;
     }
-    if (Math.abs((h as number) - stairHalf) < 0.31 && onPlan(x, z, stairPad))
+    if (Math.abs(h - stairHalf) < 0.31 && onPlan(x, z, stairPad))
       return stairHalf;
   }
   for (const q of pasTurns) {
@@ -185,21 +179,18 @@ export function pasLevel(x: number, z: number, h: number = 0) {
         const y = f.sample(x, z, h);
         if (y !== undefined) return y;
       }
-      if (Math.abs((h as number) - run.m) < 0.22 && onPlan(x, z, q.pad))
-        return run.m;
+      if (Math.abs(h - run.m) < 0.22 && onPlan(x, z, q.pad)) return run.m;
     }
   }
   if (
-    Math.abs((h as number) - bridge) < 0.326 &&
+    Math.abs(h - bridge) < 0.326 &&
     (onPlan(x, z, patio2) || gardenDeck.some((q) => onPlan(x, z, q)))
   )
     return bridge;
-  if (Math.abs((h as number) - court) < 0.326 && onPlan(x, z, patio3))
-    return court;
+  if (Math.abs(h - court) < 0.326 && onPlan(x, z, patio3)) return court;
   for (let i = 0; i < 4; i++) {
     const y = pasLevels[i];
-    if (Math.abs(y - (h as number)) > 1.992 || !onPlan(x, z, pasOutlines[i]))
-      continue;
+    if (Math.abs(y - h) > 1.992 || !onPlan(x, z, pasOutlines[i])) continue;
     if (i === 1 && onPlan(x, z, starWell)) return;
     if (i === 3 && onPlan(x, z, openCourt)) return;
     if (
@@ -209,6 +200,7 @@ export function pasLevel(x: number, z: number, h: number = 0) {
       return;
     return y;
   }
+  return undefined;
 }
 export function pasCeiling(x: number, z: number, h: number) {
   const y = pasLevel(x, z, h);
@@ -226,6 +218,7 @@ export function pasCeiling(x: number, z: number, h: number) {
   if (onPlan(x, z, starWell) && y < bridge) return court - 0.304;
   const n = pasLevels.indexOf(y);
   if (n !== -1) return pasHeights[n] - 0.297;
+  return undefined;
 }
 export function pasName(x: number, z: number, h: number) {
   const y = pasLevel(x, z, h);

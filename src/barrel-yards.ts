@@ -285,7 +285,11 @@ function baseWall(
     pane(l, r);
     pane(f.length - r, f.length - l);
   }
-  pane(half - 2.75, half + 2.75, (entryDepth as number) > 0);
+  pane(
+    half - 2.75,
+    half + 2.75,
+    typeof entryDepth === "number" && entryDepth > 0,
+  );
   f.panel(0, f.length, top - 0.32, top, "cornice");
   if (entryDepth) {
     const run =
@@ -583,7 +587,8 @@ function onyxTower(m: FrontageMesh, south: boolean) {
     [9.93, "doors", 1, 1.55],
   );
   attic.forEach((f, i) => {
-    const strips = i % 2 ? topBay : ([[1, "onyxTop"]] as [number, string][]);
+    const strips =
+      i % 2 ? topBay : ([[1, "onyxTop"]] satisfies [number, string][]);
     stack(m, f, setback, crown, 5, strips);
     f.box(0.04, f.length - 0.04, crown - 0.42, crown + 0.05, 0, 0.21, "slate");
   });
@@ -700,7 +705,7 @@ function theStaves(m: FrontageMesh) {
             [1, "doors", 1, 1.44],
             [1, "crown"],
             [1, "doors", 1, 1.44],
-          ] as [number, string, number?, number?][]);
+          ] satisfies [number, string, number?, number?][]);
     stack(m, f, setback, 66.47, 2, row);
   });
   penthouse[2].deck(
@@ -765,7 +770,10 @@ function garage(m: FrontageMesh) {
   }
 }
 
-const buildings = {
+const buildings: Record<
+  string,
+  Record<string, (m: FrontageMesh) => void> | undefined
+> = {
   "1_2": {
     3836777605: (m: FrontageMesh) => onyxTower(m, false),
     3145814025: (m: FrontageMesh) => onyxTower(m, true),
@@ -786,13 +794,11 @@ export function barrelYards(
   group: Object3D,
   edges: Edge[],
 ) {
-  const plots = buildings[key as keyof typeof buildings];
+  const plots = buildings[key];
   if (!plots) return data;
   const m = frontageMesh(group, edges, { images, material: material() });
   const b = data.b.filter((row) => {
-    const build = (plots as Record<string, (m: FrontageMesh) => void>)[
-      wayID(row)
-    ];
+    const build = plots[wayID(row)];
     if (!build) return true;
     build(m);
     return false;

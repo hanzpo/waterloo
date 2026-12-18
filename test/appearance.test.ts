@@ -515,7 +515,7 @@ test("Seats keep hair, glasses and the body visible through pose and detail chan
           if (blend === 1) assert.ok(visible, mesh.name);
           for (let j = 0; j < mesh.geometry.attributes.position.count; j++) {
             assert.ok(
-              (mesh as Object3D as SkinnedMesh).boundingSphere!.containsPoint(
+              (mesh as Object3D as SkinnedMesh).boundingSphere.containsPoint(
                 mesh.getVertexPosition(j, v),
               ),
               mesh.name,

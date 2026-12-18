@@ -33,7 +33,7 @@ export const localFrame = (
 ) => p.ion ?? p.bus ?? p.aboard;
 
 // Only sitting down uses an assisted walk along the aisle.
-function walkTo(r: Ride, steps: number[][]) {
+function walkTo(r: Ride, steps: number[][]): CabinWalk {
   let x = r.x,
     z = r.z,
     length = 0;
@@ -52,7 +52,7 @@ function walkTo(r: Ride, steps: number[][]) {
     t: 0,
     length,
     duration: Math.max(0.18, length / 2.16 + 0.14),
-  } as CabinWalk;
+  };
 }
 
 interface Cabin<R extends Ride> {
@@ -448,6 +448,7 @@ export function cabin<R extends BusRide | TrainRide>(it: Cabin<R>) {
           }
         },
       };
+    return undefined;
   }
 
   // A ramp at the sill lets wheels in wherever a person can step up, and a

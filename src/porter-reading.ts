@@ -32,8 +32,9 @@ interface Seat {
   angle: number;
   colour: number;
   y: number;
-  approach: number[];
+  approach: number[] | undefined;
 }
+type AisleChair = Seat & { approach: number[] };
 function readingFloor(n: number) {
   const desks: {
       x: number;
@@ -49,7 +50,7 @@ function readingFloor(n: number) {
     z: number,
     angle: number,
     colour: number,
-    approach: Point,
+    approach: Point | undefined,
   ) => {
     const seat = {
       id: "LIB/" + n + "/windows/" + seats.length,
@@ -71,13 +72,13 @@ function readingFloor(n: number) {
     z: number,
     a: number,
     aisle: number,
-    approach?: number[],
+    approach?: Point,
   ) {
     const { point } = axes(x, z, a);
     const pos = point(0, -0.656);
     const standing =
       approach ?? (aisle ? point(aisle * 0.887, -0.671) : undefined);
-    const chair = at("purple", ...pos, a, violet, standing as Point);
+    const chair = at("purple", ...pos, a, violet, standing);
     desks.push({ x, z, a, type: "carrel", chairs: [chair] });
   }
 
@@ -99,7 +100,7 @@ function readingFloor(n: number) {
             ...point(r * 0.451, s * 0.756),
             a + (s > 0 ? pi : 0),
             colour === blue && s > 0 && r === 1 ? red : colour,
-            (r === end ? point(end * 1.309, s * 0.781) : undefined)!,
+            r === end ? point(end * 1.309, s * 0.781) : undefined,
           ),
         );
       }
@@ -192,7 +193,7 @@ function readingFloor(n: number) {
 }
 export const reading = [6, 7, 8, 9, 10].map(readingFloor);
 const windowAisles = reading.map(({ seats }) =>
-  seats.filter((s) => s.approach),
+  seats.filter((s): s is AisleChair => s.approach !== undefined),
 );
 export function readingSeatNear(x: number, z: number, y: number) {
   if (x < 46 || x > 78.2 || z < 173.6 || z > 205.6 || y < levels[6]! - 0.4)
@@ -200,7 +201,7 @@ export function readingSeatNear(x: number, z: number, y: number) {
   const index = Math.round((y - levels[6]!) / 3.556);
   if (!windowAisles[index] || Math.abs(y - levels[index + 6]!) > 0.4) return;
   if (x > 50 && x < 74 && z > 177 && z < 203) return;
-  let hit: Seat | undefined,
+  let hit: AisleChair | undefined,
     nearest = 0.474 ** 2;
   for (const s of windowAisles[index]) {
     const [a, b] = s.approach;

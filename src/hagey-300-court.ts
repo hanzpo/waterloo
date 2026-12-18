@@ -123,7 +123,7 @@ function foundationSign(f: Frontage) {
     [-29.7, "tenant"],
     [-27.42, 0xa3aaad],
     [-25.14, "huawei"],
-  ] as [number, string | number][])
+  ] satisfies [number, string | number][])
     f.box(x - 0.88, x + 0.88, 1.02, 3.61, 24.76, 24.97, skin, 0x818889, true);
   f.stop(-31.52, -22.6, 24.6, 0.36, 0, 3.61);
   f.stop(-22.56, -15.29, 24.57, 0.26, 0, 1.62);
@@ -218,9 +218,9 @@ function beds(m: FrontageMesh, f: Frontage) {
     [-38.63, 22.1, 1.21, 0.87, 0.49, 0.18],
     [-34.32, 26.84, 1.12, 0.76, 0.57, 0.68],
     [-27.21, 26.49, 2.61, 0.68, 0.41, -0.13],
-  ])
-    shrubs(m, ...(row as [number, number, number, number, number, number]));
-  const wall = [
+  ] satisfies [number, number, number, number, number, number][])
+    shrubs(m, ...row);
+  const wall: [number, number][] = [
     [-47.66, 20.98],
     [-43.82, 23.93],
     [-39.4, 25.24],
@@ -231,10 +231,7 @@ function beds(m: FrontageMesh, f: Frontage) {
     [-13.96, 25.58],
   ];
   for (let i = 1; i < wall.length; i++) {
-    const edge = m.face(
-      point(...(wall[i - 1] as [number])),
-      point(...(wall[i] as [number])),
-    );
+    const edge = m.face(point(...wall[i - 1]), point(...wall[i]));
     const n = Math.round(edge.length / 1.39);
     for (let j = 0; j < n; j++)
       edge.box(

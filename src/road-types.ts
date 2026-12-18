@@ -19,9 +19,9 @@ export interface BusDent {
 }
 
 export type BusModel = ReturnType<typeof createBus> & {
-  route?: number;
-  destination?: string;
-  dents?: BusDent[];
+  route?: number | undefined;
+  destination?: string | undefined;
+  dents?: BusDent[] | undefined;
 };
 
 // What the game's own cars and buses have in common.
@@ -40,24 +40,27 @@ interface RoadVehicle extends Spot {
   dwell: number;
   served: boolean;
   phase: number;
-  gone?: boolean;
-  range?: number;
-  slope?: Matrix4;
-  edge?: WallEdge | null;
-  shell?: Shell;
-  push?: {
-    x: number;
-    z: number;
-    turn: number;
-    vx: number;
-    vz: number;
-    w: number;
-  } | null;
-  jolt?: { x: number; z: number; vx: number; vz: number } | null;
-  dents?: BusDent[];
-  halt?: number;
-  honk?: number;
-  yield?: (closing: number) => unknown;
+  gone?: boolean | undefined;
+  range?: number | undefined;
+  slope?: Matrix4 | undefined;
+  edge?: WallEdge | null | undefined;
+  shell?: Shell | undefined;
+  push?:
+    | {
+        x: number;
+        z: number;
+        turn: number;
+        vx: number;
+        vz: number;
+        w: number;
+      }
+    | null
+    | undefined;
+  jolt?: { x: number; z: number; vx: number; vz: number } | null | undefined;
+  dents?: BusDent[] | undefined;
+  halt?: number | undefined;
+  honk?: number | undefined;
+  yield?: ((closing: number) => unknown) | undefined;
 }
 
 // Cars and buses on Ring Road follow one lane and a timetable for the lap.
@@ -79,14 +82,14 @@ interface OnLoop extends RoadVehicle {
 
 export interface LoopCar extends OnLoop {
   kind: "car";
-  mesh?: ReturnType<typeof createCar> | null;
+  mesh?: ReturnType<typeof createCar> | null | undefined;
   paint: number;
   label: string;
 }
 
 export interface LoopBus extends OnLoop {
   kind: "bus";
-  mesh?: BusModel | null;
+  mesh?: BusModel | null | undefined;
 }
 
 export type LoopVehicle = LoopCar | LoopBus;
@@ -109,11 +112,11 @@ export interface LineBus extends RoadVehicle, Ahead {
   kind: "bus";
   code: number;
   line: BusLine;
-  mesh?: BusModel | null;
+  mesh?: BusModel | null | undefined;
   delay: number;
   active: boolean;
-  late?: boolean;
-  stoppingAt?: object;
+  late?: boolean | undefined;
+  stoppingAt?: object | undefined;
   last: number;
   rate: number;
   step: number;
@@ -125,8 +128,8 @@ export interface LineBus extends RoadVehicle, Ahead {
   route: number;
   destination: string;
   // The same bus as the player who has it reports it.
-  told?: LineBus | null;
-  real?: LineBus;
+  told?: LineBus | null | undefined;
+  real?: LineBus | undefined;
   poses: Ahead[];
   distances: number[];
   reach: number;
@@ -139,7 +142,7 @@ export type Bus = LoopBus | LineBus;
 export interface Obstacle {
   x: number;
   z: number;
-  y?: number;
+  y?: number | undefined;
   r: number;
   vx?: number;
   vz?: number;

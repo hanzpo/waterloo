@@ -50,7 +50,7 @@ function bands(
 export function villageSheet(Sheet: typeof CitySheet) {
   const ground = new WeakMap<MeshStandardMaterial, MeshStandardMaterial>();
   return class extends Sheet {
-    mesh(material: MeshStandardMaterial) {
+    override mesh(material: MeshStandardMaterial) {
       // At shallow viewing angles the city lawn’s slope bias can hide
       // a courtyard walk. Its surface already follows the same triangles
       // as the paving here. Retain the units bias between lawn layers.
@@ -63,7 +63,7 @@ export function villageSheet(Sheet: typeof CitySheet) {
       }
       return super.mesh(ground.get(material)!);
     }
-    ribbon(line: number[][], half: number, y: number) {
+    override ribbon(line: number[][], half: number, y: number) {
       const p = line.filter(
         ([x, z]: number[], i: number) =>
           !i || x !== line[i - 1][0] || z !== line[i - 1][1],
@@ -74,7 +74,7 @@ export function villageSheet(Sheet: typeof CitySheet) {
       for (let i = 1; i < p.length; i++)
         this.polygon([left[i - 1], left[i], right[i], right[i - 1]], y);
     }
-    polygon(ring: number[][], y: number) {
+    override polygon(ring: number[][], y: number) {
       const surface = (points: number[][]) => {
         const base = this.position.length / 3;
         for (const [x, z] of points)

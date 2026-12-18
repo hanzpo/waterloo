@@ -114,8 +114,8 @@ export function environmentSeatNear(x: number, z: number, y: number) {
     r = 0.423 ** 2;
   for (const chair of greenSeats) {
     const [a, b, h] = chair.approach;
-    if (Math.abs(h! - y) > 0.285) continue;
-    const d = (x - a!) ** 2 + (z - b!) ** 2;
+    if (Math.abs(h - y) > 0.285) continue;
+    const d = (x - a) ** 2 + (z - b) ** 2;
     if (d < r) {
       best = chair;
       r = d;

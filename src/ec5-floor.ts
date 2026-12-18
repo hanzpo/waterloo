@@ -24,12 +24,7 @@ const stairs = climbs.map(([a, b, width, count]) => {
     const [x, z] = point(u, v);
     return [x, y, z];
   };
-  return flight(
-    campus(a as number[]),
-    campus(b as number[]),
-    width as number,
-    count as number,
-  );
+  return flight(campus(a), campus(b), width, count);
 });
 const nearby = (x: number, z: number) =>
   x >= 438 && x <= 505 && z >= -365 && z <= -294;

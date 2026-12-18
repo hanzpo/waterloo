@@ -220,7 +220,7 @@ export function residence(
   for (const [outline, high, rows] of [
     [steps.residence1, 10.41, 1],
     [steps.residence2, 13.61, 2],
-  ] as [number[][], number, number][])
+  ] satisfies [number[][], number, number][])
     shell(
       ctx,
       outline,
@@ -260,7 +260,7 @@ export function manulife(
   for (const [p, h] of [
     [steps.manulife1, 21.4],
     [steps.manulife2, 22.16],
-  ] as [number[][], number][]) {
+  ] satisfies [number[][], number][]) {
     shell(
       ctx,
       p,

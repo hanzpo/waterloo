@@ -145,7 +145,7 @@ function greatLakes(g: CanvasRenderingContext2D, w: number, h: number) {
     [40, 40, "Huron"],
     [52, 81, "Erie"],
     [62, 34, "Ontario"],
-  ] as [number, number, string][])
+  ] satisfies [number, number, string][])
     g.fillText(name, x(u), y(v));
   g.textAlign = "left";
   g.fillStyle = "#ecd085";
@@ -429,7 +429,7 @@ export function exhibitArt(b: Build) {
       ["Look up through the", "openings in the floor."],
       1,
     ],
-  ] as [
+  ] satisfies [
     number,
     number,
     number,
@@ -467,7 +467,7 @@ export function exhibitArt(b: Build) {
     [158.691, 9.312, -west, "Albertosaurus"],
     [158.289, 7.281, -west, "Dimetrodon"],
     [156.049, 6.112, 0, "Cave bear"],
-  ] as [number, number, number, string][])
+  ] satisfies [number, number, number, string][])
     b.sign(
       x + 0.021 * Math.sin(a),
       -2.438,

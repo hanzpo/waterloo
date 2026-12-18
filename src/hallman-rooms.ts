@@ -103,11 +103,11 @@ function meetingRooms(b: Build) {
   for (const { room, x, y, z, w, d, a } of northTables) {
     const pine = room === 1701 || room === 3725;
     if (pine) {
-      b.box(x, (y as number) + 0.746, z, w, 0.057, d, ash, a);
+      b.box(x, y + 0.746, z, w, 0.057, d, ash, a);
       for (const sign of [-1, 1]) {
         b.box(
           x + Math.cos(a) * sign * w * 0.391,
-          (y as number) + 0.36,
+          y + 0.36,
           z - Math.sin(a) * sign * w * 0.391,
           0.055,
           0.726,
@@ -116,9 +116,9 @@ function meetingRooms(b: Build) {
           a,
         );
       }
-    } else foldingTable(b, x, y as number, z, w, d, a, 0x6e6865);
+    } else foldingTable(b, x, y, z, w, d, a, 0x6e6865);
     b.walls
-      .between((y as number) - 0.134, (y as number) + 1.03)
+      .between(y - 0.134, y + 1.03)
       .rect(x, z, a ? d : w, a ? w : d, false);
   }
   for (const chair of northChairs) {

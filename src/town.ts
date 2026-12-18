@@ -13,6 +13,7 @@ export async function townTile(key: string, version: string) {
   } catch {
     // The plain roads of the base tile still show.
   }
+  return undefined;
 }
 
 const asphalt = [0.78, 0.76, 0.78],

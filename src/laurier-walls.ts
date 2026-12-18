@@ -41,7 +41,7 @@ function teachingWalls(): [
   return [
     [-0.1, 1.81, 0.518, 0, banks],
     [-0.1, 1.03, 0.38, 0, consoles],
-  ] as [
+  ] satisfies [
     [number, number, number, number, number[][]],
     [number, number, number, number, number[][]],
   ];

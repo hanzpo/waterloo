@@ -27,6 +27,7 @@ function inside(x: number, z: number) {
   if (x < 1046 || x > 1243 || z < 1396 || z > 1712) return;
   const local = king.local(x, z);
   if (onPlan(local[0], local[1], site)) return local;
+  return undefined;
 }
 
 function north(x: number, z: number) {

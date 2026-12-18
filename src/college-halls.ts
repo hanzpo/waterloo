@@ -49,7 +49,7 @@ function hall(
   bounds: number[],
   hardware: number,
 ) {
-  const frame = axes(...(plan.datum as [number, number, number]));
+  const frame = axes(...plan.datum);
   const { point, door } = frame;
   const xyz = ([u, y, v]: number[]): [number, number, number] => {
     const [x, z] = point(u, v);
@@ -190,6 +190,7 @@ export function collegeSeatNear(x: number, z: number, h: number) {
     const seat = hall.seatNear(x, z, h);
     if (seat) return seat;
   }
+  return undefined;
 }
 export const collegeDoors = sites.flatMap((h) => h.doors);
 export function collegeHalls(b: Build, data: Campus) {
@@ -241,4 +242,5 @@ export function collegeLevel(x: number, z: number, h = 0, label = false) {
     const val = hall.at(x, z, h, label);
     if (val !== undefined) return val;
   }
+  return undefined;
 }

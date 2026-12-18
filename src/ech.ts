@@ -34,7 +34,7 @@ function frontWalk(b: Build, data: Campus) {
       number[]?,
       number[]?,
     ],
-  ) => drape(b, p! as number[][], 0.029, t.path);
+  ) => drape(b, p as number[][], 0.029, t.path);
   // Upper storey. End the entrance landing on the Phillip crossing.
   const station = (z: number) =>
     eastDoor[0] + (z - eastDoor[1]) * Math.tan(echFrame.angle);

@@ -92,7 +92,7 @@ function approach(b: Build, white: MeshStandardMaterial) {
   for (const [f, v, w] of [
     [northSteps, right, outer],
     [stair, inner, left],
-  ] as [Flight, number, number][]) {
+  ] satisfies [Flight, number, number][]) {
     const top = f.at(f.run, 0)[0];
     const toe = f.at(0, 0)[0];
     b.floor(
@@ -151,7 +151,7 @@ function approach(b: Build, white: MeshStandardMaterial) {
   for (const [v, f, s] of [
     [outer, northSteps, -1],
     [inner, stair, 1],
-  ] as [number, Flight, number][]) {
+  ] satisfies [number, Flight, number][]) {
     const inset = v + s * 0.017;
     const foot = f.at(0, 0)[0];
     const top = f.at(f.run, 0)[0];
@@ -376,15 +376,15 @@ function reception(b: Build, blackTile: MeshStandardMaterial) {
     [cabinets[0], right],
     [cabinets[2], cabinets[3]],
     [cabinets[4], cabinets[5]],
-    [cabinets.at(-1), -26.529],
-  ] as number[][]) {
-    b.walls.add([laneU, v!], [laneU, to], 0.018, false);
+    [cabinets.at(-1)!, -26.529],
+  ] satisfies [number, number][]) {
+    b.walls.add([laneU, v], [laneU, to], 0.018, false);
     pane(
       b,
       laneU,
       playing + 0.51,
-      (v! + to) / 2,
-      Math.abs(to - v!),
+      (v + to) / 2,
+      Math.abs(to - v),
       0.927,
       t.insideGlass,
       0xffffff,
@@ -393,10 +393,10 @@ function reception(b: Build, blackTile: MeshStandardMaterial) {
     b.box(
       laneU,
       playing + 0.983,
-      (v! + to) / 2,
+      (v + to) / 2,
       0.037,
       0.038,
-      Math.abs(to - v!),
+      Math.abs(to - v),
       steel,
       0,
       0,

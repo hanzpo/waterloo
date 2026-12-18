@@ -40,7 +40,7 @@ interface Contact {
   b: Block;
   j: number;
   t: number;
-  pair?: Contact;
+  pair?: Contact | undefined;
   x: number;
   z: number;
 }

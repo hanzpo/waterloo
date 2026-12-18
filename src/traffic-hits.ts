@@ -4,7 +4,7 @@ import type { Player } from "./motion.ts";
 interface Body {
   width: number;
   length: number;
-  y?: number;
+  y?: number | undefined;
   v: number;
 }
 

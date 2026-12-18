@@ -32,7 +32,7 @@ const walks = new Set([
   "-4.51,-473.3",
 ]);
 export function columbiaPath(type: string, p: number[][], i: number) {
-  const [x, z] = p[0]!;
+  const [x, z] = p[0];
   switch (type) {
     case "secondary":
       if (x === 28.85 && z === -448.57) return i <= 2;
@@ -47,14 +47,14 @@ export function columbiaPath(type: string, p: number[][], i: number) {
       return x === -140.31 && z === -450.98;
     case "cycleway":
       return (
-        (x === 30.24 && z === -481.67 && p[1]![0] === 31.78) ||
+        (x === 30.24 && z === -481.67 && p[1][0] === 31.78) ||
         (x === 38.35 && z === -443.24)
       );
     case "platform":
       return x === -15.98 || x === 52.11 || x === 205.93 || x === -38.96;
     case "footway":
       if (x === 37.9 && z === -468.81) return i <= 4;
-      if (x === -7.62 && z === -469.69) return p[1]![0] === -7.75 || i <= 2;
+      if (x === -7.62 && z === -469.69) return p[1][0] === -7.75 || i <= 2;
       if (x === 394.81 && z === -437.63) return i >= 10;
       if (x === -4.93 && z === -441.69) return i <= 3;
       if (x === -26.48 && z === -492.1) return i === 3;

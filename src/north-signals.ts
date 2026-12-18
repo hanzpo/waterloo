@@ -427,7 +427,7 @@ function lights(b: Build, poles: number[][]) {
     [northeast, -2.64, 0.017, 7.74],
     [west, 0.079, 3.088, 8.179],
     [east, 0.021, -3.299, 8.191],
-  ] as [number[], number, number, number][]) {
+  ] satisfies [number[], number, number, number][]) {
     const [x, z] = foot,
       u = x + dx,
       v = z + dz;
@@ -508,42 +508,42 @@ export function signalSet(
 
 export function columbiaSignals(b: Build) {
   const f = signalFaces(b, "Columbia", "columbiaHagey");
-  const sw = [-4.83, -439.881],
-    se = [40.667, -443.203],
-    ne = [43.618, -468.839],
-    nw = [-11.837, -468.273];
-  const west = [-11.368, -457.037],
-    east = [42.31, -454.74];
-  const south = [15.192, -434.886],
-    north = [14.042, -479.511];
-  support(b, ...(sw as [number, number]), 7.325);
-  support(b, ...(se as [number, number]), 8.752, true);
-  support(b, ...(nw as [number, number]), 8.783, true);
-  support(b, ...(ne as [number, number]), 7.132);
-  support(b, ...(west as [number, number]), 7.03);
-  support(b, ...(east as [number, number]), 7.071);
-  support(b, ...(north as [number, number]), 6.317);
-  support(b, ...(south as [number, number]), 7.773);
+  const sw: [number, number] = [-4.83, -439.881],
+    se: [number, number] = [40.667, -443.203],
+    ne: [number, number] = [43.618, -468.839],
+    nw: [number, number] = [-11.837, -468.273];
+  const west: [number, number] = [-11.368, -457.037],
+    east: [number, number] = [42.31, -454.74];
+  const south: [number, number] = [15.192, -434.886],
+    north: [number, number] = [14.042, -479.511];
+  support(b, ...sw, 7.325);
+  support(b, ...se, 8.752, true);
+  support(b, ...nw, 8.783, true);
+  support(b, ...ne, 7.132);
+  support(b, ...west, 7.03);
+  support(b, ...east, 7.071);
+  support(b, ...north, 6.317);
+  support(b, ...south, 7.773);
   // Median heads carry protected arrows. Hagey also repeats the arrow
   // over the far-side left approach.
   motor(b, f, 0, east, [42.061, -453.917, 5.562], true);
   motor(b, f, 0, se, [40.736, -446.736, 5.347]);
   motor(b, f, 1, west, [-11.468, -457.81, 5.586], true);
   motor(b, f, 1, nw, [-11.936, -463.256, 5.356]);
-  const nwl = [-1.839, -480.732],
-    nel = [28.289, -480.293];
-  support(b, ...(nwl as [number, number]), 7.942, true);
-  support(b, ...(nel as [number, number]), 7.946, true);
+  const nwl: [number, number] = [-1.839, -480.732],
+    nel: [number, number] = [28.289, -480.293];
+  support(b, ...nwl, 7.942, true);
+  support(b, ...nel, 7.946, true);
   motor(b, f, 2, nwl, [0.683, -480.724, 5.228], true);
   motor(b, f, 2, north, [14.595, -478.936, 5.185], true);
   motor(b, f, 2, nel, [25.616, -480.342, 5.298]);
   motor(b, f, 3, sw, [1.213, -439.61, 5.991]);
   motor(b, f, 3, south, [9.716, -435.527, 5.779], true);
   motor(b, f, 3, se, [36.556, -442.573, 5.374], true);
-  const left = [-10.537, -471.764],
-    right = [38.974, -472.536];
-  support(b, ...(left as [number, number]), 3.841);
-  support(b, ...(right as [number, number]), 3.817);
+  const left: [number, number] = [-10.537, -471.764],
+    right: [number, number] = [38.974, -472.536];
+  support(b, ...left, 3.841);
+  support(b, ...right, 3.817);
   pedestrian(b, f, 0, se, [39.871, -442.438]);
   pedestrian(b, f, 0, right, [38.763, -471.402]);
   pedestrian(b, f, 1, sw, [-5.053, -441.162]);

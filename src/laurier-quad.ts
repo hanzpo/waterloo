@@ -8,6 +8,7 @@ function site(x: number, z: number) {
   if (x < 1260 || x > 1310 || z < 247 || z > 292) return;
   const p = quad.local(x, z);
   if (onPlan(...p, paving)) return p;
+  return undefined;
 }
 
 export function quadLevel(x: number, z: number) {

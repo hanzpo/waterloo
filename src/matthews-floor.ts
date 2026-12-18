@@ -27,23 +27,20 @@ const door = (
   width: number,
   y: number,
   kind = "passage",
-  options: number | { swing?: number; internal?: boolean; hinge?: number } = {},
+  options: { swing?: number; internal?: boolean; hinge?: number } = {},
 ) => healthDoor("BMH", name, p, q, a, width, y, kind, options);
 const straight = (
   name: string,
   u: number,
   v: number,
   a: number,
-  ...rest: (
-    number | string | { assist?: boolean; internal?: boolean; hinge?: number }
-  )[]
-) =>
-  door(
-    name,
-    ...(inM(u, v) as [number, number]),
-    a - turn,
-    ...(rest as [number, number]),
-  );
+  ...rest: [
+    width: number,
+    y: number,
+    kind?: string,
+    options?: { assist?: boolean; internal?: boolean; hinge?: number },
+  ]
+) => door(name, ...inM(u, v), a - turn, ...rest);
 function globalDoor(d: ReturnType<typeof healthDoor>) {
   const [x, z] = mFrame.point(d.x, d.z);
   return { ...d, x, z, angle: d.angle + mFrame.angle };
@@ -110,7 +107,7 @@ export const matthewsOpenings = matthewsDoors.map(globalDoor);
 
 // Outline the common envelope from west to east. The two short
 // diagonal edges share vertices with the existing Hallman link.
-const [lhnA, lhnB] = linkWall.map((a) => inM(...(a as [number, number])));
+const [lhnA, lhnB] = linkWall.map((a) => inM(...a));
 const fCorner = [
   [52.122, -0.504],
   [54.02, -2.402],
@@ -247,11 +244,11 @@ const direct = (u: number, v: number): [number, number] => [u, v];
 function well(
   name: string,
   point: (u: number, v: number) => Point,
-  a: number[],
-  b: number[],
-  c: number[],
-  d: number[],
-  outline: number[][],
+  a: Point,
+  b: Point,
+  c: Point,
+  d: Point,
+  outline: Point[],
   count = 2,
   steps = 11,
   width = 1.16,
@@ -265,8 +262,8 @@ function well(
       m = (h + y) / 2;
     runs.push({
       mid: m,
-      out: stair(point(...(a as Point)), y, point(...(b as Point)), m),
-      back: stair(point(...(c as Point)), m, point(...(d as Point)), h),
+      out: stair(point(...a), y, point(...b), m),
+      back: stair(point(...c), m, point(...d), h),
     });
   }
   // Reduce to a single hole per well, reaching the outside
@@ -285,7 +282,7 @@ function well(
   const hole: number[][] = [
     first,
     side(out, out.run, back.at(0, 0)),
-    ...outline.map((p) => point(...(p as Point))),
+    ...outline.map((p) => point(...p)),
     side(back, 0, out.at(out.run, 0)),
     second,
   ];
@@ -393,6 +390,7 @@ export function matthewsLevel(x: number, z: number, y: number = one) {
       );
     return hallmanLevels[i];
   }
+  return undefined;
 }
 export function matthewsName(x: number, z: number, y: number) {
   const h = matthewsLevel(x, z, y);

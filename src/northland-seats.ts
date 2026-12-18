@@ -46,4 +46,5 @@ export function northlandSeatNear(x: number, z: number, y: number) {
     seat.approach = [x, z, y];
     return seat;
   }
+  return undefined;
 }

@@ -1,5 +1,6 @@
 import type { Peer } from "./multiplayer.ts";
 import type { Door } from "./types.ts";
+import { need } from "./door-fields.ts";
 import type { Player, WallEdge, Walls } from "./motion.ts";
 import type { Group, InstancedMesh, Matrix4, Object3D } from "three";
 // A doorway owns one or more independent controls. A double leaf shares a
@@ -16,6 +17,7 @@ function prepare(walls: Walls, frame: DoorFrame) {
   const { d, leaves } = frame;
   if (!leaves.length) return [];
   const sliding = d.kind === "slide";
+  const vestibule = sliding ? need(d, "vestibule").vestibule : 0;
   const banks = new Map<number, Bank>();
   const layer = walls.between(d.y - 0.88, d.y + 1.58);
   if (d.clear) {
@@ -54,6 +56,7 @@ function prepare(walls: Walls, frame: DoorFrame) {
           index,
         frame,
         sliding,
+        vestibule,
         limit: d.swingLimit ?? swing,
         panels: [],
         left: Infinity,
@@ -88,7 +91,12 @@ function prepare(walls: Walls, frame: DoorFrame) {
 export type DoorLeaf = [
   leaf: Object3D,
   side: number,
-  shape: { width: number; bank?: number; depth: number; slide?: number },
+  shape: {
+    width: number;
+    bank?: number;
+    depth: number;
+    slide?: number | undefined;
+  },
 ];
 
 // A doorway with its leaves in place.
@@ -112,6 +120,8 @@ export interface Bank {
   key: string;
   frame: DoorFrame;
   sliding: boolean;
+  // How far behind the first sliding pair the second one stands.
+  vestibule: number;
   limit: number;
   panels: PanelParts[];
   left: number;
@@ -121,7 +131,7 @@ export interface Bank {
   speed: number;
   hold: number;
   direction: number;
-  rush?: boolean;
+  rush?: boolean | undefined;
 }
 
 type Visitor = { x: number; y: number; z: number } & Partial<
@@ -228,8 +238,8 @@ function occupied(bank: Bank, p: Walker | null) {
   }
   // Beam between the doors and a short presence zone outside each pair.
   // Extend that zone only along an approaching pedestrian's trajectory.
-  const inside = v < -d.vestibule!;
-  const distance = Math.max(0, (inside ? -d.vestibule! - v : v) - reach);
+  const inside = v < -bank.vestibule;
+  const distance = Math.max(0, (inside ? -bank.vestibule - v : v) - reach);
   const vx = p.vx || 0,
     vz = p.vz || 0;
   const toward = (vx * d.nx + vz * d.nz) * (inside ? 1 : -1);
@@ -342,7 +352,7 @@ export function driveDoors(
   function use(
     p: {
       x: number;
-      y?: number;
+      y?: number | undefined;
       z: number;
       board?: unknown;
       zone?: string | null;

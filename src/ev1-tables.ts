@@ -42,7 +42,7 @@ export function obstacle(
 function chair(
   b: Build,
   item: {
-    room: number;
+    room: number | string;
     id: string;
     x: number;
     z: number;
@@ -83,7 +83,7 @@ function chair(
 function table(
   b: Build,
   row: {
-    room: number;
+    room: number | string;
     floor: number;
     x: number;
     z: number;
@@ -226,9 +226,10 @@ export function ev1Furniture(b: Build) {
     const mid = (key: string) =>
       tables.reduce((a, t) => a + (t[key as keyof typeof t] as number), 0) /
       tables.length;
-    const open = [
+    const openRooms: (number | string)[] = [
       130, 131, 134, 136, 139, 240, 250, 325, 353, 354, 221,
-    ].includes(room);
+    ];
+    const open = openRooms.includes(room);
     detail(
       b,
       "EV1 " + room + " · furnishings",

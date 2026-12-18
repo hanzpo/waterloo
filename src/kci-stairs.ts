@@ -79,7 +79,7 @@ function curvedFlight(mesh: FrontageMesh, fine: FrontageMesh, side: number) {
     }
   }
   const corner = edge(steps, outer);
-  const end = [side * 13, -12.95];
+  const end: [number, number] = [side * 13, -12.95];
   const wall = (a: number[], b: number[], y: number, h: number) =>
     mesh.wall(
       point(...((side > 0 ? a : b) as [number])),
@@ -89,7 +89,7 @@ function curvedFlight(mesh: FrontageMesh, fine: FrontageMesh, side: number) {
       "retaining",
     );
   wall(corner, end, 3.09, 3.02);
-  mesh.collision(point(...corner), point(...(end as [number])));
+  mesh.collision(point(...corner), point(...end));
   wall(edge(steps, inner - 0.17), edge(steps, inner), 0.26, 0.26);
   const band: number[][] = [];
   for (let i = 0; i <= steps; i++) band.push(edge(i, outer));

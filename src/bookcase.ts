@@ -155,7 +155,7 @@ export function catalogue() {
             [0.47, "#fff9ef05"],
             [0.916, "#00000040"],
             [1, "#000000aa"],
-          ] as [number, string][])
+          ] satisfies [number, string][])
             edge.addColorStop(u, c);
           g.fillStyle = edge;
           g.fillRect(x, y, w - 1, h + 5);

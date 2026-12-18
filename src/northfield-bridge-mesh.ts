@@ -1,6 +1,7 @@
 import type { Sheet } from "./city.ts";
 import type { MeshStandardMaterial } from "three";
 import type { Edge } from "./types.ts";
+import type { Pair } from "./northfield-bridge.ts";
 import { BufferGeometry, Float32BufferAttribute, Mesh } from "three";
 import {
   banks,
@@ -131,8 +132,8 @@ export function northfieldBridge(
   }
 
   function stripe(
-    p: number[][],
-    q: number[][],
+    p: Pair,
+    q: Pair,
     f: number,
     g: number,
     tint = white,
@@ -140,10 +141,9 @@ export function northfieldBridge(
     begin = 0,
     length = 0,
   ) {
-    const w = across(...(p as [number[], number[]])),
-      v = across(...(q as [number[], number[]]));
-    const at = (pair: number[][], s: number) =>
-      lift(mix(...(pair as [number[], number[]]), s), 0.012);
+    const w = across(...p),
+      v = across(...q);
+    const at = (pair: Pair, s: number) => lift(mix(...pair, s), 0.012);
     const from = [f - 0.067 / w, f + 0.067 / w];
     const to = [g - 0.067 / v, g + 0.067 / v];
     const [a, b] = from.map((s) => at(p, s)),
@@ -175,7 +175,7 @@ export function northfieldBridge(
       const a = main[i - 1],
         b = main[i];
       const fraction = (
-        r: { mid: number; u: number; pair: number[][] },
+        r: { mid: number; u: number; pair: Pair },
         offset: number,
       ) =>
         (r.mid - r.pair[0][0] - sign * offset) / (r.pair[1][0] - r.pair[0][0]);
@@ -201,7 +201,7 @@ export function northfieldBridge(
       if (a.u >= 0 && b.u <= 45)
         mark(4.03 + (2.785 * a.u) / 45, 4.03 + (2.785 * b.u) / 45);
       if (a.u >= -103 && b.u <= 45) {
-        const margin = (r: { mid: number; u: number; pair: number[][] }) =>
+        const margin = (r: { mid: number; u: number; pair: Pair }) =>
           r.u === -103
             ? 4.23
             : r.u === -78
@@ -220,12 +220,7 @@ export function northfieldBridge(
       const a = run[i - 1],
         b = run[i];
       for (const offset of [-1.81, 1.81])
-        stripe(
-          a,
-          b,
-          0.5 + offset / across(...(a as [number[], number[]])),
-          0.5 + offset / across(...(b as [number[], number[]])),
-        );
+        stripe(a, b, 0.5 + offset / across(...a), 0.5 + offset / across(...b));
     }
 
   // Northfield's westbound cycle lane crosses the ramp mouth in green.

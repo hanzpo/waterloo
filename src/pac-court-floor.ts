@@ -196,4 +196,5 @@ export function arenaSeatNear(x: number, z: number, y: number) {
       approach: [...frame.point(su, cz + aisle), feet],
     };
   }
+  return undefined;
 }

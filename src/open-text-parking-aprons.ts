@@ -48,14 +48,14 @@ export function parkingAprons(
   road: GroundSheet,
   path: GroundSheet,
 ) {
-  const drive = (ring: number[][]) =>
+  const drive = (ring: [number, number][]) =>
     road.polygon(
-      ring.map((q) => point(...(q as [number]))),
+      ring.map((q) => point(...q)),
       0.016,
     );
-  const walk = (ring: number[][]) =>
+  const walk = (ring: [number, number][]) =>
     path.polygon(
-      ring.map((q) => point(...(q as [number]))),
+      ring.map((q) => point(...q)),
       0.019,
     );
   drive([

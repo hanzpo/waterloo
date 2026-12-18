@@ -82,7 +82,7 @@ function walls(b: Build, w: Walls) {
   for (const [id, z] of [
     ["1569", -45.915],
     ["1570", -40.964],
-  ] as [string, number][]) {
+  ] satisfies [string, number][]) {
     b.box(194.156, 1.142, z, 0.04, 2.193, 1.008, 0x1b304a);
     b.box(194.18, 1.116, z, 0.031, 2.136, 0.898, 0x263b57);
     b.box(194.212, 1.043, z + 0.29, 0.092, 0.032, 0.17, 0xacaba7);

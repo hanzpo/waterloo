@@ -179,7 +179,7 @@ function canopy(b: Build) {
       [1, 6, "#8e8278"],
       [7, 14, "#c4bcb3"],
       [21, 5, "#e1d6c8"],
-    ] as [number, number, string][]) {
+    ] satisfies [number, number, string][]) {
       g.fillStyle = c;
       g.fillRect(x, 0, w, 8);
     }

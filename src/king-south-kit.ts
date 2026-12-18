@@ -106,7 +106,7 @@ export function site(mesh: FrontageMesh, frame: Frame) {
         end ? gable : color,
       );
     }
-    mesh.cap(ridge, top as number, "shingle", color);
+    mesh.cap(ridge, top, "shingle", color);
   }
   return { p, rect, sides, block, pitch };
 }

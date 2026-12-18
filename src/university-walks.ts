@@ -19,7 +19,7 @@ export function avenueWalks(p: ReturnType<typeof ringPaving>) {
   // crossing the grass leads back to the crossing at the shops.
   // prettier-ignore
   walk([
-    [...at(...(joint.walkN as [number, number])),...at(...(joint.edgeN as [number, number]))],
+    [...at(...joint.walkN),...at(...joint.edgeN)],
     [461.26,193.58,462.29,195.58],[468.73,189.97,469.81,191.84],
     [471.46,188,472.99,189.79],[473.17,186.48,474.83,187.88],
     [474.6,184.46,476.48,185.56],[475.69,182.8,478.14,185.85],
@@ -156,7 +156,7 @@ export function avenueWalks(p: ReturnType<typeof ringPaving>) {
   // Wilmot ramp, then the long green boulevard in front of UW Place.
   // prettier-ignore
   walk([
-    [...at(...(joint.edgeS as [number, number])),...at(...(joint.walkS as [number, number]))],
+    [...at(...joint.edgeS),...at(...joint.walkS)],
     [471.15,217.15,472.29,219.82],[481.59,212.11,482.77,214.03],
     [490.62,207.53,491.73,209.5],[502.18,202.42,502.97,204.25],
     [516.7,197.35,517.43,199.27],[529.38,193.52,529.98,195.32],

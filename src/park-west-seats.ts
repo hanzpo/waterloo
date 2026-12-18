@@ -1,3 +1,4 @@
+import type { WallLayer } from "./plan-walk.ts";
 const tables = [
   [248.2285, 847.3923, 0.053, 2.2045],
   [251.3242, 847.2281, 0.053, 2.2045],
@@ -102,7 +103,7 @@ const stands = [
   sin: Math.sin(angle),
 }));
 
-export const picnicWalls = tables.map(({ x, z, top, cos, sin }) => {
+export const picnicWalls = tables.map(({ x, z, top, cos, sin }): WallLayer => {
   const dx = 0.751 * cos,
     dz = -0.751 * sin;
   return [
@@ -188,4 +189,5 @@ export function westParkSeat(x: number, z: number, y: number) {
       approach: [x, z, y],
     };
   }
+  return undefined;
 }

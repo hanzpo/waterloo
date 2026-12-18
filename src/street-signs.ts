@@ -33,7 +33,7 @@ export type SignHit = [id: string, way: number, speed: number];
 interface Register {
   slack?: number;
   loose?: boolean;
-  skip?: Set<Object3D>;
+  skip?: Set<Object3D> | undefined;
 }
 
 const size = 16;

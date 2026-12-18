@@ -170,10 +170,10 @@ async function paint(files: Record<string, string>) {
       }
     } else {
       const [m, n] = {
-        0: ["clay", 2] as [string, number],
-        1: ["cream", 2] as [string, number],
-        3: ["brown", 1] as [string, number],
-        5: ["brown", 1] as [string, number],
+        0: ["clay", 2] satisfies [string, number],
+        1: ["cream", 2] satisfies [string, number],
+        3: ["brown", 1] satisfies [string, number],
+        5: ["brown", 1] satisfies [string, number],
       }[r]!;
       material(m, n);
       if (r === 5) fill(0, 0, 256, 256, "#2e3435a6");
@@ -433,7 +433,7 @@ try {
   for (const [dir, w, q] of [
     ["art", 2048, 92],
     ["mobile/art", 1024, 87],
-  ] as [string, number, number][])
+  ] satisfies [string, number, number][])
     execFileSync(
       "cwebp",
       [

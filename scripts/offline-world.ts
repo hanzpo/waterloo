@@ -5,13 +5,7 @@
 import type { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { existsSync, readFileSync } from "node:fs";
 import { Texture, TextureLoader } from "three";
-import type { Group } from "three";
-import type {
-  CityTile,
-  SceneMesh,
-  StreetTile,
-  TownTile,
-} from "../src/types.ts";
+import type { CityTile, StreetTile, TownTile } from "../src/types.ts";
 import { campusPlan } from "../src/footprints.ts";
 
 export async function offlineWorld({
@@ -22,7 +16,7 @@ export async function offlineWorld({
   cityArea,
 }: {
   withBuildings?: boolean | string[];
-  withCars?: boolean;
+  withCars?: boolean | undefined;
   withTown?: boolean;
   withTrees?: boolean;
   cityArea?: number[];
@@ -170,12 +164,7 @@ export async function offlineWorld({
       const subset = !withBuildings
         ? {}
         : Array.isArray(withBuildings)
-          ? Object.fromEntries(
-              withBuildings.map((id) => [
-                id,
-                models[id as keyof typeof models],
-              ]),
-            )
+          ? Object.fromEntries(withBuildings.map((id) => [id, models[id]]))
           : models;
       if (subset.PAC) {
         const { pacMillwork } = await import("../src/pac-service.ts");
@@ -189,9 +178,7 @@ export async function offlineWorld({
           ...exerciseKits,
         ]) {
           const file = await loader.loadAsync("/art/" + item.file + ".glb");
-          const model = item.install(
-            file.scene as unknown as SceneMesh & Group,
-          );
+          const model = item.install(file.scene);
           // High bays, stands and equipment occlude baked light without
           // adding these casters to the moving sun shadow on the phone.
           model.traverse((o) => {

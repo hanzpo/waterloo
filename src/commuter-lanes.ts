@@ -67,12 +67,18 @@ export function journey(
     sample(d + 1.4, ahead);
     return Math.atan2(ahead[0] - back[0], ahead[1] - back[1]);
   };
-  const state = {
+  const state: {
+    x: number;
+    z: number;
+    angle: number;
+    speed: number;
+    y: number | undefined;
+  } = {
     x: 0,
     z: 0,
     angle: heading(),
     speed: 0,
-    y: undefined as number | undefined,
+    y: undefined,
   };
   return {
     h: 0,

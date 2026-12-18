@@ -244,6 +244,7 @@ export function clubAt(x: number, z: number, y: number) {
     ({ edge: [l, r] }) => x > l && x < r,
   );
   if (room) return room.title + " " + room.number;
+  return undefined;
 }
 export function clubWalls(walls: Walls) {
   const band = walls.between(g - 0.172, g + 1.08);

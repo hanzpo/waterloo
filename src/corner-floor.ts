@@ -80,6 +80,7 @@ export function cornerAt(x: number, z: number) {
   const [u, v] = streetRow.local(x, z);
   if (u >= 0 && u <= 20.75 && v >= -9.718 && v <= 0)
     return u < 6.479 ? "TZ" : u < 13.246 ? "UV" : "PPS";
+  return undefined;
 }
 export function cornerSurface(x: number, z: number) {
   if (x < 537 || x > 595.34 || z < 118 || z > 160.38) return;
@@ -120,4 +121,5 @@ export function cornerSurface(x: number, z: number) {
   if (u >= -1.744 && u <= 0 && v >= -9.795 && v < 0) return high - 0.011;
   const [a, b] = streetRow.local(x, z);
   if (a >= -0.382 && a <= 22.49 && b >= 0 && b <= 3.358) return high - 0.009;
+  return undefined;
 }

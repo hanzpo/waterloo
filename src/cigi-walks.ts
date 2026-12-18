@@ -1,13 +1,13 @@
 import { cigi, cigiDoors } from "./cigi-floor.ts";
 
 function route(
-  stops: (number[] | { x: number; z: number })[],
+  stops: ([number, number] | { x: number; z: number })[],
   drink = false,
   counter?: number,
 ) {
   const gates: number[][] = [];
   const points = stops.map((point) => {
-    if (Array.isArray(point)) return cigi.point(...(point as [number, number]));
+    if (Array.isArray(point)) return cigi.point(...point);
     const sill = [point.x, point.z];
     gates.push(sill);
     return sill;

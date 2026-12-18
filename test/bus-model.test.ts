@@ -69,29 +69,29 @@ test("Route 30 shares one packed fleet, with independent controls and fleet numb
   assert.ok(b.root.getObjectByName("Spare"));
   const get = (bus: ReturnType<typeof createBus>, n: string) =>
     bus.root.getObjectByName(n) as SceneMesh;
-  assert.equal(get(a, "Body")!.geometry!, get(b, "Body")!.geometry!);
-  assert.equal(get(a, "Chair")!.count!, 34);
-  assert.equal(get(a, "Glass")!.material!.depthWrite!, false);
-  assert.equal(get(a, "LeafGlass")!.material!.depthWrite!, false);
+  assert.equal(get(a, "Body").geometry, get(b, "Body").geometry);
+  assert.equal(get(a, "Chair").count, 34);
+  assert.equal(get(a, "Glass").material.depthWrite, false);
+  assert.equal(get(a, "LeafGlass").material.depthWrite, false);
   b.update(atRest);
   a.update({ ...atRest, brake: true, steer: 0.36, travel: 1.7, open: 1 });
   assert.ok(
-    get(a, "Stop")!.material!.emissiveIntensity! >
-      get(b, "Stop")!.material!.emissiveIntensity!,
+    get(a, "Stop").material.emissiveIntensity >
+      get(b, "Stop").material.emissiveIntensity,
   );
   for (const code of ["Steer", "Dual", "LeafFore", "LeafAft", "LeafGlass"]) {
     assert.notDeepEqual(
-      get(a, code)!.instanceMatrix!.array!,
-      get(b, code)!.instanceMatrix!.array!,
+      get(a, code).instanceMatrix!.array,
+      get(b, code).instanceMatrix!.array,
       code,
     );
   }
   assert.notDeepEqual(
-    get(a, "Handwheel")!.parent!.quaternion!,
-    get(b, "Handwheel")!.parent!.quaternion!,
+    get(a, "Handwheel").parent!.quaternion,
+    get(b, "Handwheel").parent!.quaternion,
   );
-  assert.equal(get(a, "Steer")!.count!, 2);
-  assert.equal(get(a, "Dual")!.count!, 2);
+  assert.equal(get(a, "Steer").count, 2);
+  assert.equal(get(a, "Dual").count, 2);
   for (const [key, z] of [
     ["Steer", lfs.front],
     ["Dual", lfs.rear],
@@ -102,7 +102,7 @@ test("Route 30 shares one packed fleet, with independent controls and fleet numb
   }
   a.dispose();
   assert.equal(world.group.children.length, 1);
-  assert.equal(get(b, "Chair")!.count!, 34);
+  assert.equal(get(b, "Chair").count, 34);
 });
 
 test("The two pairs of GRT leaves clear actual entry and exit paths and reseal", () => {

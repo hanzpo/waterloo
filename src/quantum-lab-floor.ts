@@ -74,8 +74,8 @@ function plan(y: number) {
     span(a, end);
   }
   return {
-    x: (...a: number[]) => wall("x", ...(a as [number, number, number])),
-    z: (...a: number[]) => wall("z", ...(a as [number, number, number])),
+    x: (...a: [number, number, number, number?]) => wall("x", ...a),
+    z: (...a: [number, number, number, number?]) => wall("z", ...a),
   };
 }
 {
@@ -174,6 +174,7 @@ export function labLocation(x: number, z: number, y: number) {
   }
   if (Math.abs(y - one) < 0.414 && z > 1.526 && z < 4.17 && x < 34.581)
     return "1866";
+  return undefined;
 }
 
 // The teaching labs have movable stools. Only a clear side of an

@@ -28,7 +28,7 @@ export const northSites: Record<
         [1937.95, -1114.24],
       ],
     ],
-  ] as [string, number, number, number[][]][],
+  ] satisfies [string, number, number, number[][]][],
   "4_-4": [
     [
       "parkway",
@@ -79,7 +79,7 @@ export const northSites: Record<
         [2004.93, -1435.22],
       ],
     ],
-  ] as [string, number, number, number[][]][],
+  ] satisfies [string, number, number, number[][]][],
   "5_-3": [
     [
       "marios",
@@ -128,7 +128,7 @@ export const northSites: Record<
         [2207.06, -1173.93],
       ],
     ],
-  ] as [string, number, number, number[][]][],
+  ] satisfies [string, number, number, number[][]][],
   "5_-4": [
     [
       "manulife",
@@ -156,7 +156,7 @@ export const northSites: Record<
         [2331.59, -1367.49],
       ],
     ],
-  ] as [string, number, number, number[][]][],
+  ] satisfies [string, number, number, number[][]][],
   "5_-5": [
     [
       "moser",
@@ -203,7 +203,7 @@ export const northSites: Record<
         [2244.27, -1950.05],
       ],
     ],
-  ] as [string, number, number, number[][]][],
+  ] satisfies [string, number, number, number[][]][],
   "5_-6": [
     [
       "rover",
@@ -291,7 +291,7 @@ export const northSites: Record<
         [2328.4, -2358.75],
       ],
     ],
-  ] as [string, number | null, number | null, number[][]][],
+  ] satisfies [string, number | null, number | null, number[][]][],
   "5_-7": [
     [
       "titan",
@@ -409,7 +409,7 @@ export const northSites: Record<
         [2170.31, -2632.63],
       ],
     ],
-  ] as [string, number, number, number[][]][],
+  ] satisfies [string, number, number, number[][]][],
 };
 
 export const steps = {

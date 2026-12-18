@@ -48,6 +48,7 @@ export function diningLevel(x: number, z: number, height = 0) {
     return u >= 8.231 && u <= 14.627 && v >= -24.09 ? 0.141 : 0.107;
   if (u >= -23.291 && u <= -15.768 && v >= -9.573 && v <= -1.414)
     return u >= -22.098 && u <= -16.966 && v >= -3.817 ? 0.143 : 0.114;
+  return undefined;
 }
 
 export function diningName(x: number, z: number, height = 0) {

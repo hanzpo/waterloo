@@ -29,7 +29,7 @@ function listPlaces(actions: Action[]): MapPlace[] {
       return {
         ...host,
         ...(zone && { x: zone.x, y: zone.y, z: zone.z }),
-        name: store!.name,
+        name: store.name,
         host,
         counter,
       };

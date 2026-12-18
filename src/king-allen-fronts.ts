@@ -99,7 +99,7 @@ const sites: Record<string, LotRow<string>[]> = {
     [1410.1, 2199.1, "salon"],
     [1422.8, 2212.1, "villa"],
     [1503.3, 2310.7, "border"],
-  ] as [number, number, string][],
+  ] satisfies [number, number, string][],
 };
 
 let material: MeshStandardMaterial;

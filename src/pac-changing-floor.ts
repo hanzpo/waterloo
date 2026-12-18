@@ -48,6 +48,7 @@ export function changingRoom(u: number, v: number, y: number) {
     return;
   if (onPlan(u, v, lockers1048)) return "1048";
   if (onPlan(u, v, lockers1058)) return "1058";
+  return undefined;
 }
 
 // x and z centre, direction of the long edge, length, depth and number

@@ -66,7 +66,7 @@ interface Wheel {
   up: T.Vector3;
   out: T.Vector3;
   // The same wheel on the close model.
-  near?: Wheel;
+  near?: Wheel | undefined;
 }
 
 interface Api {
@@ -95,7 +95,7 @@ export interface Options {
   brake?: boolean;
   reverse?: boolean;
   rig?: object | null;
-  body?: { drop?: number[] } | null;
+  body?: { drop?: number[] | undefined } | null;
   pitch?: number;
   roll?: number;
   heave?: number;
@@ -196,10 +196,7 @@ export function createCar(
   ];
   const stale = [false, false];
   let dents: number[],
-    bent:
-      | { FL: number; FR: number; RL: number; RR: number }
-      | Record<string, number>
-      | null,
+    bent: Record<string, number> | null,
     seed = 0;
   // Bend the body to match a list of dents. The level that is out of sight
   // waits until it is needed.
@@ -220,10 +217,10 @@ export function createCar(
     shells[level].set(dents, seed);
     if (angle) door.set(angle);
   }
-  const front = near.wheels.find((wheel) => wheel.code === "FL");
-  const rear = near.wheels.find((wheel) => wheel.code === "RL");
-  const wheelbase = front!.z - rear!.z;
-  const radius = front!.y;
+  const front = near.wheels.find((wheel) => wheel.code === "FL")!;
+  const rear = near.wheels.find((wheel) => wheel.code === "RL")!;
+  const wheelbase = front.z - rear.z;
+  const radius = front.y;
   const orientation = new T.Matrix4(),
     body = new T.Matrix4(),
     tilt = new T.Euler(0, 0, 0, "XZY");
@@ -267,10 +264,9 @@ export function createCar(
           (2 * Math.PI),
         Math.atan2(sweep, side) +
           (bent
-            ? Math.sign(wheel.x) *
-              Math.min(0.2, bent[wheel.code as keyof typeof bent] * 0.5)
+            ? Math.sign(wheel.x) * Math.min(0.2, bent[wheel.code] * 0.5)
             : 0),
-        bent ? Math.min(0.14, bent[wheel.code as keyof typeof bent] * 0.4) : 0,
+        bent ? Math.min(0.14, bent[wheel.code] * 0.4) : 0,
         "YXZ",
       );
     }
@@ -293,8 +289,7 @@ export function createCar(
         .addScaledVector(
           wheel.out,
           bent
-            ? -Math.sign(wheel.x) *
-                Math.min(0.11, bent[wheel.code as keyof typeof bent] * 0.4)
+            ? -Math.sign(wheel.x) * Math.min(0.11, bent[wheel.code] * 0.4)
             : 0,
         );
     for (const mat of stops) mat.emissiveIntensity = brake ? 2.35 : 0.06;

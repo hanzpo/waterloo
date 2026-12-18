@@ -21,9 +21,7 @@ const interior = (x: number, z: number) =>
   x >= 149.78 && x <= 172.523 && z >= 225.34 && z <= 249.324;
 const house = (x: number, z: number) =>
   interior(x, z) || (x > 210 && x < 226 && z > 269 && z < 277);
-const floors = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const floors = climbs.map((args) => flight(...args));
 const seating = roomSeats(
   "GH",
   [...rooms, ["Patio", -0.155, 0, two, 5.841, 10.378]],
@@ -50,6 +48,7 @@ export function gradLevel(x: number, z: number, h: number = 0) {
   const top = h > (one + two) / 2;
   for (const [y, shape] of outline)
     if (top === (y === two) && onPlan(u, v, shape)) return y;
+  return undefined;
 }
 export function gradLocation(x: number, z: number, h: number) {
   if (!interior(x, z)) return;
@@ -84,6 +83,6 @@ export function gradWalls(walls: Walls) {
   for (const step of floors)
     stairEdges(walls, {
       ...step,
-      at: (u, v) => point(...(step.at(u, v) as [number, number])),
+      at: (u, v) => point(...step.at(u, v)),
     });
 }

@@ -58,8 +58,8 @@ export const lesterLobbies = [...entries, ...lesterRooms].map(
         [0, -d],
         [w, -d],
         [w, 0],
-      ] as [number | string, number][]
-    ).map((pair) => frame.point(...(pair as [number, number])));
+      ] satisfies [number | string, number][]
+    ).map((pair) => frame.point(...pair));
     return {
       frame,
       door,
@@ -112,8 +112,8 @@ export function lesterInterior(x: number, z: number, level = false) {
       const toe = eastGrade(...p.frame.point(0, p.length))! + 0.055;
       const rise = (p.y - toe) / p.steps;
       if (climbed >= 1) return toe + climbed * rise;
-      const walk = eastGrade(x, z);
-      return walk! + (toe + rise - walk!) * climbed;
+      const walk = eastGrade(x, z)!;
+      return walk + (toe + rise - walk) * climbed;
     }
   }
   if (x < 783 || x > 839 || z < -305 || z > 103) return;
@@ -127,4 +127,5 @@ export function lesterInterior(x: number, z: number, level = false) {
     const toe = eastGrade(...room.frame.point(u, room.length))! + 0.053;
     return room.y + ((toe - room.y) * v) / room.length;
   }
+  return undefined;
 }

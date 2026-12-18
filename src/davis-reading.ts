@@ -325,7 +325,7 @@ export function readingWindows(hall: Build, actions: Action[]) {
   for (const [label, fit, x, z, r] of [
     ["1509", quiet, 244.76, -98.416, 46],
     ["1533", laneTables, 221.409, -37.797, 69],
-  ] as [
+  ] satisfies [
     string,
     (b: Build, actions: Action[]) => void,
     number,
@@ -338,7 +338,7 @@ export function readingWindows(hall: Build, actions: Action[]) {
     const g = b.finish();
     g.name = "DC · " + label;
     g.userData.range = r;
-    g.userData.center = g.position.clone().set(x as number, 1, z as number);
+    g.userData.center = g.position.clone().set(x, 1, z);
     hall.group.add(g);
   }
 }

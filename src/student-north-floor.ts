@@ -89,4 +89,5 @@ export function northLevel(x: number, z: number) {
   if (x >= -21.022 && x <= -19.006 && z <= -152.611 && z >= -169.033)
     return studyRamp.surface(-z - 152.611);
   if (onPlan(x, z, nestDeck)) return nestLevel;
+  return undefined;
 }

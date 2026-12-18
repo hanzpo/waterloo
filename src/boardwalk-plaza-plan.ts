@@ -1,10 +1,10 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, TreeSpot } from "./types.ts";
 import { atBoardwalk, boardwalkAngle, onBoardwalk } from "./boardwalk-plan.ts";
 import { onPlan } from "./plan.ts";
 
 export const apron = 0.038;
-export const splash = [-38.75, -0.91, 8.84];
-export const lawns = [
+export const splash: [number, number, number] = [-38.75, -0.91, 8.84];
+export const lawns: [number, number, number][] = [
   [-42.02, -22.37, 6.99],
   [-41.83, 20.9, 6.98],
 ];
@@ -82,12 +82,13 @@ export function boardwalkPlazaLevel(x: number, z: number) {
   if (x < -3063 || x > -2995 || z < 2776 || z > 2869) return;
   const [u, v] = onBoardwalk(x, z);
   if (onPlan(u, v, plaza) || onPlan(u, v, aisle)) return apron;
+  return undefined;
 }
 
 export function radial(
   angle: number,
   radius: number,
-  origin = splash,
+  origin: number[] = splash,
 ): [number, number] {
   return [
     origin[0] + Math.cos(angle) * radius,
@@ -158,6 +159,7 @@ export function boardwalkPlazaSeat(x: number, z: number, y: number) {
       approach: [x, z, y],
     };
   }
+  return undefined;
 }
 
 const trees = [
@@ -173,9 +175,9 @@ const trees = [
   [-51.68, 26.52, 0.74],
 ];
 
-export function boardwalkPlazaPlanting(spots: number[][], limit: number) {
+export function boardwalkPlazaPlanting(spots: TreeSpot[], limit: number) {
   for (const [u, v, size] of trees) {
     if (spots.length >= limit) return;
-    spots.push([...atBoardwalk(u, v), size, false] as number[]);
+    spots.push([...atBoardwalk(u, v), size, false]);
   }
 }

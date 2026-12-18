@@ -1,3 +1,4 @@
+import type { CrossingSite } from "./types.ts";
 import type { ringPaving } from "./ring-paving.ts";
 import { textures as t, PI } from "./build.ts";
 import {
@@ -11,7 +12,10 @@ import { interpolate } from "./ring-paving.ts";
 
 // Use the corners of the actual sloping crossing tables. The four
 // approaches run on different bearings from the railway and each other.
-export function landing(site: number[], side: number): [number[], number[]] {
+export function landing(
+  site: CrossingSite,
+  side: number,
+): [number[], number[]] {
   const { at } = crossingFrame(site);
   const u = (side * site[4]) / 2;
   return [at(u, -site[3] / 2), at(u, site[3] / 2)];
@@ -65,13 +69,13 @@ const edge = (rows: number[][], i: number) =>
   rows.map(([z, ...xs]) => [xs[i], z]);
 const mid = (a: number[], c: number[]) => interpolate(a, c, 0.5);
 export function laurelTrail(p: ReturnType<typeof ringPaving>) {
-  const asphalt = (ring: number[][]) => p.slab(ring!, t.road, 0.021);
+  const asphalt = (ring: number[][]) => p.slab(ring, t.road, 0.021);
   const pad = (ring: number[][]) => p.slab(ring, t.path, 0.037);
   const stripe = (line: number[][]) => p.stripe(line, 0.083, p.yellow, 0.034);
   function reach(
     rows: number[][],
-    first?: number[][],
-    last?: number[][],
+    first?: [number[], number[]],
+    last?: [number[], number[]],
   ): [number[][], number[][]] {
     const w = edge(rows, 0),
       e = edge(rows, 1);
@@ -79,9 +83,9 @@ export function laurelTrail(p: ReturnType<typeof ringPaving>) {
     if (first) asphalt([...first, e[0], w[0]]);
     if (last) asphalt([w.at(-1)!, e.at(-1)!, last[1], last[0]]);
     stripe([
-      ...(first ? [mid(...(first as [number[], number[]]))] : []),
+      ...(first ? [mid(...first)] : []),
       ...edge(rows, 2),
-      ...(last ? [mid(...(last as [number[], number[]]))] : []),
+      ...(last ? [mid(...last)] : []),
     ]);
     return [w, e];
   }

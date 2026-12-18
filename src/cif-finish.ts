@@ -28,7 +28,7 @@ function flutes(g: CanvasRenderingContext2D, w: number, h: number) {
     [0.64, "#d5d4cf"],
     [0.93, "#e2e1de"],
     [1, "#b3b2ad"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     color.addColorStop(i, c);
   g.fillStyle = color;
   for (let i = 0; i < 7; i++) {
@@ -39,72 +39,20 @@ function flutes(g: CanvasRenderingContext2D, w: number, h: number) {
 
 // All colours and markings are on the original wall or floor geometry.
 // The repeats for the fine grain are independent of the court dimensions.
-const prints = {
-  lettering: [1536, 1536, lettering] as [
-    number,
-    number,
-    (g: CanvasRenderingContext2D, w: number, h: number) => void,
-  ],
-  "gold wall": [1280, 520, fieldWall] as [
-    number,
-    number,
-    (g: CanvasRenderingContext2D, w: number, h: number) => void,
-  ],
-  ice: [1536, 672, ice] as [
-    number,
-    number,
-    (g: CanvasRenderingContext2D, w: number, h: number) => void,
-  ],
-  maple: [1280, 800, maple, "wood", 12, 9, 0.105] as [
-    number,
-    number,
-    (g: CanvasRenderingContext2D, w: number, h: number) => void,
-    string,
-    number,
-    number,
-    number,
-  ],
-  pitch: [1280, 704, fieldHouse, "grass", 52, 28, 0.164] as [
-    number,
-    number,
-    (g: CanvasRenderingContext2D, w: number, h: number) => void,
-    string,
-    number,
-    number,
-    number,
-  ],
-  "home turf": [2048, 1024, warriorField, "grass", 73, 36, 0.175] as [
-    number,
-    number,
-    (g: CanvasRenderingContext2D, w: number, h: number) => void,
-    string,
-    number,
-    number,
-    number,
-  ],
-  parking: [1536, 864, lot, "road", 32, 18, 0.158] as [
-    number,
-    number,
-    (g: CanvasRenderingContext2D, w: number, h: number) => void,
-    string,
-    number,
-    number,
-    number,
-  ],
-  fluted: [224, 8, flutes] as [
-    number,
-    number,
-    (g: CanvasRenderingContext2D, w: number, h: number) => void,
-  ],
-  "painted block": [384, 384, block, "pebbled", 1, 1, 0.128] as [
-    number,
-    number,
-    (g: CanvasRenderingContext2D, w: number, h: number) => void,
-    string,
-    number,
-    number,
-    number,
-  ],
+type Draw = (g: CanvasRenderingContext2D, w: number, h: number) => void;
+type Print =
+  | [number, number, Draw]
+  | [number, number, Draw, string, number, number, number];
+const prints: Record<string, Print | undefined> = {
+  lettering: [1536, 1536, lettering],
+  "gold wall": [1280, 520, fieldWall],
+  ice: [1536, 672, ice],
+  maple: [1280, 800, maple, "wood", 12, 9, 0.105],
+  pitch: [1280, 704, fieldHouse, "grass", 52, 28, 0.164],
+  "home turf": [2048, 1024, warriorField, "grass", 73, 36, 0.175],
+  parking: [1536, 864, lot, "road", 32, 18, 0.158],
+  fluted: [224, 8, flutes],
+  "painted block": [384, 384, block, "pebbled", 1, 1, 0.128],
 };
 
 // The arena, field house and stands stream separately. Share only their
@@ -140,7 +88,7 @@ export function finishCif(
       timber ? textures.wood : textures.shingle
     ).clone());
     m.color.setRGB(
-      ...((timber ? [1.31, 1.47, 1.78] : [1.09, 0.981, 0.898]) as [
+      ...((timber ? [1.31, 1.47, 1.78] : [1.09, 0.981, 0.898]) satisfies [
         number,
         number,
         number,
@@ -167,9 +115,8 @@ export function finishCif(
     return;
   }
   const key = label === "white fluted" ? "fluted" : label;
-  if (!prints[key as keyof typeof prints]) return;
-  const [w, h, draw, grain, u, v, strength] =
-    prints[key as keyof typeof prints];
+  if (!prints[key]) return;
+  const [w, h, draw, grain, u, v, strength] = prints[key];
   const m = mesh.material;
   m.map = key === "lettering" ? atlasFor(m, w, h) : canvas(w, h, draw);
   m.map.flipY = false;

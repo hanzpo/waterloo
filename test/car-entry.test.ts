@@ -10,12 +10,13 @@ import {
 import { delta } from "../src/motion.ts";
 
 function door() {
+  const pull: [number, number, number] = [0.9, 0.88, 0.06];
   return {
     hinge: { x: 0.85, z: 1.1 },
     rear: 0.05,
     length: 1.15,
     belt: 0.95,
-    pull: [0.9, 0.88, 0.06],
+    pull,
     angle: 0,
     set(a: number) {
       this.angle = a;

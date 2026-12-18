@@ -57,7 +57,7 @@ function speckled() {
   return vinyl;
 }
 export function plate(b: Build, n: number, height: number) {
-  const f =
+  const f: [number, number, number, number] =
     n === 1
       ? [36.619, 164.033, 87.699, 215.213]
       : n === 2
@@ -67,7 +67,7 @@ export function plate(b: Build, n: number, height: number) {
           : n === 4
             ? [49.368, 176.828, 74.952, 202.412]
             : [46.206, 173.666, 78.114, 205.574];
-  const p = rect(...(f as [number, number, number, number]));
+  const p = rect(...f);
   const groundHoles = [liftHole],
     ceilingHoles = [liftHole];
   for (const w of wells) {

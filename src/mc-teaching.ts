@@ -222,7 +222,7 @@ function slate(lesson: string | boolean) {
           ["Filter", 471, 50],
           ["Search", 471, 134],
           ["Details", 635, 92],
-        ] as [string, number, number][]) {
+        ] satisfies [string, number, number][]) {
           g.strokeRect(x - 56, y - 22, 112, 44);
           g.fillText(name, x, y + 6);
         }

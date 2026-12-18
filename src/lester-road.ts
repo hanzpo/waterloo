@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { Build } from "./build.ts";
 
 import type { ringPaving } from "./ring-paving.ts";
@@ -53,10 +54,10 @@ function point(k: number, z: number, offset = 0): [number, number] {
     z,
   ];
 }
-function run(k: number, a: number, c: number, end?: number[]) {
+function run(k: number, a: number, c: number, end?: Point) {
   const line = [point(k, a)];
   for (const [z] of plan) if (z > a && z < c) line.push(point(k, z));
-  line.push((end ?? point(k, c)) as [number, number]);
+  line.push(end ?? point(k, c));
   return line;
 }
 
@@ -90,7 +91,7 @@ function approaches(
   start: number,
   end: number,
   drives: number[][],
-  first?: number,
+  first?: number[],
   last?: number[],
 ) {
   const side = k === 3 ? -1 : 1;
@@ -104,7 +105,7 @@ function approaches(
   function stretch(z1: number, z2: number) {
     for (const [z] of plan) if (z > z1 && z < z2) push(z);
   }
-  edge.push((first ?? at(start)) as number[]);
+  edge.push(first ?? at(start));
   let prev = start;
   const drop = 0.621,
     rise = 0.619;
@@ -356,8 +357,8 @@ function walks(p: ReturnType<typeof ringPaving>) {
     k: number,
     a: number,
     end: number,
-    first?: number[],
-    last?: number[],
+    first?: Point,
+    last?: Point,
   ) => {
     const left = run(k, a, end, first),
       right = run(k + 1, a, end, last);
@@ -408,7 +409,7 @@ function walks(p: ReturnType<typeof ringPaving>) {
   [-38.182,1.869,4.214],[-17.172,4.193,1.052,true],[9.687,1.583,2.914],
   [24.454,1.742,7.409],[47.557,2.159,3.513,true],[88.47,6.602,.275],
   [135.74,1.734,17.536],
- ] as [number, number, number, boolean?][])link(1,z,w,d,both);
+ ] satisfies [number, number, number, boolean?][])link(1,z,w,d,both);
   // prettier-ignore
   for (const [z,w,d,both] of [
   [-372.73,1.74,10.05],[-354.62,2,9.04],[-338.84,1.84,9.64],
@@ -421,7 +422,7 @@ function walks(p: ReturnType<typeof ringPaving>) {
   [20.108,1.494,6.167],[26.895,3.79,6.082,true],[31.097,2.082,6.155],
   [51.89,1.978,8.734],[66.742,2.814,8.553],[99.314,1.941,7.533],
   [115.128,1.331,6.212],
- ] as [number, number, number, boolean?][])link(6,z,w,d,both);
+ ] satisfies [number, number, number, boolean?][])link(6,z,w,d,both);
   // The glass fronts at both Hickory corners meet a wide concrete walk.
   // Keep the planting beds outside the residential railings at 308.
   for (const [a, c, d, width] of [
@@ -533,8 +534,8 @@ function parking(p: ReturnType<typeof ringPaving>) {
 }
 
 export function lesterRoad(b: Build, p: ReturnType<typeof ringPaving>) {
-  const endW = [810.93, 140.73],
-    endE = [819.95, 140.51];
+  const endW: Point = [810.93, 140.73],
+    endE: Point = [819.95, 140.51];
   p.band(
     run(3, lesterNorth, 140.73, endW),
     run(4, lesterNorth, 140.73, endE),
@@ -579,7 +580,7 @@ export function lesterRoad(b: Build, p: ReturnType<typeof ringPaving>) {
 // Keep the campus chart intact. Only the old visual road ribbons and
 // their curbs stop at the shared Columbia approach.
 export function lesterPath(type: string, path: number[][]) {
-  const [x, z] = path[0]!;
+  const [x, z] = path[0];
   if (type === "residential" && x === 798.29 && z === -446.03)
     return [...path.slice(0, 3), [797.94, lesterNorth]];
   if (type === "footway") {

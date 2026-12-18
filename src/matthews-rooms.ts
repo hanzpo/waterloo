@@ -90,7 +90,7 @@ export function firstFloor(b: Build, q: ReturnType<typeof partitions>) {
     [26.921, "1056"],
     [30.976, "1054"],
     [32.013, "1052"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     booth(b, 36.415, one, v, E, n);
   for (const r of [28.137, 31.287, 34.302]) q.z(r, 32.576, 36.283);
   q.z(38.023, 36.286, 52.901);
@@ -122,12 +122,12 @@ export function firstFloor(b: Build, q: ReturnType<typeof partitions>) {
     [53.191, 1033],
     [55.281, ""],
     [56.924, 1121],
-  ] as [number, number | string][])
+  ] satisfies [number, number | string][])
     booth(b, p, one, 20.459, S, id);
   for (const [r, n] of [
     [25.42, "W"],
     [29.358, "M"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     booth(b, 52.105, one, r, W, n);
   q.z(20.34, 52.008, 58.157);
   q.x(58.156, 17.967, 20.353);
@@ -160,7 +160,7 @@ export function firstFloor(b: Build, q: ReturnType<typeof partitions>) {
     [9.534, "1100A"],
     [13.562, "1100C"],
     [16.111, "1100E"],
-  ] as [number, number | string][])
+  ] satisfies [number, number | string][])
     booth(b, 51.891, one, v, W, id);
   for (const [v, id] of [
     [8.57, 1109],
@@ -218,7 +218,7 @@ export function secondFloor(b: Build, q: ReturnType<typeof partitions>) {
     [9.218, "2117"],
     [11.833, "2108"],
     [15.364, "2101"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     booth(b, 37.161, two, r, W, id);
   // Glass walls on the gallery side of 2216 run to a second
   // corridor. Each of the three seminar rooms has a door on both.
@@ -274,7 +274,7 @@ export function secondFloor(b: Build, q: ReturnType<typeof partitions>) {
     [43.415, 2301],
     [48.209, "2301A"],
     [49.727, 2510],
-  ] as [number, number | string][])
+  ] satisfies [number, number | string][])
     booth(b, p, two, 29.582, S, id);
 }
 
@@ -389,7 +389,7 @@ export function thirdFloor(b: Build, q: ReturnType<typeof partitions>) {
     [39.945, 3036],
     [43.723, 3038],
     [46.159, 3040],
-  ] as [number, string | number][])
+  ] satisfies [number, string | number][])
     booth(b, p, three, 24.422, S, id);
   for (const [p, id] of [
     [38.568, 3041],

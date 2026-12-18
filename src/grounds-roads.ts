@@ -55,8 +55,7 @@ function trimApproaches(type: string, p: number[][]): number[][] {
   )
     p = p.slice(1);
   if (p[0][0] > 755) return lesterPath(type, p) as number[][];
-  if (p[0][0] < -120 && p[0][0] > -200)
-    return clinicApproach(type, p) as number[][];
+  if (p[0][0] < -120 && p[0][0] > -200) return clinicApproach(type, p);
   return p;
 }
 function realign(type: string, p: number[][]) {

@@ -57,23 +57,23 @@ export interface WallEdge {
   high: boolean;
   lowY: number;
   highY: number;
-  top?: number;
-  vehicle?: boolean;
-  owner?: Struck;
-  water?: boolean;
-  contact?: (p: Body, reach: number) => boolean | void;
+  top?: number | undefined;
+  vehicle?: boolean | undefined;
+  owner?: Struck | undefined;
+  water?: boolean | undefined;
+  contact?: ((p: Body, reach: number) => boolean | void) | undefined;
   // A car breaks this edge. Returns false if it is already broken.
-  snap?: (speed: number, way: number) => boolean;
+  snap?: ((speed: number, way: number) => boolean) | undefined;
 }
 
 // Anything that the walls can stop.
 export interface Body {
   x: number;
   z: number;
-  y?: number;
-  vault?: boolean;
-  lift?: number;
-  overCars?: boolean;
+  y?: number | undefined;
+  vault?: boolean | undefined;
+  lift?: number | undefined;
+  overCars?: boolean | undefined;
 }
 
 export class Walls {
@@ -124,10 +124,11 @@ export class Walls {
     const { x, z, dx, dz, r } = edge;
     eachCell(x, z, x + dx, z + dz, 1 + r, (key) => {
       const edges = this.cells.get(key);
-      const at = edges?.indexOf(edge) ?? -1;
+      if (!edges) return;
+      const at = edges.indexOf(edge);
       if (at < 0) return;
-      edges!.splice(at, 1);
-      if (!edges!.length) this.cells.delete(key);
+      edges.splice(at, 1);
+      if (!edges.length) this.cells.delete(key);
     });
   }
   // Put back an edge that was removed.
@@ -236,67 +237,75 @@ export type Solid = { resolve(p: Body, r: number): unknown };
 const still: Steering = { x: 0, y: 0 };
 
 export class Player {
-  declare stance?: number;
-  declare turned?: number;
-  declare actionSide?: number;
-  declare bread?: number;
+  declare stance?: number | undefined;
+  declare turned?: number | undefined;
+  declare actionSide?: number | undefined;
+  declare bread?: number | undefined;
   declare seatFrame: Matrix4 | null;
-  declare saw?: { position: Vector3; quaternion: Quaternion };
-  declare range?: number;
-  declare seen?: boolean;
+  declare saw?: { position: Vector3; quaternion: Quaternion } | undefined;
+  declare range?: number | undefined;
+  declare seen?: boolean | undefined;
   declare seatBlend: number;
-  declare gaitSpeed?: number;
+  declare gaitSpeed?: number | undefined;
   declare steer: number;
-  declare carLayout?: string;
+  declare carLayout?: string | undefined;
   declare waving: number;
-  declare mountStart?: { x: number; z: number; angle: number };
-  declare mountWalk?: number;
-  declare vault?: boolean;
-  declare lift?: number;
-  declare serve?: number;
-  declare brave?: boolean;
-  declare stature?: number;
-  declare phoneOut?: boolean;
-  declare reset?: (next: Lane) => Player;
-  declare inLine?: boolean;
-  declare provoked?: boolean;
-  declare fighting?: boolean;
-  declare move?: (
-    dt: number,
-    player?: Player,
-    walls?: Walls,
-    hit?: (side: number, from: Player) => void,
-  ) => void;
-  declare react?: (
-    side?: number,
-    damage?: number,
-    from?: { x: number; z: number } | null,
-    force?: number,
-  ) => boolean;
-  declare provoke?: () => void;
+  declare mountStart?: { x: number; z: number; angle: number } | undefined;
+  mountWalk = 0;
+  declare vault?: boolean | undefined;
+  declare lift?: number | undefined;
+  declare serve?: number | undefined;
+  declare brave?: boolean | undefined;
+  declare stature?: number | undefined;
+  declare phoneOut?: boolean | undefined;
+  declare reset?: ((next: Lane) => Player) | undefined;
+  declare inLine?: boolean | undefined;
+  declare provoked?: boolean | undefined;
+  declare fighting?: boolean | undefined;
+  declare move?:
+    | ((
+        dt: number,
+        player?: Player,
+        walls?: Walls,
+        hit?: (side: number, from: Player) => void,
+      ) => void)
+    | undefined;
+  declare react?:
+    | ((
+        side?: number,
+        damage?: number,
+        from?: { x: number; z: number } | null,
+        force?: number,
+      ) => boolean)
+    | undefined;
+  declare provoke?: (() => void) | undefined;
   declare actionTime: number;
-  declare alarm?: () => void;
-  declare greet?: () => boolean;
-  declare free?: () => boolean;
-  declare stumble?: (
-    side: number,
-    from: { x: number; z: number },
-    strength: number,
-    deliberate: boolean,
-  ) => boolean;
-  declare object?: Group;
-  declare render?: (
-    world: Group,
-    library: ReturnType<typeof actorLibrary>,
-    dt: number,
-    range: number,
-    close: boolean,
-    batch: ReturnType<typeof davisCrowd>,
-    seen?: boolean,
-  ) => void;
-  declare remote?: boolean;
-  declare cutting?: boolean;
-  declare ionPass?: boolean;
+  declare alarm?: (() => void) | undefined;
+  declare greet?: (() => boolean) | undefined;
+  declare free?: (() => boolean) | undefined;
+  declare stumble?:
+    | ((
+        side: number,
+        from: { x: number; z: number },
+        strength: number,
+        deliberate: boolean,
+      ) => boolean)
+    | undefined;
+  declare object?: Group | undefined;
+  declare render?:
+    | ((
+        world: Group,
+        library: ReturnType<typeof actorLibrary>,
+        dt: number,
+        range: number,
+        close: boolean,
+        batch: ReturnType<typeof davisCrowd>,
+        seen?: boolean,
+      ) => void)
+    | undefined;
+  declare remote?: boolean | undefined;
+  declare cutting?: boolean | undefined;
+  declare ionPass?: boolean | undefined;
   declare car: Car | null;
   declare ion: TrainRide | null;
   declare bus: BusRide | null;
@@ -310,15 +319,18 @@ export class Player {
     near: CarStep;
     last: CarStep;
   } | null;
-  declare reach?: {
-    side: number;
-    point: Vector3;
-    w: number;
-    prop?: string | null;
-  } | null;
-  declare appearance?: Look;
-  declare name?: string;
-  declare item?: string | null;
+  declare reach?:
+    | {
+        side: number;
+        point: Vector3;
+        w: number;
+        prop?: string | null | undefined;
+      }
+    | null
+    | undefined;
+  declare appearance?: Look | undefined;
+  declare name?: string | undefined;
+  declare item?: string | null | undefined;
   declare action: string | null;
   static downTime = 4.6;
   static riseTime = 1.53;
@@ -423,7 +435,7 @@ export class Player {
     climb: boolean;
     speed: number;
   } | null = null;
-  declare aboard?: Aboard | null;
+  declare aboard?: Aboard | null | undefined;
   limp: Ragdoll | null = null;
   pushX = 0;
   pushZ = 0;
@@ -837,6 +849,7 @@ export class Player {
       body.x -= dx;
       body.z -= dz;
     }
+    return undefined;
   }
   roll(dt: number, walls: Walls) {
     const dx = this.vx + this.pushX,
@@ -885,16 +898,16 @@ export class Player {
     this.restLean(dt);
     if (bike) return this.swingOn(dt, walls);
     const { time, mountWalk: walk, mountStart: start, board } = this;
-    this.ride = smoothstep((time - walk!) / 0.5);
-    const k = smoothstep(time / walk!);
+    this.ride = smoothstep((time - walk) / 0.5);
+    const k = smoothstep(time / walk);
     this.x = start!.x * (1 - k) + board!.x * k;
     this.z = start!.z * (1 - k) + board!.z * k;
     this.angle =
       start!.angle +
-      delta(start!.angle, board!.angle) * smoothstep(time / (walk! + 0.15));
+      delta(start!.angle, board!.angle) * smoothstep(time / (walk + 0.15));
     walls.resolve(this, 0.44);
     this.walkUp(dt, 1.45);
-    if (time < walk! + 0.5) return;
+    if (time < walk + 0.5) return;
     this.change("coast");
     this.gaitSpeed = undefined;
   }
@@ -902,7 +915,7 @@ export class Player {
   walkUp(dt: number, peak: number) {
     const { time, mountWalk: walk } = this;
     const gait =
-      time < walk! ? peak * Math.sqrt(Math.sin((Math.PI * time) / walk!)) : 0;
+      time < walk ? peak * Math.sqrt(Math.sin((Math.PI * time) / walk)) : 0;
     this.gaitSpeed = gait;
     if (gait > 0.05)
       this.stride = (this.stride + (dt * gait) / Player.strideLength(gait)) % 1;
@@ -921,26 +934,26 @@ export class Player {
   swingOn(dt: number, walls: Solid) {
     const { time, mountWalk: walk, mountStart: start, board } = this;
     const { x, z, angle } = board!;
-    this.ride = clamp((time - walk!) / Player.bike.mount, 0, 1);
+    this.ride = clamp((time - walk) / Player.bike.mount, 0, 1);
     const clear = { x, y: this.y, z };
     this.fitBoard(clear, walls, angle);
     const free = smoothstep((this.ride - 0.6) / 0.4),
       aside = this.footing * bikeOffset(this.ride);
     const u = lerp(x, clear.x, free) + aside * Math.cos(angle),
       v = lerp(z, clear.z, free) - aside * Math.sin(angle);
-    const k = smoothstep(time / walk!);
+    const k = smoothstep(time / walk);
     this.x = lerp(start!.x, u, k);
     this.z = lerp(start!.z, v, k);
     const dx = u - start!.x,
       dz = v - start!.z,
       far = Math.hypot(dx, dz);
     let heading = start!.angle;
-    if (far > 0.5 && time < walk!)
+    if (far > 0.5 && time < walk)
       heading += delta(heading, Math.atan2(dx, dz)) * smoothstep(time / 0.25);
     else if (far > 0.5) heading = Math.atan2(dx, dz);
-    const settle = smoothstep((time - walk! + 0.35) / 0.4);
+    const settle = smoothstep((time - walk + 0.35) / 0.4);
     this.angle = heading + delta(heading, angle) * settle;
-    this.walkUp(dt, Math.min(1.45, (1.6 * far) / walk!));
+    this.walkUp(dt, Math.min(1.45, (1.6 * far) / walk));
     if (this.ride < 1) return;
     this.angle = angle;
     this.change("coast");

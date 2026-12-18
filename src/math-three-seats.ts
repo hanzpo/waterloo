@@ -16,7 +16,7 @@ export const m3Seats: M3Seat[] = [],
     x: number;
     z: number;
     a: number;
-    y: string | number;
+    y: number;
     width: number;
     style: string;
     depth: number;
@@ -191,7 +191,7 @@ for (const [room, x, z, y] of [
   ["2103B", 107.259, -204.677, L],
   [3121, 112.049, -209.466, U],
   [4209, 113.842, -235.325, H],
-] as [number | string, number, number, number][]) {
+] satisfies [number | string, number, number, number][]) {
   row(room as number, x, z, S, 2, 0.721, y, "computer");
 }
 export function m3SeatNear(x: number, z: number, h: number) {

@@ -128,12 +128,9 @@ function entrance(
   f.box(-0.68, w + 0.68, 3.105, 3.39, -depth, 2.31, "beam", "soffit");
 }
 
-function atrium(mesh: FrontageMesh, front: number[][]) {
+function atrium(mesh: FrontageMesh, front: Point[]) {
   const p = office.point;
-  const f = mesh.face(
-    p(...(front[4] as [number])),
-    p(...(front[7] as [number])),
-  );
+  const f = mesh.face(p(...front[4]), p(...front[7]));
   const w = f.length,
     d = -0.86,
     h = low - 1.57;
@@ -147,8 +144,8 @@ function atrium(mesh: FrontageMesh, front: number[][]) {
     mesh.collision(l, r);
   }
   for (let i = 0; i < 3; i++) {
-    const l = p(...(front[4 + i] as [number])),
-      r = p(...(front[5 + i] as [number]));
+    const l = p(...front[4 + i]),
+      r = p(...front[5 + i]);
     mesh.wall(l, r, h, low - 0.1, "narrow");
     mesh.wall(l, r, low - 0.1, low, "beam");
     mesh.quad(
@@ -176,7 +173,7 @@ function arc(
   end: number,
   count: number,
   sag: number,
-  corner: (x: number, b: number) => number[],
+  corner: (x: number, b: number) => Point,
 ) {
   const radius = ((end - start) ** 2 / 4 + sag * sag) / (2 * sag);
   return Array.from({ length: count + 1 }, (_, i) => {
@@ -227,7 +224,7 @@ function block(
     return;
   }
   if (side !== "screen") return;
-  const edge = [
+  const edge: Point[] = [
     [-a, b],
     [a, b],
     [a, -b],
@@ -240,8 +237,8 @@ function block(
       f.point(u - 0.13 * Math.sign(u), v - 0.13 * Math.sign(v));
     mesh.wall(inside(r), inside(l), y, top, "louvre");
     mesh.quad(
-      f.point(...(l as [number])),
-      f.point(...(r as [number])),
+      f.point(...l),
+      f.point(...r),
       inside(r),
       inside(l),
       top,
@@ -255,7 +252,7 @@ function original(mesh: FrontageMesh) {
   const { point: p } = office;
   const front = arc(-13.2, 13.2, 11, 5.23, (x, s) => [x, 27.85 + s]);
   const west = arc(-17.73, 18.15, 10, 4.86, (z, s) => [-22.96 - s, z]);
-  const ring = [
+  const ring: Point[] = [
     [-22.96, 27.85],
     ...front,
     [22.96, 27.85],
@@ -270,8 +267,8 @@ function original(mesh: FrontageMesh) {
     const curve = (i >= 1 && i <= 11) || (i >= 16 && i < ring.length - 1);
     const f = elevation(
       mesh,
-      p(...(a as [number])),
-      p(...(b as [number])),
+      p(...a),
+      p(...b),
       low,
       i === 14 ? 4 : 3,
       curve ? i : 0,
@@ -338,7 +335,7 @@ function addition(mesh: FrontageMesh) {
   const { point: p } = tower;
   const east = arc(16.85, -16.45, 9, 2.03, (v, bow) => [18.94 + bow, v]);
   const west = arc(-16.45, 16.85, 9, 2.12, (v, bow) => [-18.81 - bow, v]);
-  const ring = [
+  const ring: Point[] = [
     [-18.81, 28.89],
     [18.94, 28.89],
     ...east,
@@ -352,8 +349,8 @@ function addition(mesh: FrontageMesh) {
     const curve = (i >= 2 && i <= 10) || (i >= 14 && i < ring.length - 1);
     const f = elevation(
       mesh,
-      p(...(a as [number])),
-      p(...(b as [number])),
+      p(...a),
+      p(...b),
       high,
       5,
       curve ? i : 0,
@@ -367,8 +364,8 @@ function addition(mesh: FrontageMesh) {
   }
   entrance(
     mesh,
-    p(...(east[4] as [number])),
-    p(...(east[5] as [number])),
+    p(...east[4]),
+    p(...east[5]),
     0.16 + (high - 0.26) / 5,
     0.95,
     "eastDoors",
@@ -463,9 +460,9 @@ function link(mesh: FrontageMesh) {
 }
 
 function landings(path: GroundSheet) {
-  const apron = (frame: Frame, points: number[][]) =>
+  const apron = (frame: Frame, points: Point[]) =>
     path.polygon(
-      points.map((p) => frame.point(...(p as [number]))),
+      points.map((p) => frame.point(...p)),
       0.023,
     );
   apron(office, [

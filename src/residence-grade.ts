@@ -83,7 +83,7 @@ const west = [
   [5.094, 5.094, 7.472, 7.472, 8.66],
 ];
 export const residenceStations = [
-  wcriStations.at(-1),
+  wcriStations.at(-1)!,
   ...surveys.slice(0, divide + 1).map((s, i) => {
     const { z, points } = court(s);
     const [a, b, c, d, e] = west[i];
@@ -109,10 +109,10 @@ for (const [z, x1, x2, y1, y2] of [
   [-34.748, 637.2, 645.1, 5.096, 8.51],
   [-32.375, 637.2, 645.1, 5.096, 8.51],
 ]) {
-  const i = residenceStations.findIndex((row) => row!.z >= z);
-  if (residenceStations[i]!.z !== z) {
-    const { z: a, points: n } = residenceStations[i - 1]!,
-      { z: b, points: s } = residenceStations[i]!;
+  const i = residenceStations.findIndex((row) => row.z >= z);
+  if (residenceStations[i].z !== z) {
+    const { z: a, points: n } = residenceStations[i - 1],
+      { z: b, points: s } = residenceStations[i];
     const t = (z - a) / (b - a);
     residenceStations.splice(i, 0, {
       z,
@@ -122,17 +122,17 @@ for (const [z, x1, x2, y1, y2] of [
       ]),
     });
   }
-  const { points } = residenceStations[i]!;
+  const { points } = residenceStations[i];
   points[3] = [x1, y1];
   points[4] = [x2, y2];
 }
 // Keep the raised bank behind the shop back walls. At the south end it
 // rises again under the stepped planters, just beyond the projecting bay.
 for (const row of residenceStations) {
-  if (row!.z >= -30.338 && row!.z <= 6.61) {
-    row!.points[3] = [634.666, 5.074];
+  if (row.z >= -30.338 && row.z <= 6.61) {
+    row.points[3] = [634.666, 5.074];
     // The ramp in the garage reaches deck height behind the service doors.
-    row!.points[4][0] = 644.76;
+    row.points[4][0] = 644.76;
   }
 }
 export function residenceGrade(x: number, z: number) {
@@ -141,9 +141,9 @@ export function residenceGrade(x: number, z: number) {
     return;
   const rows = upper ? residenceCourtStations : residenceStations;
   let j = 1;
-  while (z > rows[j]!.z) j++;
-  const { z: a, points: n } = rows[j - 1]!,
-    { z: b, points: s } = rows[j]!;
+  while (z > rows[j].z) j++;
+  const { z: a, points: n } = rows[j - 1],
+    { z: b, points: s } = rows[j];
   const t = (z - a) / (b - a);
   const at = (i: number) => n[i][0] * (1 - t) + s[i][0] * t;
   let i = 1;

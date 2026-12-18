@@ -96,8 +96,7 @@ export function parkNorth(
 }
 export function northLot(world: Build) {
   const b = world.raised(p);
-  const path = (pts: number[][]) =>
-    pts.map((pt) => north.point(...(pt as [number])));
+  const path = (pts: [number, number][]) => pts.map((pt) => north.point(...pt));
   b.floor(
     path([
       [-1.246, -8.409],
@@ -188,14 +187,14 @@ export function northLot(world: Build) {
     [457.45, 95.45, -1],
     [454.53, 138.13, -1],
   ]) {
-    const y = eastGrade(x, z),
+    const y = eastGrade(x, z)!,
       steel = 0x3b3534;
-    world.pole(x, y! + 0.443, z, 0.553, 0.886, 0x877d6b);
-    world.pole(x, y! + 0.917, z, 0.374, 0.096, steel);
-    world.box(x, y! + 6.972, z, 0.192, 12.034, 0.193, steel, -angle);
+    world.pole(x, y + 0.443, z, 0.553, 0.886, 0x877d6b);
+    world.pole(x, y + 0.917, z, 0.374, 0.096, steel);
+    world.box(x, y + 6.972, z, 0.192, 12.034, 0.193, steel, -angle);
     world.box(
       x + 0.229 * dir * c,
-      y! + 12.875,
+      y + 12.875,
       z + 0.229 * dir * s,
       0.427,
       0.089,
@@ -205,7 +204,7 @@ export function northLot(world: Build) {
     );
     world.box(
       x + 0.551 * dir * c,
-      y! + 12.863,
+      y + 12.863,
       z + 0.551 * dir * s,
       0.596,
       0.193,
@@ -215,7 +214,7 @@ export function northLot(world: Build) {
     );
     world.box(
       x + 0.586 * dir * c,
-      y! + 12.753,
+      y + 12.753,
       z + 0.586 * dir * s,
       0.476,
       0.036,
@@ -223,7 +222,7 @@ export function northLot(world: Build) {
       0xd6d2be,
       -angle,
     );
-    world.walls.below(y! + 13).add([x, z], [x, z], 0.272);
+    world.walls.below(y + 13).add([x, z], [x, z], 0.272);
   }
   // Five bays on the patio side. The final one is wider.
   for (let i = 0; i <= 4; i++)

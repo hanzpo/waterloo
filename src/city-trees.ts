@@ -1,4 +1,4 @@
-import type { CityTile, StreetTile, TownTile } from "./types.ts";
+import type { CityTile, StreetTile, TownTile, TreeSpot } from "./types.ts";
 import { onPlan } from "./plan.ts";
 import { universityHazelPlanting } from "./university-hazel-fronts.ts";
 import { brickerPlanting } from "./king-bricker.ts";
@@ -118,7 +118,7 @@ const reserved = (x: number, z: number) =>
   surveyed.some((level) => level(x, z) !== undefined) ||
   planned.some((area) => area(x, z));
 
-type Planting = (spots: number[][], limit: number) => void;
+type Planting = (spots: TreeSpot[], limit: number) => void;
 // The trees of modelled sites, by the tile that they stand in.
 const sites: Record<string, Planting[]> = {
   "0_-3": [
@@ -283,10 +283,10 @@ function plantWoods(
 }
 
 // Street trees are maples and birches. Woods and parks add spruce.
-const species = (pick: number, wood: number) =>
+const species = (pick: number, wood?: number | boolean) =>
   pick < (wood ? 0.4 : 0.6) ? 0 : pick < (wood ? 0.6 : 1) ? 1 : 2;
 
-function stand(spots: number[][], heights: number[], random: () => number) {
+function stand(spots: TreeSpot[], heights: number[], random: () => number) {
   const groups = new Map<string, T.Matrix4[]>();
   const up = new T.Vector3(0, 1, 0),
     q = new T.Quaternion(),
@@ -345,7 +345,7 @@ export function cityTrees(
     ((state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>>
       0) /
     4294967296;
-  const spots: number[][] = [];
+  const spots: TreeSpot[] = [];
   const planted = streets?.mallTrees;
   if (limit && planted)
     for (let i = 0; i < planted.length; i += 3)

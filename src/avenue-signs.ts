@@ -5,7 +5,7 @@ import { planWalls } from "./plan-walk.ts";
 
 // Route plates from the Region's static GRT feed. Shelter and flag
 // positions follow the photographs, as the stop pins are inside the lot.
-const routes = {
+const routes: Record<number, number[]> = {
   2674: [12, 19, 29],
   2675: [12, 19, 29, 202],
   3943: [12, 19, 29, 91, 202],
@@ -55,7 +55,7 @@ function flag(id: number) {
       w * 0.115,
       "#1d3453",
     );
-    for (const [i, n] of routes[id as keyof typeof routes].entries()) {
+    for (const [i, n] of routes[id].entries()) {
       const x = w * (0.099 + 0.422 * (i % 2)),
         y = h * (0.429 + 0.162 * Math.floor(i / 2));
       g.fillStyle = n === 202 ? "#17694a" : "#244e82";

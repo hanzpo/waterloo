@@ -249,8 +249,8 @@ export function learningLab(b: Build) {
     [69.166, 170.706, 0.347],
     [72.874, 170.631, 0.259],
     [72.846, 173.701, 0.352],
-  ])
-    reel(b, ...(args as [number, number, number]));
+  ] satisfies [number, number, number][])
+    reel(b, ...args);
   for (const at of learningTables) seminarDesk(b, at, 1.765, 1.214, true);
   seminarDesk(b, [68.591, 173.767, 0.037], 1.349, 0.691);
   b.box(68.573, 0.562, 174.079, 1.187, 0.293, 0.025, 0xc9c5bb, 0.037);

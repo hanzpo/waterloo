@@ -302,7 +302,7 @@ export function albert(
     [0, 2.89, "stair"],
     [2.89, 6.51, "column"],
     [6.51, 10.4, "stair"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     street.bays(l, r, terrace, roof, 1, levels, skin);
     street.box(
       l + 0.032,

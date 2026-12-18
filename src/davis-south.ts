@@ -100,19 +100,12 @@ export function southDoors([base, second, third]: number[]) {
     clear: number,
     options: {
       internal?: boolean;
-      swing: number;
+      swing?: number;
       returnWidth?: number;
       hinge?: number;
       single?: boolean;
       kind?: string;
-    } = {} as {
-      internal?: boolean;
-      swing: number;
-      returnWidth?: number;
-      hinge?: number;
-      single?: boolean;
-      kind?: string;
-    },
+    } = {},
   ) => ({
     building: "DC",
     name,

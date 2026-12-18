@@ -70,7 +70,7 @@ function lettering() {
     for (const [s, y] of [
       ["WATERLOO", 341],
       ["ENGINEERING", 372],
-    ] as [string, number][]) {
+    ] satisfies [string, number][]) {
       type(s, 33, "#131315", 238, y + 3, 188);
       type(s, 33, brushed, 240, y, 188);
     }
@@ -134,7 +134,7 @@ function lettering() {
       [0.58, "#d1d0ce"],
       [0.68, "#b7b6b4"],
       [1, "#9a9a9a"],
-    ] as [number, string][])
+    ] satisfies [number, string][])
       reflection.addColorStop(v, c);
     fill(reflection, 972, 113, 137, 390);
     for (let i = 0; i < 392; i++)
@@ -144,7 +144,7 @@ function lettering() {
       [1230, "#35353a", "#44434a"],
       [1333, "#bebcb8", "#dfdfdb"],
       [1435, "#d3cfbf", "#dfdcd3"],
-    ] as [number, string, string][]) {
+    ] satisfies [number, string, string][]) {
       fill(tint(776, 244, [top, bottom]), x - 3, 776, 103, 245);
       if (x === 1126)
         for (let i = 0; i < 102; i++) {
@@ -208,7 +208,7 @@ function lettering() {
     for (const [y, colors] of [
       [103, ["#b9b0a1", "#e7e2d0", "#f2efdc", "#ddd8c9", "#b0a899"]],
       [356, ["#afa69c", "#9e9890", "#98918b", "#a49a90", "#c4baa8"]],
-    ] as [number, string[]][]) {
+    ] satisfies [number, string[]][]) {
       fill(tint(y, 248, colors), 1121, y, 415, 248);
       const edge = g.createLinearGradient(1122, 0, 1530, 0);
       for (const [x, c] of [
@@ -216,7 +216,7 @@ function lettering() {
         [0.11, "#fff6e800"],
         [0.9, "#fff6e800"],
         [1, "#6d625781"],
-      ] as [number, string][])
+      ] satisfies [number, string][])
         edge.addColorStop(x, c);
       fill(edge, 1122, y, 411, 248);
     }
@@ -235,7 +235,7 @@ function lettering() {
       [0.843, "#ffefdf0d"],
       [0.967, "#ffebc98a"],
       [1, "#fff4d8"],
-    ] as [number, string][])
+    ] satisfies [number, string][])
       edges.addColorStop(x, c);
     fill(edges, 1122, 619, 407, 142);
   });

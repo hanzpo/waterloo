@@ -27,24 +27,11 @@ function shelter({ b, box, signs, wall }: Options, v: number, label: string) {
     box(12.052, z, platformY, 0.096, 2.507, 0.098, dark);
     if (z !== v) box(10.49, z, platformY, 0.083, 2.51, 0.091, dark);
   }
-  const glass = (a: number[], d: number[]) => {
-    b.wall(
-      at(...(a as [number])),
-      at(...(d as [number])),
-      0.353,
-      2.177,
-      t.atrium,
-    );
+  const glass = (a: [number, number], d: [number, number]) => {
+    b.wall(at(...a), at(...d), 0.353, 2.177, t.atrium);
     wall(a, d, 0.063, 0, 2.61);
     for (const y of [0.297, 1.33, 2.494])
-      b.line(
-        at(...(a as [number])),
-        at(...(d as [number])),
-        y,
-        0.054,
-        0.055,
-        dark,
-      );
+      b.line(at(...a), at(...d), y, 0.054, 0.055, dark);
   };
   glass([12.052, l], [12.052, r]);
   glass([10.49, l], [12.052, l]);

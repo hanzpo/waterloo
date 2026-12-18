@@ -74,6 +74,7 @@ export function seagramName(x: number, z: number) {
   if (u >= -25 && u < 488 && v > -9 && v < 10) return "Seagram Drive";
   if (u > 11.6 && u < 162 && v >= 10 && v < 70.4)
     return "Waterloo Park · Seagram Lot";
+  return undefined;
 }
 
 export function seagramHeight(x: number, z: number) {

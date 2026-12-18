@@ -16,4 +16,5 @@ export function memorialHeight(x: number, z: number) {
   if (v < entranceSpan[0] || v > entranceSpan[1]) return;
   for (const [a, b, h] of entranceSteps)
     if (u >= a && u < b) return memorial.base + h;
+  return undefined;
 }

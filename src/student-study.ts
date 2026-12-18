@@ -95,7 +95,7 @@ function meetingRooms(b: Build) {
     [-3.476, -22.452, "2135"],
     [2.195, -22.452, "2134"],
     [3.929, -24.23, "2133"],
-  ] as [number, number, string][])
+  ] satisfies [number, number, string][])
     plaque(b, x, 1.472, v, PI, n, "Study room");
   plaque(b, 8.537, 1.478, -20.303, side, "2132", "Study room");
   // Folding wall parked inside the rear pocket. The opening between

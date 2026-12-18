@@ -44,7 +44,7 @@ export function strip(
   lines: boolean,
   asphalt: boolean,
   cut?: number[][],
-) {
+): Strip {
   const section = (
     [x, z]: number[],
     [dx, dz]: number[],
@@ -74,7 +74,7 @@ export function strip(
       scale = 1 / Math.hypot(dx, dz);
     return ([r, s]: number[]) => ((s - z) * dx - (r - x) * dz) * scale;
   });
-  return { p, a, c, da, width, lines, asphalt, cut, bounds, inside } as Strip;
+  return { p, a, c, da, width, lines, asphalt, cut, bounds, inside };
 }
 
 // Keep the whole approach together even where a crossing falls on a bend

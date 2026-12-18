@@ -36,7 +36,7 @@ function stairs(g: FrontageMesh, detail: FrontageMesh, f: Frontage) {
   for (const [a, b, low, high] of [
     [p(l, front), p(l, last), floor, top],
     [p(r, last), p(r, front), top, floor],
-  ] as [Point, Point, number, number][]) {
+  ] satisfies [Point, Point, number, number][]) {
     beam(
       detail.face(a, b),
       0,

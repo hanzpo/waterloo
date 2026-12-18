@@ -50,4 +50,5 @@ export function albertInterior(x: number, z: number, level?: boolean) {
     const t = (v - 513 - f) / d;
     if (t >= 0 && t <= 1) return level ? floor : name;
   }
+  return undefined;
 }

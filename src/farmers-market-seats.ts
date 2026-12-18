@@ -21,6 +21,7 @@ export function farmersMarketLevel(x: number, z: number) {
   if (x < 1057 || x > 1264 || z < -4538 || z > -4286) return;
   const [u, v] = marketLocal(x, z);
   for (const ring of paving) if (onPlan(u, v, ring)) return marketHeight;
+  return undefined;
 }
 
 export const marketSails = [

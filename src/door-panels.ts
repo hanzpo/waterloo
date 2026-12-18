@@ -1,4 +1,4 @@
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import * as T from "three";
 import { Build, PI, texture, textures as t } from "./build.ts";
 import {
@@ -156,7 +156,7 @@ export interface Kit {
   high: number;
   crown: number;
   colour: number;
-  backing?: number;
+  backing?: number | undefined;
   returnDepth?: number;
   glass?: T.MeshStandardMaterial;
   sidelights?: boolean;
@@ -164,7 +164,7 @@ export interface Kit {
   sillRecess?: number;
 }
 
-export function insetFrame(b: Build, d: Door, p: Kit) {
+export function insetFrame(b: Build, d: DoorWith<"clear">, p: Kit) {
   const {
     colour,
     high,
@@ -337,7 +337,7 @@ export function fullLight(
     stile: number;
     foot: number;
     top: number;
-    label?: boolean;
+    label?: boolean | undefined;
     sill?: number;
   },
 ) {

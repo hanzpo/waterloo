@@ -88,7 +88,7 @@ function bench(b: Deck, x: number, z: number, angle: number) {
       -0.143,
     );
     f.seat(s * 0.391, 0.476, 0.058, 0.878);
-    b.seats.at(-1)!.approach![2] = 0.034;
+    b.seats.at(-1)!.approach[2] = 0.034;
   }
   f.box(0, 0.301, 0, 1.59, 0.066, 0.714, graphite);
   for (let i = 0; i < 6; i++)

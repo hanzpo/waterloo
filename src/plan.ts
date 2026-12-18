@@ -1,5 +1,6 @@
 import type { Walls } from "./motion.ts";
 import type { Point } from "./types.ts";
+import type { SeatChair, SeatRoom } from "./room-seats.ts";
 // Odd-even containment for the concave public walkways. The polygons are
 // also used for the visible floor so stepping outside changes the HUD there.
 export interface Frame {
@@ -19,7 +20,7 @@ export interface Frame {
 
 // One affiliated college, in the coordinates of its own drawing.
 export interface HallPlan {
-  datum: number[];
+  datum: [x: number, z: number, angle: number];
   climbs: [from: number[], to: number[], width: number, steps: number][];
   doors: [
     u: number,
@@ -43,8 +44,8 @@ export interface HallPlan {
     bg: string,
     fg: string,
   ][];
-  chairs?: (number | boolean)[][];
-  seating?: (string | number)[][];
+  chairs?: SeatChair[];
+  seating?: SeatRoom[];
 }
 
 export interface PlanDoor {

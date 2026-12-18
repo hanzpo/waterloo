@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { MemorialKit } from "./memorial-complex.ts";
 const cap = 0x454d54;
 const wing = 57.84;
@@ -87,7 +88,7 @@ function towers(g: MemorialKit) {
   const { side, run, wall, deck, stop } = g;
   side([6.7, 2.6], [-2.87, 2.6], 5.27);
   side([-2.87, 2.6], [-2.87, 10.4], 5.27, "stone");
-  const drum = [
+  const drum: Point[] = [
     [-2.87, 10.4],
     [-4.72, 11.97],
     [-5.64, 13.64],
@@ -115,8 +116,8 @@ function towers(g: MemorialKit) {
 
   const p = 70.92;
   side([p, 2.42], [wing, 2.42], 8.21, "base", -1.48, 2);
-  const a = [p, 31.8],
-    b = [p, 2.42];
+  const a: Point = [p, 31.8],
+    b: Point = [p, 2.42];
   run(a, b, -1.48, 4.17, "base", 4);
   wall(a, [p, 28.88], 4.17, 6.47, "stone");
   run([p, 28.88], [p, 14.53], 4.17, 6.47, "smoke", 2);

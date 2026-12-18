@@ -387,6 +387,7 @@ function inLowerHall(x: number, z: number) {
     const [u, v] = room.frame.local(x, z);
     if (u > 0 && u <= room.back && Math.abs(v) < 7.817) return room;
   }
+  return undefined;
 }
 export function hallAt(x: number, z: number, h: number) {
   if (h < g - 2.01) return inLowerHall(x, z);

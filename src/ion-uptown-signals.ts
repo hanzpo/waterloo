@@ -159,7 +159,7 @@ export function animatedSigns(mesh: SceneMesh) {
           uv.setY(i, (signs[key] < 0 ? v! : y! + signs[key] * 98) / 1024);
       } else {
         for (const { i, column, x, stride } of group.corners)
-          uv.setX(i, (x! + stride! * (state as number[])[column!]) / 2048);
+          uv.setX(i, (x! + stride! * state[column!]) / 2048);
       }
     }
     if (changed) uv.needsUpdate = true;

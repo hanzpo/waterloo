@@ -21,7 +21,7 @@ interface Recipe {
 // render batches, so skip a hidden branch as a whole. Each object knows which
 // version of its parent it last used, so a branch catches up once shown.
 export function updateVisibleBranches(this: Object3D, force = false) {
-  refresh(this, force!);
+  refresh(this, force);
   if (!this.visible) return;
   const children = showOnly(this);
   for (let i = 0, l = children.length; i < l; i++)
@@ -166,7 +166,7 @@ export function panelCache(
       const image = create();
       map.image = image;
       map.needsUpdate = true;
-      entry = { area: image.width * image.height } as Entry;
+      entry = { area: image.width * image.height, frame };
       pixels += entry.area;
       map.addEventListener("dispose", drop);
     } else if (entry.frame === frame) return;

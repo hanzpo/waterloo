@@ -80,10 +80,10 @@ export function westPark(
   );
   for (const u of [81.569, 84.484]) {
     const [x, z] = pt(u, 6.671),
-      y = eastGrade(x, z);
+      y = eastGrade(x, z)!;
     const sign = panel(
       u,
-      y! + 0.05,
+      y + 0.05,
       6.671,
       1.466,
       1.457,

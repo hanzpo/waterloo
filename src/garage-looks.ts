@@ -168,7 +168,7 @@ export function carLooks(
   function refit(car: Car) {
     if (!car.mesh || car.shaped === car.dents) return false;
     if (clock - (car.crushed ?? 0) < 140) return false;
-    car.mesh.crush(car.dents!, car.id);
+    car.mesh.crush(car.dents, car.id);
     car.shaped = car.dents;
     car.crushed = clock;
     return true;

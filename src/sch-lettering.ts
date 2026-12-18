@@ -173,7 +173,7 @@ function script(
     [0.052 * h, "#361b1a"],
     [0.023 * h, "#921215"],
     [0, ink],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     g.fillStyle = c;
     g.fillText(word, 0, offset);
   }
@@ -436,7 +436,7 @@ function shopFront(b: Build) {
   for (const [x, y, z, title, sub] of [
     [190.073, 2.141, 317.381, "ON US", "FREE GIFT WRAP"],
     [190.102, 2.264, 303.501, "NEW IN", "DRINKWARE"],
-  ] as [number, number, number, string, string][]) {
+  ] satisfies [number, number, number, string, string][]) {
     b.panel(
       x,
       y,
@@ -455,7 +455,7 @@ function shopFront(b: Build) {
     [310.18, "SHOP ONLINE", "WSTORE.CA", "DELIVERY & PICKUP"],
     [311.18, "PAY HERE", "WATCARD", "WELCOME"],
     [312.18, "NEED A HAND?", "RETURNS", "ASK OUR TEAM"],
-  ] as [number, string, string, string][]) {
+  ] satisfies [number, string, string, string][]) {
     b.panel(
       189.057,
       2.746,
@@ -505,7 +505,7 @@ function shopFront(b: Build) {
     [311.03, "SCHOOL SUPPLIES"],
     [319.697, "COURSE MATERIALS"],
     [324.137, "BOOKS"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     b.sign(201.976, 3.566, z, 2.187, 0.302, west, title, "#19181b", "#fff9e7");
   (
     b.panel(188.696, 2.53, 311.183, 2.923, 1.681, west, storeWindow, 544)
@@ -514,7 +514,7 @@ function shopFront(b: Build) {
   for (const [z, word] of [
     [316.656, "ENTRANCE"],
     [305.747, "EXIT"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     b.panel(
       186.179,
       2.467,

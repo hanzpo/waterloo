@@ -72,6 +72,7 @@ export function laurierLevel(x: number, z: number, height = 0) {
     const level = site[1](x, z, height);
     if (level !== undefined) return level;
   }
+  return undefined;
 }
 
 export function laurierName(x: number, z: number, height = 0) {
@@ -98,6 +99,7 @@ function local(x: number, z: number): [number, number] | undefined {
   if (x < 1202 || x > 1309 || z < 83 || z > 166) return;
   const [u, v] = laz.local(x, z);
   if (u >= -48 && u <= 55 && v >= -33.1 && v <= 45.95) return [u, v];
+  return undefined;
 }
 
 function auditorium(u: number, v: number) {

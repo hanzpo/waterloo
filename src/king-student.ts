@@ -78,14 +78,14 @@ export function kingStudent(
   details: Detail[],
 ) {
   if (!sites[key]) return data;
-  const blocks = new Map<string, FrontageMesh[]>();
+  const blocks = new Map<string, [FrontageMesh, FrontageMesh]>();
   const result = kingLots(key, data, sites, ({ name, build }, ring) => {
     if (!blocks.has(name))
       blocks.set(name, [
         frontageMesh(group, edges),
         frontageMesh(group, edges),
       ]);
-    build(...(blocks.get(name)! as [FrontageMesh, FrontageMesh]), ring, king);
+    build(...blocks.get(name)!, ring, king);
   });
   for (const [name, [mesh, detail]] of blocks) {
     mesh.finish(name);

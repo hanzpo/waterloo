@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import type { Matrix4 } from "three";
 import { axlePlane } from "./parking-grade.ts";
 import { hAngle, hPoint } from "./h-grade.ts";
@@ -133,7 +134,7 @@ export function receivingBays() {
   return parking;
 }
 
-export function receivingCycles() {
+export function receivingCycles(): ParkedPose[] {
   return [
     [229.576, 287.476, -0.047, 0x721f2c],
     [231.13, 286.655, Math.PI + 0.042, 0x334459],

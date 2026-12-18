@@ -7,7 +7,7 @@ export function ev1Layout([one, two, three]: number[]) {
     W = -E,
     S = 0;
   const ev1Chairs: {
-      room: number;
+      room: number | string;
       id: string;
       x: number;
       z: number;
@@ -17,7 +17,7 @@ export function ev1Layout([one, two, three]: number[]) {
       type: string;
     }[] = [],
     ev1Tables: {
-      room: number;
+      room: number | string;
       floor: number;
       x: number;
       z: number;
@@ -34,13 +34,13 @@ export function ev1Layout([one, two, three]: number[]) {
       approach: number[];
     }[] = [];
   function chair(
-    room: number,
+    room: number | string,
     floor: number,
     x: number,
     z: number,
     angle: number,
     type: string,
-    exit: number[] | number,
+    exit: number[] | 0 | null,
   ) {
     const id = "EV1/" + room + "/" + ev1Chairs.length;
     const y = floor + (type === "lab" ? 0.581 : 0.457);
@@ -53,11 +53,11 @@ export function ev1Layout([one, two, three]: number[]) {
         z,
         y,
         angle,
-        approach: [...(exit as number[]), floor],
+        approach: [...exit, floor],
       });
   }
   function table(
-    room: number,
+    room: number | string,
     floor: number,
     x: number,
     z: number,
@@ -68,7 +68,7 @@ export function ev1Layout([one, two, three]: number[]) {
     ev1Tables.push({ room, floor, x, z, w, d, finish });
   }
   function row(
-    room: number,
+    room: number | string,
     floor: number,
     u: number,
     first: number,
@@ -149,7 +149,7 @@ export function ev1Layout([one, two, three]: number[]) {
     ends = 0,
     rotated = false,
   ) {
-    table(room as number, floor, x, z, w, d, finish);
+    table(room, floor, x, z, w, d, finish);
     const height = rotated ? w : d,
       width = rotated ? d : w;
     const point = (u: number, v: number): [number, number] =>
@@ -165,19 +165,19 @@ export function ev1Layout([one, two, three]: number[]) {
             : null
           : point(u, v + k * 0.683);
         chair(
-          room as number,
+          room,
           floor,
           ...point(u, v),
           rotated ? (k > 0 ? W : E) : k > 0 ? N : S,
           finish,
-          exit!,
+          exit,
         );
       }
       for (let i = 0; i < ends; i++) {
         const u = k * (width / 2 + 0.264),
           v = (i - (ends - 1) / 2) * 0.638;
         chair(
-          room as number,
+          room,
           floor,
           ...point(u, v),
           k > 0 ? W : E,

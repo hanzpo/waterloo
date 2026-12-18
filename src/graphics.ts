@@ -83,7 +83,7 @@ function gpuSpeed() {
     for (const [type, source] of [
       [gl.VERTEX_SHADER, corners],
       [gl.FRAGMENT_SHADER, shader],
-    ] as [number, string][]) {
+    ] satisfies [number, string][]) {
       const part = gl.createShader(type)!;
       gl.shaderSource(part, source);
       gl.compileShader(part);

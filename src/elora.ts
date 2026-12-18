@@ -394,12 +394,14 @@ export function eloraHouse(b: Build) {
   const pave = (l: number, r: number, v: number, w: number) =>
     drape(
       b,
-      [
-        [l, v],
-        [r, v],
-        [r, w],
-        [l, w],
-      ].map((p) => elora.point(...(p as [number]))),
+      (
+        [
+          [l, v],
+          [r, v],
+          [r, w],
+          [l, w],
+        ] satisfies [number, number][]
+      ).map((p) => elora.point(...p)),
       0.009,
       tx.path,
     );
@@ -503,17 +505,17 @@ function eloraCourt(b: Build) {
   for (let j = 1; j < fence.length; j++) {
     const [x, z] = fence[j - 1],
       [u, v] = fence[j];
-    const a = eastGrade(x, z),
-      c = eastGrade(u, v);
-    b.walls.below(Math.max(a!, c!) + 1.1).add([x, z], [u, v], 0.074);
+    const a = eastGrade(x, z)!,
+      c = eastGrade(u, v)!;
+    b.walls.below(Math.max(a, c) + 1.1).add([x, z], [u, v], 0.074);
     for (const y of [0.41, 1.063])
-      b.tube([x, a! + y, z], [u, c! + y, v], 0.061, metal);
+      b.tube([x, a + y, z], [u, c + y, v], 0.061, metal);
     const count = Math.ceil((u - x) / 2.86);
     for (let i = 0; i < count; i++) {
       const t = i / count;
       b.box(
         x + (u - x) * t,
-        a! + (c! - a!) * t + 0.485,
+        a + (c - a) * t + 0.485,
         z + (v - z) * t,
         0.077,
         1.21,

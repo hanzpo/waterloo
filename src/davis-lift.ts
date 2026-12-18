@@ -435,6 +435,7 @@ export function installDavisLift(world: World) {
       return;
     if (Math.abs(p.y - basement) < 0.1) return "Main floor";
     if (Math.abs(p.y - decks[0]) < 0.1) return "Basement";
+    return undefined;
   }
   function call(p: Player, ...[, , , tone]: LiftMenu) {
     const destination = at(p);

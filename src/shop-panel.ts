@@ -89,7 +89,7 @@ export function meal(
     [0.79, "#f6e7d2"],
     [0.91, "#817163"],
     [1, "#dad5cd"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     shine.addColorStop(k, c);
   circle(g, 0, 0, 95, broth ? "#40332b" : shine);
   circle(g, 0, 0, 85, broth ? "#612312" : "#9b7655");

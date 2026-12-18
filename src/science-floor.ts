@@ -97,7 +97,7 @@ function teachingWalls(walls: Walls) {
   }
   for (const flight of scienceStairs) stairEdges(walls, flight, false);
   for (const [a, q, y] of rails)
-    walls.between((y as number) - 0.354, (y as number) + 1.088).add(a, q, 0.04);
+    walls.between(y - 0.354, y + 1.088).add(a, q, 0.04);
   // Columns alongside the atrium and sloping café elevation.
   const lobby = walls.between(g - 0.144, m - 0.356);
   for (const p of [
@@ -181,17 +181,17 @@ function teachingWalls(walls: Walls) {
   for (const { y, tables } of workBays) {
     const band = walls.between(y - 0.302, y + 1.399);
     for (const [x, z, w, d, a, type] of tables) {
-      const row = floorWalls(band, axes(x as number, z as number, a as number));
+      const row = floorWalls(band, axes(x, z, a));
       row.rect(
         0,
         0,
-        w as number,
-        (d as number) +
-          ((type === "hood" || type === "service"
+        w,
+        d +
+          (type === "hood" || type === "service"
             ? 0.116
             : type === "optics"
               ? 0.194
-              : 0.472) as number),
+              : 0.472),
       );
     }
   }

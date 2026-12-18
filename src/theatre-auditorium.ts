@@ -18,6 +18,7 @@ function site(x: number, z: number) {
   // The north corridor slots into the music building at the ticket counter.
   if (v < rear) return v >= -41.13 && u >= 3.538 && u <= 8.204 ? p : undefined;
   if (u >= -15.303 && u <= 18.571 && v <= 23.335) return p;
+  return undefined;
 }
 
 export function theatreLevel(x: number, z: number) {

@@ -1,4 +1,4 @@
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import * as T from "three";
 import { Build, textures as t } from "./build.ts";
 import {
@@ -25,7 +25,7 @@ const studioLight = panelSection(0.658, 0.849, 0.161, 0.946);
 const passageLight = panelSection(0.248, 0.705, 0.441, 0.912);
 const stairLight = panelSection(0.627, 0.81, 0.45, 0.873);
 
-function lecture(pivot: T.Group, d: Door) {
+function lecture(pivot: T.Group, d: DoorWith<"clear">) {
   const quantum = d.building === "QNC";
   const frame = new Build(Infinity);
   const high = quantum ? 2.136 : 2.162;
@@ -84,7 +84,7 @@ function lecture(pivot: T.Group, d: Door) {
 // The STC atrium doors at the two landings have painted leaves.
 // The door into Biology has broader lights and a narrower sidelight
 // on each jamb. The caution label is on the left viewed from STC.
-function passage(pivot: T.Group, d: Door) {
+function passage(pivot: T.Group, d: DoorWith<"clear">) {
   const biology = d.building === "B2" || d.building === "B1";
   const frame = new Build(Infinity);
   const high = 2.14,
@@ -203,7 +203,7 @@ function ringPull(b: Build, side: number, w: number) {
   );
 }
 
-function glazed(pivot: T.Group, d: Door) {
+function glazed(pivot: T.Group, d: DoorWith<"clear">) {
   const quantum = d.building === "QNC",
     biology = d.building === "B2";
   const ring = quantum && d.name === "1801";
@@ -248,7 +248,7 @@ function glazed(pivot: T.Group, d: Door) {
 }
 
 // B2 350 has narrow, solid yellow leaves inside dark steel reveals.
-function seminar(pivot: T.Group, d: Door) {
+function seminar(pivot: T.Group, d: DoorWith<"clear">) {
   const frame = new Build(Infinity);
   insetFrame(frame, d, {
     high: 2.156,
@@ -282,7 +282,7 @@ function seminar(pivot: T.Group, d: Door) {
   });
 }
 
-export function scienceEntrance(pivot: T.Group, d: Door) {
+export function scienceEntrance(pivot: T.Group, d: DoorWith<"clear">) {
   if (d.kind === "seminar") return seminar(pivot, d);
   if (d.kind === "lecture") return lecture(pivot, d);
   if (d.kind === "passage") return passage(pivot, d);

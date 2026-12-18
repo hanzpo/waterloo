@@ -167,13 +167,7 @@ export const westLandings = [
   [-120.337, -119.045, 333.89, 336.83, y(20)],
 ];
 export function ev2Level(x: number, z: number, h: number = ground) {
-  if (
-    x < -120.67 ||
-    x > -59.35 ||
-    z < 307.402 ||
-    z > 352.583 ||
-    (h as number) > 3.687
-  )
+  if (x < -120.67 || x > -59.35 || z < 307.402 || z > 352.583 || h > 3.687)
     return;
   if (x < -114.9 && z > 333.1 && z < 336.963) {
     for (const f of ev2Flights) {
@@ -186,11 +180,11 @@ export function ev2Level(x: number, z: number, h: number = ground) {
         x <= r + 0.004 &&
         z >= n - 0.004 &&
         z <= s + 0.004 &&
-        Math.abs((h as number) - y) < 0.755
+        Math.abs(h - y) < 0.755
       )
         return y;
   }
-  const upper = (h as number) > (up + ground) / 2;
+  const upper = h > (up + ground) / 2;
   // A drop onto the steps inside the stair cut must find the actual
   // treads, even if h is the height of the gallery beside the rail.
   if (
@@ -210,6 +204,7 @@ export function ev2Level(x: number, z: number, h: number = ground) {
     return ground;
   }
   if (onPlan(x, z, ev2Slabs[upper ? 1 : 0])) return upper ? up : ground;
+  return undefined;
 }
 const lowerRooms: [number, number, number, number, string][] = [
   [-113.083, -104.843, 337.29, 352.45, "1002A · Geddes Lab"],

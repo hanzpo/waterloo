@@ -1,3 +1,4 @@
+import type { CrossingSite } from "./types.ts";
 // Survey frame for the straight south of the Plaza. r measures across
 // the tracks towards the shops, s runs downhill towards Waterloo Park.
 // The turn at the foot of the Laurel Trail occurs before the road bend.
@@ -17,7 +18,12 @@ export function railPosition(x: number, z: number): [number, number] {
 // The pedestrian path near Hakka Nation is square to the track.
 // On University the expansion joints run along the rails and the two
 // sidewalks follow the road. The skew is ds/dr at the median.
-export const plazaSouth = [...railPoint(0.374, 1.492), railYaw, 3.682, 14.337];
+export const plazaSouth: CrossingSite = [
+  ...railPoint(0.374, 1.492),
+  railYaw,
+  3.682,
+  14.337,
+];
 export const university = [
   ...railPoint(0.216, 58.329),
   railYaw,
@@ -25,8 +31,8 @@ export const university = [
   13.529,
   "road",
   -0.2476,
-];
-export const universitySites = [plazaSouth, university];
+] satisfies CrossingSite;
+export const universitySites: CrossingSite[] = [plazaSouth, university];
 export const roadTaper = 1.481;
 export function universityRise(x: number, z: number) {
   if (x < 400 || x > 447 || z < 170 || z > 246) return 0;
@@ -34,10 +40,10 @@ export function universityRise(x: number, z: number) {
   const [u, v] =
     s < 24
       ? [r - 0.374, s - 1.492]
-      : [r - 0.216, s - 58.329 - (r - 0.216) * (university[6] as number)];
+      : [r - 0.216, s - 58.329 - (r - 0.216) * university[6]];
   const site = s < 24 ? plazaSouth : university;
-  const edge = (site[4] as number) / 2 - Math.abs(u);
-  const side = (site[3] as number) / 2 - Math.abs(v);
+  const edge = site[4] / 2 - Math.abs(u);
+  const side = site[3] / 2 - Math.abs(v);
   if (edge <= 0 || side <= 0) return 0;
   return (
     0.132 *

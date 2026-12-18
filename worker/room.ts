@@ -135,6 +135,7 @@ function parse(message: string): unknown {
   try {
     return JSON.parse(message);
   } catch {}
+  return undefined;
 }
 
 function upgrade(socket: WebSocket) {
@@ -228,7 +229,7 @@ export class CampusRoom extends DurableObject {
     if (now - this.listed < rosterGap) {
       if (!this.waiting) {
         this.waiting = true;
-        this.ctx.storage.setAlarm(this.listed + rosterGap);
+        void this.ctx.storage.setAlarm(this.listed + rosterGap);
       }
       return;
     }
@@ -252,7 +253,7 @@ export class CampusRoom extends DurableObject {
     if (this.clients.size) this.roster(Date.now());
     else {
       this.vehicles.clear();
-      this.ctx.storage.deleteAll();
+      void this.ctx.storage.deleteAll();
     }
   }
 
@@ -390,7 +391,7 @@ export class CampusRoom extends DurableObject {
     if (this.clients.size) this.schedule();
     else {
       this.waiting = false;
-      this.ctx.storage.setAlarm(Date.now() + mendTime * 1000);
+      void this.ctx.storage.setAlarm(Date.now() + mendTime * 1000);
     }
     this.census();
   }

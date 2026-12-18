@@ -160,10 +160,10 @@ function kingPaving(mesh: FrontageMesh, road: GroundSheet) {
   for (const [frame, rows] of [
     [north, island],
     [south, kingWalk],
-  ] as [Frame, number[][]][]) {
+  ] satisfies [Frame, number[][]][]) {
     const narrow = rows === island;
     const bands = narrow
-      ? ([["concrete"], ["concrete", grey], ["pad", 0xb7b0ac]] as [
+      ? ([["concrete"], ["concrete", grey], ["pad", 0xb7b0ac]] satisfies [
           string,
           number?,
         ][])
@@ -173,7 +173,7 @@ function kingPaving(mesh: FrontageMesh, road: GroundSheet) {
           ["concrete", grey],
           ["pad", 0x9b9594],
           ["concrete", grey],
-        ] as [string, number?][]);
+        ] satisfies [string, number?][]);
     const section = ([u, l, r]: number[]) =>
       (narrow
         ? [l, l + 0.16, r - 0.14, r]

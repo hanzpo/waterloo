@@ -190,6 +190,7 @@ function basement(u: number, v: number, h: number) {
   if (u < -25.391 && onPlan(u, v, porchK)) return passage;
   if (u < -25.391 && onPlan(u, v, lowerK)) return passage;
   if (u > -21.795 && onPlan(u, v, lowerL)) return passage;
+  return undefined;
 }
 export function southLevel(u: number, v: number, h = 0) {
   if (u < -74.86 || u > 29.439 || v < -5.58 || v > 38.433) return;
@@ -206,6 +207,7 @@ export function southLevel(u: number, v: number, h = 0) {
   }
   if (onPlan(u, v, westWing) || onPlan(u, v, spine) || onPlan(u, v, eastWing))
     return cafe;
+  return undefined;
 }
 export function southName(u: number, v: number, h: number) {
   const y = southLevel(u, v, h);

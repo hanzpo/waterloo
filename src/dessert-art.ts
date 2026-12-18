@@ -140,7 +140,7 @@ function mural(g: CanvasRenderingContext2D) {
     [761, 82, "MANGO", brush],
     [1082, 143, "This is", brush],
     [1099, 187, "goooood!", brush],
-  ] as [number, number, string, string][]) {
+  ] satisfies [number, number, string, string][]) {
     g.save();
     g.translate(x, y);
     g.rotate(x === 249 || x === 279 ? -0.25 : 0.15);

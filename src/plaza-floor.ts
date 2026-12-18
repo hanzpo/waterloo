@@ -20,7 +20,7 @@ export const north = axes(421, 61.37, 0.03);
 const east = Math.PI / 2;
 const front = -0.64;
 const sides = [0.52, 6.98, 12.954, 18.724, 30.59, 43.386];
-const rowPlan = [
+const rowPlan: [number, number][] = [
   [3.242, front],
   [0.52, -3.362],
   [0.52, -17.92],
@@ -29,7 +29,7 @@ const rowPlan = [
   [43.386, front],
   [3.242, front],
 ];
-export const rowOutline = rowPlan.map((pt) => north.point(...(pt as [number])));
+export const rowOutline = rowPlan.map((pt) => north.point(...pt));
 const rowIDs = ["RC", "SS", "IP", "LZ", "WF"];
 // Each counter has its own waiting point and view direction. The long
 // server at iPotato faces west into the narrow aisle.
@@ -106,6 +106,7 @@ export function shopAt(x: number, z: number) {
   if (x > 465 || z < 40 || z > 61) return;
   const [u, v] = north.local(x, z);
   if (onPlan(u, v, rowPlan)) return rowIDs[sides.findIndex((r) => u < r) - 1];
+  return undefined;
 }
 // Table edges, chairs and fixed cabinets. Positions in the drawing also
 // drive the furniture in the Blender scene.

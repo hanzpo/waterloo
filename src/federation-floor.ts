@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import { axes, onPlan } from "./plan.ts";
 
 // Local X follows the long window from the stage to the Ring Road vestibule.
@@ -20,7 +21,7 @@ export const fedDoors = (
   ] as [number, number, number, number, number, boolean?][]
 ).map((spec) => fed.door("FED", ...spec));
 
-export const fedArc = Array.from({ length: 49 }, (_, i) => {
+export const fedArc = Array.from({ length: 49 }, (_, i): Point => {
   const a = ((-74.46 + (174.008 * i) / 48) * PI) / 180;
   return [23.067 + Math.cos(a) * 8.166, 23.047 + Math.sin(a) * 8.166];
 });

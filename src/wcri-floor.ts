@@ -121,7 +121,7 @@ export const entrances: {
   row: (typeof rows)[number];
   side: number;
   n: number;
-  stair?: Flight;
+  stair?: Flight | undefined;
   at: (offset: number) => Point;
   angle: number;
   height: number;
@@ -153,7 +153,7 @@ for (const [row, counts] of [
       [0, 0, 0, 0],
     ],
   ],
-] as [row: (typeof rows)[number], counts: number[][]][]) {
+] satisfies [row: (typeof rows)[number], counts: number[][]][]) {
   for (const [k, side] of [row.court, -row.court].entries()) {
     for (const [i, [, , u, h, v]] of row.bays.entries()) {
       if (row === rows[2] && k === 1) continue;
@@ -234,6 +234,7 @@ export function wcriLevel(x: number, z: number) {
     )
       return 11.561;
   }
+  return undefined;
 }
 export function wcriLocation(x: number, z: number) {
   if (!inside(x, z, 610, -249.44, 747, -51.1)) return;

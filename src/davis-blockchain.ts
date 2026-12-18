@@ -105,7 +105,7 @@ function print(
     [115, 770, "@waterlooblockchain"],
     [284, 770, "in  Waterloo Blockchain"],
     [200, 801, "www.waterlooblockchain.ca"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     const d = 24 + g.measureText(t).width;
     g.beginPath();
     g.roundRect(x - d / 2, y - 15, d, 22, 11);
@@ -138,7 +138,7 @@ function writingWall(g: CanvasRenderingContext2D, w: number, h: number) {
     [658, 122, "Cannes, France", "#628576"],
     [869, 102, "build   →   demo", "#795970"],
     [437, 127, "Good luck!", "#956b70"],
-  ] as [number, number, string, string][]) {
+  ] satisfies [number, number, string, string][]) {
     g.fillStyle = colour;
     g.fillText(label, x, y);
   }

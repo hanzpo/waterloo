@@ -72,13 +72,13 @@ function stripes(o: SceneMesh, roller: boolean) {
             [0.18, "#55473c"],
             [0.88, "#4e4238"],
             [1, "#352b24"],
-          ] as [number, string][])
+          ] satisfies [number, string][])
         : ([
             [0, "#908f86"],
             [0.24, "#aba99d"],
             [0.8, "#a09e93"],
             [1, "#908f86"],
-          ] as [number, string][]))
+          ] satisfies [number, string][]))
         t.addColorStop(d, c);
       g.fillStyle = t;
       g.fillRect(0, 0, w, h);

@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { eastGrade } from "./east-grade.ts";
 
@@ -45,7 +46,7 @@ export function axlePlane(
   };
 }
 export function parkOnSlope(
-  parking: (number | Matrix4)[][][],
+  parking: ParkedPose[][],
   m: number,
   x: number,
   z: number,

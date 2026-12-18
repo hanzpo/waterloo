@@ -1,9 +1,10 @@
+import type { Point } from "./types.ts";
 import type { MemorialKit } from "./memorial-complex.ts";
 import { entranceSteps, entranceSpan } from "./memorial-complex-grade.ts";
 
 const ink = 0x353d43;
 const steel = 0xaeb3b1;
-const wall = [
+const wall: Point[] = [
   [70.92, 31.8],
   [72.02, 31.8],
   [73.1, 34.6],
@@ -13,7 +14,7 @@ const wall = [
   [74.32, 45.95],
   [74.1, 48.12],
 ];
-const wing = [
+const wing: Point[] = [
   [74.1, 48.12],
   [75.95, 52.68],
   [78.41, 57.22],
@@ -80,7 +81,7 @@ function poles(g: MemorialKit) {
     [35, "ontario", 0.31],
     [42.3, "canada", 0.78],
     [49.62, "city", 1.42],
-  ] as [number, string, number][]) {
+  ] satisfies [number, string, number][]) {
     const x = 77.62;
     g.block(
       x - 0.065,
@@ -131,8 +132,8 @@ function stairs(g: MemorialKit) {
     g.wall(c, b, [height - 0.118, height - 0.018], height, "cement");
   }
   for (const z of [32.4, 39.88, 46.25, 50]) {
-    const a = [78.018, z],
-      b = [79.54, z];
+    const a: Point = [78.018, z],
+      b: Point = [79.54, z];
     g.rail(a, b, 1.23, 0.94, steel);
     g.stop(a, b, 1.23, 0.045);
   }

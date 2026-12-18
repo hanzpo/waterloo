@@ -38,6 +38,7 @@ export function galleryLevel(u: number, v: number, h: number) {
       (v - baySide(side)) * side < 2.17
     )
       return y - 0.023;
+  return undefined;
 }
 
 export function galleryChairs(

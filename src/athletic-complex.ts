@@ -67,6 +67,7 @@ export function athleticLevel(x: number, z: number) {
   if (u > -17 && v >= 9.52 && v <= 26.12) return 0.08;
   if (u < -17 && v >= 9.52 && v < 34.92) return 0.057;
   if (u >= 30 && v < 0.9 * (u - 29.31) - 52.14) return 0.054;
+  return undefined;
 }
 
 export function athleticName(x: number, z: number) {

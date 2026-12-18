@@ -1,5 +1,6 @@
 import type { Group, MeshStandardMaterial } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
+import { need } from "./door-fields.ts";
 import { Build, textures as t } from "./build.ts";
 import { officeLeaf } from "./wcri-letters.ts";
 import { clinicLeaf } from "./icon-vinyl.ts";
@@ -95,14 +96,13 @@ function fittings(b: Build, x: number, side: number, w: number) {
 
 export function shopEntrance(
   pivot: Group,
-  d: Door,
+  d: DoorWith<"building">,
   glass: MeshStandardMaterial,
 ) {
-  if (d.building === "wcri-office") return officeLeaf(pivot, d, glass);
+  if (d.building === "wcri-office")
+    return officeLeaf(pivot, need(d, "clear"), glass);
   const frame = new Build(Infinity);
-  const colour =
-    (d.finish as number | undefined) ??
-    (d.building === "WF" ? 0x504943 : 0x292825);
+  const colour = d.finish ?? (d.building === "WF" ? 0x504943 : 0x292825);
   const head = d.head ?? 2.461;
   // The pavilion's left mullion projects 111 mm into the cutout.
   const left = d.building === "PH" ? 0.119 : 0.035;

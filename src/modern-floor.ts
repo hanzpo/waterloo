@@ -227,10 +227,11 @@ export const galleries = rect(-33.849, -15.668, 240.174, 249.352);
 const onLanding = (x: number, z: number, h: number) => {
   for (const l of mLanding)
     if (Math.abs(h - l.y) < 0.283 && onPlan(x, z, l.q)) return l.y;
+  return undefined;
 };
 export function modernLevel(x: number, z: number, h: number = 0) {
   if (x < -63.1 || x > 28.005 || z < 213.91 || z > 306.01) return;
-  if (z >= 273.908 && (h as number) < first + 1.174 && onPlan(x, z, artsTunnel))
+  if (z >= 273.908 && h < first + 1.174 && onPlan(x, z, artsTunnel))
     return first;
   if (z > 275.71 || x > 3.972) return;
   for (const f of mStairs) {
@@ -242,21 +243,18 @@ export function modernLevel(x: number, z: number, h: number = 0) {
   if (x < -33.849) {
     if (!onPlan(x, z, house)) return;
     const y = theatreLevel(x, z);
-    if (y !== undefined && Math.abs(y - (h as number)) < 1.397) return y;
-    if (
-      (h as number) > first + 1.404 &&
-      !houseStairWells.some((q) => onPlan(x, z, q))
-    )
+    if (y !== undefined && Math.abs(y - h) < 1.397) return y;
+    if (h > first + 1.404 && !houseStairWells.some((q) => onPlan(x, z, q)))
       return second;
     return first;
   }
-  if ((h as number) < first + 1.65) {
+  if (h < first + 1.65) {
     if (onPlan(x, z, mLow) || onPlan(x, z, theatreFront)) return first;
     return;
   }
   if (x < -15.668) return onPlan(x, z, galleries) ? second : undefined;
   if (!onPlan(x, z, mHigh) || mCore.some((q) => onPlan(x, z, q))) return;
-  const upper = (h as number) > third - 1.695;
+  const upper = h > third - 1.695;
   if (upper && onPlan(x, z, mVoids)) return;
   return upper ? third : second;
 }
@@ -290,4 +288,5 @@ export function modernCeiling(x: number, z: number, y: number) {
     if (y > third - 0.25) return 8.1;
     if (y > second - 0.21 && y < second + 0.701) return third - 0.263;
   }
+  return undefined;
 }

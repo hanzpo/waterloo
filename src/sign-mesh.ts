@@ -169,7 +169,7 @@ function cutInstances(o: SceneMesh, sign: StreetSign) {
   const flat = g.type === "PlaneGeometry";
   around(sign, 0.03);
   const list: number[] = [];
-  for (let i = 0; i < o.count!; i++) {
+  for (let i = 0; i < o.count; i++) {
     o.getMatrixAt!(i, matrix);
     matrix.premultiply(o.matrixWorld);
     const e = matrix.elements;

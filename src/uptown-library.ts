@@ -71,4 +71,5 @@ export function libraryName(x: number, z: number) {
   if (x < 1110 || x > 1185 || z < 1184 || z > 1229) return;
   const [u, v] = library.local(x, z);
   if (onPlan(u, v, stacks)) return "Waterloo Public Library · Main Library";
+  return undefined;
 }

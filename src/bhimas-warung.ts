@@ -51,6 +51,7 @@ export function bhimasLevel(x: number, z: number, height = 0) {
   if (onPlan(...p, entry)) return 0.234;
   if (onPlan(...p, sidewalk)) return 0.264;
   if (onPlan(...p, parking)) return 0.109;
+  return undefined;
 }
 
 export function bhimasName(x: number, z: number, height = 0) {

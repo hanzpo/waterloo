@@ -21,9 +21,9 @@ const services = new Set([
   "106.87,-316.57",
 ]);
 export function permitsPath(type: string, p: number[][], i: number) {
-  const [x, z] = p[0] as number[];
+  const [x, z] = p[0];
   if (type === "unclassified")
-    return x === 24.11 && z === -373.84 && p[1]![0] === 39.69 && i <= 23;
+    return x === 24.11 && z === -373.84 && p[1][0] === 39.69 && i <= 23;
   if (type === "service") {
     if (x === 200.57 && z === -256.19) return i >= 2;
     if (x === 276.83 && z === -248.82) return true;
@@ -190,7 +190,7 @@ function road(p: ReturnType<typeof ringPaving>) {
 }
 
 function promenade(p: ReturnType<typeof ringPaving>) {
-  const walk = (pts: number[][]) => p.slab(pts!, t.court, 0.031);
+  const walk = (pts: number[][]) => p.slab(pts, t.court, 0.031);
   const a = [
     [68.241702, -367.017812],
     [70.572, -367.423],

@@ -1,5 +1,5 @@
 import type { Group } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import { DoubleSide, MeshStandardMaterial, PlaneGeometry } from "three";
 import { Build, canvas } from "./build.ts";
 import {
@@ -120,7 +120,11 @@ export function wcriLetters() {
 
 // The two entrances to the office are independent. Both pivot at the
 // outside stile, with separate lower lights below a broad push rail.
-export function officeLeaf(pivot: Group, d: Door, glass: MeshStandardMaterial) {
+export function officeLeaf(
+  pivot: Group,
+  d: DoorWith<"clear">,
+  glass: MeshStandardMaterial,
+) {
   return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const b = new Build(Infinity);
     const width = w + 0.035,

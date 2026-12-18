@@ -108,6 +108,7 @@ export function poolHeight(x: number, z: number, y = 0) {
     return seating(v);
   }
   if (y < 3.07) return studios;
+  return undefined;
 }
 
 export function poolLocation(x: number, z: number, y = 0) {
@@ -321,4 +322,5 @@ export function poolSeatNear(x: number, z: number, y: number) {
       };
     }
   }
+  return undefined;
 }

@@ -101,13 +101,13 @@ function planter(
     s = island ? ramp.outer : toe;
   const d = soilEdge;
   const lip = (x: number, z: number) => curb(x, z, island);
-  const corners = [
+  const corners: [number, number][] = [
     [l, n],
     [l, s],
     [r, s],
     [r, n],
   ];
-  const inside = [
+  const inside: [number, number][] = [
     [l + d, n + d],
     [l + d, s - d],
     [r - d, s - d],
@@ -120,8 +120,8 @@ function planter(
       p = inside[i],
       q = inside[j];
     const f = m.face(a, b);
-    const y = lip(...(a as [number, number])),
-      h = lip(...(b as [number, number]));
+    const y = lip(...a),
+      h = lip(...b);
     if (!island || i !== 2) {
       const segments = Math.ceil(f.length / 2.75);
       for (let k = 0; k < segments; k++) {
@@ -138,22 +138,19 @@ function planter(
       f.stop(0, f.length, -d / 2, d / 2, -0.12, Math.max(y, h));
     }
     m.quad(
-      point(...(a as [number])),
-      point(...(b as [number])),
-      point(...(q as [number])),
-      point(...(p as [number])),
+      point(...a),
+      point(...b),
+      point(...q),
+      point(...p),
       [y, h],
-      [lip(...(q as [number, number])), lip(...(p as [number, number]))],
+      [lip(...q), lip(...p)],
       cap,
     );
     m.wall(
-      point(...(q as [number])),
-      point(...(p as [number])),
-      [
-        lip(...(q as [number, number])) - 0.072,
-        lip(...(p as [number, number])) - 0.072,
-      ],
-      [lip(...(p as [number, number])), lip(...(q as [number, number]))],
+      point(...q),
+      point(...p),
+      [lip(...q) - 0.072, lip(...p) - 0.072],
+      [lip(...p), lip(...q)],
       0x8c877f,
     );
   }

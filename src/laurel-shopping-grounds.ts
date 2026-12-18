@@ -130,17 +130,17 @@ function bays(
   v: number,
   count: number,
   side: number,
-  access: number | boolean,
+  access?: boolean,
 ) {
-  const l = side > 0 ? u : (u as number) - stallDepth,
-    r = side < 0 ? u : (u as number) + stallDepth;
+  const l = side > 0 ? u : u - stallDepth,
+    r = side < 0 ? u : u + stallDepth;
   for (let i = 0; i <= count; i++) {
     const z = v + i * stallWidth;
     f.deck(l, r, z - 0.05, z + 0.05, paint, line);
     if (i < count)
       f.deck(
-        (u as number) - 0.044,
-        (u as number) + 0.044,
+        u - 0.044,
+        u + 0.044,
         z + 0.051,
         z + stallWidth - 0.051,
         paint,
@@ -151,18 +151,11 @@ function bays(
   const start = v - 5.4;
   f.deck(l, r, start, start + 0.12, paint, yellow);
   f.deck(l, r, start + 1.54, start + 1.66, paint, yellow);
-  for (let x = (l as number) + 0.4; x < (r as number) - 0.8; x += 0.84)
+  for (let x = l + 0.4; x < r - 0.8; x += 0.84)
     f.deck(x, x + 0.32, start + 0.121, start + 1.539, paint, yellow);
-  f.deck(
-    (u as number) - 0.055,
-    (u as number) + 0.055,
-    start + 1.661,
-    v - 0.051,
-    paint,
-    yellow,
-  );
+  f.deck(u - 0.055, u + 0.055, start + 1.661, v - 0.051, paint, yellow);
   for (const dir of [1, -1]) {
-    const x = (u as number) + (dir * stallDepth) / 2;
+    const x = u + (dir * stallDepth) / 2;
     f.deck(x + dir, x - dir, v - 1.88 + dir, v - 1.88 - dir, paint, "access");
   }
 }
@@ -198,8 +191,7 @@ export function shoppingGrounds(
 ) {
   entrances(road, path);
   const f = m.front;
-  for (const row of shoppingRows)
-    bays(f, ...(row! as [number, number, number, number, number | boolean]));
+  for (const row of shoppingRows) bays(f, ...row);
   for (const z of [8.14, 13.89])
     f.deck(-4.65, 6.41, z, z + 0.17, paint, yellow);
   for (let x = -4.41; x < 6; x += 0.99)

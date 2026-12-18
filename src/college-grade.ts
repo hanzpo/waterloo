@@ -42,6 +42,7 @@ export function collegeGrade(x: number, z: number) {
   )
     return gridHeight(x, z, resurrectionX, resurrectionRows);
   if (collegeSite(x, z)) return gridHeight(x, z, collegeX, collegeRows);
+  return undefined;
 }
 
 function gridHeight(

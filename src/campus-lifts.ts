@@ -57,12 +57,14 @@ export function installCampusLifts(
     cars,
     moving() {
       for (const car of shafts) if (car.moving) return car;
+      return undefined;
     },
     watch(peers: Peer[], dt: number) {
       for (const car of shafts) car.watch(peers, dt);
     },
     at(player: Player) {
       for (const car of shafts) if (car.at(player)) return car;
+      return undefined;
     },
   };
 }

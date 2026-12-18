@@ -502,6 +502,7 @@ function convexPanel(points: number[][]) {
   ];
   if (turns.every((t) => t > 0)) return points;
   if (turns.every((t) => t < 0)) return [a, d, c, b];
+  return undefined;
 }
 
 // The survey includes sections which are level for many panels, in

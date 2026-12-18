@@ -212,6 +212,7 @@ export function skyY(x: number, z: number, h: number) {
   // Only the actual glass perimeter supports a player at bridge height.
   // The hillside, tracks and paths below keep their separate surfaces.
   if (Math.abs(h - deck) < 1.25 && onPlan(x, z, outline)) return deck;
+  return undefined;
 }
 export function skyLocation(x: number, z: number, h: number) {
   if (skyY(x, z, h) === undefined) return "";

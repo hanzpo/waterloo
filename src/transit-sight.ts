@@ -52,10 +52,10 @@ export function ceiling(
   else return Infinity;
   let maximum = Infinity;
   for (let d = -14; d < reach + 14; d += 0.5) {
-    const level = deck(x + sin * d, z + cos * d, 10);
-    if (level! > y + 1.6) {
+    const level = deck(x + sin * d, z + cos * d, 10)!;
+    if (level > y + 1.6) {
       const gap = Math.max(0, -d, d - reach);
-      maximum = Math.min(maximum, level! - y - 1.4 + 0.031 * gap * gap);
+      maximum = Math.min(maximum, level - y - 1.4 + 0.031 * gap * gap);
     }
   }
   return maximum;

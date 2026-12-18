@@ -2,7 +2,7 @@ import type { Walls } from "./motion.ts";
 import { flight, stairEdges } from "./levels.ts";
 import { onPlan } from "./plan.ts";
 import { planWalls, stairHeight } from "./plan-walk.ts";
-import { roomSeats } from "./room-seats.ts";
+import { roomSeats, type SeatChair } from "./room-seats.ts";
 import {
   rooms,
   entries,
@@ -16,9 +16,7 @@ import { layers } from "./lecture-walls.ts";
 export const lectureLevels = outline.slice(0, 3).map(([y]) => y);
 const [basement, concourse, upstairs] = lectureLevels;
 const foyer = outline[3][0];
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const entry = (x: number, z: number) =>
   x >= 28 && x <= 74.611 && z >= 270.942 && z <= 310.17;
 const unit = (d: number) => Math.max(0, Math.min(1, d));
@@ -51,6 +49,7 @@ function theatre(x: number, z: number) {
     if (inside(x, z, 6)) return "124";
     if (inside(x, z, 7)) return "105";
   }
+  return undefined;
 }
 function rake(id: string, x: number, z: number) {
   if (id === "116" && x >= 70.462 && z >= 287.031) return basement;
@@ -77,6 +76,7 @@ export function lectureLevel(x: number, z: number, h: number = 0) {
   if (h < -0.37 && inside(x, z, 0)) return basement;
   if (inside(x, z, 3)) return foyer;
   if (inside(x, z, 1)) return concourse;
+  return undefined;
 }
 
 export function lectureLocation(x: number, z: number, h: number) {
@@ -104,7 +104,7 @@ const flatSeats = roomSeats(
 );
 const banks = new Map<
   string,
-  { row: number[][]; seat: ReturnType<typeof roomSeats> }
+  { row: SeatChair[]; seat: ReturnType<typeof roomSeats> }
 >();
 for (const [id, w, n, , e, s] of rooms.slice(5)) {
   const row = aisleSeats.filter(

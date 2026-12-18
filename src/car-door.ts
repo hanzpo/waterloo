@@ -13,7 +13,7 @@ export function mountDoor(hull: T.Object3D, cabin: T.Object3D) {
   const { rear, belt, pull } = pivot.userData as {
     rear: number;
     belt: number;
-    pull: number[];
+    pull: [number, number, number];
   };
   return {
     pivot,

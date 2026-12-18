@@ -207,6 +207,7 @@ function wholeArea(x: number, z: number, height: number): Height {
     return healthHeight(x, z, height);
   if (x >= 28 && x < 87 && z < -56.78 && z > -147)
     return mathHeight(x, z, height);
+  return undefined;
 }
 
 // The raised cycleway crosses the Athletic Complex and King Street

@@ -62,7 +62,7 @@ function ercDirectory(b: Build) {
     [98.228, -284.619, 0, "Solar Thermal Research Lab"],
     [95.408, -282.201, Math.PI, "Fuel Cell and Green Energy Lab"],
     [88.182, -272.105, Math.PI / 2, "Surface Optics Lab"],
-  ] as [number, number, number, string][])
+  ] satisfies [number, number, number, string][])
     b.sign(x, height, z, 1.46, 0.251, angle, title, "#293435", "#f5f1df");
 }
 

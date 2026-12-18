@@ -1,6 +1,5 @@
 import type { Reader } from "./types.ts";
 import type { Build } from "./build.ts";
-import type { World } from "./world.ts";
 import type { railLine } from "./rail.ts";
 import { eastGrade } from "./east-grade.ts";
 import * as T from "three";
@@ -55,7 +54,7 @@ function routeDiagram(side: number, index: number) {
 
 export function station(
   b: Build,
-  world: World | Build,
+  world: Build,
   lines: ReturnType<typeof railLine>[],
   paths: [string, number[][]][] = [],
   city = false,
@@ -107,7 +106,7 @@ export function station(
         for (const [name, x] of [
           ["ion", w * 0.092],
           ["GRT", w * 0.91],
-        ] as [string, number][]) {
+        ] satisfies [string, number][]) {
           g.strokeText(name, x, 69, 123);
           g.fillStyle = "#0064a8";
           g.fillText(name, x, 69, 123);
@@ -172,7 +171,7 @@ export function station(
     [60.837, 60.837, 0.068],
     [64.935, 65.421, 0.312, true],
     [70.871, 70.871, 0.144, true],
-  ] as [number, number, number, boolean?][])
+  ] satisfies [number, number, number, boolean?][])
     platform.add(point(from), point(to), r, !low);
   for (const u of [20.117, 24.167])
     platform.add(point(u, -1.036), point(u, 1.036), 0.031);
@@ -203,9 +202,9 @@ export function station(
     b.tube([x, 0.88, -81.17], [x, 0.88, -81.96], 0.054, metal);
     b.walls.below(0.91).add([x, -81.17], [x, -81.96], 0.036, false);
   }
-  approach(b, world as Build, lines, paths);
+  approach(b, world, lines, paths);
   uptownWalls(world);
-  busPlatforms(world as Build);
+  busPlatforms(world);
   return farePads(b, city ? allReaders : southReaders);
 }
 
@@ -326,8 +325,8 @@ function approach(
   // Leave breaks for the Ring Road steps and the lower E5 approach.
   const fence = (line: number[][], brace = false) => {
     for (let j = 1; j < line.length; j++) {
-      const a = line[j - 1]!,
-        c = line[j]!,
+      const a = line[j - 1],
+        c = line[j],
         y = a[2] ?? eastGrade(a[0], a[1]) ?? 0,
         h = c[2] ?? eastGrade(c[0], c[1]) ?? 0;
       const length = Math.hypot(c[0] - a[0], c[1] - a[1]);

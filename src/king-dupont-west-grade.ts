@@ -25,6 +25,7 @@ export function kingDupontWestLevel(x: number, z: number) {
     return steps(towerSteps.king, r + 14.91);
   if (Math.abs(r + 17.23) < towerSteps.width / 2)
     return steps(towerSteps.dupont, s - 882.17);
+  return undefined;
 }
 
 export const bistro = {
@@ -54,4 +55,5 @@ export function kingDupontWestSeatNear(x: number, z: number, y: number) {
       angle: westFronts.angle + (side === 1 ? Math.PI : 0),
     };
   }
+  return undefined;
 }

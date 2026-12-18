@@ -39,6 +39,7 @@ function covers(x: number, z: number) {
 function towerRoom(u: number, v: number) {
   for (const [name, points] of rooms)
     if (onPlan(u, v, points as number[][])) return name;
+  return undefined;
 }
 
 export function towerLevel(x: number, z: number) {
@@ -52,6 +53,7 @@ export function towerLevel(x: number, z: number) {
       : (v - start) / (end - start);
     return a + (b - a) * t;
   }
+  return undefined;
 }
 
 export function towerLocation(x: number, z: number, y: number) {

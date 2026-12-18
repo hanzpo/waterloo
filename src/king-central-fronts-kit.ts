@@ -54,24 +54,21 @@ export function shell(
   return sides;
 }
 
-export function deck(
-  g: FrontageMesh,
-  [height, points]: (number | number[][])[],
-) {
+export function deck(g: FrontageMesh, [height, points]: [number, number[][]]) {
   g.cap(
-    (points as number[][]).map(([r, s]: number[]) => point(r, s)),
-    height as number,
+    points.map(([r, s]) => point(r, s)),
+    height,
     "lot",
   );
 }
 
 export function apron(
   sheet: GroundSheet,
-  [height, points]: (number | number[][])[],
+  [height, points]: [number, number[][]],
 ) {
   sheet.polygon(
-    (points as number[][]).map(([r, s]: number[]) => point(r, s)),
-    height as number,
+    points.map(([r, s]) => point(r, s)),
+    height,
   );
 }
 

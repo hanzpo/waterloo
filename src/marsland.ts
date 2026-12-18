@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import { axes, onPlan } from "./plan.ts";
 
 const site = axes(1154.93, 1309.89, 0.071);
@@ -26,6 +27,7 @@ export function marslandLevel(x: number, z: number) {
     if (Math.abs(u + 7.582 + 2.731 * run) < 1.134) return deck - rise * run;
   }
   if (onPlan(u, v, outline)) return deck;
+  return undefined;
 }
 
 export function marslandName(x: number, z: number) {
@@ -34,6 +36,7 @@ export function marslandName(x: number, z: number) {
   if (u > -41 && u < -11.1 && v > -20 && v < 8.3)
     return "Waterloo Memorial Park";
   if (onPlan(u, v, outline)) return "Marsland Centre";
+  return undefined;
 }
 
 export const memorialFlags = [
@@ -86,7 +89,7 @@ export function marslandSeatNear(x: number, z: number, y: number) {
   return closest;
 }
 
-export const marslandShrubs = [
+export const marslandShrubs: ParkedPose[] = [
   [2.644, 0.856, 0.39, deck + 0.5],
   [12.113, 0.898, 0.41, deck + 0.5],
   [20.454, 0.912, 0.4, deck + 0.5],

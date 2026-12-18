@@ -1,5 +1,6 @@
 import type { MeshStandardMaterial, Group } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
+import { need } from "./door-fields.ts";
 import { Build, textures as t } from "./build.ts";
 import { exitBar, hingedLeaves, hinges, pull, rail } from "./door-joinery.ts";
 import {
@@ -19,9 +20,9 @@ let exterior: MeshStandardMaterial;
 // The Flex doors have dark narrow stiles, a clear fanlight and removable
 // centre mullion. The lounge and dentist use pale enamel. Separate the
 // full-height glazing in these bays from the divided 0502 corridor lights.
-function lowerEntrance(pivot: Group, d: Door) {
+function lowerEntrance(pivot: Group, d: DoorWith<"clear" | "name">) {
   const flex = d.name === "0131";
-  const health = d.name!.startsWith("0132");
+  const health = d.name.startsWith("0132");
   const clinic = d.name === "0108";
   const colour = flex || health ? 0x242425 : 0xe3e2dd;
   const glass = t.insideGlass;
@@ -67,11 +68,11 @@ const studyLight = panelSection(0.524, 0.812, 0.505, 0.873);
 
 // The doorway body ends at the soffit of the masonry lintel. Keep the
 // glazing recessed in the leaf and the backing out of the vision panel.
-function upperEntrance(pivot: Group, d: Door) {
-  const stair = ["1519", "2508", "3505"].includes(d.name!);
+function upperEntrance(pivot: Group, d: DoorWith<"clear" | "name" | "swing">) {
+  const stair = ["1519", "2508", "3505"].includes(d.name);
   const room =
-    /^213[2-6]$/.test(d.name!) ||
-    ["3221", "3223", "3229", "3231", "3233"].includes(d.name!);
+    /^213[2-6]$/.test(d.name) ||
+    ["3221", "3223", "3229", "3231", "3233"].includes(d.name);
   const club = d.name === "2139";
   const high = 2.121,
     colour =
@@ -88,7 +89,7 @@ function upperEntrance(pivot: Group, d: Door) {
   return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const x = -side * w * 0.5;
     const latch = -side * (w - 0.074);
-    const face = d.swing!;
+    const face = d.swing;
     const b = new Build(Infinity);
     if (d.name === "3202") {
       const glass = fullLight(side, w, high, {
@@ -203,11 +204,11 @@ function upperEntrance(pivot: Group, d: Door) {
   });
 }
 
-export function studentEntrance(pivot: Group, d: Door) {
+export function studentEntrance(pivot: Group, d: DoorWith<"clear">) {
   if (d.internal && (d.name === "1519" || (d.y > 3 && d.name !== "Red South")))
-    return upperEntrance(pivot, d);
-  if (d.y < -1 && d.internal && /^01/.test(d.name!))
-    return lowerEntrance(pivot, d);
+    return upperEntrance(pivot, need(d, "name", "swing"));
+  if (d.y < -1 && d.internal && d.name?.startsWith("01"))
+    return lowerEntrance(pivot, need(d, "name"));
   const mpr = d.internal && !d.name;
   const bike = d.y < -1.73;
   const old =

@@ -1,3 +1,4 @@
+import type { Frame } from "./plan.ts";
 import { axes } from "./plan.ts";
 import { parkGrade } from "./park-grade.ts";
 
@@ -39,7 +40,15 @@ const tables = [
   [846.54,794.082,-0.117], [854.321,795.046,-1.43],
   [854.432,809.754,0.15], [860.971,799.762,0.144],
   [973.506,987.365,-0.394],
-].map(([x, z, a], i) => ({ x, z, i, frame: axes(x, z, a), seats: [] as PicnicSeat[] }));
+].map(
+  ([x, z, a], i): {
+    x: number;
+    z: number;
+    i: number;
+    frame: Frame;
+    seats: PicnicSeat[];
+  } => ({ x, z, i, frame: axes(x, z, a), seats: [] }),
+);
 
 function tableSeat(x: number, z: number, y: number) {
   for (const table of tables) {
@@ -66,6 +75,7 @@ function tableSeat(x: number, z: number, y: number) {
     }
     if (Math.abs(y - seats[slot].approach[2]) < 0.25) return seats[slot];
   }
+  return undefined;
 }
 
 export function picnicSeatNear(x: number, z: number, y: number) {
@@ -78,4 +88,5 @@ export function picnicSeatNear(x: number, z: number, y: number) {
     if (Math.abs(y - h) < 0.28 && (x - a) ** 2 + (z - b) ** 2 < 0.49 ** 2)
       return seat;
   }
+  return undefined;
 }

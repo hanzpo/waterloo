@@ -1,5 +1,5 @@
 import type { Material } from "three";
-import type { Door } from "./types.ts";
+import type { Door, DoorWith } from "./types.ts";
 import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 
@@ -177,7 +177,11 @@ export function glazedLeaf(
 
 // One latch-side vision light and a full-width crash bar. Orient the
 // light on the left as seen from DC and on the right outside Stair 3.
-export function engineeringStairDoor(leaf: Build, d: Door, w: number) {
+export function engineeringStairDoor(
+  leaf: Build,
+  d: DoorWith<"name">,
+  w: number,
+) {
   const third = d.name === "Stair 3",
     dc = d.name === "Davis 2",
     finish = d.floor ? 0xe2d9ca : third ? 0x534e4d : 0x8b8982;
@@ -238,7 +242,7 @@ export function engineeringStairDoor(leaf: Build, d: Door, w: number) {
       0.308,
       0.096,
       0,
-      d.name!.toUpperCase(),
+      d.name.toUpperCase(),
       "#e2d9ca",
       "#171919",
     );

@@ -1,5 +1,5 @@
 import type { Frontage, FrontageMesh } from "./king-student-mesh.ts";
-import type { CityTile, Detail, Edge, GroundSheet } from "./types.ts";
+import type { CityTile, Detail, Edge, GroundSheet, Point } from "./types.ts";
 import type { Object3D } from "three";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.ts";
@@ -50,7 +50,7 @@ const images = {
   stone: [13, 28, 5, 4],
 };
 
-const tower = [
+const tower: Point[] = [
   [29.38, 17.45],
   [29.38, 9.8],
   [30.08, 9.8],
@@ -79,8 +79,8 @@ const tower = [
   [13.08, 17.45],
 ];
 
-const face = (mesh: FrontageMesh, a: number[], b: number[]) =>
-  mesh.face(point(...(a as [number])), point(...(b as [number])));
+const face = (mesh: FrontageMesh, a: Point, b: Point) =>
+  mesh.face(point(...a), point(...b));
 const roomSkins = [
   "room0",
   "room1",
@@ -95,7 +95,7 @@ const tones = [0xfbf9f7, 0xfbfafa, 0xffffff, 0xfbf8f4, 0xfffcf6];
 
 function elevations(
   mesh: FrontageMesh,
-  ring: number[][],
+  ring: Point[],
   draw: (f: Frontage, b: number, i: number) => void,
 ) {
   ring.forEach((a, i) => {
@@ -189,17 +189,17 @@ function guestrooms(mesh: FrontageMesh) {
     if (side === 2) f.panel(0.24, w - 0.24, 25.18, 29.65, "hotel", 0.053);
     if (side === 1 || side === 3) f.panel(0, w, 28.205, 29.885, "pier");
   });
-  const cutback = [
+  const cutback: Point[] = [
     [25.305, 17.45],
     [25.305, 13.625],
     [29.38, 13.625],
   ];
   mesh.cap(
-    [...cutback, ...tower.slice(1)].map((p) => point(...(p as [number]))),
+    [...cutback, ...tower.slice(1)].map((p) => point(...p)),
     27.67,
   );
   mesh.cap(
-    [...cutback, tower[0]].map((p) => point(...(p as [number]))),
+    [...cutback, tower[0]].map((p) => point(...p)),
     23.71,
     "stone",
   );
@@ -265,8 +265,8 @@ function guestrooms(mesh: FrontageMesh) {
 }
 
 function apron(mesh: FrontageMesh, fine: FrontageMesh) {
-  const corner = [35.18, 11.64],
-    end = [29.38, -3.5];
+  const corner: Point = [35.18, 11.64],
+    end: Point = [29.38, -3.5];
   const lobby = face(mesh, corner, end);
   const w = lobby.length;
   const front = [0.67, 3.52, 4.11, 6.85, 7.53, 11.57];
@@ -297,7 +297,7 @@ function apron(mesh: FrontageMesh, fine: FrontageMesh) {
   returnWall.panel(0, returnWall.length, 4.58, 5.57, "granite");
   returnWall.panel(0, returnWall.length, 5.57, 5.73, "brushed");
   mesh.cap(
-    [[29.38, 13.92], corner, end].map((p) => point(...(p as [number]))),
+    ([[29.38, 13.92], corner, end] satisfies Point[]).map((p) => point(...p)),
     5.73,
   );
 
@@ -318,13 +318,13 @@ function apron(mesh: FrontageMesh, fine: FrontageMesh) {
 
   const blade = face(mesh, [43.78, 1.73], [42.8, -0.93]);
   const pier = (u: number, v: number) => blade.point(u, v);
-  const foot = [
+  const foot: Point[] = [
     [0.72, 0.5],
     [2.14, 0.5],
     [2.14, -0.5],
     [0.72, -0.5],
   ];
-  const crown = [
+  const crown: Point[] = [
     [0.11, 0.73],
     [2.74, 0.73],
     [2.74, -0.73],
@@ -333,17 +333,17 @@ function apron(mesh: FrontageMesh, fine: FrontageMesh) {
   for (let i = 0; i < 4; ++i) {
     const j = (i + 1) % 4;
     mesh.quad(
-      pier(...(foot[i] as [number, number])),
-      pier(...(foot[j] as [number, number])),
-      pier(...(crown[j] as [number, number])),
-      pier(...(crown[i] as [number, number])),
+      pier(...foot[i]),
+      pier(...foot[j]),
+      pier(...crown[j]),
+      pier(...crown[i]),
       0.06,
       4.96,
       i % 2 ? "brushed" : "pillar",
     );
   }
   mesh.cap(
-    crown.map((p) => pier(...(p as [number, number]))),
+    crown.map((p) => pier(...p)),
     4.96,
     "brushed",
   );
@@ -377,10 +377,10 @@ function finePanel(
 }
 
 function conference(mesh: FrontageMesh) {
-  const end = [29.38, -3.5],
-    far = [24.44, -18.33],
-    corner = [4.13, -18.33];
-  const returnAt = [4.13, -4.31];
+  const end: Point = [29.38, -3.5],
+    far: Point = [24.44, -18.33],
+    corner: Point = [4.13, -18.33];
+  const returnAt: Point = [4.13, -4.31];
   const front = face(mesh, end, far);
   const w = front.length;
   front.panel(0, 1.06, -0.43, 8.13, "block");
@@ -419,15 +419,17 @@ function conference(mesh: FrontageMesh) {
     f.panel(f.length, 0, 8.91, 9.76, 0x9c9486);
   }
   mesh.cap(
-    [
-      end,
-      far,
-      corner,
-      [4.13, -7.62],
-      [13.03, -7.62],
-      [13.03, -5.7],
-      [29.38, -5.7],
-    ].map((p) => point(...(p as [number]))),
+    (
+      [
+        end,
+        far,
+        corner,
+        [4.13, -7.62],
+        [13.03, -7.62],
+        [13.03, -5.7],
+        [29.38, -5.7],
+      ] satisfies Point[]
+    ).map((p) => point(...p)),
     8.91,
   );
 }

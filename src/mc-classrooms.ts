@@ -1,5 +1,5 @@
 import type { AisleSeat } from "./types.ts";
-import type { FlatRoom, LabRoom, McRoom, McSeat, RunRoom } from "./mc-room.ts";
+import type { FlatRoom, McRoom, McSeat, RunRoom } from "./mc-room.ts";
 import type { Theatre } from "./mc-raked-floor.ts";
 
 import type { centralLabs } from "./mc-lab-floor.ts";
@@ -247,16 +247,17 @@ export function classAt(x: number, z: number, y: number) {
       if (u >= l && u <= r && v >= n && v <= s) return room;
     }
   }
+  return undefined;
 }
 
 export function roomSeats(room: McRoom | Theatre) {
   if (room.tiered) return theatreSeats(room);
-  if (room.runs) return upperClassSeats(room as RunRoom);
+  if (room.runs) return upperClassSeats(room);
   if (room.table || room.benches) return seminarSeats(room);
-  if (room.desks) return labSeats(room as LabRoom);
+  if (room.desks) return labSeats(room);
   const seats: McSeat[] = [];
-  for (const [r, v] of (room as FlatRoom).rows.entries()) {
-    for (const [i, [a, b, n]] of room.banks!.entries()) {
+  for (const [r, v] of room.rows.entries()) {
+    for (const [i, [a, b, n]] of room.banks.entries()) {
       for (let j = 0; j < n; j++) {
         if (
           room.free?.some(
@@ -265,7 +266,7 @@ export function roomSeats(room: McRoom | Theatre) {
         )
           continue;
         const u = a + ((b - a) * (j + 0.5)) / n;
-        const [x, z] = room.frame.point(u, v + room.chair!);
+        const [x, z] = room.frame.point(u, v + room.chair);
         const seat: McSeat = {
           id: "MC/" + room.number + "/" + r + "/" + i + "/" + j,
           x,
@@ -273,11 +274,11 @@ export function roomSeats(room: McRoom | Theatre) {
           y: room.y + 0.467,
           angle: room.frame.angle + Math.PI,
           u,
-          v: v + room.chair!,
+          v: v + room.chair,
         };
         if (j === 0 || j === n - 1) {
           const side = j === 0 ? a - 0.539 : b + 0.539;
-          seat.approach = [...room.frame.point(side, seat.v!), room.y];
+          seat.approach = [...room.frame.point(side, seat.v), room.y];
         }
         seats.push(seat);
       }

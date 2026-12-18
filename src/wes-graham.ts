@@ -291,8 +291,8 @@ function mechanical(m: FrontageMesh) {
       [west, back],
       [west, front],
     ],
-  ]) {
-    const edge = m.face(point(...(a as [number])), point(...(b as [number])));
+  ] satisfies [number, number][][]) {
+    const edge = m.face(point(...a), point(...b));
     m.quad(
       edge.point(0.26, -0.26),
       edge.point(0),
