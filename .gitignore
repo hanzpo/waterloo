@@ -1,8 +1,10 @@
 node_modules/
 dist/
 .refs/
+scripts/basketball/.replays/
 .cloudflare/
 .wrangler/
+.vite/
 .playwright-cli/
 .DS_Store
 .env*

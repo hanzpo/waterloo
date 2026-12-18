@@ -1,6 +1,6 @@
 """Build outer neighbourhood walks, Lime stops and drivable bays from the city tiles.
 
-Run with Shapely 2 from the project root, then run node scripts/parking-bays.mjs.
+Run with Shapely 2 from the project root, then run node scripts/parking-bays.ts.
 Each feature has a single owner tile, even if it crosses the tile boundary.
 """
 import argparse
@@ -17,7 +17,7 @@ CITY = Path("public/city")
 OUTPUT = Path("src/city-population.json")
 SIZE, WIDTHS = json.loads(subprocess.check_output([
     "node", "--input-type=module", "-e",
-    'import {tileSize,roadWidths} from "./src/city-plan.js";console.log(JSON.stringify([tileSize,roadWidths]))',
+    'import {tileSize,roadWidths} from "./src/city-plan.ts";console.log(JSON.stringify([tileSize,roadWidths]))',
 ]))
 SCALE = 8  # Exactly representable in the GPU instance and contact shadow matrices.
 

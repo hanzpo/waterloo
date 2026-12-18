@@ -1,0 +1,366 @@
+import type { Point } from "./types.ts";
+import { galleryGround } from "./clay-glass-floor.ts";
+import { seagramName, seagramHeight } from "./seagram-east.ts";
+import { memorialHeight } from "./memorial-complex-grade.ts";
+import { perimeterLevel } from "./perimeter-floor.ts";
+import { parkBallast, parkTable } from "./park-rail.ts";
+import { schoolLevel } from "./park-schoolhouse.ts";
+import { visitorSurface } from "./visitor-station-grade.ts";
+import { workshopLevel } from "./park-workshop.ts";
+import land from "./park-land.json" with { type: "json" };
+import { bauerLevel } from "./bauer-grade.ts";
+import { southParkStations } from "./south-grade.ts";
+import { axes } from "./plan.ts";
+
+// X, Z in centimetres and height in millimetres. Vertices run in 24 m
+// squares. Each integer is a difference from the same column on the
+// preceding row. Indices restart at zero for each surface. The lawn
+// follows the exact perimeter vertices, including centimetre rounding.
+function unpack(
+  rows: number[],
+  ArrayType: Int32ArrayConstructor | Uint16ArrayConstructor,
+) {
+  const values = new ArrayType(rows.length);
+  for (let i = 0; i < rows.length; i++)
+    values[i] = rows[i] + (i < 3 ? 0 : values[i - 3]);
+  return values;
+}
+export const parkBoundary = land.boundary;
+const eastEdge = Math.max(...parkBoundary.map(([x]) => x));
+export function joinSouthPark(cut: number[][]) {
+  // Keep a single hole in the campus lawn. Earcut cannot reliably
+  // triangulate two holes sharing a 405 metre edge behind Lot A.
+  const [x, z] = parkBoundary[1];
+  const seam = cut.findIndex(([a, b]: number[]) => a === x && b === z) + 1;
+  const { points } = parkTerrain();
+  return [
+    ...cut.slice(0, seam),
+    ...land.lawn.map((id) => {
+      const [u, v] = points[id];
+      return [Math.fround(u), Math.fround(v)];
+    }),
+    ...cut.slice(seam),
+  ];
+}
+
+function contains(loop: number[][], x: number, z: number) {
+  let inside = false;
+  for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+    const [a, b] = loop[i],
+      [u, v] = loop[j];
+    if (b > z !== v > z && x < a + ((z - b) * (u - a)) / (v - b))
+      inside = !inside;
+  }
+  return inside;
+}
+export function parkArea(x: number, z: number) {
+  return (
+    z >= 550 &&
+    x >= -127 &&
+    x <= eastEdge &&
+    z <= 1350 &&
+    contains(parkBoundary, x, z)
+  );
+}
+export function inWaterlooPark(x: number, z: number) {
+  return (
+    z >= 550 && x >= -118 && x <= 1119 && z <= 1311 && contains(land.core, x, z)
+  );
+}
+export function parkName(x: number, z: number) {
+  const seagram = seagramName(x, z);
+  if (seagram) return seagram;
+  if (x > 875 && x < 1051 && z > 487 && z < 644)
+    return "University Stadium · Knight-Newbrough Field";
+  if (
+    (x > 841 && x < 875 && z > 532 && z < 650) ||
+    (x > 841 && x < 965 && z >= 650 && z < 701)
+  )
+    return "Waterloo Tennis Club";
+  if (!inWaterlooPark(x, z)) return;
+  if (x > 926 && x < 1064 && z > 725 && z < 864)
+    return "Waterloo Park · Cricket";
+  if (x > 723 && x < 768 && z > 833 && z < 887)
+    return "Waterloo Park · Eby Farm Playground";
+  if (x > 742 && x < 773 && z > 888 && z < 918)
+    return "Waterloo Park · Picnic Orchard";
+  if (x > 982 && z > 1130 && z < 1192) return "Waterloo Park · Grist Mill";
+  if (x > 810 && z > 1091 && z < 1195) return "Perimeter Institute";
+  if (x > 968 && x < 980 && z > 983 && z < 994) return "East gazebo";
+  if (x > 870 && x < 901 && z > 827 && z < 854)
+    return workshopLevel(x, z) === undefined
+      ? "Eby Farmhouse"
+      : "Waterloo Potters’ Workshop";
+  if (x > 825 && x < 839 && z > 891 && z < 905) return "Log schoolhouse";
+  if (x > 834 && x < 867 && z > 750 && z < 812)
+    return z > 775 ? "Cookhouse A" : "Cookhouse B";
+  if (x > 237 && x < 318 && z > 775 && z < 861)
+    return "Waterloo Park · Hilltop";
+  if (x > 600 && z > 945 && z < 1188) return "Waterloo Park · Silver Lake";
+  if (x > 936 && x < 993 && z > 895 && z < 949)
+    return "Waterloo Park · Victorian Gardens";
+  if (x > 443 && x < 467 && z > 902 && z < 953)
+    return "Waterloo Park · Harvest Tables";
+  if (x > 526 && x < 575 && z > 907 && z < 990)
+    return "Waterloo Park · Bauer Lot";
+  if (x > 467 && x < 516 && z > 892 && z < 922)
+    return "Waterloo Park · Splash pad";
+  if (x > 476 && x < 516 && z >= 922 && z < 967)
+    return "Waterloo Park · Skatepark";
+  if (x > 521 && x < 565 && z > 882 && z < 905)
+    return "Waterloo Park · Basketball";
+  if (x > 47 && x < 138 && z > 680 && z < 800)
+    return "Waterloo Park · West Field";
+  if (x > 155 && x < 172 && z > 868 && z < 886)
+    return "Waterloo Park · West Gazebo";
+  if (x > 416 && x < 496 && z > 807 && z < 885 && z > 0.51 * x + 576)
+    return "Waterloo Park · Diamond 1";
+  if (x > 459 && x < 543 && z > 746 && z < 825)
+    return "Waterloo Park · Diamond 2";
+  if (x > 669 && x < 765 && z > 617 && z < 699 && z > 0.61 * x + 181)
+    return "Waterloo Park · Diamond 3";
+  if (x > 732 && x < 816 && z > 573 && z < 654)
+    return "Waterloo Park · Diamond 4";
+  if (x > 466 && x < 760 && z < 960 && x > 0.24 * z + 421 && x < 0.24 * z + 505)
+    return "Waterloo Park · Laurel Trail";
+  return x > 0.24 * z + 471 ? "Waterloo Park East" : "Waterloo Park West";
+}
+
+function tieRow(x: number) {
+  let i = 1;
+  while (southParkStations[i][0] < x) i++;
+  const [a, b] = southParkStations[i - 1],
+    [u, v] = southParkStations[i];
+  return b + ((v - b) * (x - a)) / (u - a);
+}
+
+const cell = 16;
+const key = (x: number, z: number) =>
+  128 * Math.floor(x / cell) + Math.floor(z / cell);
+let terrain: {
+  points: number[][];
+  cells: Map<number, number[]>;
+  faces: Record<string, Uint16Array | Int32Array>;
+};
+export function parkTerrain() {
+  if (terrain) return terrain;
+  const vertices = unpack(land.points, Int32Array);
+  const points: number[][] = new Array(vertices.length / 3);
+  for (let i = 0; i < vertices.length; i += 3) {
+    const x = vertices[i] / 100,
+      z = vertices[i + 1] / 100;
+    points[i / 3] = [
+      x,
+      z,
+      z === 635 && x >= -9.37 && x <= 396
+        ? tieRow(x)
+        : galleryGround(x, z, vertices[i + 2] / 1000),
+    ];
+  }
+  const cells = new Map<number, number[]>(),
+    faces: Record<string, Uint16Array | Int32Array> = {};
+  for (const [kind, indices] of Object.entries(land.faces)) {
+    const row = visitorSurface(kind, points, unpack(indices, Uint16Array));
+    faces[kind] = row;
+    for (let j = 0; j < row.length; j += 3) {
+      const i = row[j],
+        k = row[j + 1],
+        m = row[j + 2];
+      const [a, b] = points[i],
+        [x, z] = points[k],
+        [u, v] = points[m];
+      const left = Math.floor(Math.min(a, x, u) / cell),
+        right = Math.floor(Math.max(a, x, u) / cell);
+      const top = Math.floor(Math.min(b, z, v) / cell),
+        bottom = Math.floor(Math.max(b, z, v) / cell);
+      for (let s = left; s <= right; s++)
+        for (let t = top; t <= bottom; t++) {
+          const id = s * 128 + t;
+          let list = cells.get(id);
+          if (!list) cells.set(id, (list = []));
+          list.push(i, k, m);
+        }
+    }
+  }
+  return (terrain = { points, cells, faces });
+}
+// One triangulation for all pavement, water and fields. Use the exact
+// same planes for walkers, wheels, posts and the streamed city margins.
+export function parkGrade(x: number, z: number) {
+  if (z < 550 || x < -127 || x > eastEdge || z > 1350) return;
+  const { cells, points } = parkTerrain();
+  const row = cells.get(key(x, z));
+  if (!row) return;
+  for (let j = 0; j < row.length; j += 3) {
+    const [a, b, h] = points[row[j]],
+      [u, v, y] = points[row[j + 1]],
+      [s, t, w] = points[row[j + 2]];
+    const d = (u - a) * (t - b) - (v - b) * (s - a);
+    const p = (x - a) * (t - b) - (z - b) * (s - a);
+    if (p < -1e-7 || p > d + 1e-7) continue;
+    const q = (u - a) * (z - b) - (x - a) * (v - b);
+    if (q >= -1e-7 && p + q <= d + 1e-7)
+      return h + ((y - h) * p + (w - h) * q) / d;
+  }
+  return undefined;
+}
+
+export const parkBridges = [
+  // [abutments, clear outside width, deck level]
+  [[260.3, 670.16], [262.91, 690.56], 2.47, -6.035],
+  [[400.94, 706.89], [416.23, 696.32], 2.34, -7.907],
+  [[589.84, 922.33], [615.27, 926.44], 2.46, -8.244],
+  [[735.47, 1009.42], [748.63, 1043.95], 4.53, -7.915],
+  [[741.78, 1007.01], [754.94, 1041.54], 4.31, -7.915],
+  [[997.29, 1170.93], [1033.98, 1172.13], 3.43, -8.101],
+] satisfies [Point, Point, number, number][];
+// prettier-ignore
+export const boardwalks = [
+ [[769.25,1052.46],[782.06,1046.46],[795.23,1047.03],[807.6,1049.72],[813.12,1056.42],[818.12,1057.72],[832.51,1054.26],[837.6,1055.63],[849.92,1061.53],[858.79,1070.18],[862.79,1086.55]],
+ [[919.32,1099.65],[928.21,1095.61],[934.46,1096.04],[943.41,1098.7],[950.07,1101.86],[953.06,1107.57],[953.51,1113.02],[957.34,1117.53],[966.32,1121.52],[974.06,1130.36],[978.96,1141.21],[975.25,1152.78]]
+];
+export const boardwalkY = -8.136,
+  boardwalkWidth = 2.19;
+export const shoreY = -8.753;
+export const shoreLookouts = [
+  [789.4, 969, -0.138, 2.4, 1.96],
+  [814.39, 976.16, -0.441, 3.35, 1.96],
+  [948.33, 993.36, -0.226, 3.37, 3.26],
+].map(([x, z, a, radius, depth]) => ({ x, radius, depth, ...axes(x, z, a) }));
+function onDeck(
+  x: number,
+  z: number,
+  [a, b]: number[],
+  [u, v]: number[],
+  r: number,
+) {
+  const dx = u - a,
+    dz = v - b;
+  const t = Math.max(
+    0,
+    Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)),
+  );
+  return (x - a - t * dx) ** 2 + (z - b - t * dz) ** 2 <= r * r;
+}
+function stair(
+  v: number,
+  y: number,
+  first: number,
+  spacing: number,
+  drop: number,
+  n: number,
+) {
+  for (let i = 0; i < 3; i++) {
+    const d = v - first - i * spacing;
+    if (d >= 0) y -= (Math.min(n, 1 + Math.floor((d * n) / 1.41)) * drop) / n;
+  }
+  return y + 0.009;
+}
+const eastPlayWalk = [
+  [952.35, 965.699, 946.88, 964.331, -7.295, -7.096],
+  [946.88, 964.331, 944.197, 961.31, -7.096, -6.501],
+  [944.197, 961.31, 944.17, 960.743, -6.501, -6.445],
+  [944.17, 960.743, 939.62, 959.575, -6.445, -6.488],
+];
+export function parkLevel(x: number, z: number) {
+  const drive = seagramHeight(x, z);
+  if (drive !== undefined) return drive;
+  if (x > 875 && x < 1052 && z > 535 && z < 643) {
+    // Surveyed long axis of Knight-Newbrough Field. Both new
+    // grandstands rise 330 mm for each 780 mm seating row.
+    const dx = x - 956.065,
+      dz = z - 588.07,
+      u = 0.9999775551 * dx - 0.0066999499 * dz,
+      v = 0.0066999499 * dx + 0.9999775551 * dz;
+    const d = Math.abs(v) - (v < 0 ? 41.29 : 43.89);
+    if (Math.abs(u) <= (v < 0 ? 55.55 : 35.77) && d >= 0 && d < 8.7)
+      return d < 0.9 ? 0.2 : 0.53 + 0.33 * Math.floor((d - 0.9) / 0.78);
+    if (Math.abs(u) < 72.2 && v > -37.77 && v < 38.91) return 0.039;
+    if (Math.abs(u) < 78.5 && Math.abs(v) < 42) return 0.013;
+  }
+  if (z < 550 || x < -127 || x > eastEdge || z > 1350) return;
+  if (x > 526 && x < 531 && z > 1063 && z < 1084) {
+    const step = memorialHeight(x, z);
+    if (step !== undefined) return step;
+  }
+  const room = schoolLevel(x, z) ?? workshopLevel(x, z);
+  if (room !== undefined) return room;
+  const perimeter = perimeterLevel(x, z);
+  if (perimeter !== undefined) return perimeter;
+  if (x > 484 && x < 514 && z > 902 && z < 956) {
+    const level = bauerLevel(x, z, parkGrade);
+    if (level !== undefined) return level;
+  }
+  if (x > 812 && x < 823 && z > 848 && z < 861) {
+    const dx = x - 817.56,
+      dz = z - 852.45;
+    const u = 0.793047928 * dx + 0.609159243 * dz;
+    const v = 0.793047928 * dz - 0.609159243 * dx;
+    // The two stair runs reflect across the covered washroom landing.
+    const a = u + v < 1.08 ? 1.08 - v : u;
+    const b = u + v < 1.08 ? 1.08 - u : v;
+    if (b >= 2.479 && b <= 4.416 && a >= 0.602 && a < 1.55)
+      return 2.057 - 0.16 * Math.ceil((1.55 - a) / 0.316);
+    if (a - b >= 0.208 && a - b <= 2.502 && b >= -1.18 && b < 1.342)
+      return 2.057;
+    if (a >= 1.55 && a <= 4.799 && b >= 1.342 && b <= 5.4) return 2.057;
+  }
+  // The east playground ramp has a landing and a shallow return.
+  if (x > 938 && x < 953 && z > 958 && z < 967) {
+    for (const [a, b, c, d, left, right] of eastPlayWalk) {
+      if (onDeck(x, z, [a, b], [c, d], 0.6)) {
+        const dx = c - a,
+          dz = d - b;
+        const t = ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz);
+        return left + Math.max(0, Math.min(1, t)) * (right - left);
+      }
+    }
+  }
+  if (x > 750 && x < 757 && z > 846 && z < 855) {
+    // The six short steps lead to the lower play deck.
+    const c = Math.cos(-0.492),
+      s = Math.sin(-0.492);
+    const u = (x - 752.691) * c - (z - 852.031) * s;
+    const v = (x - 752.691) * s + (z - 852.031) * c;
+    if (Math.abs(u) <= 1.22 && v >= -1.26 && v < 1.25) return -4.717;
+    if (Math.abs(u) <= 0.744 && v < -1.26 && v >= -4.57)
+      return -4.84 - 0.199 * Math.floor((-v - 1.26) / 0.553);
+  }
+  if (x > 696 && x < 755 && z > 972 && z < 1074) {
+    const table = parkTable(x, z);
+    if (table !== undefined) return table;
+  }
+  if (x > 786 && x < 953 && z > 965 && z < 998) {
+    for (const deck of shoreLookouts) {
+      if (Math.abs(x - deck.x) > 5) continue;
+      const [u, v] = deck.local(x, z);
+      if (v >= -deck.depth && u * u + Math.max(0, v) ** 2 <= deck.radius ** 2)
+        return shoreY;
+    }
+  }
+  if (x >= 882 && x <= 900 && z >= 946 && z < 996) {
+    // The survey beneath the cascades is cut down for the stair nosings.
+    const a = Math.atan2(4.75, 36.8);
+    const u = (x - 889.77) * Math.cos(a) - (z - 970.1) * Math.sin(a);
+    const v = (x - 889.77) * Math.sin(a) + (z - 970.1) * Math.cos(a);
+    if (Math.abs(u) < 5.48 && v >= 4.6 && v <= 23.94)
+      return stair(v, -6.908, 6.78, 5.2, 0.615, 4);
+    if (Math.abs(u) < 2.64 && v >= -22.3 && v <= -5.35)
+      return stair(v, -6.164, -18.15, 4.78, 0.248, 2);
+  }
+  if (x >= 257 && x <= 1040 && z > 664 && z < 1176) {
+    for (const [a, b, w, y] of parkBridges) {
+      if (x < Math.min(a[0], b[0]) - w || x > Math.max(a[0], b[0]) + w)
+        continue;
+      if (onDeck(x, z, a, b, w / 2)) return y;
+    }
+    if (x >= 759 && x <= 981 && z >= 1045 && z <= 1154)
+      for (const walk of boardwalks)
+        for (let i = 1; i < walk.length; i++)
+          if (onDeck(x, z, walk[i - 1], walk[i], boardwalkWidth / 2))
+            return boardwalkY;
+  }
+  const terrain = parkGrade(x, z);
+  const bed = parkBallast(x, z);
+  return bed === undefined ? terrain : Math.max(terrain ?? bed, bed);
+}

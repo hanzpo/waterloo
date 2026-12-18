@@ -480,6 +480,7 @@ footer button {
 #jump,
 #crouch,
 #items,
+#cell,
 #use,
 #brake {
   display: none;
@@ -676,6 +677,7 @@ body {
   #jump,
   #crouch,
   #items,
+  #cell,
   #use,
   #brake,
   #tools #rideCamera {
@@ -721,6 +723,10 @@ body {
     --x: 37;
     --y: 182;
   }
+  #cell {
+    --x: 102;
+    --y: 155;
+  }
   #tools #rideCamera {
     position: fixed;
   }
@@ -728,6 +734,7 @@ body {
   #jump svg,
   #crouch svg,
   #items svg,
+  #cell svg,
   #use svg,
   #rideCamera svg {
     width: 50%;

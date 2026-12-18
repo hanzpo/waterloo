@@ -183,7 +183,7 @@ def main():
     parser.add_argument("--points", type=Path)
     args = parser.parse_args()
     observations = records(args.extracts)
-    source = json.loads(subprocess.check_output(["node", "scripts/street-source.mjs"]))
+    source = json.loads(subprocess.check_output(["node", "scripts/street-source.ts"]))
     results, counts = {}, Counter()
     for key in json.loads(Path("src/street-tiles.json").read_text()):
         rows = source["tiles"][key]

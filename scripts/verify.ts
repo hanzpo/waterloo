@@ -1,0 +1,303 @@
+import type { CanvasTexture, Texture, Vector3 } from "three";
+import type { SceneMesh } from "../src/types.ts";
+import { startGame } from "./start-game.ts";
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  channel: process.env.CHROME_CHANNEL || "chrome",
+  args: ["--enable-webgl", "--ignore-gpu-blocklist"],
+});
+try {
+  const page = await browser.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (msg) => {
+    if (
+      msg.type() === "error" &&
+      /THREE.WebGLProgram|WebGL:|GL_INVALID/.test(msg.text())
+    )
+      errors.push(msg.text().slice(0, 1600));
+  });
+  await page.goto(process.env.URL || "http://127.0.0.1:5173/");
+  await startGame(page);
+  await page.waitForFunction(() => window.debugGame);
+  const results = await page.evaluate(async () => {
+    const g = window.debugGame,
+      { p, pose } = g;
+    // Force compilation of local materials. Stepping the player in a
+    // single task can otherwise skip every intermediate render.
+    g.travel(g.byId.E3);
+    p.place(267.74, 27.96, 0, 6.045);
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
+    g.travel(g.byId.E6);
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
+    g.travel(g.byId.LZ);
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
+    g.travel(g.byId.DS);
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
+    // A sign may never face the camera on these walks. Exercise every
+    // remaining lazy drawing once, releasing each backing store at once.
+    const tested = new Set<Texture>();
+    g.world.group.traverse((o: SceneMesh) => {
+      const m = o.material,
+        map = m?.map;
+      if (
+        !(map as CanvasTexture | null)?.isCanvasTexture ||
+        map!.image ||
+        tested.has(map!)
+      )
+        return;
+      tested.add(map!);
+      (m.onBeforeRender as () => void)();
+      if (
+        !(map!.image as ImageData)?.width ||
+        !(map!.image as ImageData).height
+      )
+        throw Error("No sign image at " + o.position.toArray());
+      map!.dispose();
+    });
+    if (!tested.size) throw Error("No lazy signs found");
+    const { walks } = await import("/scripts/walk-routes.ts");
+    function stepThroughDoors() {
+      g.doors.use(p);
+      g.doors.step(p, 1 / 90);
+    }
+    const { outlets } = await import("/src/directory.ts");
+    // The walks run inside one frame, so a passing car would never move
+    // out of the way. Take traffic off the road for them.
+    for (const car of g.world.traffic.plan.vehicles)
+      if (car.edge) {
+        g.world.walls.remove(car.edge);
+        car.edge = null;
+      }
+    const failures: (string | number | number[])[][] = [];
+    let visited = 0,
+      counters = 0;
+    for (const place of Object.values(g.byId).filter((q) => q.interior)) {
+      g.travel(place);
+      let near = Infinity;
+      for (let i = 0; i < 1620; i++) {
+        const distance = Math.hypot(p.x - place.x, p.z - place.z);
+        near = Math.min(near, distance);
+        if (distance < (place.store ? 2.44 : 3.6)) break;
+        stepThroughDoors();
+        p.step(
+          1 / 90,
+          { x: 0, y: 1, run: true },
+          Math.atan2(p.x - place.x, p.z - place.z),
+          g.world.walls,
+        );
+      }
+      if (near >= (place.store ? 2.44 : 3.6))
+        failures.push([place.id, "door", near]);
+      g.enter(place);
+      visited++;
+      const stores = g.world.actions.filter(
+        (a) => a.store && (!place.walkIn || a.building === place.id),
+      );
+      if (
+        stores.length !==
+        (place.store
+          ? 1
+          : outlets[place.id as keyof typeof outlets]?.length || 0)
+      )
+        failures.push([place.id, "missing"]);
+      if (place.store) {
+        const goal = stores[0];
+        for (
+          let i = 0;
+          i < 420 && Math.hypot(p.x - goal.x, p.z - goal.z) > 1.7;
+          i++
+        ) {
+          if (place.walkIn) stepThroughDoors();
+          p.step(
+            1 / 90,
+            { x: 0, y: 1, run: true },
+            Math.atan2(p.x - goal.x, p.z - goal.z),
+            g.world.walls,
+          );
+        }
+        if (Math.hypot(p.x - goal.x, p.z - goal.z) > 2.19)
+          failures.push([place.id, "aisle"]);
+      }
+      stores.forEach((a, i) => {
+        counters++;
+        g.enter(place, i);
+        if (
+          !document
+            .querySelector("#use")!
+            .getAttribute("aria-label")!
+            .includes(a.name)
+        )
+          failures.push([place.id, a.name, "prompt"]);
+        if (
+          g.world.walls.resolve(p, 0.31) ||
+          g.world.layout.some(
+            ([x, z, w, d, bh]: number[]) =>
+              (bh === undefined || Math.abs(p.y - bh) < 1.81) &&
+              Math.abs(x - p.x) < w / 2 &&
+              Math.abs(z - p.z) < d / 2,
+          )
+        )
+          failures.push([place.id, a.name, "obstruction"]);
+      });
+    }
+    // Run the real steering and collision solver through each MC doorway,
+    // around its turns to the 2084 junction and back out again.
+    g.travel(g.byId.MC);
+    const { indexRoutes } = await import("/scripts/route-geometry.ts");
+    const intersection = indexRoutes(g.world.group);
+    const studentMeshes = g.world.group.children.filter((o) =>
+      o.name.startsWith("SLC"),
+    );
+    const libraryMeshes = g.world.group.children.filter(
+      (o) => o.name.startsWith("LIB") && o.name !== "LIB Lift",
+    );
+    for (const [name, route] of walks) {
+      const [a, b, startHeight = 0] = route[0];
+      p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b), startHeight);
+      const models = new Set(
+        name.startsWith("Plaza ")
+          ? ["Plaza", "PH", "West", "Court"]
+          : name.startsWith("PSE") ||
+              name.startsWith("E5 ") ||
+              name.startsWith("E6 ") ||
+              name.startsWith("E3 ") ||
+              name.startsWith("DC 2836B")
+            ? ["PSE", "E5", "E6", "E3"]
+            : name.startsWith("C2")
+              ? ["C2", "C2 passages", "DC", "MC", "MC 02", "ESC"]
+              : name.startsWith("MC")
+                ? ["MC", "QNC", "MC bridge", "MC 02", "MC 03", "SLC"]
+                : name.startsWith("QNC")
+                  ? ["QNC", "B2"]
+                  : name.startsWith("STC") || name.startsWith("B2")
+                    ? ["STC", "B2"]
+                    : [],
+      );
+      const chunks = g.world.group.children.filter((q) => models.has(q.name));
+      if (name.startsWith("DC"))
+        chunks.push(
+          ...g.world.group.children.filter(
+            (o) => o.name === "DC" || o.name === "DC 01",
+          ),
+        );
+      if (name.startsWith("SLC")) chunks.push(...studentMeshes);
+      if (name.startsWith("LIB")) chunks.push(...libraryMeshes);
+      const studentCheck =
+        name.startsWith("PSE") ||
+        name.startsWith("E3 ") ||
+        name.startsWith("E5 ") ||
+        name.startsWith("E6 ") ||
+        name.startsWith("C2") ||
+        name.startsWith("DC") ||
+        name.startsWith("SLC") ||
+        name.startsWith("LIB");
+      const ray = new g.Raycaster();
+      let last!: Vector3;
+      for (const [u, v, level] of [
+        ...route.slice(1),
+        ...route.slice(0, -1).reverse(),
+      ]) {
+        if (chunks.length) last = g.camera.position.clone().set(p.x, p.y, p.z);
+        for (let i = 0; i < 2000 && Math.hypot(p.x - u, p.z - v) > 0.095; i++) {
+          const height = p.y;
+          stepThroughDoors();
+          p.step(
+            1 / 90,
+            { x: 0, y: 1, run: true },
+            Math.atan2(p.x - u, p.z - v),
+            g.world.walls,
+          );
+          // Check the exported models too. A clear collision path can
+          // still go through an uncut panel in the GLB.
+          if (
+            chunks.length &&
+            (((name.startsWith("MC") || studentCheck) &&
+            (Math.abs(p.y - height) > 0.0005 || Math.abs(p.y - last.y) > 0.0005)
+              ? i % 4 === 3
+              : i % 31 === 30) ||
+              Math.hypot(p.x - u, p.z - v) <= 0.095)
+          ) {
+            const delta = g.camera.position
+              .clone()
+              .set(p.x, p.y, p.z)
+              .sub(last);
+            ray.far = delta.length();
+            if (ray.far > 0.0001) {
+              delta.normalize();
+              for (const dy of [0.24, 1.59]) {
+                ray.set(last.clone().setY(last.y + dy), delta);
+                const hit = intersection(chunks, ray);
+                if (hit) {
+                  failures.push([
+                    name,
+                    "mesh in passage",
+                    hit.object.material.name,
+                    hit.point.toArray(),
+                  ]);
+                  chunks.length = 0;
+                  break;
+                }
+              }
+            }
+            last.set(p.x, p.y, p.z);
+          }
+          if (Math.abs(p.y - height) > 0.06) {
+            failures.push([name, "step", p.x, p.z]);
+            break;
+          }
+        }
+        if (level !== undefined && Math.abs(level - p.y) > 0.064)
+          failures.push([name, "wrong floor", p.y, level]);
+        if (Math.hypot(p.x - u, p.z - v) > 0.1) {
+          failures.push([name, "passage", u, v, p.x, p.z]);
+          break;
+        }
+      }
+    }
+    g.travel(g.byId.BR);
+    for (let i = 0; i < 810; i++)
+      p.step(1 / 90, { x: 0, y: 1, run: true }, 0.34, g.world.walls);
+    if (p.z >= 23) failures.push(["underpass", p.x, p.z]);
+    const bones = ["upperarm_L", "upperarm_R", "forearm_L", "forearm_R"].map(
+      (name) => g.student.scene.getObjectByName(name)!,
+    );
+    const prev = bones.map((o) => o.quaternion.clone());
+    let max = 0,
+      frame = 0;
+    for (let i = 0; i < 1800; i++) {
+      p.time = i / 60;
+      p.state = i < 720 || i >= 1560 ? "idle" : i < 1200 ? "walk" : "run";
+      p.speed = p.state === "idle" ? 0 : p.state === "run" ? 4.8 : 1.8;
+      if (i === 130) p.waving = 3.5;
+      if (i >= 720 && i < 1560)
+        p.stride = Math.floor(i / 60) + Math.max(0, (i % 60) - 2) / 58;
+      pose(1 / 60);
+      bones.forEach(({ quaternion: q }, j) => {
+        const a = prev[j].angleTo(q);
+        if (i > 0 && a > max) {
+          max = a;
+          frame = i;
+        }
+        if (!Number.isFinite(a)) throw Error("nonfinite pose");
+        prev[j].copy(q);
+      });
+    }
+    if (max > 0.65) failures.push(["arm snap", frame, max]);
+    return { visited, counters, signs: tested.size, max, frame, failures };
+  });
+  console.log(JSON.stringify(results));
+  assert.deepEqual(results.failures, []);
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}
