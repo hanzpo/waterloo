@@ -45,10 +45,72 @@ function height(t: number[], x: number, z: number) {
   return a * t[1] + b * t[4] + c * t[7];
 }
 
+// The building models plant their own trees: "<code> • ash" trunks under
+// "<code> • foliage" crowns. A trunk is a narrow upright part of the bark.
+function modelTrunks(meshes: Mesh[]) {
+  const surface = (mesh: Mesh) => String(mesh.userData.surface ?? "");
+  const crowns = new Set(
+    meshes.map(surface).filter((name) => name.endsWith(" • foliage")),
+  );
+  const out: number[][] = [];
+  const v = new Vector3();
+  for (const mesh of meshes) {
+    const name = surface(mesh);
+    if (
+      !name.endsWith(" • ash") ||
+      !crowns.has(name.replace(/ash$/, "foliage"))
+    )
+      continue;
+    const { attributes, index } = mesh.geometry;
+    const points: number[][] = [];
+    for (let i = 0; i < attributes.position.count; i++) {
+      v.fromBufferAttribute(attributes.position, i).applyMatrix4(
+        mesh.matrixWorld,
+      );
+      points.push([v.x, v.y, v.z]);
+    }
+    const parent = points.map((_, i) => i);
+    const find = (a: number): number =>
+      parent[a] === a ? a : (parent[a] = find(parent[a]));
+    const order = index ? index.array : points.map((_, i) => i);
+    for (let i = 0; i + 2 < order.length; i += 3) {
+      const c = find(order[i + 2]);
+      parent[find(order[i])] = c;
+      parent[find(order[i + 1])] = c;
+    }
+    const parts = new Map<number, number[][]>();
+    for (const [i, point] of points.entries()) {
+      const list = parts.get(find(i)) ?? [];
+      list.push(point);
+      parts.set(find(i), list);
+    }
+    for (const part of parts.values()) {
+      const xs = part.map((p) => p[0]),
+        ys = part.map((p) => p[1]),
+        zs = part.map((p) => p[2]);
+      const base = Math.min(...ys);
+      if (
+        Math.max(...xs) - Math.min(...xs) > 1.2 ||
+        Math.max(...zs) - Math.min(...zs) > 1.2 ||
+        Math.max(...ys) - base < 1
+      )
+        continue;
+      const foot = part.filter((p) => p[1] < base + 0.3);
+      out.push([
+        foot.reduce((s, p) => s + p[0], 0) / foot.length,
+        foot.reduce((s, p) => s + p[2], 0) / foot.length,
+        base,
+      ]);
+    }
+  }
+  return out;
+}
+
 test("no tree stands on a road or a car park", async () => {
-  const { world, trees } = await offlineWorld({
+  const { world, trees: planted } = await offlineWorld({
     cityArea: [-1e5, -1e5, 1e5, 1e5],
     withTrees: true,
+    withBuildings: true,
   });
   world.group.updateMatrixWorld(true);
   const meshes: Mesh[] = [];
@@ -57,14 +119,21 @@ test("no tree stands on a road or a car park", async () => {
     if (mesh.isMesh && !(mesh as { isInstancedMesh?: boolean }).isInstancedMesh)
       meshes.push(mesh);
   });
-  const paved = (m: Material | undefined) =>
-    /asphalt/.test(
-      (m as { map?: { name: string } } | undefined)?.map?.name ?? "",
-    );
+  const trees = [...planted, ...modelTrunks(meshes)];
+  // The models share the landscape maps, even for mulch and tree grilles,
+  // so their surfaces count by name.
+  const paved = (m: Material | undefined, mesh: Mesh) =>
+    mesh.userData.surface
+      ? /\b(road|drive|asphalt|blacktop|parking|parkade|apron)\b|stripe|traffic|priority/i.test(
+          String(mesh.userData.surface),
+        )
+      : /asphalt/.test(
+          (m as { map?: { name: string } } | undefined)?.map?.name ?? "",
+        );
   const asphalt = new Map<string, number[][]>();
   for (const mesh of meshes)
     triangles(mesh, (t, material) => {
-      if (!paved(material)) return;
+      if (!paved(material, mesh)) return;
       const x0 = Math.min(t[0], t[3], t[6]),
         x1 = Math.max(t[0], t[3], t[6]),
         z0 = Math.min(t[2], t[5], t[8]),
@@ -77,13 +146,23 @@ test("no tree stands on a road or a car park", async () => {
           asphalt.set(k, list);
         }
     });
-  const suspects = trees.filter(([x, z]) =>
-    asphalt.get(key(x, z))?.some((t) => height(t, x, z) !== undefined),
-  );
+  // Only the ground counts, not a roof or a crown above the trunk.
+  const ceiling = new Map<number[], number>();
+  for (const tree of trees) {
+    const [x, z, base] = tree;
+    let road = -Infinity;
+    for (const t of asphalt.get(key(x, z)) ?? [])
+      road = Math.max(road, height(t, x, z) ?? -Infinity);
+    if (road === -Infinity || (base !== undefined && base > road + 0.5))
+      continue;
+    ceiling.set(tree, base === undefined ? road + 3 : base + 0.25);
+  }
+  const suspects = [...ceiling.keys()];
   // A tree in an island or a median stands on the surface above the paving.
-  const top = new Map<number[], [number, boolean]>();
+  const top = new Map<number[], [number, boolean, string]>();
   const near = new Set(suspects.map(([x, z]) => key(x, z)));
-  for (const mesh of meshes)
+  for (const mesh of meshes) {
+    if (/ • (ash|foliage)$/.test(String(mesh.userData.surface ?? ""))) continue;
     triangles(mesh, (t, material) => {
       const x0 = Math.min(t[0], t[3], t[6]),
         x1 = Math.max(t[0], t[3], t[6]),
@@ -101,16 +180,28 @@ test("no tree stands on a road or a car park", async () => {
         if (x < x0 || x > x1 || z < z0 || z > z1) continue;
         const y = height(t, x, z);
         const best = top.get(tree);
-        if (y !== undefined && (!best || y > best[0] + 0.004))
-          top.set(tree, [y, paved(material)]);
+        if (
+          y !== undefined &&
+          y < ceiling.get(tree)! &&
+          (!best || y > best[0] + 0.004)
+        )
+          top.set(tree, [
+            y,
+            paved(material, mesh),
+            String(mesh.userData.surface ?? mesh.parent?.name ?? ""),
+          ]);
       }
     });
+  }
   const found = suspects
     .filter((tree) => top.get(tree)?.[1])
-    .map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`);
+    .map(
+      (tree) =>
+        `${tree[0].toFixed(1)},${tree[1].toFixed(1)} ${top.get(tree)![2]}`,
+    );
   assert.deepEqual(
     found,
     [],
-    `${found.length} trees stand on asphalt: ${found.join(" ")}`,
+    `${found.length} trees stand on asphalt:\n${[...new Set(found)].join("\n")}`,
   );
 });
