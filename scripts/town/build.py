@@ -20,11 +20,13 @@ from homes import Homes, is_house
 from network import Network
 from paint import Paint
 from pave import TRAIL, WALK, Ground, walkable
-from place import Hand, Survey, area, campus, key_of, removed
+from place import Hand, Survey, area, campus, key_of, origin, removed
 from shapes import combine, lines, minus, polygons
 import tile as tiles
 from things import Things
 
+# The widths of the plain ribbons in src/city-plan.ts.
+RIBBON = (14, 11, 9, 8, 7, 4.5)
 USES = {"SINGLE/SEMI/DUPLEX": "house", "TOWNHOUSE": "row", "MULTIPLE": "flats", "SHED": "shed", "GARAGE": "garage",
         "ADU": "house", "COMMERCIAL": None}
 TOWN, OUT = File(".refs/town"), File("public/city/town")
@@ -63,6 +65,24 @@ class Town:
                 for key, row, a, b in pieces:
                     if (a, b) in runs and row in self.net.alive[key] and row not in self.survey.claims.get(key, ()):
                         self.paved_rows.setdefault(key, set()).add(row)
+        # The game lays a plain asphalt ribbon for every other road, and it
+        # may reach into the next tile.
+        self.ribbons = []
+        for key, tile in self.tiles.items():
+            at = origin(key)
+            skip = self.paved_rows.get(key, set()) | set(self.survey.claims.get(key, ()))
+            tails = {}
+            for data in self.survey.tiles.get(key, ()):
+                for way, runs in data.get("tails", {}).items():
+                    tails.setdefault(int(way), []).extend(runs)
+            for row in tile["r"]:
+                if row[1] > 5 or row[0] in self.paved_rows.get(key, ()):
+                    continue
+                runs = tails.get(row[0], [] if row[0] in skip else [row[2:]])
+                for run in runs:
+                    line = geo.LineString(np.array(run).reshape(-1, 2) / 10 + at)
+                    self.ribbons.append(line.buffer(RIBBON[row[1]] / 2 + .3, quad_segs=2))
+        self.ribbon_index = geo.STRtree(self.ribbons)
         self.lots_in = {}
         for i, lot in enumerate(self.lots):
             c = lot.centroid

@@ -24,7 +24,7 @@ import { villageGrade } from "./village-grade.ts";
 import * as T from "three";
 import { kingFrontageLot } from "./king-frontage-grade.ts";
 import { weberLevel } from "./weber-bridge.ts";
-import { tileSize, roadWidths } from "./city-plan.ts";
+import { tileSize, roadWidths, wayID } from "./city-plan.ts";
 import { villagePlanting } from "./clv-city.ts";
 import { conestogaLot } from "./conestoga-city.ts";
 import { inUptown } from "./uptown-floor.ts";
@@ -75,6 +75,7 @@ const kept = [
   // The long Northfield rail way begins in the neighbouring tile.
   [1598, 2230.4, -2669, -2657],
   [453, 1024, -559, columbiaEnd],
+  [469, 497, -567, -559],
   // The avenue has individual tree pits along the measured curbs.
   [642, 1022, 147, 212],
   // Access lanes east of Marsland and behind the Carter walk-ups.
@@ -240,6 +241,94 @@ function inside(x: number, z: number, ring: number[][]) {
   return odd;
 }
 
+// Car parks, plain road ribbons, the surveyed streets and the paving of
+// the town. A tree in
+// an island stands in a hole of these rings.
+function pavement(
+  data: CityTile,
+  origin: number[],
+  widths: number[] | undefined,
+  streets: StreetTile | undefined,
+  town: TownTile | undefined,
+) {
+  const [ox, oz] = origin;
+  const rings: { box: number[]; outer: number[][]; holes: number[][][] }[] = [];
+  const add = (poly: number[][][]) => {
+    if (poly[0].length > 2)
+      rings.push({
+        box: bounds(poly[0]),
+        outer: poly[0],
+        holes: poly.slice(1),
+      });
+  };
+  const points = (flat: number[], delta: boolean) => {
+    const out: number[][] = [];
+    let x = 0,
+      z = 0;
+    for (let i = 0; i + 1 < flat.length; i += 2) {
+      x = delta ? x + flat[i] : flat[i];
+      z = delta ? z + flat[i + 1] : flat[i + 1];
+      out.push([ox + x / 50, oz + z / 50]);
+    }
+    return out;
+  };
+  const polygon = (poly: number[] | number[][], delta: boolean) =>
+    (Array.isArray(poly[0]) ? (poly as number[][]) : [poly as number[]]).map(
+      (flat) => points(flat, delta),
+    );
+  for (const [kind, ...flat] of data.a)
+    if (kind === 3) add([unpack(flat, origin)]);
+  for (const poly of streets?.surfaces?.[0] ?? []) add(polygon(poly, false));
+  for (const kind of ["0", "2"])
+    for (const poly of town?.ground?.[kind] ?? []) add(polygon(poly, true));
+  for (const [, , ring] of town?.drives ?? []) add([points(ring, true)]);
+  const paved = new Set(town?.ways);
+  const strips: { box: number[]; line: number[][]; half: number }[] = [];
+  for (const [i, [kind, ...flat]] of data.r.entries()) {
+    if (kind > 5 || widths?.[i] || paved.has(wayID(data.r[i]))) continue;
+    const half = roadWidths[kind] / 2 + 0.3;
+    for (const run of streets?.tails?.[wayID(data.r[i])] ?? [flat]) {
+      const line = unpack(run, origin);
+      const [x0, z0, x1, z1] = bounds(line);
+      strips.push({
+        box: [x0 - half, z0 - half, x1 + half, z1 + half],
+        line,
+        half,
+      });
+    }
+  }
+  const onStrip = (x: number, z: number) =>
+    strips.some(({ box: [x0, z0, x1, z1], line, half }) => {
+      if (x < x0 || x > x1 || z < z0 || z > z1) return false;
+      for (let i = 0; i < line.length - 1; i++) {
+        const [ax, az] = line[i],
+          [bx, bz] = line[i + 1];
+        const dx = bx - ax,
+          dz = bz - az;
+        const t = Math.max(
+          0,
+          Math.min(
+            1,
+            ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1),
+          ),
+        );
+        if (Math.hypot(ax + dx * t - x, az + dz * t - z) < half) return true;
+      }
+      return false;
+    });
+  return (x: number, z: number) =>
+    onStrip(x, z) ||
+    rings.some(
+      ({ box: [x0, z0, x1, z1], outer, holes }) =>
+        x > x0 &&
+        x < x1 &&
+        z > z0 &&
+        z < z1 &&
+        inside(x, z, outer) &&
+        !holes.some((hole) => inside(x, z, hole)),
+    );
+}
+
 type Plant = (x: number, z: number, size: number, wood?: boolean) => void;
 
 function plantVerges(ways: Way[], random: () => number, plant: Plant) {
@@ -329,17 +418,7 @@ export function cityTrees(
     ...(streets?.verge ?? []),
     ...(town?.verge ?? []),
   ]);
-  const lots = data.a
-    .filter(([kind]) => kind === 3)
-    .map(([, ...flat]) => {
-      const ring = unpack(flat, origin);
-      return { ring, box: bounds(ring) };
-    });
-  const paved = (x: number, z: number) =>
-    lots.some(
-      ({ ring, box: [x0, z0, x1, z1] }) =>
-        x > x0 && x < x1 && z > z0 && z < z1 && inside(x, z, ring),
-    );
+  const paved = pavement(data, origin, widths, streets, town);
   let state = seed || 1;
   const random = () =>
     ((state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>>
@@ -364,9 +443,14 @@ export function cityTrees(
       grid.mark(x, z, 3);
       spots.push([x, z, counted[i + 2] / 100, 0, counted[i + 3]]);
     }
+  const [ox, oz] = origin;
   const plant: Plant = (x, z, size, wood = false) => {
     if (
       spots.length >= limit ||
+      x < ox ||
+      z < oz ||
+      x >= ox + tileSize ||
+      z >= oz + tileSize ||
       !grid.free(x, z) ||
       reserved(x, z) ||
       paved(x, z)
