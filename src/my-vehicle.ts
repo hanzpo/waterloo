@@ -1,7 +1,9 @@
 import type { Board, Car } from "./types.ts";
 import type { LoopVehicle } from "./road-types.ts";
-import { game, p } from "./game.ts";
+import type { SummonRequest } from "./protocol.ts";
+import { boards, game, p } from "./game.ts";
 import { censor } from "./moderation.ts";
+import { carCount } from "./parking-count.ts";
 import { releasePads } from "./pads.ts";
 import { followVehicle } from "./player-camera.ts";
 import { notify } from "./toast.ts";
@@ -12,7 +14,18 @@ function whenReady(act: () => void) {
   else notify("Connecting to the server");
 }
 
+// The last car and bike this player used are theirs to call from the phone.
+export const mine = {
+  car: Number(localStorage.getItem("myCar") ?? -1),
+  bike: Number(localStorage.getItem("myBike") ?? -1),
+};
+function own(kind: keyof typeof mine, id: number) {
+  mine[kind] = id;
+  localStorage.setItem(kind === "car" ? "myCar" : "myBike", String(id));
+}
+
 function takeWheel() {
+  if (p.car) own("car", p.car.id);
   releasePads();
   followVehicle();
   game.network.flush();
@@ -28,6 +41,7 @@ export const ride = (board: Board) =>
   whenReady(() => {
     p.mount(board);
     if (p.board !== board) return;
+    if (board.kind === "bike") own("bike", board.code!);
     game.network.flush();
     tone(760, 0.22);
     if (board.kind === "bike" && !board.moved) {
@@ -70,6 +84,17 @@ export const steal = (car: Car) =>
   whenReady(() => {
     asked = car.id;
     game.network.steal(car.id);
+  });
+
+// Moves this player's car or bike to a spot beside them. The server answers
+// everyone with the new place, or this player with a refusal.
+export const call = (spot: SummonRequest[1], home: SummonRequest[2]) =>
+  whenReady(() => {
+    if (game.network.online()) {
+      asked = spot[0];
+      game.network.summon(spot, home);
+    } else if (spot[0] < carCount) game.world.fleet.parkAt(spot);
+    else boards.parkAt(spot);
   });
 
 // True if this player had to get off.

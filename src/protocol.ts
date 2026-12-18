@@ -63,6 +63,11 @@ export type ShuntRequest = [
   spot: [id: number, x: number, z: number, angle: number, y: number],
   home: [x: number, z: number],
 ];
+export type SummonRequest = [
+  "summon",
+  spot: [id: number, x: number, z: number, angle: number, y: number],
+  home: [x: number, z: number],
+];
 export type DentRequest = ["dent", car: number, dents: number[]];
 export type HitRequest = ["hit", car: number, blow: Blow];
 export type BusesRequest = ["buses", clock: number, list: BusReport[]];
@@ -79,6 +84,7 @@ export type ClientMessage =
   | BendRequest
   | SignRequest
   | ShuntRequest
+  | SummonRequest
   | DentRequest
   | HitRequest
   | BusesRequest;

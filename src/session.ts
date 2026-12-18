@@ -12,6 +12,7 @@ import type {
   ShuntRequest,
   SignRequest,
   StealRequest,
+  SummonRequest,
   TextRequest,
   TrafficRequest,
 } from "./protocol.ts";
@@ -23,7 +24,13 @@ import { carCount } from "./parking-count.ts";
 import { validDents } from "./car-damage.ts";
 import { bayDistance, fenceLines } from "./fence-lines.ts";
 import { signById } from "./sign-list.ts";
-import { boardLimit, limeCode, rideLimit, trainCode } from "./ride-code.ts";
+import {
+  bikeCode,
+  boardLimit,
+  limeCode,
+  rideLimit,
+  trainCode,
+} from "./ride-code.ts";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
 // a display name: letters, digits, spaces and . _ ' - only.
@@ -373,6 +380,30 @@ export function validShunt(
     Math.abs(event[1][3]) < 1000 &&
     event[1][4] >= -20 &&
     event[1][4] <= 300
+  );
+}
+// A player on foot calls their own car or bike to stand beside them.
+export function validSummon(
+  event: unknown,
+  state: State,
+): event is SummonRequest {
+  if (
+    !Array.isArray(event) ||
+    event.length !== 3 ||
+    event[0] !== "summon" ||
+    !numbers(event[1], 5) ||
+    !numbers(event[2], 2)
+  )
+    return false;
+  const [id, x, z, angle, y] = event[1] as number[];
+  return (
+    (validCar(id) ||
+      (Number.isInteger(id) && id >= bikeCode && id < boardLimit)) &&
+    onFoot(state) &&
+    beside(state, x, z, 40) &&
+    Math.abs(angle) < 1000 &&
+    y >= -20 &&
+    y <= 300
   );
 }
 export function validDent(event: unknown, state: State): event is DentRequest {

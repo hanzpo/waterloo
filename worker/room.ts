@@ -13,6 +13,7 @@ import type {
   ServerEvent,
   ServerMessage,
   ShuntRequest,
+  SummonRequest,
   SignRequest,
   StealRequest,
   TextRequest,
@@ -44,6 +45,7 @@ import {
   validGesture,
   validHit,
   validShunt,
+  validSummon,
   validSign,
   validSnapshot,
   validSteal,
@@ -85,6 +87,7 @@ export interface Client {
   active: number;
   joined: number;
   stole?: number;
+  summoned?: number;
   sawed?: number;
   swing?: number;
   reaction?: number;
@@ -113,12 +116,14 @@ const events = new Set<unknown>([
   "bend",
   "sign",
   "shunt",
+  "summon",
   "dent",
   "hit",
 ]);
 const rosterGap = 2000;
 const busGap = 200;
 const reach = 120;
+const summonGap = 10000;
 
 const pack = (message: ServerMessage | ServerEvent[]) =>
   JSON.stringify(message);
@@ -449,6 +454,7 @@ export class CampusRoom extends DurableObject {
     else if (validSteal(packet, state)) this.steal(sender, packet);
     else if (validTraffic(packet, state)) this.stealTraffic(sender, packet);
     else if (validShunt(packet, state)) this.shunt(sender, packet);
+    else if (validSummon(packet, state)) this.summon(sender, packet);
     else if (validDent(packet, state)) this.dent(sender, packet);
     else if (validHit(packet, state)) this.hit(sender, packet);
     else if (validCut(packet, state)) this.cut(sender, packet);
@@ -658,6 +664,13 @@ export class CampusRoom extends DurableObject {
     const [, x, z] = this.vehicles.records.get(id) ?? [id, ...home];
     if (Math.hypot(x - peer.state![1], z - peer.state![2]) > reach) return;
     this.tell(["park", this.vehicles.move(spot, now, home)], ws);
+  }
+  summon({ ws, peer, now }: Sender, [, spot, home]: SummonRequest) {
+    const [id] = spot;
+    if (now - (peer.summoned ?? 0) < summonGap) return;
+    if (this.taken(id, peer, now)) return this.post(ws, ["refused", id]);
+    peer.summoned = now;
+    this.tell(["park", this.vehicles.move(spot, now, home)]);
   }
   dent({ ws, peer, now }: Sender, [, id, dents]: DentRequest) {
     if (carOf(peer.state) !== id) {

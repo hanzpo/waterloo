@@ -15,6 +15,7 @@ import {
 } from "./gig-work.ts";
 import { handset } from "./handset.ts";
 import { saveProgress, settings, showMap } from "./menus.ts";
+import { carName, hasBike, summonBike, summonCar } from "./summon.ts";
 import { stopName } from "./gig-names.ts";
 import { censor } from "./moderation.ts";
 import { funds, me, pay } from "./my-account.ts";
@@ -196,6 +197,25 @@ const gigs: Screen = {
   ],
 };
 
+const vehicles: Screen = {
+  title: "Vehicles",
+  items() {
+    const car = carName();
+    return [
+      {
+        label: "Bring my car",
+        about: car ? car[0].toUpperCase() + car.slice(1) : "None yet",
+        run: leave(summonCar),
+      },
+      {
+        label: "Bring my bike",
+        about: hasBike() ? "Bike" : "None yet",
+        run: leave(summonBike),
+      },
+    ];
+  },
+};
+
 const options: Screen = {
   title: "Settings",
   items: () => [
@@ -267,6 +287,14 @@ const home: Screen = {
         '<path d="M4 16v-4l2-5h12l2 5v4ZM4 12h16"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>',
       ),
       run: () => phone.show(gigs),
+    },
+    {
+      label: "Vehicles",
+      colour: "#c26a1f",
+      icon: picture(
+        '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/>',
+      ),
+      run: () => phone.show(vehicles),
     },
     {
       label: "Internet",

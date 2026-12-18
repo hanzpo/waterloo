@@ -11,6 +11,7 @@ import type {
   PlayerState,
   PlayerUpdate,
   ServerEvent,
+  SummonRequest,
 } from "./protocol.ts";
 import type { Peer } from "./multiplayer-players.ts";
 import type { SignHit } from "./street-signs.ts";
@@ -440,6 +441,8 @@ export function multiplayer({
         [round(origin.x), round(origin.z)],
       ]);
     },
+    summon: (spot: SummonRequest[1], home: SummonRequest[2]) =>
+      act(["summon", spot, home]),
     dent: (id: number, dents: number[]) => report(["dent", id, dents]),
     hit(car: Car, { at, speed }: Pick<Knock, "at" | "speed">) {
       const [x, z, nx, nz] = at;
