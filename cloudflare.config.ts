@@ -9,9 +9,10 @@ export default defineConfig(({ mode }) => ({
       Admin: exports.durableObject({ storage: "sqlite" }),
     },
     // Local test settings from .dev.vars: a signed-in user, and a cheat that
-    // gives that user everything.
+    // gives that user everything. `vite build --mode cheat` keeps them in a
+    // production build for `vite preview`.
     env:
-      mode === "development"
+      mode === "development" || mode === "cheat"
         ? { DEV_EMAIL: bindings.secret(), CHEAT: bindings.secret() }
         : {},
     name: "waterloo",
