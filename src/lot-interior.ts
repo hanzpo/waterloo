@@ -14,6 +14,7 @@ const HOME = 1,
   SHOP = 2;
 const lining = 0.22,
   slab = 0.2,
+  headroom = 2.5,
   strip = 0.95,
   hall = 2.05,
   hallDepth = 1.9;
@@ -190,7 +191,10 @@ export function buildInterior(lot: LotPlan, walls: Walls): Built {
   let ground = datum;
   for (const [x, z] of [...ring, lot.entry])
     ground = Math.max(ground, groundY(x, z, datum) + 0.03);
-  const floorAt = (k: number) => (k ? datum + k * storey : ground);
+  // The floor is above the highest ground around the walls. On a slope, the
+  // storeys move up with it to keep the headroom.
+  const base = Math.max(datum, ground + headroom + slab - storey),
+    floorAt = (k: number) => (k ? base + k * storey : ground);
 
   // The front door on the inside, from the bay that the facade draws.
   const doorSide = lot.sides[front];
@@ -286,7 +290,7 @@ export function buildInterior(lot: LotPlan, walls: Walls): Built {
   taken.push([doorAt - 0.9, doorV - 1, doorAt + 0.9, doorV + 0.9]);
   const F = stairs ? Math.min(lot.floors, 3) : 1;
   const levels = Array.from({ length: F }, (_, k) => floorAt(k));
-  const top = datum + F * storey - slab;
+  const top = base + F * storey - slab;
   const flights: Flight[] = [];
   const hole = [
     [0.05, stairFrom],
@@ -343,10 +347,10 @@ export function buildInterior(lot: LotPlan, walls: Walls): Built {
         const bays = plan.bays,
           L = side.length;
         const h0 = Math.max(
-          datum + (s + 1 - px(y + h)) * storey,
+          base + (s + 1 - px(y + h)) * storey,
           floorAt(s) + (col >= 4 ? 0 : 0.3),
         );
-        const h1 = Math.min(datum + (s + 1 - px(y)) * storey, top - 0.05);
+        const h1 = Math.min(base + (s + 1 - px(y)) * storey, top - 0.05);
         const s0 = Math.max(sA + 0.05, (L * (bays - k - px(x + w))) / bays),
           s1 = Math.min(sB - 0.05, (L * (bays - k - px(x))) / bays);
         if (s1 - s0 < 0.2 || h1 - h0 < 0.3) continue;
