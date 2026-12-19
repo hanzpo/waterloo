@@ -1,5 +1,5 @@
 import type { railLine } from "./rail.ts";
-import type { Walls } from "./motion.ts";
+import type { WallEdge, Walls } from "./motion.ts";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
 import { driveTrees, driveWest } from "./seagram-west.ts";
@@ -14,6 +14,7 @@ import { outlets } from "./directory.ts";
 import { potteryWorkshop } from "./park-workshop.ts";
 import { parkBallast } from "./park-rail.ts";
 import { silverFountains } from "./park-finish.ts";
+import { addWater } from "./water.ts";
 import {
   boardwalks,
   boardwalkWidth,
@@ -144,6 +145,10 @@ function banks(walls: Walls) {
       const key = Math.min(a, c) * points.length + Math.max(a, c);
       if (!boundary.delete(key)) boundary.set(key, [a, c]);
     }
+  const hold = (edge: WallEdge) => {
+    edge.top = Infinity;
+    edge.water = true;
+  };
   for (const [i, j] of boundary.values()) {
     const [x, z] = points[i],
       [u, v] = points[j];
@@ -158,12 +163,21 @@ function banks(walls: Walls) {
     for (let k = 0; k < n; k++) {
       const [a, c] = at(k + 0.5);
       if (parkLevel(a, c)! > parkGrade(a, c)! + 0.39) {
-        if (start < k) bank.add(at(start), at(k), 0.1, false).top = Infinity;
+        if (start < k) hold(bank.add(at(start), at(k), 0.1, false));
         start = k + 1;
       }
     }
-    if (start < n) bank.add(at(start), at(n), 0.1, false).top = Infinity;
+    if (start < n) hold(bank.add(at(start), at(n), 0.1, false));
   }
+  addWater(
+    [...boundary.values()].map(([i, j]) => {
+      const [x, z] = points[i],
+        [u, v] = points[j];
+      return [x, z, u - x, v - z, 1];
+    }),
+    parkGrade,
+    { deck: parkLevel },
+  );
 }
 
 export function waterlooPark(

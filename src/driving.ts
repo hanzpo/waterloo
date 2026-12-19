@@ -212,6 +212,7 @@ function overlap(
   p: { x: number; y: number; z: number },
   s: WallEdge,
 ) {
+  if (s.water) return null;
   const t = clamp(
     ((p.x - s.x) * s.dx + (p.z - s.z) * s.dz) /
       (s.dx * s.dx + s.dz * s.dz || 1),

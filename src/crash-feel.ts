@@ -1,25 +1,47 @@
 import type { Car, Knock } from "./types.ts";
 import { dentsOf } from "./car-damage.ts";
+import { isFlooded } from "./afloat.ts";
 import { carEffects } from "./car-effects.ts";
 import { carSound } from "./car-sound.ts";
 import { carPoint } from "./driving.ts";
 import { game, p } from "./game.ts";
 import { jolt } from "./player-camera.ts";
 import { mobileGraphics } from "./render-budget.ts";
+import { splashes } from "./splashes.ts";
 import { isMuted, speaker } from "./tones.ts";
 
 // What the player sees, hears and feels of the cars around them.
 let noise: ReturnType<typeof carSound> | undefined,
   effects: ReturnType<typeof carEffects>;
 
-export const startCrashFeel = () =>
-  (effects = carEffects(game.scene, mobileGraphics));
+let wet: ReturnType<typeof splashes>;
+
+export function startCrashFeel() {
+  effects = carEffects(game.scene, mobileGraphics);
+  wet = splashes(game.scene, mobileGraphics, effects.spray, (force, at) => {
+    const audio = speaker();
+    if (!audio || isMuted()) return;
+    noise ??= carSound(audio);
+    const eye = game.camera.position;
+    noise.splash(force, Math.hypot(at.x - eye.x, at.z - eye.z));
+  });
+}
+
+// Rings and spray around the people and cars in the water.
+export function stirWater(dt: number) {
+  if (!p.car && !p.bus && !p.ion) wet.person(p, dt);
+  for (const other of game.network.peers.values())
+    if (!other.car && !other.aboard) wet.person(other, dt);
+  for (const car of game.world.fleet.moving()) wet.car(car, dt);
+  wet.step(dt);
+}
 
 export function driveNoise(dt: number) {
   const audio = speaker();
   if (!audio) return;
   noise ??= carSound(audio);
-  const own = p.car?.entry?.mode === "in" ? null : p.car;
+  const silent = p.car && (p.car.entry?.mode === "in" || isFlooded(p.car));
+  const own = silent ? null : p.car;
   noise.update(
     dt,
     own,

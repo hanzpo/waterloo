@@ -7,6 +7,7 @@ import { stock } from "./car-mods.ts";
 import { funds } from "./my-account.ts";
 import { routeTo } from "./road-route.ts";
 import { ownCars } from "./own-cars.ts";
+import { isSunk } from "./afloat.ts";
 import { sparesOf } from "./spare-cars.ts";
 import { notify } from "./toast.ts";
 import { tone } from "./tones.ts";
@@ -113,6 +114,7 @@ export async function summonCar(kind: string) {
     free &&
     String(car.style) === String(style) &&
     car.x !== car.origin.x &&
+    !isSunk(car) &&
     Math.hypot(car.x - stop.x, car.z - stop.z) < 30
   )
     return notify("Your " + title + " is already here");

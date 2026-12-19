@@ -124,5 +124,6 @@ class Game {
 
 export const game = new Game();
 export const p = new Player();
+p.swims = true;
 export const boards = boardFleet(scooters, scooterGrid);
 export const activity = () => activityOf(p, game.early("lifts")?.moving());

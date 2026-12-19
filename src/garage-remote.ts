@@ -5,7 +5,7 @@ import { maxSteer } from "./car-layout.ts";
 import { changeGear } from "./driving.ts";
 import { delta } from "./motion.ts";
 import { clamp } from "./scalar.ts";
-import { stepY } from "./stair-steps.ts";
+import { afloat } from "./afloat.ts";
 
 const braking = 1,
   reversing = 2;
@@ -53,9 +53,10 @@ export function trace(
   // The height comes from the driver's game. The lean follows from what
   // the car touches here.
   const roll = Math.abs(along);
-  const on = touch(car, car, along < 0 ? -1 : 1, stepY);
+  const ground = afloat(car, gap);
+  const on = touch(car, car, along < 0 ? -1 : 1, ground);
   const before =
-    car.body && roll < 6 ? car.body : stance({ ...car, body: null }, stepY);
+    car.body && roll < 6 ? car.body : stance({ ...car, body: null }, ground);
   const h = car.y - car.clearance;
   const next = settle(
     car,

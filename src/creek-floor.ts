@@ -204,7 +204,10 @@ export const isPond = (p: number[][]) =>
 // Clip collision edges to the rail lines where the deck crosses the
 // bank. A single wall encircling the water would seal both bridge ends.
 export function shoreWalls(walls: Walls, ring: number[][]) {
-  const shore = walls.below(1);
+  const shore = {
+    add: (a: number[], b: number[], r: number, high: boolean) =>
+      (walls.below(1).add(a, b, r, high).water = true),
+  };
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i],
       b = ring[(i + 1) % ring.length];
@@ -229,7 +232,7 @@ export function shoreWalls(walls: Walls, ring: number[][]) {
   for (const bridge of crossings) {
     for (const v of [bridge.half, -bridge.half])
       walls
-        .below(1.55)
+        .between(-0.3, 1.55)
         .add(bridge.point(0, v), bridge.point(bridge.length, v), 0.051, false);
   }
 }

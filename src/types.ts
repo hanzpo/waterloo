@@ -368,6 +368,8 @@ export interface Car extends Pose {
   tune?: number;
   // Another player owns it, so only they can drive it.
   locked?: boolean;
+  // Seconds in deep water.
+  soak?: number | undefined;
   id: number;
   index: number;
   kind: string;

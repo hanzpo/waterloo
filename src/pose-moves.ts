@@ -44,6 +44,11 @@ function cueJump({ cue }: Layers, p: Player, running: boolean) {
     cue("jump_start", p.time + 0.2, 1);
   else cue("jump_air", (p.time + 0.2 - moveLength.jump_start) % 2.5, 1);
 }
+function cueSwim({ cue }: Layers, p: Player) {
+  const stroke = smoothstep((p.speed - 0.2) / 0.9);
+  cue("tread", p.time % moveLength.tread, 1 - stroke);
+  cue("swim", (p.stride % 1) * moveLength.swim, stroke);
+}
 function cueLanding({ cue }: Layers, flight: Flight, walk: number) {
   const { landTime } = flight;
   if (flight.running)
@@ -92,6 +97,7 @@ export function chooseMoves(
   if (p.state === "down") return cueDown(layers, p);
   if (p.state === "vault") return cueVault(layers, p);
   if (p.state === "jump") return cueJump(layers, p, flight.running);
+  if (p.state === "swim") return cueSwim(layers, p);
   cueLanding(layers, flight, walk);
 
   const moving = clamp(walk * 1.3, 0, 1);

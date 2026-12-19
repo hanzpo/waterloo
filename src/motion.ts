@@ -16,6 +16,7 @@ import type { davisCrowd } from "./davis-crowd.ts";
 import type { LoopVehicle } from "./road-types.ts";
 import { clamp } from "./scalar.ts";
 import { groundY } from "./ground-height.ts";
+import { type Depth, draught, footY, waterAt } from "./water.ts";
 import type { Matrix4, Quaternion, Group, Vector3 } from "three";
 import type { Ragdoll } from "./ragdoll.ts";
 import type { Look } from "./appearance.ts";
@@ -75,6 +76,8 @@ export interface Body {
   vault?: boolean | undefined;
   lift?: number | undefined;
   overCars?: boolean | undefined;
+  // Goes into the water instead of stopping at the shore.
+  swims?: boolean | undefined;
 }
 
 export class Walls {
@@ -169,8 +172,8 @@ export class Walls {
       [u, v],
     ])
       for (const s of this.near(cx, cz)) {
-        if (seen.has(s) || s.high || s.vehicle || y < s.lowY || y > s.highY)
-          continue;
+        if (seen.has(s) || s.high || s.vehicle || s.water) continue;
+        if (y < s.lowY || y > s.highY) continue;
         seen.add(s);
         const den = dx * s.dz - dz * s.dx;
         if (Math.abs(den) < 1e-9) continue;
@@ -193,6 +196,7 @@ export class Walls {
     for (const s of this.near(p.x, p.z)) {
       if (
         s === skip ||
+        (s.water && p.swims) ||
         (camera && (!s.high || s.water || (p.overCars && s.vehicle))) ||
         (p.vault && !s.high && !s.vehicle && p.lift! + 0.55 > (s.top ?? 1))
       )
@@ -239,6 +243,10 @@ const still: Steering = { x: 0, y: 0 };
 
 export class Player {
   declare stance?: number | undefined;
+  declare swims?: boolean | undefined;
+  // The water around the legs, and whether it carries the body.
+  water: Depth | null = null;
+  swimming = false;
   declare turned?: number | undefined;
   declare actionSide?: number | undefined;
   declare bread?: number | undefined;
@@ -453,7 +461,7 @@ export class Player {
   place(x: number, z: number, angle: number, height = 0) {
     Object.assign(this, {
       x,
-      y: groundY(x, z, height),
+      y: footY(x, z, height),
       z,
       angle,
       vx: 0,
@@ -486,6 +494,8 @@ export class Player {
       limp: null,
       crouch: 0,
       crouching: false,
+      water: null,
+      swimming: false,
     });
     this.change("idle");
   }
@@ -500,7 +510,8 @@ export class Player {
       this.action ||
       this.leap ||
       this.hop ||
-      this.crouching
+      this.crouching ||
+      this.swimming
     )
       return false;
     this.leap = true;
@@ -1009,6 +1020,7 @@ export class Player {
       !this.air &&
       !this.hop &&
       !this.seated &&
+      !this.swimming &&
       !this.tap &&
       !this.down;
     this.crouch = damp(this.crouch, this.crouching ? 1 : 0, 10, dt);
@@ -1043,10 +1055,51 @@ export class Player {
     else if (flying && this.air) this.glide(dt, x, y, cam);
     else this.walk(dt, x, y, run, cam);
     this.advance(dt, walls, flying);
-    if (!this.air) this.followFloor(dt, a, b);
+    this.water = waterAt(this.x, this.z, this.y);
+    if (this.board && this.water && this.water.top > this.y + 0.45)
+      this.stopAtWater(a, b);
+    if (this.floats()) this.float(dt, this.water!);
+    else if (!this.air) this.followFloor(dt, a, b);
     else if (flying) this.hover(dt);
     else this.fall(dt);
     this.showGait(dt, Math.hypot(this.x - a, this.z - b) / dt);
+  }
+  floats() {
+    const { water, board, thrust, vy, air } = this;
+    const line = water ? water.top - draught(this.speed) : 0;
+    const was = this.swimming;
+    this.swimming =
+      !!water &&
+      !board &&
+      !thrust &&
+      !(air && vy > 0 && !was) &&
+      water.bed < line - 0.02 &&
+      this.y <= line + (was ? 0.5 : 0.04);
+    if (was && !this.swimming) this.vy = 0;
+    return this.swimming;
+  }
+  // Sinks a little after a fall, then comes up until the head is out.
+  float(dt: number, water: Depth) {
+    this.air = false;
+    const line = water.top - draught(this.speed);
+    this.vy += ((line - this.y) * 26 - this.vy * 5.5) * dt;
+    this.y = Math.max(water.bed, this.y + this.vy * dt);
+  }
+  // Wheels go no deeper than this. At speed the rider flies on without them.
+  stopAtWater(x: number, z: number) {
+    const { x: u, z: v, vx, vz } = this;
+    this.x = x;
+    this.z = z;
+    if (Math.hypot(vx, vz) < 2.5) {
+      this.vx = this.vz = 0;
+      return;
+    }
+    this.fallOff();
+    this.x = u;
+    this.z = v;
+    this.base = this.y;
+    this.air = true;
+    this.vy = 2.4;
   }
   // A board or a fall can overtake a jump request before this step.
   takeOff(walls: Walls) {
@@ -1085,7 +1138,13 @@ export class Player {
       this.turn = 0;
     } else this.angle += yaw;
 
-    const pace = this.crouching ? 1 : run ? 5.1 + (this.boost ? 1.1 : 0) : 1.88;
+    const wade = this.water ? clamp((this.water.top - this.y) / 1.1, 0, 1) : 0;
+    const pace = this.swimming
+      ? run
+        ? 2.4
+        : 1.3
+      : (this.crouching ? 1 : run ? 5.1 + (this.boost ? 1.1 : 0) : 1.88) *
+        (1 - (run ? 0.66 : 0.4) * wade);
     const desired = moving
       ? pace * Math.min(mag, 1) * Math.max(0, Math.cos(diff))
       : 0;
@@ -1145,7 +1204,7 @@ export class Player {
     if (!this.board) this.bounds(radius);
   }
   hover(dt: number) {
-    this.base = groundY(this.x, this.z, this.y);
+    this.base = footY(this.x, this.z, this.y);
     // Settle gently onto the floor below instead of dropping onto it.
     this.vy = this.thrust
       ? Math.min(6, this.vy + 16 * dt)
@@ -1155,7 +1214,7 @@ export class Player {
     if (this.vy <= 0) this.land();
   }
   fall(dt: number) {
-    this.base = groundY(this.x, this.z, this.base);
+    this.base = footY(this.x, this.z, this.base);
     this.vy -= 18 * dt;
     this.y = Math.max(this.base, this.y + this.vy * dt);
     if (this.vy < 0) this.land();
@@ -1174,7 +1233,7 @@ export class Player {
       axle = back ? rear : front,
       edge = axle + 0.95 * (back ? -radii[1] : radii[0]);
     const ground = (along: number) =>
-      groundY(this.x + along * sin, this.z + along * cos, this.y) - this.y;
+      footY(this.x + along * sin, this.z + along * cos, this.y) - this.y;
     const under = ground(axle),
       ahead = ground(edge);
     const tall = (rise: number, most: number) => rise > most && rise < 1.5;
@@ -1185,7 +1244,7 @@ export class Player {
   // Rolls over small changes of grade and curbs without a vertical snap.
   // "a" and "b" are the place before this step.
   followFloor(dt: number, a: number, b: number) {
-    const floor = groundY(this.x, this.z, this.y);
+    const floor = footY(this.x, this.z, this.y);
     const rise = floor - this.y;
     const { down, up } = this.stepLimit;
     const blocked =
@@ -1215,6 +1274,11 @@ export class Player {
     }
     this.speed = this.down ? 0 : speed;
     if (this.down) return;
+    if (this.swimming) {
+      this.change("swim");
+      this.stride += (speed * dt) / Player.strideLength(speed);
+      return;
+    }
     if (this.air) {
       this.change("jump");
       return;
