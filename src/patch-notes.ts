@@ -16,32 +16,32 @@ const notes = [
   {
     picture: "businesses",
     title: "Businesses",
-    text: "You can now buy a business!",
+    text: "Shops and offices are for sale too, and they make you money.",
   },
   {
     picture: "cars",
     title: "Your own car",
-    text: "You can now buy a car and customize it!",
+    text: "Get a car at Honk Motors and customize it.",
   },
   {
     picture: "phone",
     title: "Phone",
-    text: "You now have a phone!",
+    text: "Press the up arrow to open your phone.",
   },
   {
     picture: "coop",
     title: "Co-op",
-    text: "You can now get a co-op job!",
+    text: "WaterlooWorks is here, interviews and all.",
   },
   {
     picture: "gigs",
     title: "Side gigs",
-    text: "You can now drive for Uber!",
+    text: "Make some cash with Uber and Uber Eats.",
   },
   {
     picture: "streets",
     title: "City streets",
-    text: "The city now has traffic!",
+    text: "There's finally traffic in the city.",
   },
 ];
 
