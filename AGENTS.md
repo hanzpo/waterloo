@@ -57,6 +57,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - No AI tells: no helper tooltips, no "·" separators, no names on skin tones, no glows, no gradients, no emoji. Use sentence case. The interact chip says "Press F to" and the action, such as "Press F to open door". Action names start with a verb.
 - A place name shows for a short time when you enter, then fades.
 - No code comments unless they are necessary.
+- Patch notes are in `src/patch-notes.ts`, with 1280 by 720 pictures from the game in `public/news`. Change `edition` for a new set. It opens once for each player (`patchNotes` in `localStorage`), and it is in the pause menu.
 
 ## Phone
 
