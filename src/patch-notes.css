@@ -1,0 +1,99 @@
+dialog.notes {
+  width: min(760px, 94vw, 120dvh);
+}
+.carousel {
+  margin-top: 18px;
+  outline: 0;
+}
+.carousel .track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  touch-action: pan-x pan-y;
+}
+.carousel section {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.carousel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #ffffff12;
+}
+.carousel h3 {
+  margin: 18px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.carousel p {
+  margin: 4px 0 0;
+}
+.carousel nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.carousel nav > button {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+.carousel nav svg {
+  width: 20px;
+}
+.carousel nav > div {
+  display: flex;
+}
+.carousel nav div button {
+  width: 24px;
+  min-height: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+  background: none;
+}
+.carousel nav div button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff4d;
+}
+.carousel nav div button[aria-current="true"]::before {
+  background: white;
+}
+@media (max-height: 500px) {
+  dialog.notes {
+    width: min(680px, 94vw);
+  }
+  .carousel {
+    margin-top: 10px;
+  }
+  .carousel section {
+    display: grid;
+    grid-template: auto 1fr / 1.3fr 1fr;
+    column-gap: 18px;
+  }
+  .carousel img {
+    grid-row: span 2;
+  }
+  .carousel h3 {
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carousel .track {
+    scroll-behavior: auto;
+  }
+}

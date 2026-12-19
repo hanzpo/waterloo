@@ -57,6 +57,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - No AI tells: no helper tooltips, no "·" separators, no names on skin tones, no glows, no gradients, no emoji. Use sentence case. The interact chip says "Press F to" and the action, such as "Press F to open door". Action names start with a verb.
 - A place name shows for a short time when you enter, then fades.
 - No code comments unless they are necessary.
+- Patch notes are in `src/patch-notes.ts`, with 1280 by 720 pictures from the game in `public/news`. Change `edition` for a new set. It opens once for each player (`patchNotes` in `localStorage`), and it is in the pause menu.
 
 ## Phone
 
@@ -92,6 +93,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - GPS: after a change to the city tiles, or to a hand-made place that moves a street, a path or a wall, run `node --max-old-space-size=14000 scripts/gps.ts .refs/city.geojsonseq`. It takes the streets and names from OpenStreetMap, adds the lines that only the game has, and tests each line against the walls and the ground of the scene. `src/gps.ts` follows the route, `src/gps-route.ts` finds it in a worker, and `src/gps-card.ts` shows the next turn.
 - Gig stops: after a street, an entrance or a shop counter moves, run `node --max-old-space-size=12000 scripts/gig-stops.ts`. The server sets fares from `src/gig-stops.json`.
 - Street signs: after you add, move or remove a sign on a thin post, run `node --max-old-space-size=20000 scripts/street-signs.ts`, then `scripts/sign-check.ts` the same way. Cars can knock down only the signs in `src/street-signs.json`.
+- Wall tops: after you add or move a fence, a rail, a bank or a building wall by hand, run `node --max-old-space-size=20000 scripts/wall-tops.ts`. It finds the walls that reach far above what the scene draws, and `Walls.add` ends them at the height in `src/wall-tops.json`, so a jetpack can go over.
 - Characters: `npm install --no-save --no-package-lock --prefix scripts/characters @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@1.3.0 sharp@0.35.6`, then `node scripts/characters/build.ts`.
 - Lots for sale: after a change to the city tiles, the town tiles or `src/property.ts`, run `node scripts/properties.ts`.
 

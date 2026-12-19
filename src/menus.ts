@@ -19,6 +19,7 @@ import {
 import { keys } from "./pads.ts";
 import { $, touchUI } from "./page.ts";
 import { button, close, line, open, panel, write } from "./panel.ts";
+import { patchNotes } from "./patch-notes.ts";
 import { byId } from "./places.ts";
 import { resumeLock } from "./pointer-look.ts";
 import { startScreen } from "./start.ts";
@@ -97,6 +98,7 @@ export function pause() {
   game.network.menu(button);
   button("Edit character", editCharacter);
   button("Settings", settings);
+  button("Patch notes", patchNotes);
   accountButtons();
   button("Back to Davis Centre", () => {
     travel(byId.DC);
