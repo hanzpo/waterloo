@@ -4,9 +4,16 @@ import type { Car } from "./types.ts";
 // not out.
 export const ownCars = new Set<Car>();
 
+// The ones that stand at home.
+export const homeCars = new Set<Car>();
+
 export function* carsOut(driving: Car | null) {
   for (const car of ownCars)
-    if (car !== driving && (car.x !== car.origin.x || car.z !== car.origin.z))
+    if (
+      car !== driving &&
+      !homeCars.has(car) &&
+      (car.x !== car.origin.x || car.z !== car.origin.z)
+    )
       yield car;
 }
 

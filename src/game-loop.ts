@@ -6,6 +6,7 @@ import { parkedBikes } from "./bike-model.ts";
 import { creekTime, PI } from "./build.ts";
 import { advanceSeat } from "./campus-seat.ts";
 import { driveNoise, driveSmoke, stirWater } from "./crash-feel.ts";
+import { stepHomes } from "./home-cars.ts";
 import { hitByVehicle, separate } from "./encounters.ts";
 import { atFence, guide, steerWork, updateFenceWork } from "./fence-work.ts";
 import { countFrame, reportStats } from "./frame-meter.ts";
@@ -233,6 +234,7 @@ function act(dt: number) {
   if (p.car) world.fleet.sync(p.car);
   showChauffeur(dt);
   if (!network.online()) world.fleet.restock(p);
+  stepHomes(performance.now());
   footsteps();
   driveNoise(dt);
   updateFenceWork(dt);

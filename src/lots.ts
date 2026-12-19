@@ -1,22 +1,27 @@
 import type { LotPlan } from "./city-buildings.ts";
-import type { CityTile, TownTile } from "./types.ts";
+import type { CityTile, Point, TownTile } from "./types.ts";
 import { boardwalkTile } from "./boardwalk-city.ts";
 import { boardwalkPlazaTile } from "./boardwalk-plaza-plan.ts";
 import { cityPlans } from "./city-buildings.ts";
 import { cityLayout } from "./city-layout.ts";
 import { tileSize, wayID } from "./city-plan.ts";
+import { type Bay, baysOn, gapOf } from "./driveway.ts";
 import { parkTile } from "./park-city.ts";
 import { listings } from "./property.ts";
 
 export const lots = new Map<string, LotPlan>();
 const byTile = new Map<string, LotPlan[]>();
+const drives = new Map<string, Point[][]>(),
+  bays = new Map<string, Bay[]>();
 const grid = new Map<string, LotPlan[]>();
 const cell = 24;
 const cellOf = (x: number, z: number) =>
   Math.floor(x / cell) + "," + Math.floor(z / cell);
 
-export function placeLots(tile: string, list: LotPlan[]) {
+export function placeLots(tile: string, list: LotPlan[], paved: Point[][]) {
   byTile.set(tile, list);
+  drives.set(tile, paved);
+  bays.clear();
   for (const lot of list) {
     lots.set(lot.id, lot);
     listings.set(lot.id, { use: lot.use, price: lot.price });
@@ -38,6 +43,32 @@ export function clearLots(tile: string) {
     if (!here.length) grid.delete(key);
   }
   byTile.delete(tile);
+  drives.delete(tile);
+  bays.clear();
+}
+
+// Where cars stand on the driveway of a home. A driveway belongs to the
+// house nearest to it.
+export function driveBays(home: LotPlan) {
+  const known = bays.get(home.id);
+  if (known) return known;
+  const near = (ring: Point[], reach: number) =>
+    ring.some(
+      ([x, z]) => Math.hypot(x - home.entry[0], z - home.entry[1]) < reach,
+    );
+  const houses: LotPlan[] = [];
+  for (const lot of lots.values()) if (near(lot.ring, 60)) houses.push(lot);
+  const found: Bay[] = [];
+  for (const list of drives.values())
+    for (const ring of list) {
+      if (!near(ring, 40)) continue;
+      const gap = gapOf(ring, home.ring);
+      if (gap > 2.5) continue;
+      if (houses.some((h) => h !== home && gapOf(ring, h.ring) < gap)) continue;
+      found.push(...baysOn(ring, home.ring));
+    }
+  bays.set(home.id, found);
+  return found;
 }
 
 // The front door outside, a little way out from the wall, and the way out.

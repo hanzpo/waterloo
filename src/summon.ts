@@ -75,7 +75,7 @@ function ready() {
 }
 
 // A new car of this kind, one that waits out of the world.
-function pick(kind: string) {
+export function freshCar(kind: string) {
   const { cars } = game.world.fleet;
   return sparesOf(kind)
     .map((id) => cars[id])
@@ -100,7 +100,7 @@ export async function summonCar(kind: string) {
     { fleet } = game.world,
     own = fleet.cars[myCars.get(kind) ?? -1],
     free = own && !own.driver && !own.loose && !own.locked,
-    car = free ? own : pick(kind);
+    car = free ? own : freshCar(kind);
   if (!car) return notify("Every " + title + " is in use");
   last = performance.now();
   const found = await routeTo(p.x, p.z, p);

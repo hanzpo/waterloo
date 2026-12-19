@@ -44,6 +44,7 @@ import { weberDeck } from "./weber-bridge.ts";
 import { weberBridge, weberCycles } from "./weber-bridge-mesh.ts";
 import { bauerDrive } from "./bauer-drive.ts";
 import { kingFrontage } from "./king-frontage.ts";
+import { driveRings } from "./driveway.ts";
 import { clearLots, placeLots } from "./lots.ts";
 import { addWater, paving, removeWater, sides, type Paving } from "./water.ts";
 import { roadsideShelters } from "./grt-market.ts";
@@ -696,7 +697,7 @@ export function city(
     tile.pools = pools.map(({ edges, level, deck }) =>
       addWater(edges, level, { deck }),
     );
-    placeLots(tile.key, lots);
+    placeLots(tile.key, lots, driveRings(town, tile.origin));
     on.built?.(group, tile.edges);
   }
   function drop(tile: Tile) {

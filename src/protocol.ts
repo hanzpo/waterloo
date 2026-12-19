@@ -71,6 +71,13 @@ export type SummonRequest = [
   home: [x: number, z: number],
   style?: number[],
 ];
+// An own car that stands at its owner's home.
+export type StowRequest = [
+  "stow",
+  spot: SummonRequest[1],
+  home: SummonRequest[2],
+  style: number[],
+];
 export type DentRequest = ["dent", car: number, dents: number[]];
 export type HitRequest = ["hit", car: number, blow: Blow];
 export type BusesRequest = ["buses", clock: number, list: BusReport[]];
@@ -88,6 +95,7 @@ export type ClientMessage =
   | SignRequest
   | ShuntRequest
   | SummonRequest
+  | StowRequest
   | DentRequest
   | HitRequest
   | BusesRequest

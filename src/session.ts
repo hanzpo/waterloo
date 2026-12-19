@@ -12,6 +12,7 @@ import type {
   ShuntRequest,
   SignRequest,
   StealRequest,
+  StowRequest,
   SummonRequest,
   TextRequest,
   TrafficRequest,
@@ -413,6 +414,25 @@ export function validSummon(
       (Number.isInteger(id) && id >= bikeCode && id < boardLimit)) &&
     onFoot(state) &&
     beside(state, x, z, 60) &&
+    Math.abs(angle) < 1000 &&
+    y >= -20 &&
+    y <= 300
+  );
+}
+export function validStow(event: unknown, state: State): event is StowRequest {
+  if (
+    !Array.isArray(event) ||
+    event.length !== 4 ||
+    event[0] !== "stow" ||
+    !numbers(event[1], 5) ||
+    !numbers(event[2], 2) ||
+    !validStyle(event[3])
+  )
+    return false;
+  const [id, x, z, angle, y] = event[1] as number[];
+  return (
+    isSpare(id) &&
+    beside(state, x, z, 260) &&
     Math.abs(angle) < 1000 &&
     y >= -20 &&
     y <= 300
