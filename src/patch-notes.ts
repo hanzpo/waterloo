@@ -3,7 +3,7 @@ import { open, panel } from "./panel.ts";
 import { add } from "./page.ts";
 import "./patch-notes.css";
 
-// A new edition opens once for each player who comes back.
+// A new edition opens once for each player.
 const edition = "2026-12-19";
 const saved = "patchNotes";
 
@@ -106,18 +106,17 @@ export function patchNotes() {
   show(0);
 }
 
+// This browser keeps the last edition that the player saw.
 function remember() {
   try {
     localStorage.setItem(saved, edition);
   } catch {}
 }
 
-export function newPatchNotes(returning: boolean) {
+export function newPatchNotes() {
   let seen: string | null = edition;
   try {
     seen = localStorage.getItem(saved);
   } catch {}
-  if (seen === edition || panel.open) return;
-  if (returning) patchNotes();
-  else remember();
+  if (seen !== edition && !panel.open) patchNotes();
 }

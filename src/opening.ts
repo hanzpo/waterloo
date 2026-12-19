@@ -78,7 +78,7 @@ export function startOpening({ profile, gate, talk, redrawFar }: Options) {
     hintLock();
     // The first frames of the campus show behind the notes.
     await pause(700);
-    newPatchNotes(!profile.fresh);
+    newPatchNotes();
   }
   function create() {
     if (
