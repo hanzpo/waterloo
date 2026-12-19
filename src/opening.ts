@@ -9,6 +9,7 @@ import { homeScreen } from "./home.ts";
 import { help } from "./key-help.ts";
 import { choose, funds, me, remember, signInLink } from "./my-account.ts";
 import { $, mouseFirst } from "./page.ts";
+import { newPatchNotes } from "./patch-notes.ts";
 import { hintLock, resumeLock } from "./pointer-look.ts";
 import { mobileGraphics } from "./render-budget.ts";
 import { startScreen } from "./start.ts";
@@ -75,6 +76,9 @@ export function startOpening({ profile, gate, talk, redrawFar }: Options) {
     talk.hint();
     help("walk");
     hintLock();
+    // The first frames of the campus show behind the notes.
+    await pause(700);
+    newPatchNotes(!profile.fresh);
   }
   function create() {
     if (

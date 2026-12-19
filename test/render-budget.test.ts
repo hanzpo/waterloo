@@ -74,7 +74,7 @@ test("Range-limited furniture can share a footprint across closed storeys", () =
 });
 
 test("Every material has a separate phone texture with the same logical path", () => {
-  // The map overview, DC poster, loading photos and cow photos load directly at a shared resolution.
+  // The map overview, DC poster, loading photos, cow photos and patch note pictures load directly at a shared resolution.
   const shared = new Set(["city/overview.webp", "art/dc-poster.webp"]);
   const files = readdirSync("public", { recursive: true })
     .map((path) => (path as string).split(sep).join("/"))
@@ -84,6 +84,7 @@ test("Every material has a separate phone texture with the same logical path", (
         !f.startsWith("mobile/") &&
         !f.startsWith("loading/") &&
         !f.startsWith("cows/") &&
+        !f.startsWith("news/") &&
         !shared.has(f),
     );
   assert(files.length > 0);
