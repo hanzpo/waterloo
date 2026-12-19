@@ -55,12 +55,12 @@ varying vec2 place;
 varying vec2 fade;
 void main(){
  float r=length(place);
- float wide=mix(.34,.09,fade.y);
+ float wide=mix(.13,.045,fade.y);
  float ring=smoothstep(wide,0.,abs(r-.86+wide*.3))*step(r,1.);
- float inner=.35*smoothstep(wide,0.,abs(r-.52))*(1.-fade.y);
+ float inner=.5*smoothstep(wide,0.,abs(r-.52))*(1.-fade.y);
  float a=(ring+inner)*fade.x;
  if(a<.004)discard;
- gl_FragColor=vec4(vec3(.62,.7,.72),a);
+ gl_FragColor=vec4(vec3(.5,.58,.6),a);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`,
@@ -145,9 +145,9 @@ export function splashes(
           y,
           z,
           from: wide * 0.3,
-          to: wide * (1.6 + i * 0.9 + 2 * force),
+          to: wide * (1.2 + i * 0.5 + force),
           life: 1.1 + 0.5 * i,
-          alpha: 0.5,
+          alpha: 0.3,
         });
       return;
     }
@@ -163,7 +163,7 @@ export function splashes(
       from: wide * 0.35,
       to: wide * (1.3 + 0.25 * Math.min(speed, 6)),
       life: 1.4,
-      alpha: Math.min(0.5, 0.2 + 0.1 * speed),
+      alpha: Math.min(0.28, 0.12 + 0.06 * speed),
     });
     if (speed > 2 * wide) {
       const force = Math.min(0.5, speed * 0.03 * wide);

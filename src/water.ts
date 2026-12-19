@@ -178,7 +178,7 @@ export function bedY(
 
 // How deep a person floats: upright with the head out, or flat in a stroke.
 export const draught = (speed: number) =>
-  1.34 - 0.32 * Math.min(1, Math.max(0, (speed - 0.2) / 0.9));
+  1.34 - 0.2 * Math.min(1, Math.max(0, (speed - 0.2) / 0.9));
 
 // Where a person on foot is held up: by the ground or by the water.
 export function footY(x: number, z: number, height: number) {
