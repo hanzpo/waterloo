@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import { lakeCars } from "./clv-bays.ts";
 
 // prettier-ignore
@@ -31,7 +32,7 @@ export const lakeTrees = [
 ];
 
 // prettier-ignore
-export const lakeShrubs = [
+export const lakeShrubs: ParkedPose[] = [
   [-1344.56872,-631.85122,3.14999,0.59824,1,4.35134],
   [-1343.9029,-632.23322,0.08265,0.47302,1,4.37842],
   [-1343.311,-632.72752,0.76924,0.57768,1,4.38683],

@@ -99,6 +99,7 @@ export function lobbyAt(x: number, z: number, y: number) {
   const tower = iconEntries[z > -322 ? 1 : 0];
   const [u, v] = tower.frame.local(x, z);
   if (Math.abs(u) <= 6.27 && Math.abs(v) <= lobbyDepth) return tower;
+  return undefined;
 }
 
 export function iconLevel(x: number, z: number, y: number) {

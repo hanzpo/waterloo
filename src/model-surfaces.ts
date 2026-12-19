@@ -36,7 +36,7 @@ import { workshopVinyl } from "./workshop-vinyl.ts";
 interface Surface {
   use?: string;
   from?: string;
-  tint?: number;
+  tint?: number | undefined;
   rgb?: [r: number, g: number, b: number];
   hex?: number;
   normal?: number;

@@ -1,4 +1,4 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, TreeSpot } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -50,7 +50,7 @@ export function columbiaHallLot(x: number, z: number) {
   return (u > -22.4 && u < 8.6) || (u > 21.9 && u < 25.1);
 }
 
-export function columbiaHallPlanting(spots: number[][], limit: number) {
+export function columbiaHallPlanting(spots: TreeSpot[], limit: number) {
   for (const [u, v, size] of [
     [-49.6, -12.51, 1.06],
     [-43.02, -17.65, 0.89],
@@ -62,6 +62,6 @@ export function columbiaHallPlanting(spots: number[][], limit: number) {
     [33.81, 4.04, 0.63],
   ]) {
     if (spots.length >= limit) break;
-    spots.push([...hallSite.point(u, v), size, true] as number[]);
+    spots.push([...hallSite.point(u, v), size, true]);
   }
 }

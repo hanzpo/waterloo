@@ -94,7 +94,7 @@ export function northernTrim(b: Build, p: Pen, parking = false) {
     function outline(d: number) {
       if (!closed) return offsetLine(edge, d * side);
       const extended = [edge.at(-2)!, ...edge, edge[1]];
-      return offsetLine(extended!, d * side).slice(1, -1);
+      return offsetLine(extended, d * side).slice(1, -1);
     }
     // The parking courses have a flush asphalt joint. Only the main
     // roadway needs the wide sloping concrete gutter in front of the lip.

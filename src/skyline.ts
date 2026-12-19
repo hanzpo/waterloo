@@ -81,7 +81,7 @@ export function prepareSkyline(
     bounds.expandByObject(o);
   });
   if (!sources.length) return;
-  prepareDetail<Silhouette>({
+  void prepareDetail<Silhouette>({
     sources,
     phone: mobileGraphics,
     shadowOnly,

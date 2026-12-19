@@ -189,7 +189,7 @@ export function card(
         [0, 0, 0.289, ink],
         [0, 0, 0.196, paper],
         [-0.57, 0.27, 0.173, ink],
-      ] as [number, number, number, string][]) {
+      ] satisfies [number, number, number, string][]) {
         g.fillStyle = c;
         g.beginPath();
         g.arc(dx * W, dy * W, r * W, 0, PI * 2);

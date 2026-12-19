@@ -74,8 +74,8 @@ import { Build, textures as tx } from "./build.ts";
 // The track bed, trail and bus bays bend at different rates. The
 // northwest–southeast splits are shared with eastGrade and drape().
 function eastBank(b: GroundTarget) {
-  bankStrip(b, columbiaWestGround as Transect[], true);
-  bankStrip(b, eastern as Transect[]);
+  bankStrip(b, columbiaWestGround, true);
+  bankStrip(b, eastern);
   stationPond.draw(b, tx);
   bankStrip(b, towerGround, true);
   bankStrip(b, cooperative, true);
@@ -114,12 +114,12 @@ function bankStrip(b: GroundTarget, eastern: Transect[], residential = false) {
           [a[i], n],
           [c[i], s],
           [c[i - 1], s],
-        ] as [number[], number][]
+        ] satisfies [number[], number][]
       ).map(([[x, y], z]) => [x, y - 0.018, z]);
       const bank =
         !residential && i > 6 && i <= 11 && s >= -161.08 && s <= -42.18;
       const finish = bank
-        ? i === 9 && s! < -80
+        ? i === 9 && s < -80
           ? tx.streambed
           : tx.humus
         : tx.grass;
@@ -159,14 +159,10 @@ export function campusLawn(b: Build, shore: number[][]) {
       ...lectureCuts,
       joinArts(
         joinWright(
-          joinUniversity(
-            joinPhysics(
-              joinEngineering(scienceCut(eastCut))! as number[][],
-            )! as number[][],
-          ),
-          joinSouthPark(southCut! as number[][]),
+          joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))),
+          joinSouthPark(southCut),
         ),
-        joinLanguages(environmentCut, modernCut)! as number[][],
+        joinLanguages(environmentCut, modernCut),
         hillCut,
       ),
       m3Cut,

@@ -52,10 +52,10 @@ export function lowerBay(name: string) {
 }
 
 export function lowerHeaders(b: Build) {
-  for (const d of studentDoors) {
-    if (d.y !== flex || !d.internal) continue;
-    const low = d.name!.startsWith("01") ? 2.593 : 2.224;
-    const { left, right } = lowerBay(d.name!);
+  for (const { y, internal, name } of studentDoors) {
+    if (y !== flex || !internal || name === undefined) continue;
+    const low = name.startsWith("01") ? 2.593 : 2.224;
+    const { left, right } = lowerBay(name);
     b.line(left, right, (ceiling + low) / 2, 0.156, ceiling - low, chalk);
   }
 }
@@ -221,7 +221,7 @@ export function studyRug() {
       [41, 324, 25, "#e2c7a7"],
       [295, 329, 44, "#c2ab94"],
       [357, 275, 16, "#baa288"],
-    ] as [number, number, number, string][]) {
+    ] satisfies [number, number, number, string][]) {
       g.fillStyle = tone;
       g.fillRect(i, j, span, span);
       if (span < 37) continue;

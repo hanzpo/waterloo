@@ -38,7 +38,7 @@ for (const [code, d, l = 0] of [
   ["LZ", 12],
   ["SD", 3],
   ["PH", 3],
-] as [string, number, number?][]) {
+] satisfies [string, number, number?][]) {
   const { x, y, z, nx, nz } = openings.find((a) => a.building === code)!;
   views.push([
     code + " " + d,
@@ -89,7 +89,7 @@ async function check({
   }
   for (let i = 0; i < 14; i++) await new Promise(requestAnimationFrame);
   if (x !== undefined) {
-    camera.position.set(x!, y!, z!);
+    camera.position.set(x, y!, z);
     camera.fov = 66;
     camera.lookAt(u!, v!, w!);
   }

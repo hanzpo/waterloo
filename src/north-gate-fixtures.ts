@@ -70,7 +70,7 @@ function direction(g: CanvasRenderingContext2D, w: number, h: number) {
   for (const [j, side, lot] of [
     [0, "West", "M"],
     [1, "East", "N"],
-  ] as [number, string, string][]) {
+  ] satisfies [number, string, string][]) {
     const y = h * (0.186 + j * 0.46);
     g.fillStyle = "#eeb64e";
     g.beginPath();

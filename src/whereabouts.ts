@@ -1,3 +1,4 @@
+import { insideName } from "./inside.ts";
 import type { Player } from "./motion.ts";
 import { galleryName } from "./clay-glass-floor.ts";
 import { universityLocation } from "./avenue-location.ts";
@@ -69,11 +70,13 @@ function first(list: Locate[], { x, y, z }: Spot) {
     const name = locate(x, z, y);
     if (name) return name;
   }
+  return undefined;
 }
 
 // These walk-in buildings share a ceiling limit. Keep the room label and
 // both camera adjustments on the same set of floor plans.
 const plans: Locate[] = [
+  insideName,
   perimeterLocation,
   ec1Location,
   ec2Location,
@@ -195,6 +198,7 @@ function nearbyName(p: Spot) {
 }
 
 export const placeName = (p: Player) =>
+  insideName(p.x, p.z) ||
   (amenitiesAt(p.x, p.z, p.y) && "ICON amenities") ||
   lobbyName(p) ||
   game.world.track.label(p) ||

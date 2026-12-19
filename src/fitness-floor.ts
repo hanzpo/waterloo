@@ -164,6 +164,7 @@ export function fitnessLevel(u: number, v: number, y: number) {
   if (slope !== undefined) return slope;
   if (onPlan(u, v, hall)) return middle;
   if (onPlan(u, v, lower)) return weights;
+  return undefined;
 }
 export function fitnessName(u: number, v: number, y: number) {
   const h = fitnessLevel(u, v, y);

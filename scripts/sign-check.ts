@@ -58,7 +58,7 @@ for (const [i, sign] of streetSigns.entries()) {
   for (const { piece } of fallen.parts.values())
     for (const o of (piece?.children ?? []) as SceneMesh[]) {
       const { position } = o.geometry.attributes;
-      for (let k = 0; k < (o.isInstancedMesh ? o.count! : 1); k++) {
+      for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) {
         at.copy(o.matrix);
         if (o.isInstancedMesh) {
           const m = new Matrix4();

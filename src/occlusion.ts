@@ -9,8 +9,8 @@ export function trackOcclusion(
   camera: T.PerspectiveCamera,
   buildings: T.Object3D[],
 ) {
-  const gl = renderer.getContext();
-  if (!(gl as WebGL2RenderingContext).createQuery)
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  if (!gl.createQuery)
     return (mobile: boolean, focus = camera.position) => {
       for (const root of buildings) root.userData.detail?.(focus, mobile);
     };
@@ -20,7 +20,7 @@ export function trackOcclusion(
     depthWrite: false,
     side: T.DoubleSide,
   });
-  const target = (gl as WebGL2RenderingContext).ANY_SAMPLES_PASSED_CONSERVATIVE;
+  const target = gl.ANY_SAMPLES_PASSED_CONSERVATIVE;
   const view = new T.Frustum(),
     matrix = new T.Matrix4();
   interface Record {
@@ -54,17 +54,17 @@ export function trackOcclusion(
       fov: number,
       query: WebGLQuery | null;
     probe.onBeforeRender = () => {
-      query ??= (gl as WebGL2RenderingContext).createQuery();
+      query ??= gl.createQuery();
       if (!query) return;
       at.copy(camera.position);
       angle.copy(camera.quaternion);
       fov = camera.fov;
       aspect = camera.aspect;
-      (gl as WebGL2RenderingContext).beginQuery(target, query);
+      gl.beginQuery(target, query);
     };
     probe.onAfterRender = () => {
       if (!query) return;
-      (gl as WebGL2RenderingContext).endQuery(target);
+      gl.endQuery(target);
       pending = true;
     };
     const update = (frame: number, mobile: boolean, focus: T.Vector3) => {
@@ -90,17 +90,10 @@ export function trackOcclusion(
       if (
         eligible &&
         pending &&
-        (gl as WebGL2RenderingContext).getQueryParameter(
-          query!,
-          (gl as WebGL2RenderingContext).QUERY_RESULT_AVAILABLE,
-        )
+        gl.getQueryParameter(query!, gl.QUERY_RESULT_AVAILABLE)
       ) {
         misses =
-          relevant &&
-          !(gl as WebGL2RenderingContext).getQueryParameter(
-            query!,
-            (gl as WebGL2RenderingContext).QUERY_RESULT,
-          )
+          relevant && !gl.getQueryParameter(query!, gl.QUERY_RESULT)
             ? Math.min(2, misses + 1)
             : 0;
         pending = false;

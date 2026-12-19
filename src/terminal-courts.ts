@@ -579,7 +579,7 @@ function eastCourt(p: ReturnType<typeof ringPaving>, { along, across }: Paint) {
     [534.287, -212.408],
     [541.597, -212.312],
   ];
-  slab([...lower, ...right.slice(1, 5)]!);
+  slab([...lower, ...right.slice(1, 5)]);
   const door = [
     [535.437, -236.28],
     [542.246, -236.157],
@@ -681,7 +681,7 @@ function eastCourt(p: ReturnType<typeof ringPaving>, { along, across }: Paint) {
   curb(corner, -1);
   curb(yard, 1);
   curb([island[6], ...island.slice(7), ...island.slice(0, 7)], -1);
-  curb([...left.slice(1), ...right.slice(5, 10).reverse()]!, -1);
+  curb([...left.slice(1), ...right.slice(5, 10).reverse()], -1);
   curb([right[0], right[1], right[2]], -1);
   // Measured stall ends. A herringbone of diagonal paint separates
   // the accessible spaces at the north lobby and side path.
@@ -908,12 +908,12 @@ function centralDrive(
   curb([...edge.slice(1, 12), [429.526, -283.81, 0.048], approach[1]], -1);
   curb([north, turn, [415.273, -300.876], approach[0]], -1);
   curb(road, 1);
-  curb(median!, 1);
+  curb(median, 1);
   curb(outlets.slice(0, 5), 1);
   curb(outlets.slice(7), 1);
   curb(east.slice(10, 19), 1);
   curb(east.slice(19), 1);
-  curb(lower.slice(0, 5)!, 1);
+  curb(lower.slice(0, 5), 1);
   // This crossing is nearly perpendicular to the curve. Its stripes
   // and stop bar follow the actual tangents on the two curb lines.
   zebra(

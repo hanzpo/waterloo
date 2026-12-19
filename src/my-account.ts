@@ -14,6 +14,8 @@ export const me = {
   name: "",
   // The address of the account, for a player who signed in.
   email: null as string | null | undefined,
+  // The owner of the game, who has every car.
+  admin: false,
   // The account does not have the character of this page yet.
   unsaved: true,
 };
@@ -46,6 +48,17 @@ export async function remember() {
     await accepted(funds.save(me.name, p.appearance!));
 }
 
+// Sends money to a player in the room. Returns what went wrong.
+export function pay(
+  person: { id: number; name: string },
+  amount: number,
+): Promise<string | undefined> {
+  const { network } = game,
+    to = network.contact(person.id, person.name);
+  if (!to) return Promise.resolve("That player is not in the game");
+  return funds.give(network.room(), to.id, to.name, amount);
+}
+
 // The page can load again and give the money back to a guest.
 function keepGuestMoney() {
   if (funds.money !== null)
@@ -68,7 +81,7 @@ export async function claimItems() {
 export function own(item: string) {
   owned.add(item);
   localStorage.setItem("items", JSON.stringify([...owned]));
-  claimItems();
+  void claimItems();
 }
 
 // The creator may open before the account answers. A character that the
@@ -78,6 +91,7 @@ function meet(saved: AccountAnswer, profile: Profile) {
   $("save").hidden = saved.signedIn;
   if (!saved.signedIn) return;
   me.email = saved.email;
+  me.admin = !!saved.admin;
   if (!saved.profile) me.unsaved = true;
   else if (!profile.shown) {
     me.unsaved = true;
@@ -88,8 +102,8 @@ function meet(saved: AccountAnswer, profile: Profile) {
     }
     p.appearance = profile.look;
   }
-  claimItems();
-  if (me.name) remember();
+  void claimItems();
+  if (me.name) void remember();
 }
 
 export async function openAccount(profile: Profile) {
@@ -97,7 +111,7 @@ export async function openAccount(profile: Profile) {
   p.appearance = profile.look;
   if (saved) return meet(saved, profile);
   me.unsaved = false;
-  awaitAccount().then((late) => meet(late, profile));
+  void awaitAccount().then((late) => meet(late, profile));
 }
 
 export function choose(name: string, look: Look) {

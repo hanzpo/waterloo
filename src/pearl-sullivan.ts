@@ -35,7 +35,7 @@ export function pearlSullivan(b: Build, data: Campus) {
     [552, 707, ground, "Study in the atrium"],
     [488, 887, second, "Study in the Event Space"],
     [820, 655, second, "Study at Conrad"],
-  ] as [number, number, number, string][]) {
+  ] satisfies [number, number, number, string][]) {
     const [x, z] = station(u, v);
     b.actions.push({ x, z, y, building: "PSE", name });
   }
@@ -193,7 +193,7 @@ function engineeringCourts(b: Build, data: Campus) {
       [station(r, v), station(r, s)],
       [station(r, s), station(u, s)],
       [station(u, s), station(u, v)],
-    ] as [number, number][][])
+    ] satisfies [number, number][][])
       if (v > 1400) roadLine(world, a, d, 0.102, 0.183, 0.203, 0xc4bbaa);
       else b.line(a, d, 0.102, 0.183, 0.203, 0xc4bbaa);
   }

@@ -130,7 +130,7 @@ export function universityWeberFronts(
     const first = edges.length;
     const [x, z, angle, draw] = buildings[id];
     const kit = site(mesh, axes(x, z, angle));
-    (draw as (lot: Lot) => void)({ mesh, ...kit });
+    draw({ mesh, ...kit });
     forecourts(id, mesh, kit, path, road);
     mesh.boundLot(first);
   });

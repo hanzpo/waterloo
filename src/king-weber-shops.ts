@@ -24,7 +24,7 @@ export function sleepCountry(
   for (const [f, n] of [
     [front, 5],
     [side, 2],
-  ] as [Frontage, number][]) {
+  ] satisfies [Frontage, number][]) {
     const w = f.length / n;
     for (let i = 0; i < n; i++) {
       const l = i * w,
@@ -121,7 +121,7 @@ export function billiards(
   for (const [x, flip] of [
     [0, false],
     [back.length, true],
-  ] as [number, boolean][]) {
+  ] satisfies [number, boolean][]) {
     const inside = back.point(x, -4.64),
       outside = back.point(x, 0);
     const [p, q] = flip ? [outside, inside] : [inside, outside];
@@ -158,7 +158,7 @@ export function curex(main: WeberMesh, detail: FrontageMesh, ring: number[][]) {
   for (const [outline, top, skin] of [
     [low, 4.77, "panels"],
     [high, 6.43, "cladding"],
-  ] as [number[][], number, string][]) {
+  ] satisfies [number[][], number, string][]) {
     for (let n = 0; n < outline.length; n++) {
       const line = main.face(outline[n], outline[(n + 1) % outline.length]);
       const internal = n >= 2 && n <= 4 && outline === high;
@@ -181,7 +181,7 @@ export function curex(main: WeberMesh, detail: FrontageMesh, ring: number[][]) {
   for (const [line, signs] of [
     [south, ["cheez", "dessert"]],
     [west, ["dessert", "cheez"]],
-  ] as [Frontage, string[]][]) {
+  ] satisfies [Frontage, string[]][]) {
     for (let n = 0; n < 2; n++) {
       const l = (n * line.length) / 2,
         r = l + line.length / 2;

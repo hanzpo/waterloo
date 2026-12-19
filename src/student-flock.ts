@@ -58,7 +58,7 @@ function groceries(b: Build) {
         [0.21, c],
         [0.75, c],
         [1, "#181818"],
-      ] as [number, string][])
+      ] satisfies [number, string][])
         film.addColorStop(u, v);
       g.fillStyle = film;
       g.fillRect(0, 0, 96, 159);

@@ -1,4 +1,4 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, ParkedGroup } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -80,7 +80,10 @@ export function marslandCampusLot(x: number, z: number) {
 }
 
 export function marslandCampusParking(colors: number[]) {
-  const groups = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
+  const groups = [0, 1].map((type): ParkedGroup => ({
+    type,
+    poses: [],
+  }));
   for (const [i, [lane, bay]] of [
     [0, 4],
     [0, 8],

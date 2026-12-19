@@ -16,20 +16,13 @@ const dark = 0x493729,
 function block(
   b: Build,
   p: (u: number, v: number) => Point,
-  a: number[],
-  c: number[],
+  a: [number, number],
+  c: [number, number],
   r: number,
   y: number,
   h: number,
 ) {
-  b.walls
-    .between(y - 0.13, y + h)
-    .add(
-      p(...(a as [number, number])),
-      p(...(c as [number, number])),
-      r,
-      false,
-    ).top = y + h;
+  b.walls.between(y - 0.13, y + h).add(p(...a), p(...c), r, false).top = y + h;
 }
 
 // Project contact shadows onto the field, preserving the same ground

@@ -92,7 +92,7 @@ export function farm(main: WeberMesh, detail: FrontageMesh, ring: number[][]) {
     [[1936.07, -878.32], [1939.18, -889.62], 4],
     [[1940.66, -896.1], [1943.52, -905.91], 4],
     [[1946.81, -918.81], [1953.58, -941.58], 9],
-  ] as [number[], number[], number][])
+  ] satisfies [number[], number[], number][])
     stalls(detail, a, b, count);
 }
 

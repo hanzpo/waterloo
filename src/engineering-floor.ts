@@ -282,8 +282,8 @@ export function e7Walls(walls: Walls) {
     [498, 515, 908, 950],
     [551, 561, 926, 960],
     [536, 541, 936, 939],
-  ])
-    obstacle(full, ...(a as [number, number, number, number]));
+  ] satisfies [number, number, number, number][])
+    obstacle(full, ...a);
   for (const [u, v] of atriumBenches)
     obstacle(full, u - 8.5, u + 8.5, v - 18.3, v + 18.3);
   for (const [u, v] of [
@@ -316,8 +316,8 @@ export function e7Walls(walls: Walls) {
         [436, 443, 72, 107],
         [888, 931, 571, 584],
         [888, 931, 652, 665],
-      ])
-        obstacle(floor, ...(a as [number, number, number, number]));
+      ] satisfies [number, number, number, number][])
+        obstacle(floor, ...a);
     } else {
       line(floor, [605, 185, 638, 185, 638, 553, 605, 553, 605, 611]);
       line(floor, [605, 686, 605, 969]);

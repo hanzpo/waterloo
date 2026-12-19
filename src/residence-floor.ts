@@ -60,6 +60,7 @@ export function residenceLevel(x: number, z: number) {
     if (x < l || x > r || Math.abs(z - w + 0.028 * (x - l)) > d / 2) continue;
     return y + ((x - l) * (t - y)) / (r - l);
   }
+  return undefined;
 }
 const names = new Set(["Blair House", "Fergus House", "Hespeler House"]);
 export function residenceSite(name: string, p: number[][]) {

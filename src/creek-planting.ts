@@ -26,7 +26,7 @@ export function plantBanks(
     width: number,
     points: number[][],
     range: number,
-    tint?: number[],
+    tint?: [number, number, number],
   ) => {
     const batch = placeCopies(
       world,
@@ -45,7 +45,7 @@ export function plantBanks(
     batch.userData.range = range;
     for (const { material, userData } of batch.children as SceneMesh[]) {
       if (userData.drawOnly) continue;
-      if (tint) material.color.setRGB(...(tint as [number, number, number]));
+      if (tint) material.color.setRGB(...tint);
       if (material.alphaTest)
         material.alphaTest = Math.min(0.42, material.alphaTest);
     }
@@ -416,7 +416,7 @@ function railwayPond(
     width: number,
     points: number[][],
     range: number,
-    tint?: number[],
+    tint?: [number, number, number],
   ) => void,
   brush: GLTF,
   reed: GLTF,

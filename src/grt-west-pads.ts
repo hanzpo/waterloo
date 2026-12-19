@@ -107,4 +107,5 @@ export function westStopLevel(x: number, z: number) {
     if (u >= -1e-8 && v >= -1e-8 && u + v <= 1.00000001)
       return a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2]);
   }
+  return undefined;
 }

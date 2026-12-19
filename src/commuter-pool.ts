@@ -8,7 +8,7 @@ export const far = (a: number[], b: { x: number; z: number }) =>
 
 // Everyone who walks about outdoors comes from one pool of fixed size.
 export function commuterPool(people: Player[]) {
-  const slots = people.map((n) => ({ n, on: false, kind: null }) as WalkerSlot);
+  const slots = people.map((n): WalkerSlot => ({ n, on: false, kind: null }));
   const active: Player[] = [];
   const free = () => slots.find((s) => !s.on);
   const count = (kind: string) =>

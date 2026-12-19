@@ -190,7 +190,7 @@ function podium(m: FrontageMesh, trim: FrontageMesh) {
   for (const [f, w, places] of [
     [front, front.length, [4.41, 13.73, 22.53]],
     [side, width, [3.07, 11.26, 19.36]],
-  ] as [Frontage, number, number[]][]) {
+  ] satisfies [Frontage, number, number[]][]) {
     for (const mid of places) {
       for (let i = 0; i < 3; i++)
         rail(m, f, mid - 1.68, mid + 1.68, 6.04 + i * 3, 1.38);
@@ -207,7 +207,7 @@ function podium(m: FrontageMesh, trim: FrontageMesh) {
     [side, width, side.length],
     [rear, 0, rear.length],
     [west, 0, north - joint],
-  ] as [Frontage, number, number][]) {
+  ] satisfies [Frontage, number, number][]) {
     const count = Math.round((end - start) / 6.5);
     f.bays(start, end, 5.98, 18.58, count, 1, "garage");
     for (let j = 0; j <= count; j++) {

@@ -16,9 +16,9 @@ const layouts: Record<
 for (const [name, y, z, floor] of [
   ["sedan", 0, 0.277, 0.3],
   ["suv", 0.15, 0.361, 0.36],
-] as [string, number, number, number][]) {
+] satisfies [string, number, number, number][]) {
   layouts[name] = {
-    offset: [0, y, z] as [number, string | number, string | number],
+    offset: [0, y, z] satisfies [number, string | number, string | number],
     cushion: [0.37, 0.425 + y, -0.44 + z],
     wheel: [0.37, 0.92 + y, -0.015 + z],
     axis: [0, 0.3420201433, -0.9396926208],
@@ -27,6 +27,30 @@ for (const [name, y, z, floor] of [
     floor,
   };
 }
+layouts.electric = {
+  cushion: [0.378, 0.398, -0.135],
+  wheel: [0.378, 0.89, 0.29],
+  axis: layouts.sedan.axis,
+  grip: 0.175,
+  pedal: [0.269, 0.352, 0.638],
+  floor: 0.257,
+};
+layouts.sport = {
+  cushion: [0.38, 0.399, -0.217],
+  wheel: [0.38, 0.889, 0.208],
+  axis: layouts.sedan.axis,
+  grip: 0.175,
+  pedal: [0.271, 0.352, 0.556],
+  floor: 0.257,
+};
+layouts.supercar = {
+  cushion: [0.395, 0.203, -0.176],
+  wheel: [0.395, 0.68, 0.202],
+  axis: layouts.sedan.axis,
+  grip: 0.175,
+  pedal: [0.286, 0.207, 0.578],
+  floor: 0.112,
+};
 // LFS cab mouldings use body metres. The column is much more upright
 // than a passenger car's. Its origin is the centre of the steering rim.
 layouts.lfs = {

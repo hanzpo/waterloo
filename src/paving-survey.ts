@@ -59,8 +59,8 @@ const lions = regular(lionsX, lionsRows, collegeGrade),
   north = regular(northX, northRows, northGrade),
   science = regular(earthX, scienceRows, scienceGrade),
   porter = regular(porterX, porterRows, westGrade);
-const eastern = oblique(eastRows as Transect[]),
-  columbia = oblique(columbiaWestGround as Transect[]),
+const eastern = oblique(eastRows),
+  columbia = oblique(columbiaWestGround),
   coop = oblique(cooperative),
   towers = oblique(towerGround);
 
@@ -136,6 +136,7 @@ export function surveyJoin({ survey, joins }: Place, box: Box) {
   // Split the long footway at the ridge / east bank join. A vertex on the
   // far bank mustn't flatten the rest of the path through the LHI lawn.
   if (joins.bank && box.minX < survey.east - 1e-7 && beyondEast) return east;
+  return undefined;
 }
 
 export const offSurvey = ({ survey, across }: Place, box: Box) =>

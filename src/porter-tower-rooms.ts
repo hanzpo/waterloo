@@ -353,25 +353,16 @@ function screen(
     head = 2.317;
   const depth = 0.111;
   b.walls.add(at(l), at(r), depth / 2);
-  b.box(x as number, ledge / 2, z as number, r - l, ledge, depth, 0xd9d9cc, a);
-  b.box(
-    x as number,
-    (h + head) / 2,
-    z as number,
-    r - l,
-    h - head,
-    depth,
-    0xebe9df,
-    a,
-  );
-  b.box(x as number, 0.067, z as number, r - l, 0.134, 0.13, 0x62534b, a);
+  b.box(x, ledge / 2, z, r - l, ledge, depth, 0xd9d9cc, a);
+  b.box(x, (h + head) / 2, z, r - l, h - head, depth, 0xebe9df, a);
+  b.box(x, 0.067, z, r - l, 0.134, 0.13, 0x62534b, a);
   for (const y of [ledge, head])
-    b.box(x as number, y, z as number, r - l, 0.054, 0.128, 0x554c46, a);
+    b.box(x, y, z, r - l, 0.054, 0.128, 0x554c46, a);
   pane(
     b,
-    x as number,
+    x,
     (ledge + head) / 2,
-    z as number,
+    z,
     r - l,
     head - ledge,
     t.insideGlass,
@@ -380,16 +371,7 @@ function screen(
   );
   for (const u of posts) {
     const [X, Z] = at(u);
-    b.box(
-      X as number,
-      (ledge + head) / 2,
-      Z as number,
-      0.042,
-      head - ledge,
-      0.086,
-      0x554c46,
-      a,
-    );
+    b.box(X, (ledge + head) / 2, Z, 0.042, head - ledge, 0.086, 0x554c46, a);
   }
 }
 
@@ -441,19 +423,8 @@ export function upperStudies(b: Build, n: number, h: number) {
     wall(65.217, 185.211, 66.555, 185.211);
     screen(b, true, 65.217, [185.864, 187.035], h);
     bay(b, c, h);
-    screen(
-      b,
-      true,
-      c.x as number,
-      [185.211, (c.z as number) - (c.width as number) / 2],
-      h,
-    );
-    wall(
-      c.x as number,
-      (c.z as number) + (c.width as number) / 2,
-      c.x as number,
-      187.035,
-    );
+    screen(b, true, c.x, [185.211, c.z - c.width / 2], h);
+    wall(c.x, c.z + c.width / 2, c.x, 187.035);
     screen(
       b,
       false,
@@ -465,7 +436,7 @@ export function upperStudies(b: Build, n: number, h: number) {
     taskLight(b, 63.481, h - 0.081, 185.625, 1.699);
     taskLight(b, 59.586, h - 0.081, 183.644, 1.699);
   } else {
-    wall(right, a.z as number, 66.555, a.z);
+    wall(right, a.z, 66.555, a.z);
     taskLight(b, 59.623, h - 0.081, 183.129, 1.699);
   }
   board(b, 59.59, 182.15, 2.187);

@@ -1,6 +1,7 @@
 import type { Color } from "three";
 import type { Build } from "./build.ts";
 import type { FrontageMesh } from "./king-student-mesh.ts";
+import type { Point } from "./types.ts";
 import { textures as t } from "./build.ts";
 import {
   atBoardwalk as at,
@@ -11,8 +12,8 @@ import {
 const trim = 0xc4c9c8,
   graphite = 0x414849,
   sill = 0x989489;
-const face = (m: FrontageMesh, a: number[], b: number[]) =>
-  m.face(at(...(a as [number])), at(...(b as [number])));
+const face = (m: FrontageMesh, a: Point, b: Point) =>
+  m.face(at(...a), at(...b));
 
 // The two storefront blocks stop either side of a covered pedestrian
 // passage. The broad projecting fascia runs around the ends of each block.
@@ -47,7 +48,7 @@ function shop(
 ) {
   const west = -28.18,
     east = -13.64;
-  const corners = [
+  const corners: Point[] = [
     [west, v0],
     [west, v1],
     [east, v1],
@@ -87,8 +88,8 @@ function shop(
     f.stop(0, f.length, 0, 0.046, -0.2, 6.9);
     const outerL = f.point(-0.362, 0.362),
       outerR = f.point(f.length + 0.362, 0.362);
-    const innerL = at(...(a as [number])),
-      innerR = at(...(b as [number]));
+    const innerL = at(...a),
+      innerR = at(...b);
     m.wall(outerL, outerR, 6.46, 6.75, trim);
     m.wall(innerR, innerL, 6.46, 6.75, trim);
     m.quad(innerL, outerL, outerR, innerR, 6.75, 6.75, 0xeaece9);
@@ -119,7 +120,7 @@ function shop(
     }
   }
   m.cap(
-    corners.map((p) => at(...(p as [number]))),
+    corners.map((p) => at(...p)),
     6.68,
     "roof",
     0xdbdfd9,
@@ -273,7 +274,7 @@ function terrace({ m, b, box, wall, signs }: OptionsParts2) {
       [-14.02, 173.46],
       [-14.02, 171.24],
     ],
-  ]) {
+  ] satisfies [Point, Point][]) {
     const f = face(m, a, q);
     const n = Math.ceil(f.length / 2);
     f.box(
@@ -287,13 +288,7 @@ function terrace({ m, b, box, wall, signs }: OptionsParts2) {
       trim,
       true,
     );
-    b.wall(
-      at(...(a as [number])),
-      at(...(q as [number])),
-      0.281,
-      0.68,
-      t.atrium,
-    );
+    b.wall(at(...a), at(...q), 0.281, 0.68, t.atrium);
     for (let i = 0; i < n; i++) {
       const [x, z] = f.point((i * f.length) / n);
       b.pole(x, 0.606, z, 0.059, 0.95, 0xb1baba);

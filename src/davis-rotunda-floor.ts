@@ -64,7 +64,7 @@ export const returns = [
     [214.893, -142.435],
   ],
 ];
-export const spine = [
+export const spine: [number[], number[]] = [
   [216.359, -143.888],
   [216.359, -134.275],
 ];
@@ -80,7 +80,7 @@ export const stageWalls = [
     [227.792, -135.389],
   ],
 ];
-export const counterWall = [
+export const counterWall: [number[], number[]] = [
   [212.546, -128.99],
   [221.292, -132.547],
 ];
@@ -265,8 +265,8 @@ export const rotundaLamps = [
 function contains(points: number[][], x: number, z: number) {
   let inside = false;
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-    const [a, b] = points[i]!,
-      [p, q] = points[j]!;
+    const [a, b] = points[i],
+      [p, q] = points[j];
     if (b > z !== q > z && x < ((p - a) * (z - b)) / (q - b) + a)
       inside = !inside;
   }
@@ -322,9 +322,10 @@ const theatreEdges = [
 ];
 export function rotundaLabel(x: number, z: number) {
   if (x < 202.51 || x > 230.2 || z < -144.02 || z > -119.2) return;
-  if (contains(loungeEdge!, x, z)) return "DC 1301 · Fishbowl";
-  if (contains(theatreEdges[0]!, x, z)) return "DC 1302 · Colloquium";
-  if (contains(theatreEdges[1]!, x, z)) return "DC 1304 · Theatre";
+  if (contains(loungeEdge, x, z)) return "DC 1301 · Fishbowl";
+  if (contains(theatreEdges[0], x, z)) return "DC 1302 · Colloquium";
+  if (contains(theatreEdges[1], x, z)) return "DC 1304 · Theatre";
+  return undefined;
 }
 export function frontPoint(
   f: (typeof fans)[number],
@@ -342,10 +343,10 @@ export function rotundaWalls(walls: Walls) {
   const w = walls.between(-1.45, 2.205);
   const path = (points: number[][], r = 0.098, high = true) => {
     for (let j = 1; j < points.length; j++)
-      w.add(points[j - 1]!, points[j]!, r, high);
+      w.add(points[j - 1], points[j], r, high);
   };
   for (const a of [...outerWalls, ...returns, ...stageWalls, counterWall])
-    path(a!);
+    path(a);
   path(spine, 0.247);
   path([outerWalls[1].at(-1)!, outerWalls[2][0]]);
   for (const a of fishbowl) path(a, 0.049);

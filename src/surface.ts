@@ -5,10 +5,14 @@ import { game, p } from "./game.ts";
 import { mobileGraphics, surfaceScale } from "./render-budget.ts";
 
 // The drawing surface, and the files that each frame sends to the GPU.
-export const surface = {
+export const surface: {
+  scale: number;
+  uploads: LoadedCampus["uploads"] | undefined;
+  precompile: ((group: Object3D) => Promise<unknown>) | undefined;
+} = {
   scale: 1,
-  uploads: undefined as LoadedCampus["uploads"] | undefined,
-  precompile: undefined as ((group: Object3D) => Promise<unknown>) | undefined,
+  uploads: undefined,
+  precompile: undefined,
 };
 
 export function resize() {

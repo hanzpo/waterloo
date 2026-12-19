@@ -120,6 +120,7 @@ export function lowerSurface(x: number, z: number, y: number) {
     }
   }
   if (y < -1.61) return basement;
+  return undefined;
 }
 
 export function lowerLabel(x: number, z: number, y: number) {

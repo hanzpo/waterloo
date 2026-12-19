@@ -19,7 +19,7 @@ const days: Record<string, number> = {
   Sat: 6,
 };
 
-function torontoTime(seconds: number) {
+export function torontoTime(seconds: number) {
   const fields: Record<string, string> = {};
   for (const { type, value } of format.formatToParts(
     new Date(Math.floor(seconds) * 1000),

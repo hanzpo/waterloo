@@ -26,6 +26,7 @@ function standLevel(u: number, v: number) {
       )
     );
   }
+  return undefined;
 }
 
 export function alumniLevel(x: number, z: number) {
@@ -46,6 +47,7 @@ export function alumniLevel(x: number, z: number) {
     if (u >= x0 && u <= x1 && v >= z0 && v <= z1 && onPlan(u, v, outline))
       return 0.091;
   }
+  return undefined;
 }
 
 export function alumniName(x: number, z: number) {

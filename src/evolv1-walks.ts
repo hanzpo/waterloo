@@ -53,6 +53,7 @@ export function evolv1Level(x: number, z: number) {
   }
   for (const [l, t, r, b, , height] of walks)
     if (u >= l && u <= r && v >= t && v <= b) return height;
+  return undefined;
 }
 
 const concrete = 0xccc9be;

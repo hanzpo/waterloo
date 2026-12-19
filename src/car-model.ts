@@ -4,6 +4,7 @@ import { maxSteer, seatLayout, steeringRotation } from "./car-layout.ts";
 import { mountDoor } from "./car-door.ts";
 import { crushable } from "./car-crush.ts";
 import { wear } from "./car-damage.ts";
+import { fit, type Style } from "./car-mods.ts";
 
 export const bodyPaint = (name: string) => /^paint(_body)?$|body2/.test(name);
 
@@ -27,6 +28,15 @@ export function carFinish(source: T.MeshStandardMaterial, paint = 0xffffff) {
     );
     mat.metalness = lens ? 0.27 : 0.58;
     mat.roughness = lens ? 0.23 : 0.19;
+  }
+  if (mat.name === "light_cover" || mat.name === "glass_smoke") {
+    mat.transparent = true;
+    mat.depthWrite = false;
+    mat.forceSinglePass = true;
+  }
+  if (mat.name === "light_front") {
+    mat.emissive.set(0xe4f1ff);
+    mat.emissiveIntensity = 0;
   }
   if (/^light_rear/.test(mat.name)) {
     mat.emissive.set(0xff2110);
@@ -62,11 +72,12 @@ interface Wheel {
   y: number;
   z: number;
   pivot: T.Group;
+  spin: T.Group;
   rest: T.Vector3;
   up: T.Vector3;
   out: T.Vector3;
   // The same wheel on the close model.
-  near?: Wheel;
+  near?: Wheel | undefined;
 }
 
 interface Api {
@@ -77,6 +88,7 @@ interface Api {
   steering: number;
   wheelbase: number;
   radius: number;
+  axles: { front: Wheel; rear: Wheel };
   width: number;
   detail: (distance: number, mobile?: boolean) => void;
   update: (pose: Options) => void;
@@ -94,8 +106,10 @@ export interface Options {
   travel?: number;
   brake?: boolean;
   reverse?: boolean;
+  driver?: object | null;
+  lamps?: boolean;
   rig?: object | null;
-  body?: { drop?: number[] } | null;
+  body?: { drop?: number[] | undefined } | null;
   pitch?: number;
   roll?: number;
   heave?: number;
@@ -103,7 +117,7 @@ export interface Options {
 
 export function createCar(
   model: CarModel,
-  { length, paint }: { length: number; paint: number },
+  { length, paint, style }: { length: number; paint: number; style?: Style },
 ) {
   const root = new T.Group();
   const { center, size } = dimensions(model.scene)!;
@@ -124,6 +138,7 @@ export function createCar(
       string | T.MeshStandardMaterial,
       T.MeshStandardMaterial
     >(),
+    headlights: T.MeshStandardMaterial[] = [],
     stops: T.MeshStandardMaterial[] = [],
     reverseLights: T.MeshStandardMaterial[] = [];
   function assembly(source: T.Object3D) {
@@ -142,6 +157,7 @@ export function createCar(
           y: pivot.y * scale,
           z: pivot.z * scale,
           pivot: new T.Group(),
+          spin: new T.Group(),
           rest: new T.Vector3(),
           up: new T.Vector3(),
           out: new T.Vector3(),
@@ -161,20 +177,35 @@ export function createCar(
           mat.depthWrite = false;
           mat.forceSinglePass = true;
         }
+        fit(mat, style);
         materials.set(key, mat);
+        if (mat.name === "light_front") headlights.push(mat);
         if (/^light_rear/.test(mat.name)) stops.push(mat);
         if (mat.name === "reverse") reverseLights.push(mat);
       }
       o.material = materials.get(key)!;
-      if (isPane) o.castShadow = false;
+      if (
+        isPane ||
+        original.name === "light_cover" ||
+        original.name === "glass_smoke"
+      )
+        o.castShadow = false;
     });
     for (const wheel of wheels) {
-      const { object, pivot } = wheel;
+      const { object, pivot, spin } = wheel;
       pivot.name = "axle_" + wheel.code;
       pivot.position.copy(object.position);
       object.position.set(0, 0, 0);
       object.parent!.add(pivot);
-      pivot.add(object);
+      // The caliper follows the steering knuckle. Only the hub, disc
+      // and tyre rotate about the axle as the car travels.
+      pivot.add(spin);
+      spin.add(object);
+      const caliper = hull.getObjectByName("caliper_" + wheel.code);
+      if (caliper) {
+        caliper.position.sub(pivot.position);
+        pivot.add(caliper);
+      }
       wheel.rest.copy(pivot.position);
       const local = new T.Matrix3()
         .setFromMatrix4(pivot.parent!.matrixWorld)
@@ -196,10 +227,7 @@ export function createCar(
   ];
   const stale = [false, false];
   let dents: number[],
-    bent:
-      | { FL: number; FR: number; RL: number; RR: number }
-      | Record<string, number>
-      | null,
+    bent: Record<string, number> | null,
     seed = 0;
   // Bend the body to match a list of dents. The level that is out of sight
   // waits until it is needed.
@@ -207,7 +235,7 @@ export function createCar(
     if (list === dents) return;
     dents = list!;
     seed = (id * 0.37) % 6.28;
-    bent = list?.length ? wear(list).wheels : null;
+    bent = list?.length ? wear(list, layout, api.axles).wheels : null;
     stale.fill(true);
     reshape();
   }
@@ -220,10 +248,11 @@ export function createCar(
     shells[level].set(dents, seed);
     if (angle) door.set(angle);
   }
-  const front = near.wheels.find((wheel) => wheel.code === "FL");
-  const rear = near.wheels.find((wheel) => wheel.code === "RL");
-  const wheelbase = front!.z - rear!.z;
-  const radius = front!.y;
+  const front = near.wheels.find((wheel) => wheel.code === "FL")!;
+  const rear = near.wheels.find((wheel) => wheel.code === "RL")!;
+  const wheels = far ? [...near.wheels, ...far.wheels] : near.wheels;
+  const wheelbase = front.z - rear.z;
+  const radius = front.y;
   const orientation = new T.Matrix4(),
     body = new T.Matrix4(),
     tilt = new T.Euler(0, 0, 0, "XZY");
@@ -240,6 +269,8 @@ export function createCar(
     travel = 0,
     brake = false,
     reverse = false,
+    driver,
+    lamps = !!driver,
     rig,
     body: stands,
     pitch = 0,
@@ -257,29 +288,33 @@ export function createCar(
     steering = steeringRotation(steer);
     if (handwheel) handwheel.quaternion.setFromAxisAngle(axis!, steering);
     const curve = Math.tan(steer) / wheelbase;
-    const roll = (travel - last) / radius;
+    const distance = travel - last;
     last = travel;
     for (const wheel of near.wheels) {
       const side = 1 - curve * wheel.x;
       const sweep = wheel.code[0] === "F" ? curve * wheelbase : 0;
+      wheel.spin.rotation.x =
+        (wheel.spin.rotation.x +
+          (distance / wheel.y) * Math.hypot(side, sweep)) %
+        (2 * Math.PI);
       wheel.pivot.rotation.set(
-        (wheel.pivot.rotation.x + roll * Math.hypot(side, sweep)) %
-          (2 * Math.PI),
+        0,
         Math.atan2(sweep, side) +
           (bent
-            ? Math.sign(wheel.x) *
-              Math.min(0.2, bent[wheel.code as keyof typeof bent] * 0.5)
+            ? Math.sign(wheel.x) * Math.min(0.2, bent[wheel.code] * 0.5)
             : 0),
-        bent ? Math.min(0.14, bent[wheel.code as keyof typeof bent] * 0.4) : 0,
+        bent ? Math.min(0.14, bent[wheel.code] * 0.4) : 0,
         "YXZ",
       );
     }
     // Keep the pivots in phase across both distance levels.
     if (far)
-      for (const wheel of far.wheels)
+      for (const wheel of far.wheels) {
         wheel.pivot.rotation.copy(wheel.near!.pivot.rotation);
+        wheel.spin.rotation.x = wheel.near!.spin.rotation.x;
+      }
     // The body leans on its springs while the tyres stay on the road.
-    for (const wheel of far ? [...near.wheels, ...far.wheels] : near.wheels)
+    for (const wheel of wheels)
       wheel.pivot.position
         .copy(wheel.up)
         .multiplyScalar(
@@ -293,11 +328,12 @@ export function createCar(
         .addScaledVector(
           wheel.out,
           bent
-            ? -Math.sign(wheel.x) *
-                Math.min(0.11, bent[wheel.code as keyof typeof bent] * 0.4)
+            ? -Math.sign(wheel.x) * Math.min(0.11, bent[wheel.code] * 0.4)
             : 0,
         );
-    for (const mat of stops) mat.emissiveIntensity = brake ? 2.35 : 0.06;
+    for (const mat of headlights) mat.emissiveIntensity = lamps ? 3.15 : 0;
+    for (const mat of stops)
+      mat.emissiveIntensity = brake ? 2.35 : lamps ? 0.39 : 0.06;
     for (const mat of reverseLights) mat.emissiveIntensity = reverse ? 1.43 : 0;
   }
   if (far)
@@ -326,6 +362,7 @@ export function createCar(
     },
     wheelbase,
     radius,
+    axles: { front, rear },
     width: size.x * scale,
     detail,
     update,

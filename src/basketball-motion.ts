@@ -7,8 +7,11 @@ export interface Pose {
   joints: Quaternion[];
 }
 
+export type Side = "L" | "R";
+export type Contact = [time: number, hand: Side];
+
 // One recorded move. The scripts in scripts/basketball write the data.
-export interface Move {
+export interface Clip {
   id: string;
   title: string;
   group: string;
@@ -18,30 +21,62 @@ export interface Move {
   offset: number;
   ball?: boolean;
   held?: boolean;
-  loop?: boolean;
+  loop?: boolean | undefined;
   spin?: boolean;
   planted?: boolean;
   rebound?: boolean;
   left?: string;
   base?: string;
-  finish?: string;
   defend?: string;
-  shootingHand?: string;
   speed?: number;
-  travel?: number;
   facing?: number;
-  release?: number;
-  receive?: number;
-  takeoff?: number;
-  landing?: number;
   sections?: number[];
-  contacts?: [time: number, hand: string][];
-  touch?: [receive: number, push: number][];
-  bounces?: number[];
-  impacts?: number[];
 }
+// A dribble: each hand contact has its touch, and each bounce its impact.
+export interface Dribble {
+  contacts: Contact[];
+  touch: [receive: number, push: number][];
+  bounces: number[];
+  impacts: number[];
+  // How far a dribble walks.
+  travel?: number;
+}
+export interface Timings {
+  release: number;
+  receive: number;
+  takeoff: number;
+  landing: number;
+  finish: string | undefined;
+  shootingHand: Side | undefined;
+}
+// A clip has the timings of its kind and none of the others.
+type Only<K extends keyof Timings, O extends keyof Timings = never> = Pick<
+  Timings,
+  K
+> &
+  Partial<Pick<Timings, O>> & {
+    [P in Exclude<keyof Timings, K | O>]?: undefined;
+  };
+export type Pass = Only<"release"> & { group: "Passing" };
+export type Catch = Only<"receive">;
+export type Shot = Only<
+  "release" | "takeoff" | "landing",
+  "finish" | "shootingHand"
+> & { group: "Finishing" };
+export type Jump = Only<"takeoff" | "landing">;
+export type Move = Clip &
+  (Dribble | { [P in keyof Dribble]?: undefined }) &
+  (Pass | Catch | Shot | Jump | Only<never>);
 export type Marker = [joint: number, x: number, y: number, z: number];
 export type Library = ReturnType<typeof basketballLibrary>;
+
+type Field = keyof Clip | keyof Timings;
+function has<K extends Field>(
+  move: Move,
+  keys: K[],
+): move is Move & Required<Pick<Clip & Timings, K>> {
+  return keys.every((k) => move[k] !== undefined);
+}
 
 export function copyPose(to: Pose, from: Pose) {
   to.root.copy(from.root);
@@ -88,14 +123,22 @@ export function basketballLibrary(buffer: ArrayBuffer) {
     bones.indexOf(b.replace(/_[LR]$/, (s) => (s === "_L" ? "_R" : "_L"))),
   );
   const clips = new Map<string, Move>();
+  const catches = new Map<string, Move & Catch>();
   let cursor = 0;
   for (const m of moves) {
     m.duration = (m.count - 1) / m.fps;
     m.offset = cursor;
     cursor += stride * m.count;
     clips.set(m.id, m);
+    if (m.receive !== undefined) catches.set(m.id, m);
   }
   if (cursor !== source.length) throw Error("Incomplete basketball moves");
+  // Looks up a move once, at load, with fields that only some moves have.
+  function clip<K extends Field>(id: string, ...keys: K[]) {
+    const move = clips.get(id);
+    if (move && has(move, keys)) return move;
+    throw Error("Basketball move " + id + " has no " + keys.join(", "));
+  }
   const makePose = (): Pose => ({
     root: new Vector3(),
     ball: new Vector3(),
@@ -172,7 +215,7 @@ export function basketballLibrary(buffer: ArrayBuffer) {
     };
   }
   const point = posePoints(markers);
-  return { clips, bones, makePose, sample, bind, point };
+  return { clips, catches, clip, bones, makePose, sample, bind, point };
 }
 
 export async function loadBasketball() {

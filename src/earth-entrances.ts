@@ -1,5 +1,5 @@
 import type { MeshStandardMaterial, Group } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import { hingedLeaves, rail } from "./door-joinery.ts";
 import {
@@ -16,7 +16,7 @@ const mineLight = panelSection(0.658, 0.786, 0.409, 0.871);
 const stairLight = panelSection(0.394, 0.707, 0.414, 0.877);
 let clear: MeshStandardMaterial;
 
-export function earthEntrance(pivot: Group, d: Door) {
+export function earthEntrance(pivot: Group, d: DoorWith<"clear">) {
   const mine = d.style === "mine",
     fire = d.style === "link",
     bronze = d.style === "bronze";

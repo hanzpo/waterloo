@@ -67,6 +67,7 @@ export function atriumStair({
   function sample(u: number, v: number, y: number) {
     const at = surface(u, v);
     if (at !== undefined && Math.abs(y - at) < 0.15) return at;
+    return undefined;
   }
   function sides(walls: Walls, frame: Frame) {
     const barrier = (a: number[], c: number[], y: number, h: number) =>

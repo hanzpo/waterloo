@@ -28,7 +28,7 @@ function brubakers(b: Build) {
     [-11.785, -43.369, 1.047, 5.071, "TERIYAKI", "#252328"],
     [-9.104, -48.158, 1.167, 5.336, "Quesada", "#a12027"],
     [-6.782, -54.098, 1.246, 5.022, "SUBWAY", "#026137"],
-  ] as [number, number, number, number, string, string][]) {
+  ] satisfies [number, number, number, number, string, string][]) {
     const { point } = axes(x, z, a);
     const panel = (
       u: number,

@@ -61,6 +61,7 @@ export function king192Level(x: number, z: number, height = 0) {
   if (onPlan(u, v, approach)) return 0.124;
   if (u > 16.121 && u < 21.315 && v > 5.952 && v < 10.71) return 0.122;
   if (onPlan(u, v, parking)) return 0.041;
+  return undefined;
 }
 
 export function king192Name(x: number, z: number, height = 0) {

@@ -22,8 +22,8 @@ type Lot = [
 const sites: Record<string, Lot> = {
   3368265381: [172, marshall],
   2051476635: [170, marshall],
-  4087328039: [168, eastMarq] as [number, (m: FrontageMesh) => void],
-  3654779447: [167, westMarq] as [number, (m: FrontageMesh) => void],
+  4087328039: [168, eastMarq] satisfies [number, (m: FrontageMesh) => void],
+  3654779447: [167, westMarq] satisfies [number, (m: FrontageMesh) => void],
   2883724159: [158, kTwo],
   3478179381: [155, vogue],
   1532146743: [156, sophia],

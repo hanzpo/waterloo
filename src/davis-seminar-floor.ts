@@ -85,6 +85,7 @@ export function meetingLabel(x: number, z: number) {
   )
     return "Davis Centre Library · DC 1568";
   if (z > -40.326 && z < -38.845) return "Davis Centre Library · 1826C";
+  return undefined;
 }
 
 export function meetingSeatNear(x: number, z: number, y: number) {

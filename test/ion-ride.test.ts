@@ -326,7 +326,9 @@ test("Both directions stop, sit, ride the bend, stand and alight on the next pla
       frame(p, t);
     }
     assert.equal(p.seatBlend, 1);
-    const seat = (p.seated as CabinSitting).local as Required<CabinSeat>;
+    const seat = (p.seated as CabinSitting).local as CabinSeat & {
+      car: number;
+    };
     for (; t < at(dir, destination); t += 1 / 15) {
       frame(p, t);
       const car = p.ion!.trip.model!.cars[seat.car];
@@ -421,7 +423,7 @@ test("Every scheduled trip has coupled sections through the full service cycle",
         assert.ok(
           Math.abs(joints[j].distanceTo(joints[j + 1]) - ionLengths[j]) < 1e-5,
         );
-      if (trip.open! > 0) assert.ok(trip.stop);
+      if (trip.open > 0) assert.ok(trip.stop);
     }
     for (let k = 0; k < trips.length; k++)
       for (let j = k + 2; j < trips.length; j += 2) {
@@ -450,7 +452,7 @@ test("Park crossings have a continuous raised deck up to both ramps and clear wa
     }
   }
   const [road] = parkCrossings;
-  const { at: locate } = crossingFrame(road as number[]);
+  const { at: locate } = crossingFrame(road);
   for (const dir of [-1, 1]) {
     const line = lines[dir > 0 ? 0 : 1];
     const [first, last] = crossingTimes(road, line);
@@ -561,9 +563,7 @@ test("Both trains clear William before transferring at the Allen approach", () =
     assert.equal(trip.fade, 1);
     assert.ok(trip.distance + halfLength <= trip.line.length);
     for (const joint of trip.solve(trip.distance + halfLength)) {
-      assert.ok(
-        Math.hypot(joint.x - (x as number), joint.z - (z as number)) > 200,
-      );
+      assert.ok(Math.hypot(joint.x - x, joint.z - z) > 200);
       assert.equal(groundY(joint.x, joint.z), 0.025);
     }
   }

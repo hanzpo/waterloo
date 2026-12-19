@@ -24,7 +24,7 @@ export function floorSurvey(vertices: number[][], triangles: number[][]) {
       for (let v = cell(Math.min(b, d, f)); v <= cell(Math.max(b, d, f)); v++) {
         const key = u * 32 + v;
         if (!cells.has(key)) cells.set(key, []);
-        cells.get(key)!.push!(slope)!;
+        cells.get(key)!.push(slope);
       }
   }
 
@@ -37,5 +37,6 @@ export function floorSurvey(vertices: number[][], triangles: number[][]) {
       if (u >= -1e-6 && v >= -1e-6 && u + v <= 1.000001)
         return h + u * dh + v * dy;
     }
+    return undefined;
   };
 }

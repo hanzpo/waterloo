@@ -17,7 +17,12 @@ interface Batch {
 export function collectDoors(world: World, frames: DoorFrame[]) {
   const groups = new Map<
     string,
-    { root: T.Group; items: Map<string, Batch>; bounds: T.Box3; level?: number }
+    {
+      root: T.Group;
+      items: Map<string, Batch>;
+      bounds: T.Box3;
+      level?: number | undefined;
+    }
   >();
   const local = new T.Matrix4(),
     item = new T.Matrix4(),
@@ -75,7 +80,7 @@ export function collectDoors(world: World, frames: DoorFrame[]) {
     for (const label of labels) {
       const swing = frame.leaves.find(([leaf]) => leaf === label.parent)?.[0];
       if (swing)
-        frame.labels!.push({ label, swing, local: label.matrix.clone() });
+        frame.labels.push({ label, swing, local: label.matrix.clone() });
       root.attach(label);
     }
   }

@@ -46,9 +46,9 @@ interface Joint {
   bone: string;
   drag: number;
   grip: number;
-  hinge?: number[] | string;
+  hinge?: number[] | "elbow";
   turn?: number[];
-  side?: string;
+  side?: "x" | "y" | "z";
   swing?: number[];
   twist?: number;
   cone?: number;
@@ -76,7 +76,7 @@ const joints: Joint[] = [
     drag: 14,
     grip: 10,
   },
-  ...["L", "R"].flatMap((s) => {
+  ...["L", "R"].flatMap((s): Joint[] => {
     const out = s === "L" ? 1 : -1;
     const wide = [0.75, 0.3];
     return [
@@ -215,20 +215,14 @@ export function ragdollRig(bones: Record<string, SceneMesh>) {
   const rest: Record<string, Vector3> = {},
     turn: Record<string, Quaternion> = {};
   for (const name in bones) {
-    rest[name as keyof typeof rest] = bones[name].getWorldPosition(
-      new Vector3(),
-    );
-    turn[name as keyof typeof turn] = bones[name].getWorldQuaternion(
-      new Quaternion(),
-    );
+    rest[name] = bones[name].getWorldPosition(new Vector3());
+    turn[name] = bones[name].getWorldQuaternion(new Quaternion());
   }
   const spot = (v: Place): Vector3 =>
     typeof v === "string"
-      ? rest[v as keyof typeof rest].clone()
+      ? rest[v].clone()
       : typeof v[0] === "string"
-        ? rest[v[0] as keyof typeof rest]
-            .clone()
-            .lerp(rest[v[1] as keyof typeof rest], 0.5)
+        ? rest[v[0]].clone().lerp(rest[v[1] as keyof typeof rest], 0.5)
         : new Vector3(...(v as number[]));
   const solids = parts.map(([, bone, mass, from, to, radius]) => {
     const p = spot(from),
@@ -250,7 +244,7 @@ export function ragdollRig(bones: Record<string, SceneMesh>) {
     const hinge =
       j.hinge === "elbow"
         ? new Vector3().crossVectors(line, new Vector3(0, 0, 1)).normalize()
-        : j.hinge && new Vector3(...(j.hinge as number[]));
+        : j.hinge && new Vector3(...j.hinge);
     return {
       ...j,
       i: id[j.on],
@@ -317,13 +311,13 @@ export interface Options {
   i: number;
   k: number;
   line: Vector3;
-  hinge?: "" | Vector3;
-  turn?: number[];
+  hinge?: Vector3 | undefined;
+  turn?: number[] | undefined;
   centre: Vector3;
-  cone?: number;
-  swing?: number[];
-  side?: string;
-  twist?: number;
+  cone?: number | undefined;
+  swing?: number[] | undefined;
+  side?: "x" | "y" | "z" | undefined;
+  twist?: number | undefined;
 }
 
 // A wall near the body, and a vehicle that moves through this step.
@@ -333,7 +327,7 @@ interface Side {
   dx: number;
   dz: number;
   high?: boolean;
-  top?: number;
+  top?: number | undefined;
   r: number;
 }
 interface Moving {
@@ -363,7 +357,7 @@ interface Push {
 }
 interface Vehicle {
   x: number;
-  y?: number;
+  y?: number | undefined;
   z: number;
   angle: number;
   length: number;
@@ -379,12 +373,12 @@ interface Vehicle {
 type Bar = NonNullable<ReturnType<typeof ragdollRig>>["bars"][number];
 
 export class Ragdoll {
-  declare edges?: Side[][];
   declare quick: number;
   declare owner: Player;
   declare size: number;
   declare rig: NonNullable<ReturnType<typeof ragdollRig>>;
   declare from: Record<string, QuaternionLike>;
+  edges: Side[][] = balls.map(() => []);
   // Middle, turn, speed and spin of each part, and where the step began.
   at = new Float64Array(total * 3);
   q = new Float64Array(total * 4);
@@ -622,21 +616,14 @@ export class Ragdoll {
       ry = iw * ky - ix * kz + iy * kw + iz * kx,
       rz = iw * kz + ix * ky - iy * kx + iz * kw,
       rw = iw * kw - ix * kx - iy * ky - iz * kz;
-    let angle =
-      2 *
-      Math.atan2(
-        rx * (spin as Vector3).x +
-          ry * (spin as Vector3).y +
-          rz * (spin as Vector3).z,
-        rw,
-      );
+    let angle = 2 * Math.atan2(rx * spin.x + ry * spin.y + rz * spin.z, rw);
     if (angle > Math.PI) angle -= 2 * Math.PI;
     else if (angle < -Math.PI) angle += 2 * Math.PI;
     const over =
       angle -
       clamp(angle, hinge ? turn![0] : -twist!, (hinge ? turn![1] : twist)!);
     if (over) {
-      this.aim(k, spin as Vector3);
+      this.aim(k, spin);
       this.bend(i, k, ox, oy, oz, over);
     }
     if (hinge) return;
@@ -662,9 +649,7 @@ export class Ragdoll {
     let most = cone;
     if (range) {
       const f = a.x / (a.x < 0 ? range[0] : range[1]),
-        s =
-          (a[side as keyof typeof a] as number) /
-          ((a[side as keyof typeof a] as number) < 0 ? range[2] : range[3]);
+        s = a[side!] / (a[side!] < 0 ? range[2] : range[3]);
       most = 1 / Math.hypot(f, s);
     }
     if (open <= most!) return;
@@ -855,7 +840,7 @@ export class Ragdoll {
       for (const [k, end] of [
         [0, bar.p],
         [3, bar.q],
-      ] as [number, Vector3][]) {
+      ] satisfies [number, Vector3][]) {
         this.aim(bar.i, end);
         ends[n * 6 + k] = at[j] + ox * size;
         ends[n * 6 + k + 1] = at[j + 1] + oy * size;
@@ -950,9 +935,9 @@ export class Ragdoll {
       { i, r } = this.rig.balls[n];
     const l = this.press(
       i,
-      x[j] - nx * (r as number) * size,
-      x[j + 1] - ny * (r as number) * size,
-      x[j + 2] - nz * (r as number) * size,
+      x[j] - nx * r * size,
+      x[j + 1] - ny * r * size,
+      x[j + 2] - nz * r * size,
       nx,
       ny,
       nz,
@@ -973,9 +958,7 @@ export class Ragdoll {
     this.down = 0;
     for (let n = 0; n < count; n++) {
       const depth =
-        this.floor[n] +
-        (this.rig.balls[n].r as number) * this.size -
-        this.x[n * 3 + 1];
+        this.floor[n] + this.rig.balls[n].r * this.size - this.x[n * 3 + 1];
       if (depth <= 0) continue;
       this.touch(n, 0, 1, 0, depth, 0.8);
       if (heavy[n]) this.down++;
@@ -1179,7 +1162,7 @@ export class Ragdoll {
     const { ends } = this,
       { i, r } = this.rig.bars[n],
       j = n * 6,
-      out = (r as number) * this.size;
+      out = r * this.size;
     this.press(
       i,
       ends[j] + (ends[j + 3] - ends[j]) * share - nx * out,
@@ -1301,7 +1284,7 @@ export class Ragdoll {
   }
   survey(walls: Walls) {
     const { x, floor } = this;
-    const edges = (this.edges ??= balls.map(() => []));
+    const { edges } = this;
     for (let i = 0; i < count; i++) {
       const j = i * 3;
       const y = groundY(x[j], x[j + 2], floor[i]);
@@ -1403,18 +1386,18 @@ export class Ragdoll {
       owner.y = groundY(owner.x, owner.z, owner.y);
     }
     bodies.delete(this);
-    const kept = Object.entries(bones).map(([name, bone]) => [
-      bone,
-      bone.quaternion.clone(),
-    ]);
+    const kept = Object.entries(bones).map(
+      ([name, bone]): [SceneMesh, Quaternion] => [
+        bone,
+        bone.quaternion.clone(),
+      ],
+    );
     const root = bones.hips.position.clone();
     this.shown = 1;
     this.pose(0);
-    const limp = kept.map(([bone]) => (bone as SceneMesh).quaternion.clone()),
+    const limp = kept.map(([bone]) => bone.quaternion.clone()),
       low = bones.hips.position.clone();
-    kept.forEach(([bone, q]) =>
-      (bone as SceneMesh).quaternion.copy(q as Quaternion),
-    );
+    kept.forEach(([bone, q]) => bone.quaternion.copy(q));
     bones.hips.position.copy(root);
     return { bones: kept.map(([bone]) => bone), limp, low, hips: bones.hips };
   }
@@ -1422,7 +1405,7 @@ export class Ragdoll {
 
 export function handover(
   saved: {
-    bones: (SceneMesh | Quaternion)[];
+    bones: SceneMesh[];
     limp: Quaternion[];
     low: Vector3;
     hips: SceneMesh;
@@ -1433,9 +1416,7 @@ export function handover(
   const w = 1 - clamp(time / length, 0, 1);
   if (w <= 0) return false;
   const k = w * w * (3 - 2 * w);
-  saved.bones.forEach((bone, i) =>
-    (bone as SceneMesh).quaternion.slerp(saved.limp[i], k),
-  );
+  saved.bones.forEach((bone, i) => bone.quaternion.slerp(saved.limp[i], k));
   saved.hips.position.lerp(saved.low, k);
   return true;
 }
@@ -1642,7 +1623,7 @@ function solve(
       body.place();
       body.people(people);
       body.vehicles(moving, back);
-      body.walls(body.edges!);
+      body.walls(body.edges);
       body.ground();
       body.join();
       body.learn();

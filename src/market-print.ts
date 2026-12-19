@@ -269,7 +269,7 @@ function pub(g: CanvasRenderingContext2D, w: number, h: number, key: string) {
         [0.626, "#42914c"],
         [0.803, "#886428"],
         [1, "#22472f"],
-      ] as [number, string][])
+      ] satisfies [number, string][])
         wall.addColorStop(s, c);
       tile(g, w, h, wall);
       for (const [i, col] of [
@@ -277,7 +277,7 @@ function pub(g: CanvasRenderingContext2D, w: number, h: number, key: string) {
         [1, "#355238"],
         [2, "#ede6d9"],
         [3, "#527893"],
-      ] as [number, string][]) {
+      ] satisfies [number, string][]) {
         const u = 33 + 49 * i;
         g.fillStyle = col;
         g.fillRect(u, 7, 16, 36);
@@ -293,7 +293,7 @@ function pub(g: CanvasRenderingContext2D, w: number, h: number, key: string) {
       for (const [x, col] of [
         [w * 0.744, black],
         [w * 0.806, "#d99622"],
-      ] as [number, string][]) {
+      ] satisfies [number, string][]) {
         g.fillStyle = col;
         g.fillRect(x - 22, 21, 44, 76);
         g.fillStyle = rice;

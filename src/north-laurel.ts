@@ -19,11 +19,11 @@ function bendTools(b: Build, p: ReturnType<typeof ringPaving>) {
       !poly.some(([x]: number[]) => x < X) ||
       !poly.some(([x]: number[]) => x > X)
     )
-      return p.slab(poly!, m, h);
+      return p.slab(poly, m, h);
     const west: number[][] = [],
       east: number[][] = [];
     let [u, v] = poly.at(-1)!;
-    for (const [x, z] of poly as number[][]) {
+    for (const [x, z] of poly) {
       if ((u - X) * (x - X) < 0) {
         const seam = [X, v + ((z - v) * (X - u)) / (x - u)];
         west.push(seam);
@@ -167,18 +167,18 @@ function approach(
   ];
   band(left, line);
   band(line, right);
-  curb(left!, 1);
-  curb([a!, ...outer!], 1, 0.723);
+  curb(left, 1);
+  curb([a, ...outer], 1, 0.723);
   stripe(line.slice(0, -1));
   // White border bars and the short ladder on the north half. No
   // continuous yellow stripe through the pedestrian-priority table.
   slab([a, c, g, e]);
   for (const k of [-1, 1]) {
     const q = 2.021 * k;
-    p.line(cross(q, -4.331)!, cross(q, 4.295), 0.164);
+    p.line(cross(q, -4.331), cross(q, 4.295), 0.164);
   }
   for (const k of [-3.077, -1.458])
-    p.line(cross(-1.915, k)!, cross(1.915, k), 0.177);
+    p.line(cross(-1.915, k), cross(1.915, k), 0.177);
   for (const sign of [-1, 1]) {
     for (const d of [0.779, 2.396, 3.78]) {
       const x = -7.646 * sign;
@@ -257,7 +257,7 @@ function approach(
     0.019,
   );
   band(ramp, lawn, t.court, 0.033);
-  curb([...right, g, [248.605, -353.397], ...inner.slice(1)]!, -1);
+  curb([...right, g, [248.605, -353.397], ...inner.slice(1)], -1);
   return line;
 }
 function trail(p: ReturnType<typeof bendTools>) {
@@ -457,7 +457,7 @@ function commissary(p: ReturnType<typeof bendTools>) {
       [229.065 + i * 1.131, -258.151],
       0.083,
     );
-  curb(nw!, 1);
+  curb(nw, 1);
   curb(sw, -1);
   curb(
     [

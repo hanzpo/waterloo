@@ -17,6 +17,7 @@ import { scooters } from "./places.ts";
 import { limeRigs } from "./lime-rider.ts";
 import { commuters } from "./commuters.ts";
 import { chainsaw } from "./chainsaw.ts";
+import { foodBag } from "./food-bag.ts";
 import { holding } from "./session.ts";
 import { jetpack } from "./people-jetpack.ts";
 import { shadow } from "./people-shadow.ts";
@@ -24,7 +25,7 @@ import { pedestrian, shuttle } from "./people-walker.ts";
 
 export function human(
   scene: T.Scene,
-  gltf: Rig & { lime?: GLTF; phone?: boolean },
+  gltf: Rig & { lime?: GLTF | undefined; phone?: boolean },
   p: Player,
   parked = scooters,
   camera?: T.PerspectiveCamera,
@@ -46,7 +47,8 @@ export function human(
   });
   let card: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>,
     pack: ReturnType<typeof jetpack>,
-    saw: T.Group;
+    saw: T.Group,
+    bag: T.Group;
   const animate = studentPose(gltf, p);
   const update = (dt: number) => {
     root.position.set(0, 0, 0);
@@ -96,6 +98,16 @@ export function human(
       saw.position.copy(p.saw!.position);
       saw.quaternion.copy(p.saw!.quaternion);
     }
+    const carrying = !!p.bag && !sawing && !p.seated && !p.down;
+    if (carrying && !bag) {
+      bag = foodBag();
+      root.add(bag);
+    }
+    if (bag) bag.visible = carrying;
+    if (carrying) {
+      body.getObjectByName("hand_R")?.getWorldPosition(bag.position);
+      bag.position.x *= 1.12;
+    }
     if (p.seatFrame) {
       p.seatFrame.decompose(root.position, root.quaternion, root.scale);
     } else {
@@ -118,7 +130,7 @@ export interface Campus {
   buildings: Building[];
   trips: Trip[];
   clock: () => number;
-  openDoor: (n: { x: number; y?: number; z: number }) => unknown;
+  openDoor: (n: { x: number; y?: number | undefined; z: number }) => unknown;
 }
 
 export function crowd(

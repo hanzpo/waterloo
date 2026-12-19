@@ -198,7 +198,7 @@ test("King and University crossings keep their paint and have no overlaid path r
 
 test("Sunview folds smoothly into the Lester bank and follows the collision surface", () => {
   for (const { points } of cooperative) {
-    assert.ok(points.every(([x], i) => !i || x > points[i - 1]![0]));
+    assert.ok(points.every(([x], i) => !i || x > points[i - 1][0]));
   }
   for (let z = -180; z < 38; z += 0.5) {
     const x = 919.3 + (z - 3.4) * (z < 3.4 ? 2.9 / 190.5 : 4.2 / 174);

@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { StudyTable } from "./engineering-study-floor.ts";
 import type { Walls } from "./motion.ts";
 import { roomFrame } from "./engineering-axes.ts";
@@ -127,8 +128,8 @@ for (const room of teachingRooms) {
   }
 }
 
-export const studyBay = {
-  tables: [] as Omit<StudyTable, "finish">[],
+export const studyBay: { tables: Omit<StudyTable, "finish">[] } = {
+  tables: [],
 };
 for (const [x, start] of [
   [-8.436, 19.834],
@@ -187,13 +188,8 @@ for (const x of [17.216, 17.89])
   place(mme, mmeSeats, "E5/3812/sofa/" + x, x, 17.988, 0, [x, 18.823]);
 
 export function mmeWalls(layer: Walls) {
-  const line = (a: number[], b: number[], r = 0.073, tall = true) =>
-    layer.add(
-      mme.at(...(a as [number, number])),
-      mme.at(...(b as [number, number])),
-      r,
-      tall,
-    );
+  const line = (a: Point, b: Point, r = 0.073, tall = true) =>
+    layer.add(mme.at(...a), mme.at(...b), r, tall);
   function run(...p: number[]) {
     for (let i = 2; i < p.length; i += 2)
       line([p[i - 2], p[i - 1]], [p[i], p[i + 1]]);
@@ -301,4 +297,5 @@ export function mmeLabel(u: number, v: number) {
     return "E5 · 3101";
   if (x > -10.311 && x < -2.086 && z > 19.508) return "E5 · 3812A Study";
   if (x > -2.086 && z > 17.41) return "E5 · 3812 · E3 bridge approach";
+  return undefined;
 }

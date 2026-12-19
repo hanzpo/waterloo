@@ -17,7 +17,7 @@ export function laurierDining(actions: Action[]) {
     actions.push({
       building,
       store,
-      name: (store!.kind === "retail" ? "Shop at " : "Order at ") + store!.name,
+      name: (store.kind === "retail" ? "Shop at " : "Order at ") + store.name,
       x,
       y,
       z,

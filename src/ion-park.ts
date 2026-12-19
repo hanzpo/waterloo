@@ -1,3 +1,4 @@
+import type { CrossingSite } from "./types.ts";
 import type { Vector3 } from "three";
 // Laurier–Waterloo Park island. Local s follows the tactile edge south from
 // the Seagram crossing, r points east towards the university parking lot.
@@ -24,7 +25,7 @@ export const parkBands = [
   [26.42, 28.62],
   [34.11, 35.99],
 ];
-export const parkCrossings = [
+export const parkCrossings: CrossingSite[] = [
   [
     ...parkPoint(-11.38),
     Math.atan2(parkSin, parkCos) - Math.atan(0.19),
@@ -52,6 +53,7 @@ export function parkHeight(x: number, z: number) {
     ((s <= 0 && s >= -22.4 + 0.139 * r) || (s >= parkLength && s <= 85.4))
   )
     return parkCrossHeight(r);
+  return undefined;
 }
 
 export function fitParkTrack(p: Vector3, west: boolean) {
@@ -67,15 +69,13 @@ export function fitParkTrack(p: Vector3, west: boolean) {
 export function parkReplaces(type: string, path: number[][], i: number) {
   return (
     (type === "cycleway" &&
-      path[0]![0] === 338.41 &&
-      (path[i - 1]![0] as number) >= 443.01) ||
+      path[0][0] === 338.41 &&
+      path[i - 1][0] >= 443.01) ||
     (type === "footway" &&
-      path[0]![0] === 261.91 &&
-      (path[i - 1]![0] as number) >= 441.44 &&
-      (path[i]![0] as number) <= 869.83) ||
-    (type === "cycleway" && path[0]![0] === 519.56) ||
-    (type === "footway" &&
-      path[0]![0] === 447.09 &&
-      (path[i - 1]![0] as number) >= 525.17)
+      path[0][0] === 261.91 &&
+      path[i - 1][0] >= 441.44 &&
+      path[i][0] <= 869.83) ||
+    (type === "cycleway" && path[0][0] === 519.56) ||
+    (type === "footway" && path[0][0] === 447.09 && path[i - 1][0] >= 525.17)
   );
 }

@@ -231,17 +231,17 @@ function stops(b: Build, p: ReturnType<typeof ringPaving>) {
     z = -394.35,
     a = Math.PI / 2 + 0.023;
   const at = frame(x, z, a),
-    y = grade(x, z);
-  const walls = b.walls.between(y! - 0.18, y! + 2.39);
+    y = grade(x, z)!;
+  const walls = b.walls.between(y - 0.18, y + 2.39);
   const postAt = (u: number, v: number) => {
     const [l, r] = at(u, v),
-      base = grade(l, r);
+      base = grade(l, r)!;
     b.box(
       l,
-      (base! + y! + 2.16) * 0.5,
+      (base + y + 2.16) * 0.5,
       r,
       0.057,
-      y! + 2.22 - base!,
+      y + 2.22 - base,
       0.069,
       0x9c9e98,
       a,
@@ -250,15 +250,15 @@ function stops(b: Build, p: ReturnType<typeof ringPaving>) {
   const panel = (l1: number, v1: number, l2: number, v2: number) => {
     const l = at(l1, v1),
       r = at(l2, v2);
-    const v = ([u, z]: [number, number], h: number) => [u, y! + h, z];
+    const v = ([u, z]: [number, number], h: number) => [u, y + h, z];
     b.face([v(l, 0.16), v(r, 0.16), v(r, 2.141), v(l, 2.141)], t.insideGlass, [
       [0, 0],
       [1, 0],
       [1, 1],
       [0, 1],
     ]);
-    b.line(l, r, y! + 0.145, 0.062, 0.082, 0x81857d);
-    b.line(l, r, y! + 1.124, 0.034, 0.037, 0xe2bd61);
+    b.line(l, r, y + 0.145, 0.062, 0.082, 0x81857d);
+    b.line(l, r, y + 1.124, 0.034, 0.037, 0xe2bd61);
     walls.add(l, r, 0.035);
   };
   p.slab(
@@ -269,7 +269,7 @@ function stops(b: Build, p: ReturnType<typeof ringPaving>) {
   for (const d of [-2.669, -0.889, 0.889, 2.669]) {
     postAt(d, -0.737);
     const [l, r] = at(d, 0);
-    b.box(l, y! + 2.138, r, 0.074, 0.112, 1.62, 0x838885, a);
+    b.box(l, y + 2.138, r, 0.074, 0.112, 1.62, 0x838885, a);
   }
   for (const d of [-2.669, -0.889, 0.889]) panel(d, -0.737, d + 1.78, -0.737);
   for (const d of [-2.669, 2.669]) {
@@ -278,20 +278,20 @@ function stops(b: Build, p: ReturnType<typeof ringPaving>) {
   }
   for (const d of [-0.743, 0.743]) {
     const [l, r] = at(0, d);
-    b.box(l, y! + 2.134, r, 5.45, 0.175, 0.079, 0x858a88, a);
+    b.box(l, y + 2.134, r, 5.45, 0.175, 0.079, 0x858a88, a);
   }
-  b.box(x, y! + 2.223, z, 5.52, 0.113, 1.62, 0xb4b5b0, a);
+  b.box(x, y + 2.223, z, 5.52, 0.113, 1.62, 0xb4b5b0, a);
   for (const d of [-1.419, 0, 1.419]) {
     const [l, r] = at(d, -0.358);
-    b.box(l, y! + 0.252, r, 0.068, 0.47, 0.105, 0x757b74, a);
+    b.box(l, y + 0.252, r, 0.068, 0.47, 0.105, 0x757b74, a);
   }
   const [l, r] = at(0, -0.378);
-  b.box(l, y! + 0.491, r, 3.414, 0.047, 0.455, 0x868e8a, a);
+  b.box(l, y + 0.491, r, 3.414, 0.047, 0.455, 0x868e8a, a);
   walls.add(at(-1.71, -0.378), at(1.71, -0.378), 0.215, false);
   for (const [u, v, h, id] of [
     [582.61, -391.19, Math.PI + 0.102, "3889"],
     [601.953, -372.01, -0.163, "3887"],
-  ] as [number, number, number, string][]) {
+  ] satisfies [number, number, number, string][]) {
     const g = grade(u, v);
     turn(
       b,

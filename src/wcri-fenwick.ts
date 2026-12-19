@@ -141,7 +141,7 @@ function lower(b: Build) {
     [-194.041, false],
     [-192.493, true],
     [-190.922, true],
-  ] as [number, boolean][]) {
+  ] satisfies [number, boolean][]) {
     const sections = both
       ? [
           [654.299, 7.139],
@@ -293,7 +293,7 @@ function garden(b: Build, data: Campus) {
     if (i !== 3 && i !== 7)
       b.walls.below(H + 3.1).add(gazebo[i], gazebo[(i + 1) % 8], 0.087);
   const cedar = 0xe8d8c7;
-  function bed(l: number, n: number, r: number, s: number, bench: number) {
+  function bed(l: number, n: number, r: number, s: number, bench?: number) {
     const x = (l + r) / 2,
       z = (s + n) / 2,
       w = r - l,
@@ -354,7 +354,7 @@ function garden(b: Build, data: Campus) {
       b.walls.below(H + 0.49).rect(x, v, run, 0.447, false);
     }
   }
-  for (const params of [
+  const beds: Parameters<typeof bed>[] = [
     [660.161, -213.473, 662.392, -209.657],
     [664.363, -206.234, 668.516, -201.57],
     [671.131, -212.342, 675.473, -207.881],
@@ -369,8 +369,8 @@ function garden(b: Build, data: Campus) {
     [701.338, -179.795, 705.719, -175.404],
     [707.351, -186.202, 709.968, -175.437],
     [710.053, -211.976, 712.197, -202.989],
-  ])
-    bed(...(params as [number, number, number, number, number]));
+  ];
+  for (const params of beds) bed(...params);
   picnic(b, 665.993, -198.427, H + 0.02, PI / 2);
   picnic(b, 683.873, -204.171, H + 0.02, 0.071);
   for (const [x, z] of [

@@ -311,7 +311,7 @@ export function universityArcade(b: Build) {
   for (const [id, x, y, z, w, h] of [
     ["machi", 747.72, 7.817, 144.846, 3.19, 0.859],
     ["bbq", 772.375, 7.663, 145.687, 4.693, 1.022],
-  ] as [string, number, number, number, number, number][]) {
+  ] satisfies [string, number, number, number, number, number][]) {
     const { store } = byId[id];
     sign(x, y, z, w, h, 0, 622, 152, (g: CanvasRenderingContext2D) => {
       tile(g, 622, 152, store!.paint);

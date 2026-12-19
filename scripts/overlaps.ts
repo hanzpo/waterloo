@@ -4,6 +4,7 @@ import type {
   MeshStandardMaterial,
   Texture as Map2D,
 } from "three";
+import type { Object3D } from "three";
 import type { SceneMesh } from "../src/types.ts";
 import { Matrix4, Vector3, DoubleSide, BackSide } from "three";
 
@@ -727,7 +728,13 @@ export interface OverlapArea {
   sides?: number;
 }
 
-function overlapArea(a: TriSet, i: number, b: TriSet, j: number, gap: number) {
+function overlapArea(
+  a: TriSet,
+  i: number,
+  b: TriSet,
+  j: number,
+  gap: number,
+): OverlapArea | null {
   const nx = a.n[i * 3],
     ny = a.n[i * 3 + 1],
     nz = a.n[i * 3 + 2];
@@ -786,7 +793,7 @@ function overlapArea(a: TriSet, i: number, b: TriSet, j: number, gap: number) {
     corner,
     apart,
     n: [nx, ny, nz],
-  } as OverlapArea;
+  };
 }
 
 function sides(material: MeshStandardMaterial, facing: number) {
@@ -1148,6 +1155,50 @@ export function newSince(issues: Found[], baseline: Known[], reach = 0.5) {
   return { fresh, gone };
 }
 
+// The engineering glass tests for an empty UV to find its plain panes. The
+// float stripes only change along one axis.
+const unmapped = new Set(["Clear interior glazing", "PAC · float line"]);
+
+// A textured part whose UVs have no area shows one flat colour. Exports lose
+// UVs when the objects in a scene use different UV layer names.
+export function flatTextures(root: Object3D) {
+  const found: [string, number][] = [];
+  const a = new Vector3(),
+    b = new Vector3(),
+    c = new Vector3();
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    const surface = o.userData.surface as string | undefined;
+    if (!o.isMesh || !surface || Array.isArray(o.material)) return;
+    const m = o.material;
+    if (!m.map && !m.normalMap && !m.roughnessMap) return;
+    const position = o.geometry.getAttribute("position"),
+      uv = o.geometry.getAttribute("uv") as typeof position | undefined;
+    const index = o.geometry.index;
+    const count = index?.count ?? position.count;
+    let area = 0,
+      flat = 0;
+    for (let t = 0; t < count; t += 3) {
+      const [i = 0, j = 0, k = 0] = [t, t + 1, t + 2].map(
+        (v) => index?.getX(v) ?? v,
+      );
+      a.fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld);
+      b.fromBufferAttribute(position, j).applyMatrix4(o.matrixWorld).sub(a);
+      c.fromBufferAttribute(position, k).applyMatrix4(o.matrixWorld).sub(a);
+      const size = b.cross(c).length() / 2;
+      const spread = uv
+        ? (uv.getX(j) - uv.getX(i)) * (uv.getY(k) - uv.getY(i)) -
+          (uv.getX(k) - uv.getX(i)) * (uv.getY(j) - uv.getY(i))
+        : 0;
+      area += size;
+      if (Math.abs(spread) < 1e-12) flat += size;
+    }
+    if (flat > area * 0.2 && !unmapped.has(surface))
+      found.push([surface, flat]);
+  });
+  return found.sort((x, y) => y[1] - x[1]);
+}
+
 async function main(argv: string[]) {
   const { parseArgs } = await import("node:util");
   const { values, positionals } = parseArgs({
@@ -1214,6 +1265,9 @@ async function main(argv: string[]) {
     root.add(world.group);
     settings.layers ??= 0b101;
   }
+  const flat = flatTextures(root);
+  for (const [label, area] of flat)
+    console.log(`textured but no usable UVs  ${label}  ${area.toFixed(1)} m²`);
   const started = performance.now();
   let issues = findOverlaps(root as unknown as SceneMesh, settings);
   if (values["write-baseline"]) {
@@ -1268,7 +1322,7 @@ async function main(argv: string[]) {
         `${gone} issues in ${values.baseline} are fixed. Run with --write-baseline ${values.baseline} to remove them.`,
       );
   }
-  process.exitCode = issues.length ? 1 : 0;
+  process.exitCode = issues.length || flat.length ? 1 : 0;
 }
 
 if (

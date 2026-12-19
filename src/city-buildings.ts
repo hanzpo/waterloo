@@ -1,6 +1,8 @@
 import type { CityTile, Point } from "./types.ts";
 import * as T from "three";
+import type { Use } from "./property.ts";
 import { wayID } from "./city-plan.ts";
+import { lotId, lotPrice, useOf } from "./property.ts";
 import profiles from "./city-profiles.json" with { type: "json" };
 
 // The facade atlas has seven wall finishes and one row of roof and
@@ -63,7 +65,114 @@ const cells = `
   vec2 deriv = vec2(246.0,-246.0)/2048.0;
   vec2 dx = dFdx(vMapUv)*deriv, dy=dFdy(vMapUv)*deriv;
   vec4 ink = textureGrad(map,uvCell,dx,dy);
-  diffuseColor.rgb *= ink.rgb * shade;
+  vec3 face = ink.rgb;
+  vec3 eyeAt = -vViewPosition;
+  vec3 eyeX = dFdx(eyeAt), eyeY = dFdy(eyeAt);
+  vec2 uvX = dFdx(vMapUv), uvY = dFdy(vMapUv);
+  vec4 pane = glassIn(col, row, mode);
+  if (pane.z > 0.0) {
+    vec2 px = vec2(5.0 + local.x * 246.0, 5.0 + (1.0 - local.y) * 246.0);
+    vec2 inside = (px - pane.xy) / pane.zw;
+    float lum = dot(ink.rgb, vec3(0.299, 0.587, 0.114));
+    float glass = step(0.0, min(inside.x, inside.y)) *
+      step(max(inside.x, inside.y), 1.0) * smoothstep(0.42, 0.2, lum);
+    if (glass > 0.0) {
+      float kind = col == 5.0 ? 2.0 : row >= 4.0 ? 1.0 : 0.0;
+      vec3 room = roomBehind(eyeAt, eyeX, eyeY, uvX, uvY, bay, phase, kind);
+      face = mix(ink.rgb, room * 0.6 + ink.rgb * 0.35, glass);
+    }
+  }
+  diffuseColor.rgb *= face * shade;
+`;
+
+// The glass of each window cell of the atlas, in atlas pixels, and a room
+// seen through it: a box behind the wall, cast along the view ray.
+const rooms = `
+vec4 glassIn(float col, float row, float mode) {
+  if (row >= 7.0) return vec4(0.0);
+  if (col == 5.0 && mode == 2.0) return vec4(12.0, 46.0, 232.0, 197.0);
+  if (col < 1.0 || col > 3.0) return vec4(0.0);
+  vec2 size = row >= 4.0
+    ? (col == 1.0 ? vec2(207.0, 157.0) : col == 2.0 ? vec2(231.0, 197.0) : vec2(162.0, 157.0))
+    : (col == 1.0 ? vec2(105.0, 112.0) : col == 2.0 ? vec2(173.0, 112.0) : vec2(86.0, 98.0));
+  float top = row >= 4.0 ? 28.0 : col == 3.0 ? 65.0 : 57.0;
+  return vec4(floor((256.0 - size.x) * 0.5), top, size);
+}
+float roomHash(vec3 p) {
+  return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+}
+vec3 roomBehind(vec3 p, vec3 p1, vec3 p2, vec2 s1, vec2 s2, vec2 bay,
+    float phase, float kind) {
+  float det = s1.x * s2.y - s1.y * s2.x;
+  if (abs(det) < 1e-12) return vec3(0.05);
+  vec3 across = (p1 * s2.y - p2 * s1.y) / det;
+  vec3 up = (p2 * s1.x - p1 * s2.x) / det;
+  vec3 out_ = normalize(cross(across, up));
+  if (dot(out_, p) > 0.0) out_ = -out_;
+  vec3 ray = normalize(p);
+  float depth = kind == 2.0 ? 7.0 : kind == 1.0 ? 5.5 : 4.2;
+  vec3 d = vec3(
+    dot(ray, across) / dot(across, across),
+    dot(ray, up) / dot(up, up),
+    max(1e-4, -dot(ray, out_)) / depth);
+  vec3 o = vec3(fract(vMapUv), 0.0);
+  vec3 far = vec3(
+    d.x > 0.0 ? (1.0 - o.x) / d.x : -o.x / min(d.x, -1e-6),
+    d.y > 0.0 ? (1.0 - o.y) / d.y : -o.y / min(d.y, -1e-6),
+    1.0 / d.z);
+  float t = min(far.x, min(far.y, far.z));
+  vec3 h = o + d * t;
+  float seed = roomHash(vec3(bay, phase));
+  vec3 wall = kind == 1.0
+    ? mix(vec3(0.55, 0.56, 0.55), vec3(0.62, 0.6, 0.55), seed)
+    : mix(vec3(0.62, 0.55, 0.45), vec3(0.48, 0.52, 0.5), fract(seed * 7.1));
+  vec3 floor_ = kind == 0.0
+    ? mix(vec3(0.3, 0.19, 0.11), vec3(0.42, 0.36, 0.3), fract(seed * 3.7))
+    : vec3(0.33, 0.33, 0.31);
+  vec3 ceiling = vec3(0.7, 0.69, 0.66);
+  vec3 c;
+  vec3 near = min(h, 1.0 - h);
+  float edge;
+  if (t == far.z) {
+    edge = min(near.x, near.y);
+    c = wall;
+    vec2 q = h.xy;
+    if (kind == 2.0) {
+      float shelf = step(0.18, q.y) * step(q.y, 0.78);
+      float band = fract(q.y * 5.0);
+      vec3 goods = mix(vec3(0.6, 0.25, 0.2), vec3(0.2, 0.35, 0.55),
+        roomHash(vec3(floor(q * vec2(14.0, 5.0)), seed)));
+      c = mix(c, band < 0.18 ? vec3(0.25) : goods, shelf);
+    } else if (kind == 1.0) {
+      float desk = step(0.2, q.y) * step(q.y, 0.3);
+      float screen = step(0.3, q.y) * step(q.y, 0.42) *
+        step(0.25, fract(q.x * 3.0)) * step(fract(q.x * 3.0), 0.65);
+      c = mix(c, vec3(0.35, 0.3, 0.25), desk);
+      c = mix(c, vec3(0.08, 0.09, 0.1), screen);
+    } else {
+      float left = 0.12 + 0.3 * fract(seed * 5.3);
+      float sofa = step(left, q.x) * step(q.x, left + 0.45) * step(q.y, 0.28);
+      float frame = step(0.42, q.x) * step(q.x, 0.62) *
+        step(0.48, q.y) * step(q.y, 0.68);
+      vec3 cloth = mix(vec3(0.25, 0.3, 0.38), vec3(0.45, 0.32, 0.22),
+        fract(seed * 11.0));
+      c = mix(c, cloth, sofa);
+      c = mix(c, vec3(0.2, 0.22, 0.2), frame);
+    }
+  } else if (t == far.x) {
+    edge = min(near.y, 1.0 - h.z);
+    c = wall * 0.82;
+  } else if (d.y < 0.0) {
+    edge = min(near.x, 1.0 - h.z);
+    c = floor_;
+  } else {
+    edge = min(near.x, 1.0 - h.z);
+    c = ceiling;
+    if (kind != 0.0) c = mix(c, vec3(0.95), step(0.4, fract(h.z * 2.0)) * step(abs(h.x - 0.5), 0.12));
+  }
+  float corner = smoothstep(0.0, 0.15, edge);
+  return c * (0.38 + 0.27 * corner) * (1.0 - 0.3 * h.z);
+}
 `;
 
 export function cityBuildingMaterial(map: T.Texture) {
@@ -82,7 +191,9 @@ export function cityBuildingMaterial(map: T.Texture) {
       );
     shader.fragmentShader =
       "flat in vec4 vFacade;\n" +
-      shader.fragmentShader.replace("#include <map_fragment>", cells);
+      shader.fragmentShader
+        .replace("void main() {", rooms + "void main() {")
+        .replace("#include <map_fragment>", cells);
   };
   return mat;
 }
@@ -176,7 +287,7 @@ function nearest(x: number, z: number, streets: Street[]) {
 // Prefer a mapped entrance. Otherwise choose an outward-facing edge with
 // enough width for a door, favouring public streets over service drives.
 function entrance(
-  ring: number[][],
+  ring: Point[],
   lengths: number[],
   road: ReturnType<typeof nearest>,
   hints: Profile | undefined,
@@ -221,7 +332,7 @@ function skinFor(
 }
 
 interface PlanOf {
-  ring: number[][];
+  ring: Point[];
   lengths: number[];
   bays: number[];
   front: number;
@@ -240,7 +351,7 @@ interface PlanOf {
   ridge: number;
   hip: boolean;
   visible?: (number[] | undefined)[];
-  splits?: { t: number; p: number[] }[][];
+  splits?: { t: number; p: Point }[][];
 }
 
 function planOf(
@@ -251,9 +362,9 @@ function planOf(
   grade: Grade,
 ): PlanOf | undefined {
   const h = row[0],
-    ring: number[][] = [];
+    ring: Point[] = [];
   for (let j = 1; j < row.length; j += 2) {
-    const p = [origin[0] + row[j] / 10, origin[1] + row[j + 1] / 10];
+    const p: Point = [origin[0] + row[j] / 10, origin[1] + row[j + 1] / 10];
     if (!ring.length || distance(ring.at(-1)!, p) > 0.03) ring.push(p);
   }
   if (ring.length > 1 && distance(ring[0], ring.at(-1)!) < 0.03) ring.pop();
@@ -298,7 +409,7 @@ function planOf(
   );
   const door = clamp(Math.floor(fraction * bays[front]), 0, bays[front] - 1);
   const entry = mix(a, b, (door + 0.5) / bays[front]);
-  const ground = ring.map((p) => grade(...(p as Point)));
+  const ground = ring.map((p) => grade(...p));
   const foot = Math.min(0, ...ground) - 0.2;
   const datum = grade(...entry) + 0.017;
   const top = Math.max(
@@ -355,7 +466,7 @@ function planOf(
     skin,
     ridge,
     hip,
-  } as PlanOf;
+  };
 }
 
 // Split the outline at the ridge once. Roof panels and the upper edges of
@@ -367,7 +478,7 @@ function roofOf({
   top,
   hip,
 }: {
-  ring: number[][];
+  ring: Point[];
   ridge: number;
   eave: number;
   top: number;
@@ -382,17 +493,17 @@ function roofOf({
   const cross = ([x, z]: number[]) => (z - a[1]) * dx - (x - a[0]) * dz;
   const along = ([x, z]: number[]) => (x - a[0]) * dx + (z - a[1]) * dz;
   const height = new Map<[number, number], number>();
-  const cuts = new Map<number, { t: number; r: number[] }>();
+  const cuts = new Map<number, { t: number; r: Point }>();
   const flat = () => {
     height.clear();
     cuts.clear();
     return { panels: [ring], cuts, level: () => top, along, cross, eave: top };
   };
   if (top - eave < 0.28) return flat();
-  for (const p of ring) height.set(p as [number, number], eave);
+  for (const p of ring) height.set(p, eave);
   const result = {
     cuts,
-    level: (p: number[]) => height.get(p as [number, number]),
+    level: (p: Point) => height.get(p),
     along,
     cross,
     eave,
@@ -424,7 +535,7 @@ function roofOf({
           [b, c, q],
           [c, d, p, q],
           [d, a, p],
-        ] as number[][][],
+        ] satisfies number[][][],
       };
     }
   }
@@ -444,12 +555,9 @@ function roofOf({
       j = (i + 1) % n,
       u = signed[i],
       v = signed[j];
-    height.set(
-      p as [number, number],
-      top - (Math.abs(u) * (top - eave) * 2) / (hi - lo),
-    );
-    if (u <= 0) left.push(p as [number, number]);
-    if (u >= 0) right.push(p as [number, number]);
+    height.set(p, top - (Math.abs(u) * (top - eave) * 2) / (hi - lo));
+    if (u <= 0) left.push(p);
+    if (u >= 0) right.push(p);
     if (!u) joins++;
     if (u * v < 0) {
       const t = u / (u - v),
@@ -464,7 +572,7 @@ function roofOf({
   // Multiple disconnected lobes need separate ridges. A level cap avoids
   // drawing a roof across an open yard in those cases.
   if (joins !== 2 || left.length < 3 || right.length < 3) return flat();
-  return { ...result, panels: [left, right] as number[][][] };
+  return { ...result, panels: [left, right] satisfies number[][][] };
 }
 
 // The city and street compilers need the same roof type and bay centres.
@@ -472,6 +580,7 @@ export function* cityPlans(
   key: string,
   data: CityTile,
   origin: number[],
+  known?: Record<string, Profile>,
 ): Generator<[row: number[], plan: PlanOf]> {
   const streets = frontages(data.r, origin);
   for (const row of data.b) {
@@ -480,7 +589,7 @@ export function* cityPlans(
       row,
       origin,
       streets,
-      (profiles as Profiles)[key]?.[id],
+      (profiles as Profiles)[key]?.[id] ?? known?.[id],
       () => 0,
     );
     if (plan) yield [row, plan];
@@ -549,6 +658,25 @@ function joinPlans(
 
 // One indexed mesh per tile. A complete storey of glazing, door hardware
 // and trim is resolved from UVs on the wall itself.
+// A house, shop or office that a player can buy and walk into, with what
+// its walls show outside: per side the bay count, the facade mode and the
+// pattern phase, and the door bay.
+export interface LotPlan {
+  id: string;
+  use: Use;
+  kind: string;
+  price: number;
+  ring: Point[];
+  front: number;
+  entry: [number, number];
+  datum: number;
+  storey: number;
+  floors: number;
+  skin: number;
+  seed: number;
+  sides: { bays: number; mode: number; phase: number; door: number }[];
+}
+
 export function cityBlocks(
   key: string,
   data: CityTile,
@@ -562,7 +690,8 @@ export function cityBlocks(
     facade: number[] = [],
     colour: number[] = [],
     indices: number[] = [],
-    edges: number[][] = [];
+    edges: number[][] = [],
+    lots: LotPlan[] = [];
   const streets = frontages(data.r, origin);
   const tone = new T.Color();
   const whole = [0, 1];
@@ -610,7 +739,7 @@ export function cityBlocks(
     } = plan;
     const roof = roofOf(plan);
     if (plan.splits) {
-      const panel: number[][] = [];
+      const panel: Point[] = [];
       ring.forEach((p, i) => {
         panel.push(p);
         const cuts = plan.splits![i];
@@ -626,6 +755,24 @@ export function cityBlocks(
     const scale = floors / (roof.eave - datum);
     const tints = wallColours[skin];
     tone.setHex(tints[(seed >>> 12) % tints.length]);
+    const use = service || lengths[front] < 1.8 ? null : useOf(plan.kind);
+    const sides: LotPlan["sides"] = [];
+    if (use)
+      lots.push({
+        id: lotId(key, wayID(row)),
+        use,
+        kind: plan.kind,
+        price: lotPrice(plan.kind, row, origin),
+        ring,
+        front,
+        entry: plan.entry,
+        datum,
+        storey: 1 / scale,
+        floors,
+        skin,
+        seed,
+        sides,
+      });
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i],
         b = ring[(i + 1) % ring.length];
@@ -642,6 +789,12 @@ export function cityBlocks(
             ? SHOP
             : HOME;
       const phase = mode + 8 * ((seed + i * 7) % 97);
+      sides.push({
+        bays: count,
+        mode,
+        phase: (seed + i * 7) % 97,
+        door: doorBay,
+      });
       edges.push([...a, ...b, 0.04, foot, plan.top]);
       const spans = plan.visible?.[i] ?? whole;
       for (let j = 0; j < spans.length; j += 2) {
@@ -680,10 +833,10 @@ export function cityBlocks(
       const first = position.length / 3;
       for (const p of panel)
         vertex(
-          p!,
-          roof.level(p!)!,
-          roof.along(p!) / 4.6,
-          roof.cross(p!) / 2.8,
+          p,
+          roof.level(p)!,
+          roof.along(p) / 4.6,
+          roof.cross(p) / 2.8,
           tile,
           0,
           ROOF,
@@ -693,7 +846,7 @@ export function cityBlocks(
         indices.push(first + a, first + c, first + b);
     }
   }
-  if (!indices.length) return { mesh: null, edges };
+  if (!indices.length) return { mesh: null, edges, lots };
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(position, 3));
   g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
@@ -704,5 +857,5 @@ export function cityBlocks(
   const mesh = new T.Mesh(g, material);
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.matrixAutoUpdate = false;
-  return { mesh, edges };
+  return { mesh, edges, lots };
 }

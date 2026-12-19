@@ -4,6 +4,8 @@ import { apartmentFinish } from "./apartment-finish.ts";
 import { bridgeportFinish } from "./bridgeport-finish.ts";
 import { finishBrh } from "./brh-finish.ts";
 import { kingStreetAtlas, texture, textures } from "./build.ts";
+import { grain } from "./masonry-grain.ts";
+import { prepareSurface } from "./surface-uv.ts";
 import { finishCaroline } from "./caroline-finish.ts";
 import { finishCif } from "./cif-finish.ts";
 import { finishCigi } from "./cigi-finish.ts";
@@ -241,7 +243,9 @@ export function finisher(code: string) {
       if (matches(rule, name, code)) rule.finish(o, name, code);
   };
   return (o: SceneMesh) => {
-    const { name } = o.material;
+    prepareSurface(o);
+    const original = o.material,
+      { name } = original;
     run(first, o, name);
     envelope(o, name);
     if (campus && name.startsWith(campus))
@@ -255,6 +259,7 @@ export function finisher(code: string) {
     run(then, o, name);
     o.castShadow = !shadowless.has(name);
     run(last, o, name);
+    grain(o, original, textures);
     o.receiveShadow = true;
   };
 }

@@ -315,7 +315,7 @@ function groups(b: Build) {
     a: number,
     row: number,
     col: number,
-    shelf: number,
+    shelf?: number,
   ) {
     const pts: number[][] = [],
       uv: number[][] = [],
@@ -342,7 +342,7 @@ function groups(b: Build) {
           dz = (d * reach * v) / 2;
         const px = x + dx * c + dz * s,
           pz = z - dx * s + dz * c;
-        const y = shelf ?? northGrade(px, pz);
+        const y = shelf ?? northGrade(px, pz)!;
         pts.push([px, y + h * (height + tip), pz]);
         uv.push([0.25 + 0.5 * col + u * 0.245, 0.5 * (row + band)]);
         const i = pts.length - 1;
@@ -350,30 +350,14 @@ function groups(b: Build) {
       }
     b.face(pts, m, uv, idx);
   }
-  const flowers = (...q: number[]) =>
-      plant(
-        ...(q as [number, number, number, number, number, number, number]),
-        1,
-        0,
-      ),
-    gold = (...q: number[]) =>
-      plant(
-        ...(q as [number, number, number, number, number, number, number]),
-        1,
-        1,
-      ),
-    green = (...q: number[]) =>
-      plant(
-        ...(q as [number, number, number, number, number, number, number]),
-        0,
-        0,
-      ),
-    rust = (...q: number[]) =>
-      plant(
-        ...(q as [number, number, number, number, number, number, number]),
-        0,
-        1,
-      );
+  const flowers = (...q: [number, number, number, number, number, number]) =>
+      plant(...q, 1, 0),
+    gold = (...q: [number, number, number, number, number, number]) =>
+      plant(...q, 1, 1),
+    green = (...q: [number, number, number, number, number, number]) =>
+      plant(...q, 0, 0),
+    rust = (...q: [number, number, number, number, number, number]) =>
+      plant(...q, 0, 1);
   // The narrow opening at the side of the bus bins shows the soil.
   plant(-4.414, -366.395, 1.189, 0.642, 0.212, 0.018, 1, 0, 0.623);
   plant(5.109, -366.312, 1.173, 0.622, 0.236, PI + 0.063, 1, 0, 0.619);

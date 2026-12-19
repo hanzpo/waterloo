@@ -1,4 +1,11 @@
-import type { CityTile, Detail, Edge, GroundSheet, Point } from "./types.ts";
+import type {
+  CityTile,
+  Detail,
+  Edge,
+  GroundSheet,
+  Point,
+  TreeSpot,
+} from "./types.ts";
 import type { Object3D } from "three";
 import type { FrontageMesh } from "./king-student-mesh.ts";
 import { factoryRoof } from "./factory-square-roof.ts";
@@ -250,7 +257,7 @@ function court({ course, wall, stop, face }: ReturnType<typeof plans>) {
     [[93.56, 60.05], [93.56, 78.91], eave, "ribs"],
     [[93.56, 78.91], [61.12, 78.91], eave, "ribs"],
     [[61.12, 78.91], [61.12, 42.65], eave, "ribs"],
-  ] as [number[], number[], number, string][];
+  ] satisfies [number[], number[], number, string][];
   for (const [a, b, h, skin] of walls) {
     stop(a, b, h);
     wall(a, b, -0.21, 0.18, 0x999797);
@@ -403,7 +410,7 @@ function brace(
   }
 }
 
-export function factoryPlanting(spots: number[][], limit: number) {
+export function factoryPlanting(spots: TreeSpot[], limit: number) {
   factoryTrees(spots, limit, at);
 }
 let material: MeshStandardMaterial, foliage: MeshStandardMaterial;

@@ -81,6 +81,7 @@ export function ec4Approach(u: number, v: number) {
     const d = (t - length) / 0.225;
     return at(length) * (1 - d) + d * eastGrade(...point(u, v))!;
   }
+  return undefined;
 }
 
 export function ec4Paving(b: Build, tx: Record<string, MeshStandardMaterial>) {

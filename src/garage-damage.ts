@@ -20,7 +20,8 @@ export function carDamage(on: GarageEvents) {
   let markedAt = 0;
   function hurt(car: Car, list?: number[]) {
     car.dents = list?.length ? list : undefined;
-    const { power, bent, engine } = wear(car.dents!);
+    const { power, bent, engine, fumeEnd } = wear(car.dents!, car.spec?.layout);
+    car.fumeEnd = fumeEnd;
     car.power = power;
     car.bent = bent;
     car.smoke = engine;

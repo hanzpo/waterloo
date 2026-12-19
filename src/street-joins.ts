@@ -29,8 +29,11 @@ export interface Strip extends Area {
   lines: boolean;
   cut: number[][] | undefined;
   paint?: boolean;
+  marks?: Mark[];
   rank?: number;
 }
+
+export type Mark = [offset: number, style: "yellow" | "white" | "dash"];
 
 export function strip(
   a: number[],
@@ -41,7 +44,7 @@ export function strip(
   lines: boolean,
   asphalt: boolean,
   cut?: number[][],
-) {
+): Strip {
   const section = (
     [x, z]: number[],
     [dx, dz]: number[],
@@ -71,7 +74,7 @@ export function strip(
       scale = 1 / Math.hypot(dx, dz);
     return ([r, s]: number[]) => ((s - z) * dx - (r - x) * dz) * scale;
   });
-  return { p, a, c, da, width, lines, asphalt, cut, bounds, inside } as Strip;
+  return { p, a, c, da, width, lines, asphalt, cut, bounds, inside };
 }
 
 // Keep the whole approach together even where a crossing falls on a bend
@@ -270,16 +273,18 @@ export interface Options {
   surface: (p: number[][], asphalt: boolean, cut?: number[][]) => void;
   curb: (edge: number[][]) => void;
   paint: (edge: number[][]) => void;
+  mark?: (edge: number[][], style: Mark[1]) => void;
   curbCuts?: Area[];
 }
 
 export function joinStreets(
   ribbons: Strip[],
-  { surface, curb, paint, curbCuts = [] }: Options,
+  { surface, curb, paint, mark, curbCuts = [] }: Options,
 ) {
   const grid = new Map<number, Strip[]>(),
     edges: number[][][] = [],
-    stripes: number[][][] = [];
+    stripes: number[][][] = [],
+    marks = new Map<Mark[1], number[][][]>();
   // A wide through road keeps its continuous surface. Narrower branches,
   // parking aisles and paths stop at its edge.
   ribbons.sort(
@@ -322,6 +327,12 @@ export function joinStreets(
       if (sine > 0.28 || q.rank! < r.rank!) cross.push(q);
     }
     if (r.paint !== false) stripes.push(...intervals(r.a, r.c, cross, true));
+    for (const [offset, style] of r.marks ?? []) {
+      const t = 0.5 - offset / r.width;
+      let list = marks.get(style);
+      if (!list) marks.set(style, (list = []));
+      list.push(...intervals(lerp(a, d, t), lerp(b, c, t), cross, true));
+    }
     // Surface and stripe polygons are clipped when draped. Cut the curb
     // centre lines here, before pairing their ends for the corner returns.
     for (const cut of curbCuts)
@@ -332,5 +343,6 @@ export function joinStreets(
     );
   }
   connect(stripes, paint);
+  for (const [style, list] of marks) connect(list, (run) => mark?.(run, style));
   returns(edges, surface, curb);
 }

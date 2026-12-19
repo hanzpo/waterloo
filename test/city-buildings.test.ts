@@ -34,9 +34,7 @@ test("A generated entrance points toward the road and has the same threshold as 
       1e-5,
   );
   const shifted = { ...data, b: [[3, 200, 0, 250, 0, 250, 50, 200, 50], row] };
-  assert.deepEqual(cityEntrances("sample", shifted as CityTile, origin), [
-    [x, z, nx, nz],
-  ]);
+  assert.deepEqual(cityEntrances("sample", shifted, origin), [[x, z, nx, nz]]);
 });
 
 test("Packed city coordinates preserve every footprint and upward roof panel", () => {

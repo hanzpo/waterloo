@@ -44,7 +44,15 @@ import { loadMoves } from "./moves.ts";
 import { multiplayer } from "./multiplayer.ts";
 import { accepted, funds, openAccount } from "./my-account.ts";
 import { wearJetpack, wheel } from "./my-items.ts";
-import { knockTraffic, refused, stolen, yours } from "./my-vehicle.ts";
+import {
+  knockTown,
+  knockTraffic,
+  refused,
+  stolen,
+  styled,
+  yours,
+} from "./my-vehicle.ts";
+import { townTraffic } from "./town-traffic.ts";
 import { trackOcclusion } from "./occlusion.ts";
 import { startOpening } from "./opening.ts";
 import { installPAC } from "./pac-hall.ts";
@@ -55,13 +63,15 @@ import { button, close, open, panel } from "./panel.ts";
 import { crowd, human } from "./people.ts";
 import { byId, firstArrival, scooters } from "./places.ts";
 import { face, look, updateView } from "./player-camera.ts";
+import { getPaid, hearText, missText } from "./phone.ts";
 import { bindPrompts } from "./prompts.ts";
 import { mobileGraphics, updateVisibleBranches } from "./render-budget.ts";
 import { trainCode } from "./ride-code.ts";
 import { installRoadSigns, signDown } from "./road-signs.ts";
 import { installBreak } from "./rock-court.ts";
 import { installSeagram } from "./seagram.ts";
-import { dress } from "./set-dressing.ts";
+import { dress, loadFurniture } from "./set-dressing.ts";
+import { showroom } from "./car-photos.ts";
 import { installStudent } from "./student-centre.ts";
 import { beginSigns, finishUploads, surface } from "./surface.ts";
 import { notify } from "./toast.ts";
@@ -70,6 +80,7 @@ import { roadTraffic } from "./traffic.ts";
 import { enter, spawn, travel } from "./travel.ts";
 import { focus, refreshVisibility } from "./visibility.ts";
 import "./style.css";
+import { roadPaths } from "./road-route.ts";
 
 const art = (loader: GLTFLoader, ids: string[]) =>
   Promise.all(ids.map((id) => loader.loadAsync(asset("/art/" + id + ".glb"))));
@@ -115,18 +126,17 @@ type Parts = Awaited<ReturnType<typeof loadParts>>;
 // Small things that appear after the first picture.
 function furnish(loader: GLTFLoader) {
   const { world, traffic } = game;
-  const furniture = art(loader, [
-    "city-bicycle",
-    "family-sedan-v1",
-    "suv-v1",
-    "hazel-shrub",
-  ]);
+  const furniture = loadFurniture((name) =>
+    loader.loadAsync(asset("/art/" + name + ".glb")),
+  );
   furniture
     .then((models) => {
-      dress(world, models);
+      dress(world, models, true);
+      showroom(models);
       boards.bikes(world.bikes);
       surface.precompile?.(world.fleet.cabins)?.catch(() => {});
       traffic.models(models[1], models[2]);
+      game.early("town")?.models(models);
     })
     .catch(console.error);
   const herbs = art(loader, [
@@ -166,6 +176,22 @@ function buildWorld(
   });
   world.traffic = game.set("traffic", traffic);
   traffic.struck = knockTraffic;
+  const town = game.set(
+    "town",
+    townTraffic(world, {
+      mobile: mobileGraphics,
+      hit: hitByVehicle,
+      alarm: (x, z) => game.early("walkers")?.alarm(x, z, 12),
+      *others() {
+        yield* traffic.obstacles();
+        yield* world.fleet.moving();
+        yield* world.fleet.strays();
+        yield* game.network.peers.values();
+        yield* world.group.pedestrians ?? [];
+      },
+    }),
+  );
+  town.events.struck = knockTown;
   const math = installMath(
     world,
     () => loader.loadAsync(asset("/art/comfy-chair.glb")),
@@ -223,6 +249,9 @@ function connect(talk: () => ReturnType<typeof chat>) {
         struck,
         chat: (name, text, mine) => talk().add(name, text, mine),
         notice: (text) => talk().event(text),
+        text: hearText,
+        missed: missText,
+        paid: getPaid,
         fence(id, side, age, late, mode) {
           if (age >= mendTime) return;
           const bay = fenceById(id);
@@ -237,6 +266,7 @@ function connect(talk: () => ReturnType<typeof chat>) {
         refused,
         yours,
         stolen,
+        styled,
         hoops: (event) => game.early("basketball")?.receive(event),
       },
     }),
@@ -332,6 +362,7 @@ function buildPeople(loader: GLTFLoader, { rig, portrait, lime }: Parts) {
 
 function fillCampus({ data }: Parts, { wash }: Loop) {
   const { world, cast, camera, network, doors } = game;
+  roadPaths(data.paths);
   game.set(
     "walkers",
     crowd(world.group, cast, p, mobileGraphics, world.walls, hitByPedestrian, {

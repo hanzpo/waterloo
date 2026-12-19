@@ -59,7 +59,7 @@ export function feed() {
   if (p.action || p.air || !p.bread) return;
   if (funds.trouble) return notify(funds.trouble);
   if (!startGesture(p, "toss", 1)) return;
-  accepted(funds.feed());
+  void accepted(funds.feed());
   game.flock.toss(p);
   game.network.gesture(3);
 }

@@ -184,7 +184,7 @@ function secure(
     receive = meta.receive!,
     landing = meta.landing!;
   const id = meta.finish ?? meta.id;
-  const shootingHand = (meta.shootingHand ?? "R") as Side;
+  const shootingHand = meta.shootingHand ?? "R";
   const { L, R, out, face, head, chest } = frame;
   const finish = group === "Finishing",
     dunk = id === "dunk";

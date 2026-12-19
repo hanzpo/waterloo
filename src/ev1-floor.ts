@@ -325,6 +325,7 @@ export function ev1Level(x: number, z: number, y: number = 0) {
     return ev1Stairs[2].runs[0].mid;
   if (z >= 334.226 && onPlan(x, z, east)) return h;
   if (onPlan(x, z, h === one ? low : top)) return h;
+  return undefined;
 }
 const rooms: [number, number, number, number, number, string][] = [
   [one, -48.586, -37.834, 315.189, 325.156, "132 · Classroom"],

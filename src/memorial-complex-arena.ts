@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { MemorialKit } from "./memorial-complex.ts";
 const trim = 0x494e53;
 const edge = 0xa5a7a8;
@@ -65,8 +66,8 @@ function sideGallery(
   b: number,
   h: number,
 ) {
-  const a = [x, t],
-    d = [x, b];
+  const a: Point = [x, t],
+    d: Point = [x, b];
   const n = Math.ceil(Math.abs(b - t) / 8);
   g.run(a, d, -1.48, 5.13, "base", n);
   g.run(a, d, 5.13, 7.94, "smoke", n);
@@ -105,10 +106,10 @@ function exits(g: MemorialKit, sign: number) {
   const out = sign === 1 ? 68.21 : -1.98;
   const rear = sign === 1 ? 57.32 : 8.74;
   const limit = sign === 1 ? 56.77 : 9.51;
-  const low = [out, 135.72],
-    high = [x, 135.72],
-    corner = [rear, 143.27];
-  const directed = (a: number[], b: number[]): [number[], number[]] =>
+  const low: Point = [out, 135.72],
+    high: Point = [x, 135.72],
+    corner: Point = [rear, 143.27];
+  const directed = (a: Point, b: Point): [Point, Point] =>
     sign === 1 ? [b, a] : [a, b];
   for (const [a, b] of [
     [
@@ -117,7 +118,7 @@ function exits(g: MemorialKit, sign: number) {
     ],
     [[out, 121.1], low],
     [low, high],
-  ]) {
+  ] satisfies [Point, Point][]) {
     side(...directed(a, b), 8.32);
   }
   deck(Math.min(x, out), 121.1, Math.max(x, out), 135.72, 8.32);
@@ -129,7 +130,7 @@ function exits(g: MemorialKit, sign: number) {
   g.quad(
     ...((sign === 1
       ? [high, [x, 143.27], corner, [rear, 135.72]]
-      : [high, [rear, 135.72], corner, [x, 143.27]]) as [
+      : [high, [rear, 135.72], corner, [x, 143.27]]) satisfies [
       number[],
       number[],
       number[],
@@ -141,7 +142,7 @@ function exits(g: MemorialKit, sign: number) {
   );
   wall(...directed([x, 121.1], high), 8.32, eave, "stone");
 
-  const outer = [
+  const outer: Point[] = [
     [out, 135.72],
     [out, 146.3],
     [limit, 147.16],
@@ -152,7 +153,7 @@ function exits(g: MemorialKit, sign: number) {
     [rear, 143.27],
   ];
   function stair(t: number) {
-    return original.map(([u, v], j) => [
+    return original.map(([u, v], j): Point => [
       u + t * (outer[j][0] - u),
       v + t * (outer[j][1] - v),
     ]);

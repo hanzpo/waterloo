@@ -362,7 +362,7 @@ function fixtures(b: Build) {
       [312.078, 316.816, 321.482, 326.12, 331.364, 336.092, 340.747, 345.417],
     ],
     [3, [-99.297, -94.655, -90.109, -85.458], [340.097, 348.915]],
-  ] as [number, number[], number[]][])
+  ] satisfies [number, number[], number[]][])
     for (const x of xs)
       for (const z of zs) {
         b.box(x, ceiling[n] - 0.013, z, 1.237, 0.022, 0.329, 0x5e605f);

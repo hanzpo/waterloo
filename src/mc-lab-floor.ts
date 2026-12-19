@@ -1,4 +1,4 @@
-import type { LabRoom, McSeat } from "./mc-room.ts";
+import type { DeskSeat, LabRoom } from "./mc-room.ts";
 import { mcRoom, third } from "./mc-grid.ts";
 import { axes } from "./plan.ts";
 
@@ -265,13 +265,13 @@ export const thirdLabs = [...centralLabs, ...westLabs];
 export const labs: Lab[] = [...secondLabs, ...thirdLabs];
 
 export function labSeats(room: LabRoom) {
-  const positions: McSeat[] = [];
+  const positions: DeskSeat[] = [];
   for (const [i, [l, r, z, n, side]] of room.desks.entries()) {
     for (let j = 0; j < n; j++) {
       const u = l + ((r - l) * (j + 0.5)) / n,
         v = z + side * 0.577;
       const [x, w] = room.frame.point(u, v);
-      const seat: McSeat = {
+      const seat: DeskSeat = {
         id: "MC/" + room.number + "/" + i + "/" + j,
         x,
         z: w,

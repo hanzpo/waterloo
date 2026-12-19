@@ -147,7 +147,7 @@ export function halfStorey(b: Build, y: number, label: string) {
       ["π", 57],
       ["²²⁄₇", 149],
       ["√10", 363],
-    ] as [string, number][]) {
+    ] satisfies [string, number][]) {
       g.fillStyle = "#c62c71";
       g.fillRect(x + 14, 29, 2, 38);
       g.fillStyle = "#f1f0ed";

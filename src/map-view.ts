@@ -22,7 +22,7 @@ export const parkStops = ([
   ["MILL","Grist Mill",979,1151,992,1158],
   ["GAZ","West gazebo",175,879,164,876],
   ["SPL","Splash pad",500,922.8,495,910],
-] as [string, string, number, number, number, number, string?][]).map(([id, name, x, z, u, v, aliases]) => ({
+] satisfies [string, string, number, number, number, number, string?][]).map(([id, name, x, z, u, v, aliases]) => ({
   id, name, x, z, aliases, angle: Math.atan2(x-u, z-v), parkStop: true,
 }));
 
@@ -95,7 +95,7 @@ export const streetStops = ([
   ["KNL","King and Northland",2227.437,-3017.617,2276.459,-3045.548,"King Street North Northland Road"],
   ["KBR","King and Bridge",2055.885,-3730.264,2049.273,-3759.528,"King Street North Bridge Street"],
   ["KMG","King and Martin Grove",1988.11,-3991.17,1983.69,-3966.98,"King Street North Martin Grove Road Highway 85 Bridge Street West Woolwich"],
-] as [string, string, number, number, number, number, string][]).map(([id, name, x, z, u, v, aliases]) => ({
+] satisfies [string, string, number, number, number, number, string][]).map(([id, name, x, z, u, v, aliases]) => ({
   id, name, x, z, aliases, angle: Math.atan2(x-u, z-v), streetStop: true,
 }));
 

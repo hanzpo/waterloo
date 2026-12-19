@@ -1,4 +1,4 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, ParkedGroup } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -105,8 +105,8 @@ export const stallWidth = 2.78,
   stallDepth = 5.42;
 
 export function laurelShoppingParking(colors: number[]) {
-  const batches = [
-    { type: 0, poses: [] as number[][] },
+  const batches: ParkedGroup[] = [
+    { type: 0, poses: [] },
     { type: 1, poses: [] },
   ];
   for (const [row, side, i, type, color] of [

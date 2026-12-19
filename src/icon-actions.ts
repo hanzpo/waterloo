@@ -95,5 +95,6 @@ export function iconActions({
     }
     if (nearest?.kind === "study")
       return { name: nearest.name, run: () => study("ICON") };
+    return undefined;
   };
 }

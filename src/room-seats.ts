@@ -1,34 +1,41 @@
 import type { AisleSeat } from "./types.ts";
 // Restrict sitting to the open end of a row in the same room. The player
 // returns to their original spot, even in an aisle shared by two rows.
+export type SeatRoom = [
+  name: string | number,
+  west: number,
+  north: number,
+  floor: number,
+  east: number,
+  south: number,
+];
+export type SeatChair = [
+  x: number,
+  z: number,
+  top: number,
+  angle: number,
+  right: number | boolean,
+];
 interface Row {
   sx: number;
   sz: number;
   top: number;
   angle: number;
-  right: number;
+  right: number | boolean;
   id: string;
   cos: number;
   sin: number;
 }
 export function roomSeats(
   building: string,
-  rooms:
-    | [string, number, number, number, number, number][]
-    | (string | number)[][]
-    | [string | number, number, number, number, number, number][],
-  chairs: (number | boolean)[][],
+  rooms: SeatRoom[],
+  chairs: SeatChair[],
 ) {
-  const rows = new Map<(string | number)[], Row[]>();
-  for (const [sx, sz, top, angle, right] of chairs as number[][]) {
+  const rows = new Map<SeatRoom, Row[]>();
+  for (const [sx, sz, top, angle, right] of chairs) {
     const room = rooms.find(
       ([, w, n, base, e, s]) =>
-        sx > (w as number) &&
-        sx < (e as number) &&
-        sz > (n as number) &&
-        sz < (s as number) &&
-        top > (base as number) &&
-        top < (base as number) + 0.91,
+        sx > w && sx < e && sz > n && sz < s && top > base && top < base + 0.91,
     );
     if (!room) continue;
     if (!rows.has(room)) rows.set(room, []);
@@ -48,7 +55,7 @@ export function roomSeats(
   return (x: number, z: number, y: number) => {
     let best = 1.277,
       target: AisleSeat | undefined;
-    for (const [[, w, n, h, e, s], spots] of rows as Map<number[], Row[]>) {
+    for (const [[, w, n, h, e, s], spots] of rows) {
       if (Math.abs(y - h) > 0.12 || x <= w || x >= e || z <= n || z >= s)
         continue;
       for (const { sx, sz, top, angle, right, id, cos, sin } of spots) {

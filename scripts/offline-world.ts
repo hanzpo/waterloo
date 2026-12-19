@@ -5,24 +5,20 @@
 import type { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { existsSync, readFileSync } from "node:fs";
 import { Texture, TextureLoader } from "three";
-import type { Group } from "three";
-import type {
-  CityTile,
-  SceneMesh,
-  StreetTile,
-  TownTile,
-} from "../src/types.ts";
+import type { CityTile, StreetTile, TownTile } from "../src/types.ts";
 import { campusPlan } from "../src/footprints.ts";
 
 export async function offlineWorld({
   withBuildings = false,
   withCars = false,
   withTown = true,
+  withTrees = false,
   cityArea,
 }: {
   withBuildings?: boolean | string[];
-  withCars?: boolean;
+  withCars?: boolean | undefined;
   withTown?: boolean;
+  withTrees?: boolean;
   cityArea?: number[];
 } = {}) {
   const context = new Proxy(
@@ -56,12 +52,11 @@ export async function offlineWorld({
     const { installPAC } = await import("../src/pac-hall.ts");
     const { installDoors } = await import("../src/doors.ts");
     const file = new URL("../public/campus.json", import.meta.url);
-    const world = outdoors(
-      campusPlan(JSON.parse(readFileSync(file) as unknown as string)),
-      {
-        city: !!cityArea,
-      },
+    const campus = campusPlan(
+      JSON.parse(readFileSync(file) as unknown as string),
     );
+    const world = outdoors(campus, { city: !!cityArea });
+    const trees = campus.trees.map(([x, z]) => [x, z]);
     if (cityArea) {
       const { buildCityTile, outskirts } = await import("../src/city.ts");
       const { mergeMallPaving } = await import("../src/conestoga-city.ts");
@@ -92,18 +87,27 @@ export async function offlineWorld({
         const roads = existsSync(mall)
           ? mergeMallPaving(detail!, json<StreetTile>(mall))
           : detail;
-        const { group, edges } = buildCityTile(
+        const tile = buildCityTile(
           key,
           raw,
-          0,
-          null,
+          withTrees ? 1400 : 0,
+          withTrees ? [] : null,
           roads,
           withTown
             ? json<TownTile>(`../public/city/town/${key}.json`)
             : undefined,
         );
-        world.group.add(group);
-        for (const [a, b, c, d, r = 0.04, bottom = -0.2, top = 300] of edges)
+        world.group.add(tile.group);
+        for (const [x, z] of tile.trees) trees.push([x, z]);
+        for (const [
+          a,
+          b,
+          c,
+          d,
+          r = 0.04,
+          bottom = -0.2,
+          top = 300,
+        ] of tile.edges)
           world.walls.between(bottom, top).add([a, b], [c, d], r);
       }
     }
@@ -146,26 +150,19 @@ export async function offlineWorld({
       };
       if (withCars) {
         const { garage } = await import("../src/garage.ts");
-        const { dress } = await import("../src/set-dressing.ts");
+        const { dress, loadFurniture } = await import("../src/set-dressing.ts");
         world.fleet = garage(world, textures.contact);
         dress(
           world,
-          await Promise.all(
-            ["city-bicycle", "family-sedan-v1", "suv-v1", "hazel-shrub"].map(
-              (name) => loader.loadAsync("/art/" + name + ".glb"),
-            ),
+          await loadFurniture((name) =>
+            loader.loadAsync("/art/" + name + ".glb"),
           ),
         );
       }
       const subset = !withBuildings
         ? {}
         : Array.isArray(withBuildings)
-          ? Object.fromEntries(
-              withBuildings.map((id) => [
-                id,
-                models[id as keyof typeof models],
-              ]),
-            )
+          ? Object.fromEntries(withBuildings.map((id) => [id, models[id]]))
           : models;
       if (subset.PAC) {
         const { pacMillwork } = await import("../src/pac-service.ts");
@@ -179,9 +176,7 @@ export async function offlineWorld({
           ...exerciseKits,
         ]) {
           const file = await loader.loadAsync("/art/" + item.file + ".glb");
-          const model = item.install(
-            file.scene as unknown as SceneMesh & Group,
-          );
+          const model = item.install(file.scene);
           // High bays, stands and equipment occlude baked light without
           // adding these casters to the moving sun shadow on the phone.
           model.traverse((o) => {
@@ -207,7 +202,15 @@ export async function offlineWorld({
           ...(await loadModels(loader, subset, { hasDistant: true })),
         );
     }
-    return { world, doors, textures, library, elevators, ...elevators.cars };
+    return {
+      world,
+      doors,
+      textures,
+      library,
+      elevators,
+      trees,
+      ...elevators.cars,
+    };
   } finally {
     if (originalSelf === undefined)
       delete (globalThis as Partial<typeof globalThis>).self;

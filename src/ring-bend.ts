@@ -293,10 +293,10 @@ function bendFixtures(b: Build) {
   metal.color.set(0x91989a);
   // Diagonal steel rails only on the outside verge. The sections end
   // at the two ramps and step back around the black hydrant turnout.
-  const rail = (path: number[][]) => {
+  const rail = (path: [number, number][]) => {
     for (let i = 1; i < path.length; i++) {
-      const a = at(...(path[i - 1] as [number, number])),
-        c = at(...(path[i] as [number, number]));
+      const a = at(...path[i - 1]),
+        c = at(...path[i]);
       const dx = c[0] - a[0],
         dz = c[1] - a[1],
         d = Math.hypot(dx, dz);

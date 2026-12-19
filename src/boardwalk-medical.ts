@@ -121,7 +121,7 @@ function vestibule(
       const a = face.point(far, door),
         b = face.point(far, bow(far));
       m.wall(
-        ...((s > 0 ? [a, b] : [b, a]) as [Point, Point]),
+        ...((s > 0 ? [a, b] : [b, a]) satisfies [Point, Point]),
         0,
         soffit,
         "mullion",
@@ -196,14 +196,14 @@ function curtain(
       a = face.point(x, bow(x)),
       b = face.point(x, depth);
     m.wall(
-      ...((sign > 0 ? [a, b] : [b, a]) as [Point, Point]),
+      ...((sign > 0 ? [a, b] : [b, a]) satisfies [Point, Point]),
       rear ? 0 : soffit,
       top,
       "mullion",
     );
     if (rear) m.collision(a, b);
     m.wall(
-      ...((sign > 0 ? [b, p] : [p, b]) as [Point, Point]),
+      ...((sign > 0 ? [b, p] : [p, b]) satisfies [Point, Point]),
       sill,
       top,
       "glass",

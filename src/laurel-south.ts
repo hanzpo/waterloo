@@ -54,10 +54,10 @@ export function trailPlanting(data: Campus) {
 }
 export function southTrailReplaces(type: string, path: number[][], i: number) {
   if (avenueReplaces(type, path, i)) return true;
-  const [x, z] = path[0] as number[];
+  const [x, z] = path[0];
   if (type === "secondary") {
     return (
-      (x === 470.71 && path[1]![0] === 460.31 && i <= 7) ||
+      (x === 470.71 && path[1][0] === 460.31 && i <= 7) ||
       (x === 291.4 && i >= 2)
     );
   }

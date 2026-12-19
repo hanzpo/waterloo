@@ -99,6 +99,7 @@ export function busHits(buses: Bus[], walls: Walls) {
       }
       return car;
     }
+    return undefined;
   }
 
   // How far the sides of a pushed bus are inside walls and posts.

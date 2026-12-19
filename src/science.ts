@@ -59,7 +59,7 @@ export function science(b: Build, data: Campus) {
   biologyClassrooms(b);
   biologySigns(b);
   for (const f of scienceStairs) staircase(b, f);
-  for (const [a, q, y] of rails) rail(b, a, q, y as number);
+  for (const [a, q, y] of rails) rail(b, a, q, y);
   for (const [x, z, r, w] of [
     [-18.503, 43.406, -PI / 2, 4.079],
     [43.85, 93.656, 0, 3.641],
@@ -125,7 +125,7 @@ export function science(b: Build, data: Campus) {
     }
   }
   for (const [name, x, z, y, r] of closedRooms) {
-    const section = site(b, axes(x, z as number, r as number));
+    const section = site(b, axes(x, z, r));
     section.box(0, y + 1.113, 0, 1.083, 2.225, 0.068, 0x6d6d6b);
     section.box(0, y + 1.081, 0.048, 0.957, 2.132, 0.064, 0xc89b65);
     section.box(0.321, y + 1.062, 0.117, 0.181, 0.026, 0.123, silver);

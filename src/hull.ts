@@ -21,7 +21,7 @@ export interface Shell {
     person: Person,
   ): void;
   clear(): void;
-  person?: Person;
+  person?: Person | undefined;
 }
 
 export function shell(walls: Walls) {
@@ -50,7 +50,7 @@ export function shell(walls: Walls) {
       edges.length = 0;
       still = "";
     },
-  } as Shell;
+  } satisfies Shell;
 }
 
 const shallow = 0.35;

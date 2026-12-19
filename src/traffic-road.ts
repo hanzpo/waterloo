@@ -79,7 +79,7 @@ export function ringRoad(points = centre, spacing = 1) {
       ) {
         const id = key(a, b);
         if (!grid.has(id)) grid.set(id, []);
-        grid.get(id)!.push!(i)!;
+        grid.get(id)!.push(i);
       }
   function point(s: number) {
     const f = mod(s, total) / ds,
@@ -143,11 +143,11 @@ interface Lane {
     u: number,
     offset?: number,
   ) => { x: number; z: number; fx: number; fz: number };
-  bay?: (u: number) => number;
+  bay?: ((u: number) => number) | undefined;
   crossings: { u: number; half: number }[];
 }
 
-export function lane(road: ReturnType<typeof ringRoad>, dir: number) {
+export function lane(road: ReturnType<typeof ringRoad>, dir: number): Lane {
   const { length: L } = road;
   const station = (u: number) => (dir > 0 ? mod(u, L) : mod(-u, L));
   return {
@@ -163,5 +163,6 @@ export function lane(road: ReturnType<typeof ringRoad>, dir: number) {
         side = laneOffset + offset;
       return { x: p.x - fz * side, z: p.z + fx * side, fx, fz };
     },
-  } as Lane;
+    crossings: [],
+  };
 }

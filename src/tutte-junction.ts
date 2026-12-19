@@ -39,7 +39,7 @@ export function tutteJunction(
   startWalk: [number, number],
 ) {
   const { slab, curb, band, line, stripe, yellow } = p;
-  const platform = (q: number[][]) => slab(q!, t.path, 0.037);
+  const platform = (q: number[][]) => slab(q, t.path, 0.037);
   const brick = (q: number[][]) => slab(q, t.court, 0.036);
   // Northern lane. The bus turning area is wider than the road beside
   // General Services, and the painted shoulder stops before the turn.
@@ -135,7 +135,7 @@ export function tutteJunction(
     [ne, 1],
     [southeast, 1],
     [southwest, -1],
-  ] as [number[][], number][])
+  ] satisfies [number[][], number][])
     curb(edge, side);
   slab([...xy(nw), ...xy(ne), ...xy(southeast), ...xy(southwest).reverse()]);
   slab([[230.614, -182.919], nw[0], southwest[0], [230.614, -176.642]]);
@@ -268,7 +268,7 @@ export function tutteJunction(
     [284.232, -188.928, -1.055, 1.925, dark],
     [286.391, -185.82, -0.529, 1.926, dark],
     [285.781, -172.297, 0.965, 1.719, yellow],
-  ] as [number, number, number, number, MeshStandardMaterial][]) {
+  ] satisfies [number, number, number, number, MeshStandardMaterial][]) {
     const dx = l * 0.5 * Math.cos(a),
       dz = -l * 0.5 * Math.sin(a);
     line([x - dx, z - dz], [x + dx, z + dz], 0.494, m, 0.047);
@@ -302,7 +302,7 @@ function stopPosts(b: Build) {
     [448.617, -188.131, PI / 2],
     [429.346, -198.15, PI],
     [439.447, -167.209, -0.014],
-  ] as [number, number, number, string?][]) {
+  ] satisfies [number, number, number, string?][]) {
     const y = eastGrade(x, z) ?? 0;
     b.box(x, y + 1.368, z, 0.056, 2.699, 0.053, 0x8e9896, a);
     // Opaque galvanized reverse. The double-sided printed sheet must

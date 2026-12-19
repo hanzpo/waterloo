@@ -26,14 +26,14 @@ export function rand() {
 export const signs = panelCache((mobileGraphics ? 4 : 24) * 1024 * 1024);
 // A shared texture may have multiple copies in the scene. Test the
 // individual sign's transform so the closest copy determines its priority.
-class PrintedPanel extends T.Mesh {
-  intersectsFrustum(view: T.Frustum | T.FrustumArray) {
+class PrintedPanel extends T.Mesh<
+  T.BufferGeometry,
+  T.MeshBasicMaterial | T.MeshStandardMaterial
+> {
+  override intersectsFrustum(view: T.Frustum | T.FrustumArray) {
     return (
       super.intersectsFrustum(view) &&
-      signs.request(
-        (this.material as T.MeshBasicMaterial).map!,
-        this.matrixWorld,
-      )
+      signs.request(this.material.map!, this.matrixWorld)
     );
   }
 }
@@ -139,7 +139,7 @@ export function prepare() {
     ["path", "concrete_pavement", 1.8],
     ["stone", "concrete_wall_004", 2],
     ["brick", "red_brick_03", 1],
-  ] as [string, string, number][]) {
+  ] satisfies [string, string, number][]) {
     textures[id] = surface(id, n, scale);
   }
   textures.wcriCasements = wcriCasements(canvas);
@@ -319,7 +319,7 @@ void main() {`,
     [11, ["wood", "railtop"]],
     [12, ["broadloom"]],
     [13, ["glass", "windows", "atrium", "insideGlass"]],
-  ] as [number, string[]][])
+  ] satisfies [number, string[]][])
     for (const id of ids)
       Object.assign(textures[id], {
         polygonOffset: true,
@@ -328,7 +328,6 @@ void main() {`,
       });
 }
 export class Build {
-  declare edges?: Walls;
   declare size: number;
   declare faceSize?: number;
   declare actions: Action[];

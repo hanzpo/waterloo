@@ -1,5 +1,3 @@
-import type { Point } from "./types.ts";
-import type { Flight } from "./levels.ts";
 import { rect } from "./plan.ts";
 import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
@@ -116,20 +114,10 @@ function stairs(b: Build) {
     });
   }
   for (const [pad, f] of approaches) {
-    if (pad) plate(b, pad as number[][], G, [], G + 0.048, t.painted);
-    if ((f! as Flight).steps === 1) ramp(b, f as Flight);
-    else staircase(b, f as Flight);
-    stairEdges(
-      b.walls,
-      f as {
-        at: (u: number, v: number) => Point;
-        width: number;
-        steps: number;
-        run: number;
-        surface: (u: number) => number;
-      },
-      false,
-    );
+    if (pad) plate(b, pad, G, [], G + 0.048, t.painted);
+    if (f.steps === 1) ramp(b, f);
+    else staircase(b, f);
+    stairEdges(b.walls, f, false);
   }
   for (const x of [87.471, 96.489]) {
     const a = [x, -198.388],
@@ -336,7 +324,7 @@ function perimeter(
     for (let j = 0; j < 2; j++) {
       const r = j ? 117.835 : 96.943,
         l = j ? 99.238 : 87.218;
-      const rooms = (ids as number[][])[j],
+      const rooms = ids[j],
         d = (r - l) / rooms.length;
       p.z(z, l, r, rooms.length === 1 ? "glass" : white);
       for (let k = 0; k <= rooms.length; k++) {
@@ -344,14 +332,8 @@ function perimeter(
         const outside = !k || k === rooms.length;
         p.x(
           X,
-          Math.min(
-            z as number,
-            (z as number) - (outside ? 2.665 : 3.96) * Math.cos(a as number),
-          ),
-          Math.max(
-            z as number,
-            (z as number) - (outside ? 2.665 : 3.96) * Math.cos(a as number),
-          ),
+          Math.min(z, z - (outside ? 2.665 : 3.96) * Math.cos(a)),
+          Math.max(z, z - (outside ? 2.665 : 3.96) * Math.cos(a)),
           white,
           0.108,
         );
@@ -360,7 +342,7 @@ function perimeter(
             b,
             X + (k % 2 ? 0.82 : d - 0.843),
             y,
-            (z as number) + 0.087 * Math.cos(a as number),
+            z + 0.087 * Math.cos(a),
             a,
             rooms[k],
           );
@@ -392,32 +374,24 @@ function perimeter(
         : null,
     ],
   ] as [number[], number, number, number[] | null][]) {
-    const open = (rooms! as number[]).indexOf(2008);
-    for (let k = 0; k <= (rooms! as number[]).length; k++) {
-      const Z = breaks
-        ? (breaks as number[])[k]
-        : -236.914 + (k * 33.816) / (rooms! as number[]).length;
+    const open = rooms.indexOf(2008);
+    for (let k = 0; k <= rooms.length; k++) {
+      const Z = breaks ? breaks[k] : -236.914 + (k * 33.816) / rooms.length;
       const side =
         a === W ? 123.399 : Z >= -221.33 && Z <= -211.82 ? 80.299 : 81.463;
-      p.z(
-        Z,
-        Math.min(X as number, side),
-        Math.max(X as number, side),
-        white,
-        0.118,
-      );
-      if (k === (rooms! as number[]).length || k === open) continue;
-      const r = (rooms! as number[])[k],
+      p.z(Z, Math.min(X, side), Math.max(X, side), white, 0.118);
+      if (k === rooms.length || k === open) continue;
+      const r = rooms[k],
         end = breaks
-          ? (breaks as number[])[k + 1]
-          : -236.914 + ((k + 1) * 33.816) / (rooms! as number[]).length;
-      p.x(X!, Z, end);
+          ? breaks[k + 1]
+          : -236.914 + ((k + 1) * 33.816) / rooms.length;
+      p.x(X, Z, end);
       office(
         b,
-        (X! as number) + 0.084 * Math.sin(a as number),
+        X + 0.084 * Math.sin(a),
         y,
         k % 2 ? Z + 0.813 : end - 0.83,
-        a!,
+        a,
         r,
       );
     }

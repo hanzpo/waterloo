@@ -351,50 +351,29 @@ function furnishings(b: Build, data: Campus) {
     [[147.693, -95.464], [151.781, -95.464], -1.763],
     [[163.181, -58.795], [167.819, -58.795], -0.626],
     [[167.819, -55.854], [165.045, -55.854], -0.624],
-  ]) {
-    b.line(
-      a as number[],
-      q as number[],
-      ((c as number) - 2.983) * 0.5,
-      0.21,
-      (c as number) + 2.983,
-      curb,
-    );
-    b.line(
-      a as number[],
-      q as number[],
-      (c as number) + 0.027,
-      0.224,
-      0.054,
-      granite,
-    );
+  ] satisfies [number[], number[], number][]) {
+    b.line(a, q, (c - 2.983) * 0.5, 0.21, c + 2.983, curb);
+    b.line(a, q, c + 0.027, 0.224, 0.054, granite);
   }
   for (const [a, q, c] of [
     [[165.015, -55.904], [165.02, -52.441], -0.72],
     [[165.02, -52.441], [164.679, -50.489], -0.847],
     [[164.679, -50.489], [164.063, -49.061], -1.184],
     [[164.063, -49.061], [162.613, -46.959], -1.576],
-  ]) {
+  ] satisfies [number[], number[], number][]) {
     let j = 0;
-    for (let y = -2.581; y < (c as number); y += 0.21) {
-      const next = Math.min(c as number, y + 0.21);
+    for (let y = -2.581; y < c; y += 0.21) {
+      const next = Math.min(c, y + 0.21);
       b.line(
-        a as number[],
-        q as number[],
+        a,
+        q,
         (next + y) * 0.5,
         0.331 + 0.009 * (j++ % 2),
         next - y - 0.007,
         granite,
       );
     }
-    b.line(
-      a as number[],
-      q as number[],
-      (c as number) + 0.051,
-      0.395,
-      0.102,
-      curb,
-    );
+    b.line(a, q, c + 0.051, 0.395, 0.102, curb);
   }
   rail(b, 151.92, -2.533, -92.964, 155.866, -1.141, -92.964, steel, 2);
   w.add([151.931, -92.964], [155.859, -92.964], 0.034, false);
@@ -699,7 +678,7 @@ function labels(b: Build) {
     [151.287, -55.57, 0, "066A"],
     [120.559, -85.079, 0, "0010"],
     [123.538, -85.079, 0, "0011"],
-  ] as [number, number, number, string][])
+  ] satisfies [number, number, number, string][])
     plate(x, B, z, a, label);
   for (const [x, z, a, label] of [
     [107.764, -85.079, 0, "388"],
@@ -720,7 +699,7 @@ function labels(b: Build) {
     [103.846, -68.032, P, "389"],
     [103.846, -64.528, P, "390"],
     [103.846, -60.671, P, "391"],
-  ] as [number, number, number, string][])
+  ] satisfies [number, number, number, string][])
     plate(x, T, z, a, label);
   for (const [x, y, z, a] of [
     [144.617, F, -86.427, 0],

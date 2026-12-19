@@ -133,7 +133,7 @@ function colby(mesh: FrontageMesh) {
 }
 
 const sites = {
-  "5_-9": [[2112.1, -3347.7, colby]] as [
+  "5_-9": [[2112.1, -3347.7, colby]] satisfies [
     number,
     number,
     (mesh: FrontageMesh) => void,
@@ -142,8 +142,8 @@ const sites = {
     [2245.1, -2707.6, plaza],
     [2242.1, -2705.3],
     [2188.9, -2782.2, wing],
-  ] as [number, number, ((mesh: FrontageMesh) => void)?][],
-  "5_-6": [[2399.5, -2405.7, starbucks]] as [
+  ] satisfies [number, number, ((mesh: FrontageMesh) => void)?][],
+  "5_-6": [[2399.5, -2405.7, starbucks]] satisfies [
     number,
     number,
     (mesh: FrontageMesh) => void,
@@ -151,8 +151,8 @@ const sites = {
   "6_-6": [
     [2401.3, -2366.4, wendys],
     [2471.4, -2382.9, dollarama],
-  ] as [number, number, (mesh: FrontageMesh) => void][],
-  "6_-7": [[2455.8, -2428.7, northgate]] as [
+  ] satisfies [number, number, (mesh: FrontageMesh) => void][],
+  "6_-7": [[2455.8, -2428.7, northgate]] satisfies [
     number,
     number,
     (mesh: FrontageMesh) => void,

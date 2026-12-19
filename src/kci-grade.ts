@@ -28,9 +28,9 @@ export function radial(
 }
 
 // Match the exact float vertices used by the treads at each riser.
-function line(p: number[], q: number[]) {
-  const [x, z] = school.point(...(p as [number])).map(Math.fround);
-  const [u, v] = school.point(...(q as [number])).map(Math.fround);
+function line(p: [number, number], q: [number, number]) {
+  const [x, z] = school.point(...p).map(Math.fround);
+  const [u, v] = school.point(...q).map(Math.fround);
   return (a: number, b: number) => (u - x) * (b - z) > (v - z) * (a - x);
 }
 

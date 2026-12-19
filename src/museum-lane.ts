@@ -15,7 +15,8 @@ import {
 // passes the high wall at Physics, then opens out towards the E3 shop.
 const paving = new WeakMap<MeshStandardMaterial, MeshStandardMaterial>();
 export function serviceAsphalt() {
-  if (paving.has(t.road)) return paving.get(t.road);
+  const known = paving.get(t.road);
+  if (known) return known;
   const drive = t.road.clone();
   drive.name = "EIT service asphalt";
   drive.onBeforeCompile = (shader) => {
@@ -57,7 +58,7 @@ function verge() {
 }
 
 export function museumLane(b: Build, interlock: MeshStandardMaterial) {
-  const drive = serviceAsphalt()!,
+  const drive = serviceAsphalt(),
     track = verge();
   const curb = t.pebbled.clone();
   curb.name = "EIT curb";

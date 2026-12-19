@@ -1,6 +1,7 @@
 import type { Group, MeshStandardMaterial } from "three";
 import type { DoorLeaf } from "./door-motion.ts";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
+import { need } from "./door-fields.ts";
 import { Build, textures as t } from "./build.ts";
 import { accountingLeaf } from "./hagey.ts";
 import {
@@ -35,7 +36,7 @@ export interface Glass {
 
 interface Leaf {
   leaf: Build;
-  d: Door;
+  d: DoorWith<"building">;
   w: number;
   side: number;
   hardware: number;
@@ -46,7 +47,7 @@ type Decals = (
   group: Group,
   x: number,
   side: number,
-  d: Door,
+  d: DoorWith<"building">,
   last: boolean,
 ) => void;
 
@@ -70,8 +71,8 @@ const leavesOf: Record<string, LeafMaker> = {
 };
 const leafKinds: Record<string, LeafMaker> = {
   tatham: ({ leaf, d, w, side }) =>
-    interviewLeaf(leaf, d, w, side, t.insideGlass),
-  split: ({ leaf, d, w }) => engineeringStairDoor(leaf, d, w),
+    interviewLeaf(leaf, need(d, "room"), w, side, t.insideGlass),
+  split: ({ leaf, d, w }) => engineeringStairDoor(leaf, need(d, "name"), w),
   workshop: ({ leaf, d, w, side }) =>
     workshopLeaf(leaf, d, w, side, t.insideGlass),
   church: ({ leaf, w, side }) => churchLeaf(leaf, w, side),
@@ -132,7 +133,11 @@ const decalsOf: Record<string, Decals> = {
 };
 
 // Swinging leaves in a plain metal frame, one pair for each bank.
-export function framedDoors(pivot: Group, d: Door, glass: Glass) {
+export function framedDoors(
+  pivot: Group,
+  d: DoorWith<"building">,
+  glass: Glass,
+) {
   const hardware =
     d.hardware ??
     (d.kind === "workshop"

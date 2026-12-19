@@ -33,13 +33,13 @@ export function busPlatforms(b: Build) {
     [542.432, -194.629, 1],
     [543.191, -177.078, -1],
   ]) {
-    const h = eastGrade(x, z);
-    b.box(x, h! + 3.275, z, 0.102, 6.525, 0.106, 0x8b9495);
-    b.box(x, h! + 0.155, z, 0.287, 0.271, 0.282, 0x99958c);
-    b.box(x, h! + 5.938, z + side * 1.191, 0.063, 0.061, 2.418, 0x7b8386);
+    const h = eastGrade(x, z)!;
+    b.box(x, h + 3.275, z, 0.102, 6.525, 0.106, 0x8b9495);
+    b.box(x, h + 0.155, z, 0.287, 0.271, 0.282, 0x99958c);
+    b.box(x, h + 5.938, z + side * 1.191, 0.063, 0.061, 2.418, 0x7b8386);
     b.box(
       x,
-      h! + 6.155,
+      h + 6.155,
       z + side * 0.712,
       0.034,
       0.038,
@@ -48,8 +48,8 @@ export function busPlatforms(b: Build) {
       0,
       0.292 * side,
     );
-    b.box(x, h! + 5.915, z + side * 2.487, 0.349, 0.133, 0.798, 0x434e55);
-    b.walls.below(h! + 6.1).add([x, z], [x, z], 0.086, false);
+    b.box(x, h + 5.915, z + side * 2.487, 0.349, 0.133, 0.798, 0x434e55);
+    b.walls.below(h + 6.1).add([x, z], [x, z], 0.086, false);
   }
   const paint = (c: number) => {
     const m = t.painted.clone();
@@ -70,10 +70,10 @@ export function busPlatforms(b: Build) {
       x + c * u + s * v,
       z - s * u + c * v,
     ];
-    const h = (u: number) => eastGrade(...at(u, 0));
+    const h = (u: number) => eastGrade(...at(u, 0))!;
     const vtx = (u: number, y: number, v: number) => {
       const [X, Z] = at(u, v);
-      return [X, y + h(u)!, Z];
+      return [X, y + h(u), Z];
     };
     const part = (
       u: number,
@@ -91,11 +91,11 @@ export function busPlatforms(b: Build) {
     };
     const block = (u: number, v: number, U: number, V: number, r: number) =>
       b.walls
-        .between(h(u)! - 0.36, h(u)! + 2.61)
+        .between(h(u) - 0.36, h(u) + 2.61)
         .add(at(u, v), at(U, V), r, false);
     // The aluminium front pitches back above a narrow grey drip. The
     // yellow liner covers the entire underside including behind the piers.
-    const profile = [
+    const profile: [number, number][] = [
       [3.315, -2.422],
       [3.398, -2.437],
       [4.033, -2.24],
@@ -107,12 +107,7 @@ export function busPlatforms(b: Build) {
       const a = profile[i],
         q = profile[(i + 1) % profile.length];
       b.face(
-        [
-          vtx(0, ...(a as [number, number])),
-          vtx(0, ...(q as [number, number])),
-          vtx(len, ...(q as [number, number])),
-          vtx(len, ...(a as [number, number])),
-        ],
+        [vtx(0, ...a), vtx(0, ...q), vtx(len, ...q), vtx(len, ...a)],
         [trim, fascia, fascia, fascia, trim, gold][i],
         [
           [0, 0],
@@ -137,14 +132,14 @@ export function busPlatforms(b: Build) {
     for (let i = 1; i < count; i++) {
       const u = (i * len) / count;
       for (const v of [-1, 1]) {
-        const a = [3.398, 2.44 * v],
-          q = [4.032, 2.243 * v];
+        const a: [number, number] = [3.398, 2.44 * v],
+          q: [number, number] = [4.032, 2.243 * v];
         b.face(
           [
-            vtx(u - 0.01, ...(a as [number, number])),
-            vtx(u - 0.01, ...(q as [number, number])),
-            vtx(u + 0.01, ...(q as [number, number])),
-            vtx(u + 0.01, ...(a as [number, number])),
+            vtx(u - 0.01, ...a),
+            vtx(u - 0.01, ...q),
+            vtx(u + 0.01, ...q),
+            vtx(u + 0.01, ...a),
           ],
           trim,
           [
@@ -183,7 +178,7 @@ export function busPlatforms(b: Build) {
         z: number,
         mat: MeshStandardMaterial,
         H: number,
-      ) => b.wall(at(u + l, z), at(u + r, z), h(u)! + y, H, mat);
+      ) => b.wall(at(u + l, z), at(u + r, z), h(u) + y, H, mat);
       rail(-2.396, 2.396, 0.132, rear, t.atrium, 2.32);
       part(u, 0.092, rear, 4.792, 0.101, 0.12, alu);
       for (const k of [-1.21, 0, 1.21])
@@ -193,7 +188,7 @@ export function busPlatforms(b: Build) {
         b.wall(
           at(u + k, rear),
           at(u + k, front),
-          h(u)! + 0.137,
+          h(u) + 0.137,
           2.314,
           t.atrium,
         );
@@ -271,16 +266,16 @@ function flags(b: Build) {
     [458.583, -191.819, "1264", "30   301R", 1],
     [495.447, -176.429, "1078", "9", -1],
     [540.883, -177.539, "102800", "17   25   30", -1],
-  ] as [number, number, string, string, number][]) {
-    const h = eastGrade(x, z);
+  ] satisfies [number, number, string, string, number][]) {
+    const h = eastGrade(x, z)!;
     const a = angle + (side * PI) / 2;
-    b.box(x, h! + 1.565, z, 0.058, 3.087, 0.061, 0x999e9c, a);
-    b.box(x, h! + 0.131, z, 0.161, 0.184, 0.161, 0xa19c93, a);
-    b.box(x, h! + 2.604, z, 0.519, 1.027, 0.038, 0x969c99, a);
+    b.box(x, h + 1.565, z, 0.058, 3.087, 0.061, 0x999e9c, a);
+    b.box(x, h + 0.131, z, 0.161, 0.184, 0.161, 0xa19c93, a);
+    b.box(x, h + 2.604, z, 0.519, 1.027, 0.038, 0x969c99, a);
     const f = id === "102800";
     b.panel(
       x + Math.sin(a) * 0.025,
-      h! + 2.604,
+      h + 2.604,
       z + Math.cos(a) * 0.025,
       0.505,
       1.015,
@@ -307,6 +302,6 @@ function flags(b: Build) {
       },
       96,
     );
-    b.walls.below(h! + 3.11).add([x, z], [x, z], 0.063, false);
+    b.walls.below(h + 3.11).add([x, z], [x, z], 0.063, false);
   }
 }

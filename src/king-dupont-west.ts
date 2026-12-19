@@ -63,28 +63,28 @@ function ridge(
 }
 
 const doorways: Record<string, [number, number, number, number, string]> = {
-  snow: [0.397, 0.55, 0.174, 0.52, "cladding"] as [
+  snow: [0.397, 0.55, 0.174, 0.52, "cladding"] satisfies [
     number,
     number,
     number,
     number,
     string,
   ],
-  dal: [0.524, 0.666, 0.206, 0.79, "wood"] as [
+  dal: [0.524, 0.666, 0.206, 0.79, "wood"] satisfies [
     number,
     number,
     number,
     number,
     string,
   ],
-  kinton: [0.773, 0.937, 0.232, 0.64, "graphite"] as [
+  kinton: [0.773, 0.937, 0.232, 0.64, "graphite"] satisfies [
     number,
     number,
     number,
     number,
     string,
   ],
-  lv: [0.079, 0.274, 0.239, 0.28, "iron"] as [
+  lv: [0.079, 0.274, 0.239, 0.28, "iron"] satisfies [
     number,
     number,
     number,
@@ -447,7 +447,9 @@ interface Parcel {
   skin: string;
   faces: Partial<Record<Side, Face>>;
   roof?:
-    boolean | ((g: StreetMesh, f: Frontage, h: number, width: number) => void);
+    | boolean
+    | ((g: StreetMesh, f: Frontage, h: number, width: number) => void)
+    | undefined;
   bevel: number;
 }
 export type AddParcel = (
@@ -611,7 +613,7 @@ function elevation(
     const f = face(a, b);
     if (!y && !(side === "front" && recesses.has(p.faces.front!)))
       f.stop(0, f.length, 0, 0.045, -0.25, p.height);
-    if (p.faces[side] && !y) p.faces[side]!(g, f, p.height);
+    if (p.faces[side] && !y) p.faces[side](g, f, p.height);
     else service(g, f, y, p.height, p.skin, side);
   };
   let start = low;

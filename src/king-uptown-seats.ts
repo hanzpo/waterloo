@@ -58,4 +58,5 @@ export function kingUptownSeatNear(x: number, z: number, y: number) {
     return tableSeat(hotel, umbrellas, true, x, z, y);
   if (x > 1338 && Math.abs(y - garageEntry.floor) < 0.1)
     return tableSeat(garage, picnic, false, x, z, y);
+  return undefined;
 }

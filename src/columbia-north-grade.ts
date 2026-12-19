@@ -23,8 +23,8 @@ export function northLotRows(section: number[][]) {
   return levels.map(([z, ...heights]) => {
     let i = 1;
     const points = section.map(([x]) => {
-      while (x! > controls[i]) i++;
-      const f = (x! - controls[i - 1]) / (controls[i] - controls[i - 1]);
+      while (x > controls[i]) i++;
+      const f = (x - controls[i - 1]) / (controls[i] - controls[i - 1]);
       return [x, heights[i - 1] + f * (heights[i] - heights[i - 1])];
     });
     return { z, points };

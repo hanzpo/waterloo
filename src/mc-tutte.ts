@@ -276,7 +276,7 @@ function ceilingGrid(b: Build) {
 export function tutteRoom(world: World) {
   const b = new Build(Infinity);
   b.walls = floorWalls(
-    world.walls.between(r.y! - 0.27, r.y! + 1.736),
+    world.walls.between(r.y - 0.27, r.y + 1.736),
     r.frame,
   ) as Walls;
   const wool = t.broadloom.clone();

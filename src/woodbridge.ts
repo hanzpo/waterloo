@@ -303,7 +303,7 @@ function forecourt(b: Build, data: Campus) {
     fig(0.221, 0.064, 0.329, 0.331);
     fig(0.305, 0.344, 0.433, 0.299);
     fig(-0.08, -0.124, 0.185, -0.124);
-    let prev = [0.076, 0.228];
+    let prev: [number, number] = [0.076, 0.228];
     for (const pos of [
       [0.003, 0.361],
       [-0.144, 0.396],
@@ -311,8 +311,8 @@ function forecourt(b: Build, data: Campus) {
       [-0.334, 0.204],
       [-0.302, 0.055],
       [-0.199, -0.029],
-    ]) {
-      fig(...(prev as [number]), ...(pos as [number, number, number]));
+    ] satisfies [number, number][]) {
+      fig(...prev, ...pos);
       prev = pos;
     }
   };
@@ -366,9 +366,9 @@ function forecourt(b: Build, data: Campus) {
     [451.017, -2.34, 1, 0.528, 0.557],
     [458.555, -2.84, 0, 0.516, 0.374],
     [455.377, -3.281, 2, 0.415, 0.384],
-    [489.721, 24.733, 0, 0.614, -1.472],
-    [515.438, 24.783, 1, 0.55, 0.714],
-    [525.121, 24.027, 0, 0.574, -0.277],
+    [489.72, 22.23, 0, 0.614, -1.472],
+    [515.261, 24.96, 1, 0.55, 0.714],
+    [525.746, 25.11, 0, 0.574, -0.277],
     [503.174, 19.458, 1, 0.496, 0.518],
   );
   // Apron, screened plant yard and rails on both service crossings.

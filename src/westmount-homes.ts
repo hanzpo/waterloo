@@ -73,7 +73,7 @@ export function westmountHouses(b: Build, data: Campus) {
     [courts, models.OldPost],
     [gates, models.LionsGate],
     [homes, models.LionsCourt],
-  ] as [[number, number, number, number, number[][]][], number[]][]) {
+  ] satisfies [[number, number, number, number, number[][]][], number[]][]) {
     planWalls(b.walls, layers, (u, v): [number, number] => [x + u, z + v]);
   }
   visitorPlate(b, -691.509, -24.482, -2.94);

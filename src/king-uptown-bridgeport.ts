@@ -65,7 +65,7 @@ function kingElevation(
     [7.85, 2.3],
     [12.73, 2.31, true],
     [17.64, 2.38, true],
-  ] as [number, number, boolean?][])
+  ] satisfies [number, number, boolean?][])
     windowBay(f, t, x, w, shade);
   f.box(7.18, 13.72, 7.99, 8.77, 0, 0.111, "underdog", cap);
   f.panel(0.69, 19.53, -0.09, 4.18, "render");
@@ -114,7 +114,7 @@ export function danceStudio(g: FrontageMesh, detail: FrontageMesh) {
     [e, h, 4],
     [h, j, 2],
     [j, a, 2],
-  ] as [Point, Point, number][]) {
+  ] satisfies [Point, Point, number][]) {
     const f = g.face(l, r);
     f.bays(0, f.length, -0.08, roof, columns, 4, "red", 0, 0xe9dddd);
     f.stop(0, f.length);

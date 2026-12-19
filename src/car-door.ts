@@ -10,13 +10,28 @@ export function mountDoor(hull: T.Object3D, cabin: T.Object3D) {
   pivot.add(...liner.children.slice());
   liner.removeFromParent();
   const hinge = pivot.position.clone();
-  const { rear, belt, pull } = pivot.userData as {
+  const {
+    rear,
+    belt,
+    pull,
+    swing = 0.95,
+    drop = 0,
+  } = pivot.userData as {
+    swing?: number;
+    drop?: number;
     rear: number;
     belt: number;
-    pull: number[];
+    pull: [number, number, number];
   };
+  const pane = drop
+    ? pivot.children.find(
+        (child) => child instanceof T.Mesh && child.material.name === "glass",
+      )
+    : undefined;
+  const closedHeight = pane?.position.y ?? 0;
   return {
     pivot,
+    swing,
     hinge,
     rear,
     belt,
@@ -26,6 +41,9 @@ export function mountDoor(hull: T.Object3D, cabin: T.Object3D) {
     set(angle: number) {
       this.angle = angle;
       pivot.rotation.y = -angle;
+      if (pane)
+        pane.position.y =
+          closedHeight - drop * T.MathUtils.smoothstep(angle, 0, 0.09);
     },
     // A point on the door, `s` metres back from the hinge and `out` metres
     // outside its skin, in the hull frame at the current angle.

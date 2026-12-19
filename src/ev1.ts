@@ -1,4 +1,4 @@
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import type { Flight } from "./levels.ts";
 import type { Group } from "three";
 import { ev1Ecology } from "./ev1-ecology.ts";
@@ -159,7 +159,7 @@ export function environmentOne(b: Build) {
 }
 
 // Each leaf at 270 and 271 has a painted middle rail and two separate lights.
-export function ev1Vestibule(pivot: Group, d: Door) {
+export function ev1Vestibule(pivot: Group, d: DoorWith<"clear">) {
   const frame = new Build(Infinity);
   const high = 2.152,
     colour = 0xe2e2d8;

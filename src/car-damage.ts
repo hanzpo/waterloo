@@ -1,4 +1,4 @@
-import type { Knock } from "./types.ts";
+import type { Car, Knock } from "./types.ts";
 import { clamp, ease } from "./scalar.ts";
 
 // What crashes have done to a car, as a short list of dents in its own frame:
@@ -99,27 +99,40 @@ export function dent(list: number[] = [], knock: Knock) {
 }
 
 // How the damage changes the way the car drives.
-export function wear(list: number[]) {
+export function wear(
+  list: number[],
+  layout?: string,
+  axles?: Car["mesh"]["axles"],
+) {
   let nose = 0,
+    tail = 0,
     left = 0,
     right = 0;
   const wheels: Record<string, number> = { FL: 0, FR: 0, RL: 0, RR: 0 };
   for (const d of dentsOf(list)) {
+    const hit = d.deep * (1 - Math.min(0.6, Math.abs(d.x) * 0.5));
+    if (d.z < -1.2) tail += hit;
     if (d.z > 1.2) {
-      nose += d.deep * (1 - Math.min(0.6, Math.abs(d.x) * 0.5));
+      nose += hit;
       if (d.x > 0.35) left += d.deep;
       if (d.x < -0.35) right += d.deep;
     }
     for (const code in wheels) {
-      const x = code[1] === "L" ? 0.8 : -0.8,
-        z = code[0] === "F" ? 1.4 : -1.3;
+      const front = code[0] === "F";
+      const axle = front ? axles?.front : axles?.rear;
+      const x = (code[1] === "L" ? 1 : -1) * (axle?.x ?? 0.8),
+        z = axle?.z ?? (front ? 1.4 : -1.3);
       const r = Math.hypot(d.x - x, (d.z - z) * 0.8);
       if (r < 0.95) wheels[code] += d.deep * (1 - r / 0.95);
     }
   }
-  const engine = clamp(nose / 0.75, 0, 1);
+  const rear = layout === "supercar",
+    dual = layout === "electric";
+  const damage = rear ? tail + 0.25 * nose : dual ? 0.5 * (nose + tail) : nose;
+  const engine = clamp(damage / 0.75, 0, 1);
   return {
     engine,
+    fumeEnd: rear || (dual && tail > nose) ? -1 : 1,
     power: 1 - 0.45 * engine,
     // The car pulls to the side of the bent front wheel.
     bent: clamp((left - right) * 0.035, -0.014, 0.014),

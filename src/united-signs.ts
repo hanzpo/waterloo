@@ -71,7 +71,7 @@ function harvest(
     [97, 231, "St. Jacobs"],
     [241, 242, "Waterloo"],
     [381, 232, "Guelph"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     g.fillStyle = "#a8ce5c";
     g.beginPath();
     g.arc(x, y, 5, 0, Math.PI * 2);

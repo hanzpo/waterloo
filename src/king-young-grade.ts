@@ -34,4 +34,5 @@ export function kingYoungLevel(x: number, z: number) {
     r - c.west + c.south - s >= 0.99
   )
     return c.y;
+  return undefined;
 }

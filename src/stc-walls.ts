@@ -35,13 +35,7 @@ export const stcDoors: StcDoor[] = [],
     }[];
     face: string;
   }[] = [],
-  closedRooms: [
-    string | number,
-    number,
-    string | number,
-    number,
-    string | number,
-  ][] = [];
+  closedRooms: [string, number, number, number, number][] = [];
 // These are the same wall intervals removed from the Blender model.
 // Scalar stations are measured along world X or Z. On the diagonal
 // walls, the supplied point is projected onto the centre line.
@@ -130,7 +124,7 @@ const pair = (
 for (const [x, outer] of [
   [-18.38, true],
   [-12.795, false],
-] as [number, boolean][]) {
+] satisfies [number, boolean][]) {
   vertical(
     x,
     40.05,
@@ -222,7 +216,7 @@ run(
 for (const [z, outer] of [
   [93.54, true],
   [90.753, false],
-] as [number, boolean][]) {
+] satisfies [number, boolean][]) {
   horizontal(
     z,
     40.493,
@@ -270,7 +264,7 @@ horizontal(84.856, 37.801, 40.549, g, m, [], "slate");
 for (const [s, letter] of [
   [-1, "B"],
   [1, "C"],
-] as [number, string][]) {
+] satisfies [number, string][]) {
   const p = (x: number, r: number): [number, number] => [x, 60.445 + s * r];
   wall(
     p(-1.021, 6.954),
@@ -295,14 +289,14 @@ for (const [s, letter] of [
 }
 vertical(1.302, 54.813, 66.077, g, t, [], "board");
 vertical(19.981, 49.328, 71.562, g, g + 2.967, [], "concrete");
-vertical(27.214, 53.867, 67.023, m, t, [pair("1012 rear", 60.445, -1)!], "oak");
+vertical(27.214, 53.867, 67.023, m, t, [pair("1012 rear", 60.445, -1)], "oak");
 horizontal(
   53.867,
   27.214,
   29.543,
   m,
   t,
-  [pair("1012 upper N", 28.384, 1)!],
+  [pair("1012 upper N", 28.384, 1)],
   "oak",
 );
 horizontal(
@@ -311,7 +305,7 @@ horizontal(
   29.543,
   m,
   t,
-  [pair("1012 upper S", 28.384, -1)!],
+  [pair("1012 upper S", 28.384, -1)],
   "oak",
 );
 vertical(
@@ -321,9 +315,9 @@ vertical(
   m,
   t,
   [
-    pair("2012 N", 57.771, -1)!,
-    pair("2012", 60.445, -1)!,
-    pair("2012 S", 63.119, -1)!,
+    pair("2012 N", 57.771, -1),
+    pair("2012", 60.445, -1),
+    pair("2012 S", 63.119, -1),
   ],
   "walnut",
 );
@@ -394,7 +388,7 @@ for (const room of lowerHalls) {
       z + 7.77,
       b,
       g,
-      [pair(name, z - 6.705, 1)!],
+      [pair(name, z - 6.705, 1)],
       "board",
     );
     horizontal(z - 7.77, 28.163, 44.551, b, g, [], "acoustic");
@@ -532,7 +526,7 @@ for (const [i, y] of [m, t, fourth, fifth].entries()) {
     y,
     next,
     y === m
-      ? ([["2809", 25.838, 2.122, "passage", -1]] as [
+      ? ([["2809", 25.838, 2.122, "passage", -1]] satisfies [
           string,
           number,
           number,
@@ -550,7 +544,7 @@ for (const [i, y] of [m, t, fourth, fifth].entries()) {
     y,
     next,
     y === m
-      ? ([["2802", 47.618, 1.345, "passage", -1]] as [
+      ? ([["2802", 47.618, 1.345, "passage", -1]] satisfies [
           string,
           number,
           number,
@@ -566,7 +560,7 @@ for (const [i, y] of [m, t, fourth, fifth].entries()) {
     y,
     next,
     y === t || y === fourth
-      ? ([[floor + "802", -13.579, 1.295]] as [string, number, number][])
+      ? ([[floor + "802", -13.579, 1.295]] satisfies [string, number, number][])
       : [],
   );
   horizontal(51.113, -12.608, -11.294, y, next);
@@ -582,7 +576,7 @@ for (const [i, y] of [m, t, fourth, fifth].entries()) {
     y,
     next,
     y === m
-      ? ([["2826", 80.22, 2.059, "passage", -1]] as [
+      ? ([["2826", 80.22, 2.059, "passage", -1]] satisfies [
           string,
           number,
           number,
@@ -669,7 +663,7 @@ for (const [u, label] of [
   [22.775, "2052"],
   [25.597, "2054"],
   [28.359, "2056"],
-] as [number, string][]) {
+] satisfies [number, string][]) {
   const x = officeFront[0] + u * 0.8321,
     z = officeFront[1] + u * 0.5546;
   wall([x, z], [x - 3.071, z + 4.613], m, t);
@@ -785,7 +779,12 @@ for (const [y, next, level] of [
       y,
       next,
       level === 3
-        ? ([["NH", -5.895, 3.011, "gap"]] as [string, number, number, string][])
+        ? ([["NH", -5.895, 3.011, "gap"]] satisfies [
+            string,
+            number,
+            number,
+            string,
+          ][])
         : [],
       "outside",
     );
@@ -883,7 +882,12 @@ for (const [y, next, level] of [
           lab("4018", 18.711, -1, 1.2),
         ]),
     ...(level === 3
-      ? ([["3100", -6.783, 2.204, "gap"]] as [string, number, number, string][])
+      ? ([["3100", -6.783, 2.204, "gap"]] satisfies [
+          string,
+          number,
+          number,
+          string,
+        ][])
       : []),
   ]);
   vertical(0.817, 60.83, 64.853, y, next);
@@ -963,12 +967,12 @@ for (const [id, z] of [
   ["5902", 50.491],
   ["5903", 53.143],
   ["5901", 56.591],
-] as [string, number][])
+] satisfies [string, number][])
   closedRooms.push([id, 37.123, z, fifth, -PI / 2]);
 for (const [id, z] of [
   ["5906", 57.465],
   ["5904", 58.864],
-] as [string, number][])
+] satisfies [string, number][])
   closedRooms.push([id, 35.688, z, fifth, PI / 2]);
 vertical(32.525, 62.892, 83.748, fifth, roof, [
   lab("5002 via 5012", 63.708, -1, 1.098),

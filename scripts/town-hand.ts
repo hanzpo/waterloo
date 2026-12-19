@@ -73,7 +73,7 @@ function visit(o: Object3D) {
   if (at && !shared.has(mesh.material) && mesh.material !== textures.grass) {
     const { index } = mesh.geometry;
     const n = index ? index.count : at.count;
-    for (let k = 0; k < (mesh.isInstancedMesh ? mesh.count! : 1); k++) {
+    for (let k = 0; k < (mesh.isInstancedMesh ? mesh.count : 1); k++) {
       m.copy(o.matrixWorld);
       if (mesh.isInstancedMesh) {
         mesh.getMatrixAt!(k, m);

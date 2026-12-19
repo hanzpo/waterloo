@@ -1,4 +1,4 @@
-import { tracks } from "./basketball-tracks.ts";
+import { dribbleTracks, runFree } from "./basketball-tracks.ts";
 
 // What steering reads and changes. dx and dz are the direction that the
 // player asks for.
@@ -13,10 +13,8 @@ export interface Runner {
   turnPlan: string | null;
 }
 
-const { duration } = tracks.runFree;
-const support = tracks.runFree.support!;
-const topSpeed = tracks.runFree.speed!;
-const spinTime = (id: string) => tracks[id].contacts!.at(-1)![0];
+const { duration, support, speed: topSpeed } = runFree;
+const spinTime = (id: string) => dribbleTracks[id].contacts.at(-1)![0];
 const limit = (value: number, bound: number) =>
   Math.max(-bound, Math.min(bound, value));
 const difference = (a: number, b: number) =>

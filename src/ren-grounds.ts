@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import { collegeGrade } from "./college-grade.ts";
 import { axlePlane } from "./parking-grade.ts";
 
@@ -9,7 +10,7 @@ const paths = new Set([
 ]);
 export function renisonPath(p: number[][], i: number) {
   const x = p[0][0];
-  if ((x as number) < -425 || (x as number) > -306) return false;
+  if (x < -425 || x > -306) return false;
   if (x === -354.48) return i <= 3;
   if (x === -359.08 || x === -374.98) return i >= 3;
   return paths.has(x);
@@ -85,7 +86,7 @@ export const renisonTrees = [
 ];
 
 // prettier-ignore
-export const renisonShrubs = [
+export const renisonShrubs: ParkedPose[] = [
   [-342.335,91.506,4.194,1.088,1,2.686],
   [-342.932,91.972,1.535,0.914,1,2.687],
   [-343.695,92.571,3.266,0.687,1,2.688],
@@ -303,7 +304,7 @@ const paint = [
 function grade(x: number, z: number) {
   return collegeGrade(x, z) ?? 0;
 }
-export function renisonBays() {
+export function renisonBays(): ParkedPose[][] {
   return [saloon, utility].map((row) =>
     row.map(([x, z, a, body]) => {
       const { height, slope } = axlePlane(x, z, a, grade);

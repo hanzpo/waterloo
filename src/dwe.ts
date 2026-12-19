@@ -55,7 +55,7 @@ export function douglasWright(b: Build) {
     ["2402", 297.441, dweLevels[1], 235.249],
     ["2527", 269.44, dweLevels[1], 248.554],
     ["3518", 272.132, dweLevels[2], 267.412],
-  ] as [string, number, number, number][])
+  ] satisfies [string, number, number, number][])
     b.actions.push({
       building: "DWE",
       name: "Study in DWE " + name,

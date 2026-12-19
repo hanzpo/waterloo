@@ -5,7 +5,11 @@ import { cityWalks } from "./city-population.ts";
 import { quadLane, quadWalks } from "./laurier-quad-walks.ts";
 import { uptownWalks } from "./uptown-walks.ts";
 
-type OpenDoor = (n: { x: number; y?: number; z: number }) => unknown;
+type OpenDoor = (n: {
+  x: number;
+  y?: number | undefined;
+  z: number;
+}) => unknown;
 
 // The city shares the same pedestrian pool, outfits and interactions.
 // Only query new routes after moving, including instant fast travel.

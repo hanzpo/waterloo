@@ -2,7 +2,7 @@
 export type HoopsMessage = [key: string, a?: unknown, b?: unknown, c?: unknown];
 export type HoopsRequest = ["hoops", ...message: HoopsMessage];
 
-export type Sound = [type: string, speed?: number];
+export type Sound = [type: string, speed?: number | undefined];
 
 export type PlayerRow = [
   id: number,
@@ -32,12 +32,12 @@ export interface GameFrame {
   clock: number | null;
   owner: number | null;
   ball: number[] | null;
-  bounce?: number[];
-  pass?: number;
+  bounce?: number[] | undefined;
+  pass?: number | undefined;
   clear: boolean;
-  half?: boolean;
-  check?: number;
-  inbound?: number;
+  half?: boolean | undefined;
+  check?: number | undefined;
+  inbound?: number | undefined;
   note: string;
   sounds: Sound[];
   meter: [cue: number, half: number, locked: number | null] | null;
@@ -46,7 +46,7 @@ export interface GameFrame {
 
 export interface RosterPlayer {
   id: number;
-  name?: string;
+  name?: string | undefined;
   team: number;
   ready: boolean;
 }

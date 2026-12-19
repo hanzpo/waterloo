@@ -24,7 +24,7 @@ export function tone(f: number, d: number, g = 0.035, wave = "sine") {
 
 export function toggleSound() {
   audio ??= new AudioContext();
-  audio.resume();
+  void audio.resume();
   muted = !muted;
   $("waves").setAttribute(
     "d",

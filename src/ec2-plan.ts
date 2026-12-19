@@ -1,3 +1,5 @@
+import type { SeatChair } from "./room-seats.ts";
+import type { flight } from "./levels.ts";
 // Facilities 063. Plan coordinates are local metres and elevations are campus metres.
 // Openings, room bounds and landing extents share their mesh stations.
 
@@ -329,7 +331,7 @@ export const rooms: [string, number, number, number, number, number][] = [
 
 // [start XYZ, end XYZ, width, risers]
 // prettier-ignore
-export const climbs = [
+export const climbs: Parameters<typeof flight>[] = [
   [[5.0907,3.156,-7.6737],[2.5801,5.182,-7.6737],1.156,11],
   [[2.5801,5.182,-9.0736],[5.0907,7.208,-9.0736],1.146,11],
   [[-17.1294,3.156,14.2941],[-19.6675,5.182,14.2941],1.052,11],
@@ -479,7 +481,7 @@ export const portals = [
 
 // [x, z, seat height, facing, open to the right]
 // prettier-ignore
-export const aisleSeats = [
+export const aisleSeats: SeatChair[] = [
   [-4.5538,-6.3579,3.63,3.1416,0],
   [-2.5985,-6.3579,3.63,3.1416,1],
   [-1.7171,-6.3579,3.63,3.1416,0],

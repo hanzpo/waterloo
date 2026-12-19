@@ -90,7 +90,7 @@ export function universitySignals(b: Build) {
     [-26.178, 52.375, -1, false],
     [-11.406, 74.223, 1, false],
     [11.534, 45.926, -1, false],
-  ] as [number, number, number, boolean][]) {
+  ] satisfies [number, number, number, boolean][]) {
     const p = pole(u, v, tall ? 10.428 : 6.976, tall ? 0.202 : 0.157);
     if (tall)
       for (const side of [-1, 1]) {

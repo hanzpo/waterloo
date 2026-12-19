@@ -55,6 +55,7 @@ export function king247Level(x: number, z: number) {
   if (onPlan(u, v, shop)) return floor;
   if (onPlan(u, v, forecourt)) return 0.144;
   if (onPlan(u, v, lane)) return 0.061;
+  return undefined;
 }
 
 export function king247Name(x: number, z: number) {

@@ -48,14 +48,14 @@ const walks = new Set([
   "-207.81,-393.89",
 ]);
 export function northPath(type: string, p: number[][], i: number) {
-  const [x, z] = p[0] as number[];
+  const [x, z] = p[0];
   if ((z > 345 || x === -98.42) && bendPath(type, p, i)) return true;
   if (x < 15 && quadPath(type, p, i)) return true;
   if (x < 0 && westPath(type, p, i)) return true;
   if (type === "unclassified" && x === -54.69 && z === 10.51) return i >= 32;
   if (type === "platform" && x === -195.67 && z === -327.36) return true;
   if (type === "service" && x === -214.97 && z === -308.81)
-    return p[1]![0] === -208.84 || i <= 2;
+    return p[1][0] === -208.84 || i <= 2;
   if (type === "footway" && x === -287.99 && z === -377.86) return i === 6;
   if (x > 0 && z < -240 && permitsPath(type, p, i)) return true;
   if (z < -338 && gatewayPath(type, p, i)) return true;
@@ -76,7 +76,7 @@ export function northPath(type: string, p: number[][], i: number) {
   return walks.has(x + "," + z);
 }
 export function courtAtHealth(p: number[][]) {
-  const [x, z] = p[0] as number[];
+  const [x, z] = p[0];
   return (
     permitsLot(x, z) ||
     (x === -20.79 && z === -417.51) ||
@@ -123,7 +123,7 @@ function fedApproach(b: Build, p: Pen) {
   const { slab, band, curb, stripe } = p;
   const walk = (
     points: [number[], number[], number[], number[], number[], number[]?],
-  ) => slab(points! as number[][], t.court, 0.034);
+  ) => slab(points as number[][], t.court, 0.034);
   const run = (points: number[][]) => slab(points, t.path, 0.032);
   function approach(a: number[][], c: number[][], m = t.road, h = 0.014) {
     for (let i = 1; i <= 2; i++) {
@@ -397,8 +397,8 @@ export function northArc(b: Build, data: Campus) {
   fedApproach(b, p);
   clubStop(b, p);
   const j = lotJunction(p);
-  gateway(b, data, p, towardHealth(p, j)!);
-  visitorLots(b, northernTrim(b, p, true), j!);
+  gateway(b, data, p, towardHealth(p, j));
+  visitorLots(b, northernTrim(b, p, true), j);
   healthFrontage(b, data);
   permitApproach(b, p, data);
   westRoad(b);

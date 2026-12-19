@@ -18,9 +18,7 @@ import { layers } from "./ec2-walls.ts";
 // Use the same frame for the doors, both banks of stairs and the furniture.
 export const ec2Frame = axes(370.485, -260.372, -0.0047);
 export const ec2Levels = outline.map(([y]) => y);
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const near = (x: number, z: number) =>
   x >= 341.3 && x <= 391.95 && z >= -282.7 && z <= -237.08;
 const seats = roomSeats("EC2", rooms, aisleSeats);
@@ -64,6 +62,7 @@ const walks = pads.map(([[x, y, z], [a, b, c], [d, e, f]]) => {
     if (i < -0.0003 || i > 1.0003) return;
     const j = (pz * dx - px * dz) / cross;
     if (j >= -0.0003 && i + j <= 1.0003) return y + i * (b - y) + j * (e - y);
+    return undefined;
   };
 });
 function floorAt(u: number, v: number, h: number) {
@@ -79,9 +78,11 @@ function floorAt(u: number, v: number, h: number) {
       const y = surface(u, v);
       if (y !== undefined) return y;
     }
+  return undefined;
 }
 export function ec2Level(x: number, z: number, h: number = 0) {
   if (near(x, z)) return floorAt(...ec2Frame.local(x, z), h);
+  return undefined;
 }
 const names: Record<string, string> = {
   1001: "IST",
@@ -122,6 +123,6 @@ export function ec2Walls(walls: Walls) {
   for (const stair of stairs)
     stairEdges(walls, {
       ...stair,
-      at: (u, v) => ec2Frame.point(...(stair.at(u, v) as [number, number])),
+      at: (u, v) => ec2Frame.point(...stair.at(u, v)),
     });
 }

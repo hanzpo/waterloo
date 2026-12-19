@@ -21,11 +21,10 @@ const walks = new Set([
   "62.43,-397.28",
 ]);
 export function gatewayPath(type: string, p: number[][], i: number) {
-  const [x, z] = p[0]!;
-  if (((z as number) < -436 || x === 394.81) && columbiaPath(type, p, i))
-    return true;
+  const [x, z] = p[0];
+  if ((z < -436 || x === 394.81) && columbiaPath(type, p, i)) return true;
   if (type === "unclassified") {
-    if (x === 24.11 && z === -373.84) return p[1]![0] === 24.38 || i <= 6;
+    if (x === 24.11 && z === -373.84) return p[1][0] === 24.38 || i <= 6;
     return (x === 5.08 && z === -373.55) || (x === 4.66 && z === -448.56);
   }
   if (type === "cycleway") return x === 38.33 && z === -440.6;
@@ -165,13 +164,13 @@ function busPocket(
     ...nose.slice().reverse(),
     ...plain(westReturn).slice(1).reverse(),
   ]);
-  slab([...north.slice(5), ...mid.slice(5).reverse()]!);
+  slab([...north.slice(5), ...mid.slice(5).reverse()]);
   slab([mid[5], mid[6], south[6], south[5]]);
   slab([mid[6], mid[7], exit[0], south[6]]);
   slab([mid[7], mid[8], ...exit.slice().reverse()]);
-  curb([...north.slice(0, 4), ...westReturn]!, 1);
-  curb([...eastReturn, ...north.slice(6)]!, 1);
-  curb([...lower.slice(0, -1), ...south, ...exit.slice(1)]!, -1);
+  curb([...north.slice(0, 4), ...westReturn], 1);
+  curb([...eastReturn, ...north.slice(6)], 1);
+  curb([...lower.slice(0, -1), ...south, ...exit.slice(1)], -1);
   slab(
     [
       lower[0],
@@ -366,16 +365,20 @@ const rightWalk = [40.016, -379.163, 0.047];
 function hagey(p: ReturnType<typeof ringPaving>) {
   const { slab, curb, band } = p;
   const left = atZ(west, westIsland[0][1]),
-    right = atZ(east, eastIsland[0]![1]);
-  slab(
-    [...west.slice(0, 3), left, ...head, right, ...east.slice(0, 3).reverse()]!,
-  );
+    right = atZ(east, eastIsland[0][1]);
+  slab([
+    ...west.slice(0, 3),
+    left,
+    ...head,
+    right,
+    ...east.slice(0, 3).reverse(),
+  ]);
   slab([left, ...west.slice(3, 7), ...westIsland.slice(0, 3).reverse()]);
   slab([west[6], west[7], ...westIsland.slice(2, 10).reverse()]);
   slab([west[7], west[8], ...westIsland.slice(9).reverse()]);
   slab([right, ...east.slice(3, 7), eastIsland[1], eastIsland[0]]);
   band(east.slice(6), eastIsland.slice(1));
-  curb(west.slice().reverse()!, 1);
+  curb(west.slice().reverse(), 1);
   curb(east, 1);
   const island = [
     ...westIsland.slice().reverse(),
@@ -383,7 +386,7 @@ function hagey(p: ReturnType<typeof ringPaving>) {
     ...eastIsland,
     ...nose.slice(0, -1).reverse(),
   ];
-  curb(island!, -1);
+  curb(island, -1);
   // West and east walks have different alignments, taper and paving.
   // The path from R terminates in the west ramp at a shallow angle.
   band(

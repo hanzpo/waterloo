@@ -72,6 +72,7 @@ function lindenFloor(x: number, z: number, h: number) {
     return lower + (0.652 * (d + 3.562)) / 1.552;
   if (u > 14.688 && v < 0 && v >= -2.519 && d >= -3.562) return lower;
   if (u > 21.11 && u <= 23.629 && v <= 9.362 && d >= -3.562) return lower;
+  return undefined;
 }
 function walnutFloor(x: number, z: number) {
   const [u, v] = porch.local(x, z);
@@ -81,6 +82,7 @@ function walnutFloor(x: number, z: number) {
   if (u <= 19.214 && Math.hypot(u - 19.214, v + 2.318) <= 3.065) return 3.51;
   if (u >= 19.202 && u <= 21.162 && v >= -5.376 && v <= -3.99)
     return 3.51 - (0.271 * (u - 19.202)) / 1.96;
+  return undefined;
 }
 
 // Shared local coordinates with UniversityResidences.blend. The apartment
@@ -95,6 +97,7 @@ export function retailLevel(x: number, z: number, h: number) {
     if (v >= -3.16 && v < 0 && pizzaAprons.some(([l, r]) => u >= l && u <= r))
       return entryHeight(pizzaPlot, u, v, pizzaFloor, 3.16);
   }
+  return undefined;
 }
 export function retailRoom(x: number, z: number, h: number) {
   if (z < -390) return columbiaInterior(x, z);
@@ -108,4 +111,5 @@ export function retailRoom(x: number, z: number, h: number) {
     if (u >= 0.95 && u <= 17.32 && v >= 0 && v <= 9.73)
       return u > 8.37 ? "Pizza Depot" : "131 University Avenue West";
   }
+  return undefined;
 }

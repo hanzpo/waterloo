@@ -75,7 +75,7 @@ export function mipPixels(width: number, height: number) {
   return pixels;
 }
 function imageInfo(
-  name: string | Buffer,
+  name: string,
   b: Buffer,
   encoding: string,
   width: number,
@@ -93,7 +93,7 @@ function imageInfo(
     mipPixels: mipPixels(width, height),
   };
 }
-export function inspectGlb(name: string | Buffer, buf: Buffer) {
+export function inspectGlb(name: string, buf: Buffer) {
   if (
     buf.toString("ascii", 0, 4) !== "glTF" ||
     buf.readUInt32LE(4) !== 2 ||
@@ -161,8 +161,7 @@ export function inspectGlb(name: string | Buffer, buf: Buffer) {
           primitives++;
           triangles += faces;
           const mat = json.materials?.[p.material!]?.name ?? "(default)";
-          materials[mat as keyof typeof materials] =
-            (materials[mat as keyof typeof materials] ?? 0) + faces;
+          materials[mat] = (materials[mat] ?? 0) + faces;
         }
       }
       for (const child of node.children ?? []) visit(child);
@@ -186,29 +185,32 @@ export function inventory() {
   const meshes: ReturnType<typeof inspectGlb>[] = [],
     textures: ReturnType<typeof imageInfo>[] = [],
     distant: {
-      name: string | Buffer;
+      name: string;
       bytes: number;
       vertices: number;
       triangles: number;
       shadows: number;
     }[] = [],
     fields: {
-      name: string | Buffer;
+      name: string;
       size: number[];
       bytes: number;
       decoded: number;
     }[] = [];
   const root = new URL("../public/", import.meta.url);
-  for (const name of readdirSync(root, { recursive: true }).sort()) {
-    if (!/\.(webp|glb|distant|volume)$/.test(name as string)) continue;
-    const b = readFileSync(new URL(name as string | URL, root));
-    if ((name as string).endsWith(".glb")) {
+  for (const name of readdirSync(root, {
+    recursive: true,
+    encoding: "utf8",
+  }).sort()) {
+    if (!/\.(webp|glb|distant|volume)$/.test(name)) continue;
+    const b = readFileSync(new URL(name, root));
+    if (name.endsWith(".glb")) {
       const m = inspectGlb(name, b);
       meshes.push(m);
       textures.push(...m.images);
-    } else if ((name as string).endsWith(".webp")) {
+    } else if (name.endsWith(".webp")) {
       textures.push(imageInfo(name, b, "WebP", ...webpDimensions(b)));
-    } else if ((name as string).endsWith(".distant")) {
+    } else if (name.endsWith(".distant")) {
       const a = gunzipSync(b);
       const data = unpackDistance(
         a.buffer.slice(a.byteOffset, a.byteOffset + a.length),
@@ -228,10 +230,10 @@ export function inventory() {
       fields.push({ name, size: volume.size, bytes: b.length, decoded });
     }
   }
-  const seen = new Map<string, (string | Buffer)[]>();
+  const seen = new Map<string, string[]>();
   for (const t of textures) {
     if (!seen.has(t.hash)) seen.set(t.hash, []);
-    seen.get(t.hash)!.push!(t.name)!;
+    seen.get(t.hash)!.push(t.name);
   }
   const duplicates = [...seen.values()].filter((group) => group.length > 1);
   return { meshes, textures, distant, fields, duplicates };
@@ -250,10 +252,9 @@ function report({
     Object.keys(models).map((id) => "art/" + id + ".glb"),
   );
   for (const m of meshes.sort((a, b) => b.triangles - a.triangles)) {
-    const id = (m.name as string).replace(/^art\//, "").replace(/\.glb$/, "");
+    const id = m.name.replace(/^art\//, "").replace(/\.glb$/, "");
     const lod = distant.find((d) => d.name === "mobile/art/" + id + ".distant");
-    if (buildings.has(m.name as string) && !lod)
-      throw new Error("Missing LOD " + id);
+    if (buildings.has(m.name) && !lod) throw new Error("Missing LOD " + id);
     console.log(
       id.padEnd(21),
       ...[
@@ -269,7 +270,7 @@ function report({
       mib(m.bytes).padStart(10),
     );
   }
-  const built = meshes.filter((m) => buildings.has(m.name as string));
+  const built = meshes.filter((m) => buildings.has(m.name));
   console.log(
     "\n" +
       built.length +
@@ -286,9 +287,7 @@ function report({
   );
   for (const phone of [false, true]) {
     const maps = textures.filter(
-      (m) =>
-        m.encoding === "WebP" &&
-        (m.name as string).startsWith("mobile/") === phone,
+      (m) => m.encoding === "WebP" && m.name.startsWith("mobile/") === phone,
     );
     const largest = maps.reduce((a, b) => (a.pixels >= b.pixels ? a : b));
     console.log(

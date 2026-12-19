@@ -1,4 +1,4 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, ParkedGroup } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -65,6 +65,7 @@ export function harperSeat(x: number, z: number, y: number) {
       approach: [x, z, y],
     };
   }
+  return undefined;
 }
 
 export const harperRows = [
@@ -82,7 +83,10 @@ export const harperRows = [
 ];
 
 export function harperParking(colors: number[]) {
-  const groups = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
+  const groups = [0, 1].map((type): ParkedGroup => ({
+    type,
+    poses: [],
+  }));
   let n = 0;
   function park(u: number, v: number, angle: number) {
     const [x, z] = harper.point(u, v);
@@ -112,7 +116,7 @@ export function harperParking(colors: number[]) {
     [7, [3, 4]],
     [8, [0, 2]],
     [9, [4]],
-  ] as [number, number[]][]) {
+  ] satisfies [number, number[]][]) {
     const [a, b, z] = harperRows[row];
     for (const i of slots) {
       const x = b - a > 7 && i % 3 !== 0 ? b - 2.86 : a + 2.82;

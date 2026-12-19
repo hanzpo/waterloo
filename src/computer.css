@@ -1,0 +1,492 @@
+dialog.computer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #f4f5f5;
+  color: #1b2226;
+  overflow: hidden;
+  box-shadow: none;
+}
+dialog.computer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.computer button {
+  display: block;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  border-radius: 5px;
+  color: inherit;
+}
+.computer button:focus-visible {
+  outline: 2px solid #2878b8;
+  outline-offset: 1px;
+}
+.computer .caption {
+  padding: max(6px, env(safe-area-inset-top)) 12px 6px;
+  background: #0c0f11;
+  color: #aab2b7;
+  font-size: 13px;
+  text-align: center;
+}
+.computer .browser {
+  --side: max(14px, calc(50vw - 520px));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px var(--side);
+  border-bottom: 1px solid #a9afb3;
+  background: #d5d8da;
+}
+.computer .browser button {
+  padding: 6px 9px;
+  border: 1px solid #a1a8ac;
+  background: #f1f2f3;
+}
+.computer .browser button:hover:enabled {
+  background: white;
+}
+.computer .browser svg {
+  display: block;
+  width: 18px;
+  stroke: #30383d;
+  stroke-width: 2.4;
+}
+.computer .browser output {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 12px;
+  border: 1px solid #a1a8ac;
+  border-radius: 5px;
+  background: white;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.computer main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.site header,
+.site section {
+  padding: 26px max(16px, calc(50vw - 500px));
+}
+.site header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+  background: var(--brand, #1b2226);
+  color: white;
+}
+.site section {
+  padding-bottom: 60px;
+}
+.site h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+}
+.site input,
+.site select {
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid #b5bcc0;
+  border-radius: 5px;
+  background: white;
+  color: #1b2226;
+  font-size: 16px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.computer .main {
+  padding: 12px 22px;
+  background: #1b2226;
+  color: white;
+  font-weight: 600;
+}
+.computer .main:hover {
+  background: #36414a;
+}
+.site.home header,
+.site.search header {
+  background: var(--gold);
+  color: #1b2226;
+}
+.site.home h1 {
+  flex-basis: 100%;
+  font-size: 58px;
+}
+.finder {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  max-width: 640px;
+}
+.finder input {
+  flex: 1;
+}
+.computer .finder button {
+  padding: 0 24px;
+  background: #1b2226;
+  color: white;
+  font-weight: 600;
+}
+.site.shops .finder button {
+  display: none;
+}
+.banners,
+.tiles {
+  display: grid;
+  gap: 14px;
+}
+.banners {
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  margin-bottom: 14px;
+}
+.tiles {
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+}
+.computer .banner,
+.computer .tile {
+  text-align: left;
+  color: white;
+}
+.computer .banner {
+  padding: 26px 20px;
+}
+.computer .banner:hover,
+.computer .tile:hover {
+  outline: 3px solid #1b2226;
+}
+.computer .tile {
+  min-height: 92px;
+  padding: 14px;
+}
+.banner :is(strong, span),
+.tile :is(strong, span) {
+  display: block;
+}
+.banner strong {
+  font-size: 27px;
+  font-weight: 700;
+}
+.tile strong {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.tile span {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.computer .banner.bank,
+.site.bank header {
+  background: #5a3d8a;
+}
+.computer .banner.works {
+  background: #1b1b1b;
+}
+.computer .banner.label,
+.site.label header {
+  background: #2b4a8f;
+}
+.computer .banner.shops,
+.site.shops header {
+  background: #b03a2e;
+}
+.computer .banner.study,
+.site.study header {
+  background: #20694a;
+}
+.entries {
+  margin-bottom: 14px;
+}
+.computer .entry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 10px;
+  border-bottom: 1px solid #d3d8db;
+  border-radius: 0;
+  background: none;
+  font-size: 17px;
+  text-align: left;
+}
+.computer .entry:hover {
+  background: #e4e8ea;
+}
+.entry span:first-child {
+  flex: 1;
+}
+.entry .far {
+  color: #5d686f;
+}
+.nothing {
+  margin-bottom: 18px;
+  font-size: 17px;
+}
+.site dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  max-width: 560px;
+  margin: 0 0 24px;
+  font-size: 18px;
+}
+.site :is(dt, dd) {
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid #d3d8db;
+}
+.site.bank header strong {
+  font-size: 40px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.transfer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+.transfer h2,
+.transfer output {
+  flex-basis: 100%;
+  margin: 0;
+}
+.transfer h2 {
+  font-size: 22px;
+}
+.transfer select {
+  flex: 1 1 180px;
+  max-width: 300px;
+}
+.transfer input {
+  width: 120px;
+}
+.site.bank table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+.site.bank caption {
+  text-align: left;
+}
+.site.bank td {
+  padding: 11px 12px 11px 0;
+  border-bottom: 1px solid #d3d8db;
+}
+.site.bank td:nth-child(2) {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.site.bank td:not(:nth-child(2)) {
+  white-space: nowrap;
+}
+.site.bank td:nth-child(n + 3) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.site.bank td.in {
+  color: #1c7048;
+  font-weight: 600;
+}
+.site.bank td:last-child {
+  padding-right: 0;
+  color: #5d686f;
+}
+@media (max-width: 730px) {
+  .site h1,
+  .site.home h1,
+  .site.bank header strong {
+    font-size: 32px;
+  }
+  .site header,
+  .site section {
+    padding-block: 18px;
+  }
+  .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}
+.site.cars header {
+  background: #14181b;
+}
+.computer .banner.cars {
+  background: #14181b;
+}
+.site.cars .balance {
+  color: #c9ced2;
+  font-size: 17px;
+}
+.lot {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+.lot .car {
+  overflow: hidden;
+  border: 1px solid #dfe2e4;
+  border-radius: 8px;
+  background: white;
+}
+.lot :is(img, .blank) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #eef0f1;
+}
+.lot .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px 18px;
+}
+.lot h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+}
+.lot p {
+  margin: 2px 0 0;
+  color: #5f6b73;
+  font-size: 16px;
+}
+.computer .lot .main:disabled {
+  background: #e3e6e8;
+  color: #5f6b73;
+}
+.garage {
+  display: grid;
+  max-width: 760px;
+  gap: 16px;
+}
+.computer .garage .back {
+  justify-self: start;
+  padding: 0;
+  background: none;
+  color: #2878b8;
+  font-size: 16px;
+}
+.garage h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+}
+.garage .shot {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: #eef0f1;
+}
+.garage .part {
+  padding-top: 14px;
+  border-top: 1px solid #dfe2e4;
+}
+.garage h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.garage :is(.swatches, .options) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.computer .garage .swatches button {
+  width: 34px;
+  height: 34px;
+  border: 2px solid #dfe2e4;
+  border-radius: 50%;
+}
+.computer .garage .swatches .picked {
+  border: 3px solid #1b2226;
+}
+.computer .garage .options button {
+  padding: 8px 14px;
+  border: 1px solid #c9ced2;
+  background: white;
+  font-size: 15px;
+}
+.computer .garage .options .picked {
+  border-color: #1b2226;
+  background: #1b2226;
+  color: white;
+}
+.garage .choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-top: 10px;
+  color: #5f6b73;
+  font-size: 16px;
+}
+.computer .garage .choice .main {
+  padding: 9px 20px;
+}
+.site.realty header,
+.computer .banner.realty {
+  background: #7a4a1f;
+}
+.site.realty .balance {
+  color: #f0e2d2;
+  font-size: 17px;
+}
+.site.realty h2 {
+  margin: 8px 0 14px;
+  font-size: 22px;
+  font-weight: 600;
+}
+.listings {
+  display: grid;
+  max-width: 760px;
+  margin-bottom: 30px;
+}
+.listing {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid #d3d8db;
+}
+.listing h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.site.realty .listing h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.listing p {
+  margin: 2px 0 0;
+  color: #5f6b73;
+  font-size: 15px;
+}
+.listing .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.computer .listing .plain {
+  padding: 12px 4px;
+  background: none;
+  color: #2878b8;
+  font-weight: 600;
+}
+.computer .listing .main:disabled {
+  background: #e3e6e8;
+  color: #5f6b73;
+}

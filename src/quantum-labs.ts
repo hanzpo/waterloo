@@ -1,4 +1,4 @@
-import type { World } from "./world.ts";
+import type { Walls } from "./motion.ts";
 import { Vector3 } from "three";
 import { Build, PI, textures as t } from "./build.ts";
 import { qLevels } from "./quantum-levels.ts";
@@ -19,6 +19,13 @@ const graphite = 0x313233,
   maple = 0xcd985c,
   ochre = 0xdcb747,
   blue = 0x1d7688;
+class Booth extends Build {
+  edges: Walls;
+  constructor(edges: Walls) {
+    super(Infinity);
+    this.edges = edges;
+  }
+}
 function booth(
   world: Build,
   name: number | string,
@@ -26,11 +33,10 @@ function booth(
   y: number,
   z: number,
   r: number,
-  draw: (b: Build) => void,
+  draw: (b: Booth) => void,
 ) {
-  const p = new Build(Infinity);
+  const p = new Booth(world.walls.between(y - 0.085, y + 1.351));
   p.key = () => "";
-  p.edges = world.walls.between(y - 0.085, y + 1.351);
   draw(p);
   const group = p.finish();
   group.position.y = world.datum;
@@ -284,12 +290,12 @@ interface Data {
   teaching: boolean;
 }
 
-function island(b: Build, data: Data) {
+function island(b: Booth, data: Data) {
   const { room, x, z, width: w, depth: d, n, places, teaching } = data;
   const y = two + (teaching ? 0.789 : 0.943);
   b.box(x, y - 0.034, z, w, 0.068, d, teaching ? 0xd5d2ce : graphite);
   b.box(x, y - 0.104, z, w - 0.013, 0.083, d - 0.029, teaching ? steel : ivory);
-  b.edges!.rect(x, z, w + 0.707, d - 0.04, false);
+  b.edges.rect(x, z, w + 0.707, d - 0.04, false);
   for (let j = 0; j <= n; j++) {
     const q = z + (d - 0.096) * (j / n - 0.5);
     if (teaching) {
@@ -371,7 +377,7 @@ function island(b: Build, data: Data) {
   }
 }
 function cabinet(
-  b: Build,
+  b: Booth,
   x: number,
   z: number,
   a: number,
@@ -406,7 +412,7 @@ function cabinet(
       );
     }
   }
-  b.edges!.rect(
+  b.edges.rect(
     x + 0.344 * dx,
     z + 0.344 * dz,
     Math.abs(dz) * w + 0.687 * Math.abs(dx),
@@ -414,7 +420,7 @@ function cabinet(
     false,
   );
 }
-function enclosure(b: Build, x: number, z: number, a: number, w: number) {
+function enclosure(b: Booth, x: number, z: number, a: number, w: number) {
   cabinet(b, x, z, a, w);
   const put = local(b, x, two, z, a);
   put(0, 1.51, 0.039, w - 0.042, 1.163, 0.062, 0xadaaa1);
@@ -433,24 +439,15 @@ function displayCase(b: Build, x: number, z: number, a: number, k: number) {
   put(-0.037, 0.417, 0.266, 0.103, 0.066, 0.019, aluminium);
   put(0, 0.068, 0.252, 0.171, 0.038, 0.015, k ? 0x1d6383 : 0x789692);
 }
-function room(
-  b: Build,
-  {
-    number,
-    l,
-    r,
-    n,
-    s,
-    lights,
-  }: {
-    number: number;
-    l: number;
-    r: number;
-    n: number;
-    s: number;
-    lights: number[];
-  },
-) {
+interface LabRoom {
+  number: number;
+  l: number;
+  r: number;
+  n: number;
+  s: number;
+  lights: [number, number];
+}
+function room(b: Booth, { number, l, r, n, s, lights }: LabRoom) {
   const x = (l + r) / 2,
     z = (n + s) / 2;
   b.floor(
@@ -463,7 +460,7 @@ function room(
     two + 0.011,
     t.quartz,
   );
-  ceiling(b, x, z, r - l, s - n, ...(lights as [number, number]));
+  ceiling(b, x, z, r - l, s - n, ...lights);
   if (number < 2600) {
     b.box(x, two + 3.197, -9.352, r - l, 0.095, 0.723, 0xdedbd1);
     b.floor(
@@ -501,7 +498,7 @@ function room(
       cabinet(b, 33.751, 4.946, W, 4.411);
       cabinet(b, 22.131, 5.276, E, 3.621, true);
       b.box(29.129, two + 1.519, 1.156, 0.371, 3.136, 0.366, ivory);
-      b.edges!.rect(29.129, 1.156, 0.371, 0.366);
+      b.edges.rect(29.129, 1.156, 0.371, 0.366);
       break;
     case 2612:
       cabinet(b, 14.669, -0.268, E, 8.359);
@@ -530,7 +527,7 @@ function room(
       break;
   }
 }
-const rooms = [
+const rooms: LabRoom[] = [
   { number: 2506, l: 4.819, r: 14.106, n: -16.552, s: -9.711, lights: [3, 3] },
   { number: 2507, l: 14.319, r: 20.268, n: -16.552, s: -9.711, lights: [2, 3] },
   { number: 2509, l: 20.511, r: 27.424, n: -16.552, s: -9.711, lights: [2, 3] },
@@ -554,7 +551,7 @@ function laboratorySigns(b: Build) {
   }
   plaque(b, 28.554, two, -6.183, N, "Elevator");
 }
-function halls(b: Build) {
+function halls(b: Booth) {
   for (const [p, number] of [
     [5.084, 1508],
     [9.057, 1509],
@@ -596,7 +593,7 @@ function halls(b: Build) {
         );
       }
     }
-    b.edges!.rect(36.537, z, 0.995, 1.218, false);
+    b.edges.rect(36.537, z, 0.995, 1.218, false);
   }
   for (const z of [-4.635, -1.993, 0.669]) {
     b.box(35.161, one + 3.629, z, 0.609, 0.071, 1.131, aluminium);
@@ -615,20 +612,20 @@ function halls(b: Build) {
     );
   }
 }
-export function teachingLabs(world: World | Build) {
+export function teachingLabs(world: Build) {
   for (const r of rooms) {
     booth(
-      world as Build,
+      world,
       r.number,
       (r.l + r.r) / 2,
       two,
       (r.n + r.s) / 2,
       21,
-      (b: Build) => room(b, r),
+      (b: Booth) => room(b, r),
     );
   }
   booth(
-    world as Build,
+    world,
     "2853 · Laboratory entrances",
     17.669,
     two,
@@ -637,7 +634,7 @@ export function teachingLabs(world: World | Build) {
     laboratorySigns,
   );
   booth(
-    world as Build,
+    world,
     "1866 · Vending and the teaching corridor",
     20.771,
     one,

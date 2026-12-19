@@ -30,6 +30,7 @@ def avg(p):
 
 
 ways = [(tags(w), path(w)) for w in root.findall("way")]
+roads = {"secondary", "primary", "tertiary", "residential", "unclassified", "service"}
 import json
 
 out = {
@@ -48,6 +49,7 @@ out = {
         "benches",
         "bridges",
         "dc",
+        "oneway",
     ]
 }
 
@@ -116,6 +118,11 @@ for t, p in ways:
         and t.get("level", "0") in ["0", "1"]
     ):
         out["paths"].append([h, p])
+        if t.get("oneway") == "yes" and h in roads and len(p) > 1:
+            lanes = t.get("lanes", "")
+            bike = "lane" in (t.get("cycleway:right"), t.get("cycleway"))
+            lanes = int(lanes) if lanes.isdigit() else 0
+            out["oneway"].append([*p[0], *p[1], lanes, int(bike)])
     if t.get("natural") == "water" or t.get("waterway") == "riverbank":
         out["water"].append(p)
     if (

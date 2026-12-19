@@ -1,4 +1,4 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, ParkedGroup } from "./types.ts";
 import { wayID } from "./city-plan.ts";
 import { axes } from "./plan.ts";
 
@@ -21,7 +21,10 @@ export function hagey300Lot(x: number, z: number) {
 export const visitorBay = (i: number) => 15.1 + i * 2.72;
 
 export function hagey300Parking(colors: number[]) {
-  const groups = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
+  const groups = [0, 1].map((type): ParkedGroup => ({
+    type,
+    poses: [],
+  }));
   for (const [i, bay] of [-4, -1, 2, 7].entries()) {
     const u = visitorBay(Math.abs(bay) + 0.5) * Math.sign(bay);
     const [x, z] = innoTech.point(u, -28.26);

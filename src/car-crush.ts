@@ -52,7 +52,7 @@ export function split(
     fine?: number;
     wanted?: (parts: Record<string, Part>, a: number, b: number) => boolean;
   } = {},
-) {
+): Split {
   for (let pass = 0; pass < passes; pass++) {
     const { data } = parts.position;
     const middles = new Map<number, number[]>();
@@ -95,7 +95,7 @@ export function split(
     }
     index = next;
   }
-  return { parts, index } as Split;
+  return { parts, index };
 }
 
 function baseOf(geometry: T.BufferGeometry, matrix: T.Matrix4, dense: boolean) {
@@ -113,7 +113,7 @@ function baseOf(geometry: T.BufferGeometry, matrix: T.Matrix4, dense: boolean) {
   const index = geometry.index
     ? Array.from(geometry.index.array)
     : Array.from({ length: geometry.attributes.position.count }, (_, i) => i);
-  const base = dense ? split({ parts, index }) : { parts, index };
+  const base: Split = dense ? split({ parts, index }) : { parts, index };
   base.inverse = matrix.clone().invert();
   bases.set(geometry, base);
   return base;
@@ -368,13 +368,13 @@ function shape(
   let { index } = base;
   const geometry = new T.BufferGeometry();
   const broken: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>[] = [];
-  if (name === "glass") {
+  if (name === "glass" || name === "glass_smoke") {
     const keep: number[] = [];
-    const faces = {
-      front: [] as number[][],
-      rear: [] as number[][],
-      left: [] as number[][],
-      right: [] as number[][],
+    const faces: Record<"front" | "rear" | "left" | "right", number[][]> = {
+      front: [],
+      rear: [],
+      left: [],
+      right: [],
     };
     for (let i = 0; i < index.length; i += 3) {
       const t = [index[i], index[i + 1], index[i + 2]];
@@ -511,15 +511,21 @@ function engine(
   turned.set(folded.turned);
   crumple(dents, 0, 0.55, 1.5, here, seed);
   const back = Math.max(-0.1, (here[2] - 1.5) * 0.3);
-  const data = whole.attributes.position.array;
   // A hard hit breaks the top mounts of the radiator. It drops and leaves the
   // engine in view.
   const fall = 0.42 * Math.min(1, Math.max(0, (1.5 - here[2] - 0.12) * 5));
+  let forward = 0;
+  if (layout === "supercar" || layout === "electric") {
+    crumple(dents, 0, 0.49, -1.4, here, seed);
+    forward = Math.min(0.1, (here[2] + 1.4) * 0.3);
+  }
+  const data = whole.attributes.position.array;
   for (let i = 0; i < bent * 3; i += 3)
     if (data[i + 2] > 1.9 && data[i + 2] < 2.05 && Math.abs(data[i]) < 0.48)
       places[i + 1] -= fall * Math.max(0, data[i + 1] - 0.35);
   for (let i = bent * 3; i < data.length; i += 3) {
     if (data[i + 2] > 1) places[i + 2] += back;
+    if (data[i + 2] < -1) places[i + 2] += forward;
   }
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.BufferAttribute(places, 3));

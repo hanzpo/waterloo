@@ -21,13 +21,13 @@ function table(
     style,
     angle: a,
   }: {
-    x?: number;
-    z?: number;
-    floor?: number;
-    width?: number;
-    depth?: number;
-    style?: string;
-    angle?: number;
+    x: number;
+    z: number;
+    floor: number;
+    width: number;
+    depth: number;
+    style: string;
+    angle: number;
   },
 ) {
   const box = (
@@ -40,9 +40,9 @@ function table(
     m: number,
   ) =>
     b.box(
-      x! + u * Math.cos(a!) + v * Math.sin(a!),
-      y! + h,
-      z! - u * Math.sin(a!) + v * Math.cos(a!),
+      x + u * Math.cos(a) + v * Math.sin(a),
+      y + h,
+      z - u * Math.sin(a) + v * Math.cos(a),
       W,
       H,
       D,
@@ -51,13 +51,13 @@ function table(
     );
   if (style === "pod") {
     for (const side of [-1, 1]) {
-      box(0, 0.745, side * 0.447, w! * 0.818, 0.049, 0.873, 0xbfcad1);
+      box(0, 0.745, side * 0.447, w * 0.818, 0.049, 0.873, 0xbfcad1);
       box(0, 0.374, side * 0.447, 0.174, 0.687, 0.166, dark);
       box(0, 0.059, side * 0.447, 1.175, 0.063, 0.227, dark);
     }
     b.walls
-      .between(y! - 0.118, y! + 0.762)
-      .add([x! - 0.056, z!], [x! + 0.056, z!], 0.861, false);
+      .between(y - 0.118, y + 0.762)
+      .add([x - 0.056, z], [x + 0.056, z], 0.861, false);
     return;
   }
   const board = style === "board",
@@ -69,15 +69,15 @@ function table(
       : board
         ? 0xa67b57
         : oak;
-  box(0, 0.737, 0, w!, 0.057, d!, top);
-  if (board) box(0, 0.772, 0, w! * 0.82, 0.027, 0.136, dark);
+  box(0, 0.737, 0, w, 0.057, d, top);
+  if (board) box(0, 0.772, 0, w * 0.82, 0.027, 0.136, dark);
   if (diner) {
     box(0, 0.38, 0, 0.101, 0.654, 0.107, dark);
     box(0, 0.046, 0, 0.728, 0.086, 0.516, dark);
   } else
     for (const side of [-1, 1]) {
       box(
-        (w! / 2 - 0.264) * side,
+        (w / 2 - 0.264) * side,
         0.375,
         0,
         board ? 0.234 : 0.077,
@@ -85,22 +85,14 @@ function table(
         board ? 0.745 : 0.136,
         aluminium,
       );
-      box(
-        (w! / 2 - 0.264) * side,
-        0.046,
-        0,
-        0.106,
-        0.076,
-        d! - 0.043,
-        aluminium,
-      );
+      box((w / 2 - 0.264) * side, 0.046, 0, 0.106, 0.076, d - 0.043, aluminium);
     }
-  const r = d! * 0.485;
+  const r = d * 0.485;
   b.walls
-    .between(y! - 0.133, y! + 0.741)
+    .between(y - 0.133, y + 0.741)
     .add(
-      [x! - (w! * 0.5 - r) * Math.cos(a!), z! + (w! * 0.5 - r) * Math.sin(a!)],
-      [x! + (w! * 0.5 - r) * Math.cos(a!), z! - (w! * 0.5 - r) * Math.sin(a!)],
+      [x - (w * 0.5 - r) * Math.cos(a), z + (w * 0.5 - r) * Math.sin(a)],
+      [x + (w * 0.5 - r) * Math.cos(a), z - (w * 0.5 - r) * Math.sin(a)],
       r,
       false,
     );

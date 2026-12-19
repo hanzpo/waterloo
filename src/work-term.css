@@ -1,0 +1,91 @@
+dialog#montage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  background: #000;
+  color: white;
+  font-family: Jost;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 26px;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+dialog#montage.on {
+  opacity: 1;
+}
+dialog#montage::backdrop {
+  background: transparent;
+}
+#montage .card {
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+#montage .card.show {
+  opacity: 1;
+}
+#montage .month {
+  margin: 0;
+  color: white;
+  font-size: 54px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+#montage .year {
+  margin: 6px 0 0;
+  color: #9aa1a7;
+  font-size: 20px;
+}
+#montage .alerts {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  width: min(340px, 86vw);
+  min-height: 140px;
+}
+#montage .alert {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: white;
+  color: #171d21;
+  font-size: 17px;
+  animation: drop 0.35s ease-out;
+}
+#montage .alert b {
+  display: block;
+  color: #171d21;
+  font-weight: 500;
+}
+#montage .alert small {
+  color: #5f6b73;
+  font-size: 14px;
+}
+#montage .alert .plus {
+  color: #1d7d45;
+}
+#montage .balance {
+  margin: 0;
+  color: #c9ced2;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}

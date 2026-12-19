@@ -41,6 +41,7 @@ function nearby(x: number, z: number) {
 
 export function northfieldAt(x: number, z: number) {
   if (nearby(x, z) && onPlan(...depot.local(x, z), depotPlan)) return "HDP";
+  return undefined;
 }
 
 export function northfieldGrade(x: number, z: number) {
@@ -51,6 +52,7 @@ export function northfieldGrade(x: number, z: number) {
   if (u > 6.6 && u < 30.4 && v > -19.65 && v < -18.1) return 0.019;
   if (u > 9 && u < 27 && v > -24 && v < -19.65) return 0.022;
   if (u > 42.4 && u < 101.8 && v > -18.8 && v <= -8.2) return 0.022;
+  return undefined;
 }
 
 export const garden = [

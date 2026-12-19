@@ -1,4 +1,4 @@
-import type { ParkedPose, PoseRow } from "./types.ts";
+import type { ParkedPose } from "./types.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { World } from "./world.ts";
 import { cityParking } from "./city-population.ts";
@@ -65,6 +65,8 @@ import { northBays } from "./north-bays.ts";
 import { terminalBays } from "./terminal-parking.ts";
 import { lotBCars } from "./lot-b.ts";
 import { bodyPaint, carFinish } from "./car-model.ts";
+import { rareCarAt, rareCars } from "./rare-cars.ts";
+import { sparesEach, spareKinds } from "./spare-cars.ts";
 import { setBikeModel } from "./bike-model.ts";
 import { axlePlane, parkOnSlope } from "./parking-grade.ts";
 import { parkCourt } from "./court-parking.ts";
@@ -121,6 +123,14 @@ export function mergeParts(root: T.Object3D) {
     part.applyMatrix4(o.matrixWorld);
     groups.get(o.material)!.push(part);
   });
+  // A parked car's unlit projectors can share its vertex-coloured trim.
+  const materials = [...groups.keys()];
+  const emitters = materials.find((m) => m.name === "light_front");
+  const trim = materials.find((m) => m.name === "trim");
+  if (emitters && trim) {
+    groups.get(trim)!.push(...groups.get(emitters)!);
+    groups.delete(emitters);
+  }
   const parts = Array.from(groups, ([material, list]) => ({
     material,
     geometry: list.length === 1 ? list[0] : mergeGeometries(list),
@@ -174,7 +184,7 @@ function clippedHazel(model: Model) {
 export function placeCopies(
   world: World,
   model: Model,
-  poses: PoseRow[],
+  poses: ParkedPose[],
   length: number,
   axis = "z",
   heightScale = 1,
@@ -187,22 +197,21 @@ export function placeCopies(
   const fit = length / Math.max(size.z, size.x);
   const align = (axis === "z") === size.z > size.x ? 0 : PI / 2;
   const batch = new T.Group();
-  const matrices = (poses as ParkedPose[]).map(
-    ([x, z, angle, scale = 1, , y = 0.033, slope]) =>
-      new T.Matrix4()
-        .makeRotationY(align + angle)
-        .premultiply(slope ?? horizontal)
-        .scale(
-          new T.Vector3().set(
-            fit * scale,
-            fit * scale * heightScale,
-            fit * scale,
-          ),
-        )
-        .setPosition(x, y, z)
-        .multiply(
-          new T.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z),
+  const matrices = poses.map(([x, z, angle, scale = 1, , y = 0.033, slope]) =>
+    new T.Matrix4()
+      .makeRotationY(align + angle)
+      .premultiply(slope ?? horizontal)
+      .scale(
+        new T.Vector3().set(
+          fit * scale,
+          fit * scale * heightScale,
+          fit * scale,
         ),
+      )
+      .setPosition(x, y, z)
+      .multiply(
+        new T.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z),
+      ),
   );
   const parts = mergeParts(root);
   const car = parts.some((o) => /^paint(_body)?$/.test(o.material.name));
@@ -216,6 +225,8 @@ export function placeCopies(
       lod.set(material.name, geometry);
   }
   for (const o of parts) {
+    // The close parked-car pass draws the clear lenses with the cabin.
+    if (car && o.material.name === "light_cover") continue;
     const painted = bodyPaint(o.material.name);
     const mat =
       car || painted || (o.material as T.MeshPhysicalMaterial).transmission
@@ -245,16 +256,98 @@ export function placeCopies(
   distanceBatches(world, batch, bike ? "bike" : car ? "car" : "shrub");
   return batch;
 }
-function vehicles(world: World, model: GLTF, poses: PoseRow[], length: number) {
-  const batch = placeCopies(world, model, poses, length);
-  world.fleet.register(model, poses as ParkedPose[], length, batch);
+// Below the ground, in a row, until the server puts one in the world. A kind
+// whose model did not load uses the sedan so that the numbers stay the same.
+function spareCars(
+  world: World,
+  models: GLTF[],
+  variants: Map<unknown, GLTF>,
+  colors: number[],
+) {
+  spareKinds.forEach((kind, k) => {
+    const spec = rareCars.find((car) => car.layout === kind),
+      model = kind === "suv" ? models[2] : (variants.get(kind) ?? models[1]),
+      paints = spec?.paints ?? colors,
+      poses: ParkedPose[] = [];
+    for (let i = 0; i < sparesEach; i++)
+      poses.push([
+        i * 6,
+        k * 8,
+        0,
+        1,
+        paints[i % paints.length],
+        -40,
+      ] as ParkedPose);
+    const length = spec?.length ?? (kind === "suv" ? 4.76 : 4.62),
+      batch = placeCopies(world, model, poses, length);
+    world.fleet.register(model, poses, length, batch, true);
+  });
 }
-export function dress(world: World, models: GLTF[]) {
+
+export async function loadFurniture(load: (name: string) => Promise<GLTF>) {
+  const models = await Promise.all([
+    load("city-bicycle"),
+    load("family-sedan-v1"),
+    load("suv-v1"),
+    load("hazel-shrub"),
+    ...rareCars.map(({ layout }) =>
+      load(layout + "-v1").catch((error: unknown) => {
+        console.error("Unable to load " + layout, error);
+        return undefined;
+      }),
+    ),
+  ]);
+  return models.filter((model) => model !== undefined);
+}
+
+function parkBatch(
+  world: World,
+  model: GLTF,
+  poses: ParkedPose[],
+  length: number,
+) {
+  const batch = placeCopies(world, model, poses, length);
+  world.fleet.register(model, poses, length, batch);
+}
+export function dress(world: World, models: GLTF[], spares = false) {
+  const variants = new Map(
+    models.map((model) => [model.scenes?.[2]?.userData.layout, model]),
+  );
+  // Split only the affected batches, in place. Registration order is the
+  // multiplayer car ID, including when a car is stolen or returned.
+  function vehicles(
+    world: World,
+    model: GLTF,
+    poses: ParkedPose[],
+    length: number,
+  ) {
+    let start = 0;
+    for (let i = 0; i < poses.length; i++) {
+      const pose = poses[i],
+        [x, z] = pose;
+      const choice = rareCarAt(x, z);
+      if (!choice) continue;
+      const { spec, paint } = choice;
+      const variant = variants.get(spec.layout);
+      if (!variant) continue;
+      if (start < i) parkBatch(world, model, poses.slice(start, i), length);
+      parkBatch(
+        world,
+        variant,
+        [Object.assign([...pose], { 3: 1, 4: paint }) as ParkedPose],
+        spec.length,
+      );
+      start = i + 1;
+    }
+    if (start === 0) parkBatch(world, model, poses, length);
+    else if (start < poses.length)
+      parkBatch(world, model, poses.slice(start), length);
+  }
   courtTransport(world, models, placeCopies, vehicles);
   const colors = [
     0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc, 0x233b53,
   ];
-  const bikes: PoseRow[] = [];
+  const bikes: ParkedPose[] = [];
   for (let i = 0; i < 10; i++)
     bikes.push([
       243.2 + i * 1.15,
@@ -399,7 +492,7 @@ export function dress(world: World, models: GLTF[]) {
     ...physicsBikePoses(),
     ...courtBikePoses(),
     ...environmentBikes(),
-  ] as [number, number, number, number, number, number, T.Vector3][]) {
+  ]) {
     const slope = new T.Matrix4().makeRotationFromQuaternion(
       new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), normal),
     );
@@ -439,12 +532,9 @@ export function dress(world: World, models: GLTF[]) {
   bikes.push(...kingBikes());
   bikes.push(...stjCycles());
   bikes.push(...clinicCycles());
-  const racks = new Map<string, PoseRow[]>();
+  const racks = new Map<string, ParkedPose[]>();
   for (const pose of bikes) {
-    const key =
-      Math.round((pose[0] as number) / 85) +
-      "," +
-      Math.round((pose[1] as number) / 85);
+    const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);
     if (!racks.has(key)) racks.set(key, []);
     racks.get(key)!.push(pose);
   }
@@ -452,19 +542,18 @@ export function dress(world: World, models: GLTF[]) {
   world.bikes = [];
   for (const rack of racks.values()) {
     const batch = placeCopies(world, models[0], rack, 1.75);
-    (rack as ParkedPose[]).forEach(
-      ([x, z, angle, size, paint, y = 0.033], index) =>
-        world.bikes.push({
-          size,
-          x,
-          z,
-          angle,
-          y,
-          paint: paint!,
-          kind: "bike",
-          batch,
-          index,
-        }),
+    rack.forEach(([x, z, angle, size, paint, y = 0.033], index) =>
+      world.bikes.push({
+        size,
+        x,
+        z,
+        angle,
+        y,
+        paint: paint!,
+        kind: "bike",
+        batch,
+        index,
+      }),
     );
   }
 
@@ -533,7 +622,7 @@ export function dress(world: World, models: GLTF[]) {
     1.753,
   );
   // Lot B. The west row faces E6 and the south row backs onto the fence.
-  const lot: PoseRow[][] = [[], []];
+  const lot: ParkedPose[][] = [[], []];
   for (const [m, x, z, a, paint] of lotBCars) {
     const { slope, height } = axlePlane(x, z, a);
     lot[m].push([x, z, a, 0.984, paint, height + 0.026, slope]);
@@ -579,9 +668,9 @@ export function dress(world: World, models: GLTF[]) {
   const serviceBays = [
     [207.11, -2.48, 0.017, 0xe5e6e0],
     [207.213, 7.239, PI - 0.031, 0xbfc7cb],
-  ].map(([x, z, a, paint]) => {
+  ].map(([x, z, a, paint]): ParkedPose => {
     const { slope, height } = axlePlane(x, z, a, museumLaneGrade);
-    return [x, z, a, 0.986, paint, height + 0.033, slope] as ParkedPose;
+    return [x, z, a, 0.986, paint, height + 0.033, slope];
   });
   vehicles(world, models[2], serviceBays, 4.76);
   northBays().forEach((p, i) =>
@@ -651,6 +740,7 @@ export function dress(world: World, models: GLTF[]) {
   }
   for (const { type, poses } of cityParking(colors))
     vehicles(world, models[1 + type], poses, 4.62 + type * 0.14);
+  if (spares) spareCars(world, models, variants, colors);
   world.fleet.finish();
   placeCopies(world, models[3], renisonShrubs, 1.425);
   placeCopies(world, models[3], lakeShrubs, 1.299);
@@ -692,7 +782,7 @@ export function dress(world: World, models: GLTF[]) {
     [-4.67, 1.532],
     [-3.844, 1.545],
     [-3.098, 1.437],
-  ].map(([u, v], i) => [
+  ].map(([u, v], i): ParkedPose => [
     ...rampFrame.point(u, v),
     1.67 * i,
     0.82 + (i % 3) * 0.06,
@@ -882,7 +972,7 @@ export function dress(world: World, models: GLTF[]) {
     [-75.7, -68.3, 6, 0.739],
     [109, -191, 8, 0],
   ]) {
-    const beds = [];
+    const beds: ParkedPose[] = [];
     for (let i = 0; i < n; i++)
       beds.push([
         x + i * Math.cos(angle),

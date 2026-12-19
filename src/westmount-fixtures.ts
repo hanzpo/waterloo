@@ -271,7 +271,7 @@ function longfellow(b: Build) {
   for (const [p, side, ang, label] of [
     [west, 1, a + PI, "Longfellow Dr  →"],
     [east, -1, a, "←  Longfellow Dr"],
-  ] as [[number, number], number, number, string][]) {
+  ] satisfies [[number, number], number, number, string][]) {
     const [x, z] = p;
     const [u, v] = frame(x, z, a)(side * 1.49);
     b.tube([x, 5.512, z], [u, 5.711, v], 0.079, metal);

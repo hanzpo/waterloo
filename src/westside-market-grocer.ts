@@ -148,7 +148,7 @@ function front(g: MarketKit) {
     [23.28, 25.61, "two"],
     [26.85, 32.9, "four"],
     [33.96, 36.96, "two"],
-  ] as [number, number, string][]) {
+  ] satisfies [number, number, string][]) {
     glazing(f, l, r, skin);
     f.box(l + 0.015, r - 0.015, 3.66, 3.88, 0, 1.29, shade, 0x373b3c);
   }

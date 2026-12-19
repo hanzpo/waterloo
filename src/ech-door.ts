@@ -1,5 +1,5 @@
 import type { Group } from "three";
-import type { Door } from "./types.ts";
+import type { DoorWith } from "./types.ts";
 import { Build, textures as t } from "./build.ts";
 import { hingedLeaves, pane, pull, exitBar } from "./door-joinery.ts";
 
@@ -13,10 +13,10 @@ const colours: Record<string, number> = {
   fire: 0x903a2e,
   timber: 0xb48558,
 };
-export function echDoor(pivot: Group, d: Door) {
+export function echDoor(pivot: Group, d: DoorWith<"clear" | "paint">) {
   const frame = new Build(Infinity);
-  const paint = colours[d.finish!];
-  const metal = d.internal && d.finish !== "glass" ? 0x464849 : paint;
+  const paint = colours[d.paint];
+  const metal = d.internal && d.paint !== "glass" ? 0x464849 : paint;
   for (const side of [-1, 1])
     frame.box(
       side * (d.clear * 0.5 + 0.027),
@@ -32,7 +32,7 @@ export function echDoor(pivot: Group, d: Door) {
   return hingedLeaves(pivot, d, d, (side: number, w: number) => {
     const b = new Build(Infinity),
       mid = -side * w * 0.5;
-    const glass = d.finish === "glass";
+    const glass = d.paint === "glass";
     const upper = glass ? 2.016 : 1.891;
     const sill = glass ? 0.175 : d.internal ? 0.861 : 1.113;
     const jamb = glass ? 0.085 : 0.146;

@@ -1,4 +1,3 @@
-import type { bridgeportDoors } from "./bridgeport-floor.ts";
 import type { Action } from "./types.ts";
 import type { Walls } from "./motion.ts";
 import { floorWalls } from "./plan.ts";
@@ -17,15 +16,10 @@ export function northlandShops(walls: Walls, actions: Action[]) {
     [lot.king624, 7.87, []],
     [lot.king622, 5.61, [2]],
     [lot.king628, 8.08, [7, 9]],
-  ]) {
-    (plan as number[][]).forEach((a: number[], i: number) => {
-      if (!(openings as number[]).includes(i))
-        under(top as number).add(
-          a,
-          (plan as number[][])[(i + 1) % (plan as number[]).length],
-          0.049,
-          true,
-        );
+  ] satisfies [number[][], number, number[]][]) {
+    plan.forEach((a: number[], i: number) => {
+      if (!openings.includes(i))
+        under(top).add(a, plan[(i + 1) % plan.length], 0.049, true);
     });
   }
   under(7.3).add([56.86, -280.34], [56.86, -269.37], 0.049, true);
@@ -59,16 +53,11 @@ export function northlandShops(walls: Walls, actions: Action[]) {
       const jamb = (side * door.width) / 2;
       add([edge, 0], [jamb, 0], 0.044, true);
       add([edge, 0], [edge, -depth], 0.032, true);
-      if ((door as (typeof bridgeportDoors)[number]).vestibule) {
+      if (door.vestibule) {
+        add([side * 2.95, 0], [side * 2.95, -door.vestibule], 0.042, true);
         add(
-          [side * 2.95, 0],
-          [side * 2.95, -(door as (typeof bridgeportDoors)[number]).vestibule],
-          0.042,
-          true,
-        );
-        add(
-          [side * 2.95, -(door as (typeof bridgeportDoors)[number]).vestibule],
-          [jamb, -(door as (typeof bridgeportDoors)[number]).vestibule],
+          [side * 2.95, -door.vestibule],
+          [jamb, -door.vestibule],
           0.042,
           true,
         );
@@ -89,7 +78,7 @@ export function northlandShops(walls: Walls, actions: Action[]) {
         face: world.angle,
         shop: true,
         store,
-        name: (kind === "order" ? "Order at " : "Shop at ") + store!.name,
+        name: (kind === "order" ? "Order at " : "Shop at ") + store.name,
         reach: 1.92,
       });
     });

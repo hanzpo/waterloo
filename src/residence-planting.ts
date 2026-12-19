@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 // Street tree pairs in the two linear planters, the stair landings and
 // the raised shared lawn. Height is optional, if omitted use the court.
 export const residenceTrees = [
@@ -8,10 +9,7 @@ export const residenceTrees = [
   [625.818, 11.993, 1, 0.276, 0.35, 5.79],
   [633.129, 11.746, 1, 0.254, 2.775, 7.94],
   [642.127, 11.548, 1, 0.226, 1.879, 8.498],
-  [660.533, -26.518, 1, 0.316, 1.141],
-  [679.966, -22.761, 1, 0.351, 2.674],
-  [664.118, 56.28, 0, 0.394, 0.194],
-  [682.023, 54.581, 0, 0.38, 1.244],
+  [665.118, 56.28, 0, 0.394, 0.194],
   [690.398, 11.78, 1, 0.267, 2.16],
   [700.165, 6.418, 1, 0.332, 0.331],
   [704.211, 4.243, 1, 0.245, 1.95],
@@ -22,7 +20,7 @@ export const residenceTrees = [
   [695.032, 29.541, 1, 0.304, 1.549],
   [702.125, 30.262, 0, 0.331, 2.272],
 ];
-export const residenceShrubs = [
+export const residenceShrubs: ParkedPose[] = [
   [617.437, -31.635, 0.714, 5.133],
   [617.513, -29.861, 0.603, 5.133],
   [617.271, -27.954, 0.854, 5.133],

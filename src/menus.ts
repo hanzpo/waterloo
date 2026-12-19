@@ -127,7 +127,7 @@ function editCharacter() {
     (name: string, look: Look) => {
       game.screen = null;
       choose(name, look);
-      remember();
+      void remember();
       resumeLock();
     },
     { editing: true },
@@ -136,7 +136,7 @@ function editCharacter() {
 }
 
 const capital = (choice: string) => choice[0].toUpperCase() + choice.slice(1);
-function settings() {
+export function settings() {
   open("Settings");
   write(`<div class="setting"><span>Graphics</span><b></b></div>
 <div class="levels" role="group" aria-label="Graphics"></div>

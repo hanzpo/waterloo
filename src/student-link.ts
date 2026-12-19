@@ -41,6 +41,6 @@ export function studentLink(b: Build) {
   for (const [x, y, z, a, text] of [
     [36.124, third, -140.684, Math.PI, "Mathematics & Computer    ←"],
     [36.124, third, -148.873, 0, "←    SLC   /   PAC"],
-  ] as [number, number, number, number, string][])
+  ] satisfies [number, number, number, number, string][])
     b.sign(x, y + 2.525, z, 3.395, 0.364, a, text, "#242b31");
 }

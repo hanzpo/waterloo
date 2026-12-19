@@ -1,4 +1,4 @@
-import type { CityTile } from "./types.ts";
+import type { CityTile, TreeSpot, ParkedGroup } from "./types.ts";
 import { axes } from "./plan.ts";
 import { wayID } from "./city-plan.ts";
 
@@ -44,7 +44,7 @@ export function midtownHospitalLot(x: number, z: number) {
   return r < -11.95 && r > -125 && s > -56 && s < 179;
 }
 
-export function midtownPlanting(spots: number[][], limit: number) {
+export function midtownPlanting(spots: TreeSpot[], limit: number) {
   for (const [r, s, size] of [
     [-91, 133, 1.03],
     [-85, 149, 1.08],
@@ -71,7 +71,10 @@ export const hospitalRows = [
 ];
 
 export function midtownParking(colors: number[]) {
-  const batches = [0, 1].map((type) => ({ type, poses: [] as number[][] }));
+  const batches = [0, 1].map((type): ParkedGroup => ({
+    type,
+    poses: [],
+  }));
   let seed = 835;
   const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   for (const [r, s, dx, dz, count] of hospitalRows) {

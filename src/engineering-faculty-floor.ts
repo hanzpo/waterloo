@@ -286,6 +286,7 @@ export function facultyLabel(u: number, v: number) {
   if (x > 71.644 && z < 15.522) return "E7 · South offices · 7851";
   if (x > 42.709 && z > 14.57) return "E7 · South corridor · 7849";
   if (x > 27.066 && x < 42.71) return "E7 · Faculty lobby · 7822";
+  return undefined;
 }
 
 export function facultyWalls(floor: Walls) {

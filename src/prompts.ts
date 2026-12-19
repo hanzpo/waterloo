@@ -7,12 +7,21 @@ import { dweLocation } from "./dwe-floor.ts";
 import { feed } from "./encounters.ts";
 import { atFence, startBend, startCut, startSqueeze } from "./fence-work.ts";
 import { activity, boards, game, p } from "./game.ts";
+import { gigOffer } from "./gig-work.ts";
 import { iconActions } from "./icon-actions.ts";
+import { lotOffer } from "./lot-actions.ts";
 import { readerAt, tapCard } from "./ion-fare.ts";
 import { fenceBayAt } from "./lot-fence.ts";
 import { study } from "./my-account.ts";
 import { takeSaw } from "./my-items.ts";
-import { drive, getOut, ride, steal, stealTraffic } from "./my-vehicle.ts";
+import {
+  drive,
+  getOut,
+  ride,
+  steal,
+  stealTown,
+  stealTraffic,
+} from "./my-vehicle.ts";
 import { $, plain } from "./page.ts";
 import { button, close, open, panel } from "./panel.ts";
 import { distance } from "./places.ts";
@@ -66,6 +75,7 @@ function seatOffer(): Answer {
       ? none
       : { name: "Stand up", run: () => leaveSeat(p) };
   if (seatNear(p)) return { name: "Sit down", run: () => takeSeat(p) };
+  return undefined;
 }
 
 function readerOffer(): Answer {
@@ -76,6 +86,7 @@ function readerOffer(): Answer {
       name: "Tap WatCard",
       run: () => (gate ? game.athletics.tap(p, gate) : tapCard(p, reader)),
     };
+  return undefined;
 }
 
 // Davis has two stops. Other buildings use the floor chooser.
@@ -94,6 +105,7 @@ function liftOffer(): Answer {
       name: "Use elevator",
       run: () => lift.call(p, open, button, close, tone),
     };
+  return undefined;
 }
 
 function fenceOffer(): Answer {
@@ -111,11 +123,12 @@ function fenceOffer(): Answer {
   if (holding(p)) return;
   bay = fenceBayAt(p.x, p.z, 1.1, (b) => b.kind === "steel");
   if (!bay) return;
-  if (!bay.bent) return { name: "Bend bars", run: () => startBend(bay!) };
+  if (!bay.bent) return { name: "Bend bars", run: () => startBend(bay) };
   const [ax, az] = bay.a,
     [cx, cz] = bay.c;
   if (Math.hypot(p.x - (ax + cx) / 2, p.z - (az + cz) / 2) < 1.3)
-    return { name: "Squeeze through", run: () => startSqueeze(bay!) };
+    return { name: "Squeeze through", run: () => startSqueeze(bay) };
+  return undefined;
 }
 
 function doorOffer(): Answer {
@@ -129,6 +142,7 @@ function doorOffer(): Answer {
         if (key) game.network.openDoor(key);
       },
     };
+  return undefined;
 }
 
 // The point of these buildings works only from inside its own room.
@@ -160,7 +174,7 @@ function visit(zone: Action) {
   else if (zone.balance) showBalance();
   else if (zone.building === "LZ") orderShawarma();
   else if (zone.store) visitStore(zone.store);
-  else study(zone.building!);
+  else void study(zone.building!);
 }
 function deskOffer(): Answer {
   let best: Action | undefined,
@@ -172,6 +186,7 @@ function deskOffer(): Answer {
     closest = away;
   }
   if (best) return { name: best.name, run: () => visit(best) };
+  return undefined;
 }
 
 function vehicleOffer(): Answer {
@@ -182,6 +197,9 @@ function vehicleOffer(): Answer {
   const parked = traffic.parked(p, world.walls);
   if (parked)
     return { name: "Steal " + parked.label, run: () => stealTraffic(parked) };
+  const stopped = game.early("town")?.stopped(p);
+  if (stopped)
+    return { name: "Steal " + stopped.label, run: () => stealTown(stopped) };
   const taken = fleet.held(p);
   if (taken) return { name: "Steal " + taken.label, run: () => steal(taken) };
   if (p.speed > 3 || p.air || p.hop || p.down) return;
@@ -222,9 +240,9 @@ function choose(): Answer {
   offer = liftOffer();
   if (offer) return offer;
   if (now === "board") return boardExit();
-  offer = fenceOffer();
+  offer = gigOffer() ?? fenceOffer();
   if (offer !== undefined) return offer;
-  return doorOffer() ?? icon() ?? deskOffer() ?? vehicleOffer();
+  return doorOffer() ?? icon() ?? deskOffer() ?? lotOffer() ?? vehicleOffer();
 }
 
 const waveIcon =
@@ -235,6 +253,7 @@ const shortNames: Record<string, string> = {
   Take: "Rest",
   Work: "Study",
   Pick: "Pick up",
+  Hand: "Give",
 };
 function shortName(label: string) {
   const [verb] = label.split(" ");

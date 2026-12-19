@@ -2,7 +2,8 @@ import type { Group } from "three";
 import type { DoorFrame, DoorLeaf } from "./door-motion.ts";
 import type { Glass } from "./doors-framed.ts";
 import type { World } from "./world.ts";
-import type { Door } from "./types.ts";
+import type { Door, DoorWith } from "./types.ts";
+import { need } from "./door-fields.ts";
 import * as T from "three";
 import { aluminiumEntrance } from "./aluminium-entrance.ts";
 import { museumDoor } from "./brh-door.ts";
@@ -41,59 +42,90 @@ import { studentEntrance } from "./student-entrances.ts";
 // Hangs the leaves of a doorway on its pivot.
 type Maker = (pivot: Group, d: Door, glass: Glass) => DoorLeaf[];
 
-const pacKinds: Record<string, Maker> = {
-  squash: squashEntrance,
-  pool: poolEntrance,
-};
+// A maker that reads fields not every door has.
+function needs<K extends keyof Door>(
+  make: (pivot: Group, d: DoorWith<NoInfer<K>>, glass: Glass) => DoorLeaf[],
+  ...keys: K[]
+): Maker {
+  return (pivot, d, glass) => make(pivot, need(d, ...keys), glass);
+}
+
+const science = needs(scienceEntrance, "clear");
+const icefield = needs(icefieldDoors, "clear", "banks", "post");
+const park = needs(parkDoor, "clear");
+const earth = needs(earthEntrance, "clear");
+const math = needs(mathEntrance, "name");
+const aluminium = needs(aluminiumEntrance, "clear");
 // Buildings with doors of one make, whatever the kind.
 const buildings: Record<string, Maker> = {
-  MC: mathEntrance,
-  CLV: lakeDoor,
-  REN: renisonDoor,
-  CIF: icefieldDoors,
-  OPT: icefieldDoors,
-  BRH: museumDoor,
-  SH: parkDoor,
-  FARM: parkDoor,
+  MC: math,
+  CLV: needs(lakeDoor, "clear"),
+  REN: needs(renisonDoor, "clear", "hardware"),
+  CIF: icefield,
+  OPT: icefield,
+  BRH: needs(museumDoor, "clear"),
+  SH: park,
+  FARM: park,
   CGR: grebelDoors,
   HS: clinicSliders,
   PI: clinicSliders,
-  ECH: echDoor,
-  PHY: physicsDoor,
-  ESC: earthEntrance,
-  EIT: earthEntrance,
-  EV3: ev3Entrance,
-  EV1: (pivot, d) => (d.vestibule ? ev1Vestibule : scienceEntrance)(pivot, d),
-  PAC: (pivot, d, glass) => (pacKinds[d.kind!] ?? pacEntrance)(pivot, d, glass),
-  SLC: studentEntrance,
+  ECH: needs(echDoor, "clear", "paint"),
+  PHY: needs(physicsDoor, "clear"),
+  ESC: earth,
+  EIT: earth,
+  EV3: needs(ev3Entrance, "clear"),
+  EV1: needs(
+    (pivot, d) => (d.vestibule ? ev1Vestibule : scienceEntrance)(pivot, d),
+    "clear",
+  ),
+  PAC: (pivot, d) =>
+    d.kind === "squash"
+      ? squashEntrance(pivot, need(d, "clear", "swing"))
+      : d.kind === "pool"
+        ? poolEntrance(pivot, d)
+        : pacEntrance(pivot, need(d, "clear")),
+  SLC: needs(studentEntrance, "clear"),
 };
 for (const id of "PAS M3 ML NH EV2 STC B2 B1 QNC AHS LHI BMH".split(" "))
-  buildings[id] = scienceEntrance;
+  buildings[id] = science;
 
 // The other doorways. The first rule that fits gives the maker.
-const rules: [fits: (d: Door) => unknown, make: Maker][] = [
-  [(d) => d.kind === "tunnel", tunnelPair],
-  [(d) => d.kind === "slide" && d.building.startsWith("ICON-"), windLobby],
+const rules: [fits: (d: Door, building: string) => unknown, make: Maker][] = [
+  [(d) => d.kind === "tunnel", needs(tunnelPair, "clear")],
+  [
+    (d, building) => d.kind === "slide" && building.startsWith("ICON-"),
+    windLobby,
+  ],
   [
     (d) => d.kind === "shop",
-    (pivot, d, { shop }) => shopEntrance(pivot, d, shop),
+    needs((pivot, d, { shop }) => shopEntrance(pivot, d, shop), "building"),
   ],
-  [(d) => d.building === "DC" && d.kind === "theatre", theatreDoors],
   [
-    (d) => d.building === "DC" && (d.kind === "study" || d.library),
-    libraryDoors,
+    (d, building) => building === "DC" && d.kind === "theatre",
+    needs(theatreDoors, "clear", "swing", "name"),
   ],
-  [(d) => d.kind === "slide" && d.vestibule, davisSliders],
-  [(d) => d.building === "DC", galleryDoors],
-  [(d) => d.building === "LIB", porterDoors],
-  [(d) => d.kind === "engineering-room", engineeringRoomDoor],
+  [
+    (d, building) => building === "DC" && (d.kind === "study" || d.library),
+    needs(libraryDoors, "clear", "swing"),
+  ],
+  [(d) => d.kind === "slide" && d.vestibule, needs(davisSliders, "vestibule")],
+  [(_, building) => building === "DC", needs(galleryDoors, "clear", "swing")],
+  [(_, building) => building === "LIB", porterDoors],
+  [
+    (d) => d.kind === "engineering-room",
+    needs(engineeringRoomDoor, "clear", "swing", "name"),
+  ],
 ];
+const framed = needs(framedDoors, "building");
 
 function makerOf(d: Door): Maker {
-  if (d.kind === "aluminium") return aluminiumEntrance;
-  if (!d.building) return mathEntrance;
+  if (d.kind === "aluminium") return aluminium;
+  const { building } = d;
+  if (!building) return math;
   return (
-    buildings[d.building] ?? rules.find(([fits]) => fits(d))?.[1] ?? framedDoors
+    buildings[building] ??
+    rules.find(([fits]) => fits(d, building))?.[1] ??
+    framed
   );
 }
 

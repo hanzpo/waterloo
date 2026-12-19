@@ -20,9 +20,7 @@ import { onPlan } from "./plan.ts";
 const [first, second] = levels;
 const nearby = (x: number, z: number) =>
   x >= 470 && x <= 566 && z >= -422 && z <= -326;
-const stairs = climbs.map(([a, b, w, n]) =>
-  flight(a as number[], b as number[], w as number, n as number),
-);
+const stairs = climbs.map(([a, b, w, n]) => flight(a, b, w, n));
 export const ec1Doors = entries.map(([key, u, v, y, angle, width, finish]) => {
   const [x, z] = ec1Point(u, v);
   const internal = finish !== "glass" && finish !== "exit";
@@ -59,11 +57,7 @@ function floor(u: number, v: number, h: number) {
   const step = stairHeight(stairs, [], u, v, h, 0.72);
   if (step !== undefined) return step;
   for (const [polygon, y] of landings)
-    if (
-      Math.abs((y as number) - h) < 0.72 &&
-      onPlan(u, v, polygon as number[][])
-    )
-      return y as number;
+    if (Math.abs(y - h) < 0.72 && onPlan(u, v, polygon)) return y;
   return h > (first + second) / 2 && !holes.some((p) => onPlan(u, v, p))
     ? second
     : first;

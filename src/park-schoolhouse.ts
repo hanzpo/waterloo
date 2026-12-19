@@ -29,6 +29,7 @@ export function schoolCeiling(x: number, z: number) {
   const [u, v] = local(x, z);
   if (Math.abs(u) < 2.86 && Math.abs(v) < 3.82)
     return floor + (v > 3.34 ? 1.989 : 2.13);
+  return undefined;
 }
 
 const rows = [-1.42, -0.32, 0.78, 1.88];

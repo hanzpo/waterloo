@@ -72,7 +72,7 @@ function panels(g: CanvasRenderingContext2D) {
     ["Staff only", 344, 374, 344, 76],
     ["▲   1   ▼", 344, 450, 171, 62],
     ["▲   2   ▼", 515, 450, 173, 62],
-  ] as [string, number, number, number, number][]) {
+  ] satisfies [string, number, number, number, number][]) {
     paint(x + 6, y + 6, w - 12, 3, gold);
     text(s, x + w / 2, y + 0.542 * h, w * 0.85, h * 0.47);
   }
@@ -224,11 +224,11 @@ export function clinicFinish(
   }
   const tint = (
     material: MeshStandardMaterial,
-    color: number[],
+    color: [number, number, number],
     strength: number,
   ) => {
     const surface = material.clone();
-    surface.color.setRGB(...(color as [number, number, number]));
+    surface.color.setRGB(...color);
     if (surface.normalMap) surface.normalScale.setScalar(strength);
     mesh.material = surface;
   };

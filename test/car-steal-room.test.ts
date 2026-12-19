@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { canSteal, validSnapshot, validSteal } from "../src/session.ts";
 import bays from "../src/parking-bays.json" with { type: "json" };
+import { spareCount } from "../src/spare-cars.ts";
 
 const foot: PlayerState = ["world", 10, 10, 0, 0, 0, 0, 0, 0, 0, 0];
 const driving = (x: number, speed: number): PlayerState => [
@@ -36,7 +37,7 @@ test("Driving and transfers cover the whole registered fleet", () => {
     assert.ok(validSteal(["steal", id], foot));
     assert.ok(canSteal(foot, driver, id));
   }
-  for (const id of [-1, 0.5, bays.length]) {
+  for (const id of [-1, 0.5, bays.length + spareCount]) {
     driver[11] = id;
     assert.ok(!validSnapshot(driver));
     assert.ok(!validSteal(["steal", id], foot));

@@ -97,8 +97,8 @@ function walks(m: FrontageMesh, path: GroundSheet) {
       [35.72, -2.17],
       [27.5, -2.17],
     ],
-  ]) {
-    const f = m.face(point(...(a as [number])), point(...(b as [number])));
+  ] satisfies [number, number][][]) {
+    const f = m.face(point(...a), point(...b));
     f.bays(0, f.length, 0, 1.86, Math.ceil(f.length / 4), 1, "timber");
     f.stop(0, f.length, 0, 0.05, -0.2, 1.86);
   }

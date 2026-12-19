@@ -1,7 +1,8 @@
+import type { ParkedPose } from "./types.ts";
 // Parallel parking is on the west curb. Leave the southbound bus stop
 // beside the square and the northbound turn lane at Erb unobstructed.
 export function kingBays() {
-  const bays = [[] as number[][], []];
+  const bays: ParkedPose[][] = [[], []];
   const a = (14 * Math.PI) / 180;
   const c = Math.cos(a),
     s = Math.sin(a);
@@ -39,7 +40,7 @@ export function kingBays() {
 
 // The high clipped hedge protects the tight curve at King. A lower
 // strip on the plaza side follows the back of the platform approach.
-export function spurShrubs() {
+export function spurShrubs(): ParkedPose[] {
   const poses = [
     [1223.36, 1453.82, 0.94],
     [1224.54, 1454.14, 1.05],

@@ -18,7 +18,7 @@ import { plazaFixtures } from "./plaza-fixtures.ts";
 function rim(b: Build, edge: number[][], side = -1, closed = false) {
   const submit = curbRun(b, side < 0);
   const path = closed ? [edge.at(-1)!, ...edge, edge[0], edge[1]] : edge;
-  const backs = offsetLine(path!, side * 0.159);
+  const backs = offsetLine(path, side * 0.159);
   const lift = (p: number[], h: number) => [
     p[0],
     eastGrade(...(p as [number, number]))! + h,
@@ -69,8 +69,8 @@ function rim(b: Build, edge: number[][], side = -1, closed = false) {
     submit(faces);
   }
   for (let i = closed ? 2 : 1; i < path.length - (closed ? 1 : 0); i++) {
-    const a = path[i - 1]!,
-      c = path[i]!;
+    const a = path[i - 1],
+      c = path[i];
     panel(a, c, backs[i - 1], backs[i], a[2] ?? 0.128, c[2] ?? 0.128);
   }
 }
@@ -494,7 +494,7 @@ function pavementAtlas(p: ReturnType<typeof ringPaving>) {
       [60, "#807867"],
       [54, "#423f37"],
       [50, "#72695b"],
-    ] as [number, string][]) {
+    ] satisfies [number, string][]) {
       g.fillStyle = c;
       g.beginPath();
       g.arc(192, 64, r, 0, Math.PI * 2);

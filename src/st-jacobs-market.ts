@@ -866,7 +866,7 @@ function peddlersVillage(m: FrontageMesh, block: number[]) {
   for (const [f, start, finish] of [
     [north, w - wing, w],
     [south, wing, 0],
-  ] as [Frontage, number, number][]) {
+  ] satisfies [Frontage, number, number][]) {
     const a = f.point(start),
       b = f.point(finish);
     const u = start < finish ? a : b,
@@ -961,22 +961,13 @@ function peddlersVillage(m: FrontageMesh, block: number[]) {
     plant.box(x, x + 2.27, 3.71, 5.23, 0, 3.07, "grille", "metal", true);
 }
 
-const blocks = {
-  "3_-11": [3331878743, peddlersVillage, "Peddler’s Village"] as [
-    number,
-    (m: FrontageMesh, block: number[]) => void,
-    string,
-  ],
-  "2_-12": [2735050947, marketTent, "Market Tent"] as [
-    number,
-    (m: FrontageMesh) => void,
-    string,
-  ],
-  "2_-11": [2928370375, hall, "Market Building"] as [
-    number,
-    (m: FrontageMesh) => void,
-    string,
-  ],
+const blocks: Record<
+  string,
+  [number, (m: FrontageMesh, block: number[]) => void, string]
+> = {
+  "3_-11": [3331878743, peddlersVillage, "Peddler’s Village"],
+  "2_-12": [2735050947, marketTent, "Market Tent"],
+  "2_-11": [2928370375, hall, "Market Building"],
 };
 
 export function stJacobsMarket(
@@ -988,7 +979,7 @@ export function stJacobsMarket(
   road: GroundSheet,
   path: GroundSheet,
 ) {
-  const section = blocks[key as keyof typeof blocks];
+  const section = blocks[key];
   if (!section) return data;
   const [id, build, name] = section;
   const block = data.b.find((row) => wayID(row) === id);
@@ -1009,6 +1000,6 @@ export function stJacobsMarket(
   mesh.rotation.y = -0.613;
   mesh.position.set(1198.65, 0, -4355.85);
   for (const [x, z, u, v, ...range] of walls)
-    edges.push([...world(x, z), ...world(u, v), ...range] as Edge);
+    edges.push([...world(x, z), ...world(u, v), ...range] satisfies Edge);
   return { ...data, b: data.b.filter((row) => row !== block) };
 }

@@ -54,7 +54,7 @@ function gable(m: ShoppingKit, f: Frontage, mid: number, depth: number) {
 }
 
 function bank(m: ShoppingKit) {
-  const ring = [
+  const ring: [number, number][] = [
     [-93.69, 93.65],
     [-93.69, 104.1],
     [-90.03, 107.72],
@@ -64,15 +64,12 @@ function bank(m: ShoppingKit) {
   ];
   for (let i = 0; i < ring.length; i++) {
     if (i === 3) continue;
-    const f = m.face(
-      ...(ring[i] as [number, number]),
-      ...(ring[(i + 1) % ring.length] as [number, number]),
-    );
+    const f = m.face(...ring[i], ...ring[(i + 1) % ring.length]);
     f.bays(0, f.length, 0, 4.32, Math.ceil(f.length / 6.1), 1, "brick");
     f.stop(0, f.length);
     f.panel(0, f.length, 4.32, 4.54, "stone");
   }
-  const inner = [
+  const inner: [number, number][] = [
     [-91.99, 94.33],
     [-91.99, 103.46],
     [-89.33, 106.02],
@@ -83,10 +80,10 @@ function bank(m: ShoppingKit) {
   for (let i = 0; i < ring.length; i++) {
     const j = (i + 1) % ring.length;
     m.quad(
-      point(...(ring[i] as [number])),
-      point(...(ring[j] as [number])),
-      point(...(inner[j] as [number])),
-      point(...(inner[i] as [number])),
+      point(...ring[i]),
+      point(...ring[j]),
+      point(...inner[j]),
+      point(...inner[i]),
       4.54,
       5.43,
       "shingle",
@@ -156,17 +153,14 @@ function serviceStation(m: ShoppingKit) {
   m.mechanical(8.89, 105.2, 4.07, 3.29, 5.08, 0.89);
   m.mechanical(8.89, 114.97, 4.07, 2.47, 5.08, 0.89);
 
-  const canopy = [
+  const canopy: [number, number][] = [
     [28.52, 102.93],
     [28.52, 121.45],
     [39.75, 121.45],
     [39.75, 102.93],
   ];
   for (let i = 0; i < 4; i++) {
-    const e = m.face(
-      ...(canopy[i] as [number, number]),
-      ...(canopy[(i + 1) % 4] as [number, number]),
-    );
+    const e = m.face(...canopy[i], ...canopy[(i + 1) % 4]);
     e.panel(0, e.length, 4.39, 4.57, 0xc41e20);
     e.panel(0, e.length, 4.57, 5.19, "white");
     e.panel(0, e.length, 5.19, 5.43, 0xcd2526);

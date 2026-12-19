@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { ringPaving } from "./ring-paving.ts";
 import {
@@ -43,7 +44,7 @@ export const columbiaTrees = [
 ];
 
 export function columbiaShrubs() {
-  const shrubs = [];
+  const shrubs: ParkedPose[] = [];
   for (const [x, z, x1, z1, n, scale] of [
     ...hubHedges,
     ...albertHedges,
@@ -288,7 +289,7 @@ export function columbiaBays() {
     [1, 654.78, -485.19, -Math.PI / 2, 0x443534],
     [0, 654.65, -479.67, Math.PI / 2, 0x606465],
     [1, 642.44, -471.68, Math.PI / 2, 0x8d4031],
-  ])
-    parkOnSlope(parked, ...(row as [number, number, number, number, number]));
+  ] satisfies [number, number, number, number, number][])
+    parkOnSlope(parked, ...row);
   return parked;
 }

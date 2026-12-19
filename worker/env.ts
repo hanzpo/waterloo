@@ -7,6 +7,7 @@ import type { Admin, CampusRoom, Profile } from "./index.ts";
 
 export interface Env {
   DEV_EMAIL?: string;
+  CHEAT?: string;
 }
 
 type Remote<T> = {

@@ -1,3 +1,4 @@
+import type { Point } from "./types.ts";
 import type { CityTile, Edge } from "./types.ts";
 import type { Object3D } from "three";
 import type { FrontageMesh } from "./king-student-mesh.ts";
@@ -50,14 +51,8 @@ const { x, z, angle, base, point } = memorial;
 let material: MeshStandardMaterial;
 
 function parts(mesh: FrontageMesh, edges: Edge[]) {
-  function stop(a: number[], b: number[], h = 14, r = 0.04) {
-    edges.push([
-      ...point(...(a as [number])),
-      ...point(...(b as [number])),
-      r,
-      base - 2,
-      base + h,
-    ]);
+  function stop(a: Point, b: Point, h = 14, r = 0.04) {
+    edges.push([...point(...a), ...point(...b), r, base - 2, base + h]);
   }
   function wall(
     a: number[],
@@ -84,8 +79,8 @@ function parts(mesh: FrontageMesh, edges: Edge[]) {
       );
   }
   function side(
-    a: number[],
-    b: number[],
+    a: Point,
+    b: Point,
     h: number,
     skin: string | number = "base",
     y = -1.48,

@@ -1,7 +1,6 @@
 import type { RunRoom } from "./mc-room.ts";
 import type { Walls } from "./motion.ts";
-import type { Frame } from "./plan.ts";
-import type { steppedFourth } from "./mc-four-floor.ts";
+import type { FourthRoom } from "./mc-four-floor.ts";
 import type { World } from "./world.ts";
 import { MeshStandardMaterial } from "three";
 import { Build, canvas, textures as t } from "./build.ts";
@@ -43,8 +42,8 @@ function tiers(b: Build, r: RunRoom) {
   let base = 0;
   for (const [i, z] of r.breaks.entries()) {
     const next = r.breaks[i + 1] ?? r.depth;
-    const top = base + r.rise!;
-    b.box(0, base + r.rise! / 2, z + 0.011, r.width, r.rise!, 0.022, 0x736e65);
+    const top = base + r.rise;
+    b.box(0, base + r.rise / 2, z + 0.011, r.width, r.rise, 0.022, 0x736e65);
     let outline: number[][] = plate(-edge, edge, z, next);
     if (i === r.breaks.length - 1) {
       // Both back doors are set into the last tier. The three-step
@@ -203,21 +202,7 @@ function demonstration(b: Build, x: number, z: number) {
     b.box(x + side * 0.719, 0.035, z, 0.081, 0.06, 0.642, black);
   }
 }
-function fixtures(
-  b: Build,
-  r:
-    | {
-        number: string;
-        y: number;
-        frame: Frame;
-        width: number;
-        depth: number;
-        loose: boolean;
-        lights: number[][];
-        runs: number[][];
-      }
-    | (typeof steppedFourth)[number],
-) {
+function fixtures(b: Build, r: FourthRoom) {
   for (const x of r.lights[0])
     for (const z of r.lights[1]) {
       b.box(x, 3.081, z, 0.613, 0.055, 1.218, 0x96948e);
@@ -245,21 +230,7 @@ function fixtures(
     }
   }
 }
-function writingEnd(
-  b: Build,
-  r:
-    | {
-        number: string;
-        y: number;
-        frame: Frame;
-        width: number;
-        depth: number;
-        loose: boolean;
-        lights: number[][];
-        runs: number[][];
-      }
-    | (typeof steppedFourth)[number],
-) {
+function writingEnd(b: Build, r: FourthRoom) {
   switch (r.number) {
     case "4021":
       induction(b);

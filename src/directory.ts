@@ -1135,7 +1135,7 @@ const slc = [
       { title: "Granola bar", cost: 4 },
       { title: "Soda", cost: 2.5 },
       { title: "Bread for the geese", cost: 3, bread: 8 },
-    ] as [
+    ] satisfies [
       { title: string; cost: number },
       { title: string; cost: number },
       { title: string; cost: number; bread: number },
@@ -1296,7 +1296,7 @@ export const outlets = {
   MC: [
     cafe("Math C&D", "412437", "ffa2cc", "Chocolate donut", "MathSoc"),
     { ...gear, name: "W Store Essentials" },
-  ] as [
+  ] satisfies [
     ReturnType<typeof shop>,
     {
       name: string;
@@ -1458,3 +1458,69 @@ export const outlets = {
     oven("Bakeshop", "8c6525", "fff8df", "Blueberry muffin", "Cinnamon bun"),
   ],
 };
+
+// Honk Motors sells one of each kind of car in the game.
+export const carLot = [
+  { kind: "sedan", title: "Sedan", cost: 28000, paint: 0x697378 },
+  { kind: "suv", title: "SUV", cost: 42000, paint: 0x233b53 },
+  { kind: "electric", title: "Electric sedan", cost: 55000, paint: 0x9e1723 },
+  { kind: "sport", title: "Sport sedan", cost: 62000, paint: 0x154794 },
+  { kind: "supercar", title: "Supercar", cost: 330000, paint: 0xf5ac0a },
+];
+
+export const carPaints = [
+  { name: "Arctic white", colour: 0xe9eae6 },
+  { name: "Silver", colour: 0xaeb4b8 },
+  { name: "Graphite", colour: 0x3c4146 },
+  { name: "Black", colour: 0x0f1113 },
+  { name: "Racing red", colour: 0x9e1723 },
+  { name: "Orange", colour: 0xd4541a },
+  { name: "Sunburst yellow", colour: 0xf5ac0a },
+  { name: "Racing green", colour: 0x1f3d2b },
+  { name: "Royal blue", colour: 0x154794 },
+  { name: "Navy", colour: 0x1b2d4f },
+  { name: "Plum", colour: 0x4a2440 },
+  { name: "Sand", colour: 0xb9a582 },
+];
+// Each car keeps one choice for each part. The first choice is the factory
+// part and costs nothing.
+export const carMods = [
+  {
+    part: "paint",
+    title: "Paint",
+    options: [
+      { name: "Factory", cost: 0 },
+      ...carPaints.map(({ name }) => ({ name, cost: 1500 })),
+    ],
+  },
+  {
+    part: "wheels",
+    title: "Wheels",
+    options: [
+      { name: "Factory", cost: 0 },
+      { name: "Gloss black", cost: 2400 },
+      { name: "Gunmetal", cost: 2400 },
+      { name: "Bronze", cost: 3200 },
+      { name: "Chrome", cost: 4800 },
+    ],
+  },
+  {
+    part: "tint",
+    title: "Window tint",
+    options: [
+      { name: "None", cost: 0 },
+      { name: "Light", cost: 500 },
+      { name: "Dark", cost: 800 },
+      { name: "Limo", cost: 1200 },
+    ],
+  },
+  {
+    part: "engine",
+    title: "Engine",
+    options: [
+      { name: "Stock", cost: 0 },
+      { name: "Stage 1", cost: 9000 },
+      { name: "Stage 2", cost: 22000 },
+    ],
+  },
+];

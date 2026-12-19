@@ -62,7 +62,7 @@ function posting(
         [418, 134, -0.113, "#f9f5ef", "#a6422d", ["POSTER", "Session"]],
         [650, 100, 0.02, "#d7e8ef", "#134985", ["SCISOC", "Get involved"]],
         [843, 104, -0.05, "#eeeeec", "#252832", ["SCIENCE", "Workshops"]],
-      ] as [number, number, number, string, string, string[]][]) {
+      ] satisfies [number, number, number, string, string, string[]][]) {
         ctx.save();
         ctx.translate(u, v);
         ctx.rotate(angle);

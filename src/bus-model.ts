@@ -1,6 +1,6 @@
 import type { Shift } from "./bus-crush.ts";
 import type { BusDent } from "./road-types.ts";
-import type { Driving, SceneMesh } from "./types.ts";
+import type { SceneMesh } from "./types.ts";
 import type { actorLibrary } from "./actor-library.ts";
 import {
   DynamicDrawUsage,
@@ -37,7 +37,7 @@ function operator(
 ) {
   const look = appearance(index ? 0 : 2, 2, 0);
   const state = new Player();
-  state.seated = "driver" as Driving;
+  state.seated = "driver";
   state.carLayout = "lfs";
   state.seatBlend = 1;
   const pivot = new Group();

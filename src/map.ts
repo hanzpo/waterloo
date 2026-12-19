@@ -5,6 +5,8 @@ import type { Player } from "./motion.ts";
 import type { Friend } from "./multiplayer.ts";
 import type { Action, Campus, Destination } from "./types.ts";
 import type { parkChart } from "./waterloo-park.ts";
+import { lotIcon, ownedSpots } from "./lots.ts";
+import { funds } from "./my-account.ts";
 import "./atlas.css";
 import { atlasLabels } from "./atlas-labels.ts";
 import { drawBusRoute } from "./bus-map.ts";
@@ -16,6 +18,7 @@ import { parkStops, streetStops } from "./map-view.ts";
 import { byId, counterAction, distance, iconTowers, places } from "./places.ts";
 import { campus } from "./session.ts";
 import { scooterGrid } from "./vehicle-grid.ts";
+import { carIcon, carsOut } from "./own-cars.ts";
 
 export type City = ReturnType<typeof city>;
 const radarScale = 1.44,
@@ -29,7 +32,7 @@ function listPlaces(actions: Action[]): MapPlace[] {
       return {
         ...host,
         ...(zone && { x: zone.x, y: zone.y, z: zone.z }),
-        name: store!.name,
+        name: store.name,
         host,
         counter,
       };
@@ -54,6 +57,8 @@ function directions(target: MapPlace, player: Player, yaw: number) {
 const reached = (target: MapPlace, player: Player) =>
   distance(target, player) < 5 &&
   Math.abs((target.y ?? player.y) - player.y) <= 1.85;
+
+const ownedLots = () => ownedSpots(Object.keys(funds.held?.lots ?? {}));
 
 export function maps({
   data,
@@ -119,6 +124,21 @@ export function maps({
       player,
       peers,
     });
+    for (const lot of ownedLots()) {
+      g.save();
+      g.translate(lot.x, lot.z);
+      g.scale(ratio / scale, ratio / scale);
+      lotIcon(g, 22, lot.kind);
+      g.restore();
+    }
+    for (const car of carsOut(player.car)) {
+      g.save();
+      g.translate(car.x, car.z);
+      g.rotate(-car.angle);
+      g.scale(ratio / scale, ratio / scale);
+      carIcon(g, 22);
+      g.restore();
+    }
     g.restore();
   }
 
@@ -160,6 +180,15 @@ export function maps({
       if (p && (p.store || p.host)) place(p);
     for (const s of scooterGrid.near({ x, z }, radius))
       if (s !== player.board) marker(s, "●", "#a6ed45", 22);
+    for (const lot of ownedLots())
+      if (Math.abs(lot.x - x) < radius && Math.abs(lot.z - z) < radius) {
+        g.save();
+        g.translate(lot.x, lot.z);
+        g.rotate(-yaw);
+        g.scale(1 / radarScale, 1 / radarScale);
+        lotIcon(g, 21, lot.kind);
+        g.restore();
+      }
     if (target?.pin) marker(target, "◆", gold, 24);
     for (const friend of peers.values())
       if (friend.zone === campus) marker(friend, "◆", "#57ede2", 24);
@@ -168,6 +197,34 @@ export function maps({
     g.scale(1 / radarScale, 1 / radarScale);
     playerArrow(g, [18, 13, 7], { ink: "#141618", width: 5, fill: "#ffca0b" });
     g.restore();
+    // The player's car stays on the edge when it is out of range.
+    const edge = Math.min(w, h) / 2 - 16,
+      c = Math.cos(yaw),
+      s = Math.sin(yaw);
+    for (const car of carsOut(player.car)) {
+      const dx = (car.x - x) * radarScale,
+        dz = (car.z - z) * radarScale;
+      let u = dx * c - dz * s,
+        v = dx * s + dz * c;
+      const d = Math.hypot(u, v);
+      if (d > edge) {
+        u *= edge / d;
+        v *= edge / d;
+      }
+      g.save();
+      g.translate(w / 2 + u, h / 2 + v);
+      g.rotate(yaw - car.angle);
+      carIcon(g, 24);
+      g.restore();
+    }
+  }
+
+  // Guides the player to a place that another menu chose.
+  function guide(place: MapPlace) {
+    target = place;
+  }
+  function endGig() {
+    if (target?.quiet) target = null;
   }
 
   function tick(yaw: number) {
@@ -175,7 +232,7 @@ export function maps({
     arrow.hidden = !target;
     if (!target) return;
     arrow.textContent = directions(target, player, yaw);
-    if (!reached(target, player)) return;
+    if (target.quiet || !reached(target, player)) return;
     notify("Reached " + target.name);
     target = null;
   }
@@ -203,5 +260,5 @@ export function maps({
       },
     });
   }
-  return { tick, open };
+  return { tick, open, guide, endGig, directory };
 }

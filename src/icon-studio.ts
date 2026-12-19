@@ -59,7 +59,7 @@ function stairs(b: Deck) {
   for (const [p, w] of [
     [f, s.top - s.landing],
     [g, s.front - s.edge],
-  ] as [Fitting, number][]) {
+  ] satisfies [Fitting, number][]) {
     p.box(0, s.rise + 1.149, 0, w, 0.051, 0.041, nickel, t.zinc);
     p.glass(0, s.rise + 0.554, 0, w - 0.02, 1.092);
   }

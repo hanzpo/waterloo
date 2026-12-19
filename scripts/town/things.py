@@ -323,7 +323,7 @@ class Things:
                     return p
         return None
 
-    def build(self, key, bed, survey, houses, taken):
+    def build(self, key, bed, survey, houses, taken, paved):
         at = np.array([int(v) * 400 for v in key.split("_")], dtype=float)
         shut = houses.buffer(.9) if not houses.is_empty else houses
         geo.prepare(shut)
@@ -336,6 +336,8 @@ class Things:
             ok = ~geo.intersects(shut, spots) & (geo.distance(bed, spots) > .5 if not bed.is_empty else True)
             if not survey.is_empty:
                 ok &= geo.distance(survey, spots) > .4
+            if not paved.is_empty:
+                ok &= geo.distance(paved, spots) > .4
             for row, keep in zip(rows, ok):
                 if keep:
                     trees += [round((row[0] - at[0]) * 10), round((row[1] - at[1]) * 10), round(row[2] * 100), row[3]]

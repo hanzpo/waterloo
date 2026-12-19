@@ -1,3 +1,4 @@
+import type { ParkedPose } from "./types.ts";
 import type { Matrix4 } from "three";
 import { collegeGrade } from "./college-grade.ts";
 import { stj as college } from "./college-halls.ts";
@@ -12,10 +13,8 @@ const { point, angle } = college.frame;
 // Coordinates follow the back line of each painted row. Numbered spaces are
 // occupied. Leave both accessible spaces and the pedestrian clearways open.
 export function stjBays() {
-  const parking = [
-    [] as [number, number, number, number, number, number, Matrix4][],
-    [],
-  ];
+  const parking: [number, number, number, number, number, number, Matrix4][][] =
+    [[], []];
   let i = 0;
   function row(
     x1: number,
@@ -78,7 +77,7 @@ export function stjBays() {
 }
 
 export function stjCycles() {
-  const poses: (number | Matrix4)[][] = [];
+  const poses: ParkedPose[] = [];
   function rack(
     u: number,
     v: number,
@@ -111,7 +110,7 @@ export function stjCycles() {
 }
 
 export function stjShrubs() {
-  const specimens: (number | null)[][] = [];
+  const specimens: ParkedPose[] = [];
   function bed(
     u: number,
     v: number,

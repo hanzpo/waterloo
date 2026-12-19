@@ -1135,7 +1135,7 @@ export const scooters = [
   [834.9, 917.1, -2.99],
   [136.04, 737.51, -1.19],
 ]
-  .map(([x, z, angle]) => ({ x, z, angle }) as Entry)
+  .map(([x, z, angle]): Entry => ({ x, z, angle }))
   .concat(cityScooters());
 for (const scooter of scooters) scooterGrid.add(scooter);
 
@@ -1157,6 +1157,7 @@ export function counterAction(actions: Action[], host: Place, index: number) {
   const store = outlets[host.id as keyof typeof outlets]?.[index];
   if (store)
     return actions.find((a) => a.building === host.id && a.store === store);
+  return undefined;
 }
 
 // The normal points from the counter towards the waiting customer.

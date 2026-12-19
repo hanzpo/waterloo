@@ -176,6 +176,7 @@ export function engineeringOutside(x: number, z: number) {
   if (x < 328.778 + 0.33 * (z - 62.812))
     return z < 62.63 ? "Engineering 3 · Loading court" : "Engineering 3";
   if (x < 337.82 + 0.33 * (z - 62.812)) return "Ring Road · Engineering 3";
+  return undefined;
 }
 
 // Only 2.24 m separates the passage floor from the underside of the
@@ -186,4 +187,5 @@ export function engineeringCeiling(x: number, z: number, h: number) {
   if (span !== undefined) return span + 1.814;
   if (h < -1.32 && x >= 199.14 && x <= 204.741 && z >= 154.77 && z <= 171.26)
     return -0.554;
+  return undefined;
 }

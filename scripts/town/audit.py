@@ -11,7 +11,7 @@ import sys
 import numpy as np
 import shapely as geo
 
-from network import Network
+from network import Network, middle
 from place import CITY, TOWN, Hand, Survey, origin
 from shapes import GRID, combine
 
@@ -39,12 +39,17 @@ def main():
         where[kind].append((round(float(p[0])), round(float(p[1]))))
 
     def oneway_at(p):
-        i = axes.query_nearest(geo.Point(p))[0]
-        edge = net.all[i]
-        s, off = edge.path.locate(np.array(p))
-        q = edge.profile
-        half = q.lanes * q.lane / 2
-        return q.oneway and not q.round and -half + .7 < off < half - .7 and 8 < s < edge.path.length - 8
+        found = False
+        for i in axes.query(geo.Point(p), predicate="dwithin", distance=12):
+            edge = net.all[i]
+            s, off = edge.path.locate(np.array(p))
+            q = edge.profile
+            half = q.lanes * q.lane / 2
+            if not q.oneway and abs(off - middle(q)) < 1.6:
+                return False
+            found |= q.oneway and not q.round and q.lanes > 1 and -half + .7 < off < half - .7 and \
+                20 < s < edge.path.length - 20
+        return found
 
     masts = []
     for key in source:

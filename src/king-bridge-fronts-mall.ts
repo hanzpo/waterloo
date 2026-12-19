@@ -39,7 +39,7 @@ export function starbucks(mesh: FrontageMesh) {
     [king, 7.41, 12.97],
     [patio, 1, 14.88],
     [east, 0.7, 4.06],
-  ] as [Frontage, number, number][]) {
+  ] satisfies [Frontage, number, number][]) {
     f.box(a, b, 3.05, 3.32, 0.01, 1.1, charcoal);
   }
   storefront(patio, 1.19, 14.72, 10.05, "javaDoor", "dining");
@@ -88,7 +88,7 @@ export function wendys(mesh: FrontageMesh) {
     [east, 0.78, 11.19],
     [side, 0.42, 5.28],
     [south, 4.71, 9.69],
-  ] as [Frontage, number, number][]) {
+  ] satisfies [Frontage, number, number][]) {
     glazing(f, l, r, 0.43, 2.85, "dining");
     f.box(l - 0.18, r + 0.18, 2.95, 3.2, 0, 0.91, charcoal);
     f.panel(l, r, 3.31, 4.91, "rib", 0.04, 0x848281);
@@ -201,7 +201,7 @@ export function northgate(mesh: FrontageMesh) {
     [strip, 9.99, 16.91, 12.51, "voila", "dark"],
     [strip, 17.15, 25.56, 20.9, "chicken", "window"],
     [corner, 0.45, 9.71, 6.82, "mad", "dining"],
-  ] as [Frontage, number, number, number, string, string][]) {
+  ] satisfies [Frontage, number, number, number, string, string][]) {
     storefront(f, l + 0.1, r - 0.1, door, "door", glass, 3.12);
     canopy(mesh, f, l, r, 3.34, 4.19, 1.36, "blueFabric", 0x243e83);
     const x = (l + r) / 2,

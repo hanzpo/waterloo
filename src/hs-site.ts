@@ -1,13 +1,13 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Build } from "./build.ts";
-import type { Campus } from "./types.ts";
+import type { Campus, ParkedPose } from "./types.ts";
 import { axes } from "./plan.ts";
 import { plan } from "./hs-plan.ts";
 
 // The service circle and forecourt are joined surfaces in the HS mesh.
 // Keep the draped ends of both approaches on the fluctuating survey grade.
 export function clinicApproach(type: string, p: number[][]) {
-  const [x, z] = p[0]!;
+  const [x, z] = p[0];
   if (type === "service" && x === -196.98 && z === -42.17) return p.slice(-3);
   if (type !== "footway") return p;
   if (x === -153.11 && z === 10.34) return [p[0], [-150.62, 6.86]];
@@ -16,7 +16,7 @@ export function clinicApproach(type: string, p: number[][]) {
   return p;
 }
 
-const { point, angle } = axes(...(plan.datum as [number, number, number]));
+const { point, angle } = axes(...plan.datum);
 
 export function clinicTrees(b: Build, data: Campus) {
   // Fit the existing campus tree to the small island between the paths.
@@ -45,7 +45,7 @@ export function clinicTrees(b: Build, data: Campus) {
   }
 }
 
-export function clinicCycles() {
+export function clinicCycles(): ParkedPose[] {
   return [0, 2].map((slot, i) => {
     const x = 8.783 + 0.817 * (slot - 1.5) + 0.123;
     return [
@@ -59,7 +59,7 @@ export function clinicCycles() {
 }
 
 export function clinicShrubs() {
-  const poses: (number | null)[][] = [];
+  const poses: ParkedPose[] = [];
   function bed(
     x: number,
     z: number,
@@ -114,7 +114,7 @@ export function clinicBanks(
     width: number,
     points: number[][],
     range: number,
-    tint?: number[],
+    tint?: [number, number, number],
   ) => void,
   reed: GLTF,
   sedge: GLTF,

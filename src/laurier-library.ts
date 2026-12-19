@@ -63,6 +63,7 @@ export function wllLevel(x: number, z: number, height = 0) {
     return 0.802 - Math.floor((u - outer) / 0.406) * 0.1492;
   if (u >= inner && u <= 29.75 && v >= -27 && v <= 17.92)
     return v < bridgeN ? 0.047 : 0.056;
+  return undefined;
 }
 
 export function wllName(x: number, z: number, height: number) {

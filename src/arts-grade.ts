@@ -299,7 +299,7 @@ export function artsGround(
     [29.789, 330.622, 6.13, 0.46],
     [29.873, 338.618, 6.44, 0.15],
     [29.342, 345.896, 5.796, 0.619],
-    [69.957, 390.853, 7.292, 0.28],
+    [70.707, 390.853, 7.292, 0.28],
     [73.217, 397.161, 7.891, 0.49],
     [72.443, 386.581, 6.461, 0.658],
     [-17.661, 428.149, 7.118, 0.199],
@@ -375,8 +375,8 @@ const court = surveySurface(
     ]),
 );
 function drawLectureCourt(b: Build, t: Record<string, MeshStandardMaterial>) {
-  rise.draw(b, rise.cut! as number[][], t.path);
-  court.draw(b, court.cut! as number[][], t.grass, [lecture[1][1]], -0.018);
+  rise.draw(b, rise.cut, t.path);
+  court.draw(b, court.cut, t.grass, [lecture[1][1]], -0.018);
   function walk(x: number, z: number, u: number, v: number, finish = t.path) {
     court.draw(
       b,

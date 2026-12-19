@@ -67,7 +67,7 @@ export function train(b: Build, data: Campus, city: boolean) {
   );
   const pads = station(b.raised(stationDatum), b, lines, data.paths, city);
   const gates = trackGates(b, line, lines[1]);
-  const service = ionService(serviceLines!, b.group);
+  const service = ionService(serviceLines, b.group);
   const signals = city ? northSignals(b) : null;
   const westPark = parkTime(line),
     eastPark = parkTime(lines[1]);

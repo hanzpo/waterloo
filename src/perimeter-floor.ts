@@ -27,6 +27,7 @@ function visitorArea(x: number, z: number) {
     (u >= 86.529 && u <= 96.96 && v >= -20.31 && v <= -19.012)
   )
     return uv;
+  return undefined;
 }
 
 export function perimeterLevel(x: number, z: number) {
@@ -43,6 +44,7 @@ export function perimeterLocation(x: number, z: number, y: number) {
   const uv = visitorArea(x, z);
   if (uv)
     return uv[1] < -26.94 ? "Black Hole Bistro" : "Stephen Hawking Centre";
+  return undefined;
 }
 
 export function perimeterActions(

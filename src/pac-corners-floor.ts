@@ -359,6 +359,7 @@ export function cornerAt(u: number, v: number) {
   if (v > 36.49 || v < -34.51 || (v > -16.856 && v < 17.457)) return;
   if (u > -33.05 && u < -15.194) return v < 0 ? north : west;
   if (v > 0 && u >= 19.975 && u < 38.225) return south;
+  return undefined;
 }
 export function cornerLevel(
   site: typeof north,
@@ -379,6 +380,7 @@ export function cornerLevel(
     (site === west && onPlan(u, v, westBay))
   )
     return main;
+  return undefined;
 }
 
 // Positions feed both the ceiling mesh and the irradiance bake.

@@ -256,7 +256,7 @@ export function universityPlace(b: Build, p: ReturnType<typeof ringPaving>) {
      [590.54,204.82],[601.51,205.11,.05],[603.46,205.82,.049],[609.37,204.94],
      [615.24,200.72,.046],[617.54,200.28,.048],[624.23,199.02],[650.96,199.31]],-1],
    [[[580.41,219.71],[584.08,243.19],[589.1,268.65],[596.14,303.13],[596.79,309.28,.051]],1],
- ] as [number[][],number][]) p.curb(line,side);
+ ] satisfies [number[][],number][]) p.curb(line,side);
   parking(p);
   // The end of the parallel row flares into the turning circle.
   // prettier-ignore

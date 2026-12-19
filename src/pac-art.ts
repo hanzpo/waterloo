@@ -225,7 +225,7 @@ function board(g: CanvasRenderingContext2D) {
   for (const [x, team] of [
     [148, "HOME"],
     [315, "GUEST"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     g.fillStyle = "#eaebce";
     g.fillRect(x - 29, 397, 58, 18);
     lettering(g, "WATERLOO", x, 406, 49, 9, black);
@@ -268,7 +268,7 @@ function pennants(g: CanvasRenderingContext2D) {
   for (const [x, title] of [
     [692.5, "ONTARIO"],
     [773.5, "NATIONAL"],
-  ] as [number, string][]) {
+  ] satisfies [number, string][]) {
     g.fillStyle = "#e8dbc2";
     g.fillRect(x - 38, 333, 76, 160);
     lettering(g, title, x, 351, 60, 11, black, "bold 80px Georgia");

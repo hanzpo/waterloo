@@ -145,4 +145,5 @@ export function courtAt(x: number, z: number, y: number) {
     )
       return c;
   }
+  return undefined;
 }

@@ -1,5 +1,5 @@
 import type { Walls } from "./motion.ts";
-import type { Campus } from "./types.ts";
+import type { Campus, ParkedPose } from "./types.ts";
 import { layers as sanctuaryWalls } from "./king-sanctuary-walls.ts";
 import { layers as churchWalls } from "./king-church-walls.ts";
 import { layers as coffeeWalls } from "./king-coffee-walls.ts";
@@ -67,7 +67,7 @@ export function kingStreet(walls: Walls, data: Campus) {
     [-43.648, 243.594, 0, 0.417],
     [-56.833, 256.032, 0, 0.398],
     [-67.739, 267.623, 0, 0.284],
-    [-99.447, 230.619, 0, 0.362],
+    [-100.096, 230.994, 0, 0.362],
     [-98.411, 240.282, 0, 0.332],
     [109.856, 19.34, 0, 0.305],
     [109.893, 34.421, 0, 0.346],
@@ -99,7 +99,7 @@ export function kingStreet(walls: Walls, data: Campus) {
 }
 
 // Low hazels around the fountain rockery and beside the Button Factory.
-export function kingShrubs() {
+export function kingShrubs(): ParkedPose[] {
   // prettier-ignore
   return [
     [-34.97,238.34,1.23],[-42.71,239.96,1.55],[-53.611,252.061,.79],
@@ -122,7 +122,7 @@ export function kingShrubs() {
   ]);
 }
 
-export function kingBikes() {
+export function kingBikes(): ParkedPose[] {
   // prettier-ignore
   return [
     [18.71,-48.01,0x2c3342], [18.83,-47.23,0x464341],
@@ -144,7 +144,7 @@ export function kingBikes() {
 }
 
 export function kingBays() {
-  const parking = [[] as number[][], []];
+  const parking: ParkedPose[][] = [[], []];
   const rows = [
     [23.23, -49.94],
     [24.12, -21.17],
@@ -178,7 +178,7 @@ export function kingBays() {
 }
 
 export function bankBays() {
-  const parking = [[], [] as number[][]];
+  const parking: ParkedPose[][] = [[], []];
   // Four painted rows behind the banks. Keep the transfer aisle and
   // accessible stall beside TD clear.
   // prettier-ignore
@@ -213,7 +213,7 @@ export function bankBays() {
 // The office driveway opens onto William. Three shorter bays of stalls
 // face the service lane. Preserve the turn at the Coach House entrance.
 export function williamBays() {
-  const parking = [[] as number[][], []];
+  const parking: ParkedPose[][] = [[], []];
   // prettier-ignore
   const bays = [
     [28.104,169.314, 1,0,0x424446],
@@ -240,7 +240,7 @@ export function williamBays() {
 // The aisles beside Caroline and the parish hall meet the northern lot
 // at different angles. The first coordinate is a stripe centre in each row.
 export function churchBays() {
-  const parking = [[] as number[][], []];
+  const parking: ParkedPose[][] = [[], []];
   const a = (40.353 * Math.PI) / 180;
   const rows = [
     [-95.161, 212.468, 0.3491, 2.752],

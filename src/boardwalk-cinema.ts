@@ -52,7 +52,7 @@ const images = {
 const concrete = [0xf7f7f5, 0xfefdfc, 0xf5f4f3, 0xfdfdfd, 0xf2f3f4];
 const lower = 11.06,
   upper = 12.29;
-const ring = [
+const ring: [number, number][] = [
   [-31.64, 22.06],
   [-31.64, 18.12],
   [-43.15, 18.12],
@@ -81,10 +81,7 @@ const ring = [
 
 function envelope(mesh: FrontageMesh) {
   for (let i = 1; i < ring.length; i++) {
-    const f = mesh.face(
-      point(...(ring[i] as [number])),
-      point(...(ring[i - 1] as [number])),
-    );
+    const f = mesh.face(point(...ring[i]), point(...ring[i - 1]));
     const h = i >= 11 && i <= 13 ? upper : lower;
     const w = f.length,
       count = Math.ceil(w / 5.7);
@@ -100,9 +97,9 @@ function envelope(mesh: FrontageMesh) {
       f.panel(w / 2 - 0.21, w / 2 + 0.21, 3.17, 3.51, "lamp", 0.045);
     }
   }
-  const cap = (ring: number[][], y: number) =>
+  const cap = (ring: [number, number][], y: number) =>
     mesh.cap(
-      ring.map((p) => point(...(p as [number]))),
+      ring.map((p) => point(...p)),
       y,
     );
   cap([...ring.slice(0, 11), [-18.74, 22.06]], lower);
@@ -214,7 +211,7 @@ function auditorium(
     for (const [x, title] of [
       [17.88, "laser"],
       [24.96, "imax"],
-    ] as [number, string][]) {
+    ] satisfies [number, string][]) {
       f.panel(x - 2.74, x + 2.74, 3.57, 11.07, title, 0.041);
       for (const a of [x - 1.93, x + 1.93])
         trim.box(

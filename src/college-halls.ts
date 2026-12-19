@@ -49,7 +49,7 @@ function hall(
   bounds: number[],
   hardware: number,
 ) {
-  const frame = axes(...(plan.datum as [number, number, number]));
+  const frame = axes(...plan.datum);
   const { point, door } = frame;
   const xyz = ([u, y, v]: number[]): [number, number, number] => {
     const [x, z] = point(u, v);
@@ -190,6 +190,7 @@ export function collegeSeatNear(x: number, z: number, h: number) {
     const seat = hall.seatNear(x, z, h);
     if (seat) return seat;
   }
+  return undefined;
 }
 export const collegeDoors = sites.flatMap((h) => h.doors);
 export function collegeHalls(b: Build, data: Campus) {
@@ -217,7 +218,7 @@ export function collegeHalls(b: Build, data: Campus) {
     [52.593, 116.376, 0, 0.974, 3.685],
     [47.009, 135.259, 1, 0.79, 2.921],
     [10.504, 118.533, 0, 0.38, 0.042],
-    [-15.719, 135.966, 1, 0.29, 4.787],
+    [-16.02, 135.013, 1, 0.29, 4.787],
   ])
     data.trees.push([...cgr.frame.point(u, v), kind, size, angle]);
   clinicTrees(b, data);
@@ -241,4 +242,5 @@ export function collegeLevel(x: number, z: number, h = 0, label = false) {
     const val = hall.at(x, z, h, label);
     if (val !== undefined) return val;
   }
+  return undefined;
 }

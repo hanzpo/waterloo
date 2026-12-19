@@ -59,7 +59,7 @@ function markings() {
     for (const [x, text] of [
       [64, "BUS"],
       [192, "ONLY"],
-    ] as [number, string][])
+    ] satisfies [number, string][])
       g.fillText(text, x, 74, 116);
     g.fillStyle = "#f5efe1";
     g.fillRect(4, 132, 120, 120);
@@ -152,7 +152,7 @@ export function ringPaving(b: Build, ground = ringGrade) {
     h?: number,
   ) {
     for (let i = 1; i < a.length; i++)
-      slab([a[i - 1]!, a[i]!, c[i]!, c[i - 1]!], m, h);
+      slab([a[i - 1], a[i], c[i], c[i - 1]], m, h);
   }
   function stripe(edge: number[][], width = 0.101, m = yellow, h = 0.022) {
     band(offsetLine(edge, -width * 0.5), offsetLine(edge, width * 0.5), m, h);

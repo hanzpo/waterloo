@@ -1,7 +1,12 @@
 import type { Board, Car } from "./types.ts";
 import type { LoopVehicle } from "./road-types.ts";
-import { game, p } from "./game.ts";
+import type { TownCar } from "./town-traffic.ts";
+import type { SummonRequest } from "./protocol.ts";
+import { boards, game, p } from "./game.ts";
 import { censor } from "./moderation.ts";
+import { isSpare, kindOf } from "./spare-cars.ts";
+import { cancelCar } from "./chauffeur.ts";
+import { ownCars } from "./own-cars.ts";
 import { releasePads } from "./pads.ts";
 import { followVehicle } from "./player-camera.ts";
 import { notify } from "./toast.ts";
@@ -11,6 +16,9 @@ function whenReady(act: () => void) {
   if (game.network.ready()) act();
   else notify("Connecting to the server");
 }
+
+// The last bike this player rode comes when they call it from the phone.
+export const mine = { bike: Number(localStorage.getItem("myBike") ?? -1) };
 
 function takeWheel() {
   releasePads();
@@ -28,6 +36,10 @@ export const ride = (board: Board) =>
   whenReady(() => {
     p.mount(board, game.world.walls);
     if (p.board !== board) return;
+    if (board.kind === "bike") {
+      mine.bike = board.code!;
+      localStorage.setItem("myBike", String(mine.bike));
+    }
     game.network.flush();
     tone(760, 0.22);
     if (board.kind === "bike" && !board.moved) {
@@ -63,6 +75,24 @@ export const stealTraffic = (parked: LoopVehicle) =>
 export const knockTraffic = (car: LoopVehicle) =>
   claimTraffic(car, (others) => game.world.fleet.swap(p, car, others));
 
+// A car of the town streets becomes a car of the fleet when the player
+// hits it or takes it.
+export function knockTown(car: TownCar) {
+  const pick = game.world.fleet.swap(p, car, everyoneOutside());
+  if (!pick) return pick;
+  game.early("town")?.retire(car);
+  game.network.stealTraffic(-1, pick);
+  return pick;
+}
+export const stealTown = (car: TownCar) =>
+  whenReady(() => {
+    const pick = game.world.fleet.hijack(p, car, everyoneOutside());
+    if (!pick) return;
+    game.early("town")?.retire(car);
+    game.network.stealTraffic(-1, pick);
+    takeWheel();
+  });
+
 // The server decides who has a vehicle. This is the one that the player
 // asked for and has no answer about yet.
 let asked = -1;
@@ -72,8 +102,32 @@ export const steal = (car: Car) =>
     game.network.steal(car.id);
   });
 
+// Moves this player's car or bike to a spot beside them. The server answers
+// everyone with the new place, or this player with a refusal.
+export const call = (spot: SummonRequest[1], home: SummonRequest[2]) =>
+  whenReady(() => {
+    if (game.network.online()) {
+      asked = spot[0];
+      game.network.summon(spot, home);
+    } else if (isSpare(spot[0])) game.world.fleet.parkAt(spot);
+    else boards.parkAt(spot);
+  });
+
+// The server says which owned cars are this player's. The others are locked.
+export const myCars = new Map<string, number>();
+export function styled(id: number, style: number[], yours: boolean) {
+  const { fleet } = game.world,
+    car = fleet.cars[id];
+  fleet.dress(id, style);
+  if (car) car.locked = !yours;
+  if (yours) myCars.set(kindOf(id), id);
+  if (car && yours) ownCars.add(car);
+  else if (car) ownCars.delete(car);
+}
+
 // True if this player had to get off.
 export function refused(id: number) {
+  cancelCar(id);
   const riding = p.car?.id === id || p.board?.code === id;
   if (riding || asked === id) notify("Someone else has it");
   asked = -1;

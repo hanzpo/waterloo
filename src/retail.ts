@@ -395,7 +395,7 @@ export function fitOut(
   };
   const list = outlets[id];
   if (id === "DC") {
-    actions.push(davisCounter(b, list[0] as Store));
+    actions.push(davisCounter(b, list[0]));
     layout.push([208.38, -104.714, 8.37, 3.16]);
     install(list[1], 178.21, -151.194, 6.21);
   } else if (id === "AHS") {

@@ -49,7 +49,7 @@ function barriers(walls: Walls) {
     [s.x + s.dx, s.z + s.dz],
   ]);
   for (const [, , , , chains] of parkWalls)
-    for (const chain of chains as number[][])
+    for (const chain of chains)
       for (let i = 2; i < chain.length; i += 2)
         list.push([
           [chain[i - 2], chain[i - 1]],
@@ -68,14 +68,14 @@ export function railFenceRuns(
     ...universitySites,
     ...lakeCrossings,
     ...parkCrossings,
-  ].map((site) => ({ site, local: crossingFrame(site as number[]).local }));
+  ].map((site) => ({ site, local: crossingFrame(site).local }));
   const fixed = barriers(walls);
   const ends = fixed.flat();
   const runs: number[][][] = [];
   for (const [side, line] of [
     [-1, lines[0]],
     [1, lines[1]],
-  ] as [number, ReturnType<typeof railLine>][]) {
+  ] satisfies [number, ReturnType<typeof railLine>][]) {
     const samples: {
       d: number;
       bed: number;
@@ -140,8 +140,7 @@ export function railFenceRuns(
           sites.some(({ site, local }) => {
             const [u, v] = local(x, z);
             return (
-              Math.abs(u) < (site[4] as number) / 2 + 4 &&
-              Math.abs(v) < (site[3] as number) / 2 + 1.2
+              Math.abs(u) < site[4] / 2 + 4 && Math.abs(v) < site[3] / 2 + 1.2
             );
           }) ||
           near.some(([a, b]: number[][]) => cross(s.from, s.reach, a, b))

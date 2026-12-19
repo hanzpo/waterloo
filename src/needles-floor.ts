@@ -26,11 +26,7 @@ const nh = (
   width: number,
   y: number,
   kind = "glass",
-  extra: { assist?: boolean; swing: number; internal?: boolean } = {} as {
-    assist?: boolean;
-    swing: number;
-    internal?: boolean;
-  },
+  extra: { assist?: boolean; swing?: number; internal?: boolean } = {},
 ) => {
   const single = width < 1.425;
   return {
@@ -127,11 +123,17 @@ export const needlesDoors = [
   }),
   nh("0018", -36.016, 123.688, 0, 1.919, park, "glass", entry),
 ];
-const westShaft = [-43.59, -40.993, 149.11, 153.311];
+const westShaft: [number, number, number, number] = [
+  -43.59, -40.993, 149.11, 153.311,
+];
 const stairA = rotate(rect(3.032, 7.095, -0.349, 2.368));
 const stairB = rotate(rect(-18.646, -14.198, 30.073, 33.513));
-const middle = [-37.451, -34.854, 115.112, 119.147];
-const tower = [-3.978, 0.488, 154.17, 156.708];
+const middle: [number, number, number, number] = [
+  -37.451, -34.854, 115.112, 119.147,
+];
+const tower: [number, number, number, number] = [
+  -3.978, 0.488, 154.17, 156.708,
+];
 const atrium = [
   [-34.906, 148.121],
   [-31.296, 148.121],
@@ -399,16 +401,8 @@ function slab(i: number, q: number[][], holes: Point[][] = []) {
 }
 slab(0, basement);
 for (const i of [1, 2, 3]) {
-  const holes = [
-    rect(...(westShaft as [number, number, number, number])),
-    stairB,
-  ];
-  if (i >= 2)
-    holes.push(
-      rect(...(middle as [number, number, number, number])),
-      rect(...(tower as [number, number, number, number])),
-      stairA,
-    );
+  const holes = [rect(...westShaft), stairB];
+  if (i >= 2) holes.push(rect(...middle), rect(...tower), stairA);
   if (i === 2) holes.push(atrium as Point[]);
   if (i === 3) holes.push(skylight as Point[]);
   slab(i, occupied(i), holes);
@@ -546,7 +540,7 @@ function onLanding(x: number, z: number, y: number) {
     if (!l.outer && Math.abs(y - l.y) > 1.3) continue;
     if (l.outer && l.y > 2.01 && y < l.y - 2.1 && x < 1.89) continue;
     if (
-      onPlan(x, z, l.q as number[][]) &&
+      onPlan(x, z, l.q) &&
       (best === undefined || Math.abs(y - l.y) < Math.abs(y - best))
     )
       best = l.y;
@@ -615,4 +609,5 @@ export function needlesCeiling(x: number, z: number, y: number) {
   if (z > 146 && z < 158 && x > -35 && x < -24) return;
   const h = y < two - 0.17 ? two : y < three - 0.17 ? three : 13.446;
   if (h - y > 2.432) return h - 0.295;
+  return undefined;
 }

@@ -15,14 +15,13 @@ import { layers } from "./sch-walls.ts";
 
 export const schLevels = [-2.638, 1.02, 4.678];
 const [lower, main, upper] = schLevels;
-const stairs = climbs.map((args) =>
-  flight(...(args as [number[], number[], number, number])),
-);
+const stairs = climbs.map((args) => flight(...args));
 const inRange = (x: number, z: number) =>
   x >= 145.3 && x <= 215.75 && z >= 278.5 && z <= 341.56;
 const chairAt = roomSeats("SCH", rooms, aisleSeats);
 export function schSeatNear(x: number, z: number, h: number) {
   if (inRange(x, z)) return chairAt(x, z, h);
+  return undefined;
 }
 
 export const schDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
@@ -78,6 +77,7 @@ function passage(x: number, z: number, h: number) {
   const t = (x - 106.409) / (145.346 - 106.409);
   if (z >= 321.36 - 0.671 * t && z <= 323.95 - 0.525 * t)
     return -2.198 + 0.841 * t;
+  return undefined;
 }
 
 function floorAt(x: number, z: number, h: number) {
@@ -101,6 +101,7 @@ function floorAt(x: number, z: number, h: number) {
     h < (lower + main) / 2 ? lower : h < (main + upper) / 2 ? main : upper;
   for (const [height, poly] of outline)
     if (y === height && onPlan(x, z, poly)) return y;
+  return undefined;
 }
 
 export function schLevel(x: number, z: number, h: number = 0) {

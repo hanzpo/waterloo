@@ -36,7 +36,7 @@ interface CarPoint {
 }
 
 export function carPoint(
-  car: { x: number; y?: number; z: number; angle: number },
+  car: { x: number; y?: number | undefined; z: number; angle: number },
   across: number,
   along: number,
 ) {
@@ -46,7 +46,7 @@ export function carPoint(
     x: car.x + c * across + s * along,
     y: car.y!,
     z: car.z - s * across + c * along,
-  } as CarPoint;
+  } satisfies CarPoint;
 }
 
 export function parkCollider(
@@ -160,6 +160,7 @@ function refuge(car: Car, body: CarBody, walls: Walls, sample: Sample) {
         )
           return { x: pose.x, z: pose.z, angle: pose.angle };
       }
+  return undefined;
 }
 
 // Count how long the car has pushed without success each way. Returns whether
@@ -236,10 +237,10 @@ export function accessDistance(
   person: { x: number; y: number; z: number; angle: number },
   car: {
     x: number;
-    y?: number;
+    y?: number | undefined;
     z: number;
     angle: number;
-    edge?: Car["edge"];
+    edge?: Car["edge"] | undefined;
   },
   walls: Walls,
 ) {
@@ -303,6 +304,7 @@ export function alight(car: Car, walls: Walls, sample = groundY) {
         }
       }
     }
+  return undefined;
 }
 
 // The motion of a car that stands still.
@@ -327,32 +329,51 @@ export const atRest = {
 
 // Metres a second where each gear ends, and how the pull of the engine
 // falls through it. The gears set the sound and the short cut at a shift.
-const gears = [0, 8.5, 14, 20, 27, 40];
+const standardGears = [0, 8.5, 14, 20, 27, 40];
 const shiftTime = 0.16;
 const grip = 11.4;
 const drag = 97 / topSpeed ** 3;
+// A tuned engine also raises the top speed a little.
+const reach = (car: Car) => Math.cbrt(car.tune ?? 1);
 
 export function engineSpeed(car: Car) {
   const speed = Math.abs(car.velocity ?? 0);
+  if (car.spec?.layout === "electric")
+    return clamp(speed / car.spec.limit, 0, 1);
+  const gears = car.spec?.gears ?? standardGears;
   const n = car.cog ?? 1;
   const turn = speed / gears[n];
   return clamp(Math.max(turn, 0.16 + 0.3 * (car.burn ?? 0)), 0.16, 1.05);
 }
 export function changeGear(car: Car, speed: number, dt: number) {
+  const gears = car.spec?.gears ?? standardGears;
   car.cog ??= 1;
   car.shifting = Math.max(0, (car.shifting ?? 0) - dt);
   if (!car.shifting) {
-    if (car.cog < 5 && speed > gears[car.cog] * 0.97) {
+    if (car.cog < gears.length - 1 && speed > gears[car.cog] * 0.97) {
       car.cog++;
-      car.shifting = shiftTime;
+      car.shifting = car.spec?.shift ?? shiftTime;
     } else while (car.cog > 1 && speed < gears[car.cog - 1] * 0.82) car.cog--;
   }
 }
 function engine(car: Car, speed: number, throttle: number, dt: number) {
   if (throttle < 0) return 3.8 * (1 - (speed / 7.5) ** 2);
   changeGear(car, speed, dt);
+  const spec = car.spec;
+  if (spec) {
+    const torque = Math.min(spec.launch, spec.power / Math.max(speed, 1));
+    const taper = clamp((spec.limit * reach(car) - speed) / 3, 0, 1);
+    const cut = car.shifting ? (spec.layout === "supercar" ? 0.68 : 0.45) : 1;
+    return (
+      (torque - spec.drag * speed * speed) *
+      taper *
+      cut *
+      (car.power ?? 1) *
+      (car.tune ?? 1)
+    );
+  }
   const pull = Math.min(6.9, 105 / Math.max(speed, 1)) - drag * speed * speed;
-  return pull * (car.shifting ? 0.45 : 1) * (car.power ?? 1);
+  return pull * (car.shifting ? 0.45 : 1) * (car.power ?? 1) * (car.tune ?? 1);
 }
 
 // How much of its grip a tyre uses at a slip angle. It peaks near seven
@@ -463,8 +484,8 @@ function place(
     !Number.isFinite(pose.y) ||
     (ease?.deep ? sunk(pose, walls) > ease.deep : !clearRoad(pose, walls))
   )
-    return { ...pose, blocked: true } as Place;
-  return { ...pose, on, roll } as Place;
+    return { ...pose, blocked: true } satisfies Place;
+  return { ...pose, on, roll } satisfies Place;
 }
 
 // The outward push from every wall the body discs overlap, and the
@@ -513,7 +534,10 @@ interface Hit {
   point: { x: number; z: number };
   nx: number;
   nz: number;
-  edge?: { lowY?: number; highY?: number; owner?: Struck } | null;
+  edge?:
+    | { lowY?: number; highY?: number; owner?: Struck | undefined }
+    | null
+    | undefined;
 }
 
 // The car's own record of a knock: where on the body, which way it pushed
@@ -595,7 +619,7 @@ function steer(car: Car, hand: number, drift: number, dt: number) {
       -maxSteer,
       maxSteer,
     ),
-    hand ? 8 : 11,
+    (car.spec?.steering ?? 8) + (hand ? 0 : 3),
     dt,
   );
 }
@@ -644,10 +668,12 @@ function setForce(
   force.push = force.stop = force.hill = 0;
   if (body.air) return;
   const speed = Math.abs(car.velocity);
+  const regen = car.spec?.layout === "electric" && !throttle && !car.brake;
   if (car.brake || !throttle)
     force.stop = Math.max(
-      brake ? 11 * (1 - car.skid) : 0,
-      reversing ? 10.5 : 0,
+      brake ? (car.spec?.brake ?? 11) * (1 - car.skid) : 0,
+      reversing ? (car.spec?.brake ?? 10.5) : 0,
+      regen ? Math.min(2.65, 0.92 * speed) : 0,
       0.6 + 0.055 * speed,
     );
   else force.push = engine(car, speed, throttle, dt) * throttle;
@@ -656,6 +682,7 @@ function setForce(
   const pull = (-6 * body.p) / Math.hypot(1, body.p);
   if (!car.brake && (throttle || speed > 0.5 || Math.abs(pull) > 1.2))
     force.hill = pull;
+  if (regen && speed > 1.7) car.brake = true;
 }
 
 // Turn the velocity into the axes that the body has after this step. Returns
@@ -683,18 +710,43 @@ function rollTyres(
   dt: number,
 ) {
   const start = car.velocity;
-  const { push, stop, hill } = force;
+  const { stop, hill } = force;
+  let push = force.push;
   let { u, v } = flow;
-  const rear = clamp(0.5 + 0.012 * car.load, 0.4, 0.6);
+  const spec = car.spec;
+  const rear = clamp(
+    (spec?.rear ?? 0.5) + 0.012 * car.load * (spec?.lean ?? 1),
+    0.4,
+    spec ? 0.66 : 0.6,
+  );
   // The nose gives way a little before the tail, and slides along a wall
   // just after it touched one.
   car.glance = Math.max(0, (car.glance ?? 0) - dt);
-  const limitF = grip * (1 - rear) * (car.glance ? 0.2 : 0.95),
-    limitR = grip * rear * 1.08;
-  const launch = throttle > 0 && !car.brake ? push * 0.62 : 0;
-  const used = clamp(Math.abs(launch) / limitR, 0, 1);
+  const traction = spec?.grip ?? grip;
+  const limitF = traction * (1 - rear) * (car.glance ? 0.2 : 0.95),
+    limitR = traction * rear * 1.08;
+  let bias = spec?.drive ?? 0.62;
+  if (spec && push > 0 && car.skid < 0.02) {
+    // A tight turn needs some of the front tyres' grip to steer. The AWD
+    // cars can shift torque to the rear as the lateral demand rises.
+    const demand = Math.min(
+      1,
+      (Math.abs(car.steer) * u * u) / (car.wheelbase * traction),
+    );
+    bias += (1 - bias) * 0.45 * demand;
+    push *= 1 - 0.28 * demand * demand;
+    if (spec.drive === 1) {
+      const slip = Math.abs(v) / Math.max(4, Math.abs(u));
+      push *= 1 - 0.68 * clamp((slip - 0.09) / 0.18, 0, 1);
+    }
+  }
+  const launch = throttle > 0 && !car.brake ? Math.abs(push) : 0;
+  const used = clamp((launch * bias) / limitR, 0, 1);
+  const frontUse = spec ? (launch * (1 - bias)) / limitF : 0;
   car.burn =
-    throttle > 0.6 && Math.abs(start) < 7 ? clamp((used - 0.45) * 3, 0, 1) : 0;
+    throttle > 0.6 && Math.abs(start) < 7
+      ? clamp((used - (spec ? 0.81 : 0.45)) * 3, 0, 1)
+      : 0;
   if (car.skid > 0.02 || input.locked) {
     const total = Math.hypot(u, v) || 1;
     const bite = Math.min(0.72 * limitR * car.skid * dt, total);
@@ -717,7 +769,11 @@ function rollTyres(
     const roll = Math.max(Math.abs(u * cs + front * sn), 1.5);
     const turn =
       clamp(
-        2 * limitF * hold(Math.atan2(Math.abs(slip), roll)) * dt,
+        2 *
+          limitF *
+          Math.sqrt(Math.max(0.12, 1 - frontUse * frontUse)) *
+          hold(Math.atan2(Math.abs(slip), roll)) *
+          dt,
         0,
         Math.abs(slip),
       ) * Math.sign(slip);
@@ -732,7 +788,9 @@ function rollTyres(
   u += (push + hill) * dt;
   if (stop) u = Math.sign(u) * Math.max(0, Math.abs(u) - stop * dt);
   const least = -reverseSpeed * (hill < 0 ? 1.5 : 1),
-    most = topSpeed * (hill > 0 ? 1.15 : 1);
+    most = spec
+      ? spec.limit * reach(car) + (hill > 0 ? 1 : 0)
+      : topSpeed * reach(car) * (hill > 0 ? 1.15 : 1);
   if (u > most) u = Math.max(most, u - 6 * dt);
   if (u < least && start <= 0) u = Math.min(least, u + 8 * dt);
   flow.u = u;
@@ -987,8 +1045,15 @@ export function drive(
   car.slip = air ? 0 : Math.abs(v) + Math.abs(car.skid * u) * 0.5;
   car.sink += (-150 * car.heave - 13 * car.sink) * dt;
   car.heave = clamp(car.heave + car.sink * dt, -0.09, 0.05);
-  spring(car, "pitch", "nod", clamp(-0.0045 * surge, -0.04, 0.04), dt);
-  spring(car, "roll", "sway", clamp(0.0042 * u * yaw, -0.045, 0.045), dt);
+  const lean = car.spec?.lean ?? 1;
+  spring(car, "pitch", "nod", lean * clamp(-0.0045 * surge, -0.04, 0.04), dt);
+  spring(
+    car,
+    "roll",
+    "sway",
+    lean * clamp(0.0042 * u * yaw, -0.045, 0.045),
+    dt,
+  );
 }
 
 // One contact in a car's own terms: speed along the body, rear axle slide and

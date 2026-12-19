@@ -119,7 +119,7 @@ function door(
 for (const [x, name] of [
   [90.715, "west"],
   [93.205, "east"],
-] as [number, string][]) {
+] satisfies [number, string][]) {
   door("1801 " + name, x, -198.388, S, 2.041, G, "glass", false, 1);
   door("1801 inner " + name, x, -201.276, S, 2.041, G, "glass", true, 1);
 }

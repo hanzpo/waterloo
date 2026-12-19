@@ -50,7 +50,7 @@ export const quietRooms = (
     ["1514", 244.132, 245.948],
     ["1515", 245.948, 247.79],
     ["1516", 247.79, 249.744],
-  ] as [string, number, number][]
+  ] satisfies [string, number, number][]
 ).map(([name, left, right]) => ({
   name,
   left,
@@ -302,7 +302,7 @@ export function davisWalls(walls: Walls) {
     for (const [layer, h] of [
       [mezz, 1],
       [third, 2],
-    ] as [Walls, number][]) {
+    ] satisfies [Walls, number][]) {
       let a = -146.963;
       for (const z of landings) {
         const lo = z + (h === 1 ? -0.71 : 7.358);

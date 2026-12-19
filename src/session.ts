@@ -12,6 +12,8 @@ import type {
   ShuntRequest,
   SignRequest,
   StealRequest,
+  SummonRequest,
+  TextRequest,
   TrafficRequest,
 } from "./protocol.ts";
 import { clamp } from "./scalar.ts";
@@ -19,10 +21,18 @@ import type { Player } from "./motion.ts";
 import { validLook } from "./appearance.ts";
 import { cityExtent } from "./city-extent.ts";
 import { carCount } from "./parking-count.ts";
+import { isSpare, spareCount } from "./spare-cars.ts";
 import { validDents } from "./car-damage.ts";
 import { bayDistance, fenceLines } from "./fence-lines.ts";
 import { signById } from "./sign-list.ts";
-import { boardLimit, limeCode, rideLimit, trainCode } from "./ride-code.ts";
+import {
+  bikeCode,
+  boardLimit,
+  limeCode,
+  rideLimit,
+  trainCode,
+} from "./ride-code.ts";
+import { validStyle } from "./car-mods.ts";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
 // a display name: letters, digits, spaces and . _ ' - only.
@@ -54,6 +64,16 @@ export function validChat(event: unknown): event is ChatRequest {
     typeof event[1] === "string" &&
     event[1].length <= chatLimit * 2 &&
     !!cleanChat(event[1])
+  );
+}
+export function validText(event: unknown): event is TextRequest {
+  return (
+    Array.isArray(event) &&
+    event.length === 4 &&
+    event[0] === "text" &&
+    Number.isInteger(event[1]) &&
+    typeof event[2] === "string" &&
+    validChat(["chat", event[3]])
   );
 }
 const playerNames = [
@@ -224,7 +244,9 @@ const validRide = (s: number[]) =>
   s[16] >= 0 &&
   s[16] <= 1;
 const validCar = (id: unknown): id is number =>
-  Number.isInteger(id) && (id as number) >= 0 && (id as number) < carCount;
+  Number.isInteger(id) &&
+  (id as number) >= 0 &&
+  (id as number) < carCount + spareCount;
 export function validSnapshot(s: unknown): s is PlayerState {
   return (
     Array.isArray(s) &&
@@ -330,7 +352,7 @@ export function validTraffic(
     event.length === 5 &&
     event[0] === "traffic" &&
     Number.isInteger(event[1]) &&
-    event[1] >= 0 &&
+    event[1] >= -1 &&
     event[1] < 64 &&
     validCar(event[2]) &&
     Number.isFinite(event[3]) &&
@@ -362,6 +384,31 @@ export function validShunt(
     Math.abs(event[1][3]) < 1000 &&
     event[1][4] >= -20 &&
     event[1][4] <= 300
+  );
+}
+// A player on foot calls a new car or their own bike to stand beside them.
+export function validSummon(
+  event: unknown,
+  state: State,
+): event is SummonRequest {
+  if (
+    !Array.isArray(event) ||
+    (event.length !== 3 && event.length !== 4) ||
+    event[0] !== "summon" ||
+    !numbers(event[1], 5) ||
+    !numbers(event[2], 2) ||
+    (event.length === 4 && !validStyle(event[3]))
+  )
+    return false;
+  const [id, x, z, angle, y] = event[1] as number[];
+  return (
+    (isSpare(id) ||
+      (Number.isInteger(id) && id >= bikeCode && id < boardLimit)) &&
+    onFoot(state) &&
+    beside(state, x, z, 60) &&
+    Math.abs(angle) < 1000 &&
+    y >= -20 &&
+    y <= 300
   );
 }
 export function validDent(event: unknown, state: State): event is DentRequest {

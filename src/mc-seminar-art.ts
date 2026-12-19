@@ -1,4 +1,4 @@
-import type { McRoom } from "./mc-room.ts";
+import type { RunRoom, SeminarRoom, TableRoom } from "./mc-room.ts";
 import type { Walls } from "./motion.ts";
 import type { World } from "./world.ts";
 import { Build, PI, textures as t } from "./build.ts";
@@ -23,8 +23,8 @@ import {
 
 const steel = 0x434444,
   warmGrey = 0xb9b2a4;
-function feltTable(b: Build, r: McRoom) {
-  const [x, z, w, d] = r.table!;
+function feltTable(b: Build, r: TableRoom) {
+  const [x, z, w, d] = r.table;
   const study = r.number === "5437" || r.number === "5459";
   const channels = !study && d > 4;
   const oak = r.number === "5201";
@@ -32,7 +32,7 @@ function feltTable(b: Build, r: McRoom) {
 
   // The TA table has no chair on the short end near the door.
   // Keep that end flush to preserve the entrance and turning space.
-  const lead = r.table![4] ? 0.598 : 0;
+  const lead = r.table[4] ? 0.598 : 0;
   b.walls.rect(x, z + (0.598 - lead) / 2, w + 1.174, d + lead + 0.598, false);
   b.contact(x, z, w + 2.475, d + 2.475, 0.009);
   b.box(x, 0.713, z, w + 0.011, 0.045, d + 0.012, oak ? 0x634c3a : steel);
@@ -93,8 +93,8 @@ function feltTable(b: Build, r: McRoom) {
   for (const s of roomSeats(r)) deskChair(b, s.u!, s.v!, true, s.facing! - PI);
 }
 
-function classTables(b: Build, r: McRoom) {
-  for (const [z, l, h, n] of r.runs!) {
+function classTables(b: Build, r: RunRoom) {
+  for (const [z, l, h, n] of r.runs) {
     if (r.split) {
       const seam = l + (r.split * (h - l)) / n;
       looseTable(b, (l + seam) / 2, z, seam - l, 0xc7baa6);
@@ -145,7 +145,7 @@ function wallControls(b: Build, x: number) {
   b.box(x - 0.151, 0.446, 0.027, 0.08, 0.124, 0.043, 0xd0cdc4);
 }
 
-function lights(b: Build, r: McRoom) {
+function lights(b: Build, r: TableRoom | RunRoom) {
   const wide = r.width > 7.816;
   const us =
     wide || r.number === "6460"
@@ -199,7 +199,7 @@ function seminarCamera(b: Build, depth: number) {
   b.pole(x, 2.437, z - 0.104, 0.068, 0.01, 0x254158, 0, PI / 2 - 0.094);
 }
 
-function fitRoom(b: Build, r: McRoom) {
+function fitRoom(b: Build, r: TableRoom | RunRoom) {
   switch (r.number) {
     case "6029":
       board(b, -1.269, 2.516, flowGraph);
@@ -264,7 +264,7 @@ function fitRoom(b: Build, r: McRoom) {
   }
   lights(b, r);
 }
-export function seminarArt(world: World, rooms: McRoom[]) {
+export function seminarArt(world: World, rooms: SeminarRoom[]) {
   for (const r of rooms) {
     if (r.benches) continue;
     const b = new Build(Infinity);

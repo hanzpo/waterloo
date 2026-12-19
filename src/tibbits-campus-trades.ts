@@ -62,8 +62,8 @@ function roofingCentre(m: ReturnType<typeof campusMesh>) {
 }
 
 function arch(m: ReturnType<typeof campusMesh>, sign: number) {
-  const arc: number[][] = [],
-    inner: number[][] = [];
+  const arc: [number, number][] = [],
+    inner: [number, number][] = [];
   const { point } = tibbits;
   for (let i = 0; i <= 8; i++) {
     const a = (0.95 * i) / 8;
@@ -76,10 +76,10 @@ function arch(m: ReturnType<typeof campusMesh>, sign: number) {
     const f = m.face(arc[p], arc[q]);
     f.panel(0, f.length, 3.04, 5.74, "limestone", 0, whites[i % 4]);
     f.panel(0, f.length, 5.74, 5.88, 0x2e3033);
-    const a = point(...(arc[p] as [number])),
-      b = point(...(arc[q] as [number]));
-    const c = point(...(inner[q] as [number])),
-      d = point(...(inner[p] as [number]));
+    const a = point(...arc[p]),
+      b = point(...arc[q]);
+    const c = point(...inner[q]),
+      d = point(...inner[p]);
     m.quad(a, b, c, d, 5.88, 5.88, "roof");
     m.quad(b, a, d, c, 3.04, 3.04, "soffit");
   }

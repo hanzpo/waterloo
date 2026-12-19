@@ -224,7 +224,7 @@ function lowPartitions(b: Build) {
     [-51.039, "1909", 1.811],
     [-45.177, "1907", 1.845],
     [-36.416, "1906", 1.087],
-  ] as [number, string, number][])
+  ] satisfies [number, string, number][])
     office(b, u, one, -325.62, N, label, w);
   x(-28.77, -325.528, -319.544);
   partitions(b, [], one, gallery - 0.203).z(-325.528, -28.77, -25.314);
@@ -257,7 +257,7 @@ function lowPartitions(b: Build) {
     [-47.046, "2696"],
     [-35.577, "2694"],
     [-33.792, "2692"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     office(b, u, two, -350.605, S, label);
   for (const u of [-48.275, -43.434, -34.555]) q.x(u, -357.926, -350.695);
   q.z(-325.528, -57.652, -27.565);
@@ -275,7 +275,7 @@ function lowPartitions(b: Build) {
     [-43.4, "2681"],
     [-40.284, "2679"],
     [-35.986, "2906"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     office(b, u, two, -325.617, N, label);
   liftDoor(b, -29.122, two, -325.624, N);
   fountain(b, -29.722, two, -330.597);
@@ -343,14 +343,14 @@ function upperPartitions(b: Build) {
     [-49.231, "4686"],
     [-35.499, "4686"],
     [-26.339, "4689"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     office(b, u, four, -347.647, S, label);
   for (const [v, label] of [
     [-344.689, "4901"],
     [-340.336, "4902"],
     [-338.526, "4903"],
     [-333.425, "4904"],
-  ] as [number, string][])
+  ] satisfies [number, string][])
     office(b, -29.49, four, v, E, label);
   office(b, -39.662, four, -326.931, E, "4905");
   fountain(b, -29.47, four, -330.527);
@@ -397,7 +397,7 @@ function promenade(b: Build) {
     [north, [0]],
     [south, [-0.892, 0.892]],
     [under, [-1.081, 1.081]],
-  ] as [Flight, number[]][])
+  ] satisfies [Flight, number[]][])
     for (const d of offsets)
       stepGuard(b, f.at(0, d), f.at(f.run, d), f.surface(0), f.surface(f.run));
   const first = partitions(b, expDoors, columbia, two);

@@ -99,4 +99,5 @@ export function hubInterior(x: number, z: number, level?: boolean) {
     x <= (z >= -493.2 ? 841.253 : 834.28)
   )
     return 9.534;
+  return undefined;
 }

@@ -30,7 +30,7 @@ interface Moving {
   size: number;
 }
 interface Puff extends Moving {
-  color: number[];
+  color: [number, number, number];
   alpha: number;
   grow?: number;
   drag?: number;
@@ -193,7 +193,7 @@ void main(){
       place.setXYZ(n, q.x, q.y, q.z);
       tint.setXYZW(
         n,
-        ...(q.color as [number, number, number]),
+        ...q.color,
         q.alpha * Math.min(1, k * 8) * (1 - k) * (2 - k) * 0.5,
       );
       shape.setXY(n, q.size + (q.grow ?? 0) * k, q.spark ? -1 : q.seed);
@@ -330,6 +330,7 @@ export function carEffects(group: T.Scene, mobile = false) {
   };
 
   function tyres(car: Car, dt: number) {
+    const axles = car.mesh?.axles;
     let state = trails.get(car);
     if (!state) trails.set(car, (state = { wheels: [], puff: 0 }));
     const air = car.body?.air;
@@ -348,10 +349,11 @@ export function carEffects(group: T.Scene, mobile = false) {
         state.wheels[i] = null;
         continue;
       }
+      const wheel = i < 2 ? axles?.rear : axles?.front;
       const at = carPoint(
         car,
-        i % 2 ? -track : track,
-        i < 2 ? -axle : axle,
+        (i % 2 ? -1 : 1) * (wheel?.x ?? track),
+        wheel?.z ?? (i < 2 ? -axle : axle),
       ) as Skid;
       const d = last! && Math.hypot(at.x - last.x, at.z - last.z);
       if (last && d < 0.22) continue;
@@ -364,7 +366,11 @@ export function carEffects(group: T.Scene, mobile = false) {
     state.puff += dt * rear * 34;
     while (state.puff > 1) {
       state.puff--;
-      const at = carPoint(car, Math.random() < 0.5 ? track : -track, -axle);
+      const at = carPoint(
+        car,
+        (Math.random() < 0.5 ? 1 : -1) * (axles?.rear.x ?? track),
+        axles?.rear.z ?? -axle,
+      );
       const [vx, vz] = motion(car);
       smoke.add({
         x: at.x + random(-0.15, 0.15),
@@ -387,7 +393,8 @@ export function carEffects(group: T.Scene, mobile = false) {
     car.fume = (car.fume ?? 0) + dt * (3 + 11 * hurt);
     while (car.fume > 1) {
       car.fume--;
-      const at = carPoint(car, random(-0.4, 0.4), 1.45 - 0.3 * hurt);
+      const end = car.fumeEnd ?? 1;
+      const at = carPoint(car, random(-0.4, 0.4), end * (1.45 - 0.3 * hurt));
       const [vx, vz] = motion(car);
       const grey = 0.5 - 0.42 * clamp((hurt - 0.4) / 0.6, 0, 1);
       smoke.add({

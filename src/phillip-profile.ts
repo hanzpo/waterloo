@@ -76,10 +76,10 @@ export function phillipApron(
 ) {
   function cut(ramp: number[][], k: number) {
     const gap = ([x, z]: number[]) => x - phillipAt(z)[k];
-    const i = ramp.findIndex((q) => gap(q!) > 0);
-    const [, z] = ramp[i - 1]!,
-      [, v] = ramp[i]!;
-    const f = gap(ramp[i - 1]!) / (gap(ramp[i - 1]!) - gap(ramp[i]!));
+    const i = ramp.findIndex((q) => gap(q) > 0);
+    const [, z] = ramp[i - 1],
+      [, v] = ramp[i];
+    const f = gap(ramp[i - 1]) / (gap(ramp[i - 1]) - gap(ramp[i]));
     const at = z + (v - z) * f;
     return { i, point: [phillipAt(at)[k], at] };
   }
@@ -90,24 +90,22 @@ export function phillipApron(
   }
   const left = cut(north, 0),
     right = cut(south, 0);
-  p.slab(
-    [
-      ...north.slice(0, left.i),
-      left.point,
-      ...bends(left.point[1], right.point[1], 0),
-      right.point,
-      ...south.slice(0, right.i).reverse(),
-    ]!,
-  );
+  p.slab([
+    ...north.slice(0, left.i),
+    left.point,
+    ...bends(left.point[1], right.point[1], 0),
+    right.point,
+    ...south.slice(0, right.i).reverse(),
+  ]);
   const a = cut(north, 1),
     c = cut(south, 1);
   p.slab([
     a.point,
-    ...north.slice(a.i)!,
-    ...bends(north.at(-1)![1], south.at(-1)![1], 2)!,
-    ...south.slice(c.i).reverse()!,
-    c.point!,
-    ...bends(a.point[1], c.point[1], 1).reverse()!,
+    ...north.slice(a.i),
+    ...bends(north.at(-1)![1], south.at(-1)![1], 2),
+    ...south.slice(c.i).reverse(),
+    c.point,
+    ...bends(a.point[1], c.point[1], 1).reverse(),
   ]);
 }
 
@@ -245,15 +243,15 @@ const crosswalks = new Set([
   612.43, // Rez-One
 ]);
 export function phillipReplaces(type: string, line: number[][], i: number) {
-  const [x, z] = line[0]!;
-  if (type === "tertiary") return mainStreet.has(x as number);
+  const [x, z] = line[0];
+  if (type === "tertiary") return mainStreet.has(x);
   if (type === "path")
     return (
       x === 585.67 || x === 579.48 || x === 590.86 || (x === 363.2 && i >= 14)
     );
   if (type === "footway") {
     if (x === 462.31 && z === 31.42) return i === 3;
-    if (x === 623.4 && z === 162.64) return (line.at(-1)![1] as number) < 0;
+    if (x === 623.4 && z === 162.64) return line.at(-1)![1] < 0;
     if (
       (x === 575.04 && z === -95.98) ||
       (x === 578.94 && z === -128.11) ||
@@ -261,9 +259,7 @@ export function phillipReplaces(type: string, line: number[][], i: number) {
     )
       return true;
     return (
-      ((z as number) >= -300 &&
-        (z as number) <= 21 &&
-        crosswalks.has(x as number)) ||
+      (z >= -300 && z <= 21 && crosswalks.has(x)) ||
       (x === 601.39 && z === 139.16)
     );
   }
@@ -271,7 +267,7 @@ export function phillipReplaces(type: string, line: number[][], i: number) {
   if (type !== "service") return false;
   if (x === 595.16 && z === -320.78) return true; // ICON ramp
   if (x === 529.33 && z === -38.87) return true;
-  if (x === 604.11 && z === -41) return (line[1]![0] as number) < x || i <= 2;
+  if (x === 604.11 && z === -41) return line[1][0] < x || i <= 2;
   if (x === 441.73 && z === -122.17) return i > 3;
   if (x === 445.57 && z === -277.72) return i >= 11;
   return (

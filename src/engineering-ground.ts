@@ -576,7 +576,7 @@ export function engineeringGround(world: World | Build) {
     ["1427", mainBay, 10.86, 10.492, 34],
     ["1437", narrowBay, 26.414, 10.734, 38],
     ["1401", assemblyRoom, 0.226, -3.821, 32],
-  ] as [string, (b: Build) => void, number, number, number][]) {
+  ] satisfies [string, (b: Build) => void, number, number, number][]) {
     const b = new Build(Infinity);
     draw(b);
     addRoom(world, b, lab, "E7 " + id, x, z, range);

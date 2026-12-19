@@ -281,7 +281,7 @@ export function campusCourt(b: Build) {
   for (const [id, [x, z, a]] of Object.entries(till)) {
     const w = counterWidths[id] - 0.16,
       height = x > 696 ? M : P;
-    const { store } = byId[id];
+    const store = byId[id].store!;
     sign(
       x - (id === "campusmart" ? 1.101 : 2.491) * Math.sin(a),
       height + 2.006,
@@ -292,26 +292,26 @@ export function campusCourt(b: Build) {
       580,
       102,
       (g: CanvasRenderingContext2D) => {
-        tile(g, 580, 102, store!.paint);
-        const list = store!.menu;
+        tile(g, 580, 102, store.paint);
+        const list = store.menu;
         if (!list.length) {
-          word(g, store!.name, 290, 51, 66, 500, store!.ink);
+          word(g, store.name, 290, 51, 66, 500, store.ink);
           return;
         }
         const step = 580 / list.length;
         for (const [i, item] of list.entries()) {
           const u = (i + 0.5) * step;
-          word(g, item.title, u, 24, 24, step - 20, store!.ink);
-          if (store!.kind === "kitchen")
+          word(g, item.title, u, 24, 24, step - 20, store.ink);
+          if (store.kind === "kitchen")
             meal(g, u - 26, 66, 33, id === "gols" || id === "ipho" ? 1 : 0);
           word(
             g,
             "$" + item.cost,
-            u + (store!.kind === "kitchen" ? 33 : 0),
+            u + (store.kind === "kitchen" ? 33 : 0),
             68,
             27,
             65,
-            store!.ink,
+            store.ink,
           );
         }
       },
@@ -324,7 +324,7 @@ export function campusCourt(b: Build) {
     [109.67, "mizu", 0],
     [113.37, "gols", 1],
     [123.83, "gols", 1],
-  ] as [number, string, number][]) {
+  ] satisfies [number, string, number][]) {
     sign(
       642.762,
       P + 1.462,

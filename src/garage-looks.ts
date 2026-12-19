@@ -168,7 +168,7 @@ export function carLooks(
   function refit(car: Car) {
     if (!car.mesh || car.shaped === car.dents) return false;
     if (clock - (car.crushed ?? 0) < 140) return false;
-    car.mesh.crush(car.dents!, car.id);
+    car.mesh.crush(car.dents, car.id);
     car.shaped = car.dents;
     car.crushed = clock;
     return true;
@@ -195,7 +195,8 @@ export function carLooks(
     for (const car of parked.near(eye)) {
       const d = Math.hypot(car.x - eye.x, car.z - eye.z);
       car.range = d;
-      if (car.dents && d < soloReach + (solo.has(car) ? 6 : 0)) near.push(car);
+      if ((car.dents || car.style) && d < soloReach + (solo.has(car) ? 6 : 0))
+        near.push(car);
     }
     near.sort((a, b) => a.range - b.range);
     const keep = new Set(near.slice(0, soloLimit));
@@ -243,7 +244,7 @@ export function carLooks(
     },
     // The driver is out. Only a damaged car keeps its mesh.
     empty(car: Car) {
-      if (!car.dents) return scrap(car);
+      if (!car.dents && !car.style) return scrap(car);
       car.mesh.door?.set(0);
       car.mesh.root.visible = true;
       solo.add(car);
@@ -253,6 +254,13 @@ export function carLooks(
       batch(car, !solo.has(car), standing(car));
       if (solo.has(car)) show(car);
       else contact(car);
+    },
+    // New paint or parts: the next stage builds the mesh again.
+    refresh(car: Car) {
+      if (!solo.has(car)) return;
+      lower(car);
+      batch(car, true, standing(car));
+      staged = -Infinity;
     },
     hide(car: Car) {
       unstage(car);
