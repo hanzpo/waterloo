@@ -11,37 +11,37 @@ const notes = [
   {
     picture: "homes",
     title: "Homes",
-    text: "You can buy almost any house in the city.",
+    text: "You can now buy a house!",
   },
   {
     picture: "businesses",
     title: "Businesses",
-    text: "Own a shop or an office and it makes money while you are away.",
+    text: "You can now buy a business!",
   },
   {
     picture: "cars",
     title: "Your own car",
-    text: "Pick one out at Honk Motors, then customize it.",
+    text: "You can now buy a car and customize it!",
   },
   {
     picture: "phone",
     title: "Phone",
-    text: "Press the up arrow to text, send money or call your car.",
+    text: "You now have a phone!",
   },
   {
     picture: "coop",
     title: "Co-op",
-    text: "Survive an interview on WaterlooWorks to land a paid work term.",
+    text: "You can now get a co-op job!",
   },
   {
     picture: "gigs",
     title: "Side gigs",
-    text: "Drive for Uber, deliver food or label cows for cash.",
+    text: "You can now drive for Uber!",
   },
   {
     picture: "streets",
     title: "City streets",
-    text: "Waterloo and Kitchener now have real lanes, crossings and traffic.",
+    text: "The city now has traffic!",
   },
 ];
 
