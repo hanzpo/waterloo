@@ -16,32 +16,32 @@ const notes = [
   {
     picture: "businesses",
     title: "Businesses",
-    text: "Shops and offices are for sale too, and they make you money.",
+    text: "Buy shops and offices for passive income while you're gone",
   },
   {
     picture: "cars",
     title: "Your own car",
-    text: "Get a car at Honk Motors and customize it.",
+    text: "Buy a car then summon it when you need it",
   },
   {
     picture: "phone",
     title: "Phone",
-    text: "Press the up arrow to open your phone.",
+    text: "Press up arrow to open your phone",
   },
   {
     picture: "coop",
     title: "Co-op",
-    text: "WaterlooWorks is here, interviews and all.",
+    text: "Open waterlooworks, interview, then get matched to go on coop",
   },
   {
     picture: "gigs",
     title: "Side gigs",
-    text: "Make some cash with Uber and Uber Eats.",
+    text: "Do uber, uber eats, or data annotation for extra side money",
   },
   {
     picture: "streets",
     title: "City streets",
-    text: "There's finally traffic in the city.",
+    text: "Better traffic simulation in the city",
   },
 ];
 
