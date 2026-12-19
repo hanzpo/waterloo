@@ -54,17 +54,45 @@ export function myHomes() {
   return homes;
 }
 
-export function openBay(home: LotPlan, gap: number) {
-  const { fleet, walls } = game.world;
-  return driveBays(home).find((bay) => {
-    if (Math.hypot(bay.x - p.x, bay.z - p.z) < gap) return false;
-    for (const peer of game.network.everyone.values())
-      if (Math.hypot(bay.x - peer.x, bay.z - peer.z) < 3) return false;
-    for (const car of fleet.nearby(bay, 6))
-      if (Math.hypot(bay.x - car.x, bay.z - car.z) < 4) return false;
-    const y = groundY(bay.x, bay.z, home.datum + 0.5) + 0.04;
-    return clearRoad({ ...bay, y, length: 4.7 }, walls);
-  });
+// True if nothing stands where a car would go.
+function isOpen(bay: Bay, near: number) {
+  const { fleet, walls } = game.world,
+    s = Math.sin(bay.angle),
+    c = Math.cos(bay.angle);
+  const covers = ({ x, z }: { x: number; z: number }, wide: number) => {
+    const dx = x - bay.x,
+      dz = z - bay.z;
+    return (
+      Math.abs(dx * s + dz * c) < 2.6 + wide &&
+      Math.abs(dx * c - dz * s) < 0.6 + wide
+    );
+  };
+  for (const peer of game.network.everyone.values())
+    if (covers(peer, 0.8)) return false;
+  for (const car of fleet.nearby(bay, 8)) if (covers(car, 1.5)) return false;
+  for (const car of game.early("town")?.obstacles() ?? [])
+    if (covers(car, 2.5)) return false;
+  const y = groundY(bay.x, bay.z, near + 0.5) + 0.04;
+  return clearRoad({ ...bay, y, length: 4.7 }, walls);
+}
+
+export const openBay = (home: LotPlan, gap: number) =>
+  driveBays(home).find(
+    (bay) =>
+      Math.hypot(bay.x - p.x, bay.z - p.z) >= gap && isOpen(bay, home.datum),
+  );
+
+// The first free place along the curb.
+export function openCurb(stop: Bay, near: number) {
+  for (const along of [0, 7, -7, 14, -14, 21, -21]) {
+    const bay = {
+      x: stop.x + Math.sin(stop.angle) * along,
+      z: stop.z + Math.cos(stop.angle) * along,
+      angle: stop.angle,
+    };
+    if (isOpen(bay, near)) return bay;
+  }
+  return undefined;
 }
 
 function stow(car: Car, kind: string) {
@@ -95,8 +123,13 @@ export function putCar(kind: string, spot: Bay, near: number) {
 const still = (car: Car) => !car.driver && !car.held && !car.loose;
 
 function settle(kind: string, homes: LotPlan[], now: number) {
-  const car = outCar(kind);
-  if (car) {
+  const car = outCar(kind),
+    lost =
+      car &&
+      still(car) &&
+      isSunk(car) &&
+      Math.hypot(car.x - p.x, car.z - p.z) > 80;
+  if (car && !lost) {
     const parked =
       still(car) &&
       isSpare(car.id) &&
@@ -111,7 +144,7 @@ function settle(kind: string, homes: LotPlan[], now: number) {
     return stow(car, kind);
   }
   // The server had no place for it.
-  if (now - (sent.get(kind) ?? -Infinity) < 2 * every)
+  if (!lost && now - (sent.get(kind) ?? -Infinity) < 2 * every)
     return void wait.set(kind, now + patience);
   if (now < (wait.get(kind) ?? 0)) return;
   for (const home of homes) {
@@ -128,6 +161,5 @@ export function stepHomes(now: number) {
     if (!still(car) || atBase(car)) homeCars.delete(car);
   if (!game.network.ready() || !funds.held) return;
   const homes = myHomes();
-  if (homes.length)
-    for (const kind of kindsOwned()) settle(kind, homes, now);
+  if (homes.length) for (const kind of kindsOwned()) settle(kind, homes, now);
 }

@@ -183,8 +183,7 @@ export class Vehicles {
         spare = isSpare(id),
         owner = this.owners.get(id),
         stowed = this.stowed.has(id),
-        stay =
-          owner && !owner.startsWith("guest ") && !stowed ? ownedStay : 0;
+        stay = owner && !owner.startsWith("guest ") && !stowed ? ownedStay : 0;
       if (
         (stowed && present.has(owner!)) ||
         now - at < Math.max(stay, carReturn * 1000) ||

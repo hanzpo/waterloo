@@ -100,7 +100,7 @@ export function baysOn(ring: Point[], house: Point[]) {
     width = Math.max(...t) - left,
     columns = Math.max(1, Math.floor(width / 2.45));
   const bays: Bay[] = [];
-  for (let a = from + 0.4 + body.length / 2; a + body.length / 2 < to; ) {
+  for (let a = from + 0.4 + body.length / 2; a + body.length / 2 < to;) {
     let any = false;
     for (let k = 0; k < columns; k++) {
       const c = left + (width * (k + 0.5)) / columns;

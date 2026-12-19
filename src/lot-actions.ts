@@ -1,7 +1,15 @@
 import type { LotPlan } from "./city-buildings.ts";
 import type { Built } from "./lot-interior.ts";
 import type { Offer } from "./types.ts";
+import type { Garage } from "./home-garage.ts";
+import { isSunk } from "./afloat.ts";
+import { carLot } from "./directory.ts";
+import { alight, carPoint } from "./driving.ts";
 import { activity, game, p } from "./game.ts";
+import { kindsOwned, openBay, openCurb, outCar, putCar } from "./home-cars.ts";
+import { buildGarage } from "./home-garage.ts";
+import { drive } from "./my-vehicle.ts";
+import { routeTo } from "./road-route.ts";
 import { groundY } from "./ground-height.ts";
 import { setInside } from "./inside.ts";
 import { buildInterior } from "./lot-interior.ts";
@@ -14,7 +22,7 @@ import { notify } from "./toast.ts";
 import { tone } from "./tones.ts";
 import { enter } from "./travel.ts";
 
-let here: { lot: LotPlan; built: Built } | null = null;
+let here: { lot: LotPlan; built: Built; garage?: Garage } | null = null;
 
 export function deedOf(id: string) {
   const lots = funds.held?.lots;
@@ -43,22 +51,82 @@ function shut() {
   here = null;
 }
 
-function goIn(lot: LotPlan) {
-  shut();
-  const built = buildInterior(lot, game.world.walls);
+function show(lot: LotPlan, built: Built, name: () => string) {
   game.world.group.add(built.group);
-  here = { lot, built };
   setInside({
     get name() {
-      return deedOf(lot.id)
-        ? "Your " + word(lot)
-        : lotTitle(lot.kind) + " for sale";
+      return name();
     },
     floor: built.floor,
     contains: built.contains,
   });
   const { x, z, y, yaw } = built.door;
   arrive(x, z, y, yaw, lotTitle(lot.kind));
+}
+
+function goIn(lot: LotPlan) {
+  shut();
+  const built = buildInterior(lot, game.world.walls);
+  here = { lot, built };
+  show(lot, built, () =>
+    deedOf(lot.id) ? "Your " + word(lot) : lotTitle(lot.kind) + " for sale",
+  );
+}
+
+// A car that stands outside near the home is not in the garage as well.
+function isAway(lot: LotPlan, kind: string) {
+  const car = outCar(kind);
+  if (!car) return false;
+  if (car.driver || car.held) return true;
+  const [x, z] = lot.entry;
+  return !isSunk(car) && Math.hypot(car.x - x, car.z - z) < 80;
+}
+
+function goToGarage(lot: LotPlan) {
+  shut();
+  const kinds = kindsOwned(),
+    garage = buildGarage(
+      lot,
+      kinds.length,
+      kinds.filter((kind) => !isAway(lot, kind)),
+      game.world.walls,
+    );
+  here = { lot, built: garage, garage };
+  show(lot, garage, () => "Your garage");
+}
+
+// Out of the garage and into the car, on the driveway or at the curb.
+let leaving = false;
+async function driveOut(lot: LotPlan, kind: string) {
+  if (leaving || !game.network.ready()) return;
+  leaving = true;
+  const [x, z] = lot.entry,
+    route = openBay(lot, 0) ? null : await routeTo(x, z, p).catch(() => null),
+    spot = openBay(lot, 0) ?? (route && openCurb(route.stop, lot.datum));
+  leaving = false;
+  if (!here?.garage || here.lot !== lot) return;
+  if (!spot) return notify("There is no room for a car outside");
+  const car = putCar(kind, spot, lot.datum);
+  if (!car) return notify("Every car of this kind is in use");
+  shut();
+  const { walls } = game.world,
+    side = alight(car, walls) ?? { ...carPoint(car, 1.47, 0.16), y: car.y };
+  arrive(side.x, side.z, side.y, car.angle + Math.PI, lotTitle(lot.kind));
+  drive(car);
+}
+
+function leave(lot: LotPlan) {
+  if (!deedOf(lot.id) || lot.use !== "home" || !kindsOwned().length)
+    return goOut();
+  open("Your " + word(lot));
+  button("Go outside", () => {
+    close();
+    goOut();
+  });
+  button("Go to the garage", () => {
+    close();
+    goToGarage(lot);
+  });
 }
 
 function goOut() {
@@ -115,7 +183,7 @@ export async function collectLot(id: string) {
 
 export function lotOffer(): Offer | undefined {
   if (here) {
-    const { lot, built } = here;
+    const { lot, built, garage } = here;
     if (!built.contains(p.x, p.z)) {
       const [x, z] = lot.entry;
       if (Math.hypot(p.x - x, p.z - z) > 60) shut();
@@ -126,7 +194,20 @@ export function lotOffer(): Offer | undefined {
       Math.abs(p.y - door.y) < 0.6 &&
       Math.hypot(p.x - door.x, p.z - door.z) < 1.1
     )
-      return { name: "Leave", run: goOut };
+      return garage
+        ? { name: "Enter " + word(lot), run: () => goIn(lot) }
+        : { name: "Leave", run: () => leave(lot) };
+    if (garage) {
+      const near = garage.stands.find(
+        ({ x, z }) => Math.abs(p.x - x) < 1.7 && Math.abs(p.z - z) < 3.4,
+      );
+      if (!near) return undefined;
+      const { title } = carLot.find(({ kind }) => kind === near.kind)!;
+      return {
+        name: "Drive " + title.toLowerCase(),
+        run: () => void driveOut(lot, near.kind),
+      };
+    }
     const deed = deedOf(lot.id);
     if (!deed)
       return {
