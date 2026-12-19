@@ -23,6 +23,7 @@ import { scooterGrid } from "./vehicle-grid.ts";
 import { cityExtent } from "./city-extent.ts";
 import { lerp, smoothstep } from "./ease.ts";
 import { limeLayout } from "./lime-layout.ts";
+import { wallTop } from "./wall-tops.ts";
 import { besideBike, bikeLayout, bikeOffset } from "./bike-layout.ts";
 export const damp = (a: number, b: number, k: number, dt: number) =>
   a + (b - a) * (1 - Math.exp(-k * dt));
@@ -110,7 +111,7 @@ export class Walls {
       r,
       high,
       lowY: this.lowY,
-      highY: this.highY,
+      highY: wallTop(x, z, u, v, this.highY),
     };
     eachCell(x, z, u, v, margin, (key) => {
       if (!this.cells.has(key)) this.cells.set(key, []);
