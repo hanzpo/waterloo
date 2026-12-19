@@ -11,37 +11,37 @@ const notes = [
   {
     picture: "homes",
     title: "Homes",
-    text: "Walk into a house and buy it. You can own three.",
+    text: "You can buy almost any house in the city.",
   },
   {
     picture: "businesses",
     title: "Businesses",
-    text: "Buy shops and offices. They earn money while you are away. Collect it at the counter.",
+    text: "Own a shop or an office and it makes money while you are away.",
   },
   {
     picture: "cars",
     title: "Your own car",
-    text: "Buy a car at Honk Motors, customize it and call it from your phone.",
+    text: "Pick one out at Honk Motors, then customize it.",
   },
   {
     picture: "phone",
     title: "Phone",
-    text: "Text players, send money and open apps.",
+    text: "Press the up arrow to text, send money or call your car.",
   },
   {
     picture: "coop",
     title: "Co-op",
-    text: "Apply for a job on WaterlooWorks, pass the interview and get paid for the term.",
+    text: "Survive an interview on WaterlooWorks to land a paid work term.",
   },
   {
     picture: "gigs",
     title: "Side gigs",
-    text: "Drive for Uber, deliver food or label cows.",
+    text: "Drive for Uber, deliver food or label cows for cash.",
   },
   {
     picture: "streets",
     title: "City streets",
-    text: "Waterloo and Kitchener have new lanes, crossings, parked cars and traffic.",
+    text: "Waterloo and Kitchener now have real lanes, crossings and traffic.",
   },
 ];
 
