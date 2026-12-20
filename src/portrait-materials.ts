@@ -6,10 +6,8 @@ import { swatches } from "./traits.ts";
 
 // Light the intersecting hair cards as one rounded mass. Long strands follow
 // the sides of the head below the ears.
-function roundHair(geometry: BufferGeometry) {
+export function roundHair(geometry: BufferGeometry) {
   const { position, normal, _region } = geometry.attributes;
-  if (geometry.userData.round) return;
-  geometry.userData.round = true;
   const at = new Vector3();
   const round = new Float32Array(position.count * 3);
   for (let i = 0; i < position.count; i++) {
@@ -55,7 +53,6 @@ export function finishes([body, outfit, hair]: SceneMesh[], actor: number) {
   const face = surface(body, "face", 5);
   const cloth = surface(outfit, "outfit", 5, "_cloth");
   const trim = surface(hair, "details", 8, "_region");
-  roundHair(hair.geometry);
   const inverse = new Color(midtones[actor]);
   inverse.setRGB(1 / inverse.r, 1 / inverse.g, 1 / inverse.b);
   const colour = new Color();

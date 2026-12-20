@@ -2,7 +2,6 @@ import type {
   BufferAttribute,
   BufferGeometry,
   Group,
-  IUniform,
   InterleavedBufferAttribute,
   Object3D,
   SkinnedMesh,
@@ -10,12 +9,14 @@ import type {
 } from "three";
 import type { Avatar } from "../src/actor-library.ts";
 import type { SceneMesh, Sitting } from "../src/types.ts";
+import type { OwnShading } from "../src/rho/index.js";
 
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
 import {
+  Color,
   Frustum,
   Matrix4,
   MeshStandardMaterial,
@@ -23,6 +24,7 @@ import {
   Vector3,
 } from "three";
 import { readFile } from "node:fs/promises";
+import { kinds } from "../src/rho-own.ts";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import {
@@ -58,7 +60,8 @@ import { groundY } from "../src/ground-height.ts";
 import { studentPose } from "../src/pose.ts";
 import { pedestrianPaths } from "../src/pedestrian-paths.ts";
 import { offlineWorld } from "../scripts/offline-world.ts";
-type Uniforms = Record<string, IUniform>;
+const shadingOf = (mesh: SceneMesh) =>
+  (mesh.material.onBeforeCompile as unknown as { rho: OwnShading }).rho;
 
 test("Every outfit, dye and hair colour round trips without changing existing profiles", () => {
   const ids = new Set<number>();
@@ -441,18 +444,14 @@ function skinned(root: Object3D) {
 }
 
 function appearanceDigest(actor: Avatar) {
-  return skinned(actor.scene).map(({ geometry, material }) => {
+  return skinned(actor.scene).map((mesh) => {
+    const { geometry } = mesh;
     const hash = createHash("sha256");
     hash.update(geometry.index!.array);
     for (const key of Object.keys(geometry.attributes).sort())
       hash.update(geometry.attributes[key].array);
-    const shader = {
-      uniforms: {} as Uniforms,
-      vertexShader: "",
-      fragmentShader: "",
-    };
-    (material.onBeforeCompile as (s: typeof shader) => void)(shader);
-    hash.update(JSON.stringify(shader.uniforms));
+    const { kind, values } = shadingOf(mesh);
+    hash.update(JSON.stringify([kind, [...values!]]));
     return hash.digest("hex");
   });
 }
@@ -775,11 +774,8 @@ test("All twelve sculpted heads fit every outfit at both resolutions while anima
           );
           assert.ok(clothes.geometry.hasAttribute("_cloth"));
           assert.ok(!skin.geometry.hasAttribute("_cloth"));
-          assert.equal(skin.material.customProgramCacheKey(), "portrait-face");
-          assert.equal(
-            trim.material.customProgramCacheKey(),
-            "portrait-details",
-          );
+          assert.equal(shadingOf(skin).kind, kinds.face);
+          assert.equal(shadingOf(trim).kind, kinds.details);
           for (const part of objects) {
             assert.equal(part.skeleton, skeleton);
             const { position, skinWeight } = part.geometry.attributes;
@@ -821,18 +817,13 @@ test("Each face target changes the mesh, dyes preserve geometry and players stay
     b = cast.make(style, true);
   const [skin, suit, hair] = skinned(a.scene);
   const [other] = skinned(b.scene);
-  function parameters(mesh: SceneMesh) {
-    const shader = {
-      uniforms: {} as Uniforms,
-      vertexShader: "",
-      fragmentShader: "",
-    };
-    (mesh.material.onBeforeCompile as (s: typeof shader) => void)(shader);
-    return shader.uniforms;
-  }
-  const uniforms = parameters(skin),
-    neighbour = parameters(other);
-  const copy = uniforms.skinTint.value.clone();
+  const [face, cloth, trim] = [skin, suit, hair].map(
+    (mesh) => shadingOf(mesh).values!,
+  );
+  const neighbour = shadingOf(other).values!;
+  const tint = (values: ArrayLike<number>, group: number) =>
+    "#" + new Color().fromArray(Array.from(values), group * 4).getHexString();
+  const copy = tint(face, 0);
   let disposed = false;
   skin.geometry.addEventListener("dispose", () => {
     disposed = true;
@@ -875,34 +866,28 @@ test("Each face target changes the mesh, dyes preserve geometry and players stay
   assert.notEqual(styled.geometry, hair.geometry);
   assert.equal(styled.material, hair.material);
   assert.equal(disposed, false);
-  assert.ok(copy.equals(neighbour.skinTint.value));
-  assert.ok(!copy.equals(uniforms.skinTint.value));
-  assert.equal(uniforms.facialHair.value, 4);
-  assert.equal(uniforms.complexion.value, 1);
-  assert.equal(uniforms.hairDye.value, 2);
-  assert.equal(uniforms.pattern.value, 3);
-  assert.equal(
-    "#" + uniforms.rightIris.value.getHexString(),
-    swatches.iris[5][1],
-  );
-  for (const [uniform, key] of Object.entries({
-    skinTone: "skin",
-    irisTint: "iris",
-    hairTint: "shade",
-    tipTint: "tips",
-    lipTint: "lipColour",
-    hatTint: "hatColour",
-    shadowTint: "shadow",
-    metalTint: "metal",
-    shirtTint: "fabric",
-    patternTint: "accent",
-    pantsTint: "pants",
-    shoeTint: "shoes",
-  }))
-    assert.equal(
-      "#" + uniforms[uniform].value.getHexString(),
-      swatches[key][t[key]][1],
-    );
+  assert.equal(tint(neighbour, 0), copy);
+  assert.notEqual(tint(face, 0), copy);
+  assert.equal(face[3], 4);
+  assert.equal(face[7], 1);
+  assert.equal(trim[3], 2);
+  assert.equal(cloth[3], 3);
+  assert.equal(tint(trim, 3), swatches.iris[5][1]);
+  for (const [values, group, key] of [
+    [trim, 5, "skin"],
+    [trim, 2, "iris"],
+    [trim, 0, "shade"],
+    [trim, 1, "tips"],
+    [face, 1, "lipColour"],
+    [trim, 6, "hatColour"],
+    [face, 3, "shadow"],
+    [trim, 4, "metal"],
+    [cloth, 0, "fabric"],
+    [cloth, 4, "accent"],
+    [cloth, 1, "pants"],
+    [cloth, 2, "shoes"],
+  ] satisfies [ArrayLike<number>, number, string][])
+    assert.equal(tint(values, group), swatches[key][t[key]][1]);
   for (const key of ["shape", "jaw", "eyes", "nose", "lips", "face"]) {
     const meshes = new Set<string>();
     for (const i of choices[key].keys()) {

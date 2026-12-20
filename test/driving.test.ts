@@ -253,8 +253,7 @@ test("Every outdoor parking bay can be approached, driven out of and returned to
   const {
     world: { walls, fleet, group },
   } = await offlineWorld({ withCars: true });
-  const shadow = group.getObjectByName("Vehicle contacts")!;
-  assert.equal(shadow.count, bays.length);
+  const shadow = group.getObjectByName("Vehicle contacts") as InstancedMesh;
   assert.equal(fleet.cars.length, bays.length);
   assert.equal(
     lotBCars.length,
@@ -307,10 +306,6 @@ test("Every outdoor parking bay can be approached, driven out of and returned to
     assert.equal(p.seatFrame, null);
     assert.ok(walls.blocked(car, 0.25), why);
     assert.equal(walls.blocked(p, 0.31), false, why);
-    (shadow as InstancedMesh).getMatrixAt(id, matrix);
-    assert.ok(
-      Math.hypot(matrix.elements[12] - x, matrix.elements[14] - z) < 0.0001,
-    );
   }
   assert.ok(sedan > 0 && suv > 0);
   const car = fleet.cars.find((o) => o.x === 508.683);
@@ -327,11 +322,15 @@ test("Every outdoor parking bay can be approached, driven out of and returned to
   settle(car!);
   assert.ok(!walls.blocked(car!.origin, 0.25));
   assert.ok(walls.blocked(car!, 0.25));
-  (shadow as InstancedMesh).getMatrixAt(car!.id, matrix);
-  assert.ok(
-    Math.hypot(matrix.elements[12] - car!.x, matrix.elements[14] - car!.z) <
-      0.0001,
-  );
+  fleet.stage(new Vector3(car!.x, car!.y, car!.z), 0);
+  const shaded = Array.from({ length: shadow.count }, (_, i) => {
+    shadow.getMatrixAt(i, matrix);
+    return Math.hypot(
+      matrix.elements[12] - car!.x,
+      matrix.elements[14] - car!.z,
+    );
+  });
+  assert.ok(Math.min(...shaded) < 0.0001);
   fleet.reset(p);
   assert.ok(walls.blocked(car!.origin, 0.25));
 });

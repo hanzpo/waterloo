@@ -3,7 +3,7 @@ import type { OwnShading } from "./rho/index.js";
 import type { MeshStandardMaterial } from "three";
 
 // The cases of the switch in own_shading in rho-shading.wgsl.
-const kinds = {
+export const kinds = {
   glazing: 1,
   vision: 2,
   visionFrit: 3,

@@ -8,7 +8,7 @@ import { cuts, standardFit } from "./traits.ts";
 import { traitsOf } from "./appearance.ts";
 import { fitBody } from "./physique.ts";
 import { fitOutfit } from "./wardrobe.ts";
-import { finishes } from "./portrait-materials.ts";
+import { finishes, roundHair } from "./portrait-materials.ts";
 import { eyewear } from "./eyewear.ts";
 import { fitHair, headwear, jewellery } from "./gear.ts";
 
@@ -194,6 +194,7 @@ export function dress(kit: T.Group) {
     if (trimChanged) {
       trim = source.clone(false);
       trim.geometry = details(get, t, bones, low, wearer.geometry);
+      roundHair(trim.geometry);
       trim.material = (get("high-poly")! as SceneMesh).material;
     }
     const views = [wearer, clothes, trim];
