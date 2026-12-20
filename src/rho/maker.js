@@ -223,16 +223,31 @@ var Engine = class _Engine {
   }
   /**
    * Linear light, three numbers for each texel. Row 0 is straight up.
+   * `light` lights the scene in place of the sky, and can be empty.
    * @param {number} width
    * @param {number} height
    * @param {Float32Array | number[]} texels
+   * @param {Float32Array | number[]} light
    */
-  sky(width, height, texels) {
-    const val2 = +width;
-    const val3 = +height;
-    const ptr0 = passArrayF32ToWasm0(texels, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    wasm.engine_sky(this.__wbg_ptr, val2, val3, ptr0, len0);
+  sky(width, height, texels, light) {
+    const val3 = +width;
+    const val4 = +height;
+    let ptr0, len0, ptr1, len1;
+    try {
+      ptr0 = passArrayF32ToWasm0(texels, wasm.__wbindgen_malloc);
+      len0 = WASM_VECTOR_LEN;
+      ptr1 = passArrayF32ToWasm0(light, wasm.__wbindgen_malloc);
+      len1 = WASM_VECTOR_LEN;
+    } catch (e) {
+      if (ptr1) {
+        wasm.__wbindgen_free(ptr1, len1 * 4, 4);
+      }
+      if (ptr0) {
+        wasm.__wbindgen_free(ptr0, len0 * 4, 4);
+      }
+      throw e;
+    }
+    wasm.engine_sky(this.__wbg_ptr, val3, val4, ptr0, len0, ptr1, len1);
   }
   /**
    * @param {number} bytes

@@ -51,7 +51,7 @@ type Placed = {
     copies: number;
     matrices: number;
     tints: number;
-    shadow: boolean;
+    flags: number;
     shapeTurns: number;
     words: Uint32Array;
     floats: Float32Array;
@@ -86,6 +86,8 @@ export declare class RhoRenderer {
     color: T.Color;
     lit: T.DirectionalLight | undefined;
     nextWorker: number;
+    /** The layers that cast shadows in the light of the sun. */
+    casting: T.Layers;
     view: T.Frustum;
     scene: T.Scene;
     camera: T.PerspectiveCamera;
@@ -101,8 +103,8 @@ export declare class RhoRenderer {
     light(camera: T.PerspectiveCamera): void;
     walk(object: T.Object3D, layers: T.Layers): void;
     /** Runs what the game itself added to a mesh for each frame that shows it. */
-    call(mesh: T.Mesh): void;
-    mesh(mesh: T.Mesh): void;
+    call(mesh: T.Mesh, seen: boolean): void;
+    mesh(mesh: T.Mesh, flags: number): void;
     /** Writes the record's objects. It stays as it was while something it needs is on its way. */
     fill(record: Placed, many: T.InstancedMesh | undefined, bent: T.SkinnedMesh | undefined): void;
     /** Loads everything that the group needs. Returns whether all of it is on the GPU. */

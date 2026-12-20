@@ -31,17 +31,22 @@ export async function openRho(canvas: HTMLCanvasElement) {
       256: [64, 128],
       512: [96, 192],
       1024: [48, 64],
-      2048: [8, 12],
+      2048: [12, 28],
     },
   });
   rho.setFilm(grade);
-  rho.engine.sky(768, 384, skyPicture(768, 384, 1));
+  rho.engine.sky(
+    768,
+    384,
+    skyPicture(768, 384, 1, 0),
+    skyPicture(768, 384, 0, 0.45),
+  );
   Object.assign(rho.look, {
-    ambient: 0.75,
+    ambient: 0.6,
     exposure: 1.5,
     shadowDistance: 170,
     contactShade: 1,
-    bloom: 0.055,
+    bloom: 0.01,
     sharpen: 0.42,
     grain: 0.02,
   });

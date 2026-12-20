@@ -226,16 +226,31 @@ var Engine = class _Engine {
   }
   /**
    * Linear light, three numbers for each texel. Row 0 is straight up.
+   * `light` lights the scene in place of the sky, and can be empty.
    * @param {number} width
    * @param {number} height
    * @param {Float32Array | number[]} texels
+   * @param {Float32Array | number[]} light
    */
-  sky(width, height, texels) {
-    const val2 = +width;
-    const val3 = +height;
-    const ptr0 = passArrayF32ToWasm0(texels, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    wasm.engine_sky(this.__wbg_ptr, val2, val3, ptr0, len0);
+  sky(width, height, texels, light) {
+    const val3 = +width;
+    const val4 = +height;
+    let ptr0, len0, ptr1, len1;
+    try {
+      ptr0 = passArrayF32ToWasm0(texels, wasm.__wbindgen_malloc);
+      len0 = WASM_VECTOR_LEN;
+      ptr1 = passArrayF32ToWasm0(light, wasm.__wbindgen_malloc);
+      len1 = WASM_VECTOR_LEN;
+    } catch (e) {
+      if (ptr1) {
+        wasm.__wbindgen_free(ptr1, len1 * 4, 4);
+      }
+      if (ptr0) {
+        wasm.__wbindgen_free(ptr0, len0 * 4, 4);
+      }
+      throw e;
+    }
+    wasm.engine_sky(this.__wbg_ptr, val3, val4, ptr0, len0, ptr1, len1);
   }
   /**
    * @param {number} bytes
@@ -2261,12 +2276,13 @@ var Textures = class {
     const size = Math.max(0, ...sizes);
     if (!size) return old;
     let entry = old;
-    if (!entry || entry.size !== size) {
+    if (!entry || entry.wanted !== size) {
       if (entry) this.free(entry);
-      const id = this.engine.add_texture(srgb ? BC7_SRGB : BC7, size, size);
-      entry = { key: this.next++, id, size, srgb, version, ready: false, waits: true };
+      const made2 = this.claim(size, srgb);
+      if (!made2) return void 0;
+      entry = { wanted: size, ...made2, key: this.next++, srgb, version, ready: false, waits: true };
       this.entries.set(name, entry);
-      this.live.add(id);
+      this.live.add(entry.id);
       this.byKey.set(entry.key, entry);
     }
     entry.version = version;
@@ -2279,6 +2295,17 @@ var Textures = class {
       made.version = -1;
     });
     return entry;
+  }
+  /** Takes a smaller texture when the shelf for this size is full. */
+  claim(size, srgb) {
+    for (const fit of SIZES.filter((one) => one <= size).toReversed()) {
+      try {
+        return { id: this.engine.add_texture(srgb ? BC7_SRGB : BC7, fit, fit), size: fit };
+      } catch {
+        this.missing(`room for textures of ${fit}${srgb ? " with colour" : ""}`);
+      }
+    }
+    return void 0;
   }
   free(entry) {
     if (!this.byKey.delete(entry.key)) return;
@@ -2293,11 +2320,13 @@ var Textures = class {
   async read(entry, maps) {
     const alone = maps.length === 1 ? maps[0] : void 0;
     const mipmaps = alone?.isCompressedTexture ? alone.mipmaps : [];
-    const exact = mipmaps[0]?.width === entry.size && mipmaps[0].height === entry.size;
-    if (alone?.format === T2.RGBA_BPTC_Format && exact && mipmaps.length === Math.log2(entry.size) + 1) {
-      const bytes = new Uint8Array(mipmaps.reduce((sum, mip) => sum + mip.data.byteLength, 0));
+    const levels = Math.log2(entry.size) + 1;
+    const exact = mipmaps.slice(-levels);
+    const whole = exact.length === levels && exact[0].width === entry.size && exact[0].height === entry.size;
+    if (alone?.format === T2.RGBA_BPTC_Format && whole) {
+      const bytes = new Uint8Array(exact.reduce((sum, mip) => sum + mip.data.byteLength, 0));
       let at = 0;
-      for (const { data } of mipmaps) {
+      for (const { data } of exact) {
         bytes.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), at);
         at += data.byteLength;
       }
@@ -2359,6 +2388,7 @@ var Textures = class {
 var OBJECT = 17;
 var NO_SHADOW = 1;
 var COLORED = 1048576;
+var ONLY_SHADOW = 2097152;
 var BENT = 1073741824;
 var WHITE = 4294967295;
 var STILL_FRAMES = 90;
@@ -2400,6 +2430,8 @@ var RhoRenderer = class _RhoRenderer {
   color = new T3.Color();
   lit;
   nextWorker = 0;
+  /** The layers that cast shadows in the light of the sun. */
+  casting = new T3.Layers();
   view = new T3.Frustum();
   scene;
   camera;
@@ -2516,13 +2548,17 @@ var RhoRenderer = class _RhoRenderer {
   walk(object, layers) {
     if (!object.visible) return;
     if (object.isMesh) {
-      if (object.layers.test(layers)) {
-        this.call(object);
-        this.mesh(object);
-      }
+      const seen = object.layers.test(layers);
+      const casts = object.castShadow && object.layers.test(this.casting);
+      if (seen || casts) this.call(object, seen);
+      if (seen || casts) this.mesh(object, (casts ? 0 : NO_SHADOW) | (seen ? 0 : ONLY_SHADOW));
     } else if (object.isDirectionalLight) {
       const light = object;
-      if (light.intensity > (this.lit?.intensity ?? 0)) this.lit = light;
+      if (light.intensity > (this.lit?.intensity ?? 0)) {
+        this.lit = light;
+        const own = light.shadow.camera.layers;
+        this.casting = own.mask === 1 ? layers : own;
+      }
     } else if (object.isPoints || object.isLine || object.isSprite) {
       this.miss(object.type, object.name);
     }
@@ -2530,15 +2566,15 @@ var RhoRenderer = class _RhoRenderer {
     for (let i = 0; i < children.length; i++) this.walk(children[i], layers);
   }
   /** Runs what the game itself added to a mesh for each frame that shows it. */
-  call(mesh) {
+  call(mesh, seen) {
     const asks = mesh.intersectsFrustum !== T3.Mesh.prototype.intersectsFrustum;
     const { onBeforeRender } = mesh;
-    const hooked = onBeforeRender !== T3.Object3D.prototype.onBeforeRender;
+    const hooked = seen && onBeforeRender !== T3.Object3D.prototype.onBeforeRender;
     if (!asks && !hooked) return;
     if (mesh.frustumCulled && !mesh.intersectsFrustum(this.view)) return;
     if (hooked) onBeforeRender.call(mesh, this, this.scene, this.camera, mesh.geometry, mesh.material, null);
   }
-  mesh(mesh) {
+  mesh(mesh, flags) {
     const { geometry, material } = mesh;
     const many = mesh.isInstancedMesh ? mesh : void 0;
     const bent = mesh.isSkinnedMesh ? mesh : void 0;
@@ -2565,7 +2601,7 @@ var RhoRenderer = class _RhoRenderer {
     let turns = 0;
     if (Array.isArray(material)) for (const one of material) turns += this.materials.wear(one, this.frame)?.turn ?? 0;
     else turns = this.materials.wear(material, this.frame)?.turn ?? 0;
-    const other = record.geometry !== geometry || record.version !== version || record.material !== material || record.copies !== copies || record.turns !== turns || record.shadow !== mesh.castShadow || this.reshaped && turnsOf(record.shapes) !== record.shapeTurns || record.waits && this.arrived;
+    const other = record.geometry !== geometry || record.version !== version || record.material !== material || record.copies !== copies || record.turns !== turns || record.flags !== flags || this.reshaped && turnsOf(record.shapes) !== record.shapeTurns || record.waits && this.arrived;
     const changed = moved || record.matrices !== matrices || record.tints !== tints;
     if (!other && !changed && !bent) {
       if (record.moving && ++record.still > STILL_FRAMES) this.settleDown(record);
@@ -2573,7 +2609,7 @@ var RhoRenderer = class _RhoRenderer {
     }
     const steady = changed && !other && record.still < 2 && record.objects > 0;
     record.still = changed ? 0 : record.still + 1;
-    Object.assign(record, { geometry, version, material, copies, turns, matrices, tints, shadow: mesh.castShadow });
+    Object.assign(record, { geometry, version, material, copies, turns, matrices, tints, flags });
     if (steady && !record.moving) {
       this.release(record);
       record.moving = true;
@@ -2615,7 +2651,7 @@ var RhoRenderer = class _RhoRenderer {
       }
       for (const { shape, worn, colored } of pieces) {
         const { first, count } = shape;
-        const flags = (record.shadow ? 0 : NO_SHADOW) | (colored && !bent ? COLORED : 0) | (bent ? BENT : 0);
+        const flags = record.flags | (colored && !bent ? COLORED : 0) | (bent ? BENT : 0);
         for (let i = 0; i < count; i++, at += OBJECT) {
           rows(floats, at, matrixWorld.elements);
           words[at + 12] = first + i;
@@ -2730,7 +2766,7 @@ function blank(object) {
     copies: 0,
     matrices: -1,
     tints: -1,
-    shadow: false,
+    flags: 0,
     shapeTurns: 0,
     words: new Uint32Array(0),
     floats: new Float32Array(0),

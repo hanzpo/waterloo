@@ -67,8 +67,9 @@ export class Engine {
     set_objects(first: number, words: Uint32Array | number[]): void;
     /**
      * Linear light, three numbers for each texel. Row 0 is straight up.
+     * `light` lights the scene in place of the sky, and can be empty.
      */
-    sky(width: number, height: number, texels: Float32Array | number[]): void;
+    sky(width: number, height: number, texels: Float32Array | number[], light: Float32Array | number[]): void;
     step(bytes: number): void;
     unload(part: number): void;
     write_texture(id: number, mip: number, row: number, bytes: Uint8Array | number[]): void;
@@ -135,7 +136,7 @@ export interface InitOutput {
     readonly engine_set_material: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly engine_set_moving: (a: number, b: number, c: number) => number;
     readonly engine_set_objects: (a: number, b: number, c: number, d: number) => void;
-    readonly engine_sky: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly engine_sky: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly engine_step: (a: number, b: number) => void;
     readonly engine_unload: (a: number, b: number) => void;
     readonly engine_write_texture: (a: number, b: number, c: number, d: number, e: number, f: number) => void;

@@ -84,7 +84,13 @@ function skyColor(x: number, y: number, z: number, disc: number): Color {
   }) as Color;
 }
 
-export function skyPicture(width: number, height: number, disc: number) {
+// `muted` takes part of the colour away, for the light that the sky gives.
+export function skyPicture(
+  width: number,
+  height: number,
+  disc: number,
+  muted: number,
+) {
   const texels = new Float32Array(width * height * 3);
   for (let j = 0, k = 0; j < height; j++) {
     const lift = (0.5 - (j + 0.5) / height) * Math.PI,
@@ -92,10 +98,16 @@ export function skyPicture(width: number, height: number, disc: number) {
       y = Math.sin(lift);
     for (let i = 0; i < width; i++, k += 3) {
       const turn = ((i + 0.5) / width - 0.5) * 2 * Math.PI;
-      texels.set(
-        skyColor(flat * Math.cos(turn), y, flat * Math.sin(turn), disc),
-        k,
-      );
+      const [r, g, b] = skyColor(
+          flat * Math.cos(turn),
+          y,
+          flat * Math.sin(turn),
+          disc,
+        ),
+        grey = r * 0.2126 + g * 0.7152 + b * 0.0722;
+      texels[k] = mix(r, grey, muted);
+      texels[k + 1] = mix(g, grey, muted);
+      texels[k + 2] = mix(b, grey, muted);
     }
   }
   return texels;

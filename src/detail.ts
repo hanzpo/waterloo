@@ -2,7 +2,6 @@ import type { Sight } from "./occlusion.ts";
 import type { ShadowSource } from "./silhouette.ts";
 import type { SceneMesh } from "./types.ts";
 import type { World } from "./world.ts";
-import { cullInstances } from "./instance-culling.ts";
 import * as T from "three";
 const meshes = new WeakMap<T.BufferGeometry, Promise<T.BufferGeometry>>();
 const jobs = new Map<number, (value?: unknown) => void>();
@@ -189,7 +188,6 @@ function partBatch(
     void reduce(geometry, leaves).then((g) => {
       reduced = g;
     });
-  const split = vegetation && full && n > 1;
   if (!source.boundingBox) source.computeBoundingBox();
   if (!source.boundingSphere) source.computeBoundingSphere();
   const parts = [near, far]
@@ -201,33 +199,16 @@ function partBatch(
       let active = 0,
         pending = 0,
         casts = false;
-      let light!: T.InstancedMesh;
-      if (split) {
-        // Leaves use the original alpha cutouts in the shadow map.
-        light = new T.InstancedMesh(geometry, material, n);
-        light.instanceMatrix.setUsage(T.DynamicDrawUsage);
-        light.layers.set(1);
-        light.castShadow = true;
-        light.userData.drawOnly = true;
-        light.userData.tree = mesh.userData.tree;
-        light.raycast = () => {};
-        light.boundingBox = mesh.boundingBox;
-        light.boundingSphere = mesh.boundingSphere;
-        mesh.add(light);
-      }
       function install(target: T.InstancedMesh) {
         const slots = new Int32Array(n).fill(-1);
         let revision = 0;
-        target.intersectsFrustum = function (frustum) {
+        target.intersectsFrustum = function () {
           if (cars && revision !== cars.revision) {
             // A driver can return to the same instance slot on the next
             // frame. Invalidate cached slot numbers even if order is stable.
             revision = cars.revision;
             slots.fill(-1);
           }
-          // While a transport silhouette loads, both passes share a buffer.
-          // Its contents must remain the same until the frame is finished.
-          const shared = target === mesh && !castOnly && target.castShadow;
           let count = 0,
             changed = false,
             visible = false;
@@ -236,9 +217,7 @@ function partBatch(
             // A parked instance has been taken over by a moving vehicle.
             // This also runs for the shadow proxy, even if it loaded later.
             if (cars?.away[i]) continue;
-            const inside = frustum.intersectsSphere(spheres[i]);
-            if (!inside && !shared) continue;
-            visible ||= inside;
+            visible = true;
             if (slots[count] !== i) {
               slots[count] = i;
               changed = true;
@@ -263,7 +242,6 @@ function partBatch(
         };
       }
       install(mesh);
-      if (light) install(light);
       return {
         add(i: number, cast: boolean) {
           casts ||= cast;
@@ -272,11 +250,7 @@ function partBatch(
         finish() {
           active = pending;
           mesh.visible = active > 0;
-          mesh.castShadow = full && casts && !light;
-          if (light) {
-            light.visible = casts;
-            light.geometry = mesh.geometry;
-          }
+          mesh.castShadow = full && casts;
           casts = false;
           pending = 0;
         },
@@ -570,16 +544,13 @@ export function furnitureDetail(world: World) {
       bounds: T.Box3;
       original: T.BufferGeometry;
       lod: T.BufferGeometry;
-    }[] = [],
-    candidates: SceneMesh[] = [];
+    }[] = [];
   world.group.updateMatrixWorld(true);
   world.group.traverse((mesh) => {
     if (!mesh.isInstancedMesh || !mesh.boundingBox) return;
     const custom: T.BufferGeometry | undefined =
       mesh.geometry.userData.furnitureLod;
     if (!custom && mesh.count < 48) return;
-    if (mesh.count >= 48 && mesh.userData.fixedLayout && mesh.layers.mask === 1)
-      candidates.push(mesh);
     const original = mesh.geometry,
       p = (original as T.BufferGeometry & { parameters: Shape }).parameters;
     const round =
@@ -602,8 +573,6 @@ export function furnitureDetail(world: World) {
       lod: custom ?? (round ? box : tube),
     });
   });
-  for (const item of candidates)
-    cullInstances(item as T.Object3D as T.InstancedMesh);
   (world.details ??= []).push((p, mobile) => {
     for (const { mesh, bounds, original, lod } of ranges) {
       mesh.geometry =
