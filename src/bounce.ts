@@ -1,33 +1,36 @@
 import { asset } from "./asset.ts";
 import * as T from "three";
 import type { RhoRenderer } from "./rho/index.js";
+import type { RoomLight, RoomLightJob } from "./room-light.ts";
 import { volumes } from "./light-zones.ts";
 
 // A local irradiance field covers the architecture and moving characters.
 // It is streamed on approach. At most two filtered texture lookups, independent of the
 // number of fixtures. Direct light and character shadows are still dynamic.
-async function field(name: string, { size }: { size: number[] }) {
-  const r = await fetch(asset("/art/" + name + ".volume"));
-  if (!r.ok) throw Error("missing volume " + name);
-  const data = new Uint8Array(
-    await new Response(
-      r.body!.pipeThrough(new DecompressionStream("gzip")),
-    ).arrayBuffer(),
-  );
-  if (data.byteLength !== 2 * size[0] * size[1] * size[2])
-    throw Error("invalid lighting data");
-  // Each texel of the file holds the root of a quarter of the energy, and how
-  // warm it is. The renderer takes the root of a quarter of each colour.
-  const texels = new Uint8Array(data.length * 2);
-  for (let i = 0; i < data.length / 2; i++) {
-    const energy = data[i * 2];
-    const warmth = (data[i * 2 + 1] / 255 - 0.25) * 1.3333;
-    texels[i * 4] = Math.min(255, energy * Math.sqrt(1 + 0.37 * warmth));
-    texels[i * 4 + 1] = Math.min(255, energy * Math.sqrt(1 + 0.061 * warmth));
-    texels[i * 4 + 2] = Math.min(255, energy * Math.sqrt(1 - 0.28 * warmth));
-    texels[i * 4 + 3] = 255;
+let worker: Worker | undefined,
+  jobs = 0;
+const waiting = new Map<number, (light: RoomLight) => void>();
+function field(name: string, { size }: { size: number[] }) {
+  if (!worker) {
+    worker = new Worker(new URL("./room-light.ts", import.meta.url), {
+      type: "module",
+    });
+    worker.onmessage = ({ data }: MessageEvent<RoomLight>) => {
+      waiting.get(data.id)!(data);
+      waiting.delete(data.id);
+    };
   }
-  return texels;
+  const job: RoomLightJob = {
+    id: jobs++,
+    url: new URL(asset("/art/" + name + ".volume"), location.href).href,
+    texelCount: size[0] * size[1] * size[2],
+  };
+  return new Promise<Uint8Array>((resolve, reject) => {
+    waiting.set(job.id, ({ texels, error }) =>
+      texels ? resolve(texels) : reject(Error(error)),
+    );
+    worker!.postMessage(job);
+  });
 }
 // Keep both sides of a crossing resident. Blend at the *fragment* position,
 // including the view down the bridge ahead of the player.
