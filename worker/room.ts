@@ -9,6 +9,7 @@ import type {
   GestureRequest,
   HitRequest,
   OpenRequest,
+  Parked,
   PlayerState,
   ServerEvent,
   ServerMessage,
@@ -16,6 +17,7 @@ import type {
   SummonRequest,
   SignRequest,
   StealRequest,
+  StowRequest,
   TextRequest,
   TrafficRequest,
 } from "../src/protocol.ts";
@@ -49,6 +51,7 @@ import {
   validSign,
   validSnapshot,
   validSteal,
+  validStow,
   validText,
   validTraffic,
   vehicleOf,
@@ -58,7 +61,7 @@ import { Buses } from "./buses.ts";
 import { hoopsRequest, PickupRooms, type Lobby } from "./pickup.ts";
 import { runCommand } from "./commands.ts";
 import { Vehicles, ownerOf } from "./vehicles.ts";
-import { isSpare } from "../src/spare-cars.ts";
+import { isSpare, kindOf } from "../src/spare-cars.ts";
 
 type Timer = ReturnType<typeof setTimeout>;
 type Cut = [side: number, at: number, mode: FenceMode];
@@ -123,6 +126,7 @@ const events = new Set<unknown>([
   "sign",
   "shunt",
   "summon",
+  "stow",
   "dent",
   "hit",
 ]);
@@ -419,6 +423,10 @@ export class CampusRoom extends DurableObject {
       this.post(target, gone);
     }
     this.clients.delete(ws);
+    // The next guest can get this number.
+    if (!peer.account)
+      for (const id of this.vehicles.carsOf(ownerOf(peer)))
+        if (this.vehicles.stowed.has(id)) this.sendHome(id);
     this.pickup.leave(ws, peer);
     this.pickup.refresh();
     this.tell(["left", [peer.id, peer.name]]);
@@ -477,6 +485,7 @@ export class CampusRoom extends DurableObject {
     else if (validTraffic(packet, state)) this.stealTraffic(sender, packet);
     else if (validShunt(packet, state)) this.shunt(sender, packet);
     else if (validSummon(packet, state)) this.summon(sender, packet);
+    else if (validStow(packet, state)) this.stow(sender, packet);
     else if (validDent(packet, state)) this.dent(sender, packet);
     else if (validHit(packet, state)) this.hit(sender, packet);
     else if (validCut(packet, state)) this.cut(sender, packet);
@@ -513,6 +522,7 @@ export class CampusRoom extends DurableObject {
     if (want >= 0) {
       peer.claim = null;
       this.vehicles.start(want, state, now);
+      this.takeOut(want, peer, now);
       this.tell(["held", [want]], ws);
     }
     return state;
@@ -694,8 +704,43 @@ export class CampusRoom extends DurableObject {
     if (Math.hypot(x - peer.state![1], z - peer.state![2]) > reach) return;
     this.tell(["park", this.vehicles.move(spot, now, home)], ws);
   }
-  // A player has one own car out at a time. Calling another sends the last
-  // one home.
+  // A player has one own car out at a time, next to the ones at home. Taking
+  // another sends the last one home.
+  takeOut(id: number, peer: Client, now: number) {
+    const owner = ownerOf(peer);
+    this.vehicles.unstow(id);
+    if (!isSpare(id) || this.vehicles.owners.get(id) !== owner) return;
+    for (const last of this.vehicles.carsOf(owner))
+      if (
+        last !== id &&
+        !this.vehicles.stowed.has(last) &&
+        !this.taken(last, null, now)
+      )
+        this.sendHome(last);
+  }
+  sendHome(id: number) {
+    if (this.vehicles.retire(id)) this.tell(["home", id]);
+  }
+  stow({ ws, peer, now }: Sender, [, spot, home, style]: StowRequest) {
+    const [id] = spot,
+      { vehicles } = this,
+      owner = ownerOf(peer);
+    if (this.taken(id, null, now) || !vehicles.mayStow(id, owner)) {
+      const record = vehicles.records.get(id),
+        worn = vehicles.styles.get(id);
+      this.post(ws, ["home", id]);
+      if (worn) this.post(ws, ["styles", [[id, worn, 0]]]);
+      if (record && !this.taken(id, null, now))
+        this.post(ws, ["park", record.slice(0, 5) as Parked]);
+      return;
+    }
+    for (const last of vehicles.carsOf(owner))
+      if (last !== id && kindOf(last) === kindOf(id)) this.sendHome(last);
+    vehicles.own(id, owner, style);
+    vehicles.stow(id);
+    this.tell(["styles", [[id, style, 0]]], ws);
+    this.tell(["park", vehicles.move(spot, now, home)], ws);
+  }
   summon({ ws, peer, now }: Sender, [, spot, home, style]: SummonRequest) {
     const [id] = spot,
       spare = isSpare(id),
@@ -709,14 +754,9 @@ export class CampusRoom extends DurableObject {
     )
       return this.post(ws, ["refused", id]);
     peer.summoned = now;
-    if (spare)
-      for (const last of this.vehicles.carsOf(owner))
-        if (last !== id && !this.taken(last, null, now)) {
-          this.vehicles.retire(last);
-          this.tell(["home", last]);
-        }
     if (spare && style) {
       this.vehicles.own(id, owner, style);
+      this.takeOut(id, peer, now);
       this.post(ws, ["styles", [[id, style, 1]]]);
       this.tell(["styles", [[id, style, 0]]], ws);
     }

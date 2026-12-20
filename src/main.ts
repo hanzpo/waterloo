@@ -57,7 +57,7 @@ import { trackOcclusion } from "./occlusion.ts";
 import { startOpening } from "./opening.ts";
 import { installPAC } from "./pac-hall.ts";
 import { recreation } from "./pac-service.ts";
-import { releaseControls } from "./pads.ts";
+import { releaseControls, releasePads } from "./pads.ts";
 import { $ } from "./page.ts";
 import { button, close, open, panel } from "./panel.ts";
 import { crowd, human } from "./people.ts";
@@ -277,6 +277,7 @@ function connect(talk: () => ReturnType<typeof chat>) {
     dent: network.dent,
     shunt: network.shunt,
     hit: network.hit,
+    sunk: releasePads,
   });
 }
 

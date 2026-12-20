@@ -51,12 +51,15 @@ More than one agent works in this repo at the same time (Claude and one or two C
 
 - Car crashes: `drive` in `src/driving.ts` records each knock, `src/car-damage.ts` turns knocks into a short list of dents, and the list alone sets how the car looks and drives. Share the list, never the mesh. The game of the driver, or of the player who hit a parked car, decides.
 
+- Water: `addWater` in `src/water.ts` makes a pool from its shore and its level. The surface is opaque, so the bed is only a height. Only the player and cars cross the shore walls (`water` on a wall edge). `src/afloat.ts` floats, fills and sinks cars, and `src/splashes.ts` draws the rings and spray.
+
 ## UI and copy
 
 - The font is Jost, self-hosted in `public/fonts`. Do not use the system font.
 - No AI tells: no helper tooltips, no "·" separators, no names on skin tones, no glows, no gradients, no emoji. Use sentence case. The interact chip says "Press F to" and the action, such as "Press F to open door". Action names start with a verb.
 - A place name shows for a short time when you enter, then fades.
 - No code comments unless they are necessary.
+- Patch notes are in `src/patch-notes.ts`, with 1280 by 720 pictures from the game in `public/news`. Change `edition` for a new set. It opens once for each player (`patchNotes` in `localStorage`), and it is in the pause menu.
 
 ## Phone
 
@@ -72,6 +75,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - Players send money with the `send` action. The server finds the other account through the room, and `Profile` delivers the money with `receiveMoney`. A browser cannot ask for `receiveMoney`.
 - To add something to earn or buy, add an action to `actions` in `src/account.ts`. `Profile` writes it to the `payments` table by itself.
 - A bought car is a kind (`carLot` in `src/directory.ts`). New cars are numbered after the parked cars (`src/spare-cars.ts`) and wait below the ground until called. The Vehicles app (`src/summon.ts`) calls the player's own car of that kind, or a new one, and a driver (`src/chauffeur.ts`) drives it from a few streets away along `src/road-route.ts` to the nearest curb. The room keeps an owner and a style for each called car (`worker/vehicles.ts`). Only the owner can drive it, and a signed-in owner's car stays where it was left for a day. A player has one own car out at a time. The admin account owns every kind. `CHEAT=1` in `.dev.vars` gives the local test user everything.
+- Cars at home: `src/home-cars.ts` puts the player's own cars on the driveways of their homes (`src/driveway.ts` finds the places), and everyone sees them. The room marks them `stowed`, so they do not count as the one car that is out. `src/home-garage.ts` builds the garage under the house, with every car that is not outside.
 - Every generated house, shop and office can be bought, like in GTA Online: many players can own the same one. `src/property.ts` holds the price rule, the limits and the business earnings. A city tile lists its lots (`src/lots.ts`), and `src/lot-interior.ts` builds the rooms of one lot when a player goes in. The server prices a lot only from `worker/property-index.json`.
 - Ring Road traffic (`src/traffic.ts`) runs on one timetable for all players. The city streets have their own traffic (`src/town-traffic.ts`): a small pool of cars for each player that appears out of sight near the player and follows `src/road-route.ts`. It is not shared. A crash or a theft turns one into a fleet car, which is shared.
 - Car mods are in `carMods` in `src/directory.ts`. A car's style is one choice for each part, saved in the profile under `mods`. `src/car-mods.ts` turns a style into paint, wheel and glass finishes and engine power.
@@ -89,8 +93,10 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - Town rules: `scripts/town/` turns the map data and the open data of Waterloo and Kitchener into streets, paint, crossings, car parks, driveways, signs and trees for all city tiles (`public/city/town`). Correct a wrong street with a rule there, never by hand in one tile. After a change to the rules, to the city tiles or to a hand-made place outside campus, run `npm run town`, then `.refs/venv/bin/python scripts/town/audit.py`. Make `.refs/venv` with `shapely` and `numpy`. `node scripts/city.ts` must run first in a new checkout, because it writes the map data in `.refs/town`.
 - One-way streets: download the car ways with `oneway` or `junction=roundabout` in the city bbox from Overpass (`out tags geom`) to `.refs/oneway/ways.json`, then run `node scripts/oneway.ts`. The drivers of the game read `public/city/oneway.json`.
 - Outdoor steps: after you change outdoor stairs, run `node --max-old-space-size=12000 scripts/stair-steps.ts`. Cars and walkers stand on the steps in `src/stair-steps.json`.
+- GPS: after a change to the city tiles, or to a hand-made place that moves a street, a path or a wall, run `node --max-old-space-size=14000 scripts/gps.ts .refs/city.geojsonseq`. It takes the streets and names from OpenStreetMap, adds the lines that only the game has, and tests each line against the walls and the ground of the scene. `src/gps.ts` follows the route, `src/gps-route.ts` finds it in a worker, and `src/gps-card.ts` shows the next turn.
 - Gig stops: after a street, an entrance or a shop counter moves, run `node --max-old-space-size=12000 scripts/gig-stops.ts`. The server sets fares from `src/gig-stops.json`.
 - Street signs: after you add, move or remove a sign on a thin post, run `node --max-old-space-size=20000 scripts/street-signs.ts`, then `scripts/sign-check.ts` the same way. Cars can knock down only the signs in `src/street-signs.json`.
+- Wall tops: after you add or move a fence, a rail, a bank or a building wall by hand, run `node --max-old-space-size=20000 scripts/wall-tops.ts`. It finds the walls that reach far above what the scene draws, and `Walls.add` ends them at the height in `src/wall-tops.json`, so a jetpack can go over.
 - Characters: `npm install --no-save --no-package-lock --prefix scripts/characters @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@1.3.0 sharp@0.35.6`, then `node scripts/characters/build.ts`.
 - Lots for sale: after a change to the city tiles, the town tiles or `src/property.ts`, run `node scripts/properties.ts`.
 

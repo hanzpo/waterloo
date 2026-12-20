@@ -25,6 +25,8 @@ export const moveLength = {
   knockback: 0.83,
   get_up: Player.riseTime,
   carry: 2,
+  swim: 1.33,
+  tread: 3.33,
 };
 const upperBody = [
   "guard",

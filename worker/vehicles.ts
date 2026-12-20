@@ -2,11 +2,13 @@ import type { Client } from "./room.ts";
 import type { Parked, PlayerState, ShuntRequest } from "../src/protocol.ts";
 import type { SyncKvStorage } from "@cloudflare/workers-types";
 import { carReturn, carSight, rideOf, vehicleOf } from "../src/session.ts";
-import { isSpare } from "../src/spare-cars.ts";
+import { isSpare, kindOf, sparesEach, sparesOf } from "../src/spare-cars.ts";
 
 const claimTime = 3000;
 // A car that a signed-in player owns stays where they left it for a day.
 const ownedStay = 24 * 3600 * 1000;
+// New cars of each kind that stay free for players who call one.
+const reserve = 8;
 
 export const ownerOf = (peer: Client) => peer.account ?? "guest " + peer.id;
 
@@ -31,6 +33,8 @@ export class Vehicles {
   dents = new Map<number, number[]>();
   owners = new Map<number, string>();
   styles = new Map<number, number[]>();
+  // Cars that stand at the home of their owner.
+  stowed = new Set<number>();
   declare kv: SyncKvStorage;
   constructor(kv: SyncKvStorage) {
     this.kv = kv;
@@ -42,19 +46,41 @@ export class Vehicles {
       this.owners.set(Number(key.slice(6)), owner);
     for (const [key, style] of kv.list<number[]>({ prefix: "style:" }))
       this.styles.set(Number(key.slice(6)), style);
+    for (const [key] of kv.list({ prefix: "stowed:" }))
+      this.stowed.add(Number(key.slice(7)));
+    // The numbers of the new cars follow from how many there are.
+    if (kv.get("spares") === sparesEach) return;
+    for (const id of [...this.records.keys()]) if (isSpare(id)) this.retire(id);
   }
   clear() {
     this.records.clear();
     this.dents.clear();
     this.owners.clear();
     this.styles.clear();
+    this.stowed.clear();
   }
   // A player's own car, in their paint and parts.
   own(id: number, owner: string, style: number[]) {
     this.owners.set(id, owner);
     this.styles.set(id, style);
+    this.kv.put("spares", sparesEach);
     this.kv.put("owner:" + id, owner);
     this.kv.put("style:" + id, style);
+  }
+  stow(id: number) {
+    this.stowed.add(id);
+    this.kv.put("stowed:" + id, 1);
+  }
+  unstow(id: number) {
+    if (this.stowed.delete(id)) this.kv.delete("stowed:" + id);
+  }
+  // An owner has one car of each kind. The rest of the kind must not run out.
+  mayStow(id: number, owner: string) {
+    const mine = this.owners.get(id);
+    if (mine !== undefined) return mine === owner;
+    if (this.records.has(id)) return false;
+    const used = sparesOf(kindOf(id)).filter((n) => this.records.has(n));
+    return used.length < sparesEach - reserve;
   }
   lockedFor(id: number, peer: Client) {
     const owner = this.owners.get(id);
@@ -93,6 +119,7 @@ export class Vehicles {
   // Takes a vehicle out of the world at once.
   retire(id: number) {
     if (!this.records.delete(id)) return false;
+    this.unstow(id);
     this.kv.delete("car:" + id);
     if (this.dents.delete(id)) this.kv.delete("dent:" + id);
     if (this.owners.delete(id)) this.kv.delete("owner:" + id);
@@ -149,13 +176,16 @@ export class Vehicles {
       x === undefined ||
       outside.every((s) => Math.hypot(s[1] - x, s[2] - z) > carSight);
     const done: number[] = [];
+    const present = new Set(peers.map(ownerOf));
     const riding = new Set(peers.map(({ state }) => rideOf(state)?.code));
     for (const [id, [, x, z, , , at, hx, hz, inside]] of this.records) {
       const seen = inside ? riding.has(inside[0]) : !unseen(x, z),
         spare = isSpare(id),
         owner = this.owners.get(id),
-        stay = owner && !owner.startsWith("guest ") ? ownedStay : 0;
+        stowed = this.stowed.has(id),
+        stay = owner && !owner.startsWith("guest ") && !stowed ? ownedStay : 0;
       if (
+        (stowed && present.has(owner!)) ||
         now - at < Math.max(stay, carReturn * 1000) ||
         seen ||
         (!spare && !unseen(hx, hz))

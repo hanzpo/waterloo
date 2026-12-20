@@ -44,7 +44,9 @@ import { weberDeck } from "./weber-bridge.ts";
 import { weberBridge, weberCycles } from "./weber-bridge-mesh.ts";
 import { bauerDrive } from "./bauer-drive.ts";
 import { kingFrontage } from "./king-frontage.ts";
+import { driveRings } from "./driveway.ts";
 import { clearLots, placeLots } from "./lots.ts";
+import { addWater, paving, removeWater, sides, type Paving } from "./water.ts";
 import { roadsideShelters } from "./grt-market.ts";
 import { westStopPad } from "./grt-west-pads.ts";
 import { westRoadOutline } from "./grt-west-paving.ts";
@@ -289,6 +291,30 @@ function layRibbon(
   else sheet.ribbon(line, half, height);
 }
 
+const waterKind = 4;
+const areaHeight = (kind: number) => 0.004 + kind * 0.002;
+// A tile cuts a lake at its border, which is not a shore. Streets lie flat
+// over the water.
+function tilePool(ring: number[][], origin: number[], sheets: Paving[]) {
+  const paved = paving(sheets, ring);
+  const border = (a: readonly number[], b: readonly number[]) =>
+    [0, 1].some((i) =>
+      [0, tileSize].some(
+        (side) =>
+          Math.abs(a[i] - origin[i] - side) < 0.06 &&
+          Math.abs(b[i] - origin[i] - side) < 0.06,
+      ),
+    );
+  return {
+    edges: sides(ring, (a, b) => !border(a, b)),
+    level: areaHeight(waterKind),
+    deck: (x: number, z: number, height: number) =>
+      paved(x, z)
+        ? Math.max(0.3, groundY(x, z, height))
+        : groundY(x, z, height),
+  };
+}
+
 export function buildCityTile(
   key: string,
   raw: CityTile,
@@ -316,7 +342,7 @@ export function buildCityTile(
   group.name = "City " + key;
   const areas = mats.areas.map((m) => new Surface(m.userData.scale ?? 2.5));
   for (const [kind, ...flat] of rtCommunityGround(key, data.a))
-    areas[kind].polygon(unpack(flat, origin), 0.004 + kind * 0.002);
+    areas[kind].polygon(unpack(flat, origin), areaHeight(kind));
   const road = new Surface(textures.road.userData.scale),
     path = new Surface(textures.path.userData.scale),
     rail = new Surface(textures.ballast.userData.scale);
@@ -348,9 +374,17 @@ export function buildCityTile(
       ),
     };
   }
+  const sheets: Paving[] = [road, path, rail];
   if (town) {
     const laid = layTown(town, origin, Surface, even, road, path, mats.paint);
     if (laid) group.add(laid);
+    laid?.traverse((o: SceneMesh) => {
+      if (!o.geometry?.index) return;
+      sheets.push({
+        position: o.geometry.attributes.position.array,
+        index: o.geometry.index.array,
+      });
+    });
   }
   if (streets) {
     const paint = layStreets(
@@ -471,7 +505,17 @@ export function buildCityTile(
     const y = grove.heights[i];
     edges.push([x, z, x, z, 0.16 * size, y - 0.2, y + 4 * size]);
   });
-  return { group, edges, lots, details: host.details, trees: grove.spots };
+  const pools = rtCommunityGround(key, data.a)
+    .filter(([kind]) => kind === waterKind)
+    .map(([, ...flat]) => tilePool(unpack(flat, origin), origin, sheets));
+  return {
+    group,
+    edges,
+    lots,
+    details: host.details,
+    trees: grove.spots,
+    pools,
+  };
 }
 
 // Walls without a height end at the top of the model beside them.
@@ -578,6 +622,7 @@ interface Tile {
   details?: ReturnType<typeof buildCityTile>["details"];
   origin?: number[];
   chart?: HTMLCanvasElement;
+  pools?: ReturnType<typeof addWater>[];
 }
 
 // Told about each part of the town that comes and goes.
@@ -631,7 +676,7 @@ export function city(
   }
   function settle([tile, raw, streets, town]: (typeof waiting)[number]) {
     const data = parkTile(tile.key, raw);
-    const { group, edges, lots, details } = buildCityTile(
+    const { group, edges, lots, details, pools } = buildCityTile(
       tile.key,
       data,
       mobile ? 400 : 1400,
@@ -649,7 +694,10 @@ export function city(
       ([x0, z0, x1, z1, r = 0.04, foot = -0.2, ceiling = 300]) =>
         walls.between(foot, ceiling).add([x0, z0], [x1, z1], r),
     );
-    placeLots(tile.key, lots);
+    tile.pools = pools.map(({ edges, level, deck }) =>
+      addWater(edges, level, { deck }),
+    );
+    placeLots(tile.key, lots, driveRings(town, tile.origin));
     on.built?.(group, tile.edges);
   }
   function drop(tile: Tile) {
@@ -657,6 +705,7 @@ export function city(
     tiles.delete(tile.key);
     for (const edge of tile.edges) walls.remove(edge);
     clearLots(tile.key);
+    tile.pools?.forEach(removeWater);
     if (!tile.group) return;
     on.dropped?.(tile.group, tile.edges);
     tile.group.removeFromParent();

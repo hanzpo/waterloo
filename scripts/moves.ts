@@ -97,6 +97,8 @@ const packs = [
       hit_chest: "Hit_Chest",
       hit_head: "Hit_Head",
       push: "Push_Loop",
+      swim: "Swim_Fwd_Loop",
+      tread: "Swim_Idle_Loop",
     },
   },
   {

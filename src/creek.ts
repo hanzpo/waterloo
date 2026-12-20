@@ -3,7 +3,8 @@ import type { MeshStandardMaterial } from "three";
 import type { Build } from "./build.ts";
 import type { Campus, Point } from "./types.ts";
 import { textures as t, PI } from "./build.ts";
-import { crossings, shoreWalls } from "./creek-floor.ts";
+import { crossings, deckHeight, shoreWalls } from "./creek-floor.ts";
+import { addWater, sides } from "./water.ts";
 import { axes } from "./plan.ts";
 import { site } from "./site.ts";
 
@@ -19,6 +20,14 @@ const pointAt = (
   const [x, z] = point(u, v);
   return [x, h, z];
 };
+// The drawn bank down to the streambed, then a channel deep enough to swim.
+const bankProfile = [
+  [0, 1.045],
+  [0.353, 0.895],
+  [0.936, 0.393],
+  [1.415, -0.339],
+  [3.4, -2.4],
+] as const;
 function banks(b: Build, shore: number[][]) {
   const size = shore.length;
   const normal = (a: number[], c: number[]): [number, number] => {
@@ -74,6 +83,7 @@ function banks(b: Build, shore: number[][]) {
   }
   b.floor(shore, -1.063, t.water);
   shoreWalls(b.walls, shore);
+  addWater(sides(shore), -1.063, { profile: bankProfile, deck: deckHeight });
 }
 
 function span(b: Build, bridge: (typeof crossings)[number]) {

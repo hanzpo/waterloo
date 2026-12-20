@@ -12,6 +12,7 @@ import type {
   ShuntRequest,
   SignRequest,
   StealRequest,
+  StowRequest,
   SummonRequest,
   TextRequest,
   TrafficRequest,
@@ -139,12 +140,19 @@ export const states = [
   "down",
   "vault",
   "drive",
+  "swim",
 ];
 type State = PlayerState | null | undefined;
 const round = (x: number, low = -Infinity, high = Infinity) =>
   Number.isFinite(x) ? Math.round(clamp(x, low, high) * 1000) / 1000 : 0;
 export const holding = (p: Player) =>
-  p.item === "chainsaw" && !p.car && !p.board && !p.seated && !p.ion && !p.bus;
+  p.item === "chainsaw" &&
+  !p.swimming &&
+  !p.car &&
+  !p.board &&
+  !p.seated &&
+  !p.ion &&
+  !p.bus;
 // A driver adds the car, the steering and the brake and reverse lamps.
 // A rider adds the scooter or bike. A chainsaw adds 2, or 3 while it cuts,
 // and pulling bars adds 4.
@@ -406,6 +414,25 @@ export function validSummon(
       (Number.isInteger(id) && id >= bikeCode && id < boardLimit)) &&
     onFoot(state) &&
     beside(state, x, z, 60) &&
+    Math.abs(angle) < 1000 &&
+    y >= -20 &&
+    y <= 300
+  );
+}
+export function validStow(event: unknown, state: State): event is StowRequest {
+  if (
+    !Array.isArray(event) ||
+    event.length !== 4 ||
+    event[0] !== "stow" ||
+    !numbers(event[1], 5) ||
+    !numbers(event[2], 2) ||
+    !validStyle(event[3])
+  )
+    return false;
+  const [id, x, z, angle, y] = event[1] as number[];
+  return (
+    isSpare(id) &&
+    beside(state, x, z, 260) &&
     Math.abs(angle) < 1000 &&
     y >= -20 &&
     y <= 300

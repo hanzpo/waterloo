@@ -8,21 +8,27 @@ import type { parkChart } from "./waterloo-park.ts";
 import { lotIcon, ownedSpots } from "./lots.ts";
 import { funds } from "./my-account.ts";
 import "./atlas.css";
+import "./gps-card.css";
 import { atlasLabels } from "./atlas-labels.ts";
 import { drawBusRoute } from "./bus-map.ts";
 import { tileSize } from "./city-plan.ts";
 import { outlets } from "./directory.ts";
+import { gps, waypointPin } from "./gps.ts";
+import { gpsCard } from "./gps-card.ts";
 import { openAtlas } from "./large-map.ts";
 import { mapChart, playerArrow } from "./map-chart.ts";
 import { parkStops, streetStops } from "./map-view.ts";
 import { byId, counterAction, distance, iconTowers, places } from "./places.ts";
 import { campus } from "./session.ts";
+import { clamp } from "./scalar.ts";
 import { scooterGrid } from "./vehicle-grid.ts";
 import { carIcon, carsOut } from "./own-cars.ts";
 
 export type City = ReturnType<typeof city>;
-const radarScale = 1.44,
-  gold = "#ffd137";
+// The small map shows more of the road ahead at speed, as in a car's GPS.
+const nearScale = 1.44,
+  farScale = 0.8,
+  fullSpeed = 22;
 
 // Everything that the map can find: places, towers, stops and shops.
 function listPlaces(actions: Action[]): MapPlace[] {
@@ -42,18 +48,6 @@ function listPlaces(actions: Action[]): MapPlace[] {
 }
 
 const tag = (p: MapPlace, long: string) => (p.id.length > 7 ? long : p.id);
-const arrows = "↑↗→↘↓↙←↖";
-function directions(target: MapPlace, player: Player, yaw: number) {
-  const angle = Math.atan2(target.x - player.x, -(target.z - player.z)) + yaw,
-    rise = (target.y ?? player.y) - player.y;
-  return [
-    arrows[(Math.round((angle * 4) / Math.PI) + 8000) % 8],
-    tag(target, target.name),
-    Math.round(distance(target, player)) +
-      " m" +
-      (rise > 1.85 ? ", upstairs" : rise < -1.85 ? ", downstairs" : ""),
-  ].join("   ");
-}
 const reached = (target: MapPlace, player: Player) =>
   distance(target, player) < 5 &&
   Math.abs((target.y ?? player.y) - player.y) <= 1.85;
@@ -92,7 +86,9 @@ export function maps({
   const radar = document
     .querySelector<HTMLCanvasElement>("#radar")!
     .getContext("2d")!;
-  const arrow = document.querySelector<HTMLElement>("#target")!;
+  const card = gpsCard(document.querySelector<HTMLElement>("#target")!),
+    way = gps(player);
+  let radarScale = nearScale;
   let target: MapPlace | null = null,
     selected: MapPlace | undefined;
 
@@ -117,6 +113,7 @@ export function maps({
     atlas.drawTiles(g, view);
     drawChart(g, true);
     if (route) drawBusRoute(g, route, view.scale);
+    way.draw(g, ratio / scale);
     atlasLabels(g, atlas, {
       places: route?.points ?? directory,
       selected,
@@ -124,6 +121,13 @@ export function maps({
       player,
       peers,
     });
+    if (target) {
+      g.save();
+      g.translate(target.x, target.z);
+      g.scale(ratio / scale, ratio / scale);
+      waypointPin(g, 26);
+      g.restore();
+    }
     for (const lot of ownedLots()) {
       g.save();
       g.translate(lot.x, lot.z);
@@ -146,12 +150,18 @@ export function maps({
     const g = radar,
       { width: w, height: h } = g.canvas,
       { x, z } = player;
+    const pace = player.car
+      ? clamp(Math.abs(player.speed) / fullSpeed, 0, 1)
+      : 0;
+    radarScale +=
+      (nearScale + (farScale - nearScale) * pace - radarScale) * 0.12;
     const radius = Math.hypot(w, h) / (2 * radarScale) + 25;
     frame(g, { x, z, scale: radarScale, angle: yaw });
     for (const { chart, origin } of city.tiles.values())
       if (chart && origin)
         g.drawImage(chart, origin[0], origin[1], tileSize, tileSize);
     drawChart(g, z - (w + h) / (2 * radarScale) < 0);
+    way.draw(g, 1.5 / radarScale);
     function marker(
       p: { x: number; z: number },
       label: string,
@@ -173,11 +183,10 @@ export function maps({
       g.fillText(label, 0, 0);
       g.restore();
     }
-    const place = (p: MapPlace) =>
-      marker(p, tag(p, "◆"), p === target ? gold : "#fff", 23);
-    marked.forEach(place);
-    for (const p of new Set([selected, target]))
-      if (p && (p.store || p.host)) place(p);
+    const place = (p: MapPlace) => marker(p, tag(p, "◆"), "#fff", 23);
+    for (const p of marked) if (p !== target) place(p);
+    if (selected && selected !== target && (selected.store || selected.host))
+      place(selected);
     for (const s of scooterGrid.near({ x, z }, radius))
       if (s !== player.board) marker(s, "●", "#a6ed45", 22);
     for (const lot of ownedLots())
@@ -189,7 +198,6 @@ export function maps({
         lotIcon(g, 21, lot.kind);
         g.restore();
       }
-    if (target?.pin) marker(target, "◆", gold, 24);
     for (const friend of peers.values())
       if (friend.zone === campus) marker(friend, "◆", "#57ede2", 24);
     g.translate(x, z);
@@ -197,26 +205,36 @@ export function maps({
     g.scale(1 / radarScale, 1 / radarScale);
     playerArrow(g, [18, 13, 7], { ink: "#141618", width: 5, fill: "#ffca0b" });
     g.restore();
-    // The player's car stays on the edge when it is out of range.
+    // The player's car and the waypoint stay on the edge when out of range.
     const edge = Math.min(w, h) / 2 - 16,
       c = Math.cos(yaw),
       s = Math.sin(yaw);
-    for (const car of carsOut(player.car)) {
-      const dx = (car.x - x) * radarScale,
-        dz = (car.z - z) * radarScale;
-      let u = dx * c - dz * s,
-        v = dx * s + dz * c;
-      const d = Math.hypot(u, v);
-      if (d > edge) {
-        u *= edge / d;
-        v *= edge / d;
-      }
+    function onEdge(
+      p: { x: number; z: number },
+      icon: (inside: boolean) => void,
+    ) {
+      const dx = (p.x - x) * radarScale,
+        dz = (p.z - z) * radarScale,
+        fit = Math.min(1, edge / Math.hypot(dx, dz));
       g.save();
-      g.translate(w / 2 + u, h / 2 + v);
-      g.rotate(yaw - car.angle);
-      carIcon(g, 24);
+      g.translate(
+        w / 2 + (dx * c - dz * s) * fit,
+        h / 2 + (dx * s + dz * c) * fit,
+      );
+      icon(fit === 1);
       g.restore();
     }
+    for (const car of carsOut(player.car))
+      onEdge(car, () => {
+        g.rotate(yaw - car.angle);
+        carIcon(g, 24);
+      });
+    if (target)
+      onEdge(target, (inside) => {
+        // Off the map, the head of the pin marks the edge in place of its point.
+        if (!inside) g.translate(0, 24);
+        waypointPin(g, 34);
+      });
   }
 
   // Guides the player to a place that another menu chose.
@@ -228,11 +246,15 @@ export function maps({
   }
 
   function tick(yaw: number) {
+    way.tick(target);
     drawRadar(yaw);
-    arrow.hidden = !target;
-    if (!target) return;
-    arrow.textContent = directions(target, player, yaw);
-    if (target.quiet || !reached(target, player)) return;
+    const next = way.next();
+    card(target, player, yaw, next);
+    if (!target || target.quiet) return;
+    // A point in a building or a field ends where the line to it ends.
+    const atEnd =
+      target.pin && next && next.left < 6 && distance(target, player) < 40;
+    if (!atEnd && !reached(target, player)) return;
     notify("Reached " + target.name);
     target = null;
   }

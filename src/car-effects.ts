@@ -421,7 +421,7 @@ export function carEffects(group: T.Scene, mobile = false) {
     for (const car of cars) {
       const d = Math.hypot(car.x - eye.x, car.z - eye.z);
       if (d > 90) continue;
-      tyres(car, dt);
+      if (!car.soak) tyres(car, dt);
       engine(car, dt);
     }
     smoke.step(dt);
@@ -490,5 +490,40 @@ export function carEffects(group: T.Scene, mobile = false) {
         color: [0.4, 0.38, 0.35],
       });
   }
-  return { update, crash };
+  // Drops thrown up from the water, and foam that stays on it.
+  function spray({
+    x,
+    y,
+    z,
+    force,
+    wide,
+  }: {
+    x: number;
+    y: number;
+    z: number;
+    force: number;
+    wide: number;
+  }) {
+    const n = Math.round((mobile ? 12 : 30) * force) + 2;
+    for (let i = 0; i < n; i++) {
+      const way = random(0, 6.283),
+        out = random(0.2, 0.55) * wide;
+      smoke.add({
+        x: x + Math.cos(way) * out,
+        y: y + 0.05,
+        z: z + Math.sin(way) * out,
+        vx: Math.cos(way) * random(0.4, 2.6) * (0.4 + force),
+        vy: random(1.2, 3 + 4.5 * force),
+        vz: Math.sin(way) * random(0.4, 2.6) * (0.4 + force),
+        life: random(0.35, 0.6 + 0.5 * force),
+        size: random(0.06, 0.12 + 0.3 * force),
+        grow: 0.25 * wide * force,
+        drag: 0.5,
+        fall: 9.8,
+        alpha: 0.5,
+        color: [0.74, 0.8, 0.82],
+      });
+    }
+  }
+  return { update, crash, spray };
 }

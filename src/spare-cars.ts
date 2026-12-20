@@ -4,7 +4,7 @@ import { carCount } from "./parking-count.ts";
 // numbers after the parked cars, the same in every room and every browser.
 // One waits out of the world until a player calls it.
 export const spareKinds = ["sedan", "suv", "electric", "sport", "supercar"];
-export const sparesEach = 16;
+export const sparesEach = 40;
 export const spareCount = spareKinds.length * sparesEach;
 export const isSpare = (id: number) =>
   id >= carCount && id < carCount + spareCount;

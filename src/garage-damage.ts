@@ -8,6 +8,8 @@ export interface GarageEvents {
   hit(other: Car, hit: Knock): void;
   crash(car: Car, hit: Knock, own: boolean, marks: boolean): void;
   damaged(car: Car, more: number): void;
+  // The player had to swim out of their car.
+  sunk(): void;
 }
 
 const depth = (dents: number[] = []) =>

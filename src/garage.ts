@@ -7,6 +7,7 @@ import {
   accessDistance,
   alight,
   atRest,
+  carPoint,
   clearRoad,
   drive,
   meet,
@@ -29,7 +30,8 @@ import { trace } from "./garage-remote.ts";
 import { Player, delta } from "./motion.ts";
 import { groundY } from "./ground-height.ts";
 import { carReturn, states } from "./session.ts";
-import { stepY } from "./stair-steps.ts";
+import { afloat, isFlooded, isSunk, wheelY } from "./afloat.ts";
+import { draught, waterAt } from "./water.ts";
 import { vehicleGrid } from "./vehicle-grid.ts";
 import { rareCars } from "./rare-cars.ts";
 import { paintOf, tuneOf, type Style } from "./car-mods.ts";
@@ -37,6 +39,8 @@ import { kindOf } from "./spare-cars.ts";
 
 const still = { x: 0, y: 0, run: false, brake: true };
 const limp = { x: 0, y: 0, brake: true, locked: true };
+// Brakes and pedals do nothing in deep water.
+const adrift = { x: 0, y: 0 };
 
 // A car of the game that a player takes or hits.
 type Target = Pick<Car, "x" | "z" | "angle"> & {
@@ -55,6 +59,7 @@ const busy = (p: Player) =>
   p.seated ||
   p.action ||
   p.speed > 3 ||
+  p.swimming ||
   p.air ||
   p.hop ||
   p.down;
@@ -75,7 +80,7 @@ function settled(
       wheelbase: car.wheelbase ?? 2.75,
       ...(car.spec && { spec: car.spec, mesh: car.mesh }),
     },
-    stepY,
+    wheelY,
   );
   return { x, y: at.y, z, angle, slope: at.slope };
 }
@@ -121,6 +126,7 @@ export function garage(
     hit() {},
     crash() {},
     damaged() {},
+    sunk() {},
   };
   const looks = carLooks(group, material, mobile, cars, parked, active),
     damage = carDamage(on);
@@ -183,7 +189,8 @@ export function garage(
   }
   function fence(car: Car) {
     unfence(car);
-    car.edge = parkCollider(walls, car);
+    // Swimmers pass over a car on the bed.
+    if (!isSunk(car)) car.edge = parkCollider(walls, car);
   }
 
   function park(car: Car, resting?: Spot & { slope?: T.Matrix4 }) {
@@ -201,6 +208,7 @@ export function garage(
     vacate(car);
     car.held = false;
     if (resting) Object.assign(car, resting);
+    car.soak = 0;
     if (resting === car.origin) {
       moved.delete(car);
       damage.repair(car);
@@ -297,7 +305,7 @@ export function garage(
     let selected: Car | undefined,
       distance = Infinity;
     for (const car of parked.near(p)) {
-      if (car.loose || car.locked) continue;
+      if (car.loose || car.locked || isFlooded(car) || isSunk(car)) continue;
       const d = accessDistance(p, car, walls);
       if (d < distance) {
         selected = car;
@@ -349,6 +357,10 @@ export function garage(
   function leave(p: Player, travel = false) {
     const { car } = p;
     if (!car) return false;
+    if (!travel && isFlooded(car)) {
+      swimOut(p, car);
+      return true;
+    }
     if (!travel) {
       if (car.entry || p.speed > 0.45 || car.body?.air) return false;
       const end = exitSpot(car, walls);
@@ -363,6 +375,17 @@ export function garage(
     park(car);
     p.place(x, z, angle, y);
   }
+  // Out through the window. The car goes down without its driver.
+  function swimOut(p: Player, car: Car) {
+    const { x, y, z, angle, slope, soak } = car;
+    const side = carPoint(car, 1.5, 0.2);
+    park(car, { x, y, z, angle, slope });
+    car.soak = soak;
+    shunt(car);
+    p.place(side.x, side.z, angle, y);
+    const water = waterAt(p.x, p.z, y);
+    if (water) p.y = Math.max(water.bed, water.top - draught(0));
+  }
   function snatch(p: Player, car: Car) {
     if (!car || car.driver === p) return false;
     if (car.driver) park(car);
@@ -376,8 +399,20 @@ export function garage(
   ) {
     p.time += dt;
     const car = p.car!;
-    drive(car, car.entry ? still : input, walls, dt);
+    const ground = afloat(car, dt);
+    drive(
+      car,
+      isFlooded(car) ? adrift : car.entry ? still : input,
+      walls,
+      dt,
+      ground,
+    );
     follow(p, car);
+    if (isSunk(car) && isFlooded(car)) {
+      swimOut(p, car);
+      on.sunk();
+      return;
+    }
     // Something can push the car while the driver gets out.
     const end = advance(car, dt);
     if (end) stepOut(p, car, exitSpot(car, walls) ?? alight(car, walls) ?? end);
@@ -413,7 +448,8 @@ export function garage(
   function roll(dt: number, p: Player) {
     for (const [car, state] of loose) {
       unfence(car);
-      drive(car, limp, walls, dt);
+      const ground = afloat(car, dt);
+      drive(car, isFlooded(car) ? adrift : limp, walls, dt, ground);
       fence(car);
       parked.add(car);
       state.t += dt;

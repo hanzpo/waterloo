@@ -5,7 +5,8 @@ import { mounting, riding } from "./activity.ts";
 import { parkedBikes } from "./bike-model.ts";
 import { creekTime, PI } from "./build.ts";
 import { advanceSeat } from "./campus-seat.ts";
-import { driveNoise, driveSmoke } from "./crash-feel.ts";
+import { driveNoise, driveSmoke, stirWater } from "./crash-feel.ts";
+import { stepHomes } from "./home-cars.ts";
 import { hitByVehicle, separate } from "./encounters.ts";
 import { atFence, guide, steerWork, updateFenceWork } from "./fence-work.ts";
 import { countFrame, reportStats } from "./frame-meter.ts";
@@ -185,6 +186,7 @@ function footsteps() {
   const stride = Math.floor(p.stride * 2);
   if (p.board || p.seated || p.speed <= 0.2 || stride === lastStep) return;
   lastStep = stride;
+  if (p.water && p.water.top > p.y + 0.05) return;
   tone(90 + Math.random() * 18, 0.096, 0.052, "triangle");
 }
 
@@ -232,6 +234,7 @@ function act(dt: number) {
   if (p.car) world.fleet.sync(p.car);
   showChauffeur(dt);
   if (!network.online()) world.fleet.restock(p);
+  stepHomes(performance.now());
   footsteps();
   driveNoise(dt);
   updateFenceWork(dt);
@@ -259,6 +262,7 @@ function stageCampus(dt: number, now: number) {
     world.fleet.active,
     game.traffic,
   );
+  stirWater(dt);
   driveSmoke(dt);
   creekTime.value = now * 0.001;
   for (const update of loop.halls) update(p);

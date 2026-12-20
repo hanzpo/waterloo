@@ -216,6 +216,7 @@ export function studentPose(
       sit ||
       p.state === "down" ||
       p.state === "vault" ||
+      p.state === "swim" ||
       p.state === "jump";
     crouch = damp(crouch, upright ? 0 : clamp(p.crouch ?? 0, 0, 1), 14, dt);
     if (crouch > 0.001) kneel(crouch, walk);
@@ -227,7 +228,8 @@ export function studentPose(
     if (sit || p.steps) contacts.sit(p, sit);
     else if (riding) contacts.ride(body, p, riding);
     else if (p.state !== "down" && p.state !== "vault") {
-      leap = damp(leap, p.state === "jump" ? 1 : 0, 22, dt);
+      const loose = p.state === "jump" || p.state === "swim";
+      leap = damp(leap, loose ? 1 : 0, 22, dt);
       if (leap < 0.5 && rest > 0.5 && !p.seated)
         plant(dt, phase, stance, walk, turn, pivot);
       if (p.tap) contacts.tap(p);
@@ -264,6 +266,7 @@ export function studentPose(
       sit ||
       state === "down" ||
       state === "jump" ||
+      state === "swim" ||
       state === "vault";
     const speed = p.gaitSpeed ?? (still ? 0 : p.speed);
     flight.step(p, dt);

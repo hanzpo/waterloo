@@ -121,7 +121,7 @@ export function atlasLabels(
     const box = boxAt(
       text,
       Math.max(half, Math.min(width - half, u)),
-      v + (v < 32 ? 20 : -20),
+      v + (place === target || v < 32 ? 20 : -20),
     );
     taken.push(box);
     labels.push({ box, place });

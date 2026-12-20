@@ -50,6 +50,7 @@ import { courtAtHealth, northArc } from "./north-ring.ts";
 import { terminalLot } from "./terminal-parking.ts";
 import { uwpLot } from "./university-place.ts";
 import { pondLevel } from "./station-pond.ts";
+import { addWater, sides } from "./water.ts";
 import { eastCut, stationPond, transects as eastern } from "./east-grade.ts";
 import { joinUniversity, universityOutside } from "./university-grade.ts";
 import { laneCut } from "./service-grade.ts";
@@ -217,7 +218,9 @@ export function campusLand(b: Build, data: Campus, shore: number[][]) {
   universityLane(b, data);
   rockCourt(b, data);
   for (const p of data.water) {
-    b.floor(p, p[0][0] === 324.64 ? pondLevel : 0.002, tx.water);
+    const level = p[0][0] === 324.64 ? pondLevel : 0.002;
+    b.floor(p, level, tx.water);
+    addWater(sides(p), level, { deck: () => undefined });
     for (let i = 1; i < p.length; i++)
       b.walls.below(1).add(p[i - 1], p[i]).water = true;
   }

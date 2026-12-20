@@ -246,5 +246,14 @@ export function carSound(audio: AudioContext) {
       ping("sine", note, note * 0.96, 0.045 * near, 0.09, when);
     }
   }
-  return { update, crash };
+  function splash(force: number, distance: number) {
+    const near = fade(distance, 8) * clamp(force, 0.04, 1);
+    if (near < 0.01) return;
+    const t = audio.currentTime;
+    const body = filter("lowpass", 900 + 2200 * force);
+    body.frequency.exponentialRampToValueAtTime(320, t + 0.4 + 0.5 * force);
+    burst(body, 0.5 * near, 0.3 + 0.8 * force, t);
+    burst(filter("bandpass", 3400, 0.6), 0.16 * near, 0.25 + 0.5 * force, t);
+  }
+  return { update, crash, splash };
 }

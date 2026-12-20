@@ -59,6 +59,7 @@ export async function offlineWorld({
     const trees = campus.trees.map(([x, z]) => [x, z]);
     if (cityArea) {
       const { buildCityTile, outskirts } = await import("../src/city.ts");
+      const { addWater } = await import("../src/water.ts");
       const { mergeMallPaving } = await import("../src/conestoga-city.ts");
       const { parkTile } = await import("../src/park-city.ts");
       const { tileSize } = await import("../src/city-plan.ts");
@@ -98,6 +99,8 @@ export async function offlineWorld({
             : undefined,
         );
         world.group.add(tile.group);
+        for (const { edges, level, deck } of tile.pools)
+          addWater(edges, level, { deck });
         for (const [x, z] of tile.trees) trees.push([x, z]);
         for (const [
           a,

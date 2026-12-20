@@ -1,5 +1,6 @@
 import { delta, damp } from "./motion.ts";
 import { groundY } from "./ground-height.ts";
+import { waterAt } from "./water.ts";
 import { limitCamera } from "./camera-limits.ts";
 import { PI } from "./build.ts";
 import { topSpeed } from "./driving.ts";
@@ -160,6 +161,7 @@ function follow(dt: number, now: number) {
     x,
     Math.max(
       groundY(x, z, p.y) + 0.35,
+      (waterAt(x, z, p.y)?.top ?? -Infinity) + 0.3,
       ty +
         (driving ? Math.max(1.29 + Math.max(0, 5.94 - r) * 1.045, rise) : rise),
     ),

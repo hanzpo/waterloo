@@ -459,6 +459,17 @@ export function multiplayer({
       home: SummonRequest[2],
       style?: number[],
     ) => act(style ? ["summon", spot, home, style] : ["summon", spot, home]),
+    stow: (
+      { id, x, z, angle, y }: Car,
+      [u, v]: SummonRequest[2],
+      style: number[],
+    ) =>
+      report([
+        "stow",
+        [id, round(x), round(z), round(angle), round(y)],
+        [round(u), round(v)],
+        style,
+      ]),
     dent: (id: number, dents: number[]) => report(["dent", id, dents]),
     hit(car: Car, { at, speed }: Pick<Knock, "at" | "speed">) {
       const [x, z, nx, nz] = at;

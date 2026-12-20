@@ -305,9 +305,18 @@ export function northfieldBridge(
     );
   }
   for (const span of banks) {
-    // Close both sides of the banks where the sloping ground runs out
+    // A concrete abutment closes the bank where the sloping ground runs out
     // of standing room under the beams. The upper walk remains unobstructed.
-    const stops = span.map(([p, q]) => mix(p, q, 0.54));
+    const stops = span.map(([p, q]) => mix(p, q, 0.68));
+    for (let i = 1; i < stops.length; i++) {
+      const a = stops[i - 1],
+        b = stops[i];
+      face(
+        [a, b, [b[0], b[1], -0.78], [a[0], a[1], -0.78]],
+        concrete,
+        Math.sign(span[0][0][0] - span[0][1][0]),
+      );
+    }
     for (const i of [0, 2]) {
       const [p, q] = span[i];
       const high = [q[0], q[1], -0.018];
@@ -321,7 +330,7 @@ export function northfieldBridge(
         ...worldPoint(stops[i]),
         0.08,
         -7,
-        -1.36,
+        -0.79,
       ]);
   }
   box(1636.03, 1638.96, d + 0.3, t - 0.3, -1.82, -1.36, shaded, false, true);
