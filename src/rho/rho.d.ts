@@ -78,6 +78,10 @@ export class Engine {
     set_moving(words: Uint32Array | number[]): number;
     set_objects(first: number, words: Uint32Array | number[]): void;
     /**
+     * How many pictures were left out because the GPU was behind.
+     */
+    skipped(): number;
+    /**
      * Linear light, three numbers for each texel. Row 0 is straight up.
      * `light` lights the scene in place of the sky, and can be empty.
      */
@@ -155,6 +159,7 @@ export interface InitOutput {
     readonly engine_set_material: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly engine_set_moving: (a: number, b: number, c: number) => number;
     readonly engine_set_objects: (a: number, b: number, c: number, d: number) => void;
+    readonly engine_skipped: (a: number) => number;
     readonly engine_sky: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly engine_step: (a: number, b: number) => void;
     readonly engine_unload: (a: number, b: number) => void;
@@ -171,8 +176,8 @@ export interface InitOutput {
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___js_sys_f642190784f24b55___Function_fn_wasm_bindgen_771783d6aba40865___JsValue_____wasm_bindgen_771783d6aba40865___sys__Undefined___js_sys_f642190784f24b55___Function_fn_wasm_bindgen_771783d6aba40865___JsValue_____wasm_bindgen_771783d6aba40865___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___JsValue__core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true_: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__40: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__41: (a: number, b: number, c: any) => [number, number];
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;

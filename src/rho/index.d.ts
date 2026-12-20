@@ -144,6 +144,7 @@ export declare class RhoRenderer {
         clusters: number | undefined;
         triangles: number | undefined;
         lost: number | undefined;
+        skipped: number;
         objects: number;
         waiting: number;
     };
