@@ -1,7 +1,6 @@
 import type { PerspectiveCamera, Raycaster, Scene } from "three";
 import type { GameRenderer } from "./rho.ts";
 import type { driveDoors } from "./door-motion.ts";
-import type { film } from "./film.ts";
 import type { geese } from "./geese.ts";
 import type { Player } from "./motion.ts";
 import type { multiplayer } from "./multiplayer.ts";
@@ -26,7 +25,7 @@ export interface DebugGame {
   scene: Scene;
   camera: PerspectiveCamera;
   renderer: GameRenderer;
-  renderFrame: ReturnType<typeof film>;
+  renderFrame: (scene: Scene) => void;
   student: Rig;
   pose: ReturnType<typeof human>;
   readonly walkers: ReturnType<typeof crowd>;
