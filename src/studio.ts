@@ -1,6 +1,7 @@
 import * as T from "three";
 import type { Avatar } from "./actor-library.ts";
 import type { Human } from "./people.ts";
+import type { GameRenderer } from "./rho.ts";
 
 // Borrow the player's rig and WebGL context. The world stays paused until
 // the player submits the form and the same skeleton returns to campus.
@@ -9,7 +10,7 @@ export function studio(
     renderer,
     avatar,
     pose,
-  }: { renderer: T.WebGLRenderer; avatar: Avatar; pose: Human },
+  }: { renderer: GameRenderer; avatar: Avatar; pose: Human },
   stage: Element,
 ) {
   const scene = new T.Scene(),

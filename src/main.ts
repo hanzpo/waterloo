@@ -53,7 +53,6 @@ import {
   yours,
 } from "./my-vehicle.ts";
 import { townTraffic } from "./town-traffic.ts";
-import { trackOcclusion } from "./occlusion.ts";
 import { startOpening } from "./opening.ts";
 import { installPAC } from "./pac-hall.ts";
 import { recreation } from "./pac-service.ts";
@@ -157,7 +156,7 @@ function buildWorld(
   { data, campus, trees }: Parts,
   register: (chairs: Object3D) => void,
 ) {
-  const { scene, renderer, camera } = game;
+  const { scene } = game;
   const world = game.set("world", outdoors(data, { city: true }));
   const details = (world.details ??= []);
   scene.add(restingSaw((x, z) => groundY(x, z, 20)));
@@ -211,7 +210,9 @@ function buildWorld(
   installRoadSigns(campus);
   const { cache } = campus;
   if (cache) details.push(() => cache.step(p));
-  world.sight = trackOcclusion(renderer, camera, campus.buildings);
+  world.sight = (mobile: boolean, at = game.camera.position) => {
+    for (const root of campus.buildings) root.userData.detail?.(at, mobile);
+  };
   scene.add(world.group);
   furnitureDetail(world);
   forest(world, data, trees);
@@ -388,7 +389,7 @@ function firstPicture({ halls, light }: Loop) {
 }
 
 async function init() {
-  const { loader, light, gate, hitch } = startEngine();
+  const { loader, light, gate, hitch } = await startEngine();
   const profile = savedProfile();
   $("save").onclick = saveProgress;
   await openAccount(profile);

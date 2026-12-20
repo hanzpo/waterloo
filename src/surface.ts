@@ -34,7 +34,7 @@ export function resize() {
   camera.updateProjectionMatrix();
 }
 
-export const beginUploads = () => surface.uploads?.begin(p, surface.precompile);
+export const beginUploads = () => surface.uploads?.begin(p);
 export const beginSigns = () => signs.begin(game.camera.position);
 export function finishUploads(withSigns = true) {
   surface.uploads?.finish();

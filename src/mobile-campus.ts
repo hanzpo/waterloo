@@ -185,7 +185,7 @@ export async function loadCampus(
   player: { x: number; z: number } = spawn,
 ) {
   const decode = campusDecoder(loader);
-  const uploads = campusUploads({ mobile });
+  const uploads = campusUploads();
   async function load({
     code,
     group,
@@ -215,7 +215,6 @@ export async function loadCampus(
       return root;
     }),
   );
-  uploads.seed(entries);
   const shared = new Set(Object.values(textures));
   const sharedImages = new Set([...shared].map((m) => m.map?.source));
   let register: ((root: T.Object3D) => void) | undefined,

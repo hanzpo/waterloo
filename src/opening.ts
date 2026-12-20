@@ -1,7 +1,6 @@
 import type { Look } from "./appearance.ts";
 import type { Profile } from "./my-account.ts";
 import type { chatBox } from "./chat.ts";
-import type { programGate } from "./program-gate.ts";
 import { Vector3 } from "three";
 import { creekTime } from "./build.ts";
 import { game, p } from "./game.ts";
@@ -21,11 +20,11 @@ import {
   surface,
 } from "./surface.ts";
 import { focus } from "./visibility.ts";
-import { compileAll, lookAside, primeShadows, warmSpawn } from "./warm-up.ts";
+import { lookAside, warmSpawn } from "./warm-up.ts";
 
 interface Options {
   profile: Profile;
-  gate: ReturnType<typeof programGate>;
+  gate: { paused: boolean; held: number };
   talk: ReturnType<typeof chatBox>;
   redrawFar: () => void;
 }
@@ -45,7 +44,6 @@ export function startOpening({ profile, gate, talk, redrawFar }: Options) {
     { near } = camera,
     began = performance.now();
   let loading = true,
-    compiled = false,
     turn = 0,
     missed = 0;
 
@@ -55,11 +53,6 @@ export function startOpening({ profile, gate, talk, redrawFar }: Options) {
     $("loading").style.opacity = "0";
     setTimeout(() => $("loading").remove(), 400);
   }
-  void compileAll().then(() => {
-    primeShadows(redrawFar);
-    compiled = true;
-    turn = missed = 0;
-  });
 
   async function play(name: string, look: Look) {
     choose(name, look);
@@ -121,7 +114,7 @@ export function startOpening({ profile, gate, talk, redrawFar }: Options) {
   function countTurn() {
     missed += gate.held;
     if (++turn % turns) return;
-    if (performance.now() - began > 15000 || (compiled && !missed)) reveal();
+    if (performance.now() - began > 15000 || !missed) reveal();
     missed = 0;
   }
   game.screen = (dt) => {

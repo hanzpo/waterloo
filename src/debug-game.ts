@@ -1,4 +1,5 @@
-import type { PerspectiveCamera, Raycaster, Scene, WebGLRenderer } from "three";
+import type { PerspectiveCamera, Raycaster, Scene, } from "three";
+import type { GameRenderer } from "./rho.ts";
 import type { driveDoors } from "./door-motion.ts";
 import type { film } from "./film.ts";
 import type { geese } from "./geese.ts";
@@ -24,7 +25,7 @@ export interface DebugGame {
   world: World;
   scene: Scene;
   camera: PerspectiveCamera;
-  renderer: WebGLRenderer;
+  renderer: GameRenderer;
   renderFrame: ReturnType<typeof film>;
   student: Rig;
   pose: ReturnType<typeof human>;

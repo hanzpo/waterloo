@@ -1,12 +1,12 @@
-import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import type { Object3D, PerspectiveCamera, Scene } from "three";
 import type { Avatar, actorLibrary } from "./actor-library.ts";
 import type { pickup } from "./basketball-pickup.ts";
 import type { installCampusLifts } from "./campus-lifts.ts";
 import type { counterService } from "./davis-service.ts";
 import type { driveDoors } from "./door-motion.ts";
-import type { film } from "./film.ts";
 import type { geese } from "./geese.ts";
 import type { maps } from "./map.ts";
+import type { GameRenderer } from "./rho.ts";
 import type { multiplayer } from "./multiplayer.ts";
 import type { installPAC } from "./pac-hall.ts";
 import type { crowd, human } from "./people.ts";
@@ -23,10 +23,10 @@ import { scooterGrid } from "./vehicle-grid.ts";
 // The parts that a running game has once. Start-up sets them one at a time,
 // before the first frame.
 interface Parts {
-  renderer: WebGLRenderer;
+  renderer: GameRenderer;
   scene: Scene;
   camera: PerspectiveCamera;
-  draw: ReturnType<typeof film>;
+  draw: (scene: Object3D) => void;
   world: World;
   traffic: ReturnType<typeof roadTraffic>;
   town: ReturnType<typeof townTraffic>;

@@ -36,7 +36,7 @@ import { warmFrame } from "./warm-up.ts";
 import { showChauffeur, stepChauffeur } from "./chauffeur.ts";
 
 type Engine = ReturnType<typeof startEngine>;
-export interface Loop extends Pick<Engine, "light" | "gate" | "hitch"> {
+export interface Loop extends Pick<Awaited<Engine>, "light" | "gate" | "hitch"> {
   wash: ReturnType<typeof bounce>;
   // Each hall updates its detail for the place of the player.
   halls: ((p: Player) => void)[];

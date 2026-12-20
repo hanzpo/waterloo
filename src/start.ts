@@ -1,7 +1,7 @@
 import type { Human } from "./people.ts";
 import type { Look } from "./appearance.ts";
 import type { Avatar, actorLibrary } from "./actor-library.ts";
-import type { WebGLRenderer } from "three";
+import type { GameRenderer } from "./rho.ts";
 import { customLook, traitsOf, outerwear, saveProfile } from "./appearance.ts";
 import { choices, shuffle, standardFit, styled, swatches } from "./traits.ts";
 import { cleanName } from "./session.ts";
@@ -139,7 +139,7 @@ function panel([name, , fields]: [string, number, string[]], i: number) {
 export function startScreen(
   { name, look, fresh }: { name: string; look: Look; fresh?: boolean },
   game: {
-    renderer: WebGLRenderer;
+    renderer: GameRenderer;
     cast: ReturnType<typeof actorLibrary>;
     avatar: Avatar;
     pose: Human;

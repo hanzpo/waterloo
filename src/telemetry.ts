@@ -1,11 +1,6 @@
-import type { WebGLRenderer } from "three";
+import type { GameRenderer } from "./rho.ts";
 const session = Math.random().toString(36).slice(2, 10);
 const round = (x: number) => Math.round(x);
-
-function gpuName(gl: WebGL2RenderingContext | WebGLRenderingContext): string {
-  const info = gl?.getExtension("WEBGL_debug_renderer_info");
-  return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "";
-}
 
 // The long animation frame entries, which the DOM types do not have yet.
 interface ScriptTiming extends PerformanceEntry {
@@ -77,7 +72,7 @@ interface EventState {
 }
 
 export function hitches(
-  renderer: WebGLRenderer,
+  renderer: GameRenderer,
   context: () => {
     build: string | undefined;
     graphics: string;
@@ -90,8 +85,7 @@ export function hitches(
   },
   { limit = 400, cap = 40 }: { limit?: number; cap?: number } = {},
 ) {
-  const gl = renderer.getContext();
-  const gpu = gpuName(gl);
+  const gpu = "WebGPU";
   const frames: {
     start: number;
     end: number;

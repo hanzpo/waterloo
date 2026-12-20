@@ -7,6 +7,7 @@ import { Box3, DynamicDrawUsage, Vector3 } from "three";
 // For each mesh only one index buffer is allocated on the GPU.
 type Attribute = BufferGeometry["attributes"][string];
 const page = 32 * 3;
+const culledOnGpu = true;
 const prepared = new WeakMap<BufferGeometry, Float32Array | null>();
 export function rememberPages(g: BufferGeometry, boxes: Float32Array) {
   prepared.set(g, boxes);
@@ -96,6 +97,7 @@ function coverage(o: SceneMesh, shadow: boolean) {
 // For static, independently indexed meshes on the separate building
 // layer. A shadow camera uses a different frustum and a different mesh.
 export function visiblePages(o: SceneMesh, eager = false) {
+  if (culledOnGpu) return;
   const shadow = o.layers.mask === 2;
   const g = o.geometry,
     index = g.index;
