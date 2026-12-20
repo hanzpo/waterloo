@@ -10,11 +10,14 @@ const fract = (x: number) => x - Math.floor(x);
 const length = Math.hypot(...sunDirection);
 const [sunX, sunY, sunZ] = sunDirection.map((v) => v / length);
 
+// The pattern of the clouds depends on the rounding of the 32-bit numbers in a shader.
+const f = Math.fround,
+  [stretchX, stretchY, shift] = [f(123.34), f(456.21), f(45.32)];
 function hash(x: number, y: number) {
-  x = fract(x * 123.34);
-  y = fract(y * 456.21);
-  const d = x * (x + 45.32) + y * (y + 45.32);
-  return fract((x + d) * (y + d));
+  x = f(fract(f(x * stretchX)));
+  y = f(fract(f(y * stretchY)));
+  const d = f(f(x * f(x + shift)) + f(y * f(y + shift)));
+  return fract(f(f(x + d) * f(y + d)));
 }
 function noise(x: number, y: number) {
   const i = Math.floor(x),
