@@ -36,6 +36,10 @@ export class Engine {
     first_mesh(part: number): number;
     is_shown(part: number): boolean;
     /**
+     * Thirteen numbers for each lamp: its place, reach, colour, decay, direction, and the cosines of its outer and inner angles.
+     */
+    lamps(v: Float32Array | number[]): void;
+    /**
      * Starts to load a pack. `step` sends it to the GPU in pieces.
      */
     load(pack: Uint8Array | number[]): number;
@@ -137,6 +141,7 @@ export interface InitOutput {
     readonly engine_film: (a: number, b: number, c: number) => void;
     readonly engine_first_mesh: (a: number, b: number) => number;
     readonly engine_is_shown: (a: number, b: number) => number;
+    readonly engine_lamps: (a: number, b: number, c: number) => void;
     readonly engine_load: (a: number, b: number, c: number) => [number, number, number];
     readonly engine_look: (a: number, b: number, c: number) => [number, number];
     readonly engine_passes: (a: number) => [number, number];
@@ -166,8 +171,8 @@ export interface InitOutput {
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___js_sys_f642190784f24b55___Function_fn_wasm_bindgen_771783d6aba40865___JsValue_____wasm_bindgen_771783d6aba40865___sys__Undefined___js_sys_f642190784f24b55___Function_fn_wasm_bindgen_771783d6aba40865___JsValue_____wasm_bindgen_771783d6aba40865___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___JsValue__core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true_: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__38: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__40: (a: number, b: number, c: any) => [number, number];
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;

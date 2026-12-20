@@ -2,6 +2,8 @@ import { clamp } from "./scalar.ts";
 import type { Car, Knock } from "./types.ts";
 import * as T from "three";
 import { carPoint } from "./driving.ts";
+import { game } from "./game.ts";
+import { own } from "./rho-own.ts";
 import { stepY } from "./stair-steps.ts";
 
 // Tyre marks, smoke, sparks and broken pieces. Each kind is one draw with a
@@ -108,60 +110,71 @@ function skidMarks(group: T.Group, count: number) {
   };
 }
 
-function puffs(group: T.Group, count: number) {
-  const geometry = new T.BufferGeometry();
-  const place = new T.BufferAttribute(new Float32Array(count * 3), 3),
-    tint = new T.BufferAttribute(new Float32Array(count * 4), 4),
-    shape = new T.BufferAttribute(new Float32Array(count * 2), 2);
-  for (const a of [place, tint, shape]) a.setUsage(T.DynamicDrawUsage);
-  geometry.setAttribute("position", place);
-  geometry.setAttribute("tint", tint);
-  geometry.setAttribute("shape", shape);
-  const high = { value: 1 },
-    view = new T.Vector4();
-  const points = new T.Points(
-    geometry,
-    new T.ShaderMaterial({
-      uniforms: { high },
-      transparent: true,
-      depthWrite: false,
-      vertexShader: `
-attribute vec4 tint;
-attribute vec2 shape;
-uniform float high;
-varying vec4 shade;
-varying float seed;
-void main(){
- shade=tint; seed=shape.y;
- vec4 at=modelViewMatrix*vec4(position,1.);
- gl_Position=projectionMatrix*at;
- gl_PointSize=min(shape.x*high*projectionMatrix[1][1]*.5/max(gl_Position.w,.1),high*.5);
-}`,
-      fragmentShader: `
-varying vec4 shade;
-varying float seed;
-void main(){
- vec2 p=gl_PointCoord*2.-1.;
- float turn=seed*6.283;
- p=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*p;
- float r=length(p)+.13*sin(p.x*5.+seed*31.)*cos(p.y*6.-seed*17.);
- float a=shade.a*(seed<0.?step(r,1.):smoothstep(1.,.15,r));
- if(a<.004)discard;
- gl_FragColor=vec4(shade.rgb,a);
- #include <tonemapping_fragment>
- #include <colorspace_fragment>
-}`,
-    }),
-  );
-  points.name = "Car smoke";
-  points.frustumCulled = false;
-  points.userData.drawOnly = true;
-  points.raycast = () => {};
-  points.visible = false;
-  points.onBeforeRender = (renderer) => {
-    high.value = renderer.getCurrentViewport(view).w;
+// Round spots that face the camera. Each copy of the square has its own tint.
+function spots(
+  group: T.Group,
+  name: string,
+  kind: "puff" | "spark",
+  count: number,
+) {
+  const alpha = new Float32Array(count);
+  const material = new T.MeshBasicMaterial({
+    transparent: true,
+    depthWrite: false,
+  });
+  material.onBeforeCompile = own(kind, { each: (_, i) => alpha[i] });
+  const mesh = new T.InstancedMesh(new T.PlaneGeometry(1, 1), material, count);
+  mesh.name = name;
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  mesh.setColorAt(0, new T.Color());
+  mesh.frustumCulled = false;
+  mesh.userData.drawOnly = true;
+  mesh.raycast = () => {};
+  mesh.visible = false;
+  group.add(mesh);
+  const stamp = new T.Matrix4(),
+    place = new T.Vector3(),
+    size = new T.Vector3(),
+    turn = new T.Quaternion(),
+    roll = new T.Quaternion(),
+    ahead = new T.Vector3(0, 0, 1);
+  let n = 0;
+  return {
+    material,
+    put(puff: Puff & { seed: number }, wide: number, dark: number) {
+      const { camera } = game;
+      place.set(puff.x, puff.y, puff.z);
+      // A spot near the camera covers at most half of the height of the view.
+      const most =
+        place.distanceTo(camera.position) / camera.projectionMatrix.elements[5];
+      stamp.compose(
+        place,
+        turn
+          .copy(camera.quaternion)
+          .multiply(roll.setFromAxisAngle(ahead, puff.seed * 6.283)),
+        size.setScalar(Math.max(1e-3, Math.min(wide, most))),
+      );
+      mesh.setMatrixAt(n, stamp);
+      mesh.instanceColor!.setXYZ(n, ...puff.color);
+      alpha[n++] = Math.min(1, dark);
+    },
+    // The unused copies have no size, so the number of copies stays the same.
+    show() {
+      mesh.visible = n > 0;
+      if (!n) return;
+      stamp.makeScale(0, 0, 0);
+      for (let i = n; i < count; i++) mesh.setMatrixAt(i, stamp);
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.instanceColor!.needsUpdate = true;
+      n = 0;
+    },
   };
-  group.add(points);
+}
+
+function puffs(group: T.Group, count: number) {
+  const smoke = spots(group, "Car smoke", "puff", count);
+  const sparks = spots(group, "Car sparks", "spark", 48);
+  sparks.material.color.setRGB(3.2, 1.7, 0.6);
   const live: (Puff & {
     t: number;
     seed: number;
@@ -173,11 +186,8 @@ void main(){
     live.push({ t: 0, seed: Math.random(), drag: 1.2, fall: 0, ...puff });
   }
   function step(dt: number) {
-    if (!live.length) {
-      points.visible = false;
-      return;
-    }
-    let n = 0;
+    let n = 0,
+      hot = 0;
     for (const q of live) {
       q.t += dt;
       if (q.t >= q.life) continue;
@@ -189,24 +199,17 @@ void main(){
       q.y += q.vy * dt;
       q.z += q.vz * dt;
       const k = q.t / q.life;
-      live[n] = q;
-      place.setXYZ(n, q.x, q.y, q.z);
-      tint.setXYZW(
-        n,
-        ...q.color,
+      live[n++] = q;
+      if (q.spark && ++hot > 48) continue;
+      (q.spark ? sparks : smoke).put(
+        q,
+        q.size + (q.grow ?? 0) * k,
         q.alpha * Math.min(1, k * 8) * (1 - k) * (2 - k) * 0.5,
       );
-      shape.setXY(n, q.size + (q.grow ?? 0) * k, q.spark ? -1 : q.seed);
-      n++;
     }
     live.length = n;
-    geometry.setDrawRange(0, n);
-    points.visible = n > 0;
-    for (const a of [place, tint, shape]) {
-      a.clearUpdateRanges();
-      a.addUpdateRange(0, n * a.itemSize);
-      a.needsUpdate = true;
-    }
+    smoke.show();
+    sparks.show();
   }
   return { add, step };
 }
@@ -453,7 +456,7 @@ export function carEffects(group: T.Scene, mobile = false) {
           fall: 9,
           drag: 0.6,
           spark: true,
-          color: [3.2, 1.7, 0.6],
+          color: [1, 1, 1],
         });
     if (!marks || hit.speed < 3.5) return;
     paint.set(car.paint ?? 0x777777);

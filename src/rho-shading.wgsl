@@ -89,6 +89,12 @@ fn own_jet(in: Corner, s: ptr<function, Surface>) {
     (*s).alpha *= 1.0 - smoothstep(0.073, 0.49, length(in.uv - 0.5));
 }
 
+fn own_puff(in: Corner, s: ptr<function, Surface>) {
+    let p = in.uv * 2.0 - 1.0;
+    let r = length(p) + 0.13 * sin(p.x * 5.0 + 9.0) * cos(p.y * 6.0 - 5.0);
+    (*s).alpha *= 1.0 - smoothstep(0.15, 1.0, r);
+}
+
 fn own_glazing(in: Corner, front: bool, s: ptr<function, Surface>) {
     var diffuse = vec4f((*s).color, (*s).alpha);
     var normal = (*s).normal;
@@ -1051,7 +1057,7 @@ fn own_maple(in: Corner, front: bool, s: ptr<function, Surface>) {
     if ((point_.x < 14.035) && (point_.y < 7.535)) {
         maple_ *= (1.0 - (lines_ * (select(.352, .688, (lane_ > 20.)))));
     }
-    var coat_: vec4f = sampled(own_m.emissive_texture, ((court_ / vec2f(18., 32.)) + .5));
+    var coat_: vec4f = sampled(own_m.emissive_texture, clamp(((court_ / vec2f(18., 32.)) + .5), vec2f(0.), vec2f(1.)));
     let t0 = mix(maple_, (coat_.rgb * ((.927 + (timber_ * .406)))), vec3f(coat_.a));
     diffuse.r = t0.x; diffuse.g = t0.y; diffuse.b = t0.z;
     var baseEdge_: vec2f = (absolute_ - vec2f(select(10.194, 9.05, (court_.x < 0.)), 14.512));
@@ -2835,6 +2841,8 @@ fn own_shading(material: Material, in: Corner, front: bool, s: ptr<function, Sur
         case 94u: { if in.uv.y < 0.6666 { (*s).normal = normalize(in.normal); } }
         case 102u: { own_flag(in, front, s); }
         case 103u: { own_jet(in, s); }
+        case 104u: { own_puff(in, s); }
+        case 105u: { (*s).alpha *= select(0.0, 1.0, length(in.uv - 0.5) < 0.5); }
         default: {}
     }
 }

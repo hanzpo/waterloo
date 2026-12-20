@@ -34,6 +34,8 @@ export function studio(
   rim.position.set(-3, 2, -3);
   edge.position.set(2, 0.7, -3);
   scene.add(sky, key, rim, edge, root);
+  const { ambient } = renderer.look;
+  renderer.look.ambient = 0.4;
   const paper = document.createElement("canvas");
   paper.width = paper.height = 768;
   const ctx = paper.getContext("2d")!;
@@ -45,7 +47,13 @@ export function studio(
   ctx.fillRect(0, 0, 768, 768);
   const background = new T.CanvasTexture(paper);
   background.colorSpace = T.SRGBColorSpace;
-  scene.background = background;
+  const wall = new T.Mesh(
+    new T.PlaneGeometry(1, 1),
+    new T.MeshBasicMaterial({ map: background, color: 0xe4d8d4 }),
+  );
+  wall.position.z = -13;
+  camera.add(wall);
+  scene.add(camera);
   let target = 1,
     shown = false,
     warming: Promise<boolean> | null = null,
@@ -87,18 +95,21 @@ export function studio(
     const tween = 1 - Math.exp(-18 * dt);
     dist = T.MathUtils.lerp(dist ?? distance, distance, tween);
     height = T.MathUtils.lerp(height ?? h, h, tween);
+    // The camera sees the full page, and the stage gets the middle of its view.
     camera.aspect = aspect;
-    camera.updateProjectionMatrix();
-    camera.position.set(0, height + 0.045 * dist, dist);
-    camera.lookAt(0, height, 0);
-    renderer.setViewport(
-      rect.left,
-      innerHeight - rect.bottom,
+    camera.setViewOffset(
       rect.width,
       rect.height,
+      -rect.left,
+      -rect.top,
+      innerWidth,
+      innerHeight,
     );
+    const tall = 26 * Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+    wall.scale.set(tall * aspect, tall, 1);
+    camera.position.set(0, height + 0.045 * dist, dist);
+    camera.lookAt(0, height, 0);
     renderer.render(scene, camera);
-    renderer.setViewport(0, 0, innerWidth, innerHeight);
   }
   return {
     draw,
@@ -117,6 +128,7 @@ export function studio(
       pose.avatar.visible = true;
       pose(0);
       background.dispose();
+      renderer.look.ambient = ambient;
     },
   };
 }

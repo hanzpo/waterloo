@@ -110,6 +110,15 @@ var Engine = class _Engine {
     return ret !== 0;
   }
   /**
+   * Thirteen numbers for each lamp: its place, reach, colour, decay, direction, and the cosines of its outer and inner angles.
+   * @param {Float32Array | number[]} v
+   */
+  lamps(v) {
+    const ptr0 = passArrayF32ToWasm0(v, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    wasm.engine_lamps(this.__wbg_ptr, ptr0, len0);
+  }
+  /**
    * Starts to load a pack. `step` sends it to the GPU in pieces.
    * @param {Uint8Array | number[]} pack
    * @returns {number}
@@ -1674,11 +1683,11 @@ function __wbg_get_imports() {
       return ret;
     },
     __wbindgen_generic_0000000000000003: function(arg0, arg1) {
-      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__38);
+      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39);
       return ret;
     },
     __wbindgen_generic_0000000000000004: function(arg0, arg1) {
-      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39);
+      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__40);
       return ret;
     },
     __wbindgen_generic_0000000000000005: function(arg0) {
@@ -1719,14 +1728,14 @@ function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bin
     throw takeFromExternrefTable0(ret[0]);
   }
 }
-function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__38(arg0, arg1, arg2) {
-  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__38(arg0, arg1, arg2);
+function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39(arg0, arg1, arg2) {
+  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39(arg0, arg1, arg2);
   if (ret[1]) {
     throw takeFromExternrefTable0(ret[0]);
   }
 }
-function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39(arg0, arg1, arg2) {
-  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39(arg0, arg1, arg2);
+function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__40(arg0, arg1, arg2) {
+  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__40(arg0, arg1, arg2);
   if (ret[1]) {
     throw takeFromExternrefTable0(ret[0]);
   }
@@ -2476,6 +2485,8 @@ var ONLY_SHADOW = 2097152;
 var BENT = 1073741824;
 var WHITE = 4294967295;
 var STILL_FRAMES = 90;
+var LAMPS = 8;
+var FAR = 1e5;
 var rows = (out, at, m) => {
   for (let row = 0; row < 3; row++) for (let column = 0; column < 4; column++) out[at + row * 4 + column] = m[column * 4 + row];
 };
@@ -2513,6 +2524,8 @@ var RhoRenderer = class _RhoRenderer {
   turned = new T3.Matrix4();
   color = new T3.Color();
   lit;
+  lamps = [];
+  lampsOn = false;
   nextWorker = 0;
   /** The layers that cast shadows in the light of the sun. */
   casting = new T3.Layers();
@@ -2593,6 +2606,7 @@ var RhoRenderer = class _RhoRenderer {
     this.arrived ||= textured || this.reshaped;
     this.boneCount = 0;
     this.lit = void 0;
+    this.lamps.length = 0;
     this.walk(scene, camera.layers);
     this.arrived = false;
     let moving = 0;
@@ -2632,9 +2646,12 @@ var RhoRenderer = class _RhoRenderer {
     }
     const { ambient, fog, fogStart, exposure, shadowDistance, contactShade, bloom, sharpen, grain, own } = look;
     this.engine.look(new Float32Array([...sun, ambient, fog, fogStart, exposure, shadowDistance, contactShade, bloom, sharpen, grain, ...own]));
+    if (this.lamps.length || this.lampsOn) this.engine.lamps(new Float32Array(this.lamps.flatMap((lamp) => lampNumbers(lamp, camera))));
+    this.lampsOn = this.lamps.length > 0;
     const e = camera.matrixWorld.elements;
-    const tall = 2 * Math.atan(1 / camera.projectionMatrix.elements[5]);
-    this.engine.camera(new Float32Array([e[12], e[13], e[14], -e[8], -e[9], -e[10], e[4], e[5], e[6], tall, camera.near]));
+    const p = camera.projectionMatrix.elements;
+    const tall = 2 * Math.atan(1 / p[5]);
+    this.engine.camera(new Float32Array([e[12], e[13], e[14], -e[8], -e[9], -e[10], e[4], e[5], e[6], tall, camera.near, -p[8], -p[9]]));
   }
   walk(object, layers) {
     if (!object.visible) return;
@@ -2645,16 +2662,24 @@ var RhoRenderer = class _RhoRenderer {
       if (seen || casts) this.mesh(object, (casts ? 0 : NO_SHADOW) | (seen ? 0 : ONLY_SHADOW));
     } else if (object.isDirectionalLight) {
       const light = object;
-      if (light.intensity > (this.lit?.intensity ?? 0)) {
+      if (!light.castShadow) this.lamp(light);
+      else if (light.intensity > (this.lit?.intensity ?? 0)) {
         this.lit = light;
         const own = light.shadow.camera.layers;
         this.casting = own.mask === 1 ? layers : own;
       }
+    } else if (object.isSpotLight || object.isPointLight) {
+      this.lamp(object);
     } else if (object.isPoints || object.isLine || object.isSprite) {
       this.miss(object.type, object.name);
     }
     const { children } = object;
     for (let i = 0; i < children.length; i++) this.walk(children[i], layers);
+  }
+  lamp(light) {
+    if (light.intensity <= 0) return;
+    if (this.lamps.length < LAMPS) this.lamps.push(light);
+    else this.miss("more lamps than the engine has", light.name);
   }
   /** Runs what the game itself added to a mesh for each frame that shows it. */
   call(mesh, seen) {
@@ -2844,6 +2869,22 @@ var RhoRenderer = class _RhoRenderer {
     return { passes, clusters, triangles, lost, objects: this.live.size, waiting: this.shapes.arriving.length + this.textures.uploads.length };
   }
 };
+function lampNumbers(light, camera) {
+  const color = [light.color.r, light.color.g, light.color.b].map((c) => c * light.intensity);
+  const place = new T3.Vector3().setFromMatrixPosition(light.matrixWorld);
+  if (light.isPointLight) {
+    const { distance: distance2, decay: decay2 } = light;
+    return [...place, distance2 || FAR, ...color, decay2, 0, -1, 0, -2, -1];
+  }
+  const { target } = light;
+  const toward = new T3.Vector3().setFromMatrixPosition(target.matrixWorld).sub(place).normalize();
+  if (light.isDirectionalLight) {
+    place.setFromMatrixPosition(camera.matrixWorld).addScaledVector(toward, -FAR / 10);
+    return [...place, FAR, ...color, 0, ...toward, -2, -1];
+  }
+  const { distance, decay, angle, penumbra } = light;
+  return [...place, distance || FAR, ...color, decay, ...toward, Math.cos(angle), Math.cos(angle * (1 - penumbra))];
+}
 var turnsOf = (shapes) => shapes.reduce((sum, { turn }) => sum + turn, 0);
 var same = ({ elements: e }) => e[0] === 1 && e[4] === 1 && !e[1] && !e[3] && !e[6] && !e[7];
 function blank(object) {

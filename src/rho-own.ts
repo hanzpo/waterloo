@@ -107,6 +107,8 @@ const kinds = {
   leaves: 101,
   flag: 102,
   jet: 103,
+  puff: 104,
+  spark: 105,
 };
 export type Kind = keyof typeof kinds;
 export type LocalFinish = (material: MeshStandardMaterial, kind: Kind) => void;

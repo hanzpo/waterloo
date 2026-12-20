@@ -46,9 +46,7 @@ try {
   const buffers = () =>
     page.evaluate(() => {
       const used = new Set<ArrayBufferLike>();
-      const { renderer, scene } = debugGame;
-      if (renderer.getContext().isContextLost())
-        throw Error("Lost the WebGL context");
+      const { scene } = debugGame;
       scene.traverse((o) => {
         if (!o.isMesh) return;
         for (const attr of [

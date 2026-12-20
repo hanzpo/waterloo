@@ -92,6 +92,8 @@ export declare class RhoRenderer {
     turned: T.Matrix4;
     color: T.Color;
     lit: T.DirectionalLight | undefined;
+    lamps: T.Light[];
+    lampsOn: boolean;
     nextWorker: number;
     /** The layers that cast shadows in the light of the sun. */
     casting: T.Layers;
@@ -112,6 +114,7 @@ export declare class RhoRenderer {
     render(scene: T.Scene, camera: T.PerspectiveCamera): void;
     light(camera: T.PerspectiveCamera): void;
     walk(object: T.Object3D, layers: T.Layers): void;
+    lamp(light: T.Light): void;
     /** Runs what the game itself added to a mesh for each frame that shows it. */
     call(mesh: T.Mesh, seen: boolean): void;
     mesh(mesh: T.Mesh, flags: number): void;

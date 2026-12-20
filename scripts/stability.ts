@@ -1,11 +1,10 @@
 // Run against Vite. A stationary view should survive a change in depth
-// quantization or the tie breaker for two fragments at the same depth.
+// quantization.
 // Capture within a frame so students, doors, sun and traffic cannot move.
-import type { DepthModes, MeshStandardMaterial } from "three";
 import type { Destination, SceneMesh } from "../src/types.ts";
 import { startGame } from "./start-game.ts";
 import { chromium } from "playwright";
-import { DynamicDrawUsage, LessDepth, LessEqualDepth } from "three";
+import { DynamicDrawUsage } from "three";
 import { openings } from "../src/openings.ts";
 
 type View = [
@@ -68,13 +67,9 @@ for (const code of [
 async function check({
   view: [id, x, y, z, u, v, w],
   DynamicDrawUsage,
-  LessDepth,
-  LessEqualDepth,
 }: {
   view: View;
   DynamicDrawUsage: number;
-  LessDepth: DepthModes;
-  LessEqualDepth: DepthModes;
 }) {
   const { p, byId, travel, scene, camera, renderFrame, renderer, pose, world } =
     debugGame;
@@ -94,24 +89,24 @@ async function check({
     camera.lookAt(u!, v!, w!);
   }
   pose.root.visible = false;
-  const gl = renderer.getContext();
-  const width = gl.drawingBufferWidth,
-    height = gl.drawingBufferHeight;
-  const previous = camera.far;
-  function draw(far: number) {
-    camera.far = far;
+  const { width, height } = renderer.domElement;
+  const paper = new OffscreenCanvas(width, height).getContext("2d", {
+    willReadFrequently: true,
+  })!;
+  const previous = camera.near;
+  renderer.look.grain = 0;
+  function draw(near: number) {
+    camera.near = near;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     renderFrame(scene);
-    const b = new Uint8Array(width * height * 4);
-    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, b);
-    return b;
+    paper.drawImage(renderer.domElement, 0, 0);
+    return paper.getImageData(0, 0, width, height).data;
   }
   // Exclude occlusion queries from these extra draws.
   const probes: SceneMesh[] = [],
     clipped: SceneMesh[] = [],
-    layouts: SceneMesh[] = [],
-    materials = new Set<MeshStandardMaterial>();
+    layouts: SceneMesh[] = [];
   world.group.traverseVisible((object) => {
     const o = object as SceneMesh;
     if (o.name === "Sightline") probes.push(o);
@@ -122,13 +117,6 @@ async function check({
       o.geometry.index?.usage === DynamicDrawUsage
     )
       clipped.push(o);
-    if (
-      o.isMesh &&
-      o.material.depthWrite &&
-      !o.material.transparent &&
-      o.material.depthFunc === LessEqualDepth
-    )
-      materials.add(o.material);
   });
   function reference(full: boolean) {
     for (const o of clipped) o.frustumCulled = !full;
@@ -147,9 +135,7 @@ async function check({
     reference(true);
     const full = draw(previous);
     reference(false);
-    const b = draw(previous + 6.17);
-    for (const m of materials) m.depthFunc = LessDepth;
-    const c = draw(previous);
+    const b = draw(previous * 1.07);
     let unstable = 0,
       peak = 0;
     for (let i = 0; i < a.length; i += 4) {
@@ -160,26 +146,25 @@ async function check({
       )
         throw Error("Off-screen culling changed a pixel at " + id);
       let d = 0;
-      for (let j = i; j < i + 3; j++)
-        d = Math.max(d, Math.abs(a[j] - b[j]), Math.abs(a[j] - c[j]));
+      for (let j = i; j < i + 3; j++) d = Math.max(d, Math.abs(a[j] - b[j]));
       if (d > 20) unstable++;
       peak = Math.max(peak, d);
     }
-    if (gl.getError() !== gl.NO_ERROR || !a.some((v, i) => i % 4 !== 3 && v))
+    if (!a.some((v, i) => i % 4 !== 3 && v))
       throw Error("Invalid frame at " + id);
     return { id, unstable, peak, pixels: width * height };
   } finally {
     reference(false);
     for (const o of probes) o.visible = true;
-    for (const m of materials) m.depthFunc = LessEqualDepth;
-    camera.far = previous;
+    renderer.look.grain = 0.02;
+    camera.near = previous;
     camera.updateProjectionMatrix();
     pose.root.visible = true;
   }
 }
 const browser = await chromium.launch({
   channel: "chrome",
-  args: ["--enable-webgl", "--ignore-gpu-blocklist"],
+  args: ["--enable-gpu", "--use-angle=metal"],
 });
 try {
   for (const phone of [false, true]) {
@@ -207,8 +192,6 @@ try {
         await page.evaluate(check, {
           view,
           DynamicDrawUsage,
-          LessDepth,
-          LessEqualDepth,
         }),
       );
     console.log(phone ? "Touch" : "Desktop");
