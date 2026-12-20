@@ -1,6 +1,6 @@
 import * as T from "three";
 import type { Engine } from "./rho.js";
-import type { MeshJob } from "./messages.js";
+import type { Made, MeshJob } from "./messages.js";
 import type { Textures } from "./textures.js";
 /** Chooses a shading from the WGSL that the game gave. It is in `userData.rho`, or in `rho` of `onBeforeCompile`. */
 export type OwnShading = {
@@ -65,6 +65,7 @@ export type Shape = {
     part: number;
     turn: number;
     waits: boolean;
+    bright: boolean;
 };
 /** Geometry that the worker turns into meshes. */
 export declare class Shapes {
@@ -77,22 +78,14 @@ export declare class Shapes {
     jobs: MeshJob[];
     arriving: {
         part: number;
-        meshes: {
-            key: number;
-            first: number;
-            count: number;
-        }[];
+        meshes: Made[];
     }[];
     next: number;
     engine: Engine;
     constructor(engine: Engine);
     /** Returns the meshes for this part of the geometry, or nothing while they are not on the GPU yet. */
     find(geometry: T.BufferGeometry, start: number, count: number, uv: T.Matrix3 | undefined, flip: boolean, inside: boolean, metres: number, own?: OwnShading): Shape | undefined;
-    arrive(bytes: Uint8Array, meshes: {
-        key: number;
-        first: number;
-        count: number;
-    }[]): void;
+    arrive(bytes: Uint8Array, meshes: Made[]): void;
     /** Puts finished packs to use. Returns whether there were any. */
     settle(): boolean;
     drop(name: string, shape: Shape): void;

@@ -2081,6 +2081,7 @@ var MASKED = 2;
 var BLENDED = 4;
 var UNLIT = 8;
 var DECAL = 16;
+var RANK = 8;
 var CLAMP = 32;
 var THIN = 64;
 var MATERIAL_WORDS = 20;
@@ -2196,7 +2197,7 @@ var Materials = class {
     next[8] = material.roughness ?? 1;
     next[9] = material.metalness ?? 0;
     next[10] = masked ? material.alphaTest || 0.5 : 0;
-    words[11] = (material.side === T.DoubleSide ? DOUBLE_SIDED : 0) | (masked ? MASKED : 0) | (see ? BLENDED : 0) | (lit ? 0 : UNLIT) | (material.polygonOffset && (material.polygonOffsetFactor || material.polygonOffsetUnits) < 0 ? DECAL : 0) | (map && map.wrapS === T.ClampToEdgeWrapping && map.wrapT === T.ClampToEdgeWrapping ? CLAMP : 0) | (own?.thin ? THIN : 0);
+    words[11] = (material.side === T.DoubleSide ? DOUBLE_SIDED : 0) | (masked ? MASKED : 0) | (see ? BLENDED : 0) | (lit ? 0 : UNLIT) | rankOf(material) | (map && map.wrapS === T.ClampToEdgeWrapping && map.wrapT === T.ClampToEdgeWrapping ? CLAMP : 0) | (own?.thin ? THIN : 0);
     words[12] = color;
     words[13] = normal;
     words[14] = surface;
@@ -2227,7 +2228,7 @@ var Shapes = class {
     let shape = this.byName.get(name);
     const version = versionOf(geometry);
     if (!shape) {
-      shape = { key: this.next++, version: -1, first: 0, count: -1, part: 0, turn: 0, waits: false };
+      shape = { key: this.next++, version: -1, first: 0, count: -1, part: 0, turn: 0, waits: false, bright: false };
       this.byName.set(name, shape);
       this.byKey.set(shape.key, shape);
       const made = shape;
@@ -2257,7 +2258,7 @@ var Shapes = class {
         const shape = this.byKey.get(mesh.key);
         if (!shape) continue;
         if (shape.part) this.leave(shape);
-        Object.assign(shape, { first: first + mesh.first, count: mesh.count, part, waits: false });
+        Object.assign(shape, { first: first + mesh.first, count: mesh.count, bright: mesh.bright, part, waits: false });
         shape.turn++;
         shapes.push(shape);
       }
@@ -2318,6 +2319,10 @@ function describe(key, geometry, start, count, uv, flip, inside, metres, extra) 
     inside,
     extra
   };
+}
+function rankOf({ polygonOffset, polygonOffsetFactor: factor, polygonOffsetUnits: units }) {
+  if (!polygonOffset || (factor || units) >= 0) return 0;
+  return DECAL | Math.min(15, Math.max(1, Math.round(-(units || factor)))) << RANK;
 }
 
 // three/textures.ts
@@ -2481,6 +2486,7 @@ var Textures = class {
 var OBJECT = 17;
 var NO_SHADOW = 1;
 var COLORED = 1048576;
+var BRIGHT = 67108864;
 var ONLY_SHADOW = 2097152;
 var BENT = 1073741824;
 var WHITE = 4294967295;
@@ -2760,14 +2766,15 @@ var RhoRenderer = class _RhoRenderer {
         matrixWorld = this.turned.multiplyMatrices(mesh.matrixWorld, this.matrix);
         if (many.instanceColor) {
           const { r, g, b } = this.color.fromArray(many.instanceColor.array, copy * 3);
+          if (Math.max(r, g, b) > 1.01) this.miss("instance colours above 1", mesh.name);
           tint = (shut(r) | shut(g) << 8 | shut(b) << 16 | 4278190080) >>> 0;
         }
       } else if (bent) {
         matrixWorld = this.turned.multiplyMatrices(mesh.matrixWorld, bent.bindMatrixInverse);
       }
       for (const { shape, worn, colored, each } of pieces) {
-        const { first, count } = shape;
-        const flags = record.flags | (colored && !bent ? COLORED : 0) | (bent ? BENT : 0);
+        const { first, count, bright } = shape;
+        const flags = record.flags | (colored && !bent ? bright ? COLORED | BRIGHT : COLORED : 0) | (bent ? BENT : 0);
         for (let i = 0; i < count; i++, at += OBJECT) {
           rows(floats, at, matrixWorld.elements);
           words[at + 12] = first + i;

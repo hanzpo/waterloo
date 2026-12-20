@@ -7,6 +7,10 @@ import { showroom } from "./car-showroom.ts";
 const tilt = new T.Matrix4().makeRotationX(-Math.PI / 2);
 const shadowSize = new T.Vector3(3.44, 6.1, 1);
 const gone = new T.Matrix4().makeScale(0, 0, 0);
+// Only the nearest cars have a dark spot on the ground below them.
+const spots = 1024,
+  spotReach = 240,
+  spotStep = 30;
 
 // How the cars of the garage are drawn. A parked car is one of an instanced
 // set. The nearest ones show a cabin behind clear glass, and one that moves,
@@ -35,16 +39,11 @@ export function carLooks(
     staged = -Infinity;
 
   function finish() {
-    contacts = new T.InstancedMesh(
-      new T.PlaneGeometry(),
-      material,
-      cars.length,
-    );
+    contacts = new T.InstancedMesh(new T.PlaneGeometry(), material, spots);
     contacts.name = "Vehicle contacts";
     contacts.frustumCulled = false;
     contacts.userData.drawOnly = true;
     contacts.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    for (const car of cars) contact(car);
     group.add(contacts);
     for (const car of cars) rooms.add(car.model);
     // The first dent of a model has to cut its panels finer. Do it now and
@@ -59,8 +58,31 @@ export function carLooks(
     group.add(rooms.group);
   }
 
+  const spotOf = new Map<Car, number>(),
+    spotsFrom = { x: Infinity, z: Infinity };
+  function layContacts(eye: T.Vector3) {
+    if (Math.hypot(eye.x - spotsFrom.x, eye.z - spotsFrom.z) < spotStep) return;
+    spotsFrom.x = eye.x;
+    spotsFrom.z = eye.z;
+    const range = (car: Car) => Math.hypot(car.x - eye.x, car.z - eye.z);
+    const near = cars.filter((car) => range(car) < spotReach);
+    if (near.length > spots) near.sort((a, b) => range(a) - range(b));
+    spotOf.clear();
+    for (let i = 0; i < spots; i++) contacts!.setMatrixAt(i, gone);
+    near.slice(0, spots).forEach((car, i) => {
+      spotOf.set(car, i);
+      contact(car);
+    });
+  }
   function stampContact(car: Car, matrix: T.Matrix4) {
-    contacts!.setMatrixAt(car.id, matrix);
+    let spot = spotOf.get(car);
+    if (spot === undefined) {
+      if (spotOf.size === spots) return;
+      const { x, z } = spotsFrom;
+      if (Math.hypot(car.x - x, car.z - z) > spotReach) return;
+      spotOf.set(car, (spot = spotOf.size));
+    }
+    contacts!.setMatrixAt(spot, matrix);
     contacts!.instanceMatrix.needsUpdate = true;
   }
   function contact(car: Car) {
@@ -85,6 +107,7 @@ export function carLooks(
     if (!contacts) return;
     eyeAt.x = eye.x;
     eyeAt.z = eye.z;
+    layContacts(eye);
     present(now);
     if (now - staged < 100) return;
     staged = now;

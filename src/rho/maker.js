@@ -2086,13 +2086,17 @@ function floats(from, size) {
   return out;
 }
 var shut = (c) => Math.round(255 * Math.min(1, Math.max(0, c <= 31308e-7 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055)));
-function colors(from) {
+function colors(from, bright) {
   if (!from) return NO_WORDS;
   const values = floats(from, 4);
+  const part = bright ? 0.25 : 1;
   return Uint32Array.from({ length: from.count }, (_, i) => {
     const [r, g, b, a] = values.subarray(i * 4, i * 4 + 4);
-    return (shut(r) | shut(g) << 8 | shut(b) << 16 | Math.round(Math.min(1, Math.max(0, a)) * 255) << 24) >>> 0;
+    return (shut(r * part) | shut(g * part) << 8 | shut(b * part) << 16 | Math.round(Math.min(1, Math.max(0, a)) * 255) << 24) >>> 0;
   });
+}
+function isBright(from) {
+  return from?.array instanceof Float32Array && from.array.some((value) => value > 1.001);
 }
 function weights(from) {
   const values = floats(from, 4);
@@ -2137,6 +2141,7 @@ function meshes(jobs) {
     const { attributes: list } = job;
     const first = maker.meshes();
     const bent = !!list.skinIndex;
+    const bright = !bent && isBright(list.color);
     const count = maker.add(
       job.name,
       job.metres,
@@ -2145,12 +2150,12 @@ function meshes(jobs) {
       job.inside ? floats(list.normal, 3).map((v) => -v) : floats(list.normal, 3),
       moved(floats(list.uv, 2), job.uv),
       floats(list.tangent, 4),
-      bent ? NO_WORDS : colors(list.color),
+      bent ? NO_WORDS : colors(list.color, bright),
       bent ? Uint8Array.from(floats(list.skinIndex, 4)) : NO_BYTES,
       bent ? weights(list.skinWeight) : NO_BYTES,
       job.extra ?? NO_BYTES
     );
-    made.push({ key: job.key, first, count });
+    made.push({ key: job.key, first, count, bright });
     if (count > 400) console.log(`rho: ${job.name} has ${count} blocks, ${indices(job).length / 3} triangles`);
     vertices += list.position.count;
     if (vertices < PACK_VERTICES) continue;

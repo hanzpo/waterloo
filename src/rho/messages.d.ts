@@ -23,6 +23,13 @@ export type MeshJob = {
     inside: boolean;
     extra: Uint8Array | undefined;
 };
+/** `bright` says that the vertex colours are a quarter of the real ones, to leave room above 1. */
+export type Made = {
+    key: number;
+    first: number;
+    count: number;
+    bright: boolean;
+};
 export type Source = {
     kind: "bitmap";
     bitmap: ImageBitmap;
@@ -58,11 +65,7 @@ export type FromMaker = {
 } | {
     kind: "pack";
     bytes: Uint8Array;
-    meshes: {
-        key: number;
-        first: number;
-        count: number;
-    }[];
+    meshes: Made[];
 } | {
     kind: "texels";
     key: number;
